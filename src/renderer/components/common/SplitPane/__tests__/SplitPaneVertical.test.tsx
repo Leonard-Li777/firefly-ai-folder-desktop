@@ -284,4 +284,119 @@ describe('SplitPane Vertical Mode & Gesture Protocol (Ticket 01)', () => {
     }
     window.getComputedStyle = originalGetComputedStyle
   })
+
+  it('PERF-1: 拖拽过程中不写 localStorage，仅在拖拽结束时单次持久化（含批处理最后一帧）', () => {
+    const setItemSpy = vi.spyOn(Storage.prototype, 'setItem')
+    const rafQueue: FrameRequestCallback[] = []
+    const rafSpy = vi
+      .spyOn(window, 'requestAnimationFrame')
+      .mockImplementation((cb: FrameRequestCallback) => {
+        rafQueue.push(cb)
+        return rafQueue.length
+      })
+    const cancelSpy = vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {})
+
+    try {
+      const sections: SplitPaneSection[] = [
+        { id: 'left', type: 'pixel', defaultSize: 200, content: <div data-testid="left">L</div> },
+        { id: 'right', type: 'flex', defaultSize: 1, content: <div data-testid="right">R</div> }
+      ]
+
+      render(<SplitPane storageKey="perf-persist" sections={sections} direction="horizontal" />)
+      setItemSpy.mockClear()
+
+      const handle = screen.getByRole('separator')
+      const leftPanel = screen.getByTestId('left').parentElement!
+
+      act(() => {
+        fireEvent.mouseDown(handle, { clientX: 100, buttons: 1 })
+        for (let i = 1; i <= 10; i++) {
+          fireEvent.mouseMove(document, { clientX: 100 + i * 5, buttons: 1 })
+        }
+        // 模拟 rAF 帧触发
+        while (rafQueue.length > 0) {
+          rafQueue.shift()!(performance.now())
+        }
+      })
+
+      // 拖拽进行中（即使 rAF 已执行更新 UI），严禁同步写 localStorage
+      expect(setItemSpy).not.toHaveBeenCalled()
+      expect(leftPanel.style.width).toBe('250px')
+
+      // 继续拖拽 30px 且不手动触发 rAF，直接在同一个 act() 中松手，验证批处理下最后一帧也能准确落盘
+      act(() => {
+        fireEvent.mouseMove(document, { clientX: 180, buttons: 1 })
+        fireEvent.mouseUp(document)
+      })
+
+      // 松手后单次写入 localStorage 且包含最后一帧 250 + 30 = 280
+      expect(setItemSpy).toHaveBeenCalledTimes(1)
+      expect(leftPanel.style.width).toBe('280px')
+      const stored = JSON.parse(localStorage.getItem('split-pane:perf-persist:left,right') || '{}')
+      expect(stored.left).toBe(280)
+    } finally {
+      rafSpy.mockRestore()
+      cancelSpy.mockRestore()
+      setItemSpy.mockRestore()
+    }
+  })
+
+  it('PERF-2: 高频移动通过 rAF 合帧且拖拽期间缓存容器尺寸不重复触发 getBoundingClientRect', () => {
+    const rafQueue: FrameRequestCallback[] = []
+    const rafSpy = vi
+      .spyOn(window, 'requestAnimationFrame')
+      .mockImplementation((cb: FrameRequestCallback) => {
+        rafQueue.push(cb)
+        return rafQueue.length
+      })
+    const cancelSpy = vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {})
+
+    const sections: SplitPaneSection[] = [
+      { id: 'left', type: 'pixel', defaultSize: 200, content: <div data-testid="left">L</div> },
+      { id: 'right', type: 'flex', defaultSize: 1, content: <div data-testid="right">R</div> }
+    ]
+
+    const { container } = render(
+      <SplitPane storageKey="perf-raf" sections={sections} direction="horizontal" />
+    )
+    const wrapper = container.firstChild as HTMLElement
+    const rectSpy = vi
+      .spyOn(wrapper, 'getBoundingClientRect')
+      .mockReturnValue({ width: 1000, height: 600 } as DOMRect)
+
+    try {
+      const handle = screen.getByRole('separator')
+      const leftPanel = screen.getByTestId('left').parentElement!
+
+      act(() => {
+        fireEvent.mouseDown(handle, { clientX: 100, buttons: 1 })
+        // 同一帧内派发 5 次移动，应只调度 1 次 rAF
+        fireEvent.mouseMove(document, { clientX: 110, buttons: 1 })
+        fireEvent.mouseMove(document, { clientX: 120, buttons: 1 })
+        fireEvent.mouseMove(document, { clientX: 130, buttons: 1 })
+        fireEvent.mouseMove(document, { clientX: 140, buttons: 1 })
+        fireEvent.mouseMove(document, { clientX: 150, buttons: 1 })
+      })
+
+      expect(rafSpy).toHaveBeenCalledTimes(1)
+      // 拖拽开始时缓存容器尺寸 1 次，移动期间不重复测量
+      expect(rectSpy).toHaveBeenCalledTimes(1)
+      expect(wrapper.getAttribute('data-split-resizing')).toBe('true')
+
+      act(() => {
+        while (rafQueue.length > 0) {
+          rafQueue.shift()!(performance.now())
+        }
+        fireEvent.mouseUp(document)
+      })
+
+      expect(leftPanel.style.width).toBe('250px')
+      expect(rectSpy).toHaveBeenCalledTimes(1)
+      expect(wrapper.getAttribute('data-split-resizing')).toBeNull()
+    } finally {
+      rectSpy.mockRestore()
+      rafSpy.mockRestore()
+      cancelSpy.mockRestore()
+    }
+  })
 })

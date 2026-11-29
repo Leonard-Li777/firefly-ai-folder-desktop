@@ -329,33 +329,40 @@ const FileDetailsPanelComponent: React.FC<FileDetailsPanelProps> = ({
       {/* 置顶状态横幅（原文件丢失告警 / 最小单元标记） */}
       <DetailsPinnedBanner item={item} analysisResult={analysisResult} />
 
-      {/* 自适应内容高度网格容器 (微宫格无缝平铺架构：外周 0 边距直贴面板边缘，纯净 bg-card 消除滚动条灰底) */}
+      {/* 常驻瀑布流内容容器 (微宫格无缝平铺架构：外周 0 边距直贴面板边缘，纯净 bg-card 消除滚动条灰底) */}
+      {/* 外层专职纵向滚动；内层 CSS 多列瀑布流按卡片自然高度紧密堆叠，消除等高网格的行内留白。
+          注意：多列布局必须落在高度自适应的内层 div 上，若直接挂在定高滚动容器上会横向溢出增列而非纵向滚动 */}
       <div
-        data-testid="file-details-container"
-        className="flex-1 min-h-0 w-full overflow-y-auto p-0 grid grid-cols-1 @[540px]/details:grid-cols-2 auto-rows-min gap-px bg-card content-start"
+        data-testid="file-details-scroll"
+        className="flex-1 min-h-0 w-full overflow-y-auto bg-card"
       >
-        {effectiveCards.map((cardId, index) => {
-          // 动态跨列规则：当仅有 1 张卡片可见时（包括目录画像），或者恰好有 3 张卡片可见的首张，在宽屏跨两列全宽
-          const isSpanTwo =
-            effectiveCards.length === 1 || (effectiveCards.length === 3 && index === 0)
-          const spanClass = isSpanTwo ? '@[540px]/details:col-span-2 w-full' : ''
+        <div
+          data-testid="file-details-container"
+          className="p-0 columns-1 @[540px]/details:columns-2 gap-px [column-fill:balance] [column-rule:1px_solid_color-mix(in_oklab,var(--color-border)_40%,transparent)]"
+        >
+          {effectiveCards.map((cardId, index) => {
+            // 动态跨列规则：当仅有 1 张卡片可见时（包括目录画像），或者恰好有 3 张卡片可见的首张，在宽屏横跨全部列全宽
+            const isSpanAll =
+              effectiveCards.length === 1 || (effectiveCards.length === 3 && index === 0)
+            const spanClass = isSpanAll ? '@[540px]/details:[column-span:all] w-full' : ''
 
-          return (
-            <DetailsCardWrapper
-              key={cardId}
-              id={cardId}
-              isOnlyOneVisible={isOnlyOneVisible}
-              onCloseCard={() => toggleCard(pageId, cardId)}
-              className={cn(
-                spanClass,
-                effectiveCards.length === 1 && 'min-h-[260px]',
-                'border-b border-border/40 @[540px]/details:even:border-l @[540px]/details:even:border-border/40'
-              )}
-            >
-              {renderCardContent(cardId)}
-            </DetailsCardWrapper>
-          )
-        })}
+            return (
+              <DetailsCardWrapper
+                key={cardId}
+                id={cardId}
+                isOnlyOneVisible={isOnlyOneVisible}
+                onCloseCard={() => toggleCard(pageId, cardId)}
+                className={cn(
+                  spanClass,
+                  // 瀑布流自适应高度：单卡态同样紧贴内容，不设最小高度制造底部空档
+                  'border-b border-border/40'
+                )}
+              >
+                {renderCardContent(cardId)}
+              </DetailsCardWrapper>
+            )
+          })}
+        </div>
       </div>
 
       {/* 底部自适应限宽靠右工具栏 (L3 Spec: 宽屏靠右收敛，主按钮 <=140px，清空方块 h-8 w-8) */}
