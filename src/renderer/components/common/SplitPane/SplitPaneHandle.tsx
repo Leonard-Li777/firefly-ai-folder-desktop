@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { cn } from '../../../lib/utils'
+import { notifySplitPaneResizeEnd } from './resize-state'
 
 export interface SplitPaneHandleProps {
   direction?: 'horizontal' | 'vertical'
@@ -204,6 +205,7 @@ export const SplitPaneHandle: React.FC<SplitPaneHandleProps> = ({
       }
       enableIframes()
       onResizeEndRef.current?.()
+      notifySplitPaneResizeEnd()
     } else if (rafIdRef.current !== null) {
       cancelAnimationFrame(rafIdRef.current)
       rafIdRef.current = null

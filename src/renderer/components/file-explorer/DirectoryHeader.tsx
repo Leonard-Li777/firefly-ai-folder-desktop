@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState, useMemo } from 'react'
 
 import { LatestNewsItem } from '@firefly/types/config-types'
 import { PersistentTooltip } from '../common/PersistentTooltip'
+import { observeElementResize } from '../common/SplitPane/resize-state'
 import { UserAvatarMenu } from '../tier/UserAvatarMenu'
 import { WorkspaceDirectory, parseWorkspaceConfig, SettingsCategory } from '@firefly/types'
 import { logoIcon } from '../ui/icon'
@@ -306,12 +307,7 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
       }
 
       updateWrapState()
-      const resizeObserver = new ResizeObserver(updateWrapState)
-      resizeObserver.observe(headerEl)
-
-      return () => {
-        resizeObserver.disconnect()
-      }
+      return observeElementResize(headerEl, updateWrapState)
     }, [])
 
     // 全局点击外部关闭逻辑（第二层保险：处理点击页面主体、侧边栏等非 Header 区域）
@@ -868,9 +864,14 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
                             </div>
                             {configStatus.customCount > 0 && (
                               <div className="flex items-center gap-1.5 rounded-lg bg-primary/8 dark:bg-primary/10 border border-primary/15 px-2 py-1.5">
-                                <MaterialIcon icon="tune" className="text-xs text-primary shrink-0" />
+                                <MaterialIcon
+                                  icon="tune"
+                                  className="text-xs text-primary shrink-0"
+                                />
                                 <span className="text-[11px] font-medium text-primary">
-                                  {t('另有 {count} 项自定义配置', { count: configStatus.customCount })}
+                                  {t('另有 {count} 项自定义配置', {
+                                    count: configStatus.customCount
+                                  })}
                                 </span>
                               </div>
                             )}
@@ -905,7 +906,9 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
                               }
                             >
                               <MaterialIcon icon="auto_awesome" className="text-sm" />
-                              <span>{configStatus.bound ? t('重新绑定工作流') : t('工作流向导')}</span>
+                              <span>
+                                {configStatus.bound ? t('重新绑定工作流') : t('工作流向导')}
+                              </span>
                             </Button>
                             <Button
                               size="sm"

@@ -146,11 +146,49 @@ export function useSplitPaneSizes(
     [compositeStorageKey, rawKey]
   )
 
+  /** 拖拽过程中仅同步更新 sizesRef（不触发 React 重渲染与写盘） */
+  const updateSizeDirect = useCallback((id: string, updater: (prev: number) => number): number => {
+    const prev = sizesRef.current
+    const current = prev[id] ?? 0
+    const nextVal = Math.round(updater(current) * 10000) / 10000
+    if (nextVal !== current) {
+      sizesRef.current = { ...prev, [id]: nextVal }
+    }
+    return nextVal
+  }, [])
+
+  const batchUpdateSizesDirect = useCallback(
+    (updater: (prev: Record<string, number>) => Record<string, number>): Record<string, number> => {
+      const next = updater(sizesRef.current)
+      sizesRef.current = next
+      return next
+    },
+    []
+  )
+
   const flushStorage = useCallback(() => {
     if (compositeStorageKey) {
       saveToStorage(compositeStorageKey, sizesRef.current, rawKey)
     }
   }, [compositeStorageKey, rawKey])
 
-  return { sizes, sizesRef, getSize, setSize, batchSetSizes, flushStorage }
+  /** 拖拽结束时将 sizesRef 一次性提交到 React 状态并写盘 */
+  const commitSizesRef = useCallback(() => {
+    setSizes({ ...sizesRef.current })
+    if (compositeStorageKey) {
+      saveToStorage(compositeStorageKey, sizesRef.current, rawKey)
+    }
+  }, [compositeStorageKey, rawKey])
+
+  return {
+    sizes,
+    sizesRef,
+    getSize,
+    setSize,
+    batchSetSizes,
+    updateSizeDirect,
+    batchUpdateSizesDirect,
+    flushStorage,
+    commitSizesRef
+  }
 }

@@ -6,6 +6,7 @@ import { FileDetailsPanel } from '../FileDetailsPanel'
 import { FilePreviewPanel } from '../FilePreviewPanel'
 import { SplitPreviewPanel } from '../SplitPreviewPanel'
 import { SplitPane } from '../../common/SplitPane'
+import { observeElementResize } from '../../common/SplitPane/resize-state'
 import { EmptyState } from '../../common/EmptyState'
 import { Loading } from '../../common/Loading'
 import { PAGE_IDS } from '../../../constants/page-ids'
@@ -219,14 +220,15 @@ export const FileExplorerLayout: React.FC<FileExplorerLayoutProps> = ({
     const rect = el.getBoundingClientRect()
     updateSize(rect.width, rect.height)
 
-    const observer = new ResizeObserver(entries => {
-      for (const entry of entries) {
+    return observeElementResize(el, entry => {
+      if (entry) {
         const { width, height } = entry.contentRect
         updateSize(width, height)
+      } else {
+        const nextRect = el.getBoundingClientRect()
+        updateSize(nextRect.width, nextRect.height)
       }
     })
-    observer.observe(el)
-    return () => observer.disconnect()
   }, [targetPageId, layoutDef, customPanels, unavailableSet])
 
   // 恒定两级树槽位投影推导
