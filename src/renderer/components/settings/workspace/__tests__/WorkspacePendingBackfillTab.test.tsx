@@ -216,10 +216,12 @@ describe('WorkspacePendingBackfillTab (Spec v2.1 方案 A 英雄卡片与 Pro �
     // 免费用户升级 Pro 权益横幅 Banner（含剩余分钟数大白话引导与升级按钮直达 UpgradeDialog）
     const upgradeBanner = screen.getByTestId('pending-backfill-free-upgrade-banner')
     expect(upgradeBanner).toBeTruthy()
-    expect(screen.getByText('免费版已为您完成前 5 分钟画面分析与秒级检索')).toBeTruthy()
+    expect(
+      screen.getByText('免费版已为您完成每个视频前 60%（最长 5 分钟）的画面分析与检索')
+    ).toBeTruthy()
     expect(
       screen.getByText(
-        '升级 Pro 可自动解锁长视频剩余 35 分钟全量画面分析，支持最长 3 小时整部视频任意画面找图。'
+        '升级 Pro 可自动补齐剩余 35 分钟全量画面（无需重头分析），支持最长 3 小时整部视频任意画面找图。'
       )
     ).toBeTruthy()
     const bannerUpgradeBtn = screen.getByText('立即升级 Pro 解锁 →')
@@ -379,12 +381,12 @@ describe('WorkspacePendingBackfillTab (Spec v2.1 方案 A 英雄卡片与 Pro �
     await waitFor(() => {
       expect(screen.getByTestId('pending-backfill-free-upgrade-banner')).toBeTruthy()
     })
-    // 20s 尾片 + 脏 NaN 项安全消毒：精准兜底为至少 1 分钟（严禁渲染 NaN 或 0 分钟）
+    // 20s 尾片 + 脏 NaN 项安全消毒：精准显示为 20 秒（严禁渲染 NaN 或 0 分钟）
     expect(screen.queryByText(/NaN/)).toBeNull()
     expect(screen.queryByText(/剩余 0 分钟/)).toBeNull()
     expect(
       screen.getByText(
-        '升级 Pro 可自动解锁长视频剩余 1 分钟全量画面分析，支持最长 3 小时整部视频任意画面找图。'
+        '升级 Pro 可自动补齐剩余 20 秒画面（无需重头分析），支持整片任意画面秒级检索。'
       )
     ).toBeTruthy()
   })
@@ -460,5 +462,49 @@ describe('WorkspacePendingBackfillTab (Spec v2.1 方案 A 英雄卡片与 Pro �
     expect(screen.getAllByText('内容索引')).toHaveLength(1)
     // 未登记缺口码统一合并为一枚「内容补全」，同一行不重复渲染
     expect(screen.getAllByText('内容补全')).toHaveLength(1)
+  })
+
+  it('V-09: 20 秒 AI 短视频（已分析 12 秒）在免费态下精确显示秒级进度，严禁出现 0 分钟', async () => {
+    mockRuntimeContext = {
+      refresh: mockRefreshRuntimeContext,
+      snapshot: { isProTier: false }
+    }
+    mockFetchVideos.mockResolvedValue({
+      success: true,
+      workspaceId: 7,
+      effectiveLimitSec: 300,
+      configuredLimitSec: 300,
+      items: [
+        {
+          workspaceFileId: 301,
+          fileFingerprint: 'fp_short_20s',
+          path: 'D:\\media\\ai_clip.mp4',
+          name: 'ai_clip.mp4',
+          completedSlices: 1,
+          targetSlices: 2,
+          totalSlices: 2,
+          completedDurationSec: 12,
+          targetDurationSec: 20,
+          totalDurationSec: 20,
+          failedSlices: 0
+        }
+      ],
+      snapshot: { running: false, userPaused: false, pendingVideoCount: 1, pendingSliceCount: 1 }
+    })
+
+    render(<WorkspacePendingBackfillTab workspace={workspace} isActive={true} />)
+
+    await waitFor(() => {
+      expect(screen.getByText('ai_clip.mp4')).toBeTruthy()
+    })
+
+    expect(screen.getByText('已分析 12 / 目标 20 秒（共 20 秒）')).toBeTruthy()
+    expect(screen.getByText('秒待补')).toBeTruthy()
+    expect(
+      screen.getByText(
+        '升级 Pro 可自动补齐剩余 8 秒画面（无需重头分析），支持整片任意画面秒级检索。'
+      )
+    ).toBeTruthy()
+    expect(screen.queryByText(/0 分钟/)).toBeNull()
   })
 })

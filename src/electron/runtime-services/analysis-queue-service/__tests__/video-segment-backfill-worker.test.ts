@@ -18,6 +18,7 @@ interface SegRow {
 
 function createHarness(options: {
   segments: SegRow[]
+  isFreeTier?: boolean
   effectiveLimitSec: number
   configuredLimitSec?: number
   videoVisualAnalysisEnabled?: boolean
@@ -25,7 +26,10 @@ function createHarness(options: {
   executeImpl?: (
     segIndex: number
   ) => Promise<
-    'completed' | 'failed' | 'aborted' | { outcome: 'completed' | 'failed' | 'aborted' | 'skipped'; reason?: string }
+    | 'completed'
+    | 'failed'
+    | 'aborted'
+    | { outcome: 'completed' | 'failed' | 'aborted' | 'skipped'; reason?: string }
   >
 }) {
   const segs = options.segments
@@ -40,6 +44,7 @@ function createHarness(options: {
     sliceYieldDelayMs: 0,
     creepIntervalMs: 0,
     resolveWorkspaceContext: async wsId => ({
+      isFreeTier: options.isFreeTier,
       effectiveLimitSec: options.effectiveLimitSec,
       configuredLimitSec: options.configuredLimitSec ?? options.effectiveLimitSec,
       videoVisualAnalysisEnabled: options.videoVisualAnalysisEnabled ?? true,
@@ -536,5 +541,60 @@ describe('VideoSegmentBackfillWorker (Ticket 02)', () => {
     worker.scheduleStart('queue_drained')
     await new Promise(r => setTimeout(r, 20))
     expect(executedSegments).toHaveLength(0)
+  })
+
+  it('U-11: 免费用户对 20s 视频（seg_1 [12, 20]）严禁偷跑，升级 Pro 后 300s 默认档自动无缝补齐', async () => {
+    const segs: SegRow[] = [
+      {
+        fileFingerprint: 'fp_short',
+        segmentIndex: 0,
+        startPtsSec: 0,
+        endPtsSec: 12,
+        paramsHash: 'h',
+        workspaceId: 1,
+        path: 'short.mp4',
+        name: 'short.mp4',
+        status: 'completed'
+      },
+      {
+        fileFingerprint: 'fp_short',
+        segmentIndex: 1,
+        startPtsSec: 12,
+        endPtsSec: 20,
+        paramsHash: 'h',
+        workspaceId: 1,
+        path: 'short.mp4',
+        name: 'short.mp4',
+        status: 'pending'
+      }
+    ]
+
+    // 1. 免费态 (isFreeTier: true)：展示列表可见 seg_1 转化漏斗，但执行器严格跳过 0 偷跑
+    const freeHarness = createHarness({
+      segments: segs,
+      isFreeTier: true,
+      effectiveLimitSec: 300,
+      configuredLimitSec: 300
+    })
+    const freeList = await freeHarness.worker.listWorkspacePendingVideos(1)
+    expect(freeList.items).toHaveLength(1)
+    expect(await freeHarness.worker.pickNextEligibleSegment()).toBeNull()
+    freeHarness.worker.scheduleStart('free_should_not_run')
+    await new Promise(r => setTimeout(r, 20))
+    expect(freeHarness.executedSegments).toHaveLength(0)
+
+    // 2. 升级 Pro (isFreeTier: false, effectiveLimitSec: 300)：立即认领并补齐 seg_1 [12, 20]
+    const proHarness = createHarness({
+      segments: segs,
+      isFreeTier: false,
+      effectiveLimitSec: 300,
+      configuredLimitSec: 300
+    })
+    const picked = await proHarness.worker.pickNextEligibleSegment()
+    expect(picked?.segment.segmentIndex).toBe(1)
+    proHarness.worker.scheduleStart('pro_upgraded')
+    await new Promise(r => setTimeout(r, 30))
+    expect(proHarness.executedSegments).toEqual([{ fp: 'fp_short', segIndex: 1 }])
+    expect(segs[1].status).toBe('completed')
   })
 })

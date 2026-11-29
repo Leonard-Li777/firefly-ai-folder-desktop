@@ -47,6 +47,8 @@ export function computeVideoBackfillProgressPct(
 }
 
 export interface VideoBackfillWorkspaceContext {
+  /** 是否处于免费版或权益未就绪受限态（为 true 时严禁执行后台补齐；undefined 时按 >300s 兼容旧桩） */
+  isFreeTier?: boolean
   effectiveLimitSec: number
   /** 用户在工作区配置中设定的目标分析上限（从 workspace.config.videoAnalyzeDurationSec 读取，如 1800 秒） */
   configuredLimitSec: number
@@ -247,11 +249,24 @@ export class VideoSegmentBackfillWorker {
   }
 
   /**
+   * 判定工作区是否允许执行后台切片补全（Spec §3.3）：
+   * - 免费用户（isFreeTier === true）物理阻断后台补全；
+   * - Pro 用户（isFreeTier === false）只要 effectiveLimitSec > 0 即放行（含 300s 默认档补齐短视频后 40%）；
+   * - 未显式传 isFreeTier（兼容旧单测桩）时回退按 effectiveLimitSec > 300 判定。
+   */
+  private isWorkspaceEligibleForExecution(ctx: VideoBackfillWorkspaceContext | null): boolean {
+    if (!ctx || !ctx.videoVisualAnalysisEnabled) return false
+    if (ctx.isFreeTier === true) return false
+    if (ctx.isFreeTier === false) return ctx.effectiveLimitSec > 0
+    return ctx.effectiveLimitSec > 300
+  }
+
+  /**
    * 复位指定工作区失败的 k >= 1 切片并尝试唤醒补全
    */
   public async retryFailedForWorkspace(workspaceId: number): Promise<number> {
     const ctx = await this.deps.resolveWorkspaceContext(workspaceId)
-    if (!ctx || ctx.effectiveLimitSec <= 300) return 0
+    if (!this.isWorkspaceEligibleForExecution(ctx) || !ctx) return 0
     const resetCount = this.deps.resetFailedVideoSegmentsForWorkspace(
       workspaceId,
       ctx.effectiveLimitSec
@@ -273,8 +288,7 @@ export class VideoSegmentBackfillWorker {
     const ctx = await this.deps.resolveWorkspaceContext(workspaceId)
     if (!ctx) return
     if (
-      ctx.videoVisualAnalysisEnabled &&
-      ctx.effectiveLimitSec > 300 &&
+      this.isWorkspaceEligibleForExecution(ctx) &&
       this.deps.resetUpgradedVideoSegmentsForWorkspace
     ) {
       this.deps.resetUpgradedVideoSegmentsForWorkspace(
@@ -285,7 +299,7 @@ export class VideoSegmentBackfillWorker {
       )
     }
     await this.refreshPendingCounts()
-    if (ctx.videoVisualAnalysisEnabled && ctx.effectiveLimitSec > 300 && !this.userPaused) {
+    if (this.isWorkspaceEligibleForExecution(ctx) && !this.userPaused) {
       this.scheduleStart('workspace_config_changed')
     } else {
       this.deps.emitSnapshotUpdate()
@@ -303,7 +317,7 @@ export class VideoSegmentBackfillWorker {
       const effectiveLimitSec = ctx?.effectiveLimitSec ?? 300
       const displayLimitSec = ctx?.configuredLimitSec ?? effectiveLimitSec
       const items =
-        ctx && ctx.videoVisualAnalysisEnabled && displayLimitSec > 300
+        ctx && ctx.videoVisualAnalysisEnabled && displayLimitSec > 0
           ? this.deps.getWorkspacePendingBackfillVideos(workspaceId, displayLimitSec)
           : []
       await this.refreshPendingCounts()
@@ -402,7 +416,7 @@ export class VideoSegmentBackfillWorker {
 
     for (const wsId of orderedWsIds) {
       const ctx = await this.deps.resolveWorkspaceContext(wsId)
-      if (!ctx || !ctx.videoVisualAnalysisEnabled || ctx.effectiveLimitSec <= 300) {
+      if (!this.isWorkspaceEligibleForExecution(ctx) || !ctx) {
         continue
       }
       const pendingSegs = this.deps

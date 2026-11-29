@@ -5,7 +5,8 @@ import {
   LogCategory,
   concept,
   getCanonicalConceptName,
-  logger
+  logger,
+  resolveVideoDurationSec
 } from '@firefly/shared'
 import {
   TagReconciliationArbiter,
@@ -191,18 +192,8 @@ function parseExifObject(rawExif: unknown): Record<string, any> {
 }
 
 function resolveProbedVideoDurationSec(exif: Record<string, any>): number | null {
-  const candidates = [
-    exif?.video?.duration_seconds,
-    exif?.video?.duration,
-    exif?.duration_seconds,
-    exif?.duration
-  ]
-  for (const val of candidates) {
-    if (typeof val === 'number' && Number.isFinite(val) && val > 0) {
-      return val
-    }
-  }
-  return null
+  const sec = resolveVideoDurationSec(exif)
+  return sec > 0 ? sec : null
 }
 
 function isAudioCoverageCompleteForBackfill(exif: Record<string, any>): boolean {

@@ -292,6 +292,8 @@ export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabPr
       sum + Math.max(0, toSafeSec(v.targetDurationSec) - toSafeSec(v.completedDurationSec)),
     0
   )
+  const remainingRoundedSec = remainingSec > 0 ? Math.max(1, Math.round(remainingSec)) : 0
+  const useSecondsForRemaining = remainingSec > 0 && remainingSec < 60
   const remainingMinutes = remainingSec > 0 ? Math.max(1, Math.round(remainingSec / 60)) : 0
   const totalMissingCapabilities = envItems.reduce(
     (sum, e) => sum + buildMissingReasonChips(e.missingReasons).length,
@@ -360,9 +362,11 @@ export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabPr
                 </div>
                 <div>
                   <span className="text-2xl font-bold font-mono text-foreground">
-                    {remainingMinutes}
+                    {useSecondsForRemaining ? remainingRoundedSec : remainingMinutes}
                   </span>
-                  <span className="text-xs text-muted-foreground ml-1.5">{t('分钟待补')}</span>
+                  <span className="text-xs text-muted-foreground ml-1.5">
+                    {useSecondsForRemaining ? t('秒待补') : t('分钟待补')}
+                  </span>
                 </div>
               </div>
               <div className="text-[11px] text-muted-foreground">
@@ -428,7 +432,7 @@ export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabPr
                       {t('待补全长视频清单')}
                     </div>
                     <p className="text-[11px] text-muted-foreground mt-0.5">
-                      {t('已按 5 分钟切片切分；支持优先补全单部视频或重试失败片段')}
+                      {t('支持优先补全单部视频，或一键重试失败片段')}
                     </p>
                   </div>
                   <div className="flex items-center gap-2 flex-wrap">
@@ -487,13 +491,18 @@ export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabPr
                       </div>
                       <div className="text-xs leading-relaxed">
                         <div className="font-bold text-amber-800 dark:text-amber-200 text-sm">
-                          {t('免费版已为您完成前 5 分钟画面分析与秒级检索')}
+                          {t('免费版已为您完成每个视频前 60%（最长 5 分钟）的画面分析与检索')}
                         </div>
                         <div className="text-muted-foreground mt-0.5">
-                          {t(
-                            '升级 Pro 可自动解锁长视频剩余 {minutes} 分钟全量画面分析，支持最长 3 小时整部视频任意画面找图。',
-                            { minutes: remainingMinutes }
-                          )}
+                          {useSecondsForRemaining
+                            ? t(
+                                '升级 Pro 可自动补齐剩余 {seconds} 秒画面（无需重头分析），支持整片任意画面秒级检索。',
+                                { seconds: remainingRoundedSec }
+                              )
+                            : t(
+                                '升级 Pro 可自动补齐剩余 {minutes} 分钟全量画面（无需重头分析），支持最长 3 小时整部视频任意画面找图。',
+                                { minutes: remainingMinutes }
+                              )}
                         </div>
                       </div>
                     </div>
@@ -521,9 +530,17 @@ export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabPr
                     const pct = isCurrent
                       ? Math.round(videoBackfill.current!.progressPct)
                       : Math.min(100, Math.round((completedSlices / targetSlices) * 100))
-                    const completedMins = Math.round(toSafeSec(v.completedDurationSec) / 60)
-                    const targetMins = Math.round(toSafeSec(v.targetDurationSec) / 60)
-                    const totalMins = Math.round(toSafeSec(v.totalDurationSec) / 60)
+                    const completedSec = toSafeSec(v.completedDurationSec)
+                    const targetSec = toSafeSec(v.targetDurationSec)
+                    const totalSec = toSafeSec(v.totalDurationSec)
+                    const isShortVideoInSec = totalSec > 0 && totalSec < 60
+                    const rawCompletedMins = Math.round(completedSec / 60)
+                    const completedMins =
+                      completedSec > 0 && rawCompletedMins === 0
+                        ? Number((completedSec / 60).toFixed(1))
+                        : rawCompletedMins
+                    const targetMins = Math.round(targetSec / 60)
+                    const totalMins = Math.round(totalSec / 60)
 
                     return (
                       <div
@@ -562,11 +579,17 @@ export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabPr
                               </div>
                               <div className="text-[11px] text-muted-foreground mt-0.5 flex items-center gap-2 flex-wrap">
                                 <span>
-                                  {t('已分析 {done} / 目标 {target} 分钟（共 {total} 分钟）', {
-                                    done: completedMins,
-                                    target: targetMins,
-                                    total: totalMins
-                                  })}
+                                  {isShortVideoInSec
+                                    ? t('已分析 {done} / 目标 {target} 秒（共 {total} 秒）', {
+                                        done: Math.round(completedSec),
+                                        target: Math.round(targetSec),
+                                        total: Math.round(totalSec)
+                                      })
+                                    : t('已分析 {done} / 目标 {target} 分钟（共 {total} 分钟）', {
+                                        done: completedMins,
+                                        target: targetMins,
+                                        total: totalMins
+                                      })}
                                 </span>
                                 {!isPro && (
                                   <span className="text-amber-600/90 dark:text-amber-400/90 font-medium">
@@ -639,7 +662,7 @@ export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabPr
                   {t('当前目录暂无待续跑的长视频片段。')}
                 </div>
                 <p className="text-[11px] text-muted-foreground">
-                  {t('当导入时长超过 5 分钟的长视频时，首段分析完成后剩余片段会自动在此排队。')}
+                  {t('导入视频后，未完成全片分析的剩余画面会自动在此排队等待补齐。')}
                 </p>
               </div>
             )}
@@ -761,7 +784,7 @@ export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabPr
             {t('当前目录所有文件均已按设定标准分析完成，暂无待补全文件。')}
           </div>
           <p className="text-xs text-muted-foreground">
-            {t('后续导入超过 5 分钟的长视频时，剩余画面会自动出现在这里并在空闲时补齐。')}
+            {t('导入视频后，未完成全片分析的剩余画面会自动出现在这里并在空闲时补齐。')}
           </p>
         </div>
       )}

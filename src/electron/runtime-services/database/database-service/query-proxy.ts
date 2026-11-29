@@ -2662,6 +2662,10 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
     this.fileDao?.upsertVideoSegment(segment)
   }
 
+  pruneVideoSegmentsFromIndex(fileId: string, fromSegmentIndex: number): number {
+    return this.fileDao?.pruneVideoSegmentsFromIndex(fileId, fromSegmentIndex) ?? 0
+  }
+
   markVideoSegmentProcessing(fileId: string, segmentIndex: number): boolean {
     return this.fileDao?.markVideoSegmentProcessing(fileId, segmentIndex) ?? false
   }

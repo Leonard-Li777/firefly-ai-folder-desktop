@@ -252,7 +252,11 @@ export interface RecoveryCounts {
   totalCount: number
 }
 
-export function countRecoverableByCategory(db: any, workspaceId: number): RecoveryCounts {
+export function countRecoverableByCategory(
+  db: any,
+  workspaceId: number,
+  options?: { isFreeTier?: boolean }
+): RecoveryCounts {
   const items = scanRecoverableFilesLight(db, workspaceId)
   let nonVideo = 0
   let pendingVideo = 0
@@ -260,7 +264,14 @@ export function countRecoverableByCategory(db: any, workspaceId: number): Recove
     if (it.isPendingVideo) pendingVideo += 1
     else nonVideo += 1
   }
-  return { nonVideoCount: nonVideo, pendingVideoCount: pendingVideo, totalCount: items.length }
+  if (options?.isFreeTier) {
+    pendingVideo = 0
+  }
+  return {
+    nonVideoCount: nonVideo,
+    pendingVideoCount: pendingVideo,
+    totalCount: nonVideo + pendingVideo
+  }
 }
 
 /**
@@ -527,10 +538,12 @@ export async function enqueueRecovery(
     }
     if (items.length === 0) return { success: true, queued: 0 }
     const { analysisQueueService } = await import('../analysis-queue-service')
-    // Spec §2.2：含非视频缺口（OCR/封面/转录）的文件入主队列重跑标签与 Stage 3/4；
-    // 纯长视频待补切片禁止入主队列 addItems，统一唤醒独立单切片后台回填器。
+    // Spec §2.2 & §3.3：含非视频缺口（OCR/封面/转录）的文件入主队列重跑标签与 Stage 3/4；
+    // 纯长视频待补切片禁止入主队列 addItems；免费版横幅/手动恢复不触发后台补齐空跑。
+    const cachedTier = userTierService.getCachedData?.()
+    const isFreeTier = !cachedTier || cachedTier.tier === 'free'
     const nonVideoItems = items.filter(it => it.missingReasons.some(r => r !== 'pending_video'))
-    const videoItems = items.filter(it => it.isPendingVideo)
+    const videoItems = isFreeTier ? [] : items.filter(it => it.isPendingVideo)
     if (nonVideoItems.length > 0) {
       await analysisQueueService.addItems(
         nonVideoItems.map(it => ({
@@ -545,7 +558,8 @@ export async function enqueueRecovery(
     if (videoItems.length > 0) {
       analysisQueueService.startVideoBackfill('manual_recovery')
     }
-    return { success: true, queued: items.length }
+    const queuedCount = nonVideoItems.length + videoItems.length
+    return { success: true, queued: queuedCount }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     logger.warn(LogCategory.SYSTEM, '[RecoveryQueue] 触发补全入队失败:', error)
