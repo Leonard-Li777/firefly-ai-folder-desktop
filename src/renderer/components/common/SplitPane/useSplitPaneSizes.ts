@@ -113,31 +113,35 @@ export function useSplitPaneSizes(
   )
 
   const setSize = useCallback(
-    (id: string, value: number | ((prev: number) => number)) => {
-      setSizes(prev => {
-        const current = prev[id] ?? 0
-        const nextVal = typeof value === 'function' ? value(current) : value
-        const next = { ...prev, [id]: Math.round(nextVal * 10000) / 10000 }
-        sizesRef.current = next
-        if (compositeStorageKey) {
-          saveToStorage(compositeStorageKey, next, rawKey)
-        }
-        return next
-      })
+    (id: string, value: number | ((prev: number) => number), options?: { persist?: boolean }) => {
+      const shouldPersist = options?.persist ?? true
+      const prev = sizesRef.current
+      const current = prev[id] ?? 0
+      const nextVal = typeof value === 'function' ? value(current) : value
+      const next = { ...prev, [id]: Math.round(nextVal * 10000) / 10000 }
+      // 同步更新 sizesRef，避免 React 18 批处理延迟执行 updater 导致 flushStorage 读到旧值
+      sizesRef.current = next
+      setSizes(next)
+      if (shouldPersist && compositeStorageKey) {
+        saveToStorage(compositeStorageKey, next, rawKey)
+      }
     },
     [compositeStorageKey, rawKey]
   )
 
   const batchSetSizes = useCallback(
-    (updater: (prev: Record<string, number>) => Record<string, number>) => {
-      setSizes(prev => {
-        const next = updater(prev)
-        sizesRef.current = next
-        if (compositeStorageKey) {
-          saveToStorage(compositeStorageKey, next, rawKey)
-        }
-        return next
-      })
+    (
+      updater: (prev: Record<string, number>) => Record<string, number>,
+      options?: { persist?: boolean }
+    ) => {
+      const shouldPersist = options?.persist ?? true
+      const next = updater(sizesRef.current)
+      // 同步更新 sizesRef，确保紧随其后的 flushStorage 能读到最后一帧增量
+      sizesRef.current = next
+      setSizes(next)
+      if (shouldPersist && compositeStorageKey) {
+        saveToStorage(compositeStorageKey, next, rawKey)
+      }
     },
     [compositeStorageKey, rawKey]
   )
@@ -148,5 +152,5 @@ export function useSplitPaneSizes(
     }
   }, [compositeStorageKey, rawKey])
 
-  return { sizes, getSize, setSize, batchSetSizes, flushStorage }
+  return { sizes, sizesRef, getSize, setSize, batchSetSizes, flushStorage }
 }

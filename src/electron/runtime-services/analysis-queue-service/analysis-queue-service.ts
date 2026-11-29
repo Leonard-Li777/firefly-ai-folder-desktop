@@ -165,7 +165,13 @@ export class AnalysisQueueService {
     // 初始化委托组件
     this.writeDispatcher = new AnalysisWriteDispatcher(
       () => this.queueManager,
-      () => this.getSnapshot()
+      () => this.getSnapshot(),
+      undefined,
+      undefined,
+      workspaceId =>
+        this.running &&
+        (this.runningWorkspaceStack.length === 0 ||
+          (workspaceId !== undefined && this.runningWorkspaceStack.includes(workspaceId)))
     )
 
     // Stage 2 Worker 写微事务执行器 + 独立 worker_threads 托管桥（B1~B7 全链路接线）
@@ -1276,6 +1282,11 @@ export class AnalysisQueueService {
       this.warmupHintCode = undefined
       flushFtsSync()
     }
+
+    // 同步将目标工作区（或全队列）残留的 analyzing 项回滚为 pending，防止暂停快照仍暴露伪 analyzing 项
+    this.queueManager?.resetAnalyzingToPending(
+      this.runningWorkspaceStack.length === 0 ? undefined : targetWsId
+    )
 
     // Spec §2.3：用户暂停队列时同步中止在途视频后台补全，绝不误触发补全
     this.videoSegmentBackfillWorker.abortCurrent()

@@ -107,6 +107,8 @@ export function Footer() {
   const warmupHintCode = useAnalysisQueueStore(s => s.snapshot?.warmupHintCode)
   const analyzing = useAnalysisQueueStore(
     useShallow(s => {
+      // 队列已暂停时不得再从 items 中兜底捞取残留的 analyzing 项，防止 Footer 卡在分析中进度条
+      if (s.snapshot?.status === 'paused') return null
       const currentItem = s.snapshot?.currentAnalyzingItem
       const item =
         (currentItem && currentItem.status === 'analyzing' ? currentItem : null) ||
@@ -313,6 +315,17 @@ export function Footer() {
   const lastIdRef = useRef<number | null>(null)
 
   useEffect(() => {
+    if (isPaused) {
+      // 队列已暂停：立即清理展示状态与进度条，不走 100% 完成过渡动画
+      if (lastIdRef.current !== null || displayItem !== null) {
+        lastIdRef.current = null
+        setDisplayItem(null)
+        setEnableTransition(false)
+        setDisplayedProgress(0)
+        setAnimScale(0)
+      }
+      return
+    }
     if (analyzing) {
       const progress = analyzing.progress || 0
       const isNewItem = analyzing.id !== lastIdRef.current
@@ -421,7 +434,10 @@ export function Footer() {
           currentSnap.currentAnalyzingItem.status === 'analyzing'
             ? currentSnap.currentAnalyzingItem
             : null
-        if (!currentAnalyzing && !currentSnap.items.find(i => i.status === 'analyzing')) {
+        if (
+          currentSnap.status === 'paused' ||
+          (!currentAnalyzing && !currentSnap.items.find(i => i.status === 'analyzing'))
+        ) {
           setDisplayItem(null)
           lastIdRef.current = null
           setDisplayedProgress(0)
@@ -431,6 +447,7 @@ export function Footer() {
       return () => clearTimeout(timer)
     }
   }, [
+    isPaused,
     analyzing?.progress,
     analyzing?.id,
     analyzing?.stage,
@@ -1057,7 +1074,7 @@ export function Footer() {
             className="relative overflow-hidden rounded-lg px-2.5 py-1 text-xs font-medium cursor-pointer transition-all border border-border/60 bg-muted/30 hover:bg-muted/60 hover:border-primary/40 dark:border-border/40 dark:bg-card/40 dark:hover:bg-muted/40 shadow-xs flex items-center group"
             onClick={handleQueueButtonClick}
             title={
-              displayItem
+              !isPaused && displayItem
                 ? t('查看分析队列 - 当前: {ws}{name}', {
                     ws: displayItem.workspaceName ? `【${displayItem.workspaceName}】` : '',
                     name: displayItem.name
@@ -1071,7 +1088,7 @@ export function Footer() {
             }
           >
             {/* 背景进度条层：主队列自适应进度条 / 独立视频补全进度条（互不干扰） */}
-            {displayItem ? (
+            {!isPaused && displayItem ? (
               <div
                 className="absolute inset-0 rounded-lg pointer-events-none overflow-hidden ph-no-capture"
                 style={{
@@ -1138,7 +1155,7 @@ export function Footer() {
               {/* 状态指示小圆点 */}
               <span
                 className={`inline-block w-1.5 h-1.5 rounded-full transition-colors ${
-                  displayItem
+                  !isPaused && displayItem
                     ? 'bg-blue-500 dark:bg-sky-400 animate-pulse shadow-[0_0_6px_rgba(59,130,246,0.6)]'
                     : backfillCurrent
                       ? 'bg-cyan-500 dark:bg-cyan-400 animate-pulse shadow-[0_0_6px_rgba(6,182,212,0.6)]'
@@ -1146,7 +1163,9 @@ export function Footer() {
                 }`}
               />
 
-              {displayItem ? (
+              {isPaused ? (
+                <span className="text-yellow-500 font-medium">{t('队列暂停')}</span>
+              ) : displayItem ? (
                 <>
                   <span className="text-blue-600 dark:text-sky-400 font-semibold tracking-tight">
                     {getStageLabel('analyzing', displayItem.stage)}:
@@ -1187,8 +1206,6 @@ export function Footer() {
                     {t('待补: {count}', { count: videoBackfill?.pendingVideoCount ?? 0 })}
                   </span>
                 </>
-              ) : isPaused ? (
-                <span className="text-yellow-500 font-medium">{t('队列暂停')}</span>
               ) : (
                 <>
                   <span className="text-muted-foreground font-medium">{t('空闲')}</span>
