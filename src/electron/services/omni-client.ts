@@ -583,6 +583,8 @@ export class OmniClient {
     options: {
       encoderFilter: number[]
       threshold?: number
+      /** 可选工作区作用域过滤 ID：下推至 Omni 向量引擎前置过滤，防止其他工作区向量占满 Top-K */
+      workspaceId?: number
       /**
        * 单次请求预算（毫秒）。缺省沿用 `DEFAULT_TIMEOUT_MS`。
        * CLIP 第 5 路必须显式传冷/热态预算，否则 phase2 会被这条链路拖到
@@ -593,16 +595,20 @@ export class OmniClient {
       retries?: number
     }
   ): Promise<OmniVectorSearchResponse | null> {
+    const payload: Record<string, unknown> = {
+      vector,
+      topK,
+      threshold: options.threshold,
+      encoderFilter: options.encoderFilter
+    }
+    if (options.workspaceId != null) {
+      payload.workspaceId = options.workspaceId
+    }
     return this.request<OmniVectorSearchResponse>(
       '/api/v1/vector/search',
       {
         method: 'POST',
-        body: JSON.stringify({
-          vector,
-          topK,
-          threshold: options.threshold,
-          encoderFilter: options.encoderFilter
-        })
+        body: JSON.stringify(payload)
       },
       options.timeoutMs ?? DEFAULT_TIMEOUT_MS,
       options.retries ?? 2
