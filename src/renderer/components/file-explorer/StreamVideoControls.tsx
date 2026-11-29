@@ -11,11 +11,13 @@ interface StreamVideoControlsProps {
   muted: boolean
   volume: number
   highlightRange?: [number, number]
+  /** 是否处于全屏播放，决定全屏按钮的图标与提示文案 */
+  fullscreen?: boolean
   onTogglePlay: () => void
   onSeek: (targetSec: number) => void
   onToggleMute: () => void
   onVolumeChange: (volume: number) => void
-  onOpenExternal: () => void
+  onToggleFullscreen: () => void
 }
 
 /** 兼容模式下的受控播放条：只展示大白话文案，不暴露任何编码/封装术语 */
@@ -26,11 +28,12 @@ export const StreamVideoControls: React.FC<StreamVideoControlsProps> = ({
   muted,
   volume,
   highlightRange,
+  fullscreen,
   onTogglePlay,
   onSeek,
   onToggleMute,
   onVolumeChange,
-  onOpenExternal
+  onToggleFullscreen
 }) => {
   const canSeek = typeof durationSec === 'number' && durationSec > 0
   const total = canSeek ? (durationSec as number) : 0
@@ -42,7 +45,12 @@ export const StreamVideoControls: React.FC<StreamVideoControlsProps> = ({
   })()
 
   return (
-    <div className="w-full max-w-2xl flex flex-col gap-1.5 px-1 py-2 bg-muted/50 rounded-lg border border-border/60">
+    <div
+      className={cn(
+        'w-full flex flex-col gap-1.5 bg-muted/50 rounded-lg border border-border/60',
+        fullscreen ? 'max-w-none px-4 py-3 bg-background/85' : 'max-w-2xl px-1 py-2'
+      )}
+    >
       <div className="relative flex items-center h-4">
         {highlightStyle && (
           <div
@@ -98,16 +106,32 @@ export const StreamVideoControls: React.FC<StreamVideoControlsProps> = ({
           onChange={e => onVolumeChange(Number(e.target.value))}
           className="w-16 h-1 accent-primary"
         />
+        {/* 软解提示默认收成图标，hover 才展开文案，给播放条省出空间 */}
+        <span className="group relative flex items-center">
+          <span
+            role="img"
+            aria-label={t('软解模式播放中')}
+            className="p-1 rounded text-muted-foreground cursor-help hover:text-primary"
+          >
+            <MaterialIcon icon="info" className="text-base" />
+          </span>
+          <span
+            role="tooltip"
+            className="pointer-events-none invisible absolute bottom-full left-1/2 z-20 mb-1 -translate-x-1/2 whitespace-nowrap rounded border border-border bg-popover px-2 py-1 text-[11px] text-popover-foreground opacity-0 shadow-md transition-opacity duration-150 group-hover:visible group-hover:opacity-100"
+          >
+            {t('软解模式播放中')}
+          </span>
+        </span>
         <button
           type="button"
-          onClick={onOpenExternal}
+          aria-label={fullscreen ? t('退出全屏') : t('全屏播放')}
+          onClick={onToggleFullscreen}
           className="p-1 rounded hover:text-primary"
-          title={t('在外部播放器打开')}
+          title={fullscreen ? t('退出全屏') : t('全屏播放')}
         >
-          <MaterialIcon icon="open_in_new" className="text-base" />
+          <MaterialIcon icon={fullscreen ? 'fullscreen_exit' : 'fullscreen'} className="text-base" />
         </button>
       </div>
-      <p className="text-[11px] text-muted-foreground">{t('软解模式播放中')}</p>
       <span className="sr-only">{percent.toFixed(1)}%</span>
     </div>
   )

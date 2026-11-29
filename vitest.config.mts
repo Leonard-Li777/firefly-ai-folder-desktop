@@ -102,6 +102,18 @@ export default defineConfig({
       exclude: ['node_modules/', 'tests/e2e/', 'tests/integration/', 'src/shared/types/']
     },
     teardownTimeout: 30000,
+    // 全量回归（444 文件 / 4200+ 用例）的进程池上限：默认 maxForks = CPU-1（本机 12 逻辑核 → 11 个
+    // fork），而 pro/tests/unit 里有大量 better-sqlite3 建库 + jsdom + 原生 worker 的用例，11 个并发
+    // 进程在 32GB 内存的机器上会把内存打爆，表现为某个 fork 被系统杀掉、tinypool 抛
+    // 「Error: Channel closed / ERR_IPC_CHANNEL_CLOSED」，整条命令在临近收尾处中断（用例本身无失败）。
+    // 因此显式收敛并发并给每个 fork 设堆上限，用可预期的耗时换取稳定性。
+    poolOptions: {
+      forks: {
+        minForks: 1,
+        maxForks: 4,
+        execArgv: ['--max-old-space-size=2560']
+      }
+    },
     reporters: [
       'default',
       {
