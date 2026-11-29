@@ -1078,6 +1078,8 @@ export class LlmGatewayService implements ILlmGatewayService {
         }
         throw new LlmGatewayError('CANCELLED', '请求已被取消')
       }
+      this.cpuRuntimeState = 'failed'
+      this.notifySnapshotChanged('cpu_connection_lost')
       throw new LlmGatewayError('ENGINE_CRASHED', `连接 Pocket CPU 失败: ${err.message}`)
     }
 
@@ -1282,6 +1284,8 @@ export class LlmGatewayService implements ILlmGatewayService {
         }
         throw new LlmGatewayError('CANCELLED', '请求已被取消')
       }
+      this.cpuRuntimeState = 'failed'
+      this.notifySnapshotChanged('cpu_connection_lost')
       throw new LlmGatewayError('ENGINE_CRASHED', `连接 Pocket CPU 失败: ${err.message}`)
     }
 

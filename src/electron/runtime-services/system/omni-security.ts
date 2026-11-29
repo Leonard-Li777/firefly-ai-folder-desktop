@@ -192,3 +192,51 @@ export function validateOmniRequestHost(hostHeader?: string, expectedPort?: numb
   if (expectedPort && trimmed === `127.0.0.1:${expectedPort}`) return true
   return false
 }
+
+/**
+ * Omni 部署锁（deploy lock）共享探测 (Spec §8 扩展)
+ *
+ * 背景（2026-11-29 事故）：`pnpm omni:deploy:watch` 增量编译时，脚本会在构建前 taskkill 占锁的
+ * firefly-omni 进程；但大项目编译耗时数分钟，Desktop 开发态 OmniService 守护逻辑检测到子进程退出
+ * 后又把 `apps/omni/target/debug/firefly-omni.exe` 重新拉起，重新独占 exe 镜像。cargo 链接完成要覆盖
+ * exe 时撞上重生竞争的新进程 → Windows EBUSY "拒绝访问" (os error 5)。
+ *
+ * 约定：Omni 部署脚本在构建全程持有一个部署锁文件（位于**待部署 exe 同目录** `.omni-deploy.lock`），
+ * Desktop 守护在「spawn 前门闸」与「指数退避自愈重启」两处探测到该锁即暂缓拉起；锁文件内容含 PID+
+ * 时间戳，便于残留锁诊断。脚本侧与 Desktop 侧都从 exePath 派生锁路径，天然同源，无需复刻 APPDATA
+ * 命名规则（region/env/worktree）。
+ */
+
+/** 待部署 exe 同目录下的部署锁文件名 */
+export const OMNI_DEPLOY_LOCK_FILENAME = '.omni-deploy.lock'
+
+/** 从 exePath 派生部署锁路径（脚本侧与 Desktop 侧共用同一约定） */
+export function resolveOmniDeployLockPath(exePath: string): string {
+  return path.join(path.dirname(exePath), OMNI_DEPLOY_LOCK_FILENAME)
+}
+
+/**
+ * 探测部署锁是否存在（是否正处于 Omni 部署编译期）
+ * @param exePath 待部署引擎可执行文件路径；空值返回 false（无锁信息则不阻断拉起）
+ * @returns true = 锁存在，应暂缓守护拉起；false = 无锁，正常拉起
+ */
+export function isOmniDeployLockPresent(exePath: string | null | undefined): boolean {
+  if (!exePath) return false
+  try {
+    const lockPath = resolveOmniDeployLockPath(exePath)
+    if (!fs.existsSync(lockPath)) return false
+    // 残留锁自愈：锁文件 mtime 超过 30 分钟视为构建进程异常退出留下的死锁，忽略并放行拉起
+    const st = fs.statSync(lockPath)
+    if (Date.now() - st.mtimeMs > 30 * 60 * 1000) {
+      logger.debug(
+        LogCategory.SYSTEM,
+        `[OmniDeployLock] 部署锁已陈旧 (>30min, mtime=${st.mtime.toISOString()})，视为死锁放行拉起: ${lockPath}`
+      )
+      return false
+    }
+    return true
+  } catch {
+    // 探测异常（如权限）时放行拉起，避免锁探测故障反向废掉本可运行的引擎
+    return false
+  }
+}

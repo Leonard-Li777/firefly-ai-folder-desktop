@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generatedAt": "2026-11-25T01:01:12.783Z",
+  "generatedAt": "2026-11-29T10:07:47.145Z",
   "resourcePackage": {
     "repo": "Leonard-Li777/firefly-resources",
     "containerTag": "resources"
@@ -104,16 +104,6 @@
         "sha256": "8bb7d8779c136b382f979d9886f550b004aeb54d3893bb516369f710ae2f85f9",
         "size": 7606756,
         "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/ced-mini-1.0.0.zip"
-      }
-    },
-    "offline-bundle": {
-      "version": "1.1.2",
-      "source": "shared",
-      "asset": {
-        "name": "firefly-offline-bundle-1.1.2.zip",
-        "sha256": "fc8f20d16b0fb8aae3174c20e1d447c40482e11691627ff3bbfcc0eee96a3b84",
-        "size": 1542039939,
-        "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-offline-bundle-1.1.2.zip"
       }
     }
   },

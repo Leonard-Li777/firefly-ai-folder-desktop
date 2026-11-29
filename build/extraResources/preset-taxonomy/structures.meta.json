@@ -13,6 +13,7 @@
     "3gp": "omw.06277280.n",
     "7z": "builtin.compressed_archive",
     "7zip": "builtin.compressed_archive",
+    "贴片": "hownet.000000151455.n",
     "aac": "omw.05056386.n",
     "ac3": "omw.05056386.n",
     "accdb": "omw.06637824.n",
@@ -372,17 +373,8 @@
         "ar-EG": "سير عمل فريق التصميم الموحد بناءً على فصل المشاريع والأصول الأساسية"
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.researcher.ux",
-        "id.designer.ui",
-        "id.designer.graphic"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.researcher.ux", "id.designer.ui", "id.designer.graphic"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "10-设计规范与组件库/01-全局设计系统",
         "10-设计规范与组件库/02-原子组件与模板",
@@ -398,11 +390,11 @@
         "40-设计灵感与竞品归档/03-行业案例参考"
       ],
       "concept_codes": [
+        "builtin.component_library",
         "builtin.design_assets",
-        "builtin.h_4152c4a0",
-        "builtin.h_d4bc6f4a",
         "builtin.interactive_manuscript",
         "builtin.prototype_drawing",
+        "builtin.sticker",
         "hownet.000000135085.v",
         "hownet.000000169257.n",
         "omw.00154433.n",
@@ -458,12 +450,7 @@
         "id.dev.fullstack",
         "id.dev.mobile"
       ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-工程源码与组件/核心业务模块",
         "01-工程源码与组件/公共组件库",
@@ -482,7 +469,7 @@
         "05-测试报告与缺陷排查/03-缺陷跟踪清单"
       ],
       "concept_codes": [
-        "builtin.h_d4bc6f4a",
+        "builtin.component_library",
         "builtin.release_package",
         "hownet.000000028349.n",
         "hownet.000000144688.n",
@@ -550,12 +537,7 @@
         "id.dev.ai_ml",
         "id.dev.embedded"
       ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-系统设计与API文档/接口契约定义",
         "01-系统设计与API文档/API设计文档",
@@ -649,12 +631,7 @@
         "id.eng.architect",
         "id.scene.scratchpad_drafts"
       ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-Projects (进行中项目)/本周重点攻坚",
         "01-Projects (进行中项目)/本月里程碑",
@@ -671,7 +648,7 @@
       ],
       "concept_codes": [
         "builtin.completed",
-        "builtin.h_89e90648",
+        "builtin.material_library",
         "hownet.000000169257.n",
         "omw.00159284.r",
         "omw.00198451.n",
@@ -734,12 +711,7 @@
         "id.student.grad",
         "id.eng.civil_engineer"
       ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "10-19 组织治理与规章/11-公司章程",
         "10-19 组织治理与规章/12-规章制度",
@@ -755,8 +727,8 @@
         "40-49 资产采购与行政/43-资产处置"
       ],
       "concept_codes": [
-        "builtin.h_b6f5d69c",
         "builtin.ledger",
+        "builtin.legal_affairs",
         "hownet.000000275874.n",
         "hownet.000000295329.v",
         "omw.00620208.s",
@@ -810,12 +782,7 @@
         "id.life.traveler",
         "id.scene.personal_photos_album"
       ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-原始拍片RAW/按拍摄日期存储",
         "01-原始拍片RAW/按项目分类存储",
@@ -892,12 +859,7 @@
         "id.media.collector_hoarder",
         "id.scene.video_production_clips"
       ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-拍摄实录Footage/分机位原片",
         "01-拍摄实录Footage/场记与打板",
@@ -921,12 +883,12 @@
         "builtin.hit_the_board",
         "builtin.ics",
         "builtin.po",
-        "builtin.t_7749a814",
         "builtin.ts",
+        "hownet.000000087916.n",
         "hownet.000000162470.n",
         "hownet.000000191951.n",
         "omw.00182086.s",
-        "omw.00908133.n",
+        "omw.00249679.v",
         "omw.00925207.n",
         "omw.01002297.v",
         "omw.01804753.v",
@@ -980,12 +942,7 @@
         "id.health.doctor",
         "id.scene.study_research_docs"
       ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-核心文献库/文献综述",
         "01-核心文献库/高引论文",
@@ -1068,12 +1025,7 @@
         "id.finance.auditor",
         "id.scene.finance_tax_docs"
       ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-原始发票报销/按月凭证汇总",
         "01-原始发票报销/原始发票报销",
@@ -1150,12 +1102,7 @@
         "id.life.household_assets",
         "id.scene.personal_photos_album"
       ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-核心身份与证照/家庭成员电子证件",
         "01-核心身份与证照/户口与出生证",
@@ -1245,12 +1192,7 @@
         "id.ops.private_domain",
         "id.scene.video_production_clips"
       ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-选题灵感与策划库/选题灵感库",
         "01-选题灵感与策划库/选题脚本",
@@ -1270,12 +1212,12 @@
       ],
       "concept_codes": [
         "builtin.business_order",
-        "builtin.h_1aba780d",
-        "builtin.h_4152c4a0",
-        "builtin.h_6d351b38",
-        "builtin.h_d2679617",
-        "builtin.t_38cd5baa",
+        "builtin.planning_library",
+        "builtin.scheduling",
+        "builtin.statement",
+        "builtin.sticker",
         "builtin.tik_tok",
+        "builtin.with_picture",
         "hownet.000000091371.v",
         "hownet.000000104063.v",
         "hownet.000000139592.n",
@@ -1329,16 +1271,8 @@
         "ar-EG": "اختيار منتجات التجارة الإلكترونية وإثبات صحتها، وتسليم المواد عبر القطار، وصفحة تفاصيل الصورة الرئيسية للمنتج، ومراجعة أنشطة الترويج الرئيسية"
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.ops.ecommerce",
-        "id.ops.cross_border"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.ops.ecommerce", "id.ops.cross_border"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-选品调研与样品/样品评估表",
         "01-选品调研与样品/供应商档案",
@@ -1358,7 +1292,7 @@
       ],
       "concept_codes": [
         "builtin.design_draft",
-        "builtin.h_d3ba69c2",
+        "builtin.inventory_table",
         "builtin.keyword",
         "builtin.main_picture",
         "hownet.000000081531.n",
@@ -1412,16 +1346,8 @@
         "ar-EG": "تغطية تخطيط الوحدة/غير الواقعي/Godot، والعفاريت الفنية، والمؤثرات الصوتية، وبناء الحزم التجريبية"
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.hobby.gamer",
-        "id.designer.3d"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.hobby.gamer", "id.designer.3d"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-游戏设计文档GDD/世界观设定",
         "01-游戏设计文档GDD/数值平衡表",
@@ -1440,9 +1366,9 @@
         "05-测试包发布Builds/版本说明"
       ],
       "concept_codes": [
-        "builtin.h_622da046",
-        "builtin.h_bd82f02d",
+        "builtin.ambient",
         "builtin.installation_package",
+        "builtin.texture",
         "hownet.000000051373.n",
         "hownet.000000163161.n",
         "hownet.000000273003.n",
@@ -1505,12 +1431,7 @@
         "id.ops.sem_seo",
         "id.mgmt.supply_chain"
       ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-产品刊登与多语Listing/主图素材",
         "01-产品刊登与多语Listing/产品视频",
@@ -1526,8 +1447,8 @@
         "04-订单售后与财务对账/多店铺财务汇总"
       ],
       "concept_codes": [
-        "builtin.h_25d39aee",
         "builtin.main_picture",
+        "builtin.overseas_warehouse",
         "hownet.000000081531.n",
         "hownet.000000107122.v",
         "hownet.000000138526.v",
@@ -1577,17 +1498,8 @@
         "ar-EG": "تصنيف صارم بناءً على شكوى الأطراف، وسلسلة أدلة المدعي، ومحاضر المحاكمة، وأقوال المحامي، والأحكام والأحكام"
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.legal.compliance",
-        "id.legal.attorney",
-        "id.legal.ip_agent"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.legal.compliance", "id.legal.attorney", "id.legal.ip_agent"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-委托与立案/委托合同与授权书",
         "01-委托与立案/起诉状与答辩状",
@@ -1604,10 +1516,10 @@
       ],
       "concept_codes": [
         "builtin.bill",
-        "builtin.h_165bfe65",
-        "builtin.h_395f16c2",
         "builtin.lawyer_s_letter",
         "builtin.proxy_word",
+        "builtin.reply",
+        "builtin.ruling",
         "hownet.000000034666.n",
         "hownet.000000144019.n",
         "hownet.000000182925.n",
@@ -1657,17 +1569,8 @@
         "ar-EG": "توحيد تقارير التصوير المختبري للمرضى، ونماذج المتابعة الخاصة بالمرض، ووثائق الموافقة على مراجعة الأخلاقيات، ومسودات أوراق اصابات النخاع الشوكي"
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.health.doctor",
-        "id.health.nurse",
-        "id.health.psychologist"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.health.doctor", "id.health.nurse", "id.health.psychologist"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-病历与检查报告/门诊与住院病历",
         "01-病历与检查报告/检验化验单",
@@ -1739,16 +1642,8 @@
         "ar-EG": "يتضمن المنهج الدراسي PPT، وأوراق اختبار الوحدة والتحليلات، ومقاطع فيديو الفصل المفتوح، وسجلات اتصالات التبادل بين المنزل والمدرسة"
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.edu.k12_teacher",
-        "id.edu.trainer"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.edu.k12_teacher", "id.edu.trainer"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-教案与课件/教学设计教案",
         "01-教案与课件/上课课件",
@@ -1764,7 +1659,7 @@
         "04-教研与进修/培训学习笔记"
       ],
       "concept_codes": [
-        "builtin.h_50fc9c68",
+        "builtin.courseware",
         "builtin.instructional_video",
         "hownet.000000050721.n",
         "hownet.000000105584.v",
@@ -1827,12 +1722,7 @@
         "id.finance.auditor",
         "id.biz.consultant"
       ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-行业与竞品研究/行业报告",
         "01-行业与竞品研究/竞品资料",
@@ -1907,17 +1797,8 @@
         "ar-EG": "تنظيم الخطة الرئيسية DWG/DXF، وعرض ثلاثي الأبعاد لصورة نقطية عالية الدقة، وكتاب حساب الميكانيكا الإنشائية، وقائمة ميزانية المشروع"
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.designer.industrial",
-        "id.eng.architect",
-        "id.eng.civil_engineer"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.designer.industrial", "id.eng.architect", "id.eng.civil_engineer"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-方案与效果图/概念草图与手绘",
         "01-方案与效果图/效果图与动画",
@@ -1933,8 +1814,8 @@
         "04-材料与造价/供应商报价"
       ],
       "concept_codes": [
+        "builtin.budget_table",
         "builtin.engineering_quantity",
-        "builtin.h_63ee53a9",
         "builtin.hand_drawn",
         "builtin.renderings",
         "hownet.000000151455.n",
@@ -1984,17 +1865,8 @@
         "ar-EG": "إعداد مخطط الرؤية العالمية، ومخطط علاقة السيرة الذاتية للشخصية، ومسودة نص المجلد، وبيانات التصوير الفوتوغرافي، وآراء مراجعة المنشورات"
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.ops.newmedia",
-        "id.creator.freelance",
-        "id.creator.writer"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.ops.newmedia", "id.creator.freelance", "id.creator.writer"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-设定与大纲/世界观设定",
         "01-设定与大纲/人物小传与关系",
@@ -2066,12 +1938,7 @@
         "id.health.psychologist",
         "id.health.nutritionist"
       ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-健康档案与评估/基本信息与知情同意",
         "01-健康档案与评估/体检报告",
@@ -2145,16 +2012,8 @@
         "ar-EG": "هيكل إدارة شامل يغطي تخطيط رؤية المنتج، والمواصفات الوظيفية لـ PRD، والتصميم الأولي والتفاعلي، وملاحظات بحث المستخدم، والتسليم التكراري السريع"
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.pm.product",
-        "id.researcher.ux"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.pm.product", "id.researcher.ux"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-产品规划/产品愿景与路线图",
         "01-产品规划/竞品分析",
@@ -2173,7 +2032,7 @@
         "05-迭代与上线/迭代复盘"
       ],
       "concept_codes": [
-        "builtin.t_38cd5baa",
+        "builtin.scheduling",
         "hownet.000000024260.v",
         "hownet.000000028349.n",
         "hownet.000000091371.v",
@@ -2233,16 +2092,8 @@
         "ar-EG": "الامتثال لمعايير الصناعة CRISP-DM لاستخراج البيانات وبنية ذكاء الأعمال (البيانات الأولية، وتنظيف الميزات، وتجارب الكمبيوتر المحمول، وتساقط النماذج، ولوحة معلومات BI)"
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.data.analyst",
-        "id.dev.ai_ml"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.data.analyst", "id.dev.ai_ml"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-原始数据/数据库导出与SQL",
         "01-原始数据/接口与爬虫数据",
@@ -2322,15 +2173,8 @@
         "ar-EG": "يغطي مخطط استراتيجية الاختبار، ومجموعات حالات الاختبار اليدوية والآلية، وتكرار الأخطاء وسجلات استكشاف الأخطاء وإصلاحها، ومؤشرات اختبار ضغط الأداء، وتقارير دقة الإصدار"
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.qa.tester"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.qa.tester"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-测试计划/测试范围与计划",
         "01-测试计划/环境与配置清单",
@@ -2409,15 +2253,8 @@
         "ar-EG": "يغطي دورة حياة مسار تحويل المبيعات بأكملها: استخراج العملاء المحتملين، وصور العملاء ومحاضر الزيارة، وعروض أسعار خطة العمل، ووثائق تأهيل العطاءات، وتوقيع العقود، وتسوية دفع الفواتير"
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.sales.bd"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.sales.bd"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-客户与商机/客户名单与联系方式",
         "01-客户与商机/拜访与沟通记录",
@@ -2492,16 +2329,8 @@
         "ar-EG": "تغطية كاملة للوحدات الكلاسيكية للموارد البشرية: الهيكل التنظيمي والمنصب JD، استئناف التوظيف وتقييم المقابلة، إجراءات الدخول والخروج والامتثال، الراتب وتقييم الأداء، تدريب الموظفين وثقافة الشركة"
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.hr.admin",
-        "id.hr.recruiter"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.hr.admin", "id.hr.recruiter"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-组织与岗位/组织架构图",
         "01-组织与岗位/岗位说明书",
@@ -2520,9 +2349,9 @@
         "05-培训与员工活动/团建与关怀活动"
       ],
       "concept_codes": [
-        "builtin.h_50fc9c68",
-        "builtin.h_70211b88",
-        "builtin.h_78fdc98c",
+        "builtin.courseware",
+        "builtin.resume_library",
+        "builtin.social_security_form",
         "hownet.000000037841.n",
         "hownet.000000085221.v",
         "hownet.000000234603.v",
@@ -2573,17 +2402,8 @@
         "ar-EG": "4A والعملية الكاملة لتسويق العلامة التجارية عبر الإنترنت: أبحاث المنتجات التنافسية في الصناعة، وحالة التسويق المتكاملة، وكتابة النصوص الإبداعية والمواد الترويجية، وجدولة وسائط KOL والقناة، وإغلاق عائد استثمار الحدث"
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.marketing.planner",
-        "id.ops.private_domain",
-        "id.ops.sem_seo"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.marketing.planner", "id.ops.private_domain", "id.ops.sem_seo"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-市场与品牌定位/行业与竞品分析",
         "01-市场与品牌定位/目标人群画像",
@@ -2602,10 +2422,10 @@
         "05-数据与复盘/结案复盘报告"
       ],
       "concept_codes": [
+        "builtin.budget_table",
         "builtin.division_of_work_table",
-        "builtin.h_63ee53a9",
         "builtin.main_vision",
-        "builtin.t_38cd5baa",
+        "builtin.scheduling",
         "hownet.000000091371.v",
         "hownet.000000113484.n",
         "hownet.000000138526.v",
@@ -2663,16 +2483,8 @@
         "ar-EG": "إدارة العقود لدورة الحياة الكاملة ومراجعة نظام الامتثال والملكية الفكرية والعلامات التجارية وتخطيط براءات الاختراع ونظام حل النزاعات القانونية المصمم خصيصًا للشؤون القانونية للشركة"
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.legal.compliance",
-        "id.legal.ip_agent"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.legal.compliance", "id.legal.ip_agent"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-合同审查/待审合同",
         "01-合同审查/修改留痕与审查意见",
@@ -2692,9 +2504,9 @@
       ],
       "concept_codes": [
         "builtin.compliance",
-        "builtin.h_a3fba508",
         "builtin.lawyer_s_letter",
         "builtin.ledger",
+        "builtin.solution_agreement",
         "hownet.000000019515.n",
         "hownet.000000028349.n",
         "hownet.000000230696.v",
@@ -2756,15 +2568,8 @@
         "ar-EG": "المعايير الصناعية للتطوير التعاوني للبرامج والأجهزة: مخطط PCB وBOM للأجهزة، وبرنامج تشغيل BSP الأساسي وSDK، وكود مصدر البرامج الثابتة RTOS، والتقاط حزم بروتوكول الاتصالات، وحزمة حرق البرامج الثابتة للإنتاج الضخم"
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.dev.embedded"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.dev.embedded"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-硬件设计/原理图与PCB工程",
         "01-硬件设计/芯片手册与物料清单",
@@ -2781,7 +2586,7 @@
       "concept_codes": [
         "builtin.capture_packets",
         "builtin.firmware_library",
-        "builtin.h_ddcc4fe6",
+        "builtin.joint_investigation",
         "builtin.schematic_diagram",
         "hownet.000000191951.n",
         "hownet.000000194548.n",
@@ -2835,16 +2640,8 @@
         "ar-EG": "خط أنابيب الإنتاج المرئي الاحترافي CG: مرجع الرسم الأصلي للمفهوم، مشروع النموذج العالي والمنخفض (Blender/C4D/Maya)، ورسم خرائط المواد وملمس PBR، والرسوم المتحركة الهيكلية والعرض النهائي عالي الجودة"
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.designer.3d",
-        "id.designer.industrial"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.designer.3d", "id.designer.industrial"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-参考与设定/灵感图与情绪板",
         "01-参考与设定/原画三视图与尺寸标注",
@@ -2860,10 +2657,10 @@
       ],
       "concept_codes": [
         "builtin.completed_film",
-        "builtin.h_622da046",
-        "builtin.h_f57fb7de",
+        "builtin.inspiration_map",
         "builtin.low_poly",
         "builtin.mood_board",
+        "builtin.texture",
         "builtin.three_views",
         "hownet.000000163161.n",
         "hownet.000000194535.n",
@@ -2915,16 +2712,8 @@
         "ar-EG": "هيكل إدارة الأعمال مناسب للمبدعين المستقلين والعاملين لحسابهم الخاص والمستشارين المستقلين: ملخص العميل وجدولة عروض الأسعار وتوقيع العقد وتسليم نسخة العملية وفاتورة التسوية وأرشفة المحفظة"
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.creator.freelance",
-        "id.edu.trainer"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.creator.freelance", "id.edu.trainer"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-接单与报价/客户需求与沟通记录",
         "01-接单与报价/工时评估与报价单",
@@ -2938,7 +2727,7 @@
         "05-作品集与个人品牌/服务介绍与报价手册"
       ],
       "concept_codes": [
-        "builtin.h_42a57eef",
+        "builtin.acceptance_form",
         "builtin.portfolio",
         "builtin.take_orders",
         "hownet.000000018027.n",
@@ -2999,12 +2788,7 @@
         "id.student.self_learner",
         "id.student.exam"
       ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-随手记收集箱/网页剪藏与摘录",
         "01-随手记收集箱/灵感便签与待整理",
@@ -3070,16 +2854,8 @@
         "ar-EG": "مصمم خصيصًا للاعبين المستقلين/وحدات التحكم، ويغطي تثبيت اللعبة، والنسخ الاحتياطي لحفظ المرور المحلي، وتصحيحات MOD والتعريب، وتسجيلات الشاشة المثيرة، ويكي الإستراتيجية"
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.hobby.gamer",
-        "id.life.acg_fan"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.hobby.gamer", "id.life.acg_fan"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-游戏安装文件/电脑游戏安装包",
         "01-游戏安装文件/模拟器与怀旧游戏",
@@ -3094,13 +2870,13 @@
       ],
       "concept_codes": [
         "builtin.game_screenshot",
-        "builtin.h_056455e2",
-        "builtin.h_77ccdb7b",
-        "builtin.h_9ea6b481",
+        "builtin.image_quality",
         "builtin.installation_package",
-        "builtin.t_d4f7151e",
+        "builtin.module",
+        "builtin.set_of_settings",
         "builtin.texture_pack",
         "hownet.000000135085.v",
+        "hownet.000000149346.v",
         "omw.00155487.n",
         "omw.00240938.n",
         "omw.00430606.n",
@@ -3145,15 +2921,8 @@
         "ar-EG": "تم إنشاؤه خصيصًا لقراء الروايات ومحبي الكتب، وهو يتضمن مسلسلات روايات عبر الإنترنت، وEPUB/TXT مرتبة بعناية، وكلاسيكيات منشورة، وروايات خفيفة وقوائم كتب شخصية موصى بها."
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.life.novel_reader"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.life.novel_reader"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-最近在读与追更/连载网文最新更新",
         "02-网络小说/玄幻仙侠与修真",
@@ -3168,11 +2937,11 @@
       ],
       "concept_codes": [
         "builtin.book_list",
+        "builtin.chasing_more",
         "builtin.cultivation",
-        "builtin.h_4c091120",
-        "builtin.h_60c63bf5",
-        "builtin.h_65b9b0f0",
+        "builtin.light_novel",
         "builtin.published_book",
+        "builtin.system_flow",
         "builtin.xianxia",
         "hownet.000000101231.n",
         "hownet.000000207706.n",
@@ -3226,12 +2995,7 @@
         "id.scene.movies_tv_collection",
         "id.scene.music_collection_vault"
       ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-电影收藏/4K蓝光原盘",
         "01-电影收藏/高清压制电影",
@@ -3245,16 +3009,17 @@
         "05-字幕与海报信息/海报与影片简介"
       ],
       "concept_codes": [
+        "builtin.blu_ray",
         "builtin.drama_series",
-        "builtin.h_0cde1d04",
-        "builtin.h_2ad1a072",
-        "builtin.h_6c25a758",
-        "builtin.h_f8f62810",
+        "builtin.european_and_american_dramas",
+        "builtin.fan_opera",
         "builtin.japan_and_south_korea",
         "builtin.original_disc",
+        "builtin.special_article",
         "builtin.theater_version",
         "hownet.000000027991.n",
         "hownet.000000125483.n",
+        "hownet.000000208054.n",
         "omw.00279075.v",
         "omw.00354845.v",
         "omw.00390842.v",
@@ -3262,7 +3027,6 @@
         "omw.00543233.n",
         "omw.02055900.s",
         "omw.02696795.a",
-        "omw.04404412.n",
         "omw.05816287.n",
         "omw.06347588.n",
         "omw.06613686.n",
@@ -3296,15 +3060,8 @@
         "ar-EG": "تم تصميمه خصيصًا لعشاق الرسوم المتحركة وعشاق ACG، وهو يغطي حلقات جديدة ربع سنوية ومجلدات هزلية عالية الدقة وخلفيات توضيحية من Pixiv ودراما درامية إذاعية وملحقات للمعارض."
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.life.acg_fan"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.life.acg_fan"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-追番清单/本季新番与待看",
         "02-漫画收藏/单行本与全卷漫画",
@@ -3317,9 +3074,9 @@
         "05-同人志与展会/展会购物清单"
       ],
       "concept_codes": [
+        "builtin.character_song",
         "builtin.doujinshi",
         "builtin.full_color",
-        "builtin.h_727ede02",
         "builtin.to_be_seen",
         "builtin.webtoon",
         "hownet.000000090601.n",
@@ -3363,15 +3120,8 @@
         "ar-EG": "تتضمن ورقة تكوين خطة التثبيت، وبرامج BIOS الثابتة لبطاقة رسومات اللوحة الأم، ووحدات الماكرو الرئيسية الطرفية، ولقطات شاشة معيارية، وفواتير رقمية وبطاقات ضمان إلكترونية"
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.life.tech_geek"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.life.tech_geek"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-装机配置单/配置清单与预算",
         "01-装机配置单/比价与选购记录",
@@ -3384,8 +3134,8 @@
         "05-说明书与保修/发票与保修凭证"
       ],
       "concept_codes": [
-        "builtin.h_e777ec10",
         "builtin.macro_settings",
+        "builtin.running_points",
         "hownet.000000032993.n",
         "hownet.000000090771.n",
         "hownet.000000091932.n",
@@ -3434,16 +3184,8 @@
         "ar-EG": "إدارة الأطباق الخاصة المطبوخة في المنزل، وقوائم وصفات الخبز على الطريقة الغربية، وقوائم الحساء الصحي، وكوكتيلات مختارة، وسجلات تسجيل الدخول إلى متجر الذواقة"
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.life.cooking_foodie",
-        "id.health.nutritionist"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.life.cooking_foodie", "id.health.nutritionist"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-家常菜与主食/快手小炒步骤图解",
         "01-家常菜与主食/面点与主食配方",
@@ -3456,8 +3198,8 @@
         "05-探店与宴客菜单/宴客菜单规划"
       ],
       "concept_codes": [
-        "builtin.h_82316424",
-        "builtin.h_c792b54d",
+        "builtin.soup_soup",
+        "builtin.step_diagram",
         "builtin.visit_the_store",
         "hownet.000000024240.n",
         "hownet.000000033151.n",
@@ -3505,15 +3247,8 @@
         "ar-EG": "سجلات شاملة لكتب تحصين لقاحات الحيوانات الأليفة، وأوراق اختبار التخلص من الديدان، وصور يومية لطيفة عالية الدقة، وتقييم المكونات الغذائية الأساسية، وحساب نفقات تربية الحيوانات الأليفة شهريًا"
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.life.pet_owner"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.life.pet_owner"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-健康与疫苗档案/疫苗本与驱虫记录",
         "01-健康与疫苗档案/病历与化验报告",
@@ -3525,9 +3260,9 @@
         "05-用品与出行/寄养协议与出行证明"
       ],
       "concept_codes": [
-        "builtin.h_32096010",
-        "builtin.h_a7dd9446",
-        "builtin.t_927fd4fb",
+        "builtin.cute_photo",
+        "builtin.vaccine_book",
+        "hownet.000000056217.v",
         "hownet.000000073717.n",
         "hownet.000000207102.n",
         "hownet.000000251414.n",
@@ -3574,15 +3309,8 @@
         "ar-EG": "تغطية مسارات السفر ذاتية القيادة، وقسائم تذاكر الطيران وطلبات الفنادق، والصور السلبية الأصلية لكاميرا RAW، وصور المناظر الطبيعية المحسنة، ومسارات المشي لمسافات طويلة GPX، وكعب التذاكر التذكارية"
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.life.traveler"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.life.traveler"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-行程与订单/行程路书与打卡计划",
         "01-行程与订单/机票车票与酒店凭证",
@@ -3596,8 +3324,8 @@
         "05-票根与游记/旅行手账与游记"
       ],
       "concept_codes": [
-        "builtin.h_a5f7ad7e",
         "builtin.jiugongge",
+        "builtin.refined",
         "hownet.000000191951.n",
         "hownet.000000193133.n",
         "hownet.000000213160.n",
@@ -3648,16 +3376,8 @@
         "ar-EG": "يدعم المشروعات المضيفة لترتيب DAW، وحلقات مكتبة المؤثرات الصوتية، والمسارات الصوتية الجافة الصوتية، والإعدادات المسبقة لنغمات المُركِّب، وخلط الأساتذة وحقوق التأليف والنشر التجارية"
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.creator.sound_designer",
-        "id.scene.voice_recordings_audio"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.creator.sound_designer", "id.scene.voice_recordings_audio"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-编曲工程/宿主软件工程文件",
         "01-编曲工程/工程备份与版本",
@@ -3671,8 +3391,8 @@
         "05-版权与授权/分账与合作合同"
       ],
       "concept_codes": [
-        "builtin.h_6439bcf7",
-        "builtin.h_f4379dff",
+        "builtin.mastering",
+        "builtin.mix",
         "builtin.split_track",
         "hownet.000000057090.v",
         "hownet.000000163035.n",
@@ -3731,12 +3451,7 @@
         "id.designer.illustrator",
         "id.scene.design_graphics_assets"
       ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-品牌规范/品牌视觉手册",
         "01-品牌规范/标志源文件与标准色",
@@ -3800,16 +3515,8 @@
         "ar-EG": "بالنسبة للرسامين التجاريين ومصممي اللوحات الأصلية، فهو يغطي مسودات خطوط التركيب وهندسة الطبقات PSD/Procreate والفرش الحصرية وخطابات التفويض التجاري."
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.designer.illustrator",
-        "id.scene.design_graphics_assets"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.designer.illustrator", "id.scene.design_graphics_assets"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-约稿与授权/需求说明与参考图",
         "01-约稿与授权/报价与授权合同",
@@ -3823,13 +3530,13 @@
         "05-成稿与交付/小样与水印预览"
       ],
       "concept_codes": [
+        "builtin.appointment",
+        "builtin.brush",
         "builtin.completed_manuscript",
-        "builtin.h_009c4d85",
-        "builtin.h_01e19ce1",
-        "builtin.h_1b143302",
-        "builtin.h_622da046",
-        "builtin.h_a5f7ad7e",
+        "builtin.line_draft",
         "builtin.reference_picture",
+        "builtin.refined",
+        "builtin.texture",
         "builtin.three_views",
         "hownet.000000194535.n",
         "omw.00803325.v",
@@ -3873,15 +3580,8 @@
         "ar-EG": "يدعم أنظمة iOS/Android الأصلية وFlutter/RN عبر الأنظمة الأساسية، بما في ذلك المشاريع المزدوجة وشهادات تغليف المطورين ولقطات شاشة مراجعة المتجر وحزم الإصدار"
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.dev.mobile"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.dev.mobile"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-iOS 工程源码/项目代码与界面文件",
         "01-iOS 工程源码/依赖库与工程配置",
@@ -3950,15 +3650,8 @@
         "ar-EG": "يغطي مخزون تنسيق مجموعة Kubernetes، والبرامج النصية Terraform/Ansible، ولوحات معلومات إنذار Prometheus، ومراجعة أخطاء فحص الإنتاج"
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.ops.sre"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.ops.sre"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-容器与集群部署/K8s 部署清单",
         "01-容器与集群部署/Docker 镜像构建",
@@ -4020,15 +3713,8 @@
         "ar-EG": "بما في ذلك نموذج تقييم قبول المورد، وعقد أمر الشراء، ونموذج فحص جودة المواد الواردة IQC، والمخزون المادي لـ WMS وقسيمة الإقرار الجمركي للشحن الدولي"
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.mgmt.supply_chain"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.mgmt.supply_chain"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-供应商管理/供应商名录与资质",
         "01-供应商管理/评审与考核记录",
@@ -4042,11 +3728,11 @@
         "05-物流与报关/报关单据"
       ],
       "concept_codes": [
-        "builtin.h_42a57eef",
-        "builtin.h_d3ba69c2",
-        "builtin.h_d873350a",
+        "builtin.acceptance_form",
+        "builtin.inventory_table",
         "builtin.ledger",
         "builtin.purchase_order",
+        "builtin.waybill",
         "hownet.000000121346.n",
         "hownet.000000139443.v",
         "hownet.000000145596.n",
@@ -4088,15 +3774,8 @@
         "ar-EG": "تم تصميمه خصيصًا للطلاب الذين يدرسون في الخارج، وهو يتضمن قائمة بخطط اختيار المدارس، والدرجات الموحدة للغة، والبيان الشخصي PS/خطاب التوصية RL، والنصوص الصينية والإنجليزية ومعلومات مقابلة التأشيرة."
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.student.study_abroad"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.student.study_abroad"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-选校与申请要求/目标学校清单",
         "01-选校与申请要求/专业与申请要求",
@@ -4110,8 +3789,8 @@
         "05-录取与签证/签证表格与面签材料"
       ],
       "concept_codes": [
-        "builtin.h_3bd9fba9",
-        "builtin.h_3f93dbe6",
+        "builtin.school_selection",
+        "builtin.wrong_question",
         "hownet.000000050527.n",
         "hownet.000000133784.n",
         "hownet.000000145146.n",
@@ -4163,15 +3842,8 @@
         "ar-EG": "تم تصميمه خصيصًا لأجهزة الكمبيوتر المكتبية، ويمكنه بسرعة تخزين المهام اليومية ومسودات العمل الحالية ولقطات الشاشة المؤقتة وحزم التثبيت والنسخ الاحتياطية القديمة لسطح المكتب."
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.scene.desktop_declutter"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.scene.desktop_declutter"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-今日急需处理/今天必做任务与急用文件",
         "01-今日急需处理/临时备忘与待发材料",
@@ -4261,15 +3933,8 @@
         "ar-EG": "تحويل بانورامي يعتمد على الوسائط والاستخدام: برامج تثبيت البرامج والمستندات المكتبية والصور ومقاطع الفيديو وحزم الأرشيف المضغوطة وإعداد فترة تخزين مؤقتة منتهية الصلاحية"
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.scene.downloads_triage"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.scene.downloads_triage"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-软件安装包/应用程序安装包",
         "01-软件安装包/驱动与系统补丁",
@@ -4283,9 +3948,9 @@
         "05-过期文件待清理/重复下载与残留"
       ],
       "concept_codes": [
+        "builtin.audio_and_video",
         "builtin.compressed_archive",
         "builtin.disc_image",
-        "builtin.h_b89b44a5",
         "builtin.installation_package",
         "hownet.000000060276.v",
         "hownet.000000090601.n",
@@ -4348,19 +4013,8 @@
         "id.scene.screenshots_recordings",
         "id.scene.external_media_triage"
       ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
-      "paths": [
-        "01-收件箱",
-        "02-马上要办",
-        "03-等人回复",
-        "04-常用参考",
-        "05-办完归档"
-      ],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
+      "paths": ["01-收件箱", "02-马上要办", "03-等人回复", "04-常用参考", "05-办完归档"],
       "concept_codes": [
         "builtin.awaiting_action",
         "omw.00002436.r",
@@ -4395,15 +4049,8 @@
         "ar-EG": "قم بتصنيف وظائف الكيان المادي لاختصارات التطبيقات المتراكمة بشكل متكرر ومستندات الأعمال ومواد لقطات الشاشة المؤقتة وحزم التثبيت على أجهزة الكمبيوتر المكتبية"
       },
       "template_type": "classification",
-      "target_identities": [
-        "id.scene.desktop_declutter"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.scene.desktop_declutter"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-常用软件快捷方式/办公与聊天",
         "01-常用软件快捷方式/上网与下载工具",
@@ -4480,15 +4127,8 @@
         "ar-EG": "أرشفة مشاريع البرامج النصية للاختبار الآلي، وخرائط الدماغ لحالة الاستخدام اليدوي، ولقطات شاشة تكرار الأخطاء، ومعايير اختبار التحمل، وقوائم دقة الإصدارات"
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.qa.tester"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.qa.tester"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-测试用例与脚本/功能与界面测试用例",
         "01-测试用例与脚本/接口测试脚本",
@@ -4562,15 +4202,8 @@
         "ar-EG": "ويشمل الوسائل التعليمية للغة الصينية والرياضيات واللغة الإنجليزية والعلوم، والواجبات المنزلية اليومية بعد المدرسة، وملخصًا للأسئلة الرئيسية والصعبة، وملاحظات الدورة التدريبية عبر الإنترنت من المعلمين المشهورين وتقييمات المواهب اللامنهجية."
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.life.k12_student_parent"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.life.k12_student_parent"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-学科教辅资料/语文阅读与作文",
         "01-学科教辅资料/数学练习与思维题",
@@ -4583,12 +4216,12 @@
         "04-兴趣与成长记录/体育与实践活动"
       ],
       "concept_codes": [
-        "builtin.h_22197cbf",
-        "builtin.h_3bd9fba9",
-        "builtin.h_50fc9c68",
-        "builtin.h_b3f596ae",
+        "builtin.courseware",
+        "builtin.online_class",
         "builtin.text",
         "builtin.thinking_questions",
+        "builtin.wrong_question",
+        "builtin.wrong_question_book",
         "hownet.000000051752.n",
         "hownet.000000234666.v",
         "hownet.000000256546.n",
@@ -4635,15 +4268,8 @@
         "ar-EG": "الإدارة المرحلية وفقًا لدورة حياة الفصل الدراسي: تخطيط جدول الفصل الدراسي الجديد، وتسجيل الواجبات المنزلية اليومية، وسباقات السرعة المتوسطة والنهائية، وممارسات العطلات الشتوية والصيفية"
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.life.k12_student_parent"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.life.k12_student_parent"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-开学计划/学期计划与作息表",
         "01-开学计划/课表与选课",
@@ -4655,7 +4281,7 @@
         "04-寒暑假/假期阅读与拓展"
       ],
       "concept_codes": [
-        "builtin.h_fd17d86d",
+        "builtin.course_selection",
         "builtin.schedule",
         "builtin.simulation_roll",
         "builtin.winter_and_summer_vacation",
@@ -4701,15 +4327,8 @@
         "ar-EG": "رقمنة الصور العائلية القديمة، وسجلات الفحص البدني على مر السنين، وقائمة من الأدوية الموصوفة عادة ومكتبة من الأوبرا الكلاسيكية والموسيقى ومقاطع الفيديو التي تحافظ على الصحة"
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.life.senior_citizen"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.life.senior_citizen"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-家庭老照片与相册/全家福与亲友合影",
         "01-家庭老照片与相册/老照片扫描件",
@@ -4722,6 +4341,7 @@
       ],
       "concept_codes": [
         "builtin.memo",
+        "builtin.old_photos",
         "hownet.000000019515.n",
         "hownet.000000049946.n",
         "hownet.000000052148.v",
@@ -4730,15 +4350,11 @@
         "omw.01059900.n",
         "omw.01275562.a",
         "omw.01736299.v",
-        "omw.02152504.v",
         "omw.03217458.n",
-        "omw.03507241.n",
-        "omw.03668642.n",
         "omw.05810561.n",
         "omw.05817845.n",
         "omw.06156752.n",
         "omw.06268096.n",
-        "omw.06591815.n",
         "omw.07026352.n",
         "omw.07052700.n",
         "omw.08102402.n"
@@ -4771,15 +4387,8 @@
         "ar-EG": "إدارة العملية الكاملة بناءً على التسجيل الطبي، وفحص العيادات الخارجية قيد التقدم، وتسوية سداد التأمين الطبي، والمتابعة السنوية للملفات طويلة الأجل"
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.life.senior_citizen"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.life.senior_citizen"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-看病前准备/病历与症状记录",
         "01-看病前准备/挂号凭证与预约单",
@@ -4791,7 +4400,7 @@
         "04-复诊与长期档案/年度体检汇总"
       ],
       "concept_codes": [
-        "builtin.h_4e489c38",
+        "builtin.reservation_form",
         "hownet.000000042631.n",
         "hownet.000000064936.n",
         "hownet.000000091393.v",
@@ -4838,15 +4447,8 @@
         "ar-EG": "توحيد تخزين المستندات الرسمية الإدارية ذات الرأس الأحمر، وأوراق جرد المواد المكتبية، ودفاتر الإرسال والاستلام، وفواتير السداد اليومية، ومستندات الموافقة على ختم العقد شائعة الاستخدام"
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.office.general_clerk"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.office.general_clerk"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-公文与函件/通知公告",
         "01-公文与函件/会议纪要",
@@ -4910,16 +4512,8 @@
         "ar-EG": "العملية الكاملة لتلقي المستندات الخارجية، وتعميم وتعيين التعليمات من القادة، والإشراف والإشراف على المعالجة أثناء العملية، واستكمال الحسابات وأرشفتها وإلغائها"
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.office.general_clerk",
-        "id.scene.personal_office_docs"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.office.general_clerk", "id.scene.personal_office_docs"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-收文登记/外来公文",
         "01-收文登记/登记与流转单",
@@ -4936,7 +4530,7 @@
       ],
       "concept_codes": [
         "builtin.circular_sheet",
-        "builtin.h_1d451c27",
+        "builtin.transfer_order",
         "hownet.000000191951.n",
         "omw.00180496.a",
         "omw.00517010.s",
@@ -4977,16 +4571,8 @@
         "ar-EG": "يتم الاحتفاظ بكتيب تسجيل الأسرة لأفراد الأسرة الأساسيين، وعقود العقارات والأراضي، وبوالص التأمين الطبي الشخصي على السيارات، وفواتير المياه والكهرباء في فئات."
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.life.household_assets",
-        "id.scene.finance_tax_docs"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.life.household_assets", "id.scene.finance_tax_docs"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-家人证件/身份证与户口本",
         "01-家人证件/护照与通行证",
@@ -5060,12 +4646,7 @@
         "id.scene.movies_tv_collection",
         "id.scene.music_collection_vault"
       ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-电影/高清电影",
         "01-电影/蓝光原盘",
@@ -5081,11 +4662,12 @@
         "04-电子书与漫画/杂志"
       ],
       "concept_codes": [
+        "builtin.animated_film",
         "builtin.audiobook",
+        "builtin.blu_ray",
         "builtin.domestic_drama",
         "builtin.drama_series",
-        "builtin.h_0cde1d04",
-        "builtin.h_f8f62810",
+        "builtin.european_and_american_dramas",
         "builtin.japanese_and_korean_dramas",
         "builtin.original_disc",
         "hownet.000000027991.n",
@@ -5095,7 +4677,6 @@
         "omw.02055900.s",
         "omw.02696795.a",
         "omw.03704210.n",
-        "omw.06616464.n",
         "omw.06780678.n"
       ]
     },
@@ -5133,12 +4714,7 @@
         "id.dev.mobile",
         "id.student.self_learner"
       ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-项目脚手架/前端起步模板",
         "01-项目脚手架/后端服务模板",
@@ -5203,15 +4779,8 @@
         "ar-EG": "نظام التصنيف والعزل لسجلات تشغيل التطبيقات، ومخلفات تفريغ الأعطال، وذاكرة التخزين المؤقت المؤقتة لإلغاء الضغط، والمخلفات التاريخية غير المحذوفة"
       },
       "template_type": "classification",
-      "target_identities": [
-        "id.scene.system_cache_appdata"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.scene.system_cache_appdata"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-软件运行日志",
         "02-崩溃与错误记录",
@@ -5260,28 +4829,15 @@
         "ar-EG": "نظام تقارب منظم لتلقي المستندات والفواتير والصوت والفيديو والحزم المضغوطة من WeChat Files وQQ وDingTalk"
       },
       "template_type": "classification",
-      "target_identities": [
-        "id.scene.chat_software_files"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
-      "paths": [
-        "01-文档与表格",
-        "02-图片",
-        "03-视频与语音",
-        "04-压缩包",
-        "05-待处理暂存"
-      ],
+      "target_identities": ["id.scene.chat_software_files"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
+      "paths": ["01-文档与表格", "02-图片", "03-视频与语音", "04-压缩包", "05-待处理暂存"],
       "concept_codes": [
         "builtin.compressed_archive",
         "omw.00154433.n",
         "omw.00638837.v",
+        "omw.01444230.a",
         "omw.03234306.n",
-        "omw.06177033.n",
         "omw.06277280.n",
         "omw.06473563.n",
         "omw.06516955.n"
@@ -5314,15 +4870,8 @@
         "ar-EG": "نظام تصنيف نقل للصور وتسجيل الملاحظات والمستندات المنقولة من الهواتف المحمولة إلى أجهزة الكمبيوتر عبر AirDrop والنقل السريع LAN."
       },
       "template_type": "classification",
-      "target_identities": [
-        "id.scene.cross_device_transfer"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.scene.cross_device_transfer"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-手机照片与视频",
         "02-手机录音",
@@ -5368,15 +4917,8 @@
         "ar-EG": "نظام أرشفة قائم على الغرض للقطات الشاشة المختصرة ولقطات شاشة WeChat وSnipaste ومواد تسجيل الشاشة"
       },
       "template_type": "classification",
-      "target_identities": [
-        "id.scene.screenshots_recordings"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.scene.screenshots_recordings"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-聊天与沟通截图",
         "02-网页与资料截图",
@@ -5424,21 +4966,9 @@
         "ar-EG": "نظام إنقاذ متقارب للمستندات النصية الجديدة المتفرقة والجداول غير المسماة والملفات المكررة ومسودات الملاحظات العشوائية"
       },
       "template_type": "classification",
-      "target_identities": [
-        "id.scene.scratchpad_drafts"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
-      "paths": [
-        "01-随手记的便签",
-        "02-写了一半的草稿",
-        "03-摘抄与素材",
-        "04-写完待归档"
-      ],
+      "target_identities": ["id.scene.scratchpad_drafts"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
+      "paths": ["01-随手记的便签", "02-写了一半的草稿", "03-摘抄与素材", "04-写完待归档"],
       "concept_codes": [
         "hownet.000000044507.n",
         "hownet.000000053000.v",
@@ -5475,15 +5005,8 @@
         "ar-EG": "نظام توزيع لمجلدات البيانات المتفرقة المؤقتة المنسوخة من محركات أقراص USB المحمولة الخاصة بأشخاص آخرين أو محركات الأقراص الثابتة المحمولة أو بطاقات الكاميرا"
       },
       "template_type": "classification",
-      "target_identities": [
-        "id.scene.external_media_triage"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.scene.external_media_triage"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-随身办公文档",
         "02-照片与视频",
@@ -5532,15 +5055,8 @@
         "ar-EG": "نظام أرشفة رقمي لمسح ملفات PDF لجميع الأغراض ونسخ المستندات وأختام العقود وفواتير السداد على الهاتف المحمول"
       },
       "template_type": "classification",
-      "target_identities": [
-        "id.scene.scanned_documents"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.scene.scanned_documents"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-证件扫描",
         "02-合同与协议扫描",
@@ -5588,15 +5104,8 @@
         "ar-EG": "نظام تصنيف وتخزين فعال للمستندات المكتبية اليومية المتراكمة في مكتبة المستندات الشخصية"
       },
       "template_type": "classification",
-      "target_identities": [
-        "id.scene.personal_office_docs"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.scene.personal_office_docs"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-合同与协议",
         "02-方案与汇报",
@@ -5642,15 +5151,8 @@
         "ar-EG": "نظام تجميع مذكرات الدورة والكتب الإلكترونية والأوراق الأكاديمية وبنوك الأسئلة التدريبية للطلاب والمتعلمين الذاتيين والباحثين"
       },
       "template_type": "classification",
-      "target_identities": [
-        "id.scene.study_research_docs"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.scene.study_research_docs"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-课程与教材",
         "02-学习笔记",
@@ -5700,17 +5202,8 @@
         "ar-EG": "أرشيف عملية الديكور بأكملها بدءًا من قياس الغرفة وتصميمها وعقد الميزانية وحتى قبول البناء وضمان النقل"
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.eng.architect",
-        "id.life.homemaker",
-        "id.life.household_assets"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.eng.architect", "id.life.homemaker", "id.life.household_assets"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-量房与原始图纸/原始户型图CAD",
         "01-量房与原始图纸/量房手稿与照片",
@@ -5735,10 +5228,10 @@
         "06-入住与保修/物业与钥匙交接"
       ],
       "concept_codes": [
+        "builtin.acceptance_form",
         "builtin.add_items",
         "builtin.dismantle_and_modify",
-        "builtin.h_1236941e",
-        "builtin.h_42a57eef",
+        "builtin.measuring_the_room",
         "builtin.renderings",
         "builtin.warranty_card",
         "hownet.000000049660.v",
@@ -5748,6 +5241,7 @@
         "hownet.000000295329.v",
         "omw.00217428.s",
         "omw.00258854.n",
+        "omw.00607542.n",
         "omw.00891936.v",
         "omw.00965035.v",
         "omw.00998399.v",
@@ -5762,7 +5256,6 @@
         "omw.02827950.a",
         "omw.03022593.a",
         "omw.03081660.n",
-        "omw.03353281.n",
         "omw.03613294.n",
         "omw.03668642.n",
         "omw.04928903.n",
@@ -5804,16 +5297,8 @@
         "ar-EG": "أرشيف حائط صور موحد للخلفيات والرسوم التوضيحية والصور التي تم إنشاؤها بواسطة الذكاء الاصطناعي وصور المعجبين وغيرها من الصور للتقدير والتجميع الخالص."
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.media.collector_hoarder",
-        "id.scene.personal_photos_album"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.media.collector_hoarder", "id.scene.personal_photos_album"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-壁纸与桌面/电脑壁纸",
         "01-壁纸与桌面/手机壁纸",
@@ -5833,8 +5318,7 @@
       ],
       "concept_codes": [
         "builtin.ai_generated",
-        "builtin.h_b5859f45",
-        "builtin.h_b8729be3",
+        "builtin.concept_diagram",
         "builtin.mood_board",
         "builtin.multiple_screens",
         "builtin.original_painting",
@@ -5842,6 +5326,7 @@
         "builtin.portrait_photography",
         "builtin.prompt_word",
         "builtin.tu_sheng_tu",
+        "builtin.ultra_wide",
         "builtin.vincentian_picture",
         "hownet.000000090601.n",
         "hownet.000000274980.v",
@@ -5889,16 +5374,8 @@
         "ar-EG": "ملفات الانتقال الوظيفي مع إصدارات متعددة من السيرة الذاتية والمحفظة ومراجعة المقابلة ومقارنة العروض"
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.office.general_clerk",
-        "id.student.grad"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.office.general_clerk", "id.student.grad"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-简历多版本/通用版简历",
         "01-简历多版本/定向投递版",
@@ -5920,9 +5397,9 @@
         "06-背调与入职材料/入职材料"
       ],
       "concept_codes": [
-        "builtin.h_50f938b8",
-        "builtin.h_9c01e4f3",
+        "builtin.back_tone",
         "builtin.portfolio",
+        "builtin.written_test_questions",
         "hownet.000000091371.v",
         "hownet.000000135085.v",
         "hownet.000000289824.v",
@@ -5980,16 +5457,8 @@
         "ar-EG": "خط إنتاج الدورة التدريبية عبر الإنترنت بدءًا من منهج الدورة التدريبية وتسجيل الدورة الأصلية والبرامج التعليمية والنشرات وحتى التحرير والتسليم"
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.edu.trainer",
-        "id.student.self_learner"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.edu.trainer", "id.student.self_learner"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-课程大纲与脚本/课程大纲",
         "01-课程大纲与脚本/逐字稿",
@@ -6012,9 +5481,9 @@
       ],
       "concept_codes": [
         "builtin.completed_film",
-        "builtin.h_50fc9c68",
-        "builtin.h_df527d63",
+        "builtin.courseware",
         "builtin.promotional_video",
+        "builtin.verbatim",
         "hownet.000000101233.n",
         "hownet.000000110005.n",
         "hownet.000000228738.n",
@@ -6065,17 +5534,8 @@
         "ar-EG": "تشغيل البث المباشر ، والتقطيع شديد اللمعان ، ومخطوطات التحكم الميداني ، وملفات تشغيل المرساة مع إعادة قرص بيانات الشحن"
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.ops.newmedia",
-        "id.ops.private_domain",
-        "id.ops.ecommerce"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.ops.newmedia", "id.ops.private_domain", "id.ops.ecommerce"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-直播回放/完整回放",
         "01-直播回放/平台存档",
@@ -6099,7 +5559,7 @@
       "concept_codes": [
         "builtin.bring_goods",
         "builtin.famous_scene",
-        "builtin.h_17980a62",
+        "builtin.patch",
         "builtin.product_card",
         "hownet.000000091371.v",
         "hownet.000000183011.n",
@@ -6154,16 +5614,8 @@
         "ar-EG": "محفوظات إنشاء الطعام لإطلاق النار على الطعام ، والبحث والتطوير في الوصفات ، وتخزين مواد الاستكشاف إلى المسودات الرسومية"
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.life.cooking_foodie",
-        "id.hobby.vlogger"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.life.cooking_foodie", "id.hobby.vlogger"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-菜品成品图/精修成品",
         "01-菜品成品图/俯拍全家福",
@@ -6187,9 +5639,9 @@
       "concept_codes": [
         "builtin.business_order",
         "builtin.completed_manuscript",
-        "builtin.h_30836bb1",
-        "builtin.h_82316424",
-        "builtin.h_a5f7ad7e",
+        "builtin.recipe_card",
+        "builtin.refined",
+        "builtin.step_diagram",
         "builtin.visit_the_store",
         "hownet.000000018027.n",
         "hownet.000000049946.n",
@@ -6245,17 +5697,8 @@
         "ar-EG": "ملفات إنشاء تصوير السفر لمقاعد خط سير الرحلة ، وتحسينات الأفلام الأصلية ، والتصوير الجوي للفيديو للطلبات التجارية الرسومية"
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.hobby.photographer",
-        "id.hobby.vlogger",
-        "id.life.traveler"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.hobby.photographer", "id.hobby.vlogger", "id.life.traveler"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-行程与机位/行程规划",
         "01-行程与机位/机位地图",
@@ -6280,10 +5723,10 @@
         "builtin.business_order",
         "builtin.completed_film",
         "builtin.completed_manuscript",
-        "builtin.h_a5f7ad7e",
         "builtin.jiugongge",
-        "builtin.t_d4f7151e",
+        "builtin.refined",
         "hownet.000000091371.v",
+        "hownet.000000149346.v",
         "hownet.000000162470.n",
         "hownet.000000193133.n",
         "hownet.000000241072.n",
@@ -6328,16 +5771,8 @@
         "ar-EG": "خطة خط سير الرحلة ، خطة السلامة ، إخطار الوالدين بملف المنظمة لمعسكر البحث لاستئناف الحدث"
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.edu.k12_teacher",
-        "id.edu.trainer"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.edu.k12_teacher", "id.edu.trainer"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-行程方案与课表/行程方案",
         "01-行程方案与课表/课程课表",
@@ -6359,7 +5794,7 @@
         "06-结营与复盘/家长反馈"
       ],
       "concept_codes": [
-        "builtin.h_9c286d06",
+        "builtin.camp_closure",
         "hownet.000000091371.v",
         "hownet.000000101233.n",
         "hownet.000000229618.n",
@@ -6417,15 +5852,8 @@
         "ar-EG": "تستغرق فترة التحضير للزفاف بأكملها من 6 إلى 12 شهرًا، ويتم حفظ الصور الأصلية المعدلة بدقة لصور الزفاف، ومعلومات موردي أماكن إقامة حفل الزفاف، وعقود الميزانية، وتصميم بطاقات الدعوة، ومواد التصوير الفوتوغرافي في يوم الزفاف في مكان واحد."
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.life.homemaker"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.life.homemaker"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-婚纱照原片与精修/原片RAW",
         "01-婚纱照原片与精修/精修成片",
@@ -6448,11 +5876,11 @@
         "06-蜜月与收尾/致谢与回礼"
       ],
       "concept_codes": [
+        "builtin.budget_table",
         "builtin.completed_film",
-        "builtin.h_3069fbf8",
-        "builtin.h_63ee53a9",
-        "builtin.h_a5f7ad7e",
+        "builtin.follow_up",
         "builtin.months",
+        "builtin.refined",
         "hownet.000000075561.n",
         "hownet.000000084970.v",
         "hownet.000000099964.n",
@@ -6512,16 +5940,8 @@
         "ar-EG": "من شراء السيارة الخاصة إلى بيعها خلال 5-10 سنوات، يتم الاحتفاظ بسجلات عقد شراء السيارة والتأمين والفحص السنوي والصيانة والإصلاح والمطالبات المتعلقة بالحوادث والتعديلات في مكان واحد، وهي سلسلة الأدلة الكاملة الأكثر قيمة عند بيع السيارة."
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.life.household_assets",
-        "id.life.homemaker"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.life.household_assets", "id.life.homemaker"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-购车文件/购车合同",
         "01-购车文件/发票与合格证",
@@ -6545,7 +5965,7 @@
       ],
       "concept_codes": [
         "builtin.additional_installation",
-        "builtin.h_0641b3a2",
+        "builtin.vehicle_and_vessel_tax",
         "hownet.000000044889.n",
         "hownet.000000076246.n",
         "hownet.000000115721.n",
@@ -6600,16 +6020,8 @@
         "ar-EG": "الآباء الجدد الذين لديهم أطفال تتراوح أعمارهم بين 0 و6 سنوات، ومقاطع الفيديو والصور الخاصة بنمو الأطفال، والتطعيمات والفحوصات الطبية، والزيارات الطبية، وسجلات التعليم المبكر، وأرشيف ألبومات الذكريات الخاصة بنمو الأطفال، والتي تتوافق مع الفجوة الخاصة بالأطفال الرضع والأطفال الصغار في تطبيق \"senior-life-archive\" المخصص لكبار السن"
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.life.k12_student_parent",
-        "id.life.homemaker"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.life.k12_student_parent", "id.life.homemaker"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-成长照片视频/满月百天周岁",
         "01-成长照片视频/日常随手拍",
@@ -6628,7 +6040,7 @@
         "05-成长纪念册/亲子合影"
       ],
       "concept_codes": [
-        "builtin.h_a7dd9446",
+        "builtin.vaccine_book",
         "hownet.000000042631.n",
         "hownet.000000155765.n",
         "hownet.000000228062.n",
@@ -6684,12 +6096,7 @@
         "id.life.household_assets",
         "id.scene.finance_tax_docs"
       ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-账户与对账单/银行对账单",
         "01-账户与对账单/信用卡账单",
@@ -6708,8 +6115,8 @@
         "05-家庭预算/记账凭证"
       ],
       "concept_codes": [
-        "builtin.h_63ee53a9",
-        "builtin.h_ce691e74",
+        "builtin.budget_table",
+        "builtin.consumer_loan",
         "builtin.personal_tax",
         "hownet.000000058753.n",
         "hownet.000000135085.v",
@@ -6758,16 +6165,8 @@
         "ar-EG": "صانع القرار الذي يجهز التأمين لجميع أفراد الأسرة، إدارة شاملة لبوليصات التأمين الإلكترونية، وشروط المسؤولية، ودفع الأقساط وتجديد التأمين، ومستندات المطالبة، واسترجاع بوليصة التأمين في ثوانٍ عند وقوع حادث"
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.life.household_assets",
-        "id.life.homemaker"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.life.household_assets", "id.life.homemaker"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-保单电子件/重疾险",
         "01-保单电子件/医疗险",
@@ -6786,9 +6185,9 @@
       ],
       "concept_codes": [
         "builtin.accident_insurance",
-        "builtin.h_228bcf71",
-        "builtin.h_e215572b",
+        "builtin.critical_illness",
         "builtin.medical_insurance",
+        "builtin.renewal",
         "hownet.000000044889.n",
         "hownet.000000205368.v",
         "omw.00086835.v",
@@ -6838,12 +6237,7 @@
         "id.creator.sound_designer",
         "id.scene.voice_recordings_audio"
       ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-原始录音/单集原始音轨",
         "01-原始录音/访谈素材",
@@ -6865,12 +6259,12 @@
         "06-分发成片/发布记录"
       ],
       "concept_codes": [
+        "builtin.ambient",
         "builtin.completed_film",
-        "builtin.h_bd82f02d",
-        "builtin.h_df527d63",
-        "builtin.h_f4379dff",
         "builtin.main_vision",
+        "builtin.mix",
         "builtin.publicity_map",
+        "builtin.verbatim",
         "omw.00392582.n",
         "omw.00539793.a",
         "omw.00543233.n",
@@ -6918,17 +6312,8 @@
         "ar-EG": "يتم تصنيف ملفات النماذج ومعلمات التقسيم وصور مراجعة الإخفاقات والمشاريع الإلكترونية مفتوحة المصدر وقوائم المواد الاستهلاكية الخاصة بعشاق الطباعة ثلاثية الأبعاد وصناع أردوينو وراسبيري باي، مع تحديد واضح للحدود بين التطوير الهندسي وعمليات العرض المتحركة."
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.dev.embedded",
-        "id.designer.3d",
-        "id.life.tech_geek"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.dev.embedded", "id.designer.3d", "id.life.tech_geek"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-模型文件/STL模型",
         "01-模型文件/3MF项目",
@@ -6947,8 +6332,8 @@
         "05-工具与耗材/采购记录"
       ],
       "concept_codes": [
+        "builtin.consumables",
         "builtin.finished_product_photos",
-        "builtin.h_c01fea8e",
         "hownet.000000091371.v",
         "hownet.000000121346.n",
         "hownet.000000191951.n",
@@ -6999,16 +6384,8 @@
         "ar-EG": "يتم أرشفة صور التقدم في التجميع البسيط، والمنتجات النهائية المطلية، وصور الصناديق، وإيصالات الشراء، وقوائم التقييم للمقتنيات الخاصة بهواة جمع دمى الليغو والدمى العسكرية والأحذية الرياضية، والتي تختلف عن خطوط المقتنيات المادية الخاصة بمعلومات اللاعبين."
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.media.collector_hoarder",
-        "id.life.digital_hoarder"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.media.collector_hoarder", "id.life.digital_hoarder"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-藏品清单/藏品总表",
         "01-藏品清单/估值记录",
@@ -7029,7 +6406,7 @@
       "concept_codes": [
         "builtin.comparison_photos",
         "builtin.finished_product_photos",
-        "builtin.h_e0666e25",
+        "builtin.passport_photo",
         "builtin.scene_photo",
         "hownet.000000018027.n",
         "hownet.000000113484.n",
@@ -7075,17 +6452,8 @@
         "ar-EG": "المستخدمين منظمة العفو الدولية الثقيلة مج و سد تنتج الصور والفيديو منظمة العفو الدولية ، ومنتجات الحوار غت ، وتوليد أشرطة الفيديو الصورة ، المعلمات كلمة سريعة ، تكوين سير العمل نسخة النموذج ، وأرشفة الأعمال المختارة ، والأصول الجديدة الأسرع نموا في الوقت الراهن"
       },
       "template_type": "workflow",
-      "target_identities": [
-        "id.designer.graphic",
-        "id.hobby.vlogger",
-        "id.dev.ai_ml"
-      ],
-      "lifecycle_stages": [
-        "inbox",
-        "in_progress",
-        "exported",
-        "archived"
-      ],
+      "target_identities": ["id.designer.graphic", "id.hobby.vlogger", "id.dev.ai_ml"],
+      "lifecycle_stages": ["inbox", "in_progress", "exported", "archived"],
       "paths": [
         "01-生成图像/文生图",
         "01-生成图像/图生图",
@@ -7105,9 +6473,9 @@
       ],
       "concept_codes": [
         "builtin.completed_film",
-        "builtin.h_f56d491d",
         "builtin.portfolio",
         "builtin.prompt_word",
+        "builtin.redraw",
         "builtin.tu_sheng_tu",
         "builtin.vincentian_picture",
         "hownet.000000219530.n",

@@ -263,10 +263,7 @@ export class PluginHost {
         proc.on('error', (err: Error) => {
           // 代际守卫：旧代际进程的迟到 error 不得误杀当前正在启动或运行的新进程
           if (this.currentProcess && this.currentProcess !== proc) {
-            this.logger.warn(
-              `[PluginHost:${this.manifest.id}] 忽略旧代际进程的迟到错误事件:`,
-              err
-            )
+            this.logger.warn(`[PluginHost:${this.manifest.id}] 忽略旧代际进程的迟到错误事件:`, err)
             return
           }
           this.logger.error(`[PluginHost:${this.manifest.id}] Process error:`, err)
@@ -432,7 +429,7 @@ export class PluginHost {
           `Process exited unexpectedly with code ${rawCode} (${classification}). ${this.stderrBuffer ? `Stderr: ${this.stderrBuffer}` : ''}`
         )
       }
-      if (classification !== 'RETIRING') {
+      if (classification !== 'RETIRING' && !(err as any).code) {
         ;(err as any).code = 'E_PLUGIN_PROCESS_CRASHED'
       }
       ;(err as any).exitCode = rawCode
