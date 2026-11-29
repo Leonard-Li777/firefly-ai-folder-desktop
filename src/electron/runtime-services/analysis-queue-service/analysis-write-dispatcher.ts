@@ -91,7 +91,8 @@ export class AnalysisWriteDispatcher {
     private getQueueManager: () => QueueManager | undefined,
     private getSnapshot: () => AnalysisQueueSnapshot,
     private customNotifyFrontend?: FrontendNotifyFn,
-    windowMs: number = DEFAULT_BROADCAST_WINDOW_MS
+    windowMs: number = DEFAULT_BROADCAST_WINDOW_MS,
+    private canAcceptAnalyzingUpdate?: (workspaceId?: number) => boolean
   ) {
     this.coalescer = createBroadcastCoalescer({
       windowMs,
@@ -215,6 +216,15 @@ export class AnalysisWriteDispatcher {
     if (!queueManager) return
     const item = queueManager.getQueue().find(i => i.id === itemId)
     if (!item) return
+
+    // 队列或对应工作区已暂停时，拦截在途异步回调将状态重新翻回 analyzing，防止暂停后仍产生伪 analyzing 项
+    if (
+      status === 'analyzing' &&
+      this.canAcceptAnalyzingUpdate &&
+      !this.canAcceptAnalyzingUpdate(item.workspaceId)
+    ) {
+      return
+    }
 
     if (status === 'failed' && extra?.analysisStatus === 'analysis_degraded' && error) {
       void this.notifyFrontend(
