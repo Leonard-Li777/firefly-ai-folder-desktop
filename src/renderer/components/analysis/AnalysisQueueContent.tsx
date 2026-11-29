@@ -320,7 +320,7 @@ const QueueRowRenderer = React.memo(
         <div className="text-center font-mono text-muted-foreground/70 px-2 truncate">
           {index + 1}
         </div>
-        <div className="truncate text-foreground font-medium pr-2" title={item.path}>
+        <div className="truncate text-foreground font-medium pr-2 select-text" title={item.path}>
           {item.name}
         </div>
         <div className="px-1 truncate">
