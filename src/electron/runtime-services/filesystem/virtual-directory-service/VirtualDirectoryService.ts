@@ -106,6 +106,7 @@ export class VirtualDirectoryService {
    * 重置服务状态，在数据库重新初始化后调用（如语言切换）
    */
   reset(): void {
+    this._tagTreeQuery?.invalidateDimensionGroupsCache()
     this._db = null
     this._tagTreeQuery = null
     this._linkManager = null
@@ -1012,6 +1013,10 @@ export class VirtualDirectoryService {
   }
 
   // ─── 统一标签树与过滤查询接口 (TagTreeQuery) ──────────────────────────
+
+  invalidateDimensionGroupsCache(): void {
+    this._tagTreeQuery?.invalidateDimensionGroupsCache()
+  }
 
   async getDimensionGroups(
     options?: import('@firefly/types').GetDimensionGroupsOptions | string,

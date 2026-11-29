@@ -79,6 +79,13 @@ export const useAnalyzedDirectoryState = (
   const dimensionGroups = useAnalyzedDirectoryStore(s => s.dimensionGroups)
   const setDimensionGroups = useAnalyzedDirectoryStore(s => s.setDimensionGroups)
   const setPathCountMap = useAnalyzedDirectoryStore(s => s.setPathCountMap)
+  const cacheDimensionTreeSnapshot = useAnalyzedDirectoryStore(s => s.cacheDimensionTreeSnapshot)
+  const getCachedDimensionTreeSnapshot = useAnalyzedDirectoryStore(
+    s => s.getCachedDimensionTreeSnapshot
+  )
+  const invalidateDimensionTreeCache = useAnalyzedDirectoryStore(
+    s => s.invalidateDimensionTreeCache
+  )
   const selectedTags = useAnalyzedDirectoryStore(s => s.selectedTags)
   const filteredFiles = useAnalyzedDirectoryStore(s => s.filteredFiles)
   const setFilteredFiles = useAnalyzedDirectoryStore(s => s.setFilteredFiles)
@@ -129,6 +136,8 @@ export const useAnalyzedDirectoryState = (
   const [lastSingleTag, setLastSingleTag] = useState<SelectedTag | null>(null)
   /** 维度组请求序号：并发/过期请求不得覆盖最新一次加载的 loading 与数据状态 */
   const dimensionLoadSeqRef = useRef(0)
+  /** 下次无参调用 loadDimensionGroups 时强制后台穿透刷新（供分析队列完成防抖复用） */
+  const forceNextDimensionRefreshRef = useRef(false)
   /** 上一次观测到的 Omni 引擎运行态，用于识别「未就绪 → 运行中」的跃迁并补取受控维度树 */
   const omniRunningRef = useRef<boolean | null>(null)
 
@@ -174,6 +183,10 @@ export const useAnalyzedDirectoryState = (
         if (refreshTimer.current) clearTimeout(refreshTimer.current)
 
         refreshTimer.current = setTimeout(() => {
+          invalidateDimensionTreeCache(
+            useAnalyzedDirectoryStore.getState().currentWorkspaceDirectory?.path
+          )
+          forceNextDimensionRefreshRef.current = true
           refreshLoadersRef.current?.loadFilteredFiles()
           refreshLoadersRef.current?.loadDimensionGroups()
           refreshTimer.current = null
@@ -216,8 +229,18 @@ export const useAnalyzedDirectoryState = (
   // Reload data when workspace directory or language changes
   useEffect(() => {
     if (currentWorkspaceDirectory) {
-      setAnalyzedFilesCount(null)
-      loadDimensionGroups()
+      const currentLang = config.language || 'zh-CN'
+      const cached = getCachedDimensionTreeSnapshot(currentWorkspaceDirectory.path, currentLang)
+      if (cached && cached.dimensionGroups.length > 0) {
+        // SWR：命中本地快照先秒开展示，后台静默校验是否有更新
+        setDimensionGroups(cached.dimensionGroups)
+        setPathCountMap(cached.pathCountMap)
+        setAnalyzedFilesCount(cached.analyzedFilesCount ?? null)
+        void loadDimensionGroups({ background: true })
+      } else {
+        setAnalyzedFilesCount(null)
+        void loadDimensionGroups()
+      }
       isFirstLoadRef.current = true
 
       prevWorkspacePathRef.current = currentWorkspaceDirectory.path
@@ -240,7 +263,8 @@ export const useAnalyzedDirectoryState = (
       logger.info(LogCategory.RENDERER, '工作目录已更新，重新加载...')
       loadWorkspaceDirectories()
       if (currentWorkspaceDirectory) {
-        loadDimensionGroups()
+        invalidateDimensionTreeCache(currentWorkspaceDirectory.path)
+        void loadDimensionGroups({ background: true, forceRefresh: true })
         loadFilteredFiles()
       }
     })
@@ -254,11 +278,12 @@ export const useAnalyzedDirectoryState = (
     const handleWorkspaceReset = () => {
       logger.info(LogCategory.RENDERER, '收到工作目录重置事件，清空状态并重新加载...')
       clearSelectedTags()
+      invalidateDimensionTreeCache(currentWorkspaceDirectory?.path)
       setDimensionGroups([])
       setFilteredFiles([])
       setAnalyzedFilesCount(0)
       if (currentWorkspaceDirectory) {
-        loadDimensionGroups()
+        void loadDimensionGroups({ forceRefresh: true })
         loadFilteredFiles()
       }
     }
@@ -272,7 +297,8 @@ export const useAnalyzedDirectoryState = (
   useEffect(() => {
     const unsubscribe = window.electronAPI!.onIgnoreRulesChanged?.(() => {
       logger.info(LogCategory.RENDERER, '忽略规则已变更，自动刷新列表...')
-      loadDimensionGroups()
+      invalidateDimensionTreeCache(currentWorkspaceDirectory?.path)
+      void loadDimensionGroups({ background: true, forceRefresh: true })
       loadFilteredFiles()
     })
     return () => {
@@ -283,7 +309,8 @@ export const useAnalyzedDirectoryState = (
   // 监听路由切换到已分析页面时自动刷新维度数据与文件列表
   useEffect(() => {
     if (currentPath === '/analyzed-directory' && currentWorkspaceDirectory) {
-      loadDimensionGroups()
+      const hasTree = useAnalyzedDirectoryStore.getState().dimensionGroups.length > 0
+      void loadDimensionGroups({ background: hasTree })
       loadFilteredFiles()
     }
   }, [currentPath, currentWorkspaceDirectory])
@@ -297,7 +324,8 @@ export const useAnalyzedDirectoryState = (
       if (timer) clearTimeout(timer)
       timer = setTimeout(() => {
         timer = null
-        loadDimensionGroups()
+        invalidateDimensionTreeCache(currentWorkspaceDirectory.path)
+        void loadDimensionGroups({ background: true, forceRefresh: true })
         loadFilteredFiles()
       }, 150)
     }
@@ -323,7 +351,8 @@ export const useAnalyzedDirectoryState = (
       omniRunningRef.current = status.running
       if (wasRunning !== true && status.running && currentWorkspaceDirectory) {
         logger.info(LogCategory.RENDERER, '[已分析目录] Omni 引擎已就绪，重新加载受控分类维度树')
-        loadDimensionGroups()
+        invalidateDimensionTreeCache(currentWorkspaceDirectory.path)
+        void loadDimensionGroups({ background: true, forceRefresh: true })
       }
     })
     return () => {
@@ -379,10 +408,11 @@ export const useAnalyzedDirectoryState = (
       const currentInStore = useAnalyzedDirectoryStore.getState().currentWorkspaceDirectory
       const foundInList = directories.find(d => isPathEqual(d.path, currentInStore?.path))
 
+      const currentLang = config.language || 'zh-CN'
       if (!currentInStore || !foundInList) {
-        setCurrentWorkspaceDirectory(current)
+        setCurrentWorkspaceDirectory(current, currentLang)
       } else {
-        setCurrentWorkspaceDirectory(foundInList)
+        setCurrentWorkspaceDirectory(foundInList, currentLang)
       }
     } catch (error) {
       logger.error(LogCategory.RENDERER, 'Failed to load workspace directories:', error)
@@ -392,13 +422,25 @@ export const useAnalyzedDirectoryState = (
     }
   }
 
-  const loadDimensionGroups = async () => {
+  const loadDimensionGroups = async (options?: {
+    background?: boolean
+    forceRefresh?: boolean
+  }) => {
     const perfKey = 'Load Dimension Groups (Renderer)'
     const seq = ++dimensionLoadSeqRef.current
     performanceTracker.start(perfKey)
     let timedOut = false
+    const consumeForceNext = forceNextDimensionRefreshRef.current
+    forceNextDimensionRefreshRef.current = false
+    const effectiveForceRefresh = Boolean(options?.forceRefresh || consumeForceNext)
+    const hasExistingTree = useAnalyzedDirectoryStore.getState().dimensionGroups.length > 0
+    const isBackgroundRefresh = Boolean(
+      (options?.background || consumeForceNext) && hasExistingTree
+    )
+    const currentLang = config.language || 'zh-CN'
     try {
-      setIsDimensionLoading(true)
+      // 若此前有前台加载正在转圈，切入后台静默刷新时需同步归位 loading，防止被取消的前台请求遗留卡死转圈
+      setIsDimensionLoading(!isBackgroundRefresh)
 
       const selectedTagList = selectedTags.map(tag => ({
         dimensionId: tag.dimensionId,
@@ -411,7 +453,9 @@ export const useAnalyzedDirectoryState = (
             const start = performance.now()
             const result = await window.electronAPI!.analyzedDirectory.getDimensionGroups({
               workspaceDirectoryPath: currentWorkspaceDirectory?.path,
-              removeEmptyTags: true
+              language: currentLang,
+              removeEmptyTags: true,
+              forceRefresh: effectiveForceRefresh
             })
             performanceTracker.record('IPC: getDimensionGroups', performance.now() - start)
             return result
@@ -447,6 +491,13 @@ export const useAnalyzedDirectoryState = (
       setDimensionGroups(groups)
       setPathCountMap(response.pathCountMap)
       setAnalyzedFilesCount(count)
+      if (currentWorkspaceDirectory?.path) {
+        cacheDimensionTreeSnapshot(currentWorkspaceDirectory.path, currentLang, {
+          dimensionGroups: groups,
+          pathCountMap: response.pathCountMap,
+          analyzedFilesCount: count
+        })
+      }
     } catch (error) {
       if (seq !== dimensionLoadSeqRef.current) return
       if (timedOut) {
