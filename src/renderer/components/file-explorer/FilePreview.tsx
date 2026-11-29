@@ -251,6 +251,10 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
   const setMediaVolume = usePreviewOverlayStore(s => s.setMediaVolume)
   const mediaFitMode = usePreviewOverlayStore(s => s.mediaFitMode)
   const containerRef = useRef<HTMLDivElement>(null)
+  /** 软解流式播放容器的全屏锚点：视频与受控播放条一起进入全屏 */
+  const streamWrapperRef = useRef<HTMLDivElement>(null)
+  /** 是否处于全屏播放（全屏按钮点击与用户按 Esc 退出双向同步） */
+  const [isStreamFullscreen, setIsStreamFullscreen] = useState(false)
   const [containerSize, setContainerSize] = useState<{ width: number; height: number }>({
     width: 0,
     height: 0
@@ -283,6 +287,36 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
+
+  // 全屏状态以浏览器 fullscreenchange 为唯一事实源：用户按 Esc 或系统退出时按钮图标同步回位
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsStreamFullscreen(document.fullscreenElement === streamWrapperRef.current)
+    }
+    document.addEventListener('fullscreenchange', handleFullscreenChange)
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFullscreenChange)
+      const el = streamWrapperRef.current
+      if (el && document.fullscreenElement === el) {
+        void document.exitFullscreen().catch(() => undefined)
+      }
+    }
+  }, [])
+
+  const handleToggleStreamFullscreen = () => {
+    const wrapper = streamWrapperRef.current
+    if (!wrapper) return
+    if (document.fullscreenElement === wrapper) {
+      void document.exitFullscreen().catch(() => undefined)
+      return
+    }
+    const request = wrapper.requestFullscreen?.()
+    if (request && typeof request.catch === 'function') {
+      request.catch(err => {
+        logger.warn(LogCategory.RENDERER, `[视频预览] 进入全屏失败: ${String(err)}`)
+      })
+    }
+  }
 
   const lastStreamActivityRef = useRef(Date.now())
   const pendingSeekRef = useRef(false)
@@ -1195,7 +1229,13 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                 </div>
               ) : streamSession ? (
                 /* 浏览器无法解码原生文件：本地 HTTP 双路流式播放 + 受控播放条 */
-                <div className={mediaLayout.streamWrapper}>
+                <div
+                  ref={streamWrapperRef}
+                  className={cn(
+                    mediaLayout.streamWrapper,
+                    isStreamFullscreen && 'gap-3 bg-black justify-center'
+                  )}
+                >
                   <video
                     key="stream-video"
                     ref={videoRef}
@@ -1204,9 +1244,11 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                     autoPlay
                     muted={isMediaMuted}
                     style={
-                      !isSideBySide && maxVerticalMediaHeight
-                        ? { maxHeight: `${maxVerticalMediaHeight}px` }
-                        : undefined
+                      isStreamFullscreen
+                        ? { maxHeight: '100%', maxWidth: '100%' }
+                        : !isSideBySide && maxVerticalMediaHeight
+                          ? { maxHeight: `${maxVerticalMediaHeight}px` }
+                          : undefined
                     }
                     onLoadedMetadata={handleVideoLoadedMetadata}
                     onCanPlay={handleCanPlay}
@@ -1245,11 +1287,12 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                     muted={isMediaMuted}
                     volume={mediaVolume}
                     highlightRange={highlightRange}
+                    fullscreen={isStreamFullscreen}
                     onTogglePlay={toggleStreamPlay}
                     onSeek={handleStreamSeek}
                     onToggleMute={toggleStreamMute}
                     onVolumeChange={handleStreamVolumeChange}
-                    onOpenExternal={handleExternalSeek}
+                    onToggleFullscreen={handleToggleStreamFullscreen}
                   />
                 </div>
               ) : (
