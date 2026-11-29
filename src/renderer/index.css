@@ -58,6 +58,16 @@
   pointer-events: none;
 }
 
+/* SplitPane 拖拽期间仅冻结当前容器内部子面板指针事件与过渡动画，消除高频 hover 重绘且不误伤外部弹窗 */
+[data-split-resizing='true'] * {
+  pointer-events: none !important;
+  transition: none !important;
+}
+[data-split-resizing='true'] [data-resizing='true'],
+[data-split-resizing='true'] [data-resizing='true'] * {
+  pointer-events: auto !important;
+}
+
 @keyframes loading {
   0% {
     transform: scaleX(0);

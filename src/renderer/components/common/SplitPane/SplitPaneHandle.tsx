@@ -5,6 +5,7 @@ export interface SplitPaneHandleProps {
   direction?: 'horizontal' | 'vertical'
   onResize: (delta: number) => void
   onDoubleClick: () => void
+  onResizeStart?: () => void
   onResizeEnd?: () => void
 }
 
@@ -47,14 +48,19 @@ export const SplitPaneHandle: React.FC<SplitPaneHandleProps> = ({
   direction = 'horizontal',
   onResize,
   onDoubleClick,
+  onResizeStart,
   onResizeEnd
 }) => {
   const rootRef = useRef<HTMLDivElement>(null)
   const isHorizontal = direction === 'horizontal'
 
   const startCoordRef = useRef(0)
+  const pendingDeltaRef = useRef(0)
+  const rafIdRef = useRef<number | null>(null)
   const onResizeRef = useRef(onResize)
   onResizeRef.current = onResize
+  const onResizeStartRef = useRef(onResizeStart)
+  onResizeStartRef.current = onResizeStart
   const onResizeEndRef = useRef(onResizeEnd)
   onResizeEndRef.current = onResizeEnd
 
@@ -125,6 +131,38 @@ export const SplitPaneHandle: React.FC<SplitPaneHandleProps> = ({
     }
   }, [releaseScrollbarPenetration])
 
+  const consumePendingDelta = useCallback(() => {
+    const delta = pendingDeltaRef.current
+    if (delta !== 0) {
+      pendingDeltaRef.current = 0
+      onResizeRef.current(delta)
+    }
+  }, [])
+
+  const flushPendingResize = useCallback(() => {
+    if (rafIdRef.current !== null) {
+      cancelAnimationFrame(rafIdRef.current)
+      rafIdRef.current = null
+    }
+    consumePendingDelta()
+  }, [consumePendingDelta])
+
+  const scheduleResizeDelta = useCallback(
+    (currentCoord: number) => {
+      const delta = currentCoord - startCoordRef.current
+      if (delta === 0) return
+      startCoordRef.current = currentCoord
+      pendingDeltaRef.current += delta
+      if (rafIdRef.current === null) {
+        rafIdRef.current = requestAnimationFrame(() => {
+          rafIdRef.current = null
+          consumePendingDelta()
+        })
+      }
+    },
+    [consumePendingDelta]
+  )
+
   const cleanup = useCallback(() => {
     if (pointerIdRef.current !== null && rootRef.current) {
       try {
@@ -154,6 +192,8 @@ export const SplitPaneHandle: React.FC<SplitPaneHandleProps> = ({
     releaseScrollbarPenetration()
 
     if (isResizingRef.current) {
+      // 松手前立即同步 flush 最后一帧未提交的增量，保证像素精准且兼容同步事件流
+      flushPendingResize()
       isResizingRef.current = false
       setIsResizing(false)
       document.body.style.cursor = ''
@@ -164,8 +204,12 @@ export const SplitPaneHandle: React.FC<SplitPaneHandleProps> = ({
       }
       enableIframes()
       onResizeEndRef.current?.()
+    } else if (rafIdRef.current !== null) {
+      cancelAnimationFrame(rafIdRef.current)
+      rafIdRef.current = null
+      pendingDeltaRef.current = 0
     }
-  }, [enableIframes, releaseScrollbarPenetration])
+  }, [enableIframes, flushPendingResize, releaseScrollbarPenetration])
 
   // 滚动锁：scroll 不冒泡，必须 capture 阶段挂在 document 上才能捕获所有后代滚动
   useEffect(() => {
@@ -179,6 +223,7 @@ export const SplitPaneHandle: React.FC<SplitPaneHandleProps> = ({
   const startDrag = useCallback(
     (clientX: number, clientY: number, pointerId?: number) => {
       startCoordRef.current = isHorizontal ? clientX : clientY
+      pendingDeltaRef.current = 0
       isResizingRef.current = true
       setIsResizing(true)
       // 拖拽开始：确保热区恢复指针响应，避免穿透态残留影响 resize 命中
@@ -191,6 +236,7 @@ export const SplitPaneHandle: React.FC<SplitPaneHandleProps> = ({
       }
 
       disableIframes()
+      onResizeStartRef.current?.()
 
       if (pointerId !== undefined && rootRef.current?.setPointerCapture) {
         try {
@@ -203,12 +249,7 @@ export const SplitPaneHandle: React.FC<SplitPaneHandleProps> = ({
 
       const onMove = (moveEvent: MouseEvent) => {
         if (!isResizingRef.current) return
-        const currentCoord = isHorizontal ? moveEvent.clientX : moveEvent.clientY
-        const delta = currentCoord - startCoordRef.current
-        if (delta !== 0) {
-          onResizeRef.current(delta)
-        }
-        startCoordRef.current = currentCoord
+        scheduleResizeDelta(isHorizontal ? moveEvent.clientX : moveEvent.clientY)
       }
 
       const onEnd = () => {
@@ -223,7 +264,7 @@ export const SplitPaneHandle: React.FC<SplitPaneHandleProps> = ({
       document.addEventListener('mouseup', onEnd, true)
       window.addEventListener('blur', onEnd)
     },
-    [isHorizontal, disableIframes, cleanup, releaseScrollbarPenetration]
+    [isHorizontal, disableIframes, cleanup, releaseScrollbarPenetration, scheduleResizeDelta]
   )
 
   const handlePointerDown = useCallback(
@@ -273,14 +314,9 @@ export const SplitPaneHandle: React.FC<SplitPaneHandleProps> = ({
         }
         return
       }
-      const currentCoord = isHorizontal ? e.clientX : e.clientY
-      const delta = currentCoord - startCoordRef.current
-      if (delta !== 0) {
-        onResizeRef.current(delta)
-      }
-      startCoordRef.current = currentCoord
+      scheduleResizeDelta(isHorizontal ? e.clientX : e.clientY)
     },
-    [isHorizontal, applyScrollbarPenetration]
+    [isHorizontal, applyScrollbarPenetration, scheduleResizeDelta]
   )
 
   const handleDoubleClickFn = useCallback(
