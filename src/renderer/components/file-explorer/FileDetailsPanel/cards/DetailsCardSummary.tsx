@@ -160,8 +160,9 @@ export const DetailsCardSummary: React.FC<DetailsCardSummaryProps> = ({
   const swapFileNameDisplay =
     useSettingsStore(s => s.getConfigValue<boolean>('SWAP_FILE_NAME_DISPLAY')) ?? false
 
+  // 瀑布流自适应高度：不设最小高度，卡片紧贴内容，避免底部留白
   return (
-    <div data-testid="details-card-summary" className="w-full flex flex-col min-h-[140px]">
+    <div data-testid="details-card-summary" className="w-full flex flex-col">
       <div className="w-full flex items-center justify-between mb-2.5">
         <span className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
           <MaterialIcon icon="article" className="text-sm text-primary" />
@@ -169,7 +170,7 @@ export const DetailsCardSummary: React.FC<DetailsCardSummaryProps> = ({
         </span>
       </div>
 
-      <div className="flex-1 flex flex-col justify-start space-y-2">
+      <div className="w-full flex flex-col justify-start space-y-2">
         {/* 单文件模式：连续平铺展示（图标 + 值，无独立背景块） */}
         {analysisResult && isFileAnalysis(analysisResult) ? (
           <>

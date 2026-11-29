@@ -107,7 +107,7 @@ export const StreamVideoControls: React.FC<StreamVideoControlsProps> = ({
           <MaterialIcon icon="open_in_new" className="text-base" />
         </button>
       </div>
-      <p className="text-[11px] text-muted-foreground">{t('兼容模式播放中')}</p>
+      <p className="text-[11px] text-muted-foreground">{t('软解模式播放中')}</p>
       <span className="sr-only">{percent.toFixed(1)}%</span>
     </div>
   )

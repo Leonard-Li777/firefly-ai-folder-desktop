@@ -1971,7 +1971,7 @@
     "$files": ["src/renderer/components/file-explorer/StreamVideoControls.tsx(3547-3559)"],
     "$id": 39471
   },
-  "兼容模式播放中": {
+  "软解模式播放中": {
     "en-US": "Playing in Compatibility Mode",
     "es-ES": "Reproduciendo en modo de compatibilidad",
     "ar-EG": "جارٍ التشغيل في الوضع المتوافق",

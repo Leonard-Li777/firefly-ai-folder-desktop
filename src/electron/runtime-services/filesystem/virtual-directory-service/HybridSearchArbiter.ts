@@ -557,12 +557,10 @@ export class HybridSearchArbiter {
         CLIP_BREAKER_BACKOFF_FACTOR
       )
     this.networkSignals = options?.networkSignals ?? !isTestEnvironment()
-    this.pinyinIdleScheduler =
-      options?.idleScheduler ??
-      {
-        runWhenIdle: (id, fn, opts) =>
-          getSchedulerService().runWhenIdle(id, fn, { priority: opts?.priority ?? 'normal' })
-      }
+    this.pinyinIdleScheduler = options?.idleScheduler ?? {
+      runWhenIdle: (id, fn, opts) =>
+        getSchedulerService().runWhenIdle(id, fn, { priority: opts?.priority ?? 'normal' })
+    }
 
     const timerEnabled = options?.enablePinyinReconcileTimer ?? !isTestEnvironment()
     if (timerEnabled) {
@@ -679,6 +677,13 @@ export class HybridSearchArbiter {
       const pinyinRank = pinyinVerifyMap?.get(fp) ? pinyinRankMap?.get(fp) : undefined
       const { name, smartName } = nameMap.get(fp) ?? {}
       const nameBoost = computeNameBoost(name, smartName, keyword)
+      // 防倒挂公理 B-H2：拼音回填词（如「科幻小说」经 fzf 拼音首字母匹配「khxs」）会给
+      // smart_name 路径产生 ~0.95 的 nameBoost，正好 ≥ 0.85 从而绕过下方 isExpandedNonLiteral
+      // 闸口（闸口看的是 nameBoost < 0.85），导致拼音候选拿无阻尼高分反超物理原词。
+      // 物理原词命中（如 khxs.txt）是 authoritative 全串包含；拼音回填是派生（derived）。
+      // 因此闸口改用只对物理 name 计算的 physicsNameBoost——smart_name 承载的拼音回填不再
+      // 把候选抬过闸口，物理原词在任何通道叠加下稳居首位。
+      const physicsNameBoost = computeNameBoost(name, undefined, keyword)
 
       // 防倒挂公理：若由拼音路召回（拼音索引实际命中），但文件物理名称并未匹配原词（nameBoost < 0.85），
       // 1. 对其向量与 FTS 贡献同步施加安全阻尼 alpha_expand = 0.50；
@@ -688,7 +693,7 @@ export class HybridSearchArbiter {
       // 英文词，若按 plan.isPinyin 判定，则 budget/docker 等零命中的纯英文查询也会被阻尼+封顶，
       // 违反 §5.4「英文查询既有语义检索完全不受影响」——零命中时不存在拼音路候选，阻尼前提不成立。
       const isExpandedNonLiteral =
-        pinyinRankMap !== undefined && pinyinRankMap.size > 0 && nameBoost < 0.85
+        pinyinRankMap !== undefined && pinyinRankMap.size > 0 && physicsNameBoost < 0.85
       const vectorDamping = isExpandedNonLiteral ? 0.5 : 1.0
       const ftsDamping = isExpandedNonLiteral ? 0.5 : 1.0
       const maxScoreCap = isExpandedNonLiteral
@@ -882,7 +887,10 @@ export class HybridSearchArbiter {
       exactMinScore,
       videoMinScore
     } = context
-    const thresholds = resolveSearchThresholds(similarityThreshold, { exactMinScore, videoMinScore })
+    const thresholds = resolveSearchThresholds(similarityThreshold, {
+      exactMinScore,
+      videoMinScore
+    })
 
     // Ticket 09：解析双字短词倒排点查快道的工作区隔离 ID。
     // 优先采用调用方显式注入的 workspaceId；否则尝试从 workspaceDirectoryPath 反查根工作区；
@@ -1304,10 +1312,10 @@ export class HybridSearchArbiter {
    */
   private resolveGlobalClipTextEnabled(fallback: boolean): boolean {
     try {
-      const rows = this.db
-        .prepare('SELECT workspace_config FROM workspaces')
-        .all() as Array<{ workspace_config?: string | null }>
-      const ready = rows.filter((r) => r.workspace_config != null)
+      const rows = this.db.prepare('SELECT workspace_config FROM workspaces').all() as Array<{
+        workspace_config?: string | null
+      }>
+      const ready = rows.filter(r => r.workspace_config != null)
       if (ready.length === 0) return fallback
       for (const row of ready) {
         let cfg: any
@@ -1720,8 +1728,7 @@ export class HybridSearchArbiter {
       const orchestrator = ConfigOrchestrator.getInstance()
       const profile = await omniService.getEmbeddingProfile()
       const enabled =
-        clipEnabledOverride ??
-        (orchestrator.getValue<boolean>('AI_CLIP_TEXT_SEARCH_ENABLED') ?? true)
+        clipEnabledOverride ?? orchestrator.getValue<boolean>('AI_CLIP_TEXT_SEARCH_ENABLED') ?? true
       const lang = orchestrator.getValue<string>('DEFAULT_LANGUAGE') || 'zh-CN'
 
       // 第一段：零成本前置。**必须在探活之前**——档位/开关/语言不满足时连 /health 都不该发。
@@ -2119,9 +2126,9 @@ export class HybridSearchArbiter {
         const hasSignificantPeak =
           minChunkProminence <= 0 ||
           (agg.chunks.length <= 2
-            ? (agg.chunks.length === 2
-                ? peakProminence >= minChunkProminence
-                : maxScore >= Math.max(minChunkConfidence, thresholds.genericVector ?? 0.52))
+            ? agg.chunks.length === 2
+              ? peakProminence >= minChunkProminence
+              : maxScore >= Math.max(minChunkConfidence, thresholds.genericVector ?? 0.52)
             : peakProminence >= minChunkProminence)
 
         // 高光波峰切片集合（用于甄别伴生背景噪声 vs 独立离散高光）
@@ -2328,10 +2335,7 @@ export class HybridSearchArbiter {
             matchedChunk,
             matchedChunks
           })
-        } else if (
-          p.wholeBestScore !== undefined &&
-          p.wholeBestScore >= thresholds.genericVector
-        ) {
+        } else if (p.wholeBestScore !== undefined && p.wholeBestScore >= thresholds.genericVector) {
           resolvedMatches.push({
             fileFingerprint: p.parentFp,
             score: p.wholeBestScore

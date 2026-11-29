@@ -125,6 +125,11 @@ describe('FileDetailsPanel (微宫格四卡片架构与自适应布局)', () => 
 
     // 3. 连续关闭 3 张卡片，验证单卡保留防御
     fireEvent.click(screen.getByTestId(`close-card-${DETAILS_CARD_IDS.MINI_PREVIEW}`))
+
+    // 恰为 3 卡态：首张卡片宽屏横跨全部列全宽（免依赖卡片排序，直接取容器首子元素）
+    const threeCardContainer = screen.getByTestId('file-details-container')
+    expect(threeCardContainer.children[0].className).toContain('@[540px]/details:[column-span:all]')
+
     fireEvent.click(screen.getByTestId(`close-card-${DETAILS_CARD_IDS.SUMMARY}`))
     fireEvent.click(screen.getByTestId(`close-card-${DETAILS_CARD_IDS.TAGS}`))
 
@@ -136,28 +141,52 @@ describe('FileDetailsPanel (微宫格四卡片架构与自适应布局)', () => 
     // 点击禁用的关闭按钮，卡片 4 依然存在，禁止出现幽灵空面板
     fireEvent.click(lastCloseBtn)
     expect(screen.getByTestId(`details-card-${DETAILS_CARD_IDS.METRICS}`)).toBeDefined()
+
+    // 单卡态：宽屏横跨全部列全宽（瀑布流 column-span:all）
+    expect(screen.getByTestId(`details-card-${DETAILS_CARD_IDS.METRICS}`).className).toContain(
+      '@[540px]/details:[column-span:all]'
+    )
   })
 
-  it('AC-4: 容器感知网格与 auto-rows-min 高度流动模型 (平铺无缝网格: 外周 p-0 零外边距，gap-px 自动透出分割线，卡片直角化)', () => {
+  it('AC-4: 容器感知常驻瀑布流与卡片自然高度紧密堆叠 (平铺无缝: 外周 p-0 零外边距，gap-px 列间距，column-rule 竖分隔线，卡片直角化且不跨列截断)', () => {
     render(
       <MemoryRouter>
         <FileDetailsPanel pageId="test_page" item={mockFile} />
       </MemoryRouter>
     )
 
+    // 外层专职纵向滚动（多列布局若挂在定高滚动容器上会横向溢出增列）
+    const scroll = screen.getByTestId('file-details-scroll')
+    expect(scroll.className).toContain('overflow-y-auto')
+
+    // 内层瀑布流多列容器：窄屏单列、宽屏双列，按卡片自然高度堆叠
     const container = screen.getByTestId('file-details-container')
     expect(container).toBeDefined()
-    expect(container.className).toContain('grid-cols-1')
-    expect(container.className).toContain('@[540px]/details:grid-cols-2')
-    expect(container.className).toContain('auto-rows-min')
-    expect(container.className).toContain('overflow-y-auto')
+    expect(container.className).toContain('columns-1')
+    expect(container.className).toContain('@[540px]/details:columns-2')
     expect(container.className).toContain('p-0')
     expect(container.className).toContain('gap-px')
+    expect(container.className).toContain('[column-fill:balance]')
+    expect(container.className).toContain('[column-rule:')
 
     const card = screen.getByTestId(`details-card-${DETAILS_CARD_IDS.SUMMARY}`)
     expect(card).toBeDefined()
     expect(card.className).toContain('rounded-none')
     expect(card.className).not.toContain('rounded-xl')
+    // 卡片整体不被瀑布流跨列截断
+    expect(card.className).toContain('break-inside-avoid')
+
+    // 高度紧贴内容：卡片与四张卡片主体均不得残留固定最小高度（旧 grid 行高时代的 140px / 单卡 260px 底线）
+    expect(card.className).not.toContain('min-h-[140px]')
+    expect(card.className).not.toContain('min-h-[260px]')
+    for (const cardId of [
+      DETAILS_CARD_IDS.SUMMARY,
+      DETAILS_CARD_IDS.TAGS,
+      DETAILS_CARD_IDS.METRICS,
+      DETAILS_CARD_IDS.MINI_PREVIEW
+    ]) {
+      expect(screen.getByTestId(`details-card-${cardId}`).className).not.toContain('min-h-[140px]')
+    }
   })
 
   it('AC-5: 双预览冲突智能协调（大预览激活时 compact，折叠时 rich）', () => {

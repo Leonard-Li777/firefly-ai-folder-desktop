@@ -7,7 +7,9 @@ import {
   isExtensionTriggerTagName,
   isControlledConcept,
   concept,
-  getCanonicalConceptName
+  getCanonicalConceptName,
+  getFileCategory,
+  CONTROLLED_SUBDIMENSION_PARENTS_GENERATED
 } from '@firefly/shared'
 import { decompressJson } from '../../utils/text-compressor'
 import { t } from '@app/languages'
@@ -529,6 +531,78 @@ export class NamingDSLEngine {
       }
     }
 
+    // ── 媒体领域门禁（AGENTS 全媒体领域排他门控铁律：媒体领域隔离）─────────────
+    // 媒体细分维度（图片/视频/音频/压缩包/程序/数据库/磁盘映像/电子书/文本/文档/
+    // 源代码/字体/系统文件细分）只属于各自的媒体领域：非该领域的文件携带该细分的标签
+    // 即脏数据（如 .jpg 被误打「视频细分=影视」），渲染层必须隔离，绝不渲染。
+    // 门禁按 code 级判定（细分维度名经受控概念解析到 code，再用其父领域名判所属媒体
+    // 领域，与文件实际扩展名分类的领域比对），不依赖多语言维度名字符串。
+    // 非媒体细分维度（题材/文件用途/学科领域/内容标签/语言等跨领域维度）不受门禁影响。
+    const fileDomainClass =
+      context.path || context.name ? getFileCategory(context.path || context.name) : undefined
+    const subtypeSlotDomainClass = (dimKey: string): string | undefined => {
+      let code: string | undefined
+      if (
+        dimKey.startsWith('builtin.') ||
+        dimKey.startsWith('omw.') ||
+        dimKey.startsWith('hownet.')
+      ) {
+        code = dimKey
+      } else if (isControlledConcept(dimKey)) {
+        code = concept(dimKey as any)
+      }
+      if (!code) return undefined
+      const parent = (
+        CONTROLLED_SUBDIMENSION_PARENTS_GENERATED as Record<string, { parentName?: string }>
+      )[code]
+      const parentName = parent?.parentName
+      if (!parentName) return undefined
+      switch (parentName) {
+        case '图片':
+          return 'image'
+        case '视频':
+          return 'video'
+        case '音频':
+          return 'audio'
+        case '文档':
+          return 'document'
+        case '文本':
+          return 'text'
+        case '字体':
+          return 'font'
+        case '程序':
+          return 'code'
+        case '压缩包':
+          return 'archive'
+        case '磁盘映像':
+          return 'diskimage'
+        case '系统文件':
+          return 'filesystem'
+        case '数据库':
+          return 'database'
+        default:
+          return undefined
+      }
+    }
+    const mediaSlotBlocked = (dimKey: string): boolean => {
+      const slotDomain = subtypeSlotDomainClass(dimKey)
+      if (!slotDomain || !fileDomainClass) return false
+      // 压缩包/磁盘映像/系统文件/数据库在 FILECATEGORY 归并后可能落到 ARCHIVE/EXECUTABLE/
+      // APPLICATION 等，宽松处理这些跨分类的细分：仅对严格一对一的视觉/音视频/文档/文本
+      // 领域做硬隔离（正是铁律要求杜绝的视觉介质标签外溢，如 .jpg 渲染 [影视]）
+      const strictPairs: Record<string, string> = {
+        image: 'image',
+        video: 'video',
+        audio: 'audio',
+        document: 'office',
+        text: 'text',
+        font: 'font'
+      }
+      const expectCat = strictPairs[slotDomain]
+      if (!expectCat) return false
+      return fileDomainClass !== expectCat
+    }
+
     let modDate =
       metaObj.modify_date ||
       metaObj.modified_at ||
@@ -596,6 +670,9 @@ export class NamingDSLEngine {
     rendered = rendered.replace(/\{TAG:([^}]+)\}/g, (_, dimName) => {
       const dimKey = String(dimName).trim()
       if (!dimKey) return ''
+
+      // 媒体领域门禁：媒体细分维度只渲染于文件自身所属媒体领域，脏数据绝不渲染
+      if (mediaSlotBlocked(dimKey)) return ''
 
       // 1) 直接精确匹配
       if (dimTagsMap[dimKey]) {

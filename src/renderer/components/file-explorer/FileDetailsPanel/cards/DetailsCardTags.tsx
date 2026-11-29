@@ -30,8 +30,9 @@ export const DetailsCardTags: React.FC<DetailsCardTagsProps> = ({
       (Array.isArray(analysisResult.dimensionTags) && analysisResult.dimensionTags.length > 0))
   )
 
+  // 瀑布流自适应高度：不设最小高度，卡片紧贴内容，避免底部留白
   return (
-    <div data-testid="details-card-tags" className="w-full flex flex-col min-h-[140px]">
+    <div data-testid="details-card-tags" className="w-full flex flex-col">
       <div className="w-full flex items-center justify-between mb-2">
         <span className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
           <MaterialIcon icon="label" className="text-sm text-primary" />

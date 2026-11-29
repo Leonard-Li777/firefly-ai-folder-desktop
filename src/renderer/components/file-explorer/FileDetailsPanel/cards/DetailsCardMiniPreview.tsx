@@ -29,10 +29,11 @@ export const DetailsCardMiniPreview: React.FC<DetailsCardMiniPreviewProps> = ({
   const previewMode = isCompact ? 'compact' : 'rich'
 
   return (
+    // 瀑布流自适应高度：不设最小高度，由缩略图自身比例决定卡片高度
     <div
       data-testid="details-card-mini-preview"
       data-preview-mode={previewMode}
-      className="w-full flex flex-col items-center justify-center min-h-[140px]"
+      className="w-full flex flex-col items-center justify-center"
     >
       <div className="w-full flex items-center justify-between mb-2">
         <span className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
