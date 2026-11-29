@@ -151,3 +151,8 @@ out_build.shielded
 .firefly-dev-runtime.json
 
 out_build_verify/
+
+# ── 本机生成的测试夹具与运行时缓存（严禁入库）────────────────────────────────
+# TTS 语音合成 CAS 缓存：<COMMON_RESOURCE_PATH>/audio_synthesis/<contentFingerprint>/<voiceId>_<speed>.wav
+# 纯运行期产物，按内容指纹寻址，可随时重建，绝不入库。
+resources/audio_synthesis/
