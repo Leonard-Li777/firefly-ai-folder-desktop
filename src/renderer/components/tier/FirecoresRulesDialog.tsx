@@ -891,32 +891,15 @@ const ConsumptionDetailTab: React.FC = () => {
 
   useEffect(() => {
     fetchConsumptionDetails()
-    // 打开流水页面时从云端同步等级数据并检查授权
+    // 打开流水页面时从云端同步等级数据。
     // 注意：syncFromCloud 内部会广播 profileChanged 事件（App 侧监听后刷新 Profile），
-    // 此处严禁再手动 fetchProfile，否则全局 isLoading 反复翻转会让本页多次闪动
+    // 此处严禁再手动 fetchProfile，否则全局 isLoading 反复翻转会让本页多次闪动。
+    // 严禁在此检查授权或派发 app:unauthorized：App 侧 handleManualUnauthorized 收到该事件
+    // 会执行 window.location.reload()，导致刚展示的流水与弹层被整页重载冲掉（白屏 + 弹层丢失）。
+    // 授权失效统一由 App 层 license.onUnauthorized / onStatusChanged 权威监听处理。
     if (window.electronAPI?.userTier?.syncFromCloud) {
-      window.electronAPI.userTier
-        .syncFromCloud()
-        .then(profile => {
-          if (profile.tier !== 'enterprise' && profile.tier !== 'pro' && profile.tier !== 'agent') {
-            // 等级降级（到期/取消），通知前端刷新
-            if (window.electronAPI?.license?.getStatus) {
-              window.electronAPI.license.getStatus().then(result => {
-                if (result.status !== 'AUTHORIZED') {
-                  window.dispatchEvent(new CustomEvent('app:unauthorized', { detail: result }))
-                }
-              })
-            }
-          }
-        })
-        .catch(error => {
-          console.error('Failed to sync user tier from cloud:', error)
-        })
-    } else if (window.electronAPI?.license?.getStatus) {
-      window.electronAPI.license.getStatus().then(result => {
-        if (result.status !== 'AUTHORIZED') {
-          window.dispatchEvent(new CustomEvent('app:unauthorized', { detail: result }))
-        }
+      window.electronAPI.userTier.syncFromCloud().catch(error => {
+        console.error('Failed to sync user tier from cloud:', error)
       })
     }
   }, [fetchConsumptionDetails])
