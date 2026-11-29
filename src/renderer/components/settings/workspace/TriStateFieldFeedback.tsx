@@ -128,7 +128,7 @@ function renderDegradationReason(
       return (
         <DegradationCallout
           message={t(
-            '当前方案默认深度分析每个视频前 5 分钟精华内容，升级专业版可自动续跑整片无需重扫'
+            '免费版默认分析每个视频前 60% 画面（最长 5 分钟），升级专业版可自动补齐整片无需重扫'
           )}
           primaryActionLabel={canFix ? t('了解专业版') : undefined}
           onPrimary={canFix ? () => onFixAction?.('open_pro_upgrade') : undefined}

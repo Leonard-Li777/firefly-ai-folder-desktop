@@ -1,5 +1,13 @@
 import React, { useState, useCallback, useMemo, useEffect, useRef } from 'react'
-import { formatDateTimeShort, logger, LogCategory, isCategory, FileCategory } from '@firefly/shared'
+import {
+  formatDateTimeShort,
+  logger,
+  LogCategory,
+  isCategory,
+  FileCategory,
+  isPathEqual
+} from '@firefly/shared'
+import { UserTier } from '@firefly/types'
 import { MaterialIcon, cn } from '../../../../lib/utils'
 import { t } from '@app/languages'
 import { toast } from '../../../common/Toast'
@@ -14,6 +22,7 @@ import { useSearchStore } from '../../../../stores/search-store'
 import { getOrganizedSearchTags, OrganizedTagItem } from './search-list-tag-utils'
 import { useSettingsStore } from '../../../../stores/settings-store'
 import { useTierStore } from '../../../../stores/tier-store'
+import { useVirtualDirectoryStore } from '../../../../stores/virtual-directory-store'
 import { useVideoFrame, normalizeSeekSec } from '../../hooks/useVideoFrame'
 
 /**
@@ -322,6 +331,8 @@ export const SearchListCard = React.memo(
     const [isQueueSubmitting, setIsQueueSubmitting] = useState(false)
     const [useFallbackImg, setUseFallbackImg] = useState(false)
     const [imgError, setImgError] = useState(false)
+    const userTier = useTierStore(s => s.tier)
+    const isFreeTier = (userTier ?? UserTier.FREE) === UserTier.FREE
 
     const storeGlobalKeyword = useSearchStore(s => s.globalSearchKeyword)
     const storeRealKeyword = useSearchStore(s => s.realDirectoryKeyword)
@@ -631,23 +642,70 @@ export const SearchListCard = React.memo(
                 {isVideo &&
                   item.videoCoverage &&
                   item.videoCoverage.totalDurationSec > 0 &&
-                  !item.videoCoverage.isFullyCovered && (
-                    <span
-                      className="inline-flex items-center gap-1 text-[10px] font-mono font-medium px-1.5 py-0.5 rounded border border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300 hover:bg-amber-500/20 cursor-pointer transition-colors shrink-0 whitespace-nowrap shadow-xs"
-                      title={t('免费版仅整理前 5 分钟，升级 Pro 解锁完整 {total} 分钟', {
-                        total: Math.max(1, Math.round(item.videoCoverage.totalDurationSec / 60))
-                      })}
-                      onClick={e => {
-                        e.stopPropagation()
-                        useTierStore.getState().openUpgradeDialog()
-                      }}
-                    >
-                      <MaterialIcon icon="lock" className="text-amber-500 text-[11px]" />
-                      <span>
-                        {`${formatVideoTimestamp(item.videoCoverage.coveredDurationSec)} / ${formatVideoTimestamp(item.videoCoverage.totalDurationSec)}`}
+                  !item.videoCoverage.isFullyCovered &&
+                  (() => {
+                    const cov = item.videoCoverage!
+                    const isShort = cov.totalDurationSec < 60
+                    const coverageTitle = !isFreeTier
+                      ? t('已完成前 {done} 快速分析，剩余画面（共 {total}）将在空闲时自动补齐', {
+                          done: formatVideoTimestamp(cov.coveredDurationSec),
+                          total: formatVideoTimestamp(cov.totalDurationSec)
+                        })
+                      : isShort
+                        ? t('免费版已分析前 {done} 秒（60%），升级 Pro 自动补齐完整 {total} 秒', {
+                            done: Math.max(1, Math.round(cov.coveredDurationSec)),
+                            total: Math.max(1, Math.round(cov.totalDurationSec))
+                          })
+                        : t('免费版已分析前 {done}，升级 Pro 自动补齐完整 {total} 全片检索', {
+                            done: formatVideoTimestamp(cov.coveredDurationSec),
+                            total: formatVideoTimestamp(cov.totalDurationSec)
+                          })
+
+                    return (
+                      <span
+                        className={cn(
+                          'inline-flex items-center gap-1 text-[10px] font-mono font-medium px-1.5 py-0.5 rounded border cursor-pointer transition-colors shrink-0 whitespace-nowrap shadow-xs',
+                          isFreeTier
+                            ? 'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300 hover:bg-amber-500/20'
+                            : 'border-cyan-500/40 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/20'
+                        )}
+                        title={coverageTitle}
+                        onClick={e => {
+                          e.stopPropagation()
+                          if (isFreeTier) {
+                            useTierStore.getState().openUpgradeDialog()
+                            return
+                          }
+                          const vdState = useVirtualDirectoryStore.getState()
+                          const matchedWs = workspaceDirectoryPath
+                            ? vdState.workspaceDirectories.find(w =>
+                                isPathEqual(w.path, workspaceDirectoryPath)
+                              )
+                            : undefined
+                          const targetWsId = matchedWs?.id ?? vdState.currentWorkspaceDirectory?.id
+                          if (targetWsId != null) {
+                            void useSettingsStore.getState().openWorkspaceSettings({
+                              workspaceId: targetWsId,
+                              targetTab: 'pending_backfill'
+                            })
+                          } else {
+                            toast.info(t('后台空闲时将自动补齐剩余视频画面'))
+                          }
+                        }}
+                      >
+                        <MaterialIcon
+                          icon={isFreeTier ? 'lock' : 'schedule'}
+                          className={cn(
+                            'text-[11px]',
+                            isFreeTier ? 'text-amber-500' : 'text-cyan-500'
+                          )}
+                        />
+                        <span>
+                          {`${formatVideoTimestamp(cov.coveredDurationSec)} / ${formatVideoTimestamp(cov.totalDurationSec)}`}
+                        </span>
                       </span>
-                    </span>
-                  )}
+                    )
+                  })()}
                 {item.matchedPinyinCandidate && (
                   <span
                     className="inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded border text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/70 border-purple-200 dark:border-purple-800 shrink-0 whitespace-nowrap"

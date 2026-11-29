@@ -287,10 +287,8 @@ export class AnalysisQueueService {
       resolveWorkspaceContext: async workspaceId => {
         const effectiveConfig = await resolveWorkspaceEffectiveConfig(workspaceId)
         const cachedTierData = userTierService.getCachedData?.()
-        const { configuredLimitSec, effectiveLimitSec } = resolveWorkspaceVideoDurationLimits(
-          effectiveConfig,
-          cachedTierData?.computed_limits
-        )
+        const { isFreeTier, configuredLimitSec, effectiveLimitSec } =
+          resolveWorkspaceVideoDurationLimits(effectiveConfig, cachedTierData?.computed_limits)
         const videoFrameQuotaMax = effectiveConfig.effectiveParams.videoFrameQuotaMax ?? 60
         const videoSoftTokenBudget = effectiveConfig.effectiveParams.videoSoftTokenBudget ?? 140
         const videoCutSensitivity =
@@ -303,6 +301,7 @@ export class AnalysisQueueService {
         const allWs = (await databaseService.getAllWorkspaceDirectories?.()) ?? []
         const ws = allWs.find((w: any) => Number(w.id) === Number(workspaceId))
         return {
+          isFreeTier,
           effectiveLimitSec,
           configuredLimitSec,
           videoVisualAnalysisEnabled: effectiveConfig.capabilities.videoVisualAnalysisEnabled,
@@ -1735,6 +1734,17 @@ export class AnalysisQueueService {
    */
   public async requeueIncompleteVideos(): Promise<number> {
     databaseService.resetDanglingVideoSegmentsOnStartup()
+    try {
+      const { workspaceRuntimeContextService } =
+        await import('../system/workspace-runtime-context-service')
+      await workspaceRuntimeContextService.refresh('requeue_incomplete_videos')
+    } catch (err) {
+      logger.warn(
+        LogCategory.ANALYSIS_QUEUE,
+        '[AnalysisQueue] 唤醒待补视频前刷新运行时上下文失败:',
+        err
+      )
+    }
     const next = await this.videoSegmentBackfillWorker.pickNextEligibleSegment()
     const count = next?.pendingVideoCount ?? 0
     if (count > 0) {

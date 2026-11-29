@@ -14,6 +14,8 @@ import {
   computeVideoVisualParamsHash,
   isVideoSegmentReusable,
   resolveVideoDurationSec,
+  computeFreeVideoAnalyzeCapSec,
+  buildVideoSegmentWindows,
   FileCategory,
   getFileCategory,
   isCategory,
@@ -120,7 +122,11 @@ import {
   checkBasicDataCompleteness
 } from './db-analysis-state'
 import { bumpRetagEpoch, validateRetagEpochStrict } from './stage-reuse-planner'
-import { persistOmniVectors, cleanupOrphanedVideoChunks } from './omni-vector-persistence'
+import {
+  persistOmniVectors,
+  cleanupOrphanedVideoChunks,
+  cleanupOrphanedVideoChunksDiff
+} from './omni-vector-persistence'
 import { getFallbackLyrics } from './fallback-lyrics'
 
 export {
@@ -1932,6 +1938,28 @@ export class FileProcessor {
       )
       const seg0Completed =
         !forceRebuildSegments && hasReusableBaseMetadata && isVideoSegmentReusable(seg0, paramsHash)
+
+      // 免费用户按视频总长 60%（保底 3s，封顶 300s）动态计算 0 号切片上限；Pro 用户固定首片 300s
+      let preProbedDuration = 0
+      if (isVideo && isFreeUser && capabilities.videoVisualAnalysisEnabled && !seg0Completed) {
+        preProbedDuration = resolveVideoDurationSec(persistedBasicDataForSeg0?.metadata)
+        if (preProbedDuration <= 0) {
+          try {
+            const extractedMeta = await omniService.extractMetadataFull(filePath)
+            preProbedDuration = resolveVideoDurationSec(extractedMeta)
+          } catch (probeErr) {
+            logger.warn(
+              LogCategory.ANALYSIS_QUEUE,
+              `[分析队列] 免费版视频前置探针获取时长失败，兜底按 300s 上限执行: ${filePath}`,
+              probeErr
+            )
+          }
+        }
+      }
+      const seg0AnalyzeCapSec = isFreeUser ? computeFreeVideoAnalyzeCapSec(preProbedDuration) : 300
+      const seg0PlannedEndSec =
+        preProbedDuration > 0 ? Math.min(preProbedDuration, seg0AnalyzeCapSec) : seg0AnalyzeCapSec
+
       if (isVideo && capabilities.videoVisualAnalysisEnabled && !seg0Completed) {
         try {
           if (seg0) {
@@ -1942,7 +1970,7 @@ export class FileProcessor {
             fileId: fileFingerprint,
             segmentIndex: 0,
             startPtsSec: 0,
-            endPtsSec: 300,
+            endPtsSec: seg0PlannedEndSec,
             paramsHash,
             status: 'pending'
           })
@@ -2051,7 +2079,7 @@ export class FileProcessor {
           videoFrameIntervalSeconds: videoFrameIntervalSeconds,
           videoSoftTokenBudget: videoSoftTokenBudget,
           videoAnalyzeStartSec: 0,
-          videoMaxAnalyzeSec: 300, // 物理严格封顶 300s，彻底杜绝 2h 大请求穿透击穿 Omni/CPU (FIN-04)
+          videoMaxAnalyzeSec: seg0AnalyzeCapSec, // 免费版按 60% 动态上限 (<=300s)，Pro 首片严格封顶 300s (FIN-04)
           enableTextAnalysis: true,
           generateThumbnail: !existingThumbCheck.exists,
           fileFingerprint,
@@ -2140,10 +2168,26 @@ export class FileProcessor {
 
         if (isVideo) {
           try {
-            // 仅在提取成功后精确清理 0~300s 窗口范围的旧向量 (ISS-74)
-            await cleanupOrphanedVideoChunks(db, fileFingerprint, omniClient, 0, 300)
-            // [Issue 04 Step 3 / FIN-12] 本段完成即区间替换 chunks，杜绝续跑丢前序段
+            const actualDurAfterPerceive =
+              resolveVideoDurationSec(anydocResult.metadata) || preProbedDuration
+            const actualSeg0End =
+              actualDurAfterPerceive > 0
+                ? Math.min(actualDurAfterPerceive, seg0AnalyzeCapSec)
+                : seg0AnalyzeCapSec
+            const cleanupEndSec = Math.max(actualSeg0End, seg0?.end_pts_sec ?? 0)
             const seg0Chunks = anydocResult.perception?.video_chunks || []
+            const newChunkIndices = seg0Chunks.map(c => c.chunk_index ?? 0)
+
+            // 仅清理不在新 chunks 中的旧区间孤儿向量，兼容态 1 (vector_saved=true) 且清除缩容尾段残留
+            await cleanupOrphanedVideoChunksDiff(
+              db,
+              fileFingerprint,
+              omniClient,
+              0,
+              cleanupEndSec,
+              newChunkIndices
+            )
+            // [Issue 04 Step 3 / FIN-12] 本段完成即区间替换 chunks，杜绝续跑丢前序段
             if (seg0Chunks.length > 0) {
               const seg0SamplingInterval =
                 anydocResult.perception?.video_sampling_interval_seconds ?? 1.0
@@ -2159,10 +2203,19 @@ export class FileProcessor {
                   samplingIntervalSeconds: seg0SamplingInterval
                 })),
                 0,
-                300
+                cleanupEndSec
               )
             }
             if (seg0Chunks.length > 0) {
+              databaseService.upsertVideoSegment({
+                id: `${fileFingerprint}_seg_0`,
+                fileId: fileFingerprint,
+                segmentIndex: 0,
+                startPtsSec: 0,
+                endPtsSec: actualSeg0End,
+                paramsHash,
+                status: 'processing'
+              })
               databaseService.markVideoSegmentCompleted(fileFingerprint, 0, {
                 frameCount: seg0Chunks.length,
                 visualEmbeddedCount: seg0Chunks.length,
@@ -2242,45 +2295,61 @@ export class FileProcessor {
             return phase === 'cpu' ? { outcome: 'terminal', terminalKind: 'failed' } : undefined
           }
 
-          const chunkSpan = 300
-          let numChunks = Math.ceil(probedDuration / chunkSpan)
+          const effectiveFirstSliceCap =
+            seg0Completed && seg0?.end_pts_sec && seg0.end_pts_sec > 0
+              ? seg0.end_pts_sec
+              : isFreeUser
+                ? computeFreeVideoAnalyzeCapSec(probedDuration)
+                : seg0AnalyzeCapSec
+          const windows = buildVideoSegmentWindows(probedDuration, effectiveFirstSliceCap)
+          const actualSeg0End = windows[0]?.endPtsSec ?? effectiveFirstSliceCap
 
-          // 尾片容差合并 (FIN-14)：若末片 <= 30s（即最后一包 <= 330s），并入倒数第二片，避免碎片化
-          if (numChunks > 1) {
-            const lastChunkDuration = probedDuration - (numChunks - 1) * chunkSpan
-            if (lastChunkDuration <= 30) {
-              numChunks -= 1
-            }
-          }
-
-          // 1. 同事务批量一次性登记全部后续切片为 pending (FIN-01 读时派生，零数据库状态迁移)
-          for (let k = 1; k < numChunks; k++) {
-            if (!existingSegMap.has(k)) {
-              const chunkStart = k * chunkSpan
-              const chunkEnd = k === numChunks - 1 ? probedDuration : (k + 1) * chunkSpan
+          // 1. 登记或按需重置后续 pending 切片；seg0Completed 复用时严禁误删已有 seg_1
+          for (const w of windows) {
+            if (w.segmentIndex === 0) continue
+            const existingSeg = existingSegMap.get(w.segmentIndex)
+            const boundaryChanged =
+              existingSeg &&
+              (Math.abs(existingSeg.start_pts_sec - w.startPtsSec) > 0.01 ||
+                Math.abs(existingSeg.end_pts_sec - w.endPtsSec) > 0.01)
+            if (!existingSeg) {
               databaseService.upsertVideoSegment({
-                id: `${fileFingerprint}_seg_${k}`,
+                id: `${fileFingerprint}_seg_${w.segmentIndex}`,
                 fileId: fileFingerprint,
-                segmentIndex: k,
-                startPtsSec: chunkStart,
-                endPtsSec: chunkEnd,
+                segmentIndex: w.segmentIndex,
+                startPtsSec: w.startPtsSec,
+                endPtsSec: w.endPtsSec,
                 paramsHash,
-                status: 'pending' // 读时派生：物理状态恒为 pending，严禁落库 locked！
+                status: 'pending'
+              })
+            } else if (!seg0Completed && (existingSeg.status !== 'completed' || boundaryChanged)) {
+              databaseService.upsertVideoSegment({
+                id: `${fileFingerprint}_seg_${w.segmentIndex}`,
+                fileId: fileFingerprint,
+                segmentIndex: w.segmentIndex,
+                startPtsSec: w.startPtsSec,
+                endPtsSec: w.endPtsSec,
+                paramsHash,
+                status: 'pending',
+                resetStatusOnConflict: true
               })
             }
           }
+          if (!seg0Completed && windows.length > 0) {
+            databaseService.pruneVideoSegmentsFromIndex(fileFingerprint, windows.length)
+          }
 
           // Spec §2.2：首段快速分析封顶 + 进度条对齐（analysis-queue-slice-progress-visualization-spec §3.2/§3.4）
-          // 主队列仅完成 0 号切片（0~300s）并上报 videoTotalSlices=1 / 98%，立即释放主队列进入 Stage 3/4；
+          // 主队列仅完成 0 号切片并上报 videoTotalSlices=1 / 98%，立即释放主队列进入 Stage 3/4；
           // 剩余 k >= 1 切片已登记为 pending，由独立单切片后台回填器 VideoSegmentBackfillWorker 在空闲时静默补全。
           const VIDEO_PROGRESS_BASE = 10
           const VIDEO_PROGRESS_SPAN = 88
           const firstSliceDonePct = VIDEO_PROGRESS_BASE + VIDEO_PROGRESS_SPAN // 98%
           pushVideoProgress(firstSliceDonePct, { done: 1, total: 1 })
-          if (numChunks > 1) {
+          if (windows.length > 1) {
             logger.debug(
               LogCategory.ANALYSIS_QUEUE,
-              `[分析队列] 视频首段 (0~300s) 已完成，已登记剩余 ${numChunks - 1} 个待补切片交由空闲回填器接管: ${filePath}`
+              `[分析队列] 视频首段 (0~${actualSeg0End}s) 已完成，已登记剩余 ${windows.length - 1} 个待补切片交由空闲回填器接管: ${filePath}`
             )
           }
         }

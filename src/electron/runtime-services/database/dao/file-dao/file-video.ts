@@ -189,9 +189,22 @@ export class FileVideoMixin extends FileQueryMixin {
     endPtsSec: number
     paramsHash: string
     status?: 'pending' | 'processing' | 'completed' | 'failed'
+    resetStatusOnConflict?: boolean
   }): void {
     const now = Date.now()
     const initialStatus = segment.status || 'pending'
+    const conflictSet = segment.resetStatusOnConflict
+      ? `start_pts_sec = excluded.start_pts_sec,
+         end_pts_sec = excluded.end_pts_sec,
+         params_hash = excluded.params_hash,
+         status = excluded.status,
+         attempt_count = 0,
+         error_message = NULL,
+         updated_at = excluded.updated_at`
+      : `start_pts_sec = excluded.start_pts_sec,
+         end_pts_sec = excluded.end_pts_sec,
+         params_hash = excluded.params_hash,
+         updated_at = excluded.updated_at`
     this.db
       .prepare(
         `INSERT INTO file_video_segments (
@@ -199,10 +212,7 @@ export class FileVideoMixin extends FileQueryMixin {
            status, attempt_count, params_hash, created_at, updated_at
          ) VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, ?)
          ON CONFLICT(file_id, segment_index) DO UPDATE SET
-           start_pts_sec = excluded.start_pts_sec,
-           end_pts_sec = excluded.end_pts_sec,
-           params_hash = excluded.params_hash,
-           updated_at = excluded.updated_at`
+           ${conflictSet}`
       )
       .run(
         segment.id,
@@ -215,6 +225,17 @@ export class FileVideoMixin extends FileQueryMixin {
         now,
         now
       )
+  }
+
+  /**
+   * 清理指定序号及之后的多余切片调度记录（如重提缩容或动态窗口合并后遗留的幽灵尾片）
+   */
+  pruneVideoSegmentsFromIndex(fileId: string, fromSegmentIndex: number): number {
+    if (!fileId) return 0
+    const info = this.db
+      .prepare('DELETE FROM file_video_segments WHERE file_id = ? AND segment_index >= ?')
+      .run(fileId, fromSegmentIndex)
+    return Number(info?.changes ?? 0)
   }
 
   /**

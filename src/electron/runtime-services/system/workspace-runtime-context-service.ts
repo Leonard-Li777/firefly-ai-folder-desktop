@@ -127,7 +127,13 @@ export class WorkspaceRuntimeContextService {
     let recoverableNonVideoCount: number | undefined
     let recoverablePendingVideoCount: number | undefined
     if (workspaceId != null && databaseService.db) {
-      const counts = countRecoverableByCategory(databaseService.db, workspaceId)
+      const tierStr = String(this.snapshot.userTier ?? '')
+        .trim()
+        .toLowerCase()
+      const isFreeTier =
+        this.snapshot.tierReady === false ||
+        !['pro', 'enterprise', 'agent', 'max'].includes(tierStr)
+      const counts = countRecoverableByCategory(databaseService.db, workspaceId, { isFreeTier })
       // 横幅 24h 静默：关闭后 24h 内即使有新文件进入待补也不再计为可提醒，
       // 三类计数一律归零，使前端横幅不显示；设置页清单仍可见（不受静默影响）。
       if (isRecoveryBannerSilenced(databaseService.db, workspaceId)) {
@@ -283,34 +289,10 @@ export class WorkspaceRuntimeContextService {
     )
   }
 
-  /** 触发指定工作区的环境恢复存量缺口增量补齐入队（仅入队缺口文件，不推翻已提取阶段）。 */
+  /** 触发指定工作区的环境恢复存量缺口增量补齐入队（统一收口至 enqueueRecovery，禁止把 pending 视频灌回主队列）。 */
   async triggerIncrementalRecovery(workspaceId: number): Promise<number> {
-    const db = databaseService.db
-    if (!db) return 0
-    const pendingVideoRows = db
-      .prepare(
-        `SELECT wf.path, wf.name, wf.file_size
-         FROM workspace_files wf
-         WHERE wf.workspace_id = ?
-           AND EXISTS (
-             SELECT 1 FROM file_video_segments fvs
-             WHERE fvs.file_id = wf.file_fingerprint AND fvs.status = 'pending'
-           )`
-      )
-      .all(workspaceId) as Array<{ path: string; name: string; file_size?: number | null }>
-
-    if (pendingVideoRows.length === 0) return 0
-    const { analysisQueueService } = await import('../analysis-queue-service')
-    await analysisQueueService.addItems(
-      pendingVideoRows.map(r => ({
-        path: r.path,
-        name: r.name,
-        size: Number(r.file_size ?? 0),
-        type: 'file',
-        workspaceId
-      }))
-    )
-    return pendingVideoRows.length
+    const res = await enqueueRecovery(workspaceId)
+    return res.queued ?? 0
   }
 
   /** 四大单例状态变更写出口调用：100ms 合并后刷新快照、递增 epoch 并广播。 */

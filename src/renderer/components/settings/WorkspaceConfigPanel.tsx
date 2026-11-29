@@ -497,7 +497,9 @@ export const WorkspaceConfigPanel: React.FC<WorkspaceConfigPanelProps> = ({
         {isFreeTier && selectedIntent === 'footage_studio' && (
           <div className="flex items-center gap-2 p-2.5 rounded-lg bg-primary/5 border border-primary/20 text-xs text-muted-foreground mt-2">
             <Sparkles className="w-3.5 h-3.5 text-primary shrink-0" />
-            <span>{t('当前体验首个 5 分钟切片分析，升级 Pro 可流式续作自动处理全片')}</span>
+            <span>
+              {t('免费版支持搜索每个视频前 60% 的画面（最长 5 分钟），升级 Pro 自动补齐剩余画面')}
+            </span>
           </div>
         )}
       </div>

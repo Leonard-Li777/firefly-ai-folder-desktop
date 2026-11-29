@@ -59,7 +59,15 @@ import {
 import { useWorkspacePolicyPatchChannel } from './use-workspace-policy-patch-channel'
 import { getIntentDisplayName } from '../WorkspaceConfigPanel'
 import { cn } from '../../../lib/utils'
-import { BasicAIEngineTabProps, getBasicAiFieldLabel, formatTriStateCellValue, BASIC_AI_KEYS, HelpTooltip, AsrDurationCapSlider, VideoAnalysisEstimateCard } from './BasicAIEngineTab.parts'
+import {
+  BasicAIEngineTabProps,
+  getBasicAiFieldLabel,
+  formatTriStateCellValue,
+  BASIC_AI_KEYS,
+  HelpTooltip,
+  AsrDurationCapSlider,
+  VideoAnalysisEstimateCard
+} from './BasicAIEngineTab.parts'
 
 export const BasicAIEngineTab: React.FC<BasicAIEngineTabProps> = ({
   workspace,
@@ -694,12 +702,12 @@ export const BasicAIEngineTab: React.FC<BasicAIEngineTabProps> = ({
                       {t('画面深度分析覆盖范围')}
                     </span>
                     <span className="px-2 py-0.2 rounded-full font-medium bg-green-500/10 text-green-600 dark:text-green-400 border border-green-500/20 text-[10px]">
-                      {t('短视频满血支持 (前 5 分钟)')}
+                      {t('智能比例体验 (前 60% · 最长 5 分钟)')}
                     </span>
                   </div>
                   <p className="text-[11px] text-muted-foreground mt-0.5">
                     {t(
-                      '免费版享有高清与防漏检满血能力。超过 5 分钟的长视频优先覆盖前段，升级 Pro 可解锁整片深度分析。'
+                      '免费版享有高清与防漏检满血能力，自动分析每个视频前 60% 画面（至少 3 秒，最长 5 分钟）；升级 Pro 自动补齐剩余画面，无需重新分析。'
                     )}
                   </p>
                 </div>
@@ -1160,7 +1168,6 @@ export const BasicAIEngineTab: React.FC<BasicAIEngineTabProps> = ({
     </div>
   )
 }
-
 
 /** 兼容出口：属性类型仍从本模块统一导入（历史调用点零改动） */
 export type { BasicAIEngineTabProps } from './BasicAIEngineTab.parts'
