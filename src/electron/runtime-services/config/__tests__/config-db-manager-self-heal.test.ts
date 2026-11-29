@@ -103,6 +103,10 @@ describe('Ticket 04: ConfigDbManager 空库自愈补译、单飞、代际围栏�
     mgr.clearUnresolvableCodeCache()
     ;(mgr as any).currentLanguage = 'zh-CN'
     ;(mgr as any).initialized = false
+    // 单例跨用例复用：复位补译闸门/挂起语种/单飞表，避免上一条用例的就绪事件泄漏到本用例
+    ;(mgr as any).aliasHydrationGateOpen = false
+    ;(mgr as any).pendingAliasHydrationLocales.clear()
+    ;(mgr as any).inFlightAliasHydration.clear()
   })
 
   afterEach(() => {
@@ -229,12 +233,12 @@ describe('Ticket 04: ConfigDbManager 空库自愈补译、单飞、代际围栏�
       resolveEn = resolve
     })
 
-    const getSpy = vi
-      .spyOn(omniClient, 'getTaxonomyAliases')
-      .mockImplementation(async locale => {
-        if (locale === 'en-US') return enDeferred
-        return [{ tag_code: 'builtin.document', lemma: 'ドキュメント', is_canonical: 1, n: 1, count: 1 }]
-      })
+    const getSpy = vi.spyOn(omniClient, 'getTaxonomyAliases').mockImplementation(async locale => {
+      if (locale === 'en-US') return enDeferred
+      return [
+        { tag_code: 'builtin.document', lemma: 'ドキュメント', is_canonical: 1, n: 1, count: 1 }
+      ]
+    })
 
     const mgr = ConfigDbManager.getInstance()
     vi.spyOn(mgr, 'loadFromJson').mockImplementation(() => {})
@@ -303,6 +307,91 @@ describe('Ticket 04: ConfigDbManager 空库自愈补译、单飞、代际围栏�
 
     await vi.advanceTimersByTimeAsync(30_000)
     expect(getSpy).toHaveBeenCalledTimes(1)
+  })
+
+  it('启动期已有别名表时不再空打补译请求，Omni 就绪后一次性差集回源并落库，二次就绪零请求', async () => {
+    const mgr = ConfigDbManager.getInstance()
+    // 已有分类树种子行 → 走 existingCnt > 0 分支（本机常态）
+    db.prepare(
+      `INSERT INTO tag_aliases (locale, tag_code, lemma, is_canonical, n, count)
+       VALUES ('zh-CN', 'builtin.document', '文档', 1, 1, 1)`
+    ).run()
+    // 本库已物化路径挂着一条缺中文规范名的 OMW 义原（对应生产日志里那批 omw.* 祖先码）
+    db.prepare(
+      `INSERT INTO tag_paths (leaf_code, via_parent_code, code_path, depth)
+       VALUES ('omw.00001740.a', '', '/omw.00001740.a', 1)`
+    ).run()
+    const pathId = (db.prepare('SELECT path_id FROM tag_paths').get() as { path_id: number })
+      .path_id
+    db.prepare(
+      `INSERT INTO tag_path_ancestors (ancestor_code, path_id) VALUES ('omw.00001740.a', ?)`
+    ).run(pathId)
+
+    const getSpy = vi
+      .spyOn(omniClient, 'getTaxonomyAliases')
+      .mockResolvedValue([
+        { tag_code: 'omw.00001740.a', lemma: '状态', is_canonical: 1, n: 1, count: 3 }
+      ])
+
+    // 1. 启动期（Omni 尚未监听）：只挂起，绝不发批次请求
+    await mgr.seedTagAliasesLangTable(db, 'zh-CN', {
+      timeoutMs: 3000,
+      retries: 0,
+      bypassEnsureRunning: true
+    })
+    expect(getSpy).not.toHaveBeenCalled()
+
+    // 2. Omni 就绪：一次性差集回源，canonical 行落本地 tag_aliases
+    await mgr.onOmniAliasHydrationReady()
+    expect(getSpy).toHaveBeenCalledTimes(1)
+    expect(getSpy.mock.calls[0]?.[1]).toMatchObject({ codes: ['omw.00001740.a'] })
+    expect(countAliases('zh-CN')).toBe(2)
+    expect(
+      db
+        .prepare(
+          `SELECT lemma, is_canonical FROM tag_aliases
+           WHERE locale = 'zh-CN' AND tag_code = 'omw.00001740.a'`
+        )
+        .get()
+    ).toMatchObject({ lemma: '状态', is_canonical: 1 })
+
+    // 3. 二次就绪（Omni 重启）：差集已归零，零新增请求
+    await mgr.onOmniAliasHydrationReady()
+    expect(getSpy).toHaveBeenCalledTimes(1)
+  })
+
+  it('补译请求失败时返回 false 并重新挂起语种，供下一次 Omni 就绪事件重试', async () => {
+    db.prepare(
+      `INSERT INTO tag_aliases (locale, tag_code, lemma, is_canonical, n, count)
+       VALUES ('zh-CN', 'builtin.document', '文档', 1, 1, 1)`
+    ).run()
+    db.prepare(
+      `INSERT INTO tag_paths (leaf_code, via_parent_code, code_path, depth)
+       VALUES ('omw.00001740.a', '', '/omw.00001740.a', 1)`
+    ).run()
+    const pathId = (db.prepare('SELECT path_id FROM tag_paths').get() as { path_id: number })
+      .path_id
+    db.prepare(
+      `INSERT INTO tag_path_ancestors (ancestor_code, path_id) VALUES ('omw.00001740.a', ?)`
+    ).run(pathId)
+
+    const getSpy = vi
+      .spyOn(omniClient, 'getTaxonomyAliases')
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce([
+        { tag_code: 'omw.00001740.a', lemma: '状态', is_canonical: 1, n: 1, count: 3 }
+      ])
+
+    const mgr = ConfigDbManager.getInstance()
+    // 首次就绪仍失败 → 语种重新挂起，不入负缓存
+    await mgr.onOmniAliasHydrationReady()
+    expect(getSpy).toHaveBeenCalledTimes(1)
+    expect(countAliases('zh-CN')).toBe(1)
+
+    // 下一次就绪事件冲刷挂起语种 → 补译成功并落库
+    await mgr.onOmniAliasHydrationReady()
+    expect(getSpy).toHaveBeenCalledTimes(2)
+    expect(countAliases('zh-CN')).toBe(2)
   })
 
   it('initialization.ts registerConfigDbTaxonomySelfHeal: 订阅 onInstanceChanged(无代际过滤) 且 ensureRunning 后立即 pull 补灌空表', async () => {

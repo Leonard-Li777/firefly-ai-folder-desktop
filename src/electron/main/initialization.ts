@@ -56,7 +56,9 @@ let configDbTaxonomySelfHealRegistered = false
  * 延迟绑定 ConfigDbManager 词表空表自愈（Spec §3.3 / Ticket 04）：
  * - Push：订阅 `omniService.onInstanceChanged`（不受 Coordinator 的 `observedGeneration` 过滤影响），
  *   实例就绪或重启切换时清空负缓存并触发空表补灌与有界退避重试；
- * - Pull：订阅后立即 `await omniService.ensureRunning()` 确认当前是否已就绪，消除错失早期事件导致的空表死锁。
+ * - Pull：订阅后立即 `await omniService.ensureRunning()` 确认当前是否已就绪，消除错失早期事件导致的空表死锁；
+ * - 受控码补译：两条通路都在补灌之后放行 `onOmniAliasHydrationReady()`，把「启动期必失败的批次回源」
+ *   收敛为「Omni 就绪后一次差集回源 + 落本地 tag_aliases」，后续启动差集归零、零请求。
  */
 export async function registerConfigDbTaxonomySelfHeal(): Promise<void> {
   if (!configDbTaxonomySelfHealRegistered) {
@@ -64,7 +66,10 @@ export async function registerConfigDbTaxonomySelfHeal(): Promise<void> {
     omniService.onInstanceChanged(() => {
       const manager = ConfigDbManager.getInstance()
       manager.clearUnresolvableCodeCache()
-      void manager.triggerEmptyTableSelfHeal().catch(err => {
+      void (async () => {
+        await manager.triggerEmptyTableSelfHeal()
+        await manager.onOmniAliasHydrationReady()
+      })().catch(err => {
         logger.warn(
           LogCategory.CONFIG,
           '[ConfigDbManager] onInstanceChanged 触发词表自愈异常:',
@@ -76,15 +81,17 @@ export async function registerConfigDbTaxonomySelfHeal(): Promise<void> {
 
   const ready = await omniService.ensureRunning().catch(() => false)
   if (ready) {
-    await ConfigDbManager.getInstance()
-      .triggerEmptyTableSelfHeal()
-      .catch(err => {
-        logger.warn(
-          LogCategory.CONFIG,
-          '[ConfigDbManager] ensureRunning pull 触发词表自愈异常:',
-          err
-        )
-      })
+    const manager = ConfigDbManager.getInstance()
+    await manager.triggerEmptyTableSelfHeal().catch(err => {
+      logger.warn(LogCategory.CONFIG, '[ConfigDbManager] ensureRunning pull 触发词表自愈异常:', err)
+    })
+    await manager.onOmniAliasHydrationReady().catch(err => {
+      logger.warn(
+        LogCategory.CONFIG,
+        '[ConfigDbManager] ensureRunning pull 触发受控码补译异常:',
+        err
+      )
+    })
   }
 }
 
