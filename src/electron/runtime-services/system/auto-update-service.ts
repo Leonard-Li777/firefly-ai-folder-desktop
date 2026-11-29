@@ -133,8 +133,28 @@ export class AutoUpdateService {
     if (!this.autoUpdaterPromise) {
       this.autoUpdaterPromise = import('electron-updater')
         .then(mod => {
-          this.cachedAutoUpdater = mod.autoUpdater
-          return mod.autoUpdater
+          // electron-updater 是 CJS 包：Node ESM 互操作时 cjs-module-lexer 解析不到
+          // `exports.autoUpdater` 的 getter，带名导出缺失，实例只挂在 default 上。
+          // 只取 mod.autoUpdater 会拿到 undefined，随后 .checkForUpdates 才炸（曾表现为
+          // "Cannot read properties of undefined (reading 'checkForUpdates')"）。
+          const modUnknown = mod as unknown as Record<string, unknown>
+          // 先判存在再取值：ESM 命名空间代理（含测试环境 mock）对不存在的导出会直接抛错
+          const named =
+            'autoUpdater' in modUnknown ? (modUnknown.autoUpdater as AppUpdater) : undefined
+          const fallbackOwner =
+            'default' in modUnknown
+              ? (modUnknown.default as { autoUpdater?: AppUpdater } | undefined)
+              : undefined
+          const fallback = fallbackOwner?.autoUpdater
+          const resolved: AppUpdater | undefined = named ?? fallback
+          if (!resolved) {
+            // 显式失败而非返回 undefined 让调用方踩空：缺依赖/互操作失败必须可观测
+            throw new Error(
+              'electron-updater 未导出 autoUpdater（CJS/ESM 互操作失败或依赖缺失），无法执行更新检查'
+            )
+          }
+          this.cachedAutoUpdater = resolved
+          return resolved
         })
         .catch(err => {
           this.autoUpdaterPromise = null
@@ -546,7 +566,8 @@ export class AutoUpdateService {
         }
       }
 
-      await (await this.getAutoUpdater()).checkForUpdates()
+      // 复用已解析实例：严禁二次 getAutoUpdater() 再解构，避免沿用未校验的 undefined 实例
+      await updater.checkForUpdates()
     } catch (err: any) {
       logger.error(LogCategory.SYSTEM, '[AutoUpdater] 检查更新异常:', err)
       await this.handleUpdateError(err, 'check', manual)
