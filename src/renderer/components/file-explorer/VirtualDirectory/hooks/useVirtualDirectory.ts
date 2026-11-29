@@ -323,19 +323,25 @@ export const useVirtualDirectory = () => {
   ])
 
   useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | null = null
     const handleTagsChanged = () => {
-      if (selectedId && vdirSidebarTab === 'dimensions') {
-        loadVdirDimensions()
-      }
-      if (selectedId && selectedTags.length > 0) {
-        loadFilteredFilesByTags()
-      }
+      if (timer) clearTimeout(timer)
+      timer = setTimeout(() => {
+        timer = null
+        if (selectedId && vdirSidebarTab === 'dimensions') {
+          loadVdirDimensions()
+        }
+        if (selectedId && selectedTags.length > 0) {
+          loadFilteredFilesByTags()
+        }
+      }, 150)
     }
     window.addEventListener('tags-updated', handleTagsChanged)
     window.addEventListener('tags:updated', handleTagsChanged)
     window.addEventListener('smartname-updated', handleTagsChanged)
     window.addEventListener('files-updated', handleTagsChanged)
     return () => {
+      if (timer) clearTimeout(timer)
       window.removeEventListener('tags-updated', handleTagsChanged)
       window.removeEventListener('tags:updated', handleTagsChanged)
       window.removeEventListener('smartname-updated', handleTagsChanged)

@@ -67,6 +67,11 @@ export interface TagTreeQueryDimensionTree {
     language?: string
   ): Promise<DimensionGroupsResponse>
 
+  executeGetDimensionGroups(
+    options?: GetDimensionGroupsOptions | string,
+    language?: string
+  ): Promise<DimensionGroupsResponse>
+
   clusterPanDimensionTags(
     groups: DimensionGroup[],
     pathCountMap?: Record<string, number>,
@@ -236,9 +241,52 @@ const panDimensionClusterCache = new Map<
     clusters: Array<{ folderName: string; fingerprints: string[] }>
     timestamp: number
     isFromOmni?: boolean
+    /** 最近一次 Omni 聚类超时/失败时间戳，冷却期内不再穿透缓存重打 Omni */
+    omniAttemptFailedAt?: number
   }
 >()
 const PAN_CLUSTER_CACHE_TTL_MS = 60_000
+const OMNI_CLUSTER_FALLBACK_COOLDOWN_MS = 120_000
+const OMNI_CLUSTER_CIRCUIT_COOLDOWN_MS = 60_000
+const OMNI_CLUSTER_MAX_CONCURRENCY = 2
+const OMNI_CLUSTER_CIRCUIT_THRESHOLD = 3
+
+let omniClusterInFlightCount = 0
+const omniClusterWaitQueue: Array<() => void> = []
+let omniClusterConsecutiveFailures = 0
+let omniClusterCircuitOpenUntil = 0
+
+/** 相同缓存键的在途聚类请求单飞复用表，防止并发维度树请求对同一标签集重复打向 Omni */
+const inFlightClusterDomainMap = new Map<
+  string,
+  Promise<{
+    clusters: Array<{ folderName: string; tags: DimensionTag[] }>
+    unclusteredTags: DimensionTag[]
+  }>
+>()
+
+/** 同 DB 实例下的 getDimensionGroups 并发单飞复用表（请求完成后立即清除，不跨时序缓存） */
+const inFlightDimensionGroupsByDb = new WeakMap<
+  object,
+  Map<string, Promise<DimensionGroupsResponse>>
+>()
+
+async function acquireOmniClusterSlot(): Promise<void> {
+  if (omniClusterInFlightCount < OMNI_CLUSTER_MAX_CONCURRENCY) {
+    omniClusterInFlightCount++
+    return
+  }
+  await new Promise<void>(resolve => {
+    omniClusterWaitQueue.push(resolve)
+  })
+  omniClusterInFlightCount++
+}
+
+function releaseOmniClusterSlot(): void {
+  omniClusterInFlightCount = Math.max(0, omniClusterInFlightCount - 1)
+  const next = omniClusterWaitQueue.shift()
+  if (next) next()
+}
 
 /**
  * 确定性本地标签词根/频次聚类兜底算法
@@ -322,6 +370,9 @@ function fallbackClusterTags(
  */
 export function clearPanDimensionClusterCache(): void {
   panDimensionClusterCache.clear()
+  inFlightClusterDomainMap.clear()
+  omniClusterConsecutiveFailures = 0
+  omniClusterCircuitOpenUntil = 0
 }
 
 /**
@@ -796,6 +847,46 @@ export const tagTreeQueryDimensionTreeMixin = {
   },
 
   async getDimensionGroups(
+    options?: GetDimensionGroupsOptions | string,
+    language?: string
+  ): Promise<DimensionGroupsResponse> {
+    const opts: GetDimensionGroupsOptions =
+      typeof options === 'string' ? { workspaceDirectoryPath: options, language } : options || {}
+
+    const dedupOwner = ((this as any).db as object) || (this as object)
+    let inFlightMap = inFlightDimensionGroupsByDb.get(dedupOwner)
+    if (!inFlightMap) {
+      inFlightMap = new Map()
+      inFlightDimensionGroupsByDb.set(dedupOwner, inFlightMap)
+    }
+
+    const dedupKey = JSON.stringify({
+      w: opts.workspaceDirectoryPath || '',
+      wid: opts.workspaceId ?? null,
+      vid: opts.virtualDirectoryId ?? null,
+      lang: opts.language || language || 'zh-CN',
+      ext: Boolean(opts.excludeExtensionDimension),
+      empty: Boolean(opts.removeEmptyTags),
+      preset: Boolean(opts.includeAllPresetTags),
+      um: opts.unionMode || 'intersection',
+      st: (opts.selectedTags || [])
+        .map(t => `${t.dimensionCode || t.dimensionId || ''}:${t.tagValue || ''}`)
+        .sort()
+    })
+
+    const existing = inFlightMap.get(dedupKey)
+    if (existing) {
+      return await existing
+    }
+
+    const promise = this.executeGetDimensionGroups(opts, language).finally(() => {
+      inFlightMap?.delete(dedupKey)
+    })
+    inFlightMap.set(dedupKey, promise)
+    return await promise
+  },
+
+  async executeGetDimensionGroups(
     options?: GetDimensionGroupsOptions | string,
     language?: string
   ): Promise<DimensionGroupsResponse> {
@@ -3408,20 +3499,24 @@ export const tagTreeQueryDimensionTreeMixin = {
     let isOmniClustered = false
     const isOmniReady = typeof omniService?.isReady === 'function' && omniService.isReady()
 
-    // 0 路：内存指纹缓存（同组同领域标签指纹未变化时直接命中，0ms 无额外计算；若缓存来自本地兜底且 Omni 已就绪，则主动突破缓存升级聚类质量）
+    // 0 路：内存指纹缓存（同组同领域标签指纹未变化时直接命中，0ms 无额外计算；
+    // 若缓存来自本地兜底且 Omni 已就绪，仅当未处于失败冷却与全局熔断期时才升级聚类质量）
     const domainPart = `domain_${domain}::`
     const cacheKey = `${getGroupRootCode(g)}::${domainPart}${domainTags.length}::${domainTags
       .map(t => `${t.code || t.tagValue}:${t.fileCount || 0}`)
       .sort()
       .join(';')}`
+    const now = Date.now()
     const cached = panDimensionClusterCache.get(cacheKey)
-    const shouldUpgradeFromFallback = Boolean(cached && !cached.isFromOmni && isOmniReady)
+    const inFailureCooldown = Boolean(
+      cached?.omniAttemptFailedAt && now - cached.omniAttemptFailedAt < OMNI_CLUSTER_FALLBACK_COOLDOWN_MS
+    )
+    const inCircuitOpen = now < omniClusterCircuitOpenUntil
+    const shouldUpgradeFromFallback = Boolean(
+      cached && !cached.isFromOmni && isOmniReady && !inFailureCooldown && !inCircuitOpen
+    )
 
-    if (
-      cached &&
-      !shouldUpgradeFromFallback &&
-      Date.now() - cached.timestamp < PAN_CLUSTER_CACHE_TTL_MS
-    ) {
+    if (cached && !shouldUpgradeFromFallback && now - cached.timestamp < PAN_CLUSTER_CACHE_TTL_MS) {
       const validCachedClusters: Array<{ folderName: string; tags: DimensionTag[] }> = []
       for (const cc of cached.clusters) {
         const matchedTags: DimensionTag[] = []
@@ -3438,68 +3533,111 @@ export const tagTreeQueryDimensionTreeMixin = {
           })
         }
       }
-      if (validCachedClusters.length > 0) {
-        clusters = validCachedClusters
-        isOmniClustered = Boolean(cached.isFromOmni)
+      if (validCachedClusters.length > 0 || cached.clusters.length === 0) {
+        const assignedFromCache = new Set<DimensionTag>()
+        for (const c of validCachedClusters) {
+          for (const t of c.tags) assignedFromCache.add(t)
+        }
+        return {
+          clusters: validCachedClusters,
+          unclusteredTags: domainTags.filter(t => !assignedFromCache.has(t))
+        }
       }
     }
 
-    // A 路：Omni 端侧 HAC 聚类引擎（仅当 Omni 已处于运行就绪态时尝试，严禁冷启动阻塞 UI 维度树加载；设 600ms 硬超时）
-    if (
-      clusters.length === 0 &&
-      isOmniReady &&
-      typeof omniService?.clusterDocuments === 'function'
-    ) {
-      try {
-        const res = await omniService.clusterDocuments(
-          {
-            documents: clusterDocs,
-            distanceThreshold: 0.45,
-            maxLeafSize: 30,
-            maxDepth: 2,
-            maxRootDirectories: 10,
-            clusteringMode: 'balanced'
-          },
-          600,
-          true // skipEnsureRunning: 严禁触发冷启动阻塞或重启守护进程
-        )
-        if (res && res.success && res.result?.clusters && res.result.clusters.length > 0) {
-          for (const c of res.result.clusters) {
-            const matchedMemberTags: DimensionTag[] = []
-            for (const fp of c.fingerprints || []) {
-              const member = tagByFingerprint.get(fp)
-              if (member && !matchedMemberTags.includes(member)) {
-                matchedMemberTags.push(member)
+    // 并发单飞去重：相同 cacheKey 在途请求共享同一次聚类计算，防止连环事件同时打出多份相同请求
+    const existingInFlight = inFlightClusterDomainMap.get(cacheKey)
+    if (existingInFlight) {
+      return await existingInFlight
+    }
+
+    const runClusterPromise = (async () => {
+      let omniAttemptFailed = false
+
+      // A 路：Omni 端侧 HAC 聚类引擎（受并发信号量 <=2 与全局熔断保护，严禁打爆 Omni 线程池）
+      if (
+        clusters.length === 0 &&
+        isOmniReady &&
+        Date.now() >= omniClusterCircuitOpenUntil &&
+        typeof omniService?.clusterDocuments === 'function'
+      ) {
+        await acquireOmniClusterSlot()
+        try {
+          if (Date.now() < omniClusterCircuitOpenUntil) {
+            omniAttemptFailed = true
+          } else {
+            const res = await omniService.clusterDocuments(
+              {
+                documents: clusterDocs,
+                distanceThreshold: 0.45,
+                maxLeafSize: 30,
+                maxDepth: 2,
+                maxRootDirectories: 10,
+                clusteringMode: 'balanced'
+              },
+              600,
+              true // skipEnsureRunning: 严禁触发冷启动阻塞或重启守护进程
+            )
+            if (res && res.success) {
+              omniClusterConsecutiveFailures = 0
+              if (res.result?.clusters && res.result.clusters.length > 0) {
+                for (const c of res.result.clusters) {
+                  const matchedMemberTags: DimensionTag[] = []
+                  for (const fp of c.fingerprints || []) {
+                    const member = tagByFingerprint.get(fp)
+                    if (member && !matchedMemberTags.includes(member)) {
+                      matchedMemberTags.push(member)
+                    }
+                  }
+                  if (matchedMemberTags.length >= 2) {
+                    clusters.push({
+                      folderName: c.folderName || c.path?.[0] || '推荐分类',
+                      tags: matchedMemberTags
+                    })
+                  }
+                }
+                if (clusters.length > 0) {
+                  isOmniClustered = true
+                }
+              }
+            } else {
+              // clusterDocuments 超时 abort 时返回 null（不抛错），同样视为失败并推进熔断计数
+              omniAttemptFailed = true
+              omniClusterConsecutiveFailures++
+              if (omniClusterConsecutiveFailures >= OMNI_CLUSTER_CIRCUIT_THRESHOLD) {
+                omniClusterCircuitOpenUntil = Date.now() + OMNI_CLUSTER_CIRCUIT_COOLDOWN_MS
+                logger.warn(
+                  LogCategory.VIRTUAL_DIRECTORY,
+                  `[TagTreeQuery] Omni 聚类连续 ${omniClusterConsecutiveFailures} 次超时或失败，开启 ${OMNI_CLUSTER_CIRCUIT_COOLDOWN_MS / 1000}s 熔断降级至本地聚类`
+                )
               }
             }
-            if (matchedMemberTags.length >= 2) {
-              clusters.push({
-                folderName: c.folderName || c.path?.[0] || '推荐分类',
-                tags: matchedMemberTags
-              })
-            }
           }
-          if (clusters.length > 0) {
-            isOmniClustered = true
+        } catch (err) {
+          omniAttemptFailed = true
+          omniClusterConsecutiveFailures++
+          if (omniClusterConsecutiveFailures >= OMNI_CLUSTER_CIRCUIT_THRESHOLD) {
+            omniClusterCircuitOpenUntil = Date.now() + OMNI_CLUSTER_CIRCUIT_COOLDOWN_MS
           }
+          logger.debug(
+            LogCategory.VIRTUAL_DIRECTORY,
+            `[TagTreeQuery] omniService.clusterDocuments 异常或超时 (${domain})，将使用确定性本地聚类:`,
+            err
+          )
+        } finally {
+          releaseOmniClusterSlot()
         }
-      } catch (err) {
-        logger.debug(
-          LogCategory.VIRTUAL_DIRECTORY,
-          `[TagTreeQuery] omniService.clusterDocuments 异常或超时 (${domain})，将使用确定性本地聚类:`,
-          err
-        )
+      } else if (Date.now() < omniClusterCircuitOpenUntil) {
+        omniAttemptFailed = true
       }
-    }
 
-    // B 路：确定性本地词根/频次聚类兜底（毫秒级无外部依赖，冷启动与超时平滑托底）
-    if (clusters.length === 0) {
-      clusters = fallbackClusterTags(domainTags, g.name || g.code || '')
-      isOmniClustered = false
-    }
+      // B 路：确定性本地词根/频次聚类兜底（毫秒级无外部依赖，冷启动与超时平滑托底）
+      if (clusters.length === 0) {
+        clusters = fallbackClusterTags(domainTags, g.name || g.code || '')
+        isOmniClustered = false
+      }
 
-    // 写入聚类缓存
-    if (clusters.length > 0) {
+      // 写入聚类缓存（含空簇结果，避免未成簇标签集在冷却期内反复穿透打 Omni）
       if (panDimensionClusterCache.size > 200) {
         panDimensionClusterCache.clear()
       }
@@ -3514,16 +3652,23 @@ export const tagTreeQueryDimensionTreeMixin = {
             .filter(Boolean)
         })),
         timestamp: Date.now(),
-        isFromOmni: isOmniClustered
+        isFromOmni: isOmniClustered,
+        omniAttemptFailedAt: omniAttemptFailed ? Date.now() : undefined
       })
-    }
 
-    const assigned = new Set<DimensionTag>()
-    for (const c of clusters) {
-      for (const t of c.tags) assigned.add(t)
-    }
-    const unclusteredTags = domainTags.filter(t => !assigned.has(t))
+      const assigned = new Set<DimensionTag>()
+      for (const c of clusters) {
+        for (const t of c.tags) assigned.add(t)
+      }
+      return {
+        clusters,
+        unclusteredTags: domainTags.filter(t => !assigned.has(t))
+      }
+    })().finally(() => {
+      inFlightClusterDomainMap.delete(cacheKey)
+    })
 
-    return { clusters, unclusteredTags }
+    inFlightClusterDomainMap.set(cacheKey, runClusterPromise)
+    return await runClusterPromise
   }
 } satisfies ThisType<TagTreeQuery> & TagTreeQueryDimensionTree

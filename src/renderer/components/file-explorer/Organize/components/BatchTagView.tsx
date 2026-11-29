@@ -125,14 +125,21 @@ export const BatchTagView: React.FC<BatchTagViewProps> = ({
     loadFullDimensions()
   }, [loadFullDimensions])
 
-  // 监听全局标签更新广播（如删除标签或保存变更后自动同步）
+  // 监听全局标签更新广播（如删除标签或保存变更后自动同步）；
+  // 防抖合并同时派发的 'tags-updated' 与 'tags:updated' 双事件，避免重复拉取全量维度树
   useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | null = null
     const handleTagsChanged = () => {
-      loadFullDimensions()
+      if (timer) clearTimeout(timer)
+      timer = setTimeout(() => {
+        timer = null
+        loadFullDimensions()
+      }, 150)
     }
     window.addEventListener('tags-updated', handleTagsChanged)
     window.addEventListener('tags:updated', handleTagsChanged)
     return () => {
+      if (timer) clearTimeout(timer)
       window.removeEventListener('tags-updated', handleTagsChanged)
       window.removeEventListener('tags:updated', handleTagsChanged)
     }

@@ -288,19 +288,25 @@ export const useAnalyzedDirectoryState = (
     }
   }, [currentPath, currentWorkspaceDirectory])
 
-  // 监听全局标签/智能文件名变更事件（如批量更名、批量打标保存/全局删除标签后自动刷新）
+  // 监听全局标签/智能文件名变更事件（如批量更名、批量打标保存/全局删除标签后自动刷新）；
+  // 防抖合并同时派发的 'tags-updated' / 'tags:updated' 等多路广播，避免同一保存动作触发多次全树重建
   useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | null = null
     const handleTagsChanged = () => {
-      if (currentWorkspaceDirectory) {
+      if (!currentWorkspaceDirectory) return
+      if (timer) clearTimeout(timer)
+      timer = setTimeout(() => {
+        timer = null
         loadDimensionGroups()
         loadFilteredFiles()
-      }
+      }, 150)
     }
     window.addEventListener('tags-updated', handleTagsChanged)
     window.addEventListener('tags:updated', handleTagsChanged)
     window.addEventListener('smartname-updated', handleTagsChanged)
     window.addEventListener('files-updated', handleTagsChanged)
     return () => {
+      if (timer) clearTimeout(timer)
       window.removeEventListener('tags-updated', handleTagsChanged)
       window.removeEventListener('tags:updated', handleTagsChanged)
       window.removeEventListener('smartname-updated', handleTagsChanged)
