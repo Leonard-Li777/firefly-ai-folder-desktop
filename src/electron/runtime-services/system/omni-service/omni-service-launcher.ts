@@ -52,7 +52,7 @@ import {
   STATUS_VERIFY_TIMEOUT_MS
 } from './mount-verify-classify'
 import { isLocalDevRuntime } from '../../../main/worktree-env'
-import { OmniInstanceLock, OmniTokenManager } from '../omni-security'
+import { OmniInstanceLock, OmniTokenManager, isOmniDeployLockPresent } from '../omni-security'
 import { OmniPerceptionHttpError, type VisualVocabStatusTelemetry } from './types'
 import type { AssetsReloadResult } from '../visual-vocab-txn'
 import type {
@@ -911,6 +911,16 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
     const { processReaper: omniReaperCheck } = await import('../../../main/process-reaper')
     if (omniReaperCheck.isQuittingState() || (host as any).isStopping) {
       logger.info(LogCategory.SYSTEM, '[OmniService] 进程正在退出，取消拉起 firefly-omni')
+      return false
+    }
+    // 部署锁门闸：omni:deploy:watch 增量编译期独占 target/debug/firefly-omni.exe，
+    // 此窗口 spawn 引擎会与 cargo 链接覆盖 exe 产生 EBUSY (os error 5) 竞争。锁存在则取消本轮拉起。
+    // start() 的调度方（自愈重启/契约重试）会周期重入，锁释放后自然恢复拉起。
+    if (isOmniDeployLockPresent(exePath)) {
+      logger.debug(
+        LogCategory.SYSTEM,
+        '[OmniService] 检测到 Omni 部署锁 (编译部署中)，取消本轮 firefly-omni 拉起'
+      )
       return false
     }
 

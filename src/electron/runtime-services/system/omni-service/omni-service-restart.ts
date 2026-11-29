@@ -52,7 +52,7 @@ import {
   STATUS_VERIFY_TIMEOUT_MS
 } from './mount-verify-classify'
 import { isLocalDevRuntime } from '../../../main/worktree-env'
-import { OmniInstanceLock, OmniTokenManager } from '../omni-security'
+import { OmniInstanceLock, OmniTokenManager, isOmniDeployLockPresent } from '../omni-security'
 import { OmniPerceptionHttpError, type VisualVocabStatusTelemetry } from './types'
 import type { AssetsReloadResult } from '../visual-vocab-txn'
 import type {
@@ -150,6 +150,25 @@ export async function omniRestartRestart(host: any): Promise<boolean> {
  */
 export async function omniRestartScheduleRestart(host: any): Promise<void> {
   if (host.isIntentionalStopping) {
+    return
+  }
+  // 部署锁门闸：omni:deploy:watch 增量编译期会独占 target/debug/firefly-omni.exe 镜像，
+  // 此期间守护拉起会与 cargo 链接覆盖 exe 产生 EBUSY (os error 5) 竞争。锁存在则暂缓自愈重启，
+  // 用固定间隔重排 start() 而非 scheduleRestart()——后者递归回本函数会陷入无限等待，
+  // 且会耗尽 maxRestartAttempts。锁释放后 Desktop 热更新监听触发真正重启。
+  if (isOmniDeployLockPresent(host.resolveOmniExecutable())) {
+    logger.debug(
+      LogCategory.SYSTEM,
+      '[OmniService] 检测到 Omni 部署锁 (编译部署中)，暂缓守护自愈重启，固定间隔重试'
+    )
+    if (!host.deployLockRetryTimeout) {
+      host.deployLockRetryTimeout = setTimeout(() => {
+        host.deployLockRetryTimeout = null
+        host.start().catch((err: unknown) => {
+          logger.error(LogCategory.SYSTEM, '[OmniService] 部署锁重试启动失败:', err)
+        })
+      }, 3000)
+    }
     return
   }
   if (await host.checkHealth()) {

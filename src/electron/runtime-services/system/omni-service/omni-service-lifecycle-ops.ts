@@ -166,6 +166,11 @@ export function omniLifecycleStopImmediately(host: any): void {
     clearTimeout(host.restartTimeout)
     host.restartTimeout = null
   }
+  // 同步清理部署锁重试定时器，避免 Desktop 退出/停服后残留定时器误触 start()
+  if (host.deployLockRetryTimeout) {
+    clearTimeout(host.deployLockRetryTimeout)
+    host.deployLockRetryTimeout = null
+  }
   host.process = null
   host.forceKillProcessTree(child, 'stop_immediately_sync')
 

@@ -981,7 +981,7 @@ export const tagTreeQueryDimensionTreeMixin = {
     })
 
     const beforeFingerprint = computeDimensionTreeFingerprint(db, opts.virtualDirectoryId)
-    const beforeOmniReady = isOmniCurrentlyReady()
+    const beforeOmniReady = opts.includeAllPresetTags ? false : isOmniCurrentlyReady()
 
     if (forceRefresh) {
       this.invalidateDimensionGroupsCache()
@@ -1019,7 +1019,7 @@ export const tagTreeQueryDimensionTreeMixin = {
     const promise = (async () => {
       const res = await this.executeGetDimensionGroups(opts, language)
       const afterFingerprint = computeDimensionTreeFingerprint(db, opts.virtualDirectoryId)
-      const afterOmniReady = isOmniCurrentlyReady()
+      const afterOmniReady = opts.includeAllPresetTags ? false : isOmniCurrentlyReady()
       // 仅当请求执行期间 DB 指纹与 Omni 就绪态均未变化时才写入缓存，防止并发写污染
       if (
         afterFingerprint &&
