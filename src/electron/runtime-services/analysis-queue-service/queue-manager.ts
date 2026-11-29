@@ -219,37 +219,7 @@ export class QueueManager {
       }
 
       // 重置所有 analyzing 状态的项目为 pending
-      const analyzingItems = this.queue.filter(item => item.status === 'analyzing')
-      if (analyzingItems.length > 0) {
-        logger.debug(
-          LogCategory.ANALYSIS_QUEUE,
-          '[分析队列] 重置',
-          analyzingItems.length,
-          '个 analyzing 状态的项目为 pending'
-        )
-
-        const transaction = databaseService.db?.transaction(() => {
-          for (const item of analyzingItems) {
-            item.status = 'pending'
-            item.progress = 0
-            item.error = undefined
-            item.updatedAt = Date.now()
-
-            databaseService.updateAnalysisQueue({
-              id: item.id,
-              status: 'pending',
-              progress: 0,
-              error: null
-            })
-          }
-        })
-
-        try {
-          transaction?.()
-        } catch (e) {
-          logger.error(LogCategory.ANALYSIS_QUEUE, '[分析队列] 批量重置状态失败:', e)
-        }
-      }
+      this.resetAnalyzingToPending()
 
       this.isInitialized = true
       this.emitUpdate()
@@ -265,6 +235,61 @@ export class QueueManager {
    * 添加项目到队列
    * 流程：先确保目录/文件记录存在于数据库，再插入队列表
    */
+  /**
+   * 批量将残留的 analyzing 状态队列项重置回 pending（可按工作区过滤）。
+   * 供启动恢复与暂停收口复用，避免快照中残留伪 analyzing 状态。
+   */
+  public resetAnalyzingToPending(workspaceId?: number): number {
+    const analyzingItems = this.queue.filter(
+      item =>
+        item.status === 'analyzing' &&
+        (workspaceId === undefined || item.workspaceId === workspaceId)
+    )
+    if (analyzingItems.length === 0) return 0
+
+    logger.debug(
+      LogCategory.ANALYSIS_QUEUE,
+      '[分析队列] 重置',
+      analyzingItems.length,
+      '个 analyzing 状态的项目为 pending'
+    )
+
+    const now = Date.now()
+    const db = databaseService.db
+    if (db) {
+      const updateDb = () => {
+        for (const item of analyzingItems) {
+          databaseService.updateAnalysisQueue({
+            id: item.id,
+            status: 'pending',
+            progress: 0,
+            error: null
+          })
+        }
+      }
+
+      try {
+        if (typeof db.transaction === 'function') {
+          db.transaction(updateDb)()
+        } else {
+          updateDb()
+        }
+      } catch (e) {
+        logger.error(LogCategory.ANALYSIS_QUEUE, '[分析队列] 批量重置状态失败:', e)
+        return 0
+      }
+    }
+
+    for (const item of analyzingItems) {
+      item.status = 'pending'
+      item.progress = 0
+      item.error = undefined
+      item.updatedAt = now
+    }
+
+    return analyzingItems.length
+  }
+
   async addItems(inputs: EnqueueInput[], forceReanalyze = false): Promise<EnqueueResult> {
     if (!this.isInitialized) {
       logger.warn(LogCategory.ANALYSIS_QUEUE, '[分析队列] 服务未初始化，无法添加项目')
