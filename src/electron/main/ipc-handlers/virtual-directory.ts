@@ -366,6 +366,7 @@ export function registerVirtualDirectoryIPCHandlers() {
             selectedTags?: SelectedTag[]
             unionMode?: 'union' | 'intersection'
             includeAllPresetTags?: boolean
+            forceRefresh?: boolean
           }
         | string
     ) => {
@@ -385,7 +386,8 @@ export function registerVirtualDirectoryIPCHandlers() {
         virtualDirectoryId: opts.virtualDirectoryId,
         selectedTags: opts.selectedTags,
         unionMode: opts.unionMode,
-        includeAllPresetTags: opts.includeAllPresetTags
+        includeAllPresetTags: opts.includeAllPresetTags,
+        forceRefresh: opts.forceRefresh
       })
     }
   )

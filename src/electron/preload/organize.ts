@@ -255,6 +255,7 @@ export const organizeApi = {
             selectedTags?: any[]
             unionMode?: 'union' | 'intersection'
             includeAllPresetTags?: boolean
+            forceRefresh?: boolean
           }
         | string,
       language?: string

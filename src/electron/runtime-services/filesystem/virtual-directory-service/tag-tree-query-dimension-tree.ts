@@ -67,6 +67,8 @@ export interface TagTreeQueryDimensionTree {
     language?: string
   ): Promise<DimensionGroupsResponse>
 
+  invalidateDimensionGroupsCache(): void
+
   executeGetDimensionGroups(
     options?: GetDimensionGroupsOptions | string,
     language?: string
@@ -261,11 +263,119 @@ const inFlightClusterDomainMap = new Map<
   }>
 >()
 
-/** 同 DB 实例下的 getDimensionGroups 并发单飞复用表（请求完成后立即清除，不跨时序缓存） */
+/** 同 DB 实例下的 getDimensionGroups 并发单飞复用表 */
 const inFlightDimensionGroupsByDb = new WeakMap<
   object,
   Map<string, Promise<DimensionGroupsResponse>>
 >()
+
+interface DimensionGroupsCacheEntry {
+  response: DimensionGroupsResponse
+  fingerprint: string
+  omniReady: boolean
+  cachedAt: number
+}
+
+/**
+ * 同 DB 实例下的 getDimensionGroups 跨时序结果缓存（带 DB 内容指纹 + Omni 就绪态 + TTL 校验）。
+ * 只要 files / file_tags_private / file_tag_relations / tag_paths 发生任意增删改，
+ * 或 Omni 引擎从未就绪跃迁为就绪，缓存即自动失效重算。
+ */
+const dimensionGroupsCacheByDb = new WeakMap<object, Map<string, DimensionGroupsCacheEntry>>()
+const DIMENSION_GROUPS_CACHE_TTL_MS = 5 * 60 * 1000
+const DIMENSION_GROUPS_CACHE_MAX_ENTRIES = 32
+
+function isOmniCurrentlyReady(): boolean {
+  return typeof omniService?.isReady === 'function' && Boolean(omniService.isReady())
+}
+
+function computeDimensionTreeFingerprint(db: any, virtualDirectoryId?: number): string | null {
+  if (!db || typeof db.prepare !== 'function') return null
+  try {
+    const f = db
+      .prepare(
+        "SELECT COUNT(*) AS cnt, COALESCE(MAX(id), 0) AS maxId, COALESCE(MAX(modified_at), '') AS maxMod FROM files"
+      )
+      .get() as { cnt: number; maxId: number; maxMod: string }
+    const wf = db
+      .prepare(
+        'SELECT COUNT(*) AS cnt, COALESCE(MAX(id), 0) AS maxId, COALESCE(SUM(CASE WHEN is_ignored = 1 THEN 1 ELSE 0 END), 0) AS ignCnt, COALESCE(SUM(CASE WHEN is_analyzed = 1 THEN 1 ELSE 0 END), 0) AS anaCnt FROM workspace_files'
+      )
+      .get() as { cnt: number; maxId: number; ignCnt: number; anaCnt: number }
+    const ft = db.prepare('SELECT COUNT(*) AS cnt FROM file_tags_private').get() as { cnt: number }
+    const ftr = db
+      .prepare(
+        'SELECT COUNT(*) AS cnt, COALESCE(MAX(updated_at), 0) AS maxUpd FROM file_tag_relations'
+      )
+      .get() as { cnt: number; maxUpd: number }
+    const tp = db
+      .prepare('SELECT COUNT(*) AS cnt, COALESCE(MAX(path_id), 0) AS maxId FROM tag_paths')
+      .get() as { cnt: number; maxId: number }
+
+    let vdPart = ''
+    if (virtualDirectoryId !== undefined) {
+      const vdf = db
+        .prepare(
+          'SELECT COUNT(*) AS cnt FROM virtual_directory_files WHERE virtual_directory_id = ?'
+        )
+        .get(virtualDirectoryId) as { cnt: number }
+      vdPart = `|${vdf.cnt}`
+    }
+
+    return `${f.cnt}:${f.maxId}:${f.maxMod}|${wf.cnt}:${wf.maxId}:${wf.ignCnt}:${wf.anaCnt}|${ft.cnt}|${ftr.cnt}:${ftr.maxUpd}|${tp.cnt}:${tp.maxId}${vdPart}`
+  } catch (err) {
+    // 极简测试库可能缺少部分表，降级为跳过缓存而不影响正常查询
+    logger.debug(
+      LogCategory.VIRTUAL_DIRECTORY,
+      '[TagTreeQuery] 计算维度树指纹失败，跳过结果缓存:',
+      err
+    )
+    return null
+  }
+}
+
+function getCachedDimensionGroups(
+  dbOwner: object,
+  cacheKey: string,
+  fingerprint: string | null,
+  omniReady: boolean
+): DimensionGroupsResponse | null {
+  if (!fingerprint) return null
+  const cacheMap = dimensionGroupsCacheByDb.get(dbOwner)
+  if (!cacheMap) return null
+  const entry = cacheMap.get(cacheKey)
+  if (!entry) return null
+
+  const isExpired = Date.now() - entry.cachedAt >= DIMENSION_GROUPS_CACHE_TTL_MS
+  if (isExpired || entry.fingerprint !== fingerprint || entry.omniReady !== omniReady) {
+    cacheMap.delete(cacheKey)
+    return null
+  }
+
+  // LRU：命中后移到队尾
+  cacheMap.delete(cacheKey)
+  cacheMap.set(cacheKey, entry)
+  return entry.response
+}
+
+function setCachedDimensionGroups(
+  dbOwner: object,
+  cacheKey: string,
+  entry: DimensionGroupsCacheEntry
+): void {
+  let cacheMap = dimensionGroupsCacheByDb.get(dbOwner)
+  if (!cacheMap) {
+    cacheMap = new Map()
+    dimensionGroupsCacheByDb.set(dbOwner, cacheMap)
+  }
+  if (cacheMap.has(cacheKey)) {
+    cacheMap.delete(cacheKey)
+  } else if (cacheMap.size >= DIMENSION_GROUPS_CACHE_MAX_ENTRIES) {
+    const oldestKey = cacheMap.keys().next().value
+    if (oldestKey !== undefined) cacheMap.delete(oldestKey)
+  }
+  cacheMap.set(cacheKey, entry)
+}
 
 async function acquireOmniClusterSlot(): Promise<void> {
   if (omniClusterInFlightCount < OMNI_CLUSTER_MAX_CONCURRENCY) {
@@ -840,19 +950,23 @@ export const tagTreeQueryDimensionTreeMixin = {
     }
   },
 
+  invalidateDimensionGroupsCache(): void {
+    const dedupOwner = ((this as any).db as object) || (this as object)
+    dimensionGroupsCacheByDb.get(dedupOwner)?.clear()
+    omniClient.clearTaxonomyTreeCache()
+  },
+
   async getDimensionGroups(
     options?: GetDimensionGroupsOptions | string,
     language?: string
   ): Promise<DimensionGroupsResponse> {
+    const startTime = performance.now()
     const opts: GetDimensionGroupsOptions =
       typeof options === 'string' ? { workspaceDirectoryPath: options, language } : options || {}
 
     const dedupOwner = ((this as any).db as object) || (this as object)
-    let inFlightMap = inFlightDimensionGroupsByDb.get(dedupOwner)
-    if (!inFlightMap) {
-      inFlightMap = new Map()
-      inFlightDimensionGroupsByDb.set(dedupOwner, inFlightMap)
-    }
+    const db = (this as any).db
+    const forceRefresh = Boolean((opts as any).forceRefresh || (opts as any).refresh)
 
     const dedupKey = JSON.stringify({
       w: opts.workspaceDirectoryPath || '',
@@ -866,13 +980,66 @@ export const tagTreeQueryDimensionTreeMixin = {
       st: (opts.selectedTags || []).map(t => `${t.dimensionId ?? ''}:${t.tagValue || ''}`).sort()
     })
 
-    const existing = inFlightMap.get(dedupKey)
-    if (existing) {
-      return await existing
+    const beforeFingerprint = computeDimensionTreeFingerprint(db, opts.virtualDirectoryId)
+    const beforeOmniReady = isOmniCurrentlyReady()
+
+    if (forceRefresh) {
+      this.invalidateDimensionGroupsCache()
+    } else {
+      const cached = getCachedDimensionGroups(
+        dedupOwner,
+        dedupKey,
+        beforeFingerprint,
+        beforeOmniReady
+      )
+      if (cached) {
+        return {
+          ...cached,
+          performance: {
+            dbQueryTime: 0,
+            totalTime: Math.round((performance.now() - startTime) * 100) / 100
+          }
+        }
+      }
     }
 
-    const promise = this.executeGetDimensionGroups(opts, language).finally(() => {
-      inFlightMap?.delete(dedupKey)
+    let inFlightMap = inFlightDimensionGroupsByDb.get(dedupOwner)
+    if (!inFlightMap) {
+      inFlightMap = new Map()
+      inFlightDimensionGroupsByDb.set(dedupOwner, inFlightMap)
+    }
+
+    if (!forceRefresh) {
+      const existing = inFlightMap.get(dedupKey)
+      if (existing) {
+        return await existing
+      }
+    }
+
+    const promise = (async () => {
+      const res = await this.executeGetDimensionGroups(opts, language)
+      const afterFingerprint = computeDimensionTreeFingerprint(db, opts.virtualDirectoryId)
+      const afterOmniReady = isOmniCurrentlyReady()
+      // 仅当请求执行期间 DB 指纹与 Omni 就绪态均未变化时才写入缓存，防止并发写污染
+      if (
+        afterFingerprint &&
+        beforeFingerprint === afterFingerprint &&
+        beforeOmniReady === afterOmniReady &&
+        Array.isArray(res?.groups)
+      ) {
+        setCachedDimensionGroups(dedupOwner, dedupKey, {
+          response: res,
+          fingerprint: afterFingerprint,
+          omniReady: afterOmniReady,
+          cachedAt: Date.now()
+        })
+      }
+      return res
+    })().finally(() => {
+      // 若已被 forceRefresh 覆盖为更新的 Promise，不得误删新 Promise
+      if (inFlightMap?.get(dedupKey) === promise) {
+        inFlightMap.delete(dedupKey)
+      }
     })
     inFlightMap.set(dedupKey, promise)
     return await promise

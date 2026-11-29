@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { isPathEqual } from '@firefly/shared'
+import { isPathEqual, normalizeForCache } from '@firefly/shared'
 import {
   FileItem,
   DirectoryItem,
@@ -11,10 +11,23 @@ import {
   AnalysisQueueItem
 } from '@firefly/types'
 
+export interface DimensionTreeSnapshot {
+  dimensionGroups: DimensionGroup[]
+  pathCountMap?: Record<string, number>
+  analyzedFilesCount?: number | null
+  cachedAt: number
+}
+
+const DIMENSION_TREE_CACHE_MAX_ENTRIES = 10
+
+function buildDimensionTreeCacheKey(workspacePath?: string, language = 'zh-CN'): string {
+  return `${normalizeForCache(workspacePath || '')}::${language}`
+}
+
 interface AnalyzedDirectoryStore {
   // Current workspace directory
   currentWorkspaceDirectory: WorkspaceDirectory | null
-  setCurrentWorkspaceDirectory: (directory: WorkspaceDirectory | null) => void
+  setCurrentWorkspaceDirectory: (directory: WorkspaceDirectory | null, language?: string) => void
   workspaceDirectories: WorkspaceDirectory[]
   setWorkspaceDirectories: (directories: WorkspaceDirectory[]) => void
 
@@ -23,6 +36,19 @@ interface AnalyzedDirectoryStore {
   pathCountMap?: Record<string, number>
   setPathCountMap: (map?: Record<string, number>) => void
   setDimensionGroups: (groups: DimensionGroup[]) => void
+  dimensionTreeCache: Map<string, DimensionTreeSnapshot>
+  lastDimensionTreeCacheKey?: string
+  currentLanguage: string
+  cacheDimensionTreeSnapshot: (
+    workspacePath: string | undefined,
+    language: string,
+    snapshot: Omit<DimensionTreeSnapshot, 'cachedAt'>
+  ) => void
+  getCachedDimensionTreeSnapshot: (
+    workspacePath: string | undefined,
+    language: string
+  ) => DimensionTreeSnapshot | undefined
+  invalidateDimensionTreeCache: (workspacePath?: string) => void
 
   // Selected tags for filtering
   selectedTags: SelectedTag[]
@@ -107,6 +133,9 @@ export const useAnalyzedDirectoryStore = create<AnalyzedDirectoryStore>((set, ge
   workspaceDirectories: [],
   dimensionGroups: [],
   pathCountMap: undefined,
+  dimensionTreeCache: new Map<string, DimensionTreeSnapshot>(),
+  lastDimensionTreeCacheKey: undefined,
+  currentLanguage: 'zh-CN',
   setPathCountMap: map => set({ pathCountMap: map }),
   selectedTags: [],
   filteredFiles: [],
@@ -124,13 +153,50 @@ export const useAnalyzedDirectoryStore = create<AnalyzedDirectoryStore>((set, ge
   newAnalyzedPaths: new Set<string>(),
 
   // Current workspace directory
-  setCurrentWorkspaceDirectory: directory => {
+  setCurrentWorkspaceDirectory: (directory, language) => {
     const prev = get().currentWorkspaceDirectory
     // 判断是否真正切换到不同工作目录（路径比较遵循 AGENTS.md 禁止归一化红线，统一走 shared isPathEqual）
     const isSwitching = !isPathEqual(prev?.path, directory?.path)
 
     if (isSwitching) {
-      // 切换目录：清空所有派生态（维度树 / 文件预览 / 选中项 / 路径计数）
+      const {
+        dimensionGroups,
+        pathCountMap,
+        dimensionTreeCache,
+        lastDimensionTreeCacheKey,
+        currentLanguage
+      } = get()
+      // 切换前将上一目录非空维度树回写快照缓存
+      if (prev?.path && dimensionGroups.length > 0 && lastDimensionTreeCacheKey) {
+        const nextCache = new Map(dimensionTreeCache)
+        const existingPrev = nextCache.get(lastDimensionTreeCacheKey)
+        nextCache.delete(lastDimensionTreeCacheKey)
+        nextCache.set(lastDimensionTreeCacheKey, {
+          dimensionGroups,
+          pathCountMap,
+          analyzedFilesCount: existingPrev?.analyzedFilesCount,
+          cachedAt: Date.now()
+        })
+        if (nextCache.size > DIMENSION_TREE_CACHE_MAX_ENTRIES) {
+          const oldestKey = nextCache.keys().next().value
+          if (oldestKey !== undefined) nextCache.delete(oldestKey)
+        }
+        set({ dimensionTreeCache: nextCache })
+      }
+
+      // 切换目录：仅精确匹配目标语言快照，禁止跨语言 fallback 导致错误语种闪烁
+      const targetLanguage = language || currentLanguage
+      let restoredGroups: DimensionGroup[] = []
+      let restoredPathCountMap: Record<string, number> | undefined = undefined
+      if (directory?.path) {
+        const preferredKey = buildDimensionTreeCacheKey(directory.path, targetLanguage)
+        const matched = get().dimensionTreeCache.get(preferredKey)
+        if (matched) {
+          restoredGroups = matched.dimensionGroups
+          restoredPathCountMap = matched.pathCountMap
+        }
+      }
+
       set({
         currentWorkspaceDirectory: directory,
         selectedTags: [],
@@ -139,8 +205,8 @@ export const useAnalyzedDirectoryStore = create<AnalyzedDirectoryStore>((set, ge
         hasNewFiles: false,
         newFilesCount: 0,
         newAnalyzedPaths: new Set<string>(),
-        dimensionGroups: [],
-        pathCountMap: undefined,
+        dimensionGroups: restoredGroups,
+        pathCountMap: restoredPathCountMap,
         selectedItem: null,
         selectedFiles: []
       })
@@ -162,6 +228,53 @@ export const useAnalyzedDirectoryStore = create<AnalyzedDirectoryStore>((set, ge
 
   // Dimension groups
   setDimensionGroups: groups => set({ dimensionGroups: groups }),
+  cacheDimensionTreeSnapshot: (workspacePath, language, snapshot) => {
+    const key = buildDimensionTreeCacheKey(workspacePath, language)
+    const nextCache = new Map(get().dimensionTreeCache)
+    nextCache.delete(key)
+    nextCache.set(key, {
+      ...snapshot,
+      cachedAt: Date.now()
+    })
+    if (nextCache.size > DIMENSION_TREE_CACHE_MAX_ENTRIES) {
+      const oldestKey = nextCache.keys().next().value
+      if (oldestKey !== undefined) nextCache.delete(oldestKey)
+    }
+    set({
+      dimensionTreeCache: nextCache,
+      lastDimensionTreeCacheKey: key,
+      currentLanguage: language
+    })
+  },
+  getCachedDimensionTreeSnapshot: (workspacePath, language) => {
+    const key = buildDimensionTreeCacheKey(workspacePath, language)
+    return get().dimensionTreeCache.get(key)
+  },
+  invalidateDimensionTreeCache: workspacePath => {
+    const { dimensionTreeCache: prevCache, lastDimensionTreeCacheKey } = get()
+    if (!workspacePath) {
+      if (prevCache.size > 0 || lastDimensionTreeCacheKey !== undefined) {
+        set({ dimensionTreeCache: new Map(), lastDimensionTreeCacheKey: undefined })
+      }
+      return
+    }
+    const prefix = `${normalizeForCache(workspacePath)}::`
+    let changed = false
+    const nextCache = new Map(prevCache)
+    for (const key of nextCache.keys()) {
+      if (key.startsWith(prefix)) {
+        nextCache.delete(key)
+        changed = true
+      }
+    }
+    const clearLastKey = lastDimensionTreeCacheKey?.startsWith(prefix)
+    if (changed || clearLastKey) {
+      set({
+        dimensionTreeCache: nextCache,
+        ...(clearLastKey ? { lastDimensionTreeCacheKey: undefined } : {})
+      })
+    }
+  },
 
   // Selected tags management
   setSelectedTags: tags => set({ selectedTags: tags }),
