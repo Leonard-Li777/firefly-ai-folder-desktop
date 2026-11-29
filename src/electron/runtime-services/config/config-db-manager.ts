@@ -64,6 +64,12 @@ export class ConfigDbManager {
   private inFlightSeedPromises = new Map<string, Promise<TaxonomySeedAttemptOutcome>>()
   private unresolvableCodeCache = new Map<string, Set<string>>()
   private taxonomyRetryTimer: NodeJS.Timeout | null = null
+  /** 受控码补译闸门：仅在 Omni 就绪事件之后放行，启动瞬间不再打必然失败的批次请求 */
+  private aliasHydrationGateOpen = false
+  /** 闸门未开/补译失败时挂起的语种，待下一次 Omni 就绪事件一次性冲刷 */
+  private pendingAliasHydrationLocales = new Set<string>()
+  /** 按语种的补译单飞表，杜绝 onInstanceChanged 与 pull 双通路并发重复回源 */
+  private inFlightAliasHydration = new Map<string, Promise<boolean>>()
 
   private constructor() {}
 
@@ -85,6 +91,8 @@ export class ConfigDbManager {
       this.fileDimensionsCache = []
       this.taxonomySeedEpoch++
       this.inFlightSeedPromises.clear()
+      this.pendingAliasHydrationLocales.clear()
+      this.inFlightAliasHydration.clear()
       this.clearTaxonomyRetryTimer()
     }
   }
@@ -314,8 +322,10 @@ export class ConfigDbManager {
         LogCategory.CONFIG,
         `ConfigDbManager: tag_aliases[${safeLocale}] 已有 ${existingCnt} 行，跳过初值灌表`
       )
-      // 已有基础种子时仍需补译本库活跃但缺该 locale 规范名的受控码（切语言 <1ms 差集）
-      await this.ensureActiveControlledCodesHydrated(db, safeLocale, options)
+      // 已有基础种子时仍需补译本库活跃但缺该 locale 规范名的受控码（切语言 <1ms 差集）。
+      // ⚠️ 启动瞬间 Omni 尚未监听（ECONNREFUSED），此处只登记挂起、不发请求：
+      //    由 Omni 就绪事件驱动 requestActiveControlledCodesHydration 一次性差集回源并落库。
+      this.requestActiveControlledCodesHydration(safeLocale)
       return { succeeded: true, stopRetry: false }
     }
 
@@ -376,7 +386,8 @@ export class ConfigDbManager {
     if (startEpoch !== this.taxonomySeedEpoch) {
       return { succeeded: false, stopRetry: true }
     }
-    // 基础种子后补译本库已挂载活跃码（切语言场景）
+    // 基础种子后补译本库已挂载活跃码（切语言场景）；此时 Omni 已实证可用，闸门直接放行
+    this.aliasHydrationGateOpen = true
     await this.ensureActiveControlledCodesHydrated(db, safeLocale, options)
     return { succeeded: true, stopRetry: false }
   }
@@ -405,15 +416,80 @@ export class ConfigDbManager {
   }
 
   /**
+   * Omni 就绪（首次启动 / 崩溃重启 / 实例接管）后放行受控码补译，并冲刷启动期挂起的语种。
+   *
+   * 为什么不在启动期直接补译：启动瞬间 Omni 尚未监听（ECONNREFUSED / fetch failed），
+   * 而该链路自带 bypassEnsureRunning 不会主动拉起引擎，等于每次启动都白打一次 530 码批次请求；
+   * 改由本事件驱动后，「启动一次 → 就绪后补一次 → 差集归零」，后续启动零请求。
+   */
+  async onOmniAliasHydrationReady(): Promise<void> {
+    this.aliasHydrationGateOpen = true
+    const db = databaseService.db
+    if (!db) return
+    const locales = new Set(this.pendingAliasHydrationLocales)
+    this.pendingAliasHydrationLocales.clear()
+    // 当前语言始终补一次：兼容「从未触发过 seed」的边缘时序（差集为空时零请求）
+    locales.add(normalizeSupportedLocale(this.currentLanguage))
+    for (const locale of locales) {
+      const succeeded = await this.hydrateActiveControlledCodes(locale)
+      if (succeeded) continue
+      this.pendingAliasHydrationLocales.add(locale)
+      logger.warn(
+        LogCategory.CONFIG,
+        `ConfigDbManager: ${locale} 受控码补译未完成，已挂起至下一次 Omni 就绪事件重试`
+      )
+    }
+  }
+
+  /**
+   * 补译当前已挂载但本语言缺规范名的受控码（差集回源 + canonical 行落 tag_aliases）。
+   * 幂等：差集为空时零请求；单飞保证 onInstanceChanged 与 pull 双通路不会并发重复回源。
+   * @returns 是否已达成「无待补译差集」终态（失败返回 false，供调用方重新挂起）
+   */
+  async hydrateActiveControlledCodes(language?: string): Promise<boolean> {
+    const db = databaseService.db
+    if (!db) return false
+    const safeLocale = normalizeSupportedLocale(language ?? this.currentLanguage)
+    const existing = this.inFlightAliasHydration.get(safeLocale)
+    if (existing) return existing
+    const task = this.ensureActiveControlledCodesHydrated(db, safeLocale).finally(() => {
+      if (this.inFlightAliasHydration.get(safeLocale) === task) {
+        this.inFlightAliasHydration.delete(safeLocale)
+      }
+    })
+    this.inFlightAliasHydration.set(safeLocale, task)
+    return task
+  }
+
+  /**
+   * 闸门未开（Omni 未就绪）时只登记语种、不发请求；已开则立即补译并回挂失败语种。
+   */
+  private requestActiveControlledCodesHydration(locale: string): void {
+    const safeLocale = normalizeSupportedLocale(locale)
+    if (!this.aliasHydrationGateOpen) {
+      this.pendingAliasHydrationLocales.add(safeLocale)
+      logger.debug(
+        LogCategory.CONFIG,
+        `ConfigDbManager: Omni 未就绪，${safeLocale} 受控码补译已挂起（就绪后一次性差集回源）`
+      )
+      return
+    }
+    void this.hydrateActiveControlledCodes(safeLocale).then(succeeded => {
+      if (!succeeded) this.pendingAliasHydrationLocales.add(safeLocale)
+    })
+  }
+
+  /**
    * Issue 02 Step 5：切语言后 < 1ms 精准补译活跃受控码。
    * 经 tag_path_ancestors 单句 SQL 提取本库已挂载、但新 locale 尚缺 is_canonical=1 的受控码，
    * 一次性向 Omni 批量拉取规范名落单表（仅差集，绝不 13 万全库膨胀）。
+   * @returns 是否已达成终态（差集为空或成功落库）
    */
   async ensureActiveControlledCodesHydrated(
     db: Database.Database,
     safeLocale: string,
     options?: TaxonomyAliasHydrateOptions
-  ): Promise<void> {
+  ): Promise<boolean> {
     const missing = db
       .prepare(
         `SELECT DISTINCT tpa.ancestor_code AS code
@@ -425,7 +501,7 @@ export class ConfigDbManager {
            )`
       )
       .all(safeLocale) as Array<{ code: string }>
-    await this.ensureCodesHydrated(
+    return this.ensureCodesHydrated(
       db,
       missing.map(r => r.code),
       safeLocale,
@@ -442,7 +518,7 @@ export class ConfigDbManager {
     codes: Array<string | undefined | null>,
     locale: string,
     options?: TaxonomyAliasHydrateOptions
-  ): Promise<void> {
+  ): Promise<boolean> {
     const safeLocale = normalizeSupportedLocale(locale)
     const controlled = Array.from(
       new Set(
@@ -454,7 +530,7 @@ export class ConfigDbManager {
           )
       )
     )
-    if (controlled.length === 0 || !db) return
+    if (controlled.length === 0 || !db) return true
     const placeholders = controlled.map(() => '?').join(',')
     const present = new Set(
       (
@@ -468,7 +544,7 @@ export class ConfigDbManager {
     )
     const unresolvable = this.unresolvableCodeCache.get(safeLocale)
     const missing = controlled.filter(code => !present.has(code) && !unresolvable?.has(code))
-    if (missing.length === 0) return
+    if (missing.length === 0) return true
 
     const startEpoch = this.taxonomySeedEpoch
     const t0 = Date.now()
@@ -491,15 +567,15 @@ export class ConfigDbManager {
           LogCategory.CONFIG,
           `ConfigDbManager: 语种代际已切换 (${startEpoch} -> ${this.taxonomySeedEpoch})，丢弃过期受控码补译结果 (${safeLocale})`
         )
-        return
+        return true
       }
       if (rows === null) {
-        // 请求失败/服务未就绪：仅记 warn，绝不入 unresolvableCodeCache 负缓存，等待后续自愈重试
+        // 请求失败/服务未就绪：仅记 warn，绝不入 unresolvableCodeCache 负缓存，返回 false 供调用方重新挂起
         logger.warn(
           LogCategory.CONFIG,
           `ConfigDbManager: 显式受控码补译未返回数据 (${safeLocale}, count=${missing.length})，保留待重试状态、绝不入负缓存`
         )
-        return
+        return false
       }
 
       if (rows.length > 0) {
@@ -535,9 +611,11 @@ export class ConfigDbManager {
         LogCategory.CONFIG,
         `ConfigDbManager: 显式受控码补译 ${missing.length}→${rows.length} 行 (${safeLocale}), 耗时=${Date.now() - t0}ms`
       )
+      return true
     } catch (err) {
       // 补译失败不阻塞切语言/回灌（离线可降级到 code slug），显式告警不静默吞且不入负缓存
       logger.warn(LogCategory.CONFIG, 'ConfigDbManager: 显式受控码补译失败:', err)
+      return false
     }
   }
 
