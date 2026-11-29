@@ -963,7 +963,8 @@ export class HybridSearchArbiter {
           whereClauses,
           queryParams,
           poolSize,
-          thresholds
+          thresholds,
+          shortHanWorkspaceId
         )
 
     // 工单 12：CLIP 第 5 路前置预检。**必须满足真实开启且非熔断条件**才发起；
@@ -998,7 +999,8 @@ export class HybridSearchArbiter {
           queryParams,
           poolSize,
           clipEnabled,
-          thresholds
+          thresholds,
+          shortHanWorkspaceId
         )
       : null
 
@@ -1711,7 +1713,8 @@ export class HybridSearchArbiter {
     queryParams: any[],
     poolSize: number,
     clipEnabledOverride?: boolean,
-    thresholds?: ResolvedSearchThresholds
+    thresholds?: ResolvedSearchThresholds,
+    workspaceId?: number
   ): Promise<Array<{ fileFingerprint: string; rank: number; score: number }> | null> {
     if (this.clipBreaker.isOpen) {
       // AC：所有跳过都必须留痕。熔断跳过属真实故障态（不是「能力未启用」），用 warn 而非 debug，
@@ -1831,6 +1834,7 @@ export class HybridSearchArbiter {
       const resp = await omniClient.searchVectors(encoded.vector, poolSize, {
         encoderFilter: activeEncoderFilter,
         threshold: thresholds?.clipVector ?? MIN_CLIP_VECTOR_SCORE,
+        ...(workspaceId != null ? { workspaceId } : {}),
         timeoutMs: budget,
         retries: 0
       })
@@ -1888,7 +1892,8 @@ export class HybridSearchArbiter {
     whereClauses: string[],
     queryParams: any[],
     poolSize: number,
-    thresholds: ResolvedSearchThresholds = resolveSearchThresholds()
+    thresholds: ResolvedSearchThresholds = resolveSearchThresholds(),
+    workspaceId?: number
   ): Promise<VectorMatch[] | null> {
     if (this.vectorBreaker.isOpen) return null
     if (!this.networkSignals) return []
@@ -1952,7 +1957,8 @@ export class HybridSearchArbiter {
       // 桌面侧 L712 的 MIN_GENERIC_VECTOR_SCORE 过滤是第二道闸，两者必须同源同值。
       const resp = await omniClient.searchVectors(embedding, poolSize, {
         encoderFilter: resolveQueryEncoderFilter(target.profile),
-        threshold: thresholds.omniVectorPushdown
+        threshold: thresholds.omniVectorPushdown,
+        ...(workspaceId != null ? { workspaceId } : {})
       })
       if (!resp || !Array.isArray(resp.matches)) {
         this.vectorBreaker.recordFailure()
