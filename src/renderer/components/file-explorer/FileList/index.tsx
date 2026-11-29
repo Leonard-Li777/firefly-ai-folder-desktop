@@ -30,6 +30,7 @@ import { useFileListScroll } from './hooks/useFileListScroll'
 import { useFileListSelection } from './hooks/useFileListSelection'
 import { useSettingsStore } from '../../../stores/settings-store'
 import { useVirtualDirectoryStore } from '../../../stores/virtual-directory-store'
+import { observeElementResize } from '../../common/SplitPane/resize-state'
 
 // 静态导入 react-window 兼容 CJS/ESM 与 v1/v2 规范
 import * as ReactWindowModule from 'react-window'
@@ -309,18 +310,16 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
   useEffect(() => {
     const el = containerRef.current
     if (!el) return
-    const observer = new ResizeObserver(entries => {
-      const entry = entries[0]
-      if (!entry) return
-      const width = Math.round(entry.contentRect.width)
-      const height = Math.round(entry.contentRect.height)
+    return observeElementResize(el, entry => {
+      const width = Math.round(entry ? entry.contentRect.width : el.getBoundingClientRect().width)
+      const height = Math.round(
+        entry ? entry.contentRect.height : el.getBoundingClientRect().height
+      )
       setContainerSize(prev => {
         if (prev.width === width && prev.height === height) return prev
         return { width, height }
       })
     })
-    observer.observe(el)
-    return () => observer.disconnect()
   }, [viewMode, loading])
 
   useEffect(() => {

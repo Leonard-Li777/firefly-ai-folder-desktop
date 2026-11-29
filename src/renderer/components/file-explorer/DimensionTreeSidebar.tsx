@@ -4,6 +4,7 @@ import { MaterialIcon, cn } from '../../lib/utils'
 import { DimensionTreeNode } from './AnalyzedDirectory/types'
 import { Checkbox } from '../ui/checkbox'
 import { t } from '@app/languages'
+import { observeElementResize } from '../common/SplitPane/resize-state'
 import {
   dimensionNodeKey,
   makeTagKey,
@@ -1134,15 +1135,8 @@ const DimensionTreeSidebarInner: React.FC<DimensionTreeSidebarProps> = ({
     updateHeight()
 
     // 监听容器尺寸变化（窗口 resize、侧边栏折叠、SplitPane 拖动等）时重新计算虚拟列表高度
-    if (typeof ResizeObserver !== 'undefined') {
-      const observer = new ResizeObserver(updateHeight)
-      observer.observe(container)
-      return () => observer.disconnect()
-    }
-
-    // 回退方案：ResizeObserver 不可用时监听 window resize
-    window.addEventListener('resize', updateHeight)
-    return () => window.removeEventListener('resize', updateHeight)
+    // SplitPane 拖拽期间自动挂起，松手后立即同步，避免横向调宽时反复触发 clientHeight 重排
+    return observeElementResize(container, updateHeight)
   }, [])
 
   const flatRows = useDimensionTreeFlatRows({
