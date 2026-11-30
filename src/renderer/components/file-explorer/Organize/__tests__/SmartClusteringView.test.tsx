@@ -1,7 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import React from 'react'
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
-import { SmartClusteringView, SmartClusteringViewHandle, computeAdaptiveClusteringParams } from '../components/SmartClusteringView'
+import {
+  SmartClusteringView,
+  SmartClusteringViewHandle,
+  computeAdaptiveClusteringParams
+} from '../components/SmartClusteringView'
 import { VirtualDirectoryNode } from '@firefly/types'
 
 // Mock 语言包
@@ -102,7 +106,7 @@ describe('SmartClusteringView Component', () => {
       maxSubdirectories: 5,
       similarityThreshold: 0.6,
       clusteringMode: 'balanced',
-        force: false
+      force: false
     })
 
     // 等待渲染完成
@@ -278,10 +282,7 @@ describe('SmartClusteringView Component', () => {
     expect(target.files!.map(f => (f as any).id)).toEqual([10])
     expect(target.fileCount).toBe(1)
     // 文件全局只出现一次，杜绝“移动变复制”
-    const totalFileOccurrences = savedTree.reduce(
-      (sum, node) => sum + (node.files?.length || 0),
-      0
-    )
+    const totalFileOccurrences = savedTree.reduce((sum, node) => sum + (node.files?.length || 0), 0)
     expect(totalFileOccurrences).toBe(2)
   })
 
@@ -375,20 +376,23 @@ describe('SmartClusteringView Component', () => {
     fireEvent.change(rangeInputs[1], { target: { value: '5' } })
 
     // 等待 400ms 防抖
-    await waitFor(() => {
-      expect(mockSmartClusterHac).toHaveBeenCalledWith({
-        workspaceId: 1,
-        workspaceDirectoryPath: '/test/workspace',
-        fileIds: undefined,
-        prompt: '',
-        maxDepth: 5,
-        maxRootDirectories: 5,
-        maxSubdirectories: 5,
-        similarityThreshold: 0.6,
-        clusteringMode: 'balanced',
-        force: false
-      })
-    }, { timeout: 2000 })
+    await waitFor(
+      () => {
+        expect(mockSmartClusterHac).toHaveBeenCalledWith({
+          workspaceId: 1,
+          workspaceDirectoryPath: '/test/workspace',
+          fileIds: undefined,
+          prompt: '',
+          maxDepth: 5,
+          maxRootDirectories: 5,
+          maxSubdirectories: 5,
+          similarityThreshold: 0.6,
+          clusteringMode: 'balanced',
+          force: false
+        })
+      },
+      { timeout: 2000 }
+    )
   })
 
   it('在目录树手动微调后调整滑块，全自动静默融合重聚类并保留微调提示栏 (裁决项1A)', async () => {
@@ -409,7 +413,11 @@ describe('SmartClusteringView Component', () => {
     fireEvent.drop(targetRow, {
       dataTransfer: {
         getData: () =>
-          JSON.stringify({ type: 'file', file: { id: 1, name: 'Q1报表.xlsx' }, sourceNodeKey: '2026年度财务' })
+          JSON.stringify({
+            type: 'file',
+            file: { id: 1, name: 'Q1报表.xlsx' },
+            sourceNodeKey: '2026年度财务'
+          })
       }
     })
 
@@ -499,7 +507,11 @@ describe('SmartClusteringView Component', () => {
     fireEvent.drop(targetRow, {
       dataTransfer: {
         getData: () =>
-          JSON.stringify({ type: 'file', file: { id: 1, name: 'Q1报表.xlsx' }, sourceNodeKey: '2026年度财务' })
+          JSON.stringify({
+            type: 'file',
+            file: { id: 1, name: 'Q1报表.xlsx' },
+            sourceNodeKey: '2026年度财务'
+          })
       }
     })
 
@@ -639,7 +651,8 @@ describe('SmartClusteringView Component', () => {
     // 在 2026年度财务 下添加子目录
     // 找到该节点的行或添加子目录按钮
     const parentRow = screen.getByText('2026年度财务').closest('[draggable="true"]')!
-    const addSubdirBtn = parentRow.querySelector('[title*="新建子目录"]') || parentRow.querySelector('[title*="添加"]')
+    const addSubdirBtn =
+      parentRow.querySelector('[title*="新建子目录"]') || parentRow.querySelector('[title*="添加"]')
     if (addSubdirBtn) {
       fireEvent.click(addSubdirBtn)
       const input = await screen.findByPlaceholderText('按 Enter 确认创建')
@@ -744,4 +757,38 @@ describe('SmartClusteringView Component', () => {
       expect(screen.getByText('新设计稿.psd')).toBeInTheDocument()
     })
   })
-});
+
+  it('参数微调滑块与意图输入框在亮色模式下应具备可见样式', async () => {
+    render(
+      <SmartClusteringView
+        workspaceId={1}
+        workspaceDirectoryPath="/test/workspace"
+        onSaveVirtualDirectory={mockSaveVirtualDirectory}
+        onBack={mockOnBack}
+      />
+    )
+
+    await waitFor(() => {
+      expect(screen.getByText('2026年度财务')).toBeInTheDocument()
+    })
+
+    // 1. 四个参数滑块必须显式定义 thumb（appearance-none 后无 thumb 会导致圆点不可见）
+    const sliders = screen.getAllByRole('slider')
+    expect(sliders.length).toBe(4)
+    sliders.forEach(slider => {
+      expect(slider.className).toContain('::-webkit-slider-thumb')
+      expect(slider.className).toContain('::-moz-range-thumb')
+      // 2. 轨道必须有语义变量驱动的进度填充渐变与内描边（亮色滑轨可见性保障）
+      expect(slider.getAttribute('style')).toContain('linear-gradient')
+      expect(slider.getAttribute('style')).toContain('var(--border)')
+      expect(slider.getAttribute('style')).toContain('inset')
+      // 3. 焦点环必须挂在 thumb 伪元素上（input 的 inline boxShadow 会覆盖类级 ring）
+      expect(slider.className).toContain('focus-visible')
+    })
+
+    // 4. 意图输入框必须有清晰边框与微阴影，与浅灰面板底色拉开辨识度
+    const textarea = screen.getByPlaceholderText(/按年份和财务归类/)
+    expect(textarea.className).toContain('border-border')
+    expect(textarea.className).toContain('shadow-xs')
+  })
+})
