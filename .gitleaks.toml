@@ -1,0 +1,188 @@
+# Gitleaks Configuration for firefly-ai-folder
+# 工业级代码敏感信息扫描与防泄露规则库
+
+title = "firefly-ai-folder gitleaks config"
+
+[extend]
+# 继承 Gitleaks 官方默认规则库
+useDefault = true
+
+[allowlist]
+description = "全局放行文件与规则"
+paths = [
+    '''(?i)\.env(\..+)?$''',
+    '''(?i)\.gitleaks-bin/''',
+    '''(?i)node_modules/''',
+    '''(?i)[\\/]\.next[\\/]''',
+    '''(?i)[\\/]\.nuxt[\\/]''',
+    '''(?i)[\\/]\.turbo[\\/]''',
+    '''(?i)[\\/]\.cache[\\/]''',
+    '''(?i)[\\/]\.vite[\\/]''',
+    '''(?i)[\\/]target[\\/]''',
+    '''(?i)(?:^|[\\/])dist[\\/]''',
+    '''(?i)(?:^|[\\/])out[\\/]''',
+    '''(?i)(?:^|[\\/])out_build(?:_dev)?[\\/]''',
+    '''(?i)(?:^|[\\/])build[\\/]''',
+    '''(?i)(?:^|[\\/])\.run[\\/]''',
+    '''(?i)\.git/''',
+    '''(?i)\.VirtualDirectory/''',
+    '''(?i)pnpm-lock\.yaml''',
+    '''(?i)package-lock\.json''',
+    '''(?i)tests/fixtures/''',
+    '''(?i)__tests__/''',
+    '''(?i)\.test\.(ts|tsx|js|jsx)$''',
+    '''(?i)\.spec\.(ts|tsx|js|jsx)$''',
+    '''(?i)\.gitleaksignore''',
+    '''(?i)docs/''',
+    '''(?i)languages/''',
+    '''(?i)packages/i18n-content/''',
+    '''(?i)\.agents/''',
+    '''(?i)\.claude/''',
+    '''(?i)\.kiro/''',
+    '''(?i)\.qoder/''',
+    '''(?i)\.qwen/''',
+    '''(?i)\.lingma/''',
+    '''(?i)\.codebuddy/''',
+    '''(?i)\.comate/''',
+    '''(?i)extraResources/''',
+    '''(?i)exiftool/''',
+    '''(?i)vendor/''',
+    '''(?i)file-viewer/''',
+    '''(?i)assets/''',
+    '''(?i)material/''',
+    '''(?i)[\\/]bin[\\/]''',
+    '''(?i)\.atomcode/''',
+    '''(?i)coverage/''',
+    '''(?i)test-results/''',
+    '''(?i)reports/''',
+    '''(?i)temp-clone/''',
+    '''(?i)temp-ci-assets/''',
+    '''(?i)\.min\.(js|css)''',
+    '''(?i)generate-license\.mjs''',
+    '''(?i)pro/scripts/taxonomy/data/''',
+]
+regexes = [
+    '''(?i)(example|placeholder|your[-_]?api[-_]?key|mock[-_]?key|test[-_]?token|dummy|0000000000)''',
+    '''(?i)key:\s*['"][a-zA-Z0-9_-]+['"]''',
+    '''(?i)key\s*=\s*['"][a-zA-Z0-9_-]+['"]''',
+    '''(?i)['"][a-zA-Z0-9_-]+['"]\s*=>\s*['"][^'"]+['"]''',
+    '''(?i)['"][a-zA-Z0-9_-]+(?:Tab|View|Page|Modal|Dialog|Button|Icon|Item|Type|Status|State|Stage|middle|left|right|top|bottom|Date)['"]''',
+    '''(?i)maskSensitiveInfo\(.+?\)''',
+    '''(?i)例如\s*"api_key=.*?"''',
+    '''\bsb_publishable_[a-zA-Z0-9_-]+\b''',
+    '''MC4CAQAwBQYDK2VwBCIEIKGwIbpF/QyjrXzc8FBbw/oB5szFDqGQVkLLSFbqB2Cc''',
+]
+
+# ==============================================================================
+# 自定义规则：Supabase 密钥与服务凭据
+# ==============================================================================
+
+[[rules]]
+id = "supabase-service-role-jwt"
+description = "检测到泄露的 Supabase Service Role JWT Key 或高权限 Token"
+regex = '''(?i)(?:supabase[_-]?(?:service[_-]?role[_-]?key|jwt[_-]?secret|service[_-]?key)|SUPABASE_SERVICE_ROLE_KEY)\s*[:=]\s*['"]?(eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\.[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+)['"]?'''
+secretGroup = 1
+keywords = [
+    "supabase",
+    "service_role",
+    "jwt_secret",
+]
+
+[[rules]]
+id = "supabase-pat"
+description = "检测到 Supabase Personal Access Token (sbp_...)"
+regex = '''\b(sbp_[a-zA-Z0-9]{40})\b'''
+secretGroup = 1
+keywords = [
+    "sbp_",
+]
+
+# ==============================================================================
+# 自定义规则：主流 LLM / AI 模型供应商 API Key
+# ==============================================================================
+
+[[rules]]
+id = "openai-api-key"
+description = "检测到 OpenAI API Key (sk-... / sk-proj-...)"
+regex = '''\b(sk-(?:proj-|svcacct-|admin-)?[a-zA-Z0-9_-]{32,80})\b'''
+secretGroup = 1
+keywords = [
+    "sk-proj-",
+    "sk-svcacct-",
+    "sk-admin-",
+    "sk-",
+]
+
+[[rules]]
+id = "anthropic-claude-api-key"
+description = "检测到 Anthropic Claude API Key (sk-ant-...)"
+regex = '''\b(sk-ant-api03-[a-zA-Z0-9_-]{80,110})\b'''
+secretGroup = 1
+keywords = [
+    "sk-ant-",
+]
+
+[[rules]]
+id = "deepseek-api-key"
+description = "检测到 DeepSeek API Key"
+regex = '''(?i)(?:deepseek[_-]?api[_-]?key|DEEPSEEK_KEY)\s*[:=]\s*['"]?(sk-[a-zA-Z0-9]{32,48})['"]?'''
+secretGroup = 1
+keywords = [
+    "deepseek",
+]
+
+[[rules]]
+id = "aliyun-dashscope-api-key"
+description = "检测到阿里云百炼 / 通义千问 DashScope API Key"
+regex = '''(?i)(?:dashscope[_-]?api[_-]?key|DASHSCOPE_KEY|TONGYI_KEY)\s*[:=]\s*['"]?(sk-[a-f0-9]{32})['"]?'''
+secretGroup = 1
+keywords = [
+    "dashscope",
+    "tongyi",
+]
+
+[[rules]]
+id = "zhipu-glm-api-key"
+description = "检测到智谱 AI GLM API Key"
+regex = '''(?i)(?:zhipu[_-]?api[_-]?key|ZHIPU_KEY|GLM_KEY)\s*[:=]\s*['"]?([a-f0-9]{32}\.[a-zA-Z0-9]{16})['"]?'''
+secretGroup = 1
+keywords = [
+    "zhipu",
+    "glm",
+]
+
+[[rules]]
+id = "moonshot-kimi-api-key"
+description = "检测到 Moonshot (Kimi) API Key"
+regex = '''(?i)(?:moonshot[_-]?api[_-]?key|MOONSHOT_KEY|KIMI_KEY)\s*[:=]\s*['"]?(sk-[a-zA-Z0-9]{48})['"]?'''
+secretGroup = 1
+keywords = [
+    "moonshot",
+    "kimi",
+]
+
+[[rules]]
+id = "huggingface-access-token"
+description = "检测到 HuggingFace 访问令牌 (hf_...)"
+regex = '''\b(hf_[a-zA-Z0-9]{34,40})\b'''
+secretGroup = 1
+keywords = [
+    "hf_",
+]
+
+# ==============================================================================
+# 自定义规则：数据库连接凭证
+# ==============================================================================
+
+[[rules]]
+id = "db-connection-string-with-password"
+description = "检测到硬编码密码的数据库连接字符串 (PostgreSQL / MySQL / MongoDB / Redis)"
+regex = '''(?i)(?:postgres|postgresql|mysql|mongodb|redis):\/\/[a-zA-Z0-9_-]+:([^@\s:]{4,})@[a-zA-Z0-9._-]+:\d+\/[a-zA-Z0-9._-]+'''
+secretGroup = 1
+keywords = [
+    "postgres://",
+    "postgresql://",
+    "mysql://",
+    "mongodb://",
+    "redis://",
+]
