@@ -61,9 +61,7 @@ export function TriStateCustomFieldsTable(props: TriStateCustomFieldsTableProps)
           <thead>
             <tr className="bg-muted/50 text-muted-foreground">
               <th className="px-3 py-2 text-left font-medium whitespace-nowrap">{t('参数项')}</th>
-              <th className="px-3 py-2 text-left font-medium whitespace-nowrap">
-                {t('全局默认值')}
-              </th>
+              <th className="px-3 py-2 text-left font-medium whitespace-nowrap">{t('全局设置')}</th>
               {hasBoundWorkflow && (
                 <th className="px-3 py-2 text-left font-medium whitespace-nowrap">
                   {t('工作流默认值')}
@@ -114,7 +112,7 @@ export function TriStateCustomFieldsTable(props: TriStateCustomFieldsTableProps)
                     className="inline-flex items-center gap-1 text-purple-700 underline underline-offset-2 hover:text-purple-900 dark:text-purple-300 dark:hover:text-purple-100"
                   >
                     <RotateCcw className="h-3 w-3" aria-hidden="true" />
-                    {hasBoundWorkflow ? t('恢复工作流默认') : t('恢复全局默认')}
+                    {hasBoundWorkflow ? t('恢复工作流默认') : t('跟随全局设置')}
                   </button>
                 </td>
               </tr>

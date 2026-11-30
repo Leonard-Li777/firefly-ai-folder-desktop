@@ -46,6 +46,8 @@ import {
 import { WorkspaceMaintenanceTab } from './workspace/WorkspaceMaintenanceTab'
 import { WorkspacePluginsTab } from './workspace/WorkspacePluginsTab'
 import { WorkspacePendingBackfillTab } from './workspace/WorkspacePendingBackfillTab'
+import { WorkspaceConfigAuditTab } from './workspace/WorkspaceConfigAuditTab'
+import type { AuditFilterMode, AuditTargetTab } from './workspace/workspace-audit-helpers'
 import { useWorkspaceRuntimeContext } from '../../stores/workspace-runtime-context-store'
 import { usePluginCenterStore } from '../../stores/plugin-center-store'
 import { useLayoutSwitcherStore } from '../../stores/layout-switcher-store'
@@ -58,6 +60,7 @@ import {
 } from '../../lib/workspace-policy/workspace-ai-client'
 
 type WorkspaceTabId =
+  | 'config_audit'
   | 'basic_ai_engine'
   | 'content_extraction'
   | 'workspace_plugins'
@@ -78,6 +81,7 @@ const MemoizedWorkspaceAdmissionRulesTab = memo(WorkspaceAdmissionRulesTab)
 const MemoizedWorkspaceMaintenanceTab = memo(WorkspaceMaintenanceTab)
 const MemoizedWorkspacePluginsTab = memo(WorkspacePluginsTab)
 const MemoizedWorkspacePendingBackfillTab = memo(WorkspacePendingBackfillTab)
+const MemoizedWorkspaceConfigAuditTab = memo(WorkspaceConfigAuditTab)
 
 /**
  * 工作目录独立设置对话框 (WorkspaceSettingsDialog)
@@ -120,6 +124,9 @@ export const WorkspaceSettingsDialog: React.FC = () => {
   const [visitedTabs, setVisitedTabs] = useState<Set<WorkspaceTabId>>(
     () => new Set(['maintenance'])
   )
+  const [auditFilterMode, setAuditFilterMode] = useState<AuditFilterMode>('all')
+  const [highlightedFieldKey, setHighlightedFieldKey] = useState<string | null>(null)
+  const [highlightSeq, setHighlightSeq] = useState<number>(0)
 
   // 引用规则管理 Tab 暴露的脏状态与操作 Handle
   const rulesTabRef = React.useRef<WorkspaceAdmissionRulesTabHandle>(null)
@@ -191,6 +198,21 @@ export const WorkspaceSettingsDialog: React.FC = () => {
     requestLeaveAction(() => setActiveTab(tabId))
   }
 
+  const handleOpenAuditWithFilter = (mode: AuditFilterMode) => {
+    requestLeaveAction(() => {
+      setAuditFilterMode(mode)
+      setActiveTab('config_audit')
+    })
+  }
+
+  const handleNavigateAuditField = (targetTab: AuditTargetTab, fieldKey: string) => {
+    requestLeaveAction(() => {
+      setHighlightedFieldKey(fieldKey)
+      setHighlightSeq(prev => prev + 1)
+      setActiveTab(targetTab)
+    })
+  }
+
   const handleWorkspaceChange = (val: string) => {
     const nextId = Number(val)
     if (nextId === selectedWorkspaceId) return
@@ -229,13 +251,24 @@ export const WorkspaceSettingsDialog: React.FC = () => {
         setIsManualWizardMode(true)
       } else {
         if (targetWorkspaceTab) {
-          const tabKey =
-            targetWorkspaceTab === 'admission' || targetWorkspaceTab === 'admission_rules'
-              ? 'ignore_rules'
-              : targetWorkspaceTab === 'recovery_queue'
-                ? 'pending_backfill'
-                : targetWorkspaceTab
-          setActiveTab(tabKey as WorkspaceTabId)
+          if (targetWorkspaceTab === 'config_audit:custom') {
+            setAuditFilterMode('custom')
+            setActiveTab('config_audit')
+          } else if (targetWorkspaceTab === 'config_audit:degraded') {
+            setAuditFilterMode('degraded')
+            setActiveTab('config_audit')
+          } else if (targetWorkspaceTab === 'config_audit') {
+            setAuditFilterMode('all')
+            setActiveTab('config_audit')
+          } else {
+            const tabKey =
+              targetWorkspaceTab === 'admission' || targetWorkspaceTab === 'admission_rules'
+                ? 'ignore_rules'
+                : targetWorkspaceTab === 'recovery_queue'
+                  ? 'pending_backfill'
+                  : targetWorkspaceTab
+            setActiveTab(tabKey as WorkspaceTabId)
+          }
         }
         setIsManualWizardMode(false)
       }
@@ -376,6 +409,12 @@ export const WorkspaceSettingsDialog: React.FC = () => {
         description: t('重新运行向导与两段式安全重置')
       },
       {
+        id: 'config_audit',
+        name: t('配置审计'),
+        icon: 'fact_check',
+        description: t('全量参数生效对照与快捷定位')
+      },
+      {
         id: 'basic_ai_engine',
         name: t('检索式引擎'),
         icon: 'tune',
@@ -454,7 +493,7 @@ export const WorkspaceSettingsDialog: React.FC = () => {
 
   return (
     <Dialog open={isOpen} onOpenChange={open => !open && void handleRequestClose()}>
-      <DialogContent className="max-w-5xl w-[88vw] h-[82vh] flex flex-col p-0 bg-background dark:bg-card text-foreground border-4 border-border rounded-2xl shadow-2xl transform-gpu [contain:content]">
+      <DialogContent className="max-w-7xl sm:max-w-7xl w-[94vw] h-[86vh] flex flex-col p-0 bg-background dark:bg-card text-foreground border-4 border-border rounded-2xl shadow-2xl transform-gpu [contain:content]">
         {/* 顶部 Header：标题与状态概览 (pr-16 预留右上角绝对定位关闭按钮空间，杜绝重叠) */}
         <DialogHeader className="pl-6 pr-14 sm:pr-16 py-3.5 border-b flex-shrink-0 flex flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -513,32 +552,38 @@ export const WorkspaceSettingsDialog: React.FC = () => {
                 </span>
               )}
 
-              {/* 🔵 基础计数胶囊：已绑定工作流显示「工作流默认」，未绑定显示「默认配置」 */}
-              <span className="inline-flex items-center gap-1 rounded-full bg-blue-500/10 px-2 py-0.5 text-[11px] font-medium text-blue-600 dark:text-blue-400">
+              {/* 🔵 基础计数胶囊：已绑定工作流显示「工作流默认」，未绑定显示「默认配置」，点击直达配置审计 */}
+              <button
+                type="button"
+                onClick={() => handleOpenAuditWithFilter('all')}
+                title={t('点击在配置审计中查看全部参数')}
+                className="inline-flex items-center gap-1 rounded-full bg-blue-500/10 px-2 py-0.5 text-[11px] font-medium text-blue-600 hover:bg-blue-500/20 dark:text-blue-400 transition-colors cursor-pointer"
+              >
                 <span className="h-1.5 w-1.5 rounded-full bg-blue-500" aria-hidden="true" />
                 {hasBoundWorkflow ? t('工作流默认') : t('默认配置')}
                 <span className="font-semibold">{effectiveSummary.defaultCount}</span>
-              </span>
+              </button>
 
-              {/* 🟣 用户自定义（>0 时展示） */}
+              {/* 🟣 用户自定义（>0 时展示，点击直达配置审计并筛选仅已自定义） */}
               {effectiveSummary.userCustomCount > 0 && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-purple-500/10 px-2 py-0.5 text-[11px] font-medium text-purple-600 dark:text-purple-400">
+                <button
+                  type="button"
+                  onClick={() => handleOpenAuditWithFilter('custom')}
+                  title={t('点击在配置审计中查看已自定义项')}
+                  className="inline-flex items-center gap-1 rounded-full bg-purple-500/10 px-2 py-0.5 text-[11px] font-medium text-purple-600 hover:bg-purple-500/20 dark:text-purple-400 transition-colors cursor-pointer"
+                >
                   <span className="h-1.5 w-1.5 rounded-full bg-purple-500" aria-hidden="true" />
                   {t('用户自定义')}
                   <span className="font-semibold">{effectiveSummary.userCustomCount}</span>
-                </span>
+                </button>
               )}
 
-              {/* 🟠 环境自动降级（按根因去重后 >0 时琥珀色醒目展示，支持点击跳转定位受限 Tab） */}
+              {/* 🟠 环境自动降级（按根因去重后 >0 时琥珀色醒目展示，点击直达配置审计并筛选仅受限降级） */}
               {effectiveSummary.degradedCount > 0 && (
                 <button
                   type="button"
-                  onClick={() => {
-                    const hasPluginDegraded = Object.values(pluginsRecord).some(
-                      p => p.applicability === 'degraded'
-                    )
-                    handleTabChange(hasPluginDegraded ? 'workspace_plugins' : 'basic_ai_engine')
-                  }}
+                  onClick={() => handleOpenAuditWithFilter('degraded')}
+                  title={t('点击在配置审计中查看受限降级项')}
                   className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-700 hover:bg-amber-500/25 dark:text-amber-300 transition-colors cursor-pointer"
                 >
                   <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" />
@@ -547,7 +592,7 @@ export const WorkspaceSettingsDialog: React.FC = () => {
                 </button>
               )}
 
-              {/* 全量重置按钮：已绑定显示「恢复工作流默认」，未绑定显示「恢复全局默认」 */}
+              {/* 全量重置按钮：已绑定显示「恢复工作流默认」，未绑定显示「跟随全局设置」 */}
               {parsedConfig.status === 'ready' && (
                 <Button
                   variant="ghost"
@@ -561,7 +606,7 @@ export const WorkspaceSettingsDialog: React.FC = () => {
                         if (result.success) {
                           useLayoutSwitcherStore.getState().clearUserLayout(activeWorkspace.id!)
                           toast.success(
-                            hasBoundWorkflow ? t('已恢复工作流默认配置') : t('已恢复全局默认配置')
+                            hasBoundWorkflow ? t('已恢复工作流默认配置') : t('已恢复跟随全局设置')
                           )
                           void refreshWorkspaceData()
                           void refreshRuntime()
@@ -576,7 +621,7 @@ export const WorkspaceSettingsDialog: React.FC = () => {
                   }}
                 >
                   <RotateCcw className="mr-1 h-3 w-3" />
-                  {hasBoundWorkflow ? t('恢复工作流默认') : t('恢复全局默认')}
+                  {hasBoundWorkflow ? t('恢复工作流默认') : t('跟随全局设置')}
                 </Button>
               )}
             </div>
@@ -751,6 +796,35 @@ export const WorkspaceSettingsDialog: React.FC = () => {
 
                 {/* Tab 内容区 (Keep-Alive 保活) */}
                 <div className="flex-1 flex flex-col overflow-hidden">
+                  {visitedTabs.has('config_audit') && (
+                    <div
+                      className={cn(
+                        'flex-1 flex flex-col overflow-hidden',
+                        activeTab !== 'config_audit' && 'hidden'
+                      )}
+                    >
+                      <MemoizedWorkspaceConfigAuditTab
+                        key={activeWorkspace.id}
+                        workspace={activeWorkspace}
+                        resolvedEffectiveConfig={resolvedEffectiveConfig}
+                        runtimeSnapshot={runtimeSnapshot}
+                        hasBoundWorkflow={hasBoundWorkflow}
+                        filterMode={auditFilterMode}
+                        onFilterModeChange={setAuditFilterMode}
+                        onNavigateToField={handleNavigateAuditField}
+                        onFixAction={handleDegradationFixAction}
+                        onRerunWizard={handleRunWizard}
+                        onApplyDefaultReady={() => {
+                          void ensureDefaultReadyConfig()
+                        }}
+                        onMutationSuccess={() => {
+                          void refreshWorkspaceData()
+                          void refreshRuntime()
+                        }}
+                      />
+                    </div>
+                  )}
+
                   {visitedTabs.has('basic_ai_engine') && (
                     <div
                       className={cn(
@@ -768,6 +842,8 @@ export const WorkspaceSettingsDialog: React.FC = () => {
                         hasBoundWorkflow={hasBoundWorkflow}
                         onFixAction={handleDegradationFixAction}
                         onNavigateTab={tabId => handleTabChange(tabId)}
+                        highlightedFieldKey={highlightedFieldKey}
+                        highlightSeq={highlightSeq}
                       />
                     </div>
                   )}
@@ -788,6 +864,8 @@ export const WorkspaceSettingsDialog: React.FC = () => {
                         resolvedFields={resolvedEffectiveConfig?.fields}
                         hasBoundWorkflow={hasBoundWorkflow}
                         onFixAction={handleDegradationFixAction}
+                        highlightedFieldKey={highlightedFieldKey}
+                        highlightSeq={highlightSeq}
                       />
                     </div>
                   )}
@@ -805,6 +883,9 @@ export const WorkspaceSettingsDialog: React.FC = () => {
                         workspace={activeWorkspace}
                         hardwareInfo={hardwareInfo}
                         onConfigSaved={refreshWorkspaceData}
+                        highlightedFieldKey={highlightedFieldKey}
+                        highlightSeq={highlightSeq}
+                        isActive={activeTab === 'ignore_rules'}
                       />
                     </div>
                   )}
@@ -837,6 +918,9 @@ export const WorkspaceSettingsDialog: React.FC = () => {
                           workspaceId={activeWorkspace.id!}
                           plugins={pluginsRecord}
                           hasBoundWorkflow={hasBoundWorkflow}
+                          highlightedFieldKey={highlightedFieldKey}
+                          highlightSeq={highlightSeq}
+                          isActive={activeTab === 'workspace_plugins'}
                           onFixAction={(action, pluginId) =>
                             handleDegradationFixAction(action, pluginId)
                           }

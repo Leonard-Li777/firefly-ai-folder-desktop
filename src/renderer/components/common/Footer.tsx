@@ -35,6 +35,7 @@ import { toast } from '@/renderer/components/common/Toast'
 import { compareVersions, LogCategory, logger, ErrorNormalizer } from '@firefly/shared'
 import { PersistentTooltip } from '@/renderer/components/common/PersistentTooltip'
 import { EnergyTransparencyBadge } from '@/renderer/components/common/EnergyTransparencyBadge'
+import { FooterConfigTicker } from '@/renderer/components/common/FooterConfigTicker'
 
 import { getStageLabel } from '@/renderer/components/analysis/AnalysisQueueContent'
 
@@ -1220,39 +1221,19 @@ export function Footer() {
             </span>
           </button>
           <span className="text-xs text-muted-foreground/30 mx-1.5">|</span>
-          <EnergyTransparencyBadge />
-          <span className="text-xs text-muted-foreground/30 mx-1.5">|</span>
-          <button
-            onClick={() =>
-              openSettings(SettingsCategory.WORKSPACE_CONFIG, {
-                workspaceId: currentWorkspaceDirectory?.id
+          <FooterConfigTicker
+            currentWorkspace={currentWorkspaceDirectory}
+            runtimeSnapshot={runtimeSnapshot}
+            fallbackAnalysisMode={displayAnalysisMode}
+            onOpenConfigAudit={targetTab => {
+              void openWorkspaceSettings({
+                workspaceId: currentWorkspaceDirectory?.id,
+                targetTab
               })
-            }
-            className="text-xs text-muted-foreground opacity-60 hover:opacity-100 cursor-pointer transition-opacity"
-            title={
-              currentWorkspaceDirectory
-                ? t('点击配置当前工作区AI策略与分析模式: {name}', {
-                    name: currentWorkspaceDirectory.name
-                  })
-                : t('点击打开工作区配置')
-            }
-          >
-            <span
-              className={`font-bold px-1.5 py-0.5 rounded ${
-                displayAnalysisMode === 'simple'
-                  ? 'text-orange-500 bg-orange-500/10'
-                  : displayAnalysisMode === 'quick_name'
-                    ? 'text-blue-500 bg-blue-500/10'
-                    : 'text-green-500 bg-green-500/10'
-              }`}
-            >
-              {displayAnalysisMode === 'simple'
-                ? t('标准分析')
-                : displayAnalysisMode === 'quick_name'
-                  ? t('增强分析')
-                  : t('全面分析')}
-            </span>
-          </button>
+            }}
+          />
+          <span className="text-xs text-muted-foreground/30 mx-1.5">|</span>
+          <EnergyTransparencyBadge />
           <span className="text-xs text-muted-foreground/30 mx-1.5">|</span>
           <span className="text-xs text-muted-foreground opacity-50 pr-2">v{__APP_VERSION__}</span>
           {__IS_DEV__ && (

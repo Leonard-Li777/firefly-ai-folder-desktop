@@ -76,6 +76,9 @@ export interface BasicAIEngineTabProps {
   ) => void
   /** 同弹窗内跳转至其它工作目录设置 Tab（例如直达「待补分析文件」） */
   onNavigateTab?: (tabId: 'pending_backfill') => void
+  /** 配置审计跳转高亮目标字段键 */
+  highlightedFieldKey?: string | null
+  highlightSeq?: number
 }
 
 /**
