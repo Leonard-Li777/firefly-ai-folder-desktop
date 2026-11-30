@@ -513,7 +513,7 @@ export const FileExplorerLayout: React.FC<FileExplorerLayoutProps> = ({
                 )}
 
                 {/* 文件列表区域 */}
-                <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+                <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden relative">
                   {isLoading && displayFiles.length === 0 && directories.length === 0 ? (
                     <Loading
                       type={
@@ -544,38 +544,48 @@ export const FileExplorerLayout: React.FC<FileExplorerLayoutProps> = ({
                       description={t('当前维度标签下暂无匹配文件，请选择其他维度分类。')}
                     />
                   ) : (
-                    <FileList
-                      files={displayFiles}
-                      directories={directories}
-                      loading={isLoading}
-                      selectionEnabled={selectionEnabled}
-                      selectedFiles={selectedFiles}
-                      activeItem={activeItem}
-                      viewMode={currentViewMode}
-                      onFileSelect={handleFileSelect}
-                      onFileDoubleClick={onFileDoubleClick}
-                      onDirectoryChange={onDirectoryChange || (() => {})}
-                      currentPath={currentPath || ''}
-                      isRealDirectory={isRealDirectory}
-                      workspaceDirectoryPath={workspaceDirectoryPath}
-                      refreshKey={refreshKey}
-                      onBack={onBack}
-                      onForward={onForward}
-                      onUp={onUp}
-                      pageId={pageId}
-                      gridCardWidth={gridCardWidth}
-                      getSelectedFiles={externalGetSelectedFiles || getSelectedFiles}
-                      hasMore={hasMore}
-                      onLoadMore={onLoadMore}
-                      sortBy={sortBy as any}
-                      sortOrder={sortOrder}
-                      disableClientSort={disableClientSort}
-                      onSortChange={onSortChange}
-                      showsmartName={showsmartName}
-                      swapFileNameDisplay={swapFileNameDisplay}
-                      gridShowFullFileName={gridShowFullFileName}
-                      showAnalysisStatus={showAnalysisStatus}
-                    />
+                    <>
+                      <FileList
+                        files={displayFiles}
+                        directories={directories}
+                        loading={isLoading}
+                        selectionEnabled={selectionEnabled}
+                        selectedFiles={selectedFiles}
+                        activeItem={activeItem}
+                        viewMode={currentViewMode}
+                        onFileSelect={handleFileSelect}
+                        onFileDoubleClick={onFileDoubleClick}
+                        onDirectoryChange={onDirectoryChange || (() => {})}
+                        currentPath={currentPath || ''}
+                        isRealDirectory={isRealDirectory}
+                        workspaceDirectoryPath={workspaceDirectoryPath}
+                        refreshKey={refreshKey}
+                        onBack={onBack}
+                        onForward={onForward}
+                        onUp={onUp}
+                        pageId={pageId}
+                        gridCardWidth={gridCardWidth}
+                        getSelectedFiles={externalGetSelectedFiles || getSelectedFiles}
+                        hasMore={hasMore}
+                        onLoadMore={onLoadMore}
+                        sortBy={sortBy as any}
+                        sortOrder={sortOrder}
+                        disableClientSort={disableClientSort}
+                        onSortChange={onSortChange}
+                        showsmartName={showsmartName}
+                        swapFileNameDisplay={swapFileNameDisplay}
+                        gridShowFullFileName={gridShowFullFileName}
+                        showAnalysisStatus={showAnalysisStatus}
+                      />
+                      {/* 已有列表数据但正在切换筛选/刷新时的轻遮罩：保留旧列表防跳动，同时拦截误点击 */}
+                      {isLoading && (
+                        <div
+                          data-testid="file-list-loading-overlay"
+                          aria-busy="true"
+                          className="absolute inset-0 z-20 bg-background/45 backdrop-blur-[0.5px] transition-opacity duration-150 cursor-wait"
+                        />
+                      )}
+                    </>
                   )}
                 </div>
 

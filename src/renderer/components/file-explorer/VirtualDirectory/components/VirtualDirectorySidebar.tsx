@@ -28,6 +28,8 @@ export interface VirtualDirectorySidebarProps {
   currentWorkspaceDirectory: WorkspaceDirectory | null
   dimensionGroups: DimensionGroup[]
   isDimensionLoading: boolean
+  /** 分类维度标签筛选是否正在加载（驱动当前点击标签行 0ms 小转圈） */
+  isTagFiltering?: boolean
   unionMode: UnionMode
   onSelectionChange: (
     tagsSet: Set<string>,
@@ -70,6 +72,7 @@ export const VirtualDirectorySidebar: React.FC<VirtualDirectorySidebarProps> = R
     currentWorkspaceDirectory,
     dimensionGroups,
     isDimensionLoading,
+    isTagFiltering = false,
     unionMode,
     onSelectionChange,
     onModeChange,
@@ -384,6 +387,7 @@ export const VirtualDirectorySidebar: React.FC<VirtualDirectorySidebarProps> = R
                   onModeChange={onModeChange}
                   onTagClick={onTagClick}
                   initialUnionMode={unionMode}
+                  isFiltering={isTagFiltering}
                 />
               )}
             </div>

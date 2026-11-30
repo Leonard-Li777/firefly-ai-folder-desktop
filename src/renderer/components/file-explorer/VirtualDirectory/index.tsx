@@ -114,6 +114,10 @@ export const VirtualDirectory: React.FC = () => {
 
   const dirModalsRef = useRef<DirectoryManagementModalsRef>(null)
   const organizeModalsRef = useRef<OrganizeModalsRef>(null)
+  const [tagFilterLoading, setTagFilterLoading] = useState({
+    isPending: false,
+    isDelayedLoading: false
+  })
 
   return (
     <div className="flex-1 flex flex-col overflow-hidden bg-background">
@@ -172,7 +176,9 @@ export const VirtualDirectory: React.FC = () => {
           }
         }}
         dropdownRef={dropdownRef}
-        isLoading={isDimensionLoading}
+        isLoading={
+          isDimensionLoading || (vdirSidebarTab === 'dimensions' && tagFilterLoading.isDelayedLoading)
+        }
         onSearch={kw => {
           setVirtualDirectoryKeyword(kw)
         }}
@@ -248,6 +254,7 @@ export const VirtualDirectory: React.FC = () => {
                   currentWorkspaceDirectory={currentWorkspaceDirectory}
                   dimensionGroups={dimensionGroups}
                   isDimensionLoading={isDimensionLoading}
+                  isTagFiltering={vdirSidebarTab === 'dimensions' && tagFilterLoading.isPending}
                   unionMode={unionMode}
                   onSelectionChange={handleSelectionChange}
                   onModeChange={handleModeChange}
@@ -332,6 +339,7 @@ export const VirtualDirectory: React.FC = () => {
                                 virtualDirectoryId={selectedId || undefined}
                                 selectedTags={selectedTags}
                                 isMultiSelectMode={vdirMultiSelectMode}
+                                onLoadingStateChange={setTagFilterLoading}
                                 removeSelectedTag={(dimId, tagValue, parentTagValue, codePath) => {
                                   if (tagValue) {
                                     setSelectedTags(prev =>
