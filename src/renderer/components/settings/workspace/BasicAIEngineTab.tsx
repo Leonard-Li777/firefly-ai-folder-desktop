@@ -38,6 +38,9 @@ import {
   VideoAnalysisProfile,
   VideoCutSensitivity,
   VIDEO_ANALYSIS_PRESETS,
+  deriveVideoProfileByQuota,
+  resolveVideoAnalysisProfile,
+  type VideoProfileInput,
   estimateVideoAnalysisDurationSec,
   isAppleSiliconPlatform,
   isDedicatedGpu,
@@ -192,32 +195,50 @@ export const BasicAIEngineTab: React.FC<BasicAIEngineTabProps> = ({
         : globalProfile) ?? 'classic_light'
 
   // 视频分析参数状态
-  const [videoProfile, setVideoProfile] = useState<VideoAnalysisProfile>(() => {
-    if (effectiveParams.videoQuotaMax <= 8) return 'fast_archive'
-    if (effectiveParams.videoQuotaMax >= 80) return 'deep_footage'
-    return 'balanced_search'
-  })
+  // 档位判定收敛到 SSOT 纯函数：4 参数整组匹配（基线优先 → 预设次之 → custom 兜底）。
+  // effectiveParams / baseDerived 均为完整 BaseAIConfig，4 字段必然存在，严禁 ?? 兜底掩盖类型断裂。
+  const [videoProfile, setVideoProfile] = useState<VideoAnalysisProfile>(() =>
+    resolveVideoAnalysisProfile(
+      {
+        videoQuotaMax: effectiveParams.videoQuotaMax,
+        videoCutSensitivity: effectiveParams.videoCutSensitivity,
+        videoSoftTokenBudget: effectiveParams.videoSoftTokenBudget,
+        videoAsrDurationSec: effectiveParams.videoAsrDurationSec
+      },
+      {
+        videoQuotaMax: baseDerived.videoQuotaMax,
+        videoCutSensitivity: baseDerived.videoCutSensitivity,
+        videoSoftTokenBudget: baseDerived.videoSoftTokenBudget,
+        videoAsrDurationSec: baseDerived.videoAsrDurationSec
+      }
+    )
+  )
   const [isProPanelOpen, setIsProPanelOpen] = useState(false)
 
   // 当外部配置（如向导更新）改变时，自动同步校准 videoProfile 档位。
-  // 非等值判据：覆盖键存在但值与基线一致（v1.5 等值回退存量数据）时按基线区间推导，
-  // 严禁误显「已自定义」与内核 origin 默认态自相矛盾
+  // 4 参数任一偏离基线/预设即落 custom，消除「单改敏锐度后重进回弹均衡搜索」缺陷。
+  // 参数对象在 effect 内联构造，依赖数组保持字段级，避免 recreated-object 触发 exhaustive-deps。
   useEffect(() => {
-    const overrideQuota = overrides.videoQuotaMax
-    const isNonBaselineOverride =
-      overrideQuota !== undefined &&
-      overrideQuota !== (baseDerived as Partial<TechnicalEngineParameters>).videoQuotaMax
-    if (isNonBaselineOverride) {
-      const matchedPreset = (['fast_archive', 'balanced_search', 'deep_footage'] as const).find(
-        p => VIDEO_ANALYSIS_PRESETS[p].quotaMax === effectiveParams.videoQuotaMax
-      )
-      setVideoProfile(matchedPreset ?? 'custom')
-    } else {
-      if (effectiveParams.videoQuotaMax <= 8) setVideoProfile('fast_archive')
-      else if (effectiveParams.videoQuotaMax >= 80) setVideoProfile('deep_footage')
-      else setVideoProfile('balanced_search')
+    const current: VideoProfileInput = {
+      videoQuotaMax: effectiveParams.videoQuotaMax,
+      videoCutSensitivity: effectiveParams.videoCutSensitivity,
+      videoSoftTokenBudget: effectiveParams.videoSoftTokenBudget,
+      videoAsrDurationSec: effectiveParams.videoAsrDurationSec
     }
-  }, [effectiveParams.videoQuotaMax, overrides.videoQuotaMax, baseDerived])
+    const baseline: VideoProfileInput = {
+      videoQuotaMax: baseDerived.videoQuotaMax,
+      videoCutSensitivity: baseDerived.videoCutSensitivity,
+      videoSoftTokenBudget: baseDerived.videoSoftTokenBudget,
+      videoAsrDurationSec: baseDerived.videoAsrDurationSec
+    }
+    setVideoProfile(resolveVideoAnalysisProfile(current, baseline))
+  }, [
+    effectiveParams.videoQuotaMax,
+    effectiveParams.videoCutSensitivity,
+    effectiveParams.videoSoftTokenBudget,
+    effectiveParams.videoAsrDurationSec,
+    baseDerived
+  ])
 
   const videoQuotaMax = effectiveParams.videoQuotaMax ?? 32
   const videoCutSensitivity = effectiveParams.videoCutSensitivity ?? 'medium'
@@ -260,12 +281,10 @@ export const BasicAIEngineTab: React.FC<BasicAIEngineTabProps> = ({
   // 三档全局预设 (VIDEO_ANALYSIS_PRESETS) 与工作流个性化基线可能不一致（如基线 quotaMax=16 落在
   // 9~79 区间被推导为「均衡搜索」，但 balanced 预设 quotaMax=60），切回基线档必须恢复工作流基线
   // 而非写入全局预设值，否则会残留「用户自定义」覆盖键（等值回退语义）。
-  const baselineVideoProfile = useMemo<VideoAnalysisProfile>(() => {
-    const baselineQuota = (baseDerived as Partial<TechnicalEngineParameters>).videoQuotaMax ?? 32
-    if (baselineQuota <= 8) return 'fast_archive'
-    if (baselineQuota >= 80) return 'deep_footage'
-    return 'balanced_search'
-  }, [baseDerived])
+  const baselineVideoProfile = useMemo<VideoAnalysisProfile>(
+    () => deriveVideoProfileByQuota(baseDerived.videoQuotaMax),
+    [baseDerived]
+  )
 
   const handleSelectVideoProfile = (profile: VideoAnalysisProfile) => {
     if (profile === 'custom') {
@@ -276,12 +295,12 @@ export const BasicAIEngineTab: React.FC<BasicAIEngineTabProps> = ({
     if (profile === baselineVideoProfile) {
       // 切回工作流基线所属档位：整组恢复工作流基线值（经等值回退通道自动精确删键归默认态），
       // 严禁写入全局预设值造成「用户自定义」残留
-      const baseline = baseDerived as Partial<TechnicalEngineParameters>
-      handleParamChange('videoQuotaMax', baseline.videoQuotaMax as number)
-      handleParamChange('videoCutSensitivity', baseline.videoCutSensitivity as VideoCutSensitivity)
-      handleParamChange('videoSoftTokenBudget', baseline.videoSoftTokenBudget as 48 | 140)
-      handleParamChange('videoAnalyzeDurationSec', baseline.videoAnalyzeDurationSec as number)
-      handleParamChange('videoAsrDurationSec', baseline.videoAsrDurationSec as number)
+      // baseDerived 已是完整 BaseAIConfig（4 参数 + 2 时长键必填），无需 Partial 强转
+      handleParamChange('videoQuotaMax', baseDerived.videoQuotaMax)
+      handleParamChange('videoCutSensitivity', baseDerived.videoCutSensitivity)
+      handleParamChange('videoSoftTokenBudget', baseDerived.videoSoftTokenBudget)
+      handleParamChange('videoAnalyzeDurationSec', baseDerived.videoAnalyzeDurationSec)
+      handleParamChange('videoAsrDurationSec', baseDerived.videoAsrDurationSec)
       captureEvent('切换视频分析预设档位', { profile, restoredBaseline: true })
       return
     }

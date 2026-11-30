@@ -202,9 +202,10 @@ export const WORKFLOW_AI_PRESETS: Record<WorkflowAIPresetKey, WorkflowAIPreset> 
   VIDEO_CREATOR: {
     baseAIConfig: {
       analysisMode: 'full',
-      videoQuotaMax: 80,
-      videoCutSensitivity: 'high',
-      videoSoftTokenBudget: 140,
+      // 升维 B：对齐 balanced_search 预设，根治「深参数基准 + 个别工作流降 quota」错配
+      videoQuotaMax: 60,
+      videoCutSensitivity: 'medium',
+      videoSoftTokenBudget: 48,
       videoAsrDurationSec: 60,
       videoAnalyzeDurationSec: 10800,
       audioAnalysisDurationSec: 90,
@@ -1678,8 +1679,7 @@ const WORKFLOW_DEFINITIONS: LocalWorkflowDefinition[] = [
       enableImageOcr: true,
       maxDocumentOcrItems: 3,
       extractPages: 3,
-      enableOfficeCover: true,
-      videoQuotaMax: 64
+      enableOfficeCover: true
     },
     enabledWorkspacePlugins: [
       'asr_sensevoice_onnx',
@@ -8736,7 +8736,6 @@ const WORKFLOW_DEFINITIONS: LocalWorkflowDefinition[] = [
       }
     ],
     aiPresetKey: 'VIDEO_CREATOR',
-    aiOverrides: { videoQuotaMax: 64 },
     enabledWorkspacePlugins: [
       'asr_sensevoice_onnx',
       'perception_nsfw',
@@ -15093,7 +15092,7 @@ const WORKFLOW_DEFINITIONS: LocalWorkflowDefinition[] = [
       }
     ],
     aiPresetKey: 'VIDEO_CREATOR',
-    aiOverrides: { videoQuotaMax: 48, extractPages: 5, audioAnalysisDurationSec: 120 },
+    aiOverrides: { extractPages: 5, audioAnalysisDurationSec: 120 },
     enabledWorkspacePlugins: [
       'asr_sensevoice_onnx',
       'perception_nsfw',
