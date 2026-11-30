@@ -169,27 +169,27 @@ describe('resolveSearchThresholds (多通道阈值联动与动态显著性)', ()
       expect(r.omniVectorPushdown).toBe(v)
       expect(r.chunkProminence).toBe(TEMPORAL_CHUNK_MIN_PROMINENCE)
     }
-    // 桌面端缺省模式不受影响
-    expect(resolveSearchThresholds(0.55).genericVector).toBe(0.5)
-    expect(resolveSearchThresholds(0.55).clipVector).toBe(0.58)
+    // 桌面端缺省模式不受影响（默认 0.30，+0.25 偏移后 genericVector=0.55, clipVector=0.63）
+    expect(resolveSearchThresholds(0.55).genericVector).toBe(0.55)
+    expect(resolveSearchThresholds(0.55).clipVector).toBe(0.63)
   })
 
-  it('调低至 25% 与 30% 时按比例放宽各通道与显著性门禁', () => {
-    const low25 = resolveSearchThresholds(0.25)
-    expect(low25).toEqual({
-      userThreshold: 0.25,
+  it('调低至 20% 与 25% 时按比例放宽各通道与显著性门禁', () => {
+    const low20 = resolveSearchThresholds(0.2)
+    expect(low20).toEqual({
+      userThreshold: 0.2,
       genericVector: 0.2,
-      chunkConfidence: 0.25,
+      chunkConfidence: 0.2,
       chunkProminence: 0,
       clipVector: 0.28,
       omniVectorPushdown: 0.2
     })
 
-    const low30 = resolveSearchThresholds(0.3)
-    expect(low30).toEqual({
-      userThreshold: 0.3,
+    const low25 = resolveSearchThresholds(0.25)
+    expect(low25).toEqual({
+      userThreshold: 0.25,
       genericVector: 0.25,
-      chunkConfidence: 0.3,
+      chunkConfidence: 0.25,
       chunkProminence: 0.0075,
       clipVector: 0.33,
       omniVectorPushdown: 0.25
@@ -200,19 +200,19 @@ describe('resolveSearchThresholds (多通道阈值联动与动态显著性)', ()
     const high50 = resolveSearchThresholds(0.5)
     expect(high50).toEqual({
       userThreshold: 0.5,
-      genericVector: 0.45,
+      genericVector: 0.5,
       chunkConfidence: 0.5,
       chunkProminence: 0.015,
-      clipVector: 0.53,
-      omniVectorPushdown: 0.45
+      clipVector: 0.58,
+      omniVectorPushdown: 0.5
     })
   })
 
-  it('越界输入正确钳制至 [0.25, 0.60]', () => {
-    expect(resolveSearchThresholds(0.01).userThreshold).toBe(0.25)
+  it('越界输入正确钳制至 [0.20, 0.60]', () => {
+    expect(resolveSearchThresholds(0.01).userThreshold).toBe(0.2)
     expect(resolveSearchThresholds(0.99).userThreshold).toBe(0.6)
     expect(resolveSearchThresholds(0.99).genericVector).toBe(0.55)
-    expect(resolveSearchThresholds(0.99).clipVector).toBe(0.63)
+    expect(resolveSearchThresholds(0.99).clipVector).toBe(0.65)
   })
 })
 
@@ -230,26 +230,26 @@ describe('HybridSearchArbiter 视频切片召回门禁一致性与相似度滑�
     })
   })
 
-  it('默认 35% 下：纯切片灰区视频(<0.35)被彻底拦截，仅达标切片视频、整文件语义兜底视频与字面命中视频允许召回', async () => {
-    // 1. 达标切片视频（最高 0.3529 >= 0.35 且 prom=0.027 >= 0.015）
+  it('默认 30% 下：纯切片灰区视频(<0.30)被彻底拦截，仅达标切片视频、整文件语义兜底视频与字面命中视频允许召回', async () => {
+    // 1. 达标切片视频（最高 0.3529 >= 0.30 且 prom=0.027 >= 0.015）
     seedVideo(db, 'fp-pass-chunk', 'video-pass.mp4', [
       { idx: 1, start: 10, end: 18 },
       { idx: 2, start: 40, end: 48 },
       { idx: 3, start: 80, end: 88 }
     ])
-    // 2. 纯切片灰区幽灵视频（最高 0.3377 < 0.35，无字面、无整文件向量）
+    // 2. 纯切片灰区幽灵视频（最高 0.2877 < 0.30，无字面、无整文件向量）
     seedVideo(db, 'fp-ghost-gray', 'video-ghost.mp4', [
       { idx: 1, start: 10, end: 18 },
       { idx: 2, start: 40, end: 48 },
       { idx: 3, start: 80, end: 88 }
     ])
-    // 3. 整文件语义向量兜底视频（切片 0.32 未达标，但整文件向量 0.42 >= 0.30）
+    // 3. 整文件语义向量兜底视频（切片 0.28 未达标，但整文件向量 0.42 >= 0.30）
     seedVideo(db, 'fp-whole-fallback', 'video-whole.mp4', [
       { idx: 1, start: 10, end: 18 },
       { idx: 2, start: 40, end: 48 },
       { idx: 3, start: 80, end: 88 }
     ])
-    // 4. 字面命中兜底视频（切片 0.31 未达标，但标题/描述包含“双人舞”）
+    // 4. 字面命中兜底视频（切片 0.28 未达标，但标题/描述包含“双人舞”）
     seedVideo(
       db,
       'fp-literal-fallback',
@@ -268,19 +268,19 @@ describe('HybridSearchArbiter 视频切片召回门禁一致性与相似度滑�
         { fileFingerprint: 'fp-pass-chunk:c1', score: 0.3529 },
         { fileFingerprint: 'fp-pass-chunk:c2', score: 0.3124 },
         { fileFingerprint: 'fp-pass-chunk:c3', score: 0.3124 },
-        // fp-ghost-gray: max 0.3377 < 0.35 -> REJECTED (no whole, no literal)
-        { fileFingerprint: 'fp-ghost-gray:c1', score: 0.3377 },
-        { fileFingerprint: 'fp-ghost-gray:c2', score: 0.305 },
-        { fileFingerprint: 'fp-ghost-gray:c3', score: 0.305 },
-        // fp-whole-fallback: chunks fail (<0.35), whole vector 0.42 >= 0.30 -> KEEP with whole score
+        // fp-ghost-gray: max 0.2877 < 0.30 -> REJECTED (no whole, no literal)
+        { fileFingerprint: 'fp-ghost-gray:c1', score: 0.2877 },
+        { fileFingerprint: 'fp-ghost-gray:c2', score: 0.255 },
+        { fileFingerprint: 'fp-ghost-gray:c3', score: 0.255 },
+        // fp-whole-fallback: chunks fail (<0.30), whole vector 0.42 >= 0.30 -> KEEP with whole score
         { fileFingerprint: 'fp-whole-fallback', score: 0.42 },
-        { fileFingerprint: 'fp-whole-fallback:c1', score: 0.32 },
-        { fileFingerprint: 'fp-whole-fallback:c2', score: 0.31 },
-        { fileFingerprint: 'fp-whole-fallback:c3', score: 0.31 },
-        // fp-literal-fallback: chunks fail, no whole vector, FTS matches "两人" -> KEEP via FTS
-        { fileFingerprint: 'fp-literal-fallback:c1', score: 0.31 },
-        { fileFingerprint: 'fp-literal-fallback:c2', score: 0.305 },
-        { fileFingerprint: 'fp-literal-fallback:c3', score: 0.305 }
+        { fileFingerprint: 'fp-whole-fallback:c1', score: 0.28 },
+        { fileFingerprint: 'fp-whole-fallback:c2', score: 0.27 },
+        { fileFingerprint: 'fp-whole-fallback:c3', score: 0.27 },
+        // fp-literal-fallback: chunks fail, no whole vector, FTS matches "双人舞" -> KEEP via FTS
+        { fileFingerprint: 'fp-literal-fallback:c1', score: 0.28 },
+        { fileFingerprint: 'fp-literal-fallback:c2', score: 0.275 },
+        { fileFingerprint: 'fp-literal-fallback:c3', score: 0.275 }
       ]
     })
 
@@ -320,7 +320,7 @@ describe('HybridSearchArbiter 视频切片召回门禁一致性与相似度滑�
     expect(literalVideo?.vecScore).toBeUndefined()
   })
 
-  it('将滑块调低至 30% 时：0.3377 与低显著性 0.3200 (prom=0.0093 >= 0.0075) 均放行并展示切片', async () => {
+  it('将滑块调低至 25% 时：0.2877 与低显著性 0.2700 (prom=0.0093 >= 0.0075) 均放行并展示切片', async () => {
     seedVideo(db, 'fp-gray-high-prom', 'video-a.mp4', [
       { idx: 1, start: 10, end: 18 },
       { idx: 2, start: 40, end: 48 },
@@ -334,14 +334,14 @@ describe('HybridSearchArbiter 视频切片召回门禁一致性与相似度滑�
 
     mockSearchVectors.mockResolvedValue({
       matches: [
-        // max=0.3377, mean=0.3159, prom=0.0218
-        { fileFingerprint: 'fp-gray-high-prom:c1', score: 0.3377 },
-        { fileFingerprint: 'fp-gray-high-prom:c2', score: 0.305 },
-        { fileFingerprint: 'fp-gray-high-prom:c3', score: 0.305 },
-        // max=0.3200, mean=0.3107, prom=0.0093 (默认 0.015 拦截，30% 下 0.0075 放行)
-        { fileFingerprint: 'fp-gray-low-prom:c1', score: 0.32 },
-        { fileFingerprint: 'fp-gray-low-prom:c2', score: 0.306 },
-        { fileFingerprint: 'fp-gray-low-prom:c3', score: 0.306 }
+        // max=0.2877, mean=0.2659, prom=0.0218
+        { fileFingerprint: 'fp-gray-high-prom:c1', score: 0.2877 },
+        { fileFingerprint: 'fp-gray-high-prom:c2', score: 0.255 },
+        { fileFingerprint: 'fp-gray-high-prom:c3', score: 0.255 },
+        // max=0.2700, mean=0.2607, prom=0.0093 (默认 0.015 拦截，25% 下 0.0075 放行)
+        { fileFingerprint: 'fp-gray-low-prom:c1', score: 0.27 },
+        { fileFingerprint: 'fp-gray-low-prom:c2', score: 0.256 },
+        { fileFingerprint: 'fp-gray-low-prom:c3', score: 0.256 }
       ]
     })
 
@@ -354,7 +354,7 @@ describe('HybridSearchArbiter 视频切片召回门禁一致性与相似度滑�
       whereClauses: ['wf.workspace_id = ?'],
       queryParams: [1],
       queryEmbedding: [0.1, 0.2, 0.3],
-      similarityThreshold: 0.3
+      similarityThreshold: 0.25
     })
 
     // 验证 Omni 下推阈值联动降低为 0.25
@@ -369,14 +369,14 @@ describe('HybridSearchArbiter 视频切片召回门禁一致性与相似度滑�
     expect(byFp.get('fp-gray-low-prom')?.matchedChunks?.length).toBeGreaterThan(0)
   })
 
-  it('将滑块调高至 45% 时：通用整文件向量门限同步收紧至 0.40，拦截 0.38 低分纯向量命中', async () => {
+  it('将滑块调高至 45% 时：通用整文件向量门限同步收紧至 0.45，拦截 0.42 低分纯向量命中', async () => {
     seedVideo(db, 'fp-doc-mid', 'doc-mid.mp4', [])
     seedVideo(db, 'fp-doc-high', 'doc-high.mp4', [])
 
     mockSearchVectors.mockResolvedValue({
       matches: [
-        { fileFingerprint: 'fp-doc-mid', score: 0.38 },
-        { fileFingerprint: 'fp-doc-high', score: 0.46 }
+        { fileFingerprint: 'fp-doc-mid', score: 0.42 },
+        { fileFingerprint: 'fp-doc-high', score: 0.48 }
       ]
     })
 
@@ -395,7 +395,7 @@ describe('HybridSearchArbiter 视频切片召回门禁一致性与相似度滑�
     expect(mockSearchVectors).toHaveBeenCalledWith(
       [0.1, 0.2, 0.3],
       expect.any(Number),
-      expect.objectContaining({ threshold: 0.4 })
+      expect.objectContaining({ threshold: 0.45 })
     )
 
     const fps = pool.candidates.map(c => c.fileFingerprint)
@@ -403,7 +403,7 @@ describe('HybridSearchArbiter 视频切片召回门禁一致性与相似度滑�
     expect(fps).not.toContain('fp-doc-mid')
   })
 
-  it('CLIP 通道联动：自定义 similarityThreshold=0.45 时下推 threshold=0.48，且融合层 hasClip 同步使用 0.48 拦截低分项', async () => {
+  it('CLIP 通道联动：自定义 similarityThreshold=0.45 时下推 threshold=0.53，且融合层 hasClip 同步使用 0.53 拦截低分项', async () => {
     mockConfigState.clipEnabled = true
     mockGetEmbeddingProfile.mockResolvedValue('classic_light')
     mockGetClipTextHealth.mockResolvedValue({
@@ -428,10 +428,10 @@ describe('HybridSearchArbiter 视频切片召回门禁一致性与相似度滑�
     // 区分文本向量路（encoderFilter=[0,1]）与 CLIP 路（encoderFilter=[2]）
     mockSearchVectors.mockImplementation(async (_vec: number[], _topK: number, opts: any) => {
       if (Array.isArray(opts?.encoderFilter) && opts.encoderFilter.includes(2)) {
-        // 故意返回一条低于 0.48 的项（0.42）与一条高于 0.48 的项（0.52），同时验证下推与融合层双闸
+        // 故意返回一条低于 0.53 的项（0.42）与一条高于 0.53 的项（0.56），同时验证下推与融合层双闸
         return {
           matches: [
-            { fileFingerprint: 'fp-clip-pass', score: 0.52 },
+            { fileFingerprint: 'fp-clip-pass', score: 0.56 },
             { fileFingerprint: 'fp-clip-low', score: 0.42 }
           ]
         }
@@ -465,19 +465,19 @@ describe('HybridSearchArbiter 视频切片召回门禁一致性与相似度滑�
       similarityThreshold: 0.45
     })
 
-    // 验证 CLIP 通道下推 threshold = 0.48（0.38 + (0.45 - 0.35)）
+    // 验证 CLIP 通道下推 threshold = 0.53（0.38 + (0.45 - 0.30)）
     expect(mockSearchVectors).toHaveBeenCalledWith(
       clipVec,
       expect.any(Number),
       expect.objectContaining({
         encoderFilter: [2],
-        threshold: 0.48
+        threshold: 0.53
       })
     )
 
-    // 验证融合层 hasClip 同步使用 0.48：0.52 保留，0.42（虽高于默认 0.38 但低于 0.48）被拦截
+    // 验证融合层 hasClip 同步使用 0.53：0.56 保留，0.42（虽高于默认 0.38 但低于 0.53）被拦截
     const byFp = new Map(hotPool.candidates.map(c => [c.fileFingerprint, c]))
-    expect(byFp.get('fp-clip-pass')?.clipScore).toBe(0.52)
+    expect(byFp.get('fp-clip-pass')?.clipScore).toBe(0.56)
     expect(byFp.has('fp-clip-low')).toBe(false)
   })
 

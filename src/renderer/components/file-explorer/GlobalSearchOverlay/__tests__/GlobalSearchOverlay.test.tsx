@@ -26,14 +26,23 @@ vi.mock('@voerkai18n/react', () => ({
 vi.mock('@/renderer/components/file-explorer/FileExplorerLayout', () => ({
   FileExplorerLayout: (props: any) => (
     <div data-testid="file-explorer-layout" data-loading={String(props.isLoading)}>
-      {props.isLoading && props.files.length === 0 && <div data-testid="search-loading">正在搜索...</div>}
+      {props.isLoading && props.files.length === 0 && (
+        <div data-testid="search-loading">正在搜索...</div>
+      )}
       <div data-testid="file-count">{props.files.length}</div>
       {props.files.map((f: any) => (
         <div key={f.path} data-path={f.path} data-testid="file-item">
           {f.name}
         </div>
       ))}
-      {props.renderToolbar && props.renderToolbar({ viewMode: props.viewMode, setViewMode: props.onViewModeChange, gridCardWidth: 120, setGridCardWidth: vi.fn(), files: props.files })}
+      {props.renderToolbar &&
+        props.renderToolbar({
+          viewMode: props.viewMode,
+          setViewMode: props.onViewModeChange,
+          gridCardWidth: 120,
+          setGridCardWidth: vi.fn(),
+          files: props.files
+        })}
       {props.renderFooter && props.renderFooter({ files: props.files })}
     </div>
   )
@@ -42,14 +51,23 @@ vi.mock('@/renderer/components/file-explorer/FileExplorerLayout', () => ({
 vi.mock('../FileExplorerLayout', () => ({
   FileExplorerLayout: (props: any) => (
     <div data-testid="file-explorer-layout" data-loading={String(props.isLoading)}>
-      {props.isLoading && props.files.length === 0 && <div data-testid="search-loading">正在搜索...</div>}
+      {props.isLoading && props.files.length === 0 && (
+        <div data-testid="search-loading">正在搜索...</div>
+      )}
       <div data-testid="file-count">{props.files.length}</div>
       {props.files.map((f: any) => (
         <div key={f.path} data-path={f.path} data-testid="file-item">
           {f.name}
         </div>
       ))}
-      {props.renderToolbar && props.renderToolbar({ viewMode: props.viewMode, setViewMode: props.onViewModeChange, gridCardWidth: 120, setGridCardWidth: vi.fn(), files: props.files })}
+      {props.renderToolbar &&
+        props.renderToolbar({
+          viewMode: props.viewMode,
+          setViewMode: props.onViewModeChange,
+          gridCardWidth: 120,
+          setGridCardWidth: vi.fn(),
+          files: props.files
+        })}
       {props.renderFooter && props.renderFooter({ files: props.files })}
     </div>
   )
@@ -105,7 +123,6 @@ describe('GlobalSearchOverlay (Issue 03 / 双阶段流式上屏与呼吸微条)'
     progressCallback = null
     localStorage.removeItem('search_similarity_threshold')
     useSearchStore.setState({ globalSearchKeyword: '' })
-
     ;(window as any).electronAPI = {
       searchWorkspaceFiles: vi.fn().mockImplementation(() => new Promise(() => {})),
       onSearchProgress: vi.fn().mockImplementation(cb => {
@@ -205,7 +222,12 @@ describe('GlobalSearchOverlay (Issue 03 / 双阶段流式上屏与呼吸微条)'
         seq: currentSeq,
         items: [
           { id: '1', path: 'C:\\Work\\report-2024.docx', name: 'report-2024.docx' } as any,
-          { id: '2', path: 'C:\\Work\\annual-summary.pdf', name: 'annual-summary.pdf', matchType: 'semantic' } as any
+          {
+            id: '2',
+            path: 'C:\\Work\\annual-summary.pdf',
+            name: 'annual-summary.pdf',
+            matchType: 'semantic'
+          } as any
         ],
         total: 2
       })
@@ -332,21 +354,25 @@ describe('GlobalSearchOverlay (Issue 03 / 双阶段流式上屏与呼吸微条)'
       vi.advanceTimersByTime(260)
     })
 
-    // 初始默认 35%，不显示复位按钮，首轮检索透传 similarityThreshold: 0.35
-    expect(screen.getByTestId('search-similarity-value')).toHaveTextContent('35%')
+    // 初始默认 30%（位于绿色推荐最优区间 28%~42%），不显示复位按钮，首轮检索透传 similarityThreshold: 0.30
+    expect(screen.getByTestId('search-similarity-value')).toHaveTextContent('30%')
+    expect(screen.getByTestId('search-similarity-zone')).toHaveTextContent('推荐')
+    expect(screen.getByTestId('search-similarity-slider')).toHaveAttribute('data-zone', 'optimal')
     expect(screen.queryByTestId('search-similarity-reset')).toBeNull()
     expect(window.electronAPI!.searchWorkspaceFiles).toHaveBeenLastCalledWith(
       '两人',
       'C:\\Work',
-      expect.objectContaining({ similarityThreshold: 0.35 })
+      expect.objectContaining({ similarityThreshold: 0.3 })
     )
 
-    // 拖动滑块至 30%
+    // 拖动滑块至 24%（宽泛区间）
     const slider = screen.getByTestId('search-similarity-slider')
-    fireEvent.change(slider, { target: { value: '30' } })
+    fireEvent.change(slider, { target: { value: '24' } })
 
-    expect(screen.getByTestId('search-similarity-value')).toHaveTextContent('30%')
-    expect(localStorage.getItem('search_similarity_threshold')).toBe('0.30')
+    expect(screen.getByTestId('search-similarity-value')).toHaveTextContent('24%')
+    expect(screen.getByTestId('search-similarity-zone')).toHaveTextContent('宽泛')
+    expect(slider).toHaveAttribute('data-zone', 'loose')
+    expect(localStorage.getItem('search_similarity_threshold')).toBe('0.24')
     expect(screen.getByTestId('search-similarity-reset')).toBeInTheDocument()
 
     await act(async () => {
@@ -355,13 +381,14 @@ describe('GlobalSearchOverlay (Issue 03 / 双阶段流式上屏与呼吸微条)'
     expect(window.electronAPI!.searchWorkspaceFiles).toHaveBeenLastCalledWith(
       '两人',
       'C:\\Work',
-      expect.objectContaining({ similarityThreshold: 0.3 })
+      expect.objectContaining({ similarityThreshold: 0.24 })
     )
 
-    // 点击一键复位恢复 35%
+    // 点击一键复位恢复 30%（推荐区间）
     fireEvent.click(screen.getByTestId('search-similarity-reset'))
-    expect(screen.getByTestId('search-similarity-value')).toHaveTextContent('35%')
-    expect(localStorage.getItem('search_similarity_threshold')).toBe('0.35')
+    expect(screen.getByTestId('search-similarity-value')).toHaveTextContent('30%')
+    expect(screen.getByTestId('search-similarity-zone')).toHaveTextContent('推荐')
+    expect(localStorage.getItem('search_similarity_threshold')).toBe('0.30')
     expect(screen.queryByTestId('search-similarity-reset')).toBeNull()
 
     await act(async () => {
@@ -370,7 +397,7 @@ describe('GlobalSearchOverlay (Issue 03 / 双阶段流式上屏与呼吸微条)'
     expect(window.electronAPI!.searchWorkspaceFiles).toHaveBeenLastCalledWith(
       '两人',
       'C:\\Work',
-      expect.objectContaining({ similarityThreshold: 0.35 })
+      expect.objectContaining({ similarityThreshold: 0.3 })
     )
   })
 

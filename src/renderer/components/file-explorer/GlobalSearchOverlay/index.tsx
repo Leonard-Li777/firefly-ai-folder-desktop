@@ -51,9 +51,12 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
   const [selectedFiles, setSelectedFiles] = useState<FileItem[]>([])
   const SEARCH_OVERLAY_VIEW_KEY = 'page_view_mode_search_overlay'
   const SEARCH_SIMILARITY_THRESHOLD_KEY = 'search_similarity_threshold'
-  const DEFAULT_SIMILARITY_PCT = 35
-  const MIN_SIMILARITY_PCT = 25
+  // 与主进程 hybrid-search-constants.ts 保持口径一致（DEFAULT=0.30, MIN=0.20, MAX=0.60）
+  const DEFAULT_SIMILARITY_PCT = 30
+  const MIN_SIMILARITY_PCT = 20
   const MAX_SIMILARITY_PCT = 60
+  const OPTIMAL_SIMILARITY_MIN_PCT = 28
+  const OPTIMAL_SIMILARITY_MAX_PCT = 42
 
   const [similarityThresholdPct, setSimilarityThresholdPct] = useState<number>(() => {
     try {
@@ -68,6 +71,34 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
     } catch (e) {}
     return DEFAULT_SIMILARITY_PCT
   })
+
+  const similarityZone =
+    similarityThresholdPct < OPTIMAL_SIMILARITY_MIN_PCT
+      ? 'loose'
+      : similarityThresholdPct <= OPTIMAL_SIMILARITY_MAX_PCT
+        ? 'optimal'
+        : 'strict'
+
+  // 20%~60% 区间映射：20%~27% 宽泛(琥珀色) -> 28%~42% 推荐最优(绿色) -> 43%~60% 精准(蓝色)
+  const similarityTrackGradient =
+    'linear-gradient(to right, #f59e0b 0%, #f59e0b 14%, #22c55e 20%, #10b981 55%, #3b82f6 64%, #6366f1 100%)'
+
+  const similarityThumbClass =
+    similarityZone === 'optimal'
+      ? '[&::-webkit-slider-thumb]:border-emerald-500 [&::-moz-range-thumb]:border-emerald-500'
+      : similarityZone === 'loose'
+        ? '[&::-webkit-slider-thumb]:border-amber-500 [&::-moz-range-thumb]:border-amber-500'
+        : '[&::-webkit-slider-thumb]:border-blue-500 [&::-moz-range-thumb]:border-blue-500'
+
+  const similarityZoneLabel =
+    similarityZone === 'optimal' ? t('推荐') : similarityZone === 'loose' ? t('宽泛') : t('精准')
+
+  const similarityZoneBadgeClass =
+    similarityZone === 'optimal'
+      ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+      : similarityZone === 'loose'
+        ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30'
+        : 'bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/30'
 
   const handleSimilarityChange = useCallback((nextPct: number) => {
     const clamped = Math.min(MAX_SIMILARITY_PCT, Math.max(MIN_SIMILARITY_PCT, Math.round(nextPct)))
@@ -854,27 +885,45 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
                 <div className="flex items-center gap-2 text-foreground dark:text-foreground shrink-0">
                   <div
                     className="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-muted/50 border border-border/60"
-                    title={t('调低可搜出更多相关画面和文件，调高则结果更精准')}
+                    title={t(
+                      '匹配度调节（绿色 28%~42% 为推荐最优区间，默认 30%）：向左调低可搜出颜色或模糊相关画面，向右调高则结果更精准'
+                    )}
                   >
                     <span className="text-[11px] text-muted-foreground whitespace-nowrap">
                       {t('匹配度')}
                     </span>
-                    <input
-                      data-testid="search-similarity-slider"
-                      type="range"
-                      min={MIN_SIMILARITY_PCT}
-                      max={MAX_SIMILARITY_PCT}
-                      step={1}
-                      value={similarityThresholdPct}
-                      aria-label={t('匹配度')}
-                      onChange={e => handleSimilarityChange(Number(e.target.value))}
-                      className="w-32 sm:w-40 h-1.5 accent-primary cursor-pointer"
-                    />
+                    <div className="relative flex items-center w-32 sm:w-40">
+                      <input
+                        data-testid="search-similarity-slider"
+                        data-zone={similarityZone}
+                        type="range"
+                        min={MIN_SIMILARITY_PCT}
+                        max={MAX_SIMILARITY_PCT}
+                        step={1}
+                        value={similarityThresholdPct}
+                        aria-label={t('匹配度')}
+                        onChange={e => handleSimilarityChange(Number(e.target.value))}
+                        style={{ background: similarityTrackGradient }}
+                        className={`w-full h-1.5 rounded-full appearance-none cursor-pointer focus:outline-none [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:shadow-sm [&::-webkit-slider-thumb]:transition-transform [&::-webkit-slider-thumb]:hover:scale-110 [&::-moz-range-thumb]:w-3.5 [&::-moz-range-thumb]:h-3.5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:shadow-sm ${similarityThumbClass}`}
+                      />
+                    </div>
                     <span
                       data-testid="search-similarity-value"
-                      className="text-[11px] font-mono tabular-nums text-foreground w-8 text-right"
+                      className={`text-[11px] font-mono tabular-nums w-8 text-right font-medium ${
+                        similarityZone === 'optimal'
+                          ? 'text-emerald-600 dark:text-emerald-400'
+                          : similarityZone === 'loose'
+                            ? 'text-amber-600 dark:text-amber-400'
+                            : 'text-blue-600 dark:text-blue-400'
+                      }`}
                     >
                       {similarityThresholdPct}%
+                    </span>
+                    <span
+                      data-testid="search-similarity-zone"
+                      className={`text-[10px] px-1 py-[1px] rounded border whitespace-nowrap leading-tight ${similarityZoneBadgeClass}`}
+                    >
+                      {similarityZoneLabel}
                     </span>
                     {similarityThresholdPct !== DEFAULT_SIMILARITY_PCT && (
                       <button

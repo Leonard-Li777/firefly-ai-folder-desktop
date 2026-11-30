@@ -73,6 +73,31 @@ export const PreviewContent: React.FC<PreviewContentProps> = ({
   })
   const isPrivate = externalIsPrivate !== undefined ? externalIsPrivate : isPrivateComputed
 
+  // Hooks 顺序铁律：usePreviewSession 必须在任何提前 return 之前无条件调用，
+  // 否则「显示原文模式」与「预览器模式」切换时 Hook 数量不一致会触发
+  // "Rendered fewer hooks than expected" 崩溃。
+  const {
+    session,
+    context,
+    currentCandidate,
+    isFallback,
+    fallbackFromCandidate,
+    isLoading,
+    onCandidateReady,
+    onCandidateError,
+    onRetryNext,
+    resetAndRetry
+  } = usePreviewSession({
+    filePath,
+    fileName,
+    extension,
+    isPrivate,
+    workspaceDirectoryType,
+    multimodalContent,
+    currentTime,
+    highlightRange
+  })
+
   // 1. 优先保留显示原文模式分支
   if (showRawText && isTextCapable) {
     if (isTextLoading) {
@@ -103,28 +128,7 @@ export const PreviewContent: React.FC<PreviewContentProps> = ({
     )
   }
 
-  // 2. 消费 PreviewSession 调度状态
-  const {
-    session,
-    context,
-    currentCandidate,
-    isFallback,
-    fallbackFromCandidate,
-    isLoading,
-    onCandidateReady,
-    onCandidateError,
-    onRetryNext,
-    resetAndRetry
-  } = usePreviewSession({
-    filePath,
-    fileName,
-    extension,
-    isPrivate,
-    workspaceDirectoryType,
-    multimodalContent,
-    currentTime,
-    highlightRange
-  })
+  // 2. 消费 PreviewSession 调度状态（Hook 已在所有提前 return 之前统一调用）
 
   // 降级提示横幅组件
   const fallbackNotice = isFallback && (

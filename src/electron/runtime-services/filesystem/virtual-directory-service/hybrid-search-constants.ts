@@ -28,10 +28,10 @@ export const HYBRID_SEARCH_POOL_SIZE = 200
  * 标定口径：视频切片向量由视觉塔产出（仍为 sentence_embedding 空间），文本查询已切换为内容
  * token 池化空间。以存量 14 条图像/视频向量实测 9 组语义查询：真实跨模态命中 0.33~0.77
  * （均值 0.445），无关分 p95≈0.43。历史 0.65 是旧对称空间标定值，在新空间会阻断几乎全部
- * 真实切片命中；此处取真命中下沿 0.35。切片候选绕过通用纯向量门限，故本值是唯一绝对下限，
+ * 真实切片命中；此处与通用向量门限对齐取 0.30（配合 RouteA 短视频抽帧保底，兼顾颜色/短词召回）。
  * 假阳性主要由 TEMPORAL_CHUNK_MIN_PROMINENCE 显著性门禁拦截。
  */
-export const TEMPORAL_CHUNK_MIN_CONFIDENCE = 0.35
+export const TEMPORAL_CHUNK_MIN_CONFIDENCE = 0.3
 /** 视频切片跳轴相对显著性差值阈值（最高切片得分必须高出全视频所有切片均值至少此裕度，证明为目标瞬间而非全局背景色偏） */
 export const TEMPORAL_CHUNK_MIN_PROMINENCE = 0.015
 /**
@@ -165,10 +165,10 @@ export const DEFAULT_COLUMN_WEIGHT_MAP: Record<string, number> = {
   lrc: 3.0
 }
 
-/** 用户可调搜索匹配度滑块默认锚点（对应视频切片默认置信度 35%） */
+/** 用户可调搜索匹配度滑块默认锚点（对应视频切片默认置信度 30%，位于推荐最优区间 28%~42%） */
 export const SEARCH_SIMILARITY_THRESHOLD_DEFAULT = TEMPORAL_CHUNK_MIN_CONFIDENCE
-/** 用户可调搜索匹配度滑块下限（25%） */
-export const SEARCH_SIMILARITY_THRESHOLD_MIN = 0.25
+/** 用户可调搜索匹配度滑块下限（20%，支持颜色/抽象短词宽泛召回） */
+export const SEARCH_SIMILARITY_THRESHOLD_MIN = 0.2
 /** 用户可调搜索匹配度滑块上限（60%） */
 export const SEARCH_SIMILARITY_THRESHOLD_MAX = 0.6
 /** 用户可调搜索匹配度滑块步进（1%） */
@@ -176,11 +176,11 @@ export const SEARCH_SIMILARITY_THRESHOLD_STEP = 0.01
 
 /** 解析后的多通道搜索相似度门限集合 */
 export interface ResolvedSearchThresholds {
-  /** 归一化并钳制后的用户设定值（0.25 ~ 0.60） */
+  /** 归一化并钳制后的用户设定值（0.20 ~ 0.60） */
   userThreshold: number
   /** 通用文本向量准入门限（基准 0.30） */
   genericVector: number
-  /** 视频切片绝对置信度门限（基准 0.35） */
+  /** 视频切片绝对置信度门限（基准 0.30） */
   chunkConfidence: number
   /** 视频切片相对显著性门限（基准 0.015，低于默认时线性降至 0） */
   chunkProminence: number
@@ -190,25 +190,24 @@ export interface ResolvedSearchThresholds {
   omniVectorPushdown: number
 }
 
-const clampValue = (v: number, min: number, max: number): number =>
-  Math.min(max, Math.max(min, v))
+const clampValue = (v: number, min: number, max: number): number => Math.min(max, Math.max(min, v))
 
 const round4 = (v: number): number => Math.round(v * 10000) / 10000
 
 /**
- * 将用户可调匹配度（默认 0.35，范围 0.25~0.60）映射为各语义通道的联动门限。
+ * 将用户可调匹配度（默认 0.30，范围 0.20~0.60，推荐最优 0.28~0.42）映射为各语义通道的联动门限。
  *
  * 约定（search-similarity-threshold-and-video-chunk-gate-spec §2.3）：
- * - 偏移量 delta = userThreshold - 0.35，各语义通道围绕自身标定基准同向偏移并钳制；
- * - 当 userThreshold >= 0.35 时，视频切片显著性门禁保持 0.015 防全片泛红噪点；
- * - 当 0.25 <= userThreshold < 0.35 时，显著性门禁线性放宽至 0，确保拉低滑块可见更多切片。
+ * - 偏移量 delta = userThreshold - 0.30，各语义通道围绕自身标定基准同向偏移并钳制；
+ * - 当 userThreshold >= 0.30 时，视频切片显著性门禁保持 0.015 防全片泛红噪点；
+ * - 当 0.20 <= userThreshold < 0.30 时，显著性门禁线性放宽至 0，确保拉低滑块可见更多切片。
  */
 export function resolveSearchThresholds(
   similarityThreshold?: number,
   options?: { exactMinScore?: boolean; videoMinScore?: number }
 ): ResolvedSearchThresholds {
   const isValid = typeof similarityThreshold === 'number' && Number.isFinite(similarityThreshold)
-  // 外部 Skill API 精确等值下推模式：跳过 [0.25, 0.60] 钳制与分通道偏移，全通道严格采用调用方 minScore
+  // 外部 Skill API 精确等值下推模式：跳过 [0.20, 0.60] 钳制与分通道偏移，全通道严格采用调用方 minScore
   if (options?.exactMinScore && isValid) {
     const exact = round4(clampValue(similarityThreshold, 0, 1))
     const exactVideo =
