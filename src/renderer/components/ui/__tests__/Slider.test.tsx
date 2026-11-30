@@ -32,7 +32,9 @@ describe('Slider 原语（单一事实源）', () => {
   })
 
   it('gradient 填充整条透传自定义渐变且不附加内描边（保持原始像素）', () => {
-    const gradient = 'linear-gradient(to right, #f59e0b 0%, #22c55e 100%)'
+    // jsdom 的 cssstyle 会丢弃纯 hex 渐变值（真实 Chromium 正常渲染），
+    // 改用 var() 渐变验证透传逻辑——组件对 gradient 串为纯字符串透传，色值形态不影响语义
+    const gradient = 'linear-gradient(to right, var(--g-from) 0%, var(--g-to) 100%)'
     const { container } = render(
       <Slider
         min={0}
@@ -54,7 +56,8 @@ describe('Slider 原语（单一事实源）', () => {
     const input = container.querySelector('input[type="range"]') as HTMLInputElement
     const style = input.getAttribute('style') ?? ''
     // background 为相交键：调用方值必须覆盖原语的进度填充渐变
-    expect(style).toContain('#fff')
+    // （jsdom CSSOM 会把 #fff 规范化为 rgb(255, 255, 255)）
+    expect(style).toContain('rgb(255, 255, 255)')
     expect(style).not.toContain('var(--primary)')
   })
 
