@@ -40,6 +40,7 @@ import {
   VIDEO_ANALYSIS_PRESETS,
   deriveVideoProfileByQuota,
   resolveVideoAnalysisProfile,
+  hasVideoProfileConflict,
   type VideoProfileInput,
   estimateVideoAnalysisDurationSec,
   isAppleSiliconPlatform,
@@ -292,7 +293,15 @@ export const BasicAIEngineTab: React.FC<BasicAIEngineTabProps> = ({
       return
     }
     setVideoProfile(profile)
-    if (profile === baselineVideoProfile) {
+    const baselineHasConflict = hasVideoProfileConflict({
+      videoQuotaMax: baseDerived.videoQuotaMax,
+      videoCutSensitivity: baseDerived.videoCutSensitivity,
+      videoSoftTokenBudget: baseDerived.videoSoftTokenBudget,
+      videoAsrDurationSec: baseDerived.videoAsrDurationSec
+    })
+    // 只有「档位一致 + 基线本身无冲突」才走整组恢复；存量工作区的冲突基线
+    // （如升维 B 前持久化的 60/high/48/60）若仍恢复基线，点「均衡搜索」会写回 high。
+    if (profile === baselineVideoProfile && !baselineHasConflict) {
       // 切回工作流基线所属档位：整组恢复工作流基线值（经等值回退通道自动精确删键归默认态），
       // 严禁写入全局预设值造成「用户自定义」残留
       // baseDerived 已是完整 BaseAIConfig（4 参数 + 2 时长键必填），无需 Partial 强转

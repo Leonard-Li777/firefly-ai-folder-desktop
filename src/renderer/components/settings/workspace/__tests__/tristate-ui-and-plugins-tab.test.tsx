@@ -703,6 +703,35 @@ describe('SLICE-08: BasicAIEngineTab 视频档位联动与基线恢复 (v1.5 等
     })
   })
 
+  it('Bugfix: 历史冲突基线 60/high 点击均衡搜索必须写预设 medium，不得恢复 high', async () => {
+    const legacy = makeVideoWorkspace()
+    const cfg = JSON.parse(legacy.workspace_config)
+    cfg.baseAIConfig.videoCutSensitivity = 'high'
+    legacy.workspace_config = JSON.stringify(cfg)
+    render(<BasicAIEngineTab workspace={legacy as any} />)
+    expect(cardClasses(/均衡搜索/)).toContain('border-primary')
+    expect(screen.getAllByText(/极高/).length).toBeGreaterThan(0)
+
+    fireEvent.click(screen.getByText(/均衡搜索/))
+
+    // 冲突基线不得走「恢复基线」分支，须按 balanced_search 预设写入
+    expect(cardClasses(/均衡搜索/)).toContain('border-primary')
+    expect(screen.getAllByText(/灵敏/).length).toBeGreaterThan(0)
+    expect(screen.queryByText(/极高/)).toBeNull()
+    await waitFor(() => {
+      expect(mockApplyMutation).toHaveBeenCalledWith(
+        12,
+        expect.objectContaining({
+          // 等值回退：quota/tokens/asr 与冲突基线相同 → 走 restore 删键；
+          // 仅敏锐度 non-equal → 进 patch，不能残留多余的 user_custom 覆盖
+          overridePatch: expect.objectContaining({
+            videoCutSensitivity: 'medium'
+          })
+        })
+      )
+    })
+  })
+
   it('ASR 级联关闭：顶部汇总区不重复罗列双时长提示，语音听写卡片内恰好渲染 1 条', () => {
     // 取消绑定工作流后：ASR 双时长字段同因 cascaded_off（parent_plugin_off_by_user）
     const cascadedField: ResolvedTriStateField = {
