@@ -24,7 +24,7 @@ import {
 import { PolicySliderRow, PolicySliderTick, useStickyStops } from './policy-slider-kit'
 import { useWorkspacePolicyPatchChannel } from './use-workspace-policy-patch-channel'
 import { getOcrModelSizeLabel, TriStateFieldFeedback } from './TriStateFieldFeedback'
-import { TriStateCustomFieldsTable, type TriStateCustomFieldRow } from './TriStateCustomFieldsTable'
+import { useAuditFieldHighlight } from './workspace-audit-helpers'
 import { openExternalLink } from '../../../lib/external-link'
 import {
   FileText,
@@ -47,6 +47,8 @@ export interface ContentExtractionTabProps {
   resolvedFields?: Record<string, ResolvedTriStateField>
   hasBoundWorkflow?: boolean
   onFixAction?: (action: DegradationFixAction, pluginId?: string) => void
+  highlightedFieldKey?: string | null
+  highlightSeq?: number
 }
 
 /** 属于文件内容萃取 Tab 专管的参数键列表 (与基础AI引擎隔离，防跨Tab全量抹杀) */
@@ -139,8 +141,12 @@ export const ContentExtractionTab: React.FC<ContentExtractionTabProps> = ({
   onConfigSaved,
   resolvedFields,
   hasBoundWorkflow = false,
-  onFixAction
+  onFixAction,
+  highlightedFieldKey,
+  highlightSeq
 }) => {
+  const containerRef = useRef<HTMLDivElement>(null)
+  useAuditFieldHighlight(containerRef, highlightedFieldKey, highlightSeq, isActive)
   // LibreOffice 状态检测
   const [libreOfficeInstalled, setLibreOfficeInstalled] = useState<boolean | null>(null)
   const [libreOfficeVersion, setLibreOfficeVersion] = useState<string | undefined>(undefined)
@@ -235,7 +241,7 @@ export const ContentExtractionTab: React.FC<ContentExtractionTabProps> = ({
   const currentReuseBasicData = effectiveParams.reuseBasicAnalysisData ?? true
 
   return (
-    <div className="p-6 space-y-6 max-w-4xl mx-auto overflow-y-auto max-h-full">
+    <div ref={containerRef} className="w-full p-6 space-y-6 overflow-y-auto max-h-full">
       {/* 头部标题与场景概览 */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border/60">
         <div>
@@ -282,44 +288,16 @@ export const ContentExtractionTab: React.FC<ContentExtractionTabProps> = ({
               <span>
                 {parsedConfig.status === 'ready' && parsedConfig.workflowId
                   ? t('恢复工作流默认')
-                  : t('恢复全局默认')}
+                  : t('跟随全局设置')}
               </span>
             </Button>
           )}
         </div>
       </div>
 
-      {/* SLICE-08 + v1.5：本 Tab 专管内容萃取参数的三态反馈
-          - 用户自定义 && 正常生效项 → 设置值四态表格（逐行标明参数项 + 全局默认/工作流默认/用户自定义值/最终结算值对照）
-          - 环境降级 / 级联关闭等态 → 保持 TriStateFieldFeedback 单项反馈 */}
+      {/* SLICE-08：本 Tab 专管内容萃取参数的降级态异常提醒（四态总览表已统一收归至「配置审计」Tab） */}
       {resolvedFields && (
         <div className="space-y-1.5">
-          <TriStateCustomFieldsTable
-            rows={CONTENT_EXTRACTION_KEYS.reduce<TriStateCustomFieldRow[]>((acc, fieldKey) => {
-              const field = resolvedFields[fieldKey]
-              if (!field || !field.visible) return acc
-              if (field.origin !== 'user_custom' || field.applicability !== 'active') return acc
-              acc.push({
-                key: String(fieldKey),
-                label: getContentExtractionFieldLabel(fieldKey),
-                globalDefaultText: formatContentExtractionCellValue(
-                  fieldKey,
-                  DEFAULT_UNBOUND_AI_CONFIG[fieldKey as keyof BaseAIConfig]
-                ),
-                workflowDefaultText: hasBoundWorkflow
-                  ? formatContentExtractionCellValue(
-                      fieldKey,
-                      baseDerived[fieldKey as keyof BaseAIConfig]
-                    )
-                  : undefined,
-                customText: formatContentExtractionCellValue(fieldKey, field.desiredValue),
-                finalText: formatContentExtractionCellValue(fieldKey, field.effectiveValue)
-              })
-              return acc
-            }, [])}
-            hasBoundWorkflow={hasBoundWorkflow}
-            onRestore={fieldKey => restoreContentExtractionField(fieldKey)}
-          />
           {CONTENT_EXTRACTION_KEYS.map(fieldKey => {
             const field = resolvedFields[fieldKey]
             if (!field || !field.visible) return null
@@ -417,7 +395,10 @@ export const ContentExtractionTab: React.FC<ContentExtractionTabProps> = ({
             }
 
             return (
-              <div className="p-3.5 rounded-xl bg-muted/20 border border-border/60 space-y-3">
+              <div
+                data-audit-field="maxContentSizeKb"
+                className="p-3.5 rounded-xl bg-muted/20 border border-border/60 space-y-3"
+              >
                 <PolicySliderRow
                   testIdPrefix="max-content-size"
                   title={t('正文提取大小上限')}
@@ -480,7 +461,10 @@ export const ContentExtractionTab: React.FC<ContentExtractionTabProps> = ({
             }
 
             return (
-              <div className="p-3.5 rounded-xl bg-muted/20 border border-border/60 space-y-3">
+              <div
+                data-audit-field="extractPages"
+                className="p-3.5 rounded-xl bg-muted/20 border border-border/60 space-y-3"
+              >
                 <PolicySliderRow
                   testIdPrefix="pdf-extract-pages"
                   title={t('PDF 文档正文提取页数')}
@@ -500,7 +484,10 @@ export const ContentExtractionTab: React.FC<ContentExtractionTabProps> = ({
           })()}
 
           {/* 开启 Office 文档封面截图与 LibreOffice 联动 */}
-          <div className="p-3.5 rounded-xl bg-muted/20 border border-border/60 space-y-3">
+          <div
+            data-audit-field="enableOfficeCover"
+            className="p-3.5 rounded-xl bg-muted/20 border border-border/60 space-y-3"
+          >
             <div className="flex items-center justify-between">
               <div className="space-y-1 pr-4">
                 <div className="flex items-center gap-1.5">
@@ -626,7 +613,10 @@ export const ContentExtractionTab: React.FC<ContentExtractionTabProps> = ({
           </div>
 
           {/* 开启图片 OCR 识别 */}
-          <div className="flex items-center justify-between p-3.5 rounded-xl bg-muted/20 border border-border/60">
+          <div
+            data-audit-field="enableImageOcr"
+            className="flex items-center justify-between p-3.5 rounded-xl bg-muted/20 border border-border/60"
+          >
             <div className="space-y-1 pr-4">
               <div className="flex items-center gap-1.5">
                 <Label htmlFor="image-ocr-switch" className="text-sm font-medium">
@@ -646,7 +636,10 @@ export const ContentExtractionTab: React.FC<ContentExtractionTabProps> = ({
           </div>
 
           {/* 文档 OCR 识别数量上限 */}
-          <div className="p-3.5 rounded-xl bg-muted/20 border border-border/60 space-y-3">
+          <div
+            data-audit-field="maxDocumentOcrItems"
+            className="p-3.5 rounded-xl bg-muted/20 border border-border/60 space-y-3"
+          >
             {(() => {
               const OCR_STOPS: ReadonlyArray<number> = [
                 ...Array.from({ length: 31 }, (_, i) => i),
@@ -716,7 +709,10 @@ export const ContentExtractionTab: React.FC<ContentExtractionTabProps> = ({
           </div>
 
           {/* OCR 识别精度卡片 */}
-          <div className="p-3.5 rounded-xl bg-muted/20 border border-border/60 space-y-3">
+          <div
+            data-audit-field="ocrModelSize"
+            className="p-3.5 rounded-xl bg-muted/20 border border-border/60 space-y-3"
+          >
             <div className="flex items-center gap-1.5">
               <Label className="text-sm font-medium">{t('文字识别清晰度')}</Label>
               <HelpTooltip
@@ -824,7 +820,10 @@ export const ContentExtractionTab: React.FC<ContentExtractionTabProps> = ({
 
         {/* 小节 3：重新分析复用数据开关 */}
         <div className="pt-3 border-t border-border/60">
-          <div className="flex items-center justify-between p-3.5 rounded-xl bg-muted/20 border border-border/60">
+          <div
+            data-audit-field="reuseBasicAnalysisData"
+            className="flex items-center justify-between p-3.5 rounded-xl bg-muted/20 border border-border/60"
+          >
             <div className="space-y-1 pr-4">
               <div className="flex items-center gap-1.5">
                 <Label htmlFor="reuse-basic-data-switch" className="text-sm font-medium">

@@ -430,7 +430,7 @@ export const BasicAIEngineTab: React.FC<BasicAIEngineTabProps> = ({
   useAuditFieldHighlight(containerRef, highlightedFieldKey, highlightSeq, isActive)
 
   return (
-    <div ref={containerRef} className="p-6 space-y-6 max-w-4xl mx-auto overflow-y-auto max-h-full">
+    <div ref={containerRef} className="w-full p-6 space-y-6 overflow-y-auto max-h-full">
       {/* 头部标题与场景概览 */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border/60">
         <div>

@@ -21,8 +21,10 @@ import { useAnalyzedDirectoryStore } from '../../../stores/analyzed-directory-st
 import { MaterialIcon, cn } from '../../../lib/utils'
 import { toast, useToastStore } from '../../common/Toast'
 import { t } from '@app/languages'
-import { submitWorkspacePolicyMutation,
-  getMutationErrorText } from '../../../lib/workspace-policy/workspace-ai-client'
+import {
+  submitWorkspacePolicyMutation,
+  getMutationErrorText
+} from '../../../lib/workspace-policy/workspace-ai-client'
 import {
   FolderOpen,
   RotateCcw,
@@ -405,7 +407,7 @@ export const WorkspaceMaintenanceTab: React.FC<WorkspaceMaintenanceTabProps> = (
   }
 
   return (
-    <div className="p-6 space-y-4 max-w-4xl mx-auto overflow-y-auto max-h-full">
+    <div className="w-full p-6 space-y-4 overflow-y-auto max-h-full">
       {/* 头部说明 */}
       <div className="pb-3 border-b border-border/60">
         <h3 className="text-lg font-bold flex items-center gap-2">
