@@ -302,103 +302,131 @@ export function DoneView({
     [onMoveNodeOrFile, setUserPinnedFileMap]
   )
 
-  const renderRules = () => (
-    <div className="border-t border-border/80 bg-muted/5 p-4 space-y-4 shrink-0 mt-3 rounded-xl">
-      {/* 双滑块控制面板：及格线阈值 y 与多目录归属上限 n */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pb-3 border-b border-border/60">
-        {/* 及格线阈值滑块 y */}
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between text-xs font-semibold text-foreground/90">
-            <span className="flex items-center gap-1.5">
-              <MaterialIcon icon="tune" className="text-sm text-primary" />
-              <span>{t('及格线阈值')}</span>
-            </span>
-            <span className="text-xs font-bold text-primary font-mono bg-primary/10 px-2 py-0.5 rounded-full border border-primary/20">
-              {Math.round((thresholdScore ?? 0.4) * 100)}%
-            </span>
+  const renderRules = () => {
+    // 双滑块自定义样式：appearance-none 移除原生外观后必须显式定义 thumb 与轨道，
+    // 否则亮色模式下浅色面板上仅剩 bg-muted 浅轨，滑块圆点与滑轨均不可辨
+    // （复用全局搜索「匹配度」滑块的成熟 thumb 方案；轨道进度填充走语义 CSS 变量以适配明暗两态）
+    const sliderBaseClass =
+      'w-full h-1.5 rounded-full appearance-none cursor-pointer focus:outline-none'
+    const sliderThumbClass =
+      '[&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow-sm [&::-webkit-slider-thumb]:transition-transform [&::-webkit-slider-thumb]:hover:scale-110 [&::-moz-range-thumb]:w-3.5 [&::-moz-range-thumb]:h-3.5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:shadow-sm'
+    // 焦点环挂在 thumb 伪元素上：input 自身的 inline boxShadow（轨道内描边）优先级
+    // 高于类级 ring，聚焦光环必须落在 thumb 载体才能真实渲染
+    const thumbBorderPrimary =
+      '[&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-primary [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-primary [&:focus-visible::-webkit-slider-thumb]:ring-2 [&:focus-visible::-webkit-slider-thumb]:ring-primary/40 [&:focus-visible::-moz-range-thumb]:ring-2 [&:focus-visible::-moz-range-thumb]:ring-primary/40'
+    const thumbBorderAmber =
+      '[&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-amber-500 [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-amber-500 [&:focus-visible::-webkit-slider-thumb]:ring-2 [&:focus-visible::-webkit-slider-thumb]:ring-amber-500/40 [&:focus-visible::-moz-range-thumb]:ring-2 [&:focus-visible::-moz-range-thumb]:ring-amber-500/40'
+    // 轨道进度填充：已滑过段着主题色，未滑过段用 --border 语义色并附加内描边，
+    // 保证亮/暗两态下滑轨边界始终可见
+    const sliderTrackStyle = (pct: number, fill: string): React.CSSProperties => ({
+      background: `linear-gradient(to right, ${fill} 0%, ${fill} ${pct}%, var(--border) ${pct}%, var(--border) 100%)`,
+      boxShadow: 'inset 0 0 0 1px var(--border)'
+    })
+    const thresholdPct = (((thresholdScore ?? 0.4) - 0.05) / (0.9 - 0.05)) * 100
+    const limitPct = (((maxCandidatesPerFile || 1) - 1) / (5 - 1)) * 100
+
+    return (
+      <div className="border-t border-border/80 bg-muted/5 p-4 space-y-4 shrink-0 mt-3 rounded-xl">
+        {/* 双滑块控制面板：及格线阈值 y 与多目录归属上限 n；flex-wrap 使空间不足时自动换行（不依赖视口断点） */}
+        <div className="flex flex-wrap gap-4 pb-3 border-b border-border/60">
+          {/* 及格线阈值滑块 y */}
+          <div className="space-y-1.5 flex-1 min-w-[240px]">
+            <div className="flex items-center justify-between text-xs font-semibold text-foreground/90">
+              <span className="flex items-center gap-1.5">
+                <MaterialIcon icon="tune" className="text-sm text-primary" />
+                <span>{t('及格线阈值')}</span>
+              </span>
+              <span className="text-xs font-bold text-primary font-mono bg-primary/10 px-2 py-0.5 rounded-full border border-primary/20">
+                {Math.round((thresholdScore ?? 0.4) * 100)}%
+              </span>
+            </div>
+            <input
+              type="range"
+              min={0.05}
+              max={0.9}
+              step={0.05}
+              value={thresholdScore ?? 0.4}
+              onChange={e => {
+                const val = parseFloat(e.target.value)
+                setThresholdScore(val)
+                handleReshape(val, maxCandidatesPerFile || 1)
+              }}
+              className={`${sliderBaseClass} ${sliderThumbClass} ${thumbBorderPrimary}`}
+              style={sliderTrackStyle(thresholdPct, 'var(--primary)')}
+            />
+            <p className="text-[10px] text-muted-foreground leading-tight">
+              {t('低于目录准入及格线的文件将实时移入【未归类】')}
+            </p>
           </div>
-          <input
-            type="range"
-            min={0.05}
-            max={0.9}
-            step={0.05}
-            value={thresholdScore ?? 0.4}
-            onChange={e => {
-              const val = parseFloat(e.target.value)
-              setThresholdScore(val)
-              handleReshape(val, maxCandidatesPerFile || 1)
-            }}
-            className="w-full h-1.5 bg-muted rounded-lg appearance-none cursor-pointer accent-primary"
-          />
-          <p className="text-[10px] text-muted-foreground leading-tight">
-            {t('低于目录准入及格线的文件将实时移入【未归类】')}
-          </p>
+
+          {/* 多目录归属上限滑块 n */}
+          <div className="space-y-1.5 flex-1 min-w-[240px]">
+            <div className="flex items-center justify-between text-xs font-semibold text-foreground/90">
+              <span className="flex items-center gap-1.5">
+                <MaterialIcon icon="layers" className="text-sm text-amber-500" />
+                <span>{t('多目录归属上限')}</span>
+              </span>
+              <span className="text-xs font-bold text-amber-600 dark:text-amber-400 font-mono bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">
+                {maxCandidatesPerFile || 1} {t('个目录')}
+              </span>
+            </div>
+            <input
+              type="range"
+              min={1}
+              max={5}
+              step={1}
+              value={maxCandidatesPerFile || 1}
+              onChange={e => {
+                const val = parseInt(e.target.value, 10)
+                setMaxCandidatesPerFile(val)
+                handleReshape(thresholdScore ?? 0.4, val)
+              }}
+              className={`${sliderBaseClass} ${sliderThumbClass} ${thumbBorderAmber}`}
+              style={sliderTrackStyle(limitPct, '#f59e0b')}
+            />
+            <p className="text-[10px] text-muted-foreground leading-tight">
+              {t('同一文件语义同时契合多目录时允许展示的最大目录数量')}
+            </p>
+          </div>
         </div>
 
-        {/* 多目录归属上限滑块 n */}
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between text-xs font-semibold text-foreground/90">
-            <span className="flex items-center gap-1.5">
-              <MaterialIcon icon="layers" className="text-sm text-amber-500" />
-              <span>{t('多目录归属上限')}</span>
-            </span>
-            <span className="text-xs font-bold text-amber-600 dark:text-amber-400 font-mono bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">
-              {maxCandidatesPerFile || 1} {t('个目录')}
-            </span>
-          </div>
-          <input
-            type="range"
-            min={1}
-            max={5}
-            step={1}
-            value={maxCandidatesPerFile || 1}
-            onChange={e => {
-              const val = parseInt(e.target.value, 10)
-              setMaxCandidatesPerFile(val)
-              handleReshape(thresholdScore ?? 0.4, val)
-            }}
-            className="w-full h-1.5 bg-muted rounded-lg appearance-none cursor-pointer accent-amber-500"
-          />
-          <p className="text-[10px] text-muted-foreground leading-tight">
-            {t('同一文件语义同时契合多目录时允许展示的最大目录数量')}
-          </p>
-        </div>
-      </div>
-
-      <div className="flex items-center gap-6 flex-wrap">
-        <label className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer transition-colors select-none">
-          <Checkbox
-            checked={options.flattenToRoot}
-            onCheckedChange={checked => setOptions(prev => ({ ...prev, flattenToRoot: !!checked }))}
-          />
-          <span>{t('平铺到根目录')}</span>
-        </label>
-        <label className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer transition-colors select-none">
-          <Checkbox
-            checked={options.skipEmptyDirs}
-            onCheckedChange={checked => {
-              const nextVal = !!checked
-              setOptions(prev => ({ ...prev, skipEmptyDirs: nextVal }))
-              if (currentVDir?.id && tree.length > 0) {
-                const treeToSync = nextVal ? filterEmptyDirectoryNodes(tree) : tree
-                window.electronAPI?.virtualDirectory
-                  .syncIncrementalDirectoryTree(currentVDir.id, treeToSync)
-                  .then(() => {
-                    window.dispatchEvent(
-                      new CustomEvent('vdir:updated', { detail: { vdirId: currentVDir.id } })
-                    )
-                  })
-                  .catch(err => {
-                    logger.warn(LogCategory.FILE_ORGANIZATION, '同步空目录开关状态失败:', err)
-                  })
+        <div className="flex items-center gap-6 flex-wrap">
+          <label className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer transition-colors select-none">
+            <Checkbox
+              checked={options.flattenToRoot}
+              onCheckedChange={checked =>
+                setOptions(prev => ({ ...prev, flattenToRoot: !!checked }))
               }
-            }}
-          />
-          <span>{t('不生成空目录')}</span>
-        </label>
+            />
+            <span>{t('平铺到根目录')}</span>
+          </label>
+          <label className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer transition-colors select-none">
+            <Checkbox
+              checked={options.skipEmptyDirs}
+              onCheckedChange={checked => {
+                const nextVal = !!checked
+                setOptions(prev => ({ ...prev, skipEmptyDirs: nextVal }))
+                if (currentVDir?.id && tree.length > 0) {
+                  const treeToSync = nextVal ? filterEmptyDirectoryNodes(tree) : tree
+                  window.electronAPI?.virtualDirectory
+                    .syncIncrementalDirectoryTree(currentVDir.id, treeToSync)
+                    .then(() => {
+                      window.dispatchEvent(
+                        new CustomEvent('vdir:updated', { detail: { vdirId: currentVDir.id } })
+                      )
+                    })
+                    .catch(err => {
+                      logger.warn(LogCategory.FILE_ORGANIZATION, '同步空目录开关状态失败:', err)
+                    })
+                }
+              }}
+            />
+            <span>{t('不生成空目录')}</span>
+          </label>
+        </div>
       </div>
-    </div>
-  )
+    )
+  }
 
   return (
     <div className="h-full flex flex-col overflow-hidden">

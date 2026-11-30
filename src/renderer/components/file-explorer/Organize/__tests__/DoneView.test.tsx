@@ -204,6 +204,65 @@ describe('DoneView Component & Filtering logic', () => {
     expect(getByText(/提示：可直接拖动文件到左侧目录或同级文件旁边完成归类/)).toBeInTheDocument()
   })
 
+  it('双滑块面板空间不足时应自动换行，且滑轨/滑块样式在亮色模式下可见', () => {
+    const mockTree: VirtualDirectoryNode[] = [
+      {
+        name: '未归类',
+        parent: null,
+        fileCount: 0,
+        totalSize: 0,
+        subdirectories: [],
+        files: []
+      }
+    ]
+
+    const { container } = render(
+      <DoneView
+        tree={mockTree}
+        organizeMode="identity-blueprint"
+        options={{
+          allowCreateNew: false,
+          flattenToRoot: false,
+          skipEmptyDirs: false,
+          deduplicateFiles: false
+        }}
+        onReorganize={vi.fn()}
+        onRescue={vi.fn()}
+        hasRescueFailed={false}
+        draft={null}
+        candidate={null}
+        setOptions={vi.fn()}
+      />
+    )
+
+    const sliders = container.querySelectorAll('input[type="range"]')
+    expect(sliders.length).toBe(2)
+
+    sliders.forEach(slider => {
+      // 1. appearance-none 后必须显式定义 thumb，否则滑块圆点不可见
+      expect(slider.className).toContain('::-webkit-slider-thumb')
+      expect(slider.className).toContain('::-moz-range-thumb')
+      // 2. 轨道必须有语义变量驱动的进度填充渐变与内描边（亮色模式下滑轨可见性保障）
+      expect(slider.getAttribute('style')).toContain('linear-gradient')
+      expect(slider.getAttribute('style')).toContain('var(--border)')
+      expect(slider.getAttribute('style')).toContain('inset')
+      // 3. 键盘焦点必须可见：焦点环挂在 thumb 伪元素上（input 的 inline boxShadow
+      //    会覆盖类级 ring，焦点样式不得依赖 input 自身载体）
+      expect(slider.className).toContain('focus-visible')
+    })
+
+    // 4. 两个滑块各自的 thumb 描边主题色（亮色下滑块圆点可辨的关键载体）
+    expect(sliders[0].className).toContain('border-primary')
+    expect(sliders[1].className).toContain('border-amber-500')
+
+    // 5. 双滑块必须同处一个 flex-wrap 容器：空间不足时一起换行，不依赖视口断点
+    const wrapPanel = sliders[0].closest('.flex-wrap')
+    expect(wrapPanel).not.toBeNull()
+    expect(sliders[1].closest('.flex-wrap')).toBe(wrapPanel)
+    // 6. 两个滑块容器均带 min-w 约束，容器放不下两列时自然换行
+    expect(container.querySelectorAll('.min-w-\\[240px\\]').length).toBe(2)
+  })
+
   it('当 rawMatches 预置有效时，拖拽滑块应成功触发纯内存重塑 handleReshape 并更新 finalTree', () => {
     const mockFile = { id: 201, name: '年度财务报表.xlsx', relativePath: '年度财务报表.xlsx' }
     const baseTree: VirtualDirectoryNode[] = [
@@ -253,7 +312,7 @@ describe('DoneView Component & Filtering logic', () => {
 
     // 找到及格线阈值滑块 input
     const sliders = container.querySelectorAll('input[type="range"]')
-    expect(sliders.length).toBeGreaterThanOrEqual(2)
+    expect(sliders.length).toBe(2)
     const thresholdSlider = sliders[0]
 
     // 模拟将阈值调整为 0.7（低于 0.85，文件入围财务管理）
