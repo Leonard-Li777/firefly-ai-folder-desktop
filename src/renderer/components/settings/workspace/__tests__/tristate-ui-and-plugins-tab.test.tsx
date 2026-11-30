@@ -617,6 +617,7 @@ describe('SLICE-08: BasicAIEngineTab 视频档位联动与基线恢复 (v1.5 等
             'videoQuotaMax',
             'videoCutSensitivity',
             'videoSoftTokenBudget',
+            'videoAnalyzeDurationSec',
             'videoAsrDurationSec'
           ])
         })
@@ -625,7 +626,81 @@ describe('SLICE-08: BasicAIEngineTab 视频档位联动与基线恢复 (v1.5 等
     const restoreCall = mockApplyMutation.mock.calls.find(
       c => c[1]?.restoreOverrideFields !== undefined
     )
+    // AC-6 要求恰好 5 键整组恢复，不得漏 videoAnalyzeDurationSec、也不得多带无关字段
+    expect(restoreCall?.[1]?.restoreOverrideFields).toHaveLength(5)
     expect(restoreCall?.[1]?.overridePatch).toBeUndefined()
+  })
+
+  // AC-4/5/9：升维 B 后 VIDEO_CREATOR 新基准 60/medium/48/60 的组件级门禁
+  const makeVideoWorkspace = (overrides?: Record<string, unknown>) => ({
+    id: 12,
+    name: 'VideoCreator',
+    path: 'D:\\VideoCreator',
+    workspace_config: JSON.stringify({
+      schemaVersion: 1,
+      status: 'ready',
+      policyVersion: 1,
+      baseAIConfig: {
+        analysisMode: 'full',
+        clipTextEnabled: false,
+        videoQuotaMax: 60,
+        videoCutSensitivity: 'medium',
+        videoSoftTokenBudget: 48,
+        videoAsrDurationSec: 60,
+        audioAnalysisDurationSec: 90,
+        enableImageOcr: false,
+        maxDocumentOcrItems: 0,
+        ocrModelSize: 'tiny',
+        extractPages: 10,
+        maxContentSizeKb: 1024,
+        enableOfficeCover: true,
+        reuseBasicAnalysisData: true
+      },
+      ...(overrides ? { overrides } : {})
+    })
+  })
+  const cardClasses = (label: RegExp) =>
+    screen.getByText(label).closest('[class*="cursor-pointer"]')?.className.split(/\s+/) ?? []
+
+  it('AC-4: 新基准工作区打开即高亮均衡搜索并展示灵敏 (推荐) 与跟随档位推荐', () => {
+    render(<BasicAIEngineTab workspace={makeVideoWorkspace() as any} />)
+    expect(cardClasses(/均衡搜索/)).toContain('border-primary')
+    expect(screen.getByText('跟随档位推荐')).toBeInTheDocument()
+    // 高级参数面板默认收起，摘要行为插值整串「抓图 N 张 · 灵敏 · 台词 Ns」，需用正则匹配
+    expect(screen.getAllByText(/灵敏/).length).toBeGreaterThan(0)
+    expect(screen.queryByText('已自定义')).not.toBeInTheDocument()
+  })
+
+  it('AC-5: 单改敏锐度为 high 立即落 custom，重挂载零回弹', () => {
+    const workspace = makeVideoWorkspace({ videoCutSensitivity: 'high' })
+    const first = render(<BasicAIEngineTab workspace={workspace as any} />)
+    expect(screen.getAllByText('已自定义').length).toBeGreaterThan(0)
+    expect(cardClasses(/均衡搜索/)).not.toContain('border-primary')
+    first.unmount()
+    render(<BasicAIEngineTab workspace={workspace as any} />)
+    expect(screen.getAllByText('已自定义').length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/极高/).length).toBeGreaterThan(0)
+  })
+
+  it('AC-9: 点非基线深度寻帧后卡片保持高亮不退化 custom', async () => {
+    render(<BasicAIEngineTab workspace={makeVideoWorkspace() as any} />)
+    fireEvent.click(screen.getByText(/深度寻帧/))
+    expect(cardClasses(/深度寻帧/)).toContain('border-amber-500')
+    expect(screen.queryByText('已自定义')).not.toBeInTheDocument()
+    // handleParamChange 走 550ms 防抖通道，IPC 断言须等异步落地
+    await waitFor(() => {
+      expect(mockApplyMutation).toHaveBeenCalledWith(
+        12,
+        expect.objectContaining({
+          overridePatch: {
+            videoQuotaMax: 150,
+            videoCutSensitivity: 'high',
+            videoSoftTokenBudget: 140,
+            videoAsrDurationSec: 120
+          }
+        })
+      )
+    })
   })
 
   it('ASR 级联关闭：顶部汇总区不重复罗列双时长提示，语音听写卡片内恰好渲染 1 条', () => {
