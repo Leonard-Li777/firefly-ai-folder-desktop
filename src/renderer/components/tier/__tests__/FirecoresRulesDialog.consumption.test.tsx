@@ -112,14 +112,13 @@ describe('FirecoresRulesDialog - 收支流水 Tab', () => {
       }
     ]
 
-    let container!: HTMLElement
     await act(async () => {
-      ;({ container } = render(
-        <FirecoresRulesDialog open onOpenChange={vi.fn()} defaultTab="consumption" />
-      ))
+      render(<FirecoresRulesDialog open onOpenChange={vi.fn()} defaultTab="consumption" />)
     })
 
-    const text = container.textContent || ''
+    // Dialog 走 Radix 的 Portal 渲染到 document.body，render() 返回的 container 永远是空节点，
+    // 因此断言必须读取 document.body 而不是 container（否则 textContent 恒为 ''、假红）。
+    const text = document.body.textContent || ''
     expect(text).toContain('管理员调整套餐为免费版')
     expect(text).toContain('Pro 专业版 → 免费版')
     expect(text).toContain('档位/权益变更')
@@ -160,19 +159,22 @@ describe('FirecoresRulesDialog - 收支流水 Tab', () => {
           operation_kind: 'grant_subscription',
           before_tier: 'free',
           after_tier: 'pro',
-          income_operation: { type: 'upgrade', tier: 'pro', plan: 'lifetime', period_unit: 'lifetime' }
+          income_operation: {
+            type: 'upgrade',
+            tier: 'pro',
+            plan: 'lifetime',
+            period_unit: 'lifetime'
+          }
         }
       }
     ]
 
-    let container!: HTMLElement
     await act(async () => {
-      ;({ container } = render(
-        <FirecoresRulesDialog open onOpenChange={vi.fn()} defaultTab="consumption" />
-      ))
+      render(<FirecoresRulesDialog open onOpenChange={vi.fn()} defaultTab="consumption" />)
     })
 
-    const text = container.textContent || ''
+    // 同上：Portal 内容在 document.body，断言与选择器都以 body 为根
+    const text = document.body.textContent || ''
     expect(text).toContain('管理员调整套餐与萤火')
     expect(text).toContain('Pro 专业版 → 免费版')
     expect(text).toContain('-500 萤火')
@@ -182,7 +184,7 @@ describe('FirecoresRulesDialog - 收支流水 Tab', () => {
     expect(text).toContain('终身')
     expect(text).not.toContain('月付')
 
-    const negSpan = Array.from(container.querySelectorAll('span')).find(el =>
+    const negSpan = Array.from(document.body.querySelectorAll('span')).find(el =>
       el.textContent?.includes('-500 萤火')
     )
     expect(negSpan?.className).toContain('text-red-500')
