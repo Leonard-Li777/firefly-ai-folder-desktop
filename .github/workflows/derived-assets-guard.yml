@@ -1,0 +1,98 @@
+name: derived-assets-guard
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: '要校验的根仓分支（默认 release，可选 master）'
+        required: false
+        type: choice
+        default: 'release'
+        options:
+          - 'release'
+          - 'master'
+  push:
+    branches:
+      - release
+
+permissions:
+  contents: read
+
+jobs:
+  ssot-derived-lock:
+    name: 受控资源派生守卫与 8 仓 Gitlink 拓扑校验 (Public Runner)
+    runs-on: ubuntu-latest
+    steps:
+      - name: 校验专用跨仓只读 PAT 非空
+        shell: bash
+        env:
+          PAT: ${{ secrets.PRO_SUBMODULE_TOKEN }}
+        run: |
+          if [ -z "$PAT" ]; then
+            echo "::error::缺失 PRO_SUBMODULE_TOKEN，无法拉取私有根仓及子模块！"
+            exit 1
+          fi
+
+      - name: 检出私有根仓（先跳过子模块以配置 SSH->HTTPS insteadOf）
+        uses: actions/checkout@v4
+        with:
+          repository: Leonard-Li777/firefly-ai-folder
+          ref: ${{ github.event.inputs.ref || 'release' }}
+          token: ${{ secrets.PRO_SUBMODULE_TOKEN }}
+          submodules: false
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: 配置跨仓私有子模块凭据并递归初始化
+        shell: bash
+        env:
+          PAT: ${{ secrets.PRO_SUBMODULE_TOKEN }}
+        run: |
+          git config --global --add url."https://x-access-token:${PAT}@github.com/".insteadOf "git@github.com:"
+          git config --global --add url."https://x-access-token:${PAT}@github.com/".insteadOf "ssh://git@github.com/"
+          git config --global --add url."https://x-access-token:${PAT}@github.com/".insteadOf "https://github.com/"
+          git submodule update --init --recursive
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.15.0'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.26.0
+      - name: 安装依赖
+        run: pnpm install --frozen-lockfile
+      - name: 拉取 CI 只读语义包与词库标识并注入解密配置
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.PRO_SUBMODULE_TOKEN }}
+          ENV_BASE_B64: ${{ secrets.ENV_BASE }}
+        run: |
+          if [ -n "$ENV_BASE_B64" ] && [ ! -f ".env" ]; then
+            echo "$ENV_BASE_B64" | base64 --decode > .env
+          fi
+          if [ ! -f "apps/desktop/build/extraResources/semantic/semantic.pack" ]; then
+            mkdir -p apps/desktop/build/extraResources/semantic
+            gh release download ci-resources \
+              --repo "Leonard-Li777/firefly-ai-folder" \
+              --pattern "semantic.pack" \
+              --dir apps/desktop/build/extraResources/semantic \
+              --clobber
+            ls -lh apps/desktop/build/extraResources/semantic/semantic.pack
+          fi
+          if [ ! -f "apps/desktop/build/presetResources/taxonomy/builtin-tag-identity.json" ]; then
+            mkdir -p apps/desktop/build/presetResources/taxonomy
+            gh release download ci-resources \
+              --repo "Leonard-Li777/firefly-ai-folder" \
+              --pattern "builtin-tag-identity.json" \
+              --pattern "historical-tag-code-map.json" \
+              --dir apps/desktop/build/presetResources/taxonomy \
+              --clobber
+            ls -lh apps/desktop/build/presetResources/taxonomy/
+          fi
+      - name: 重跑受控概念生成器并断言零漂移
+        run: node scripts/taxonomy/verify-derived-assets.js
+      - name: 重跑 C 轨生成器并断言零漂移（模板/维度配置/10 语/语言规则）
+        run: node scripts/verify-c-track-derivation.js
+      - name: release 分支执行 8 仓 Gitlink 四重拓扑门禁
+        if: (github.event.inputs.ref || 'release') == 'release'
+        run: node scripts/release-sync.js verify-links --target=release
