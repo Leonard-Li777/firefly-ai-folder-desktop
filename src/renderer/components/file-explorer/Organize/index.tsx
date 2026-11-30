@@ -774,9 +774,7 @@ export const Organize: React.FC = () => {
                 {/* 划过光线动画层 */}
                 <span className="btn-shimmer-effect" />
                 <MaterialIcon icon="save" className="text-sm relative z-10 shrink-0" />
-                <span className="relative z-10 truncate">
-                  {t('保存虚拟目录，支持后续继续整理和增量整理')}
-                </span>
+                <span className="relative z-10 truncate">{t('保存虚拟目录')}</span>
               </Button>
             )}
           </div>

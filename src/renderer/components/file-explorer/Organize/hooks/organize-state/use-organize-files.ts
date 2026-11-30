@@ -37,6 +37,7 @@ export function useOrganizeFiles({ currentVDir }: UseOrganizeFilesParams) {
   const [regenerateFiles, setRegenerateFiles] = useState<Array<{
     id: number
     name: string
+    path?: string
   }> | null>(null)
 
   // 解析从已分析页面传过来的勾选文件ID列表
@@ -147,10 +148,21 @@ export function useOrganizeFiles({ currentVDir }: UseOrganizeFilesParams) {
         const filePath = normalizePath(f.path ?? (f as any).originalPath)
         return !!filePath && selectPaths.has(filePath)
       })
-    } else if (vdIdParam && action === 'regenerate' && regenerateFiles) {
-      // 2. 如果是重新生成虚拟目录
+    } else if (vdIdParam && action === 'regenerate') {
+      // 2. 如果是重新生成虚拟目录：等待 listFiles 加载完成前返回空，避免闪现工作区全量文件
+      if (!regenerateFiles) {
+        return []
+      }
       const regenIds = new Set(regenerateFiles.map(rf => String(rf.id)))
-      baseFiles = baseFiles.filter(f => regenIds.has(String(f.id)))
+      const normalizePath = (p?: string) =>
+        p ? p.replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase() : ''
+      const regenPaths = new Set(regenerateFiles.map(rf => normalizePath(rf.path)).filter(Boolean))
+      baseFiles = baseFiles.filter(f => {
+        const rawId = f.id ?? (f as any).fileId ?? (f as any).file_id
+        if (rawId != null && regenIds.has(String(rawId))) return true
+        const filePath = normalizePath(f.path ?? (f as any).originalPath)
+        return !!filePath && regenPaths.has(filePath)
+      })
     }
 
     // 仅在已有草稿恢复 (currentVDir.id > 0) 或增量整理 (incremental-organize) 的初始入场阶段过滤历史已归类文件。

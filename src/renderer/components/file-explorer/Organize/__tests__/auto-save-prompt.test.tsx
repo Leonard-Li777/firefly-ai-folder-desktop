@@ -211,7 +211,7 @@ describe('Organize 自动保存文案提示测试', () => {
 
     render(<Organize />)
     expect(screen.getByText('本页面自动保存草稿')).toBeInTheDocument()
-    expect(screen.getByText('保存虚拟目录，支持后续继续整理和增量整理')).toBeInTheDocument()
+    expect(screen.getByText('保存虚拟目录')).toBeInTheDocument()
   })
 
   it('done 阶段已保存虚拟目录时应展示切换虚拟目录查看结果的引导链接', () => {
@@ -251,6 +251,6 @@ describe('Organize 自动保存文案提示测试', () => {
     render(<Organize />)
     expect(screen.getByText('本页面自动保存，你可随时切换虚拟目录页面查看结果')).toBeInTheDocument()
     expect(screen.queryByText('本页面自动保存草稿')).not.toBeInTheDocument()
-    expect(screen.queryByText('保存虚拟目录，支持后续继续整理和增量整理')).not.toBeInTheDocument()
+    expect(screen.queryByText('保存虚拟目录')).not.toBeInTheDocument()
   })
 })
