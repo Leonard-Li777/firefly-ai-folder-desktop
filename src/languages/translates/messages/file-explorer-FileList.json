@@ -9,9 +9,7 @@
     "de-DE": "Derzeit sind keine Dateien zum Anzeigen vorhanden. Haben Sie die Dateieinschlussregeln falsch eingestellt?",
     "fr-FR": "Il n'y a actuellement aucun fichier à afficher. Avez-vous mal défini les règles d'inclusion de fichiers ?",
     "ko-KR": "현재 표시할 파일이 없습니다. 파일 포함 규칙을 잘못 설정하셨나요?",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/index.tsx(6691-6719)"
-    ],
+    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(6251-6279)"],
     "$id": 31896
   },
   "当前工作目录已启用文件包含白名单，非白名单内的文件已被自动隐藏。": {
@@ -24,9 +22,7 @@
     "de-DE": "Die Whitelist zum Einschließen von Dateien wurde im aktuellen Arbeitsverzeichnis aktiviert und Dateien, die nicht in der Whitelist enthalten sind, wurden automatisch ausgeblendet.",
     "fr-FR": "La liste blanche d'inclusion de fichiers a été activée dans le répertoire de travail actuel et les fichiers ne figurant pas dans la liste blanche ont été automatiquement masqués.",
     "ko-KR": "현재 작업 디렉터리에서 파일 포함 화이트리스트가 활성화되었으며 화이트리스트에 없는 파일은 자동으로 숨겨졌습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/index.tsx(6747-6783)"
-    ],
+    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(6307-6343)"],
     "$id": 31897
   },
   "立即查看文件准入与包含排除配置": {
@@ -39,9 +35,7 @@
     "de-DE": "Sehen Sie sich jetzt die Dateizulassungs-, Einschluss- und Ausschlusskonfigurationen an",
     "fr-FR": "Afficher les configurations d'admission et d'inclusion et d'exclusion de fichiers maintenant",
     "ko-KR": "지금 파일 허용, 포함 및 제외 구성 보기",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/index.tsx(7121-7140)"
-    ],
+    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(6681-6700)"],
     "$id": 31898
   },
   "目录为空": {
@@ -55,7 +49,7 @@
     "fr-FR": "Le répertoire est vide",
     "ko-KR": "디렉터리가 비어 있습니다",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/index.tsx(7258-7266)",
+      "src/renderer/components/file-explorer/FileList/index.tsx(6818-6826)",
       "src/renderer/components/file-explorer/FileList/components/FileListTableView.tsx(3028-3036)"
     ],
     "$id": 8509
@@ -71,8 +65,8 @@
     "fr-FR": "Chercher...",
     "ko-KR": "검색...",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/index.tsx(15124-15135)",
-      "src/renderer/components/file-explorer/FileList/index.tsx(19426-19437)"
+      "src/renderer/components/file-explorer/FileList/index.tsx(14684-14695)",
+      "src/renderer/components/file-explorer/FileList/index.tsx(17748-17759)"
     ],
     "$id": 20123
   },
@@ -86,9 +80,7 @@
     "de-DE": "Dateien werden geladen...",
     "fr-FR": "Chargement des fichiers...",
     "ko-KR": "파일 로드 중...",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/index.tsx(15139-15152)"
-    ],
+    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(14699-14712)"],
     "$id": 22204
   },
   "正在检索文件名、标签与深度多模态语义内容...": {
@@ -102,8 +94,8 @@
     "fr-FR": "Récupération de noms de fichiers, de balises et de contenu sémantique multimodal approfondi...",
     "ko-KR": "파일 이름, 태그 및 깊은 다중 모드 의미 콘텐츠 검색 중...",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/index.tsx(15234-15261)",
-      "src/renderer/components/file-explorer/FileList/index.tsx(19469-19496)"
+      "src/renderer/components/file-explorer/FileList/index.tsx(14794-14821)",
+      "src/renderer/components/file-explorer/FileList/index.tsx(17791-17818)"
     ],
     "$id": 22205
   },
@@ -117,9 +109,7 @@
     "de-DE": "Verzeichnisinhalte und Dateimetadaten werden gelesen...",
     "fr-FR": "Lecture du contenu du répertoire et des métadonnées des fichiers...",
     "ko-KR": "디렉터리 내용 및 파일 메타데이터를 읽는 중...",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/index.tsx(15279-15300)"
-    ],
+    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(14839-14860)"],
     "$id": 22206
   },
   "没有找到匹配的文件": {
@@ -132,9 +122,7 @@
     "de-DE": "Keine passende Datei gefunden",
     "fr-FR": "Aucun fichier correspondant trouvé",
     "ko-KR": "일치하는 파일을 찾을 수 없습니다",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/index.tsx(19659-19672)"
-    ],
+    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(17981-17994)"],
     "$id": 20124
   },
   "未检索到符合条件的文件，请尝试更换关键词": {
@@ -147,9 +135,7 @@
     "de-DE": "Es wurden keine passenden Dokumente gefunden. Versuchen Sie bitte, die Schlüsselwörter zu ändern",
     "fr-FR": "Aucun document correspondant n'a été récupéré, veuillez essayer de modifier les mots-clés",
     "ko-KR": "일치하는 문서가 검색되지 않았습니다. 키워드를 변경해 보세요.",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/index.tsx(19702-19726)"
-    ],
+    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(18024-18048)"],
     "$id": 22207
   },
   "正在准备搜索列表...": {
@@ -162,9 +148,7 @@
     "de-DE": "Suchliste wird vorbereitet...",
     "fr-FR": "Préparation de la liste de recherche...",
     "ko-KR": "검색 목록 준비 중...",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/index.tsx(19805-19820)"
-    ],
+    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(18127-18142)"],
     "$id": 22208
   },
   "正在准备列表...": {
@@ -178,8 +162,8 @@
     "fr-FR": "Préparation de la liste...",
     "ko-KR": "목록 준비 중...",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/index.tsx(22125-22138)",
-      "src/renderer/components/file-explorer/FileList/index.tsx(23929-23942)"
+      "src/renderer/components/file-explorer/FileList/index.tsx(20447-20460)",
+      "src/renderer/components/file-explorer/FileList/index.tsx(21594-21607)"
     ],
     "$id": 8510
   },
@@ -193,9 +177,7 @@
     "de-DE": "Vorbereitung auf den Wasserfallfluss...",
     "fr-FR": "Préparation à l'écoulement en cascade...",
     "ko-KR": "폭포수 흐름 준비 중...",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/index.tsx(25475-25489)"
-    ],
+    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(23140-23154)"],
     "$id": 31899
   },
   "未知文件": {
@@ -209,7 +191,7 @@
     "fr-FR": "Fichier inconnu",
     "ko-KR": "알 수 없는 파일",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/index.tsx(27190-27198)",
+      "src/renderer/components/file-explorer/FileList/index.tsx(24855-24863)",
       "src/renderer/components/file-explorer/FileList/components/GridCell.tsx(27736-27744)",
       "src/renderer/components/file-explorer/FileList/components/VirtualRowRenderer.tsx(31753-31761)"
     ],
@@ -226,8 +208,8 @@
     "fr-FR": "Préparation de la grille...",
     "ko-KR": "그리드 준비 중...",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/index.tsx(31086-31099)",
-      "src/renderer/components/file-explorer/FileList/index.tsx(32427-32440)"
+      "src/renderer/components/file-explorer/FileList/index.tsx(28751-28764)",
+      "src/renderer/components/file-explorer/FileList/index.tsx(30092-30105)"
     ],
     "$id": 8512
   },
@@ -241,9 +223,7 @@
     "de-DE": "Kleinste Einheit",
     "fr-FR": "La plus petite unité",
     "ko-KR": "가장 작은 단위",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/utils.ts(1537-1545)"
-    ],
+    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(1537-1545)"],
     "$id": 8513
   },
   "系统/配置": {
@@ -256,9 +236,7 @@
     "de-DE": "System/Konfiguration",
     "fr-FR": "Système/Configuration",
     "ko-KR": "시스템/구성",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/utils.ts(1641-1650)"
-    ],
+    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(1641-1650)"],
     "$id": 8514
   },
   "软件应用": {
@@ -271,9 +249,7 @@
     "de-DE": "Softwareanwendung",
     "fr-FR": "Logiciel",
     "ko-KR": "소프트웨어 응용",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/utils.ts(1690-1698)"
-    ],
+    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(1690-1698)"],
     "$id": 8515
   },
   "缓存/LFS": {
@@ -286,9 +262,7 @@
     "de-DE": "Cache/LFS",
     "fr-FR": "Cache/LFS",
     "ko-KR": "캐시/LFS",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/utils.ts(1739-1749)"
-    ],
+    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(1739-1749)"],
     "$id": 8516
   },
   "虚拟环境": {
@@ -301,9 +275,7 @@
     "de-DE": "Virtuelle Umgebung",
     "fr-FR": "Environnement virtuel",
     "ko-KR": "가상 환경",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/utils.ts(1792-1800)"
-    ],
+    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(1792-1800)"],
     "$id": 8517
   },
   "设计工程": {
@@ -316,9 +288,7 @@
     "de-DE": "Konstruktionstechnik",
     "fr-FR": "Ingénierie de conception",
     "ko-KR": "디자인 엔지니어링",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/utils.ts(1842-1850)"
-    ],
+    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(1842-1850)"],
     "$id": 8518
   },
   "游戏/MOD": {
@@ -331,9 +301,7 @@
     "de-DE": "Spiele/MODs",
     "fr-FR": "Jeux/MOD",
     "ko-KR": "게임/MOD",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/utils.ts(1890-1900)"
-    ],
+    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(1890-1900)"],
     "$id": 8519
   },
   "数据集/模型": {
@@ -346,9 +314,7 @@
     "de-DE": "Datensatz/Modell",
     "fr-FR": "Ensemble de données/Modèle",
     "ko-KR": "데이터세트/모델",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/utils.ts(1941-1951)"
-    ],
+    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(1941-1951)"],
     "$id": 8520
   },
   "音频专辑": {
@@ -361,9 +327,7 @@
     "de-DE": "Audioalbum",
     "fr-FR": "Album audio",
     "ko-KR": "오디오 앨범",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/utils.ts(1984-1992)"
-    ],
+    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(1984-1992)"],
     "$id": 8521
   },
   "文件系列": {
@@ -376,9 +340,7 @@
     "de-DE": "Dokumentenreihe",
     "fr-FR": "Série de documents",
     "ko-KR": "문서 시리즈",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/utils.ts(2026-2034)"
-    ],
+    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(2026-2034)"],
     "$id": 8522
   },
   "工程项目": {
@@ -391,9 +353,7 @@
     "de-DE": "Ingenieurprojekte",
     "fr-FR": "Projets d'ingénierie",
     "ko-KR": "엔지니어링 프로젝트",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/utils.ts(2095-2103)"
-    ],
+    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(2095-2103)"],
     "$id": 8523
   },
   "置信度": {
@@ -406,10 +366,323 @@
     "de-DE": "Vertrauen",
     "fr-FR": "Confiance",
     "ko-KR": "신뢰",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/utils.ts(7073-7080)"
-    ],
+    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(7073-7080)"],
     "$id": 8524
+  },
+  "未能确定待整理文件，请重新选择后再试": {
+    "en-US": "Unable to determine the files to be sorted, please select again and try again.",
+    "es-ES": "No se pueden determinar los archivos que se van a ordenar. Seleccione nuevamente e inténtelo nuevamente.",
+    "ar-EG": "غير قادر على تحديد الملفات التي سيتم فرزها، يرجى التحديد مرة أخرى والمحاولة مرة أخرى.",
+    "pt-PT": "Não foi possível determinar os arquivos a serem classificados. Selecione novamente e tente novamente.",
+    "ru-RU": "Не удалось определить файлы для сортировки. Выберите еще раз и повторите попытку.",
+    "ja-JP": "並べ替えるファイルを決定できません。もう一度選択してもう一度お試しください。",
+    "de-DE": "Die zu sortierenden Dateien konnten nicht ermittelt werden. Bitte wählen Sie sie erneut aus und versuchen Sie es erneut.",
+    "fr-FR": "Impossible de déterminer les fichiers à trier, veuillez les sélectionner à nouveau et réessayer.",
+    "ko-KR": "정렬할 파일을 결정할 수 없습니다. 다시 선택하고 다시 시도하십시오.",
+    "$files": ["src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(3454-3476)"],
+    "$id": 22248
+  },
+  "已排除 {count} 个不可整理的选中项（未分析、已失效或目录）": {
+    "en-US": "{count} unorganized selections (unanalyzed, expired, or directories) excluded",
+    "es-ES": "{count} selecciones no organizadas (no analizadas, caducadas o directorios) excluidas",
+    "ar-EG": "{count} تم استبعاد التحديدات غير المنظمة (غير المحللة أو منتهية الصلاحية أو الدلائل).",
+    "pt-PT": "{count} seleções não organizadas (não analisadas, expiradas ou diretórios) excluídas",
+    "ru-RU": "{count} неорганизованные выборки (непроанализированные, просроченные или каталоги) исключены",
+    "ja-JP": "{count} 未整理の選択（未分析、期限切れ、またはディレクトリ）は除外されます",
+    "de-DE": "{count} unorganisierte Auswahlen (nicht analysiert, abgelaufen oder Verzeichnisse) ausgeschlossen",
+    "fr-FR": "{count} sélections non organisées (non analysées, expirées ou répertoires) exclues",
+    "ko-KR": "{count} 정리되지 않은 선택 항목(분석되지 않음, 만료됨 또는 디렉터리) 제외",
+    "$files": ["src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(3564-3601)"],
+    "$id": 22249
+  },
+  "批量重新分析": {
+    "en-US": "Batch reanalysis",
+    "es-ES": "Reanálisis por lotes",
+    "ar-EG": "إعادة تحليل الدفعة",
+    "pt-PT": "Reanálise de lote",
+    "ru-RU": "Пакетный повторный анализ",
+    "ja-JP": "バッチ再分析",
+    "de-DE": "Batch-Reanalyse",
+    "fr-FR": "Réanalyse par lots",
+    "ko-KR": "배치 재분석",
+    "$files": ["src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(5188-5198)"],
+    "$id": 22250
+  },
+  "批量更名": {
+    "en-US": "Batch name change",
+    "es-ES": "Cambio de nombre de lote",
+    "ar-EG": "تغيير اسم الدفعة",
+    "pt-PT": "Alteração do nome do lote",
+    "ru-RU": "Изменение имени пакета",
+    "ja-JP": "バッチ名の変更",
+    "de-DE": "Änderung des Chargennamens",
+    "fr-FR": "Changement de nom de lot",
+    "ko-KR": "배치 이름 변경",
+    "$files": ["src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(5473-5481)"],
+    "$id": 22251
+  },
+  "批量标签": {
+    "en-US": "Bulk label",
+    "es-ES": "Etiqueta a granel",
+    "ar-EG": "التسمية السائبة",
+    "pt-PT": "Etiqueta em massa",
+    "ru-RU": "Массовая этикетка",
+    "ja-JP": "バルクラベル",
+    "de-DE": "Massenetikett",
+    "fr-FR": "Étiquette en vrac",
+    "ko-KR": "대량 라벨",
+    "$files": ["src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(5667-5675)"],
+    "$id": 22252
+  },
+  "批量整理": {
+    "en-US": "Batch Organization",
+    "es-ES": "Clasificación por lotes",
+    "ar-EG": "فرز الدفعة",
+    "pt-PT": "Classificação de lote",
+    "ru-RU": "Пакетная сортировка",
+    "ja-JP": "バッチソート",
+    "de-DE": "Stapelsortierung",
+    "fr-FR": "Tri par lots",
+    "ko-KR": "일괄 정렬",
+    "$files": ["src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(5838-5846)"],
+    "$id": 22253
+  },
+  "预览": {
+    "en-US": "Preview",
+    "es-ES": "Avance",
+    "ar-EG": "معاينة",
+    "pt-PT": "Visualização",
+    "ru-RU": "Предварительный просмотр",
+    "ja-JP": "プレビュー",
+    "de-DE": "Vorschau",
+    "fr-FR": "Aperçu",
+    "ko-KR": "시사",
+    "$files": ["src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(7017-7023)"],
+    "$id": 8535
+  },
+  "用默认程序打开": {
+    "en-US": "Open with default program",
+    "es-ES": "Abrir con el programa predeterminado",
+    "ar-EG": "فتح مع البرنامج الافتراضي",
+    "pt-PT": "Abrir com programa padrão",
+    "ru-RU": "Открыть программой по умолчанию",
+    "ja-JP": "デフォルトのプログラムで開く",
+    "de-DE": "Mit Standardprogramm öffnen",
+    "fr-FR": "Ouvrir avec le programme par défaut",
+    "ko-KR": "기본 프로그램으로 열기",
+    "$files": ["src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(7553-7564)"],
+    "$id": 8536
+  },
+  "打开文件失败": {
+    "en-US": "Failed to open file",
+    "es-ES": "No se pudo abrir el archivo",
+    "ar-EG": "فشل في فتح الملف",
+    "pt-PT": "Falha ao abrir o arquivo",
+    "ru-RU": "Не удалось открыть файл",
+    "ja-JP": "ファイルを開けませんでした",
+    "de-DE": "Datei konnte nicht geöffnet werden",
+    "fr-FR": "Échec de l'ouverture du fichier",
+    "ko-KR": "파일을 열지 못했습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(7843-7853)",
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(8762-8772)",
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(5058-5068)",
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(9580-9590)"
+    ],
+    "$id": 8537
+  },
+  "在外部应用中精准定位打开": {
+    "en-US": "Accurately locate and open in external applications",
+    "es-ES": "Localizar y abrir con precisión en aplicaciones externas",
+    "ar-EG": "تحديد بدقة وفتح في التطبيقات الخارجية",
+    "pt-PT": "Localizar e Abrir com precisão em aplicações externas",
+    "ru-RU": "Точное определение местоположения и открытие во внешних приложениях",
+    "ja-JP": "外部アプリケーションで正確に検索して開く",
+    "de-DE": "Genaues Auffinden und Öffnen in externen Anwendungen",
+    "fr-FR": "Localiser et ouvrir avec précision dans des applications externes",
+    "ko-KR": "외부 응용 프로그램에서 정확하게 찾아 열기",
+    "$files": ["src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(7957-7973)"],
+    "$id": 21985
+  },
+  "未检测到支持精准定位的外部应用，已按默认方式打开": {
+    "en-US": "No external application that supports precise positioning has been detected, and it has been opened in the default way",
+    "es-ES": "No se ha detectado ninguna aplicación externa que admita un posicionamiento preciso y se ha abierto de la forma predeterminada.",
+    "ar-EG": "لم يتم الكشف عن أي تطبيق خارجي يدعم تحديد المواقع بدقة ، وتم فتحه بالطريقة الافتراضية",
+    "pt-PT": "Nenhuma aplicação externa que suporte um posicionamento preciso foi detectada e foi aberta da forma predefinida",
+    "ru-RU": "Не обнаружено внешнего приложения, поддерживающего точное позиционирование, и оно было открыто способом, используемым по умолчанию",
+    "ja-JP": "正確な位置決めをサポートする外部アプリケーションは検出されておらず、デフォルトの方法で開かれています",
+    "de-DE": "Es wurde keine externe Anwendung erkannt, die eine präzise Positionierung unterstützt, und sie wurde standardmäßig geöffnet",
+    "fr-FR": "Aucune application externe prenant en charge un positionnement précis n'a été détectée et elle a été ouverte de la manière par défaut",
+    "ko-KR": "정확한 위치를 지원하는 외부 응용 프로그램이 검색되지 않았으며 기본 방식으로 열렸습니다",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(8567-8595)",
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(4911-4939)",
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(9431-9459)"
+    ],
+    "$id": 21986
+  },
+  "复制文件路径": {
+    "en-US": "Copy file path",
+    "es-ES": "Copiar ruta del archivo",
+    "ar-EG": "نسخ مسار الملف",
+    "pt-PT": "Copiar caminho do arquivo",
+    "ru-RU": "Скопировать путь к файлу",
+    "ja-JP": "ファイルパスをコピーする",
+    "de-DE": "Dateipfad kopieren",
+    "fr-FR": "Copier le chemin du fichier",
+    "ko-KR": "파일 경로 복사",
+    "$files": ["src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(8892-8902)"],
+    "$id": 8538
+  },
+  "已复制到剪贴板": {
+    "en-US": "Copied to clipboard",
+    "es-ES": "Copiado al portapapeles",
+    "ar-EG": "تم النسخ إلى الحافظة",
+    "pt-PT": "Copiado para a área de transferência",
+    "ru-RU": "Скопировано в буфер обмена",
+    "ja-JP": "クリップボードにコピーされました",
+    "de-DE": "In die Zwischenablage kopiert",
+    "fr-FR": "Copié dans le presse-papiers",
+    "ko-KR": "클립보드에 복사됨",
+    "$files": ["src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(9464-9475)"],
+    "$id": 8539
+  },
+  "复制失败": {
+    "en-US": "Copy failed",
+    "es-ES": "Copia fallida",
+    "ar-EG": "فشل النسخ",
+    "pt-PT": "Falha na cópia",
+    "ru-RU": "Не удалось скопировать",
+    "ja-JP": "コピーに失敗しました",
+    "de-DE": "Das Kopieren ist fehlgeschlagen",
+    "fr-FR": "Échec de la copie",
+    "ko-KR": "복사 실패",
+    "$files": ["src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(9600-9608)"],
+    "$id": 8540
+  },
+  "重新分析": {
+    "en-US": "Re-analyze",
+    "es-ES": "Reanalizar",
+    "ar-EG": "إعادة التحليل",
+    "pt-PT": "Reanalisar",
+    "ru-RU": "Повторный анализ",
+    "ja-JP": "再分析",
+    "de-DE": "Erneut analysieren",
+    "fr-FR": "Réanalyser",
+    "ko-KR": "재분석",
+    "$files": ["src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(9690-9698)"],
+    "$id": 8541
+  },
+  "操作失败": {
+    "en-US": "Operation failed",
+    "es-ES": "Operación fallida",
+    "ar-EG": "فشلت العملية",
+    "pt-PT": "Falha na operação",
+    "ru-RU": "Операция не удалась",
+    "ja-JP": "操作が失敗しました",
+    "de-DE": "Der Vorgang ist fehlgeschlagen",
+    "fr-FR": "L'opération a échoué",
+    "ko-KR": "작업 실패",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(10095-10103)",
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(10587-10595)",
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(12200-12208)"
+    ],
+    "$id": 8543
+  },
+  "立即分析": {
+    "en-US": "Analyze immediately",
+    "es-ES": "Analizar ahora",
+    "ar-EG": "تحليل فوري",
+    "pt-PT": "Analisar imediatamente",
+    "ru-RU": "Анализировать сейчас",
+    "ja-JP": "すぐに分析",
+    "de-DE": "Jetzt analysieren",
+    "fr-FR": "Analyser immédiatement",
+    "ko-KR": "즉시 분석",
+    "$files": [
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(10179-10187)",
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(34811-34819)"
+    ],
+    "$id": 8544
+  },
+  "从模板改智能文件名": {
+    "en-US": "Change smart file name from template",
+    "es-ES": "Cambiar el nombre del archivo inteligente desde la plantilla",
+    "ar-EG": "تغيير اسم الملف الذكي من القالب",
+    "pt-PT": "Alterar o nome do arquivo inteligente do modelo",
+    "ru-RU": "Изменить имя смарт-файла из шаблона",
+    "ja-JP": "テンプレートからスマートファイル名を変更する",
+    "de-DE": "Ändern Sie den Smart-Dateinamen aus der Vorlage",
+    "fr-FR": "Changer le nom du fichier intelligent à partir du modèle",
+    "ko-KR": "템플릿에서 스마트 파일 이름 변경",
+    "$files": ["src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(10763-10776)"],
+    "$id": 22254
+  },
+  "更改标签": {
+    "en-US": "Change label",
+    "es-ES": "Cambiar etiqueta",
+    "ar-EG": "تغيير التسمية",
+    "pt-PT": "Alterar rótulo",
+    "ru-RU": "Изменить ярлык",
+    "ja-JP": "ラベルを変更する",
+    "de-DE": "Etikett ändern",
+    "fr-FR": "Changer l'étiquette",
+    "ko-KR": "라벨 변경",
+    "$files": ["src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(11041-11049)"],
+    "$id": 22255
+  },
+  "在真实目录中定位": {
+    "en-US": "Locate in real directory",
+    "es-ES": "Ubicar en directorio real",
+    "ar-EG": "تحديد موقع في الدليل الحقيقي",
+    "pt-PT": "Localize no diretório real",
+    "ru-RU": "Найти в реальном каталоге",
+    "ja-JP": "実ディレクトリ内で検索する",
+    "de-DE": "Suchen Sie im echten Verzeichnis",
+    "fr-FR": "Localiser dans un répertoire réel",
+    "ko-KR": "실제 디렉토리에서 찾기",
+    "$files": ["src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(11276-11288)"],
+    "$id": 8545
+  },
+  "打开目录失败": {
+    "en-US": "Failed to open directory",
+    "es-ES": "No se pudo abrir el directorio",
+    "ar-EG": "فشل في فتح الدليل",
+    "pt-PT": "Falha ao abrir o diretório",
+    "ru-RU": "Не удалось открыть каталог",
+    "ja-JP": "ディレクトリを開けませんでした",
+    "de-DE": "Verzeichnis konnte nicht geöffnet werden",
+    "fr-FR": "Échec de l'ouverture du répertoire",
+    "ko-KR": "디렉터리를 열지 못했습니다.",
+    "$files": ["src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(11584-11594)"],
+    "$id": 8546
+  },
+  "在虚拟目录中定位": {
+    "en-US": "Locate in virtual directory",
+    "es-ES": "Ubicar en directorio virtual",
+    "ar-EG": "تحديد موقع في الدليل الظاهري",
+    "pt-PT": "Localize no diretório virtual",
+    "ru-RU": "Найти в виртуальном каталоге",
+    "ja-JP": "仮想ディレクトリ内に配置",
+    "de-DE": "Suchen Sie im virtuellen Verzeichnis",
+    "fr-FR": "Localiser dans le répertoire virtuel",
+    "ko-KR": "가상 디렉터리에서 찾기",
+    "$files": ["src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(11651-11663)"],
+    "$id": 8547
+  },
+  "请先导出虚拟目录（虚拟目录不占硬盘空间）": {
+    "en-US": "Please export the virtual directory first (the virtual directory does not occupy hard disk space)",
+    "es-ES": "Exporte primero el directorio virtual (el directorio virtual no ocupa espacio en el disco duro)",
+    "ar-EG": "الرجاء تصدير الدليل الظاهري أولاً (الدليل الظاهري لا يشغل مساحة على القرص الثابت)",
+    "pt-PT": "Exporte primeiro o diretório virtual (o diretório virtual não ocupa espaço no disco rígido)",
+    "ru-RU": "Сначала экспортируйте виртуальный каталог (виртуальный каталог не занимает место на жестком диске).",
+    "ja-JP": "最初に仮想ディレクトリをエクスポートしてください (仮想ディレクトリはハード ディスク領域を占有しません)",
+    "de-DE": "Bitte exportieren Sie zuerst das virtuelle Verzeichnis (das virtuelle Verzeichnis belegt keinen Festplattenspeicher).",
+    "fr-FR": "Veuillez d'abord exporter le répertoire virtuel (le répertoire virtuel n'occupe pas d'espace sur le disque dur)",
+    "ko-KR": "먼저 가상 디렉터리를 내보내십시오. (가상 디렉터리는 하드 디스크 공간을 차지하지 않습니다.)",
+    "$files": ["src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(12032-12056)"],
+    "$id": 8548
   },
   "我的文件不在列表中？试试修改": {
     "en-US": "My file is not in the list? Try to modify",
@@ -421,9 +694,7 @@
     "de-DE": "Meine Datei ist nicht in der Liste? Versuchen Sie es zu ändern",
     "fr-FR": "Mon fichier n'est pas dans la liste ? Essayez de modifier",
     "ko-KR": "내 파일이 목록에 없나요? 수정해 보세요",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/components/FileAdmissionNoticeBar.tsx(2622-2640)"
-    ],
+    "$files": ["src/renderer/components/file-explorer/FileList/components/FileAdmissionNoticeBar.tsx(2622-2640)"],
     "$id": 32292
   },
   "文件准入与包含规则": {
@@ -436,9 +707,7 @@
     "de-DE": "Dateizugriffs- und Einschlussregeln",
     "fr-FR": "Règles d'accès et d'inclusion aux fichiers",
     "ko-KR": "파일 액세스 및 포함 규칙",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/components/FileAdmissionNoticeBar.tsx(3012-3025)"
-    ],
+    "$files": ["src/renderer/components/file-explorer/FileList/components/FileAdmissionNoticeBar.tsx(3012-3025)"],
     "$id": 32293
   },
   "知道了": {
@@ -451,9 +720,7 @@
     "de-DE": "Wusste",
     "fr-FR": "Savait",
     "ko-KR": "알고 있었다",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/components/FileAdmissionNoticeBar.tsx(3386-3393)"
-    ],
+    "$files": ["src/renderer/components/file-explorer/FileList/components/FileAdmissionNoticeBar.tsx(3386-3393)"],
     "$id": 32294
   },
   "关闭": {
@@ -578,9 +845,7 @@
     "de-DE": "Die ursprüngliche Datei ging auf der Festplatte verloren oder wurde verschoben",
     "fr-FR": "Le fichier original a été perdu ou déplacé sur le disque",
     "ko-KR": "원본 파일이 디스크에서 손실되거나 이동되었습니다",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/components/GridCell.tsx(7722-7740)"
-    ],
+    "$files": ["src/renderer/components/file-explorer/FileList/components/GridCell.tsx(7722-7740)"],
     "$id": 8525
   },
   "打开文件失败: {message}": {
@@ -628,9 +893,7 @@
     "de-DE": "Vektorähnlichkeit",
     "fr-FR": "Similarité vectorielle",
     "ko-KR": "벡터 유사성",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/components/GridCell.tsx(13092-13101)"
-    ],
+    "$files": ["src/renderer/components/file-explorer/FileList/components/GridCell.tsx(13092-13101)"],
     "$id": 21047
   },
   "未知失败原因": {
@@ -643,9 +906,7 @@
     "de-DE": "Unbekannter Fehlergrund",
     "fr-FR": "Raison d'échec inconnue",
     "ko-KR": "알 수 없는 실패 원인",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/components/RowRenderer.tsx(4200-4210)"
-    ],
+    "$files": ["src/renderer/components/file-explorer/FileList/components/RowRenderer.tsx(4200-4210)"],
     "$id": 8528
   },
   "已分析": {
@@ -658,9 +919,7 @@
     "de-DE": "Analysiert\r",
     "fr-FR": "Analysé",
     "ko-KR": "분석 완료",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/components/RowRenderer.tsx(4481-4488)"
-    ],
+    "$files": ["src/renderer/components/file-explorer/FileList/components/RowRenderer.tsx(4481-4488)"],
     "$id": 8529
   },
   "分析队列中": {
@@ -673,9 +932,7 @@
     "de-DE": "In der Analysewarteschlange\r",
     "fr-FR": "En attente d'analyse",
     "ko-KR": "분석 대기열에 있음",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/components/RowRenderer.tsx(4801-4810)"
-    ],
+    "$files": ["src/renderer/components/file-explorer/FileList/components/RowRenderer.tsx(4801-4810)"],
     "$id": 8530
   },
   "分析中": {
@@ -688,9 +945,7 @@
     "de-DE": "Analysieren",
     "fr-FR": "En cours d'analyse",
     "ko-KR": "분석 중",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/components/RowRenderer.tsx(5100-5107)"
-    ],
+    "$files": ["src/renderer/components/file-explorer/FileList/components/RowRenderer.tsx(5100-5107)"],
     "$id": 8531
   },
   "失败": {
@@ -703,9 +958,7 @@
     "de-DE": "Fehlgeschlagen",
     "fr-FR": "Échec",
     "ko-KR": "실패",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/components/RowRenderer.tsx(5364-5370)"
-    ],
+    "$files": ["src/renderer/components/file-explorer/FileList/components/RowRenderer.tsx(5364-5370)"],
     "$id": 8532
   },
   "文件夹": {
@@ -766,45 +1019,8 @@
     "de-DE": "Klicken Sie auf die Sprungachse, um eine Vorschau anzuzeigen, doppelklicken Sie auf den externen Player, um ihn zu öffnen",
     "fr-FR": "Cliquez sur l'axe de saut pour prévisualiser, double-cliquez sur le lecteur externe pour l'ouvrir",
     "ko-KR": "미리 볼 점프 축을 클릭하고 열 외부 플레이어를 두 번 클릭합니다",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(4424-4444)"
-    ],
+    "$files": ["src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(4424-4444)"],
     "$id": 21858
-  },
-  "未检测到支持精准定位的外部应用，已按默认方式打开": {
-    "en-US": "No external application that supports precise positioning has been detected, and it has been opened in the default way",
-    "es-ES": "No se ha detectado ninguna aplicación externa que admita un posicionamiento preciso y se ha abierto de la forma predeterminada.",
-    "ar-EG": "لم يتم الكشف عن أي تطبيق خارجي يدعم تحديد المواقع بدقة ، وتم فتحه بالطريقة الافتراضية",
-    "pt-PT": "Nenhuma aplicação externa que suporte um posicionamento preciso foi detectada e foi aberta da forma predefinida",
-    "ru-RU": "Не обнаружено внешнего приложения, поддерживающего точное позиционирование, и оно было открыто способом, используемым по умолчанию",
-    "ja-JP": "正確な位置決めをサポートする外部アプリケーションは検出されておらず、デフォルトの方法で開かれています",
-    "de-DE": "Es wurde keine externe Anwendung erkannt, die eine präzise Positionierung unterstützt, und sie wurde standardmäßig geöffnet",
-    "fr-FR": "Aucune application externe prenant en charge un positionnement précis n'a été détectée et elle a été ouverte de la manière par défaut",
-    "ko-KR": "정확한 위치를 지원하는 외부 응용 프로그램이 검색되지 않았으며 기본 방식으로 열렸습니다",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(4911-4939)",
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(9431-9459)",
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(8567-8595)"
-    ],
-    "$id": 21986
-  },
-  "打开文件失败": {
-    "en-US": "Failed to open file",
-    "es-ES": "No se pudo abrir el archivo",
-    "ar-EG": "فشل في فتح الملف",
-    "pt-PT": "Falha ao abrir o arquivo",
-    "ru-RU": "Не удалось открыть файл",
-    "ja-JP": "ファイルを開けませんでした",
-    "de-DE": "Datei konnte nicht geöffnet werden",
-    "fr-FR": "Échec de l'ouverture du fichier",
-    "ko-KR": "파일을 열지 못했습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(5058-5068)",
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(9580-9590)",
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(7843-7853)",
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(8762-8772)"
-    ],
-    "$id": 8537
   },
   "单击跳轴试听，双击外部播放器打开": {
     "en-US": "Click the jump axis to listen, double-click the external player to open it",
@@ -816,9 +1032,7 @@
     "de-DE": "Klicken Sie zum Zuhören auf die Sprungachse und doppelklicken Sie auf den externen Player, um ihn zu öffnen",
     "fr-FR": "Cliquez sur l'axe de saut pour écouter, double-cliquez sur le lecteur externe pour l'ouvrir",
     "ko-KR": "점프 축을 클릭하여 듣고, 외부 플레이어를 두 번 클릭하여 엽니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(8791-8811)"
-    ],
+    "$files": ["src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(8791-8811)"],
     "$id": 22002
   },
   "语义召回": {
@@ -863,9 +1077,7 @@
     "de-DE": "Bereits zur Analysewarteschlange hinzugefügt",
     "fr-FR": "Déjà ajouté à la file d'attente d'analyse",
     "ko-KR": "분석 대기열에 이미 추가됨",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(18938-18949)"
-    ],
+    "$files": ["src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(18938-18949)"],
     "$id": 8542
   },
   "已完成前 {done} 快速分析，剩余画面（共 {total}）将在空闲时自动补齐": {
@@ -878,9 +1090,7 @@
     "de-DE": "{done} Schnelle Analyse vor Abschluss, die restlichen Bilder (gesamt {total}) werden im Leerlauf automatisch ausgefüllt",
     "fr-FR": "{done} Analyse rapide avant la fin, les images restantes (total {total}) seront automatiquement remplies lorsqu'elles sont inactives",
     "ko-KR": "{done}완료 전에 빠른 분석,나머지 사진(총{total})은 유휴 상태 일 때 자동으로 채워집니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(24603-24648)"
-    ],
+    "$files": ["src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(24603-24648)"],
     "$id": 32836
   },
   "免费版已分析前 {done} 秒（60%），升级 Pro 自动补齐完整 {total} 秒": {
@@ -893,9 +1103,7 @@
     "de-DE": "Die kostenlose Version hat die ersten {done} Sekunden analysiert (60%), und das Upgrade Pro vervollständigt automatisch die vollständigen {total} Sekunden",
     "fr-FR": "La version gratuite a analysé les {done} premières secondes (60%), et la mise à niveau Pro complétera automatiquement les {total} secondes complètes",
     "ko-KR": "무료 버전은 첫 번째{done}초(60%)를 분석했으며 업그레이드 프로는 자동으로 전체{total}초를 완료합니다",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(24891-24940)"
-    ],
+    "$files": ["src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(24891-24940)"],
     "$id": 32837
   },
   "免费版已分析前 {done}，升级 Pro 自动补齐完整 {total} 全片检索": {
@@ -908,9 +1116,7 @@
     "de-DE": "Die kostenlose Version wurde zuvor analysiert {done}, und der aktualisierte Profi schließt automatisch den vollständigen {total} vollständigen Filmabruf ab",
     "fr-FR": "La version gratuite a été analysée avant {done}, et le Pro mis à niveau terminera automatiquement la récupération complète du film complet {total} ",
     "ko-KR": "무료 버전은{done}전에 분석되었으며 업그레이드 된 프로가 자동으로 전체{total}전체 필름 검색을 완료합니다",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(25163-25208)"
-    ],
+    "$files": ["src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(25163-25208)"],
     "$id": 32838
   },
   "后台空闲时将自动补齐剩余视频画面": {
@@ -923,9 +1129,7 @@
     "de-DE": "Wenn der Hintergrund inaktiv ist, werden die verbleibenden Videobildschirme automatisch ausgefüllt",
     "fr-FR": "Lorsque l'arrière-plan est inactif, les écrans vidéo restants seront automatiquement remplis",
     "ko-KR": "배경이 유휴 상태이면 나머지 비디오 화면이 자동으로 채워집니다",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(27128-27148)"
-    ],
+    "$files": ["src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(27128-27148)"],
     "$id": 32839
   },
   "拼音展开: {cand}": {
@@ -938,9 +1142,7 @@
     "de-DE": "Pinyin-Erweiterung: {cand}",
     "fr-FR": "Développement pinyin: {cand}",
     "ko-KR": "병음 확장:{cand}",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(28172-28188)"
-    ],
+    "$files": ["src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(28172-28188)"],
     "$id": 21866
   },
   "向量语义召回": {
@@ -953,9 +1155,7 @@
     "de-DE": "Vektor semantischer Rückruf",
     "fr-FR": "Rappel sémantique vectoriel",
     "ko-KR": "벡터 시맨틱 리콜",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(28810-28820)"
-    ],
+    "$files": ["src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(28810-28820)"],
     "$id": 21283
   },
   "AI描述": {
@@ -968,9 +1168,7 @@
     "de-DE": "KI-Beschreibung",
     "fr-FR": "Description de l'IA",
     "ko-KR": "AI 설명",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(33966-33974)"
-    ],
+    "$files": ["src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(33966-33974)"],
     "$id": 22003
   },
   "尚未进行 AI 深度分析，命中文件名": {
@@ -983,9 +1181,7 @@
     "de-DE": "AI eingehende Analyse wurde nicht durchgeführt, drücken Sie den Dateinamen",
     "fr-FR": "L'analyse approfondie de l'IA n'a pas été effectuée, appuyez sur le nom du fichier",
     "ko-KR": "인공 지능에 대한 심층 분석이 수행되지 않은,파일 이름을 누르십시오",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(34308-34330)"
-    ],
+    "$files": ["src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(34308-34330)"],
     "$id": 20126
   },
   "已提交": {
@@ -998,26 +1194,8 @@
     "de-DE": "Hochgeladen",
     "fr-FR": "Soumis",
     "ko-KR": "제출",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(34800-34807)"
-    ],
+    "$files": ["src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(34800-34807)"],
     "$id": 21282
-  },
-  "立即分析": {
-    "en-US": "Analyze immediately",
-    "es-ES": "Analizar ahora",
-    "ar-EG": "تحليل فوري",
-    "pt-PT": "Analisar imediatamente",
-    "ru-RU": "Анализировать сейчас",
-    "ja-JP": "すぐに分析",
-    "de-DE": "Jetzt analysieren",
-    "fr-FR": "Analyser immédiatement",
-    "ko-KR": "즉시 분석",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(34811-34819)",
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(10179-10187)"
-    ],
-    "$id": 8544
   },
   "无额外上下文信息": {
     "en-US": "No additional contextual information",
@@ -1029,311 +1207,7 @@
     "de-DE": "Keine zusätzlichen Kontextinformationen",
     "fr-FR": "Aucune information contextuelle supplémentaire",
     "ko-KR": "추가 상황 정보 없음",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(36330-36342)"
-    ],
+    "$files": ["src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(36330-36342)"],
     "$id": 22004
-  },
-  "未能确定待整理文件，请重新选择后再试": {
-    "en-US": "Unable to determine the files to be sorted, please select again and try again.",
-    "es-ES": "No se pueden determinar los archivos que se van a ordenar. Seleccione nuevamente e inténtelo nuevamente.",
-    "ar-EG": "غير قادر على تحديد الملفات التي سيتم فرزها، يرجى التحديد مرة أخرى والمحاولة مرة أخرى.",
-    "pt-PT": "Não foi possível determinar os arquivos a serem classificados. Selecione novamente e tente novamente.",
-    "ru-RU": "Не удалось определить файлы для сортировки. Выберите еще раз и повторите попытку.",
-    "ja-JP": "並べ替えるファイルを決定できません。もう一度選択してもう一度お試しください。",
-    "de-DE": "Die zu sortierenden Dateien konnten nicht ermittelt werden. Bitte wählen Sie sie erneut aus und versuchen Sie es erneut.",
-    "fr-FR": "Impossible de déterminer les fichiers à trier, veuillez les sélectionner à nouveau et réessayer.",
-    "ko-KR": "정렬할 파일을 결정할 수 없습니다. 다시 선택하고 다시 시도하십시오.",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(3454-3476)"
-    ],
-    "$id": 22248
-  },
-  "已排除 {count} 个不可整理的选中项（未分析、已失效或目录）": {
-    "en-US": "{count} unorganized selections (unanalyzed, expired, or directories) excluded",
-    "es-ES": "{count} selecciones no organizadas (no analizadas, caducadas o directorios) excluidas",
-    "ar-EG": "{count} تم استبعاد التحديدات غير المنظمة (غير المحللة أو منتهية الصلاحية أو الدلائل).",
-    "pt-PT": "{count} seleções não organizadas (não analisadas, expiradas ou diretórios) excluídas",
-    "ru-RU": "{count} неорганизованные выборки (непроанализированные, просроченные или каталоги) исключены",
-    "ja-JP": "{count} 未整理の選択（未分析、期限切れ、またはディレクトリ）は除外されます",
-    "de-DE": "{count} unorganisierte Auswahlen (nicht analysiert, abgelaufen oder Verzeichnisse) ausgeschlossen",
-    "fr-FR": "{count} sélections non organisées (non analysées, expirées ou répertoires) exclues",
-    "ko-KR": "{count} 정리되지 않은 선택 항목(분석되지 않음, 만료됨 또는 디렉터리) 제외",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(3564-3601)"
-    ],
-    "$id": 22249
-  },
-  "批量重新分析": {
-    "en-US": "Batch reanalysis",
-    "es-ES": "Reanálisis por lotes",
-    "ar-EG": "إعادة تحليل الدفعة",
-    "pt-PT": "Reanálise de lote",
-    "ru-RU": "Пакетный повторный анализ",
-    "ja-JP": "バッチ再分析",
-    "de-DE": "Batch-Reanalyse",
-    "fr-FR": "Réanalyse par lots",
-    "ko-KR": "배치 재분석",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(5188-5198)"
-    ],
-    "$id": 22250
-  },
-  "批量更名": {
-    "en-US": "Batch name change",
-    "es-ES": "Cambio de nombre de lote",
-    "ar-EG": "تغيير اسم الدفعة",
-    "pt-PT": "Alteração do nome do lote",
-    "ru-RU": "Изменение имени пакета",
-    "ja-JP": "バッチ名の変更",
-    "de-DE": "Änderung des Chargennamens",
-    "fr-FR": "Changement de nom de lot",
-    "ko-KR": "배치 이름 변경",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(5473-5481)"
-    ],
-    "$id": 22251
-  },
-  "批量标签": {
-    "en-US": "Bulk label",
-    "es-ES": "Etiqueta a granel",
-    "ar-EG": "التسمية السائبة",
-    "pt-PT": "Etiqueta em massa",
-    "ru-RU": "Массовая этикетка",
-    "ja-JP": "バルクラベル",
-    "de-DE": "Massenetikett",
-    "fr-FR": "Étiquette en vrac",
-    "ko-KR": "대량 라벨",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(5667-5675)"
-    ],
-    "$id": 22252
-  },
-  "批量整理": {
-    "en-US": "Batch Organization",
-    "es-ES": "Clasificación por lotes",
-    "ar-EG": "فرز الدفعة",
-    "pt-PT": "Classificação de lote",
-    "ru-RU": "Пакетная сортировка",
-    "ja-JP": "バッチソート",
-    "de-DE": "Stapelsortierung",
-    "fr-FR": "Tri par lots",
-    "ko-KR": "일괄 정렬",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(5838-5846)"
-    ],
-    "$id": 22253
-  },
-  "预览": {
-    "en-US": "Preview",
-    "es-ES": "Avance",
-    "ar-EG": "معاينة",
-    "pt-PT": "Visualização",
-    "ru-RU": "Предварительный просмотр",
-    "ja-JP": "プレビュー",
-    "de-DE": "Vorschau",
-    "fr-FR": "Aperçu",
-    "ko-KR": "시사",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(7017-7023)"
-    ],
-    "$id": 8535
-  },
-  "用默认程序打开": {
-    "en-US": "Open with default program",
-    "es-ES": "Abrir con el programa predeterminado",
-    "ar-EG": "فتح مع البرنامج الافتراضي",
-    "pt-PT": "Abrir com programa padrão",
-    "ru-RU": "Открыть программой по умолчанию",
-    "ja-JP": "デフォルトのプログラムで開く",
-    "de-DE": "Mit Standardprogramm öffnen",
-    "fr-FR": "Ouvrir avec le programme par défaut",
-    "ko-KR": "기본 프로그램으로 열기",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(7553-7564)"
-    ],
-    "$id": 8536
-  },
-  "在外部应用中精准定位打开": {
-    "en-US": "Accurately locate and open in external applications",
-    "es-ES": "Localizar y abrir con precisión en aplicaciones externas",
-    "ar-EG": "تحديد بدقة وفتح في التطبيقات الخارجية",
-    "pt-PT": "Localizar e Abrir com precisão em aplicações externas",
-    "ru-RU": "Точное определение местоположения и открытие во внешних приложениях",
-    "ja-JP": "外部アプリケーションで正確に検索して開く",
-    "de-DE": "Genaues Auffinden und Öffnen in externen Anwendungen",
-    "fr-FR": "Localiser et ouvrir avec précision dans des applications externes",
-    "ko-KR": "외부 응용 프로그램에서 정확하게 찾아 열기",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(7957-7973)"
-    ],
-    "$id": 21985
-  },
-  "复制文件路径": {
-    "en-US": "Copy file path",
-    "es-ES": "Copiar ruta del archivo",
-    "ar-EG": "نسخ مسار الملف",
-    "pt-PT": "Copiar caminho do arquivo",
-    "ru-RU": "Скопировать путь к файлу",
-    "ja-JP": "ファイルパスをコピーする",
-    "de-DE": "Dateipfad kopieren",
-    "fr-FR": "Copier le chemin du fichier",
-    "ko-KR": "파일 경로 복사",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(8892-8902)"
-    ],
-    "$id": 8538
-  },
-  "已复制到剪贴板": {
-    "en-US": "Copied to clipboard",
-    "es-ES": "Copiado al portapapeles",
-    "ar-EG": "تم النسخ إلى الحافظة",
-    "pt-PT": "Copiado para a área de transferência",
-    "ru-RU": "Скопировано в буфер обмена",
-    "ja-JP": "クリップボードにコピーされました",
-    "de-DE": "In die Zwischenablage kopiert",
-    "fr-FR": "Copié dans le presse-papiers",
-    "ko-KR": "클립보드에 복사됨",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(9464-9475)"
-    ],
-    "$id": 8539
-  },
-  "复制失败": {
-    "en-US": "Copy failed",
-    "es-ES": "Copia fallida",
-    "ar-EG": "فشل النسخ",
-    "pt-PT": "Falha na cópia",
-    "ru-RU": "Не удалось скопировать",
-    "ja-JP": "コピーに失敗しました",
-    "de-DE": "Das Kopieren ist fehlgeschlagen",
-    "fr-FR": "Échec de la copie",
-    "ko-KR": "복사 실패",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(9600-9608)"
-    ],
-    "$id": 8540
-  },
-  "重新分析": {
-    "en-US": "Re-analyze",
-    "es-ES": "Reanalizar",
-    "ar-EG": "إعادة التحليل",
-    "pt-PT": "Reanalisar",
-    "ru-RU": "Повторный анализ",
-    "ja-JP": "再分析",
-    "de-DE": "Erneut analysieren",
-    "fr-FR": "Réanalyser",
-    "ko-KR": "재분석",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(9690-9698)"
-    ],
-    "$id": 8541
-  },
-  "操作失败": {
-    "en-US": "Operation failed",
-    "es-ES": "Operación fallida",
-    "ar-EG": "فشلت العملية",
-    "pt-PT": "Falha na operação",
-    "ru-RU": "Операция не удалась",
-    "ja-JP": "操作が失敗しました",
-    "de-DE": "Der Vorgang ist fehlgeschlagen",
-    "fr-FR": "L'opération a échoué",
-    "ko-KR": "작업 실패",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(10095-10103)",
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(10587-10595)",
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(12200-12208)"
-    ],
-    "$id": 8543
-  },
-  "从模板改智能文件名": {
-    "en-US": "Change smart file name from template",
-    "es-ES": "Cambiar el nombre del archivo inteligente desde la plantilla",
-    "ar-EG": "تغيير اسم الملف الذكي من القالب",
-    "pt-PT": "Alterar o nome do arquivo inteligente do modelo",
-    "ru-RU": "Изменить имя смарт-файла из шаблона",
-    "ja-JP": "テンプレートからスマートファイル名を変更する",
-    "de-DE": "Ändern Sie den Smart-Dateinamen aus der Vorlage",
-    "fr-FR": "Changer le nom du fichier intelligent à partir du modèle",
-    "ko-KR": "템플릿에서 스마트 파일 이름 변경",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(10763-10776)"
-    ],
-    "$id": 22254
-  },
-  "更改标签": {
-    "en-US": "Change label",
-    "es-ES": "Cambiar etiqueta",
-    "ar-EG": "تغيير التسمية",
-    "pt-PT": "Alterar rótulo",
-    "ru-RU": "Изменить ярлык",
-    "ja-JP": "ラベルを変更する",
-    "de-DE": "Etikett ändern",
-    "fr-FR": "Changer l'étiquette",
-    "ko-KR": "라벨 변경",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(11041-11049)"
-    ],
-    "$id": 22255
-  },
-  "在真实目录中定位": {
-    "en-US": "Locate in real directory",
-    "es-ES": "Ubicar en directorio real",
-    "ar-EG": "تحديد موقع في الدليل الحقيقي",
-    "pt-PT": "Localize no diretório real",
-    "ru-RU": "Найти в реальном каталоге",
-    "ja-JP": "実ディレクトリ内で検索する",
-    "de-DE": "Suchen Sie im echten Verzeichnis",
-    "fr-FR": "Localiser dans un répertoire réel",
-    "ko-KR": "실제 디렉토리에서 찾기",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(11276-11288)"
-    ],
-    "$id": 8545
-  },
-  "打开目录失败": {
-    "en-US": "Failed to open directory",
-    "es-ES": "No se pudo abrir el directorio",
-    "ar-EG": "فشل في فتح الدليل",
-    "pt-PT": "Falha ao abrir o diretório",
-    "ru-RU": "Не удалось открыть каталог",
-    "ja-JP": "ディレクトリを開けませんでした",
-    "de-DE": "Verzeichnis konnte nicht geöffnet werden",
-    "fr-FR": "Échec de l'ouverture du répertoire",
-    "ko-KR": "디렉터리를 열지 못했습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(11584-11594)"
-    ],
-    "$id": 8546
-  },
-  "在虚拟目录中定位": {
-    "en-US": "Locate in virtual directory",
-    "es-ES": "Ubicar en directorio virtual",
-    "ar-EG": "تحديد موقع في الدليل الظاهري",
-    "pt-PT": "Localize no diretório virtual",
-    "ru-RU": "Найти в виртуальном каталоге",
-    "ja-JP": "仮想ディレクトリ内に配置",
-    "de-DE": "Suchen Sie im virtuellen Verzeichnis",
-    "fr-FR": "Localiser dans le répertoire virtuel",
-    "ko-KR": "가상 디렉터리에서 찾기",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(11651-11663)"
-    ],
-    "$id": 8547
-  },
-  "请先导出虚拟目录（虚拟目录不占硬盘空间）": {
-    "en-US": "Please export the virtual directory first (the virtual directory does not occupy hard disk space)",
-    "es-ES": "Exporte primero el directorio virtual (el directorio virtual no ocupa espacio en el disco duro)",
-    "ar-EG": "الرجاء تصدير الدليل الظاهري أولاً (الدليل الظاهري لا يشغل مساحة على القرص الثابت)",
-    "pt-PT": "Exporte primeiro o diretório virtual (o diretório virtual não ocupa espaço no disco rígido)",
-    "ru-RU": "Сначала экспортируйте виртуальный каталог (виртуальный каталог не занимает место на жестком диске).",
-    "ja-JP": "最初に仮想ディレクトリをエクスポートしてください (仮想ディレクトリはハード ディスク領域を占有しません)",
-    "de-DE": "Bitte exportieren Sie zuerst das virtuelle Verzeichnis (das virtuelle Verzeichnis belegt keinen Festplattenspeicher).",
-    "fr-FR": "Veuillez d'abord exporter le répertoire virtuel (le répertoire virtuel n'occupe pas d'espace sur le disque dur)",
-    "ko-KR": "먼저 가상 디렉터리를 내보내십시오. (가상 디렉터리는 하드 디스크 공간을 차지하지 않습니다.)",
-    "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(12032-12056)"
-    ],
-    "$id": 8548
   }
 }

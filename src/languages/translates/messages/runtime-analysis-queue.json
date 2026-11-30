@@ -76,7 +76,7 @@
     "ko-KR": "인공 지능 서비스는 일시적으로 사용 중입니다,나중에 다시 시도하십시오",
     "$files": [
       "src/electron/runtime-services/analysis-queue-service/analysis-orchestrator-worker.ts(11030-11049)",
-      "src/electron/runtime-services/analysis-queue-service/analysis-orchestrator-worker.ts(17421-17440)"
+      "src/electron/runtime-services/analysis-queue-service/analysis-orchestrator-worker.ts(17582-17601)"
     ],
     "$id": 32689
   },
@@ -92,8 +92,8 @@
     "ko-KR": "인공 지능 태그를 사용할 수 없습니다",
     "$files": [
       "src/electron/runtime-services/analysis-queue-service/analysis-queue-service.ts(21507-21519)",
-      "src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(142869-142881)",
-      "src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(146485-146497)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(145161-145173)",
+      "src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(148777-148789)"
     ],
     "$id": 32690
   },
@@ -164,7 +164,7 @@
     "ko-KR": "할당량 소진: 프라이빗 디렉토리 파일 {count} 개를 분석했으며, 현재 할당량은 {quota} 개 파일입니다. 친구 초대로 더 많은 한도를 해제할 수 있습니다.",
     "$files": [
       "src/electron/runtime-services/analysis-queue-service/directory-processor.ts(3437-3517)",
-      "src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(26667-26747)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(26891-26971)"
     ],
     "$id": 11053
   },
@@ -180,7 +180,7 @@
     "ko-KR": "메모리 요구 사항이 낮은 AI 모델로 전환하는 것이 좋습니다.",
     "$files": [
       "src/electron/runtime-services/analysis-queue-service/directory-processor.ts(10406-10424)",
-      "src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(141010-141028)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(143302-143320)"
     ],
     "$id": 2977
   },
@@ -267,7 +267,7 @@
     "de-DE": "Es wird empfohlen, die Anzahl der PDF-Analyseseiten zu reduzieren oder die OCR-Funktion auszuschalten",
     "fr-FR": "Il est recommandé de réduire le nombre de pages d'analyse PDF ou de désactiver la fonction OCR",
     "ko-KR": "PDF 분석 페이지 수를 줄이거나 OCR 기능을 끄는 것이 좋습니다",
-    "$files": ["src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(141050-141077)"],
+    "$files": ["src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(143342-143369)"],
     "$id": 11054
   },
   "图片或视频文件已损坏，无法完成画面识别": {
@@ -280,7 +280,7 @@
     "de-DE": "Die Bild- oder Videodatei ist beschädigt und die Bildschirmerkennung kann nicht abgeschlossen werden",
     "fr-FR": "Le fichier image ou vidéo est endommagé et la reconnaissance d'écran ne peut pas être terminée",
     "ko-KR": "사진 또는 비디오 파일이 손상되어 화면 인식을 완료 할 수 없습니다",
-    "$files": ["src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(141984-142007)"],
+    "$files": ["src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(144276-144299)"],
     "$id": 32691
   },
   "需要更新应用后才能继续使用 AI 标签": {
@@ -293,7 +293,7 @@
     "de-DE": "Sie müssen die App aktualisieren, um das AI-Tag weiterhin verwenden zu können",
     "fr-FR": "Vous devez mettre à jour l'application pour continuer à utiliser le tag AI",
     "ko-KR": "당신은 인공 지능 태그를 계속 사용하려면 응용 프로그램을 업데이트해야합니다",
-    "$files": ["src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(146442-146465)"],
+    "$files": ["src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(148734-148757)"],
     "$id": 32692
   },
   "画面识别服务返回异常，请稍后重试": {
@@ -306,7 +306,7 @@
     "de-DE": "Der Bildschirmerkennungsdienst hat eine Ausnahme zurückgegeben. Bitte versuchen Sie es später erneut",
     "fr-FR": "Le service de reconnaissance d'écran a renvoyé une exception, veuillez réessayer plus tard",
     "ko-KR": "화면 인식 서비스는 예외를 반환,나중에 다시 시도하십시오",
-    "$files": ["src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(147811-147831)"],
+    "$files": ["src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(150103-150123)"],
     "$id": 32693
   },
   "画面识别暂时失败，请稍后重试": {
@@ -319,7 +319,7 @@
     "de-DE": "Bildschirmerkennung vorübergehend fehlgeschlagen, bitte versuchen Sie es später erneut",
     "fr-FR": "La reconnaissance d'écran a temporairement échoué, veuillez réessayer plus tard",
     "ko-KR": "화면 인식이 일시적으로 실패했으므로 나중에 다시 시도하십시오",
-    "$files": ["src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(148732-148750)"],
+    "$files": ["src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(151024-151042)"],
     "$id": 32694
   },
   "AI 服务未就绪": {

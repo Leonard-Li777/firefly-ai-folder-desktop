@@ -9,9 +9,7 @@
     "de-DE": "Anwendungsstart fehlgeschlagen",
     "fr-FR": "Le démarrage de l'application a échoué",
     "ko-KR": "응용 프로그램 시작 실패",
-    "$files": [
-      "src/electron/main/index.ts(5262-5272)"
-    ],
+    "$files": ["src/electron/main/index.ts(5262-5272)"],
     "$id": 32783
   },
   "本地数据初始化失败，请检查磁盘空间与文件权限后重试。": {
@@ -24,9 +22,7 @@
     "de-DE": "Die Initialisierung der lokalen Daten ist fehlgeschlagen.Überprüfen Sie den Speicherplatz und die Dateiberechtigungen und versuchen Sie es erneut.",
     "fr-FR": "L'initialisation des données locales a échoué, veuillez vérifier l'espace disque et les autorisations de fichier et réessayer.",
     "ko-KR": "로컬 데이터 초기화 실패,디스크 공간 및 파일 권한을 확인하고 다시 시도하십시오.",
-    "$files": [
-      "src/electron/main/index.ts(24754-24784)"
-    ],
+    "$files": ["src/electron/main/index.ts(24754-24784)"],
     "$id": 32784
   },
   "测试模式初始化失败": {
@@ -39,9 +35,7 @@
     "de-DE": "Initialisierung des Testmodus fehlgeschlagen",
     "fr-FR": "Échec de l'initialisation du mode test",
     "ko-KR": "테스트 모드 초기화 실패",
-    "$files": [
-      "src/electron/main/index.ts(37242-37255)"
-    ],
+    "$files": ["src/electron/main/index.ts(37242-37255)"],
     "$id": 32785
   },
   "应用核心服务初始化失败，请检查本地数据目录后重启应用。": {
@@ -54,9 +48,7 @@
     "de-DE": "Die Initialisierung des Anwendungskerndienstes ist fehlgeschlagen.Überprüfen Sie das lokale Datenverzeichnis und starten Sie die Anwendung neu.",
     "fr-FR": "L'initialisation du service de base de l'application a échoué, veuillez vérifier le répertoire de données local et redémarrer l'application.",
     "ko-KR": "응용 프로그램 코어 서비스의 초기화가 실패,로컬 데이터 디렉토리를 확인하고 응용 프로그램을 다시 시작하십시오.",
-    "$files": [
-      "src/electron/main/index.ts(37579-37610)"
-    ],
+    "$files": ["src/electron/main/index.ts(37579-37610)"],
     "$id": 32786
   },
   "界面出现异常": {
@@ -69,9 +61,7 @@
     "de-DE": "In der Schnittstelle tritt eine Ausnahme auf",
     "fr-FR": "Une exception se produit dans l'interface",
     "ko-KR": "인터페이스에서 예외가 발생했습니다.",
-    "$files": [
-      "src/electron/main/window.ts(4387-4397)"
-    ],
+    "$files": ["src/electron/main/window.ts(4387-4397)"],
     "$id": 22350
   },
   "界面渲染进程已退出，应用未能自动恢复。请重启应用后重试。": {
@@ -84,9 +74,7 @@
     "de-DE": "Der Schnittstellen-Rendering-Prozess wurde beendet und die Anwendung konnte nicht automatisch fortgesetzt werden. Bitte starten Sie die App neu und versuchen Sie es erneut.",
     "fr-FR": "Le processus de rendu de l'interface s'est terminé et l'application n'a pas pu reprendre automatiquement. Veuillez redémarrer l'application et réessayer.",
     "ko-KR": "인터페이스 렌더링 프로세스가 종료되었으며 애플리케이션이 자동으로 재개되지 못했습니다. 앱을 다시 시작한 후 다시 시도해 주세요.",
-    "$files": [
-      "src/electron/main/window.ts(4414-4446)"
-    ],
+    "$files": ["src/electron/main/window.ts(4414-4446)"],
     "$id": 22351
   },
   "异常原因": {
@@ -99,9 +87,7 @@
     "de-DE": "Abnormale Ursache",
     "fr-FR": "Cause anormale",
     "ko-KR": "비정상적인 원인",
-    "$files": [
-      "src/electron/main/window.ts(4470-4478)"
-    ],
+    "$files": ["src/electron/main/window.ts(4470-4478)"],
     "$id": 22352
   },
   "重新加载": {
@@ -114,9 +100,7 @@
     "de-DE": "Neu laden",
     "fr-FR": "Recharger",
     "ko-KR": "다시 장전하다",
-    "$files": [
-      "src/electron/main/window.ts(4799-4807)"
-    ],
+    "$files": ["src/electron/main/window.ts(4799-4807)"],
     "$id": 22353
   },
   "应用界面资源缺失（index.html 未找到），无法加载界面。请重新安装或修复安装本应用。": {
@@ -129,9 +113,7 @@
     "de-DE": "Die Ressourcen der Anwendungsschnittstelle fehlen (index.html wurde nicht gefunden) und die Schnittstelle kann nicht geladen werden. Bitte installieren Sie diese Anwendung neu oder reparieren Sie sie.",
     "fr-FR": "Les ressources de l'interface de l'application sont manquantes (index.html n'a pas été trouvé) et l'interface ne peut pas être chargée. Veuillez réinstaller ou réparer l'installation de cette application.",
     "ko-KR": "애플리케이션 인터페이스 리소스가 누락되어(index.html을 찾을 수 없음) 인터페이스를 로드할 수 없습니다. 이 애플리케이션을 다시 설치하거나 복구하여 설치하세요.",
-    "$files": [
-      "src/electron/main/window.ts(18751-18801)"
-    ],
+    "$files": ["src/electron/main/window.ts(18751-18801)"],
     "$id": 22354
   },
   "AI 引擎检查完成": {
@@ -144,9 +126,7 @@
     "de-DE": "AI-Engine-Prüfung abgeschlossen",
     "fr-FR": "Vérification du moteur IA terminée",
     "ko-KR": "AI 엔진 검사 완료",
-    "$files": [
-      "src/electron/main/ipc-handlers/ai-service.ts(4514-4527)"
-    ],
+    "$files": ["src/electron/main/ipc-handlers/ai-service.ts(4514-4527)"],
     "$id": 19416
   },
   "AI服务初始化失败：无法创建实例": {
@@ -159,9 +139,7 @@
     "de-DE": "Die Initialisierung des AI-Dienstes ist fehlgeschlagen: Instanz kann nicht erstellt werden",
     "fr-FR": "Échec de l'initialisation du service AI : impossible de créer une instance",
     "ko-KR": "AI 서비스 초기화 실패: 인스턴스를 생성할 수 없습니다.",
-    "$files": [
-      "src/electron/main/ipc-handlers/ai-service.ts(4899-4919)"
-    ],
+    "$files": ["src/electron/main/ipc-handlers/ai-service.ts(4899-4919)"],
     "$id": 7670
   },
   "LlamaIndex AI服务初始化成功": {
@@ -174,9 +152,7 @@
     "de-DE": "Initialisierung des LlamaIndex AI-Dienstes erfolgreich",
     "fr-FR": "Initialisation réussie du service LlamaIndex AI",
     "ko-KR": "LlamaIndex AI 서비스 초기화 성공",
-    "$files": [
-      "src/electron/main/ipc-handlers/ai-service.ts(6396-6420)"
-    ],
+    "$files": ["src/electron/main/ipc-handlers/ai-service.ts(6396-6420)"],
     "$id": 10173
   },
   "AI服务未创建": {
@@ -189,9 +165,7 @@
     "de-DE": "AI-Dienst nicht erstellt",
     "fr-FR": "Service IA non créé",
     "ko-KR": "AI 서비스가 생성되지 않았습니다.",
-    "$files": [
-      "src/electron/main/ipc-handlers/ai-service.ts(8952-8963)"
-    ],
+    "$files": ["src/electron/main/ipc-handlers/ai-service.ts(8952-8963)"],
     "$id": 10175
   },
   "模型切换通知已处理": {
@@ -204,9 +178,7 @@
     "de-DE": "Modellwechselbenachrichtigung verarbeitet",
     "fr-FR": "Notification de changement de modèle traitée",
     "ko-KR": "모델 전환 알림 처리됨",
-    "$files": [
-      "src/electron/main/ipc-handlers/ai-service.ts(9954-9967)"
-    ],
+    "$files": ["src/electron/main/ipc-handlers/ai-service.ts(9954-9967)"],
     "$id": 10176
   },
   "处理失败": {
@@ -219,9 +191,7 @@
     "de-DE": "Die Verarbeitung ist fehlgeschlagen",
     "fr-FR": "Échec du traitement",
     "ko-KR": "처리 실패",
-    "$files": [
-      "src/electron/main/ipc-handlers/ai-service.ts(10096-10104)"
-    ],
+    "$files": ["src/electron/main/ipc-handlers/ai-service.ts(10096-10104)"],
     "$id": 10177
   },
   "AI服务初始化成功": {
@@ -234,9 +204,7 @@
     "de-DE": "Initialisierung des KI-Dienstes erfolgreich",
     "fr-FR": "Initialisation du service IA réussie",
     "ko-KR": "AI 서비스 초기화 성공",
-    "$files": [
-      "src/electron/main/ipc-handlers/ai-service.ts(15553-15566)"
-    ],
+    "$files": ["src/electron/main/ipc-handlers/ai-service.ts(15553-15566)"],
     "$id": 10178
   },
   "模型正在切换中，请等待": {
@@ -268,9 +236,7 @@
     "de-DE": "Die KI arbeitet derzeit, etwa an der Analyse der Warteschlange. Bitte stoppen Sie und fordern Sie dann erneut an.",
     "fr-FR": "L'IA travaille actuellement, comme l'analyse de la file d'attente. Veuillez arrêter, puis demander à nouveau.",
     "ko-KR": "현재 대기열 분석 등 AI가 작동하고 있다. 중지한 후 다시 요청하세요.",
-    "$files": [
-      "src/electron/main/ipc-handlers/ai-service.ts(18530-18559)"
-    ],
+    "$files": ["src/electron/main/ipc-handlers/ai-service.ts(18530-18559)"],
     "$id": 11303
   },
   "AI 服务正在初始化中，请稍候再试": {
@@ -301,9 +267,7 @@
     "de-DE": "Unzureichende Berechtigungen, gehen Sie bitte zu macOS \"Systemeinstellungen-> Datenschutz und Sicherheit-> Dateien und Ordner\", um dieser Anwendung Zugriff auf dieses Verzeichnis zu gewähren: {dirPath}",
     "fr-FR": "Autorisations insuffisantes, veuillez vous rendre sur macOS \"Paramètres système - > Confidentialité et sécurité - > Fichiers et dossiers\" pour accorder à cette application l'accès à ce répertoire: {dirPath}",
     "ko-KR": "이 디렉토리에이 응용 프로그램에 액세스 권한을 부여하려면\"시스템 설정->개인 정보 및 보안->파일 및 폴더\"로 이동하십시오.{dirPath}",
-    "$files": [
-      "src/electron/main/ipc-handlers/directory-error.ts(351-428)"
-    ],
+    "$files": ["src/electron/main/ipc-handlers/directory-error.ts(351-428)"],
     "$id": 21855
   },
   "权限不足，无法访问目录: {dirPath}": {
@@ -316,9 +280,7 @@
     "de-DE": "Unzureichende Berechtigungen für den Zugriff auf das Verzeichnis: {dirPath}",
     "fr-FR": "Permissions insuffisantes pour accéder au répertoire : {dirPath}",
     "ko-KR": "권한이 부족하여 디렉터리에 접근할 수 없습니다: {dirPath}",
-    "$files": [
-      "src/electron/main/ipc-handlers/directory-error.ts(475-501)"
-    ],
+    "$files": ["src/electron/main/ipc-handlers/directory-error.ts(475-501)"],
     "$id": 8125
   },
   "目录不存在: {dirPath}": {
@@ -331,9 +293,7 @@
     "de-DE": "Das Verzeichnis existiert nicht: {dirPath}",
     "fr-FR": "Le répertoire n'existe pas : {dirPath}",
     "ko-KR": "디렉터리가 존재하지 않습니다: {dirPath}",
-    "$files": [
-      "src/electron/main/ipc-handlers/directory-error.ts(563-583)"
-    ],
+    "$files": ["src/electron/main/ipc-handlers/directory-error.ts(563-583)"],
     "$id": 8126
   },
   "无法读取目录: {dirPath} ({errorDetail})": {
@@ -346,9 +306,7 @@
     "de-DE": "Verzeichnis kann nicht gelesen werden: {dirPath} ({errorDetail})",
     "fr-FR": "Impossible de lire le répertoire : {dirPath} ({errorDetail})",
     "ko-KR": "디렉터리를 읽을 수 없습니다: {dirPath} ({errorDetail})",
-    "$files": [
-      "src/electron/main/ipc-handlers/directory-error.ts(611-648)"
-    ],
+    "$files": ["src/electron/main/ipc-handlers/directory-error.ts(611-648)"],
     "$id": 8127
   },
   "缺少目标后端参数": {
@@ -361,9 +319,7 @@
     "de-DE": "Ziel-Backend-Parameter fehlen",
     "fr-FR": "Paramètres du backend cible manquants",
     "ko-KR": "대상 백엔드 매개변수 누락",
-    "$files": [
-      "src/electron/main/ipc-handlers/engine-bridge.ts(3097-3109)"
-    ],
+    "$files": ["src/electron/main/ipc-handlers/engine-bridge.ts(3097-3109)"],
     "$id": 19377
   },
   "未在工作空间找到该文件信息": {
@@ -376,9 +332,7 @@
     "de-DE": "Die Dateiinformationen wurden im Arbeitsbereich nicht gefunden",
     "fr-FR": "Les informations du fichier sont introuvables dans l'espace de travail",
     "ko-KR": "작업공간에서 파일정보를 찾을 수 없습니다",
-    "$files": [
-      "src/electron/main/ipc-handlers/misc.ts(8114-8131)"
-    ],
+    "$files": ["src/electron/main/ipc-handlers/misc.ts(8114-8131)"],
     "$id": 7671
   },
   "不支持的图片格式": {
@@ -391,9 +345,7 @@
     "de-DE": "Nicht unterstütztes Bildformat",
     "fr-FR": "Format d'image non pris en charge",
     "ko-KR": "지원되지 않는 이미지 형식",
-    "$files": [
-      "src/electron/main/ipc-handlers/misc.ts(8494-8506)"
-    ],
+    "$files": ["src/electron/main/ipc-handlers/misc.ts(8494-8506)"],
     "$id": 22246
   },
   "未知错误": {
@@ -406,9 +358,7 @@
     "de-DE": "Unbekannter Fehler",
     "fr-FR": "Erreur inconnue",
     "ko-KR": "알 수 없는 오류",
-    "$files": [
-      "src/electron/main/ipc-handlers/misc.ts(14885-14893)"
-    ],
+    "$files": ["src/electron/main/ipc-handlers/misc.ts(14885-14893)"],
     "$id": 10180
   },
   "文件清理服务未初始化": {
@@ -453,9 +403,7 @@
     "de-DE": "Netzwerkverbindung fehlgeschlagen",
     "fr-FR": "La connexion réseau a échoué",
     "ko-KR": "네트워크 연결 실패",
-    "$files": [
-      "src/electron/main/ipc-handlers/misc.ts(17453-17463)"
-    ],
+    "$files": ["src/electron/main/ipc-handlers/misc.ts(17453-17463)"],
     "$id": 10181
   },
   "仅允许 http: 和 https: 协议": {
@@ -468,9 +416,7 @@
     "de-DE": "Es sind nur die Protokolle http: und https: zulässig",
     "fr-FR": "Seuls les protocoles http: et https: sont autorisés",
     "ko-KR": "http: 및 https: 프로토콜만 허용됩니다.",
-    "$files": [
-      "src/electron/main/ipc-handlers/misc.ts(24052-24077)"
-    ],
+    "$files": ["src/electron/main/ipc-handlers/misc.ts(24052-24077)"],
     "$id": 10182
   },
   "无效的 URL": {
@@ -483,9 +429,7 @@
     "de-DE": "Ungültige URL",
     "fr-FR": "URL invalide",
     "ko-KR": "잘못된 URL",
-    "$files": [
-      "src/electron/main/ipc-handlers/misc.ts(24204-24215)"
-    ],
+    "$files": ["src/electron/main/ipc-handlers/misc.ts(24204-24215)"],
     "$id": 10183
   },
   "核心引擎未初始化": {
@@ -568,9 +512,7 @@
     "de-DE": "Virtuelles Verzeichnis existiert nicht",
     "fr-FR": "Le répertoire virtuel n'existe pas",
     "ko-KR": "가상 디렉터리가 존재하지 않습니다.",
-    "$files": [
-      "src/electron/main/ipc-handlers/virtual-directory.ts(15493-15504)"
-    ],
+    "$files": ["src/electron/main/ipc-handlers/virtual-directory.ts(15493-15504)"],
     "$id": 7508
   },
   "工作目录不存在": {
@@ -583,9 +525,7 @@
     "de-DE": "Arbeitsverzeichnis existiert nicht",
     "fr-FR": "Le répertoire de travail n'existe pas",
     "ko-KR": "작업 디렉토리가 존재하지 않습니다",
-    "$files": [
-      "src/electron/main/ipc-handlers/virtual-directory.ts(15660-15671)"
-    ],
+    "$files": ["src/electron/main/ipc-handlers/virtual-directory.ts(15660-15671)"],
     "$id": 7509
   },
   "真实目录服务未初始化": {
@@ -598,9 +538,7 @@
     "de-DE": "Echter Verzeichnisdienst nicht initialisiert",
     "fr-FR": "Service d'annuaire réel non initialisé",
     "ko-KR": "실제 디렉터리 서비스가 초기화되지 않았습니다.",
-    "$files": [
-      "src/electron/main/ipc-handlers/virtual-directory.ts(16900-16914)"
-    ],
+    "$files": ["src/electron/main/ipc-handlers/virtual-directory.ts(16900-16914)"],
     "$id": 7510
   },
   "未设置工作目录": {
@@ -613,9 +551,7 @@
     "de-DE": "Kein Arbeitsverzeichnis festgelegt",
     "fr-FR": "Aucun répertoire de travail défini",
     "ko-KR": "작업 디렉터리가 설정되지 않았습니다.",
-    "$files": [
-      "src/electron/main/ipc-handlers/virtual-directory.ts(30699-30710)"
-    ],
+    "$files": ["src/electron/main/ipc-handlers/virtual-directory.ts(30699-30710)"],
     "$id": 7679
   },
   "整理真实目录服务未初始化": {
@@ -667,9 +603,7 @@
     "de-DE": "Fehlende Arbeitsbereich-ID",
     "fr-FR": "ID d'espace de travail manquant",
     "ko-KR": "누락 된 작업 공간 아이디",
-    "$files": [
-      "src/electron/main/ipc-handlers/virtual-directory.ts(50914-50926)"
-    ],
+    "$files": ["src/electron/main/ipc-handlers/virtual-directory.ts(50914-50926)"],
     "$id": 21563
   },
   "智能聚类执行失败或有效向量文件数不足": {
@@ -682,9 +616,7 @@
     "de-DE": "Die Ausführung des intelligenten Clusters ist fehlgeschlagen oder die Anzahl der gültigen Vektordateien ist unzureichend",
     "fr-FR": "L'exécution du clustering intelligent a échoué ou le nombre de fichiers vectoriels valides est insuffisant",
     "ko-KR": "지능형 클러스터링 실행 실패 또는 유효한 벡터 파일 수가 부족합니다",
-    "$files": [
-      "src/electron/main/ipc-handlers/virtual-directory.ts(52322-52344)"
-    ],
+    "$files": ["src/electron/main/ipc-handlers/virtual-directory.ts(52322-52344)"],
     "$id": 21564
   },
   "目录上下文服务未初始化": {
