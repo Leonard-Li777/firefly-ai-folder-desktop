@@ -8,30 +8,34 @@ const {
   mockSyncFromCloud,
   mockGetConsumptionDetails,
   mockGetLicenseStatus,
-  mockFetchConsumptionDetails
-} = vi.hoisted(() => ({
-  mockSyncFromCloud: vi.fn().mockResolvedValue({ tier: 'free' }),
-  mockGetConsumptionDetails: vi.fn().mockResolvedValue([]),
-  mockGetLicenseStatus: vi.fn().mockResolvedValue({ status: 'LOCAL_GRACE_PENDING' }),
-  mockFetchConsumptionDetails: vi.fn().mockResolvedValue(undefined)
-}))
+  mockFetchConsumptionDetails,
+  tierState
+} = vi.hoisted(() => {
+  const mockFetchConsumptionDetails = vi.fn().mockResolvedValue(undefined)
+  return {
+    mockSyncFromCloud: vi.fn().mockResolvedValue({ tier: 'free' }),
+    mockGetConsumptionDetails: vi.fn().mockResolvedValue([]),
+    mockGetLicenseStatus: vi.fn().mockResolvedValue({ status: 'LOCAL_GRACE_PENDING' }),
+    mockFetchConsumptionDetails,
+    tierState: {
+      counters: {},
+      firecores: 100,
+      tier: 'free',
+      subscription: undefined as any,
+      spendFirecores: vi.fn(),
+      refCode: null,
+      consumptionDetails: [] as any[],
+      fetchConsumptionDetails: mockFetchConsumptionDetails,
+      fetchProfile: vi.fn().mockResolvedValue(undefined),
+      syncFromCloud: vi.fn().mockResolvedValue({ tier: 'free' }),
+      isConsumptionLoading: false
+    }
+  }
+})
 
 vi.mock('../../../stores/tier-store', () => {
-  const state = {
-    counters: {},
-    firecores: 100,
-    tier: 'free',
-    subscription: undefined,
-    spendFirecores: vi.fn(),
-    refCode: null,
-    consumptionDetails: [],
-    fetchConsumptionDetails: mockFetchConsumptionDetails,
-    fetchProfile: vi.fn().mockResolvedValue(undefined),
-    syncFromCloud: vi.fn().mockResolvedValue({ tier: 'free' }),
-    isConsumptionLoading: false
-  }
-  const useTierStore: any = (selector?: any) => (selector ? selector(state) : state)
-  useTierStore.getState = () => state
+  const useTierStore: any = (selector?: any) => (selector ? selector(tierState) : tierState)
+  useTierStore.getState = () => tierState
   return { useTierStore }
 })
 
@@ -48,6 +52,8 @@ import { FirecoresRulesDialog } from '../FirecoresRulesDialog'
 describe('FirecoresRulesDialog - 收支流水 Tab', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    tierState.consumptionDetails = []
+    tierState.subscription = undefined
     ;(window as any).electronAPI = {
       getMachineId: vi.fn().mockResolvedValue('test-machine-id'),
       fetchProfile: vi.fn().mockResolvedValue(undefined),
@@ -84,5 +90,102 @@ describe('FirecoresRulesDialog - 收支流水 Tab', () => {
     expect(unauthorizedSpy).not.toHaveBeenCalled()
 
     window.removeEventListener('app:unauthorized', unauthorizedSpy)
+  })
+
+  it('AC-8: 管理员 Pro→Free（0萤火）绝不误渲染为开通 Pro / PRO VIP，且不裸露英文内部备注', async () => {
+    tierState.consumptionDetails = [
+      {
+        id: 'admin_audit:a1',
+        type: 'admin_adjust',
+        firecores: 0,
+        balance_after: null,
+        status: 'completed',
+        time: '2026-11-29T10:00:00Z',
+        metadata: {
+          source: 'admin_adjust',
+          operation_kind: 'downgrade_to_free',
+          before_tier: 'pro',
+          after_tier: 'free',
+          admin_reason: 'Basic settings save from admin panel',
+          income_operation: { type: 'upgrade', tier: 'free', plan: 'free' }
+        }
+      }
+    ]
+
+    let container!: HTMLElement
+    await act(async () => {
+      ;({ container } = render(
+        <FirecoresRulesDialog open onOpenChange={vi.fn()} defaultTab="consumption" />
+      ))
+    })
+
+    const text = container.textContent || ''
+    expect(text).toContain('管理员调整套餐为免费版')
+    expect(text).toContain('Pro 专业版 → 免费版')
+    expect(text).toContain('档位/权益变更')
+    expect(text).toContain('后台账号权益调整')
+    expect(text).not.toContain('开通 Pro 专业版')
+    expect(text).not.toContain('PRO VIP')
+    expect(text).not.toContain('会员权益生效')
+    expect(text).not.toContain('Basic settings save from admin panel')
+  })
+
+  it('AC-3b / AC-8: 自由调整复合场景（同时改等级+正/负萤火 & 终身周期）同屏无损展示且负萤火红显', async () => {
+    tierState.consumptionDetails = [
+      {
+        id: 'tx-neg-compound',
+        type: 'admin_adjust',
+        firecores: -500,
+        balance_after: 200,
+        status: 'completed',
+        time: '2026-11-29T12:00:00Z',
+        metadata: {
+          source: 'admin_adjust',
+          operation_kind: 'downgrade_to_free',
+          before_tier: 'pro',
+          after_tier: 'free',
+          admin_reason: '退款降级并收回赠送萤火',
+          income_operation: { type: 'upgrade', tier: 'free', plan: 'free' }
+        }
+      },
+      {
+        id: 'tx-pos-lifetime',
+        type: 'admin_adjust',
+        firecores: 200,
+        balance_after: 700,
+        status: 'completed',
+        time: '2026-11-29T11:00:00Z',
+        metadata: {
+          source: 'admin_adjust',
+          operation_kind: 'grant_subscription',
+          before_tier: 'free',
+          after_tier: 'pro',
+          income_operation: { type: 'upgrade', tier: 'pro', plan: 'lifetime', period_unit: 'lifetime' }
+        }
+      }
+    ]
+
+    let container!: HTMLElement
+    await act(async () => {
+      ;({ container } = render(
+        <FirecoresRulesDialog open onOpenChange={vi.fn()} defaultTab="consumption" />
+      ))
+    })
+
+    const text = container.textContent || ''
+    expect(text).toContain('管理员调整套餐与萤火')
+    expect(text).toContain('Pro 专业版 → 免费版')
+    expect(text).toContain('-500 萤火')
+    expect(text).toContain('200')
+    expect(text).toContain('退款降级并收回赠送萤火')
+    expect(text).toContain('+200 萤火')
+    expect(text).toContain('终身')
+    expect(text).not.toContain('月付')
+
+    const negSpan = Array.from(container.querySelectorAll('span')).find(el =>
+      el.textContent?.includes('-500 萤火')
+    )
+    expect(negSpan?.className).toContain('text-red-500')
+    expect(negSpan?.className).not.toContain('text-green-600')
   })
 })

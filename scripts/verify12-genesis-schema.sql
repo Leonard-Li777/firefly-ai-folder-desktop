@@ -368,7 +368,7 @@
     user_id         TEXT NOT NULL,
     type            TEXT NOT NULL,
     amount          INTEGER NOT NULL,
-    balance_after   INTEGER NOT NULL,
+    balance_after   INTEGER,
     description     TEXT,
     metadata_json   TEXT NOT NULL DEFAULT '{}',
     created_at      INTEGER NOT NULL,
