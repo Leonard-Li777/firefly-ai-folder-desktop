@@ -1049,6 +1049,8 @@ jobs:
         shell: bash
         working-directory: ${{ github.workspace }}
         run: |
+          # 容器环境（node:20-bookworm）以 root 运行，显式放行 safe.directory 防 dubious ownership
+          git config --global --add safe.directory '*'
           ENTRY=$(git ls-tree HEAD pro)
           [ -n "$ENTRY" ] || { echo "::error::未找到 pro gitlink"; exit 1; }
           MODE=$(echo "$ENTRY" | awk '{print $1}')
