@@ -9,7 +9,7 @@
     "de-DE": "Nicht unterstützte Betriebssystemplattform: {platform}",
     "fr-FR": "Plateforme système d'exploitation non prise en charge : {platform}",
     "ko-KR": "지원되지 않는 운영 체제 플랫폼: {platform}",
-    "$files": ["src/electron/runtime-services/system/libreoffice-detector.ts(1956-1982)"],
+    "$files": ["src/electron/runtime-services/system/libreoffice-detector.ts(1892-1918)"],
     "$id": 5980
   },
   "未检测到 LibreOffice，请将其安装到默认路径或确保其在系统 PATH 中": {
@@ -23,9 +23,9 @@
     "fr-FR": "LibreOffice n'a pas été détecté. Veuillez l'installer dans le chemin par défaut ou vous assurer qu'il se trouve dans le PATH système.",
     "ko-KR": "LibreOffice 가 감지되지 않았습니다. 기본 경로에 설치하거나 시스템 PATH 에 포함되어 있는지 확인하십시오.",
     "$files": [
-      "src/electron/runtime-services/system/libreoffice-detector.ts(6183-6228)",
-      "src/electron/runtime-services/system/libreoffice-detector.ts(8827-8872)",
-      "src/electron/runtime-services/system/libreoffice-detector.ts(12914-12959)"
+      "src/electron/runtime-services/system/libreoffice-detector.ts(5988-6033)",
+      "src/electron/runtime-services/system/libreoffice-detector.ts(8540-8585)",
+      "src/electron/runtime-services/system/libreoffice-detector.ts(12490-12535)"
     ],
     "$id": 3261
   },
@@ -39,7 +39,7 @@
     "de-DE": "Das System konfiguriert den öffentlichen Schlüssel nicht",
     "fr-FR": "Le système ne configure pas la clé publique",
     "ko-KR": "시스템이 공개 키를 구성하지 않습니다.",
-    "$files": ["src/electron/runtime-services/system/license-service.ts(16523-16534)"],
+    "$files": ["src/electron/runtime-services/system/license-service.ts(20636-20647)"],
     "$id": 11064
   },
   "该授权码不适用于当前机器": {
@@ -52,7 +52,7 @@
     "de-DE": "Der Autorisierungscode gilt nicht für die aktuelle Maschine",
     "fr-FR": "Le code d'autorisation ne s'applique pas à la machine actuelle",
     "ko-KR": "인증 코드는 현재 기기에 적용되지 않습니다",
-    "$files": ["src/electron/runtime-services/system/license-service.ts(16933-16949)"],
+    "$files": ["src/electron/runtime-services/system/license-service.ts(21033-21049)"],
     "$id": 11065
   },
   "该授权码已过期": {
@@ -66,8 +66,8 @@
     "fr-FR": "Le code d'autorisation a expiré",
     "ko-KR": "인증 코드가 만료되었습니다",
     "$files": [
-      "src/electron/runtime-services/system/license-service.ts(17433-17444)",
-      "src/electron/runtime-services/system/license-service.ts(17653-17664)"
+      "src/electron/runtime-services/system/license-service.ts(21521-21532)",
+      "src/electron/runtime-services/system/license-service.ts(21735-21746)"
     ],
     "$id": 11066
   },
@@ -81,7 +81,7 @@
     "de-DE": "Die Schreibberechtigung ist fehlgeschlagen",
     "fr-FR": "L'autorisation d'écriture a échoué",
     "ko-KR": "쓰기 승인 실패",
-    "$files": ["src/electron/runtime-services/system/license-service.ts(20174-20184)"],
+    "$files": ["src/electron/runtime-services/system/license-service.ts(24191-24201)"],
     "$id": 11067
   },
   "性能优化正在进行中": {

@@ -12513,5 +12513,20 @@
       "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-tree.ts(20978-21008)"
     ],
     "$id": 8728
+  },
+  "正在计算路径余弦打分...": {
+    "en-US": "Calculating the path cosine score...",
+    "es-ES": "Cálculo de la puntuación del coseno de la trayectoria...",
+    "ar-EG": "حساب درجة جيب التمام المسار...",
+    "pt-PT": "Calculando a pontuação do cosseno do caminho...",
+    "ru-RU": "Вычисление показателя косинуса траектории...",
+    "ja-JP": "パスコサインスコアの計算。..",
+    "de-DE": "Berechnung des Pfadkosinuswerts...",
+    "fr-FR": "Calcul du score du cosinus du chemin...",
+    "ko-KR": "경로 코사인 점수 계산...",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(8655-8672)"
+    ],
+    "$id": 21550
   }
 }
