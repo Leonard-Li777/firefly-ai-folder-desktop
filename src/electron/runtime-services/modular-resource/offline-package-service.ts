@@ -52,13 +52,6 @@ MCowBQYDK2VwAyEAQ+anExlPLilrSWg/STA/1xXijaBj5DuoPS63yYc5st4=
 -----END PUBLIC KEY-----`
 
 /**
- * 测试/开发环境下的签名私钥 (仅用于单元测试与本地开发自签)
- */
-export const TEST_ED25519_SK = `-----BEGIN PRIVATE KEY-----
-MC4CAQAwBQYDK2VwBCIEIKGwIbpF/QyjrXzc8FBbw/oB5szFDqGQVkLLSFbqB2Cc
------END PRIVATE KEY-----`
-
-/**
  * 单文件解压配额限制 (2GB)
  */
 export const MAX_SINGLE_FILE_SIZE_BYTES = 2 * 1024 * 1024 * 1024
@@ -108,12 +101,12 @@ export interface OfflinePackageManifest {
 }
 
 /**
- * 使用 Ed25519 签名 manifest
+ * 使用 Ed25519 签名 manifest（调用方必须显式传入签名私钥，严禁内置默认测试私钥）
  */
-export function signManifest(
-  manifestContent: string | Buffer,
-  privateKeyPem: string = TEST_ED25519_SK
-): string {
+export function signManifest(manifestContent: string | Buffer, privateKeyPem: string): string {
+  if (!privateKeyPem || !privateKeyPem.trim()) {
+    throw new OfflinePackageVerificationError('签名失败：必须显式提供 Ed25519 私钥')
+  }
   const data = Buffer.isBuffer(manifestContent)
     ? manifestContent
     : Buffer.from(manifestContent, 'utf-8')
@@ -340,14 +333,17 @@ export class OfflinePackageService {
     const manifestJsonStr = JSON.stringify(manifest, null, 2)
     zip.file('manifest.json', manifestJsonStr)
 
-    // 签名保护：优先复用官方原版 manifest.sig
+    // 签名保护：优先复用官方原版 manifest.sig；缺失时仅允许显式传入签名私钥（严禁内置测试私钥伪造签名）
     const originalSigPath = path.join(moduleManifestDir, 'manifest.sig')
     let sigHex = ''
     if (fs.existsSync(originalSigPath)) {
       sigHex = fs.readFileSync(originalSigPath, 'utf8').trim()
+    } else if (options?.signerPrivateKey) {
+      sigHex = signManifest(manifestJsonStr, options.signerPrivateKey)
     } else {
-      // 降级使用传入私钥或开发/测试私钥生成签名
-      sigHex = signManifest(manifestJsonStr, options?.signerPrivateKey ?? TEST_ED25519_SK)
+      throw new OfflinePackageVerificationError(
+        `模块 ${moduleId} 缺少官方签名文件 manifest.sig 且未提供签名私钥，禁止导出未授权离线包`
+      )
     }
     zip.file('manifest.sig', sigHex)
 

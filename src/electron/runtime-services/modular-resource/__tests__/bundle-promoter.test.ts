@@ -65,8 +65,16 @@ vi.mock('child_process', async importOriginal => {
 
 import { BundlePromoter, type IncomingModuleMeta } from '../bundle-promoter'
 import { OfflinePackageDao } from '../offline-package-dao'
-import { signManifest, TEST_ED25519_SK } from '../offline-package-service'
+import { signManifest } from '../offline-package-service'
 import { omniService } from '../../system/omni-service'
+
+const { publicKey: TEST_ED25519_PK, privateKey: TEST_ED25519_SK } = crypto.generateKeyPairSync(
+  'ed25519',
+  {
+    publicKeyEncoding: { type: 'spki', format: 'pem' },
+    privateKeyEncoding: { type: 'pkcs8', format: 'pem' }
+  }
+)
 
 describe('BundlePromoter (Admission, Promotion & Rollback)', () => {
   let tempDir: string
@@ -794,7 +802,14 @@ describe('BundlePromoter (Admission, Promotion & Rollback)', () => {
       `
       ).run(moduleId)
 
-      const res = await BundlePromoter.rollbackFromRetention(moduleId, baseDir, db)
+      const res = await BundlePromoter.rollbackFromRetention(
+        moduleId,
+        baseDir,
+        db,
+        5,
+        undefined,
+        TEST_ED25519_PK
+      )
       expect(res.ok).toBe(true)
       expect(res.restoredVersion).toBe(version)
 
