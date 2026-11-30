@@ -67,11 +67,13 @@ interface DimensionFileListPanelProps {
   workspaceDirectoryType?: 'SPEEDY' | 'PRIVATE'
   pageId?: PageId
   isDetailsUnavailable?: boolean
+  /** 筛选加载态变更回调：isPending 为 0ms 即时态（驱动左侧标签小转圈），isDelayedLoading 为延迟态（驱动右侧轻遮罩与顶栏通栏条） */
+  onLoadingStateChange?: (state: { isPending: boolean; isDelayedLoading: boolean }) => void
 }
 
 const PAGE_SIZE = 100
-/** 延迟显示 loading 阈值（毫秒）：本地 SQLite 查询通常 1~5ms 完成，避免每次切换标签都闪烁 loading 并重建 FileList */
-const LOADING_DELAY_MS = 180
+/** 延迟显示右侧轻遮罩与顶栏通栏 loading 条的阈值（毫秒）：极快查询不闪烁，慢查询明确反馈 */
+const LOADING_DELAY_MS = 120
 /** 标签筛选结果客户端 LRU 缓存容量：切回已浏览标签时 0ms 瞬切，同时后台静默刷新 */
 const FILTER_CACHE_MAX = 40
 
@@ -123,7 +125,8 @@ export const DimensionFileListPanel: React.FC<DimensionFileListPanelProps> = ({
   onFileUpdated,
   workspaceDirectoryType,
   pageId = PAGE_IDS.ANALYZED_DIRECTORY,
-  isDetailsUnavailable = false
+  isDetailsUnavailable = false,
+  onLoadingStateChange
 }) => {
   const [filteredFiles, setFilteredFiles] = useState<FileType[]>([])
   const [isLoading, setIsLoading] = useState(false)
@@ -140,6 +143,19 @@ export const DimensionFileListPanel: React.FC<DimensionFileListPanelProps> = ({
   const prevRefreshKeyRef = useRef(refreshKey)
   const filteredFilesRef = useRef<FileType[]>([])
   filteredFilesRef.current = filteredFiles
+  const onLoadingStateChangeRef = useRef(onLoadingStateChange)
+  onLoadingStateChangeRef.current = onLoadingStateChange
+  const lastEmittedLoadingRef = useRef<{ isPending: boolean; isDelayedLoading: boolean }>({
+    isPending: false,
+    isDelayedLoading: false
+  })
+
+  const emitLoadingState = useCallback((isPending: boolean, isDelayedLoading: boolean) => {
+    const prev = lastEmittedLoadingRef.current
+    if (prev.isPending === isPending && prev.isDelayedLoading === isDelayedLoading) return
+    lastEmittedLoadingRef.current = { isPending, isDelayedLoading }
+    onLoadingStateChangeRef.current?.({ isPending, isDelayedLoading })
+  }, [])
 
   const updateConfigValue = useConfigStore(state => state.updateConfigValue)
   const config = useConfigStore(state => state.config)
@@ -156,8 +172,9 @@ export const DimensionFileListPanel: React.FC<DimensionFileListPanelProps> = ({
         clearTimeout(loadingTimerRef.current)
         loadingTimerRef.current = null
       }
+      emitLoadingState(false, false)
     }
-  }, [])
+  }, [emitLoadingState])
 
   const loadFilteredFiles = useCallback(
     async (isLoadMore = false, bypassCache = false) => {
@@ -192,6 +209,7 @@ export const DimensionFileListPanel: React.FC<DimensionFileListPanelProps> = ({
           setFilteredFiles(cached.items)
           setTotalFilesCount(cached.total)
           setIsLoading(false)
+          emitLoadingState(false, false)
         }
       }
 
@@ -199,11 +217,14 @@ export const DimensionFileListPanel: React.FC<DimensionFileListPanelProps> = ({
         const currentCount = filteredFilesRef.current.length
         if (isLoadMore) {
           setIsLoadingMore(true)
-        } else if (!hitCache && currentCount === 0) {
-          // 仅在当前列表为空且请求超过 180ms 未返回时才展示 loading，避免每次切标签闪烁并触发 FileList 重建
+        } else if (!hitCache) {
+          // 未命中缓存时：0ms 立即通知外层（驱动左侧标签小转圈），超过 120ms 再展示右侧轻遮罩与顶栏通栏条
+          setIsLoading(false)
+          emitLoadingState(true, false)
           loadingTimerRef.current = setTimeout(() => {
             if (seq === requestSeqRef.current) {
               setIsLoading(true)
+              emitLoadingState(true, true)
             }
           }, LOADING_DELAY_MS)
         }
@@ -242,6 +263,7 @@ export const DimensionFileListPanel: React.FC<DimensionFileListPanelProps> = ({
       } catch (error) {
         if (seq === requestSeqRef.current) {
           logger.error(LogCategory.VIRTUAL_DIRECTORY, '加载已过滤文件失败:', error)
+          toast.error(t('加载文件列表失败，请重试'))
         }
       } finally {
         if (isLoadMore) {
@@ -254,10 +276,19 @@ export const DimensionFileListPanel: React.FC<DimensionFileListPanelProps> = ({
             loadingTimerRef.current = null
           }
           setIsLoading(false)
+          emitLoadingState(false, false)
         }
       }
     },
-    [selectedTags, sortBy, sortOrder, workspaceDirectoryPath, virtualDirectoryId, unionMode]
+    [
+      selectedTags,
+      sortBy,
+      sortOrder,
+      workspaceDirectoryPath,
+      virtualDirectoryId,
+      unionMode,
+      emitLoadingState
+    ]
   )
 
   // 合并原本重复的两个 useEffect，避免每次点击标签连续发起 2 次相同 IPC
