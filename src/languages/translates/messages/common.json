@@ -83,7 +83,7 @@
     "de-DE": "Tipp: Es wurde festgestellt, dass Sie die internationale Version installiert haben. Historische Daten werden im Originalverzeichnis gespeichert und die Daten in den beiden Regionen sind unabhängig voneinander.",
     "fr-FR": "Astuce : Il a été détecté que vous avez installé la version internationale. Les données historiques sont enregistrées dans le répertoire d'origine et les données des deux régions sont indépendantes l'une de l'autre.",
     "ko-KR": "팁: 국제 버전을 설치한 것으로 감지되었습니다. 과거 데이터는 원래 디렉터리에 저장되며 두 지역의 데이터는 서로 독립적입니다.",
-    "$files": ["src/renderer/components/common/CrossRegionNoticeBanner.tsx(1057-1100)"],
+    "$files": ["src/renderer/components/common/CrossRegionNoticeBanner.tsx(1101-1144)"],
     "$id": 22934
   },
   "提示：检测到您曾安装过国内版，历史数据保存在原目录中，两个区域的数据相互独立。": {
@@ -96,7 +96,7 @@
     "de-DE": "Tipp: Es wurde festgestellt, dass Sie die Inlandsversion bereits installiert haben. Die historischen Daten werden im Originalverzeichnis gespeichert. Die Daten in den beiden Bereichen sind unabhängig voneinander.",
     "fr-FR": "Astuce : Il a été détecté que vous avez déjà installé la version nationale. Les données historiques sont enregistrées dans le répertoire d'origine. Les données des deux domaines sont indépendantes l’une de l’autre.",
     "ko-KR": "팁: 이전에 국내 버전을 설치한 것으로 감지되었습니다. 기록 데이터는 원래 디렉터리에 저장됩니다. 두 영역의 데이터는 서로 독립적입니다.",
-    "$files": ["src/renderer/components/common/CrossRegionNoticeBanner.tsx(1110-1153)"],
+    "$files": ["src/renderer/components/common/CrossRegionNoticeBanner.tsx(1155-1198)"],
     "$id": 22935
   },
   "关闭提示": {
@@ -110,8 +110,8 @@
     "fr-FR": "Fermer l'invite",
     "ko-KR": "프롬프트 닫기",
     "$files": [
-      "src/renderer/components/common/CrossRegionNoticeBanner.tsx(1792-1800)",
-      "src/renderer/components/common/CrossRegionNoticeBanner.tsx(1818-1826)"
+      "src/renderer/components/common/CrossRegionNoticeBanner.tsx(1849-1857)",
+      "src/renderer/components/common/CrossRegionNoticeBanner.tsx(1876-1884)"
     ],
     "$id": 32065
   },
@@ -691,7 +691,7 @@
     "ko-KR": "알고 있었다",
     "$files": [
       "src/renderer/components/common/EnvRecoveryBanner.tsx(4527-4534)",
-      "src/renderer/components/common/PersistentTooltip.tsx(6305-6312)"
+      "src/renderer/components/common/PersistentTooltip.tsx(6512-6519)"
     ],
     "$id": 4631
   },
@@ -1909,7 +1909,7 @@
     "de-DE": "Fenster minimieren",
     "fr-FR": "Réduire la fenêtre",
     "ko-KR": "창 최소화",
-    "$files": ["src/renderer/components/common/Header.tsx(2145-2154)"],
+    "$files": ["src/renderer/components/common/Header.tsx(2218-2227)"],
     "$id": 2929
   },
   "还原窗口": {
@@ -1922,7 +1922,7 @@
     "de-DE": "Fenster wiederherstellen",
     "fr-FR": "Restaurer la fenêtre",
     "ko-KR": "복원 창",
-    "$files": ["src/renderer/components/common/Header.tsx(2483-2491)"],
+    "$files": ["src/renderer/components/common/Header.tsx(2563-2571)"],
     "$id": 3915
   },
   "最大化窗口": {
@@ -1935,7 +1935,7 @@
     "de-DE": "Fenster maximieren",
     "fr-FR": "Agrandir la fenêtre",
     "ko-KR": "창 최대화",
-    "$files": ["src/renderer/components/common/Header.tsx(2495-2504)"],
+    "$files": ["src/renderer/components/common/Header.tsx(2575-2584)"],
     "$id": 3916
   },
   "关闭窗口": {
@@ -1948,7 +1948,7 @@
     "de-DE": "Fenster schließen",
     "fr-FR": "Fermer la fenêtre",
     "ko-KR": "창 닫기",
-    "$files": ["src/renderer/components/common/Header.tsx(2910-2918)"],
+    "$files": ["src/renderer/components/common/Header.tsx(3000-3008)"],
     "$id": 3917
   },
   "正在搜索...": {
@@ -1961,7 +1961,7 @@
     "de-DE": "Suche...",
     "fr-FR": "Chercher...",
     "ko-KR": "검색...",
-    "$files": ["src/renderer/components/common/Loading.tsx(1809-1820)"],
+    "$files": ["src/renderer/components/common/Loading.tsx(1870-1881)"],
     "$id": 22193
   },
   "正在检索文件名、标签与深度多模态语义内容...": {
@@ -1974,7 +1974,7 @@
     "de-DE": "Abrufen von Dateinamen, Tags und umfassenden multimodalen semantischen Inhalten ...",
     "fr-FR": "Récupération de noms de fichiers, de balises et de contenu sémantique multimodal approfondi...",
     "ko-KR": "파일 이름, 태그 및 깊은 다중 모드 의미 콘텐츠 검색 중...",
-    "$files": ["src/renderer/components/common/Loading.tsx(1846-1873)"],
+    "$files": ["src/renderer/components/common/Loading.tsx(1908-1935)"],
     "$id": 22194
   },
   "正在加载文件...": {
@@ -1987,7 +1987,7 @@
     "de-DE": "Dateien werden geladen...",
     "fr-FR": "Chargement des fichiers...",
     "ko-KR": "파일 로드 중...",
-    "$files": ["src/renderer/components/common/Loading.tsx(5181-5194)"],
+    "$files": ["src/renderer/components/common/Loading.tsx(5318-5331)"],
     "$id": 22195
   },
   "正在读取目录内容与文件元数据...": {
@@ -2000,7 +2000,7 @@
     "de-DE": "Verzeichnisinhalte und Dateimetadaten werden gelesen...",
     "fr-FR": "Lecture du contenu du répertoire et des métadonnées des fichiers...",
     "ko-KR": "디렉터리 내용 및 파일 메타데이터를 읽는 중...",
-    "$files": ["src/renderer/components/common/Loading.tsx(5220-5241)"],
+    "$files": ["src/renderer/components/common/Loading.tsx(5358-5379)"],
     "$id": 22196
   },
   "萤核智能文件夹": {
@@ -2014,7 +2014,7 @@
     "fr-FR": "Firefly AI Folder",
     "ko-KR": "Firefly AI Folder",
     "$files": [
-      "src/renderer/components/common/Logo.tsx(388-399)",
+      "src/renderer/components/common/Logo.tsx(397-408)",
       "src/renderer/components/common/NoWorkspaceDirectoryMessage.tsx(4573-4584)"
     ],
     "$id": 3918
@@ -2643,7 +2643,7 @@
     "de-DE": "Stornieren",
     "fr-FR": "Annuler",
     "ko-KR": "취소",
-    "$files": ["src/renderer/components/common/PromptDialog.tsx(1466-1472)"],
+    "$files": ["src/renderer/components/common/PromptDialog.tsx(1519-1525)"],
     "$id": 10201
   },
   "确定": {
@@ -2656,7 +2656,7 @@
     "de-DE": "Sicher",
     "fr-FR": "Bien sûr",
     "ko-KR": "확신하는",
-    "$files": ["src/renderer/components/common/PromptDialog.tsx(1572-1578)"],
+    "$files": ["src/renderer/components/common/PromptDialog.tsx(1628-1634)"],
     "$id": 10202
   },
   "开通当前虚拟目录访问权限": {
@@ -2669,7 +2669,7 @@
     "de-DE": "Gewähren Sie Zugriff auf das aktuelle virtuelle Verzeichnis",
     "fr-FR": "Accorder l'accès au répertoire virtuel actuel",
     "ko-KR": "현재 가상 디렉터리에 대한 액세스 권한 부여",
-    "$files": ["src/renderer/components/common/RestrictedFeatureOverlay.tsx(1612-1628)"],
+    "$files": ["src/renderer/components/common/RestrictedFeatureOverlay.tsx(1659-1675)"],
     "$id": 10203
   },
   "增加一个极速目录槽位": {
@@ -2683,8 +2683,8 @@
     "fr-FR": "Ajouter un emplacement de répertoire rapide",
     "ko-KR": "빠른 디렉터리 슬롯 추가",
     "$files": [
-      "src/renderer/components/common/RestrictedFeatureOverlay.tsx(1666-1680)",
-      "src/renderer/components/common/RestrictedFeatureOverlay.tsx(2500-2514)"
+      "src/renderer/components/common/RestrictedFeatureOverlay.tsx(1715-1729)",
+      "src/renderer/components/common/RestrictedFeatureOverlay.tsx(2578-2592)"
     ],
     "$id": 10204
   },
@@ -2699,8 +2699,8 @@
     "fr-FR": "Ajouter un emplacement de répertoire privé",
     "ko-KR": "개인 디렉터리 슬롯 추가",
     "$files": [
-      "src/renderer/components/common/RestrictedFeatureOverlay.tsx(1692-1706)",
-      "src/renderer/components/common/RestrictedFeatureOverlay.tsx(2526-2540)"
+      "src/renderer/components/common/RestrictedFeatureOverlay.tsx(1742-1756)",
+      "src/renderer/components/common/RestrictedFeatureOverlay.tsx(2605-2619)"
     ],
     "$id": 10205
   },
@@ -2714,7 +2714,7 @@
     "de-DE": "Einmaliger Verbrauch zur Aktivierung des aktuellen virtuellen Verzeichnisses. Nach dem Löschen dieses Verzeichnisses kann es nicht kostenlos neu erstellt werden.",
     "fr-FR": "Consommation unique pour activer le répertoire virtuel actuel. Après avoir supprimé ce répertoire, il ne peut pas être recréé gratuitement.",
     "ko-KR": "현재 가상 디렉터리를 활성화하기 위한 일회성 소비입니다. 이 디렉터리를 삭제한 후에는 무료로 다시 만들 수 없습니다.",
-    "$files": ["src/renderer/components/common/RestrictedFeatureOverlay.tsx(1756-1788)"],
+    "$files": ["src/renderer/components/common/RestrictedFeatureOverlay.tsx(1810-1842)"],
     "$id": 10206
   },
   "永久性，为您增加一个极速目录槽位，槽位空缺就可以再免费建目录。": {
@@ -2728,8 +2728,8 @@
     "fr-FR": "En permanence, un emplacement d'annuaire haut débit sera ajouté pour vous. Si l'emplacement est vacant, vous pouvez créer un autre répertoire gratuitement.",
     "ko-KR": "영구적으로 고속 디렉터리 슬롯이 추가됩니다. 슬롯이 비어 있으면 무료로 다른 디렉토리를 생성할 수 있습니다.",
     "$files": [
-      "src/renderer/components/common/RestrictedFeatureOverlay.tsx(1826-1861)",
-      "src/renderer/components/common/RestrictedFeatureOverlay.tsx(2670-2705)"
+      "src/renderer/components/common/RestrictedFeatureOverlay.tsx(1882-1917)",
+      "src/renderer/components/common/RestrictedFeatureOverlay.tsx(2755-2790)"
     ],
     "$id": 10207
   },
@@ -2744,8 +2744,8 @@
     "fr-FR": "En permanence, un emplacement de répertoire privé est ajouté pour vous. Si l'emplacement est vacant, vous pouvez créer un autre répertoire gratuitement.",
     "ko-KR": "영구적으로 개인 디렉터리 슬롯이 추가됩니다. 슬롯이 비어 있으면 무료로 다른 디렉토리를 생성할 수 있습니다.",
     "$files": [
-      "src/renderer/components/common/RestrictedFeatureOverlay.tsx(1873-1908)",
-      "src/renderer/components/common/RestrictedFeatureOverlay.tsx(2717-2752)"
+      "src/renderer/components/common/RestrictedFeatureOverlay.tsx(1930-1965)",
+      "src/renderer/components/common/RestrictedFeatureOverlay.tsx(2803-2838)"
     ],
     "$id": 10208
   },
@@ -2759,7 +2759,7 @@
     "de-DE": "Fügen Sie einen virtuellen Verzeichnissteckplatz hinzu",
     "fr-FR": "Ajouter un emplacement de répertoire virtuel",
     "ko-KR": "가상 디렉터리 슬롯 추가",
-    "$files": ["src/renderer/components/common/RestrictedFeatureOverlay.tsx(2448-2462)"],
+    "$files": ["src/renderer/components/common/RestrictedFeatureOverlay.tsx(2524-2538)"],
     "$id": 10209
   },
   "永久性，为当前工作目录增加一个虚拟目录槽位，槽位空缺就可以再免费建虚拟目录。": {
@@ -2772,7 +2772,7 @@
     "de-DE": "Permanent, fügen Sie dem aktuellen Arbeitsverzeichnis einen virtuellen Verzeichnisslot hinzu. Sollte der Steckplatz frei sein, können Sie kostenlos ein weiteres virtuelles Verzeichnis erstellen.",
     "fr-FR": "Permanent, ajoutez un emplacement de répertoire virtuel au répertoire de travail actuel. Si l'emplacement est vacant, vous pouvez créer gratuitement un autre répertoire virtuel.",
     "ko-KR": "영구적으로 현재 작업 디렉터리에 가상 디렉터리 슬롯을 추가합니다. 슬롯이 비어 있으면 무료로 다른 가상 디렉터리를 만들 수 있습니다.",
-    "$files": ["src/renderer/components/common/RestrictedFeatureOverlay.tsx(2590-2632)"],
+    "$files": ["src/renderer/components/common/RestrictedFeatureOverlay.tsx(2673-2715)"],
     "$id": 10210
   },
   "需要激活虚拟目录「{name}」的访问权限": {
@@ -2785,7 +2785,7 @@
     "de-DE": "Erfordert die Aktivierung der Zugriffsrechte auf das virtuelle Verzeichnis „{name}“",
     "fr-FR": "Nécessite l'activation des droits d'accès au répertoire virtuel \"{name}\"",
     "ko-KR": "가상 디렉터리 \"{name}\"에 대한 액세스 권한 활성화가 필요합니다.",
-    "$files": ["src/renderer/components/common/RestrictedFeatureOverlay.tsx(3478-3503)"],
+    "$files": ["src/renderer/components/common/RestrictedFeatureOverlay.tsx(3582-3607)"],
     "$id": 10211
   },
   "需要激活当前工作空间「{name}」": {
@@ -2798,7 +2798,7 @@
     "de-DE": "Der aktuelle Arbeitsbereich „{name}“ muss aktiviert werden.",
     "fr-FR": "Besoin d'activer l'espace de travail actuel \"{name}\"",
     "ko-KR": "현재 작업공간 \"{name}\"을(를) 활성화해야 합니다",
-    "$files": ["src/renderer/components/common/RestrictedFeatureOverlay.tsx(3539-3561)"],
+    "$files": ["src/renderer/components/common/RestrictedFeatureOverlay.tsx(3644-3666)"],
     "$id": 10212
   },
   "您当前的工作目录已无可用虚拟目录槽位，需要单独开通「{name}」的访问权限或购买新的槽位。": {
@@ -2811,7 +2811,7 @@
     "de-DE": "In Ihrem aktuellen Arbeitsverzeichnis ist kein virtueller Verzeichnisplatz verfügbar. Sie müssen die Zugriffsrechte für „{name}“ separat aktivieren oder einen neuen Slot erwerben.",
     "fr-FR": "Il n'y a aucun emplacement de répertoire virtuel disponible dans votre répertoire de travail actuel. Vous devez activer séparément les droits d'accès pour \"{name}\" ou acheter un nouvel emplacement.",
     "ko-KR": "현재 작업 디렉터리에 사용 가능한 가상 디렉터리 슬롯이 없습니다. \"{name}\"에 대한 액세스 권한을 별도로 활성화하거나 새 슬롯을 구매해야 합니다.",
-    "$files": ["src/renderer/components/common/RestrictedFeatureOverlay.tsx(3717-3782)"],
+    "$files": ["src/renderer/components/common/RestrictedFeatureOverlay.tsx(3826-3892)"],
     "$id": 10213
   },
   "您已超出免费等级 {typeLabel} 目录个数限制。您可以选择开通一个新的目录槽位。": {
@@ -2824,7 +2824,7 @@
     "de-DE": "Sie haben das Verzeichnislimit für das kostenlose Kontingent {typeLabel} überschritten. Sie können einen neuen Verzeichnisplatz öffnen.",
     "fr-FR": "Vous avez dépassé la limite de répertoire pour le niveau gratuit {typeLabel}. Vous pouvez choisir d'ouvrir un nouvel emplacement de répertoire.",
     "ko-KR": "무료 등급 {typeLabel}에 대한 디렉터리 제한을 초과했습니다. 새 디렉터리 슬롯을 열도록 선택할 수 있습니다.",
-    "$files": ["src/renderer/components/common/RestrictedFeatureOverlay.tsx(3845-3893)"],
+    "$files": ["src/renderer/components/common/RestrictedFeatureOverlay.tsx(3958-4006)"],
     "$id": 10214
   },
   "极速": {
@@ -2837,7 +2837,7 @@
     "de-DE": "Extreme Geschwindigkeit",
     "fr-FR": "Vitesse extrême",
     "ko-KR": "극한의 속도",
-    "$files": ["src/renderer/components/common/RestrictedFeatureOverlay.tsx(3942-3948)"],
+    "$files": ["src/renderer/components/common/RestrictedFeatureOverlay.tsx(4056-4062)"],
     "$id": 10215
   },
   "私有": {
@@ -2850,7 +2850,7 @@
     "de-DE": "Privat",
     "fr-FR": "Privé",
     "ko-KR": "사적인",
-    "$files": ["src/renderer/components/common/RestrictedFeatureOverlay.tsx(3952-3958)"],
+    "$files": ["src/renderer/components/common/RestrictedFeatureOverlay.tsx(4066-4072)"],
     "$id": 10216
   },
   "萤火": {
@@ -2864,8 +2864,8 @@
     "fr-FR": "Firecores",
     "ko-KR": "Firecores",
     "$files": [
-      "src/renderer/components/common/RestrictedFeatureOverlay.tsx(4883-4889)",
-      "src/renderer/components/common/RestrictedFeatureOverlay.tsx(5793-5799)"
+      "src/renderer/components/common/RestrictedFeatureOverlay.tsx(5013-5019)",
+      "src/renderer/components/common/RestrictedFeatureOverlay.tsx(5939-5945)"
     ],
     "$id": 10217
   },
@@ -2879,7 +2879,7 @@
     "de-DE": "Arbeitsverzeichnis verwalten",
     "fr-FR": "Gérer le répertoire de travail",
     "ko-KR": "작업 디렉토리 관리",
-    "$files": ["src/renderer/components/common/RestrictedFeatureOverlay.tsx(6514-6524)"],
+    "$files": ["src/renderer/components/common/RestrictedFeatureOverlay.tsx(6677-6687)"],
     "$id": 10218
   },
   "你可以删除不需要的工作目录，以腾出槽位": {
@@ -2892,7 +2892,7 @@
     "de-DE": "Sie können nicht benötigte Arbeitsverzeichnisse löschen, um Slots freizugeben.",
     "fr-FR": "Vous pouvez supprimer les répertoires de travail inutiles pour libérer des emplacements",
     "ko-KR": "필요 없는 작업 디렉토리를 삭제하여 슬롯을 확보할 수 있습니다.",
-    "$files": ["src/renderer/components/common/RestrictedFeatureOverlay.tsx(6646-6669)"],
+    "$files": ["src/renderer/components/common/RestrictedFeatureOverlay.tsx(6812-6835)"],
     "$id": 10219
   },
   "打开设置": {
@@ -2905,7 +2905,7 @@
     "de-DE": "Einstellungen öffnen",
     "fr-FR": "Ouvrir les paramètres",
     "ko-KR": "설정 열기",
-    "$files": ["src/renderer/components/common/RestrictedFeatureOverlay.tsx(6921-6929)"],
+    "$files": ["src/renderer/components/common/RestrictedFeatureOverlay.tsx(7091-7099)"],
     "$id": 10220
   },
   "搜索...": {
@@ -3493,7 +3493,7 @@
     "de-DE": "Die Dateivorschau kann nicht geladen werden. Bitte überprüfen Sie die Dateiberechtigungen oder das Format.",
     "fr-FR": "Impossible de charger l'aperçu du fichier, veuillez vérifier les autorisations ou le format du fichier.",
     "ko-KR": "파일 미리보기를 로드할 수 없습니다. 파일 권한이나 형식을 확인하세요.",
-    "$files": ["src/renderer/components/common/FlyfishPreview/index.tsx(11177-11201)"],
+    "$files": ["src/renderer/components/common/FlyfishPreview/index.tsx(11430-11454)"],
     "$id": 10223
   },
   "无法加载预览，请检查文件格式或重试。": {
@@ -3506,7 +3506,7 @@
     "de-DE": "Die Vorschau konnte nicht geladen werden. Bitte überprüfen Sie das Dateiformat oder versuchen Sie es erneut.",
     "fr-FR": "Impossible de charger l'aperçu, veuillez vérifier le format du fichier ou réessayer.",
     "ko-KR": "미리보기를 로드할 수 없습니다. 파일 형식을 확인하거나 다시 시도해 주세요.",
-    "$files": ["src/renderer/components/common/FlyfishPreview/index.tsx(11977-11999)"],
+    "$files": ["src/renderer/components/common/FlyfishPreview/index.tsx(12254-12276)"],
     "$id": 10225
   },
   "预览加载失败": {
@@ -3519,7 +3519,7 @@
     "de-DE": "Die Vorschau konnte nicht geladen werden",
     "fr-FR": "L'aperçu n'a pas pu être chargé",
     "ko-KR": "미리보기를 로드하지 못했습니다.",
-    "$files": ["src/renderer/components/common/FlyfishPreview/index.tsx(14697-14707)"],
+    "$files": ["src/renderer/components/common/FlyfishPreview/index.tsx(15041-15051)"],
     "$id": 10226
   },
   "加载预览中...": {
@@ -3532,7 +3532,7 @@
     "de-DE": "Vorschau wird geladen...",
     "fr-FR": "Chargement de l'aperçu...",
     "ko-KR": "미리보기 로드 중...",
-    "$files": ["src/renderer/components/common/FlyfishPreview/index.tsx(15482-15494)"],
+    "$files": ["src/renderer/components/common/FlyfishPreview/index.tsx(15844-15856)"],
     "$id": 10227
   }
 }
