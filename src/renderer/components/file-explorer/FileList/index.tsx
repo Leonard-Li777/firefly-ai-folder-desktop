@@ -32,19 +32,12 @@ import { useSettingsStore } from '../../../stores/settings-store'
 import { useVirtualDirectoryStore } from '../../../stores/virtual-directory-store'
 import { observeElementResize } from '../../common/SplitPane/resize-state'
 
-// 静态导入 react-window 兼容 CJS/ESM 与 v1/v2 规范
-import * as ReactWindowModule from 'react-window'
-
-const ReactWindow: any = (ReactWindowModule as any).default || ReactWindowModule
-const isReactWindowV2 = !!(ReactWindow.List || ReactWindowModule.List)
-
-const ListComponent: any = isReactWindowV2
-  ? ReactWindow.List || ReactWindowModule.List
-  : ReactWindow.FixedSizeList || ReactWindowModule.FixedSizeList || ReactWindow
-
-const GridComponent: any = isReactWindowV2
-  ? ReactWindow.Grid || ReactWindowModule.Grid
-  : ReactWindow.FixedSizeGrid || ReactWindowModule.FixedSizeGrid || ReactWindow
+import {
+  VirtualList,
+  isReactWindowV2,
+  ReactWindowList as ListComponent,
+  ReactWindowGrid as GridComponent
+} from '../../common/VirtualList'
 
 export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> = props => {
   const {
@@ -515,56 +508,29 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
 
         <div className="flex-1 overflow-hidden mr-1.5" ref={listWrapperRef}>
           {reactWindowAvailable && ListComponent && listHeight > 0 && searchListItems.length > 0 ? (
-            isReactWindowV2 ? (
-              // 注意：react-window v2 的 List 没有 rowKey（v1 的 itemKey 在 v2 也无等价物），
-              // 其 ListProps = Omit<HTMLAttributes<HTMLDivElement>> & {...} 且带 ...rest 展开，
-              // 任何多余 prop 都会漏到根 div 上并触发 "React does not recognize the `rowKey` prop"。
-              // v2 的行 key 由内部按 index 决定，行组件须保持无状态依赖（VirtualRowRenderer 已满足）。
-              <ListComponent
-                height={listHeight}
-                rowCount={searchListItems.length}
-                rowHeight={effectiveSearchListRowHeight}
-                width={effectiveSearchListWidth || '100%'}
-                className="scrollbar-thin overflow-x-hidden"
-                listRef={listRef}
-                rowProps={{
-                  data: {
-                    ...itemData,
-                    items: searchListItems,
-                    viewMode: 'search-list',
-                    containerWidth: effectiveSearchListWidth,
-                    searchListRowHeight: effectiveSearchListRowHeight
-                  }
-                }}
-                rowComponent={VirtualRowRenderer}
-                onScroll={onListScroll}
-              />
-            ) : (
-              <ListComponent
-                height={listHeight}
-                itemCount={searchListItems.length}
-                itemSize={effectiveSearchListRowHeight}
-                width={effectiveSearchListWidth || '100%'}
-                className="scrollbar-thin overflow-x-hidden"
-                ref={listRef}
-                outerRef={activeOuterRef}
-                itemKey={(index: number) =>
-                  (searchListItems[index] as any)?.virtualRowKey ||
-                  searchListItems[index]?.path ||
-                  index
-                }
-                itemData={{
-                  ...itemData,
-                  items: searchListItems,
-                  viewMode: 'search-list',
-                  containerWidth: effectiveSearchListWidth,
-                  searchListRowHeight: effectiveSearchListRowHeight
-                }}
-                onScroll={onListScroll}
-              >
-                {VirtualRowRenderer}
-              </ListComponent>
-            )
+            <VirtualList
+              height={listHeight}
+              width={effectiveSearchListWidth || '100%'}
+              rowCount={searchListItems.length}
+              rowHeight={effectiveSearchListRowHeight}
+              listClassName="scrollbar-thin overflow-x-hidden"
+              listRef={listRef}
+              outerRef={activeOuterRef}
+              itemKey={(index: number) =>
+                (searchListItems[index] as any)?.virtualRowKey ||
+                searchListItems[index]?.path ||
+                index
+              }
+              rowData={{
+                ...itemData,
+                items: searchListItems,
+                viewMode: 'search-list',
+                containerWidth: effectiveSearchListWidth,
+                searchListRowHeight: effectiveSearchListRowHeight
+              }}
+              rowComponent={VirtualRowRenderer}
+              onScroll={onListScroll}
+            />
           ) : loading && searchListItems.length === 0 ? (
             <div className="w-full h-full flex flex-col items-center justify-center relative file-list-loading animate-fade-in">
               <Loading
@@ -663,33 +629,18 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
                   Math.min(18, Math.round(11 + ((gridCardWidth - 50) / 350) * 7))
                 )
                 return reactWindowAvailable && ListComponent && listHeight > 0 ? (
-                  isReactWindowV2 ? (
-                    <ListComponent
-                      height={listHeight}
-                      rowCount={items.length}
-                      rowHeight={listRowHeight}
-                      width={containerSize.width || '100%'}
-                      className="scrollbar-thin"
-                      listRef={listRef}
-                      rowProps={{ data: { ...itemData, listRowHeight, listFontSize } }}
-                      rowComponent={VirtualRowRenderer}
-                      onScroll={onListScroll}
-                    />
-                  ) : (
-                    <ListComponent
-                      height={listHeight}
-                      itemCount={items.length}
-                      itemSize={listRowHeight}
-                      width={containerSize.width || '100%'}
-                      className="scrollbar-thin"
-                      ref={listRef}
-                      outerRef={activeOuterRef}
-                      itemData={{ ...itemData, listRowHeight, listFontSize }}
-                      onScroll={onListScroll}
-                    >
-                      {VirtualRowRenderer}
-                    </ListComponent>
-                  )
+                  <VirtualList
+                    height={listHeight}
+                    width={containerSize.width || '100%'}
+                    rowCount={items.length}
+                    rowHeight={listRowHeight}
+                    listClassName="scrollbar-thin"
+                    listRef={listRef}
+                    outerRef={activeOuterRef}
+                    rowData={{ ...itemData, listRowHeight, listFontSize }}
+                    rowComponent={VirtualRowRenderer}
+                    onScroll={onListScroll}
+                  />
                 ) : (
                   renderEmptyState(t('正在准备列表...'))
                 )

@@ -1,11 +1,12 @@
 // @doc-anchor: docs/specs/video-fast-first-slice-and-idle-backfill-spec.md#34-目录设置新增常驻-tab待补分析文件workspacependingbackfilltabtsx
-import React, { useEffect, useState, useCallback, useRef } from 'react'
+import React, { memo, useEffect, useMemo, useState, useCallback, useRef } from 'react'
 import type { WorkspaceDirectory, WorkspacePendingBackfillVideoItem } from '@firefly/types'
 import { UserTier } from '@firefly/types'
 import { t } from '@app/languages'
 import { Button } from '../../ui/button'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '../../ui/tabs'
 import { toast } from '../../common/Toast'
+import { VirtualList, type VirtualListRowProps } from '../../common/VirtualList'
 import { useAnalysisQueueStore } from '../../../stores/analysis-queue-store'
 import { useWorkspaceRuntimeContext } from '../../../stores/workspace-runtime-context-store'
 import { useTierStore } from '../../../stores/tier-store'
@@ -30,6 +31,12 @@ export interface WorkspacePendingBackfillTabProps {
 
 /** 静态徽标常量（严禁进入翻译字典） */
 const PRO_BADGE_TEXT = '★ PRO'
+
+/** 虚拟列表行高与默认视口高度常量（固定高度确保万级数据滚动无抖动） */
+const VIDEO_ROW_HEIGHT = 106
+const ENV_ROW_HEIGHT = 70
+const DEFAULT_VIRTUAL_LIST_HEIGHT = 420
+const MAX_INLINE_CHIPS = 3
 
 function toSafeSec(sec: unknown): number {
   return typeof sec === 'number' && Number.isFinite(sec) ? Math.max(0, sec) : 0
@@ -124,6 +131,216 @@ function buildMissingReasonChips(missingReasons: string[]): MissingReasonChip[] 
   }
   return chips
 }
+
+interface VideoRowContext {
+  items: WorkspacePendingBackfillVideoItem[]
+  running: boolean
+  currentFingerprint?: string
+  currentCompletedSlices?: number
+  currentProgressPct?: number
+  isPro: boolean
+  busyAction: boolean
+  onOpenUpgradeDialog: () => void
+  onPrioritizeVideo: (fileFingerprint: string) => void
+  onClearVideo: (workspaceFileId: number) => void
+}
+
+const VideoBackfillVirtualRow = memo(function VideoBackfillVirtualRow({
+  index,
+  style,
+  data
+}: VirtualListRowProps<VideoRowContext>) {
+  const v = data.items[index]
+  if (!v) return <div style={style} />
+
+  const isCurrent = data.running && data.currentFingerprint === v.fileFingerprint
+  const completedSlices =
+    isCurrent && data.currentCompletedSlices != null
+      ? data.currentCompletedSlices
+      : v.completedSlices
+  const targetSlices = Math.max(1, v.targetSlices)
+  const pct =
+    isCurrent && data.currentProgressPct != null
+      ? Math.round(data.currentProgressPct)
+      : Math.min(100, Math.round((completedSlices / targetSlices) * 100))
+  const completedSec = toSafeSec(v.completedDurationSec)
+  const targetSec = toSafeSec(v.targetDurationSec)
+  const totalSec = toSafeSec(v.totalDurationSec)
+  const isShortVideoInSec = totalSec > 0 && totalSec < 60
+  const rawCompletedMins = Math.round(completedSec / 60)
+  const completedMins =
+    completedSec > 0 && rawCompletedMins === 0
+      ? Number((completedSec / 60).toFixed(1))
+      : rawCompletedMins
+  const targetMins = Math.round(targetSec / 60)
+  const totalMins = Math.round(totalSec / 60)
+
+  return (
+    <div style={style} className="pb-2.5 pr-1">
+      <div
+        className={cn(
+          'h-full rounded-xl border p-3.5 flex flex-col justify-between bg-card/60 transition-colors overflow-hidden',
+          isCurrent ? 'border-cyan-500/50 bg-cyan-500/5' : 'border-border/60 hover:border-border'
+        )}
+      >
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0 flex-1 flex items-center gap-3">
+            {/* 视频缩略图槽位 */}
+            <div className="w-12 h-10 rounded-md bg-muted/80 border border-border/60 flex items-center justify-center shrink-0 text-muted-foreground text-sm font-mono">
+              ▶
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="text-xs font-semibold text-foreground truncate">{v.name}</span>
+                {isCurrent ? (
+                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 animate-pulse shrink-0">
+                    {t('补全中')} {pct}%
+                  </span>
+                ) : v.failedSlices > 0 ? (
+                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 shrink-0">
+                    {t('部分片段失败')} ({v.failedSlices})
+                  </span>
+                ) : (
+                  <span className="text-[11px] px-2 py-0.5 rounded-full bg-muted text-muted-foreground shrink-0">
+                    {t('等待空闲补全')}
+                  </span>
+                )}
+              </div>
+              <div className="text-[11px] text-muted-foreground mt-0.5 flex items-center gap-2 truncate">
+                <span className="truncate">
+                  {isShortVideoInSec
+                    ? t('已分析 {done} / 目标 {target} 秒（共 {total} 秒）', {
+                        done: Math.round(completedSec),
+                        target: Math.round(targetSec),
+                        total: Math.round(totalSec)
+                      })
+                    : t('已分析 {done} / 目标 {target} 分钟（共 {total} 分钟）', {
+                        done: completedMins,
+                        target: targetMins,
+                        total: totalMins
+                      })}
+                </span>
+                {!data.isPro && (
+                  <span className="text-amber-600/90 dark:text-amber-400/90 font-medium shrink-0">
+                    · {t('超出部分未建立索引无法检索')}
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* 单卡操作栏（绝无假优先按钮） */}
+          <div className="flex items-center gap-2 shrink-0">
+            {!data.isPro ? (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="h-7 text-xs shrink-0 border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 font-semibold"
+                onClick={data.onOpenUpgradeDialog}
+              >
+                {t('👑 解锁整片分析')}
+              </Button>
+            ) : !isCurrent ? (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="h-7 text-xs shrink-0"
+                onClick={() => data.onPrioritizeVideo(v.fileFingerprint)}
+              >
+                {t('优先补全此文件')}
+              </Button>
+            ) : null}
+            {v.workspaceFileId != null && (
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                className="h-7 text-xs shrink-0 text-muted-foreground hover:text-foreground"
+                disabled={data.busyAction}
+                onClick={() => data.onClearVideo(v.workspaceFileId!)}
+              >
+                {t('不再补全')}
+              </Button>
+            )}
+          </div>
+        </div>
+
+        {/* 连续平滑分段进度条 */}
+        <div className="h-2 w-full rounded-full bg-muted/80 overflow-hidden flex">
+          <div
+            className={cn(
+              'h-full rounded-full transition-all duration-300',
+              isCurrent ? 'bg-cyan-500' : 'bg-emerald-500'
+            )}
+            style={{ width: `${pct}%` }}
+          />
+        </div>
+      </div>
+    </div>
+  )
+})
+
+interface EnvRowContext {
+  items: RecoverableFileItem[]
+  busyAction: boolean
+  onRecoverSingle: (workspaceFileId: number) => void
+}
+
+const EnvRecoveryVirtualRow = memo(function EnvRecoveryVirtualRow({
+  index,
+  style,
+  data
+}: VirtualListRowProps<EnvRowContext>) {
+  const item = data.items[index]
+  if (!item) return <div style={style} />
+
+  const chips = buildMissingReasonChips(item.missingReasons)
+  const visibleChips = chips.slice(0, MAX_INLINE_CHIPS)
+  const overflowChips = chips.slice(MAX_INLINE_CHIPS)
+  return (
+    <div style={style} className="pb-2 pr-1">
+      <div className="h-full rounded-lg border border-border/60 bg-card/50 px-3.5 py-2 flex items-center justify-between gap-2 hover:border-border transition-colors overflow-hidden">
+        <div className="min-w-0 flex-1">
+          <div className="text-xs font-semibold text-foreground truncate">{item.name}</div>
+          <div className="text-xs text-muted-foreground truncate">{item.path}</div>
+        </div>
+        <div className="flex items-center gap-1.5 shrink-0">
+          {visibleChips.map(chip => (
+            <span
+              key={chip.key}
+              className={cn(
+                'text-xs px-2 py-0.5 rounded-full border font-medium whitespace-nowrap',
+                chip.className
+              )}
+            >
+              {chip.label}
+            </span>
+          ))}
+          {overflowChips.length > 0 && (
+            <span
+              title={overflowChips.map(c => c.label).join('、')}
+              className="text-xs px-2 py-0.5 rounded-full border font-medium whitespace-nowrap bg-muted text-muted-foreground border-border/60"
+            >
+              +{overflowChips.length}
+            </span>
+          )}
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            className="h-7 text-xs ml-1 shrink-0"
+            disabled={data.busyAction}
+            onClick={() => data.onRecoverSingle(item.workspaceFileId)}
+          >
+            {t('立即补全')}
+          </Button>
+        </div>
+      </div>
+    </div>
+  )
+})
 
 /**
  * 目录设置 · 待补分析文件（方案 A 英雄卡片双栏工作台，Spec v2.1）
@@ -226,86 +443,150 @@ export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabPr
     }
   }
 
-  const handlePrioritizeVideo = async (fileFingerprint: string) => {
-    if (workspace?.id == null) return
-    await prioritizeVideoBackfill(workspace.id, fileFingerprint)
-    toast.success(t('已设为优先补全'))
-    await loadData()
-  }
-
-  const handleOpenUpgradeDialog = () => {
-    useTierStore.getState().openUpgradeDialog()
-  }
-
-  const handleRecoverEnvItems = async (ids?: number[]) => {
-    if (workspace?.id == null) return
-    setBusyAction(true)
-    try {
-      const res = await enqueueWorkspaceRecoveryItems(workspace.id, ids)
-      if (res.success) {
-        toast.success(t('已将 {count} 个文件加入分析队列补全内容', { count: res.queued ?? 0 }))
-        await loadData()
-      }
-    } finally {
-      setBusyAction(false)
-    }
-  }
-
-  const handleClearAllItems = async (targetFileIds?: number[]) => {
-    if (workspace?.id == null) return
-    setBusyAction(true)
-    try {
-      let ids = targetFileIds
-      if (!ids) {
-        const idSet = new Set<number>()
-        for (const v of videoItems) {
-          if (v.workspaceFileId != null) idSet.add(v.workspaceFileId)
-        }
-        for (const e of envItems) {
-          if (e.workspaceFileId != null) idSet.add(e.workspaceFileId)
-        }
-        ids = Array.from(idSet)
-      }
-      const res = await clearWorkspaceRecoveryItems(
-        workspace.id,
-        ids && ids.length > 0 ? ids : undefined
-      )
-      if (res.success) {
-        toast.info(t('已清除待补列表'))
-        if (!targetFileIds) {
-          setVideoItems([])
-          setEnvItems([])
-        }
-        await loadData()
-        await refreshRuntimeContext()
-      } else {
-        toast.error(res.error || t('清除待补列表失败'))
-      }
-    } finally {
-      setBusyAction(false)
-    }
-  }
-
-  const totalFailedSlices = videoItems.reduce((sum, v) => sum + v.failedSlices, 0)
-  const remainingSec = videoItems.reduce(
-    (sum, v) =>
-      sum + Math.max(0, toSafeSec(v.targetDurationSec) - toSafeSec(v.completedDurationSec)),
-    0
+  const handlePrioritizeVideo = useCallback(
+    async (fileFingerprint: string) => {
+      if (workspace?.id == null) return
+      await prioritizeVideoBackfill(workspace.id, fileFingerprint)
+      toast.success(t('已设为优先补全'))
+      await loadData()
+    },
+    [workspace?.id, loadData]
   )
+
+  const handleOpenUpgradeDialog = useCallback(() => {
+    useTierStore.getState().openUpgradeDialog()
+  }, [])
+
+  const handleRecoverEnvItems = useCallback(
+    async (ids?: number[]) => {
+      if (workspace?.id == null) return
+      setBusyAction(true)
+      try {
+        const res = await enqueueWorkspaceRecoveryItems(workspace.id, ids)
+        if (res.success) {
+          toast.success(t('已将 {count} 个文件加入分析队列补全内容', { count: res.queued ?? 0 }))
+          await loadData()
+        }
+      } finally {
+        setBusyAction(false)
+      }
+    },
+    [workspace?.id, loadData]
+  )
+
+  const handleClearAllItems = useCallback(
+    async (targetFileIds?: number[]) => {
+      if (workspace?.id == null) return
+      setBusyAction(true)
+      try {
+        let ids = targetFileIds
+        if (!ids) {
+          const idSet = new Set<number>()
+          for (const v of videoItems) {
+            if (v.workspaceFileId != null) idSet.add(v.workspaceFileId)
+          }
+          for (const e of envItems) {
+            if (e.workspaceFileId != null) idSet.add(e.workspaceFileId)
+          }
+          ids = Array.from(idSet)
+        }
+        const res = await clearWorkspaceRecoveryItems(
+          workspace.id,
+          ids && ids.length > 0 ? ids : undefined
+        )
+        if (res.success) {
+          toast.info(t('已清除待补列表'))
+          if (!targetFileIds) {
+            setVideoItems([])
+            setEnvItems([])
+          }
+          await loadData()
+          await refreshRuntimeContext()
+        } else {
+          toast.error(res.error || t('清除待补列表失败'))
+        }
+      } finally {
+        setBusyAction(false)
+      }
+    },
+    [workspace?.id, videoItems, envItems, loadData, refreshRuntimeContext]
+  )
+
+  const handleClearSingleVideo = useCallback(
+    (workspaceFileId: number) => {
+      void handleClearAllItems([workspaceFileId])
+    },
+    [handleClearAllItems]
+  )
+
+  const handleRecoverSingleEnv = useCallback(
+    (workspaceFileId: number) => {
+      void handleRecoverEnvItems([workspaceFileId])
+    },
+    [handleRecoverEnvItems]
+  )
+
+  const { totalFailedSlices, remainingSec } = useMemo(() => {
+    let failed = 0
+    let rem = 0
+    for (const v of videoItems) {
+      failed += v.failedSlices
+      rem += Math.max(0, toSafeSec(v.targetDurationSec) - toSafeSec(v.completedDurationSec))
+    }
+    return { totalFailedSlices: failed, remainingSec: rem }
+  }, [videoItems])
+
   const remainingRoundedSec = remainingSec > 0 ? Math.max(1, Math.round(remainingSec)) : 0
   const useSecondsForRemaining = remainingSec > 0 && remainingSec < 60
   const remainingMinutes = remainingSec > 0 ? Math.max(1, Math.round(remainingSec / 60)) : 0
-  const totalMissingCapabilities = envItems.reduce(
-    (sum, e) => sum + buildMissingReasonChips(e.missingReasons).length,
-    0
+
+  const totalMissingCapabilities = useMemo(
+    () => envItems.reduce((sum, e) => sum + buildMissingReasonChips(e.missingReasons).length, 0),
+    [envItems]
   )
   const hasVideos = videoItems.length > 0
   const hasEnv = envItems.length > 0
 
+  const videoRowData = useMemo<VideoRowContext>(
+    () => ({
+      items: videoItems,
+      running: Boolean(videoBackfill?.running),
+      currentFingerprint: videoBackfill?.current?.fileFingerprint,
+      currentCompletedSlices: videoBackfill?.current?.completedSlices,
+      currentProgressPct: videoBackfill?.current?.progressPct,
+      isPro,
+      busyAction,
+      onOpenUpgradeDialog: handleOpenUpgradeDialog,
+      onPrioritizeVideo: fp => void handlePrioritizeVideo(fp),
+      onClearVideo: handleClearSingleVideo
+    }),
+    [
+      videoItems,
+      videoBackfill?.running,
+      videoBackfill?.current?.fileFingerprint,
+      videoBackfill?.current?.completedSlices,
+      videoBackfill?.current?.progressPct,
+      isPro,
+      busyAction,
+      handleOpenUpgradeDialog,
+      handlePrioritizeVideo,
+      handleClearSingleVideo
+    ]
+  )
+
+  const envRowData = useMemo<EnvRowContext>(
+    () => ({
+      items: envItems,
+      busyAction,
+      onRecoverSingle: handleRecoverSingleEnv
+    }),
+    [envItems, busyAction, handleRecoverSingleEnv]
+  )
+
   return (
-    <div className="flex-1 overflow-y-auto p-5 space-y-5">
+    <div className="flex-1 min-h-0 flex flex-col overflow-hidden p-5 gap-4">
       {/* 顶部全局运行状态通知条 */}
-      <div className="flex items-center justify-between gap-3 text-xs bg-muted/40 rounded-lg px-3.5 py-2 border border-border/50">
+      <div className="shrink-0 flex items-center justify-between gap-3 text-xs bg-muted/40 rounded-lg px-3.5 py-2 border border-border/50">
         <div className="flex items-center gap-2">
           <span className="font-medium text-foreground">{t('空闲自动补全工作台')}</span>
           <span className="text-muted-foreground">·</span>
@@ -332,8 +613,12 @@ export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabPr
 
       {/* 方案 A 英雄卡片式双栏大号 Tab */}
       {(hasVideos || hasEnv) && (
-        <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full space-y-4">
-          <TabsList className="grid grid-cols-2 gap-4 h-auto bg-transparent p-0 border-0">
+        <Tabs
+          value={activeTab}
+          onValueChange={handleTabChange}
+          className="w-full flex-1 min-h-0 flex flex-col gap-4"
+        >
+          <TabsList className="shrink-0 grid grid-cols-2 gap-4 h-auto bg-transparent p-0 border-0">
             {/* 左卡：长视频深度分析 */}
             <TabsTrigger
               value="videos"
@@ -419,14 +704,17 @@ export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabPr
             forceMount
             data-testid="pending-backfill-videos-tab"
             className={cn(
-              'space-y-3 mt-2 focus-visible:outline-none',
+              'flex-1 min-h-0 flex flex-col gap-3 mt-0 focus-visible:outline-none',
               activeTab !== 'videos' && 'hidden'
             )}
           >
             {hasVideos ? (
-              <div className="space-y-3" data-testid="pending-backfill-video-section">
+              <div
+                className="flex-1 min-h-0 flex flex-col gap-3"
+                data-testid="pending-backfill-video-section"
+              >
                 {/* 视频操作控制栏 */}
-                <div className="flex flex-wrap items-center justify-between gap-3 bg-card/40 p-3 rounded-lg border border-border/50">
+                <div className="shrink-0 flex flex-wrap items-center justify-between gap-3 bg-card/40 p-3 rounded-lg border border-border/50">
                   <div>
                     <div className="text-xs font-semibold text-foreground">
                       {t('待补全长视频清单')}
@@ -483,7 +771,7 @@ export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabPr
                 {!isPro && (
                   <div
                     data-testid="pending-backfill-free-upgrade-banner"
-                    className="rounded-xl border border-amber-500/40 bg-gradient-to-r from-amber-500/15 via-orange-500/5 to-transparent p-4 flex items-center justify-between gap-3 flex-wrap"
+                    className="shrink-0 rounded-xl border border-amber-500/40 bg-gradient-to-r from-amber-500/15 via-orange-500/5 to-transparent p-4 flex items-center justify-between gap-3 flex-wrap"
                   >
                     <div className="flex items-center gap-3 min-w-0 flex-1">
                       <div className="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center text-base shrink-0 font-bold shadow-xs">
@@ -517,141 +805,17 @@ export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabPr
                   </div>
                 )}
 
-                {/* 视频卡片列表 */}
-                <div className="space-y-2.5">
-                  {videoItems.map(v => {
-                    const isCurrent =
-                      videoBackfill?.running &&
-                      videoBackfill.current?.fileFingerprint === v.fileFingerprint
-                    const completedSlices = isCurrent
-                      ? videoBackfill.current!.completedSlices
-                      : v.completedSlices
-                    const targetSlices = Math.max(1, v.targetSlices)
-                    const pct = isCurrent
-                      ? Math.round(videoBackfill.current!.progressPct)
-                      : Math.min(100, Math.round((completedSlices / targetSlices) * 100))
-                    const completedSec = toSafeSec(v.completedDurationSec)
-                    const targetSec = toSafeSec(v.targetDurationSec)
-                    const totalSec = toSafeSec(v.totalDurationSec)
-                    const isShortVideoInSec = totalSec > 0 && totalSec < 60
-                    const rawCompletedMins = Math.round(completedSec / 60)
-                    const completedMins =
-                      completedSec > 0 && rawCompletedMins === 0
-                        ? Number((completedSec / 60).toFixed(1))
-                        : rawCompletedMins
-                    const targetMins = Math.round(targetSec / 60)
-                    const totalMins = Math.round(totalSec / 60)
-
-                    return (
-                      <div
-                        key={v.fileFingerprint}
-                        className={cn(
-                          'rounded-xl border p-3.5 space-y-2.5 bg-card/60 transition-colors',
-                          isCurrent
-                            ? 'border-cyan-500/50 bg-cyan-500/5'
-                            : 'border-border/60 hover:border-border'
-                        )}
-                      >
-                        <div className="flex items-center justify-between gap-3 flex-wrap">
-                          <div className="min-w-0 flex-1 flex items-center gap-3">
-                            {/* 视频缩略图槽位 */}
-                            <div className="w-12 h-10 rounded-md bg-muted/80 border border-border/60 flex items-center justify-center shrink-0 text-muted-foreground text-sm font-mono">
-                              ▶
-                            </div>
-                            <div className="min-w-0 flex-1">
-                              <div className="flex items-center gap-2 flex-wrap">
-                                <span className="text-xs font-semibold text-foreground truncate">
-                                  {v.name}
-                                </span>
-                                {isCurrent ? (
-                                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 animate-pulse">
-                                    {t('补全中')} {pct}%
-                                  </span>
-                                ) : v.failedSlices > 0 ? (
-                                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400">
-                                    {t('部分片段失败')} ({v.failedSlices})
-                                  </span>
-                                ) : (
-                                  <span className="text-[11px] px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
-                                    {t('等待空闲补全')}
-                                  </span>
-                                )}
-                              </div>
-                              <div className="text-[11px] text-muted-foreground mt-0.5 flex items-center gap-2 flex-wrap">
-                                <span>
-                                  {isShortVideoInSec
-                                    ? t('已分析 {done} / 目标 {target} 秒（共 {total} 秒）', {
-                                        done: Math.round(completedSec),
-                                        target: Math.round(targetSec),
-                                        total: Math.round(totalSec)
-                                      })
-                                    : t('已分析 {done} / 目标 {target} 分钟（共 {total} 分钟）', {
-                                        done: completedMins,
-                                        target: targetMins,
-                                        total: totalMins
-                                      })}
-                                </span>
-                                {!isPro && (
-                                  <span className="text-amber-600/90 dark:text-amber-400/90 font-medium">
-                                    · {t('超出部分未建立索引无法检索')}
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* 单卡操作栏（绝无假优先按钮） */}
-                          <div className="flex items-center gap-2 shrink-0">
-                            {!isPro ? (
-                              <Button
-                                type="button"
-                                size="sm"
-                                variant="outline"
-                                className="h-7 text-xs shrink-0 border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 font-semibold"
-                                onClick={handleOpenUpgradeDialog}
-                              >
-                                {t('👑 解锁整片分析')}
-                              </Button>
-                            ) : !isCurrent ? (
-                              <Button
-                                type="button"
-                                size="sm"
-                                variant="outline"
-                                className="h-7 text-xs shrink-0"
-                                onClick={() => void handlePrioritizeVideo(v.fileFingerprint)}
-                              >
-                                {t('优先补全此文件')}
-                              </Button>
-                            ) : null}
-                            {v.workspaceFileId != null && (
-                              <Button
-                                type="button"
-                                size="sm"
-                                variant="ghost"
-                                className="h-7 text-xs shrink-0 text-muted-foreground hover:text-foreground"
-                                disabled={busyAction}
-                                onClick={() => void handleClearAllItems([v.workspaceFileId!])}
-                              >
-                                {t('不再补全')}
-                              </Button>
-                            )}
-                          </div>
-                        </div>
-
-                        {/* 连续平滑分段进度条 */}
-                        <div className="h-2 w-full rounded-full bg-muted/80 overflow-hidden flex">
-                          <div
-                            className={cn(
-                              'h-full rounded-full transition-all duration-300',
-                              isCurrent ? 'bg-cyan-500' : 'bg-emerald-500'
-                            )}
-                            style={{ width: `${pct}%` }}
-                          />
-                        </div>
-                      </div>
-                    )
-                  })}
-                </div>
+                {/* 视频卡片虚拟滚动列表（复用 FileList 的 VirtualList 虚拟滚动逻辑） */}
+                <VirtualList
+                  data-testid="pending-backfill-video-virtual-list"
+                  className="flex-1 min-h-0"
+                  defaultHeight={DEFAULT_VIRTUAL_LIST_HEIGHT}
+                  rowCount={videoItems.length}
+                  rowHeight={VIDEO_ROW_HEIGHT}
+                  overscanCount={5}
+                  rowData={videoRowData}
+                  rowComponent={VideoBackfillVirtualRow}
+                />
               </div>
             ) : (
               <div
@@ -674,13 +838,16 @@ export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabPr
             forceMount
             data-testid="pending-backfill-env-tab"
             className={cn(
-              'space-y-3 mt-2 focus-visible:outline-none',
+              'flex-1 min-h-0 flex flex-col gap-3 mt-0 focus-visible:outline-none',
               activeTab !== 'env' && 'hidden'
             )}
           >
             {hasEnv ? (
-              <div className="space-y-3" data-testid="pending-backfill-env-section">
-                <div className="flex flex-wrap items-center justify-between gap-2 bg-card/40 p-3 rounded-lg border border-border/50">
+              <div
+                className="flex-1 min-h-0 flex flex-col gap-3"
+                data-testid="pending-backfill-env-section"
+              >
+                <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 bg-card/40 p-3 rounded-lg border border-border/50">
                   <div>
                     <div className="text-xs font-semibold text-foreground">
                       {t('其它待补全文件（能力恢复）')}
@@ -713,47 +880,17 @@ export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabPr
                   </div>
                 </div>
 
-                <div className="space-y-2">
-                  {envItems.map(item => {
-                    const chips = buildMissingReasonChips(item.missingReasons)
-                    return (
-                      <div
-                        key={item.workspaceFileId}
-                        className="rounded-lg border border-border/60 bg-card/50 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 hover:border-border transition-colors"
-                      >
-                        <div className="min-w-0 flex-1">
-                          <div className="text-xs font-semibold text-foreground truncate">
-                            {item.name}
-                          </div>
-                          <div className="text-xs text-muted-foreground truncate">{item.path}</div>
-                        </div>
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          {chips.map(chip => (
-                            <span
-                              key={chip.key}
-                              className={cn(
-                                'text-xs px-2 py-0.5 rounded-full border font-medium',
-                                chip.className
-                              )}
-                            >
-                              {chip.label}
-                            </span>
-                          ))}
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            className="h-7 text-xs ml-1"
-                            disabled={busyAction}
-                            onClick={() => void handleRecoverEnvItems([item.workspaceFileId])}
-                          >
-                            {t('立即补全')}
-                          </Button>
-                        </div>
-                      </div>
-                    )
-                  })}
-                </div>
+                {/* 其它文件待补全虚拟滚动列表（复用 FileList 的 VirtualList 虚拟滚动逻辑） */}
+                <VirtualList
+                  data-testid="pending-backfill-env-virtual-list"
+                  className="flex-1 min-h-0"
+                  defaultHeight={DEFAULT_VIRTUAL_LIST_HEIGHT}
+                  rowCount={envItems.length}
+                  rowHeight={ENV_ROW_HEIGHT}
+                  overscanCount={5}
+                  rowData={envRowData}
+                  rowComponent={EnvRecoveryVirtualRow}
+                />
               </div>
             ) : (
               <div

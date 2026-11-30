@@ -507,4 +507,68 @@ describe('WorkspacePendingBackfillTab (Spec v2.1 方案 A 英雄卡片与 Pro �
     ).toBeTruthy()
     expect(screen.queryByText(/0 分钟/)).toBeNull()
   })
+
+  it('V-10: 万级待补列表虚拟滚动——视频与其它文件列表均只渲染视口窗口内 DOM，严禁全量挂载', async () => {
+    const manyVideos = Array.from({ length: 2000 }, (_, i) => ({
+      workspaceFileId: 10000 + i,
+      fileFingerprint: `fp_v_${i}`,
+      path: `D:\\media\\video_${i}.mp4`,
+      name: `video_${i}.mp4`,
+      completedSlices: 1,
+      targetSlices: 4,
+      totalSlices: 4,
+      completedDurationSec: 300,
+      targetDurationSec: 1200,
+      totalDurationSec: 1200,
+      failedSlices: 0
+    }))
+    const manyEnvFiles = Array.from({ length: 5000 }, (_, i) => ({
+      workspaceFileId: 20000 + i,
+      fileFingerprint: `fp_e_${i}`,
+      path: `D:\\media\\doc_${i}.pdf`,
+      name: `doc_${i}.pdf`,
+      fileSize: 2048,
+      missingReasons: ['missing_image_ocr'],
+      isPendingVideo: false
+    }))
+
+    mockFetchVideos.mockResolvedValueOnce({
+      success: true,
+      workspaceId: 7,
+      effectiveLimitSec: 1800,
+      configuredLimitSec: 1800,
+      items: manyVideos,
+      snapshot: {
+        running: false,
+        userPaused: false,
+        pendingVideoCount: 2000,
+        pendingSliceCount: 6000
+      }
+    })
+    mockFetchRecovery.mockResolvedValueOnce({
+      success: true,
+      items: manyEnvFiles
+    })
+
+    render(<WorkspacePendingBackfillTab workspace={workspace} isActive={true} />)
+
+    await waitFor(() => {
+      expect(screen.getByTestId('pending-backfill-video-virtual-list')).toBeTruthy()
+      expect(screen.getByTestId('pending-backfill-env-virtual-list')).toBeTruthy()
+    })
+
+    // 顶部大字指标仍显示真实全量总数（5000 个文件 + 5000 项能力缺口）
+    expect(screen.getByText('2000')).toBeTruthy()
+    expect(screen.getAllByText('5000')).toHaveLength(2)
+
+    // 首屏条目已渲染，尾部条目未被挂载到 DOM（证明虚拟滚动生效）
+    expect(screen.getByText('video_0.mp4')).toBeTruthy()
+    expect(screen.queryByText('video_1999.mp4')).toBeNull()
+    expect(screen.getByText('doc_0.pdf')).toBeTruthy()
+    expect(screen.queryByText('doc_4999.pdf')).toBeNull()
+
+    // 实际挂载的按钮数远小于总条数（视口 + overscan 仅几十条以内）
+    expect(screen.getAllByText('优先补全此文件').length).toBeLessThan(30)
+    expect(screen.getAllByText('立即补全').length).toBeLessThan(30)
+  })
 })
