@@ -125,6 +125,14 @@ export interface OmniPerceptionOptions {
   skip5wSynthesis?: boolean
   /** 透传给 Omni Rust 端的感知总超时预算（秒），与 Desktop AbortSignal 单源闭合对齐 */
   perceiveTimeoutSec?: number
+  /** 重新分析启用「复用数据」时置为 true：仅跳过文件内容萃取（文档解析、图片 OCR、音视频 ASR），仍完整执行 Stage 2 标签提取 */
+  skipContentExtraction?: boolean
+  /** `skipContentExtraction` 生效时复用的已有文档/文本正文 */
+  preExtractedContent?: string
+  /** `skipContentExtraction` 生效时复用的已有图片 OCR 文本 */
+  preExtractedOcr?: string
+  /** `skipContentExtraction` 生效时复用的已有音视频 ASR 转录文本 */
+  preExtractedAsr?: string
   /** 可选外部中止信号，与内部超时信号合并以支持删除目录/暂停时立即中断在途请求 */
   signal?: AbortSignal
 }

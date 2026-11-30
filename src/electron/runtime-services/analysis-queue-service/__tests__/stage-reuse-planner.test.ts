@@ -143,16 +143,16 @@ describe('StageReusePlanner & Monotonic Retag Epoch (Spec §2.2 / §3.2)', () =>
     db = createMemoryDb()
   })
 
-  it('planBatch 单批合并 [fp, fp:tc0] 探活并正确产出 reuse_cpu_refresh_ai 与能力失效原因', async () => {
+  it('planBatch 单批合并 [fp, fp:tc0] 探活：未分析续跑产出 reuse_cpu_refresh_ai，能力失效与重新分析均不跳过 Stage 2', async () => {
     db.prepare(
       `INSERT INTO files (file_fingerprint, extension) VALUES ('fp-doc', '.md'), ('fp-img', '.png'), ('fp-vid', '.mp4')`
     ).run()
     db.prepare(
       `INSERT INTO workspace_files (id, file_fingerprint, workspace_id, path, name, thumbnail_path, is_analyzed)
        VALUES
-         (1, 'fp-doc', 10, 'D:/ws/a.md', 'a.md', NULL, 1),
-         (2, 'fp-img', 10, 'D:/ws/b.png', 'b.png', 'thumb/b.webp', 1),
-         (3, 'fp-vid', 10, 'D:/ws/c.mp4', 'c.mp4', 'thumb/c.webp', 1)`
+         (1, 'fp-doc', 10, 'D:/ws/a.md', 'a.md', NULL, 0),
+         (2, 'fp-img', 10, 'D:/ws/b.png', 'b.png', 'thumb/b.webp', 0),
+         (3, 'fp-vid', 10, 'D:/ws/c.mp4', 'c.mp4', 'thumb/c.webp', 0)`
     ).run()
 
     const docBlob = compressText('这是一份完整的长文档内容正文')
@@ -226,8 +226,8 @@ describe('StageReusePlanner & Monotonic Retag Epoch (Spec §2.2 / §3.2)', () =>
     })
 
     const items: any[] = [
-      { id: 101, workspaceId: 10, path: 'D:/ws/a.md', name: 'a.md', forceReanalyze: true },
-      { id: 102, workspaceId: 10, path: 'D:/ws/b.png', name: 'b.png', forceReanalyze: true },
+      { id: 101, workspaceId: 10, path: 'D:/ws/a.md', name: 'a.md' },
+      { id: 102, workspaceId: 10, path: 'D:/ws/b.png', name: 'b.png' },
       { id: 103, workspaceId: 10, path: 'D:/ws/c.mp4', name: 'c.mp4' }
     ]
 
@@ -260,6 +260,70 @@ describe('StageReusePlanner & Monotonic Retag Epoch (Spec §2.2 / §3.2)', () =>
     const dVid = decisions.get(103)!
     expect(dVid.action).toBe('fresh_cpu_and_ai')
     expect(dVid.missingReasons).toContain('incomplete_video_segments')
+  })
+
+  it('用户点击重新分析（forceReanalyze=true）或已分析文件再次入队（is_analyzed=1）时，即使开启复用也绝不跳过 Stage 2', async () => {
+    db.prepare(
+      `INSERT INTO files (file_fingerprint, extension) VALUES ('fp-re1', '.jpg'), ('fp-re2', '.md')`
+    ).run()
+    db.prepare(
+      `INSERT INTO workspace_files (id, file_fingerprint, workspace_id, path, name, thumbnail_path, is_analyzed)
+       VALUES
+         (1, 'fp-re1', 10, 'D:/ws/photo.jpg', 'photo.jpg', 'thumb/photo.webp', 0),
+         (2, 'fp-re2', 10, 'D:/ws/note.md', 'note.md', NULL, 1)`
+    ).run()
+    const statsJson = JSON.stringify({
+      analysis_stage: 4,
+      appliedCapabilities: {
+        ocrSize: 'tiny',
+        asrApplied: false,
+        officeCoverApplied: false,
+        analysisStage: 4,
+        visualTagsApplied: true,
+        nsfwApplied: true,
+        embeddingProfile: 'gemma_unified'
+      }
+    })
+    db.prepare(
+      `INSERT INTO file_contents (file_fingerprint, content, analysis_stats) VALUES (?, ?, ?)`
+    ).run('fp-re1', compressText(''), statsJson)
+    db.prepare(
+      `INSERT INTO file_contents (file_fingerprint, content, analysis_stats) VALUES (?, ?, ?)`
+    ).run('fp-re2', compressText('完整的笔记正文内容'), statsJson)
+    mockGetVectors.mockResolvedValue({
+      vectors: [
+        { fileFingerprint: 'fp-re1', vector: [0.1], encoderId: 4 },
+        { fileFingerprint: 'fp-re2:tc0', vector: [0.1], encoderId: 4 }
+      ],
+      count: 2
+    })
+
+    const decisions = await StageReusePlanner.planBatch(
+      db,
+      10,
+      [
+        {
+          id: 201,
+          workspaceId: 10,
+          path: 'D:/ws/photo.jpg',
+          name: 'photo.jpg',
+          forceReanalyze: true
+        } as any,
+        { id: 202, workspaceId: 10, path: 'D:/ws/note.md', name: 'note.md' } as any
+      ],
+      makeEffectiveConfig({ effectiveParams: { reuseBasicAnalysisData: true } })
+    )
+
+    const dForce = decisions.get(201)!
+    expect(dForce.action).toBe('fresh_cpu_and_ai')
+    expect(dForce.skipCpu).toBe(false)
+    expect(dForce.missingReasons).toContain('force_reanalyze')
+    expect(dForce.clearableTagGroups).toEqual(['fact', 'fused', 'visual'])
+
+    const dAlreadyAnalyzed = decisions.get(202)!
+    expect(dAlreadyAnalyzed.action).toBe('fresh_cpu_and_ai')
+    expect(dAlreadyAnalyzed.skipCpu).toBe(false)
+    expect(dAlreadyAnalyzed.missingReasons).toContain('already_analyzed_requeue')
   })
 
   it('纯 UPDATE ... RETURNING 单调高水位防 ABA、坏 JSON/非对象根恢复与 0 行语义', () => {

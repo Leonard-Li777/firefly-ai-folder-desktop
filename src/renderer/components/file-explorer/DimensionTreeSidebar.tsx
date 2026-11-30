@@ -94,6 +94,8 @@ export interface DimensionTreeSidebarProps {
   onTagClick?: (tag: SelectedTag) => void
   className?: string
   initialUnionMode?: UnionMode
+  /** 是否正在执行标签筛选查询（为 true 时，最后一次点击的标签行将用小转圈替代数量） */
+  isFiltering?: boolean
 }
 
 // 单独提取的树节点渲染行组件，使用 React.memo 进行细粒度隔离
@@ -102,6 +104,10 @@ interface DimensionTreeRowProps {
   /** 虚拟滚动绝对定位顶部偏移（未虚拟化时为 undefined，走正常文档流） */
   virtualTop?: number
   isExportMode?: boolean
+  /** 当前行是否正处于筛选加载中（替代右侧数量展示小转圈） */
+  isRowLoading?: boolean
+  /** 记录最后一次点击/勾选触发筛选的行 ID */
+  onTagRowInteract: (rowId: string) => void
   toggleDimensionGroupCollapsed: (id: number) => void
   toggleTagExpand: (tagValue: string) => void
   toggleTagSelection: (
@@ -124,6 +130,8 @@ const DimensionTreeRow = React.memo<DimensionTreeRowProps>(
     row,
     virtualTop,
     isExportMode,
+    isRowLoading = false,
+    onTagRowInteract,
     toggleDimensionGroupCollapsed,
     toggleTagExpand,
     toggleTagSelection,
@@ -287,6 +295,7 @@ const DimensionTreeRow = React.memo<DimensionTreeRowProps>(
               onClick={e => {
                 e.stopPropagation()
                 if (!row.isDisabled) {
+                  onTagRowInteract(row.id)
                   toggleTagSelection(
                     tag.dimensionId,
                     tag.tagValue,
@@ -305,7 +314,8 @@ const DimensionTreeRow = React.memo<DimensionTreeRowProps>(
                 type="checkbox"
                 checked={row.isSelected}
                 disabled={row.isDisabled}
-                onChange={() =>
+                onChange={() => {
+                  onTagRowInteract(row.id)
                   toggleTagSelection(
                     tag.dimensionId,
                     tag.tagValue,
@@ -316,7 +326,7 @@ const DimensionTreeRow = React.memo<DimensionTreeRowProps>(
                     tag.codePath,
                     row.hostScopeCode
                   )
-                }
+                }}
                 className="w-3.5 h-3.5 rounded border border-border/80 accent-primary cursor-pointer shrink-0"
                 onClick={e => e.stopPropagation()}
               />
@@ -339,6 +349,7 @@ const DimensionTreeRow = React.memo<DimensionTreeRowProps>(
             )}
             onClick={() => {
               if (row.isDisabled) return
+              onTagRowInteract(row.id)
               if (isExportMode) {
                 toggleTagSelection(
                   tag.dimensionId,
@@ -374,12 +385,20 @@ const DimensionTreeRow = React.memo<DimensionTreeRowProps>(
             <span data-testid="node-name" className="flex-1 text-left truncate text-current">
               {tag.tagValue}
             </span>
-            <span
-              data-testid="node-count"
-              className="text-[10px] ml-1 shrink-0 opacity-55 text-current"
-            >
-              ({tag.fileCount})
-            </span>
+            {isRowLoading ? (
+              <span
+                data-testid="node-loading-spinner"
+                aria-label={t('加载中...')}
+                className="ml-1 shrink-0 inline-block w-3 h-3 rounded-full border-2 border-primary/30 border-t-primary animate-spin"
+              />
+            ) : (
+              <span
+                data-testid="node-count"
+                className="text-[10px] ml-1 shrink-0 opacity-55 text-current"
+              >
+                ({tag.fileCount})
+              </span>
+            )}
           </button>
         </div>
       )
@@ -402,9 +421,21 @@ const DimensionTreeSidebarInner: React.FC<DimensionTreeSidebarProps> = ({
   onModeChange,
   onTagClick,
   className,
-  initialUnionMode = 'union'
+  initialUnionMode = 'union',
+  isFiltering = false
 }) => {
   // 1. Internal states
+  const [lastInteractedRowId, setLastInteractedRowId] = useState<string | null>(null)
+  const prevIsFilteringRef = useRef(isFiltering)
+
+  // 仅在筛选加载由 true 回到 false 时清空目标行，避免点击瞬间（isFiltering 尚未变 true 前）误清
+  useEffect(() => {
+    if (prevIsFilteringRef.current && !isFiltering) {
+      setLastInteractedRowId(null)
+    }
+    prevIsFilteringRef.current = isFiltering
+  }, [isFiltering])
+
   const renderRevRef = useRef(0)
   renderRevRef.current += 1
 
@@ -605,6 +636,7 @@ const DimensionTreeSidebarInner: React.FC<DimensionTreeSidebarProps> = ({
       setSelectionStack([])
       setParentTagMap(new Map())
       setCurrentTag(null)
+      setLastInteractedRowId(null)
       savedExportTagsRef.current = {
         selectedTags: new Set(),
         selectionStack: [],
@@ -633,6 +665,7 @@ const DimensionTreeSidebarInner: React.FC<DimensionTreeSidebarProps> = ({
       setSelectionStack([])
       setParentTagMap(new Map())
       setCurrentTag(null)
+      setLastInteractedRowId(null)
       savedExportTagsRef.current = {
         selectedTags: new Set(),
         selectionStack: [],
@@ -1013,6 +1046,7 @@ const DimensionTreeSidebarInner: React.FC<DimensionTreeSidebarProps> = ({
     setSelectedTags(newSelected)
     setSelectionStack(newStack)
     setParentTagMap(newParentTagMap)
+    setLastInteractedRowId(null)
 
     if (storageKey) {
       try {
@@ -1049,6 +1083,7 @@ const DimensionTreeSidebarInner: React.FC<DimensionTreeSidebarProps> = ({
     setSelectedTags(newSelected)
     setSelectionStack(newStack)
     setParentTagMap(newParentTagMap)
+    setLastInteractedRowId(null)
 
     if (storageKey) {
       try {
@@ -1418,6 +1453,8 @@ const DimensionTreeSidebarInner: React.FC<DimensionTreeSidebarProps> = ({
                   row={row}
                   virtualTop={rowOffsets[absIndex] ?? 0}
                   isExportMode={isExportMode}
+                  isRowLoading={Boolean(isFiltering && lastInteractedRowId === row.id)}
+                  onTagRowInteract={setLastInteractedRowId}
                   toggleDimensionGroupCollapsed={toggleDimensionGroupCollapsed}
                   toggleTagExpand={toggleTagExpand}
                   toggleTagSelection={toggleTagSelection}
@@ -1433,6 +1470,8 @@ const DimensionTreeSidebarInner: React.FC<DimensionTreeSidebarProps> = ({
                 key={row.id}
                 row={row}
                 isExportMode={isExportMode}
+                isRowLoading={Boolean(isFiltering && lastInteractedRowId === row.id)}
+                onTagRowInteract={setLastInteractedRowId}
                 toggleDimensionGroupCollapsed={toggleDimensionGroupCollapsed}
                 toggleTagExpand={toggleTagExpand}
                 toggleTagSelection={toggleTagSelection}

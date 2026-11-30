@@ -12,7 +12,7 @@
  * 【i18n 铁律】所有 UI 文案均为静态字面量 `t('...')`，严禁传入变量。
  * 【零工程黑话】严禁出现 ASR/OCR/CLIP/ONNX/gemma_unified/classic_light/LibreOffice 等术语。
  */
-import React, { useCallback, useState } from 'react'
+import React, { useCallback, useRef, useState } from 'react'
 import {
   Eraser,
   Eye,
@@ -39,6 +39,7 @@ import {
   type ResolvedPluginTriState
 } from '../../../lib/workspace-policy/workspace-ai-client'
 import { TriStateFieldFeedback } from './TriStateFieldFeedback'
+import { useAuditFieldHighlight } from './workspace-audit-helpers'
 import { Switch } from '../../ui/switch'
 import { Card, CardContent, CardHeader, CardTitle } from '../../ui/card'
 
@@ -54,6 +55,10 @@ export interface WorkspacePluginsTabProps {
   onMutationError?: (error: string) => void
   /** 点击降级修复引导动作的回调（可选） */
   onFixAction?: (action: DegradationFixAction, pluginId: string) => void
+  /** 配置审计跳转高亮目标插件 ID */
+  highlightedFieldKey?: string | null
+  highlightSeq?: number
+  isActive?: boolean
 }
 
 /** 插件图标映射（lucide-react，零外部图片依赖） */
@@ -112,9 +117,14 @@ export function WorkspacePluginsTab(props: WorkspacePluginsTabProps): React.Reac
     hasBoundWorkflow,
     onMutationSuccess,
     onMutationError,
-    onFixAction
+    onFixAction,
+    highlightedFieldKey,
+    highlightSeq,
+    isActive = true
   } = props
   const [pendingIds, setPendingIds] = useState<Set<string>>(new Set())
+  const containerRef = useRef<HTMLDivElement>(null)
+  useAuditFieldHighlight(containerRef, highlightedFieldKey, highlightSeq, isActive)
 
   const handleToggle = useCallback(
     async (pluginId: string, checked: boolean) => {
@@ -178,7 +188,7 @@ export function WorkspacePluginsTab(props: WorkspacePluginsTabProps): React.Reac
   const comingSoonIds = WORKSPACE_COMING_SOON_PLUGIN_IDS
 
   return (
-    <div className="space-y-4">
+    <div ref={containerRef} className="space-y-4">
       {/* ─── 主区：已上线可用插件 ─── */}
       <div>
         <h3 className="mb-2 text-sm font-medium text-foreground">{t('已上线功能组件')}</h3>
@@ -194,7 +204,7 @@ export function WorkspacePluginsTab(props: WorkspacePluginsTabProps): React.Reac
             const desiredEnabled = isUserCustom ? (isDegraded ? true : isEnabled) : baselineEnabled
 
             return (
-              <Card key={pluginId}>
+              <Card key={pluginId} data-audit-field={pluginId}>
                 <CardHeader className="pb-2">
                   <CardTitle className="flex items-center gap-2 text-sm">
                     <PluginIcon pluginId={pluginId} />
@@ -225,7 +235,7 @@ export function WorkspacePluginsTab(props: WorkspacePluginsTabProps): React.Reac
                           className="inline-flex items-center gap-1 text-xs text-purple-700 underline underline-offset-2 hover:text-purple-900 dark:text-purple-300 dark:hover:text-purple-100"
                         >
                           <RotateCcw className="h-3 w-3" aria-hidden="true" />
-                          {hasBoundWorkflow ? t('恢复工作流默认') : t('恢复全局默认')}
+                          {hasBoundWorkflow ? t('恢复工作流默认') : t('跟随全局设置')}
                         </button>
                       )}
                     </div>

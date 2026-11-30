@@ -498,6 +498,19 @@ export class StageReusePlanner {
         continue
       }
 
+      // 重新分析（用户点击重新分析 forceReanalyze === true，或已分析文件再次入队 row.is_analyzed === 1）：
+      // 严禁整体跳过 Stage 2（skipCpu 必须为 false），必须进入 Stage 2 重新执行标签提取；
+      // 「重新分析时复用数据」开关仅在 Stage 2 内部跳过文件内容萃取，不跳过标签/命名/描述生成。
+      if (item.forceReanalyze === true || row?.is_analyzed === 1) {
+        out.set(
+          item.id,
+          buildFreshDecision(fp, [
+            item.forceReanalyze === true ? 'force_reanalyze' : 'already_analyzed_requeue'
+          ])
+        )
+        continue
+      }
+
       if (!reuseEnabled) {
         if (item.forceReanalyze !== true && row?.is_analyzed !== 1) {
           out.set(item.id, buildReuseDecision(fp, effectiveConfig))

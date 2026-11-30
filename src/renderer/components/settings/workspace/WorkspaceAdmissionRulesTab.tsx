@@ -4,6 +4,7 @@ import React, {
   useEffect,
   useCallback,
   useImperativeHandle,
+  useRef,
   forwardRef
 } from 'react'
 import {
@@ -31,6 +32,11 @@ import {
   getMutationErrorText
 } from '../../../lib/workspace-policy/workspace-ai-client'
 import {
+  AUDIT_ADMISSION_EXCLUDE_KEY,
+  AUDIT_ADMISSION_INCLUDE_KEY,
+  useAuditFieldHighlight
+} from './workspace-audit-helpers'
+import {
   Filter,
   ShieldCheck,
   Plus,
@@ -52,6 +58,9 @@ export interface WorkspaceAdmissionRulesTabProps {
   hardwareInfo?: HardwareInfo | null
   onConfigSaved?: () => void
   onDirtyChange?: (isDirty: boolean) => void
+  highlightedFieldKey?: string | null
+  highlightSeq?: number
+  isActive?: boolean
 }
 
 export interface WorkspaceAdmissionRulesTabHandle {
@@ -83,9 +92,19 @@ export const WorkspaceAdmissionRulesTab = forwardRef<
   WorkspaceAdmissionRulesTabHandle,
   WorkspaceAdmissionRulesTabProps
 >(function WorkspaceAdmissionRulesTab(
-  { workspace, hardwareInfo, onConfigSaved, onDirtyChange },
+  {
+    workspace,
+    hardwareInfo,
+    onConfigSaved,
+    onDirtyChange,
+    highlightedFieldKey,
+    highlightSeq,
+    isActive = true
+  },
   ref
 ) {
+  const containerRef = useRef<HTMLDivElement>(null)
+  useAuditFieldHighlight(containerRef, highlightedFieldKey, highlightSeq, isActive)
   const ignoreRulesAll = useSettingsStore(s => s.ignoreRules)
   // 补集吸收基准收敛为 isSystem:true 系统硬排除子集:isSystem:false 同值副本是「启用钉子」
   // (D3),纳入基准会被 persistRules 物理清剿——原样保留展示,仅 systemDeny 基线参与吸收
@@ -425,7 +444,7 @@ export const WorkspaceAdmissionRulesTab = forwardRef<
   const outPct = 100 - inPct
 
   return (
-    <div className="p-6 space-y-6 max-w-4xl mx-auto overflow-y-auto max-h-full">
+    <div ref={containerRef} className="w-full p-6 space-y-6 overflow-y-auto max-h-full">
       {/* 头部说明与保存操作 */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border/60">
         <div>
@@ -586,7 +605,10 @@ export const WorkspaceAdmissionRulesTab = forwardRef<
         )}
       </Card>
       {/* 包含规则标签化管理区 (常驻可编辑，与排除规则同时设置) */}
-      <Card className="p-4 bg-muted/10 border-border/70 space-y-4">
+      <Card
+        data-audit-field={AUDIT_ADMISSION_INCLUDE_KEY}
+        className="p-4 bg-muted/10 border-border/70 space-y-4"
+      >
         <div className="flex items-center justify-between">
           <Label className="text-sm font-semibold flex items-center gap-2">
             <FolderOpen className="w-4 h-4 text-primary" />
@@ -710,7 +732,10 @@ export const WorkspaceAdmissionRulesTab = forwardRef<
       </Card>
 
       {/* 目录专属黑名单规则 (跳过名单) */}
-      <Card className="p-4 bg-muted/10 border-border/70 space-y-4">
+      <Card
+        data-audit-field={AUDIT_ADMISSION_EXCLUDE_KEY}
+        className="p-4 bg-muted/10 border-border/70 space-y-4"
+      >
         <div className="space-y-3 pt-2 border-t border-border/60">
           <div className="flex items-center justify-between">
             <Label className="text-sm font-semibold flex items-center gap-2">
