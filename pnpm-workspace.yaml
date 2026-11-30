@@ -6,6 +6,7 @@ publicHoistPattern:
   - '*plugin*'
 
 blockExoticSubdeps: false
+allowUnusedPatches: true
 
 patchedDependencies:
   # better-sqlite3 已升级至 13.0.3（node-addon-api / N-API 重写，随包提供全平台
