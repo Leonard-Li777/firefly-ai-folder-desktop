@@ -806,7 +806,8 @@ export class BundlePromoter {
     baseDir: string,
     db: Database,
     maxRetries = 5,
-    pluginsRootDir?: string
+    pluginsRootDir?: string,
+    publicKeyPem: string = ROOT_ED25519_PK
   ): Promise<{ ok: true; restoredVersion: string }> {
     const resolvedPluginsRoot = pluginsRootDir ?? path.join(baseDir, 'modules')
     const sharedDir = path.join(resolvedPluginsRoot, '_shared')
@@ -849,7 +850,7 @@ export class BundlePromoter {
     const sigHex = (await fs.promises.readFile(sigPath, 'utf-8')).trim()
 
     // 权威 Ed25519 验签防篡改
-    if (!verifyManifestSignature(rawManifest, sigHex, ROOT_ED25519_PK)) {
+    if (!verifyManifestSignature(rawManifest, sigHex, publicKeyPem)) {
       throw new BundlePromoterError(
         'RECOVERY_REQUIRED',
         `备份目录 ${candidates[0]} 官方验签失败，已被非法篡改，严禁自愈恢复！`

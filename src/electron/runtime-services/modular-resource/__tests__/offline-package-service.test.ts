@@ -66,9 +66,13 @@ import {
   OfflinePackageService,
   OfflinePackageVerificationError,
   ZipSlipSecurityError,
-  signManifest,
-  TEST_ED25519_SK
+  signManifest
 } from '../offline-package-service'
+
+const { privateKey: TEST_ED25519_SK } = crypto.generateKeyPairSync('ed25519', {
+  publicKeyEncoding: { type: 'spki', format: 'pem' },
+  privateKeyEncoding: { type: 'pkcs8', format: 'pem' }
+})
 import { computeResourceDirSha256 } from '../deterministic-hasher'
 import { omniService } from '../../system/omni-service'
 import * as visualVocabTxn from '../../system/visual-vocab-txn'
