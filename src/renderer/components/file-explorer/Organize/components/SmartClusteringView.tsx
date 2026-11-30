@@ -3,6 +3,7 @@ import { VirtualDirectoryNode } from '@firefly/types'
 import { SENTINEL_NAMES } from '@firefly/shared'
 import { MaterialIcon, cn } from '../../../../lib/utils'
 import { Button } from '../../../ui/button'
+import { Slider } from '../../../ui/slider'
 import { Badge } from '../../../ui/badge'
 import { Textarea } from '../../../ui/textarea'
 import { VDirTree } from './VDirTree'
@@ -842,23 +843,8 @@ const SmartClusteringViewInner = (
     }
   }, [tree.length, isGenerating, isSaving, onSaveStateChange])
 
-  // 参数微调滑块统一样式：appearance-none 移除原生外观后必须显式定义 thumb 与轨道，
-  // 否则亮色模式下浅色面板上仅剩 bg-muted 浅轨，滑块圆点与滑轨均不可辨
-  // （与 DoneView 双滑块修复同源：复用全局搜索「匹配度」滑块的成熟 thumb 方案，
-  // 轨道进度填充走语义 CSS 变量以适配明暗两态）
-  const PARAM_SLIDER_BASE_CLASS =
-    'w-full h-1.5 rounded-full appearance-none cursor-pointer focus:outline-none disabled:cursor-not-allowed disabled:opacity-50'
-  const PARAM_SLIDER_THUMB_CLASS =
-    '[&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow-sm [&::-webkit-slider-thumb]:transition-transform [&::-webkit-slider-thumb]:hover:scale-110 [&::-moz-range-thumb]:w-3.5 [&::-moz-range-thumb]:h-3.5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:shadow-sm'
-  const PARAM_SLIDER_THUMB_BORDER_CLASS =
-    '[&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-primary [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-primary [&:focus-visible::-webkit-slider-thumb]:ring-2 [&:focus-visible::-webkit-slider-thumb]:ring-primary/40 [&:focus-visible::-moz-range-thumb]:ring-2 [&:focus-visible::-moz-range-thumb]:ring-primary/40'
-  // 轨道进度填充：已滑过段着主题色，未滑过段用 --border 语义色并附加内描边，
-  // 保证亮/暗两态下滑轨边界始终可见（焦点环挂 thumb 伪元素，避免被 input 的
-  // inline boxShadow 覆盖——焦点样式不得依赖 input 自身载体）
-  const sliderTrackStyle = (pct: number): React.CSSProperties => ({
-    background: `linear-gradient(to right, var(--primary) 0%, var(--primary) ${pct}%, var(--border) ${pct}%, var(--border) 100%)`,
-    boxShadow: 'inset 0 0 0 1px var(--border)'
-  })
+  // 参数微调滑块样式已收敛至项目级 Slider 原语（ui/slider.tsx 单一事实源）：
+  // thumb 显式定义 + 语义变量进度填充轨道 + 焦点环挂 thumb 伪元素
 
   return (
     <div className="flex-1 flex flex-col md:flex-row h-full w-full overflow-hidden bg-background">
@@ -1025,22 +1011,15 @@ const SmartClusteringViewInner = (
                 {getSimilarityLabel(similarityThreshold)}
               </Badge>
             </div>
-            <input
-              type="range"
+            <Slider
               min={0}
               max={100}
               step={5}
               value={similarityThreshold}
               disabled={isGenerating}
-              onChange={e =>
-                handleSliderChange(
-                  setSimilarityThreshold,
-                  'similarityThreshold',
-                  Number(e.target.value)
-                )
+              onChange={value =>
+                handleSliderChange(setSimilarityThreshold, 'similarityThreshold', value)
               }
-              className={`${PARAM_SLIDER_BASE_CLASS} ${PARAM_SLIDER_THUMB_CLASS} ${PARAM_SLIDER_THUMB_BORDER_CLASS}`}
-              style={sliderTrackStyle(((similarityThreshold - 0) / (100 - 0)) * 100)}
             />
             <div className="flex justify-between text-[10px] text-muted-foreground/60 px-0.5">
               <span>0% ({t('松散')})</span>
@@ -1057,16 +1036,13 @@ const SmartClusteringViewInner = (
                 {getMaxDepthLabel(maxDepth)}
               </Badge>
             </div>
-            <input
-              type="range"
+            <Slider
               min={1}
               max={10}
               step={1}
               value={maxDepth}
               disabled={isGenerating}
-              onChange={e => handleSliderChange(setMaxDepth, 'maxDepth', Number(e.target.value))}
-              className={`${PARAM_SLIDER_BASE_CLASS} ${PARAM_SLIDER_THUMB_CLASS} ${PARAM_SLIDER_THUMB_BORDER_CLASS}`}
-              style={sliderTrackStyle(((maxDepth - 1) / (10 - 1)) * 100)}
+              onChange={value => handleSliderChange(setMaxDepth, 'maxDepth', value)}
             />
             <div className="flex justify-between text-[10px] text-muted-foreground/60 px-0.5">
               <span>1</span>
@@ -1083,22 +1059,15 @@ const SmartClusteringViewInner = (
                 {getRootDirectoryLabel(maxRootDirectories)}
               </Badge>
             </div>
-            <input
-              type="range"
+            <Slider
               min={1}
               max={100}
               step={1}
               value={maxRootDirectories}
               disabled={isGenerating}
-              onChange={e =>
-                handleSliderChange(
-                  setMaxRootDirectories,
-                  'maxRootDirectories',
-                  Number(e.target.value)
-                )
+              onChange={value =>
+                handleSliderChange(setMaxRootDirectories, 'maxRootDirectories', value)
               }
-              className={`${PARAM_SLIDER_BASE_CLASS} ${PARAM_SLIDER_THUMB_CLASS} ${PARAM_SLIDER_THUMB_BORDER_CLASS}`}
-              style={sliderTrackStyle(((maxRootDirectories - 1) / (100 - 1)) * 100)}
             />
             <div className="flex justify-between text-[10px] text-muted-foreground/60 px-0.5">
               <span>1</span>
@@ -1115,22 +1084,15 @@ const SmartClusteringViewInner = (
                 {getSubdirectoryLabel(maxSubdirectories)}
               </Badge>
             </div>
-            <input
-              type="range"
+            <Slider
               min={0}
               max={100}
               step={1}
               value={maxSubdirectories}
               disabled={isGenerating}
-              onChange={e =>
-                handleSliderChange(
-                  setMaxSubdirectories,
-                  'maxSubdirectories',
-                  Number(e.target.value)
-                )
+              onChange={value =>
+                handleSliderChange(setMaxSubdirectories, 'maxSubdirectories', value)
               }
-              className={`${PARAM_SLIDER_BASE_CLASS} ${PARAM_SLIDER_THUMB_CLASS} ${PARAM_SLIDER_THUMB_BORDER_CLASS}`}
-              style={sliderTrackStyle(((maxSubdirectories - 0) / (100 - 0)) * 100)}
             />
             <div className="flex justify-between text-[10px] text-muted-foreground/60 px-0.5">
               <span>{t('仅一级')}</span>

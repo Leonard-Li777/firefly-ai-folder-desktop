@@ -20,6 +20,8 @@ import {
 } from '@firefly/shared'
 import { SEARCH_LIST_ROW_HEIGHT } from '../FileList/components/SearchListCard'
 import { MiniViewDisplaySettingsPopover } from '../../common/MiniViewDisplaySettingsPopover'
+import { Slider } from '../../ui/slider'
+import type { SliderAccent } from '../../ui/slider'
 
 interface GlobalSearchOverlayProps {
   workspaceDirectory: WorkspaceDirectory | null
@@ -36,6 +38,11 @@ const CLIP_COLD_HINT_TIMEOUT_MS = 6000
  * 语义分析（Phase 2）安全超时熔断阈值。
  */
 export const SEMANTIC_SEARCH_TIMEOUT_MS = 6000
+
+// 匹配度滑块分区色带：20%~27% 宽泛(琥珀) -> 28%~42% 推荐最优(绿) -> 43%~60% 精准(蓝)。
+// 经项目级 Slider 原语（ui/slider.tsx 单一事实源）的 gradient 填充形态消费。
+const SIMILARITY_TRACK_GRADIENT =
+  'linear-gradient(to right, #f59e0b 0%, #f59e0b 14%, #22c55e 20%, #10b981 55%, #3b82f6 64%, #6366f1 100%)'
 
 export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ workspaceDirectory }) => {
   useVoerkaI18n(i18nScope)
@@ -80,15 +87,9 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
         : 'strict'
 
   // 20%~60% 区间映射：20%~27% 宽泛(琥珀色) -> 28%~42% 推荐最优(绿色) -> 43%~60% 精准(蓝色)
-  const similarityTrackGradient =
-    'linear-gradient(to right, #f59e0b 0%, #f59e0b 14%, #22c55e 20%, #10b981 55%, #3b82f6 64%, #6366f1 100%)'
-
-  const similarityThumbClass =
-    similarityZone === 'optimal'
-      ? '[&::-webkit-slider-thumb]:border-emerald-500 [&::-moz-range-thumb]:border-emerald-500'
-      : similarityZone === 'loose'
-        ? '[&::-webkit-slider-thumb]:border-amber-500 [&::-moz-range-thumb]:border-amber-500'
-        : '[&::-webkit-slider-thumb]:border-blue-500 [&::-moz-range-thumb]:border-blue-500'
+  // thumb 描边/焦点环主题色经 Slider 原语 accent 枚举消费（ui/slider.tsx 单一事实源）
+  const similarityAccent: SliderAccent =
+    similarityZone === 'optimal' ? 'emerald' : similarityZone === 'loose' ? 'amber' : 'blue'
 
   const similarityZoneLabel =
     similarityZone === 'optimal' ? t('推荐') : similarityZone === 'loose' ? t('宽泛') : t('精准')
@@ -893,18 +894,17 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
                       {t('匹配度')}
                     </span>
                     <div className="relative flex items-center w-32 sm:w-40">
-                      <input
+                      <Slider
                         data-testid="search-similarity-slider"
                         data-zone={similarityZone}
-                        type="range"
                         min={MIN_SIMILARITY_PCT}
                         max={MAX_SIMILARITY_PCT}
                         step={1}
                         value={similarityThresholdPct}
                         aria-label={t('匹配度')}
-                        onChange={e => handleSimilarityChange(Number(e.target.value))}
-                        style={{ background: similarityTrackGradient }}
-                        className={`w-full h-1.5 rounded-full appearance-none cursor-pointer focus:outline-none [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:shadow-sm [&::-webkit-slider-thumb]:transition-transform [&::-webkit-slider-thumb]:hover:scale-110 [&::-moz-range-thumb]:w-3.5 [&::-moz-range-thumb]:h-3.5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:shadow-sm ${similarityThumbClass}`}
+                        onChange={handleSimilarityChange}
+                        trackFill={{ type: 'gradient', gradient: SIMILARITY_TRACK_GRADIENT }}
+                        accent={similarityAccent}
                       />
                     </div>
                     <span
