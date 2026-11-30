@@ -6,7 +6,7 @@ import react from '@vitejs/plugin-react'
 
 // --- 双保险物理门禁: 防止纯 Node 裸跑与无过滤词全量超时 ---
 const isIdeOrList = process.argv.some(
-  (arg) => arg.includes('--list') || arg.includes('vitest-vscode')
+  arg => arg.includes('--list') || arg.includes('vitest-vscode')
 )
 const isElectronNode = process.env.ELECTRON_RUN_AS_NODE === '1'
 const isFullTestAllowed =
@@ -16,7 +16,7 @@ const isFullTestAllowed =
 const rawTargets = process.argv
   .slice(2)
   .filter(
-    (a) =>
+    a =>
       !a.startsWith('-') &&
       a !== 'run' &&
       a !== 'watch' &&
@@ -102,16 +102,20 @@ export default defineConfig({
       exclude: ['node_modules/', 'tests/e2e/', 'tests/integration/', 'src/shared/types/']
     },
     teardownTimeout: 30000,
-    // 全量回归（444 文件 / 4200+ 用例）的进程池上限：默认 maxForks = CPU-1（本机 12 逻辑核 → 11 个
-    // fork），而 pro/tests/unit 里有大量 better-sqlite3 建库 + jsdom + 原生 worker 的用例，11 个并发
-    // 进程在 32GB 内存的机器上会把内存打爆，表现为某个 fork 被系统杀掉、tinypool 抛
-    // 「Error: Channel closed / ERR_IPC_CHANNEL_CLOSED」，整条命令在临近收尾处中断（用例本身无失败）。
-    // 因此显式收敛并发并给每个 fork 设堆上限，用可预期的耗时换取稳定性。
+    // 全量回归（446 文件 / 4200+ 用例）的进程池上限：默认 maxForks = CPU-1（本机 12 逻辑核 → 11 个
+    // fork），而 pro/tests/unit 里有大量 better-sqlite3 建库 + jsdom + 原生 worker 的用例，并发一高
+    // 就会把内存打爆，表现为某个 fork 被系统静默杀掉、tinypool 抛
+    // 「Worker exited unexpectedly / Channel closed（ERR_IPC_CHANNEL_CLOSED）」，整条命令在临近收尾处
+    // 中断（用例本身零失败，重跑单文件必绿）。
+    // 实测取舍：11 fork 必崩；4 fork 在宿主内存充裕时可全绿（已两次跑满 444/446 文件通过），
+    // 但宿主另有 5~7GB 级应用占用时会偶发某个 fork 被静默杀掉（Worker exited unexpectedly）；
+    // 2 fork 反而会因跨文件共享临时库/端口的竞争出现 hook 超时与整轮挂死，故回到 4 fork
+    // 并把单 fork 堆上限压到 2048MB（进一步降低并发内存峰值，留出系统余量）。
     poolOptions: {
       forks: {
         minForks: 1,
         maxForks: 4,
-        execArgv: ['--max-old-space-size=2560']
+        execArgv: ['--max-old-space-size=2048']
       }
     },
     reporters: [
