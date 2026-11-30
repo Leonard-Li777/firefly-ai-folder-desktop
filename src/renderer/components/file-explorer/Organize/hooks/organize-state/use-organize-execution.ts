@@ -236,7 +236,7 @@ export function useOrganizeExecution({
         setProgressInfo({
           current: 0,
           total: Math.max(fileIds.length, 1),
-          message: t('正在计算路径余弦打分...')
+          message: t('正在极速归类文件...')
         })
         const filesMap: Record<number | string, any> = {}
         for (const f of filesToOrganize) {
