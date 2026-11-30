@@ -1,0 +1,206 @@
+name: publish-offline-bundle
+
+on:
+  push:
+    branches:
+      - release
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: '根仓分支（默认 release）'
+        required: false
+        type: choice
+        default: 'release'
+        options:
+          - 'release'
+          - 'master'
+      version:
+        description: '离线总包版本号 (留空自动从 apps/desktop/package.json 读取)'
+        required: false
+        default: ''
+      keep:
+        description: '历史版本保留数 (N-2 窗口策略：默认 2 = 最新版 + 上一版，其余清退)'
+        required: false
+        default: '2'
+      mode:
+        description: '发布运行模式'
+        required: true
+        type: choice
+        default: 'release'
+        options:
+          - 'release'
+          - 'local'
+          - 'r2'
+          - 'github'
+      fetch_missing_resources:
+        description: '是否在缺少本地缓存时自动从 CDN / GitHub Release 拉取依赖资源'
+        required: false
+        type: boolean
+        default: true
+      deploy_marketing:
+        description: '离线包发布成功后是否跨仓回调部署官网 (EdgeOne + Cloudflare)'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: offline-bundle-publish
+  cancel-in-progress: false
+
+jobs:
+  build-and-publish:
+    name: 离线插件总包构建与双端发布 (Public Runner)
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: 校验跨仓私有子模块凭据非空
+        shell: bash
+        env:
+          PAT: ${{ secrets.PRO_SUBMODULE_TOKEN }}
+        run: |
+          if [ -z "$PAT" ]; then
+            echo "::error::缺失 PRO_SUBMODULE_TOKEN，无法检出私有根仓与子模块！"
+            exit 1
+          fi
+
+      - name: 检出私有根仓代码 (Full History)
+        uses: actions/checkout@v4
+        with:
+          repository: Leonard-Li777/firefly-ai-folder
+          ref: ${{ github.event.inputs.ref || 'release' }}
+          token: ${{ secrets.PRO_SUBMODULE_TOKEN }}
+          submodules: false
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: 配置跨仓私有子模块凭据并递归初始化
+        shell: bash
+        env:
+          PAT: ${{ secrets.PRO_SUBMODULE_TOKEN }}
+        run: |
+          git config --global --add url."https://x-access-token:${PAT}@github.com/".insteadOf "git@github.com:"
+          git config --global --add url."https://x-access-token:${PAT}@github.com/".insteadOf "ssh://git@github.com/"
+          git config --global --add url."https://x-access-token:${PAT}@github.com/".insteadOf "https://github.com/"
+          git submodule update --init --recursive
+
+      - name: 安装 pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.26.0
+
+      - name: 配置 Node.js (24.15.0)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24.15.0'
+          cache: 'pnpm'
+
+      - name: 安装 Monorepo 根依赖
+        shell: bash
+        run: pnpm install --frozen-lockfile
+
+      - name: 解析版本号与运行参数
+        id: parse_ver
+        shell: bash
+        run: |
+          INPUT_VER="${{ inputs.version }}"
+          if [ -z "$INPUT_VER" ]; then
+            PKG_VER=$(node -p "require('./apps/desktop/package.json').version")
+            echo "target_version=$PKG_VER" >> "$GITHUB_OUTPUT"
+            echo "未指定版本号，从 apps/desktop/package.json 读取: $PKG_VER"
+          else
+            echo "target_version=$INPUT_VER" >> "$GITHUB_OUTPUT"
+            echo "使用指定的版本号: $INPUT_VER"
+          fi
+          MODE="${{ inputs.mode || 'release' }}"
+          KEEP="${{ inputs.keep || '2' }}"
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+          echo "keep=$KEEP" >> "$GITHUB_OUTPUT"
+
+      - name: Fail-Closed 校验发布凭据
+        shell: bash
+        env:
+          MODE: ${{ steps.parse_ver.outputs.mode }}
+          OFFLINE_BUNDLE_PRIVATE_KEY: ${{ secrets.OFFLINE_BUNDLE_PRIVATE_KEY }}
+          GH_TOKEN_CANDIDATE: ${{ secrets.RELEASE_PROMOTE_TOKEN || secrets.PRO_SUBMODULE_TOKEN || secrets.GH_PAT }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+          ENV_BASE_B64: ${{ secrets.ENV_BASE }}
+        run: |
+          if [ -z "$OFFLINE_BUNDLE_PRIVATE_KEY" ]; then
+            echo "::error::缺失 OFFLINE_BUNDLE_PRIVATE_KEY，无法对离线总包执行 Ed25519 根签名！"
+            exit 1
+          fi
+          if [ -n "$ENV_BASE_B64" ]; then
+            echo "$ENV_BASE_B64" | base64 --decode > .env.ci.tmp
+            for KEY in R2_ACCOUNT_ID R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_BUCKET_NAME; do
+              if [ -z "${!KEY}" ]; then
+                VAL=$(grep -oE "^${KEY}=\"?[^\"]*\"?" .env.ci.tmp | sed -E "s/^${KEY}=\"?//; s/\"$//" | head -1 || true)
+                if [ -n "$VAL" ]; then
+                  echo "::add-mask::$VAL"
+                  echo "${KEY}=${VAL}" >> "$GITHUB_ENV"
+                  export "${KEY}=${VAL}"
+                fi
+              fi
+            done
+            rm -f .env.ci.tmp
+          fi
+          if [ "$MODE" = "release" ] || [ "$MODE" = "r2" ]; then
+            for KEY in R2_ACCOUNT_ID R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_BUCKET_NAME; do
+              if [ -z "${!KEY}" ]; then
+                echo "::error::发布模式为 $MODE 但缺失 ${KEY}！"
+                exit 1
+              fi
+            done
+          fi
+          if [ "$MODE" = "release" ] || [ "$MODE" = "github" ]; then
+            if [ -z "$GH_TOKEN_CANDIDATE" ]; then
+              echo "::error::发布模式为 $MODE 但缺失 GitHub Release 上传凭据！"
+              exit 1
+            fi
+          fi
+          echo "✅ 发布凭据预检通过 (mode=$MODE)"
+
+      - name: 构建、同源验签并发布离线总包 (GitHub Release + Cloudflare R2)
+        id: run_publish
+        shell: bash
+        env:
+          OFFLINE_BUNDLE_PRIVATE_KEY: ${{ secrets.OFFLINE_BUNDLE_PRIVATE_KEY }}
+          GH_TOKEN: ${{ secrets.RELEASE_PROMOTE_TOKEN || secrets.PRO_SUBMODULE_TOKEN || secrets.GH_PAT }}
+          R2_ACCOUNT_ID: ${{ env.R2_ACCOUNT_ID || secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ env.R2_ACCESS_KEY_ID || secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ env.R2_SECRET_ACCESS_KEY || secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET_NAME: ${{ env.R2_BUCKET_NAME || secrets.R2_BUCKET_NAME }}
+        run: |
+          VER="${{ steps.parse_ver.outputs.target_version }}"
+          KEEP="${{ steps.parse_ver.outputs.keep }}"
+          MODE="${{ steps.parse_ver.outputs.mode }}"
+          FETCH_FLAG=""
+          if [ "${{ inputs.fetch_missing_resources }}" != "false" ]; then
+            FETCH_FLAG="--fetch-missing-resources"
+          fi
+          node scripts/publish-offline-bundle.js \
+            --mode="$MODE" \
+            --version="$VER" \
+            --keep="$KEEP" \
+            $FETCH_FLAG
+
+      - name: 跨仓回调根仓部署官网 (repository_dispatch -> deploy-marketing.yml)
+        if: ${{ success() && (github.event_name == 'push' || (inputs.deploy_marketing == true && (inputs.mode || 'release') == 'release')) }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PROMOTE_TOKEN || secrets.PRO_SUBMODULE_TOKEN }}
+        run: |
+          VER="${{ steps.parse_ver.outputs.target_version }}"
+          gh api repos/Leonard-Li777/firefly-ai-folder/dispatches \
+            -f event_type=deploy-marketing \
+            -f "client_payload[release_tag]=v${VER}" \
+            -f "client_payload[deploy_channel]=all"
+          echo "✅ 已跨仓触发根仓 deploy-marketing.yml (release_tag=v${VER})"
