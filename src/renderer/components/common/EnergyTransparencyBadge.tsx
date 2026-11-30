@@ -272,12 +272,6 @@ export const EnergyTransparencyBadge: React.FC<{ className?: string }> = ({ clas
             : t('点击查看系统能耗管理看板（运行中）')
         }
       >
-        {gauges.isEnergySaving ? (
-          <Leaf className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-        ) : (
-          <Zap className="w-3.5 h-3.5 opacity-70 shrink-0" />
-        )}
-
         {/* 宽屏展示文字（>= 1200px 对应 xl），窄屏自动收敛为仅图标 */}
         <span className="hidden xl:inline tracking-tight">
           {gauges.isEnergySaving
