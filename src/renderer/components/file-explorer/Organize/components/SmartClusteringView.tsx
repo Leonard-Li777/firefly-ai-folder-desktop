@@ -37,7 +37,7 @@ export function computeAdaptiveClusteringParams(fileCount: number): {
   const n = Math.max(1, fileCount || 0)
   const maxRoots = Math.max(3, Math.min(20, Math.round(Math.sqrt(n) * 0.8)))
   const maxSubdirs = Math.max(2, Math.min(12, Math.round(Math.sqrt(n) * 0.6)))
-  const maxDepth = n > 500 ? 4 : (n > 100 ? 3 : 2)
+  const maxDepth = n > 500 ? 4 : n > 100 ? 3 : 2
   return { maxDepth, maxRootDirectories: maxRoots, maxSubdirectories: maxSubdirs }
 }
 
@@ -99,10 +99,7 @@ function formatDateStamp(date = new Date()): string {
  * 虚拟目录默认命名策略（ADR-0056 §5）：
  * 用户提示词 → 最大簇 Top-1 主题词 + “整理” → “智能聚类整理_YYYYMMDD”。
  */
-function pickDefaultVirtualDirectoryName(
-  prompt: string,
-  tree: VirtualDirectoryNode[]
-): string {
+function pickDefaultVirtualDirectoryName(prompt: string, tree: VirtualDirectoryNode[]): string {
   const trimmed = prompt.trim()
   if (trimmed) return trimmed
 
@@ -142,13 +139,18 @@ const SmartClusteringViewInner = (
   ref: React.Ref<SmartClusteringViewHandle>
 ) => {
   const initialCount = fileIds?.length || 0
-  const initialAdaptive = initialCount > 0
-    ? computeAdaptiveClusteringParams(initialCount)
-    : { maxDepth: 3, maxRootDirectories: 5, maxSubdirectories: 5 }
+  const initialAdaptive =
+    initialCount > 0
+      ? computeAdaptiveClusteringParams(initialCount)
+      : { maxDepth: 3, maxRootDirectories: 5, maxSubdirectories: 5 }
   const [prompt, setPrompt] = useState<string>('')
   const [maxDepth, setMaxDepth] = useState<number>(initialAdaptive.maxDepth)
-  const [maxRootDirectories, setMaxRootDirectories] = useState<number>(initialAdaptive.maxRootDirectories)
-  const [maxSubdirectories, setMaxSubdirectories] = useState<number>(initialAdaptive.maxSubdirectories)
+  const [maxRootDirectories, setMaxRootDirectories] = useState<number>(
+    initialAdaptive.maxRootDirectories
+  )
+  const [maxSubdirectories, setMaxSubdirectories] = useState<number>(
+    initialAdaptive.maxSubdirectories
+  )
   const [similarityThreshold, setSimilarityThreshold] = useState<number>(60)
   const [clusteringMode, setClusteringMode] = useState<ClusteringMode>('balanced')
   const hasUserModifiedSlidersRef = React.useRef<boolean>(false)
@@ -162,7 +164,7 @@ const SmartClusteringViewInner = (
   const [errorMsg, setErrorMsg] = useState<string>('')
   const [isSaving, setIsSaving] = useState<boolean>(false)
 
-// 自动融合模式：已移除侵入式弹窗
+  // 自动融合模式：已移除侵入式弹窗
 
   // 用户手动微调记忆（增、删、改），供聚类重算时融合保留
   const userAddedDirsRef = React.useRef<UserAddedDirectoryItem[]>([])
@@ -215,11 +217,16 @@ const SmartClusteringViewInner = (
       setIsGenerating(true)
       setErrorMsg('')
       try {
-        const { workspaceId: wsId, workspaceDirectoryPath: wsPath, fileIds: fIds } = paramsRef.current
+        const {
+          workspaceId: wsId,
+          workspaceDirectoryPath: wsPath,
+          fileIds: fIds
+        } = paramsRef.current
         const effectiveDepth = customOptions?.maxDepth ?? maxDepthRef.current
         const effectiveRoots = customOptions?.maxRootDirectories ?? maxRootDirectoriesRef.current
         const effectiveSubdirs = customOptions?.maxSubdirectories ?? maxSubdirectoriesRef.current
-        const effectiveSim = customOptions?.similarityThreshold ?? (similarityThresholdRef.current / 100)
+        const effectiveSim =
+          customOptions?.similarityThreshold ?? similarityThresholdRef.current / 100
         const effectiveMode = customOptions?.clusteringMode ?? clusteringModeRef.current
 
         const res = await window.electronAPI.organizeRealDirectory.smartClusterHac({
@@ -324,9 +331,14 @@ const SmartClusteringViewInner = (
     if (lastInitializedKeyRef.current !== workspaceKey) {
       lastInitializedKeyRef.current = workspaceKey
       const initialCount = fileIds?.length || 0
-      const adaptive = !hasUserModifiedSlidersRef.current && initialCount > 0
-        ? computeAdaptiveClusteringParams(initialCount)
-        : { maxDepth: maxDepthRef.current, maxRootDirectories: maxRootDirectoriesRef.current, maxSubdirectories: maxSubdirectoriesRef.current }
+      const adaptive =
+        !hasUserModifiedSlidersRef.current && initialCount > 0
+          ? computeAdaptiveClusteringParams(initialCount)
+          : {
+              maxDepth: maxDepthRef.current,
+              maxRootDirectories: maxRootDirectoriesRef.current,
+              maxSubdirectories: maxSubdirectoriesRef.current
+            }
 
       if (!hasUserModifiedSlidersRef.current && initialCount > 0) {
         setMaxDepth(adaptive.maxDepth)
@@ -386,7 +398,15 @@ const SmartClusteringViewInner = (
       }
     }, 400)
     return () => clearTimeout(timer)
-  }, [prompt, maxDepth, maxRootDirectories, maxSubdirectories, similarityThreshold, clusteringMode, executeClustering])
+  }, [
+    prompt,
+    maxDepth,
+    maxRootDirectories,
+    maxSubdirectories,
+    similarityThreshold,
+    clusteringMode,
+    executeClustering
+  ])
 
   // 用户请求触发聚类（全自动静默融合，保留用户修改）
   const handleRequestClustering = (targetPrompt: string) => {
@@ -441,7 +461,9 @@ const SmartClusteringViewInner = (
 
     if (addedItemIndex !== -1) {
       const addedItem = userAddedDirsRef.current[addedItemIndex]
-      const oldItemKey = addedItem.parentKey ? `${addedItem.parentKey}/${addedItem.name}` : addedItem.name
+      const oldItemKey = addedItem.parentKey
+        ? `${addedItem.parentKey}/${addedItem.name}`
+        : addedItem.name
       const newItemKey = addedItem.parentKey ? `${addedItem.parentKey}/${trimmed}` : trimmed
 
       // 更新自身
@@ -565,40 +587,107 @@ const SmartClusteringViewInner = (
     setIsTreeDirty(true)
   }, [])
 
-  const handleAddSubdir = useCallback((parentKey: string, subdirName: string) => {
-    const trimmed = subdirName.trim()
-    if (!trimmed) return
+  const handleAddSubdir = useCallback(
+    (parentKey: string, subdirName: string) => {
+      const trimmed = subdirName.trim()
+      if (!trimmed) return
 
-    if (trimmed.includes('/') || trimmed.includes('\\')) {
-      toast.warning(t('目录名称不能包含斜杠字符'))
-      return
-    }
+      if (trimmed.includes('/') || trimmed.includes('\\')) {
+        toast.warning(t('目录名称不能包含斜杠字符'))
+        return
+      }
 
-    let adjustedSlider = false
+      let adjustedSlider = false
 
-    const isSentinel = (node: VirtualDirectoryNode) =>
-      !!(node as any).isUnclassified || isUnclassifiedNodeName(node.name)
+      const isSentinel = (node: VirtualDirectoryNode) =>
+        !!(node as any).isUnclassified || isUnclassifiedNodeName(node.name)
 
-    if (!parentKey) {
-      // 1. 新建根目录：计算有效业务根目录数（排除未归类等哨兵节点）
-      const currentBusinessRoots = tree.filter(n => !isSentinel(n)).length
-      if (currentBusinessRoots >= 100) {
+      if (!parentKey) {
+        // 1. 新建根目录：计算有效业务根目录数（排除未归类等哨兵节点）
+        const currentBusinessRoots = tree.filter(n => !isSentinel(n)).length
+        if (currentBusinessRoots >= 100) {
+          toast.warning(t('已达到最大目录数量上限'))
+          return
+        }
+
+        const newRootsCount = currentBusinessRoots + 1
+        if (newRootsCount > maxRootDirectoriesRef.current) {
+          const nextVal = Math.min(100, newRootsCount)
+          setMaxRootDirectories(nextVal)
+          maxRootDirectoriesRef.current = nextVal
+          lastCommittedParamsRef.current.maxRootDirectories = nextVal
+          adjustedSlider = true
+        }
+
+        const newRoot: VirtualDirectoryNode = {
+          name: trimmed,
+          parent: null,
+          fileCount: 0,
+          totalSize: 0,
+          files: [],
+          subdirectories: []
+        }
+
+        userAddedDirsRef.current.push({
+          parentKey: '',
+          name: trimmed,
+          node: newRoot
+        })
+
+        setTree(prev => [...prev, newRoot])
+        setIsTreeDirty(true)
+
+        if (adjustedSlider) {
+          toast.info(t('已自动调整滑块目录数量以适应新增加的目录'))
+        }
+        return
+      }
+
+      // 2. 新建子目录
+      let currentSubCount = 0
+      const findParentSubCount = (nodes: VirtualDirectoryNode[]) => {
+        for (const node of nodes) {
+          const curKey = getNodeKey(node)
+          if (curKey === parentKey) {
+            currentSubCount = (node.subdirectories || []).filter(s => !isSentinel(s)).length
+            return
+          }
+          if (node.subdirectories && node.subdirectories.length > 0) {
+            findParentSubCount(node.subdirectories)
+          }
+        }
+      }
+      findParentSubCount(tree)
+
+      const targetDepth = parentKey.split('/').length + 1
+      if (targetDepth > 10) {
+        toast.warning(t('已达到最大目录层级上限'))
+        return
+      }
+      if (currentSubCount >= 100) {
         toast.warning(t('已达到最大目录数量上限'))
         return
       }
 
-      const newRootsCount = currentBusinessRoots + 1
-      if (newRootsCount > maxRootDirectoriesRef.current) {
-        const nextVal = Math.min(100, newRootsCount)
-        setMaxRootDirectories(nextVal)
-        maxRootDirectoriesRef.current = nextVal
-        lastCommittedParamsRef.current.maxRootDirectories = nextVal
+      const newSubCount = currentSubCount + 1
+      if (newSubCount > maxSubdirectoriesRef.current) {
+        const nextVal = Math.min(100, newSubCount)
+        setMaxSubdirectories(nextVal)
+        maxSubdirectoriesRef.current = nextVal
+        lastCommittedParamsRef.current.maxSubdirectories = nextVal
         adjustedSlider = true
       }
 
-      const newRoot: VirtualDirectoryNode = {
+      if (targetDepth > maxDepthRef.current) {
+        const nextDepth = Math.min(10, targetDepth)
+        setMaxDepth(nextDepth)
+        maxDepthRef.current = nextDepth
+        lastCommittedParamsRef.current.maxDepth = nextDepth
+      }
+
+      const newSub: VirtualDirectoryNode = {
         name: trimmed,
-        parent: null,
+        parent: parentKey,
         fileCount: 0,
         totalSize: 0,
         files: [],
@@ -606,100 +695,36 @@ const SmartClusteringViewInner = (
       }
 
       userAddedDirsRef.current.push({
-        parentKey: '',
+        parentKey,
         name: trimmed,
-        node: newRoot
+        node: newSub
       })
 
-      setTree(prev => [...prev, newRoot])
+      const insertSubdir = (nodes: VirtualDirectoryNode[]): VirtualDirectoryNode[] => {
+        return nodes.map(node => {
+          const curKey = getNodeKey(node)
+          if (curKey === parentKey) {
+            return {
+              ...node,
+              subdirectories: [...(node.subdirectories || []), newSub]
+            }
+          }
+          if (node.subdirectories && node.subdirectories.length > 0) {
+            return { ...node, subdirectories: insertSubdir(node.subdirectories) }
+          }
+          return node
+        })
+      }
+
+      setTree(prev => insertSubdir(prev))
       setIsTreeDirty(true)
 
       if (adjustedSlider) {
         toast.info(t('已自动调整滑块目录数量以适应新增加的目录'))
       }
-      return
-    }
-
-    // 2. 新建子目录
-    let currentSubCount = 0
-    const findParentSubCount = (nodes: VirtualDirectoryNode[]) => {
-      for (const node of nodes) {
-        const curKey = getNodeKey(node)
-        if (curKey === parentKey) {
-          currentSubCount = (node.subdirectories || []).filter(s => !isSentinel(s)).length
-          return
-        }
-        if (node.subdirectories && node.subdirectories.length > 0) {
-          findParentSubCount(node.subdirectories)
-        }
-      }
-    }
-    findParentSubCount(tree)
-
-    const targetDepth = parentKey.split('/').length + 1
-    if (targetDepth > 10) {
-      toast.warning(t('已达到最大目录层级上限'))
-      return
-    }
-    if (currentSubCount >= 100) {
-      toast.warning(t('已达到最大目录数量上限'))
-      return
-    }
-
-    const newSubCount = currentSubCount + 1
-    if (newSubCount > maxSubdirectoriesRef.current) {
-      const nextVal = Math.min(100, newSubCount)
-      setMaxSubdirectories(nextVal)
-      maxSubdirectoriesRef.current = nextVal
-      lastCommittedParamsRef.current.maxSubdirectories = nextVal
-      adjustedSlider = true
-    }
-
-    if (targetDepth > maxDepthRef.current) {
-      const nextDepth = Math.min(10, targetDepth)
-      setMaxDepth(nextDepth)
-      maxDepthRef.current = nextDepth
-      lastCommittedParamsRef.current.maxDepth = nextDepth
-    }
-
-    const newSub: VirtualDirectoryNode = {
-      name: trimmed,
-      parent: parentKey,
-      fileCount: 0,
-      totalSize: 0,
-      files: [],
-      subdirectories: []
-    }
-
-    userAddedDirsRef.current.push({
-      parentKey,
-      name: trimmed,
-      node: newSub
-    })
-
-    const insertSubdir = (nodes: VirtualDirectoryNode[]): VirtualDirectoryNode[] => {
-      return nodes.map(node => {
-        const curKey = getNodeKey(node)
-        if (curKey === parentKey) {
-          return {
-            ...node,
-            subdirectories: [...(node.subdirectories || []), newSub]
-          }
-        }
-        if (node.subdirectories && node.subdirectories.length > 0) {
-          return { ...node, subdirectories: insertSubdir(node.subdirectories) }
-        }
-        return node
-      })
-    }
-
-    setTree(prev => insertSubdir(prev))
-    setIsTreeDirty(true)
-
-    if (adjustedSlider) {
-      toast.info(t('已自动调整滑块目录数量以适应新增加的目录'))
-    }
-  }, [tree])
+    },
+    [tree]
+  )
 
   const handleMoveNodeOrFile = useCallback((source: any, targetNodeKey: string) => {
     if (source.type === 'file' && source.file) {
@@ -717,7 +742,9 @@ const SmartClusteringViewInner = (
         return nodes.map(node => {
           let files = node.files || []
           if (source.type === 'file') {
-            const found = files.find(f => (f.id ?? f.name) === (source.file?.id ?? source.file?.name))
+            const found = files.find(
+              f => (f.id ?? f.name) === (source.file?.id ?? source.file?.name)
+            )
             if (found) {
               targetFile = found
               files = files.filter(f => (f.id ?? f.name) !== (source.file?.id ?? source.file?.name))
@@ -800,7 +827,10 @@ const SmartClusteringViewInner = (
   useImperativeHandle(ref, () => ({ save: handleSave }), [handleSave])
 
   // 保存按钮可用态/保存中态上报，驱动面包屑栏按钮的禁用与「正在保存...」文案
-  const lastReportedStateRef = React.useRef<{ canSave: boolean; isSaving: boolean }>({ canSave: false, isSaving: false })
+  const lastReportedStateRef = React.useRef<{ canSave: boolean; isSaving: boolean }>({
+    canSave: false,
+    isSaving: false
+  })
   useEffect(() => {
     const nextCanSave = tree.length > 0 && !isGenerating && !isSaving
     if (
@@ -812,14 +842,30 @@ const SmartClusteringViewInner = (
     }
   }, [tree.length, isGenerating, isSaving, onSaveStateChange])
 
+  // 参数微调滑块统一样式：appearance-none 移除原生外观后必须显式定义 thumb 与轨道，
+  // 否则亮色模式下浅色面板上仅剩 bg-muted 浅轨，滑块圆点与滑轨均不可辨
+  // （与 DoneView 双滑块修复同源：复用全局搜索「匹配度」滑块的成熟 thumb 方案，
+  // 轨道进度填充走语义 CSS 变量以适配明暗两态）
+  const PARAM_SLIDER_BASE_CLASS =
+    'w-full h-1.5 rounded-full appearance-none cursor-pointer focus:outline-none disabled:cursor-not-allowed disabled:opacity-50'
+  const PARAM_SLIDER_THUMB_CLASS =
+    '[&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow-sm [&::-webkit-slider-thumb]:transition-transform [&::-webkit-slider-thumb]:hover:scale-110 [&::-moz-range-thumb]:w-3.5 [&::-moz-range-thumb]:h-3.5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:shadow-sm'
+  const PARAM_SLIDER_THUMB_BORDER_CLASS =
+    '[&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-primary [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-primary [&:focus-visible::-webkit-slider-thumb]:ring-2 [&:focus-visible::-webkit-slider-thumb]:ring-primary/40 [&:focus-visible::-moz-range-thumb]:ring-2 [&:focus-visible::-moz-range-thumb]:ring-primary/40'
+  // 轨道进度填充：已滑过段着主题色，未滑过段用 --border 语义色并附加内描边，
+  // 保证亮/暗两态下滑轨边界始终可见（焦点环挂 thumb 伪元素，避免被 input 的
+  // inline boxShadow 覆盖——焦点样式不得依赖 input 自身载体）
+  const sliderTrackStyle = (pct: number): React.CSSProperties => ({
+    background: `linear-gradient(to right, var(--primary) 0%, var(--primary) ${pct}%, var(--border) ${pct}%, var(--border) 100%)`,
+    boxShadow: 'inset 0 0 0 1px var(--border)'
+  })
+
   return (
     <div className="flex-1 flex flex-col md:flex-row h-full w-full overflow-hidden bg-background">
       {/* ─── 左栏：通俗直白意图输入、微调滑块与示例词 (Left Control Panel) ─── */}
       <div className="w-full md:w-88 lg:w-96 border-b md:border-b-0 md:border-r border-border/60 bg-muted/20 flex flex-col shrink-0 p-5 space-y-5 overflow-y-auto">
         <div className="space-y-2">
-          <h3 className="text-lg font-bold text-foreground tracking-tight">
-            {t('智能聚类')}
-          </h3>
+          <h3 className="text-lg font-bold text-foreground tracking-tight">{t('智能聚类')}</h3>
         </div>
 
         {/* 提示词输入区域 */}
@@ -849,7 +895,7 @@ const SmartClusteringViewInner = (
               }
             }}
             placeholder={t('如：按年份和财务归类、项目文档归档... ')}
-            className="min-h-[40px] text-xs resize-none bg-background focus-visible:ring-1"
+            className="min-h-[40px] text-xs resize-none bg-background border-border shadow-xs focus-visible:ring-1"
           />
           <Button
             onClick={() => handleRequestClustering(prompt)}
@@ -906,18 +952,26 @@ const SmartClusteringViewInner = (
                 {clusteringMode === 'complete' && t('降级吸收+抱团，全收纳')}
               </span>
             </div>
-            <div role="radiogroup" aria-label={t('聚类策略')} className="grid grid-cols-3 p-1 bg-muted/60 rounded-xl border border-border/50 text-xs">
+            <div
+              role="radiogroup"
+              aria-label={t('聚类策略')}
+              className="grid grid-cols-3 p-1 bg-muted/60 rounded-xl border border-border/50 text-xs"
+            >
               <button
                 type="button"
                 disabled={isGenerating}
-                role="radio" aria-checked={clusteringMode === 'precise'} onClick={() => handleModeChange('precise')}
+                role="radio"
+                aria-checked={clusteringMode === 'precise'}
+                onClick={() => handleModeChange('precise')}
                 className={cn(
                   'py-1.5 px-2 rounded-lg text-center transition-all flex items-center justify-center gap-1 text-xs select-none',
                   clusteringMode === 'precise'
                     ? 'bg-background text-foreground shadow-xs font-semibold'
                     : 'text-muted-foreground hover:text-foreground'
                 )}
-                title={t('🎯 精准严谨：单轮严格按相似度基准聚类，不触发任何降级，未达到阈值的文件全量归入「未归类」')}
+                title={t(
+                  '🎯 精准严谨：单轮严格按相似度基准聚类，不触发任何降级，未达到阈值的文件全量归入「未归类」'
+                )}
               >
                 <span>🎯</span>
                 <span>{t('精准严谨')}</span>
@@ -925,14 +979,18 @@ const SmartClusteringViewInner = (
               <button
                 type="button"
                 disabled={isGenerating}
-                role="radio" aria-checked={clusteringMode === 'balanced'} onClick={() => handleModeChange('balanced')}
+                role="radio"
+                aria-checked={clusteringMode === 'balanced'}
+                onClick={() => handleModeChange('balanced')}
                 className={cn(
                   'py-1.5 px-2 rounded-lg text-center transition-all flex items-center justify-center gap-1 text-xs select-none',
                   clusteringMode === 'balanced'
                     ? 'bg-background text-foreground shadow-xs font-semibold'
                     : 'text-muted-foreground hover:text-foreground'
                 )}
-                title={t('⭐ 平衡推荐：多轮阶梯降级且车门焊死，降级文件绝不掺入已有目录，仅自行抱团；同名同路径自然汇入')}
+                title={t(
+                  '⭐ 平衡推荐：多轮阶梯降级且车门焊死，降级文件绝不掺入已有目录，仅自行抱团；同名同路径自然汇入'
+                )}
               >
                 <span>⭐</span>
                 <span>{t('平衡推荐')}</span>
@@ -940,14 +998,18 @@ const SmartClusteringViewInner = (
               <button
                 type="button"
                 disabled={isGenerating}
-                role="radio" aria-checked={clusteringMode === 'complete'} onClick={() => handleModeChange('complete')}
+                role="radio"
+                aria-checked={clusteringMode === 'complete'}
+                onClick={() => handleModeChange('complete')}
                 className={cn(
                   'py-1.5 px-2 rounded-lg text-center transition-all flex items-center justify-center gap-1 text-xs select-none',
                   clusteringMode === 'complete'
                     ? 'bg-background text-foreground shadow-xs font-semibold'
                     : 'text-muted-foreground hover:text-foreground'
                 )}
-                title={t('📦 全量收纳：阶梯降级双引擎（种子内向吸收 + 剩余抱团），最大化收敛消灭未归类文件')}
+                title={t(
+                  '📦 全量收纳：阶梯降级双引擎（种子内向吸收 + 剩余抱团），最大化收敛消灭未归类文件'
+                )}
               >
                 <span>📦</span>
                 <span>{t('全量收纳')}</span>
@@ -956,112 +1018,136 @@ const SmartClusteringViewInner = (
           </div>
 
           {/* 1. 相似度基准 (0%..=100%) */}
-        <div className="space-y-1">
-          <div className="flex items-center justify-between text-xs">
-            <span className="text-muted-foreground">{t('相似度基准')}</span>
-            <Badge variant="outline" className="text-[11px] h-5 px-1.5 font-mono">
-              {getSimilarityLabel(similarityThreshold)}
-            </Badge>
+          <div className="space-y-1">
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-muted-foreground">{t('相似度基准')}</span>
+              <Badge variant="outline" className="text-[11px] h-5 px-1.5 font-mono">
+                {getSimilarityLabel(similarityThreshold)}
+              </Badge>
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              step={5}
+              value={similarityThreshold}
+              disabled={isGenerating}
+              onChange={e =>
+                handleSliderChange(
+                  setSimilarityThreshold,
+                  'similarityThreshold',
+                  Number(e.target.value)
+                )
+              }
+              className={`${PARAM_SLIDER_BASE_CLASS} ${PARAM_SLIDER_THUMB_CLASS} ${PARAM_SLIDER_THUMB_BORDER_CLASS}`}
+              style={sliderTrackStyle(((similarityThreshold - 0) / (100 - 0)) * 100)}
+            />
+            <div className="flex justify-between text-[10px] text-muted-foreground/60 px-0.5">
+              <span>0% ({t('松散')})</span>
+              <span>60% ({t('标准')})</span>
+              <span>100% ({t('精细')})</span>
+            </div>
           </div>
-          <input
-            type="range"
-            min={0}
-            max={100}
-            step={5}
-            value={similarityThreshold}
-            disabled={isGenerating}
-            onChange={e => handleSliderChange(setSimilarityThreshold, 'similarityThreshold', Number(e.target.value))}
-            className="w-full h-1.5 bg-muted rounded-lg appearance-none cursor-pointer accent-primary"
-          />
-          <div className="flex justify-between text-[10px] text-muted-foreground/60 px-0.5">
-            <span>0% ({t('松散')})</span>
-            <span>60% ({t('标准')})</span>
-            <span>100% ({t('精细')})</span>
-          </div>
-        </div>
 
           {/* 2. 目录层级深度 (1..=10) */}
-        <div className="space-y-1">
-          <div className="flex items-center justify-between text-xs">
-            <span className="text-muted-foreground">{t('目录层级深度')}</span>
-            <Badge variant="outline" className="text-[11px] h-5 px-1.5 font-mono">
-              {getMaxDepthLabel(maxDepth)}
-            </Badge>
+          <div className="space-y-1">
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-muted-foreground">{t('目录层级深度')}</span>
+              <Badge variant="outline" className="text-[11px] h-5 px-1.5 font-mono">
+                {getMaxDepthLabel(maxDepth)}
+              </Badge>
+            </div>
+            <input
+              type="range"
+              min={1}
+              max={10}
+              step={1}
+              value={maxDepth}
+              disabled={isGenerating}
+              onChange={e => handleSliderChange(setMaxDepth, 'maxDepth', Number(e.target.value))}
+              className={`${PARAM_SLIDER_BASE_CLASS} ${PARAM_SLIDER_THUMB_CLASS} ${PARAM_SLIDER_THUMB_BORDER_CLASS}`}
+              style={sliderTrackStyle(((maxDepth - 1) / (10 - 1)) * 100)}
+            />
+            <div className="flex justify-between text-[10px] text-muted-foreground/60 px-0.5">
+              <span>1</span>
+              <span>3 ({t('默认')})</span>
+              <span>10</span>
+            </div>
           </div>
-          <input
-            type="range"
-            min={1}
-            max={10}
-            step={1}
-            value={maxDepth}
-            disabled={isGenerating}
-            onChange={e => handleSliderChange(setMaxDepth, 'maxDepth', Number(e.target.value))}
-            className="w-full h-1.5 bg-muted rounded-lg appearance-none cursor-pointer accent-primary"
-          />
-          <div className="flex justify-between text-[10px] text-muted-foreground/60 px-0.5">
-            <span>1</span>
-            <span>3 ({t('默认')})</span>
-            <span>10</span>
+
+          {/* 3. 根目录数上限 (1..=100) */}
+          <div className="space-y-1">
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-muted-foreground">{t('根目录数上限')}</span>
+              <Badge variant="outline" className="text-[11px] h-5 px-1.5 font-mono">
+                {getRootDirectoryLabel(maxRootDirectories)}
+              </Badge>
+            </div>
+            <input
+              type="range"
+              min={1}
+              max={100}
+              step={1}
+              value={maxRootDirectories}
+              disabled={isGenerating}
+              onChange={e =>
+                handleSliderChange(
+                  setMaxRootDirectories,
+                  'maxRootDirectories',
+                  Number(e.target.value)
+                )
+              }
+              className={`${PARAM_SLIDER_BASE_CLASS} ${PARAM_SLIDER_THUMB_CLASS} ${PARAM_SLIDER_THUMB_BORDER_CLASS}`}
+              style={sliderTrackStyle(((maxRootDirectories - 1) / (100 - 1)) * 100)}
+            />
+            <div className="flex justify-between text-[10px] text-muted-foreground/60 px-0.5">
+              <span>1</span>
+              <span>5 ({t('默认')})</span>
+              <span>100</span>
+            </div>
+          </div>
+
+          {/* 4. 子目录数上限 (0..=100) */}
+          <div className="space-y-1">
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-muted-foreground">{t('子目录数上限')}</span>
+              <Badge variant="outline" className="text-[11px] h-5 px-1.5 font-mono">
+                {getSubdirectoryLabel(maxSubdirectories)}
+              </Badge>
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              step={1}
+              value={maxSubdirectories}
+              disabled={isGenerating}
+              onChange={e =>
+                handleSliderChange(
+                  setMaxSubdirectories,
+                  'maxSubdirectories',
+                  Number(e.target.value)
+                )
+              }
+              className={`${PARAM_SLIDER_BASE_CLASS} ${PARAM_SLIDER_THUMB_CLASS} ${PARAM_SLIDER_THUMB_BORDER_CLASS}`}
+              style={sliderTrackStyle(((maxSubdirectories - 0) / (100 - 0)) * 100)}
+            />
+            <div className="flex justify-between text-[10px] text-muted-foreground/60 px-0.5">
+              <span>{t('仅一级')}</span>
+              <span>5 ({t('默认')})</span>
+              <span>100</span>
+            </div>
           </div>
         </div>
 
-        {/* 3. 根目录数上限 (1..=100) */}
-        <div className="space-y-1">
-          <div className="flex items-center justify-between text-xs">
-            <span className="text-muted-foreground">{t('根目录数上限')}</span>
-            <Badge variant="outline" className="text-[11px] h-5 px-1.5 font-mono">
-              {getRootDirectoryLabel(maxRootDirectories)}
-            </Badge>
-          </div>
-          <input
-            type="range"
-            min={1}
-            max={100}
-            step={1}
-            value={maxRootDirectories}
-            disabled={isGenerating}
-            onChange={e => handleSliderChange(setMaxRootDirectories, 'maxRootDirectories', Number(e.target.value))}
-            className="w-full h-1.5 bg-muted rounded-lg appearance-none cursor-pointer accent-primary"
-          />
-          <div className="flex justify-between text-[10px] text-muted-foreground/60 px-0.5">
-            <span>1</span>
-            <span>5 ({t('默认')})</span>
-            <span>100</span>
-          </div>
-        </div>
-
-        {/* 4. 子目录数上限 (0..=100) */}
-        <div className="space-y-1">
-          <div className="flex items-center justify-between text-xs">
-            <span className="text-muted-foreground">{t('子目录数上限')}</span>
-            <Badge variant="outline" className="text-[11px] h-5 px-1.5 font-mono">
-              {getSubdirectoryLabel(maxSubdirectories)}
-            </Badge>
-          </div>
-          <input
-            type="range"
-            min={0}
-            max={100}
-            step={1}
-            value={maxSubdirectories}
-            disabled={isGenerating}
-            onChange={e => handleSliderChange(setMaxSubdirectories, 'maxSubdirectories', Number(e.target.value))}
-            className="w-full h-1.5 bg-muted rounded-lg appearance-none cursor-pointer accent-primary"
-          />
-          <div className="flex justify-between text-[10px] text-muted-foreground/60 px-0.5">
-            <span>{t('仅一级')}</span>
-            <span>5 ({t('默认')})</span>
-            <span>100</span>
-          </div>
-        </div>
-        </div>
-
-{/* 脏状态与手动微调保留提示栏 */}
+        {/* 脏状态与手动微调保留提示栏 */}
         {isTreeDirty && (
           <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-xs flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
               <MaterialIcon icon="edit_note" className="text-sm shrink-0" />
-              <span className="truncate">{t('已手动微调目录树，重新聚类将自动融合保留修改。')}</span>
+              <span className="truncate">
+                {t('已手动微调目录树，重新聚类将自动融合保留修改。')}
+              </span>
             </div>
             <button
               onClick={handleClearCustomizations}
@@ -1087,9 +1173,7 @@ const SmartClusteringViewInner = (
               </Badge>
             )}
             {durationMs > 0 && (
-              <span className="text-[11px] text-muted-foreground shrink-0">
-                ({durationMs}ms)
-              </span>
+              <span className="text-[11px] text-muted-foreground shrink-0">({durationMs}ms)</span>
             )}
           </div>
         </div>
@@ -1137,8 +1221,6 @@ const SmartClusteringViewInner = (
           )}
         </div>
       </div>
-
-
     </div>
   )
 }
@@ -1147,6 +1229,7 @@ const SmartClusteringViewInner = (
  * 智能聚类视图。保存主操作按钮由面包屑栏右侧统一承载，
  * 故以 forwardRef 暴露 save 句柄并上报按钮可用态。
  */
-export const SmartClusteringView = React.forwardRef<SmartClusteringViewHandle, SmartClusteringViewProps>(
-  SmartClusteringViewInner
-)
+export const SmartClusteringView = React.forwardRef<
+  SmartClusteringViewHandle,
+  SmartClusteringViewProps
+>(SmartClusteringViewInner)
