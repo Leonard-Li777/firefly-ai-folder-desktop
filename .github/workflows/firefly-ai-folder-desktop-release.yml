@@ -314,7 +314,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '24.15.0'
-          cache: 'pnpm'
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -435,6 +434,14 @@ jobs:
           fi
         env:
           GH_TOKEN: ${{ secrets.UNISOURCE_RELEASE_TOKEN || secrets.PRO_SUBMODULE_TOKEN || secrets.PRIVATE_MONOREPO_PAT || secrets.PAT || secrets.GH_PAT || secrets.GITHUB_TOKEN }}
+
+      - name: Checkout firefly-resources (for product-assembler)
+        shell: bash
+        run: |
+          if [ ! -d "../firefly-resources/.git" ]; then
+            rm -rf ../firefly-resources
+            git clone --depth 1 --branch release https://github.com/Leonard-Li777/firefly-resources.git ../firefly-resources
+          fi
 
       - name: Setup Resources (Basic)
         shell: bash
@@ -658,7 +665,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '24.15.0'
-          cache: 'pnpm'
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -799,6 +805,14 @@ jobs:
           fi
         env:
           GH_TOKEN: ${{ secrets.UNISOURCE_RELEASE_TOKEN || secrets.PRO_SUBMODULE_TOKEN || secrets.PRIVATE_MONOREPO_PAT || secrets.PAT || secrets.GH_PAT || secrets.GITHUB_TOKEN }}
+
+      - name: Checkout firefly-resources (for product-assembler)
+        shell: bash
+        run: |
+          if [ ! -d "../firefly-resources/.git" ]; then
+            rm -rf ../firefly-resources
+            git clone --depth 1 --branch release https://github.com/Leonard-Li777/firefly-resources.git ../firefly-resources
+          fi
 
       - name: Setup Resources (Basic)
         shell: bash
@@ -1248,6 +1262,14 @@ jobs:
           fi
         env:
           GH_TOKEN: ${{ secrets.UNISOURCE_RELEASE_TOKEN || secrets.PRO_SUBMODULE_TOKEN || secrets.PRIVATE_MONOREPO_PAT || secrets.PAT || secrets.GH_PAT || secrets.GITHUB_TOKEN }}
+
+      - name: Checkout firefly-resources (for product-assembler)
+        shell: bash
+        run: |
+          if [ ! -d "../firefly-resources/.git" ]; then
+            rm -rf ../firefly-resources
+            git clone --depth 1 --branch release https://github.com/Leonard-Li777/firefly-resources.git ../firefly-resources
+          fi
 
       - name: Setup Resources (Basic)
         shell: bash
