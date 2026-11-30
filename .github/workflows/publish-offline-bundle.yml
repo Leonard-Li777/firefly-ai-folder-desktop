@@ -192,8 +192,8 @@ jobs:
             --keep="$KEEP" \
             $FETCH_FLAG
 
-      - name: 跨仓回调根仓部署官网 (repository_dispatch -> deploy-marketing.yml)
-        if: ${{ success() && (github.event_name == 'push' || (inputs.deploy_marketing == true && (inputs.mode || 'release') == 'release')) }}
+      - name: 跨仓回调根仓部署官网 (仅限手动显式勾选 deploy_marketing=true；正式发版由 promote-official 转正后触发)
+        if: ${{ success() && github.event_name == 'workflow_dispatch' && inputs.deploy_marketing == true && (inputs.mode || 'release') == 'release' }}
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.RELEASE_PROMOTE_TOKEN || secrets.PRO_SUBMODULE_TOKEN }}
