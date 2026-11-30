@@ -60,7 +60,19 @@ export function buildPerceiveRequestBody(
     video_max_analyze_sec: options?.videoMaxAnalyzeSec,
     video_analyze_start_sec: options?.videoAnalyzeStartSec,
     skip_5w_synthesis: options?.skip5wSynthesis,
-    ...(perceiveTimeoutSec !== undefined ? { perceive_timeout_sec: perceiveTimeoutSec } : {})
+    ...(perceiveTimeoutSec !== undefined ? { perceive_timeout_sec: perceiveTimeoutSec } : {}),
+    ...(options?.skipContentExtraction !== undefined
+      ? { skip_content_extraction: options.skipContentExtraction }
+      : {}),
+    ...(options?.preExtractedContent !== undefined
+      ? { pre_extracted_content: options.preExtractedContent }
+      : {}),
+    ...(options?.preExtractedOcr !== undefined
+      ? { pre_extracted_ocr: options.preExtractedOcr }
+      : {}),
+    ...(options?.preExtractedAsr !== undefined
+      ? { pre_extracted_asr: options.preExtractedAsr }
+      : {})
   }
 }
 
