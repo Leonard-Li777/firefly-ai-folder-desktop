@@ -706,9 +706,13 @@ export class FileProcessor {
         }
 
         let forcedReextract = false
-        if (!reuseBasicAnalysisData) {
-          // 用户配置关闭复用：重新分析或已分析均强制重跑 CPU 提取
-          forcedReextract = item.forceReanalyze === true || alreadyAnalyzed
+        if (item.forceReanalyze === true || alreadyAnalyzed) {
+          // 重新分析（用户主动触发或已分析文件再次入队）：必须进入 Stage 2 执行标签提取，
+          // 严禁整体跳过 Stage 2；reuseBasicAnalysisData 仅控制 Stage 2 内部跳过文件内容萃取。
+          forcedReextract = true
+        } else if (!reuseBasicAnalysisData) {
+          // 未完成分析的续跑场景（非 forceReanalyze 且 !alreadyAnalyzed）沿用 Stage 2 成果
+          forcedReextract = false
         } else {
           // 用户配置开启复用：严格检查核心数据（向量、OCR、LRC、内容摘要、切片等）是否齐全
           const completeness = await checkBasicDataCompleteness(
@@ -1648,9 +1652,13 @@ export class FileProcessor {
       if (!isPrivate) {
         this.updateItemStatus(item.id, 'analyzing', 5)
 
-        const canUseCache = !isLocallyAnalyzed || metadataMismatched
-        const shouldSkipCache =
-          (item.forceReanalyze === true && isLocallyAnalyzed) || analysisMode !== 'full'
+        // 缓存直出规则：
+        // 1. 仅「未分析过」且「非重新分析」的文件允许走缓存直出；
+        // 2. 文件已分析（isLocallyAnalyzed === true）或用户触发重新分析（forceReanalyze === true）时，
+        //    严禁从服务器/本地内容缓存直出，必须进入 Stage 2/3 重新分析。
+        // 3. 服务器云端缓存仅对极速目录（isSpeedy）开放。
+        const canUseCache = !isLocallyAnalyzed && item.forceReanalyze !== true
+        const shouldSkipCache = item.forceReanalyze === true || analysisMode !== 'full'
 
         if (!shouldSkipCache && canUseCache) {
           if (
@@ -1681,8 +1689,8 @@ export class FileProcessor {
               )
             }
 
-            // 云端缓存查询 (极速目录)
-            if (!cloudCachedData) {
+            // 云端缓存查询 (仅限极速目录且文件未分析)
+            if (!cloudCachedData && isSpeedy) {
               const tCloudStart = Date.now()
               try {
                 cloudCachedData = await cloudAnalysisService.checkCloudCache(
@@ -1925,6 +1933,8 @@ export class FileProcessor {
       // 注意：当 reuseBasicAnalysisData=false 且并非 forceReanalyze（如暂停后恢复续跑）时，existingBasicData 为空对象，
       // 须按需回查数据库真实 metadata，避免误判已完成的 seg_0 不可复用。
       const seg0 = existingSegMap.get(0)
+      const isReanalyzeFlow = item.forceReanalyze === true || isLocallyAnalyzed
+      const reuseContentExtraction = isReanalyzeFlow && reuseBasicAnalysisData === true
       const forceRebuildSegments = item.forceReanalyze === true && !reuseBasicAnalysisData
       const persistedBasicDataForSeg0 =
         !forceRebuildSegments &&
@@ -1936,8 +1946,28 @@ export class FileProcessor {
         persistedBasicDataForSeg0?.metadata &&
         Object.keys(persistedBasicDataForSeg0.metadata).length > 0
       )
+      // 重新分析流必须经过 Stage 2 感知与标签提取，不得因 seg0Completed 整体跳过 perceive
       const seg0Completed =
-        !forceRebuildSegments && hasReusableBaseMetadata && isVideoSegmentReusable(seg0, paramsHash)
+        !isReanalyzeFlow &&
+        !forceRebuildSegments &&
+        hasReusableBaseMetadata &&
+        isVideoSegmentReusable(seg0, paramsHash)
+
+      // 「重新分析时复用数据」仅跳过文件内容萃取（文档正文解析、图片 OCR、音视频 ASR），
+      // 绝不跳过 Stage 2 标签提取（视觉/NSFW/事实/融合标签）以及 Stage 3 智能命名、描述和 AI 标签生成。
+      const canSkipContentExtraction =
+        reuseContentExtraction &&
+        (isImage
+          ? Boolean(
+              existingBasicData.ocr !== undefined ||
+              (existingBasicData.metadata && Object.keys(existingBasicData.metadata).length > 0)
+            )
+          : isAudioOrVideo
+            ? Boolean(
+                existingBasicData.asr !== undefined ||
+                (existingBasicData.metadata && Object.keys(existingBasicData.metadata).length > 0)
+              )
+            : Boolean(existingBasicData.content && existingBasicData.content.trim().length > 0))
 
       // 免费用户按视频总长 60%（保底 3s，封顶 300s）动态计算 0 号切片上限；Pro 用户固定首片 300s
       let preProbedDuration = 0
@@ -2007,9 +2037,13 @@ export class FileProcessor {
 
           // [OBS-05] 纵深防御：ASR 总开关 + 有效时长 + 插件激活三者缺一不可，
           // 避免 Rust `enable_asr.unwrap_or(true)` 默认开启在关闭 ASR 的工作区误唤醒模型。
+          // 重新分析且启用「复用数据」跳过内容萃取时，同样跳过 ASR 转录，复用已有 ASR 文本。
           targetAsrSec = isVideo ? videoAsrDurationSec : audioAnalysisDurationSec
           shouldRunAsr =
-            capabilities.asrEffectivelyEnabled && enableAudioTranscript === true && targetAsrSec > 0
+            !canSkipContentExtraction &&
+            capabilities.asrEffectivelyEnabled &&
+            enableAudioTranscript === true &&
+            targetAsrSec > 0
           enableAudioTranscript = shouldRunAsr
           if (shouldRunAsr) {
             try {
@@ -2064,7 +2098,8 @@ export class FileProcessor {
           videoAsrDurationSec: shouldRunAsr && isVideo ? targetAsrSec : 0,
           audioAnalysisDuration: shouldRunAsr && !isVideo ? targetAsrSec : 0,
           // 全参数直传：杜绝下游回退通道丢失工作区 effectiveConfig
-          enableImageOcr: effectiveParams.enableImageOcr,
+          enableImageOcr:
+            canSkipContentExtraction && isImage ? false : effectiveParams.enableImageOcr,
           ocrModelSize: effectiveParams.ocrModelSize,
           maxDocumentOcrItems: effectiveParams.maxDocumentOcrItems,
           extractPages: effectiveParams.extractPages,
@@ -2085,6 +2120,14 @@ export class FileProcessor {
           fileFingerprint,
           // [V11-01] 必须传 effective 模式的 isAiStageEnabled，simple 下为 false 保留 CPU 5W 机械名
           skip5wSynthesis: isAiStageEnabled(effectiveParams.analysisMode),
+          skipContentExtraction: canSkipContentExtraction ? true : undefined,
+          preExtractedContent:
+            canSkipContentExtraction && !isImage && !isVideo && !isAudio
+              ? existingBasicData.content
+              : undefined,
+          preExtractedOcr: canSkipContentExtraction && isImage ? existingBasicData.ocr : undefined,
+          preExtractedAsr:
+            canSkipContentExtraction && isAudioOrVideo ? existingBasicData.asr : undefined,
           signal
         }
 
@@ -2944,8 +2987,11 @@ export class FileProcessor {
       const cpuCompletionStage = resolveAchievedStage(getCpuTargetStage(analysisMode), initialStage)
       const detectedOcrText =
         anydocResult?.ocrText ||
+        (canSkipContentExtraction && isImage ? existingBasicData.ocr : undefined) ||
         (isImage && contentResult.content ? contentResult.content : undefined)
-      const detectedAudioTranscript = anydocResult?.audioTranscript
+      const detectedAudioTranscript =
+        anydocResult?.audioTranscript ||
+        (canSkipContentExtraction && isAudioOrVideo ? existingBasicData.asr : undefined)
       let activeLrc: string | null = null
       try {
         const metadataLyrics =
