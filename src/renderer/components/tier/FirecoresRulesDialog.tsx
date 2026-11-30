@@ -24,13 +24,14 @@ import {
   Infinity as InfinityIcon,
   Zap,
   Crown,
-  RotateCcw
+  RotateCcw,
+  SlidersHorizontal
 } from 'lucide-react'
 import { MaterialIcon, cn, formatPrice } from '../../lib/utils'
 import { Input } from '../ui/input'
 import { Button } from '../ui/button'
 import { Badge } from '../ui/badge'
-import { encodeMachineIdToRef, formatDateTime } from '@firefly/shared'
+import { encodeMachineIdToRef, formatDateTime, parseAdminAdjustAxes } from '@firefly/shared'
 import { toast } from '../common/Toast'
 import { useTierStore } from '../../stores/tier-store'
 import { useConfigStore } from '../../stores/config-store'
@@ -1013,6 +1014,9 @@ const ConsumptionDetailTab: React.FC = () => {
 
   const formatPeriodLabel = (unit?: string, count?: number) => {
     const periodCount = count || 1
+    if (unit === 'lifetime') {
+      return t('终身')
+    }
     if (unit === 'yearly' || unit === 'year') {
       return `${t('年付')} (${periodCount}${t('年')})`
     }
@@ -1022,7 +1026,80 @@ const ConsumptionDetailTab: React.FC = () => {
     if (unit === 'half_year' || unit === 'half_yearly') {
       return `${t('半年付')} (${periodCount * 6}${t('个月')})`
     }
+    if (unit === 'week') {
+      return `${periodCount}${t('周')}`
+    }
+    if (unit === 'day') {
+      return `${periodCount}${t('天')}`
+    }
+    if (unit === 'minute') {
+      return `${periodCount}${t('分钟')}`
+    }
     return `${t('月付')} (${periodCount}${t('个月')})`
+  }
+
+  const getTierDisplayName = (tier?: string) => {
+    switch (tier?.toLowerCase()) {
+      case 'free':
+        return t('免费版')
+      case 'pro':
+        return t('Pro 专业版')
+      case 'enterprise':
+        return t('企业版')
+      case 'agent':
+        return t('代理商版')
+      default:
+        return tier || ''
+    }
+  }
+
+  const getEntitlementDisplayName = (entitlementType: string) => {
+    switch (entitlementType) {
+      case 'extra_private_dir_slot':
+        return t('额外私有目录名额')
+      case 'extra_speedy_dir_slot':
+        return t('额外极速目录名额')
+      case 'extra_vdir_slot':
+        return t('额外虚拟目录名额')
+      case 'unlock_private_dir_analysis':
+      case 'unlimited_analysis':
+        return t('私有目录无限分析额度')
+      case 'access_vdir':
+        return t('虚拟目录访问权限')
+      case 'device_slot_addon':
+        return t('额外设备名额')
+      case 'enterprise_device_license':
+        return t('企业版设备授权')
+      default:
+        return entitlementType
+    }
+  }
+
+  const getAdminReasonDisplayText = (
+    defaultReasonKey: string | null,
+    rawReason: string | null
+  ): string | null => {
+    switch (defaultReasonKey) {
+      case 'basic_settings_save':
+        return t('后台账号权益调整')
+      case 'income_adjustment':
+        return t('后台人工入账调整')
+      case 'enterprise_license_income':
+      case 'enterprise_license_manual':
+        return t('后台企业版授权调整')
+      case 'entitlement_add':
+        return t('后台新增专属权益')
+      case 'entitlement_remove':
+        return t('后台移除专属权益')
+      case 'agent_renewal':
+        return t('后台代理商续期')
+      case 'offline_license_sync':
+        return t('离线授权同步')
+      case 'admin_adjust':
+        return null
+      default:
+        return rawReason
+    }
   }
 
   return (
@@ -1048,15 +1125,22 @@ const ConsumptionDetailTab: React.FC = () => {
           {[...consumptionDetails]
             .sort((a, b) => new Date(b.time).getTime() - new Date(a.time).getTime())
             .map((item: any, index: number) => {
+              const isAdminAdjust = item.type === 'admin_adjust'
+              const adminAxes = isAdminAdjust ? parseAdminAdjustAxes(item) : null
+              const incomeOp = item.metadata?.income_operation || {}
+
               const isUpgrade =
-                item.type === 'upgrade' ||
-                item.metadata?.income_operation?.type === 'upgrade' ||
-                item.metadata?.type === 'upgrade'
+                !isAdminAdjust &&
+                incomeOp.tier?.toLowerCase() !== 'free' &&
+                (item.type === 'upgrade' ||
+                  incomeOp.type === 'upgrade' ||
+                  item.metadata?.type === 'upgrade')
 
               const isPurchaseFirecores =
-                item.type === 'purchase_firecores' ||
-                item.type === 'purchase' ||
-                item.metadata?.income_operation?.type === 'purchase_firecores'
+                !isAdminAdjust &&
+                (item.type === 'purchase_firecores' ||
+                  item.type === 'purchase' ||
+                  incomeOp.type === 'purchase_firecores')
 
               const isRefund =
                 item.type === 'refund_firecores' ||
@@ -1081,47 +1165,74 @@ const ConsumptionDetailTab: React.FC = () => {
               const isIncome = item.firecores > 0
               const isZero = item.firecores === 0
 
-              const incomeOp = item.metadata?.income_operation || {}
               const orderId =
                 item.metadata?.order_id ||
                 item.metadata?.extra?.order_id ||
                 item.metadata?.extra?.creem_order_id ||
                 ''
 
-              // 会员有效期优先从流水读取，兜底读取当前 store 订阅到期时间
+              // 会员有效期优先从流水读取，仅非管理员调整的付费升级兜底读取当前订阅
               const expiresAt =
                 item.metadata?.expires_at ||
                 incomeOp.expires_at ||
                 (isUpgrade && subscription?.status === 'active' ? subscription?.expires_at : null)
 
+              const adminTitle = adminAxes
+                ? adminAxes.tierAxis && adminAxes.firecoresAxis
+                  ? t('管理员调整套餐与萤火')
+                  : adminAxes.tierAxis
+                    ? adminAxes.tierAxis.kind === 'downgrade_to_free'
+                      ? t('管理员调整套餐为免费版')
+                      : adminAxes.tierAxis.kind === 'cancel_agent_to_pro'
+                        ? t('代理资格变更')
+                        : t('管理员调整套餐')
+                    : adminAxes.entitlementAxis
+                      ? adminAxes.entitlementAxis.action === 'add'
+                        ? t('管理员添加权益')
+                        : t('管理员移除权益')
+                      : adminAxes.firecoresAxis
+                        ? t('管理员调整萤火')
+                        : t('管理员调整')
+                : ''
+
+              const adminReasonText = adminAxes
+                ? getAdminReasonDisplayText(adminAxes.defaultReasonKey, adminAxes.adminReason)
+                : null
+
               return (
                 <div
                   key={item.id || `${item.type}_${item.time}_${index}`}
                   className={`flex items-center justify-between p-4 rounded-2xl border transition-colors group ${
-                    isUpgrade
-                      ? 'bg-amber-500/[0.04] border-amber-500/25 hover:bg-amber-500/[0.08]'
-                      : isRefund
-                        ? 'bg-rose-500/[0.04] border-rose-500/25 hover:bg-rose-500/[0.08]'
-                        : isIncome
-                          ? 'bg-green-500/[0.03] border-green-500/15 hover:bg-green-500/[0.06]'
-                          : 'bg-muted/30 border-border/40 hover:bg-muted/50'
+                    isAdminAdjust
+                      ? 'bg-orange-500/[0.04] border-orange-500/20 hover:bg-orange-500/[0.08]'
+                      : isUpgrade
+                        ? 'bg-amber-500/[0.04] border-amber-500/25 hover:bg-amber-500/[0.08]'
+                        : isRefund
+                          ? 'bg-rose-500/[0.04] border-rose-500/25 hover:bg-rose-500/[0.08]'
+                          : isIncome
+                            ? 'bg-green-500/[0.03] border-green-500/15 hover:bg-green-500/[0.06]'
+                            : 'bg-muted/30 border-border/40 hover:bg-muted/50'
                   }`}
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
                     <div
                       className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-xs ${
-                        isUpgrade
-                          ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/30'
-                          : isRefund
-                            ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 ring-1 ring-rose-500/30'
-                            : isIncome
-                              ? 'bg-green-500/15 text-green-600'
-                              : isZero
-                                ? 'bg-muted text-muted-foreground'
-                                : 'bg-red-500/10 text-red-500'
+                        isAdminAdjust
+                          ? 'bg-orange-500/15 text-orange-600 dark:text-orange-400 ring-1 ring-orange-500/25'
+                          : isUpgrade
+                            ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/30'
+                            : isRefund
+                              ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 ring-1 ring-rose-500/30'
+                              : isIncome
+                                ? 'bg-green-500/15 text-green-600'
+                                : isZero
+                                  ? 'bg-muted text-muted-foreground'
+                                  : 'bg-red-500/10 text-red-500'
                       }`}
                     >
-                      {isUpgrade ? (
+                      {isAdminAdjust ? (
+                        <SlidersHorizontal className="w-4 h-4" />
+                      ) : isUpgrade ? (
                         <Crown className="w-5 h-5 animate-pulse" />
                       ) : isRefund ? (
                         <RotateCcw className="w-4 h-4" />
@@ -1137,16 +1248,28 @@ const ConsumptionDetailTab: React.FC = () => {
                     <div className="flex flex-col gap-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-sm font-black tracking-tight text-foreground">
-                          {isUpgrade
-                            ? incomeOp.tier?.toUpperCase() === 'ENTERPRISE'
-                              ? t('开通企业版')
-                              : t('开通 Pro 专业版')
-                            : isFirecoresRefund
-                              ? t('萤火充值退款')
-                              : isSubscriptionRefund
-                                ? t('会员订阅退款')
-                                : getTypeLabel(item.type, item.metadata)}
+                          {isAdminAdjust
+                            ? adminTitle
+                            : isUpgrade
+                              ? incomeOp.tier?.toUpperCase() === 'ENTERPRISE'
+                                ? t('开通企业版')
+                                : t('开通 Pro 专业版')
+                              : isFirecoresRefund
+                                ? t('萤火充值退款')
+                                : isSubscriptionRefund
+                                  ? t('会员订阅退款')
+                                  : getTypeLabel(item.type, item.metadata)}
                         </span>
+                        {isAdminAdjust && adminAxes?.tierAxis && (
+                          <Badge
+                            variant="outline"
+                            className="text-[10px] font-black px-1.5 py-0 h-4 rounded-md border-orange-500/30 bg-orange-500/10 text-orange-600 dark:text-orange-400"
+                          >
+                            {getTierDisplayName(
+                              adminAxes.tierAxis.grantedTier || adminAxes.tierAxis.afterTier
+                            )}
+                          </Badge>
+                        )}
                         {isUpgrade && (
                           <Badge
                             variant="outline"
@@ -1168,12 +1291,69 @@ const ConsumptionDetailTab: React.FC = () => {
                       </div>
 
                       {/* 丰富详细的操作详情 */}
-                      {(isUpgrade ||
+                      {(isAdminAdjust ||
+                        isUpgrade ||
                         isPurchaseFirecores ||
                         isRefund ||
-                        item.type === 'admin_adjust' ||
                         incomeOp.type) && (
                         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-bold text-muted-foreground/90">
+                          {isAdminAdjust && adminAxes && (
+                            <>
+                              {adminAxes.tierAxis && (
+                                <>
+                                  <span>
+                                    {adminAxes.tierAxis.beforeTier &&
+                                    adminAxes.tierAxis.beforeTier !== adminAxes.tierAxis.afterTier
+                                      ? `${getTierDisplayName(adminAxes.tierAxis.beforeTier)} → ${getTierDisplayName(adminAxes.tierAxis.afterTier)}`
+                                      : getTierDisplayName(
+                                          adminAxes.tierAxis.grantedTier ||
+                                            adminAxes.tierAxis.afterTier
+                                        )}
+                                  </span>
+                                  {adminAxes.tierAxis.isLifetime ? (
+                                    <span className="text-amber-600 dark:text-amber-400/90 font-medium">
+                                      {t('终身')}
+                                    </span>
+                                  ) : adminAxes.tierAxis.expiresAt ? (
+                                    <span className="text-amber-600 dark:text-amber-400/90 font-medium">
+                                      {t('有效期至: {date}', {
+                                        date: formatDateTime(adminAxes.tierAxis.expiresAt, {
+                                          showSeconds: false
+                                        })
+                                      })}
+                                    </span>
+                                  ) : adminAxes.tierAxis.periodUnit ? (
+                                    <span>
+                                      {formatPeriodLabel(
+                                        adminAxes.tierAxis.periodUnit,
+                                        adminAxes.tierAxis.periodCount
+                                      )}
+                                    </span>
+                                  ) : null}
+                                  {adminAxes.tierAxis.enterpriseDeviceCount != null &&
+                                    adminAxes.tierAxis.enterpriseDeviceCount > 0 && (
+                                      <span>
+                                        {t('授权设备数')}: {adminAxes.tierAxis.enterpriseDeviceCount}
+                                      </span>
+                                    )}
+                                </>
+                              )}
+                              {adminAxes.entitlementAxis && (
+                                <span>
+                                  {adminAxes.entitlementAxis.action === 'add'
+                                    ? t('新增权益')
+                                    : t('移除权益')}
+                                  : {getEntitlementDisplayName(adminAxes.entitlementAxis.entitlementType)}
+                                </span>
+                              )}
+                              {adminReasonText && (
+                                <span className="text-muted-foreground/80 font-medium">
+                                  {adminReasonText}
+                                </span>
+                              )}
+                            </>
+                          )}
+
                           {isUpgrade && (
                             <>
                               <span>
@@ -1302,7 +1482,11 @@ const ConsumptionDetailTab: React.FC = () => {
 
                   <div className="flex items-center gap-3 shrink-0">
                     <div className="flex flex-col items-end gap-1">
-                      {isUpgrade && isZero ? (
+                      {isAdminAdjust && isZero ? (
+                        <span className="text-xs font-black text-orange-600 dark:text-orange-400 bg-orange-500/10 px-2 py-0.5 rounded-full border border-orange-500/20">
+                          {t('档位/权益变更')}
+                        </span>
+                      ) : isUpgrade && isZero ? (
                         <div className="flex flex-col items-end">
                           <span className="text-xs font-black text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">
                             {t('会员权益生效')}
