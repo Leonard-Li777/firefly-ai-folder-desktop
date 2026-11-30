@@ -14,10 +14,13 @@ import {
   HardDrive,
   PackageOpen,
   FolderOpen,
-  Wifi
+  Wifi,
+  Download
 } from 'lucide-react'
 import type { HardwareProbeResult, WelcomeSelection } from './welcome-types'
 import { formatPluginErrorMessage, usePluginCenterStore } from '@stores/plugin-center-store'
+import { openExternalLink } from '../../lib/external-link'
+import { getOfficialSiteOrigin } from '../../lib/marketing-link'
 
 /**
  * 安装页的两类展示态由 installMethod 决定：
@@ -83,6 +86,9 @@ export function WelcomeStep5InstallReady({
   const optionalIds = Object.keys(selectedOptionals).filter(k => selectedOptionals[k])
 
   const isOffline = installMethod === 'offline'
+  // 离线总包获取页：跟随客户端区域自动切换官网域名（域名表唯一事实源：@firefly/shared 的 SITE_DOMAINS）
+  // 国内版 CN: https://aifolder.iocn.cn/download ；国际版 INTL: https://www.aifolder.net/download
+  const offlineBundleDownloadUrl = `${getOfficialSiteOrigin()}/download`
   // 在线直接进入进度态；离线先停在「待选包」态，等用户点按钮才弹文件选择框
   const [phase, setPhase] = useState<InstallPhase>(
     initialReady ? 'ready' : isOffline ? 'select_package' : 'installing'
@@ -491,6 +497,20 @@ export function WelcomeStep5InstallReady({
                     {t(
                       '选中你事先下载好的完整安装包，软件会自动把它装到上一步选好的文件夹里；全程不联网，也不会上传任何文件。'
                     )}
+                  </p>
+                  <p className="mt-2 text-xs text-muted-foreground leading-relaxed">
+                    {t('还没有安装包？前往官网下载页面获取离线总包：')}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        openExternalLink(offlineBundleDownloadUrl, {
+                          errorTitle: t('无法打开下载页面')
+                        })
+                      }
+                      className="ml-1 inline font-semibold text-emerald-700 underline underline-offset-2 hover:text-emerald-800 dark:text-emerald-300 dark:hover:text-emerald-200"
+                    >
+                      {offlineBundleDownloadUrl}
+                    </button>
                   </p>
                 </div>
               </div>
