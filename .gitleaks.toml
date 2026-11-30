@@ -70,7 +70,6 @@ regexes = [
     '''(?i)maskSensitiveInfo\(.+?\)''',
     '''(?i)例如\s*"api_key=.*?"''',
     '''\bsb_publishable_[a-zA-Z0-9_-]+\b''',
-    '''MC4CAQAwBQYDK2VwBCIEIKGwIbpF/QyjrXzc8FBbw/oB5szFDqGQVkLLSFbqB2Cc''',
 ]
 
 # ==============================================================================
