@@ -353,10 +353,13 @@ export class ModelCapabilityAdapter extends EventEmitter implements IModelCapabi
     if (modelId.includes('@')) return modelId
     const raw = engineBridgeService.getSnapshot().raw as Record<string, unknown> | undefined
     const slots = [raw?.active_language_model, raw?.active_embedding_model]
+    // 目录解析器用小写匹配槽位但返回原始大小写 id（见 EngineModelCatalogResolver.matchSlotToCatalog），
+    // 故此处必须大小写不敏感比较，否则 source 补齐静默失效、退化为双源取第一个。
+    const normalizedTarget = modelId.toLowerCase()
     for (const slot of slots) {
       if (typeof slot !== 'string') continue
       const atIndex = slot.lastIndexOf('@')
-      if (atIndex > 0 && slot.slice(0, atIndex) === modelId) return slot
+      if (atIndex > 0 && slot.slice(0, atIndex).toLowerCase() === normalizedTarget) return slot
     }
     return modelId
   }
