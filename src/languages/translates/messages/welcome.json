@@ -1228,6 +1228,19 @@
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(17528-17556)"],
     "$id": 31785
   },
+  "还没有安装包？前往官网下载页面获取离线总包：": {
+    "en-US": "Don't have an installation package? Go to the official download page to get the offline bundle:",
+    "es-ES": "¿No tienes un paquete de instalación? Ve a la página de descarga oficial para obtener el paquete sin conexión:",
+    "ar-EG": " ليس لديك حزمة تثبيت؟ انتقل إلى صفحة التنزيل الرسمية للحصول على الحزمة دون اتصال:",
+    "pt-PT": "Não tem um pacote de instalação? Vá à página de download oficial para obter o pacote offline:",
+    "ru-RU": "У вас нет установочного пакета? Перейдите на официальную страницу загрузки, чтобы получить автономный пакет:",
+    "ja-JP": "インストール パッケージをお持ちでない場合は、公式ダウンロード ページにアクセスしてオフライン バンドルを入手してください:",
+    "de-DE": "Sie haben noch kein Installationspaket? Rufen Sie die offizielle Download-Seite auf, um das Offline-Paket zu erhalten:",
+    "fr-FR": "Vous n'avez pas de package d'installation ? Rendez-vous sur la page de téléchargement officielle pour obtenir le bundle hors ligne :",
+    "ko-KR": "설치 패키지가 없으신가요? 공식 다운로드 페이지에서 오프라인 패키지를 받으세요:",
+    "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx"],
+    "$id": 41142
+  },
   "自检中": {
     "en-US": "Self-checking",
     "es-ES": "Autocomprobación",
