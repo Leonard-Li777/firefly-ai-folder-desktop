@@ -9,7 +9,7 @@
     "de-DE": "Firefly Core Smart Folder muss auf Ihren Ordner \"Downloads\" zugreifen, um Dateien zu organisieren und abzurufen.",
     "fr-FR": "Firefly Core Smart Folder doit accéder à votre dossier \"Téléchargements\" pour organiser et récupérer les fichiers.",
     "ko-KR": "반딧불 코어 스마트 폴더는\"다운로드\"폴더에 액세스하여 파일을 구성하고 검색해야합니다.",
-    "$files": ["src/electron/constants/mac-permissions.ts(434-467)"],
+    "$files": ["src/electron/constants/mac-permissions.ts(447-480)"],
     "$id": 21849
   },
   "萤核智能文件夹需要访问您的“桌面”文件夹以整理和检索文件。": {
@@ -22,7 +22,7 @@
     "de-DE": "Firefly Core Smart Folders benötigt Zugriff auf Ihren \"Desktop\" -Ordner, um Dateien zu organisieren und abzurufen.",
     "fr-FR": "Firefly Core Smart Folders nécessite l'accès à votre dossier \"Bureau\" pour organiser et récupérer les fichiers.",
     "ko-KR": "반딧불 코어 스마트 폴더는 파일을 구성하고 검색 할\"바탕 화면\"폴더에 액세스해야합니다.",
-    "$files": ["src/electron/constants/mac-permissions.ts(507-540)"],
+    "$files": ["src/electron/constants/mac-permissions.ts(521-554)"],
     "$id": 21850
   },
   "萤核智能文件夹需要访问您的“文稿”文件夹以整理和检索文件。": {
@@ -35,7 +35,7 @@
     "de-DE": "Firefly Core Smart Folders benötigt Zugriff auf Ihren Ordner \"Dokumente\", um Dateien zu organisieren und abzurufen.",
     "fr-FR": "Firefly Core Smart Folders nécessite l'accès à votre dossier \"Documents\" pour organiser et récupérer les fichiers.",
     "ko-KR": "반딧불 코어 스마트 폴더는 파일을 구성하고 검색하기 위해\"문서\"폴더에 액세스해야합니다.",
-    "$files": ["src/electron/constants/mac-permissions.ts(582-615)"],
+    "$files": ["src/electron/constants/mac-permissions.ts(597-630)"],
     "$id": 21851
   },
   "萤核智能文件夹需要访问外接存储设备以整理和检索文件。": {
@@ -48,7 +48,7 @@
     "de-DE": "Firefly Core Smart Folders benötigt Zugriff auf externe Speichergeräte, um Dateien zu organisieren und abzurufen.",
     "fr-FR": "Les dossiers intelligents Firefly Core nécessitent l'accès à des périphériques de stockage externes pour organiser et récupérer des fichiers.",
     "ko-KR": "반딧불 코어 스마트 폴더는 파일을 구성하고 검색 할 외부 저장 장치에 액세스해야합니다.",
-    "$files": ["src/electron/constants/mac-permissions.ts(658-688)"],
+    "$files": ["src/electron/constants/mac-permissions.ts(674-704)"],
     "$id": 21852
   },
   "萤核智能文件夹需要访问网络共享卷以整理和检索文件。": {
@@ -61,7 +61,7 @@
     "de-DE": "Firefly Core Smart Folders benötigt Zugriff auf freigegebene Netzwerkvolumes, um Dateien zu organisieren und abzurufen.",
     "fr-FR": "Les dossiers intelligents Firefly Core nécessitent un accès aux volumes partagés du réseau pour organiser et récupérer les fichiers.",
     "ko-KR": "반딧불 코어 스마트 폴더는 파일을 구성하고 검색하기 위해 네트워크 공유 볼륨에 액세스해야합니다.",
-    "$files": ["src/electron/constants/mac-permissions.ts(729-758)"],
+    "$files": ["src/electron/constants/mac-permissions.ts(746-775)"],
     "$id": 21853
   },
   "接口不存在": {
@@ -256,6 +256,19 @@
     "$files": ["src/renderer/utils/enqueue-notifier.ts(1668-1693)"],
     "$id": 22919
   },
+  "Firefly 官方": {
+    "en-US": "Firefly official",
+    "es-ES": "Oficial de luciérnaga",
+    "ar-EG": "مسؤول اليراع",
+    "pt-PT": "Oficial do vaga-lume",
+    "ru-RU": "Официальный представитель Firefly",
+    "ja-JP": "ホタル公式",
+    "de-DE": "Firefly-Beamter",
+    "fr-FR": "Officiel de luciole",
+    "ko-KR": "반딧불 공식",
+    "$files": ["src/electron/runtime-services/database/database.ts(29574-29588)"],
+    "$id": 22920
+  },
   "通用文件收纳与分类体系": {
     "en-US": "Universal document storage and classification system",
     "es-ES": "Sistema universal de almacenamiento y clasificación de documentos.",
@@ -425,19 +438,6 @@
     "$files": ["src/electron/runtime-services/config/config-db-manager.ts(36077-36085)"],
     "$id": 31893
   },
-  "Firefly 官方": {
-    "en-US": "Firefly official",
-    "es-ES": "Oficial de luciérnaga",
-    "ar-EG": "مسؤول اليراع",
-    "pt-PT": "Oficial do vaga-lume",
-    "ru-RU": "Официальный представитель Firefly",
-    "ja-JP": "ホタル公式",
-    "de-DE": "Firefly-Beamter",
-    "fr-FR": "Officiel de luciole",
-    "ko-KR": "반딧불 공식",
-    "$files": ["src/electron/runtime-services/database/database.ts(29574-29588)"],
-    "$id": 22920
-  },
   "正在处理中，请等待当前任务完成": {
     "en-US": "Processing, please wait for the current task to be completed",
     "es-ES": "Procesando, espere a que se complete la tarea actual",
@@ -479,6 +479,19 @@
       "src/electron/runtime-services/user-tier/user-tier-service.ts(17963-17973)"
     ],
     "$id": 7663
+  },
+  "该目录已创建为{typeName}": {
+    "en-US": "This directory has been created as {typeName}",
+    "es-ES": "El directorio se ha creado como {typeName}",
+    "ar-EG": "تم إنشاء هذا المجلد كـ{typeName}",
+    "pt-PT": "O diretório foi criado como {typeName}",
+    "ru-RU": "Каталог создан как {typeName}",
+    "ja-JP": "このディレクトリは{typeName}として作成されました",
+    "de-DE": "Dieses Verzeichnis wurde als {typeName} erstellt",
+    "fr-FR": "Ce répertoire a été créé en tant que {typeName}",
+    "ko-KR": "해당 디렉토리가 {typeName}(으)로 생성되었습니다",
+    "$files": ["src/electron/runtime-services/database/dao/workspace-dao.ts(8131-8152)"],
+    "$id": 8124
   },
   "无法自动初始化数据库：尚未指定语言": {
     "en-US": "Unable to auto-initialize database: No language has been specified",
@@ -834,7 +847,9 @@
     "de-DE": "Alle KI-Analysedaten wurden zurückgesetzt",
     "fr-FR": "Toutes les données d'analyse de l'IA ont été réinitialisées",
     "ko-KR": "모든 AI 분석 데이터가 재설정되었습니다.",
-    "$files": ["src/electron/runtime-services/database/database-service/query-proxy.ts(40409-40424)"],
+    "$files": [
+      "src/electron/runtime-services/database/database-service/query-proxy.ts(40409-40424)"
+    ],
     "$id": 7659
   },
   "重置所有AI分析数据失败": {
@@ -847,21 +862,10 @@
     "de-DE": "Alle KI-Analysedaten konnten nicht zurückgesetzt werden",
     "fr-FR": "Échec de la réinitialisation de toutes les données d'analyse IA",
     "ko-KR": "모든 AI 분석 데이터를 재설정하지 못했습니다.",
-    "$files": ["src/electron/runtime-services/database/database-service/query-proxy.ts(40498-40514)"],
+    "$files": [
+      "src/electron/runtime-services/database/database-service/query-proxy.ts(40498-40514)"
+    ],
     "$id": 7660
-  },
-  "该目录已创建为{typeName}": {
-    "en-US": "This directory has been created as {typeName}",
-    "es-ES": "El directorio se ha creado como {typeName}",
-    "ar-EG": "تم إنشاء هذا المجلد كـ{typeName}",
-    "pt-PT": "O diretório foi criado como {typeName}",
-    "ru-RU": "Каталог создан как {typeName}",
-    "ja-JP": "このディレクトリは{typeName}として作成されました",
-    "de-DE": "Dieses Verzeichnis wurde als {typeName} erstellt",
-    "fr-FR": "Ce répertoire a été créé en tant que {typeName}",
-    "ko-KR": "해당 디렉토리가 {typeName}(으)로 생성되었습니다",
-    "$files": ["src/electron/runtime-services/database/dao/workspace-dao.ts(7916-7937)"],
-    "$id": 8124
   },
   "文件路径记录不存在": {
     "en-US": "File path record does not exist",
