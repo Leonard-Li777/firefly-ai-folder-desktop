@@ -245,9 +245,10 @@ export class ModelCapabilityAdapter extends EventEmitter implements IModelCapabi
         modelConfig?.mmprojPath ||
         mmprojFile?.name
       const baseModelId = modelId.split(/[/\\]/).pop() || modelId
-      const isKnownVisionModel = /minicpm-v|qwen.*vl|llava|internvl|cogvlm|glm-4v|vision|omni/i.test(
-        `${baseModelId} ${modelName}`
-      )
+      const isKnownVisionModel =
+        /minicpm-v|qwen.*vl|llava|internvl|cogvlm|glm-4v|vision|omni/i.test(
+          `${baseModelId} ${modelName}`
+        )
       const isMultiModal = isKnownVisionModel || modelConfig?.isMultiModal === true || !!mmprojPath
       const serviceConfig = {
         mode: 'local' as const,
@@ -330,12 +331,34 @@ export class ModelCapabilityAdapter extends EventEmitter implements IModelCapabi
   private findLocalModelConfig(modelId: string): any | undefined {
     if (!modelId) return undefined
     unifiedModelManager.ensureLoaded()
+    // 引擎槽位契约为 `<id>@<source>`；getModelById 已支持解析后缀并按 id+source 精确匹配。
+    // 严禁无条件 `split('@')[0]` 丢弃 source —— 同 id 双源（huggingface/modelscope）配置
+    // 会被误取第一个，触发 "仅返回第一个匹配" 告警且可能命中错误来源的物理路径。
     const cleanId = modelId.split('@')[0]
-    const direct = (unifiedModelManager.getModelById(cleanId) ||
+    const sourceQualifiedId = this.resolveSourceQualifiedId(modelId)
+    const direct = (unifiedModelManager.getModelById(sourceQualifiedId) ||
       unifiedModelManager.getModelById(modelId) ||
       unifiedModelManager.getAllModels().find(m => m.name === cleanId || m.name === modelId)) as any
     if (direct) return direct
     return this.findLocalModelConfigByPathLike(modelId)
+  }
+
+  /**
+   * 为「不含 source 后缀」的干净 id 补齐引擎当前激活槽位的 `<id>@<source>`。
+   * 引擎状态快照的 model/modelName 由目录解析器剥掉了 source，但 raw 槽位字段
+   * （active_language_model / active_embedding_model）保留完整契约值，是 source 的权威来源。
+   * 入参已带 @source、或槽位为原始物理路径（无 @）时保持原样，交由上层回退逻辑处理。
+   */
+  private resolveSourceQualifiedId(modelId: string): string {
+    if (modelId.includes('@')) return modelId
+    const raw = engineBridgeService.getSnapshot().raw as Record<string, unknown> | undefined
+    const slots = [raw?.active_language_model, raw?.active_embedding_model]
+    for (const slot of slots) {
+      if (typeof slot !== 'string') continue
+      const atIndex = slot.lastIndexOf('@')
+      if (atIndex > 0 && slot.slice(0, atIndex) === modelId) return slot
+    }
+    return modelId
   }
 
   /**
@@ -379,7 +402,10 @@ export class ModelCapabilityAdapter extends EventEmitter implements IModelCapabi
     if (models.length === 0) return undefined
 
     const normalized = identifier.replace(/\\/g, '/').toLowerCase()
-    const repoSegment = (id: string): string => String(id || '').split(':')[0].toLowerCase()
+    const repoSegment = (id: string): string =>
+      String(id || '')
+        .split(':')[0]
+        .toLowerCase()
     const canonical = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]/g, '')
 
     // 1) id 的 owner/repo 段整体出现于路径中（取最长命中，避免短 repo 抢先匹配）
@@ -427,8 +453,8 @@ export class ModelCapabilityAdapter extends EventEmitter implements IModelCapabi
       const snapshot = engineBridgeService.getSnapshot()
       const currentModelId = modelId || snapshot.model || ''
       const currentModelName = modelId
-        ? (this.resolveLocalModelConfig(modelId)?.name || '')
-        : (snapshot.modelName || '')
+        ? this.resolveLocalModelConfig(modelId)?.name || ''
+        : snapshot.modelName || ''
       if (!currentModelId && !currentModelName) return false
 
       // 视觉强特征保底判定（如 MiniCPM-V, Qwen-VL, LLaVA, InternVL, CogVLM, GLM-4V, Vision, Omni 等）
@@ -459,7 +485,9 @@ export class ModelCapabilityAdapter extends EventEmitter implements IModelCapabi
         isCategory(filename, FileCategory.IMAGE) ||
         isCategory(fileType, FileCategory.IMAGE)
 
-      const isDecodable = isImage ? (fileType === 'image' || isDecodableImage(filename) || isDecodableImage(fileType)) : false
+      const isDecodable = isImage
+        ? fileType === 'image' || isDecodableImage(filename) || isDecodableImage(fileType)
+        : false
 
       const isAudio =
         fileType === 'audio' ||
@@ -769,11 +797,11 @@ export class ModelCapabilityAdapter extends EventEmitter implements IModelCapabi
       aiServiceMode === 'cpu'
         ? 'pocket-cpu'
         : aiServiceMode === 'cloud'
-        ? (ConfigOrchestrator.getInstance().getValue<string>(
-            'AI_CLOUD_SELECTED_MODEL_ID'
-          ) as string)
-        : // PRD-0044：本地模型身份真相 = 萤核AI引擎桥接快照
-          engineBridgeService.getSnapshot().model || ''
+          ? (ConfigOrchestrator.getInstance().getValue<string>(
+              'AI_CLOUD_SELECTED_MODEL_ID'
+            ) as string)
+          : // PRD-0044：本地模型身份真相 = 萤核AI引擎桥接快照
+            engineBridgeService.getSnapshot().model || ''
 
     if (!modelId) {
       return {
@@ -1120,11 +1148,11 @@ export class ModelCapabilityAdapter extends EventEmitter implements IModelCapabi
       aiServiceMode === 'cpu'
         ? 'pocket-cpu'
         : aiServiceMode === 'cloud'
-        ? (ConfigOrchestrator.getInstance().getValue<string>(
-            'AI_CLOUD_SELECTED_MODEL_ID'
-          ) as string)
-        : // PRD-0044：本地模型身份真相 = 萤核AI引擎桥接快照
-          engineBridgeService.getSnapshot().model || ''
+          ? (ConfigOrchestrator.getInstance().getValue<string>(
+              'AI_CLOUD_SELECTED_MODEL_ID'
+            ) as string)
+          : // PRD-0044：本地模型身份真相 = 萤核AI引擎桥接快照
+            engineBridgeService.getSnapshot().model || ''
 
     return `${modelId}_${context.filePath}_${context.fileSize}_${context.modifiedAt?.getTime() || 0}`
   }
