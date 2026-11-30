@@ -34,11 +34,6 @@ on:
         required: false
         type: boolean
         default: true
-      download_latest_llama:
-        description: '是否重新下载并更新最新的 llama.cpp 核心依赖包 (默认为 true)'
-        required: false
-        type: boolean
-        default: true
       linux_runner:
         description: '选择 Linux x64 构建的运行 Runner 环境 (默认 ubuntu-latest)'
         required: false
@@ -380,44 +375,14 @@ jobs:
           echo "📄 Showing filtered .env contents:"
           grep -E "VITE_POSTHOG_HOST|SUPABASE_URL" .env || true
 
-      - name: Cache/Restore preset resources (llama.cpp)
+      - name: Cache/Restore preset resources
         id: cache-presets
         uses: actions/cache@v4
         with:
           path: build/presetResources
-          key: llama-presets-darwin-${{ matrix.arch }}-v3-${{ hashFiles('build/extraResources/configs/preset-resources.lock.json', 'pro/extraResources/configs/preset-resources.lock.json') }}
+          key: desktop-presets-darwin-${{ matrix.arch }}-v4-${{ hashFiles('build/extraResources/configs/preset-resources.lock.json') }}
           restore-keys: |
-            llama-presets-darwin-${{ matrix.arch }}-v3-
-
-      # V4 架构不再内置 llama.cpp（由 firefly-ai-engine 在线按需管理）
-
-      - name: Fetch published chinese-clip package (consume only, fail-closed)
-        shell: bash
-        run: |
-          # chinese-clip 属 L 轨（文本塔 + gemma 四件套无下载链路，只有本地烘得出来）。
-          # CI 不得重建：本步按 build/extraResources/configs/resources.bom.json 声明的
-          # name/sha256/size 取**已发布**包并逐字校验，缺失或摘要不符即失败退出。
-          # 严禁给本步加 `|| true` —— 那会把「取到旧代资产」伪装成「构建成功」。
-          echo "📦 拉取已发布的 chinese-clip 明文包（不允许本地重建）..."
-          node pro/scripts/run.js fetch-clip-resources.js
-        env:
-          GH_TOKEN: ${{ secrets.UNISOURCE_RELEASE_TOKEN || secrets.PRO_SUBMODULE_TOKEN || secrets.PRIVATE_MONOREPO_PAT || secrets.PAT || secrets.GH_PAT || secrets.GITHUB_TOKEN }}
-
-      - name: Prepare public multimodal resources (monorepo-only, best-effort)
-        shell: bash
-        run: |
-          echo "📦 检查并准备公开多模态预置资源..."
-          # 公开模型（mobile-clip / nsfw-tiny / sensevoice-small / audio-cpp）可公开下载，
-          # 但产包脚本只存在于 monorepo 根 scripts/，desktop 仓库 checkout 内没有它。
-          # 因此这里显式判存在再执行，不做 `|| true` 静默掩蔽。
-          if [[ -f scripts/download-multimodal-resources.js ]]; then
-            node scripts/download-multimodal-resources.js --resource mobile-clip,nsfw-tiny,sensevoice-small,audio-cpp
-          else
-            echo "ℹ️ 本 checkout 不含 monorepo 的 scripts/：公开模型资源由 actions/cache 提供。"
-            echo "   冷缓存场景请在 monorepo 执行 pnpm download:multimodal 后发布，再重跑发布流水线。"
-          fi
-        env:
-          GH_TOKEN: ${{ secrets.UNISOURCE_RELEASE_TOKEN || secrets.PRO_SUBMODULE_TOKEN || secrets.PRIVATE_MONOREPO_PAT || secrets.PAT || secrets.GH_PAT || secrets.GITHUB_TOKEN }}
+            desktop-presets-darwin-${{ matrix.arch }}-v4-
 
       - name: Checkout firefly-resources (for product-assembler)
         shell: bash
@@ -427,18 +392,32 @@ jobs:
             git clone --depth 1 --branch release https://github.com/Leonard-Li777/firefly-resources.git ../firefly-resources
           fi
 
+      - name: Fetch workspace-built resources (semantic.pack & tags_text_embeddings.bin)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.PRO_SUBMODULE_TOKEN || secrets.GH_PAT }}
+        run: |
+          mkdir -p build/extraResources/semantic build/extraResources/models
+          gh release download ci-resources \
+            --repo "Leonard-Li777/firefly-ai-folder" \
+            --pattern "semantic.pack" \
+            --dir build/extraResources/semantic \
+            --clobber
+          gh release download ci-resources \
+            --repo "Leonard-Li777/firefly-ai-folder" \
+            --pattern "tags_text_embeddings.bin" \
+            --dir build/extraResources/models \
+            --clobber
+          ls -lh build/extraResources/semantic/semantic.pack build/extraResources/models/tags_text_embeddings.bin
+
       - name: Setup Resources (Basic)
         shell: bash
         run: |
-          echo "🔍 [CI 诊断 - macOS] 执行 setup-resources 前的 build/presetResources/llama.cpp:"
-          ls -la build/presetResources/llama.cpp || true
           pnpm run setup-resources
           echo "🔍 [CI 诊断 - macOS] 执行 setup-resources 后的 build/extraResources/bin:"
           ls -la build/extraResources/bin || true
         env:
-          AI_ENGINE: llama.cpp
           BUILD_ARCH: ${{ matrix.arch }}
-          FORCE_UPDATE_LLAMACPP: ${{ github.event.inputs.download_latest_llama || 'true' }}
           GH_TOKEN: ${{ secrets.UNISOURCE_RELEASE_TOKEN || secrets.PRO_SUBMODULE_TOKEN || secrets.PRIVATE_MONOREPO_PAT || secrets.PAT || secrets.GH_PAT || secrets.GITHUB_TOKEN }}
 
       - name: Verify extraResources (不多不少门禁)
@@ -736,44 +715,14 @@ jobs:
           echo "📄 Showing filtered .env contents:"
           grep -E "VITE_POSTHOG_HOST|SUPABASE_URL" .env || true
 
-      - name: Cache/Restore preset resources (llama.cpp)
+      - name: Cache/Restore preset resources
         id: cache-presets
         uses: actions/cache@v4
         with:
           path: build/presetResources
-          key: llama-presets-windows-v3-${{ hashFiles('build/extraResources/configs/preset-resources.lock.json', 'pro/extraResources/configs/preset-resources.lock.json') }}
+          key: desktop-presets-windows-v4-${{ hashFiles('build/extraResources/configs/preset-resources.lock.json') }}
           restore-keys: |
-            llama-presets-windows-v3-
-
-      # V4 架构不再内置 llama.cpp（由 firefly-ai-engine 在线按需管理）
-
-      - name: Fetch published chinese-clip package (consume only, fail-closed)
-        shell: bash
-        run: |
-          # chinese-clip 属 L 轨（文本塔 + gemma 四件套无下载链路，只有本地烘得出来）。
-          # CI 不得重建：本步按 build/extraResources/configs/resources.bom.json 声明的
-          # name/sha256/size 取**已发布**包并逐字校验，缺失或摘要不符即失败退出。
-          # 严禁给本步加 `|| true` —— 那会把「取到旧代资产」伪装成「构建成功」。
-          echo "📦 拉取已发布的 chinese-clip 明文包（不允许本地重建）..."
-          node pro/scripts/run.js fetch-clip-resources.js
-        env:
-          GH_TOKEN: ${{ secrets.UNISOURCE_RELEASE_TOKEN || secrets.PRO_SUBMODULE_TOKEN || secrets.PRIVATE_MONOREPO_PAT || secrets.PAT || secrets.GH_PAT || secrets.GITHUB_TOKEN }}
-
-      - name: Prepare public multimodal resources (monorepo-only, best-effort)
-        shell: bash
-        run: |
-          echo "📦 检查并准备公开多模态预置资源..."
-          # 公开模型（mobile-clip / nsfw-tiny / sensevoice-small / audio-cpp）可公开下载，
-          # 但产包脚本只存在于 monorepo 根 scripts/，desktop 仓库 checkout 内没有它。
-          # 因此这里显式判存在再执行，不做 `|| true` 静默掩蔽。
-          if [[ -f scripts/download-multimodal-resources.js ]]; then
-            node scripts/download-multimodal-resources.js --resource mobile-clip,nsfw-tiny,sensevoice-small,audio-cpp
-          else
-            echo "ℹ️ 本 checkout 不含 monorepo 的 scripts/：公开模型资源由 actions/cache 提供。"
-            echo "   冷缓存场景请在 monorepo 执行 pnpm download:multimodal 后发布，再重跑发布流水线。"
-          fi
-        env:
-          GH_TOKEN: ${{ secrets.UNISOURCE_RELEASE_TOKEN || secrets.PRO_SUBMODULE_TOKEN || secrets.PRIVATE_MONOREPO_PAT || secrets.PAT || secrets.GH_PAT || secrets.GITHUB_TOKEN }}
+            desktop-presets-windows-v4-
 
       - name: Checkout firefly-resources (for product-assembler)
         shell: bash
@@ -783,17 +732,31 @@ jobs:
             git clone --depth 1 --branch release https://github.com/Leonard-Li777/firefly-resources.git ../firefly-resources
           fi
 
+      - name: Fetch workspace-built resources (semantic.pack & tags_text_embeddings.bin)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.PRO_SUBMODULE_TOKEN || secrets.GH_PAT }}
+        run: |
+          mkdir -p build/extraResources/semantic build/extraResources/models
+          gh release download ci-resources \
+            --repo "Leonard-Li777/firefly-ai-folder" \
+            --pattern "semantic.pack" \
+            --dir build/extraResources/semantic \
+            --clobber
+          gh release download ci-resources \
+            --repo "Leonard-Li777/firefly-ai-folder" \
+            --pattern "tags_text_embeddings.bin" \
+            --dir build/extraResources/models \
+            --clobber
+          ls -lh build/extraResources/semantic/semantic.pack build/extraResources/models/tags_text_embeddings.bin
+
       - name: Setup Resources (Basic)
         shell: bash
         run: |
-          echo "🔍 [CI 诊断 - Windows] 执行 setup-resources 前的 build/presetResources/llama.cpp:"
-          ls -la build/presetResources/llama.cpp || true
           pnpm run setup-resources
           echo "🔍 [CI 诊断 - Windows] 执行 setup-resources 后的 build/extraResources/bin:"
           ls -la build/extraResources/bin || true
         env:
-          AI_ENGINE: llama.cpp
-          FORCE_UPDATE_LLAMACPP: ${{ github.event.inputs.download_latest_llama || 'true' }}
           GH_TOKEN: ${{ secrets.UNISOURCE_RELEASE_TOKEN || secrets.PRO_SUBMODULE_TOKEN || secrets.PRIVATE_MONOREPO_PAT || secrets.PAT || secrets.GH_PAT || secrets.GITHUB_TOKEN }}
 
       - name: Verify extraResources (不多不少门禁)
@@ -1178,44 +1141,14 @@ jobs:
           echo "📄 Showing filtered .env contents:"
           grep -E "VITE_POSTHOG_HOST|SUPABASE_URL" .env || true
 
-      - name: Cache/Restore preset resources (llama.cpp)
+      - name: Cache/Restore preset resources
         id: cache-presets
         uses: actions/cache@v4
         with:
           path: build/presetResources
-          key: llama-presets-linux-${{ matrix.arch.cache_suffix }}-v3-${{ hashFiles('build/extraResources/configs/preset-resources.lock.json', 'pro/extraResources/configs/preset-resources.lock.json') }}
+          key: desktop-presets-linux-${{ matrix.arch.cache_suffix }}-v4-${{ hashFiles('build/extraResources/configs/preset-resources.lock.json') }}
           restore-keys: |
-            llama-presets-linux-${{ matrix.arch.cache_suffix }}-v3-
-
-      # V4 架构不再内置 llama.cpp（由 firefly-ai-engine 在线按需管理）
-
-      - name: Fetch published chinese-clip package (consume only, fail-closed)
-        shell: bash
-        run: |
-          # chinese-clip 属 L 轨（文本塔 + gemma 四件套无下载链路，只有本地烘得出来）。
-          # CI 不得重建：本步按 build/extraResources/configs/resources.bom.json 声明的
-          # name/sha256/size 取**已发布**包并逐字校验，缺失或摘要不符即失败退出。
-          # 严禁给本步加 `|| true` —— 那会把「取到旧代资产」伪装成「构建成功」。
-          echo "📦 拉取已发布的 chinese-clip 明文包（不允许本地重建）..."
-          node pro/scripts/run.js fetch-clip-resources.js
-        env:
-          GH_TOKEN: ${{ secrets.UNISOURCE_RELEASE_TOKEN || secrets.PRO_SUBMODULE_TOKEN || secrets.PRIVATE_MONOREPO_PAT || secrets.PAT || secrets.GH_PAT || secrets.GITHUB_TOKEN }}
-
-      - name: Prepare public multimodal resources (monorepo-only, best-effort)
-        shell: bash
-        run: |
-          echo "📦 检查并准备公开多模态预置资源..."
-          # 公开模型（mobile-clip / nsfw-tiny / sensevoice-small / audio-cpp）可公开下载，
-          # 但产包脚本只存在于 monorepo 根 scripts/，desktop 仓库 checkout 内没有它。
-          # 因此这里显式判存在再执行，不做 `|| true` 静默掩蔽。
-          if [[ -f scripts/download-multimodal-resources.js ]]; then
-            node scripts/download-multimodal-resources.js --resource mobile-clip,nsfw-tiny,sensevoice-small,audio-cpp
-          else
-            echo "ℹ️ 本 checkout 不含 monorepo 的 scripts/：公开模型资源由 actions/cache 提供。"
-            echo "   冷缓存场景请在 monorepo 执行 pnpm download:multimodal 后发布，再重跑发布流水线。"
-          fi
-        env:
-          GH_TOKEN: ${{ secrets.UNISOURCE_RELEASE_TOKEN || secrets.PRO_SUBMODULE_TOKEN || secrets.PRIVATE_MONOREPO_PAT || secrets.PAT || secrets.GH_PAT || secrets.GITHUB_TOKEN }}
+            desktop-presets-linux-${{ matrix.arch.cache_suffix }}-v4-
 
       - name: Checkout firefly-resources (for product-assembler)
         shell: bash
@@ -1225,17 +1158,31 @@ jobs:
             git clone --depth 1 --branch release https://github.com/Leonard-Li777/firefly-resources.git ../firefly-resources
           fi
 
+      - name: Fetch workspace-built resources (semantic.pack & tags_text_embeddings.bin)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.PRO_SUBMODULE_TOKEN || secrets.GH_PAT }}
+        run: |
+          mkdir -p build/extraResources/semantic build/extraResources/models
+          gh release download ci-resources \
+            --repo "Leonard-Li777/firefly-ai-folder" \
+            --pattern "semantic.pack" \
+            --dir build/extraResources/semantic \
+            --clobber
+          gh release download ci-resources \
+            --repo "Leonard-Li777/firefly-ai-folder" \
+            --pattern "tags_text_embeddings.bin" \
+            --dir build/extraResources/models \
+            --clobber
+          ls -lh build/extraResources/semantic/semantic.pack build/extraResources/models/tags_text_embeddings.bin
+
       - name: Setup Resources (Basic)
         shell: bash
         run: |
-          echo "🔍 [CI 诊断 - Linux] 执行 setup-resources 前的 build/presetResources/llama.cpp:"
-          ls -la build/presetResources/llama.cpp || true
           pnpm run setup-resources
           echo "🔍 [CI 诊断 - Linux] 执行 setup-resources 后的 build/extraResources/bin:"
           ls -la build/extraResources/bin || true
         env:
-          AI_ENGINE: llama.cpp
-          FORCE_UPDATE_LLAMACPP: ${{ github.event.inputs.download_latest_llama || 'true' }}
           GH_TOKEN: ${{ secrets.UNISOURCE_RELEASE_TOKEN || secrets.PRO_SUBMODULE_TOKEN || secrets.PRIVATE_MONOREPO_PAT || secrets.PAT || secrets.GH_PAT || secrets.GITHUB_TOKEN }}
 
       - name: Verify extraResources (不多不少门禁)
