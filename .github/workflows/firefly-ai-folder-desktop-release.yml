@@ -389,23 +389,7 @@ jobs:
           restore-keys: |
             llama-presets-darwin-${{ matrix.arch }}-v3-
 
-      - name: Sync Llama.cpp (Bypassed if cache hit and download_latest_llama is false)
-        shell: bash
-        env:
-          DOWNLOAD_LATEST_LLAMA: ${{ github.event.inputs.download_latest_llama || 'true' }}
-          FORCE_UPDATE: ${{ github.event.inputs.download_latest_llama || 'true' }}
-          GITHUB_TOKEN: ${{ github.token }}
-          BUILD_ARCH: ${{ matrix.arch }}
-        run: |
-          if [[ "${{ steps.cache-presets.outputs.cache-hit }}" != "true" || "$DOWNLOAD_LATEST_LLAMA" == "true" || "${{ github.event_name }}" == "push" ]]; then
-            echo "📥 Syncing llama.cpp engine for ${{ matrix.arch }}..."
-            AI_ENGINE=llama.cpp pnpm run download:llama
-          fi
-          echo "🔍 [CI 诊断 - macOS] build/presetResources 内容:"
-          ls -la build/presetResources || true
-          ls -la build/presetResources/llama.cpp || true
-          echo "🔍 [CI 诊断 - macOS] build/extraResources/configs/preset-resources.lock.json:"
-          cat build/extraResources/configs/preset-resources.lock.json || true
+      # V4 架构不再内置 llama.cpp（由 firefly-ai-engine 在线按需管理）
 
       - name: Fetch published chinese-clip package (consume only, fail-closed)
         shell: bash
@@ -761,22 +745,7 @@ jobs:
           restore-keys: |
             llama-presets-windows-v3-
 
-      - name: Sync Llama.cpp (Bypassed if cache hit and download_latest_llama is false)
-        shell: bash
-        env:
-          DOWNLOAD_LATEST_LLAMA: ${{ github.event.inputs.download_latest_llama || 'true' }}
-          FORCE_UPDATE: ${{ github.event.inputs.download_latest_llama || 'true' }}
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          if [[ "${{ steps.cache-presets.outputs.cache-hit }}" != "true" || "$DOWNLOAD_LATEST_LLAMA" == "true" || "${{ github.event_name }}" == "push" ]]; then
-            echo "📥 Syncing llama.cpp engine..."
-            AI_ENGINE=llama.cpp pnpm run download:llama
-          fi
-          echo "🔍 [CI 诊断 - Windows] build/presetResources 内容:"
-          ls -la build/presetResources || true
-          ls -la build/presetResources/llama.cpp || true
-          echo "🔍 [CI 诊断 - Windows] build/extraResources/configs/preset-resources.lock.json:"
-          cat build/extraResources/configs/preset-resources.lock.json || true
+      # V4 架构不再内置 llama.cpp（由 firefly-ai-engine 在线按需管理）
 
       - name: Fetch published chinese-clip package (consume only, fail-closed)
         shell: bash
@@ -1218,22 +1187,7 @@ jobs:
           restore-keys: |
             llama-presets-linux-${{ matrix.arch.cache_suffix }}-v3-
 
-      - name: Sync Llama.cpp (Bypassed if cache hit and download_latest_llama is false)
-        shell: bash
-        env:
-          DOWNLOAD_LATEST_LLAMA: ${{ github.event.inputs.download_latest_llama || 'true' }}
-          FORCE_UPDATE: ${{ github.event.inputs.download_latest_llama || 'true' }}
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          if [[ "${{ steps.cache-presets.outputs.cache-hit }}" != "true" || "$DOWNLOAD_LATEST_LLAMA" == "true" || "${{ github.event_name }}" == "push" ]]; then
-            echo "📥 Syncing llama.cpp engine..."
-            AI_ENGINE=llama.cpp pnpm run download:llama
-          fi
-          echo "🔍 [CI 诊断 - Linux] build/presetResources 内容:"
-          ls -la build/presetResources || true
-          ls -la build/presetResources/llama.cpp || true
-          echo "🔍 [CI 诊断 - Linux] build/extraResources/configs/preset-resources.lock.json:"
-          cat build/extraResources/configs/preset-resources.lock.json || true
+      # V4 架构不再内置 llama.cpp（由 firefly-ai-engine 在线按需管理）
 
       - name: Fetch published chinese-clip package (consume only, fail-closed)
         shell: bash
