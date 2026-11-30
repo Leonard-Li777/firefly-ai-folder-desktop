@@ -8,6 +8,7 @@ import i18nScope, { t } from '@app/languages'
 import { useVoerkaI18n } from '@voerkai18n/react'
 import { Checkbox } from '../../../ui/checkbox'
 import { Button } from '../../../ui/button'
+import { Slider } from '../../../ui/slider'
 import { VDirTree } from './VDirTree'
 import {
   sanitizeDirectoryName,
@@ -303,28 +304,8 @@ export function DoneView({
   )
 
   const renderRules = () => {
-    // 双滑块自定义样式：appearance-none 移除原生外观后必须显式定义 thumb 与轨道，
-    // 否则亮色模式下浅色面板上仅剩 bg-muted 浅轨，滑块圆点与滑轨均不可辨
-    // （复用全局搜索「匹配度」滑块的成熟 thumb 方案；轨道进度填充走语义 CSS 变量以适配明暗两态）
-    const sliderBaseClass =
-      'w-full h-1.5 rounded-full appearance-none cursor-pointer focus:outline-none'
-    const sliderThumbClass =
-      '[&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow-sm [&::-webkit-slider-thumb]:transition-transform [&::-webkit-slider-thumb]:hover:scale-110 [&::-moz-range-thumb]:w-3.5 [&::-moz-range-thumb]:h-3.5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:shadow-sm'
-    // 焦点环挂在 thumb 伪元素上：input 自身的 inline boxShadow（轨道内描边）优先级
-    // 高于类级 ring，聚焦光环必须落在 thumb 载体才能真实渲染
-    const thumbBorderPrimary =
-      '[&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-primary [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-primary [&:focus-visible::-webkit-slider-thumb]:ring-2 [&:focus-visible::-webkit-slider-thumb]:ring-primary/40 [&:focus-visible::-moz-range-thumb]:ring-2 [&:focus-visible::-moz-range-thumb]:ring-primary/40'
-    const thumbBorderAmber =
-      '[&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-amber-500 [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-amber-500 [&:focus-visible::-webkit-slider-thumb]:ring-2 [&:focus-visible::-webkit-slider-thumb]:ring-amber-500/40 [&:focus-visible::-moz-range-thumb]:ring-2 [&:focus-visible::-moz-range-thumb]:ring-amber-500/40'
-    // 轨道进度填充：已滑过段着主题色，未滑过段用 --border 语义色并附加内描边，
-    // 保证亮/暗两态下滑轨边界始终可见
-    const sliderTrackStyle = (pct: number, fill: string): React.CSSProperties => ({
-      background: `linear-gradient(to right, ${fill} 0%, ${fill} ${pct}%, var(--border) ${pct}%, var(--border) 100%)`,
-      boxShadow: 'inset 0 0 0 1px var(--border)'
-    })
-    const thresholdPct = (((thresholdScore ?? 0.4) - 0.05) / (0.9 - 0.05)) * 100
-    const limitPct = (((maxCandidatesPerFile || 1) - 1) / (5 - 1)) * 100
-
+    // 双滑块样式已收敛至项目级 Slider 原语（ui/slider.tsx 单一事实源）：
+    // thumb 显式定义 + 语义变量进度填充轨道 + 焦点环挂 thumb 伪元素
     return (
       <div className="border-t border-border/80 bg-muted/5 p-4 space-y-4 shrink-0 mt-3 rounded-xl">
         {/* 双滑块控制面板：及格线阈值 y 与多目录归属上限 n；flex-wrap 使空间不足时自动换行（不依赖视口断点） */}
@@ -340,19 +321,17 @@ export function DoneView({
                 {Math.round((thresholdScore ?? 0.4) * 100)}%
               </span>
             </div>
-            <input
-              type="range"
+            <Slider
               min={0.05}
               max={0.9}
               step={0.05}
               value={thresholdScore ?? 0.4}
-              onChange={e => {
-                const val = parseFloat(e.target.value)
+              onChange={val => {
                 setThresholdScore(val)
                 handleReshape(val, maxCandidatesPerFile || 1)
               }}
-              className={`${sliderBaseClass} ${sliderThumbClass} ${thumbBorderPrimary}`}
-              style={sliderTrackStyle(thresholdPct, 'var(--primary)')}
+              trackFill={{ type: 'progress', color: 'var(--primary)' }}
+              accent="primary"
             />
             <p className="text-[10px] text-muted-foreground leading-tight">
               {t('低于目录准入及格线的文件将实时移入【未归类】')}
@@ -370,19 +349,17 @@ export function DoneView({
                 {maxCandidatesPerFile || 1} {t('个目录')}
               </span>
             </div>
-            <input
-              type="range"
+            <Slider
               min={1}
               max={5}
               step={1}
               value={maxCandidatesPerFile || 1}
-              onChange={e => {
-                const val = parseInt(e.target.value, 10)
+              onChange={val => {
                 setMaxCandidatesPerFile(val)
                 handleReshape(thresholdScore ?? 0.4, val)
               }}
-              className={`${sliderBaseClass} ${sliderThumbClass} ${thumbBorderAmber}`}
-              style={sliderTrackStyle(limitPct, '#f59e0b')}
+              trackFill={{ type: 'progress', color: '#f59e0b' }}
+              accent="amber"
             />
             <p className="text-[10px] text-muted-foreground leading-tight">
               {t('同一文件语义同时契合多目录时允许展示的最大目录数量')}
