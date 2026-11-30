@@ -24,7 +24,7 @@ import { Card } from '../../ui/card'
 import { Switch } from '../../ui/switch'
 import { Label } from '../../ui/label'
 import { TriStateFieldFeedback } from './TriStateFieldFeedback'
-import { TriStateCustomFieldsTable, type TriStateCustomFieldRow } from './TriStateCustomFieldsTable'
+import { useAuditFieldHighlight } from './workspace-audit-helpers'
 import {
   BaseAIConfig,
   WorkspaceDirectory,
@@ -81,8 +81,11 @@ export const BasicAIEngineTab: React.FC<BasicAIEngineTabProps> = ({
   resolvedFields,
   hasBoundWorkflow = false,
   onFixAction,
-  onNavigateTab
+  onNavigateTab,
+  highlightedFieldKey,
+  highlightSeq
 }) => {
+  const containerRef = useRef<HTMLDivElement>(null)
   const config = useSettingsStore(s => s.config)
   const getConfigValue = useSettingsStore(s => s.getConfigValue)
   const isDev = Boolean(
@@ -409,8 +412,25 @@ export const BasicAIEngineTab: React.FC<BasicAIEngineTabProps> = ({
     [restoreField]
   )
 
+  // 配置审计跳转到高级视频参数时，自动展开高级面板确保目标控件挂载后再滚动高亮
+  useEffect(() => {
+    if (!isActive || !highlightedFieldKey) return
+    const PRO_PANEL_KEYS = new Set([
+      'videoQuotaMax',
+      'videoCutSensitivity',
+      'videoSoftTokenBudget',
+      'videoAsrDurationSec',
+      'audioAnalysisDurationSec'
+    ])
+    if (PRO_PANEL_KEYS.has(highlightedFieldKey)) {
+      setIsProPanelOpen(true)
+    }
+  }, [isActive, highlightedFieldKey, highlightSeq])
+
+  useAuditFieldHighlight(containerRef, highlightedFieldKey, highlightSeq, isActive)
+
   return (
-    <div className="p-6 space-y-6 max-w-4xl mx-auto overflow-y-auto max-h-full">
+    <div ref={containerRef} className="w-full p-6 space-y-6 overflow-y-auto max-h-full">
       {/* 头部标题与场景概览 */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border/60">
         <div>
@@ -457,41 +477,16 @@ export const BasicAIEngineTab: React.FC<BasicAIEngineTabProps> = ({
               <span>
                 {parsedConfig.status === 'ready' && parsedConfig.workflowId
                   ? t('恢复工作流默认')
-                  : t('恢复全局默认')}
+                  : t('跟随全局设置')}
               </span>
             </Button>
           )}
         </div>
       </div>
 
-      {/* SLICE-08 + v1.5：本 Tab 专管 AI 参数的三态反馈
-          - 用户自定义 && 正常生效项 → 设置值四态表格（逐行标明参数项 + 全局默认/工作流默认/用户自定义值/最终结算值对照）
-          - 环境降级 / 级联关闭等态 → 保持 TriStateFieldFeedback 单项反馈 */}
+      {/* SLICE-08：本 Tab 专管 AI 参数的降级态异常提醒（四态总览表已统一收归至「配置审计」Tab） */}
       {resolvedFields && (
         <div className="space-y-1.5">
-          <TriStateCustomFieldsTable
-            rows={BASIC_AI_KEYS.reduce<TriStateCustomFieldRow[]>((acc, fieldKey) => {
-              const field = resolvedFields[fieldKey]
-              if (!field || !field.visible) return acc
-              if (field.origin !== 'user_custom' || field.applicability !== 'active') return acc
-              acc.push({
-                key: String(fieldKey),
-                label: getBasicAiFieldLabel(fieldKey),
-                globalDefaultText: formatTriStateCellValue(
-                  fieldKey,
-                  DEFAULT_UNBOUND_AI_CONFIG[fieldKey]
-                ),
-                workflowDefaultText: hasBoundWorkflow
-                  ? formatTriStateCellValue(fieldKey, baseDerived[fieldKey])
-                  : undefined,
-                customText: formatTriStateCellValue(fieldKey, field.desiredValue),
-                finalText: formatTriStateCellValue(fieldKey, field.effectiveValue)
-              })
-              return acc
-            }, [])}
-            hasBoundWorkflow={hasBoundWorkflow}
-            onRestore={fieldKey => void handleRestoreSingleField(fieldKey as keyof BaseAIConfig)}
-          />
           {BASIC_AI_KEYS.map(fieldKey => {
             const field = resolvedFields[fieldKey]
             if (!field || !field.visible) return null
@@ -516,7 +511,7 @@ export const BasicAIEngineTab: React.FC<BasicAIEngineTabProps> = ({
       )}
 
       {/* 1. 选择分析模式 */}
-      <Card className="p-5">
+      <Card className="p-5" data-audit-field="analysisMode">
         <div className="space-y-4">
           <div className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -896,7 +891,7 @@ export const BasicAIEngineTab: React.FC<BasicAIEngineTabProps> = ({
                       className="text-xs text-muted-foreground hover:text-primary hover:underline flex items-center gap-1 cursor-pointer transition-colors"
                     >
                       <RotateCcw className="h-3 w-3" />
-                      <span>{hasBoundWorkflow ? t('恢复工作流默认') : t('恢复全局默认')}</span>
+                      <span>{hasBoundWorkflow ? t('恢复工作流默认') : t('跟随全局设置')}</span>
                     </button>
                   )}
                   {/* 显眼的展开/收起药丸胶囊 */}
@@ -921,7 +916,7 @@ export const BasicAIEngineTab: React.FC<BasicAIEngineTabProps> = ({
               {isProPanelOpen && (
                 <div className="p-4 space-y-4 border-t border-border/40">
                   {/* 单视频最大抓图数量 */}
-                  <div className="space-y-1.5">
+                  <div className="space-y-1.5" data-audit-field="videoQuotaMax">
                     <div className="flex items-center justify-between text-xs">
                       <Label className="font-semibold text-foreground">
                         {t('单视频最大抓图数量')}
@@ -953,7 +948,10 @@ export const BasicAIEngineTab: React.FC<BasicAIEngineTabProps> = ({
                   </div>
 
                   {/* 镜头切换敏锐度 */}
-                  <div className="space-y-1.5 pt-2 border-t border-border/30">
+                  <div
+                    className="space-y-1.5 pt-2 border-t border-border/30"
+                    data-audit-field="videoCutSensitivity"
+                  >
                     <div className="flex items-center justify-between">
                       <Label className="text-xs font-semibold text-foreground">
                         {t('镜头切换捕捉敏锐度')}
@@ -997,7 +995,10 @@ export const BasicAIEngineTab: React.FC<BasicAIEngineTabProps> = ({
                   </div>
 
                   {/* 画面识别精细度 */}
-                  <div className="space-y-1.5 pt-2 border-t border-border/30">
+                  <div
+                    className="space-y-1.5 pt-2 border-t border-border/30"
+                    data-audit-field="videoSoftTokenBudget"
+                  >
                     <div className="flex items-center justify-between">
                       <Label className="text-xs font-semibold text-foreground">
                         {t('画面识别精细度')}
@@ -1075,23 +1076,27 @@ export const BasicAIEngineTab: React.FC<BasicAIEngineTabProps> = ({
                       )
                     })()}
                     <div className={cn('space-y-4', isAsrCascadedOff && 'opacity-50')}>
-                      <AsrDurationCapSlider
-                        testIdPrefix="video-asr-cap"
-                        mode="video_asr"
-                        title={t('视频伴音台词识别上限')}
-                        value={videoAsrCap}
-                        zeroHintText={t('不提取台词')}
-                        onChange={handleVideoAsrDurationChange}
-                      />
-                      <AsrDurationCapSlider
-                        testIdPrefix="audio-analysis-cap"
-                        mode="audio_asr"
-                        title={t('纯音频听写时长上限')}
-                        value={audioAnalysisCap}
-                        zeroHintText={t('不听写')}
-                        onChange={handleAudioAnalysisDurationChange}
-                        className="pt-3 border-t border-border/30"
-                      />
+                      <div data-audit-field="videoAsrDurationSec">
+                        <AsrDurationCapSlider
+                          testIdPrefix="video-asr-cap"
+                          mode="video_asr"
+                          title={t('视频伴音台词识别上限')}
+                          value={videoAsrCap}
+                          zeroHintText={t('不提取台词')}
+                          onChange={handleVideoAsrDurationChange}
+                        />
+                      </div>
+                      <div data-audit-field="audioAnalysisDurationSec">
+                        <AsrDurationCapSlider
+                          testIdPrefix="audio-analysis-cap"
+                          mode="audio_asr"
+                          title={t('纯音频听写时长上限')}
+                          value={audioAnalysisCap}
+                          zeroHintText={t('不听写')}
+                          onChange={handleAudioAnalysisDurationChange}
+                          className="pt-3 border-t border-border/30"
+                        />
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -1099,22 +1104,24 @@ export const BasicAIEngineTab: React.FC<BasicAIEngineTabProps> = ({
             </div>
 
             {/* 实时整理分析耗时预估图形化卡片与每个视频分析时长上限（独立隔离子组件，拖拽 60fps 丝滑且防抖提交） */}
-            <VideoAnalysisEstimateCard
-              videoQuotaMax={videoQuotaMax}
-              localVideoSoftTokenBudget={localVideoSoftTokenBudget}
-              videoAsrCap={videoAsrCap}
-              hasGpuPower={hasGpuPower}
-              videoAnalyzeDurationSec={videoAnalyzeDurationSec}
-              onDurationChange={handleVideoDurationChange}
-              onNavigateTab={onNavigateTab}
-            />
+            <div data-audit-field="videoAnalyzeDurationSec">
+              <VideoAnalysisEstimateCard
+                videoQuotaMax={videoQuotaMax}
+                localVideoSoftTokenBudget={localVideoSoftTokenBudget}
+                videoAsrCap={videoAsrCap}
+                hasGpuPower={hasGpuPower}
+                videoAnalyzeDurationSec={videoAnalyzeDurationSec}
+                onDurationChange={handleVideoDurationChange}
+                onNavigateTab={onNavigateTab}
+              />
+            </div>
           </div>
         </Card>
       )}
 
       {/* 4. 视觉语义搜索 (CLIP 跨模态通道，仅在双塔 classic_light 模式生效) */}
       {embeddingProfile === 'classic_light' && (
-        <Card className="p-5">
+        <Card className="p-5" data-audit-field="clipTextEnabled">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <div className="flex items-center gap-2">

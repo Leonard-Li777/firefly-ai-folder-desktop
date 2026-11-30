@@ -388,14 +388,18 @@ export class AnalysisOrchestratorWorker {
               workspaceEffectiveConfig.effectiveParams.reuseBasicAnalysisData
 
             if (isAlreadyStage2(item)) {
-              if (!reuseBasicAnalysisData) {
-                shouldSkipCpu =
-                  item.forceReanalyze !== true &&
-                  !getFileAnalysisStateFromDB(databaseService.db!, item.workspaceId!, item.path)
-                    .isAnalyzed
-                if (shouldSkipCpu) {
-                  skippedFingerprint = databaseService.getFileFingerprintByPath(item.path) ?? ''
-                }
+              const dbAnalyzedState = getFileAnalysisStateFromDB(
+                databaseService.db!,
+                item.workspaceId!,
+                item.path
+              )
+              // 重新分析（forceReanalyze === true 或已分析文件再次入队）严禁跳过 Stage 2；
+              // reuseBasicAnalysisData 仅控制 Stage 2 内部跳过文件内容萃取，不跳过 Stage 2 标签提取。
+              if (item.forceReanalyze === true || dbAnalyzedState.isAnalyzed) {
+                shouldSkipCpu = false
+              } else if (!reuseBasicAnalysisData) {
+                shouldSkipCpu = true
+                skippedFingerprint = databaseService.getFileFingerprintByPath(item.path) ?? ''
               } else {
                 const fileFingerprint =
                   databaseService.getFileFingerprintByPath(item.path) ?? undefined
@@ -466,13 +470,9 @@ export class AnalysisOrchestratorWorker {
               this.updateItemStatus(item.id, 'pending', 0)
               notifier.notify(item.id, { outcome: 'terminal', terminalKind: 'skipped' })
             } else {
-              this.updateItemStatus(
-                item.id,
-                'failed',
-                100,
-                t('AI 服务暂时繁忙，请稍后重试'),
-                { isTimeout: isTimeoutError(err) }
-              )
+              this.updateItemStatus(item.id, 'failed', 100, t('AI 服务暂时繁忙，请稍后重试'), {
+                isTimeout: isTimeoutError(err)
+              })
               notifier.notify(item.id, { outcome: 'terminal', terminalKind: 'failed' })
             }
           } else {

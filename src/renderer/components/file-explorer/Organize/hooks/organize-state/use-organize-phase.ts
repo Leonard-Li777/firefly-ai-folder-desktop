@@ -66,8 +66,12 @@ export function useOrganizePhase({
       if (mode === 'incremental-organize') {
         return
       }
-      // 点击快速/精细整理开启全新任务时，彻底重置旧任务残留的草稿与树状态
-      setCurrentVDir(null)
+      // 重新生成虚拟目录流程下保留原 currentVDir，确保后续保存时覆盖原虚拟目录而非新建
+      const isRegenerateAction = Boolean(vdIdParam && searchParams.get('action') === 'regenerate')
+      if (!isRegenerateAction) {
+        setCurrentVDir(null)
+        isSavedRef.current = false
+      }
       setDraft(null)
       setIncrementalVdId(null)
       setIncrementalFiles([])
@@ -76,7 +80,6 @@ export function useOrganizePhase({
       setFinalTree([])
       setCandidates([]) // 清空候选方案，触发重新生成
       setSelectedCandidate(null)
-      isSavedRef.current = false
       if (mode === 'smart-clustering') {
         setStage('smart-clustering')
       } else if (mode === 'external-ai') {
@@ -90,7 +93,20 @@ export function useOrganizePhase({
         setStage('candidates')
       }
     },
-    [setCurrentVDir, setDraft, setDraftTree, setFinalTree, setIncrementalFiles, setIncrementalVdId, setInitialDraftTree, setOrganizeMode, setSelectedCandidate, setStage]
+    [
+      vdIdParam,
+      searchParams,
+      setCurrentVDir,
+      setDraft,
+      setDraftTree,
+      setFinalTree,
+      setIncrementalFiles,
+      setIncrementalVdId,
+      setInitialDraftTree,
+      setOrganizeMode,
+      setSelectedCandidate,
+      setStage
+    ]
   )
 
   // ─── 切换至外部 AI 规划模式 ──────────────────────────────────────────────
@@ -107,9 +123,7 @@ export function useOrganizePhase({
     const isDirectDone = Boolean(
       stage === 'done' &&
       ((vdIdParam && actionParam !== 'regenerate' && modeParam !== 'incremental-organize') ||
-        (currentVDir &&
-          currentVDir.source !== 'draft' &&
-          organizeMode !== 'fine-organize'))
+        (currentVDir && currentVDir.source !== 'draft' && organizeMode !== 'fine-organize'))
     )
 
     const result = !isDirectDone && stage !== 'root-mode-select'
@@ -153,14 +167,15 @@ export function useOrganizePhase({
     const isVDirOrDraft = Boolean(currentVDir?.id || organizeMode === 'incremental-organize')
 
     if (stage === 'structure') {
-      if (
-        organizeMode === 'workflow-preset' ||
-        draft?.source === 'workflow-preset'
-      ) {
+      if (organizeMode === 'workflow-preset' || draft?.source === 'workflow-preset') {
         setStage('mode-select')
         return
       }
-      if (organizeMode === 'custom-tree' || draft?.source === 'custom-tree' || draft?.source === 'user-defined') {
+      if (
+        organizeMode === 'custom-tree' ||
+        draft?.source === 'custom-tree' ||
+        draft?.source === 'user-defined'
+      ) {
         setStage('custom-tree')
         return
       }

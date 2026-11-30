@@ -93,7 +93,7 @@ describe('SLICE-08: TriStateFieldFeedback & 15 条法定大白话', () => {
     expect(screen.getByText('用户自定义')).toBeInTheDocument()
     expect(screen.getByText(/默认配置：2048 KB/)).toBeInTheDocument()
     expect(screen.queryByText(/工作流默认/)).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: /恢复全局默认/ }))
+    fireEvent.click(screen.getByRole('button', { name: /跟随全局设置/ }))
     expect(onRestore).toHaveBeenCalledTimes(1)
   })
 
@@ -1249,11 +1249,11 @@ describe('SLICE-08: 设置值四态表格（四态表格）', () => {
     }
   ]
 
-  it('绑定工作流：逐行标明参数项 + 全局默认值/工作流默认值/用户自定义值三列对照 + 行内恢复默认按钮', () => {
+  it('绑定工作流：逐行标明参数项 + 全局设置/工作流默认值/用户自定义值三列对照 + 行内恢复默认按钮', () => {
     const onRestore = vi.fn()
     render(<TriStateCustomFieldsTable rows={rows} hasBoundWorkflow={true} onRestore={onRestore} />)
     expect(screen.getByText('参数项')).toBeInTheDocument()
-    expect(screen.getByText('全局默认值')).toBeInTheDocument()
+    expect(screen.getByText('全局设置')).toBeInTheDocument()
     expect(screen.getByText('工作流默认值')).toBeInTheDocument()
     expect(screen.getByText('用户自定义值')).toBeInTheDocument()
     expect(screen.getByText('最终结算值')).toBeInTheDocument()
@@ -1270,13 +1270,13 @@ describe('SLICE-08: 设置值四态表格（四态表格）', () => {
     expect(onRestore).toHaveBeenCalledWith('videoQuotaMax')
   })
 
-  it('未绑定工作流：不渲染工作流默认值列（基线即全局默认值），按钮文案为恢复全局默认', () => {
+  it('未绑定工作流：不渲染工作流默认值列（基线即全局设置），按钮文案为跟随全局设置', () => {
     const onRestore = vi.fn()
     render(<TriStateCustomFieldsTable rows={rows} hasBoundWorkflow={false} onRestore={onRestore} />)
-    expect(screen.getByText('全局默认值')).toBeInTheDocument()
+    expect(screen.getByText('全局设置')).toBeInTheDocument()
     expect(screen.queryByText('工作流默认值')).not.toBeInTheDocument()
     expect(screen.queryByText('恢复工作流默认')).not.toBeInTheDocument()
-    fireEvent.click(screen.getAllByRole('button', { name: /恢复全局默认/ })[0])
+    fireEvent.click(screen.getAllByRole('button', { name: /跟随全局设置/ })[0])
     expect(onRestore).toHaveBeenCalledWith('videoQuotaMax')
   })
 
@@ -1327,12 +1327,13 @@ describe('SLICE-08: Round 2 盲审修复回归 (防抖竞态与面板等值分�
       })
     }
     const customOcrField: ResolvedTriStateField = {
-      effectiveValue: true,
+      effectiveValue: false,
       desiredValue: true,
       origin: 'user_custom',
-      applicability: 'active',
+      applicability: 'degraded',
       visible: true,
-      isUserCustom: true
+      isUserCustom: true,
+      degradationReason: 'ocr_disabled_cascade'
     }
     render(
       <ContentExtractionTab
@@ -1344,10 +1345,9 @@ describe('SLICE-08: Round 2 盲审修复回归 (防抖竞态与面板等值分�
 
     // 1. 关闭图片文字识别（false ≠ 基线 true）→ patch 进入 500ms 防抖队列
     fireEvent.click(screen.getByRole('switch', { name: '开启图片文字识别' }))
-    // 2. 500ms 窗口内立即点表格行内「恢复全局默认」→ 必须先冲刷 patch 再发 restore
-    //    （顶部还有同名「恢复全部」按钮，须 within 表格定位行内按钮）
-    const tableEl = screen.getByText('参数项').closest('table') as HTMLElement
-    fireEvent.click(within(tableEl).getAllByRole('button', { name: /恢复全局默认/ })[0])
+    // 2. 500ms 窗口内立即点降级反馈行内「跟随全局设置」→ 必须先冲刷 patch 再发 restore
+    const restoreBtns = screen.getAllByRole('button', { name: /跟随全局设置/ })
+    fireEvent.click(restoreBtns[restoreBtns.length - 1])
     await waitFor(() => {
       expect(mockApplyMutation).toHaveBeenCalledTimes(2)
     })

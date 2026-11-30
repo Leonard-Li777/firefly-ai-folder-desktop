@@ -68,6 +68,10 @@ export const AnalyzedDirectory: React.FC<AnalyzedDirectoryProps> = () => {
   const savedDirectories = useAnalyzedDirectoryStore(s => s.savedDirectories)
   const setSavedDirectories = useAnalyzedDirectoryStore(s => s.setSavedDirectories)
   const isLoading = useAnalyzedDirectoryStore(s => s.isLoading)
+  const [tagFilterLoading, setTagFilterLoading] = useState({
+    isPending: false,
+    isDelayedLoading: false
+  })
   const selectedItem = useAnalyzedDirectoryStore(s => s.selectedItem)
   const setSelectedItem = useAnalyzedDirectoryStore(s => s.setSelectedItem)
   const showDetailsPanel = useAnalyzedDirectoryStore(s => s.showDetailsPanel)
@@ -497,7 +501,7 @@ export const AnalyzedDirectory: React.FC<AnalyzedDirectoryProps> = () => {
           }
         }}
         dropdownRef={dropdownRef}
-        isLoading={isLoading || isDimensionLoading}
+        isLoading={isLoading || isDimensionLoading || tagFilterLoading.isDelayedLoading}
         onSearch={kw => {
           if (selectedTags.length > 0) clearSelectedTags()
           setAnalyzedDirectoryKeyword(kw)
@@ -623,6 +627,7 @@ export const AnalyzedDirectory: React.FC<AnalyzedDirectoryProps> = () => {
                           onModeChange={handleModeChange}
                           onTagClick={handleTagClick}
                           initialUnionMode={unionMode}
+                          isFiltering={tagFilterLoading.isPending}
                         />
                       )}
                     </div>
@@ -682,6 +687,7 @@ export const AnalyzedDirectory: React.FC<AnalyzedDirectoryProps> = () => {
                         workspaceDirectoryPath={currentWorkspaceDirectory?.path}
                         selectedTags={selectedTags}
                         isMultiSelectMode={isMultiSelectMode || isOrganizeMode}
+                        onLoadingStateChange={setTagFilterLoading}
                         removeSelectedTag={removeSelectedTag}
                         toggleTagSelection={handleToggleTagFromPanel}
                         clearSelectedTags={clearSelectedTags}

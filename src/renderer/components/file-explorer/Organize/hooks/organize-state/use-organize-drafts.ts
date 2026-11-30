@@ -30,7 +30,7 @@ interface UseOrganizeDraftsParams {
   setIncrementalVdId: (v: number | null) => void
   setIncrementalFiles: (v: any[]) => void
   setInitialDraftTree: (v: VirtualDirectoryNode[]) => void
-  setRegenerateFiles: (v: Array<{ id: number; name: string }> | null) => void
+  setRegenerateFiles: (v: Array<{ id: number; name: string; path?: string }> | null) => void
   setIsLoadingFiles: (v: boolean) => void
   setSelectedCandidate: (v: any) => void
   setCandidates: (v: any[]) => void
@@ -197,11 +197,25 @@ export function useOrganizeDrafts({
 
   useEffect(() => {
     const loadVDirParamData = async () => {
+      if (location.pathname !== '/organize') return
       if (!vdIdParam) return
       const action = searchParams.get('action')
 
       if (action === 'regenerate') {
         try {
+          // 彻底清除 Keep-Alive 旧状态（如残留的 incremental-organize 模式、草稿树等），避免污染待整理列表
+          useOrganizeStore.getState().resetOrganizeState()
+          setIncrementalVdId(null)
+          setIncrementalFiles([])
+          setInitialDraftTree([])
+          setCandidates([])
+          setSelectedCandidate(null)
+          setDraftTree([])
+          setFinalTree([])
+          setDraft(null)
+          setRegenerateFiles(null)
+          setStage('mode-select')
+
           let targetVDir = await window.electronAPI!.virtualDirectory.get(Number(vdIdParam))
           if (!targetVDir) {
             const list = await window.electronAPI!.virtualDirectory.list(
@@ -221,14 +235,19 @@ export function useOrganizeDrafts({
 
           const rawFiles = await window.electronAPI!.virtualDirectory.listFiles(Number(vdIdParam))
           if (rawFiles) {
-            const files = rawFiles.map((f: VirtualDirectoryFileRow) => {
+            const seenIds = new Set<string>()
+            const files: Array<{ id: number; name: string; path?: string }> = []
+            for (const f of rawFiles as VirtualDirectoryFileRow[]) {
+              const key = String(f.fileId)
+              if (seenIds.has(key)) continue
+              seenIds.add(key)
               const fileName = f.smartName || f.originalPath?.split(/[\\/]/).pop() || ''
-              return { id: f.fileId, name: fileName }
-            })
+              files.push({ id: f.fileId, name: fileName, path: f.originalPath })
+            }
             setRegenerateFiles(files)
+          } else {
+            setRegenerateFiles([])
           }
-
-          setStage('custom-tree')
         } catch (e) {
           logger.error(LogCategory.FILE_ORGANIZATION, 'Failed to load regenerate data:', e)
         }
@@ -388,7 +407,7 @@ export function useOrganizeDrafts({
     }
 
     loadVDirParamData()
-  }, [currentWorkspaceDirectory?.id, vdIdParam, searchParams])
+  }, [currentWorkspaceDirectory?.id, location.pathname, vdIdParam, searchParams])
 
   // AI Skill API — 接收从后端转发的整理方案，弹出自定义虚拟目录弹窗
   useEffect(() => {
