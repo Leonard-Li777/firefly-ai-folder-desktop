@@ -63,6 +63,11 @@ on:
         options:
           - 'CN'
           - 'INTL'
+      enable_bla_harden:
+        description: '启用 BLA 分层防逆向加固（设为 false 时仅作应急降级并记录告警）'
+        required: false
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -154,9 +159,79 @@ jobs:
         run: |
           node pro/scripts/ci/plan-freeze-check.js
 
+  # ==============================================================================
+  # Stage A.5: 独立安全门禁 (security-gate) — 按 target_sha + pro_sha 消除 TOCTOU
+  # ==============================================================================
+  security-gate:
+    name: 安全审计门禁 (Gitleaks + 生产依赖审计)
+    needs: [plan]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Open-Source Desktop Code (Pinned to target_sha)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.target_sha }}
+
+      - name: 解析 pro gitlink SHA（git ls-tree 四重断言）
+        id: resolve_pro
+        shell: bash
+        working-directory: ${{ github.workspace }}
+        run: |
+          ENTRY=$(git ls-tree HEAD pro)
+          [ -n "$ENTRY" ] || { echo "::error::未找到 pro gitlink"; exit 1; }
+          MODE=$(echo "$ENTRY" | awk '{print $1}')
+          TYPE=$(echo "$ENTRY" | awk '{print $2}')
+          PRO_SHA=$(echo "$ENTRY" | awk '{print $3}')
+          [ "$MODE" = "160000" ] && [ "$TYPE" = "commit" ] && [[ "$PRO_SHA" =~ ^[0-9a-f]{40}$ ]] || {
+            echo "::error::pro gitlink 四重断言失败: $ENTRY"; exit 1;
+          }
+          echo "pro_sha=$PRO_SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout Private Pro Module (Pinned to Gitlink SHA)
+        uses: actions/checkout@v4
+        with:
+          repository: Leonard-Li777/firefly-ai-folder-desktop-pro
+          token: ${{ secrets.PRO_SUBMODULE_TOKEN }}
+          path: pro
+          ref: ${{ steps.resolve_pro.outputs.pro_sha }}
+
+      - name: 缓存 Gitleaks 二进制 (v8.24.0)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/gitleaks-v8.24.0
+          key: gitleaks-linux-x64-v8.24.0
+
+      - name: 执行 Gitleaks 密钥防泄露扫描（覆盖 desktop + pro）
+        shell: bash
+        run: |
+          GITLEAKS_DIR="$HOME/.cache/gitleaks-v8.24.0"
+          mkdir -p "$GITLEAKS_DIR"
+          if [ ! -x "$GITLEAKS_DIR/gitleaks" ]; then
+            curl -fsSL "https://github.com/gitleaks/gitleaks/releases/download/v8.24.0/gitleaks_8.24.0_linux_x64.tar.gz" -o /tmp/gitleaks.tar.gz
+            tar -xzf /tmp/gitleaks.tar.gz -C "$GITLEAKS_DIR" gitleaks
+            chmod +x "$GITLEAKS_DIR/gitleaks"
+          fi
+          "$GITLEAKS_DIR/gitleaks" detect --no-git --source . --redact --verbose
+
+      - name: Setup pnpm & Node.js (24.15.0)
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.26.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24.15.0'
+
+      - name: 生成临时锁文件并执行生产依赖安全审计 (Fail-Closed)
+        shell: bash
+        run: |
+          pnpm install --lockfile-only --no-frozen-lockfile
+          node pro/scripts/audit-desktop-deps.js --prod
+
   build-macos:
     name: Build macOS (${{ matrix.name }})
-    needs: [plan]
+    needs: [plan, security-gate]
     if: needs.plan.outputs.build_macos == 'true'
     runs-on: ${{ matrix.os }}
     strategy:
@@ -401,6 +476,9 @@ jobs:
 
       - name: Build macOS Application (llama.cpp)
         run: |
+          if [ "$FF_ENABLE_BLA_HARDEN" = "0" ]; then
+            echo "⚠️ **安全降级告警**：本次 macOS 构建手动关闭了 BLA 分层防逆向加固 (FF_ENABLE_BLA_HARDEN=0)" >> "$GITHUB_STEP_SUMMARY"
+          fi
           if [ "${{ github.event.inputs.build_region }}" = "INTL" ]; then
             pnpm run make:intl
           else
@@ -410,6 +488,7 @@ jobs:
           AI_ENGINE: llama.cpp
           BUILD_REGION: ${{ github.event.inputs.build_region || 'CN' }}
           BUILD_ARCH: ${{ matrix.arch }}
+          FF_ENABLE_BLA_HARDEN: ${{ github.event_name == 'workflow_dispatch' && inputs.enable_bla_harden == false && '0' || '1' }}
 
       - name: Verify macOS Release Artifacts (Smoke Test)
         shell: bash
@@ -515,7 +594,7 @@ jobs:
 
   build-windows:
     name: Build Windows
-    needs: [plan]
+    needs: [plan, security-gate]
     if: needs.plan.outputs.build_windows == 'true'
     runs-on: windows-2022
     steps:
@@ -759,6 +838,9 @@ jobs:
       - name: Build Windows Application (llama.cpp)
         shell: bash
         run: |
+          if [ "$FF_ENABLE_BLA_HARDEN" = "0" ]; then
+            echo "⚠️ **安全降级告警**：本次 Windows 构建手动关闭了 BLA 分层防逆向加固 (FF_ENABLE_BLA_HARDEN=0)" >> "$GITHUB_STEP_SUMMARY"
+          fi
           if [ "${{ github.event.inputs.build_region }}" = "INTL" ]; then
             pnpm run make:intl
           else
@@ -767,6 +849,7 @@ jobs:
         env:
           AI_ENGINE: llama.cpp
           BUILD_REGION: ${{ github.event.inputs.build_region || 'CN' }}
+          FF_ENABLE_BLA_HARDEN: ${{ github.event_name == 'workflow_dispatch' && inputs.enable_bla_harden == false && '0' || '1' }}
 
       - name: Verify Windows Release Artifacts (Smoke Test)
         shell: pwsh
@@ -930,7 +1013,7 @@ jobs:
 
   build-linux:
     name: Build Linux (${{ matrix.arch.name }} / ${{ matrix.maker }})
-    needs: [plan]
+    needs: [plan, security-gate]
     if: needs.plan.outputs.build_linux == 'true'
     runs-on: ${{ matrix.arch.runner }}
     strategy:
@@ -1199,8 +1282,25 @@ jobs:
           fi
           [ -f build/boot.jpg ] && cp build/boot.jpg build/boot.gif || true
 
+      - name: 准备独立 Node 24 二进制供 BLA 加固使用（不污染 Node 20 ABI PATH）
+        shell: bash
+        run: |
+          NODE24_VER="v24.15.0"
+          NODE_ARCH="${{ matrix.arch.build_arch }}"
+          INSTALL_DIR="/opt/node24"
+          if [ ! -x "$INSTALL_DIR/bin/node" ]; then
+            mkdir -p "$INSTALL_DIR"
+            curl -fsSL "https://nodejs.org/dist/${NODE24_VER}/node-${NODE24_VER}-linux-${NODE_ARCH}.tar.xz" -o /tmp/node24.tar.xz
+            tar -xJf /tmp/node24.tar.xz -C "$INSTALL_DIR" --strip-components=1
+            rm -f /tmp/node24.tar.xz
+          fi
+          echo "FF_BLA_NODE_BIN=$INSTALL_DIR/bin/node" >> "$GITHUB_ENV"
+
       - name: Build Linux Application (${{ matrix.maker }})
         run: |
+          if [ "$FF_ENABLE_BLA_HARDEN" = "0" ]; then
+            echo "⚠️ **安全降级告警**：本次 Linux 构建手动关闭了 BLA 分层防逆向加固 (FF_ENABLE_BLA_HARDEN=0)" >> "$GITHUB_STEP_SUMMARY"
+          fi
           if [ "${{ github.event.inputs.build_region }}" = "INTL" ]; then
             pnpm run make:intl
           else
@@ -1210,6 +1310,7 @@ jobs:
           AI_ENGINE: llama.cpp
           BUILD_REGION: ${{ github.event.inputs.build_region || 'CN' }}
           LINUX_MAKER: ${{ matrix.maker }}
+          FF_ENABLE_BLA_HARDEN: ${{ github.event_name == 'workflow_dispatch' && inputs.enable_bla_harden == false && '0' || '1' }}
 
       - name: Verify Linux Release Artifacts (Smoke Test)
         shell: bash
@@ -1318,10 +1419,11 @@ jobs:
   # ==============================================================================
   finalize:
     name: 原子收口发布 (Stage C)
-    needs: [plan, build-macos, build-windows, build-linux]
+    needs: [plan, security-gate, build-macos, build-windows, build-linux]
     if: |
       always() &&
       needs.plan.result == 'success' &&
+      needs.security-gate.result == 'success' &&
       (
         (needs.plan.outputs.release_channel == 'candidate' &&
          needs.build-macos.result == 'success' &&
