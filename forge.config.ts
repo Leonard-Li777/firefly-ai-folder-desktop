@@ -239,6 +239,8 @@ const FRONTEND_IGNORE_MODULES = [
   'vite',
   'tailwindcss',
   '@felixrieseberg',
+  '@develar',
+  'sumchecker',
   // 纯前端 React 生态（由 Vite 打包进 renderer chunk）
   // 注意：react 和 react-dom 不能在此排除，因为 @voerkai18n/react 被打包进主进程
   // 且其内部保留了 require('react')，运行时需要在 ASAR 中能找到 react 模块
@@ -1165,10 +1167,16 @@ const config: ForgeConfig = {
         throw e
       }
     },
-    // 打包后执行的钩子，用于修复文件权限等
+    // 打包后执行的钩子，用于修复文件权限与执行双门禁（完整性 + ASAR 体积/黑名单）
     postPackage: async (forgeConfig, packageResult) => {
       // 获取目标平台和架构
-      const { outputPaths, platform } = packageResult
+      const { outputPaths, platform, arch } = packageResult
+      const resolvedArch = arch || getArch()
+      const targetKey = `${platform}-${resolvedArch}`
+      const isCI =
+        (Boolean(process.env.CI) && process.env.CI !== '0' && process.env.CI !== 'false') ||
+        process.env.GITHUB_ACTIONS === 'true'
+      const skipAsarGate = !isCI && process.env.FF_SKIP_ASAR_GATE === '1'
 
       const isDarwin = platform === 'darwin'
       const isLinux = platform === 'linux'
@@ -1245,6 +1253,55 @@ const config: ForgeConfig = {
           }
         } catch (err: any) {
           console.warn(`[postPackage] ⚠️ 生成 app-update.yml 失败: ${err.message}`)
+        }
+
+        // 打包后双门禁：1) 完整性校验（不可被 FF_SKIP_ASAR_GATE 跳过）；2) ASAR 体积与黑名单门禁
+        const verifyScriptPath = path.join(__dirname, 'pro/scripts/verify-bundle-integrity.js')
+        if (fs.existsSync(verifyScriptPath)) {
+          const { runVerifyBundleIntegrity } = require(verifyScriptPath)
+          const verifyRes = runVerifyBundleIntegrity({
+            out: outputPath,
+            platform,
+            desktopRoot: __dirname,
+            externalManifestPath: path.join(__dirname, 'build', '.external-requires.json')
+          })
+          if (!verifyRes.ok) {
+            throw new Error(
+              `[postPackage] 打包产物完整性门禁未通过 (${outputPath}): ${verifyRes.problems.join('; ')}`
+            )
+          }
+        } else if (isCI) {
+          throw new Error(`[postPackage] CI 环境缺失完整性门禁脚本: ${verifyScriptPath}`)
+        } else {
+          console.warn(
+            `[postPackage] ⚠️ 未发现 Pro 完整性门禁脚本，开源构建跳过: ${verifyScriptPath}`
+          )
+        }
+
+        const analyzeScriptPath = path.join(__dirname, 'pro/scripts/analyze-asar.js')
+        if (skipAsarGate) {
+          console.warn('[postPackage] ⚠️ 本地已设置 FF_SKIP_ASAR_GATE=1，跳过 ASAR 体积/黑名单门禁')
+        } else if (fs.existsSync(analyzeScriptPath)) {
+          const { runAnalyzeAsar } = require(analyzeScriptPath)
+          const asarPath = path.join(resourcesDir, 'app.asar')
+          const asarRes = runAnalyzeAsar({
+            archive: asarPath,
+            desktopRoot: __dirname,
+            gate: true,
+            targetKey,
+            allowNoBytecode: process.env.FF_E2E_MODE === '1'
+          })
+          if (!asarRes.ok) {
+            throw new Error(
+              `[postPackage] ASAR 体积/黑名单门禁未通过 (${targetKey}): ${asarRes.failures.join('; ')}`
+            )
+          }
+        } else if (isCI) {
+          throw new Error(`[postPackage] CI 环境缺失 ASAR 门禁脚本: ${analyzeScriptPath}`)
+        } else {
+          console.warn(
+            `[postPackage] ⚠️ 未发现 Pro ASAR 门禁脚本，开源构建跳过: ${analyzeScriptPath}`
+          )
         }
       }
     },
@@ -1344,7 +1401,7 @@ const config: ForgeConfig = {
       // 因此 @napi-rs/canvas（skia.node）与 out_build/main/chunks（anydoc/addon 原生插件）必须显式列入。
       unpack: '**/*.node',
       unpackDir:
-        '{node_modules/sharp,node_modules/@img,node_modules/better-sqlite3,node_modules/extract-file-icon,node_modules/@napi-rs,out_build/main/chunks,**/node_modules/sharp/**,**/node_modules/@img/**,**/node_modules/better-sqlite3/**,**/node_modules/extract-file-icon/**,**/node_modules/@napi-rs/**,**/out_build/main/chunks/**}'
+        '{node_modules/sharp,node_modules/@img,node_modules/better-sqlite3,node_modules/extract-file-icon,out_build/main/chunks,**/node_modules/sharp/**,**/node_modules/@img/**,**/node_modules/better-sqlite3/**,**/node_modules/extract-file-icon/**,**/out_build/main/chunks/**}'
     },
 
     // extraResources 配置 - 由 products/desktop.resources.json 唯一权威清单自动派生顶层资源目录
@@ -1440,6 +1497,19 @@ const config: ForgeConfig = {
 
         // 剔除 .pnpm 中与顶层 node_modules 版本完全一致的重复副本（dereference 副产物，实测可省 385MB）
         if (isDuplicatedPnpmCopy(relativePath)) return true
+
+        // 剔除 .pnpm/<vdir> 归属于被忽略前端/工具包的虚拟仓目录（受 KEEP_PACKAGES_SET 保护）
+        const { shouldIgnorePnpmVdirPath } = require('./scripts/pnpm-vdir-utils.js')
+        if (
+          shouldIgnorePnpmVdirPath(relativePath, {
+            expandedIgnoreSet: expandedFrontendIgnoreSet,
+            keepPackagesSet: KEEP_PACKAGES_SET,
+            baseIgnorePatterns: FRONTEND_IGNORE_MODULES,
+            matchesIgnorePattern
+          })
+        ) {
+          return true
+        }
 
         // 剔除 pnpm 虚拟仓里的纯开发期工具链：Electron 宿主本体（devDependency，运行期用内置 electron 模块）
         // 与 @electron-internal/extract-zip（仅 electron 安装器使用）。整目录剔除还能消掉 31 个跨平台 .node 噪声。

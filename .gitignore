@@ -71,6 +71,7 @@ build/deps-to-package.json
 build/.download.lock
 build/llama-lib-zip
 build/.package.json.bak
+build/.external-requires.json
 bin/
 
 # Static File Viewer & Public Assets

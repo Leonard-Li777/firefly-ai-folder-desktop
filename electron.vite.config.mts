@@ -6,7 +6,7 @@ import obfuscator from 'vite-plugin-javascript-obfuscator'
 import tailwindcss from '@tailwindcss/vite'
 import path from 'path'
 import fs from 'fs'
-import { createRequire } from 'module'
+import { createRequire, builtinModules } from 'module'
 import ts from 'typescript'
 import {
   getRendererDevPortSlot,
@@ -640,8 +640,8 @@ export default defineConfig(({ command, mode }) => {
         },
         {
           name: 'copy-jieba-wasm',
-          // 在 dev 和 build 模式都拷贝 wasm 文件到 <outDirName>/main/
-          configResolved() {
+          // 在 Rollup 落盘后拷贝 wasm 到 <outDirName>/main/，确保 emptyOutDir: true 时不被清空
+          closeBundle() {
             if (!jiebaWasmPath || !fs.existsSync(jiebaWasmPath)) return
             const destDir = path.resolve(__dirname, outDirName, 'main')
             if (!fs.existsSync(destDir)) {
@@ -653,67 +653,85 @@ export default defineConfig(({ command, mode }) => {
           }
         },
         {
-          name: 'cleanup-stale-protected',
+          // 构建期统一门禁与外置依赖清单导出：
+          // 1) 严禁设置 enforce: 'post'，确保在 vite:bytecode (enforce:'post') 转换 protected chunk 之前采集明文 AST 与字面量；
+          // 2) 输出至 out_build/ 外部的 build/.external-requires.json，免疫 bla-agents 覆写 out_build/；
+          // 3) 保留悬空相对 require 构建期硬门禁。
+          name: 'ff-main-bundle-audit',
           apply: 'build',
-          closeBundle() {
-            const mainDir = path.resolve(__dirname, outDirName, 'main')
-            if (!fs.existsSync(mainDir)) return
-            const referenced = new Set<string>()
-            const mainJsPath = path.join(mainDir, 'main.js')
-            if (fs.existsSync(mainJsPath)) {
-              const mainJs = fs.readFileSync(mainJsPath, 'utf-8')
-              for (const m of mainJs.matchAll(/require\("\.\/(protected-[^"]+)"\)/g)) {
-                referenced.add(m[1])
-              }
-            }
-            let removed = 0
-            let removedBytes = 0
-            for (const entry of fs.readdirSync(mainDir)) {
-              if (
-                entry.startsWith('protected-') &&
-                (entry.endsWith('.js') || entry.endsWith('.jsc'))
-              ) {
-                if (referenced.has(entry)) continue
-                const filePath = path.join(mainDir, entry)
-                try {
-                  removedBytes += fs.statSync(filePath).size
-                  fs.unlinkSync(filePath)
-                  removed++
-                } catch {}
-              }
-            }
-            if (removed > 0) {
-              console.log(
-                `[vite-config] ✅ 已清理 ${removed} 个旧 protected-* 残留文件 (${(removedBytes / 1024 / 1024).toFixed(2)} MB)`
-              )
-            }
-          }
-        },
-        {
-          // out_build/main 的 emptyOutDir 被设成 false（要保住 protected-*.jsc 与 jieba wasm），
-          // 代价是每次构建的哈希 chunk 只增不减：单工作区实测累积 11,101 个历史 chunk / 650MB，
-          // 全部进 app.asar，直接把安装包撑大。
-          // 这里在正式构建收尾时，以「本次 rollup 实际产出的文件名 + 本次构建期间新写入的文件」为白名单，
-          // 删除 out_build/main 下其余 .js / .map / .cjs。
-          // 仅作用于 command === 'build'：dev 写的是 out_build_dev，且热重载期间不允许删产物。
-          name: 'prune-stale-main-output',
-          apply: 'build',
-          buildStart() {
-            mainBuildStartedAt = Date.now()
-            emittedMainOutput.clear()
-          },
           generateBundle(_options, bundle) {
-            for (const fileName of Object.keys(bundle)) {
-              emittedMainOutput.add(fileName.replace(/\\/g, '/'))
-            }
-            // 构建期硬门禁：main 产物里绝不允许残留相对 require 字面量。
-            // 一旦出现，打包后必然解析到不存在的文件（且多半被 try/catch 静默吞掉）。
             const dangling: string[] = []
+            const builtins = new Set([
+              ...builtinModules,
+              ...builtinModules.map(m => `node:${m}`),
+              'electron',
+              'original-fs'
+            ])
+            const packagesMap: Record<string, Set<string>> = {}
+            const protectedChunks: string[] = []
+            const bundleFileSet = new Set(Object.keys(bundle).map(k => k.replace(/\\/g, '/')))
+
+            const recordExternalPkg = (spec: string, chunkFile: string) => {
+              if (!spec || spec.startsWith('.') || spec.startsWith('/') || spec.startsWith('\0')) {
+                return
+              }
+              const normSpec = spec.replace(/\\/g, '/')
+              // Rollup 的 chunk.imports / dynamicImports 包含内部 chunk 文件名（不带 ./ 前缀），必须排除
+              if (bundleFileSet.has(normSpec)) return
+              if (builtins.has(spec)) return
+              const pkg = spec.startsWith('@')
+                ? spec.split('/').slice(0, 2).join('/')
+                : spec.split('/')[0]
+              if (!pkg || builtins.has(pkg)) return
+              if (!packagesMap[pkg]) packagesMap[pkg] = new Set()
+              packagesMap[pkg].add(chunkFile)
+            }
+
             for (const [fileName, output] of Object.entries(bundle)) {
               if (output.type !== 'chunk') continue
-              const matches = output.code.match(/require\(\s*(['"])(\.{1,2}\/[^'"]+)\1\s*\)/g)
-              if (matches?.length) dangling.push(`${fileName} ×${matches.length}`)
+              const normalized = fileName.replace(/\\/g, '/')
+              if (/^protected-.*\.js$/.test(normalized)) {
+                protectedChunks.push(normalized.replace(/\.js$/, '.jsc'))
+              }
+
+              // 1) 悬空相对 require 检查
+              const relMatches = output.code.match(/require\(\s*(['"])(\.{1,2}\/[^'"]+)\1\s*\)/g)
+              if (relMatches?.length) dangling.push(`${normalized} ×${relMatches.length}`)
+
+              // 2) Rollup AST 外置依赖（覆盖静态 import 与动态 import()）
+              for (const imp of [...(output.imports || []), ...(output.dynamicImports || [])]) {
+                recordExternalPkg(imp, normalized)
+              }
+              // 3) 代码内 require('...') 与 import('...') 字面量兜底
+              for (const m of output.code.matchAll(
+                /(?:\brequire|\bimport)\(\s*(['"])([^'"]+)\1\s*\)/g
+              )) {
+                recordExternalPkg(m[2], normalized)
+              }
             }
+
+            const manifestDir = path.resolve(__dirname, 'build')
+            fs.mkdirSync(manifestDir, { recursive: true })
+            const manifestPath = path.join(manifestDir, '.external-requires.json')
+            const serializedPackages: Record<string, string[]> = {}
+            for (const pkg of Object.keys(packagesMap).sort()) {
+              serializedPackages[pkg] = Array.from(packagesMap[pkg]).sort()
+            }
+            fs.writeFileSync(
+              manifestPath,
+              JSON.stringify(
+                {
+                  schemaVersion: 1,
+                  generatedAt: new Date().toISOString(),
+                  protectedChunks: protectedChunks.sort(),
+                  packages: serializedPackages
+                },
+                null,
+                2
+              ),
+              'utf8'
+            )
+
             if (dangling.length > 0) {
               const detail = dangling.join('、')
               if (process.env.FF_STRICT_REQUIRE_GUARD === '1') {
@@ -723,44 +741,6 @@ export default defineConfig(({ command, mode }) => {
                   `[vite-config] ⚠️ main 产物中仍有悬空相对 require（设置 FF_STRICT_REQUIRE_GUARD=1 可阻断构建）：${detail}`
                 )
               }
-            }
-          },
-          closeBundle() {
-            const mainDir = path.resolve(__dirname, outDirName, 'main')
-            if (!fs.existsSync(mainDir)) return
-            const pruneExtensions = /\.(js|map|cjs)$/
-            let removed = 0
-            let removedBytes = 0
-
-            const walk = (dir: string): void => {
-              for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-                const fullPath = path.join(dir, entry.name)
-                if (entry.isDirectory()) {
-                  walk(fullPath)
-                  continue
-                }
-                const relative = path.relative(mainDir, fullPath).replace(/\\/g, '/')
-                if (!pruneExtensions.test(relative)) continue
-                if (emittedMainOutput.has(relative)) continue
-                // bytecode / 拷贝类插件在 rollup 收尾后才落盘，按时间戳豁免，避免误删本次产物
-                try {
-                  if (fs.statSync(fullPath).mtimeMs > mainBuildStartedAt - 2000) continue
-                } catch {
-                  continue
-                }
-                try {
-                  removedBytes += fs.statSync(fullPath).size
-                  fs.unlinkSync(fullPath)
-                  removed++
-                } catch {}
-              }
-            }
-
-            walk(mainDir)
-            if (removed > 0) {
-              console.log(
-                `[vite-config] 🧹 已清理 ${removed} 个历史构建残留（${(removedBytes / 1024 / 1024).toFixed(1)} MB）`
-              )
             }
           }
         },
@@ -839,7 +819,7 @@ export default defineConfig(({ command, mode }) => {
         }
       },
       build: {
-        emptyOutDir: false,
+        emptyOutDir: command === 'build',
         outDir: `${outDirName}/main`,
         // 当 NO_MAIN_RESTART=true 时禁用 watch，避免代码变化后自动重启应用
         watch: noMainRestart
@@ -1008,7 +988,7 @@ export default defineConfig(({ command, mode }) => {
       },
       plugins: [rewriteRelativeRequire],
       build: {
-        emptyOutDir: false,
+        emptyOutDir: command === 'build',
         sourcemap: !isProd,
         outDir: `${outDirName}/preload`,
         // 当 NO_MAIN_RESTART=true 时禁用 watch，避免代码变化后自动重启应用
@@ -1100,7 +1080,40 @@ export default defineConfig(({ command, mode }) => {
             copyAssets: { baseDir: 'file-viewer' },
             chunkStrategy: 'renderer',
             inject: false
-          })
+          }),
+        {
+          // 拦截 @file-viewer/vite-plugin 异步 closeBundle 回灌的版本化 CAD WASM 与 .map
+          name: 'ff-prune-renderer-viewer-redundancy',
+          apply: 'build',
+          closeBundle: {
+            order: 'post',
+            sequential: true,
+            handler() {
+              const viewerRoot = path.resolve(__dirname, outDirName, 'renderer', 'file-viewer')
+              if (!fs.existsSync(viewerRoot)) return
+              const cadDir = path.join(viewerRoot, 'wasm', 'cad')
+              if (fs.existsSync(cadDir)) {
+                for (const entry of fs.readdirSync(cadDir, { withFileTypes: true })) {
+                  if (entry.isDirectory() && /^\d+\.\d+\.\d+$/.test(entry.name)) {
+                    fs.rmSync(path.join(cadDir, entry.name), { recursive: true, force: true })
+                  }
+                }
+              }
+              const removeMaps = (dir: string) => {
+                for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+                  const full = path.join(dir, entry.name)
+                  if (entry.isDirectory()) removeMaps(full)
+                  else if (entry.name.endsWith('.map')) {
+                    try {
+                      fs.unlinkSync(full)
+                    } catch {}
+                  }
+                }
+              }
+              removeMaps(viewerRoot)
+            }
+          }
+        }
       ].filter(Boolean) as any,
       // 当 NO_MAIN_RESTART=true 时禁用 HMR 热更新
       // 强制 IPv4 地址避免 Windows 下 IPv6 (::1) 绑定权限问题
