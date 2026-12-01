@@ -1,47 +1,74 @@
 {
-    "图像": {
-        "en-US": "Image  ",
-        "es-ES": "Imagen  ",
-        "ar-EG": "صورة  ",
-        "pt-PT": "Imagem  ",
-        "ru-RU": "Изображение  ",
-        "ja-JP": "画像  ",
-        "de-DE": "Bild  ",
-        "fr-FR": "Image  ",
-        "ko-KR": "이미지",
-        "$files": [
-            "electron/runtime-services/analysis/file-analysis-router.ts(1495-1501)"
-        ],
-        "$id": 2946
-    },
-    "音频": {
-        "en-US": "Audio  ",
-        "es-ES": "Audio  ",
-        "ar-EG": "صوت  ",
-        "pt-PT": "Áudio  ",
-        "ru-RU": "Аудио  ",
-        "ja-JP": "音声  ",
-        "de-DE": "Audio  ",
-        "fr-FR": "Audio  ",
-        "ko-KR": "오디오",
-        "$files": [
-            "electron/runtime-services/analysis/file-analysis-router.ts(1637-1643)"
-        ],
-        "$id": 2947
-    },
-    "视频": {
-        "en-US": "Video  ",
-        "es-ES": "Vídeo  ",
-        "ar-EG": "فيديو  ",
-        "pt-PT": "Vídeo  ",
-        "ru-RU": "Видео  ",
-        "ja-JP": "動画  ",
-        "de-DE": "Video  ",
-        "fr-FR": "Vidéo  ",
-        "ko-KR": "비디오",
-        "$files": [
-            "electron/runtime-services/analysis/file-analysis-router.ts(1779-1785)"
-        ],
-        "$id": 2948
+  "图像": {
+    "en-US": "Image",
+    "es-ES": "Imagen",
+    "ar-EG": "صورة",
+    "pt-PT": "Imagem",
+    "ru-RU": "Изображение",
+    "ja-JP": "画像",
+    "de-DE": "Bild",
+    "fr-FR": "Image",
+    "ko-KR": "이미지",
+    "$files": ["electron/runtime-services/analysis/file-analysis-router.ts(1495-1501)"],
+    "$id": 2946,
+    "$reviewed": {
+      "ar-EG": "b9419568",
+      "de-DE": "d4248534",
+      "en-US": "50e19fda",
+      "es-ES": "100f9979",
+      "fr-FR": "50e19fda",
+      "ja-JP": "8ba657d6",
+      "ko-KR": "981f89bf",
+      "pt-PT": "17bac153",
+      "ru-RU": "56a1fd52"
     }
+  },
+  "音频": {
+    "en-US": "Audio",
+    "es-ES": "Audio",
+    "ar-EG": "صوت",
+    "pt-PT": "Áudio",
+    "ru-RU": "Аудио",
+    "ja-JP": "音声",
+    "de-DE": "Audio",
+    "fr-FR": "Audio",
+    "ko-KR": "오디오",
+    "$files": ["electron/runtime-services/analysis/file-analysis-router.ts(1637-1643)"],
+    "$id": 2947,
+    "$reviewed": {
+      "ar-EG": "06d9927a",
+      "de-DE": "acdac205",
+      "en-US": "acdac205",
+      "es-ES": "acdac205",
+      "fr-FR": "acdac205",
+      "ja-JP": "0f5d153a",
+      "ko-KR": "295e3a86",
+      "pt-PT": "54a83df6",
+      "ru-RU": "24321cb5"
+    }
+  },
+  "视频": {
+    "en-US": "Video",
+    "es-ES": "Vídeo",
+    "ar-EG": "فيديو",
+    "pt-PT": "Vídeo",
+    "ru-RU": "Видео",
+    "ja-JP": "動画",
+    "de-DE": "Video",
+    "fr-FR": "Vidéo",
+    "ko-KR": "비디오",
+    "$files": ["electron/runtime-services/analysis/file-analysis-router.ts(1779-1785)"],
+    "$id": 2948,
+    "$reviewed": {
+      "ar-EG": "17daa024",
+      "de-DE": "bc17c1f0",
+      "en-US": "bc17c1f0",
+      "es-ES": "03e7e13e",
+      "fr-FR": "304f6ca4",
+      "ja-JP": "ef51bbeb",
+      "ko-KR": "da30a6e4",
+      "pt-PT": "03e7e13e",
+      "ru-RU": "8e7b9894"
+    }
+  }
 }

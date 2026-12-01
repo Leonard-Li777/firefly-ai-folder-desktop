@@ -10,7 +10,18 @@
     "fr-FR": "Activé",
     "ko-KR": "활성화됨",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(6278-6285)"],
-    "$id": 4309
+    "$id": 4309,
+    "$reviewed": {
+      "ar-EG": "d6edc673",
+      "de-DE": "06015500",
+      "en-US": "a0b861f6",
+      "es-ES": "c7d29f3a",
+      "fr-FR": "42ce0b24",
+      "ja-JP": "fb10c992",
+      "ko-KR": "d4a35014",
+      "pt-PT": "947f8cb4",
+      "ru-RU": "16aeb504"
+    }
   },
   "显存不足": {
     "en-US": "Insufficient VRAM",
@@ -23,7 +34,18 @@
     "fr-FR": "Mémoire vidéo insuffisante",
     "ko-KR": "비디오 메모리가 부족합니다.",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(6601-6609)"],
-    "$id": 4310
+    "$id": 4310,
+    "$reviewed": {
+      "ar-EG": "e0a4c12b",
+      "de-DE": "15c2aaf0",
+      "en-US": "7bb0eccb",
+      "es-ES": "af48ca85",
+      "fr-FR": "85b3aeca",
+      "ja-JP": "c6f9c38d",
+      "ko-KR": "4a9c542f",
+      "pt-PT": "a75b6c77",
+      "ru-RU": "d56d6eb8"
+    }
   },
   "推荐": {
     "en-US": "Recommend",
@@ -36,7 +58,18 @@
     "fr-FR": "Recommander",
     "ko-KR": "추천하다",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(7237-7243)"],
-    "$id": 11307
+    "$id": 11307,
+    "$reviewed": {
+      "ar-EG": "29fa8269",
+      "de-DE": "01b17681",
+      "en-US": "c7aea4d8",
+      "es-ES": "ddee1bc6",
+      "fr-FR": "b8160f3c",
+      "ja-JP": "343a26d4",
+      "ko-KR": "8e2c6577",
+      "pt-PT": "ddee1bc6",
+      "ru-RU": "975feaa5"
+    }
   },
   "最佳显存适配": {
     "en-US": "Best graphics memory adaptation",
@@ -49,7 +82,18 @@
     "fr-FR": "Meilleure adaptation de la mémoire graphique",
     "ko-KR": "최고의 그래픽 메모리 적응",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(7586-7596)"],
-    "$id": 14746
+    "$id": 14746,
+    "$reviewed": {
+      "ar-EG": "0df89754",
+      "de-DE": "52a413c9",
+      "en-US": "b3325c52",
+      "es-ES": "4b605ea5",
+      "fr-FR": "57e4fe08",
+      "ja-JP": "4d915817",
+      "ko-KR": "13294bc2",
+      "pt-PT": "6fecd973",
+      "ru-RU": "c65eea58"
+    }
   },
   "已就绪 (加速已启用)": {
     "en-US": "Ready (acceleration is enabled)",
@@ -62,7 +106,18 @@
     "fr-FR": "Prêt (l'accélération est activée)",
     "ko-KR": "준비(가속이 활성화됨)",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(8289-8304)"],
-    "$id": 11439
+    "$id": 11439,
+    "$reviewed": {
+      "ar-EG": "9d240cf5",
+      "de-DE": "791fdd1a",
+      "en-US": "e0df0bd7",
+      "es-ES": "4e90c6e8",
+      "fr-FR": "f54cc023",
+      "ja-JP": "ad502d38",
+      "ko-KR": "c0234233",
+      "pt-PT": "964f8a82",
+      "ru-RU": "ebc45d51"
+    }
   },
   "来自": {
     "en-US": "From",
@@ -75,12 +130,23 @@
     "fr-FR": "Depuis",
     "ko-KR": "~에서",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(8934-8940)"],
-    "$id": 4311
+    "$id": 4311,
+    "$reviewed": {
+      "ar-EG": "aa7099e2",
+      "de-DE": "6997e3eb",
+      "en-US": "3f66052a",
+      "es-ES": "6b98c9b5",
+      "fr-FR": "a93a213c",
+      "ja-JP": "32c7a85f",
+      "ko-KR": "915f36de",
+      "pt-PT": "6b98c9b5",
+      "ru-RU": "dba126a7"
+    }
   },
   "未知": {
     "en-US": "Unknown",
     "es-ES": "Desconocido",
-    "ar-EG": "مجهول  ",
+    "ar-EG": "مجهول",
     "pt-PT": "Desconhecido",
     "ru-RU": "Неизвестно",
     "ja-JP": "不明",
@@ -88,10 +154,21 @@
     "fr-FR": "Inconnu",
     "ko-KR": "알 수 없음",
     "$files": [
-      "src/renderer/components/settings/ai-model-settings.tsx(9385-9391)",
-      "src/renderer/components/settings/ai-model-settings.tsx(34776-34782)"
+      "src/renderer/components/settings/ai-model-settings.tsx(34776-34782)",
+      "src/renderer/components/settings/ai-model-settings.tsx(9385-9391)"
     ],
-    "$id": 2958
+    "$id": 2958,
+    "$reviewed": {
+      "ar-EG": "0ded3785",
+      "de-DE": "d0b00a9f",
+      "en-US": "bc7819b3",
+      "es-ES": "452c8a12",
+      "fr-FR": "f3cfc645",
+      "ja-JP": "75e9dd8f",
+      "ko-KR": "8916b639",
+      "pt-PT": "11ab623f",
+      "ru-RU": "43b44f1e"
+    }
   },
   "建议显存": {
     "en-US": "Recommended Video Memory",
@@ -104,7 +181,18 @@
     "fr-FR": "Mémoire vidéo recommandée",
     "ko-KR": "권장 VRAM",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(9890-9898)"],
-    "$id": 2967
+    "$id": 2967,
+    "$reviewed": {
+      "ar-EG": "fda09fc7",
+      "de-DE": "2ecdb897",
+      "en-US": "7f09a6b5",
+      "es-ES": "89ce3dae",
+      "fr-FR": "4d6bfc85",
+      "ja-JP": "19fca700",
+      "ko-KR": "0d4d75ff",
+      "pt-PT": "d31a7574",
+      "ru-RU": "3129b259"
+    }
   },
   "支持：": {
     "en-US": "Supported:",
@@ -117,7 +205,18 @@
     "fr-FR": "Prise en charge :",
     "ko-KR": "지원:",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(10125-10132)"],
-    "$id": 2980
+    "$id": 2980,
+    "$reviewed": {
+      "ar-EG": "8be14752",
+      "de-DE": "88afcbcc",
+      "en-US": "b2d3adff",
+      "es-ES": "e5742a61",
+      "fr-FR": "223643c2",
+      "ja-JP": "eaee10e0",
+      "ko-KR": "0d9b1473",
+      "pt-PT": "6758f411",
+      "ru-RU": "c38afed1"
+    }
   },
   "启用投机采样，大幅加速生成": {
     "en-US": "Enable speculative sampling to significantly accelerate generation",
@@ -130,7 +229,18 @@
     "fr-FR": "Permettre l'échantillonnage spéculatif pour accélérer considérablement la génération",
     "ko-KR": "투기 샘플링을 통해 생성 속도를 크게 높일 수 있습니다",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(11016-11033)"],
-    "$id": 11440
+    "$id": 11440,
+    "$reviewed": {
+      "ar-EG": "d44df966",
+      "de-DE": "2b3d43dd",
+      "en-US": "e79cdc21",
+      "es-ES": "c31bba5b",
+      "fr-FR": "572d9c66",
+      "ja-JP": "fa6528e3",
+      "ko-KR": "1da4c3c7",
+      "pt-PT": "c59131c6",
+      "ru-RU": "691fbf39"
+    }
   },
   "下载加速模型": {
     "en-US": "Download acceleration model",
@@ -143,12 +253,23 @@
     "fr-FR": "Télécharger le modèle d'accélération",
     "ko-KR": "가속 모델 다운로드",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(11529-11539)"],
-    "$id": 11402
+    "$id": 11402,
+    "$reviewed": {
+      "ar-EG": "16ad1474",
+      "de-DE": "9c013c7b",
+      "en-US": "9f1b5129",
+      "es-ES": "2731d9b2",
+      "fr-FR": "f8958a72",
+      "ja-JP": "26f528da",
+      "ko-KR": "800c44a2",
+      "pt-PT": "73bd612d",
+      "ru-RU": "c16f13f4"
+    }
   },
   "激活": {
-    "en-US": "Activate  ",
+    "en-US": "Activate",
     "es-ES": "Activar",
-    "ar-EG": "تفعيل  ",
+    "ar-EG": "تفعيل",
     "pt-PT": "Ativar",
     "ru-RU": "Активировать",
     "ja-JP": "有効化",
@@ -156,7 +277,18 @@
     "fr-FR": "Activer",
     "ko-KR": "활성화",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(11959-11965)"],
-    "$id": 2983
+    "$id": 2983,
+    "$reviewed": {
+      "ar-EG": "c08b684f",
+      "de-DE": "3cc79324",
+      "en-US": "92ef0832",
+      "es-ES": "87c84fec",
+      "fr-FR": "b96fa78d",
+      "ja-JP": "82ca058a",
+      "ko-KR": "bbf831ad",
+      "pt-PT": "dbb3d05d",
+      "ru-RU": "4aff3a3d"
+    }
   },
   "内置": {
     "en-US": "Built-in",
@@ -169,12 +301,23 @@
     "fr-FR": "Intégré",
     "ko-KR": "내장",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(12270-12276)"],
-    "$id": 4312
+    "$id": 4312,
+    "$reviewed": {
+      "ar-EG": "d5daa9c9",
+      "de-DE": "d56661c0",
+      "en-US": "20f409cc",
+      "es-ES": "84aa45a5",
+      "fr-FR": "533c3ba2",
+      "ja-JP": "f5b746e5",
+      "ko-KR": "817278c5",
+      "pt-PT": "84aa45a5",
+      "ru-RU": "32030f6e"
+    }
   },
   "下载": {
-    "en-US": "Download  ",
+    "en-US": "Download",
     "es-ES": "Descargar",
-    "ar-EG": "تنزيل  ",
+    "ar-EG": "تنزيل",
     "pt-PT": "Transferir",
     "ru-RU": "Скачать",
     "ja-JP": "ダウンロード",
@@ -182,7 +325,18 @@
     "fr-FR": "Télécharger",
     "ko-KR": "다운로드",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(13262-13268)"],
-    "$id": 2984
+    "$id": 2984,
+    "$reviewed": {
+      "ar-EG": "4dcf6033",
+      "de-DE": "c153d506",
+      "en-US": "a479c9c3",
+      "es-ES": "8b98cb1d",
+      "fr-FR": "b332d06d",
+      "ja-JP": "bc3a8587",
+      "ko-KR": "5c5095ab",
+      "pt-PT": "b8e878f9",
+      "ru-RU": "fe8f79f2"
+    }
   },
   "DSpark 加速模型下载中...": {
     "en-US": "DSpark acceleration model is downloading...",
@@ -195,7 +349,18 @@
     "fr-FR": "Téléchargement du modèle d'accélération DSpark en cours...",
     "ko-KR": "DSPark 가속 모델 다운로드 중...",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(14460-14481)"],
-    "$id": 11403
+    "$id": 11403,
+    "$reviewed": {
+      "ar-EG": "b3c0e40e",
+      "de-DE": "c4cde60e",
+      "en-US": "109bdccb",
+      "es-ES": "d885f1e9",
+      "fr-FR": "dd650827",
+      "ja-JP": "71386d82",
+      "ko-KR": "b4318ccf",
+      "pt-PT": "c6917f3d",
+      "ru-RU": "8d910251"
+    }
   },
   "路径不合法": {
     "en-US": "Invalid path",
@@ -208,7 +373,18 @@
     "fr-FR": "Chemin invalide",
     "ko-KR": "경로가 유효하지 않습니다",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(17969-17978)"],
-    "$id": 4363
+    "$id": 4363,
+    "$reviewed": {
+      "ar-EG": "607ebcd6",
+      "de-DE": "25d02e07",
+      "en-US": "0059e4f6",
+      "es-ES": "dd3b6b4b",
+      "fr-FR": "743cfb5c",
+      "ja-JP": "b0ad7bd6",
+      "ko-KR": "ad8d0b62",
+      "pt-PT": "2100b786",
+      "ru-RU": "cc8083c9"
+    }
   },
   "所选目录没有写入权限，请选择其他有权限的目录。": {
     "en-US": "The selected directory does not have write permission, please select another directory with permission.",
@@ -221,7 +397,18 @@
     "fr-FR": "Le répertoire sélectionné n'a pas d'autorisation en écriture, veuillez sélectionner un autre répertoire avec autorisation.",
     "ko-KR": "선택한 디렉토리에는 쓰기 권한이 없습니다. 권한이 있는 다른 디렉토리를 선택하십시오.",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(18239-18266)"],
-    "$id": 7779
+    "$id": 7779,
+    "$reviewed": {
+      "ar-EG": "5ba792ab",
+      "de-DE": "d52e6cb7",
+      "en-US": "6f5609ae",
+      "es-ES": "5cfd7ac5",
+      "fr-FR": "493e63be",
+      "ja-JP": "3a7d01ee",
+      "ko-KR": "d7ecfcb3",
+      "pt-PT": "56579e50",
+      "ru-RU": "4582375b"
+    }
   },
   "无法校验目录写权限，请检查目录是否可访问。": {
     "en-US": "Unable to verify directory write permission, please check whether the directory is accessible.",
@@ -234,7 +421,18 @@
     "fr-FR": "Impossible de vérifier l'autorisation d'écriture du répertoire, veuillez vérifier si le répertoire est accessible.",
     "ko-KR": "디렉터리 쓰기 권한을 확인할 수 없습니다. 디렉터리에 액세스할 수 있는지 확인하세요.",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(18416-18441)"],
-    "$id": 7780
+    "$id": 7780,
+    "$reviewed": {
+      "ar-EG": "552a9c68",
+      "de-DE": "c679150d",
+      "en-US": "46b7e2f3",
+      "es-ES": "c0007f79",
+      "fr-FR": "440246f5",
+      "ja-JP": "93797d97",
+      "ko-KR": "f55c45d9",
+      "pt-PT": "5dbd91d8",
+      "ru-RU": "874894d0"
+    }
   },
   "正在准备迁移模型...": {
     "en-US": "Preparing to migrate model...",
@@ -247,7 +445,18 @@
     "fr-FR": "Préparation de la migration du modèle...",
     "ko-KR": "모델 마이그레이션 준비 중...",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(19002-19017)"],
-    "$id": 4306
+    "$id": 4306,
+    "$reviewed": {
+      "ar-EG": "32c5b334",
+      "de-DE": "5650018e",
+      "en-US": "53fd7867",
+      "es-ES": "716d9250",
+      "fr-FR": "3e3a81b1",
+      "ja-JP": "717e337b",
+      "ko-KR": "4b4e9bef",
+      "pt-PT": "89c2b192",
+      "ru-RU": "0332eb81"
+    }
   },
   "模型迁移失败: {error}": {
     "en-US": "Model migration failed: {error}",
@@ -260,7 +469,18 @@
     "fr-FR": "Échec de la migration du modèle : {error}",
     "ko-KR": "모델 마이그레이션 실패: {error}",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(19189-19208)"],
-    "$id": 4307
+    "$id": 4307,
+    "$reviewed": {
+      "ar-EG": "79f996ef",
+      "de-DE": "27a593ea",
+      "en-US": "016d0541",
+      "es-ES": "e382d6b5",
+      "fr-FR": "9ed4569c",
+      "ja-JP": "6b4a9ba7",
+      "ko-KR": "6d88ddff",
+      "pt-PT": "88c7562d",
+      "ru-RU": "38b0b254"
+    }
   },
   "操作失败: {error}": {
     "en-US": "Operation failed: {error}",
@@ -273,7 +493,18 @@
     "fr-FR": "Échec de l'opération : {error}",
     "ko-KR": "작업 실패: {error}",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(19438-19455)"],
-    "$id": 4308
+    "$id": 4308,
+    "$reviewed": {
+      "ar-EG": "fba35c87",
+      "de-DE": "f7d0bd16",
+      "en-US": "9f31d1a9",
+      "es-ES": "d0304e89",
+      "fr-FR": "f230cf56",
+      "ja-JP": "e053baef",
+      "ko-KR": "e5b3e4c7",
+      "pt-PT": "248962e7",
+      "ru-RU": "d85c2308"
+    }
   },
   "模型已成功删除": {
     "en-US": "Model deleted successfully",
@@ -286,7 +517,18 @@
     "fr-FR": "Modèle supprimé avec succès",
     "ko-KR": "모델이 삭제되었습니다.",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(28243-28254)"],
-    "$id": 4660
+    "$id": 4660,
+    "$reviewed": {
+      "ar-EG": "7499e4cb",
+      "de-DE": "f8cc697d",
+      "en-US": "7559919b",
+      "es-ES": "685fb289",
+      "fr-FR": "5edc9713",
+      "ja-JP": "a790e370",
+      "ko-KR": "ec49ae81",
+      "pt-PT": "55ef4680",
+      "ru-RU": "57b1c56c"
+    }
   },
   "删除模型失败": {
     "en-US": "Failed to delete model",
@@ -299,7 +541,18 @@
     "fr-FR": "Échec de la suppression du modèle",
     "ko-KR": "모델을 삭제하지 못했습니다.",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(28327-28337)"],
-    "$id": 4661
+    "$id": 4661,
+    "$reviewed": {
+      "ar-EG": "58dabe78",
+      "de-DE": "d35160fd",
+      "en-US": "070f70b6",
+      "es-ES": "f23dd62a",
+      "fr-FR": "1f4c4357",
+      "ja-JP": "9d47705e",
+      "ko-KR": "9aae20b9",
+      "pt-PT": "cb0d5201",
+      "ru-RU": "02dee235"
+    }
   },
   "正在配置高性能模式运行环境，请稍候...": {
     "en-US": "Configuring the high-performance mode operating environment, please wait...",
@@ -312,7 +565,18 @@
     "fr-FR": "Configuration de l'environnement d'exploitation en mode hautes performances, veuillez patienter...",
     "ko-KR": "고성능 모드 운영 환경을 구성하는 중입니다. 잠시 기다려 주십시오...",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(30083-30107)"],
-    "$id": 4662
+    "$id": 4662,
+    "$reviewed": {
+      "ar-EG": "8f93573c",
+      "de-DE": "75f815a8",
+      "en-US": "707fccb5",
+      "es-ES": "8cdc8666",
+      "fr-FR": "8f7937a2",
+      "ja-JP": "b23681b4",
+      "ko-KR": "b881d9e3",
+      "pt-PT": "0329379e",
+      "ru-RU": "9779d4f2"
+    }
   },
   "模型管理": {
     "en-US": "Model management",
@@ -325,20 +589,42 @@
     "fr-FR": "Gestion des modèles",
     "ko-KR": "모델 관리",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(30372-30380)"],
-    "$id": 7784
+    "$id": 7784,
+    "$reviewed": {
+      "ar-EG": "60fdcb11",
+      "de-DE": "d9b807a1",
+      "en-US": "57fa73f2",
+      "es-ES": "387026fb",
+      "fr-FR": "08327364",
+      "ja-JP": "7e4e8466",
+      "ko-KR": "01baf33c",
+      "pt-PT": "bc118167",
+      "ru-RU": "7d52640b"
+    }
   },
   "模型就像AI大脑，它们决定了文件分析准确率与响应速度": {
     "en-US": "Models are like AI brains, which determine the accuracy of file analysis and response speed",
-    "es-ES": "Los modelos son como el cerebro de la IA, determinan la precisión y la velocidad de respuesta del análisis de archivos  ",
-    "ar-EG": "النماذج مثل دماغ الذكاء الاصطناعي، فهي تحدد دقة تحليل الملفات وسرعة الاستجابة  ",
-    "pt-PT": "Os modelos são como o cérebro da IA, determinando a precisão da análise de arquivos e a velocidade de resposta  ",
-    "ru-RU": "Модели похожи на мозг ИИ, они определяют точность анализа файлов и скорость ответа  ",
+    "es-ES": "Los modelos son como el cerebro de la IA, determinan la precisión y la velocidad de respuesta del análisis de archivos",
+    "ar-EG": "النماذج مثل دماغ الذكاء الاصطناعي، فهي تحدد دقة تحليل الملفات وسرعة الاستجابة",
+    "pt-PT": "Os modelos são como o cérebro da IA, determinando a precisão da análise de arquivos e a velocidade de resposta",
+    "ru-RU": "Модели похожи на мозг ИИ, они определяют точность анализа файлов и скорость ответа",
     "ja-JP": "モデルはAIの脳のようです。ファイル分析の正確さと応答速度を決定します",
     "de-DE": "Modelle sind wie das Gehirn der KI, sie bestimmen die Genauigkeit der Dateianalyse und die Reaktionsgeschwindigkeit",
-    "fr-FR": "Les modèles sont comme le cerveau de l'IA ; ils déterminent la précision de l'analyse des fichiers et la vitesse de réponse  ",
-    "ko-KR": "모델은 AI 두뇌와 같으며, 파일 분석 정확도와 응답 속도를 결정합니다  ",
+    "fr-FR": "Les modèles sont comme le cerveau de l'IA ; ils déterminent la précision de l'analyse des fichiers et la vitesse de réponse",
+    "ko-KR": "모델은 AI 두뇌와 같으며, 파일 분석 정확도와 응답 속도를 결정합니다",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(30492-30522)"],
-    "$id": 4353
+    "$id": 4353,
+    "$reviewed": {
+      "ar-EG": "5bf58949",
+      "de-DE": "d1e1d71b",
+      "en-US": "8da30a9a",
+      "es-ES": "dad097b7",
+      "fr-FR": "f6635881",
+      "ja-JP": "d2690ded",
+      "ko-KR": "88e290b9",
+      "pt-PT": "a6a76a65",
+      "ru-RU": "82b6c8b0"
+    }
   },
   "本地模型相当于：小学（内置）、初中、高中；云端模型：高中、大学": {
     "en-US": "Local model is equivalent to: elementary school (built-in), junior high school, high school; cloud model: high school, university",
@@ -351,7 +637,18 @@
     "fr-FR": "Le modèle local est équivalent à : école primaire (intégrée), collège, lycée ; modèle cloud : lycée, université",
     "ko-KR": "로컬 모델은 초등학교(내장), 중학교, 고등학교와 동일합니다. 클라우드 모델: 고등학교, 대학교",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(30645-30680)"],
-    "$id": 4693
+    "$id": 4693,
+    "$reviewed": {
+      "ar-EG": "1a264705",
+      "de-DE": "934c5fd8",
+      "en-US": "039af7d0",
+      "es-ES": "85577c35",
+      "fr-FR": "6254a21f",
+      "ja-JP": "235d7ed2",
+      "ko-KR": "b96c4c04",
+      "pt-PT": "9c1c339b",
+      "ru-RU": "6a0be332"
+    }
   },
   "本地AI引擎": {
     "en-US": "Local AI engine",
@@ -364,7 +661,18 @@
     "fr-FR": "Moteur d'IA local",
     "ko-KR": "로컬 AI 엔진",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(31389-31399)"],
-    "$id": 4694
+    "$id": 4694,
+    "$reviewed": {
+      "ar-EG": "41776563",
+      "de-DE": "f0130d6f",
+      "en-US": "53b80166",
+      "es-ES": "afaecc05",
+      "fr-FR": "880ba609",
+      "ja-JP": "6f11de7e",
+      "ko-KR": "192d6ce1",
+      "pt-PT": "aeb16126",
+      "ru-RU": "9f969db3"
+    }
   },
   "云端": {
     "en-US": "Cloud",
@@ -374,13 +682,24 @@
     "ru-RU": "Облако",
     "ja-JP": "クラウド",
     "de-DE": "Cloud",
-    "fr-FR": "Cloud  ",
+    "fr-FR": "Cloud",
     "ko-KR": "클라우드",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(31972-31978)"],
-    "$id": 2943
+    "$id": 2943,
+    "$reviewed": {
+      "ar-EG": "511f0035",
+      "de-DE": "b2efeaa1",
+      "en-US": "b2efeaa1",
+      "es-ES": "147e7a82",
+      "fr-FR": "b2efeaa1",
+      "ja-JP": "6f0b4f2b",
+      "ko-KR": "66455ea2",
+      "pt-PT": "d86a437b",
+      "ru-RU": "7651ef63"
+    }
   },
   "安装过程出错，AI引擎缺失必要文件，造成兼容模式运行，严重可能造成 AI 服务崩溃。": {
-    "en-US": "An error occurred during the installation process. The AI ​​engine is missing necessary files, causing it to run in compatibility mode. In severe cases, the AI ​​service may crash.",
+    "en-US": "An error occurred during the installation process. The AI engine is missing necessary files, causing it to run in compatibility mode. In severe cases, the AI service may crash.",
     "es-ES": "Se produjo un error durante el proceso de instalación. Al motor de IA le faltan archivos necesarios, lo que hace que se ejecute en modo de compatibilidad. En casos graves, el servicio de IA puede fallar.",
     "ar-EG": "حدث خطأ أثناء عملية التثبيت. يفتقد محرك الذكاء الاصطناعي الملفات الضرورية، مما يجعله يعمل في وضع التوافق. في الحالات الشديدة، قد تتعطل خدمة الذكاء الاصطناعي.",
     "pt-PT": "Ocorreu um erro durante o processo de instalação. Faltam os arquivos necessários no mecanismo de IA, fazendo com que ele seja executado em modo de compatibilidade. Em casos graves, o serviço de IA pode travar.",
@@ -390,7 +709,18 @@
     "fr-FR": "Une erreur s'est produite lors du processus d'installation. Il manque au moteur d'IA les fichiers nécessaires, ce qui l'oblige à fonctionner en mode de compatibilité. Dans les cas graves, le service AI peut planter.",
     "ko-KR": "설치 과정에서 오류가 발생했습니다. AI 엔진에 필요한 파일이 없어 호환 모드에서 실행됩니다. 심한 경우 AI 서비스가 다운될 수도 있다.",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(32414-32460)"],
-    "$id": 7785
+    "$id": 7785,
+    "$reviewed": {
+      "ar-EG": "8fa449af",
+      "de-DE": "f5d70e9e",
+      "en-US": "c9f78bd9",
+      "es-ES": "096d141d",
+      "fr-FR": "8e8fa86f",
+      "ja-JP": "a9f5b934",
+      "ko-KR": "833253b4",
+      "pt-PT": "621877b4",
+      "ru-RU": "332505ca"
+    }
   },
   "建议检查安装目录是否有写入权限。确认没问题后，重新安装应用，将不再看到此提示，并自动恢复加载全速AI引擎。": {
     "en-US": "It is recommended to check whether the installation directory has write permissions. After confirming that there is no problem, reinstall the application, you will no longer see this prompt, and the full-speed AI engine will automatically resume loading.",
@@ -403,7 +733,18 @@
     "fr-FR": "Il est recommandé de vérifier si le répertoire d'installation dispose d'autorisations en écriture. Après avoir confirmé qu'il n'y a pas de problème, réinstallez l'application, vous ne verrez plus cette invite et le moteur AI à pleine vitesse reprendra automatiquement le chargement.",
     "ko-KR": "설치 디렉터리에 쓰기 권한이 있는지 확인하는 것이 좋습니다. 문제가 없음을 확인한 후 애플리케이션을 다시 설치하면 이 메시지가 더 이상 표시되지 않으며 전속 AI 엔진이 자동으로 로딩을 재개합니다.",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(32623-32698)"],
-    "$id": 7786
+    "$id": 7786,
+    "$reviewed": {
+      "ar-EG": "68f4eb51",
+      "de-DE": "8d18707e",
+      "en-US": "4cf3c5c5",
+      "es-ES": "5ba813c4",
+      "fr-FR": "b5648bc5",
+      "ja-JP": "5880bc13",
+      "ko-KR": "eb15b2ea",
+      "pt-PT": "7e126ca8",
+      "ru-RU": "926dacf3"
+    }
   },
   "显卡 / 独立显存": {
     "en-US": "Graphics card/discrete VRAM",
@@ -416,7 +757,18 @@
     "fr-FR": "Carte graphique/mémoire vidéo discrète",
     "ko-KR": "그래픽 카드/개별 비디오 메모리",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(33252-33265)"],
-    "$id": 7787
+    "$id": 7787,
+    "$reviewed": {
+      "ar-EG": "d501f06e",
+      "de-DE": "be247739",
+      "en-US": "915ca573",
+      "es-ES": "3fce7517",
+      "fr-FR": "abdeccad",
+      "ja-JP": "12f52b50",
+      "ko-KR": "7098153c",
+      "pt-PT": "1cd75d79",
+      "ru-RU": "32edae3d"
+    }
   },
   "核显": {
     "en-US": "Integrated Graphics",
@@ -424,12 +776,23 @@
     "ar-EG": "رسوميات مدمجة",
     "pt-PT": "Gráficos integrados",
     "ru-RU": "Встроенная графика",
-    "ja-JP": "核ディスプレイ",
+    "ja-JP": "内蔵 GPU",
     "de-DE": "Integrierte Grafik",
-    "fr-FR": "Graphique intégré  ",
+    "fr-FR": "Graphique intégré",
     "ko-KR": "통합 그래픽스",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(33420-33426)"],
-    "$id": 2945
+    "$id": 2945,
+    "$reviewed": {
+      "ar-EG": "1df46614",
+      "de-DE": "7f44e9b5",
+      "en-US": "3544b970",
+      "es-ES": "dba4b1ed",
+      "fr-FR": "6c4536b4",
+      "ja-JP": "ffab18d3",
+      "ko-KR": "3001054d",
+      "pt-PT": "afae9f66",
+      "ru-RU": "0d4b5250"
+    }
   },
   "硬盘可用空间": {
     "en-US": "Hard drive available space",
@@ -442,7 +805,18 @@
     "fr-FR": "Espace disponible sur le disque dur",
     "ko-KR": "하드 드라이브 사용 가능 공간",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(34580-34590)"],
-    "$id": 3339
+    "$id": 3339,
+    "$reviewed": {
+      "ar-EG": "200c59d6",
+      "de-DE": "e949438e",
+      "en-US": "91065f17",
+      "es-ES": "138ad11d",
+      "fr-FR": "3c808af7",
+      "ja-JP": "6c20252a",
+      "ko-KR": "3a063f5c",
+      "pt-PT": "96f8f94c",
+      "ru-RU": "4884709d"
+    }
   },
   "参考": {
     "en-US": "Reference",
@@ -455,7 +829,18 @@
     "fr-FR": "Référence",
     "ko-KR": "참고",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(34837-34843)"],
-    "$id": 3340
+    "$id": 3340,
+    "$reviewed": {
+      "ar-EG": "7efb1ed4",
+      "de-DE": "1ac5c0e8",
+      "en-US": "db1c7845",
+      "es-ES": "123407fa",
+      "fr-FR": "f8130bb0",
+      "ja-JP": "5ec05d66",
+      "ko-KR": "b767d08a",
+      "pt-PT": "7055aad9",
+      "ru-RU": "11f4c398"
+    }
   },
   "推理引擎库": {
     "en-US": "Inference Engine Library",
@@ -465,10 +850,21 @@
     "ru-RU": "Библиотека движков инференса",
     "ja-JP": "推論エンジンライブラリ",
     "de-DE": "Bibliothek der Inferenz-Engines",
-    "fr-FR": "Bibliothèque du moteur d'inférence  ",
+    "fr-FR": "Bibliothèque du moteur d'inférence",
     "ko-KR": "추론 엔진 라이브러리",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(35276-35285)"],
-    "$id": 2950
+    "$id": 2950,
+    "$reviewed": {
+      "ar-EG": "f7a34647",
+      "de-DE": "f4c5b2c9",
+      "en-US": "8d8aadbf",
+      "es-ES": "590bac78",
+      "fr-FR": "57d08560",
+      "ja-JP": "46e5441d",
+      "ko-KR": "0cbe71b4",
+      "pt-PT": "869ed156",
+      "ru-RU": "cabba250"
+    }
   },
   "管理您的本地 AI 核心能力": {
     "en-US": "Manage your local AI core capabilities",
@@ -478,10 +874,21 @@
     "ru-RU": "Управление основными локальными возможностями ИИ",
     "ja-JP": "ローカル AI コア機能を管理する",
     "de-DE": "Verwalten Sie Ihre lokalen KI-Kernfähigkeiten",
-    "fr-FR": "Gérez vos capacités IA locales essentielles  ",
+    "fr-FR": "Gérez vos capacités IA locales essentielles",
     "ko-KR": "로컬 AI 핵심 기능 관리",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(35421-35439)"],
-    "$id": 2951
+    "$id": 2951,
+    "$reviewed": {
+      "ar-EG": "7e6bb2b4",
+      "de-DE": "c43b3456",
+      "en-US": "6534e112",
+      "es-ES": "0ba270c2",
+      "fr-FR": "0fc95ac9",
+      "ja-JP": "5f6cd6c2",
+      "ko-KR": "bb2aac3d",
+      "pt-PT": "ab720a8a",
+      "ru-RU": "28e934be"
+    }
   },
   "仅显示推荐": {
     "en-US": "Show only recommendations",
@@ -494,7 +901,18 @@
     "fr-FR": "Afficher uniquement les recommandations",
     "ko-KR": "권장 사항 만 표시",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(37600-37609)"],
-    "$id": 11147
+    "$id": 11147,
+    "$reviewed": {
+      "ar-EG": "f0ba52d1",
+      "de-DE": "ff2d35ec",
+      "en-US": "527afaf2",
+      "es-ES": "e46ae149",
+      "fr-FR": "47625efe",
+      "ja-JP": "0ceb24da",
+      "ko-KR": "0cba9e5f",
+      "pt-PT": "2edd7678",
+      "ru-RU": "e0afcb35"
+    }
   },
   "暂无推荐模型": {
     "en-US": "No recommended model",
@@ -507,7 +925,18 @@
     "fr-FR": "Aucun modèle recommandé",
     "ko-KR": "추천 모델 없음",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(38418-38428)"],
-    "$id": 11148
+    "$id": 11148,
+    "$reviewed": {
+      "ar-EG": "fcdcd4b8",
+      "de-DE": "2e2d35bd",
+      "en-US": "986b5169",
+      "es-ES": "722f8506",
+      "fr-FR": "cc890e3d",
+      "ja-JP": "8787afbe",
+      "ko-KR": "a1997050",
+      "pt-PT": "056a6b5e",
+      "ru-RU": "9c734878"
+    }
   },
   "该来源暂无可用模型": {
     "en-US": "No models available from this source",
@@ -517,10 +946,21 @@
     "ru-RU": "Модели из этого источника недоступны",
     "ja-JP": "現在、このソースで利用できるモデルはありません",
     "de-DE": "Von dieser Quelle sind derzeit keine Modelle verfügbar",
-    "fr-FR": "Aucun modèle disponible pour cette source  ",
+    "fr-FR": "Aucun modèle disponible pour cette source",
     "ko-KR": "이 소스에서는 사용 가능한 모델이 없습니다.",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(38432-38445)"],
-    "$id": 2960
+    "$id": 2960,
+    "$reviewed": {
+      "ar-EG": "86942e79",
+      "de-DE": "b9fd71aa",
+      "en-US": "7d00fc42",
+      "es-ES": "9206e792",
+      "fr-FR": "a35dccbc",
+      "ja-JP": "d651d258",
+      "ko-KR": "e8164b07",
+      "pt-PT": "939bf1ca",
+      "ru-RU": "0715a4be"
+    }
   },
   "存储配置": {
     "en-US": "Storage Configuration",
@@ -530,10 +970,21 @@
     "ru-RU": "Конфигурация хранилища",
     "ja-JP": "ストレージ設定",
     "de-DE": "Speicherkonfiguration",
-    "fr-FR": "Configuration de stockage  ",
+    "fr-FR": "Configuration de stockage",
     "ko-KR": "저장소 구성",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(41318-41326)"],
-    "$id": 2986
+    "$id": 2986,
+    "$reviewed": {
+      "ar-EG": "b392ea77",
+      "de-DE": "89d63ff3",
+      "en-US": "67d6cf78",
+      "es-ES": "4d484dd8",
+      "fr-FR": "5b0cfe43",
+      "ja-JP": "59c2c672",
+      "ko-KR": "0f8afb46",
+      "pt-PT": "3fd38f68",
+      "ru-RU": "4af8a99d"
+    }
   },
   "模型将保存在以下路径，建议选择充足空间的高速存储盘": {
     "en-US": "The model will be saved in the following path. It is recommended to choose a high-speed storage disk with sufficient space.",
@@ -546,12 +997,23 @@
     "fr-FR": "Le modèle sera enregistré dans le chemin suivant. Il est recommandé de choisir un disque de stockage haute vitesse avec suffisamment d'espace.",
     "ko-KR": "모델은 다음 경로에 저장됩니다. 충분한 공간이 있는 고속 저장 디스크를 선택하는 것이 좋습니다.",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(41460-41489)"],
-    "$id": 4702
+    "$id": 4702,
+    "$reviewed": {
+      "ar-EG": "07020461",
+      "de-DE": "64c3aa18",
+      "en-US": "faa088da",
+      "es-ES": "64ec4859",
+      "fr-FR": "6502620a",
+      "ja-JP": "21cf593e",
+      "ko-KR": "21809c60",
+      "pt-PT": "7793ab27",
+      "ru-RU": "31aedcad"
+    }
   },
   "浏览": {
-    "en-US": "Browse  ",
+    "en-US": "Browse",
     "es-ES": "Examinar",
-    "ar-EG": "استعراض  ",
+    "ar-EG": "استعراض",
     "pt-PT": "Procurar",
     "ru-RU": "Обзор",
     "ja-JP": "ブラウズ",
@@ -559,7 +1021,18 @@
     "fr-FR": "Parcourir",
     "ko-KR": "찾아보기",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(42718-42724)"],
-    "$id": 2993
+    "$id": 2993,
+    "$reviewed": {
+      "ar-EG": "40222b56",
+      "de-DE": "ce2d69be",
+      "en-US": "2f3b5c55",
+      "es-ES": "f9656310",
+      "fr-FR": "19110baa",
+      "ja-JP": "41a568bf",
+      "ko-KR": "4f2bb5eb",
+      "pt-PT": "42d4e084",
+      "ru-RU": "39c63872"
+    }
   },
   "刷新模型列表": {
     "en-US": "Refresh model list",
@@ -572,7 +1045,18 @@
     "fr-FR": "Actualiser la liste des modèles",
     "ko-KR": "모델 목록 새로 고침",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(43285-43295)"],
-    "$id": 4313
+    "$id": 4313,
+    "$reviewed": {
+      "ar-EG": "20961c34",
+      "de-DE": "3e2b9f89",
+      "en-US": "15196956",
+      "es-ES": "75e1a0d3",
+      "fr-FR": "6e9587d0",
+      "ja-JP": "f366284d",
+      "ko-KR": "d5de933a",
+      "pt-PT": "f127a7b8",
+      "ru-RU": "fbf916fb"
+    }
   },
   "确认删除": {
     "en-US": "Confirm Deletion",
@@ -582,10 +1066,21 @@
     "ru-RU": "Подтверждение удаления",
     "ja-JP": "削除の確認",
     "de-DE": "Löschen bestätigen",
-    "fr-FR": "Confirmer la suppression  ",
+    "fr-FR": "Confirmer la suppression",
     "ko-KR": "삭제 확인",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(44012-44020)"],
-    "$id": 2938
+    "$id": 2938,
+    "$reviewed": {
+      "ar-EG": "107bd070",
+      "de-DE": "04434efd",
+      "en-US": "8953e579",
+      "es-ES": "58699461",
+      "fr-FR": "c4d5fad6",
+      "ja-JP": "8e0a556f",
+      "ko-KR": "20fdea4d",
+      "pt-PT": "5451b2a2",
+      "ru-RU": "f80f85bf"
+    }
   },
   "确认删除模型 \"{model}\"?": {
     "en-US": "Confirm deletion of model \"{model}\"?",
@@ -595,15 +1090,26 @@
     "ru-RU": "Подтвердить удаление модели \"{model}\"?",
     "ja-JP": "モデル「{model}」を削除しますか?",
     "de-DE": "Modell „{model}\" wirklich löschen?",
-    "fr-FR": "Confirmer la suppression du modèle « {model} » ?  ",
+    "fr-FR": "Confirmer la suppression du modèle « {model} » ?",
     "ko-KR": "모델 \"{model}\" 을 (를) 삭제하시겠습니까?",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(44193-44214)"],
-    "$id": 2939
+    "$id": 2939,
+    "$reviewed": {
+      "ar-EG": "5792faaf",
+      "de-DE": "4847affa",
+      "en-US": "3b76db61",
+      "es-ES": "2d7e348e",
+      "fr-FR": "354ff5cb",
+      "ja-JP": "be423e9b",
+      "ko-KR": "1465fbf3",
+      "pt-PT": "e8e6a625",
+      "ru-RU": "d18dbc17"
+    }
   },
   "取消": {
     "en-US": "Cancel",
     "es-ES": "Cancelar",
-    "ar-EG": "إلغاء  ",
+    "ar-EG": "إلغاء",
     "pt-PT": "Cancelar",
     "ru-RU": "Отмена",
     "ja-JP": "キャンセル",
@@ -611,19 +1117,41 @@
     "fr-FR": "Annuler",
     "ko-KR": "취소",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(44645-44651)"],
-    "$id": 2957
+    "$id": 2957,
+    "$reviewed": {
+      "ar-EG": "e776b020",
+      "de-DE": "07af7cb3",
+      "en-US": "77dfd213",
+      "es-ES": "c111e0ab",
+      "fr-FR": "49ba3292",
+      "ja-JP": "269b0f92",
+      "ko-KR": "19b2d19b",
+      "pt-PT": "c111e0ab",
+      "ru-RU": "0ec753be"
+    }
   },
   "删除": {
     "en-US": "Delete",
     "es-ES": "Eliminar",
-    "ar-EG": "حذف  ",
+    "ar-EG": "حذف",
     "pt-PT": "Eliminar",
     "ru-RU": "Удалить",
-    "ja-JP": "消去",
+    "ja-JP": "削除",
     "de-DE": "Löschen",
     "fr-FR": "Supprimer",
     "ko-KR": "삭제",
     "$files": ["src/renderer/components/settings/ai-model-settings.tsx(44990-44996)"],
-    "$id": 2956
+    "$id": 2956,
+    "$reviewed": {
+      "ar-EG": "2d2bbdc2",
+      "de-DE": "ffa5a8a7",
+      "en-US": "f6fdbe48",
+      "es-ES": "54e140f9",
+      "fr-FR": "1acfc1c7",
+      "ja-JP": "5cbdf1fd",
+      "ko-KR": "fc81e222",
+      "pt-PT": "54e140f9",
+      "ru-RU": "86ea33ae"
+    }
   }
 }

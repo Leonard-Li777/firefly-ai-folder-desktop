@@ -1,16 +1,27 @@
 {
   "普通文件": {
-    "en-US": "Regular file  ",
+    "en-US": "Regular file",
     "es-ES": "Archivo común",
-    "ar-EG": "ملف عادي  ",
+    "ar-EG": "ملف عادي",
     "pt-PT": "Ficheiro comum",
-    "ru-RU": "Обычный файл  ",
+    "ru-RU": "Обычный файл",
     "ja-JP": "通常ファイル",
-    "de-DE": "Normale Datei  ",
+    "de-DE": "Normale Datei",
     "fr-FR": "Fichier ordinaire",
     "ko-KR": "일반 파일",
     "$files": ["src/electron/runtime-services/utils/minimum-unit-service.ts(942-950)"],
-    "$id": 5533
+    "$id": 5533,
+    "$reviewed": {
+      "ar-EG": "1600cda7",
+      "de-DE": "b2e5af34",
+      "en-US": "c8a073b8",
+      "es-ES": "0e0838f7",
+      "fr-FR": "fd408801",
+      "ja-JP": "009d38b7",
+      "ko-KR": "c94d8543",
+      "pt-PT": "b7499d59",
+      "ru-RU": "7be34745"
+    }
   },
   "最小单元识别已关闭": {
     "en-US": "Minimum unit recognition is turned off",
@@ -23,85 +34,162 @@
     "fr-FR": "La reconnaissance de l'unité minimale est désactivée",
     "ko-KR": "최소 단위 인식이 꺼졌습니다",
     "$files": ["src/electron/runtime-services/utils/minimum-unit-service.ts(1264-1277)"],
-    "$id": 4740
+    "$id": 4740,
+    "$reviewed": {
+      "ar-EG": "c4da67e4",
+      "de-DE": "58d181f2",
+      "en-US": "5e3fa778",
+      "es-ES": "a2f6f289",
+      "fr-FR": "8dc484f1",
+      "ja-JP": "30c273d6",
+      "ko-KR": "e01ec0c6",
+      "pt-PT": "3125f607",
+      "ru-RU": "465e3135"
+    }
   },
   "存在标记文件": {
-    "en-US": "Marker file exists  ",
+    "en-US": "Marker file exists",
     "es-ES": "Existe un archivo de marcador",
-    "ar-EG": "يوجد ملف علامة  ",
+    "ar-EG": "يوجد ملف علامة",
     "pt-PT": "Ficheiro de marcação existente",
-    "ru-RU": "Существует маркерный файл  ",
+    "ru-RU": "Существует маркерный файл",
     "ja-JP": "マーカーファイルが存在します",
-    "de-DE": "Markierungsdatei vorhanden  ",
+    "de-DE": "Markierungsdatei vorhanden",
     "fr-FR": "Fichier de marqueur présent",
     "ko-KR": "마킹 파일 존재",
     "$files": ["src/electron/runtime-services/utils/minimum-unit-service.ts(1590-1600)"],
-    "$id": 5534
+    "$id": 5534,
+    "$reviewed": {
+      "ar-EG": "c22a9506",
+      "de-DE": "8fe5232d",
+      "en-US": "2347d90d",
+      "es-ES": "4036bf48",
+      "fr-FR": "4f4510be",
+      "ja-JP": "5a794016",
+      "ko-KR": "eafb45b2",
+      "pt-PT": "d545baa2",
+      "ru-RU": "cf34736a"
+    }
   },
   "空目录": {
-    "en-US": "Empty directory  ",
+    "en-US": "Empty directory",
     "es-ES": "Directorio vacío",
-    "ar-EG": "دليل فارغ  ",
+    "ar-EG": "دليل فارغ",
     "pt-PT": "Diretório vazio",
-    "ru-RU": "Пустая директория  ",
+    "ru-RU": "Пустая директория",
     "ja-JP": "空のディレクトリ",
-    "de-DE": "Leeres Verzeichnis  ",
+    "de-DE": "Leeres Verzeichnis",
     "fr-FR": "Répertoire vide",
     "ko-KR": "빈 디렉터리",
     "$files": ["src/electron/runtime-services/utils/minimum-unit-service.ts(1870-1877)"],
-    "$id": 5535
+    "$id": 5535,
+    "$reviewed": {
+      "ar-EG": "91229e75",
+      "de-DE": "560f00b8",
+      "en-US": "950d35be",
+      "es-ES": "92a8a51c",
+      "fr-FR": "6fd42675",
+      "ja-JP": "a5a7c893",
+      "ko-KR": "e1ec2e54",
+      "pt-PT": "fd3f9d3b",
+      "ru-RU": "64578963"
+    }
   },
   "小文件集(<=3)且无子目录": {
-    "en-US": "Small file set (<=3) with no subdirectories  ",
+    "en-US": "Small file set (<=3) with no subdirectories",
     "es-ES": "Conjunto pequeño de archivos (<=3) y sin subdirectorios",
-    "ar-EG": "مجموعة ملفات صغيرة (<=3) ولا تحتوي على أدلة فرعية  ",
+    "ar-EG": "مجموعة ملفات صغيرة (<=3) ولا تحتوي على أدلة فرعية",
     "pt-PT": "Conjunto pequeno de ficheiros (<=3) sem subdiretórios",
-    "ru-RU": "Небольшой набор файлов (<=3) без подкаталогов  ",
+    "ru-RU": "Небольшой набор файлов (<=3) без подкаталогов",
     "ja-JP": "小規模ファイルセット（<=3）かつサブディレクトリなし",
-    "de-DE": "Kleine Dateisammlung (<=3) ohne Unterverzeichnisse  ",
+    "de-DE": "Kleine Dateisammlung (<=3) ohne Unterverzeichnisse",
     "fr-FR": "Petit ensemble de fichiers (≤3) sans sous-répertoires",
     "ko-KR": "소규모 파일 집합(<=3)이며 하위 디렉터리 없음",
     "$files": ["src/electron/runtime-services/utils/minimum-unit-service.ts(2067-2085)"],
-    "$id": 5536
+    "$id": 5536,
+    "$reviewed": {
+      "ar-EG": "c5dc052e",
+      "de-DE": "8bd99b24",
+      "en-US": "96ffbf6c",
+      "es-ES": "02b840cb",
+      "fr-FR": "0240e302",
+      "ja-JP": "a4f37c0d",
+      "ko-KR": "236c2fa4",
+      "pt-PT": "873bd4f7",
+      "ru-RU": "aad2bc7e"
+    }
   },
   "纯图片相册(<=50)": {
-    "en-US": "Pure image album (<=50)  ",
+    "en-US": "Pure image album (<=50)",
     "es-ES": "Álbum exclusivamente de imágenes (<=50)",
-    "ar-EG": "ألبوم صور فقط (<=50)  ",
+    "ar-EG": "ألبوم صور فقط (<=50)",
     "pt-PT": "Álbum exclusivamente de imagens (<=50)",
-    "ru-RU": "Альбом только с изображениями (<=50)  ",
+    "ru-RU": "Альбом только с изображениями (<=50)",
     "ja-JP": "純粋な画像アルバム（<=50）",
-    "de-DE": "Reines Bilderalbum (<=50)  ",
+    "de-DE": "Reines Bilderalbum (<=50)",
     "fr-FR": "Album photo uniquement composé d'images (≤50)",
     "ko-KR": "순수 이미지 앨범(<=50)",
     "$files": ["src/electron/runtime-services/utils/minimum-unit-service.ts(2665-2680)"],
-    "$id": 5537
+    "$id": 5537,
+    "$reviewed": {
+      "ar-EG": "7459bd27",
+      "de-DE": "c2bc51dd",
+      "en-US": "c78ca315",
+      "es-ES": "58985ab5",
+      "fr-FR": "b9c3b2d9",
+      "ja-JP": "052a0312",
+      "ko-KR": "ab471679",
+      "pt-PT": "ba195406",
+      "ru-RU": "e99ae306"
+    }
   },
   "纯视频集合(<=50)": {
-    "en-US": "Pure video collection (<=50)  ",
+    "en-US": "Pure video collection (<=50)",
     "es-ES": "Colección exclusivamente de vídeos (<=50)",
-    "ar-EG": "مجموعة فيديوهات فقط (<=50)  ",
+    "ar-EG": "مجموعة فيديوهات فقط (<=50)",
     "pt-PT": "Coleção exclusivamente de vídeos (<=50)",
-    "ru-RU": "Коллекция только видеофайлов (<=50)  ",
+    "ru-RU": "Коллекция только видеофайлов (<=50)",
     "ja-JP": "純粋な動画コレクション（<=50）",
-    "de-DE": "Reine Videosammlung (<=50)  ",
+    "de-DE": "Reine Videosammlung (<=50)",
     "fr-FR": "Collection vidéo uniquement composée de vidéos (≤50)",
     "ko-KR": "순수 동영상 컬렉션(<=50)",
     "$files": ["src/electron/runtime-services/utils/minimum-unit-service.ts(2854-2869)"],
-    "$id": 5538
+    "$id": 5538,
+    "$reviewed": {
+      "ar-EG": "08157fd6",
+      "de-DE": "c0397e1b",
+      "en-US": "e64ace79",
+      "es-ES": "3fc2d2e3",
+      "fr-FR": "edf69fa2",
+      "ja-JP": "54aef570",
+      "ko-KR": "dd018ea3",
+      "pt-PT": "ac8e427d",
+      "ru-RU": "45b7f12f"
+    }
   },
   "纯文档集合(<=20)": {
-    "en-US": "Pure document collection (<=20)  ",
+    "en-US": "Pure document collection (<=20)",
     "es-ES": "Colección exclusivamente de documentos (<=20)",
-    "ar-EG": "مجموعة مستندات فقط (<=20)  ",
+    "ar-EG": "مجموعة مستندات فقط (<=20)",
     "pt-PT": "Coleção exclusivamente de documentos (<=20)",
-    "ru-RU": "Коллекция только документов (<=20)  ",
+    "ru-RU": "Коллекция только документов (<=20)",
     "ja-JP": "純粋なドキュメントコレクション（<=20）",
-    "de-DE": "Reine Dokumentensammlung (<=20)  ",
+    "de-DE": "Reine Dokumentensammlung (<=20)",
     "fr-FR": "Collection documentaire uniquement composée de documents (≤20)",
     "ko-KR": "순수 문서 컬렉션(<=20)",
     "$files": ["src/electron/runtime-services/utils/minimum-unit-service.ts(3058-3073)"],
-    "$id": 5539
+    "$id": 5539,
+    "$reviewed": {
+      "ar-EG": "fef50046",
+      "de-DE": "4cd06ce9",
+      "en-US": "d2729db5",
+      "es-ES": "d70283b1",
+      "fr-FR": "7f4fd157",
+      "ja-JP": "9fa4d0d0",
+      "ko-KR": "fe8b3c73",
+      "pt-PT": "43c8a8df",
+      "ru-RU": "f080aea2"
+    }
   },
   "包含子目录或类型混合": {
     "en-US": "Contains subdirectories or mixed types",
@@ -114,7 +202,18 @@
     "fr-FR": "Contient des sous-répertoires ou des types mixtes",
     "ko-KR": "하위 디렉터리 포함 또는 유형 혼합",
     "$files": ["src/electron/runtime-services/utils/minimum-unit-service.ts(3235-3249)"],
-    "$id": 5540
+    "$id": 5540,
+    "$reviewed": {
+      "ar-EG": "da99641b",
+      "de-DE": "d5e7db95",
+      "en-US": "df6133f6",
+      "es-ES": "28b949b4",
+      "fr-FR": "44b3b295",
+      "ja-JP": "f8ad2057",
+      "ko-KR": "f4bca6e4",
+      "pt-PT": "d790cba5",
+      "ru-RU": "cfecdcaa"
+    }
   },
   "检查失败，按文件处理": {
     "en-US": "Check failed, process by file",
@@ -127,6 +226,17 @@
     "fr-FR": "Échec de la vérification, traiter par fichier",
     "ko-KR": "검사 실패, 파일별로 처리",
     "$files": ["src/electron/runtime-services/utils/minimum-unit-service.ts(3391-3405)"],
-    "$id": 5541
+    "$id": 5541,
+    "$reviewed": {
+      "ar-EG": "555f33f6",
+      "de-DE": "0a8d25bc",
+      "en-US": "d9812bb3",
+      "es-ES": "da759abb",
+      "fr-FR": "d8c52229",
+      "ja-JP": "7f30ddf2",
+      "ko-KR": "0c593b8e",
+      "pt-PT": "aa0d80a5",
+      "ru-RU": "0830f7f1"
+    }
   }
 }

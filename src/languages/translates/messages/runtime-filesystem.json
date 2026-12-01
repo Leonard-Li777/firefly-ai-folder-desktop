@@ -10,7 +10,18 @@
     "fr-FR": "FFmpeg n'est pas prêt (système FFmpeg non détecté), impossible de convertir l'audio",
     "ko-KR": "FFmpeg가 준비되지 않았으며(시스템 FFmpeg가 감지되지 않음) 오디오를 변환할 수 없습니다.",
     "$files": ["src/electron/runtime-services/filesystem/audio-converter.ts(2785-2821)"],
-    "$id": 9445
+    "$id": 9445,
+    "$reviewed": {
+      "ar-EG": "aab41515",
+      "de-DE": "2fa8ab40",
+      "en-US": "50fbba6a",
+      "es-ES": "821bdc62",
+      "fr-FR": "2af5dd0e",
+      "ja-JP": "45ab0ecb",
+      "ko-KR": "8cf3c5f7",
+      "pt-PT": "89d6cb84",
+      "ru-RU": "8cf17d0a"
+    }
   },
   "目录路径不能为空": {
     "en-US": "The directory path cannot be empty",
@@ -25,7 +36,18 @@
     "$files": [
       "src/electron/runtime-services/filesystem/common-resource-path-service.ts(6813-6825)"
     ],
-    "$id": 38307
+    "$id": 38307,
+    "$reviewed": {
+      "ar-EG": "914da35f",
+      "de-DE": "a207d1b1",
+      "en-US": "42b30cfb",
+      "es-ES": "2697a02a",
+      "fr-FR": "9f2e1a6f",
+      "ja-JP": "6a19c64a",
+      "ko-KR": "9b9526b0",
+      "pt-PT": "b4a427e5",
+      "ru-RU": "90c53fa9"
+    }
   },
   "目录路径必须是绝对路径": {
     "en-US": "The directory path must be an absolute path",
@@ -40,7 +62,18 @@
     "$files": [
       "src/electron/runtime-services/filesystem/common-resource-path-service.ts(6911-6926)"
     ],
-    "$id": 38308
+    "$id": 38308,
+    "$reviewed": {
+      "ar-EG": "637ad4c5",
+      "de-DE": "3645a104",
+      "en-US": "4efd4606",
+      "es-ES": "d15545fe",
+      "fr-FR": "ad9348ed",
+      "ja-JP": "de123c9d",
+      "ko-KR": "5deeb3f7",
+      "pt-PT": "22a1338c",
+      "ru-RU": "b6e18b67"
+    }
   },
   "所选目录不可写入，请更换其他目录": {
     "en-US": "The selected directory is not writable, please replace it with another directory",
@@ -53,11 +86,22 @@
     "fr-FR": "Le répertoire sélectionné n'est pas accessible en écriture, veuillez le remplacer par un autre répertoire",
     "ko-KR": "선택한 디렉터리가 쓰기 불가능하므로 다른 디렉터리로 바꾸십시오",
     "$files": [
+      "src/electron/runtime-services/filesystem/common-resource-path-service.ts(16323-16343)",
       "src/electron/runtime-services/filesystem/common-resource-path-service.ts(9342-9362)",
-      "src/electron/runtime-services/filesystem/common-resource-path-service.ts(9983-10003)",
-      "src/electron/runtime-services/filesystem/common-resource-path-service.ts(16323-16343)"
+      "src/electron/runtime-services/filesystem/common-resource-path-service.ts(9983-10003)"
     ],
-    "$id": 38309
+    "$id": 38309,
+    "$reviewed": {
+      "ar-EG": "24a693cc",
+      "de-DE": "5f4890a2",
+      "en-US": "7ac8d276",
+      "es-ES": "6162f55b",
+      "fr-FR": "6cda40f4",
+      "ja-JP": "7ccd3542",
+      "ko-KR": "04b008db",
+      "pt-PT": "79023392",
+      "ru-RU": "d3861c2b"
+    }
   },
   "更新缓存目录失败，请稍后重试": {
     "en-US": "Updating the cache directory failed, please try again later",
@@ -72,7 +116,18 @@
     "$files": [
       "src/electron/runtime-services/filesystem/common-resource-path-service.ts(17222-17240)"
     ],
-    "$id": 38310
+    "$id": 38310,
+    "$reviewed": {
+      "ar-EG": "4e2e8437",
+      "de-DE": "e52af4d1",
+      "en-US": "39112321",
+      "es-ES": "3b711c2c",
+      "fr-FR": "645fd436",
+      "ja-JP": "574a850a",
+      "ko-KR": "b69d6cd9",
+      "pt-PT": "21af3ea1",
+      "ru-RU": "465d14f1"
+    }
   },
   "数据库连接未初始化": {
     "en-US": "Database connection not initialized",
@@ -85,7 +140,18 @@
     "fr-FR": "La connexion à la base de données n'est pas initialisée",
     "ko-KR": "데이터베이스 연결이 초기화되지 않았습니다",
     "$files": ["src/electron/runtime-services/filesystem/directory-context-service.ts(2118-2131)"],
-    "$id": 8134
+    "$id": 8134,
+    "$reviewed": {
+      "ar-EG": "0e84f228",
+      "de-DE": "2807c259",
+      "en-US": "b029ab3d",
+      "es-ES": "ba4f99bf",
+      "fr-FR": "c1b7db10",
+      "ja-JP": "2acd39ec",
+      "ko-KR": "6d3849a7",
+      "pt-PT": "c7eea2b6",
+      "ru-RU": "04ad4a15"
+    }
   },
   "文件记录 { fileId } 不存在": {
     "en-US": "File record { fileId } does not exist",
@@ -98,10 +164,21 @@
     "fr-FR": "L'entrée de fichier { fileId } n'existe pas",
     "ko-KR": "파일 기록 { fileId }이(가) 존재하지 않습니다",
     "$files": [
-      "src/electron/runtime-services/filesystem/file-cleanup-service.ts(7587-7610)",
-      "src/electron/runtime-services/filesystem/file-cleanup-service.ts(13746-13769)"
+      "src/electron/runtime-services/filesystem/file-cleanup-service.ts(13746-13769)",
+      "src/electron/runtime-services/filesystem/file-cleanup-service.ts(7587-7610)"
     ],
-    "$id": 3305
+    "$id": 3305,
+    "$reviewed": {
+      "ar-EG": "4a055eb3",
+      "de-DE": "18632a22",
+      "en-US": "d83b5a81",
+      "es-ES": "0ea0c248",
+      "fr-FR": "482147f2",
+      "ja-JP": "bc9246fb",
+      "ko-KR": "63b3e646",
+      "pt-PT": "dfd4f3e6",
+      "ru-RU": "1cc6d89d"
+    }
   },
   "文件类型": {
     "en-US": "File type",
@@ -117,7 +194,18 @@
       "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(5162-5170)",
       "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(5227-5235)"
     ],
-    "$id": 10673
+    "$id": 10673,
+    "$reviewed": {
+      "ar-EG": "a05e1b06",
+      "de-DE": "62d872cf",
+      "en-US": "7072340b",
+      "es-ES": "fe7856ad",
+      "fr-FR": "58a0c10e",
+      "ja-JP": "f51296fe",
+      "ko-KR": "37e7fb6b",
+      "pt-PT": "4019a719",
+      "ru-RU": "31e483b2"
+    }
   },
   "智能文件名": {
     "en-US": "Smart file names",
@@ -137,7 +225,18 @@
       "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(5725-5734)",
       "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(6037-6046)"
     ],
-    "$id": 10674
+    "$id": 10674,
+    "$reviewed": {
+      "ar-EG": "ea83145e",
+      "de-DE": "cfdcbc5f",
+      "en-US": "371cb9c0",
+      "es-ES": "af001a9c",
+      "fr-FR": "a4a2c1ec",
+      "ja-JP": "7a29aef2",
+      "ko-KR": "ae18cc1b",
+      "pt-PT": "e4c4c3f2",
+      "ru-RU": "0f761246"
+    }
   },
   "日期": {
     "en-US": "Date",
@@ -150,7 +249,18 @@
     "fr-FR": "Date",
     "ko-KR": "날짜",
     "$files": ["src/electron/runtime-services/filesystem/naming-dsl-engine.ts(5193-5199)"],
-    "$id": 10675
+    "$id": 10675,
+    "$reviewed": {
+      "ar-EG": "6d5892d9",
+      "de-DE": "df5c3008",
+      "en-US": "eb9a4bc1",
+      "es-ES": "bcc47609",
+      "fr-FR": "eb9a4bc1",
+      "ja-JP": "d2aee2e6",
+      "ko-KR": "5caa75a8",
+      "pt-PT": "e5e429bc",
+      "ru-RU": "1355acb8"
+    }
   },
   "文件类型前置，后接智能文件名与修改日期": {
     "en-US": "The file type is prepended, followed by the smart file name and modification date.",
@@ -163,7 +273,18 @@
     "fr-FR": "Le type de fichier est précédé du préfixe, suivi du nom du fichier intelligent et de la date de modification.",
     "ko-KR": "파일 형식 앞에는 스마트 파일 이름과 수정 날짜가 옵니다.",
     "$files": ["src/electron/runtime-services/filesystem/naming-dsl-engine.ts(5288-5311)"],
-    "$id": 10676
+    "$id": 10676,
+    "$reviewed": {
+      "ar-EG": "bdced99c",
+      "de-DE": "94aa8d16",
+      "en-US": "2b404087",
+      "es-ES": "8f9f0688",
+      "fr-FR": "bde449ce",
+      "ja-JP": "cb01f781",
+      "ko-KR": "f1ccc8a4",
+      "pt-PT": "f9a977ca",
+      "ru-RU": "f7cce13c"
+    }
   },
   "修改日期": {
     "en-US": "Modification date",
@@ -176,7 +297,18 @@
     "fr-FR": "Date de modification",
     "ko-KR": "수정일",
     "$files": ["src/electron/runtime-services/filesystem/naming-dsl-engine.ts(5335-5343)"],
-    "$id": 10677
+    "$id": 10677,
+    "$reviewed": {
+      "ar-EG": "ac0e950b",
+      "de-DE": "186353a4",
+      "en-US": "ff4730b4",
+      "es-ES": "157eaeb9",
+      "fr-FR": "c004345f",
+      "ja-JP": "7f5e7858",
+      "ko-KR": "38313ae9",
+      "pt-PT": "ee4082cf",
+      "ru-RU": "a23626bc"
+    }
   },
   "日期前缀，便于按时间排序": {
     "en-US": "Date prefix to facilitate sorting by time",
@@ -189,7 +321,18 @@
     "fr-FR": "Préfixe de date pour faciliter le tri par heure",
     "ko-KR": "시간별로 쉽게 정렬할 수 있는 날짜 접두사",
     "$files": ["src/electron/runtime-services/filesystem/naming-dsl-engine.ts(5428-5444)"],
-    "$id": 10678
+    "$id": 10678,
+    "$reviewed": {
+      "ar-EG": "6a1ec216",
+      "de-DE": "fa070047",
+      "en-US": "b9c86830",
+      "es-ES": "6e153f7f",
+      "fr-FR": "8da6a74e",
+      "ja-JP": "a03dc91d",
+      "ko-KR": "b1251622",
+      "pt-PT": "87926f2e",
+      "ru-RU": "1d9cbdbb"
+    }
   },
   "题材维度": {
     "en-US": "Theme dimension",
@@ -202,7 +345,18 @@
     "fr-FR": "Dimension thématique",
     "ko-KR": "테마 차원",
     "$files": ["src/electron/runtime-services/filesystem/naming-dsl-engine.ts(5468-5476)"],
-    "$id": 10679
+    "$id": 10679,
+    "$reviewed": {
+      "ar-EG": "4977d1af",
+      "de-DE": "846e3750",
+      "en-US": "741a68ef",
+      "es-ES": "0ff963ab",
+      "fr-FR": "d40d53b9",
+      "ja-JP": "f454aaa6",
+      "ko-KR": "dd781ce1",
+      "pt-PT": "bb5bf47e",
+      "ru-RU": "36678176"
+    }
   },
   "题材": {
     "en-US": "Theme",
@@ -218,7 +372,18 @@
       "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(5520-5526)",
       "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(6203-6209)"
     ],
-    "$id": 10680
+    "$id": 10680,
+    "$reviewed": {
+      "ar-EG": "09ada65f",
+      "de-DE": "b2f1380a",
+      "en-US": "a797e309",
+      "es-ES": "6ae1bcaf",
+      "fr-FR": "f366ea6e",
+      "ja-JP": "4561c17e",
+      "ko-KR": "0fa1d7b4",
+      "pt-PT": "6ae1bcaf",
+      "ru-RU": "0300586b"
+    }
   },
   "题材标签前置，强化分类属性": {
     "en-US": "Subject tags are placed in front to strengthen classification attributes",
@@ -231,7 +396,18 @@
     "fr-FR": "Les balises de sujet sont placées devant pour renforcer les attributs de classification",
     "ko-KR": "분류 속성을 강화하기 위해 제목 태그를 앞에 배치합니다.",
     "$files": ["src/electron/runtime-services/filesystem/naming-dsl-engine.ts(5563-5580)"],
-    "$id": 10681
+    "$id": 10681,
+    "$reviewed": {
+      "ar-EG": "d0e86ff2",
+      "de-DE": "8c035a24",
+      "en-US": "21788387",
+      "es-ES": "f9087e2c",
+      "fr-FR": "4ab1f7b9",
+      "ja-JP": "0919bd8a",
+      "ko-KR": "0e409d3c",
+      "pt-PT": "59407570",
+      "ru-RU": "1e52cc82"
+    }
   },
   "作者": {
     "en-US": "Author",
@@ -244,7 +420,18 @@
     "fr-FR": "Auteur",
     "ko-KR": "작가",
     "$files": ["src/electron/runtime-services/filesystem/naming-dsl-engine.ts(5604-5610)"],
-    "$id": 10682
+    "$id": 10682,
+    "$reviewed": {
+      "ar-EG": "f0b9e421",
+      "de-DE": "7cf30520",
+      "en-US": "5fda23d6",
+      "es-ES": "7cf30520",
+      "fr-FR": "06f1962f",
+      "ja-JP": "e3a2f33a",
+      "ko-KR": "4f6f25ad",
+      "pt-PT": "7cf30520",
+      "ru-RU": "21857e00"
+    }
   },
   "作者或创作者前置": {
     "en-US": "Author or creator prefix",
@@ -257,7 +444,18 @@
     "fr-FR": "Préfixe d'auteur ou de créateur",
     "ko-KR": "작성자 또는 작성자 접두어",
     "$files": ["src/electron/runtime-services/filesystem/naming-dsl-engine.ts(5689-5701)"],
-    "$id": 10683
+    "$id": 10683,
+    "$reviewed": {
+      "ar-EG": "41d6b2fa",
+      "de-DE": "86305b6b",
+      "en-US": "4673626a",
+      "es-ES": "963bd6d2",
+      "fr-FR": "74a3c446",
+      "ja-JP": "01200729",
+      "ko-KR": "a0f9562a",
+      "pt-PT": "a3234bfa",
+      "ru-RU": "d21b6348"
+    }
   },
   "分辨率": {
     "en-US": "Resolution",
@@ -270,12 +468,23 @@
     "fr-FR": "Résolution",
     "ko-KR": "해결",
     "$files": [
-      "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(5741-5748)",
-      "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(5803-5810)",
       "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(20527-20534)",
-      "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(22868-22875)"
+      "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(22868-22875)",
+      "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(5741-5748)",
+      "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(5803-5810)"
     ],
-    "$id": 10684
+    "$id": 10684,
+    "$reviewed": {
+      "ar-EG": "d66a2535",
+      "de-DE": "cc32da2e",
+      "en-US": "516aae52",
+      "es-ES": "6ad442b3",
+      "fr-FR": "cd26e971",
+      "ja-JP": "cca07e28",
+      "ko-KR": "35b40389",
+      "pt-PT": "7c78afcd",
+      "ru-RU": "19f8b7db"
+    }
   },
   "序号": {
     "en-US": "Serial number",
@@ -291,7 +500,18 @@
       "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(5755-5761)",
       "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(5912-5918)"
     ],
-    "$id": 10685
+    "$id": 10685,
+    "$reviewed": {
+      "ar-EG": "0b391b85",
+      "de-DE": "22b6f6b5",
+      "en-US": "a5349d62",
+      "es-ES": "c0d1f1c4",
+      "fr-FR": "7e80d470",
+      "ja-JP": "fd44db24",
+      "ko-KR": "6b2dfe96",
+      "pt-PT": "154818fc",
+      "ru-RU": "017cee28"
+    }
   },
   "多模态媒体专用命名": {
     "en-US": "Multimodal media specific naming",
@@ -304,7 +524,18 @@
     "fr-FR": "Dénomination spécifique aux médias multimodaux",
     "ko-KR": "다중 모드 미디어별 이름 지정",
     "$files": ["src/electron/runtime-services/filesystem/naming-dsl-engine.ts(5845-5858)"],
-    "$id": 10686
+    "$id": 10686,
+    "$reviewed": {
+      "ar-EG": "bdfbadf9",
+      "de-DE": "052c38f6",
+      "en-US": "10d0d97a",
+      "es-ES": "92d4a8f7",
+      "fr-FR": "2175ebc4",
+      "ja-JP": "885879ea",
+      "ko-KR": "d1be76b6",
+      "pt-PT": "1dcb581a",
+      "ru-RU": "6164974e"
+    }
   },
   "创建日期": {
     "en-US": "Creation date",
@@ -317,7 +548,18 @@
     "fr-FR": "Date de création",
     "ko-KR": "생성일",
     "$files": ["src/electron/runtime-services/filesystem/naming-dsl-engine.ts(5882-5890)"],
-    "$id": 10687
+    "$id": 10687,
+    "$reviewed": {
+      "ar-EG": "070d26e1",
+      "de-DE": "be011490",
+      "en-US": "c175379b",
+      "es-ES": "2a3a94e6",
+      "fr-FR": "d5e8d1af",
+      "ja-JP": "56f68cf7",
+      "ko-KR": "a5466453",
+      "pt-PT": "e8ca6ec2",
+      "ru-RU": "9b649539"
+    }
   },
   "原文件名": {
     "en-US": "Original filename",
@@ -330,7 +572,18 @@
     "fr-FR": "Nom de fichier d'origine",
     "ko-KR": "원본 파일명",
     "$files": ["src/electron/runtime-services/filesystem/naming-dsl-engine.ts(5897-5905)"],
-    "$id": 10688
+    "$id": 10688,
+    "$reviewed": {
+      "ar-EG": "2f46c908",
+      "de-DE": "7bdbeb85",
+      "en-US": "01a63c03",
+      "es-ES": "0acf130e",
+      "fr-FR": "8c0e0304",
+      "ja-JP": "c1465811",
+      "ko-KR": "abe0d35b",
+      "pt-PT": "18a4c6ad",
+      "ru-RU": "b43e16c2"
+    }
   },
   "保留原文件名与三位序号": {
     "en-US": "Keep the original file name and three-digit serial number",
@@ -343,7 +596,18 @@
     "fr-FR": "Conservez le nom de fichier d'origine et le numéro de série à trois chiffres",
     "ko-KR": "원본 파일명과 3자리 일련번호를 유지하세요.",
     "$files": ["src/electron/runtime-services/filesystem/naming-dsl-engine.ts(5998-6013)"],
-    "$id": 10689
+    "$id": 10689,
+    "$reviewed": {
+      "ar-EG": "9e4554d4",
+      "de-DE": "504a7231",
+      "en-US": "95dfce11",
+      "es-ES": "9ee4aa18",
+      "fr-FR": "ec25f4ea",
+      "ja-JP": "ab9b8976",
+      "ko-KR": "0fc9474d",
+      "pt-PT": "e2408e8e",
+      "ru-RU": "f41992a8"
+    }
   },
   "质量分": {
     "en-US": "Quality points",
@@ -356,20 +620,42 @@
     "fr-FR": "Points de qualité",
     "ko-KR": "품질 포인트",
     "$files": ["src/electron/runtime-services/filesystem/naming-dsl-engine.ts(6053-6060)"],
-    "$id": 10690
+    "$id": 10690,
+    "$reviewed": {
+      "ar-EG": "dca530db",
+      "de-DE": "a56bb3c8",
+      "en-US": "0bfcc36d",
+      "es-ES": "9969cedc",
+      "fr-FR": "9bb90546",
+      "ja-JP": "e7745918",
+      "ko-KR": "7bbc3bfe",
+      "pt-PT": "130a0ce0",
+      "ru-RU": "c1f6041a"
+    }
   },
   "标记 AI 质量评分": {
     "en-US": "Flag AI quality score",
     "es-ES": "Marcar puntuación de calidad de IA",
     "ar-EG": "الإبلاغ عن نقاط جودة الذكاء الاصطناعي",
-    "pt-PT": "Pontuação de qualidade da IA ​​de sinalização",
+    "pt-PT": "Pontuação de qualidade da IA de sinalização",
     "ru-RU": "Пометить показатель качества ИИ",
     "ja-JP": "AI 品質スコアにフラグを付ける",
     "de-DE": "Kennzeichnen Sie den KI-Qualitätsfaktor",
     "fr-FR": "Signaler le niveau de qualité de l'IA",
     "ko-KR": "AI 품질평가점수 신고",
     "$files": ["src/electron/runtime-services/filesystem/naming-dsl-engine.ts(6131-6145)"],
-    "$id": 10691
+    "$id": 10691,
+    "$reviewed": {
+      "ar-EG": "a18f135f",
+      "de-DE": "c45e406e",
+      "en-US": "f8251107",
+      "es-ES": "a181f425",
+      "fr-FR": "b78c30a0",
+      "ja-JP": "0406b858",
+      "ko-KR": "88bb2486",
+      "pt-PT": "2aff498c",
+      "ru-RU": "09b66039"
+    }
   },
   "全维度属性组合": {
     "en-US": "Full-dimensional attribute combination",
@@ -382,7 +668,18 @@
     "fr-FR": "Combinaison d'attributs pleine dimension",
     "ko-KR": "전체 차원 속성 조합",
     "$files": ["src/electron/runtime-services/filesystem/naming-dsl-engine.ts(6166-6177)"],
-    "$id": 10692
+    "$id": 10692,
+    "$reviewed": {
+      "ar-EG": "de823605",
+      "de-DE": "55685d9d",
+      "en-US": "c5fa46d6",
+      "es-ES": "9b8f9806",
+      "fr-FR": "a0897586",
+      "ja-JP": "c2fd2321",
+      "ko-KR": "13311273",
+      "pt-PT": "94265645",
+      "ru-RU": "5eaed1bf"
+    }
   },
   "题材、名称、日期与序号复合命名": {
     "en-US": "Compound naming of subject, name, date and serial number",
@@ -395,7 +692,18 @@
     "fr-FR": "Dénomination composée du sujet, du nom, de la date et du numéro de série",
     "ko-KR": "주체, 이름, 날짜, 일련번호를 복합적으로 명명하는 것",
     "$files": ["src/electron/runtime-services/filesystem/naming-dsl-engine.ts(6274-6293)"],
-    "$id": 10693
+    "$id": 10693,
+    "$reviewed": {
+      "ar-EG": "a8435403",
+      "de-DE": "05f1262f",
+      "en-US": "57ce86c0",
+      "es-ES": "af9c4b6c",
+      "fr-FR": "f9e97104",
+      "ja-JP": "4533e9ba",
+      "ko-KR": "364187bd",
+      "pt-PT": "6c07e0c0",
+      "ru-RU": "1ccf1ded"
+    }
   },
   "时长": {
     "en-US": "Duration",
@@ -411,7 +719,18 @@
       "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(20577-20583)",
       "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(24024-24030)"
     ],
-    "$id": 10695
+    "$id": 10695,
+    "$reviewed": {
+      "ar-EG": "5f08c1ab",
+      "de-DE": "f6e58177",
+      "en-US": "1370004d",
+      "es-ES": "63ce53f4",
+      "fr-FR": "6feac25e",
+      "ja-JP": "3634e0c0",
+      "ko-KR": "5b393529",
+      "pt-PT": "92fabe45",
+      "ru-RU": "2254ab6c"
+    }
   },
   "页数": {
     "en-US": "Number of pages",
@@ -427,7 +746,18 @@
       "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(20628-20634)",
       "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(27170-27176)"
     ],
-    "$id": 10696
+    "$id": 10696,
+    "$reviewed": {
+      "ar-EG": "a623e049",
+      "de-DE": "b8d10f49",
+      "en-US": "2df2b038",
+      "es-ES": "2aad8817",
+      "fr-FR": "122d66d0",
+      "ja-JP": "bd1096d3",
+      "ko-KR": "d7aac068",
+      "pt-PT": "2aad8817",
+      "ru-RU": "090cfe19"
+    }
   },
   "编码": {
     "en-US": "Coding",
@@ -443,7 +773,18 @@
       "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(20679-20685)",
       "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(29370-29376)"
     ],
-    "$id": 10697
+    "$id": 10697,
+    "$reviewed": {
+      "ar-EG": "6c720e75",
+      "de-DE": "723e6319",
+      "en-US": "224abff6",
+      "es-ES": "c7845863",
+      "fr-FR": "3083bdc2",
+      "ja-JP": "8f8ebf45",
+      "ko-KR": "7c8c0aa5",
+      "pt-PT": "698c9eba",
+      "ru-RU": "690e8c67"
+    }
   },
   "编码格式": {
     "en-US": "Encoding format",
@@ -459,7 +800,18 @@
       "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(20736-20744)",
       "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(29427-29435)"
     ],
-    "$id": 10698
+    "$id": 10698,
+    "$reviewed": {
+      "ar-EG": "e8c092db",
+      "de-DE": "0ceafb27",
+      "en-US": "f8b95770",
+      "es-ES": "5faa0974",
+      "fr-FR": "cb84ff15",
+      "ja-JP": "c4abad68",
+      "ko-KR": "58f3938e",
+      "pt-PT": "0e94b4f1",
+      "ru-RU": "17b50e5d"
+    }
   },
   "宽度": {
     "en-US": "Width",
@@ -472,7 +824,18 @@
     "fr-FR": "Largeur",
     "ko-KR": "너비",
     "$files": ["src/electron/runtime-services/filesystem/naming-dsl-engine.ts(21351-21357)"],
-    "$id": 10699
+    "$id": 10699,
+    "$reviewed": {
+      "ar-EG": "3c77984f",
+      "de-DE": "861387c8",
+      "en-US": "a58ddf50",
+      "es-ES": "4fb4e008",
+      "fr-FR": "43a7ce0a",
+      "ja-JP": "690c5a27",
+      "ko-KR": "bba8505e",
+      "pt-PT": "795fe2fe",
+      "ru-RU": "62bca579"
+    }
   },
   "高度": {
     "en-US": "High",
@@ -485,7 +848,18 @@
     "fr-FR": "Haut",
     "ko-KR": "높은",
     "$files": ["src/electron/runtime-services/filesystem/naming-dsl-engine.ts(21754-21760)"],
-    "$id": 10700
+    "$id": 10700,
+    "$reviewed": {
+      "ar-EG": "034d871b",
+      "de-DE": "bc2ace52",
+      "en-US": "b1a5954a",
+      "es-ES": "f46edd02",
+      "fr-FR": "9ef48e7c",
+      "ja-JP": "e9d57f21",
+      "ko-KR": "c1aed064",
+      "pt-PT": "f46edd02",
+      "ru-RU": "eaf38cfb"
+    }
   },
   "{hh}时{mm}分{ss}秒": {
     "en-US": "{hh}hours{mm}minutes{ss}seconds",
@@ -498,7 +872,18 @@
     "fr-FR": "{hh}heures{mm}minutes{ss}secondes",
     "ko-KR": "{hh}시간{mm}분{ss}초",
     "$files": ["src/electron/runtime-services/filesystem/naming-dsl-engine.ts(26253-26272)"],
-    "$id": 10701
+    "$id": 10701,
+    "$reviewed": {
+      "ar-EG": "a11bfc95",
+      "de-DE": "c99c59a1",
+      "en-US": "f1abc95b",
+      "es-ES": "2f1dfe4e",
+      "fr-FR": "d829474b",
+      "ja-JP": "486cce6d",
+      "ko-KR": "947711cc",
+      "pt-PT": "2f1dfe4e",
+      "ru-RU": "aaa0c980"
+    }
   },
   "{mm}分{ss}秒": {
     "en-US": "{mm}minutes{ss}seconds",
@@ -506,12 +891,23 @@
     "ar-EG": "{mm}دقائق{ss}ثواني",
     "pt-PT": "{mm}minutos{ss}segundos",
     "ru-RU": "{mm}минуты{ss}секунды",
-    "ja-JP": "____$__$__$__________秒",
+    "ja-JP": "{mm}分{ss}秒",
     "de-DE": "{mm}Minuten{ss}Sekunden",
     "fr-FR": "{mm}minutes{ss}secondes",
     "ko-KR": "{mm}분{ss}초",
     "$files": ["src/electron/runtime-services/filesystem/naming-dsl-engine.ts(26323-26337)"],
-    "$id": 10702
+    "$id": 10702,
+    "$reviewed": {
+      "ar-EG": "c6568732",
+      "de-DE": "99621712",
+      "en-US": "70f019da",
+      "es-ES": "c8ae8e64",
+      "fr-FR": "6135c995",
+      "ja-JP": "6d89bf14",
+      "ko-KR": "ebb3c5ac",
+      "pt-PT": "c8ae8e64",
+      "ru-RU": "7f992ac8"
+    }
   },
   "生成新文件名异常": {
     "en-US": "Generate new filename exception",
@@ -527,7 +923,18 @@
       "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(48053-48065)",
       "src/electron/runtime-services/filesystem/naming-dsl-engine.ts(49178-49190)"
     ],
-    "$id": 10705
+    "$id": 10705,
+    "$reviewed": {
+      "ar-EG": "259359f9",
+      "de-DE": "96bb118b",
+      "en-US": "c048ae26",
+      "es-ES": "8f7e8cd1",
+      "fr-FR": "59b16aae",
+      "ja-JP": "d6bc85a2",
+      "ko-KR": "8dbd8b15",
+      "pt-PT": "3871360d",
+      "ru-RU": "8d621ae6"
+    }
   },
   "更新智能文件名异常": {
     "en-US": "Update smart filename exception",
@@ -540,20 +947,42 @@
     "fr-FR": "Mettre à jour l'exception de nom de fichier intelligent",
     "ko-KR": "스마트 파일 이름 예외 업데이트",
     "$files": ["src/electron/runtime-services/filesystem/naming-dsl-engine.ts(50247-50260)"],
-    "$id": 10706
+    "$id": 10706,
+    "$reviewed": {
+      "ar-EG": "2c18518a",
+      "de-DE": "08ffc4b4",
+      "en-US": "691806ee",
+      "es-ES": "924aaacb",
+      "fr-FR": "1e4ad8a1",
+      "ja-JP": "d49272ab",
+      "ko-KR": "d8c966c7",
+      "pt-PT": "15b3cf3f",
+      "ru-RU": "b73a6b2d"
+    }
   },
   "完成": {
     "en-US": "Completed",
-    "es-ES": "Completado\r",
-    "ar-EG": "تم الانتهاء\r",
-    "pt-PT": "Concluído\r",
-    "ru-RU": "Завершено\r",
-    "ja-JP": "完了\r",
+    "es-ES": "Completado",
+    "ar-EG": "تم الانتهاء",
+    "pt-PT": "Concluído",
+    "ru-RU": "Завершено",
+    "ja-JP": "完了",
     "de-DE": "Abgeschlossen",
-    "fr-FR": "Terminé\r",
+    "fr-FR": "Terminé",
     "ko-KR": "완료",
     "$files": ["src/electron/runtime-services/filesystem/organize-progress-tracker.ts(2452-2458)"],
-    "$id": 5895
+    "$id": 5895,
+    "$reviewed": {
+      "ar-EG": "094c141c",
+      "de-DE": "be274c6e",
+      "en-US": "1798b3ba",
+      "es-ES": "76a3d55a",
+      "fr-FR": "3bc59720",
+      "ja-JP": "1cae18a9",
+      "ko-KR": "8d868037",
+      "pt-PT": "dbeb4db1",
+      "ru-RU": "016bc923"
+    }
   },
   "Simple 模式下跳过 PDF/Office 缩略图生成": {
     "en-US": "Skip PDF/Office thumbnail generation in Simple mode",
@@ -566,20 +995,42 @@
     "fr-FR": "Ignorer la génération de vignettes PDF/Office en mode simple",
     "ko-KR": "단순 모드에서 PDF/Office 축소판 생성 건너뛰기",
     "$files": ["src/electron/runtime-services/filesystem/thumbnail-service.ts(9537-9570)"],
-    "$id": 11055
+    "$id": 11055,
+    "$reviewed": {
+      "ar-EG": "9c6327ce",
+      "de-DE": "7b031357",
+      "en-US": "2d28d3e9",
+      "es-ES": "0834b304",
+      "fr-FR": "1f633273",
+      "ja-JP": "d9ad41aa",
+      "ko-KR": "31cc337c",
+      "pt-PT": "9fdee7b2",
+      "ru-RU": "17617057"
+    }
   },
   "文件不存在: {filePath}": {
     "en-US": "File does not exist: {filePath}",
-    "es-ES": "El archivo no existe: {filePath}\r",
-    "ar-EG": "الملف غير موجود: {filePath}\r",
-    "pt-PT": "Ficheiro não existe: {filePath}\r",
-    "ru-RU": "Файл не существует: {filePath}\r",
-    "ja-JP": "ファイルが存在しません: {filePath}\r",
+    "es-ES": "El archivo no existe: {filePath}",
+    "ar-EG": "الملف غير موجود: {filePath}",
+    "pt-PT": "Ficheiro não existe: {filePath}",
+    "ru-RU": "Файл не существует: {filePath}",
+    "ja-JP": "ファイルが存在しません: {filePath}",
     "de-DE": "Datei existiert nicht: {filePath}",
-    "fr-FR": "Le fichier n'existe pas : {filePath}\r",
+    "fr-FR": "Le fichier n'existe pas : {filePath}",
     "ko-KR": "파일이 존재하지 않음: {filePath}",
     "$files": ["src/electron/runtime-services/filesystem/thumbnail-service.ts(9860-9881)"],
-    "$id": 5897
+    "$id": 5897,
+    "$reviewed": {
+      "ar-EG": "99b516d4",
+      "de-DE": "32cfca3a",
+      "en-US": "67148d5e",
+      "es-ES": "a39b641c",
+      "fr-FR": "f68983a9",
+      "ja-JP": "f9f9f7c5",
+      "ko-KR": "025c2ae0",
+      "pt-PT": "bd63862b",
+      "ru-RU": "e25941cb"
+    }
   },
   "所有缩略图生成方法都失败（缓存）": {
     "en-US": "All thumbnail generation methods failed (cache)",
@@ -592,7 +1043,18 @@
     "fr-FR": "Toutes les méthodes de génération de vignettes ont échoué (cache)",
     "ko-KR": "모든 썸네일 생성 방법이 실패했습니다 (캐시)",
     "$files": ["src/electron/runtime-services/filesystem/thumbnail-service.ts(10163-10183)"],
-    "$id": 8032
+    "$id": 8032,
+    "$reviewed": {
+      "ar-EG": "a58b4436",
+      "de-DE": "80d30966",
+      "en-US": "377ef349",
+      "es-ES": "87a589f3",
+      "fr-FR": "b146d4a3",
+      "ja-JP": "d3910669",
+      "ko-KR": "49196561",
+      "pt-PT": "9a80d289",
+      "ru-RU": "6900985e"
+    }
   },
   "所有缩略图生成方法都失败": {
     "en-US": "All thumbnail generation methods failed",
@@ -605,7 +1067,18 @@
     "fr-FR": "Toutes les méthodes de génération des miniatures ont échoué",
     "ko-KR": "모든 썸네일 생성 방법이 실패함",
     "$files": ["src/electron/runtime-services/filesystem/thumbnail-service.ts(12387-12403)"],
-    "$id": 5898
+    "$id": 5898,
+    "$reviewed": {
+      "ar-EG": "daf373f1",
+      "de-DE": "ffbecf30",
+      "en-US": "98b68416",
+      "es-ES": "ce9ddf5a",
+      "fr-FR": "c8cb2d79",
+      "ja-JP": "e3e963a5",
+      "ko-KR": "438e35d7",
+      "pt-PT": "f2910434",
+      "ru-RU": "150d04f1"
+    }
   },
   "原文件不存在: {filePath}": {
     "en-US": "The original file does not exist: {filePath}",
@@ -618,7 +1091,18 @@
     "fr-FR": "Le fichier d'origine n'existe pas : {filePath}",
     "ko-KR": "원본 파일이 존재하지 않습니다: {filePath}",
     "$files": ["src/electron/runtime-services/filesystem/thumbnail-service.ts(14957-14979)"],
-    "$id": 11056
+    "$id": 11056,
+    "$reviewed": {
+      "ar-EG": "09ffe356",
+      "de-DE": "89091db2",
+      "en-US": "824e39af",
+      "es-ES": "f6a7d161",
+      "fr-FR": "e7883509",
+      "ja-JP": "60dfb039",
+      "ko-KR": "217e5097",
+      "pt-PT": "2e41c3bb",
+      "ru-RU": "c419bbff"
+    }
   },
   "100% 完全精确一致文件": {
     "en-US": "100% Exact Duplicate Files",
@@ -633,7 +1117,18 @@
     "$files": [
       "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(370-387)"
     ],
-    "$id": 19946
+    "$id": 19946,
+    "$reviewed": {
+      "ar-EG": "fac993a2",
+      "de-DE": "a37f1fca",
+      "en-US": "ef05301a",
+      "es-ES": "0f6b2a08",
+      "fr-FR": "bd4daa76",
+      "ja-JP": "685a7c5e",
+      "ko-KR": "38544cb4",
+      "pt-PT": "0035b78b",
+      "ru-RU": "edbc74a9"
+    }
   },
   "视觉感知相似图像": {
     "en-US": "Perceptually Similar Images",
@@ -648,7 +1143,18 @@
     "$files": [
       "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(487-499)"
     ],
-    "$id": 19947
+    "$id": 19947,
+    "$reviewed": {
+      "ar-EG": "f25ddec7",
+      "de-DE": "60156dca",
+      "en-US": "bfd35592",
+      "es-ES": "152f4bda",
+      "fr-FR": "d0dd3ba1",
+      "ja-JP": "a1ae8b3b",
+      "ko-KR": "350188ca",
+      "pt-PT": "d617eac2",
+      "ru-RU": "18711860"
+    }
   },
   "同源/声学相似音频文件": {
     "en-US": "Same Source/Acoustically Similar Audio Files",
@@ -663,7 +1169,18 @@
     "$files": [
       "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(594-609)"
     ],
-    "$id": 19948
+    "$id": 19948,
+    "$reviewed": {
+      "ar-EG": "225c7756",
+      "de-DE": "9d444e81",
+      "en-US": "73b189f6",
+      "es-ES": "3cf0b552",
+      "fr-FR": "5e72bf83",
+      "ja-JP": "985eb1bf",
+      "ko-KR": "ae84ef1d",
+      "pt-PT": "51400f0a",
+      "ru-RU": "8b0aa857"
+    }
   },
   "同源/画面相似视频文件": {
     "en-US": "Same Source/Visually Similar Video Files",
@@ -678,7 +1195,18 @@
     "$files": [
       "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(709-724)"
     ],
-    "$id": 19949
+    "$id": 19949,
+    "$reviewed": {
+      "ar-EG": "55d8ad95",
+      "de-DE": "ea576f53",
+      "en-US": "62feb50a",
+      "es-ES": "0e74d3b4",
+      "fr-FR": "da24c2ee",
+      "ja-JP": "9203d5c5",
+      "ko-KR": "a6b60cff",
+      "pt-PT": "5cc959f5",
+      "ru-RU": "ea3079a5"
+    }
   },
   "扩展名不匹配文件": {
     "en-US": "Files with Mismatched Extensions",
@@ -693,7 +1221,18 @@
     "$files": [
       "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(782-794)"
     ],
-    "$id": 19950
+    "$id": 19950,
+    "$reviewed": {
+      "ar-EG": "b2fba1e1",
+      "de-DE": "c74be861",
+      "en-US": "6b8b1e62",
+      "es-ES": "0f2e7f86",
+      "fr-FR": "54d2c1d3",
+      "ja-JP": "9cb30b73",
+      "ko-KR": "f4fe9ae2",
+      "pt-PT": "a31c895f",
+      "ru-RU": "9f1fa64d"
+    }
   },
   "空文件夹": {
     "en-US": "Empty folder",
@@ -708,7 +1247,18 @@
     "$files": [
       "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(876-884)"
     ],
-    "$id": 19951
+    "$id": 19951,
+    "$reviewed": {
+      "ar-EG": "1b726ed6",
+      "de-DE": "450687e6",
+      "en-US": "8920b204",
+      "es-ES": "bcd8dea2",
+      "fr-FR": "2df0b68f",
+      "ja-JP": "97a354be",
+      "ko-KR": "d79fcec8",
+      "pt-PT": "9b722b44",
+      "ru-RU": "f117c1ee"
+    }
   },
   "占用空间超大文件": {
     "en-US": "Oversized Files",
@@ -723,7 +1273,18 @@
     "$files": [
       "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(958-970)"
     ],
-    "$id": 19952
+    "$id": 19952,
+    "$reviewed": {
+      "ar-EG": "6c340b27",
+      "de-DE": "42011f43",
+      "en-US": "d25512da",
+      "es-ES": "e92c5043",
+      "fr-FR": "2027d8b4",
+      "ja-JP": "6a0c714c",
+      "ko-KR": "ab41b52c",
+      "pt-PT": "ebc0a0e2",
+      "ru-RU": "eb17058f"
+    }
   },
   "0 字节空文件": {
     "en-US": "0 byte empty file",
@@ -738,7 +1299,18 @@
     "$files": [
       "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(1048-1059)"
     ],
-    "$id": 19953
+    "$id": 19953,
+    "$reviewed": {
+      "ar-EG": "38200d9d",
+      "de-DE": "b25d52b2",
+      "en-US": "a16bf75c",
+      "es-ES": "ea2ccd94",
+      "fr-FR": "2033010b",
+      "ja-JP": "361567cc",
+      "ko-KR": "fdad034c",
+      "pt-PT": "ea94e6b5",
+      "ru-RU": "cf4d4f5a"
+    }
   },
   "临时与残留缓存文件": {
     "en-US": "Temporary and Residual Cache Files",
@@ -753,7 +1325,18 @@
     "$files": [
       "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(1140-1153)"
     ],
-    "$id": 19954
+    "$id": 19954,
+    "$reviewed": {
+      "ar-EG": "3d647a01",
+      "de-DE": "e0eb1946",
+      "en-US": "7974f9b6",
+      "es-ES": "4db3d411",
+      "fr-FR": "37cec45c",
+      "ja-JP": "7fad20be",
+      "ko-KR": "6128c737",
+      "pt-PT": "18ac8e36",
+      "ru-RU": "4d4c61cd"
+    }
   },
   "无效或断裂的软链接": {
     "en-US": "Invalid or Broken Symbolic Links",
@@ -768,7 +1351,18 @@
     "$files": [
       "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(1241-1254)"
     ],
-    "$id": 19955
+    "$id": 19955,
+    "$reviewed": {
+      "ar-EG": "aafa4417",
+      "de-DE": "27d6ac1e",
+      "en-US": "399bfaf4",
+      "es-ES": "23acc890",
+      "fr-FR": "0e38b0d8",
+      "ja-JP": "577db822",
+      "ko-KR": "603fdd15",
+      "pt-PT": "edbfdb90",
+      "ru-RU": "99df659d"
+    }
   },
   "损坏或无法解码的文件": {
     "en-US": "Corrupted or Undecodable Files",
@@ -783,7 +1377,18 @@
     "$files": [
       "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(1334-1348)"
     ],
-    "$id": 19956
+    "$id": 19956,
+    "$reviewed": {
+      "ar-EG": "8e9d506b",
+      "de-DE": "cf6fc770",
+      "en-US": "0693796f",
+      "es-ES": "578158c4",
+      "fr-FR": "8c6b04db",
+      "ja-JP": "4ee7cac1",
+      "ko-KR": "e1cea52e",
+      "pt-PT": "42f16892",
+      "ru-RU": "0ad1335b"
+    }
   },
   "包含异常/不合规字符的文件名": {
     "en-US": "Filenames with Abnormal/Non-Compliant Characters",
@@ -798,7 +1403,18 @@
     "$files": [
       "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(1422-1440)"
     ],
-    "$id": 19957
+    "$id": 19957,
+    "$reviewed": {
+      "ar-EG": "adb833df",
+      "de-DE": "2834326a",
+      "en-US": "30c64f4f",
+      "es-ES": "cbe1b443",
+      "fr-FR": "2a76253d",
+      "ja-JP": "16204bc4",
+      "ko-KR": "7f837645",
+      "pt-PT": "0b847fae",
+      "ru-RU": "27481117"
+    }
   },
   "可清除 Exif 隐私信息的文件": {
     "en-US": "Files with Removable Exif Privacy Data",
@@ -813,7 +1429,18 @@
     "$files": [
       "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(1496-1516)"
     ],
-    "$id": 19958
+    "$id": 19958,
+    "$reviewed": {
+      "ar-EG": "24d7753e",
+      "de-DE": "85127987",
+      "en-US": "27fb8b89",
+      "es-ES": "ccba9df1",
+      "fr-FR": "c4e47bc3",
+      "ja-JP": "53656652",
+      "ko-KR": "96f9df62",
+      "pt-PT": "80191212",
+      "ru-RU": "6f47c46c"
+    }
   },
   "可转码/优化的高效能视频": {
     "en-US": "Transcodable/Optimizable High-Efficiency Video",
@@ -828,7 +1455,18 @@
     "$files": [
       "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(1575-1591)"
     ],
-    "$id": 19959
+    "$id": 19959,
+    "$reviewed": {
+      "ar-EG": "dc59b574",
+      "de-DE": "cf15e863",
+      "en-US": "182415b6",
+      "es-ES": "1020dee3",
+      "fr-FR": "f20a1a9b",
+      "ja-JP": "3087ce49",
+      "ko-KR": "461d3aaa",
+      "pt-PT": "d3a8816d",
+      "ru-RU": "f558c18c"
+    }
   },
   "多模态特征识别组": {
     "en-US": "Multimodal Feature Recognition Groups",
@@ -843,7 +1481,18 @@
     "$files": [
       "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-recommendation.ts(1635-1647)"
     ],
-    "$id": 19960
+    "$id": 19960,
+    "$reviewed": {
+      "ar-EG": "5a826c0d",
+      "de-DE": "6277b74f",
+      "en-US": "84ada401",
+      "es-ES": "e5e78aef",
+      "fr-FR": "47cad5cc",
+      "ja-JP": "aa7106c9",
+      "ko-KR": "54b01849",
+      "pt-PT": "39fe2577",
+      "ru-RU": "08c9b066"
+    }
   },
   "扫描完成": {
     "en-US": "Scan Complete",
@@ -858,7 +1507,18 @@
     "$files": [
       "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-scanner.ts(3715-3723)"
     ],
-    "$id": 19961
+    "$id": 19961,
+    "$reviewed": {
+      "ar-EG": "c34b614b",
+      "de-DE": "437ffeb2",
+      "en-US": "dd2be2d5",
+      "es-ES": "31a40e92",
+      "fr-FR": "e655f3c3",
+      "ja-JP": "d056fb83",
+      "ko-KR": "3bdcfd61",
+      "pt-PT": "e1c451b6",
+      "ru-RU": "9677c101"
+    }
   },
   "发现重复组": {
     "en-US": "Find Duplicate Groups",
@@ -873,14 +1533,25 @@
     "$files": [
       "src/electron/runtime-services/filesystem/duplicate-detection/duplicate-scanner.ts(4934-4943)"
     ],
-    "$id": 19962
+    "$id": 19962,
+    "$reviewed": {
+      "ar-EG": "a2ae33bd",
+      "de-DE": "153dcb0e",
+      "en-US": "095f6274",
+      "es-ES": "eca1bc87",
+      "fr-FR": "b08fc152",
+      "ja-JP": "12c1f05c",
+      "ko-KR": "38a8687f",
+      "pt-PT": "bc9ad820",
+      "ru-RU": "1ef5bf8a"
+    }
   },
   "端侧 HAC 智能聚类完成，共识别出 {count} 个主题目录 (耗时 {ms}ms)": {
     "en-US": "Intelligent clustering of end-side HAC is completed, and {count} topic catalogs are determined by consensus (time-consuming {ms}ms)",
     "es-ES": "Se completa la agrupación inteligente de HAC en el extremo y los {count} catálogos de temas se determinan por consenso ({ms} ms que requiere mucho tiempo)",
     "ar-EG": "اكتمال تجميع ذكي من الجانب نهاية هاك ، و {count} يتم تحديد كتالوجات الموضوع بتوافق الآراء (تستغرق وقتا طويلا {ms} مللي ثانية)",
     "pt-PT": "O agrupamento inteligente do HAC final é concluído e os catálogos de tópicos {count} são determinados por consenso ({ms} ms demorado)",
-    "ru-RU": "Интеллектуальная кластеризация конечных HAC завершена, и тематические каталоги _BOS_} определяются на основе консенсуса (это занимает много времени {count}мс).",
+    "ru-RU": "Локальная интеллектуальная кластеризация HAC завершена: определено {count} тематических каталогов (за {ms} мс)",
     "ja-JP": "エンド側HACのインテリジェントなクラスタリングが完了し、{count}トピックカタログはコンセンサスによって決定されます(時間のかかる{ms}ms)",
     "de-DE": "Intelligentes Clustering von endseitigem HAC ist abgeschlossen und {count} Themenkataloge werden im Konsens festgelegt (zeitaufwändige {ms} ms)",
     "fr-FR": "Le clustering intelligent des HAC côté terminal est terminé et les {count} catalogues de sujets sont déterminés par consensus ({ms} ms chronophages)",
@@ -888,7 +1559,18 @@
     "$files": [
       "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(25583-25631)"
     ],
-    "$id": 19964
+    "$id": 19964,
+    "$reviewed": {
+      "ar-EG": "195cdf8d",
+      "de-DE": "d91bba59",
+      "en-US": "b0e4ef53",
+      "es-ES": "561c9325",
+      "fr-FR": "faeed4c0",
+      "ja-JP": "f1daac5e",
+      "ko-KR": "489596f4",
+      "pt-PT": "c10a9af7",
+      "ru-RU": "453ba58d"
+    }
   },
   "智能聚类整理": {
     "en-US": "Intelligent clustering and sorting",
@@ -903,7 +1585,18 @@
     "$files": [
       "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(33842-33852)"
     ],
-    "$id": 21920
+    "$id": 21920,
+    "$reviewed": {
+      "ar-EG": "7206f616",
+      "de-DE": "f92e1ad5",
+      "en-US": "a4b1f7bf",
+      "es-ES": "a4bb4c60",
+      "fr-FR": "d9838683",
+      "ja-JP": "b493e406",
+      "ko-KR": "4a6aa568",
+      "pt-PT": "05558cd9",
+      "ru-RU": "d0d88bed"
+    }
   },
   "核心引擎未初始化，请等待初始化完成后再试": {
     "en-US": "Core engine not initialized, please wait for initialization to complete and try again",
@@ -919,7 +1612,18 @@
       "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(49527-49551)",
       "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(50393-50417)"
     ],
-    "$id": 8077
+    "$id": 8077,
+    "$reviewed": {
+      "ar-EG": "db7f772c",
+      "de-DE": "41d3ab88",
+      "en-US": "73058c72",
+      "es-ES": "f9368cc5",
+      "fr-FR": "b024ef47",
+      "ja-JP": "87c440d4",
+      "ko-KR": "b5d8fe26",
+      "pt-PT": "39588879",
+      "ru-RU": "6fb36d7d"
+    }
   },
   "工作目录不存在: {workspaceDirectoryPath}": {
     "en-US": "Workspace directory does not exist: {workspaceDirectoryPath}",
@@ -934,7 +1638,18 @@
     "$files": [
       "src/electron/runtime-services/filesystem/virtual-directory-service/PersistenceManager.ts(578-615)"
     ],
-    "$id": 8136
+    "$id": 8136,
+    "$reviewed": {
+      "ar-EG": "1d05881c",
+      "de-DE": "2582cf7a",
+      "en-US": "25b845ae",
+      "es-ES": "8535170e",
+      "fr-FR": "d0df3cbc",
+      "ja-JP": "3e3cb924",
+      "ko-KR": "2f61d925",
+      "pt-PT": "cded8d47",
+      "ru-RU": "864d9ba2"
+    }
   },
   "无法创建虚拟目录：名称\"{name}\"及其所有衍生名称均已被占用": {
     "en-US": "Cannot create virtual directory: name \"{name}\" and all its derived names are already in use",
@@ -949,7 +1664,18 @@
     "$files": [
       "src/electron/runtime-services/filesystem/virtual-directory-service/VirtualDirectoryService.ts(10746-10782)"
     ],
-    "$id": 8137
+    "$id": 8137,
+    "$reviewed": {
+      "ar-EG": "b74f43c8",
+      "de-DE": "dfd8c4a4",
+      "en-US": "5754de1e",
+      "es-ES": "6f408dc0",
+      "fr-FR": "5ec9b838",
+      "ja-JP": "a330aeb8",
+      "ko-KR": "62a94406",
+      "pt-PT": "f2b90417",
+      "ru-RU": "92082473"
+    }
   },
   "虚拟目录不存在": {
     "en-US": "Virtual directory does not exist",
@@ -964,7 +1690,18 @@
     "$files": [
       "src/electron/runtime-services/filesystem/virtual-directory-service/VirtualDirectoryService.ts(10944-10955)"
     ],
-    "$id": 8138
+    "$id": 8138,
+    "$reviewed": {
+      "ar-EG": "4e863434",
+      "de-DE": "ec821d14",
+      "en-US": "65ac2ff7",
+      "es-ES": "efa03858",
+      "fr-FR": "17243dd6",
+      "ja-JP": "74751ee6",
+      "ko-KR": "166d775e",
+      "pt-PT": "55489d44",
+      "ru-RU": "ff8db40e"
+    }
   },
   "无法更新名称：名称\"{name}\"已被占用": {
     "en-US": "Cannot update name: name \"{name}\" is already in use",
@@ -979,6 +1716,17 @@
     "$files": [
       "src/electron/runtime-services/filesystem/virtual-directory-service/VirtualDirectoryService.ts(11768-11793)"
     ],
-    "$id": 8139
+    "$id": 8139,
+    "$reviewed": {
+      "ar-EG": "cdd920c9",
+      "de-DE": "eaceff7f",
+      "en-US": "e9f292e2",
+      "es-ES": "9ed58d95",
+      "fr-FR": "4a1b859d",
+      "ja-JP": "f0c457bc",
+      "ko-KR": "27401422",
+      "pt-PT": "b9f6ae03",
+      "ru-RU": "a80b56db"
+    }
   }
 }

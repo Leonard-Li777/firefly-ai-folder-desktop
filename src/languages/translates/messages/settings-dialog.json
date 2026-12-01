@@ -10,7 +10,18 @@
     "fr-FR": "Paramètres de l'application",
     "ko-KR": "앱 설정",
     "$files": ["src/renderer/components/settings/settings-dialog.tsx(6705-6713)"],
-    "$id": 3157
+    "$id": 3157,
+    "$reviewed": {
+      "ar-EG": "c96c16b9",
+      "de-DE": "d114c2f4",
+      "en-US": "d7df03c0",
+      "es-ES": "010a69ac",
+      "fr-FR": "243572d3",
+      "ja-JP": "b234f4b1",
+      "ko-KR": "c672a0a9",
+      "pt-PT": "67a888ad",
+      "ru-RU": "85df8f79"
+    }
   },
   "应用设置管理界面": {
     "en-US": "Application settings management interface",
@@ -23,7 +34,18 @@
     "fr-FR": "Interface de gestion des paramètres de l'application",
     "ko-KR": "응용 프로그램 설정 관리 인터페이스",
     "$files": ["src/renderer/components/settings/settings-dialog.tsx(6781-6793)"],
-    "$id": 11423
+    "$id": 11423,
+    "$reviewed": {
+      "ar-EG": "97b41ab0",
+      "de-DE": "1981f041",
+      "en-US": "78fb2719",
+      "es-ES": "aeb5fbac",
+      "fr-FR": "66ccd5a4",
+      "ja-JP": "686d32e3",
+      "ko-KR": "33120a93",
+      "pt-PT": "6d0ba849",
+      "ru-RU": "1df9719d"
+    }
   },
   "设置验证失败": {
     "en-US": "Settings validation failed",
@@ -36,7 +58,18 @@
     "fr-FR": "Échec de la validation des paramètres",
     "ko-KR": "설정 검증 실패",
     "$files": ["src/renderer/components/settings/settings-dialog.tsx(8350-8360)"],
-    "$id": 3158
+    "$id": 3158,
+    "$reviewed": {
+      "ar-EG": "be75b7c3",
+      "de-DE": "c5be49f7",
+      "en-US": "d2f1eae9",
+      "es-ES": "318e4d06",
+      "fr-FR": "24d2a25e",
+      "ja-JP": "b39ac49f",
+      "ko-KR": "a1f6ef01",
+      "pt-PT": "3000e212",
+      "ru-RU": "b235995b"
+    }
   },
   "语言变更警告": {
     "en-US": "Language Change Warning",
@@ -49,7 +82,18 @@
     "fr-FR": "Avertissement concernant le changement de langue",
     "ko-KR": "언어 변경 경고",
     "$files": ["src/renderer/components/settings/settings-dialog.tsx(9643-9653)"],
-    "$id": 3166
+    "$id": 3166,
+    "$reviewed": {
+      "ar-EG": "e07972b4",
+      "de-DE": "3948182f",
+      "en-US": "3222797b",
+      "es-ES": "a530313f",
+      "fr-FR": "f10f7d17",
+      "ja-JP": "582dcba3",
+      "ko-KR": "cb30f8fa",
+      "pt-PT": "e2e174af",
+      "ru-RU": "af471604"
+    }
   },
   "更改语言将重置AI分析数据库，所有AI分析结果、标签和维度数据将被清除。": {
     "en-US": "Changing the language will reset the AI analysis database, and all AI analysis results, tags, and dimension data will be cleared.",
@@ -62,7 +106,18 @@
     "fr-FR": "Le changement de langue réinitialisera la base de données d'analyse IA ; tous les résultats d'analyse IA, les étiquettes et les données dimensionnelles seront effacés.",
     "ko-KR": "언어를 변경하면 AI 분석 데이터베이스가 재설정되며, 모든 AI 분석 결과, 태그 및 차원 데이터가 삭제됩니다.",
     "$files": ["src/renderer/components/settings/settings-dialog.tsx(9815-9855)"],
-    "$id": 3167
+    "$id": 3167,
+    "$reviewed": {
+      "ar-EG": "c2784f44",
+      "de-DE": "53eaea2f",
+      "en-US": "b8da705b",
+      "es-ES": "ff1308fb",
+      "fr-FR": "7adedbd4",
+      "ja-JP": "cc5b36b8",
+      "ko-KR": "9b24c4d2",
+      "pt-PT": "d60503d5",
+      "ru-RU": "16e8df02"
+    }
   },
   "是否继续？": {
     "en-US": "Do you want to continue?",
@@ -75,7 +130,18 @@
     "fr-FR": "Voulez-vous continuer ?",
     "ko-KR": "계속하시겠습니까?",
     "$files": ["src/renderer/components/settings/settings-dialog.tsx(9924-9933)"],
-    "$id": 3168
+    "$id": 3168,
+    "$reviewed": {
+      "ar-EG": "3ff2628c",
+      "de-DE": "8a5f6eeb",
+      "en-US": "0193e5ee",
+      "es-ES": "ad82961c",
+      "fr-FR": "49f171d4",
+      "ja-JP": "e241f4cd",
+      "ko-KR": "1cbe4255",
+      "pt-PT": "425959f6",
+      "ru-RU": "9e5f2c1f"
+    }
   },
   "取消": {
     "en-US": "Cancel",
@@ -88,7 +154,18 @@
     "fr-FR": "Annuler",
     "ko-KR": "취소",
     "$files": ["src/renderer/components/settings/settings-dialog.tsx(10147-10153)"],
-    "$id": 3164
+    "$id": 3164,
+    "$reviewed": {
+      "ar-EG": "e776b020",
+      "de-DE": "07af7cb3",
+      "en-US": "77dfd213",
+      "es-ES": "c111e0ab",
+      "fr-FR": "49ba3292",
+      "ja-JP": "269b0f92",
+      "ko-KR": "19b2d19b",
+      "pt-PT": "c111e0ab",
+      "ru-RU": "0ec753be"
+    }
   },
   "继续": {
     "en-US": "Continue",
@@ -101,6 +178,17 @@
     "fr-FR": "Continuer",
     "ko-KR": "계속",
     "$files": ["src/renderer/components/settings/settings-dialog.tsx(10342-10348)"],
-    "$id": 3169
+    "$id": 3169,
+    "$reviewed": {
+      "ar-EG": "b1f6bc26",
+      "de-DE": "2f8a950e",
+      "en-US": "2e026239",
+      "es-ES": "b8cb6f8b",
+      "fr-FR": "129ffff9",
+      "ja-JP": "31405e57",
+      "ko-KR": "995224fb",
+      "pt-PT": "b8cb6f8b",
+      "ru-RU": "3f75368a"
+    }
   }
 }

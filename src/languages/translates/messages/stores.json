@@ -2,28 +2,50 @@
   "electronAPI.aiService.initialize 不可用": {
     "en-US": "ElectronAPI.aiService.initialize not available",
     "es-ES": "ElectronAPI.aiService.initialize no disponible",
-    "ar-EG": "electronAPI.aiService.initialize غير متاح  ",
+    "ar-EG": "electronAPI.aiService.initialize غير متاح",
     "pt-PT": "ElectronAPI.aiService.initialize indisponível",
-    "ru-RU": "electronAPI.aiService.initialize недоступен  ",
-    "ja-JP": "electronAPI.aiService.initialize は利用できません  ",
+    "ru-RU": "electronAPI.aiService.initialize недоступен",
+    "ja-JP": "electronAPI.aiService.initialize は利用できません",
     "de-DE": "ElectronAPI.aiService.initialize nicht verfügbar",
     "fr-FR": "ElectronAPI.aiService.initialize n'est pas disponible",
     "ko-KR": "electronAPI.aiService.initialize를 사용할 수 없습니다",
     "$files": ["src/renderer/stores/ai-service-store.ts(4202-4242)"],
-    "$id": 5455
+    "$id": 5455,
+    "$reviewed": {
+      "ar-EG": "e6099223",
+      "de-DE": "db1688f9",
+      "en-US": "65cff3d8",
+      "es-ES": "aecc6ea1",
+      "fr-FR": "a73205f0",
+      "ja-JP": "b9417ea9",
+      "ko-KR": "3303e807",
+      "pt-PT": "d9ce8315",
+      "ru-RU": "e38254e3"
+    }
   },
   "AI服务初始化失败": {
     "en-US": "AI service initialization failed",
     "es-ES": "Fallo en la inicialización del servicio de IA",
-    "ar-EG": "فشل تهيئة خدمة الذكاء الاصطناعي  ",
+    "ar-EG": "فشل تهيئة خدمة الذكاء الاصطناعي",
     "pt-PT": "Falha na inicialização do serviço de IA",
-    "ru-RU": "Не удалось инициализировать AI-сервис  ",
-    "ja-JP": "AIサービスの初期化に失敗しました  ",
+    "ru-RU": "Не удалось инициализировать AI-сервис",
+    "ja-JP": "AIサービスの初期化に失敗しました",
     "de-DE": "Initialisierung des KI-Dienstes fehlgeschlagen",
     "fr-FR": "Échec de l'initialisation du service IA",
     "ko-KR": "AI 서비스 초기화 실패",
     "$files": ["src/renderer/stores/ai-service-store.ts(5614-5627)"],
-    "$id": 5458
+    "$id": 5458,
+    "$reviewed": {
+      "ar-EG": "8a701159",
+      "de-DE": "9d853847",
+      "en-US": "8f5b9e86",
+      "es-ES": "2f93c2aa",
+      "fr-FR": "aa363fe5",
+      "ja-JP": "d954a2a2",
+      "ko-KR": "dc16e84e",
+      "pt-PT": "8f340fca",
+      "ru-RU": "7629d14b"
+    }
   },
   "未知错误": {
     "en-US": "Unknown Error",
@@ -40,7 +62,18 @@
       "src/renderer/stores/ai-service-store.ts(9915-9923)",
       "src/renderer/stores/tier-store.ts(7041-7049)"
     ],
-    "$id": 8872
+    "$id": 8872,
+    "$reviewed": {
+      "ar-EG": "520e392b",
+      "de-DE": "28120df4",
+      "en-US": "1213fad4",
+      "es-ES": "9c256e62",
+      "fr-FR": "c3ec7363",
+      "ja-JP": "5d6cc511",
+      "ko-KR": "5e9f6b80",
+      "pt-PT": "93567c41",
+      "ru-RU": "1047bb7b"
+    }
   },
   "electronAPI.aiService.onModelChanged 不可用": {
     "en-US": "ElectronAPI.aiService.onModelChanged is not available",
@@ -53,20 +86,42 @@
     "fr-FR": "ElectronAPI.aiService.onModelChanged n'est pas disponible",
     "ko-KR": "electronAPI.aiService.onModelChanged 사용 불가",
     "$files": ["src/renderer/stores/ai-service-store.ts(7249-7293)"],
-    "$id": 8128
+    "$id": 8128,
+    "$reviewed": {
+      "ar-EG": "e84d4f7d",
+      "de-DE": "4fd9e71f",
+      "en-US": "f2451df1",
+      "es-ES": "5a4296cc",
+      "fr-FR": "e7770dd8",
+      "ja-JP": "da470177",
+      "ko-KR": "b5b1392f",
+      "pt-PT": "fdf60a61",
+      "ru-RU": "dbeac9e9"
+    }
   },
   "模型切换失败": {
     "en-US": "Model switching failed",
     "es-ES": "Fallo al cambiar de modelo",
-    "ar-EG": "فشل تبديل النموذج  ",
+    "ar-EG": "فشل تبديل النموذج",
     "pt-PT": "Falha na troca de modelo",
-    "ru-RU": "Не удалось переключить модель  ",
-    "ja-JP": "モデルの切り替えに失敗しました  ",
+    "ru-RU": "Не удалось переключить модель",
+    "ja-JP": "モデルの切り替えに失敗しました",
     "de-DE": "Modellwechsel fehlgeschlagen",
     "fr-FR": "Échec du changement de modèle",
     "ko-KR": "모델 전환 실패",
     "$files": ["src/renderer/stores/ai-service-store.ts(9094-9104)"],
-    "$id": 5462
+    "$id": 5462,
+    "$reviewed": {
+      "ar-EG": "5e884c3e",
+      "de-DE": "27d619fb",
+      "en-US": "2c056328",
+      "es-ES": "bd63a9ad",
+      "fr-FR": "fecac390",
+      "ja-JP": "98c538dc",
+      "ko-KR": "948c0b9d",
+      "pt-PT": "76da16e0",
+      "ru-RU": "bd25a685"
+    }
   },
   "当前工作区尚未配置 AI 策略，分析已暂停。请先完成工作区配置。": {
     "en-US": "The current workspace has no AI policy configured and analysis is paused. Please complete the workspace configuration first.",
@@ -79,7 +134,18 @@
     "fr-FR": "L’espace de travail actuel n’a aucune stratégie d’IA configurée et l’analyse est suspendue. Veuillez d'abord terminer la configuration de l'espace de travail.",
     "ko-KR": "현재 작업 영역에는 구성된 AI 정책이 없으며 분석이 일시 중지되었습니다. 먼저 작업공간 구성을 완료하세요.",
     "$files": ["src/renderer/stores/analysis-queue-store.ts(30789-30825)"],
-    "$id": 22924
+    "$id": 22924,
+    "$reviewed": {
+      "ar-EG": "e4c1929d",
+      "de-DE": "5f110cf5",
+      "en-US": "f24b7d29",
+      "es-ES": "e3c591a0",
+      "fr-FR": "1e9f9e3b",
+      "ja-JP": "f4720d69",
+      "ko-KR": "658a258e",
+      "pt-PT": "0d8dcba2",
+      "ru-RU": "88266f80"
+    }
   },
   "前往配置": {
     "en-US": "Go to configuration",
@@ -92,46 +158,90 @@
     "fr-FR": "Aller à la configuration",
     "ko-KR": "구성으로 이동",
     "$files": ["src/renderer/stores/analysis-queue-store.ts(30915-30923)"],
-    "$id": 22925
+    "$id": 22925,
+    "$reviewed": {
+      "ar-EG": "4ba56005",
+      "de-DE": "23cb01d4",
+      "en-US": "2c1044ad",
+      "es-ES": "203e6ef6",
+      "fr-FR": "e75236da",
+      "ja-JP": "5cb43dcb",
+      "ko-KR": "37bbe068",
+      "pt-PT": "c223f648",
+      "ru-RU": "80b407e7"
+    }
   },
   "更新配置失败": {
     "en-US": "Failed to update configuration",
     "es-ES": "Fallo al actualizar la configuración",
-    "ar-EG": "فشل تحديث الإعدادات  ",
+    "ar-EG": "فشل تحديث الإعدادات",
     "pt-PT": "Falha na atualização da configuração",
-    "ru-RU": "Не удалось обновить конфигурацию  ",
-    "ja-JP": "設定の更新に失敗しました  ",
+    "ru-RU": "Не удалось обновить конфигурацию",
+    "ja-JP": "設定の更新に失敗しました",
     "de-DE": "Aktualisierung der Konfiguration fehlgeschlagen",
     "fr-FR": "Échec de la mise à jour de la configuration",
     "ko-KR": "구성 업데이트 실패",
     "$files": ["src/renderer/stores/config-store.ts(2018-2028)"],
-    "$id": 5465
+    "$id": 5465,
+    "$reviewed": {
+      "ar-EG": "8c629c6e",
+      "de-DE": "9058b11e",
+      "en-US": "3f2c815e",
+      "es-ES": "61b13570",
+      "fr-FR": "4698754f",
+      "ja-JP": "d56660d4",
+      "ko-KR": "be25ddb4",
+      "pt-PT": "70ec8d8f",
+      "ru-RU": "b9a7851d"
+    }
   },
   "更新配置项失败": {
     "en-US": "Failed to update configuration item",
     "es-ES": "Fallo al actualizar los elementos de configuración",
-    "ar-EG": "فشل تحديث عنصر الإعدادات  ",
+    "ar-EG": "فشل تحديث عنصر الإعدادات",
     "pt-PT": "Falha na atualização do item de configuração",
-    "ru-RU": "Не удалось обновить параметр конфигурации  ",
-    "ja-JP": "設定項目の更新に失敗しました  ",
+    "ru-RU": "Не удалось обновить параметр конфигурации",
+    "ja-JP": "設定項目の更新に失敗しました",
     "de-DE": "Aktualisierung der Konfigurationseinstellungen fehlgeschlagen",
     "fr-FR": "Échec de la mise à jour des paramètres de configuration",
     "ko-KR": "구성 항목 업데이트 실패",
     "$files": ["src/renderer/stores/config-store.ts(2748-2759)"],
-    "$id": 5466
+    "$id": 5466,
+    "$reviewed": {
+      "ar-EG": "7ffc0819",
+      "de-DE": "5d954d46",
+      "en-US": "c0361511",
+      "es-ES": "16dbdaf3",
+      "fr-FR": "83c69d3a",
+      "ja-JP": "bd9f50af",
+      "ko-KR": "9d2f9d2b",
+      "pt-PT": "e96b486f",
+      "ru-RU": "7e89397e"
+    }
   },
   "获取配置失败": {
     "en-US": "Failed to retrieve configuration",
     "es-ES": "Fallo al obtener la configuración",
-    "ar-EG": "فشل الحصول على الإعدادات  ",
+    "ar-EG": "فشل الحصول على الإعدادات",
     "pt-PT": "Falha ao obter a configuração",
-    "ru-RU": "Не удалось получить конфигурацию  ",
-    "ja-JP": "設定の取得に失敗しました  ",
+    "ru-RU": "Не удалось получить конфигурацию",
+    "ja-JP": "設定の取得に失敗しました",
     "de-DE": "Abrufen der Konfiguration fehlgeschlagen",
     "fr-FR": "Échec de la récupération de la configuration",
     "ko-KR": "구성 가져오기 실패",
     "$files": ["src/renderer/stores/config-store.ts(3263-3273)"],
-    "$id": 5467
+    "$id": 5467,
+    "$reviewed": {
+      "ar-EG": "7c801c54",
+      "de-DE": "6ff2b290",
+      "en-US": "e54ce4ca",
+      "es-ES": "33f5a16b",
+      "fr-FR": "23cac638",
+      "ja-JP": "a5cf3f1b",
+      "ko-KR": "087345f0",
+      "pt-PT": "941f71da",
+      "ru-RU": "e60123ae"
+    }
   },
   "获取休眠快照失败": {
     "en-US": "Failed to obtain a hibernation snapshot",
@@ -144,7 +254,18 @@
     "fr-FR": "Impossible d'obtenir un instantané d'hibernation",
     "ko-KR": "최대 절전 모드 스냅샷을 가져오지 못했습니다.",
     "$files": ["src/renderer/stores/hibernation-store.ts(1650-1662)"],
-    "$id": 38286
+    "$id": 38286,
+    "$reviewed": {
+      "ar-EG": "eeacafa9",
+      "de-DE": "45dda30c",
+      "en-US": "d8926cc2",
+      "es-ES": "7222ccca",
+      "fr-FR": "b459bef6",
+      "ja-JP": "ca437dac",
+      "ko-KR": "ba3601cd",
+      "pt-PT": "251b8434",
+      "ru-RU": "62333b53"
+    }
   },
   "释放模块内存失败": {
     "en-US": "Failed to release module memory",
@@ -157,7 +278,18 @@
     "fr-FR": "Échec de la libération de la mémoire du module",
     "ko-KR": "모듈 메모리를 해제하지 못했습니다.",
     "$files": ["src/renderer/stores/hibernation-store.ts(2191-2203)"],
-    "$id": 38287
+    "$id": 38287,
+    "$reviewed": {
+      "ar-EG": "931f7320",
+      "de-DE": "12155221",
+      "en-US": "ee17d89a",
+      "es-ES": "1a42e219",
+      "fr-FR": "908312cd",
+      "ja-JP": "5d21a777",
+      "ko-KR": "343ee525",
+      "pt-PT": "620b5758",
+      "ru-RU": "af55065c"
+    }
   },
   "重置模块 {{targetId}} 失败": {
     "en-US": "Reset module {{targetId}} failed",
@@ -170,20 +302,42 @@
     "fr-FR": "La réinitialisation du module {{targetId}} a échoué",
     "ko-KR": "모듈 재설정{{targetId}}실패",
     "$files": ["src/renderer/stores/hibernation-store.ts(2566-2590)"],
-    "$id": 38288
+    "$id": 38288,
+    "$reviewed": {
+      "ar-EG": "bf74d8fc",
+      "de-DE": "f795c394",
+      "en-US": "14c74b4d",
+      "es-ES": "270fd263",
+      "fr-FR": "038108b9",
+      "ja-JP": "3d9d241b",
+      "ko-KR": "64c415af",
+      "pt-PT": "68270750",
+      "ru-RU": "4d863c0d"
+    }
   },
   "重试模块 {{targetId}} 失败": {
     "en-US": "Retry module {{targetId}} failed",
-    "es-ES": "Error en el módulo de reintento {{targetId}} ",
+    "es-ES": "Error en el módulo de reintento {{targetId}}",
     "ar-EG": "وحدة إعادة المحاولة {{targetId}} فشل",
     "pt-PT": "Falha na repetição do módulo {{targetId}}",
     "ru-RU": "Ошибка модуля повторной попытки {{targetId}}",
     "ja-JP": "再試行モジュール{{targetId}}に失敗しました",
     "de-DE": "Wiederholungsmodul {{targetId}} fehlgeschlagen",
-    "fr-FR": "Échec de la nouvelle tentative du module {{targetId}} ",
+    "fr-FR": "Échec de la nouvelle tentative du module {{targetId}}",
     "ko-KR": "다시 시도 모듈{{targetId}}실패",
     "$files": ["src/renderer/stores/hibernation-store.ts(2933-2957)"],
-    "$id": 38289
+    "$id": 38289,
+    "$reviewed": {
+      "ar-EG": "ee37197b",
+      "de-DE": "e50ad9a1",
+      "en-US": "cd4957ae",
+      "es-ES": "e944334e",
+      "fr-FR": "913094e4",
+      "ja-JP": "5d6a5dea",
+      "ko-KR": "8bbd2f70",
+      "pt-PT": "0708eff4",
+      "ru-RU": "02c6072c"
+    }
   },
   "插件签名校验未通过，安装包可能已被损坏或非法篡改，已安全终止。": {
     "en-US": "The plug-in signature verification failed. The installation package may have been damaged or illegally tampered with and has been safely terminated.",
@@ -196,7 +350,18 @@
     "fr-FR": "La vérification de la signature du plug-in a échoué. Le package d'installation a peut-être été endommagé ou altéré illégalement et a été terminé en toute sécurité.",
     "ko-KR": "플러그인 서명 확인에 실패했습니다. 설치 패키지가 손상되었거나 불법적으로 변조되었을 수 있으며 안전하게 종료되었습니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(3031-3066)"],
-    "$id": 31289
+    "$id": 31289,
+    "$reviewed": {
+      "ar-EG": "3683a54a",
+      "de-DE": "78e2433e",
+      "en-US": "2017b678",
+      "es-ES": "b577946e",
+      "fr-FR": "d0af46e3",
+      "ja-JP": "73aaee43",
+      "ko-KR": "5499bca8",
+      "pt-PT": "1d3eecc1",
+      "ru-RU": "8692a406"
+    }
   },
   "插件核心模型或资源文件校验不一致，文件可能已损坏，请重新下载或获取。": {
     "en-US": "The plug-in core model or resource file verification is inconsistent. The file may be damaged. Please download or obtain it again.",
@@ -209,7 +374,18 @@
     "fr-FR": "Le modèle principal du plug-in ou la vérification du fichier de ressources est incohérent. Le fichier est peut-être endommagé. Veuillez le télécharger ou l'obtenir à nouveau.",
     "ko-KR": "플러그인 코어 모델 또는 리소스 파일 확인이 일관되지 않습니다. 파일이 손상되었을 수 있습니다. 다시 다운로드하거나 구하십시오.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(3094-3132)"],
-    "$id": 31290
+    "$id": 31290,
+    "$reviewed": {
+      "ar-EG": "702835b8",
+      "de-DE": "245cb723",
+      "en-US": "4cdda098",
+      "es-ES": "42ff28b0",
+      "fr-FR": "f7da1678",
+      "ja-JP": "32a6d414",
+      "ko-KR": "ef1ac39e",
+      "pt-PT": "7c7d3e74",
+      "ru-RU": "375fd546"
+    }
   },
   "该插件当前正在运行中，请先切换至其他同类型插件或将其卸载后再试。": {
     "en-US": "This plug-in is currently running. Please switch to another plug-in of the same type or uninstall it and try again.",
@@ -222,20 +398,42 @@
     "fr-FR": "Ce plug-in est actuellement en cours d'exécution. Veuillez passer à un autre plug-in du même type ou le désinstaller et réessayer.",
     "ko-KR": "이 플러그인은 현재 실행 중입니다. 동일한 유형의 다른 플러그인으로 전환하거나 제거한 후 다시 시도하십시오.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(3163-3199)"],
-    "$id": 31622
+    "$id": 31622,
+    "$reviewed": {
+      "ar-EG": "0fa371c7",
+      "de-DE": "cda0ce31",
+      "en-US": "2c6d20d0",
+      "es-ES": "1c102b37",
+      "fr-FR": "6ec1073b",
+      "ja-JP": "1ebe0613",
+      "ko-KR": "91e280bd",
+      "pt-PT": "bdccb0f1",
+      "ru-RU": "5a87b214"
+    }
   },
   "检测到已安装同等或更高版本的插件，无需重复安装。": {
     "en-US": "It is detected that an equivalent or higher version of the plug-in is already installed and there is no need to reinstall it.",
     "es-ES": "Se detecta que ya está instalada una versión equivalente o superior del complemento y no es necesario reinstalarlo.",
     "ar-EG": "تم اكتشاف أن هناك إصدارًا مكافئًا أو أعلى من البرنامج الإضافي مثبتًا بالفعل وليست هناك حاجة لإعادة تثبيته.",
     "pt-PT": "É detectado que uma versão equivalente ou superior do plug-in já está instalada e não há necessidade de reinstalá-lo.",
-    "ru-RU": "Обнаружено, что эквивалентная или более поздняя версия плагина уже установлена ​​и переустанавливать ее нет необходимости.",
+    "ru-RU": "Обнаружено, что эквивалентная или более поздняя версия плагина уже установлена и переустанавливать ее нет необходимости.",
     "ja-JP": "同等以上のバージョンのプラグインが既にインストールされていることが検出されるため、再インストールする必要はありません。",
     "de-DE": "Es wurde erkannt, dass eine gleichwertige oder höhere Version des Plug-Ins bereits installiert ist und keine Neuinstallation erforderlich ist.",
     "fr-FR": "Il est détecté qu'une version équivalente ou supérieure du plug-in est déjà installée et il n'est pas nécessaire de la réinstaller.",
     "ko-KR": "동일하거나 상위 버전의 플러그인이 이미 설치되어 있는 것으로 확인되어 다시 설치할 필요가 없습니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(3224-3252)"],
-    "$id": 31292
+    "$id": 31292,
+    "$reviewed": {
+      "ar-EG": "fe3ff81d",
+      "de-DE": "340c611c",
+      "en-US": "709cf545",
+      "es-ES": "36e4655a",
+      "fr-FR": "5a8c7024",
+      "ja-JP": "eda9b45b",
+      "ko-KR": "6ba267aa",
+      "pt-PT": "7c289478",
+      "ru-RU": "94f5e905"
+    }
   },
   "插件所需资源与现有组件存在版本冲突，无法直接覆盖。": {
     "en-US": "The resources required by the plug-in have version conflicts with existing components and cannot be directly overwritten.",
@@ -248,7 +446,18 @@
     "fr-FR": "Les ressources requises par le plug-in ont des conflits de version avec les composants existants et ne peuvent pas être directement écrasées.",
     "ko-KR": "플러그인에 필요한 리소스는 기존 구성 요소와 버전 충돌이 있으므로 직접 덮어쓸 수 없습니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(3278-3307)"],
-    "$id": 31293
+    "$id": 31293,
+    "$reviewed": {
+      "ar-EG": "34629459",
+      "de-DE": "7121f046",
+      "en-US": "1d21b7d4",
+      "es-ES": "0a5adf50",
+      "fr-FR": "6b48e7fa",
+      "ja-JP": "8bd3aef6",
+      "ko-KR": "e3d7d489",
+      "pt-PT": "bc08c0f7",
+      "ru-RU": "87060e39"
+    }
   },
   "电脑磁盘剩余存储空间不足，无法解压或安装该插件，请清理磁盘空间后重试。": {
     "en-US": "There is insufficient remaining storage space on the computer disk to decompress or install the plug-in. Please clear the disk space and try again.",
@@ -261,7 +470,18 @@
     "fr-FR": "L'espace de stockage restant sur le disque de l'ordinateur est insuffisant pour décompresser ou installer le plug-in. Veuillez libérer de l'espace disque et réessayer.",
     "ko-KR": "컴퓨터 디스크에 플러그인의 압축을 풀거나 설치하기에는 남은 저장 공간이 부족합니다. 디스크 공간을 비운 후 다시 시도하십시오.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(3330-3369)"],
-    "$id": 31294
+    "$id": 31294,
+    "$reviewed": {
+      "ar-EG": "d4c3a058",
+      "de-DE": "143dff1c",
+      "en-US": "7bd9ce51",
+      "es-ES": "85d5b074",
+      "fr-FR": "9199042c",
+      "ja-JP": "bca1ce44",
+      "ko-KR": "a0671b4d",
+      "pt-PT": "eb5ea7ce",
+      "ru-RU": "32b9568a"
+    }
   },
   "离线安装包内包含非法路径或被禁止的文件，系统已安全拦截。": {
     "en-US": "The offline installation package contains illegal paths or prohibited files, and the system has safely blocked them.",
@@ -274,7 +494,18 @@
     "fr-FR": "Le package d'installation hors ligne contient des chemins illégaux ou des fichiers interdits, et le système les a bloqués en toute sécurité.",
     "ko-KR": "오프라인 설치 패키지에는 불법 경로나 금지 파일이 포함되어 있어 시스템이 이를 안전하게 차단했습니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(3396-3428)"],
-    "$id": 31295
+    "$id": 31295,
+    "$reviewed": {
+      "ar-EG": "c65e13c3",
+      "de-DE": "6f49e5db",
+      "en-US": "55371a6d",
+      "es-ES": "279f36f5",
+      "fr-FR": "618c6706",
+      "ja-JP": "84fa9692",
+      "ko-KR": "d72c9a83",
+      "pt-PT": "ab470a59",
+      "ru-RU": "7c52e9f2"
+    }
   },
   "已有更高优先级的离线包任务正在进行，当前操作已取消。": {
     "en-US": "There is already a higher priority offline package task in progress, and the current operation has been cancelled.",
@@ -287,7 +518,18 @@
     "fr-FR": "Une tâche de package hors ligne de priorité plus élevée est déjà en cours et l'opération en cours a été annulée.",
     "ko-KR": "이미 진행 중인 우선순위가 더 높은 오프라인 패키지 작업이 있으며 현재 작업이 취소되었습니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(3451-3481)"],
-    "$id": 31296
+    "$id": 31296,
+    "$reviewed": {
+      "ar-EG": "1e4b2569",
+      "de-DE": "7bd7374e",
+      "en-US": "027267dc",
+      "es-ES": "efe23a39",
+      "fr-FR": "de8d7f3c",
+      "ja-JP": "1d345176",
+      "ko-KR": "643b3c16",
+      "pt-PT": "186ea0b1",
+      "ru-RU": "b59bb5c0"
+    }
   },
   "插件资源目录命名格式不合规，安装已取消。": {
     "en-US": "The naming format of the plug-in resource directory is not compliant, and the installation has been cancelled.",
@@ -300,7 +542,18 @@
     "fr-FR": "Le format de dénomination du répertoire des ressources du plug-in n'est pas conforme et l'installation a été annulée.",
     "ko-KR": "플러그인 리소스 디렉터리의 이름 지정 형식이 호환되지 않아 설치가 취소되었습니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(3510-3534)"],
-    "$id": 31297
+    "$id": 31297,
+    "$reviewed": {
+      "ar-EG": "84927dc0",
+      "de-DE": "a221a60b",
+      "en-US": "ced2a783",
+      "es-ES": "59e72fdf",
+      "fr-FR": "29da3396",
+      "ja-JP": "668c481f",
+      "ko-KR": "86700c76",
+      "pt-PT": "0477f409",
+      "ru-RU": "b9438be6"
+    }
   },
   "插件描述配置文件格式有误或缺失必要信息，无法读取。": {
     "en-US": "The plug-in description configuration file has an incorrect format or is missing necessary information and cannot be read.",
@@ -313,7 +566,18 @@
     "fr-FR": "Le fichier de configuration de description du plug-in a un format incorrect ou ne contient pas les informations nécessaires et n'est pas lisible.",
     "ko-KR": "플러그인 설명 구성 파일의 형식이 잘못되었거나 필요한 정보가 누락되어 읽을 수 없습니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(3559-3588)"],
-    "$id": 31298
+    "$id": 31298,
+    "$reviewed": {
+      "ar-EG": "e977f3ff",
+      "de-DE": "cc8e4353",
+      "en-US": "fecba256",
+      "es-ES": "39205ef3",
+      "fr-FR": "45a09cc8",
+      "ja-JP": "f93d9b1c",
+      "ko-KR": "d8d3abf7",
+      "pt-PT": "20ea857f",
+      "ru-RU": "a9eadcc2"
+    }
   },
   "离线安装包中缺少必要的插件信息描述文件。": {
     "en-US": "The necessary plug-in information description file is missing from the offline installation package.",
@@ -326,7 +590,18 @@
     "fr-FR": "Le fichier de description des informations de plug-in nécessaire est absent du package d'installation hors ligne.",
     "ko-KR": "필요한 플러그인 정보 설명 파일이 오프라인 설치 패키지에 없습니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(3613-3637)"],
-    "$id": 31299
+    "$id": 31299,
+    "$reviewed": {
+      "ar-EG": "e459900a",
+      "de-DE": "db01e0f2",
+      "en-US": "ac5fe7ea",
+      "es-ES": "1ba7d2e0",
+      "fr-FR": "a1205720",
+      "ja-JP": "b2de8a02",
+      "ko-KR": "16ebf7b2",
+      "pt-PT": "7bf7d374",
+      "ru-RU": "8d673a18"
+    }
   },
   "离线总包中未包含任何可用的插件内容。": {
     "en-US": "No plug-in content is available in the offline package.",
@@ -339,7 +614,18 @@
     "fr-FR": "Aucun contenu de plug-in n'est disponible dans le package hors ligne.",
     "ko-KR": "오프라인 패키지에서는 플러그인 콘텐츠를 사용할 수 없습니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(3658-3680)"],
-    "$id": 31300
+    "$id": 31300,
+    "$reviewed": {
+      "ar-EG": "ab5f9630",
+      "de-DE": "5287e012",
+      "en-US": "aae14b70",
+      "es-ES": "bf59d14d",
+      "fr-FR": "89c9ea75",
+      "ja-JP": "278d0502",
+      "ko-KR": "6f9d24fb",
+      "pt-PT": "a9f4b26a",
+      "ru-RU": "3385b9cf"
+    }
   },
   "当前有其他离线任务正在运行，请稍候再试。": {
     "en-US": "There are other offline tasks currently running, please try again later.",
@@ -352,12 +638,23 @@
     "fr-FR": "D'autres tâches hors ligne sont en cours d'exécution. Veuillez réessayer plus tard.",
     "ko-KR": "현재 실행 중인 다른 오프라인 작업이 있습니다. 나중에 다시 시도해 주세요.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(3700-3724)"],
-    "$id": 31301
+    "$id": 31301,
+    "$reviewed": {
+      "ar-EG": "d4e3bc1d",
+      "de-DE": "3d384542",
+      "en-US": "03de62de",
+      "es-ES": "9ff885e6",
+      "fr-FR": "370114fd",
+      "ja-JP": "d97267c8",
+      "ko-KR": "fccb8724",
+      "pt-PT": "775939f6",
+      "ru-RU": "a99d8136"
+    }
   },
   "当前没有满足官方安全验证的已安装插件可供导出，请先导入或安装官方插件。": {
     "en-US": "There are currently no installed plug-ins that meet official security verification for export. Please import or install official plug-ins first.",
     "es-ES": "Actualmente no hay complementos instalados que cumplan con la verificación de seguridad oficial para la exportación. Primero importe o instale los complementos oficiales.",
-    "ar-EG": "لا توجد حاليًا أي مكونات إضافية مثبتة تلبي التحقق الأمني ​​الرسمي للتصدير. الرجاء استيراد أو تثبيت المكونات الإضافية الرسمية أولاً.",
+    "ar-EG": "لا توجد حاليًا أي مكونات إضافية مثبتة تلبي التحقق الأمني الرسمي للتصدير. الرجاء استيراد أو تثبيت المكونات الإضافية الرسمية أولاً.",
     "pt-PT": "Atualmente não há plug-ins instalados que atendam à verificação oficial de segurança para exportação. Importe ou instale plug-ins oficiais primeiro.",
     "ru-RU": "В настоящее время не установлены плагины, соответствующие официальной проверке безопасности для экспорта. Пожалуйста, сначала импортируйте или установите официальные плагины.",
     "ja-JP": "現在、エクスポート用の公式セキュリティ検証を満たすインストール済みプラグインはありません。まず公式プラグインをインポートまたはインストールしてください。",
@@ -365,7 +662,18 @@
     "fr-FR": "Il n’existe actuellement aucun plug-in installé répondant aux critères de sécurité officiels pour l’exportation. Veuillez d'abord importer ou installer les plug-ins officiels.",
     "ko-KR": "현재 내보내기에 대한 공식 보안 검증을 충족하는 플러그인이 설치되어 있지 않습니다. 먼저 공식 플러그인을 가져오거나 설치하세요.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(3745-3784)"],
-    "$id": 31623
+    "$id": 31623,
+    "$reviewed": {
+      "ar-EG": "f47f95d4",
+      "de-DE": "1331729c",
+      "en-US": "c4562849",
+      "es-ES": "55a2f1f3",
+      "fr-FR": "addaddbe",
+      "ja-JP": "7e17655e",
+      "ko-KR": "27850fab",
+      "pt-PT": "f2c53beb",
+      "ru-RU": "b1a97845"
+    }
   },
   "检测到部分插件资源文件不完整或已损坏，无法打包导出，请修复后再试。": {
     "en-US": "It is detected that some plug-in resource files are incomplete or damaged and cannot be packaged and exported. Please repair and try again.",
@@ -378,7 +686,18 @@
     "fr-FR": "Il est détecté que certains fichiers de ressources du plug-in sont incomplets ou endommagés et ne peuvent pas être empaquetés ni exportés. Veuillez réparer et réessayer.",
     "ko-KR": "일부 플러그인 리소스 파일이 불완전하거나 손상되어 패키지화하고 내보낼 수 없는 것으로 감지되었습니다. 수리한 후 다시 시도하십시오.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(3818-3862)"],
-    "$id": 31624
+    "$id": 31624,
+    "$reviewed": {
+      "ar-EG": "9911aefd",
+      "de-DE": "3e781727",
+      "en-US": "3fbdc007",
+      "es-ES": "6b9a0828",
+      "fr-FR": "6cae6905",
+      "ja-JP": "a8132aad",
+      "ko-KR": "47e2b487",
+      "pt-PT": "b7e59c56",
+      "ru-RU": "4366532a"
+    }
   },
   "写入导出文件失败，请检查目标磁盘空间及写入权限后重试。": {
     "en-US": "Failed to write the export file. Please check the target disk space and write permissions and try again.",
@@ -391,7 +710,18 @@
     "fr-FR": "Échec de l'écriture du fichier d'exportation. Veuillez vérifier l'espace disque cible et les autorisations d'écriture, puis réessayer.",
     "ko-KR": "내보내기 파일을 쓰지 못했습니다. 대상 디스크 공간과 쓰기 권한을 확인한 후 다시 시도하십시오.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(3886-3917)"],
-    "$id": 31625
+    "$id": 31625,
+    "$reviewed": {
+      "ar-EG": "e6c49fb9",
+      "de-DE": "7a19e9bf",
+      "en-US": "4216ae96",
+      "es-ES": "18f861e6",
+      "fr-FR": "c92621b7",
+      "ja-JP": "0247f0fe",
+      "ko-KR": "9841a304",
+      "pt-PT": "4c4cbf64",
+      "ru-RU": "1ad9b084"
+    }
   },
   "已取消本次离线包操作。": {
     "en-US": "This offline package operation has been cancelled.",
@@ -404,7 +734,18 @@
     "fr-FR": "Cette opération de package hors ligne a été annulée.",
     "ko-KR": "이 오프라인 패키지 작업이 취소되었습니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(3935-3950)"],
-    "$id": 31626
+    "$id": 31626,
+    "$reviewed": {
+      "ar-EG": "fbd34c4c",
+      "de-DE": "84fd306c",
+      "en-US": "744fafb1",
+      "es-ES": "c85799d9",
+      "fr-FR": "d3e7e403",
+      "ja-JP": "f946292c",
+      "ko-KR": "62050897",
+      "pt-PT": "e2ac450a",
+      "ru-RU": "6483d8e5"
+    }
   },
   "系统正在执行其他校验或导出任务，请稍候再试。": {
     "en-US": "The system is performing other verification or export tasks, please try again later.",
@@ -417,7 +758,18 @@
     "fr-FR": "Le système effectue d'autres tâches de vérification ou d'exportation. Veuillez réessayer plus tard.",
     "ko-KR": "시스템에서 다른 확인 또는 내보내기 작업을 수행 중입니다. 나중에 다시 시도해 주세요.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(3963-3989)"],
-    "$id": 31627
+    "$id": 31627,
+    "$reviewed": {
+      "ar-EG": "fb044d2c",
+      "de-DE": "6efec0f8",
+      "en-US": "b1ba89af",
+      "es-ES": "d6effd12",
+      "fr-FR": "0291a074",
+      "ja-JP": "cbcd8c07",
+      "ko-KR": "cf2be0f3",
+      "pt-PT": "9289d893",
+      "ru-RU": "24fb0ef0"
+    }
   },
   "当前有离线包正在解压或安装中，请稍候再试。": {
     "en-US": "There are currently offline packages being decompressed or installed, please try again later.",
@@ -430,20 +782,42 @@
     "fr-FR": "Des packages hors ligne sont actuellement en cours de décompression ou d'installation. Veuillez réessayer plus tard.",
     "ko-KR": "현재 압축을 풀거나 설치하는 오프라인 패키지가 있습니다. 나중에 다시 시도해 주세요.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(4009-4034)"],
-    "$id": 31302
+    "$id": 31302,
+    "$reviewed": {
+      "ar-EG": "74636e42",
+      "de-DE": "d9773975",
+      "en-US": "3b915cef",
+      "es-ES": "c09bd60d",
+      "fr-FR": "b107242d",
+      "ja-JP": "43b70d43",
+      "ko-KR": "1aa8fd53",
+      "pt-PT": "edc77880",
+      "ru-RU": "fa51c903"
+    }
   },
   "离线包安全校验连续异常，为保障系统安全已停止处理该文件。": {
     "en-US": "The offline package security verification continued to be abnormal, and the processing of the file has been stopped to ensure system security.",
     "es-ES": "La verificación de seguridad del paquete fuera de línea continuó siendo anormal y el procesamiento del archivo se detuvo para garantizar la seguridad del sistema.",
     "ar-EG": "لا يزال التحقق من أمان الحزمة دون اتصال غير طبيعي، وتم إيقاف معالجة الملف لضمان أمان النظام.",
     "pt-PT": "A verificação de segurança do pacote offline continuou anormal e o processamento do arquivo foi interrompido para garantir a segurança do sistema.",
-    "ru-RU": "Проверка безопасности автономного пакета по-прежнему была ненормальной, и обработка файла была остановлена ​​для обеспечения безопасности системы.",
+    "ru-RU": "Проверка безопасности автономного пакета по-прежнему была ненормальной, и обработка файла была остановлена для обеспечения безопасности системы.",
     "ja-JP": "オフライン パッケージのセキュリティ検証で引き続き異常が発生したため、システムのセキュリティを確保するためにファイルの処理が停止されました。",
     "de-DE": "Die Offline-Sicherheitsüberprüfung des Pakets war weiterhin abnormal und die Verarbeitung der Datei wurde gestoppt, um die Systemsicherheit zu gewährleisten.",
     "fr-FR": "La vérification de la sécurité du package hors ligne est toujours anormale et le traitement du fichier a été arrêté pour garantir la sécurité du système.",
     "ko-KR": "오프라인 패키지 보안 검증이 계속해서 비정상적이며, 시스템 보안 확보를 위해 파일 처리를 중단했습니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(4067-4099)"],
-    "$id": 31303
+    "$id": 31303,
+    "$reviewed": {
+      "ar-EG": "1b3a8cce",
+      "de-DE": "461a9ac5",
+      "en-US": "562ebaa8",
+      "es-ES": "4859c498",
+      "fr-FR": "4793c075",
+      "ja-JP": "ce965520",
+      "ko-KR": "cb36e141",
+      "pt-PT": "1b893d2f",
+      "ru-RU": "fefc30aa"
+    }
   },
   "网络连接超时或中断，请检查网络后重试。": {
     "en-US": "The network connection timed out or was interrupted. Please check the network and try again.",
@@ -456,7 +830,18 @@
     "fr-FR": "La connexion réseau a expiré ou a été interrompue. Veuillez vérifier le réseau et réessayer.",
     "ko-KR": "네트워크 연결 시간이 초과되었거나 중단되었습니다. 네트워크를 확인하고 다시 시도해 주세요.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(4121-4144)"],
-    "$id": 31304
+    "$id": 31304,
+    "$reviewed": {
+      "ar-EG": "70c91b57",
+      "de-DE": "66f6a131",
+      "en-US": "59c941ea",
+      "es-ES": "e1542a4a",
+      "fr-FR": "f97f02c8",
+      "ja-JP": "ac36d0ae",
+      "ko-KR": "1e35e193",
+      "pt-PT": "f36c18c2",
+      "ru-RU": "4b2a2167"
+    }
   },
   "系统权限不足，无法写入插件目录，请以管理员身份运行或检查目录权限。": {
     "en-US": "Insufficient system permissions to write to the plug-in directory, please run as administrator or check directory permissions.",
@@ -469,7 +854,18 @@
     "fr-FR": "Autorisations système insuffisantes pour écrire dans le répertoire du plug-in, veuillez l'exécuter en tant qu'administrateur ou vérifier les autorisations du répertoire.",
     "ko-KR": "플러그인 디렉터리에 쓸 수 있는 시스템 권한이 부족합니다. 관리자로 실행하거나 디렉터리 권한을 확인하세요.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(4170-4207)"],
-    "$id": 31305
+    "$id": 31305,
+    "$reviewed": {
+      "ar-EG": "c2b0b3a5",
+      "de-DE": "5887ac6d",
+      "en-US": "9ba2a5c1",
+      "es-ES": "11845801",
+      "fr-FR": "b246edf5",
+      "ja-JP": "4870eed7",
+      "ko-KR": "560e59a4",
+      "pt-PT": "0b5785fa",
+      "ru-RU": "d6bb559c"
+    }
   },
   "当前电脑硬件或系统架构不受该插件支持。": {
     "en-US": "The current computer hardware or system architecture is not supported by this plug-in.",
@@ -482,7 +878,18 @@
     "fr-FR": "Le matériel informatique ou l'architecture système actuelle n'est pas pris en charge par ce plug-in.",
     "ko-KR": "현재 컴퓨터 하드웨어 또는 시스템 아키텍처는 이 플러그인에서 지원되지 않습니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(4232-4255)"],
-    "$id": 31306
+    "$id": 31306,
+    "$reviewed": {
+      "ar-EG": "fc1549b6",
+      "de-DE": "360237a7",
+      "en-US": "69844567",
+      "es-ES": "fb167de1",
+      "fr-FR": "88c76450",
+      "ja-JP": "5dc164b1",
+      "ko-KR": "95794358",
+      "pt-PT": "c3aef8f5",
+      "ru-RU": "cf00938f"
+    }
   },
   "文件完整性校验失败，请重新获取安装包。": {
     "en-US": "File integrity check failed, please obtain the installation package again.",
@@ -495,7 +902,18 @@
     "fr-FR": "La vérification de l'intégrité des fichiers a échoué. Veuillez récupérer le package d'installation.",
     "ko-KR": "파일 무결성 검사에 실패했습니다. 설치 패키지를 다시 받으십시오.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(4279-4302)"],
-    "$id": 31307
+    "$id": 31307,
+    "$reviewed": {
+      "ar-EG": "a0322205",
+      "de-DE": "4877c26d",
+      "en-US": "06765632",
+      "es-ES": "09f61094",
+      "fr-FR": "c8894e43",
+      "ja-JP": "c4041a24",
+      "ko-KR": "6e290a50",
+      "pt-PT": "3f820d1e",
+      "ru-RU": "f41c7c21"
+    }
   },
   "组件资源下载失败，请检查网络连接后重试。": {
     "en-US": "Component resource download failed, please check the network connection and try again.",
@@ -508,7 +926,18 @@
     "fr-FR": "Le téléchargement des ressources du composant a échoué. Veuillez vérifier la connexion réseau et réessayer.",
     "ko-KR": "구성요소 리소스 다운로드에 실패했습니다. 네트워크 연결을 확인한 후 다시 시도해 주세요.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(4326-4350)"],
-    "$id": 31308
+    "$id": 31308,
+    "$reviewed": {
+      "ar-EG": "0b06ec29",
+      "de-DE": "1bd6b522",
+      "en-US": "73e10094",
+      "es-ES": "8ffaef74",
+      "fr-FR": "4b37a76a",
+      "ja-JP": "18ec1ad3",
+      "ko-KR": "58dc0e3f",
+      "pt-PT": "8a3873e2",
+      "ru-RU": "05075d75"
+    }
   },
   "未找到对应的插件信息，可能已被移除。": {
     "en-US": "The corresponding plug-in information was not found and may have been removed.",
@@ -521,7 +950,18 @@
     "fr-FR": "Les informations correspondantes sur le plug-in n'ont pas été trouvées et ont peut-être été supprimées.",
     "ko-KR": "해당 플러그인 정보를 찾을 수 없어 제거되었을 수 있습니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(4375-4397)"],
-    "$id": 31309
+    "$id": 31309,
+    "$reviewed": {
+      "ar-EG": "689272fe",
+      "de-DE": "12cb99c4",
+      "en-US": "7bd2bac5",
+      "es-ES": "8a64cda7",
+      "fr-FR": "a8e87fbc",
+      "ja-JP": "43f0a05e",
+      "ko-KR": "d7b95025",
+      "pt-PT": "5c2dfb21",
+      "ru-RU": "a050a4e1"
+    }
   },
   "插件激活校验未通过，已自动为您恢复至原运行状态。": {
     "en-US": "The plug-in activation verification failed and has been automatically restored to its original running state for you.",
@@ -534,7 +974,18 @@
     "fr-FR": "La vérification de l'activation du plug-in a échoué et a été automatiquement restaurée à son état d'exécution d'origine pour vous.",
     "ko-KR": "플러그인 활성화 확인에 실패했으며 자동으로 원래 실행 상태로 복원되었습니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(4421-4449)"],
-    "$id": 31628
+    "$id": 31628,
+    "$reviewed": {
+      "ar-EG": "bf241330",
+      "de-DE": "5c720d29",
+      "en-US": "07cb794d",
+      "es-ES": "fefeae54",
+      "fr-FR": "43dcf5b8",
+      "ja-JP": "c5d2f49a",
+      "ko-KR": "b4d6cae6",
+      "pt-PT": "b0154976",
+      "ru-RU": "97d3dc31"
+    }
   },
   "检测到插件模型文件不完整或损坏，请重新下载修复。": {
     "en-US": "It is detected that the plug-in model file is incomplete or damaged, please download it again to fix it.",
@@ -547,7 +998,18 @@
     "fr-FR": "Il est détecté que le fichier de modèle de plug-in est incomplet ou endommagé, veuillez le télécharger à nouveau pour le réparer.",
     "ko-KR": "플러그인 모델 파일이 불완전하거나 손상된 것으로 감지되었습니다. 다시 다운로드하여 수정하시기 바랍니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(4471-4499)"],
-    "$id": 31629
+    "$id": 31629,
+    "$reviewed": {
+      "ar-EG": "76b826f7",
+      "de-DE": "f6da423d",
+      "en-US": "27c64b22",
+      "es-ES": "ae726f4a",
+      "fr-FR": "e028e89a",
+      "ja-JP": "38140df5",
+      "ko-KR": "3e69b083",
+      "pt-PT": "3cf690cb",
+      "ru-RU": "37568199"
+    }
   },
   "插件快速检测超时，后台正在校验中。": {
     "en-US": "The plug-in quick detection has timed out and is being verified in the background.",
@@ -560,7 +1022,18 @@
     "fr-FR": "La détection rapide du plug-in a expiré et est en cours de vérification en arrière-plan.",
     "ko-KR": "플러그인 빠른 감지 시간이 초과되어 백그라운드에서 확인 중입니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(4526-4547)"],
-    "$id": 31630
+    "$id": 31630,
+    "$reviewed": {
+      "ar-EG": "c2b144fd",
+      "de-DE": "4e4de8cd",
+      "en-US": "e482a08f",
+      "es-ES": "33f40ff5",
+      "fr-FR": "a55957b9",
+      "ja-JP": "4d3afcb0",
+      "ko-KR": "b3c7a4c8",
+      "pt-PT": "b1b7469b",
+      "ru-RU": "248b2b08"
+    }
   },
   "当前分类必须保留一个启用的插件，无法直接停用。": {
     "en-US": "The current category must retain an enabled plug-in and cannot be deactivated directly.",
@@ -573,7 +1046,18 @@
     "fr-FR": "La catégorie actuelle doit conserver un plug-in activé et ne peut pas être désactivée directement.",
     "ko-KR": "현재 카테고리는 활성화된 플러그인을 유지해야 하며 직접 비활성화할 수 없습니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(4575-4602)"],
-    "$id": 31631
+    "$id": 31631,
+    "$reviewed": {
+      "ar-EG": "b9843f32",
+      "de-DE": "034e998f",
+      "en-US": "c387837a",
+      "es-ES": "74df52ac",
+      "fr-FR": "c1d595a9",
+      "ja-JP": "a5b1548e",
+      "ko-KR": "d1a9f5c6",
+      "pt-PT": "9a197051",
+      "ru-RU": "d286de95"
+    }
   },
   "基础 AI 引擎为系统核心底座，必须保持激活，无法直接停用。": {
     "en-US": "The basic AI engine is the core base of the system and must remain activated and cannot be deactivated directly.",
@@ -586,7 +1070,18 @@
     "fr-FR": "Le moteur d’IA de base est la base du système et doit rester activé et ne peut pas être désactivé directement.",
     "ko-KR": "기본 AI 엔진은 시스템의 핵심 기반으로 활성화된 상태를 유지해야 하며 직접 비활성화할 수 없습니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(4642-4676)"],
-    "$id": 31632
+    "$id": 31632,
+    "$reviewed": {
+      "ar-EG": "4ada0c0b",
+      "de-DE": "d15a8148",
+      "en-US": "f1784685",
+      "es-ES": "f07b7c3e",
+      "fr-FR": "8d9db551",
+      "ja-JP": "b25e7863",
+      "ko-KR": "5d175250",
+      "pt-PT": "3993c58a",
+      "ru-RU": "061afdde"
+    }
   },
   "必须先安装并启用另一款可替换的基础 AI 引擎，才能卸载当前使用的引擎。": {
     "en-US": "An alternative base AI engine must be installed and enabled before the currently used engine can be uninstalled.",
@@ -599,7 +1094,18 @@
     "fr-FR": "Un moteur AI de base alternatif doit être installé et activé avant que le moteur actuellement utilisé puisse être désinstallé.",
     "ko-KR": "현재 사용되는 엔진을 제거하려면 먼저 대체 기본 AI 엔진을 설치하고 활성화해야 합니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(4720-4767)"],
-    "$id": 31633
+    "$id": 31633,
+    "$reviewed": {
+      "ar-EG": "8f74b8cd",
+      "de-DE": "458f37f9",
+      "en-US": "0e2b5f3f",
+      "es-ES": "8d8f7142",
+      "fr-FR": "48711fe9",
+      "ja-JP": "b94bb892",
+      "ko-KR": "97e5bebb",
+      "pt-PT": "92ab9f41",
+      "ru-RU": "716a5f11"
+    }
   },
   "插件文件可能被篡改或密钥版本不匹配，请从官方源下载": {
     "en-US": "The plug-in file may be tampered with or the key version does not match, please download from the official source",
@@ -617,7 +1123,18 @@
       "src/renderer/stores/plugin-center-store.support.ts(4898-4927)",
       "src/renderer/stores/plugin-center-store.support.ts(8228-8257)"
     ],
-    "$id": 34934
+    "$id": 34934,
+    "$reviewed": {
+      "ar-EG": "9ef04ee6",
+      "de-DE": "3768646f",
+      "en-US": "6e5739d7",
+      "es-ES": "3c714be6",
+      "fr-FR": "004ca469",
+      "ja-JP": "cc646151",
+      "ko-KR": "d499e310",
+      "pt-PT": "ebb49c15",
+      "ru-RU": "158d7051"
+    }
   },
   "配置格式不正确，请检查输入内容后重试。": {
     "en-US": "The configuration format is incorrect, please check the input content and try again.",
@@ -630,7 +1147,18 @@
     "fr-FR": "Le format de configuration est incorrect, veuillez vérifier le contenu d'entrée et réessayer.",
     "ko-KR": "구성 형식이 잘못되었습니다. 입력 내용을 확인하고 다시 시도해 주세요.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(4955-4978)"],
-    "$id": 31634
+    "$id": 31634,
+    "$reviewed": {
+      "ar-EG": "e10d6a28",
+      "de-DE": "57b73837",
+      "en-US": "b0b60f4a",
+      "es-ES": "86d862da",
+      "fr-FR": "77bf448c",
+      "ja-JP": "092cd9b1",
+      "ko-KR": "0a04784e",
+      "pt-PT": "919d671c",
+      "ru-RU": "6eede61d"
+    }
   },
   "插件操作发生未知异常，请稍后重试。": {
     "en-US": "An unknown exception occurred during plug-in operation, please try again later.",
@@ -643,7 +1171,18 @@
     "fr-FR": "Une exception inconnue s'est produite lors du fonctionnement du plug-in. Veuillez réessayer plus tard.",
     "ko-KR": "플러그인 작업 중 알 수 없는 예외가 발생했습니다. 나중에 다시 시도해 주세요.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(5000-5021)"],
-    "$id": 31310
+    "$id": 31310,
+    "$reviewed": {
+      "ar-EG": "d5effdb6",
+      "de-DE": "9cd8df3b",
+      "en-US": "8ec631a1",
+      "es-ES": "6a748c58",
+      "fr-FR": "32ec1a18",
+      "ja-JP": "ae9eaf74",
+      "ko-KR": "b3d4dbd9",
+      "pt-PT": "77f812f1",
+      "ru-RU": "ff317abe"
+    }
   },
   "文件夹路径不能包含中文，请选择纯英文路径": {
     "en-US": "The folder path cannot contain Chinese characters, please select a pure English path.",
@@ -656,7 +1195,18 @@
     "fr-FR": "Le chemin du dossier ne peut pas contenir de caractères chinois, veuillez sélectionner un chemin en anglais pur.",
     "ko-KR": "폴더 경로에는 한자가 포함될 수 없습니다. 순수 영어 경로를 선택하십시오.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(5090-5114)"],
-    "$id": 31311
+    "$id": 31311,
+    "$reviewed": {
+      "ar-EG": "a68e0b85",
+      "de-DE": "b7ec1871",
+      "en-US": "6f108477",
+      "es-ES": "ffc8e8b8",
+      "fr-FR": "48837412",
+      "ja-JP": "b1bd4fea",
+      "ko-KR": "83c5a808",
+      "pt-PT": "0c1dd58e",
+      "ru-RU": "11c51c5d"
+    }
   },
   "文件夹路径中不能有空格，请去掉空格后重试": {
     "en-US": "There cannot be spaces in the folder path. Please remove the spaces and try again.",
@@ -669,7 +1219,18 @@
     "fr-FR": "Il ne peut pas y avoir d'espaces dans le chemin du dossier. Veuillez supprimer les espaces et réessayer.",
     "ko-KR": "폴더 경로에는 공백이 있어서는 안 됩니다. 공백을 제거하고 다시 시도하십시오.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(5142-5166)"],
-    "$id": 31312
+    "$id": 31312,
+    "$reviewed": {
+      "ar-EG": "656da711",
+      "de-DE": "3ae40470",
+      "en-US": "4709dd37",
+      "es-ES": "66267ae6",
+      "fr-FR": "26523ec2",
+      "ja-JP": "e0d84f08",
+      "ko-KR": "25848a30",
+      "pt-PT": "582b91e1",
+      "ru-RU": "29678d6a"
+    }
   },
   "文件夹名称不能使用系统保留字（如 CON、PRN 等）": {
     "en-US": "Folder names cannot use system reserved words (such as CON, PRN, etc.)",
@@ -682,7 +1243,18 @@
     "fr-FR": "Les noms de dossiers ne peuvent pas utiliser de mots réservés au système (tels que CON, PRN, etc.)",
     "ko-KR": "폴더 이름에는 시스템 예약어(예: CON, PRN 등)를 사용할 수 없습니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(5200-5231)"],
-    "$id": 31313
+    "$id": 31313,
+    "$reviewed": {
+      "ar-EG": "92cfa715",
+      "de-DE": "645f91e8",
+      "en-US": "c34b55fc",
+      "es-ES": "b54864c4",
+      "fr-FR": "a15dd94e",
+      "ja-JP": "70f965ea",
+      "ko-KR": "bf6e37e4",
+      "pt-PT": "30c2875a",
+      "ru-RU": "fa9890ad"
+    }
   },
   "文件夹层级太深，请选择路径更短的文件夹": {
     "en-US": "The folder level is too deep, please choose a folder with a shorter path",
@@ -695,7 +1267,18 @@
     "fr-FR": "Le niveau du dossier est trop profond, veuillez choisir un dossier avec un chemin plus court",
     "ko-KR": "폴더 수준이 너무 깊습니다. 경로가 더 짧은 폴더를 선택하세요.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(5253-5276)"],
-    "$id": 31314
+    "$id": 31314,
+    "$reviewed": {
+      "ar-EG": "b538c779",
+      "de-DE": "df31be39",
+      "en-US": "937344ba",
+      "es-ES": "f562ca17",
+      "fr-FR": "c5ca0537",
+      "ja-JP": "bb6f4a7a",
+      "ko-KR": "07a56b3f",
+      "pt-PT": "62253888",
+      "ru-RU": "81c9baa3"
+    }
   },
   "该文件夹没有写入权限，请更换其他磁盘位置": {
     "en-US": "This folder does not have write permission, please change to another disk location",
@@ -708,7 +1291,18 @@
     "fr-FR": "Ce dossier n'a pas d'autorisation d'écriture, veuillez le modifier vers un autre emplacement de disque",
     "ko-KR": "이 폴더에는 쓰기 권한이 없습니다. 다른 디스크 위치로 변경하세요.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(5302-5326)"],
-    "$id": 31315
+    "$id": 31315,
+    "$reviewed": {
+      "ar-EG": "dcbf23fc",
+      "de-DE": "80cbb803",
+      "en-US": "7f8d78c7",
+      "es-ES": "2a78ddaf",
+      "fr-FR": "b95b1f39",
+      "ja-JP": "4d04a062",
+      "ko-KR": "4eca2c00",
+      "pt-PT": "aef10a79",
+      "ru-RU": "1e6e7a4b"
+    }
   },
   "所选位置是一个文件，请选择一个文件夹": {
     "en-US": "The selected location is a file, please select a folder",
@@ -721,7 +1315,18 @@
     "fr-FR": "L'emplacement sélectionné est un fichier, veuillez sélectionner un dossier",
     "ko-KR": "선택한 위치는 파일입니다. 폴더를 선택하세요.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(5355-5377)"],
-    "$id": 31316
+    "$id": 31316,
+    "$reviewed": {
+      "ar-EG": "1f0caba8",
+      "de-DE": "dd7b6457",
+      "en-US": "fb75f314",
+      "es-ES": "3cd60f54",
+      "fr-FR": "c7da45db",
+      "ja-JP": "65e54044",
+      "ko-KR": "cfa8a3fd",
+      "pt-PT": "a4c2a6c8",
+      "ru-RU": "f0757c00"
+    }
   },
   "请选择完整的磁盘绝对路径": {
     "en-US": "Please select the complete absolute disk path",
@@ -734,7 +1339,18 @@
     "fr-FR": "Veuillez sélectionner le chemin absolu complet du disque",
     "ko-KR": "전체 절대 디스크 경로를 선택하십시오.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(5403-5419)"],
-    "$id": 31317
+    "$id": 31317,
+    "$reviewed": {
+      "ar-EG": "cb25d750",
+      "de-DE": "cf3e914c",
+      "en-US": "72166990",
+      "es-ES": "a26173b2",
+      "fr-FR": "42faafdb",
+      "ja-JP": "b1faf089",
+      "ko-KR": "0159a480",
+      "pt-PT": "f006f18b",
+      "ru-RU": "62c5ba57"
+    }
   },
   "不支持局域网共享路径，请选择本地磁盘文件夹": {
     "en-US": "LAN shared path is not supported, please select a local disk folder",
@@ -747,7 +1363,18 @@
     "fr-FR": "Le chemin partagé LAN n'est pas pris en charge, veuillez sélectionner un dossier de disque local",
     "ko-KR": "LAN 공유 경로는 지원되지 않습니다. 로컬 디스크 폴더를 선택하세요.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(5446-5471)"],
-    "$id": 31318
+    "$id": 31318,
+    "$reviewed": {
+      "ar-EG": "b2686e7a",
+      "de-DE": "643e9454",
+      "en-US": "7adf8d4f",
+      "es-ES": "32145a76",
+      "fr-FR": "bf3a5800",
+      "ja-JP": "777fefb1",
+      "ko-KR": "4666305e",
+      "pt-PT": "43b91f08",
+      "ru-RU": "47cb0cda"
+    }
   },
   "所选文件夹与当前正在使用的插件目录相同，无需迁移": {
     "en-US": "The selected folder is the same as the plugin directory currently being used, no migration is required",
@@ -755,12 +1382,23 @@
     "ar-EG": "المجلد المحدد هو نفس دليل البرنامج المساعد المستخدم حاليًا، ولا يلزم الترحيل",
     "pt-PT": "A pasta selecionada é a mesma do diretório do plugin em uso atualmente, nenhuma migração é necessária",
     "ru-RU": "Выбранная папка совпадает с каталогом плагина, который используется в данный момент, миграция не требуется.",
-    "ja-JP": "選択したフォルダーは現在使用されているプラ​​グイン ディレクトリと同じです。移行の必要はありません。",
+    "ja-JP": "選択したフォルダーは現在使用されているプラグイン ディレクトリと同じです。移行の必要はありません。",
     "de-DE": "Der ausgewählte Ordner ist derselbe wie das aktuell verwendete Plugin-Verzeichnis, eine Migration ist nicht erforderlich",
     "fr-FR": "Le dossier sélectionné est le même que le répertoire du plugin actuellement utilisé, aucune migration n'est requise",
     "ko-KR": "선택한 폴더는 현재 사용 중인 플러그인 디렉터리와 동일하므로 마이그레이션이 필요하지 않습니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(5495-5523)"],
-    "$id": 31319
+    "$id": 31319,
+    "$reviewed": {
+      "ar-EG": "bd9878e1",
+      "de-DE": "37694689",
+      "en-US": "ef1a6799",
+      "es-ES": "b7c4816b",
+      "fr-FR": "4d84e291",
+      "ja-JP": "29460c31",
+      "ko-KR": "742f99ca",
+      "pt-PT": "8c3b5392",
+      "ru-RU": "c0ff9ca8"
+    }
   },
   "目标磁盘可用空间不足，请清理磁盘后重试": {
     "en-US": "The target disk has insufficient free space. Please clean the disk and try again.",
@@ -773,7 +1411,18 @@
     "fr-FR": "Le disque cible ne dispose pas d'un espace libre suffisant. Veuillez nettoyer le disque et réessayer.",
     "ko-KR": "대상 디스크에 여유 공간이 부족합니다. 디스크를 청소한 후 다시 시도하십시오.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(5550-5573)"],
-    "$id": 31320
+    "$id": 31320,
+    "$reviewed": {
+      "ar-EG": "532c60e0",
+      "de-DE": "fd88b5e8",
+      "en-US": "7aa9ad07",
+      "es-ES": "e8424407",
+      "fr-FR": "ec9f6387",
+      "ja-JP": "db904dca",
+      "ko-KR": "fab23968",
+      "pt-PT": "2b16ab6e",
+      "ru-RU": "db9a0d26"
+    }
   },
   "不能选择系统核心文件夹或磁盘根目录，请选择普通自定义文件夹": {
     "en-US": "The system core folder or disk root directory cannot be selected. Please select a normal custom folder.",
@@ -786,7 +1435,18 @@
     "fr-FR": "Le dossier principal du système ou le répertoire racine du disque ne peut pas être sélectionné. Veuillez sélectionner un dossier personnalisé normal.",
     "ko-KR": "시스템 코어 폴더 또는 디스크 루트 디렉터리는 선택할 수 없습니다. 일반 사용자 정의 폴더를 선택하세요.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(5602-5635)"],
-    "$id": 31321
+    "$id": 31321,
+    "$reviewed": {
+      "ar-EG": "fdc0c7fc",
+      "de-DE": "ddf3ad69",
+      "en-US": "43567a09",
+      "es-ES": "b4f2c0d0",
+      "fr-FR": "f9fcebc2",
+      "ja-JP": "1561b542",
+      "ko-KR": "6f147170",
+      "pt-PT": "a1ca4dd6",
+      "ru-RU": "00610405"
+    }
   },
   "插件目录变更需重启软件生效，暂无法进行其他操作": {
     "en-US": "Changes to the plug-in directory require restarting the software to take effect, and other operations are temporarily unavailable.",
@@ -799,7 +1459,18 @@
     "fr-FR": "Les modifications apportées au répertoire des plug-ins nécessitent le redémarrage du logiciel pour prendre effet et les autres opérations sont temporairement indisponibles.",
     "ko-KR": "플러그인 디렉토리에 대한 변경 사항을 적용하려면 소프트웨어를 다시 시작해야 하며 다른 작업은 일시적으로 사용할 수 없습니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(5666-5693)"],
-    "$id": 31322
+    "$id": 31322,
+    "$reviewed": {
+      "ar-EG": "5ace33ec",
+      "de-DE": "dd890e95",
+      "en-US": "3cc5440c",
+      "es-ES": "479e3189",
+      "fr-FR": "db4e0257",
+      "ja-JP": "6a79e7aa",
+      "ko-KR": "b1017835",
+      "pt-PT": "d48c3c52",
+      "ru-RU": "53287e8d"
+    }
   },
   "迁移过程中磁盘空间耗尽，已自动取消并安全还原": {
     "en-US": "Disk space was exhausted during migration, it was automatically canceled and restored safely",
@@ -812,7 +1483,18 @@
     "fr-FR": "L'espace disque a été épuisé lors de la migration, il a été automatiquement annulé et restauré en toute sécurité",
     "ko-KR": "마이그레이션 중 디스크 공간이 소진되어 자동 취소되었으며 안전하게 복원되었습니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(5728-5754)"],
-    "$id": 31323
+    "$id": 31323,
+    "$reviewed": {
+      "ar-EG": "ddc2c94e",
+      "de-DE": "a60e9f22",
+      "en-US": "3272baa8",
+      "es-ES": "1ec70d85",
+      "fr-FR": "ec605312",
+      "ja-JP": "6b2d319b",
+      "ko-KR": "e54888e0",
+      "pt-PT": "93511547",
+      "ru-RU": "d6036c82"
+    }
   },
   "已取消插件目录迁移，保持原目录不变": {
     "en-US": "Plug-in directory migration has been canceled and the original directory remains unchanged.",
@@ -825,7 +1507,18 @@
     "fr-FR": "La migration du répertoire de plug-in a été annulée et le répertoire d'origine reste inchangé.",
     "ko-KR": "플러그인 디렉토리 마이그레이션이 취소되었으며 원래 디렉토리는 변경되지 않은 상태로 유지됩니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(5782-5803)"],
-    "$id": 31324
+    "$id": 31324,
+    "$reviewed": {
+      "ar-EG": "52ab48ff",
+      "de-DE": "79fe81db",
+      "en-US": "97c2ee5b",
+      "es-ES": "f1fbaaee",
+      "fr-FR": "e0d2638b",
+      "ja-JP": "6fc32344",
+      "ko-KR": "d29a51c2",
+      "pt-PT": "629d4c05",
+      "ru-RU": "4f2f781c"
+    }
   },
   "目录迁移已进入最后提交阶段，无法取消，请稍候": {
     "en-US": "Directory migration has entered the final submission stage and cannot be canceled. Please wait.",
@@ -838,7 +1531,18 @@
     "fr-FR": "La migration de l'annuaire est entrée dans la phase de soumission finale et ne peut pas être annulée. S'il vous plaît, attendez.",
     "ko-KR": "디렉터리 마이그레이션이 최종 제출 단계에 진입했으며 취소할 수 없습니다. 기다리세요.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(5837-5863)"],
-    "$id": 31325
+    "$id": 31325,
+    "$reviewed": {
+      "ar-EG": "5a952d72",
+      "de-DE": "e6b6342a",
+      "en-US": "863609f1",
+      "es-ES": "d821426e",
+      "fr-FR": "1c1d9b9b",
+      "ja-JP": "408d9785",
+      "ko-KR": "b5452e10",
+      "pt-PT": "f5f2dd6f",
+      "ru-RU": "f2fadc7e"
+    }
   },
   "文件复制过程中发现损坏，已自动安全回滚": {
     "en-US": "Damage was found during file copying and has been automatically and safely rolled back.",
@@ -851,7 +1555,18 @@
     "fr-FR": "Des dommages ont été constatés lors de la copie des fichiers et ont été automatiquement et en toute sécurité annulés.",
     "ko-KR": "파일 복사 중 손상이 발견되어 자동으로 안전하게 롤백되었습니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(5885-5908)"],
-    "$id": 31326
+    "$id": 31326,
+    "$reviewed": {
+      "ar-EG": "df1898ae",
+      "de-DE": "825b433e",
+      "en-US": "4ab84729",
+      "es-ES": "3a331ffb",
+      "fr-FR": "ff78cdb9",
+      "ja-JP": "1a97433b",
+      "ko-KR": "c449ba70",
+      "pt-PT": "00e06193",
+      "ru-RU": "eddc4cd0"
+    }
   },
   "不支持包含快捷方式或符号链接的目录": {
     "en-US": "Directories containing shortcuts or symbolic links are not supported",
@@ -864,7 +1579,18 @@
     "fr-FR": "Les répertoires contenant des raccourcis ou des liens symboliques ne sont pas pris en charge",
     "ko-KR": "바로가기나 심볼릭 링크가 포함된 디렉터리는 지원되지 않습니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(5933-5954)"],
-    "$id": 31327
+    "$id": 31327,
+    "$reviewed": {
+      "ar-EG": "d7a133ba",
+      "de-DE": "8af8b9f3",
+      "en-US": "7a1f9f38",
+      "es-ES": "879473f7",
+      "fr-FR": "ec440a7b",
+      "ja-JP": "ef0b81a3",
+      "ko-KR": "b251343b",
+      "pt-PT": "68303357",
+      "ru-RU": "62389870"
+    }
   },
   "目标文件夹中的旧模型文件正被其他程序占用，无法覆盖": {
     "en-US": "The old model file in the destination folder is being used by another program and cannot be overwritten.",
@@ -877,7 +1603,18 @@
     "fr-FR": "L'ancien fichier modèle dans le dossier de destination est utilisé par un autre programme et ne peut pas être écrasé.",
     "ko-KR": "대상 폴더에 있는 이전 모델 파일은 다른 프로그램에서 사용 중이므로 덮어쓸 수 없습니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(5983-6012)"],
-    "$id": 31328
+    "$id": 31328,
+    "$reviewed": {
+      "ar-EG": "d9dfdb16",
+      "de-DE": "1570ad22",
+      "en-US": "d4d9cbf4",
+      "es-ES": "fd62d6e4",
+      "fr-FR": "97d1e752",
+      "ja-JP": "c12bb827",
+      "ko-KR": "84a56206",
+      "pt-PT": "072b5adc",
+      "ru-RU": "7c4b85e6"
+    }
   },
   "网络连接缓慢或超时，正在自动切换备用网络重试": {
     "en-US": "The network connection is slow or has timed out. It is automatically switching to the backup network to try again.",
@@ -890,7 +1627,18 @@
     "fr-FR": "La connexion réseau est lente ou a expiré. Il passe automatiquement au réseau de sauvegarde pour réessayer.",
     "ko-KR": "네트워크 연결이 느리거나 시간이 초과되었습니다. 다시 시도하기 위해 자동으로 백업 네트워크로 전환됩니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(6036-6062)"],
-    "$id": 31329
+    "$id": 31329,
+    "$reviewed": {
+      "ar-EG": "cd4af8e7",
+      "de-DE": "613ef3f0",
+      "en-US": "a7c57742",
+      "es-ES": "ae6c14f2",
+      "fr-FR": "089e99d4",
+      "ja-JP": "0f131096",
+      "ko-KR": "c796261e",
+      "pt-PT": "b0490f48",
+      "ru-RU": "b4754ead"
+    }
   },
   "文件正在被其他程序占用，请关闭相关应用后重试。": {
     "en-US": "The file is being occupied by other programs. Please close the relevant application and try again.",
@@ -906,7 +1654,18 @@
       "src/renderer/stores/plugin-center-store.support.ts(7800-7827)",
       "src/renderer/stores/plugin-center-store.support.ts(8352-8379)"
     ],
-    "$id": 31330
+    "$id": 31330,
+    "$reviewed": {
+      "ar-EG": "0677cfe5",
+      "de-DE": "e9e4030f",
+      "en-US": "feeb120b",
+      "es-ES": "7c67f62a",
+      "fr-FR": "e0236b94",
+      "ja-JP": "b515cb24",
+      "ko-KR": "1e52cb05",
+      "pt-PT": "17cf7480",
+      "ru-RU": "2886af06"
+    }
   },
   "标准极速语义搜索": {
     "en-US": "Standard extremely fast semantic search",
@@ -919,7 +1678,18 @@
     "fr-FR": "Recherche sémantique standard extrêmement rapide",
     "ko-KR": "표준 매우 빠른 의미 검색",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(15559-15571)"],
-    "$id": 31749
+    "$id": 31749,
+    "$reviewed": {
+      "ar-EG": "144199ac",
+      "de-DE": "c73fde33",
+      "en-US": "8a22ab85",
+      "es-ES": "010a2daf",
+      "fr-FR": "60d1f6c8",
+      "ja-JP": "aea00bfe",
+      "ko-KR": "0815dcab",
+      "pt-PT": "53f90e3b",
+      "ru-RU": "51e59aa1"
+    }
   },
   "基础 AI 引擎": {
     "en-US": "Basic AI engine",
@@ -935,7 +1705,18 @@
       "src/renderer/stores/plugin-center-store.support.ts(16016-16028)",
       "src/renderer/stores/plugin-center-store.support.ts(16862-16874)"
     ],
-    "$id": 31332
+    "$id": 31332,
+    "$reviewed": {
+      "ar-EG": "ec4b3da1",
+      "de-DE": "91188565",
+      "en-US": "d2ffe480",
+      "es-ES": "dc921197",
+      "fr-FR": "1bbf5da4",
+      "ja-JP": "0626f067",
+      "ko-KR": "c570f45c",
+      "pt-PT": "b4e9690a",
+      "ru-RU": "6bbb3eb2"
+    }
   },
   "【通过意思找文件与图片】根据你描述的大致意思快速搜索照片和文档。占用极少内存，即使老电脑和低配轻薄本也能流畅运行。不支持音视频": {
     "en-US": "[Find files and pictures by meaning] Quickly search for photos and documents based on the general meaning of your description. Occupying very little memory, even old computers and low-end thin and light notebooks can run smoothly. Does not support audio and video",
@@ -948,7 +1729,18 @@
     "fr-FR": "[Rechercher des fichiers et des images par signification] Recherchez rapidement des photos et des documents en fonction de la signification générale de votre description. Occupant très peu de mémoire, même les vieux ordinateurs et les ordinateurs portables bas de gamme fins et légers peuvent fonctionner sans problème. Ne prend pas en charge l'audio et la vidéo",
     "ko-KR": "[의미로 파일, 그림 찾기] 설명의 일반적인 의미를 기준으로 사진, 문서를 빠르게 검색하세요. 메모리를 거의 차지하지 않아 오래된 컴퓨터와 얇고 가벼운 저가형 노트북도 원활하게 작동할 수 있습니다. 오디오 및 비디오를 지원하지 않습니다",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(16134-16210)"],
-    "$id": 31333
+    "$id": 31333,
+    "$reviewed": {
+      "ar-EG": "8e119b2c",
+      "de-DE": "0e7d5875",
+      "en-US": "4a563d66",
+      "es-ES": "ae207381",
+      "fr-FR": "4f3296a4",
+      "ja-JP": "af056c19",
+      "ko-KR": "b42827ec",
+      "pt-PT": "e97faff1",
+      "ru-RU": "ebe2bfaf"
+    }
   },
   "配置要求极低 · 老电脑与轻薄本首选": {
     "en-US": "Extremely low configuration requirements · The first choice for old computers and thin and light laptops",
@@ -961,7 +1753,18 @@
     "fr-FR": "Exigences de configuration extrêmement faibles · Le premier choix pour les vieux ordinateurs et les ordinateurs portables fins et légers",
     "ko-KR": "매우 낮은 구성 요구 사항 · 오래된 컴퓨터와 얇고 가벼운 노트북을 위한 첫 번째 선택",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(16290-16312)"],
-    "$id": 31334
+    "$id": 31334,
+    "$reviewed": {
+      "ar-EG": "aafcdb85",
+      "de-DE": "1114326d",
+      "en-US": "0ab33e26",
+      "es-ES": "60dffef6",
+      "fr-FR": "fdc6bd86",
+      "ja-JP": "55a8f467",
+      "ko-KR": "750f49cc",
+      "pt-PT": "c4b3501c",
+      "ru-RU": "1fad4484"
+    }
   },
   "高精度全能语义搜索": {
     "en-US": "High-precision and all-round semantic search",
@@ -974,7 +1777,18 @@
     "fr-FR": "Recherche sémantique complète et de haute précision",
     "ko-KR": "고정밀 및 전방위 의미 검색",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(16404-16417)"],
-    "$id": 31750
+    "$id": 31750,
+    "$reviewed": {
+      "ar-EG": "c43f3606",
+      "de-DE": "514258ea",
+      "en-US": "7ba742bf",
+      "es-ES": "9bfae315",
+      "fr-FR": "82efca2c",
+      "ja-JP": "dd762aba",
+      "ko-KR": "0bcd2dcc",
+      "pt-PT": "5a6f286d",
+      "ru-RU": "11cc7777"
+    }
   },
   "【更聪明的全能搜索大脑】对复杂句子和图片、音视频的理解更深入精准，找东西更懂你的心思。推荐 8GB 或以上内存电脑使用。": {
     "en-US": "[Smarter all-round search brain] It can understand complex sentences, pictures, audios and videos more deeply and accurately, and it can better understand your thoughts when looking for things. Recommended for computers with 8GB or above memory.",
@@ -987,7 +1801,18 @@
     "fr-FR": "[Cerveau de recherche complet plus intelligent] Il peut comprendre des phrases complexes, des images, des audios et des vidéos plus profondément et plus précisément, et il peut mieux comprendre vos pensées lorsque vous recherchez des choses. Recommandé pour les ordinateurs dotés de 8 Go ou plus de mémoire.",
     "ko-KR": "[더 똑똑해진 만능 검색 두뇌] 복잡한 문장, 그림, 오디오, 동영상을 더 깊고 정확하게 이해할 수 있으며, 물건을 찾을 때의 생각을 더 잘 이해할 수 있습니다. 메모리가 8GB 이상인 컴퓨터에 권장됩니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(16980-17053)"],
-    "$id": 31336
+    "$id": 31336,
+    "$reviewed": {
+      "ar-EG": "2f7beb6d",
+      "de-DE": "47c6f061",
+      "en-US": "9532890a",
+      "es-ES": "a0a4629b",
+      "fr-FR": "13bfbe6f",
+      "ja-JP": "d037c471",
+      "ko-KR": "d07e372e",
+      "pt-PT": "2ad39284",
+      "ru-RU": "0980c70b"
+    }
   },
   "推荐配置 · 电脑内存 8GB 或以上": {
     "en-US": "Recommended configuration · Computer memory 8GB or above",
@@ -1000,7 +1825,18 @@
     "fr-FR": "Configuration recommandée · Mémoire de l'ordinateur 8 Go ou plus",
     "ko-KR": "권장 구성 · 컴퓨터 메모리 8GB 이상",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(17137-17160)"],
-    "$id": 31337
+    "$id": 31337,
+    "$reviewed": {
+      "ar-EG": "f5a5c535",
+      "de-DE": "4a19c71a",
+      "en-US": "4095228a",
+      "es-ES": "3841247e",
+      "fr-FR": "0f5ee8b5",
+      "ja-JP": "24cf027c",
+      "ko-KR": "0f90f7e4",
+      "pt-PT": "e4e2c069",
+      "ru-RU": "cb1d6d27"
+    }
   },
   "轻量CPU引擎": {
     "en-US": "Lightweight CPU engine",
@@ -1013,7 +1849,18 @@
     "fr-FR": "Moteur CPU léger",
     "ko-KR": "경량 CPU 엔진",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(17251-17262)"],
-    "$id": 31751
+    "$id": 31751,
+    "$reviewed": {
+      "ar-EG": "3187e4c6",
+      "de-DE": "2f81769e",
+      "en-US": "01131714",
+      "es-ES": "8e0b29a5",
+      "fr-FR": "3ee0c4f0",
+      "ja-JP": "1c030ebb",
+      "ko-KR": "1a6d708c",
+      "pt-PT": "d08c30c5",
+      "ru-RU": "d229fc27"
+    }
   },
   "生成式引擎": {
     "en-US": "Generative engine",
@@ -1022,7 +1869,7 @@
     "pt-PT": "Motor generativo",
     "ru-RU": "генеративный двигатель",
     "ja-JP": "生成エンジン",
-    "de-DE": "Generativer Motor",
+    "de-DE": "Generative Engine",
     "fr-FR": "Moteur génératif",
     "ko-KR": "생성 엔진",
     "$files": [
@@ -1030,20 +1877,42 @@
       "src/renderer/stores/settings-store.ts(3720-3729)",
       "src/renderer/stores/settings-store.ts(4901-4910)"
     ],
-    "$id": 28303
+    "$id": 28303,
+    "$reviewed": {
+      "ar-EG": "e926ac10",
+      "de-DE": "54627a35",
+      "en-US": "96fe12d3",
+      "es-ES": "51c4dc7b",
+      "fr-FR": "d942a820",
+      "ja-JP": "0a2c73eb",
+      "ko-KR": "5a4daf8a",
+      "pt-PT": "51c4dc7b",
+      "ru-RU": "a5950cf5"
+    }
   },
   "【办公轻薄本标配】支持智能文件名深度润色、描述提取与内容深度解析，如果已启用萤核引擎则不需要此插件。": {
-    "en-US": "[Standard on thin and light office laptops] Supports intelligent file name in-depth polishing, description extraction, and content in-depth analysis. This plug-in is not required if the Firecore engine is enabled.",
-    "es-ES": "[Estándar en computadoras portátiles de oficina delgadas y livianas] Admite el pulido inteligente de nombres de archivos, extracción de descripciones y análisis profundo de contenido. Este complemento no es necesario si el motor Firecore está habilitado.",
-    "ar-EG": "[قياسي على أجهزة الكمبيوتر المحمولة المكتبية الرفيعة والخفيفة] يدعم الصقل المتعمق لأسماء الملفات الذكية واستخراج الوصف والتحليل المتعمق للمحتوى. هذا المكون الإضافي غير مطلوب في حالة تمكين محرك Firecore.",
-    "pt-PT": "[Padrão em laptops de escritório finos e leves] Suporta polimento aprofundado de nome de arquivo inteligente, extração de descrição e análise aprofundada de conteúdo. Este plug-in não é necessário se o mecanismo Firecore estiver habilitado.",
-    "ru-RU": "[Стандартно для тонких и легких офисных ноутбуков] Поддерживает интеллектуальную глубокую полировку имен файлов, извлечение описаний и углубленный анализ содержимого. Этот плагин не требуется, если включен движок Firecore.",
-    "ja-JP": "[薄型軽量のオフィス ラップトップに標準搭載] インテリジェントなファイル名の詳細な研磨、説明の抽出、コンテンツの詳細な分析をサポートします。 Firecore エンジンが有効な場合、このプラグインは必要ありません。",
-    "de-DE": "[Standard auf dünnen und leichten Büro-Laptops] Unterstützt die intelligente Tiefenreinigung von Dateinamen, die Extraktion von Beschreibungen und die Tiefenanalyse von Inhalten. Dieses Plug-in ist nicht erforderlich, wenn die Firecore-Engine aktiviert ist.",
-    "fr-FR": "[Standard sur les ordinateurs portables de bureau fins et légers] Prend en charge le polissage intelligent en profondeur des noms de fichiers, l'extraction de descriptions et l'analyse approfondie du contenu. Ce plug-in n'est pas requis si le moteur Firecore est activé.",
-    "ko-KR": "[얇고 가벼운 사무용 노트북 표준] 지능형 파일명 심층연마, 설명 추출, 컨텐츠 심층분석을 지원합니다. Firecore 엔진이 활성화된 경우에는 이 플러그인이 필요하지 않습니다.",
+    "en-US": "[Standard on thin and light office laptops] Supports intelligent file name in-depth polishing, description extraction, and content in-depth analysis. This plug-in is not required if the Firefly engine is enabled.",
+    "es-ES": "[Estándar en computadoras portátiles de oficina delgadas y livianas] Admite el pulido inteligente de nombres de archivos, extracción de descripciones y análisis profundo de contenido. Este complemento no es necesario si el motor Firefly está habilitado.",
+    "ar-EG": "[قياسي على أجهزة الكمبيوتر المحمولة المكتبية الرفيعة والخفيفة] يدعم الصقل المتعمق لأسماء الملفات الذكية واستخراج الوصف والتحليل المتعمق للمحتوى. هذا المكون الإضافي غير مطلوب في حالة تمكين محرك Firefly.",
+    "pt-PT": "[Padrão em laptops de escritório finos e leves] Suporta polimento aprofundado de nome de arquivo inteligente, extração de descrição e análise aprofundada de conteúdo. Este plug-in não é necessário se o mecanismo Firefly estiver habilitado.",
+    "ru-RU": "[Стандартно для тонких и легких офисных ноутбуков] Поддерживает интеллектуальную глубокую полировку имен файлов, извлечение описаний и углубленный анализ содержимого. Этот плагин не требуется, если включен движок Firefly.",
+    "ja-JP": "[薄型軽量のオフィス ラップトップに標準搭載] インテリジェントなファイル名の詳細な研磨、説明の抽出、コンテンツの詳細な分析をサポートします。 Firefly エンジンが有効な場合、このプラグインは必要ありません。",
+    "de-DE": "[Standard auf dünnen und leichten Büro-Laptops] Unterstützt die intelligente Tiefenreinigung von Dateinamen, die Extraktion von Beschreibungen und die Tiefenanalyse von Inhalten. Dieses Plug-in ist nicht erforderlich, wenn die Firefly-Engine aktiviert ist.",
+    "fr-FR": "[Standard sur les ordinateurs portables de bureau fins et légers] Prend en charge le polissage intelligent en profondeur des noms de fichiers, l'extraction de descriptions et l'analyse approfondie du contenu. Ce plug-in n'est pas requis si le moteur Firefly est activé.",
+    "ko-KR": "[얇고 가벼운 사무용 노트북 표준] 지능형 파일명 심층연마, 설명 추출, 컨텐츠 심층분석을 지원합니다. Firefly 엔진이 활성화된 경우에는 이 플러그인이 필요하지 않습니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(17816-17879)"],
-    "$id": 31339
+    "$id": 31339,
+    "$reviewed": {
+      "ar-EG": "4de8b838",
+      "de-DE": "d0f6f952",
+      "en-US": "8e14ed05",
+      "es-ES": "1d0f67cf",
+      "fr-FR": "aa74035e",
+      "ja-JP": "ae832625",
+      "ko-KR": "c7e9d932",
+      "pt-PT": "113c2014",
+      "ru-RU": "eafdc52d"
+    }
   },
   "配置要求极低 · 纯CPU运行": {
     "en-US": "Extremely low configuration requirements · Pure CPU operation",
@@ -1056,7 +1925,18 @@
     "fr-FR": "Exigences de configuration extrêmement faibles · Fonctionnement pur du processeur",
     "ko-KR": "매우 낮은 구성 요구 사항 · 순수한 CPU 작동",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(17959-17978)"],
-    "$id": 31340
+    "$id": 31340,
+    "$reviewed": {
+      "ar-EG": "5e24ddf2",
+      "de-DE": "269fa5b9",
+      "en-US": "3a98104c",
+      "es-ES": "297c5ed5",
+      "fr-FR": "c6ae5772",
+      "ja-JP": "78e6cf7d",
+      "ko-KR": "ed0f013f",
+      "pt-PT": "81f09073",
+      "ru-RU": "57071ce6"
+    }
   },
   "敏感内容过滤与安全识别": {
     "en-US": "Sensitive content filtering and security identification",
@@ -1069,7 +1949,18 @@
     "fr-FR": "Filtrage de contenu sensible et identification de sécurité",
     "ko-KR": "민감한 콘텐츠 필터링 및 보안 식별",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(18061-18076)"],
-    "$id": 31752
+    "$id": 31752,
+    "$reviewed": {
+      "ar-EG": "4feaf726",
+      "de-DE": "d1fb1ec1",
+      "en-US": "78a91a12",
+      "es-ES": "9a0c27f3",
+      "fr-FR": "f1bce156",
+      "ja-JP": "64f2bcdc",
+      "ko-KR": "c16e767a",
+      "pt-PT": "1aa92092",
+      "ru-RU": "f7aa7bc5"
+    }
   },
   "文件内容萃取": {
     "en-US": "File content extraction",
@@ -1085,7 +1976,18 @@
       "src/renderer/stores/plugin-center-store.support.ts(18518-18528)",
       "src/renderer/stores/plugin-center-store.support.ts(19362-19372)"
     ],
-    "$id": 31342
+    "$id": 31342,
+    "$reviewed": {
+      "ar-EG": "edbe02c4",
+      "de-DE": "35324da0",
+      "en-US": "bb50581b",
+      "es-ES": "4cf8d653",
+      "fr-FR": "ac9d2ac1",
+      "ja-JP": "c4bd797f",
+      "ko-KR": "266414d7",
+      "pt-PT": "2759a366",
+      "ru-RU": "97e0446d"
+    }
   },
   "【私密与敏感图文标记】自动识别私密敏感图片与包含露骨敏感描述的文档/AIGC文本并打上标记，防止投屏查看时尴尬。所有电脑均可极速运行。": {
     "en-US": "[Private and Sensitive Image and Text Marking] Automatically identify private and sensitive images and documents/AIGC text containing explicit and sensitive descriptions and mark them to prevent embarrassment when viewing on a screen. All computers run extremely fast.",
@@ -1098,7 +2000,18 @@
     "fr-FR": "[Marquage d'images et de textes privés et sensibles] Identifiez automatiquement les images et documents/textes AIGC privés et sensibles contenant des descriptions explicites et sensibles et marquez-les pour éviter tout embarras lors de la visualisation sur un écran. Tous les ordinateurs fonctionnent extrêmement vite.",
     "ko-KR": "[개인적이고 민감한 이미지 및 텍스트 마킹] 노골적이고 민감한 설명이 포함된 개인적이고 민감한 이미지와 문서/AIGC 텍스트를 자동으로 식별하고 표시하여 화면에서 볼 때 당황스럽지 않도록 합니다. 모든 컴퓨터는 매우 빠르게 실행됩니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(18637-18717)"],
-    "$id": 31343
+    "$id": 31343,
+    "$reviewed": {
+      "ar-EG": "5fdd7bd4",
+      "de-DE": "36022fab",
+      "en-US": "790cc47f",
+      "es-ES": "9d33a87c",
+      "fr-FR": "feb6262d",
+      "ja-JP": "a800b94b",
+      "ko-KR": "5dc227dc",
+      "pt-PT": "34dd2d5d",
+      "ru-RU": "f4e09a1d"
+    }
   },
   "配置要求极低 · 极速处理": {
     "en-US": "Minimal configuration requirements · Extremely fast processing",
@@ -1111,7 +2024,18 @@
     "fr-FR": "Exigences de configuration minimales · Traitement extrêmement rapide",
     "ko-KR": "최소한의 구성 요구 사항 · 매우 빠른 처리",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(18797-18814)"],
-    "$id": 31344
+    "$id": 31344,
+    "$reviewed": {
+      "ar-EG": "5956d522",
+      "de-DE": "607b171d",
+      "en-US": "f72e2e39",
+      "es-ES": "3ba239ae",
+      "fr-FR": "f6ebb91e",
+      "ja-JP": "8340e92c",
+      "ko-KR": "cb840133",
+      "pt-PT": "3cc2d34f",
+      "ru-RU": "0f539ebf"
+    }
   },
   "语音识别与字幕提取": {
     "en-US": "Speech recognition and subtitle extraction",
@@ -1124,7 +2048,18 @@
     "fr-FR": "Reconnaissance vocale et extraction de sous-titres",
     "ko-KR": "음성인식 및 자막 추출",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(18909-18922)"],
-    "$id": 31796
+    "$id": 31796,
+    "$reviewed": {
+      "ar-EG": "6553de75",
+      "de-DE": "1e9d3a52",
+      "en-US": "63f52ef7",
+      "es-ES": "30e1bb47",
+      "fr-FR": "4127dc26",
+      "ja-JP": "02c68027",
+      "ko-KR": "ba59c0fe",
+      "pt-PT": "a79ac088",
+      "ru-RU": "7a3530d5"
+    }
   },
   "【录音与视频自动转文字】听懂视频和录音里的说话内容并提取字幕，可以直接搜索“某句话是谁说的”。较耗算力，8GB 内存的电脑就能用。": {
     "en-US": "[Automatic conversion of recording and video to text] Understand the content of the speech in the video and recording and extract subtitles, you can directly search for “who said a certain sentence”.It consumes more computing power, and a computer with 8GB of ram can be used.",
@@ -1137,7 +2072,18 @@
     "fr-FR": "[Conversion automatique de l'enregistrement et de la vidéo en texte] Comprenez le contenu du discours dans la vidéo et l'enregistrement et extrayez les sous-titres, vous pouvez rechercher directement “qui a dit une certaine phrase\". Il consomme plus de puissance de calcul et un ordinateur avec 8 Go de ram peut être utilisé.",
     "ko-KR": "[녹화 및 비디오를 텍스트로 자동 변환]비디오 및 녹화에서 연설의 내용을 이해하고 자막을 추출하면\"특정 문장을 누가 말했는지\"를 직접 검색 할 수 있습니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(19481-19559)"],
-    "$id": 38597
+    "$id": 38597,
+    "$reviewed": {
+      "ar-EG": "6568d2ed",
+      "de-DE": "48648cf2",
+      "en-US": "65df85d7",
+      "es-ES": "802df012",
+      "fr-FR": "fe733e5b",
+      "ja-JP": "4e432b08",
+      "ko-KR": "cd9f247b",
+      "pt-PT": "cb3fec44",
+      "ru-RU": "76ecb096"
+    }
   },
   "较耗算力 · 电脑内存 8GB 或以上": {
     "en-US": "More computing power consumption · computer memory 8GB or more",
@@ -1150,7 +2096,18 @@
     "fr-FR": "Plus de consommation d'énergie informatique * mémoire de l'ordinateur 8 Go ou plus",
     "ko-KR": "더 많은 컴퓨팅 전력 소비*컴퓨터 메모리 8 기가바이트 이상",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(19637-19660)"],
-    "$id": 38598
+    "$id": 38598,
+    "$reviewed": {
+      "ar-EG": "d8d6c695",
+      "de-DE": "68664995",
+      "en-US": "22500981",
+      "es-ES": "6d249e9e",
+      "fr-FR": "ebe987e7",
+      "ja-JP": "f1d168ce",
+      "ko-KR": "6560713c",
+      "pt-PT": "e48d5bae",
+      "ru-RU": "49971af1"
+    }
   },
   "个性化声音克隆与朗读": {
     "en-US": "Personalized voice cloning and reading aloud",
@@ -1163,7 +2120,18 @@
     "fr-FR": "Clonage vocal personnalisé et lecture à haute voix",
     "ko-KR": "개인화된 음성 복제 및 소리내어 읽기",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(19741-19755)"],
-    "$id": 31797
+    "$id": 31797,
+    "$reviewed": {
+      "ar-EG": "ded1a761",
+      "de-DE": "d5bfe4fb",
+      "en-US": "e4e20487",
+      "es-ES": "7356e0fc",
+      "fr-FR": "8ec2272c",
+      "ja-JP": "7196f162",
+      "ko-KR": "550fff76",
+      "pt-PT": "2918d53c",
+      "ru-RU": "0e1ae5ff"
+    }
   },
   "个性化声音克隆": {
     "en-US": "Personalized voice cloning",
@@ -1176,7 +2144,18 @@
     "fr-FR": "Clonage vocal personnalisé",
     "ko-KR": "개인화된 음성 복제",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(20241-20252)"],
-    "$id": 31798
+    "$id": 31798,
+    "$reviewed": {
+      "ar-EG": "6cc1136b",
+      "de-DE": "39f3dceb",
+      "en-US": "a3cb8ee4",
+      "es-ES": "46de013c",
+      "fr-FR": "49ec9617",
+      "ja-JP": "edbfbf2d",
+      "ko-KR": "9f00f20d",
+      "pt-PT": "291d91c7",
+      "ru-RU": "f1ab81a4"
+    }
   },
   "【支持克隆专属声音】内置声音提取器，上传一段录音即可克隆专属声音朗读文章。支持 50+ 精选音色与自定义克隆。": {
     "en-US": "[Supports cloning of exclusive voices] Built-in sound extractor, upload a recording to clone exclusive voices to read articles. Supports 50+ handpicked sounds and custom clones.",
@@ -1189,7 +2168,18 @@
     "fr-FR": "[Prend en charge le clonage de voix exclusives] Extracteur de son intégré, téléchargez un enregistrement pour cloner des voix exclusives pour lire des articles. Prend en charge plus de 50 sons triés sur le volet et clones personnalisés.",
     "ko-KR": "[전용 음성 복제 지원] 내장된 사운드 추출기, 기사를 읽으려면 독점 음성을 복제하는 녹음을 업로드하세요. 50개 이상의 엄선된 사운드와 사용자 정의 클론을 지원합니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(20346-20414)"],
-    "$id": 31349
+    "$id": 31349,
+    "$reviewed": {
+      "ar-EG": "2b77740b",
+      "de-DE": "679e071b",
+      "en-US": "7af5b203",
+      "es-ES": "7bcf62a9",
+      "fr-FR": "d594ecd5",
+      "ja-JP": "24a2405e",
+      "ko-KR": "324630b0",
+      "pt-PT": "579f8dcf",
+      "ru-RU": "a6f12bf9"
+    }
   },
   "配置要求低 · 普通电脑流畅发音": {
     "en-US": "Low configuration requirements · Ordinary computer for smooth pronunciation",
@@ -1202,7 +2192,18 @@
     "fr-FR": "Faibles exigences de configuration · Ordinateur ordinaire pour une prononciation fluide",
     "ko-KR": "낮은 구성 요구 사항 · 원활한 발음을 위한 일반 컴퓨터",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(20494-20514)"],
-    "$id": 31350
+    "$id": 31350,
+    "$reviewed": {
+      "ar-EG": "c95ef130",
+      "de-DE": "19671192",
+      "en-US": "96c4519b",
+      "es-ES": "eb4e7d10",
+      "fr-FR": "850ef6cf",
+      "ja-JP": "d3eee751",
+      "ko-KR": "4ff72b06",
+      "pt-PT": "8fd21f9e",
+      "ru-RU": "e5cb284d"
+    }
   },
   "极速语音合成与朗读": {
     "en-US": "Extremely fast speech synthesis and reading aloud",
@@ -1215,7 +2216,18 @@
     "fr-FR": "Synthèse vocale et lecture à haute voix extrêmement rapides",
     "ko-KR": "매우 빠른 음성 합성 및 소리내어 읽기",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(20597-20610)"],
-    "$id": 31799
+    "$id": 31799,
+    "$reviewed": {
+      "ar-EG": "364bf46f",
+      "de-DE": "d1b42577",
+      "en-US": "b9fa5096",
+      "es-ES": "af9b146e",
+      "fr-FR": "3326c6e6",
+      "ja-JP": "12b2b6e7",
+      "ko-KR": "03a01bbc",
+      "pt-PT": "3ed1b476",
+      "ru-RU": "8ee71a26"
+    }
   },
   "极速语音朗读": {
     "en-US": "Extremely fast voice reading",
@@ -1228,7 +2240,18 @@
     "fr-FR": "Lecture vocale extrêmement rapide",
     "ko-KR": "매우 빠른 음성 읽기",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(21034-21044)"],
-    "$id": 31800
+    "$id": 31800,
+    "$reviewed": {
+      "ar-EG": "dff5e77f",
+      "de-DE": "3f98bc3d",
+      "en-US": "59432142",
+      "es-ES": "1521e5f1",
+      "fr-FR": "18c8ee94",
+      "ja-JP": "d5c2f58f",
+      "ko-KR": "4e40ee8f",
+      "pt-PT": "87c1fe77",
+      "ru-RU": "af6924c4"
+    }
   },
   "【极速省电朗读】按下播放毫秒级即刻发声，内置 50+ 丰富高品质声线，长篇文档朗读流畅不卡顿。普通轻薄本流畅运行。": {
     "en-US": "[Extremely fast and power-saving reading] Press play and the sound will start instantly in milliseconds. It has 50+ rich and high-quality voices built-in, and long documents can be read aloud smoothly without lag. Ordinary thin and light notebooks run smoothly.",
@@ -1241,7 +2264,18 @@
     "fr-FR": "[Lecture extrêmement rapide et économe en énergie] Appuyez sur Play et le son démarrera instantanément en millisecondes. Il intègre plus de 50 voix riches et de haute qualité, et les documents longs peuvent être lus à haute voix en douceur, sans décalage. Les ordinateurs portables fins et légers ordinaires fonctionnent sans problème.",
     "ko-KR": "[매우 빠르고 절전형 읽기] 재생을 누르면 소리가 밀리초 단위로 즉시 시작됩니다. 50개 이상의 풍부하고 고품질의 음성이 내장되어 있으며, 긴 문서를 지연 없이 원활하게 큰 소리로 읽을 수 있습니다. 보통의 얇고 가벼운 노트북은 원활하게 작동합니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(21138-21208)"],
-    "$id": 31352
+    "$id": 31352,
+    "$reviewed": {
+      "ar-EG": "d6f11123",
+      "de-DE": "16fded33",
+      "en-US": "6396d872",
+      "es-ES": "4afc2943",
+      "fr-FR": "b3254d5c",
+      "ja-JP": "2e793707",
+      "ko-KR": "727d9fc6",
+      "pt-PT": "9302b103",
+      "ru-RU": "42853010"
+    }
   },
   "配置要求极低 · 普通轻薄本流畅发音": {
     "en-US": "Extremely low configuration requirements · Smooth pronunciation for ordinary thin and light notebooks",
@@ -1254,7 +2288,18 @@
     "fr-FR": "Exigences de configuration extrêmement faibles · Prononciation fluide pour les ordinateurs portables fins et légers ordinaires",
     "ko-KR": "매우 낮은 구성 요구 사항 · 일반 얇고 가벼운 노트북을 위한 부드러운 발음",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(21288-21310)"],
-    "$id": 31353
+    "$id": 31353,
+    "$reviewed": {
+      "ar-EG": "15dcba29",
+      "de-DE": "22ae917f",
+      "en-US": "f2eee7a0",
+      "es-ES": "335f1177",
+      "fr-FR": "ddbcf98f",
+      "ja-JP": "1d01075b",
+      "ko-KR": "fa97ae50",
+      "pt-PT": "9433d1bf",
+      "ru-RU": "2e0a13fe"
+    }
   },
   "本地生图 Studio": {
     "en-US": "Local mapping studio",
@@ -1267,7 +2312,18 @@
     "fr-FR": "Studio de cartographie local",
     "ko-KR": "로컬 매핑 스튜디오",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(21394-21409)"],
-    "$id": 31354
+    "$id": 31354,
+    "$reviewed": {
+      "ar-EG": "9a06dbbf",
+      "de-DE": "c214b98c",
+      "en-US": "66bb5df9",
+      "es-ES": "a2ad4715",
+      "fr-FR": "57bd314b",
+      "ja-JP": "402e018a",
+      "ko-KR": "d80f892a",
+      "pt-PT": "b36111d6",
+      "ru-RU": "1be365c5"
+    }
   },
   "【电脑本地自己画图】输入一句话即可在本地画出精美图片，不花一分钱。需要较好的独立显卡。": {
     "en-US": "[Draw pictures locally on your computer] Enter a sentence to draw beautiful pictures locally without spending a penny. Requires a better discrete graphics card.",
@@ -1280,7 +2336,18 @@
     "fr-FR": "[Dessinez des images localement sur votre ordinateur] Entrez une phrase pour dessiner de belles images localement sans dépenser un centime. Nécessite une meilleure carte graphique discrète.",
     "ko-KR": "[컴퓨터에 로컬로 그림 그리기] 문장을 입력하면 한 푼도 쓰지 않고 로컬에서 아름다운 그림을 그릴 수 있습니다. 더 나은 개별 그래픽 카드가 필요합니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(21730-21786)"],
-    "$id": 31355
+    "$id": 31355,
+    "$reviewed": {
+      "ar-EG": "1f62223d",
+      "de-DE": "57b161d9",
+      "en-US": "40cd6bbf",
+      "es-ES": "fb044037",
+      "fr-FR": "c4bc560a",
+      "ja-JP": "c39d7bdf",
+      "ko-KR": "d0d26734",
+      "pt-PT": "33fb5322",
+      "ru-RU": "c9a1a32c"
+    }
   },
   "较高配置 · 需要独立显卡": {
     "en-US": "Higher configuration · Requires discrete graphics card",
@@ -1297,7 +2364,18 @@
       "src/renderer/stores/plugin-center-store.support.ts(25463-25480)",
       "src/renderer/stores/plugin-center-store.support.ts(26657-26674)"
     ],
-    "$id": 31356
+    "$id": 31356,
+    "$reviewed": {
+      "ar-EG": "d4611eaf",
+      "de-DE": "825756e2",
+      "en-US": "be8eff03",
+      "es-ES": "a119c1c7",
+      "fr-FR": "83295053",
+      "ja-JP": "a2419bcf",
+      "ko-KR": "a5e321aa",
+      "pt-PT": "f6b70169",
+      "ru-RU": "e67b7f7c"
+    }
   },
   "压缩包透视与深度解析器": {
     "en-US": "Compressed package perspective and depth parser",
@@ -1310,7 +2388,18 @@
     "fr-FR": "Analyseur de perspective et de profondeur de package compressé",
     "ko-KR": "압축된 패키지 관점 및 깊이 파서",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(21971-21986)"],
-    "$id": 31357
+    "$id": 31357,
+    "$reviewed": {
+      "ar-EG": "1a2bc421",
+      "de-DE": "3fef024d",
+      "en-US": "5de24a91",
+      "es-ES": "cfdb9fda",
+      "fr-FR": "e6d0e02e",
+      "ja-JP": "09754463",
+      "ko-KR": "d6988719",
+      "pt-PT": "ff10128c",
+      "ru-RU": "7cecd4ee"
+    }
   },
   "【不用解压直接搜压缩包】不用解压 zip/rar 就能直接查看和搜索里面的文件内容，无额外电脑负担。": {
     "en-US": "[Search the compressed package directly without decompressing] You can directly view and search the file contents inside the zip/rar without decompressing it, without any additional computer burden.",
@@ -1323,7 +2412,18 @@
     "fr-FR": "[Rechercher le package compressé directement sans décompresser] Vous pouvez directement afficher et rechercher le contenu du fichier à l'intérieur du zip/rar sans le décompresser, sans aucune charge informatique supplémentaire.",
     "ko-KR": "[압축해제 없이 압축된 패키지 직접 검색] zip/rar 안의 파일 내용을 압축해제 없이 바로 열람 및 검색이 가능하며 추가적인 컴퓨터 부담도 없습니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(22304-22367)"],
-    "$id": 31358
+    "$id": 31358,
+    "$reviewed": {
+      "ar-EG": "24efdf89",
+      "de-DE": "5e37fef9",
+      "en-US": "bf657f03",
+      "es-ES": "9729abc1",
+      "fr-FR": "49ef2554",
+      "ja-JP": "f236aa5a",
+      "ko-KR": "08052f1a",
+      "pt-PT": "9c45271a",
+      "ru-RU": "679a0e9e"
+    }
   },
   "配置要求极低 · 无额外负担": {
     "en-US": "Minimal configuration requirements · No additional burden",
@@ -1336,7 +2436,18 @@
     "fr-FR": "Exigences de configuration minimales · Aucune charge supplémentaire",
     "ko-KR": "최소 구성 요구 사항 · 추가 부담 없음",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(22447-22465)"],
-    "$id": 31359
+    "$id": 31359,
+    "$reviewed": {
+      "ar-EG": "9e1a6885",
+      "de-DE": "00edfd02",
+      "en-US": "60f0c33c",
+      "es-ES": "a2116dca",
+      "fr-FR": "7478563d",
+      "ja-JP": "2b6d45ec",
+      "ko-KR": "9b83d1ba",
+      "pt-PT": "5809ffc8",
+      "ru-RU": "0b5f11f3"
+    }
   },
   "人脸识别与相册人物聚类": {
     "en-US": "Face recognition and photo album character clustering",
@@ -1349,7 +2460,18 @@
     "fr-FR": "Reconnaissance faciale et regroupement de personnages d'albums photo",
     "ko-KR": "얼굴 인식 및 사진 앨범 문자 클러스터링",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(22558-22573)"],
-    "$id": 34935
+    "$id": 34935,
+    "$reviewed": {
+      "ar-EG": "125fbd20",
+      "de-DE": "a2a663d1",
+      "en-US": "ae950b08",
+      "es-ES": "a0fcf9f0",
+      "fr-FR": "98cbd267",
+      "ja-JP": "d027cd8d",
+      "ko-KR": "22af63c3",
+      "pt-PT": "24a5bbf3",
+      "ru-RU": "7f79594e"
+    }
   },
   "【自动认出照片里是谁】自动识别照片中的人脸，把同一个人的照片归到一起，按人物快速翻找相册。普通电脑即可运行。": {
     "en-US": "[Automatically recognize who is in the photo] Automatically recognize the face in the photo, put the photos of the same person together, and quickly rummage through the album by character.Ordinary computers can run.",
@@ -1362,7 +2484,18 @@
     "fr-FR": "[Reconnaître automatiquement qui est sur la photo] Reconnaissez automatiquement le visage sur la photo, rassemblez les photos de la même personne et parcourez rapidement l'album par personnage.Les ordinateurs ordinaires peuvent fonctionner.",
     "ko-KR": "[자동으로 사진에 누가 인식]자동으로 사진에 얼굴을 인식 함께 같은 사람의 사진을 넣어,신속하게 문자로 앨범을 뒤적 거리다.일반 컴퓨터를 실행할 수 있습니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(22893-22960)"],
-    "$id": 34936
+    "$id": 34936,
+    "$reviewed": {
+      "ar-EG": "1edbe78d",
+      "de-DE": "122c1844",
+      "en-US": "7c556dd9",
+      "es-ES": "a7f215fd",
+      "fr-FR": "f64f57e6",
+      "ja-JP": "d14b441f",
+      "ko-KR": "19ab8928",
+      "pt-PT": "e9feb846",
+      "ru-RU": "79c1b657"
+    }
   },
   "配置要求低 · 普通电脑流畅运行": {
     "en-US": "Low configuration requirements · Ordinary computers run smoothly",
@@ -1380,7 +2513,18 @@
       "src/renderer/stores/plugin-center-store.support.ts(24868-24888)",
       "src/renderer/stores/plugin-center-store.support.ts(26052-26072)"
     ],
-    "$id": 34937
+    "$id": 34937,
+    "$reviewed": {
+      "ar-EG": "a31b4fa4",
+      "de-DE": "1d444cd2",
+      "en-US": "35ee5871",
+      "es-ES": "a7b7094a",
+      "fr-FR": "dd005917",
+      "ja-JP": "6c44aae2",
+      "ko-KR": "1e556371",
+      "pt-PT": "237d9548",
+      "ru-RU": "32d18ffa"
+    }
   },
   "专业物体检测": {
     "en-US": "Professional object detection",
@@ -1393,7 +2537,18 @@
     "fr-FR": "Détection d'objets professionnelle",
     "ko-KR": "직업적인 목표 탐지",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(23153-23163)"],
-    "$id": 34938
+    "$id": 34938,
+    "$reviewed": {
+      "ar-EG": "5dfb1766",
+      "de-DE": "d4b93a85",
+      "en-US": "d34a0dbe",
+      "es-ES": "67ed58b1",
+      "fr-FR": "ab4601bf",
+      "ja-JP": "0416f0c2",
+      "ko-KR": "313d666a",
+      "pt-PT": "48939d93",
+      "ru-RU": "4f602791"
+    }
   },
   "【照片里有什么一眼标出】自动框出并识别照片里的常见物体（人、车、动物、物品等），可按物体内容搜图。普通电脑即可运行。": {
     "en-US": "[Mark what's in the photo at a glance] Automatically frame and identify common objects (people, cars, animals, objects, etc.) in the photo, and you can search for pictures by object content.Ordinary computers can run.",
@@ -1406,7 +2561,18 @@
     "fr-FR": "[Marquez ce qu'il y a sur la photo en un coup d'œil] Cadrez et identifiez automatiquement les objets courants (personnes, voitures, animaux, objets, etc.) sur la photo, et vous pouvez rechercher des images par contenu d'objet.Les ordinateurs ordinaires peuvent fonctionner.",
     "ko-KR": "[사진에 있는 것을 한눈에 표시]일반적인 물체(사람,자동차,동물,물체 등)를 자동으로 프레임과 식별합니다.)사진에서,당신은 객체 내용에 의해 사진을 검색 할 수 있습니다.일반 컴퓨터를 실행할 수 있습니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(23483-23554)"],
-    "$id": 34939
+    "$id": 34939,
+    "$reviewed": {
+      "ar-EG": "29a22ae8",
+      "de-DE": "505fa16e",
+      "en-US": "3840926f",
+      "es-ES": "9709fcfd",
+      "fr-FR": "b8e2512f",
+      "ja-JP": "50b4a37f",
+      "ko-KR": "98c0832a",
+      "pt-PT": "53e8a51d",
+      "ru-RU": "d417d445"
+    }
   },
   "密码管家与本地加密破解": {
     "en-US": "Password manager and local encryption cracking",
@@ -1419,7 +2585,18 @@
     "fr-FR": "Gestionnaire de mots de passe et craquage de cryptage local",
     "ko-KR": "암호 관리자 및 로컬 암호화 크래킹",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(23751-23766)"],
-    "$id": 34940
+    "$id": 34940,
+    "$reviewed": {
+      "ar-EG": "6d7c1692",
+      "de-DE": "b0481a72",
+      "en-US": "1c9f4d8e",
+      "es-ES": "62275eb1",
+      "fr-FR": "1cf45d07",
+      "ja-JP": "b6c7a65e",
+      "ko-KR": "12eef768",
+      "pt-PT": "537211de",
+      "ru-RU": "cb059841"
+    }
   },
   "【两条路帮你打开加密文件】① 有密码：统一记住你的压缩包/Office 密码，下次解压不用再手动输入；② 忘了密码：用专业高效的破解技术，在你的电脑本地自动找回，全程不上云，文件不外泄。": {
     "en-US": "[Two ways to help you open encrypted files] ① Have a password: remember your compressed package/Office password uniformly, and you don't need to enter it manually next time you unzip it; ② Forgot the password: Use professional and efficient cracking technology to automatically retrieve it locally on your computer. , The whole process is not on the cloud, and the files are not leaked.",
@@ -1432,7 +2609,18 @@
     "fr-FR": "[Deux façons de vous aider à ouvrir des fichiers cryptés] ① Ayez un mot de passe: mémorisez uniformément votre mot de passe de package/Bureau compressé, et vous n'avez pas besoin de le saisir manuellement la prochaine fois que vous le décompressez; ② Mot de passe oublié: Utilisez une technologie de craquage professionnelle et efficace pour le récupérer automatiquement localement sur votre ordinateur. , L'ensemble du processus n'est pas sur le cloud et les fichiers ne sont pas divulgués.",
     "ko-KR": "[당신이 암호화 된 파일을 열 수 있도록하는 두 가지 방법]①암호가:균일하게 압축 된 패키지/사무실 암호를 기억하고 당신이 그것을 압축을 수동으로 다음 시간을 입력 할 필요가 없습니다;②암호를 잊어 버렸습니다:자동으로 컴퓨터에 로컬로 검색하는 전문적이고 효율적인 크래킹 기술을 사용합니다. ,전체 프로세스가 클라우드에 있지 않고,파일이 유출되지 않습니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(24080-24186)"],
-    "$id": 34941
+    "$id": 34941,
+    "$reviewed": {
+      "ar-EG": "74a592b0",
+      "de-DE": "1bc784e5",
+      "en-US": "460021f7",
+      "es-ES": "38199bfa",
+      "fr-FR": "8992defa",
+      "ja-JP": "7630d7d5",
+      "ko-KR": "c780d749",
+      "pt-PT": "c21c1350",
+      "ru-RU": "fc98c851"
+    }
   },
   "配置要求低 · 普通电脑即可运行": {
     "en-US": "Low configuration requirements · Ordinary computer can run",
@@ -1445,7 +2633,18 @@
     "fr-FR": "Faibles exigences de configuration * Un ordinateur ordinaire peut fonctionner",
     "ko-KR": "낮은 구성 요구 사항·일반 컴퓨터를 실행할 수 있습니다",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(24266-24286)"],
-    "$id": 34942
+    "$id": 34942,
+    "$reviewed": {
+      "ar-EG": "2aa3a0c2",
+      "de-DE": "aef4b057",
+      "en-US": "a21fe6aa",
+      "es-ES": "21be2bfb",
+      "fr-FR": "af24cf80",
+      "ja-JP": "6752b557",
+      "ko-KR": "f7f7bfbb",
+      "pt-PT": "5ff59891",
+      "ru-RU": "9ebbd8da"
+    }
   },
   "图片视频高清化": {
     "en-US": "High-definition pictures and videos",
@@ -1458,7 +2657,18 @@
     "fr-FR": "Photos et vidéos haute définition",
     "ko-KR": "고화질 사진 및 비디오",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(24378-24389)"],
-    "$id": 38290
+    "$id": 38290,
+    "$reviewed": {
+      "ar-EG": "82f9bd55",
+      "de-DE": "aed32799",
+      "en-US": "c998c16a",
+      "es-ES": "0bd87a34",
+      "fr-FR": "a80b9697",
+      "ja-JP": "adbe2c8b",
+      "ko-KR": "38ede677",
+      "pt-PT": "70653555",
+      "ru-RU": "2d53ce86"
+    }
   },
   "【低清照片视频一键变清晰】对低分辨率的图片和视频进行智能高清化，老照片、手机截屏、模糊视频放大后依然看得清。普通电脑即可运行。": {
     "en-US": "[One-click clarity of low-definition photos and videos] Intelligent high-definition of low-resolution pictures and videos, old photos, mobile phone screenshots, and blurred videos can still be seen clearly after zooming in.Ordinary computers can run.",
@@ -1471,7 +2681,18 @@
     "fr-FR": "[Clarté en un clic des photos et vidéos basse définition] La haute définition intelligente des images et vidéos basse résolution, des anciennes photos, des captures d'écran de téléphones portables et des vidéos floues peut toujours être vue clairement après un zoom avant.Les ordinateurs ordinaires peuvent fonctionner.",
     "ko-KR": "[저해상도 사진 및 비디오의 원 클릭 선명도]저해상도 사진 및 비디오,오래된 사진,휴대 전화 스크린 샷 및 흐린 비디오의 지능형 고화질은 확대 후에도 명확하게 볼 수 있습니다.일반 컴퓨터를 실행할 수 있습니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(24712-24788)"],
-    "$id": 38291
+    "$id": 38291,
+    "$reviewed": {
+      "ar-EG": "23e3f4ee",
+      "de-DE": "5424c309",
+      "en-US": "11a61b0b",
+      "es-ES": "9d9fa1b1",
+      "fr-FR": "64f480a7",
+      "ja-JP": "9c9326b5",
+      "ko-KR": "4691e6ad",
+      "pt-PT": "d157f86d",
+      "ru-RU": "4f9dc3e7"
+    }
   },
   "图片视频去打码": {
     "en-US": "Picture video to code",
@@ -1484,7 +2705,18 @@
     "fr-FR": "Image vidéo au code",
     "ko-KR": "코드에 그림 비디오",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(24981-24992)"],
-    "$id": 38292
+    "$id": 38292,
+    "$reviewed": {
+      "ar-EG": "5d072429",
+      "de-DE": "4155765a",
+      "en-US": "9ac2d6bc",
+      "es-ES": "412cad3a",
+      "fr-FR": "1af6b674",
+      "ja-JP": "c9cc4345",
+      "ko-KR": "800d2459",
+      "pt-PT": "caaacc08",
+      "ru-RU": "b4b6ae9d"
+    }
   },
   "【识别并还原打码区域】自动找出图片、视频中被局部打码的位置，用智能修复技术尝试还原原内容。建议有独立显卡的电脑开启。": {
     "en-US": "[Identify and restore the coded area] Automatically find out the location of the partially coded pictures and videos, and use intelligent repair technology to try to restore the original content.It is recommended to turn on a computer with a discrete graphics card.",
@@ -1497,7 +2729,18 @@
     "fr-FR": "[Identifier et restaurer la zone codée] Découvrez automatiquement l'emplacement des images et vidéos partiellement codées et utilisez une technologie de réparation intelligente pour essayer de restaurer l'original content.It il est recommandé d'allumer un ordinateur avec une carte graphique discrète.",
     "ko-KR": "[코딩 된 영역 식별 및 복원]부분적으로 코딩 된 사진 및 비디오의 위치를 자동으로 찾고 지능형 복구 기술을 사용하여 원본을 복원하려고합니다.content.It 이산 그래픽 카드와 컴퓨터를 설정하는 것이 좋습니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(25315-25386)"],
-    "$id": 38293
+    "$id": 38293,
+    "$reviewed": {
+      "ar-EG": "7ea96fb0",
+      "de-DE": "e31aa7ab",
+      "en-US": "1ba517bc",
+      "es-ES": "074e6439",
+      "fr-FR": "56f50c2a",
+      "ja-JP": "4f809714",
+      "ko-KR": "5d49c2ab",
+      "pt-PT": "8ca93782",
+      "ru-RU": "ac82406b"
+    }
   },
   "图片视频去水印": {
     "en-US": "Picture and video watermarking",
@@ -1510,7 +2753,18 @@
     "fr-FR": "Filigranage d'images et de vidéos",
     "ko-KR": "사진 및 비디오 워터 마킹",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(25574-25585)"],
-    "$id": 38294
+    "$id": 38294,
+    "$reviewed": {
+      "ar-EG": "4ead28db",
+      "de-DE": "fa759d83",
+      "en-US": "3fb533e0",
+      "es-ES": "31e0c39b",
+      "fr-FR": "076c9592",
+      "ja-JP": "9ed9cb6a",
+      "ko-KR": "53dcd7bc",
+      "pt-PT": "ea4e46f9",
+      "ru-RU": "eeb865f6"
+    }
   },
   "【识别并干净去除局部水印】自动找出图片、视频中的水印位置并干净抹除，画面自然不留痕。普通电脑即可运行。": {
     "en-US": "[Identify and cleanly remove local watermarks] Automatically find out the location of watermarks in pictures and videos and erase them cleanly, leaving no marks on the picture.Ordinary computers can run.",
@@ -1523,7 +2777,18 @@
     "fr-FR": "[Identifier et supprimer proprement les filigranes locaux] Découvrez automatiquement l'emplacement des filigranes dans les images et les vidéos et effacez-les proprement, ne laissant aucune marque sur l'image.Les ordinateurs ordinaires peuvent fonctionner.",
     "ko-KR": "[로컬 워터마크 식별 및 깨끗하게 제거]사진 및 비디오에서 워터마크의 위치를 자동으로 찾아 깨끗하게 지우고 사진에 자국을 남기지 않습니다.일반 컴퓨터를 실행할 수 있습니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(25908-25972)"],
-    "$id": 38295
+    "$id": 38295,
+    "$reviewed": {
+      "ar-EG": "37f26d73",
+      "de-DE": "2bbae399",
+      "en-US": "4f3f3c4c",
+      "es-ES": "fef7f5a3",
+      "fr-FR": "da53f1a5",
+      "ja-JP": "c03e675f",
+      "ko-KR": "e3f86f5a",
+      "pt-PT": "ec9334a5",
+      "ru-RU": "6c28ab53"
+    }
   },
   "文件AI封面图": {
     "en-US": "File AI cover image",
@@ -1536,7 +2801,18 @@
     "fr-FR": "Image de couverture du fichier AI",
     "ko-KR": "파일 인공 지능 커버 이미지",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(26155-26166)"],
-    "$id": 38296
+    "$id": 38296,
+    "$reviewed": {
+      "ar-EG": "2b6af67a",
+      "de-DE": "2609bd44",
+      "en-US": "e9e6a5cc",
+      "es-ES": "b2df8796",
+      "fr-FR": "539b1627",
+      "ja-JP": "6c23e57c",
+      "ko-KR": "9c20aad3",
+      "pt-PT": "4cd36ed1",
+      "ru-RU": "d1776481"
+    }
   },
   "【无封面文档自动配图】为没有封面的文本类文件智能生成好看的AI封面图，浏览整理时一眼认出文件内容。建议有独立显卡的电脑开启。": {
     "en-US": "[Automatic mapping of documents without cover] Intelligently generate beautiful AI cover images for text files without cover, and recognize the contents of the file at a glance when browsing and organizing.It is recommended to turn on a computer with a discrete graphics card.",
@@ -1549,7 +2825,18 @@
     "fr-FR": "[Mappage automatique des documents sans couverture] Générez intelligemment de belles images de couverture AI pour les fichiers texte sans couverture, et reconnaissez le contenu du fichier en un coup d'œil lors de la navigation et organizing.It il est recommandé d'allumer un ordinateur avec une carte graphique discrète.",
     "ko-KR": "[표지 없는 문서 자동 매핑]표지 없는 텍스트 파일의 아름다운 인공지능 표지 이미지를 지능적으로 생성하고 탐색 및 탐색할 때 파일의 내용을 한 눈에 인식합니다.organizing.It 이산 그래픽 카드와 컴퓨터를 설정하는 것이 좋습니다.",
     "$files": ["src/renderer/stores/plugin-center-store.support.ts(26505-26580)"],
-    "$id": 38297
+    "$id": 38297,
+    "$reviewed": {
+      "ar-EG": "93bf25dd",
+      "de-DE": "0fb07a7a",
+      "en-US": "c910c625",
+      "es-ES": "1908a225",
+      "fr-FR": "0f6f9158",
+      "ja-JP": "21028e4b",
+      "ko-KR": "73b451ce",
+      "pt-PT": "93b3dbfd",
+      "ru-RU": "e248de63"
+    }
   },
   "下载失败": {
     "en-US": "Download failed",
@@ -1562,7 +2849,18 @@
     "fr-FR": "Le téléchargement a échoué",
     "ko-KR": "다운로드 실패",
     "$files": ["src/renderer/stores/plugin-center-store.ts(11617-11625)"],
-    "$id": 31360
+    "$id": 31360,
+    "$reviewed": {
+      "ar-EG": "1fb1a606",
+      "de-DE": "9e41ac16",
+      "en-US": "01125e1b",
+      "es-ES": "c8bb3754",
+      "fr-FR": "80bffc3a",
+      "ja-JP": "e0dab22b",
+      "ko-KR": "e3f6953b",
+      "pt-PT": "b26fccf9",
+      "ru-RU": "e5f36c2f"
+    }
   },
   "插件宿主已崩溃，点击重试恢复": {
     "en-US": "The plug-in host has crashed, click retry to restore",
@@ -1575,7 +2873,18 @@
     "fr-FR": "L'hôte du plug-in s'est écrasé, cliquez sur réessayer pour restaurer",
     "ko-KR": "플러그인 호스트가 충돌했습니다.",
     "$files": ["src/renderer/stores/plugin-center-store.ts(13063-13081)"],
-    "$id": 38298
+    "$id": 38298,
+    "$reviewed": {
+      "ar-EG": "a081afb4",
+      "de-DE": "d843658d",
+      "en-US": "d0832e21",
+      "es-ES": "bc0d4e7d",
+      "fr-FR": "bf655ef5",
+      "ja-JP": "94d81564",
+      "ko-KR": "5d7be15f",
+      "pt-PT": "3513fb2b",
+      "ru-RU": "585c30a6"
+    }
   },
   "界面与显示偏好": {
     "en-US": "Interface and display preferences",
@@ -1588,7 +2897,18 @@
     "fr-FR": "Préférences d’interface et d’affichage",
     "ko-KR": "인터페이스 및 디스플레이 기본 설정",
     "$files": ["src/renderer/stores/settings-store.ts(3585-3596)"],
-    "$id": 22926
+    "$id": 22926,
+    "$reviewed": {
+      "ar-EG": "2e6c702f",
+      "de-DE": "996d7f71",
+      "en-US": "954b76af",
+      "es-ES": "7411f58d",
+      "fr-FR": "f304b701",
+      "ja-JP": "49273e9e",
+      "ko-KR": "daaf8d82",
+      "pt-PT": "fbeb353c",
+      "ru-RU": "1cdec4e0"
+    }
   },
   "外观、语言、主题及文件列表展示": {
     "en-US": "Appearance, language, theme and file list display",
@@ -1601,7 +2921,18 @@
     "fr-FR": "Affichage de l'apparence, de la langue, du thème et de la liste des fichiers",
     "ko-KR": "모양, 언어, 테마 및 파일 목록 표시",
     "$files": ["src/renderer/stores/settings-store.ts(3637-3656)"],
-    "$id": 22927
+    "$id": 22927,
+    "$reviewed": {
+      "ar-EG": "477119d2",
+      "de-DE": "2bc017a7",
+      "en-US": "e59f5706",
+      "es-ES": "151281d9",
+      "fr-FR": "f26869f0",
+      "ja-JP": "585b5286",
+      "ko-KR": "5cb8e39a",
+      "pt-PT": "ccff9574",
+      "ru-RU": "770fbd1e"
+    }
   },
   "生效底座选择、云端配置与思考模式": {
     "en-US": "Effective base selection, cloud configuration and thinking mode",
@@ -1614,7 +2945,18 @@
     "fr-FR": "Sélection de base efficace, configuration du cloud et mode de réflexion",
     "ko-KR": "효과적인 기반 선택, 클라우드 구성 및 사고 모드",
     "$files": ["src/renderer/stores/settings-store.ts(3779-3799)"],
-    "$id": 31361
+    "$id": 31361,
+    "$reviewed": {
+      "ar-EG": "d4ce5dfa",
+      "de-DE": "b9a8bfe0",
+      "en-US": "2559c1d4",
+      "es-ES": "95658440",
+      "fr-FR": "9d9f6d7e",
+      "ja-JP": "3e5e8731",
+      "ko-KR": "37005e6e",
+      "pt-PT": "35e64fef",
+      "ru-RU": "87129cdf"
+    }
   },
   "语音合成 (TTS)": {
     "en-US": "Speech synthesis (TTS)",
@@ -1630,7 +2972,18 @@
       "src/renderer/stores/settings-store.ts(3850-3864)",
       "src/renderer/stores/settings-store.ts(5441-5455)"
     ],
-    "$id": 21213
+    "$id": 21213,
+    "$reviewed": {
+      "ar-EG": "25b46ccb",
+      "de-DE": "13bc4d39",
+      "en-US": "13be3ac9",
+      "es-ES": "8195b775",
+      "fr-FR": "67ed7ca8",
+      "ja-JP": "b5e6bd19",
+      "ko-KR": "2d189513",
+      "pt-PT": "06d9dd5a",
+      "ru-RU": "aa2dbaa6"
+    }
   },
   "离线多发音人音色库、默认语速与收藏管理": {
     "en-US": "Offline multi-speaker sound library, default speech rate and collection management",
@@ -1646,7 +2999,18 @@
       "src/renderer/stores/settings-store.ts(3915-3938)",
       "src/renderer/stores/settings-store.ts(5506-5529)"
     ],
-    "$id": 21556
+    "$id": 21556,
+    "$reviewed": {
+      "ar-EG": "ef24ae8e",
+      "de-DE": "23837a17",
+      "en-US": "9cc5cc3d",
+      "es-ES": "25343240",
+      "fr-FR": "8e05d44b",
+      "ja-JP": "9d9e0ce1",
+      "ko-KR": "7632d169",
+      "pt-PT": "3624cef2",
+      "ru-RU": "6756072a"
+    }
   },
   "全局排除文件规则": {
     "en-US": "Global exclude file rules",
@@ -1662,7 +3026,18 @@
       "src/renderer/stores/settings-store.ts(4007-4019)",
       "src/renderer/stores/settings-store.ts(5598-5610)"
     ],
-    "$id": 28534
+    "$id": 28534,
+    "$reviewed": {
+      "ar-EG": "6baffe01",
+      "de-DE": "9dbd8c4c",
+      "en-US": "75ef9050",
+      "es-ES": "87605bcc",
+      "fr-FR": "68efb674",
+      "ja-JP": "cb7056f7",
+      "ko-KR": "1be9f693",
+      "pt-PT": "fb915667",
+      "ru-RU": "2adc4e9c"
+    }
   },
   "配置真实目录不显示的文件，以便不进入AI分析提高分析效率并支持批量查重清理保护这些排除的文件": {
     "en-US": "Configure files that are not displayed in the real directory so that they do not enter AI analysis to improve analysis efficiency and support batch duplication checking and cleaning to protect these excluded files.",
@@ -1678,7 +3053,18 @@
       "src/renderer/stores/settings-store.ts(4059-4116)",
       "src/renderer/stores/settings-store.ts(5650-5707)"
     ],
-    "$id": 28535
+    "$id": 28535,
+    "$reviewed": {
+      "ar-EG": "f6291d0c",
+      "de-DE": "4e398ec0",
+      "en-US": "0dea2ab8",
+      "es-ES": "2ae0adf0",
+      "fr-FR": "fbe55fb1",
+      "ja-JP": "f355840a",
+      "ko-KR": "9bd97664",
+      "pt-PT": "016c2c62",
+      "ru-RU": "210812fd"
+    }
   },
   "对外开放给 AI 助手": {
     "en-US": "Open to AI assistants",
@@ -1691,7 +3077,18 @@
     "fr-FR": "Ouvert aux assistants IA",
     "ko-KR": "인공지능 보조자에게 개방",
     "$files": ["src/renderer/stores/settings-store.ts(4181-4196)"],
-    "$id": 39456
+    "$id": 39456,
+    "$reviewed": {
+      "ar-EG": "5ad2bbfd",
+      "de-DE": "4b166c5d",
+      "en-US": "2d9ab816",
+      "es-ES": "2d3e5b80",
+      "fr-FR": "eb9eda54",
+      "ja-JP": "872fed2b",
+      "ko-KR": "39144c10",
+      "pt-PT": "50b15be3",
+      "ru-RU": "9c87b668"
+    }
   },
   "把本地查文件、读文字、转台词等能力共享给外部 AI 助手": {
     "en-US": "Share the ability to check files locally, read text, and turn words to external AI assistants",
@@ -1704,7 +3101,18 @@
     "fr-FR": "Partagez la possibilité de vérifier les fichiers localement, de lire du texte et de transformer des mots en assistants IA externes",
     "ko-KR": "로컬 파일을 확인 텍스트를 읽고,외부 인공 지능 조수에 단어를 설정하는 기능을 공유 할 수 있습니다",
     "$files": ["src/renderer/stores/settings-store.ts(4235-4267)"],
-    "$id": 39457
+    "$id": 39457,
+    "$reviewed": {
+      "ar-EG": "7527c004",
+      "de-DE": "bef53362",
+      "en-US": "9dfb042f",
+      "es-ES": "1b7dac89",
+      "fr-FR": "b7014293",
+      "ja-JP": "02337244",
+      "ko-KR": "418e8116",
+      "pt-PT": "9154eeed",
+      "ru-RU": "48414b58"
+    }
   },
   "存储与节能": {
     "en-US": "Storage and energy saving",
@@ -1717,7 +3125,18 @@
     "fr-FR": "Stockage et économie d'énergie",
     "ko-KR": "저장과 에너지 절약",
     "$files": ["src/renderer/stores/settings-store.ts(4329-4338)"],
-    "$id": 38299
+    "$id": 38299,
+    "$reviewed": {
+      "ar-EG": "ba4740a3",
+      "de-DE": "21e91d22",
+      "en-US": "021d20b9",
+      "es-ES": "ca81ab33",
+      "fr-FR": "fd17d406",
+      "ja-JP": "79c97e8c",
+      "ko-KR": "5d6a06c0",
+      "pt-PT": "eee09f08",
+      "ru-RU": "f38c118c"
+    }
   },
   "插件与模型目录、缓存目录与休眠节能": {
     "en-US": "Plug-in and model catalogs, cache catalogs, and hibernation catalogs",
@@ -1730,7 +3149,18 @@
     "fr-FR": "Catalogues de plug - ins et de modèles, catalogues de cache et catalogues d'hibernation",
     "ko-KR": "플러그인 및 모델 카탈로그,캐시 카탈로그 및 최대 절전 모드 카탈로그",
     "$files": ["src/renderer/stores/settings-store.ts(4382-4403)"],
-    "$id": 38300
+    "$id": 38300,
+    "$reviewed": {
+      "ar-EG": "f5cdd390",
+      "de-DE": "e0e01d27",
+      "en-US": "b95992d7",
+      "es-ES": "e005f43a",
+      "fr-FR": "353a8a5b",
+      "ja-JP": "5f9214dd",
+      "ko-KR": "398477d5",
+      "pt-PT": "d1f9d2aa",
+      "ru-RU": "55055124"
+    }
   },
   "工作区": {
     "en-US": "Workspace",
@@ -1743,7 +3173,18 @@
     "fr-FR": "Espace de travail",
     "ko-KR": "작업 공간",
     "$files": ["src/renderer/stores/settings-store.ts(4563-4570)"],
-    "$id": 3301
+    "$id": 3301,
+    "$reviewed": {
+      "ar-EG": "f9450de3",
+      "de-DE": "b5371daf",
+      "en-US": "4ca0a75c",
+      "es-ES": "d3ea501a",
+      "fr-FR": "24aa0218",
+      "ja-JP": "4cfdd68c",
+      "ko-KR": "03048bef",
+      "pt-PT": "06866b86",
+      "ru-RU": "801d1a3a"
+    }
   },
   "工作区配置、分析深度与目录管理": {
     "en-US": "Workspace configuration, analysis depth and catalog management",
@@ -1756,7 +3197,18 @@
     "fr-FR": "Configuration de l'espace de travail, profondeur d'analyse et gestion du catalogue",
     "ko-KR": "작업 공간 구성, 분석 깊이 및 카탈로그 관리",
     "$files": ["src/renderer/stores/settings-store.ts(4615-4634)"],
-    "$id": 22931
+    "$id": 22931,
+    "$reviewed": {
+      "ar-EG": "fa29e81f",
+      "de-DE": "aaf3696e",
+      "en-US": "1e12aba4",
+      "es-ES": "9d89cbd4",
+      "fr-FR": "37d6ed89",
+      "ja-JP": "59f5ec42",
+      "ko-KR": "6ff5939c",
+      "pt-PT": "8142ab91",
+      "ru-RU": "d1ce59d5"
+    }
   },
   "检索式引擎配置": {
     "en-US": "Search engine configuration",
@@ -1769,7 +3221,18 @@
     "fr-FR": "Configuration du moteur de recherche",
     "ko-KR": "검색 엔진 구성",
     "$files": ["src/renderer/stores/settings-store.ts(4704-4715)"],
-    "$id": 28302
+    "$id": 28302,
+    "$reviewed": {
+      "ar-EG": "3c9f1764",
+      "de-DE": "22a84513",
+      "en-US": "e6b30465",
+      "es-ES": "3284480e",
+      "fr-FR": "7b682113",
+      "ja-JP": "a8ce0440",
+      "ko-KR": "54241c11",
+      "pt-PT": "d35070e4",
+      "ru-RU": "d29de2af"
+    }
   },
   "视觉语义搜索、多模态索引维护与工作区策略总览": {
     "en-US": "Overview of visual semantic search, multimodal index maintenance, and workspace strategies",
@@ -1782,7 +3245,18 @@
     "fr-FR": "Présentation de la recherche sémantique visuelle, de la maintenance des index multimodaux et des stratégies d'espace de travail",
     "ko-KR": "시각적 의미 검색, 다중 모드 인덱스 유지 관리 및 작업 공간 전략 개요",
     "$files": ["src/renderer/stores/settings-store.ts(4753-4779)"],
-    "$id": 22932
+    "$id": 22932,
+    "$reviewed": {
+      "ar-EG": "5c9c7fe4",
+      "de-DE": "0ccb054b",
+      "en-US": "f72759f0",
+      "es-ES": "4be93f61",
+      "fr-FR": "3c32e624",
+      "ja-JP": "f8cba442",
+      "ko-KR": "407d7b4c",
+      "pt-PT": "0cc6edd0",
+      "ru-RU": "d42ac899"
+    }
   },
   "生效引擎选择、云端配置与思考模式": {
     "en-US": "Active Engine Selection, Cloud Configuration, and Thinking Mode",
@@ -1795,7 +3269,18 @@
     "fr-FR": "Sélection du moteur actif, configuration du cloud et mode de raisonnement",
     "ko-KR": "효과적인 엔진 선택, 클라우드 구성 및 사고 모드",
     "$files": ["src/renderer/stores/settings-store.ts(4960-4980)"],
-    "$id": 19418
+    "$id": 19418,
+    "$reviewed": {
+      "ar-EG": "a30b6688",
+      "de-DE": "a7089421",
+      "en-US": "ace1b04a",
+      "es-ES": "e6cee99d",
+      "fr-FR": "64ead292",
+      "ja-JP": "485f2a57",
+      "ko-KR": "eb6fe8cb",
+      "pt-PT": "37b6f283",
+      "ru-RU": "df9939d5"
+    }
   },
   "内容萃取设置": {
     "en-US": "Content Extraction Settings",
@@ -1808,7 +3293,18 @@
     "fr-FR": "Paramètres d'extraction de contenu",
     "ko-KR": "내용 추출 설정",
     "$files": ["src/renderer/stores/settings-store.ts(5046-5056)"],
-    "$id": 20501
+    "$id": 20501,
+    "$reviewed": {
+      "ar-EG": "1bc2ee55",
+      "de-DE": "05cd1801",
+      "en-US": "22a225f6",
+      "es-ES": "0052b81d",
+      "fr-FR": "bb394830",
+      "ja-JP": "94dc9c2f",
+      "ko-KR": "b8dddfbb",
+      "pt-PT": "c403389c",
+      "ru-RU": "3611c036"
+    }
   },
   "文本与文档提取、OCR精度和音频截取": {
     "en-US": "Text and document extraction, OCR accuracy, and audio capture",
@@ -1821,7 +3317,18 @@
     "fr-FR": "Extraction de texte et de documents, précision de l'OCR et capture audio",
     "ko-KR": "텍스트 및 문서 추출, OCR 정확도 및 오디오 캡처",
     "$files": ["src/renderer/stores/settings-store.ts(5095-5117)"],
-    "$id": 20502
+    "$id": 20502,
+    "$reviewed": {
+      "ar-EG": "40202173",
+      "de-DE": "93d027df",
+      "en-US": "590cf6ad",
+      "es-ES": "29b91c7a",
+      "fr-FR": "856c2cc5",
+      "ja-JP": "6d918f11",
+      "ko-KR": "5f0ec19e",
+      "pt-PT": "1af8db41",
+      "ru-RU": "312668da"
+    }
   },
   "最小单元识别": {
     "en-US": "Minimum Unit Recognition",
@@ -1834,7 +3341,18 @@
     "fr-FR": "Identification de la plus petite unité",
     "ko-KR": "최소 단위 식별",
     "$files": ["src/renderer/stores/settings-store.ts(5181-5191)"],
-    "$id": 20503
+    "$id": 20503,
+    "$reviewed": {
+      "ar-EG": "70105bc5",
+      "de-DE": "95686a7e",
+      "en-US": "a506b850",
+      "es-ES": "ca724d42",
+      "fr-FR": "5e9cba82",
+      "ja-JP": "9f1360bd",
+      "ko-KR": "9d16f158",
+      "pt-PT": "d9df26e8",
+      "ru-RU": "c2fb0f3c"
+    }
   },
   "目录最小单元判定与单元识别提示词": {
     "en-US": "Table of contents minimum unit determination and unit recognition prompts",
@@ -1847,7 +3365,18 @@
     "fr-FR": "Définition des unités minimales dans les répertoires et prompts d'identification des unités",
     "ko-KR": "상세목표 최소 단위 판정 및 단위 식별 프롬프트",
     "$files": ["src/renderer/stores/settings-store.ts(5233-5253)"],
-    "$id": 20504
+    "$id": 20504,
+    "$reviewed": {
+      "ar-EG": "a9d7fc6d",
+      "de-DE": "be6da1c9",
+      "en-US": "35489ba3",
+      "es-ES": "0d8ccdae",
+      "fr-FR": "f9c56552",
+      "ja-JP": "9cc0a328",
+      "ko-KR": "212b188c",
+      "pt-PT": "c6329a3c",
+      "ru-RU": "a708a348"
+    }
   },
   "生成式提示词": {
     "en-US": "Generative prompt words",
@@ -1860,7 +3389,18 @@
     "fr-FR": "Mots d'invite génératifs",
     "ko-KR": "생성 프롬프트 단어",
     "$files": ["src/renderer/stores/settings-store.ts(5320-5330)"],
-    "$id": 28304
+    "$id": 28304,
+    "$reviewed": {
+      "ar-EG": "e6a917c5",
+      "de-DE": "d39ff864",
+      "en-US": "52541df0",
+      "es-ES": "49045b81",
+      "fr-FR": "6bd66b3f",
+      "ja-JP": "3552c8c2",
+      "ko-KR": "330d2bd3",
+      "pt-PT": "781d185d",
+      "ru-RU": "ac52c2cf"
+    }
   },
   "质量评分与标签智能生成提示词": {
     "en-US": "Quality scoring and intelligent label generation prompts",
@@ -1873,7 +3413,18 @@
     "fr-FR": "Prompts pour le score de qualité et la génération intelligente d'étiquettes",
     "ko-KR": "품질 점수 및 태그 스마트 생성 프롬프트",
     "$files": ["src/renderer/stores/settings-store.ts(5372-5390)"],
-    "$id": 20506
+    "$id": 20506,
+    "$reviewed": {
+      "ar-EG": "f0af6e23",
+      "de-DE": "d5a36f53",
+      "en-US": "c57a1c48",
+      "es-ES": "526a979a",
+      "fr-FR": "db67996a",
+      "ja-JP": "9b4c65db",
+      "ko-KR": "fa3793af",
+      "pt-PT": "8e7d0560",
+      "ru-RU": "41ec7110"
+    }
   },
   "风格和语言": {
     "en-US": "Style and language",
@@ -1886,7 +3437,18 @@
     "fr-FR": "Style et langage",
     "ko-KR": "스타일과 언어",
     "$files": ["src/renderer/stores/settings-store.ts(5769-5778)"],
-    "$id": 4272
+    "$id": 4272,
+    "$reviewed": {
+      "ar-EG": "cdcf37d8",
+      "de-DE": "93ade85a",
+      "en-US": "6f5493c4",
+      "es-ES": "e51577af",
+      "fr-FR": "88f9b6ec",
+      "ja-JP": "733771ba",
+      "ko-KR": "11f70172",
+      "pt-PT": "35f0fc63",
+      "ru-RU": "d2653596"
+    }
   },
   "外观、语言和主题": {
     "en-US": "Appearance, Language, and Theme",
@@ -1899,7 +3461,18 @@
     "fr-FR": "Apparence, langue et thèmes",
     "ko-KR": "모습, 언어 및 테마",
     "$files": ["src/renderer/stores/settings-store.ts(5819-5831)"],
-    "$id": 3295
+    "$id": 3295,
+    "$reviewed": {
+      "ar-EG": "5845a770",
+      "de-DE": "77fd20ce",
+      "en-US": "b1ca7edd",
+      "es-ES": "eb7dc3d5",
+      "fr-FR": "bbb96d80",
+      "ja-JP": "26567145",
+      "ko-KR": "58dcc914",
+      "pt-PT": "711e655a",
+      "ru-RU": "407f7b51"
+    }
   },
   "列表设置": {
     "en-US": "List settings",
@@ -1912,7 +3485,18 @@
     "fr-FR": "Paramètres de la liste",
     "ko-KR": "목록 설정",
     "$files": ["src/renderer/stores/settings-store.ts(5891-5899)"],
-    "$id": 4273
+    "$id": 4273,
+    "$reviewed": {
+      "ar-EG": "bd8b949f",
+      "de-DE": "dc17eea9",
+      "en-US": "cb78f309",
+      "es-ES": "557621ee",
+      "fr-FR": "5c9f851d",
+      "ja-JP": "dddda598",
+      "ko-KR": "7f8a464b",
+      "pt-PT": "4301681a",
+      "ru-RU": "62d78347"
+    }
   },
   "文件列表显示项": {
     "en-US": "File List Display Items",
@@ -1925,20 +3509,42 @@
     "fr-FR": "Éléments affichés dans la liste des fichiers",
     "ko-KR": "파일 목록 표시 항목",
     "$files": ["src/renderer/stores/settings-store.ts(5942-5953)"],
-    "$id": 3297
+    "$id": 3297,
+    "$reviewed": {
+      "ar-EG": "3e168a06",
+      "de-DE": "eb4660cf",
+      "en-US": "496ff222",
+      "es-ES": "2ad29152",
+      "fr-FR": "c651f759",
+      "ja-JP": "f1583047",
+      "ko-KR": "bfab46ad",
+      "pt-PT": "32452a5a",
+      "ru-RU": "3658b004"
+    }
   },
   "保存设置失败": {
     "en-US": "Failed to save settings",
     "es-ES": "Error al guardar la configuración",
     "ar-EG": "فشل حفظ الإعدادات",
-    "pt-PT": "Falha ao guardar as definições  ",
+    "pt-PT": "Falha ao guardar as definições",
     "ru-RU": "Не удалось сохранить настройки",
     "ja-JP": "設定の保存に失敗しました",
     "de-DE": "Speichern der Einstellungen fehlgeschlagen",
     "fr-FR": "Échec de la sauvegarde des paramètres",
     "ko-KR": "설정 저장 실패",
     "$files": ["src/renderer/stores/settings-store.ts(12255-12265)"],
-    "$id": 5491
+    "$id": 5491,
+    "$reviewed": {
+      "ar-EG": "b29ad113",
+      "de-DE": "622ca1b5",
+      "en-US": "b3cc6cc8",
+      "es-ES": "ca3efbe0",
+      "fr-FR": "7d8120c7",
+      "ja-JP": "07a74130",
+      "ko-KR": "ca54348f",
+      "pt-PT": "b40eedb5",
+      "ru-RU": "8e531638"
+    }
   },
   "确认删除此工作目录？": {
     "en-US": "Confirm deletion of this working directory?",
@@ -1951,7 +3557,18 @@
     "fr-FR": "Confirmer la suppression de ce répertoire de travail ?",
     "ko-KR": "이 작업 디렉터리를 삭제하시겠습니까?",
     "$files": ["src/renderer/stores/settings-store.ts(14948-14962)"],
-    "$id": 3303
+    "$id": 3303,
+    "$reviewed": {
+      "ar-EG": "1cfe71f0",
+      "de-DE": "09743843",
+      "en-US": "d6d8c525",
+      "es-ES": "ef69b47d",
+      "fr-FR": "13a06e19",
+      "ja-JP": "397bf489",
+      "ko-KR": "99fc1664",
+      "pt-PT": "7c5ae8ca",
+      "ru-RU": "a974245a"
+    }
   },
   "确认重置此工作目录？": {
     "en-US": "Confirm reset of this working directory?",
@@ -1964,20 +3581,42 @@
     "fr-FR": "Confirmer la réinitialisation de ce répertoire de travail ?",
     "ko-KR": "이 작업 디렉터리를 재설정하시겠습니까?",
     "$files": ["src/renderer/stores/settings-store.ts(15259-15273)"],
-    "$id": 3304
+    "$id": 3304,
+    "$reviewed": {
+      "ar-EG": "c31624be",
+      "de-DE": "fbfecff6",
+      "en-US": "513fe733",
+      "es-ES": "c827984f",
+      "fr-FR": "ed31cc7f",
+      "ja-JP": "fc3c24c0",
+      "ko-KR": "76c3f562",
+      "pt-PT": "8fa58064",
+      "ru-RU": "e0617ec9"
+    }
   },
   "不支持的语言设置": {
     "en-US": "Unsupported language setting",
     "es-ES": "Configuración de idioma no soportada",
     "ar-EG": "إعداد اللغة غير مدعوم",
-    "pt-PT": "Definição de idioma não suportada  ",
+    "pt-PT": "Definição de idioma não suportada",
     "ru-RU": "Неподдерживаемые языковые настройки",
     "ja-JP": "サポートされていない言語設定です",
     "de-DE": "Nicht unterstützte Spracheinstellung",
     "fr-FR": "Paramètre de langue non pris en charge",
     "ko-KR": "지원되지 않는 언어 설정",
     "$files": ["src/renderer/stores/settings-store.ts(15716-15728)"],
-    "$id": 5501
+    "$id": 5501,
+    "$reviewed": {
+      "ar-EG": "e110d64f",
+      "de-DE": "a4b60d44",
+      "en-US": "b4f64946",
+      "es-ES": "3a383f54",
+      "fr-FR": "c8b23934",
+      "ja-JP": "42672dea",
+      "ko-KR": "c4fc516f",
+      "pt-PT": "3a4e8c28",
+      "ru-RU": "b5a302c3"
+    }
   },
   "已退出登录": {
     "en-US": "Logged out",
@@ -1990,7 +3629,18 @@
     "fr-FR": "Déconnecté",
     "ko-KR": "로그아웃됨",
     "$files": ["src/renderer/stores/tier-store.ts(3950-3959)"],
-    "$id": 31557
+    "$id": 31557,
+    "$reviewed": {
+      "ar-EG": "36540652",
+      "de-DE": "1ebbf10a",
+      "en-US": "25edfa22",
+      "es-ES": "23d769f3",
+      "fr-FR": "3a67fd80",
+      "ja-JP": "8bf15687",
+      "ko-KR": "c91385b8",
+      "pt-PT": "c688bafd",
+      "ru-RU": "5ba37c6f"
+    }
   },
   "交易失败，已归还扣币，原因：{reason}": {
     "en-US": "The transaction failed and the deducted firecores have been returned. Reason: {reason}",
@@ -2003,7 +3653,18 @@
     "fr-FR": "La transaction a échoué et les pièces déduites ont été restituées. Raison: {reason}",
     "ko-KR": "거래가 실패하여 차감된 코인이 반환되었습니다. 이유: {reason}",
     "$files": ["src/renderer/stores/tier-store.ts(8602-8628)"],
-    "$id": 8873
+    "$id": 8873,
+    "$reviewed": {
+      "ar-EG": "e71f0f25",
+      "de-DE": "36624e20",
+      "en-US": "82a05dc1",
+      "es-ES": "40709906",
+      "fr-FR": "a614eb1c",
+      "ja-JP": "b5eac7b7",
+      "ko-KR": "4c00ead7",
+      "pt-PT": "d3331e6d",
+      "ru-RU": "1b9a917f"
+    }
   },
   "当前设备登录已失效或已被账号解绑，请重新绑定": {
     "en-US": "The current device login has expired or has been unbound by the account, please rebind it.",
@@ -2016,7 +3677,18 @@
     "fr-FR": "La connexion actuelle à l'appareil a expiré ou n'a pas été liée au compte, veuillez la relier à nouveau.",
     "ko-KR": "현재 기기 로그인이 만료되었거나 계정 바인딩이 해제되었습니다. 다시 바인딩해 주세요.",
     "$files": ["src/renderer/stores/tier-store.ts(9017-9043)"],
-    "$id": 31362
+    "$id": 31362,
+    "$reviewed": {
+      "ar-EG": "b471b8e7",
+      "de-DE": "488e093d",
+      "en-US": "0178ba1d",
+      "es-ES": "62a32afb",
+      "fr-FR": "29a1edc7",
+      "ja-JP": "496260ff",
+      "ko-KR": "23334448",
+      "pt-PT": "9155aa5b",
+      "ru-RU": "3f34008a"
+    }
   },
   "语音引擎正处于沉浸式流式朗读中，分块请求已排队": {
     "en-US": "The speech engine is in immersive streaming reading, chunked requests are queued",
@@ -2029,7 +3701,18 @@
     "fr-FR": "Le moteur vocal est en lecture continue immersive, les requêtes fragmentées sont mises en file d'attente",
     "ko-KR": "음성 엔진이 몰입형 스트리밍 읽기에 있고 청크 요청이 대기열에 추가됩니다.",
     "$files": ["src/renderer/stores/tts-audio-store.ts(1542-1569)"],
-    "$id": 32263
+    "$id": 32263,
+    "$reviewed": {
+      "ar-EG": "50c62b40",
+      "de-DE": "ec90661d",
+      "en-US": "9ce38a20",
+      "es-ES": "1086938f",
+      "fr-FR": "48cef53e",
+      "ja-JP": "59191596",
+      "ko-KR": "02fcc6a2",
+      "pt-PT": "f493f5e7",
+      "ru-RU": "5f553bad"
+    }
   },
   "正在合成音频，合成后会自动切换": {
     "en-US": "Audio is being synthesized, and it will be automatically switched after synthesis",
@@ -2042,7 +3725,18 @@
     "fr-FR": "L'audio est en cours de synthèse et il sera automatiquement commuté après la synthèse",
     "ko-KR": "오디오가 합성되고 있으며 합성 후 자동으로 전환됩니다",
     "$files": ["src/renderer/stores/tts-audio/hot-switch.ts(839-858)"],
-    "$id": 21557
+    "$id": 21557,
+    "$reviewed": {
+      "ar-EG": "599d2b46",
+      "de-DE": "9805e156",
+      "en-US": "8e278176",
+      "es-ES": "2471ff60",
+      "fr-FR": "fd8dd77e",
+      "ja-JP": "206824c8",
+      "ko-KR": "4e4007c1",
+      "pt-PT": "6eee6231",
+      "ru-RU": "7b32842f"
+    }
   },
   "已自动切换播放": {
     "en-US": "Playback has been automatically switched",
@@ -2055,10 +3749,21 @@
     "fr-FR": "La lecture a été automatiquement commutée",
     "ko-KR": "재생이 자동으로 전환되었습니다",
     "$files": [
-      "src/renderer/stores/tts-audio/hot-switch.ts(6548-6559)",
-      "src/renderer/stores/tts-audio/hot-switch.ts(11470-11481)"
+      "src/renderer/stores/tts-audio/hot-switch.ts(11470-11481)",
+      "src/renderer/stores/tts-audio/hot-switch.ts(6548-6559)"
     ],
-    "$id": 21559
+    "$id": 21559,
+    "$reviewed": {
+      "ar-EG": "a684bfee",
+      "de-DE": "173a993b",
+      "en-US": "6f84fcb5",
+      "es-ES": "76b4c561",
+      "fr-FR": "2ac86686",
+      "ja-JP": "32eaea1f",
+      "ko-KR": "fbfda408",
+      "pt-PT": "7d0e4946",
+      "ru-RU": "006b680e"
+    }
   },
   "音频片段过长已自动截断": {
     "en-US": "The audio clip is too long and has been automatically truncated.",
@@ -2071,13 +3776,24 @@
     "fr-FR": "Le clip audio est trop long et a été automatiquement tronqué.",
     "ko-KR": "오디오 클립이 너무 길어서 자동으로 잘렸습니다.",
     "$files": [
-      "src/renderer/stores/tts-audio/hot-switch.ts(8641-8656)",
       "src/renderer/stores/tts-audio/hot-switch.ts(13990-14005)",
+      "src/renderer/stores/tts-audio/hot-switch.ts(8641-8656)",
       "src/renderer/stores/tts-audio/slices/export.ts(1148-1163)",
       "src/renderer/stores/tts-audio/slices/playback.ts(19194-19209)",
       "src/renderer/stores/tts-audio/slices/playback.ts(36236-36251)"
     ],
-    "$id": 22279
+    "$id": 22279,
+    "$reviewed": {
+      "ar-EG": "bd27aa10",
+      "de-DE": "a1f0dcdc",
+      "en-US": "42283ce2",
+      "es-ES": "b7a97fad",
+      "fr-FR": "a3dc1d92",
+      "ja-JP": "39488ce0",
+      "ko-KR": "07985916",
+      "pt-PT": "e7446843",
+      "ru-RU": "37961a62"
+    }
   },
   "切换音色失败，语音合成服务不可用": {
     "en-US": "The tone switching failed and the speech synthesis service is not available",
@@ -2090,10 +3806,21 @@
     "fr-FR": "La commutation de tonalité a échoué et le service de synthèse vocale n'est pas disponible",
     "ko-KR": "톤 전환에 실패하고 음성 합성 서비스를 사용할 수 없습니다",
     "$files": [
-      "src/renderer/stores/tts-audio/hot-switch.ts(8964-8984)",
-      "src/renderer/stores/tts-audio/hot-switch.ts(16472-16492)"
+      "src/renderer/stores/tts-audio/hot-switch.ts(16472-16492)",
+      "src/renderer/stores/tts-audio/hot-switch.ts(8964-8984)"
     ],
-    "$id": 21558
+    "$id": 21558,
+    "$reviewed": {
+      "ar-EG": "c49c09b6",
+      "de-DE": "6826b2ee",
+      "en-US": "0025c7e3",
+      "es-ES": "e2a72ea5",
+      "fr-FR": "a1f6df8b",
+      "ja-JP": "ebf904cd",
+      "ko-KR": "278cde08",
+      "pt-PT": "1452ba32",
+      "ru-RU": "7d9ca758"
+    }
   },
   "流式播放中断": {
     "en-US": "Streaming interruption",
@@ -2106,7 +3833,18 @@
     "fr-FR": "Interruption du streaming",
     "ko-KR": "스트리밍 중단",
     "$files": ["src/renderer/stores/tts-audio/streaming.ts(4846-4856)"],
-    "$id": 38301
+    "$id": 38301,
+    "$reviewed": {
+      "ar-EG": "ac907a28",
+      "de-DE": "36a66781",
+      "en-US": "e9055130",
+      "es-ES": "cc02a2b1",
+      "fr-FR": "987be8a0",
+      "ja-JP": "8b989c06",
+      "ko-KR": "a1fe0a6e",
+      "pt-PT": "d8b594bb",
+      "ru-RU": "d1943c2c"
+    }
   },
   "导出音频失败": {
     "en-US": "Failed to export audio",
@@ -2119,7 +3857,18 @@
     "fr-FR": "Échec de l'exportation de l'audio",
     "ko-KR": "오디오를 내보내지 못했습니다.",
     "$files": ["src/renderer/stores/tts-audio/slices/export.ts(1896-1906)"],
-    "$id": 32060
+    "$id": 32060,
+    "$reviewed": {
+      "ar-EG": "0af0023e",
+      "de-DE": "e307ccde",
+      "en-US": "ae9b8e84",
+      "es-ES": "441fea51",
+      "fr-FR": "6f735a2e",
+      "ja-JP": "40da0331",
+      "ko-KR": "77af1acc",
+      "pt-PT": "7c32027f",
+      "ru-RU": "0e919c47"
+    }
   },
   "没有可朗读的有效文本内容": {
     "en-US": "There is no valid text content that can be read aloud",
@@ -2132,7 +3881,18 @@
     "fr-FR": "Il n'y a pas de contenu textuel valide qui peut être lu à haute voix",
     "ko-KR": "소리내어 읽을 수 있는 유효한 텍스트 콘텐츠가 없습니다",
     "$files": ["src/renderer/stores/tts-audio/slices/playback.ts(7373-7389)"],
-    "$id": 38302
+    "$id": 38302,
+    "$reviewed": {
+      "ar-EG": "4cc9d631",
+      "de-DE": "5622b4e8",
+      "en-US": "5e3886a6",
+      "es-ES": "79cae81e",
+      "fr-FR": "3ea2f8f3",
+      "ja-JP": "92927470",
+      "ko-KR": "50956e93",
+      "pt-PT": "975fcc25",
+      "ru-RU": "3690b96b"
+    }
   },
   "语音合成失败，请检查服务连接状态": {
     "en-US": "Speech synthesis failed, please check the service connection status",
@@ -2148,7 +3908,18 @@
       "src/renderer/stores/tts-audio/slices/playback.ts(19831-19851)",
       "src/renderer/stores/tts-audio/slices/playback.ts(19932-19952)"
     ],
-    "$id": 21560
+    "$id": 21560,
+    "$reviewed": {
+      "ar-EG": "b5997439",
+      "de-DE": "c5ab8b4a",
+      "en-US": "e764e323",
+      "es-ES": "599adc75",
+      "fr-FR": "791091c4",
+      "ja-JP": "7faf82e0",
+      "ko-KR": "3e3bb76b",
+      "pt-PT": "a88164b4",
+      "ru-RU": "d9da4d69"
+    }
   },
   "语音合成未能生成有效音频": {
     "en-US": "Speech synthesis failed to generate valid audio",
@@ -2161,7 +3932,18 @@
     "fr-FR": "La synthèse vocale n'a pas réussi à générer un son valide",
     "ko-KR": "음성 합성이 유효한 오디오를 생성하지 못했습니다.",
     "$files": ["src/renderer/stores/tts-audio/slices/playback.ts(24217-24233)"],
-    "$id": 38303
+    "$id": 38303,
+    "$reviewed": {
+      "ar-EG": "523fd7a3",
+      "de-DE": "bc976e80",
+      "en-US": "da8293ff",
+      "es-ES": "5e74d319",
+      "fr-FR": "a1ead9cb",
+      "ja-JP": "f0e09bde",
+      "ko-KR": "dcd981ea",
+      "pt-PT": "c69c4783",
+      "ru-RU": "2b01ea48"
+    }
   },
   "语音合成未能生成有效音频，请稍后重试": {
     "en-US": "Speech synthesis failed to generate valid audio, please try again later",
@@ -2174,7 +3956,18 @@
     "fr-FR": "La synthèse vocale n'a pas réussi à générer un son valide, veuillez réessayer plus tard",
     "ko-KR": "음성 합성이 유효한 오디오를 생성하지 못했습니다.",
     "$files": ["src/renderer/stores/tts-audio/slices/playback.ts(24302-24324)"],
-    "$id": 21561
+    "$id": 21561,
+    "$reviewed": {
+      "ar-EG": "0feae116",
+      "de-DE": "3c7f1efb",
+      "en-US": "884a09d1",
+      "es-ES": "037dc72e",
+      "fr-FR": "e8ee9b90",
+      "ja-JP": "810899e5",
+      "ko-KR": "dcd981ea",
+      "pt-PT": "f7738932",
+      "ru-RU": "f0abe264"
+    }
   },
   "语音合成失败": {
     "en-US": "Speech synthesis failed",
@@ -2187,7 +3980,18 @@
     "fr-FR": "Échec de la synthèse vocale",
     "ko-KR": "음성 합성 실패",
     "$files": ["src/renderer/stores/tts-audio/slices/playback.ts(24695-24705)"],
-    "$id": 38304
+    "$id": 38304,
+    "$reviewed": {
+      "ar-EG": "de2cc32a",
+      "de-DE": "c420315a",
+      "en-US": "b3d0fe28",
+      "es-ES": "891bff71",
+      "fr-FR": "fdcf7b18",
+      "ja-JP": "b48935d0",
+      "ko-KR": "09625421",
+      "pt-PT": "80357fa2",
+      "ru-RU": "07ece060"
+    }
   },
   "语音合成服务异常，请稍后重试": {
     "en-US": "The speech synthesis service is abnormal, please try again later",
@@ -2200,7 +4004,18 @@
     "fr-FR": "Le service de synthèse vocale est anormal, veuillez réessayer plus tard",
     "ko-KR": "음성 합성 서비스가 이상,나중에 다시 시도하십시오",
     "$files": ["src/renderer/stores/tts-audio/slices/playback.ts(24774-24792)"],
-    "$id": 21562
+    "$id": 21562,
+    "$reviewed": {
+      "ar-EG": "75231387",
+      "de-DE": "e889c56e",
+      "en-US": "5a1b5154",
+      "es-ES": "313f79ca",
+      "fr-FR": "f224f5d6",
+      "ja-JP": "0c46ccdf",
+      "ko-KR": "8871bd00",
+      "pt-PT": "eac84dfb",
+      "ru-RU": "0ad1db9f"
+    }
   },
   "跳转至目标片段并重新流式合成...": {
     "en-US": "Jump to the target clip and re-stream the composition...",
@@ -2213,7 +4028,18 @@
     "fr-FR": "Accédez au clip cible et rediffusez la composition...",
     "ko-KR": "대상 클립으로 이동하여 컴포지션을 다시 스트리밍합니다...",
     "$files": ["src/renderer/stores/tts-audio/slices/playback.ts(33065-33086)"],
-    "$id": 32284
+    "$id": 32284,
+    "$reviewed": {
+      "ar-EG": "12499006",
+      "de-DE": "3b5a217e",
+      "en-US": "a466013a",
+      "es-ES": "f77be486",
+      "fr-FR": "9991da9a",
+      "ja-JP": "4b6665b6",
+      "ko-KR": "a25d077e",
+      "pt-PT": "5d586de7",
+      "ru-RU": "4ac679bf"
+    }
   },
   "该片段正在合成中，请稍候...": {
     "en-US": "This clip is being synthesized, please wait...",
@@ -2226,7 +4052,18 @@
     "fr-FR": "Ce clip est en cours de synthèse, veuillez patienter...",
     "ko-KR": "이 클립은 합성되고,기다려주십시오...",
     "$files": ["src/renderer/stores/tts-audio/slices/playback.ts(34384-34403)"],
-    "$id": 21645
+    "$id": 21645,
+    "$reviewed": {
+      "ar-EG": "bc8865df",
+      "de-DE": "15cd10eb",
+      "en-US": "88dcd41b",
+      "es-ES": "1e8c5691",
+      "fr-FR": "b04eb57b",
+      "ja-JP": "c97632a9",
+      "ko-KR": "1e29d8b4",
+      "pt-PT": "74cbe20e",
+      "ru-RU": "04fe1ace"
+    }
   },
   "该片段合成失败，请稍后重试": {
     "en-US": "The clip synthesis failed, please try again later",
@@ -2239,7 +4076,18 @@
     "fr-FR": "La synthèse du clip a échoué, veuillez réessayer plus tard",
     "ko-KR": "클립 합성에 실패,나중에 다시 시도하십시오",
     "$files": ["src/renderer/stores/tts-audio/slices/playback.ts(36571-36588)"],
-    "$id": 21646
+    "$id": 21646,
+    "$reviewed": {
+      "ar-EG": "bcb6437e",
+      "de-DE": "83b2af17",
+      "en-US": "5948cc53",
+      "es-ES": "ad14f456",
+      "fr-FR": "8cac72e2",
+      "ja-JP": "8d1fb28b",
+      "ko-KR": "7c8e1f4f",
+      "pt-PT": "826eb99b",
+      "ru-RU": "91900a70"
+    }
   },
   "用户自定义克隆音色": {
     "en-US": "User-defined clone tone",
@@ -2252,6 +4100,17 @@
     "fr-FR": "Tonalité de clonage définie par l'utilisateur",
     "ko-KR": "사용자 정의 클론 톤",
     "$files": ["src/renderer/stores/tts-audio/slices/voices.ts(1507-1520)"],
-    "$id": 21644
+    "$id": 21644,
+    "$reviewed": {
+      "ar-EG": "5ae467a6",
+      "de-DE": "3a5b1b57",
+      "en-US": "215caa71",
+      "es-ES": "4428a778",
+      "fr-FR": "3bcde52b",
+      "ja-JP": "753fccba",
+      "ko-KR": "e9f28a02",
+      "pt-PT": "f3c10582",
+      "ru-RU": "98802610"
+    }
   }
 }

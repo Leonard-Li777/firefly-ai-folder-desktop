@@ -10,7 +10,18 @@
     "fr-FR": "Erreur en double, ignorée",
     "ko-KR": "중복 오류, 무시됨",
     "$files": ["src/electron/runtime-services/ai/ai-error-handler.ts(11448-11461)"],
-    "$id": 4436
+    "$id": 4436,
+    "$reviewed": {
+      "ar-EG": "60575049",
+      "de-DE": "c90378b0",
+      "en-US": "515c66bb",
+      "es-ES": "88637777",
+      "fr-FR": "8eae3a74",
+      "ja-JP": "6f11f911",
+      "ko-KR": "1d616000",
+      "pt-PT": "7e9a5496",
+      "ru-RU": "f83c563a"
+    }
   },
   "AI错误: {type} - {message}": {
     "en-US": "AI Error: {type} - {message}",
@@ -23,7 +34,18 @@
     "fr-FR": "Erreur IA : {type} - {message}",
     "ko-KR": "AI 오류: {type} - {message}",
     "$files": ["src/electron/runtime-services/ai/ai-error-handler.ts(11716-11744)"],
-    "$id": 4512
+    "$id": 4512,
+    "$reviewed": {
+      "ar-EG": "bc329b83",
+      "de-DE": "5c97ccc0",
+      "en-US": "0c1d31d1",
+      "es-ES": "175875de",
+      "fr-FR": "cbe474c1",
+      "ja-JP": "6c6b5f3d",
+      "ko-KR": "5242e2bf",
+      "pt-PT": "3baf5106",
+      "ru-RU": "c7bd2d58"
+    }
   },
   "错误不可恢复或正在恢复中": {
     "en-US": "The error is unrecoverable or recovering",
@@ -36,7 +58,18 @@
     "fr-FR": "L'erreur est irrécupérable ou en cours de récupération",
     "ko-KR": "오류가 복구 불가능하거나 복구 중입니다.",
     "$files": ["src/electron/runtime-services/ai/ai-error-handler.ts(12367-12383)"],
-    "$id": 4513
+    "$id": 4513,
+    "$reviewed": {
+      "ar-EG": "f7bc30c8",
+      "de-DE": "732459db",
+      "en-US": "64617cb2",
+      "es-ES": "6b760007",
+      "fr-FR": "a6fc54ed",
+      "ja-JP": "135ff371",
+      "ko-KR": "00649e8a",
+      "pt-PT": "fc5c7f8e",
+      "ru-RU": "f1af3fd9"
+    }
   },
   "没有找到适用于 {type} 的恢复策略": {
     "en-US": "No recovery policy found for {type}",
@@ -49,7 +82,18 @@
     "fr-FR": "Aucune politique de récupération trouvée pour {type}",
     "ko-KR": "{type}에 대한 복구 정책을 찾을 수 없습니다.",
     "$files": ["src/electron/runtime-services/ai/ai-error-handler.ts(13146-13170)"],
-    "$id": 4514
+    "$id": 4514,
+    "$reviewed": {
+      "ar-EG": "0d2a4478",
+      "de-DE": "538e86e1",
+      "en-US": "67a74c41",
+      "es-ES": "cd08d70a",
+      "fr-FR": "a4e5da34",
+      "ja-JP": "fd5ce4f5",
+      "ko-KR": "41786825",
+      "pt-PT": "76034b8b",
+      "ru-RU": "992f0aa5"
+    }
   },
   "没有可用的恢复策略": {
     "en-US": "No recovery strategy available",
@@ -62,7 +106,18 @@
     "fr-FR": "Aucune stratégie de récupération disponible",
     "ko-KR": "사용 가능한 복구 전략이 없습니다.",
     "$files": ["src/electron/runtime-services/ai/ai-error-handler.ts(13277-13290)"],
-    "$id": 4515
+    "$id": 4515,
+    "$reviewed": {
+      "ar-EG": "d81ad044",
+      "de-DE": "5e1cadd7",
+      "en-US": "3fc9aab1",
+      "es-ES": "e8e36b61",
+      "fr-FR": "24b5e8ac",
+      "ja-JP": "c72a275c",
+      "ko-KR": "e5d38510",
+      "pt-PT": "eb613c2f",
+      "ru-RU": "56d01907"
+    }
   },
   "使用策略 \"{name}\" 成功恢复": {
     "en-US": "Restored successfully using policy \"{name}\"",
@@ -75,7 +130,18 @@
     "fr-FR": "Restauré avec succès à l'aide de la stratégie \"{name}\"",
     "ko-KR": "\"{name}\" 정책을 사용하여 성공적으로 복원되었습니다.",
     "$files": ["src/electron/runtime-services/ai/ai-error-handler.ts(14129-14151)"],
-    "$id": 4516
+    "$id": 4516,
+    "$reviewed": {
+      "ar-EG": "c47d35e9",
+      "de-DE": "26f24bbd",
+      "en-US": "445731a3",
+      "es-ES": "78757ce5",
+      "fr-FR": "4a4e7da1",
+      "ja-JP": "32433874",
+      "ko-KR": "a1418724",
+      "pt-PT": "96a332f4",
+      "ru-RU": "ea9abb8f"
+    }
   },
   "所有恢复策略都失败": {
     "en-US": "All recovery strategies fail",
@@ -91,7 +157,18 @@
       "src/electron/runtime-services/ai/ai-error-handler.ts(14641-14654)",
       "src/electron/runtime-services/ai/ai-error-handler.ts(14775-14788)"
     ],
-    "$id": 4517
+    "$id": 4517,
+    "$reviewed": {
+      "ar-EG": "bb6af217",
+      "de-DE": "bc0b5683",
+      "en-US": "2d818629",
+      "es-ES": "3a37965a",
+      "fr-FR": "5cd3b530",
+      "ja-JP": "8ffd8f65",
+      "ko-KR": "fbb381e5",
+      "pt-PT": "8f8b8897",
+      "ru-RU": "813964c1"
+    }
   },
   "AI错误历史已清除": {
     "en-US": "AI error history cleared",
@@ -104,7 +181,18 @@
     "fr-FR": "L'historique des erreurs de l'IA a été effacé",
     "ko-KR": "AI 오류 내역이 삭제되었습니다.",
     "$files": ["src/electron/runtime-services/ai/ai-error-handler.ts(18440-18453)"],
-    "$id": 4518
+    "$id": 4518,
+    "$reviewed": {
+      "ar-EG": "42ee5179",
+      "de-DE": "c3ddb21a",
+      "en-US": "5cde9fdd",
+      "es-ES": "032854fd",
+      "fr-FR": "2001e718",
+      "ja-JP": "165a07b8",
+      "ko-KR": "1bc2db12",
+      "pt-PT": "37653b12",
+      "ru-RU": "09b83f16"
+    }
   },
   "恢复已在进行中": {
     "en-US": "Recovery is already in progress",
@@ -117,7 +205,18 @@
     "fr-FR": "La reprise est déjà en cours",
     "ko-KR": "복구가 이미 진행 중입니다.",
     "$files": ["src/electron/runtime-services/ai/ai-error-handler.ts(19039-19050)"],
-    "$id": 4519
+    "$id": 4519,
+    "$reviewed": {
+      "ar-EG": "392ab196",
+      "de-DE": "d3d6b8fa",
+      "en-US": "d60b55ea",
+      "es-ES": "16465a1f",
+      "fr-FR": "464df2b2",
+      "ja-JP": "7a151725",
+      "ko-KR": "8a02174c",
+      "pt-PT": "e548f7ad",
+      "ru-RU": "e19e8290"
+    }
   },
   "前往设置": {
     "en-US": "Go to settings",
@@ -130,20 +229,42 @@
     "fr-FR": "Allez dans les paramètres",
     "ko-KR": "설정으로 이동",
     "$files": ["src/electron/runtime-services/ai/ai-error-handler.ts(20840-20848)"],
-    "$id": 4520
+    "$id": 4520,
+    "$reviewed": {
+      "ar-EG": "ef78f2b8",
+      "de-DE": "7021b412",
+      "en-US": "cc666b70",
+      "es-ES": "203e6ef6",
+      "fr-FR": "24c79157",
+      "ja-JP": "5cb43dcb",
+      "ko-KR": "faa08d17",
+      "pt-PT": "af9019dc",
+      "ru-RU": "4c39126b"
+    }
   },
   "已推送错误到前端: {type}": {
     "en-US": "Error pushed to frontend: {type}",
     "es-ES": "Error enviado a la interfaz: {type}",
     "ar-EG": "خطأ تم دفعه إلى الواجهة الأمامية: {type}",
     "pt-PT": "Erro enviado ao front-end: {type}",
-    "ru-RU": "Ошибка отправлена ​​во внешний интерфейс: {type}",
+    "ru-RU": "Ошибка отправлена во внешний интерфейс: {type}",
     "ja-JP": "フロントエンドにプッシュされたエラー: {type}",
     "de-DE": "Fehler an Frontend übertragen: {type}",
     "fr-FR": "Erreur transmise au frontend : {type}",
     "ko-KR": "프런트엔드로 푸시된 오류: {type}",
     "$files": ["src/electron/runtime-services/ai/ai-error-handler.ts(23314-23334)"],
-    "$id": 4467
+    "$id": 4467,
+    "$reviewed": {
+      "ar-EG": "efb18381",
+      "de-DE": "5f7870e5",
+      "en-US": "0e1d75a9",
+      "es-ES": "febcb7ec",
+      "fr-FR": "895e3b0d",
+      "ja-JP": "dadebcd2",
+      "ko-KR": "c5e0547e",
+      "pt-PT": "3a511a18",
+      "ru-RU": "44a43033"
+    }
   },
   "baseUrl不能为空": {
     "en-US": "BaseUrl cannot be empty",
@@ -156,11 +277,22 @@
     "fr-FR": "BaseUrl ne peut pas être vide",
     "ko-KR": "baseUrl은 공백일 수 없습니다.",
     "$files": [
+      "src/electron/runtime-services/ai/cloud-model-config-service.ts(12249-12264)",
       "src/electron/runtime-services/ai/cloud-model-config-service.ts(3982-3997)",
-      "src/electron/runtime-services/ai/cloud-model-config-service.ts(6606-6621)",
-      "src/electron/runtime-services/ai/cloud-model-config-service.ts(12249-12264)"
+      "src/electron/runtime-services/ai/cloud-model-config-service.ts(6606-6621)"
     ],
-    "$id": 5746
+    "$id": 5746,
+    "$reviewed": {
+      "ar-EG": "f6d6166b",
+      "de-DE": "44c6e3ad",
+      "en-US": "f4343093",
+      "es-ES": "79379956",
+      "fr-FR": "3d26320d",
+      "ja-JP": "2b34ac37",
+      "ko-KR": "1fc8474b",
+      "pt-PT": "545596c7",
+      "ru-RU": "aabaced2"
+    }
   },
   "API响应错误: {status} - {errorText}": {
     "en-US": "API response error: {status} - {errorText}",
@@ -168,12 +300,23 @@
     "ar-EG": "خطأ في استجابة واجهة برمجة التطبيقات: {status} - {errorText}",
     "pt-PT": "Erro de resposta da API: {status} - {errorText}",
     "ru-RU": "Ошибка ответа API: {status} - {errorText}",
-    "ja-JP": "API応答エラー: {status} - {errorText}\r",
+    "ja-JP": "API応答エラー: {status} - {errorText}",
     "de-DE": "API-Antwortfehler: {status} - {errorText}",
     "fr-FR": "Erreur de réponse API : {status} - {errorText}",
     "ko-KR": "API 응답 오류: {status} - {errorText}",
     "$files": ["src/electron/runtime-services/ai/cloud-model-config-service.ts(5849-5884)"],
-    "$id": 5740
+    "$id": 5740,
+    "$reviewed": {
+      "ar-EG": "3771b86f",
+      "de-DE": "0c5784f4",
+      "en-US": "32b1bba7",
+      "es-ES": "5e8596c8",
+      "fr-FR": "fb55fd1d",
+      "ja-JP": "be1a0982",
+      "ko-KR": "4ef4825a",
+      "pt-PT": "3aeb43d5",
+      "ru-RU": "969e15c3"
+    }
   },
   "provider 是必填项": {
     "en-US": "Provider is required",
@@ -190,7 +333,18 @@
       "src/electron/runtime-services/ai/cloud-model-config-service.ts(11057-11074)",
       "src/electron/runtime-services/ai/cloud-model-config-service.ts(11694-11711)"
     ],
-    "$id": 5742
+    "$id": 5742,
+    "$reviewed": {
+      "ar-EG": "b1b66256",
+      "de-DE": "60a9eca6",
+      "en-US": "42ddc050",
+      "es-ES": "d45ecd44",
+      "fr-FR": "a1d493d1",
+      "ja-JP": "3f41f973",
+      "ko-KR": "86f598cc",
+      "pt-PT": "258b665b",
+      "ru-RU": "f0f9fcf5"
+    }
   },
   "baseUrl 格式不正确: {baseUrl}": {
     "en-US": "BaseUrl format is incorrect: {baseUrl}",
@@ -207,7 +361,18 @@
       "src/electron/runtime-services/ai/cloud-model-config-service.ts(11423-11451)",
       "src/electron/runtime-services/ai/cloud-model-config-service.ts(12013-12041)"
     ],
-    "$id": 5743
+    "$id": 5743,
+    "$reviewed": {
+      "ar-EG": "0fed7e0a",
+      "de-DE": "fc6d372a",
+      "en-US": "e78c588b",
+      "es-ES": "2b20dbcc",
+      "fr-FR": "24c37f30",
+      "ja-JP": "b355bf79",
+      "ko-KR": "96778ffb",
+      "pt-PT": "56fabee0",
+      "ru-RU": "ddfd5929"
+    }
   },
   "apiKey 是必填项": {
     "en-US": "ApiKey is required",
@@ -223,7 +388,18 @@
       "src/electron/runtime-services/ai/cloud-model-config-service.ts(11208-11223)",
       "src/electron/runtime-services/ai/cloud-model-config-service.ts(11845-11860)"
     ],
-    "$id": 5744
+    "$id": 5744,
+    "$reviewed": {
+      "ar-EG": "7ae483d2",
+      "de-DE": "9404633e",
+      "en-US": "d5280803",
+      "es-ES": "0be4b10c",
+      "fr-FR": "c0890fb2",
+      "ja-JP": "37e9d18d",
+      "ko-KR": "936d3181",
+      "pt-PT": "f7599a84",
+      "ru-RU": "daa46134"
+    }
   },
   "model 是必填项": {
     "en-US": "Model is required",
@@ -236,6 +412,17 @@
     "fr-FR": "Le modèle est obligatoire",
     "ko-KR": "model은 필수 입력 항목입니다.",
     "$files": ["src/electron/runtime-services/ai/cloud-model-config-service.ts(11282-11296)"],
-    "$id": 5745
+    "$id": 5745,
+    "$reviewed": {
+      "ar-EG": "53aedcef",
+      "de-DE": "071c8d53",
+      "en-US": "6a6f4eaf",
+      "es-ES": "b5955474",
+      "fr-FR": "085d8eca",
+      "ja-JP": "894fde2c",
+      "ko-KR": "4125ab78",
+      "pt-PT": "ccc44c05",
+      "ru-RU": "ae754232"
+    }
   }
 }

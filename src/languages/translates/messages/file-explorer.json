@@ -10,7 +10,18 @@
     "fr-FR": "Veuillez d'abord [Sélectionner tout] ou [Sélectionner la case] les fichiers que vous souhaitez analyser. Astuce : Vous pouvez utiliser la recherche pour filtrer le contenu, puis utiliser [Sélectionner tout]",
     "ko-KR": "먼저 분석하려는 파일을 [모두 선택] 또는 [박스 선택]하세요. 팁: 검색을 사용하여 콘텐츠를 필터링한 후 [모두 선택]을 사용할 수 있습니다.",
     "$files": ["src/renderer/components/file-explorer/batch-analyze.ts(932-977)"],
-    "$id": 4634
+    "$id": 4634,
+    "$reviewed": {
+      "ar-EG": "97134058",
+      "de-DE": "d986df3b",
+      "en-US": "7360342c",
+      "es-ES": "8bb227fe",
+      "fr-FR": "45372f76",
+      "ja-JP": "b9de3f0e",
+      "ko-KR": "a287c1ec",
+      "pt-PT": "8b4fbe80",
+      "ru-RU": "eb28263a"
+    }
   },
   "未知错误": {
     "en-US": "Unknown error",
@@ -23,11 +34,22 @@
     "fr-FR": "Erreur inconnue",
     "ko-KR": "알 수 없는 오류",
     "$files": [
-      "src/renderer/components/file-explorer/batch-analyze.ts(3608-3616)",
       "src/renderer/components/file-explorer/RealDirectory.tsx(23303-23311)",
-      "src/renderer/components/file-explorer/RealDirectory.tsx(38303-38311)"
+      "src/renderer/components/file-explorer/RealDirectory.tsx(38303-38311)",
+      "src/renderer/components/file-explorer/batch-analyze.ts(3608-3616)"
     ],
-    "$id": 3972
+    "$id": 3972,
+    "$reviewed": {
+      "ar-EG": "520e392b",
+      "de-DE": "28120df4",
+      "en-US": "e5fd9aa2",
+      "es-ES": "9c256e62",
+      "fr-FR": "c3ec7363",
+      "ja-JP": "5d6cc511",
+      "ko-KR": "5e9f6b80",
+      "pt-PT": "93567c41",
+      "ru-RU": "1047bb7b"
+    }
   },
   "分析失败：{error}": {
     "en-US": "Analysis failed: {error}",
@@ -40,7 +62,18 @@
     "fr-FR": "Échec de l'analyse : {error}",
     "ko-KR": "분석 실패: {error}",
     "$files": ["src/renderer/components/file-explorer/batch-analyze.ts(3913-3929)"],
-    "$id": 3390
+    "$id": 3390,
+    "$reviewed": {
+      "ar-EG": "35b9af89",
+      "de-DE": "c5081a78",
+      "en-US": "0499e678",
+      "es-ES": "eda52aa5",
+      "fr-FR": "c082aa87",
+      "ja-JP": "9fcad9b3",
+      "ko-KR": "71854c3a",
+      "pt-PT": "e1520814",
+      "ru-RU": "eab9bf73"
+    }
   },
   "立即查看冗余文件": {
     "en-US": "View redundant files now",
@@ -53,20 +86,42 @@
     "fr-FR": "Afficher les fichiers redondants maintenant",
     "ko-KR": "지금 중복 파일 보기",
     "$files": ["src/renderer/components/file-explorer/CleanRecommendationBanner.tsx(2144-2156)"],
-    "$id": 11445
+    "$id": 11445,
+    "$reviewed": {
+      "ar-EG": "c87263df",
+      "de-DE": "629ada5f",
+      "en-US": "27644ce3",
+      "es-ES": "195da585",
+      "fr-FR": "7a4c0a53",
+      "ja-JP": "d89eeaa0",
+      "ko-KR": "b260f9f8",
+      "pt-PT": "ec4a2187",
+      "ru-RU": "33e2e0da"
+    }
   },
   "知道了": {
     "en-US": "Got it",
     "es-ES": "Entendido",
-    "ar-EG": "تم",
+    "ar-EG": "فهمت",
     "pt-PT": "Entendido",
     "ru-RU": "Понятно",
     "ja-JP": "了解",
     "de-DE": "Verstanden",
     "fr-FR": "Compris",
-    "ko-KR": "알겠습니다",
+    "ko-KR": "확인",
     "$files": ["src/renderer/components/file-explorer/CleanRecommendationBanner.tsx(2499-2506)"],
-    "$id": 11393
+    "$id": 11393,
+    "$reviewed": {
+      "ar-EG": "659d0fe5",
+      "de-DE": "5e8d360b",
+      "en-US": "5b8027fa",
+      "es-ES": "ee24e6fe",
+      "fr-FR": "2cf4d865",
+      "ja-JP": "dcd61f0c",
+      "ko-KR": "468266d6",
+      "pt-PT": "ee24e6fe",
+      "ru-RU": "f127f2a1"
+    }
   },
   "关闭提示": {
     "en-US": "Close prompt",
@@ -79,7 +134,18 @@
     "fr-FR": "Fermer l'invite",
     "ko-KR": "프롬프트 닫기",
     "$files": ["src/renderer/components/file-explorer/CleanRecommendationBanner.tsx(2610-2618)"],
-    "$id": 11446
+    "$id": 11446,
+    "$reviewed": {
+      "ar-EG": "ee3b220f",
+      "de-DE": "2ae46f89",
+      "en-US": "61b0c801",
+      "es-ES": "f996f0fc",
+      "fr-FR": "d8744ee0",
+      "ja-JP": "950e4ef3",
+      "ko-KR": "461d4f57",
+      "pt-PT": "f032fd58",
+      "ru-RU": "cfc7d89b"
+    }
   },
   "建议在 AI 深度分析前先执行【目录瘦身】，临时文件与重复项清理，可节省分析时间与算力。": {
     "en-US": "It is recommended to perform [Directory Cleanup] before the in-depth AI analysis, and to clear temporary files and duplicates to save analysis time and computing power.",
@@ -92,7 +158,18 @@
     "fr-FR": "Il est recommandé d’exécuter [RÉDUCION DE DOSSIER] avant l’analyse approfondie par IA : le nettoyage des fichiers temporaires et des doublons permet de gagner du temps et de la puissance de calcul.",
     "ko-KR": "AI 심층 분석 전 [디렉터리 슬림화] 및 임시 파일, 중복 항목 삭제를 통해 분석 시간과 컴퓨팅 리소스를 절약할 수 있습니다.",
     "$files": ["src/renderer/components/file-explorer/CleanRecommendationBanner.tsx(2636-2684)"],
-    "$id": 11391
+    "$id": 11391,
+    "$reviewed": {
+      "ar-EG": "3cf365da",
+      "de-DE": "2b328e46",
+      "en-US": "b60e21c4",
+      "es-ES": "526778bf",
+      "fr-FR": "206c7f3f",
+      "ja-JP": "6e4fa4c2",
+      "ko-KR": "68d0161c",
+      "pt-PT": "67d1b378",
+      "ru-RU": "bfdceb70"
+    }
   },
   "加载文件列表失败，请重试": {
     "en-US": "Loading the file list failed, please try again",
@@ -105,20 +182,42 @@
     "fr-FR": "Le chargement de la liste de fichiers a échoué, veuillez réessayer",
     "ko-KR": "파일 목록 로드 실패,다시 시도하십시오",
     "$files": ["src/renderer/components/file-explorer/DimensionFileListPanel.tsx(8747-8763)"],
-    "$id": 33022
+    "$id": 33022,
+    "$reviewed": {
+      "ar-EG": "6b9de9ef",
+      "de-DE": "50ef8b54",
+      "en-US": "f28776c3",
+      "es-ES": "979fe0c3",
+      "fr-FR": "0cfd07a6",
+      "ja-JP": "cc17ab60",
+      "ko-KR": "66240383",
+      "pt-PT": "3779739c",
+      "ru-RU": "9a35af1e"
+    }
   },
   "所有已分析文件": {
-    "en-US": "All analyzed files\r",
-    "es-ES": "Todos los archivos analizados\r",
-    "ar-EG": "جميع الملفات المُحلّلة\r",
+    "en-US": "All analyzed files",
+    "es-ES": "Todos los archivos analizados",
+    "ar-EG": "جميع الملفات المُحلّلة",
     "pt-PT": "Todos os ficheiros analisados",
-    "ru-RU": "Все проанализированные файлы\r",
+    "ru-RU": "Все проанализированные файлы",
     "ja-JP": "すべての分析済みファイル",
     "de-DE": "Alle analysierten Dateien",
     "fr-FR": "Tous les fichiers analysés",
-    "ko-KR": "모든 분석된 파일\r",
+    "ko-KR": "모든 분석된 파일",
     "$files": ["src/renderer/components/file-explorer/DimensionFileListPanel.tsx(20107-20118)"],
-    "$id": 4111
+    "$id": 4111,
+    "$reviewed": {
+      "ar-EG": "e7bd9e26",
+      "de-DE": "21aa401f",
+      "en-US": "ea8f2bed",
+      "es-ES": "e7aadb9f",
+      "fr-FR": "7f702215",
+      "ja-JP": "ba21f339",
+      "ko-KR": "c348b3b1",
+      "pt-PT": "cc270172",
+      "ru-RU": "742cefc8"
+    }
   },
   "请在左侧勾选标签...": {
     "en-US": "Please check the label on the left...",
@@ -131,7 +230,18 @@
     "fr-FR": "Veuillez vérifier l'étiquette à gauche...",
     "ko-KR": "왼쪽 라벨을 확인해주세요.",
     "$files": ["src/renderer/components/file-explorer/DimensionFileListPanel.tsx(21291-21306)"],
-    "$id": 4303
+    "$id": 4303,
+    "$reviewed": {
+      "ar-EG": "97a57d6c",
+      "de-DE": "b09affe5",
+      "en-US": "41e7aa2d",
+      "es-ES": "97422183",
+      "fr-FR": "b33c99c5",
+      "ja-JP": "130ca5c5",
+      "ko-KR": "6994ead5",
+      "pt-PT": "2645a28c",
+      "ru-RU": "264f2e62"
+    }
   },
   "全选": {
     "en-US": "Select All",
@@ -148,7 +258,18 @@
       "src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(46496-46502)",
       "src/renderer/components/file-explorer/RealDirectory.tsx(45076-45082)"
     ],
-    "$id": 3290
+    "$id": 3290,
+    "$reviewed": {
+      "ar-EG": "dc42087e",
+      "de-DE": "77d37d69",
+      "en-US": "86a599ef",
+      "es-ES": "4c6fdc4a",
+      "fr-FR": "06f2c1c0",
+      "ja-JP": "5ee70bf7",
+      "ko-KR": "0aa04a70",
+      "pt-PT": "3f15201e",
+      "ru-RU": "bdda7682"
+    }
   },
   "批量整理 ({count})": {
     "en-US": "Batch Organization ({count})",
@@ -161,7 +282,18 @@
     "fr-FR": "Tri par lots ({count})",
     "ko-KR": "일괄 정렬({count})",
     "$files": ["src/renderer/components/file-explorer/DimensionFileListPanel.tsx(25206-25224)"],
-    "$id": 9897
+    "$id": 9897,
+    "$reviewed": {
+      "ar-EG": "fcdcd0c8",
+      "de-DE": "6d9b8220",
+      "en-US": "cd6edd9a",
+      "es-ES": "4499e52a",
+      "fr-FR": "b4010198",
+      "ja-JP": "4e269b6a",
+      "ko-KR": "9e50f082",
+      "pt-PT": "d3e25523",
+      "ru-RU": "db8c989c"
+    }
   },
   "批量整理": {
     "en-US": "Batch Organization",
@@ -177,7 +309,18 @@
       "src/renderer/components/file-explorer/DimensionFileListPanel.tsx(25285-25293)",
       "src/renderer/components/file-explorer/DimensionFileListPanel.tsx(25791-25799)"
     ],
-    "$id": 9899
+    "$id": 9899,
+    "$reviewed": {
+      "ar-EG": "87a56056",
+      "de-DE": "ec3e340c",
+      "en-US": "670c1b3b",
+      "es-ES": "26c4be94",
+      "fr-FR": "4601061a",
+      "ja-JP": "ea03ce64",
+      "ko-KR": "4487a465",
+      "pt-PT": "2360f988",
+      "ru-RU": "647f0b85"
+    }
   },
   "已加载 {loaded} / 共 {total} 个文件": {
     "en-US": "Loaded {loaded} / Total {total} files",
@@ -190,7 +333,18 @@
     "fr-FR": "Fichiers {loaded} / Total {total} chargés",
     "ko-KR": "로드 된{loaded}/총{total}파일",
     "$files": ["src/renderer/components/file-explorer/DimensionFileListPanel.tsx(26378-26410)"],
-    "$id": 11640
+    "$id": 11640,
+    "$reviewed": {
+      "ar-EG": "d4a6d5bf",
+      "de-DE": "c2b17751",
+      "en-US": "a5190b40",
+      "es-ES": "e7162114",
+      "fr-FR": "0917fd7b",
+      "ja-JP": "02463986",
+      "ko-KR": "a26a308c",
+      "pt-PT": "fae4a33b",
+      "ru-RU": "86840c74"
+    }
   },
   "{count} 个文件": {
     "en-US": "{count} files",
@@ -206,7 +360,18 @@
       "src/renderer/components/file-explorer/DimensionFileListPanel.tsx(26546-26561)",
       "src/renderer/components/file-explorer/RealDirectory.tsx(53289-53304)"
     ],
-    "$id": 10333
+    "$id": 10333,
+    "$reviewed": {
+      "ar-EG": "2ee49b0a",
+      "de-DE": "2ed3a053",
+      "en-US": "a599273c",
+      "es-ES": "afd6184f",
+      "fr-FR": "ff73a59e",
+      "ja-JP": "b0062c7f",
+      "ko-KR": "84fdd80f",
+      "pt-PT": "1f1f3672",
+      "ru-RU": "35529882"
+    }
   },
   "第 {current} / {total} 页": {
     "en-US": "Page {current} / {total}",
@@ -217,14 +382,25 @@
     "ja-JP": "ページ{current}/{total}",
     "de-DE": "Seite {current} / {total}",
     "fr-FR": "Page {current} / {total}",
-    "ko-KR": "페이지__/__",
+    "ko-KR": "{current} / {total} 페이지",
     "$files": ["src/renderer/components/file-explorer/DimensionFileListPanel.tsx(26892-26919)"],
-    "$id": 11641
+    "$id": 11641,
+    "$reviewed": {
+      "ar-EG": "941b7d94",
+      "de-DE": "8d7f554e",
+      "en-US": "f6b4081b",
+      "es-ES": "37acd899",
+      "fr-FR": "f6b4081b",
+      "ja-JP": "5b834543",
+      "ko-KR": "98bac658",
+      "pt-PT": "37acd899",
+      "ru-RU": "81cd8856"
+    }
   },
   "已选中 {count} 个文件": {
     "en-US": "Selected {count} files",
     "es-ES": "{count} Archivos seleccionados",
-    "ar-EG": "الملفات المختارة {count} ",
+    "ar-EG": "الملفات المختارة {count}",
     "pt-PT": "Ficheiros {count} seleccionados",
     "ru-RU": "Выбранные {count} файлы",
     "ja-JP": "選択した{count}ファイル",
@@ -232,7 +408,18 @@
     "fr-FR": "Fichiers {count} sélectionnés",
     "ko-KR": "선택한{count}파일",
     "$files": ["src/renderer/components/file-explorer/DimensionFileListPanel.tsx(27531-27550)"],
-    "$id": 11642
+    "$id": 11642,
+    "$reviewed": {
+      "ar-EG": "f8a8f1ab",
+      "de-DE": "0c6f311c",
+      "en-US": "c97f7bca",
+      "es-ES": "5367df62",
+      "fr-FR": "d361dc52",
+      "ja-JP": "e41e7bbd",
+      "ko-KR": "89e08741",
+      "pt-PT": "79cf4b27",
+      "ru-RU": "90681541"
+    }
   },
   "加载中...": {
     "en-US": "Loading...",
@@ -245,7 +432,18 @@
     "fr-FR": "Chargement...",
     "ko-KR": "로드 중...",
     "$files": ["src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(14211-14221)"],
-    "$id": 33023
+    "$id": 33023,
+    "$reviewed": {
+      "ar-EG": "e0dd8d5e",
+      "de-DE": "f40f3bf2",
+      "en-US": "b04ba49f",
+      "es-ES": "c3ec5fdd",
+      "fr-FR": "a209b664",
+      "ja-JP": "b7ad5f70",
+      "ko-KR": "bf2f4994",
+      "pt-PT": "9e0a4030",
+      "ru-RU": "d5728167"
+    }
   },
   "层级深度": {
     "en-US": "Hierarchy depth",
@@ -258,7 +456,18 @@
     "fr-FR": "Profondeur de la hiérarchie",
     "ko-KR": "계층 구조 깊이",
     "$files": ["src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(45059-45067)"],
-    "$id": 20147
+    "$id": 20147,
+    "$reviewed": {
+      "ar-EG": "aac74a86",
+      "de-DE": "1b4cc580",
+      "en-US": "0fdac5f8",
+      "es-ES": "ec522267",
+      "fr-FR": "f28368ec",
+      "ja-JP": "24b8359d",
+      "ko-KR": "40fd7b46",
+      "pt-PT": "a62e6b14",
+      "ru-RU": "2cfc1221"
+    }
   },
   "拖动调整标签树显示深度 (2~10 级)": {
     "en-US": "Drag to adjust the display depth of the label tree (level 2~10)",
@@ -271,7 +480,18 @@
     "fr-FR": "Faites glisser pour ajuster la profondeur d'affichage de l'arborescence des étiquettes (niveau 2~10)",
     "ko-KR": "드래그하여 레이블 트리의 표시 깊이를 조정합니다(레벨 2~10).",
     "$files": ["src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(45767-45791)"],
-    "$id": 21228
+    "$id": 21228,
+    "$reviewed": {
+      "ar-EG": "e500d7da",
+      "de-DE": "dc61924c",
+      "en-US": "8aa82b76",
+      "es-ES": "ed077286",
+      "fr-FR": "b2c20eac",
+      "ja-JP": "37a8b564",
+      "ko-KR": "a6c59a17",
+      "pt-PT": "b04bdf39",
+      "ru-RU": "d19da5da"
+    }
   },
   "反选": {
     "en-US": "Counter-election",
@@ -284,7 +504,18 @@
     "fr-FR": "Contre-élection",
     "ko-KR": "역선거",
     "$files": ["src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(47028-47034)"],
-    "$id": 7517
+    "$id": 7517,
+    "$reviewed": {
+      "ar-EG": "6acd76d9",
+      "de-DE": "02cb369b",
+      "en-US": "b01c1014",
+      "es-ES": "1b99c9fb",
+      "fr-FR": "4e894e3c",
+      "ja-JP": "a509cceb",
+      "ko-KR": "bbaf3d7e",
+      "pt-PT": "92743eda",
+      "ru-RU": "0e86f86d"
+    }
   },
   "并集": {
     "en-US": "Union",
@@ -297,7 +528,18 @@
     "fr-FR": "Union",
     "ko-KR": "노동 조합",
     "$files": ["src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(47591-47597)"],
-    "$id": 7808
+    "$id": 7808,
+    "$reviewed": {
+      "ar-EG": "e7dfebb9",
+      "de-DE": "72d1bc17",
+      "en-US": "72d1bc17",
+      "es-ES": "f3c4eaf7",
+      "fr-FR": "72d1bc17",
+      "ja-JP": "673b4736",
+      "ko-KR": "c9e99ea4",
+      "pt-PT": "8d0757ca",
+      "ru-RU": "62b11be2"
+    }
   },
   "交集": {
     "en-US": "Intersection",
@@ -310,7 +552,18 @@
     "fr-FR": "Intersection",
     "ko-KR": "교차로",
     "$files": ["src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(48054-48060)"],
-    "$id": 7809
+    "$id": 7809,
+    "$reviewed": {
+      "ar-EG": "5793b931",
+      "de-DE": "fcab67ba",
+      "en-US": "d0f596ba",
+      "es-ES": "c8c96cfd",
+      "fr-FR": "d0f596ba",
+      "ja-JP": "d99b1bfe",
+      "ko-KR": "3e05f929",
+      "pt-PT": "8c269a4f",
+      "ru-RU": "cb6d210a"
+    }
   },
   "目录树": {
     "en-US": "Directory Tree",
@@ -323,7 +576,18 @@
     "fr-FR": "Arborescence",
     "ko-KR": "디렉터리 트리",
     "$files": ["src/renderer/components/file-explorer/DirectoryTree.tsx(6079-6086)"],
-    "$id": 3966
+    "$id": 3966,
+    "$reviewed": {
+      "ar-EG": "30442490",
+      "de-DE": "4fd8c4d0",
+      "en-US": "87472f77",
+      "es-ES": "20ae7984",
+      "fr-FR": "cf5cdda0",
+      "ja-JP": "b9c16c65",
+      "ko-KR": "715e08b9",
+      "pt-PT": "edfbd132",
+      "ru-RU": "a543ee63"
+    }
   },
   "没有找到文件或目录": {
     "en-US": "No files or directories found",
@@ -336,7 +600,18 @@
     "fr-FR": "Aucun fichier ou répertoire trouvé",
     "ko-KR": "파일 또는 디렉터리를 찾을 수 없음",
     "$files": ["src/renderer/components/file-explorer/DirectoryTree.tsx(6694-6707)"],
-    "$id": 3967
+    "$id": 3967,
+    "$reviewed": {
+      "ar-EG": "98ce0637",
+      "de-DE": "ecbfff09",
+      "en-US": "98be20a3",
+      "es-ES": "af261582",
+      "fr-FR": "b7580dc5",
+      "ja-JP": "a08e8620",
+      "ko-KR": "7cfbfd15",
+      "pt-PT": "46719f76",
+      "ru-RU": "97c2dcb6"
+    }
   },
   "文本文件": {
     "en-US": "Text file",
@@ -349,7 +624,18 @@
     "fr-FR": "Fichier texte",
     "ko-KR": "텍스트 파일",
     "$files": ["src/renderer/components/file-explorer/FileItem.tsx(3016-3024)"],
-    "$id": 4022
+    "$id": 4022,
+    "$reviewed": {
+      "ar-EG": "9282f6f9",
+      "de-DE": "7704451c",
+      "en-US": "ee3d21a8",
+      "es-ES": "35ec4614",
+      "fr-FR": "ee55d72a",
+      "ja-JP": "50422e4e",
+      "ko-KR": "4e7e3c05",
+      "pt-PT": "73be149f",
+      "ru-RU": "6e4a3290"
+    }
   },
   "Markdown文档": {
     "en-US": "Markdown document",
@@ -362,12 +648,23 @@
     "fr-FR": "Document Markdown",
     "ko-KR": "Markdown 문서",
     "$files": ["src/renderer/components/file-explorer/FileItem.tsx(3035-3049)"],
-    "$id": 4023
+    "$id": 4023,
+    "$reviewed": {
+      "ar-EG": "43c6bd8c",
+      "de-DE": "13596e32",
+      "en-US": "e2f47ef5",
+      "es-ES": "432fdd0a",
+      "fr-FR": "72a59080",
+      "ja-JP": "b1c2bbe1",
+      "ko-KR": "0e540f82",
+      "pt-PT": "432fdd0a",
+      "ru-RU": "761581a8"
+    }
   },
   "PDF文档": {
     "en-US": "PDF document",
     "es-ES": "Documento PDF",
-    "ar-EG": "مستند PDF\r",
+    "ar-EG": "مستند PDF",
     "pt-PT": "Documento PDF",
     "ru-RU": "PDF-документ",
     "ja-JP": "PDFドキュメント",
@@ -375,12 +672,23 @@
     "fr-FR": "Document PDF",
     "ko-KR": "PDF 문서",
     "$files": ["src/renderer/components/file-explorer/FileItem.tsx(3061-3070)"],
-    "$id": 4024
+    "$id": 4024,
+    "$reviewed": {
+      "ar-EG": "93e24969",
+      "de-DE": "b201362d",
+      "en-US": "f8e51446",
+      "es-ES": "15fb9d9c",
+      "fr-FR": "0a839b57",
+      "ja-JP": "af5223ea",
+      "ko-KR": "ef9fa200",
+      "pt-PT": "15fb9d9c",
+      "ru-RU": "04714a1c"
+    }
   },
   "Word文档": {
     "en-US": "Word document",
     "es-ES": "Documento Word",
-    "ar-EG": "مستند Word\r",
+    "ar-EG": "مستند Word",
     "pt-PT": "Documento Word",
     "ru-RU": "Word-документ",
     "ja-JP": "Wordドキュメント",
@@ -391,12 +699,23 @@
       "src/renderer/components/file-explorer/FileItem.tsx(3082-3092)",
       "src/renderer/components/file-explorer/FileItem.tsx(3105-3115)"
     ],
-    "$id": 4025
+    "$id": 4025,
+    "$reviewed": {
+      "ar-EG": "af61a0f8",
+      "de-DE": "de8c7e1c",
+      "en-US": "f593629d",
+      "es-ES": "720598fd",
+      "fr-FR": "b91177a9",
+      "ja-JP": "f7956031",
+      "ko-KR": "650f44e6",
+      "pt-PT": "720598fd",
+      "ru-RU": "168fac88"
+    }
   },
   "Excel表格": {
     "en-US": "Excel spreadsheet",
     "es-ES": "Hoja de cálculo Excel",
-    "ar-EG": "جدول Excel\r",
+    "ar-EG": "جدول Excel",
     "pt-PT": "Folha de cálculo Excel",
     "ru-RU": "Excel-таблица",
     "ja-JP": "Excelテーブル",
@@ -407,12 +726,23 @@
       "src/renderer/components/file-explorer/FileItem.tsx(3127-3138)",
       "src/renderer/components/file-explorer/FileItem.tsx(3151-3162)"
     ],
-    "$id": 4026
+    "$id": 4026,
+    "$reviewed": {
+      "ar-EG": "e97127bb",
+      "de-DE": "af8dbc81",
+      "en-US": "7107fea2",
+      "es-ES": "710a5253",
+      "fr-FR": "a76b2bdd",
+      "ja-JP": "6a3aa376",
+      "ko-KR": "23c68095",
+      "pt-PT": "e0eb7d1a",
+      "ru-RU": "2ccb1920"
+    }
   },
   "JavaScript文件": {
     "en-US": "JavaScript file",
     "es-ES": "Archivo JavaScript",
-    "ar-EG": "ملف JavaScript\r",
+    "ar-EG": "ملف JavaScript",
     "pt-PT": "Ficheiro JavaScript",
     "ru-RU": "JavaScript-файл",
     "ja-JP": "JavaScriptファイル",
@@ -420,12 +750,23 @@
     "fr-FR": "Fichier JavaScript",
     "ko-KR": "JavaScript 파일",
     "$files": ["src/renderer/components/file-explorer/FileItem.tsx(3220-3236)"],
-    "$id": 4028
+    "$id": 4028,
+    "$reviewed": {
+      "ar-EG": "729a584e",
+      "de-DE": "58811c64",
+      "en-US": "67e6bfbc",
+      "es-ES": "b7b432bf",
+      "fr-FR": "009c54d8",
+      "ja-JP": "42a2fced",
+      "ko-KR": "5f2a0351",
+      "pt-PT": "306ad98f",
+      "ru-RU": "4f76a9c4"
+    }
   },
   "TypeScript文件": {
     "en-US": "TypeScript file",
     "es-ES": "Archivo TypeScript",
-    "ar-EG": "ملف TypeScript\r",
+    "ar-EG": "ملف TypeScript",
     "pt-PT": "Ficheiro TypeScript",
     "ru-RU": "TypeScript-файл",
     "ja-JP": "TypeScriptファイル",
@@ -433,12 +774,23 @@
     "fr-FR": "Fichier TypeScript",
     "ko-KR": "TypeScript 파일",
     "$files": ["src/renderer/components/file-explorer/FileItem.tsx(3247-3263)"],
-    "$id": 4029
+    "$id": 4029,
+    "$reviewed": {
+      "ar-EG": "95802876",
+      "de-DE": "a49e65f6",
+      "en-US": "c7296ca3",
+      "es-ES": "518f8656",
+      "fr-FR": "5c026974",
+      "ja-JP": "7096b6e5",
+      "ko-KR": "e537cb69",
+      "pt-PT": "a36c0c5a",
+      "ru-RU": "c3f70394"
+    }
   },
   "React组件": {
     "en-US": "React component",
     "es-ES": "Componente React",
-    "ar-EG": "مكوّن React\r",
+    "ar-EG": "مكوّن React",
     "pt-PT": "Componente React",
     "ru-RU": "React-компонент",
     "ja-JP": "Reactコンポーネント",
@@ -449,12 +801,23 @@
       "src/renderer/components/file-explorer/FileItem.tsx(3275-3286)",
       "src/renderer/components/file-explorer/FileItem.tsx(3298-3309)"
     ],
-    "$id": 4030
+    "$id": 4030,
+    "$reviewed": {
+      "ar-EG": "c681cf02",
+      "de-DE": "9838088b",
+      "en-US": "69b3cc98",
+      "es-ES": "be0cc3ed",
+      "fr-FR": "b10e52ee",
+      "ja-JP": "883bf240",
+      "ko-KR": "3da87ad7",
+      "pt-PT": "be0cc3ed",
+      "ru-RU": "98da5714"
+    }
   },
   "HTML文件": {
     "en-US": "HTML file",
     "es-ES": "Archivo HTML",
-    "ar-EG": "ملف HTML\r",
+    "ar-EG": "ملف HTML",
     "pt-PT": "Ficheiro HTML",
     "ru-RU": "HTML-файл",
     "ja-JP": "HTMLファイル",
@@ -462,12 +825,23 @@
     "fr-FR": "Fichier HTML",
     "ko-KR": "HTML 파일",
     "$files": ["src/renderer/components/file-explorer/FileItem.tsx(3322-3332)"],
-    "$id": 4031
+    "$id": 4031,
+    "$reviewed": {
+      "ar-EG": "2f3b2599",
+      "de-DE": "62345301",
+      "en-US": "1eb94426",
+      "es-ES": "11ecca13",
+      "fr-FR": "1217f466",
+      "ja-JP": "c1051ed0",
+      "ko-KR": "726148f4",
+      "pt-PT": "e3896c74",
+      "ru-RU": "1cecb096"
+    }
   },
   "CSS样式表": {
     "en-US": "CSS stylesheet",
     "es-ES": "Hoja de estilos CSS",
-    "ar-EG": "ورقة أنماط CSS\r",
+    "ar-EG": "ورقة أنماط CSS",
     "pt-PT": "Folha de estilo CSS",
     "ru-RU": "CSS-файл",
     "ja-JP": "CSSスタイルシート",
@@ -475,12 +849,23 @@
     "fr-FR": "Feuille de style CSS",
     "ko-KR": "CSS 스타일 시트",
     "$files": ["src/renderer/components/file-explorer/FileItem.tsx(3344-3354)"],
-    "$id": 4032
+    "$id": 4032,
+    "$reviewed": {
+      "ar-EG": "277259b3",
+      "de-DE": "8eb052d9",
+      "en-US": "593542fe",
+      "es-ES": "4ea334d3",
+      "fr-FR": "179c4f19",
+      "ja-JP": "f865d536",
+      "ko-KR": "ec443177",
+      "pt-PT": "82973b99",
+      "ru-RU": "a64f1884"
+    }
   },
   "JPEG图片": {
     "en-US": "JPEG image",
     "es-ES": "Imagen JPEG",
-    "ar-EG": "صورة JPEG\r",
+    "ar-EG": "صورة JPEG",
     "pt-PT": "Imagem JPEG",
     "ru-RU": "JPEG-изображение",
     "ja-JP": "JPEG画像",
@@ -488,12 +873,23 @@
     "fr-FR": "Image JPEG",
     "ko-KR": "JPEG 이미지",
     "$files": ["src/renderer/components/file-explorer/FileItem.tsx(3366-3376)"],
-    "$id": 4033
+    "$id": 4033,
+    "$reviewed": {
+      "ar-EG": "963cc776",
+      "de-DE": "e919dd75",
+      "en-US": "6876b7ff",
+      "es-ES": "3e622b5a",
+      "fr-FR": "e4a4c556",
+      "ja-JP": "02f77137",
+      "ko-KR": "8df0abba",
+      "pt-PT": "1e03aa2c",
+      "ru-RU": "55155d32"
+    }
   },
   "PNG图片": {
     "en-US": "PNG image",
     "es-ES": "Imagen PNG",
-    "ar-EG": "صورة PNG\r",
+    "ar-EG": "صورة PNG",
     "pt-PT": "Imagem PNG",
     "ru-RU": "PNG-изображение",
     "ja-JP": "PNG画像",
@@ -501,12 +897,23 @@
     "fr-FR": "Image PNG",
     "ko-KR": "PNG 이미지",
     "$files": ["src/renderer/components/file-explorer/FileItem.tsx(3388-3397)"],
-    "$id": 4034
+    "$id": 4034,
+    "$reviewed": {
+      "ar-EG": "43e56607",
+      "de-DE": "1878f86e",
+      "en-US": "6715d4b8",
+      "es-ES": "e862298e",
+      "fr-FR": "a05328a6",
+      "ja-JP": "ebbea317",
+      "ko-KR": "b66af5cc",
+      "pt-PT": "27f4c956",
+      "ru-RU": "18a892cc"
+    }
   },
   "GIF图片": {
     "en-US": "GIF image",
     "es-ES": "Imagen GIF",
-    "ar-EG": "صورة GIF\r",
+    "ar-EG": "صورة GIF",
     "pt-PT": "Imagem GIF",
     "ru-RU": "GIF-изображение",
     "ja-JP": "GIF画像",
@@ -514,12 +921,23 @@
     "fr-FR": "Image GIF",
     "ko-KR": "GIF 이미지",
     "$files": ["src/renderer/components/file-explorer/FileItem.tsx(3409-3418)"],
-    "$id": 4035
+    "$id": 4035,
+    "$reviewed": {
+      "ar-EG": "d6227103",
+      "de-DE": "5e48874c",
+      "en-US": "d092a779",
+      "es-ES": "09cd37f3",
+      "fr-FR": "e2ad0599",
+      "ja-JP": "222509a1",
+      "ko-KR": "84f0df1f",
+      "pt-PT": "f482e3dc",
+      "ru-RU": "4ddffec6"
+    }
   },
   "MP3音频": {
     "en-US": "MP3 audio",
     "es-ES": "Audio MP3",
-    "ar-EG": "صوت MP3\r",
+    "ar-EG": "صوت MP3",
     "pt-PT": "Áudio MP3",
     "ru-RU": "MP3-аудио",
     "ja-JP": "MP3音声",
@@ -527,12 +945,23 @@
     "fr-FR": "Audio MP3",
     "ko-KR": "MP3 오디오",
     "$files": ["src/renderer/components/file-explorer/FileItem.tsx(3430-3439)"],
-    "$id": 4036
+    "$id": 4036,
+    "$reviewed": {
+      "ar-EG": "aee93d36",
+      "de-DE": "e0a344c6",
+      "en-US": "d34f4fbf",
+      "es-ES": "80f1520d",
+      "fr-FR": "80f1520d",
+      "ja-JP": "324ef8cb",
+      "ko-KR": "08547f72",
+      "pt-PT": "8257b842",
+      "ru-RU": "c071f260"
+    }
   },
   "MP4视频": {
     "en-US": "MP4 video",
     "es-ES": "Video MP4",
-    "ar-EG": "فيديو MP4\r",
+    "ar-EG": "فيديو MP4",
     "pt-PT": "Vídeo MP4",
     "ru-RU": "MP4-видео",
     "ja-JP": "MP4動画",
@@ -540,12 +969,23 @@
     "fr-FR": "Vidéo MP4",
     "ko-KR": "MP4 비디오",
     "$files": ["src/renderer/components/file-explorer/FileItem.tsx(3451-3460)"],
-    "$id": 4037
+    "$id": 4037,
+    "$reviewed": {
+      "ar-EG": "1bce56b9",
+      "de-DE": "0e59e270",
+      "en-US": "7697531b",
+      "es-ES": "1275e211",
+      "fr-FR": "34d39f94",
+      "ja-JP": "6f9f944a",
+      "ko-KR": "98953666",
+      "pt-PT": "3bcb69d7",
+      "ru-RU": "9f2e4777"
+    }
   },
   "压缩文件": {
     "en-US": "Compressed file",
     "es-ES": "Archivo comprimido",
-    "ar-EG": "ملف مضغوط\r",
+    "ar-EG": "ملف مضغوط",
     "pt-PT": "Ficheiro compactado",
     "ru-RU": "Архивный файл",
     "ja-JP": "圧縮ファイル",
@@ -553,7 +993,18 @@
     "fr-FR": "Fichier compressé",
     "ko-KR": "압축 파일",
     "$files": ["src/renderer/components/file-explorer/FileItem.tsx(3472-3480)"],
-    "$id": 4038
+    "$id": 4038,
+    "$reviewed": {
+      "ar-EG": "1552b8e6",
+      "de-DE": "70c31279",
+      "en-US": "8c12cec4",
+      "es-ES": "558da223",
+      "fr-FR": "73184c2f",
+      "ja-JP": "fb6865c2",
+      "ko-KR": "6d63c4ff",
+      "pt-PT": "8bf35b8a",
+      "ru-RU": "94e3adcd"
+    }
   },
   "文件": {
     "en-US": "File",
@@ -566,12 +1017,23 @@
     "fr-FR": "Fichier",
     "ko-KR": "파일",
     "$files": ["src/renderer/components/file-explorer/FileItem.tsx(3538-3544)"],
-    "$id": 4016
+    "$id": 4016,
+    "$reviewed": {
+      "ar-EG": "1529edde",
+      "de-DE": "e9e7baf1",
+      "en-US": "2c3cafa4",
+      "es-ES": "6a2262aa",
+      "fr-FR": "f0fa5745",
+      "ja-JP": "6422db7e",
+      "ko-KR": "68b8eecb",
+      "pt-PT": "0835d9eb",
+      "ru-RU": "94b8df93"
+    }
   },
   "文件夹": {
     "en-US": "Folder",
     "es-ES": "Carpeta",
-    "ar-EG": "مجلد\r",
+    "ar-EG": "مجلد",
     "pt-PT": "Pasta",
     "ru-RU": "Папка",
     "ja-JP": "フォルダ",
@@ -579,7 +1041,18 @@
     "fr-FR": "Dossier",
     "ko-KR": "폴더",
     "$files": ["src/renderer/components/file-explorer/FileItem.tsx(5301-5308)"],
-    "$id": 4039
+    "$id": 4039,
+    "$reviewed": {
+      "ar-EG": "fa63513d",
+      "de-DE": "adfefd71",
+      "en-US": "30baa249",
+      "es-ES": "26085753",
+      "fr-FR": "8ed65788",
+      "ja-JP": "b589f17c",
+      "ko-KR": "aa8bd1a3",
+      "pt-PT": "ea67522e",
+      "ru-RU": "bc5431b5"
+    }
   },
   "原文件已在磁盘上丢失或被移动": {
     "en-US": "The original file has been lost or moved on the disk",
@@ -592,12 +1065,23 @@
     "fr-FR": "Le fichier original a été perdu ou déplacé sur le disque",
     "ko-KR": "원본 파일이 디스크에서 손실되거나 이동되었습니다",
     "$files": ["src/renderer/components/file-explorer/FileItem.tsx(6266-6284)"],
-    "$id": 7901
+    "$id": 7901,
+    "$reviewed": {
+      "ar-EG": "2dc18e8e",
+      "de-DE": "46f264b8",
+      "en-US": "4ddfe7b9",
+      "es-ES": "251e1b7f",
+      "fr-FR": "0a15e209",
+      "ja-JP": "705c3d36",
+      "ko-KR": "0652e86e",
+      "pt-PT": "e0374a26",
+      "ru-RU": "1c70e0d5"
+    }
   },
   "双击打开": {
     "en-US": "Double-click to open",
     "es-ES": "Doble clic para abrir",
-    "ar-EG": "انقر مرتين للفتح\r",
+    "ar-EG": "انقر مرتين للفتح",
     "pt-PT": "Clique duas vezes para abrir",
     "ru-RU": "Дважды щелкните, чтобы открыть",
     "ja-JP": "ダブルクリックで開く",
@@ -605,12 +1089,23 @@
     "fr-FR": "Double-cliquer pour ouvrir",
     "ko-KR": "더블 클릭하여 열기",
     "$files": ["src/renderer/components/file-explorer/FileItem.tsx(6288-6296)"],
-    "$id": 4040
+    "$id": 4040,
+    "$reviewed": {
+      "ar-EG": "51d2a682",
+      "de-DE": "6072faf5",
+      "en-US": "694ae2cd",
+      "es-ES": "6a57f644",
+      "fr-FR": "c21a7354",
+      "ja-JP": "a9c990f1",
+      "ko-KR": "0e4d9343",
+      "pt-PT": "7f83e59e",
+      "ru-RU": "f5ac750b"
+    }
   },
   "取消选择": {
     "en-US": "Deselect",
     "es-ES": "Cancelar selección",
-    "ar-EG": "إلغاء التحديد\r",
+    "ar-EG": "إلغاء التحديد",
     "pt-PT": "Cancelar seleção",
     "ru-RU": "Отменить выбор",
     "ja-JP": "選択を解除",
@@ -618,12 +1113,23 @@
     "fr-FR": "Désélectionner",
     "ko-KR": "선택 취소",
     "$files": ["src/renderer/components/file-explorer/FileItem.tsx(6588-6596)"],
-    "$id": 4041
+    "$id": 4041,
+    "$reviewed": {
+      "ar-EG": "41640caf",
+      "de-DE": "b69fd365",
+      "en-US": "04d948a3",
+      "es-ES": "cc1d7e0a",
+      "fr-FR": "bdc31a72",
+      "ja-JP": "f363afe0",
+      "ko-KR": "78857495",
+      "pt-PT": "44e8ae5b",
+      "ru-RU": "716e5371"
+    }
   },
   "选择此项": {
     "en-US": "Select this item",
     "es-ES": "Seleccionar este elemento",
-    "ar-EG": "تحديد هذا العنصر\r",
+    "ar-EG": "تحديد هذا العنصر",
     "pt-PT": "Selecionar este item",
     "ru-RU": "Выбрать данный элемент",
     "ja-JP": "この項目を選択",
@@ -631,7 +1137,18 @@
     "fr-FR": "Sélectionner cet élément",
     "ko-KR": "이 항목 선택",
     "$files": ["src/renderer/components/file-explorer/FileItem.tsx(6600-6608)"],
-    "$id": 4042
+    "$id": 4042,
+    "$reviewed": {
+      "ar-EG": "0480e9d5",
+      "de-DE": "6ee78df4",
+      "en-US": "0df3801b",
+      "es-ES": "1e429498",
+      "fr-FR": "939a4c86",
+      "ja-JP": "b71788b4",
+      "ko-KR": "e8610439",
+      "pt-PT": "5195c54c",
+      "ru-RU": "ed74b1d0"
+    }
   },
   "已丢失": {
     "en-US": "Lost",
@@ -644,12 +1161,23 @@
     "fr-FR": "Perdu",
     "ko-KR": "손실됨",
     "$files": ["src/renderer/components/file-explorer/FileItem.tsx(7143-7150)"],
-    "$id": 7902
+    "$id": 7902,
+    "$reviewed": {
+      "ar-EG": "c38d14ba",
+      "de-DE": "a51ac7e3",
+      "en-US": "75a7bf99",
+      "es-ES": "a03d1f68",
+      "fr-FR": "df4349f1",
+      "ja-JP": "5498c842",
+      "ko-KR": "c81cdca9",
+      "pt-PT": "1a6081c8",
+      "ru-RU": "2dd6770f"
+    }
   },
   "等待中": {
     "en-US": "Waiting",
     "es-ES": "Esperando",
-    "ar-EG": "في انتظار\r",
+    "ar-EG": "في انتظار",
     "pt-PT": "Aguardando",
     "ru-RU": "Ожидание",
     "ja-JP": "待機中",
@@ -660,15 +1188,26 @@
       "src/renderer/components/file-explorer/FileItem.tsx(7472-7479)",
       "src/renderer/components/file-explorer/FileItem.tsx(7941-7948)"
     ],
-    "$id": 4043
+    "$id": 4043,
+    "$reviewed": {
+      "ar-EG": "b700713d",
+      "de-DE": "447cfb15",
+      "en-US": "33d30632",
+      "es-ES": "e591873b",
+      "fr-FR": "5231158f",
+      "ja-JP": "55e95614",
+      "ko-KR": "ec425b26",
+      "pt-PT": "3aa040dc",
+      "ru-RU": "5813a9dd"
+    }
   },
   "分析中": {
     "en-US": "Analyzing",
     "es-ES": "Analizando",
-    "ar-EG": "جاري التحليل\r",
+    "ar-EG": "جاري التحليل",
     "pt-PT": "A analisar",
     "ru-RU": "Анализ",
-    "ja-JP": "分析中\r",
+    "ja-JP": "分析中",
     "de-DE": "Analysieren",
     "fr-FR": "En cours d'analyse",
     "ko-KR": "분석 중",
@@ -676,12 +1215,23 @@
       "src/renderer/components/file-explorer/FileItem.tsx(7562-7569)",
       "src/renderer/components/file-explorer/FileItem.tsx(8004-8011)"
     ],
-    "$id": 4044
+    "$id": 4044,
+    "$reviewed": {
+      "ar-EG": "0dc07db1",
+      "de-DE": "90b20375",
+      "en-US": "696002c4",
+      "es-ES": "260e251b",
+      "fr-FR": "8e644db4",
+      "ja-JP": "2c2a1493",
+      "ko-KR": "dbd274e0",
+      "pt-PT": "3fc4baae",
+      "ru-RU": "0267f32a"
+    }
   },
   "已完成": {
     "en-US": "Completed",
     "es-ES": "Completado",
-    "ar-EG": "مكتمل\r",
+    "ar-EG": "مكتمل",
     "pt-PT": "Concluído",
     "ru-RU": "Завершено",
     "ja-JP": "完了",
@@ -692,12 +1242,23 @@
       "src/renderer/components/file-explorer/FileItem.tsx(7656-7663)",
       "src/renderer/components/file-explorer/FileItem.tsx(8067-8074)"
     ],
-    "$id": 4045
+    "$id": 4045,
+    "$reviewed": {
+      "ar-EG": "bf5148ef",
+      "de-DE": "32b1b72c",
+      "en-US": "1798b3ba",
+      "es-ES": "76a3d55a",
+      "fr-FR": "3bc59720",
+      "ja-JP": "1cae18a9",
+      "ko-KR": "1f74613e",
+      "pt-PT": "dbeb4db1",
+      "ru-RU": "016bc923"
+    }
   },
   "失败": {
     "en-US": "Failed",
     "es-ES": "Fallido",
-    "ar-EG": "فشل\r",
+    "ar-EG": "فشل",
     "pt-PT": "Falhou",
     "ru-RU": "Сбой",
     "ja-JP": "失敗",
@@ -708,7 +1269,18 @@
       "src/renderer/components/file-explorer/FileItem.tsx(7693-7699)",
       "src/renderer/components/file-explorer/FileItem.tsx(8127-8133)"
     ],
-    "$id": 4046
+    "$id": 4046,
+    "$reviewed": {
+      "ar-EG": "9fa00bdb",
+      "de-DE": "f7b1b156",
+      "en-US": "09fef5d8",
+      "es-ES": "6502e41d",
+      "fr-FR": "0ff45fa6",
+      "ja-JP": "a1d77833",
+      "ko-KR": "732fe33a",
+      "pt-PT": "fb6ff55f",
+      "ru-RU": "cd43253e"
+    }
   },
   "readTextLimit 返回失败": {
     "en-US": "ReadTextLimit returns failure",
@@ -721,7 +1293,18 @@
     "fr-FR": "ReadTextLimit renvoie un échec",
     "ko-KR": "readTextLimit이 실패를 반환합니다.",
     "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(30928-30950)"],
-    "$id": 8149
+    "$id": 8149,
+    "$reviewed": {
+      "ar-EG": "786d23de",
+      "de-DE": "f1860750",
+      "en-US": "fd4ff70a",
+      "es-ES": "8b5a0660",
+      "fr-FR": "ef0c9476",
+      "ja-JP": "b17a8c5a",
+      "ko-KR": "ded60bd6",
+      "pt-PT": "d80f25a3",
+      "ru-RU": "a4bed82b"
+    }
   },
   "无法读取文件内容": {
     "en-US": "Unable to read file contents",
@@ -735,10 +1318,21 @@
     "ko-KR": "파일 내용을 읽을 수 없습니다.",
     "$files": [
       "src/renderer/components/file-explorer/FilePreview.tsx(31149-31161)",
-      "src/renderer/components/file-explorer/PreviewContent.tsx(3741-3753)",
-      "src/renderer/components/file-explorer/PreviewContent.tsx(10278-10290)"
+      "src/renderer/components/file-explorer/PreviewContent.tsx(10278-10290)",
+      "src/renderer/components/file-explorer/PreviewContent.tsx(3741-3753)"
     ],
-    "$id": 10247
+    "$id": 10247,
+    "$reviewed": {
+      "ar-EG": "e6cfce1a",
+      "de-DE": "05b2a633",
+      "en-US": "905ce356",
+      "es-ES": "bb489611",
+      "fr-FR": "1e0a9765",
+      "ja-JP": "007baeda",
+      "ko-KR": "b621d5c4",
+      "pt-PT": "bc9a65cb",
+      "ru-RU": "5fc715e5"
+    }
   },
   "未检测到支持精准定位的外部应用，已按默认方式打开": {
     "en-US": "No external application that supports precise positioning has been detected, and it has been opened in the default way",
@@ -754,7 +1348,18 @@
       "src/renderer/components/file-explorer/FilePreview.tsx(31870-31898)",
       "src/renderer/components/file-explorer/PreviewToolbar.tsx(3520-3548)"
     ],
-    "$id": 21924
+    "$id": 21924,
+    "$reviewed": {
+      "ar-EG": "60fecb1e",
+      "de-DE": "6bf5a7c8",
+      "en-US": "645c66a1",
+      "es-ES": "ac19a51e",
+      "fr-FR": "566ec259",
+      "ja-JP": "a20c7b68",
+      "ko-KR": "268824af",
+      "pt-PT": "02dd4384",
+      "ru-RU": "9df0df6a"
+    }
   },
   "打开文件失败": {
     "en-US": "Failed to open file",
@@ -770,7 +1375,18 @@
       "src/renderer/components/file-explorer/FilePreview.tsx(32016-32026)",
       "src/renderer/components/file-explorer/PreviewToolbar.tsx(3769-3779)"
     ],
-    "$id": 21925
+    "$id": 21925,
+    "$reviewed": {
+      "ar-EG": "46c51b6a",
+      "de-DE": "a00c0598",
+      "en-US": "bcc8d866",
+      "es-ES": "03ce783e",
+      "fr-FR": "f171f7e6",
+      "ja-JP": "fbb96994",
+      "ko-KR": "f6149708",
+      "pt-PT": "6c044b68",
+      "ru-RU": "651ac1a1"
+    }
   },
   "当前文件类型（.{ext}）暂不支持预览": {
     "en-US": "The current file type (.{ext}) does not currently support preview",
@@ -783,7 +1399,18 @@
     "fr-FR": "Le type de fichier actuel (.{ext}) ne prend actuellement pas en charge l'aperçu",
     "ko-KR": "현재 파일 형식(.{ext})은 현재 미리보기를 지원하지 않습니다.",
     "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(36451-36475)"],
-    "$id": 10248
+    "$id": 10248,
+    "$reviewed": {
+      "ar-EG": "25b167b7",
+      "de-DE": "6e179386",
+      "en-US": "7da04cfd",
+      "es-ES": "45a87ce2",
+      "fr-FR": "da4a7a80",
+      "ja-JP": "0427e677",
+      "ko-KR": "10d943fc",
+      "pt-PT": "76e220f9",
+      "ru-RU": "53a35077"
+    }
   },
   "该格式暂无内置预览插件，我们将持续拓展支持的类型。建议您使用外部默认关联程序打开查看。": {
     "en-US": "There is currently no built-in preview plug-in for this format, and we will continue to expand the supported types. It is recommended that you use an external default associated program to open and view.",
@@ -796,7 +1423,18 @@
     "fr-FR": "Il n'existe actuellement aucun plug-in de prévisualisation intégré pour ce format et nous continuerons à étendre les types pris en charge. Il est recommandé d'utiliser un programme externe associé par défaut pour ouvrir et afficher.",
     "ko-KR": "현재 이 형식에 대한 미리 보기 플러그인이 내장되어 있지 않으며 지원되는 유형을 계속 확장할 예정입니다. 외부 기본 관련 프로그램을 이용하여 열어서 보실 것을 권장합니다.",
     "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(36515-36571)"],
-    "$id": 10249
+    "$id": 10249,
+    "$reviewed": {
+      "ar-EG": "1571aceb",
+      "de-DE": "ab0749e7",
+      "en-US": "406484b2",
+      "es-ES": "a2e0c3bf",
+      "fr-FR": "0836c31b",
+      "ja-JP": "b4e7f160",
+      "ko-KR": "8d456439",
+      "pt-PT": "46d4dc31",
+      "ru-RU": "afbf8d90"
+    }
   },
   "用系统默认程序打开": {
     "en-US": "Open with system default program",
@@ -809,7 +1447,18 @@
     "fr-FR": "Ouvrir avec le programme par défaut du système",
     "ko-KR": "시스템 기본 프로그램으로 열기",
     "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(36865-36878)"],
-    "$id": 10250
+    "$id": 10250,
+    "$reviewed": {
+      "ar-EG": "e86a910f",
+      "de-DE": "ceae769a",
+      "en-US": "5d16d131",
+      "es-ES": "d0b14e7a",
+      "fr-FR": "869bf844",
+      "ja-JP": "b6840f86",
+      "ko-KR": "de3bdf90",
+      "pt-PT": "cf12001b",
+      "ru-RU": "a3eb2e6e"
+    }
   },
   "在文件夹中定位": {
     "en-US": "Locate in folder",
@@ -822,7 +1471,18 @@
     "fr-FR": "Localiser dans le dossier",
     "ko-KR": "폴더에서 찾기",
     "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(37080-37091)"],
-    "$id": 10251
+    "$id": 10251,
+    "$reviewed": {
+      "ar-EG": "f8c3a90b",
+      "de-DE": "7989a6eb",
+      "en-US": "71af3dc1",
+      "es-ES": "ee73ba4f",
+      "fr-FR": "a9ce4fc8",
+      "ja-JP": "ded73e8c",
+      "ko-KR": "2b999a7c",
+      "pt-PT": "558ad042",
+      "ru-RU": "6b3be1d6"
+    }
   },
   "多模态描述": {
     "en-US": "Multimodal description",
@@ -841,7 +1501,18 @@
       "src/renderer/components/file-explorer/PreviewContent.tsx(5764-5773)",
       "src/renderer/components/file-explorer/PreviewContent.tsx(8774-8783)"
     ],
-    "$id": 11420
+    "$id": 11420,
+    "$reviewed": {
+      "ar-EG": "a2200500",
+      "de-DE": "a211350f",
+      "en-US": "7dc67f57",
+      "es-ES": "eba0af58",
+      "fr-FR": "b030ba29",
+      "ja-JP": "3f3e3021",
+      "ko-KR": "e75fa3ae",
+      "pt-PT": "d1881fd0",
+      "ru-RU": "ba61fd09"
+    }
   },
   "无法在应用内播放此文件，可尝试在外部播放器中打开查看。": {
     "en-US": "This file cannot be played within the app. Try opening it in an external player to view it.",
@@ -854,7 +1525,18 @@
     "fr-FR": "Impossible de lire ce fichier dans l'application. Essayez de l'ouvrir dans un lecteur externe pour le visionner.",
     "ko-KR": "이 파일을 앱 내에서 재생할 수 없습니다. 외부 플레이어에서 열어 확인해 보세요.",
     "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(44662-44693)"],
-    "$id": 38916
+    "$id": 38916,
+    "$reviewed": {
+      "ar-EG": "428541f6",
+      "de-DE": "05fd434e",
+      "en-US": "fadd4d10",
+      "es-ES": "3e1bd981",
+      "fr-FR": "c2219746",
+      "ja-JP": "1ce3d57c",
+      "ko-KR": "28f86e50",
+      "pt-PT": "5645c053",
+      "ru-RU": "3640b005"
+    }
   },
   "在外部播放器播放此片段": {
     "en-US": "Play this clip in an external player",
@@ -867,7 +1549,18 @@
     "fr-FR": "Lire ce clip dans un lecteur externe",
     "ko-KR": "외부 플레이어에서 이 클립 재생",
     "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(45024-45039)"],
-    "$id": 38917
+    "$id": 38917,
+    "$reviewed": {
+      "ar-EG": "51b1a651",
+      "de-DE": "3889aae2",
+      "en-US": "fe94d0a7",
+      "es-ES": "0e74a802",
+      "fr-FR": "7151c34c",
+      "ja-JP": "1a320d6f",
+      "ko-KR": "546b7d36",
+      "pt-PT": "a99fdf93",
+      "ru-RU": "90f28e8e"
+    }
   },
   "您的浏览器不支持视频播放": {
     "en-US": "Your browser does not support video playback",
@@ -883,7 +1576,18 @@
       "src/renderer/components/file-explorer/FilePreview.tsx(47410-47426)",
       "src/renderer/components/file-explorer/FilePreview.tsx(50492-50508)"
     ],
-    "$id": 10252
+    "$id": 10252,
+    "$reviewed": {
+      "ar-EG": "fc85f246",
+      "de-DE": "9f1010da",
+      "en-US": "092da8cd",
+      "es-ES": "bc7e2989",
+      "fr-FR": "558cfc5b",
+      "ja-JP": "84e8de6f",
+      "ko-KR": "92273ca3",
+      "pt-PT": "eec0de39",
+      "ru-RU": "30fb7b74"
+    }
   },
   "已定位至匹配片段": {
     "en-US": "Located the matched clip",
@@ -896,7 +1600,18 @@
     "fr-FR": "Segment correspondante détectée",
     "ko-KR": "일치하는 필드로 이동",
     "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(51080-51092)"],
-    "$id": 20513
+    "$id": 20513,
+    "$reviewed": {
+      "ar-EG": "bd4ada32",
+      "de-DE": "8d86240e",
+      "en-US": "99fad3fa",
+      "es-ES": "c3cceac7",
+      "fr-FR": "cb6a177f",
+      "ja-JP": "95f9ccda",
+      "ko-KR": "08fe353a",
+      "pt-PT": "308338a5",
+      "ru-RU": "a5dee659"
+    }
   },
   "重新播放片段": {
     "en-US": "Replay clip",
@@ -909,7 +1624,18 @@
     "fr-FR": "Rejouer le fragment",
     "ko-KR": "필드 재재생",
     "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(51910-51920)"],
-    "$id": 20514
+    "$id": 20514,
+    "$reviewed": {
+      "ar-EG": "0f765506",
+      "de-DE": "80848cd8",
+      "en-US": "573ed614",
+      "es-ES": "5584c73c",
+      "fr-FR": "d729a70d",
+      "ja-JP": "2c1a9493",
+      "ko-KR": "83ff3aa5",
+      "pt-PT": "3d905e13",
+      "ru-RU": "ea330d2e"
+    }
   },
   "您的浏览器不支持音频播放": {
     "en-US": "Your browser does not support audio playback",
@@ -922,7 +1648,18 @@
     "fr-FR": "Votre navigateur ne prend pas en charge la lecture audio",
     "ko-KR": "귀하의 브라우저는 오디오 재생을 지원하지 않습니다",
     "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(55140-55156)"],
-    "$id": 10253
+    "$id": 10253,
+    "$reviewed": {
+      "ar-EG": "bf3ca860",
+      "de-DE": "9d948307",
+      "en-US": "59e46784",
+      "es-ES": "3b26f6f7",
+      "fr-FR": "7c09ce26",
+      "ja-JP": "32a5552b",
+      "ko-KR": "cd807011",
+      "pt-PT": "be413321",
+      "ru-RU": "440d60a8"
+    }
   },
   "当前文本文件体积较大（{size}），为保证流畅度系统已截断展示前 100,000 字。": {
     "en-US": "The current text file is large ({size}), and the system has truncated the first 100,000 words for display to ensure smoothness.",
@@ -935,7 +1672,18 @@
     "fr-FR": "Le fichier texte actuel est volumineux ({size}) et le système a tronqué les 100 000 premiers mots pour assurer la fluidité de l'affichage.",
     "ko-KR": "현재 텍스트 파일은 크기가 크며({size}) 시스템은 원활한 표시를 위해 처음 100,000단어를 잘랐습니다.",
     "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(56710-56781)"],
-    "$id": 10306
+    "$id": 10306,
+    "$reviewed": {
+      "ar-EG": "25b9549f",
+      "de-DE": "3ecbbf3f",
+      "en-US": "18f38d36",
+      "es-ES": "2336a43e",
+      "fr-FR": "675b97dc",
+      "ja-JP": "c9316733",
+      "ko-KR": "955c4aae",
+      "pt-PT": "123f0de0",
+      "ru-RU": "f4d12ca5"
+    }
   },
   "打开完整文件": {
     "en-US": "Open full file",
@@ -948,7 +1696,18 @@
     "fr-FR": "Ouvrir le dossier complet",
     "ko-KR": "전체 파일 열기",
     "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(57208-57218)"],
-    "$id": 10307
+    "$id": 10307,
+    "$reviewed": {
+      "ar-EG": "b91b2ffc",
+      "de-DE": "7dcb25b6",
+      "en-US": "53755620",
+      "es-ES": "2d364114",
+      "fr-FR": "0e15715a",
+      "ja-JP": "3df2fa68",
+      "ko-KR": "38ce01eb",
+      "pt-PT": "40061880",
+      "ru-RU": "8332798b"
+    }
   },
   "ESC 关闭": {
     "en-US": "ESC close",
@@ -961,7 +1720,18 @@
     "fr-FR": "ESC fermer",
     "ko-KR": "ESC 닫기",
     "$files": ["src/renderer/components/file-explorer/FilePreviewPanel.tsx(5509-5519)"],
-    "$id": 10254
+    "$id": 10254,
+    "$reviewed": {
+      "ar-EG": "73d0bf85",
+      "de-DE": "825fb647",
+      "en-US": "4dadf48b",
+      "es-ES": "e312615a",
+      "fr-FR": "a1464674",
+      "ja-JP": "bf0b467a",
+      "ko-KR": "114d2cea",
+      "pt-PT": "d56148f4",
+      "ru-RU": "fb4199fd"
+    }
   },
   "请选择文件进行预览": {
     "en-US": "Please select a file to preview",
@@ -974,7 +1744,18 @@
     "fr-FR": "Veuillez sélectionner un fichier à prévisualiser",
     "ko-KR": "미리 볼 파일을 선택하세요.",
     "$files": ["src/renderer/components/file-explorer/FilePreviewPanel.tsx(6512-6525)"],
-    "$id": 10255
+    "$id": 10255,
+    "$reviewed": {
+      "ar-EG": "c7f5b820",
+      "de-DE": "b7e88a27",
+      "en-US": "ba78232a",
+      "es-ES": "9b23c6bf",
+      "fr-FR": "1f8870ea",
+      "ja-JP": "fab59249",
+      "ko-KR": "01994b07",
+      "pt-PT": "f1d0481f",
+      "ru-RU": "6a01da82"
+    }
   },
   "双击文件即可预览": {
     "en-US": "Double-click the file to preview",
@@ -987,7 +1768,18 @@
     "fr-FR": "Double-cliquez sur le fichier pour prévisualiser",
     "ko-KR": "미리 보려면 파일을 두 번 클릭하세요.",
     "$files": ["src/renderer/components/file-explorer/FilePreviewPanel.tsx(6551-6563)"],
-    "$id": 10256
+    "$id": 10256,
+    "$reviewed": {
+      "ar-EG": "e8d79352",
+      "de-DE": "ec44b7da",
+      "en-US": "c4286d3a",
+      "es-ES": "8b45587f",
+      "fr-FR": "57c9e19e",
+      "ja-JP": "497142eb",
+      "ko-KR": "a16dd4f9",
+      "pt-PT": "f9c51b70",
+      "ru-RU": "edd30f4b"
+    }
   },
   "文本朗读": {
     "en-US": "Text read aloud",
@@ -1000,7 +1792,18 @@
     "fr-FR": "Texte lu à haute voix",
     "ko-KR": "소리내어 읽은 텍스트",
     "$files": ["src/renderer/components/file-explorer/GlobalTTSPlaybackBar.tsx(1951-1959)"],
-    "$id": 22301
+    "$id": 22301,
+    "$reviewed": {
+      "ar-EG": "65e5076e",
+      "de-DE": "b85d7997",
+      "en-US": "7ab5a21f",
+      "es-ES": "e281dad2",
+      "fr-FR": "f91ed692",
+      "ja-JP": "a9086766",
+      "ko-KR": "b1f904bd",
+      "pt-PT": "3f62b0a8",
+      "ru-RU": "9406b75f"
+    }
   },
   "正在朗读": {
     "en-US": "Reading aloud",
@@ -1013,7 +1816,18 @@
     "fr-FR": "Lire à haute voix",
     "ko-KR": "큰 소리로 읽기",
     "$files": ["src/renderer/components/file-explorer/GlobalTTSPlaybackBar.tsx(3445-3453)"],
-    "$id": 22302
+    "$id": 22302,
+    "$reviewed": {
+      "ar-EG": "d3c7ee42",
+      "de-DE": "056f84e9",
+      "en-US": "eafb5561",
+      "es-ES": "1d29e183",
+      "fr-FR": "ed3dfcd9",
+      "ja-JP": "034adcc8",
+      "ko-KR": "148639e8",
+      "pt-PT": "0ef63d70",
+      "ru-RU": "72bf35e0"
+    }
   },
   "朗读已暂停": {
     "en-US": "Read aloud paused",
@@ -1026,7 +1840,18 @@
     "fr-FR": "Lecture à voix haute en pause",
     "ko-KR": "소리내어 읽기가 일시중지되었습니다.",
     "$files": ["src/renderer/components/file-explorer/GlobalTTSPlaybackBar.tsx(3468-3477)"],
-    "$id": 22303
+    "$id": 22303,
+    "$reviewed": {
+      "ar-EG": "0a539af5",
+      "de-DE": "4d1df3dc",
+      "en-US": "04489981",
+      "es-ES": "d9a311cf",
+      "fr-FR": "44c66fcc",
+      "ja-JP": "0d9f9133",
+      "ko-KR": "0279153b",
+      "pt-PT": "201b4413",
+      "ru-RU": "db355296"
+    }
   },
   "正在加载语音": {
     "en-US": "Loading voices",
@@ -1039,7 +1864,18 @@
     "fr-FR": "Chargement des voix",
     "ko-KR": "음성 로드 중",
     "$files": ["src/renderer/components/file-explorer/GlobalTTSPlaybackBar.tsx(3481-3491)"],
-    "$id": 22304
+    "$id": 22304,
+    "$reviewed": {
+      "ar-EG": "70151120",
+      "de-DE": "f4cdad09",
+      "en-US": "73bca6d8",
+      "es-ES": "db10199b",
+      "fr-FR": "357c8651",
+      "ja-JP": "39bb947f",
+      "ko-KR": "1207db89",
+      "pt-PT": "7a2cbe8a",
+      "ru-RU": "a2d6169c"
+    }
   },
   "文件名": {
     "en-US": "Filename",
@@ -1052,7 +1888,18 @@
     "fr-FR": "Nom du fichier",
     "ko-KR": "파일명",
     "$files": ["src/renderer/components/file-explorer/GlobalTTSPlaybackBar.tsx(4821-4828)"],
-    "$id": 22305
+    "$id": 22305,
+    "$reviewed": {
+      "ar-EG": "1a2b479a",
+      "de-DE": "39dc7732",
+      "en-US": "a3cbb98d",
+      "es-ES": "9d77094f",
+      "fr-FR": "59a57b9c",
+      "ja-JP": "cabf58b2",
+      "ko-KR": "c8071098",
+      "pt-PT": "c41f4f31",
+      "ru-RU": "1e5ae16f"
+    }
   },
   "路径": {
     "en-US": "Path",
@@ -1065,7 +1912,18 @@
     "fr-FR": "Chemin",
     "ko-KR": "길",
     "$files": ["src/renderer/components/file-explorer/GlobalTTSPlaybackBar.tsx(5080-5086)"],
-    "$id": 22306
+    "$id": 22306,
+    "$reviewed": {
+      "ar-EG": "c9bb0e1e",
+      "de-DE": "d5c00e9a",
+      "en-US": "519e3913",
+      "es-ES": "027bca2c",
+      "fr-FR": "292b645c",
+      "ja-JP": "3b144020",
+      "ko-KR": "c4d9a41d",
+      "pt-PT": "05bdb2d6",
+      "ru-RU": "55a097df"
+    }
   },
   "拖动切换朗读片段": {
     "en-US": "Drag to switch the reading clip",
@@ -1078,7 +1936,18 @@
     "fr-FR": "Faites glisser pour changer le clip de lecture",
     "ko-KR": "드래그하여 읽기 클립 전환",
     "$files": ["src/renderer/components/file-explorer/GlobalTTSPlaybackBar.tsx(6974-6986)"],
-    "$id": 22307
+    "$id": 22307,
+    "$reviewed": {
+      "ar-EG": "4847c3eb",
+      "de-DE": "76b6e7a5",
+      "en-US": "641a1200",
+      "es-ES": "58f4e0b2",
+      "fr-FR": "cc7cf3e3",
+      "ja-JP": "467305cb",
+      "ko-KR": "10620985",
+      "pt-PT": "2ba3c201",
+      "ru-RU": "fe445b21"
+    }
   },
   "片段": {
     "en-US": "Fragment",
@@ -1091,7 +1960,18 @@
     "fr-FR": "Fragment",
     "ko-KR": "조각",
     "$files": ["src/renderer/components/file-explorer/GlobalTTSPlaybackBar.tsx(7695-7701)"],
-    "$id": 22308
+    "$id": 22308,
+    "$reviewed": {
+      "ar-EG": "279352fe",
+      "de-DE": "3f19d616",
+      "en-US": "3f19d616",
+      "es-ES": "6d73a0a0",
+      "fr-FR": "3f19d616",
+      "ja-JP": "0fe26d17",
+      "ko-KR": "4db21f20",
+      "pt-PT": "6d73a0a0",
+      "ru-RU": "9ef70159"
+    }
   },
   "拖动即播": {
     "en-US": "Drag and play",
@@ -1104,7 +1984,18 @@
     "fr-FR": "Glisser et jouer",
     "ko-KR": "드래그 앤 플레이",
     "$files": ["src/renderer/components/file-explorer/GlobalTTSPlaybackBar.tsx(7866-7874)"],
-    "$id": 22309
+    "$id": 22309,
+    "$reviewed": {
+      "ar-EG": "44917aa6",
+      "de-DE": "4a746a5c",
+      "en-US": "6c294be7",
+      "es-ES": "70c7d32e",
+      "fr-FR": "614cfb3b",
+      "ja-JP": "f2b35ae5",
+      "ko-KR": "8b19f903",
+      "pt-PT": "f57ef82e",
+      "ru-RU": "19789440"
+    }
   },
   "正在准备分句...": {
     "en-US": "Preparing a clause...",
@@ -1117,7 +2008,18 @@
     "fr-FR": "Préparer une clause...",
     "ko-KR": "절 준비...",
     "$files": ["src/renderer/components/file-explorer/GlobalTTSPlaybackBar.tsx(8075-8088)"],
-    "$id": 22310
+    "$id": 22310,
+    "$reviewed": {
+      "ar-EG": "b0ca2334",
+      "de-DE": "42e019ef",
+      "en-US": "b30433f3",
+      "es-ES": "8351bd91",
+      "fr-FR": "ef11e869",
+      "ja-JP": "4534d076",
+      "ko-KR": "11218ab1",
+      "pt-PT": "fd19af74",
+      "ru-RU": "700f6004"
+    }
   },
   "暂停": {
     "en-US": "Pause",
@@ -1133,7 +2035,18 @@
       "src/renderer/components/file-explorer/GlobalTTSPlaybackBar.tsx(8987-8993)",
       "src/renderer/components/file-explorer/StreamVideoControls.tsx(2500-2506)"
     ],
-    "$id": 22311
+    "$id": 22311,
+    "$reviewed": {
+      "ar-EG": "1e5093f2",
+      "de-DE": "95175c77",
+      "en-US": "781961bc",
+      "es-ES": "8e0f5ed9",
+      "fr-FR": "1e34ab4e",
+      "ja-JP": "21941967",
+      "ko-KR": "13293e60",
+      "pt-PT": "8e0f5ed9",
+      "ru-RU": "4205b130"
+    }
   },
   "继续播放": {
     "en-US": "Continue playing",
@@ -1146,7 +2059,18 @@
     "fr-FR": "Continuer à jouer",
     "ko-KR": "계속 플레이하다",
     "$files": ["src/renderer/components/file-explorer/GlobalTTSPlaybackBar.tsx(8997-9005)"],
-    "$id": 22312
+    "$id": 22312,
+    "$reviewed": {
+      "ar-EG": "9d7617ea",
+      "de-DE": "69743700",
+      "en-US": "8a9f234e",
+      "es-ES": "6d9e3f9e",
+      "fr-FR": "0300db7f",
+      "ja-JP": "260106de",
+      "ko-KR": "7369155d",
+      "pt-PT": "b2a547f2",
+      "ru-RU": "f535be93"
+    }
   },
   "关闭朗读": {
     "en-US": "Turn off read aloud",
@@ -1159,7 +2083,18 @@
     "fr-FR": "Désactiver la lecture à haute voix",
     "ko-KR": "소리내어 읽기 끄기",
     "$files": ["src/renderer/components/file-explorer/GlobalTTSPlaybackBar.tsx(9678-9686)"],
-    "$id": 22313
+    "$id": 22313,
+    "$reviewed": {
+      "ar-EG": "54573ed1",
+      "de-DE": "5d81ab47",
+      "en-US": "5054d52f",
+      "es-ES": "539e3360",
+      "fr-FR": "315840a2",
+      "ja-JP": "07d18a96",
+      "ko-KR": "d88f1123",
+      "pt-PT": "838dcdf2",
+      "ru-RU": "c7a953f1"
+    }
   },
   "首选预览器不可用，已切换至": {
     "en-US": "The preferred previewer is unavailable and has been switched to",
@@ -1172,7 +2107,18 @@
     "fr-FR": "L'outil de prévisualisation préféré n'est pas disponible et a été basculé vers",
     "ko-KR": "기본 미리보기를 사용할 수 없으며 다음으로 전환되었습니다.",
     "$files": ["src/renderer/components/file-explorer/PreviewContent.tsx(4310-4327)"],
-    "$id": 22938
+    "$id": 22938,
+    "$reviewed": {
+      "ar-EG": "49e2789e",
+      "de-DE": "dc6916d6",
+      "en-US": "85acc3eb",
+      "es-ES": "78bf0471",
+      "fr-FR": "30b75a16",
+      "ja-JP": "184180c6",
+      "ko-KR": "0a78d639",
+      "pt-PT": "a8d18770",
+      "ru-RU": "c13e4970"
+    }
   },
   "已切换至备用预览器": {
     "en-US": "Switched to alternate previewer",
@@ -1185,7 +2131,18 @@
     "fr-FR": "Passé à un autre outil de prévisualisation",
     "ko-KR": "대체 미리보기로 전환됨",
     "$files": ["src/renderer/components/file-explorer/PreviewContent.tsx(4374-4387)"],
-    "$id": 22939
+    "$id": 22939,
+    "$reviewed": {
+      "ar-EG": "a54cbdd7",
+      "de-DE": "c7ccf1cc",
+      "en-US": "92072a5a",
+      "es-ES": "6ecf3062",
+      "fr-FR": "846a8e9c",
+      "ja-JP": "f807bf14",
+      "ko-KR": "da6d32a3",
+      "pt-PT": "27658d46",
+      "ru-RU": "06c6aedd"
+    }
   },
   "重试首选": {
     "en-US": "Retry preferred",
@@ -1198,7 +2155,18 @@
     "fr-FR": "Réessayer préféré",
     "ko-KR": "재시도 선호",
     "$files": ["src/renderer/components/file-explorer/PreviewContent.tsx(4661-4669)"],
-    "$id": 22940
+    "$id": 22940,
+    "$reviewed": {
+      "ar-EG": "2dcd3ad8",
+      "de-DE": "3aa2a15a",
+      "en-US": "3b790ac3",
+      "es-ES": "c5f0da60",
+      "fr-FR": "3afbe782",
+      "ja-JP": "ae0ddcee",
+      "ko-KR": "1378945b",
+      "pt-PT": "c5810768",
+      "ru-RU": "8857668b"
+    }
   },
   "当前预览器渲染异常，正在尝试降级...": {
     "en-US": "The current previewer is rendering abnormally and is trying to downgrade...",
@@ -1214,7 +2182,18 @@
       "src/renderer/components/file-explorer/PreviewContent.tsx(6813-6836)",
       "src/renderer/components/file-explorer/PreviewContent.tsx(7912-7935)"
     ],
-    "$id": 22941
+    "$id": 22941,
+    "$reviewed": {
+      "ar-EG": "13958a2c",
+      "de-DE": "202138c7",
+      "en-US": "ea0577be",
+      "es-ES": "edf53987",
+      "fr-FR": "9a861d1b",
+      "ja-JP": "ccfda3e2",
+      "ko-KR": "025fd5df",
+      "pt-PT": "758c6f6a",
+      "ru-RU": "9cb8e3b4"
+    }
   },
   "当前文件类型暂不支持预览": {
     "en-US": "The current file type does not support preview yet",
@@ -1227,7 +2206,18 @@
     "fr-FR": "Le type de fichier actuel ne prend pas encore en charge l'aperçu",
     "ko-KR": "현재 파일 형식은 아직 미리보기를 지원하지 않습니다.",
     "$files": ["src/renderer/components/file-explorer/PreviewContent.tsx(10703-10719)"],
-    "$id": 10257
+    "$id": 10257,
+    "$reviewed": {
+      "ar-EG": "18377e16",
+      "de-DE": "bb3f9837",
+      "en-US": "82b620ab",
+      "es-ES": "05be79aa",
+      "fr-FR": "0488399b",
+      "ja-JP": "02ee16cd",
+      "ko-KR": "a40d60f1",
+      "pt-PT": "6d46193e",
+      "ru-RU": "cbaed04b"
+    }
   },
   "文件扩展名": {
     "en-US": "File extension",
@@ -1240,7 +2230,18 @@
     "fr-FR": "Extension de fichier",
     "ko-KR": "파일 확장자",
     "$files": ["src/renderer/components/file-explorer/PreviewContent.tsx(10808-10817)"],
-    "$id": 10258
+    "$id": 10258,
+    "$reviewed": {
+      "ar-EG": "d1883376",
+      "de-DE": "b0d7d258",
+      "en-US": "3f77fbf0",
+      "es-ES": "3330eb7b",
+      "fr-FR": "8b5b4bb4",
+      "ja-JP": "73b93b1a",
+      "ko-KR": "f71430e2",
+      "pt-PT": "61a8f518",
+      "ru-RU": "e870a035"
+    }
   },
   "无": {
     "en-US": "None",
@@ -1253,7 +2254,18 @@
     "fr-FR": "Aucun",
     "ko-KR": "없음",
     "$files": ["src/renderer/components/file-explorer/PreviewContent.tsx(10850-10855)"],
-    "$id": 10259
+    "$id": 10259,
+    "$reviewed": {
+      "ar-EG": "94913475",
+      "de-DE": "155f7a97",
+      "en-US": "6eef6648",
+      "es-ES": "f3c24118",
+      "fr-FR": "b2ed82f1",
+      "ja-JP": "1a2e920b",
+      "ko-KR": "d58fa73a",
+      "pt-PT": "997c2348",
+      "ru-RU": "07ec87a3"
+    }
   },
   "ESC关闭预览": {
     "en-US": "ESC to close preview",
@@ -1269,7 +2281,18 @@
       "src/renderer/components/file-explorer/PreviewContent.tsx(10942-10953)",
       "src/renderer/components/file-explorer/SplitPreviewPanel.tsx(4103-4114)"
     ],
-    "$id": 10260
+    "$id": 10260,
+    "$reviewed": {
+      "ar-EG": "bde59c28",
+      "de-DE": "4fa74049",
+      "en-US": "a1a68951",
+      "es-ES": "81e11dd8",
+      "fr-FR": "4df3ba45",
+      "ja-JP": "04b49d8e",
+      "ko-KR": "68527216",
+      "pt-PT": "f750a253",
+      "ru-RU": "c4e274ba"
+    }
   },
   "ESC 返回": {
     "en-US": "ESC return",
@@ -1282,7 +2305,18 @@
     "fr-FR": "Retour ESC",
     "ko-KR": "ESC 리턴",
     "$files": ["src/renderer/components/file-explorer/PreviewOverlay.tsx(4554-4564)"],
-    "$id": 10261
+    "$id": 10261,
+    "$reviewed": {
+      "ar-EG": "3a6c4202",
+      "de-DE": "b6fc40cf",
+      "en-US": "9b34185d",
+      "es-ES": "d9391585",
+      "fr-FR": "528d8bd5",
+      "ja-JP": "9014fbdf",
+      "ko-KR": "86d9ddb1",
+      "pt-PT": "1cb55576",
+      "ru-RU": "e03ac49f"
+    }
   },
   "原文": {
     "en-US": "Original",
@@ -1295,7 +2329,18 @@
     "fr-FR": "Original",
     "ko-KR": "원래의",
     "$files": ["src/renderer/components/file-explorer/PreviewToolbar.tsx(5066-5072)"],
-    "$id": 10262
+    "$id": 10262,
+    "$reviewed": {
+      "ar-EG": "ed008a33",
+      "de-DE": "c0a8060f",
+      "en-US": "c0a8060f",
+      "es-ES": "c0a8060f",
+      "fr-FR": "c0a8060f",
+      "ja-JP": "1bf1ff04",
+      "ko-KR": "4364de05",
+      "pt-PT": "c0a8060f",
+      "ru-RU": "2e9d445c"
+    }
   },
   "预览": {
     "en-US": "Preview",
@@ -1308,7 +2353,18 @@
     "fr-FR": "Aperçu",
     "ko-KR": "시사",
     "$files": ["src/renderer/components/file-explorer/PreviewToolbar.tsx(5505-5511)"],
-    "$id": 10263
+    "$id": 10263,
+    "$reviewed": {
+      "ar-EG": "dcc26678",
+      "de-DE": "df968561",
+      "en-US": "f1fbb2b4",
+      "es-ES": "4ee76dea",
+      "fr-FR": "f0f53004",
+      "ja-JP": "feb4b598",
+      "ko-KR": "2a9d954b",
+      "pt-PT": "2668df93",
+      "ru-RU": "5c7d2f6a"
+    }
   },
   "等比全显": {
     "en-US": "Equal ratio full display",
@@ -1321,11 +2377,22 @@
     "fr-FR": "Affichage intégral à rapport égal",
     "ko-KR": "동등한 비율 가득 차있는 전시",
     "$files": ["src/renderer/components/file-explorer/PreviewToolbar.tsx(6343-6351)"],
-    "$id": 40999
+    "$id": 40999,
+    "$reviewed": {
+      "ar-EG": "5a2a4997",
+      "de-DE": "96df01fd",
+      "en-US": "a0e11948",
+      "es-ES": "810cc3fe",
+      "fr-FR": "c8e41299",
+      "ja-JP": "5a3f0e64",
+      "ko-KR": "f3244a56",
+      "pt-PT": "51612665",
+      "ru-RU": "da1d42ab"
+    }
   },
   "当前：等比全显（自适应窗口无滚动条，点击切换为原始尺寸）": {
     "en-US": "Current: Full proportional display (no scroll bar in the adaptive window, click to switch to the original size)",
-    "es-ES": "Actual: Pantalla proporcional completa (sin barra de desplazamiento en la ventana adaptable, haga clic para cambiar al tamaño original) ",
+    "es-ES": "Actual: Pantalla proporcional completa (sin barra de desplazamiento en la ventana adaptable, haga clic para cambiar al tamaño original)",
     "ar-EG": "الحالي: العرض النسبي الكامل (لا يوجد شريط تمرير في النافذة التكيفية ، انقر للتبديل إلى الحجم الأصلي)",
     "pt-PT": "Atual: exibição proporcional total (sem barra de rolagem na janela adaptável, clique para alternar para o tamanho original)",
     "ru-RU": "Текущее: полностью пропорциональное отображение (в адаптивном окне нет полосы прокрутки, нажмите, чтобы вернуться к исходному размеру)",
@@ -1334,7 +2401,18 @@
     "fr-FR": "Actuel: Affichage proportionnel intégral (pas de barre de défilement dans la fenêtre adaptative, cliquez pour revenir à la taille d'origine)",
     "ko-KR": "현재:가득 차있는 비례적인 전시(적응 창에 있는 일폭 막대 없음,원래 크기로 전환하기 위하여 누르십시오)",
     "$files": ["src/renderer/components/file-explorer/PreviewToolbar.tsx(6377-6409)"],
-    "$id": 41000
+    "$id": 41000,
+    "$reviewed": {
+      "ar-EG": "9c223b74",
+      "de-DE": "9e95a67a",
+      "en-US": "a1ad883c",
+      "es-ES": "929a0f73",
+      "fr-FR": "9e15837c",
+      "ja-JP": "fdcb09e9",
+      "ko-KR": "8535e905",
+      "pt-PT": "1e4ebca0",
+      "ru-RU": "b4bb0916"
+    }
   },
   "原始尺寸": {
     "en-US": "Original size",
@@ -1347,7 +2425,18 @@
     "fr-FR": "Taille originale",
     "ko-KR": "원래 크기",
     "$files": ["src/renderer/components/file-explorer/PreviewToolbar.tsx(6596-6604)"],
-    "$id": 41001
+    "$id": 41001,
+    "$reviewed": {
+      "ar-EG": "60bdba43",
+      "de-DE": "a80c60bc",
+      "en-US": "983bb440",
+      "es-ES": "29ed7750",
+      "fr-FR": "b308db74",
+      "ja-JP": "3e2dc5ad",
+      "ko-KR": "4c54ebb4",
+      "pt-PT": "4fa65a25",
+      "ru-RU": "70cfbc0b"
+    }
   },
   "当前：原始尺寸（按原分辨率居中显示，超出可滚动，点击切换为适应宽度）": {
     "en-US": "Current: original size (displayed in the center according to the original resolution, scrollable beyond, click to switch to adapt to the width)",
@@ -1360,7 +2449,18 @@
     "fr-FR": "Actuel: taille d'origine (affichée au centre selon la résolution d'origine, défilable au-delà, cliquez pour basculer pour s'adapter à la largeur)",
     "ko-KR": "현재:원래 크기(표시 센터 따라 원래 해상도,스크롤 넘어,클릭 스위치 적응 폭)",
     "$files": ["src/renderer/components/file-explorer/PreviewToolbar.tsx(6630-6668)"],
-    "$id": 41002
+    "$id": 41002,
+    "$reviewed": {
+      "ar-EG": "791ffcfc",
+      "de-DE": "1a19d693",
+      "en-US": "6539e8c9",
+      "es-ES": "94f4f54c",
+      "fr-FR": "ed7e4b8a",
+      "ja-JP": "1a804795",
+      "ko-KR": "6cb56ca2",
+      "pt-PT": "b918fd92",
+      "ru-RU": "69ee62fa"
+    }
   },
   "适应宽度": {
     "en-US": "Adapt to width",
@@ -1373,11 +2473,22 @@
     "fr-FR": "S'adapter à la largeur",
     "ko-KR": "폭에 적응",
     "$files": ["src/renderer/components/file-explorer/PreviewToolbar.tsx(6845-6853)"],
-    "$id": 41003
+    "$id": 41003,
+    "$reviewed": {
+      "ar-EG": "46278548",
+      "de-DE": "269e7fdd",
+      "en-US": "8ef719a9",
+      "es-ES": "388700c6",
+      "fr-FR": "44aadcbf",
+      "ja-JP": "2ab54756",
+      "ko-KR": "222b2a43",
+      "pt-PT": "b529e5e6",
+      "ru-RU": "fe1d71b7"
+    }
   },
   "当前：适应宽度（宽度铺满，点击切换为等比全显）": {
     "en-US": "Current: Adapt to the width (the width is full, click to switch to full display in equal proportions)",
-    "es-ES": "Actual: Adaptarse al ancho (el ancho está lleno, haga clic para cambiar a la visualización completa en proporciones iguales) ",
+    "es-ES": "Actual: Adaptarse al ancho (el ancho está lleno, haga clic para cambiar a la visualización completa en proporciones iguales)",
     "ar-EG": "التيار: التكيف مع العرض (العرض ممتلئ ، انقر للتبديل إلى العرض الكامل بنسب متساوية)",
     "pt-PT": "Corrente: adaptar-se à largura (a largura está cheia, clique para mudar para a exibição completa em proporções iguais)",
     "ru-RU": "Текущий: Адаптация к ширине (ширина заполнена, нажмите, чтобы переключиться на полное отображение в равных пропорциях)",
@@ -1386,7 +2497,18 @@
     "fr-FR": "Actuel: Adaptez-vous à la largeur (la largeur est pleine, cliquez pour passer en plein écran dans des proportions égales)",
     "ko-KR": "현재:폭에 적응(폭이 가득,같은 비율로 전체 디스플레이로 전환하려면 클릭)",
     "$files": ["src/renderer/components/file-explorer/PreviewToolbar.tsx(6879-6906)"],
-    "$id": 41004
+    "$id": 41004,
+    "$reviewed": {
+      "ar-EG": "98eda0e4",
+      "de-DE": "2281bfb1",
+      "en-US": "1b03ba7a",
+      "es-ES": "558c4138",
+      "fr-FR": "cff8d36d",
+      "ja-JP": "ab3929c7",
+      "ko-KR": "2cf406ff",
+      "pt-PT": "05601917",
+      "ru-RU": "bb4e2365"
+    }
   },
   "在新窗口打开": {
     "en-US": "Open in new window",
@@ -1399,7 +2521,18 @@
     "fr-FR": "Ouvrir dans une nouvelle fenêtre",
     "ko-KR": "새 창에서 열기",
     "$files": ["src/renderer/components/file-explorer/PreviewToolbar.tsx(8217-8227)"],
-    "$id": 10264
+    "$id": 10264,
+    "$reviewed": {
+      "ar-EG": "68b7cb47",
+      "de-DE": "7dbdd140",
+      "en-US": "a75732d8",
+      "es-ES": "cab2e92b",
+      "fr-FR": "a30604a6",
+      "ja-JP": "9150dd5b",
+      "ko-KR": "5109488e",
+      "pt-PT": "2c191a45",
+      "ru-RU": "8da33f52"
+    }
   },
   "默认程序打开": {
     "en-US": "Default program opens",
@@ -1412,7 +2545,18 @@
     "fr-FR": "Le programme par défaut s'ouvre",
     "ko-KR": "기본 프로그램이 열립니다",
     "$files": ["src/renderer/components/file-explorer/PreviewToolbar.tsx(8591-8601)"],
-    "$id": 10265
+    "$id": 10265,
+    "$reviewed": {
+      "ar-EG": "3aaa99cf",
+      "de-DE": "54f6968b",
+      "en-US": "9a487f5b",
+      "es-ES": "06d06b1b",
+      "fr-FR": "1b06cd11",
+      "ja-JP": "449e0867",
+      "ko-KR": "1c469951",
+      "pt-PT": "b7b7aba9",
+      "ru-RU": "61b82c76"
+    }
   },
   "全屏模式": {
     "en-US": "Full screen mode",
@@ -1425,7 +2569,18 @@
     "fr-FR": "Mode plein écran",
     "ko-KR": "전체 화면 모드",
     "$files": ["src/renderer/components/file-explorer/PreviewToolbar.tsx(9128-9136)"],
-    "$id": 10266
+    "$id": 10266,
+    "$reviewed": {
+      "ar-EG": "5b69eb02",
+      "de-DE": "c31e8fc9",
+      "en-US": "fbc76cdc",
+      "es-ES": "c62103b3",
+      "fr-FR": "c462a621",
+      "ja-JP": "05b8e7e5",
+      "ko-KR": "c11581ee",
+      "pt-PT": "caabd816",
+      "ru-RU": "13ab082d"
+    }
   },
   "分栏模式": {
     "en-US": "Column mode",
@@ -1438,7 +2593,18 @@
     "fr-FR": "Mode colonne",
     "ko-KR": "열 모드",
     "$files": ["src/renderer/components/file-explorer/PreviewToolbar.tsx(9140-9148)"],
-    "$id": 10267
+    "$id": 10267,
+    "$reviewed": {
+      "ar-EG": "1abdbd45",
+      "de-DE": "8521752e",
+      "en-US": "f7584e3a",
+      "es-ES": "c2f8cb1a",
+      "fr-FR": "aac4938a",
+      "ja-JP": "311c5cdc",
+      "ko-KR": "64aa8323",
+      "pt-PT": "ce31c61c",
+      "ru-RU": "013b4616"
+    }
   },
   "关闭预览": {
     "en-US": "Close preview",
@@ -1455,33 +2621,66 @@
       "src/renderer/components/file-explorer/SplitPreviewPanel.tsx(3418-3426)",
       "src/renderer/components/file-explorer/SplitPreviewPanel.tsx(3448-3456)"
     ],
-    "$id": 10268
+    "$id": 10268,
+    "$reviewed": {
+      "ar-EG": "03f6589b",
+      "de-DE": "65ce465b",
+      "en-US": "baa55035",
+      "es-ES": "268407cc",
+      "fr-FR": "2d9a88de",
+      "ja-JP": "8a211640",
+      "ko-KR": "ab5bb67f",
+      "pt-PT": "fd384ad2",
+      "ru-RU": "0814857e"
+    }
   },
   "您私有目录合计已分析 {count} 个文件，已超出额度，可使用极速目录不限额。": {
     "en-US": "A total of {count} files have been analyzed in your private directory, which has exceeded the quota. You can use the speed directory without limit.",
     "es-ES": "Se han analizado un total de {count} archivos en su directorio privado, que ha superado la cuota. Puedes utilizar el directorio de velocidad sin límite.",
     "ar-EG": "تم تحليل إجمالي {count} من الملفات في دليلك الخاص، وهو ما تجاوز الحصة النسبية. يمكنك استخدام دليل السرعة بلا حدود.",
-    "pt-PT": "Um total de {count} arquivos foram analisados ​​em seu diretório privado, o que excedeu a cota. Você pode usar o diretório speed sem limite.",
+    "pt-PT": "Um total de {count} arquivos foram analisados em seu diretório privado, o que excedeu a cota. Você pode usar o diretório speed sem limite.",
     "ru-RU": "Всего в вашем личном каталоге было проанализировано {count} файлов, что превысило квоту. Вы можете использовать каталог скорости без ограничений.",
     "ja-JP": "合計 {count} ファイルがプライベート ディレクトリ内で分析されましたが、クォータを超えています。 Speed ディレクトリは無制限に使用できます。",
     "de-DE": "In Ihrem privaten Verzeichnis wurden insgesamt {count} Dateien analysiert, wodurch das Kontingent überschritten wurde. Sie können das Geschwindigkeitsverzeichnis unbegrenzt nutzen.",
     "fr-FR": "Un total de {count} fichiers ont été analysés dans votre répertoire privé, ce qui a dépassé le quota. Vous pouvez utiliser le répertoire speed sans limite.",
     "ko-KR": "총 {count}개의 파일이 프라이빗 디렉터리에서 분석되어 할당량을 초과했습니다. 속도 디렉토리는 제한 없이 사용할 수 있습니다.",
     "$files": ["src/renderer/components/file-explorer/QuotaWarningBar.tsx(4831-4875)"],
-    "$id": 8236
+    "$id": 8236,
+    "$reviewed": {
+      "ar-EG": "7a2aa1b5",
+      "de-DE": "29397c60",
+      "en-US": "114c3de6",
+      "es-ES": "b19d6fae",
+      "fr-FR": "61f9ed63",
+      "ja-JP": "402f524e",
+      "ko-KR": "94024cd0",
+      "pt-PT": "d21bf8ab",
+      "ru-RU": "3d2240a5"
+    }
   },
   "您私有目录合计已分析 {count} 个文件，仅剩 {remaining} 个额度，可使用极速目录不限额。": {
     "en-US": "A total of {count} files have been analyzed in your private directory, and only {remaining} quota is left. You can use the speed directory without quota.",
     "es-ES": "Se han analizado un total de {count} archivos en su directorio privado y solo queda {remaining} cuota. Puede utilizar el directorio de velocidad sin cuota.",
     "ar-EG": "تم تحليل إجمالي {count} ملفًا في دليلك الخاص، ولم يتبق سوى {remaining} حصة. يمكنك استخدام دليل السرعة بدون حصة.",
-    "pt-PT": "Um total de {count} arquivos foram analisados ​​em seu diretório privado e resta apenas a cota {remaining}. Você pode usar o diretório speed sem cota.",
+    "pt-PT": "Um total de {count} arquivos foram analisados em seu diretório privado e resta apenas a cota {remaining}. Você pode usar o diretório speed sem cota.",
     "ru-RU": "Всего в вашем личном каталоге проанализировано {count} файлов, осталась только {remaining} квота. Вы можете использовать каталог скорости без квоты.",
     "ja-JP": "合計 {count} ファイルがプライベート ディレクトリで分析され、割り当ては {remaining} のみ残っています。 Speed ディレクトリはクォータなしで使用できます。",
     "de-DE": "Insgesamt wurden {count} Dateien in Ihrem privaten Verzeichnis analysiert und es sind nur noch {remaining} Kontingente übrig. Sie können das Speed-Verzeichnis ohne Kontingent nutzen.",
     "fr-FR": "Un total de {count} fichiers ont été analysés dans votre répertoire privé et il ne reste que {remaining} quota. Vous pouvez utiliser le répertoire speed sans quota.",
     "ko-KR": "총 {count}개의 파일이 프라이빗 디렉터리에서 분석되었으며, {remaining} 할당량만 남았습니다. 할당량 없이 속도 디렉터리를 사용할 수 있습니다.",
     "$files": ["src/renderer/components/file-explorer/QuotaWarningBar.tsx(4953-5029)"],
-    "$id": 8237
+    "$id": 8237,
+    "$reviewed": {
+      "ar-EG": "e20f66ff",
+      "de-DE": "62a126bc",
+      "en-US": "0f4cc699",
+      "es-ES": "02017736",
+      "fr-FR": "38767cdf",
+      "ja-JP": "b00d7e62",
+      "ko-KR": "0a4e5573",
+      "pt-PT": "67796fd9",
+      "ru-RU": "40ad6b27"
+    }
   },
   "如何取消私有目录限制？": {
     "en-US": "How to cancel private directory restrictions?",
@@ -1494,7 +2693,18 @@
     "fr-FR": "Comment annuler les restrictions des répertoires privés ?",
     "ko-KR": "개인 디렉토리 제한을 취소하는 방법은 무엇입니까?",
     "$files": ["src/renderer/components/file-explorer/QuotaWarningBar.tsx(5553-5568)"],
-    "$id": 8263
+    "$id": 8263,
+    "$reviewed": {
+      "ar-EG": "99e5d362",
+      "de-DE": "9541b715",
+      "en-US": "eaab902d",
+      "es-ES": "cc741861",
+      "fr-FR": "42c7daf8",
+      "ja-JP": "c2765d3d",
+      "ko-KR": "e075530b",
+      "pt-PT": "6c8354a0",
+      "ru-RU": "95f9c9c7"
+    }
   },
   "小技巧：双击文件启用预览，方向键切换文件，ESC关闭预览": {
     "en-US": "Tips: Double-click the file to enable preview, use the arrow keys to switch files, and ESC to close preview.",
@@ -1507,7 +2717,18 @@
     "fr-FR": "Conseils : Double-cliquez sur le fichier pour activer l'aperçu, utilisez les touches fléchées pour changer de fichier et ESC pour fermer l'aperçu.",
     "ko-KR": "팁: 미리보기를 활성화하려면 파일을 두 번 클릭하고, 파일을 전환하려면 화살표 키를 사용하고, 미리보기를 닫으려면 ESC를 사용하세요.",
     "$files": ["src/renderer/components/file-explorer/QuotaWarningBar.tsx(5746-5778)"],
-    "$id": 10269
+    "$id": 10269,
+    "$reviewed": {
+      "ar-EG": "f4a1226e",
+      "de-DE": "51c71512",
+      "en-US": "3d1d45d7",
+      "es-ES": "7a66cfdf",
+      "fr-FR": "e06eea51",
+      "ja-JP": "fd6a7aea",
+      "ko-KR": "4df33419",
+      "pt-PT": "4cb65e9d",
+      "ru-RU": "bfd41965"
+    }
   },
   "读取目录失败: {message}": {
     "en-US": "Failed to read directory: {message}",
@@ -1520,7 +2741,18 @@
     "fr-FR": "Échec de la lecture du répertoire : {message}",
     "ko-KR": "디렉터리를 읽지 못했습니다: {message}",
     "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(23331-23352)"],
-    "$id": 3321
+    "$id": 3321,
+    "$reviewed": {
+      "ar-EG": "7052d841",
+      "de-DE": "e55a405c",
+      "en-US": "c52f8a7a",
+      "es-ES": "5bf94aa4",
+      "fr-FR": "3f047e3d",
+      "ja-JP": "bff96d82",
+      "ko-KR": "80a28c45",
+      "pt-PT": "eea135a8",
+      "ru-RU": "856f5d07"
+    }
   },
   "获取工作目录失败": {
     "en-US": "Failed to get working directory",
@@ -1533,7 +2765,18 @@
     "fr-FR": "Impossible d'obtenir le répertoire de travail",
     "ko-KR": "작업 디렉터리를 가져오지 못했습니다.",
     "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(25196-25208)"],
-    "$id": 3322
+    "$id": 3322,
+    "$reviewed": {
+      "ar-EG": "6808b57c",
+      "de-DE": "99719437",
+      "en-US": "06dabbf9",
+      "es-ES": "d5137b44",
+      "fr-FR": "a03740e9",
+      "ja-JP": "6e3b2128",
+      "ko-KR": "f79b367c",
+      "pt-PT": "75703c8d",
+      "ru-RU": "79aa775f"
+    }
   },
   "设置当前工作目录失败": {
     "en-US": "Failed to set current working directory",
@@ -1546,7 +2789,18 @@
     "fr-FR": "Échec de la définition du répertoire de travail actuel",
     "ko-KR": "현재 작업 디렉터리를 설정하지 못했습니다.",
     "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(30689-30703)"],
-    "$id": 3327
+    "$id": 3327,
+    "$reviewed": {
+      "ar-EG": "716dccc1",
+      "de-DE": "14eeebfc",
+      "en-US": "e9b639d7",
+      "es-ES": "a305c215",
+      "fr-FR": "322a2d83",
+      "ja-JP": "d0192135",
+      "ko-KR": "169e7653",
+      "pt-PT": "56a308f8",
+      "ru-RU": "a5374d99"
+    }
   },
   "添加工作目录失败": {
     "en-US": "Failed to add working directory",
@@ -1559,7 +2813,18 @@
     "fr-FR": "Échec de l'ajout du répertoire de travail",
     "ko-KR": "작업 디렉터리 추가에 실패했습니다.",
     "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(33023-33035)"],
-    "$id": 3389
+    "$id": 3389,
+    "$reviewed": {
+      "ar-EG": "9a1eb345",
+      "de-DE": "a8a4c178",
+      "en-US": "d0cfdd53",
+      "es-ES": "610f97fa",
+      "fr-FR": "76cc3f5d",
+      "ja-JP": "14948cbe",
+      "ko-KR": "3f6ca43a",
+      "pt-PT": "feb807a3",
+      "ru-RU": "6a329391"
+    }
   },
   "刷新文件列表失败: {message}": {
     "en-US": "Failed to refresh file list: {message}",
@@ -1572,7 +2837,18 @@
     "fr-FR": "Échec de l'actualisation de la liste des fichiers : {message}",
     "ko-KR": "파일 목록을 새로 고치지 못했습니다: {message}",
     "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(38331-38354)"],
-    "$id": 3328
+    "$id": 3328,
+    "$reviewed": {
+      "ar-EG": "153ca9b6",
+      "de-DE": "2d8a9ad2",
+      "en-US": "a8b4fd20",
+      "es-ES": "db0778c6",
+      "fr-FR": "3cdecd5b",
+      "ja-JP": "dda2d47a",
+      "ko-KR": "63152740",
+      "pt-PT": "e452f5b5",
+      "ru-RU": "1f1a942b"
+    }
   },
   "后退 (Alt+Left / Backspace)": {
     "en-US": "Back (Alt+Left / Backspace)",
@@ -1585,7 +2861,18 @@
     "fr-FR": "Retour (Alt+Gauche / Retour arrière)",
     "ko-KR": "뒤로(Alt+왼쪽/백스페이스)",
     "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(39727-39756)"],
-    "$id": 4297
+    "$id": 4297,
+    "$reviewed": {
+      "ar-EG": "3b74862a",
+      "de-DE": "ec174a72",
+      "en-US": "ee1c7d23",
+      "es-ES": "8f6df00f",
+      "fr-FR": "96f37160",
+      "ja-JP": "4506f919",
+      "ko-KR": "f2b18f43",
+      "pt-PT": "58374094",
+      "ru-RU": "ee7b42b8"
+    }
   },
   "前进 (Alt+Right)": {
     "en-US": "Forward (Alt+Right)",
@@ -1598,7 +2885,18 @@
     "fr-FR": "Suivant (Alt+Droite)",
     "ko-KR": "앞으로(Alt+오른쪽)",
     "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(40237-40255)"],
-    "$id": 4298
+    "$id": 4298,
+    "$reviewed": {
+      "ar-EG": "9ecd8315",
+      "de-DE": "8e1018bb",
+      "en-US": "45d9d8ef",
+      "es-ES": "906f7732",
+      "fr-FR": "5669ee9a",
+      "ja-JP": "d4306fad",
+      "ko-KR": "ed5ec2ef",
+      "pt-PT": "de77a7cb",
+      "ru-RU": "82daca7a"
+    }
   },
   "向上 (Alt+Up)": {
     "en-US": "Up (Alt+Up)",
@@ -1611,7 +2909,18 @@
     "fr-FR": "Haut (Alt+Haut)",
     "ko-KR": "위쪽(Alt+위쪽)",
     "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(40703-40718)"],
-    "$id": 4299
+    "$id": 4299,
+    "$reviewed": {
+      "ar-EG": "daeae5c9",
+      "de-DE": "d018c09c",
+      "en-US": "86b25a2a",
+      "es-ES": "5e50d82f",
+      "fr-FR": "148599c6",
+      "ja-JP": "ac832ee1",
+      "ko-KR": "3ff6c03a",
+      "pt-PT": "c0cd113b",
+      "ru-RU": "8b253c2f"
+    }
   },
   "无法打开目录: {message}": {
     "en-US": "Unable to open directory: {message}",
@@ -1624,7 +2933,18 @@
     "fr-FR": "Impossible d'ouvrir le répertoire : {message}",
     "ko-KR": "디렉터리를 열 수 없습니다: {message}",
     "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(42074-42095)"],
-    "$id": 3329
+    "$id": 3329,
+    "$reviewed": {
+      "ar-EG": "895d0609",
+      "de-DE": "19182a4e",
+      "en-US": "2c6d227c",
+      "es-ES": "b238de0f",
+      "fr-FR": "dc1921dc",
+      "ja-JP": "ad3f8003",
+      "ko-KR": "836775c5",
+      "pt-PT": "911831ee",
+      "ru-RU": "0a8273a5"
+    }
   },
   "在系统文件浏览器中打开": {
     "en-US": "Open in system file browser",
@@ -1637,7 +2957,18 @@
     "fr-FR": "Ouvrir dans l'explorateur de fichiers du système",
     "ko-KR": "시스템 파일 탐색기에서 열기",
     "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(42180-42195)"],
-    "$id": 3435
+    "$id": 3435,
+    "$reviewed": {
+      "ar-EG": "2994c753",
+      "de-DE": "9adf2525",
+      "en-US": "d05819d9",
+      "es-ES": "19db4a98",
+      "fr-FR": "515a972a",
+      "ja-JP": "94fae53f",
+      "ko-KR": "9b3a773d",
+      "pt-PT": "7059fb86",
+      "ru-RU": "e137442c"
+    }
   },
   "没有文件": {
     "en-US": "No files",
@@ -1650,7 +2981,18 @@
     "fr-FR": "Aucun fichier",
     "ko-KR": "파일 없음",
     "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(44404-44412)"],
-    "$id": 3289
+    "$id": 3289,
+    "$reviewed": {
+      "ar-EG": "a0b89d9d",
+      "de-DE": "ae3475a8",
+      "en-US": "ccc17f61",
+      "es-ES": "7b1c0239",
+      "fr-FR": "b960337c",
+      "ja-JP": "a2784229",
+      "ko-KR": "17a72388",
+      "pt-PT": "bdf1a098",
+      "ru-RU": "b3f81da9"
+    }
   },
   "取消全选": {
     "en-US": "Deselect all",
@@ -1659,11 +3001,22 @@
     "pt-PT": "Cancelar seleção total",
     "ru-RU": "Отменить выделение",
     "ja-JP": "すべての選択を解除",
-    "de-DE": "Alle abwählen\r",
+    "de-DE": "Alle abwählen",
     "fr-FR": "Désélectionner tout",
     "ko-KR": "전체 선택 취소",
     "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(44470-44478)"],
-    "$id": 4052
+    "$id": 4052,
+    "$reviewed": {
+      "ar-EG": "ddcf6780",
+      "de-DE": "37f0c4d6",
+      "en-US": "85cce1e1",
+      "es-ES": "b8c7c123",
+      "fr-FR": "3ef53850",
+      "ja-JP": "5761e50d",
+      "ko-KR": "bfc2ec63",
+      "pt-PT": "1ebd2598",
+      "ru-RU": "4260d245"
+    }
   },
   "全选当前页面 (Ctrl+A)": {
     "en-US": "Select All on Current Page (Ctrl+A)",
@@ -1676,7 +3029,18 @@
     "fr-FR": "Sélectionner tout sur la page actuelle (Ctrl+A)",
     "ko-KR": "현재 페이지 전체 선택 (Ctrl+A)",
     "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(44502-44521)"],
-    "$id": 11231
+    "$id": 11231,
+    "$reviewed": {
+      "ar-EG": "db3b66ea",
+      "de-DE": "a349dad2",
+      "en-US": "58b86a72",
+      "es-ES": "816955ef",
+      "fr-FR": "a7a34cb0",
+      "ja-JP": "53a19762",
+      "ko-KR": "f3286eff",
+      "pt-PT": "0a244513",
+      "ru-RU": "29751385"
+    }
   },
   "已全选 ({count})": {
     "en-US": "All Selected ({count})",
@@ -1689,7 +3053,18 @@
     "fr-FR": "Tout sélectionné ({count})",
     "ko-KR": "전체 선택됨 ({count})",
     "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(45140-45157)"],
-    "$id": 11232
+    "$id": 11232,
+    "$reviewed": {
+      "ar-EG": "b1da7503",
+      "de-DE": "2639bd07",
+      "en-US": "89c11d9f",
+      "es-ES": "4441b822",
+      "fr-FR": "2e926606",
+      "ja-JP": "ea8572e4",
+      "ko-KR": "1dbac153",
+      "pt-PT": "13cb6e6d",
+      "ru-RU": "dbb416f2"
+    }
   },
   "已选 {count} 项": {
     "en-US": "{count} Items Selected",
@@ -1702,11 +3077,22 @@
     "fr-FR": "{count} élément(s) sélectionné(s)",
     "ko-KR": "{count}개 선택됨",
     "$files": [
+      "src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(37338-37354)",
       "src/renderer/components/file-explorer/RealDirectory.tsx(45214-45230)",
-      "src/renderer/components/file-explorer/RealDirectory.tsx(54125-54141)",
-      "src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(37338-37354)"
+      "src/renderer/components/file-explorer/RealDirectory.tsx(54125-54141)"
     ],
-    "$id": 11233
+    "$id": 11233,
+    "$reviewed": {
+      "ar-EG": "57c61570",
+      "de-DE": "eeed87ec",
+      "en-US": "7cc087c9",
+      "es-ES": "df196ee0",
+      "fr-FR": "789cb645",
+      "ja-JP": "ed13749e",
+      "ko-KR": "647ebfa3",
+      "pt-PT": "e8b35cf6",
+      "ru-RU": "811581c1"
+    }
   },
   "请先勾选或框选要分析的文件": {
     "en-US": "Please select files to analyze first",
@@ -1719,7 +3105,18 @@
     "fr-FR": "Veuillez d'abord cocher ou entourer les fichiers à analyser",
     "ko-KR": "먼저 분석할 파일을 체크하거나 드래그로 선택해 주세요",
     "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(46181-46198)"],
-    "$id": 11234
+    "$id": 11234,
+    "$reviewed": {
+      "ar-EG": "6c4c6cca",
+      "de-DE": "462245d9",
+      "en-US": "6363ca67",
+      "es-ES": "000fb16b",
+      "fr-FR": "b65406df",
+      "ja-JP": "24d26b6f",
+      "ko-KR": "7d73aec1",
+      "pt-PT": "e78f8c0d",
+      "ru-RU": "8ee0944a"
+    }
   },
   "批量分析选中的 {count} 个文件": {
     "en-US": "Batch Analyze {count} Selected Files",
@@ -1732,7 +3129,18 @@
     "fr-FR": "Analyser en lot les {count} fichiers sélectionnés",
     "ko-KR": "선택된 {count}개 파일 일괄 분석",
     "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(46220-46243)"],
-    "$id": 11235
+    "$id": 11235,
+    "$reviewed": {
+      "ar-EG": "8024e0c3",
+      "de-DE": "b530f5dc",
+      "en-US": "0b22cdf8",
+      "es-ES": "3d567e47",
+      "fr-FR": "95bf1eca",
+      "ja-JP": "14a2944d",
+      "ko-KR": "df00b915",
+      "pt-PT": "7db65731",
+      "ru-RU": "ad187d69"
+    }
   },
   "批量分析": {
     "en-US": "Batch analysis",
@@ -1745,33 +3153,66 @@
     "fr-FR": "Analyse par lots",
     "ko-KR": "배치 분석",
     "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(46497-46505)"],
-    "$id": 3330
+    "$id": 3330,
+    "$reviewed": {
+      "ar-EG": "7188feb0",
+      "de-DE": "056d078d",
+      "en-US": "525bb130",
+      "es-ES": "7509ff23",
+      "fr-FR": "d5ce8e87",
+      "ja-JP": "a2eb0b0a",
+      "ko-KR": "99f422f7",
+      "pt-PT": "d5606003",
+      "ru-RU": "8d76e167"
+    }
   },
   "查看和管理文件分析进度": {
-    "en-US": "View and manage file analysis progress.  ",
+    "en-US": "View and manage file analysis progress.",
     "es-ES": "Ver y gestionar el progreso del análisis de archivos",
-    "ar-EG": "عرض وإدارة تقدم تحليل الملفات  ",
+    "ar-EG": "عرض وإدارة تقدم تحليل الملفات",
     "pt-PT": "Ver e gerir o progresso da análise de ficheiros",
     "ru-RU": "Просмотр и управление ходом анализа файлов",
-    "ja-JP": "ファイル分析の進捗を表示・管理します。  ",
+    "ja-JP": "ファイル分析の進捗を表示・管理します。",
     "de-DE": "Anzeigen und Verwalten des Dateianalysefortschritts.",
     "fr-FR": "Afficher et gérer la progression de l'analyse des fichiers",
     "ko-KR": "파일 분석 진행 상황을 확인하고 관리할 수 있습니다",
     "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(46968-46983)"],
-    "$id": 4351
+    "$id": 4351,
+    "$reviewed": {
+      "ar-EG": "17f38a87",
+      "de-DE": "b919254c",
+      "en-US": "e583a56b",
+      "es-ES": "c9838bab",
+      "fr-FR": "3a46e148",
+      "ja-JP": "d8420994",
+      "ko-KR": "d3e16225",
+      "pt-PT": "22bad8ad",
+      "ru-RU": "13fd4b22"
+    }
   },
   "队列已暂停 ({length}/{snapshotLength})": {
     "en-US": "Queue paused ({length}/{snapshotLength})",
     "es-ES": "Cola en pausa ({length}/{snapshotLength})",
     "ar-EG": "تم إيقاف قائمة الانتظار مؤقتًا ({length}/{snapshotLength})",
     "pt-PT": "Fila pausada ({length}/{snapshotLength})",
-    "ru-RU": "Очередь приостановлена ​​({length}/{snapshotLength})",
+    "ru-RU": "Очередь приостановлена ({length}/{snapshotLength})",
     "ja-JP": "キューが一時停止されました ({length}/{snapshotLength})",
     "de-DE": "Warteschlange angehalten ({length}/{snapshotLength})",
     "fr-FR": "File d'attente suspendue ({length}/{snapshotLength})",
     "ko-KR": "큐가 일시 중지됨({length}/{snapshotLength})",
     "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(48077-48114)"],
-    "$id": 4632
+    "$id": 4632,
+    "$reviewed": {
+      "ar-EG": "99331009",
+      "de-DE": "c0aedac3",
+      "en-US": "ad17ca55",
+      "es-ES": "4a65f04d",
+      "fr-FR": "fa2db8be",
+      "ja-JP": "26c31517",
+      "ko-KR": "7c961377",
+      "pt-PT": "ef7b1b8b",
+      "ru-RU": "9067e1bf"
+    }
   },
   "队列 ({length}/{snapshotLength})": {
     "en-US": "Queue ({length}/{snapshotLength})",
@@ -1784,7 +3225,18 @@
     "fr-FR": "File d'attente ({length}/{snapshotLength})",
     "ko-KR": "대기줄 ({length}/{snapshotLength})",
     "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(48336-48370)"],
-    "$id": 4637
+    "$id": 4637,
+    "$reviewed": {
+      "ar-EG": "2c51733d",
+      "de-DE": "f0d8e831",
+      "en-US": "256eae41",
+      "es-ES": "eb03eeab",
+      "fr-FR": "3c4d5625",
+      "ja-JP": "cb8d8611",
+      "ko-KR": "41b30ccd",
+      "pt-PT": "f34e3049",
+      "ru-RU": "2100472a"
+    }
   },
   "扫描并清理重复、临时与大文件，为 AI 分析瘦身提速": {
     "en-US": "Scan and clean up duplicates, temporary, and large files to streamline and speed up AI analysis.",
@@ -1797,7 +3249,18 @@
     "fr-FR": "Scannez et nettoyez les doublons, fichiers temporaires et fichiers volumineux pour accélérer l’analyse par IA et optimiser le débit",
     "ko-KR": "중복, 임시 및 대용량 파일을 스캔하여 정리함으로써 AI 분석을 슬림화하고 속도를 높입니다",
     "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(49320-49350)"],
-    "$id": 11432
+    "$id": 11432,
+    "$reviewed": {
+      "ar-EG": "ef9fcc3b",
+      "de-DE": "0286e91a",
+      "en-US": "e62a6ee1",
+      "es-ES": "907ca428",
+      "fr-FR": "d37421a9",
+      "ja-JP": "fe28483c",
+      "ko-KR": "7b2b060a",
+      "pt-PT": "53c3ec55",
+      "ru-RU": "9cb6cc49"
+    }
   },
   "目录瘦身": {
     "en-US": "Directory Cleanup",
@@ -1810,7 +3273,18 @@
     "fr-FR": "RÉDUCION DE DOSSIER",
     "ko-KR": "디렉터리 슬림화",
     "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(49471-49479)"],
-    "$id": 11392
+    "$id": 11392,
+    "$reviewed": {
+      "ar-EG": "e2772dfb",
+      "de-DE": "d4fb39d3",
+      "en-US": "1a750128",
+      "es-ES": "70171209",
+      "fr-FR": "cba04ab6",
+      "ja-JP": "2b81bd7f",
+      "ko-KR": "b20de441",
+      "pt-PT": "fb63f854",
+      "ru-RU": "87d2b0c6"
+    }
   },
   "{count} 个文件夹": {
     "en-US": "{count} folder",
@@ -1821,9 +3295,20 @@
     "ja-JP": "{count}フォルダ",
     "de-DE": "{count} Ordner",
     "fr-FR": "{count} dossier",
-    "ko-KR": "파일 이름",
+    "ko-KR": "{count}개 폴더",
     "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(52913-52929)"],
-    "$id": 11447
+    "$id": 11447,
+    "$reviewed": {
+      "ar-EG": "ff23bb8b",
+      "de-DE": "e65d6901",
+      "en-US": "ccf98bbb",
+      "es-ES": "fa5c954a",
+      "fr-FR": "9447a1d6",
+      "ja-JP": "ea131c88",
+      "ko-KR": "96866dc6",
+      "pt-PT": "b0196427",
+      "ru-RU": "9a6fe5a7"
+    }
   },
   "搜索中...": {
     "en-US": "Searching...",
@@ -1836,7 +3321,18 @@
     "fr-FR": "Chercher...",
     "ko-KR": "검색...",
     "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(53730-53740)"],
-    "$id": 11448
+    "$id": 11448,
+    "$reviewed": {
+      "ar-EG": "6d4c4204",
+      "de-DE": "a74cda3e",
+      "en-US": "ba2b5a5f",
+      "es-ES": "cc798cf1",
+      "fr-FR": "e1bc9d28",
+      "ja-JP": "b17bc74e",
+      "ko-KR": "7ce859e0",
+      "pt-PT": "8cc41720",
+      "ru-RU": "a1e0d255"
+    }
   },
   "已按关键词跨目录搜索": {
     "en-US": "Cross-directory search by keyword",
@@ -1849,7 +3345,18 @@
     "fr-FR": "Recherche croisée par mot-clé",
     "ko-KR": "키워드로 디렉토리 간 검색",
     "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(53744-53758)"],
-    "$id": 11449
+    "$id": 11449,
+    "$reviewed": {
+      "ar-EG": "6bca5e0a",
+      "de-DE": "8aa9d673",
+      "en-US": "404d36cd",
+      "es-ES": "410822f6",
+      "fr-FR": "83fcbe46",
+      "ja-JP": "e52f1b21",
+      "ko-KR": "25a872b2",
+      "pt-PT": "684db884",
+      "ru-RU": "74f00093"
+    }
   },
   "...": {
     "en-US": "...",
@@ -1862,7 +3369,18 @@
     "fr-FR": "...",
     "ko-KR": "...",
     "$files": ["src/renderer/components/file-explorer/ResourceContentionBanner.tsx(511-518)"],
-    "$id": 32275
+    "$id": 32275,
+    "$reviewed": {
+      "ar-EG": "6eae3a5b",
+      "de-DE": "6eae3a5b",
+      "en-US": "6eae3a5b",
+      "es-ES": "6eae3a5b",
+      "fr-FR": "6eae3a5b",
+      "ja-JP": "6eae3a5b",
+      "ko-KR": "6eae3a5b",
+      "pt-PT": "6eae3a5b",
+      "ru-RU": "6eae3a5b"
+    }
   },
   "检测到界面卡顿，文件分析队列可能占用了较多算力，暂停它可让当前操作更流畅": {
     "en-US": "The interface is stuck. The file analysis queue may be taking up more computing power. Pausing it can make the current operation smoother.",
@@ -1878,7 +3396,18 @@
       "src/renderer/components/file-explorer/ResourceContentionBanner.tsx(2359-2399)",
       "src/renderer/components/file-explorer/ResourceContentionBanner.tsx(3046-3086)"
     ],
-    "$id": 32276
+    "$id": 32276,
+    "$reviewed": {
+      "ar-EG": "3fed525c",
+      "de-DE": "3941b7ad",
+      "en-US": "8ebb6805",
+      "es-ES": "44bcdc8b",
+      "fr-FR": "77aaa87a",
+      "ja-JP": "41d12f2f",
+      "ko-KR": "91966f1c",
+      "pt-PT": "bcaadb43",
+      "ru-RU": "28f326e2"
+    }
   },
   "暂停文件分析": {
     "en-US": "Pause File Analysis",
@@ -1891,7 +3420,18 @@
     "fr-FR": "Mettre en pause l'analyse de fichiers",
     "ko-KR": "파일 분석 일시정지",
     "$files": ["src/renderer/components/file-explorer/ResourceContentionBanner.tsx(2948-2958)"],
-    "$id": 22314
+    "$id": 22314,
+    "$reviewed": {
+      "ar-EG": "f201345e",
+      "de-DE": "2c9d97cc",
+      "en-US": "b8e63b0d",
+      "es-ES": "da9bd8d6",
+      "fr-FR": "d56e4bc8",
+      "ja-JP": "31fa24b5",
+      "ko-KR": "f25379b8",
+      "pt-PT": "9b999776",
+      "ru-RU": "820581dd"
+    }
   },
   "选择一个文件以预览": {
     "en-US": "Select a file to preview",
@@ -1904,7 +3444,18 @@
     "fr-FR": "Sélectionnez un fichier à prévisualiser",
     "ko-KR": "미리 볼 파일을 선택하세요",
     "$files": ["src/renderer/components/file-explorer/SplitPreviewPanel.tsx(3896-3909)"],
-    "$id": 10270
+    "$id": 10270,
+    "$reviewed": {
+      "ar-EG": "51a4fe8e",
+      "de-DE": "5742b411",
+      "en-US": "382f4392",
+      "es-ES": "9b23c6bf",
+      "fr-FR": "aacbb3aa",
+      "ja-JP": "fab59249",
+      "ko-KR": "1a7123f4",
+      "pt-PT": "f1d0481f",
+      "ru-RU": "d92a5c42"
+    }
   },
   "双击文件或单击文件列表中的项": {
     "en-US": "Double-click a file or click an item in the file list",
@@ -1917,7 +3468,18 @@
     "fr-FR": "Double-cliquez sur un fichier ou cliquez sur un élément dans la liste des fichiers",
     "ko-KR": "파일을 두 번 클릭하거나 파일 목록에서 항목을 클릭합니다.",
     "$files": ["src/renderer/components/file-explorer/SplitPreviewPanel.tsx(3998-4016)"],
-    "$id": 10271
+    "$id": 10271,
+    "$reviewed": {
+      "ar-EG": "3ce2aca5",
+      "de-DE": "99669065",
+      "en-US": "18076093",
+      "es-ES": "6c5299af",
+      "fr-FR": "72e48b8b",
+      "ja-JP": "2494c9c5",
+      "ko-KR": "a5627456",
+      "pt-PT": "59ab7134",
+      "ru-RU": "1f64a78d"
+    }
   },
   "播放进度": {
     "en-US": "Playback progress",
@@ -1930,7 +3492,18 @@
     "fr-FR": "Progression de la lecture",
     "ko-KR": "재생 진행률",
     "$files": ["src/renderer/components/file-explorer/StreamVideoControls.tsx(1927-1935)"],
-    "$id": 39466
+    "$id": 39466,
+    "$reviewed": {
+      "ar-EG": "298eee1a",
+      "de-DE": "edcdf037",
+      "en-US": "9b734216",
+      "es-ES": "7cc0fe3c",
+      "fr-FR": "1e2a27e1",
+      "ja-JP": "ce1440d3",
+      "ko-KR": "37a6f518",
+      "pt-PT": "31a14a05",
+      "ru-RU": "6758f4ad"
+    }
   },
   "播放": {
     "en-US": "Play",
@@ -1943,7 +3516,18 @@
     "fr-FR": "Jouer",
     "ko-KR": "놀다",
     "$files": ["src/renderer/components/file-explorer/StreamVideoControls.tsx(2510-2516)"],
-    "$id": 39467
+    "$id": 39467,
+    "$reviewed": {
+      "ar-EG": "56e621cd",
+      "de-DE": "a7879d69",
+      "en-US": "5d12bd53",
+      "es-ES": "06d92aef",
+      "fr-FR": "9639d4d6",
+      "ja-JP": "66a340bc",
+      "ko-KR": "16d2e304",
+      "pt-PT": "edab7cd5",
+      "ru-RU": "1fe3b27f"
+    }
   },
   "取消静音": {
     "en-US": "Un-mute",
@@ -1956,7 +3540,18 @@
     "fr-FR": "Désactiver le mode silencieux",
     "ko-KR": "음소거 해제",
     "$files": ["src/renderer/components/file-explorer/StreamVideoControls.tsx(3067-3075)"],
-    "$id": 39468
+    "$id": 39468,
+    "$reviewed": {
+      "ar-EG": "315a37ce",
+      "de-DE": "776dc5ca",
+      "en-US": "3487d4b3",
+      "es-ES": "380dd6cb",
+      "fr-FR": "329b1ac2",
+      "ja-JP": "e2db49bf",
+      "ko-KR": "b5d82b1e",
+      "pt-PT": "e0b13bfe",
+      "ru-RU": "a07b8e6b"
+    }
   },
   "静音": {
     "en-US": "Mute Volume",
@@ -1966,10 +3561,21 @@
     "ru-RU": "Бесшумный тип",
     "ja-JP": "ミュート",
     "de-DE": "Stumme",
-    "fr-FR": "Mute ",
+    "fr-FR": "Mute",
     "ko-KR": "음소거",
     "$files": ["src/renderer/components/file-explorer/StreamVideoControls.tsx(3079-3085)"],
-    "$id": 39469
+    "$id": 39469,
+    "$reviewed": {
+      "ar-EG": "9ee7131a",
+      "de-DE": "cfbef5a6",
+      "en-US": "93e5cc50",
+      "es-ES": "e0e97eeb",
+      "fr-FR": "0f097348",
+      "ja-JP": "85b16aad",
+      "ko-KR": "7461bc21",
+      "pt-PT": "06df758c",
+      "ru-RU": "ad479ced"
+    }
   },
   "音量": {
     "en-US": "Volume",
@@ -1979,10 +3585,21 @@
     "ru-RU": "Громкость",
     "ja-JP": "Volume",
     "de-DE": "Lautstärke",
-    "fr-FR": "Volume ",
+    "fr-FR": "Volume",
     "ko-KR": "볼륨",
     "$files": ["src/renderer/components/file-explorer/StreamVideoControls.tsx(3353-3359)"],
-    "$id": 39470
+    "$id": 39470,
+    "$reviewed": {
+      "ar-EG": "df40b830",
+      "de-DE": "096f4c46",
+      "en-US": "3b18e8e3",
+      "es-ES": "9111b3c9",
+      "fr-FR": "3b18e8e3",
+      "ja-JP": "3b18e8e3",
+      "ko-KR": "8ea2c943",
+      "pt-PT": "3b18e8e3",
+      "ru-RU": "62177700"
+    }
   },
   "软解模式播放中": {
     "en-US": "Playing in Compatibility Mode",
@@ -1998,7 +3615,18 @@
       "src/renderer/components/file-explorer/StreamVideoControls.tsx(3750-3761)",
       "src/renderer/components/file-explorer/StreamVideoControls.tsx(4325-4336)"
     ],
-    "$id": 39472
+    "$id": 39472,
+    "$reviewed": {
+      "ar-EG": "ec2f62ee",
+      "de-DE": "13f51801",
+      "en-US": "5bd72c40",
+      "es-ES": "363361ef",
+      "fr-FR": "7f604a70",
+      "ja-JP": "3acfee81",
+      "ko-KR": "03251b00",
+      "pt-PT": "4dbeac0a",
+      "ru-RU": "64adcc92"
+    }
   },
   "退出全屏": {
     "en-US": "Exit full screen",
@@ -2014,7 +3642,18 @@
       "src/renderer/components/file-explorer/StreamVideoControls.tsx(4448-4456)",
       "src/renderer/components/file-explorer/StreamVideoControls.tsx(4593-4601)"
     ],
-    "$id": 32787
+    "$id": 32787,
+    "$reviewed": {
+      "ar-EG": "3627414f",
+      "de-DE": "031232bb",
+      "en-US": "3d9afdaa",
+      "es-ES": "b28311fc",
+      "fr-FR": "874b05be",
+      "ja-JP": "ae53a0f1",
+      "ko-KR": "8b913a75",
+      "pt-PT": "d40b4221",
+      "ru-RU": "1ccf64a6"
+    }
   },
   "全屏播放": {
     "en-US": "Full screen playback",
@@ -2030,7 +3669,18 @@
       "src/renderer/components/file-explorer/StreamVideoControls.tsx(4460-4468)",
       "src/renderer/components/file-explorer/StreamVideoControls.tsx(4605-4613)"
     ],
-    "$id": 32788
+    "$id": 32788,
+    "$reviewed": {
+      "ar-EG": "79ebba97",
+      "de-DE": "7461516a",
+      "en-US": "9b687614",
+      "es-ES": "e0da5dea",
+      "fr-FR": "73b8be51",
+      "ja-JP": "7eaf67fe",
+      "ko-KR": "e3c78e19",
+      "pt-PT": "8c1cd629",
+      "ru-RU": "80f5bb0a"
+    }
   },
   "立即配置以开启分析 ➔": {
     "en-US": "Configure now to turn on analysis ➔",
@@ -2043,10 +3693,21 @@
     "fr-FR": "Configurez maintenant pour activer l'analyse ➔",
     "ko-KR": "분석을 활성화하려면 지금 구성하세요 ➔",
     "$files": ["src/renderer/components/file-explorer/WorkspacePendingConfigBanner.tsx(1532-1547)"],
-    "$id": 22942
+    "$id": 22942,
+    "$reviewed": {
+      "ar-EG": "97fbb020",
+      "de-DE": "7323370e",
+      "en-US": "67d46aed",
+      "es-ES": "51303cee",
+      "fr-FR": "0d7780f6",
+      "ja-JP": "c89d27fe",
+      "ko-KR": "74b2c54f",
+      "pt-PT": "c7f56345",
+      "ru-RU": "0fc74191"
+    }
   },
   "当前工作区尚未确认 AI 分析策略，文件分析已拦截。": {
-    "en-US": "The current workspace has not confirmed the AI ​​analysis policy and file analysis has been blocked.",
+    "en-US": "The current workspace has not confirmed the AI analysis policy and file analysis has been blocked.",
     "es-ES": "El espacio de trabajo actual no ha confirmado la política de análisis de IA y el análisis de archivos ha sido bloqueado.",
     "ar-EG": "لم تؤكد مساحة العمل الحالية سياسة تحليل الذكاء الاصطناعي وتم حظر تحليل الملفات.",
     "pt-PT": "O espaço de trabalho atual não confirmou a política de análise de IA e a análise de arquivos foi bloqueada.",
@@ -2056,7 +3717,18 @@
     "fr-FR": "L'espace de travail actuel n'a pas confirmé la politique d'analyse de l'IA et l'analyse des fichiers a été bloquée.",
     "ko-KR": "현재 워크스페이스에서는 AI 분석 정책이 확인되지 않아 파일 분석이 차단되었습니다.",
     "$files": ["src/renderer/components/file-explorer/WorkspacePendingConfigBanner.tsx(1681-1711)"],
-    "$id": 22943
+    "$id": 22943,
+    "$reviewed": {
+      "ar-EG": "c03000f5",
+      "de-DE": "8a5458fc",
+      "en-US": "dfa8a627",
+      "es-ES": "f8cd98ad",
+      "fr-FR": "818c21d8",
+      "ja-JP": "e2282934",
+      "ko-KR": "e4f8053b",
+      "pt-PT": "b879bdaa",
+      "ru-RU": "ad054135"
+    }
   },
   "推荐": {
     "en-US": "Recommend",
@@ -2069,7 +3741,18 @@
     "fr-FR": "Recommander",
     "ko-KR": "추천하다",
     "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(3845-3851)"],
-    "$id": 33024
+    "$id": 33024,
+    "$reviewed": {
+      "ar-EG": "29fa8269",
+      "de-DE": "01b17681",
+      "en-US": "c7aea4d8",
+      "es-ES": "ddee1bc6",
+      "fr-FR": "b8160f3c",
+      "ja-JP": "343a26d4",
+      "ko-KR": "8e2c6577",
+      "pt-PT": "ddee1bc6",
+      "ru-RU": "975feaa5"
+    }
   },
   "宽泛": {
     "en-US": "Broad",
@@ -2082,7 +3765,18 @@
     "fr-FR": "Large",
     "ko-KR": "넓은",
     "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(3884-3890)"],
-    "$id": 33025
+    "$id": 33025,
+    "$reviewed": {
+      "ar-EG": "9d8955d8",
+      "de-DE": "6f39bb5c",
+      "en-US": "d7d5e0cc",
+      "es-ES": "78efa2ac",
+      "fr-FR": "738fd1d2",
+      "ja-JP": "f578376f",
+      "ko-KR": "b21b6cbc",
+      "pt-PT": "2b4cb2eb",
+      "ru-RU": "3a6502e9"
+    }
   },
   "精准": {
     "en-US": "Precise",
@@ -2095,7 +3789,18 @@
     "fr-FR": "Précis",
     "ko-KR": "정확한",
     "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(3894-3900)"],
-    "$id": 33026
+    "$id": 33026,
+    "$reviewed": {
+      "ar-EG": "2d85d0e8",
+      "de-DE": "3b5d73a9",
+      "en-US": "90b4ffcf",
+      "es-ES": "341079e8",
+      "fr-FR": "9f1d958e",
+      "ja-JP": "8154da0e",
+      "ko-KR": "d3f93117",
+      "pt-PT": "341079e8",
+      "ru-RU": "f77f0c1c"
+    }
   },
   "正在加载视觉搜索模型，相关图片稍后追加…": {
     "en-US": "Loading visual search model, related pictures will be appended later...",
@@ -2108,7 +3813,18 @@
     "fr-FR": "Chargement du modèle de recherche visuelle, les images associées seront ajoutées plus tard...",
     "ko-KR": "시각적 검색 모델 로딩 중, 관련 사진은 추후 첨부하겠습니다...",
     "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(29526-29550)"],
-    "$id": 22052
+    "$id": 22052,
+    "$reviewed": {
+      "ar-EG": "56411655",
+      "de-DE": "6b21ad35",
+      "en-US": "7ab8b61d",
+      "es-ES": "02056bbc",
+      "fr-FR": "7692f99b",
+      "ja-JP": "7a7f2bee",
+      "ko-KR": "261f7865",
+      "pt-PT": "fea239f9",
+      "ru-RU": "76318ff8"
+    }
   },
   "深度语义搜索暂时不可用，已为您展示基础字面匹配结果": {
     "en-US": "Deep semantic search is temporarily unavailable. Basic literal matching results have been shown to you.",
@@ -2121,7 +3837,18 @@
     "fr-FR": "La recherche sémantique approfondie est temporairement indisponible. Les résultats de base de la correspondance littérale vous ont été présentés.",
     "ko-KR": "심층 의미 검색을 일시적으로 사용할 수 없습니다. 기본 리터럴 일치 결과가 표시되었습니다.",
     "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(30055-30084)"],
-    "$id": 31635
+    "$id": 31635,
+    "$reviewed": {
+      "ar-EG": "08a3efc9",
+      "de-DE": "e9cfe2a1",
+      "en-US": "f41850e1",
+      "es-ES": "b8a93b1f",
+      "fr-FR": "04755965",
+      "ja-JP": "c36fd863",
+      "ko-KR": "9be98589",
+      "pt-PT": "58c5a878",
+      "ru-RU": "9f86224f"
+    }
   },
   "未选择工作目录": {
     "en-US": "No working directory selected",
@@ -2134,7 +3861,18 @@
     "fr-FR": "Aucun répertoire de travail sélectionné",
     "ko-KR": "선택한 작업 디렉터리 없음",
     "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(30523-30534)"],
-    "$id": 21036
+    "$id": 21036,
+    "$reviewed": {
+      "ar-EG": "4052f09d",
+      "de-DE": "8a8f3e66",
+      "en-US": "d62b63af",
+      "es-ES": "079d2ab3",
+      "fr-FR": "7e43326f",
+      "ja-JP": "7405dab3",
+      "ko-KR": "cecde5fb",
+      "pt-PT": "4b06eadc",
+      "ru-RU": "d94707a0"
+    }
   },
   "请先在顶部导航栏选择有效的工作目录，即可开始全域混合搜索": {
     "en-US": "Please select a valid working directory in the top navigation bar to start a global hybrid search",
@@ -2147,7 +3885,18 @@
     "fr-FR": "Veuillez sélectionner un répertoire de travail valide dans la barre de navigation supérieure pour lancer une recherche hybride globale",
     "ko-KR": "글로벌 하이브리드 검색을 시작하려면 상단 탐색 모음에서 유효한 작업 디렉터리를 선택하십시오",
     "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(30562-30594)"],
-    "$id": 21037
+    "$id": 21037,
+    "$reviewed": {
+      "ar-EG": "c5bfa541",
+      "de-DE": "105a6fa1",
+      "en-US": "2f406987",
+      "es-ES": "4766293c",
+      "fr-FR": "1504fa92",
+      "ja-JP": "ef31398d",
+      "ko-KR": "7f16283a",
+      "pt-PT": "63335dd0",
+      "ru-RU": "a40430ea"
+    }
   },
   "全域搜索:": {
     "en-US": "Global search:",
@@ -2160,7 +3909,18 @@
     "fr-FR": "Recherche globale:",
     "ko-KR": "글로벌 검색:",
     "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(31901-31910)"],
-    "$id": 21229
+    "$id": 21229,
+    "$reviewed": {
+      "ar-EG": "e4891afd",
+      "de-DE": "33555d1c",
+      "en-US": "baff06f4",
+      "es-ES": "9f1b024a",
+      "fr-FR": "a58ee528",
+      "ja-JP": "c23d9af8",
+      "ko-KR": "1337d4cb",
+      "pt-PT": "f651bfa1",
+      "ru-RU": "84271f54"
+    }
   },
   "字面检索中...": {
     "en-US": "Searching literally...",
@@ -2173,7 +3933,18 @@
     "fr-FR": "En cherchant littéralement...",
     "ko-KR": "말 그대로 검색 중...",
     "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(32625-32637)"],
-    "$id": 31636
+    "$id": 31636,
+    "$reviewed": {
+      "ar-EG": "f0582781",
+      "de-DE": "77e464c3",
+      "en-US": "99e60b13",
+      "es-ES": "bf15036d",
+      "fr-FR": "4703414f",
+      "ja-JP": "3546a29c",
+      "ko-KR": "470445e4",
+      "pt-PT": "bd383cee",
+      "ru-RU": "766cdd29"
+    }
   },
   "深度语义对齐中...": {
     "en-US": "Deep semantic alignment...",
@@ -2186,7 +3957,18 @@
     "fr-FR": "Alignement sémantique profond...",
     "ko-KR": "깊은 의미 정렬...",
     "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(32665-32679)"],
-    "$id": 21856
+    "$id": 21856,
+    "$reviewed": {
+      "ar-EG": "12069449",
+      "de-DE": "35e67e13",
+      "en-US": "89d3a115",
+      "es-ES": "4a79318d",
+      "fr-FR": "64d141d7",
+      "ja-JP": "c9d2d1a0",
+      "ko-KR": "c0d87a76",
+      "pt-PT": "bfc342e1",
+      "ru-RU": "007f57c2"
+    }
   },
   "前 500 项": {
     "en-US": "Top 500 items",
@@ -2199,7 +3981,18 @@
     "fr-FR": "Top 500 des articles",
     "ko-KR": "상위 500 개 항목",
     "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(32984-32995)"],
-    "$id": 21231
+    "$id": 21231,
+    "$reviewed": {
+      "ar-EG": "5398a738",
+      "de-DE": "7cb1eb53",
+      "en-US": "4af9ecb5",
+      "es-ES": "4a5d7fd4",
+      "fr-FR": "cb12025c",
+      "ja-JP": "44a4406a",
+      "ko-KR": "9630c1c4",
+      "pt-PT": "2ac5d1b5",
+      "ru-RU": "4970e1ef"
+    }
   },
   "匹配度调节（绿色 28%~42% 为推荐最优区间，默认 30%）：向左调低可搜出颜色或模糊相关画面，向右调高则结果更精准": {
     "en-US": "Matching degree adjustment (green 28%~42% is the recommended optimal range, the default is 30%): Turn down to the left to find colors or blur related pictures, and turn up to the right to get more accurate results",
@@ -2212,7 +4005,18 @@
     "fr-FR": "Ajustement du degré correspondant (vert 28%~42% est la plage optimale recommandée, la valeur par défaut est de 30%): Tournez vers la gauche pour trouver les couleurs ou flouter les images associées, et tournez vers la droite pour obtenir des résultats plus précis",
     "ko-KR": "일치하는 정도 조정(녹색 28%~42%는 권장 최적의 범위,기본값은 30%):색상을 찾거나 관련 사진을 흐리게하려면 왼쪽으로 아래로 돌리고 더 정확한 결과를 얻으려면 오른쪽으로 돌립니다",
     "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(33397-33484)"],
-    "$id": 33027
+    "$id": 33027,
+    "$reviewed": {
+      "ar-EG": "47db3dc1",
+      "de-DE": "e0f26867",
+      "en-US": "5e06826f",
+      "es-ES": "eea8ef43",
+      "fr-FR": "3bfe0100",
+      "ja-JP": "9ba4b550",
+      "ko-KR": "ddafaa5e",
+      "pt-PT": "6f66b864",
+      "ru-RU": "45814cf2"
+    }
   },
   "匹配度": {
     "en-US": "Fit",
@@ -2228,7 +4032,18 @@
       "src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(33642-33649)",
       "src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(34124-34131)"
     ],
-    "$id": 39474
+    "$id": 39474,
+    "$reviewed": {
+      "ar-EG": "5b71d5dd",
+      "de-DE": "23c5b9d7",
+      "en-US": "dab564d8",
+      "es-ES": "210b146d",
+      "fr-FR": "faaa21a7",
+      "ja-JP": "ed152585",
+      "ko-KR": "dc32e6e0",
+      "pt-PT": "9419bddb",
+      "ru-RU": "8d5243a1"
+    }
   },
   "恢复默认": {
     "en-US": "Restore default",
@@ -2244,7 +4059,18 @@
       "src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(35646-35654)",
       "src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(35808-35816)"
     ],
-    "$id": 39475
+    "$id": 39475,
+    "$reviewed": {
+      "ar-EG": "e3629ac2",
+      "de-DE": "7fbd8e8f",
+      "en-US": "cd98ea26",
+      "es-ES": "d1588626",
+      "fr-FR": "305ddbff",
+      "ja-JP": "a6d882ef",
+      "ko-KR": "a2d19eaa",
+      "pt-PT": "93248f75",
+      "ru-RU": "74df4f4f"
+    }
   },
   "匹配文件: {count} 个": {
     "en-US": "Matching files: {count} pcs",
@@ -2257,7 +4083,18 @@
     "fr-FR": "Fichiers correspondants: {count} pcs",
     "ko-KR": "일치하는 파일:{count}개",
     "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(36891-36910)"],
-    "$id": 21038
+    "$id": 21038,
+    "$reviewed": {
+      "ar-EG": "dfa14b78",
+      "de-DE": "5c73eade",
+      "en-US": "0eaef71a",
+      "es-ES": "e3109365",
+      "fr-FR": "2ae3d40d",
+      "ja-JP": "76e9d2a3",
+      "ko-KR": "511f9997",
+      "pt-PT": "1f655f37",
+      "ru-RU": "0cc6d307"
+    }
   },
   "（包含未分析与已分析文件）": {
     "en-US": "(Including unanalyzed and analyzed files)",
@@ -2270,7 +4107,18 @@
     "fr-FR": "(Y compris les fichiers non analysés et analysés)",
     "ko-KR": "(분석되지 않은 파일 및 분석 된 파일 포함)",
     "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(37075-37092)"],
-    "$id": 41005
+    "$id": 41005,
+    "$reviewed": {
+      "ar-EG": "eaf84265",
+      "de-DE": "e7f03242",
+      "en-US": "072e3e18",
+      "es-ES": "0593ed6e",
+      "fr-FR": "29688309",
+      "ja-JP": "c8dde1ff",
+      "ko-KR": "f4b67474",
+      "pt-PT": "c43abd5f",
+      "ru-RU": "0ec5fe51"
+    }
   },
   "提示: 结果已达到最大单次展示上限（500项）": {
     "en-US": "Reminder: The result has reached the maximum single display limit (500 items)",
@@ -2283,7 +4131,18 @@
     "fr-FR": "Rappel: Le résultat a atteint la limite maximale d'affichage unique (500 éléments)",
     "ko-KR": "알림:결과가 최대 단일 디스플레이 제한(500 개 항목)에 도달했습니다.",
     "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(37699-37726)"],
-    "$id": 21039
+    "$id": 21039,
+    "$reviewed": {
+      "ar-EG": "a32b8b14",
+      "de-DE": "30b2f4f7",
+      "en-US": "7c61337e",
+      "es-ES": "dfe10e48",
+      "fr-FR": "481bdea0",
+      "ja-JP": "56d6f764",
+      "ko-KR": "07ebbe1a",
+      "pt-PT": "84463546",
+      "ru-RU": "c0c6bada"
+    }
   },
   "没有找到匹配的文件": {
     "en-US": "No matching file found",
@@ -2296,7 +4155,18 @@
     "fr-FR": "Aucun fichier correspondant trouvé",
     "ko-KR": "일치하는 파일을 찾을 수 없습니다",
     "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(37970-37983)"],
-    "$id": 41006
+    "$id": 41006,
+    "$reviewed": {
+      "ar-EG": "5b7140e5",
+      "de-DE": "df0688a4",
+      "en-US": "c261d8e5",
+      "es-ES": "c044d4e3",
+      "fr-FR": "6365f518",
+      "ja-JP": "d1a7e28e",
+      "ko-KR": "254377b7",
+      "pt-PT": "d9ed4aa9",
+      "ru-RU": "c931c254"
+    }
   },
   "试试调低右上角的匹配度滑块，或换一个更简短的关键词。": {
     "en-US": "Try lowering the matching slider in the upper right corner, or changing to a shorter keyword.",
@@ -2309,7 +4179,18 @@
     "fr-FR": "Essayez d'abaisser le curseur correspondant dans le coin supérieur droit ou de passer à un mot clé plus court.",
     "ko-KR": "오른쪽 상단 모서리에 있는 일치하는 슬라이더를 낮추거나 더 짧은 키워드로 변경해 보십시오.",
     "$files": ["src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(38015-38045)"],
-    "$id": 41007
+    "$id": 41007,
+    "$reviewed": {
+      "ar-EG": "fb88945f",
+      "de-DE": "2ab474e4",
+      "en-US": "92999938",
+      "es-ES": "006798ea",
+      "fr-FR": "2ca4ed93",
+      "ja-JP": "1a729de2",
+      "ko-KR": "84a997a9",
+      "pt-PT": "3af180ad",
+      "ru-RU": "d4611f98"
+    }
   },
   "正在搜索...": {
     "en-US": "Searching...",
@@ -2322,7 +4203,18 @@
     "fr-FR": "Chercher...",
     "ko-KR": "검색...",
     "$files": ["src/renderer/components/file-explorer/FileExplorerLayout/index.tsx(18501-18512)"],
-    "$id": 21776
+    "$id": 21776,
+    "$reviewed": {
+      "ar-EG": "6d4c4204",
+      "de-DE": "a74cda3e",
+      "en-US": "ba2b5a5f",
+      "es-ES": "cc798cf1",
+      "fr-FR": "e1bc9d28",
+      "ja-JP": "f38e5923",
+      "ko-KR": "7ce859e0",
+      "pt-PT": "8cc41720",
+      "ru-RU": "a1e0d255"
+    }
   },
   "正在加载文件...": {
     "en-US": "Loading files...",
@@ -2335,7 +4227,18 @@
     "fr-FR": "Chargement des fichiers...",
     "ko-KR": "파일 로드 중...",
     "$files": ["src/renderer/components/file-explorer/FileExplorerLayout/index.tsx(18542-18555)"],
-    "$id": 22197
+    "$id": 22197,
+    "$reviewed": {
+      "ar-EG": "4d7e3424",
+      "de-DE": "18459b5b",
+      "en-US": "a4dd20b1",
+      "es-ES": "c68a7266",
+      "fr-FR": "9e3a60fa",
+      "ja-JP": "9944b48d",
+      "ko-KR": "2d812764",
+      "pt-PT": "74faad10",
+      "ru-RU": "19bd06f3"
+    }
   },
   "正在检索文件名、标签与深度多模态语义内容...": {
     "en-US": "Retrieving file names, tags and deep multi-modal semantic content...",
@@ -2348,7 +4251,18 @@
     "fr-FR": "Récupération de noms de fichiers, de balises et de contenu sémantique multimodal approfondi...",
     "ko-KR": "파일 이름, 태그 및 깊은 다중 모드 의미 콘텐츠 검색 중...",
     "$files": ["src/renderer/components/file-explorer/FileExplorerLayout/index.tsx(18741-18768)"],
-    "$id": 22198
+    "$id": 22198,
+    "$reviewed": {
+      "ar-EG": "7cc35705",
+      "de-DE": "5f4a003f",
+      "en-US": "368bd314",
+      "es-ES": "a2ab1511",
+      "fr-FR": "846c64f6",
+      "ja-JP": "a01e40b2",
+      "ko-KR": "5bc005b8",
+      "pt-PT": "d2b32f53",
+      "ru-RU": "867641a6"
+    }
   },
   "正在读取目录内容与文件元数据...": {
     "en-US": "Reading directory contents and file metadata...",
@@ -2361,7 +4275,18 @@
     "fr-FR": "Lecture du contenu du répertoire et des métadonnées des fichiers...",
     "ko-KR": "디렉터리 내용 및 파일 메타데이터를 읽는 중...",
     "$files": ["src/renderer/components/file-explorer/FileExplorerLayout/index.tsx(18798-18819)"],
-    "$id": 22199
+    "$id": 22199,
+    "$reviewed": {
+      "ar-EG": "e9fe57d6",
+      "de-DE": "144a8dd1",
+      "en-US": "922c33e6",
+      "es-ES": "15ae2c57",
+      "fr-FR": "426434db",
+      "ja-JP": "138af6b6",
+      "ko-KR": "fb000379",
+      "pt-PT": "ba73a735",
+      "ru-RU": "a436fe2f"
+    }
   },
   "在此维度中未找到文件": {
     "en-US": "File not found in this dimension",
@@ -2374,7 +4299,18 @@
     "fr-FR": "Fichier introuvable dans cette dimension",
     "ko-KR": "이 차원에서 파일을 찾을 수 없습니다.",
     "$files": ["src/renderer/components/file-explorer/FileExplorerLayout/index.tsx(19351-19365)"],
-    "$id": 7514
+    "$id": 7514,
+    "$reviewed": {
+      "ar-EG": "cbc03e2e",
+      "de-DE": "9b8f6fb0",
+      "en-US": "7e12c51d",
+      "es-ES": "5448cb3e",
+      "fr-FR": "89acbe0e",
+      "ja-JP": "62849f7c",
+      "ko-KR": "24f6ce0a",
+      "pt-PT": "bbb969de",
+      "ru-RU": "88aa7d0a"
+    }
   },
   "当前维度标签下暂无匹配文件，请选择其他维度分类。": {
     "en-US": "There are no matching files under the current dimension label. Please select another dimension category.",
@@ -2387,7 +4323,18 @@
     "fr-FR": "Il n'existe aucun fichier correspondant sous l'étiquette de dimension actuelle. Veuillez sélectionner une autre catégorie de dimension.",
     "ko-KR": "현재 측정기준 라벨 아래에 일치하는 파일이 없습니다. 다른 측정기준 카테고리를 선택하세요.",
     "$files": ["src/renderer/components/file-explorer/FileExplorerLayout/index.tsx(19403-19431)"],
-    "$id": 7515
+    "$id": 7515,
+    "$reviewed": {
+      "ar-EG": "2e30a8df",
+      "de-DE": "4d2e3f40",
+      "en-US": "024ef682",
+      "es-ES": "337a7905",
+      "fr-FR": "75a07895",
+      "ja-JP": "414ea47c",
+      "ko-KR": "3476718e",
+      "pt-PT": "8181e48c",
+      "ru-RU": "848c0590"
+    }
   },
   "无法打开链接": {
     "en-US": "Unable to open link",
@@ -2400,7 +4347,18 @@
     "fr-FR": "Impossible d'ouvrir le lien",
     "ko-KR": "링크를 열 수 없습니다",
     "$files": ["src/renderer/components/file-explorer/header/NewsTicker.tsx(2723-2733)"],
-    "$id": 32789
+    "$id": 32789,
+    "$reviewed": {
+      "ar-EG": "10ae3810",
+      "de-DE": "14a1432e",
+      "en-US": "4d9a2e1c",
+      "es-ES": "211f3a8d",
+      "fr-FR": "76e9511d",
+      "ja-JP": "d8e500a1",
+      "ko-KR": "ac8d1fa6",
+      "pt-PT": "fb5eafe7",
+      "ru-RU": "0852e4d7"
+    }
   },
   "最新动态": {
     "en-US": "Latest news",
@@ -2413,7 +4371,18 @@
     "fr-FR": "Dernières nouvelles",
     "ko-KR": "최신 뉴스",
     "$files": ["src/renderer/components/file-explorer/header/NewsTicker.tsx(4548-4556)"],
-    "$id": 32790
+    "$id": 32790,
+    "$reviewed": {
+      "ar-EG": "17c515bc",
+      "de-DE": "a280005f",
+      "en-US": "d1339861",
+      "es-ES": "f5bda4ee",
+      "fr-FR": "f5a7cb56",
+      "ja-JP": "18b3fc19",
+      "ko-KR": "9e68992d",
+      "pt-PT": "f2e12cef",
+      "ru-RU": "725944d5"
+    }
   },
   "AI 摘要功能已上线!": {
     "en-US": "AI summary function is now online!",
@@ -2426,7 +4395,18 @@
     "fr-FR": "La fonction de résumé de l'IA est maintenant en ligne !",
     "ko-KR": "AI 요약 기능이 온라인에 공개되었습니다!",
     "$files": ["src/renderer/components/file-explorer/header/NewsTicker.tsx(6833-6848)"],
-    "$id": 32791
+    "$id": 32791,
+    "$reviewed": {
+      "ar-EG": "f9ab666c",
+      "de-DE": "7d9958e7",
+      "en-US": "72376af4",
+      "es-ES": "fb9066d9",
+      "fr-FR": "32849ae4",
+      "ja-JP": "53c114be",
+      "ko-KR": "1f77045b",
+      "pt-PT": "83807fcb",
+      "ru-RU": "ca6e7e05"
+    }
   },
   "系统图标与元数据": {
     "en-US": "System icons and metadata",
@@ -2439,7 +4419,18 @@
     "fr-FR": "Icônes système et métadonnées",
     "ko-KR": "시스템 아이콘 및 메타데이터",
     "$files": ["src/renderer/components/file-explorer/hooks/usePreviewSession.ts(1334-1346)"],
-    "$id": 38323
+    "$id": 38323,
+    "$reviewed": {
+      "ar-EG": "1e58e501",
+      "de-DE": "5adf410d",
+      "en-US": "de199ed5",
+      "es-ES": "783f5734",
+      "fr-FR": "b841bdf8",
+      "ja-JP": "e2515977",
+      "ko-KR": "f85043b7",
+      "pt-PT": "e2a5db57",
+      "ru-RU": "5dc820e3"
+    }
   },
   "仅列表": {
     "en-US": "List only",
@@ -2454,7 +4445,18 @@
     "$files": [
       "src/renderer/components/file-explorer/layout-switcher/layout-presets.ts(4387-4394)"
     ],
-    "$id": 40886
+    "$id": 40886,
+    "$reviewed": {
+      "ar-EG": "d84f9bc6",
+      "de-DE": "002aa778",
+      "en-US": "6fe3e8d3",
+      "es-ES": "b6f78530",
+      "fr-FR": "6ee2a4a3",
+      "ja-JP": "8d4fd689",
+      "ko-KR": "f844f637",
+      "pt-PT": "5119d313",
+      "ru-RU": "62793673"
+    }
   },
   "列表+预览": {
     "en-US": "List + preview",
@@ -2469,7 +4471,18 @@
     "$files": [
       "src/renderer/components/file-explorer/layout-switcher/layout-presets.ts(4444-4453)"
     ],
-    "$id": 40887
+    "$id": 40887,
+    "$reviewed": {
+      "ar-EG": "ef77ba3b",
+      "de-DE": "a02f5133",
+      "en-US": "c6882c21",
+      "es-ES": "290a2dc6",
+      "fr-FR": "e7504dbd",
+      "ja-JP": "0f4f209d",
+      "ko-KR": "5c46d336",
+      "pt-PT": "e2f79e85",
+      "ru-RU": "1d274cb7"
+    }
   },
   "列表+属性": {
     "en-US": "List + attributes",
@@ -2484,7 +4497,18 @@
     "$files": [
       "src/renderer/components/file-explorer/layout-switcher/layout-presets.ts(4503-4512)"
     ],
-    "$id": 40888
+    "$id": 40888,
+    "$reviewed": {
+      "ar-EG": "ca88c264",
+      "de-DE": "2633d866",
+      "en-US": "31711b81",
+      "es-ES": "e464b886",
+      "fr-FR": "8c727345",
+      "ja-JP": "284547d9",
+      "ko-KR": "8e6bb9a4",
+      "pt-PT": "3a1d9c86",
+      "ru-RU": "f0565dac"
+    }
   },
   "品字布局": {
     "en-US": "Character layout",
@@ -2499,7 +4523,18 @@
     "$files": [
       "src/renderer/components/file-explorer/layout-switcher/layout-presets.ts(4562-4570)"
     ],
-    "$id": 40889
+    "$id": 40889,
+    "$reviewed": {
+      "ar-EG": "cfce1bde",
+      "de-DE": "b72eedca",
+      "en-US": "2d9e7f7a",
+      "es-ES": "776bb040",
+      "fr-FR": "11f3e6e8",
+      "ja-JP": "e2dfdf81",
+      "ko-KR": "7b898bc7",
+      "pt-PT": "cf03e775",
+      "ru-RU": "f38c8da7"
+    }
   },
   "全横排": {
     "en-US": "Full horizontal row",
@@ -2514,7 +4549,18 @@
     "$files": [
       "src/renderer/components/file-explorer/layout-switcher/layout-presets.ts(4615-4622)"
     ],
-    "$id": 40890
+    "$id": 40890,
+    "$reviewed": {
+      "ar-EG": "d44b588a",
+      "de-DE": "6e5f54ce",
+      "en-US": "98b9d3bb",
+      "es-ES": "94604a22",
+      "fr-FR": "326484fe",
+      "ja-JP": "67d0498d",
+      "ko-KR": "6e6180ba",
+      "pt-PT": "4f419595",
+      "ru-RU": "ef469d33"
+    }
   },
   "三宫格": {
     "en-US": "Sannomiya Grid",
@@ -2529,7 +4575,18 @@
     "$files": [
       "src/renderer/components/file-explorer/layout-switcher/layout-presets.ts(4663-4670)"
     ],
-    "$id": 40891
+    "$id": 40891,
+    "$reviewed": {
+      "ar-EG": "9d8e03c2",
+      "de-DE": "a1fd66e6",
+      "en-US": "29a6e6e5",
+      "es-ES": "18860f61",
+      "fr-FR": "967405cc",
+      "ja-JP": "19a07927",
+      "ko-KR": "bc2a8416",
+      "pt-PT": "29a6e6e5",
+      "ru-RU": "81ee91be"
+    }
   },
   "全竖排": {
     "en-US": "Full vertical row",
@@ -2544,7 +4601,18 @@
     "$files": [
       "src/renderer/components/file-explorer/layout-switcher/layout-presets.ts(4718-4725)"
     ],
-    "$id": 40892
+    "$id": 40892,
+    "$reviewed": {
+      "ar-EG": "7b6b7a61",
+      "de-DE": "45d4da2e",
+      "en-US": "02657dcf",
+      "es-ES": "049eb95d",
+      "fr-FR": "996a7f98",
+      "ja-JP": "949437dc",
+      "ko-KR": "3432f085",
+      "pt-PT": "10c0804a",
+      "ru-RU": "276671c7"
+    }
   },
   "默认布局": {
     "en-US": "Default layout",
@@ -2559,7 +4627,18 @@
     "$files": [
       "src/renderer/components/file-explorer/layout-switcher/layout-presets.ts(4753-4761)"
     ],
-    "$id": 40893
+    "$id": 40893,
+    "$reviewed": {
+      "ar-EG": "99781496",
+      "de-DE": "4b8d451a",
+      "en-US": "2ae3a928",
+      "es-ES": "6f02af45",
+      "fr-FR": "15e9463a",
+      "ja-JP": "2d866b79",
+      "ko-KR": "bbc71ff4",
+      "pt-PT": "525a0989",
+      "ru-RU": "b056dff1"
+    }
   },
   "布局切换": {
     "en-US": "Layout switching",
@@ -2574,7 +4653,18 @@
     "$files": [
       "src/renderer/components/file-explorer/layout-switcher/LayoutSwitcherButtons.tsx(3890-3898)"
     ],
-    "$id": 40894
+    "$id": 40894,
+    "$reviewed": {
+      "ar-EG": "55d35bc7",
+      "de-DE": "55cd968a",
+      "en-US": "ea9eacc4",
+      "es-ES": "8fe28dbb",
+      "fr-FR": "b2cbb93b",
+      "ja-JP": "2b1ab881",
+      "ko-KR": "9b828dce",
+      "pt-PT": "6a507f6d",
+      "ru-RU": "d4a1abb6"
+    }
   },
   "更多布局": {
     "en-US": "More layout",
@@ -2590,7 +4680,18 @@
       "src/renderer/components/file-explorer/layout-switcher/LayoutSwitcherButtons.tsx(5707-5715)",
       "src/renderer/components/file-explorer/layout-switcher/LayoutSwitcherButtons.tsx(5776-5784)"
     ],
-    "$id": 40895
+    "$id": 40895,
+    "$reviewed": {
+      "ar-EG": "2767f295",
+      "de-DE": "99ddaa54",
+      "en-US": "6f220b27",
+      "es-ES": "810e0d57",
+      "fr-FR": "8309ab75",
+      "ja-JP": "ee77e109",
+      "ko-KR": "406b07e1",
+      "pt-PT": "3591c5e3",
+      "ru-RU": "129d81b5"
+    }
   },
   "选择页面布局": {
     "en-US": "Select page layout",
@@ -2606,7 +4707,18 @@
       "src/renderer/components/file-explorer/layout-switcher/LayoutSwitcherButtons.tsx(6690-6700)",
       "src/renderer/components/file-explorer/layout-switcher/LayoutSwitcherButtons.tsx(7366-7376)"
     ],
-    "$id": 40896
+    "$id": 40896,
+    "$reviewed": {
+      "ar-EG": "54691f24",
+      "de-DE": "b561ec97",
+      "en-US": "e3ae2583",
+      "es-ES": "5d6ba637",
+      "fr-FR": "52cba19b",
+      "ja-JP": "81a4fa6a",
+      "ko-KR": "14a7ed25",
+      "pt-PT": "a9acec03",
+      "ru-RU": "62e19b53"
+    }
   },
   "快捷工具": {
     "en-US": "Quick tools",
@@ -2621,7 +4733,18 @@
     "$files": [
       "src/renderer/components/file-explorer/layout-switcher/LayoutSwitcherButtons.tsx(9531-9539)"
     ],
-    "$id": 41008
+    "$id": 41008,
+    "$reviewed": {
+      "ar-EG": "0df068ae",
+      "de-DE": "ec385891",
+      "en-US": "c4ad7e8e",
+      "es-ES": "4b1c90dc",
+      "fr-FR": "e4aadf46",
+      "ja-JP": "83b95233",
+      "ko-KR": "ae89c7b8",
+      "pt-PT": "2d0d103c",
+      "ru-RU": "fca5b86f"
+    }
   },
   "分析队列": {
     "en-US": "Analysis queue",
@@ -2636,7 +4759,18 @@
     "$files": [
       "src/renderer/components/file-explorer/layout-switcher/LayoutSwitcherButtons.tsx(10445-10453)"
     ],
-    "$id": 41009
+    "$id": 41009,
+    "$reviewed": {
+      "ar-EG": "09ff2eaa",
+      "de-DE": "76c527b7",
+      "en-US": "fe704100",
+      "es-ES": "24cd8462",
+      "fr-FR": "0a002856",
+      "ja-JP": "529e0d6e",
+      "ko-KR": "1666cf58",
+      "pt-PT": "d0553b0f",
+      "ru-RU": "78f97b35"
+    }
   },
   "重置布局": {
     "en-US": "Reset layout",
@@ -2651,6 +4785,17 @@
     "$files": [
       "src/renderer/components/file-explorer/layout-switcher/LayoutSwitcherButtons.tsx(11325-11333)"
     ],
-    "$id": 41010
+    "$id": 41010,
+    "$reviewed": {
+      "ar-EG": "79ae1eb2",
+      "de-DE": "c6e86f54",
+      "en-US": "5179087c",
+      "es-ES": "b3e09cf1",
+      "fr-FR": "b97ff5b9",
+      "ja-JP": "c7047f45",
+      "ko-KR": "e0b4deab",
+      "pt-PT": "28f04150",
+      "ru-RU": "4dbee8d8"
+    }
   }
 }

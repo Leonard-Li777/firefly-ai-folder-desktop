@@ -10,7 +10,18 @@
     "fr-FR": "Échec de la suppression du répertoire de travail, veuillez réessayer",
     "ko-KR": "작업 디렉토리 삭제에 실패했습니다. 다시 시도해 주세요",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(6559-6575)"],
-    "$id": 8007
+    "$id": 8007,
+    "$reviewed": {
+      "ar-EG": "ad7edef1",
+      "de-DE": "6417f0a3",
+      "en-US": "2f3ca5b5",
+      "es-ES": "a539c782",
+      "fr-FR": "288aae9c",
+      "ja-JP": "56b1bf50",
+      "ko-KR": "55602c39",
+      "pt-PT": "4df1e058",
+      "ru-RU": "d208063c"
+    }
   },
   "工作目录 \"{}\" 已删除": {
     "en-US": "Working directory \"{}\" has been deleted",
@@ -23,7 +34,18 @@
     "fr-FR": "Le répertoire de travail \"{}\" a été supprimé",
     "ko-KR": "작업 디렉터리 \"{}\"이(가) 삭제되었습니다.",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(7129-7146)"],
-    "$id": 3171
+    "$id": 3171,
+    "$reviewed": {
+      "ar-EG": "9d389734",
+      "de-DE": "c2ae728b",
+      "en-US": "a63ffb1a",
+      "es-ES": "b706d074",
+      "fr-FR": "4b7d32e4",
+      "ja-JP": "fe62e542",
+      "ko-KR": "11b4a539",
+      "pt-PT": "2c52b47b",
+      "ru-RU": "cafa0a4b"
+    }
   },
   "删除工作目录失败: {}": {
     "en-US": "Failed to delete working directory: {}",
@@ -36,7 +58,18 @@
     "fr-FR": "Échec de la suppression du répertoire de travail : {}",
     "ko-KR": "작업 디렉터리 삭제 실패: {}",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(7336-7352)"],
-    "$id": 3172
+    "$id": 3172,
+    "$reviewed": {
+      "ar-EG": "c6834ce3",
+      "de-DE": "144ff379",
+      "en-US": "5bb2ca65",
+      "es-ES": "353dc4af",
+      "fr-FR": "a664b1d2",
+      "ja-JP": "7e47c33d",
+      "ko-KR": "a5dc9391",
+      "pt-PT": "1b6764c2",
+      "ru-RU": "1dc57d44"
+    }
   },
   "未知错误": {
     "en-US": "Unknown error",
@@ -49,12 +82,23 @@
     "fr-FR": "Erreur inconnue",
     "ko-KR": "알 수 없는 오류",
     "$files": [
-      "src/renderer/components/settings/workspace-settings.tsx(7396-7404)",
-      "src/renderer/components/settings/workspace-settings.tsx(9094-9102)",
       "src/renderer/components/settings/workspace-settings.tsx(10471-10479)",
-      "src/renderer/components/settings/workspace-settings.tsx(11147-11155)"
+      "src/renderer/components/settings/workspace-settings.tsx(11147-11155)",
+      "src/renderer/components/settings/workspace-settings.tsx(7396-7404)",
+      "src/renderer/components/settings/workspace-settings.tsx(9094-9102)"
     ],
-    "$id": 3392
+    "$id": 3392,
+    "$reviewed": {
+      "ar-EG": "520e392b",
+      "de-DE": "28120df4",
+      "en-US": "e5fd9aa2",
+      "es-ES": "9c256e62",
+      "fr-FR": "c3ec7363",
+      "ja-JP": "5d6cc511",
+      "ko-KR": "5e9f6b80",
+      "pt-PT": "93567c41",
+      "ru-RU": "1047bb7b"
+    }
   },
   "目录 \"{}\" 已重置为未分析状态": {
     "en-US": "Directory \"{}\" has been reset to unparsed state",
@@ -67,7 +111,18 @@
     "fr-FR": "Le répertoire \"{}\" a été réinitialisé à l'état non analysé",
     "ko-KR": "\"{}\" 디렉터리가 구문 분석되지 않은 상태로 재설정되었습니다.",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(8843-8864)"],
-    "$id": 3173
+    "$id": 3173,
+    "$reviewed": {
+      "ar-EG": "c66e6f82",
+      "de-DE": "6cad41ad",
+      "en-US": "aa3ba8c8",
+      "es-ES": "ea8417f8",
+      "fr-FR": "758e80a1",
+      "ja-JP": "457ed0a3",
+      "ko-KR": "753800c2",
+      "pt-PT": "dcca34b8",
+      "ru-RU": "73b504f2"
+    }
   },
   "重置目录失败: {}": {
     "en-US": "Failed to reset directory: {}",
@@ -80,7 +135,18 @@
     "fr-FR": "Échec de la réinitialisation du répertoire : {}",
     "ko-KR": "디렉터리를 재설정하지 못했습니다: {}",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(9036-9050)"],
-    "$id": 3174
+    "$id": 3174,
+    "$reviewed": {
+      "ar-EG": "027d6b29",
+      "de-DE": "14faac0b",
+      "en-US": "ddda519c",
+      "es-ES": "01067b52",
+      "fr-FR": "628c376c",
+      "ja-JP": "f5696648",
+      "ko-KR": "60b81535",
+      "pt-PT": "51ef2f05",
+      "ru-RU": "9e418a9e"
+    }
   },
   "当前目录无变更": {
     "en-US": "No changes to the current directory",
@@ -93,7 +159,18 @@
     "fr-FR": "Aucune modification dans le répertoire actuel",
     "ko-KR": "현재 디렉터리에는 변경 사항이 없습니다.",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(10129-10140)"],
-    "$id": 3175
+    "$id": 3175,
+    "$reviewed": {
+      "ar-EG": "5159bb1f",
+      "de-DE": "c0ba4d0f",
+      "en-US": "6b66cb2c",
+      "es-ES": "9d859ee9",
+      "fr-FR": "f2b18389",
+      "ja-JP": "578ba5f2",
+      "ko-KR": "c094888d",
+      "pt-PT": "544fa645",
+      "ru-RU": "27821225"
+    }
   },
   "重新扫描API不可用\\n目录: {}": {
     "en-US": "Rescan API is not available\\nDirectory: {}",
@@ -106,7 +183,18 @@
     "fr-FR": "L'API de nouvelle analyse n'est pas disponible\\nRépertoire : {}",
     "ko-KR": "Rescan API를 사용할 수 없습니다.\\n디렉터리: {}",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(10271-10293)"],
-    "$id": 3176
+    "$id": 3176,
+    "$reviewed": {
+      "ar-EG": "4f00d98c",
+      "de-DE": "e8c05519",
+      "en-US": "702440d7",
+      "es-ES": "9b454aa2",
+      "fr-FR": "6a3cbec8",
+      "ja-JP": "82b2930c",
+      "ko-KR": "3a159f7d",
+      "pt-PT": "e9b0e31b",
+      "ru-RU": "d84ed85e"
+    }
   },
   "重新扫描目录失败: {}": {
     "en-US": "Failed to rescan directory: {}",
@@ -119,7 +207,18 @@
     "fr-FR": "Échec de la nouvelle analyse du répertoire : {}",
     "ko-KR": "디렉터리를 다시 검색하지 못했습니다: {}",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(10411-10427)"],
-    "$id": 3177
+    "$id": 3177,
+    "$reviewed": {
+      "ar-EG": "c35135b5",
+      "de-DE": "23154aeb",
+      "en-US": "0b12b288",
+      "es-ES": "ad4b350d",
+      "fr-FR": "79fb389f",
+      "ja-JP": "7714c3bf",
+      "ko-KR": "7ee8a1bb",
+      "pt-PT": "efab18bb",
+      "ru-RU": "aecb2bf6"
+    }
   },
   "加入分析队列失败，请重试": {
     "en-US": "Failed to join the analysis queue, please try again",
@@ -132,7 +231,18 @@
     "fr-FR": "L'ajout à la file d'analyse a échoué, veuillez réessayer",
     "ko-KR": "분석 대기열 추가에 실패했습니다. 다시 시도해 주세요.",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(11518-11534)"],
-    "$id": 3393
+    "$id": 3393,
+    "$reviewed": {
+      "ar-EG": "950ae944",
+      "de-DE": "825184a3",
+      "en-US": "0e0dd3b0",
+      "es-ES": "107bab54",
+      "fr-FR": "bb75e3f4",
+      "ja-JP": "e0a2a1b3",
+      "ko-KR": "2791349b",
+      "pt-PT": "25aa5a8f",
+      "ru-RU": "91a0d7a6"
+    }
   },
   "从未扫描": {
     "en-US": "Never scanned",
@@ -148,7 +258,18 @@
       "src/renderer/components/settings/workspace-settings.tsx(11860-11868)",
       "src/renderer/components/settings/workspace-settings.tsx(16706-16714)"
     ],
-    "$id": 3178
+    "$id": 3178,
+    "$reviewed": {
+      "ar-EG": "b0a32eaf",
+      "de-DE": "01999a5f",
+      "en-US": "86dee2c0",
+      "es-ES": "76fe5313",
+      "fr-FR": "c274aa13",
+      "ja-JP": "38324727",
+      "ko-KR": "54d70f2b",
+      "pt-PT": "1a3e624e",
+      "ru-RU": "3f4f3dbf"
+    }
   },
   "已激活": {
     "en-US": "Activated",
@@ -161,7 +282,18 @@
     "fr-FR": "Activé",
     "ko-KR": "활성화됨",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(12076-12083)"],
-    "$id": 3179
+    "$id": 3179,
+    "$reviewed": {
+      "ar-EG": "d71c46b2",
+      "de-DE": "06015500",
+      "en-US": "a0b861f6",
+      "es-ES": "c7d29f3a",
+      "fr-FR": "42ce0b24",
+      "ja-JP": "134052cc",
+      "ko-KR": "d4a35014",
+      "pt-PT": "947f8cb4",
+      "ru-RU": "16aeb504"
+    }
   },
   "加载工作目录...": {
     "en-US": "Load working directory...",
@@ -174,7 +306,18 @@
     "fr-FR": "Charger le répertoire de travail...",
     "ko-KR": "작업 디렉토리 로드...",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(12397-12410)"],
-    "$id": 3180
+    "$id": 3180,
+    "$reviewed": {
+      "ar-EG": "c717a4c2",
+      "de-DE": "fb0efcae",
+      "en-US": "219e8e04",
+      "es-ES": "ee6a4b3b",
+      "fr-FR": "592a2157",
+      "ja-JP": "0fbd26ff",
+      "ko-KR": "2b2188f7",
+      "pt-PT": "2720b3f9",
+      "ru-RU": "b78edc0a"
+    }
   },
   "工作目录管理": {
     "en-US": "Working directory management",
@@ -187,7 +330,18 @@
     "fr-FR": "Gestion du répertoire de travail",
     "ko-KR": "작업 디렉토리 관리",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(12567-12577)"],
-    "$id": 3181
+    "$id": 3181,
+    "$reviewed": {
+      "ar-EG": "3ee0ce9c",
+      "de-DE": "4481c379",
+      "en-US": "e49cdbbd",
+      "es-ES": "f186c228",
+      "fr-FR": "9fcebb99",
+      "ja-JP": "ab7639f4",
+      "ko-KR": "7a9f1916",
+      "pt-PT": "712e820d",
+      "ru-RU": "09d08140"
+    }
   },
   "管理已添加的工作目录，可以删除或重置分析数据": {
     "en-US": "Manage added working directories and can delete or reset analysis data",
@@ -200,7 +354,18 @@
     "fr-FR": "Gérer les répertoires de travail ajoutés et supprimer ou réinitialiser les données d'analyse",
     "ko-KR": "추가된 작업 디렉터리를 관리하고 분석 데이터를 삭제하거나 재설정할 수 있습니다.",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(12650-12676)"],
-    "$id": 3182
+    "$id": 3182,
+    "$reviewed": {
+      "ar-EG": "f9965834",
+      "de-DE": "5c024434",
+      "en-US": "41792bd5",
+      "es-ES": "738245de",
+      "fr-FR": "c4754f24",
+      "ja-JP": "f260f0b0",
+      "ko-KR": "0a43dc92",
+      "pt-PT": "09588571",
+      "ru-RU": "3ecebdff"
+    }
   },
   "工作目录列表": {
     "en-US": "Working directory list",
@@ -213,7 +378,18 @@
     "fr-FR": "Liste des répertoires de travail",
     "ko-KR": "작업 디렉토리 목록",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(13251-13261)"],
-    "$id": 3183
+    "$id": 3183,
+    "$reviewed": {
+      "ar-EG": "0efded93",
+      "de-DE": "390d58e6",
+      "en-US": "616cbdb9",
+      "es-ES": "36c9bb29",
+      "fr-FR": "4f374abb",
+      "ja-JP": "48314f18",
+      "ko-KR": "28e23b28",
+      "pt-PT": "d57be9b2",
+      "ru-RU": "b66863c3"
+    }
   },
   "当前正在监控的目录及其状态": {
     "en-US": "The directory currently being monitored and its status",
@@ -226,7 +402,18 @@
     "fr-FR": "Le répertoire actuellement surveillé et son statut",
     "ko-KR": "현재 모니터링 중인 디렉터리 및 해당 상태",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(13354-13371)"],
-    "$id": 3184
+    "$id": 3184,
+    "$reviewed": {
+      "ar-EG": "af078bd7",
+      "de-DE": "0c1425c1",
+      "en-US": "ddcc8b90",
+      "es-ES": "372d1c08",
+      "fr-FR": "a5afecf7",
+      "ja-JP": "3d4790fb",
+      "ko-KR": "ba313304",
+      "pt-PT": "547e9e3a",
+      "ru-RU": "4ba7ec7d"
+    }
   },
   "刷新": {
     "en-US": "Refresh",
@@ -239,7 +426,18 @@
     "fr-FR": "Rafraîchir",
     "ko-KR": "새로 고치다",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(13691-13697)"],
-    "$id": 3185
+    "$id": 3185,
+    "$reviewed": {
+      "ar-EG": "ef3cc9cc",
+      "de-DE": "4513a11e",
+      "en-US": "56e3badc",
+      "es-ES": "51336254",
+      "fr-FR": "be30b7d1",
+      "ja-JP": "18578e01",
+      "ko-KR": "4c2bf57a",
+      "pt-PT": "7ed81fa4",
+      "ru-RU": "4e1e88c6"
+    }
   },
   "暂无工作目录": {
     "en-US": "No working directory yet",
@@ -252,7 +450,18 @@
     "fr-FR": "Pas encore de répertoire de travail",
     "ko-KR": "아직 작업 디렉터리가 없습니다.",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(13951-13961)"],
-    "$id": 3186
+    "$id": 3186,
+    "$reviewed": {
+      "ar-EG": "ce960bb7",
+      "de-DE": "6fb95218",
+      "en-US": "b6401b2f",
+      "es-ES": "55dc5c4a",
+      "fr-FR": "027fe01b",
+      "ja-JP": "f51f6912",
+      "ko-KR": "dec0f6e9",
+      "pt-PT": "0c33bc61",
+      "ru-RU": "22ddfa75"
+    }
   },
   "请先添加要监控的目录": {
     "en-US": "Please add the directory to be monitored first",
@@ -265,7 +474,18 @@
     "fr-FR": "Veuillez d'abord ajouter le répertoire à surveiller",
     "ko-KR": "먼저 모니터링할 디렉토리를 추가해주세요",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(14006-14020)"],
-    "$id": 3187
+    "$id": 3187,
+    "$reviewed": {
+      "ar-EG": "338f6073",
+      "de-DE": "a37df529",
+      "en-US": "4f16a5b8",
+      "es-ES": "5f80d8dd",
+      "fr-FR": "c935d03f",
+      "ja-JP": "4545fbaf",
+      "ko-KR": "af6baeeb",
+      "pt-PT": "0aca3ca3",
+      "ru-RU": "b36f02f9"
+    }
   },
   "极速": {
     "en-US": "Ultra Fast",
@@ -278,7 +498,18 @@
     "fr-FR": "Ultra rapide",
     "ko-KR": "초고속",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(15609-15615)"],
-    "$id": 8008
+    "$id": 8008,
+    "$reviewed": {
+      "ar-EG": "2230a2c8",
+      "de-DE": "cd4c953b",
+      "en-US": "1bbde1ce",
+      "es-ES": "3f7c87a4",
+      "fr-FR": "1c50f83b",
+      "ja-JP": "04be9b29",
+      "ko-KR": "9b67a5be",
+      "pt-PT": "2cec20b1",
+      "ru-RU": "851dd139"
+    }
   },
   "私有": {
     "en-US": "Private",
@@ -291,7 +522,18 @@
     "fr-FR": "Privé",
     "ko-KR": "개인용",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(15619-15625)"],
-    "$id": 8009
+    "$id": 8009,
+    "$reviewed": {
+      "ar-EG": "df73aa3c",
+      "de-DE": "5547f53b",
+      "en-US": "237dfa0a",
+      "es-ES": "e78c6174",
+      "fr-FR": "6e735639",
+      "ja-JP": "623922b6",
+      "ko-KR": "ae1b781e",
+      "pt-PT": "e78c6174",
+      "ru-RU": "98ef487f"
+    }
   },
   "最后扫描: {}": {
     "en-US": "Last scan: {}",
@@ -304,7 +546,18 @@
     "fr-FR": "Dernière analyse : {}",
     "ko-KR": "마지막 스캔: {}",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(16532-16544)"],
-    "$id": 3188
+    "$id": 3188,
+    "$reviewed": {
+      "ar-EG": "a793d32a",
+      "de-DE": "5e947c6b",
+      "en-US": "c3000b99",
+      "es-ES": "2be69804",
+      "fr-FR": "ab6b0e56",
+      "ja-JP": "8c7fc45c",
+      "ko-KR": "a711962e",
+      "pt-PT": "6e7c334c",
+      "ru-RU": "681e4258"
+    }
   },
   "递归监控: {}": {
     "en-US": "Recursion monitoring: {}",
@@ -317,7 +570,18 @@
     "fr-FR": "Surveillance de la récursion : {}",
     "ko-KR": "재귀 모니터링: {}",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(17009-17021)"],
-    "$id": 3189
+    "$id": 3189,
+    "$reviewed": {
+      "ar-EG": "8cfc6d26",
+      "de-DE": "9b10456e",
+      "en-US": "e2aa55b9",
+      "es-ES": "bc293092",
+      "fr-FR": "f0da94d3",
+      "ja-JP": "47951342",
+      "ko-KR": "c04f1b93",
+      "pt-PT": "9e467ad4",
+      "ru-RU": "169f29e1"
+    }
   },
   "是": {
     "en-US": "Yes",
@@ -330,7 +594,18 @@
     "fr-FR": "Oui",
     "ko-KR": "예",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(17046-17051)"],
-    "$id": 3190
+    "$id": 3190,
+    "$reviewed": {
+      "ar-EG": "d045bef8",
+      "de-DE": "283c735c",
+      "en-US": "5397e058",
+      "es-ES": "873caab4",
+      "fr-FR": "eaa02f3f",
+      "ja-JP": "c92b4cda",
+      "ko-KR": "a842629a",
+      "pt-PT": "84fb9bfc",
+      "ru-RU": "d4f57dba"
+    }
   },
   "否": {
     "en-US": "No",
@@ -343,7 +618,18 @@
     "fr-FR": "Non",
     "ko-KR": "아니요",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(17055-17060)"],
-    "$id": 3191
+    "$id": 3191,
+    "$reviewed": {
+      "ar-EG": "5c528d9f",
+      "de-DE": "68e816dd",
+      "en-US": "816c52fd",
+      "es-ES": "816c52fd",
+      "fr-FR": "a7219939",
+      "ja-JP": "f9015853",
+      "ko-KR": "ccf0c3a2",
+      "pt-PT": "72534bbb",
+      "ru-RU": "ced07fd1"
+    }
   },
   "创建时间: {}": {
     "en-US": "Creation time: {}",
@@ -356,10 +642,21 @@
     "fr-FR": "Heure de création : {}",
     "ko-KR": "생성 시간: {}",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(17132-17144)"],
-    "$id": 3192
+    "$id": 3192,
+    "$reviewed": {
+      "ar-EG": "ba6e80b5",
+      "de-DE": "6f389c52",
+      "en-US": "a3dcfebe",
+      "es-ES": "51bb15e0",
+      "fr-FR": "e714b7ad",
+      "ja-JP": "38faa86c",
+      "ko-KR": "6c767704",
+      "pt-PT": "232fa97a",
+      "ru-RU": "1a887425"
+    }
   },
   "监听文件变化（新增文件自动加入AI分析队列）": {
-    "en-US": "Monitor file changes (new files are automatically added to the AI ​​analysis queue)",
+    "en-US": "Monitor file changes (new files are automatically added to the AI analysis queue)",
     "es-ES": "Supervisar los cambios de archivos (los archivos nuevos se agregan automáticamente a la cola de análisis de IA)",
     "ar-EG": "مراقبة تغييرات الملف (تتم إضافة الملفات الجديدة تلقائيًا إلى قائمة انتظار تحليل الذكاء الاصطناعي)",
     "pt-PT": "Monitore alterações de arquivos (novos arquivos são adicionados automaticamente à fila de análise de IA)",
@@ -369,7 +666,18 @@
     "fr-FR": "Surveiller les modifications des fichiers (les nouveaux fichiers sont automatiquement ajoutés à la file d'attente d'analyse AI)",
     "ko-KR": "파일 변경 모니터링(AI 분석 대기열에 새 파일이 자동으로 추가됨)",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(18573-18599)"],
-    "$id": 3193
+    "$id": 3193,
+    "$reviewed": {
+      "ar-EG": "a9131315",
+      "de-DE": "2762d831",
+      "en-US": "50fe1121",
+      "es-ES": "4ec68251",
+      "fr-FR": "b2166c42",
+      "ja-JP": "c8b4f768",
+      "ko-KR": "8242839e",
+      "pt-PT": "1391c9d6",
+      "ru-RU": "8647e26f"
+    }
   },
   "配置该工作区AI策略与场景模式": {
     "en-US": "Configure the workspace AI strategy and scene mode",
@@ -382,7 +690,18 @@
     "fr-FR": "Configurer la stratégie d'IA de l'espace de travail et le mode scène",
     "ko-KR": "작업 공간 AI 전략 및 장면 모드 구성",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(19291-19310)"],
-    "$id": 23445
+    "$id": 23445,
+    "$reviewed": {
+      "ar-EG": "7a6e9b9a",
+      "de-DE": "9dcbff03",
+      "en-US": "dcb737fe",
+      "es-ES": "d9e52690",
+      "fr-FR": "c5b22450",
+      "ja-JP": "e68c4d08",
+      "ko-KR": "52db9138",
+      "pt-PT": "0bcae2f0",
+      "ru-RU": "5b5ac79f"
+    }
   },
   "配置策略": {
     "en-US": "Configure policy",
@@ -395,7 +714,18 @@
     "fr-FR": "Configurer la stratégie",
     "ko-KR": "정책 구성",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(19447-19455)"],
-    "$id": 23446
+    "$id": 23446,
+    "$reviewed": {
+      "ar-EG": "739b2742",
+      "de-DE": "c4992490",
+      "en-US": "1d84d5e9",
+      "es-ES": "5784a609",
+      "fr-FR": "bd369bd4",
+      "ja-JP": "f66fb348",
+      "ko-KR": "fcd4dbda",
+      "pt-PT": "5784a609",
+      "ru-RU": "bcd37d54"
+    }
   },
   "重新扫描目录": {
     "en-US": "Rescan directory",
@@ -408,7 +738,18 @@
     "fr-FR": "Réanalyser le répertoire",
     "ko-KR": "디렉터리 다시 검색",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(20076-20086)"],
-    "$id": 3194
+    "$id": 3194,
+    "$reviewed": {
+      "ar-EG": "3283d4df",
+      "de-DE": "f5ec8866",
+      "en-US": "d3cbf9cd",
+      "es-ES": "f45f78a1",
+      "fr-FR": "6fdedb86",
+      "ja-JP": "5f98b0d9",
+      "ko-KR": "b99100ae",
+      "pt-PT": "e435bc65",
+      "ru-RU": "0a038e1d"
+    }
   },
   "未发现空文件夹": {
     "en-US": "Empty folder not found",
@@ -421,7 +762,18 @@
     "fr-FR": "Dossier vide introuvable",
     "ko-KR": "빈 폴더를 찾을 수 없습니다",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(20983-20994)"],
-    "$id": 3195
+    "$id": 3195,
+    "$reviewed": {
+      "ar-EG": "42e76c0c",
+      "de-DE": "cbe5a968",
+      "en-US": "b4dc7bdf",
+      "es-ES": "08ac8782",
+      "fr-FR": "d8b0720a",
+      "ja-JP": "81d9f677",
+      "ko-KR": "c6bcef64",
+      "pt-PT": "efb04c6c",
+      "ru-RU": "1fd95637"
+    }
   },
   "扫描失败: {}": {
     "en-US": "Scan failed: {}",
@@ -434,7 +786,18 @@
     "fr-FR": "Échec de l'analyse : {}",
     "ko-KR": "스캔 실패: {}",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(21418-21430)"],
-    "$id": 3196
+    "$id": 3196,
+    "$reviewed": {
+      "ar-EG": "b9462d4d",
+      "de-DE": "fc62b63f",
+      "en-US": "4fa78d69",
+      "es-ES": "542e9643",
+      "fr-FR": "ae389bba",
+      "ja-JP": "040c3d53",
+      "ko-KR": "0723e6bf",
+      "pt-PT": "8e4464d9",
+      "ru-RU": "bd1d75a6"
+    }
   },
   "清理空文件夹": {
     "en-US": "Clean empty folders",
@@ -447,7 +810,18 @@
     "fr-FR": "Nettoyer les dossiers vides",
     "ko-KR": "빈 폴더 정리",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(21589-21599)"],
-    "$id": 3197
+    "$id": 3197,
+    "$reviewed": {
+      "ar-EG": "bb07a8d5",
+      "de-DE": "0e6c3f7d",
+      "en-US": "24ed30e4",
+      "es-ES": "732fd92c",
+      "fr-FR": "bd221b61",
+      "ja-JP": "bf746ded",
+      "ko-KR": "30f7e4a4",
+      "pt-PT": "2c3c0561",
+      "ru-RU": "050477a9"
+    }
   },
   "重置为未分析状态": {
     "en-US": "Reset to unanalyzed state",
@@ -460,7 +834,18 @@
     "fr-FR": "Réinitialiser à l'état non analysé",
     "ko-KR": "분석되지 않은 상태로 재설정",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(21987-21999)"],
-    "$id": 3198
+    "$id": 3198,
+    "$reviewed": {
+      "ar-EG": "11c8f408",
+      "de-DE": "599bf004",
+      "en-US": "2607c780",
+      "es-ES": "95ca9c37",
+      "fr-FR": "2945e4b8",
+      "ja-JP": "e814e347",
+      "ko-KR": "1c8211c1",
+      "pt-PT": "cad3912f",
+      "ru-RU": "09abaa64"
+    }
   },
   "删除工作目录": {
     "en-US": "Delete working directory",
@@ -473,7 +858,18 @@
     "fr-FR": "Supprimer le répertoire de travail",
     "ko-KR": "작업 디렉터리 삭제",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(22387-22397)"],
-    "$id": 3199
+    "$id": 3199,
+    "$reviewed": {
+      "ar-EG": "5f081067",
+      "de-DE": "21dbb312",
+      "en-US": "14c0ae7b",
+      "es-ES": "2ab6dd92",
+      "fr-FR": "01301b32",
+      "ja-JP": "b0b6c866",
+      "ko-KR": "f3756595",
+      "pt-PT": "8f875480",
+      "ru-RU": "52fc6821"
+    }
   },
   "操作说明": {
     "en-US": "Operating Instructions",
@@ -486,7 +882,18 @@
     "fr-FR": "Mode d'emploi",
     "ko-KR": "작동 지침",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(23366-23374)"],
-    "$id": 3200
+    "$id": 3200,
+    "$reviewed": {
+      "ar-EG": "bf31285d",
+      "de-DE": "8dd325ad",
+      "en-US": "9a304f3c",
+      "es-ES": "b1da4f21",
+      "fr-FR": "ca36bd09",
+      "ja-JP": "19e60bb0",
+      "ko-KR": "3943f1ba",
+      "pt-PT": "043e9751",
+      "ru-RU": "856168fd"
+    }
   },
   "重新扫描:": {
     "en-US": "Rescan:",
@@ -499,7 +906,18 @@
     "fr-FR": "Nouvelle analyse :",
     "ko-KR": "다시 검색:",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(23618-23627)"],
-    "$id": 3201
+    "$id": 3201,
+    "$reviewed": {
+      "ar-EG": "de8060e3",
+      "de-DE": "4805076f",
+      "en-US": "250bbb75",
+      "es-ES": "e66b3527",
+      "fr-FR": "30f62e1f",
+      "ja-JP": "1d41e62d",
+      "ko-KR": "0d66e97f",
+      "pt-PT": "08ae1b0c",
+      "ru-RU": "3b6415f9"
+    }
   },
   "重新扫描目录中的文件，检测新增、删除或修改的文件": {
     "en-US": "Rescan the files in the directory to detect new, deleted or modified files",
@@ -512,7 +930,18 @@
     "fr-FR": "Analysez à nouveau les fichiers du répertoire pour détecter les fichiers nouveaux, supprimés ou modifiés",
     "ko-KR": "디렉터리의 파일을 다시 검사하여 새 파일, 삭제된 파일 또는 수정된 파일을 검색합니다.",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(23718-23746)"],
-    "$id": 3202
+    "$id": 3202,
+    "$reviewed": {
+      "ar-EG": "c6cfd250",
+      "de-DE": "aada7c7e",
+      "en-US": "88504f78",
+      "es-ES": "c8a15d3c",
+      "fr-FR": "5c64f30f",
+      "ja-JP": "9b064fb4",
+      "ko-KR": "165adbf4",
+      "pt-PT": "1376dcee",
+      "ru-RU": "45201da3"
+    }
   },
   "清理空文件夹:": {
     "en-US": "Clean empty folders:",
@@ -525,7 +954,18 @@
     "fr-FR": "Nettoyer les dossiers vides :",
     "ko-KR": "빈 폴더 정리:",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(24003-24014)"],
-    "$id": 3203
+    "$id": 3203,
+    "$reviewed": {
+      "ar-EG": "39e01d81",
+      "de-DE": "f859eb83",
+      "en-US": "30929165",
+      "es-ES": "b8038888",
+      "fr-FR": "74908119",
+      "ja-JP": "572233f4",
+      "ko-KR": "3ae4765e",
+      "pt-PT": "de82d0ec",
+      "ru-RU": "c5931268"
+    }
   },
   "扫描并删除工作目录中的空文件夹，支持树形预览和批量删除": {
     "en-US": "Scan and delete empty folders in the working directory, support tree preview and batch deletion",
@@ -538,7 +978,18 @@
     "fr-FR": "Analyser et supprimer les dossiers vides dans le répertoire de travail, prendre en charge l'aperçu de l'arborescence et la suppression par lots",
     "ko-KR": "작업 디렉터리의 빈 폴더를 검색 및 삭제하고 트리 미리보기 및 일괄 삭제를 지원합니다.",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(24105-24136)"],
-    "$id": 3204
+    "$id": 3204,
+    "$reviewed": {
+      "ar-EG": "577d516b",
+      "de-DE": "d2cd5169",
+      "en-US": "34026140",
+      "es-ES": "ae94293c",
+      "fr-FR": "f535c774",
+      "ja-JP": "cad908f7",
+      "ko-KR": "3859b598",
+      "pt-PT": "20875443",
+      "ru-RU": "c04a61d5"
+    }
   },
   "重置:": {
     "en-US": "Reset:",
@@ -551,7 +1002,18 @@
     "fr-FR": "Réinitialiser:",
     "ko-KR": "다시 놓기:",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(24392-24399)"],
-    "$id": 3205
+    "$id": 3205,
+    "$reviewed": {
+      "ar-EG": "9e0bcdec",
+      "de-DE": "b6225406",
+      "en-US": "7a2afa3f",
+      "es-ES": "cda406ac",
+      "fr-FR": "cb7778da",
+      "ja-JP": "a1fe1f2c",
+      "ko-KR": "a0915f30",
+      "pt-PT": "cda406ac",
+      "ru-RU": "24e064f1"
+    }
   },
   "删除该目录的所有AI分析结果和标签，但保留原始文件。目录将重置为未分析状态": {
     "en-US": "Delete all AI analysis results and tags for this directory, but keep the original files.Directory will be reset to unanalyzed state",
@@ -564,7 +1026,18 @@
     "fr-FR": "Supprimez tous les résultats et balises d’analyse AI pour ce répertoire, mais conservez les fichiers d’origine.Le répertoire sera réinitialisé à l'état non analysé",
     "ko-KR": "이 디렉터리의 모든 AI 분석 결과와 태그를 삭제하고 원본 파일은 유지하세요.디렉터리가 분석되지 않은 상태로 재설정됩니다.",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(24490-24531)"],
-    "$id": 3206
+    "$id": 3206,
+    "$reviewed": {
+      "ar-EG": "df09d073",
+      "de-DE": "31c7888c",
+      "en-US": "7630365f",
+      "es-ES": "11532a3c",
+      "fr-FR": "29ad9021",
+      "ja-JP": "5b0936c8",
+      "ko-KR": "ff5d6f70",
+      "pt-PT": "4bc46974",
+      "ru-RU": "e292e305"
+    }
   },
   "删除:": {
     "en-US": "Delete:",
@@ -577,7 +1050,18 @@
     "fr-FR": "Supprimer:",
     "ko-KR": "삭제:",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(24788-24795)"],
-    "$id": 3207
+    "$id": 3207,
+    "$reviewed": {
+      "ar-EG": "c5973c8a",
+      "de-DE": "3f4be963",
+      "en-US": "ed576ebf",
+      "es-ES": "a9b14cd6",
+      "fr-FR": "1f1f4fc9",
+      "ja-JP": "b2a50809",
+      "ko-KR": "9c4c577b",
+      "pt-PT": "26ad3b51",
+      "ru-RU": "b7773947"
+    }
   },
   "完全删除工作目录及其所有相关数据，包括文件信息、分析结果、标签等。此操作不可逆": {
     "en-US": "Completely delete the working directory and all related data, including file information, analysis results, tags, etc.This operation is irreversible",
@@ -590,7 +1074,18 @@
     "fr-FR": "Supprimez complètement le répertoire de travail et toutes les données associées, y compris les informations sur les fichiers, les résultats d'analyse, les balises, etc.Cette opération est irréversible",
     "ko-KR": "파일 정보, 분석 결과, 태그 등을 포함한 작업 디렉터리 및 모든 관련 데이터를 완전히 삭제합니다.이 작업은 되돌릴 수 없습니다.",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(24886-24950)"],
-    "$id": 3208
+    "$id": 3208,
+    "$reviewed": {
+      "ar-EG": "788c3ffc",
+      "de-DE": "a2c8d0c2",
+      "en-US": "6cc06dac",
+      "es-ES": "7c37b471",
+      "fr-FR": "2f9e76e0",
+      "ja-JP": "a2496d89",
+      "ko-KR": "f4a0653b",
+      "pt-PT": "a06c9ae9",
+      "ru-RU": "5826d602"
+    }
   },
   "重要提醒": {
     "en-US": "Important reminder",
@@ -603,7 +1098,18 @@
     "fr-FR": "Rappel important",
     "ko-KR": "중요한 알림",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(25375-25383)"],
-    "$id": 3209
+    "$id": 3209,
+    "$reviewed": {
+      "ar-EG": "11446be1",
+      "de-DE": "6f5276da",
+      "en-US": "ff5d405a",
+      "es-ES": "a6603fbd",
+      "fr-FR": "2c3374e3",
+      "ja-JP": "d98eaedb",
+      "ko-KR": "42d41e30",
+      "pt-PT": "fd549f09",
+      "ru-RU": "fe695ad9"
+    }
   },
   "• 删除工作目录将永久删除所有相关的AI分析数据": {
     "en-US": "• Deleting the working directory will permanently delete all related AI analysis data",
@@ -616,7 +1122,18 @@
     "fr-FR": "• La suppression du répertoire de travail supprimera définitivement toutes les données d'analyse IA associées.",
     "ko-KR": "• 작업 디렉터리를 삭제하면 관련 AI 분석 데이터가 모두 영구적으로 삭제됩니다.",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(25463-25491)"],
-    "$id": 3210
+    "$id": 3210,
+    "$reviewed": {
+      "ar-EG": "5d0a9b8b",
+      "de-DE": "356da7c9",
+      "en-US": "84522f18",
+      "es-ES": "91781524",
+      "fr-FR": "56229091",
+      "ja-JP": "dd741322",
+      "ko-KR": "8a91f73a",
+      "pt-PT": "e1267155",
+      "ru-RU": "75d76ee7"
+    }
   },
   "• 重置操作会清除分析结果，但不会删除原始文件": {
     "en-US": "• A reset clears the analysis results but does not delete the original files",
@@ -629,7 +1146,18 @@
     "fr-FR": "• Une réinitialisation efface les résultats de l'analyse mais ne supprime pas les fichiers d'origine",
     "ko-KR": "• 재설정하면 분석 결과가 지워지지만 원본 파일은 삭제되지 않습니다.",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(25518-25545)"],
-    "$id": 3211
+    "$id": 3211,
+    "$reviewed": {
+      "ar-EG": "2b5b25e6",
+      "de-DE": "db6822b1",
+      "en-US": "66488243",
+      "es-ES": "45e525a4",
+      "fr-FR": "039bdd23",
+      "ja-JP": "a130e01b",
+      "ko-KR": "fdcf26fd",
+      "pt-PT": "e3ede05d",
+      "ru-RU": "f3f6c990"
+    }
   },
   "• 重新扫描可能需要较长时间，取决于目录大小": {
     "en-US": "• Rescan may take longer depending on directory size",
@@ -642,7 +1170,18 @@
     "fr-FR": "• La nouvelle analyse peut prendre plus de temps en fonction de la taille du répertoire.",
     "ko-KR": "• 디렉터리 크기에 따라 다시 검색하는 데 시간이 더 오래 걸릴 수 있습니다.",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(25572-25598)"],
-    "$id": 3212
+    "$id": 3212,
+    "$reviewed": {
+      "ar-EG": "1e196733",
+      "de-DE": "de2ec06c",
+      "en-US": "6a2b665d",
+      "es-ES": "4d3592d8",
+      "fr-FR": "fe650a83",
+      "ja-JP": "e52f43bf",
+      "ko-KR": "4b9f2b64",
+      "pt-PT": "bcbc72f7",
+      "ru-RU": "ca0f4fa0"
+    }
   },
   "移除工作目录": {
     "en-US": "Remove working directory",
@@ -655,7 +1194,18 @@
     "fr-FR": "Supprimer le répertoire de travail",
     "ko-KR": "작업 디렉토리 제거",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(25938-25948)"],
-    "$id": 3214
+    "$id": 3214,
+    "$reviewed": {
+      "ar-EG": "c4eb020e",
+      "de-DE": "6b8ae1e6",
+      "en-US": "2d81818f",
+      "es-ES": "2ab6dd92",
+      "fr-FR": "01301b32",
+      "ja-JP": "b0b6c866",
+      "ko-KR": "c988939e",
+      "pt-PT": "74674687",
+      "ru-RU": "52fc6821"
+    }
   },
   "确定要移除工作目录 \"{}\" 吗？": {
     "en-US": "Are you sure you want to remove working directory \"{}\"?",
@@ -668,7 +1218,18 @@
     "fr-FR": "Êtes-vous sûr de vouloir supprimer le répertoire de travail « {} » ?",
     "ko-KR": "정말로 \"{}\" 작업 디렉터리를 제거하시겠습니까?",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(26107-26128)"],
-    "$id": 3215
+    "$id": 3215,
+    "$reviewed": {
+      "ar-EG": "9295997f",
+      "de-DE": "ed0313fe",
+      "en-US": "6227beac",
+      "es-ES": "7ecac01b",
+      "fr-FR": "bde8b8b8",
+      "ja-JP": "889cc0aa",
+      "ko-KR": "c767a69e",
+      "pt-PT": "e3b088f8",
+      "ru-RU": "fc745d9d"
+    }
   },
   "此操作将完全移除工作目录，包括文件信息、分析结果、标签等。真实目录不会删除": {
     "en-US": "This operation will completely remove the working directory, including file information, analysis results, tags, etc.The real directory will not be deleted",
@@ -681,7 +1242,18 @@
     "fr-FR": "Cette opération supprimera complètement le répertoire de travail, y compris les informations sur les fichiers, les résultats d'analyse, les balises, etc.Le répertoire réel ne sera pas supprimé",
     "ko-KR": "이 작업을 수행하면 파일 정보, 분석 결과, 태그 등을 포함한 작업 디렉터리가 완전히 제거됩니다.실제 디렉터리는 삭제되지 않습니다.",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(26246-26310)"],
-    "$id": 3216
+    "$id": 3216,
+    "$reviewed": {
+      "ar-EG": "1460024c",
+      "de-DE": "035c4a32",
+      "en-US": "649156e4",
+      "es-ES": "68add6b5",
+      "fr-FR": "62c4cf62",
+      "ja-JP": "771ff579",
+      "ko-KR": "c0160b6d",
+      "pt-PT": "b59802af",
+      "ru-RU": "680904e4"
+    }
   },
   "正在清理工作区数据与物理缓存，请稍候...": {
     "en-US": "Cleaning workspace data and physical cache, please wait...",
@@ -694,7 +1266,18 @@
     "fr-FR": "Nettoyage des données de l'espace de travail et du cache physique, veuillez patienter...",
     "ko-KR": "작업공간 데이터 및 물리적 캐시를 정리하는 중입니다. 잠시 기다려 주세요...",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(26573-26598)"],
-    "$id": 23447
+    "$id": 23447,
+    "$reviewed": {
+      "ar-EG": "e5fe286b",
+      "de-DE": "65cd108f",
+      "en-US": "d17977dd",
+      "es-ES": "abbd7f86",
+      "fr-FR": "b277651f",
+      "ja-JP": "ff8d02e4",
+      "ko-KR": "09a300cf",
+      "pt-PT": "b93dafd5",
+      "ru-RU": "8cbfdddb"
+    }
   },
   "此操作不可逆！": {
     "en-US": "This operation is irreversible!",
@@ -710,7 +1293,18 @@
       "src/renderer/components/settings/workspace-settings.tsx(26720-26731)",
       "src/renderer/components/settings/workspace-settings.tsx(28618-28629)"
     ],
-    "$id": 3217
+    "$id": 3217,
+    "$reviewed": {
+      "ar-EG": "64d0ed50",
+      "de-DE": "1efc11c5",
+      "en-US": "c9db927e",
+      "es-ES": "e5d369cd",
+      "fr-FR": "96d52e4c",
+      "ja-JP": "e05ddacc",
+      "ko-KR": "9fadb928",
+      "pt-PT": "3fb37f14",
+      "ru-RU": "ef143e2b"
+    }
   },
   "取消": {
     "en-US": "Cancel",
@@ -726,7 +1320,18 @@
       "src/renderer/components/settings/workspace-settings.tsx(27076-27082)",
       "src/renderer/components/settings/workspace-settings.tsx(28974-28980)"
     ],
-    "$id": 3218
+    "$id": 3218,
+    "$reviewed": {
+      "ar-EG": "f593bb1d",
+      "de-DE": "ccef98ce",
+      "en-US": "77dfd213",
+      "es-ES": "c111e0ab",
+      "fr-FR": "49ba3292",
+      "ja-JP": "269b0f92",
+      "ko-KR": "19b2d19b",
+      "pt-PT": "c111e0ab",
+      "ru-RU": "0ec753be"
+    }
   },
   "正在移除...": {
     "en-US": "Removing...",
@@ -737,9 +1342,20 @@
     "ja-JP": "削除中...",
     "de-DE": "Entfernen...",
     "fr-FR": "Suppression...",
-    "ko-KR": "풀이...",
+    "ko-KR": "제거 중...",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(27440-27451)"],
-    "$id": 23448
+    "$id": 23448,
+    "$reviewed": {
+      "ar-EG": "e948852d",
+      "de-DE": "d0866c30",
+      "en-US": "2a76d431",
+      "es-ES": "78953414",
+      "fr-FR": "a67d695d",
+      "ja-JP": "ad0e89f6",
+      "ko-KR": "ac24e6d3",
+      "pt-PT": "9fd570d0",
+      "ru-RU": "849ff50f"
+    }
   },
   "移除": {
     "en-US": "Remove",
@@ -752,7 +1368,18 @@
     "fr-FR": "Retirer",
     "ko-KR": "제거하다",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(27455-27461)"],
-    "$id": 3219
+    "$id": 3219,
+    "$reviewed": {
+      "ar-EG": "15588f4d",
+      "de-DE": "f78b6376",
+      "en-US": "e963907d",
+      "es-ES": "54e140f9",
+      "fr-FR": "54ec24a1",
+      "ja-JP": "c7a034d5",
+      "ko-KR": "cfcf94be",
+      "pt-PT": "4bd4ea83",
+      "ru-RU": "acdc27a9"
+    }
   },
   "重置工作目录": {
     "en-US": "Reset working directory",
@@ -765,7 +1392,18 @@
     "fr-FR": "Réinitialiser le répertoire de travail",
     "ko-KR": "작업 디렉터리 재설정",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(27835-27845)"],
-    "$id": 3220
+    "$id": 3220,
+    "$reviewed": {
+      "ar-EG": "bb87e98e",
+      "de-DE": "c2a9b6a9",
+      "en-US": "0ee68a2d",
+      "es-ES": "59e44e94",
+      "fr-FR": "23154274",
+      "ja-JP": "c4f23a0c",
+      "ko-KR": "11e43390",
+      "pt-PT": "4b9b6029",
+      "ru-RU": "67d61118"
+    }
   },
   "确定要重置目录 \"{}\" 吗？": {
     "en-US": "Are you sure you want to reset directory \"{}\"?",
@@ -778,7 +1416,18 @@
     "fr-FR": "Êtes-vous sûr de vouloir réinitialiser le répertoire « {} » ?",
     "ko-KR": "정말로 \"{}\" 디렉터리를 재설정하시겠습니까?",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(28004-28023)"],
-    "$id": 3221
+    "$id": 3221,
+    "$reviewed": {
+      "ar-EG": "f35a3c6a",
+      "de-DE": "50954f1c",
+      "en-US": "956020b7",
+      "es-ES": "6c04cdd3",
+      "fr-FR": "d28842a5",
+      "ja-JP": "af7e8363",
+      "ko-KR": "21334e63",
+      "pt-PT": "2b89c949",
+      "ru-RU": "d06f527b"
+    }
   },
   "此操作将删除该目录的所有AI分析结果和标签，但保留原始文件。目录将重置为未分析状态。": {
     "en-US": "This operation will delete all AI analysis results and labels for the directory, but keep the original files.The directory will be reset to an unparsed state.",
@@ -791,7 +1440,18 @@
     "fr-FR": "Cette opération supprimera tous les résultats d’analyse AI et les étiquettes du répertoire, mais conservera les fichiers d’origine.Le répertoire sera réinitialisé à un état non analysé.",
     "ko-KR": "이 작업을 수행하면 해당 디렉터리의 모든 AI 분석 결과와 라벨이 삭제되지만 원본 파일은 유지됩니다.디렉터리는 구문 분석되지 않은 상태로 재설정됩니다.",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(28141-28210)"],
-    "$id": 3222
+    "$id": 3222,
+    "$reviewed": {
+      "ar-EG": "f05de020",
+      "de-DE": "048680b7",
+      "en-US": "c3b7141d",
+      "es-ES": "e57ab37f",
+      "fr-FR": "5d79158c",
+      "ja-JP": "33eee4e8",
+      "ko-KR": "19ea1a83",
+      "pt-PT": "1c29f6dd",
+      "ru-RU": "9b5c1d02"
+    }
   },
   "正在重置分析数据与索引，请稍候...": {
     "en-US": "Resetting analysis data and indexes, please wait...",
@@ -804,7 +1464,18 @@
     "fr-FR": "Réinitialisation des données d'analyse et des index, veuillez patienter...",
     "ko-KR": "분석 데이터 및 인덱스를 재설정하는 중입니다. 잠시 기다려 주십시오...",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(28474-28496)"],
-    "$id": 23449
+    "$id": 23449,
+    "$reviewed": {
+      "ar-EG": "78ef2602",
+      "de-DE": "08711aa9",
+      "en-US": "bfba280e",
+      "es-ES": "0878f671",
+      "fr-FR": "42e9389d",
+      "ja-JP": "16bdb7af",
+      "ko-KR": "c6def259",
+      "pt-PT": "630adf5c",
+      "ru-RU": "a20a275b"
+    }
   },
   "正在重置...": {
     "en-US": "Resetting...",
@@ -817,7 +1488,18 @@
     "fr-FR": "Réinitialisation...",
     "ko-KR": "재설정 중...",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(29340-29351)"],
-    "$id": 23450
+    "$id": 23450,
+    "$reviewed": {
+      "ar-EG": "f37f4fe8",
+      "de-DE": "de89d6be",
+      "en-US": "ee41f750",
+      "es-ES": "12d1c8c8",
+      "fr-FR": "57bd6667",
+      "ja-JP": "b95e2ae9",
+      "ko-KR": "71645664",
+      "pt-PT": "51d2363f",
+      "ru-RU": "a3bad627"
+    }
   },
   "重置": {
     "en-US": "Reset",
@@ -830,6 +1512,17 @@
     "fr-FR": "Réinitialiser",
     "ko-KR": "다시 놓기",
     "$files": ["src/renderer/components/settings/workspace-settings.tsx(29355-29361)"],
-    "$id": 3223
+    "$id": 3223,
+    "$reviewed": {
+      "ar-EG": "000bc07c",
+      "de-DE": "a4565af5",
+      "en-US": "44c57abd",
+      "es-ES": "8e25a0e3",
+      "fr-FR": "e0e2ad54",
+      "ja-JP": "97b0a1c0",
+      "ko-KR": "92c48acd",
+      "pt-PT": "8e25a0e3",
+      "ru-RU": "832c04a9"
+    }
   }
 }

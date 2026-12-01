@@ -10,7 +10,18 @@
     "fr-FR": "L'interface officielle fournie par OpenAI prend en charge des modèles hautes performances tels que GPT-4o.",
     "ko-KR": "OpenAI에서 제공하는 공식 인터페이스는 GPT-4o와 같은 고성능 모델을 지원합니다.",
     "$files": ["src/electron/config/providers-source.ts(387-423)"],
-    "$id": 9684
+    "$id": 9684,
+    "$reviewed": {
+      "ar-EG": "bd79b183",
+      "de-DE": "8d9988de",
+      "en-US": "1643ba02",
+      "es-ES": "a45104ab",
+      "fr-FR": "a3dc688c",
+      "ja-JP": "c8d0fba9",
+      "ko-KR": "83a7b208",
+      "pt-PT": "874aaf7e",
+      "ru-RU": "d4dfd942"
+    }
   },
   "美国": {
     "en-US": "USA",
@@ -23,22 +34,33 @@
     "fr-FR": "USA",
     "ko-KR": "미국",
     "$files": [
-      "src/electron/config/providers-source.ts(557-563)",
       "src/electron/config/providers-source.ts(1778-1784)",
-      "src/electron/config/providers-source.ts(3038-3044)",
-      "src/electron/config/providers-source.ts(4990-4996)",
-      "src/electron/config/providers-source.ts(6575-6581)",
       "src/electron/config/providers-source.ts(19069-19075)",
       "src/electron/config/providers-source.ts(19375-19381)",
+      "src/electron/config/providers-source.ts(3038-3044)",
       "src/electron/config/providers-source.ts(32549-32555)",
       "src/electron/config/providers-source.ts(34638-34644)",
       "src/electron/config/providers-source.ts(37881-37887)",
       "src/electron/config/providers-source.ts(41035-41041)",
       "src/electron/config/providers-source.ts(44161-44167)",
       "src/electron/config/providers-source.ts(46230-46236)",
-      "src/electron/config/providers-source.ts(55548-55554)"
+      "src/electron/config/providers-source.ts(4990-4996)",
+      "src/electron/config/providers-source.ts(55548-55554)",
+      "src/electron/config/providers-source.ts(557-563)",
+      "src/electron/config/providers-source.ts(6575-6581)"
     ],
-    "$id": 9685
+    "$id": 9685,
+    "$reviewed": {
+      "ar-EG": "026321b5",
+      "de-DE": "18bc5956",
+      "en-US": "18bc5956",
+      "es-ES": "c2c88d4c",
+      "fr-FR": "18bc5956",
+      "ja-JP": "2d445cf5",
+      "ko-KR": "8a9d64bd",
+      "pt-PT": "36e2e3d1",
+      "ru-RU": "109a2746"
+    }
   },
   "OpenAI最新多模态模型，支持文本、图像、音频处理": {
     "en-US": "OpenAI’s latest multi-modal model supports text, image, and audio processing",
@@ -51,7 +73,18 @@
     "fr-FR": "Le dernier modèle multimodal d'OpenAI prend en charge le traitement du texte, des images et de l'audio",
     "ko-KR": "OpenAI의 최신 다중 모드 모델은 텍스트, 이미지 및 오디오 처리를 지원합니다.",
     "$files": ["src/electron/config/providers-source.ts(673-703)"],
-    "$id": 9687
+    "$id": 9687,
+    "$reviewed": {
+      "ar-EG": "711a1ad9",
+      "de-DE": "e620e0ab",
+      "en-US": "1eb37c2e",
+      "es-ES": "72adb3af",
+      "fr-FR": "e37c2aa8",
+      "ja-JP": "230b28ac",
+      "ko-KR": "e26a30a9",
+      "pt-PT": "26b72880",
+      "ru-RU": "da008490"
+    }
   },
   "GPT-4o 实时预览版": {
     "en-US": "GPT-4o live preview version",
@@ -64,7 +97,18 @@
     "fr-FR": "Version d'aperçu en direct de GPT-4o",
     "ko-KR": "GPT-4o 실시간 미리보기 버전",
     "$files": ["src/electron/config/providers-source.ts(962-978)"],
-    "$id": 9688
+    "$id": 9688,
+    "$reviewed": {
+      "ar-EG": "ffe2f5a2",
+      "de-DE": "b4877703",
+      "en-US": "d1ac7f60",
+      "es-ES": "278b63a2",
+      "fr-FR": "0c0c4b97",
+      "ja-JP": "b873dc4f",
+      "ko-KR": "97374fb9",
+      "pt-PT": "15ec88ca",
+      "ru-RU": "d590f7c8"
+    }
   },
   "支持实时音视频处理的多模态模型": {
     "en-US": "Multi-modal model supporting real-time audio and video processing",
@@ -77,7 +121,18 @@
     "fr-FR": "Modèle multimodal prenant en charge le traitement audio et vidéo en temps réel",
     "ko-KR": "실시간 오디오 및 비디오 처리를 지원하는 다중 모드 모델",
     "$files": ["src/electron/config/providers-source.ts(1002-1021)"],
-    "$id": 9689
+    "$id": 9689,
+    "$reviewed": {
+      "ar-EG": "f8178cb2",
+      "de-DE": "7d1920d7",
+      "en-US": "ad4c6b08",
+      "es-ES": "006a807d",
+      "fr-FR": "e31e91ea",
+      "ja-JP": "09c5ef5c",
+      "ko-KR": "6ad06d7e",
+      "pt-PT": "efeefbf5",
+      "ru-RU": "667e8b8a"
+    }
   },
   "OpenAI的高效文本处理模型": {
     "en-US": "OpenAI’s efficient text processing model",
@@ -90,7 +145,18 @@
     "fr-FR": "Le modèle de traitement de texte efficace d'OpenAI",
     "ko-KR": "OpenAI의 효율적인 텍스트 처리 모델",
     "$files": ["src/electron/config/providers-source.ts(1313-1332)"],
-    "$id": 9691
+    "$id": 9691,
+    "$reviewed": {
+      "ar-EG": "9eea5f61",
+      "de-DE": "7277ec0e",
+      "en-US": "ff62ddd3",
+      "es-ES": "b1d75ab5",
+      "fr-FR": "a571d539",
+      "ja-JP": "7cb87bb6",
+      "ko-KR": "41e72822",
+      "pt-PT": "8af309d8",
+      "ru-RU": "3ebc9fff"
+    }
   },
   "Anthropic 提供的官方接口，支持 Claude 4.5 Sonnet 等业界领先模型。": {
     "en-US": "The official interface provided by Anthropic supports industry-leading models such as Claude 4.5 Sonnet.",
@@ -103,7 +169,18 @@
     "fr-FR": "L'interface officielle fournie par Anthropic prend en charge les modèles leaders de l'industrie tels que Claude 4.5 Sonnet.",
     "ko-KR": "Anthropic에서 제공하는 공식 인터페이스는 Claude 4.5 Sonnet과 같은 업계 최고의 모델을 지원합니다.",
     "$files": ["src/electron/config/providers-source.ts(1588-1639)"],
-    "$id": 9692
+    "$id": 9692,
+    "$reviewed": {
+      "ar-EG": "5ba6ec20",
+      "de-DE": "87816c43",
+      "en-US": "d1b090dc",
+      "es-ES": "28e74ff0",
+      "fr-FR": "675430d2",
+      "ja-JP": "7830c66d",
+      "ko-KR": "6bb2926d",
+      "pt-PT": "da5d4369",
+      "ru-RU": "f98e222a"
+    }
   },
   "Anthropic的高性能多模态模型": {
     "en-US": "Anthropic’s high-performance multimodal models",
@@ -116,7 +193,18 @@
     "fr-FR": "Les modèles multimodaux performants d’Anthropic",
     "ko-KR": "Anthropic의 고성능 다중 모드 모델",
     "$files": ["src/electron/config/providers-source.ts(1916-1938)"],
-    "$id": 9694
+    "$id": 9694,
+    "$reviewed": {
+      "ar-EG": "dcae9593",
+      "de-DE": "15282694",
+      "en-US": "4a1f3fa7",
+      "es-ES": "84dcb1dc",
+      "fr-FR": "ded12ce2",
+      "ja-JP": "a6c3ffb5",
+      "ko-KR": "b6b7b0bf",
+      "pt-PT": "263ba6e4",
+      "ru-RU": "4fa88d27"
+    }
   },
   "Anthropic轻量级多模态模型": {
     "en-US": "Anthropic lightweight multimodal model",
@@ -129,7 +217,18 @@
     "fr-FR": "Modèle multimodal léger anthropique",
     "ko-KR": "인류 경량 다중 모드 모델",
     "$files": ["src/electron/config/providers-source.ts(2226-2247)"],
-    "$id": 9696
+    "$id": 9696,
+    "$reviewed": {
+      "ar-EG": "39195bbc",
+      "de-DE": "7ff61bcd",
+      "en-US": "a9c089c6",
+      "es-ES": "ce139d1e",
+      "fr-FR": "ac1e5402",
+      "ja-JP": "0366a99f",
+      "ko-KR": "5f74ebe4",
+      "pt-PT": "84f885c9",
+      "ru-RU": "92a9c4b4"
+    }
   },
   "Anthropic最强大的多模态模型": {
     "en-US": "Anthropic’s most powerful multimodal model",
@@ -142,7 +241,18 @@
     "fr-FR": "Le modèle multimodal le plus puissant d’Anthropic",
     "ko-KR": "Anthropic의 가장 강력한 다중 모드 모델",
     "$files": ["src/electron/config/providers-source.ts(2532-2554)"],
-    "$id": 9698
+    "$id": 9698,
+    "$reviewed": {
+      "ar-EG": "e533ba01",
+      "de-DE": "cb6de1d7",
+      "en-US": "b97cb743",
+      "es-ES": "bec35ff6",
+      "fr-FR": "9ca103f7",
+      "ja-JP": "4debe98b",
+      "ko-KR": "20c741bf",
+      "pt-PT": "e1891289",
+      "ru-RU": "ace094bc"
+    }
   },
   "Google Generative AI 官方接口，支持 Gemini 系列模型。": {
     "en-US": "Google Generative AI official interface supports Gemini series models.",
@@ -155,7 +265,18 @@
     "fr-FR": "L'interface officielle de Google Generative AI prend en charge les modèles de la série Gemini.",
     "ko-KR": "Google Generative AI 공식 인터페이스는 Gemini 시리즈 모델을 지원합니다.",
     "$files": ["src/electron/config/providers-source.ts(2816-2861)"],
-    "$id": 9699
+    "$id": 9699,
+    "$reviewed": {
+      "ar-EG": "dfd7d53c",
+      "de-DE": "10cc7648",
+      "en-US": "531036cb",
+      "es-ES": "99fcaf4e",
+      "fr-FR": "63623b5b",
+      "ja-JP": "ac8a5193",
+      "ko-KR": "530d56b9",
+      "pt-PT": "ef49dd79",
+      "ru-RU": "690e25ee"
+    }
   },
   "Gemini 3 Pro 预览版": {
     "en-US": "Gemini 3 Pro Preview",
@@ -168,7 +289,18 @@
     "fr-FR": "Aperçu de Gemini 3 Pro",
     "ko-KR": "Gemini 3 Pro 미리보기",
     "$files": ["src/electron/config/providers-source.ts(3137-3157)"],
-    "$id": 9700
+    "$id": 9700,
+    "$reviewed": {
+      "ar-EG": "aa87f987",
+      "de-DE": "d3da9456",
+      "en-US": "41d8d65e",
+      "es-ES": "c6d0035e",
+      "fr-FR": "9f50f76c",
+      "ja-JP": "faf36638",
+      "ko-KR": "fc800e24",
+      "pt-PT": "71354edc",
+      "ru-RU": "ce36827c"
+    }
   },
   "Google最新的多模态模型": {
     "en-US": "Google’s latest multimodal model",
@@ -181,7 +313,18 @@
     "fr-FR": "Le dernier modèle multimodal de Google",
     "ko-KR": "Google의 최신 다중 모드 모델",
     "$files": ["src/electron/config/providers-source.ts(3181-3199)"],
-    "$id": 9701
+    "$id": 9701,
+    "$reviewed": {
+      "ar-EG": "e8da21d9",
+      "de-DE": "2f5b1c2f",
+      "en-US": "f1feb184",
+      "es-ES": "265ed1d2",
+      "fr-FR": "68dcf038",
+      "ja-JP": "29411d52",
+      "ko-KR": "ca745be9",
+      "pt-PT": "4e34e10f",
+      "ru-RU": "aa8a99bb"
+    }
   },
   "Google的平衡性能与成本的多模态模型": {
     "en-US": "Google’s multimodal model balancing performance and cost",
@@ -194,7 +337,18 @@
     "fr-FR": "Le modèle multimodal de Google équilibrant performances et coûts",
     "ko-KR": "성능과 비용의 균형을 맞추는 Google의 다중 모드 모델",
     "$files": ["src/electron/config/providers-source.ts(3497-3521)"],
-    "$id": 9703
+    "$id": 9703,
+    "$reviewed": {
+      "ar-EG": "cbc47f33",
+      "de-DE": "fbc9bdd4",
+      "en-US": "3fb26bc8",
+      "es-ES": "4a6b74f3",
+      "fr-FR": "54a6ff56",
+      "ja-JP": "b8794125",
+      "ko-KR": "ac4bd908",
+      "pt-PT": "60b63778",
+      "ru-RU": "92ba5d2e"
+    }
   },
   "Google的快速推理模型": {
     "en-US": "Google’s fast inference model",
@@ -207,7 +361,18 @@
     "fr-FR": "Le modèle d'inférence rapide de Google",
     "ko-KR": "Google의 빠른 추론 모델",
     "$files": ["src/electron/config/providers-source.ts(3885-3902)"],
-    "$id": 9706
+    "$id": 9706,
+    "$reviewed": {
+      "ar-EG": "35b84ccb",
+      "de-DE": "6685708a",
+      "en-US": "a3227d2c",
+      "es-ES": "90b528de",
+      "fr-FR": "ca471d85",
+      "ja-JP": "6bdec87a",
+      "ko-KR": "13cd79f6",
+      "pt-PT": "4b97fa4a",
+      "ru-RU": "0fa3c722"
+    }
   },
   "xAI 提供的官方接口，支持 Grok 系列模型。": {
     "en-US": "The official interface provided by xAI supports Grok series models.",
@@ -220,7 +385,18 @@
     "fr-FR": "L'interface officielle fournie par xAI prend en charge les modèles de la série Grok.",
     "ko-KR": "xAI에서 제공하는 공식 인터페이스는 Grok 시리즈 모델을 지원합니다.",
     "$files": ["src/electron/config/providers-source.ts(4824-4853)"],
-    "$id": 9712
+    "$id": 9712,
+    "$reviewed": {
+      "ar-EG": "71707702",
+      "de-DE": "6a318b35",
+      "en-US": "7339bd1c",
+      "es-ES": "c7b9a379",
+      "fr-FR": "fec0bbf7",
+      "ja-JP": "53c80f67",
+      "ko-KR": "3682cc62",
+      "pt-PT": "2bd939e1",
+      "ru-RU": "ee10fbc5"
+    }
   },
   "xAI的快速推理模型": {
     "en-US": "XAI’s fast inference model",
@@ -233,7 +409,18 @@
     "fr-FR": "Le modèle d'inférence rapide de xAI",
     "ko-KR": "xAI의 빠른 추론 모델",
     "$files": ["src/electron/config/providers-source.ts(5106-5120)"],
-    "$id": 9713
+    "$id": 9713,
+    "$reviewed": {
+      "ar-EG": "aba9aacd",
+      "de-DE": "545d548f",
+      "en-US": "0779c27c",
+      "es-ES": "f0f3748b",
+      "fr-FR": "55114141",
+      "ja-JP": "413fde85",
+      "ko-KR": "2819abe4",
+      "pt-PT": "90bcca28",
+      "ru-RU": "226933aa"
+    }
   },
   "xAI的标准推理模型": {
     "en-US": "XAI’s standard inference model",
@@ -246,7 +433,18 @@
     "fr-FR": "Le modèle d'inférence standard de xAI",
     "ko-KR": "xAI의 표준 추론 모델",
     "$files": ["src/electron/config/providers-source.ts(5382-5396)"],
-    "$id": 9714
+    "$id": 9714,
+    "$reviewed": {
+      "ar-EG": "912288da",
+      "de-DE": "eedd154a",
+      "en-US": "cfe0bb7a",
+      "es-ES": "cbdb817e",
+      "fr-FR": "72dc71ca",
+      "ja-JP": "266da2ca",
+      "ko-KR": "e538b05c",
+      "pt-PT": "8cf9b778",
+      "ru-RU": "041cbdd3"
+    }
   },
   "聚合多种 AI 模型的服务商，部分新模型提供免费试用（需科学上网）。": {
     "en-US": "A service provider that aggregates multiple AI models. Some new models provide free trials (requires scientific Internet access).",
@@ -259,7 +457,18 @@
     "fr-FR": "Un fournisseur de services qui regroupe plusieurs modèles d’IA. Certains nouveaux modèles proposent des essais gratuits (nécessite un accès scientifique à Internet).",
     "ko-KR": "여러 AI 모델을 통합하는 서비스 제공업체입니다. 일부 새 모델은 무료 평가판을 제공합니다(과학적인 인터넷 액세스 필요).",
     "$files": ["src/electron/config/providers-source.ts(6390-6428)"],
-    "$id": 9716
+    "$id": 9716,
+    "$reviewed": {
+      "ar-EG": "6ec5318a",
+      "de-DE": "26aab290",
+      "en-US": "4d815e10",
+      "es-ES": "8635692f",
+      "fr-FR": "c56d63f7",
+      "ja-JP": "d279ed13",
+      "ko-KR": "90321c79",
+      "pt-PT": "d0c4d830",
+      "ru-RU": "ab714883"
+    }
   },
   "阿里云": {
     "en-US": "Alibaba Cloud",
@@ -272,7 +481,18 @@
     "fr-FR": "Alibaba Nuage",
     "ko-KR": "알리바바 클라우드",
     "$files": ["src/electron/config/providers-source.ts(10339-10346)"],
-    "$id": 9722
+    "$id": 9722,
+    "$reviewed": {
+      "ar-EG": "fd8a9ef8",
+      "de-DE": "e69cb77e",
+      "en-US": "e69cb77e",
+      "es-ES": "9612e595",
+      "fr-FR": "7abc1b9f",
+      "ja-JP": "bf68ec76",
+      "ko-KR": "335ff713",
+      "pt-PT": "fd7f21f3",
+      "ru-RU": "8e24e489"
+    }
   },
   "阿里巴巴通义千问官方接口，支持 Qwen 系列大模型。": {
     "en-US": "Alibaba Tongyi Qianwen’s official interface supports Qwen series large models.",
@@ -285,7 +505,18 @@
     "fr-FR": "L'interface officielle d'Alibaba Tongyi Qianwen prend en charge les grands modèles de la série Qwen.",
     "ko-KR": "Alibaba Tongyi Qianwen의 공식 인터페이스는 Qwen 시리즈 대형 모델을 지원합니다.",
     "$files": ["src/electron/config/providers-source.ts(10366-10397)"],
-    "$id": 9723
+    "$id": 9723,
+    "$reviewed": {
+      "ar-EG": "33d2ddc2",
+      "de-DE": "c4c44486",
+      "en-US": "f127f570",
+      "es-ES": "111f5227",
+      "fr-FR": "283867a7",
+      "ja-JP": "74ffeb42",
+      "ko-KR": "128c3872",
+      "pt-PT": "5090edfa",
+      "ru-RU": "aa7b19b8"
+    }
   },
   "中国": {
     "en-US": "China",
@@ -311,7 +542,18 @@
       "src/electron/config/providers-source.ts(31389-31395)",
       "src/electron/config/providers-source.ts(50407-50413)"
     ],
-    "$id": 9724
+    "$id": 9724,
+    "$reviewed": {
+      "ar-EG": "b1664a7c",
+      "de-DE": "d2eaf2aa",
+      "en-US": "d2eaf2aa",
+      "es-ES": "77aa1a29",
+      "fr-FR": "2662a1b8",
+      "ja-JP": "101806f5",
+      "ko-KR": "41ede1bc",
+      "pt-PT": "d2eaf2aa",
+      "ru-RU": "02ba2600"
+    }
   },
   "通义千问 Max": {
     "en-US": "Tongyi Qianwen Max",
@@ -324,7 +566,18 @@
     "fr-FR": "Tongyi Qianwen Max",
     "ko-KR": "퉁이 첸웬 맥스",
     "$files": ["src/electron/config/providers-source.ts(10664-10676)"],
-    "$id": 9726
+    "$id": 9726,
+    "$reviewed": {
+      "ar-EG": "7b18ef4a",
+      "de-DE": "86fe945c",
+      "en-US": "86fe945c",
+      "es-ES": "86fe945c",
+      "fr-FR": "86fe945c",
+      "ja-JP": "a97fb980",
+      "ko-KR": "a2e6cfb4",
+      "pt-PT": "3989116f",
+      "ru-RU": "3919716b"
+    }
   },
   "阿里云最强大的文本处理模型": {
     "en-US": "Alibaba Cloud’s most powerful text processing model",
@@ -337,7 +590,18 @@
     "fr-FR": "Le modèle de traitement de texte le plus puissant d'Alibaba Cloud",
     "ko-KR": "Alibaba Cloud의 가장 강력한 텍스트 처리 모델",
     "$files": ["src/electron/config/providers-source.ts(10700-10717)"],
-    "$id": 9727
+    "$id": 9727,
+    "$reviewed": {
+      "ar-EG": "f6a2b9c6",
+      "de-DE": "5d46dd2a",
+      "en-US": "86d0c7b8",
+      "es-ES": "5b9d1b99",
+      "fr-FR": "1a1dc2f5",
+      "ja-JP": "06346c7e",
+      "ko-KR": "f31ec48f",
+      "pt-PT": "d5ef4ec0",
+      "ru-RU": "6db3d474"
+    }
   },
   "阿里巴巴": {
     "en-US": "Alibaba",
@@ -354,7 +618,18 @@
       "src/electron/config/providers-source.ts(11038-11046)",
       "src/electron/config/providers-source.ts(11341-11349)"
     ],
-    "$id": 9728
+    "$id": 9728,
+    "$reviewed": {
+      "ar-EG": "c4bfe959",
+      "de-DE": "c8e24d72",
+      "en-US": "c8e24d72",
+      "es-ES": "c8e24d72",
+      "fr-FR": "c8e24d72",
+      "ja-JP": "3f78f841",
+      "ko-KR": "98539c77",
+      "pt-PT": "c8e24d72",
+      "ru-RU": "fe8d0db4"
+    }
   },
   "通义千问 Omni": {
     "en-US": "Tongyi Qianwen Omni",
@@ -367,7 +642,18 @@
     "fr-FR": "Tongyi Qianwen Omni",
     "ko-KR": "통이 첸웬 옴니",
     "$files": ["src/electron/config/providers-source.ts(10946-10959)"],
-    "$id": 9729
+    "$id": 9729,
+    "$reviewed": {
+      "ar-EG": "a8d62582",
+      "de-DE": "b4f4c3d4",
+      "en-US": "b4f4c3d4",
+      "es-ES": "b4f4c3d4",
+      "fr-FR": "b4f4c3d4",
+      "ja-JP": "537a1870",
+      "ko-KR": "63ba90a5",
+      "pt-PT": "b4f4c3d4",
+      "ru-RU": "cf750110"
+    }
   },
   "阿里云全模态处理模型": {
     "en-US": "Alibaba Cloud full-modal processing model",
@@ -380,7 +666,18 @@
     "fr-FR": "Modèle de traitement entièrement modal d'Alibaba Cloud",
     "ko-KR": "Alibaba Cloud 전체 모드 처리 모델",
     "$files": ["src/electron/config/providers-source.ts(10983-10997)"],
-    "$id": 9730
+    "$id": 9730,
+    "$reviewed": {
+      "ar-EG": "273302f1",
+      "de-DE": "b671a688",
+      "en-US": "83b00138",
+      "es-ES": "a12ec7d8",
+      "fr-FR": "bcca9777",
+      "ja-JP": "1d100a88",
+      "ko-KR": "8a2f7d63",
+      "pt-PT": "edb27224",
+      "ru-RU": "ba507ef2"
+    }
   },
   "通义千问 VL": {
     "en-US": "Tongyi Qianwen VL",
@@ -393,7 +690,18 @@
     "fr-FR": "Tongyi Qianwen VL",
     "ko-KR": "Tongyi Qianwen VL",
     "$files": ["src/electron/config/providers-source.ts(11250-11261)"],
-    "$id": 9731
+    "$id": 9731,
+    "$reviewed": {
+      "ar-EG": "f50e4bbf",
+      "de-DE": "497fd881",
+      "en-US": "497fd881",
+      "es-ES": "497fd881",
+      "fr-FR": "497fd881",
+      "ja-JP": "04a5727c",
+      "ko-KR": "497fd881",
+      "pt-PT": "497fd881",
+      "ru-RU": "95f3e214"
+    }
   },
   "阿里云视觉语言处理模型": {
     "en-US": "Alibaba Cloud visual language processing model",
@@ -406,7 +714,18 @@
     "fr-FR": "Modèle de traitement du langage visuel Alibaba Cloud",
     "ko-KR": "Alibaba Cloud 시각적 언어 처리 모델",
     "$files": ["src/electron/config/providers-source.ts(11285-11300)"],
-    "$id": 9732
+    "$id": 9732,
+    "$reviewed": {
+      "ar-EG": "07cd094c",
+      "de-DE": "79cf9e84",
+      "en-US": "587365f1",
+      "es-ES": "d2429fdf",
+      "fr-FR": "0137915d",
+      "ja-JP": "b40849d8",
+      "ko-KR": "3456e717",
+      "pt-PT": "a4a5ddd3",
+      "ru-RU": "d933a209"
+    }
   },
   "火山引擎": {
     "en-US": "Volcano engine",
@@ -423,7 +742,18 @@
       "src/electron/config/providers-source.ts(11969-11977)",
       "src/electron/config/providers-source.ts(12264-12272)"
     ],
-    "$id": 9733
+    "$id": 9733,
+    "$reviewed": {
+      "ar-EG": "40a13702",
+      "de-DE": "c024b208",
+      "en-US": "e861206c",
+      "es-ES": "9cf32878",
+      "fr-FR": "461bacb9",
+      "ja-JP": "dfc362a9",
+      "ko-KR": "85250009",
+      "pt-PT": "9436d5c7",
+      "ru-RU": "161ab1e4"
+    }
   },
   "字节跳动旗下云服务平台，提供豆包等大模型服务（包含有限免费额度）。": {
     "en-US": "ByteDance's cloud service platform provides large model services such as Doubao (including limited free quota).",
@@ -436,7 +766,18 @@
     "fr-FR": "La plateforme de services cloud de ByteDance fournit des services de grand modèle tels que Doubao (y compris un quota gratuit limité).",
     "ko-KR": "ByteDance의 클라우드 서비스 플랫폼은 Doubao(제한된 무료 할당량 포함)와 같은 대규모 모델 서비스를 제공합니다.",
     "$files": ["src/electron/config/providers-source.ts(11564-11601)"],
-    "$id": 9734
+    "$id": 9734,
+    "$reviewed": {
+      "ar-EG": "da86ed05",
+      "de-DE": "97adc87b",
+      "en-US": "13ecaf9e",
+      "es-ES": "649e8859",
+      "fr-FR": "94e7f9bd",
+      "ja-JP": "738ef84c",
+      "ko-KR": "5389b719",
+      "pt-PT": "6b2e84c4",
+      "ru-RU": "7f0d2ae5"
+    }
   },
   "豆包Seed 1.6": {
     "en-US": "Bean bag Seed 1.6",
@@ -449,7 +790,18 @@
     "fr-FR": "Pouf graine 1.6",
     "ko-KR": "콩주머니씨앗 1.6",
     "$files": ["src/electron/config/providers-source.ts(11872-11886)"],
-    "$id": 9735
+    "$id": 9735,
+    "$reviewed": {
+      "ar-EG": "e47e0c87",
+      "de-DE": "386e62d9",
+      "en-US": "76b7eb78",
+      "es-ES": "1792cf9b",
+      "fr-FR": "c4d5d445",
+      "ja-JP": "4311c5ba",
+      "ko-KR": "c5f66591",
+      "pt-PT": "55d70edc",
+      "ru-RU": "0bc20b99"
+    }
   },
   "火山引擎最强大的视觉处理模型": {
     "en-US": "The most powerful visual processing model of Volcano Engine",
@@ -462,7 +814,18 @@
     "fr-FR": "Le modèle de traitement visuel le plus puissant de Volcano Engine",
     "ko-KR": "Volcano Engine의 가장 강력한 시각 처리 모델",
     "$files": ["src/electron/config/providers-source.ts(11910-11928)"],
-    "$id": 9736
+    "$id": 9736,
+    "$reviewed": {
+      "ar-EG": "9d612e5a",
+      "de-DE": "c2b89c18",
+      "en-US": "ff957348",
+      "es-ES": "6744527f",
+      "fr-FR": "e5696256",
+      "ja-JP": "8985ebcf",
+      "ko-KR": "772b5a11",
+      "pt-PT": "22ddfd3c",
+      "ru-RU": "82cccec1"
+    }
   },
   "强大的文本处理模型": {
     "en-US": "Powerful text processing model",
@@ -475,7 +838,18 @@
     "fr-FR": "Modèle de traitement de texte puissant",
     "ko-KR": "강력한 텍스트 처리 모델",
     "$files": ["src/electron/config/providers-source.ts(12210-12223)"],
-    "$id": 9738
+    "$id": 9738,
+    "$reviewed": {
+      "ar-EG": "a52f4d04",
+      "de-DE": "8da82604",
+      "en-US": "4af1feb9",
+      "es-ES": "cf39efb7",
+      "fr-FR": "9c8a3287",
+      "ja-JP": "70566802",
+      "ko-KR": "a441b62c",
+      "pt-PT": "8b857fca",
+      "ru-RU": "1ddcfa0a"
+    }
   },
   "腾讯云": {
     "en-US": "Tencent Cloud",
@@ -488,7 +862,18 @@
     "fr-FR": "Tencent Cloud",
     "ko-KR": "텐센트 클라우드",
     "$files": ["src/electron/config/providers-source.ts(12448-12455)"],
-    "$id": 9739
+    "$id": 9739,
+    "$reviewed": {
+      "ar-EG": "8a2156e9",
+      "de-DE": "52cfd069",
+      "en-US": "52cfd069",
+      "es-ES": "6b266530",
+      "fr-FR": "52cfd069",
+      "ja-JP": "837ee5ff",
+      "ko-KR": "6fbdbaf7",
+      "pt-PT": "fe7c16d9",
+      "ru-RU": "73cbae86"
+    }
   },
   "腾讯混元大模型官方接口，支持高性能文本及多模态分析。": {
     "en-US": "The official interface of Tencent's Hunyuan large model supports high-performance text and multi-modal analysis.",
@@ -501,7 +886,18 @@
     "fr-FR": "L'interface officielle du grand modèle Hunyuan de Tencent prend en charge des analyses de texte et multimodales hautes performances.",
     "ko-KR": "Tencent Hunyuan 대형 모델의 공식 인터페이스는 고성능 텍스트 및 다중 모드 분석을 지원합니다.",
     "$files": ["src/electron/config/providers-source.ts(12475-12505)"],
-    "$id": 9740
+    "$id": 9740,
+    "$reviewed": {
+      "ar-EG": "48dbde12",
+      "de-DE": "b83fdb5c",
+      "en-US": "8b02ee74",
+      "es-ES": "c82ec1b5",
+      "fr-FR": "24a60f9d",
+      "ja-JP": "21e9a476",
+      "ko-KR": "8e5a4397",
+      "pt-PT": "6dbf0ee5",
+      "ru-RU": "338ce2e5"
+    }
   },
   "混元 Pro": {
     "en-US": "Hunyuan Pro",
@@ -514,7 +910,18 @@
     "fr-FR": "Hunyuan Pro",
     "ko-KR": "훈위안 프로",
     "$files": ["src/electron/config/providers-source.ts(12757-12767)"],
-    "$id": 9741
+    "$id": 9741,
+    "$reviewed": {
+      "ar-EG": "0416e62b",
+      "de-DE": "6d53e659",
+      "en-US": "6d53e659",
+      "es-ES": "6d53e659",
+      "fr-FR": "6d53e659",
+      "ja-JP": "43695c18",
+      "ko-KR": "ea1b2c4a",
+      "pt-PT": "6d53e659",
+      "ru-RU": "4d7353b9"
+    }
   },
   "腾讯云最强大的文本处理模型": {
     "en-US": "Tencent Cloud’s most powerful text processing model",
@@ -527,7 +934,18 @@
     "fr-FR": "Le modèle de traitement de texte le plus puissant de Tencent Cloud",
     "ko-KR": "Tencent Cloud의 가장 강력한 텍스트 처리 모델",
     "$files": ["src/electron/config/providers-source.ts(12791-12808)"],
-    "$id": 9742
+    "$id": 9742,
+    "$reviewed": {
+      "ar-EG": "ee40ca50",
+      "de-DE": "0dcaeefe",
+      "en-US": "67a82036",
+      "es-ES": "55ec06aa",
+      "fr-FR": "8787daa8",
+      "ja-JP": "0141973e",
+      "ko-KR": "5188b81f",
+      "pt-PT": "354957e2",
+      "ru-RU": "bd37adca"
+    }
   },
   "腾讯": {
     "en-US": "Tencent",
@@ -544,7 +962,18 @@
       "src/electron/config/providers-source.ts(13126-13132)",
       "src/electron/config/providers-source.ts(13415-13421)"
     ],
-    "$id": 9743
+    "$id": 9743,
+    "$reviewed": {
+      "ar-EG": "9378fcbb",
+      "de-DE": "37a1fb2f",
+      "en-US": "37a1fb2f",
+      "es-ES": "37a1fb2f",
+      "fr-FR": "37a1fb2f",
+      "ja-JP": "9e1c0811",
+      "ko-KR": "cd034687",
+      "pt-PT": "37a1fb2f",
+      "ru-RU": "e677293b"
+    }
   },
   "混元 VL": {
     "en-US": "Hunyuan VL",
@@ -557,7 +986,18 @@
     "fr-FR": "Hunyuan VL",
     "ko-KR": "훈위안 VL",
     "$files": ["src/electron/config/providers-source.ts(13036-13045)"],
-    "$id": 9744
+    "$id": 9744,
+    "$reviewed": {
+      "ar-EG": "7ba9c651",
+      "de-DE": "0ae0e2a0",
+      "en-US": "0ae0e2a0",
+      "es-ES": "0ae0e2a0",
+      "fr-FR": "0ae0e2a0",
+      "ja-JP": "3115850c",
+      "ko-KR": "06859aa7",
+      "pt-PT": "0ae0e2a0",
+      "ru-RU": "219560dc"
+    }
   },
   "腾讯云的视觉语言处理模型": {
     "en-US": "Tencent Cloud’s visual language processing model",
@@ -570,7 +1010,18 @@
     "fr-FR": "Modèle de traitement du langage visuel de Tencent Cloud",
     "ko-KR": "Tencent Cloud의 시각적 언어 처리 모델",
     "$files": ["src/electron/config/providers-source.ts(13069-13085)"],
-    "$id": 9745
+    "$id": 9745,
+    "$reviewed": {
+      "ar-EG": "6cc04224",
+      "de-DE": "7337acdc",
+      "en-US": "ed53d09a",
+      "es-ES": "021a5618",
+      "fr-FR": "4d1faf8f",
+      "ja-JP": "fec4c00a",
+      "ko-KR": "61905e82",
+      "pt-PT": "842f1c10",
+      "ru-RU": "7816d150"
+    }
   },
   "混元 Turbo": {
     "en-US": "Hunyuan Turbo",
@@ -583,7 +1034,18 @@
     "fr-FR": "Hunyuan Turbo",
     "ko-KR": "훈위안 터보",
     "$files": ["src/electron/config/providers-source.ts(13324-13336)"],
-    "$id": 9746
+    "$id": 9746,
+    "$reviewed": {
+      "ar-EG": "6f587c92",
+      "de-DE": "a276b372",
+      "en-US": "a276b372",
+      "es-ES": "55c54c60",
+      "fr-FR": "a276b372",
+      "ja-JP": "90c3bcc5",
+      "ko-KR": "411416e7",
+      "pt-PT": "55c54c60",
+      "ru-RU": "2a219d38"
+    }
   },
   "腾讯云的图像生成模型": {
     "en-US": "Tencent Cloud’s image generation model",
@@ -596,7 +1058,18 @@
     "fr-FR": "Le modèle de génération d'images de Tencent Cloud",
     "ko-KR": "Tencent Cloud의 이미지 생성 모델",
     "$files": ["src/electron/config/providers-source.ts(13360-13374)"],
-    "$id": 9747
+    "$id": 9747,
+    "$reviewed": {
+      "ar-EG": "3f3271a1",
+      "de-DE": "9603bf44",
+      "en-US": "cb53e945",
+      "es-ES": "9bf3fe96",
+      "fr-FR": "0f51d56f",
+      "ja-JP": "c96fe95a",
+      "ko-KR": "c780014d",
+      "pt-PT": "0bff117e",
+      "ru-RU": "bcc92418"
+    }
   },
   "硅基流动": {
     "en-US": "Silicon based flow",
@@ -612,7 +1085,18 @@
       "src/electron/config/providers-source.ts(13601-13609)",
       "src/electron/config/providers-source.ts(14054-14062)"
     ],
-    "$id": 9748
+    "$id": 9748,
+    "$reviewed": {
+      "ar-EG": "c145eea5",
+      "de-DE": "bf93fc32",
+      "en-US": "696dca62",
+      "es-ES": "301529da",
+      "fr-FR": "07c3e926",
+      "ja-JP": "1a03f353",
+      "ko-KR": "f9a8043c",
+      "pt-PT": "e2d89b2b",
+      "ru-RU": "4a71b612"
+    }
   },
   "提供多种主流开源模型的高速推理接口，部分 10B 以下模型长期免费。": {
     "en-US": "Provides high-speed inference interfaces for a variety of mainstream open source models, and some models below 10B are free for a long time.",
@@ -625,11 +1109,22 @@
     "fr-FR": "Fournit des interfaces d'inférence à grande vitesse pour une variété de modèles open source grand public, et certains modèles inférieurs à 10B sont gratuits pendant une longue période.",
     "ko-KR": "다양한 주류 오픈 소스 모델에 대한 고속 추론 인터페이스를 제공하며 10B 미만의 일부 모델은 오랫동안 무료입니다.",
     "$files": ["src/electron/config/providers-source.ts(13652-13690)"],
-    "$id": 9749
+    "$id": 9749,
+    "$reviewed": {
+      "ar-EG": "684b8793",
+      "de-DE": "8250edde",
+      "en-US": "3bc7ac31",
+      "es-ES": "f1ce0945",
+      "fr-FR": "2f4ebc20",
+      "ja-JP": "ddc165c6",
+      "ko-KR": "1434a2dc",
+      "pt-PT": "8c5deffa",
+      "ru-RU": "f5a92a2c"
+    }
   },
   "硅基流动的全模态处理模型": {
     "en-US": "Full-modal processing model for silicon-based flows",
-    "es-ES": "Modelo de procesamiento totalmente modal para flujos basados ​​en silicio.",
+    "es-ES": "Modelo de procesamiento totalmente modal para flujos basados en silicio.",
     "ar-EG": "نموذج معالجة كامل الوسائط للتدفقات القائمة على السيليكون",
     "pt-PT": "Modelo de processamento totalmente modal para fluxos baseados em silício",
     "ru-RU": "Полномодальная модель обработки потоков на основе кремния",
@@ -638,7 +1133,18 @@
     "fr-FR": "Modèle de traitement entièrement modal pour les flux basés sur silicium",
     "ko-KR": "실리콘 기반 흐름을 위한 전체 모드 처리 모델",
     "$files": ["src/electron/config/providers-source.ts(13998-14014)"],
-    "$id": 9750
+    "$id": 9750,
+    "$reviewed": {
+      "ar-EG": "3116615e",
+      "de-DE": "3c951fb9",
+      "en-US": "24651bdf",
+      "es-ES": "590bc336",
+      "fr-FR": "f7952627",
+      "ja-JP": "8a96f934",
+      "ko-KR": "e4106a98",
+      "pt-PT": "2fba4e48",
+      "ru-RU": "d0fa91bb"
+    }
   },
   "魔搭社区": {
     "en-US": "Magic Community",
@@ -655,7 +1161,18 @@
       "src/electron/config/providers-source.ts(15539-15547)",
       "src/electron/config/providers-source.ts(15840-15848)"
     ],
-    "$id": 9753
+    "$id": 9753,
+    "$reviewed": {
+      "ar-EG": "cc3a650c",
+      "de-DE": "8c7ad255",
+      "en-US": "04c5322f",
+      "es-ES": "7ec8e98c",
+      "fr-FR": "462f4507",
+      "ja-JP": "26fbafa1",
+      "ko-KR": "ffc1f1e6",
+      "pt-PT": "6a3f3f44",
+      "ru-RU": "d4a4846e"
+    }
   },
   "阿里旗下开源模型社区，提供免费的模型推理 API（每 500 次调用需更换模型）。": {
     "en-US": "Alibaba's open source model community provides a free model inference API (the model needs to be replaced every 500 calls).",
@@ -668,7 +1185,18 @@
     "fr-FR": "La communauté de modèles open source d'Alibaba fournit une API d'inférence de modèle gratuite (le modèle doit être remplacé tous les 500 appels).",
     "ko-KR": "Alibaba의 오픈 소스 모델 커뮤니티는 무료 모델 추론 API를 제공합니다(500번 호출마다 모델을 교체해야 함).",
     "$files": ["src/electron/config/providers-source.ts(15111-15156)"],
-    "$id": 9754
+    "$id": 9754,
+    "$reviewed": {
+      "ar-EG": "c1f36032",
+      "de-DE": "26fc41c4",
+      "en-US": "6967bd07",
+      "es-ES": "a2d32d9d",
+      "fr-FR": "5676fb35",
+      "ja-JP": "484e582b",
+      "ko-KR": "293c59fa",
+      "pt-PT": "e6aa1a1f",
+      "ru-RU": "7016555b"
+    }
   },
   "魔搭社区的视觉语言处理模型": {
     "en-US": "Visual language processing model of Moda community",
@@ -681,7 +1209,18 @@
     "fr-FR": "Modèle de traitement du langage visuel de la communauté Moda",
     "ko-KR": "Moda 커뮤니티의 시각적 언어 처리 모델",
     "$files": ["src/electron/config/providers-source.ts(15481-15498)"],
-    "$id": 9755
+    "$id": 9755,
+    "$reviewed": {
+      "ar-EG": "e4c0bf23",
+      "de-DE": "d5ce8779",
+      "en-US": "3fa4ec70",
+      "es-ES": "3c8acb2c",
+      "fr-FR": "f8d42bce",
+      "ja-JP": "23a5aacf",
+      "ko-KR": "822b90f8",
+      "pt-PT": "3ea53826",
+      "ru-RU": "5501053e"
+    }
   },
   "魔搭社区的文本处理模型": {
     "en-US": "Text processing model of Moda Community",
@@ -694,7 +1233,18 @@
     "fr-FR": "Modèle de traitement de texte de la communauté Moda",
     "ko-KR": "Moda Community의 텍스트 처리 모델",
     "$files": ["src/electron/config/providers-source.ts(15784-15799)"],
-    "$id": 9756
+    "$id": 9756,
+    "$reviewed": {
+      "ar-EG": "a128b86d",
+      "de-DE": "37339f35",
+      "en-US": "66b1c783",
+      "es-ES": "aa9d50f4",
+      "fr-FR": "5562f527",
+      "ja-JP": "23936601",
+      "ko-KR": "bb0e1be9",
+      "pt-PT": "b83dd728",
+      "ru-RU": "0cb5f11c"
+    }
   },
   "深度求索官方接口，提供高性价比的 DeepSeek-V3/R1 系列模型。": {
     "en-US": "DeepSeek official interface provides cost-effective DeepSeek-V3/R1 series models.",
@@ -707,7 +1257,18 @@
     "fr-FR": "L'interface officielle de DeepSeek fournit des modèles économiques de la série DeepSeek-V3/R1.",
     "ko-KR": "DeepSeek 공식 인터페이스는 비용 효율적인 DeepSeek-V3/R1 시리즈 모델을 제공합니다.",
     "$files": ["src/electron/config/providers-source.ts(16054-16095)"],
-    "$id": 9757
+    "$id": 9757,
+    "$reviewed": {
+      "ar-EG": "d12c337a",
+      "de-DE": "83a8af6d",
+      "en-US": "afc43748",
+      "es-ES": "78adce43",
+      "fr-FR": "55dca449",
+      "ja-JP": "d8623a6f",
+      "ko-KR": "67d7269e",
+      "pt-PT": "0e77d4d7",
+      "ru-RU": "b9b7e777"
+    }
   },
   "Deepseek的顶级推理模型": {
     "en-US": "Deepseek’s top inference model",
@@ -720,7 +1281,18 @@
     "fr-FR": "Le meilleur modèle d'inférence de Deepseek",
     "ko-KR": "Deepseek의 최고 추론 모델",
     "$files": ["src/electron/config/providers-source.ts(16379-16398)"],
-    "$id": 9759
+    "$id": 9759,
+    "$reviewed": {
+      "ar-EG": "c341fd88",
+      "de-DE": "4e160ad3",
+      "en-US": "d57c787b",
+      "es-ES": "cab9e76c",
+      "fr-FR": "5b79d9a5",
+      "ja-JP": "42512fe3",
+      "ko-KR": "2327bdff",
+      "pt-PT": "00f71c00",
+      "ru-RU": "d65deed5"
+    }
   },
   "Deepseek的稀疏注意力模型": {
     "en-US": "Deepseek’s sparse attention model",
@@ -733,7 +1305,18 @@
     "fr-FR": "Le modèle d’attention clairsemée de Deepseek",
     "ko-KR": "Deepseek의 희소 관심 모델",
     "$files": ["src/electron/config/providers-source.ts(16733-16753)"],
-    "$id": 9761
+    "$id": 9761,
+    "$reviewed": {
+      "ar-EG": "038b44b4",
+      "de-DE": "d2106926",
+      "en-US": "ee0863b1",
+      "es-ES": "f27d8721",
+      "fr-FR": "49f6e322",
+      "ja-JP": "d8497171",
+      "ko-KR": "62bb0226",
+      "pt-PT": "7afcb82e",
+      "ru-RU": "c62dec6e"
+    }
   },
   "月之暗面 Moonshot AI 官方接口，支持超长上下文处理。": {
     "en-US": "Dark Side of the Moon Moonshot AI official interface supports ultra-long context processing.",
@@ -746,7 +1329,18 @@
     "fr-FR": "L’interface officielle de Dark Side of the Moon Moonshot AI prend en charge le traitement de contexte ultra-long.",
     "ko-KR": "Dark Side of the Moon Moonshot AI 공식 인터페이스는 매우 긴 컨텍스트 처리를 지원합니다.",
     "$files": ["src/electron/config/providers-source.ts(17056-17092)"],
-    "$id": 9762
+    "$id": 9762,
+    "$reviewed": {
+      "ar-EG": "0faad16b",
+      "de-DE": "ceb215fd",
+      "en-US": "f94782f2",
+      "es-ES": "374e2e66",
+      "fr-FR": "b19dac3d",
+      "ja-JP": "124f574d",
+      "ko-KR": "48a1a4bc",
+      "pt-PT": "ea91ecc6",
+      "ru-RU": "ef056f68"
+    }
   },
   "Kimi K2 0711 预览版": {
     "en-US": "Kimi K2 0711 Preview",
@@ -759,7 +1353,18 @@
     "fr-FR": "Kimi K2 0711 Aperçu",
     "ko-KR": "키미 K2 0711 미리보기",
     "$files": ["src/electron/config/providers-source.ts(17327-17347)"],
-    "$id": 9763
+    "$id": 9763,
+    "$reviewed": {
+      "ar-EG": "745a9b9e",
+      "de-DE": "1e76dc05",
+      "en-US": "5ba5507c",
+      "es-ES": "5771d6ae",
+      "fr-FR": "eff178b1",
+      "ja-JP": "9d4ad5e2",
+      "ko-KR": "a9373104",
+      "pt-PT": "ddfbb51d",
+      "ru-RU": "36162daa"
+    }
   },
   "Kimi的全模态处理模型": {
     "en-US": "Kimi’s full modal processing model",
@@ -772,7 +1377,18 @@
     "fr-FR": "Le modèle de traitement modal complet de Kimi",
     "ko-KR": "Kimi의 전체 모달 처리 모델",
     "$files": ["src/electron/config/providers-source.ts(17371-17387)"],
-    "$id": 9764
+    "$id": 9764,
+    "$reviewed": {
+      "ar-EG": "159d1f15",
+      "de-DE": "d0844b05",
+      "en-US": "b5faac21",
+      "es-ES": "38c5f61d",
+      "fr-FR": "793c78ab",
+      "ja-JP": "25d4733b",
+      "ko-KR": "21f2834c",
+      "pt-PT": "285bbbae",
+      "ru-RU": "78ce268b"
+    }
   },
   "Moonshot v1 自动": {
     "en-US": "Moonshot v1 automatic",
@@ -785,7 +1401,18 @@
     "fr-FR": "Moonshot v1 automatique",
     "ko-KR": "Moonshot v1 자동",
     "$files": ["src/electron/config/providers-source.ts(17647-17665)"],
-    "$id": 9765
+    "$id": 9765,
+    "$reviewed": {
+      "ar-EG": "093c5c39",
+      "de-DE": "faca63f0",
+      "en-US": "95e69fad",
+      "es-ES": "52903102",
+      "fr-FR": "03e8f3d2",
+      "ja-JP": "2dd1f77f",
+      "ko-KR": "f42576d6",
+      "pt-PT": "52903102",
+      "ru-RU": "7ebc6297"
+    }
   },
   "Kimi的优化版本模型": {
     "en-US": "Kimi’s optimized version model",
@@ -798,7 +1425,18 @@
     "fr-FR": "Modèle de version optimisée de Kimi",
     "ko-KR": "키미의 최적화 버전 모델",
     "$files": ["src/electron/config/providers-source.ts(17689-17704)"],
-    "$id": 9766
+    "$id": 9766,
+    "$reviewed": {
+      "ar-EG": "d798ca70",
+      "de-DE": "7d2362bc",
+      "en-US": "7ef10041",
+      "es-ES": "3dabecea",
+      "fr-FR": "41257f5f",
+      "ja-JP": "db14c000",
+      "ko-KR": "ab6132d0",
+      "pt-PT": "dcb9aa8c",
+      "ru-RU": "a27b0cd8"
+    }
   },
   "智谱AI": {
     "en-US": "Wisdom spectrum AI",
@@ -815,7 +1453,18 @@
       "src/electron/config/providers-source.ts(18334-18342)",
       "src/electron/config/providers-source.ts(18611-18619)"
     ],
-    "$id": 9767
+    "$id": 9767,
+    "$reviewed": {
+      "ar-EG": "69adaf3c",
+      "de-DE": "4fabbe05",
+      "en-US": "836496fa",
+      "es-ES": "df1b7ffd",
+      "fr-FR": "1c9a952e",
+      "ja-JP": "6fd8a9b3",
+      "ko-KR": "1c0b1a95",
+      "pt-PT": "800dba6f",
+      "ru-RU": "8684a919"
+    }
   },
   "清华系 AI 实验室背景，提供 GLM 系列强大的国产大模型服务。": {
     "en-US": "Tsinghua University AI laboratory background, providing GLM series of powerful domestic large model services.",
@@ -828,7 +1477,18 @@
     "fr-FR": "Expérience de laboratoire d'IA de l'Université Tsinghua, fournissant une série GLM de puissants services de grands modèles nationaux.",
     "ko-KR": "Tsinghua University AI 실험실 배경, GLM 시리즈의 강력한 국내 대형 모델 서비스 제공.",
     "$files": ["src/electron/config/providers-source.ts(17963-18000)"],
-    "$id": 9768
+    "$id": 9768,
+    "$reviewed": {
+      "ar-EG": "09f01d34",
+      "de-DE": "ae613809",
+      "en-US": "7724b6eb",
+      "es-ES": "f8033ef4",
+      "fr-FR": "89de12a0",
+      "ja-JP": "0550d5b0",
+      "ko-KR": "2fd2bf55",
+      "pt-PT": "73059bed",
+      "ru-RU": "c18d911c"
+    }
   },
   "智谱AI的企业级文本处理模型": {
     "en-US": "Zhipu AI’s enterprise-level text processing model",
@@ -841,7 +1501,18 @@
     "fr-FR": "Modèle de traitement de texte au niveau de l'entreprise de Zhipu AI",
     "ko-KR": "Zhipu AI의 엔터프라이즈급 텍스트 처리 모델",
     "$files": ["src/electron/config/providers-source.ts(18275-18293)"],
-    "$id": 9769
+    "$id": 9769,
+    "$reviewed": {
+      "ar-EG": "28243bd1",
+      "de-DE": "b9ca575d",
+      "en-US": "80d0d382",
+      "es-ES": "d4e393bc",
+      "fr-FR": "0d081eac",
+      "ja-JP": "1fe8ace4",
+      "ko-KR": "1a8e2bed",
+      "pt-PT": "df068dc4",
+      "ru-RU": "835ebd81"
+    }
   },
   "智谱AI的视觉推理模型": {
     "en-US": "Visual reasoning model of Zhipu AI",
@@ -854,7 +1525,18 @@
     "fr-FR": "Modèle de raisonnement visuel de Zhipu AI",
     "ko-KR": "Zhipu AI의 시각적 추론 모델",
     "$files": ["src/electron/config/providers-source.ts(18555-18570)"],
-    "$id": 9770
+    "$id": 9770,
+    "$reviewed": {
+      "ar-EG": "526aa969",
+      "de-DE": "a1f18954",
+      "en-US": "22f9bc91",
+      "es-ES": "8c1cda5a",
+      "fr-FR": "9de6ef55",
+      "ja-JP": "cd65e78e",
+      "ko-KR": "bcc05510",
+      "pt-PT": "a5eb642a",
+      "ru-RU": "1c5ec591"
+    }
   },
   "本地运行的大模型服务的另一种外置方案，较之萤核内置AI引擎慢20~40%，但硬件兼容性好，推荐安装。": {
     "en-US": "Another external solution for locally running large model services, it is 20~40% slower than Firefly’s built-in AI engine, but has good hardware compatibility and is recommended for installation.",
@@ -867,7 +1549,18 @@
     "fr-FR": "Autre solution externe pour l'exécution locale de services de grands modèles, elle est 20 à 40 % plus lente que le moteur d'IA intégré de Firefly, mais offre une bonne compatibilité matérielle et est recommandée pour l'installation.",
     "ko-KR": "대형 모델 서비스를 로컬에서 실행하기 위한 또 다른 외부 솔루션으로 Firefly의 내장 AI 엔진보다 20~40% 느리지만 하드웨어 호환성이 좋아 설치를 권장합니다.",
     "$files": ["src/electron/config/providers-source.ts(18862-18923)"],
-    "$id": 9771
+    "$id": 9771,
+    "$reviewed": {
+      "ar-EG": "1b279f15",
+      "de-DE": "fe4de070",
+      "en-US": "e9f795fb",
+      "es-ES": "1f845e35",
+      "fr-FR": "6d0fab9d",
+      "ja-JP": "7d2b042d",
+      "ko-KR": "69a2a71c",
+      "pt-PT": "09a20560",
+      "ru-RU": "4215ffaf"
+    }
   },
   "NVIDIA 提供的模型体验平台，托管多种主流大模型，目前提供免费试用。": {
     "en-US": "The model experience platform provided by NVIDIA hosts a variety of mainstream large models and currently provides free trials.",
@@ -880,7 +1573,18 @@
     "fr-FR": "La plate-forme d'expérience de modèle fournie par NVIDIA héberge une variété de grands modèles grand public et propose actuellement des essais gratuits.",
     "ko-KR": "NVIDIA가 제공하는 모델 체험 플랫폼은 다양한 주류 대형 모델을 호스팅하며 현재 무료 평가판을 제공하고 있습니다.",
     "$files": ["src/electron/config/providers-source.ts(19175-19215)"],
-    "$id": 9772
+    "$id": 9772,
+    "$reviewed": {
+      "ar-EG": "a8fd199a",
+      "de-DE": "3a020010",
+      "en-US": "2609c0c2",
+      "es-ES": "34c97bc2",
+      "fr-FR": "976ed237",
+      "ja-JP": "537e80de",
+      "ko-KR": "4fefe5a4",
+      "pt-PT": "cc54ee0e",
+      "ru-RU": "f41bfa0c"
+    }
   },
   "NVIDIA托管的通义千问3代码模型": {
     "en-US": "NVIDIA hosted Tongyi Qianwen 3 code model",
@@ -893,7 +1597,18 @@
     "fr-FR": "NVIDIA a hébergé le modèle de code Tongyi Qianwen 3",
     "ko-KR": "NVIDIA 호스팅 Tongyi Qianwen 3 코드 모델",
     "$files": ["src/electron/config/providers-source.ts(19530-19552)"],
-    "$id": 9774
+    "$id": 9774,
+    "$reviewed": {
+      "ar-EG": "f753c676",
+      "de-DE": "3e00ce5d",
+      "en-US": "fd53b6f0",
+      "es-ES": "d35edf85",
+      "fr-FR": "f18e0fe2",
+      "ja-JP": "682a14f7",
+      "ko-KR": "153a85dc",
+      "pt-PT": "18fb0ef5",
+      "ru-RU": "2380447c"
+    }
   },
   "NVIDIA轻量级视觉语言模型": {
     "en-US": "NVIDIA lightweight visual language model",
@@ -906,7 +1621,18 @@
     "fr-FR": "Modèle de langage visuel léger NVIDIA",
     "ko-KR": "NVIDIA 경량 시각적 언어 모델",
     "$files": ["src/electron/config/providers-source.ts(19860-19879)"],
-    "$id": 9777
+    "$id": 9777,
+    "$reviewed": {
+      "ar-EG": "8ba36458",
+      "de-DE": "42164448",
+      "en-US": "becf429b",
+      "es-ES": "d78e54af",
+      "fr-FR": "aaa31f9f",
+      "ja-JP": "a0b42a9a",
+      "ko-KR": "5740166a",
+      "pt-PT": "39cca035",
+      "ru-RU": "706203ce"
+    }
   },
   "Microsoft的多模态Instruct模型": {
     "en-US": "Microsoft's Multimodal Instruct Model",
@@ -919,7 +1645,18 @@
     "fr-FR": "Modèle d'instruction multimodal de Microsoft",
     "ko-KR": "Microsoft의 다중 모드 교육 모델",
     "$files": ["src/electron/config/providers-source.ts(20180-20207)"],
-    "$id": 9779
+    "$id": 9779,
+    "$reviewed": {
+      "ar-EG": "0b271f46",
+      "de-DE": "c83cd0c9",
+      "en-US": "bf77ce5a",
+      "es-ES": "f1b179c4",
+      "fr-FR": "7ee617be",
+      "ja-JP": "e5375179",
+      "ko-KR": "8d7acb42",
+      "pt-PT": "dad9de0f",
+      "ru-RU": "882b2399"
+    }
   },
   "Google的Gemma 3指令微调模型": {
     "en-US": "Google’s Gemma 3 instruction fine-tuning model",
@@ -932,7 +1669,18 @@
     "fr-FR": "Modèle de réglage fin des instructions Gemma 3 de Google",
     "ko-KR": "Google의 Gemma 3 명령어 미세 조정 모델",
     "$files": ["src/electron/config/providers-source.ts(20495-20519)"],
-    "$id": 9781
+    "$id": 9781,
+    "$reviewed": {
+      "ar-EG": "bc364b24",
+      "de-DE": "fb2f07a9",
+      "en-US": "23956e82",
+      "es-ES": "7d21627c",
+      "fr-FR": "b55db80b",
+      "ja-JP": "d782e8ad",
+      "ko-KR": "f169387b",
+      "pt-PT": "7ee67b98",
+      "ru-RU": "89b230b8"
+    }
   },
   "商汤科技": {
     "en-US": "SenseTime",
@@ -950,7 +1698,18 @@
       "src/electron/config/providers-source.ts(24475-24483)",
       "src/electron/config/providers-source.ts(24780-24788)"
     ],
-    "$id": 9784
+    "$id": 9784,
+    "$reviewed": {
+      "ar-EG": "289f19ee",
+      "de-DE": "d1f35195",
+      "en-US": "d1f35195",
+      "es-ES": "51e92225",
+      "fr-FR": "d1f35195",
+      "ja-JP": "37eea11f",
+      "ko-KR": "b984625c",
+      "pt-PT": "d1f35195",
+      "ru-RU": "d1f35195"
+    }
   },
   "商汤日日新大模型接口，目前处于公测期，提供免费调用额度。": {
     "en-US": "SenseTime's daily new large model interface is currently in the public beta period and provides free calling quota.",
@@ -963,7 +1722,18 @@
     "fr-FR": "La nouvelle interface grand modèle quotidienne de SenseTime est actuellement en période bêta publique et offre un quota d'appels gratuit.",
     "ko-KR": "SenseTime의 일일 새로운 대형 모델 인터페이스는 현재 공개 베타 기간에 있으며 무료 통화 할당량을 제공합니다.",
     "$files": ["src/electron/config/providers-source.ts(23780-23812)"],
-    "$id": 9785
+    "$id": 9785,
+    "$reviewed": {
+      "ar-EG": "4ce75ef8",
+      "de-DE": "eaa8ec95",
+      "en-US": "2bb92b96",
+      "es-ES": "44f877a4",
+      "fr-FR": "2490bff1",
+      "ja-JP": "f0d14f7c",
+      "ko-KR": "55e0361c",
+      "pt-PT": "221eff42",
+      "ru-RU": "220fee72"
+    }
   },
   "商汤科技的高性能轻量级模型": {
     "en-US": "SenseTime’s high-performance lightweight model",
@@ -976,7 +1746,18 @@
     "fr-FR": "Le modèle léger hautes performances de SenseTime",
     "ko-KR": "SenseTime의 고성능 경량 모델",
     "$files": ["src/electron/config/providers-source.ts(24123-24140)"],
-    "$id": 9787
+    "$id": 9787,
+    "$reviewed": {
+      "ar-EG": "d494c75d",
+      "de-DE": "8a40ac02",
+      "en-US": "a4c98e0f",
+      "es-ES": "8ed0cf57",
+      "fr-FR": "83ded319",
+      "ja-JP": "ea9af7ef",
+      "ko-KR": "01783625",
+      "pt-PT": "9b48df5e",
+      "ru-RU": "4cc07fb6"
+    }
   },
   "商汤科技的极速推理模型": {
     "en-US": "SenseTime’s extremely fast reasoning model",
@@ -989,7 +1770,18 @@
     "fr-FR": "Le modèle de raisonnement extrêmement rapide de SenseTime",
     "ko-KR": "SenseTime의 매우 빠른 추론 모델",
     "$files": ["src/electron/config/providers-source.ts(24419-24434)"],
-    "$id": 9789
+    "$id": 9789,
+    "$reviewed": {
+      "ar-EG": "10adcfe9",
+      "de-DE": "f56bf84e",
+      "en-US": "b2a8b946",
+      "es-ES": "dfbdef97",
+      "fr-FR": "62e55d49",
+      "ja-JP": "7f2f3c6f",
+      "ko-KR": "e9f8ab69",
+      "pt-PT": "e44b266c",
+      "ru-RU": "3a355b3a"
+    }
   },
   "未知": {
     "en-US": "Unknown",
@@ -1005,7 +1797,18 @@
       "src/electron/config/providers-source.ts(24509-24515)",
       "src/electron/config/providers-source.ts(24814-24820)"
     ],
-    "$id": 9790
+    "$id": 9790,
+    "$reviewed": {
+      "ar-EG": "0ded3785",
+      "de-DE": "d0b00a9f",
+      "en-US": "bc7819b3",
+      "es-ES": "452c8a12",
+      "fr-FR": "f3cfc645",
+      "ja-JP": "75e9dd8f",
+      "ko-KR": "0d56603e",
+      "pt-PT": "11ab623f",
+      "ru-RU": "d02f8333"
+    }
   },
   "商汤科技托管的DeepSeek快速推理模型": {
     "en-US": "DeepSeek fast inference model hosted by SenseTime",
@@ -1018,7 +1821,18 @@
     "fr-FR": "Modèle d'inférence rapide DeepSeek hébergé par SenseTime",
     "ko-KR": "SenseTime에서 호스팅하는 DeepSeek 빠른 추론 모델",
     "$files": ["src/electron/config/providers-source.ts(24714-24739)"],
-    "$id": 9792
+    "$id": 9792,
+    "$reviewed": {
+      "ar-EG": "b3e7625d",
+      "de-DE": "30378454",
+      "en-US": "af3f4d8f",
+      "es-ES": "f8229668",
+      "fr-FR": "edff0628",
+      "ja-JP": "9ca6f14c",
+      "ko-KR": "1ee754a9",
+      "pt-PT": "b6fe229a",
+      "ru-RU": "b0bd40a3"
+    }
   },
   "注册即送 10 美元试用额度，无需信用卡。额度 3 个月内有效。包含 Jamba Large 和 Jamba Mini 模型。": {
     "en-US": "Sign up and get a $10 trial, no credit card required. The credit is valid within 3 months. Includes Jamba Large and Jamba Mini models.",
@@ -1031,7 +1845,18 @@
     "fr-FR": "Inscrivez-vous et obtenez un essai de 10 $, aucune carte de crédit requise. Le crédit est valable dans un délai de 3 mois. Comprend les modèles Jamba Large et Jamba Mini.",
     "ko-KR": "가입하고 10달러 평가판을 받으세요. 신용카드는 필요하지 않습니다. 크레딧은 3개월 이내에 유효합니다. Jamba Large 및 Jamba Mini 모델이 포함됩니다.",
     "$files": ["src/electron/config/providers-source.ts(24992-25066)"],
-    "$id": 9794
+    "$id": 9794,
+    "$reviewed": {
+      "ar-EG": "df7bbf54",
+      "de-DE": "0bae6e70",
+      "en-US": "568a0fb4",
+      "es-ES": "8ab27605",
+      "fr-FR": "01745cfa",
+      "ja-JP": "6271ade1",
+      "ko-KR": "3a281f63",
+      "pt-PT": "a0c8cde0",
+      "ru-RU": "d6003cf7"
+    }
   },
   "以色列": {
     "en-US": "Israel",
@@ -1047,7 +1872,18 @@
       "src/electron/config/providers-source.ts(25240-25247)",
       "src/electron/config/providers-source.ts(61294-61301)"
     ],
-    "$id": 9795
+    "$id": 9795,
+    "$reviewed": {
+      "ar-EG": "bc6f2202",
+      "de-DE": "4c197dfd",
+      "en-US": "4c197dfd",
+      "es-ES": "4c197dfd",
+      "fr-FR": "cca87129",
+      "ja-JP": "7c326c35",
+      "ko-KR": "c71f3eeb",
+      "pt-PT": "4c197dfd",
+      "ru-RU": "fb0b83f1"
+    }
   },
   "阿里云百炼 (国际版)": {
     "en-US": "Alibaba Cloud Bailian (International Version)",
@@ -1060,7 +1896,18 @@
     "fr-FR": "Alibaba Cloud Bailian (version internationale)",
     "ko-KR": "Alibaba Cloud Bailian(국제 버전)",
     "$files": ["src/electron/config/providers-source.ts(25828-25843)"],
-    "$id": 9800
+    "$id": 9800,
+    "$reviewed": {
+      "ar-EG": "aad09366",
+      "de-DE": "558b2d41",
+      "en-US": "5c651c0a",
+      "es-ES": "4c48dd58",
+      "fr-FR": "38e2208b",
+      "ja-JP": "e1dd2c70",
+      "ko-KR": "5875cbde",
+      "pt-PT": "26633d15",
+      "ru-RU": "1a89dd09"
+    }
   },
   "注册后每个通义千问模型赠送 100 万免费 Token，90 天内有效（国际/新加坡区域）。无需信用卡。": {
     "en-US": "After registration, each Tongyi Qianwen model will receive 1 million free tokens, valid for 90 days (international/Singapore area). No credit card required.",
@@ -1073,7 +1920,18 @@
     "fr-FR": "Après inscription, chaque modèle Tongyi Qianwen recevra 1 million de tokens gratuits, valables 90 jours (zone internationale/Singapour). Aucune carte de crédit requise.",
     "ko-KR": "등록 후 각 Tongyi Qianwen 모델은 90일 동안 유효한 100만 개의 무료 토큰을 받게 됩니다(국제/싱가포르 지역). 신용 카드가 필요하지 않습니다.",
     "$files": ["src/electron/config/providers-source.ts(25863-25926)"],
-    "$id": 9801
+    "$id": 9801,
+    "$reviewed": {
+      "ar-EG": "5f92733c",
+      "de-DE": "b13acd55",
+      "en-US": "2e7c08da",
+      "es-ES": "343ffbf0",
+      "fr-FR": "b20fc1a5",
+      "ja-JP": "267417d6",
+      "ko-KR": "ee8766ff",
+      "pt-PT": "f4b370e3",
+      "ru-RU": "630649b4"
+    }
   },
   "免费“试用”API 密钥，无需信用卡。每月 1000 次 API 调用。仅限非商业用途。": {
     "en-US": "Free \"trial\" API key, no credit card required. 1000 API calls per month. For non-commercial use only.",
@@ -1086,7 +1944,18 @@
     "fr-FR": "Clé API « d'essai » gratuite, aucune carte de crédit requise. 1000 appels API par mois. Pour usage non commercial uniquement.",
     "ko-KR": "무료 \"평가판\" API 키, 신용 카드가 필요하지 않습니다. 매월 1000개의 API 호출. 비상업적인 용도로만 사용하세요.",
     "$files": ["src/electron/config/providers-source.ts(27496-27544)"],
-    "$id": 9803
+    "$id": 9803,
+    "$reviewed": {
+      "ar-EG": "0676c65b",
+      "de-DE": "cf86144c",
+      "en-US": "1ff0d7b2",
+      "es-ES": "d6ca40b8",
+      "fr-FR": "7a5cd626",
+      "ja-JP": "c5646acc",
+      "ko-KR": "b3cc90d8",
+      "pt-PT": "de2f8b4c",
+      "ru-RU": "807a0af2"
+    }
   },
   "加拿大": {
     "en-US": "Canada",
@@ -1099,7 +1968,18 @@
     "fr-FR": "Canada",
     "ko-KR": "캐나다",
     "$files": ["src/electron/config/providers-source.ts(27706-27713)"],
-    "$id": 9804
+    "$id": 9804,
+    "$reviewed": {
+      "ar-EG": "e5636dc6",
+      "de-DE": "db72edb6",
+      "en-US": "cd6a7b87",
+      "es-ES": "6e80721d",
+      "fr-FR": "cd6a7b87",
+      "ja-JP": "73266ed7",
+      "ko-KR": "55045089",
+      "pt-PT": "6e80721d",
+      "ru-RU": "58d850a8"
+    }
   },
   "免费“实验”计划，无需信用卡。每月约 10 亿 Token。提示词可能会被用于改进模型。": {
     "en-US": "Free \"Experimental\" plan, no credit card required. Approximately 1 billion Tokens per month. Cue words may be used to improve the model.",
@@ -1112,7 +1992,18 @@
     "fr-FR": "Plan « expérimental » gratuit, aucune carte de crédit requise. Environ 1 milliard de jetons par mois. Des mots indicateurs peuvent être utilisés pour améliorer le modèle.",
     "ko-KR": "무료 \"실험적\" 요금제이며 신용카드가 필요하지 않습니다. 매월 약 10억 개의 토큰. 모델을 개선하기 위해 큐 단어를 사용할 수 있습니다.",
     "$files": ["src/electron/config/providers-source.ts(29287-29335)"],
-    "$id": 9816
+    "$id": 9816,
+    "$reviewed": {
+      "ar-EG": "b88586ed",
+      "de-DE": "b6d8206c",
+      "en-US": "3e078622",
+      "es-ES": "b4ea8b6a",
+      "fr-FR": "e497e028",
+      "ja-JP": "81bb47d6",
+      "ko-KR": "879810e0",
+      "pt-PT": "04c4a34b",
+      "ru-RU": "67ca4258"
+    }
   },
   "法国": {
     "en-US": "France",
@@ -1128,7 +2019,18 @@
       "src/electron/config/providers-source.ts(29495-29501)",
       "src/electron/config/providers-source.ts(57988-57994)"
     ],
-    "$id": 9817
+    "$id": 9817,
+    "$reviewed": {
+      "ar-EG": "36a1dc72",
+      "de-DE": "f03a5487",
+      "en-US": "e3772ac4",
+      "es-ES": "5b6a8411",
+      "fr-FR": "e3772ac4",
+      "ja-JP": "55b4e062",
+      "ko-KR": "1e48802b",
+      "pt-PT": "ab74ce9e",
+      "ru-RU": "7a4a97ad"
+    }
   },
   "智谱清言 (Zhipu AI)": {
     "en-US": "Zhipu AI",
@@ -1141,7 +2043,18 @@
     "fr-FR": "IA Zhipu",
     "ko-KR": "지푸 AI",
     "$files": ["src/electron/config/providers-source.ts(31151-31170)"],
-    "$id": 9825
+    "$id": 9825,
+    "$reviewed": {
+      "ar-EG": "f2c1f168",
+      "de-DE": "442feebe",
+      "en-US": "83f6daf4",
+      "es-ES": "8c03b77f",
+      "fr-FR": "f96f5b5e",
+      "ja-JP": "a9abfe8d",
+      "ko-KR": "f94c3fdc",
+      "pt-PT": "f96f5b5e",
+      "ru-RU": "1f44109d"
+    }
   },
   "提供永久免费的模型，无需信用卡。": {
     "en-US": "Offers forever free models, no credit card required.",
@@ -1154,7 +2067,18 @@
     "fr-FR": "Propose des modèles gratuits pour toujours, aucune carte de crédit requise.",
     "ko-KR": "영원히 무료 모델을 제공하며 신용 카드가 필요하지 않습니다.",
     "$files": ["src/electron/config/providers-source.ts(31190-31210)"],
-    "$id": 9826
+    "$id": 9826,
+    "$reviewed": {
+      "ar-EG": "693da2ea",
+      "de-DE": "45c18a93",
+      "en-US": "2dc74f9f",
+      "es-ES": "203cacb1",
+      "fr-FR": "aaedef86",
+      "ja-JP": "8bae647a",
+      "ko-KR": "1d54a381",
+      "pt-PT": "6c33a1f1",
+      "ru-RU": "f8c01222"
+    }
   },
   "免费档，无需信用卡。极速推理（约 2600 token/s）。每日 100 万 Token 上限。免费档 8K 上下文限制。llama3.1-8b 计划于 2026 年 5 月 27 日废弃。": {
     "en-US": "Free, no credit card required. Extremely fast reasoning (about 2600 token/s). Daily limit of 1 million Tokens. Free file 8K context limit. llama3.1-8b is scheduled to be deprecated on May 27, 2026.",
@@ -1167,7 +2091,18 @@
     "fr-FR": "Gratuit, aucune carte de crédit requise. Raisonnement extrêmement rapide (environ 2600 token/s). Limite quotidienne de 1 million de jetons. Limite de contexte de fichier gratuit 8K. llama3.1-8b devrait être obsolète le 27 mai 2026.",
     "ko-KR": "무료이며 신용 카드가 필요하지 않습니다. 매우 빠른 추론(약 2600개 토큰/초). 일일 한도는 100만 토큰입니다. 무료 파일 8K 컨텍스트 제한. llama3.1-8b는 2026년 5월 27일에 지원 중단될 예정입니다.",
     "$files": ["src/electron/config/providers-source.ts(32285-32392)"],
-    "$id": 9829
+    "$id": 9829,
+    "$reviewed": {
+      "ar-EG": "59bccc4b",
+      "de-DE": "a28ea045",
+      "en-US": "57af6bed",
+      "es-ES": "0341f0c3",
+      "fr-FR": "38fe4f03",
+      "ja-JP": "5c1725d1",
+      "ko-KR": "e5b86b2f",
+      "pt-PT": "06cd28ef",
+      "ru-RU": "f651ee80"
+    }
   },
   "每日免费 10,000 Neurons。免费档提供 50 多个模型。": {
     "en-US": "10,000 Neurons free every day. The free version offers over 50 models.",
@@ -1180,7 +2115,18 @@
     "fr-FR": "10 000 neurones gratuits chaque jour. La version gratuite propose plus de 50 modèles.",
     "ko-KR": "매일 10,000개의 뉴런이 무료입니다. 무료 버전은 50개 이상의 모델을 제공합니다.",
     "$files": ["src/electron/config/providers-source.ts(34389-34427)"],
-    "$id": 9835
+    "$id": 9835,
+    "$reviewed": {
+      "ar-EG": "7ee8b57e",
+      "de-DE": "92e4f815",
+      "en-US": "3764c8a1",
+      "es-ES": "e541edc4",
+      "fr-FR": "49e3227e",
+      "ja-JP": "31e522e3",
+      "ko-KR": "88e7e991",
+      "pt-PT": "d155dae9",
+      "ru-RU": "3cb85abd"
+    }
   },
   "面向所有 GitHub 用户的免费原型设计额度。包含 45 多个模型。单次请求有限制（输入 8K / 输出 4K）。": {
     "en-US": "Free prototyping credits for all GitHub users. Contains over 45 models. There is a limit on a single request (8K in / 4K out).",
@@ -1193,7 +2139,18 @@
     "fr-FR": "Crédits de prototypage gratuits pour tous les utilisateurs de GitHub. Contient plus de 45 modèles. Il y a une limite pour une seule requête (8K en entrée / 4K en sortie).",
     "ko-KR": "모든 GitHub 사용자를 위한 무료 프로토타이핑 크레딧입니다. 45개 이상의 모델이 포함되어 있습니다. 단일 요청에는 제한이 있습니다(8K 입력/4K 출력).",
     "$files": ["src/electron/config/providers-source.ts(37636-37705)"],
-    "$id": 9841
+    "$id": 9841,
+    "$reviewed": {
+      "ar-EG": "0392bcea",
+      "de-DE": "a49048d1",
+      "en-US": "7ce43044",
+      "es-ES": "be48d990",
+      "fr-FR": "2bd28f46",
+      "ja-JP": "2acbaeb9",
+      "ko-KR": "eccb3f38",
+      "pt-PT": "8ed2b3a3",
+      "ru-RU": "9cc37783"
+    }
   },
   "免费档，无需信用卡。极速 LPU 推理。": {
     "en-US": "Free, no credit card required. Extremely fast LPU inference.",
@@ -1206,7 +2163,18 @@
     "fr-FR": "Gratuit, aucune carte de crédit requise. Inférence LPU extrêmement rapide.",
     "ko-KR": "무료이며 신용 카드가 필요하지 않습니다. 매우 빠른 LPU 추론.",
     "$files": ["src/electron/config/providers-source.ts(40852-40876)"],
-    "$id": 9846
+    "$id": 9846,
+    "$reviewed": {
+      "ar-EG": "f556ed97",
+      "de-DE": "7c4af7f4",
+      "en-US": "8aba201e",
+      "es-ES": "100ebf67",
+      "fr-FR": "5dac70cf",
+      "ja-JP": "25eab7e2",
+      "ko-KR": "87c4d725",
+      "pt-PT": "e1b06a15",
+      "ru-RU": "9aade216"
+    }
   },
   "为免费用户每月提供 10 万次推理服务额度。路由到 Fireworks, Together, Hyperbolic, Nebius, Novita, DeepInfra 等提供商。支持数千个模型。": {
     "en-US": "Provide free users with a monthly inference service quota of 100,000 times. Routes to providers such as Fireworks, Together, Hyperbolic, Nebius, Novita, DeepInfra and more. Supports thousands of models.",
@@ -1219,7 +2187,18 @@
     "fr-FR": "Fournissez aux utilisateurs gratuits un quota mensuel de service d'inférence de 100 000 fois. Itinéraires vers des fournisseurs tels que Fireworks, Together, Hyperbolic, Nebius, Novita, DeepInfra et plus encore. Prend en charge des milliers de modèles.",
     "ko-KR": "무료 사용자에게 월간 추론 서비스 할당량 100,000회를 제공합니다. Fireworks, Together, Hyperbolic, Nebius, Novita, DeepInfra 등과 같은 제공업체로 연결됩니다. 수천 개의 모델을 지원합니다.",
     "$files": ["src/electron/config/providers-source.ts(43877-43986)"],
-    "$id": 9851
+    "$id": 9851,
+    "$reviewed": {
+      "ar-EG": "60c2e391",
+      "de-DE": "2f968319",
+      "en-US": "68008b29",
+      "es-ES": "2aab5010",
+      "fr-FR": "6b2fd3a8",
+      "ja-JP": "7e06063a",
+      "ko-KR": "ba162f0d",
+      "pt-PT": "a6e7066c",
+      "ru-RU": "e91fc613"
+    }
   },
   "免费模型，无需信用卡。`kilo-auto/free` 自动路由至 minimax/minimax-m2.5:free (80%) 和 stepfun/step-3.5-flash:free (20%)。": {
     "en-US": "Free model, no credit card required. `kilo-auto/free` automatically routes to minimax/minimax-m2.5:free (80%) and stepfun/step-3.5-flash:free (20%).",
@@ -1232,7 +2211,18 @@
     "fr-FR": "Modèle gratuit, aucune carte de crédit requise. `kilo-auto/free` achemine automatiquement vers minimax/minimax-m2.5:free (80%) et stepfun/step-3.5-flash:free (20%).",
     "ko-KR": "무료 모델이며 신용 카드가 필요하지 않습니다. `kilo-auto/free`는 자동으로 minimax/minimax-m2.5:free(80%) 및 stepfun/step-3.5-flash:free(20%)로 라우팅됩니다.",
     "$files": ["src/electron/config/providers-source.ts(45966-46079)"],
-    "$id": 9855
+    "$id": 9855,
+    "$reviewed": {
+      "ar-EG": "b7091c39",
+      "de-DE": "5e9b7523",
+      "en-US": "a37d7726",
+      "es-ES": "b34bdb77",
+      "fr-FR": "9f1884e9",
+      "ja-JP": "7d3a5175",
+      "ko-KR": "4b02c2f9",
+      "pt-PT": "3e98fe98",
+      "ru-RU": "e398e70c"
+    }
   },
   "无缝 API 网关。基本访问无需注册。支持 30 多个模型。符合 GDPR 规范。": {
     "en-US": "Seamless API gateway. No registration required for basic access. Supports more than 30 models. GDPR compliant.",
@@ -1245,7 +2235,18 @@
     "fr-FR": "Passerelle API transparente. Aucune inscription requise pour l’accès de base. Prend en charge plus de 30 modèles. Conforme au RGPD.",
     "ko-KR": "원활한 API 게이트웨이. 기본 액세스에는 등록이 필요하지 않습니다. 30개 이상의 모델을 지원합니다. GDPR을 준수합니다.",
     "$files": ["src/electron/config/providers-source.ts(48017-48062)"],
-    "$id": 9857
+    "$id": 9857,
+    "$reviewed": {
+      "ar-EG": "88714e25",
+      "de-DE": "1facf1f0",
+      "en-US": "c05658e9",
+      "es-ES": "e2f27909",
+      "fr-FR": "a92f42ce",
+      "ja-JP": "dc9c6d91",
+      "ko-KR": "579832a6",
+      "pt-PT": "96256c9c",
+      "ru-RU": "9f591e55"
+    }
   },
   "英国": {
     "en-US": "U.K.",
@@ -1261,7 +2262,18 @@
       "src/electron/config/providers-source.ts(48205-48211)",
       "src/electron/config/providers-source.ts(53818-53824)"
     ],
-    "$id": 9858
+    "$id": 9858,
+    "$reviewed": {
+      "ar-EG": "fad01c1c",
+      "de-DE": "7fddb4da",
+      "en-US": "0310e911",
+      "es-ES": "5f88e446",
+      "fr-FR": "3d441b67",
+      "ja-JP": "67c73f17",
+      "ko-KR": "faec8a15",
+      "pt-PT": "49f4416f",
+      "ru-RU": "4d5c63a3"
+    }
   },
   "魔搭社区 (ModelScope)": {
     "en-US": "ModelScope",
@@ -1274,7 +2286,18 @@
     "fr-FR": "ModèlePortée",
     "ko-KR": "모델범위",
     "$files": ["src/electron/config/providers-source.ts(50150-50171)"],
-    "$id": 9862
+    "$id": 9862,
+    "$reviewed": {
+      "ar-EG": "8117a9d3",
+      "de-DE": "8117a9d3",
+      "en-US": "8117a9d3",
+      "es-ES": "9afadd15",
+      "fr-FR": "3c55c07e",
+      "ja-JP": "5567d2c0",
+      "ko-KR": "da290883",
+      "pt-PT": "8117a9d3",
+      "ru-RU": "5cee84e5"
+    }
   },
   "为注册用户提供免费 API 推理服务。需要绑定阿里云账号并完成实名认证。": {
     "en-US": "Provides free API inference services to registered users. You need to bind your Alibaba Cloud account and complete real-name authentication.",
@@ -1287,7 +2310,18 @@
     "fr-FR": "Fournit des services d'inférence API gratuits aux utilisateurs enregistrés. Vous devez lier votre compte Alibaba Cloud et effectuer une authentification par nom réel.",
     "ko-KR": "등록된 사용자에게 무료 API 추론 서비스를 제공합니다. Alibaba Cloud 계정을 바인딩하고 실명 인증을 완료해야 합니다.",
     "$files": ["src/electron/config/providers-source.ts(50191-50231)"],
-    "$id": 9863
+    "$id": 9863,
+    "$reviewed": {
+      "ar-EG": "53729044",
+      "de-DE": "d14cbb2a",
+      "en-US": "71501ea8",
+      "es-ES": "9d7b738c",
+      "fr-FR": "408b1089",
+      "ja-JP": "ac1c1f00",
+      "ko-KR": "b27f2dd6",
+      "pt-PT": "e75268df",
+      "ru-RU": "6fc66639"
+    }
   },
   "注册送 1 美元免费额度，无需信用卡。通过兼容 OpenAI 的 API 提供 60 多个开源模型。总部设在欧盟。": {
     "en-US": "Sign up and get $1 in free credit, no credit card required. More than 60 open source models are available through an OpenAI-compatible API. Headquartered in the EU.",
@@ -1300,7 +2334,18 @@
     "fr-FR": "Inscrivez-vous et obtenez 1 $ de crédit gratuit, aucune carte de crédit requise. Plus de 60 modèles open source sont disponibles via une API compatible OpenAI. Basée dans l'UE.",
     "ko-KR": "가입하고 $1의 무료 크레딧을 받으세요. 신용카드는 필요하지 않습니다. OpenAI 호환 API를 통해 60개 이상의 오픈 소스 모델을 사용할 수 있습니다. EU에 본사를 두고 있습니다.",
     "$files": ["src/electron/config/providers-source.ts(51654-51722)"],
-    "$id": 9868
+    "$id": 9868,
+    "$reviewed": {
+      "ar-EG": "c489a4d4",
+      "de-DE": "461a0e8a",
+      "en-US": "2482610e",
+      "es-ES": "47307485",
+      "fr-FR": "c6c162ab",
+      "ja-JP": "ac65e2f6",
+      "ko-KR": "61daa547",
+      "pt-PT": "b01929f8",
+      "ru-RU": "99e41a56"
+    }
   },
   "荷兰": {
     "en-US": "Netherlands",
@@ -1313,7 +2358,18 @@
     "fr-FR": "Pays-Bas",
     "ko-KR": "네덜란드",
     "$files": ["src/electron/config/providers-source.ts(51902-51908)"],
-    "$id": 9869
+    "$id": 9869,
+    "$reviewed": {
+      "ar-EG": "abc22018",
+      "de-DE": "5415efce",
+      "en-US": "fb61c8a8",
+      "es-ES": "9224b931",
+      "fr-FR": "ba525f43",
+      "ja-JP": "a99bf8d4",
+      "ko-KR": "7a5ca87b",
+      "pt-PT": "f56a7605",
+      "ru-RU": "f0ceb4ce"
+    }
   },
   "注册送 5 美元免费额度，无需信用卡。欧盟主权提供商，数据中心位于挪威。无速率限制，无冷启动。": {
     "en-US": "Sign up and get $5 in free credit, no credit card required. EU sovereign provider with data center located in Norway. No rate limits, no cold starts.",
@@ -1326,12 +2382,23 @@
     "fr-FR": "Inscrivez-vous et obtenez 5 $ de crédit gratuit, aucune carte de crédit requise. Fournisseur souverain de l’UE avec un centre de données situé en Norvège. Pas de limite de débit, pas de démarrage à froid.",
     "ko-KR": "가입하고 $5의 무료 크레딧을 받으세요. 신용카드는 필요하지 않습니다. 노르웨이에 데이터 센터를 둔 EU 주권 공급자입니다. 속도 제한도 없고 콜드 스타트도 없습니다.",
     "$files": ["src/electron/config/providers-source.ts(53593-53651)"],
-    "$id": 9872
+    "$id": 9872,
+    "$reviewed": {
+      "ar-EG": "796151d7",
+      "de-DE": "f48d8064",
+      "en-US": "44c44264",
+      "es-ES": "fd8167d9",
+      "fr-FR": "7854fc2d",
+      "ja-JP": "3213686a",
+      "ko-KR": "668ebd48",
+      "pt-PT": "88422ebd",
+      "ru-RU": "47c09593"
+    }
   },
   "带有使用量定性限制的免费档。提供 Ollama 库中的 400 多个模型。不兼容 OpenAI SDK，使用 [Ollama API](https://docs.ollama.com/cloud)。": {
     "en-US": "Free with qualitative usage limits. Offers over 400 models from the Ollama library. Not compatible with OpenAI SDK, use [Ollama API](https://docs.ollama.com/cloud).",
     "es-ES": "Gratis con límites de uso cualitativos. Ofrece más de 400 modelos de la biblioteca de Ollama. No es compatible con OpenAI SDK, utilice [Ollama API](https://docs.ollama.com/cloud).",
-    "ar-EG": "مجاني مع حدود الاستخدام النوعية. يقدم أكثر من 400 نموذج من مكتبة أولاما. غير متوافق مع OpenAI SDK، استخدم [Ollama API](https://docs.olma.com/cloud).",
+    "ar-EG": "فئة مجانية مع حدود استخدام نوعية. توفر أكثر من 400 نموذج من مكتبة Ollama. غير متوافقة مع OpenAI SDK، استخدم [Ollama API](https://docs.ollama.com/cloud).",
     "pt-PT": "Gratuito com limites de uso qualitativos. Oferece mais de 400 modelos da biblioteca Ollama. Não compatível com OpenAI SDK, use [API Ollama](https://docs.ollama.com/cloud).",
     "ru-RU": "Бесплатно с качественными ограничениями на использование. Предлагает более 400 моделей из библиотеки Ollama. Несовместимо с OpenAI SDK. Используйте [Ollama API](https://docs.ollama.com/cloud).",
     "ja-JP": "質的使用制限付きで無料。 Ollama ライブラリから 400 以上のモデルを提供します。 OpenAI SDK と互換性がないため、[Ollama API](https://docs.ollama.com/cloud) を使用してください。",
@@ -1339,7 +2406,18 @@
     "fr-FR": "Gratuit avec des limites d'utilisation qualitatives. Propose plus de 400 modèles de la bibliothèque Ollama. Non compatible avec le SDK OpenAI, utilisez [API Ollama](https://docs.ollama.com/cloud).",
     "ko-KR": "질적 사용 제한이 있는 무료입니다. Ollama 라이브러리에서 400개 이상의 모델을 제공합니다. OpenAI SDK와 호환되지 않으므로 [Ollama API](https://docs.ollama.com/cloud)를 사용하세요.",
     "$files": ["src/electron/config/providers-source.ts(55279-55389)"],
-    "$id": 9874
+    "$id": 9874,
+    "$reviewed": {
+      "ar-EG": "1ddbb1ba",
+      "de-DE": "9fa944d3",
+      "en-US": "8d52d3ca",
+      "es-ES": "c3c5c489",
+      "fr-FR": "c297c51c",
+      "ja-JP": "54affa8c",
+      "ko-KR": "e062a5dd",
+      "pt-PT": "22a49ded",
+      "ru-RU": "95175c1d"
+    }
   },
   "OVHcloud AI 终点站": {
     "en-US": "OVHcloud AI Terminal",
@@ -1352,7 +2430,18 @@
     "fr-FR": "Terminal IA OVHcloud",
     "ko-KR": "OVHcloud AI 터미널",
     "$files": ["src/electron/config/providers-source.ts(57676-57695)"],
-    "$id": 9877
+    "$id": 9877,
+    "$reviewed": {
+      "ar-EG": "34b4b497",
+      "de-DE": "4fa2cca2",
+      "en-US": "cc1b69d3",
+      "es-ES": "13181424",
+      "fr-FR": "e3b7f12a",
+      "ja-JP": "b3e8b5c7",
+      "ko-KR": "632288f1",
+      "pt-PT": "b1db7dc8",
+      "ru-RU": "650544ae"
+    }
   },
   "免费匿名档（无需 API Key，无需注册）：每个 IP 每个模型限制 2 RPM。在欧盟托管 40 多个开源权重模型。兼容 OpenAI SDK。": {
     "en-US": "Free Anonymous Profile (no API Key, no registration required): Limit 2 RPM per model per IP. Hosting over 40 open source weight models in the EU. Compatible with OpenAI SDK.",
@@ -1365,7 +2454,18 @@
     "fr-FR": "Profil anonyme gratuit (pas de clé API, aucune inscription requise) : Limite de 2 RPM par modèle et par IP. Hébergement de plus de 40 modèles de pondération open source dans l'UE. Compatible avec le SDK OpenAI.",
     "ko-KR": "무료 익명 프로필(API 키 없음, 등록 필요 없음): IP당 모델당 2RPM으로 제한됩니다. EU에서 40개 이상의 오픈 소스 체중 모델을 호스팅합니다. OpenAI SDK와 호환됩니다.",
     "$files": ["src/electron/config/providers-source.ts(57715-57800)"],
-    "$id": 9878
+    "$id": 9878,
+    "$reviewed": {
+      "ar-EG": "7694e494",
+      "de-DE": "3f0e5c5e",
+      "en-US": "acd7d832",
+      "es-ES": "d001d447",
+      "fr-FR": "134eab38",
+      "ja-JP": "0a1208c1",
+      "ko-KR": "d97bfbdf",
+      "pt-PT": "9e4d261f",
+      "ru-RU": "7945d5cb"
+    }
   },
   "每日免费 Token 配额，无需信用卡。专为角色扮演和故事创作而设计。": {
     "en-US": "Free daily token quota, no credit card required. Designed for role-playing and story creation.",
@@ -1378,7 +2478,18 @@
     "fr-FR": "Quota de jetons quotidien gratuit, aucune carte de crédit requise. Conçu pour les jeux de rôle et la création d'histoires.",
     "ko-KR": "무료 일일 토큰 할당량, 신용 카드가 필요하지 않습니다. 롤플레잉과 스토리 제작을 위해 설계되었습니다.",
     "$files": ["src/electron/config/providers-source.ts(61106-61145)"],
-    "$id": 9882
+    "$id": 9882,
+    "$reviewed": {
+      "ar-EG": "b1bf1686",
+      "de-DE": "f8ea2f8e",
+      "en-US": "47476cb4",
+      "es-ES": "0fce2bf8",
+      "fr-FR": "4059675e",
+      "ja-JP": "114feadf",
+      "ko-KR": "ace1a1ea",
+      "pt-PT": "13ccacdc",
+      "ru-RU": "16fc517f"
+    }
   },
   "永久免费": {
     "en-US": "Free forever",
@@ -1391,20 +2502,42 @@
     "fr-FR": "Gratuit pour toujours",
     "ko-KR": "영원히 무료",
     "$files": ["src/electron/config/providers-source.ts(62146-62154)"],
-    "$id": 9491
+    "$id": 9491,
+    "$reviewed": {
+      "ar-EG": "beb8e019",
+      "de-DE": "3c3ae0e5",
+      "en-US": "8f31b8a2",
+      "es-ES": "974624cd",
+      "fr-FR": "9cfeedfa",
+      "ja-JP": "5e7a26e9",
+      "ko-KR": "226f7fee",
+      "pt-PT": "737db849",
+      "ru-RU": "22cf10ad"
+    }
   },
   "每分钟请求数限制为 20 次，若短时间内请求过快会触发频率限制（需等待1分钟后重试）": {
     "en-US": "The number of requests per minute is limited to 20. If the request is too fast in a short period of time, the frequency limit will be triggered (you need to wait 1 minute and try again)",
     "es-ES": "El número de solicitudes por minuto está limitado a 20. Si la solicitud es demasiado rápida en un corto período de tiempo, se activará el límite de frecuencia (debe esperar 1 minuto y volver a intentarlo).",
     "ar-EG": "يقتصر عدد الطلبات في الدقيقة على 20 طلبًا. إذا كان الطلب سريعًا جدًا خلال فترة زمنية قصيرة، فسيتم تشغيل حد التردد (تحتاج إلى الانتظار لمدة دقيقة واحدة والمحاولة مرة أخرى)",
     "pt-PT": "O número de solicitações por minuto é limitado a 20. Se a solicitação for muito rápida em um curto período de tempo, o limite de frequência será acionado (você precisa esperar 1 minuto e tentar novamente)",
-    "ru-RU": "Количество запросов в минуту ограничено до 20. Если запрос будет слишком быстрым за короткий промежуток времени, сработает ограничение частоты (нужно подождать 1 минуту и ​​повторить попытку)",
+    "ru-RU": "Количество запросов в минуту ограничено до 20. Если запрос будет слишком быстрым за короткий промежуток времени, сработает ограничение частоты (нужно подождать 1 минуту и повторить попытку)",
     "ja-JP": "1 分あたりのリクエスト数は 20 に制限されています。リクエストが短期間に速すぎる場合は、頻度制限がトリガーされます (1 分待ってから再試行する必要があります)。",
     "de-DE": "Die Anzahl der Anfragen pro Minute ist auf 20 begrenzt. Wenn die Anfrage in einem kurzen Zeitraum zu schnell ist, wird die Frequenzbegrenzung ausgelöst (Sie müssen 1 Minute warten und es erneut versuchen).",
     "fr-FR": "Le nombre de requêtes par minute est limité à 20. Si la requête est trop rapide dans un court laps de temps, la limite de fréquence sera déclenchée (vous devez attendre 1 minute et réessayer)",
     "ko-KR": "분당 요청 수는 20개로 제한됩니다. 짧은 시간 내에 요청이 너무 빠르면 빈도 제한이 적용됩니다. (1분 정도 기다렸다가 다시 시도해야 함)",
     "$files": ["src/electron/config/providers-source.ts(62200-62253)"],
-    "$id": 9885
+    "$id": 9885,
+    "$reviewed": {
+      "ar-EG": "5c6a1773",
+      "de-DE": "6b6810e7",
+      "en-US": "369b3632",
+      "es-ES": "aef46188",
+      "fr-FR": "b972cfd3",
+      "ja-JP": "fe7b5639",
+      "ko-KR": "fd4b0c92",
+      "pt-PT": "030ba3cd",
+      "ru-RU": "e1c55cf5"
+    }
   },
   "新加坡": {
     "en-US": "Singapore",
@@ -1417,7 +2550,18 @@
     "fr-FR": "Singapour",
     "ko-KR": "싱가포르",
     "$files": ["src/electron/config/providers-source.ts(62418-62425)"],
-    "$id": 9886
+    "$id": 9886,
+    "$reviewed": {
+      "ar-EG": "c80c754b",
+      "de-DE": "b9f87c80",
+      "en-US": "20c0b7bd",
+      "es-ES": "b9f87c80",
+      "fr-FR": "7c6f1464",
+      "ja-JP": "6e98ee8f",
+      "ko-KR": "6404df31",
+      "pt-PT": "88fed378",
+      "ru-RU": "0a2f4f9a"
+    }
   },
   "Sapiens AI 的快速高效模型，支持图像理解。": {
     "en-US": "Sapiens AI’s fast and efficient model supports image understanding.",
@@ -1430,7 +2574,18 @@
     "fr-FR": "Le modèle rapide et efficace de Sapiens AI prend en charge la compréhension des images.",
     "ko-KR": "Sapiens AI의 빠르고 효율적인 모델은 이미지 이해를 지원합니다.",
     "$files": ["src/electron/config/providers-source.ts(62553-62583)"],
-    "$id": 9889
+    "$id": 9889,
+    "$reviewed": {
+      "ar-EG": "ed4ecb8a",
+      "de-DE": "56bd32e4",
+      "en-US": "4b734ea3",
+      "es-ES": "b880bd7c",
+      "fr-FR": "f3e17eaf",
+      "ja-JP": "8766f7ee",
+      "ko-KR": "96cc2c1e",
+      "pt-PT": "f72ce5d8",
+      "ru-RU": "feff9c5b"
+    }
   },
   "免费档": {
     "en-US": "Free file",
@@ -1443,6 +2598,17 @@
     "fr-FR": "Fichier gratuit",
     "ko-KR": "무료 파일",
     "$files": ["src/electron/config/providers-source.ts(62752-62759)"],
-    "$id": 9492
+    "$id": 9492,
+    "$reviewed": {
+      "ar-EG": "52998a3d",
+      "de-DE": "67e345b5",
+      "en-US": "20f7df74",
+      "es-ES": "d3816326",
+      "fr-FR": "b170ba57",
+      "ja-JP": "b2e6cd2d",
+      "ko-KR": "f0741561",
+      "pt-PT": "58f009c2",
+      "ru-RU": "51618f56"
+    }
   }
 }

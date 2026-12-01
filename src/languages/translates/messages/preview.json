@@ -1,19 +1,30 @@
 {
   "预览": {
     "en-US": "Preview",
-    "es-ES": "Avance",
+    "es-ES": "Vista previa",
     "ar-EG": "معاينة",
     "pt-PT": "Visualização",
     "ru-RU": "Предварительный просмотр",
     "ja-JP": "プレビュー",
     "de-DE": "Vorschau",
     "fr-FR": "Aperçu",
-    "ko-KR": "시사",
+    "ko-KR": "미리보기",
     "$files": [
       "src/renderer/components/preview/PreviewWindow.tsx(708-714)",
       "src/renderer/components/preview/StandalonePreview.tsx(2819-2825)"
     ],
-    "$id": 10530
+    "$id": 10530,
+    "$reviewed": {
+      "ar-EG": "dcc26678",
+      "de-DE": "df968561",
+      "en-US": "f1fbb2b4",
+      "es-ES": "4329325f",
+      "fr-FR": "f0f53004",
+      "ja-JP": "feb4b598",
+      "ko-KR": "2f1c9d7b",
+      "pt-PT": "2668df93",
+      "ru-RU": "5c7d2f6a"
+    }
   },
   "未知文件": {
     "en-US": "Unknown file",
@@ -26,7 +37,18 @@
     "fr-FR": "Fichier inconnu",
     "ko-KR": "알 수 없는 파일",
     "$files": ["src/renderer/components/preview/PreviewWindow.tsx(762-770)"],
-    "$id": 7726
+    "$id": 7726,
+    "$reviewed": {
+      "ar-EG": "197fb5ea",
+      "de-DE": "bf801528",
+      "en-US": "b05d96bf",
+      "es-ES": "04758eee",
+      "fr-FR": "f105b138",
+      "ja-JP": "7e26218e",
+      "ko-KR": "5a0ed586",
+      "pt-PT": "74acd6cc",
+      "ru-RU": "1d946d52"
+    }
   },
   "Flyfish Viewer 基础设施已就绪": {
     "en-US": "Flyfish Viewer infrastructure is ready",
@@ -39,7 +61,18 @@
     "fr-FR": "L'infrastructure Flyfish Viewer est prête",
     "ko-KR": "Flyfish 뷰어 인프라가 준비되었습니다",
     "$files": ["src/renderer/components/preview/PreviewWindow.tsx(1936-1962)"],
-    "$id": 7727
+    "$id": 7727,
+    "$reviewed": {
+      "ar-EG": "bbdb1614",
+      "de-DE": "745375dc",
+      "en-US": "44a619c7",
+      "es-ES": "50499249",
+      "fr-FR": "ed76a010",
+      "ja-JP": "4cef900b",
+      "ko-KR": "9195b39b",
+      "pt-PT": "fdab3f19",
+      "ru-RU": "156c186f"
+    }
   },
   "文件路径:": {
     "en-US": "File path:",
@@ -52,7 +85,18 @@
     "fr-FR": "Chemin du fichier :",
     "ko-KR": "파일 경로:",
     "$files": ["src/renderer/components/preview/PreviewWindow.tsx(2096-2105)"],
-    "$id": 7728
+    "$id": 7728,
+    "$reviewed": {
+      "ar-EG": "d9c3ffd2",
+      "de-DE": "627d2912",
+      "en-US": "d82af7f7",
+      "es-ES": "e1cbf7f2",
+      "fr-FR": "1a2c8198",
+      "ja-JP": "a1b19c30",
+      "ko-KR": "68813d48",
+      "pt-PT": "2960c433",
+      "ru-RU": "74de1de9"
+    }
   },
   "未提供": {
     "en-US": "Not provided",
@@ -68,7 +112,18 @@
       "src/renderer/components/preview/PreviewWindow.tsx(2128-2135)",
       "src/renderer/components/preview/PreviewWindow.tsx(2244-2251)"
     ],
-    "$id": 7729
+    "$id": 7729,
+    "$reviewed": {
+      "ar-EG": "6c6d82b6",
+      "de-DE": "d78b0a7b",
+      "en-US": "20a04182",
+      "es-ES": "c2a67054",
+      "fr-FR": "5ae9abd6",
+      "ja-JP": "c521af87",
+      "ko-KR": "f89d823a",
+      "pt-PT": "52bae371",
+      "ru-RU": "2c77d562"
+    }
   },
   "扩展名:": {
     "en-US": "Extension:",
@@ -76,12 +131,23 @@
     "ar-EG": "امتداد:",
     "pt-PT": "Extensão:",
     "ru-RU": "Расширение:",
-    "ja-JP": "拡大：",
-    "de-DE": "Verlängerung:",
+    "ja-JP": "拡張子:",
+    "de-DE": "Erweiterung:",
     "fr-FR": "Extension:",
-    "ko-KR": "확대:",
+    "ko-KR": "확장자:",
     "$files": ["src/renderer/components/preview/PreviewWindow.tsx(2212-2220)"],
-    "$id": 7730
+    "$id": 7730,
+    "$reviewed": {
+      "ar-EG": "b8e6fc17",
+      "de-DE": "f842bf77",
+      "en-US": "e7e1f137",
+      "es-ES": "364208b8",
+      "fr-FR": "e7e1f137",
+      "ja-JP": "44217455",
+      "ko-KR": "0c50dc6e",
+      "pt-PT": "fbbb2c87",
+      "ru-RU": "b1439e02"
+    }
   },
   "已集成 @file-viewer/react 组件进行实际预览": {
     "en-US": "Integrated @file-viewer/react component for actual preview",
@@ -94,49 +160,93 @@
     "fr-FR": "Composant @file-viewer/react intégré pour un aperçu réel",
     "ko-KR": "실제 미리보기를 위한 통합 @file-viewer/react 구성요소",
     "$files": ["src/renderer/components/preview/PreviewWindow.tsx(2356-2391)"],
-    "$id": 7731
+    "$id": 7731,
+    "$reviewed": {
+      "ar-EG": "511f114e",
+      "de-DE": "e48b92b8",
+      "en-US": "12ebf76e",
+      "es-ES": "700e3437",
+      "fr-FR": "e9f2b5b9",
+      "ja-JP": "b5a02f5a",
+      "ko-KR": "d28ad44b",
+      "pt-PT": "e6f6c47c",
+      "ru-RU": "372e838f"
+    }
   },
   "原文": {
     "en-US": "Original",
     "es-ES": "Original",
-    "ar-EG": "إبداعي",
+    "ar-EG": "النص الأصلي",
     "pt-PT": "Original",
     "ru-RU": "оригинальный",
-    "ja-JP": "オリジナル",
+    "ja-JP": "原文",
     "de-DE": "Original",
     "fr-FR": "Original",
-    "ko-KR": "원래의",
+    "ko-KR": "원문",
     "$files": ["src/renderer/components/preview/StandalonePreview.tsx(2349-2355)"],
-    "$id": 10529
+    "$id": 10529,
+    "$reviewed": {
+      "ar-EG": "503e56ad",
+      "de-DE": "c0a8060f",
+      "en-US": "c0a8060f",
+      "es-ES": "c0a8060f",
+      "fr-FR": "c0a8060f",
+      "ja-JP": "4d69dbdf",
+      "ko-KR": "8ba13a84",
+      "pt-PT": "c0a8060f",
+      "ru-RU": "2e9d445c"
+    }
   },
   "默认程序打开": {
-    "en-US": "Default program opens",
-    "es-ES": "Se abre el programa predeterminado",
-    "ar-EG": "يفتح البرنامج الافتراضي",
-    "pt-PT": "O programa padrão é aberto",
-    "ru-RU": "Программа по умолчанию открывается",
-    "ja-JP": "デフォルトのプログラムが開きます",
-    "de-DE": "Das Standardprogramm wird geöffnet",
-    "fr-FR": "Le programme par défaut s'ouvre",
-    "ko-KR": "기본 프로그램이 열립니다",
+    "en-US": "Open with default app",
+    "es-ES": "Abrir con la aplicación predeterminada",
+    "ar-EG": "فتح بالتطبيق الافتراضي",
+    "pt-PT": "Abrir com a aplicação predefinida",
+    "ru-RU": "Открыть программой по умолчанию",
+    "ja-JP": "既定のアプリで開く",
+    "de-DE": "Mit Standardprogramm öffnen",
+    "fr-FR": "Ouvrir avec l'application par défaut",
+    "ko-KR": "기본 앱으로 열기",
     "$files": [
       "src/renderer/components/preview/StandalonePreview.tsx(3119-3129)",
       "src/renderer/components/preview/StandalonePreview.tsx(3276-3286)"
     ],
-    "$id": 10531
+    "$id": 10531,
+    "$reviewed": {
+      "ar-EG": "e841aa77",
+      "de-DE": "26f716fd",
+      "en-US": "71365747",
+      "es-ES": "f04fc10f",
+      "fr-FR": "9ac8e1c7",
+      "ja-JP": "70e393f7",
+      "ko-KR": "eb945698",
+      "pt-PT": "5014cea8",
+      "ru-RU": "b5198069"
+    }
   },
   "关闭": {
-    "en-US": "Closure",
-    "es-ES": "Cierre",
-    "ar-EG": "إنهاء",
-    "pt-PT": "Encerramento",
-    "ru-RU": "закрытие",
-    "ja-JP": "閉鎖",
-    "de-DE": "Schließung",
-    "fr-FR": "Fermeture",
-    "ko-KR": "폐쇄",
+    "en-US": "Close",
+    "es-ES": "Cerrar",
+    "ar-EG": "إغلاق",
+    "pt-PT": "Fechar",
+    "ru-RU": "Закрыть",
+    "ja-JP": "閉じる",
+    "de-DE": "Schließen",
+    "fr-FR": "Fermer",
+    "ko-KR": "닫기",
     "$files": ["src/renderer/components/preview/StandalonePreview.tsx(3517-3523)"],
-    "$id": 10532
+    "$id": 10532,
+    "$reviewed": {
+      "ar-EG": "5bf826c5",
+      "de-DE": "44424b18",
+      "en-US": "bbfa773e",
+      "es-ES": "4b0816bb",
+      "fr-FR": "5ab4ec64",
+      "ja-JP": "3da5c185",
+      "ko-KR": "94b7dba1",
+      "pt-PT": "7b2006fd",
+      "ru-RU": "4ae50d30"
+    }
   },
   "无法读取文件内容": {
     "en-US": "Unable to read file contents",
@@ -149,7 +259,18 @@
     "fr-FR": "Impossible de lire le contenu du fichier",
     "ko-KR": "파일 내용을 읽을 수 없습니다.",
     "$files": ["src/renderer/components/preview/StandalonePreview.tsx(4607-4619)"],
-    "$id": 10533
+    "$id": 10533,
+    "$reviewed": {
+      "ar-EG": "e6cfce1a",
+      "de-DE": "05b2a633",
+      "en-US": "905ce356",
+      "es-ES": "bb489611",
+      "fr-FR": "1e0a9765",
+      "ja-JP": "007baeda",
+      "ko-KR": "b621d5c4",
+      "pt-PT": "bc9a65cb",
+      "ru-RU": "5fc715e5"
+    }
   },
   "当前文件类型暂不支持预览": {
     "en-US": "The current file type does not support preview yet",
@@ -162,7 +283,18 @@
     "fr-FR": "Le type de fichier actuel ne prend pas encore en charge l'aperçu",
     "ko-KR": "현재 파일 형식은 아직 미리보기를 지원하지 않습니다.",
     "$files": ["src/renderer/components/preview/StandalonePreview.tsx(5281-5297)"],
-    "$id": 10534
+    "$id": 10534,
+    "$reviewed": {
+      "ar-EG": "18377e16",
+      "de-DE": "bb3f9837",
+      "en-US": "82b620ab",
+      "es-ES": "05be79aa",
+      "fr-FR": "0488399b",
+      "ja-JP": "02ee16cd",
+      "ko-KR": "a40d60f1",
+      "pt-PT": "6d46193e",
+      "ru-RU": "cbaed04b"
+    }
   },
   "文件扩展名": {
     "en-US": "File extension",
@@ -175,6 +307,17 @@
     "fr-FR": "Extension de fichier",
     "ko-KR": "파일 확장자",
     "$files": ["src/renderer/components/preview/StandalonePreview.tsx(5400-5409)"],
-    "$id": 10535
+    "$id": 10535,
+    "$reviewed": {
+      "ar-EG": "d1883376",
+      "de-DE": "b0d7d258",
+      "en-US": "3f77fbf0",
+      "es-ES": "3330eb7b",
+      "fr-FR": "8b5b4bb4",
+      "ja-JP": "73b93b1a",
+      "ko-KR": "f71430e2",
+      "pt-PT": "61a8f518",
+      "ru-RU": "e870a035"
+    }
   }
 }

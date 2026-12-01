@@ -612,9 +612,10 @@ new file mode 100644
 index 0000000..d8e1fc2
 --- /dev/null
 +++ b/src/commands/extract/messages.js
-@@ -0,0 +1,177 @@
+@@ -0,0 +1,264 @@
 +const path = require("path");
 +const fs = require("node:fs");
++const crypto = require("node:crypto");
 +const {readFile, writeFile } = require('flex-tools/fs/nodefs'); 
 +const glob = require("fast-glob");
 +const { getDefaultLanguage } = require("./utils");
@@ -623,7 +624,7 @@ index 0000000..d8e1fc2
 +let messageIds = []
 +
 +/**
-+ * 提取消息id
++ * ????id
 + * @param {*} ctx 
 + * @returns 
 + */
@@ -642,9 +643,9 @@ index 0000000..d8e1fc2
 +        }        
 +    }
 +    messageIds = [...new Set(ids)]
-+    if(messageIds.length !== ids.length){ // 选出ids中的重复的id       
++    if(messageIds.length !== ids.length){ // ??ids?????id       
 +        const repeatIds = ids.filter((id, index) => ids.indexOf(id) !== index && ids.lastIndexOf(id) === index);
-+        // 重复 id 日志已移除（logsets 未定义）
++        // ?? id ??????logsets ????
 +    }
 +    return messageIds
 +}
@@ -658,22 +659,86 @@ index 0000000..d8e1fc2
 +    return id
 +}
 +
++function computeTranslationHash(value) {
++    return crypto.createHash("sha1").update(String(value), "utf8").digest("hex").slice(0, 8);
++}
++
 +/**
-+ * 格式化JSON：2空格缩进，$files单元素保持单行
++ * Prettier-exact JSON ???????? .prettierrc?2 ?????printWidth: 100?LF + ?????$files ?????
 + */
++function formatJsonValue(value, indentLevel, keyPrefix, hasTrailingComma) {
++    if (value === null || typeof value !== "object") {
++        return JSON.stringify(value);
++    }
++    const indent = " ".repeat(indentLevel);
++    const childIndent = " ".repeat(indentLevel + 2);
++    if (Array.isArray(value)) {
++        if (value.length === 0) return "[]";
++        const allPrimitive = value.every(item => item === null || typeof item !== "object");
++        if (allPrimitive) {
++            const inline = "[" + value.map(item => JSON.stringify(item)).join(", ") + "]";
++            const lineLen = indentLevel + keyPrefix.length + inline.length + (hasTrailingComma ? 1 : 0);
++            if (lineLen <= 100) {
++                return inline;
++            }
++        }
++        const items = value.map((item, idx) => {
++            const itemComma = idx < value.length - 1;
++            const rendered = formatJsonValue(item, indentLevel + 2, "", itemComma);
++            return childIndent + rendered + (itemComma ? "," : "");
++        });
++        return "[\n" + items.join("\n") + "\n" + indent + "]";
++    }
++    const keys = Object.keys(value);
++    if (keys.length === 0) return "{}";
++    const lines = keys.map((k, idx) => {
++        const propComma = idx < keys.length - 1;
++        const propPrefix = JSON.stringify(k) + ": ";
++        const rendered = formatJsonValue(value[k], indentLevel + 2, propPrefix, propComma);
++        return childIndent + propPrefix + rendered + (propComma ? "," : "");
++    });
++    return "{\n" + lines.join("\n") + "\n" + indent + "}";
++}
++
 +function formatJson(obj) {
-+    var json = JSON.stringify(obj, null, 2);
-+    return json.replace(/"\x24files":\s*\[\s*("[^"]+")\s*\]/g, '"\x24files": [$1]');
++    if (!obj || typeof obj !== "object" || Array.isArray(obj)) {
++        return formatJsonValue(obj, 0, "", false) + "\n";
++    }
++    const normalized = {};
++    for (const [msgKey, entry] of Object.entries(obj)) {
++        if (entry && typeof entry === "object" && !Array.isArray(entry)) {
++            const nextEntry = {};
++            for (const [k, v] of Object.entries(entry)) {
++                if (k === "$files" && Array.isArray(v)) {
++                    nextEntry.$files = Array.from(new Set(v.map(String))).sort();
++                } else if (k === "$reviewed" && v && typeof v === "object" && !Array.isArray(v)) {
++                    const sortedRev = {};
++                    for (const rk of Object.keys(v).sort()) {
++                        sortedRev[rk] = v[rk];
++                    }
++                    if (Object.keys(sortedRev).length > 0) {
++                        nextEntry.$reviewed = sortedRev;
++                    }
++                } else {
++                    nextEntry[k] = v;
++                }
++            }
++            normalized[msgKey] = nextEntry;
++        } else {
++            normalized[msgKey] = entry;
++        }
++    }
++    return formatJsonValue(normalized, 0, "", false) + "\n";
 +}
 +
 +
 +/**
-+ * 生成要翻译的文本内容
++ * ??????????
 + * {
-+ *    名称空间:{
++ *    ????:{
 + *      message:{
 + *         $id:1,
-+ *         $files:["文件名(行号)"],
++ *         $files:["???(??)"],
 + *         [lanauge.name]:   "message",
 + * 
 + *      }
@@ -714,7 +779,7 @@ index 0000000..d8e1fc2
 +}
 +
 +/**
-+ * 根据从extraceTexts提取的文本按namespace进行分组
++ * ???extraceTexts??????namespace????
 + * @param {*} messages 
 + */
 +async function updateMessages(formattedMessages,ctx){    
@@ -735,9 +800,9 @@ index 0000000..d8e1fc2
 +} 
 +
 +/**
-+ * sync：同步（默认值）,两者自动合并，并且会删除在源码文件中不存在的文本。如果某个翻译已经翻译了一半也会保留。此值适用于大部情况，推荐。
-+overwrite：覆盖现存的翻译内容。这会导致已经进行了一半的翻译数据丢失，慎用。
-+merge：合并，与sync的差别在于不会删除源码中已不存在的文本。
++ * sync????????,????????????????????????????????????????????????????????
++overwrite?????????????????????????????????
++merge?????sync????????????????????
 +
 + * @param {*} newMessages 
 + * @param {*} settings 
@@ -771,6 +836,27 @@ index 0000000..d8e1fc2
 +        } else {
 +          results[message]["$id"] = getNextId();
 +        }
++        // ????? $reviewed ??????????????????????
++        if (
++          oldMessage["$reviewed"] &&
++          typeof oldMessage["$reviewed"] === "object" &&
++          !Array.isArray(oldMessage["$reviewed"])
++        ) {
++          const keptReviewed = {};
++          for (const [revLang, revHash] of Object.entries(oldMessage["$reviewed"])) {
++            const curVal = results[message][revLang];
++            if (
++              typeof curVal === "string" &&
++              curVal !== message &&
++              revHash === computeTranslationHash(curVal)
++            ) {
++              keptReviewed[revLang] = revHash;
++            }
++          }
++          if (Object.keys(keptReviewed).length > 0) {
++            results[message]["$reviewed"] = keptReviewed;
++          }
++        }
 +      } else {
 +        results[message] = newMessage;
 +        results[message]["$id"] = getNextId();
@@ -783,6 +869,7 @@ index 0000000..d8e1fc2
 +
 +module.exports = {
 +    formatMessages,
++    formatJson,
 +    updateMessages,
 +    overwriteMessages,
 +    getDefaultLanguage,

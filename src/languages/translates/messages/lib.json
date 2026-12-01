@@ -10,7 +10,18 @@
     "fr-FR": "Fournisseur de services",
     "ko-KR": "서비스 제공자",
     "$files": ["src/renderer/lib/cloud-config-validator.ts(535-542)"],
-    "$id": 7773
+    "$id": 7773,
+    "$reviewed": {
+      "ar-EG": "af9614a3",
+      "de-DE": "923e49e9",
+      "en-US": "2edf3e26",
+      "es-ES": "033da1ba",
+      "fr-FR": "c003675e",
+      "ja-JP": "d66c8920",
+      "ko-KR": "f50b78e2",
+      "pt-PT": "3dcee4eb",
+      "ru-RU": "dc1cbc2f"
+    }
   },
   "API Key": {
     "en-US": "API Key",
@@ -23,7 +34,18 @@
     "fr-FR": "Clé API",
     "ko-KR": "API 키",
     "$files": ["src/renderer/lib/cloud-config-validator.ts(664-675)"],
-    "$id": 7774
+    "$id": 7774,
+    "$reviewed": {
+      "ar-EG": "28dd6cac",
+      "de-DE": "a24f75c6",
+      "en-US": "47acd202",
+      "es-ES": "738062e0",
+      "fr-FR": "b5857657",
+      "ja-JP": "05f28dfa",
+      "ko-KR": "84a0aecd",
+      "pt-PT": "62b1e128",
+      "ru-RU": "ca3dea3b"
+    }
   },
   "Base URL": {
     "en-US": "Base URL",
@@ -36,7 +58,18 @@
     "fr-FR": "URL de base",
     "ko-KR": "기본 URL",
     "$files": ["src/renderer/lib/cloud-config-validator.ts(806-818)"],
-    "$id": 7775
+    "$id": 7775,
+    "$reviewed": {
+      "ar-EG": "40820957",
+      "de-DE": "ae5fba6a",
+      "en-US": "1dbd61f5",
+      "es-ES": "bf99a02e",
+      "fr-FR": "9abdd29e",
+      "ja-JP": "ce869143",
+      "ko-KR": "9433fb66",
+      "pt-PT": "bf99a02e",
+      "ru-RU": "0f883d3e"
+    }
   },
   "模型 ID": {
     "en-US": "Model ID",
@@ -49,7 +82,18 @@
     "fr-FR": "ID du modèle",
     "ko-KR": "모델 ID",
     "$files": ["src/renderer/lib/cloud-config-validator.ts(899-908)"],
-    "$id": 7776
+    "$id": 7776,
+    "$reviewed": {
+      "ar-EG": "666eb526",
+      "de-DE": "8e65fd9d",
+      "en-US": "c7eb22a3",
+      "es-ES": "231a70ae",
+      "fr-FR": "79b39169",
+      "ja-JP": "6eacf4e7",
+      "ko-KR": "c56bed78",
+      "pt-PT": "6f087a3a",
+      "ru-RU": "b4efe76b"
+    }
   },
   "出于安全考虑，仅支持打开 http/https 链接": {
     "en-US": "For security reasons, only http/https links are supported.",
@@ -62,7 +106,18 @@
     "fr-FR": "Pour des raisons de sécurité, seuls les liens http/https sont pris en charge.",
     "ko-KR": "보안상의 이유로 http/https 링크만 지원됩니다.",
     "$files": ["src/renderer/lib/external-link.ts(1160-1190)"],
-    "$id": 4438
+    "$id": 4438,
+    "$reviewed": {
+      "ar-EG": "13a58693",
+      "de-DE": "c23da3dc",
+      "en-US": "253ebcb8",
+      "es-ES": "c1eb0475",
+      "fr-FR": "5a7a34b3",
+      "ja-JP": "09b88e33",
+      "ko-KR": "5b434c29",
+      "pt-PT": "c7db61fd",
+      "ru-RU": "a0865f2a"
+    }
   },
   "无效的链接地址": {
     "en-US": "Invalid link address",
@@ -75,7 +130,18 @@
     "fr-FR": "Adresse de lien invalide",
     "ko-KR": "잘못된 링크 주소",
     "$files": ["src/renderer/lib/external-link.ts(1353-1364)"],
-    "$id": 4439
+    "$id": 4439,
+    "$reviewed": {
+      "ar-EG": "4cbde823",
+      "de-DE": "2e012caa",
+      "en-US": "d8efc09b",
+      "es-ES": "d1ba5f90",
+      "fr-FR": "e1ee725d",
+      "ja-JP": "a56ed804",
+      "ko-KR": "63926f8f",
+      "pt-PT": "b8ad533f",
+      "ru-RU": "8789a902"
+    }
   },
   "未知错误": {
     "en-US": "Unknown error",
@@ -88,7 +154,18 @@
     "fr-FR": "Erreur inconnue",
     "ko-KR": "알 수 없는 오류",
     "$files": ["src/renderer/lib/external-link.ts(2633-2641)"],
-    "$id": 4463
+    "$id": 4463,
+    "$reviewed": {
+      "ar-EG": "520e392b",
+      "de-DE": "28120df4",
+      "en-US": "e5fd9aa2",
+      "es-ES": "9c256e62",
+      "fr-FR": "c3ec7363",
+      "ja-JP": "5d6cc511",
+      "ko-KR": "5e9f6b80",
+      "pt-PT": "93567c41",
+      "ru-RU": "c248a6fe"
+    }
   },
   "无法打开链接: {message}": {
     "en-US": "Unable to open link: {message}",
@@ -101,7 +178,18 @@
     "fr-FR": "Impossible d'ouvrir le lien : {message}",
     "ko-KR": "링크를 열 수 없습니다: {message}",
     "$files": ["src/renderer/lib/external-link.ts(2741-2762)"],
-    "$id": 4464
+    "$id": 4464,
+    "$reviewed": {
+      "ar-EG": "885112f0",
+      "de-DE": "a4885b11",
+      "en-US": "1294a4af",
+      "es-ES": "ee3c9e3f",
+      "fr-FR": "db4799e5",
+      "ja-JP": "a2cb6cc8",
+      "ko-KR": "1fec5c07",
+      "pt-PT": "3bbd713e",
+      "ru-RU": "4234798b"
+    }
   },
   "复制链接": {
     "en-US": "Copy link",
@@ -114,7 +202,18 @@
     "fr-FR": "Copier le lien",
     "ko-KR": "링크 복사",
     "$files": ["src/renderer/lib/external-link.ts(2857-2865)"],
-    "$id": 4465
+    "$id": 4465,
+    "$reviewed": {
+      "ar-EG": "4f836d2d",
+      "de-DE": "e8b631dd",
+      "en-US": "2f84eea5",
+      "es-ES": "47642d54",
+      "fr-FR": "31505d9a",
+      "ja-JP": "fbb34c8d",
+      "ko-KR": "01660a17",
+      "pt-PT": "0076334a",
+      "ru-RU": "a44800a1"
+    }
   },
   "链接已复制到剪贴板": {
     "en-US": "Link copied to clipboard",
@@ -127,7 +226,18 @@
     "fr-FR": "Lien copié dans le presse-papier",
     "ko-KR": "링크가 클립보드에 복사되었습니다.",
     "$files": ["src/renderer/lib/external-link.ts(2966-2979)"],
-    "$id": 4466
+    "$id": 4466,
+    "$reviewed": {
+      "ar-EG": "de7bed0a",
+      "de-DE": "d486cb82",
+      "en-US": "cf544a80",
+      "es-ES": "6744363d",
+      "fr-FR": "1ef3ac6c",
+      "ja-JP": "bf19f2b3",
+      "ko-KR": "850a3606",
+      "pt-PT": "230b7ee2",
+      "ru-RU": "50f2488b"
+    }
   },
   "系统图标与元数据": {
     "en-US": "System icons and metadata",
@@ -140,7 +250,18 @@
     "fr-FR": "Icônes système et métadonnées",
     "ko-KR": "시스템 아이콘 및 메타데이터",
     "$files": ["src/renderer/lib/preview-router.ts(4412-4424)"],
-    "$id": 38283
+    "$id": 38283,
+    "$reviewed": {
+      "ar-EG": "1e58e501",
+      "de-DE": "5adf410d",
+      "en-US": "de199ed5",
+      "es-ES": "783f5734",
+      "fr-FR": "b841bdf8",
+      "ja-JP": "e2515977",
+      "ko-KR": "f85043b7",
+      "pt-PT": "e2a5db57",
+      "ru-RU": "5dc820e3"
+    }
   },
   "Flyfish 通用预览引擎": {
     "en-US": "Flyfish universal preview engine",
@@ -153,7 +274,18 @@
     "fr-FR": "Moteur de prévisualisation universel Flyfish",
     "ko-KR": "Flyfish 범용 미리보기 엔진",
     "$files": ["src/renderer/lib/preview-router.ts(4734-4752)"],
-    "$id": 38284
+    "$id": 38284,
+    "$reviewed": {
+      "ar-EG": "72fdbc85",
+      "de-DE": "a852fc85",
+      "en-US": "96c10fb3",
+      "es-ES": "0275f911",
+      "fr-FR": "6aa9162d",
+      "ja-JP": "11727dca",
+      "ko-KR": "a1d66502",
+      "pt-PT": "78565718",
+      "ru-RU": "6d200368"
+    }
   },
   "原生音视频与文档预览器": {
     "en-US": "Native audio, video and document previewer",
@@ -166,7 +298,18 @@
     "fr-FR": "Aperçu natif de l'audio, de la vidéo et des documents",
     "ko-KR": "기본 오디오, 비디오 및 문서 미리보기",
     "$files": ["src/renderer/lib/preview-router.ts(5085-5100)"],
-    "$id": 38285
+    "$id": 38285,
+    "$reviewed": {
+      "ar-EG": "d38e5147",
+      "de-DE": "f32e06aa",
+      "en-US": "94817a87",
+      "es-ES": "1681844d",
+      "fr-FR": "4ff3581a",
+      "ja-JP": "c209c216",
+      "ko-KR": "527f2366",
+      "pt-PT": "e88b5b90",
+      "ru-RU": "92836ab0"
+    }
   },
   "海洋蓝": {
     "en-US": "Ocean blue",
@@ -179,7 +322,18 @@
     "fr-FR": "Bleu océan",
     "ko-KR": "오션 블루",
     "$files": ["src/renderer/lib/theme-config.ts(843-850)"],
-    "$id": 4620
+    "$id": 4620,
+    "$reviewed": {
+      "ar-EG": "15865c5f",
+      "de-DE": "e255af34",
+      "en-US": "d427135d",
+      "es-ES": "dddaed57",
+      "fr-FR": "3450b4cf",
+      "ja-JP": "28c5e829",
+      "ko-KR": "6e043adc",
+      "pt-PT": "65e3d2cb",
+      "ru-RU": "1b647ec7"
+    }
   },
   "极光紫": {
     "en-US": "Aurora purple",
@@ -192,7 +346,18 @@
     "fr-FR": "Aurore violette",
     "ko-KR": "오로라 보라색",
     "$files": ["src/renderer/lib/theme-config.ts(2539-2546)"],
-    "$id": 4621
+    "$id": 4621,
+    "$reviewed": {
+      "ar-EG": "4867116a",
+      "de-DE": "65982bdd",
+      "en-US": "f2b0d6f0",
+      "es-ES": "8c88807e",
+      "fr-FR": "da05d648",
+      "ja-JP": "cdda3cbb",
+      "ko-KR": "3296ed56",
+      "pt-PT": "aef4eca1",
+      "ru-RU": "8c13d60b"
+    }
   },
   "薄荷绿": {
     "en-US": "Mint green",
@@ -205,7 +370,18 @@
     "fr-FR": "Vert menthe",
     "ko-KR": "민트 그린",
     "$files": ["src/renderer/lib/theme-config.ts(4222-4229)"],
-    "$id": 4622
+    "$id": 4622,
+    "$reviewed": {
+      "ar-EG": "42279af9",
+      "de-DE": "08275502",
+      "en-US": "949b88d9",
+      "es-ES": "ce1ff85c",
+      "fr-FR": "09fd7a1b",
+      "ja-JP": "b8fb5f12",
+      "ko-KR": "82f468a3",
+      "pt-PT": "ce1ff85c",
+      "ru-RU": "78a72210"
+    }
   },
   "琥珀金": {
     "en-US": "Amber gold",
@@ -218,7 +394,18 @@
     "fr-FR": "Ambre or",
     "ko-KR": "앰버 골드",
     "$files": ["src/renderer/lib/theme-config.ts(5901-5908)"],
-    "$id": 4623
+    "$id": 4623,
+    "$reviewed": {
+      "ar-EG": "fd47fe12",
+      "de-DE": "8ab90937",
+      "en-US": "d0c23125",
+      "es-ES": "40cb2e37",
+      "fr-FR": "47b5e70d",
+      "ja-JP": "d8236671",
+      "ko-KR": "193dd40f",
+      "pt-PT": "a783b4b1",
+      "ru-RU": "0e96b557"
+    }
   },
   "珊瑚红": {
     "en-US": "Coral red",
@@ -231,19 +418,41 @@
     "fr-FR": "Rouge corail",
     "ko-KR": "산호 레드",
     "$files": ["src/renderer/lib/theme-config.ts(7546-7553)"],
-    "$id": 4624
+    "$id": 4624,
+    "$reviewed": {
+      "ar-EG": "48bc51bc",
+      "de-DE": "a445af9c",
+      "en-US": "4f056098",
+      "es-ES": "6fd86a06",
+      "fr-FR": "55efd787",
+      "ja-JP": "d8b9c9b1",
+      "ko-KR": "be37c44d",
+      "pt-PT": "879bd83b",
+      "ru-RU": "5b625b60"
+    }
   },
   "极客灰": {
-    "en-US": "Geek gray",
-    "es-ES": "Gris friki",
-    "ar-EG": "المهوس الرمادي",
-    "pt-PT": "Geek cinza",
-    "ru-RU": "компьютерщик серый",
-    "ja-JP": "オタクグレー",
-    "de-DE": "Geek grau",
-    "fr-FR": "Gris geek",
-    "ko-KR": "괴짜 회색",
+    "en-US": "Geek Gray",
+    "es-ES": "Gris técnico",
+    "ar-EG": "رمادي تقني",
+    "pt-PT": "Cinzento Geek",
+    "ru-RU": "Гик-серый",
+    "ja-JP": "ギークグレー",
+    "de-DE": "Geek-Grau",
+    "fr-FR": "Gris Geek",
+    "ko-KR": "기크 그레이",
     "$files": ["src/renderer/lib/theme-config.ts(9238-9245)"],
-    "$id": 4625
+    "$id": 4625,
+    "$reviewed": {
+      "ar-EG": "f33504a2",
+      "de-DE": "cb533a24",
+      "en-US": "5197191f",
+      "es-ES": "485e73ea",
+      "fr-FR": "4c5f2d0c",
+      "ja-JP": "b5171586",
+      "ko-KR": "315de424",
+      "pt-PT": "da871438",
+      "ru-RU": "05e01d65"
+    }
   }
 }

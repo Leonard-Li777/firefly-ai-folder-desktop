@@ -10,13 +10,24 @@
     "fr-FR": "...",
     "ko-KR": "...",
     "$files": [
-      "src/renderer/components/analysis/AnalysisConfirmModal.tsx(846-853)",
       "src/renderer/components/analysis/AnalysisConfirmModal.tsx(2499-2506)",
       "src/renderer/components/analysis/AnalysisConfirmModal.tsx(3933-3940)",
       "src/renderer/components/analysis/AnalysisConfirmModal.tsx(6371-6378)",
+      "src/renderer/components/analysis/AnalysisConfirmModal.tsx(846-853)",
       "src/renderer/components/analysis/AnalysisQueueContent.tsx(1516-1523)"
     ],
-    "$id": 32264
+    "$id": 32264,
+    "$reviewed": {
+      "ar-EG": "6eae3a5b",
+      "de-DE": "6eae3a5b",
+      "en-US": "6eae3a5b",
+      "es-ES": "6eae3a5b",
+      "fr-FR": "6eae3a5b",
+      "ja-JP": "6eae3a5b",
+      "ko-KR": "6eae3a5b",
+      "pt-PT": "6eae3a5b",
+      "ru-RU": "6eae3a5b"
+    }
   },
   "标准分析": {
     "en-US": "Standard Analysis",
@@ -33,7 +44,18 @@
       "src/renderer/components/analysis/AnalysisConfirmModal.tsx(4088-4096)",
       "src/renderer/components/analysis/AnalysisConfirmModal.tsx(6509-6517)"
     ],
-    "$id": 32265
+    "$id": 32265,
+    "$reviewed": {
+      "ar-EG": "9952d22d",
+      "de-DE": "91297517",
+      "en-US": "99090bc4",
+      "es-ES": "de285868",
+      "fr-FR": "1ca188c7",
+      "ja-JP": "6846c817",
+      "ko-KR": "2acb4344",
+      "pt-PT": "f72190ce",
+      "ru-RU": "9108db13"
+    }
   },
   "增强分析": {
     "en-US": "Enhanced Analysis",
@@ -50,7 +72,18 @@
       "src/renderer/components/analysis/AnalysisConfirmModal.tsx(4119-4127)",
       "src/renderer/components/analysis/AnalysisConfirmModal.tsx(6531-6539)"
     ],
-    "$id": 32266
+    "$id": 32266,
+    "$reviewed": {
+      "ar-EG": "d40a1480",
+      "de-DE": "984f0b95",
+      "en-US": "afdbd4b9",
+      "es-ES": "11ec2f7d",
+      "fr-FR": "4eda3b91",
+      "ja-JP": "be432760",
+      "ko-KR": "6a5ad24b",
+      "pt-PT": "889a678f",
+      "ru-RU": "2c77d720"
+    }
   },
   "全面分析": {
     "en-US": "Comprehensive analysis",
@@ -68,7 +101,18 @@
       "src/renderer/components/analysis/AnalysisConfirmModal.tsx(4144-4152)",
       "src/renderer/components/analysis/AnalysisConfirmModal.tsx(6553-6561)"
     ],
-    "$id": 32267
+    "$id": 32267,
+    "$reviewed": {
+      "ar-EG": "8b319e33",
+      "de-DE": "1fc35dd3",
+      "en-US": "944eb043",
+      "es-ES": "28b19533",
+      "fr-FR": "b0d83645",
+      "ja-JP": "30c2dac5",
+      "ko-KR": "43d14db4",
+      "pt-PT": "686c4d82",
+      "ru-RU": "7ad51f33"
+    }
   },
   "分析": {
     "en-US": "Analysis",
@@ -81,7 +125,18 @@
     "fr-FR": "Analyse",
     "ko-KR": "분석",
     "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(4194-4200)"],
-    "$id": 11399
+    "$id": 11399,
+    "$reviewed": {
+      "ar-EG": "14d948a0",
+      "de-DE": "28b6dc31",
+      "en-US": "62c7fcf4",
+      "es-ES": "880c1c8a",
+      "fr-FR": "28b6dc31",
+      "ja-JP": "af57b02c",
+      "ko-KR": "d5ce088d",
+      "pt-PT": "61a6ba68",
+      "ru-RU": "e7a1112e"
+    }
   },
   "未分析": {
     "en-US": "Not Analyzed",
@@ -98,7 +153,18 @@
       "src/renderer/components/analysis/AnalysisConfirmModal.tsx(6616-6623)",
       "src/renderer/components/analysis/AnalysisQueueContent.tsx(4918-4925)"
     ],
-    "$id": 7970
+    "$id": 7970,
+    "$reviewed": {
+      "ar-EG": "249fc4db",
+      "de-DE": "e4451866",
+      "en-US": "e7031e47",
+      "es-ES": "24a6f26d",
+      "fr-FR": "711d41b5",
+      "ja-JP": "f8ad1b4a",
+      "ko-KR": "d1119f06",
+      "pt-PT": "e09cb262",
+      "ru-RU": "e858feaf"
+    }
   },
   "基础身份提取": {
     "en-US": "Basic identity extraction",
@@ -114,7 +180,18 @@
       "src/renderer/components/analysis/AnalysisConfirmModal.tsx(6485-6495)",
       "src/renderer/components/analysis/AnalysisConfirmModal.tsx(6682-6692)"
     ],
-    "$id": 11400
+    "$id": 11400,
+    "$reviewed": {
+      "ar-EG": "bde6eb26",
+      "de-DE": "32692499",
+      "en-US": "7285d40c",
+      "es-ES": "e98a8d90",
+      "fr-FR": "736c497c",
+      "ja-JP": "263a8fb0",
+      "ko-KR": "d9fa2602",
+      "pt-PT": "82c1fdf4",
+      "ru-RU": "c72518a4"
+    }
   },
   "确认分析范围": {
     "en-US": "Confirm the scope of analysis",
@@ -127,7 +204,18 @@
     "fr-FR": "Confirmer la portée de l'analyse",
     "ko-KR": "분석 범위 확인",
     "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(7056-7066)"],
-    "$id": 11401
+    "$id": 11401,
+    "$reviewed": {
+      "ar-EG": "9a72c95c",
+      "de-DE": "38eb5242",
+      "en-US": "3a7505b3",
+      "es-ES": "53e77940",
+      "fr-FR": "45907e4d",
+      "ja-JP": "b537805e",
+      "ko-KR": "9986ee5a",
+      "pt-PT": "0453fcb6",
+      "ru-RU": "18ce8397"
+    }
   },
   "已选择 {total} 个文件。": {
     "en-US": "{total} files have been selected.",
@@ -140,7 +228,18 @@
     "fr-FR": "{total} les fichiers ont été sélectionnés.",
     "ko-KR": "{total}파일이 선택되었습니다.",
     "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(7313-7333)"],
-    "$id": 11424
+    "$id": 11424,
+    "$reviewed": {
+      "ar-EG": "d020f06b",
+      "de-DE": "9a406cbe",
+      "en-US": "080c7678",
+      "es-ES": "51f21590",
+      "fr-FR": "ed9f5d39",
+      "ja-JP": "038a93cd",
+      "ko-KR": "16924cea",
+      "pt-PT": "9bb024e9",
+      "ru-RU": "f8701202"
+    }
   },
   "其中 {count} 个完全未分析，将直接加入分析列表。": {
     "en-US": "{count} of them are not analyzed at all and will be directly added to the analysis list.",
@@ -153,7 +252,18 @@
     "fr-FR": "{count} d'entre eux ne sont pas du tout analysés et seront directement ajoutés à la liste d'analyse.",
     "ko-KR": "{count}는 전혀 분석되지 않으며 분석 목록에 직접 추가됩니다.",
     "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(7454-7486)"],
-    "$id": 11425
+    "$id": 11425,
+    "$reviewed": {
+      "ar-EG": "d8c251bc",
+      "de-DE": "94436543",
+      "en-US": "080b2bc5",
+      "es-ES": "d1d0036f",
+      "fr-FR": "2048fb7b",
+      "ja-JP": "a1587d0f",
+      "ko-KR": "0208bf9f",
+      "pt-PT": "f575a056",
+      "ru-RU": "baae3192"
+    }
   },
   "{count} 个已完成【{mode}】分析，无需重复分析。": {
     "en-US": "{count} The [{mode}] analysis has been completed, and there is no need to repeat the analysis.",
@@ -166,7 +276,18 @@
     "fr-FR": "{count} L'analyse [{mode}] est terminée et il n'est pas nécessaire de répéter l'analyse.",
     "ko-KR": "{count}[{mode}]분석이 완료되었으며 분석을 반복할 필요가 없습니다.",
     "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(8133-8167)"],
-    "$id": 11426
+    "$id": 11426,
+    "$reviewed": {
+      "ar-EG": "8b389ecc",
+      "de-DE": "8454270d",
+      "en-US": "16cb4fc2",
+      "es-ES": "6ce10249",
+      "fr-FR": "201e0107",
+      "ja-JP": "17fde776",
+      "ko-KR": "d7d80456",
+      "pt-PT": "f8e31234",
+      "ru-RU": "e0241cec"
+    }
   },
   "{count} 个已完成分析（历史数据未记录模式），无需重复分析。": {
     "en-US": "{count} The analysis has been completed (the historical data is not recorded in the mode), and there is no need to repeat the analysis.",
@@ -179,7 +300,18 @@
     "fr-FR": "{count} L'analyse est terminée (les données historiques ne sont pas enregistrées dans le mode) et il n'est pas nécessaire de répéter l'analyse.",
     "ko-KR": "{count}분석이 완료되었으며(이력 데이터가 모드에 기록되지 않음)분석을 반복할 필요가 없습니다.",
     "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(8324-8361)"],
-    "$id": 11427
+    "$id": 11427,
+    "$reviewed": {
+      "ar-EG": "7ca21da8",
+      "de-DE": "e6a10efc",
+      "en-US": "43dcfdad",
+      "es-ES": "cf68e3e5",
+      "fr-FR": "081fdbd6",
+      "ja-JP": "baa1c868",
+      "ko-KR": "5af9d38a",
+      "pt-PT": "1b943d26",
+      "ru-RU": "4c86b481"
+    }
   },
   "{count} 个仅完成【{done}】，尚未达到当前【{current}】模式的要求，将一并加入分析列表。": {
     "en-US": "{count} Only completed [{done}], and has not yet met the requirements of the current [{current}] mode, will be added to the analysis list.",
@@ -192,7 +324,18 @@
     "fr-FR": "{count} Seulement terminé [{done}], et n'a pas encore satisfait aux exigences du mode [{current}] actuel, sera ajouté à la liste d'analyse.",
     "ko-KR": "{count}만 완료[{done}],아직 현재[{current}]모드의 요구 사항을 충족하지 않은,분석 목록에 추가됩니다.",
     "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(8827-8908)"],
-    "$id": 11428
+    "$id": 11428,
+    "$reviewed": {
+      "ar-EG": "d4a2b9f7",
+      "de-DE": "d1d00197",
+      "en-US": "7f916b8c",
+      "es-ES": "15b1ba62",
+      "fr-FR": "7984c277",
+      "ja-JP": "4a52be11",
+      "ko-KR": "10ac6523",
+      "pt-PT": "87b75c2c",
+      "ru-RU": "166182e7"
+    }
   },
   "已完成【{mode}】分析的文件，本次将跳过": {
     "en-US": "Files that have completed the [{mode}] analysis will be skipped this time",
@@ -205,7 +348,18 @@
     "fr-FR": "Les fichiers qui ont terminé l'analyse [{mode}] seront ignorés cette fois",
     "ko-KR": "[{mode}]분석을 완료한 파일은 이번에는 건너뜁니다",
     "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(9814-9840)"],
-    "$id": 11429
+    "$id": 11429,
+    "$reviewed": {
+      "ar-EG": "e61e95d6",
+      "de-DE": "64cc121b",
+      "en-US": "2b28d6b3",
+      "es-ES": "0bfd246c",
+      "fr-FR": "3bdb2359",
+      "ja-JP": "565da646",
+      "ko-KR": "e2aead89",
+      "pt-PT": "6a80ee6a",
+      "ru-RU": "0c573a5b"
+    }
   },
   "已完成分析的文件（均已满足当前模式要求），本次将跳过": {
     "en-US": "The files that have completed the analysis (all of which have met the requirements of the current mode) will be skipped this time",
@@ -218,7 +372,18 @@
     "fr-FR": "Les fichiers qui ont terminé l'analyse (qui ont tous satisfait aux exigences du mode actuel) seront ignorés cette fois",
     "ko-KR": "분석을 완료한 파일(모두 현재 모드의 요구 사항을 충족한 파일)은 이번에는 건너뜁니다",
     "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(9955-9985)"],
-    "$id": 11430
+    "$id": 11430,
+    "$reviewed": {
+      "ar-EG": "a8ee2a83",
+      "de-DE": "d6edb75d",
+      "en-US": "39508a5f",
+      "es-ES": "1fd7957b",
+      "fr-FR": "b391f2d6",
+      "ja-JP": "5136feca",
+      "ko-KR": "d6008af7",
+      "pt-PT": "6fc1b92e",
+      "ru-RU": "81e91c65"
+    }
   },
   "{count} 个": {
     "en-US": "{count} pcs",
@@ -229,9 +394,20 @@
     "ja-JP": "{count}個",
     "de-DE": "{count} PC",
     "fr-FR": "{count} pièces",
-    "ko-KR": "제품 정보",
+    "ko-KR": "{count}개",
     "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(10082-10095)"],
-    "$id": 11431
+    "$id": 11431,
+    "$reviewed": {
+      "ar-EG": "bc9f89c9",
+      "de-DE": "8acb7107",
+      "en-US": "c804aecd",
+      "es-ES": "3812c2dc",
+      "fr-FR": "821701b2",
+      "ja-JP": "ee1c7496",
+      "ko-KR": "a320fd80",
+      "pt-PT": "c804aecd",
+      "ru-RU": "5f9ca956"
+    }
   },
   "跳过：将这 {skipped} 个已完成文件排除，仅分析其余 {rest} 个文件，不再消耗算力。": {
     "en-US": "Skip: Exclude these {skipped}completed files, and only analyze the remaining {rest} files, no longer consuming computing power.",
@@ -244,7 +420,18 @@
     "fr-FR": "Ignorer: Exclure ces {skipped}fichiers terminés et analyser uniquement les {rest} fichiers restants, ne consommant plus de puissance de calcul.",
     "ko-KR": "건너 뛰기:이{skipped}완료된 파일을 제외하고 나머지{rest}파일 만 분석하여 더 이상 컴퓨팅 성능을 소비하지 않습니다.",
     "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(11286-11360)"],
-    "$id": 11433
+    "$id": 11433,
+    "$reviewed": {
+      "ar-EG": "2cf689f6",
+      "de-DE": "8a6b2e10",
+      "en-US": "37950b85",
+      "es-ES": "e90a47e8",
+      "fr-FR": "3f7f1f24",
+      "ja-JP": "e5714f5f",
+      "ko-KR": "095167c8",
+      "pt-PT": "22d4bee0",
+      "ru-RU": "4a1b1625"
+    }
   },
   "继续：按当前分析模式补全这 {rest} 个文件，已完成的部分不会重复提取。": {
     "en-US": "Continue: Complete these {rest} files according to the current analysis mode, and the completed parts will not be extracted repeatedly.",
@@ -257,7 +444,18 @@
     "fr-FR": "Continuer: Complétez ces fichiers {rest} selon le mode d'analyse actuel, et les parties terminées ne seront pas extraites à plusieurs reprises.",
     "ko-KR": "계속:현재 분석 모드에 따라 이러한{rest}파일을 완료하면 완료된 부분이 반복적으로 추출되지 않습니다.",
     "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(11536-11578)"],
-    "$id": 11434
+    "$id": 11434,
+    "$reviewed": {
+      "ar-EG": "9d04786b",
+      "de-DE": "9c421b95",
+      "en-US": "1e417e5a",
+      "es-ES": "05324f77",
+      "fr-FR": "bae65924",
+      "ja-JP": "9a10360a",
+      "ko-KR": "ccb0621f",
+      "pt-PT": "b2255880",
+      "ru-RU": "9a6ee953"
+    }
   },
   "重新分析：全部 {total} 个文件强制重新分析（例如更换模型后需要按新模型重跑）。": {
     "en-US": "Re-analysis: All {total} files are forced to be re-analyzed (for example, after changing the model, you need to re-run according to the new model).",
@@ -270,7 +468,18 @@
     "fr-FR": "Réanalyse: Tous les fichiers {total} sont forcés d'être réanalysés (par exemple, après avoir changé le modèle, vous devez réexécuter en fonction du nouveau modèle).",
     "ko-KR": "재 분석:모든{total}파일은 강제로 다시 분석됩니다(예:모델을 변경 한 후 새 모델에 따라 다시 실행해야 함).",
     "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(11913-11960)"],
-    "$id": 11435
+    "$id": 11435,
+    "$reviewed": {
+      "ar-EG": "e3a78c56",
+      "de-DE": "d0713370",
+      "en-US": "5d1cf3f3",
+      "es-ES": "efdcf746",
+      "fr-FR": "ad207ed4",
+      "ja-JP": "f23b9bde",
+      "ko-KR": "1ebc98ae",
+      "pt-PT": "d023a1f7",
+      "ru-RU": "0557cb46"
+    }
   },
   "取消": {
     "en-US": "Cancel",
@@ -286,7 +495,18 @@
       "src/renderer/components/analysis/AnalysisConfirmModal.tsx(12320-12326)",
       "src/renderer/components/analysis/ExtensionReconciliationDialog.tsx(7274-7280)"
     ],
-    "$id": 10239
+    "$id": 10239,
+    "$reviewed": {
+      "ar-EG": "f593bb1d",
+      "de-DE": "ccef98ce",
+      "en-US": "77dfd213",
+      "es-ES": "c111e0ab",
+      "fr-FR": "49ba3292",
+      "ja-JP": "269b0f92",
+      "ko-KR": "19b2d19b",
+      "pt-PT": "c111e0ab",
+      "ru-RU": "0ec753be"
+    }
   },
   "全部重新分析 ({count})": {
     "en-US": "Re-analyze all ({count})",
@@ -299,7 +519,18 @@
     "fr-FR": "Réanalysez tout ({count})",
     "ko-KR": "모두 다시 분석({count})",
     "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(12663-12683)"],
-    "$id": 11436
+    "$id": 11436,
+    "$reviewed": {
+      "ar-EG": "01695030",
+      "de-DE": "e53ea9ea",
+      "en-US": "1c4d0c5d",
+      "es-ES": "7a2173d1",
+      "fr-FR": "88ee070f",
+      "ja-JP": "f17c52f9",
+      "ko-KR": "b9af03bb",
+      "pt-PT": "073618dd",
+      "ru-RU": "b91533a2"
+    }
   },
   "全部重新分析": {
     "en-US": "Re-analyze all",
@@ -312,7 +543,18 @@
     "fr-FR": "Réanalysez tout",
     "ko-KR": "모두 다시 분석",
     "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(12724-12734)"],
-    "$id": 11441
+    "$id": 11441,
+    "$reviewed": {
+      "ar-EG": "910bdb9b",
+      "de-DE": "c0e81f79",
+      "en-US": "5538734a",
+      "es-ES": "0c873889",
+      "fr-FR": "93f040e3",
+      "ja-JP": "8408bb7c",
+      "ko-KR": "e4a8b011",
+      "pt-PT": "f80850df",
+      "ru-RU": "43f31fba"
+    }
   },
   "跳过已完成": {
     "en-US": "Skip completed",
@@ -325,7 +567,18 @@
     "fr-FR": "Saut terminé",
     "ko-KR": "건너뛰기 완료",
     "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(13235-13244)"],
-    "$id": 11442
+    "$id": 11442,
+    "$reviewed": {
+      "ar-EG": "cc553da8",
+      "de-DE": "41c0ce3c",
+      "en-US": "55e840fe",
+      "es-ES": "b9a9ce13",
+      "fr-FR": "5a65c20e",
+      "ja-JP": "1d2e3532",
+      "ko-KR": "394cdc4c",
+      "pt-PT": "fb638259",
+      "ru-RU": "cb9f2e32"
+    }
   },
   "跳过已完成，分析其余 {count} 个": {
     "en-US": "Skip completed, analyze the remaining {count}",
@@ -338,7 +591,18 @@
     "fr-FR": "Passer terminé, analyser les {count}restants",
     "ko-KR": "건너 뛰기 완료,나머지{count}분석",
     "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(13298-13322)"],
-    "$id": 11443
+    "$id": 11443,
+    "$reviewed": {
+      "ar-EG": "10f163d8",
+      "de-DE": "9022f412",
+      "en-US": "403d163c",
+      "es-ES": "813d0fa1",
+      "fr-FR": "b30a1acc",
+      "ja-JP": "96a0f4e6",
+      "ko-KR": "cea155dd",
+      "pt-PT": "e52d8d59",
+      "ru-RU": "e6df78c0"
+    }
   },
   "继续分析 {count} 个文件（保留已完成部分）": {
     "en-US": "Continue to analyze {count} files (keep the completed part)",
@@ -351,20 +615,42 @@
     "fr-FR": "Continuer à analyser les fichiers {count} (conserver la partie terminée)",
     "ko-KR": "{count}파일을 계속 분석(완료된 부분 유지)",
     "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(13372-13401)"],
-    "$id": 11444
+    "$id": 11444,
+    "$reviewed": {
+      "ar-EG": "b6627f50",
+      "de-DE": "58ac7a42",
+      "en-US": "6dae62f3",
+      "es-ES": "5fbffc80",
+      "fr-FR": "29e32501",
+      "ja-JP": "c41ebaec",
+      "ko-KR": "616ded5a",
+      "pt-PT": "36fcb59f",
+      "ru-RU": "4c6200f4"
+    }
   },
   "分析失败": {
     "en-US": "Analysis Failed",
     "es-ES": "El análisis falló",
     "ar-EG": "فشل التحليل",
     "pt-PT": "Falha na análise",
-    "ru-RU": "Анализ ��е выполнен",
+    "ru-RU": "Анализ не выполнен",
     "ja-JP": "分析失敗",
     "de-DE": "Die Analyse ist fehlgeschlagen",
     "fr-FR": "L'analyse a échoué",
     "ko-KR": "분석 실패",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(2231-2239)"],
-    "$id": 7960
+    "$id": 7960,
+    "$reviewed": {
+      "ar-EG": "486d9210",
+      "de-DE": "18d7a0b9",
+      "en-US": "ed120bd8",
+      "es-ES": "92ef4a40",
+      "fr-FR": "14b05060",
+      "ja-JP": "03498307",
+      "ko-KR": "15b661c9",
+      "pt-PT": "7ff86e83",
+      "ru-RU": "2406e2af"
+    }
   },
   "处理中": {
     "en-US": "Processing",
@@ -377,7 +663,18 @@
     "fr-FR": "Traitement",
     "ko-KR": "처리",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(2469-2476)"],
-    "$id": 7961
+    "$id": 7961,
+    "$reviewed": {
+      "ar-EG": "4caff5b4",
+      "de-DE": "be993d54",
+      "en-US": "e63451d3",
+      "es-ES": "487c19b3",
+      "fr-FR": "225d35b7",
+      "ja-JP": "3ac8ecf6",
+      "ko-KR": "0987ff79",
+      "pt-PT": "e18f71a0",
+      "ru-RU": "fc910f64"
+    }
   },
   "已完成": {
     "en-US": "Completed",
@@ -390,7 +687,18 @@
     "fr-FR": "Terminé",
     "ko-KR": "완료됨",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(2730-2737)"],
-    "$id": 3870
+    "$id": 3870,
+    "$reviewed": {
+      "ar-EG": "bf5148ef",
+      "de-DE": "be274c6e",
+      "en-US": "1798b3ba",
+      "es-ES": "76a3d55a",
+      "fr-FR": "3bc59720",
+      "ja-JP": "1cae18a9",
+      "ko-KR": "1f74613e",
+      "pt-PT": "dbeb4db1",
+      "ru-RU": "016bc923"
+    }
   },
   "待处理": {
     "en-US": "Pending",
@@ -403,7 +711,18 @@
     "fr-FR": "En attente",
     "ko-KR": "처리 대기 중",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(2887-2894)"],
-    "$id": 3868
+    "$id": 3868,
+    "$reviewed": {
+      "ar-EG": "8aed060f",
+      "de-DE": "cd75c541",
+      "en-US": "96f608c1",
+      "es-ES": "7d63af37",
+      "fr-FR": "5231158f",
+      "ja-JP": "dd97a1c2",
+      "ko-KR": "b172b813",
+      "pt-PT": "87d9a87d",
+      "ru-RU": "4c87eae9"
+    }
   },
   "拖动调整列宽": {
     "en-US": "Drag to adjust column width",
@@ -416,7 +735,18 @@
     "fr-FR": "Faites glisser pour ajuster la largeur de la colonne",
     "ko-KR": "드래그하여 열 너비 조정",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(3858-3868)"],
-    "$id": 7791
+    "$id": 7791,
+    "$reviewed": {
+      "ar-EG": "9e3814d3",
+      "de-DE": "5a352215",
+      "en-US": "6e2d4006",
+      "es-ES": "602d7a96",
+      "fr-FR": "6797e30b",
+      "ja-JP": "12f7d2b6",
+      "ko-KR": "9fe2a9ec",
+      "pt-PT": "b695ccb0",
+      "ru-RU": "27916c07"
+    }
   },
   "特征识别中": {
     "en-US": "Feature recognition in progress",
@@ -432,7 +762,18 @@
       "src/renderer/components/analysis/AnalysisQueueContent.tsx(4339-4348)",
       "src/renderer/components/analysis/AnalysisQueueContent.tsx(4552-4561)"
     ],
-    "$id": 9494
+    "$id": 9494,
+    "$reviewed": {
+      "ar-EG": "33696607",
+      "de-DE": "64362562",
+      "en-US": "2e3fdc0b",
+      "es-ES": "90c6ed75",
+      "fr-FR": "3add4fce",
+      "ja-JP": "2571c18b",
+      "ko-KR": "2e2b58c8",
+      "pt-PT": "19e9aa3c",
+      "ru-RU": "8a7a4351"
+    }
   },
   "内容提取中": {
     "en-US": "Content extraction in progress",
@@ -445,7 +786,18 @@
     "fr-FR": "Extraction de contenu en cours",
     "ko-KR": "콘텐츠 추출 진행 중",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(4392-4401)"],
-    "$id": 9495
+    "$id": 9495,
+    "$reviewed": {
+      "ar-EG": "9fd757e9",
+      "de-DE": "d9fb92d5",
+      "en-US": "247c796f",
+      "es-ES": "3c9d5e5b",
+      "fr-FR": "ebc408f6",
+      "ja-JP": "1ea13f68",
+      "ko-KR": "9eeecd23",
+      "pt-PT": "a33c986d",
+      "ru-RU": "26ed08b9"
+    }
   },
   "质量评分中": {
     "en-US": "Quality rating in progress",
@@ -458,7 +810,18 @@
     "fr-FR": "Évaluation de la qualité en cours",
     "ko-KR": "품질 평가 진행 중",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(4445-4454)"],
-    "$id": 9496
+    "$id": 9496,
+    "$reviewed": {
+      "ar-EG": "3d63099c",
+      "de-DE": "a693e8c4",
+      "en-US": "acf89381",
+      "es-ES": "9bc98ce6",
+      "fr-FR": "0be5fa4e",
+      "ja-JP": "2dbff065",
+      "ko-KR": "ee32d71a",
+      "pt-PT": "5b099d3c",
+      "ru-RU": "2c4fac21"
+    }
   },
   "维度分析中": {
     "en-US": "Dimensional analysis in progress",
@@ -471,7 +834,18 @@
     "fr-FR": "Analyse dimensionnelle en cours",
     "ko-KR": "차원 분석 진행 중",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(4498-4507)"],
-    "$id": 9497
+    "$id": 9497,
+    "$reviewed": {
+      "ar-EG": "e8b0d6ad",
+      "de-DE": "c5fd8748",
+      "en-US": "a3580ea8",
+      "es-ES": "09411783",
+      "fr-FR": "1f28d5ce",
+      "ja-JP": "c3dfa46a",
+      "ko-KR": "27734b70",
+      "pt-PT": "526fbde4",
+      "ru-RU": "8e3bb4be"
+    }
   },
   "特征识别": {
     "en-US": "Feature recognition",
@@ -484,7 +858,18 @@
     "fr-FR": "Reconnaissance des fonctionnalités",
     "ko-KR": "특징 인식",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(4736-4744)"],
-    "$id": 9498
+    "$id": 9498,
+    "$reviewed": {
+      "ar-EG": "9f588b07",
+      "de-DE": "636175d0",
+      "en-US": "771d3ce2",
+      "es-ES": "226098bc",
+      "fr-FR": "380574fd",
+      "ja-JP": "193943b9",
+      "ko-KR": "32bd309c",
+      "pt-PT": "691a43ed",
+      "ru-RU": "a2c83bef"
+    }
   },
   "内容提取": {
     "en-US": "Content extraction",
@@ -497,7 +882,18 @@
     "fr-FR": "Extraction de contenu",
     "ko-KR": "컨텐츠 추출",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(4784-4792)"],
-    "$id": 9499
+    "$id": 9499,
+    "$reviewed": {
+      "ar-EG": "1671cdc5",
+      "de-DE": "2ed9644a",
+      "en-US": "6eb17e00",
+      "es-ES": "5a5bf53e",
+      "fr-FR": "b9515991",
+      "ja-JP": "6643a355",
+      "ko-KR": "4335ebc3",
+      "pt-PT": "c1c6c93b",
+      "ru-RU": "d5fc55f7"
+    }
   },
   "质量评分": {
     "en-US": "Quality score",
@@ -510,7 +906,18 @@
     "fr-FR": "Niveau de qualité",
     "ko-KR": "품질평가점수",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(4832-4840)"],
-    "$id": 9500
+    "$id": 9500,
+    "$reviewed": {
+      "ar-EG": "dca530db",
+      "de-DE": "854c2144",
+      "en-US": "9ee51142",
+      "es-ES": "28b533d5",
+      "fr-FR": "e9c4d24b",
+      "ja-JP": "f947984e",
+      "ko-KR": "a6e64daf",
+      "pt-PT": "1127e973",
+      "ru-RU": "68174efc"
+    }
   },
   "维度分析": {
     "en-US": "Dimensional analysis",
@@ -523,7 +930,18 @@
     "fr-FR": "Analyse dimensionnelle",
     "ko-KR": "차원 분석",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(4880-4888)"],
-    "$id": 9501
+    "$id": 9501,
+    "$reviewed": {
+      "ar-EG": "e23f300a",
+      "de-DE": "452c4422",
+      "en-US": "7a24a9ed",
+      "es-ES": "8b633e13",
+      "fr-FR": "7893f474",
+      "ja-JP": "f942befa",
+      "ko-KR": "c997ef81",
+      "pt-PT": "9a4c01b0",
+      "ru-RU": "d52ad928"
+    }
   },
   "视频分析：已完成 {done}/{total} 个片段": {
     "en-US": "Video Analysis: {done}/{total} clips completed",
@@ -536,10 +954,21 @@
     "fr-FR": "Analyse vidéo : {done}/{total} clips terminés",
     "ko-KR": "비디오 분석: {done}/{total} 클립 완료",
     "$files": [
-      "src/renderer/components/analysis/AnalysisQueueContent.tsx(5800-5831)",
-      "src/renderer/components/analysis/AnalysisQueueContent.tsx(34923-34954)"
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(34923-34954)",
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(5800-5831)"
     ],
-    "$id": 38312
+    "$id": 38312,
+    "$reviewed": {
+      "ar-EG": "16633bc5",
+      "de-DE": "4c44e172",
+      "en-US": "ae6a332e",
+      "es-ES": "a8f5ff58",
+      "fr-FR": "2b0160ed",
+      "ja-JP": "92e9f7d1",
+      "ko-KR": "5b717ef4",
+      "pt-PT": "9ea0f582",
+      "ru-RU": "0d33f863"
+    }
   },
   "当前进度约 {pct}%": {
     "en-US": "The current progress is about {pct}%",
@@ -552,7 +981,18 @@
     "fr-FR": "La progression actuelle est d'environ {pct} %",
     "ko-KR": "현재 진행률은 약 {pct}%입니다.",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(5955-5971)"],
-    "$id": 38313
+    "$id": 38313,
+    "$reviewed": {
+      "ar-EG": "b7d10300",
+      "de-DE": "c3d8af67",
+      "en-US": "6b54e420",
+      "es-ES": "1458dbdc",
+      "fr-FR": "e48ff48e",
+      "ja-JP": "d0f2e2c6",
+      "ko-KR": "3ace4adc",
+      "pt-PT": "eaf3062c",
+      "ru-RU": "8f1beb78"
+    }
   },
   "已经有序，跳过分析，如需强制分析：请创建独立的工作目录": {
     "en-US": "Already organized, skipping analysis. For mandatory analysis, please create an independent working directory.",
@@ -565,7 +1005,18 @@
     "fr-FR": "Déjà organisé, analyse ignorée. Pour une analyse obligatoire, veuillez créer un répertoire de travail indépendant.",
     "ko-KR": "이미 정리되어 분석을 건너뜁니다. 강제 분석이 필요한 경우 독립적인 작업 디렉토리를 생성하십시오.",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(9205-9236)"],
-    "$id": 6234
+    "$id": 6234,
+    "$reviewed": {
+      "ar-EG": "89f71019",
+      "de-DE": "5491576f",
+      "en-US": "94b392ad",
+      "es-ES": "2a724137",
+      "fr-FR": "1401062b",
+      "ja-JP": "6378cf6c",
+      "ko-KR": "f62e55c6",
+      "pt-PT": "4ab3425f",
+      "ru-RU": "85834992"
+    }
   },
   "未知失败原因": {
     "en-US": "Unknown failure reason",
@@ -578,7 +1029,18 @@
     "fr-FR": "Raison d'échec inconnue",
     "ko-KR": "알 수 없는 실패 원인",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(9295-9305)"],
-    "$id": 3872
+    "$id": 3872,
+    "$reviewed": {
+      "ar-EG": "b0ef7a7d",
+      "de-DE": "efd969b6",
+      "en-US": "633b4dfe",
+      "es-ES": "63b41719",
+      "fr-FR": "e2abbece",
+      "ja-JP": "949f5deb",
+      "ko-KR": "d9a9c3c9",
+      "pt-PT": "6966b771",
+      "ru-RU": "df0a2136"
+    }
   },
   "来自云端缓存": {
     "en-US": "From Cloud Cache",
@@ -591,7 +1053,18 @@
     "fr-FR": "Depuis le cache cloud",
     "ko-KR": "클라우드 캐시에서",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(10910-10920)"],
-    "$id": 3378
+    "$id": 3378,
+    "$reviewed": {
+      "ar-EG": "632ebe78",
+      "de-DE": "b773002c",
+      "en-US": "cdc028eb",
+      "es-ES": "18b0e337",
+      "fr-FR": "4599d734",
+      "ja-JP": "4410868d",
+      "ko-KR": "0fa0a906",
+      "pt-PT": "91fdf8c5",
+      "ru-RU": "557d7ebf"
+    }
   },
   "该目录为最小不可分割单元概率为{confidence}%，不对其内容进行单个分析。你可以将它创建为工作目录，才可继续分析。": {
     "en-US": "The probability that this directory is the smallest indivisible unit is {confidence}%, and no individual analysis of its contents is performed. You can create it as a working directory before continuing analysis.",
@@ -604,7 +1077,18 @@
     "fr-FR": "La probabilité que ce répertoire soit la plus petite unité indivisible est de {confidence} %, et aucune analyse individuelle de son contenu n'est effectuée. Vous pouvez le créer en tant que répertoire de travail avant de poursuivre l'analyse.",
     "ko-KR": "이 디렉터리가 분할할 수 없는 가장 작은 단위일 확률은 {confidence}%이며 해당 콘텐츠에 대한 개별 분석은 수행되지 않습니다. 분석을 계속하기 전에 작업 디렉터리로 생성할 수 있습니다.",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(11606-11688)"],
-    "$id": 4486
+    "$id": 4486,
+    "$reviewed": {
+      "ar-EG": "e616b6ed",
+      "de-DE": "4c76f7e6",
+      "en-US": "ffcad3c1",
+      "es-ES": "11710da0",
+      "fr-FR": "6c7a6905",
+      "ja-JP": "d0a37715",
+      "ko-KR": "025f4510",
+      "pt-PT": "4026b47e",
+      "ru-RU": "13de28ac"
+    }
   },
   "重试": {
     "en-US": "Retry",
@@ -617,7 +1101,18 @@
     "fr-FR": "Réessayer",
     "ko-KR": "재시도",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(12503-12509)"],
-    "$id": 3873
+    "$id": 3873,
+    "$reviewed": {
+      "ar-EG": "2e47b5f2",
+      "de-DE": "6a36d3b7",
+      "en-US": "9f5cd8a2",
+      "es-ES": "adec7b4f",
+      "fr-FR": "895d416b",
+      "ja-JP": "326dbaa2",
+      "ko-KR": "548fe005",
+      "pt-PT": "4536605b",
+      "ru-RU": "9e506acb"
+    }
   },
   "删除": {
     "en-US": "Delete",
@@ -625,12 +1120,23 @@
     "ar-EG": "حذف",
     "pt-PT": "Eliminar",
     "ru-RU": "Удалить",
-    "ja-JP": "消去",
+    "ja-JP": "削除",
     "de-DE": "Löschen",
     "fr-FR": "Supprimer",
     "ko-KR": "삭제",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(12771-12777)"],
-    "$id": 3874
+    "$id": 3874,
+    "$reviewed": {
+      "ar-EG": "2d2bbdc2",
+      "de-DE": "ffa5a8a7",
+      "en-US": "f6fdbe48",
+      "es-ES": "54e140f9",
+      "fr-FR": "1acfc1c7",
+      "ja-JP": "5cbdf1fd",
+      "ko-KR": "fc81e222",
+      "pt-PT": "54e140f9",
+      "ru-RU": "86ea33ae"
+    }
   },
   "分析队列暂无文件": {
     "en-US": "There are currently no files in the analysis queue.",
@@ -643,7 +1149,18 @@
     "fr-FR": "Aucun fichier n'est actuellement présent dans la file d'attente d'analyse",
     "ko-KR": "분석 대기열에 파일이 없습니다.",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(16841-16853)"],
-    "$id": 11245
+    "$id": 11245,
+    "$reviewed": {
+      "ar-EG": "5b1970b4",
+      "de-DE": "b95da2ba",
+      "en-US": "a4809f36",
+      "es-ES": "5292a762",
+      "fr-FR": "d2cdb044",
+      "ja-JP": "af172fb7",
+      "ko-KR": "c10df203",
+      "pt-PT": "9b0e25f6",
+      "ru-RU": "bb19bacc"
+    }
   },
   "文件分析队列": {
     "en-US": "File analysis queue",
@@ -656,7 +1173,18 @@
     "fr-FR": "File d'attente d'analyse de fichiers",
     "ko-KR": "파일 분석 대기열",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(26386-26396)"],
-    "$id": 10228
+    "$id": 10228,
+    "$reviewed": {
+      "ar-EG": "2b8b73bd",
+      "de-DE": "ae2f97c3",
+      "en-US": "2757d8ed",
+      "es-ES": "c5a92827",
+      "fr-FR": "86f9ea9a",
+      "ja-JP": "8016af12",
+      "ko-KR": "ea567153",
+      "pt-PT": "7dad4857",
+      "ru-RU": "634d6264"
+    }
   },
   "【排队中】": {
     "en-US": "【In queue】",
@@ -669,7 +1197,18 @@
     "fr-FR": "【Dans la file d'attente】",
     "ko-KR": "【대기중】",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(26624-26633)"],
-    "$id": 7792
+    "$id": 7792,
+    "$reviewed": {
+      "ar-EG": "758cb5e4",
+      "de-DE": "5b30e9b1",
+      "en-US": "f34ff505",
+      "es-ES": "ed1babc4",
+      "fr-FR": "511135e8",
+      "ja-JP": "21c6b655",
+      "ko-KR": "14c4de95",
+      "pt-PT": "33de7914",
+      "ru-RU": "caffc6f8"
+    }
   },
   "【已暂停】": {
     "en-US": "[Paused]",
@@ -682,7 +1221,18 @@
     "fr-FR": "[En pause]",
     "ko-KR": "[일시 중지됨]",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(26637-26646)"],
-    "$id": 3876
+    "$id": 3876,
+    "$reviewed": {
+      "ar-EG": "75d1910e",
+      "de-DE": "b8681384",
+      "en-US": "d7aca584",
+      "es-ES": "32545468",
+      "fr-FR": "03e5a9b3",
+      "ja-JP": "3873eb6f",
+      "ko-KR": "5d5708c6",
+      "pt-PT": "ce01a744",
+      "ru-RU": "104886fd"
+    }
   },
   "【正在文件分析】": {
     "en-US": "【File Analysis in Progress】",
@@ -695,7 +1245,18 @@
     "fr-FR": "[Analyse de fichiers en cours]",
     "ko-KR": "[파일 분석 중]",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(26922-26934)"],
-    "$id": 19553
+    "$id": 19553,
+    "$reviewed": {
+      "ar-EG": "c15e20da",
+      "de-DE": "0c0f5809",
+      "en-US": "97aecb8c",
+      "es-ES": "f5bbb030",
+      "fr-FR": "6ba8d327",
+      "ja-JP": "ee51ce12",
+      "ko-KR": "ef3043be",
+      "pt-PT": "ee3f2836",
+      "ru-RU": "bb5e8d60"
+    }
   },
   "{count1} 项 · {count2} 单元": {
     "en-US": "{count1} items · {count2} units",
@@ -708,7 +1269,18 @@
     "fr-FR": "{count1} articles · {count2} unités",
     "ko-KR": "{count1}개 항목 · {count2}개 단위",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(27136-27164)"],
-    "$id": 7793
+    "$id": 7793,
+    "$reviewed": {
+      "ar-EG": "8887bf1f",
+      "de-DE": "ccad3e73",
+      "en-US": "867cd236",
+      "es-ES": "874bb7dd",
+      "fr-FR": "f36ba814",
+      "ja-JP": "9ea79fcc",
+      "ko-KR": "1cbd6c2e",
+      "pt-PT": "bcd8d1a8",
+      "ru-RU": "e1167b27"
+    }
   },
   "暂停文件分析": {
     "en-US": "Pause File Analysis",
@@ -721,7 +1293,18 @@
     "fr-FR": "Mettre en pause l'analyse de fichiers",
     "ko-KR": "파일 분석 일시정지",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(27838-27848)"],
-    "$id": 19555
+    "$id": 19555,
+    "$reviewed": {
+      "ar-EG": "f201345e",
+      "de-DE": "2c9d97cc",
+      "en-US": "b8e63b0d",
+      "es-ES": "da9bd8d6",
+      "fr-FR": "d56e4bc8",
+      "ja-JP": "062407c2",
+      "ko-KR": "f25379b8",
+      "pt-PT": "9b999776",
+      "ru-RU": "820581dd"
+    }
   },
   "开始": {
     "en-US": "Start",
@@ -734,7 +1317,18 @@
     "fr-FR": "Démarrer",
     "ko-KR": "시작",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(28141-28147)"],
-    "$id": 3887
+    "$id": 3887,
+    "$reviewed": {
+      "ar-EG": "014dc1b8",
+      "de-DE": "2beb7350",
+      "en-US": "952f3754",
+      "es-ES": "04525912",
+      "fr-FR": "f40d1642",
+      "ja-JP": "66901a63",
+      "ko-KR": "e89cc866",
+      "pt-PT": "04525912",
+      "ru-RU": "c001fc77"
+    }
   },
   "重试失败": {
     "en-US": "Retry failed",
@@ -747,7 +1341,18 @@
     "fr-FR": "La nouvelle tentative a échoué",
     "ko-KR": "재시도 실패",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(28347-28355)"],
-    "$id": 7794
+    "$id": 7794,
+    "$reviewed": {
+      "ar-EG": "0686ba14",
+      "de-DE": "b54b84c3",
+      "en-US": "7b6ca4df",
+      "es-ES": "6458118a",
+      "fr-FR": "2b3628c8",
+      "ja-JP": "52eb049a",
+      "ko-KR": "be503214",
+      "pt-PT": "6659e43c",
+      "ru-RU": "e91ff29e"
+    }
   },
   "清空队列": {
     "en-US": "Clear queue",
@@ -760,7 +1365,18 @@
     "fr-FR": "Vider la file d'attente",
     "ko-KR": "대기열 비우기",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(28486-28494)"],
-    "$id": 3886
+    "$id": 3886,
+    "$reviewed": {
+      "ar-EG": "d3f73ab3",
+      "de-DE": "99ebfdca",
+      "en-US": "98430109",
+      "es-ES": "dbdea81a",
+      "fr-FR": "33a2147a",
+      "ja-JP": "3c30555f",
+      "ko-KR": "05eb2a79",
+      "pt-PT": "c71aa7e7",
+      "ru-RU": "f1260cf5"
+    }
   },
   "清空待处理": {
     "en-US": "Clear pending",
@@ -773,7 +1389,18 @@
     "fr-FR": "Vider les éléments en attente",
     "ko-KR": "처리 대기 중 전체 삭제",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(28677-28686)"],
-    "$id": 3884
+    "$id": 3884,
+    "$reviewed": {
+      "ar-EG": "9459b460",
+      "de-DE": "c233d7f8",
+      "en-US": "a8ce8a09",
+      "es-ES": "3864f289",
+      "fr-FR": "9d56b514",
+      "ja-JP": "875e2217",
+      "ko-KR": "2116e21e",
+      "pt-PT": "5f27c321",
+      "ru-RU": "76fb77a4"
+    }
   },
   "结果简陋？切为【增强分析】或【全面分析】": {
     "en-US": "Subpar results? Switch to [Enhanced Analysis] or [Comprehensive Analysis]",
@@ -786,7 +1413,18 @@
     "fr-FR": "Résultats insatisfaisants ? Basculez vers [Analyse renforcée] ou [Analyse complète]",
     "ko-KR": "결과가 부실한가요? [강화 분석] 또는 [전체 분석]으로 전환하세요",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(29130-29154)"],
-    "$id": 19422
+    "$id": 19422,
+    "$reviewed": {
+      "ar-EG": "42119d09",
+      "de-DE": "168387d4",
+      "en-US": "1aaea40f",
+      "es-ES": "2e1b8782",
+      "fr-FR": "6c59cab0",
+      "ja-JP": "ac567c19",
+      "ko-KR": "0a3e7194",
+      "pt-PT": "8490d720",
+      "ru-RU": "425d2784"
+    }
   },
   "需要评分描述？切为【全面分析】": {
     "en-US": "Need a rating description? Cut to【Comprehensive Analysis】",
@@ -799,7 +1437,18 @@
     "fr-FR": "Besoin d'une description de la note ? Passer à 【Analyse complète】",
     "ko-KR": "등급 설명이 필요하십니까? 【종합분석】으로 이동",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(29230-29249)"],
-    "$id": 9419
+    "$id": 9419,
+    "$reviewed": {
+      "ar-EG": "e054d311",
+      "de-DE": "00a90ef4",
+      "en-US": "0e6fb89d",
+      "es-ES": "3e937555",
+      "fr-FR": "cca657f2",
+      "ja-JP": "c5353d31",
+      "ko-KR": "66b37111",
+      "pt-PT": "cc15c5c8",
+      "ru-RU": "d6d982ff"
+    }
   },
   "分析太慢？切为【增强分析】或【标准分析】": {
     "en-US": "Analysis too slow? Switch to [Enhanced Analysis] or [Standard Analysis]",
@@ -812,7 +1461,18 @@
     "fr-FR": "Analyse trop lente ? Basculez vers [Analyse renforcée] ou [Analyse standard]",
     "ko-KR": "분석이 너무 느리나요? [강화 분석] 또는 [표준 분석]으로 전환하세요",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(29269-29293)"],
-    "$id": 19423
+    "$id": 19423,
+    "$reviewed": {
+      "ar-EG": "996e1dab",
+      "de-DE": "54d7e51f",
+      "en-US": "1c426e32",
+      "es-ES": "21cdaed8",
+      "fr-FR": "673e5866",
+      "ja-JP": "a5eddf69",
+      "ko-KR": "9217832c",
+      "pt-PT": "19cceb66",
+      "ru-RU": "6e1bb1ca"
+    }
   },
   "切为独立窗口": {
     "en-US": "Make it a separate window",
@@ -825,7 +1485,18 @@
     "fr-FR": "Faites-en une fenêtre séparée",
     "ko-KR": "별도의 창으로 만들어주세요",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(29598-29608)"],
-    "$id": 7797
+    "$id": 7797,
+    "$reviewed": {
+      "ar-EG": "2bbada19",
+      "de-DE": "8df15b14",
+      "en-US": "f06d73e2",
+      "es-ES": "443982a5",
+      "fr-FR": "3e780a5b",
+      "ja-JP": "42245b47",
+      "ko-KR": "41656075",
+      "pt-PT": "dd200ea4",
+      "ru-RU": "d16dc366"
+    }
   },
   "切为底部分栏": {
     "en-US": "Cut to bottom column",
@@ -838,7 +1509,18 @@
     "fr-FR": "Couper à la colonne du bas",
     "ko-KR": "아래쪽 기둥까지 자르기",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(29612-29622)"],
-    "$id": 7798
+    "$id": 7798,
+    "$reviewed": {
+      "ar-EG": "0df2e26a",
+      "de-DE": "da4ddac8",
+      "en-US": "8b8bf529",
+      "es-ES": "d62a68d2",
+      "fr-FR": "47189c7d",
+      "ja-JP": "3f4ee6ec",
+      "ko-KR": "8a866635",
+      "pt-PT": "a87dccba",
+      "ru-RU": "fce40e63"
+    }
   },
   "独立窗口": {
     "en-US": "Independent window",
@@ -851,7 +1533,18 @@
     "fr-FR": "Fenêtre indépendante",
     "ko-KR": "독립창",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(29801-29809)"],
-    "$id": 7799
+    "$id": 7799,
+    "$reviewed": {
+      "ar-EG": "00f46708",
+      "de-DE": "3927e83d",
+      "en-US": "9e335505",
+      "es-ES": "b23360d9",
+      "fr-FR": "b1d5e83f",
+      "ja-JP": "c7d09c5e",
+      "ko-KR": "5ea9b2ff",
+      "pt-PT": "586b3688",
+      "ru-RU": "bdec2871"
+    }
   },
   "底部分栏": {
     "en-US": "Bottom column",
@@ -864,7 +1557,18 @@
     "fr-FR": "Colonne du bas",
     "ko-KR": "하단 열",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(29980-29988)"],
-    "$id": 7800
+    "$id": 7800,
+    "$reviewed": {
+      "ar-EG": "71534136",
+      "de-DE": "7326e0fd",
+      "en-US": "50150730",
+      "es-ES": "774dc163",
+      "fr-FR": "49083641",
+      "ja-JP": "b4565a58",
+      "ko-KR": "4a49bdc6",
+      "pt-PT": "cb298a87",
+      "ru-RU": "b3ecd3f0"
+    }
   },
   "最小化": {
     "en-US": "Minimize",
@@ -880,7 +1584,18 @@
       "src/renderer/components/analysis/AnalysisQueueContent.tsx(30398-30405)",
       "src/renderer/components/analysis/AnalysisQueueContent.tsx(31168-31175)"
     ],
-    "$id": 7801
+    "$id": 7801,
+    "$reviewed": {
+      "ar-EG": "646bf901",
+      "de-DE": "209bcbdc",
+      "en-US": "1c5b768c",
+      "es-ES": "29bd1ffc",
+      "fr-FR": "afccc3a1",
+      "ja-JP": "bdef1e92",
+      "ko-KR": "c7450130",
+      "pt-PT": "29bd1ffc",
+      "ru-RU": "08624f66"
+    }
   },
   "最大化": {
     "en-US": "Maximize",
@@ -893,7 +1608,18 @@
     "fr-FR": "Maximiser",
     "ko-KR": "최대화하다",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(30727-30734)"],
-    "$id": 7802
+    "$id": 7802,
+    "$reviewed": {
+      "ar-EG": "82e243f0",
+      "de-DE": "a1c4dde2",
+      "en-US": "35afae8b",
+      "es-ES": "222faf08",
+      "fr-FR": "43eecb62",
+      "ja-JP": "38d2a51a",
+      "ko-KR": "2cab635f",
+      "pt-PT": "222faf08",
+      "ru-RU": "736910ae"
+    }
   },
   "展开": {
     "en-US": "Expand",
@@ -906,20 +1632,42 @@
     "fr-FR": "Développer",
     "ko-KR": "확장하다",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(31158-31164)"],
-    "$id": 7803
+    "$id": 7803,
+    "$reviewed": {
+      "ar-EG": "fe673fc6",
+      "de-DE": "4610c860",
+      "en-US": "9869e506",
+      "es-ES": "a06da20e",
+      "fr-FR": "a91e41e7",
+      "ja-JP": "617f4a02",
+      "ko-KR": "dbc1ab8e",
+      "pt-PT": "a06da20e",
+      "ru-RU": "4d899af8"
+    }
   },
   "关闭": {
-    "en-US": "Closure",
-    "es-ES": "Cierre",
-    "ar-EG": "إنهاء",
-    "pt-PT": "Encerramento",
-    "ru-RU": "закрытие",
-    "ja-JP": "閉鎖",
-    "de-DE": "Schließung",
-    "fr-FR": "Fermeture",
-    "ko-KR": "폐쇄",
+    "en-US": "Close",
+    "es-ES": "Cerrar",
+    "ar-EG": "إغلاق",
+    "pt-PT": "Fechar",
+    "ru-RU": "Закрыть",
+    "ja-JP": "閉じる",
+    "de-DE": "Schließen",
+    "fr-FR": "Fermer",
+    "ko-KR": "닫기",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(31622-31628)"],
-    "$id": 7804
+    "$id": 7804,
+    "$reviewed": {
+      "ar-EG": "5bf826c5",
+      "de-DE": "44424b18",
+      "en-US": "bbfa773e",
+      "es-ES": "4b0816bb",
+      "fr-FR": "5ab4ec64",
+      "ja-JP": "3da5c185",
+      "ko-KR": "94b7dba1",
+      "pt-PT": "7b2006fd",
+      "ru-RU": "4ae50d30"
+    }
   },
   "文件分析运行期间会持续占用 CPU，若搜索、语音合成、文件整理、文件清理出现卡顿，可暂停分析队列把算力让给当前操作": {
     "en-US": "The CPU will continue to be occupied during file analysis. If there are lags in search, speech synthesis, file sorting, and file cleaning, you can pause the analysis queue and give up computing power to the current operation.",
@@ -935,20 +1683,42 @@
       "src/renderer/components/analysis/AnalysisQueueContent.tsx(32131-32209)",
       "src/renderer/components/analysis/AnalysisQueueContent.tsx(32506-32584)"
     ],
-    "$id": 32268
+    "$id": 32268,
+    "$reviewed": {
+      "ar-EG": "e3186359",
+      "de-DE": "cd2b1541",
+      "en-US": "cc858965",
+      "es-ES": "804d9371",
+      "fr-FR": "95a95bfa",
+      "ja-JP": "91a57f69",
+      "ko-KR": "5d22a0ea",
+      "pt-PT": "d3229ec5",
+      "ru-RU": "5d180f2e"
+    }
   },
   "知道了": {
-    "en-US": "Knew",
-    "es-ES": "Sabía",
-    "ar-EG": "عرف",
-    "pt-PT": "Sabia",
-    "ru-RU": "знал",
-    "ja-JP": "知っていた",
-    "de-DE": "Wusste",
-    "fr-FR": "Savait",
-    "ko-KR": "알고 있었다",
+    "en-US": "Got it",
+    "es-ES": "Entendido",
+    "ar-EG": "فهمت",
+    "pt-PT": "Entendido",
+    "ru-RU": "Понятно",
+    "ja-JP": "了解",
+    "de-DE": "Verstanden",
+    "fr-FR": "Compris",
+    "ko-KR": "확인",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(32379-32386)"],
-    "$id": 22300
+    "$id": 22300,
+    "$reviewed": {
+      "ar-EG": "659d0fe5",
+      "de-DE": "5e8d360b",
+      "en-US": "5b8027fa",
+      "es-ES": "ee24e6fe",
+      "fr-FR": "2cf4d865",
+      "ja-JP": "dcd61f0c",
+      "ko-KR": "468266d6",
+      "pt-PT": "ee24e6fe",
+      "ru-RU": "f127f2a1"
+    }
   },
   "正在加载识别模型，首次准备稍慢…": {
     "en-US": "Loading the recognition model, the first preparation is slightly slower…",
@@ -961,7 +1731,18 @@
     "fr-FR": "Chargement du modèle de reconnaissance, la première préparation est légèrement plus lente…",
     "ko-KR": "인식 모델을로드하면 첫 번째 준비가 약간 느립니다…",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(33217-33237)"],
-    "$id": 32704
+    "$id": 32704,
+    "$reviewed": {
+      "ar-EG": "3034c209",
+      "de-DE": "54891be0",
+      "en-US": "5d658a96",
+      "es-ES": "386621da",
+      "fr-FR": "b48602e7",
+      "ja-JP": "9affe34f",
+      "ko-KR": "487093fa",
+      "pt-PT": "7c8eb063",
+      "ru-RU": "bac11360"
+    }
   },
   "正在准备分析引擎，完成后自动开始": {
     "en-US": "Preparing the analysis engine, it will start automatically after completion",
@@ -974,7 +1755,18 @@
     "fr-FR": "Préparation du moteur d'analyse, il démarrera automatiquement une fois terminé",
     "ko-KR": "분석 엔진을 준비,그것은 완료 후에 자동적으로 시작할 것입니다",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(33259-33279)"],
-    "$id": 32705
+    "$id": 32705,
+    "$reviewed": {
+      "ar-EG": "6d0d0382",
+      "de-DE": "b581ad12",
+      "en-US": "4734a6e8",
+      "es-ES": "e0b91e48",
+      "fr-FR": "4be98ccc",
+      "ja-JP": "dc924d05",
+      "ko-KR": "9d26031a",
+      "pt-PT": "6297e8cf",
+      "ru-RU": "02e3c0cc"
+    }
   },
   "后台视频补全等待中": {
     "en-US": "Background video completion is waiting",
@@ -987,7 +1779,18 @@
     "fr-FR": "L'achèvement de la vidéo d'arrière-plan est en attente",
     "ko-KR": "배경 비디오 완성이 기다리고 있습니다",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(34161-34174)"],
-    "$id": 39819
+    "$id": 39819,
+    "$reviewed": {
+      "ar-EG": "4fea5729",
+      "de-DE": "6879e974",
+      "en-US": "7b169b74",
+      "es-ES": "29887a29",
+      "fr-FR": "9e8b0603",
+      "ja-JP": "f925fca4",
+      "ko-KR": "3e998be1",
+      "pt-PT": "a43b6308",
+      "ru-RU": "827af814"
+    }
   },
   "待补 {videos} 个长视频（剩余 {slices} 段）": {
     "en-US": "{videos} long videos to be made up (remaining {slices} segments)",
@@ -1000,7 +1803,18 @@
     "fr-FR": "{videos} longues vidéos à composer (segments {slices} restants)",
     "ko-KR": "{videos}구성해야 할 긴 동영상(나머지{slices}세그먼트)",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(34302-34337)"],
-    "$id": 39820
+    "$id": 39820,
+    "$reviewed": {
+      "ar-EG": "a5d13326",
+      "de-DE": "2b7e4856",
+      "en-US": "48b4c477",
+      "es-ES": "9a9e4c8d",
+      "fr-FR": "87012e98",
+      "ja-JP": "121843dd",
+      "ko-KR": "9e761614",
+      "pt-PT": "ad2ec7a9",
+      "ru-RU": "7cb74c6d"
+    }
   },
   "视频补全": {
     "en-US": "Video completion",
@@ -1013,7 +1827,18 @@
     "fr-FR": "Achèvement de la vidéo",
     "ko-KR": "비디오 완성",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(35764-35772)"],
-    "$id": 39821
+    "$id": 39821,
+    "$reviewed": {
+      "ar-EG": "0f2e64fb",
+      "de-DE": "1db14db8",
+      "en-US": "0b963c69",
+      "es-ES": "35c08acc",
+      "fr-FR": "9742c87b",
+      "ja-JP": "f175810c",
+      "ko-KR": "5b8727e8",
+      "pt-PT": "c5b19ead",
+      "ru-RU": "d3fac0a5"
+    }
   },
   "管理待补文件": {
     "en-US": "Manage pending documents",
@@ -1026,7 +1851,18 @@
     "fr-FR": "Gérer les documents en attente",
     "ko-KR": "보류 중인 문서 관리",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(36529-36539)"],
-    "$id": 39822
+    "$id": 39822,
+    "$reviewed": {
+      "ar-EG": "d4c95250",
+      "de-DE": "cdb16b46",
+      "en-US": "ec11b9ca",
+      "es-ES": "01dd5754",
+      "fr-FR": "e172cd57",
+      "ja-JP": "f6144b11",
+      "ko-KR": "6880dcf9",
+      "pt-PT": "c55f0eb5",
+      "ru-RU": "1a937be4"
+    }
   },
   "文件名": {
     "en-US": "Filename",
@@ -1039,7 +1875,18 @@
     "fr-FR": "Nom du fichier",
     "ko-KR": "파일명",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(37672-37679)"],
-    "$id": 3877
+    "$id": 3877,
+    "$reviewed": {
+      "ar-EG": "1a2b479a",
+      "de-DE": "39dc7732",
+      "en-US": "a3cbb98d",
+      "es-ES": "9d77094f",
+      "fr-FR": "59a57b9c",
+      "ja-JP": "cabf58b2",
+      "ko-KR": "c8071098",
+      "pt-PT": "c41f4f31",
+      "ru-RU": "1e5ae16f"
+    }
   },
   "当前阶段": {
     "en-US": "Current stage",
@@ -1052,7 +1899,18 @@
     "fr-FR": "Stade actuel",
     "ko-KR": "현재 단계",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(38009-38017)"],
-    "$id": 38314
+    "$id": 38314,
+    "$reviewed": {
+      "ar-EG": "5257ff23",
+      "de-DE": "906a76be",
+      "en-US": "497644bc",
+      "es-ES": "60d1aad1",
+      "fr-FR": "014e0d36",
+      "ja-JP": "1a780916",
+      "ko-KR": "b98fca02",
+      "pt-PT": "7b5e609f",
+      "ru-RU": "99a26430"
+    }
   },
   "状态": {
     "en-US": "Status",
@@ -1065,7 +1923,18 @@
     "fr-FR": "Statut",
     "ko-KR": "상태",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(38366-38372)"],
-    "$id": 3879
+    "$id": 3879,
+    "$reviewed": {
+      "ar-EG": "d6370401",
+      "de-DE": "bae7d5be",
+      "en-US": "bae7d5be",
+      "es-ES": "87cf2a84",
+      "fr-FR": "659499f3",
+      "ja-JP": "07a0df7b",
+      "ko-KR": "2926977b",
+      "pt-PT": "87cf2a84",
+      "ru-RU": "f7f293b5"
+    }
   },
   "失败/跳过原因": {
     "en-US": "Failure/skip reason",
@@ -1078,7 +1947,18 @@
     "fr-FR": "Raison de l'échec/du saut",
     "ko-KR": "실패/건너뛰기 이유",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(38717-38728)"],
-    "$id": 7805
+    "$id": 7805,
+    "$reviewed": {
+      "ar-EG": "e5cc7f83",
+      "de-DE": "69b1dc1c",
+      "en-US": "871eb108",
+      "es-ES": "8398aa90",
+      "fr-FR": "249316a5",
+      "ja-JP": "16d9c982",
+      "ko-KR": "b27d4d5f",
+      "pt-PT": "bc60a35f",
+      "ru-RU": "6d082fe4"
+    }
   },
   "缓存/耗时": {
     "en-US": "Cache / Time Consumed",
@@ -1091,7 +1971,18 @@
     "fr-FR": "Cache / Temps écoulé",
     "ko-KR": "캐시/소요 시간",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(39089-39098)"],
-    "$id": 3416
+    "$id": 3416,
+    "$reviewed": {
+      "ar-EG": "008cb204",
+      "de-DE": "8ff82e45",
+      "en-US": "f688e9f6",
+      "es-ES": "720d52d3",
+      "fr-FR": "16444fff",
+      "ja-JP": "52a0099e",
+      "ko-KR": "c3b5a9a6",
+      "pt-PT": "64b2b787",
+      "ru-RU": "daf8fa7e"
+    }
   },
   "最小单元": {
     "en-US": "Minimum Unit",
@@ -1104,7 +1995,18 @@
     "fr-FR": "Unité minimale",
     "ko-KR": "최소 단위",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(39430-39438)"],
-    "$id": 6232
+    "$id": 6232,
+    "$reviewed": {
+      "ar-EG": "efe4f1e3",
+      "de-DE": "cd25220a",
+      "en-US": "b9d1c45d",
+      "es-ES": "778fa2ef",
+      "fr-FR": "87407982",
+      "ja-JP": "0900d3f6",
+      "ko-KR": "99e05575",
+      "pt-PT": "ad128271",
+      "ru-RU": "79b57a80"
+    }
   },
   "操作": {
     "en-US": "Operations",
@@ -1117,7 +2019,18 @@
     "fr-FR": "Opérations",
     "ko-KR": "작업",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(39796-39802)"],
-    "$id": 3881
+    "$id": 3881,
+    "$reviewed": {
+      "ar-EG": "3b0975be",
+      "de-DE": "445e0c4c",
+      "en-US": "a1fdaa6b",
+      "es-ES": "3fe7bc7b",
+      "fr-FR": "8d02bd5b",
+      "ja-JP": "37833f74",
+      "ko-KR": "9d9bf438",
+      "pt-PT": "05b44040",
+      "ru-RU": "aa0afc4b"
+    }
   },
   "智能文件名扩展名确认": {
     "en-US": "Smart filename extension confirmation",
@@ -1130,7 +2043,18 @@
     "fr-FR": "Confirmation intelligente de l'extension du nom de fichier",
     "ko-KR": "스마트 파일명 확장자 확인",
     "$files": ["src/renderer/components/analysis/ExtensionReconciliationDialog.tsx(2274-2288)"],
-    "$id": 10231
+    "$id": 10231,
+    "$reviewed": {
+      "ar-EG": "89cac1c2",
+      "de-DE": "b78d363f",
+      "en-US": "8e93cc91",
+      "es-ES": "afffffd6",
+      "fr-FR": "ef7bd1de",
+      "ja-JP": "52c513f4",
+      "ko-KR": "67aa48e5",
+      "pt-PT": "70cdcd81",
+      "ru-RU": "a867ea3a"
+    }
   },
   "此操作仅会更新智能文件名，不会影响磁盘中的原始文件。": {
     "en-US": "This operation will only update the smart filename and will not affect the original file on the disk.",
@@ -1143,7 +2067,18 @@
     "fr-FR": "Cette opération ne mettra à jour que le nom de fichier intelligent, sans affecter le fichier original sur le disque.",
     "ko-KR": "이 작업은 스마트 파일명만 업데이트하며, 디스크의 원본 파일에는 영향을 주지 않습니다.",
     "$files": ["src/renderer/components/analysis/ExtensionReconciliationDialog.tsx(2348-2378)"],
-    "$id": 10232
+    "$id": 10232,
+    "$reviewed": {
+      "ar-EG": "8ef34d41",
+      "de-DE": "752d17d3",
+      "en-US": "5785adf2",
+      "es-ES": "d830e7b1",
+      "fr-FR": "11d1909a",
+      "ja-JP": "930e1181",
+      "ko-KR": "efe07bf1",
+      "pt-PT": "e78039d5",
+      "ru-RU": "0364da99"
+    }
   },
   "智能文件名": {
     "en-US": "Smart file names",
@@ -1156,12 +2091,23 @@
     "fr-FR": "Noms de fichiers intelligents",
     "ko-KR": "스마트 파일 이름",
     "$files": ["src/renderer/components/analysis/ExtensionReconciliationDialog.tsx(2673-2682)"],
-    "$id": 7682
+    "$id": 7682,
+    "$reviewed": {
+      "ar-EG": "ea83145e",
+      "de-DE": "cfdcbc5f",
+      "en-US": "371cb9c0",
+      "es-ES": "af001a9c",
+      "fr-FR": "a4a2c1ec",
+      "ja-JP": "8f03d317",
+      "ko-KR": "ae18cc1b",
+      "pt-PT": "e4c4c3f2",
+      "ru-RU": "0f761246"
+    }
   },
   "定位": {
     "en-US": "Locate",
     "es-ES": "Localización",
-    "ar-EG": "الت��ديد",
+    "ar-EG": "تحديد الموقع",
     "pt-PT": "Localização",
     "ru-RU": "Локация",
     "ja-JP": "位置",
@@ -1169,7 +2115,18 @@
     "fr-FR": "Positionner",
     "ko-KR": "위치",
     "$files": ["src/renderer/components/analysis/ExtensionReconciliationDialog.tsx(2733-2739)"],
-    "$id": 10235
+    "$id": 10235,
+    "$reviewed": {
+      "ar-EG": "a6373e7a",
+      "de-DE": "f06eb42b",
+      "en-US": "55a69078",
+      "es-ES": "b1448c47",
+      "fr-FR": "5e0b2eb1",
+      "ja-JP": "88c34452",
+      "ko-KR": "3d9d982d",
+      "pt-PT": "3ccce010",
+      "ru-RU": "11962118"
+    }
   },
   "扩展名确认": {
     "en-US": "Extension confirmation",
@@ -1182,7 +2139,18 @@
     "fr-FR": "Confirmation de l'extension",
     "ko-KR": "확장자 확인",
     "$files": ["src/renderer/components/analysis/ExtensionReconciliationDialog.tsx(2766-2775)"],
-    "$id": 10236
+    "$id": 10236,
+    "$reviewed": {
+      "ar-EG": "1124878d",
+      "de-DE": "fef216b7",
+      "en-US": "2aeeac76",
+      "es-ES": "0b367cfb",
+      "fr-FR": "f87aff31",
+      "ja-JP": "70e206b4",
+      "ko-KR": "d0705c29",
+      "pt-PT": "f87abba3",
+      "ru-RU": "cf6d180a"
+    }
   },
   "在文件夹中打开": {
     "en-US": "Open in folder",
@@ -1190,12 +2158,23 @@
     "ar-EG": "فتح في المجلد",
     "pt-PT": "Abrir na pasta",
     "ru-RU": "Открыть в папке",
-    "ja-JP": "フォル��で開く",
+    "ja-JP": "フォルダで開く",
     "de-DE": "Im Ordner öffnen",
     "fr-FR": "Ouvrir dans le dossier",
     "ko-KR": "폴더에서 열기",
     "$files": ["src/renderer/components/analysis/ExtensionReconciliationDialog.tsx(4755-4766)"],
-    "$id": 10237
+    "$id": 10237,
+    "$reviewed": {
+      "ar-EG": "704a5d4f",
+      "de-DE": "9d6a132e",
+      "en-US": "ed87e3cd",
+      "es-ES": "5491cf99",
+      "fr-FR": "db847e2c",
+      "ja-JP": "d1a7e8ee",
+      "ko-KR": "e9adc3be",
+      "pt-PT": "d6d6df25",
+      "ru-RU": "1e4eb610"
+    }
   },
   "不更名": {
     "en-US": "No rename",
@@ -1208,7 +2187,18 @@
     "fr-FR": "Ne pas renommer",
     "ko-KR": "이름 변경 안 함",
     "$files": ["src/renderer/components/analysis/ExtensionReconciliationDialog.tsx(5651-5658)"],
-    "$id": 10238
+    "$id": 10238,
+    "$reviewed": {
+      "ar-EG": "cbf0cbd6",
+      "de-DE": "7cdb29dd",
+      "en-US": "c79c9d3e",
+      "es-ES": "5cd631d7",
+      "fr-FR": "d485c906",
+      "ja-JP": "ba04db8c",
+      "ko-KR": "df932d8d",
+      "pt-PT": "bfd9913d",
+      "ru-RU": "6a88c820"
+    }
   },
   "确认": {
     "en-US": "Confirm",
@@ -1221,7 +2211,18 @@
     "fr-FR": "Confirmer",
     "ko-KR": "확인하다",
     "$files": ["src/renderer/components/analysis/ExtensionReconciliationDialog.tsx(7346-7352)"],
-    "$id": 10240
+    "$id": 10240,
+    "$reviewed": {
+      "ar-EG": "656f166e",
+      "de-DE": "2019ffd2",
+      "en-US": "04a21221",
+      "es-ES": "81b4b67f",
+      "fr-FR": "80a664c8",
+      "ja-JP": "b0f017d7",
+      "ko-KR": "88aaee9d",
+      "pt-PT": "81b4b67f",
+      "ru-RU": "96bdcede"
+    }
   },
   "拖拽改变分栏高度": {
     "en-US": "Drag to change column height",
@@ -1234,6 +2235,17 @@
     "fr-FR": "Glisser pour modifier la hauteur des panneaux",
     "ko-KR": "컬럼 높이 드래그로 조정",
     "$files": ["src/renderer/components/analysis/QueueSplitPanel.tsx(2200-2212)"],
-    "$id": 8148
+    "$id": 8148,
+    "$reviewed": {
+      "ar-EG": "a938615c",
+      "de-DE": "39c301cb",
+      "en-US": "060d38e1",
+      "es-ES": "57466cb7",
+      "fr-FR": "2fc4f1e7",
+      "ja-JP": "a8d184cc",
+      "ko-KR": "9c809d55",
+      "pt-PT": "5a1844c5",
+      "ru-RU": "a6209182"
+    }
   }
 }
