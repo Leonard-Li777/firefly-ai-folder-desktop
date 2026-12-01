@@ -9,13 +9,22 @@
     "de-DE": "Ausnahme bei der Dateiintegrität der AI-Engine",
     "fr-FR": "Exception d'intégrité des fichiers du moteur AI",
     "ko-KR": "AI 엔진 파일 무결성 예외",
-    "$files": [
-      "src/electron/runtime-services/llama/deployment-integrity-verifier.ts(6600-6616)"
-    ],
-    "$id": 4714
+    "$files": ["src/electron/runtime-services/llama/deployment-integrity-verifier.ts(6600-6616)"],
+    "$id": 4714,
+    "$reviewed": {
+      "ar-EG": "a49c9d37",
+      "de-DE": "c2888020",
+      "en-US": "4435a323",
+      "es-ES": "a7885a6d",
+      "fr-FR": "4d9337de",
+      "ja-JP": "cfac4d69",
+      "ko-KR": "fa6b5641",
+      "pt-PT": "54235702",
+      "ru-RU": "33402116"
+    }
   },
   "AI文件不完整，可能无法正常运行。": {
-    "en-US": "The AI ​​file is incomplete and may not function properly.",
+    "en-US": "The AI file is incomplete and may not function properly.",
     "es-ES": "El archivo AI está incompleto y es posible que no funcione correctamente.",
     "ar-EG": "ملف AI غير مكتمل وقد لا يعمل بشكل صحيح.",
     "pt-PT": "O arquivo AI está incompleto e pode não funcionar corretamente.",
@@ -24,13 +33,22 @@
     "de-DE": "Die AI-Datei ist unvollständig und funktioniert möglicherweise nicht ordnungsgemäß.",
     "fr-FR": "Le fichier AI est incomplet et risque de ne pas fonctionner correctement.",
     "ko-KR": "AI 파일이 불완전하여 제대로 작동하지 않을 수 있습니다.",
-    "$files": [
-      "src/electron/runtime-services/llama/deployment-integrity-verifier.ts(6636-6657)"
-    ],
-    "$id": 4715
+    "$files": ["src/electron/runtime-services/llama/deployment-integrity-verifier.ts(6636-6657)"],
+    "$id": 4715,
+    "$reviewed": {
+      "ar-EG": "27ec44ed",
+      "de-DE": "5718e189",
+      "en-US": "241d9644",
+      "es-ES": "744c65a7",
+      "fr-FR": "3cb217b7",
+      "ja-JP": "502cbb39",
+      "ko-KR": "d9d39176",
+      "pt-PT": "158effa7",
+      "ru-RU": "8b1cb6ff"
+    }
   },
   "安装过程可能出错，缺失必要文件，可能造成 AI 服务崩溃或降级运行。": {
-    "en-US": "There may be errors during the installation process and necessary files are missing, which may cause the AI ​​service to crash or degrade.",
+    "en-US": "There may be errors during the installation process and necessary files are missing, which may cause the AI service to crash or degrade.",
     "es-ES": "Puede haber errores durante el proceso de instalación y faltar archivos necesarios, lo que puede provocar que el servicio de IA falle o se degrade.",
     "ar-EG": "قد تكون هناك أخطاء أثناء عملية التثبيت وتكون الملفات الضرورية مفقودة، مما قد يتسبب في تعطل خدمة الذكاء الاصطناعي أو تدهورها.",
     "pt-PT": "Pode haver erros durante o processo de instalação e faltam arquivos necessários, o que pode causar falha ou degradação do serviço de IA.",
@@ -39,10 +57,19 @@
     "de-DE": "Während des Installationsvorgangs können Fehler auftreten und erforderliche Dateien fehlen, was zum Absturz oder zur Verschlechterung des KI-Dienstes führen kann.",
     "fr-FR": "Il peut y avoir des erreurs pendant le processus d'installation et les fichiers nécessaires sont manquants, ce qui peut provoquer le blocage ou la dégradation du service AI.",
     "ko-KR": "설치 과정에서 오류가 발생할 수 있고, 필요한 파일이 누락되어 AI 서비스가 다운되거나 저하될 수 있습니다.",
-    "$files": [
-      "src/electron/runtime-services/llama/deployment-integrity-verifier.ts(6699-6737)"
-    ],
-    "$id": 4716
+    "$files": ["src/electron/runtime-services/llama/deployment-integrity-verifier.ts(6699-6737)"],
+    "$id": 4716,
+    "$reviewed": {
+      "ar-EG": "a1295246",
+      "de-DE": "189b1e3e",
+      "en-US": "29225361",
+      "es-ES": "d92b9dd7",
+      "fr-FR": "264f3c3a",
+      "ja-JP": "77d59572",
+      "ko-KR": "7541254f",
+      "pt-PT": "0e4c69ad",
+      "ru-RU": "d472c899"
+    }
   },
   "建议：": {
     "en-US": "Suggestion:",
@@ -54,10 +81,19 @@
     "de-DE": "Anregung:",
     "fr-FR": "Suggestion:",
     "ko-KR": "제안:",
-    "$files": [
-      "src/electron/runtime-services/llama/deployment-integrity-verifier.ts(6770-6777)"
-    ],
-    "$id": 4717
+    "$files": ["src/electron/runtime-services/llama/deployment-integrity-verifier.ts(6770-6777)"],
+    "$id": 4717,
+    "$reviewed": {
+      "ar-EG": "818597e9",
+      "de-DE": "84ccea69",
+      "en-US": "a007b4d3",
+      "es-ES": "8b713ced",
+      "fr-FR": "a007b4d3",
+      "ja-JP": "364ecf25",
+      "ko-KR": "51666560",
+      "pt-PT": "829dd14c",
+      "ru-RU": "44afb2c9"
+    }
   },
   "确认安装目录是否有写入权限": {
     "en-US": "Confirm whether the installation directory has write permissions",
@@ -69,10 +105,19 @@
     "de-DE": "Bestätigen Sie, ob das Installationsverzeichnis über Schreibrechte verfügt",
     "fr-FR": "Confirmez si le répertoire d'installation dispose d'autorisations d'écriture",
     "ko-KR": "설치 디렉터리에 쓰기 권한이 있는지 확인",
-    "$files": [
-      "src/electron/runtime-services/llama/deployment-integrity-verifier.ts(6814-6831)"
-    ],
-    "$id": 4719
+    "$files": ["src/electron/runtime-services/llama/deployment-integrity-verifier.ts(6814-6831)"],
+    "$id": 4719,
+    "$reviewed": {
+      "ar-EG": "cccdb27c",
+      "de-DE": "57884f8e",
+      "en-US": "3acd0f43",
+      "es-ES": "6a907b1f",
+      "fr-FR": "3b0553c9",
+      "ja-JP": "7b7285b7",
+      "ko-KR": "b45d5d23",
+      "pt-PT": "b2249f02",
+      "ru-RU": "3297629d"
+    }
   },
   "如果问题持续，请卸载后重新安装应用": {
     "en-US": "If the problem persists, please uninstall and reinstall the app",
@@ -84,65 +129,101 @@
     "de-DE": "Wenn das Problem weiterhin besteht, deinstallieren Sie bitte die App und installieren Sie sie erneut",
     "fr-FR": "Si le problème persiste, veuillez désinstaller et réinstaller l'application",
     "ko-KR": "문제가 지속되면 앱을 제거했다가 다시 설치하세요.",
-    "$files": [
-      "src/electron/runtime-services/llama/deployment-integrity-verifier.ts(6855-6876)"
-    ],
-    "$id": 4720
+    "$files": ["src/electron/runtime-services/llama/deployment-integrity-verifier.ts(6855-6876)"],
+    "$id": 4720,
+    "$reviewed": {
+      "ar-EG": "3cea667e",
+      "de-DE": "caac2ccd",
+      "en-US": "f9bcc8c8",
+      "es-ES": "10bafba4",
+      "fr-FR": "b7b706da",
+      "ja-JP": "83c83a7e",
+      "ko-KR": "c6842c97",
+      "pt-PT": "b4b79dcc",
+      "ru-RU": "848f2aa0"
+    }
   },
   "知道了": {
-    "en-US": "Knew",
-    "es-ES": "Sabía",
-    "ar-EG": "عرف",
-    "pt-PT": "Sabia",
-    "ru-RU": "знал",
-    "ja-JP": "知っていた",
-    "de-DE": "Wusste",
-    "fr-FR": "Savait",
-    "ko-KR": "알고 있었다",
-    "$files": [
-      "src/electron/runtime-services/llama/deployment-integrity-verifier.ts(6899-6906)"
-    ],
-    "$id": 4721
+    "en-US": "Got it",
+    "es-ES": "Entendido",
+    "ar-EG": "فهمت",
+    "pt-PT": "Entendido",
+    "ru-RU": "Понятно",
+    "ja-JP": "了解",
+    "de-DE": "Verstanden",
+    "fr-FR": "Compris",
+    "ko-KR": "확인",
+    "$files": ["src/electron/runtime-services/llama/deployment-integrity-verifier.ts(6899-6906)"],
+    "$id": 4721,
+    "$reviewed": {
+      "ar-EG": "659d0fe5",
+      "de-DE": "5e8d360b",
+      "en-US": "5b8027fa",
+      "es-ES": "ee24e6fe",
+      "fr-FR": "2cf4d865",
+      "ja-JP": "dcd61f0c",
+      "ko-KR": "468266d6",
+      "pt-PT": "ee24e6fe",
+      "ru-RU": "f127f2a1"
+    }
   },
   "删除模型失败: {error}": {
     "en-US": "Failed to delete model: {error}",
-    "es-ES": "Error al eliminar el modelo: {error}\r",
-    "ar-EG": "فشل حذف النموذج: {error}\r",
+    "es-ES": "Error al eliminar el modelo: {error}",
+    "ar-EG": "فشل حذف النموذج: {error}",
     "pt-PT": "Falha ao eliminar o modelo: {error}",
     "ru-RU": "Не удалось удалить модель: {error}",
-    "ja-JP": "モデルの削除に失敗しました: {error}\r",
+    "ja-JP": "モデルの削除に失敗しました: {error}",
     "de-DE": "Modell konnte nicht gelöscht werden: {error}",
-    "fr-FR": "Échec de la suppression du modèle : {error}\r",
+    "fr-FR": "Échec de la suppression du modèle : {error}",
     "ko-KR": "모델 삭제 실패: {error}",
-    "$files": [
-      "src/electron/runtime-services/llama/llama-model-manager.ts(15720-15739)"
-    ],
-    "$id": 5913
+    "$files": ["src/electron/runtime-services/llama/llama-model-manager.ts(15720-15739)"],
+    "$id": 5913,
+    "$reviewed": {
+      "ar-EG": "4f28d6b5",
+      "de-DE": "6982dcb3",
+      "en-US": "192079bb",
+      "es-ES": "ab55bc75",
+      "fr-FR": "baddbe5a",
+      "ja-JP": "8cdd85c9",
+      "ko-KR": "f083a5e5",
+      "pt-PT": "2af971a2",
+      "ru-RU": "70713d11"
+    }
   },
   "模型尚未下载完成，无法设置为当前模型": {
     "en-US": "The model has not finished downloading and cannot be set as the current model",
     "es-ES": "El modelo aún no ha terminado de descargarse, no se puede establecer como modelo actual",
     "ar-EG": "لم يتم تنزيل النموذج ولا يمكن تعيينه كنموذج حالي.",
     "pt-PT": "O modelo não foi baixado e não pode ser definido como o modelo atual.",
-    "ru-RU": "Модель не загружена и не может быть установлена ​​в качестве текущей модели.",
+    "ru-RU": "Модель не загружена и не может быть установлена в качестве текущей модели.",
     "ja-JP": "モデルはダウンロードされていないため、現在のモデルとして設定できません。",
     "de-DE": "Das Modell wurde nicht heruntergeladen und kann nicht als aktuelles Modell festgelegt werden.",
     "fr-FR": "Le modèle n'a pas fini d'être téléchargé, impossible de le définir comme modèle actuel",
     "ko-KR": "모델이 아직 다운로드되지 않았습니다. 현재 모델로 설정할 수 없습니다",
-    "$files": [
-      "src/electron/runtime-services/llama/llama-model-manager.ts(18256-18278)"
-    ],
-    "$id": 4281
+    "$files": ["src/electron/runtime-services/llama/llama-model-manager.ts(18256-18278)"],
+    "$id": 4281,
+    "$reviewed": {
+      "ar-EG": "5d9e464f",
+      "de-DE": "0c05e537",
+      "en-US": "ec0e9d64",
+      "es-ES": "1e9ff455",
+      "fr-FR": "bed98c3c",
+      "ja-JP": "26e323e8",
+      "ko-KR": "dc7742d0",
+      "pt-PT": "6c8b56da",
+      "ru-RU": "95cf6e50"
+    }
   },
   "未选择模型": {
     "en-US": "No model selected",
     "es-ES": "No se ha seleccionado modelo",
-    "ar-EG": "لم يتم اختيار نموذج\r",
-    "pt-PT": "Nenhum modelo selecionado\r",
-    "ru-RU": "Модель не выбрана\r",
+    "ar-EG": "لم يتم اختيار نموذج",
+    "pt-PT": "Nenhum modelo selecionado",
+    "ru-RU": "Модель не выбрана",
     "ja-JP": "モデルが選択されていません",
     "de-DE": "Kein Modell ausgewählt",
-    "fr-FR": "Aucun modèle sélectionné\r",
+    "fr-FR": "Aucun modèle sélectionné",
     "ko-KR": "모델이 선택되지 않았습니다.",
     "$files": [
       "src/electron/runtime-services/llama/model-status-service.ts(4316-4325)",
@@ -150,53 +231,93 @@
       "src/electron/runtime-services/llama/model-status-service.ts(6237-6246)",
       "src/electron/runtime-services/llama/model-status-service.ts(9272-9281)"
     ],
-    "$id": 5940
+    "$id": 5940,
+    "$reviewed": {
+      "ar-EG": "6c190fdb",
+      "de-DE": "739f3f2e",
+      "en-US": "5a32929d",
+      "es-ES": "deede231",
+      "fr-FR": "22b4b3b8",
+      "ja-JP": "da9ff02f",
+      "ko-KR": "1bcbeb6d",
+      "pt-PT": "b880e641",
+      "ru-RU": "3a8d8f5e"
+    }
   },
   "请先选择一个AI模型": {
     "en-US": "Please select an AI model first",
     "es-ES": "Por favor, seleccione primero un modelo de IA",
-    "ar-EG": "يرجى اختيار نموذج ذكاء اصطناعي أولاً\r",
-    "pt-PT": "Por favor, selecione primeiro um modelo de IA\r",
-    "ru-RU": "Пожалуйста, выберите модель ИИ\r",
+    "ar-EG": "يرجى اختيار نموذج ذكاء اصطناعي أولاً",
+    "pt-PT": "Por favor, selecione primeiro um modelo de IA",
+    "ru-RU": "Пожалуйста, выберите модель ИИ",
     "ja-JP": "まずAIモデルを選択してください",
     "de-DE": "Bitte wählen Sie zunächst ein KI-Modell aus",
-    "fr-FR": "Veuillez d'abord sélectionner un modèle d'IA\r",
+    "fr-FR": "Veuillez d'abord sélectionner un modèle d'IA",
     "ko-KR": "AI 모델을 선택해 주세요.",
     "$files": [
       "src/electron/runtime-services/llama/model-status-service.ts(4357-4371)",
       "src/electron/runtime-services/llama/model-status-service.ts(6276-6290)"
     ],
-    "$id": 5941
+    "$id": 5941,
+    "$reviewed": {
+      "ar-EG": "907b4a27",
+      "de-DE": "d1700aa0",
+      "en-US": "37013f33",
+      "es-ES": "99a70c59",
+      "fr-FR": "ec9d72b7",
+      "ja-JP": "7ea8f84c",
+      "ko-KR": "6b0f9ddb",
+      "pt-PT": "b7c442a2",
+      "ru-RU": "b607a5af"
+    }
   },
   "当前模型不支持 .{fileExtension} 文件": {
     "en-US": "Current model does not support .{fileExtension} files",
     "es-ES": "El modelo actual no admite archivos .{fileExtension}",
-    "ar-EG": "النموذج الحالي لا يدعم ملفات .{fileExtension}\r",
-    "pt-PT": "O modelo atual não suporta ficheiros .{fileExtension}\r",
-    "ru-RU": "Текущая модель не поддерживает файлы .{fileExtension}\r",
+    "ar-EG": "النموذج الحالي لا يدعم ملفات .{fileExtension}",
+    "pt-PT": "O modelo atual não suporta ficheiros .{fileExtension}",
+    "ru-RU": "Текущая модель не поддерживает файлы .{fileExtension}",
     "ja-JP": "現在のモデルは.{fileExtension}ファイルをサポートしていません",
     "de-DE": "Das aktuelle Modell unterstützt keine .{fileExtension}-Dateien",
-    "fr-FR": "Le modèle actuel ne prend pas en charge les fichiers .{fileExtension}\r",
+    "fr-FR": "Le modèle actuel ne prend pas en charge les fichiers .{fileExtension}",
     "ko-KR": "현재 모델은 .{fileExtension} 파일을 지원하지 않습니다.",
-    "$files": [
-      "src/electron/runtime-services/llama/model-status-service.ts(4780-4811)"
-    ],
-    "$id": 5942
+    "$files": ["src/electron/runtime-services/llama/model-status-service.ts(4780-4811)"],
+    "$id": 5942,
+    "$reviewed": {
+      "ar-EG": "617100b0",
+      "de-DE": "e6282d8d",
+      "en-US": "e2784748",
+      "es-ES": "9c0eb6d6",
+      "fr-FR": "95741913",
+      "ja-JP": "5f3f1136",
+      "ko-KR": "6805d62c",
+      "pt-PT": "e10621ac",
+      "ru-RU": "044ea0ae"
+    }
   },
   "请选择支持此文件类型的模型": {
     "en-US": "Please select a model that supports this file type",
     "es-ES": "Por favor, seleccione un modelo que admita este tipo de archivo",
-    "ar-EG": "يرجى اختيار نموذج يدعم نوع الملف هذا\r",
-    "pt-PT": "Por favor, selecione um modelo que suporte este tipo de ficheiro\r",
-    "ru-RU": "Пожалуйста, выберите модель, поддерживающую этот тип файлов\r",
+    "ar-EG": "يرجى اختيار نموذج يدعم نوع الملف هذا",
+    "pt-PT": "Por favor, selecione um modelo que suporte este tipo de ficheiro",
+    "ru-RU": "Пожалуйста, выберите модель, поддерживающую этот тип файлов",
     "ja-JP": "このファイル形式をサポートするモデルを選択してください",
     "de-DE": "Bitte wählen Sie ein Modell aus, das diesen Dateityp unterstützt",
-    "fr-FR": "Veuillez sélectionner un modèle prenant en charge ce type de fichier\r",
+    "fr-FR": "Veuillez sélectionner un modèle prenant en charge ce type de fichier",
     "ko-KR": "해당 파일 형식을 지원하는 모델을 선택해주세요.",
-    "$files": [
-      "src/electron/runtime-services/llama/model-status-service.ts(4860-4877)"
-    ],
-    "$id": 5943
+    "$files": ["src/electron/runtime-services/llama/model-status-service.ts(4860-4877)"],
+    "$id": 5943,
+    "$reviewed": {
+      "ar-EG": "5dcac911",
+      "de-DE": "bdf321af",
+      "en-US": "335da960",
+      "es-ES": "6f6dfad8",
+      "fr-FR": "38d02ef9",
+      "ja-JP": "0841e001",
+      "ko-KR": "5191ad0e",
+      "pt-PT": "2971c389",
+      "ru-RU": "7182dcfb"
+    }
   },
   "当前模型对 .{fileExtension} 文件的支持有限": {
     "en-US": "Current model has limited support for .{fileExtension} files",
@@ -208,25 +329,43 @@
     "de-DE": "Das aktuelle Modell unterstützt .{fileExtension}-Dateien nur eingeschränkt",
     "fr-FR": "Le modèle actuel a une prise en charge limitée des fichiers .{fileExtension}",
     "ko-KR": "현재 모델은 .{fileExtension} 파일에 대한 지원이 제한적입니다.",
-    "$files": [
-      "src/electron/runtime-services/llama/model-status-service.ts(5040-5074)"
-    ],
-    "$id": 5944
+    "$files": ["src/electron/runtime-services/llama/model-status-service.ts(5040-5074)"],
+    "$id": 5944,
+    "$reviewed": {
+      "ar-EG": "3c568a85",
+      "de-DE": "a89ee7cf",
+      "en-US": "5e39b805",
+      "es-ES": "5729b2f5",
+      "fr-FR": "94ef75d9",
+      "ja-JP": "beb17742",
+      "ko-KR": "4a6d6436",
+      "pt-PT": "6c75a564",
+      "ru-RU": "1336b7fa"
+    }
   },
   "建议使用更适合的模型以获得更好效果": {
     "en-US": "It is recommended to use a more suitable model for better results",
     "es-ES": "Se sugiere utilizar un modelo más adecuado para obtener mejores resultados",
-    "ar-EG": "يُuggested استخدام نموذج أكثر ملاءمة للحصول على نتائج أفضل",
+    "ar-EG": "يُقترح استخدام نموذج أكثر ملاءمة للحصول على نتائج أفضل",
     "pt-PT": "Sugere-se a utilização de um modelo mais adequado para obter melhores resultados",
     "ru-RU": "Рекомендуется использовать более подходящую модель для достижения лучшего результата",
-    "ja-JP": "より適したモデルを使用することを推奨します\r",
+    "ja-JP": "より適したモデルを使用することを推奨します",
     "de-DE": "Es wird empfohlen, ein geeigneteres Modell zu verwenden, um bessere Ergebnisse zu erzielen",
     "fr-FR": "Il est recommandé d'utiliser un modèle plus approprié pour de meilleurs résultats",
     "ko-KR": "더 나은 결과를 위해 더 적합한 모델을 사용하시기 바랍니다",
-    "$files": [
-      "src/electron/runtime-services/llama/model-status-service.ts(5123-5144)"
-    ],
-    "$id": 5945
+    "$files": ["src/electron/runtime-services/llama/model-status-service.ts(5123-5144)"],
+    "$id": 5945,
+    "$reviewed": {
+      "ar-EG": "f248e497",
+      "de-DE": "868d5379",
+      "en-US": "16a25c14",
+      "es-ES": "ab539a53",
+      "fr-FR": "349b1033",
+      "ja-JP": "b00b6354",
+      "ko-KR": "4f0e699b",
+      "pt-PT": "567fa9a5",
+      "ru-RU": "02220a1d"
+    }
   },
   "处理成功率可能较低": {
     "en-US": "Processing success rate may be low",
@@ -234,29 +373,47 @@
     "ar-EG": "نسبة نجاح المعالجة قد تكون منخفضة",
     "pt-PT": "A taxa de sucesso no processamento pode ser inferior",
     "ru-RU": "Возможно, низкий уровень успеха обработки",
-    "ja-JP": "処理成功率が低くなる可能性があります\r",
+    "ja-JP": "処理成功率が低くなる可能性があります",
     "de-DE": "Die Verarbeitungserfolgsrate könnte niedrig sein",
     "fr-FR": "Le taux de réussite du traitement pourrait être faible",
     "ko-KR": "처리 성공률이 낮을 수 있습니다",
-    "$files": [
-      "src/electron/runtime-services/llama/model-status-service.ts(5347-5360)"
-    ],
-    "$id": 5946
+    "$files": ["src/electron/runtime-services/llama/model-status-service.ts(5347-5360)"],
+    "$id": 5946,
+    "$reviewed": {
+      "ar-EG": "d2c0dcef",
+      "de-DE": "83191fad",
+      "en-US": "ffab4b8e",
+      "es-ES": "8424b8f6",
+      "fr-FR": "2f873f70",
+      "ja-JP": "4cba3842",
+      "ko-KR": "024ee837",
+      "pt-PT": "0bcd3c24",
+      "ru-RU": "6f60eb65"
+    }
   },
   "建议使用更高质量的模型": {
     "en-US": "It is recommended to use a higher quality model",
     "es-ES": "Se recomienda utilizar un modelo de mayor calidad",
-    "ar-EG": "يُuggested استخدام نموذج عالي الجودة أكثر",
+    "ar-EG": "يُقترح استخدام نموذج ذي جودة أعلى",
     "pt-PT": "Sugere-se a utilização de um modelo de maior qualidade",
     "ru-RU": "Рекомендуется использовать модель более высокого качества",
-    "ja-JP": "高品質なモデルの使用を推奨します\r",
+    "ja-JP": "高品質なモデルの使用を推奨します",
     "de-DE": "Es wird empfohlen, ein Modell mit höherer Qualität zu verwenden",
     "fr-FR": "Il est recommandé d'utiliser un modèle de meilleure qualité",
     "ko-KR": "더 높은 품질의 모델을 사용하시기 바랍니다",
-    "$files": [
-      "src/electron/runtime-services/llama/model-status-service.ts(5390-5405)"
-    ],
-    "$id": 5947
+    "$files": ["src/electron/runtime-services/llama/model-status-service.ts(5390-5405)"],
+    "$id": 5947,
+    "$reviewed": {
+      "ar-EG": "2e4a5533",
+      "de-DE": "e239a542",
+      "en-US": "2d1e32a7",
+      "es-ES": "d4258bba",
+      "fr-FR": "6aebbfaf",
+      "ja-JP": "948c2164",
+      "ko-KR": "1cd0a669",
+      "pt-PT": "be6d4cd6",
+      "ru-RU": "83a8532b"
+    }
   },
   "检查兼容性时出错：{error}": {
     "en-US": "Error occurred while checking compatibility: {error}",
@@ -264,14 +421,23 @@
     "ar-EG": "حدث خطأ أثناء التحقق من التوافق: {error}",
     "pt-PT": "Ocorreu um erro ao verificar a compatibilidade: {error}",
     "ru-RU": "Ошибка при проверке совместимости: {error}",
-    "ja-JP": "互換性の確認中にエラーが発生しました：{error}\r",
+    "ja-JP": "互換性の確認中にエラーが発生しました：{error}",
     "de-DE": "Fehler beim Prüfen der Kompatibilität: {error}",
     "fr-FR": "Une erreur s'est produite lors de la vérification de la compatibilité : {error}",
     "ko-KR": "호환성 확인 중 오류 발생: {error}",
-    "$files": [
-      "src/electron/runtime-services/llama/model-status-service.ts(5733-5753)"
-    ],
-    "$id": 5948
+    "$files": ["src/electron/runtime-services/llama/model-status-service.ts(5733-5753)"],
+    "$id": 5948,
+    "$reviewed": {
+      "ar-EG": "694a22b9",
+      "de-DE": "0dd7e056",
+      "en-US": "d26d7b97",
+      "es-ES": "6b83236c",
+      "fr-FR": "766a3149",
+      "ja-JP": "807ed59f",
+      "ko-KR": "a57fbeca",
+      "pt-PT": "bc647061",
+      "ru-RU": "9c3c6b0b"
+    }
   },
   "请检查模型配置": {
     "en-US": "Please check model configuration",
@@ -279,7 +445,7 @@
     "ar-EG": "يرجى التحقق من إعدادات النموذج",
     "pt-PT": "Verifique a configuração do modelo",
     "ru-RU": "Проверьте конфигурацию модели",
-    "ja-JP": "モデルの設定を確認してください\r",
+    "ja-JP": "モデルの設定を確認してください",
     "de-DE": "Bitte überprüfen Sie die Modellkonfiguration",
     "fr-FR": "Veuillez vérifier la configuration du modèle",
     "ko-KR": "모델 구성 확인하십시오",
@@ -287,7 +453,18 @@
       "src/electron/runtime-services/llama/model-status-service.ts(5878-5889)",
       "src/electron/runtime-services/llama/model-status-service.ts(7704-7715)"
     ],
-    "$id": 5949
+    "$id": 5949,
+    "$reviewed": {
+      "ar-EG": "ecb14e07",
+      "de-DE": "a4ab82f3",
+      "en-US": "2a7d2285",
+      "es-ES": "0c12a97a",
+      "fr-FR": "af9f2e3b",
+      "ja-JP": "b685e92b",
+      "ko-KR": "4c779f69",
+      "pt-PT": "063f2f72",
+      "ru-RU": "11e1cc00"
+    }
   },
   "检查失败": {
     "en-US": "Check failed",
@@ -295,29 +472,47 @@
     "ar-EG": "فشل التحقق",
     "pt-PT": "A verificação falhou",
     "ru-RU": "Проверка не удалась",
-    "ja-JP": "確認に失敗しました\r",
+    "ja-JP": "確認に失敗しました",
     "de-DE": "Prüfung fehlgeschlagen",
     "fr-FR": "La vérification a échoué",
     "ko-KR": "확인 실패",
-    "$files": [
-      "src/electron/runtime-services/llama/model-status-service.ts(5936-5944)"
-    ],
-    "$id": 5950
+    "$files": ["src/electron/runtime-services/llama/model-status-service.ts(5936-5944)"],
+    "$id": 5950,
+    "$reviewed": {
+      "ar-EG": "672b8fe1",
+      "de-DE": "c1fb38a3",
+      "en-US": "0ddb8408",
+      "es-ES": "1e53af89",
+      "fr-FR": "45719b28",
+      "ja-JP": "5a24fede",
+      "ko-KR": "ae6c001b",
+      "pt-PT": "88619ca4",
+      "ru-RU": "f6bb496b"
+    }
   },
   "建议使用高性能GPU以获得最佳体验": {
     "en-US": "It is recommended to use a high-performance GPU for the best experience",
     "es-ES": "Se recomienda utilizar una GPU de alto rendimiento para obtener la mejor experiencia",
-    "ar-EG": "يُuggested استخدام وحدة معالجة رسومية عالية الأداء للحصول على تجربة مثالية",
+    "ar-EG": "يُقترح استخدام وحدة معالجة رسومية عالية الأداء للحصول على أفضل تجربة",
     "pt-PT": "Sugere-se a utilização de uma GPU de alto desempenho para uma experiência ideal",
     "ru-RU": "Рекомендуется использовать GPU высокой производительности для наилучшего качества",
-    "ja-JP": "最高の体験を得るために高性能GPUの使用を推奨します\r",
+    "ja-JP": "最高の体験を得るために高性能GPUの使用を推奨します",
     "de-DE": "Es wird empfohlen, eine leistungsstarke GPU zu verwenden, um das beste Erlebnis zu gewährleisten",
     "fr-FR": "Il est recommandé d'utiliser un GPU haute performance pour une meilleure expérience",
     "ko-KR": "최상의 경험을 위해 고성능 GPU 사용을 권장합니다",
-    "$files": [
-      "src/electron/runtime-services/llama/model-status-service.ts(7052-7073)"
-    ],
-    "$id": 5951
+    "$files": ["src/electron/runtime-services/llama/model-status-service.ts(7052-7073)"],
+    "$id": 5951,
+    "$reviewed": {
+      "ar-EG": "cef8cc65",
+      "de-DE": "0465c4d6",
+      "en-US": "abf15f90",
+      "es-ES": "390ea8de",
+      "fr-FR": "13872c80",
+      "ja-JP": "ec46b793",
+      "ko-KR": "21500192",
+      "pt-PT": "753a2b6a",
+      "ru-RU": "856ad0ab"
+    }
   },
   "处理大文件时请耐心等待": {
     "en-US": "Please be patient when processing large files",
@@ -325,14 +520,23 @@
     "ar-EG": "يرجى التحلي بالصبر أثناء معالجة الملفات الكبيرة",
     "pt-PT": "Por favor, aguarde pacientemente ao processar ficheiros grandes",
     "ru-RU": "Подождите терпеливо при обработке больших файлов",
-    "ja-JP": "大ファイルを処理する際はしばらくお待ちください\r",
+    "ja-JP": "大ファイルを処理する際はしばらくお待ちください",
     "de-DE": "Bitte haben Sie Geduld beim Verarbeiten großer Dateien",
     "fr-FR": "Veuillez patienter lors du traitement de fichiers volumineux",
     "ko-KR": "대용량 파일 처리 시 기다려 주십시오",
-    "$files": [
-      "src/electron/runtime-services/llama/model-status-service.ts(7168-7183)"
-    ],
-    "$id": 5952
+    "$files": ["src/electron/runtime-services/llama/model-status-service.ts(7168-7183)"],
+    "$id": 5952,
+    "$reviewed": {
+      "ar-EG": "4434cb25",
+      "de-DE": "51660ff8",
+      "en-US": "ed08e6f9",
+      "es-ES": "9430dd77",
+      "fr-FR": "6353edf9",
+      "ja-JP": "9ae0b9f9",
+      "ko-KR": "47aa8cb1",
+      "pt-PT": "ed00c281",
+      "ru-RU": "fb18bb0d"
+    }
   },
   "当前模型仅支持文本，考虑使用多模态模型获得更多功能": {
     "en-US": "The current model only supports text; consider using a multimodal model for more features",
@@ -340,14 +544,23 @@
     "ar-EG": "النموذج الحالي يدعم النص فقط، فكر في استخدام نموذج متعدد الوسائط للحصول على مزيد من المزايا",
     "pt-PT": "O modelo atual apenas suporta texto; considere utilizar um modelo multimodal para obter mais funcionalidades",
     "ru-RU": "Текущая модель поддерживает только текст, для получения более широких возможностей рекомендуется использовать многомодальную модель",
-    "ja-JP": "現在のモデルはテキストのみ対応しており、多機能化にはマルチモーダルモデルの使用を検討してください\r",
+    "ja-JP": "現在のモデルはテキストのみ対応しており、多機能化にはマルチモーダルモデルの使用を検討してください",
     "de-DE": "Das aktuelle Modell unterstützt nur Text. Erwägen Sie die Verwendung eines multimodalen Modells, um weitere Funktionen zu erhalten",
     "fr-FR": "Le modèle actuel ne prend en charge que le texte, envisagez d'utiliser un modèle multimodal pour bénéficier de plus de fonctionnalités",
     "ko-KR": "현재 모델은 텍스트만 지원하며, 더 많은 기능을 위해서는 멀티모달 모델 사용을 고려하십시오",
-    "$files": [
-      "src/electron/runtime-services/llama/model-status-service.ts(7294-7323)"
-    ],
-    "$id": 5953
+    "$files": ["src/electron/runtime-services/llama/model-status-service.ts(7294-7323)"],
+    "$id": 5953,
+    "$reviewed": {
+      "ar-EG": "0d929b68",
+      "de-DE": "072a6650",
+      "en-US": "7106b682",
+      "es-ES": "24a941d8",
+      "fr-FR": "a5b27811",
+      "ja-JP": "d28190a4",
+      "ko-KR": "578719ff",
+      "pt-PT": "c1db28b6",
+      "ru-RU": "54ab1cc8"
+    }
   },
   "获取能力信息失败：{error}": {
     "en-US": "Failed to obtain capability information: {error}",
@@ -355,14 +568,23 @@
     "ar-EG": "فشل في الحصول على معلومات القدرة: {error}",
     "pt-PT": "Falha ao obter informações de capacidade: {error}",
     "ru-RU": "Ошибка получения информации о возможностях: {error}",
-    "ja-JP": "機能情報の取得に失敗しました：{error}\r",
+    "ja-JP": "機能情報の取得に失敗しました：{error}",
     "de-DE": "Fehler beim Abrufen der Fähigkeitsinformationen: {error}",
     "fr-FR": "Échec de l'obtention des informations sur les capacités : {error}",
     "ko-KR": "기능 정보 가져오기 실패: {error}",
-    "$files": [
-      "src/electron/runtime-services/llama/model-status-service.ts(7629-7649)"
-    ],
-    "$id": 5954
+    "$files": ["src/electron/runtime-services/llama/model-status-service.ts(7629-7649)"],
+    "$id": 5954,
+    "$reviewed": {
+      "ar-EG": "abb7e406",
+      "de-DE": "26d7de1f",
+      "en-US": "348953fd",
+      "es-ES": "a54f64be",
+      "fr-FR": "9efe1fbe",
+      "ja-JP": "00fa4335",
+      "ko-KR": "cc367f28",
+      "pt-PT": "abded3e0",
+      "ru-RU": "fb176218"
+    }
   },
   "错误率较高：{errorRatePercent}%": {
     "en-US": "High error rate: {errorRatePercent}%",
@@ -374,10 +596,19 @@
     "de-DE": "Hohe Fehlerquote: {errorRatePercent}%",
     "fr-FR": "Taux d'erreur élevé : {errorRatePercent}%",
     "ko-KR": "오류율이 높음: {errorRatePercent}%",
-    "$files": [
-      "src/electron/runtime-services/llama/model-status-service.ts(10028-10057)"
-    ],
-    "$id": 5955
+    "$files": ["src/electron/runtime-services/llama/model-status-service.ts(10028-10057)"],
+    "$id": 5955,
+    "$reviewed": {
+      "ar-EG": "3ce2d139",
+      "de-DE": "aecc98b2",
+      "en-US": "ab2b0169",
+      "es-ES": "cbd681ad",
+      "fr-FR": "17200a75",
+      "ja-JP": "fc251ae2",
+      "ko-KR": "4ac515d2",
+      "pt-PT": "132a7932",
+      "ru-RU": "593e910b"
+    }
   },
   "内存使用率过高": {
     "en-US": "Memory usage is too high",
@@ -385,14 +616,23 @@
     "ar-EG": "نسبة استخدام الذاكرة مرتفعة للغاية",
     "pt-PT": "Utilização de memória demasiado elevada",
     "ru-RU": "Слишком высокий уровень использования памяти",
-    "ja-JP": "メモリ使用率が高すぎます\r",
+    "ja-JP": "メモリ使用率が高すぎます",
     "de-DE": "Speicherauslastung zu hoch",
     "fr-FR": "Taux d'utilisation de la mémoire trop élevé",
-    "ko-KR": "메모리 사용률이 너무 높음\r",
-    "$files": [
-      "src/electron/runtime-services/llama/model-status-service.ts(10258-10269)"
-    ],
-    "$id": 5956
+    "ko-KR": "메모리 사용률이 너무 높음",
+    "$files": ["src/electron/runtime-services/llama/model-status-service.ts(10258-10269)"],
+    "$id": 5956,
+    "$reviewed": {
+      "ar-EG": "1dceec9e",
+      "de-DE": "037c4a5e",
+      "en-US": "f9bf0944",
+      "es-ES": "07e5863c",
+      "fr-FR": "8680139f",
+      "ja-JP": "88362657",
+      "ko-KR": "ba1576c5",
+      "pt-PT": "eecff004",
+      "ru-RU": "88361ed1"
+    }
   },
   "状态更新失败：{error}": {
     "en-US": "Failed to update status: {error}",
@@ -400,14 +640,23 @@
     "ar-EG": "فشل تحديث الحالة: {error}",
     "pt-PT": "Falha na atualização do estado: {error}",
     "ru-RU": "Не удалось обновить состояние: {error}",
-    "ja-JP": "ステータスの更新に失敗しました：{error}\r",
+    "ja-JP": "ステータスの更新に失敗しました：{error}",
     "de-DE": "Statusaktualisierung fehlgeschlagen: {error}",
     "fr-FR": "Échec de la mise à jour de l'état : {error}",
-    "ko-KR": "상태 업데이트 실패: {error}\r",
-    "$files": [
-      "src/electron/runtime-services/llama/model-status-service.ts(11240-11258)"
-    ],
-    "$id": 5957
+    "ko-KR": "상태 업데이트 실패: {error}",
+    "$files": ["src/electron/runtime-services/llama/model-status-service.ts(11240-11258)"],
+    "$id": 5957,
+    "$reviewed": {
+      "ar-EG": "9b1d93d7",
+      "de-DE": "2047496b",
+      "en-US": "44882a42",
+      "es-ES": "4b8eb07f",
+      "fr-FR": "175d96ee",
+      "ja-JP": "f3eb0b0a",
+      "ko-KR": "ee6ff139",
+      "pt-PT": "64310b92",
+      "ru-RU": "332ae5b4"
+    }
   },
   "状态获取失败": {
     "en-US": "Failed to get status",
@@ -419,40 +668,71 @@
     "de-DE": "Statusabruf fehlgeschlagen",
     "fr-FR": "Échec de l'obtention de l'état",
     "ko-KR": "상태 조회 실패",
-    "$files": [
-      "src/electron/runtime-services/llama/model-status-service.ts(11433-11443)"
-    ],
-    "$id": 5958
+    "$files": ["src/electron/runtime-services/llama/model-status-service.ts(11433-11443)"],
+    "$id": 5958,
+    "$reviewed": {
+      "ar-EG": "b5f59814",
+      "de-DE": "b19d27e0",
+      "en-US": "4d1384e1",
+      "es-ES": "f9785678",
+      "fr-FR": "00a3806c",
+      "ja-JP": "144384b3",
+      "ko-KR": "b5abdaa6",
+      "pt-PT": "5e5d2819",
+      "ru-RU": "010e6a9f"
+    }
   },
   "不支持的文件类型": {
     "en-US": "Unsupported file type",
-    "es-ES": "Tipo de archivo no compatible\r",
-    "ar-EG": "نوع الملف غير مدعوم\r",
+    "es-ES": "Tipo de archivo no compatible",
+    "ar-EG": "نوع الملف غير مدعوم",
     "pt-PT": "Tipo de ficheiro não suportado",
     "ru-RU": "Неподдерживаемый тип файла",
-    "ja-JP": "サポートされていないファイルタイプ\r",
+    "ja-JP": "サポートされていないファイルタイプ",
     "de-DE": "Nicht unterstützter Dateityp",
-    "fr-FR": "Type de fichier non pris en charge\r",
+    "fr-FR": "Type de fichier non pris en charge",
     "ko-KR": "지원되지 않는 파일 형식",
     "$files": [
       "src/electron/runtime-services/llama/model-capability-detector/index.ts(14558-14570)"
     ],
-    "$id": 5919
+    "$id": 5919,
+    "$reviewed": {
+      "ar-EG": "26536b08",
+      "de-DE": "53d6a8c2",
+      "en-US": "5606cdd9",
+      "es-ES": "12ca6d27",
+      "fr-FR": "d983e74f",
+      "ja-JP": "b90a5fb6",
+      "ko-KR": "be3b3bc6",
+      "pt-PT": "f36c3a38",
+      "ru-RU": "4b6d7f2e"
+    }
   },
   "当前云端模型{modelId}不支持": {
     "en-US": "Current cloud model {modelId} is not supported",
-    "es-ES": "El modelo en la nube actual {modelId} no es compatible\r",
-    "ar-EG": "النموذج السحابي الحالي {modelId} غير مدعوم\r",
+    "es-ES": "El modelo en la nube actual {modelId} no es compatible",
+    "ar-EG": "النموذج السحابي الحالي {modelId} غير مدعوم",
     "pt-PT": "Modelo na nuvem atual {modelId} não suportado",
     "ru-RU": "Текущая облачная модель{modelId} не поддерживается",
-    "ja-JP": "現在のクラウドモデル{modelId}はサポートされていません\r",
+    "ja-JP": "現在のクラウドモデル{modelId}はサポートされていません",
     "de-DE": "Aktuelles Cloud-Modell {modelId} wird nicht unterstützt",
-    "fr-FR": "Le modèle cloud actuel {modelId} n'est pas pris en charge\r",
+    "fr-FR": "Le modèle cloud actuel {modelId} n'est pas pris en charge",
     "ko-KR": "현재 클라우드 모델 {modelId}는 지원되지 않음",
     "$files": [
       "src/electron/runtime-services/llama/model-capability-detector/index.ts(17788-17810)"
     ],
-    "$id": 5920
+    "$id": 5920,
+    "$reviewed": {
+      "ar-EG": "69efce54",
+      "de-DE": "931a062a",
+      "en-US": "b0209e37",
+      "es-ES": "deabb1bd",
+      "fr-FR": "da100914",
+      "ja-JP": "df3f4ca5",
+      "ko-KR": "c86b4f91",
+      "pt-PT": "8bb88138",
+      "ru-RU": "9706ab14"
+    }
   },
   "模型不支持 {type} 类型文件": {
     "en-US": "Model does not support {type} type files",
@@ -467,187 +747,330 @@
     "$files": [
       "src/electron/runtime-services/llama/model-capability-detector/index.ts(18792-18813)"
     ],
-    "$id": 5921
+    "$id": 5921,
+    "$reviewed": {
+      "ar-EG": "e9ba2d61",
+      "de-DE": "6329a13e",
+      "en-US": "4b30d8c7",
+      "es-ES": "8cc42edc",
+      "fr-FR": "d1ed3bd5",
+      "ja-JP": "f36b9545",
+      "ko-KR": "11a7023b",
+      "pt-PT": "9075ab00",
+      "ru-RU": "77ea17ee"
+    }
   },
   "当前模型运行时不支持图像分析": {
     "en-US": "Image analysis is not supported in the current model runtime",
     "es-ES": "El entorno actual del modelo no admite el análisis de imágenes",
-    "ar-EG": "لا يدعم النموذج الحالي تحليل الصور\r",
-    "pt-PT": "A análise de imagem não é suportada pelo modelo actual em tempo de execução\r",
-    "ru-RU": "Анализ изображений не поддерживается в текущей модели\r",
+    "ar-EG": "لا يدعم النموذج الحالي تحليل الصور",
+    "pt-PT": "A análise de imagem não é suportada pelo modelo actual em tempo de execução",
+    "ru-RU": "Анализ изображений не поддерживается в текущей модели",
     "ja-JP": "現在のモデル実行では画像分析がサポートされていません",
-    "de-DE": "Die aktuelle Modellausführung unterstützt keine Bildanalyse\r",
+    "de-DE": "Die aktuelle Modellausführung unterstützt keine Bildanalyse",
     "fr-FR": "L'analyse d'images n'est pas prise en charge par le modèle actuel en cours d'exécution",
     "ko-KR": "현재 모델은 이미지 분석을 지원하지 않습니다.",
     "$files": [
       "src/electron/runtime-services/llama/model-capability-detector/index.ts(19583-19601)"
     ],
-    "$id": 5922
+    "$id": 5922,
+    "$reviewed": {
+      "ar-EG": "9f3c2fad",
+      "de-DE": "e65123e4",
+      "en-US": "c70ca14d",
+      "es-ES": "1e888739",
+      "fr-FR": "e470e5ac",
+      "ja-JP": "f48e4ba7",
+      "ko-KR": "9223bbb5",
+      "pt-PT": "4291f772",
+      "ru-RU": "ee1663d7"
+    }
   },
   "需要加载带有多模态投影器的模型": {
     "en-US": "A model with multimodal projector needs to be loaded",
     "es-ES": "Se necesita cargar un modelo con proyector multimodal",
-    "ar-EG": "تحتاج إلى تحميل نموذج يحتوي على مُسقط متعدد الوسائط\r",
-    "pt-PT": "É necessário carregar um modelo multimodal com projetor multimodal\r",
-    "ru-RU": "Необходимо загрузить модель с мультимодальным проектором\r",
+    "ar-EG": "تحتاج إلى تحميل نموذج يحتوي على مُسقط متعدد الوسائط",
+    "pt-PT": "É necessário carregar um modelo multimodal com projetor multimodal",
+    "ru-RU": "Необходимо загрузить модель с мультимодальным проектором",
     "ja-JP": "マルチモーダルプロジェクターを備えたモデルをロードする必要があります",
-    "de-DE": "Es muss ein Modell mit multimodalem Projektor geladen werden\r",
+    "de-DE": "Es muss ein Modell mit multimodalem Projektor geladen werden",
     "fr-FR": "Un modèle doté d'un projecteur multimodal doit être chargé",
     "ko-KR": "멀티모달 프로젝터가 포함된 모델을 로드해야 합니다.",
     "$files": [
       "src/electron/runtime-services/llama/model-capability-detector/index.ts(19604-19623)"
     ],
-    "$id": 5923
+    "$id": 5923,
+    "$reviewed": {
+      "ar-EG": "4943f25b",
+      "de-DE": "3e699dcf",
+      "en-US": "64f8c876",
+      "es-ES": "248cb325",
+      "fr-FR": "e0edeffb",
+      "ja-JP": "f9314f5d",
+      "ko-KR": "c729c8d3",
+      "pt-PT": "ff35e72c",
+      "ru-RU": "1ee6202a"
+    }
   },
   "当前模型运行时不支持音频分析": {
     "en-US": "Audio analysis is not supported in the current model runtime",
     "es-ES": "El entorno actual del modelo no admite el análisis de audio",
-    "ar-EG": "لا يدعم النموذج الحالي تحليل الصوت\r",
-    "pt-PT": "A análise de áudio não é suportada pelo modelo actual em tempo de execução\r",
-    "ru-RU": "Анализ аудио не поддерживается в текущей модели\r",
+    "ar-EG": "لا يدعم النموذج الحالي تحليل الصوت",
+    "pt-PT": "A análise de áudio não é suportada pelo modelo actual em tempo de execução",
+    "ru-RU": "Анализ аудио не поддерживается в текущей модели",
     "ja-JP": "現在のモデル実行では音声分析がサポートされていません",
-    "de-DE": "Die aktuelle Modellausführung unterstützt keine Audioanalyse\r",
+    "de-DE": "Die aktuelle Modellausführung unterstützt keine Audioanalyse",
     "fr-FR": "L'analyse audio n'est pas prise en charge par le modèle actuel en cours d'exécution",
     "ko-KR": "현재 모델은 오디오 분석을 지원하지 않습니다.",
     "$files": [
       "src/electron/runtime-services/llama/model-capability-detector/index.ts(20015-20033)"
     ],
-    "$id": 5924
+    "$id": 5924,
+    "$reviewed": {
+      "ar-EG": "2630dd1a",
+      "de-DE": "39da0110",
+      "en-US": "085cf682",
+      "es-ES": "8a58b656",
+      "fr-FR": "a06f7665",
+      "ja-JP": "2b7db8b8",
+      "ko-KR": "679c9c16",
+      "pt-PT": "b060effa",
+      "ru-RU": "c8103de1"
+    }
   },
   "需要加载支持音频的多模态模型": {
     "en-US": "A multimodal model that supports audio needs to be loaded",
     "es-ES": "Se necesita cargar un modelo multimodal compatible con audio",
-    "ar-EG": "تحتاج إلى تحميل نموذج متعدد الوسائط يدعم الصوت\r",
-    "pt-PT": "É necessário carregar um modelo multimodal com suporte de áudio\r",
-    "ru-RU": "Необходимо загрузить мультимодальную модель, поддерживающую аудио\r",
+    "ar-EG": "تحتاج إلى تحميل نموذج متعدد الوسائط يدعم الصوت",
+    "pt-PT": "É necessário carregar um modelo multimodal com suporte de áudio",
+    "ru-RU": "Необходимо загрузить мультимодальную модель, поддерживающую аудио",
     "ja-JP": "音声をサポートするマルチモーダルモデルをロードする必要があります",
-    "de-DE": "Es muss ein multimodales Modell mit Audio-Unterstützung geladen werden\r",
+    "de-DE": "Es muss ein multimodales Modell mit Audio-Unterstützung geladen werden",
     "fr-FR": "Un modèle multimodal prenant en charge l'audio doit être chargé",
     "ko-KR": "오디오를 지원하는 멀티모달 모델을 로드해야 합니다.",
     "$files": [
       "src/electron/runtime-services/llama/model-capability-detector/index.ts(20036-20054)"
     ],
-    "$id": 5925
+    "$id": 5925,
+    "$reviewed": {
+      "ar-EG": "0dbaf954",
+      "de-DE": "75c55df8",
+      "en-US": "d109cb75",
+      "es-ES": "cf8c9008",
+      "fr-FR": "7a5f6874",
+      "ja-JP": "4d59ba96",
+      "ko-KR": "8ede5f1a",
+      "pt-PT": "f2e79240",
+      "ru-RU": "f72c3bb1"
+    }
   },
   "模型配置不存在": {
     "en-US": "Model configuration does not exist",
     "es-ES": "La configuración del modelo no existe",
-    "ar-EG": "لا توجد إعدادات للنموذج\r",
-    "pt-PT": "A configuração do modelo não existe\r",
-    "ru-RU": "Конфигурация модели не существует\r",
+    "ar-EG": "لا توجد إعدادات للنموذج",
+    "pt-PT": "A configuração do modelo não existe",
+    "ru-RU": "Конфигурация модели не существует",
     "ja-JP": "モデル構成が存在しません",
-    "de-DE": "Modelleinstellungen nicht vorhanden\r",
+    "de-DE": "Modelleinstellungen nicht vorhanden",
     "fr-FR": "La configuration du modèle n'existe pas",
     "ko-KR": "모델 구성이 존재하지 않습니다.",
     "$files": [
       "src/electron/runtime-services/llama/model-capability-detector/index.ts(20467-20478)"
     ],
-    "$id": 5926
+    "$id": 5926,
+    "$reviewed": {
+      "ar-EG": "6a64fe92",
+      "de-DE": "b20bd868",
+      "en-US": "6aa8371a",
+      "es-ES": "f8601727",
+      "fr-FR": "25807ed1",
+      "ja-JP": "0f2fcfff",
+      "ko-KR": "cd65de5a",
+      "pt-PT": "b620095c",
+      "ru-RU": "5d2c2472"
+    }
   },
   "模型配置中未找到对应能力": {
     "en-US": "Corresponding capability not found in model configuration",
     "es-ES": "No se encontró la capacidad correspondiente en la configuración del modelo",
-    "ar-EG": "لا توجد القدرة المقابلة في إعدادات النموذج\r",
-    "pt-PT": "Capacidade correspondente não encontrada na configuração do modelo\r",
-    "ru-RU": "Соответствующая функция не найдена в конфигурации модели\r",
+    "ar-EG": "لا توجد القدرة المقابلة في إعدادات النموذج",
+    "pt-PT": "Capacidade correspondente não encontrada na configuração do modelo",
+    "ru-RU": "Соответствующая функция не найдена в конфигурации модели",
     "ja-JP": "モデル構成に該当する機能が見つかりませんでした",
-    "de-DE": "Entsprechende Funktion nicht in den Modelleinstellungen gefunden\r",
+    "de-DE": "Entsprechende Funktion nicht in den Modelleinstellungen gefunden",
     "fr-FR": "Aucune capacité correspondante n'a été trouvée dans la configuration du modèle",
     "ko-KR": "모델 구성에서 해당 기능을 찾을 수 없습니다.",
     "$files": [
       "src/electron/runtime-services/llama/model-capability-detector/index.ts(20970-20986)"
     ],
-    "$id": 5927
+    "$id": 5927,
+    "$reviewed": {
+      "ar-EG": "1461ce87",
+      "de-DE": "b2004072",
+      "en-US": "ff7c4e00",
+      "es-ES": "6cfa6c4d",
+      "fr-FR": "7ede48c4",
+      "ja-JP": "e8bbde42",
+      "ko-KR": "d3fc29ff",
+      "pt-PT": "76574910",
+      "ru-RU": "e53a2e27"
+    }
   },
   "模型不存在": {
     "en-US": "Model does not exist",
     "es-ES": "El modelo no existe",
-    "ar-EG": "النموذج غير موجود\r",
-    "pt-PT": "O modelo não existe\r",
-    "ru-RU": "Модель не существует\r",
+    "ar-EG": "النموذج غير موجود",
+    "pt-PT": "O modelo não existe",
+    "ru-RU": "Модель не существует",
     "ja-JP": "モデルが存在しません",
-    "de-DE": "Modell nicht vorhanden\r",
+    "de-DE": "Modell nicht vorhanden",
     "fr-FR": "Le modèle n'existe pas",
     "ko-KR": "모델이 존재하지 않습니다.",
     "$files": [
       "src/electron/runtime-services/llama/model-capability-detector/index.ts(25987-25996)"
     ],
-    "$id": 5928
+    "$id": 5928,
+    "$reviewed": {
+      "ar-EG": "46d581fe",
+      "de-DE": "7aa5ac84",
+      "en-US": "177908d7",
+      "es-ES": "bb0c8126",
+      "fr-FR": "9787a594",
+      "ja-JP": "cf0f1f70",
+      "ko-KR": "b3a2f6f0",
+      "pt-PT": "0b326fef",
+      "ru-RU": "0e17bdc4"
+    }
   },
   "模型不支持{}类型": {
     "en-US": "Model does not support {} type",
     "es-ES": "El modelo no admite el tipo {}",
-    "ar-EG": "النموذج لا يدعم نوع {}\r",
-    "pt-PT": "O modelo não suporta o tipo {}\r",
-    "ru-RU": "Модель не поддерживает тип {}\r",
+    "ar-EG": "النموذج لا يدعم نوع {}",
+    "pt-PT": "O modelo não suporta o tipo {}",
+    "ru-RU": "Модель не поддерживает тип {}",
     "ja-JP": "モデルは{}タイプをサポートしていません",
-    "de-DE": "Modell unterstützt {}-Typ nicht\r",
+    "de-DE": "Modell unterstützt {}-Typ nicht",
     "fr-FR": "Le modèle ne prend pas en charge le type {}",
     "ko-KR": "모델이 {} 유형을 지원하지 않습니다.",
     "$files": [
       "src/electron/runtime-services/llama/model-capability-detector/index.ts(26217-26230)"
     ],
-    "$id": 5929
+    "$id": 5929,
+    "$reviewed": {
+      "ar-EG": "5b6a6ec2",
+      "de-DE": "de4e1976",
+      "en-US": "40bd722f",
+      "es-ES": "af40ca3f",
+      "fr-FR": "6d1f9728",
+      "ja-JP": "1ac7267b",
+      "ko-KR": "86390245",
+      "pt-PT": "4cf68344",
+      "ru-RU": "21e63194"
+    }
   },
   "小型模型，处理复杂内容可能效果有限": {
     "en-US": "Small model, may have limited effectiveness for processing complex content",
     "es-ES": "Modelo ligero, el rendimiento puede ser limitado al procesar contenido complejo",
-    "ar-EG": "نموذج صغير، قد يكون الأثر محدودًا عند معالجة المحتوى المعقد\r",
-    "pt-PT": "Modelo pequeno, o efeito pode ser limitado ao processar conteúdos complexos\r",
-    "ru-RU": "Маленькая модель, возможны ограничения при обработке сложных материалов\r",
+    "ar-EG": "نموذج صغير، قد يكون الأثر محدودًا عند معالجة المحتوى المعقد",
+    "pt-PT": "Modelo pequeno, o efeito pode ser limitado ao processar conteúdos complexos",
+    "ru-RU": "Маленькая модель, возможны ограничения при обработке сложных материалов",
     "ja-JP": "小型モデルであり、複雑なコンテンツの処理効果が限られる可能性があります",
-    "de-DE": "Kleines Modell, möglicherweise eingeschränkte Leistung bei komplexen Inhalten\r",
+    "de-DE": "Kleines Modell, möglicherweise eingeschränkte Leistung bei komplexen Inhalten",
     "fr-FR": "Modèle léger, les résultats peuvent être limités pour les contenus complexes",
     "ko-KR": "소형 모델로 복잡한 내용 처리 시 효과가 제한적일 수 있습니다.",
     "$files": [
       "src/electron/runtime-services/llama/model-capability-detector/index.ts(26455-26476)"
     ],
-    "$id": 5930
+    "$id": 5930,
+    "$reviewed": {
+      "ar-EG": "c335733e",
+      "de-DE": "4cfae875",
+      "en-US": "e120aa0a",
+      "es-ES": "c80442bf",
+      "fr-FR": "814f50b1",
+      "ja-JP": "06c8112c",
+      "ko-KR": "62f86a79",
+      "pt-PT": "e5b5ba6e",
+      "ru-RU": "6db79d6f"
+    }
   },
   "低精度量化，可能影响输出质量": {
     "en-US": "Low precision quantization, may affect output quality",
     "es-ES": "Cuantificación de baja precisión, podría afectar la calidad de la salida",
-    "ar-EG": "كمِّي بPRECISION منخفضة، قد يؤثر على جودة الإخراج\r",
-    "pt-PT": "Quantificação de baixa precisão, pode afetar a qualidade da saída\r",
-    "ru-RU": "Квантование с низкой точностью может повлиять на качество вывода\r",
+    "ar-EG": "تكميم منخفض الدقة، قد يؤثر على جودة الإخراج",
+    "pt-PT": "Quantificação de baixa precisão, pode afetar a qualidade da saída",
+    "ru-RU": "Квантование с низкой точностью может повлиять на качество вывода",
     "ja-JP": "低精度量子化であり、出力品質に影響を与える可能性があります",
-    "de-DE": "Niedrige Präzisionsquantisierung, kann die Ausgabegüte beeinträchtigen\r",
+    "de-DE": "Niedrige Präzisionsquantisierung, kann die Ausgabegüte beeinträchtigen",
     "fr-FR": "Quantification de faible précision, susceptible d'affecter la qualité de la sortie",
-    "ko-KR": "저 precision 양자화로 출력 품질에 영향을 줄 수 있습니다.",
+    "ko-KR": "저정밀도 양자화로 인해 출력 품질에 영향을 줄 수 있습니다.",
     "$files": [
       "src/electron/runtime-services/llama/model-capability-detector/index.ts(26576-26594)"
     ],
-    "$id": 5931
+    "$id": 5931,
+    "$reviewed": {
+      "ar-EG": "7e72e39f",
+      "de-DE": "cffbac7c",
+      "en-US": "165a89e9",
+      "es-ES": "b14c66fd",
+      "fr-FR": "b0263935",
+      "ja-JP": "ad95cd67",
+      "ko-KR": "94b7e82b",
+      "pt-PT": "6e0238cf",
+      "ru-RU": "3b68f209"
+    }
   },
   "基础质量处理，适合简单任务": {
     "en-US": "Basic quality processing, suitable for simple tasks",
     "es-ES": "Procesamiento de calidad básica, adecuado para tareas sencillas",
-    "ar-EG": "معالجة بجودة أساسية، مناسبة للمهام البسيطة\r",
-    "pt-PT": "Processamento de qualidade básica, adequado para tarefas simples\r",
-    "ru-RU": "Обработка базового качества, подходит для простых задач\r",
+    "ar-EG": "معالجة بجودة أساسية، مناسبة للمهام البسيطة",
+    "pt-PT": "Processamento de qualidade básica, adequado para tarefas simples",
+    "ru-RU": "Обработка базового качества, подходит для простых задач",
     "ja-JP": "基本品質処理、シンプルなタスク向け",
-    "de-DE": "Grundlegende Qualitätsverarbeitung, für einfache Aufgaben geeignet\r",
+    "de-DE": "Grundlegende Qualitätsverarbeitung, für einfache Aufgaben geeignet",
     "fr-FR": "Traitement de qualité de base, adapté aux tâches simples",
     "ko-KR": "기본 품질 처리로 간단한 작업에 적합합니다.",
     "$files": [
       "src/electron/runtime-services/llama/model-capability-detector/index.ts(26684-26701)"
     ],
-    "$id": 5932
+    "$id": 5932,
+    "$reviewed": {
+      "ar-EG": "f8f98d7a",
+      "de-DE": "37d6c618",
+      "en-US": "d7e0f9ab",
+      "es-ES": "18952c69",
+      "fr-FR": "ff566703",
+      "ja-JP": "25b41678",
+      "ko-KR": "9b1df93a",
+      "pt-PT": "663ade4c",
+      "ru-RU": "a87e1eca"
+    }
   },
   "中等质量处理，适合一般任务": {
     "en-US": "Medium quality processing, suitable for general tasks",
     "es-ES": "Procesamiento de calidad media, adecuado para tareas generales",
-    "ar-EG": "معالجة بجودة متوسطة، مناسبة للمهام العامة\r",
-    "pt-PT": "Processamento de qualidade média, adequado para tarefas gerais\r",
-    "ru-RU": "Обработка среднего качества, подходит для типичных задач\r",
+    "ar-EG": "معالجة بجودة متوسطة، مناسبة للمهام العامة",
+    "pt-PT": "Processamento de qualidade média, adequado para tarefas gerais",
+    "ru-RU": "Обработка среднего качества, подходит для типичных задач",
     "ja-JP": "中品質処理、一般タスク向け",
-    "de-DE": "Mittlere Qualitätsverarbeitung, für allgemeine Aufgaben geeignet\r",
+    "de-DE": "Mittlere Qualitätsverarbeitung, für allgemeine Aufgaben geeignet",
     "fr-FR": "Traitement de qualité moyenne, adapté aux tâches générales",
     "ko-KR": "중간 품질 처리로 일반적인 작업에 적합합니다.",
     "$files": [
       "src/electron/runtime-services/llama/model-capability-detector/index.ts(26777-26794)"
     ],
-    "$id": 5933
+    "$id": 5933,
+    "$reviewed": {
+      "ar-EG": "a8af855c",
+      "de-DE": "2b42e02c",
+      "en-US": "319a850b",
+      "es-ES": "a55378ee",
+      "fr-FR": "760b7896",
+      "ja-JP": "ef6e8558",
+      "ko-KR": "a35a394a",
+      "pt-PT": "c86ca086",
+      "ru-RU": "0652d4be"
+    }
   },
   "需要大显存GPU支持以获得最佳性能": {
     "en-US": "Large GPU memory support is required for optimal performance",
@@ -662,81 +1085,147 @@
     "$files": [
       "src/electron/runtime-services/llama/model-capability-detector/index.ts(26981-27002)"
     ],
-    "$id": 5934
+    "$id": 5934,
+    "$reviewed": {
+      "ar-EG": "7ac1568d",
+      "de-DE": "73094b54",
+      "en-US": "17a30001",
+      "es-ES": "94b77149",
+      "fr-FR": "05f96dca",
+      "ja-JP": "cf09598b",
+      "ko-KR": "6d010380",
+      "pt-PT": "01062caa",
+      "ru-RU": "23941700"
+    }
   },
   "非多模态模型，可能不支持此类型文件": {
     "en-US": "Non-multimodal models may not support this type of file",
     "es-ES": "Modelo no multimodal, puede no admitir este tipo de archivo",
-    "ar-EG": "نموذج غير متعدد الوسائط، قد لا يدعم نوع الملف هذا\r",
-    "pt-PT": "Modelo não multimodal, pode não suportar este tipo de ficheiro\r",
-    "ru-RU": "Модель не мультимодальная, возможно, не поддерживает этот тип файлов\r",
+    "ar-EG": "نموذج غير متعدد الوسائط، قد لا يدعم نوع الملف هذا",
+    "pt-PT": "Modelo não multimodal, pode não suportar este tipo de ficheiro",
+    "ru-RU": "Модель не мультимодальная, возможно, не поддерживает этот тип файлов",
     "ja-JP": "マルチモーダルモデルではなく、このファイル形式はサポートしていない可能性があります",
     "de-DE": "Nicht multimodales Modell, unterstützt möglicherweise diesen Dateityp nicht",
-    "fr-FR": "Modèle non multimodal, ne prend peut-être pas en charge ce type de fichier\r",
+    "fr-FR": "Modèle non multimodal, ne prend peut-être pas en charge ce type de fichier",
     "ko-KR": "다중 모드 모델이 아니며, 해당 파일 형식을 지원하지 않을 수 있습니다.",
     "$files": [
       "src/electron/runtime-services/llama/model-capability-detector/index.ts(27116-27137)"
     ],
-    "$id": 5935
+    "$id": 5935,
+    "$reviewed": {
+      "ar-EG": "9ea956de",
+      "de-DE": "d67c7b9f",
+      "en-US": "ba717034",
+      "es-ES": "ae85bacc",
+      "fr-FR": "5d95ea71",
+      "ja-JP": "a617f0ae",
+      "ko-KR": "c7bc68d5",
+      "pt-PT": "0aa32288",
+      "ru-RU": "09153ee5"
+    }
   },
   "文件大小限制: {maxFileSize}MB": {
     "en-US": "File size limit: {maxFileSize}MB",
     "es-ES": "Límite de tamaño de archivo: {maxFileSize}MB",
-    "ar-EG": "حد حجم الملف: {maxFileSize} م.ب\r",
-    "pt-PT": "Limite de tamanho de ficheiro: {maxFileSize}MB\r",
-    "ru-RU": "Ограничение на размер файла: {maxFileSize}МБ\r",
+    "ar-EG": "حد حجم الملف: {maxFileSize} م.ب",
+    "pt-PT": "Limite de tamanho de ficheiro: {maxFileSize}MB",
+    "ru-RU": "Ограничение на размер файла: {maxFileSize}МБ",
     "ja-JP": "ファイルサイズ制限: {maxFileSize}MB",
     "de-DE": "Dateigrößenbeschränkung: {maxFileSize}MB",
-    "fr-FR": "Limite de taille de fichier : {maxFileSize} Mo\r",
+    "fr-FR": "Limite de taille de fichier : {maxFileSize} Mo",
     "ko-KR": "파일 크기 제한: {maxFileSize}MB",
     "$files": [
       "src/electron/runtime-services/llama/model-capability-detector/performance-estimator.ts(3768-3795)"
     ],
-    "$id": 5936
+    "$id": 5936,
+    "$reviewed": {
+      "ar-EG": "a4a491a2",
+      "de-DE": "f90e49f0",
+      "en-US": "48f2b3f2",
+      "es-ES": "53400278",
+      "fr-FR": "68b641e4",
+      "ja-JP": "d75c6650",
+      "ko-KR": "d74a9bd7",
+      "pt-PT": "4fbc501b",
+      "ru-RU": "77190df8"
+    }
   },
   "处理质量较低，适合简单任务": {
     "en-US": "Lower processing quality, suitable for simple tasks",
     "es-ES": "Calidad de procesamiento baja, adecuado para tareas simples",
-    "ar-EG": "جودة المعالجة منخفضة، مناسب للمهام البسيطة\r",
-    "pt-PT": "Qualidade de processamento mais baixa, adequada para tarefas simples\r",
-    "ru-RU": "Качество обработки низкое, подходит для простых задач\r",
+    "ar-EG": "جودة المعالجة منخفضة، مناسب للمهام البسيطة",
+    "pt-PT": "Qualidade de processamento mais baixa, adequada para tarefas simples",
+    "ru-RU": "Качество обработки низкое, подходит для простых задач",
     "ja-JP": "処理品質が低く、単純なタスクに適しています",
     "de-DE": "Niedrige Verarbeitungsqualität, geeignet für einfache Aufgaben",
-    "fr-FR": "Qualité de traitement inférieure, adaptée aux tâches simples\r",
+    "fr-FR": "Qualité de traitement inférieure, adaptée aux tâches simples",
     "ko-KR": "처리 품질이 낮아 간단한 작업에 적합합니다.",
     "$files": [
       "src/electron/runtime-services/llama/model-capability-detector/performance-estimator.ts(3902-3919)"
     ],
-    "$id": 5937
+    "$id": 5937,
+    "$reviewed": {
+      "ar-EG": "6187b6ad",
+      "de-DE": "5d2eee52",
+      "en-US": "e8b5bf82",
+      "es-ES": "eeefb815",
+      "fr-FR": "9a7e5ed0",
+      "ja-JP": "557d823a",
+      "ko-KR": "a2555f34",
+      "pt-PT": "e49b6c67",
+      "ru-RU": "ea449ca7"
+    }
   },
   "复杂文件处理速度较慢": {
     "en-US": "Slower processing speed for complex files",
     "es-ES": "Procesamiento de archivos complejos más lento",
-    "ar-EG": "معالجة الملفات المعقدة بطيئة\r",
-    "pt-PT": "Processamento de ficheiros complexos mais lento\r",
-    "ru-RU": "Обработка сложных файлов происходит медленно\r",
+    "ar-EG": "معالجة الملفات المعقدة بطيئة",
+    "pt-PT": "Processamento de ficheiros complexos mais lento",
+    "ru-RU": "Обработка сложных файлов происходит медленно",
     "ja-JP": "複雑なファイルの処理速度が遅い",
     "de-DE": "Langsame Verarbeitungsgeschwindigkeit bei komplexen Dateien",
-    "fr-FR": "Traitement des fichiers complexes plus lent\r",
+    "fr-FR": "Traitement des fichiers complexes plus lent",
     "ko-KR": "복잡한 파일의 처리 속도가 느립니다.",
     "$files": [
       "src/electron/runtime-services/llama/model-capability-detector/performance-estimator.ts(4039-4053)"
     ],
-    "$id": 5938
+    "$id": 5938,
+    "$reviewed": {
+      "ar-EG": "57dbf112",
+      "de-DE": "2a520277",
+      "en-US": "95d4928d",
+      "es-ES": "bc09e9c0",
+      "fr-FR": "c1b98185",
+      "ja-JP": "f02a73a3",
+      "ko-KR": "09ebf711",
+      "pt-PT": "5de41bd6",
+      "ru-RU": "feb57124"
+    }
   },
   "需要高性能GPU支持": {
     "en-US": "Requires high-performance GPU support",
     "es-ES": "Requiere soporte de GPU de alto rendimiento",
-    "ar-EG": "يحتاج إلى دعم من وحدة معالجة رسومية عالية الأداء\r",
-    "pt-PT": "Requer suporte de GPU de alto desempenho\r",
-    "ru-RU": "Требуется поддержка высокопроизводительного GPU\r",
+    "ar-EG": "يحتاج إلى دعم من وحدة معالجة رسومية عالية الأداء",
+    "pt-PT": "Requer suporte de GPU de alto desempenho",
+    "ru-RU": "Требуется поддержка высокопроизводительного GPU",
     "ja-JP": "高性能GPUのサポートが必要",
     "de-DE": "Benötigt leistungsstarke GPU-Unterstützung",
-    "fr-FR": "Nécessite un GPU performant\r",
+    "fr-FR": "Nécessite un GPU performant",
     "ko-KR": "고성능 GPU 지원이 필요합니다.",
     "$files": [
       "src/electron/runtime-services/llama/model-capability-detector/performance-estimator.ts(4184-4198)"
     ],
-    "$id": 5939
+    "$id": 5939,
+    "$reviewed": {
+      "ar-EG": "0646ac87",
+      "de-DE": "5f47ed06",
+      "en-US": "bb467aa4",
+      "es-ES": "bfd3835d",
+      "fr-FR": "29f80620",
+      "ja-JP": "f4a87c43",
+      "ko-KR": "c41abe7f",
+      "pt-PT": "16322cad",
+      "ru-RU": "9dd6eb7d"
+    }
   }
 }

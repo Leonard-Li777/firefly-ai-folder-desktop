@@ -10,7 +10,18 @@
     "fr-FR": "Quota illimité débloqué de répertoires privés",
     "ko-KR": "개인 디렉토리의 무제한 할당량 잠금 해제",
     "$files": ["src/renderer/components/invitation/UnlockPrivateQuotaModal.tsx(1765-1780)"],
-    "$id": 10477
+    "$id": 10477,
+    "$reviewed": {
+      "ar-EG": "491829b0",
+      "de-DE": "f09db866",
+      "en-US": "b29b87de",
+      "es-ES": "f639bacd",
+      "fr-FR": "8c3998f3",
+      "ja-JP": "1c857b54",
+      "ko-KR": "93101d0d",
+      "pt-PT": "6dda6cb6",
+      "ru-RU": "fcd7ccb2"
+    }
   },
   "解锁失败": {
     "en-US": "Unlock failed",
@@ -23,7 +34,18 @@
     "fr-FR": "Échec du déverrouillage",
     "ko-KR": "잠금해제 실패",
     "$files": ["src/renderer/components/invitation/UnlockPrivateQuotaModal.tsx(1854-1862)"],
-    "$id": 10478
+    "$id": 10478,
+    "$reviewed": {
+      "ar-EG": "6ba6a938",
+      "de-DE": "1e6d0e18",
+      "en-US": "8fc4e9c1",
+      "es-ES": "7fc64ea3",
+      "fr-FR": "7c4e6347",
+      "ja-JP": "5cb5c945",
+      "ko-KR": "a094cd35",
+      "pt-PT": "cccee26c",
+      "ru-RU": "b993e95e"
+    }
   },
   "解锁请求失败": {
     "en-US": "Unlock request failed",
@@ -36,7 +58,18 @@
     "fr-FR": "La demande de déverrouillage a échoué",
     "ko-KR": "잠금해제 요청 실패",
     "$files": ["src/renderer/components/invitation/UnlockPrivateQuotaModal.tsx(1905-1915)"],
-    "$id": 10479
+    "$id": 10479,
+    "$reviewed": {
+      "ar-EG": "21552dfa",
+      "de-DE": "44be03d4",
+      "en-US": "af0a4ac2",
+      "es-ES": "64892d6d",
+      "fr-FR": "43adc5c1",
+      "ja-JP": "0ad0dc33",
+      "ko-KR": "47c3dbd7",
+      "pt-PT": "baaa12d1",
+      "ru-RU": "01b46363"
+    }
   },
   "解锁私有目录无限额度": {
     "en-US": "Unlock unlimited private directories",
@@ -49,7 +82,18 @@
     "fr-FR": "Débloquez des répertoires privés illimités",
     "ko-KR": "무제한 개인 디렉토리 잠금 해제",
     "$files": ["src/renderer/components/invitation/UnlockPrivateQuotaModal.tsx(2464-2478)"],
-    "$id": 10480
+    "$id": 10480,
+    "$reviewed": {
+      "ar-EG": "4dbc5041",
+      "de-DE": "9f14db31",
+      "en-US": "e0b06fc4",
+      "es-ES": "7fafd673",
+      "fr-FR": "026b905a",
+      "ja-JP": "1a86eb86",
+      "ko-KR": "ec4ad244",
+      "pt-PT": "c592db06",
+      "ru-RU": "8a3046c3"
+    }
   },
   "私有目录有一定的分析额度限制，消耗萤火即可解锁无限额度，不再受限。": {
     "en-US": "The private directory has a certain analysis quota limit. You can unlock the unlimited quota by consuming Firecores, which is no longer limited.",
@@ -62,20 +106,42 @@
     "fr-FR": "Le répertoire privé a une certaine limite de quota d'analyse. Vous pouvez débloquer le quota illimité en consommant du Firecores, qui n'est plus limité.",
     "ko-KR": "개인 디렉터리에는 특정 분석 할당량 제한이 있습니다. 더 이상 제한이 없는 Firecores를 소비하여 무제한 할당량을 잠금 해제할 수 있습니다.",
     "$files": ["src/renderer/components/invitation/UnlockPrivateQuotaModal.tsx(2602-2639)"],
-    "$id": 10481
+    "$id": 10481,
+    "$reviewed": {
+      "ar-EG": "c04d8527",
+      "de-DE": "fc52e259",
+      "en-US": "0a8588b5",
+      "es-ES": "a46e36f7",
+      "fr-FR": "bbf0496a",
+      "ja-JP": "c0cba55b",
+      "ko-KR": "d0846df4",
+      "pt-PT": "cd993173",
+      "ru-RU": "80b24191"
+    }
   },
   "当前萤火": {
     "en-US": "Current Firecores",
     "es-ES": "Firecores actual",
     "ar-EG": "Firecores الحالية",
-    "pt-PT": "Feijão de fogo atual",
-    "ru-RU": "Текущий огненный компонент",
+    "pt-PT": "Firecores atuais",
+    "ru-RU": "Текущие Firecores",
     "ja-JP": "現在のFirecores",
     "de-DE": "Aktuelle Firecores",
     "fr-FR": "Firecores actuel",
     "ko-KR": "현재 Firecores",
     "$files": ["src/renderer/components/invitation/UnlockPrivateQuotaModal.tsx(2977-2985)"],
-    "$id": 10482
+    "$id": 10482,
+    "$reviewed": {
+      "ar-EG": "387fe749",
+      "de-DE": "394133c7",
+      "en-US": "0a19f541",
+      "es-ES": "0c44b161",
+      "fr-FR": "9bdd1c23",
+      "ja-JP": "acc8362d",
+      "ko-KR": "cef7e5bb",
+      "pt-PT": "e851f368",
+      "ru-RU": "f2010168"
+    }
   },
   "萤火": {
     "en-US": "Firecores",
@@ -88,7 +154,18 @@
     "fr-FR": "Firecores",
     "ko-KR": "Firecores",
     "$files": ["src/renderer/components/invitation/UnlockPrivateQuotaModal.tsx(3113-3119)"],
-    "$id": 10483
+    "$id": 10483,
+    "$reviewed": {
+      "ar-EG": "f2c2cfae",
+      "de-DE": "f2c2cfae",
+      "en-US": "f2c2cfae",
+      "es-ES": "f2c2cfae",
+      "fr-FR": "f2c2cfae",
+      "ja-JP": "f2c2cfae",
+      "ko-KR": "f2c2cfae",
+      "pt-PT": "f2c2cfae",
+      "ru-RU": "f2c2cfae"
+    }
   },
   "当前分析额度": {
     "en-US": "Current analysis amount",
@@ -101,7 +178,18 @@
     "fr-FR": "Montant de l'analyse actuelle",
     "ko-KR": "현재 분석금액",
     "$files": ["src/renderer/components/invitation/UnlockPrivateQuotaModal.tsx(3329-3339)"],
-    "$id": 10484
+    "$id": 10484,
+    "$reviewed": {
+      "ar-EG": "971b8320",
+      "de-DE": "4a8bff77",
+      "en-US": "3e57e388",
+      "es-ES": "7ac64e27",
+      "fr-FR": "1d9a3c85",
+      "ja-JP": "f8e12bc1",
+      "ko-KR": "43fa3cfa",
+      "pt-PT": "a4de8ec0",
+      "ru-RU": "28f32d5e"
+    }
   },
   "不限数量": {
     "en-US": "Unlimited",
@@ -114,7 +202,18 @@
     "fr-FR": "Nombre illimité",
     "ko-KR": "개수 제한 없음",
     "$files": ["src/renderer/components/invitation/UnlockPrivateQuotaModal.tsx(3453-3461)"],
-    "$id": 10485
+    "$id": 10485,
+    "$reviewed": {
+      "ar-EG": "918416b9",
+      "de-DE": "f67484c6",
+      "en-US": "b8bef37b",
+      "es-ES": "b3b007f3",
+      "fr-FR": "9fe036cd",
+      "ja-JP": "2bef1b59",
+      "ko-KR": "b30986ae",
+      "pt-PT": "938f4fd4",
+      "ru-RU": "9674d98e"
+    }
   },
   "个文件": {
     "en-US": "Files",
@@ -127,7 +226,18 @@
     "fr-FR": "Fichiers",
     "ko-KR": "파일",
     "$files": ["src/renderer/components/invitation/UnlockPrivateQuotaModal.tsx(3522-3529)"],
-    "$id": 10487
+    "$id": 10487,
+    "$reviewed": {
+      "ar-EG": "41aa416d",
+      "de-DE": "a41c619e",
+      "en-US": "6ce6c512",
+      "es-ES": "9cc5b00d",
+      "fr-FR": "23a9d9fc",
+      "ja-JP": "6422db7e",
+      "ko-KR": "68b8eecb",
+      "pt-PT": "be74c5b4",
+      "ru-RU": "ad6548a1"
+    }
   },
   "解锁后您将获得": {
     "en-US": "After unlocking you will get",
@@ -140,7 +250,18 @@
     "fr-FR": "Après le déverrouillage, vous obtiendrez",
     "ko-KR": "잠금을 해제하면 얻을 수 있습니다",
     "$files": ["src/renderer/components/invitation/UnlockPrivateQuotaModal.tsx(3868-3879)"],
-    "$id": 10488
+    "$id": 10488,
+    "$reviewed": {
+      "ar-EG": "ede9f22d",
+      "de-DE": "114afdf5",
+      "en-US": "43ef03ea",
+      "es-ES": "4635c458",
+      "fr-FR": "c0206db3",
+      "ja-JP": "ff5cd0af",
+      "ko-KR": "fc8aba5b",
+      "pt-PT": "b086b3b4",
+      "ru-RU": "0da2eb46"
+    }
   },
   "私有目录分析文件数量无上限": {
     "en-US": "There is no upper limit on the number of analysis files in a private directory",
@@ -153,7 +274,18 @@
     "fr-FR": "Il n'y a pas de limite supérieure au nombre de fichiers d'analyse dans un répertoire privé",
     "ko-KR": "개인 디렉터리의 분석 파일 수에는 상한이 없습니다.",
     "$files": ["src/renderer/components/invitation/UnlockPrivateQuotaModal.tsx(4133-4150)"],
-    "$id": 10489
+    "$id": 10489,
+    "$reviewed": {
+      "ar-EG": "f5563c8d",
+      "de-DE": "10dce81c",
+      "en-US": "e111ba11",
+      "es-ES": "6ba48d53",
+      "fr-FR": "f9c421d5",
+      "ja-JP": "0b3e379c",
+      "ko-KR": "b29a3a61",
+      "pt-PT": "56aecb26",
+      "ru-RU": "141f090b"
+    }
   },
   "永久有效，一次解锁长期使用": {
     "en-US": "Valid permanently, once unlocked for long-term use",
@@ -166,25 +298,47 @@
     "fr-FR": "Valable en permanence, une fois débloqué pour une utilisation à long terme",
     "ko-KR": "영구적으로 유효하며 장기간 사용을 위해 잠금 해제되면",
     "$files": ["src/renderer/components/invitation/UnlockPrivateQuotaModal.tsx(4334-4351)"],
-    "$id": 10490
+    "$id": 10490,
+    "$reviewed": {
+      "ar-EG": "7986c3c2",
+      "de-DE": "1968f6ff",
+      "en-US": "67791134",
+      "es-ES": "4475f2ad",
+      "fr-FR": "18cb9c26",
+      "ja-JP": "a7c3f0ab",
+      "ko-KR": "a6746310",
+      "pt-PT": "c52b4cff",
+      "ru-RU": "a9b7ec58"
+    }
   },
   "消耗 {cost} 萤火": {
-    "en-US": "Consume {cost} Firecores",
-    "es-ES": "Consume {cost} Firecores",
-    "ar-EG": "استهلك {cost} Firecores",
-    "pt-PT": "Consumir {cost} feijões de fogo",
-    "ru-RU": "Съешьте {cost} Firecores",
-    "ja-JP": "{cost} 個のファイアビーンを消費する",
-    "de-DE": "Verbrauchen Sie {cost} Firecores",
-    "fr-FR": "Consommez {cost} Firecores",
-    "ko-KR": "{cost}개의 Firecores을 섭취하세요",
+    "en-US": "Use {cost} Firecores",
+    "es-ES": "Usar {cost} Firecores",
+    "ar-EG": "استخدام {cost} Firecores",
+    "pt-PT": "Usar {cost} Firecores",
+    "ru-RU": "Использовать {cost} Firecores",
+    "ja-JP": "{cost} Firecores を消費",
+    "de-DE": "{cost} Firecores verwenden",
+    "fr-FR": "Utiliser {cost} Firecores",
+    "ko-KR": "{cost} Firecores 사용",
     "$files": ["src/renderer/components/invitation/UnlockPrivateQuotaModal.tsx(4657-4673)"],
-    "$id": 10491
+    "$id": 10491,
+    "$reviewed": {
+      "ar-EG": "ac8e56ea",
+      "de-DE": "2bf5b26b",
+      "en-US": "c3fe8ea6",
+      "es-ES": "ab71e635",
+      "fr-FR": "c9868ad0",
+      "ja-JP": "4e21c2a0",
+      "ko-KR": "bec0c2e8",
+      "pt-PT": "ab71e635",
+      "ru-RU": "1d49c7a3"
+    }
   },
   "刷新状态": {
     "en-US": "Refresh Status",
     "es-ES": "Actualizar estado",
-    "ar-EG": "تحديث الحالة  ",
+    "ar-EG": "تحديث الحالة",
     "pt-PT": "Atualizar estado",
     "ru-RU": "Обновить статус",
     "ja-JP": "ステータスを更新",
@@ -192,7 +346,18 @@
     "fr-FR": "Actualiser l'état",
     "ko-KR": "상태 새로고침",
     "$files": ["src/renderer/components/invitation/UnlockPrivateQuotaModal.tsx(5256-5264)"],
-    "$id": 10492
+    "$id": 10492,
+    "$reviewed": {
+      "ar-EG": "eb64c4e9",
+      "de-DE": "a23da548",
+      "en-US": "28a0e95a",
+      "es-ES": "41c5238c",
+      "fr-FR": "f33e1eb6",
+      "ja-JP": "22df030a",
+      "ko-KR": "5a527e24",
+      "pt-PT": "fb3dddd7",
+      "ru-RU": "6cc5dc83"
+    }
   },
   "处理中...": {
     "en-US": "Processing...",
@@ -205,20 +370,42 @@
     "fr-FR": "Traitement...",
     "ko-KR": "처리 중...",
     "$files": ["src/renderer/components/invitation/UnlockPrivateQuotaModal.tsx(5734-5744)"],
-    "$id": 10493
+    "$id": 10493,
+    "$reviewed": {
+      "ar-EG": "e11e571a",
+      "de-DE": "4eabe3aa",
+      "en-US": "272bc02e",
+      "es-ES": "fa3c77fc",
+      "fr-FR": "7e377b30",
+      "ja-JP": "177ecf68",
+      "ko-KR": "e6e1a291",
+      "pt-PT": "b4ca8034",
+      "ru-RU": "8487209d"
+    }
   },
   "兑换无限额度 ({cost} 萤火)": {
-    "en-US": "Unlimited redemption limit ({cost} Firecores)",
-    "es-ES": "Límite de canje ilimitado ({cost} Firecores)",
-    "ar-EG": "حد استرداد غير محدود ({cost} Firecores)",
-    "pt-PT": "Limite de resgate ilimitado ({cost} Firecores)",
-    "ru-RU": "Неограниченный лимит погашения ({cost} Индоу)",
-    "ja-JP": "無制限の引き換え制限（{cost} Firecores）",
-    "de-DE": "Unbegrenztes Einlösungslimit ({cost} Firecores)",
-    "fr-FR": "Limite d'échange illimitée ({cost} Firecores)",
-    "ko-KR": "무제한 상환 한도({cost} Firecores)",
+    "en-US": "Redeem unlimited quota ({cost} Firecores)",
+    "es-ES": "Canjear cuota ilimitada ({cost} Firecores)",
+    "ar-EG": "استبدال حصة غير محدودة ({cost} Firecores)",
+    "pt-PT": "Resgatar quota ilimitada ({cost} Firecores)",
+    "ru-RU": "Обменять на безлимит ({cost} Firecores)",
+    "ja-JP": "無制限クォータと交換 ({cost} Firecores)",
+    "de-DE": "Unbegrenztes Kontingent einlösen ({cost} Firecores)",
+    "fr-FR": "Échanger contre un quota illimité ({cost} Firecores)",
+    "ko-KR": "무제한 할당량 교환 ({cost} Firecores)",
     "$files": ["src/renderer/components/invitation/UnlockPrivateQuotaModal.tsx(5764-5786)"],
-    "$id": 10494
+    "$id": 10494,
+    "$reviewed": {
+      "ar-EG": "99168181",
+      "de-DE": "ea587e43",
+      "en-US": "45bd5de3",
+      "es-ES": "c2179d9f",
+      "fr-FR": "c0486c15",
+      "ja-JP": "7b8cbff9",
+      "ko-KR": "352bbf3b",
+      "pt-PT": "a703a414",
+      "ru-RU": "2476ed53"
+    }
   },
   "收集萤火": {
     "en-US": "Get Firecores",
@@ -231,7 +418,18 @@
     "fr-FR": "Obtenez des Firecores",
     "ko-KR": "Firecores을 얻으세요",
     "$files": ["src/renderer/components/invitation/UnlockPrivateQuotaModal.tsx(6105-6113)"],
-    "$id": 10495
+    "$id": 10495,
+    "$reviewed": {
+      "ar-EG": "fd03e748",
+      "de-DE": "5498dfd9",
+      "en-US": "2068999a",
+      "es-ES": "f50b83a7",
+      "fr-FR": "689bc208",
+      "ja-JP": "3841a328",
+      "ko-KR": "fb5fef93",
+      "pt-PT": "91cbad65",
+      "ru-RU": "45f117fa"
+    }
   },
   "稍后再说": {
     "en-US": "Later",
@@ -244,6 +442,17 @@
     "fr-FR": "Plus tard",
     "ko-KR": "나중에 하기",
     "$files": ["src/renderer/components/invitation/UnlockPrivateQuotaModal.tsx(6245-6253)"],
-    "$id": 10496
+    "$id": 10496,
+    "$reviewed": {
+      "ar-EG": "4a459e52",
+      "de-DE": "a1ec84cf",
+      "en-US": "56e2f5d3",
+      "es-ES": "df904089",
+      "fr-FR": "1f42ab3b",
+      "ja-JP": "df045200",
+      "ko-KR": "c9c8403d",
+      "pt-PT": "e98fdfc7",
+      "ru-RU": "f4da99c4"
+    }
   }
 }

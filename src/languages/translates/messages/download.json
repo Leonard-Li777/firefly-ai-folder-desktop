@@ -1,12 +1,12 @@
 {
   "计算中": {
-    "en-US": "Computing\r",
+    "en-US": "Computing",
     "es-ES": "Cálculo en curso",
-    "ar-EG": "جاري الحساب\r",
+    "ar-EG": "جاري الحساب",
     "pt-PT": "A calcular",
-    "ru-RU": "Вычисления\r",
+    "ru-RU": "Вычисления",
     "ja-JP": "計算中",
-    "de-DE": "Berechnung läuft\r",
+    "de-DE": "Berechnung läuft",
     "fr-FR": "Calcul en cours",
     "ko-KR": "계산 중",
     "$files": [
@@ -14,45 +14,78 @@
       "src/renderer/components/download/ModelDownloadProgress.tsx(2519-2526)",
       "src/renderer/components/download/ModelDownloadProgress.tsx(8636-8643)"
     ],
-    "$id": 3925
+    "$id": 3925,
+    "$reviewed": {
+      "ar-EG": "fdd1e629",
+      "de-DE": "050be63a",
+      "en-US": "e8868176",
+      "es-ES": "d9737c39",
+      "fr-FR": "d976e804",
+      "ja-JP": "eb2489b7",
+      "ko-KR": "baa4c1d3",
+      "pt-PT": "d3610fe1",
+      "ru-RU": "fa95f3f5"
+    }
   },
   "请稍候...": {
-    "en-US": "Please wait...\r",
+    "en-US": "Please wait...",
     "es-ES": "Espere un momento...",
-    "ar-EG": "الرجاء الانتظار...\r",
+    "ar-EG": "الرجاء الانتظار...",
     "pt-PT": "Por favor, aguarde...",
-    "ru-RU": "Подождите...\r",
+    "ru-RU": "Подождите...",
     "ja-JP": "しばらくお待ちください...",
-    "de-DE": "Bitte warten Sie...\r",
+    "de-DE": "Bitte warten Sie...",
     "fr-FR": "Veuillez patienter...",
     "ko-KR": "잠시 기다려 주세요...",
     "$files": ["src/renderer/components/download/ModelDownloadProgress.tsx(2003-2013)"],
-    "$id": 3926
+    "$id": 3926,
+    "$reviewed": {
+      "ar-EG": "09bc2090",
+      "de-DE": "cac1bbd3",
+      "en-US": "89e944f8",
+      "es-ES": "bf31da1e",
+      "fr-FR": "4c6ba42f",
+      "ja-JP": "dcd29254",
+      "ko-KR": "2f99e102",
+      "pt-PT": "1d979a56",
+      "ru-RU": "2b563898"
+    }
   },
   "秒": {
-    "en-US": "Seconds\r",
+    "en-US": "Seconds",
     "es-ES": "Segundos",
-    "ar-EG": "ثانية\r",
+    "ar-EG": "ثانية",
     "pt-PT": "Segundos",
-    "ru-RU": "сек.\r",
-    "ja-JP": "2番",
-    "de-DE": "Sekunden\r",
+    "ru-RU": "сек.",
+    "ja-JP": "秒",
+    "de-DE": "Sekunden",
     "fr-FR": "Secondes",
     "ko-KR": "초",
     "$files": [
       "src/renderer/components/download/ModelDownloadProgress.tsx(2087-2092)",
       "src/renderer/components/download/ModelDownloadProgress.tsx(2228-2233)"
     ],
-    "$id": 3927
+    "$id": 3927,
+    "$reviewed": {
+      "ar-EG": "8fdf716e",
+      "de-DE": "3655e933",
+      "en-US": "5fb1db52",
+      "es-ES": "6de9df82",
+      "fr-FR": "c255ffab",
+      "ja-JP": "eb6aaba1",
+      "ko-KR": "3845248e",
+      "pt-PT": "6de9df82",
+      "ru-RU": "d9ea483e"
+    }
   },
   "分钟": {
-    "en-US": "Minutes\r",
+    "en-US": "Minutes",
     "es-ES": "Minutos",
-    "ar-EG": "دقيقة\r",
+    "ar-EG": "دقيقة",
     "pt-PT": "Minutos",
-    "ru-RU": "мин.\r",
+    "ru-RU": "мин.",
     "ja-JP": "分",
-    "de-DE": "Minuten\r",
+    "de-DE": "Minuten",
     "fr-FR": "Minutes",
     "ko-KR": "분",
     "$files": [
@@ -60,117 +93,216 @@
       "src/renderer/components/download/ModelDownloadProgress.tsx(2282-2288)",
       "src/renderer/components/download/ModelDownloadProgress.tsx(2422-2428)"
     ],
-    "$id": 3928
+    "$id": 3928,
+    "$reviewed": {
+      "ar-EG": "b030187c",
+      "de-DE": "497af2bf",
+      "en-US": "092f99ea",
+      "es-ES": "ef5a56c6",
+      "fr-FR": "092f99ea",
+      "ja-JP": "0d7416e2",
+      "ko-KR": "0b877b72",
+      "pt-PT": "ef5a56c6",
+      "ru-RU": "77563efc"
+    }
   },
   "小时": {
-    "en-US": "Hours\r",
+    "en-US": "Hours",
     "es-ES": "Horas",
-    "ar-EG": "ساعة\r",
+    "ar-EG": "ساعة",
     "pt-PT": "Horas",
-    "ru-RU": "час.\r",
+    "ru-RU": "час.",
     "ja-JP": "時間",
-    "de-DE": "Stunden\r",
+    "de-DE": "Stunden",
     "fr-FR": "Heures",
     "ko-KR": "시간",
     "$files": [
       "src/renderer/components/download/ModelDownloadProgress.tsx(2394-2400)",
       "src/renderer/components/download/ModelDownloadProgress.tsx(2477-2483)"
     ],
-    "$id": 3929
+    "$id": 3929,
+    "$reviewed": {
+      "ar-EG": "40add5d3",
+      "de-DE": "f3bf6eff",
+      "en-US": "9e25a34e",
+      "es-ES": "4d653200",
+      "fr-FR": "b4448c06",
+      "ja-JP": "09558b2c",
+      "ko-KR": "6c35133c",
+      "pt-PT": "4d653200",
+      "ru-RU": "7388f11c"
+    }
   },
   "下载出错": {
-    "en-US": "Download error\r",
+    "en-US": "Download error",
     "es-ES": "Error de descarga",
-    "ar-EG": "خطأ في التنزيل\r",
+    "ar-EG": "خطأ في التنزيل",
     "pt-PT": "Erro na transferência",
-    "ru-RU": "Ошибка загрузки\r",
+    "ru-RU": "Ошибка загрузки",
     "ja-JP": "ダウンロードエラー",
-    "de-DE": "Fehler beim Herunterladen\r",
+    "de-DE": "Fehler beim Herunterladen",
     "fr-FR": "Erreur de téléchargement",
     "ko-KR": "다운로드 오류",
     "$files": [
       "src/renderer/components/download/ModelDownloadProgress.tsx(4596-4604)",
       "src/renderer/components/download/ModelDownloadProgress.tsx(9809-9817)"
     ],
-    "$id": 3930
+    "$id": 3930,
+    "$reviewed": {
+      "ar-EG": "11ca5c46",
+      "de-DE": "9e113cf9",
+      "en-US": "686de52d",
+      "es-ES": "1679e016",
+      "fr-FR": "c0efd348",
+      "ja-JP": "71ef00f2",
+      "ko-KR": "68c90bf2",
+      "pt-PT": "3ca5d046",
+      "ru-RU": "badc6064"
+    }
   },
   "正在尝试恢复...": {
-    "en-US": "Attempting to resume...\r",
+    "en-US": "Attempting to resume...",
     "es-ES": "Intentando recuperar...",
-    "ar-EG": "جاري محاولة الاستعادة...\r",
+    "ar-EG": "جاري محاولة الاستعادة...",
     "pt-PT": "A tentar recuperar...",
-    "ru-RU": "Попытка восстановить...\r",
+    "ru-RU": "Попытка восстановить...",
     "ja-JP": "復元を試行中...",
-    "de-DE": "Versuch, wiederherzustellen...\r",
+    "de-DE": "Versuch, wiederherzustellen...",
     "fr-FR": "Tentative de récupération...",
     "ko-KR": "복구 시도 중...",
     "$files": ["src/renderer/components/download/ModelDownloadProgress.tsx(4645-4658)"],
-    "$id": 3931
+    "$id": 3931,
+    "$reviewed": {
+      "ar-EG": "1ac3a43f",
+      "de-DE": "a4c88d0a",
+      "en-US": "4d368a77",
+      "es-ES": "85074530",
+      "fr-FR": "c742b0d6",
+      "ja-JP": "44598eb1",
+      "ko-KR": "60af3b92",
+      "pt-PT": "4f515b51",
+      "ru-RU": "f5da04e6"
+    }
   },
   "已暂停": {
-    "en-US": "Paused\r",
+    "en-US": "Paused",
     "es-ES": "Pausado",
-    "ar-EG": "موقوف\r",
+    "ar-EG": "موقوف",
     "pt-PT": "Em pausa",
-    "ru-RU": "Пауза\r",
+    "ru-RU": "Пауза",
     "ja-JP": "一時停止",
-    "de-DE": "Pausiert\r",
+    "de-DE": "Pausiert",
     "fr-FR": "En pause",
     "ko-KR": "일시 중지됨",
     "$files": ["src/renderer/components/download/ModelDownloadProgress.tsx(4686-4693)"],
-    "$id": 3932
+    "$id": 3932,
+    "$reviewed": {
+      "ar-EG": "499473f3",
+      "de-DE": "09b952c1",
+      "en-US": "c7dfb6f1",
+      "es-ES": "7f7e6f6b",
+      "fr-FR": "3a366de4",
+      "ja-JP": "21941967",
+      "ko-KR": "328d2ce1",
+      "pt-PT": "e1133745",
+      "ru-RU": "03498e39"
+    }
   },
   "正在下载...": {
-    "en-US": "Downloading...\r",
+    "en-US": "Downloading...",
     "es-ES": "Descargando...",
-    "ar-EG": "جاري التنزيل...\r",
+    "ar-EG": "جاري التنزيل...",
     "pt-PT": "A transferir...",
-    "ru-RU": "Загрузка...\r",
+    "ru-RU": "Загрузка...",
     "ja-JP": "ダウンロード中...",
-    "de-DE": "Lädt herunter...\r",
+    "de-DE": "Lädt herunter...",
     "fr-FR": "Téléchargement en cours...",
     "ko-KR": "다운로드 중...",
     "$files": ["src/renderer/components/download/ModelDownloadProgress.tsx(4726-4737)"],
-    "$id": 3933
+    "$id": 3933,
+    "$reviewed": {
+      "ar-EG": "440ed87a",
+      "de-DE": "461d659e",
+      "en-US": "66f3ac75",
+      "es-ES": "6984f0fb",
+      "fr-FR": "f72465bb",
+      "ja-JP": "d4c94d27",
+      "ko-KR": "88ff426e",
+      "pt-PT": "1de6fa24",
+      "ru-RU": "a90ed335"
+    }
   },
   "下载完成": {
-    "en-US": "Download complete\r",
+    "en-US": "Download complete",
     "es-ES": "Descarga completada",
-    "ar-EG": "اكتمل التنزيل\r",
+    "ar-EG": "اكتمل التنزيل",
     "pt-PT": "Transferência concluída",
-    "ru-RU": "Загрузка завершена\r",
+    "ru-RU": "Загрузка завершена",
     "ja-JP": "ダウンロード完了",
-    "de-DE": "Download abgeschlossen\r",
+    "de-DE": "Download abgeschlossen",
     "fr-FR": "Téléchargement terminé",
     "ko-KR": "다운로드 완료",
     "$files": ["src/renderer/components/download/ModelDownloadProgress.tsx(4789-4797)"],
-    "$id": 3934
+    "$id": 3934,
+    "$reviewed": {
+      "ar-EG": "bf1f1c2a",
+      "de-DE": "9c0f5cdb",
+      "en-US": "95efb337",
+      "es-ES": "c70ba817",
+      "fr-FR": "91788dc3",
+      "ja-JP": "0ceadd82",
+      "ko-KR": "06ceb731",
+      "pt-PT": "9fd80b0c",
+      "ru-RU": "1247d0c6"
+    }
   },
   "等待开始": {
-    "en-US": "Waiting to start\r",
+    "en-US": "Waiting to start",
     "es-ES": "Esperando para comenzar",
-    "ar-EG": "في انتظار البدء\r",
+    "ar-EG": "في انتظار البدء",
     "pt-PT": "A aguardar o início",
-    "ru-RU": "Ожидание начала\r",
+    "ru-RU": "Ожидание начала",
     "ja-JP": "開始を待機中",
-    "de-DE": "Warten auf Start\r",
+    "de-DE": "Warten auf Start",
     "fr-FR": "En attente du démarrage",
     "ko-KR": "시작 대기 중",
     "$files": ["src/renderer/components/download/ModelDownloadProgress.tsx(4811-4819)"],
-    "$id": 3935
+    "$id": 3935,
+    "$reviewed": {
+      "ar-EG": "d545b689",
+      "de-DE": "3c821efa",
+      "en-US": "0bc8a5b2",
+      "es-ES": "b0e74eca",
+      "fr-FR": "5d3beccb",
+      "ja-JP": "fc142e03",
+      "ko-KR": "8e620b1a",
+      "pt-PT": "0ec2a9d7",
+      "ru-RU": "b2ba6023"
+    }
   },
   "文件": {
-    "en-US": "Document",
-    "es-ES": "Documento",
-    "ar-EG": "وثيقة",
-    "pt-PT": "Documento",
-    "ru-RU": "документ",
-    "ja-JP": "書類",
-    "de-DE": "Dokumentieren",
-    "fr-FR": "Document",
-    "ko-KR": "문서",
+    "en-US": "File",
+    "es-ES": "Archivo",
+    "ar-EG": "ملف",
+    "pt-PT": "Ficheiro",
+    "ru-RU": "Файл",
+    "ja-JP": "ファイル",
+    "de-DE": "Datei",
+    "fr-FR": "Fichier",
+    "ko-KR": "파일",
     "$files": ["src/renderer/components/download/ModelDownloadProgress.tsx(5999-6005)"],
-    "$id": 4385
+    "$id": 4385,
+    "$reviewed": {
+      "ar-EG": "ae56c3a5",
+      "de-DE": "e9e7baf1",
+      "en-US": "2c3cafa4",
+      "es-ES": "6a2262aa",
+      "fr-FR": "f0fa5745",
+      "ja-JP": "6422db7e",
+      "ko-KR": "68b8eecb",
+      "pt-PT": "0835d9eb",
+      "ru-RU": "94b8df93"
+    }
   },
   "镜像加速": {
     "en-US": "Mirror acceleration",
@@ -183,20 +315,42 @@
     "fr-FR": "Accélération du miroir",
     "ko-KR": "미러 가속",
     "$files": ["src/renderer/components/download/ModelDownloadProgress.tsx(6719-6727)"],
-    "$id": 4295
+    "$id": 4295,
+    "$reviewed": {
+      "ar-EG": "4aa04c3d",
+      "de-DE": "98127826",
+      "en-US": "21245cb0",
+      "es-ES": "261fb9d7",
+      "fr-FR": "74cda824",
+      "ja-JP": "e136efbd",
+      "ko-KR": "2851c09b",
+      "pt-PT": "f8cbc019",
+      "ru-RU": "e8f1324f"
+    }
   },
   "Hugginface官方源": {
-    "en-US": "Huggingface official source",
-    "es-ES": "Fuente oficial de Huggingface.",
-    "ar-EG": "Huggingface المصدر الرسمي",
-    "pt-PT": "Fonte oficial Huggingface",
-    "ru-RU": "Официальный источник Huggingface",
-    "ja-JP": "Hugginface公式ソース",
-    "de-DE": "Offizielle Quelle von Huggingface",
-    "fr-FR": "Source officielle de Huggingface",
-    "ko-KR": "허깅페이스 공식 출처",
+    "en-US": "Hugging Face Official Source",
+    "es-ES": "Fuente oficial de Hugging Face",
+    "ar-EG": "المصدر الرسمي لـ Hugging Face",
+    "pt-PT": "Fonte oficial do Hugging Face",
+    "ru-RU": "Официальный источник Hugging Face",
+    "ja-JP": "Hugging Face 公式ソース",
+    "de-DE": "Offizielle Hugging Face-Quelle",
+    "fr-FR": "Source officielle Hugging Face",
+    "ko-KR": "Hugging Face 공식 소스",
     "$files": ["src/renderer/components/download/ModelDownloadProgress.tsx(6795-6812)"],
-    "$id": 4296
+    "$id": 4296,
+    "$reviewed": {
+      "ar-EG": "09683c87",
+      "de-DE": "42a9a6ae",
+      "en-US": "a61463fc",
+      "es-ES": "2fcb65d4",
+      "fr-FR": "359aecd3",
+      "ja-JP": "45597de5",
+      "ko-KR": "01dcaafd",
+      "pt-PT": "93322868",
+      "ru-RU": "6648bbdc"
+    }
   },
   "{error}，请稍后再试或选择其它模型下载": {
     "en-US": "{error}, please try again later or choose another model to download",
@@ -209,98 +363,186 @@
     "fr-FR": "{error}，Veuillez réessayer plus tard ou choisissez un autre modèle pour le téléchargement",
     "ko-KR": "{error}，잠시 후 다시 시도하거나 다른 모델을 선택하여 다운로드하세요.",
     "$files": ["src/renderer/components/download/ModelDownloadProgress.tsx(9906-9932)"],
-    "$id": 4362
+    "$id": 4362,
+    "$reviewed": {
+      "ar-EG": "462b4e77",
+      "de-DE": "6ceb697e",
+      "en-US": "acb8feea",
+      "es-ES": "14d9b24f",
+      "fr-FR": "5c6f1ac3",
+      "ja-JP": "250906c5",
+      "ko-KR": "56ab19c3",
+      "pt-PT": "e6a19744",
+      "ru-RU": "45da9959"
+    }
   },
   "重试": {
-    "en-US": "Retry\r",
+    "en-US": "Retry",
     "es-ES": "Reintentar",
-    "ar-EG": "أعد المحاولة\r",
+    "ar-EG": "أعد المحاولة",
     "pt-PT": "Repetir",
-    "ru-RU": "Повторите попытку\r",
+    "ru-RU": "Повторите попытку",
     "ja-JP": "再試行",
-    "de-DE": "Erneut versuchen\r",
+    "de-DE": "Erneut versuchen",
     "fr-FR": "Réessayer",
     "ko-KR": "다시 시도",
     "$files": ["src/renderer/components/download/ModelDownloadProgress.tsx(10620-10626)"],
-    "$id": 3937
+    "$id": 3937,
+    "$reviewed": {
+      "ar-EG": "69ca06ab",
+      "de-DE": "3234b7ec",
+      "en-US": "9f5cd8a2",
+      "es-ES": "adec7b4f",
+      "fr-FR": "895d416b",
+      "ja-JP": "5213848a",
+      "ko-KR": "0c767cec",
+      "pt-PT": "4536605b",
+      "ru-RU": "25a5b426"
+    }
   },
   "手动下载提示": {
-    "en-US": "Manual Download Prompt\r",
+    "en-US": "Manual Download Prompt",
     "es-ES": "Sugerencia de descarga manual",
-    "ar-EG": "تلميح التنزيل اليدوي\r",
+    "ar-EG": "تلميح التنزيل اليدوي",
     "pt-PT": "Sugestão de transferência manual",
-    "ru-RU": "Руководство по ручной загрузке\r",
+    "ru-RU": "Руководство по ручной загрузке",
     "ja-JP": "手動ダウンロードの案内",
-    "de-DE": "Hinweis zum manuellen Herunterladen\r",
+    "de-DE": "Hinweis zum manuellen Herunterladen",
     "fr-FR": "Invite de téléchargement manuel",
     "ko-KR": "수동 다운로드 안내",
     "$files": ["src/renderer/components/download/ModelDownloadProgress.tsx(11768-11778)"],
-    "$id": 3938
+    "$id": 3938,
+    "$reviewed": {
+      "ar-EG": "e11056b4",
+      "de-DE": "acd1e15c",
+      "en-US": "62f1f1a2",
+      "es-ES": "6238e2b6",
+      "fr-FR": "8042e1b2",
+      "ja-JP": "6b37fe6c",
+      "ko-KR": "9ca7376e",
+      "pt-PT": "a829175e",
+      "ru-RU": "55f3e86c"
+    }
   },
   "如果下载不成功，请手动下载以下文件到模型存储目录：": {
-    "en-US": "If the download fails, please manually download the following file to the model storage directory:\r",
+    "en-US": "If the download fails, please manually download the following file to the model storage directory:",
     "es-ES": "Si la descarga no es exitosa, descargue manualmente el siguiente archivo al directorio de almacenamiento del modelo:",
-    "ar-EG": "إذا لم ينجح التنزيل، يرجى تنزيل الملف التالي يدويًا إلى دليل تخزين النموذج:\r",
+    "ar-EG": "إذا لم ينجح التنزيل، يرجى تنزيل الملف التالي يدويًا إلى دليل تخزين النموذج:",
     "pt-PT": "Se a transferência não for bem-sucedida, transfira manualmente o seguinte ficheiro para o diretório de armazenamento do modelo:",
-    "ru-RU": "Если загрузка не выполнена, загрузите вручную следующие файлы в каталог хранения модели:\r",
+    "ru-RU": "Если загрузка не выполнена, загрузите вручную следующие файлы в каталог хранения модели:",
     "ja-JP": "ダウンロードが失敗した場合は、以下のファイルを手動でモデル保存ディレクトリにダウンロードしてください:",
-    "de-DE": "Falls der Download nicht erfolgreich ist, laden Sie bitte manuell folgende Datei in das Modell-Speicherverzeichnis herunter:\r",
+    "de-DE": "Falls der Download nicht erfolgreich ist, laden Sie bitte manuell folgende Datei in das Modell-Speicherverzeichnis herunter:",
     "fr-FR": "Si le téléchargement échoue, veuillez télécharger manuellement le fichier suivant dans le répertoire de stockage du modèle :",
     "ko-KR": "다운로드가 실패할 경우, 다음 파일을 모델 저장 디렉토리로 수동 다운로드해 주세요:",
     "$files": ["src/renderer/components/download/ModelDownloadProgress.tsx(11825-11854)"],
-    "$id": 3939
+    "$id": 3939,
+    "$reviewed": {
+      "ar-EG": "349cf67e",
+      "de-DE": "c6f8599d",
+      "en-US": "adc8e77e",
+      "es-ES": "8cd6cd0b",
+      "fr-FR": "4faaaf1c",
+      "ja-JP": "e2c7a190",
+      "ko-KR": "8a3275ff",
+      "pt-PT": "d58333f9",
+      "ru-RU": "37332286"
+    }
   },
   "下载地址": {
-    "en-US": "Download URL\r",
+    "en-US": "Download URL",
     "es-ES": "Dirección de descarga",
-    "ar-EG": "رابط التنزيل\r",
+    "ar-EG": "رابط التنزيل",
     "pt-PT": "Endereço da transferência",
-    "ru-RU": "Ссылка на загрузку\r",
+    "ru-RU": "Ссылка на загрузку",
     "ja-JP": "ダウンロードURL",
-    "de-DE": "Download-Adresse\r",
+    "de-DE": "Download-Adresse",
     "fr-FR": "Adresse de téléchargement",
     "ko-KR": "다운로드 주소",
     "$files": ["src/renderer/components/download/ModelDownloadProgress.tsx(12031-12039)"],
-    "$id": 3940
+    "$id": 3940,
+    "$reviewed": {
+      "ar-EG": "c4b568ff",
+      "de-DE": "6398f4cb",
+      "en-US": "42aa0f68",
+      "es-ES": "c5ff2d3f",
+      "fr-FR": "7cf5d261",
+      "ja-JP": "c848161f",
+      "ko-KR": "001cff6c",
+      "pt-PT": "450e0f24",
+      "ru-RU": "35052610"
+    }
   },
   "模型存储目录": {
-    "en-US": "Model storage directory\r",
+    "en-US": "Model storage directory",
     "es-ES": "Directorio de almacenamiento del modelo",
-    "ar-EG": "دليل تخزين النموذج\r",
+    "ar-EG": "دليل تخزين النموذج",
     "pt-PT": "Diretório de armazenamento do modelo",
-    "ru-RU": "Каталог хранения модели\r",
+    "ru-RU": "Каталог хранения модели",
     "ja-JP": "モデル保存ディレクトリ",
-    "de-DE": "Modell-Speicherverzeichnis\r",
+    "de-DE": "Modell-Speicherverzeichnis",
     "fr-FR": "Répertoire de stockage du modèle",
     "ko-KR": "모델 저장 디렉토리",
     "$files": ["src/renderer/components/download/ModelDownloadProgress.tsx(12731-12741)"],
-    "$id": 3941
+    "$id": 3941,
+    "$reviewed": {
+      "ar-EG": "2cd28e55",
+      "de-DE": "e536faa4",
+      "en-US": "7e7cca27",
+      "es-ES": "41ceea9b",
+      "fr-FR": "d46277c8",
+      "ja-JP": "72945050",
+      "ko-KR": "b568effd",
+      "pt-PT": "0ae07aa4",
+      "ru-RU": "2b5b03a4"
+    }
   },
   "暂停": {
-    "en-US": "Pause\r",
+    "en-US": "Pause",
     "es-ES": "Pausar",
-    "ar-EG": "إيقاف مؤقت\r",
+    "ar-EG": "إيقاف مؤقت",
     "pt-PT": "Pausa",
-    "ru-RU": "Пауза\r",
+    "ru-RU": "Пауза",
     "ja-JP": "一時停止",
-    "de-DE": "Pausieren\r",
+    "de-DE": "Pausieren",
     "fr-FR": "Pause",
     "ko-KR": "일시 중지",
     "$files": ["src/renderer/components/download/ModelDownloadProgress.tsx(13547-13553)"],
-    "$id": 3942
+    "$id": 3942,
+    "$reviewed": {
+      "ar-EG": "1e5093f2",
+      "de-DE": "95175c77",
+      "en-US": "781961bc",
+      "es-ES": "8e0f5ed9",
+      "fr-FR": "781961bc",
+      "ja-JP": "21941967",
+      "ko-KR": "13293e60",
+      "pt-PT": "77b70c3e",
+      "ru-RU": "03498e39"
+    }
   },
   "继续": {
-    "en-US": "Resume\r",
+    "en-US": "Resume",
     "es-ES": "Continuar",
-    "ar-EG": "متابع\r",
+    "ar-EG": "متابع",
     "pt-PT": "Continuar",
-    "ru-RU": "Продолжить\r",
+    "ru-RU": "Продолжить",
     "ja-JP": "再開",
-    "de-DE": "Fortsetzen\r",
+    "de-DE": "Fortsetzen",
     "fr-FR": "Reprendre",
     "ko-KR": "계속",
     "$files": ["src/renderer/components/download/ModelDownloadProgress.tsx(13875-13881)"],
-    "$id": 3943
+    "$id": 3943,
+    "$reviewed": {
+      "ar-EG": "56b1af0e",
+      "de-DE": "b992fad8",
+      "en-US": "b3bd0b5a",
+      "es-ES": "b8cb6f8b",
+      "fr-FR": "1c56710b",
+      "ja-JP": "cde3eb97",
+      "ko-KR": "995224fb",
+      "pt-PT": "b8cb6f8b",
+      "ru-RU": "3f75368a"
+    }
   },
   "取消": {
     "en-US": "Cancel",
@@ -313,6 +555,17 @@
     "fr-FR": "Annuler",
     "ko-KR": "취소",
     "$files": ["src/renderer/components/download/ModelDownloadProgress.tsx(14263-14269)"],
-    "$id": 3944
+    "$id": 3944,
+    "$reviewed": {
+      "ar-EG": "e776b020",
+      "de-DE": "07af7cb3",
+      "en-US": "77dfd213",
+      "es-ES": "c111e0ab",
+      "fr-FR": "49ba3292",
+      "ja-JP": "269b0f92",
+      "ko-KR": "19b2d19b",
+      "pt-PT": "c111e0ab",
+      "ru-RU": "0ec753be"
+    }
   }
 }

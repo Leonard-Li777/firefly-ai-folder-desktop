@@ -1,68 +1,123 @@
 {
   "萤核智能文件夹需要访问您的“下载”文件夹以整理和检索文件。": {
-    "en-US": "Firefly Core Smart Folder needs to access your \"Downloads\" folder to organize and retrieve files.",
-    "es-ES": "La Firefly AI Folder Core necesita acceder a su carpeta \"Descargas\" para organizar y recuperar archivos.",
-    "ar-EG": "اليراع الأساسية مجلد الذكية يحتاج إلى الوصول إلى مجلد \"التنزيلات\" لتنظيم واسترجاع الملفات.",
-    "pt-PT": "Firefly Core Smart Folder precisa acessar sua pasta \"Downloads\" para organizar e recuperar arquivos.",
-    "ru-RU": "Firefly Core Smart Folder необходим доступ к вашей папке \"Загрузки\" для упорядочивания и извлечения файлов.",
-    "ja-JP": "Firefly Core Smart Folderは、ファイルを整理および取得するために「ダウンロード」フォルダにアクセスする必要があります。",
-    "de-DE": "Firefly Core Smart Folder muss auf Ihren Ordner \"Downloads\" zugreifen, um Dateien zu organisieren und abzurufen.",
-    "fr-FR": "Firefly Core Smart Folder doit accéder à votre dossier \"Téléchargements\" pour organiser et récupérer les fichiers.",
-    "ko-KR": "반딧불 코어 스마트 폴더는\"다운로드\"폴더에 액세스하여 파일을 구성하고 검색해야합니다.",
+    "en-US": "Firefly AI Folder needs access to your \"Downloads\" folder to organize and search files.",
+    "es-ES": "Firefly AI Folder necesita acceso a su carpeta \"Descargas\" para organizar y buscar archivos.",
+    "ar-EG": "يحتاج Firefly AI Folder إلى الوصول إلى مجلد \"التنزيلات\" لتنظيم الملفات والبحث فيها.",
+    "pt-PT": "O Firefly AI Folder precisa de acesso à sua pasta \"Transferências\" para organizar e pesquisar ficheiros.",
+    "ru-RU": "Firefly AI Folder требуется доступ к папке «Загрузки» для организации и поиска файлов.",
+    "ja-JP": "Firefly AI Folder は、ファイルの整理と検索のために「ダウンロード」フォルダへのアクセスを必要とします。",
+    "de-DE": "Firefly AI Folder benötigt Zugriff auf Ihren Ordner „Downloads“, um Dateien zu organisieren und zu durchsuchen.",
+    "fr-FR": "Firefly AI Folder a besoin d’accéder à votre dossier « Téléchargements » pour organiser et rechercher des fichiers.",
+    "ko-KR": "Firefly AI Folder가 파일을 정리하고 검색하려면 \"다운로드\" 폴더에 대한 접근 권한이 필요합니다.",
     "$files": ["src/electron/constants/mac-permissions.ts(447-480)"],
-    "$id": 21849
+    "$id": 21849,
+    "$reviewed": {
+      "ar-EG": "4fe55dd2",
+      "de-DE": "b3dc110a",
+      "en-US": "8b7bfa37",
+      "es-ES": "bf2c8ed0",
+      "fr-FR": "ba2aecc0",
+      "ja-JP": "3d12edb0",
+      "ko-KR": "5a8fa2bc",
+      "pt-PT": "7690cc3a",
+      "ru-RU": "ee571d85"
+    }
   },
   "萤核智能文件夹需要访问您的“桌面”文件夹以整理和检索文件。": {
-    "en-US": "Firefly Core Smart Folders requires access to your “Desktop” folder to organize and retrieve files.",
-    "es-ES": "Las carpetas inteligentes Firefly Core requieren acceso a la carpeta \"Escritorio\" para organizar y recuperar archivos.",
-    "ar-EG": "اليراع الأساسية المجلدات الذكية يتطلب الوصول إلى مجلد \"سطح المكتب\" لتنظيم واسترجاع الملفات.",
-    "pt-PT": "Firefly Core Smart Folders requer acesso à sua pasta\" Desktop \" para organizar e recuperar arquivos.",
-    "ru-RU": "Firefly Core Smart Folders требует доступа к вашей папке “Рабочий стол” для упорядочивания и извлечения файлов.",
-    "ja-JP": "Firefly Core Smart Foldersでは、ファイルを整理して取得するために\"Desktop\"フォルダにアクセスする必要があります。",
-    "de-DE": "Firefly Core Smart Folders benötigt Zugriff auf Ihren \"Desktop\" -Ordner, um Dateien zu organisieren und abzurufen.",
-    "fr-FR": "Firefly Core Smart Folders nécessite l'accès à votre dossier \"Bureau\" pour organiser et récupérer les fichiers.",
-    "ko-KR": "반딧불 코어 스마트 폴더는 파일을 구성하고 검색 할\"바탕 화면\"폴더에 액세스해야합니다.",
+    "en-US": "Firefly AI Folder needs access to your \"Desktop\" folder to organize and search files.",
+    "es-ES": "Firefly AI Folder necesita acceso a su carpeta \"Escritorio\" para organizar y buscar archivos.",
+    "ar-EG": "يحتاج Firefly AI Folder إلى الوصول إلى مجلد \"سطح المكتب\" لتنظيم الملفات والبحث فيها.",
+    "pt-PT": "O Firefly AI Folder precisa de acesso à sua pasta \"Ambiente de Trabalho\" para organizar e pesquisar ficheiros.",
+    "ru-RU": "Firefly AI Folder требуется доступ к папке «Рабочий стол» для организации и поиска файлов.",
+    "ja-JP": "Firefly AI Folder は、ファイルの整理と検索のために「デスクトップ」フォルダへのアクセスを必要とします。",
+    "de-DE": "Firefly AI Folder benötigt Zugriff auf Ihren Ordner „Schreibtisch“, um Dateien zu organisieren und zu durchsuchen.",
+    "fr-FR": "Firefly AI Folder a besoin d’accéder à votre dossier « Bureau » pour organiser et rechercher des fichiers.",
+    "ko-KR": "Firefly AI Folder가 파일을 정리하고 검색하려면 \"바탕 화면\" 폴더에 대한 접근 권한이 필요합니다.",
     "$files": ["src/electron/constants/mac-permissions.ts(521-554)"],
-    "$id": 21850
+    "$id": 21850,
+    "$reviewed": {
+      "ar-EG": "29800a2d",
+      "de-DE": "e2bcb618",
+      "en-US": "8bb46cc9",
+      "es-ES": "4dfb2952",
+      "fr-FR": "28004f70",
+      "ja-JP": "434539df",
+      "ko-KR": "b52d347d",
+      "pt-PT": "e4dcd9e6",
+      "ru-RU": "cb0dd908"
+    }
   },
   "萤核智能文件夹需要访问您的“文稿”文件夹以整理和检索文件。": {
-    "en-US": "Firefly Core Smart Folders requires access to your “Documents” folder to organize and retrieve files.",
-    "es-ES": "Las carpetas inteligentes Firefly Core requieren acceso a su carpeta \"Documentos\" para organizar y recuperar archivos.",
-    "ar-EG": "اليراع الأساسية المجلدات الذكية يتطلب الوصول إلى مجلد \"المستندات\" لتنظيم واسترجاع الملفات.",
-    "pt-PT": "O Firefly Core Smart Folders requer acesso à pasta\" Documentos \" para organizar e recuperar ficheiros.",
-    "ru-RU": "Firefly Core Smart Folders требует доступа к вашей папке “Документы” для упорядочивания и извлечения файлов.",
-    "ja-JP": "Firefly Core Smart Foldersでは、ファイルを整理および取得するために\"Documents\"フォルダにアクセスする必要があります。",
-    "de-DE": "Firefly Core Smart Folders benötigt Zugriff auf Ihren Ordner \"Dokumente\", um Dateien zu organisieren und abzurufen.",
-    "fr-FR": "Firefly Core Smart Folders nécessite l'accès à votre dossier \"Documents\" pour organiser et récupérer les fichiers.",
-    "ko-KR": "반딧불 코어 스마트 폴더는 파일을 구성하고 검색하기 위해\"문서\"폴더에 액세스해야합니다.",
+    "en-US": "Firefly AI Folder needs access to your \"Documents\" folder to organize and search files.",
+    "es-ES": "Firefly AI Folder necesita acceso a su carpeta \"Documentos\" para organizar y buscar archivos.",
+    "ar-EG": "يحتاج Firefly AI Folder إلى الوصول إلى مجلد \"المستندات\" لتنظيم الملفات والبحث فيها.",
+    "pt-PT": "O Firefly AI Folder precisa de acesso à sua pasta \"Documentos\" para organizar e pesquisar ficheiros.",
+    "ru-RU": "Firefly AI Folder требуется доступ к папке «Документы» для организации и поиска файлов.",
+    "ja-JP": "Firefly AI Folder は、ファイルの整理と検索のために「書類」フォルダへのアクセスを必要とします。",
+    "de-DE": "Firefly AI Folder benötigt Zugriff auf Ihren Ordner „Dokumente“, um Dateien zu organisieren und zu durchsuchen.",
+    "fr-FR": "Firefly AI Folder a besoin d’accéder à votre dossier « Documents » pour organiser et rechercher des fichiers.",
+    "ko-KR": "Firefly AI Folder가 파일을 정리하고 검색하려면 \"문서\" 폴더에 대한 접근 권한이 필요합니다.",
     "$files": ["src/electron/constants/mac-permissions.ts(597-630)"],
-    "$id": 21851
+    "$id": 21851,
+    "$reviewed": {
+      "ar-EG": "59cd71f1",
+      "de-DE": "b35cd26e",
+      "en-US": "3b3634c0",
+      "es-ES": "4ca3d36d",
+      "fr-FR": "52e549a8",
+      "ja-JP": "1d499135",
+      "ko-KR": "9bcd9ce4",
+      "pt-PT": "e2b94d67",
+      "ru-RU": "385a7420"
+    }
   },
   "萤核智能文件夹需要访问外接存储设备以整理和检索文件。": {
-    "en-US": "Firefly Core Smart Folders require access to external storage devices to organize and retrieve files.",
-    "es-ES": "Las carpetas inteligentes Firefly Core requieren acceso a dispositivos de almacenamiento externos para organizar y recuperar archivos.",
-    "ar-EG": "تتطلب المجلدات الذكية اليراع الأساسية الوصول إلى أجهزة التخزين الخارجية لتنظيم واسترجاع الملفات.",
-    "pt-PT": "As pastas inteligentes Firefly Core requerem acesso a dispositivos de armazenamento externos para organizar e recuperar ficheiros.",
-    "ru-RU": "Для организации и извлечения файлов из смарт-папок Firefly Core требуется доступ к внешним устройствам хранения.",
-    "ja-JP": "Firefly Core Smart Foldersでは、ファイルを整理および取得するために外部ストレージデバイスにアクセスする必要があります。",
-    "de-DE": "Firefly Core Smart Folders benötigt Zugriff auf externe Speichergeräte, um Dateien zu organisieren und abzurufen.",
-    "fr-FR": "Les dossiers intelligents Firefly Core nécessitent l'accès à des périphériques de stockage externes pour organiser et récupérer des fichiers.",
-    "ko-KR": "반딧불 코어 스마트 폴더는 파일을 구성하고 검색 할 외부 저장 장치에 액세스해야합니다.",
+    "en-US": "Firefly AI Folder needs access to external storage devices to organize and search files.",
+    "es-ES": "Firefly AI Folder necesita acceso a dispositivos de almacenamiento externos para organizar y buscar archivos.",
+    "ar-EG": "يحتاج Firefly AI Folder إلى الوصول إلى أجهزة التخزين الخارجية لتنظيم الملفات والبحث فيها.",
+    "pt-PT": "O Firefly AI Folder precisa de acesso a dispositivos de armazenamento externos para organizar e pesquisar ficheiros.",
+    "ru-RU": "Firefly AI Folder требуется доступ к внешним накопителям для организации и поиска файлов.",
+    "ja-JP": "Firefly AI Folder は、ファイルの整理と検索のために外部ストレージデバイスへのアクセスを必要とします。",
+    "de-DE": "Firefly AI Folder benötigt Zugriff auf externe Speichergeräte, um Dateien zu organisieren und zu durchsuchen.",
+    "fr-FR": "Firefly AI Folder a besoin d’accéder aux périphériques de stockage externes pour organiser et rechercher des fichiers.",
+    "ko-KR": "Firefly AI Folder가 파일을 정리하고 검색하려면 외장 저장 장치에 대한 접근 권한이 필요합니다.",
     "$files": ["src/electron/constants/mac-permissions.ts(674-704)"],
-    "$id": 21852
+    "$id": 21852,
+    "$reviewed": {
+      "ar-EG": "0dbfba14",
+      "de-DE": "00d10cf8",
+      "en-US": "5d5e7e8b",
+      "es-ES": "a29f8701",
+      "fr-FR": "10089456",
+      "ja-JP": "83b7a2a9",
+      "ko-KR": "ca9dfb05",
+      "pt-PT": "5834f017",
+      "ru-RU": "4bdb9350"
+    }
   },
   "萤核智能文件夹需要访问网络共享卷以整理和检索文件。": {
-    "en-US": "Firefly Core Smart Folders require access to network shared volumes to organize and retrieve files.",
-    "es-ES": "Las carpetas inteligentes Firefly Core requieren acceso a volúmenes compartidos en red para organizar y recuperar archivos.",
-    "ar-EG": "اليراع الأساسية المجلدات الذكية تتطلب الوصول إلى شبكة وحدات التخزين المشتركة لتنظيم واسترجاع الملفات.",
-    "pt-PT": "As pastas inteligentes Firefly Core requerem acesso a volumes Partilhados na rede para organizar e recuperar ficheiros.",
-    "ru-RU": "Для организации и извлечения файлов из смарт-папок Firefly Core требуется доступ к общим сетевым томам.",
-    "ja-JP": "Firefly Core Smart Foldersでは、ファイルを整理および取得するためにネットワーク共有ボリュームにアクセスする必要があります。",
-    "de-DE": "Firefly Core Smart Folders benötigt Zugriff auf freigegebene Netzwerkvolumes, um Dateien zu organisieren und abzurufen.",
-    "fr-FR": "Les dossiers intelligents Firefly Core nécessitent un accès aux volumes partagés du réseau pour organiser et récupérer les fichiers.",
-    "ko-KR": "반딧불 코어 스마트 폴더는 파일을 구성하고 검색하기 위해 네트워크 공유 볼륨에 액세스해야합니다.",
+    "en-US": "Firefly AI Folder needs access to network shared volumes to organize and search files.",
+    "es-ES": "Firefly AI Folder necesita acceso a volúmenes compartidos en red para organizar y buscar archivos.",
+    "ar-EG": "يحتاج Firefly AI Folder إلى الوصول إلى وحدات التخزين المشتركة عبر الشبكة لتنظيم الملفات والبحث فيها.",
+    "pt-PT": "O Firefly AI Folder precisa de acesso a volumes partilhados na rede para organizar e pesquisar ficheiros.",
+    "ru-RU": "Firefly AI Folder требуется доступ к сетевым общим томам для организации и поиска файлов.",
+    "ja-JP": "Firefly AI Folder は、ファイルの整理と検索のためにネットワーク共有ボリュームへのアクセスを必要とします。",
+    "de-DE": "Firefly AI Folder benötigt Zugriff auf freigegebene Netzwerkvolumes, um Dateien zu organisieren und zu durchsuchen.",
+    "fr-FR": "Firefly AI Folder a besoin d’accéder aux volumes partagés en réseau pour organiser et rechercher des fichiers.",
+    "ko-KR": "Firefly AI Folder가 파일을 정리하고 검색하려면 네트워크 공유 볼륨에 대한 접근 권한이 필요합니다.",
     "$files": ["src/electron/constants/mac-permissions.ts(746-775)"],
-    "$id": 21853
+    "$id": 21853,
+    "$reviewed": {
+      "ar-EG": "5d705f21",
+      "de-DE": "f168d542",
+      "en-US": "f2ea5e6e",
+      "es-ES": "93874152",
+      "fr-FR": "301d63e2",
+      "ja-JP": "e4d5691a",
+      "ko-KR": "bdbba6a2",
+      "pt-PT": "acdf5ed7",
+      "ru-RU": "89c52a1f"
+    }
   },
   "接口不存在": {
     "en-US": "Interface does not exist",
@@ -75,7 +130,18 @@
     "fr-FR": "L'interface n'existe pas",
     "ko-KR": "인터페이스가 존재하지 않습니다",
     "$files": ["src/electron/runtime-services/ai-skill-api-service.ts(11947-11956)"],
-    "$id": 9521
+    "$id": 9521,
+    "$reviewed": {
+      "ar-EG": "0c681013",
+      "de-DE": "58a28da4",
+      "en-US": "1d7f2ffb",
+      "es-ES": "15230164",
+      "fr-FR": "cd3b6e97",
+      "ja-JP": "76775903",
+      "ko-KR": "a3b7524b",
+      "pt-PT": "6ffda962",
+      "ru-RU": "d1f3a144"
+    }
   },
   "文件未找到": {
     "en-US": "File not found",
@@ -88,7 +154,18 @@
     "fr-FR": "Fichier introuvable",
     "ko-KR": "파일을 찾을 수 없습니다",
     "$files": ["src/electron/runtime-services/ai-skill-api-service.ts(30911-30920)"],
-    "$id": 7629
+    "$id": 7629,
+    "$reviewed": {
+      "ar-EG": "99de41f3",
+      "de-DE": "3cc1ce35",
+      "en-US": "a22e9c3b",
+      "es-ES": "11ee79c8",
+      "fr-FR": "6c2c5a25",
+      "ja-JP": "73c3d7bb",
+      "ko-KR": "03ad8718",
+      "pt-PT": "524b41f1",
+      "ru-RU": "c1cbf771"
+    }
   },
   "缺少必填字段: filePath": {
     "en-US": "Missing required field: filePath",
@@ -101,7 +178,18 @@
     "fr-FR": "Champ obligatoire manquant : filePath",
     "ko-KR": "필수 필드 누락: filePath",
     "$files": ["src/electron/runtime-services/ai-skill-api-service.ts(32029-32049)"],
-    "$id": 26598
+    "$id": 26598,
+    "$reviewed": {
+      "ar-EG": "3c7947f2",
+      "de-DE": "776f2b57",
+      "en-US": "b20ba653",
+      "es-ES": "caa932f7",
+      "fr-FR": "28f46b2a",
+      "ja-JP": "203c1bf7",
+      "ko-KR": "ef08fca1",
+      "pt-PT": "a02eeb93",
+      "ru-RU": "bd5a80ff"
+    }
   },
   "搜索关键词不能为空": {
     "en-US": "Search keyword cannot be empty",
@@ -114,7 +202,18 @@
     "fr-FR": "Le mot-clé de recherche ne peut pas être vide",
     "ko-KR": "검색 키워드는 비워둘 수 없습니다.",
     "$files": ["src/electron/runtime-services/ai-skill-api-service.ts(33048-33061)"],
-    "$id": 26647
+    "$id": 26647,
+    "$reviewed": {
+      "ar-EG": "f92920b0",
+      "de-DE": "1b626448",
+      "en-US": "d1895334",
+      "es-ES": "3acab4e1",
+      "fr-FR": "e5e2f6eb",
+      "ja-JP": "1fc1afb0",
+      "ko-KR": "5c12cb6b",
+      "pt-PT": "3dde10f8",
+      "ru-RU": "7c69dd31"
+    }
   },
   "无效的搜索模式，仅支持 final 或 stream": {
     "en-US": "Invalid search mode, only final or stream is supported",
@@ -127,7 +226,18 @@
     "fr-FR": "Mode de recherche invalide, seul final ou stream est pris en charge",
     "ko-KR": "검색 모드가 잘못되었습니다. 최종 또는 스트림만 지원됩니다.",
     "$files": ["src/electron/runtime-services/ai-skill-api-service.ts(33250-33280)"],
-    "$id": 26666
+    "$id": 26666,
+    "$reviewed": {
+      "ar-EG": "fca34b8d",
+      "de-DE": "5c3a7c68",
+      "en-US": "874bff35",
+      "es-ES": "fc9879aa",
+      "fr-FR": "dc4b66cf",
+      "ja-JP": "2c87d955",
+      "ko-KR": "297dac72",
+      "pt-PT": "b3a6df74",
+      "ru-RU": "c4de2423"
+    }
   },
   "无效的搜索范围，仅支持 real、virtual 或 all": {
     "en-US": "Invalid search scope, only real, virtual or all supported",
@@ -140,7 +250,18 @@
     "fr-FR": "Champ de recherche non valide, uniquement réel, virtuel ou tous pris en charge",
     "ko-KR": "검색 범위가 잘못되었습니다. 실제, 가상 또는 모두 지원됩니다.",
     "$files": ["src/electron/runtime-services/ai-skill-api-service.ts(33491-33525)"],
-    "$id": 26667
+    "$id": 26667,
+    "$reviewed": {
+      "ar-EG": "9fee2b99",
+      "de-DE": "385d593a",
+      "en-US": "03507857",
+      "es-ES": "7bdb1346",
+      "fr-FR": "5189929b",
+      "ja-JP": "46eaee01",
+      "ko-KR": "bd3227f1",
+      "pt-PT": "9bdd289d",
+      "ru-RU": "bb995080"
+    }
   },
   "工作区不存在": {
     "en-US": "Workspace does not exist",
@@ -153,7 +274,18 @@
     "fr-FR": "L'espace de travail n'existe pas",
     "ko-KR": "작업공간이 존재하지 않습니다.",
     "$files": ["src/electron/runtime-services/ai-skill-api-service.ts(36483-36493)"],
-    "$id": 26675
+    "$id": 26675,
+    "$reviewed": {
+      "ar-EG": "aced0635",
+      "de-DE": "7f6d0ed4",
+      "en-US": "9fa8160c",
+      "es-ES": "77d1d271",
+      "fr-FR": "5fc13627",
+      "ja-JP": "2105ba57",
+      "ko-KR": "b48831b0",
+      "pt-PT": "4c5f6cf3",
+      "ru-RU": "8956e756"
+    }
   },
   "内部服务异常": {
     "en-US": "Internal service error",
@@ -166,7 +298,18 @@
     "fr-FR": "Anomalie du service interne",
     "ko-KR": "내부 서비스 오류",
     "$files": ["src/electron/runtime-services/ai-skill-api-service.ts(48719-48729)"],
-    "$id": 39240
+    "$id": 39240,
+    "$reviewed": {
+      "ar-EG": "cb2f241c",
+      "de-DE": "8691dccd",
+      "en-US": "72a5feb5",
+      "es-ES": "028dd78e",
+      "fr-FR": "23e90b26",
+      "ja-JP": "c7c0c9f6",
+      "ko-KR": "27cb2573",
+      "pt-PT": "0e7d9b28",
+      "ru-RU": "2e61687b"
+    }
   },
   "响应序列化失败": {
     "en-US": "Response serialization failed",
@@ -183,7 +326,18 @@
       "src/electron/runtime-services/ai-skill-api-service.ts(74430-74441)",
       "src/electron/runtime-services/ai-skill-api-service.ts(75233-75244)"
     ],
-    "$id": 7631
+    "$id": 7631,
+    "$reviewed": {
+      "ar-EG": "89cf3e46",
+      "de-DE": "bfb496c1",
+      "en-US": "a4f4b739",
+      "es-ES": "e5f8a006",
+      "fr-FR": "3078955c",
+      "ja-JP": "68635db9",
+      "ko-KR": "bec67fbb",
+      "pt-PT": "645070bf",
+      "ru-RU": "94e79873"
+    }
   },
   "已加入分析队列": {
     "en-US": "Already added to analysis queue",
@@ -196,13 +350,24 @@
     "fr-FR": "Déjà ajouté à la file d'attente d'analyse",
     "ko-KR": "분석 대기열에 이미 추가됨",
     "$files": [
-      "src/renderer/utils/enqueue-notifier.ts(406-417)",
-      "src/renderer/utils/enqueue-notifier.ts(1607-1618)"
+      "src/renderer/utils/enqueue-notifier.ts(1607-1618)",
+      "src/renderer/utils/enqueue-notifier.ts(406-417)"
     ],
-    "$id": 22915
+    "$id": 22915,
+    "$reviewed": {
+      "ar-EG": "471cd276",
+      "de-DE": "3ae24c5c",
+      "en-US": "4f5b7555",
+      "es-ES": "14ac3e49",
+      "fr-FR": "7a28ff89",
+      "ja-JP": "79fc68a8",
+      "ko-KR": "6b27647b",
+      "pt-PT": "323a373e",
+      "ru-RU": "280506cd"
+    }
   },
   "当前工作区尚未配置 AI 策略，已拦截入队。请先完成工作区配置。": {
-    "en-US": "The AI ​​policy has not been configured in the current workspace and entry into the queue has been blocked. Please complete the workspace configuration first.",
+    "en-US": "The AI policy has not been configured in the current workspace and entry into the queue has been blocked. Please complete the workspace configuration first.",
     "es-ES": "La política de IA no se configuró en el espacio de trabajo actual y se bloqueó la entrada a la cola. Primero complete la configuración del espacio de trabajo.",
     "ar-EG": "لم يتم تكوين سياسة الذكاء الاصطناعي في مساحة العمل الحالية وتم حظر الدخول إلى قائمة الانتظار. الرجاء إكمال تكوين مساحة العمل أولاً.",
     "pt-PT": "A política de IA não foi configurada no espaço de trabalho atual e a entrada na fila foi bloqueada. Conclua primeiro a configuração do espaço de trabalho.",
@@ -212,7 +377,18 @@
     "fr-FR": "La politique d'IA n'a pas été configurée dans l'espace de travail actuel et l'entrée dans la file d'attente a été bloquée. Veuillez d'abord terminer la configuration de l'espace de travail.",
     "ko-KR": "현재 워크스페이스에는 AI 정책이 구성되지 않아 대기열 진입이 차단되었습니다. 먼저 작업공간 구성을 완료하세요.",
     "$files": ["src/renderer/utils/enqueue-notifier.ts(627-663)"],
-    "$id": 22916
+    "$id": 22916,
+    "$reviewed": {
+      "ar-EG": "7cee5432",
+      "de-DE": "3305ac77",
+      "en-US": "6242c2ec",
+      "es-ES": "10552281",
+      "fr-FR": "9230cafb",
+      "ja-JP": "b0f13a17",
+      "ko-KR": "ed2c395a",
+      "pt-PT": "1fdbd845",
+      "ru-RU": "9e5b93b4"
+    }
   },
   "前往配置": {
     "en-US": "Go to configuration",
@@ -225,10 +401,21 @@
     "fr-FR": "Aller à la configuration",
     "ko-KR": "구성으로 이동",
     "$files": [
-      "src/renderer/utils/enqueue-notifier.ts(718-726)",
-      "src/renderer/utils/enqueue-notifier.ts(1308-1316)"
+      "src/renderer/utils/enqueue-notifier.ts(1308-1316)",
+      "src/renderer/utils/enqueue-notifier.ts(718-726)"
     ],
-    "$id": 22917
+    "$id": 22917,
+    "$reviewed": {
+      "ar-EG": "4ba56005",
+      "de-DE": "23cb01d4",
+      "en-US": "2c1044ad",
+      "es-ES": "203e6ef6",
+      "fr-FR": "e75236da",
+      "ja-JP": "5cb43dcb",
+      "ko-KR": "37bbe068",
+      "pt-PT": "c223f648",
+      "ru-RU": "80b407e7"
+    }
   },
   "已添加 {count} 项，另有 {blocked} 项因工作区尚未配置策略被跳过": {
     "en-US": "{count} items have been added, and {blocked} items have been skipped because the workspace has not yet configured policies.",
@@ -241,7 +428,18 @@
     "fr-FR": "{count} éléments ont été ajoutés et {blocked} éléments ont été ignorés car l'espace de travail n'a pas encore configuré de stratégies.",
     "ko-KR": "{count} 항목이 추가되었으며, 작업공간이 아직 정책을 구성하지 않았기 때문에 {blocked} 항목을 건너뛰었습니다.",
     "$files": ["src/renderer/utils/enqueue-notifier.ts(1104-1149)"],
-    "$id": 22918
+    "$id": 22918,
+    "$reviewed": {
+      "ar-EG": "432e628a",
+      "de-DE": "f928a572",
+      "en-US": "010573a8",
+      "es-ES": "3c36038f",
+      "fr-FR": "924720e8",
+      "ja-JP": "fdb9b91c",
+      "ko-KR": "b2a21afe",
+      "pt-PT": "ab83cefa",
+      "ru-RU": "adf178fd"
+    }
   },
   "未添加新文件（文件可能已在队列中或已分析）": {
     "en-US": "No new file added (the file may already be in the queue or analyzed)",
@@ -254,20 +452,42 @@
     "fr-FR": "Aucun nouveau fichier ajouté (le fichier est peut-être déjà dans la file d'attente ou analysé)",
     "ko-KR": "새 파일이 추가되지 않았습니다(파일이 이미 대기열에 있거나 분석되었을 수 있음).",
     "$files": ["src/renderer/utils/enqueue-notifier.ts(1668-1693)"],
-    "$id": 22919
+    "$id": 22919,
+    "$reviewed": {
+      "ar-EG": "351adeb5",
+      "de-DE": "4629ec9a",
+      "en-US": "6a459386",
+      "es-ES": "3d10814d",
+      "fr-FR": "9f47739d",
+      "ja-JP": "4464927f",
+      "ko-KR": "2fdf1ee4",
+      "pt-PT": "66b3fde4",
+      "ru-RU": "8a80b445"
+    }
   },
   "Firefly 官方": {
-    "en-US": "Firefly official",
-    "es-ES": "Oficial de luciérnaga",
-    "ar-EG": "مسؤول اليراع",
-    "pt-PT": "Oficial do vaga-lume",
-    "ru-RU": "Официальный представитель Firefly",
-    "ja-JP": "ホタル公式",
-    "de-DE": "Firefly-Beamter",
-    "fr-FR": "Officiel de luciole",
-    "ko-KR": "반딧불 공식",
+    "en-US": "Firefly Official",
+    "es-ES": "Firefly Oficial",
+    "ar-EG": "Firefly الرسمي",
+    "pt-PT": "Firefly Oficial",
+    "ru-RU": "Firefly Официальный",
+    "ja-JP": "Firefly 公式",
+    "de-DE": "Firefly Offiziell",
+    "fr-FR": "Firefly Officiel",
+    "ko-KR": "Firefly 공식",
     "$files": ["src/electron/runtime-services/database/database.ts(29574-29588)"],
-    "$id": 22920
+    "$id": 22920,
+    "$reviewed": {
+      "ar-EG": "4fdebf47",
+      "de-DE": "5647be9f",
+      "en-US": "5a6b18d0",
+      "es-ES": "f0f47c04",
+      "fr-FR": "acfce483",
+      "ja-JP": "dbd127b0",
+      "ko-KR": "38b0b6fb",
+      "pt-PT": "f0f47c04",
+      "ru-RU": "2fa6a640"
+    }
   },
   "通用文件收纳与分类体系": {
     "en-US": "Universal document storage and classification system",
@@ -280,7 +500,18 @@
     "fr-FR": "Système universel de stockage et de classification de documents",
     "ko-KR": "범용 문서 저장 및 분류 시스템",
     "$files": ["src/electron/runtime-services/config/config-db-manager.ts(35316-35331)"],
-    "$id": 31881
+    "$id": 31881,
+    "$reviewed": {
+      "ar-EG": "9a36d7ea",
+      "de-DE": "b85a82bb",
+      "en-US": "ee71c884",
+      "es-ES": "b0579e65",
+      "fr-FR": "2cd01b16",
+      "ja-JP": "75806166",
+      "ko-KR": "6d0352aa",
+      "pt-PT": "1b3335dc",
+      "ru-RU": "001f94ee"
+    }
   },
   "适用于日常杂项文件、通用资料与冷门未分类文件的综合整理体系，全格式放行不设限": {
     "en-US": "It is a comprehensive organization system suitable for daily miscellaneous documents, general information and unpopular unclassified documents. There are no restrictions on the release of all formats.",
@@ -293,7 +524,18 @@
     "fr-FR": "Il s'agit d'un système d'organisation complet adapté aux documents divers quotidiens, aux informations générales et aux documents non classifiés impopulaires. Il n'y a aucune restriction sur la sortie de tous les formats.",
     "ko-KR": "일상 잡다한 문서, 일반 정보, 인기 없는 미분류 문서에 적합한 종합 정리 시스템입니다. 모든 형식의 출시에는 제한이 없습니다.",
     "$files": ["src/electron/runtime-services/config/config-db-manager.ts(35425-35467)"],
-    "$id": 31882
+    "$id": 31882,
+    "$reviewed": {
+      "ar-EG": "32ce32aa",
+      "de-DE": "b15b987b",
+      "en-US": "43171849",
+      "es-ES": "cec90486",
+      "fr-FR": "92a229b4",
+      "ja-JP": "afbe68f2",
+      "ko-KR": "acf11127",
+      "pt-PT": "3a282fd8",
+      "ru-RU": "a17e84f5"
+    }
   },
   "[创建日期]_[业务分类]_[文件名称]": {
     "en-US": "[Creation Date]_[Business Classification]_[File Name]",
@@ -301,25 +543,47 @@
     "ar-EG": "[تاريخ الإنشاء]_[تصنيف الأعمال]_[اسم الملف]",
     "pt-PT": "[Data de criação]_[Classificação da empresa]_[Nome do arquivo]",
     "ru-RU": "[Дата создания]_[Бизнес-классификация]_[Имя файла]",
-    "ja-JP": "[创建日期]_[业务分类]_[文件名称]",
+    "ja-JP": "[作成日]_[業務分類]_[ファイル名]",
     "de-DE": "[Erstellungsdatum]_[Unternehmensklassifizierung]_[Dateiname]",
     "fr-FR": "[Date de création]_[Classification d'entreprise]_[Nom du fichier]",
     "ko-KR": "[생성일]_[업종분류]_[파일명]",
     "$files": ["src/electron/runtime-services/config/config-db-manager.ts(35545-35569)"],
-    "$id": 31883
+    "$id": 31883,
+    "$reviewed": {
+      "ar-EG": "fe9e0b6f",
+      "de-DE": "f0490b26",
+      "en-US": "1ed5c338",
+      "es-ES": "10db376e",
+      "fr-FR": "d8b0d6a5",
+      "ja-JP": "1a5b8645",
+      "ko-KR": "941043c3",
+      "pt-PT": "c9a0d93d",
+      "ru-RU": "7797f469"
+    }
   },
   "01-收件整理": {
-    "en-US": "01-Receipt sorting",
-    "es-ES": "01-Clasificación de recibos",
-    "ar-EG": "01-فرز الاستلام",
-    "pt-PT": "01-Classificação de recibos",
-    "ru-RU": "01-Сортировка квитанций",
-    "ja-JP": "01-レシートの仕分け",
-    "de-DE": "01-Quittungssortierung",
-    "fr-FR": "01-Tri des reçus",
-    "ko-KR": "01-영수증 분류",
+    "en-US": "01-Inbox & Triage",
+    "es-ES": "01-Bandeja de entrada",
+    "ar-EG": "01-البريد الوارد والفرز",
+    "pt-PT": "01-Entrada e Triagem",
+    "ru-RU": "01-Входящие и разбор",
+    "ja-JP": "01-受信箱・仕分け",
+    "de-DE": "01-Posteingang & Sortierung",
+    "fr-FR": "01-Réception et tri",
+    "ko-KR": "01-수신 및 분류",
     "$files": ["src/electron/runtime-services/config/config-db-manager.ts(35708-35719)"],
-    "$id": 31884
+    "$id": 31884,
+    "$reviewed": {
+      "ar-EG": "95c6b7ee",
+      "de-DE": "9d1ccafb",
+      "en-US": "5edf7ad4",
+      "es-ES": "8a478773",
+      "fr-FR": "aa90659d",
+      "ja-JP": "85f7e4f2",
+      "ko-KR": "61f37ae9",
+      "pt-PT": "933891f2",
+      "ru-RU": "15f4e582"
+    }
   },
   "待处理与临时中转": {
     "en-US": "Pending and temporary transfer",
@@ -332,7 +596,18 @@
     "fr-FR": "Transfert en attente et temporaire",
     "ko-KR": "보류 중 및 임시 이전",
     "$files": ["src/electron/runtime-services/config/config-db-manager.ts(35751-35763)"],
-    "$id": 31885
+    "$id": 31885,
+    "$reviewed": {
+      "ar-EG": "ae2e928b",
+      "de-DE": "4d457818",
+      "en-US": "a195a5f1",
+      "es-ES": "df9ca9ea",
+      "fr-FR": "b44bf1ce",
+      "ja-JP": "ed11c68b",
+      "ko-KR": "a7707c79",
+      "pt-PT": "07218746",
+      "ru-RU": "8f1e69e2"
+    }
   },
   "近期常用": {
     "en-US": "Recently used",
@@ -345,20 +620,42 @@
     "fr-FR": "Récemment utilisé",
     "ko-KR": "최근에 사용됨",
     "$files": ["src/electron/runtime-services/config/config-db-manager.ts(35776-35784)"],
-    "$id": 31886
+    "$id": 31886,
+    "$reviewed": {
+      "ar-EG": "a6000b70",
+      "de-DE": "ce3412a9",
+      "en-US": "cc5bc923",
+      "es-ES": "e3c658ad",
+      "fr-FR": "48fca158",
+      "ja-JP": "64921d7e",
+      "ko-KR": "ef400e51",
+      "pt-PT": "06f7a869",
+      "ru-RU": "68c5ab0d"
+    }
   },
   "02-分类存放": {
-    "en-US": "02-Classified storage",
-    "es-ES": "02-Almacenamiento clasificado",
-    "ar-EG": "02-التخزين المصنف",
-    "pt-PT": "02-Armazenamento classificado",
-    "ru-RU": "02-Секретное хранилище",
-    "ja-JP": "02 - 機密保管",
-    "de-DE": "02-Geheimhaltung",
-    "fr-FR": "02-Stockage classifié",
-    "ko-KR": "02-기밀 보관",
+    "en-US": "02-Categorized Storage",
+    "es-ES": "02-Almacenamiento por categorías",
+    "ar-EG": "02-التخزين حسب الفئة",
+    "pt-PT": "02-Armazenamento por categorias",
+    "ru-RU": "02-Хранение по категориям",
+    "ja-JP": "02-カテゴリ別保管",
+    "de-DE": "02-Kategorisierte Ablage",
+    "fr-FR": "02-Stockage par catégorie",
+    "ko-KR": "02-카테고리별 보관",
     "$files": ["src/electron/runtime-services/config/config-db-manager.ts(35826-35837)"],
-    "$id": 31887
+    "$id": 31887,
+    "$reviewed": {
+      "ar-EG": "f176e62e",
+      "de-DE": "ea98f6cf",
+      "en-US": "40f4af22",
+      "es-ES": "c0e49d29",
+      "fr-FR": "2e909e73",
+      "ja-JP": "cbe75189",
+      "ko-KR": "c2449f6e",
+      "pt-PT": "8e9facdb",
+      "ru-RU": "45d623c0"
+    }
   },
   "文档与资料": {
     "en-US": "Documents and information",
@@ -371,7 +668,18 @@
     "fr-FR": "Documents et informations",
     "ko-KR": "문서 및 정보",
     "$files": ["src/electron/runtime-services/config/config-db-manager.ts(35882-35891)"],
-    "$id": 31888
+    "$id": 31888,
+    "$reviewed": {
+      "ar-EG": "95ffe5f8",
+      "de-DE": "246470d4",
+      "en-US": "b423b0fd",
+      "es-ES": "9b2b8110",
+      "fr-FR": "034405c5",
+      "ja-JP": "fedaf6bc",
+      "ko-KR": "1e545341",
+      "pt-PT": "1a2c2b7d",
+      "ru-RU": "19b3e9a1"
+    }
   },
   "媒体与图片": {
     "en-US": "Media & Pictures",
@@ -384,7 +692,18 @@
     "fr-FR": "Médias et images",
     "ko-KR": "미디어 및 사진",
     "$files": ["src/electron/runtime-services/config/config-db-manager.ts(35916-35925)"],
-    "$id": 31889
+    "$id": 31889,
+    "$reviewed": {
+      "ar-EG": "24fdf54c",
+      "de-DE": "7b55e0f5",
+      "en-US": "4be00cc3",
+      "es-ES": "b6c98abb",
+      "fr-FR": "b44e6168",
+      "ja-JP": "0e174de3",
+      "ko-KR": "2620a013",
+      "pt-PT": "f71a4eff",
+      "ru-RU": "cfd25c70"
+    }
   },
   "应用与软件": {
     "en-US": "Applications and Software",
@@ -397,7 +716,18 @@
     "fr-FR": "Applications et logiciels",
     "ko-KR": "애플리케이션 및 소프트웨어",
     "$files": ["src/electron/runtime-services/config/config-db-manager.ts(35950-35959)"],
-    "$id": 31890
+    "$id": 31890,
+    "$reviewed": {
+      "ar-EG": "e6f4e073",
+      "de-DE": "116885c1",
+      "en-US": "3e367d17",
+      "es-ES": "20858b3a",
+      "fr-FR": "0496ea09",
+      "ja-JP": "54c8320c",
+      "ko-KR": "b92a67e8",
+      "pt-PT": "d3b3b865",
+      "ru-RU": "8e622178"
+    }
   },
   "03-长期归档": {
     "en-US": "03-Long term archiving",
@@ -410,7 +740,18 @@
     "fr-FR": "03-Archivage longue durée",
     "ko-KR": "03-장기 아카이빙",
     "$files": ["src/electron/runtime-services/config/config-db-manager.ts(36012-36023)"],
-    "$id": 31891
+    "$id": 31891,
+    "$reviewed": {
+      "ar-EG": "36b95269",
+      "de-DE": "0da68992",
+      "en-US": "0f6b6e23",
+      "es-ES": "186e364e",
+      "fr-FR": "9b8a1fb6",
+      "ja-JP": "f6cdf613",
+      "ko-KR": "8b03a630",
+      "pt-PT": "bb0e60f3",
+      "ru-RU": "29bb7963"
+    }
   },
   "已完结归档": {
     "en-US": "Archive completed",
@@ -423,7 +764,18 @@
     "fr-FR": "Archive terminée",
     "ko-KR": "아카이브 완료",
     "$files": ["src/electron/runtime-services/config/config-db-manager.ts(36055-36064)"],
-    "$id": 31892
+    "$id": 31892,
+    "$reviewed": {
+      "ar-EG": "e9d3fb4e",
+      "de-DE": "b3df1cef",
+      "en-US": "d80e247c",
+      "es-ES": "a22e8f80",
+      "fr-FR": "e474f4c6",
+      "ja-JP": "c8ed2aa5",
+      "ko-KR": "23545fcd",
+      "pt-PT": "ea3fb85c",
+      "ru-RU": "1c2d6f26"
+    }
   },
   "重要备份": {
     "en-US": "Important backup",
@@ -436,7 +788,18 @@
     "fr-FR": "Sauvegarde importante",
     "ko-KR": "중요한 백업",
     "$files": ["src/electron/runtime-services/config/config-db-manager.ts(36077-36085)"],
-    "$id": 31893
+    "$id": 31893,
+    "$reviewed": {
+      "ar-EG": "00772f85",
+      "de-DE": "e451d2bb",
+      "en-US": "56360ca5",
+      "es-ES": "0e4839f3",
+      "fr-FR": "54074a99",
+      "ja-JP": "e215d256",
+      "ko-KR": "a91235de",
+      "pt-PT": "3c3c3420",
+      "ru-RU": "26362a58"
+    }
   },
   "正在处理中，请等待当前任务完成": {
     "en-US": "Processing, please wait for the current task to be completed",
@@ -449,7 +812,18 @@
     "fr-FR": "Traitement en cours, veuillez attendre que la tâche en cours soit terminée",
     "ko-KR": "처리 중입니다. 현재 작업이 완료될 때까지 기다려 주세요.",
     "$files": ["src/electron/runtime-services/integration/file-scanner-integration.ts(3263-3282)"],
-    "$id": 7661
+    "$id": 7661,
+    "$reviewed": {
+      "ar-EG": "c74bf58a",
+      "de-DE": "c39adba5",
+      "en-US": "122668f1",
+      "es-ES": "2df91ab2",
+      "fr-FR": "9fb007d7",
+      "ja-JP": "227603b9",
+      "ko-KR": "5841ca18",
+      "pt-PT": "7e395997",
+      "ru-RU": "ec45c3a1"
+    }
   },
   "配额已用尽：已分析 {count} 个私有目录文件，当前配额为 {quota} 个文件。可以通过邀请好友解锁更多额度。": {
     "en-US": "Quota exhausted: {count} private directory files analyzed, current quota is {quota} files. You can unlock more credits by inviting friends.",
@@ -462,7 +836,18 @@
     "fr-FR": "Quota épuisé : {count} fichiers du répertoire privé analysés, le quota actuel est de {quota} fichiers. Vous pouvez débloquer plus de crédits en invitant des amis.",
     "ko-KR": "할당량 소진: {count}개의 개인 디렉터리 파일이 분석되었으며, 현재 할당량은 {quota}개 파일입니다. 친구를 초대하면 더 많은 크레딧을 잠금 해제할 수 있습니다.",
     "$files": ["src/electron/runtime-services/invitation/invitation-service.ts(4226-4300)"],
-    "$id": 7662
+    "$id": 7662,
+    "$reviewed": {
+      "ar-EG": "6cb9f8a8",
+      "de-DE": "aa126957",
+      "en-US": "a702684b",
+      "es-ES": "48ebd7ce",
+      "fr-FR": "86f538cc",
+      "ja-JP": "42090805",
+      "ko-KR": "65f096cf",
+      "pt-PT": "77aa09dd",
+      "ru-RU": "e5830b9e"
+    }
   },
   "云端执行失败": {
     "en-US": "Cloud execution failed",
@@ -478,7 +863,18 @@
       "src/electron/runtime-services/user-tier/user-tier-service.ts(11104-11114)",
       "src/electron/runtime-services/user-tier/user-tier-service.ts(17963-17973)"
     ],
-    "$id": 7663
+    "$id": 7663,
+    "$reviewed": {
+      "ar-EG": "e0850df8",
+      "de-DE": "b57cbf7e",
+      "en-US": "562c3f5b",
+      "es-ES": "aac78862",
+      "fr-FR": "aeda5f0b",
+      "ja-JP": "5486dfb2",
+      "ko-KR": "07cefce6",
+      "pt-PT": "d27faf63",
+      "ru-RU": "f31e912e"
+    }
   },
   "该目录已创建为{typeName}": {
     "en-US": "This directory has been created as {typeName}",
@@ -491,7 +887,18 @@
     "fr-FR": "Ce répertoire a été créé en tant que {typeName}",
     "ko-KR": "해당 디렉토리가 {typeName}(으)로 생성되었습니다",
     "$files": ["src/electron/runtime-services/database/dao/workspace-dao.ts(8131-8152)"],
-    "$id": 8124
+    "$id": 8124,
+    "$reviewed": {
+      "ar-EG": "a31cf35a",
+      "de-DE": "b827c6fc",
+      "en-US": "b0078c4a",
+      "es-ES": "c3437698",
+      "fr-FR": "57e7ec31",
+      "ja-JP": "7ba8c2d3",
+      "ko-KR": "6f658e5b",
+      "pt-PT": "65286856",
+      "ru-RU": "8232be64"
+    }
   },
   "无法自动初始化数据库：尚未指定语言": {
     "en-US": "Unable to auto-initialize database: No language has been specified",
@@ -504,7 +911,18 @@
     "fr-FR": "Impossible d'initialiser automatiquement la base de données : aucune langue n'a été spécifiée",
     "ko-KR": "데이터베이스를 자동 초기화할 수 없습니다. 언어가 지정되지 않았습니다.",
     "$files": ["src/electron/runtime-services/database/database-service/init.ts(4583-4604)"],
-    "$id": 7771
+    "$id": 7771,
+    "$reviewed": {
+      "ar-EG": "1f2617cb",
+      "de-DE": "bbf18875",
+      "en-US": "1ac3d5d5",
+      "es-ES": "2aa22036",
+      "fr-FR": "2436811d",
+      "ja-JP": "41f794d1",
+      "ko-KR": "846d549d",
+      "pt-PT": "83b3a5d0",
+      "ru-RU": "b05f6c35"
+    }
   },
   "数据库初始化必须指定语言代码": {
     "en-US": "Database initialization must specify the language code",
@@ -517,7 +935,18 @@
     "fr-FR": "L'initialisation de la base de données doit spécifier le code de langue",
     "ko-KR": "데이터베이스 초기화에서는 언어 코드를 지정해야 합니다.",
     "$files": ["src/electron/runtime-services/database/database-service/init.ts(5092-5110)"],
-    "$id": 7772
+    "$id": 7772,
+    "$reviewed": {
+      "ar-EG": "0ab0cb70",
+      "de-DE": "164b8cbf",
+      "en-US": "e0875ccd",
+      "es-ES": "1ee41281",
+      "fr-FR": "a981841f",
+      "ja-JP": "522fec80",
+      "ko-KR": "9dcc8a01",
+      "pt-PT": "df77fe71",
+      "ru-RU": "266e71ef"
+    }
   },
   "检测到迁移备份文件，正在恢复...": {
     "en-US": "Migration backup file detected, restoring...",
@@ -530,20 +959,42 @@
     "fr-FR": "Fichier de sauvegarde de migration détecté, restauration...",
     "ko-KR": "마이그레이션 백업 파일이 감지되었습니다. 복원 중...",
     "$files": ["src/electron/runtime-services/database/database-service/init.ts(5719-5740)"],
-    "$id": 7633
+    "$id": 7633,
+    "$reviewed": {
+      "ar-EG": "001362dc",
+      "de-DE": "7a4b7cf5",
+      "en-US": "38e86aa0",
+      "es-ES": "c29de0a1",
+      "fr-FR": "f7d48399",
+      "ja-JP": "76113958",
+      "ko-KR": "0df56fd7",
+      "pt-PT": "b1f2119c",
+      "ru-RU": "b9ca4425"
+    }
   },
   "数据库已从备份恢复": {
     "en-US": "Database restored from backup",
     "es-ES": "Base de datos restaurada desde la copia de seguridad",
     "ar-EG": "تمت استعادة قاعدة البيانات من النسخة الاحتياطية",
     "pt-PT": "Banco de dados restaurado do backup",
-    "ru-RU": "База данных восстановлена ​​из резервной копии",
+    "ru-RU": "База данных восстановлена из резервной копии",
     "ja-JP": "バックアップからデータベースを復元",
     "de-DE": "Datenbank aus Sicherung wiederhergestellt",
     "fr-FR": "Base de données restaurée à partir d'une sauvegarde",
     "ko-KR": "백업에서 복원된 데이터베이스",
     "$files": ["src/electron/runtime-services/database/database-service/init.ts(6266-6279)"],
-    "$id": 7634
+    "$id": 7634,
+    "$reviewed": {
+      "ar-EG": "4e4a5c28",
+      "de-DE": "2c1151c4",
+      "en-US": "00e207f4",
+      "es-ES": "fe7a9e62",
+      "fr-FR": "f1f09151",
+      "ja-JP": "0e13f42f",
+      "ko-KR": "c27e6fef",
+      "pt-PT": "7466ae02",
+      "ru-RU": "3a5b9170"
+    }
   },
   "恢复备份失败": {
     "en-US": "Restoring backup failed",
@@ -556,7 +1007,18 @@
     "fr-FR": "La restauration de la sauvegarde a échoué",
     "ko-KR": "백업 복원 실패",
     "$files": ["src/electron/runtime-services/database/database-service/init.ts(6372-6382)"],
-    "$id": 7635
+    "$id": 7635,
+    "$reviewed": {
+      "ar-EG": "429b25eb",
+      "de-DE": "6d79f4b8",
+      "en-US": "3b5066ec",
+      "es-ES": "63589232",
+      "fr-FR": "f74c8f70",
+      "ja-JP": "1b610fa9",
+      "ko-KR": "23f3278a",
+      "pt-PT": "413b7ac9",
+      "ru-RU": "8612d762"
+    }
   },
   "数据库初始化失败": {
     "en-US": "Database initialization failed",
@@ -569,7 +1031,18 @@
     "fr-FR": "L'initialisation de la base de données a échoué",
     "ko-KR": "데이터베이스 초기화 실패",
     "$files": ["src/electron/runtime-services/database/database-service/init.ts(10740-10752)"],
-    "$id": 7636
+    "$id": 7636,
+    "$reviewed": {
+      "ar-EG": "ee103169",
+      "de-DE": "24c97357",
+      "en-US": "69a64e8f",
+      "es-ES": "4a05d479",
+      "fr-FR": "ad13428a",
+      "ja-JP": "4ff8f305",
+      "ko-KR": "8e106e82",
+      "pt-PT": "aed922b5",
+      "ru-RU": "933b355b"
+    }
   },
   "清理分析队列孤儿项失败": {
     "en-US": "Cleaning up analysis queue orphan items failed",
@@ -582,7 +1055,18 @@
     "fr-FR": "Échec du nettoyage des éléments orphelins de la file d'attente d'analyse",
     "ko-KR": "분석 대기열 고아 항목을 정리하지 못했습니다.",
     "$files": ["src/electron/runtime-services/database/database-service/init.ts(11753-11768)"],
-    "$id": 7653
+    "$id": 7653,
+    "$reviewed": {
+      "ar-EG": "ff29ab73",
+      "de-DE": "78a783ef",
+      "en-US": "8efa1901",
+      "es-ES": "3c427118",
+      "fr-FR": "d3661c4d",
+      "ja-JP": "ae93b215",
+      "ko-KR": "1a188e8e",
+      "pt-PT": "ff642f7e",
+      "ru-RU": "cd4c98a7"
+    }
   },
   "全新安装，准备执行架构初始化 (Genesis Baseline V1)...": {
     "en-US": "Brand new installation, ready to perform architecture initialization (Genesis Baseline V1)...",
@@ -595,7 +1079,18 @@
     "fr-FR": "Nouvelle installation, prête à effectuer l'initialisation de l'architecture (Genesis Baseline V1)...",
     "ko-KR": "새로운 설치,아키텍처 초기화를 수행 할 준비가되었습니다...",
     "$files": ["src/electron/runtime-services/database/database-service/init.ts(12131-12174)"],
-    "$id": 19637
+    "$id": 19637,
+    "$reviewed": {
+      "ar-EG": "3ef49030",
+      "de-DE": "d3c91061",
+      "en-US": "776b7ce1",
+      "es-ES": "9ed7823c",
+      "fr-FR": "ff2e7a8d",
+      "ja-JP": "6c84802a",
+      "ko-KR": "dd908700",
+      "pt-PT": "9d37af28",
+      "ru-RU": "a2928985"
+    }
   },
   "创建数据表失败": {
     "en-US": "Failed to create data table",
@@ -608,7 +1103,18 @@
     "fr-FR": "Échec de la création de la table de données",
     "ko-KR": "데이터 테이블을 생성하지 못했습니다.",
     "$files": ["src/electron/runtime-services/database/database-service/init.ts(12265-12276)"],
-    "$id": 7657
+    "$id": 7657,
+    "$reviewed": {
+      "ar-EG": "53b849e8",
+      "de-DE": "b637c9f5",
+      "en-US": "334817af",
+      "es-ES": "878c0a80",
+      "fr-FR": "7803de57",
+      "ja-JP": "627d2e30",
+      "ko-KR": "093d67c8",
+      "pt-PT": "79ebac66",
+      "ru-RU": "3ba60b74"
+    }
   },
   "发送前端通知失败": {
     "en-US": "Failed to send frontend notification",
@@ -621,7 +1127,18 @@
     "fr-FR": "Échec de l'envoi de la notification frontale",
     "ko-KR": "프런트엔드 알림을 보내지 못했습니다.",
     "$files": ["src/electron/runtime-services/database/database-service/init.ts(14133-14145)"],
-    "$id": 7658
+    "$id": 7658,
+    "$reviewed": {
+      "ar-EG": "e097b0a7",
+      "de-DE": "8894f90c",
+      "en-US": "718dd21a",
+      "es-ES": "9c03d1e4",
+      "fr-FR": "546b4c31",
+      "ja-JP": "2190c7f9",
+      "ko-KR": "d4ec89a4",
+      "pt-PT": "c988f7bd",
+      "ru-RU": "34b72bec"
+    }
   },
   "删除备份文件失败": {
     "en-US": "Failed to delete backup file",
@@ -634,7 +1151,18 @@
     "fr-FR": "Échec de la suppression du fichier de sauvegarde",
     "ko-KR": "백업 파일을 삭제하지 못했습니다.",
     "$files": ["src/electron/runtime-services/database/database-service/migration.ts(2466-2478)"],
-    "$id": 7637
+    "$id": 7637,
+    "$reviewed": {
+      "ar-EG": "047d13f1",
+      "de-DE": "cfa87cd6",
+      "en-US": "4120f440",
+      "es-ES": "51df7a85",
+      "fr-FR": "18f69ba3",
+      "ja-JP": "78c6777e",
+      "ko-KR": "e017cf0d",
+      "pt-PT": "a7e8aab7",
+      "ru-RU": "4b390209"
+    }
   },
   "数据库备份已创建: {path}": {
     "en-US": "Database backup created: {path}",
@@ -647,7 +1175,18 @@
     "fr-FR": "Sauvegarde de base de données créée : {path}",
     "ko-KR": "생성된 데이터베이스 백업: {path}",
     "$files": ["src/electron/runtime-services/database/database-service/migration.ts(2993-3013)"],
-    "$id": 7638
+    "$id": 7638,
+    "$reviewed": {
+      "ar-EG": "69deb6a3",
+      "de-DE": "8482d82a",
+      "en-US": "afe1e1b1",
+      "es-ES": "751eb545",
+      "fr-FR": "77a46915",
+      "ja-JP": "0e380ca0",
+      "ko-KR": "a7865cab",
+      "pt-PT": "82a95943",
+      "ru-RU": "ceea7639"
+    }
   },
   "创建数据库备份失败": {
     "en-US": "Failed to create database backup",
@@ -660,7 +1199,18 @@
     "fr-FR": "Échec de la création d'une sauvegarde de la base de données",
     "ko-KR": "데이터베이스 백업을 생성하지 못했습니다.",
     "$files": ["src/electron/runtime-services/database/database-service/migration.ts(3133-3146)"],
-    "$id": 7639
+    "$id": 7639,
+    "$reviewed": {
+      "ar-EG": "46dad996",
+      "de-DE": "8e5b54e5",
+      "en-US": "021a5aa6",
+      "es-ES": "7c96cbcc",
+      "fr-FR": "6c1503d4",
+      "ja-JP": "54470f41",
+      "ko-KR": "c1e231c1",
+      "pt-PT": "d861750f",
+      "ru-RU": "842b41c0"
+    }
   },
   "需要数据库迁移，正在创建备份...": {
     "en-US": "Database migration required, creating backup...",
@@ -673,7 +1223,18 @@
     "fr-FR": "Migration de base de données requise, création de sauvegarde...",
     "ko-KR": "데이터베이스 마이그레이션이 필요합니다. 백업을 만드는 중...",
     "$files": ["src/electron/runtime-services/database/database-service/migration.ts(3584-3605)"],
-    "$id": 7640
+    "$id": 7640,
+    "$reviewed": {
+      "ar-EG": "1fb6b2e8",
+      "de-DE": "dd2651df",
+      "en-US": "4cbd91d7",
+      "es-ES": "67aed8ad",
+      "fr-FR": "5190dce5",
+      "ja-JP": "d3908ccd",
+      "ko-KR": "4828357e",
+      "pt-PT": "2785b18d",
+      "ru-RU": "68c1b9d7"
+    }
   },
   "迁移成功，已删除备份": {
     "en-US": "Migration successful, backup deleted",
@@ -686,7 +1247,18 @@
     "fr-FR": "Migration réussie, sauvegarde supprimée",
     "ko-KR": "마이그레이션이 완료되었습니다. 백업이 삭제되었습니다.",
     "$files": ["src/electron/runtime-services/database/database-service/migration.ts(3755-3769)"],
-    "$id": 7641
+    "$id": 7641,
+    "$reviewed": {
+      "ar-EG": "5efd7d8f",
+      "de-DE": "9467e92b",
+      "en-US": "fa2e172f",
+      "es-ES": "04bfba6d",
+      "fr-FR": "2e73a331",
+      "ja-JP": "757fedc9",
+      "ko-KR": "293a365b",
+      "pt-PT": "47bb89aa",
+      "ru-RU": "6ed7765d"
+    }
   },
   "数据库迁移失败": {
     "en-US": "Database migration failed",
@@ -699,7 +1271,18 @@
     "fr-FR": "La migration de la base de données a échoué",
     "ko-KR": "데이터베이스 마이그레이션 실패",
     "$files": ["src/electron/runtime-services/database/database-service/migration.ts(3852-3863)"],
-    "$id": 7642
+    "$id": 7642,
+    "$reviewed": {
+      "ar-EG": "cdb5e14a",
+      "de-DE": "ddabc16c",
+      "en-US": "51a795e8",
+      "es-ES": "48909f08",
+      "fr-FR": "59a7a219",
+      "ja-JP": "f97bb038",
+      "ko-KR": "74cecad0",
+      "pt-PT": "6f55814f",
+      "ru-RU": "862639fc"
+    }
   },
   "正在执行迁移版本 {version}: {name}": {
     "en-US": "Executing migration version {version}: {name}",
@@ -712,7 +1295,18 @@
     "fr-FR": "Exécution de la version de migration {version} : {name}",
     "ko-KR": "마이그레이션 버전 {version} 실행 중: {name}",
     "$files": ["src/electron/runtime-services/database/database-service/migration.ts(4442-4472)"],
-    "$id": 7643
+    "$id": 7643,
+    "$reviewed": {
+      "ar-EG": "347adb55",
+      "de-DE": "3eafa3ac",
+      "en-US": "1fb18689",
+      "es-ES": "746ddfc7",
+      "fr-FR": "239a6be7",
+      "ja-JP": "5011456b",
+      "ko-KR": "97fad9d4",
+      "pt-PT": "a7b459d9",
+      "ru-RU": "6529710a"
+    }
   },
   "迁移版本 {version} 完成": {
     "en-US": "Migration version {version} completed",
@@ -725,7 +1319,18 @@
     "fr-FR": "Version de migration {version} terminée",
     "ko-KR": "마이그레이션 버전 {version}이(가) 완료되었습니다.",
     "$files": ["src/electron/runtime-services/database/database-service/migration.ts(5088-5109)"],
-    "$id": 7644
+    "$id": 7644,
+    "$reviewed": {
+      "ar-EG": "ac2b7826",
+      "de-DE": "4b4c844b",
+      "en-US": "e9a439a3",
+      "es-ES": "82f13b65",
+      "fr-FR": "91d3018d",
+      "ja-JP": "0a0010f3",
+      "ko-KR": "3b68f932",
+      "pt-PT": "c27a36a3",
+      "ru-RU": "cfedc719"
+    }
   },
   "执行数据库迁移失败": {
     "en-US": "Failed to perform database migration",
@@ -738,7 +1343,18 @@
     "fr-FR": "Échec de la migration de la base de données",
     "ko-KR": "데이터베이스 마이그레이션을 수행하지 못했습니다.",
     "$files": ["src/electron/runtime-services/database/database-service/migration.ts(5244-5257)"],
-    "$id": 7645
+    "$id": 7645,
+    "$reviewed": {
+      "ar-EG": "5e7bcd9a",
+      "de-DE": "934c82ac",
+      "en-US": "6894347c",
+      "es-ES": "9d938643",
+      "fr-FR": "be97daeb",
+      "ja-JP": "81bf2e6a",
+      "ko-KR": "88c6f669",
+      "pt-PT": "efe9ece4",
+      "ru-RU": "1908b5cb"
+    }
   },
   "数据库升级失败\\n\\n错误原因: {error}\\n\\n您的原始数据已安全备份到:\\n{path}\\n\\n请尝试重新启动，系统将自动从备份恢复并重新升级。": {
     "en-US": "Database upgrade failed\\n\\nError reason: {error}\\n\\nYour original data has been safely backed up to:\\n{path}\\n\\nPlease try to restart, the system will automatically restore from the backup and re-upgrade.",
@@ -751,7 +1367,18 @@
     "fr-FR": "Échec de la mise à niveau de la base de données\\n\\nRaison de l'erreur : {error}\\n\\nVos données d'origine ont été sauvegardées en toute sécurité vers :\\n{path}\\n\\nVeuillez essayer de redémarrer, le système restaurera automatiquement à partir de la sauvegarde et effectuera une nouvelle mise à niveau.",
     "ko-KR": "데이터베이스 업그레이드 실패\\n\\n오류 이유: {error}\\n\\n원래 데이터가 다음 위치에 안전하게 백업되었습니다.\\n{path}\\n\\n다시 시작해 보십시오. 시스템이 자동으로 백업에서 복원되고 다시 업그레이드됩니다.",
     "$files": ["src/electron/runtime-services/database/database-service/migration.ts(8862-8952)"],
-    "$id": 7646
+    "$id": 7646,
+    "$reviewed": {
+      "ar-EG": "3fdc9251",
+      "de-DE": "54820bc3",
+      "en-US": "25147cc5",
+      "es-ES": "4215db61",
+      "fr-FR": "40a2a51a",
+      "ja-JP": "65f4be2c",
+      "ko-KR": "c537dca6",
+      "pt-PT": "347b5319",
+      "ru-RU": "0167be9d"
+    }
   },
   "数据库升级失败": {
     "en-US": "Database upgrade failed",
@@ -767,7 +1394,18 @@
       "src/electron/runtime-services/database/database-service/migration.ts(9354-9365)",
       "src/electron/runtime-services/database/database-service/migration.ts(9385-9396)"
     ],
-    "$id": 7647
+    "$id": 7647,
+    "$reviewed": {
+      "ar-EG": "0005b114",
+      "de-DE": "d3cac0d1",
+      "en-US": "01ad5c64",
+      "es-ES": "471a626a",
+      "fr-FR": "1939671d",
+      "ja-JP": "55ac7c6c",
+      "ko-KR": "8f160584",
+      "pt-PT": "99043283",
+      "ru-RU": "c45ee1b5"
+    }
   },
   "重新启动": {
     "en-US": "Restart",
@@ -780,7 +1418,18 @@
     "fr-FR": "Redémarrage",
     "ko-KR": "다시 시작",
     "$files": ["src/electron/runtime-services/database/database-service/migration.ts(9441-9449)"],
-    "$id": 7648
+    "$id": 7648,
+    "$reviewed": {
+      "ar-EG": "54ae0cbd",
+      "de-DE": "59ef0a9c",
+      "en-US": "b134bd55",
+      "es-ES": "3eb70c0b",
+      "fr-FR": "2bc0e551",
+      "ja-JP": "5c3e0560",
+      "ko-KR": "e2184bdf",
+      "pt-PT": "8e25a0e3",
+      "ru-RU": "41b914b3"
+    }
   },
   "退出应用": {
     "en-US": "Exit application",
@@ -793,10 +1442,21 @@
     "fr-FR": "Quitter l'application",
     "ko-KR": "애플리케이션 종료",
     "$files": [
-      "src/electron/runtime-services/database/database-service/migration.ts(9452-9460)",
-      "src/electron/runtime-services/database/database-service/migration.ts(10866-10874)"
+      "src/electron/runtime-services/database/database-service/migration.ts(10866-10874)",
+      "src/electron/runtime-services/database/database-service/migration.ts(9452-9460)"
     ],
-    "$id": 7649
+    "$id": 7649,
+    "$reviewed": {
+      "ar-EG": "25069110",
+      "de-DE": "a73412cb",
+      "en-US": "9fe74fe2",
+      "es-ES": "3d4d3207",
+      "fr-FR": "d825aba7",
+      "ja-JP": "f7b57703",
+      "ko-KR": "c3b9f1c2",
+      "pt-PT": "abb133cc",
+      "ru-RU": "6e8eb02e"
+    }
   },
   "检测到旧版数据库 (1.x.x)\\n\\n本应用 2.0 版本不再支持直接从旧版本升级数据库。\\n\\n请执行以下操作之一：\\n1. 先安装并运行 1.3.2 版本完成过渡升级，然后再安装 2.0 版本。\\n2. 手动删除旧的数据库文件（firefly-ai-folder.db），重新启动应用以创建全新的 2.2 架构。\\n\\n应用现在将关闭。": {
     "en-US": "Old version of database (1.x.x) detected\\n\\nThis application version 2.0 no longer supports upgrading the database directly from the old version. \\n\\nPlease perform one of the following operations:\\n1. Install and run version 1.3.2 first to complete the transition upgrade, and then install version 2.0. \\n2. Manually delete the old database file (firefly-ai-folder.db) and restart the application to create a new 2.2 architecture. \\n\\nThe application will now close.",
@@ -809,7 +1469,18 @@
     "fr-FR": "Ancienne version de la base de données (1.x.x) détectée\\n\\nCette application version 2.0 ne prend plus en charge la mise à niveau de la base de données directement à partir de l'ancienne version. \\n\\nVeuillez effectuer l'une des opérations suivantes :\\n1. Installez et exécutez d'abord la version 1.3.2 pour terminer la mise à niveau de transition, puis installez la version 2.0. \\n2. Supprimez manuellement l'ancien fichier de base de données (firefly-ai-folder.db) et redémarrez l'application pour créer une nouvelle architecture 2.2. \\n\\nL'application va maintenant se fermer.",
     "ko-KR": "이전 버전의 데이터베이스(1.x.x)가 감지되었습니다.\\n\\n이 애플리케이션 버전 2.0은 더 이상 이전 버전에서 직접 데이터베이스를 업그레이드하는 것을 지원하지 않습니다. \\n\\n다음 작업 중 하나를 수행하십시오.\\n1. 먼저 버전 1.3.2를 설치하고 실행하여 전환 업그레이드를 완료한 다음 버전 2.0을 설치하세요. \\n2. 기존 데이터베이스 파일(firefly-ai-folder.db)을 수동으로 삭제하고 애플리케이션을 다시 시작하여 새로운 2.2 아키텍처를 생성합니다. \\n\\n이제 애플리케이션이 닫힙니다.",
     "$files": ["src/electron/runtime-services/database/database-service/migration.ts(10257-10441)"],
-    "$id": 7650
+    "$id": 7650,
+    "$reviewed": {
+      "ar-EG": "b6818cc0",
+      "de-DE": "28d537e1",
+      "en-US": "46d9eba1",
+      "es-ES": "6c19b1a6",
+      "fr-FR": "c9ca3ca3",
+      "ja-JP": "b072ffd3",
+      "ko-KR": "579c27e6",
+      "pt-PT": "b2209349",
+      "ru-RU": "74864fd9"
+    }
   },
   "数据库版本不兼容": {
     "en-US": "Database version is incompatible",
@@ -822,7 +1493,18 @@
     "fr-FR": "La version de la base de données est incompatible",
     "ko-KR": "데이터베이스 버전이 호환되지 않습니다",
     "$files": ["src/electron/runtime-services/database/database-service/migration.ts(10777-10789)"],
-    "$id": 7651
+    "$id": 7651,
+    "$reviewed": {
+      "ar-EG": "41545129",
+      "de-DE": "fbdf50b0",
+      "en-US": "54416779",
+      "es-ES": "0f584b4d",
+      "fr-FR": "151f1825",
+      "ja-JP": "273ad792",
+      "ko-KR": "06feb810",
+      "pt-PT": "2ea3801b",
+      "ru-RU": "60c3dcb4"
+    }
   },
   "数据库版本过旧": {
     "en-US": "Database version is too old",
@@ -835,7 +1517,18 @@
     "fr-FR": "La version de la base de données est trop ancienne",
     "ko-KR": "데이터베이스 버전이 너무 오래되었습니다.",
     "$files": ["src/electron/runtime-services/database/database-service/migration.ts(10809-10820)"],
-    "$id": 7652
+    "$id": 7652,
+    "$reviewed": {
+      "ar-EG": "3fd824d7",
+      "de-DE": "c8852b0e",
+      "en-US": "2b9a3db7",
+      "es-ES": "260cd9a9",
+      "fr-FR": "1b71eb6f",
+      "ja-JP": "0f2d7534",
+      "ko-KR": "d1a96182",
+      "pt-PT": "ae5f7fc1",
+      "ru-RU": "0c822a4b"
+    }
   },
   "所有AI分析数据已重置": {
     "en-US": "All AI analysis data has been reset",
@@ -850,7 +1543,18 @@
     "$files": [
       "src/electron/runtime-services/database/database-service/query-proxy.ts(40409-40424)"
     ],
-    "$id": 7659
+    "$id": 7659,
+    "$reviewed": {
+      "ar-EG": "3ca9c981",
+      "de-DE": "96f292bc",
+      "en-US": "d3877ca3",
+      "es-ES": "2fcf9f1f",
+      "fr-FR": "4f06fc34",
+      "ja-JP": "e2c0d57c",
+      "ko-KR": "c287d0cf",
+      "pt-PT": "aafbcea4",
+      "ru-RU": "c0e73387"
+    }
   },
   "重置所有AI分析数据失败": {
     "en-US": "Failed to reset all AI analysis data",
@@ -865,7 +1569,18 @@
     "$files": [
       "src/electron/runtime-services/database/database-service/query-proxy.ts(40498-40514)"
     ],
-    "$id": 7660
+    "$id": 7660,
+    "$reviewed": {
+      "ar-EG": "823729f0",
+      "de-DE": "42ad6afd",
+      "en-US": "bae153a5",
+      "es-ES": "1725294d",
+      "fr-FR": "57df4624",
+      "ja-JP": "0e8dea35",
+      "ko-KR": "c11a4437",
+      "pt-PT": "0b8c10c6",
+      "ru-RU": "3ad8ccef"
+    }
   },
   "文件路径记录不存在": {
     "en-US": "File path record does not exist",
@@ -878,6 +1593,17 @@
     "fr-FR": "L'enregistrement du chemin de fichier n'existe pas",
     "ko-KR": "파일 경로 기록이 존재하지 않습니다",
     "$files": ["src/electron/runtime-services/database/dao/file-dao/file-crud.ts(18312-18325)"],
-    "$id": 8123
+    "$id": 8123,
+    "$reviewed": {
+      "ar-EG": "36054995",
+      "de-DE": "4abf8bf8",
+      "en-US": "9fa482a6",
+      "es-ES": "4c2f30e3",
+      "fr-FR": "5b33b829",
+      "ja-JP": "36c2e05d",
+      "ko-KR": "a11c4e5a",
+      "pt-PT": "49aefe6a",
+      "ru-RU": "7c6107c8"
+    }
   }
 }

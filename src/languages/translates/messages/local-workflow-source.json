@@ -52,35 +52,46 @@
     "$id": 24173
   },
   "文件类型": {
-    "en-US": "File type",
+    "en-US": "File Type",
     "es-ES": "Tipo de archivo",
     "ar-EG": "نوع الملف",
-    "pt-PT": "Tipo de arquivo",
+    "pt-PT": "Tipo de ficheiro",
     "ru-RU": "Тип файла",
-    "ja-JP": "ファイルタイプ",
+    "ja-JP": "ファイルの種類",
     "de-DE": "Dateityp",
     "fr-FR": "Type de fichier",
-    "ko-KR": "파일 형식",
+    "ko-KR": "파일 유형",
     "$files": [
-      "src/electron/config/local-workflow-source.ts(8859-8867)",
       "src/electron/config/local-workflow-source.ts(11890-11898)",
       "src/electron/config/local-workflow-source.ts(15329-15337)",
       "src/electron/config/local-workflow-source.ts(19050-19058)",
       "src/electron/config/local-workflow-source.ts(21983-21991)",
+      "src/electron/config/local-workflow-source.ts(314607-314615)",
       "src/electron/config/local-workflow-source.ts(32416-32424)",
+      "src/electron/config/local-workflow-source.ts(333453-333461)",
+      "src/electron/config/local-workflow-source.ts(386630-386638)",
       "src/electron/config/local-workflow-source.ts(39289-39297)",
+      "src/electron/config/local-workflow-source.ts(409757-409765)",
+      "src/electron/config/local-workflow-source.ts(417490-417498)",
       "src/electron/config/local-workflow-source.ts(42416-42424)",
+      "src/electron/config/local-workflow-source.ts(432744-432752)",
       "src/electron/config/local-workflow-source.ts(45775-45783)",
       "src/electron/config/local-workflow-source.ts(48773-48781)",
       "src/electron/config/local-workflow-source.ts(52541-52549)",
-      "src/electron/config/local-workflow-source.ts(314607-314615)",
-      "src/electron/config/local-workflow-source.ts(333453-333461)",
-      "src/electron/config/local-workflow-source.ts(386630-386638)",
-      "src/electron/config/local-workflow-source.ts(409757-409765)",
-      "src/electron/config/local-workflow-source.ts(417490-417498)",
-      "src/electron/config/local-workflow-source.ts(432744-432752)"
+      "src/electron/config/local-workflow-source.ts(8859-8867)"
     ],
-    "$id": 36054
+    "$id": 36054,
+    "$reviewed": {
+      "ar-EG": "a05e1b06",
+      "de-DE": "62d872cf",
+      "en-US": "5023c899",
+      "es-ES": "fe7856ad",
+      "fr-FR": "58a0c10e",
+      "ja-JP": "f710ab81",
+      "ko-KR": "6779c799",
+      "pt-PT": "8a7a040d",
+      "ru-RU": "31e483b2"
+    }
   },
   "版本": {
     "en-US": "Version",
@@ -93,16 +104,27 @@
     "fr-FR": "Version",
     "ko-KR": "버전",
     "$files": [
-      "src/electron/config/local-workflow-source.ts(8893-8899)",
-      "src/electron/config/local-workflow-source.ts(89591-89597)",
       "src/electron/config/local-workflow-source.ts(114523-114529)",
       "src/electron/config/local-workflow-source.ts(179169-179175)",
       "src/electron/config/local-workflow-source.ts(188097-188103)",
       "src/electron/config/local-workflow-source.ts(257482-257488)",
       "src/electron/config/local-workflow-source.ts(265431-265437)",
-      "src/electron/config/local-workflow-source.ts(278593-278599)"
+      "src/electron/config/local-workflow-source.ts(278593-278599)",
+      "src/electron/config/local-workflow-source.ts(8893-8899)",
+      "src/electron/config/local-workflow-source.ts(89591-89597)"
     ],
-    "$id": 36055
+    "$id": 36055,
+    "$reviewed": {
+      "ar-EG": "25ed5f93",
+      "de-DE": "2da600bf",
+      "en-US": "2da600bf",
+      "es-ES": "c7c836dd",
+      "fr-FR": "2da600bf",
+      "ja-JP": "7b193c28",
+      "ko-KR": "593f8a81",
+      "pt-PT": "eb428e1d",
+      "ru-RU": "97c248cb"
+    }
   },
   "10-设计规范与组件库": {
     "en-US": "10-Design specifications and component library",
@@ -1367,7 +1389,7 @@
     "$id": 23806
   },
   "内容标签": {
-    "en-US": "Content tags",
+    "en-US": "Content Tags",
     "es-ES": "Etiquetas de contenido",
     "ar-EG": "علامات المحتوى",
     "pt-PT": "Tags de conteúdo",
@@ -1377,13 +1399,24 @@
     "fr-FR": "Balises de contenu",
     "ko-KR": "콘텐츠 태그",
     "$files": [
-      "src/electron/config/local-workflow-source.ts(24740-24748)",
       "src/electron/config/local-workflow-source.ts(188063-188071)",
       "src/electron/config/local-workflow-source.ts(235146-235154)",
       "src/electron/config/local-workflow-source.ts(240919-240927)",
-      "src/electron/config/local-workflow-source.ts(245693-245701)"
+      "src/electron/config/local-workflow-source.ts(245693-245701)",
+      "src/electron/config/local-workflow-source.ts(24740-24748)"
     ],
-    "$id": 36175
+    "$id": 36175,
+    "$reviewed": {
+      "ar-EG": "8e9867e6",
+      "de-DE": "6fc1ddf2",
+      "en-US": "2e87dabc",
+      "es-ES": "2e2f9ae1",
+      "fr-FR": "f2aa6e6a",
+      "ja-JP": "f8e410ea",
+      "ko-KR": "b8aa4503",
+      "pt-PT": "b0a1bd80",
+      "ru-RU": "81ef7581"
+    }
   },
   "01-原始拍片RAW": {
     "en-US": "01-Original filming RAW",
@@ -1695,11 +1728,22 @@
     "fr-FR": "Niveau de qualité d'image",
     "ko-KR": "이미지 품질 수준",
     "$files": [
-      "src/electron/config/local-workflow-source.ts(28567-28575)",
       "src/electron/config/local-workflow-source.ts(221207-221215)",
+      "src/electron/config/local-workflow-source.ts(28567-28575)",
       "src/electron/config/local-workflow-source.ts(386663-386671)"
     ],
-    "$id": 36198
+    "$id": 36198,
+    "$reviewed": {
+      "ar-EG": "4d6d9af1",
+      "de-DE": "466e17a1",
+      "en-US": "4351be02",
+      "es-ES": "6b062dd9",
+      "fr-FR": "4ce55d63",
+      "ja-JP": "f5db4674",
+      "ko-KR": "761254f9",
+      "pt-PT": "3fb0b683",
+      "ru-RU": "93856f91"
+    }
   },
   "景别": {
     "en-US": "Shot Size",
@@ -1712,7 +1756,18 @@
     "fr-FR": "Taille de plan",
     "ko-KR": "샷 크기",
     "$files": ["src/electron/config/local-workflow-source.ts(28599-28605)"],
-    "$id": 36199
+    "$id": 36199,
+    "$reviewed": {
+      "ar-EG": "9619624e",
+      "de-DE": "87d94164",
+      "en-US": "3d534ba9",
+      "es-ES": "c6377569",
+      "fr-FR": "5c01fe04",
+      "ja-JP": "c082a6f3",
+      "ko-KR": "07686adc",
+      "pt-PT": "edb3bf6c",
+      "ru-RU": "395d048c"
+    }
   },
   "01-拍摄实录Footage": {
     "en-US": "01-Footage shooting record",
@@ -2303,17 +2358,28 @@
     "$id": 25268
   },
   "财务类型": {
-    "en-US": "Financial type",
+    "en-US": "Financial Type",
     "es-ES": "Tipo financiero",
     "ar-EG": "النوع المالي",
     "pt-PT": "Tipo financeiro",
     "ru-RU": "финансовый тип",
-    "ja-JP": "金融タイプ",
+    "ja-JP": "財務タイプ",
     "de-DE": "Finanzart",
     "fr-FR": "Type financier",
     "ko-KR": "금융 유형",
     "$files": ["src/electron/config/local-workflow-source.ts(35672-35680)"],
-    "$id": 36244
+    "$id": 36244,
+    "$reviewed": {
+      "ar-EG": "d034c595",
+      "de-DE": "5d7c4b6c",
+      "en-US": "efd87ed2",
+      "es-ES": "8bb54f9c",
+      "fr-FR": "52b7f04f",
+      "ja-JP": "ee11f173",
+      "ko-KR": "59657357",
+      "pt-PT": "20565223",
+      "ru-RU": "22107717"
+    }
   },
   "01-原始发票报销": {
     "en-US": "01-Original invoice reimbursement",
@@ -2485,17 +2551,28 @@
     "$id": 36257
   },
   "纳税申报表": {
-    "en-US": "Tax return",
-    "es-ES": "Declaración de impuestos",
-    "ar-EG": "الإقرار الضريبي",
-    "pt-PT": "Declaração de imposto",
-    "ru-RU": "налоговая декларация",
-    "ja-JP": "確定申告",
-    "de-DE": "Steuererklärung",
-    "fr-FR": "Déclaration de revenus",
-    "ko-KR": "세금 신고서",
+    "en-US": "Tax bill",
+    "es-ES": "Factura de impuestos",
+    "ar-EG": "فاتورة ضريبية",
+    "pt-PT": "Factura fiscal",
+    "ru-RU": "Налоговый счет",
+    "ja-JP": "税金請求書",
+    "de-DE": "Steuergesetz",
+    "fr-FR": "Facture fiscale",
+    "ko-KR": "세금 계산서",
     "$files": ["src/electron/config/local-workflow-source.ts(36292-36301)"],
-    "$id": 36258
+    "$id": 36258,
+    "$reviewed": {
+      "ar-EG": "48bbe830",
+      "de-DE": "9efccf3b",
+      "en-US": "a8af191a",
+      "es-ES": "4090fe24",
+      "fr-FR": "638f6146",
+      "ja-JP": "baf42738",
+      "ko-KR": "f5d7bc92",
+      "pt-PT": "4bf38da2",
+      "ru-RU": "3c5435f7"
+    }
   },
   "完税凭证": {
     "en-US": "Tax payment voucher",
@@ -3226,8 +3303,8 @@
     "fr-FR": "Tableau de comptabilité analytique",
     "ko-KR": "원가 회계 테이블",
     "$files": [
-      "src/electron/config/local-workflow-source.ts(45956-45965)",
-      "src/electron/config/local-workflow-source.ts(145274-145283)"
+      "src/electron/config/local-workflow-source.ts(145274-145283)",
+      "src/electron/config/local-workflow-source.ts(45956-45965)"
     ],
     "$id": 36314
   },
@@ -3489,8 +3566,8 @@
     "fr-FR": "Cadre de vision du monde",
     "ko-KR": "세계관 설정",
     "$files": [
-      "src/electron/config/local-workflow-source.ts(48923-48932)",
-      "src/electron/config/local-workflow-source.ts(100127-100136)"
+      "src/electron/config/local-workflow-source.ts(100127-100136)",
+      "src/electron/config/local-workflow-source.ts(48923-48932)"
     ],
     "$id": 36334
   },
@@ -4002,28 +4079,39 @@
     "$id": 36373
   },
   "文件用途": {
-    "en-US": "File purpose",
+    "en-US": "File Purpose",
     "es-ES": "Propósito del archivo",
-    "ar-EG": "غرض الملف",
-    "pt-PT": "Finalidade do arquivo",
+    "ar-EG": "الغرض من الملف",
+    "pt-PT": "Finalidade do ficheiro",
     "ru-RU": "Назначение файла",
-    "ja-JP": "ファイルの目的",
-    "de-DE": "Dateizweck",
-    "fr-FR": "Objectif du fichier",
-    "ko-KR": "파일 목적",
+    "ja-JP": "ファイルの用途",
+    "de-DE": "Verwendungszweck der Datei",
+    "fr-FR": "Utilisation du fichier",
+    "ko-KR": "파일 용도",
     "$files": [
-      "src/electron/config/local-workflow-source.ts(55318-55326)",
-      "src/electron/config/local-workflow-source.ts(80889-80897)",
-      "src/electron/config/local-workflow-source.ts(89557-89565)",
       "src/electron/config/local-workflow-source.ts(107391-107399)",
       "src/electron/config/local-workflow-source.ts(114489-114497)",
       "src/electron/config/local-workflow-source.ts(122038-122046)",
       "src/electron/config/local-workflow-source.ts(134021-134029)",
       "src/electron/config/local-workflow-source.ts(144884-144892)",
       "src/electron/config/local-workflow-source.ts(152761-152769)",
-      "src/electron/config/local-workflow-source.ts(160445-160453)"
+      "src/electron/config/local-workflow-source.ts(160445-160453)",
+      "src/electron/config/local-workflow-source.ts(55318-55326)",
+      "src/electron/config/local-workflow-source.ts(80889-80897)",
+      "src/electron/config/local-workflow-source.ts(89557-89565)"
     ],
-    "$id": 36374
+    "$id": 36374,
+    "$reviewed": {
+      "ar-EG": "f4042f66",
+      "de-DE": "3200d7bf",
+      "en-US": "b8e8dc9a",
+      "es-ES": "759aa3bb",
+      "fr-FR": "d0a709d7",
+      "ja-JP": "bb142396",
+      "ko-KR": "cfdee4c3",
+      "pt-PT": "42ab7e4c",
+      "ru-RU": "431dc27d"
+    }
   },
   "01-委托与立案": {
     "en-US": "01-Entrustment and Filing",
@@ -4278,12 +4366,23 @@
     "ar-EG": "تجزئة المستند",
     "pt-PT": "Segmentação de documento",
     "ru-RU": "Детализация документа",
-    "ja-JP": "文書の内訳",
+    "ja-JP": "ドキュメントの細分化",
     "de-DE": "Dokumentaufschlüsselung",
     "fr-FR": "Segmentation des documents",
     "ko-KR": "문서 세분화",
     "$files": ["src/electron/config/local-workflow-source.ts(64439-64447)"],
-    "$id": 36394
+    "$id": 36394,
+    "$reviewed": {
+      "ar-EG": "79ebfb44",
+      "de-DE": "53f3896e",
+      "en-US": "d0563024",
+      "es-ES": "06467a21",
+      "fr-FR": "87464d07",
+      "ja-JP": "e5483366",
+      "ko-KR": "e8424afd",
+      "pt-PT": "4555112b",
+      "ru-RU": "bc82c489"
+    }
   },
   "01-病历与检查报告": {
     "en-US": "01-Medical records and Examination Reports",
@@ -4538,18 +4637,29 @@
     "ar-EG": "منطقة الموضوع",
     "pt-PT": "Área de assunto",
     "ru-RU": "Предметная область",
-    "ja-JP": "対象エリア",
+    "ja-JP": "対象分野",
     "de-DE": "Themenbereich",
     "fr-FR": "Domaine",
     "ko-KR": "주제 영역",
     "$files": [
-      "src/electron/config/local-workflow-source.ts(72798-72806)",
       "src/electron/config/local-workflow-source.ts(203668-203676)",
       "src/electron/config/local-workflow-source.ts(349692-349700)",
       "src/electron/config/local-workflow-source.ts(356290-356298)",
-      "src/electron/config/local-workflow-source.ts(449804-449812)"
+      "src/electron/config/local-workflow-source.ts(449804-449812)",
+      "src/electron/config/local-workflow-source.ts(72798-72806)"
     ],
-    "$id": 36414
+    "$id": 36414,
+    "$reviewed": {
+      "ar-EG": "5cec94d6",
+      "de-DE": "c88cdf87",
+      "en-US": "5ad7fb5f",
+      "es-ES": "ad35ac52",
+      "fr-FR": "b6eb3da6",
+      "ja-JP": "c3db9f6d",
+      "ko-KR": "e18f0725",
+      "pt-PT": "11ab42d2",
+      "ru-RU": "54aa82c0"
+    }
   },
   "01-教案与课件": {
     "en-US": "01-Lesson Plans and courseware",
@@ -5030,8 +5140,8 @@
     "fr-FR": "Diapositive de rapport",
     "ko-KR": "보고서 슬라이드",
     "$files": [
-      "src/electron/config/local-workflow-source.ts(81689-81698)",
-      "src/electron/config/local-workflow-source.ts(122878-122887)"
+      "src/electron/config/local-workflow-source.ts(122878-122887)",
+      "src/electron/config/local-workflow-source.ts(81689-81698)"
     ],
     "$id": 36451
   },
@@ -5358,7 +5468,6 @@
     "fr-FR": "Statut de traitement",
     "ko-KR": "처리상태",
     "$files": [
-      "src/electron/config/local-workflow-source.ts(99981-99989)",
       "src/electron/config/local-workflow-source.ts(196600-196608)",
       "src/electron/config/local-workflow-source.ts(265397-265405)",
       "src/electron/config/local-workflow-source.ts(302605-302613)",
@@ -5369,9 +5478,21 @@
       "src/electron/config/local-workflow-source.ts(372457-372465)",
       "src/electron/config/local-workflow-source.ts(377475-377483)",
       "src/electron/config/local-workflow-source.ts(429145-429153)",
-      "src/electron/config/local-workflow-source.ts(445530-445538)"
+      "src/electron/config/local-workflow-source.ts(445530-445538)",
+      "src/electron/config/local-workflow-source.ts(99981-99989)"
     ],
-    "$id": 36476
+    "$id": 36476,
+    "$reviewed": {
+      "ar-EG": "e5cc634e",
+      "de-DE": "8828c4ae",
+      "en-US": "0e0779f7",
+      "es-ES": "cfa62f81",
+      "fr-FR": "da0ba266",
+      "ja-JP": "a1c80683",
+      "ko-KR": "0165d1db",
+      "pt-PT": "c8a10492",
+      "ru-RU": "bb112c31"
+    }
   },
   "01-设定与大纲": {
     "en-US": "01-Setting and Outline",
@@ -5431,25 +5552,47 @@
     "ar-EG": "مسودة",
     "pt-PT": "Rascunho",
     "ru-RU": "черновик",
-    "ja-JP": "ドラフト",
+    "ja-JP": "下書き",
     "de-DE": "Entwurf",
     "fr-FR": "Brouillon",
     "ko-KR": "초안",
     "$files": ["src/electron/config/local-workflow-source.ts(100290-100296)"],
-    "$id": 36481
+    "$id": 36481,
+    "$reviewed": {
+      "ar-EG": "b41c2947",
+      "de-DE": "050972ff",
+      "en-US": "23d33e22",
+      "es-ES": "1eba9d87",
+      "fr-FR": "57d2d7a7",
+      "ja-JP": "a6d8f5fc",
+      "ko-KR": "d9aaeb45",
+      "pt-PT": "c3780328",
+      "ru-RU": "db4d8195"
+    }
   },
   "修改稿": {
     "en-US": "Revised draft",
     "es-ES": "Borrador revisado",
     "ar-EG": "مشروع منقح",
-    "pt-PT": "Projecto revisto",
-    "ru-RU": "Пересмотренный проект",
-    "ja-JP": "改訂案",
-    "de-DE": "Überarbeiteter Entwurf",
+    "pt-PT": "Rascunho revisado",
+    "ru-RU": "пересмотренный проект",
+    "ja-JP": "改訂草案",
+    "de-DE": "überarbeiteter Entwurf",
     "fr-FR": "Projet révisé",
-    "ko-KR": "개정 초안",
+    "ko-KR": "수정된 초안",
     "$files": ["src/electron/config/local-workflow-source.ts(100309-100316)"],
-    "$id": 36482
+    "$id": 36482,
+    "$reviewed": {
+      "ar-EG": "8e4c7f5b",
+      "de-DE": "11310fcc",
+      "en-US": "f5798030",
+      "es-ES": "af164530",
+      "fr-FR": "ed278921",
+      "ja-JP": "417d6a99",
+      "ko-KR": "0000a75a",
+      "pt-PT": "95229a80",
+      "ru-RU": "28cffa4d"
+    }
   },
   "定稿": {
     "en-US": "Final draft",
@@ -6983,12 +7126,23 @@
     "ar-EG": "كشف الحساب",
     "pt-PT": "Extrato de conta",
     "ru-RU": "Выписка по счету",
-    "ja-JP": "文",
+    "ja-JP": "明細書",
     "de-DE": "Kontoauszug",
     "fr-FR": "Relevé de compte",
     "ko-KR": "명세서",
     "$files": ["src/electron/config/local-workflow-source.ts(145763-145770)"],
-    "$id": 36599
+    "$id": 36599,
+    "$reviewed": {
+      "ar-EG": "ba9454f4",
+      "de-DE": "66176fdb",
+      "en-US": "de644a42",
+      "es-ES": "8f0a66a2",
+      "fr-FR": "37384652",
+      "ja-JP": "92ee5186",
+      "ko-KR": "596cafa5",
+      "pt-PT": "473f5189",
+      "ru-RU": "40f5bec3"
+    }
   },
   "回访与续约记录": {
     "en-US": "Return visit and renewal record",
@@ -7118,7 +7272,18 @@
     "fr-FR": "Bibliothèque de CV",
     "ko-KR": "라이브러리 재개",
     "$files": ["src/electron/config/local-workflow-source.ts(153066-153073)"],
-    "$id": 36609
+    "$id": 36609,
+    "$reviewed": {
+      "ar-EG": "d5f682fd",
+      "de-DE": "7bf57b8e",
+      "en-US": "6008a5ec",
+      "es-ES": "d13a20eb",
+      "fr-FR": "39ebf728",
+      "ja-JP": "60783dd8",
+      "ko-KR": "c13b47eb",
+      "pt-PT": "ef5b0474",
+      "ru-RU": "fb7d23f4"
+    }
   },
   "面试评估": {
     "en-US": "Interview evaluation",
@@ -7655,7 +7820,18 @@
       "src/electron/config/local-workflow-source.ts(296954-296964)",
       "src/electron/config/local-workflow-source.ts(441936-441946)"
     ],
-    "$id": 36650
+    "$id": 36650,
+    "$reviewed": {
+      "ar-EG": "662a04ca",
+      "de-DE": "a7a7f8d8",
+      "en-US": "e8ec55c2",
+      "es-ES": "b94a57a7",
+      "fr-FR": "28ce6312",
+      "ja-JP": "6772ac19",
+      "ko-KR": "4e84dd3e",
+      "pt-PT": "eecac36c",
+      "ru-RU": "f10dcf1c"
+    }
   },
   "01-合同审查": {
     "en-US": "01-Contract Review",
@@ -7957,7 +8133,18 @@
       "src/electron/config/local-workflow-source.ts(179134-179143)",
       "src/electron/config/local-workflow-source.ts(395922-395931)"
     ],
-    "$id": 36673
+    "$id": 36673,
+    "$reviewed": {
+      "ar-EG": "1919624c",
+      "de-DE": "b73154e9",
+      "en-US": "7c74c804",
+      "es-ES": "eaf10c3b",
+      "fr-FR": "97c952f3",
+      "ja-JP": "722f8615",
+      "ko-KR": "3ebb0405",
+      "pt-PT": "5f64a823",
+      "ru-RU": "e5c1b75e"
+    }
   },
   "01-硬件设计": {
     "en-US": "01-Hardware design",
@@ -8922,17 +9109,28 @@
     "$id": 36747
   },
   "游戏类型": {
-    "en-US": "Game type",
+    "en-US": "Game Type",
     "es-ES": "Tipo de juego",
     "ar-EG": "نوع اللعبة",
     "pt-PT": "Tipo de jogo",
     "ru-RU": "тип игры",
-    "ja-JP": "ゲームタイプ",
+    "ja-JP": "ゲームの種類",
     "de-DE": "Spieltyp",
     "fr-FR": "Type de jeu",
     "ko-KR": "게임 유형",
     "$files": ["src/electron/config/local-workflow-source.ts(208036-208044)"],
-    "$id": 36748
+    "$id": 36748,
+    "$reviewed": {
+      "ar-EG": "04d07632",
+      "de-DE": "21e713cb",
+      "en-US": "848e35ab",
+      "es-ES": "68571ae9",
+      "fr-FR": "b13ed471",
+      "ja-JP": "6160e98c",
+      "ko-KR": "88cc42ed",
+      "pt-PT": "bea8c8b2",
+      "ru-RU": "032dbae8"
+    }
   },
   "01-游戏安装文件": {
     "en-US": "01-Game installation file",
@@ -9169,20 +9367,31 @@
     "$id": 36766
   },
   "作者": {
-    "en-US": "Author",
-    "es-ES": "Autor",
-    "ar-EG": "مؤلف",
-    "pt-PT": "Autor",
-    "ru-RU": "автор",
-    "ja-JP": "著者",
-    "de-DE": "Autor",
-    "fr-FR": "Auteur",
-    "ko-KR": "작가",
+    "en-US": "author",
+    "es-ES": "autor",
+    "ar-EG": "كاتِب",
+    "pt-PT": "autor",
+    "ru-RU": "писатель",
+    "ja-JP": "オーサー",
+    "de-DE": "Schriftsteller",
+    "fr-FR": "auteur",
+    "ko-KR": "저술가",
     "$files": [
       "src/electron/config/local-workflow-source.ts(216096-216102)",
       "src/electron/config/local-workflow-source.ts(229066-229072)"
     ],
-    "$id": 36767
+    "$id": 36767,
+    "$reviewed": {
+      "ar-EG": "cbe82765",
+      "de-DE": "a3083cb1",
+      "en-US": "f64cd8e3",
+      "es-ES": "51182033",
+      "fr-FR": "b41264db",
+      "ja-JP": "4f75db6f",
+      "ko-KR": "cc818e83",
+      "pt-PT": "51182033",
+      "ru-RU": "e85a8d8c"
+    }
   },
   "出版状态": {
     "en-US": "Publication status",
@@ -9190,12 +9399,23 @@
     "ar-EG": "حالة النشر",
     "pt-PT": "Status da publicação",
     "ru-RU": "Статус публикации",
-    "ja-JP": "掲載状況",
+    "ja-JP": "刊行状況",
     "de-DE": "Veröffentlichungsstatus",
     "fr-FR": "Statut de publication",
     "ko-KR": "출판현황",
     "$files": ["src/electron/config/local-workflow-source.ts(216115-216123)"],
-    "$id": 36768
+    "$id": 36768,
+    "$reviewed": {
+      "ar-EG": "3ead1c96",
+      "de-DE": "b7f6f70e",
+      "en-US": "084ea620",
+      "es-ES": "ee0a3665",
+      "fr-FR": "dfc69966",
+      "ja-JP": "8b5cd31e",
+      "ko-KR": "f5575ce1",
+      "pt-PT": "cc1906de",
+      "ru-RU": "6a574ac2"
+    }
   },
   "01-最近在读与追更": {
     "en-US": "01-Recently reading and following up",
@@ -9687,7 +9907,7 @@
     "ar-EG": "مصدر العمل",
     "pt-PT": "Fonte da obra",
     "ru-RU": "Источник произведения",
-    "ja-JP": "仕事の源",
+    "ja-JP": "作品の出典",
     "de-DE": "Quelle des Werks",
     "fr-FR": "Origine de l'œuvre",
     "ko-KR": "작품 출처",
@@ -9695,7 +9915,18 @@
       "src/electron/config/local-workflow-source.ts(229097-229105)",
       "src/electron/config/local-workflow-source.ts(271667-271675)"
     ],
-    "$id": 36806
+    "$id": 36806,
+    "$reviewed": {
+      "ar-EG": "1f7e9b00",
+      "de-DE": "983d6c82",
+      "en-US": "35cd7f2f",
+      "es-ES": "c52c7edc",
+      "fr-FR": "bd2c2bc5",
+      "ja-JP": "cd995e0e",
+      "ko-KR": "403c1ebc",
+      "pt-PT": "3a882139",
+      "ru-RU": "f38fa3e6"
+    }
   },
   "01-追番清单": {
     "en-US": "01-Chasing list",
@@ -10569,7 +10800,7 @@
     "$id": 36873
   },
   "地理位置": {
-    "en-US": "Geographical location",
+    "en-US": "Geographical Location",
     "es-ES": "Ubicación geográfica",
     "ar-EG": "الموقع الجغرافي",
     "pt-PT": "Localização geográfica",
@@ -10579,7 +10810,18 @@
     "fr-FR": "Situation géographique",
     "ko-KR": "지리적 위치",
     "$files": ["src/electron/config/local-workflow-source.ts(249944-249952)"],
-    "$id": 36874
+    "$id": 36874,
+    "$reviewed": {
+      "ar-EG": "c11a1842",
+      "de-DE": "8e797d5c",
+      "en-US": "7d75a481",
+      "es-ES": "4f6bbb3a",
+      "fr-FR": "acc01b06",
+      "ja-JP": "5db3a449",
+      "ko-KR": "3d0a23a7",
+      "pt-PT": "18b2ea0a",
+      "ru-RU": "beb80316"
+    }
   },
   "01-行程与订单": {
     "en-US": "01-Itinerary and Order",
@@ -10816,17 +11058,28 @@
     "$id": 36892
   },
   "音乐类型": {
-    "en-US": "Music type",
+    "en-US": "Music Type",
     "es-ES": "Tipo de musica",
     "ar-EG": "نوع الموسيقى",
     "pt-PT": "Tipo de música",
     "ru-RU": "тип музыки",
-    "ja-JP": "音楽タイプ",
+    "ja-JP": "音楽の種類",
     "de-DE": "Musiktyp",
     "fr-FR": "Type de musique",
     "ko-KR": "음악 유형",
     "$files": ["src/electron/config/local-workflow-source.ts(257448-257456)"],
-    "$id": 36893
+    "$id": 36893,
+    "$reviewed": {
+      "ar-EG": "453be20d",
+      "de-DE": "f2adbc11",
+      "en-US": "86026062",
+      "es-ES": "eed693e3",
+      "fr-FR": "01ac01d0",
+      "ja-JP": "0b820e27",
+      "ko-KR": "e1b05d00",
+      "pt-PT": "4ebdc49c",
+      "ru-RU": "5e967b21"
+    }
   },
   "01-编曲工程": {
     "en-US": "01-Arrangement Project",
@@ -11541,7 +11794,18 @@
     "fr-FR": "Plate-forme d'exploitation",
     "ko-KR": "운영 플랫폼",
     "$files": ["src/electron/config/local-workflow-source.ts(278559-278567)"],
-    "$id": 36948
+    "$id": 36948,
+    "$reviewed": {
+      "ar-EG": "c3d63e9e",
+      "de-DE": "42d9bab9",
+      "en-US": "3ebe07a5",
+      "es-ES": "715f01b0",
+      "fr-FR": "d92dd4c8",
+      "ja-JP": "3db9ce60",
+      "ko-KR": "d37a3396",
+      "pt-PT": "a4a872a7",
+      "ru-RU": "949f7fae"
+    }
   },
   "01-iOS 工程源码": {
     "en-US": "01-iOS project source code",
@@ -11768,17 +12032,25 @@
     "$id": 36965
   },
   "安全等级": {
-    "en-US": "Security level",
+    "en-US": "biosafety level",
     "es-ES": "Nivel de seguridad",
     "ar-EG": "مستوى الأمان",
     "pt-PT": "Nível de segurança",
-    "ru-RU": "Уровень безопасности",
-    "ja-JP": "セキュリティレベル",
-    "de-DE": "Sicherheitsstufe",
-    "fr-FR": "Niveau de sécurité",
-    "ko-KR": "보안 수준",
+    "ru-RU": "уровень биобезопасности",
+    "ja-JP": "バイオセーフティーレベル",
+    "de-DE": "Biosicherheitsstufe",
+    "fr-FR": "laboratoire p4",
+    "ko-KR": "생물안전 수준",
     "$files": ["src/electron/config/local-workflow-source.ts(288682-288690)"],
-    "$id": 36966
+    "$id": 36966,
+    "$reviewed": {
+      "de-DE": "18795a16",
+      "en-US": "88cb8dbb",
+      "fr-FR": "5f2854ce",
+      "ja-JP": "6c196b94",
+      "ko-KR": "7b3151bb",
+      "ru-RU": "efcfd959"
+    }
   },
   "01-容器与集群部署": {
     "en-US": "01-Container and cluster deployment",
@@ -12077,7 +12349,18 @@
     "fr-FR": "Bon de commande",
     "ko-KR": "구매 주문서",
     "$files": ["src/electron/config/local-workflow-source.ts(297207-297215)"],
-    "$id": 36989
+    "$id": 36989,
+    "$reviewed": {
+      "ar-EG": "103814bf",
+      "de-DE": "efa1af87",
+      "en-US": "3c45b957",
+      "es-ES": "8aaa392e",
+      "fr-FR": "4b9aea29",
+      "ja-JP": "123fddb1",
+      "ko-KR": "11df1e6c",
+      "pt-PT": "a102354e",
+      "ru-RU": "20bab5b7"
+    }
   },
   "合同与对账单": {
     "en-US": "Contracts and statements",
@@ -12892,17 +13175,28 @@
     "$id": 37051
   },
   "光盘镜像": {
-    "en-US": "Disc image",
-    "es-ES": "Imagen de disco",
-    "ar-EG": "صورة القرص",
+    "en-US": "Disc Image",
+    "es-ES": "Imagen de disco óptico",
+    "ar-EG": "صورة قرص ضوئي",
     "pt-PT": "Imagem do disco",
     "ru-RU": "образ диска",
-    "ja-JP": "ディスクイメージ",
+    "ja-JP": "光学ディスクイメージ",
     "de-DE": "Disc-Image",
-    "fr-FR": "Image disque",
-    "ko-KR": "디스크 이미지",
+    "fr-FR": "Image de disque optique",
+    "ko-KR": "광학 디스크 이미지",
     "$files": ["src/electron/config/local-workflow-source.ts(315084-315092)"],
-    "$id": 37052
+    "$id": 37052,
+    "$reviewed": {
+      "ar-EG": "9a6f6507",
+      "de-DE": "1b35d8b0",
+      "en-US": "47ce6041",
+      "es-ES": "6f163624",
+      "fr-FR": "eda3b3e5",
+      "ja-JP": "f7effeb6",
+      "ko-KR": "0da9c82e",
+      "pt-PT": "451988ea",
+      "ru-RU": "f9978225"
+    }
   },
   "05-过期文件待清理": {
     "en-US": "05-Expired files to be cleaned up",
@@ -13126,17 +13420,28 @@
     "$id": 37069
   },
   "游戏娱乐": {
-    "en-US": "Games and entertainment",
+    "en-US": "Gaming & Entertainment",
     "es-ES": "Juegos y entretenimiento",
-    "ar-EG": "الألعاب والترفيه",
+    "ar-EG": "ألعاب وترفيه",
     "pt-PT": "Jogos e entretenimento",
     "ru-RU": "Игры и развлечения",
-    "ja-JP": "ゲームとエンターテイメント",
+    "ja-JP": "ゲーム・エンタメ",
     "de-DE": "Spiele und Unterhaltung",
     "fr-FR": "Jeux et divertissements",
     "ko-KR": "게임 및 엔터테인먼트",
     "$files": ["src/electron/config/local-workflow-source.ts(333702-333710)"],
-    "$id": 37070
+    "$id": 37070,
+    "$reviewed": {
+      "ar-EG": "fc768590",
+      "de-DE": "9f7eb86c",
+      "en-US": "608c75f8",
+      "es-ES": "5a92132d",
+      "fr-FR": "f3add64e",
+      "ja-JP": "8e2e6bda",
+      "ko-KR": "4ef73d6e",
+      "pt-PT": "dd586b15",
+      "ru-RU": "fcdf31d6"
+    }
   },
   "系统小工具": {
     "en-US": "System gadgets",
@@ -13175,7 +13480,18 @@
     "fr-FR": "Contrats et factures",
     "ko-KR": "계약서 및 증서",
     "$files": ["src/electron/config/local-workflow-source.ts(333842-333850)"],
-    "$id": 37073
+    "$id": 37073,
+    "$reviewed": {
+      "ar-EG": "e58812de",
+      "de-DE": "6bcd271f",
+      "en-US": "7328d5e0",
+      "es-ES": "bdba75e7",
+      "fr-FR": "32593c59",
+      "ja-JP": "9082882b",
+      "ko-KR": "59e9287b",
+      "pt-PT": "ecc17f32",
+      "ru-RU": "ca7071d1"
+    }
   },
   "报表与总结": {
     "en-US": "Report and summary",
@@ -13932,7 +14248,18 @@
       "src/electron/config/local-workflow-source.ts(361114-361124)",
       "src/electron/config/local-workflow-source.ts(382210-382220)"
     ],
-    "$id": 37131
+    "$id": 37131,
+    "$reviewed": {
+      "ar-EG": "1db920a0",
+      "de-DE": "7902de72",
+      "en-US": "12c5d2e7",
+      "es-ES": "adfa01ff",
+      "fr-FR": "5205ce5b",
+      "ja-JP": "47acb82b",
+      "ko-KR": "4c4b81d6",
+      "pt-PT": "23474220",
+      "ru-RU": "915548d6"
+    }
   },
   "01-家庭老照片与相册": {
     "en-US": "01-Old family photos and photo Albums",
@@ -14663,17 +14990,28 @@
     "$id": 37187
   },
   "传阅单": {
-    "en-US": "Circulation slip",
-    "es-ES": "Resbalón de circulación",
-    "ar-EG": "زلة الدورة الدموية",
-    "pt-PT": "Deslizamento da circulação",
-    "ru-RU": "Проскальзывание циркуляции",
-    "ja-JP": "循環スリップ",
-    "de-DE": "Umlaufschein",
-    "fr-FR": "Feuillet de circulation",
-    "ko-KR": "순환 슬립",
+    "en-US": "Circular sheet",
+    "es-ES": "Hoja circular",
+    "ar-EG": "ورقة دائرية",
+    "pt-PT": "Folha circular",
+    "ru-RU": "Круглый лист",
+    "ja-JP": "円形シート",
+    "de-DE": "Kreisförmiges Blatt",
+    "fr-FR": "Feuille circulaire",
+    "ko-KR": "원형 시트",
     "$files": ["src/electron/config/local-workflow-source.ts(377782-377789)"],
-    "$id": 37188
+    "$id": 37188,
+    "$reviewed": {
+      "ar-EG": "586bd783",
+      "de-DE": "e048920e",
+      "en-US": "488d6d5f",
+      "es-ES": "2697ba9f",
+      "fr-FR": "14800f68",
+      "ja-JP": "d36bdfec",
+      "ko-KR": "1944dce8",
+      "pt-PT": "c1f2cf7b",
+      "ru-RU": "de90a21f"
+    }
   },
   "03-承办督办": {
     "en-US": "03-Undertake supervision",
@@ -15001,20 +15339,31 @@
     "$id": 37213
   },
   "银行对账单": {
-    "en-US": "Bank statement",
-    "es-ES": "Extracto bancario",
-    "ar-EG": "كشف حساب بنكي",
-    "pt-PT": "Extrato bancário",
-    "ru-RU": "Выписка из банка",
-    "ja-JP": "銀行振込明細書",
+    "en-US": "Statement of Account",
+    "es-ES": "Extracto de cuenta",
+    "ar-EG": "كشف الحساب",
+    "pt-PT": "Extrato de conta",
+    "ru-RU": "Выписка по счету",
+    "ja-JP": "明細書",
     "de-DE": "Kontoauszug",
-    "fr-FR": "Relevé bancaire",
-    "ko-KR": "은행 명세서",
+    "fr-FR": "Relevé de compte",
+    "ko-KR": "명세서",
     "$files": [
       "src/electron/config/local-workflow-source.ts(382879-382888)",
       "src/electron/config/local-workflow-source.ts(509539-509548)"
     ],
-    "$id": 37214
+    "$id": 37214,
+    "$reviewed": {
+      "ar-EG": "ba9454f4",
+      "de-DE": "66176fdb",
+      "en-US": "de644a42",
+      "es-ES": "8f0a66a2",
+      "fr-FR": "37384652",
+      "ja-JP": "92ee5186",
+      "ko-KR": "596cafa5",
+      "pt-PT": "473f5189",
+      "ru-RU": "40f5bec3"
+    }
   },
   "存款与理财凭证": {
     "en-US": "Deposit and financial management vouchers",
@@ -15118,7 +15467,18 @@
     "fr-FR": "Film d'animation",
     "ko-KR": "애니메이션 영화",
     "$files": ["src/electron/config/local-workflow-source.ts(386810-386818)"],
-    "$id": 37222
+    "$id": 37222,
+    "$reviewed": {
+      "ar-EG": "e11d15b5",
+      "de-DE": "ee1544ae",
+      "en-US": "a4adf7cd",
+      "es-ES": "0201b74c",
+      "fr-FR": "459d17a7",
+      "ja-JP": "a76567ba",
+      "ko-KR": "14ea60d7",
+      "pt-PT": "1896df66",
+      "ru-RU": "ed6a377b"
+    }
   },
   "02-剧集": {
     "en-US": "02-Episode",
@@ -15138,13 +15498,24 @@
     "es-ES": "Drama doméstico",
     "ar-EG": "الدراما المحلية",
     "pt-PT": "Drama doméstico",
-    "ru-RU": "Семейная драма",
+    "ru-RU": "домашняя драма",
     "ja-JP": "国内ドラマ",
     "de-DE": "Häusliches Drama",
     "fr-FR": "Drame domestique",
     "ko-KR": "국내 드라마",
     "$files": ["src/electron/config/local-workflow-source.ts(386893-386900)"],
-    "$id": 37224
+    "$id": 37224,
+    "$reviewed": {
+      "ar-EG": "1dd608cf",
+      "de-DE": "76e7b601",
+      "en-US": "8d9c6ce3",
+      "es-ES": "24d467cf",
+      "fr-FR": "141ac07e",
+      "ja-JP": "328f18f9",
+      "ko-KR": "b413b1c2",
+      "pt-PT": "24d467cf",
+      "ru-RU": "931b40e9"
+    }
   },
   "欧美剧": {
     "en-US": "European and American dramas",
@@ -15157,20 +15528,42 @@
     "fr-FR": "Drames européens et américains",
     "ko-KR": "유럽과 미국 드라마",
     "$files": ["src/electron/config/local-workflow-source.ts(386913-386920)"],
-    "$id": 37225
+    "$id": 37225,
+    "$reviewed": {
+      "ar-EG": "86bf2f91",
+      "de-DE": "ec191bea",
+      "en-US": "0ed8a87c",
+      "es-ES": "e4773766",
+      "fr-FR": "bb909e5c",
+      "ja-JP": "a32f2b13",
+      "ko-KR": "e08587fe",
+      "pt-PT": "0bcf3917",
+      "ru-RU": "dbba2ef2"
+    }
   },
   "日韩剧": {
     "en-US": "Japanese and Korean dramas",
-    "es-ES": "Dramas japoneses y coreanos",
+    "es-ES": "Dramas japoneses y coreanos.",
     "ar-EG": "الدراما اليابانية والكورية",
     "pt-PT": "Dramas japoneses e coreanos",
     "ru-RU": "Японские и корейские драмы",
-    "ja-JP": "日韓ドラマ",
+    "ja-JP": "日本と韓国のドラマ",
     "de-DE": "Japanische und koreanische Dramen",
     "fr-FR": "Drames japonais et coréens",
-    "ko-KR": "일본과 한국 드라마",
+    "ko-KR": "일본 드라마와 한국 드라마",
     "$files": ["src/electron/config/local-workflow-source.ts(386933-386940)"],
-    "$id": 37226
+    "$id": 37226,
+    "$reviewed": {
+      "ar-EG": "f3b7a7d6",
+      "de-DE": "006a20d4",
+      "en-US": "1647d473",
+      "es-ES": "e7648c72",
+      "fr-FR": "01ce40f2",
+      "ja-JP": "517fd94e",
+      "ko-KR": "0b62de28",
+      "pt-PT": "0c5f827e",
+      "ru-RU": "7ea74da1"
+    }
   },
   "03-音乐": {
     "en-US": "03-Music",
@@ -15225,17 +15618,28 @@
     "$id": 37230
   },
   "电子书": {
-    "en-US": "E-book",
+    "en-US": "E-Book",
     "es-ES": "Libro electrónico",
-    "ar-EG": "الكتاب الإلكتروني",
+    "ar-EG": "كتاب إلكتروني",
     "pt-PT": "E-book",
-    "ru-RU": "электронная книга",
-    "ja-JP": "電子ブック",
+    "ru-RU": "Электронная книга",
+    "ja-JP": "電子書籍",
     "de-DE": "E-Book",
-    "fr-FR": "Livre électronique",
+    "fr-FR": "Livre numérique",
     "ko-KR": "전자책",
     "$files": ["src/electron/config/local-workflow-source.ts(387146-387153)"],
-    "$id": 37231
+    "$id": 37231,
+    "$reviewed": {
+      "ar-EG": "75c04106",
+      "de-DE": "7ef4e0b6",
+      "en-US": "7ef4e0b6",
+      "es-ES": "96d1604e",
+      "fr-FR": "36315db7",
+      "ja-JP": "962a3a4f",
+      "ko-KR": "caa58b18",
+      "pt-PT": "45c711bd",
+      "ru-RU": "f709e129"
+    }
   },
   "漫画": {
     "en-US": "Comics",
@@ -15248,7 +15652,18 @@
     "fr-FR": "Bandes dessinées",
     "ko-KR": "만화",
     "$files": ["src/electron/config/local-workflow-source.ts(387166-387172)"],
-    "$id": 37232
+    "$id": 37232,
+    "$reviewed": {
+      "ar-EG": "c8b3842a",
+      "de-DE": "0fd813b3",
+      "en-US": "0fd813b3",
+      "es-ES": "30c17590",
+      "fr-FR": "628bfdd0",
+      "ja-JP": "1ea57b3a",
+      "ko-KR": "36ab09de",
+      "pt-PT": "0c3840bd",
+      "ru-RU": "37473a9a"
+    }
   },
   "杂志": {
     "en-US": "Magazine",
@@ -15261,7 +15676,18 @@
     "fr-FR": "Revue",
     "ko-KR": "잡지",
     "$files": ["src/electron/config/local-workflow-source.ts(387185-387191)"],
-    "$id": 37233
+    "$id": 37233,
+    "$reviewed": {
+      "ar-EG": "549a1a7c",
+      "de-DE": "e93d868f",
+      "en-US": "cd8954b9",
+      "es-ES": "29ee82ec",
+      "fr-FR": "8592a921",
+      "ja-JP": "493879fa",
+      "ko-KR": "42cf9d14",
+      "pt-PT": "29ee82ec",
+      "ru-RU": "67ade741"
+    }
   },
   "脚手架与代码组件库": {
     "en-US": "Scaffolding and code component library",
@@ -15547,7 +15973,18 @@
     "fr-FR": "Sous-catégories des fichiers système",
     "ko-KR": "시스템 파일 분석",
     "$files": ["src/electron/config/local-workflow-source.ts(405192-405202)"],
-    "$id": 37255
+    "$id": 37255,
+    "$reviewed": {
+      "ar-EG": "b84ce211",
+      "de-DE": "f1cdf212",
+      "en-US": "8ab38259",
+      "es-ES": "b2b88a4e",
+      "fr-FR": "5c199743",
+      "ja-JP": "8572ebe5",
+      "ko-KR": "4b4bd777",
+      "pt-PT": "f8324211",
+      "ru-RU": "6057207a"
+    }
   },
   "01-软件运行日志": {
     "en-US": "01-Software operation log",
@@ -15872,7 +16309,18 @@
     "fr-FR": "Catégories de Captures",
     "ko-KR": "스크린샷 분류",
     "$files": ["src/electron/config/local-workflow-source.ts(424863-424871)"],
-    "$id": 37280
+    "$id": 37280,
+    "$reviewed": {
+      "ar-EG": "d4504d8a",
+      "de-DE": "5988dc66",
+      "en-US": "971a5b97",
+      "es-ES": "9a5683a3",
+      "fr-FR": "e62f50e7",
+      "ja-JP": "50c40f4e",
+      "ko-KR": "c7ff464f",
+      "pt-PT": "353238aa",
+      "ru-RU": "9403b0c0"
+    }
   },
   "01-聊天与沟通截图": {
     "en-US": "01-Screenshots of chat and communication",
@@ -17411,12 +17859,23 @@
     "ar-EG": "أسئلة الاختبار الكتابي",
     "pt-PT": "Perguntas escritas do teste",
     "ru-RU": "Письменные тестовые вопросы",
-    "ja-JP": "筆記試験の問題",
+    "ja-JP": "筆記試験問題",
     "de-DE": "Schriftliche Testfragen",
     "fr-FR": "Questions d'examen écrit",
     "ko-KR": "필기 시험 문제",
     "$files": ["src/electron/config/local-workflow-source.ts(468154-468161)"],
-    "$id": 38140
+    "$id": 38140,
+    "$reviewed": {
+      "ar-EG": "c2769b5d",
+      "de-DE": "024417f6",
+      "en-US": "c7fb1017",
+      "es-ES": "8e8dbf90",
+      "fr-FR": "08e66b8f",
+      "ja-JP": "76caf021",
+      "ko-KR": "10455d43",
+      "pt-PT": "ccc169c5",
+      "ru-RU": "290b640d"
+    }
   },
   "复盘笔记": {
     "en-US": "Review notes",
@@ -17606,7 +18065,7 @@
     "ar-EG": "حرفي",
     "pt-PT": "Literalmente",
     "ru-RU": "дословно",
-    "ja-JP": "逐語的に",
+    "ja-JP": "逐語的な草案",
     "de-DE": "Wörtlich",
     "fr-FR": "Textuellement",
     "ko-KR": "말 그대로",
@@ -17614,7 +18073,18 @@
       "src/electron/config/local-workflow-source.ts(471782-471789)",
       "src/electron/config/local-workflow-source.ts(521020-521027)"
     ],
-    "$id": 38155
+    "$id": 38155,
+    "$reviewed": {
+      "ar-EG": "d6800e7a",
+      "de-DE": "d126d8d6",
+      "en-US": "3fc284e6",
+      "es-ES": "92e97e03",
+      "fr-FR": "f4038631",
+      "ja-JP": "22a4d640",
+      "ko-KR": "1d04e4ce",
+      "pt-PT": "05386318",
+      "ru-RU": "29c707fd"
+    }
   },
   "分镜脚本": {
     "en-US": "Storyboard",
@@ -17721,17 +18191,27 @@
     "$id": 38163
   },
   "练习题": {
-    "en-US": "Practice questions",
-    "es-ES": "Preguntas de práctica",
+    "en-US": "example",
+    "es-ES": "ejercicio",
     "ar-EG": "أسئلة الممارسة",
-    "pt-PT": "Questões práticas",
-    "ru-RU": "Практические вопросы",
-    "ja-JP": "練習問題",
-    "de-DE": "Übungsfragen",
-    "fr-FR": "Questions pratiques",
-    "ko-KR": "연습 질문",
+    "pt-PT": "exercício",
+    "ru-RU": "упражнение",
+    "ja-JP": "エキササイズ",
+    "de-DE": "Übungsaufgabe",
+    "fr-FR": "exemple",
+    "ko-KR": "연습 문제",
     "$files": ["src/electron/config/local-workflow-source.ts(472059-472066)"],
-    "$id": 38164
+    "$id": 38164,
+    "$reviewed": {
+      "de-DE": "919d4d13",
+      "en-US": "c3499c27",
+      "es-ES": "cded0061",
+      "fr-FR": "2997a8f8",
+      "ja-JP": "4f7a67b1",
+      "ko-KR": "c054f8eb",
+      "pt-PT": "f7b662c3",
+      "ru-RU": "6310e5d1"
+    }
   },
   "04-剪辑工程": {
     "en-US": "04-Editing project",
@@ -17865,16 +18345,27 @@
   },
   "宣传片": {
     "en-US": "Promotional video",
-    "es-ES": "Video promocional",
+    "es-ES": "Vídeo promocional",
     "ar-EG": "فيديو ترويجي",
     "pt-PT": "Vídeo promocional",
-    "ru-RU": "трейлер",
+    "ru-RU": "Рекламный видеоролик",
     "ja-JP": "プロモーションビデオ",
-    "de-DE": "Werbevideos",
+    "de-DE": "Werbevideo",
     "fr-FR": "Vidéo promotionnelle",
-    "ko-KR": "홍보 영상",
+    "ko-KR": "홍보영상",
     "$files": ["src/electron/config/local-workflow-source.ts(472445-472452)"],
-    "$id": 38175
+    "$id": 38175,
+    "$reviewed": {
+      "ar-EG": "bbb0b14c",
+      "de-DE": "367e87d5",
+      "en-US": "23ca5572",
+      "es-ES": "b164cda2",
+      "fr-FR": "2d2719c8",
+      "ja-JP": "bd1ba391",
+      "ko-KR": "4fb2d721",
+      "pt-PT": "b164cda2",
+      "ru-RU": "8324f1b9"
+    }
   },
   "直播与主播运营": {
     "en-US": "Live broadcast and anchor operation",
@@ -18001,13 +18492,24 @@
     "es-ES": "Escena famosa",
     "ar-EG": "المشهد الشهير",
     "pt-PT": "Cena famosa",
-    "ru-RU": "Знаменитая сцена",
-    "ja-JP": "有名なシーン",
+    "ru-RU": "известная сцена",
+    "ja-JP": "名場面",
     "de-DE": "Berühmte Szene",
     "fr-FR": "Scène célèbre",
     "ko-KR": "유명한 장면",
     "$files": ["src/electron/config/local-workflow-source.ts(476582-476589)"],
-    "$id": 38185
+    "$id": 38185,
+    "$reviewed": {
+      "ar-EG": "a46a173b",
+      "de-DE": "6bc6ff42",
+      "en-US": "b0aac87b",
+      "es-ES": "c49bf35b",
+      "fr-FR": "32a4a426",
+      "ja-JP": "db9fd151",
+      "ko-KR": "ac453f1c",
+      "pt-PT": "827f64dc",
+      "ru-RU": "33cfd52d"
+    }
   },
   "切片发布版": {
     "en-US": "Slice release version",
@@ -18114,17 +18616,28 @@
     "$id": 38193
   },
   "商品卡": {
-    "en-US": "Commodity card",
-    "es-ES": "Tarjeta de productos básicos",
-    "ar-EG": "بطاقة السلع",
-    "pt-PT": "Cartão de mercadoria",
-    "ru-RU": "Товарная карточка",
-    "ja-JP": "商品カード",
-    "de-DE": "Warenkarte",
-    "fr-FR": "Carte de marchandise",
-    "ko-KR": "상품 카드",
+    "en-US": "Product card",
+    "es-ES": "Tarjeta de producto",
+    "ar-EG": "بطاقة المنتج",
+    "pt-PT": "Cartão de produto",
+    "ru-RU": "Карточка товара",
+    "ja-JP": "製品カード",
+    "de-DE": "Produktkarte",
+    "fr-FR": "Fiche produit",
+    "ko-KR": "제품 카드",
     "$files": ["src/electron/config/local-workflow-source.ts(476860-476867)"],
-    "$id": 38194
+    "$id": 38194,
+    "$reviewed": {
+      "ar-EG": "0d226358",
+      "de-DE": "a2ccf453",
+      "en-US": "3732d639",
+      "es-ES": "3a001a94",
+      "fr-FR": "540d04df",
+      "ja-JP": "2dba5c64",
+      "ko-KR": "890766c7",
+      "pt-PT": "3eceb2d3",
+      "ru-RU": "3a9af18e"
+    }
   },
   "05-带货与打赏数据": {
     "en-US": "05-Delivery and reward data",
@@ -18345,7 +18858,18 @@
     "fr-FR": "Diagramme d'étape",
     "ko-KR": "단계 다이어그램",
     "$files": ["src/electron/config/local-workflow-source.ts(480794-480801)"],
-    "$id": 38211
+    "$id": 38211,
+    "$reviewed": {
+      "ar-EG": "89d452fc",
+      "de-DE": "0a51e8d5",
+      "en-US": "1d545e0a",
+      "es-ES": "c1c23765",
+      "fr-FR": "cfa7dcb2",
+      "ja-JP": "c3ca61d9",
+      "ko-KR": "8c523327",
+      "pt-PT": "9e79c201",
+      "ru-RU": "09d02623"
+    }
   },
   "过程视频": {
     "en-US": "Process video",
@@ -18397,7 +18921,18 @@
     "fr-FR": "Carte de recette",
     "ko-KR": "레시피 카드",
     "$files": ["src/electron/config/local-workflow-source.ts(480921-480928)"],
-    "$id": 38215
+    "$id": 38215,
+    "$reviewed": {
+      "ar-EG": "59bd2827",
+      "de-DE": "23caa751",
+      "en-US": "dab99c01",
+      "es-ES": "7fc80e61",
+      "fr-FR": "014ec25a",
+      "ja-JP": "6a0a9611",
+      "ko-KR": "37c9e777",
+      "pt-PT": "48aa5f63",
+      "ru-RU": "d4d95ab8"
+    }
   },
   "用量比例": {
     "en-US": "Dosage ratio",
@@ -18866,15 +19401,26 @@
   "九宫格": {
     "en-US": "Jiugongge",
     "es-ES": "Jiugongge",
-    "ar-EG": "جيوغونغ",
+    "ar-EG": "جيوجونج",
     "pt-PT": "Jiugongge",
-    "ru-RU": "Цзюгонге",
-    "ja-JP": "九公家",
-    "de-DE": "Jiangsu",
-    "fr-FR": "Jiugongge, Corée du Sud",
-    "ko-KR": "주구게",
+    "ru-RU": "Цзюгунге",
+    "ja-JP": "九公閣",
+    "de-DE": "Jiugongge",
+    "fr-FR": "Jiugongge",
+    "ko-KR": "지우공게",
     "$files": ["src/electron/config/local-workflow-source.ts(485508-485515)"],
-    "$id": 38251
+    "$id": 38251,
+    "$reviewed": {
+      "ar-EG": "dc51da0d",
+      "de-DE": "0e69c114",
+      "en-US": "0e69c114",
+      "es-ES": "0e69c114",
+      "fr-FR": "0e69c114",
+      "ja-JP": "86ba7c6e",
+      "ko-KR": "bbe08bf2",
+      "pt-PT": "0e69c114",
+      "ru-RU": "4ee63f38"
+    }
   },
   "06-平台分发与商单": {
     "en-US": "06-Platform Distribution and Commercial order",
@@ -19059,17 +19605,25 @@
     "$id": 38265
   },
   "报名表": {
-    "en-US": "Registration form",
-    "es-ES": "Formulario de inscripción",
+    "en-US": "application form",
+    "es-ES": "impreso de solicitud",
     "ar-EG": "استمارة التسجيل",
     "pt-PT": "Formulário de inscrição",
-    "ru-RU": "Регистрационная форма",
-    "ja-JP": "登録フォーム",
-    "de-DE": "Anmeldeformular",
+    "ru-RU": "заявление",
+    "ja-JP": "応募用紙",
+    "de-DE": "Bewerbungsformular",
     "fr-FR": "Formulaire d'inscription",
-    "ko-KR": "등록 양식",
+    "ko-KR": "신청서",
     "$files": ["src/electron/config/local-workflow-source.ts(490084-490091)"],
-    "$id": 38266
+    "$id": 38266,
+    "$reviewed": {
+      "de-DE": "02fb307e",
+      "en-US": "71a6606e",
+      "es-ES": "fc2007c9",
+      "ja-JP": "ba4de30f",
+      "ko-KR": "5bb55942",
+      "ru-RU": "8ba58cf8"
+    }
   },
   "家长告知书": {
     "en-US": "Parent notice",
@@ -19166,17 +19720,28 @@
     "$id": 38273
   },
   "结业证书": {
-    "en-US": "Certificate of Completion",
-    "es-ES": "Certificado de Finalización",
-    "ar-EG": "شهادة الإنجاز",
-    "pt-PT": "Certificado de conclusão",
-    "ru-RU": "сертификат об окончании",
-    "ja-JP": "修了証明書",
-    "de-DE": "Abschlusszertifikat",
-    "fr-FR": "Certificat d'Achèvement",
-    "ko-KR": "수료증",
+    "en-US": "Diploma",
+    "es-ES": "Certificado de graduación",
+    "ar-EG": "شهادة التخرج",
+    "pt-PT": "Certificado de conclusão de estudos",
+    "ru-RU": "Диплом об окончании обучения",
+    "ja-JP": "卒業証明書",
+    "de-DE": "Abschlusszeugnis",
+    "fr-FR": "Diplôme de fin d'études",
+    "ko-KR": "졸업증명서",
     "$files": ["src/electron/config/local-workflow-source.ts(490366-490374)"],
-    "$id": 38274
+    "$id": 38274,
+    "$reviewed": {
+      "ar-EG": "6d1845ee",
+      "de-DE": "a9745eb6",
+      "en-US": "abda9ca4",
+      "es-ES": "6f0b2d7f",
+      "fr-FR": "93ac02f0",
+      "ja-JP": "be8b9086",
+      "ko-KR": "24f34784",
+      "pt-PT": "560220cc",
+      "ru-RU": "185a1a79"
+    }
   },
   "评优记录": {
     "en-US": "Evaluation record",
@@ -19769,12 +20334,23 @@
     "ar-EG": "ضريبة المركبات والسفن",
     "pt-PT": "Imposto sobre veículos e embarcações",
     "ru-RU": "Налог на транспортные средства и суда",
-    "ja-JP": "車船税",
+    "ja-JP": "自動車税とボート税",
     "de-DE": "Fahrzeug- und Schiffssteuer",
     "fr-FR": "Taxe sur les voitures et les bateaux",
     "ko-KR": "차량 및 선박세",
     "$files": ["src/electron/config/local-workflow-source.ts(500191-500198)"],
-    "$id": 39281
+    "$id": 39281,
+    "$reviewed": {
+      "ar-EG": "2938bb27",
+      "de-DE": "b0f0d64c",
+      "en-US": "0620c311",
+      "es-ES": "f84cfd4a",
+      "fr-FR": "1b8a3b20",
+      "ja-JP": "48551b12",
+      "ko-KR": "46d8c017",
+      "pt-PT": "39792385",
+      "ru-RU": "77d6be91"
+    }
   },
   "03-保养维修": {
     "en-US": "03-Maintenance and Repair",
@@ -20476,7 +21052,18 @@
     "fr-FR": "Crédit à la consommation",
     "ko-KR": "소비자 대출",
     "$files": ["src/electron/config/local-workflow-source.ts(509990-509997)"],
-    "$id": 39335
+    "$id": 39335,
+    "$reviewed": {
+      "ar-EG": "db23d4bb",
+      "de-DE": "4ec964ba",
+      "en-US": "e20199ea",
+      "es-ES": "d3cf0e7f",
+      "fr-FR": "8a15156c",
+      "ja-JP": "b4944640",
+      "ko-KR": "473e3769",
+      "pt-PT": "f16fcb07",
+      "ru-RU": "d584e8ce"
+    }
   },
   "负债汇总": {
     "en-US": "Summary of Liabilities",
@@ -20601,51 +21188,95 @@
     "ar-EG": "التأمين ضد الأمراض الخطيرة",
     "pt-PT": "Seguro de doenças graves",
     "ru-RU": "Страхование от тяжелых заболеваний",
-    "ja-JP": "重度疾病保険",
+    "ja-JP": "重病保険",
     "de-DE": "Schwerkrankenversicherung",
     "fr-FR": "Assurance maladie grave",
     "ko-KR": "중대질병보험",
     "$files": ["src/electron/config/local-workflow-source.ts(515221-515228)"],
-    "$id": 39345
+    "$id": 39345,
+    "$reviewed": {
+      "ar-EG": "ee8594a3",
+      "de-DE": "8b588649",
+      "en-US": "2fe4711c",
+      "es-ES": "b8d0051e",
+      "fr-FR": "c55eb8de",
+      "ja-JP": "ff7ce060",
+      "ko-KR": "0f3f2bf0",
+      "pt-PT": "c2a3772d",
+      "ru-RU": "e8e183fb"
+    }
   },
   "医疗险": {
-    "en-US": "Medical Insurance",
-    "es-ES": "Seguro médico",
+    "en-US": "Medical insurance",
+    "es-ES": "Seguro medico",
     "ar-EG": "التأمين الطبي",
-    "pt-PT": "Seguro de saúde",
-    "ru-RU": "Медицинское страхование",
+    "pt-PT": "Seguro médico",
+    "ru-RU": "медицинская страховка",
     "ja-JP": "医療保険",
     "de-DE": "Krankenversicherung",
-    "fr-FR": "Assurance maladie",
-    "ko-KR": "의료보험",
+    "fr-FR": "Assurance médicale",
+    "ko-KR": "의료 보험",
     "$files": ["src/electron/config/local-workflow-source.ts(515251-515258)"],
-    "$id": 39346
+    "$id": 39346,
+    "$reviewed": {
+      "ar-EG": "c19a5668",
+      "de-DE": "4269a9af",
+      "en-US": "ea6e17c0",
+      "es-ES": "3a2e27f8",
+      "fr-FR": "4a55af21",
+      "ja-JP": "c6710d39",
+      "ko-KR": "69f341ce",
+      "pt-PT": "9fbc4b57",
+      "ru-RU": "28acaa2c"
+    }
   },
   "意外险": {
     "en-US": "Accident insurance",
-    "es-ES": "Seguro de accidentes",
+    "es-ES": "Seguro contra accidentes",
     "ar-EG": "التأمين ضد الحوادث",
-    "pt-PT": "Seguro contra acidentes",
+    "pt-PT": "Seguro de acidentes",
     "ru-RU": "Страхование от несчастных случаев",
     "ja-JP": "傷害保険",
     "de-DE": "Unfallversicherung",
-    "fr-FR": "Assurance accident",
+    "fr-FR": "Assurance accidents",
     "ko-KR": "상해 보험",
     "$files": ["src/electron/config/local-workflow-source.ts(515281-515288)"],
-    "$id": 39347
+    "$id": 39347,
+    "$reviewed": {
+      "ar-EG": "0079ac8c",
+      "de-DE": "1ca4a70a",
+      "en-US": "dac37e72",
+      "es-ES": "9e512ad0",
+      "fr-FR": "198dda93",
+      "ja-JP": "33c2120d",
+      "ko-KR": "995e29fd",
+      "pt-PT": "34799b38",
+      "ru-RU": "6c2cbbdb"
+    }
   },
   "寿险": {
-    "en-US": "Whole Life",
+    "en-US": "Life insurance",
     "es-ES": "Seguro de vida",
     "ar-EG": "التأمين على الحياة",
     "pt-PT": "Seguro de vida",
-    "ru-RU": "Страхование жизни",
+    "ru-RU": "страхование жизни",
     "ja-JP": "生命保険",
     "de-DE": "Lebensversicherung",
-    "fr-FR": "Assurance-vie",
-    "ko-KR": "생명보험",
+    "fr-FR": "Assurance vie",
+    "ko-KR": "생명 보험",
     "$files": ["src/electron/config/local-workflow-source.ts(515311-515317)"],
-    "$id": 39348
+    "$id": 39348,
+    "$reviewed": {
+      "ar-EG": "ccd95276",
+      "de-DE": "7133f232",
+      "en-US": "960572b6",
+      "es-ES": "cf2fbdb8",
+      "fr-FR": "3b81d90b",
+      "ja-JP": "ab84de87",
+      "ko-KR": "b5912040",
+      "pt-PT": "cf2fbdb8",
+      "ru-RU": "9a4a0568"
+    }
   },
   "车险家财险": {
     "en-US": "Auto and Home Insurance",
@@ -20887,12 +21518,23 @@
     "ar-EG": "الأصوات المحيطة",
     "pt-PT": "Som ambiente",
     "ru-RU": "Фоновый звук",
-    "ja-JP": "環境音",
+    "ja-JP": "アンビエントサウンド",
     "de-DE": "Umgebungsgeräusche",
     "fr-FR": "Bruit ambiant",
     "ko-KR": "주변 소리",
     "$files": ["src/electron/config/local-workflow-source.ts(520668-520675)"],
-    "$id": 39367
+    "$id": 39367,
+    "$reviewed": {
+      "ar-EG": "2aca15af",
+      "de-DE": "9e067e6e",
+      "en-US": "c10e8f39",
+      "es-ES": "13c8bfef",
+      "fr-FR": "34268c81",
+      "ja-JP": "e7a35b5a",
+      "ko-KR": "6c76fd84",
+      "pt-PT": "a6bc9d00",
+      "ru-RU": "944a8da2"
+    }
   },
   "02-剪辑工程": {
     "en-US": "02-Editing Project",
@@ -21077,17 +21719,28 @@
     "$id": 39381
   },
   "宣发图": {
-    "en-US": "Promotional Image",
-    "es-ES": "Imagen promocional",
-    "ar-EG": "صورة ترويجية",
-    "pt-PT": "Imagem promocional",
-    "ru-RU": "Рекламное изображение",
-    "ja-JP": "宣伝用画像",
-    "de-DE": "Werbebild",
-    "fr-FR": "Visuel promotionnel",
-    "ko-KR": "홍보 이미지",
+    "en-US": "Publicity map",
+    "es-ES": "Mapa publicitario",
+    "ar-EG": "خريطة الدعاية",
+    "pt-PT": "Mapa publicitário",
+    "ru-RU": "Карта рекламы",
+    "ja-JP": "広報マップ",
+    "de-DE": "Werbekarte",
+    "fr-FR": "Carte publicitaire",
+    "ko-KR": "홍보지도",
     "$files": ["src/electron/config/local-workflow-source.ts(521195-521202)"],
-    "$id": 39382
+    "$id": 39382,
+    "$reviewed": {
+      "ar-EG": "cf56fbb3",
+      "de-DE": "1854899e",
+      "en-US": "555f2d79",
+      "es-ES": "287a2255",
+      "fr-FR": "35d4039d",
+      "ja-JP": "0a26d2ca",
+      "ko-KR": "ea5217e5",
+      "pt-PT": "8292ca9b",
+      "ru-RU": "6b646a88"
+    }
   },
   "06-分发成片": {
     "en-US": "06-Distribution of the final film",
@@ -21230,7 +21883,18 @@
     "fr-FR": "Fichier source",
     "ko-KR": "원본",
     "$files": ["src/electron/config/local-workflow-source.ts(526799-526806)"],
-    "$id": 39393
+    "$id": 39393,
+    "$reviewed": {
+      "ar-EG": "85282c37",
+      "de-DE": "38718e5f",
+      "en-US": "87df60de",
+      "es-ES": "7b92a974",
+      "fr-FR": "5a89abdf",
+      "ja-JP": "2c8f3377",
+      "ko-KR": "04387538",
+      "pt-PT": "3c1fe411",
+      "ru-RU": "c7cc7733"
+    }
   },
   "02-打印参数": {
     "en-US": "02-Print Parameters",
@@ -21376,17 +22040,24 @@
     "$id": 39404
   },
   "电路图": {
-    "en-US": "Circuit diagram",
-    "es-ES": "Planos de conexiones.",
+    "en-US": "circuitry",
+    "es-ES": "circuitería",
     "ar-EG": "مخطط الدائرة الكهربائية",
     "pt-PT": "Diagrama de circuito",
-    "ru-RU": "Электрическая схема",
+    "ru-RU": "электроника",
     "ja-JP": "回路図",
-    "de-DE": "Gezeichnet wurde.",
+    "de-DE": "Schaltkreis",
     "fr-FR": "Schéma électrique",
-    "ko-KR": "회로도",
+    "ko-KR": "회로",
     "$files": ["src/electron/config/local-workflow-source.ts(527188-527195)"],
-    "$id": 39405
+    "$id": 39405,
+    "$reviewed": {
+      "de-DE": "e73ef45c",
+      "en-US": "b5e6cbb7",
+      "es-ES": "ca3f2386",
+      "ko-KR": "8d7cba59",
+      "ru-RU": "9c8ef3e1"
+    }
   },
   "05-工具与耗材": {
     "en-US": "05-Tools and Consumables",
@@ -21597,43 +22268,76 @@
     "$id": 39421
   },
   "成品照": {
-    "en-US": "Photo of the finished product",
-    "es-ES": "Foto del producto terminado",
-    "ar-EG": "صورة المنتج النهائي",
-    "pt-PT": "Foto do produto final",
-    "ru-RU": "Фото готового изделия",
-    "ja-JP": "完成品の写真",
-    "de-DE": "Foto des fertigen Produkts",
-    "fr-FR": "Photo du produit fini",
-    "ko-KR": "완성품 사진",
+    "en-US": "Finished product photos",
+    "es-ES": "Fotos del producto terminado.",
+    "ar-EG": "صور المنتج النهائي",
+    "pt-PT": "Fotos do produto acabado",
+    "ru-RU": "Фотографии готового продукта",
+    "ja-JP": "完成品写真",
+    "de-DE": "Fotos des fertigen Produkts",
+    "fr-FR": "Photos du produit fini",
+    "ko-KR": "완제품 사진",
     "$files": ["src/electron/config/local-workflow-source.ts(532432-532439)"],
-    "$id": 39422
+    "$id": 39422,
+    "$reviewed": {
+      "ar-EG": "48c656b3",
+      "de-DE": "4c28118d",
+      "en-US": "cd01a332",
+      "es-ES": "937bdf52",
+      "fr-FR": "9154a387",
+      "ja-JP": "97635566",
+      "ko-KR": "b0261d3d",
+      "pt-PT": "52f6cc42",
+      "ru-RU": "79535f67"
+    }
   },
   "场景照": {
     "en-US": "Scene photo",
-    "es-ES": "Fotografía del lugar",
+    "es-ES": "Foto de la escena",
     "ar-EG": "صورة المشهد",
-    "pt-PT": "Foto do local",
-    "ru-RU": "Фотография сцены",
-    "ja-JP": "シーン写真",
+    "pt-PT": "Foto da cena",
+    "ru-RU": "фото сцены",
+    "ja-JP": "場面写真",
     "de-DE": "Szenenfoto",
     "fr-FR": "Photo de scène",
-    "ko-KR": "장면 사진",
+    "ko-KR": "현장 사진",
     "$files": ["src/electron/config/local-workflow-source.ts(532452-532459)"],
-    "$id": 39423
+    "$id": 39423,
+    "$reviewed": {
+      "ar-EG": "b08f0ba9",
+      "de-DE": "5d702368",
+      "en-US": "9b20f523",
+      "es-ES": "fa134de2",
+      "fr-FR": "e7f5a47a",
+      "ja-JP": "5c5caac5",
+      "ko-KR": "802e6e60",
+      "pt-PT": "76801690",
+      "ru-RU": "f398f9d9"
+    }
   },
   "对比照": {
-    "en-US": "Comparison photo",
-    "es-ES": "Foto comparativa",
-    "ar-EG": "صورة مقارنة",
-    "pt-PT": "Foto de comparação",
-    "ru-RU": "Сравнительное фото",
+    "en-US": "Comparison photos",
+    "es-ES": "Fotos comparativas",
+    "ar-EG": "صور المقارنة",
+    "pt-PT": "Fotos de comparação",
+    "ru-RU": "Сравнительные фотографии",
     "ja-JP": "比較写真",
-    "de-DE": "Vergleichsbild",
-    "fr-FR": "Photo de comparaison",
+    "de-DE": "Vergleichsfotos",
+    "fr-FR": "Photos de comparaison",
     "ko-KR": "비교 사진",
     "$files": ["src/electron/config/local-workflow-source.ts(532472-532479)"],
-    "$id": 39424
+    "$id": 39424,
+    "$reviewed": {
+      "ar-EG": "1d253a6b",
+      "de-DE": "f21b3542",
+      "en-US": "a08cf0da",
+      "es-ES": "00811606",
+      "fr-FR": "d77653a4",
+      "ja-JP": "b64da8cb",
+      "ko-KR": "1bd4be82",
+      "pt-PT": "42eb45d1",
+      "ru-RU": "f7c0cf81"
+    }
   },
   "04-购买凭证": {
     "en-US": "04-Purchase Voucher",
@@ -21667,12 +22371,23 @@
     "ar-EG": "صورة جواز السفر",
     "pt-PT": "Foto 3x4",
     "ru-RU": "Фото на документы",
-    "ja-JP": "証明写真",
+    "ja-JP": "ボックス写真",
     "de-DE": "Passbild",
     "fr-FR": "Photo d'identité",
     "ko-KR": "증명사진",
     "$files": ["src/electron/config/local-workflow-source.ts(532577-532583)"],
-    "$id": 39427
+    "$id": 39427,
+    "$reviewed": {
+      "ar-EG": "0271a176",
+      "de-DE": "e194dfca",
+      "en-US": "d7110adb",
+      "es-ES": "fb06e517",
+      "fr-FR": "f410bc38",
+      "ja-JP": "f674b2d3",
+      "ko-KR": "2958a0c6",
+      "pt-PT": "57e1a124",
+      "ru-RU": "5702c0f7"
+    }
   },
   "配件清单": {
     "en-US": "Accessory List",
@@ -21792,30 +22507,52 @@
     "$id": 39436
   },
   "文生图": {
-    "en-US": "Wensheng Map",
-    "es-ES": "Mapa de Wensheng",
-    "ar-EG": "خريطة ون شنغ",
-    "pt-PT": "Mapa De Wensheng",
-    "ru-RU": "Карта Вэньшэна",
-    "ja-JP": "文勝地図",
-    "de-DE": "Wensheng Karte",
-    "fr-FR": "Carte de Wensheng",
-    "ko-KR": "웬 지도",
+    "en-US": "Vincentian picture",
+    "es-ES": "Cuadro vicenciano",
+    "ar-EG": "صورة فنسنتية",
+    "pt-PT": "Imagem Vicentina",
+    "ru-RU": "Винсентианская картина",
+    "ja-JP": "ヴィンセントの絵",
+    "de-DE": "Vinzentinisches Bild",
+    "fr-FR": "Image vincentienne",
+    "ko-KR": "빈첸시안 그림",
     "$files": ["src/electron/config/local-workflow-source.ts(537370-537377)"],
-    "$id": 39437
+    "$id": 39437,
+    "$reviewed": {
+      "ar-EG": "c7c5ab9e",
+      "de-DE": "93cd8787",
+      "en-US": "d444b7ea",
+      "es-ES": "f311d4fe",
+      "fr-FR": "d2bd45cb",
+      "ja-JP": "ad861b63",
+      "ko-KR": "19d3c758",
+      "pt-PT": "5048d180",
+      "ru-RU": "f1b6f9e0"
+    }
   },
   "图生图": {
-    "en-US": "Picture life picture",
-    "es-ES": "Imagen imagen de la vida",
-    "ar-EG": "صورة صورة الحياة",
-    "pt-PT": "Imagem imagem da vida",
-    "ru-RU": "Картина жизни, картина",
-    "ja-JP": "ピクチャーライフピクチャー",
-    "de-DE": "Bild Lebensbild",
-    "fr-FR": "Image image de la vie",
-    "ko-KR": "그림 생활 그림",
+    "en-US": "Tu Sheng Tu",
+    "es-ES": "Tu Sheng Tu",
+    "ar-EG": "تو شنغ تو",
+    "pt-PT": "Tu Sheng Tu",
+    "ru-RU": "Ту Шэн Ту",
+    "ja-JP": "トゥ・シェン・トゥ",
+    "de-DE": "Tu Sheng Tu",
+    "fr-FR": "Tu Sheng Tu",
+    "ko-KR": "투 셩 투",
     "$files": ["src/electron/config/local-workflow-source.ts(537390-537397)"],
-    "$id": 39438
+    "$id": 39438,
+    "$reviewed": {
+      "ar-EG": "60c46ffe",
+      "de-DE": "852adaf9",
+      "en-US": "852adaf9",
+      "es-ES": "852adaf9",
+      "fr-FR": "852adaf9",
+      "ja-JP": "5a3b8f53",
+      "ko-KR": "f129fd24",
+      "pt-PT": "852adaf9",
+      "ru-RU": "c6eb18a4"
+    }
   },
   "局部重绘": {
     "en-US": "Partial redraw",

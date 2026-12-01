@@ -1,25 +1,36 @@
 {
   "去限制": {
-    "en-US": "To limit",
-    "es-ES": "Limitar",
-    "ar-EG": "للحد",
-    "pt-PT": "Limitar",
-    "ru-RU": "ограничивать",
-    "ja-JP": "制限する",
-    "de-DE": "Begrenzen",
-    "fr-FR": "Limiter",
-    "ko-KR": "제한하다",
+    "en-US": "Unrestricted",
+    "es-ES": "Sin restricciones",
+    "ar-EG": "بلا قيود",
+    "pt-PT": "Sem restrições",
+    "ru-RU": "Без ограничений",
+    "ja-JP": "制限解除",
+    "de-DE": "Uneingeschränkt",
+    "fr-FR": "Sans restriction",
+    "ko-KR": "제한 해제",
     "$files": [
-      "src/electron/config/model-source.ts(495-502)",
-      "src/electron/config/model-source.ts(981-988)",
+      "src/electron/config/model-source.ts(10622-10629)",
       "src/electron/config/model-source.ts(1695-1702)",
+      "src/electron/config/model-source.ts(495-502)",
       "src/electron/config/model-source.ts(5992-5999)",
       "src/electron/config/model-source.ts(6747-6754)",
       "src/electron/config/model-source.ts(7607-7614)",
       "src/electron/config/model-source.ts(9494-9501)",
-      "src/electron/config/model-source.ts(10622-10629)"
+      "src/electron/config/model-source.ts(981-988)"
     ],
-    "$id": 9628
+    "$id": 9628,
+    "$reviewed": {
+      "ar-EG": "7f8a84a7",
+      "de-DE": "e6f8b184",
+      "en-US": "5c30ad5f",
+      "es-ES": "4287acea",
+      "fr-FR": "45b1696d",
+      "ja-JP": "29f76548",
+      "ko-KR": "e7c1b6ac",
+      "pt-PT": "6e1ad9a9",
+      "ru-RU": "9674d98e"
+    }
   },
   "轻量": {
     "en-US": "Lightweight",
@@ -32,7 +43,6 @@
     "fr-FR": "Léger",
     "ko-KR": "경량",
     "$files": [
-      "src/electron/config/model-source.ts(507-513)",
       "src/electron/config/model-source.ts(1018-1024)",
       "src/electron/config/model-source.ts(1228-1234)",
       "src/electron/config/model-source.ts(1732-1738)",
@@ -42,42 +52,77 @@
       "src/electron/config/model-source.ts(3117-3123)",
       "src/electron/config/model-source.ts(3888-3894)",
       "src/electron/config/model-source.ts(4527-4533)",
+      "src/electron/config/model-source.ts(507-513)",
       "src/electron/config/model-source.ts(5240-5246)",
       "src/electron/config/model-source.ts(6784-6790)",
       "src/electron/config/model-source.ts(7644-7650)"
     ],
-    "$id": 9607
+    "$id": 9607,
+    "$reviewed": {
+      "ar-EG": "e7c03dcd",
+      "de-DE": "42ea0bb0",
+      "en-US": "7e704fda",
+      "es-ES": "b7d7ab2d",
+      "fr-FR": "8ad52b02",
+      "ja-JP": "cae5b055",
+      "ko-KR": "bc1a8a45",
+      "pt-PT": "a76a1bab",
+      "ru-RU": "f1ee4618"
+    }
   },
   "显存不足，又想正确分类文件，必须选我，去限制版本（Abliterated）。": {
-    "en-US": "There is insufficient video memory, and if you want to classify files correctly, you must choose me to restrict the version (Abliterated).",
-    "es-ES": "No hay suficiente memoria de video, y si desea clasificar los archivos correctamente, debe elegirme para restringir la versión (Abliterada).",
-    "ar-EG": "لا توجد ذاكرة فيديو كافية ، وإذا كنت تريد تصنيف الملفات بشكل صحيح ، فيجب عليك اختيار لي لتقييد الإصدار (تم اقتناؤه).",
-    "pt-PT": "Não há memória de vídeo suficiente, e se você quiser classificar os arquivos corretamente, você deve me escolher para restringir a versão (Abliterated).",
-    "ru-RU": "Недостаточно видеопамяти, и если вы хотите правильно классифицировать файлы, вы должны выбрать меня, чтобы ограничить версию (с ограниченным доступом).",
-    "ja-JP": "ビデオメモリが不足しているため、ファイルを正しく分類する場合は、バージョンを制限するために私を選択する必要があります（Abliterated）。",
-    "de-DE": "Es ist nicht genügend Videospeicher vorhanden, und wenn Sie Dateien richtig klassifizieren möchten, müssen Sie mich auswählen, um die Version einzuschränken (Abliteriert).",
-    "fr-FR": "La mémoire vidéo est insuffisante, et si vous souhaitez classer correctement les fichiers, vous devez me choisir pour restreindre la version (Ablitérée).",
-    "ko-KR": "이 불충분 한 비디오 메모리이며,제대로 파일을 분류 할 경우,당신은 버전을 제한하기 위해 저를 선택해야합니다(문자가없는).",
+    "en-US": "Low on VRAM but still want accurate file classification? Choose this unrestricted (Abliterated) version.",
+    "es-ES": "Si tienes poca VRAM y aun así quieres clasificar archivos con precisión, elige esta versión sin restricciones (Abliterated).",
+    "ar-EG": "إذا كانت ذاكرة الفيديو محدودة وتريد تصنيف الملفات بدقة، فاختر هذا الإصدار غير المقيد (Abliterated).",
+    "pt-PT": "Com pouca VRAM mas quer classificar ficheiros com precisão? Escolha esta versão sem restrições (Abliterated).",
+    "ru-RU": "Мало видеопамяти, но нужна точная классификация файлов? Выберите эту версию без ограничений (Abliterated).",
+    "ja-JP": "VRAM が限られていても正確にファイル分類したい方におすすめの制限解除版（Abliterated）です。",
+    "de-DE": "Wenig VRAM, aber dennoch präzise Dateiklassifizierung gewünscht? Wählen Sie diese uneingeschränkte Version (Abliterated).",
+    "fr-FR": "Peu de VRAM mais besoin d’une classification précise ? Choisissez cette version sans restriction (Abliterated).",
+    "ko-KR": "VRAM이 부족하면서도 정확한 파일 분류를 원한다면 이 제한 해제 버전(Abliterated)을 선택하세요.",
     "$files": [
-      "src/electron/config/model-source.ts(701-743)",
-      "src/electron/config/model-source.ts(5708-5750)"
+      "src/electron/config/model-source.ts(5708-5750)",
+      "src/electron/config/model-source.ts(701-743)"
     ],
-    "$id": 11647
+    "$id": 11647,
+    "$reviewed": {
+      "ar-EG": "a6f46fac",
+      "de-DE": "8cdd28f0",
+      "en-US": "64bbfbfe",
+      "es-ES": "dab1bb14",
+      "fr-FR": "7d4d3fc8",
+      "ja-JP": "5d8d3bb1",
+      "ko-KR": "57d5c67b",
+      "pt-PT": "b1ee2d03",
+      "ru-RU": "091861fd"
+    }
   },
   "越狱": {
-    "en-US": "Prison Break",
-    "es-ES": "Fuga de la prisión",
-    "ar-EG": "كسر السجن",
-    "pt-PT": "Fuga da prisão",
-    "ru-RU": "побег из тюрьмы",
-    "ja-JP": "脱獄",
-    "de-DE": "Gefängnisausbruch",
-    "fr-FR": "Évasion de prison",
-    "ko-KR": "감옥 휴식",
+    "en-US": "Uncensored",
+    "es-ES": "Sin censura",
+    "ar-EG": "غير خاضع للرقابة",
+    "pt-PT": "Sem censura",
+    "ru-RU": "Без цензуры",
+    "ja-JP": "制限解除",
+    "de-DE": "Unzensiert",
+    "fr-FR": "Non censuré",
+    "ko-KR": "무검열",
     "$files": [
-      "src/electron/config/model-source.ts(991-997)",
+      "src/electron/config/model-source.ts(10149-10155)",
+      "src/electron/config/model-source.ts(10632-10638)",
+      "src/electron/config/model-source.ts(12150-12156)",
+      "src/electron/config/model-source.ts(12167-12173)",
       "src/electron/config/model-source.ts(1217-1223)",
+      "src/electron/config/model-source.ts(14303-14309)",
+      "src/electron/config/model-source.ts(14837-14843)",
+      "src/electron/config/model-source.ts(14846-14852)",
+      "src/electron/config/model-source.ts(15256-15262)",
+      "src/electron/config/model-source.ts(15791-15797)",
+      "src/electron/config/model-source.ts(15800-15806)",
       "src/electron/config/model-source.ts(1705-1711)",
+      "src/electron/config/model-source.ts(18643-18649)",
+      "src/electron/config/model-source.ts(19190-19196)",
+      "src/electron/config/model-source.ts(19199-19205)",
       "src/electron/config/model-source.ts(3907-3913)",
       "src/electron/config/model-source.ts(5545-5551)",
       "src/electron/config/model-source.ts(6002-6008)",
@@ -87,21 +132,20 @@
       "src/electron/config/model-source.ts(7617-7623)",
       "src/electron/config/model-source.ts(9020-9026)",
       "src/electron/config/model-source.ts(9504-9510)",
-      "src/electron/config/model-source.ts(10149-10155)",
-      "src/electron/config/model-source.ts(10632-10638)",
-      "src/electron/config/model-source.ts(12150-12156)",
-      "src/electron/config/model-source.ts(12167-12173)",
-      "src/electron/config/model-source.ts(14303-14309)",
-      "src/electron/config/model-source.ts(14837-14843)",
-      "src/electron/config/model-source.ts(14846-14852)",
-      "src/electron/config/model-source.ts(15256-15262)",
-      "src/electron/config/model-source.ts(15791-15797)",
-      "src/electron/config/model-source.ts(15800-15806)",
-      "src/electron/config/model-source.ts(18643-18649)",
-      "src/electron/config/model-source.ts(19190-19196)",
-      "src/electron/config/model-source.ts(19199-19205)"
+      "src/electron/config/model-source.ts(991-997)"
     ],
-    "$id": 9620
+    "$id": 9620,
+    "$reviewed": {
+      "ar-EG": "850a6125",
+      "de-DE": "17d613f8",
+      "en-US": "29f2e80c",
+      "es-ES": "ef9aedad",
+      "fr-FR": "5b6ca94a",
+      "ja-JP": "29f76548",
+      "ko-KR": "0357c436",
+      "pt-PT": "db99d3c9",
+      "ru-RU": "00b95170"
+    }
   },
   "仅文本": {
     "en-US": "Text only",
@@ -124,7 +168,18 @@
       "src/electron/config/model-source.ts(6774-6781)",
       "src/electron/config/model-source.ts(7634-7641)"
     ],
-    "$id": 9609
+    "$id": 9609,
+    "$reviewed": {
+      "ar-EG": "200a712e",
+      "de-DE": "b977aa64",
+      "en-US": "9ccbd022",
+      "es-ES": "a43cea82",
+      "fr-FR": "43a18f99",
+      "ja-JP": "08d6d9ca",
+      "ko-KR": "da033f69",
+      "pt-PT": "fe818e73",
+      "ru-RU": "e4fd5639"
+    }
   },
   "支持CPU运行": {
     "en-US": "Support CPU operation",
@@ -146,7 +201,18 @@
       "src/electron/config/model-source.ts(6793-6804)",
       "src/electron/config/model-source.ts(7653-7664)"
     ],
-    "$id": 9608
+    "$id": 9608,
+    "$reviewed": {
+      "ar-EG": "b42be2e4",
+      "de-DE": "8742bd21",
+      "en-US": "a99a5c2a",
+      "es-ES": "d9ab280f",
+      "fr-FR": "edfd8a18",
+      "ja-JP": "498a8a54",
+      "ko-KR": "634832ca",
+      "pt-PT": "4c1f4f4f",
+      "ru-RU": "698d87ed"
+    }
   },
   "显存不足，又想正确分类文件，必须选我，唯一缺点仅支持文本。": {
     "en-US": "There is insufficient video memory, and if you want to classify files correctly, you must choose me. The only drawback is that it only supports text.",
@@ -162,7 +228,18 @@
       "src/electron/config/model-source.ts(1425-1458)",
       "src/electron/config/model-source.ts(4966-4999)"
     ],
-    "$id": 11379
+    "$id": 11379,
+    "$reviewed": {
+      "ar-EG": "ca50997f",
+      "de-DE": "ac447ea2",
+      "en-US": "b94d15de",
+      "es-ES": "4c81dcb9",
+      "fr-FR": "90aefbb4",
+      "ja-JP": "55bb3ba4",
+      "ko-KR": "c0896365",
+      "pt-PT": "fdfa5226",
+      "ru-RU": "c97c805f"
+    }
   },
   "极速": {
     "en-US": "Extreme speed",
@@ -181,7 +258,18 @@
       "src/electron/config/model-source.ts(3140-3146)",
       "src/electron/config/model-source.ts(4550-4556)"
     ],
-    "$id": 11221
+    "$id": 11221,
+    "$reviewed": {
+      "ar-EG": "0c4924b1",
+      "de-DE": "acceed6e",
+      "en-US": "2c1888db",
+      "es-ES": "3439b1d3",
+      "fr-FR": "6591c1da",
+      "ja-JP": "c8be4718",
+      "ko-KR": "42355097",
+      "pt-PT": "8d716243",
+      "ru-RU": "ef2a9cc8"
+    }
   },
   "MNN-Pocket 0.3B 超轻量模型，极低内存与显存占用，支持快速文本理解与生成。": {
     "en-US": "MNN-Pocket 0.3B is an ultra-lightweight model with extremely low memory and graphics memory usage, and supports fast text understanding and generation.",
@@ -197,7 +285,18 @@
       "src/electron/config/model-source.ts(2123-2171)",
       "src/electron/config/model-source.ts(2828-2876)"
     ],
-    "$id": 28297
+    "$id": 28297,
+    "$reviewed": {
+      "ar-EG": "fbedde13",
+      "de-DE": "1e047233",
+      "en-US": "01141435",
+      "es-ES": "35d3b02c",
+      "fr-FR": "8a29cb40",
+      "ja-JP": "d13640d3",
+      "ko-KR": "96c310e8",
+      "pt-PT": "c92b77bb",
+      "ru-RU": "676a5e5c"
+    }
   },
   "越狱识图": {
     "en-US": "Jailbreak image recognition",
@@ -210,7 +309,18 @@
     "fr-FR": "Reconnaissance d'images jailbreakées",
     "ko-KR": "탈옥 이미지 인식",
     "$files": ["src/electron/config/model-source.ts(3339-3347)"],
-    "$id": 22921
+    "$id": 22921,
+    "$reviewed": {
+      "ar-EG": "efaf13d7",
+      "de-DE": "38f6b815",
+      "en-US": "9f5668ac",
+      "es-ES": "d327a967",
+      "fr-FR": "6357243b",
+      "ja-JP": "c015d653",
+      "ko-KR": "aba1fc95",
+      "pt-PT": "fa2e70fb",
+      "ru-RU": "ee7699c2"
+    }
   },
   "LFM3-VL 2B 越狱微调多模态模型，体积轻量，支持视觉与文本深度理解。": {
     "en-US": "LFM3-VL 2B is a jailbroken fine-tuned multi-modal model that is lightweight and supports deep visual and text understanding.",
@@ -223,7 +333,18 @@
     "fr-FR": "LFM3-VL 2B est un modèle multimodal jailbreaké et affiné, léger et prenant en charge une compréhension visuelle et textuelle approfondie.",
     "ko-KR": "LFM3-VL 2B는 가볍고 심층적인 시각적 및 텍스트 이해를 지원하는 탈옥된 미세 조정 다중 모드 모델입니다.",
     "$files": ["src/electron/config/model-source.ts(3595-3637)"],
-    "$id": 22922
+    "$id": 22922,
+    "$reviewed": {
+      "ar-EG": "1ae723ab",
+      "de-DE": "dcbcf575",
+      "en-US": "8ad6289c",
+      "es-ES": "770a7d76",
+      "fr-FR": "b9a82714",
+      "ja-JP": "50cea9bd",
+      "ko-KR": "f4ad835c",
+      "pt-PT": "17b11a1f",
+      "ru-RU": "7c8603ce"
+    }
   },
   "多模态": {
     "en-US": "Multimodal",
@@ -236,9 +357,6 @@
     "fr-FR": "Multimodal",
     "ko-KR": "다중 모드",
     "$files": [
-      "src/electron/config/model-source.ts(3897-3904)",
-      "src/electron/config/model-source.ts(8364-8371)",
-      "src/electron/config/model-source.ts(9521-9528)",
       "src/electron/config/model-source.ts(10649-10656)",
       "src/electron/config/model-source.ts(11392-11399)",
       "src/electron/config/model-source.ts(12919-12926)",
@@ -250,9 +368,23 @@
       "src/electron/config/model-source.ts(18399-18406)",
       "src/electron/config/model-source.ts(19216-19223)",
       "src/electron/config/model-source.ts(19943-19950)",
-      "src/electron/config/model-source.ts(20672-20679)"
+      "src/electron/config/model-source.ts(20672-20679)",
+      "src/electron/config/model-source.ts(3897-3904)",
+      "src/electron/config/model-source.ts(8364-8371)",
+      "src/electron/config/model-source.ts(9521-9528)"
     ],
-    "$id": 9613
+    "$id": 9613,
+    "$reviewed": {
+      "ar-EG": "82d9766f",
+      "de-DE": "a45f3655",
+      "en-US": "a45f3655",
+      "es-ES": "a45f3655",
+      "fr-FR": "a45f3655",
+      "ja-JP": "d79e7eb3",
+      "ko-KR": "5dd323b5",
+      "pt-PT": "a45f3655",
+      "ru-RU": "5ad9a7b3"
+    }
   },
   "高性价比": {
     "en-US": "High cost performance",
@@ -265,7 +397,18 @@
     "fr-FR": "Performances à coût élevé",
     "ko-KR": "높은 비용 성능",
     "$files": ["src/electron/config/model-source.ts(3916-3924)"],
-    "$id": 22923
+    "$id": 22923,
+    "$reviewed": {
+      "ar-EG": "ba03930f",
+      "de-DE": "481d437b",
+      "en-US": "b7c75eaa",
+      "es-ES": "64fbab40",
+      "fr-FR": "8c2d158f",
+      "ja-JP": "701de463",
+      "ko-KR": "419a3ab4",
+      "pt-PT": "ad4af2e3",
+      "ru-RU": "bc7799c8"
+    }
   },
   "轻量识图": {
     "en-US": "Lightweight image recognition",
@@ -278,7 +421,18 @@
     "fr-FR": "Reconnaissance d'image légère",
     "ko-KR": "경량 이미지 인식",
     "$files": ["src/electron/config/model-source.ts(4103-4111)"],
-    "$id": 9475
+    "$id": 9475,
+    "$reviewed": {
+      "ar-EG": "9ee322fc",
+      "de-DE": "10d0aa5e",
+      "en-US": "a7c3187c",
+      "es-ES": "4bdba5cb",
+      "fr-FR": "8f88ce10",
+      "ja-JP": "9fe2258f",
+      "ko-KR": "085f2429",
+      "pt-PT": "5c9b0c9a",
+      "ru-RU": "2f15e224"
+    }
   },
   "智能最低，但能识图。": {
     "en-US": "The lowest intelligence, but can read pictures.",
@@ -291,7 +445,18 @@
     "fr-FR": "L'intelligence la plus basse, mais peut lire des images.",
     "ko-KR": "지능은 가장 낮지만 그림을 읽을 수 있습니다.",
     "$files": ["src/electron/config/model-source.ts(4270-4284)"],
-    "$id": 20142
+    "$id": 20142,
+    "$reviewed": {
+      "ar-EG": "d03744ef",
+      "de-DE": "1ebe8695",
+      "en-US": "60a2ceb3",
+      "es-ES": "abb4f40f",
+      "fr-FR": "a9dfecf7",
+      "ja-JP": "b3127316",
+      "ko-KR": "45b085a7",
+      "pt-PT": "9bf81dff",
+      "ru-RU": "98c998db"
+    }
   },
   "高质量": {
     "en-US": "High quality",
@@ -307,7 +472,18 @@
       "src/electron/config/model-source.ts(4789-4796)",
       "src/electron/config/model-source.ts(5533-5540)"
     ],
-    "$id": 11315
+    "$id": 11315,
+    "$reviewed": {
+      "ar-EG": "a97cf40c",
+      "de-DE": "204c3b3c",
+      "en-US": "f82bab77",
+      "es-ES": "70dda07a",
+      "fr-FR": "12df2ef5",
+      "ja-JP": "1b5ea922",
+      "ko-KR": "2b55b787",
+      "pt-PT": "4ef30bae",
+      "ru-RU": "6bca0946"
+    }
   },
   "小体积": {
     "en-US": "Small size",
@@ -320,7 +496,18 @@
     "fr-FR": "Petite taille",
     "ko-KR": "작은 사이즈",
     "$files": ["src/electron/config/model-source.ts(4801-4808)"],
-    "$id": 20143
+    "$id": 20143,
+    "$reviewed": {
+      "ar-EG": "4126f9cd",
+      "de-DE": "2ed7d156",
+      "en-US": "43659363",
+      "es-ES": "9bb5cc7d",
+      "fr-FR": "d834f8b8",
+      "ja-JP": "a5bcae1f",
+      "ko-KR": "0e98f191",
+      "pt-PT": "e8fc6df2",
+      "ru-RU": "28c85729"
+    }
   },
   "中文更佳": {
     "en-US": "Chinese is better",
@@ -333,13 +520,24 @@
     "fr-FR": "Le chinois est meilleur",
     "ko-KR": "중국어가 더 낫다",
     "$files": [
+      "src/electron/config/model-source.ts(10676-10684)",
       "src/electron/config/model-source.ts(5273-5281)",
       "src/electron/config/model-source.ts(6029-6037)",
       "src/electron/config/model-source.ts(6807-6815)",
-      "src/electron/config/model-source.ts(9548-9556)",
-      "src/electron/config/model-source.ts(10676-10684)"
+      "src/electron/config/model-source.ts(9548-9556)"
     ],
-    "$id": 9657
+    "$id": 9657,
+    "$reviewed": {
+      "ar-EG": "83f0ff38",
+      "de-DE": "087fd934",
+      "en-US": "665cee21",
+      "es-ES": "baa158f7",
+      "fr-FR": "f4c293f1",
+      "ja-JP": "2e041ad7",
+      "ko-KR": "f3beea38",
+      "pt-PT": "4be43583",
+      "ru-RU": "d21b2bbb"
+    }
   },
   "较好": {
     "en-US": "Better",
@@ -355,20 +553,42 @@
       "src/electron/config/model-source.ts(6289-6295)",
       "src/electron/config/model-source.ts(7161-7167)"
     ],
-    "$id": 20144
+    "$id": 20144,
+    "$reviewed": {
+      "ar-EG": "75c4ac1f",
+      "de-DE": "ac08450a",
+      "en-US": "303cfd6e",
+      "es-ES": "fa3a0d02",
+      "fr-FR": "6d5e559d",
+      "ja-JP": "be8c1cf7",
+      "ko-KR": "062b173d",
+      "pt-PT": "0662fa4c",
+      "ru-RU": "ae0b55e4"
+    }
   },
   "MiniCPM5 1B 去审查越狱版本，体积极小，仅支持文本分析。": {
-    "en-US": "MiniCPM5 1B is used to review the jailbroken version. It is very small and only supports text analysis.",
-    "es-ES": "MiniCPM5 1B se utiliza para revisar la versión con jailbreak. Es muy pequeño y sólo admite análisis de texto.",
-    "ar-EG": "يتم استخدام MiniCPM5 1B لمراجعة الإصدار المكسور الحماية. إنه صغير جدًا ويدعم تحليل النص فقط.",
-    "pt-PT": "MiniCPM5 1B é usado para revisar a versão desbloqueada. É muito pequeno e suporta apenas análise de texto.",
-    "ru-RU": "MiniCPM5 1B используется для проверки взломанной версии. Он очень маленький и поддерживает только анализ текста.",
-    "ja-JP": "MiniCPM5 1B は、ジェイルブレイクされたバージョンをレビューするために使用されます。これは非常に小さく、テキスト分析のみをサポートします。",
-    "de-DE": "MiniCPM5 1B wird verwendet, um die Version mit Jailbreak zu überprüfen. Es ist sehr klein und unterstützt nur die Textanalyse.",
-    "fr-FR": "MiniCPM5 1B est utilisé pour revoir la version jailbreakée. Il est très petit et ne prend en charge que l'analyse de texte.",
-    "ko-KR": "MiniCPM5 1B는 탈옥 버전을 검토하는 데 사용됩니다. 매우 작으며 텍스트 분석만 지원합니다.",
+    "en-US": "MiniCPM5 1B uncensored version — ultra-compact size, text analysis only.",
+    "es-ES": "Versión sin censura de MiniCPM5 1B: tamaño ultracompacto, solo análisis de texto.",
+    "ar-EG": "إصدار MiniCPM5 1B غير الخاضع للرقابة، حجم صغير جدًا، يدعم تحليل النصوص فقط.",
+    "pt-PT": "Versão sem censura do MiniCPM5 1B: tamanho ultracompacto, apenas análise de texto.",
+    "ru-RU": "Версия MiniCPM5 1B без цензуры — сверхкомпактный размер, только анализ текста.",
+    "ja-JP": "MiniCPM5 1B 検閲解除版。超軽量サイズで、テキスト分析のみ対応します。",
+    "de-DE": "Unzensierte Version von MiniCPM5 1B — extrem kompakt, nur für Textanalyse.",
+    "fr-FR": "Version non censurée de MiniCPM5 1B : taille ultra-compacte, analyse de texte uniquement.",
+    "ko-KR": "MiniCPM5 1B 무검열 버전으로 크기가 매우 작으며 텍스트 분석만 지원합니다.",
     "$files": ["src/electron/config/model-source.ts(6468-6505)"],
-    "$id": 20145
+    "$id": 20145,
+    "$reviewed": {
+      "ar-EG": "2c71a8d1",
+      "de-DE": "568399a0",
+      "en-US": "0cc126ed",
+      "es-ES": "ae96cc26",
+      "fr-FR": "2b59798c",
+      "ja-JP": "4942f011",
+      "ko-KR": "52c3cd3b",
+      "pt-PT": "bfd6e26e",
+      "ru-RU": "f70ac8ab"
+    }
   },
   "MiniCPM5 1B 越狱思考版本，仅支持文本分析。": {
     "en-US": "MiniCPM5 1B jailbreak version only supports text analysis.",
@@ -381,7 +601,18 @@
     "fr-FR": "La version jailbreak MiniCPM5 1B ne prend en charge que l'analyse de texte.",
     "ko-KR": "MiniCPM5 1B 탈옥 버전은 텍스트 분석만 지원합니다.",
     "$files": ["src/electron/config/model-source.ts(7337-7368)"],
-    "$id": 20146
+    "$id": 20146,
+    "$reviewed": {
+      "ar-EG": "d4ca36bf",
+      "de-DE": "5340e3a9",
+      "en-US": "ac6f68e8",
+      "es-ES": "0a82fed4",
+      "fr-FR": "2e96cea5",
+      "ja-JP": "ce8d7adf",
+      "ko-KR": "3ecdce36",
+      "pt-PT": "a9480a85",
+      "ru-RU": "b04b3975"
+    }
   },
   "支持音频": {
     "en-US": "Support audio",
@@ -394,10 +625,21 @@
     "fr-FR": "Prise en charge audio",
     "ko-KR": "오디오 지원",
     "$files": [
-      "src/electron/config/model-source.ts(7841-7849)",
-      "src/electron/config/model-source.ts(10865-10873)"
+      "src/electron/config/model-source.ts(10865-10873)",
+      "src/electron/config/model-source.ts(7841-7849)"
     ],
-    "$id": 9476
+    "$id": 9476,
+    "$reviewed": {
+      "ar-EG": "a2144868",
+      "de-DE": "97ad1ab6",
+      "en-US": "18d3a7b4",
+      "es-ES": "6884cd2a",
+      "fr-FR": "77965415",
+      "ja-JP": "3fdd369d",
+      "ko-KR": "63b3b55a",
+      "pt-PT": "ce3b1765",
+      "ru-RU": "4388410d"
+    }
   },
   "谷歌的原版量化版本，支持文本、图像和音频分析。": {
     "en-US": "Google's original quantified version, supporting text, image and audio analysis.",
@@ -410,10 +652,21 @@
     "fr-FR": "Version quantifiée originale de Google, prenant en charge l'analyse de texte, d'image et d'audio.",
     "ko-KR": "텍스트, 이미지 및 오디오 분석을 지원하는 Google의 원래 수량화 버전입니다.",
     "$files": [
-      "src/electron/config/model-source.ts(8082-8109)",
-      "src/electron/config/model-source.ts(11107-11134)"
+      "src/electron/config/model-source.ts(11107-11134)",
+      "src/electron/config/model-source.ts(8082-8109)"
     ],
-    "$id": 9622
+    "$id": 9622,
+    "$reviewed": {
+      "ar-EG": "70c847f0",
+      "de-DE": "ae82a1d0",
+      "en-US": "78060803",
+      "es-ES": "f1238219",
+      "fr-FR": "539be9f9",
+      "ja-JP": "bd0c59e9",
+      "ko-KR": "2d22ebf9",
+      "pt-PT": "0607bdbc",
+      "ru-RU": "c9b1d9e3"
+    }
   },
   "快速": {
     "en-US": "Speed",
@@ -426,10 +679,21 @@
     "fr-FR": "Vitesse",
     "ko-KR": "속도",
     "$files": [
-      "src/electron/config/model-source.ts(8374-8380)",
-      "src/electron/config/model-source.ts(11402-11408)"
+      "src/electron/config/model-source.ts(11402-11408)",
+      "src/electron/config/model-source.ts(8374-8380)"
     ],
-    "$id": 11251
+    "$id": 11251,
+    "$reviewed": {
+      "ar-EG": "cef44a7f",
+      "de-DE": "96ab1160",
+      "en-US": "2d2cb022",
+      "es-ES": "c9a5638a",
+      "fr-FR": "d40f2a13",
+      "ja-JP": "b69cc9df",
+      "ko-KR": "e8a20d8c",
+      "pt-PT": "18f4fec0",
+      "ru-RU": "f3711935"
+    }
   },
   "音频": {
     "en-US": "Audio",
@@ -442,12 +706,23 @@
     "fr-FR": "Audio",
     "ko-KR": "오디오",
     "$files": [
-      "src/electron/config/model-source.ts(8383-8389)",
       "src/electron/config/model-source.ts(11411-11417)",
       "src/electron/config/model-source.ts(12929-12935)",
-      "src/electron/config/model-source.ts(13882-13888)"
+      "src/electron/config/model-source.ts(13882-13888)",
+      "src/electron/config/model-source.ts(8383-8389)"
     ],
-    "$id": 9624
+    "$id": 9624,
+    "$reviewed": {
+      "ar-EG": "50987639",
+      "de-DE": "acdac205",
+      "en-US": "acdac205",
+      "es-ES": "acdac205",
+      "fr-FR": "acdac205",
+      "ja-JP": "3518c34d",
+      "ko-KR": "295e3a86",
+      "pt-PT": "54a83df6",
+      "ru-RU": "24321cb5"
+    }
   },
   "英文更佳": {
     "en-US": "English is better",
@@ -460,60 +735,104 @@
     "fr-FR": "L'anglais est meilleur",
     "ko-KR": "영어가 더 좋아",
     "$files": [
-      "src/electron/config/model-source.ts(8392-8400)",
       "src/electron/config/model-source.ts(11420-11428)",
       "src/electron/config/model-source.ts(12176-12184)",
       "src/electron/config/model-source.ts(12968-12976)",
       "src/electron/config/model-source.ts(13921-13929)",
       "src/electron/config/model-source.ts(19962-19970)",
-      "src/electron/config/model-source.ts(20691-20699)"
+      "src/electron/config/model-source.ts(20691-20699)",
+      "src/electron/config/model-source.ts(8392-8400)"
     ],
-    "$id": 9625
+    "$id": 9625,
+    "$reviewed": {
+      "ar-EG": "cf502d67",
+      "de-DE": "24bbd011",
+      "en-US": "85ebdc70",
+      "es-ES": "c6fb21e2",
+      "fr-FR": "97359cb0",
+      "ja-JP": "40243928",
+      "ko-KR": "803457e1",
+      "pt-PT": "8b3e769a",
+      "ru-RU": "35de01f0"
+    }
   },
   "识图小钢炮": {
-    "en-US": "Picture-reading small steel cannon",
-    "es-ES": "Cañón de acero pequeño que lee imágenes",
-    "ar-EG": "قراءة الصور بمدفع فولاذي صغير",
-    "pt-PT": "Pequeno canhão de aço para leitura de imagens",
-    "ru-RU": "Маленькая стальная пушка, читающая картинки",
-    "ja-JP": "絵読み小型鋼鉄砲",
-    "de-DE": "Bildlesbare kleine Stahlkanone",
-    "fr-FR": "Petit canon en acier à lecture d'images",
-    "ko-KR": "그림을 읽는 소형 강철 대포",
+    "en-US": "Compact Vision Powerhouse",
+    "es-ES": "Potencia visual compacta",
+    "ar-EG": "نموذج رؤية مدمج قوي",
+    "pt-PT": "Potência visual compacta",
+    "ru-RU": "Компактный лидер по зрению",
+    "ja-JP": "小型高性能ビジョン",
+    "de-DE": "Kompaktes Vision-Kraftpaket",
+    "fr-FR": "Champion compact de la vision",
+    "ko-KR": "소형 고성능 비전",
     "$files": [
-      "src/electron/config/model-source.ts(9006-9015)",
-      "src/electron/config/model-source.ts(10135-10144)"
+      "src/electron/config/model-source.ts(10135-10144)",
+      "src/electron/config/model-source.ts(9006-9015)"
     ],
-    "$id": 9481
+    "$id": 9481,
+    "$reviewed": {
+      "ar-EG": "e3bae478",
+      "de-DE": "4a875b1c",
+      "en-US": "879bc9b7",
+      "es-ES": "451053e3",
+      "fr-FR": "5a487c76",
+      "ja-JP": "e1ca3c49",
+      "ko-KR": "658bc21d",
+      "pt-PT": "fc8b2e05",
+      "ru-RU": "04863995"
+    }
   },
   "MiniCPM-V 4.7 1B 多模态识图去审查版本，支持文本与图像分析，可下载 DSpark 草稿模型加速推理。": {
-    "en-US": "MiniCPM-V 4.7 1B multi-modal map recognition and review version, supports text and image analysis, and can download the DSpark draft model to accelerate reasoning.",
-    "es-ES": "Versión de revisión y reconocimiento de mapas multimodales MiniCPM-V 4.7 1B, admite análisis de texto e imágenes, y puede descargar el borrador del modelo DSpark para acelerar el razonamiento.",
-    "ar-EG": "مينيكبم-في 4.7 1 ب متعددة الوسائط خريطة الاعتراف ومراجعة الإصدار ، ويدعم تحليل النص والصورة ، ويمكن تحميل مشروع دسبارك نموذج لتسريع المنطق.",
-    "pt-PT": "MiniCPM-V 4.7 1B reconhecimento de mapas multimodais e versão de revisão, suporta análise de texto e imagem e pode baixar o modelo de rascunho DSpark para acelerar o raciocínio.",
-    "ru-RU": "MiniCPM-версия 4.7 1B для мультимодального распознавания и просмотра карт, поддерживает анализ текста и изображений и может загружать черновую модель DSpark для ускорения анализа.",
-    "ja-JP": "MiniCPM-V4.7 1bマルチモーダルマップ認識とレビューバージョンは、テキストと画像解析をサポートし、推論を加速するためにDSparkドラフトモデルをダウンロー",
-    "de-DE": "MiniCPM-V 4.7 1B multimodale Kartenerkennungs- und Überprüfungsversion, unterstützt Text- und Bildanalyse und kann das DSpark-Entwurfsmodell herunterladen, um das Denken zu beschleunigen.",
-    "fr-FR": "Version de reconnaissance et de révision de carte multimodale MiniCPM-V 4.7 1B, prend en charge l'analyse de texte et d'image et peut télécharger le modèle de brouillon DSpark pour accélérer le raisonnement.",
-    "ko-KR": "멀티 모달 맵 인식 및 검토 버전,텍스트 및 이미지 분석을 지원하며 추론을 가속화하기 위해 디스파크 초안 모델을 다운로드 할 수 있습니다.",
+    "en-US": "MiniCPM-V 4.7 1B uncensored multimodal vision model — supports text and image analysis, and works with the DSpark draft model for faster inference.",
+    "es-ES": "MiniCPM-V 4.7 1B versión multimodal de visión sin censura: admite análisis de texto e imágenes y puede usar el modelo borrador DSpark para acelerar la inferencia.",
+    "ar-EG": "إصدار MiniCPM-V 4.7 1B متعدد الوسائط للرؤية دون قيود: يدعم تحليل النصوص والصور، ويمكن تنزيل نموذج DSpark لتسريع الاستدلال.",
+    "pt-PT": "MiniCPM-V 4.7 1B versão multimodal de visão sem censura: suporta análise de texto e imagem e permite transferir o modelo DSpark para acelerar a inferência.",
+    "ru-RU": "Мультимодальная модель зрения MiniCPM-V 4.7 1B без цензуры: поддерживает анализ текста и изображений, совместима с черновой моделью DSpark для ускорения вывода.",
+    "ja-JP": "MiniCPM-V 4.7 1B マルチモーダル画像認識・検閲解除版。テキストと画像分析に対応し、DSpark ドラフトモデルで推論を高速化できます。",
+    "de-DE": "Unzensierte multimodale Vision-Version von MiniCPM-V 4.7 1B: unterstützt Text- und Bildanalyse sowie das DSpark-Entwurfsmodell zur Inferenzbeschleunigung.",
+    "fr-FR": "Version multimodale de vision non censurée MiniCPM-V 4.7 1B : prend en charge l'analyse de texte et d'images, avec accélération possible via le modèle brouillon DSpark.",
+    "ko-KR": "MiniCPM-V 4.7 1B 멀티모달 비전 무검열 버전으로 텍스트 및 이미지 분석을 지원하며, DSpark 드래프트 모델로 추론을 가속할 수 있습니다.",
     "$files": [
-      "src/electron/config/model-source.ts(9186-9248)",
-      "src/electron/config/model-source.ts(10315-10377)"
+      "src/electron/config/model-source.ts(10315-10377)",
+      "src/electron/config/model-source.ts(9186-9248)"
     ],
-    "$id": 21555
+    "$id": 21555,
+    "$reviewed": {
+      "ar-EG": "926757d1",
+      "de-DE": "621b3763",
+      "en-US": "479e41b0",
+      "es-ES": "eca78fa5",
+      "fr-FR": "54f7c85b",
+      "ja-JP": "b0bbd4d5",
+      "ko-KR": "74949d89",
+      "pt-PT": "fd686bf3",
+      "ru-RU": "fad0cfc8"
+    }
   },
   "全能": {
-    "en-US": "Almighty",
-    "es-ES": "Todopoderoso",
-    "ar-EG": "سبحانه وتعالى",
-    "pt-PT": "Todo Poderoso",
-    "ru-RU": "Всемогущий",
-    "ja-JP": "万能",
-    "de-DE": "Allmächtig",
-    "fr-FR": "Tout-Puissant",
-    "ko-KR": "전능자",
+    "en-US": "All-round",
+    "es-ES": "Todoterreno",
+    "ar-EG": "شامل",
+    "pt-PT": "Versátil",
+    "ru-RU": "Универсальный",
+    "ja-JP": "オールラウンド",
+    "de-DE": "Allround",
+    "fr-FR": "Polyvalent",
+    "ko-KR": "올라운드",
     "$files": ["src/electron/config/model-source.ts(11614-11620)"],
-    "$id": 9483
+    "$id": 9483,
+    "$reviewed": {
+      "ar-EG": "0595c5b1",
+      "de-DE": "63804e24",
+      "en-US": "0a0249e9",
+      "es-ES": "cc9423ec",
+      "fr-FR": "655249d1",
+      "ja-JP": "b0464e97",
+      "ko-KR": "d1bf4c9d",
+      "pt-PT": "00e13ace",
+      "ru-RU": "990715c0"
+    }
   },
   "APEX 特化去审查版，优化的 I-Mini 量化。": {
     "en-US": "APEX specialized de-censored version, optimized I-Mini quantization.",
@@ -526,20 +845,42 @@
     "fr-FR": "Version décensurée spécialisée APEX, quantification I-Mini optimisée.",
     "ko-KR": "APEX 전문 무검열 버전, 최적화된 I-Mini 양자화.",
     "$files": ["src/electron/config/model-source.ts(11859-11889)"],
-    "$id": 9664
+    "$id": 9664,
+    "$reviewed": {
+      "ar-EG": "4a79c450",
+      "de-DE": "7327e695",
+      "en-US": "540d26db",
+      "es-ES": "ccbbffa4",
+      "fr-FR": "b637fdf4",
+      "ja-JP": "412827cd",
+      "ko-KR": "1af25dd7",
+      "pt-PT": "3b3890c6",
+      "ru-RU": "32bb0dea"
+    }
   },
   "全能-主力": {
-    "en-US": "Almighty - main force",
-    "es-ES": "Todopoderoso - fuerza principal",
-    "ar-EG": "سبحانه وتعالى - القوة الرئيسية",
-    "pt-PT": "Todo-Poderoso - força principal",
-    "ru-RU": "Всемогущий – главная сила",
-    "ja-JP": "オールマイティ - 主力",
-    "de-DE": "Allmächtig – Hauptkraft",
-    "fr-FR": "Tout-Puissant - force principale",
-    "ko-KR": "올마이티 - 주력",
+    "en-US": "All-round Flagship",
+    "es-ES": "Todoterreno principal",
+    "ar-EG": "شامل - رئيسي",
+    "pt-PT": "Versátil principal",
+    "ru-RU": "Универсальный (основной)",
+    "ja-JP": "オールラウンド・主力",
+    "de-DE": "Allround-Flaggschiff",
+    "fr-FR": "Polyvalent principal",
+    "ko-KR": "올라운드 주력",
     "$files": ["src/electron/config/model-source.ts(12373-12382)"],
-    "$id": 9485
+    "$id": 9485,
+    "$reviewed": {
+      "ar-EG": "e40fdce8",
+      "de-DE": "6cc0f5e9",
+      "en-US": "50460f8b",
+      "es-ES": "e89e042c",
+      "fr-FR": "9707aa6a",
+      "ja-JP": "4472e822",
+      "ko-KR": "1bdcb9db",
+      "pt-PT": "7b9119a6",
+      "ru-RU": "6e62688c"
+    }
   },
   "统一多模态QAT量化版，MoE架构极致省显存，支持文本、图像和音频分析。": {
     "en-US": "Unified multi-modal QAT quantified version, MoE architecture extremely saves video memory, supports text, image and audio analysis.",
@@ -552,7 +893,18 @@
     "fr-FR": "Version quantifiée QAT multimodale unifiée, l'architecture MoE économise considérablement la mémoire vidéo, prend en charge l'analyse de texte, d'image et d'audio.",
     "ko-KR": "통합 다중 모드 QAT 정량화 버전인 MoE 아키텍처는 비디오 메모리를 대폭 절약하고 텍스트, 이미지 및 오디오 분석을 지원합니다.",
     "$files": ["src/electron/config/model-source.ts(12616-12656)"],
-    "$id": 9668
+    "$id": 9668,
+    "$reviewed": {
+      "ar-EG": "95c7a814",
+      "de-DE": "a227866b",
+      "en-US": "a30558dd",
+      "es-ES": "229aff59",
+      "fr-FR": "bd3fdca0",
+      "ja-JP": "a2724b0e",
+      "ko-KR": "fbbd3130",
+      "pt-PT": "e13c500e",
+      "ru-RU": "a5f422d1"
+    }
   },
   "QAT量化": {
     "en-US": "QAT quantification",
@@ -568,7 +920,18 @@
       "src/electron/config/model-source.ts(12938-12947)",
       "src/electron/config/model-source.ts(13891-13900)"
     ],
-    "$id": 9669
+    "$id": 9669,
+    "$reviewed": {
+      "ar-EG": "96f4def9",
+      "de-DE": "b01ab008",
+      "en-US": "94ac36b2",
+      "es-ES": "29130139",
+      "fr-FR": "e8269b4f",
+      "ja-JP": "f65e1a01",
+      "ko-KR": "94ac5545",
+      "pt-PT": "a1dcf2ef",
+      "ru-RU": "ba90228a"
+    }
   },
   "极小显存": {
     "en-US": "Very small video memory",
@@ -584,7 +947,18 @@
       "src/electron/config/model-source.ts(12957-12965)",
       "src/electron/config/model-source.ts(13910-13918)"
     ],
-    "$id": 9670
+    "$id": 9670,
+    "$reviewed": {
+      "ar-EG": "7f66a306",
+      "de-DE": "0e23ffaa",
+      "en-US": "50ec4a98",
+      "es-ES": "d3aec1c9",
+      "fr-FR": "5a488fd4",
+      "ja-JP": "c21bd7a7",
+      "ko-KR": "0f7eb168",
+      "pt-PT": "3ecf032b",
+      "ru-RU": "46c8b371"
+    }
   },
   "全能-高速": {
     "en-US": "All-round - high speed",
@@ -594,10 +968,21 @@
     "ru-RU": "Всестороннее - высокая скорость",
     "ja-JP": "オールラウンド - 高速",
     "de-DE": "Allround – hohe Geschwindigkeit",
-    "fr-FR": "Polyvalent – ​​grande vitesse",
+    "fr-FR": "Polyvalent – grande vitesse",
     "ko-KR": "만능 - 고속",
     "$files": ["src/electron/config/model-source.ts(13410-13419)"],
-    "$id": 9486
+    "$id": 9486,
+    "$reviewed": {
+      "ar-EG": "e24054d8",
+      "de-DE": "1e4308c8",
+      "en-US": "ddd1844a",
+      "es-ES": "2461d66d",
+      "fr-FR": "4c704780",
+      "ja-JP": "92bab75a",
+      "ko-KR": "bd81e2c3",
+      "pt-PT": "0a1b486d",
+      "ru-RU": "cd695d1e"
+    }
   },
   "全能力，外加MTP技术提速，目前为止不二之选的模型。": {
     "en-US": "With full capabilities, plus MTP technology for speed, it is by far the best model to choose.",
@@ -610,7 +995,18 @@
     "fr-FR": "Avec toutes ses capacités, ainsi que la technologie MTP pour la vitesse, c'est de loin le meilleur modèle à choisir.",
     "ko-KR": "모든 기능과 속도를 위한 MTP 기술을 갖춘 이 제품은 단연 최고의 모델입니다.",
     "$files": ["src/electron/config/model-source.ts(13578-13608)"],
-    "$id": 9672
+    "$id": 9672,
+    "$reviewed": {
+      "ar-EG": "eb1238df",
+      "de-DE": "0024d7dd",
+      "en-US": "4f9cba92",
+      "es-ES": "19906801",
+      "fr-FR": "8d701985",
+      "ja-JP": "72131dac",
+      "ko-KR": "b8df21b4",
+      "pt-PT": "3c356c36",
+      "ru-RU": "f919d373"
+    }
   },
   "2比特": {
     "en-US": "2-bit",
@@ -627,14 +1023,25 @@
       "src/electron/config/model-source.ts(14827-14834)",
       "src/electron/config/model-source.ts(16729-16736)"
     ],
-    "$id": 19538
+    "$id": 19538,
+    "$reviewed": {
+      "ar-EG": "32bfd438",
+      "de-DE": "8eca33bd",
+      "en-US": "32bfd438",
+      "es-ES": "979a9d1a",
+      "fr-FR": "979a9d1a",
+      "ja-JP": "a4f66d72",
+      "ko-KR": "98dbd4a6",
+      "pt-PT": "979a9d1a",
+      "ru-RU": "5fc89c53"
+    }
   },
   "Qwen3.8底座高压缩，体积最小，支持文本与图像分析。": {
     "en-US": "Qwen3.8 base with high compression, smallest size, supporting text and image analysis.",
     "es-ES": "El modelo base Qwen3.8 está altamente comprimido, con el tamaño más pequeño, y admite el análisis de texto e imágenes.",
     "ar-EG": "قاعدي Qwen3.8 المضغوط عاليًا، أصغر حجمًا، يدعم تحليل النصوص والصور.",
     "pt-PT": "Qwen3.8 de base com alta compressão, tamanho mínimo, suporta análise de texto e imagem.",
-    "ru-RU": "База Qwen3.8 с высокой степенью сжатия, минимальный размер, поддержка анализа текста и из��бражений.",
+    "ru-RU": "База Qwen3.8 с высокой степенью сжатия, минимальный размер, поддержка анализа текста и изображений.",
     "ja-JP": "Qwen3.8のベースモデルを高圧縮化し、最小の容量で、テキストと画像の分析に対応します。",
     "de-DE": "Das Qwen3.8-Modell mit hoher Komprimierung, dem kleinsten Speicherbedarf und Unterstützung für Text- und Bildanalyse.",
     "fr-FR": "Qwen3.8 de base à haute compression, taille minimale, compatible avec l'analyse de texte et d'images.",
@@ -645,7 +1052,18 @@
       "src/electron/config/model-source.ts(16451-16483)",
       "src/electron/config/model-source.ts(17375-17407)"
     ],
-    "$id": 20162
+    "$id": 20162,
+    "$reviewed": {
+      "ar-EG": "e6640b10",
+      "de-DE": "d2fe780e",
+      "en-US": "ce629f50",
+      "es-ES": "483e86d8",
+      "fr-FR": "dc3e197c",
+      "ja-JP": "6d6e8935",
+      "ko-KR": "348668a4",
+      "pt-PT": "660ac94e",
+      "ru-RU": "4bddeaef"
+    }
   },
   "低显存": {
     "en-US": "Low video memory",
@@ -663,7 +1081,18 @@
       "src/electron/config/model-source.ts(16749-16756)",
       "src/electron/config/model-source.ts(17674-17681)"
     ],
-    "$id": 9638
+    "$id": 9638,
+    "$reviewed": {
+      "ar-EG": "1462c168",
+      "de-DE": "d3e7ea40",
+      "en-US": "a48ac20e",
+      "es-ES": "5afe9115",
+      "fr-FR": "74a100af",
+      "ja-JP": "e3df8efb",
+      "ko-KR": "c527a5a1",
+      "pt-PT": "c0d7f18e",
+      "ru-RU": "c109c650"
+    }
   },
   "超级压缩": {
     "en-US": "Super compression",
@@ -676,7 +1105,18 @@
     "fr-FR": "Super-compression",
     "ko-KR": "슈퍼 압축",
     "$files": ["src/electron/config/model-source.ts(15243-15251)"],
-    "$id": 9489
+    "$id": 9489,
+    "$reviewed": {
+      "ar-EG": "4dba12de",
+      "de-DE": "2704478e",
+      "en-US": "09ba407e",
+      "es-ES": "f3c5ac9a",
+      "fr-FR": "4d5d6e3c",
+      "ja-JP": "099a29c2",
+      "ko-KR": "15692076",
+      "pt-PT": "3947c831",
+      "ru-RU": "c52b238e"
+    }
   },
   "1比特": {
     "en-US": "1-bit",
@@ -692,12 +1132,23 @@
       "src/electron/config/model-source.ts(15781-15788)",
       "src/electron/config/model-source.ts(17654-17661)"
     ],
-    "$id": 9430
+    "$id": 9430,
+    "$reviewed": {
+      "ar-EG": "e27a61c2",
+      "de-DE": "af54ac6e",
+      "en-US": "c510bd86",
+      "es-ES": "797e9eee",
+      "fr-FR": "c510bd86",
+      "ja-JP": "4eabb0ff",
+      "ko-KR": "43ccc727",
+      "pt-PT": "c510bd86",
+      "ru-RU": "f64950a9"
+    }
   },
   "2比特压缩": {
     "en-US": "2-bit compression",
     "es-ES": "Compresión de 2 bits",
-    "ar-EG": "ضغط 2 بايت",
+    "ar-EG": "ضغط 2 بت",
     "pt-PT": "Compressão de 2 bits",
     "ru-RU": "2-битовое сжатие",
     "ja-JP": "2ビット圧縮",
@@ -705,7 +1156,18 @@
     "fr-FR": "Compression 2 bits",
     "ko-KR": "2비트 압축",
     "$files": ["src/electron/config/model-source.ts(16194-16203)"],
-    "$id": 20163
+    "$id": 20163,
+    "$reviewed": {
+      "ar-EG": "78c04fff",
+      "de-DE": "ba6c1b24",
+      "en-US": "44b9f98f",
+      "es-ES": "e9f8d3a8",
+      "fr-FR": "acdf59f5",
+      "ja-JP": "7e35e570",
+      "ko-KR": "023b5991",
+      "pt-PT": "f84e6544",
+      "ru-RU": "f74f72a7"
+    }
   },
   "高智能": {
     "en-US": "High intelligence",
@@ -713,7 +1175,7 @@
     "ar-EG": "ذكاء عالٍ",
     "pt-PT": "Alta inteligência",
     "ru-RU": "Высокий интеллект",
-    "ja-JP": "高インテリ��ェンス",
+    "ja-JP": "高インテリジェンス",
     "de-DE": "Hohe Intelligenz",
     "fr-FR": "Haute intelligence",
     "ko-KR": "높은 지능",
@@ -721,20 +1183,42 @@
       "src/electron/config/model-source.ts(16208-16215)",
       "src/electron/config/model-source.ts(17132-17139)"
     ],
-    "$id": 20164
+    "$id": 20164,
+    "$reviewed": {
+      "ar-EG": "2f70904e",
+      "de-DE": "dfeb004a",
+      "en-US": "2029e631",
+      "es-ES": "5913b3d1",
+      "fr-FR": "22507200",
+      "ja-JP": "eacb4dd6",
+      "ko-KR": "73b03c2e",
+      "pt-PT": "0b216cd4",
+      "ru-RU": "2cb59a46"
+    }
   },
   "1比特压缩": {
     "en-US": "1-bit compression",
     "es-ES": "Compresión de 1 bit",
-    "ar-EG": "ضغط 1 بايت",
+    "ar-EG": "ضغط 1 بت",
     "pt-PT": "Compressão de 1 bit",
     "ru-RU": "1-битовое сжатие",
     "ja-JP": "1ビット圧縮",
     "de-DE": "1-Bit-Kompression",
     "fr-FR": "Compression 1 bit",
-    "ko-KR": "1비트 압���",
+    "ko-KR": "1비트 압축",
     "$files": ["src/electron/config/model-source.ts(17118-17127)"],
-    "$id": 20165
+    "$id": 20165,
+    "$reviewed": {
+      "ar-EG": "218b0298",
+      "de-DE": "7a2921da",
+      "en-US": "fda58480",
+      "es-ES": "a3d0ee24",
+      "fr-FR": "2781c23b",
+      "ja-JP": "cfd12bb0",
+      "ko-KR": "a0f4896b",
+      "pt-PT": "a3fae1eb",
+      "ru-RU": "97c0f6c1"
+    }
   },
   "最强": {
     "en-US": "Strongest",
@@ -750,7 +1234,18 @@
       "src/electron/config/model-source.ts(17856-17862)",
       "src/electron/config/model-source.ts(18429-18435)"
     ],
-    "$id": 11386
+    "$id": 11386,
+    "$reviewed": {
+      "ar-EG": "5bbca72c",
+      "de-DE": "e8a86017",
+      "en-US": "b3838bf2",
+      "es-ES": "410bd9c4",
+      "fr-FR": "9aa13979",
+      "ja-JP": "e7474e86",
+      "ko-KR": "fa9d50a0",
+      "pt-PT": "2ff197d4",
+      "ru-RU": "6ffcfcf7"
+    }
   },
   "unsloth 官方 UD 动态量化版本，质量损耗极低，支持文本与图像分析，需要较大显存。": {
     "en-US": "Unsloth's official UD dynamic quantization version, with extremely low quality loss, supports text and image analysis, and requires larger video memory.",
@@ -763,7 +1258,18 @@
     "fr-FR": "La version officielle de quantification dynamique UD d'unsloth, avec une perte de qualité extrêmement faible, prend en charge l'analyse de texte et d'image et nécessite une mémoire vidéo plus grande.",
     "ko-KR": "unsloth의 공식 UD 동적 양자화 버전은 품질 손실이 매우 낮고 텍스트 및 이미지 분석을 지원하며 더 큰 비디오 메모리가 필요합니다.",
     "$files": ["src/electron/config/model-source.ts(18097-18146)"],
-    "$id": 11195
+    "$id": 11195,
+    "$reviewed": {
+      "ar-EG": "2eab0436",
+      "de-DE": "ea243df7",
+      "en-US": "0b936e41",
+      "es-ES": "d801d944",
+      "fr-FR": "453d1244",
+      "ja-JP": "1721eb9b",
+      "ko-KR": "3b6d2335",
+      "pt-PT": "9a724854",
+      "ru-RU": "41fa49be"
+    }
   },
   "大参数": {
     "en-US": "Large parameters",
@@ -779,7 +1285,18 @@
       "src/electron/config/model-source.ts(18409-18416)",
       "src/electron/config/model-source.ts(19226-19233)"
     ],
-    "$id": 9662
+    "$id": 9662,
+    "$reviewed": {
+      "ar-EG": "e3c12580",
+      "de-DE": "3666cda4",
+      "en-US": "ecbb4db0",
+      "es-ES": "2dd38b08",
+      "fr-FR": "e67843dc",
+      "ja-JP": "35e902a2",
+      "ko-KR": "844cf43e",
+      "pt-PT": "f4ce3d33",
+      "ru-RU": "b733357b"
+    }
   },
   "高精度": {
     "en-US": "High precision",
@@ -796,7 +1313,18 @@
       "src/electron/config/model-source.ts(21512-21519)",
       "src/electron/config/model-source.ts(22302-22309)"
     ],
-    "$id": 9681
+    "$id": 9681,
+    "$reviewed": {
+      "ar-EG": "4fdd96cd",
+      "de-DE": "43e7fb28",
+      "en-US": "4bcbb80c",
+      "es-ES": "c339a6ea",
+      "fr-FR": "a6420878",
+      "ja-JP": "e6ced186",
+      "ko-KR": "3252cd0c",
+      "pt-PT": "ee3255dc",
+      "ru-RU": "25554a54"
+    }
   },
   "Qwen3.8-27B 激进去审查版本，P 系重量化在关键张量保留更高精度，越狱且支持图像分析。": {
     "en-US": "Qwen3.8-27B Aggressive Unrestricted Version, P-System Heavy Quantization Retains Higher Precision for Critical Tensors, Jailbroken and Supports Image Analysis.",
@@ -807,9 +1335,20 @@
     "ja-JP": "Qwen3.8-27B 激進的反検閲バージョン、P系の重量化により重要テンソルでより高い精度を保持、越獄対応かつ画像分析に対応。",
     "de-DE": "Qwen3.8-27B stark zensurloser Version, P-Reihe-Quantifizierung behält höhere Genauigkeit in kritischen Tensoren, durchbringt Sicherheitskontrollen und unterstützt Bildanalyse.",
     "fr-FR": "Qwen3.8-27B version agressivement déverrouillée, le re-quantization de la série P conserve une précision plus élevée sur les tenseurs critiques, jailbreak et support de l'analyse de l'image.",
-    "ko-KR": "Qwen3.8-27B aggressive de-review version, P-series re-quantization retains higher precision in key tensors, jailbreakable and supports image analysis.",
+    "ko-KR": "Qwen3.8-27B 강력 무검열 버전으로, P 시리즈 재양자화가 핵심 텐서의 높은 정밀도를 유지하며 제한 해제 및 이미지 분석을 지원합니다.",
     "$files": ["src/electron/config/model-source.ts(18887-18939)"],
-    "$id": 19376
+    "$id": 19376,
+    "$reviewed": {
+      "ar-EG": "47ae7b93",
+      "de-DE": "43ea1c27",
+      "en-US": "3843830c",
+      "es-ES": "2787b984",
+      "fr-FR": "cf2e4366",
+      "ja-JP": "a77ec6b6",
+      "ko-KR": "cf7a672d",
+      "pt-PT": "0a2bf143",
+      "ru-RU": "bd26cdcb"
+    }
   },
   "顶级": {
     "en-US": "Top-tier",
@@ -825,11 +1364,22 @@
       "src/electron/config/model-source.ts(19417-19423)",
       "src/electron/config/model-source.ts(20147-20153)"
     ],
-    "$id": 11242
+    "$id": 11242,
+    "$reviewed": {
+      "ar-EG": "7a91a2e4",
+      "de-DE": "cae0435c",
+      "en-US": "afd28bc2",
+      "es-ES": "6c2f2888",
+      "fr-FR": "01de8d73",
+      "ja-JP": "5f0ed43d",
+      "ko-KR": "d91f2b2a",
+      "pt-PT": "7416e691",
+      "ru-RU": "13c2bb3d"
+    }
   },
   "Ornith 1.5 多模态模型，支持文本与图像分析。": {
     "en-US": "Ornith 1.5 Multimodal model, supports text and image analysis.",
-    "es-ES": "Ornith 1.5 modelo multimodal, admite análisis de texto e imagen。",
+    "es-ES": "Modelo multimodal Ornith 1.5, admite análisis de texto e imágenes.",
     "ar-EG": "نموذج Ornith 1.5 متعدد الوسائط، يدعم تحليل النصوص والصور.",
     "pt-PT": "Ornith 1.5 Modelo multimodal, suporta análise de texto e imagem.",
     "ru-RU": "Мультимодальная модель Ornith 1.5 поддерживает анализ текста и изображений.",
@@ -841,14 +1391,25 @@
       "src/electron/config/model-source.ts(19659-19690)",
       "src/electron/config/model-source.ts(20389-20420)"
     ],
-    "$id": 11297
+    "$id": 11297,
+    "$reviewed": {
+      "ar-EG": "9195ab6b",
+      "de-DE": "4994a2b6",
+      "en-US": "616975ef",
+      "es-ES": "390bb72c",
+      "fr-FR": "9bf600c8",
+      "ja-JP": "6678a2fe",
+      "ko-KR": "035456ef",
+      "pt-PT": "50464e75",
+      "ru-RU": "82104fb0"
+    }
   },
   "识图": {
     "en-US": "Image recognition",
-    "es-ES": "Reconocimiento de imágenes。",
+    "es-ES": "Reconocimiento de imágenes",
     "ar-EG": "التعرف على الصور",
     "pt-PT": "Análise de imagem",
-    "ru-RU": "График",
+    "ru-RU": "Распознавание изображений",
     "ja-JP": "画像認識",
     "de-DE": "Bilderkennung",
     "fr-FR": "Reconnaissance d'images",
@@ -857,7 +1418,18 @@
       "src/electron/config/model-source.ts(19953-19959)",
       "src/electron/config/model-source.ts(20682-20688)"
     ],
-    "$id": 11298
+    "$id": 11298,
+    "$reviewed": {
+      "ar-EG": "58e1902f",
+      "de-DE": "d3000db4",
+      "en-US": "4322cc16",
+      "es-ES": "d685459f",
+      "fr-FR": "5dde895a",
+      "ja-JP": "f4befaf1",
+      "ko-KR": "80569b20",
+      "pt-PT": "90baef9e",
+      "ru-RU": "41b1130f"
+    }
   },
   "高精度嵌入": {
     "en-US": "High-precision embedding",
@@ -873,7 +1445,18 @@
       "src/electron/config/model-source.ts(21025-21034)",
       "src/electron/config/model-source.ts(21816-21825)"
     ],
-    "$id": 20403
+    "$id": 20403,
+    "$reviewed": {
+      "ar-EG": "9fa84eb9",
+      "de-DE": "3cc93e89",
+      "en-US": "55a1efe3",
+      "es-ES": "b71d55f5",
+      "fr-FR": "d0a32a4a",
+      "ja-JP": "46aece5f",
+      "ko-KR": "f203e176",
+      "pt-PT": "3e189eb8",
+      "ru-RU": "5f314ebc"
+    }
   },
   "Qwen3 8B 文本嵌入模型，4096 维稠密特征，支持高精度文本与标签语义匹配。": {
     "en-US": "Qwen3 8B text embedding model, 4096-dimensional dense features, supports high-precision text and label semantic matching.",
@@ -889,7 +1472,18 @@
       "src/electron/config/model-source.ts(21190-21236)",
       "src/electron/config/model-source.ts(21981-22027)"
     ],
-    "$id": 20404
+    "$id": 20404,
+    "$reviewed": {
+      "ar-EG": "e05f368a",
+      "de-DE": "9497df6a",
+      "en-US": "c8ecde66",
+      "es-ES": "b7290384",
+      "fr-FR": "c724aa94",
+      "ja-JP": "b61c2271",
+      "ko-KR": "07f52c77",
+      "pt-PT": "efa7683c",
+      "ru-RU": "ccb4aa58"
+    }
   },
   "嵌入": {
     "en-US": "Embeddings",
@@ -905,7 +1499,18 @@
       "src/electron/config/model-source.ts(21503-21509)",
       "src/electron/config/model-source.ts(22293-22299)"
     ],
-    "$id": 19415
+    "$id": 19415,
+    "$reviewed": {
+      "ar-EG": "d343b1b1",
+      "de-DE": "f428bd5b",
+      "en-US": "f428bd5b",
+      "es-ES": "3cecf23a",
+      "fr-FR": "825d6b89",
+      "ja-JP": "696af080",
+      "ko-KR": "6d8f7be6",
+      "pt-PT": "6161d255",
+      "ru-RU": "4dacfad5"
+    }
   },
   "文本嵌入": {
     "en-US": "Text embedding",
@@ -921,7 +1526,18 @@
       "src/electron/config/model-source.ts(21522-21530)",
       "src/electron/config/model-source.ts(22312-22320)"
     ],
-    "$id": 20405
+    "$id": 20405,
+    "$reviewed": {
+      "ar-EG": "85f9c3e1",
+      "de-DE": "dfb3e3c0",
+      "en-US": "7b71f825",
+      "es-ES": "0c4460a1",
+      "fr-FR": "8be19a4b",
+      "ja-JP": "d7c19f5b",
+      "ko-KR": "70a59b88",
+      "pt-PT": "de1f4ec3",
+      "ru-RU": "2599db11"
+    }
   },
   "4096维": {
     "en-US": "4096 dimensions",
@@ -937,6 +1553,17 @@
       "src/electron/config/model-source.ts(21533-21542)",
       "src/electron/config/model-source.ts(22323-22332)"
     ],
-    "$id": 20406
+    "$id": 20406,
+    "$reviewed": {
+      "ar-EG": "f821da8f",
+      "de-DE": "fcc88fa8",
+      "en-US": "d3c627a9",
+      "es-ES": "1abb9eb9",
+      "fr-FR": "790f54fe",
+      "ja-JP": "e1258106",
+      "ko-KR": "f3e76e22",
+      "pt-PT": "d7d9cc3c",
+      "ru-RU": "5d710f11"
+    }
   }
 }
