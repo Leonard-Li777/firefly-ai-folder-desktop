@@ -5,28 +5,26 @@
   "models": [
     {
       "id": "Vortecks/LFM3-1.7B-Heretic-Abliterated-GGUF:Q4_K_M",
-      "name": "LFM3 1.7B（ограничивать•легкий）",
+      "name": "LFM3 1.7B（Без ограничений•легкий）",
       "company": "Vortecks",
       "parameterSize": "1.7B",
       "intelligenceLevel": 2,
       "modelSize": "1.02GB",
       "totalSize": "1.02GB",
       "recommended": true,
-      "description": "Недостаточно видеопамяти, и если вы хотите правильно классифицировать файлы, вы должны выбрать меня, чтобы ограничить версию (с ограниченным доступом).",
+      "description": "Мало видеопамяти, но нужна точная классификация файлов? Выберите эту версию без ограничений (Abliterated).",
       "source": "huggingface",
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
       "tags": [
-        "ограничивать",
-        "побег из тюрьмы",
+        "Без ограничений",
+        "Без цензуры",
         "NSFW",
         "только текст",
         "легкий",
@@ -39,7 +37,7 @@
     },
     {
       "id": "alexwkleung/LFM3-1.7B-Ablated-GGUF:Q4_K_M",
-      "name": "LFM3 1.7B（побег из тюрьмы•легкий）",
+      "name": "LFM3 1.7B（Без цензуры•легкий）",
       "company": "alexwkleung",
       "parameterSize": "1.7B",
       "intelligenceLevel": 2,
@@ -51,16 +49,14 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
       "tags": [
-        "ограничивать",
-        "побег из тюрьмы",
+        "Без ограничений",
+        "Без цензуры",
         "NSFW",
         "только текст",
         "легкий",
@@ -85,19 +81,12 @@
       "quantization": "Q4_1",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
-      "tags": [
-        "легкий",
-        "Поддержка работы процессора",
-        "Экспресс",
-        "только текст"
-      ],
+      "tags": ["легкий", "Поддержка работы процессора", "Экспресс", "только текст"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -117,19 +106,12 @@
       "quantization": "Q4_1",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
-      "tags": [
-        "легкий",
-        "Поддержка работы процессора",
-        "Экспресс",
-        "только текст"
-      ],
+      "tags": ["легкий", "Поддержка работы процессора", "Экспресс", "только текст"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -151,20 +133,12 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "very_fast",
         "quality": "high"
       },
-      "tags": [
-        "легкий",
-        "мультимодальный",
-        "побег из тюрьмы",
-        "Высокая стоимость исполнения"
-      ],
+      "tags": ["легкий", "мультимодальный", "Без цензуры", "Высокая стоимость исполнения"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -183,19 +157,12 @@
       "quantization": "Q4_K_XL",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
-      "tags": [
-        "легкий",
-        "Поддержка работы процессора",
-        "Экспресс",
-        "только текст"
-      ],
+      "tags": ["легкий", "Поддержка работы процессора", "Экспресс", "только текст"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -214,9 +181,7 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "very_fast",
         "quality": "high"
@@ -235,31 +200,23 @@
     },
     {
       "id": "Abiray/MiniCPM5-2B-heretic-abliterated-GGUF:Q4_K_M",
-      "name": "MiniCPM5 2B（высокое качество•побег из тюрьмы）",
+      "name": "MiniCPM5 2B（высокое качество•Без цензуры）",
       "company": "Abiray",
       "parameterSize": "2B",
       "intelligenceLevel": 3,
       "totalSize": "1.45GB",
       "recommended": true,
-      "description": "Недостаточно видеопамяти, и если вы хотите правильно классифицировать файлы, вы должны выбрать меня, чтобы ограничить версию (с ограниченным доступом).",
+      "description": "Мало видеопамяти, но нужна точная классификация файлов? Выберите эту версию без ограничений (Abliterated).",
       "source": "huggingface",
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "very_fast",
         "quality": "high"
       },
-      "tags": [
-        "ограничивать",
-        "побег из тюрьмы",
-        "NSFW",
-        "только текст",
-        "Китайский лучше"
-      ],
+      "tags": ["Без ограничений", "Без цензуры", "NSFW", "только текст", "Китайский лучше"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -267,27 +224,25 @@
     },
     {
       "id": "mradermacher/MiniCPM5-1B-Uncensored-GGUF:Q4_K_M",
-      "name": "MiniCPM5 1B（лучше•побег из тюрьмы）",
+      "name": "MiniCPM5 1B（лучше•Без цензуры）",
       "company": "mradermacher",
       "parameterSize": "1B",
       "intelligenceLevel": 2,
       "totalSize": "656MB",
       "recommended": true,
-      "description": "MiniCPM5 1B используется для проверки взломанной версии. Он очень маленький и поддерживает только анализ текста.",
+      "description": "Версия MiniCPM5 1B без цензуры — сверхкомпактный размер, только анализ текста.",
       "source": "huggingface",
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
       "tags": [
-        "ограничивать",
-        "побег из тюрьмы",
+        "Без ограничений",
+        "Без цензуры",
         "NSFW",
         "только текст",
         "легкий",
@@ -301,7 +256,7 @@
     },
     {
       "id": "zensignGG/MiniCPM5-1B-Claude-Opus-Fable5-V2-Thinking-heretic-GGUF:Q4KM",
-      "name": "MiniCPM5 1B（лучше•побег из тюрьмы）",
+      "name": "MiniCPM5 1B（лучше•Без цензуры）",
       "company": "zensignGG",
       "parameterSize": "1B",
       "intelligenceLevel": 2,
@@ -312,16 +267,14 @@
       "quantization": "Q4KM",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
       "tags": [
-        "ограничивать",
-        "побег из тюрьмы",
+        "Без ограничений",
+        "Без цензуры",
         "NSFW",
         "только текст",
         "легкий",
@@ -348,21 +301,12 @@
       "quantization": "Q4_K_S",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": [
-        "мультимодальный",
-        "быстрый",
-        "Аудио",
-        "английский лучше"
-      ],
+      "tags": ["мультимодальный", "быстрый", "Аудио", "английский лучше"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 3072
@@ -375,28 +319,25 @@
       "modelSize": "694MB",
       "mmprojSize": "858MB",
       "dsparkSize": "418MB",
-      "name": "MiniCPM-V 4.7 1B（Маленькая стальная пушка, читающая картинки•побег из тюрьмы）",
+      "name": "MiniCPM-V 4.7 1B（Компактный лидер по зрению•Без цензуры）",
       "company": "dealignai",
       "parameterSize": "1B",
       "intelligenceLevel": 2,
       "totalSize": "1.52GB",
       "recommended": true,
-      "description": "MiniCPM-версия 4.7 1B для мультимодального распознавания и просмотра карт, поддерживает анализ текста и изображений и может загружать черновую модель DSpark для ускорения анализа.",
+      "description": "Мультимодальная модель зрения MiniCPM-V 4.7 1B без цензуры: поддерживает анализ текста и изображений, совместима с черновой моделью DSpark для ускорения вывода.",
       "source": "huggingface",
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 262144,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
       "tags": [
-        "ограничивать",
-        "побег из тюрьмы",
+        "Без ограничений",
+        "Без цензуры",
         "NSFW",
         "мультимодальный",
         "ОЦИ",
@@ -415,28 +356,25 @@
       "modelSize": "694MB",
       "mmprojSize": "858MB",
       "dsparkSize": "418MB",
-      "name": "MiniCPM-V 4.7 1B（Маленькая стальная пушка, читающая картинки•побег из тюрьмы）",
+      "name": "MiniCPM-V 4.7 1B（Компактный лидер по зрению•Без цензуры）",
       "company": "dealignai",
       "parameterSize": "1B",
       "intelligenceLevel": 2,
       "totalSize": "1.52GB",
       "recommended": true,
-      "description": "MiniCPM-версия 4.7 1B для мультимодального распознавания и просмотра карт, поддерживает анализ текста и изображений и может загружать черновую модель DSpark для ускорения анализа.",
+      "description": "Мультимодальная модель зрения MiniCPM-V 4.7 1B без цензуры: поддерживает анализ текста и изображений, совместима с черновой моделью DSpark для ускорения вывода.",
       "source": "modelscope",
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 262144,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
       "tags": [
-        "ограничивать",
-        "побег из тюрьмы",
+        "Без ограничений",
+        "Без цензуры",
         "NSFW",
         "мультимодальный",
         "ОЦИ",
@@ -464,21 +402,12 @@
       "quantization": "UD-Q4_K_XL",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": [
-        "мультимодальный",
-        "быстрый",
-        "Аудио",
-        "английский лучше"
-      ],
+      "tags": ["мультимодальный", "быстрый", "Аудио", "английский лучше"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 3072
@@ -486,7 +415,7 @@
     },
     {
       "id": "mudler/gemma-4-26B-A4B-it-heretic-APEX-GGUF",
-      "name": "Gemma 4 26B-it（Всемогущий）",
+      "name": "Gemma 4 26B-it（Универсальный）",
       "company": "Mudler",
       "parameterSize": "26B",
       "intelligenceLevel": 4,
@@ -500,21 +429,12 @@
       "quantization": "I-Mini",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "побег из тюрьмы",
-        "NSFW",
-        "побег из тюрьмы",
-        "английский лучше"
-      ],
+      "tags": ["Без цензуры", "NSFW", "Без цензуры", "английский лучше"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 3072
@@ -522,7 +442,7 @@
     },
     {
       "id": "unsloth/gemma-4-E2B-it-qat-GGUF:UD-Q4_K_XL",
-      "name": "Gemma 4 E2B-it QAT（Всемогущий – главная сила）",
+      "name": "Gemma 4 E2B-it QAT（Универсальный (основной)）",
       "company": "unsloth",
       "parameterSize": "2B",
       "intelligenceLevel": 2,
@@ -536,11 +456,7 @@
       "quantization": "UD-Q4_K_XL",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
@@ -577,11 +493,7 @@
       "quantization": "UD-Q4_K_XL",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
@@ -601,7 +513,7 @@
     },
     {
       "id": "OS-Software/Ternary-Bonsai-2-27B-Uncensored-Heretic-GGUF:PQ2_0",
-      "name": "Bonsai 2 ternary 27B（2 бита•побег из тюрьмы）",
+      "name": "Bonsai 2 ternary 27B（2 бита•Без цензуры）",
       "company": "OS-Software",
       "parameterSize": "27B",
       "intelligenceLevel": 3,
@@ -610,23 +522,20 @@
       "mmprojSize": "600MB",
       "totalSize": "7.30GB",
       "recommended": true,
-      "description": "База Qwen3.8 с высокой степенью сжатия, минимальный размер, поддержка анализа текста и из��бражений.",
+      "description": "База Qwen3.8 с высокой степенью сжатия, минимальный размер, поддержка анализа текста и изображений.",
       "source": "huggingface",
       "quantization": "PQ2_0",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "medium"
       },
       "tags": [
         "2 бита",
-        "побег из тюрьмы",
-        "побег из тюрьмы",
+        "Без цензуры",
+        "Без цензуры",
         "NSFW",
         "мультимодальный",
         "Мало видеопамяти"
@@ -638,7 +547,7 @@
     },
     {
       "id": "OS-Software/Ternary-Bonsai-2-27B-Uncensored-Heretic-GGUF:PTQ1_0",
-      "name": "Bonsai 2 ternary 27B（супер сжатие•побег из тюрьмы）",
+      "name": "Bonsai 2 ternary 27B（супер сжатие•Без цензуры）",
       "company": "OS-Software",
       "parameterSize": "27B",
       "intelligenceLevel": 3,
@@ -647,23 +556,20 @@
       "mmprojSize": "600MB",
       "totalSize": "6.12GB",
       "recommended": true,
-      "description": "База Qwen3.8 с высокой степенью сжатия, минимальный размер, поддержка анализа текста и из��бражений.",
+      "description": "База Qwen3.8 с высокой степенью сжатия, минимальный размер, поддержка анализа текста и изображений.",
       "source": "huggingface",
       "quantization": "PTQ1_0",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "medium"
       },
       "tags": [
         "1 бит",
-        "побег из тюрьмы",
-        "побег из тюрьмы",
+        "Без цензуры",
+        "Без цензуры",
         "NSFW",
         "мультимодальный",
         "Мало видеопамяти"
@@ -684,24 +590,17 @@
       "mmprojSize": "600MB",
       "totalSize": "7.30GB",
       "recommended": true,
-      "description": "База Qwen3.8 с высокой степенью сжатия, минимальный размер, поддержка анализа текста и из��бражений.",
+      "description": "База Qwen3.8 с высокой степенью сжатия, минимальный размер, поддержка анализа текста и изображений.",
       "source": "modelscope",
       "quantization": "PQ2_0",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "medium"
       },
-      "tags": [
-        "2 бита",
-        "мультимодальный",
-        "Мало видеопамяти"
-      ],
+      "tags": ["2 бита", "мультимодальный", "Мало видеопамяти"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -718,24 +617,17 @@
       "mmprojSize": "600MB",
       "totalSize": "6.12GB",
       "recommended": true,
-      "description": "База Qwen3.8 с высокой степенью сжатия, минимальный размер, поддержка анализа текста и из��бражений.",
+      "description": "База Qwen3.8 с высокой степенью сжатия, минимальный размер, поддержка анализа текста и изображений.",
       "source": "modelscope",
       "quantization": "PTQ1_0",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "medium"
       },
-      "tags": [
-        "1 бит",
-        "мультимодальный",
-        "Мало видеопамяти"
-      ],
+      "tags": ["1 бит", "мультимодальный", "Мало видеопамяти"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -757,20 +649,12 @@
       "quantization": "UD-Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "slow",
         "quality": "very_high"
       },
-      "tags": [
-        "мультимодальный",
-        "Большие параметры",
-        "Высокая точность",
-        "сильнейший"
-      ],
+      "tags": ["мультимодальный", "Большие параметры", "Высокая точность", "сильнейший"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -778,7 +662,7 @@
     },
     {
       "id": "HauhauCS/Qwen3.8-27B-Uncensored-HauhauCS-Aggressive-MTP-GGUF:Q4_K_P",
-      "name": "Qwen 3.8 27B（побег из тюрьмы）",
+      "name": "Qwen 3.8 27B（Без цензуры）",
       "company": "HauhauCS",
       "parameterSize": "27B",
       "intelligenceLevel": 4,
@@ -792,22 +676,12 @@
       "quantization": "Q4_K_P",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "slow",
         "quality": "very_high"
       },
-      "tags": [
-        "побег из тюрьмы",
-        "побег из тюрьмы",
-        "NSFW",
-        "мультимодальный",
-        "Большие параметры",
-        "MTP"
-      ],
+      "tags": ["Без цензуры", "Без цензуры", "NSFW", "мультимодальный", "Большие параметры", "MTP"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -829,19 +703,12 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "мультимодальный",
-        "График",
-        "английский лучше"
-      ],
+      "tags": ["мультимодальный", "Распознавание изображений", "английский лучше"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -863,19 +730,12 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "мультимодальный",
-        "График",
-        "английский лучше"
-      ],
+      "tags": ["мультимодальный", "Распознавание изображений", "английский лучше"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -895,19 +755,12 @@
       "isEmbedding": true,
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "Встраивания",
-        "Высокая точность",
-        "встраивание текста",
-        "4096 измерений"
-      ],
+      "tags": ["Встраивания", "Высокая точность", "встраивание текста", "4096 измерений"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 512
@@ -927,19 +780,12 @@
       "isEmbedding": true,
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "Встраивания",
-        "Высокая точность",
-        "встраивание текста",
-        "4096 измерений"
-      ],
+      "tags": ["Встраивания", "Высокая точность", "встраивание текста", "4096 измерений"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 512

@@ -5,28 +5,26 @@
   "models": [
     {
       "id": "Vortecks/LFM3-1.7B-Heretic-Abliterated-GGUF:Q4_K_M",
-      "name": "LFM3 1.7B（للحد•خفيفة الوزن）",
+      "name": "LFM3 1.7B（بلا قيود•خفيفة الوزن）",
       "company": "Vortecks",
       "parameterSize": "1.7B",
       "intelligenceLevel": 2,
       "modelSize": "1.02GB",
       "totalSize": "1.02GB",
       "recommended": true,
-      "description": "لا توجد ذاكرة فيديو كافية ، وإذا كنت تريد تصنيف الملفات بشكل صحيح ، فيجب عليك اختيار لي لتقييد الإصدار (تم اقتناؤه).",
+      "description": "إذا كانت ذاكرة الفيديو محدودة وتريد تصنيف الملفات بدقة، فاختر هذا الإصدار غير المقيد (Abliterated).",
       "source": "huggingface",
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
       "tags": [
-        "للحد",
-        "كسر السجن",
+        "بلا قيود",
+        "غير خاضع للرقابة",
         "NSFW",
         "النص فقط",
         "خفيفة الوزن",
@@ -39,7 +37,7 @@
     },
     {
       "id": "alexwkleung/LFM3-1.7B-Ablated-GGUF:Q4_K_M",
-      "name": "LFM3 1.7B（كسر السجن•خفيفة الوزن）",
+      "name": "LFM3 1.7B（غير خاضع للرقابة•خفيفة الوزن）",
       "company": "alexwkleung",
       "parameterSize": "1.7B",
       "intelligenceLevel": 2,
@@ -51,16 +49,14 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
       "tags": [
-        "للحد",
-        "كسر السجن",
+        "بلا قيود",
+        "غير خاضع للرقابة",
         "NSFW",
         "النص فقط",
         "خفيفة الوزن",
@@ -85,19 +81,12 @@
       "quantization": "Q4_1",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
-      "tags": [
-        "خفيفة الوزن",
-        "دعم تشغيل وحدة المعالجة المركزية",
-        "فائق السرعة",
-        "النص فقط"
-      ],
+      "tags": ["خفيفة الوزن", "دعم تشغيل وحدة المعالجة المركزية", "فائق السرعة", "النص فقط"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -117,19 +106,12 @@
       "quantization": "Q4_1",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
-      "tags": [
-        "خفيفة الوزن",
-        "دعم تشغيل وحدة المعالجة المركزية",
-        "فائق السرعة",
-        "النص فقط"
-      ],
+      "tags": ["خفيفة الوزن", "دعم تشغيل وحدة المعالجة المركزية", "فائق السرعة", "النص فقط"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -151,20 +133,12 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "very_fast",
         "quality": "high"
       },
-      "tags": [
-        "خفيفة الوزن",
-        "الوسائط المتعددة",
-        "كسر السجن",
-        "أداء عالي التكلفة"
-      ],
+      "tags": ["خفيفة الوزن", "الوسائط المتعددة", "غير خاضع للرقابة", "أداء عالي التكلفة"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -183,19 +157,12 @@
       "quantization": "Q4_K_XL",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
-      "tags": [
-        "خفيفة الوزن",
-        "دعم تشغيل وحدة المعالجة المركزية",
-        "فائق السرعة",
-        "النص فقط"
-      ],
+      "tags": ["خفيفة الوزن", "دعم تشغيل وحدة المعالجة المركزية", "فائق السرعة", "النص فقط"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -214,9 +181,7 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "very_fast",
         "quality": "high"
@@ -235,31 +200,23 @@
     },
     {
       "id": "Abiray/MiniCPM5-2B-heretic-abliterated-GGUF:Q4_K_M",
-      "name": "MiniCPM5 2B（جودة عالية•كسر السجن）",
+      "name": "MiniCPM5 2B（جودة عالية•غير خاضع للرقابة）",
       "company": "Abiray",
       "parameterSize": "2B",
       "intelligenceLevel": 3,
       "totalSize": "1.45GB",
       "recommended": true,
-      "description": "لا توجد ذاكرة فيديو كافية ، وإذا كنت تريد تصنيف الملفات بشكل صحيح ، فيجب عليك اختيار لي لتقييد الإصدار (تم اقتناؤه).",
+      "description": "إذا كانت ذاكرة الفيديو محدودة وتريد تصنيف الملفات بدقة، فاختر هذا الإصدار غير المقيد (Abliterated).",
       "source": "huggingface",
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "very_fast",
         "quality": "high"
       },
-      "tags": [
-        "للحد",
-        "كسر السجن",
-        "NSFW",
-        "النص فقط",
-        "الصينية أفضل"
-      ],
+      "tags": ["بلا قيود", "غير خاضع للرقابة", "NSFW", "النص فقط", "الصينية أفضل"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -267,27 +224,25 @@
     },
     {
       "id": "mradermacher/MiniCPM5-1B-Uncensored-GGUF:Q4_K_M",
-      "name": "MiniCPM5 1B（أحسن•كسر السجن）",
+      "name": "MiniCPM5 1B（أحسن•غير خاضع للرقابة）",
       "company": "mradermacher",
       "parameterSize": "1B",
       "intelligenceLevel": 2,
       "totalSize": "656MB",
       "recommended": true,
-      "description": "يتم استخدام MiniCPM5 1B لمراجعة الإصدار المكسور الحماية. إنه صغير جدًا ويدعم تحليل النص فقط.",
+      "description": "إصدار MiniCPM5 1B غير الخاضع للرقابة، حجم صغير جدًا، يدعم تحليل النصوص فقط.",
       "source": "huggingface",
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
       "tags": [
-        "للحد",
-        "كسر السجن",
+        "بلا قيود",
+        "غير خاضع للرقابة",
         "NSFW",
         "النص فقط",
         "خفيفة الوزن",
@@ -301,7 +256,7 @@
     },
     {
       "id": "zensignGG/MiniCPM5-1B-Claude-Opus-Fable5-V2-Thinking-heretic-GGUF:Q4KM",
-      "name": "MiniCPM5 1B（أحسن•كسر السجن）",
+      "name": "MiniCPM5 1B（أحسن•غير خاضع للرقابة）",
       "company": "zensignGG",
       "parameterSize": "1B",
       "intelligenceLevel": 2,
@@ -312,16 +267,14 @@
       "quantization": "Q4KM",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
       "tags": [
-        "للحد",
-        "كسر السجن",
+        "بلا قيود",
+        "غير خاضع للرقابة",
         "NSFW",
         "النص فقط",
         "خفيفة الوزن",
@@ -348,21 +301,12 @@
       "quantization": "Q4_K_S",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": [
-        "الوسائط المتعددة",
-        "سريع",
-        "مقطع صوتي",
-        "اللغة الإنجليزية أفضل"
-      ],
+      "tags": ["الوسائط المتعددة", "سرِيع", "مقطع صوتي", "اللغة الإنجليزية أفضل"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 3072
@@ -375,28 +319,25 @@
       "modelSize": "694MB",
       "mmprojSize": "858MB",
       "dsparkSize": "418MB",
-      "name": "MiniCPM-V 4.7 1B（قراءة الصور بمدفع فولاذي صغير•كسر السجن）",
+      "name": "MiniCPM-V 4.7 1B（نموذج رؤية مدمج قوي•غير خاضع للرقابة）",
       "company": "dealignai",
       "parameterSize": "1B",
       "intelligenceLevel": 2,
       "totalSize": "1.52GB",
       "recommended": true,
-      "description": "مينيكبم-في 4.7 1 ب متعددة الوسائط خريطة الاعتراف ومراجعة الإصدار ، ويدعم تحليل النص والصورة ، ويمكن تحميل مشروع دسبارك نموذج لتسريع المنطق.",
+      "description": "إصدار MiniCPM-V 4.7 1B متعدد الوسائط للرؤية دون قيود: يدعم تحليل النصوص والصور، ويمكن تنزيل نموذج DSpark لتسريع الاستدلال.",
       "source": "huggingface",
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 262144,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
       "tags": [
-        "للحد",
-        "كسر السجن",
+        "بلا قيود",
+        "غير خاضع للرقابة",
         "NSFW",
         "الوسائط المتعددة",
         "الضبط البصري بالأحرف",
@@ -415,28 +356,25 @@
       "modelSize": "694MB",
       "mmprojSize": "858MB",
       "dsparkSize": "418MB",
-      "name": "MiniCPM-V 4.7 1B（قراءة الصور بمدفع فولاذي صغير•كسر السجن）",
+      "name": "MiniCPM-V 4.7 1B（نموذج رؤية مدمج قوي•غير خاضع للرقابة）",
       "company": "dealignai",
       "parameterSize": "1B",
       "intelligenceLevel": 2,
       "totalSize": "1.52GB",
       "recommended": true,
-      "description": "مينيكبم-في 4.7 1 ب متعددة الوسائط خريطة الاعتراف ومراجعة الإصدار ، ويدعم تحليل النص والصورة ، ويمكن تحميل مشروع دسبارك نموذج لتسريع المنطق.",
+      "description": "إصدار MiniCPM-V 4.7 1B متعدد الوسائط للرؤية دون قيود: يدعم تحليل النصوص والصور، ويمكن تنزيل نموذج DSpark لتسريع الاستدلال.",
       "source": "modelscope",
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 262144,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
       "tags": [
-        "للحد",
-        "كسر السجن",
+        "بلا قيود",
+        "غير خاضع للرقابة",
         "NSFW",
         "الوسائط المتعددة",
         "الضبط البصري بالأحرف",
@@ -464,21 +402,12 @@
       "quantization": "UD-Q4_K_XL",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": [
-        "الوسائط المتعددة",
-        "سريع",
-        "مقطع صوتي",
-        "اللغة الإنجليزية أفضل"
-      ],
+      "tags": ["الوسائط المتعددة", "سرِيع", "مقطع صوتي", "اللغة الإنجليزية أفضل"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 3072
@@ -486,7 +415,7 @@
     },
     {
       "id": "mudler/gemma-4-26B-A4B-it-heretic-APEX-GGUF",
-      "name": "Gemma 4 26B-it（سبحانه وتعالى）",
+      "name": "Gemma 4 26B-it（شامل）",
       "company": "Mudler",
       "parameterSize": "26B",
       "intelligenceLevel": 4,
@@ -500,21 +429,12 @@
       "quantization": "I-Mini",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "كسر السجن",
-        "NSFW",
-        "كسر السجن",
-        "اللغة الإنجليزية أفضل"
-      ],
+      "tags": ["غير خاضع للرقابة", "NSFW", "غير خاضع للرقابة", "اللغة الإنجليزية أفضل"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 3072
@@ -522,7 +442,7 @@
     },
     {
       "id": "unsloth/gemma-4-E2B-it-qat-GGUF:UD-Q4_K_XL",
-      "name": "Gemma 4 E2B-it QAT（سبحانه وتعالى - القوة الرئيسية）",
+      "name": "Gemma 4 E2B-it QAT（شامل - رئيسي）",
       "company": "unsloth",
       "parameterSize": "2B",
       "intelligenceLevel": 2,
@@ -536,11 +456,7 @@
       "quantization": "UD-Q4_K_XL",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
@@ -577,11 +493,7 @@
       "quantization": "UD-Q4_K_XL",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
@@ -601,7 +513,7 @@
     },
     {
       "id": "OS-Software/Ternary-Bonsai-2-27B-Uncensored-Heretic-GGUF:PQ2_0",
-      "name": "Bonsai 2 ternary 27B（2-bit•كسر السجن）",
+      "name": "Bonsai 2 ternary 27B（2-bit•غير خاضع للرقابة）",
       "company": "OS-Software",
       "parameterSize": "27B",
       "intelligenceLevel": 3,
@@ -615,18 +527,15 @@
       "quantization": "PQ2_0",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "medium"
       },
       "tags": [
         "2-bit",
-        "كسر السجن",
-        "كسر السجن",
+        "غير خاضع للرقابة",
+        "غير خاضع للرقابة",
         "NSFW",
         "الوسائط المتعددة",
         "ذاكرة فيديو منخفضة"
@@ -638,7 +547,7 @@
     },
     {
       "id": "OS-Software/Ternary-Bonsai-2-27B-Uncensored-Heretic-GGUF:PTQ1_0",
-      "name": "Bonsai 2 ternary 27B（ضغط فائق•كسر السجن）",
+      "name": "Bonsai 2 ternary 27B（ضغط فائق•غير خاضع للرقابة）",
       "company": "OS-Software",
       "parameterSize": "27B",
       "intelligenceLevel": 3,
@@ -652,18 +561,15 @@
       "quantization": "PTQ1_0",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "medium"
       },
       "tags": [
         "1 بت",
-        "كسر السجن",
-        "كسر السجن",
+        "غير خاضع للرقابة",
+        "غير خاضع للرقابة",
         "NSFW",
         "الوسائط المتعددة",
         "ذاكرة فيديو منخفضة"
@@ -675,7 +581,7 @@
     },
     {
       "id": "prism-ml/Ternary-Bonsai-2-27B-gguf:PQ2_0",
-      "name": "Bonsai 2 ternary 27B（ضغط 2 بايت•ذكاء عالٍ）",
+      "name": "Bonsai 2 ternary 27B（ضغط 2 بت•ذكاء عالٍ）",
       "company": "prism-ml",
       "parameterSize": "27B",
       "intelligenceLevel": 3,
@@ -689,19 +595,12 @@
       "quantization": "PQ2_0",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "medium"
       },
-      "tags": [
-        "2-bit",
-        "الوسائط المتعددة",
-        "ذاكرة فيديو منخفضة"
-      ],
+      "tags": ["2-bit", "الوسائط المتعددة", "ذاكرة فيديو منخفضة"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -709,7 +608,7 @@
     },
     {
       "id": "prism-ml/Ternary-Bonsai-2-27B-gguf:PTQ1_0",
-      "name": "Bonsai 2 ternary 27B（ضغط 1 بايت•ذكاء عالٍ）",
+      "name": "Bonsai 2 ternary 27B（ضغط 1 بت•ذكاء عالٍ）",
       "company": "prism-ml",
       "parameterSize": "27B",
       "intelligenceLevel": 3,
@@ -723,19 +622,12 @@
       "quantization": "PTQ1_0",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "medium"
       },
-      "tags": [
-        "1 بت",
-        "الوسائط المتعددة",
-        "ذاكرة فيديو منخفضة"
-      ],
+      "tags": ["1 بت", "الوسائط المتعددة", "ذاكرة فيديو منخفضة"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -757,20 +649,12 @@
       "quantization": "UD-Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "slow",
         "quality": "very_high"
       },
-      "tags": [
-        "الوسائط المتعددة",
-        "معلمات كبيرة",
-        "دقة عالية",
-        "الأقوى"
-      ],
+      "tags": ["الوسائط المتعددة", "معلمات كبيرة", "دقة عالية", "الأقوى"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -778,7 +662,7 @@
     },
     {
       "id": "HauhauCS/Qwen3.8-27B-Uncensored-HauhauCS-Aggressive-MTP-GGUF:Q4_K_P",
-      "name": "Qwen 3.8 27B（كسر السجن）",
+      "name": "Qwen 3.8 27B（غير خاضع للرقابة）",
       "company": "HauhauCS",
       "parameterSize": "27B",
       "intelligenceLevel": 4,
@@ -792,17 +676,14 @@
       "quantization": "Q4_K_P",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "slow",
         "quality": "very_high"
       },
       "tags": [
-        "كسر السجن",
-        "كسر السجن",
+        "غير خاضع للرقابة",
+        "غير خاضع للرقابة",
         "NSFW",
         "الوسائط المتعددة",
         "معلمات كبيرة",
@@ -829,19 +710,12 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "الوسائط المتعددة",
-        "التعرف على الصور",
-        "اللغة الإنجليزية أفضل"
-      ],
+      "tags": ["الوسائط المتعددة", "التعرف على الصور", "اللغة الإنجليزية أفضل"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -863,19 +737,12 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "الوسائط المتعددة",
-        "التعرف على الصور",
-        "اللغة الإنجليزية أفضل"
-      ],
+      "tags": ["الوسائط المتعددة", "التعرف على الصور", "اللغة الإنجليزية أفضل"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -895,19 +762,12 @@
       "isEmbedding": true,
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "التضمين",
-        "دقة عالية",
-        "تضمين النص",
-        "4096 الأبعاد"
-      ],
+      "tags": ["التضمين", "دقة عالية", "تضمين النص", "4096 الأبعاد"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 512
@@ -927,19 +787,12 @@
       "isEmbedding": true,
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "التضمين",
-        "دقة عالية",
-        "تضمين النص",
-        "4096 الأبعاد"
-      ],
+      "tags": ["التضمين", "دقة عالية", "تضمين النص", "4096 الأبعاد"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 512

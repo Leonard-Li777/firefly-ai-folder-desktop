@@ -5,33 +5,24 @@
   "models": [
     {
       "id": "Vortecks/LFM3-1.7B-Heretic-Abliterated-GGUF:Q4_K_M",
-      "name": "LFM3 1.7B（제한하다•경량）",
+      "name": "LFM3 1.7B（제한 해제•경량）",
       "company": "Vortecks",
       "parameterSize": "1.7B",
       "intelligenceLevel": 2,
       "modelSize": "1.02GB",
       "totalSize": "1.02GB",
       "recommended": true,
-      "description": "이 불충분 한 비디오 메모리이며,제대로 파일을 분류 할 경우,당신은 버전을 제한하기 위해 저를 선택해야합니다(문자가없는).",
+      "description": "VRAM이 부족하면서도 정확한 파일 분류를 원한다면 이 제한 해제 버전(Abliterated)을 선택하세요.",
       "source": "huggingface",
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": [
-        "제한하다",
-        "감옥 휴식",
-        "NSFW",
-        "텍스트만",
-        "경량",
-        "CPU 작동 지원"
-      ],
+      "tags": ["제한 해제", "무검열", "NSFW", "텍스트만", "경량", "CPU 작동 지원"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -39,7 +30,7 @@
     },
     {
       "id": "alexwkleung/LFM3-1.7B-Ablated-GGUF:Q4_K_M",
-      "name": "LFM3 1.7B（감옥 휴식•경량）",
+      "name": "LFM3 1.7B（무검열•경량）",
       "company": "alexwkleung",
       "parameterSize": "1.7B",
       "intelligenceLevel": 2,
@@ -51,21 +42,12 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": [
-        "제한하다",
-        "감옥 휴식",
-        "NSFW",
-        "텍스트만",
-        "경량",
-        "CPU 작동 지원"
-      ],
+      "tags": ["제한 해제", "무검열", "NSFW", "텍스트만", "경량", "CPU 작동 지원"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -85,19 +67,12 @@
       "quantization": "Q4_1",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
-      "tags": [
-        "경량",
-        "CPU 작동 지원",
-        "초고속",
-        "텍스트만"
-      ],
+      "tags": ["경량", "CPU 작동 지원", "초고속", "텍스트만"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -117,19 +92,12 @@
       "quantization": "Q4_1",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
-      "tags": [
-        "경량",
-        "CPU 작동 지원",
-        "초고속",
-        "텍스트만"
-      ],
+      "tags": ["경량", "CPU 작동 지원", "초고속", "텍스트만"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -151,20 +119,12 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "very_fast",
         "quality": "high"
       },
-      "tags": [
-        "경량",
-        "다중 모드",
-        "감옥 휴식",
-        "높은 비용 성능"
-      ],
+      "tags": ["경량", "다중 모드", "무검열", "높은 비용 성능"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -183,19 +143,12 @@
       "quantization": "Q4_K_XL",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
-      "tags": [
-        "경량",
-        "CPU 작동 지원",
-        "초고속",
-        "텍스트만"
-      ],
+      "tags": ["경량", "CPU 작동 지원", "초고속", "텍스트만"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -214,20 +167,12 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "very_fast",
         "quality": "high"
       },
-      "tags": [
-        "경량",
-        "CPU 작동 지원",
-        "텍스트만",
-        "중국어가 더 낫다",
-        "DSpark"
-      ],
+      "tags": ["경량", "CPU 작동 지원", "텍스트만", "중국어가 더 낫다", "DSpark"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -235,31 +180,23 @@
     },
     {
       "id": "Abiray/MiniCPM5-2B-heretic-abliterated-GGUF:Q4_K_M",
-      "name": "MiniCPM5 2B（고품질•감옥 휴식）",
+      "name": "MiniCPM5 2B（고품질•무검열）",
       "company": "Abiray",
       "parameterSize": "2B",
       "intelligenceLevel": 3,
       "totalSize": "1.45GB",
       "recommended": true,
-      "description": "이 불충분 한 비디오 메모리이며,제대로 파일을 분류 할 경우,당신은 버전을 제한하기 위해 저를 선택해야합니다(문자가없는).",
+      "description": "VRAM이 부족하면서도 정확한 파일 분류를 원한다면 이 제한 해제 버전(Abliterated)을 선택하세요.",
       "source": "huggingface",
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "very_fast",
         "quality": "high"
       },
-      "tags": [
-        "제한하다",
-        "감옥 휴식",
-        "NSFW",
-        "텍스트만",
-        "중국어가 더 낫다"
-      ],
+      "tags": ["제한 해제", "무검열", "NSFW", "텍스트만", "중국어가 더 낫다"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -267,27 +204,25 @@
     },
     {
       "id": "mradermacher/MiniCPM5-1B-Uncensored-GGUF:Q4_K_M",
-      "name": "MiniCPM5 1B（더 나은•감옥 휴식）",
+      "name": "MiniCPM5 1B（더 나은•무검열）",
       "company": "mradermacher",
       "parameterSize": "1B",
       "intelligenceLevel": 2,
       "totalSize": "656MB",
       "recommended": true,
-      "description": "MiniCPM5 1B는 탈옥 버전을 검토하는 데 사용됩니다. 매우 작으며 텍스트 분석만 지원합니다.",
+      "description": "MiniCPM5 1B 무검열 버전으로 크기가 매우 작으며 텍스트 분석만 지원합니다.",
       "source": "huggingface",
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
       "tags": [
-        "제한하다",
-        "감옥 휴식",
+        "제한 해제",
+        "무검열",
         "NSFW",
         "텍스트만",
         "경량",
@@ -301,7 +236,7 @@
     },
     {
       "id": "zensignGG/MiniCPM5-1B-Claude-Opus-Fable5-V2-Thinking-heretic-GGUF:Q4KM",
-      "name": "MiniCPM5 1B（더 나은•감옥 휴식）",
+      "name": "MiniCPM5 1B（더 나은•무검열）",
       "company": "zensignGG",
       "parameterSize": "1B",
       "intelligenceLevel": 2,
@@ -312,21 +247,12 @@
       "quantization": "Q4KM",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
-      "tags": [
-        "제한하다",
-        "감옥 휴식",
-        "NSFW",
-        "텍스트만",
-        "경량",
-        "CPU 작동 지원"
-      ],
+      "tags": ["제한 해제", "무검열", "NSFW", "텍스트만", "경량", "CPU 작동 지원"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -348,21 +274,12 @@
       "quantization": "Q4_K_S",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": [
-        "다중 모드",
-        "빠른",
-        "오디오",
-        "영어가 더 좋아"
-      ],
+      "tags": ["다중 모드", "빠르다", "오디오", "영어가 더 좋아"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 3072
@@ -375,34 +292,23 @@
       "modelSize": "694MB",
       "mmprojSize": "858MB",
       "dsparkSize": "418MB",
-      "name": "MiniCPM-V 4.7 1B（그림을 읽는 소형 강철 대포•감옥 휴식）",
+      "name": "MiniCPM-V 4.7 1B（소형 고성능 비전•무검열）",
       "company": "dealignai",
       "parameterSize": "1B",
       "intelligenceLevel": 2,
       "totalSize": "1.52GB",
       "recommended": true,
-      "description": "멀티 모달 맵 인식 및 검토 버전,텍스트 및 이미지 분석을 지원하며 추론을 가속화하기 위해 디스파크 초안 모델을 다운로드 할 수 있습니다.",
+      "description": "MiniCPM-V 4.7 1B 멀티모달 비전 무검열 버전으로 텍스트 및 이미지 분석을 지원하며, DSpark 드래프트 모델로 추론을 가속할 수 있습니다.",
       "source": "huggingface",
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 262144,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": [
-        "제한하다",
-        "감옥 휴식",
-        "NSFW",
-        "다중 모드",
-        "OCR",
-        "DSpark",
-        "중국어가 더 낫다"
-      ],
+      "tags": ["제한 해제", "무검열", "NSFW", "다중 모드", "OCR", "DSpark", "중국어가 더 낫다"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -415,34 +321,23 @@
       "modelSize": "694MB",
       "mmprojSize": "858MB",
       "dsparkSize": "418MB",
-      "name": "MiniCPM-V 4.7 1B（그림을 읽는 소형 강철 대포•감옥 휴식）",
+      "name": "MiniCPM-V 4.7 1B（소형 고성능 비전•무검열）",
       "company": "dealignai",
       "parameterSize": "1B",
       "intelligenceLevel": 2,
       "totalSize": "1.52GB",
       "recommended": true,
-      "description": "멀티 모달 맵 인식 및 검토 버전,텍스트 및 이미지 분석을 지원하며 추론을 가속화하기 위해 디스파크 초안 모델을 다운로드 할 수 있습니다.",
+      "description": "MiniCPM-V 4.7 1B 멀티모달 비전 무검열 버전으로 텍스트 및 이미지 분석을 지원하며, DSpark 드래프트 모델로 추론을 가속할 수 있습니다.",
       "source": "modelscope",
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 262144,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": [
-        "제한하다",
-        "감옥 휴식",
-        "NSFW",
-        "다중 모드",
-        "OCR",
-        "DSpark",
-        "중국어가 더 낫다"
-      ],
+      "tags": ["제한 해제", "무검열", "NSFW", "다중 모드", "OCR", "DSpark", "중국어가 더 낫다"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -464,21 +359,12 @@
       "quantization": "UD-Q4_K_XL",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": [
-        "다중 모드",
-        "빠른",
-        "오디오",
-        "영어가 더 좋아"
-      ],
+      "tags": ["다중 모드", "빠르다", "오디오", "영어가 더 좋아"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 3072
@@ -486,7 +372,7 @@
     },
     {
       "id": "mudler/gemma-4-26B-A4B-it-heretic-APEX-GGUF",
-      "name": "Gemma 4 26B-it（전능자）",
+      "name": "Gemma 4 26B-it（올라운드）",
       "company": "Mudler",
       "parameterSize": "26B",
       "intelligenceLevel": 4,
@@ -500,21 +386,12 @@
       "quantization": "I-Mini",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "감옥 휴식",
-        "NSFW",
-        "감옥 휴식",
-        "영어가 더 좋아"
-      ],
+      "tags": ["무검열", "NSFW", "무검열", "영어가 더 좋아"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 3072
@@ -522,7 +399,7 @@
     },
     {
       "id": "unsloth/gemma-4-E2B-it-qat-GGUF:UD-Q4_K_XL",
-      "name": "Gemma 4 E2B-it QAT（올마이티 - 주력）",
+      "name": "Gemma 4 E2B-it QAT（올라운드 주력）",
       "company": "unsloth",
       "parameterSize": "2B",
       "intelligenceLevel": 2,
@@ -536,11 +413,7 @@
       "quantization": "UD-Q4_K_XL",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
@@ -577,11 +450,7 @@
       "quantization": "UD-Q4_K_XL",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
@@ -601,7 +470,7 @@
     },
     {
       "id": "OS-Software/Ternary-Bonsai-2-27B-Uncensored-Heretic-GGUF:PQ2_0",
-      "name": "Bonsai 2 ternary 27B（2비트•감옥 휴식）",
+      "name": "Bonsai 2 ternary 27B（2비트•무검열）",
       "company": "OS-Software",
       "parameterSize": "27B",
       "intelligenceLevel": 3,
@@ -615,22 +484,12 @@
       "quantization": "PQ2_0",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "medium"
       },
-      "tags": [
-        "2비트",
-        "감옥 휴식",
-        "감옥 휴식",
-        "NSFW",
-        "다중 모드",
-        "비디오 메모리 부족"
-      ],
+      "tags": ["2비트", "무검열", "무검열", "NSFW", "다중 모드", "비디오 메모리 부족"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -638,7 +497,7 @@
     },
     {
       "id": "OS-Software/Ternary-Bonsai-2-27B-Uncensored-Heretic-GGUF:PTQ1_0",
-      "name": "Bonsai 2 ternary 27B（슈퍼 압축•감옥 휴식）",
+      "name": "Bonsai 2 ternary 27B（슈퍼 압축•무검열）",
       "company": "OS-Software",
       "parameterSize": "27B",
       "intelligenceLevel": 3,
@@ -652,22 +511,12 @@
       "quantization": "PTQ1_0",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "medium"
       },
-      "tags": [
-        "1비트",
-        "감옥 휴식",
-        "감옥 휴식",
-        "NSFW",
-        "다중 모드",
-        "비디오 메모리 부족"
-      ],
+      "tags": ["1비트", "무검열", "무검열", "NSFW", "다중 모드", "비디오 메모리 부족"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -689,19 +538,12 @@
       "quantization": "PQ2_0",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "medium"
       },
-      "tags": [
-        "2비트",
-        "다중 모드",
-        "비디오 메모리 부족"
-      ],
+      "tags": ["2비트", "다중 모드", "비디오 메모리 부족"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -709,7 +551,7 @@
     },
     {
       "id": "prism-ml/Ternary-Bonsai-2-27B-gguf:PTQ1_0",
-      "name": "Bonsai 2 ternary 27B（1비트 압���•높은 지능）",
+      "name": "Bonsai 2 ternary 27B（1비트 압축•높은 지능）",
       "company": "prism-ml",
       "parameterSize": "27B",
       "intelligenceLevel": 3,
@@ -723,19 +565,12 @@
       "quantization": "PTQ1_0",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "medium"
       },
-      "tags": [
-        "1비트",
-        "다중 모드",
-        "비디오 메모리 부족"
-      ],
+      "tags": ["1비트", "다중 모드", "비디오 메모리 부족"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -757,20 +592,12 @@
       "quantization": "UD-Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "slow",
         "quality": "very_high"
       },
-      "tags": [
-        "다중 모드",
-        "큰 매개변수",
-        "높은 정밀도",
-        "가장 강한"
-      ],
+      "tags": ["다중 모드", "큰 매개변수", "높은 정밀도", "가장 강한"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -778,7 +605,7 @@
     },
     {
       "id": "HauhauCS/Qwen3.8-27B-Uncensored-HauhauCS-Aggressive-MTP-GGUF:Q4_K_P",
-      "name": "Qwen 3.8 27B（감옥 휴식）",
+      "name": "Qwen 3.8 27B（무검열）",
       "company": "HauhauCS",
       "parameterSize": "27B",
       "intelligenceLevel": 4,
@@ -787,27 +614,17 @@
       "mmprojSize": "888MB",
       "totalSize": "17.56GB",
       "recommended": true,
-      "description": "Qwen3.8-27B aggressive de-review version, P-series re-quantization retains higher precision in key tensors, jailbreakable and supports image analysis.",
+      "description": "Qwen3.8-27B 강력 무검열 버전으로, P 시리즈 재양자화가 핵심 텐서의 높은 정밀도를 유지하며 제한 해제 및 이미지 분석을 지원합니다.",
       "source": "huggingface",
       "quantization": "Q4_K_P",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "slow",
         "quality": "very_high"
       },
-      "tags": [
-        "감옥 휴식",
-        "감옥 휴식",
-        "NSFW",
-        "다중 모드",
-        "큰 매개변수",
-        "MTP"
-      ],
+      "tags": ["무검열", "무검열", "NSFW", "다중 모드", "큰 매개변수", "MTP"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -829,19 +646,12 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "다중 모드",
-        "이미지 인식",
-        "영어가 더 좋아"
-      ],
+      "tags": ["다중 모드", "이미지 인식", "영어가 더 좋아"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -863,19 +673,12 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "다중 모드",
-        "이미지 인식",
-        "영어가 더 좋아"
-      ],
+      "tags": ["다중 모드", "이미지 인식", "영어가 더 좋아"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -895,19 +698,12 @@
       "isEmbedding": true,
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "임베딩",
-        "높은 정밀도",
-        "텍스트 삽입",
-        "4096차원"
-      ],
+      "tags": ["임베딩", "높은 정밀도", "텍스트 삽입", "4096차원"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 512
@@ -927,19 +723,12 @@
       "isEmbedding": true,
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "임베딩",
-        "높은 정밀도",
-        "텍스트 삽입",
-        "4096차원"
-      ],
+      "tags": ["임베딩", "높은 정밀도", "텍스트 삽입", "4096차원"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 512

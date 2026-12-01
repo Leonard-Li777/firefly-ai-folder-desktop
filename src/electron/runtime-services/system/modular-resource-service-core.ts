@@ -1598,6 +1598,11 @@ export class ModularResourceService implements IModularResourceService {
       rootPublicKey?: string
       preferredEngineId?: string
       autoActivateModuleIds?: string[]
+      onProgress?: (event: {
+        stage: 'verifying' | 'extracting' | 'committing' | 'completed'
+        fileName: string
+        percentage: number
+      }) => void
     }
   ): Promise<BuiltinModuleView> {
     this.ensureDefaultSeeds()

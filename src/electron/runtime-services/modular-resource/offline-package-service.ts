@@ -951,8 +951,24 @@ export class OfflinePackageService {
       rootPublicKey?: string
       preferredEngineId?: string
       autoActivateModuleIds?: string[]
+      onProgress?: (event: {
+        stage: 'verifying' | 'extracting' | 'committing' | 'completed'
+        fileName: string
+        percentage: number
+      }) => void
     }
   ): Promise<BuiltinModuleView> {
+    const fileName = path.basename(archivePath)
+    const emitProgress = (
+      stage: 'verifying' | 'extracting' | 'committing' | 'completed',
+      percentage: number
+    ) => {
+      try {
+        options?.onProgress?.({ stage, fileName, percentage })
+      } catch {}
+    }
+
+    emitProgress('verifying', 15)
     const bundleManifestBuf = await readSmallEntry('bundle.manifest.json')
     if (!bundleManifestBuf) {
       throw new Error('离线总包损坏：缺少 bundle.manifest.json')
@@ -1042,9 +1058,11 @@ export class OfflinePackageService {
       await mkdirp(stagingDir)
 
       // 阶段 2：流式解压至临时暂存目录
+      emitProgress('extracting', 40)
       await this.extractArchiveStreamingToStaging(archivePath, stagingDir)
 
       // 阶段 3 & 4：全包暂存校验 -> 原子切换与清单写入 -> 数据库单事务提交（任一步失败全批逆序回滚）
+      emitProgress('committing', 75)
       const db = service.getDb()
       const dao = service.getDao()
       let autoActivatedSlotModuleId: string | null = null
@@ -1176,6 +1194,7 @@ export class OfflinePackageService {
       }
 
       const returnModuleId = primaryBaseEngineId ?? verifiedModules[0].meta.moduleId
+      emitProgress('completed', 100)
       logger.info(
         LogCategory.SYSTEM,
         `[OfflinePackage] 离线总包导入成功 (共 ${verifiedModules.length} 个模块, 主返回=${returnModuleId})`
@@ -1206,16 +1225,33 @@ export class OfflinePackageService {
       rootPublicKey?: string
       preferredEngineId?: string
       autoActivateModuleIds?: string[]
+      onProgress?: (event: {
+        stage: 'verifying' | 'extracting' | 'committing' | 'completed'
+        fileName: string
+        percentage: number
+      }) => void
     }
   ): Promise<BuiltinModuleView> {
     if (!fs.existsSync(archivePath)) {
       throw new Error(`离线插件包文件不存在: ${archivePath}`)
     }
 
+    const fileName = path.basename(archivePath)
+    const emitProgress = (
+      stage: 'verifying' | 'extracting' | 'committing' | 'completed',
+      percentage: number
+    ) => {
+      try {
+        options?.onProgress?.({ stage, fileName, percentage })
+      } catch {}
+    }
+
     // 阶段 0：离线导入互斥，掐断后台在途下载网络流
     try {
       fileDownloadService.abortAll()
     } catch {}
+
+    emitProgress('verifying', 15)
 
     const inspected = await this.inspectArchiveMetadata(archivePath)
     if (inspected.isFullBundle) {
@@ -1280,6 +1316,7 @@ export class OfflinePackageService {
       fs.mkdirSync(stagingDir, { recursive: true })
 
       // 阶段 3：两层防逃逸解压与 2GB 限制
+      emitProgress('extracting', 40)
       const entries = Object.keys(zip.files)
       for (const entryName of entries) {
         const entry = zip.files[entryName]
@@ -1307,6 +1344,7 @@ export class OfflinePackageService {
       }
 
       // 阶段 4, 5 & 6：暂存校验 -> 原子切换与清单写入 -> 数据库单事务持久化（任一步失败逆序回滚）
+      emitProgress('committing', 75)
       const db = service.getDb()
       const dao = service.getDao()
       let autoActivatedSlotModuleId: string | null = null
@@ -1402,6 +1440,7 @@ export class OfflinePackageService {
         await omniService?.reloadVisualAssets?.().catch(() => {})
       }
 
+      emitProgress('completed', 100)
       logger.info(LogCategory.SYSTEM, `[OfflinePackage] 离线插件包导入成功: ${moduleId}`)
       return service.getModule(moduleId)!
     } finally {

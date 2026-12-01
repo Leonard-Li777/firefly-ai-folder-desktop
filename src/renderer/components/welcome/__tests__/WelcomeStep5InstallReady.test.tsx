@@ -52,7 +52,8 @@ describe('WelcomeStep5InstallReady (欢迎向导第五步：安装与就绪)', (
         state: 'active'
       }),
       list: vi.fn().mockResolvedValue([]),
-      onProgress: vi.fn(() => () => undefined)
+      onProgress: vi.fn(() => () => undefined),
+      onOfflineImportProgress: vi.fn(() => () => undefined)
     }
     Object.assign(window, {
       electronAPI: {
@@ -391,6 +392,115 @@ describe('WelcomeStep5InstallReady (欢迎向导第五步：安装与就绪)', (
       resolveSmoke({ success: true })
     })
     await waitReady()
+  })
+
+  it('离线导入完整状态演进：待选包 -> 等待系统框选文件 -> 校验/解压/写入 -> 启动自检 -> 翠绿完成态', async () => {
+    let offlineProgressCallback: any
+    api.onOfflineImportProgress = vi.fn((cb: any) => {
+      offlineProgressCallback = cb
+      return () => undefined
+    })
+
+    let resolveImport: any
+    api.importOfflinePackage = vi.fn().mockImplementation(
+      () =>
+        new Promise(resolve => {
+          resolveImport = resolve
+        })
+    )
+
+    let resolveSmoke: any
+    api.smokeTest = vi.fn().mockImplementation(
+      () =>
+        new Promise(resolve => {
+          resolveSmoke = resolve
+        })
+    )
+
+    setup({ selection: { ...onlineSelection, installMethod: 'offline' } })
+
+    // 1. 导入前（待选包态）：顶部标题与引导文案明确是准备选包
+    expect(screen.getByText('准备导入离线安装包')).toBeDefined()
+    expect(screen.getByText('请挑选离线安装包')).toBeDefined()
+    expect(screen.queryByTestId('welcome-step5-progress-card')).toBeNull()
+
+    // 2. 点击「选择离线安装包」后、用户尚未在系统文件框确认前：进入 picking_package，绝不提前展示导入进度
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('welcome-step5-select-package-btn'))
+    })
+    expect(screen.getByText('等待选择离线安装包')).toBeDefined()
+    expect(screen.getByTestId('welcome-step5-picking-hint')).toBeDefined()
+    expect(
+      (screen.getByTestId('welcome-step5-select-package-btn') as HTMLButtonElement).disabled
+    ).toBe(true)
+    expect(screen.queryByTestId('welcome-step5-progress-card')).toBeNull()
+    expect(screen.queryByText('正在校验并导入离线安装包，请稍候...')).toBeNull()
+
+    // 3. 用户选中文件后主进程推送 verifying -> 切到导入中进度态，展示文件名、徽章、步骤条与导入提示
+    await act(async () => {
+      offlineProgressCallback?.({
+        stage: 'verifying',
+        fileName: 'firefly-offline-bundle.ffbundle',
+        percentage: 15
+      })
+    })
+    expect(screen.getByText('正在导入离线安装包')).toBeDefined()
+    expect(screen.getByTestId('welcome-step5-progress-card')).toBeDefined()
+    expect(screen.getByTestId('welcome-step5-offline-filename').textContent).toContain(
+      'firefly-offline-bundle.ffbundle'
+    )
+    expect(screen.getByTestId('welcome-step5-stage-badge').textContent).toBe('验签中')
+    expect(screen.getByTestId('welcome-step5-offline-stages')).toBeDefined()
+    expect(screen.getByTestId('welcome-step5-importing-hint')).toBeDefined()
+    expect(screen.getByText('正在校验离线安装包签名与完整性，请稍候...')).toBeDefined()
+
+    // 4. 推进至 extracting 与 committing
+    await act(async () => {
+      offlineProgressCallback?.({
+        stage: 'extracting',
+        fileName: 'firefly-offline-bundle.ffbundle',
+        percentage: 40
+      })
+    })
+    expect(screen.getByTestId('welcome-step5-stage-badge').textContent).toBe('解压中')
+    expect(screen.getByText('签名校验通过，正在安全解压离线安装包...')).toBeDefined()
+
+    await act(async () => {
+      offlineProgressCallback?.({
+        stage: 'committing',
+        fileName: 'firefly-offline-bundle.ffbundle',
+        percentage: 75
+      })
+    })
+    expect(screen.getByTestId('welcome-step5-stage-badge').textContent).toBe('写入中')
+
+    // 5. 导入完成进入首次启动自检：文案明确为「离线安装包已全部导入完成！」而非「已下载完成」
+    await act(async () => {
+      resolveImport({
+        id: 'engine_gemma_unified',
+        capability_slot: 'base_embedding',
+        state: 'active'
+      })
+    })
+    await waitFor(() => {
+      expect(screen.getByText('离线安装包已导入完成，正在进行首次启动检验...')).toBeDefined()
+    })
+    expect(screen.getByTestId('welcome-step5-smoke-testing-hint').textContent).toContain(
+      '离线安装包已全部导入完成！'
+    )
+    expect(screen.getByTestId('welcome-step5-stage-badge').textContent).toBe('自检中')
+
+    // 6. 自检通过进入就绪态：顶部标题切换为「离线安装已完成」，展示翠绿完成横幅
+    await act(async () => {
+      resolveSmoke({ success: true })
+    })
+    await waitReady()
+    expect(screen.getByText('离线安装已完成')).toBeDefined()
+    expect(screen.getByTestId('welcome-step5-stage-badge').textContent).toBe('已完成')
+    expect(screen.getByTestId('welcome-step5-ready-banner').textContent).toContain(
+      '离线安装包导入成功，所有核心组件已就绪'
+    )
+    expect((screen.getByTestId('welcome-enter-app-btn') as HTMLButtonElement).disabled).toBe(false)
   })
 
   it('明暗自适应：不得写死亮色色值', async () => {

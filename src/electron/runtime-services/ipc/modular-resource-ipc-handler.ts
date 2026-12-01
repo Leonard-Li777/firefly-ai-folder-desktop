@@ -55,6 +55,23 @@ export function broadcastModularResourceProgress(event: ModuleDownloadProgressEv
   }
 }
 
+export function broadcastOfflineImportProgress(event: {
+  stage: 'verifying' | 'extracting' | 'committing' | 'completed'
+  fileName: string
+  percentage: number
+}): void {
+  try {
+    const windows = BrowserWindow.getAllWindows()
+    for (const win of windows) {
+      if (!win.isDestroyed()) {
+        win.webContents.send('modular-resource:offline-import-progress', event)
+      }
+    }
+  } catch (err) {
+    logger.warn(LogCategory.MAIN, '[ModularResourceIPC] 广播离线包导入进度失败:', err)
+  }
+}
+
 export function registerModularResourceIpcHandlers(
   service: IModularResourceService = modularResourceService
 ): void {
@@ -348,11 +365,17 @@ export function registerModularResourceIpcHandlers(
           if (res.canceled || !res.filePaths || res.filePaths.length === 0) return null
           src = res.filePaths[0]
         }
+        broadcastOfflineImportProgress({
+          stage: 'verifying',
+          fileName: path.basename(src),
+          percentage: 15
+        })
         return await service.importOfflinePackage(src, {
           preferredEngineId: payload?.preferredEngineId,
           autoActivateModuleIds: Array.isArray(payload?.autoActivateModuleIds)
             ? payload.autoActivateModuleIds
-            : undefined
+            : undefined,
+          onProgress: broadcastOfflineImportProgress
         })
       } catch (err: any) {
         logger.error(LogCategory.MAIN, '[ModularResourceIPC] import-offline-package 失败:', err)

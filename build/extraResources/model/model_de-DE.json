@@ -5,28 +5,26 @@
   "models": [
     {
       "id": "Vortecks/LFM3-1.7B-Heretic-Abliterated-GGUF:Q4_K_M",
-      "name": "LFM3 1.7B（Begrenzen•Leicht）",
+      "name": "LFM3 1.7B（Uneingeschränkt•Leicht）",
       "company": "Vortecks",
       "parameterSize": "1.7B",
       "intelligenceLevel": 2,
       "modelSize": "1.02GB",
       "totalSize": "1.02GB",
       "recommended": true,
-      "description": "Es ist nicht genügend Videospeicher vorhanden, und wenn Sie Dateien richtig klassifizieren möchten, müssen Sie mich auswählen, um die Version einzuschränken (Abliteriert).",
+      "description": "Wenig VRAM, aber dennoch präzise Dateiklassifizierung gewünscht? Wählen Sie diese uneingeschränkte Version (Abliterated).",
       "source": "huggingface",
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
       "tags": [
-        "Begrenzen",
-        "Gefängnisausbruch",
+        "Uneingeschränkt",
+        "Unzensiert",
         "NSFW",
         "Nur Text",
         "Leicht",
@@ -39,7 +37,7 @@
     },
     {
       "id": "alexwkleung/LFM3-1.7B-Ablated-GGUF:Q4_K_M",
-      "name": "LFM3 1.7B（Gefängnisausbruch•Leicht）",
+      "name": "LFM3 1.7B（Unzensiert•Leicht）",
       "company": "alexwkleung",
       "parameterSize": "1.7B",
       "intelligenceLevel": 2,
@@ -51,16 +49,14 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
       "tags": [
-        "Begrenzen",
-        "Gefängnisausbruch",
+        "Uneingeschränkt",
+        "Unzensiert",
         "NSFW",
         "Nur Text",
         "Leicht",
@@ -85,19 +81,12 @@
       "quantization": "Q4_1",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
-      "tags": [
-        "Leicht",
-        "Unterstützt den CPU-Betrieb",
-        "Blitzschnell",
-        "Nur Text"
-      ],
+      "tags": ["Leicht", "Unterstützt den CPU-Betrieb", "Blitzschnell", "Nur Text"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -117,19 +106,12 @@
       "quantization": "Q4_1",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
-      "tags": [
-        "Leicht",
-        "Unterstützt den CPU-Betrieb",
-        "Blitzschnell",
-        "Nur Text"
-      ],
+      "tags": ["Leicht", "Unterstützt den CPU-Betrieb", "Blitzschnell", "Nur Text"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -151,20 +133,12 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "very_fast",
         "quality": "high"
       },
-      "tags": [
-        "Leicht",
-        "Multimodal",
-        "Gefängnisausbruch",
-        "Hohe Kostenleistung"
-      ],
+      "tags": ["Leicht", "Multimodal", "Unzensiert", "Hohe Kostenleistung"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -183,19 +157,12 @@
       "quantization": "Q4_K_XL",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
-      "tags": [
-        "Leicht",
-        "Unterstützt den CPU-Betrieb",
-        "Blitzschnell",
-        "Nur Text"
-      ],
+      "tags": ["Leicht", "Unterstützt den CPU-Betrieb", "Blitzschnell", "Nur Text"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -214,9 +181,7 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "very_fast",
         "quality": "high"
@@ -235,31 +200,23 @@
     },
     {
       "id": "Abiray/MiniCPM5-2B-heretic-abliterated-GGUF:Q4_K_M",
-      "name": "MiniCPM5 2B（Hohe Qualität•Gefängnisausbruch）",
+      "name": "MiniCPM5 2B（Hohe Qualität•Unzensiert）",
       "company": "Abiray",
       "parameterSize": "2B",
       "intelligenceLevel": 3,
       "totalSize": "1.45GB",
       "recommended": true,
-      "description": "Es ist nicht genügend Videospeicher vorhanden, und wenn Sie Dateien richtig klassifizieren möchten, müssen Sie mich auswählen, um die Version einzuschränken (Abliteriert).",
+      "description": "Wenig VRAM, aber dennoch präzise Dateiklassifizierung gewünscht? Wählen Sie diese uneingeschränkte Version (Abliterated).",
       "source": "huggingface",
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "very_fast",
         "quality": "high"
       },
-      "tags": [
-        "Begrenzen",
-        "Gefängnisausbruch",
-        "NSFW",
-        "Nur Text",
-        "Chinesisch ist besser"
-      ],
+      "tags": ["Uneingeschränkt", "Unzensiert", "NSFW", "Nur Text", "Chinesisch ist besser"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -267,27 +224,25 @@
     },
     {
       "id": "mradermacher/MiniCPM5-1B-Uncensored-GGUF:Q4_K_M",
-      "name": "MiniCPM5 1B（Besser•Gefängnisausbruch）",
+      "name": "MiniCPM5 1B（Besser•Unzensiert）",
       "company": "mradermacher",
       "parameterSize": "1B",
       "intelligenceLevel": 2,
       "totalSize": "656MB",
       "recommended": true,
-      "description": "MiniCPM5 1B wird verwendet, um die Version mit Jailbreak zu überprüfen. Es ist sehr klein und unterstützt nur die Textanalyse.",
+      "description": "Unzensierte Version von MiniCPM5 1B — extrem kompakt, nur für Textanalyse.",
       "source": "huggingface",
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
       "tags": [
-        "Begrenzen",
-        "Gefängnisausbruch",
+        "Uneingeschränkt",
+        "Unzensiert",
         "NSFW",
         "Nur Text",
         "Leicht",
@@ -301,7 +256,7 @@
     },
     {
       "id": "zensignGG/MiniCPM5-1B-Claude-Opus-Fable5-V2-Thinking-heretic-GGUF:Q4KM",
-      "name": "MiniCPM5 1B（Besser•Gefängnisausbruch）",
+      "name": "MiniCPM5 1B（Besser•Unzensiert）",
       "company": "zensignGG",
       "parameterSize": "1B",
       "intelligenceLevel": 2,
@@ -312,16 +267,14 @@
       "quantization": "Q4KM",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
       "tags": [
-        "Begrenzen",
-        "Gefängnisausbruch",
+        "Uneingeschränkt",
+        "Unzensiert",
         "NSFW",
         "Nur Text",
         "Leicht",
@@ -348,21 +301,12 @@
       "quantization": "Q4_K_S",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": [
-        "Multimodal",
-        "Schnell",
-        "Audio",
-        "Englisch ist besser"
-      ],
+      "tags": ["Multimodal", "rasch", "Audio", "Englisch ist besser"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 3072
@@ -375,28 +319,25 @@
       "modelSize": "694MB",
       "mmprojSize": "858MB",
       "dsparkSize": "418MB",
-      "name": "MiniCPM-V 4.7 1B（Bildlesbare kleine Stahlkanone•Gefängnisausbruch）",
+      "name": "MiniCPM-V 4.7 1B（Kompaktes Vision-Kraftpaket•Unzensiert）",
       "company": "dealignai",
       "parameterSize": "1B",
       "intelligenceLevel": 2,
       "totalSize": "1.52GB",
       "recommended": true,
-      "description": "MiniCPM-V 4.7 1B multimodale Kartenerkennungs- und Überprüfungsversion, unterstützt Text- und Bildanalyse und kann das DSpark-Entwurfsmodell herunterladen, um das Denken zu beschleunigen.",
+      "description": "Unzensierte multimodale Vision-Version von MiniCPM-V 4.7 1B: unterstützt Text- und Bildanalyse sowie das DSpark-Entwurfsmodell zur Inferenzbeschleunigung.",
       "source": "huggingface",
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 262144,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
       "tags": [
-        "Begrenzen",
-        "Gefängnisausbruch",
+        "Uneingeschränkt",
+        "Unzensiert",
         "NSFW",
         "Multimodal",
         "OCR",
@@ -415,28 +356,25 @@
       "modelSize": "694MB",
       "mmprojSize": "858MB",
       "dsparkSize": "418MB",
-      "name": "MiniCPM-V 4.7 1B（Bildlesbare kleine Stahlkanone•Gefängnisausbruch）",
+      "name": "MiniCPM-V 4.7 1B（Kompaktes Vision-Kraftpaket•Unzensiert）",
       "company": "dealignai",
       "parameterSize": "1B",
       "intelligenceLevel": 2,
       "totalSize": "1.52GB",
       "recommended": true,
-      "description": "MiniCPM-V 4.7 1B multimodale Kartenerkennungs- und Überprüfungsversion, unterstützt Text- und Bildanalyse und kann das DSpark-Entwurfsmodell herunterladen, um das Denken zu beschleunigen.",
+      "description": "Unzensierte multimodale Vision-Version von MiniCPM-V 4.7 1B: unterstützt Text- und Bildanalyse sowie das DSpark-Entwurfsmodell zur Inferenzbeschleunigung.",
       "source": "modelscope",
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 262144,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
       "tags": [
-        "Begrenzen",
-        "Gefängnisausbruch",
+        "Uneingeschränkt",
+        "Unzensiert",
         "NSFW",
         "Multimodal",
         "OCR",
@@ -464,21 +402,12 @@
       "quantization": "UD-Q4_K_XL",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": [
-        "Multimodal",
-        "Schnell",
-        "Audio",
-        "Englisch ist besser"
-      ],
+      "tags": ["Multimodal", "rasch", "Audio", "Englisch ist besser"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 3072
@@ -486,7 +415,7 @@
     },
     {
       "id": "mudler/gemma-4-26B-A4B-it-heretic-APEX-GGUF",
-      "name": "Gemma 4 26B-it（Allmächtig）",
+      "name": "Gemma 4 26B-it（Allround）",
       "company": "Mudler",
       "parameterSize": "26B",
       "intelligenceLevel": 4,
@@ -500,21 +429,12 @@
       "quantization": "I-Mini",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "Gefängnisausbruch",
-        "NSFW",
-        "Gefängnisausbruch",
-        "Englisch ist besser"
-      ],
+      "tags": ["Unzensiert", "NSFW", "Unzensiert", "Englisch ist besser"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 3072
@@ -522,7 +442,7 @@
     },
     {
       "id": "unsloth/gemma-4-E2B-it-qat-GGUF:UD-Q4_K_XL",
-      "name": "Gemma 4 E2B-it QAT（Allmächtig – Hauptkraft）",
+      "name": "Gemma 4 E2B-it QAT（Allround-Flaggschiff）",
       "company": "unsloth",
       "parameterSize": "2B",
       "intelligenceLevel": 2,
@@ -536,11 +456,7 @@
       "quantization": "UD-Q4_K_XL",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
@@ -577,11 +493,7 @@
       "quantization": "UD-Q4_K_XL",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
@@ -601,7 +513,7 @@
     },
     {
       "id": "OS-Software/Ternary-Bonsai-2-27B-Uncensored-Heretic-GGUF:PQ2_0",
-      "name": "Bonsai 2 ternary 27B（2-Bit•Gefängnisausbruch）",
+      "name": "Bonsai 2 ternary 27B（2-Bit•Unzensiert）",
       "company": "OS-Software",
       "parameterSize": "27B",
       "intelligenceLevel": 3,
@@ -615,22 +527,12 @@
       "quantization": "PQ2_0",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "medium"
       },
-      "tags": [
-        "2-Bit",
-        "Gefängnisausbruch",
-        "Gefängnisausbruch",
-        "NSFW",
-        "Multimodal",
-        "Wenig Videospeicher"
-      ],
+      "tags": ["2-Bit", "Unzensiert", "Unzensiert", "NSFW", "Multimodal", "Wenig Videospeicher"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -638,7 +540,7 @@
     },
     {
       "id": "OS-Software/Ternary-Bonsai-2-27B-Uncensored-Heretic-GGUF:PTQ1_0",
-      "name": "Bonsai 2 ternary 27B（Super Kompression•Gefängnisausbruch）",
+      "name": "Bonsai 2 ternary 27B（Super Kompression•Unzensiert）",
       "company": "OS-Software",
       "parameterSize": "27B",
       "intelligenceLevel": 3,
@@ -652,22 +554,12 @@
       "quantization": "PTQ1_0",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "medium"
       },
-      "tags": [
-        "1 Bit",
-        "Gefängnisausbruch",
-        "Gefängnisausbruch",
-        "NSFW",
-        "Multimodal",
-        "Wenig Videospeicher"
-      ],
+      "tags": ["1 Bit", "Unzensiert", "Unzensiert", "NSFW", "Multimodal", "Wenig Videospeicher"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -689,19 +581,12 @@
       "quantization": "PQ2_0",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "medium"
       },
-      "tags": [
-        "2-Bit",
-        "Multimodal",
-        "Wenig Videospeicher"
-      ],
+      "tags": ["2-Bit", "Multimodal", "Wenig Videospeicher"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -723,19 +608,12 @@
       "quantization": "PTQ1_0",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "medium"
       },
-      "tags": [
-        "1 Bit",
-        "Multimodal",
-        "Wenig Videospeicher"
-      ],
+      "tags": ["1 Bit", "Multimodal", "Wenig Videospeicher"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -757,20 +635,12 @@
       "quantization": "UD-Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "slow",
         "quality": "very_high"
       },
-      "tags": [
-        "Multimodal",
-        "Große Parameter",
-        "Hohe Präzision",
-        "Am stärksten"
-      ],
+      "tags": ["Multimodal", "Große Parameter", "Hohe Präzision", "Am stärksten"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -778,7 +648,7 @@
     },
     {
       "id": "HauhauCS/Qwen3.8-27B-Uncensored-HauhauCS-Aggressive-MTP-GGUF:Q4_K_P",
-      "name": "Qwen 3.8 27B（Gefängnisausbruch）",
+      "name": "Qwen 3.8 27B（Unzensiert）",
       "company": "HauhauCS",
       "parameterSize": "27B",
       "intelligenceLevel": 4,
@@ -792,22 +662,12 @@
       "quantization": "Q4_K_P",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "slow",
         "quality": "very_high"
       },
-      "tags": [
-        "Gefängnisausbruch",
-        "Gefängnisausbruch",
-        "NSFW",
-        "Multimodal",
-        "Große Parameter",
-        "MTP"
-      ],
+      "tags": ["Unzensiert", "Unzensiert", "NSFW", "Multimodal", "Große Parameter", "MTP"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -829,19 +689,12 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "Multimodal",
-        "Bilderkennung",
-        "Englisch ist besser"
-      ],
+      "tags": ["Multimodal", "Bilderkennung", "Englisch ist besser"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -863,19 +716,12 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "Multimodal",
-        "Bilderkennung",
-        "Englisch ist besser"
-      ],
+      "tags": ["Multimodal", "Bilderkennung", "Englisch ist besser"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -895,19 +741,12 @@
       "isEmbedding": true,
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "Embeddings",
-        "Hohe Präzision",
-        "Texteinbettung",
-        "4096 Abmessungen"
-      ],
+      "tags": ["Embeddings", "Hohe Präzision", "Texteinbettung", "4096 Abmessungen"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 512
@@ -927,19 +766,12 @@
       "isEmbedding": true,
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "Embeddings",
-        "Hohe Präzision",
-        "Texteinbettung",
-        "4096 Abmessungen"
-      ],
+      "tags": ["Embeddings", "Hohe Präzision", "Texteinbettung", "4096 Abmessungen"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 512
