@@ -508,12 +508,28 @@ export class StartupReconciler {
     }
 
     // ------------------------------------------------------------------
-    // 阶段 1C: 异步孤儿 staging 目录清理
+    // 阶段 1C: 异步孤儿 staging 目录清理（仅清理本次进程启动前的历史残留，避免误删刚启动时正在进行的导入/安装暂存区）
     // ------------------------------------------------------------------
     const stagingDir = path.join(pluginsRootDir, '_staging')
     if (await existsAsync(stagingDir)) {
+      const processStartMs = Date.now() - Math.floor(process.uptime() * 1000)
       try {
-        await fsp.rm(stagingDir, { recursive: true, force: true })
+        const entries = await fsp.readdir(stagingDir)
+        for (const entry of entries) {
+          const entryPath = path.join(stagingDir, entry)
+          try {
+            const st = await fsp.stat(entryPath)
+            if (st.mtimeMs < processStartMs) {
+              await fsp.rm(entryPath, { recursive: true, force: true })
+            }
+          } catch (entryErr) {
+            logger.warn(
+              LogCategory.SYSTEM,
+              `[StartupReconciler] 清理孤儿 staging 条目异常: ${entryPath}`,
+              entryErr
+            )
+          }
+        }
       } catch (err) {
         logger.warn(
           LogCategory.SYSTEM,
