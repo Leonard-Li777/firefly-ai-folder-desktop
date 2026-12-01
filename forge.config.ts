@@ -18,7 +18,17 @@ import { NotaryToolPasswordCredentials } from '@electron/notarize/lib/types'
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const packageJson = require('./package.json')
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const { resolveTopLevelResourceDirs } = require('../firefly-resources/lib/product-assembler')
+const PRIVATE_RESOURCES_DIR =
+  process.env.FIREFLY_PRIVATE_RESOURCES_DIR ||
+  [
+    path.resolve(__dirname, '../../.firefly-resources-private'),
+    path.resolve(__dirname, '../../../firefly-resources-private'),
+    path.resolve(__dirname, '../firefly-resources')
+  ].find(p => fs.existsSync(path.join(p, 'lib', 'product-assembler.js')))
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const { resolveTopLevelResourceDirs } = require(
+  path.join(PRIVATE_RESOURCES_DIR!, 'lib', 'product-assembler')
+)
 
 // extraResources 配置 - 从 apps/firefly-resources/products/desktop.resources.json 自动派生，
 // 确保 semantic/、taxonomy/（含 domain_tag_matrix.json）与所有静态/运行时目录零遗漏同步。
@@ -1425,6 +1435,15 @@ const config: ForgeConfig = {
       }
 
       relativePath = relativePath.replace(/\\/g, '/')
+
+      // 红线隔离：严禁将私有仓检出目录 .firefly-resources-private 打入 Electron Forge 产物
+      if (
+        relativePath === '.firefly-resources-private' ||
+        relativePath.startsWith('.firefly-resources-private/') ||
+        relativePath.includes('/.firefly-resources-private/')
+      ) {
+        return true
+      }
 
       // 调试：只记录关键文件的判定过程
       if (relativePath === 'package.json' || relativePath === '') {
