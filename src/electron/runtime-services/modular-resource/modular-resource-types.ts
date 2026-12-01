@@ -13,6 +13,12 @@ import type {
   ValidatePluginDirResult
 } from '@firefly/types/config-types'
 
+export interface OfflinePackageImportProgressEvent {
+  stage: 'verifying' | 'extracting' | 'committing' | 'completed'
+  fileName: string
+  percentage: number
+}
+
 export interface IModularResourceService {
   /** 启动期自愈：清理 .tmp-* 与 .deleting_* 孤儿目录 + 对账 DB 与磁盘实际安装目录 */
   reconcileOnStartup(): Promise<{
@@ -111,6 +117,7 @@ export interface IModularResourceService {
       rootPublicKey?: string
       preferredEngineId?: string
       autoActivateModuleIds?: string[]
+      onProgress?: (event: OfflinePackageImportProgressEvent) => void
     }
   ): Promise<BuiltinModuleView>
 

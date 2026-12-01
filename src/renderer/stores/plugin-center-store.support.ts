@@ -348,6 +348,13 @@ export interface IModularResourceBridge {
   isOldDirCleanupDismissed?: () => Promise<any>
   onDirMigrationProgress?: (callback: (payload: any) => void) => () => void
   onProgress?: (callback: (event: ModularResourceProgressPayload) => void) => () => void
+  onOfflineImportProgress?: (
+    callback: (event: {
+      stage: 'verifying' | 'extracting' | 'committing' | 'completed'
+      fileName: string
+      percentage: number
+    }) => void
+  ) => () => void
   onCrash?: (callback: (event: any) => void) => () => void
 }
 

@@ -15,7 +15,9 @@ import {
   PackageOpen,
   FolderOpen,
   Wifi,
-  Download
+  Download,
+  FileArchive,
+  ShieldCheck
 } from 'lucide-react'
 import type { HardwareProbeResult, WelcomeSelection } from './welcome-types'
 import { formatPluginErrorMessage, usePluginCenterStore } from '@stores/plugin-center-store'
@@ -25,16 +27,20 @@ import { getOfficialSiteOrigin } from '../../lib/marketing-link'
 /**
  * 安装页的两类展示态由 installMethod 决定：
  * - 在线：进入即 installing，展示下载进度条；
- * - 离线：进入即 select_package，先展示「选择离线安装包」按钮，
- *   用户点了才由主进程弹出文件选择框，选完才进入 importing 进度态。
+ * - 离线：进入即 select_package，先展示「选择离线安装包」按钮；
+ *   点击按钮后进入 picking_package（等待用户在系统文件框选中文件），
+ *   用户真正确认选中文件后才切到 importing 进度态，与选包前和完成态形成清晰区分。
  */
 type InstallPhase =
   | 'select_package'
+  | 'picking_package'
   | 'installing'
   | 'importing'
   | 'smoke_testing'
   | 'ready'
   | 'error'
+
+type OfflineImportStage = 'verifying' | 'extracting' | 'committing' | 'completed'
 
 interface WelcomeStep5InstallReadyProps {
   selection: WelcomeSelection
@@ -113,10 +119,18 @@ export function WelcomeStep5InstallReady({
   )
   const [runToken, setRunToken] = useState(0)
   const [packageRequestToken, setPackageRequestToken] = useState(0)
+  const [offlineImportInfo, setOfflineImportInfo] = useState<{
+    stage: OfflineImportStage
+    fileName?: string
+  } | null>(null)
   const startedRef = useRef(false)
   const lastNonZeroSpeedRef = useRef(0)
 
-  const isBusy = phase === 'installing' || phase === 'importing' || phase === 'smoke_testing'
+  const isBusy =
+    phase === 'picking_package' ||
+    phase === 'installing' ||
+    phase === 'importing' ||
+    phase === 'smoke_testing'
 
   // 监听主引擎下载进度（只认当前选中的引擎，避免选配插件进度污染主进度条）
   useEffect(() => {
@@ -156,6 +170,49 @@ export function WelcomeStep5InstallReady({
       unsub?.()
     }
   }, [selectedEngine])
+
+  // 监听主进程离线包导入阶段进度：只有用户在文件框真正确认选中文件后才会收到此事件，
+  // 从而严格区分「弹窗等待选文件 (picking_package)」与「正在校验/解压/写入 (importing)」
+  useEffect(() => {
+    if (!isOffline) return
+    const modular = getModularApi()
+    if (!modular?.onOfflineImportProgress) return
+    const stagePercentMap: Record<OfflineImportStage, number> = {
+      verifying: 20,
+      extracting: 45,
+      committing: 75,
+      completed: 80
+    }
+    const unsub = modular.onOfflineImportProgress(
+      (payload: { stage?: OfflineImportStage; fileName?: string; percentage?: number }) => {
+        if (!payload?.stage) return
+        setOfflineImportInfo({
+          stage: payload.stage,
+          fileName: payload.fileName
+        })
+        setPhase(prev =>
+          prev === 'picking_package' || prev === 'select_package' || prev === 'importing'
+            ? 'importing'
+            : prev
+        )
+        const targetPct = stagePercentMap[payload.stage] ?? 40
+        setPercentage(prev => Math.max(prev, targetPct))
+      }
+    )
+    return () => {
+      unsub?.()
+    }
+  }, [isOffline])
+
+  // 离线大包流式解压期间平滑推进进度条（45% -> 72%），避免大体积离线包解压耗时较长时停滞不动
+  const isOfflineExtracting = phase === 'importing' && offlineImportInfo?.stage === 'extracting'
+  useEffect(() => {
+    if (!isOfflineExtracting) return
+    const timer = setInterval(() => {
+      setPercentage(prev => (prev < 72 ? Math.max(45, prev + 1) : prev))
+    }, 1200)
+    return () => clearInterval(timer)
+  }, [isOfflineExtracting])
 
   // 解压完成后的引擎冷启动激活与冒烟自检阶段（通常耗时 10~60s）平滑推进进度条 75% -> 96%，避免卡在 75% 停滞不动
   const isPostDownloadInit =
@@ -267,8 +324,9 @@ export function WelcomeStep5InstallReady({
     }
 
     const runOffline = async () => {
-      setPhase('importing')
-      setPercentage(40)
+      // 保持 picking_package 直到主进程在用户选定文件后通过 onOfflineImportProgress 推进至 importing
+      setPhase('picking_package')
+      setPercentage(0)
 
       if (modular?.abortAll) {
         await modular.abortAll()
@@ -285,11 +343,19 @@ export function WelcomeStep5InstallReady({
         // 用户在系统文件框里点了取消：不强判为失败，退回「待选包」态即可再点一次。
         // packageRequestToken 保持 >0 且依赖不变，effect 不会自动重跑、不会连弹文件框。
         startedRef.current = false
+        setOfflineImportInfo(null)
         setPhase('select_package')
         setPercentage(0)
         setErrorMessage(t('还没有挑选安装包，点下面的按钮再选一次就好'))
         return
       }
+
+      setOfflineImportInfo(prev => ({
+        stage: 'completed',
+        fileName: prev?.fileName
+      }))
+      setPhase('importing')
+      setPercentage(prev => Math.max(prev, 80))
 
       let importedEngine = isBaseEngineRecord(imported) ? imported : null
       if (!importedEngine && modular?.list) {
@@ -377,14 +443,16 @@ export function WelcomeStep5InstallReady({
   /** 离线态：用户点按钮后才真正触发主进程的文件选择对话框 */
   const handleSelectPackage = () => {
     setErrorMessage(null)
-    setPhase('importing')
-    setPercentage(40)
+    setOfflineImportInfo(null)
+    setPhase('picking_package')
+    setPercentage(0)
     setPackageRequestToken(token => token + 1)
   }
 
   const handleRetry = () => {
     startedRef.current = false
     setErrorMessage(null)
+    setOfflineImportInfo(null)
     if (isOffline) {
       // 离线失败时退回选包态，让用户重新挑一个完整的安装包，不自动再弹文件框
       setPhase('select_package')
@@ -395,8 +463,58 @@ export function WelcomeStep5InstallReady({
     setRunToken(token => token + 1)
   }
 
+  const pageHeader = (() => {
+    if (isOffline) {
+      if (phase === 'select_package') {
+        return {
+          title: t('准备导入离线安装包'),
+          subtitle: t('挑选你事先下载好的完整离线安装包，全程不联网，剩下的事软件会自动完成')
+        }
+      }
+      if (phase === 'picking_package') {
+        return {
+          title: t('等待选择离线安装包'),
+          subtitle: t('请在弹出的系统文件选择框中选中离线安装包并点击「打开」')
+        }
+      }
+      if (phase === 'importing') {
+        return {
+          title: t('正在导入离线安装包'),
+          subtitle: t('已接收离线安装包，正在校验签名并写入本地目录，请勿关闭窗口')
+        }
+      }
+      if (phase === 'smoke_testing') {
+        return {
+          title: t('离线包已导入，正在启动检验'),
+          subtitle: t('核心组件已全部就位，正在首次启动检索引擎并验证可用性')
+        }
+      }
+      if (phase === 'ready') {
+        return {
+          title: t('离线安装已完成'),
+          subtitle: t('核心检索引擎与所选插件均已就绪，现在就可以开始使用')
+        }
+      }
+      return {
+        title: t('离线安装遇到问题'),
+        subtitle: t('请查看下方原因，重新挑选完整安装包或返回切换安装方式')
+      }
+    }
+    if (phase === 'ready') {
+      return {
+        title: t('智能文件管理已安装就绪'),
+        subtitle: t('核心检索引擎已启动通过，现在就可以开始使用')
+      }
+    }
+    return {
+      title: t('正在为你装好智能文件管理'),
+      subtitle: t('先装好最核心的搜索大脑，剩下的插件会在后台接着装，不用一直等')
+    }
+  })()
+
   const phaseTitle = (() => {
     if (phase === 'select_package') return t('等待挑选离线安装包')
+    if (phase === 'picking_package') return t('正在等待你从系统窗口选择离线安装包...')
     if (phase === 'installing') {
       if (percentage >= 75 || downloadStats.state === 'completed') {
         return t('核心组件已下载完成，正在初始化并装载检索引擎...')
@@ -409,11 +527,78 @@ export function WelcomeStep5InstallReady({
       }
       return t('正在装好主检索引擎，请稍候...')
     }
-    if (phase === 'importing') return t('正在校验并导入离线安装包，请稍候...')
-    if (phase === 'smoke_testing') return t('主检索引擎已下载完成，正在进行首次启动检验...')
+    if (phase === 'importing') {
+      if (offlineImportInfo?.stage === 'verifying') {
+        return t('正在校验离线安装包签名与完整性，请稍候...')
+      }
+      if (offlineImportInfo?.stage === 'extracting') {
+        return t('签名校验通过，正在安全解压离线安装包...')
+      }
+      if (offlineImportInfo?.stage === 'committing') {
+        return t('解压完成，正在写入安装目录并登记组件...')
+      }
+      return t('正在校验并导入离线安装包，请稍候...')
+    }
+    if (phase === 'smoke_testing') {
+      return isOffline
+        ? t('离线安装包已导入完成，正在进行首次启动检验...')
+        : t('主检索引擎已下载完成，正在进行首次启动检验...')
+    }
     if (phase === 'ready') return t('主检索引擎安装完成，可以开始使用了！')
     return t('安装遇到问题')
   })()
+
+  const offlineStageBadge = (() => {
+    if (!isOffline) return null
+    if (phase === 'importing') {
+      if (offlineImportInfo?.stage === 'verifying') return t('验签中')
+      if (offlineImportInfo?.stage === 'extracting') return t('解压中')
+      if (offlineImportInfo?.stage === 'committing') return t('写入中')
+      return t('导入中')
+    }
+    if (phase === 'smoke_testing') return t('自检中')
+    if (phase === 'ready') return t('已完成')
+    if (phase === 'error') return t('导入失败')
+    return null
+  })()
+
+  const offlineSteps = isOffline
+    ? [
+        {
+          key: 'verify',
+          label: t('校验签名'),
+          status:
+            phase === 'ready' ||
+            phase === 'smoke_testing' ||
+            (phase === 'importing' &&
+              offlineImportInfo?.stage !== undefined &&
+              offlineImportInfo.stage !== 'verifying')
+              ? 'done'
+              : phase === 'importing'
+                ? 'active'
+                : 'pending'
+        },
+        {
+          key: 'extract',
+          label: t('解压写入'),
+          status:
+            phase === 'ready' ||
+            phase === 'smoke_testing' ||
+            (phase === 'importing' && offlineImportInfo?.stage === 'completed')
+              ? 'done'
+              : phase === 'importing' &&
+                  (offlineImportInfo?.stage === 'extracting' ||
+                    offlineImportInfo?.stage === 'committing')
+                ? 'active'
+                : 'pending'
+        },
+        {
+          key: 'smoke',
+          label: t('启动自检'),
+          status: phase === 'ready' ? 'done' : phase === 'smoke_testing' ? 'active' : 'pending'
+        }
+      ]
+    : []
 
   // 两种展示态共用一行摘要：让用户随时看清「怎么拿插件 / 装到哪」
   const summaryRow = (
@@ -440,12 +625,8 @@ export function WelcomeStep5InstallReady({
     <WelcomeStepLayout
       testId="welcome-step5-container"
       maxWidthClass="max-w-2xl"
-      title={t('正在为你装好智能文件管理')}
-      subtitle={
-        isOffline
-          ? t('把你准备好的安装包交给软件，剩下的事它会自动做完')
-          : t('先装好最核心的搜索大脑，剩下的插件会在后台接着装，不用一直等')
-      }
+      title={pageHeader.title}
+      subtitle={pageHeader.subtitle}
       footer={
         <>
           <Button
@@ -476,44 +657,67 @@ export function WelcomeStep5InstallReady({
       }
     >
       <div className="space-y-4">
-        {phase === 'select_package' && (
-          /* 离线展示态：一进页面只给按钮，绝不提前弹系统文件框 */
+        {(phase === 'select_package' || phase === 'picking_package') && (
+          /* 离线选包态：未点按钮前是待选包态；点按钮后、系统文件框尚未选定文件前是等待选文件态，绝不提前展示假导入进度 */
           <Card
             data-testid="welcome-step5-select-package-card"
-            className="p-5 rounded-xl bg-card border border-border shadow-sm"
+            className={`p-5 rounded-xl bg-card border shadow-sm transition-colors ${
+              phase === 'picking_package' ? 'border-amber-500/40' : 'border-border'
+            }`}
           >
             <CardContent className="p-0 space-y-4">
               {summaryRow}
 
-              <div className="flex items-start gap-3 p-4 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
-                <span className="w-10 h-10 shrink-0 rounded-lg bg-emerald-500/15 inline-flex items-center justify-center">
-                  <PackageOpen className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-                </span>
-                <div>
-                  <div className="text-sm font-semibold text-foreground">
-                    {t('请挑选离线安装包')}
+              {phase === 'picking_package' ? (
+                <div
+                  data-testid="welcome-step5-picking-hint"
+                  className="flex items-start gap-3 p-4 rounded-lg bg-amber-500/10 border border-amber-500/30"
+                >
+                  <span className="w-10 h-10 shrink-0 rounded-lg bg-amber-500/15 inline-flex items-center justify-center">
+                    <RefreshCw className="w-5 h-5 text-amber-600 dark:text-amber-400 animate-spin" />
+                  </span>
+                  <div>
+                    <div className="text-sm font-semibold text-foreground">
+                      {t('请在弹出的系统窗口中选择离线安装包')}
+                    </div>
+                    <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
+                      {t(
+                        '选中 .ffbundle / .ffp / .zip 离线包并点击「打开」后，软件会立刻开始校验签名并导入；如果误点取消，可回到这里重新选择。'
+                      )}
+                    </p>
                   </div>
-                  <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
-                    {t(
-                      '选中你事先下载好的完整安装包，软件会自动把它装到上一步选好的文件夹里；全程不联网，也不会上传任何文件。'
-                    )}
-                  </p>
-                  <p className="mt-2 text-xs text-muted-foreground leading-relaxed">
-                    {t('还没有安装包？前往官网下载页面获取离线总包：')}
-                    <button
-                      type="button"
-                      onClick={() =>
-                        openExternalLink(offlineBundleDownloadUrl, {
-                          errorTitle: t('无法打开下载页面')
-                        })
-                      }
-                      className="ml-1 inline font-semibold text-emerald-700 underline underline-offset-2 hover:text-emerald-800 dark:text-emerald-300 dark:hover:text-emerald-200"
-                    >
-                      {offlineBundleDownloadUrl}
-                    </button>
-                  </p>
                 </div>
-              </div>
+              ) : (
+                <div className="flex items-start gap-3 p-4 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
+                  <span className="w-10 h-10 shrink-0 rounded-lg bg-emerald-500/15 inline-flex items-center justify-center">
+                    <PackageOpen className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                  </span>
+                  <div>
+                    <div className="text-sm font-semibold text-foreground">
+                      {t('请挑选离线安装包')}
+                    </div>
+                    <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
+                      {t(
+                        '选中你事先下载好的完整安装包，软件会自动把它装到上一步选好的文件夹里；全程不联网，也不会上传任何文件。'
+                      )}
+                    </p>
+                    <p className="mt-2 text-xs text-muted-foreground leading-relaxed">
+                      {t('还没有安装包？前往官网下载页面获取离线总包：')}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          openExternalLink(offlineBundleDownloadUrl, {
+                            errorTitle: t('无法打开下载页面')
+                          })
+                        }
+                        className="ml-1 inline font-semibold text-emerald-700 underline underline-offset-2 hover:text-emerald-800 dark:text-emerald-300 dark:hover:text-emerald-200"
+                      >
+                        {offlineBundleDownloadUrl}
+                      </button>
+                    </p>
+                  </div>
+                </div>
+              )}
 
               {errorMessage && (
                 <div
@@ -528,24 +732,108 @@ export function WelcomeStep5InstallReady({
                 <Button
                   data-testid="welcome-step5-select-package-btn"
                   onClick={handleSelectPackage}
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-5"
+                  disabled={phase === 'picking_package'}
+                  className={
+                    phase === 'picking_package'
+                      ? 'bg-muted text-muted-foreground font-medium px-5 cursor-wait'
+                      : 'bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-5'
+                  }
                 >
-                  <FolderOpen className="w-4 h-4 mr-1.5" />
-                  {t('选择离线安装包')}
+                  {phase === 'picking_package' ? (
+                    <>
+                      <RefreshCw className="w-4 h-4 mr-1.5 animate-spin" />
+                      {t('正在等待选择文件...')}
+                    </>
+                  ) : (
+                    <>
+                      <FolderOpen className="w-4 h-4 mr-1.5" />
+                      {t('选择离线安装包')}
+                    </>
+                  )}
                 </Button>
                 <span className="text-xs text-muted-foreground">
-                  {t('也可以返回上一步改成在线安装，让软件联网自动下载')}
+                  {phase === 'picking_package'
+                    ? t('文件选择窗口已打开，请完成文件选择')
+                    : t('也可以返回上一步改成在线安装，让软件联网自动下载')}
                 </span>
               </div>
             </CardContent>
           </Card>
         )}
 
-        {phase !== 'select_package' && (
-          <Card className="p-5 rounded-xl bg-card border border-border shadow-sm">
+        {phase !== 'select_package' && phase !== 'picking_package' && (
+          <Card
+            data-testid="welcome-step5-progress-card"
+            className={`p-5 rounded-xl bg-card border shadow-sm transition-colors ${
+              phase === 'ready'
+                ? 'border-emerald-500/40'
+                : phase === 'error'
+                  ? 'border-red-500/40'
+                  : 'border-primary/40'
+            }`}
+          >
             <CardContent className="p-0 space-y-4">
               {/* 本轮安装的两个关键选择，让用户知道进度对应什么 */}
-              {summaryRow}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                {summaryRow}
+                {offlineStageBadge && (
+                  <span
+                    data-testid="welcome-step5-stage-badge"
+                    className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium ${
+                      phase === 'ready'
+                        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                        : phase === 'error'
+                          ? 'bg-red-500/15 text-red-700 dark:text-red-300'
+                          : 'bg-primary/15 text-primary'
+                    }`}
+                  >
+                    {offlineStageBadge}
+                  </span>
+                )}
+              </div>
+
+              {/* 离线导入已选文件名胶囊：明确告诉用户当前正在导入哪个文件 */}
+              {isOffline && offlineImportInfo?.fileName && (
+                <div
+                  data-testid="welcome-step5-offline-filename"
+                  className="flex items-center gap-2 px-3 py-2 rounded-lg bg-muted/60 border border-border text-xs text-muted-foreground"
+                >
+                  <FileArchive className="w-4 h-4 shrink-0 text-primary" />
+                  <span className="shrink-0">{t('已选安装包')}:</span>
+                  <span className="font-mono font-medium text-foreground truncate">
+                    {offlineImportInfo.fileName}
+                  </span>
+                </div>
+              )}
+
+              {/* 离线导入三阶段步进指示器：直观区分 校验签名 -> 解压写入 -> 启动自检 */}
+              {isOffline && offlineSteps.length > 0 && (
+                <div data-testid="welcome-step5-offline-stages" className="grid grid-cols-3 gap-2">
+                  {offlineSteps.map((step, idx) => (
+                    <div
+                      key={step.key}
+                      className={`flex items-center gap-2 px-2.5 py-2 rounded-lg border text-xs transition-colors ${
+                        step.status === 'done'
+                          ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+                          : step.status === 'active'
+                            ? 'bg-primary/10 border-primary/40 text-primary font-medium'
+                            : 'bg-muted/40 border-border text-muted-foreground'
+                      }`}
+                    >
+                      {step.status === 'done' ? (
+                        <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                      ) : step.status === 'active' ? (
+                        <RefreshCw className="w-3.5 h-3.5 shrink-0 text-primary animate-spin" />
+                      ) : (
+                        <span className="w-4 h-4 shrink-0 rounded-full border border-current inline-flex items-center justify-center text-[10px]">
+                          {idx + 1}
+                        </span>
+                      )}
+                      <span className="truncate">{step.label}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
 
               <div className="flex items-center justify-between text-xs">
                 <div className="flex items-center gap-2 font-medium text-foreground">
@@ -578,8 +866,34 @@ export function WelcomeStep5InstallReady({
               <ProgressBar
                 value={phase === 'ready' ? 100 : percentage}
                 max={100}
-                colorClass="bg-primary"
+                colorClass={
+                  phase === 'ready'
+                    ? 'bg-emerald-500'
+                    : phase === 'error'
+                      ? 'bg-red-500'
+                      : 'bg-primary'
+                }
               />
+
+              {/* 离线导入进行中专属说明块：与选包前和完成态明确区隔 */}
+              {phase === 'importing' && (
+                <div
+                  data-testid="welcome-step5-importing-hint"
+                  className="flex items-start gap-2.5 p-3 rounded-lg bg-primary/10 border border-primary/20 text-xs"
+                >
+                  <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5 text-primary" />
+                  <div className="space-y-0.5">
+                    <div className="font-semibold text-foreground">
+                      {t('正在本地校验并写入离线安装包')}
+                    </div>
+                    <p className="text-muted-foreground leading-relaxed">
+                      {t(
+                        '全程本地安全处理、不消耗流量；离线总包体积较大时解压可能需要 10~60 秒，请保持窗口打开。'
+                      )}
+                    </p>
+                  </div>
+                </div>
+              )}
 
               {/* 在线下载过程中的速率与已下载/总大小指示器 */}
               {phase === 'installing' &&
@@ -649,7 +963,7 @@ export function WelcomeStep5InstallReady({
                   )
                 })()}
 
-              {/* 首次启动自检阶段：明确提示下载已 100% 完成，打消用户误以为卡住的疑虑 */}
+              {/* 首次启动自检阶段：明确提示下载/导入已 100% 完成，打消用户误以为卡住的疑虑 */}
               {phase === 'smoke_testing' && (
                 <div
                   data-testid="welcome-step5-smoke-testing-hint"
@@ -658,10 +972,30 @@ export function WelcomeStep5InstallReady({
                   <Sparkles className="w-4 h-4 shrink-0 mt-0.5 text-emerald-600 dark:text-emerald-400" />
                   <div className="space-y-0.5">
                     <div className="font-semibold text-foreground">
-                      {t('核心组件已全部下载完成！')}
+                      {isOffline ? t('离线安装包已全部导入完成！') : t('核心组件已全部下载完成！')}
                     </div>
                     <p className="text-muted-foreground leading-relaxed">
                       {t('正在首次启动检索引擎并测试检索功能，通常需要约1分钟，请稍候...')}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {/* 就绪成功横幅：与导入中/安装中形成清晰的翠绿完成态区分 */}
+              {phase === 'ready' && (
+                <div
+                  data-testid="welcome-step5-ready-banner"
+                  className="flex items-start gap-2.5 p-3.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-xs"
+                >
+                  <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-emerald-600 dark:text-emerald-400" />
+                  <div className="space-y-0.5">
+                    <div className="font-semibold text-emerald-800 dark:text-emerald-200">
+                      {isOffline
+                        ? t('离线安装包导入成功，所有核心组件已就绪')
+                        : t('主检索引擎已就绪，可以开始使用')}
+                    </div>
+                    <p className="text-muted-foreground leading-relaxed">
+                      {t('点击右下角「开启智能文件管理之旅」，立即体验本地智能文件搜索与整理。')}
                     </p>
                   </div>
                 </div>

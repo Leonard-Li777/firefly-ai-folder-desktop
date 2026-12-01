@@ -102,6 +102,26 @@ export const modularResourcePreloadBridge: IModularResourceBridge = {
       ipcRenderer.removeListener('modular-resource:progress', handler as any)
     }
   },
+  onOfflineImportProgress: (
+    callback: (event: {
+      stage: 'verifying' | 'extracting' | 'committing' | 'completed'
+      fileName: string
+      percentage: number
+    }) => void
+  ) => {
+    const handler = (
+      _event: unknown,
+      payload: {
+        stage: 'verifying' | 'extracting' | 'committing' | 'completed'
+        fileName: string
+        percentage: number
+      }
+    ) => callback(payload)
+    ipcRenderer.on('modular-resource:offline-import-progress', handler as any)
+    return () => {
+      ipcRenderer.removeListener('modular-resource:offline-import-progress', handler as any)
+    }
+  },
   onCrash: (callback: (event: any) => void) => {
     const handler = (_event: unknown, data: any) => callback(data)
     ipcRenderer.on('plugin:crashed', handler as any)
