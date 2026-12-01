@@ -5,14 +5,14 @@
   "models": [
     {
       "id": "Vortecks/LFM3-1.7B-Heretic-Abliterated-GGUF:Q4_K_M",
-      "name": "LFM3 1.7B（制限する•軽量）",
+      "name": "LFM3 1.7B（制限解除•軽量）",
       "company": "Vortecks",
       "parameterSize": "1.7B",
       "intelligenceLevel": 2,
       "modelSize": "1.02GB",
       "totalSize": "1.02GB",
       "recommended": true,
-      "description": "ビデオメモリが不足しているため、ファイルを正しく分類する場合は、バージョンを制限するために私を選択する必要があります（Abliterated）。",
+      "description": "VRAM が限られていても正確にファイル分類したい方におすすめの制限解除版（Abliterated）です。",
       "source": "huggingface",
       "quantization": "Q4_K_M",
       "isMultiModal": false,
@@ -25,8 +25,8 @@
         "quality": "high"
       },
       "tags": [
-        "制限する",
-        "脱獄",
+        "制限解除",
+        "制限解除",
         "NSFW",
         "テキストのみ",
         "軽量",
@@ -39,7 +39,7 @@
     },
     {
       "id": "alexwkleung/LFM3-1.7B-Ablated-GGUF:Q4_K_M",
-      "name": "LFM3 1.7B（脱獄•軽量）",
+      "name": "LFM3 1.7B（制限解除•軽量）",
       "company": "alexwkleung",
       "parameterSize": "1.7B",
       "intelligenceLevel": 2,
@@ -59,8 +59,8 @@
         "quality": "high"
       },
       "tags": [
-        "制限する",
-        "脱獄",
+        "制限解除",
+        "制限解除",
         "NSFW",
         "テキストのみ",
         "軽量",
@@ -162,7 +162,7 @@
       "tags": [
         "軽量",
         "マルチモーダル",
-        "脱獄",
+        "制限解除",
         "高いコストパフォーマンス"
       ],
       "recommendedConfig": {
@@ -235,13 +235,13 @@
     },
     {
       "id": "Abiray/MiniCPM5-2B-heretic-abliterated-GGUF:Q4_K_M",
-      "name": "MiniCPM5 2B（高品質•脱獄）",
+      "name": "MiniCPM5 2B（高品質•制限解除）",
       "company": "Abiray",
       "parameterSize": "2B",
       "intelligenceLevel": 3,
       "totalSize": "1.45GB",
       "recommended": true,
-      "description": "ビデオメモリが不足しているため、ファイルを正しく分類する場合は、バージョンを制限するために私を選択する必要があります（Abliterated）。",
+      "description": "VRAM が限られていても正確にファイル分類したい方におすすめの制限解除版（Abliterated）です。",
       "source": "huggingface",
       "quantization": "Q4_K_M",
       "isMultiModal": false,
@@ -254,8 +254,8 @@
         "quality": "high"
       },
       "tags": [
-        "制限する",
-        "脱獄",
+        "制限解除",
+        "制限解除",
         "NSFW",
         "テキストのみ",
         "中国語のほうが上手い"
@@ -267,13 +267,13 @@
     },
     {
       "id": "mradermacher/MiniCPM5-1B-Uncensored-GGUF:Q4_K_M",
-      "name": "MiniCPM5 1B（より良い•脱獄）",
+      "name": "MiniCPM5 1B（より良い•制限解除）",
       "company": "mradermacher",
       "parameterSize": "1B",
       "intelligenceLevel": 2,
       "totalSize": "656MB",
       "recommended": true,
-      "description": "MiniCPM5 1B は、ジェイルブレイクされたバージョンをレビューするために使用されます。これは非常に小さく、テキスト分析のみをサポートします。",
+      "description": "MiniCPM5 1B 検閲解除版。超軽量サイズで、テキスト分析のみ対応します。",
       "source": "huggingface",
       "quantization": "Q4_K_M",
       "isMultiModal": false,
@@ -286,8 +286,8 @@
         "quality": "medium"
       },
       "tags": [
-        "制限する",
-        "脱獄",
+        "制限解除",
+        "制限解除",
         "NSFW",
         "テキストのみ",
         "軽量",
@@ -301,7 +301,7 @@
     },
     {
       "id": "zensignGG/MiniCPM5-1B-Claude-Opus-Fable5-V2-Thinking-heretic-GGUF:Q4KM",
-      "name": "MiniCPM5 1B（より良い•脱獄）",
+      "name": "MiniCPM5 1B（より良い•制限解除）",
       "company": "zensignGG",
       "parameterSize": "1B",
       "intelligenceLevel": 2,
@@ -320,8 +320,8 @@
         "quality": "medium"
       },
       "tags": [
-        "制限する",
-        "脱獄",
+        "制限解除",
+        "制限解除",
         "NSFW",
         "テキストのみ",
         "軽量",
@@ -359,7 +359,7 @@
       },
       "tags": [
         "マルチモーダル",
-        "速い",
+        "疾い",
         "オーディオ",
         "英語の方が良い"
       ],
@@ -375,13 +375,13 @@
       "modelSize": "694MB",
       "mmprojSize": "858MB",
       "dsparkSize": "418MB",
-      "name": "MiniCPM-V 4.7 1B（絵読み小型鋼鉄砲•脱獄）",
+      "name": "MiniCPM-V 4.7 1B（小型高性能ビジョン•制限解除）",
       "company": "dealignai",
       "parameterSize": "1B",
       "intelligenceLevel": 2,
       "totalSize": "1.52GB",
       "recommended": true,
-      "description": "MiniCPM-V4.7 1bマルチモーダルマップ認識とレビューバージョンは、テキストと画像解析をサポートし、推論を加速するためにDSparkドラフトモデルをダウンロー",
+      "description": "MiniCPM-V 4.7 1B マルチモーダル画像認識・検閲解除版。テキストと画像分析に対応し、DSpark ドラフトモデルで推論を高速化できます。",
       "source": "huggingface",
       "quantization": "Q4_K_M",
       "isMultiModal": true,
@@ -395,8 +395,8 @@
         "quality": "high"
       },
       "tags": [
-        "制限する",
-        "脱獄",
+        "制限解除",
+        "制限解除",
         "NSFW",
         "マルチモーダル",
         "OCR",
@@ -415,13 +415,13 @@
       "modelSize": "694MB",
       "mmprojSize": "858MB",
       "dsparkSize": "418MB",
-      "name": "MiniCPM-V 4.7 1B（絵読み小型鋼鉄砲•脱獄）",
+      "name": "MiniCPM-V 4.7 1B（小型高性能ビジョン•制限解除）",
       "company": "dealignai",
       "parameterSize": "1B",
       "intelligenceLevel": 2,
       "totalSize": "1.52GB",
       "recommended": true,
-      "description": "MiniCPM-V4.7 1bマルチモーダルマップ認識とレビューバージョンは、テキストと画像解析をサポートし、推論を加速するためにDSparkドラフトモデルをダウンロー",
+      "description": "MiniCPM-V 4.7 1B マルチモーダル画像認識・検閲解除版。テキストと画像分析に対応し、DSpark ドラフトモデルで推論を高速化できます。",
       "source": "modelscope",
       "quantization": "Q4_K_M",
       "isMultiModal": true,
@@ -435,8 +435,8 @@
         "quality": "high"
       },
       "tags": [
-        "制限する",
-        "脱獄",
+        "制限解除",
+        "制限解除",
         "NSFW",
         "マルチモーダル",
         "OCR",
@@ -475,7 +475,7 @@
       },
       "tags": [
         "マルチモーダル",
-        "速い",
+        "疾い",
         "オーディオ",
         "英語の方が良い"
       ],
@@ -486,7 +486,7 @@
     },
     {
       "id": "mudler/gemma-4-26B-A4B-it-heretic-APEX-GGUF",
-      "name": "Gemma 4 26B-it（万能）",
+      "name": "Gemma 4 26B-it（オールラウンド）",
       "company": "Mudler",
       "parameterSize": "26B",
       "intelligenceLevel": 4,
@@ -510,9 +510,9 @@
         "quality": "very_high"
       },
       "tags": [
-        "脱獄",
+        "制限解除",
         "NSFW",
-        "脱獄",
+        "制限解除",
         "英語の方が良い"
       ],
       "recommendedConfig": {
@@ -522,7 +522,7 @@
     },
     {
       "id": "unsloth/gemma-4-E2B-it-qat-GGUF:UD-Q4_K_XL",
-      "name": "Gemma 4 E2B-it QAT（オールマイティ - 主力）",
+      "name": "Gemma 4 E2B-it QAT（オールラウンド・主力）",
       "company": "unsloth",
       "parameterSize": "2B",
       "intelligenceLevel": 2,
@@ -601,7 +601,7 @@
     },
     {
       "id": "OS-Software/Ternary-Bonsai-2-27B-Uncensored-Heretic-GGUF:PQ2_0",
-      "name": "Bonsai 2 ternary 27B（2ビット•脱獄）",
+      "name": "Bonsai 2 ternary 27B（2ビット•制限解除）",
       "company": "OS-Software",
       "parameterSize": "27B",
       "intelligenceLevel": 3,
@@ -625,8 +625,8 @@
       },
       "tags": [
         "2ビット",
-        "脱獄",
-        "脱獄",
+        "制限解除",
+        "制限解除",
         "NSFW",
         "マルチモーダル",
         "ビデオメモリが少ない"
@@ -638,7 +638,7 @@
     },
     {
       "id": "OS-Software/Ternary-Bonsai-2-27B-Uncensored-Heretic-GGUF:PTQ1_0",
-      "name": "Bonsai 2 ternary 27B（超圧縮•脱獄）",
+      "name": "Bonsai 2 ternary 27B（超圧縮•制限解除）",
       "company": "OS-Software",
       "parameterSize": "27B",
       "intelligenceLevel": 3,
@@ -662,8 +662,8 @@
       },
       "tags": [
         "1ビット",
-        "脱獄",
-        "脱獄",
+        "制限解除",
+        "制限解除",
         "NSFW",
         "マルチモーダル",
         "ビデオメモリが少ない"
@@ -675,7 +675,7 @@
     },
     {
       "id": "prism-ml/Ternary-Bonsai-2-27B-gguf:PQ2_0",
-      "name": "Bonsai 2 ternary 27B（2ビット圧縮•高インテリ��ェンス）",
+      "name": "Bonsai 2 ternary 27B（2ビット圧縮•高インテリジェンス）",
       "company": "prism-ml",
       "parameterSize": "27B",
       "intelligenceLevel": 3,
@@ -709,7 +709,7 @@
     },
     {
       "id": "prism-ml/Ternary-Bonsai-2-27B-gguf:PTQ1_0",
-      "name": "Bonsai 2 ternary 27B（1ビット圧縮•高インテリ��ェンス）",
+      "name": "Bonsai 2 ternary 27B（1ビット圧縮•高インテリジェンス）",
       "company": "prism-ml",
       "parameterSize": "27B",
       "intelligenceLevel": 3,
@@ -778,7 +778,7 @@
     },
     {
       "id": "HauhauCS/Qwen3.8-27B-Uncensored-HauhauCS-Aggressive-MTP-GGUF:Q4_K_P",
-      "name": "Qwen 3.8 27B（脱獄）",
+      "name": "Qwen 3.8 27B（制限解除）",
       "company": "HauhauCS",
       "parameterSize": "27B",
       "intelligenceLevel": 4,
@@ -801,8 +801,8 @@
         "quality": "very_high"
       },
       "tags": [
-        "脱獄",
-        "脱獄",
+        "制限解除",
+        "制限解除",
         "NSFW",
         "マルチモーダル",
         "大きなパラメータ",

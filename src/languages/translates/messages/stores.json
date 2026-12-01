@@ -1677,7 +1677,7 @@
     "de-DE": "Standardmäßig extrem schnelle semantische Suche",
     "fr-FR": "Recherche sémantique standard extrêmement rapide",
     "ko-KR": "표준 매우 빠른 의미 검색",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(15559-15571)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(15763-15775)"],
     "$id": 31749,
     "$reviewed": {
       "ar-EG": "144199ac",
@@ -1702,8 +1702,8 @@
     "fr-FR": "Moteur d'IA de base",
     "ko-KR": "기본 AI 엔진",
     "$files": [
-      "src/renderer/stores/plugin-center-store.support.ts(16016-16028)",
-      "src/renderer/stores/plugin-center-store.support.ts(16862-16874)"
+      "src/renderer/stores/plugin-center-store.support.ts(16220-16232)",
+      "src/renderer/stores/plugin-center-store.support.ts(17066-17078)"
     ],
     "$id": 31332,
     "$reviewed": {
@@ -1728,7 +1728,7 @@
     "de-DE": "[Dateien und Bilder nach Bedeutung suchen] Suchen Sie schnell nach Fotos und Dokumenten basierend auf der allgemeinen Bedeutung Ihrer Beschreibung. Da sie nur sehr wenig Speicher beanspruchen, können selbst alte Computer und dünne und leichte Notebooks der unteren Preisklasse reibungslos laufen. Unterstützt kein Audio und Video",
     "fr-FR": "[Rechercher des fichiers et des images par signification] Recherchez rapidement des photos et des documents en fonction de la signification générale de votre description. Occupant très peu de mémoire, même les vieux ordinateurs et les ordinateurs portables bas de gamme fins et légers peuvent fonctionner sans problème. Ne prend pas en charge l'audio et la vidéo",
     "ko-KR": "[의미로 파일, 그림 찾기] 설명의 일반적인 의미를 기준으로 사진, 문서를 빠르게 검색하세요. 메모리를 거의 차지하지 않아 오래된 컴퓨터와 얇고 가벼운 저가형 노트북도 원활하게 작동할 수 있습니다. 오디오 및 비디오를 지원하지 않습니다",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(16134-16210)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(16338-16414)"],
     "$id": 31333,
     "$reviewed": {
       "ar-EG": "8e119b2c",
@@ -1752,7 +1752,7 @@
     "de-DE": "Extrem geringer Konfigurationsaufwand · Die erste Wahl für alte Computer und dünne und leichte Laptops",
     "fr-FR": "Exigences de configuration extrêmement faibles · Le premier choix pour les vieux ordinateurs et les ordinateurs portables fins et légers",
     "ko-KR": "매우 낮은 구성 요구 사항 · 오래된 컴퓨터와 얇고 가벼운 노트북을 위한 첫 번째 선택",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(16290-16312)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(16494-16516)"],
     "$id": 31334,
     "$reviewed": {
       "ar-EG": "aafcdb85",
@@ -1760,7 +1760,6 @@
       "en-US": "0ab33e26",
       "es-ES": "60dffef6",
       "fr-FR": "fdc6bd86",
-      "ja-JP": "55a8f467",
       "ko-KR": "750f49cc",
       "pt-PT": "c4b3501c",
       "ru-RU": "1fad4484"
@@ -1776,7 +1775,7 @@
     "de-DE": "Hochpräzise und umfassende semantische Suche",
     "fr-FR": "Recherche sémantique complète et de haute précision",
     "ko-KR": "고정밀 및 전방위 의미 검색",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(16404-16417)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(16608-16621)"],
     "$id": 31750,
     "$reviewed": {
       "ar-EG": "c43f3606",
@@ -1800,7 +1799,7 @@
     "de-DE": "[Intelligenteres Allround-Suchgehirn] Es kann komplexe Sätze, Bilder, Audios und Videos tiefer und genauer verstehen und Ihre Gedanken bei der Suche nach Dingen besser verstehen. Empfohlen für Computer mit 8 GB oder mehr Speicher.",
     "fr-FR": "[Cerveau de recherche complet plus intelligent] Il peut comprendre des phrases complexes, des images, des audios et des vidéos plus profondément et plus précisément, et il peut mieux comprendre vos pensées lorsque vous recherchez des choses. Recommandé pour les ordinateurs dotés de 8 Go ou plus de mémoire.",
     "ko-KR": "[더 똑똑해진 만능 검색 두뇌] 복잡한 문장, 그림, 오디오, 동영상을 더 깊고 정확하게 이해할 수 있으며, 물건을 찾을 때의 생각을 더 잘 이해할 수 있습니다. 메모리가 8GB 이상인 컴퓨터에 권장됩니다.",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(16980-17053)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(17184-17257)"],
     "$id": 31336,
     "$reviewed": {
       "ar-EG": "2f7beb6d",
@@ -1824,7 +1823,7 @@
     "de-DE": "Empfohlene Konfiguration · Computerspeicher 8 GB oder mehr",
     "fr-FR": "Configuration recommandée · Mémoire de l'ordinateur 8 Go ou plus",
     "ko-KR": "권장 구성 · 컴퓨터 메모리 8GB 이상",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(17137-17160)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(17341-17364)"],
     "$id": 31337,
     "$reviewed": {
       "ar-EG": "f5a5c535",
@@ -1832,7 +1831,6 @@
       "en-US": "4095228a",
       "es-ES": "3841247e",
       "fr-FR": "0f5ee8b5",
-      "ja-JP": "24cf027c",
       "ko-KR": "0f90f7e4",
       "pt-PT": "e4e2c069",
       "ru-RU": "cb1d6d27"
@@ -1848,7 +1846,7 @@
     "de-DE": "Leichte CPU-Engine",
     "fr-FR": "Moteur CPU léger",
     "ko-KR": "경량 CPU 엔진",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(17251-17262)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(17455-17466)"],
     "$id": 31751,
     "$reviewed": {
       "ar-EG": "3187e4c6",
@@ -1873,7 +1871,7 @@
     "fr-FR": "Moteur génératif",
     "ko-KR": "생성 엔진",
     "$files": [
-      "src/renderer/stores/plugin-center-store.support.ts(17700-17709)",
+      "src/renderer/stores/plugin-center-store.support.ts(17904-17913)",
       "src/renderer/stores/settings-store.ts(3720-3729)",
       "src/renderer/stores/settings-store.ts(4901-4910)"
     ],
@@ -1900,7 +1898,7 @@
     "de-DE": "[Standard auf dünnen und leichten Büro-Laptops] Unterstützt die intelligente Tiefenreinigung von Dateinamen, die Extraktion von Beschreibungen und die Tiefenanalyse von Inhalten. Dieses Plug-in ist nicht erforderlich, wenn die Firefly-Engine aktiviert ist.",
     "fr-FR": "[Standard sur les ordinateurs portables de bureau fins et légers] Prend en charge le polissage intelligent en profondeur des noms de fichiers, l'extraction de descriptions et l'analyse approfondie du contenu. Ce plug-in n'est pas requis si le moteur Firefly est activé.",
     "ko-KR": "[얇고 가벼운 사무용 노트북 표준] 지능형 파일명 심층연마, 설명 추출, 컨텐츠 심층분석을 지원합니다. Firefly 엔진이 활성화된 경우에는 이 플러그인이 필요하지 않습니다.",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(17816-17879)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(18020-18083)"],
     "$id": 31339,
     "$reviewed": {
       "ar-EG": "4de8b838",
@@ -1924,7 +1922,7 @@
     "de-DE": "Extrem niedrige Konfigurationsanforderungen · Reiner CPU-Betrieb",
     "fr-FR": "Exigences de configuration extrêmement faibles · Fonctionnement pur du processeur",
     "ko-KR": "매우 낮은 구성 요구 사항 · 순수한 CPU 작동",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(17959-17978)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(18163-18182)"],
     "$id": 31340,
     "$reviewed": {
       "ar-EG": "5e24ddf2",
@@ -1932,7 +1930,6 @@
       "en-US": "3a98104c",
       "es-ES": "297c5ed5",
       "fr-FR": "c6ae5772",
-      "ja-JP": "78e6cf7d",
       "ko-KR": "ed0f013f",
       "pt-PT": "81f09073",
       "ru-RU": "57071ce6"
@@ -1948,7 +1945,7 @@
     "de-DE": "Filterung sensibler Inhalte und Sicherheitsidentifizierung",
     "fr-FR": "Filtrage de contenu sensible et identification de sécurité",
     "ko-KR": "민감한 콘텐츠 필터링 및 보안 식별",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(18061-18076)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(18265-18280)"],
     "$id": 31752,
     "$reviewed": {
       "ar-EG": "4feaf726",
@@ -1973,8 +1970,8 @@
     "fr-FR": "Extraction du contenu du fichier",
     "ko-KR": "파일 콘텐츠 추출",
     "$files": [
-      "src/renderer/stores/plugin-center-store.support.ts(18518-18528)",
-      "src/renderer/stores/plugin-center-store.support.ts(19362-19372)"
+      "src/renderer/stores/plugin-center-store.support.ts(18722-18732)",
+      "src/renderer/stores/plugin-center-store.support.ts(19566-19576)"
     ],
     "$id": 31342,
     "$reviewed": {
@@ -1983,7 +1980,6 @@
       "en-US": "bb50581b",
       "es-ES": "4cf8d653",
       "fr-FR": "ac9d2ac1",
-      "ja-JP": "c4bd797f",
       "ko-KR": "266414d7",
       "pt-PT": "2759a366",
       "ru-RU": "97e0446d"
@@ -1999,7 +1995,7 @@
     "de-DE": "[Markierung privater und sensibler Bilder und Texte] Identifizieren Sie automatisch private und sensible Bilder und Dokumente/AIGC-Texte mit expliziten und sensiblen Beschreibungen und markieren Sie sie, um Peinlichkeiten bei der Anzeige auf einem Bildschirm zu vermeiden. Alle Computer laufen extrem schnell.",
     "fr-FR": "[Marquage d'images et de textes privés et sensibles] Identifiez automatiquement les images et documents/textes AIGC privés et sensibles contenant des descriptions explicites et sensibles et marquez-les pour éviter tout embarras lors de la visualisation sur un écran. Tous les ordinateurs fonctionnent extrêmement vite.",
     "ko-KR": "[개인적이고 민감한 이미지 및 텍스트 마킹] 노골적이고 민감한 설명이 포함된 개인적이고 민감한 이미지와 문서/AIGC 텍스트를 자동으로 식별하고 표시하여 화면에서 볼 때 당황스럽지 않도록 합니다. 모든 컴퓨터는 매우 빠르게 실행됩니다.",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(18637-18717)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(18841-18921)"],
     "$id": 31343,
     "$reviewed": {
       "ar-EG": "5fdd7bd4",
@@ -2023,7 +2019,7 @@
     "de-DE": "Minimale Konfigurationsanforderungen · Extrem schnelle Verarbeitung",
     "fr-FR": "Exigences de configuration minimales · Traitement extrêmement rapide",
     "ko-KR": "최소한의 구성 요구 사항 · 매우 빠른 처리",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(18797-18814)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(19001-19018)"],
     "$id": 31344,
     "$reviewed": {
       "ar-EG": "5956d522",
@@ -2031,7 +2027,6 @@
       "en-US": "f72e2e39",
       "es-ES": "3ba239ae",
       "fr-FR": "f6ebb91e",
-      "ja-JP": "8340e92c",
       "ko-KR": "cb840133",
       "pt-PT": "3cc2d34f",
       "ru-RU": "0f539ebf"
@@ -2047,7 +2042,7 @@
     "de-DE": "Spracherkennung und Untertitelextraktion",
     "fr-FR": "Reconnaissance vocale et extraction de sous-titres",
     "ko-KR": "음성인식 및 자막 추출",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(18909-18922)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(19113-19126)"],
     "$id": 31796,
     "$reviewed": {
       "ar-EG": "6553de75",
@@ -2071,7 +2066,7 @@
     "de-DE": "[Automatische Konvertierung von Aufnahme und Video in Text] Wenn Sie den Inhalt der Sprache im Video verstehen und Untertitel aufnehmen und extrahieren, können Sie direkt nach \"Wer hat einen bestimmten Satz gesagt\" suchen.Es verbraucht mehr Rechenleistung und es kann ein Computer mit 8 GB RAM verwendet werden.",
     "fr-FR": "[Conversion automatique de l'enregistrement et de la vidéo en texte] Comprenez le contenu du discours dans la vidéo et l'enregistrement et extrayez les sous-titres, vous pouvez rechercher directement “qui a dit une certaine phrase\". Il consomme plus de puissance de calcul et un ordinateur avec 8 Go de ram peut être utilisé.",
     "ko-KR": "[녹화 및 비디오를 텍스트로 자동 변환]비디오 및 녹화에서 연설의 내용을 이해하고 자막을 추출하면\"특정 문장을 누가 말했는지\"를 직접 검색 할 수 있습니다.",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(19481-19559)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(19685-19763)"],
     "$id": 38597,
     "$reviewed": {
       "ar-EG": "6568d2ed",
@@ -2095,7 +2090,7 @@
     "de-DE": "Mehr Rechenleistungsverbrauch * Computerspeicher 8 GB oder mehr",
     "fr-FR": "Plus de consommation d'énergie informatique * mémoire de l'ordinateur 8 Go ou plus",
     "ko-KR": "더 많은 컴퓨팅 전력 소비*컴퓨터 메모리 8 기가바이트 이상",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(19637-19660)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(19841-19864)"],
     "$id": 38598,
     "$reviewed": {
       "ar-EG": "d8d6c695",
@@ -2119,7 +2114,7 @@
     "de-DE": "Personalisiertes Stimmenklonen und Vorlesen",
     "fr-FR": "Clonage vocal personnalisé et lecture à haute voix",
     "ko-KR": "개인화된 음성 복제 및 소리내어 읽기",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(19741-19755)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(19945-19959)"],
     "$id": 31797,
     "$reviewed": {
       "ar-EG": "ded1a761",
@@ -2143,7 +2138,7 @@
     "de-DE": "Personalisiertes Stimmenklonen",
     "fr-FR": "Clonage vocal personnalisé",
     "ko-KR": "개인화된 음성 복제",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(20241-20252)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(20445-20456)"],
     "$id": 31798,
     "$reviewed": {
       "ar-EG": "6cc1136b",
@@ -2167,7 +2162,7 @@
     "de-DE": "[Unterstützt das Klonen exklusiver Stimmen] Integrierter Sound-Extraktor, laden Sie eine Aufnahme hoch, um exklusive Stimmen zum Lesen von Artikeln zu klonen. Unterstützt über 50 handverlesene Sounds und benutzerdefinierte Klone.",
     "fr-FR": "[Prend en charge le clonage de voix exclusives] Extracteur de son intégré, téléchargez un enregistrement pour cloner des voix exclusives pour lire des articles. Prend en charge plus de 50 sons triés sur le volet et clones personnalisés.",
     "ko-KR": "[전용 음성 복제 지원] 내장된 사운드 추출기, 기사를 읽으려면 독점 음성을 복제하는 녹음을 업로드하세요. 50개 이상의 엄선된 사운드와 사용자 정의 클론을 지원합니다.",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(20346-20414)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(20550-20618)"],
     "$id": 31349,
     "$reviewed": {
       "ar-EG": "2b77740b",
@@ -2191,7 +2186,7 @@
     "de-DE": "Geringe Konfigurationsanforderungen · Normaler Computer für reibungslose Aussprache",
     "fr-FR": "Faibles exigences de configuration · Ordinateur ordinaire pour une prononciation fluide",
     "ko-KR": "낮은 구성 요구 사항 · 원활한 발음을 위한 일반 컴퓨터",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(20494-20514)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(20698-20718)"],
     "$id": 31350,
     "$reviewed": {
       "ar-EG": "c95ef130",
@@ -2199,7 +2194,6 @@
       "en-US": "96c4519b",
       "es-ES": "eb4e7d10",
       "fr-FR": "850ef6cf",
-      "ja-JP": "d3eee751",
       "ko-KR": "4ff72b06",
       "pt-PT": "8fd21f9e",
       "ru-RU": "e5cb284d"
@@ -2215,7 +2209,7 @@
     "de-DE": "Extrem schnelle Sprachsynthese und Vorlesen",
     "fr-FR": "Synthèse vocale et lecture à haute voix extrêmement rapides",
     "ko-KR": "매우 빠른 음성 합성 및 소리내어 읽기",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(20597-20610)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(20801-20814)"],
     "$id": 31799,
     "$reviewed": {
       "ar-EG": "364bf46f",
@@ -2239,7 +2233,7 @@
     "de-DE": "Extrem schnelles Vorlesen der Stimme",
     "fr-FR": "Lecture vocale extrêmement rapide",
     "ko-KR": "매우 빠른 음성 읽기",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(21034-21044)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(21238-21248)"],
     "$id": 31800,
     "$reviewed": {
       "ar-EG": "dff5e77f",
@@ -2263,7 +2257,7 @@
     "de-DE": "[Extrem schnelles und stromsparendes Lesen] Drücken Sie Play und der Ton beginnt sofort in Millisekunden. Es sind mehr als 50 reichhaltige und hochwertige Stimmen integriert, und lange Dokumente können reibungslos und ohne Verzögerung vorgelesen werden. Gewöhnliche dünne und leichte Notebooks laufen flüssig.",
     "fr-FR": "[Lecture extrêmement rapide et économe en énergie] Appuyez sur Play et le son démarrera instantanément en millisecondes. Il intègre plus de 50 voix riches et de haute qualité, et les documents longs peuvent être lus à haute voix en douceur, sans décalage. Les ordinateurs portables fins et légers ordinaires fonctionnent sans problème.",
     "ko-KR": "[매우 빠르고 절전형 읽기] 재생을 누르면 소리가 밀리초 단위로 즉시 시작됩니다. 50개 이상의 풍부하고 고품질의 음성이 내장되어 있으며, 긴 문서를 지연 없이 원활하게 큰 소리로 읽을 수 있습니다. 보통의 얇고 가벼운 노트북은 원활하게 작동합니다.",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(21138-21208)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(21342-21412)"],
     "$id": 31352,
     "$reviewed": {
       "ar-EG": "d6f11123",
@@ -2287,7 +2281,7 @@
     "de-DE": "Extrem geringe Konfigurationsanforderungen · Reibungslose Aussprache für gewöhnliche dünne und leichte Notebooks",
     "fr-FR": "Exigences de configuration extrêmement faibles · Prononciation fluide pour les ordinateurs portables fins et légers ordinaires",
     "ko-KR": "매우 낮은 구성 요구 사항 · 일반 얇고 가벼운 노트북을 위한 부드러운 발음",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(21288-21310)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(21492-21514)"],
     "$id": 31353,
     "$reviewed": {
       "ar-EG": "15dcba29",
@@ -2295,7 +2289,6 @@
       "en-US": "f2eee7a0",
       "es-ES": "335f1177",
       "fr-FR": "ddbcf98f",
-      "ja-JP": "1d01075b",
       "ko-KR": "fa97ae50",
       "pt-PT": "9433d1bf",
       "ru-RU": "2e0a13fe"
@@ -2311,7 +2304,7 @@
     "de-DE": "Lokales Kartierungsstudio",
     "fr-FR": "Studio de cartographie local",
     "ko-KR": "로컬 매핑 스튜디오",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(21394-21409)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(21598-21613)"],
     "$id": 31354,
     "$reviewed": {
       "ar-EG": "9a06dbbf",
@@ -2335,7 +2328,7 @@
     "de-DE": "[Bilder lokal auf Ihrem Computer zeichnen] Geben Sie einen Satz ein, um lokal schöne Bilder zu zeichnen, ohne einen Cent auszugeben. Erfordert eine bessere separate Grafikkarte.",
     "fr-FR": "[Dessinez des images localement sur votre ordinateur] Entrez une phrase pour dessiner de belles images localement sans dépenser un centime. Nécessite une meilleure carte graphique discrète.",
     "ko-KR": "[컴퓨터에 로컬로 그림 그리기] 문장을 입력하면 한 푼도 쓰지 않고 로컬에서 아름다운 그림을 그릴 수 있습니다. 더 나은 개별 그래픽 카드가 필요합니다.",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(21730-21786)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(21934-21990)"],
     "$id": 31355,
     "$reviewed": {
       "ar-EG": "1f62223d",
@@ -2360,9 +2353,9 @@
     "fr-FR": "Configuration supérieure · Nécessite une carte graphique discrète",
     "ko-KR": "더 높은 구성 · 별도의 그래픽 카드 필요",
     "$files": [
-      "src/renderer/stores/plugin-center-store.support.ts(21863-21880)",
-      "src/renderer/stores/plugin-center-store.support.ts(25463-25480)",
-      "src/renderer/stores/plugin-center-store.support.ts(26657-26674)"
+      "src/renderer/stores/plugin-center-store.support.ts(22067-22084)",
+      "src/renderer/stores/plugin-center-store.support.ts(25667-25684)",
+      "src/renderer/stores/plugin-center-store.support.ts(26861-26878)"
     ],
     "$id": 31356,
     "$reviewed": {
@@ -2371,7 +2364,6 @@
       "en-US": "be8eff03",
       "es-ES": "a119c1c7",
       "fr-FR": "83295053",
-      "ja-JP": "a2419bcf",
       "ko-KR": "a5e321aa",
       "pt-PT": "f6b70169",
       "ru-RU": "e67b7f7c"
@@ -2387,7 +2379,7 @@
     "de-DE": "Komprimierte Paketperspektive und Tiefenparser",
     "fr-FR": "Analyseur de perspective et de profondeur de package compressé",
     "ko-KR": "압축된 패키지 관점 및 깊이 파서",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(21971-21986)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(22175-22190)"],
     "$id": 31357,
     "$reviewed": {
       "ar-EG": "1a2bc421",
@@ -2411,7 +2403,7 @@
     "de-DE": "[Komprimiertes Paket direkt ohne Dekomprimierung durchsuchen] Sie können den Dateiinhalt in der ZIP-/RAR-Datei direkt anzeigen und durchsuchen, ohne sie zu dekomprimieren, ohne zusätzliche Computerbelastung.",
     "fr-FR": "[Rechercher le package compressé directement sans décompresser] Vous pouvez directement afficher et rechercher le contenu du fichier à l'intérieur du zip/rar sans le décompresser, sans aucune charge informatique supplémentaire.",
     "ko-KR": "[압축해제 없이 압축된 패키지 직접 검색] zip/rar 안의 파일 내용을 압축해제 없이 바로 열람 및 검색이 가능하며 추가적인 컴퓨터 부담도 없습니다.",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(22304-22367)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(22508-22571)"],
     "$id": 31358,
     "$reviewed": {
       "ar-EG": "24efdf89",
@@ -2435,7 +2427,7 @@
     "de-DE": "Minimale Konfigurationsanforderungen · Keine zusätzliche Belastung",
     "fr-FR": "Exigences de configuration minimales · Aucune charge supplémentaire",
     "ko-KR": "최소 구성 요구 사항 · 추가 부담 없음",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(22447-22465)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(22651-22669)"],
     "$id": 31359,
     "$reviewed": {
       "ar-EG": "9e1a6885",
@@ -2443,7 +2435,6 @@
       "en-US": "60f0c33c",
       "es-ES": "a2116dca",
       "fr-FR": "7478563d",
-      "ja-JP": "2b6d45ec",
       "ko-KR": "9b83d1ba",
       "pt-PT": "5809ffc8",
       "ru-RU": "0b5f11f3"
@@ -2459,7 +2450,7 @@
     "de-DE": "Gesichtserkennung und Clustering von Fotoalbum-Charakteren",
     "fr-FR": "Reconnaissance faciale et regroupement de personnages d'albums photo",
     "ko-KR": "얼굴 인식 및 사진 앨범 문자 클러스터링",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(22558-22573)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(22762-22777)"],
     "$id": 34935,
     "$reviewed": {
       "ar-EG": "125fbd20",
@@ -2483,7 +2474,7 @@
     "de-DE": "[Automatisch erkennen, wer auf dem Foto ist] Erkennen Sie automatisch das Gesicht auf dem Foto, fügen Sie die Fotos derselben Person zusammen und stöbern Sie schnell nach Zeichen im Album.Gewöhnliche Computer können laufen.",
     "fr-FR": "[Reconnaître automatiquement qui est sur la photo] Reconnaissez automatiquement le visage sur la photo, rassemblez les photos de la même personne et parcourez rapidement l'album par personnage.Les ordinateurs ordinaires peuvent fonctionner.",
     "ko-KR": "[자동으로 사진에 누가 인식]자동으로 사진에 얼굴을 인식 함께 같은 사람의 사진을 넣어,신속하게 문자로 앨범을 뒤적 거리다.일반 컴퓨터를 실행할 수 있습니다.",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(22893-22960)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(23097-23164)"],
     "$id": 34936,
     "$reviewed": {
       "ar-EG": "1edbe78d",
@@ -2508,10 +2499,10 @@
     "fr-FR": "Faibles exigences de configuration · Les ordinateurs ordinaires fonctionnent correctement",
     "ko-KR": "낮은 구성 요구 사항*일반 컴퓨터가 원활하게 실행",
     "$files": [
-      "src/renderer/stores/plugin-center-store.support.ts(23040-23060)",
-      "src/renderer/stores/plugin-center-store.support.ts(23634-23654)",
-      "src/renderer/stores/plugin-center-store.support.ts(24868-24888)",
-      "src/renderer/stores/plugin-center-store.support.ts(26052-26072)"
+      "src/renderer/stores/plugin-center-store.support.ts(23244-23264)",
+      "src/renderer/stores/plugin-center-store.support.ts(23838-23858)",
+      "src/renderer/stores/plugin-center-store.support.ts(25072-25092)",
+      "src/renderer/stores/plugin-center-store.support.ts(26256-26276)"
     ],
     "$id": 34937,
     "$reviewed": {
@@ -2536,7 +2527,7 @@
     "de-DE": "Professionelle Objekterkennung",
     "fr-FR": "Détection d'objets professionnelle",
     "ko-KR": "직업적인 목표 탐지",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(23153-23163)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(23357-23367)"],
     "$id": 34938,
     "$reviewed": {
       "ar-EG": "5dfb1766",
@@ -2560,7 +2551,7 @@
     "de-DE": "[Markieren Sie auf einen Blick, was auf dem Foto zu sehen ist] Rahmen und identifizieren Sie gängige Objekte (Personen, Autos, Tiere, Gegenstände usw.) automatisch ein.) auf dem Foto, und Sie können nach Objektinhalten nach Bildern suchen.Gewöhnliche Computer können laufen.",
     "fr-FR": "[Marquez ce qu'il y a sur la photo en un coup d'œil] Cadrez et identifiez automatiquement les objets courants (personnes, voitures, animaux, objets, etc.) sur la photo, et vous pouvez rechercher des images par contenu d'objet.Les ordinateurs ordinaires peuvent fonctionner.",
     "ko-KR": "[사진에 있는 것을 한눈에 표시]일반적인 물체(사람,자동차,동물,물체 등)를 자동으로 프레임과 식별합니다.)사진에서,당신은 객체 내용에 의해 사진을 검색 할 수 있습니다.일반 컴퓨터를 실행할 수 있습니다.",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(23483-23554)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(23687-23758)"],
     "$id": 34939,
     "$reviewed": {
       "ar-EG": "29a22ae8",
@@ -2584,7 +2575,7 @@
     "de-DE": "Passwort-Manager und lokale Verschlüsselung knacken",
     "fr-FR": "Gestionnaire de mots de passe et craquage de cryptage local",
     "ko-KR": "암호 관리자 및 로컬 암호화 크래킹",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(23751-23766)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(23955-23970)"],
     "$id": 34940,
     "$reviewed": {
       "ar-EG": "6d7c1692",
@@ -2608,7 +2599,7 @@
     "de-DE": "[Zwei Möglichkeiten zum Öffnen verschlüsselter Dateien] ① Haben Sie ein Passwort: Merken Sie sich Ihr komprimiertes Paket- / Office-Passwort einheitlich, und Sie müssen es beim nächsten Entpacken nicht manuell eingeben. ② Passwort vergessen: Verwenden Sie eine professionelle und effiziente Cracking-Technologie, um es automatisch lokal auf Ihrem Computer abzurufen. , Der gesamte Prozess befindet sich nicht in der Cloud und die Dateien sind nicht durchgesickert.",
     "fr-FR": "[Deux façons de vous aider à ouvrir des fichiers cryptés] ① Ayez un mot de passe: mémorisez uniformément votre mot de passe de package/Bureau compressé, et vous n'avez pas besoin de le saisir manuellement la prochaine fois que vous le décompressez; ② Mot de passe oublié: Utilisez une technologie de craquage professionnelle et efficace pour le récupérer automatiquement localement sur votre ordinateur. , L'ensemble du processus n'est pas sur le cloud et les fichiers ne sont pas divulgués.",
     "ko-KR": "[당신이 암호화 된 파일을 열 수 있도록하는 두 가지 방법]①암호가:균일하게 압축 된 패키지/사무실 암호를 기억하고 당신이 그것을 압축을 수동으로 다음 시간을 입력 할 필요가 없습니다;②암호를 잊어 버렸습니다:자동으로 컴퓨터에 로컬로 검색하는 전문적이고 효율적인 크래킹 기술을 사용합니다. ,전체 프로세스가 클라우드에 있지 않고,파일이 유출되지 않습니다.",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(24080-24186)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(24284-24390)"],
     "$id": 34941,
     "$reviewed": {
       "ar-EG": "74a592b0",
@@ -2632,7 +2623,7 @@
     "de-DE": "Geringe Konfigurationsanforderungen * Gewöhnlicher Computer kann ausgeführt werden",
     "fr-FR": "Faibles exigences de configuration * Un ordinateur ordinaire peut fonctionner",
     "ko-KR": "낮은 구성 요구 사항·일반 컴퓨터를 실행할 수 있습니다",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(24266-24286)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(24470-24490)"],
     "$id": 34942,
     "$reviewed": {
       "ar-EG": "2aa3a0c2",
@@ -2656,7 +2647,7 @@
     "de-DE": "Hochauflösende Bilder und Videos",
     "fr-FR": "Photos et vidéos haute définition",
     "ko-KR": "고화질 사진 및 비디오",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(24378-24389)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(24582-24593)"],
     "$id": 38290,
     "$reviewed": {
       "ar-EG": "82f9bd55",
@@ -2680,7 +2671,7 @@
     "de-DE": "[Ein-Klick-Klarheit von Fotos und Videos mit niedriger Auflösung] Intelligentes High-Definition von Bildern und Videos mit niedriger Auflösung, alten Fotos, Handy-Screenshots und unscharfen Videos ist nach dem Vergrößern immer noch deutlich zu sehen.Gewöhnliche Computer können laufen.",
     "fr-FR": "[Clarté en un clic des photos et vidéos basse définition] La haute définition intelligente des images et vidéos basse résolution, des anciennes photos, des captures d'écran de téléphones portables et des vidéos floues peut toujours être vue clairement après un zoom avant.Les ordinateurs ordinaires peuvent fonctionner.",
     "ko-KR": "[저해상도 사진 및 비디오의 원 클릭 선명도]저해상도 사진 및 비디오,오래된 사진,휴대 전화 스크린 샷 및 흐린 비디오의 지능형 고화질은 확대 후에도 명확하게 볼 수 있습니다.일반 컴퓨터를 실행할 수 있습니다.",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(24712-24788)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(24916-24992)"],
     "$id": 38291,
     "$reviewed": {
       "ar-EG": "23e3f4ee",
@@ -2704,7 +2695,7 @@
     "de-DE": "Bildvideo zum Code",
     "fr-FR": "Image vidéo au code",
     "ko-KR": "코드에 그림 비디오",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(24981-24992)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(25185-25196)"],
     "$id": 38292,
     "$reviewed": {
       "ar-EG": "5d072429",
@@ -2728,7 +2719,7 @@
     "de-DE": "[Identifizieren und Wiederherstellen des codierten Bereichs] Ermitteln Sie automatisch den Speicherort der teilweise codierten Bilder und Videos und versuchen Sie mit intelligenter Reparaturtechnologie, das Original wiederherzustellen content.It es wird empfohlen, einen Computer mit einer separaten Grafikkarte einzuschalten.",
     "fr-FR": "[Identifier et restaurer la zone codée] Découvrez automatiquement l'emplacement des images et vidéos partiellement codées et utilisez une technologie de réparation intelligente pour essayer de restaurer l'original content.It il est recommandé d'allumer un ordinateur avec une carte graphique discrète.",
     "ko-KR": "[코딩 된 영역 식별 및 복원]부분적으로 코딩 된 사진 및 비디오의 위치를 자동으로 찾고 지능형 복구 기술을 사용하여 원본을 복원하려고합니다.content.It 이산 그래픽 카드와 컴퓨터를 설정하는 것이 좋습니다.",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(25315-25386)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(25519-25590)"],
     "$id": 38293,
     "$reviewed": {
       "ar-EG": "7ea96fb0",
@@ -2752,7 +2743,7 @@
     "de-DE": "Bild- und Video-Wasserzeichen",
     "fr-FR": "Filigranage d'images et de vidéos",
     "ko-KR": "사진 및 비디오 워터 마킹",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(25574-25585)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(25778-25789)"],
     "$id": 38294,
     "$reviewed": {
       "ar-EG": "4ead28db",
@@ -2776,7 +2767,7 @@
     "de-DE": "[Lokale Wasserzeichen identifizieren und sauber entfernen] Ermitteln Sie automatisch die Position von Wasserzeichen in Bildern und Videos und löschen Sie sie sauber, ohne Spuren auf dem Bild zu hinterlassen.Gewöhnliche Computer können laufen.",
     "fr-FR": "[Identifier et supprimer proprement les filigranes locaux] Découvrez automatiquement l'emplacement des filigranes dans les images et les vidéos et effacez-les proprement, ne laissant aucune marque sur l'image.Les ordinateurs ordinaires peuvent fonctionner.",
     "ko-KR": "[로컬 워터마크 식별 및 깨끗하게 제거]사진 및 비디오에서 워터마크의 위치를 자동으로 찾아 깨끗하게 지우고 사진에 자국을 남기지 않습니다.일반 컴퓨터를 실행할 수 있습니다.",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(25908-25972)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(26112-26176)"],
     "$id": 38295,
     "$reviewed": {
       "ar-EG": "37f26d73",
@@ -2800,7 +2791,7 @@
     "de-DE": "Datei AI Titelbild",
     "fr-FR": "Image de couverture du fichier AI",
     "ko-KR": "파일 인공 지능 커버 이미지",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(26155-26166)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(26359-26370)"],
     "$id": 38296,
     "$reviewed": {
       "ar-EG": "2b6af67a",
@@ -2824,7 +2815,7 @@
     "de-DE": "[Automatische Zuordnung von Dokumenten ohne Cover] Generieren Sie auf intelligente Weise schöne AI-Cover-Bilder für Textdateien ohne Cover und erkennen Sie den Inhalt der Datei auf einen Blick beim Durchsuchen und organizing.It es wird empfohlen, einen Computer mit einer separaten Grafikkarte einzuschalten.",
     "fr-FR": "[Mappage automatique des documents sans couverture] Générez intelligemment de belles images de couverture AI pour les fichiers texte sans couverture, et reconnaissez le contenu du fichier en un coup d'œil lors de la navigation et organizing.It il est recommandé d'allumer un ordinateur avec une carte graphique discrète.",
     "ko-KR": "[표지 없는 문서 자동 매핑]표지 없는 텍스트 파일의 아름다운 인공지능 표지 이미지를 지능적으로 생성하고 탐색 및 탐색할 때 파일의 내용을 한 눈에 인식합니다.organizing.It 이산 그래픽 카드와 컴퓨터를 설정하는 것이 좋습니다.",
-    "$files": ["src/renderer/stores/plugin-center-store.support.ts(26505-26580)"],
+    "$files": ["src/renderer/stores/plugin-center-store.support.ts(26709-26784)"],
     "$id": 38297,
     "$reviewed": {
       "ar-EG": "93bf25dd",
@@ -2856,7 +2847,6 @@
       "en-US": "01125e1b",
       "es-ES": "c8bb3754",
       "fr-FR": "80bffc3a",
-      "ja-JP": "e0dab22b",
       "ko-KR": "e3f6953b",
       "pt-PT": "b26fccf9",
       "ru-RU": "e5f36c2f"
@@ -4107,7 +4097,6 @@
       "en-US": "215caa71",
       "es-ES": "4428a778",
       "fr-FR": "3bcde52b",
-      "ja-JP": "753fccba",
       "ko-KR": "e9f28a02",
       "pt-PT": "f3c10582",
       "ru-RU": "98802610"
