@@ -259,6 +259,8 @@
     "cross-env": "7.0.3",
     "dotenv": "17.2.3",
     "electron": "45.2.1",
+    "electron-installer-debian": "^4.0.0",
+    "electron-installer-redhat": "^4.0.0",
     "electron-vite": "5.0.0",
     "fast-check": "4.5.3",
     "javascript-obfuscator": "5.1.0",
