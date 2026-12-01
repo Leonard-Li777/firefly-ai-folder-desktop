@@ -22,12 +22,16 @@ const PRIVATE_RESOURCES_DIR =
   process.env.FIREFLY_PRIVATE_RESOURCES_DIR ||
   [
     path.resolve(__dirname, '../../.firefly-resources-private'),
-    path.resolve(__dirname, '../../../firefly-resources-private'),
-    path.resolve(__dirname, '../firefly-resources')
+    path.resolve(__dirname, '../../../firefly-resources-private')
   ].find(p => fs.existsSync(path.join(p, 'lib', 'product-assembler.js')))
+if (!PRIVATE_RESOURCES_DIR) {
+  throw new Error(
+    'ERR_PRIVATE_RESOURCES_DIR_NOT_FOUND: 未找到私有资源仓 lib/product-assembler.js，请设置 FIREFLY_PRIVATE_RESOURCES_DIR 或检出 ../firefly-resources-private'
+  )
+}
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const { resolveTopLevelResourceDirs } = require(
-  path.join(PRIVATE_RESOURCES_DIR!, 'lib', 'product-assembler')
+  path.join(PRIVATE_RESOURCES_DIR, 'lib', 'product-assembler')
 )
 
 // extraResources 配置 - 从 apps/firefly-resources/products/desktop.resources.json 自动派生，
