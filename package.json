@@ -24,7 +24,7 @@
     "rebuild:macos-universal": "node pro/scripts/run.js rebuild-macos-universal.js",
     "rebuild:electron-binary": "node -e \"require('child_process').execSync('node \\\"' + require.resolve('electron/install.js') + '\\\"', { cwd: process.cwd(), stdio: 'inherit' })\"",
     "rebuild:extract-file-icon": "node pro/scripts/run.js rebuild-extract-icon.js",
-    "rebuild:all": "node -e \"if (process.platform === 'darwin' && process.env.BUILD_ARCH === 'universal') { require('child_process').execSync('pnpm run rebuild:electron-binary && pnpm run rebuild:macos-universal', {stdio: 'inherit'}); } else { require('child_process').execSync('pnpm run rebuild:electron-binary && pnpm run rebuild:better-sqlite3 && pnpm run rebuild:sharp && pnpm run rebuild:macos-alias && pnpm run rebuild:extract-file-icon', {stdio: 'inherit'}); }\"",
+    "rebuild:all": "node -e \"if (process.platform === 'darwin' && process.env.BUILD_ARCH === 'universal') { require('child_process').execSync('pnpm run rebuild:electron-binary && pnpm run rebuild:macos-universal', {stdio: 'inherit'}); } else { require('child_process').execSync('pnpm run rebuild:electron-binary && pnpm run rebuild:sharp && pnpm run rebuild:macos-alias && pnpm run rebuild:extract-file-icon', {stdio: 'inherit'}); }\"",
     "publish:github": "node pro/scripts/run.js publish-to-github.js",
     "publish:r2": "node pro/scripts/run.js publish-to-r2.js",
     "publish:all": "pnpm run publish:r2 && pnpm run publish:github",
