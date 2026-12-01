@@ -604,7 +604,10 @@ export default defineConfig(({ command, mode }) => {
     //  file-download-service 的重复条目探测）→ 交给 rollup 内联，彻底消除 MODULE_NOT_FOUND
     'jszip',
     'adm-zip',
-    'electron-updater'
+    'electron-updater',
+    'undici',
+    'uuid',
+    'yauzl'
   ]
 
   const bundledDeps = isProd ? [...baseBundledDeps, ...productionBundledDeps] : baseBundledDeps
@@ -651,7 +654,8 @@ export default defineConfig(({ command, mode }) => {
         },
         {
           name: 'cleanup-stale-protected',
-          buildStart() {
+          apply: 'build',
+          closeBundle() {
             const mainDir = path.resolve(__dirname, outDirName, 'main')
             if (!fs.existsSync(mainDir)) return
             const referenced = new Set<string>()
@@ -1005,6 +1009,7 @@ export default defineConfig(({ command, mode }) => {
       plugins: [rewriteRelativeRequire],
       build: {
         emptyOutDir: false,
+        sourcemap: !isProd,
         outDir: `${outDirName}/preload`,
         // 当 NO_MAIN_RESTART=true 时禁用 watch，避免代码变化后自动重启应用
         watch: noMainRestart

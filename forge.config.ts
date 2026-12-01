@@ -129,7 +129,6 @@ const EXTERNAL_DEPENDENCIES = [
   'sharp',
   'extract-file-icon',
   '@img/sharp-win32-x64',
-  '@img/sharp-libvips-win32-x64',
   '@img/sharp-darwin-x64',
   '@img/sharp-libvips-darwin-x64',
   '@img/sharp-darwin-arm64',
@@ -153,7 +152,6 @@ const EXTERNAL_DEPENDENCIES = [
   'semver',
   'node-gyp-build', // better-sqlite3 的依赖
   'detect-libc', // 原生模块检测依赖
-  'node-addon-api', // 原生模块 API
   'extract-file-icon', // Windows 高清文件图标提取原生模块（主进程运行时 require）
   '@img/colour',
   'canvas',
@@ -255,6 +253,11 @@ const FRONTEND_IGNORE_MODULES = [
   'tw-animate-css',
   'date-fns',
   'react-window',
+  'tailwind-merge',
+  'pdfjs-dist',
+  'node-addon-api',
+  // jieba-wasm 的 wasm 已由 electron.vite.config.mts 拷贝到 out_build/main 与 out_build/renderer/assets
+  'jieba-wasm',
   // 国际化和分析（由 Vite 打包）
   '@voerkai18n',
   '@posthog',
@@ -835,7 +838,12 @@ const config: ForgeConfig = {
             const lock = JSON.parse(fs.readFileSync(lockPath, 'utf8'))
             const engine = lock?.engines?.['llamafile']
             if (engine?.platforms) {
-              const osKey = process.platform === 'darwin' ? 'darwin' : process.platform === 'win32' ? 'win32' : 'linux'
+              const osKey =
+                process.platform === 'darwin'
+                  ? 'darwin'
+                  : process.platform === 'win32'
+                    ? 'win32'
+                    : 'linux'
               const targetArch = getArch()
               const archKey = targetArch === 'arm64' ? 'arm64' : 'x64'
               const key = `${osKey}-${archKey}`
@@ -852,7 +860,9 @@ const config: ForgeConfig = {
         }
       } else {
         // V4 创世架构：llama.cpp 引擎及模型完全由 firefly-ai-engine 在线按需管理与下载，构建期不随包携带
-        console.log(`[prePackage] ℹ️ V4 架构：AI 引擎 (${aiEngine}) 由 firefly-ai-engine 运行时在线按需下载，构建期免打包`)
+        console.log(
+          `[prePackage] ℹ️ V4 架构：AI 引擎 (${aiEngine}) 由 firefly-ai-engine 运行时在线按需下载，构建期免打包`
+        )
       }
 
       const binDir = resolveResourcePath('build/extraResources/bin')
@@ -863,50 +873,50 @@ const config: ForgeConfig = {
       } else {
         console.log(`[prePackage] ✅ 发现 bin 目录，将直接打包二进制工具。`)
 
-            // slice-3 极致瘦身：剔除 llama.cpp 重型加速引擎包（CUDA/ROCm/SYCL/HIP），
-            // 可缩减数百 MB 安装体积而不影响 Tier 1（Omni）保底能力。
-            const engineSlim = process.env.ENGINE_SLIM !== 'false'
-            if (engineSlim && process.platform === 'win32') {
-              const removed: string[] = []
-              for (const dirent of fs.readdirSync(binDir, { withFileTypes: true })) {
-                const dirName = dirent.name
-                if (!dirent.isDirectory()) continue
-                if (
-                  /llama-.*-win-(cuda|rocm|sycl|hip)-/i.test(dirName) ||
-                  /(^|-)(cuda|rocm|sycl|hip)(-|$)/i.test(dirName)
-                ) {
-                  removed.push(dirName)
-                  fs.rmSync(path.join(binDir, dirName), { recursive: true, force: true })
-                }
-              }
-              if (removed.length > 0) {
-                console.log(
-                  `[prePackage] 🔪 已剔除 ${removed.length} 个重型加速引擎目录 (ENGINE_SLIM): ${removed.join(', ')}`
-                )
-              }
-            }
-
-            // slice-3：同步与校验 Tier 2 引擎二进制 (firefly-ai-engine)
-            const engineBinDir = path.join(binDir, 'firefly-ai-engine')
-            const engineExeName =
-              process.platform === 'win32' ? 'firefly-ai-engine.exe' : 'firefly-ai-engine'
-            const hasDeployedExe = fs.existsSync(path.join(engineBinDir, engineExeName))
-
-            if (hasDeployedExe) {
-              console.log(`[prePackage] ✅ Tier 2 引擎已就绪并内嵌: ${engineBinDir}`)
-            } else {
-              const errMsg = `[prePackage] ❌ 未在 bin 目录找到 Tier 2 引擎可执行文件 (${engineExeName})，请确保先执行 setup-resources`
-              if (
-                process.env.CI ||
-                process.env.GITHUB_ACTIONS ||
-                process.env.NODE_ENV === 'production'
-              ) {
-                throw new Error(errMsg)
-              } else {
-                console.warn(`[prePackage] ⚠️ ${errMsg}`)
-              }
+        // slice-3 极致瘦身：剔除 llama.cpp 重型加速引擎包（CUDA/ROCm/SYCL/HIP），
+        // 可缩减数百 MB 安装体积而不影响 Tier 1（Omni）保底能力。
+        const engineSlim = process.env.ENGINE_SLIM !== 'false'
+        if (engineSlim && process.platform === 'win32') {
+          const removed: string[] = []
+          for (const dirent of fs.readdirSync(binDir, { withFileTypes: true })) {
+            const dirName = dirent.name
+            if (!dirent.isDirectory()) continue
+            if (
+              /llama-.*-win-(cuda|rocm|sycl|hip)-/i.test(dirName) ||
+              /(^|-)(cuda|rocm|sycl|hip)(-|$)/i.test(dirName)
+            ) {
+              removed.push(dirName)
+              fs.rmSync(path.join(binDir, dirName), { recursive: true, force: true })
             }
           }
+          if (removed.length > 0) {
+            console.log(
+              `[prePackage] 🔪 已剔除 ${removed.length} 个重型加速引擎目录 (ENGINE_SLIM): ${removed.join(', ')}`
+            )
+          }
+        }
+
+        // slice-3：同步与校验 Tier 2 引擎二进制 (firefly-ai-engine)
+        const engineBinDir = path.join(binDir, 'firefly-ai-engine')
+        const engineExeName =
+          process.platform === 'win32' ? 'firefly-ai-engine.exe' : 'firefly-ai-engine'
+        const hasDeployedExe = fs.existsSync(path.join(engineBinDir, engineExeName))
+
+        if (hasDeployedExe) {
+          console.log(`[prePackage] ✅ Tier 2 引擎已就绪并内嵌: ${engineBinDir}`)
+        } else {
+          const errMsg = `[prePackage] ❌ 未在 bin 目录找到 Tier 2 引擎可执行文件 (${engineExeName})，请确保先执行 setup-resources`
+          if (
+            process.env.CI ||
+            process.env.GITHUB_ACTIONS ||
+            process.env.NODE_ENV === 'production'
+          ) {
+            throw new Error(errMsg)
+          } else {
+            console.warn(`[prePackage] ⚠️ ${errMsg}`)
+          }
+        }
+      }
 
       nativeModuleDependenciesToPackage = Array.from(
         await getExternalNestedDependencies(EXTERNAL_DEPENDENCIES)
@@ -1378,13 +1388,24 @@ const config: ForgeConfig = {
         return true
       }
 
-      // 如果是 package.json, out_build, assets 及其内部文件，直接保留
+      // 如果是 package.json, assets 及其内部文件，直接保留
       if (
         relativePath === 'package.json' ||
         relativePath === './package.json' ||
-        topLevelName === 'out_build' ||
         topLevelName === 'assets'
       ) {
+        return false
+      }
+
+      if (topLevelName === 'out_build') {
+        // 拦截构建产物中的 sourcemap
+        if (relativePath.endsWith('.map')) return true
+        // FlyfishPreview 固定使用非版本化路径 file-viewer/wasm/cad/，拦截历史版本目录（如 0.8.0/0.8.3/0.8.4）
+        if (
+          /^out_build\/renderer\/file-viewer\/wasm\/cad\/\d+\.\d+\.\d+(\/|$)/.test(relativePath)
+        ) {
+          return true
+        }
         return false
       }
 
@@ -1393,7 +1414,7 @@ const config: ForgeConfig = {
         // 明确忽略 node_modules 中的缓存、无用内部目录和纯前端编译时依赖
         // 注意：不无条件排除整个 .pnpm 目录，因为间接依赖存储在其中，之后根据包名进行精准过滤
         if (
-          /(^|\/)(\.vite|\.vite-temp|.cache|\.bin|\.npm|\.yarn|__tests__|\.turbo)(?=\/|$)/.test(
+          /(^|\/)(\.vite|\.vite-temp|\.cache|\.bin|\.npm|\.yarn|__tests__|\.turbo|\.ignored_[^/]+)(?=\/|$)/.test(
             relativePath
           )
         ) {
@@ -1423,7 +1444,13 @@ const config: ForgeConfig = {
         // 剔除 pnpm 虚拟仓里的纯开发期工具链：Electron 宿主本体（devDependency，运行期用内置 electron 模块）
         // 与 @electron-internal/extract-zip（仅 electron 安装器使用）。整目录剔除还能消掉 31 个跨平台 .node 噪声。
         if (/^node_modules\/\.pnpm\/electron@/.test(relativePath)) return true
-        if (/^node_modules\/\.pnpm\/@electron-internal\+/.test(relativePath)) return true
+        if (
+          /^node_modules\/\.pnpm\/(?:node_modules\/@electron-internal\/|@electron-internal\+)/.test(
+            relativePath
+          )
+        ) {
+          return true
+        }
 
         // 剔除 package.json 中声明的 devDependencies
         const devDeps = Object.keys(packageJson.devDependencies || {})
@@ -1457,8 +1484,40 @@ const config: ForgeConfig = {
           return true
         }
 
+        // 剔除 better-sqlite3 的 C 源码目录及非目标平台 prebuilds
+        if (relativePath.startsWith('node_modules/better-sqlite3/')) {
+          if (
+            relativePath.startsWith('node_modules/better-sqlite3/deps/') ||
+            relativePath.startsWith('node_modules/better-sqlite3/src/')
+          ) {
+            return true
+          }
+          const prebuildMatch = /^node_modules\/better-sqlite3\/prebuilds\/([^/]+)\.node$/.exec(
+            relativePath
+          )
+          if (prebuildMatch) {
+            const currentArch = getArch() === 'arm64' ? 'arm64' : 'x64'
+            const isDarwinUniversal =
+              process.platform === 'darwin' &&
+              (getArch() === 'universal' || process.env.npm_config_arch === 'universal')
+            const allowed = isDarwinUniversal
+              ? new Set(['darwin-arm64', 'darwin-x64'])
+              : new Set([`${process.platform}-${currentArch}`])
+            if (!allowed.has(prebuildMatch[1])) return true
+          }
+        }
+
+        // 剔除 react-dom 开发/性能分析版本（保留生产构建以兼容 @voerkai18n/react）
+        if (/^node_modules\/react-dom\/cjs\/.*\.development\.js$/.test(relativePath)) {
+          return true
+        }
+
         // 剔除不匹配当前平台架构的 sharp 二进制包
         if (relativePath.includes('node_modules/@img/sharp')) {
+          // Windows 下 @img/sharp-win32-x64@0.35+ 已内置 libvips-42.dll，无需 sharp-libvips-win32-*
+          if (process.platform === 'win32' && relativePath.includes('sharp-libvips-win32-')) {
+            return true
+          }
           const currentPlatform = process.platform
           const targetArch = getArch()
           const isDarwinUniversal =
@@ -1564,8 +1623,7 @@ const config: ForgeConfig = {
     // 2) 若暂存目录落在仓库内（含 .packager-tmp），electron-vite dev 与 engine/omni deploy --watch
     //    的 chokidar 监听会持有目录句柄，收尾 rename 同样被拒（Access is denied）。
     // 因此固定到「同卷、仓库外」的独立目录，可用 FF_PACKAGER_TMP 覆盖。
-    tmpdir:
-      process.env.FF_PACKAGER_TMP || path.resolve(__dirname, '../../..', '.ff-packager-tmp'),
+    tmpdir: process.env.FF_PACKAGER_TMP || path.resolve(__dirname, '../../..', '.ff-packager-tmp'),
     // macOS 通用应用配置：仅在 Universal 构建模式下启用，单架构打包时设为 undefined 防止体积膨胀与重复打包
     osxUniversal:
       getArch() === 'universal'
