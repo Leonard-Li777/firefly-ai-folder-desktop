@@ -1679,7 +1679,7 @@
         "name": "04-Declaración de impuestos y formulario de impuestos",
         "children": [
           {
-            "name": "Declaración de impuestos"
+            "name": "Factura de impuestos"
           },
           {
             "name": "Comprobante de pago de impuestos"
@@ -15215,7 +15215,7 @@
             "name": "Archivo comprimido"
           },
           {
-            "name": "Imagen de disco"
+            "name": "Imagen de disco óptico"
           }
         ]
       },
@@ -17758,7 +17758,7 @@
             "name": "Orden de entrega del departamento"
           },
           {
-            "name": "Resbalón de circulación"
+            "name": "Hoja circular"
           }
         ]
       },
@@ -18002,7 +18002,7 @@
             "name": "Recibo de pago de agua, electricidad, gas y banda ancha"
           },
           {
-            "name": "Extracto bancario"
+            "name": "Extracto de cuenta"
           },
           {
             "name": "Comprobantes de depósito y gestión financiera"
@@ -18401,7 +18401,7 @@
             "name": "Dramas europeos y americanos"
           },
           {
-            "name": "Dramas japoneses y coreanos"
+            "name": "Dramas japoneses y coreanos."
           }
         ]
       },
@@ -22111,7 +22111,7 @@
             "name": "Folleto PDF"
           },
           {
-            "name": "Preguntas de práctica"
+            "name": "ejercicio"
           }
         ]
       },
@@ -22153,7 +22153,7 @@
             "name": "Distribución de la plataforma"
           },
           {
-            "name": "Video promocional"
+            "name": "Vídeo promocional"
           }
         ]
       }
@@ -22363,7 +22363,7 @@
             "name": "Mapa Interactivo de Barrage"
           },
           {
-            "name": "Tarjeta de productos básicos"
+            "name": "Tarjeta de producto"
           }
         ]
       },
@@ -22909,7 +22909,7 @@
     "version": "1.0.0",
     "persona": "Instituciones de investigación y organizadores de eventos de campamentos",
     "category": "office",
-    "summary": "Plan de itinerario, plan de seguridad, notificación a los padres al archivo de la organización del campamento de investigación para la reanudación del evento. ",
+    "summary": "Plan de itinerario, plan de seguridad, notificación a los padres al archivo de la organización del campamento de investigación para la reanudación del evento.",
     "source": "official",
     "status": "published",
     "workspace_config": {
@@ -23073,7 +23073,7 @@
         "name": "03-Notificación y registro de Padres",
         "children": [
           {
-            "name": "Formulario de inscripción"
+            "name": "impreso de solicitud"
           },
           {
             "name": "Aviso para padres"
@@ -23104,7 +23104,7 @@
             "name": "Trabajos de estudiantes"
           },
           {
-            "name": "Certificado de Finalización"
+            "name": "Certificado de graduación"
           },
           {
             "name": "Registro de evaluación"
@@ -24170,7 +24170,7 @@
         "name": "01-Cuenta y extracto",
         "children": [
           {
-            "name": "Extracto bancario"
+            "name": "Extracto de cuenta"
           },
           {
             "name": "Factura de la tarjeta de crédito"
@@ -24448,10 +24448,10 @@
             "name": "Seguro de enfermedades graves"
           },
           {
-            "name": "Seguro médico"
+            "name": "Seguro medico"
           },
           {
-            "name": "Seguro de accidentes"
+            "name": "Seguro contra accidentes"
           },
           {
             "name": "Seguro de vida"
@@ -24806,7 +24806,7 @@
             "name": "Imagen principal del programa"
           },
           {
-            "name": "Imagen promocional"
+            "name": "Mapa publicitario"
           }
         ]
       },
@@ -25085,7 +25085,7 @@
             "name": "Script de Raspberry Pi"
           },
           {
-            "name": "Planos de conexiones."
+            "name": "circuitería"
           }
         ]
       },
@@ -25328,13 +25328,13 @@
         "name": "03-Exposición de productos terminados",
         "children": [
           {
-            "name": "Foto del producto terminado"
+            "name": "Fotos del producto terminado."
           },
           {
-            "name": "Fotografía del lugar"
+            "name": "Foto de la escena"
           },
           {
-            "name": "Foto comparativa"
+            "name": "Fotos comparativas"
           }
         ]
       },
@@ -25603,10 +25603,10 @@
         "name": "01-Generar imagen",
         "children": [
           {
-            "name": "Mapa de Wensheng"
+            "name": "Cuadro vicenciano"
           },
           {
-            "name": "Imagen imagen de la vida"
+            "name": "Tu Sheng Tu"
           },
           {
             "name": "Redibujado parcial"

@@ -669,7 +669,7 @@
             "name": "Die wichtigsten Punkte dieser Woche"
           },
           {
-            "name": "Meilensteine ​​in diesem Monat"
+            "name": "Meilensteine in diesem Monat"
           },
           {
             "name": "Aufgaben erledigt"
@@ -1679,7 +1679,7 @@
         "name": "04-Steuererklärung und Steuerformular",
         "children": [
           {
-            "name": "Steuererklärung"
+            "name": "Steuergesetz"
           },
           {
             "name": "Steuerbeleg"
@@ -4906,7 +4906,7 @@
             "name": "Entwurf"
           },
           {
-            "name": "Überarbeiteter Entwurf"
+            "name": "überarbeiteter Entwurf"
           },
           {
             "name": "Endgültiger Entwurf"
@@ -17758,7 +17758,7 @@
             "name": "Abteilung Lieferauftrag"
           },
           {
-            "name": "Umlaufschein"
+            "name": "Kreisförmiges Blatt"
           }
         ]
       },
@@ -18423,7 +18423,7 @@
         "name": "04-E-Bücher und Comics",
         "children": [
           {
-            "name": "E-Book  "
+            "name": "E-Book"
           },
           {
             "name": "Comics"
@@ -22111,7 +22111,7 @@
             "name": "Handzettel PDF"
           },
           {
-            "name": "Übungsfragen"
+            "name": "Übungsaufgabe"
           }
         ]
       },
@@ -22153,7 +22153,7 @@
             "name": "Plattformverteilung"
           },
           {
-            "name": "Werbevideos"
+            "name": "Werbevideo"
           }
         ]
       }
@@ -22363,7 +22363,7 @@
             "name": "Interaktive Karte von Barrage"
           },
           {
-            "name": "Warenkarte"
+            "name": "Produktkarte"
           }
         ]
       },
@@ -22877,7 +22877,7 @@
             "name": "Essay über das Pflanzen von Gras"
           },
           {
-            "name": "Jiangsu"
+            "name": "Jiugongge"
           }
         ]
       },
@@ -23073,7 +23073,7 @@
         "name": "03-Benachrichtigung und Registrierung der Eltern",
         "children": [
           {
-            "name": "Anmeldeformular"
+            "name": "Bewerbungsformular"
           },
           {
             "name": "Hinweis für Eltern"
@@ -23104,7 +23104,7 @@
             "name": "Studentische Arbeiten"
           },
           {
-            "name": "Abschlusszertifikat"
+            "name": "Abschlusszeugnis"
           },
           {
             "name": "Bewertungsprotokoll"
@@ -24806,7 +24806,7 @@
             "name": "Hauptmotiv der Sendung"
           },
           {
-            "name": "Werbebild"
+            "name": "Werbekarte"
           }
         ]
       },
@@ -25085,7 +25085,7 @@
             "name": "Raspberry-Pi-Skript"
           },
           {
-            "name": "Gezeichnet wurde."
+            "name": "Schaltkreis"
           }
         ]
       },
@@ -25328,13 +25328,13 @@
         "name": "03 – Präsentation des fertigen Produkts",
         "children": [
           {
-            "name": "Foto des fertigen Produkts"
+            "name": "Fotos des fertigen Produkts"
           },
           {
             "name": "Szenenfoto"
           },
           {
-            "name": "Vergleichsbild"
+            "name": "Vergleichsfotos"
           }
         ]
       },
@@ -25603,10 +25603,10 @@
         "name": "01-Bild generieren",
         "children": [
           {
-            "name": "Wensheng Karte"
+            "name": "Vinzentinisches Bild"
           },
           {
-            "name": "Bild Lebensbild"
+            "name": "Tu Sheng Tu"
           },
           {
             "name": "Teilweises Neuzeichnen"
