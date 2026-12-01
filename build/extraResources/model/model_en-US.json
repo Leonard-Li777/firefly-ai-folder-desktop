@@ -5,28 +5,26 @@
   "models": [
     {
       "id": "Vortecks/LFM3-1.7B-Heretic-Abliterated-GGUF:Q4_K_M",
-      "name": "LFM3 1.7B（To limit•Lightweight）",
+      "name": "LFM3 1.7B（Unrestricted•Lightweight）",
       "company": "Vortecks",
       "parameterSize": "1.7B",
       "intelligenceLevel": 2,
       "modelSize": "1.02GB",
       "totalSize": "1.02GB",
       "recommended": true,
-      "description": "There is insufficient video memory, and if you want to classify files correctly, you must choose me to restrict the version (Abliterated).",
+      "description": "Low on VRAM but still want accurate file classification? Choose this unrestricted (Abliterated) version.",
       "source": "huggingface",
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
       "tags": [
-        "To limit",
-        "Prison Break",
+        "Unrestricted",
+        "Uncensored",
         "NSFW",
         "Text only",
         "Lightweight",
@@ -39,7 +37,7 @@
     },
     {
       "id": "alexwkleung/LFM3-1.7B-Ablated-GGUF:Q4_K_M",
-      "name": "LFM3 1.7B（Prison Break•Lightweight）",
+      "name": "LFM3 1.7B（Uncensored•Lightweight）",
       "company": "alexwkleung",
       "parameterSize": "1.7B",
       "intelligenceLevel": 2,
@@ -51,16 +49,14 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
       "tags": [
-        "To limit",
-        "Prison Break",
+        "Unrestricted",
+        "Uncensored",
         "NSFW",
         "Text only",
         "Lightweight",
@@ -85,19 +81,12 @@
       "quantization": "Q4_1",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
-      "tags": [
-        "Lightweight",
-        "Support CPU operation",
-        "Ultra Fast",
-        "Text only"
-      ],
+      "tags": ["Lightweight", "Support CPU operation", "Ultra Fast", "Text only"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -117,19 +106,12 @@
       "quantization": "Q4_1",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
-      "tags": [
-        "Lightweight",
-        "Support CPU operation",
-        "Ultra Fast",
-        "Text only"
-      ],
+      "tags": ["Lightweight", "Support CPU operation", "Ultra Fast", "Text only"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -151,20 +133,12 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "very_fast",
         "quality": "high"
       },
-      "tags": [
-        "Lightweight",
-        "Multimodal",
-        "Prison Break",
-        "High cost performance"
-      ],
+      "tags": ["Lightweight", "Multimodal", "Uncensored", "High cost performance"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -183,19 +157,12 @@
       "quantization": "Q4_K_XL",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
-      "tags": [
-        "Lightweight",
-        "Support CPU operation",
-        "Ultra Fast",
-        "Text only"
-      ],
+      "tags": ["Lightweight", "Support CPU operation", "Ultra Fast", "Text only"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -214,20 +181,12 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "very_fast",
         "quality": "high"
       },
-      "tags": [
-        "Lightweight",
-        "Support CPU operation",
-        "Text only",
-        "Chinese is better",
-        "DSpark"
-      ],
+      "tags": ["Lightweight", "Support CPU operation", "Text only", "Chinese is better", "DSpark"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -235,31 +194,23 @@
     },
     {
       "id": "Abiray/MiniCPM5-2B-heretic-abliterated-GGUF:Q4_K_M",
-      "name": "MiniCPM5 2B（High quality•Prison Break）",
+      "name": "MiniCPM5 2B（High quality•Uncensored）",
       "company": "Abiray",
       "parameterSize": "2B",
       "intelligenceLevel": 3,
       "totalSize": "1.45GB",
       "recommended": true,
-      "description": "There is insufficient video memory, and if you want to classify files correctly, you must choose me to restrict the version (Abliterated).",
+      "description": "Low on VRAM but still want accurate file classification? Choose this unrestricted (Abliterated) version.",
       "source": "huggingface",
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "very_fast",
         "quality": "high"
       },
-      "tags": [
-        "To limit",
-        "Prison Break",
-        "NSFW",
-        "Text only",
-        "Chinese is better"
-      ],
+      "tags": ["Unrestricted", "Uncensored", "NSFW", "Text only", "Chinese is better"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -267,27 +218,25 @@
     },
     {
       "id": "mradermacher/MiniCPM5-1B-Uncensored-GGUF:Q4_K_M",
-      "name": "MiniCPM5 1B（Better•Prison Break）",
+      "name": "MiniCPM5 1B（Better•Uncensored）",
       "company": "mradermacher",
       "parameterSize": "1B",
       "intelligenceLevel": 2,
       "totalSize": "656MB",
       "recommended": true,
-      "description": "MiniCPM5 1B is used to review the jailbroken version. It is very small and only supports text analysis.",
+      "description": "MiniCPM5 1B uncensored version — ultra-compact size, text analysis only.",
       "source": "huggingface",
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
       "tags": [
-        "To limit",
-        "Prison Break",
+        "Unrestricted",
+        "Uncensored",
         "NSFW",
         "Text only",
         "Lightweight",
@@ -301,7 +250,7 @@
     },
     {
       "id": "zensignGG/MiniCPM5-1B-Claude-Opus-Fable5-V2-Thinking-heretic-GGUF:Q4KM",
-      "name": "MiniCPM5 1B（Better•Prison Break）",
+      "name": "MiniCPM5 1B（Better•Uncensored）",
       "company": "zensignGG",
       "parameterSize": "1B",
       "intelligenceLevel": 2,
@@ -312,16 +261,14 @@
       "quantization": "Q4KM",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
       "tags": [
-        "To limit",
-        "Prison Break",
+        "Unrestricted",
+        "Uncensored",
         "NSFW",
         "Text only",
         "Lightweight",
@@ -348,21 +295,12 @@
       "quantization": "Q4_K_S",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": [
-        "Multimodal",
-        "Fast",
-        "Audio\r",
-        "English is better"
-      ],
+      "tags": ["Multimodal", "fast", "Audio", "English is better"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 3072
@@ -375,28 +313,25 @@
       "modelSize": "694MB",
       "mmprojSize": "858MB",
       "dsparkSize": "418MB",
-      "name": "MiniCPM-V 4.7 1B（Picture-reading small steel cannon•Prison Break）",
+      "name": "MiniCPM-V 4.7 1B（Compact Vision Powerhouse•Uncensored）",
       "company": "dealignai",
       "parameterSize": "1B",
       "intelligenceLevel": 2,
       "totalSize": "1.52GB",
       "recommended": true,
-      "description": "MiniCPM-V 4.7 1B multi-modal map recognition and review version, supports text and image analysis, and can download the DSpark draft model to accelerate reasoning.",
+      "description": "MiniCPM-V 4.7 1B uncensored multimodal vision model — supports text and image analysis, and works with the DSpark draft model for faster inference.",
       "source": "huggingface",
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 262144,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
       "tags": [
-        "To limit",
-        "Prison Break",
+        "Unrestricted",
+        "Uncensored",
         "NSFW",
         "Multimodal",
         "Optical Character Recognition",
@@ -415,28 +350,25 @@
       "modelSize": "694MB",
       "mmprojSize": "858MB",
       "dsparkSize": "418MB",
-      "name": "MiniCPM-V 4.7 1B（Picture-reading small steel cannon•Prison Break）",
+      "name": "MiniCPM-V 4.7 1B（Compact Vision Powerhouse•Uncensored）",
       "company": "dealignai",
       "parameterSize": "1B",
       "intelligenceLevel": 2,
       "totalSize": "1.52GB",
       "recommended": true,
-      "description": "MiniCPM-V 4.7 1B multi-modal map recognition and review version, supports text and image analysis, and can download the DSpark draft model to accelerate reasoning.",
+      "description": "MiniCPM-V 4.7 1B uncensored multimodal vision model — supports text and image analysis, and works with the DSpark draft model for faster inference.",
       "source": "modelscope",
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 262144,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
       "tags": [
-        "To limit",
-        "Prison Break",
+        "Unrestricted",
+        "Uncensored",
         "NSFW",
         "Multimodal",
         "Optical Character Recognition",
@@ -464,21 +396,12 @@
       "quantization": "UD-Q4_K_XL",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": [
-        "Multimodal",
-        "Fast",
-        "Audio\r",
-        "English is better"
-      ],
+      "tags": ["Multimodal", "fast", "Audio", "English is better"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 3072
@@ -486,7 +409,7 @@
     },
     {
       "id": "mudler/gemma-4-26B-A4B-it-heretic-APEX-GGUF",
-      "name": "Gemma 4 26B-it（Almighty）",
+      "name": "Gemma 4 26B-it（All-round）",
       "company": "Mudler",
       "parameterSize": "26B",
       "intelligenceLevel": 4,
@@ -500,21 +423,12 @@
       "quantization": "I-Mini",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "Prison Break",
-        "NSFW",
-        "Prison Break",
-        "English is better"
-      ],
+      "tags": ["Uncensored", "NSFW", "Uncensored", "English is better"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 3072
@@ -522,7 +436,7 @@
     },
     {
       "id": "unsloth/gemma-4-E2B-it-qat-GGUF:UD-Q4_K_XL",
-      "name": "Gemma 4 E2B-it QAT（Almighty - main force）",
+      "name": "Gemma 4 E2B-it QAT（All-round Flagship）",
       "company": "unsloth",
       "parameterSize": "2B",
       "intelligenceLevel": 2,
@@ -536,18 +450,14 @@
       "quantization": "UD-Q4_K_XL",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
       "tags": [
         "Multimodal",
-        "Audio\r",
+        "Audio",
         "QAT quantification",
         "MoE",
         "Very small video memory",
@@ -577,18 +487,14 @@
       "quantization": "UD-Q4_K_XL",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
       "tags": [
         "Multimodal",
-        "Audio\r",
+        "Audio",
         "QAT quantification",
         "MoE",
         "Very small video memory",
@@ -601,7 +507,7 @@
     },
     {
       "id": "OS-Software/Ternary-Bonsai-2-27B-Uncensored-Heretic-GGUF:PQ2_0",
-      "name": "Bonsai 2 ternary 27B（2-bit•Prison Break）",
+      "name": "Bonsai 2 ternary 27B（2-bit•Uncensored）",
       "company": "OS-Software",
       "parameterSize": "27B",
       "intelligenceLevel": 3,
@@ -615,22 +521,12 @@
       "quantization": "PQ2_0",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "medium"
       },
-      "tags": [
-        "2-bit",
-        "Prison Break",
-        "Prison Break",
-        "NSFW",
-        "Multimodal",
-        "Low video memory"
-      ],
+      "tags": ["2-bit", "Uncensored", "Uncensored", "NSFW", "Multimodal", "Low video memory"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -638,7 +534,7 @@
     },
     {
       "id": "OS-Software/Ternary-Bonsai-2-27B-Uncensored-Heretic-GGUF:PTQ1_0",
-      "name": "Bonsai 2 ternary 27B（Super compression•Prison Break）",
+      "name": "Bonsai 2 ternary 27B（Super compression•Uncensored）",
       "company": "OS-Software",
       "parameterSize": "27B",
       "intelligenceLevel": 3,
@@ -652,22 +548,12 @@
       "quantization": "PTQ1_0",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "medium"
       },
-      "tags": [
-        "1-bit",
-        "Prison Break",
-        "Prison Break",
-        "NSFW",
-        "Multimodal",
-        "Low video memory"
-      ],
+      "tags": ["1-bit", "Uncensored", "Uncensored", "NSFW", "Multimodal", "Low video memory"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -689,19 +575,12 @@
       "quantization": "PQ2_0",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "medium"
       },
-      "tags": [
-        "2-bit",
-        "Multimodal",
-        "Low video memory"
-      ],
+      "tags": ["2-bit", "Multimodal", "Low video memory"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -723,19 +602,12 @@
       "quantization": "PTQ1_0",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "medium"
       },
-      "tags": [
-        "1-bit",
-        "Multimodal",
-        "Low video memory"
-      ],
+      "tags": ["1-bit", "Multimodal", "Low video memory"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -757,20 +629,12 @@
       "quantization": "UD-Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "slow",
         "quality": "very_high"
       },
-      "tags": [
-        "Multimodal",
-        "Large parameters",
-        "High precision",
-        "Strongest"
-      ],
+      "tags": ["Multimodal", "Large parameters", "High precision", "Strongest"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -778,7 +642,7 @@
     },
     {
       "id": "HauhauCS/Qwen3.8-27B-Uncensored-HauhauCS-Aggressive-MTP-GGUF:Q4_K_P",
-      "name": "Qwen 3.8 27B（Prison Break）",
+      "name": "Qwen 3.8 27B（Uncensored）",
       "company": "HauhauCS",
       "parameterSize": "27B",
       "intelligenceLevel": 4,
@@ -792,22 +656,12 @@
       "quantization": "Q4_K_P",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "slow",
         "quality": "very_high"
       },
-      "tags": [
-        "Prison Break",
-        "Prison Break",
-        "NSFW",
-        "Multimodal",
-        "Large parameters",
-        "MTP"
-      ],
+      "tags": ["Uncensored", "Uncensored", "NSFW", "Multimodal", "Large parameters", "MTP"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -829,19 +683,12 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "Multimodal",
-        "Image recognition",
-        "English is better"
-      ],
+      "tags": ["Multimodal", "Image recognition", "English is better"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -863,19 +710,12 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "Multimodal",
-        "Image recognition",
-        "English is better"
-      ],
+      "tags": ["Multimodal", "Image recognition", "English is better"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -895,19 +735,12 @@
       "isEmbedding": true,
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "Embeddings",
-        "High precision",
-        "Text embedding",
-        "4096 dimensions"
-      ],
+      "tags": ["Embeddings", "High precision", "Text embedding", "4096 dimensions"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 512
@@ -927,19 +760,12 @@
       "isEmbedding": true,
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "Embeddings",
-        "High precision",
-        "Text embedding",
-        "4096 dimensions"
-      ],
+      "tags": ["Embeddings", "High precision", "Text embedding", "4096 dimensions"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 512
