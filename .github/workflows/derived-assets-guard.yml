@@ -64,7 +64,7 @@ jobs:
       - name: 拉取 CI 只读语义包与词库标识并注入解密配置
         shell: bash
         env:
-          GH_TOKEN: ${{ secrets.PRO_SUBMODULE_TOKEN }}
+          GH_TOKEN: ${{ secrets.PRO_RESOURCES_READ || secrets.PRO_SUBMODULE_TOKEN }}
           ENV_BASE_B64: ${{ secrets.ENV_BASE }}
         run: |
           if [ -n "$ENV_BASE_B64" ] && [ ! -f ".env" ]; then
@@ -72,8 +72,8 @@ jobs:
           fi
           if [ ! -f "apps/desktop/build/extraResources/semantic/semantic.pack" ]; then
             mkdir -p apps/desktop/build/extraResources/semantic
-            gh release download ci-resources \
-              --repo "Leonard-Li777/firefly-ai-folder" \
+            gh release download proprietary \
+              --repo "Leonard-Li777/firefly-resources-private" \
               --pattern "semantic.pack" \
               --dir apps/desktop/build/extraResources/semantic \
               --clobber
@@ -81,8 +81,8 @@ jobs:
           fi
           if [ ! -f "apps/desktop/build/presetResources/taxonomy/builtin-tag-identity.json" ]; then
             mkdir -p apps/desktop/build/presetResources/taxonomy
-            gh release download ci-resources \
-              --repo "Leonard-Li777/firefly-ai-folder" \
+            gh release download proprietary \
+              --repo "Leonard-Li777/firefly-resources-private" \
               --pattern "builtin-tag-identity.json" \
               --pattern "historical-tag-code-map.json" \
               --dir apps/desktop/build/presetResources/taxonomy \
