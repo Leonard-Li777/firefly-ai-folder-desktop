@@ -1,8 +1,8 @@
 {
   "请至少选择一个文件": {
-    "en-US": "Please select at least one file  ",
+    "en-US": "Please select at least one file",
     "es-ES": "Por favor, seleccione al menos un archivo",
-    "ar-EG": "يرجى اختيار ملف واحد على الأقل  ",
+    "ar-EG": "يرجى اختيار ملف واحد على الأقل",
     "pt-PT": "Por favor, selecione pelo menos um ficheiro",
     "ru-RU": "Пожалуйста, выберите хотя бы один файл",
     "ja-JP": "少なくとも1つのファイルを選択してください",
@@ -10,12 +10,23 @@
     "fr-FR": "Veuillez sélectionner au moins un fichier",
     "ko-KR": "파일을 하나 이상 선택해 주세요.",
     "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(12401-12414)"],
-    "$id": 3236
+    "$id": 3236,
+    "$reviewed": {
+      "ar-EG": "0e9f9c41",
+      "de-DE": "c1ce7c16",
+      "en-US": "3a813072",
+      "es-ES": "7d729d16",
+      "fr-FR": "fd5ba523",
+      "ja-JP": "3790a897",
+      "ko-KR": "225ff077",
+      "pt-PT": "76ee9386",
+      "ru-RU": "6f6bf030"
+    }
   },
   "{count} 个文件已加入AI分析队列": {
-    "en-US": "{count} files have been added to the AI analysis queue  ",
+    "en-US": "{count} files have been added to the AI analysis queue",
     "es-ES": "{count} archivos añadidos a la cola de análisis de IA",
-    "ar-EG": "تمت إضافة {count} ملفات إلى قائمة انتظار التحليل بواسطة الذكاء الاصطناعي  ",
+    "ar-EG": "تمت إضافة {count} ملفات إلى قائمة انتظار التحليل بواسطة الذكاء الاصطناعي",
     "pt-PT": "{count} ficheiros adicionados à fila de análise de IA",
     "ru-RU": "{count} файлов добавлено в очередь анализа ИИ",
     "ja-JP": "{count}個のファイルがAI分析キューに追加されました",
@@ -23,12 +34,23 @@
     "fr-FR": "{count} fichiers ont été ajoutés à la file d'analyse IA",
     "ko-KR": "{count}개의 파일이 AI 분석 대기열에 추가되었습니다.",
     "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(12787-12811)"],
-    "$id": 3237
+    "$id": 3237,
+    "$reviewed": {
+      "ar-EG": "407dc727",
+      "de-DE": "19d52967",
+      "en-US": "cf019fae",
+      "es-ES": "42f22366",
+      "fr-FR": "16eeb371",
+      "ja-JP": "38ece2fe",
+      "ko-KR": "d6b70d8d",
+      "pt-PT": "761e44ec",
+      "ru-RU": "9ab16d13"
+    }
   },
   "所有变更文件已处理完成": {
-    "en-US": "All changed files have been processed  ",
+    "en-US": "All changed files have been processed",
     "es-ES": "Todos los archivos modificados han sido procesados",
-    "ar-EG": "تمت معالجة جميع الملفات المُعدَّلة  ",
+    "ar-EG": "تمت معالجة جميع الملفات المُعدَّلة",
     "pt-PT": "Todos os ficheiros alterados foram processados",
     "ru-RU": "Все изменённые файлы обработаны",
     "ja-JP": "すべての変更ファイルの処理が完了しました",
@@ -36,12 +58,23 @@
     "fr-FR": "Tous les fichiers modifiés ont été traités",
     "ko-KR": "모든 변경된 파일 처리가 완료되었습니다.",
     "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(13069-13084)"],
-    "$id": 3238
+    "$id": 3238,
+    "$reviewed": {
+      "ar-EG": "53ae338d",
+      "de-DE": "47fe3400",
+      "en-US": "3610e886",
+      "es-ES": "62d77d9e",
+      "fr-FR": "bd3c503e",
+      "ja-JP": "80d4484c",
+      "ko-KR": "03308a6d",
+      "pt-PT": "ef74cda4",
+      "ru-RU": "9f19be49"
+    }
   },
   "加入分析队列失败: {error}": {
-    "en-US": "Failed to add to analysis queue: {error}  ",
+    "en-US": "Failed to add to analysis queue: {error}",
     "es-ES": "Error al añadir a la cola de análisis: {error}",
-    "ar-EG": "فشل إضافة إلى قائمة الانتظار: {error}  ",
+    "ar-EG": "فشل إضافة إلى قائمة الانتظار: {error}",
     "pt-PT": "Falha ao adicionar à fila de análise: {error}",
     "ru-RU": "Не удалось добавить в очередь анализа: {error}",
     "ja-JP": "分析キューへの追加に失敗しました: {error}",
@@ -49,12 +82,23 @@
     "fr-FR": "Échec de l'ajout à la file d'analyse : {error}",
     "ko-KR": "분석 대기열 추가 실패: {error}",
     "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(13207-13228)"],
-    "$id": 3239
+    "$id": 3239,
+    "$reviewed": {
+      "ar-EG": "54be6c2d",
+      "de-DE": "ce4370a2",
+      "en-US": "2e6d3502",
+      "es-ES": "adaca5f8",
+      "fr-FR": "ef5f6bf6",
+      "ja-JP": "28d09d9b",
+      "ko-KR": "213d7d34",
+      "pt-PT": "f0cf4419",
+      "ru-RU": "e480a64b"
+    }
   },
   "发现文件变更": {
-    "en-US": "File changes detected  ",
+    "en-US": "File changes detected",
     "es-ES": "Se han detectado cambios en los archivos",
-    "ar-EG": "تم اكتشاف تغييرات في الملفات  ",
+    "ar-EG": "تم اكتشاف تغييرات في الملفات",
     "pt-PT": "Foram detetadas alterações nos ficheiros",
     "ru-RU": "Обнаружены изменения файлов",
     "ja-JP": "ファイルの変更を検出しました",
@@ -62,25 +106,47 @@
     "fr-FR": "Des modifications de fichiers ont été détectées",
     "ko-KR": "파일 변경 사항 감지됨",
     "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(14111-14121)"],
-    "$id": 3240
+    "$id": 3240,
+    "$reviewed": {
+      "ar-EG": "406ac914",
+      "de-DE": "8f650cce",
+      "en-US": "b43e7ccf",
+      "es-ES": "bd881c9a",
+      "fr-FR": "b5990b83",
+      "ja-JP": "43088b85",
+      "ko-KR": "08935e7f",
+      "pt-PT": "567dd68e",
+      "ru-RU": "bc3f9fa2"
+    }
   },
   "工作目录: ": {
-    "en-US": "Working directory:   ",
-    "es-ES": "Directorio de trabajo: ",
-    "ar-EG": "دليل العمل:   ",
-    "pt-PT": "Diretório de trabalho: ",
-    "ru-RU": "Рабочий каталог: ",
-    "ja-JP": "作業ディレクトリ: ",
-    "de-DE": "Arbeitsverzeichnis: ",
-    "fr-FR": "Répertoire de travail : ",
-    "ko-KR": "작업 디렉터리: ",
+    "en-US": "Working directory:",
+    "es-ES": "Directorio de trabajo:",
+    "ar-EG": "دليل العمل:",
+    "pt-PT": "Diretório de trabalho:",
+    "ru-RU": "Рабочий каталог:",
+    "ja-JP": "作業ディレクトリ:",
+    "de-DE": "Arbeitsverzeichnis:",
+    "fr-FR": "Répertoire de travail :",
+    "ko-KR": "작업 디렉터리:",
     "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(14247-14257)"],
-    "$id": 3241
+    "$id": 3241,
+    "$reviewed": {
+      "ar-EG": "845e4715",
+      "de-DE": "a6200d2d",
+      "en-US": "bb0c6b97",
+      "es-ES": "692d8f58",
+      "fr-FR": "4f6cb790",
+      "ja-JP": "e991b2dd",
+      "ko-KR": "1d1a495c",
+      "pt-PT": "a1dea0a5",
+      "ru-RU": "a637991c"
+    }
   },
   "所有变更已处理完成": {
-    "en-US": "All changes have been processed  ",
+    "en-US": "All changes have been processed",
     "es-ES": "Todos los cambios han sido procesados",
-    "ar-EG": "تمت معالجة جميع التغييرات  ",
+    "ar-EG": "تمت معالجة جميع التغييرات",
     "pt-PT": "Todas as alterações foram processadas",
     "ru-RU": "Все изменения обработаны",
     "ja-JP": "すべての変更の処理が完了しました",
@@ -88,12 +154,23 @@
     "fr-FR": "Toutes les modifications ont été traitées",
     "ko-KR": "모든 변경 사항 처리 완료",
     "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(15045-15058)"],
-    "$id": 3242
+    "$id": 3242,
+    "$reviewed": {
+      "ar-EG": "391f2e90",
+      "de-DE": "b647b651",
+      "en-US": "430ebb3f",
+      "es-ES": "14312a02",
+      "fr-FR": "41f212b7",
+      "ja-JP": "cd2910f7",
+      "ko-KR": "1ad6db19",
+      "pt-PT": "4fdc7b17",
+      "ru-RU": "f9bac167"
+    }
   },
   "可以关闭此对话框": {
-    "en-US": "You may close this dialog  ",
+    "en-US": "You may close this dialog",
     "es-ES": "Puede cerrar este cuadro de diálogo",
-    "ar-EG": "يمكنك إغلاق مربع الحوار هذا  ",
+    "ar-EG": "يمكنك إغلاق مربع الحوار هذا",
     "pt-PT": "Pode fechar esta caixa de diálogo",
     "ru-RU": "Можно закрыть это диалоговое окно",
     "ja-JP": "このダイアログを閉じることができます",
@@ -101,12 +178,23 @@
     "fr-FR": "Vous pouvez fermer cette boîte de dialogue",
     "ko-KR": "이 대화상자를 닫으셔도 됩니다.",
     "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(15169-15181)"],
-    "$id": 3243
+    "$id": 3243,
+    "$reviewed": {
+      "ar-EG": "630fb79f",
+      "de-DE": "a919c1bc",
+      "en-US": "ab71f282",
+      "es-ES": "403d57ef",
+      "fr-FR": "df49efb9",
+      "ja-JP": "e8d6127c",
+      "ko-KR": "de97c4e0",
+      "pt-PT": "17256848",
+      "ru-RU": "b0350a65"
+    }
   },
   "新增文件:": {
-    "en-US": "New files:  ",
+    "en-US": "New files:",
     "es-ES": "Archivos nuevos:",
-    "ar-EG": "ملفات جديدة:  ",
+    "ar-EG": "ملفات جديدة:",
     "pt-PT": "Ficheiros novos:",
     "ru-RU": "Новые файлы:",
     "ja-JP": "新規ファイル:",
@@ -114,12 +202,23 @@
     "fr-FR": "Fichiers ajoutés :",
     "ko-KR": "새로 추가된 파일:",
     "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(15569-15578)"],
-    "$id": 3244
+    "$id": 3244,
+    "$reviewed": {
+      "ar-EG": "2c7ee499",
+      "de-DE": "3eff251a",
+      "en-US": "19706b99",
+      "es-ES": "decfc324",
+      "fr-FR": "b2ad4bae",
+      "ja-JP": "547928e2",
+      "ko-KR": "2907ca34",
+      "pt-PT": "755d9bd1",
+      "ru-RU": "49b9aaa2"
+    }
   },
   "修改文件:": {
-    "en-US": "Modified files:  ",
+    "en-US": "Modified files:",
     "es-ES": "Archivos modificados:",
-    "ar-EG": "ملفات معدَّلة:  ",
+    "ar-EG": "ملفات معدَّلة:",
     "pt-PT": "Ficheiros modificados:",
     "ru-RU": "Изменённые файлы:",
     "ja-JP": "変更ファイル:",
@@ -127,12 +226,23 @@
     "fr-FR": "Fichiers modifiés :",
     "ko-KR": "수정된 파일:",
     "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(15873-15882)"],
-    "$id": 3245
+    "$id": 3245,
+    "$reviewed": {
+      "ar-EG": "206a3eb5",
+      "de-DE": "8cfbaa95",
+      "en-US": "7a5f6e02",
+      "es-ES": "c23e1f21",
+      "fr-FR": "72cb4b79",
+      "ja-JP": "602a5a5d",
+      "ko-KR": "ed9128e2",
+      "pt-PT": "987d39c7",
+      "ru-RU": "febbbebe"
+    }
   },
   "已选中": {
-    "en-US": "Selected  ",
+    "en-US": "Selected",
     "es-ES": "Seleccionado",
-    "ar-EG": "مُحدَّد  ",
+    "ar-EG": "مُحدَّد",
     "pt-PT": "Selecionado",
     "ru-RU": "Выбрано",
     "ja-JP": "選択済み",
@@ -140,12 +250,23 @@
     "fr-FR": "Sélectionné",
     "ko-KR": "선택됨",
     "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(16217-16224)"],
-    "$id": 3246
+    "$id": 3246,
+    "$reviewed": {
+      "ar-EG": "a53ebd1d",
+      "de-DE": "d8b1159b",
+      "en-US": "9a976fc2",
+      "es-ES": "6b3b09a7",
+      "fr-FR": "846fb343",
+      "ja-JP": "895856bd",
+      "ko-KR": "c7cad5ad",
+      "pt-PT": "995a3d97",
+      "ru-RU": "dd203abf"
+    }
   },
   "新增文件": {
-    "en-US": "New files  ",
+    "en-US": "New files",
     "es-ES": "Archivos nuevos",
-    "ar-EG": "ملفات جديدة  ",
+    "ar-EG": "ملفات جديدة",
     "pt-PT": "Ficheiros novos",
     "ru-RU": "Новые файлы",
     "ja-JP": "新規ファイル",
@@ -153,12 +274,23 @@
     "fr-FR": "Fichiers ajoutés",
     "ko-KR": "새로 추가된 파일",
     "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(16772-16780)"],
-    "$id": 3247
+    "$id": 3247,
+    "$reviewed": {
+      "ar-EG": "f0aa0c77",
+      "de-DE": "4d5df940",
+      "en-US": "75d5bcdd",
+      "es-ES": "f2fb3ace",
+      "fr-FR": "4fbec8b7",
+      "ja-JP": "916a88d8",
+      "ko-KR": "ab74319e",
+      "pt-PT": "4c522fd3",
+      "ru-RU": "9056baef"
+    }
   },
   "修改文件": {
-    "en-US": "Modified files  ",
+    "en-US": "Modified files",
     "es-ES": "Archivos modificados",
-    "ar-EG": "ملفات معدَّلة  ",
+    "ar-EG": "ملفات معدَّلة",
     "pt-PT": "Ficheiros modificados",
     "ru-RU": "Изменить файлы",
     "ja-JP": "変更ファイル",
@@ -166,12 +298,23 @@
     "fr-FR": "Fichiers modifiés",
     "ko-KR": "파일 수정",
     "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(17092-17100)"],
-    "$id": 3248
+    "$id": 3248,
+    "$reviewed": {
+      "ar-EG": "d67aa85d",
+      "de-DE": "71950121",
+      "en-US": "69b4e7d4",
+      "es-ES": "305d4d80",
+      "fr-FR": "75be384e",
+      "ja-JP": "e83f6cae",
+      "ko-KR": "6809a1e9",
+      "pt-PT": "b5e61f23",
+      "ru-RU": "51cba995"
+    }
   },
   "勾选目录可级联选择所有子文件": {
-    "en-US": "Checking a directory will recursively select all its subfiles  ",
+    "en-US": "Checking a directory will recursively select all its subfiles",
     "es-ES": "Marcar un directorio selecciona recursivamente todos sus subarchivos",
-    "ar-EG": "تحديد مجلد يؤدي إلى تحديد جميع الملفات الفرعية تلقائيًا  ",
+    "ar-EG": "تحديد مجلد يؤدي إلى تحديد جميع الملفات الفرعية تلقائيًا",
     "pt-PT": "Marcar uma pasta seleciona recursivamente todos os subficheiros",
     "ru-RU": "Отметка каталога позволяет каскадно выбрать все вложенные файлы",
     "ja-JP": "ディレクトリにチェックを入れると、すべてのサブファイルが階層的に選択されます",
@@ -179,12 +322,23 @@
     "fr-FR": "Cochez un répertoire pour sélectionner récursivement tous ses sous-fichiers",
     "ko-KR": "디렉터리를 선택하면 하위 모든 파일이 계층적으로 선택됩니다.",
     "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(17479-17497)"],
-    "$id": 3249
+    "$id": 3249,
+    "$reviewed": {
+      "ar-EG": "8aed87b7",
+      "de-DE": "604f845d",
+      "en-US": "e96be7e0",
+      "es-ES": "23f80fb6",
+      "fr-FR": "33f05071",
+      "ja-JP": "d654db8e",
+      "ko-KR": "71359b78",
+      "pt-PT": "882144aa",
+      "ru-RU": "9bb38282"
+    }
   },
   "反选": {
-    "en-US": "Invert selection  ",
+    "en-US": "Invert selection",
     "es-ES": "Invertir selección",
-    "ar-EG": "عكس الاختيار  ",
+    "ar-EG": "عكس الاختيار",
     "pt-PT": "Inverter seleção",
     "ru-RU": "Инвертировать выбор",
     "ja-JP": "選択を反転",
@@ -192,12 +346,23 @@
     "fr-FR": "Inverser la sélection",
     "ko-KR": "선택 반전",
     "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(18915-18921)"],
-    "$id": 3250
+    "$id": 3250,
+    "$reviewed": {
+      "ar-EG": "ec1f91aa",
+      "de-DE": "53318bb2",
+      "en-US": "e074f074",
+      "es-ES": "bacf3e13",
+      "fr-FR": "be939e2e",
+      "ja-JP": "cd71d95d",
+      "ko-KR": "c924be02",
+      "pt-PT": "31a2f628",
+      "ru-RU": "aab71903"
+    }
   },
   "关闭": {
-    "en-US": "Close  ",
+    "en-US": "Close",
     "es-ES": "Cerrar",
-    "ar-EG": "إغلاق  ",
+    "ar-EG": "إغلاق",
     "pt-PT": "Fechar",
     "ru-RU": "Закрыть",
     "ja-JP": "閉じる",
@@ -208,12 +373,23 @@
       "src/renderer/components/settings/RescanPreviewDialog.tsx(19218-19224)",
       "src/renderer/components/settings/RescanPreviewDialog.tsx(20355-20361)"
     ],
-    "$id": 3251
+    "$id": 3251,
+    "$reviewed": {
+      "ar-EG": "5bf826c5",
+      "de-DE": "44424b18",
+      "en-US": "bbfa773e",
+      "es-ES": "4b0816bb",
+      "fr-FR": "5ab4ec64",
+      "ja-JP": "3da5c185",
+      "ko-KR": "94b7dba1",
+      "pt-PT": "7b2006fd",
+      "ru-RU": "4ae50d30"
+    }
   },
   "正在加入队列...": {
-    "en-US": "Adding to queue...  ",
+    "en-US": "Adding to queue...",
     "es-ES": "Añadiendo a la cola...",
-    "ar-EG": "جارٍ الإضافة إلى القائمة...  ",
+    "ar-EG": "جارٍ الإضافة إلى القائمة...",
     "pt-PT": "A adicionar à fila...",
     "ru-RU": "Добавление в очередь...",
     "ja-JP": "キューに追加中...",
@@ -221,7 +397,18 @@
     "fr-FR": "Ajout en cours à la file...",
     "ko-KR": "대기열에 추가 중...",
     "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(19784-19797)"],
-    "$id": 3252
+    "$id": 3252,
+    "$reviewed": {
+      "ar-EG": "eef0f2da",
+      "de-DE": "25e64226",
+      "en-US": "7262665f",
+      "es-ES": "08b96874",
+      "fr-FR": "aa8615ef",
+      "ja-JP": "9a2565fb",
+      "ko-KR": "485e3147",
+      "pt-PT": "3ae8edeb",
+      "ru-RU": "e264372e"
+    }
   },
   "加入队列 ({count})": {
     "en-US": "Add to queue ({count})",
@@ -234,6 +421,17 @@
     "fr-FR": "Ajouter à la file ({count})",
     "ko-KR": "대기열에 추가 ({count})",
     "$files": ["src/renderer/components/settings/RescanPreviewDialog.tsx(19970-19988)"],
-    "$id": 3253
+    "$id": 3253,
+    "$reviewed": {
+      "ar-EG": "fe7e7380",
+      "de-DE": "2292b34b",
+      "en-US": "e7000d3b",
+      "es-ES": "419d843d",
+      "fr-FR": "270e8a93",
+      "ja-JP": "e3ad6f63",
+      "ko-KR": "150ad884",
+      "pt-PT": "6f8d8a1c",
+      "ru-RU": "9f7e5ab4"
+    }
   }
 }
