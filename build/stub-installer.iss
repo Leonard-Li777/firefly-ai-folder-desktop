@@ -136,7 +136,7 @@ begin
     try
       DownloadTemporaryFile(ActualDownloadUrl, '{#MOTHER_BASENAME}', '', @OnDownloadProgress);
     except
-      MsgBox('安装包下载失败：' + GetExceptionMessage #13#10 +
+      MsgBox('安装包下载失败：' + GetExceptionMessage + #13#10 +
              '下载地址: ' + ActualDownloadUrl, mbCriticalError, MB_OK);
       Abort();
     end;
