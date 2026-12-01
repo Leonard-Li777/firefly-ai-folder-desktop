@@ -160,8 +160,8 @@ begin
 
       if CompareText(ActualHash, ExpectedSha256) <> 0 then
       begin
-        MsgBox('安装包 SHA-256 完整性校验失败，文件已损坏或被劫持。' #13#10 +
-               '预期: ' + ExpectedSha256 #13#10 +
+        MsgBox('安装包 SHA-256 完整性校验失败，文件已损坏或被劫持。' + #13#10 +
+               '预期: ' + ExpectedSha256 + #13#10 +
                '实际: ' + ActualHash, mbCriticalError, MB_OK);
         DeleteFile(DownloadedFile);
         Abort();
