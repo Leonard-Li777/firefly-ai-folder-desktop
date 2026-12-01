@@ -199,7 +199,7 @@ describe('Plugin Shared SSOT Convergence & M5-TTS Spec Tests (TC-SSOT-01~36)', (
       testDb
         .prepare(
           `INSERT OR REPLACE INTO resource_downloads (resource_id, asset_name, target_local_path, active_source_key, expected_bytes, expected_sha256, actual_sha256, download_state, created_at, updated_at)
-           VALUES ('m5-tts', 'tts-e43ab9e3-1.0.0.zip', 'modules/_shared/tts-e43ab9e3', 'auto', 1000, 'sha', 'sha', 'completed', ?, ?)`
+           VALUES ('m5-tts', 'tts-std-e43ab9e3-1.0.0.zip', 'modules/_shared/tts-e43ab9e3', 'auto', 1000, 'sha', 'sha', 'completed', ?, ?)`
         )
         .run(nowMs, nowMs)
       testDb

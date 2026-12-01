@@ -8,6 +8,11 @@ on:
         required: false
         default: ''
         type: string
+      skip_marketing_deploy:
+        description: 'Skip triggering deploy-marketing.yml (set true for Pre-release cascade E2E)'
+        required: false
+        default: false
+        type: boolean
       region:
         description: 'Target region edition to test (cn / intl)'
         required: false
@@ -1343,6 +1348,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: 触发根仓库官网发版工作流 (deploy-marketing.yml)
+        if: inputs.skip_marketing_deploy != true
         uses: actions/github-script@v7
         env:
           TARGET_TAG: ${{ needs.resolve-release.outputs.tag_name }}
