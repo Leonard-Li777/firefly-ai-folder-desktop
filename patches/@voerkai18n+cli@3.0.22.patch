@@ -664,7 +664,7 @@ index 0000000..d8e1fc2
 +}
 +
 +/**
-+ * Prettier-exact JSON ???????? .prettierrc?2 ?????printWidth: 100?LF + ?????$files ?????
++ * Prettier-exact JSON 序列化：对齐仓库 .prettierrc（2 空格缩进、printWidth: 100、LF + 末尾换行、$files 去重排序）
 + */
 +function formatJsonValue(value, indentLevel, keyPrefix, hasTrailingComma) {
 +    if (value === null || typeof value !== "object") {
@@ -836,7 +836,7 @@ index 0000000..d8e1fc2
 +        } else {
 +          results[message]["$id"] = getNextId();
 +        }
-+        // ????? $reviewed ??????????????????????
++        // 透传保留 $reviewed 审核指纹（仅保留未重置且哈希匹配的语种）
 +        if (
 +          oldMessage["$reviewed"] &&
 +          typeof oldMessage["$reviewed"] === "object" &&
@@ -2464,33 +2464,45 @@ new file mode 100644
 index 0000000..9fd3374
 --- /dev/null
 +++ b/src/commands/translate/messages.js
-@@ -0,0 +1,89 @@
+@@ -0,0 +1,102 @@
 +/**
 + * 
 + * 翻译文本信息
 + * 
 + * 
 + */
++const crypto = require("node:crypto")
 +const { t } = require("../../i18n"); 
 +const path = require("node:path")
 +const { startTranslate } = require("./translate")
 +const { writeFile } = require('flex-tools/fs/nodefs');
-+const { backupFile } = require("./utils");
 +const glob = require("fast-glob")
 +const { deepMerge }  = require("flex-tools/object/deepmerge")
++const { formatJson } = require("../extract/messages")
 +
 +/**
-+ * 格式化JSON：2空格缩进，$files单元素保持单行
++ * 清理与当前译文哈希不匹配的失效 $reviewed 指纹（防止机翻覆写后残留旧指纹）
 + */
-+function formatJson(obj) {
-+    var json = JSON.stringify(obj, null, 2);
-+    return json.replace(/"\x24files":\s*\[\s*("[^"]+")\s*\]/g, '"\x24files": [$1]');
++function pruneStaleReviewed(messagesObj) {
++    for (const entry of Object.values(messagesObj || {})) {
++        if (!entry || typeof entry !== "object" || Array.isArray(entry)) continue
++        const reviewed = entry.$reviewed
++        if (!reviewed || typeof reviewed !== "object" || Array.isArray(reviewed)) {
++            delete entry.$reviewed
++            continue
++        }
++        const cleaned = {}
++        for (const lang of Object.keys(reviewed).sort()) {
++            const val = entry[lang]
++            if (typeof val === "string" && val.trim() !== "") {
++                const hash = crypto.createHash("sha1").update(val, "utf8").digest("hex").slice(0, 8)
++                if (reviewed[lang] === hash) cleaned[lang] = hash
++            }
++        }
++        if (Object.keys(cleaned).length > 0) entry.$reviewed = cleaned
++        else delete entry.$reviewed
++    }
 +}
-+
-+/**
-+ * 将JSON对象格式化为字符串，并将$files数组始终格式化为多行
-+ * 避免单行 "$files": ["file(line)"] 被格式化工具再次修改
-+ */
 +
 +/**
 + * 
@@ -2524,7 +2536,8 @@ index 0000000..9fd3374
 +    }
 +
 +    if(Object.keys(results).length>0){        
-+        backupFile(file)                // 备份原始文件        
++        // 停产 .bak.1.json，由 i18n-helper 统一合回 *.bak.0.json
++        pruneStaleReviewed(results)
 +        await writeFile(file,formatJson(results))
 +    }
 +
