@@ -421,18 +421,7 @@
     "fr-FR": "Global Service",
     "ko-KR": "Global Service",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(10903-10921)"],
-    "$id": 31370,
-    "$reviewed": {
-      "ar-EG": "8ee2b5a8",
-      "de-DE": "8ee2b5a8",
-      "en-US": "8ee2b5a8",
-      "es-ES": "8ee2b5a8",
-      "fr-FR": "8ee2b5a8",
-      "ja-JP": "8ee2b5a8",
-      "ko-KR": "8ee2b5a8",
-      "pt-PT": "8ee2b5a8",
-      "ru-RU": "8ee2b5a8"
-    }
+    "$id": 31370
   },
   "第一步：获取授权": {
     "en-US": "Step one: Obtain authorization",
@@ -666,18 +655,7 @@
     "fr-FR": "View Pricing on Website",
     "ko-KR": "View Pricing on Website",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(14099-14126)"],
-    "$id": 31379,
-    "$reviewed": {
-      "ar-EG": "e86ee766",
-      "de-DE": "e86ee766",
-      "en-US": "e86ee766",
-      "es-ES": "e86ee766",
-      "fr-FR": "e86ee766",
-      "ja-JP": "e86ee766",
-      "ko-KR": "e86ee766",
-      "pt-PT": "e86ee766",
-      "ru-RU": "e86ee766"
-    }
+    "$id": 31379
   },
   "客服微信：": {
     "en-US": "Customer service WeChat:",
@@ -789,18 +767,7 @@
     "fr-FR": "Official Email:",
     "ko-KR": "Official Email:",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(15656-15675)"],
-    "$id": 31384,
-    "$reviewed": {
-      "ar-EG": "4547d4d6",
-      "de-DE": "4547d4d6",
-      "en-US": "4547d4d6",
-      "es-ES": "4547d4d6",
-      "fr-FR": "4547d4d6",
-      "ja-JP": "4547d4d6",
-      "ko-KR": "4547d4d6",
-      "pt-PT": "4547d4d6",
-      "ru-RU": "4547d4d6"
-    }
+    "$id": 31384
   },
   "Send": {
     "en-US": "Send",
@@ -813,18 +780,7 @@
     "fr-FR": "Send",
     "ko-KR": "Send",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(16125-16133)"],
-    "$id": 31385,
-    "$reviewed": {
-      "ar-EG": "9bc2575c",
-      "de-DE": "9bc2575c",
-      "en-US": "9bc2575c",
-      "es-ES": "9bc2575c",
-      "fr-FR": "9bc2575c",
-      "ja-JP": "9bc2575c",
-      "ko-KR": "9bc2575c",
-      "pt-PT": "9bc2575c",
-      "ru-RU": "9bc2575c"
-    }
+    "$id": 31385
   },
   "Telegram:": {
     "en-US": "Telegram:",
@@ -837,18 +793,7 @@
     "fr-FR": "Telegram:",
     "ko-KR": "Telegram:",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(16725-16738)"],
-    "$id": 31386,
-    "$reviewed": {
-      "ar-EG": "06568067",
-      "de-DE": "06568067",
-      "en-US": "06568067",
-      "es-ES": "06568067",
-      "fr-FR": "06568067",
-      "ja-JP": "06568067",
-      "ko-KR": "06568067",
-      "pt-PT": "06568067",
-      "ru-RU": "06568067"
-    }
+    "$id": 31386
   },
   "Join": {
     "en-US": "Join",
@@ -861,18 +806,7 @@
     "fr-FR": "Join",
     "ko-KR": "Join",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(17046-17054)"],
-    "$id": 31387,
-    "$reviewed": {
-      "ar-EG": "e0d73143",
-      "de-DE": "e0d73143",
-      "en-US": "e0d73143",
-      "es-ES": "e0d73143",
-      "fr-FR": "e0d73143",
-      "ja-JP": "e0d73143",
-      "ko-KR": "e0d73143",
-      "pt-PT": "e0d73143",
-      "ru-RU": "e0d73143"
-    }
+    "$id": 31387
   },
   "扫码购买": {
     "en-US": "Scan the QR code to buy",
@@ -933,18 +867,7 @@
     "fr-FR": "Scan to purchase online",
     "ko-KR": "Scan to purchase online",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(18704-18731)"],
-    "$id": 31390,
-    "$reviewed": {
-      "ar-EG": "ec16c6e2",
-      "de-DE": "ec16c6e2",
-      "en-US": "ec16c6e2",
-      "es-ES": "ec16c6e2",
-      "fr-FR": "ec16c6e2",
-      "ja-JP": "ec16c6e2",
-      "ko-KR": "ec16c6e2",
-      "pt-PT": "ec16c6e2",
-      "ru-RU": "ec16c6e2"
-    }
+    "$id": 31390
   },
   "客服微信二维码": {
     "en-US": "Customer service WeChat QR code",
@@ -1012,7 +935,6 @@
       "en-US": "81362292",
       "es-ES": "2c271068",
       "fr-FR": "5e6cff54",
-      "ja-JP": "26eab253",
       "ko-KR": "56bc49b0",
       "pt-PT": "d62f2c64",
       "ru-RU": "83c467ce"

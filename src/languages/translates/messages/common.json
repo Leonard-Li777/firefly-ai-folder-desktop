@@ -1085,18 +1085,7 @@
     "fr-FR": "，",
     "ko-KR": "，",
     "$files": ["src/renderer/components/common/EnvRecoveryBanner.tsx(1617-1622)"],
-    "$id": 39460,
-    "$reviewed": {
-      "ar-EG": "87525fe8",
-      "de-DE": "87525fe8",
-      "en-US": "87525fe8",
-      "es-ES": "87525fe8",
-      "fr-FR": "87525fe8",
-      "ja-JP": "87525fe8",
-      "ko-KR": "87525fe8",
-      "pt-PT": "87525fe8",
-      "ru-RU": "87525fe8"
-    }
+    "$id": 39460
   },
   "已将 {count} 个文件加入补全队列，正在后台处理": {
     "en-US": "{count} files have been added to the completion queue and are being processed in the background",
@@ -1380,18 +1369,7 @@
     "fr-FR": "...",
     "ko-KR": "...",
     "$files": ["src/renderer/components/common/Footer.tsx(2445-2452)"],
-    "$id": 32269,
-    "$reviewed": {
-      "ar-EG": "6eae3a5b",
-      "de-DE": "6eae3a5b",
-      "en-US": "6eae3a5b",
-      "es-ES": "6eae3a5b",
-      "fr-FR": "6eae3a5b",
-      "ja-JP": "6eae3a5b",
-      "ko-KR": "6eae3a5b",
-      "pt-PT": "6eae3a5b",
-      "ru-RU": "6eae3a5b"
-    }
+    "$id": 32269
   },
   "国内版": {
     "en-US": "Domestic version",
@@ -1411,7 +1389,6 @@
       "en-US": "9133ae9f",
       "es-ES": "5d01797d",
       "fr-FR": "3bbb574b",
-      "ja-JP": "ccc83bfe",
       "ko-KR": "480eb62b",
       "pt-PT": "c687a43c",
       "ru-RU": "c6e1a9ff"
@@ -3166,7 +3143,6 @@
       "en-US": "62c7fcf4",
       "es-ES": "880c1c8a",
       "fr-FR": "28b6dc31",
-      "ja-JP": "9c00c951",
       "ko-KR": "d5ce088d",
       "pt-PT": "61a6ba68",
       "ru-RU": "e7a1112e"
@@ -3207,18 +3183,7 @@
     "fr-FR": "OCR",
     "ko-KR": "OCR",
     "$files": ["src/renderer/components/common/FooterConfigTicker.tsx(4944-4951)"],
-    "$id": 33012,
-    "$reviewed": {
-      "ar-EG": "fd470836",
-      "de-DE": "fd470836",
-      "en-US": "fd470836",
-      "es-ES": "fd470836",
-      "fr-FR": "fd470836",
-      "ja-JP": "fd470836",
-      "ko-KR": "fd470836",
-      "pt-PT": "fd470836",
-      "ru-RU": "fd470836"
-    }
+    "$id": 33012
   },
   "复用数据": {
     "en-US": "Multiplexing data",
@@ -6353,7 +6318,7 @@
     "de-DE": "Die Dateivorschau kann nicht geladen werden. Bitte überprüfen Sie die Dateiberechtigungen oder das Format.",
     "fr-FR": "Impossible de charger l'aperçu du fichier, veuillez vérifier les autorisations ou le format du fichier.",
     "ko-KR": "파일 미리보기를 로드할 수 없습니다. 파일 권한이나 형식을 확인하세요.",
-    "$files": ["src/renderer/components/common/FlyfishPreview/index.tsx(11430-11454)"],
+    "$files": ["src/renderer/components/common/FlyfishPreview/index.tsx(11182-11206)"],
     "$id": 10223,
     "$reviewed": {
       "ar-EG": "bd54fdde",
@@ -6377,7 +6342,7 @@
     "de-DE": "Die Vorschau konnte nicht geladen werden. Bitte überprüfen Sie das Dateiformat oder versuchen Sie es erneut.",
     "fr-FR": "Impossible de charger l'aperçu, veuillez vérifier le format du fichier ou réessayer.",
     "ko-KR": "미리보기를 로드할 수 없습니다. 파일 형식을 확인하거나 다시 시도해 주세요.",
-    "$files": ["src/renderer/components/common/FlyfishPreview/index.tsx(12254-12276)"],
+    "$files": ["src/renderer/components/common/FlyfishPreview/index.tsx(11983-12005)"],
     "$id": 10225,
     "$reviewed": {
       "ar-EG": "3a1ace5d",
@@ -6401,7 +6366,7 @@
     "de-DE": "Die Vorschau konnte nicht geladen werden",
     "fr-FR": "L'aperçu n'a pas pu être chargé",
     "ko-KR": "미리보기를 로드하지 못했습니다.",
-    "$files": ["src/renderer/components/common/FlyfishPreview/index.tsx(15041-15051)"],
+    "$files": ["src/renderer/components/common/FlyfishPreview/index.tsx(14703-14713)"],
     "$id": 10226,
     "$reviewed": {
       "ar-EG": "a5c74940",
@@ -6425,7 +6390,7 @@
     "de-DE": "Vorschau wird geladen...",
     "fr-FR": "Chargement de l'aperçu...",
     "ko-KR": "미리보기 로드 중...",
-    "$files": ["src/renderer/components/common/FlyfishPreview/index.tsx(15844-15856)"],
+    "$files": ["src/renderer/components/common/FlyfishPreview/index.tsx(15488-15500)"],
     "$id": 10227,
     "$reviewed": {
       "ar-EG": "c01392a4",
