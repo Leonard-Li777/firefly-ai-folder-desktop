@@ -93,7 +93,7 @@
     },
     {
       "id": 4,
-      "name": "Autor",
+      "name": "autor",
       "level": 1,
       "tags": [],
       "description": "O criador ou contribuidor do arquivo",
@@ -872,7 +872,7 @@
       ],
       "description": "Tipo de jogo",
       "applicableFileTypes": ["video", "ebook", "executable"],
-      "contextHints": ["Jogo"],
+      "contextHints": ["hobby"],
       "triggerConditions": [
         {
           "parentDimension": "Finalidade do ficheiro",
@@ -1163,7 +1163,7 @@
         },
         {
           "parentDimension": "Segmentação do programa",
-          "triggerTags": ["Jogo"]
+          "triggerTags": ["hobby"]
         },
         {
           "parentDimension": "Finalidade do ficheiro",
@@ -3130,7 +3130,7 @@
     },
     {
       "id": 138,
-      "name": "Iluminação",
+      "name": "Iluminura",
       "level": 3,
       "tags": ["Luz do sol", "Pôr do sol", "Visão noturna", "Luz fraca", "Luz interna"],
       "description": "Luz ambiente e atmosfera do tempo de disparo das fotos fotográficas",
@@ -3153,7 +3153,7 @@
     },
     {
       "id": 139,
-      "name": "Contexto",
+      "name": "experiência",
       "level": 2,
       "tags": ["Fundo transparente", "Fundo de cor sólida", "Fundo real"],
       "description": "Canais de fundo e tipos de ambiente para ativos e materiais de design de imagem",
@@ -3199,7 +3199,7 @@
     },
     {
       "id": 141,
-      "name": "Disposição",
+      "name": "escudeiro",
       "level": 2,
       "tags": [
         "Texto simples",
@@ -3238,7 +3238,7 @@
       ],
       "description": "Interface do sistema operacional e segmentação de fonte ecológica de dispositivo terminal",
       "applicableFileTypes": ["image"],
-      "contextHints": ["Sistema operacional", "Estilo de interface", "Fonte de equipamento"],
+      "contextHints": ["sistema operacional", "Estilo de interface", "Fonte de equipamento"],
       "triggerConditions": [
         {
           "parentDimension": "Segmentação de imagens",

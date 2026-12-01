@@ -2,13 +2,13 @@
   "nextVersion": {
     "version": "4.0.0",
     "releaseNotes": [
-      "[Reconstrução do mecanismo de IA] O mecanismo de IA básico integrado está pronto para uso imediato, com mecanismo de IA avançado Firecore/nuvem opcional para aprimorar a análise sob demanda.",
+      "[Reconstrução do motor de IA] O motor de IA básico integrado funciona de imediato, com motores avançados opcionais Firefly/nuvem para melhorar a análise sob demanda.",
       "[Amigável ao computador de baixa configuração] Reconstrua a arquitetura de IA de alta velocidade com base na inferência da CPU, funcionando perfeitamente em dispositivos com pouca memória sem placas gráficas independentes",
-      "[Motor Firecore AI independente] Pode ser executado independentemente do programa principal para fornecer recursos de IA para aplicativos de terceiros",
+      "[Motor Firefly AI independente] Pode ser executado de forma independente da aplicação principal para fornecer capacidades de IA a aplicações de terceiros.",
       "[Pesquisa Semântica Multimídia] Imagens, áudios e vídeos suportam recuperação de linguagem natural e pesquisam conteúdo por semântica, imagens e vozes",
       "[Lista de análise de arquivos a serem complementados] dados de Análise de arquivos pós-suplementares de suporte, gráficos de vídeo longos e outras primeiras análises não bloquearão mais a fila de análise",
       "[Fala para texto ASR] Transcreva rapidamente conversas de áudio e vídeo em texto para fácil recuperação e arquivamento",
-      "[Speech Synthesis TTS] Conversão de texto para fala, mais de 50 sons integrados, suporta clonagem de som de 3 segundos e lê romances de documentos em voz alta",
+      "[Síntese de voz TTS] Texto para voz com mais de 50 vozes integradas e clonagem de voz em 3 segundos para ler documentos e romances em voz alta.",
       "[Atualização de tag de arquivo] Enriqueça os tipos de tags de fatos, as tags são mais precisas e interpretáveis, e a árvore de tags suporta 10 níveis de expansão",
       "[Otimização do material do criador] Para designers e auto-mídia, otimização especial da classificação do material de áudio, vídeo e imagem",
       "[Detecção aprimorada de conteúdo sensível] Identifique segmentadamente conteúdo pornográfico, violento, terrorista, político, abusivo, sangrento e outros conteúdos ilegais e suas subcategorias",
@@ -19,9 +19,9 @@
       "[Diretório externo gerado por IA] Copie palavras de prompt para Doubao, Kimi, ChatGPT com um clique e visualize e organize os resultados em tempo real",
       "[Derivar árvores de diretórios de arquivos] O mecanismo avançado de IA gera 3 conjuntos de candidatos a diretório por vez e a classificação automática é selecionada",
       "[Árvore de diretórios personalizada] Cole o diretório Markdown, visualize duas colunas em tempo real e crie regras de organização exclusivas",
-      "[Sono inteligente] percepção inteligente da operação do usuário, no nível de água com pouca memória, o uso de memória é liberado automaticamente quando a função está ociosa.",
+      "[Suspensão inteligente] Deteta a atividade do utilizador e liberta memória automaticamente quando inativo sob um limite baixo de memória.",
       "[Abertura às capacidades externas] Atualize de forma abrangente as capacidades externas, para que os agentes externos possam chamar diretamente as várias capacidades de IA do Firefly core",
-      "*Mais reprodução em formato de vídeo * expandido para suportar a reprodução directa de todos os formatos de vídeo comuns",
+      "[Mais formatos de vídeo suportados] Expandido para suportar a reprodução direta de todos os formatos de vídeo comuns.",
       "[Otimização profunda da interface do Usuário] Refatorou a arquitetura da página de configuração, adicionou funções de orientação e ajuda de entrada e comutação de layout, e a operação é mais intuitiva"
     ],
     "forceUpdate": false

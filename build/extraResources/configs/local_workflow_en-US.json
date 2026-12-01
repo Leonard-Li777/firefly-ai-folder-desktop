@@ -1679,7 +1679,7 @@
         "name": "04-Tax declaration and tax form",
         "children": [
           {
-            "name": "Tax return"
+            "name": "Tax bill"
           },
           {
             "name": "Tax payment voucher"
@@ -15212,10 +15212,10 @@
         "name": "04-Compressed package and image",
         "children": [
           {
-            "name": "Compressed File\r"
+            "name": "Compressed File"
           },
           {
-            "name": "Disc image"
+            "name": "Disc Image"
           }
         ]
       },
@@ -15812,7 +15812,7 @@
             "name": "Design and audio-visual playback"
           },
           {
-            "name": "Games and entertainment"
+            "name": "Gaming & Entertainment"
           },
           {
             "name": "System gadgets"
@@ -15854,7 +15854,7 @@
             "name": "Software installation package"
           },
           {
-            "name": "Compressed File\r"
+            "name": "Compressed File"
           }
         ]
       }
@@ -17758,7 +17758,7 @@
             "name": "Department delivery order"
           },
           {
-            "name": "Circulation slip"
+            "name": "Circular sheet"
           }
         ]
       },
@@ -18002,7 +18002,7 @@
             "name": "Water, electricity, gas, broadband payment slip"
           },
           {
-            "name": "Bank statement"
+            "name": "Statement of Account"
           },
           {
             "name": "Deposit and financial management vouchers"
@@ -22111,7 +22111,7 @@
             "name": "Handout PDF"
           },
           {
-            "name": "Practice questions"
+            "name": "example"
           }
         ]
       },
@@ -22363,7 +22363,7 @@
             "name": "Barrage Interactive Map"
           },
           {
-            "name": "Commodity card"
+            "name": "Product card"
           }
         ]
       },
@@ -23073,7 +23073,7 @@
         "name": "03-Parent notification and Registration",
         "children": [
           {
-            "name": "Registration form"
+            "name": "application form"
           },
           {
             "name": "Parent notice"
@@ -23104,7 +23104,7 @@
             "name": "Student works"
           },
           {
-            "name": "Certificate of Completion"
+            "name": "Diploma"
           },
           {
             "name": "Evaluation record"
@@ -24170,7 +24170,7 @@
         "name": "01-Accounts and Statements",
         "children": [
           {
-            "name": "Bank statement"
+            "name": "Statement of Account"
           },
           {
             "name": "Credit card statement"
@@ -24448,13 +24448,13 @@
             "name": "+ Critical illness"
           },
           {
-            "name": "Medical Insurance"
+            "name": "Medical insurance"
           },
           {
             "name": "Accident insurance"
           },
           {
-            "name": "Whole Life"
+            "name": "Life insurance"
           },
           {
             "name": "Auto and Home Insurance"
@@ -24806,7 +24806,7 @@
             "name": "Program Main Visual"
           },
           {
-            "name": "Promotional Image"
+            "name": "Publicity map"
           }
         ]
       },
@@ -25085,7 +25085,7 @@
             "name": "Raspberry Pi Script"
           },
           {
-            "name": "Circuit diagram"
+            "name": "circuitry"
           }
         ]
       },
@@ -25328,13 +25328,13 @@
         "name": "03-Finished Product Display",
         "children": [
           {
-            "name": "Photo of the finished product"
+            "name": "Finished product photos"
           },
           {
             "name": "Scene photo"
           },
           {
-            "name": "Comparison photo"
+            "name": "Comparison photos"
           }
         ]
       },
@@ -25362,7 +25362,7 @@
             "name": "Exchange Records"
           },
           {
-            "name": "Market Conditions "
+            "name": "Market Conditions"
           }
         ]
       }
@@ -25603,10 +25603,10 @@
         "name": "01-Generate image",
         "children": [
           {
-            "name": "Wensheng Map"
+            "name": "Vincentian picture"
           },
           {
-            "name": "Picture life picture"
+            "name": "Tu Sheng Tu"
           },
           {
             "name": "Partial redraw"

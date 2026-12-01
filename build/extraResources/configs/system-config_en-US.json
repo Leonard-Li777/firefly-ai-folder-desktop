@@ -2,13 +2,13 @@
   "nextVersion": {
     "version": "4.0.0",
     "releaseNotes": [
-      "[AI Engine Reconstruction] The built-in basic AI engine is ready for use out of the box, with optional Firecore/cloud advanced AI engine to enhance analysis on demand.",
+      "[AI Engine Rebuild] Built-in basic AI engine works out of the box, with optional Firefly/cloud advanced AI engines to enhance analysis on demand.",
       "[Low-configuration computer friendly] Reconstruct high-speed AI architecture based on CPU inference, running smoothly on low-memory devices without independent graphics cards",
-      "[Independent Firecore AI Engine] Can be run independently of the main program to provide AI capabilities to third-party applications",
+      "[Standalone Firefly AI Engine] Runs independently of the main app to provide AI capabilities to third-party applications.",
       "[Multimedia Semantic Search] Pictures, audios, and videos support natural language retrieval, and search content by semantics, pictures, and voices",
       "[Analysis list of files to be supplemented] Support post-supplementary file analysis data, long video graphics and other first analysis will no longer block the analysis queue",
       "[Speech to text ASR] Quickly transcribe audio and video conversations into text for easy retrieval and archiving",
-      "[Speech Synthesis TTS] Text-to-speech, built-in 50+ sounds, supports 3-second sound cloning, and reads document novels aloud",
+      "[Text-to-Speech (TTS)] Convert text to speech with 50+ built-in voices and 3-second voice cloning to read documents and novels aloud.",
       "[File tag upgrade] Enrich fact tag types, the tags are more accurate and interpretable, and the tag tree supports 10 levels of expansion",
       "[Creator Material Optimization] For designers and self-media, special optimization of audio, video and picture material sorting",
       "[Enhanced Sensitive Content Detection] Segmentally identify pornographic, violent, terrorist, political, abusive, bloody and other illegal content and its subcategories",
@@ -19,8 +19,8 @@
       "[External AI generated directory] Copy prompt words to Doubao, Kimi, ChatGPT with one click, and preview and organize the results in real time",
       "[Deriving directory trees from files] The advanced AI engine outputs 3 sets of directory candidates at a time, and automatic classification is selected",
       "[Customized directory tree] Paste Markdown directory, double-column real-time preview, and build exclusive organizing rules",
-      "[Intelligent sleep] Intelligent perception of user operation, at the low memory water level, the memory usage is automatically released when the function is idle.",
-      "[Opening up to external capabilities] Comprehensively upgrade external capabilities, so that external agents can directly call the various AI capabilities of Firefly core",
+      "[Smart Sleep] Intelligently detects user activity and automatically releases memory when idle under a low memory threshold.",
+      "[Open External Capabilities] Comprehensively upgraded external APIs so external agents can directly invoke Firefly AI capabilities.",
       "【More video format playback】 Expanded to support direct playback of all common video formats",
       "[Deep UI optimization] Refactored the setting page architecture, added guidance and help entry and layout switching functions, and the operation is more intuitive"
     ],
@@ -32,7 +32,7 @@
       "text": "V4 Major launch, AI video and audio search, speech synthesis, stronger AI engine, etc."
     },
     {
-      "text": "MiniCPM5-2B cost-effective king, 2G video memory, super smart",
+      "text": "MiniCPM5-2B: Best value — runs with strong intelligence on just 2 GB VRAM",
       "url": "https://github.com/openbmb/minicpm"
     },
     {

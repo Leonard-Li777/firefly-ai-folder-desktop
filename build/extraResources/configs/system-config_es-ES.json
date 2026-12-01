@@ -2,13 +2,13 @@
   "nextVersion": {
     "version": "4.0.0",
     "releaseNotes": [
-      "[Reconstrucción del motor de IA] El motor de IA básico integrado está listo para usar desde el primer momento, con un motor de IA avanzado Firecore/nube opcional para mejorar el análisis bajo demanda.",
+      "[Reconstrucción del motor de IA] El motor de IA básico integrado funciona de inmediato, con motores avanzados opcionales de Firefly/nube para mejorar el análisis bajo demanda.",
       "[Compatible con computadoras de baja configuración] Reconstruya la arquitectura de IA de alta velocidad basada en la inferencia de la CPU, funcionando sin problemas en dispositivos con poca memoria sin tarjetas gráficas independientes",
-      "[Motor de IA Firecore independiente] Se puede ejecutar independientemente del programa principal para proporcionar capacidades de IA a aplicaciones de terceros",
+      "[Motor Firefly AI independiente] Puede ejecutarse de forma independiente a la aplicación principal para ofrecer capacidades de IA a aplicaciones de terceros.",
       "[Búsqueda semántica multimedia] Las imágenes, audios y videos admiten la recuperación del lenguaje natural y la búsqueda de contenido por semántica, imágenes y voces.",
       "[Lista de análisis de archivos a complementar] El soporte de datos de análisis de archivos posteriores al complemento, gráficos de video largos y otros primeros análisis ya no bloquearán la cola de análisis",
       "[ASR de voz a texto] Transcribe rápidamente conversaciones de audio y video a texto para recuperarlas y archivarlas fácilmente",
-      "[Síntesis de voz TTS] Texto a voz, más de 50 sonidos integrados, admite clonación de sonido de 3 segundos y lee novelas documentales en voz alta",
+      "[Síntesis de voz TTS] Texto a voz con más de 50 voces integradas y clonación de voz en 3 segundos para leer documentos y novelas en voz alta.",
       "[Actualización de etiquetas de archivos] Enriquezca los tipos de etiquetas de hechos, las etiquetas son más precisas e interpretables y el árbol de etiquetas admite 10 niveles de expansión",
       "[Optimización del material del creador] Para diseñadores y medios propios, optimización especial de la clasificación de materiales de audio, vídeo e imágenes.",
       "[Detección mejorada de contenido confidencial] Identifique segmentariamente contenido pornográfico, violento, terrorista, político, abusivo, sangriento y otros contenidos ilegales y sus subcategorías",
@@ -19,7 +19,7 @@
       "[Directorio externo generado por IA] Copie las palabras clave a Doubao, Kimi, ChatGPT con un solo clic y obtenga una vista previa y organice los resultados en tiempo real",
       "[Derivar árboles de directorios a partir de archivos] El motor de IA avanzado genera 3 conjuntos de candidatos de directorio a la vez y se selecciona la clasificación automática",
       "[Árbol de directorios personalizado] Pegue el directorio Markdown, obtenga una vista previa de dos columnas en tiempo real y cree reglas de organización exclusivas",
-      "[Suspensión inteligente] Percepción inteligente de la operación del usuario, en el nivel bajo de agua de la memoria, el uso de la memoria se libera automáticamente cuando la función está inactiva.",
+      "[Suspensión inteligente] Detecta la actividad del usuario y libera memoria automáticamente cuando está inactivo bajo un umbral bajo de memoria.",
       "[Apertura a capacidades externas] Actualice de manera integral las capacidades externas, de modo que los agentes externos puedan llamar directamente a las diversas capacidades de IA de Firefly core",
       "【Más reproducción de formatos de video】 Ampliado para admitir la reproducción directa de todos los formatos de video comunes",
       "[Optimización profunda de la interfaz de usuario] Refactorizó la arquitectura de la página de configuración, agregó funciones de cambio de entrada y diseño de orientación y ayuda, y la operación es más intuitiva"

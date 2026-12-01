@@ -1679,7 +1679,7 @@
         "name": "04-Déclaration fiscale et formulaire fiscal",
         "children": [
           {
-            "name": "Déclaration de revenus"
+            "name": "Facture fiscale"
           },
           {
             "name": "Bon de paiement d'impôt"
@@ -15215,7 +15215,7 @@
             "name": "Fichier compressé"
           },
           {
-            "name": "Image disque"
+            "name": "Image de disque optique"
           }
         ]
       },
@@ -17758,7 +17758,7 @@
             "name": "Ordre de livraison du département"
           },
           {
-            "name": "Feuillet de circulation"
+            "name": "Feuille circulaire"
           }
         ]
       },
@@ -18002,7 +18002,7 @@
             "name": "Eau, électricité, gaz, bulletin de versement haut débit"
           },
           {
-            "name": "Relevé bancaire"
+            "name": "Relevé de compte"
           },
           {
             "name": "Bons de dépôt et de gestion financière"
@@ -22111,7 +22111,7 @@
             "name": "Document PDF"
           },
           {
-            "name": "Questions pratiques"
+            "name": "exemple"
           }
         ]
       },
@@ -22363,7 +22363,7 @@
             "name": "Carte Interactive du Barrage"
           },
           {
-            "name": "Carte de marchandise"
+            "name": "Fiche produit"
           }
         ]
       },
@@ -22877,7 +22877,7 @@
             "name": "Essai sur la Plantation d'Herbe"
           },
           {
-            "name": "Jiugongge, Corée du Sud"
+            "name": "Jiugongge"
           }
         ]
       },
@@ -23104,7 +23104,7 @@
             "name": "Travaux d'étudiants"
           },
           {
-            "name": "Certificat d'Achèvement"
+            "name": "Diplôme de fin d'études"
           },
           {
             "name": "Dossier d'évaluation"
@@ -24170,7 +24170,7 @@
         "name": "01-Compte et relevé de compte",
         "children": [
           {
-            "name": "Relevé bancaire"
+            "name": "Relevé de compte"
           },
           {
             "name": "Facture de carte de crédit"
@@ -24448,13 +24448,13 @@
             "name": "Assurance maladie grave"
           },
           {
-            "name": "Assurance maladie"
+            "name": "Assurance médicale"
           },
           {
-            "name": "Assurance accident"
+            "name": "Assurance accidents"
           },
           {
-            "name": "Assurance-vie"
+            "name": "Assurance vie"
           },
           {
             "name": "Assurance automobile et assurance habitation"
@@ -24806,7 +24806,7 @@
             "name": "Visuel principal du programme"
           },
           {
-            "name": "Visuel promotionnel"
+            "name": "Carte publicitaire"
           }
         ]
       },
@@ -25328,13 +25328,13 @@
         "name": "03-Présentation des produits finis",
         "children": [
           {
-            "name": "Photo du produit fini"
+            "name": "Photos du produit fini"
           },
           {
             "name": "Photo de scène"
           },
           {
-            "name": "Photo de comparaison"
+            "name": "Photos de comparaison"
           }
         ]
       },
@@ -25603,10 +25603,10 @@
         "name": "01-Générer une image",
         "children": [
           {
-            "name": "Carte de Wensheng"
+            "name": "Image vincentienne"
           },
           {
-            "name": "Image image de la vie"
+            "name": "Tu Sheng Tu"
           },
           {
             "name": "Redessiner partiellement"

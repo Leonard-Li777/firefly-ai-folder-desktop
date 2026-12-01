@@ -1679,7 +1679,7 @@
         "name": "04-Declaração fiscal e formulário fiscal",
         "children": [
           {
-            "name": "Declaração de imposto"
+            "name": "Factura fiscal"
           },
           {
             "name": "Comprovante de pagamento de imposto"
@@ -4906,7 +4906,7 @@
             "name": "Rascunho"
           },
           {
-            "name": "Projecto revisto"
+            "name": "Rascunho revisado"
           },
           {
             "name": "Projecto Final"
@@ -17758,7 +17758,7 @@
             "name": "Ordem de entrega do Departamento"
           },
           {
-            "name": "Deslizamento da circulação"
+            "name": "Folha circular"
           }
         ]
       },
@@ -18002,7 +18002,7 @@
             "name": "Água, electricidade, gás, boleto de pagamento de banda larga"
           },
           {
-            "name": "Extrato bancário"
+            "name": "Extrato de conta"
           },
           {
             "name": "Comprovativos de depósito e gestão financeira"
@@ -18423,7 +18423,7 @@
         "name": "04-E-books e Banda Desenhada",
         "children": [
           {
-            "name": "Livro eletrónico  "
+            "name": "Livro eletrónico"
           },
           {
             "name": "Quadrinhos"
@@ -22111,7 +22111,7 @@
             "name": "Folheto PDF"
           },
           {
-            "name": "Questões práticas"
+            "name": "exercício"
           }
         ]
       },
@@ -22363,7 +22363,7 @@
             "name": "Barrage Mapa Interativo"
           },
           {
-            "name": "Cartão de mercadoria"
+            "name": "Cartão de produto"
           }
         ]
       },
@@ -23104,7 +23104,7 @@
             "name": "Trabalhos estudantis"
           },
           {
-            "name": "Certificado de conclusão"
+            "name": "Certificado de conclusão de estudos"
           },
           {
             "name": "Registo de avaliação"
@@ -24170,7 +24170,7 @@
         "name": "01 – Conta e extrato",
         "children": [
           {
-            "name": "Extrato bancário"
+            "name": "Extrato de conta"
           },
           {
             "name": "Fatura do cartão de crédito"
@@ -24448,10 +24448,10 @@
             "name": "Seguro de doenças graves"
           },
           {
-            "name": "Seguro de saúde"
+            "name": "Seguro médico"
           },
           {
-            "name": "Seguro contra acidentes"
+            "name": "Seguro de acidentes"
           },
           {
             "name": "Seguro de vida"
@@ -24806,7 +24806,7 @@
             "name": "Imagem principal do programa"
           },
           {
-            "name": "Imagem promocional"
+            "name": "Mapa publicitário"
           }
         ]
       },
@@ -25328,13 +25328,13 @@
         "name": "03 – Exibição do produto final",
         "children": [
           {
-            "name": "Foto do produto final"
+            "name": "Fotos do produto acabado"
           },
           {
-            "name": "Foto do local"
+            "name": "Foto da cena"
           },
           {
-            "name": "Foto de comparação"
+            "name": "Fotos de comparação"
           }
         ]
       },
@@ -25603,10 +25603,10 @@
         "name": "01-gerar imagem",
         "children": [
           {
-            "name": "Mapa De Wensheng"
+            "name": "Imagem Vicentina"
           },
           {
-            "name": "Imagem imagem da vida"
+            "name": "Tu Sheng Tu"
           },
           {
             "name": "Redesenho parcial"
