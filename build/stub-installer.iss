@@ -113,17 +113,20 @@ end;
 procedure CurStepChanged(CurStep: TSetupStep);
 var
   ResultCode: Integer;
-  TargetDir, EnvFile, DownloadedFile, ActualHash, ManifestUrl: String;
+  TargetDir, EnvFile, DownloadedFile, ActualHash, ManifestUrl, CacheBust: String;
 begin
   if CurStep = ssInstall then
   begin
     // 1. 用户选盘完成、正式进入安装阶段：先探测在线清单（带时间戳破除 CDN/EdgeOne 缓存）
+    // 注意：GetTickCount 是旧 IDP 脚本里的 kernel32 外部声明，迁移到原生能力后不可再用，
+    // 这里改用 Inno Setup 内置的 GetDateTimeString 生成等价的时间戳串。
     ActualDownloadUrl := '{#FALLBACK_DOWNLOAD_URL}';
     ExpectedSha256 := LowerCase('{#FALLBACK_SHA256}');
+    CacheBust := GetDateTimeString('yyyymmddhhnnss', #0, #0);
     if Pos('?', '{#MANIFEST_URL}') > 0 then
-      ManifestUrl := '{#MANIFEST_URL}' + '&_t=' + IntToStr(GetTickCount())
+      ManifestUrl := '{#MANIFEST_URL}' + '&_t=' + CacheBust
     else
-      ManifestUrl := '{#MANIFEST_URL}' + '?_t=' + IntToStr(GetTickCount());
+      ManifestUrl := '{#MANIFEST_URL}' + '?_t=' + CacheBust;
     Log('正在探测最新发布清单: ' + ManifestUrl);
     TryFetchManifest(ManifestUrl);
 
