@@ -102,9 +102,10 @@ const loadedSpecialistRenderersCache = new Map<string, any>()
 // 否则 cad 渲染器会按 core 默认的版本化路径（wasm/cad/0.8.0/）以及不含 file-viewer/ 前缀的
 // 基础路径解析，导致 DWG worker 加载 404 而报 "DWG worker failed"。
 function resolveFileViewerAssetBaseUrl(): string {
-  const url = typeof document === 'undefined'
-    ? '/file-viewer/'
-    : new URL('file-viewer/', document.baseURI).href
+  const url =
+    typeof document === 'undefined'
+      ? '/file-viewer/'
+      : new URL('file-viewer/', document.baseURI).href
   try {
     setDefaultFileViewerAssetBaseUrl(url)
   } catch {
@@ -146,7 +147,7 @@ export const FlyfishPreview: React.FC<FlyfishPreviewProps> = ({
 
   const timeRef = useRef<number>(0)
 
-    // 1. 根据文件类型选择加载策略：归档文件通过 IPC 读取为 ArrayBuffer，其余格式使用直连 URL；并按需加载专用渲染器
+  // 1. 根据文件类型选择加载策略：归档文件通过 IPC 读取为 ArrayBuffer，其余格式使用直连 URL；并按需加载专用渲染器
   useEffect(() => {
     let isMounted = true
     setIsLoading(true)
@@ -172,7 +173,6 @@ export const FlyfishPreview: React.FC<FlyfishPreviewProps> = ({
       ext,
       isArchive
     })
-
     ;(async () => {
       try {
         let loadedRenderer = cachedRenderer
@@ -264,7 +264,7 @@ export const FlyfishPreview: React.FC<FlyfishPreviewProps> = ({
   // 2. 事件处理
   const handleEvent = useCallback((event: { type: string; payload?: unknown }) => {
     const { type } = event
-    logger.info(LogCategory.RENDERER, `[FlyfishPreview] ⏱️ 接收到渲染器事件: ${type}`)
+    logger.debug(LogCategory.RENDERER, `[FlyfishPreview] ⏱️ 接收到渲染器事件: ${type}`)
     if (type === 'load-complete') {
       setIsLoading(false)
       logger.info(
