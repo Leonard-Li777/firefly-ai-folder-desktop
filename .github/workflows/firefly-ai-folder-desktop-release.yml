@@ -877,11 +877,8 @@ jobs:
           if (-not (Get-Command iscc -ErrorAction SilentlyContinue)) {
             choco install innosetup --no-progress -y
           }
-          if (-not (Test-Path "build/idp.iss")) {
-            Write-Host "📥 正在下载 InnoDownloadPlugin (IDP)..."
-            Invoke-WebRequest -Uri "https://github.com/mitrichsoftware/innodownloadplugin/releases/download/v1.5.1/idp-1.5.1.zip" -OutFile "idp.zip"
-            Expand-Archive "idp.zip" -DestinationPath "build" -Force
-          }
+          # 引导器已迁移到 Inno Setup 原生下载 (DownloadTemporaryFile, 6.1+)，
+          # 不再依赖已停止维护的第三方 InnoDownloadPlugin (上游仓库已 404)。
 
           $version = node -p "require('./package.json').version"
           $outDir = (Resolve-Path "out/make").Path
