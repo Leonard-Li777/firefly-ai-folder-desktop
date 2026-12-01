@@ -46,7 +46,7 @@
           "files": [
             {
               "name": "firefly-omni-v0.1.9-win32-x64.zip",
-              "size": 35572902,
+              "size": 43644431,
               "platform": "win32",
               "arch": "x64",
               "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-omni-v0.1.9-win32-x64.zip"
@@ -57,7 +57,7 @@
           "files": [
             {
               "name": "firefly-omni-v0.1.9-linux-arm64.tar.gz",
-              "size": 33777030,
+              "size": 47021209,
               "platform": "linux",
               "arch": "arm64",
               "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-omni-v0.1.9-linux-arm64.tar.gz"
@@ -68,7 +68,7 @@
           "files": [
             {
               "name": "firefly-omni-v0.1.9-linux-x64.tar.gz",
-              "size": 35996358,
+              "size": 46534585,
               "platform": "linux",
               "arch": "x64",
               "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-omni-v0.1.9-linux-x64.tar.gz"
@@ -79,7 +79,7 @@
           "files": [
             {
               "name": "firefly-omni-v0.1.9-darwin-arm64.tar.gz",
-              "size": 45639425,
+              "size": 54968019,
               "platform": "darwin",
               "arch": "arm64",
               "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-omni-v0.1.9-darwin-arm64.tar.gz"
@@ -90,7 +90,7 @@
           "files": [
             {
               "name": "firefly-omni-v0.1.9-darwin-x64.tar.gz",
-              "size": 46729513,
+              "size": 57571016,
               "platform": "darwin",
               "arch": "x64",
               "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-omni-v0.1.9-darwin-x64.tar.gz"
