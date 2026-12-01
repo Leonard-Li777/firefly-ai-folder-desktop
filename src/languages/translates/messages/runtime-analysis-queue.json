@@ -4,7 +4,7 @@
     "es-ES": "El motor de CPU liviano es anormal; vuelva a verificar la autoprueba en la configuración.",
     "ar-EG": "محرك وحدة المعالجة المركزية خفيف الوزن غير طبيعي، يرجى إعادة التحقق من الاختبار الذاتي في الإعدادات.",
     "pt-PT": "O mecanismo leve da CPU está anormal, verifique novamente o autoteste nas configurações.",
-    "ru-RU": "Облегченный процессорный процессор неисправен, пожалуйста, повторно проверьте самотестирование в настройках.",
+    "ru-RU": "Сбой лёгкого CPU-движка — выполните повторную самопроверку в настройках.",
     "ja-JP": "軽量CPUエンジンが異常です。設定のセルフテストを再確認してください。",
     "de-DE": "Die Lightweight-CPU-Engine ist abnormal. Bitte überprüfen Sie den Selbsttest in den Einstellungen erneut.",
     "fr-FR": "Le moteur CPU léger est anormal, veuillez revérifier l'auto-test dans les paramètres.",
@@ -12,7 +12,18 @@
     "$files": [
       "src/electron/runtime-services/analysis-queue-service/ai-service-manager.ts(9767-9790)"
     ],
-    "$id": 32061
+    "$id": 32061,
+    "$reviewed": {
+      "ar-EG": "c6f7485f",
+      "de-DE": "1693df3f",
+      "en-US": "4223640e",
+      "es-ES": "af0b8fb5",
+      "fr-FR": "e5d458fe",
+      "ja-JP": "65e64f1d",
+      "ko-KR": "c54527c5",
+      "pt-PT": "48aeefcc",
+      "ru-RU": "4e2e4d96"
+    }
   },
   "正在启动轻量CPU引擎，即将开始分析...": {
     "en-US": "Starting the lightweight CPU engine, analysis is about to begin...",
@@ -27,7 +38,18 @@
     "$files": [
       "src/electron/runtime-services/analysis-queue-service/ai-service-manager.ts(11111-11136)"
     ],
-    "$id": 32283
+    "$id": 32283,
+    "$reviewed": {
+      "ar-EG": "db18d89e",
+      "de-DE": "0255284a",
+      "en-US": "16fc1f5e",
+      "es-ES": "75019946",
+      "fr-FR": "2aeffec9",
+      "ja-JP": "3eb36757",
+      "ko-KR": "4748831d",
+      "pt-PT": "65e91d6d",
+      "ru-RU": "cfde7f14"
+    }
   },
   "正在预热轻量CPU模型，即将开始分析...": {
     "en-US": "The lightweight CPU model is being warmed up and analysis is about to begin...",
@@ -42,14 +64,25 @@
     "$files": [
       "src/electron/runtime-services/analysis-queue-service/ai-service-manager.ts(11454-11479)"
     ],
-    "$id": 32062
+    "$id": 32062,
+    "$reviewed": {
+      "ar-EG": "e352c15e",
+      "de-DE": "e7806da9",
+      "en-US": "ac9f573c",
+      "es-ES": "69c17588",
+      "fr-FR": "30806d46",
+      "ja-JP": "d938d8d3",
+      "ko-KR": "11db8e62",
+      "pt-PT": "360d8a75",
+      "ru-RU": "52937880"
+    }
   },
   "轻量CPU引擎已就绪，开始分析": {
     "en-US": "The lightweight CPU engine is ready to start analysis",
     "es-ES": "El motor de CPU liviano está listo para iniciar el análisis",
     "ar-EG": "محرك وحدة المعالجة المركزية خفيف الوزن جاهز لبدء التحليل",
     "pt-PT": "O mecanismo leve da CPU está pronto para iniciar a análise",
-    "ru-RU": "Легкий процессорный процессор готов начать анализ",
+    "ru-RU": "Лёгкий CPU-движок готов, начинаем анализ",
     "ja-JP": "軽量の CPU エンジンですぐに分析を開始できます",
     "de-DE": "Die leichte CPU-Engine ist bereit, mit der Analyse zu beginnen",
     "fr-FR": "Le moteur CPU léger est prêt à démarrer l'analyse",
@@ -57,7 +90,18 @@
     "$files": [
       "src/electron/runtime-services/analysis-queue-service/ai-service-manager.ts(12007-12026)"
     ],
-    "$id": 32063
+    "$id": 32063,
+    "$reviewed": {
+      "ar-EG": "5f33403b",
+      "de-DE": "3b116f05",
+      "en-US": "a9ac0daa",
+      "es-ES": "9017dfc8",
+      "fr-FR": "b6582578",
+      "ja-JP": "6444bc91",
+      "ko-KR": "7307a197",
+      "pt-PT": "2424c8ca",
+      "ru-RU": "c8f3d372"
+    }
   },
   "轻量CPU引擎预热失败，请重试": {
     "en-US": "Lightweight CPU engine warm-up failed, please try again",
@@ -72,7 +116,18 @@
     "$files": [
       "src/electron/runtime-services/analysis-queue-service/ai-service-manager.ts(12685-12704)"
     ],
-    "$id": 32064
+    "$id": 32064,
+    "$reviewed": {
+      "ar-EG": "f08ddd85",
+      "de-DE": "877fb312",
+      "en-US": "f7678794",
+      "es-ES": "01633e2c",
+      "fr-FR": "bb32b599",
+      "ja-JP": "f349c540",
+      "ko-KR": "d083d28b",
+      "pt-PT": "4fd90295",
+      "ru-RU": "b5181146"
+    }
   },
   "AI 服务暂时繁忙，请稍后重试": {
     "en-US": "The AI service is temporarily busy, please try again later",
@@ -88,7 +143,18 @@
       "src/electron/runtime-services/analysis-queue-service/analysis-orchestrator-worker.ts(11030-11049)",
       "src/electron/runtime-services/analysis-queue-service/analysis-orchestrator-worker.ts(17582-17601)"
     ],
-    "$id": 32689
+    "$id": 32689,
+    "$reviewed": {
+      "ar-EG": "4d6e39f8",
+      "de-DE": "ee6f9358",
+      "en-US": "2991266f",
+      "es-ES": "bb18283a",
+      "fr-FR": "47471345",
+      "ja-JP": "00088709",
+      "ko-KR": "d07652c8",
+      "pt-PT": "ef330bc3",
+      "ru-RU": "1fda8faa"
+    }
   },
   "AI 标签不可用": {
     "en-US": "AI tags are not available",
@@ -105,10 +171,21 @@
       "src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(145161-145173)",
       "src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(148777-148789)"
     ],
-    "$id": 32690
+    "$id": 32690,
+    "$reviewed": {
+      "ar-EG": "fb76ed0c",
+      "de-DE": "3336a05c",
+      "en-US": "ff0f0bcb",
+      "es-ES": "9d89304b",
+      "fr-FR": "c3b3c82b",
+      "ja-JP": "2f6b2284",
+      "ko-KR": "2196d9cc",
+      "pt-PT": "4e7c06d8",
+      "ru-RU": "061caa0a"
+    }
   },
   "当前AI已经在工作中，如：分析队列，请停止后再请求": {
-    "en-US": "The AI ​​is currently working, such as analyzing the queue. Please stop and then request again.",
+    "en-US": "The AI is currently working, such as analyzing the queue. Please stop and then request again.",
     "es-ES": "La IA está trabajando actualmente, como analizar la cola. Deténgase y luego solicite nuevamente.",
     "ar-EG": "يعمل الذكاء الاصطناعي حاليًا، مثل تحليل قائمة الانتظار. من فضلك توقف ثم اطلب مرة أخرى.",
     "pt-PT": "A IA está funcionando atualmente, como analisar a fila. Pare e solicite novamente.",
@@ -120,7 +197,18 @@
     "$files": [
       "src/electron/runtime-services/analysis-queue-service/analysis-queue-service.ts(71517-71546)"
     ],
-    "$id": 11304
+    "$id": 11304,
+    "$reviewed": {
+      "ar-EG": "3a11abb7",
+      "de-DE": "5ff3b41a",
+      "en-US": "120bd642",
+      "es-ES": "83ca02f4",
+      "fr-FR": "972262c7",
+      "ja-JP": "38ea83ad",
+      "ko-KR": "9908adc4",
+      "pt-PT": "75bf64fc",
+      "ru-RU": "9a290cad"
+    }
   },
   "前往设置": {
     "en-US": "Go to settings",
@@ -136,7 +224,18 @@
       "src/electron/runtime-services/analysis-queue-service/analysis-write-dispatcher.ts(7546-7554)",
       "src/electron/runtime-services/analysis-queue-service/analysis-write-dispatcher.ts(7905-7913)"
     ],
-    "$id": 4521
+    "$id": 4521,
+    "$reviewed": {
+      "ar-EG": "ef78f2b8",
+      "de-DE": "7021b412",
+      "en-US": "cc666b70",
+      "es-ES": "203e6ef6",
+      "fr-FR": "24c79157",
+      "ja-JP": "5cb43dcb",
+      "ko-KR": "faa08d17",
+      "pt-PT": "af9019dc",
+      "ru-RU": "4c39126b"
+    }
   },
   "分析时间太长": {
     "en-US": "Analysis time is too long",
@@ -151,7 +250,18 @@
     "$files": [
       "src/electron/runtime-services/analysis-queue-service/analysis-write-dispatcher.ts(7725-7735)"
     ],
-    "$id": 38305
+    "$id": 38305,
+    "$reviewed": {
+      "ar-EG": "f7897105",
+      "de-DE": "afad41f3",
+      "en-US": "aa4446bb",
+      "es-ES": "6b0040f9",
+      "fr-FR": "b615d5a5",
+      "ja-JP": "f8476e89",
+      "ko-KR": "fb94e87d",
+      "pt-PT": "d0f10dbb",
+      "ru-RU": "0de9b381"
+    }
   },
   "建议在设置里换一个更轻巧的识别方案": {
     "en-US": "It is recommended to change to a lighter identification scheme in the settings",
@@ -166,10 +276,21 @@
     "$files": [
       "src/electron/runtime-services/analysis-queue-service/analysis-write-dispatcher.ts(7754-7775)"
     ],
-    "$id": 38306
+    "$id": 38306,
+    "$reviewed": {
+      "ar-EG": "5aa0cd0b",
+      "de-DE": "a0f5ce78",
+      "en-US": "72847b4a",
+      "es-ES": "c3af0efb",
+      "fr-FR": "a42e5bd5",
+      "ja-JP": "2c627657",
+      "ko-KR": "094d4ff4",
+      "pt-PT": "f10cb72c",
+      "ru-RU": "37600ac8"
+    }
   },
   "配额已用尽：已分析 {count} 个私有目录文件，当前配额为 {quota} 个文件。可以通过邀请好友解锁更多额度。": {
-    "en-US": "Quota exhausted: {} private directory files have been analyzed; the current quota is {} files. Invite friends to unlock more capacity.",
+    "en-US": "Quota exhausted: {count} private directory files have been analyzed; the current quota is {quota} files. Invite friends to unlock more capacity.",
     "es-ES": "Cuota agotada: se han analizado {count} archivos de directorios privados; la cuota actual es de {quota} archivos. Puede invitar a amigos para desbloquear más capacidad.",
     "ar-EG": "انتهت الحصة: تم تحليل {count} ملف من الملفات الخاصة، والحصة الحالية هي {quota} ملف. يمكنك دعوة أصدقاء لفتح حصة أكبر.",
     "pt-PT": "Cota esgotada: foram analisados {count} arquivos do catálogo privado, sendo a cota atual de {quota} arquivos. Pode convidar amigos para desbloquear mais quota.",
@@ -182,7 +303,18 @@
       "src/electron/runtime-services/analysis-queue-service/directory-processor.ts(3437-3517)",
       "src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(26891-26971)"
     ],
-    "$id": 11053
+    "$id": 11053,
+    "$reviewed": {
+      "ar-EG": "21f14632",
+      "de-DE": "0ba1279e",
+      "en-US": "8fc759e3",
+      "es-ES": "ed3fe3ef",
+      "fr-FR": "bbbfaf10",
+      "ja-JP": "b85f9076",
+      "ko-KR": "ffc267a8",
+      "pt-PT": "4ccc7bbc",
+      "ru-RU": "919ecdaf"
+    }
   },
   "建议切换低显存需求的AI模型": {
     "en-US": "It is recommended to switch to an AI model with low memory requirements",
@@ -198,7 +330,18 @@
       "src/electron/runtime-services/analysis-queue-service/directory-processor.ts(10406-10424)",
       "src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(143302-143320)"
     ],
-    "$id": 2977
+    "$id": 2977,
+    "$reviewed": {
+      "ar-EG": "0b8cec7a",
+      "de-DE": "aeff3355",
+      "en-US": "fd0883ef",
+      "es-ES": "63710f30",
+      "fr-FR": "d79150b6",
+      "ja-JP": "905429de",
+      "ko-KR": "ca975cc7",
+      "pt-PT": "00429f0f",
+      "ru-RU": "ab2485ac"
+    }
   },
   "数据库未连接，无法清空待处理项目": {
     "en-US": "Database not connected, cannot clear pending items",
@@ -213,7 +356,18 @@
     "$files": [
       "src/electron/runtime-services/analysis-queue-service/queue-manager.ts(21374-21394)"
     ],
-    "$id": 8129
+    "$id": 8129,
+    "$reviewed": {
+      "ar-EG": "fcbcd1d4",
+      "de-DE": "37cc0e62",
+      "en-US": "b88dd086",
+      "es-ES": "822c729e",
+      "fr-FR": "4983e9d5",
+      "ja-JP": "6e410c0f",
+      "ko-KR": "884df19c",
+      "pt-PT": "807f7348",
+      "ru-RU": "58a288a0"
+    }
   },
   "数据库未初始化": {
     "en-US": "Database not initialized",
@@ -230,7 +384,18 @@
       "src/electron/runtime-services/analysis-queue-service/file-processor/save-cloud-result.ts(1953-1964)",
       "src/electron/runtime-services/analysis-queue-service/file-processor/save-local-cache-result.ts(1621-1632)"
     ],
-    "$id": 8130
+    "$id": 8130,
+    "$reviewed": {
+      "ar-EG": "7e043c2e",
+      "de-DE": "2055aab2",
+      "en-US": "5f9aa10d",
+      "es-ES": "83d1494c",
+      "fr-FR": "db83969e",
+      "ja-JP": "1f58b316",
+      "ko-KR": "9d7de3a2",
+      "pt-PT": "8532368a",
+      "ru-RU": "22917195"
+    }
   },
   "未知文件": {
     "en-US": "Unknown file",
@@ -245,7 +410,18 @@
     "$files": [
       "src/electron/runtime-services/analysis-queue-service/file-processor/handle-empty-file.ts(900-908)"
     ],
-    "$id": 8969
+    "$id": 8969,
+    "$reviewed": {
+      "ar-EG": "197fb5ea",
+      "de-DE": "bf801528",
+      "en-US": "b05d96bf",
+      "es-ES": "04758eee",
+      "fr-FR": "f105b138",
+      "ja-JP": "7e26218e",
+      "ko-KR": "5a0ed586",
+      "pt-PT": "16b7c709",
+      "ru-RU": "fb1c8a7e"
+    }
   },
   "空文件": {
     "en-US": "Empty file",
@@ -262,7 +438,18 @@
       "src/electron/runtime-services/analysis-queue-service/file-processor/handle-empty-file.ts(2974-2981)",
       "src/electron/runtime-services/analysis-queue-service/file-processor/handle-empty-file.ts(3583-3590)"
     ],
-    "$id": 8970
+    "$id": 8970,
+    "$reviewed": {
+      "ar-EG": "97810408",
+      "de-DE": "7578239f",
+      "en-US": "06b23045",
+      "es-ES": "f298e18e",
+      "fr-FR": "310bbc95",
+      "ja-JP": "5111fcc0",
+      "ko-KR": "58f39d0d",
+      "pt-PT": "ff56e19d",
+      "ru-RU": "c2469010"
+    }
   },
   "文件大小为0": {
     "en-US": "File size is 0",
@@ -277,7 +464,18 @@
     "$files": [
       "src/electron/runtime-services/analysis-queue-service/file-processor/handle-empty-file.ts(3114-3124)"
     ],
-    "$id": 8971
+    "$id": 8971,
+    "$reviewed": {
+      "ar-EG": "3b8bdb42",
+      "de-DE": "3c829233",
+      "en-US": "8e51e4c4",
+      "es-ES": "1eb00679",
+      "fr-FR": "79b5e0d4",
+      "ja-JP": "dd28c983",
+      "ko-KR": "a9a03ba3",
+      "pt-PT": "944dfc31",
+      "ru-RU": "7ea1e6ff"
+    }
   },
   "建议减少 PDF 分析页数或关闭 OCR 功能": {
     "en-US": "It is recommended to reduce the number of PDF analysis pages or turn off the OCR function",
@@ -292,22 +490,44 @@
     "$files": [
       "src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(143342-143369)"
     ],
-    "$id": 11054
+    "$id": 11054,
+    "$reviewed": {
+      "ar-EG": "bc49b961",
+      "de-DE": "50790333",
+      "en-US": "4831e102",
+      "es-ES": "fb864b77",
+      "fr-FR": "c7a817ae",
+      "ja-JP": "ba9b97fa",
+      "ko-KR": "563eb701",
+      "pt-PT": "7f4b4b51",
+      "ru-RU": "ed23f9c4"
+    }
   },
   "图片或视频文件已损坏，无法完成画面识别": {
-    "en-US": "The picture or video file is damaged and the screen recognition cannot be completed",
-    "es-ES": "El archivo de imagen o video está dañado y no se puede completar el reconocimiento de la pantalla",
-    "ar-EG": "ملف الصورة أو الفيديو تالف ولا يمكن إكمال التعرف على الشاشة",
-    "pt-PT": "O ficheiro de imagem ou vídeo está danificado e o reconhecimento do ecrã não pode ser concluído",
-    "ru-RU": "Изображение или видеофайл повреждены, и распознавание экрана не может быть завершено",
-    "ja-JP": "画像またはビデオファイルが破損していると、画面認識を完了することはできません",
-    "de-DE": "Die Bild- oder Videodatei ist beschädigt und die Bildschirmerkennung kann nicht abgeschlossen werden",
-    "fr-FR": "Le fichier image ou vidéo est endommagé et la reconnaissance d'écran ne peut pas être terminée",
-    "ko-KR": "사진 또는 비디오 파일이 손상되어 화면 인식을 완료 할 수 없습니다",
+    "en-US": "The image or video file is corrupted and visual recognition cannot be completed",
+    "es-ES": "El archivo de imagen o vídeo está dañado y no se puede completar el reconocimiento visual",
+    "ar-EG": "ملف الصورة أو الفيديو تالف ولا يمكن إكمال التعرف البصري",
+    "pt-PT": "O ficheiro de imagem ou vídeo está danificado e não é possível concluir o reconhecimento visual",
+    "ru-RU": "Файл изображения или видео повреждён — невозможно выполнить визуальное распознавание",
+    "ja-JP": "画像または動画ファイルが破損しているため、映像認識を完了できません",
+    "de-DE": "Die Bild- oder Videodatei ist beschädigt; die visuelle Erkennung konnte nicht abgeschlossen werden",
+    "fr-FR": "Le fichier image ou vidéo est endommagé et la reconnaissance visuelle ne peut pas être terminée",
+    "ko-KR": "이미지 또는 동영상 파일이 손상되어 영상 인식을 완료할 수 없습니다",
     "$files": [
       "src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(144276-144299)"
     ],
-    "$id": 32691
+    "$id": 32691,
+    "$reviewed": {
+      "ar-EG": "114898cf",
+      "de-DE": "76eb49ec",
+      "en-US": "4d1c3eb9",
+      "es-ES": "3cc331ff",
+      "fr-FR": "a0cd88d3",
+      "ja-JP": "bccff011",
+      "ko-KR": "9b11413a",
+      "pt-PT": "909ac95b",
+      "ru-RU": "42aa6f62"
+    }
   },
   "需要更新应用后才能继续使用 AI 标签": {
     "en-US": "You need to update the app to continue using the AI tag",
@@ -322,37 +542,70 @@
     "$files": [
       "src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(148734-148757)"
     ],
-    "$id": 32692
+    "$id": 32692,
+    "$reviewed": {
+      "ar-EG": "ef06b866",
+      "de-DE": "2ff4bf5f",
+      "en-US": "ad644d99",
+      "es-ES": "0a1de9a0",
+      "fr-FR": "4b8da601",
+      "ja-JP": "df0a34e8",
+      "ko-KR": "0d71c87c",
+      "pt-PT": "1a1462b1",
+      "ru-RU": "dca61040"
+    }
   },
   "画面识别服务返回异常，请稍后重试": {
-    "en-US": "The screen recognition service returned an exception, please try again later",
-    "es-ES": "El servicio de reconocimiento de pantalla devolvió una excepción, inténtelo de nuevo más tarde",
-    "ar-EG": "عادت خدمة التعرف على الشاشة استثناء ، يرجى المحاولة مرة أخرى لاحقا",
-    "pt-PT": "O serviço de reconhecimento de ecrã retornou uma exceção, tente novamente mais tarde",
-    "ru-RU": "Служба распознавания экрана выдала сообщение об исключении, пожалуйста, повторите попытку позже",
-    "ja-JP": "画面認識サービスが例外を返しました。",
-    "de-DE": "Der Bildschirmerkennungsdienst hat eine Ausnahme zurückgegeben. Bitte versuchen Sie es später erneut",
-    "fr-FR": "Le service de reconnaissance d'écran a renvoyé une exception, veuillez réessayer plus tard",
-    "ko-KR": "화면 인식 서비스는 예외를 반환,나중에 다시 시도하십시오",
+    "en-US": "Visual recognition service returned an error, please try again later",
+    "es-ES": "El servicio de reconocimiento visual devolvió un error; inténtelo de nuevo más tarde",
+    "ar-EG": "أرجعت خدمة التعرف البصري خطأً، يرجى المحاولة لاحقًا",
+    "pt-PT": "O serviço de reconhecimento visual devolveu um erro; tente novamente mais tarde",
+    "ru-RU": "Служба визуального распознавания вернула ошибку, повторите попытку позже",
+    "ja-JP": "映像認識サービスでエラーが発生しました。しばらくしてから再試行してください",
+    "de-DE": "Der visuelle Erkennungsdienst hat einen Fehler gemeldet, bitte versuchen Sie es später erneut",
+    "fr-FR": "Le service de reconnaissance visuelle a renvoyé une erreur, veuillez réessayer plus tard",
+    "ko-KR": "영상 인식 서비스에서 오류가 발생했습니다. 잠시 후 다시 시도해 주세요",
     "$files": [
       "src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(150103-150123)"
     ],
-    "$id": 32693
+    "$id": 32693,
+    "$reviewed": {
+      "ar-EG": "b4fbe8f4",
+      "de-DE": "9b7fd1de",
+      "en-US": "366d993d",
+      "es-ES": "3223f550",
+      "fr-FR": "c4a41a2f",
+      "ja-JP": "69895a7f",
+      "ko-KR": "6170c89e",
+      "pt-PT": "3ce2d4af",
+      "ru-RU": "e160bd04"
+    }
   },
   "画面识别暂时失败，请稍后重试": {
-    "en-US": "Screen recognition temporarily failed, please try again later",
-    "es-ES": "El reconocimiento de pantalla falló temporalmente, inténtelo de nuevo más tarde",
-    "ar-EG": "فشل التعرف على الشاشة مؤقتا ، يرجى المحاولة مرة أخرى لاحقا",
-    "pt-PT": "O reconhecimento de ecrã falhou temporariamente, tente novamente mais tarde",
-    "ru-RU": "Временно не удалось распознать экран, пожалуйста, повторите попытку позже",
-    "ja-JP": "画面認識が一時的に失敗した場合は、後で再試行してください",
-    "de-DE": "Bildschirmerkennung vorübergehend fehlgeschlagen, bitte versuchen Sie es später erneut",
-    "fr-FR": "La reconnaissance d'écran a temporairement échoué, veuillez réessayer plus tard",
-    "ko-KR": "화면 인식이 일시적으로 실패했으므로 나중에 다시 시도하십시오",
+    "en-US": "Visual recognition temporarily failed, please try again later",
+    "es-ES": "El reconocimiento visual falló temporalmente; inténtelo de nuevo más tarde",
+    "ar-EG": "فشل التعرف البصري مؤقتًا، يرجى المحاولة لاحقًا",
+    "pt-PT": "O reconhecimento visual falhou temporariamente; tente novamente mais tarde",
+    "ru-RU": "Временный сбой визуального распознавания, повторите попытку позже",
+    "ja-JP": "映像認識が一時的に失敗しました。しばらくしてから再試行してください",
+    "de-DE": "Visuelle Erkennung vorübergehend fehlgeschlagen, bitte versuchen Sie es später erneut",
+    "fr-FR": "La reconnaissance visuelle a temporairement échoué, veuillez réessayer plus tard",
+    "ko-KR": "영상 인식이 일시적으로 실패했습니다. 잠시 후 다시 시도해 주세요",
     "$files": [
       "src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(151024-151042)"
     ],
-    "$id": 32694
+    "$id": 32694,
+    "$reviewed": {
+      "ar-EG": "968ea0f8",
+      "de-DE": "22d0d15a",
+      "en-US": "9c89cc64",
+      "es-ES": "13828090",
+      "fr-FR": "1abf486e",
+      "ja-JP": "becb4f09",
+      "ko-KR": "5e8a411a",
+      "pt-PT": "e7cd70b6",
+      "ru-RU": "99038b24"
+    }
   },
   "AI 服务未就绪": {
     "en-US": "AI service is not ready",
@@ -368,7 +621,18 @@
       "src/electron/runtime-services/analysis-queue-service/file-processor/process-local-analysis.ts(7127-7139)",
       "src/electron/runtime-services/analysis-queue-service/file-processor/process-quick-name-analysis.ts(1486-1498)"
     ],
-    "$id": 8131
+    "$id": 8131,
+    "$reviewed": {
+      "ar-EG": "6a4dd5fa",
+      "de-DE": "e01c3055",
+      "en-US": "406fed33",
+      "es-ES": "f1be71a6",
+      "fr-FR": "bd32aba9",
+      "ja-JP": "111471df",
+      "ko-KR": "532effa9",
+      "pt-PT": "85d0b3df",
+      "ru-RU": "65c0d31d"
+    }
   },
   "概要": {
     "en-US": "Summary",
@@ -383,7 +647,18 @@
     "$files": [
       "src/electron/runtime-services/analysis-queue-service/file-processor/process-local-analysis.ts(7712-7718)"
     ],
-    "$id": 20481
+    "$id": 20481,
+    "$reviewed": {
+      "ar-EG": "cd172460",
+      "de-DE": "dc230696",
+      "en-US": "12b71c3e",
+      "es-ES": "35414e53",
+      "fr-FR": "9fb58963",
+      "ja-JP": "5af6083e",
+      "ko-KR": "3ea27a4d",
+      "pt-PT": "ef8d51ef",
+      "ru-RU": "afcded85"
+    }
   },
   "正文": {
     "en-US": "Body",
@@ -398,7 +673,18 @@
     "$files": [
       "src/electron/runtime-services/analysis-queue-service/file-processor/process-local-analysis.ts(7828-7834)"
     ],
-    "$id": 20482
+    "$id": 20482,
+    "$reviewed": {
+      "ar-EG": "3cd1f905",
+      "de-DE": "c3328c39",
+      "en-US": "718a7e8a",
+      "es-ES": "538f4e4d",
+      "fr-FR": "0588cb7b",
+      "ja-JP": "f9df61e4",
+      "ko-KR": "c67b8718",
+      "pt-PT": "6d7dc7b3",
+      "ru-RU": "720118e3"
+    }
   },
   "无法获取文件路径记录": {
     "en-US": "Cannot retrieve file path records",
@@ -413,7 +699,18 @@
     "$files": [
       "src/electron/runtime-services/analysis-queue-service/file-processor/save-local-cache-result.ts(6377-6391)"
     ],
-    "$id": 8132
+    "$id": 8132,
+    "$reviewed": {
+      "ar-EG": "87a2662d",
+      "de-DE": "37f828fb",
+      "en-US": "806fcff5",
+      "es-ES": "aa2cc146",
+      "fr-FR": "96c60eef",
+      "ja-JP": "c3d56fdc",
+      "ko-KR": "a92bb989",
+      "pt-PT": "5b3391ac",
+      "ru-RU": "50e0ba58"
+    }
   },
   "...": {
     "en-US": "...",
@@ -428,81 +725,147 @@
     "$files": [
       "src/electron/runtime-services/analysis-queue-service/file-processor/video-degraded-state-machine.ts(2724-2731)"
     ],
-    "$id": 32695
+    "$id": 32695,
+    "$reviewed": {
+      "ar-EG": "6eae3a5b",
+      "de-DE": "6eae3a5b",
+      "en-US": "6eae3a5b",
+      "es-ES": "6eae3a5b",
+      "fr-FR": "6eae3a5b",
+      "ja-JP": "6eae3a5b",
+      "ko-KR": "6eae3a5b",
+      "pt-PT": "6eae3a5b",
+      "ru-RU": "6eae3a5b"
+    }
   },
   "本次视频分析前置处理耗时较长，画面识别已暂停，可稍后点击重试": {
-    "en-US": "The pre-processing of this video analysis takes a long time, and the screen recognition has been paused. You can click to try again later.",
-    "es-ES": "El preprocesamiento de este análisis de video lleva mucho tiempo y el reconocimiento de la pantalla se ha pausado. Puede hacer clic para intentarlo de nuevo más tarde.",
-    "ar-EG": "تستغرق المعالجة المسبقة لتحليل الفيديو هذا وقتا طويلا ، وقد تم إيقاف التعرف على الشاشة مؤقتا. يمكنك النقر للمحاولة مرة أخرى لاحقا.",
-    "pt-PT": "O pré-processamento desta análise de vídeo demora muito tempo e o reconhecimento do ecrã foi interrompido. Você pode clicar para tentar novamente mais tarde.",
-    "ru-RU": "Предварительная обработка этого видеоанализа занимает много времени, и распознавание экрана было приостановлено. Вы можете нажать, чтобы повторить попытку позже.",
-    "ja-JP": "このビデオ分析の前処理には長い時間がかかり、画面認識は一時停止されています。 クリックして後でもう一度試すことができます。",
-    "de-DE": "Die Vorverarbeitung dieser Videoanalyse dauert lange und die Bildschirmerkennung wurde angehalten. Sie können klicken, um es später erneut zu versuchen.",
-    "fr-FR": "Le prétraitement de cette analyse vidéo prend beaucoup de temps et la reconnaissance de l'écran a été interrompue. Vous pouvez cliquer pour réessayer plus tard.",
-    "ko-KR": "이 비디오 분석의 사전 처리에는 시간이 오래 걸리고 화면 인식이 일시 중지되었습니다. 나중에 다시 시도하려면 클릭 할 수 있습니다.",
+    "en-US": "Video pre-processing took too long, so visual recognition has been paused. Click retry later.",
+    "es-ES": "El preprocesamiento de este vídeo tardó demasiado y el reconocimiento visual se pausó. Puedes reintentarlo más tarde.",
+    "ar-EG": "استغرقت المعالجة المسبقة لهذا الفيديو وقتًا طويلاً، لذا تم إيقاف التعرف البصري مؤقتًا. يمكنك إعادة المحاولة لاحقًا.",
+    "pt-PT": "O pré-processamento deste vídeo demorou demasiado e o reconhecimento visual foi pausado. Pode tentar novamente mais tarde.",
+    "ru-RU": "Предварительная обработка этого видео заняла слишком много времени, визуальное распознавание приостановлено. Повторите попытку позже.",
+    "ja-JP": "この動画の前処理に時間がかかったため、映像認識を一時停止しました。後ほど再試行をクリックしてください。",
+    "de-DE": "Die Vorverarbeitung dieses Videos dauerte zu lange, weshalb die visuelle Erkennung pausiert wurde. Versuchen Sie es später erneut.",
+    "fr-FR": "Le prétraitement de cette vidéo a pris trop de temps ; la reconnaissance visuelle a été mise en pause. Vous pourrez réessayer plus tard.",
+    "ko-KR": "이 동영상의 전처리 시간이 길어져 영상 인식이 일시 중지되었습니다. 나중에 다시 시도를 클릭해 주세요.",
     "$files": [
       "src/electron/runtime-services/analysis-queue-service/file-processor/video-degraded-state-machine.ts(2890-2924)"
     ],
-    "$id": 32696
+    "$id": 32696,
+    "$reviewed": {
+      "ar-EG": "108506aa",
+      "de-DE": "4eb77736",
+      "en-US": "83a45bba",
+      "es-ES": "93e9d89f",
+      "fr-FR": "7f15cb74",
+      "ja-JP": "0d59f655",
+      "ko-KR": "9c5e81d1",
+      "pt-PT": "b17c9aad",
+      "ru-RU": "adb03ead"
+    }
   },
   "当前视频分析时间上限偏短，未能完成画面识别，可在设置中调长分析时间或减少语音识别时长后重试": {
-    "en-US": "The current upper limit of video analysis time is too short, and the screen recognition cannot be completed. You can increase the analysis time in the settings or reduce the speech recognition time and try again.",
-    "es-ES": "El límite superior actual del tiempo de análisis de video es demasiado corto y no se puede completar el reconocimiento de la pantalla. Puede aumentar el tiempo de análisis en la configuración o reducir el tiempo de reconocimiento de voz e intentarlo de nuevo.",
-    "ar-EG": "الحد الأعلى الحالي لوقت تحليل الفيديو قصير جدا ، ولا يمكن إكمال التعرف على الشاشة. يمكنك زيادة وقت التحليل في الإعدادات أو تقليل وقت التعرف على الكلام والمحاولة مرة أخرى.",
-    "pt-PT": "O limite superior actual do tempo de análise de vídeo é demasiado curto e o reconhecimento do ecrã não pode ser concluído. Pode aumentar o tempo de análise nas definições ou reduzir o tempo de reconhecimento de voz e tentar novamente.",
-    "ru-RU": "Текущий верхний предел времени анализа видео слишком мал, и распознавание экрана не может быть завершено. Вы можете увеличить время анализа в настройках или уменьшить время распознавания речи и повторить попытку.",
-    "ja-JP": "現在のビデオ解析時間の上限が短すぎて、画面認識を完了できません。 設定で解析時間を増やしたり、音声認識時間を短縮して再試行することができます。",
-    "de-DE": "Die aktuelle Obergrenze der Videoanalysezeit ist zu kurz und die Bildschirmerkennung kann nicht abgeschlossen werden. Sie können die Analysezeit in den Einstellungen erhöhen oder die Spracherkennungszeit verkürzen und es erneut versuchen.",
-    "fr-FR": "La limite supérieure actuelle du temps d'analyse vidéo est trop courte et la reconnaissance d'écran ne peut pas être terminée. Vous pouvez augmenter le temps d'analyse dans les paramètres ou réduire le temps de reconnaissance vocale et réessayer.",
-    "ko-KR": "비디오 분석 시간의 현재 상한이 너무 짧아서 화면 인식을 완료 할 수 없습니다. 당신은 설정에서 분석 시간을 늘리거나 음성 인식 시간을 줄이고 다시 시도 할 수 있습니다.",
+    "en-US": "The video analysis time limit is too short to complete visual recognition. Increase the analysis timeout or shorten speech recognition duration in Settings and retry.",
+    "es-ES": "El límite de tiempo de análisis de vídeo es demasiado corto para completar el reconocimiento visual. Aumenta el tiempo límite o reduce la duración del reconocimiento de voz en Ajustes y vuelve a intentarlo.",
+    "ar-EG": "الحد الزمني الحالي لتحليل الفيديو قصير جدًا لإكمال التعرف البصري. يمكنك زيادة وقت التحليل أو تقليل مدة التعرف على الكلام في الإعدادات ثم إعادة المحاولة.",
+    "pt-PT": "O limite de tempo de análise de vídeo é demasiado curto para concluir o reconhecimento visual. Aumente o tempo de análise ou reduza a duração do reconhecimento de voz nas Definições e tente novamente.",
+    "ru-RU": "Текущий лимит времени анализа видео слишком мал для завершения визуального распознавания. Увеличьте лимит времени или сократите длительность распознавания речи в настройках и повторите попытку.",
+    "ja-JP": "現在の動画分析時間上限が短く、映像認識を完了できませんでした。設定で分析時間を延ばすか音声認識時間を短縮して再試行してください。",
+    "de-DE": "Das aktuelle Zeitlimit für die Videoanalyse ist zu kurz für die visuelle Erkennung. Erhöhen Sie die Analysezeit oder verkürzen Sie die Spracherkennung in den Einstellungen und versuchen Sie es erneut.",
+    "fr-FR": "La limite de temps d'analyse vidéo est trop courte pour terminer la reconnaissance visuelle. Augmentez ce délai ou réduisez la durée de reconnaissance vocale dans les paramètres puis réessayez.",
+    "ko-KR": "현재 동영상 분석 시간 상한이 짧아 영상 인식을 완료하지 못했습니다. 설정에서 분석 시간을 늘리거나 음성 인식 시간을 줄인 뒤 다시 시도하세요.",
     "$files": [
       "src/electron/runtime-services/analysis-queue-service/file-processor/video-degraded-state-machine.ts(2939-2993)"
     ],
-    "$id": 32697
+    "$id": 32697,
+    "$reviewed": {
+      "ar-EG": "bf171416",
+      "de-DE": "4e43a526",
+      "en-US": "2534ead7",
+      "es-ES": "9afe8764",
+      "fr-FR": "cd3835c4",
+      "ja-JP": "c2a9aa6a",
+      "ko-KR": "6b52183c",
+      "pt-PT": "a36627fd",
+      "ru-RU": "0c4c827d"
+    }
   },
   "需要更新软件版本后才能继续自动识别视频画面标签": {
-    "en-US": "You need to update the software version before you can continue to automatically recognize the video screen label",
-    "es-ES": "Debe actualizar la versión del software antes de poder continuar reconociendo automáticamente la etiqueta de la pantalla de video",
-    "ar-EG": "تحتاج إلى تحديث إصدار البرنامج قبل أن تتمكن من الاستمرار في التعرف تلقائيا على تسمية شاشة الفيديو",
-    "pt-PT": "É necessário atualizar a versão do software antes de poder continuar a reconhecer automaticamente a etiqueta do ecrã de vídeo",
-    "ru-RU": "Вам необходимо обновить версию программного обеспечения, прежде чем вы сможете продолжать автоматически распознавать надпись на видеоэкране",
-    "ja-JP": "ビデオ画面のラベルを自動的に認識し続けるには、ソフトウェアのバージョンを更新する必要があります",
-    "de-DE": "Sie müssen die Softwareversion aktualisieren, bevor Sie die Beschriftung des Videobildschirms weiterhin automatisch erkennen können",
-    "fr-FR": "Vous devez mettre à jour la version du logiciel avant de pouvoir continuer à reconnaître automatiquement l'étiquette de l'écran vidéo",
-    "ko-KR": "비디오 화면 레이블을 계속 자동으로 인식하려면 소프트웨어 버전을 업데이트해야 합니다",
+    "en-US": "Please update the app to continue automatically recognizing video visual tags",
+    "es-ES": "Actualice la aplicación para seguir reconociendo automáticamente las etiquetas visuales del vídeo",
+    "ar-EG": "يرجى تحديث التطبيق لمواصلة التعرف التلقائي على علامات مشاهد الفيديو",
+    "pt-PT": "Atualize a aplicação para continuar a reconhecer automaticamente as etiquetas visuais do vídeo",
+    "ru-RU": "Обновите приложение, чтобы продолжить автоматическое распознавание визуальных тегов видео",
+    "ja-JP": "動画の映像タグ自動認識を続けるには、ソフトウェアを最新バージョンに更新してください",
+    "de-DE": "Bitte aktualisieren Sie die Anwendung, um weiterhin automatisch visuelle Video-Tags zu erkennen",
+    "fr-FR": "Veuillez mettre à jour l'application pour continuer à reconnaître automatiquement les balises visuelles des vidéos",
+    "ko-KR": "동영상 영상 태그 자동 인식을 계속하려면 소프트웨어 버전을 업데이트해 주세요",
     "$files": [
       "src/electron/runtime-services/analysis-queue-service/file-processor/video-segment-executor.ts(12910-12937)"
     ],
-    "$id": 32698
+    "$id": 32698,
+    "$reviewed": {
+      "ar-EG": "2ee908f6",
+      "de-DE": "a60a0cd8",
+      "en-US": "c2927a9e",
+      "es-ES": "081f8929",
+      "fr-FR": "73390e76",
+      "ja-JP": "a93e3469",
+      "ko-KR": "46ef82d6",
+      "pt-PT": "df3b120c",
+      "ru-RU": "d26e5578"
+    }
   },
   "本地识图服务暂时繁忙，稍后将自动重试": {
-    "en-US": "The local map recognition service is temporarily busy and will automatically try again later",
-    "es-ES": "El servicio de reconocimiento de mapas local está temporalmente ocupado y volverá a intentarlo automáticamente más tarde",
-    "ar-EG": "خدمة التعرف على الخرائط المحلية مشغولة مؤقتا وستحاول تلقائيا مرة أخرى لاحقا",
-    "pt-PT": "O serviço de reconhecimento de mapas locais está temporariamente ocupado e tentará novamente automaticamente mais tarde",
-    "ru-RU": "Служба распознавания местных карт временно занята и автоматически повторит попытку позже",
-    "ja-JP": "ローカルマップ認識サービスは一時的にビジー状態になり、後で自動的に再試行されます",
-    "de-DE": "Der lokale Kartenerkennungsdienst ist vorübergehend ausgelastet und versucht es später automatisch erneut",
-    "fr-FR": "Le service de reconnaissance de carte locale est temporairement occupé et réessayera automatiquement plus tard",
-    "ko-KR": "지역지도 인식 서비스는 일시적으로 사용 중이며 나중에 자동으로 다시 시도합니다",
+    "en-US": "Local vision recognition service is temporarily busy and will retry automatically later",
+    "es-ES": "El servicio local de reconocimiento visual está temporalmente ocupado y reintentará automáticamente más tarde",
+    "ar-EG": "خدمة التعرف البصري المحلية مشغولة مؤقتًا وستعيد المحاولة تلقائيًا لاحقًا",
+    "pt-PT": "O serviço local de reconhecimento visual está temporariamente ocupado e tentará novamente automaticamente mais tarde",
+    "ru-RU": "Локальная служба распознавания изображений временно занята и автоматически повторит попытку позже",
+    "ja-JP": "ローカル画像認識サービスが一時的に混み合っています。しばらくして自動的に再試行します",
+    "de-DE": "Der lokale Bilderkennungsdienst ist vorübergehend ausgelastet und versucht es später automatisch erneut",
+    "fr-FR": "Le service local de reconnaissance visuelle est temporairement occupé et réessaiera automatiquement plus tard",
+    "ko-KR": "로컬 이미지 인식 서비스가 일시적으로 혼잡합니다. 잠시 후 자동으로 다시 시도합니다",
     "$files": [
       "src/electron/runtime-services/analysis-queue-service/file-processor/video-segment-executor.ts(14141-14163)"
     ],
-    "$id": 32699
+    "$id": 32699,
+    "$reviewed": {
+      "ar-EG": "acba853e",
+      "de-DE": "9832a6bf",
+      "en-US": "a4b48249",
+      "es-ES": "4027f0fc",
+      "fr-FR": "4a7e78ed",
+      "ja-JP": "54657029",
+      "ko-KR": "33c32a8c",
+      "pt-PT": "1126de56",
+      "ru-RU": "48aad3be"
+    }
   },
   "当前视频片段画面识别遇到临时故障，稍后将自动重试": {
-    "en-US": "The screen recognition of the current video clip encounters a temporary failure, and it will be automatically retried later",
-    "es-ES": "El reconocimiento en pantalla del videoclip actual encuentra un error temporal y se volverá a intentar automáticamente más tarde",
-    "ar-EG": "يواجه التعرف على الشاشة لمقطع الفيديو الحالي فشلا مؤقتا ، وسيتم إعادة تجربته تلقائيا لاحقا",
-    "pt-PT": "O reconhecimento de ecrã do clip de vídeo actual encontra uma falha temporária e será repetido automaticamente mais tarde",
-    "ru-RU": "При распознавании текущего видеоклипа на экране произошел временный сбой, и позже он будет автоматически повторен",
-    "ja-JP": "現在のビデオクリップの画面認識に一時的な障害が発生し、後で自動的に再試行されます",
-    "de-DE": "Bei der Bildschirmerkennung des aktuellen Videoclips tritt ein vorübergehender Fehler auf, der später automatisch wiederholt wird",
-    "fr-FR": "La reconnaissance d'écran du clip vidéo en cours rencontre un échec temporaire et sera automatiquement réessayée ultérieurement",
-    "ko-KR": "현재 비디오 클립의 화면 인식에 일시적인 오류가 발생하고 나중에 자동으로 다시 시도됩니다",
+    "en-US": "Visual recognition for this video clip encountered a temporary error and will retry automatically later",
+    "es-ES": "El reconocimiento visual del fragmento de vídeo actual sufrió un error temporal y se reintentará automáticamente más tarde",
+    "ar-EG": "واجه التعرف البصري لمقطع الفيديو الحالي عطلاً مؤقتًا وسيتم إعادة المحاولة تلقائيًا لاحقًا",
+    "pt-PT": "O reconhecimento visual deste clipe de vídeo encontrou uma falha temporária e será repetido automaticamente mais tarde",
+    "ru-RU": "При визуальном распознавании текущего фрагмента видео произошёл временный сбой — попытка повторится автоматически позже",
+    "ja-JP": "現在の動画クリップの映像認識で一時的なエラーが発生しました。後ほど自動的に再試行します",
+    "de-DE": "Bei der visuellen Erkennung dieses Videoclips ist ein vorübergehender Fehler aufgetreten; ein erneuter Versuch erfolgt automatisch später",
+    "fr-FR": "La reconnaissance visuelle de ce clip vidéo a rencontré une erreur temporaire et sera relancée automatiquement plus tard",
+    "ko-KR": "현재 동영상 클립의 영상 인식에 일시적인 오류가 발생했습니다. 잠시 후 자동으로 다시 시도합니다",
     "$files": [
       "src/electron/runtime-services/analysis-queue-service/file-processor/video-segment-executor.ts(14179-14207)"
     ],
-    "$id": 32700
+    "$id": 32700,
+    "$reviewed": {
+      "ar-EG": "f4dc6882",
+      "de-DE": "99c5fe85",
+      "en-US": "06dec853",
+      "es-ES": "2615a826",
+      "fr-FR": "ff0ef16a",
+      "ja-JP": "41b8eca6",
+      "ko-KR": "27a0bc40",
+      "pt-PT": "248d84e8",
+      "ru-RU": "9e6796a1"
+    }
   }
 }

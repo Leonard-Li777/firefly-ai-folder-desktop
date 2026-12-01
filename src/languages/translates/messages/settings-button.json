@@ -10,10 +10,21 @@
     "fr-FR": "Ouvrir les paramètres de l'application",
     "ko-KR": "앱 설정 열기",
     "$files": [
-      "src/renderer/components/settings/settings-button.tsx(984-994)",
-      "src/renderer/components/settings/settings-button.tsx(1649-1659)"
+      "src/renderer/components/settings/settings-button.tsx(1649-1659)",
+      "src/renderer/components/settings/settings-button.tsx(984-994)"
     ],
-    "$id": 3154
+    "$id": 3154,
+    "$reviewed": {
+      "ar-EG": "4ad1239b",
+      "de-DE": "04664b3c",
+      "en-US": "6f0a7144",
+      "es-ES": "cb96636f",
+      "fr-FR": "a1a199fd",
+      "ja-JP": "526f2c10",
+      "ko-KR": "dca54436",
+      "pt-PT": "ede7decf",
+      "ru-RU": "fceb3a16"
+    }
   },
   "设置": {
     "en-US": "Settings",
@@ -26,6 +37,17 @@
     "fr-FR": "Paramètres",
     "ko-KR": "설정",
     "$files": ["src/renderer/components/settings/settings-button.tsx(1094-1100)"],
-    "$id": 3155
+    "$id": 3155,
+    "$reviewed": {
+      "ar-EG": "90b6c869",
+      "de-DE": "3e5af3d1",
+      "en-US": "c7f73bb5",
+      "es-ES": "806f281f",
+      "fr-FR": "ef8f0121",
+      "ja-JP": "6329f21c",
+      "ko-KR": "c14a567e",
+      "pt-PT": "f428da23",
+      "ru-RU": "7f17c7c6"
+    }
   }
 }

@@ -10,7 +10,18 @@
     "fr-FR": "Le service de modèle IA est indisponible",
     "ko-KR": "AI 모델 서비스를 사용할 수 없음",
     "$files": ["src/renderer/components/ai/AIClassificationHandler.tsx(1526-1539)"],
-    "$id": 3826
+    "$id": 3826,
+    "$reviewed": {
+      "ar-EG": "2b1da931",
+      "de-DE": "799e4901",
+      "en-US": "d3cf55e5",
+      "es-ES": "90962b51",
+      "fr-FR": "f706780f",
+      "ja-JP": "9f9a1192",
+      "ko-KR": "63f110ca",
+      "pt-PT": "43d3347e",
+      "ru-RU": "166cd0e4"
+    }
   },
   "AI服务初始化失败: {message}": {
     "en-US": "AI service initialization failed: {message}",
@@ -23,7 +34,18 @@
     "fr-FR": "Échec de l'initialisation du service IA : {message}",
     "ko-KR": "AI 서비스 초기화 실패: {message}",
     "$files": ["src/renderer/components/ai/AIClassificationHandler.tsx(2057-2081)"],
-    "$id": 3827
+    "$id": 3827,
+    "$reviewed": {
+      "ar-EG": "7a7705b1",
+      "de-DE": "493b9df7",
+      "en-US": "c3dffa33",
+      "es-ES": "3d2aee0f",
+      "fr-FR": "739248dc",
+      "ja-JP": "ffef19f6",
+      "ko-KR": "f558a8c2",
+      "pt-PT": "91900d10",
+      "ru-RU": "2b4305dd"
+    }
   },
   "未知错误": {
     "en-US": "Unknown error",
@@ -39,7 +61,18 @@
       "src/renderer/components/ai/AIClassificationHandler.tsx(2902-2910)",
       "src/renderer/components/ai/AIClassificationHandler.tsx(5799-5807)"
     ],
-    "$id": 3828
+    "$id": 3828,
+    "$reviewed": {
+      "ar-EG": "520e392b",
+      "de-DE": "28120df4",
+      "en-US": "e5fd9aa2",
+      "es-ES": "9c256e62",
+      "fr-FR": "c3ec7363",
+      "ja-JP": "5d6cc511",
+      "ko-KR": "5e9f6b80",
+      "pt-PT": "93567c41",
+      "ru-RU": "1047bb7b"
+    }
   },
   "AI分类失败: {error}": {
     "en-US": "AI classification failed: {error}",
@@ -52,7 +85,18 @@
     "fr-FR": "Échec de la classification IA : {error}",
     "ko-KR": "AI 분류 실패: {error}",
     "$files": ["src/renderer/components/ai/AIClassificationHandler.tsx(5716-5735)"],
-    "$id": 3829
+    "$id": 3829,
+    "$reviewed": {
+      "ar-EG": "77c5434a",
+      "de-DE": "7cbfecb0",
+      "en-US": "51c32423",
+      "es-ES": "8025ec6a",
+      "fr-FR": "67edee79",
+      "ja-JP": "0f1c4549",
+      "ko-KR": "abd7a117",
+      "pt-PT": "9f186b8d",
+      "ru-RU": "5f182b20"
+    }
   },
   "未知": {
     "en-US": "Unknown",
@@ -70,7 +114,18 @@
       "src/renderer/components/ai/AIClassificationHandler.tsx(7516-7522)",
       "src/renderer/components/ai/AIClassificationHandler.tsx(7946-7952)"
     ],
-    "$id": 3830
+    "$id": 3830,
+    "$reviewed": {
+      "ar-EG": "b9a54dd3",
+      "de-DE": "d0b00a9f",
+      "en-US": "bc7819b3",
+      "es-ES": "452c8a12",
+      "fr-FR": "f3cfc645",
+      "ja-JP": "75e9dd8f",
+      "ko-KR": "8916b639",
+      "pt-PT": "11ab623f",
+      "ru-RU": "3f27574a"
+    }
   },
   "未分类": {
     "en-US": "Uncategorized",
@@ -87,7 +142,18 @@
       "src/renderer/components/ai/AIClassificationHandler.tsx(7565-7572)",
       "src/renderer/components/ai/AIClassificationHandler.tsx(8375-8382)"
     ],
-    "$id": 3831
+    "$id": 3831,
+    "$reviewed": {
+      "ar-EG": "3c6aa52e",
+      "de-DE": "cd0f2a61",
+      "en-US": "4ef7d73c",
+      "es-ES": "297326f2",
+      "fr-FR": "fc86ba34",
+      "ja-JP": "f4d78103",
+      "ko-KR": "f40bb88f",
+      "pt-PT": "7083d2cb",
+      "ru-RU": "5aaa8a16"
+    }
   },
   "文件: {filename}": {
     "en-US": "File: {filename}",
@@ -103,7 +169,18 @@
       "src/renderer/components/ai/AIClassificationHandler.tsx(7224-7242)",
       "src/renderer/components/ai/AIClassificationHandler.tsx(8516-8534)"
     ],
-    "$id": 3832
+    "$id": 3832,
+    "$reviewed": {
+      "ar-EG": "a9ef3593",
+      "de-DE": "f468a0da",
+      "en-US": "bc973725",
+      "es-ES": "130291d8",
+      "fr-FR": "48d1c557",
+      "ja-JP": "2121617d",
+      "ko-KR": "1bad9b05",
+      "pt-PT": "7a8425cf",
+      "ru-RU": "09212d53"
+    }
   },
   "无法自动分类此文件": {
     "en-US": "Unable to automatically classify this file",
@@ -116,20 +193,42 @@
     "fr-FR": "Impossible de classer automatiquement ce fichier",
     "ko-KR": "이 파일을 자동으로 분류할 수 없음",
     "$files": ["src/renderer/components/ai/AIClassificationHandler.tsx(7593-7606)"],
-    "$id": 3833
+    "$id": 3833,
+    "$reviewed": {
+      "ar-EG": "b5afa496",
+      "de-DE": "fed0dc6e",
+      "en-US": "486e34c1",
+      "es-ES": "48507b97",
+      "fr-FR": "671bdb91",
+      "ja-JP": "c42df946",
+      "ko-KR": "1ceaa542",
+      "pt-PT": "2cec0dd1",
+      "ru-RU": "3ea20573"
+    }
   },
   "切换引擎": {
     "en-US": "Switch engine",
-    "es-ES": "Cambiar de motor",
+    "es-ES": "Cambiar motor",
     "ar-EG": "تبديل المحرك",
-    "pt-PT": "Mudar de motor",
-    "ru-RU": "переключить двигатель",
-    "ja-JP": "スイッチエンジン",
-    "de-DE": "Motor wechseln",
+    "pt-PT": "Alternar motor",
+    "ru-RU": "Переключить движок",
+    "ja-JP": "エンジンを切り替え",
+    "de-DE": "Engine wechseln",
     "fr-FR": "Changer de moteur",
-    "ko-KR": "스위치 엔진",
+    "ko-KR": "엔진 전환",
     "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(5974-5982)"],
-    "$id": 7979
+    "$id": 7979,
+    "$reviewed": {
+      "ar-EG": "91b2af7c",
+      "de-DE": "054b65f2",
+      "en-US": "2aa0d653",
+      "es-ES": "1ae57e0e",
+      "fr-FR": "d2d76d2c",
+      "ja-JP": "431e6066",
+      "ko-KR": "ab8ffa47",
+      "pt-PT": "777aa5a3",
+      "ru-RU": "04718a6d"
+    }
   },
   "配置云端模型": {
     "en-US": "Configure cloud model",
@@ -142,7 +241,18 @@
     "fr-FR": "Configurer le modèle cloud",
     "ko-KR": "클라우드 모델 구성",
     "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(6251-6261)"],
-    "$id": 10189
+    "$id": 10189,
+    "$reviewed": {
+      "ar-EG": "07fd3c79",
+      "de-DE": "a95e4c71",
+      "en-US": "cdcdb65e",
+      "es-ES": "56937aa0",
+      "fr-FR": "35c79399",
+      "ja-JP": "cbc60ad4",
+      "ko-KR": "fbacecd7",
+      "pt-PT": "e12fc9b8",
+      "ru-RU": "3c99f003"
+    }
   },
   "升级显卡驱动": {
     "en-US": "Upgrade graphics card driver",
@@ -155,7 +265,18 @@
     "fr-FR": "Mettre à niveau le pilote de la carte graphique",
     "ko-KR": "그래픽 카드 드라이버 업그레이드",
     "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(6670-6680)"],
-    "$id": 4652
+    "$id": 4652,
+    "$reviewed": {
+      "ar-EG": "e0937480",
+      "de-DE": "4e708430",
+      "en-US": "16500a95",
+      "es-ES": "61ba3d3b",
+      "fr-FR": "d4898d79",
+      "ja-JP": "858e9464",
+      "ko-KR": "143e8a01",
+      "pt-PT": "d697171b",
+      "ru-RU": "c950e495"
+    }
   },
   "切换到 CPU 引擎": {
     "en-US": "Switch to CPU engine",
@@ -168,10 +289,21 @@
     "fr-FR": "Passer au moteur CPU",
     "ko-KR": "CPU 엔진으로 전환",
     "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(6912-6926)"],
-    "$id": 19378
+    "$id": 19378,
+    "$reviewed": {
+      "ar-EG": "d805bb77",
+      "de-DE": "ca32860e",
+      "en-US": "384c0c96",
+      "es-ES": "b575252a",
+      "fr-FR": "ac5a7b6d",
+      "ja-JP": "e69448d6",
+      "ko-KR": "38467b59",
+      "pt-PT": "de896bf8",
+      "ru-RU": "ed1a1611"
+    }
   },
   "重新部署 AI 引擎": {
-    "en-US": "Redeploy the AI ​​engine",
+    "en-US": "Redeploy the AI engine",
     "es-ES": "Vuelva a implementar el motor de IA",
     "ar-EG": "إعادة نشر محرك الذكاء الاصطناعي",
     "pt-PT": "Reimplantar o mecanismo de IA",
@@ -181,7 +313,18 @@
     "fr-FR": "Redéployer le moteur IA",
     "ko-KR": "AI 엔진 재배치",
     "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(7751-7765)"],
-    "$id": 4629
+    "$id": 4629,
+    "$reviewed": {
+      "ar-EG": "55889d56",
+      "de-DE": "3220c28b",
+      "en-US": "9f7a31cd",
+      "es-ES": "ad7a773a",
+      "fr-FR": "333d5754",
+      "ja-JP": "c7e451a1",
+      "ko-KR": "146e9035",
+      "pt-PT": "d380e9ca",
+      "ru-RU": "0c447774"
+    }
   },
   "管理设置": {
     "en-US": "Manage settings",
@@ -194,7 +337,18 @@
     "fr-FR": "Paramètres de gestion",
     "ko-KR": "관리 설정",
     "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(8243-8251)"],
-    "$id": 3837
+    "$id": 3837,
+    "$reviewed": {
+      "ar-EG": "c73718f0",
+      "de-DE": "5a3159ac",
+      "en-US": "11750050",
+      "es-ES": "b410d79b",
+      "fr-FR": "b5356628",
+      "ja-JP": "50b34ea2",
+      "ko-KR": "eeab7b97",
+      "pt-PT": "ef9255cb",
+      "ru-RU": "fa9cd402"
+    }
   },
   "去配置 API 密钥": {
     "en-US": "Go to configure API key",
@@ -207,20 +361,42 @@
     "fr-FR": "Aller configurer la clé API",
     "ko-KR": "API 키를 구성하러 가기",
     "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(8331-8345)"],
-    "$id": 4357
+    "$id": 4357,
+    "$reviewed": {
+      "ar-EG": "4d87f655",
+      "de-DE": "accdea77",
+      "en-US": "102ec3aa",
+      "es-ES": "7326ad6e",
+      "fr-FR": "b99e6a19",
+      "ja-JP": "e3ebea46",
+      "ko-KR": "070dc61d",
+      "pt-PT": "0378d497",
+      "ru-RU": "93cf1e49"
+    }
   },
   "管理模型": {
-    "en-US": "Management Model\r",
-    "es-ES": "Modelo de gestión",
-    "ar-EG": "نموذج الإدارة",
-    "pt-PT": "Modelo de Gestão",
-    "ru-RU": "Модель управления",
-    "ja-JP": "管理モデル",
-    "de-DE": "Verwaltungsmodell",
-    "fr-FR": "Modèle de gestion\r",
-    "ko-KR": "관리 모델",
+    "en-US": "Manage models",
+    "es-ES": "Gestionar modelos",
+    "ar-EG": "إدارة النماذج",
+    "pt-PT": "Gerir modelos",
+    "ru-RU": "Управление моделями",
+    "ja-JP": "モデルを管理",
+    "de-DE": "Modelle verwalten",
+    "fr-FR": "Gérer les modèles",
+    "ko-KR": "모델 관리",
     "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(8413-8421)"],
-    "$id": 3841
+    "$id": 3841,
+    "$reviewed": {
+      "ar-EG": "0c6f7f49",
+      "de-DE": "f3f13282",
+      "en-US": "2a990186",
+      "es-ES": "6b588696",
+      "fr-FR": "dd0bfa7f",
+      "ja-JP": "5cf5f907",
+      "ko-KR": "01baf33c",
+      "pt-PT": "4ebeaa87",
+      "ru-RU": "7d52640b"
+    }
   },
   "重试启动": {
     "en-US": "Retry startup",
@@ -233,7 +409,18 @@
     "fr-FR": "Réessayez le démarrage",
     "ko-KR": "시동 재시도",
     "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(8768-8776)"],
-    "$id": 4470
+    "$id": 4470,
+    "$reviewed": {
+      "ar-EG": "5bbd79a0",
+      "de-DE": "80af009d",
+      "en-US": "ae51548a",
+      "es-ES": "1707efbd",
+      "fr-FR": "776e2478",
+      "ja-JP": "8480149b",
+      "ko-KR": "8bdae8fc",
+      "pt-PT": "10eeb362",
+      "ru-RU": "b9b41c72"
+    }
   },
   "查看设置": {
     "en-US": "View settings",
@@ -246,7 +433,18 @@
     "fr-FR": "Afficher les paramètres",
     "ko-KR": "설정 보기",
     "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(8943-8951)"],
-    "$id": 4471
+    "$id": 4471,
+    "$reviewed": {
+      "ar-EG": "1bf7ad43",
+      "de-DE": "aba4ca66",
+      "en-US": "9e261078",
+      "es-ES": "ba541cec",
+      "fr-FR": "322d2d10",
+      "ja-JP": "bf483fb6",
+      "ko-KR": "c0262f35",
+      "pt-PT": "0cbb6805",
+      "ru-RU": "913548f3"
+    }
   },
   "在引擎中查看": {
     "en-US": "View in engine",
@@ -255,24 +453,46 @@
     "pt-PT": "Verificar no motor",
     "ru-RU": "Просмотр в движке",
     "ja-JP": "エンジン内で表示",
-    "de-DE": "In the engine view",
-    "fr-FR": "View in the engine",
+    "de-DE": "In der Engine anzeigen",
+    "fr-FR": "Afficher dans le moteur",
     "ko-KR": "엔진에서 보기",
     "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(9177-9187)"],
-    "$id": 19419
+    "$id": 19419,
+    "$reviewed": {
+      "ar-EG": "a3f400ae",
+      "de-DE": "6f58c76f",
+      "en-US": "931ace3b",
+      "es-ES": "5d11aa1b",
+      "fr-FR": "e8d41d11",
+      "ja-JP": "98e2a7b9",
+      "ko-KR": "315a0eac",
+      "pt-PT": "72ab5f50",
+      "ru-RU": "8e47f306"
+    }
   },
   "切换标准分析": {
-    "en-US": "Toggle Standard Analysis",
+    "en-US": "Switch to Standard Analysis",
     "es-ES": "Alternar análisis estándar",
     "ar-EG": "التبديل إلى التحليل القياسي",
     "pt-PT": "Alternar para a análise padrão",
     "ru-RU": "Переключение на стандартный анализ",
     "ja-JP": "標準分析に切り替え",
-    "de-DE": "Switch to Standard Analysis",
-    "fr-FR": "Toggle Standard Analysis",
+    "de-DE": "Zur Standardanalyse wechseln",
+    "fr-FR": "Passer à l'analyse standard",
     "ko-KR": "표준 분석으로 전환",
     "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(9578-9588)"],
-    "$id": 19420
+    "$id": 19420,
+    "$reviewed": {
+      "ar-EG": "34976d2e",
+      "de-DE": "66bb7016",
+      "en-US": "5b560738",
+      "es-ES": "55e4b296",
+      "fr-FR": "a0726596",
+      "ja-JP": "64a7f1e0",
+      "ko-KR": "471e2c58",
+      "pt-PT": "6517b78a",
+      "ru-RU": "fb1bc624"
+    }
   },
   "建议调整分析模式为「标准分析模式」（由检索式引擎处理，高效完成文件标签、智能文件名和摘要）": {
     "en-US": "It is recommended to adjust the analysis mode to the \"standard analysis mode\" (processed by the retrieval engine to efficiently complete the file label, smart file name and summary)",
@@ -280,12 +500,23 @@
     "ar-EG": "يوصى بضبط وضع التحليل على \"وضع التحليل القياسي\" (تتم معالجته بواسطة محرك الاسترجاع لإكمال تسمية الملف واسم الملف الذكي والملخص بكفاءة)",
     "pt-PT": "Recomenda-se ajustar o modo de análise ao \"modo de análise padrão \"(processado pelo mecanismo de recuperação para completar eficientemente o rótulo do arquivo, o nome do arquivo inteligente e o resumo)",
     "ru-RU": "Рекомендуется настроить режим анализа на \"стандартный режим анализа\" (обрабатывается поисковой системой для эффективного заполнения метки файла, интеллектуального имени файла и сводной информации).",
-    "ja-JP": "分析モードを\"標準分析モード\"に調整することをお勧めします（ファイルラベル、スマートファイル名、要約を効率的に完了するために検索エンジンによって処",
+    "ja-JP": "分析モードを「標準分析モード」（検索型エンジンで処理し、ファイルタグ・スマートファイル名・要約を効率的に生成）に切り替えることをお勧めします",
     "de-DE": "Es wird empfohlen, den Analysemodus auf den \"Standardanalysemodus\" einzustellen (wird von der Retrieval-Engine verarbeitet, um die Dateibezeichnung, den intelligenten Dateinamen und die Zusammenfassung effizient zu vervollständigen)",
     "fr-FR": "Il est recommandé d'ajuster le mode d'analyse au \"mode d'analyse standard \"(traité par le moteur de récupération pour compléter efficacement l'étiquette du fichier, le nom de fichier intelligent et le résumé)",
     "ko-KR": "분석 모드를\"표준 분석 모드\"로 조정하는 것이 좋습니다(검색 엔진에서 처리하여 파일 레이블,스마트 파일 이름 및 요약을 효율적으로 완료)",
     "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(10017-10079)"],
-    "$id": 36079
+    "$id": 36079,
+    "$reviewed": {
+      "ar-EG": "fafad88a",
+      "de-DE": "70d30091",
+      "en-US": "54dd3b3d",
+      "es-ES": "e2e47764",
+      "fr-FR": "5e83785a",
+      "ja-JP": "8575a632",
+      "ko-KR": "9e9da845",
+      "pt-PT": "d413472c",
+      "ru-RU": "c55f8692"
+    }
   },
   "错误详情": {
     "en-US": "Error details",
@@ -298,20 +529,42 @@
     "fr-FR": "Détails de l'erreur",
     "ko-KR": "오류 세부정보",
     "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(11569-11577)"],
-    "$id": 4472
+    "$id": 4472,
+    "$reviewed": {
+      "ar-EG": "9cedc7b9",
+      "de-DE": "274c5fab",
+      "en-US": "20be860f",
+      "es-ES": "be59f609",
+      "fr-FR": "59094861",
+      "ja-JP": "ff5e5073",
+      "ko-KR": "8b18ae35",
+      "pt-PT": "00f22664",
+      "ru-RU": "57a857be"
+    }
   },
   "详细信息: ": {
-    "en-US": "Details:\r",
-    "es-ES": "Información detallada: ",
+    "en-US": "Details:",
+    "es-ES": "Información detallada:",
     "ar-EG": "تفاصيل:",
     "pt-PT": "Detalhes:",
     "ru-RU": "Подробная информация:",
     "ja-JP": "詳細：",
     "de-DE": "Details:",
-    "fr-FR": "Détails :\r",
+    "fr-FR": "Détails :",
     "ko-KR": "자세한 정보:",
     "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(12543-12553)"],
-    "$id": 3851
+    "$id": 3851,
+    "$reviewed": {
+      "ar-EG": "74e45a51",
+      "de-DE": "1daaad00",
+      "en-US": "1daaad00",
+      "es-ES": "1316be53",
+      "fr-FR": "f0a55922",
+      "ja-JP": "4ca3c9ef",
+      "ko-KR": "79464cc5",
+      "pt-PT": "d9dd72ed",
+      "ru-RU": "223570b4"
+    }
   },
   "系统诊断信息": {
     "en-US": "System diagnostic information",
@@ -324,7 +577,18 @@
     "fr-FR": "Informations de diagnostic du système",
     "ko-KR": "시스템 진단 정보",
     "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(13085-13095)"],
-    "$id": 4473
+    "$id": 4473,
+    "$reviewed": {
+      "ar-EG": "cee9384d",
+      "de-DE": "9df09d3e",
+      "en-US": "0c7230b8",
+      "es-ES": "a0fac048",
+      "fr-FR": "b495ec56",
+      "ja-JP": "f716e5be",
+      "ko-KR": "96d7647e",
+      "pt-PT": "fc5beb85",
+      "ru-RU": "fe7d085a"
+    }
   },
   "系统内存": {
     "en-US": "System memory",
@@ -337,7 +601,18 @@
     "fr-FR": "Mémoire système",
     "ko-KR": "시스템 메모리",
     "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(13391-13399)"],
-    "$id": 4474
+    "$id": 4474,
+    "$reviewed": {
+      "ar-EG": "bcf985c8",
+      "de-DE": "349df657",
+      "en-US": "a294e267",
+      "es-ES": "8561fa58",
+      "fr-FR": "0e05e3eb",
+      "ja-JP": "1c7fee4d",
+      "ko-KR": "2977b9a9",
+      "pt-PT": "a58d48a1",
+      "ru-RU": "5fca0a33"
+    }
   },
   "可用显存": {
     "en-US": "Available VRAM",
@@ -350,7 +625,18 @@
     "fr-FR": "Mémoire vidéo disponible",
     "ko-KR": "사용 가능한 비디오 메모리",
     "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(13784-13792)"],
-    "$id": 4475
+    "$id": 4475,
+    "$reviewed": {
+      "ar-EG": "89840386",
+      "de-DE": "0bcb4519",
+      "en-US": "cfe6d526",
+      "es-ES": "775f6486",
+      "fr-FR": "6b7de760",
+      "ja-JP": "14aa4c9e",
+      "ko-KR": "13de9dac",
+      "pt-PT": "43fe661e",
+      "ru-RU": "f9ba64f0"
+    }
   },
   "模型文件": {
     "en-US": "Model file",
@@ -363,7 +649,18 @@
     "fr-FR": "Fichier modèle",
     "ko-KR": "모델 파일",
     "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(14180-14188)"],
-    "$id": 4476
+    "$id": 4476,
+    "$reviewed": {
+      "ar-EG": "47be794d",
+      "de-DE": "641b2e38",
+      "en-US": "a01102b1",
+      "es-ES": "106c8bd6",
+      "fr-FR": "f0f36349",
+      "ja-JP": "779694e3",
+      "ko-KR": "b0585404",
+      "pt-PT": "196229c5",
+      "ru-RU": "7ddfbe64"
+    }
   },
   "存在": {
     "en-US": "Exists",
@@ -376,7 +673,18 @@
     "fr-FR": "Existant",
     "ko-KR": "존재함",
     "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(14557-14563)"],
-    "$id": 3856
+    "$id": 3856,
+    "$reviewed": {
+      "ar-EG": "5ad7cf17",
+      "de-DE": "a8282ce8",
+      "en-US": "c7f23e3e",
+      "es-ES": "d04ed69b",
+      "fr-FR": "c3341af4",
+      "ja-JP": "a4026bc0",
+      "ko-KR": "175fe24c",
+      "pt-PT": "d04ed69b",
+      "ru-RU": "49660377"
+    }
   },
   "缺失": {
     "en-US": "Missing",
@@ -384,17 +692,28 @@
     "ar-EG": "مفقود",
     "pt-PT": "Em falta",
     "ru-RU": "Отсутствует",
-    "ja-JP": "ない",
+    "ja-JP": "欠落",
     "de-DE": "Fehlt",
     "fr-FR": "Manquant",
     "ko-KR": "누락됨",
     "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(14567-14573)"],
-    "$id": 3857
+    "$id": 3857,
+    "$reviewed": {
+      "ar-EG": "c38d14ba",
+      "de-DE": "a0af51f4",
+      "en-US": "92185dc5",
+      "es-ES": "2ce3856b",
+      "fr-FR": "1bdbb1bb",
+      "ja-JP": "d077f301",
+      "ko-KR": "4a7a3999",
+      "pt-PT": "96fb8c54",
+      "ru-RU": "f2f7a8de"
+    }
   },
   "端口状态": {
     "en-US": "Port status",
     "es-ES": "Estado del puerto",
-    "ar-EG": "حالة الميناء",
+    "ar-EG": "حالة المنفذ",
     "pt-PT": "Estado da porta",
     "ru-RU": "статус порта",
     "ja-JP": "ポートステータス",
@@ -402,7 +721,18 @@
     "fr-FR": "Statut du port",
     "ko-KR": "포트 상태",
     "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(14829-14837)"],
-    "$id": 4477
+    "$id": 4477,
+    "$reviewed": {
+      "ar-EG": "1a9e62b0",
+      "de-DE": "41fa6faf",
+      "en-US": "368df25a",
+      "es-ES": "ae36d5b5",
+      "fr-FR": "9628a397",
+      "ja-JP": "68a9c8a5",
+      "ko-KR": "839c84d8",
+      "pt-PT": "00dfb4f3",
+      "ru-RU": "823e8bad"
+    }
   },
   "可用": {
     "en-US": "Available",
@@ -415,20 +745,42 @@
     "fr-FR": "Disponible",
     "ko-KR": "사용 가능",
     "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(15202-15208)"],
-    "$id": 3859
+    "$id": 3859,
+    "$reviewed": {
+      "ar-EG": "39338ec0",
+      "de-DE": "4073fd02",
+      "en-US": "7c62a142",
+      "es-ES": "264396ec",
+      "fr-FR": "264396ec",
+      "ja-JP": "ff177d6b",
+      "ko-KR": "d4bbb3d8",
+      "pt-PT": "86ba1a7c",
+      "ru-RU": "c5b5188a"
+    }
   },
   "被占用": {
-    "en-US": "Occupied",
+    "en-US": "In use",
     "es-ES": "Ocupado",
     "ar-EG": "مشغول",
     "pt-PT": "Ocupada",
     "ru-RU": "Занят",
-    "ja-JP": "占領されている",
+    "ja-JP": "使用中",
     "de-DE": "Belegt",
     "fr-FR": "Occupé",
     "ko-KR": "사용 중",
     "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(15212-15219)"],
-    "$id": 3860
+    "$id": 3860,
+    "$reviewed": {
+      "ar-EG": "d5511274",
+      "de-DE": "76093d14",
+      "en-US": "20716e92",
+      "es-ES": "43bb96a4",
+      "fr-FR": "700633e5",
+      "ja-JP": "e6aa2cbd",
+      "ko-KR": "2394e1a2",
+      "pt-PT": "cedc955b",
+      "ru-RU": "b5e23abd"
+    }
   },
   "网络连接": {
     "en-US": "Network connection",
@@ -441,7 +793,18 @@
     "fr-FR": "Connexion réseau",
     "ko-KR": "네트워크 연결",
     "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(15481-15489)"],
-    "$id": 4478
+    "$id": 4478,
+    "$reviewed": {
+      "ar-EG": "32f6c7d4",
+      "de-DE": "9066145f",
+      "en-US": "e0229b41",
+      "es-ES": "12b83270",
+      "fr-FR": "df5e3e44",
+      "ja-JP": "10faf374",
+      "ko-KR": "d0a4fba9",
+      "pt-PT": "f63f83e0",
+      "ru-RU": "34c443a8"
+    }
   },
   "正常": {
     "en-US": "Normal",
@@ -454,7 +817,18 @@
     "fr-FR": "Normale",
     "ko-KR": "정상",
     "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(15866-15872)"],
-    "$id": 3862
+    "$id": 3862,
+    "$reviewed": {
+      "ar-EG": "39feb47b",
+      "de-DE": "45e118d0",
+      "en-US": "45e118d0",
+      "es-ES": "45e118d0",
+      "fr-FR": "c82c13b2",
+      "ja-JP": "7cda072d",
+      "ko-KR": "f6846cfc",
+      "pt-PT": "45e118d0",
+      "ru-RU": "44adf6c4"
+    }
   },
   "异常": {
     "en-US": "Abnormal",
@@ -467,7 +841,18 @@
     "fr-FR": "Anormale",
     "ko-KR": "비정상",
     "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(15876-15882)"],
-    "$id": 3863
+    "$id": 3863,
+    "$reviewed": {
+      "ar-EG": "434d4aeb",
+      "de-DE": "a47149cd",
+      "en-US": "218b3182",
+      "es-ES": "14034a1c",
+      "fr-FR": "3b276d5c",
+      "ja-JP": "15d9ebeb",
+      "ko-KR": "0c32367a",
+      "pt-PT": "9938631f",
+      "ru-RU": "09ab2a67"
+    }
   },
   "建议解决方案": {
     "en-US": "Suggested solution",
@@ -480,6 +865,17 @@
     "fr-FR": "Solution recommandée",
     "ko-KR": "권장 해결 방안",
     "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(16283-16293)"],
-    "$id": 3864
+    "$id": 3864,
+    "$reviewed": {
+      "ar-EG": "90a33676",
+      "de-DE": "ba951bde",
+      "en-US": "5e710145",
+      "es-ES": "fce1c528",
+      "fr-FR": "1c4de8e2",
+      "ja-JP": "fe14d854",
+      "ko-KR": "1454b149",
+      "pt-PT": "314f9b86",
+      "ru-RU": "f839bbe7"
+    }
   }
 }

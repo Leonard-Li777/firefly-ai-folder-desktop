@@ -10,48 +10,92 @@
     "fr-FR": "Fermer",
     "ko-KR": "닫기",
     "$files": ["src/renderer/components/ui/dialog.tsx(2345-2351)"],
-    "$id": 5981
+    "$id": 5981,
+    "$reviewed": {
+      "ar-EG": "5bf826c5",
+      "de-DE": "44424b18",
+      "en-US": "bbfa773e",
+      "es-ES": "4b0816bb",
+      "fr-FR": "5ab4ec64",
+      "ja-JP": "3da5c185",
+      "ko-KR": "94b7dba1",
+      "pt-PT": "7b2006fd",
+      "ru-RU": "4ae50d30"
+    }
   },
   "点击联系客服邮箱": {
-    "en-US": "Click to contact customer service email",
-    "es-ES": "Haga clic para contactar con el correo electrónico de atención al cliente",
-    "ar-EG": "انقر للاتصال بالبريد الإلكتروني لخدمة العملاء",
-    "pt-PT": "Clique para entrar em contato com o e-mail de atendimento ao cliente",
-    "ru-RU": "Нажмите, чтобы связаться со службой поддержки клиентов по электронной почте",
-    "ja-JP": "クリックしてカスタマーサービスのメールアドレスに連絡してください",
-    "de-DE": "Klicken Sie hier, um den Kundendienst per E-Mail zu kontaktieren",
-    "fr-FR": "Cliquez pour contacter l'e-mail du service client",
-    "ko-KR": "고객 서비스 이메일에 문의하려면 클릭하세요.",
+    "en-US": "Click to email customer support",
+    "es-ES": "Haz clic para escribir al correo de soporte al cliente",
+    "ar-EG": "انقر لمراسلة بريد دعم العملاء",
+    "pt-PT": "Clique para contactar o suporte por e-mail",
+    "ru-RU": "Нажмите, чтобы написать в службу поддержки",
+    "ja-JP": "クリックしてカスタマーサポートにメールで連絡",
+    "de-DE": "Klicken Sie, um den Kundendienst per E-Mail zu kontaktieren",
+    "fr-FR": "Cliquez pour contacter le support client par e-mail",
+    "ko-KR": "클릭하여 고객 지원 이메일로 문의하기",
     "$files": ["src/renderer/components/ui/EmailSvg.tsx(1423-1435)"],
-    "$id": 32193
+    "$id": 32193,
+    "$reviewed": {
+      "ar-EG": "34a48438",
+      "de-DE": "82afc197",
+      "en-US": "369d47f8",
+      "es-ES": "24f558e8",
+      "fr-FR": "dae0a3a7",
+      "ja-JP": "36fc8c91",
+      "ko-KR": "5dd34f1b",
+      "pt-PT": "06fcc749",
+      "ru-RU": "42f45ac9"
+    }
   },
   "关闭提示": {
-    "en-US": "Close prompt",
-    "es-ES": "Cerrar mensaje",
-    "ar-EG": "إغلاق المطالبة",
-    "pt-PT": "Fechar prompt",
+    "en-US": "Close tip",
+    "es-ES": "Cerrar aviso",
+    "ar-EG": "إغلاق التلميح",
+    "pt-PT": "Fechar aviso",
     "ru-RU": "Закрыть подсказку",
-    "ja-JP": "プロンプトを閉じる",
-    "de-DE": "Eingabeaufforderung schließen",
-    "fr-FR": "Fermer l'invite",
-    "ko-KR": "프롬프트 닫기",
+    "ja-JP": "ヒントを閉じる",
+    "de-DE": "Hinweis schließen",
+    "fr-FR": "Fermer l'avis",
+    "ko-KR": "알림 닫기",
     "$files": [
       "src/renderer/components/ui/hint-banner.tsx(1939-1947)",
       "src/renderer/components/ui/hint-banner.tsx(1987-1995)"
     ],
-    "$id": 22315
+    "$id": 22315,
+    "$reviewed": {
+      "ar-EG": "311811bb",
+      "de-DE": "beab453f",
+      "en-US": "9670cfbe",
+      "es-ES": "93a0afec",
+      "fr-FR": "a0cc9497",
+      "ja-JP": "c20edc0a",
+      "ko-KR": "d7556ddd",
+      "pt-PT": "6e68f7e5",
+      "ru-RU": "cfc7d89b"
+    }
   },
   "useTheme must be used within a ThemeProvider": {
-    "en-US": "The useTheme hook must be used within a ThemeProvider",
-    "es-ES": "UseTheme debe usarse dentro de un ThemeProvider",
+    "en-US": "useTheme must be used within a ThemeProvider",
+    "es-ES": "useTheme debe usarse dentro de un ThemeProvider",
     "ar-EG": "يجب استخدام useTheme داخل ThemeProvider",
-    "pt-PT": "UseTheme deve ser utilizado dentro de um ThemeProvider",
+    "pt-PT": "useTheme deve ser utilizado dentro de um ThemeProvider",
     "ru-RU": "useTheme должен использоваться внутри ThemeProvider",
     "ja-JP": "useTheme は ThemeProvider 内で使用する必要があります",
-    "de-DE": "UseTheme muss innerhalb eines ThemeProvider verwendet werden",
-    "fr-FR": "UseTheme doit être utilisé à l'intérieur d'un ThemeProvider",
+    "de-DE": "useTheme muss innerhalb eines ThemeProvider verwendet werden",
+    "fr-FR": "useTheme doit être utilisé à l'intérieur d'un ThemeProvider",
     "ko-KR": "useTheme는 ThemeProvider 내부에서 사용되어야 합니다",
     "$files": ["src/renderer/components/ui/theme-provider.tsx(3633-3681)"],
-    "$id": 3415
+    "$id": 3415,
+    "$reviewed": {
+      "ar-EG": "ca3829e9",
+      "de-DE": "9959873b",
+      "en-US": "bab36240",
+      "es-ES": "4d693ff0",
+      "fr-FR": "7feabcb5",
+      "ja-JP": "9b013831",
+      "ko-KR": "d4bb029a",
+      "pt-PT": "879dd4f7",
+      "ru-RU": "6a350b5a"
+    }
   }
 }

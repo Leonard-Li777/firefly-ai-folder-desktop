@@ -1,9 +1,7 @@
 {
   "目录导航": {
     "en-US": "Directory Navigation",
-    "$files": [
-      "renderer/components/file-explorer/VirtualDirectory/index.tsx"
-    ],
+    "$files": ["renderer/components/file-explorer/VirtualDirectory/index.tsx"],
     "$id": 5001,
     "es-ES": "Navegación del directorio",
     "ar-EG": "ملاحة الدليل",
@@ -12,28 +10,46 @@
     "ja-JP": "ディレクトリナビゲーション",
     "de-DE": "Verzeichnisnavigation",
     "fr-FR": "Navigation du répertoire",
-    "ko-KR": "디렉토리 내비게이션"
+    "ko-KR": "디렉토리 내비게이션",
+    "$reviewed": {
+      "ar-EG": "5b31b1ba",
+      "de-DE": "e52eeb5f",
+      "en-US": "50fe0852",
+      "es-ES": "94872db3",
+      "fr-FR": "5ed2317c",
+      "ja-JP": "353587f2",
+      "ko-KR": "f7ce3fe0",
+      "pt-PT": "967b1c78",
+      "ru-RU": "ebf942a0"
+    }
   },
   "个子目录": {
     "en-US": "Subdirectories",
-    "$files": [
-      "renderer/components/file-explorer/VirtualDirectory/index.tsx"
-    ],
+    "$files": ["renderer/components/file-explorer/VirtualDirectory/index.tsx"],
     "$id": 5002,
-    "es-ES": "Un subdirectorio",
-    "ar-EG": "دليل فرعي واحد",
+    "es-ES": "subdirectorios",
+    "ar-EG": "مجلدات فرعية",
     "pt-PT": "Subdiretórios",
-    "ru-RU": "Подкаталогов нет",
+    "ru-RU": "подкаталогов",
     "ja-JP": "個のサブディレクトリ",
     "de-DE": "Unterverzeichnisse",
     "fr-FR": "Sous-répertoires",
-    "ko-KR": "개 하위 디렉토리"
+    "ko-KR": "개 하위 디렉토리",
+    "$reviewed": {
+      "ar-EG": "57bec1d9",
+      "de-DE": "fd02c790",
+      "en-US": "19b094db",
+      "es-ES": "813e0cc5",
+      "fr-FR": "5db5a955",
+      "ja-JP": "bcc93301",
+      "ko-KR": "91c2fa3d",
+      "pt-PT": "3eef7b08",
+      "ru-RU": "0bc92355"
+    }
   },
   "暂无已保存的虚拟目录": {
     "en-US": "No saved virtual directories",
-    "$files": [
-      "renderer/components/file-explorer/VirtualDirectory/index.tsx"
-    ],
+    "$files": ["renderer/components/file-explorer/VirtualDirectory/index.tsx"],
     "$id": 5003,
     "es-ES": "No hay directorios virtuales guardados por el momento",
     "ar-EG": "لا توجد أدلة افتراضية محفوظة",
@@ -42,13 +58,22 @@
     "ja-JP": "保存済みの仮想ディレクトリはありません",
     "de-DE": "Keine gespeicherten virtuellen Verzeichnisse vorhanden",
     "fr-FR": "Aucun répertoire virtuel enregistré",
-    "ko-KR": "저장된 가상 디렉토리 없음"
+    "ko-KR": "저장된 가상 디렉토리 없음",
+    "$reviewed": {
+      "ar-EG": "eb71faa8",
+      "de-DE": "285f4c38",
+      "en-US": "4d525bd1",
+      "es-ES": "1a1d6153",
+      "fr-FR": "da377cf8",
+      "ja-JP": "f2677729",
+      "ko-KR": "7be1b189",
+      "pt-PT": "eb64ddca",
+      "ru-RU": "b0b7064e"
+    }
   },
   "请前往已分析页面勾选文件后点击立即整理": {
     "en-US": "Please go to the Analyzed page, select files, and click Organize Now",
-    "$files": [
-      "renderer/components/file-explorer/VirtualDirectory/index.tsx"
-    ],
+    "$files": ["renderer/components/file-explorer/VirtualDirectory/index.tsx"],
     "$id": 5004,
     "es-ES": "Por favor, ve a la página ya analizada, selecciona los archivos y haz clic en \"Ordenar ahora\"",
     "ar-EG": "يرجى الذهاب إلى صفحة التحليل المحدد وتحديد الملفات ثم النقر على \"تنظيف الآن\"",
@@ -57,13 +82,22 @@
     "ja-JP": "解析済みページに移動し、ファイルを選択してから「今すぐ整理」をクリックしてください",
     "de-DE": "Bitte gehen Sie zur Seite „Analysiert“, markieren Sie die Dateien und klicken Sie auf „Jetzt aufräumen“.",
     "fr-FR": "Veuillez vous rendre sur la page « Analysées », cocher les fichiers puis cliquez sur « Organiser maintenant »",
-    "ko-KR": "파일 분석 페이지로 이동하여 파일을 선택한 후 즉시 정리 버튼을 클릭하세요."
+    "ko-KR": "파일 분석 페이지로 이동하여 파일을 선택한 후 즉시 정리 버튼을 클릭하세요.",
+    "$reviewed": {
+      "ar-EG": "4098f387",
+      "de-DE": "66e0c267",
+      "en-US": "511ad484",
+      "es-ES": "17f19d94",
+      "fr-FR": "23ad4bd4",
+      "ja-JP": "5b1e27c0",
+      "ko-KR": "9fdcdc0c",
+      "pt-PT": "417dc7a9",
+      "ru-RU": "41af7a34"
+    }
   },
   "返回已分析页面": {
     "en-US": "Back to Analyzed Page",
-    "$files": [
-      "renderer/components/file-explorer/VirtualDirectory/index.tsx"
-    ],
+    "$files": ["renderer/components/file-explorer/VirtualDirectory/index.tsx"],
     "$id": 5005,
     "es-ES": "Volver a la página ya analizada",
     "ar-EG": "العودة إلى صفحة التحليل المحدد",
@@ -72,13 +106,22 @@
     "ja-JP": "解析済みページに戻る",
     "de-DE": "Zurück zur Seite „Analysiert“",
     "fr-FR": "Retour à la page « Analysées »",
-    "ko-KR": "파일 분석 페이지로 돌아가기"
+    "ko-KR": "파일 분석 페이지로 돌아가기",
+    "$reviewed": {
+      "ar-EG": "a4dbe7f6",
+      "de-DE": "bbbb56ee",
+      "en-US": "da60e61c",
+      "es-ES": "60550ca8",
+      "fr-FR": "58565d57",
+      "ja-JP": "8f1bf443",
+      "ko-KR": "3456e415",
+      "pt-PT": "e37f40ac",
+      "ru-RU": "e0fe8883"
+    }
   },
   "创建虚拟目录": {
     "en-US": "Create Virtual Directory",
-    "$files": [
-      "renderer/components/file-explorer/VirtualDirectory/index.tsx"
-    ],
+    "$files": ["renderer/components/file-explorer/VirtualDirectory/index.tsx"],
     "$id": 5006,
     "es-ES": "Crear directorio virtual",
     "ar-EG": "إنشاء دليل افتراضي",
@@ -87,13 +130,22 @@
     "ja-JP": "仮想ディレクトリの作成",
     "de-DE": "Virtuelles Verzeichnis erstellen",
     "fr-FR": "Créer un répertoire virtuel",
-    "ko-KR": "가상 디렉토리 만들기"
+    "ko-KR": "가상 디렉토리 만들기",
+    "$reviewed": {
+      "ar-EG": "165fcd56",
+      "de-DE": "32e00b4f",
+      "en-US": "56d1fd8a",
+      "es-ES": "acff6a0a",
+      "fr-FR": "713812bb",
+      "ja-JP": "b7378bd0",
+      "ko-KR": "df3e753d",
+      "pt-PT": "fcbd190e",
+      "ru-RU": "530a11f1"
+    }
   },
   "重命名": {
     "en-US": "Rename",
-    "$files": [
-      "renderer/components/file-explorer/VirtualDirectory/index.tsx"
-    ],
+    "$files": ["renderer/components/file-explorer/VirtualDirectory/index.tsx"],
     "$id": 5007,
     "es-ES": "Renombrar",
     "ar-EG": "إعادة تسمية",
@@ -102,13 +154,22 @@
     "ja-JP": "名前の変更",
     "de-DE": "Umbenennen",
     "fr-FR": "Renommer",
-    "ko-KR": "이름 바꾸기"
+    "ko-KR": "이름 바꾸기",
+    "$reviewed": {
+      "ar-EG": "3ebb1d95",
+      "de-DE": "a0aa20d8",
+      "en-US": "d3f4cb89",
+      "es-ES": "c963c0d9",
+      "fr-FR": "8e8a86e8",
+      "ja-JP": "1e1eee62",
+      "ko-KR": "697401e7",
+      "pt-PT": "5f9fc71a",
+      "ru-RU": "715e8f0c"
+    }
   },
   "重新生成": {
     "en-US": "Regenerate",
-    "$files": [
-      "renderer/components/file-explorer/VirtualDirectory/index.tsx"
-    ],
+    "$files": ["renderer/components/file-explorer/VirtualDirectory/index.tsx"],
     "$id": 5008,
     "es-ES": "Regenerar",
     "ar-EG": "إعادة إنشاء",
@@ -117,13 +178,22 @@
     "ja-JP": "再生成",
     "de-DE": "Neu generieren",
     "fr-FR": "Régénérer",
-    "ko-KR": "다시 생성"
+    "ko-KR": "다시 생성",
+    "$reviewed": {
+      "ar-EG": "335eb05b",
+      "de-DE": "42ec9522",
+      "en-US": "b04c991e",
+      "es-ES": "541d8701",
+      "fr-FR": "af5d1d73",
+      "ja-JP": "be28a7df",
+      "ko-KR": "43da5eda",
+      "pt-PT": "541d8701",
+      "ru-RU": "f2cb5643"
+    }
   },
   "删除": {
     "en-US": "Delete",
-    "$files": [
-      "renderer/components/file-explorer/VirtualDirectory/index.tsx"
-    ],
+    "$files": ["renderer/components/file-explorer/VirtualDirectory/index.tsx"],
     "$id": 5009,
     "es-ES": "Eliminar",
     "ar-EG": "حذف",
@@ -132,13 +202,22 @@
     "ja-JP": "削除",
     "de-DE": "Löschen",
     "fr-FR": "Supprimer",
-    "ko-KR": "삭제"
+    "ko-KR": "삭제",
+    "$reviewed": {
+      "ar-EG": "2d2bbdc2",
+      "de-DE": "ffa5a8a7",
+      "en-US": "f6fdbe48",
+      "es-ES": "54e140f9",
+      "fr-FR": "1acfc1c7",
+      "ja-JP": "5cbdf1fd",
+      "ko-KR": "fc81e222",
+      "pt-PT": "54e140f9",
+      "ru-RU": "86ea33ae"
+    }
   },
   "删除虚拟目录「{name}」将同时删除 `.VirtualDirectory/{name}/` 目录，此操作不可恢复，是否继续？": {
     "en-US": "Deleting virtual directory \"{name}\" will also delete the `.VirtualDirectory/{name}/` directory. This action cannot be undone. Continue?",
-    "$files": [
-      "renderer/components/file-explorer/VirtualDirectory/index.tsx"
-    ],
+    "$files": ["renderer/components/file-explorer/VirtualDirectory/index.tsx"],
     "$id": 5010,
     "es-ES": "Eliminar el directorio virtual «{name}» borrará simultáneamente el directorio `.VirtualDirectory/{name}/`. Esta acción no se puede deshacer, ¿deseas continuar?",
     "ar-EG": "سيؤدي حذف الدليل الافتراضي «{name}» أيضًا إلى حذف الدليل `.VirtualDirectory/{name}/`. لا يمكن التراجع عن هذا الإجراء، هل تريد المتابعة؟",
@@ -147,13 +226,22 @@
     "ja-JP": "仮想ディレクトリ「{name}」を削除すると、`.VirtualDirectory/{name}/` ディレクトリも同時に削除されます。この操作は元に戻せません。続行しますか？",
     "de-DE": "Das Löschen des virtuellen Verzeichnisses „{name}“ löscht gleichzeitig das Verzeichnis `.VirtualDirectory/{name}/`. Diese Aktion kann nicht rückgängig gemacht werden. Möchten Sie fortfahren?",
     "fr-FR": "La suppression du répertoire virtuel « {name} » entraînera également la suppression du répertoire `.VirtualDirectory/{name}/`. Cette action est irréversible. Souhaitez-vous continuer ?",
-    "ko-KR": "가상 디렉토리 「{name}」을 삭제하면 `.VirtualDirectory/{name}/` 디렉토리도 함께 삭제됩니다. 이 작업은 되돌릴 수 없으므로 계속하시겠습니까?"
+    "ko-KR": "가상 디렉토리 「{name}」을 삭제하면 `.VirtualDirectory/{name}/` 디렉토리도 함께 삭제됩니다. 이 작업은 되돌릴 수 없으므로 계속하시겠습니까?",
+    "$reviewed": {
+      "ar-EG": "80950863",
+      "de-DE": "c88bc39a",
+      "en-US": "efd94e30",
+      "es-ES": "22fa2234",
+      "fr-FR": "f14a7299",
+      "ja-JP": "704959d9",
+      "ko-KR": "463742c4",
+      "pt-PT": "8f13da4a",
+      "ru-RU": "1d9c6c44"
+    }
   },
   "重命名成功": {
     "en-US": "Renamed successfully",
-    "$files": [
-      "renderer/components/file-explorer/VirtualDirectory/index.tsx"
-    ],
+    "$files": ["renderer/components/file-explorer/VirtualDirectory/index.tsx"],
     "$id": 5011,
     "es-ES": "Renombrado con éxito",
     "ar-EG": "تمت إعادة التسمية بنجاح",
@@ -162,13 +250,22 @@
     "ja-JP": "名前の変更に成功しました",
     "de-DE": "Umbenennung erfolgreich",
     "fr-FR": "Renommé avec succès",
-    "ko-KR": "이름 변경 성공"
+    "ko-KR": "이름 변경 성공",
+    "$reviewed": {
+      "ar-EG": "edeba696",
+      "de-DE": "aa14cdf8",
+      "en-US": "a7d96905",
+      "es-ES": "43e18088",
+      "fr-FR": "9443b282",
+      "ja-JP": "90f67018",
+      "ko-KR": "3d09b676",
+      "pt-PT": "9741ec51",
+      "ru-RU": "a733e3b8"
+    }
   },
   "重命名失败": {
     "en-US": "Rename failed",
-    "$files": [
-      "renderer/components/file-explorer/VirtualDirectory/index.tsx"
-    ],
+    "$files": ["renderer/components/file-explorer/VirtualDirectory/index.tsx"],
     "$id": 5012,
     "es-ES": "Error al renombrar",
     "ar-EG": "فشل إعادة التسمية",
@@ -177,13 +274,22 @@
     "ja-JP": "名前の変更に失敗しました",
     "de-DE": "Umbenennung fehlgeschlagen",
     "fr-FR": "Échec de la renommation",
-    "ko-KR": "이름 변경 실패"
+    "ko-KR": "이름 변경 실패",
+    "$reviewed": {
+      "ar-EG": "651f1856",
+      "de-DE": "aa346d35",
+      "en-US": "85aa47dd",
+      "es-ES": "41426f09",
+      "fr-FR": "e8adef64",
+      "ja-JP": "1407cbcc",
+      "ko-KR": "658af372",
+      "pt-PT": "5a88720c",
+      "ru-RU": "88930d12"
+    }
   },
   "已删除": {
     "en-US": "Deleted",
-    "$files": [
-      "renderer/components/file-explorer/VirtualDirectory/index.tsx"
-    ],
+    "$files": ["renderer/components/file-explorer/VirtualDirectory/index.tsx"],
     "$id": 5013,
     "es-ES": "Eliminado",
     "ar-EG": "تم الحذف",
@@ -192,13 +298,22 @@
     "ja-JP": "削除済み",
     "de-DE": "Gelöscht",
     "fr-FR": "Supprimé",
-    "ko-KR": "삭제됨"
+    "ko-KR": "삭제됨",
+    "$reviewed": {
+      "ar-EG": "978dd667",
+      "de-DE": "f0ace241",
+      "en-US": "441bda6c",
+      "es-ES": "b703af84",
+      "fr-FR": "c73cacd5",
+      "ja-JP": "e495559a",
+      "ko-KR": "5ab2ec72",
+      "pt-PT": "b703af84",
+      "ru-RU": "af87b40b"
+    }
   },
   "删除失败": {
     "en-US": "Delete failed",
-    "$files": [
-      "renderer/components/file-explorer/VirtualDirectory/index.tsx"
-    ],
+    "$files": ["renderer/components/file-explorer/VirtualDirectory/index.tsx"],
     "$id": 5014,
     "es-ES": "Error al eliminar",
     "ar-EG": "فشل الحذف",
@@ -207,13 +322,22 @@
     "ja-JP": "削除に失敗しました",
     "de-DE": "Löschvorgang fehlgeschlagen",
     "fr-FR": "Échec de la suppression",
-    "ko-KR": "삭제 실패"
+    "ko-KR": "삭제 실패",
+    "$reviewed": {
+      "ar-EG": "2787af5c",
+      "de-DE": "22b5ed65",
+      "en-US": "64513b47",
+      "es-ES": "7e52c8e2",
+      "fr-FR": "bfcbda57",
+      "ja-JP": "562d10d0",
+      "ko-KR": "3f74e19a",
+      "pt-PT": "7528e48a",
+      "ru-RU": "d749578d"
+    }
   },
   "正在跳转到整理页面...": {
     "en-US": "Redirecting to organize page...",
-    "$files": [
-      "renderer/components/file-explorer/VirtualDirectory/index.tsx"
-    ],
+    "$files": ["renderer/components/file-explorer/VirtualDirectory/index.tsx"],
     "$id": 5015,
     "es-ES": "Redirigiendo a la página de organización...",
     "ar-EG": "جارٍ الانتقال إلى صفحة التنظيف...",
@@ -222,13 +346,22 @@
     "ja-JP": "整理ページに遷移しています...",
     "de-DE": "Weiterleitung zur Aufräumsite läuft...",
     "fr-FR": "Redirection vers la page d'organisation en cours...",
-    "ko-KR": "정리 페이지로 이동 중..."
+    "ko-KR": "정리 페이지로 이동 중...",
+    "$reviewed": {
+      "ar-EG": "eac7f733",
+      "de-DE": "4988519f",
+      "en-US": "13c91900",
+      "es-ES": "3b28fd4b",
+      "fr-FR": "0d9a091c",
+      "ja-JP": "0f70e631",
+      "ko-KR": "1eff18ac",
+      "pt-PT": "d8bd0ff0",
+      "ru-RU": "d348d275"
+    }
   },
   "正在导出虚拟目录...": {
     "en-US": "Exporting virtual directory...",
-    "$files": [
-      "renderer/components/file-explorer/VirtualDirectory/index.tsx"
-    ],
+    "$files": ["renderer/components/file-explorer/VirtualDirectory/index.tsx"],
     "$id": 5016,
     "es-ES": "Exportando directorio virtual...",
     "ar-EG": "جارٍ تصدير المجلد الافتراضي...",
@@ -237,13 +370,22 @@
     "fr-FR": "Exportation du répertoire virtuel en cours...",
     "ko-KR": "가상 디렉토리 내보내는 중...",
     "ru-RU": "Экспорт виртуального каталога...",
-    "de-DE": "Exportiere virtuelles Verzeichnis ..."
+    "de-DE": "Exportiere virtuelles Verzeichnis ...",
+    "$reviewed": {
+      "ar-EG": "824ee1ed",
+      "de-DE": "d6ab1d25",
+      "en-US": "eed751a2",
+      "es-ES": "1b3277d3",
+      "fr-FR": "4f922119",
+      "ja-JP": "8a131e47",
+      "ko-KR": "a4eba2af",
+      "pt-PT": "de0f889c",
+      "ru-RU": "74b1b511"
+    }
   },
   "成功导出 {count} 个文件": {
     "en-US": "Successfully exported {count} files",
-    "$files": [
-      "renderer/components/file-explorer/VirtualDirectory/index.tsx"
-    ],
+    "$files": ["renderer/components/file-explorer/VirtualDirectory/index.tsx"],
     "$id": 5017,
     "es-ES": "Se han exportado correctamente {count} archivos",
     "ar-EG": "تم تصدير {count} ملف بنجاح",
@@ -252,13 +394,22 @@
     "fr-FR": "{count} fichier(s) exporté(s) avec succès",
     "ko-KR": "{count}개 파일이 성공적으로 내보냄",
     "ru-RU": "Успешно экспортировано {count} файлов",
-    "de-DE": "Erfolgreich {count} Dateien exportiert"
+    "de-DE": "Erfolgreich {count} Dateien exportiert",
+    "$reviewed": {
+      "ar-EG": "3e29c77e",
+      "de-DE": "f9018596",
+      "en-US": "b48445f1",
+      "es-ES": "4a85ce06",
+      "fr-FR": "d2fc8a17",
+      "ja-JP": "8641295c",
+      "ko-KR": "de27dad3",
+      "pt-PT": "f443180d",
+      "ru-RU": "c49adb00"
+    }
   },
   "部分文件导出失败": {
     "en-US": "Some files failed to export",
-    "$files": [
-      "renderer/components/file-explorer/VirtualDirectory/index.tsx"
-    ],
+    "$files": ["renderer/components/file-explorer/VirtualDirectory/index.tsx"],
     "$id": 5018,
     "es-ES": "Error al exportar algunos archivos",
     "ar-EG": "فشل تصدير بعض الملفات",
@@ -267,13 +418,22 @@
     "fr-FR": "Échec de l'exportation de certains fichiers",
     "ko-KR": "일부 파일 내보내기 실패",
     "ru-RU": "Часть файлов не удалось экспортировать",
-    "de-DE": "Teilweise fehlgeschlagener Export von Dateien"
+    "de-DE": "Teilweise fehlgeschlagener Export von Dateien",
+    "$reviewed": {
+      "ar-EG": "942b544d",
+      "de-DE": "5784e8cd",
+      "en-US": "11621c75",
+      "es-ES": "c13601ab",
+      "fr-FR": "0d8c5332",
+      "ja-JP": "f9272545",
+      "ko-KR": "35a75fe8",
+      "pt-PT": "211cd14c",
+      "ru-RU": "b89aa429"
+    }
   },
   "准备导出至真实目录...": {
     "en-US": "Preparing to export to real directory...",
-    "$files": [
-      "renderer/components/file-explorer/VirtualDirectory/index.tsx"
-    ],
+    "$files": ["renderer/components/file-explorer/VirtualDirectory/index.tsx"],
     "$id": 5019,
     "es-ES": "Preparando la exportación al directorio real...",
     "ar-EG": "جارٍ التجهيز للتصدير إلى المجلد الفعلي...",
@@ -282,13 +442,22 @@
     "fr-FR": "Préparation à l'exportation vers le répertoire réel...",
     "ko-KR": "실제 디렉토리로 내보내기 준비 중...",
     "ru-RU": "Подготовка к экспорту в реальный каталог...",
-    "de-DE": "Bereite Export in reales Verzeichnis vor ..."
+    "de-DE": "Bereite Export in reales Verzeichnis vor ...",
+    "$reviewed": {
+      "ar-EG": "927b4777",
+      "de-DE": "7ce37ef5",
+      "en-US": "455f98d2",
+      "es-ES": "73238536",
+      "fr-FR": "d585a888",
+      "ja-JP": "4067303b",
+      "ko-KR": "2c0d7724",
+      "pt-PT": "710bc6ce",
+      "ru-RU": "d14a422d"
+    }
   },
   "导出成功": {
     "en-US": "Export successful",
-    "$files": [
-      "renderer/components/file-explorer/VirtualDirectory/index.tsx"
-    ],
+    "$files": ["renderer/components/file-explorer/VirtualDirectory/index.tsx"],
     "$id": 5020,
     "es-ES": "Exportación completada con éxito",
     "ar-EG": "تم التصدير بنجاح",
@@ -297,13 +466,22 @@
     "fr-FR": "Exportation réussie",
     "ko-KR": "내보내기 성공",
     "ru-RU": "Экспорт выполнен успешно",
-    "de-DE": "Export erfolgreich"
+    "de-DE": "Export erfolgreich",
+    "$reviewed": {
+      "ar-EG": "f6c59408",
+      "de-DE": "1eb5b240",
+      "en-US": "a86ee8c1",
+      "es-ES": "b6edc83d",
+      "fr-FR": "0e6794af",
+      "ja-JP": "1fd7f16f",
+      "ko-KR": "61f8a3a5",
+      "pt-PT": "72c36a07",
+      "ru-RU": "eea2a671"
+    }
   },
   "导出失败": {
     "en-US": "Export failed",
-    "$files": [
-      "renderer/components/file-explorer/VirtualDirectory/index.tsx"
-    ],
+    "$files": ["renderer/components/file-explorer/VirtualDirectory/index.tsx"],
     "$id": 5021,
     "es-ES": "Error en la exportación",
     "ar-EG": "فشل التصدير",
@@ -312,13 +490,22 @@
     "fr-FR": "Échec de l'exportation",
     "ko-KR": "내보내기 실패",
     "ru-RU": "Ошибка экспорта",
-    "de-DE": "Export fehlgeschlagen"
+    "de-DE": "Export fehlgeschlagen",
+    "$reviewed": {
+      "ar-EG": "c8319bc2",
+      "de-DE": "e2f759c5",
+      "en-US": "d6c17e9b",
+      "es-ES": "732a36de",
+      "fr-FR": "6fea71e9",
+      "ja-JP": "ace85e33",
+      "ko-KR": "a667b2b8",
+      "pt-PT": "1329a079",
+      "ru-RU": "3fa166d8"
+    }
   },
   "重命名虚拟目录": {
     "en-US": "Rename Virtual Directory",
-    "$files": [
-      "renderer/components/file-explorer/VirtualDirectory/index.tsx"
-    ],
+    "$files": ["renderer/components/file-explorer/VirtualDirectory/index.tsx"],
     "$id": 5022,
     "es-ES": "Renombrar directorio virtual",
     "ar-EG": "إعادة تسمية المجلد الافتراضي",
@@ -327,13 +514,22 @@
     "fr-FR": "Renommer le répertoire virtuel",
     "ko-KR": "가상 디렉토리 이름 바꾸기",
     "ru-RU": "Переименовать виртуальный каталог",
-    "de-DE": "Virtuelles Verzeichnis umbenennen"
+    "de-DE": "Virtuelles Verzeichnis umbenennen",
+    "$reviewed": {
+      "ar-EG": "ecc0edc4",
+      "de-DE": "65475cec",
+      "en-US": "1d2627ea",
+      "es-ES": "18538439",
+      "fr-FR": "57096308",
+      "ja-JP": "ad0b9cd5",
+      "ko-KR": "6866fb1d",
+      "pt-PT": "08231e5b",
+      "ru-RU": "3506c0e0"
+    }
   },
   "请输入新的名称：": {
     "en-US": "Please enter a new name:",
-    "$files": [
-      "renderer/components/file-explorer/VirtualDirectory/index.tsx"
-    ],
+    "$files": ["renderer/components/file-explorer/VirtualDirectory/index.tsx"],
     "$id": 5023,
     "es-ES": "Introduzca el nuevo nombre:",
     "ar-EG": "الرجاء إدخال اسم جديد:",
@@ -342,13 +538,22 @@
     "fr-FR": "Veuillez saisir le nouveau nom :",
     "ko-KR": "새 이름을 입력하세요:",
     "ru-RU": "Введите новое имя:",
-    "de-DE": "Bitte geben Sie einen neuen Namen ein:"
+    "de-DE": "Bitte geben Sie einen neuen Namen ein:",
+    "$reviewed": {
+      "ar-EG": "33098a1a",
+      "de-DE": "e0f12797",
+      "en-US": "b63cf784",
+      "es-ES": "c2831f10",
+      "fr-FR": "3d55c535",
+      "ja-JP": "d40e8df7",
+      "ko-KR": "df7537fb",
+      "pt-PT": "87701eb1",
+      "ru-RU": "3383c66b"
+    }
   },
   "导出虚拟目录": {
     "en-US": "Export Virtual Directory",
-    "$files": [
-      "renderer/components/file-explorer/VirtualDirectory/index.tsx"
-    ],
+    "$files": ["renderer/components/file-explorer/VirtualDirectory/index.tsx"],
     "$id": 5024,
     "es-ES": "Exportar directorio virtual",
     "ar-EG": "تصدير المجلد الافتراضي",
@@ -357,13 +562,22 @@
     "fr-FR": "Exporter le répertoire virtuel",
     "ko-KR": "가상 디렉토리 내보내기",
     "ru-RU": "Экспорт виртуального каталога",
-    "de-DE": "Virtuelles Verzeichnis exportieren"
+    "de-DE": "Virtuelles Verzeichnis exportieren",
+    "$reviewed": {
+      "ar-EG": "0e50d263",
+      "de-DE": "ceee62cf",
+      "en-US": "6dae46d4",
+      "es-ES": "c7fffa9d",
+      "fr-FR": "1ec0f86f",
+      "ja-JP": "9326eac2",
+      "ko-KR": "98b78d4b",
+      "pt-PT": "49143366",
+      "ru-RU": "d661ffa9"
+    }
   },
   "导出真实目录": {
     "en-US": "Export to Real Directory",
-    "$files": [
-      "renderer/components/file-explorer/VirtualDirectory/index.tsx"
-    ],
+    "$files": ["renderer/components/file-explorer/VirtualDirectory/index.tsx"],
     "$id": 5025,
     "es-ES": "Exportar directorio real",
     "ar-EG": "تصدير المجلد الفعلي",
@@ -372,13 +586,22 @@
     "fr-FR": "Exporter le répertoire réel",
     "ko-KR": "실제 디렉토리 내보내기",
     "ru-RU": "Экспорт реального каталога",
-    "de-DE": "Reales Verzeichnis exportieren"
+    "de-DE": "Reales Verzeichnis exportieren",
+    "$reviewed": {
+      "ar-EG": "554df561",
+      "de-DE": "543b88e5",
+      "en-US": "ebb70070",
+      "es-ES": "c6cc82ea",
+      "fr-FR": "f79e8e44",
+      "ja-JP": "83f9e7d8",
+      "ko-KR": "cda1e253",
+      "pt-PT": "b4b9a4a6",
+      "ru-RU": "6a9f48ab"
+    }
   },
   "全部文件": {
     "en-US": "All Files",
-    "$files": [
-      "renderer/components/file-explorer/VirtualDirectory/index.tsx"
-    ],
+    "$files": ["renderer/components/file-explorer/VirtualDirectory/index.tsx"],
     "$id": 5026,
     "es-ES": "Todos los archivos",
     "ar-EG": "جميع الملفات",
@@ -387,13 +610,22 @@
     "fr-FR": "Tous les fichiers",
     "ko-KR": "모든 파일",
     "ru-RU": "Все файлы",
-    "de-DE": "Alle Dateien"
+    "de-DE": "Alle Dateien",
+    "$reviewed": {
+      "ar-EG": "6c44ff4c",
+      "de-DE": "79fa992f",
+      "en-US": "af3d09ab",
+      "es-ES": "80c078ba",
+      "fr-FR": "656a3db5",
+      "ja-JP": "1df21c7a",
+      "ko-KR": "11c57e37",
+      "pt-PT": "a35b0277",
+      "ru-RU": "03940f35"
+    }
   },
   "个文件": {
     "en-US": "Files",
-    "$files": [
-      "renderer/components/file-explorer/VirtualDirectory/index.tsx"
-    ],
+    "$files": ["renderer/components/file-explorer/VirtualDirectory/index.tsx"],
     "$id": 5027,
     "es-ES": "Archivos",
     "ar-EG": "ملف",
@@ -402,13 +634,22 @@
     "fr-FR": "Fichier(s)",
     "ko-KR": "개 파일",
     "ru-RU": "файлов",
-    "de-DE": "Dateien"
+    "de-DE": "Dateien",
+    "$reviewed": {
+      "ar-EG": "ae56c3a5",
+      "de-DE": "a41c619e",
+      "en-US": "6ce6c512",
+      "es-ES": "9cc5b00d",
+      "fr-FR": "ff81c8ee",
+      "ja-JP": "04d7e6fc",
+      "ko-KR": "9cb1dead",
+      "pt-PT": "3376c0ad",
+      "ru-RU": "195482b6"
+    }
   },
   "点击左侧目录查看文件": {
     "en-US": "Click a directory on the left to view files",
-    "$files": [
-      "renderer/components/file-explorer/VirtualDirectory/index.tsx"
-    ],
+    "$files": ["renderer/components/file-explorer/VirtualDirectory/index.tsx"],
     "$id": 5028,
     "es-ES": "Haga clic en el directorio izquierdo para ver los archivos",
     "ar-EG": "انقر على المجلد في الجانب الأيسر لعرض الملفات",
@@ -417,13 +658,22 @@
     "fr-FR": "Cliquez sur le répertoire de gauche pour afficher les fichiers",
     "ko-KR": "왼쪽의 디렉토리를 클릭하여 파일 보기",
     "ru-RU": "Нажмите на каталог слева, чтобы просмотреть файлы",
-    "de-DE": "Klicken Sie auf das linke Verzeichnis, um die Dateien anzuzeigen"
+    "de-DE": "Klicken Sie auf das linke Verzeichnis, um die Dateien anzuzeigen",
+    "$reviewed": {
+      "ar-EG": "0a2a88a3",
+      "de-DE": "4e285253",
+      "en-US": "d017cb81",
+      "es-ES": "d781f292",
+      "fr-FR": "83a06cb3",
+      "ja-JP": "38a0c71b",
+      "ko-KR": "b01543e7",
+      "pt-PT": "e843a7eb",
+      "ru-RU": "efef3c56"
+    }
   },
   "在此目录中未找到文件": {
     "en-US": "No files found in this directory",
-    "$files": [
-      "renderer/components/file-explorer/VirtualDirectory/index.tsx"
-    ],
+    "$files": ["renderer/components/file-explorer/VirtualDirectory/index.tsx"],
     "$id": 5029,
     "es-ES": "No se han encontrado archivos en este directorio",
     "ar-EG": "لم يتم العثور على ملفات في هذا المجلد",
@@ -432,13 +682,22 @@
     "fr-FR": "Aucun fichier trouvé dans ce répertoire",
     "ko-KR": "이 디렉토리에서 파일을 찾지 못했습니다.",
     "ru-RU": "Файлы в этом каталоге не найдены",
-    "de-DE": "Keine Dateien in diesem Verzeichnis gefunden"
+    "de-DE": "Keine Dateien in diesem Verzeichnis gefunden",
+    "$reviewed": {
+      "ar-EG": "360bc9ca",
+      "de-DE": "85928a2c",
+      "en-US": "ca00e3c7",
+      "es-ES": "47b60bd0",
+      "fr-FR": "022cb35f",
+      "ja-JP": "8970fa56",
+      "ko-KR": "1a3a1bc1",
+      "pt-PT": "cd3b62bb",
+      "ru-RU": "c8660a12"
+    }
   },
   "文件属性": {
     "en-US": "File Properties",
-    "$files": [
-      "renderer/components/file-explorer/VirtualDirectory/index.tsx"
-    ],
+    "$files": ["renderer/components/file-explorer/VirtualDirectory/index.tsx"],
     "$id": 5030,
     "es-ES": "Propiedades del archivo",
     "ar-EG": "خصائص الملف",
@@ -447,13 +706,22 @@
     "fr-FR": "Propriétés du fichier",
     "ko-KR": "파일 속성",
     "ru-RU": "Свойства файла",
-    "de-DE": "Dateiattribute"
+    "de-DE": "Dateiattribute",
+    "$reviewed": {
+      "ar-EG": "be65443d",
+      "de-DE": "b0ebba74",
+      "en-US": "7fa7b2bd",
+      "es-ES": "b7e4b8c8",
+      "fr-FR": "5499df16",
+      "ja-JP": "5b1d1999",
+      "ko-KR": "961e0780",
+      "pt-PT": "3f8f05e3",
+      "ru-RU": "ab6e7adf"
+    }
   },
   "目录信息": {
     "en-US": "Directory Info",
-    "$files": [
-      "renderer/components/file-explorer/VirtualDirectory/index.tsx"
-    ],
+    "$files": ["renderer/components/file-explorer/VirtualDirectory/index.tsx"],
     "$id": 5031,
     "es-ES": "Información del directorio",
     "ar-EG": "معلومات المجلد",
@@ -462,13 +730,22 @@
     "fr-FR": "Informations sur le répertoire",
     "ko-KR": "디렉토리 정보",
     "ru-RU": "Информация о каталоге",
-    "de-DE": "Verzeichnisinformationen"
+    "de-DE": "Verzeichnisinformationen",
+    "$reviewed": {
+      "ar-EG": "04b6ead5",
+      "de-DE": "cf26f85f",
+      "en-US": "63779512",
+      "es-ES": "5608d3ff",
+      "fr-FR": "e3ca36df",
+      "ja-JP": "bf396ea1",
+      "ko-KR": "4c7601b2",
+      "pt-PT": "3ca5180b",
+      "ru-RU": "91dfb42a"
+    }
   },
   "目录名": {
     "en-US": "Directory Name",
-    "$files": [
-      "renderer/components/file-explorer/VirtualDirectory/index.tsx"
-    ],
+    "$files": ["renderer/components/file-explorer/VirtualDirectory/index.tsx"],
     "$id": 5032,
     "es-ES": "Nombre del directorio",
     "ar-EG": "اسم المجلد",
@@ -477,13 +754,22 @@
     "fr-FR": "Nom du répertoire",
     "ko-KR": "디렉토리 이름",
     "ru-RU": "Имя каталога",
-    "de-DE": "Verzeichnisname"
+    "de-DE": "Verzeichnisname",
+    "$reviewed": {
+      "ar-EG": "43be3ec2",
+      "de-DE": "849b34b9",
+      "en-US": "440bb297",
+      "es-ES": "a46d0832",
+      "fr-FR": "ba701241",
+      "ja-JP": "da4e9596",
+      "ko-KR": "d7ac5feb",
+      "pt-PT": "285ded41",
+      "ru-RU": "ef987832"
+    }
   },
   "文件数": {
     "en-US": "File Count",
-    "$files": [
-      "renderer/components/file-explorer/VirtualDirectory/index.tsx"
-    ],
+    "$files": ["renderer/components/file-explorer/VirtualDirectory/index.tsx"],
     "$id": 5033,
     "es-ES": "Número de archivos",
     "ar-EG": "عدد الملفات",
@@ -492,13 +778,22 @@
     "fr-FR": "Nombre de fichiers",
     "ko-KR": "파일 수",
     "ru-RU": "Количество файлов",
-    "de-DE": "Anzahl der Dateien"
+    "de-DE": "Anzahl der Dateien",
+    "$reviewed": {
+      "ar-EG": "fb6ffdbd",
+      "de-DE": "ed409b88",
+      "en-US": "035bb12c",
+      "es-ES": "2228633a",
+      "fr-FR": "39106b5b",
+      "ja-JP": "95d36d0c",
+      "ko-KR": "03261d26",
+      "pt-PT": "d0bc7e99",
+      "ru-RU": "732867ab"
+    }
   },
   "子目录": {
     "en-US": "Subdirectories",
-    "$files": [
-      "renderer/components/file-explorer/VirtualDirectory/index.tsx"
-    ],
+    "$files": ["renderer/components/file-explorer/VirtualDirectory/index.tsx"],
     "$id": 5034,
     "es-ES": "Subdirectorios",
     "ar-EG": "المجلدات الفرعية",
@@ -507,13 +802,22 @@
     "fr-FR": "Sous-répertoires",
     "ko-KR": "하위 디렉토리",
     "ru-RU": "Подкаталоги",
-    "de-DE": "Unterverzeichnisse"
+    "de-DE": "Unterverzeichnisse",
+    "$reviewed": {
+      "ar-EG": "9e2a721c",
+      "de-DE": "fd02c790",
+      "en-US": "19b094db",
+      "es-ES": "10507a70",
+      "fr-FR": "5db5a955",
+      "ja-JP": "14574d66",
+      "ko-KR": "3789b361",
+      "pt-PT": "3eef7b08",
+      "ru-RU": "4f1fc2aa"
+    }
   },
   "虚拟目录信息": {
     "en-US": "Virtual Directory Info",
-    "$files": [
-      "renderer/components/file-explorer/VirtualDirectory/index.tsx"
-    ],
+    "$files": ["renderer/components/file-explorer/VirtualDirectory/index.tsx"],
     "$id": 5035,
     "es-ES": "Información del directorio virtual",
     "ar-EG": "معلومات المجلد الافتراضي",
@@ -522,13 +826,22 @@
     "fr-FR": "Informations sur le répertoire virtuel",
     "ko-KR": "가상 디렉토리 정보",
     "ru-RU": "Информация о виртуальном каталоге",
-    "de-DE": "Informationen zum virtuellen Verzeichnis"
+    "de-DE": "Informationen zum virtuellen Verzeichnis",
+    "$reviewed": {
+      "ar-EG": "98159f0a",
+      "de-DE": "f64e0269",
+      "en-US": "e7bd447c",
+      "es-ES": "3eb08fb8",
+      "fr-FR": "8fa4646c",
+      "ja-JP": "607408a1",
+      "ko-KR": "045db32b",
+      "pt-PT": "374efbcc",
+      "ru-RU": "e0ded209"
+    }
   },
   "名称": {
     "en-US": "Name",
-    "$files": [
-      "renderer/components/file-explorer/VirtualDirectory/index.tsx"
-    ],
+    "$files": ["renderer/components/file-explorer/VirtualDirectory/index.tsx"],
     "$id": 5036,
     "es-ES": "Nombre",
     "ar-EG": "الاسم",
@@ -537,13 +850,22 @@
     "fr-FR": "Nom",
     "ko-KR": "이름",
     "ru-RU": "Имя",
-    "de-DE": "Name"
+    "de-DE": "Name",
+    "$reviewed": {
+      "ar-EG": "0a92494e",
+      "de-DE": "709a2322",
+      "en-US": "709a2322",
+      "es-ES": "e68491e9",
+      "fr-FR": "7ff20370",
+      "ja-JP": "d54d12f9",
+      "ko-KR": "9aa18e50",
+      "pt-PT": "13030dd9",
+      "ru-RU": "aee78fe8"
+    }
   },
   "策略": {
     "en-US": "Strategy",
-    "$files": [
-      "renderer/components/file-explorer/VirtualDirectory/index.tsx"
-    ],
+    "$files": ["renderer/components/file-explorer/VirtualDirectory/index.tsx"],
     "$id": 5037,
     "es-ES": "Política",
     "ar-EG": "السياسة",
@@ -552,13 +874,22 @@
     "fr-FR": "Stratégie",
     "ko-KR": "정책",
     "ru-RU": "Стратегия",
-    "de-DE": "Strategie"
+    "de-DE": "Strategie",
+    "$reviewed": {
+      "ar-EG": "d2c95863",
+      "de-DE": "ebf11406",
+      "en-US": "69fb26dd",
+      "es-ES": "ba69cfbb",
+      "fr-FR": "2594c4fb",
+      "ja-JP": "8f778e5a",
+      "ko-KR": "9d7426d4",
+      "pt-PT": "ba69cfbb",
+      "ru-RU": "974319b7"
+    }
   },
   "来源": {
     "en-US": "Source",
-    "$files": [
-      "renderer/components/file-explorer/VirtualDirectory/index.tsx"
-    ],
+    "$files": ["renderer/components/file-explorer/VirtualDirectory/index.tsx"],
     "$id": 5038,
     "es-ES": "Origen",
     "ar-EG": "المصدر",
@@ -567,13 +898,22 @@
     "fr-FR": "Source",
     "ko-KR": "출처",
     "ru-RU": "Источник",
-    "de-DE": "Quelle"
+    "de-DE": "Quelle",
+    "$reviewed": {
+      "ar-EG": "7a466b92",
+      "de-DE": "f707c323",
+      "en-US": "6da13add",
+      "es-ES": "0285f6d3",
+      "fr-FR": "6da13add",
+      "ja-JP": "36759ebf",
+      "ko-KR": "2151edbe",
+      "pt-PT": "8adfd7cf",
+      "ru-RU": "8290a3db"
+    }
   },
   "该虚拟目录暂无文件": {
     "en-US": "This virtual directory has no files",
-    "$files": [
-      "renderer/components/file-explorer/VirtualDirectory/index.tsx"
-    ],
+    "$files": ["renderer/components/file-explorer/VirtualDirectory/index.tsx"],
     "$id": 5039,
     "es-ES": "Actualmente no hay archivos en este directorio virtual",
     "ar-EG": "لا توجد ملفات في هذا المجلد الافتراضي حالياً",
@@ -582,6 +922,17 @@
     "fr-FR": "Ce répertoire virtuel ne contient actuellement aucun fichier",
     "ko-KR": "이 가상 디렉토리에는 파일이 없습니다.",
     "ru-RU": "В этом виртуальном каталоге пока нет файлов",
-    "de-DE": "Dieses virtuelle Verzeichnis enthält vorübergehend keine Dateien"
+    "de-DE": "Dieses virtuelle Verzeichnis enthält vorübergehend keine Dateien",
+    "$reviewed": {
+      "ar-EG": "d05a06cc",
+      "de-DE": "0eecc5a1",
+      "en-US": "48c4e781",
+      "es-ES": "45c9199e",
+      "fr-FR": "2c4f4f3e",
+      "ja-JP": "0d71ecef",
+      "ko-KR": "9594b600",
+      "pt-PT": "f7c203b2",
+      "ru-RU": "ae7b8abf"
+    }
   }
 }

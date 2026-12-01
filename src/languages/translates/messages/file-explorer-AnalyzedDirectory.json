@@ -10,7 +10,18 @@
     "fr-FR": "Le répertoire analysé a été généré",
     "ko-KR": "분석된 디렉터리가 생성되었습니다.",
     "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(5762-5774)"],
-    "$id": 8317
+    "$id": 8317,
+    "$reviewed": {
+      "ar-EG": "c16b618a",
+      "de-DE": "5bcdece8",
+      "en-US": "8d89d2cf",
+      "es-ES": "8a746f3e",
+      "fr-FR": "d09e2acf",
+      "ja-JP": "c55ac02c",
+      "ko-KR": "8f3941c2",
+      "pt-PT": "97676ef2",
+      "ru-RU": "6b95cbff"
+    }
   },
   "批量删除标签失败：接口不可用": {
     "en-US": "Batch deletion of tags failed: interface unavailable",
@@ -23,7 +34,18 @@
     "fr-FR": "Échec de la suppression groupée des tags : interface indisponible",
     "ko-KR": "태그 일괄 삭제 실패: 인터페이스를 사용할 수 없음",
     "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(14953-14971)"],
-    "$id": 38546
+    "$id": 38546,
+    "$reviewed": {
+      "ar-EG": "3108961c",
+      "de-DE": "39f80eac",
+      "en-US": "3a77ba12",
+      "es-ES": "5c4f38ba",
+      "fr-FR": "01f4efed",
+      "ja-JP": "52ea40df",
+      "ko-KR": "b9edc9e6",
+      "pt-PT": "4d92646e",
+      "ru-RU": "05f7fdc4"
+    }
   },
   "已成功删除 {count} 个勾选的标签": {
     "en-US": "{count} checked tags successfully deleted",
@@ -36,7 +58,18 @@
     "fr-FR": "{count} balises cochées supprimées avec succès",
     "ko-KR": "{count} 확인된 태그가 성공적으로 삭제되었습니다.",
     "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(15503-15527)"],
-    "$id": 10707
+    "$id": 10707,
+    "$reviewed": {
+      "ar-EG": "f4ec7b91",
+      "de-DE": "baba3c72",
+      "en-US": "c9dcc26e",
+      "es-ES": "03cab23c",
+      "fr-FR": "cf044798",
+      "ja-JP": "a370fd65",
+      "ko-KR": "3eae93b4",
+      "pt-PT": "f3f92597",
+      "ru-RU": "854cafdf"
+    }
   },
   "未能删除所选标签，请刷新分类维度树后重试": {
     "en-US": "Failed to delete the selected label, please refresh the classification dimension tree and try again",
@@ -49,7 +82,18 @@
     "fr-FR": "Échec de la suppression du libellé sélectionné. Veuillez actualiser l'arborescence des dimensions de classification et réessayer.",
     "ko-KR": "선택한 라벨을 삭제하지 못했습니다. 분류 측정기준 트리를 새로고침한 후 다시 시도해 주세요.",
     "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(15940-15964)"],
-    "$id": 38547
+    "$id": 38547,
+    "$reviewed": {
+      "ar-EG": "041ea110",
+      "de-DE": "a46e2721",
+      "en-US": "0a49f504",
+      "es-ES": "e6a85f50",
+      "fr-FR": "4bf4f1c2",
+      "ja-JP": "ed33958f",
+      "ko-KR": "3e038f82",
+      "pt-PT": "6ffb9c0d",
+      "ru-RU": "ca446b65"
+    }
   },
   "批量删除标签失败": {
     "en-US": "Failed to delete tags in batches",
@@ -62,7 +106,18 @@
     "fr-FR": "Échec de la suppression des balises par lots",
     "ko-KR": "태그를 일괄 삭제하지 못했습니다.",
     "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(16038-16050)"],
-    "$id": 10708
+    "$id": 10708,
+    "$reviewed": {
+      "ar-EG": "e1df2dfc",
+      "de-DE": "c57e713a",
+      "en-US": "d73550fc",
+      "es-ES": "f15fee2d",
+      "fr-FR": "d6ef2b0a",
+      "ja-JP": "bf78c925",
+      "ko-KR": "98fc6310",
+      "pt-PT": "b69b1ac7",
+      "ru-RU": "86694df7"
+    }
   },
   "添加工作目录失败": {
     "en-US": "Failed to add working directory",
@@ -78,7 +133,18 @@
       "src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(18609-18621)",
       "src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(32744-32756)"
     ],
-    "$id": 8318
+    "$id": 8318,
+    "$reviewed": {
+      "ar-EG": "9a1eb345",
+      "de-DE": "a8a4c178",
+      "en-US": "d0cfdd53",
+      "es-ES": "610f97fa",
+      "fr-FR": "76cc3f5d",
+      "ja-JP": "14948cbe",
+      "ko-KR": "3f6ca43a",
+      "pt-PT": "feb807a3",
+      "ru-RU": "6a329391"
+    }
   },
   "当前为整理模式，请勾选或框选文件加入待整理文件列表（点选文件支持 Ctrl 和 Shift ）": {
     "en-US": "Currently in organizing mode, please check or box-select files to add to the list of files to be organized (clicking files supports Ctrl and Shift)",
@@ -91,7 +157,18 @@
     "fr-FR": "Actuellement en mode organisation, veuillez cocher ou sélectionner les fichiers à ajouter à la liste des fichiers à organiser (cliquer sur les fichiers prend en charge Ctrl et Shift)",
     "ko-KR": "현재 정리 모드에서 정리할 파일 목록에 추가할 파일을 선택하거나 체크하세요. (파일 클릭은 Ctrl 및 Shift 지원)",
     "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(19511-19581)"],
-    "$id": 8319
+    "$id": 8319,
+    "$reviewed": {
+      "ar-EG": "efe80b97",
+      "de-DE": "6982d64a",
+      "en-US": "a1a0847f",
+      "es-ES": "34a1cd58",
+      "fr-FR": "60dca780",
+      "ja-JP": "9da834a5",
+      "ko-KR": "0246f1d5",
+      "pt-PT": "a4d6c36c",
+      "ru-RU": "823f3056"
+    }
   },
   "退出整理模式": {
     "en-US": "Exit sorting mode",
@@ -104,7 +181,18 @@
     "fr-FR": "Quitter le mode tri",
     "ko-KR": "정렬 모드 종료",
     "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(19828-19838)"],
-    "$id": 8320
+    "$id": 8320,
+    "$reviewed": {
+      "ar-EG": "dc2949ec",
+      "de-DE": "184ab8c2",
+      "en-US": "45d56e3b",
+      "es-ES": "e9f3df56",
+      "fr-FR": "9f1a82e5",
+      "ja-JP": "7153c78b",
+      "ko-KR": "f5814fd5",
+      "pt-PT": "07558428",
+      "ru-RU": "fc27e828"
+    }
   },
   "分类维度": {
     "en-US": "Classification dimension",
@@ -117,7 +205,18 @@
     "fr-FR": "Dimension de classement",
     "ko-KR": "분류 차원",
     "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(20879-20887)"],
-    "$id": 8321
+    "$id": 8321,
+    "$reviewed": {
+      "ar-EG": "bae323dd",
+      "de-DE": "ce7f86f7",
+      "en-US": "9747e85d",
+      "es-ES": "223ef5da",
+      "fr-FR": "21b7477b",
+      "ja-JP": "dcc74dd3",
+      "ko-KR": "795a1f89",
+      "pt-PT": "9f476760",
+      "ru-RU": "800999a0"
+    }
   },
   "批量删除标签": {
     "en-US": "Delete tags in batches",
@@ -130,20 +229,42 @@
     "fr-FR": "Supprimer les balises par lots",
     "ko-KR": "태그를 일괄 삭제",
     "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(21504-21514)"],
-    "$id": 10709
+    "$id": 10709,
+    "$reviewed": {
+      "ar-EG": "536e5e80",
+      "de-DE": "815af0be",
+      "en-US": "6e805916",
+      "es-ES": "a58489e6",
+      "fr-FR": "eae8c436",
+      "ja-JP": "cbf3628c",
+      "ko-KR": "fc5703f4",
+      "pt-PT": "fd139195",
+      "ru-RU": "e00e11bf"
+    }
   },
   "多选": {
-    "en-US": "Multiple choice",
-    "es-ES": "Opción múltiple",
-    "ar-EG": "الاختيار من متعدد",
-    "pt-PT": "Múltipla escolha",
+    "en-US": "Multi-select",
+    "es-ES": "Selección múltiple",
+    "ar-EG": "تحديد متعدد",
+    "pt-PT": "Seleção múltipla",
     "ru-RU": "Множественный выбор",
-    "ja-JP": "多肢選択",
-    "de-DE": "Multiple Choice",
-    "fr-FR": "Choix multiple",
-    "ko-KR": "객관식",
+    "ja-JP": "複数選択",
+    "de-DE": "Mehrfachauswahl",
+    "fr-FR": "Sélection multiple",
+    "ko-KR": "다중 선택",
     "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(22107-22113)"],
-    "$id": 8322
+    "$id": 8322,
+    "$reviewed": {
+      "ar-EG": "71163895",
+      "de-DE": "c20d2e98",
+      "en-US": "ab522f64",
+      "es-ES": "195df9f2",
+      "fr-FR": "77e30a25",
+      "ja-JP": "e0a3262c",
+      "ko-KR": "f66e62da",
+      "pt-PT": "3e729caa",
+      "ru-RU": "552d5e4f"
+    }
   },
   "加载中...": {
     "en-US": "Loading...",
@@ -152,11 +273,22 @@
     "pt-PT": "A carregar...",
     "ru-RU": "Загрузка...",
     "ja-JP": "読み込み中...",
-    "de-DE": "Wird geladen...\r",
+    "de-DE": "Wird geladen...",
     "fr-FR": "Chargement en cours...",
     "ko-KR": "불러오는 중...",
     "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(24183-24193)"],
-    "$id": 8323
+    "$id": 8323,
+    "$reviewed": {
+      "ar-EG": "95ec5bbc",
+      "de-DE": "b5ea1211",
+      "en-US": "b04ba49f",
+      "es-ES": "c3ec5fdd",
+      "fr-FR": "7b2b4440",
+      "ja-JP": "c7c610c8",
+      "ko-KR": "c21bd66d",
+      "pt-PT": "a704f335",
+      "ru-RU": "a90ed335"
+    }
   },
   "暂无数据": {
     "en-US": "No data yet",
@@ -169,33 +301,66 @@
     "fr-FR": "Aucune donnée pour l'instant",
     "ko-KR": "아직 데이터가 없습니다",
     "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(24349-24357)"],
-    "$id": 8324
+    "$id": 8324,
+    "$reviewed": {
+      "ar-EG": "4860f26d",
+      "de-DE": "65d80281",
+      "en-US": "8c48f89b",
+      "es-ES": "fd36003c",
+      "fr-FR": "e48cbc88",
+      "ja-JP": "bc514597",
+      "ko-KR": "09f4e4ae",
+      "pt-PT": "c988909c",
+      "ru-RU": "5c51e73d"
+    }
   },
   "暂无已分析文件": {
-    "en-US": "No analyzed files yet\r",
-    "es-ES": "No hay archivos analizados\r",
-    "ar-EG": "لا توجد ملفات مُحلّلة حاليًا\r",
+    "en-US": "No analyzed files yet",
+    "es-ES": "No hay archivos analizados",
+    "ar-EG": "لا توجد ملفات مُحلّلة حاليًا",
     "pt-PT": "Nenhum ficheiro analisado",
-    "ru-RU": "Нет проанализированных файлов\r",
+    "ru-RU": "Нет проанализированных файлов",
     "ja-JP": "分析済みのファイルがありません",
     "de-DE": "Keine analysierten Dateien vorhanden",
     "fr-FR": "Aucun fichier analysé",
-    "ko-KR": "분석된 파일이 없습니다.\r",
+    "ko-KR": "분석된 파일이 없습니다.",
     "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(25781-25792)"],
-    "$id": 8325
+    "$id": 8325,
+    "$reviewed": {
+      "ar-EG": "a403a335",
+      "de-DE": "2a2c96b6",
+      "en-US": "c413fba6",
+      "es-ES": "d2972cc6",
+      "fr-FR": "5dfb2d90",
+      "ja-JP": "646b0e75",
+      "ko-KR": "4f6fa093",
+      "pt-PT": "6a9aa99e",
+      "ru-RU": "e72728b8"
+    }
   },
   "当前工作目录还没有AI分析过的文件。": {
     "en-US": "There are no files analyzed by AI in the current working directory.",
     "es-ES": "No hay archivos analizados por AI en el directorio de trabajo actual.",
     "ar-EG": "لا توجد ملفات تم تحليلها بواسطة الذكاء الاصطناعي في دليل العمل الحالي.",
-    "pt-PT": "Não há arquivos analisados ​​pela IA no diretório de trabalho atual.",
+    "pt-PT": "Não há arquivos analisados pela IA no diretório de trabalho atual.",
     "ru-RU": "В текущем рабочем каталоге нет файлов, анализируемых AI.",
     "ja-JP": "現在の作業ディレクトリには AI によって分析されたファイルはありません。",
     "de-DE": "Im aktuellen Arbeitsverzeichnis befinden sich keine von AI analysierten Dateien.",
     "fr-FR": "Il n'y a aucun fichier analysé par AI dans le répertoire de travail actuel.",
     "ko-KR": "현재 작업 디렉터리에는 AI가 분석한 파일이 없습니다.",
     "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(25834-25856)"],
-    "$id": 8326
+    "$id": 8326,
+    "$reviewed": {
+      "ar-EG": "af205d42",
+      "de-DE": "e8c26c96",
+      "en-US": "cd973457",
+      "es-ES": "6d3072fa",
+      "fr-FR": "50b49cab",
+      "ja-JP": "af4a73ce",
+      "ko-KR": "77e2bfc6",
+      "pt-PT": "a38f0569",
+      "ru-RU": "7cc7f4b4"
+    }
   },
   "切换到真实目录，找到要分析的文件": {
     "en-US": "Switch to the real directory and find the file you want to analyze",
@@ -208,10 +373,21 @@
     "fr-FR": "Basculez vers le répertoire réel et recherchez le fichier que vous souhaitez analyser",
     "ko-KR": "실제 디렉터리로 전환하고 분석하려는 파일을 찾으세요.",
     "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(26587-26607)"],
-    "$id": 8327
+    "$id": 8327,
+    "$reviewed": {
+      "ar-EG": "aa21f742",
+      "de-DE": "0a03cedf",
+      "en-US": "273f7994",
+      "es-ES": "3b0454b8",
+      "fr-FR": "692765e2",
+      "ja-JP": "cad484cf",
+      "ko-KR": "c230f118",
+      "pt-PT": "5bdb7661",
+      "ru-RU": "1425b09b"
+    }
   },
   "选择文件或目录并点击\"立即分析\"，将文件加入AI analysis队列": {
-    "en-US": "Select a file or directory and click \"Analyze Now\" to add the file to the AI ​​analysis queue",
+    "en-US": "Select a file or directory and click \"Analyze Now\" to add the file to the AI analysis queue",
     "es-ES": "Seleccione un archivo o directorio y haga clic en \"Analizar ahora\" para agregar el archivo a la cola de análisis de IA.",
     "ar-EG": "حدد ملفًا أو دليلًا وانقر على \"تحليل الآن\" لإضافة الملف إلى قائمة انتظار تحليل الذكاء الاصطناعي",
     "pt-PT": "Selecione um arquivo ou diretório e clique em “Analisar agora” para adicionar o arquivo à fila de análise de IA",
@@ -221,20 +397,42 @@
     "fr-FR": "Sélectionnez un fichier ou un répertoire et cliquez sur \"Analyser maintenant\" pour ajouter le fichier à la file d'attente d'analyse AI",
     "ko-KR": "파일이나 디렉터리를 선택하고 \"지금 분석\"을 클릭하면 해당 파일이 AI 분석 대기열에 추가됩니다.",
     "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(27251-27290)"],
-    "$id": 8328
+    "$id": 8328,
+    "$reviewed": {
+      "ar-EG": "ea04f75c",
+      "de-DE": "1c23e683",
+      "en-US": "5f3daf9b",
+      "es-ES": "2101b0c8",
+      "fr-FR": "2a2ac166",
+      "ja-JP": "a86fcad6",
+      "ko-KR": "1bc51d7d",
+      "pt-PT": "18d3881b",
+      "ru-RU": "035344ff"
+    }
   },
   "前往真实目录": {
     "en-US": "Go to Real Directory",
     "es-ES": "Ir al directorio real",
     "ar-EG": "انتقل إلى الدليل الحقيقي",
-    "pt-PT": "Aceder ao diretório real\r",
+    "pt-PT": "Aceder ao diretório real",
     "ru-RU": "Перейти к реальному каталогу",
     "ja-JP": "実際のディレクトリに移動",
     "de-DE": "Zum aktuellen Verzeichnis wechseln",
     "fr-FR": "Aller au répertoire actuel",
     "ko-KR": "실제 디렉토리로 이동",
     "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(27905-27915)"],
-    "$id": 8329
+    "$id": 8329,
+    "$reviewed": {
+      "ar-EG": "b99cb089",
+      "de-DE": "8ac6a543",
+      "en-US": "82b7c9ce",
+      "es-ES": "ba709bc7",
+      "fr-FR": "76e607e2",
+      "ja-JP": "d0e11874",
+      "ko-KR": "2bc694d7",
+      "pt-PT": "ef07fedc",
+      "ru-RU": "f982bfdd"
+    }
   },
   "至少勾选一个文件": {
     "en-US": "Check at least one file",
@@ -247,7 +445,18 @@
     "fr-FR": "Vérifiez au moins un fichier",
     "ko-KR": "하나 이상의 파일을 확인하십시오.",
     "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(29464-29476)"],
-    "$id": 8330
+    "$id": 8330,
+    "$reviewed": {
+      "ar-EG": "bab2f78b",
+      "de-DE": "ce1b5b1b",
+      "en-US": "4ea11797",
+      "es-ES": "0eea516f",
+      "fr-FR": "6cfb1287",
+      "ja-JP": "82bb7d6c",
+      "ko-KR": "0b9a08a6",
+      "pt-PT": "05bc6b83",
+      "ru-RU": "86eae2c6"
+    }
   },
   "文件数量较多": {
     "en-US": "Large number of files",
@@ -260,20 +469,42 @@
     "fr-FR": "Grand nombre de fichiers",
     "ko-KR": "많은 수의 파일",
     "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(35140-35150)"],
-    "$id": 8332
+    "$id": 8332,
+    "$reviewed": {
+      "ar-EG": "eea88f11",
+      "de-DE": "9fd04ed5",
+      "en-US": "e71bcd43",
+      "es-ES": "f4f3a6fa",
+      "fr-FR": "64e018c2",
+      "ja-JP": "cbbd0de3",
+      "ko-KR": "d3ab47ab",
+      "pt-PT": "92f31e71",
+      "ru-RU": "35808513"
+    }
   },
   "当前已分析文件较多（共 {count} 个），整理耗时可能较长，是否开启选择模式手动挑选文件进行整理？": {
     "en-US": "There are currently a lot of analyzed files ({count} in total), and the sorting may take a long time. Do you want to turn on the selection mode to manually select files for sorting?",
     "es-ES": "Actualmente hay muchos archivos analizados ({count} en total) y la clasificación puede llevar mucho tiempo. ¿Quiere activar el modo de selección para seleccionar archivos manualmente para ordenarlos?",
     "ar-EG": "يوجد حاليًا الكثير من الملفات التي تم تحليلها ({count} إجمالاً)، وقد يستغرق الفرز وقتًا طويلاً. هل تريد تشغيل وضع التحديد لتحديد الملفات يدويًا لفرزها؟",
-    "pt-PT": "Atualmente, há muitos arquivos analisados ​​({count} no total) e a classificação pode demorar muito. Deseja ativar o modo de seleção para selecionar manualmente os arquivos para classificação?",
+    "pt-PT": "Atualmente, há muitos arquivos analisados ({count} no total) e a classificação pode demorar muito. Deseja ativar o modo de seleção para selecionar manualmente os arquivos para classificação?",
     "ru-RU": "На данный момент проанализировано много файлов (всего {count}), и сортировка может занять много времени. Хотите включить режим выбора, чтобы вручную выбирать файлы для сортировки?",
     "ja-JP": "現在、分析対象のファイルが多数 (合計 {count}) あるため、並べ替えに時間がかかる可能性があります。選択モードをオンにして、並べ替えるファイルを手動で選択しますか?",
     "de-DE": "Derzeit gibt es viele analysierte Dateien (insgesamt {count}) und die Sortierung kann lange dauern. Möchten Sie den Auswahlmodus aktivieren, um Dateien manuell zum Sortieren auszuwählen?",
     "fr-FR": "Il y a actuellement beaucoup de fichiers analysés ({count} au total), et le tri peut prendre beaucoup de temps. Souhaitez-vous activer le mode de sélection pour sélectionner manuellement les fichiers à trier ?",
     "ko-KR": "현재 분석된 파일이 많아(총 {count}개) 정렬하는 데 시간이 오래 걸릴 수 있습니다. 정렬할 파일을 수동으로 선택하기 위해 선택 모드를 켜시겠습니까?",
     "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(35278-35348)"],
-    "$id": 8333
+    "$id": 8333,
+    "$reviewed": {
+      "ar-EG": "fc21d717",
+      "de-DE": "1128ff73",
+      "en-US": "a6a0207a",
+      "es-ES": "f375ad1a",
+      "fr-FR": "9f65235d",
+      "ja-JP": "1eb32d3e",
+      "ko-KR": "0dc8a4d7",
+      "pt-PT": "d0835dcf",
+      "ru-RU": "25c03547"
+    }
   },
   "否，直接整理全部": {
     "en-US": "No, sort them all directly",
@@ -286,7 +517,18 @@
     "fr-FR": "Non, triez-les tous directement",
     "ko-KR": "아니요, 모두 직접 정렬합니다.",
     "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(35664-35676)"],
-    "$id": 8334
+    "$id": 8334,
+    "$reviewed": {
+      "ar-EG": "2076893c",
+      "de-DE": "92686e13",
+      "en-US": "cbbbddbe",
+      "es-ES": "769fd019",
+      "fr-FR": "4f4be690",
+      "ja-JP": "ad69a818",
+      "ko-KR": "36bbf154",
+      "pt-PT": "e5bd71f0",
+      "ru-RU": "a34e0be8"
+    }
   },
   "是，开启选择模式": {
     "en-US": "Yes, enable selection mode",
@@ -299,7 +541,18 @@
     "fr-FR": "Oui, activer le mode de sélection",
     "ko-KR": "예, 선택 모드를 활성화합니다",
     "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(35884-35896)"],
-    "$id": 8335
+    "$id": 8335,
+    "$reviewed": {
+      "ar-EG": "e6978fa3",
+      "de-DE": "211c99d2",
+      "en-US": "596e3e71",
+      "es-ES": "fc946626",
+      "fr-FR": "435cc98f",
+      "ja-JP": "dd0b19e1",
+      "ko-KR": "f9b04ba6",
+      "pt-PT": "c1295292",
+      "ru-RU": "ca8a4c89"
+    }
   },
   "批量删除标签确认": {
     "en-US": "Batch deletion tag confirmation",
@@ -312,7 +565,18 @@
     "fr-FR": "Confirmation de la balise de suppression par lots",
     "ko-KR": "일괄 삭제 태그 확인",
     "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(36348-36360)"],
-    "$id": 10710
+    "$id": 10710,
+    "$reviewed": {
+      "ar-EG": "5946465c",
+      "de-DE": "b152dcb8",
+      "en-US": "356901e1",
+      "es-ES": "b0ddd329",
+      "fr-FR": "4da215fd",
+      "ja-JP": "c55dce96",
+      "ko-KR": "2998400a",
+      "pt-PT": "3757355e",
+      "ru-RU": "ac491e18"
+    }
   },
   "确定要删除选中的 {count} 个标签吗？": {
     "en-US": "Are you sure you want to delete the {count} selected tags?",
@@ -325,7 +589,18 @@
     "fr-FR": "Êtes-vous sûr de vouloir supprimer les {count} balises sélectionnées ?",
     "ko-KR": "선택한 {count}개의 태그를 삭제하시겠습니까?",
     "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(36596-36622)"],
-    "$id": 10711
+    "$id": 10711,
+    "$reviewed": {
+      "ar-EG": "7426c121",
+      "de-DE": "a2aa3e49",
+      "en-US": "1ff0ae0a",
+      "es-ES": "187a35f3",
+      "fr-FR": "96336a96",
+      "ja-JP": "be16c8c3",
+      "ko-KR": "7d4148b9",
+      "pt-PT": "79a6b652",
+      "ru-RU": "7caea4d1"
+    }
   },
   "此操作将永久删除所选标签并清理所有文件的关联关系，不可撤销。": {
     "en-US": "This operation will permanently delete the selected tags and clean up all file associations, and is irreversible.",
@@ -338,7 +613,18 @@
     "fr-FR": "Cette opération supprimera définitivement les balises sélectionnées et nettoiera toutes les associations de fichiers, et est irréversible.",
     "ko-KR": "이 작업은 선택한 태그를 영구적으로 삭제하고 모든 파일 연결을 정리하며 되돌릴 수 없습니다.",
     "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(36762-36796)"],
-    "$id": 10712
+    "$id": 10712,
+    "$reviewed": {
+      "ar-EG": "5b28c180",
+      "de-DE": "4ad1dcd6",
+      "en-US": "81608d38",
+      "es-ES": "dadfdb9a",
+      "fr-FR": "51960251",
+      "ja-JP": "9a7340d1",
+      "ko-KR": "20156c8f",
+      "pt-PT": "67d4cac1",
+      "ru-RU": "523d03fa"
+    }
   },
   "取消": {
     "en-US": "Cancel",
@@ -351,10 +637,21 @@
     "fr-FR": "Annuler",
     "ko-KR": "취소",
     "$files": [
-      "src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(37697-37703)",
-      "src/renderer/components/file-explorer/AnalyzedDirectory/components/DirectoryManagementModals.tsx(3593-3599)"
+      "src/renderer/components/file-explorer/AnalyzedDirectory/components/DirectoryManagementModals.tsx(3593-3599)",
+      "src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(37697-37703)"
     ],
-    "$id": 8339
+    "$id": 8339,
+    "$reviewed": {
+      "ar-EG": "e776b020",
+      "de-DE": "07af7cb3",
+      "en-US": "77dfd213",
+      "es-ES": "c111e0ab",
+      "fr-FR": "49ba3292",
+      "ja-JP": "269b0f92",
+      "ko-KR": "19b2d19b",
+      "pt-PT": "c111e0ab",
+      "ru-RU": "0ec753be"
+    }
   },
   "删除中...": {
     "en-US": "Deleting...",
@@ -367,7 +664,18 @@
     "fr-FR": "Suppression...",
     "ko-KR": "삭제 중...",
     "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(38292-38302)"],
-    "$id": 10713
+    "$id": 10713,
+    "$reviewed": {
+      "ar-EG": "3dca718e",
+      "de-DE": "fcf4fa2f",
+      "en-US": "e16cac65",
+      "es-ES": "78953414",
+      "fr-FR": "a67d695d",
+      "ja-JP": "ad0e89f6",
+      "ko-KR": "d2884b29",
+      "pt-PT": "8cd49bd8",
+      "ru-RU": "849ff50f"
+    }
   },
   "确认删除": {
     "en-US": "Confirm Deletion",
@@ -377,75 +685,151 @@
     "ru-RU": "Подтверждение удаления",
     "ja-JP": "削除の確認",
     "de-DE": "Löschen bestätigen",
-    "fr-FR": "Confirmer la suppression  ",
+    "fr-FR": "Confirmer la suppression",
     "ko-KR": "삭제 확인",
     "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(38371-38379)"],
-    "$id": 10714
+    "$id": 10714,
+    "$reviewed": {
+      "ar-EG": "107bd070",
+      "de-DE": "04434efd",
+      "en-US": "8953e579",
+      "es-ES": "58699461",
+      "fr-FR": "c4d5fad6",
+      "ja-JP": "8e0a556f",
+      "ko-KR": "20fdea4d",
+      "pt-PT": "5451b2a2",
+      "ru-RU": "f80f85bf"
+    }
   },
   "管理保存的虚拟目录": {
     "en-US": "Manage saved virtual directories",
     "es-ES": "Gestionar directorios virtuales guardados",
     "ar-EG": "إدارة الأدلة الافتراضية المحفوظة",
-    "pt-PT": "Gerir diretórios virtuais guardados\r",
+    "pt-PT": "Gerir diretórios virtuais guardados",
     "ru-RU": "Управление сохраненными виртуальными каталогами",
     "ja-JP": "保存した仮想ディレクトリを管理",
     "de-DE": "Gespeicherte virtuelle Verzeichnisse verwalten",
     "fr-FR": "Gérer les répertoires virtuels sauvegardés",
     "ko-KR": "저장된 가상 디렉토리 관리",
-    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/components/DirectoryManagementModals.tsx(1437-1450)"],
-    "$id": 8336
+    "$files": [
+      "src/renderer/components/file-explorer/AnalyzedDirectory/components/DirectoryManagementModals.tsx(1437-1450)"
+    ],
+    "$id": 8336,
+    "$reviewed": {
+      "ar-EG": "ab3eaeb3",
+      "de-DE": "5a09c589",
+      "en-US": "a0e84153",
+      "es-ES": "b473a12c",
+      "fr-FR": "d09bb1a9",
+      "ja-JP": "c7970f49",
+      "ko-KR": "d3a28096",
+      "pt-PT": "900f7dca",
+      "ru-RU": "b5dfcfc7"
+    }
   },
   "暂无已保存的虚拟目录": {
     "en-US": "No saved virtual directories yet",
     "es-ES": "No hay directorios virtuales guardados",
     "ar-EG": "لا توجد أي أدلة افتراضية محفوظة",
-    "pt-PT": "Nenhum diretório virtual guardado\r",
+    "pt-PT": "Nenhum diretório virtual guardado",
     "ru-RU": "Нет сохраненных виртуальных каталогов",
     "ja-JP": "保存された仮想ディレクトリはありません",
     "de-DE": "Keine gespeicherten virtuellen Verzeichnisse vorhanden",
     "fr-FR": "Aucun répertoire virtuel sauvegardé pour le moment",
     "ko-KR": "저장된 가상 디렉토리가 없습니다.",
-    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/components/DirectoryManagementModals.tsx(2035-2049)"],
-    "$id": 8337
+    "$files": [
+      "src/renderer/components/file-explorer/AnalyzedDirectory/components/DirectoryManagementModals.tsx(2035-2049)"
+    ],
+    "$id": 8337,
+    "$reviewed": {
+      "ar-EG": "95015c3d",
+      "de-DE": "285f4c38",
+      "en-US": "273b203b",
+      "es-ES": "0af2b69a",
+      "fr-FR": "66a20e89",
+      "ja-JP": "0cf1cafc",
+      "ko-KR": "a2778c14",
+      "pt-PT": "eb64ddca",
+      "ru-RU": "520e0d9f"
+    }
   },
   "保存": {
     "en-US": "Save",
     "es-ES": "Guardar",
     "ar-EG": "احفظ",
-    "pt-PT": "Guardar\r",
+    "pt-PT": "Guardar",
     "ru-RU": "Сохранить",
     "ja-JP": "保存",
     "de-DE": "Speichern",
     "fr-FR": "Sauvegarder",
     "ko-KR": "저장",
-    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/components/DirectoryManagementModals.tsx(3298-3304)"],
-    "$id": 8338
+    "$files": [
+      "src/renderer/components/file-explorer/AnalyzedDirectory/components/DirectoryManagementModals.tsx(3298-3304)"
+    ],
+    "$id": 8338,
+    "$reviewed": {
+      "ar-EG": "9eef1af6",
+      "de-DE": "70b73bbc",
+      "en-US": "efc007a3",
+      "es-ES": "a0b626d6",
+      "fr-FR": "9ada1439",
+      "ja-JP": "fadf24db",
+      "ko-KR": "1f1712ac",
+      "pt-PT": "a0b626d6",
+      "ru-RU": "4864057d"
+    }
   },
   "创建时间: {time}": {
     "en-US": "Creation time: {time}",
     "es-ES": "Fecha de creación: {time}",
     "ar-EG": "وقت الإنشاء: {time}",
-    "pt-PT": "Data de criação: {time}\r",
+    "pt-PT": "Data de criação: {time}",
     "ru-RU": "Время создания: {time}",
     "ja-JP": "作成日時: {time}",
     "de-DE": "Erstellungszeit: {time}",
     "fr-FR": "Date de création : {time}",
     "ko-KR": "작성 시간: {time}",
-    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/components/DirectoryManagementModals.tsx(3972-3988)"],
-    "$id": 8340
+    "$files": [
+      "src/renderer/components/file-explorer/AnalyzedDirectory/components/DirectoryManagementModals.tsx(3972-3988)"
+    ],
+    "$id": 8340,
+    "$reviewed": {
+      "ar-EG": "e01207a3",
+      "de-DE": "e6fd86e3",
+      "en-US": "7d066a5f",
+      "es-ES": "fc1e937f",
+      "fr-FR": "03cd63bd",
+      "ja-JP": "fb9b6d9c",
+      "ko-KR": "cca76e96",
+      "pt-PT": "057a3d3d",
+      "ru-RU": "1c746345"
+    }
   },
   "重命名": {
     "en-US": "Rename",
     "es-ES": "Renombrar",
     "ar-EG": "إعادة تسمية",
-    "pt-PT": "Renomear\r",
+    "pt-PT": "Renomear",
     "ru-RU": "Переименовать",
     "ja-JP": "名前の変更",
     "de-DE": "Umbenennen",
     "fr-FR": "Renommer",
     "ko-KR": "이름 변경",
-    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/components/DirectoryManagementModals.tsx(4443-4450)"],
-    "$id": 8341
+    "$files": [
+      "src/renderer/components/file-explorer/AnalyzedDirectory/components/DirectoryManagementModals.tsx(4443-4450)"
+    ],
+    "$id": 8341,
+    "$reviewed": {
+      "ar-EG": "3ebb1d95",
+      "de-DE": "a0aa20d8",
+      "en-US": "d3f4cb89",
+      "es-ES": "c963c0d9",
+      "fr-FR": "8e8a86e8",
+      "ja-JP": "1e1eee62",
+      "ko-KR": "73e5a894",
+      "pt-PT": "5f9fc71a",
+      "ru-RU": "715e8f0c"
+    }
   },
   "删除": {
     "en-US": "Delete",
@@ -457,8 +841,21 @@
     "de-DE": "Löschen",
     "fr-FR": "Supprimer",
     "ko-KR": "삭제",
-    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/components/DirectoryManagementModals.tsx(4841-4847)"],
-    "$id": 8342
+    "$files": [
+      "src/renderer/components/file-explorer/AnalyzedDirectory/components/DirectoryManagementModals.tsx(4841-4847)"
+    ],
+    "$id": 8342,
+    "$reviewed": {
+      "ar-EG": "2d2bbdc2",
+      "de-DE": "ffa5a8a7",
+      "en-US": "f6fdbe48",
+      "es-ES": "54e140f9",
+      "fr-FR": "1acfc1c7",
+      "ja-JP": "5cbdf1fd",
+      "ko-KR": "fc81e222",
+      "pt-PT": "54e140f9",
+      "ru-RU": "86ea33ae"
+    }
   },
   "关闭": {
     "en-US": "Close",
@@ -470,8 +867,21 @@
     "de-DE": "Schließen",
     "fr-FR": "Fermer",
     "ko-KR": "닫기",
-    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/components/DirectoryManagementModals.tsx(5473-5479)"],
-    "$id": 8343
+    "$files": [
+      "src/renderer/components/file-explorer/AnalyzedDirectory/components/DirectoryManagementModals.tsx(5473-5479)"
+    ],
+    "$id": 8343,
+    "$reviewed": {
+      "ar-EG": "5bf826c5",
+      "de-DE": "44424b18",
+      "en-US": "bbfa773e",
+      "es-ES": "4b0816bb",
+      "fr-FR": "5ab4ec64",
+      "ja-JP": "3da5c185",
+      "ko-KR": "94b7dba1",
+      "pt-PT": "7b2006fd",
+      "ru-RU": "4ae50d30"
+    }
   },
   "加载工作目录失败": {
     "en-US": "Failed to load working directory",
@@ -483,8 +893,21 @@
     "de-DE": "Das Arbeitsverzeichnis konnte nicht geladen werden",
     "fr-FR": "Échec du chargement du répertoire de travail",
     "ko-KR": "작업 디렉터리를 로드하지 못했습니다.",
-    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/hooks/useAnalyzedDirectoryState.ts(16213-16225)"],
-    "$id": 8367
+    "$files": [
+      "src/renderer/components/file-explorer/AnalyzedDirectory/hooks/useAnalyzedDirectoryState.ts(16213-16225)"
+    ],
+    "$id": 8367,
+    "$reviewed": {
+      "ar-EG": "2c64d063",
+      "de-DE": "49899f70",
+      "en-US": "537f33cf",
+      "es-ES": "0b12da20",
+      "fr-FR": "e857e79e",
+      "ja-JP": "5df75c89",
+      "ko-KR": "8107b4c0",
+      "pt-PT": "51bb5d4e",
+      "ru-RU": "5ab6c89f"
+    }
   },
   "加载维度分组失败": {
     "en-US": "Failed to load dimension grouping",
@@ -496,8 +919,21 @@
     "de-DE": "Die Dimensionsgruppierung konnte nicht geladen werden",
     "fr-FR": "Échec du chargement du regroupement de dimensions",
     "ko-KR": "측정기준 그룹을 로드하지 못했습니다.",
-    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/hooks/useAnalyzedDirectoryState.ts(19701-19713)"],
-    "$id": 8368
+    "$files": [
+      "src/renderer/components/file-explorer/AnalyzedDirectory/hooks/useAnalyzedDirectoryState.ts(19701-19713)"
+    ],
+    "$id": 8368,
+    "$reviewed": {
+      "ar-EG": "82568a87",
+      "de-DE": "12a9ab4f",
+      "en-US": "20609235",
+      "es-ES": "440ccfcc",
+      "fr-FR": "3ae43f4c",
+      "ja-JP": "f49449e3",
+      "ko-KR": "0fe98bd5",
+      "pt-PT": "2ebd8c50",
+      "ru-RU": "20f484eb"
+    }
   },
   "加载文件列表失败": {
     "en-US": "Failed to load file list",
@@ -509,7 +945,20 @@
     "de-DE": "Dateiliste konnte nicht geladen werden",
     "fr-FR": "Échec du chargement de la liste des fichiers",
     "ko-KR": "파일 목록을 로드하지 못했습니다.",
-    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/hooks/useAnalyzedDirectoryState.ts(21112-21124)"],
-    "$id": 8369
+    "$files": [
+      "src/renderer/components/file-explorer/AnalyzedDirectory/hooks/useAnalyzedDirectoryState.ts(21112-21124)"
+    ],
+    "$id": 8369,
+    "$reviewed": {
+      "ar-EG": "e861b665",
+      "de-DE": "38c5dc13",
+      "en-US": "a12f1492",
+      "es-ES": "393f4e78",
+      "fr-FR": "4aa1e7d7",
+      "ja-JP": "4f0d4c88",
+      "ko-KR": "8b5b2bdb",
+      "pt-PT": "20ca3159",
+      "ru-RU": "dbf2e2f0"
+    }
   }
 }

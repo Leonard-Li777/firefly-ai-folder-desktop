@@ -10,12 +10,23 @@
     "fr-FR": "Expiré",
     "ko-KR": "만료됨",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(4411-4418)"],
-    "$id": 10497
+    "$id": 10497,
+    "$reviewed": {
+      "ar-EG": "709d5f29",
+      "de-DE": "d16b8321",
+      "en-US": "a689a999",
+      "es-ES": "b5c3051b",
+      "fr-FR": "57dde607",
+      "ja-JP": "a5b7c11b",
+      "ko-KR": "a406de1f",
+      "pt-PT": "dac357d3",
+      "ru-RU": "0ad29d25"
+    }
   },
   "{years}年-{months}月-{days}日 {hours}:{minutes}:{seconds}": {
     "en-US": "{years}-{months}-{days} {hours}:{minutes}:{seconds}",
     "es-ES": "{years} año-{months} mes-{days} día {hours}:{minutes}:{seconds}",
-    "ar-EG": "`{years} سنة -{months} شهر -{days} يوم {hours}:{minutes}:{seconds}`",
+    "ar-EG": "{years} سنة -{months} شهر -{days} يوم {hours}:{minutes}:{seconds}",
     "pt-PT": "{years} de {months} de {days} {hours}:{minutes}:{seconds}",
     "ru-RU": "{years} г.{months} м.{days} д. {hours}:{minutes}:{seconds}",
     "ja-JP": "{years}年{months}月{days}日 {hours}時{minutes}分{seconds}秒",
@@ -23,7 +34,18 @@
     "fr-FR": "{years} ans-{months} mois-{days} jours {hours}:{minutes}:{seconds}",
     "ko-KR": "{years}년-{months}월-{days}일 {hours}:{minutes}:{seconds}",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(4864-4922)"],
-    "$id": 8195
+    "$id": 8195,
+    "$reviewed": {
+      "ar-EG": "ff3619ad",
+      "de-DE": "b7c78ec4",
+      "en-US": "86d812f8",
+      "es-ES": "13db4397",
+      "fr-FR": "5b73b8b0",
+      "ja-JP": "ca951df7",
+      "ko-KR": "81396d5e",
+      "pt-PT": "1c939f6e",
+      "ru-RU": "0431aebf"
+    }
   },
   "电脑识别码已复制": {
     "en-US": "Computer ID has been copied",
@@ -36,7 +58,18 @@
     "fr-FR": "L'ID de l'ordinateur a été copié",
     "ko-KR": "컴퓨터 ID가 복사되었습니다",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(6124-6136)"],
-    "$id": 31363
+    "$id": 31363,
+    "$reviewed": {
+      "ar-EG": "845cda37",
+      "de-DE": "fd7f3628",
+      "en-US": "aeb9a6a5",
+      "es-ES": "83fe0e00",
+      "fr-FR": "f35585e5",
+      "ja-JP": "ad9d177f",
+      "ko-KR": "a06baaa9",
+      "pt-PT": "100ea222",
+      "ru-RU": "3f97e947"
+    }
   },
   "请先输入授权码": {
     "en-US": "Please enter the authorization code first",
@@ -49,7 +82,18 @@
     "fr-FR": "Veuillez d'abord saisir le code d'autorisation",
     "ko-KR": "인증번호를 먼저 입력해주세요",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(6820-6831)"],
-    "$id": 31364
+    "$id": 31364,
+    "$reviewed": {
+      "ar-EG": "773455c4",
+      "de-DE": "8a27749e",
+      "en-US": "aeb0c5bd",
+      "es-ES": "2f216859",
+      "fr-FR": "e25900bc",
+      "ja-JP": "fcf07e5e",
+      "ko-KR": "01a0047c",
+      "pt-PT": "7f772e8e",
+      "ru-RU": "6a126d09"
+    }
   },
   "授权码长度不足，请确认是否复制完整": {
     "en-US": "The authorization code is not long enough, please confirm whether the copy is complete",
@@ -62,7 +106,18 @@
     "fr-FR": "Le code d'autorisation n'est pas assez long, veuillez confirmer si la copie est complète",
     "ko-KR": "인증 코드가 너무 길지 않습니다. 복사가 완료되었는지 확인하세요.",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(6918-6939)"],
-    "$id": 31365
+    "$id": 31365,
+    "$reviewed": {
+      "ar-EG": "885538db",
+      "de-DE": "b79fae6b",
+      "en-US": "0744637b",
+      "es-ES": "f07c2368",
+      "fr-FR": "4b3f258f",
+      "ja-JP": "935e42a5",
+      "ko-KR": "9211bfd3",
+      "pt-PT": "a49339d4",
+      "ru-RU": "b1500363"
+    }
   },
   "Pro 版授权激活成功！": {
     "en-US": "Pro version license activation successful!",
@@ -75,7 +130,18 @@
     "fr-FR": "Activation de la licence de la version Pro réussie !",
     "ko-KR": "Pro 버전 라이선스 활성화에 성공했습니다!",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(7474-7490)"],
-    "$id": 10499
+    "$id": 10499,
+    "$reviewed": {
+      "ar-EG": "b33643fd",
+      "de-DE": "67174851",
+      "en-US": "f99a5f76",
+      "es-ES": "579a4348",
+      "fr-FR": "11a89305",
+      "ja-JP": "0fbfdaf4",
+      "ko-KR": "b7df6d8e",
+      "pt-PT": "8bdf8e24",
+      "ru-RU": "2821c3a5"
+    }
   },
   "企业版授权激活成功！": {
     "en-US": "Enterprise version license activation successful!",
@@ -88,7 +154,18 @@
     "fr-FR": "Activation de la licence de la version Entreprise réussie !",
     "ko-KR": "Enterprise 버전 라이선스 활성화에 성공했습니다!",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(7494-7508)"],
-    "$id": 10500
+    "$id": 10500,
+    "$reviewed": {
+      "ar-EG": "f1a2986c",
+      "de-DE": "4ad69f1f",
+      "en-US": "46c40737",
+      "es-ES": "8e3024ec",
+      "fr-FR": "d0eb73ae",
+      "ja-JP": "a70fd234",
+      "ko-KR": "6586046c",
+      "pt-PT": "34bde480",
+      "ru-RU": "cea3ef1c"
+    }
   },
   "这个授权码不对，请确认复制完整后重试；如刚购买，请等几分钟再试": {
     "en-US": "This authorization code is incorrect, please confirm that the copy is complete and try again; if you have just purchased, please wait a few minutes and try again.",
@@ -104,7 +181,18 @@
       "src/renderer/components/license/EnterpriseLicenseForm.tsx(7655-7690)",
       "src/renderer/components/license/EnterpriseLicenseForm.tsx(7734-7769)"
     ],
-    "$id": 31366
+    "$id": 31366,
+    "$reviewed": {
+      "ar-EG": "ff8c8dd8",
+      "de-DE": "30af8ff9",
+      "en-US": "9ff98f47",
+      "es-ES": "82f50aef",
+      "fr-FR": "641bbd2e",
+      "ja-JP": "6338f06b",
+      "ko-KR": "d547e215",
+      "pt-PT": "61654706",
+      "ru-RU": "764d1527"
+    }
   },
   "欢迎使用 Pro 版": {
     "en-US": "Welcome to Pro version",
@@ -117,7 +205,18 @@
     "fr-FR": "Bienvenue dans la version Pro",
     "ko-KR": "Pro 버전에 오신 것을 환영합니다",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(8510-8524)"],
-    "$id": 10504
+    "$id": 10504,
+    "$reviewed": {
+      "ar-EG": "fc9056c8",
+      "de-DE": "10d58fcc",
+      "en-US": "f65f55df",
+      "es-ES": "2919731d",
+      "fr-FR": "58cf17ff",
+      "ja-JP": "69d840a3",
+      "ko-KR": "477ac37b",
+      "pt-PT": "f969c6b7",
+      "ru-RU": "7285daf6"
+    }
   },
   "欢迎使用企业版": {
     "en-US": "Welcome to Enterprise Edition",
@@ -130,7 +229,18 @@
     "fr-FR": "Bienvenue dans l'édition Entreprise",
     "ko-KR": "엔터프라이즈 에디션에 오신 것을 환영합니다",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(8528-8539)"],
-    "$id": 10505
+    "$id": 10505,
+    "$reviewed": {
+      "ar-EG": "b4c8ec05",
+      "de-DE": "438baf65",
+      "en-US": "994c88fa",
+      "es-ES": "37db59d2",
+      "fr-FR": "754293c7",
+      "ja-JP": "aee14cf2",
+      "ko-KR": "0d4aa8e5",
+      "pt-PT": "45a2b745",
+      "ru-RU": "42d2f7e1"
+    }
   },
   "授权验证成功，所有高级功能已解锁": {
     "en-US": "Authorization verification successful, all advanced features have been unlocked",
@@ -143,7 +253,18 @@
     "fr-FR": "Vérification de l'autorisation réussie, toutes les fonctionnalités avancées ont été déverrouillées",
     "ko-KR": "승인 확인에 성공했습니다. 모든 고급 기능이 잠금 해제되었습니다.",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(8637-8657)"],
-    "$id": 10506
+    "$id": 10506,
+    "$reviewed": {
+      "ar-EG": "a9b6b9bd",
+      "de-DE": "8959ec79",
+      "en-US": "ad108673",
+      "es-ES": "6b2420dc",
+      "fr-FR": "3f850fdf",
+      "ja-JP": "1695b1c7",
+      "ko-KR": "d73203a2",
+      "pt-PT": "f7aecd12",
+      "ru-RU": "57d88888"
+    }
   },
   "授权有效期至：{date}": {
     "en-US": "The authorization is valid until: {date}",
@@ -156,7 +277,18 @@
     "fr-FR": "L'autorisation est valable jusqu'au : {date}",
     "ko-KR": "승인은 다음 날짜까지 유효합니다: {date}",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(9213-9230)"],
-    "$id": 10507
+    "$id": 10507,
+    "$reviewed": {
+      "ar-EG": "bcbf43c6",
+      "de-DE": "b0aefd65",
+      "en-US": "d3b55138",
+      "es-ES": "7f0d645b",
+      "fr-FR": "b5501b2e",
+      "ja-JP": "46c27e19",
+      "ko-KR": "ea0557e0",
+      "pt-PT": "f8241f58",
+      "ru-RU": "88dfecd3"
+    }
   },
   "剩余时间：{time}": {
     "en-US": "Time left:{time}",
@@ -169,20 +301,42 @@
     "fr-FR": "Temps restant:{time}",
     "ko-KR": "남은 시간:{time}",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(9517-9532)"],
-    "$id": 10508
+    "$id": 10508,
+    "$reviewed": {
+      "ar-EG": "a130b278",
+      "de-DE": "9da7ea6d",
+      "en-US": "5a5e3305",
+      "es-ES": "6de479c0",
+      "fr-FR": "98d9651a",
+      "ja-JP": "46a14f75",
+      "ko-KR": "f6818ec6",
+      "pt-PT": "c5cdf5fe",
+      "ru-RU": "3a0da93a"
+    }
   },
   "返回": {
-    "en-US": "Return",
-    "es-ES": "Devolver",
-    "ar-EG": "يعود",
-    "pt-PT": "Retornar",
-    "ru-RU": "возвращаться",
+    "en-US": "Back",
+    "es-ES": "Volver",
+    "ar-EG": "رجوع",
+    "pt-PT": "Voltar",
+    "ru-RU": "Назад",
     "ja-JP": "戻る",
-    "de-DE": "Zurückkehren",
+    "de-DE": "Zurück",
     "fr-FR": "Retour",
-    "ko-KR": "반품",
+    "ko-KR": "뒤로",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(10238-10244)"],
-    "$id": 10527
+    "$id": 10527,
+    "$reviewed": {
+      "ar-EG": "328ddce5",
+      "de-DE": "40806243",
+      "en-US": "b52b36b7",
+      "es-ES": "84a715a7",
+      "fr-FR": "e5befb1f",
+      "ja-JP": "60a1005b",
+      "ko-KR": "8411beea",
+      "pt-PT": "6da1db5a",
+      "ru-RU": "f6dab074"
+    }
   },
   "企业离线授权": {
     "en-US": "Enterprise offline authorization",
@@ -195,7 +349,18 @@
     "fr-FR": "Autorisation hors ligne d'entreprise",
     "ko-KR": "기업 오프라인 승인",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(10508-10518)"],
-    "$id": 31367
+    "$id": 31367,
+    "$reviewed": {
+      "ar-EG": "e539b4c7",
+      "de-DE": "ad8057eb",
+      "en-US": "54a5860e",
+      "es-ES": "ef72be85",
+      "fr-FR": "53ef2aa3",
+      "ja-JP": "8b07ac0f",
+      "ko-KR": "30e17524",
+      "pt-PT": "bafcd503",
+      "ru-RU": "8fa77888"
+    }
   },
   "一次激活，没网也能永久正常用": {
     "en-US": "Once activated, it can be used normally even without internet connection",
@@ -208,20 +373,42 @@
     "fr-FR": "Une fois activé, il peut être utilisé normalement même sans connexion Internet",
     "ko-KR": "활성화되면 인터넷 연결 없이도 정상적으로 사용할 수 있습니다.",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(10704-10722)"],
-    "$id": 31368
+    "$id": 31368,
+    "$reviewed": {
+      "ar-EG": "a6195172",
+      "de-DE": "a0dcbe0f",
+      "en-US": "721ce141",
+      "es-ES": "31db8b60",
+      "fr-FR": "d070ebdb",
+      "ja-JP": "22d0a8d8",
+      "ko-KR": "3abd9869",
+      "pt-PT": "4a988a01",
+      "ru-RU": "30fb7321"
+    }
   },
   "国内服务": {
-    "en-US": "Domestic services",
-    "es-ES": "Servicios domesticos",
-    "ar-EG": "الخدمات المنزلية",
-    "pt-PT": "Serviços domésticos",
-    "ru-RU": "Бытовые услуги",
-    "ja-JP": "国内サービス",
-    "de-DE": "Inländische Dienstleistungen",
-    "fr-FR": "Services domestiques",
-    "ko-KR": "국내 서비스",
+    "en-US": "China Mainland Service",
+    "es-ES": "Servicio en China continental",
+    "ar-EG": "خدمة البر الرئيسي للصين",
+    "pt-PT": "Serviço na China Continental",
+    "ru-RU": "Сервис в материковом Китае",
+    "ja-JP": "中国本土サービス",
+    "de-DE": "Dienst (Festlandchina)",
+    "fr-FR": "Service Chine continentale",
+    "ko-KR": "중국 본토 서비스",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(10891-10899)"],
-    "$id": 31369
+    "$id": 31369,
+    "$reviewed": {
+      "ar-EG": "1f19cc2e",
+      "de-DE": "addfaaf4",
+      "en-US": "495cdecb",
+      "es-ES": "9fe32205",
+      "fr-FR": "20af9bbf",
+      "ja-JP": "d2b6a935",
+      "ko-KR": "15c0a406",
+      "pt-PT": "1cabba07",
+      "ru-RU": "53b1532f"
+    }
   },
   "Global Service": {
     "en-US": "Global Service",
@@ -234,7 +421,18 @@
     "fr-FR": "Global Service",
     "ko-KR": "Global Service",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(10903-10921)"],
-    "$id": 31370
+    "$id": 31370,
+    "$reviewed": {
+      "ar-EG": "8ee2b5a8",
+      "de-DE": "8ee2b5a8",
+      "en-US": "8ee2b5a8",
+      "es-ES": "8ee2b5a8",
+      "fr-FR": "8ee2b5a8",
+      "ja-JP": "8ee2b5a8",
+      "ko-KR": "8ee2b5a8",
+      "pt-PT": "8ee2b5a8",
+      "ru-RU": "8ee2b5a8"
+    }
   },
   "第一步：获取授权": {
     "en-US": "Step one: Obtain authorization",
@@ -247,7 +445,18 @@
     "fr-FR": "Première étape : obtenir l’autorisation",
     "ko-KR": "1단계: 승인 받기",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(11456-11468)"],
-    "$id": 31371
+    "$id": 31371,
+    "$reviewed": {
+      "ar-EG": "1e5873e4",
+      "de-DE": "e4ee89dc",
+      "en-US": "67f3201a",
+      "es-ES": "faabcd15",
+      "fr-FR": "7b1ea085",
+      "ja-JP": "0a27efbd",
+      "ko-KR": "b30da9ba",
+      "pt-PT": "29b870f8",
+      "ru-RU": "d0e424f5"
+    }
   },
   "已自动绑定本机": {
     "en-US": "Automatically bound to this machine",
@@ -260,7 +469,18 @@
     "fr-FR": "Automatiquement lié à cette machine",
     "ko-KR": "이 머신에 자동으로 바인딩됩니다.",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(11612-11623)"],
-    "$id": 31372
+    "$id": 31372,
+    "$reviewed": {
+      "ar-EG": "f4665dbf",
+      "de-DE": "146920ae",
+      "en-US": "6737d3da",
+      "es-ES": "e42396e7",
+      "fr-FR": "9462c6a0",
+      "ja-JP": "74232491",
+      "ko-KR": "a71342ca",
+      "pt-PT": "6f64db3e",
+      "ru-RU": "d883936b"
+    }
   },
   "正在准备设备信息...": {
     "en-US": "Preparing device information...",
@@ -273,7 +493,18 @@
     "fr-FR": "Préparation des informations sur l'appareil...",
     "ko-KR": "기기 정보 준비 중...",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(11747-11762)"],
-    "$id": 31373
+    "$id": 31373,
+    "$reviewed": {
+      "ar-EG": "d56a69c6",
+      "de-DE": "d4809662",
+      "en-US": "472dae8f",
+      "es-ES": "40014fae",
+      "fr-FR": "bc597e52",
+      "ja-JP": "7d77a04e",
+      "ko-KR": "32166d2f",
+      "pt-PT": "0c33c671",
+      "ru-RU": "b92ce0af"
+    }
   },
   "这台电脑的识别码": {
     "en-US": "This computer's identification code",
@@ -286,7 +517,18 @@
     "fr-FR": "Le code d'identification de cet ordinateur",
     "ko-KR": "이 컴퓨터의 식별 코드",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(12285-12297)"],
-    "$id": 31374
+    "$id": 31374,
+    "$reviewed": {
+      "ar-EG": "4d8d792d",
+      "de-DE": "ba21f189",
+      "en-US": "08aab68d",
+      "es-ES": "732705f1",
+      "fr-FR": "98cd673f",
+      "ja-JP": "50fa93d9",
+      "ko-KR": "6876cced",
+      "pt-PT": "01043d79",
+      "ru-RU": "b12554e6"
+    }
   },
   "重试": {
     "en-US": "Retry",
@@ -299,7 +541,18 @@
     "fr-FR": "Réessayer",
     "ko-KR": "재시도",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(12686-12692)"],
-    "$id": 31375
+    "$id": 31375,
+    "$reviewed": {
+      "ar-EG": "2e47b5f2",
+      "de-DE": "6a36d3b7",
+      "en-US": "9f5cd8a2",
+      "es-ES": "adec7b4f",
+      "fr-FR": "895d416b",
+      "ja-JP": "326dbaa2",
+      "ko-KR": "548fe005",
+      "pt-PT": "4536605b",
+      "ru-RU": "9e506acb"
+    }
   },
   "正在读取设备编号...": {
     "en-US": "Reading device number...",
@@ -312,7 +565,18 @@
     "fr-FR": "Lecture du numéro de l'appareil...",
     "ko-KR": "장치 번호를 읽는 중...",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(13035-13050)"],
-    "$id": 31376
+    "$id": 31376,
+    "$reviewed": {
+      "ar-EG": "d5ce8628",
+      "de-DE": "264dbbd0",
+      "en-US": "a9f14e85",
+      "es-ES": "69462d9f",
+      "fr-FR": "c607f0ba",
+      "ja-JP": "d8c2b041",
+      "ko-KR": "a0877498",
+      "pt-PT": "f6b1baea",
+      "ru-RU": "cdf3c214"
+    }
   },
   "暂时未能读取到设备编号": {
     "en-US": "The device number cannot be read temporarily.",
@@ -325,12 +589,23 @@
     "fr-FR": "Le numéro d'appareil ne peut pas être lu temporairement.",
     "ko-KR": "일시적으로 장치 번호를 읽을 수 없습니다.",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(13105-13120)"],
-    "$id": 31377
+    "$id": 31377,
+    "$reviewed": {
+      "ar-EG": "fcb93dea",
+      "de-DE": "32ee8eae",
+      "en-US": "9494b73f",
+      "es-ES": "c30f605c",
+      "fr-FR": "77e86b52",
+      "ja-JP": "b2089e47",
+      "ko-KR": "b97be86b",
+      "pt-PT": "857182b3",
+      "ru-RU": "e437fe96"
+    }
   },
   "复制": {
     "en-US": "Copy",
     "es-ES": "Copiar",
-    "ar-EG": "انسخ  ",
+    "ar-EG": "انسخ",
     "pt-PT": "Copiar",
     "ru-RU": "Копировать",
     "ja-JP": "コピー",
@@ -343,7 +618,18 @@
       "src/renderer/components/license/EnterpriseLicenseForm.tsx(15402-15408)",
       "src/renderer/components/license/EnterpriseLicenseForm.tsx(16501-16507)"
     ],
-    "$id": 10510
+    "$id": 10510,
+    "$reviewed": {
+      "ar-EG": "358b66b4",
+      "de-DE": "d37925ec",
+      "en-US": "af74f7c5",
+      "es-ES": "88541077",
+      "fr-FR": "cdd28e1a",
+      "ja-JP": "e94c2107",
+      "ko-KR": "a55b1ecb",
+      "pt-PT": "88541077",
+      "ru-RU": "4a05d861"
+    }
   },
   "前往官网查看价格": {
     "en-US": "Go to the official website to check the price",
@@ -356,7 +642,18 @@
     "fr-FR": "Allez sur le site officiel pour vérifier le prix",
     "ko-KR": "공식 홈페이지에 가서 가격을 확인해보세요",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(14083-14095)"],
-    "$id": 31378
+    "$id": 31378,
+    "$reviewed": {
+      "ar-EG": "35768874",
+      "de-DE": "78f1b72f",
+      "en-US": "47afbb61",
+      "es-ES": "76fc1611",
+      "fr-FR": "14c7b82c",
+      "ja-JP": "fef896ee",
+      "ko-KR": "5fdf4e37",
+      "pt-PT": "fd7c8b3a",
+      "ru-RU": "397ad975"
+    }
   },
   "View Pricing on Website": {
     "en-US": "View Pricing on Website",
@@ -369,7 +666,18 @@
     "fr-FR": "View Pricing on Website",
     "ko-KR": "View Pricing on Website",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(14099-14126)"],
-    "$id": 31379
+    "$id": 31379,
+    "$reviewed": {
+      "ar-EG": "e86ee766",
+      "de-DE": "e86ee766",
+      "en-US": "e86ee766",
+      "es-ES": "e86ee766",
+      "fr-FR": "e86ee766",
+      "ja-JP": "e86ee766",
+      "ko-KR": "e86ee766",
+      "pt-PT": "e86ee766",
+      "ru-RU": "e86ee766"
+    }
   },
   "客服微信：": {
     "en-US": "Customer service WeChat:",
@@ -382,7 +690,18 @@
     "fr-FR": "Service client WeChat :",
     "ko-KR": "고객 서비스 위챗:",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(14480-14489)"],
-    "$id": 31380
+    "$id": 31380,
+    "$reviewed": {
+      "ar-EG": "ac2dfff5",
+      "de-DE": "1fd9fc20",
+      "en-US": "c92e7a9d",
+      "es-ES": "29cd80bd",
+      "fr-FR": "52ca7569",
+      "ja-JP": "82486afd",
+      "ko-KR": "1e5be04a",
+      "pt-PT": "a19923c9",
+      "ru-RU": "f1926f14"
+    }
   },
   "微信号已复制": {
     "en-US": "WeChat ID has been copied",
@@ -395,7 +714,18 @@
     "fr-FR": "L'identifiant WeChat a été copié",
     "ko-KR": "위챗 아이디가 복사되었습니다",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(14690-14700)"],
-    "$id": 31381
+    "$id": 31381,
+    "$reviewed": {
+      "ar-EG": "a8c21ddb",
+      "de-DE": "4e29cdab",
+      "en-US": "2997aa6f",
+      "es-ES": "747786af",
+      "fr-FR": "7959f7c7",
+      "ja-JP": "192cf592",
+      "ko-KR": "2bafb6ad",
+      "pt-PT": "b5bc9f11",
+      "ru-RU": "58189be1"
+    }
   },
   "客服邮箱：": {
     "en-US": "Customer service email:",
@@ -408,7 +738,18 @@
     "fr-FR": "E-mail du service client :",
     "ko-KR": "고객 서비스 이메일:",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(15044-15053)"],
-    "$id": 31382
+    "$id": 31382,
+    "$reviewed": {
+      "ar-EG": "409e8220",
+      "de-DE": "38c8c358",
+      "en-US": "512b26e9",
+      "es-ES": "56d1ccbc",
+      "fr-FR": "38b6969c",
+      "ja-JP": "39bf2aed",
+      "ko-KR": "a2f7db54",
+      "pt-PT": "9d6ba159",
+      "ru-RU": "e41f996a"
+    }
   },
   "邮箱已复制": {
     "en-US": "Email has been copied",
@@ -424,7 +765,18 @@
       "src/renderer/components/license/EnterpriseLicenseForm.tsx(15244-15253)",
       "src/renderer/components/license/EnterpriseLicenseForm.tsx(16337-16346)"
     ],
-    "$id": 31383
+    "$id": 31383,
+    "$reviewed": {
+      "ar-EG": "88b21d54",
+      "de-DE": "aa256616",
+      "en-US": "02aa6a79",
+      "es-ES": "14242cfb",
+      "fr-FR": "2f5cbe32",
+      "ja-JP": "65079754",
+      "ko-KR": "6198420a",
+      "pt-PT": "cedb60a0",
+      "ru-RU": "075d729d"
+    }
   },
   "Official Email:": {
     "en-US": "Official Email:",
@@ -437,7 +789,18 @@
     "fr-FR": "Official Email:",
     "ko-KR": "Official Email:",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(15656-15675)"],
-    "$id": 31384
+    "$id": 31384,
+    "$reviewed": {
+      "ar-EG": "4547d4d6",
+      "de-DE": "4547d4d6",
+      "en-US": "4547d4d6",
+      "es-ES": "4547d4d6",
+      "fr-FR": "4547d4d6",
+      "ja-JP": "4547d4d6",
+      "ko-KR": "4547d4d6",
+      "pt-PT": "4547d4d6",
+      "ru-RU": "4547d4d6"
+    }
   },
   "Send": {
     "en-US": "Send",
@@ -450,7 +813,18 @@
     "fr-FR": "Send",
     "ko-KR": "Send",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(16125-16133)"],
-    "$id": 31385
+    "$id": 31385,
+    "$reviewed": {
+      "ar-EG": "9bc2575c",
+      "de-DE": "9bc2575c",
+      "en-US": "9bc2575c",
+      "es-ES": "9bc2575c",
+      "fr-FR": "9bc2575c",
+      "ja-JP": "9bc2575c",
+      "ko-KR": "9bc2575c",
+      "pt-PT": "9bc2575c",
+      "ru-RU": "9bc2575c"
+    }
   },
   "Telegram:": {
     "en-US": "Telegram:",
@@ -463,7 +837,18 @@
     "fr-FR": "Telegram:",
     "ko-KR": "Telegram:",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(16725-16738)"],
-    "$id": 31386
+    "$id": 31386,
+    "$reviewed": {
+      "ar-EG": "06568067",
+      "de-DE": "06568067",
+      "en-US": "06568067",
+      "es-ES": "06568067",
+      "fr-FR": "06568067",
+      "ja-JP": "06568067",
+      "ko-KR": "06568067",
+      "pt-PT": "06568067",
+      "ru-RU": "06568067"
+    }
   },
   "Join": {
     "en-US": "Join",
@@ -476,7 +861,18 @@
     "fr-FR": "Join",
     "ko-KR": "Join",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(17046-17054)"],
-    "$id": 31387
+    "$id": 31387,
+    "$reviewed": {
+      "ar-EG": "e0d73143",
+      "de-DE": "e0d73143",
+      "en-US": "e0d73143",
+      "es-ES": "e0d73143",
+      "fr-FR": "e0d73143",
+      "ja-JP": "e0d73143",
+      "ko-KR": "e0d73143",
+      "pt-PT": "e0d73143",
+      "ru-RU": "e0d73143"
+    }
   },
   "扫码购买": {
     "en-US": "Scan the QR code to buy",
@@ -489,7 +885,18 @@
     "fr-FR": "Scannez le code QR pour acheter",
     "ko-KR": "구매하려면 QR 코드를 스캔하세요.",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(18027-18035)"],
-    "$id": 31388
+    "$id": 31388,
+    "$reviewed": {
+      "ar-EG": "71ac15cb",
+      "de-DE": "0fb2b975",
+      "en-US": "cfee4570",
+      "es-ES": "20674999",
+      "fr-FR": "720cca9d",
+      "ja-JP": "8d405dc4",
+      "ko-KR": "ac0c62b1",
+      "pt-PT": "1210695d",
+      "ru-RU": "f5150404"
+    }
   },
   "加微信": {
     "en-US": "Add WeChat",
@@ -502,7 +909,18 @@
     "fr-FR": "Ajouter WeChat",
     "ko-KR": "위챗 추가",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(18539-18546)"],
-    "$id": 31389
+    "$id": 31389,
+    "$reviewed": {
+      "ar-EG": "a9fd8117",
+      "de-DE": "b5f23aed",
+      "en-US": "4baf77f2",
+      "es-ES": "6e4334a0",
+      "fr-FR": "20a0ae01",
+      "ja-JP": "8c57df55",
+      "ko-KR": "83133acd",
+      "pt-PT": "0f799b59",
+      "ru-RU": "a3ba788f"
+    }
   },
   "Scan to purchase online": {
     "en-US": "Scan to purchase online",
@@ -515,7 +933,18 @@
     "fr-FR": "Scan to purchase online",
     "ko-KR": "Scan to purchase online",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(18704-18731)"],
-    "$id": 31390
+    "$id": 31390,
+    "$reviewed": {
+      "ar-EG": "ec16c6e2",
+      "de-DE": "ec16c6e2",
+      "en-US": "ec16c6e2",
+      "es-ES": "ec16c6e2",
+      "fr-FR": "ec16c6e2",
+      "ja-JP": "ec16c6e2",
+      "ko-KR": "ec16c6e2",
+      "pt-PT": "ec16c6e2",
+      "ru-RU": "ec16c6e2"
+    }
   },
   "客服微信二维码": {
     "en-US": "Customer service WeChat QR code",
@@ -528,7 +957,18 @@
     "fr-FR": "Code QR WeChat du service client",
     "ko-KR": "고객 서비스 WeChat QR 코드",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(19189-19200)"],
-    "$id": 31391
+    "$id": 31391,
+    "$reviewed": {
+      "ar-EG": "02ad195e",
+      "de-DE": "d31be308",
+      "en-US": "d1db783d",
+      "es-ES": "30833fb2",
+      "fr-FR": "155284d4",
+      "ja-JP": "994cff5f",
+      "ko-KR": "1641fc5a",
+      "pt-PT": "68d0c70a",
+      "ru-RU": "28421a75"
+    }
   },
   "添加客服微信号：": {
     "en-US": "Add customer service WeChat ID:",
@@ -541,7 +981,18 @@
     "fr-FR": "Ajouter l'identifiant WeChat du service client :",
     "ko-KR": "고객 서비스 WeChat ID 추가:",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(19719-19731)"],
-    "$id": 31392
+    "$id": 31392,
+    "$reviewed": {
+      "ar-EG": "d62fafd7",
+      "de-DE": "e835d5a1",
+      "en-US": "efbcfa8e",
+      "es-ES": "42293736",
+      "fr-FR": "f54f6df5",
+      "ja-JP": "16aaf8b7",
+      "ko-KR": "66a47a45",
+      "pt-PT": "f5571900",
+      "ru-RU": "38de9f0e"
+    }
   },
   "生成中...": {
     "en-US": "Generating...",
@@ -554,7 +1005,18 @@
     "fr-FR": "Générateur...",
     "ko-KR": "생성 중...",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(20365-20375)"],
-    "$id": 31393
+    "$id": 31393,
+    "$reviewed": {
+      "ar-EG": "112323c7",
+      "de-DE": "df5fe450",
+      "en-US": "81362292",
+      "es-ES": "2c271068",
+      "fr-FR": "5e6cff54",
+      "ja-JP": "26eab253",
+      "ko-KR": "56bc49b0",
+      "pt-PT": "d62f2c64",
+      "ru-RU": "83c467ce"
+    }
   },
   "购买二维码": {
     "en-US": "Purchase QR code",
@@ -567,7 +1029,18 @@
     "fr-FR": "Acheter le code QR",
     "ko-KR": "QR코드 구매",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(20524-20533)"],
-    "$id": 31394
+    "$id": 31394,
+    "$reviewed": {
+      "ar-EG": "a0bc385a",
+      "de-DE": "848aaa7b",
+      "en-US": "dfc26cda",
+      "es-ES": "ceece388",
+      "fr-FR": "39ba4ee2",
+      "ja-JP": "da626170",
+      "ko-KR": "cba7a214",
+      "pt-PT": "ceece388",
+      "ru-RU": "96e64760"
+    }
   },
   "准备中...": {
     "en-US": "Preparing...",
@@ -580,7 +1053,18 @@
     "fr-FR": "En préparation...",
     "ko-KR": "준비 중...",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(20973-20983)"],
-    "$id": 31395
+    "$id": 31395,
+    "$reviewed": {
+      "ar-EG": "603fa255",
+      "de-DE": "37ae0a46",
+      "en-US": "f440b52b",
+      "es-ES": "840c93e5",
+      "fr-FR": "24e1b81b",
+      "ja-JP": "f744b83e",
+      "ko-KR": "0b301378",
+      "pt-PT": "7a878d34",
+      "ru-RU": "3601226a"
+    }
   },
   "扫码添加客服微信": {
     "en-US": "Scan the QR code to add customer service WeChat",
@@ -593,7 +1077,18 @@
     "fr-FR": "Scannez le code QR pour ajouter le service client WeChat",
     "ko-KR": "고객 서비스 WeChat을 추가하려면 QR 코드를 스캔하세요.",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(21207-21219)"],
-    "$id": 31396
+    "$id": 31396,
+    "$reviewed": {
+      "ar-EG": "6f4b8db4",
+      "de-DE": "186beaf8",
+      "en-US": "561724da",
+      "es-ES": "7f4f63ba",
+      "fr-FR": "91c75416",
+      "ja-JP": "b95b22d9",
+      "ko-KR": "84dd7990",
+      "pt-PT": "fc7ed6d9",
+      "ru-RU": "54c4d331"
+    }
   },
   "手机扫一扫，直接开通": {
     "en-US": "Scan it with your mobile phone and activate it directly",
@@ -606,7 +1101,18 @@
     "fr-FR": "Scannez-le avec votre téléphone portable et activez-le directement",
     "ko-KR": "휴대폰으로 스캔하여 직접 활성화하세요",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(21239-21253)"],
-    "$id": 31397
+    "$id": 31397,
+    "$reviewed": {
+      "ar-EG": "735279d6",
+      "de-DE": "8357bf1c",
+      "en-US": "1ba4744a",
+      "es-ES": "c134120e",
+      "fr-FR": "2777b29b",
+      "ja-JP": "06a9d81a",
+      "ko-KR": "5ee7e329",
+      "pt-PT": "a4a1da09",
+      "ru-RU": "9b3662e9"
+    }
   },
   "第二步：粘贴授权码": {
     "en-US": "Step 2: Paste the authorization code",
@@ -619,7 +1125,18 @@
     "fr-FR": "Étape 2 : Collez le code d'autorisation",
     "ko-KR": "2단계: 인증 코드 붙여넣기",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(21785-21798)"],
-    "$id": 31398
+    "$id": 31398,
+    "$reviewed": {
+      "ar-EG": "6ade661c",
+      "de-DE": "df443c58",
+      "en-US": "b381d179",
+      "es-ES": "e674d074",
+      "fr-FR": "4bb9cfbc",
+      "ja-JP": "c57abbc0",
+      "ko-KR": "537958bd",
+      "pt-PT": "00920d92",
+      "ru-RU": "3f8c894b"
+    }
   },
   "收到授权码后，直接粘贴在这里...": {
     "en-US": "After receiving the authorization code, paste it directly here...",
@@ -632,7 +1149,18 @@
     "fr-FR": "Après avoir reçu le code d'autorisation, collez-le directement ici...",
     "ko-KR": "인증코드를 받은 후 여기에 직접 붙여넣으세요...",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(21941-21962)"],
-    "$id": 31399
+    "$id": 31399,
+    "$reviewed": {
+      "ar-EG": "f9aa5520",
+      "de-DE": "06c1a709",
+      "en-US": "83d03c03",
+      "es-ES": "9c99d1b4",
+      "fr-FR": "fbbd3a8f",
+      "ja-JP": "f9fbfe4d",
+      "ko-KR": "853991d2",
+      "pt-PT": "b14551a2",
+      "ru-RU": "3df142ba"
+    }
   },
   "激活使用": {
     "en-US": "Activate",
@@ -645,7 +1173,18 @@
     "fr-FR": "Activer",
     "ko-KR": "활성화",
     "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(22937-22945)"],
-    "$id": 31400
+    "$id": 31400,
+    "$reviewed": {
+      "ar-EG": "ce57feae",
+      "de-DE": "3cc79324",
+      "en-US": "92ef0832",
+      "es-ES": "87c84fec",
+      "fr-FR": "b96fa78d",
+      "ja-JP": "15e3cee2",
+      "ko-KR": "bbf831ad",
+      "pt-PT": "dbb3d05d",
+      "ru-RU": "4aff3a3d"
+    }
   },
   "授权验证失败": {
     "en-US": "Authorization verification failed",
@@ -661,7 +1200,18 @@
       "src/renderer/components/license/EnterpriseLicenseForm.tsx(23207-23217)",
       "src/renderer/components/license/LicenseGateway.tsx(4254-4264)"
     ],
-    "$id": 10518
+    "$id": 10518,
+    "$reviewed": {
+      "ar-EG": "65617fb4",
+      "de-DE": "5e264b2e",
+      "en-US": "9aa6da92",
+      "es-ES": "1ea1a3d4",
+      "fr-FR": "541ee391",
+      "ja-JP": "43730ade",
+      "ko-KR": "e92b9871",
+      "pt-PT": "f7409d40",
+      "ru-RU": "f9b59598"
+    }
   },
   "在线验证成功！": {
     "en-US": "Online verification successful!",
@@ -674,7 +1224,18 @@
     "fr-FR": "Vérification en ligne réussie !",
     "ko-KR": "온라인 인증에 성공했습니다!",
     "$files": ["src/renderer/components/license/LicenseGateway.tsx(2603-2614)"],
-    "$id": 10519
+    "$id": 10519,
+    "$reviewed": {
+      "ar-EG": "7d7a7c89",
+      "de-DE": "6bddbf95",
+      "en-US": "0f4eab19",
+      "es-ES": "740e7fb9",
+      "fr-FR": "2043dbdf",
+      "ja-JP": "d949a0b4",
+      "ko-KR": "07095b32",
+      "pt-PT": "ac05458d",
+      "ru-RU": "d6a5b515"
+    }
   },
   "网络连接失败，请检查设置": {
     "en-US": "Network connection failed, please check settings",
@@ -687,7 +1248,18 @@
     "fr-FR": "La connexion réseau a échoué, veuillez vérifier les paramètres",
     "ko-KR": "네트워크 연결에 실패했습니다. 설정을 확인하세요.",
     "$files": ["src/renderer/components/license/LicenseGateway.tsx(2687-2703)"],
-    "$id": 10520
+    "$id": 10520,
+    "$reviewed": {
+      "ar-EG": "48d5fedf",
+      "de-DE": "31574fb6",
+      "en-US": "6cc35091",
+      "es-ES": "2707a0dd",
+      "fr-FR": "3dcda2b3",
+      "ja-JP": "3789c290",
+      "ko-KR": "ac611f05",
+      "pt-PT": "752d58f3",
+      "ru-RU": "a34502cf"
+    }
   },
   "在线验证过程中发生错误": {
     "en-US": "An error occurred during online verification",
@@ -700,7 +1272,18 @@
     "fr-FR": "Une erreur s'est produite lors de la vérification en ligne",
     "ko-KR": "온라인 인증 중 오류가 발생했습니다.",
     "$files": ["src/renderer/components/license/LicenseGateway.tsx(2747-2762)"],
-    "$id": 10521
+    "$id": 10521,
+    "$reviewed": {
+      "ar-EG": "d79d72f0",
+      "de-DE": "8a82269b",
+      "en-US": "7106bdfc",
+      "es-ES": "ed931c85",
+      "fr-FR": "5bfb1539",
+      "ja-JP": "0dfa0751",
+      "ko-KR": "1f96c10b",
+      "pt-PT": "e49b2842",
+      "ru-RU": "a7e95126"
+    }
   },
   "软件授权验证": {
     "en-US": "Software authorization verification",
@@ -713,7 +1296,18 @@
     "fr-FR": "Vérification de l'autorisation du logiciel",
     "ko-KR": "소프트웨어 인증 확인",
     "$files": ["src/renderer/components/license/LicenseGateway.tsx(3588-3598)"],
-    "$id": 10522
+    "$id": 10522,
+    "$reviewed": {
+      "ar-EG": "18e78959",
+      "de-DE": "ee50419e",
+      "en-US": "67a2ddbf",
+      "es-ES": "cdba9ec9",
+      "fr-FR": "0a6c3ba3",
+      "ja-JP": "eb7a524c",
+      "ko-KR": "30872ae3",
+      "pt-PT": "342f3372",
+      "ru-RU": "d7d6cdc5"
+    }
   },
   "检测到系统时间异常，请校准时间后再运行。": {
     "en-US": "System time abnormality detected, please calibrate the time before running.",
@@ -726,7 +1320,18 @@
     "fr-FR": "Anomalie de l'heure du système détectée, veuillez calibrer l'heure avant de l'exécuter.",
     "ko-KR": "시스템 시간 이상이 감지되었습니다. 실행하기 전에 시간을 보정하십시오.",
     "$files": ["src/renderer/components/license/LicenseGateway.tsx(3734-3758)"],
-    "$id": 10523
+    "$id": 10523,
+    "$reviewed": {
+      "ar-EG": "4b7fb78e",
+      "de-DE": "98bb2109",
+      "en-US": "2648fc33",
+      "es-ES": "c87c9e9b",
+      "fr-FR": "086d850b",
+      "ja-JP": "f2184e48",
+      "ko-KR": "2ab81949",
+      "pt-PT": "8c208997",
+      "ru-RU": "a50107c4"
+    }
   },
   "当前处于离线环境，个人版最长允许离线使用 3 天，请联网刷新授权；企业版可输入离线授权码使用。": {
     "en-US": "It is currently in an offline environment. The personal version can be used offline for up to 3 days. Please go online to refresh the authorization; the enterprise version can be used by entering an offline authorization code.",
@@ -739,7 +1344,18 @@
     "fr-FR": "Il est actuellement dans un environnement hors ligne. La version personnelle peut être utilisée hors ligne pendant 3 jours maximum. Veuillez vous rendre en ligne pour actualiser l'autorisation ; la version entreprise peut être utilisée en saisissant un code d'autorisation hors ligne.",
     "ko-KR": "현재 오프라인 환경입니다. 개인 버전은 최대 3일 동안 오프라인으로 사용할 수 있습니다. 승인을 새로 고치려면 온라인으로 접속하세요. 기업용 버전은 오프라인 인증코드를 입력하여 사용할 수 있습니다.",
     "$files": ["src/renderer/components/license/LicenseGateway.tsx(3836-3887)"],
-    "$id": 31641
+    "$id": 31641,
+    "$reviewed": {
+      "ar-EG": "48a708e8",
+      "de-DE": "06907eee",
+      "en-US": "68045147",
+      "es-ES": "4aab1cc6",
+      "fr-FR": "f4e989c4",
+      "ja-JP": "3f26c432",
+      "ko-KR": "fcd68766",
+      "pt-PT": "7a381d95",
+      "ru-RU": "914fbc62"
+    }
   },
   "个人，我已打开网络": {
     "en-US": "Personally, I have turned on the Internet",
@@ -752,7 +1368,18 @@
     "fr-FR": "Personnellement, j'ai activé Internet",
     "ko-KR": "개인적으로 인터넷을 켰는데",
     "$files": ["src/renderer/components/license/LicenseGateway.tsx(4876-4889)"],
-    "$id": 10525
+    "$id": 10525,
+    "$reviewed": {
+      "ar-EG": "9a08a96e",
+      "de-DE": "0de3aaf1",
+      "en-US": "213303eb",
+      "es-ES": "b1555417",
+      "fr-FR": "da7172d6",
+      "ja-JP": "9ee572ee",
+      "ko-KR": "d1521868",
+      "pt-PT": "127351cc",
+      "ru-RU": "9f95a2a8"
+    }
   },
   "企业，离线授权使用": {
     "en-US": "Enterprise, offline authorized use",
@@ -765,7 +1392,18 @@
     "fr-FR": "Entreprise, utilisation autorisée hors ligne",
     "ko-KR": "기업, 오프라인 승인 사용",
     "$files": ["src/renderer/components/license/LicenseGateway.tsx(5343-5356)"],
-    "$id": 10526
+    "$id": 10526,
+    "$reviewed": {
+      "ar-EG": "f5a221c2",
+      "de-DE": "7eafd8d8",
+      "en-US": "76f587ca",
+      "es-ES": "78ac2e80",
+      "fr-FR": "85c8b397",
+      "ja-JP": "77bc790f",
+      "ko-KR": "f32942b8",
+      "pt-PT": "d450b3b1",
+      "ru-RU": "8fc6cb29"
+    }
   },
   "本软件受版权保护，合法授权后方可解锁。": {
     "en-US": "This software is protected by copyright and can only be unlocked after legal authorization.",
@@ -778,6 +1416,17 @@
     "fr-FR": "Ce logiciel est protégé par le droit d'auteur et doit être débloqué après obtention d'une autorisation légale.",
     "ko-KR": "이 소프트웨어는 저작권의 보호를 받으며, 합법적인 권한 부여 후에만 잠금이 해제됩니다.",
     "$files": ["src/renderer/components/license/LicenseGateway.tsx(6048-6071)"],
-    "$id": 10528
+    "$id": 10528,
+    "$reviewed": {
+      "ar-EG": "564f71c1",
+      "de-DE": "0f94bdbc",
+      "en-US": "9fbe366a",
+      "es-ES": "6bb3947f",
+      "fr-FR": "fb87c4f7",
+      "ja-JP": "07d8f95b",
+      "ko-KR": "54bf249a",
+      "pt-PT": "b2968d6e",
+      "ru-RU": "587dd37f"
+    }
   }
 }

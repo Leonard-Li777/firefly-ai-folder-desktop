@@ -2,7 +2,7 @@
   "欢迎使用 - 初始设置": {
     "en-US": "Welcome - Initial Setup",
     "es-ES": "Bienvenido - Configuración inicial",
-    "ar-EG": "مرحبًا بك في الاستخدام - الإعداد الأولي  ",
+    "ar-EG": "مرحبًا بك في الاستخدام - الإعداد الأولي",
     "pt-PT": "Bem-vindo - Configuração inicial",
     "ru-RU": "Добро пожаловать – начальная настройка",
     "ja-JP": "ようこそ - 初期設定",
@@ -10,7 +10,18 @@
     "fr-FR": "Bienvenue - Configuration initiale",
     "ko-KR": "어서오세요 - 초기 설정",
     "$files": ["src/renderer/components/welcome/WelcomeStep1.tsx(1943-1958)"],
-    "$id": 4599
+    "$id": 4599,
+    "$reviewed": {
+      "ar-EG": "e3411c36",
+      "de-DE": "97af1bb2",
+      "en-US": "f1d36396",
+      "es-ES": "78b1b935",
+      "fr-FR": "2ca760e6",
+      "ja-JP": "731062c3",
+      "ko-KR": "6285ce1d",
+      "pt-PT": "7f6d0a1c",
+      "ru-RU": "4ced8e7b"
+    }
   },
   "请选择您偏好的语言以继续": {
     "en-US": "Please select your preferred language to continue",
@@ -23,25 +34,47 @@
     "fr-FR": "Veuillez sélectionner la langue de votre choix pour continuer",
     "ko-KR": "계속 진행하기 위해 사용자 선호 언어를 선택하십시오.",
     "$files": ["src/renderer/components/welcome/WelcomeStep1.tsx(1977-1993)"],
-    "$id": 4600
+    "$id": 4600,
+    "$reviewed": {
+      "ar-EG": "1d370c48",
+      "de-DE": "5f24345b",
+      "en-US": "99099940",
+      "es-ES": "d17f3092",
+      "fr-FR": "4b882f60",
+      "ja-JP": "b0a967fc",
+      "ko-KR": "7b40eab2",
+      "pt-PT": "d55dfa74",
+      "ru-RU": "9f266e34"
+    }
   },
   "继续": {
     "en-US": "Continue",
-    "es-ES": "Continuar\r",
+    "es-ES": "Continuar",
     "ar-EG": "متابعة",
-    "pt-PT": "Continuar\r",
-    "ru-RU": "Продолжить\r",
+    "pt-PT": "Continuar",
+    "ru-RU": "Продолжить",
     "ja-JP": "続行",
-    "de-DE": "Weiter\r",
-    "fr-FR": "Continuer\r",
+    "de-DE": "Weiter",
+    "fr-FR": "Continuer",
     "ko-KR": "계속",
     "$files": ["src/renderer/components/welcome/WelcomeStep1.tsx(2288-2294)"],
-    "$id": 4583
+    "$id": 4583,
+    "$reviewed": {
+      "ar-EG": "b1f6bc26",
+      "de-DE": "aeff967b",
+      "en-US": "2e026239",
+      "es-ES": "b8cb6f8b",
+      "fr-FR": "129ffff9",
+      "ja-JP": "b0463689",
+      "ko-KR": "995224fb",
+      "pt-PT": "b8cb6f8b",
+      "ru-RU": "3f75368a"
+    }
   },
   "语言选择": {
     "en-US": "Language Selection",
     "es-ES": "Selección de idioma",
-    "ar-EG": "اختيار اللغة  ",
+    "ar-EG": "اختيار اللغة",
     "pt-PT": "Escolha de idioma",
     "ru-RU": "Выбор языка",
     "ja-JP": "言語選択",
@@ -49,7 +82,18 @@
     "fr-FR": "Sélection de la langue",
     "ko-KR": "언어 선택",
     "$files": ["src/renderer/components/welcome/WelcomeStep1.tsx(2739-2747)"],
-    "$id": 4595
+    "$id": 4595,
+    "$reviewed": {
+      "ar-EG": "dea32dc1",
+      "de-DE": "c99d6871",
+      "en-US": "6fc35daf",
+      "es-ES": "fa9049b1",
+      "fr-FR": "56e3187b",
+      "ja-JP": "20fb7c8d",
+      "ko-KR": "21295cab",
+      "pt-PT": "dda69b43",
+      "ru-RU": "f4d7fe39"
+    }
   },
   "预计占用空间:": {
     "en-US": "Estimated space occupied:",
@@ -62,7 +106,18 @@
     "fr-FR": "Espace occupé estimé :",
     "ko-KR": "예상 점유 공간:",
     "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(3595-3606)"],
-    "$id": 31618
+    "$id": 31618,
+    "$reviewed": {
+      "ar-EG": "0c952ff6",
+      "de-DE": "3eaf85d8",
+      "en-US": "3ecd9569",
+      "es-ES": "edef82aa",
+      "fr-FR": "5f178833",
+      "ja-JP": "9ef942f5",
+      "ko-KR": "89cffc02",
+      "pt-PT": "4d57739d",
+      "ru-RU": "89218678"
+    }
   },
   "先挑插件，稍后决定安装方式 · 现在还不会下载文件": {
     "en-US": "Pick the plugin first, decide how to install it later · The file won’t be downloaded yet",
@@ -75,7 +130,18 @@
     "fr-FR": "Choisissez d'abord le plugin, décidez comment l'installer plus tard · Le fichier ne sera pas encore téléchargé",
     "ko-KR": "플러그인을 먼저 선택하고 설치 방법은 나중에 결정하세요. · 파일이 아직 다운로드되지 않습니다.",
     "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(3889-3918)"],
-    "$id": 31787
+    "$id": 31787,
+    "$reviewed": {
+      "ar-EG": "2725e9bf",
+      "de-DE": "ed235fcb",
+      "en-US": "d8af4ed6",
+      "es-ES": "aa38a3a9",
+      "fr-FR": "194c2d9a",
+      "ja-JP": "06ce71a6",
+      "ko-KR": "3e3918d2",
+      "pt-PT": "9654d1e4",
+      "ru-RU": "11d84c5b"
+    }
   },
   "返回": {
     "en-US": "Return",
@@ -86,14 +152,25 @@
     "ja-JP": "戻る",
     "de-DE": "Zurückkehren",
     "fr-FR": "Retour",
-    "ko-KR": "반품",
+    "ko-KR": "뒤로",
     "$files": [
       "src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(4281-4287)",
       "src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(4516-4522)",
       "src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(2413-2419)",
       "src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(15338-15344)"
     ],
-    "$id": 28471
+    "$id": 28471,
+    "$reviewed": {
+      "ar-EG": "89b36c09",
+      "de-DE": "d5ad7114",
+      "en-US": "24f096b2",
+      "es-ES": "fda85136",
+      "fr-FR": "e5befb1f",
+      "ja-JP": "60a1005b",
+      "ko-KR": "8411beea",
+      "pt-PT": "e08d9c4e",
+      "ru-RU": "89b82dff"
+    }
   },
   "下一步": {
     "en-US": "Next step",
@@ -110,7 +187,18 @@
       "src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(4792-4799)",
       "src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(2666-2673)"
     ],
-    "$id": 31723
+    "$id": 31723,
+    "$reviewed": {
+      "ar-EG": "2d1e6c58",
+      "de-DE": "eeba8e5b",
+      "en-US": "5500eef9",
+      "es-ES": "fec96c97",
+      "fr-FR": "992dbd53",
+      "ja-JP": "a676f3c1",
+      "ko-KR": "cd6f9480",
+      "pt-PT": "12219b82",
+      "ru-RU": "3164c0ab"
+    }
   },
   "AI 引擎与智能能力装配": {
     "en-US": "AI engine and intelligent capability assembly",
@@ -123,7 +211,18 @@
     "fr-FR": "Moteur IA et assemblage de capacités intelligentes",
     "ko-KR": "AI 엔진 및 지능형 기능 조립",
     "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(4793-4809)"],
-    "$id": 31788
+    "$id": 31788,
+    "$reviewed": {
+      "ar-EG": "01b9983a",
+      "de-DE": "2a8d5215",
+      "en-US": "c1fdec8b",
+      "es-ES": "7e9a9be3",
+      "fr-FR": "73c75d69",
+      "ja-JP": "eb3455c4",
+      "ko-KR": "672fee2c",
+      "pt-PT": "cb4af983",
+      "ru-RU": "d4a27eb5"
+    }
   },
   "已检测您的电脑硬件，为您推荐最流畅的搜索大脑与实用整理技能": {
     "en-US": "Your computer hardware has been tested and the smoothest search brain and practical organization skills are recommended for you.",
@@ -136,7 +235,18 @@
     "fr-FR": "Votre matériel informatique a été testé et les compétences de recherche les plus fluides et d'organisation pratique vous sont recommandées.",
     "ko-KR": "귀하의 컴퓨터 하드웨어는 테스트되었으며 가장 원활한 검색 두뇌와 실용적인 구성 기술이 귀하에게 권장됩니다.",
     "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(4829-4862)"],
-    "$id": 31789
+    "$id": 31789,
+    "$reviewed": {
+      "ar-EG": "31dcde1c",
+      "de-DE": "43617e01",
+      "en-US": "c6227a5a",
+      "es-ES": "9865e13d",
+      "fr-FR": "559abd77",
+      "ja-JP": "1b37f5c4",
+      "ko-KR": "31a426e7",
+      "pt-PT": "54400f6f",
+      "ru-RU": "5be355a9"
+    }
   },
   "电脑内存 (RAM)": {
     "en-US": "Computer memory (RAM)",
@@ -149,7 +259,18 @@
     "fr-FR": "Mémoire de l'ordinateur (RAM)",
     "ko-KR": "컴퓨터 메모리(RAM)",
     "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(5472-5486)"],
-    "$id": 31517
+    "$id": 31517,
+    "$reviewed": {
+      "ar-EG": "fccb43aa",
+      "de-DE": "e634994f",
+      "en-US": "c255251f",
+      "es-ES": "c0e5bf51",
+      "fr-FR": "fd86d361",
+      "ja-JP": "8f163a95",
+      "ko-KR": "f4ad0896",
+      "pt-PT": "218e5d04",
+      "ru-RU": "c96ded2b"
+    }
   },
   "图形显卡 (GPU)": {
     "en-US": "Graphics card (GPU)",
@@ -162,20 +283,42 @@
     "fr-FR": "Carte graphique (GPU)",
     "ko-KR": "그래픽 카드(GPU)",
     "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(6012-6026)"],
-    "$id": 31518
+    "$id": 31518,
+    "$reviewed": {
+      "ar-EG": "e41734af",
+      "de-DE": "9add8a78",
+      "en-US": "e7b0a0da",
+      "es-ES": "a6422ad9",
+      "fr-FR": "2758acfd",
+      "ja-JP": "b87ccf05",
+      "ko-KR": "6b067b7f",
+      "pt-PT": "2b1867fa",
+      "ru-RU": "4366f7b5"
+    }
   },
   "检测中...": {
-    "en-US": "Detecting...  ",
+    "en-US": "Detecting...",
     "es-ES": "Detectando...",
-    "ar-EG": "قيد الكشف...  ",
+    "ar-EG": "قيد الكشف...",
     "pt-PT": "A detetar...",
-    "ru-RU": "Идет проверка...  ",
+    "ru-RU": "Идет проверка...",
     "ja-JP": "テスト。..",
-    "de-DE": "Wird erkannt …  ",
+    "de-DE": "Wird erkannt …",
     "fr-FR": "Détection en cours...",
-    "ko-KR": "감지 중...  ",
+    "ko-KR": "감지 중...",
     "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(6234-6244)"],
-    "$id": 31725
+    "$id": 31725,
+    "$reviewed": {
+      "ar-EG": "63e6e07a",
+      "de-DE": "71acf2eb",
+      "en-US": "955260c5",
+      "es-ES": "88d08876",
+      "fr-FR": "eb0dc2a0",
+      "ja-JP": "ae1ff400",
+      "ko-KR": "7eb67234",
+      "pt-PT": "3b184eb6",
+      "ru-RU": "da55222e"
+    }
   },
   "集成显卡 / 普通办公": {
     "en-US": "Integrated graphics card / general office",
@@ -188,7 +331,18 @@
     "fr-FR": "Carte graphique intégrée / bureautique générale",
     "ko-KR": "통합 그래픽 카드 / 일반 사무실",
     "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(6268-6283)"],
-    "$id": 31519
+    "$id": 31519,
+    "$reviewed": {
+      "ar-EG": "68b937c4",
+      "de-DE": "3eab5fae",
+      "en-US": "a79b0ed5",
+      "es-ES": "72303b11",
+      "fr-FR": "5c9e2809",
+      "ja-JP": "182499f8",
+      "ko-KR": "9d2d9691",
+      "pt-PT": "bd96d0ad",
+      "ru-RU": "8cd43940"
+    }
   },
   "磁盘剩余空间": {
     "en-US": "Disk remaining space",
@@ -201,7 +355,18 @@
     "fr-FR": "Espace disque restant",
     "ko-KR": "디스크 남은 공간",
     "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(6682-6692)"],
-    "$id": 31520
+    "$id": 31520,
+    "$reviewed": {
+      "ar-EG": "015d5e95",
+      "de-DE": "57e56902",
+      "en-US": "bc008eba",
+      "es-ES": "1378de48",
+      "fr-FR": "46b33239",
+      "ja-JP": "24ef504e",
+      "ko-KR": "39a34637",
+      "pt-PT": "46a7ce31",
+      "ru-RU": "331f1027"
+    }
   },
   "磁盘剩余空间不足，请至少预留 2GB 空间以供下载与安装": {
     "en-US": "Insufficient disk space remaining, please reserve at least 2GB for download and installation",
@@ -217,7 +382,18 @@
       "src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(7247-7279)",
       "src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(26598-26630)"
     ],
-    "$id": 31528
+    "$id": 31528,
+    "$reviewed": {
+      "ar-EG": "40a68607",
+      "de-DE": "dbf44d05",
+      "en-US": "1c7af492",
+      "es-ES": "b4f03db8",
+      "fr-FR": "a8acb02b",
+      "ja-JP": "29de7b48",
+      "ko-KR": "36d629ca",
+      "pt-PT": "fe60e92c",
+      "ru-RU": "40ddd1a0"
+    }
   },
   "检索引擎核心大脑（二选一 · 必选）": {
     "en-US": "Search engine core brain (choose one of two · required)",
@@ -230,7 +406,18 @@
     "fr-FR": "Cerveau central du moteur de recherche (choisissez l'un des deux · obligatoire)",
     "ko-KR": "검색엔진 코어브레인(2가지 중 택1·필수)",
     "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(7641-7663)"],
-    "$id": 31790
+    "$id": 31790,
+    "$reviewed": {
+      "ar-EG": "d20e3a90",
+      "de-DE": "c237eb1b",
+      "en-US": "c5367da7",
+      "es-ES": "dc34bf58",
+      "fr-FR": "1ccf540d",
+      "ja-JP": "198783d8",
+      "ko-KR": "8e9bab6d",
+      "pt-PT": "6fa925d1",
+      "ru-RU": "f863b9d0"
+    }
   },
   "用你的大白话随心找文件和整理目录的核心动力": {
     "en-US": "The core motivation to find files and organize directories in your own language",
@@ -243,7 +430,18 @@
     "fr-FR": "La principale motivation pour rechercher des fichiers et organiser des répertoires dans votre propre langue",
     "ko-KR": "자신의 언어로 파일을 찾고 디렉토리를 구성하려는 핵심 동기",
     "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(7757-7782)"],
-    "$id": 31530
+    "$id": 31530,
+    "$reviewed": {
+      "ar-EG": "a61ac664",
+      "de-DE": "ebe73467",
+      "en-US": "4e75d0fc",
+      "es-ES": "7065d03c",
+      "fr-FR": "d518586a",
+      "ja-JP": "86614677",
+      "ko-KR": "40948f26",
+      "pt-PT": "7053a9f3",
+      "ru-RU": "8a8f3a14"
+    }
   },
   "高智能全能引擎（理解更准）": {
     "en-US": "Highly intelligent all-round engine (more accurate understanding)",
@@ -252,11 +450,22 @@
     "pt-PT": "Motor versátil altamente inteligente (compreensão mais precisa)",
     "ru-RU": "Высокоинтеллектуальный универсальный двигатель (более точное понимание)",
     "ja-JP": "高度にインテリジェントなオールラウンドエンジン（より正確な理解）",
-    "de-DE": "Hochintelligenter Allround-Motor (genaueres Verständnis)",
+    "de-DE": "Hochintelligente Allround-Engine (präziseres Verständnis)",
     "fr-FR": "Moteur polyvalent hautement intelligent (compréhension plus précise)",
     "ko-KR": "고도로 지능화된 만능 엔진(보다 정확한 이해)",
     "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(8752-8769)"],
-    "$id": 31531
+    "$id": 31531,
+    "$reviewed": {
+      "ar-EG": "cb9a6edc",
+      "de-DE": "02d4d715",
+      "en-US": "7641d78e",
+      "es-ES": "28d001f4",
+      "fr-FR": "72b49e0b",
+      "ja-JP": "3629306e",
+      "ko-KR": "a0b5d56c",
+      "pt-PT": "5d9cb78f",
+      "ru-RU": "14dae616"
+    }
   },
   "推荐": {
     "en-US": "Recommend",
@@ -269,11 +478,22 @@
     "fr-FR": "Recommander",
     "ko-KR": "추천하다",
     "$files": [
-      "src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(8979-8985)",
       "src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(11172-11178)",
+      "src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(8979-8985)",
       "src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(1427-1433)"
     ],
-    "$id": 31791
+    "$id": 31791,
+    "$reviewed": {
+      "ar-EG": "29fa8269",
+      "de-DE": "01b17681",
+      "en-US": "c7aea4d8",
+      "es-ES": "ddee1bc6",
+      "fr-FR": "b8160f3c",
+      "ja-JP": "343a26d4",
+      "ko-KR": "8e2c6577",
+      "pt-PT": "ddee1bc6",
+      "ru-RU": "975feaa5"
+    }
   },
   "找文字、图片、视频、录音更精准；最低内存 8GB，推荐 16G": {
     "en-US": "Find text, pictures, videos, and recordings more accurately; minimum memory 8GB, 16G recommended",
@@ -286,7 +506,18 @@
     "fr-FR": "Trouvez du texte, des images, des vidéos et des enregistrements avec plus de précision ; mémoire minimale 8 Go, 16 Go recommandés",
     "ko-KR": "텍스트, 사진, 비디오 및 녹음을 더 정확하게 찾으십시오. minimum memory 8GB, 16G recommended",
     "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(9180-9215)"],
-    "$id": 31792
+    "$id": 31792,
+    "$reviewed": {
+      "ar-EG": "60a79369",
+      "de-DE": "e37f1037",
+      "en-US": "8d27cd32",
+      "es-ES": "08f7b7e8",
+      "fr-FR": "190f12be",
+      "ja-JP": "8e370657",
+      "ko-KR": "590550d0",
+      "pt-PT": "41fcab74",
+      "ru-RU": "7068c94f"
+    }
   },
   "支持音视频": {
     "en-US": "Support audio and video",
@@ -299,7 +530,18 @@
     "fr-FR": "Prise en charge audio et vidéo",
     "ko-KR": "오디오 및 비디오 지원",
     "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(9607-9616)"],
-    "$id": 31727
+    "$id": 31727,
+    "$reviewed": {
+      "ar-EG": "edbf5e42",
+      "de-DE": "4c0399bf",
+      "en-US": "4e5968e8",
+      "es-ES": "121dff13",
+      "fr-FR": "bbbad1fb",
+      "ja-JP": "74a56680",
+      "ko-KR": "e080ee77",
+      "pt-PT": "fd66ac88",
+      "ru-RU": "235cabc1"
+    }
   },
   "极速轻巧引擎（老电脑、NAS首选）": {
     "en-US": "Extremely fast and lightweight engine (first choice for old computers and NAS)",
@@ -312,7 +554,18 @@
     "fr-FR": "Moteur extrêmement rapide et léger (premier choix pour les anciens ordinateurs et NAS)",
     "ko-KR": "매우 빠르고 가벼운 엔진(오래된 컴퓨터 및 NAS에 우선 선택)",
     "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(10934-10955)"],
-    "$id": 31830
+    "$id": 31830,
+    "$reviewed": {
+      "ar-EG": "dcb2f601",
+      "de-DE": "58f7d87b",
+      "en-US": "40c76bcf",
+      "es-ES": "63a61d17",
+      "fr-FR": "b38aaf42",
+      "ja-JP": "ca1134e1",
+      "ko-KR": "d794d4a4",
+      "pt-PT": "bfdf0614",
+      "ru-RU": "7ea26356"
+    }
   },
   "占用内存极少，反应极快；只处理文档和图片；老电脑和低配轻薄本也能流畅运行不卡顿": {
     "en-US": "It takes up very little memory and responds very quickly; it only processes documents and pictures; it can also run smoothly on old computers and low-end thin and light notebooks without lagging.",
@@ -325,7 +578,18 @@
     "fr-FR": "Il prend très peu de mémoire et répond très rapidement ; il ne traite que des documents et des images ; il peut également fonctionner sans problème sur les vieux ordinateurs et les ordinateurs portables fins et légers bas de gamme, sans décalage.",
     "ko-KR": "메모리를 거의 차지하지 않고 매우 빠르게 반응합니다. 문서와 사진만 처리합니다. 또한 오래된 컴퓨터와 얇고 가벼운 저가형 노트북에서도 지연 없이 원활하게 실행될 수 있습니다.",
     "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(11373-11440)"],
-    "$id": 31793
+    "$id": 31793,
+    "$reviewed": {
+      "ar-EG": "1f28f388",
+      "de-DE": "96df4b71",
+      "en-US": "83927ca8",
+      "es-ES": "41662c12",
+      "fr-FR": "e98087d2",
+      "ja-JP": "35874d27",
+      "ko-KR": "afce4458",
+      "pt-PT": "5724b402",
+      "ru-RU": "f2a336b7"
+    }
   },
   "不支持音视频": {
     "en-US": "Does not support audio and video",
@@ -338,7 +602,18 @@
     "fr-FR": "Ne prend pas en charge l'audio et la vidéo",
     "ko-KR": "오디오 및 비디오를 지원하지 않습니다",
     "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(11885-11895)"],
-    "$id": 31730
+    "$id": 31730,
+    "$reviewed": {
+      "ar-EG": "274f2b81",
+      "de-DE": "3d517be2",
+      "en-US": "cf13e497",
+      "es-ES": "9c0b44cd",
+      "fr-FR": "3857e09f",
+      "ja-JP": "95c7597d",
+      "ko-KR": "3beea79f",
+      "pt-PT": "2a6b75c1",
+      "ru-RU": "fb99b034"
+    }
   },
   "实用智能技能扩展（选配 · 后续可随时调整）": {
     "en-US": "Practical intelligent skill expansion (optional · can be adjusted at any time later)",
@@ -351,7 +626,18 @@
     "fr-FR": "Extension des compétences intelligentes et pratiques (facultatif · peut être ajusté à tout moment ultérieurement)",
     "ko-KR": "실용적인 지능형 스킬 확장(선택사항 · 추후 언제든지 조정 가능)",
     "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(12695-12721)"],
-    "$id": 31831
+    "$id": 31831,
+    "$reviewed": {
+      "ar-EG": "e34234a3",
+      "de-DE": "15e006a5",
+      "en-US": "d6b5581d",
+      "es-ES": "24af9718",
+      "fr-FR": "88c749eb",
+      "ja-JP": "f9f0b2bf",
+      "ko-KR": "0f1fd113",
+      "pt-PT": "da7a02c0",
+      "ru-RU": "e8c8f35a"
+    }
   },
   "后续由您决定获取方式，不耽误您马上使用": {
     "en-US": "It is up to you to decide how to obtain it later, and you can use it immediately without delay.",
@@ -364,7 +650,18 @@
     "fr-FR": "C'est à vous de décider comment l'obtenir ultérieurement, et vous pourrez l'utiliser immédiatement, sans délai.",
     "ko-KR": "어떻게 구하실지는 추후에 결정하시고, 지체 없이 바로 이용하시면 됩니다.",
     "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(12815-12838)"],
-    "$id": 31794
+    "$id": 31794,
+    "$reviewed": {
+      "ar-EG": "907ee2dc",
+      "de-DE": "5d915137",
+      "en-US": "a0b5faed",
+      "es-ES": "2e23eede",
+      "fr-FR": "22b03fa2",
+      "ja-JP": "fb813cb1",
+      "ko-KR": "23621683",
+      "pt-PT": "97302cd1",
+      "ru-RU": "1682b83c"
+    }
   },
   "私密与敏感图文识别（NSFW）": {
     "en-US": "Private and sensitive image and text recognition (NSFW)",
@@ -377,7 +674,18 @@
     "fr-FR": "Reconnaissance d'images et de textes privés et sensibles (NSFW)",
     "ko-KR": "비공개적이고 민감한 이미지 및 텍스트 인식(NSFW)",
     "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(13725-13744)"],
-    "$id": 31610
+    "$id": 31610,
+    "$reviewed": {
+      "ar-EG": "8ecdb015",
+      "de-DE": "da652c70",
+      "en-US": "2adad1de",
+      "es-ES": "b5d87af1",
+      "fr-FR": "7750a734",
+      "ja-JP": "33b648d1",
+      "ko-KR": "87596197",
+      "pt-PT": "db5a5d61",
+      "ru-RU": "2f11ade1"
+    }
   },
   "自动识别私密照片与敏感内容并打上安全标签，投屏或分享时避免尴尬": {
     "en-US": "Automatically identify private photos and sensitive content and label them safely to avoid embarrassment when casting or sharing.",
@@ -390,7 +698,18 @@
     "fr-FR": "Identifiez automatiquement les photos privées et le contenu sensible et étiquetez-les en toute sécurité pour éviter tout embarras lors de la diffusion ou du partage.",
     "ko-KR": "프라이빗 사진과 민감한 콘텐츠를 자동으로 식별하고 안전하게 라벨을 지정해 전송하거나 공유할 때 당황하지 마세요.",
     "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(14000-14035)"],
-    "$id": 31540
+    "$id": 31540,
+    "$reviewed": {
+      "ar-EG": "db2f31c1",
+      "de-DE": "b13ca461",
+      "en-US": "79edf81e",
+      "es-ES": "e7ad42c5",
+      "fr-FR": "acc013aa",
+      "ja-JP": "2a328918",
+      "ko-KR": "f1c322da",
+      "pt-PT": "19decca0",
+      "ru-RU": "ada5f124"
+    }
   },
   "推荐勾选": {
     "en-US": "Recommended to check",
@@ -407,7 +726,18 @@
       "src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(15835-15843)",
       "src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(17403-17411)"
     ],
-    "$id": 31541
+    "$id": 31541,
+    "$reviewed": {
+      "ar-EG": "0e15e2e5",
+      "de-DE": "722868db",
+      "en-US": "e98937cf",
+      "es-ES": "6274768f",
+      "fr-FR": "19b3fa8e",
+      "ja-JP": "d37d9fb3",
+      "ko-KR": "56cac36c",
+      "pt-PT": "938832ee",
+      "ru-RU": "44f46d0b"
+    }
   },
   "音视频转字幕文本（ASR）": {
     "en-US": "Audio and video to subtitle text (ASR)",
@@ -420,7 +750,18 @@
     "fr-FR": "Audio et vidéo pour sous-titrer le texte (ASR)",
     "ko-KR": "오디오 및 비디오를 자막 텍스트로 변환(ASR)",
     "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(15141-15158)"],
-    "$id": 31611
+    "$id": 31611,
+    "$reviewed": {
+      "ar-EG": "32988386",
+      "de-DE": "e49f088d",
+      "en-US": "3b9b1e83",
+      "es-ES": "54bdcc1d",
+      "fr-FR": "6d8a12d1",
+      "ja-JP": "587b8780",
+      "ko-KR": "cd47aa8c",
+      "pt-PT": "0285129d",
+      "ru-RU": "2f36cd95"
+    }
   },
   "听懂视频和录音里的对白并提取字幕，可以直接按台词找到对应视频": {
     "en-US": "Understand the dialogue in videos and recordings and extract subtitles. You can directly find the corresponding video by the lines.",
@@ -433,7 +774,18 @@
     "fr-FR": "Comprenez le dialogue dans les vidéos et les enregistrements et extrayez les sous-titres. Vous pouvez retrouver directement la vidéo correspondante par les lignes.",
     "ko-KR": "영상과 녹음 속 대화를 이해하고 자막을 추출합니다. 해당 영상을 라인별로 바로 찾아보실 수 있습니다.",
     "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(15418-15452)"],
-    "$id": 31543
+    "$id": 31543,
+    "$reviewed": {
+      "ar-EG": "2c564c9e",
+      "de-DE": "aefe4f22",
+      "en-US": "50e7ff0d",
+      "es-ES": "f6177a29",
+      "fr-FR": "f5737c99",
+      "ja-JP": "4aef8af0",
+      "ko-KR": "8fd93b5e",
+      "pt-PT": "cee9c783",
+      "ru-RU": "e772ffc4"
+    }
   },
   "可选功能": {
     "en-US": "Optional features",
@@ -446,7 +798,18 @@
     "fr-FR": "Fonctionnalités optionnelles",
     "ko-KR": "선택적 기능",
     "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(15847-15855)"],
-    "$id": 28461
+    "$id": 28461,
+    "$reviewed": {
+      "ar-EG": "c82a555a",
+      "de-DE": "dbe18b86",
+      "en-US": "0fc91dcc",
+      "es-ES": "bbe9dca0",
+      "fr-FR": "91e3ecc2",
+      "ja-JP": "6e157b65",
+      "ko-KR": "9a6571d7",
+      "pt-PT": "0b5d8c72",
+      "ru-RU": "16af14e0"
+    }
   },
   "离线语音朗读（TTS）": {
     "en-US": "Offline speech reading (TTS)",
@@ -459,7 +822,18 @@
     "fr-FR": "Lecture vocale hors ligne (TTS)",
     "ko-KR": "오프라인 음성 읽기(TTS)",
     "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(16763-16778)"],
-    "$id": 31612
+    "$id": 31612,
+    "$reviewed": {
+      "ar-EG": "7bdafb22",
+      "de-DE": "b1f1fe52",
+      "en-US": "33329597",
+      "es-ES": "02d449d6",
+      "fr-FR": "33c6ba3b",
+      "ja-JP": "5840f407",
+      "ko-KR": "c1ce2fe0",
+      "pt-PT": "1def205a",
+      "ru-RU": "2f7711e2"
+    }
   },
   "用自然真人声音把文档读给你听。实时长文朗读、50+音色、中英文混读，文件分析结果直接收听": {
     "en-US": "The document is read to you in a natural human voice. Real-time long text reading, 50+ tones, mixed reading in Chinese and English, and direct listening to file analysis results",
@@ -472,7 +846,18 @@
     "fr-FR": "Le document vous est lu d’une voix humaine naturelle. Lecture de textes longs en temps réel, plus de 50 tonalités, lecture mixte en chinois et en anglais et écoute directe des résultats d'analyse de fichiers",
     "ko-KR": "문서는 자연스러운 사람의 목소리로 읽어집니다. 실시간 장문 읽기, 50개 이상의 톤, 중국어와 영어 혼합 읽기, 파일 분석 결과 직접 듣기",
     "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(17127-17195)"],
-    "$id": 31795
+    "$id": 31795,
+    "$reviewed": {
+      "ar-EG": "66aa3932",
+      "de-DE": "31fd8fe8",
+      "en-US": "c711fe30",
+      "es-ES": "547cb66e",
+      "fr-FR": "a69c9065",
+      "ja-JP": "effe2d03",
+      "ko-KR": "9f765bbf",
+      "pt-PT": "9f7aa78e",
+      "ru-RU": "f262179d"
+    }
   },
   "所选文件夹不满足要求，请重新选择": {
     "en-US": "The selected folder does not meet the requirements, please select again",
@@ -485,7 +870,18 @@
     "fr-FR": "Le dossier sélectionné ne répond pas aux exigences, veuillez sélectionner à nouveau",
     "ko-KR": "선택한 폴더가 요구 사항을 충족하지 않습니다. 다시 선택하세요.",
     "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(3199-3219)"],
-    "$id": 31734
+    "$id": 31734,
+    "$reviewed": {
+      "ar-EG": "364c5503",
+      "de-DE": "20582572",
+      "en-US": "86a7ab79",
+      "es-ES": "faa41201",
+      "fr-FR": "e302d8be",
+      "ja-JP": "bbb21b7c",
+      "ko-KR": "b00af866",
+      "pt-PT": "4aee2463",
+      "ru-RU": "df1e1a4e"
+    }
   },
   "这个文件夹暂时不能设为安装目录，请沿用默认目录；进入主界面后可在设置里更改": {
     "en-US": "This folder cannot be set as the installation directory for the time being. Please use the default directory; you can change it in the settings after entering the main interface.",
@@ -498,7 +894,18 @@
     "fr-FR": "Ce dossier ne peut pas être défini comme répertoire d'installation pour le moment. Veuillez utiliser le répertoire par défaut ; vous pouvez le modifier dans les paramètres après être entré dans l'interface principale.",
     "ko-KR": "이 폴더는 당분간 설치 디렉터리로 설정할 수 없습니다. 기본 디렉토리를 사용하십시오. 메인 인터페이스에 들어간 후 설정에서 변경할 수 있습니다.",
     "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(3567-3608)"],
-    "$id": 31735
+    "$id": 31735,
+    "$reviewed": {
+      "ar-EG": "69bbbaec",
+      "de-DE": "227e5044",
+      "en-US": "f6f1a61a",
+      "es-ES": "e498a694",
+      "fr-FR": "85047a92",
+      "ja-JP": "7f1a703c",
+      "ko-KR": "6949e3bd",
+      "pt-PT": "3ad2d0e3",
+      "ru-RU": "f3a5f971"
+    }
   },
   "选择插件安装目录": {
     "en-US": "Select the plug-in installation directory",
@@ -511,10 +918,21 @@
     "fr-FR": "Sélectionnez le répertoire d'installation du plug-in",
     "ko-KR": "플러그인 설치 디렉터리를 선택하세요.",
     "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(4093-4105)"],
-    "$id": 31736
+    "$id": 31736,
+    "$reviewed": {
+      "ar-EG": "349cf603",
+      "de-DE": "9c3316dc",
+      "en-US": "ee16eb8f",
+      "es-ES": "b579c0e3",
+      "fr-FR": "fbf3b165",
+      "ja-JP": "7fb6ecfb",
+      "ko-KR": "a56b82e4",
+      "pt-PT": "4d983b75",
+      "ru-RU": "facb13db"
+    }
   },
   "给 AI 大脑模型与功能扩展组件选一个长期存放的文件夹，之后也可以在设置里更改": {
-    "en-US": "Select a long-term storage folder for the AI ​​brain model and functional expansion components. You can also change it in the settings later.",
+    "en-US": "Select a long-term storage folder for the AI brain model and functional expansion components. You can also change it in the settings later.",
     "es-ES": "Seleccione una carpeta de almacenamiento a largo plazo para el modelo de cerebro de IA y los componentes de expansión funcional. También puedes cambiarlo en la configuración más tarde.",
     "ar-EG": "حدد مجلد تخزين طويل الأمد لنموذج الدماغ AI ومكونات التوسع الوظيفي. ويمكنك أيضًا تغييره في الإعدادات لاحقًا.",
     "pt-PT": "Selecione uma pasta de armazenamento de longo prazo para o modelo cerebral de IA e componentes de expansão funcional. Você também pode alterá-lo nas configurações posteriormente.",
@@ -524,7 +942,18 @@
     "fr-FR": "Sélectionnez un dossier de stockage à long terme pour le modèle cérébral IA et les composants d'extension fonctionnelle. Vous pourrez également le modifier ultérieurement dans les paramètres.",
     "ko-KR": "AI 뇌 모델 및 기능 확장 구성 요소에 대한 장기 저장 폴더를 선택합니다. 나중에 설정에서 변경할 수도 있습니다.",
     "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(4124-4167)"],
-    "$id": 31737
+    "$id": 31737,
+    "$reviewed": {
+      "ar-EG": "0238455a",
+      "de-DE": "853c5fe4",
+      "en-US": "bcf60b5e",
+      "es-ES": "4e118695",
+      "fr-FR": "8e46a9fe",
+      "ja-JP": "f05440c9",
+      "ko-KR": "e9fc28c7",
+      "pt-PT": "30df724e",
+      "ru-RU": "3e754c6f"
+    }
   },
   "插件与模型存储目录": {
     "en-US": "Plug-in and model storage directory",
@@ -537,7 +966,18 @@
     "fr-FR": "Répertoire de stockage des plug-ins et des modèles",
     "ko-KR": "플러그인 및 모델 저장 디렉터리",
     "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(5154-5167)"],
-    "$id": 38531
+    "$id": 38531,
+    "$reviewed": {
+      "ar-EG": "461a9400",
+      "de-DE": "bc1b4742",
+      "en-US": "c97233b0",
+      "es-ES": "06af7f33",
+      "fr-FR": "43f1edb7",
+      "ja-JP": "53b5805d",
+      "ko-KR": "c2510277",
+      "pt-PT": "2dc4bf25",
+      "ru-RU": "c5c650d3"
+    }
   },
   "存放 AI 大脑模型与功能扩展组件的本地文件夹": {
     "en-US": "A local folder that stores AI brain models and functional expansion components",
@@ -550,7 +990,18 @@
     "fr-FR": "Un dossier local qui stocke les modèles cérébraux d'IA et les composants d'expansion fonctionnelle",
     "ko-KR": "AI 두뇌 모델과 기능 확장 구성 요소를 저장하는 로컬 폴더",
     "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(5259-5286)"],
-    "$id": 31742
+    "$id": 31742,
+    "$reviewed": {
+      "ar-EG": "2dc45d94",
+      "de-DE": "db7e1a85",
+      "en-US": "795deb39",
+      "es-ES": "78347c84",
+      "fr-FR": "784b2e6b",
+      "ja-JP": "a93fa6bc",
+      "ko-KR": "04ebc08a",
+      "pt-PT": "327fdba7",
+      "ru-RU": "ff73b064"
+    }
   },
   "当前默认插件存储路径包含中文字符，可能影响部分 AI 模型稳定运行，强烈建议更改到纯英文磁盘目录": {
     "en-US": "The current default plug-in storage path contains Chinese characters, which may affect the stable operation of some AI models. It is strongly recommended to change to a pure English disk directory.",
@@ -563,7 +1014,18 @@
     "fr-FR": "Le chemin de stockage actuel du plug-in par défaut contient des caractères chinois, ce qui peut affecter le fonctionnement stable de certains modèles d'IA. Il est fortement recommandé de passer à un répertoire de disque en anglais pur.",
     "ko-KR": "현재 기본 플러그인 저장 경로에는 중국어 문자가 포함되어 있어 일부 AI 모델의 안정적인 작동에 영향을 미칠 수 있습니다. 순수 영어 디스크 디렉터리로 변경하는 것이 좋습니다.",
     "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(5806-5879)"],
-    "$id": 31743
+    "$id": 31743,
+    "$reviewed": {
+      "ar-EG": "4fa35589",
+      "de-DE": "550537e4",
+      "en-US": "e5ee0b61",
+      "es-ES": "1708eec1",
+      "fr-FR": "391fc0e7",
+      "ja-JP": "7f7080b5",
+      "ko-KR": "66a083ca",
+      "pt-PT": "87e750c5",
+      "ru-RU": "845a7336"
+    }
   },
   "正在获取目录信息...": {
     "en-US": "Getting directory information...",
@@ -576,7 +1038,18 @@
     "fr-FR": "Obtention d'informations sur l'annuaire...",
     "ko-KR": "디렉터리 정보를 가져오는 중...",
     "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(6481-6496)"],
-    "$id": 31744
+    "$id": 31744,
+    "$reviewed": {
+      "ar-EG": "adeba7d7",
+      "de-DE": "1435df4e",
+      "en-US": "b1d55ab5",
+      "es-ES": "007a2d46",
+      "fr-FR": "ba8590d1",
+      "ja-JP": "7063e7af",
+      "ko-KR": "55214fda",
+      "pt-PT": "fe3feda3",
+      "ru-RU": "eaed6be9"
+    }
   },
   "已占用空间": {
     "en-US": "Space occupied",
@@ -589,7 +1062,18 @@
     "fr-FR": "Espace occupé",
     "ko-KR": "점유 공간",
     "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(6688-6697)"],
-    "$id": 31745
+    "$id": 31745,
+    "$reviewed": {
+      "ar-EG": "14bcf97c",
+      "de-DE": "31b5429a",
+      "en-US": "57a6e853",
+      "es-ES": "2bd04323",
+      "fr-FR": "4792ecf9",
+      "ja-JP": "5458bbaf",
+      "ko-KR": "3c5f5883",
+      "pt-PT": "a401335c",
+      "ru-RU": "5f52dece"
+    }
   },
   "磁盘可用空间": {
     "en-US": "Disk free space",
@@ -602,7 +1086,18 @@
     "fr-FR": "Espace libre sur le disque",
     "ko-KR": "디스크 여유 공간",
     "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(6923-6933)"],
-    "$id": 31746
+    "$id": 31746,
+    "$reviewed": {
+      "ar-EG": "072c2934",
+      "de-DE": "73dc3ea7",
+      "en-US": "8e5d4606",
+      "es-ES": "6ffcc205",
+      "fr-FR": "fb1a28e7",
+      "ja-JP": "32c8f772",
+      "ko-KR": "e024181d",
+      "pt-PT": "4405ff87",
+      "ru-RU": "c2aacc06"
+    }
   },
   "更改目录": {
     "en-US": "Change directory",
@@ -615,7 +1110,18 @@
     "fr-FR": "Changer de répertoire",
     "ko-KR": "디렉토리 변경",
     "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(7771-7779)"],
-    "$id": 31747
+    "$id": 31747,
+    "$reviewed": {
+      "ar-EG": "283444ae",
+      "de-DE": "35c37c93",
+      "en-US": "0bfcd22d",
+      "es-ES": "6cc356f6",
+      "fr-FR": "8095559d",
+      "ja-JP": "9f69d9f9",
+      "ko-KR": "de2e7000",
+      "pt-PT": "30c171ec",
+      "ru-RU": "241d8a50"
+    }
   },
   "不改也可以，直接沿用上面的默认目录": {
     "en-US": "You can leave it unchanged and just use the default directory above.",
@@ -628,7 +1134,18 @@
     "fr-FR": "Vous pouvez le laisser inchangé et utiliser simplement le répertoire par défaut ci-dessus.",
     "ko-KR": "변경하지 않고 그대로 두고 위의 기본 디렉터리를 사용하면 됩니다.",
     "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(7890-7911)"],
-    "$id": 31748
+    "$id": 31748,
+    "$reviewed": {
+      "ar-EG": "79b6f1ee",
+      "de-DE": "3f515a27",
+      "en-US": "13ffcfba",
+      "es-ES": "2cfe6918",
+      "fr-FR": "ccb4ec0e",
+      "ja-JP": "14150ada",
+      "ko-KR": "d804804d",
+      "pt-PT": "cf837cd4",
+      "ru-RU": "9e5c07a5"
+    }
   },
   "已设定为新的安装文件夹，之后装的插件都会放在这里，无需重启软件": {
     "en-US": "It has been set as a new installation folder. All plug-ins installed in the future will be placed here without restarting the software.",
@@ -641,7 +1158,18 @@
     "fr-FR": "Il a été défini comme nouveau dossier d'installation. Tous les plug-ins installés à l'avenir seront placés ici sans redémarrer le logiciel.",
     "ko-KR": "새로운 설치 폴더로 설정되었습니다. 앞으로 설치되는 모든 플러그인은 소프트웨어를 다시 시작하지 않고도 여기에 배치됩니다.",
     "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(8422-8457)"],
-    "$id": 31619
+    "$id": 31619,
+    "$reviewed": {
+      "ar-EG": "b03eb702",
+      "de-DE": "36da077d",
+      "en-US": "c163b3f1",
+      "es-ES": "edeca6da",
+      "fr-FR": "7a9c6e59",
+      "ja-JP": "07a324b7",
+      "ko-KR": "7c200122",
+      "pt-PT": "c47c1258",
+      "ru-RU": "6f5fe10c"
+    }
   },
   "AI 模型和插件体积较大，请确保所选磁盘有足够可用空间，建议至少预留 10GB 以上；空间不足时会自动拦截": {
     "en-US": "AI models and plug-ins are large in size. Please ensure that the selected disk has enough free space. It is recommended to reserve at least 10GB; it will be automatically intercepted when there is insufficient space.",
@@ -654,7 +1182,18 @@
     "fr-FR": "Les modèles et plug-ins d’IA sont de grande taille. Veuillez vous assurer que le disque sélectionné dispose de suffisamment d'espace libre. Il est recommandé de réserver au moins 10 Go ; il sera automatiquement intercepté en cas de manque d'espace.",
     "ko-KR": "AI 모델과 플러그인은 크기가 큽니다. 선택한 디스크에 여유 공간이 충분한지 확인하세요. 최소 10GB를 예약하는 것이 좋습니다. 공간이 부족하면 자동으로 차단됩니다.",
     "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(9475-9551)"],
-    "$id": 31738
+    "$id": 31738,
+    "$reviewed": {
+      "ar-EG": "4da724b9",
+      "de-DE": "6f417450",
+      "en-US": "e42178fb",
+      "es-ES": "9914bf99",
+      "fr-FR": "fcd04ebd",
+      "ja-JP": "68774be8",
+      "ko-KR": "e97ae967",
+      "pt-PT": "0caa8e23",
+      "ru-RU": "0832d5c5"
+    }
   },
   "建议选择固态硬盘（SSD）上的文件夹，模型加载和文件搜索会明显更快；机械硬盘也能用，只是首次加载较慢": {
     "en-US": "It is recommended to choose a folder on a solid state drive (SSD). Model loading and file search will be significantly faster. Mechanical hard drives can also be used, but the first loading is slower.",
@@ -667,7 +1206,18 @@
     "fr-FR": "Il est recommandé de choisir un dossier sur un disque SSD (Solid State Drive). Le chargement du modèle et la recherche de fichiers seront nettement plus rapides. Des disques durs mécaniques peuvent également être utilisés, mais le premier chargement est plus lent.",
     "ko-KR": "SSD(Solid State Drive)의 폴더를 선택하는 것이 좋습니다. 모델 로딩 및 파일 검색 속도가 훨씬 빨라집니다. 기계식 하드 드라이브도 사용할 수 있지만 첫 번째 로딩 속도가 느립니다.",
     "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(9820-9893)"],
-    "$id": 31739
+    "$id": 31739,
+    "$reviewed": {
+      "ar-EG": "a61f4cd0",
+      "de-DE": "d7e4e1c6",
+      "en-US": "0a831f3b",
+      "es-ES": "ff5c1a57",
+      "fr-FR": "84e4133b",
+      "ja-JP": "f4d7fb68",
+      "ko-KR": "0e475938",
+      "pt-PT": "db5a1747",
+      "ru-RU": "e2301495"
+    }
   },
   "请使用纯英文路径，不要包含中文或空格，也不要选系统文件夹或磁盘根目录": {
     "en-US": "Please use a pure English path, do not contain Chinese characters or spaces, and do not select a system folder or disk root directory.",
@@ -680,7 +1230,18 @@
     "fr-FR": "Veuillez utiliser un chemin en anglais pur, ne pas contenir de caractères ou d'espaces chinois et ne pas sélectionner de dossier système ou de répertoire racine du disque.",
     "ko-KR": "순수 영문 경로를 사용하시고, 한자나 공백을 포함하지 마시고, 시스템 폴더나 디스크 루트 디렉터리를 선택하지 마세요.",
     "$files": ["src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(10174-10212)"],
-    "$id": 31740
+    "$id": 31740,
+    "$reviewed": {
+      "ar-EG": "6deac0b6",
+      "de-DE": "069c4cec",
+      "en-US": "9c0db149",
+      "es-ES": "1b1412ec",
+      "fr-FR": "7165a807",
+      "ja-JP": "2b0f565d",
+      "ko-KR": "e6069754",
+      "pt-PT": "049d3a79",
+      "ru-RU": "1ca098ed"
+    }
   },
   "在线安装插件": {
     "en-US": "Install the plug-in online",
@@ -693,11 +1254,22 @@
     "fr-FR": "Installez le plug-in en ligne",
     "ko-KR": "플러그인 온라인 설치",
     "$files": ["src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(1264-1274)"],
-    "$id": 38532
+    "$id": 38532,
+    "$reviewed": {
+      "ar-EG": "35c98b48",
+      "de-DE": "289231d5",
+      "en-US": "90d749c2",
+      "es-ES": "4dd04069",
+      "fr-FR": "261f093c",
+      "ja-JP": "f100c596",
+      "ko-KR": "14dcb117",
+      "pt-PT": "642f30f4",
+      "ru-RU": "f4dfb5b9"
+    }
   },
   "联网自动装好，最省事": {
     "en-US": "The network is automatically installed, which is the most trouble-free",
-    "es-ES": "La red se instala automáticamente, que es la más libre de problemas. ",
+    "es-ES": "La red se instala automáticamente, que es la más libre de problemas.",
     "ar-EG": "يتم تثبيت الشبكة تلقائيا ، وهي الأكثر خالية من المتاعب",
     "pt-PT": "A rede é instalada automaticamente, o que é o mais livre de problemas",
     "ru-RU": "Сеть устанавливается автоматически, что является наиболее безотказным процессом",
@@ -706,7 +1278,18 @@
     "fr-FR": "Le réseau est automatiquement installé, ce qui est le plus sans problème",
     "ko-KR": "가장 문제가 없는 네트워크가 자동으로 설치됩니다",
     "$files": ["src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(1294-1308)"],
-    "$id": 38533
+    "$id": 38533,
+    "$reviewed": {
+      "ar-EG": "3cae570a",
+      "de-DE": "a2cc4b5a",
+      "en-US": "a33541f5",
+      "es-ES": "08aece25",
+      "fr-FR": "2301ad5d",
+      "ja-JP": "be6c67d7",
+      "ko-KR": "b5b98a54",
+      "pt-PT": "a0db19f7",
+      "ru-RU": "84f4124f"
+    }
   },
   "插件和存放文件夹前面都选好了，只要电脑能上网，下一步软件就会自己把需要的东西下载好、装好，全程不用你操心。第一次花的时间主要看网速。": {
     "en-US": "The plug-ins and storage folders have been selected in front of them. As long as the computer can access the Internet, the software will download and install the required things by itself in the next step. You don't need to worry about the whole process.The time spent for the first time mainly depends on the Internet speed.",
@@ -719,7 +1302,18 @@
     "fr-FR": "Les plug-ins et les dossiers de stockage ont été sélectionnés devant eux. Tant que l'ordinateur peut accéder à Internet, le logiciel téléchargera et installera les éléments requis par lui-même à l'étape suivante. Vous n'avez pas à vous soucier de l'ensemble du processus.Le temps passé pour la première fois dépend principalement de la vitesse d'Internet.",
     "ko-KR": "플러그인 및 저장소 폴더가 앞에서 선택되었습니다. 컴퓨터가 인터넷에 접속할 수 있는 한,소프트웨어는 다음 단계에서 필요한 것을 다운로드하고 설치합니다. 전체 과정에 대해 걱정할 필요가 없습니다.처음으로 보낸 시간은 주로 인터넷 속도에 달려 있습니다.",
     "$files": ["src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(1340-1410)"],
-    "$id": 38534
+    "$id": 38534,
+    "$reviewed": {
+      "ar-EG": "b64baccc",
+      "de-DE": "502fa68d",
+      "en-US": "faa88d5f",
+      "es-ES": "7cb8bc50",
+      "fr-FR": "0f71f9e3",
+      "ja-JP": "48eaf593",
+      "ko-KR": "e27e66cd",
+      "pt-PT": "1cddbd18",
+      "ru-RU": "fb6d2675"
+    }
   },
   "导入离线总包": {
     "en-US": "Import offline total package",
@@ -732,7 +1326,18 @@
     "fr-FR": "Importer le package total hors ligne",
     "ko-KR": "오프라인 총 패키지 가져오기",
     "$files": ["src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(1564-1574)"],
-    "$id": 38535
+    "$id": 38535,
+    "$reviewed": {
+      "ar-EG": "6c754e87",
+      "de-DE": "17c516c8",
+      "en-US": "bfbd4b05",
+      "es-ES": "5d78f872",
+      "fr-FR": "0d2938b6",
+      "ja-JP": "91021e11",
+      "ko-KR": "53b8126b",
+      "pt-PT": "7ecf52ab",
+      "ru-RU": "31c8d55d"
+    }
   },
   "不联网也能一次装齐": {
     "en-US": "Can be installed all at once without networking",
@@ -745,7 +1350,18 @@
     "fr-FR": "Peut être installé en une seule fois sans réseau",
     "ko-KR": "네트워킹 없이 한 번에 모두 설치할 수 있습니다",
     "$files": ["src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(1594-1607)"],
-    "$id": 38536
+    "$id": 38536,
+    "$reviewed": {
+      "ar-EG": "682faa28",
+      "de-DE": "e6fdc27d",
+      "en-US": "50d65842",
+      "es-ES": "682e045d",
+      "fr-FR": "a8b9e394",
+      "ja-JP": "d62ba23e",
+      "ko-KR": "8a778bb4",
+      "pt-PT": "f9b2355e",
+      "ru-RU": "8af0e048"
+    }
   },
   "电脑不方便上网，或者你手上已经有完整的安装包时选这个。存放文件夹上一步已经选好，下一步会让你挑一个安装包文件，一次导入就能把插件装齐，全程不联网、不上传任何文件。": {
     "en-US": "Choose this when the computer is not convenient to surf the Internet, or you already have a complete installation package in your hand.The storage folder has been selected in the previous step. In the next step, you will be asked to pick an installation package file. You can install the plug-ins once you import them. There is no Internet connection or uploading of any files throughout the process.",
@@ -758,7 +1374,18 @@
     "fr-FR": "Choisissez cette option lorsque l'ordinateur n'est pas pratique pour surfer sur Internet ou que vous avez déjà un package d'installation complet en main.Le dossier de stockage a été sélectionné à l'étape précédente. À l'étape suivante, il vous sera demandé de choisir un fichier de package d'installation. Vous pouvez installer les plug-ins une fois que vous les avez importés. Il n'y a pas de connexion Internet ni de téléchargement de fichiers tout au long du processus.",
     "ko-KR": "컴퓨터가 인터넷 서핑에 편리하지 않거나 이미 완전한 설치 패키지를 손에 들고 있을 때 이 옵션을 선택합니다.이전 단계에서 저장소 폴더가 선택되었습니다. 다음 단계에서는 설치 패키지 파일을 선택하라는 메시지가 표시됩니다. 당신이 그들을 가져 일단 플러그인을 설치할 수 있습니다. 인터넷 연결 또는 프로세스 전반에 걸쳐 모든 파일의 업로드가 없습니다.",
     "$files": ["src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(1639-1724)"],
-    "$id": 38537
+    "$id": 38537,
+    "$reviewed": {
+      "ar-EG": "22f2f03e",
+      "de-DE": "40ade23e",
+      "en-US": "5b8ca42d",
+      "es-ES": "c1f1bca8",
+      "fr-FR": "2f4de464",
+      "ja-JP": "27578cbc",
+      "ko-KR": "3b1add6c",
+      "pt-PT": "23ce9665",
+      "ru-RU": "31552169"
+    }
   },
   "无网可用": {
     "en-US": "No internet available",
@@ -771,7 +1398,18 @@
     "fr-FR": "Pas d'Internet disponible",
     "ko-KR": "인터넷 없음",
     "$files": ["src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(1741-1749)"],
-    "$id": 38538
+    "$id": 38538,
+    "$reviewed": {
+      "ar-EG": "97fd641e",
+      "de-DE": "686f96a9",
+      "en-US": "3cae7bcb",
+      "es-ES": "b0bfbc87",
+      "fr-FR": "a3551656",
+      "ja-JP": "127aca75",
+      "ko-KR": "e6100e6c",
+      "pt-PT": "23a1add0",
+      "ru-RU": "a16b71f8"
+    }
   },
   "插件怎么装？": {
     "en-US": "How to install the plug-in?",
@@ -784,7 +1422,18 @@
     "fr-FR": "Comment installer le plugin ?",
     "ko-KR": "플러그인을 설치하는 방법은 무엇입니까?",
     "$files": ["src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(2003-2013)"],
-    "$id": 31718
+    "$id": 31718,
+    "$reviewed": {
+      "ar-EG": "7ff65e84",
+      "de-DE": "488a2a61",
+      "en-US": "b666b1d0",
+      "es-ES": "47ac1be1",
+      "fr-FR": "96593fe6",
+      "ja-JP": "58a79bc3",
+      "ko-KR": "78e52126",
+      "pt-PT": "c9f02de5",
+      "ru-RU": "f58483d4"
+    }
   },
   "插件和存放文件夹都定好了，最后选一种拿插件的方式；点下一步才会开始装，现在还不会占用你的磁盘": {
     "en-US": "The skills and storage folder have been determined, and finally choose a way to get the plug-in; click Next to start the installation, and it will not occupy your disk yet.",
@@ -797,7 +1446,18 @@
     "fr-FR": "Les compétences et le dossier de stockage ont été déterminés, et enfin choisi un moyen d'obtenir le plug-in ; cliquez sur Suivant pour démarrer l'installation, et elle n'occupera pas encore votre disque.",
     "ko-KR": "스킬과 저장 폴더가 결정되었으며, 마지막으로 플러그인을 얻을 수 있는 방법을 선택합니다. 다음을 클릭하여 설치를 시작하면 아직 디스크를 차지하지 않습니다.",
     "$files": ["src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(2033-2083)"],
-    "$id": 31620
+    "$id": 31620,
+    "$reviewed": {
+      "ar-EG": "88a837a2",
+      "de-DE": "456aeab0",
+      "en-US": "299c0c66",
+      "es-ES": "8f944524",
+      "fr-FR": "740576e5",
+      "ja-JP": "04c53502",
+      "ko-KR": "aa8b9731",
+      "pt-PT": "3073a25c",
+      "ru-RU": "76a99ad5"
+    }
   },
   "已选中，下一步继续": {
     "en-US": "Selected, continue to the next step",
@@ -810,7 +1470,18 @@
     "fr-FR": "Sélectionné, passez à l'étape suivante",
     "ko-KR": "선택되었습니다. 다음 단계로 진행하세요.",
     "$files": ["src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(5685-5698)"],
-    "$id": 31720
+    "$id": 31720,
+    "$reviewed": {
+      "ar-EG": "88fa3ca3",
+      "de-DE": "10b4b1f3",
+      "en-US": "5b433671",
+      "es-ES": "679996d3",
+      "fr-FR": "c4f8f5d1",
+      "ja-JP": "6d490905",
+      "ko-KR": "de6bbab8",
+      "pt-PT": "b865d12b",
+      "ru-RU": "f79b8e3a"
+    }
   },
   "点这张卡片选中": {
     "en-US": "Click this card to select it",
@@ -823,7 +1494,18 @@
     "fr-FR": "Cliquez sur cette carte pour la sélectionner",
     "ko-KR": "이 카드를 클릭하여 선택하세요.",
     "$files": ["src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(5702-5713)"],
-    "$id": 31721
+    "$id": 31721,
+    "$reviewed": {
+      "ar-EG": "781c88e9",
+      "de-DE": "5471771d",
+      "en-US": "9f16953f",
+      "es-ES": "c9eb8dd4",
+      "fr-FR": "fc84601a",
+      "ja-JP": "0aaca127",
+      "ko-KR": "711635fa",
+      "pt-PT": "d9a0db69",
+      "ru-RU": "002a9ee9"
+    }
   },
   "两种方式只是拿插件的途径不同，装好之后功能完全一样；以后也随时可以在插件中心增减，不用担心现在选错。": {
     "en-US": "The two methods are just different ways to get the plug-in. After installation, the functions are exactly the same; you can add or subtract them at any time in the plug-in center in the future, so you don’t have to worry about selecting the wrong one now.",
@@ -836,20 +1518,42 @@
     "fr-FR": "Les deux méthodes ne sont que des manières différentes d’obtenir le plug-in. Après l'installation, les fonctions sont exactement les mêmes ; vous pouvez les ajouter ou les soustraire à tout moment dans le centre de plug-ins à l'avenir, vous n'avez donc pas à vous soucier de sélectionner le mauvais maintenant.",
     "ko-KR": "두 가지 방법은 플러그인을 얻는 방법이 다릅니다. 설치 후 기능은 정확히 동일합니다. 나중에 플러그인 센터에서 언제든지 추가하거나 뺄 수 있으므로 지금은 잘못된 것을 선택하는 것에 대해 걱정할 필요가 없습니다.",
     "$files": ["src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(6157-6227)"],
-    "$id": 31722
+    "$id": 31722,
+    "$reviewed": {
+      "ar-EG": "b2d3a7af",
+      "de-DE": "57e6f739",
+      "en-US": "8b7855b4",
+      "es-ES": "57b68f52",
+      "fr-FR": "b6f0411a",
+      "ja-JP": "143b3b69",
+      "ko-KR": "2a94c763",
+      "pt-PT": "6f453196",
+      "ru-RU": "8f41b59f"
+    }
   },
   "离线总包里已经带了全部插件；前面选好的引擎和插件，会作为导入完成后优先启用哪一项的参考。": {
     "en-US": "All capabilities have been included in the offline total package; the engines and plug-ins selected previously will be used as a reference for which one will be enabled first after the import is completed.",
     "es-ES": "Todas las capacidades se han incluido en el paquete total fuera de línea; Los motores y complementos seleccionados previamente se utilizarán como referencia y uno de ellos se habilitará primero después de completar la importación.",
     "ar-EG": "تم تضمين جميع الإمكانات في الحزمة الإجمالية دون اتصال بالإنترنت؛ سيتم استخدام المحركات والمكونات الإضافية المحددة مسبقًا كمرجع سيتم تمكين أحدها أولاً بعد اكتمال الاستيراد.",
-    "pt-PT": "Todos os recursos foram incluídos no pacote off-line total; os motores e plug-ins selecionados anteriormente serão usados ​​como referência para qual deles será habilitado primeiro após a conclusão da importação.",
+    "pt-PT": "Todos os recursos foram incluídos no pacote off-line total; os motores e plug-ins selecionados anteriormente serão usados como referência para qual deles será habilitado primeiro após a conclusão da importação.",
     "ru-RU": "Все возможности включены в общий пакет автономной работы; выбранные ранее движки и плагины будут использоваться в качестве эталонных, для которых они будут включены в первую очередь после завершения импорта.",
     "ja-JP": "すべての機能がオフラインのトータル パッケージに含まれています。以前に選択したエンジンとプラグインは、インポートの完了後に最初に有効になる基準として使用されます。",
     "de-DE": "Alle Funktionen sind im Offline-Gesamtpaket enthalten; Die zuvor ausgewählten Engines und Plug-Ins werden als Referenz verwendet und nach Abschluss des Imports als erstes aktiviert.",
     "fr-FR": "Toutes les fonctionnalités ont été incluses dans le package total hors ligne ; les moteurs et plug-ins sélectionnés précédemment seront utilisés comme référence pour lesquels on sera activé en premier une fois l'importation terminée.",
     "ko-KR": "모든 기능이 오프라인 전체 패키지에 포함되었습니다. 이전에 선택한 엔진과 플러그인은 가져오기가 완료된 후 먼저 활성화되는 참조로 사용됩니다.",
     "$files": ["src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(6759-6825)"],
-    "$id": 31621
+    "$id": 31621,
+    "$reviewed": {
+      "ar-EG": "0fc0ce8b",
+      "de-DE": "7d9fdd9b",
+      "en-US": "5bdd180b",
+      "es-ES": "43bc4be0",
+      "fr-FR": "ca9e3a1e",
+      "ja-JP": "ebedf704",
+      "ko-KR": "2d4638b4",
+      "pt-PT": "abe87c8c",
+      "ru-RU": "de1d5962"
+    }
   },
   "有个选配插件没装上，稍后到「插件中心」点一下「下载安装」就能补上": {
     "en-US": "There is an optional plug-in that is not installed. Later, go to the \"Plug-in Center\" and click \"Download and Install\" to make up for it.",
@@ -862,7 +1566,18 @@
     "fr-FR": "Il existe un plug-in optionnel qui n'est pas installé. Plus tard, allez dans le \"Centre de plug - in\" et cliquez sur \"Télécharger et installer\" pour compenser.",
     "ko-KR": "설치되지 않은 선택적 플러그인이 있습니다. 나중에\"플러그인 센터\"로 이동하여\"다운로드 및 설치\"를 클릭하여 만회하십시오.",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(5417-5453)"],
-    "$id": 38601
+    "$id": 38601,
+    "$reviewed": {
+      "ar-EG": "a2ac586d",
+      "de-DE": "6751a88d",
+      "en-US": "af8cd494",
+      "es-ES": "fc790e39",
+      "fr-FR": "91ec8e0d",
+      "ja-JP": "7ddb92df",
+      "ko-KR": "e9786483",
+      "pt-PT": "bf57d0fd",
+      "ru-RU": "1d2e3e37"
+    }
   },
   "引擎启动遇到问题，请尝试重试或切换为极速轻巧引擎": {
     "en-US": "There was a problem starting the engine. Please try again or switch to the ultra-fast and lightweight engine.",
@@ -871,11 +1586,22 @@
     "pt-PT": "Houve um problema ao ligar o motor. Tente novamente ou mude para o motor ultrarrápido e leve.",
     "ru-RU": "Возникла проблема с запуском двигателя. Пожалуйста, попробуйте еще раз или переключитесь на сверхбыстрый и легкий движок.",
     "ja-JP": "エンジンの始動に問題が発生しました。もう一度試すか、超高速かつ軽量のエンジンに切り替えてください。",
-    "de-DE": "Es gab ein Problem beim Starten des Motors. Bitte versuchen Sie es erneut oder wechseln Sie zur ultraschnellen und leichten Engine.",
+    "de-DE": "Beim Starten der Engine ist ein Problem aufgetreten. Bitte versuchen Sie es erneut oder wechseln Sie zur ultraschnellen Leichtgewicht-Engine.",
     "fr-FR": "Il y a eu un problème au démarrage du moteur. Veuillez réessayer ou passer au moteur ultra-rapide et léger.",
     "ko-KR": "엔진을 시동하는 데 문제가 발생했습니다. 다시 시도하거나 초고속 경량 엔진으로 전환해 보세요.",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(7815-7843)"],
-    "$id": 31514
+    "$id": 31514,
+    "$reviewed": {
+      "ar-EG": "bf7344e1",
+      "de-DE": "c68fc282",
+      "en-US": "8cd9c13b",
+      "es-ES": "60651b72",
+      "fr-FR": "e0381fad",
+      "ja-JP": "e848de84",
+      "ko-KR": "9b083367",
+      "pt-PT": "5d98ac1a",
+      "ru-RU": "c5d53505"
+    }
   },
   "选配插件没能开始下载，稍后到「插件中心」点一下「下载安装」就能补上": {
     "en-US": "The optional plug-in failed to start downloading. Later, go to the \"Plug-in Center\" and click \"Download and Install\" to make up for it.",
@@ -888,7 +1614,18 @@
     "fr-FR": "Le plug-in facultatif n'a pas pu démarrer le téléchargement. Plus tard, allez dans le \"Centre de plug - in\" et cliquez sur \"Télécharger et installer\" pour compenser.",
     "ko-KR": "선택적 플러그인이 다운로드를 시작하지 못했습니다. 나중에\"플러그인 센터\"로 이동하여\"다운로드 및 설치\"를 클릭하여 만회하십시오.",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(8763-8800)"],
-    "$id": 38602
+    "$id": 38602,
+    "$reviewed": {
+      "ar-EG": "8644eb09",
+      "de-DE": "0b59db24",
+      "en-US": "797fe02c",
+      "es-ES": "a6a45ba3",
+      "fr-FR": "bca4d4de",
+      "ja-JP": "8d29d2b4",
+      "ko-KR": "9c498a1b",
+      "pt-PT": "8ef80772",
+      "ru-RU": "58c357a8"
+    }
   },
   "当前版本暂不支持导入离线总包": {
     "en-US": "The current version does not support importing offline general packages.",
@@ -901,7 +1638,18 @@
     "fr-FR": "La version actuelle ne prend pas en charge l'importation de packages généraux hors ligne.",
     "ko-KR": "현재 버전은 오프라인 일반 패키지 가져오기를 지원하지 않습니다.",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(9533-9551)"],
-    "$id": 31754
+    "$id": 31754,
+    "$reviewed": {
+      "ar-EG": "eb5782b4",
+      "de-DE": "20df3223",
+      "en-US": "c4bc4509",
+      "es-ES": "ffeda1ad",
+      "fr-FR": "a91bf1c7",
+      "ja-JP": "b6b143cf",
+      "ko-KR": "abf08339",
+      "pt-PT": "ace2247d",
+      "ru-RU": "c5cdbc38"
+    }
   },
   "还没有挑选安装包，点下面的按钮再选一次就好": {
     "en-US": "You haven't selected the installation package yet, just click the button below to select it again.",
@@ -914,7 +1662,18 @@
     "fr-FR": "Vous n'avez pas encore sélectionné le package d'installation, cliquez simplement sur le bouton ci-dessous pour le sélectionner à nouveau.",
     "ko-KR": "아직 설치 패키지를 선택하지 않았습니다. 아래 버튼을 클릭하여 다시 선택하세요.",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(9974-9999)"],
-    "$id": 31779
+    "$id": 31779,
+    "$reviewed": {
+      "ar-EG": "2a3ce183",
+      "de-DE": "8bb2d012",
+      "en-US": "5e07b991",
+      "es-ES": "ccbb81c2",
+      "fr-FR": "d6c3b525",
+      "ja-JP": "30128b30",
+      "ko-KR": "efd40339",
+      "pt-PT": "7629b82d",
+      "ru-RU": "0a378298"
+    }
   },
   "所选离线总包中未包含核心检索引擎，请确认文件为完整的 Firefly 离线总包": {
     "en-US": "The core search engine is not included in the selected offline package. Please confirm that the file is a complete Firefly offline package.",
@@ -927,7 +1686,18 @@
     "fr-FR": "Le moteur de recherche principal n'est pas inclus dans le package hors ligne sélectionné. Veuillez confirmer que le fichier est un package hors ligne Firefly complet.",
     "ko-KR": "선택한 오프라인 패키지에는 핵심 검색 엔진이 포함되어 있지 않습니다. 파일이 완전한 Firefly 오프라인 패키지인지 확인하세요.",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(10647-10690)"],
-    "$id": 31756
+    "$id": 31756,
+    "$reviewed": {
+      "ar-EG": "a9763bf0",
+      "de-DE": "84ab0341",
+      "en-US": "f9e83295",
+      "es-ES": "13549428",
+      "fr-FR": "3d98fff9",
+      "ja-JP": "9fe56069",
+      "ko-KR": "dc02e7d4",
+      "pt-PT": "7cc9efc3",
+      "ru-RU": "4a8583cd"
+    }
   },
   "离线引擎自检未通过，请确认离线总包文件完整无损": {
     "en-US": "The offline engine self-test failed. Please confirm that the offline general package file is intact.",
@@ -940,7 +1710,18 @@
     "fr-FR": "L'autotest du moteur hors ligne a échoué. Veuillez confirmer que le fichier du package général hors ligne est intact.",
     "ko-KR": "오프라인 엔진 자체 테스트에 실패했습니다. 오프라인 일반 패키지 파일이 손상되지 않았는지 확인해주세요.",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(11793-11820)"],
-    "$id": 31757
+    "$id": 31757,
+    "$reviewed": {
+      "ar-EG": "7a0ea9e5",
+      "de-DE": "bed3dfa4",
+      "en-US": "3479b524",
+      "es-ES": "f4b32417",
+      "fr-FR": "7cfd03aa",
+      "ja-JP": "59b649ea",
+      "ko-KR": "87d486b4",
+      "pt-PT": "626baef1",
+      "ru-RU": "3bbc5814"
+    }
   },
   "安装遇到问题，请重试": {
     "en-US": "Installation encountered a problem, please try again",
@@ -953,7 +1734,18 @@
     "fr-FR": "L'installation a rencontré un problème, veuillez réessayer",
     "ko-KR": "설치에 문제가 발생했습니다. 다시 시도해 주세요.",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(12569-12583)"],
-    "$id": 31758
+    "$id": 31758,
+    "$reviewed": {
+      "ar-EG": "52cc2a9d",
+      "de-DE": "56b52c07",
+      "en-US": "d9d2379f",
+      "es-ES": "2e7538e0",
+      "fr-FR": "e818f287",
+      "ja-JP": "b513e26e",
+      "ko-KR": "aca50868",
+      "pt-PT": "b7978a6c",
+      "ru-RU": "6c16463c"
+    }
   },
   "等待挑选离线安装包": {
     "en-US": "Waiting for selection of offline installation package",
@@ -966,7 +1758,18 @@
     "fr-FR": "En attente de la sélection du package d'installation hors ligne",
     "ko-KR": "오프라인 설치 패키지 선택을 기다리는 중",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(13321-13334)"],
-    "$id": 31780
+    "$id": 31780,
+    "$reviewed": {
+      "ar-EG": "69b72816",
+      "de-DE": "43dfd060",
+      "en-US": "175b4a6b",
+      "es-ES": "69bc05b0",
+      "fr-FR": "208c5cbe",
+      "ja-JP": "72c9693d",
+      "ko-KR": "b8b68a9f",
+      "pt-PT": "eab915a0",
+      "ru-RU": "230824bc"
+    }
   },
   "核心组件已下载完成，正在初始化并装载检索引擎...": {
     "en-US": "The core components have been downloaded and the search engine is being initialized and loaded...",
@@ -979,7 +1782,18 @@
     "fr-FR": "Les composants principaux ont été téléchargés et le moteur de recherche est en cours d'initialisation et de chargement...",
     "ko-KR": "핵심 구성 요소가 다운로드되었으며 검색 엔진이 초기화 및 로드되는 중입니다...",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(13454-13483)"],
-    "$id": 31839
+    "$id": 31839,
+    "$reviewed": {
+      "ar-EG": "6cd146ff",
+      "de-DE": "ec03feb0",
+      "en-US": "b692143d",
+      "es-ES": "e017ea8e",
+      "fr-FR": "c2ef985f",
+      "ja-JP": "886fd833",
+      "ko-KR": "9046c1fe",
+      "pt-PT": "761362c4",
+      "ru-RU": "8d921d13"
+    }
   },
   "安装包下载完成，正在安全解压...": {
     "en-US": "The installation package has been downloaded and is being safely decompressed...",
@@ -992,7 +1806,18 @@
     "fr-FR": "Le package d'installation a été téléchargé et est en cours de décompression en toute sécurité...",
     "ko-KR": "설치 패키지가 다운로드되었으며 안전하게 압축이 풀리는 중입니다...",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(13558-13579)"],
-    "$id": 31840
+    "$id": 31840,
+    "$reviewed": {
+      "ar-EG": "c02742a2",
+      "de-DE": "ff1f0685",
+      "en-US": "c7643ad4",
+      "es-ES": "c93e0d26",
+      "fr-FR": "5898ab51",
+      "ja-JP": "71863202",
+      "ko-KR": "26d87649",
+      "pt-PT": "5beec360",
+      "ru-RU": "286eb621"
+    }
   },
   "安装包下载完成，正在校验完整性...": {
     "en-US": "The installation package download is completed and the integrity is being verified...",
@@ -1005,7 +1830,18 @@
     "fr-FR": "Le téléchargement du package d'installation est terminé et l'intégrité est en cours de vérification...",
     "ko-KR": "설치 패키지 다운로드가 완료되어 무결성을 검증하는 중입니다...",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(13653-13675)"],
-    "$id": 31841
+    "$id": 31841,
+    "$reviewed": {
+      "ar-EG": "0d4e5086",
+      "de-DE": "3526b6c2",
+      "en-US": "0819bc10",
+      "es-ES": "03b89618",
+      "fr-FR": "b6b7f9bc",
+      "ja-JP": "1c10bfd5",
+      "ko-KR": "884c8e60",
+      "pt-PT": "4b79de6a",
+      "ru-RU": "f2049c1f"
+    }
   },
   "正在装好主检索引擎，请稍候...": {
     "en-US": "Installing the main search engine, please wait...",
@@ -1018,7 +1854,18 @@
     "fr-FR": "Installation du moteur de recherche principal, veuillez patienter...",
     "ko-KR": "기본 검색 엔진을 설치하는 중입니다. 잠시 기다려 주세요...",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(13698-13718)"],
-    "$id": 31759
+    "$id": 31759,
+    "$reviewed": {
+      "ar-EG": "61a996c7",
+      "de-DE": "5056c697",
+      "en-US": "e65c38f6",
+      "es-ES": "3b856e7b",
+      "fr-FR": "bcf1de73",
+      "ja-JP": "8a0c0fe8",
+      "ko-KR": "e0c30504",
+      "pt-PT": "a32145a9",
+      "ru-RU": "56db730f"
+    }
   },
   "正在校验并导入离线安装包，请稍候...": {
     "en-US": "Verifying and importing offline installation package, please wait...",
@@ -1031,7 +1878,18 @@
     "fr-FR": "Vérification et importation du package d'installation hors ligne, veuillez patienter...",
     "ko-KR": "오프라인 설치 패키지를 확인하고 가져오는 중입니다. 잠시 기다려 주세요...",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(13764-13787)"],
-    "$id": 31760
+    "$id": 31760,
+    "$reviewed": {
+      "ar-EG": "10b680d0",
+      "de-DE": "a7dd55ed",
+      "en-US": "8a89e51e",
+      "es-ES": "781cb6c0",
+      "fr-FR": "380af7f0",
+      "ja-JP": "9bcc5eee",
+      "ko-KR": "ae0d478f",
+      "pt-PT": "321d9837",
+      "ru-RU": "0f8298ff"
+    }
   },
   "主检索引擎已下载完成，正在进行首次启动检验...": {
     "en-US": "The main search engine has been downloaded and is undergoing first startup verification...",
@@ -1044,20 +1902,42 @@
     "fr-FR": "Le moteur de recherche principal a été téléchargé et est en cours de première vérification au démarrage...",
     "ko-KR": "메인 검색 엔진이 다운로드되어 1차 시작 검증을 진행 중입니다...",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(13831-13859)"],
-    "$id": 31842
+    "$id": 31842,
+    "$reviewed": {
+      "ar-EG": "1f57bfa8",
+      "de-DE": "4a1909a2",
+      "en-US": "11ce99cf",
+      "es-ES": "d7fc523a",
+      "fr-FR": "88f65811",
+      "ja-JP": "e00b3ec1",
+      "ko-KR": "09ecbc60",
+      "pt-PT": "8bfd5325",
+      "ru-RU": "22c0aaf8"
+    }
   },
   "主检索引擎安装完成，可以开始使用了！": {
     "en-US": "The main search engine is installed and can be used!",
     "es-ES": "¡El motor de búsqueda principal está instalado y puede utilizarse!",
     "ar-EG": "تم تثبيت محرك البحث الرئيسي ويمكن استخدامه!",
     "pt-PT": "O mecanismo de busca principal está instalado e pode ser usado!",
-    "ru-RU": "Основная поисковая система установлена ​​и можно пользоваться!",
+    "ru-RU": "Основная поисковая система установлена и можно пользоваться!",
     "ja-JP": "主要な検索エンジンがインストールされており、使用可能です!",
     "de-DE": "Die Hauptsuchmaschine ist installiert und kann genutzt werden!",
     "fr-FR": "Le moteur de recherche principal est installé et peut être utilisé !",
     "ko-KR": "메인 검색 엔진이 설치되어 사용 가능해요!",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(13895-13917)"],
-    "$id": 31762
+    "$id": 31762,
+    "$reviewed": {
+      "ar-EG": "3ce02bb9",
+      "de-DE": "2ee0f3a5",
+      "en-US": "9bb0606d",
+      "es-ES": "3506523a",
+      "fr-FR": "934ea1bb",
+      "ja-JP": "28d72ca5",
+      "ko-KR": "1420f3d1",
+      "pt-PT": "c73a1083",
+      "ru-RU": "5bca69a9"
+    }
   },
   "安装遇到问题": {
     "en-US": "Installation encountered problems",
@@ -1070,7 +1950,18 @@
     "fr-FR": "L'installation a rencontré des problèmes",
     "ko-KR": "설치에 문제가 발생했습니다.",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(13930-13940)"],
-    "$id": 31763
+    "$id": 31763,
+    "$reviewed": {
+      "ar-EG": "2f6b3497",
+      "de-DE": "a58034ef",
+      "en-US": "a0ad6859",
+      "es-ES": "a1f52699",
+      "fr-FR": "137153c9",
+      "ja-JP": "f32b0b63",
+      "ko-KR": "dd2eb96d",
+      "pt-PT": "c2203c95",
+      "ru-RU": "d5dfd0ef"
+    }
   },
   "导入离线安装包": {
     "en-US": "Import offline installation package",
@@ -1083,7 +1974,18 @@
     "fr-FR": "Importer le package d'installation hors ligne",
     "ko-KR": "오프라인 설치 패키지 가져오기",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(14371-14382)"],
-    "$id": 31766
+    "$id": 31766,
+    "$reviewed": {
+      "ar-EG": "7411650a",
+      "de-DE": "9e669023",
+      "en-US": "cb0d82ad",
+      "es-ES": "ed354f9a",
+      "fr-FR": "1e32a9cb",
+      "ja-JP": "4e9b0072",
+      "ko-KR": "de643703",
+      "pt-PT": "48d7d4c7",
+      "ru-RU": "d678d10e"
+    }
   },
   "联网在线安装": {
     "en-US": "Network online installation",
@@ -1096,7 +1998,18 @@
     "fr-FR": "Installation réseau en ligne",
     "ko-KR": "네트워크 온라인 설치",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(14386-14396)"],
-    "$id": 31767
+    "$id": 31767,
+    "$reviewed": {
+      "ar-EG": "1359a219",
+      "de-DE": "31f92b67",
+      "en-US": "5a7435ab",
+      "es-ES": "69e420f7",
+      "fr-FR": "fa34ba10",
+      "ja-JP": "d384915a",
+      "ko-KR": "63e8597f",
+      "pt-PT": "fe68b889",
+      "ru-RU": "40cc97ce"
+    }
   },
   "安装到": {
     "en-US": "Install to",
@@ -1109,7 +2022,18 @@
     "fr-FR": "Installer sur",
     "ko-KR": "에 설치하다",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(14544-14551)"],
-    "$id": 31768
+    "$id": 31768,
+    "$reviewed": {
+      "ar-EG": "d76b1403",
+      "de-DE": "8eadaa2f",
+      "en-US": "3093a278",
+      "es-ES": "f6ce9ce4",
+      "fr-FR": "de409a25",
+      "ja-JP": "ced15a2b",
+      "ko-KR": "7e6207b6",
+      "pt-PT": "8a3b776f",
+      "ru-RU": "36af0883"
+    }
   },
   "默认文件夹": {
     "en-US": "Default folder",
@@ -1122,7 +2046,18 @@
     "fr-FR": "Dossier par défaut",
     "ko-KR": "기본 폴더",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(14667-14676)"],
-    "$id": 31769
+    "$id": 31769,
+    "$reviewed": {
+      "ar-EG": "7aeb591e",
+      "de-DE": "d1cab981",
+      "en-US": "56d18a09",
+      "es-ES": "803a54cb",
+      "fr-FR": "3cd6447d",
+      "ja-JP": "64df7b48",
+      "ko-KR": "7b14f07e",
+      "pt-PT": "e353faae",
+      "ru-RU": "a101cdf9"
+    }
   },
   "正在为你装好智能文件管理": {
     "en-US": "Smart file management is being installed for you",
@@ -1135,7 +2070,18 @@
     "fr-FR": "La gestion intelligente des fichiers est en cours d'installation pour vous",
     "ko-KR": "스마트 파일 관리가 설치되고 있습니다",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(14840-14856)"],
-    "$id": 31764
+    "$id": 31764,
+    "$reviewed": {
+      "ar-EG": "5584381d",
+      "de-DE": "6a4f6919",
+      "en-US": "25073548",
+      "es-ES": "1e9c7acb",
+      "fr-FR": "324215fd",
+      "ja-JP": "74c98a74",
+      "ko-KR": "45bff071",
+      "pt-PT": "32aa8dd9",
+      "ru-RU": "15c1cc6f"
+    }
   },
   "把你准备好的安装包交给软件，剩下的事它会自动做完": {
     "en-US": "Give the software the installation package you prepared, and it will do the rest automatically.",
@@ -1148,7 +2094,18 @@
     "fr-FR": "Donnez au logiciel le package d'installation que vous avez préparé et il fera le reste automatiquement.",
     "ko-KR": "소프트웨어에 준비한 설치 패키지를 제공하면 나머지는 자동으로 수행됩니다.",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(14906-14934)"],
-    "$id": 31781
+    "$id": 31781,
+    "$reviewed": {
+      "ar-EG": "5fc62a7f",
+      "de-DE": "27b898d7",
+      "en-US": "dfe2c02e",
+      "es-ES": "08547015",
+      "fr-FR": "7ef552cf",
+      "ja-JP": "ac55556a",
+      "ko-KR": "4f0ce4eb",
+      "pt-PT": "dd710ec9",
+      "ru-RU": "92ac0dd3"
+    }
   },
   "先装好最核心的搜索大脑，剩下的插件会在后台接着装，不用一直等": {
     "en-US": "Install the core search brain first, and the rest of the skills will be installed in the background, so you don’t have to wait.",
@@ -1161,7 +2118,18 @@
     "fr-FR": "Installez d'abord le cerveau de recherche principal, et le reste des compétences sera installé en arrière-plan, vous n'aurez donc pas à attendre.",
     "ko-KR": "핵심 검색 브레인을 먼저 설치하면 나머지 스킬은 백그라운드에서 설치되므로 기다릴 필요가 없습니다.",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(14948-14982)"],
-    "$id": 31765
+    "$id": 31765,
+    "$reviewed": {
+      "ar-EG": "1e8e4915",
+      "de-DE": "fcd5dd71",
+      "en-US": "eef31ad9",
+      "es-ES": "14dd2e15",
+      "fr-FR": "85254048",
+      "ja-JP": "8bb40706",
+      "ko-KR": "c41b13aa",
+      "pt-PT": "de329599",
+      "ru-RU": "44415998"
+    }
   },
   "开启智能文件管理之旅": {
     "en-US": "Start the journey of intelligent file management",
@@ -1174,7 +2142,18 @@
     "fr-FR": "Commencez l’aventure de la gestion intelligente des fichiers",
     "ko-KR": "지능형 파일 관리의 여정을 시작하세요",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(15769-15783)"],
-    "$id": 31772
+    "$id": 31772,
+    "$reviewed": {
+      "ar-EG": "45f9da71",
+      "de-DE": "448ed8ed",
+      "en-US": "4210448c",
+      "es-ES": "5904c863",
+      "fr-FR": "474dd5a6",
+      "ja-JP": "3fd6bc42",
+      "ko-KR": "50651df6",
+      "pt-PT": "eb98a14a",
+      "ru-RU": "c3296429"
+    }
   },
   "请挑选离线安装包": {
     "en-US": "Please select the offline installation package",
@@ -1187,7 +2166,18 @@
     "fr-FR": "Veuillez sélectionner le package d'installation hors ligne",
     "ko-KR": "오프라인 설치 패키지를 선택하세요.",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(16721-16733)"],
-    "$id": 31782
+    "$id": 31782,
+    "$reviewed": {
+      "ar-EG": "545aa53e",
+      "de-DE": "b94f4536",
+      "en-US": "8509b48f",
+      "es-ES": "b446e1e3",
+      "fr-FR": "b78948ff",
+      "ja-JP": "1ba00d47",
+      "ko-KR": "e2366e93",
+      "pt-PT": "363700b8",
+      "ru-RU": "a365b020"
+    }
   },
   "选中你事先下载好的完整安装包，软件会自动把它装到上一步选好的文件夹里；全程不联网，也不会上传任何文件。": {
     "en-US": "Select the complete installation package you downloaded in advance, and the software will automatically install it into the folder selected in the previous step; the entire process will not be connected to the Internet, and no files will be uploaded.",
@@ -1200,12 +2190,23 @@
     "fr-FR": "Sélectionnez le package d'installation complet que vous avez téléchargé à l'avance et le logiciel l'installera automatiquement dans le dossier sélectionné à l'étape précédente ; l'ensemble du processus ne sera pas connecté à Internet et aucun fichier ne sera téléchargé.",
     "ko-KR": "미리 다운로드한 전체 설치 패키지를 선택하면 소프트웨어가 이전 단계에서 선택한 폴더에 자동으로 설치합니다. 전체 프로세스는 인터넷에 연결되지 않으며 파일도 업로드되지 않습니다.",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(16867-16945)"],
-    "$id": 31783
+    "$id": 31783,
+    "$reviewed": {
+      "ar-EG": "1bfd5e86",
+      "de-DE": "3cac19f5",
+      "en-US": "34ae723a",
+      "es-ES": "95da49c7",
+      "fr-FR": "f35f7299",
+      "ja-JP": "d634f651",
+      "ko-KR": "1dbaf291",
+      "pt-PT": "388c5e12",
+      "ru-RU": "288b0f07"
+    }
   },
   "还没有安装包？前往官网下载页面获取离线总包：": {
     "en-US": "Don't have an installation package? Go to the official download page to get the offline bundle:",
     "es-ES": "¿No tienes un paquete de instalación? Ve a la página de descarga oficial para obtener el paquete sin conexión:",
-    "ar-EG": " ليس لديك حزمة تثبيت؟ انتقل إلى صفحة التنزيل الرسمية للحصول على الحزمة دون اتصال:",
+    "ar-EG": "ليس لديك حزمة تثبيت؟ انتقل إلى صفحة التنزيل الرسمية للحصول على الحزمة دون اتصال:",
     "pt-PT": "Não tem um pacote de instalação? Vá à página de download oficial para obter o pacote offline:",
     "ru-RU": "У вас нет установочного пакета? Перейдите на официальную страницу загрузки, чтобы получить автономный пакет:",
     "ja-JP": "インストール パッケージをお持ちでない場合は、公式ダウンロード ページにアクセスしてオフライン バンドルを入手してください:",
@@ -1213,7 +2214,18 @@
     "fr-FR": "Vous n'avez pas de package d'installation ? Rendez-vous sur la page de téléchargement officielle pour obtenir le bundle hors ligne :",
     "ko-KR": "설치 패키지가 없으신가요? 공식 다운로드 페이지에서 오프라인 패키지를 받으세요:",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(17098-17124)"],
-    "$id": 41142
+    "$id": 41142,
+    "$reviewed": {
+      "ar-EG": "a6f77096",
+      "de-DE": "03925cfc",
+      "en-US": "2f1972ef",
+      "es-ES": "1fbf64b0",
+      "fr-FR": "5d9bb29c",
+      "ja-JP": "29905cf1",
+      "ko-KR": "185f5057",
+      "pt-PT": "f125014d",
+      "ru-RU": "d1c398b3"
+    }
   },
   "无法打开下载页面": {
     "en-US": "Unable to open download page",
@@ -1226,7 +2238,18 @@
     "fr-FR": "Impossible d'ouvrir la page de téléchargement",
     "ko-KR": "다운로드 페이지를 열 수 없습니다",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(17335-17347)"],
-    "$id": 32835
+    "$id": 32835,
+    "$reviewed": {
+      "ar-EG": "f5b326f9",
+      "de-DE": "128a8b6a",
+      "en-US": "c162a541",
+      "es-ES": "45786302",
+      "fr-FR": "609d5959",
+      "ja-JP": "5aedcedf",
+      "ko-KR": "0251c517",
+      "pt-PT": "c4845b69",
+      "ru-RU": "2eb9bfdf"
+    }
   },
   "选择离线安装包": {
     "en-US": "Select offline installation package",
@@ -1239,7 +2262,18 @@
     "fr-FR": "Sélectionnez le package d'installation hors ligne",
     "ko-KR": "오프라인 설치 패키지 선택",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(18486-18497)"],
-    "$id": 31784
+    "$id": 31784,
+    "$reviewed": {
+      "ar-EG": "64109fef",
+      "de-DE": "5063ebb7",
+      "en-US": "8be4a248",
+      "es-ES": "b446e1e3",
+      "fr-FR": "68e9257f",
+      "ja-JP": "3f941838",
+      "ko-KR": "a84b3afc",
+      "pt-PT": "363700b8",
+      "ru-RU": "fedc6caf"
+    }
   },
   "也可以返回上一步改成在线安装，让软件联网自动下载": {
     "en-US": "You can also go back to the previous step and change to online installation, so that the software can be automatically downloaded online.",
@@ -1252,7 +2286,18 @@
     "fr-FR": "Vous pouvez également revenir à l'étape précédente et passer à l'installation en ligne, afin que le logiciel puisse être automatiquement téléchargé en ligne.",
     "ko-KR": "이전 단계로 돌아가서 온라인 설치로 변경하면 소프트웨어가 온라인에서 자동으로 다운로드될 수도 있습니다.",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(18610-18638)"],
-    "$id": 31785
+    "$id": 31785,
+    "$reviewed": {
+      "ar-EG": "7ccac5d3",
+      "de-DE": "aa47a1bc",
+      "en-US": "624ff837",
+      "es-ES": "cddfd9c3",
+      "fr-FR": "ae32c34a",
+      "ja-JP": "c148bba7",
+      "ko-KR": "65208761",
+      "pt-PT": "85e580b4",
+      "ru-RU": "487b6d27"
+    }
   },
   "自检中": {
     "en-US": "Self-checking",
@@ -1265,7 +2310,18 @@
     "fr-FR": "Auto-vérification",
     "ko-KR": "자가 점검",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(20095-20102)"],
-    "$id": 31843
+    "$id": 31843,
+    "$reviewed": {
+      "ar-EG": "f3c82c11",
+      "de-DE": "7a0c151c",
+      "en-US": "3b1cfd35",
+      "es-ES": "e2e3a3da",
+      "fr-FR": "83fee093",
+      "ja-JP": "4e621f7a",
+      "ko-KR": "ba3459f1",
+      "pt-PT": "95813167",
+      "ru-RU": "8f90109b"
+    }
   },
   "正在校验并安全解压安装包...": {
     "en-US": "Verifying and safely decompressing the installation package...",
@@ -1278,7 +2334,18 @@
     "fr-FR": "Vérification et décompression en toute sécurité du package d'installation...",
     "ko-KR": "설치 패키지를 확인하고 안전하게 압축을 푸는 중...",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(21250-21269)"],
-    "$id": 31844
+    "$id": 31844,
+    "$reviewed": {
+      "ar-EG": "83feee2e",
+      "de-DE": "39f073b9",
+      "en-US": "763c6d19",
+      "es-ES": "97a57131",
+      "fr-FR": "43ca27eb",
+      "ja-JP": "54a3f864",
+      "ko-KR": "65f76637",
+      "pt-PT": "ca037920",
+      "ru-RU": "d5bd5e7f"
+    }
   },
   "正在校验文件完整性...": {
     "en-US": "Verifying file integrity...",
@@ -1291,7 +2358,18 @@
     "fr-FR": "Vérification de l'intégrité des fichiers...",
     "ko-KR": "파일 무결성 확인 중...",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(21471-21487)"],
-    "$id": 31845
+    "$id": 31845,
+    "$reviewed": {
+      "ar-EG": "71c69b76",
+      "de-DE": "4fe37a26",
+      "en-US": "803b5a5c",
+      "es-ES": "b1d1e8c0",
+      "fr-FR": "091e6943",
+      "ja-JP": "9bd03240",
+      "ko-KR": "f7780189",
+      "pt-PT": "7dc177ea",
+      "ru-RU": "730eda41"
+    }
   },
   "正在下载...": {
     "en-US": "Downloading...",
@@ -1304,7 +2382,18 @@
     "fr-FR": "Téléchargement...",
     "ko-KR": "다운로드 중...",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(22286-22297)"],
-    "$id": 31846
+    "$id": 31846,
+    "$reviewed": {
+      "ar-EG": "3e41fa1c",
+      "de-DE": "5a2a5ce3",
+      "en-US": "66f3ac75",
+      "es-ES": "6984f0fb",
+      "fr-FR": "c52e6403",
+      "ja-JP": "1dce1b57",
+      "ko-KR": "88ff426e",
+      "pt-PT": "5fc65640",
+      "ru-RU": "a90ed335"
+    }
   },
   "正在连接高速下载节点...": {
     "en-US": "Connecting to high-speed download node...",
@@ -1317,7 +2406,18 @@
     "fr-FR": "Connexion au nœud de téléchargement haut débit...",
     "ko-KR": "고속 다운로드 노드에 연결 중...",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(22733-22750)"],
-    "$id": 31847
+    "$id": 31847,
+    "$reviewed": {
+      "ar-EG": "4522f371",
+      "de-DE": "0621dc12",
+      "en-US": "519694bf",
+      "es-ES": "74830f10",
+      "fr-FR": "5888dd1c",
+      "ja-JP": "43e131bb",
+      "ko-KR": "a9adaa18",
+      "pt-PT": "0df0038c",
+      "ru-RU": "c568030d"
+    }
   },
   "预计还需": {
     "en-US": "It is expected that more",
@@ -1330,10 +2430,21 @@
     "fr-FR": "On s'attend à ce que davantage",
     "ko-KR": "더욱 많아질 것으로 예상됩니다",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(23084-23092)"],
-    "$id": 31848
+    "$id": 31848,
+    "$reviewed": {
+      "ar-EG": "af2accaf",
+      "de-DE": "83cd8e30",
+      "en-US": "70229a40",
+      "es-ES": "8b65fe1d",
+      "fr-FR": "88a19681",
+      "ja-JP": "7ac34d35",
+      "ko-KR": "a8eb028c",
+      "pt-PT": "8eb65756",
+      "ru-RU": "0033cfb0"
+    }
   },
   "秒": {
-    "en-US": "Seconds  ",
+    "en-US": "Seconds",
     "es-ES": "Segundos",
     "ar-EG": "ثانية",
     "pt-PT": "Segundos",
@@ -1343,7 +2454,18 @@
     "fr-FR": "Secondes",
     "ko-KR": "초",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(23455-23460)"],
-    "$id": 31849
+    "$id": 31849,
+    "$reviewed": {
+      "ar-EG": "8fdf716e",
+      "de-DE": "3655e933",
+      "en-US": "5fb1db52",
+      "es-ES": "6de9df82",
+      "fr-FR": "c255ffab",
+      "ja-JP": "eb6aaba1",
+      "ko-KR": "3845248e",
+      "pt-PT": "6de9df82",
+      "ru-RU": "0be9aa07"
+    }
   },
   "核心组件已全部下载完成！": {
     "en-US": "All core components have been downloaded!",
@@ -1356,7 +2478,18 @@
     "fr-FR": "Tous les composants principaux ont été téléchargés !",
     "ko-KR": "모든 핵심 구성 요소가 다운로드되었습니다!",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(24213-24229)"],
-    "$id": 31850
+    "$id": 31850,
+    "$reviewed": {
+      "ar-EG": "334d37a2",
+      "de-DE": "c28d353d",
+      "en-US": "3a3d34b5",
+      "es-ES": "7f232986",
+      "fr-FR": "fe5d5574",
+      "ja-JP": "3793231d",
+      "ko-KR": "8f0f06f7",
+      "pt-PT": "311a6e31",
+      "ru-RU": "447475a2"
+    }
   },
   "正在首次启动检索引擎并测试检索功能，通常需要约1分钟，请稍候...": {
     "en-US": "Starting the search engine for the first time and testing the search function, it usually takes about 1 minute, please wait...",
@@ -1369,7 +2502,18 @@
     "fr-FR": "Démarrer le moteur de recherche pour la première fois et tester la fonction de recherche, cela prend généralement environ 1 minute, veuillez patienter...",
     "ko-KR": "처음 검색 엔진을 시작하고 검색 기능을 테스트,그것은 일반적으로 약 1 분 정도 걸립니다,기다려주십시오...",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(24356-24393)"],
-    "$id": 38606
+    "$id": 38606,
+    "$reviewed": {
+      "ar-EG": "bd70a00a",
+      "de-DE": "80f87ca1",
+      "en-US": "7ad43310",
+      "es-ES": "256ef050",
+      "fr-FR": "0945ac82",
+      "ja-JP": "06433113",
+      "ko-KR": "e3398dc3",
+      "pt-PT": "051a312e",
+      "ru-RU": "399c560f"
+    }
   },
   "主检索引擎安装完成，其它插件继续后台下载，不影响你现在就开始用": {
     "en-US": "The main search engine is installed, and other plug-ins continue to download in the background. It does not affect your ability to start using it now.",
@@ -1382,7 +2526,18 @@
     "fr-FR": "Le moteur de recherche principal est installé et les autres plug-ins continuent à se télécharger en arrière-plan. Cela n’affecte pas votre capacité à commencer à l’utiliser maintenant.",
     "ko-KR": "기본 검색 엔진이 설치되고 다른 플러그인은 백그라운드에서 계속 다운로드됩니다. 지금 사용을 시작하는 능력에는 영향을 미치지 않습니다.",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(24924-24959)"],
-    "$id": 31770
+    "$id": 31770,
+    "$reviewed": {
+      "ar-EG": "a0d98b7b",
+      "de-DE": "54ba2851",
+      "en-US": "5d957a37",
+      "es-ES": "64f35a7a",
+      "fr-FR": "3938eece",
+      "ja-JP": "1184ac54",
+      "ko-KR": "bca1a326",
+      "pt-PT": "d684b1e8",
+      "ru-RU": "f49c4f43"
+    }
   },
   "重试": {
     "en-US": "Retry",
@@ -1395,7 +2550,18 @@
     "fr-FR": "Réessayer",
     "ko-KR": "재시도",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(26114-26120)"],
-    "$id": 28468
+    "$id": 28468,
+    "$reviewed": {
+      "ar-EG": "2e47b5f2",
+      "de-DE": "6a36d3b7",
+      "en-US": "9f5cd8a2",
+      "es-ES": "adec7b4f",
+      "fr-FR": "895d416b",
+      "ja-JP": "326dbaa2",
+      "ko-KR": "548fe005",
+      "pt-PT": "4536605b",
+      "ru-RU": "9e506acb"
+    }
   },
   "也可以返回上一步，换一种安装方式再试": {
     "en-US": "You can also go back to the previous step and try another installation method.",
@@ -1408,7 +2574,18 @@
     "fr-FR": "Vous pouvez également revenir à l'étape précédente et essayer une autre méthode d'installation.",
     "ko-KR": "이전 단계로 돌아가서 다른 설치 방법을 시도해 볼 수도 있습니다.",
     "$files": ["src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(26246-26268)"],
-    "$id": 31771
+    "$id": 31771,
+    "$reviewed": {
+      "ar-EG": "16382174",
+      "de-DE": "789bdb2a",
+      "en-US": "0dcd1c79",
+      "es-ES": "d41d98b4",
+      "fr-FR": "26ea458d",
+      "ja-JP": "c99f2e5e",
+      "ko-KR": "f2308057",
+      "pt-PT": "64fcc420",
+      "ru-RU": "e14bded1"
+    }
   },
   "选择语言": {
     "en-US": "Select language",
@@ -1421,7 +2598,18 @@
     "fr-FR": "Sélectionnez la langue",
     "ko-KR": "언어 선택",
     "$files": ["src/renderer/components/welcome/WelcomeStepper.tsx(599-607)"],
-    "$id": 38539
+    "$id": 38539,
+    "$reviewed": {
+      "ar-EG": "bf193eb5",
+      "de-DE": "07244288",
+      "en-US": "daea52c9",
+      "es-ES": "566b1678",
+      "fr-FR": "b3ffc5bd",
+      "ja-JP": "78631e51",
+      "ko-KR": "21295cab",
+      "pt-PT": "5262e2dc",
+      "ru-RU": "daf1108f"
+    }
   },
   "能力装配": {
     "en-US": "Ability assembly",
@@ -1434,7 +2622,18 @@
     "fr-FR": "Assemblage de capacités",
     "ko-KR": "능력 집합",
     "$files": ["src/renderer/components/welcome/WelcomeStepper.tsx(614-622)"],
-    "$id": 38540
+    "$id": 38540,
+    "$reviewed": {
+      "ar-EG": "c21c0feb",
+      "de-DE": "d1d6de10",
+      "en-US": "2bd6a30b",
+      "es-ES": "532a134c",
+      "fr-FR": "b48e5cbd",
+      "ja-JP": "1cdb245f",
+      "ko-KR": "7b961447",
+      "pt-PT": "03e6ea7c",
+      "ru-RU": "039b375e"
+    }
   },
   "安装目录": {
     "en-US": "Installation directory",
@@ -1447,7 +2646,18 @@
     "fr-FR": "Répertoire d'installation",
     "ko-KR": "설치 디렉토리",
     "$files": ["src/renderer/components/welcome/WelcomeStepper.tsx(629-637)"],
-    "$id": 38541
+    "$id": 38541,
+    "$reviewed": {
+      "ar-EG": "7f4a6a70",
+      "de-DE": "6aa6ec30",
+      "en-US": "79d047c2",
+      "es-ES": "f62e34d1",
+      "fr-FR": "1099d695",
+      "ja-JP": "134bc4ba",
+      "ko-KR": "b3fcb579",
+      "pt-PT": "2cd14840",
+      "ru-RU": "42d66242"
+    }
   },
   "插件安装方式": {
     "en-US": "Plug-in installation method",
@@ -1460,7 +2670,18 @@
     "fr-FR": "Méthode d'installation du plug-in",
     "ko-KR": "플러그인 설치 방법",
     "$files": ["src/renderer/components/welcome/WelcomeStepper.tsx(644-654)"],
-    "$id": 38542
+    "$id": 38542,
+    "$reviewed": {
+      "ar-EG": "50165579",
+      "de-DE": "b2b9f0ed",
+      "en-US": "18e803f7",
+      "es-ES": "75c2381e",
+      "fr-FR": "1dd8129e",
+      "ja-JP": "fa95e9cb",
+      "ko-KR": "a7134f85",
+      "pt-PT": "d102c751",
+      "ru-RU": "ba65c939"
+    }
   },
   "安装完成": {
     "en-US": "Installation complete",
@@ -1473,7 +2694,18 @@
     "fr-FR": "Installation terminée",
     "ko-KR": "설치 완료",
     "$files": ["src/renderer/components/welcome/WelcomeStepper.tsx(661-669)"],
-    "$id": 38543
+    "$id": 38543,
+    "$reviewed": {
+      "ar-EG": "8b8e5690",
+      "de-DE": "207b03e2",
+      "en-US": "a1a644dd",
+      "es-ES": "b6a10143",
+      "fr-FR": "324e68f1",
+      "ja-JP": "b231c964",
+      "ko-KR": "5372f407",
+      "pt-PT": "a274402b",
+      "ru-RU": "17833585"
+    }
   },
   "第 {step} 步 / 共 5 步": {
     "en-US": "Step {step} / 5 steps in total",
@@ -1486,7 +2718,18 @@
     "fr-FR": "Étape {step} / 5 étapes au total",
     "ko-KR": "{step} 단계 / 총 5단계",
     "$files": ["src/renderer/components/welcome/WelcomeStepper.tsx(1031-1053)"],
-    "$id": 31773
+    "$id": 31773,
+    "$reviewed": {
+      "ar-EG": "0d333e20",
+      "de-DE": "344c322c",
+      "en-US": "692f282f",
+      "es-ES": "4120efa5",
+      "fr-FR": "de36c1e0",
+      "ja-JP": "d6886ac0",
+      "ko-KR": "413730a6",
+      "pt-PT": "5bcf221f",
+      "ru-RU": "01249fb8"
+    }
   },
   "萤核智能文件夹": {
     "en-US": "Firefly AI Folder",
@@ -1499,6 +2742,17 @@
     "fr-FR": "Firefly AI Folder",
     "ko-KR": "Firefly AI Folder",
     "$files": ["src/renderer/components/welcome/WelcomeWizard.tsx(5662-5673)"],
-    "$id": 2978
+    "$id": 2978,
+    "$reviewed": {
+      "ar-EG": "b33198ce",
+      "de-DE": "b33198ce",
+      "en-US": "b33198ce",
+      "es-ES": "b33198ce",
+      "fr-FR": "b33198ce",
+      "ja-JP": "b33198ce",
+      "ko-KR": "b33198ce",
+      "pt-PT": "b33198ce",
+      "ru-RU": "b33198ce"
+    }
   }
 }

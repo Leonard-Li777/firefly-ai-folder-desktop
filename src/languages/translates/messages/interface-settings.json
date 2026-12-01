@@ -10,10 +10,21 @@
     "fr-FR": "La langue change... veuillez patienter",
     "ko-KR": "언어를 전환하는 중입니다...잠시 기다려 주십시오",
     "$files": [
-      "src/renderer/components/settings/interface-settings.tsx(2871-2888)",
-      "src/renderer/components/settings/interface-settings.tsx(20231-20248)"
+      "src/renderer/components/settings/interface-settings.tsx(20231-20248)",
+      "src/renderer/components/settings/interface-settings.tsx(2871-2888)"
     ],
-    "$id": 7814
+    "$id": 7814,
+    "$reviewed": {
+      "ar-EG": "c8e41bc3",
+      "de-DE": "967304ca",
+      "en-US": "13daaaf4",
+      "es-ES": "652a9af1",
+      "fr-FR": "b7cbe079",
+      "ja-JP": "39ba3033",
+      "ko-KR": "778a1004",
+      "pt-PT": "c5bbf16a",
+      "ru-RU": "071c3dca"
+    }
   },
   "语言已切换，正在刷新页面...": {
     "en-US": "Language has been switched, refreshing the page...",
@@ -26,7 +37,18 @@
     "fr-FR": "La langue a été changée, la page est en cours de rafraîchissement...",
     "ko-KR": "언어가 전환되었습니다. 페이지를 새로 고치는 중...",
     "$files": ["src/renderer/components/settings/interface-settings.tsx(3090-3109)"],
-    "$id": 2815
+    "$id": 2815,
+    "$reviewed": {
+      "ar-EG": "920ae209",
+      "de-DE": "feb25867",
+      "en-US": "2ef7ac03",
+      "es-ES": "bf57d5f5",
+      "fr-FR": "c9b97e35",
+      "ja-JP": "4f7e51df",
+      "ko-KR": "cc646d26",
+      "pt-PT": "8c8434ea",
+      "ru-RU": "c782d07c"
+    }
   },
   "切换语言失败,请重试": {
     "en-US": "Failed to switch language, please try again",
@@ -39,12 +61,23 @@
     "fr-FR": "Échec du changement de langue, veuillez réessayer",
     "ko-KR": "언어를 전환하지 못했습니다. 다시 시도해 주세요.",
     "$files": ["src/renderer/components/settings/interface-settings.tsx(3306-3320)"],
-    "$id": 2910
+    "$id": 2910,
+    "$reviewed": {
+      "ar-EG": "aa0e920e",
+      "de-DE": "d5c297f6",
+      "en-US": "a72ae976",
+      "es-ES": "ad3f5600",
+      "fr-FR": "1e4be637",
+      "ja-JP": "610dff08",
+      "ko-KR": "41711907",
+      "pt-PT": "b214e25b",
+      "ru-RU": "e9f20882"
+    }
   },
   "浅色主题": {
-    "en-US": "Light theme  ",
+    "en-US": "Light theme",
     "es-ES": "Tema claro",
-    "ar-EG": "السمة الفاتحة  ",
+    "ar-EG": "السمة الفاتحة",
     "pt-PT": "Tema claro",
     "ru-RU": "Светлая тема",
     "ja-JP": "ライトテーマ",
@@ -52,12 +85,23 @@
     "fr-FR": "Thème clair",
     "ko-KR": "라이트 테마",
     "$files": ["src/renderer/components/settings/interface-settings.tsx(3910-3918)"],
-    "$id": 3118
+    "$id": 3118,
+    "$reviewed": {
+      "ar-EG": "bfccc897",
+      "de-DE": "78a572c4",
+      "en-US": "9e5ba0f0",
+      "es-ES": "9437ba2a",
+      "fr-FR": "976aae3d",
+      "ja-JP": "1e4aee85",
+      "ko-KR": "57bc04e9",
+      "pt-PT": "9437ba2a",
+      "ru-RU": "b45bbb45"
+    }
   },
   "始终使用浅色界面": {
-    "en-US": "Always use light interface  ",
+    "en-US": "Always use light interface",
     "es-ES": "Usar siempre la interfaz clara",
-    "ar-EG": "استخدم دائمًا الواجهة الفاتحة  ",
+    "ar-EG": "استخدم دائمًا الواجهة الفاتحة",
     "pt-PT": "Utilizar sempre a interface clara",
     "ru-RU": "Всегда использовать светлый интерфейс",
     "ja-JP": "常にライトインターフェースを使用",
@@ -65,12 +109,23 @@
     "fr-FR": "Utiliser toujours une interface claire",
     "ko-KR": "항상 라이트 인터페이스 사용",
     "$files": ["src/renderer/components/settings/interface-settings.tsx(3934-3946)"],
-    "$id": 3119
+    "$id": 3119,
+    "$reviewed": {
+      "ar-EG": "e0df6acd",
+      "de-DE": "0d8cde51",
+      "en-US": "c5ee9d38",
+      "es-ES": "ab2b0b97",
+      "fr-FR": "34151645",
+      "ja-JP": "7b6cede9",
+      "ko-KR": "3a8192ae",
+      "pt-PT": "be44cd09",
+      "ru-RU": "32bd01a0"
+    }
   },
   "深色主题": {
-    "en-US": "Dark theme  ",
+    "en-US": "Dark theme",
     "es-ES": "Tema oscuro",
-    "ar-EG": "السمة الداكنة  ",
+    "ar-EG": "السمة الداكنة",
     "pt-PT": "Tema escuro",
     "ru-RU": "Тёмная тема",
     "ja-JP": "ダークテーマ",
@@ -78,12 +133,23 @@
     "fr-FR": "Thème sombre",
     "ko-KR": "다크 테마",
     "$files": ["src/renderer/components/settings/interface-settings.tsx(3981-3989)"],
-    "$id": 3120
+    "$id": 3120,
+    "$reviewed": {
+      "ar-EG": "b022df27",
+      "de-DE": "414d8d7e",
+      "en-US": "d51c5960",
+      "es-ES": "f0260635",
+      "fr-FR": "d7f4d197",
+      "ja-JP": "775abc9d",
+      "ko-KR": "af95f3f5",
+      "pt-PT": "92d7940c",
+      "ru-RU": "ec1c55d8"
+    }
   },
   "始终使用深色界面": {
-    "en-US": "Always use dark interface  ",
+    "en-US": "Always use dark interface",
     "es-ES": "Usar siempre la interfaz oscura",
-    "ar-EG": "استخدم دائمًا الواجهة الداكنة  ",
+    "ar-EG": "استخدم دائمًا الواجهة الداكنة",
     "pt-PT": "Utilizar sempre a interface escura",
     "ru-RU": "Всегда использовать тёмный интерфейс",
     "ja-JP": "常にダークインターフェースを使用",
@@ -91,12 +157,23 @@
     "fr-FR": "Utiliser toujours une interface sombre",
     "ko-KR": "항상 다크 인터페이스 사용",
     "$files": ["src/renderer/components/settings/interface-settings.tsx(4005-4017)"],
-    "$id": 3121
+    "$id": 3121,
+    "$reviewed": {
+      "ar-EG": "c3b1ee9e",
+      "de-DE": "46845b21",
+      "en-US": "3f2ba2a5",
+      "es-ES": "286d331a",
+      "fr-FR": "b4094d16",
+      "ja-JP": "5583498a",
+      "ko-KR": "7d40bc1d",
+      "pt-PT": "1d0eb74e",
+      "ru-RU": "21406dc7"
+    }
   },
   "跟随系统": {
-    "en-US": "Follow system  ",
+    "en-US": "Follow system",
     "es-ES": "Seguir el sistema",
-    "ar-EG": "اتبع النظام  ",
+    "ar-EG": "اتبع النظام",
     "pt-PT": "Seguir o sistema",
     "ru-RU": "Следовать системе",
     "ja-JP": "システムに従う",
@@ -104,12 +181,23 @@
     "fr-FR": "Suivre le système",
     "ko-KR": "시스템 설정 따르기",
     "$files": ["src/renderer/components/settings/interface-settings.tsx(4052-4060)"],
-    "$id": 3122
+    "$id": 3122,
+    "$reviewed": {
+      "ar-EG": "d7376184",
+      "de-DE": "9205988b",
+      "en-US": "1b16bcb0",
+      "es-ES": "7600350f",
+      "fr-FR": "d975272f",
+      "ja-JP": "0d3a99fd",
+      "ko-KR": "e038e6ba",
+      "pt-PT": "50b45f6a",
+      "ru-RU": "c538edd4"
+    }
   },
   "根据系统设置自动切换": {
-    "en-US": "Automatically switch based on system settings  ",
+    "en-US": "Automatically switch based on system settings",
     "es-ES": "Cambiar automáticamente según la configuración del sistema",
-    "ar-EG": "التبديل تلقائيًا وفقًا لإعدادات النظام  ",
+    "ar-EG": "التبديل تلقائيًا وفقًا لإعدادات النظام",
     "pt-PT": "Alternar automaticamente consoante as definições do sistema",
     "ru-RU": "Автоматически переключаться в соответствии с настройками системы",
     "ja-JP": "システム設定に応じて自動で切り替え",
@@ -117,12 +205,23 @@
     "fr-FR": "Basculer automatiquement selon les paramètres du système",
     "ko-KR": "시스템 설정에 따라 자동 전환",
     "$files": ["src/renderer/components/settings/interface-settings.tsx(4076-4090)"],
-    "$id": 3123
+    "$id": 3123,
+    "$reviewed": {
+      "ar-EG": "344ba6e3",
+      "de-DE": "eb418ac8",
+      "en-US": "7223f22a",
+      "es-ES": "5792390e",
+      "fr-FR": "53fe90c2",
+      "ja-JP": "c2478f2b",
+      "ko-KR": "5feab2f6",
+      "pt-PT": "b61447a7",
+      "ru-RU": "127b88bf"
+    }
   },
   "界面设置": {
-    "en-US": "Interface settings  ",
+    "en-US": "Interface settings",
     "es-ES": "Configuración de la interfaz",
-    "ar-EG": "إعدادات الواجهة  ",
+    "ar-EG": "إعدادات الواجهة",
     "pt-PT": "Definições da interface",
     "ru-RU": "Настройки интерфейса",
     "ja-JP": "インターフェース設定",
@@ -130,12 +229,23 @@
     "fr-FR": "Paramètres de l'interface",
     "ko-KR": "인터페이스 설정",
     "$files": ["src/renderer/components/settings/interface-settings.tsx(4484-4492)"],
-    "$id": 3128
+    "$id": 3128,
+    "$reviewed": {
+      "ar-EG": "e742b827",
+      "de-DE": "efa091f0",
+      "en-US": "f5770798",
+      "es-ES": "e952670e",
+      "fr-FR": "f4d50a92",
+      "ja-JP": "adc484c2",
+      "ko-KR": "c81bb080",
+      "pt-PT": "0bdac074",
+      "ru-RU": "14152571"
+    }
   },
   "自定义应用的外观和界面行为": {
-    "en-US": "Customize the app's appearance and interface behavior  ",
+    "en-US": "Customize the app's appearance and interface behavior",
     "es-ES": "Personalizar la apariencia y el comportamiento de la interfaz de la aplicación",
-    "ar-EG": "تخصيص مظهر التطبيق وسلوك واجهته  ",
+    "ar-EG": "تخصيص مظهر التطبيق وسلوك واجهته",
     "pt-PT": "Personalizar a aparência e o comportamento da interface da aplicação",
     "ru-RU": "Настройка внешнего вида и поведения приложения",
     "ja-JP": "アプリの外観とインターフェース動作をカスタマイズ",
@@ -143,7 +253,18 @@
     "fr-FR": "Personnaliser l'apparence et le comportement de l'interface de l'application",
     "ko-KR": "앱의 외관 및 인터페이스 동작을 사용자 정의",
     "$files": ["src/renderer/components/settings/interface-settings.tsx(4554-4571)"],
-    "$id": 3129
+    "$id": 3129,
+    "$reviewed": {
+      "ar-EG": "def0dcd3",
+      "de-DE": "9df3f614",
+      "en-US": "e400aa33",
+      "es-ES": "26e4852f",
+      "fr-FR": "3de822d2",
+      "ja-JP": "93aa6904",
+      "ko-KR": "de42d50d",
+      "pt-PT": "70f5883f",
+      "ru-RU": "165bbff0"
+    }
   },
   "关闭时，最小化到托盘": {
     "en-US": "Minimize to tray on close",
@@ -156,7 +277,18 @@
     "fr-FR": "Minimiser dans la barre d'état système lors de la fermeture",
     "ko-KR": "닫혀 있으면 트레이로 최소화하세요.",
     "$files": ["src/renderer/components/settings/interface-settings.tsx(4932-4946)"],
-    "$id": 7982
+    "$id": 7982,
+    "$reviewed": {
+      "ar-EG": "5fd17a04",
+      "de-DE": "3f8582b4",
+      "en-US": "526d1f76",
+      "es-ES": "0343785d",
+      "fr-FR": "38d20102",
+      "ja-JP": "ac008880",
+      "ko-KR": "3a539143",
+      "pt-PT": "1f9f8ef0",
+      "ru-RU": "d8c80b3a"
+    }
   },
   "关闭主窗口时将应用隐藏到系统右下角托盘，可通过托盘图标重新打开应用": {
     "en-US": "When the main window is closed, hide the app to the system tray in the lower-right corner; the app can be reopened via the tray icon",
@@ -169,12 +301,23 @@
     "fr-FR": "Lors de la fermeture de la fenêtre principale, l'application se cache dans la barre d'état système en bas à droite ; l'icône de la barre d'état permet de rouvrir l'application",
     "ko-KR": "메인 창이 닫히면 시스템 오른쪽 하단에 있는 트레이에 애플리케이션이 숨겨집니다. 트레이 아이콘을 통해 애플리케이션을 다시 열 수 있습니다.",
     "$files": ["src/renderer/components/settings/interface-settings.tsx(5043-5080)"],
-    "$id": 7983
+    "$id": 7983,
+    "$reviewed": {
+      "ar-EG": "edbfb27f",
+      "de-DE": "43a76dc5",
+      "en-US": "98b34321",
+      "es-ES": "fd8b226c",
+      "fr-FR": "0908f580",
+      "ja-JP": "6c009ca4",
+      "ko-KR": "53d91369",
+      "pt-PT": "43f16839",
+      "ru-RU": "b4fc968e"
+    }
   },
   "主题模式": {
-    "en-US": "Theme mode  ",
+    "en-US": "Theme mode",
     "es-ES": "Modo de tema",
-    "ar-EG": "وضع السمة  ",
+    "ar-EG": "وضع السمة",
     "pt-PT": "Modo de tema",
     "ru-RU": "Режим темы",
     "ja-JP": "テーマモード",
@@ -182,7 +325,18 @@
     "fr-FR": "Mode de thème",
     "ko-KR": "테마 모드",
     "$files": ["src/renderer/components/settings/interface-settings.tsx(5591-5599)"],
-    "$id": 3130
+    "$id": 3130,
+    "$reviewed": {
+      "ar-EG": "bb6b1708",
+      "de-DE": "6e3149f5",
+      "en-US": "a4085941",
+      "es-ES": "72b76a05",
+      "fr-FR": "8b85413e",
+      "ja-JP": "150a9a74",
+      "ko-KR": "a4d920d5",
+      "pt-PT": "72b76a05",
+      "ru-RU": "d5f48a83"
+    }
   },
   "选择应用的明暗视觉外观": {
     "en-US": "Choose the app's light or dark visual appearance",
@@ -195,12 +349,23 @@
     "fr-FR": "Choisir l'apparence visuelle claire ou sombre de l'application",
     "ko-KR": "앱의 밝고 어두운 시각적 모양을 선택하세요.",
     "$files": ["src/renderer/components/settings/interface-settings.tsx(5673-5688)"],
-    "$id": 7984
+    "$id": 7984,
+    "$reviewed": {
+      "ar-EG": "5444590e",
+      "de-DE": "973c7735",
+      "en-US": "796780d3",
+      "es-ES": "2eb3d28a",
+      "fr-FR": "30920f9c",
+      "ja-JP": "71369947",
+      "ko-KR": "31581257",
+      "pt-PT": "469ff185",
+      "ru-RU": "03ba1fab"
+    }
   },
   "配色方案": {
-    "en-US": "Color scheme  ",
+    "en-US": "Color scheme",
     "es-ES": "Esquema de colores",
-    "ar-EG": "مخطط الألوان  ",
+    "ar-EG": "مخطط الألوان",
     "pt-PT": "Esquema de cores",
     "ru-RU": "Цветовая схема",
     "ja-JP": "カラースキーム",
@@ -208,12 +373,23 @@
     "fr-FR": "Schéma de couleurs",
     "ko-KR": "색상 구성",
     "$files": ["src/renderer/components/settings/interface-settings.tsx(11652-11660)"],
-    "$id": 3132
+    "$id": 3132,
+    "$reviewed": {
+      "ar-EG": "bfe02119",
+      "de-DE": "2baab81d",
+      "en-US": "9407f901",
+      "es-ES": "e8fd2dbb",
+      "fr-FR": "b57ad50d",
+      "ja-JP": "4629b329",
+      "ko-KR": "06ad5702",
+      "pt-PT": "7eba87ad",
+      "ru-RU": "8687f05d"
+    }
   },
   "选择应用的主题配色": {
-    "en-US": "Select the app's theme color  ",
+    "en-US": "Select the app's theme color",
     "es-ES": "Seleccionar la combinación de colores del tema de la aplicación",
-    "ar-EG": "اختر ألوان سمة التطبيق  ",
+    "ar-EG": "اختر ألوان سمة التطبيق",
     "pt-PT": "Escolher a paleta de cores do tema da aplicação",
     "ru-RU": "Выберите цветовую тему приложения",
     "ja-JP": "アプリのテーマカラーを選択",
@@ -221,12 +397,23 @@
     "fr-FR": "Choisir la palette de couleurs du thème de l'application",
     "ko-KR": "앱의 테마 색상 선택",
     "$files": ["src/renderer/components/settings/interface-settings.tsx(11734-11747)"],
-    "$id": 3133
+    "$id": 3133,
+    "$reviewed": {
+      "ar-EG": "5f897989",
+      "de-DE": "ff144df0",
+      "en-US": "a6749957",
+      "es-ES": "0dbf0c71",
+      "fr-FR": "884fb3ea",
+      "ja-JP": "f3ebc206",
+      "ko-KR": "02dd4cb4",
+      "pt-PT": "d95f05aa",
+      "ru-RU": "215cdda1"
+    }
   },
   "界面语言": {
-    "en-US": "Interface language  ",
+    "en-US": "Interface language",
     "es-ES": "Idioma de la interfaz",
-    "ar-EG": "لغة الواجهة  ",
+    "ar-EG": "لغة الواجهة",
     "pt-PT": "Idioma da interface",
     "ru-RU": "Язык интерфейса",
     "ja-JP": "インターフェース言語",
@@ -234,7 +421,18 @@
     "fr-FR": "Langue de l'interface",
     "ko-KR": "인터페이스 언어",
     "$files": ["src/renderer/components/settings/interface-settings.tsx(15554-15562)"],
-    "$id": 3134
+    "$id": 3134,
+    "$reviewed": {
+      "ar-EG": "7cdac228",
+      "de-DE": "d895170a",
+      "en-US": "9407e9ca",
+      "es-ES": "add12ca7",
+      "fr-FR": "d36a7f5b",
+      "ja-JP": "302c6a85",
+      "ko-KR": "53eae44a",
+      "pt-PT": "bb397187",
+      "ru-RU": "d9396e7d"
+    }
   },
   "选择应用界面显示的语言": {
     "en-US": "Choose the language displayed in the app interface",
@@ -247,85 +445,162 @@
     "fr-FR": "Choisir la langue d'affichage de l'interface de l'application",
     "ko-KR": "앱 인터페이스에 표시될 언어 선택",
     "$files": ["src/renderer/components/settings/interface-settings.tsx(15649-15664)"],
-    "$id": 3135
+    "$id": 3135,
+    "$reviewed": {
+      "ar-EG": "1fbff8d6",
+      "de-DE": "4ad8f96c",
+      "en-US": "d99ab20a",
+      "es-ES": "881854aa",
+      "fr-FR": "caa7a100",
+      "ja-JP": "7af7b28b",
+      "ko-KR": "fbf719e1",
+      "pt-PT": "fa8bd3d1",
+      "ru-RU": "b18a019b"
+    }
   },
   "选择语言": {
-    "en-US": "Select Language  ",
+    "en-US": "Select Language",
     "es-ES": "Seleccionar idioma",
     "ar-EG": "اختر اللغة",
     "pt-PT": "Selecionar idioma",
     "ru-RU": "Выбор языка",
     "ja-JP": "言語を選択",
     "de-DE": "Sprache auswählen",
-    "fr-FR": "Sélectionner la langue  ",
+    "fr-FR": "Sélectionner la langue",
     "ko-KR": "언어 선택",
     "$files": ["src/renderer/components/settings/interface-settings.tsx(15973-15981)"],
-    "$id": 3137
+    "$id": 3137,
+    "$reviewed": {
+      "ar-EG": "bf193eb5",
+      "de-DE": "07244288",
+      "en-US": "17d647c6",
+      "es-ES": "566b1678",
+      "fr-FR": "b80c3031",
+      "ja-JP": "78631e51",
+      "ko-KR": "21295cab",
+      "pt-PT": "20f086e5",
+      "ru-RU": "f4d7fe39"
+    }
   },
   "标签显示": {
-    "en-US": "Tag Display  ",
+    "en-US": "Tag Display",
     "es-ES": "Visualización de etiquetas",
     "ar-EG": "عرض العلامات",
     "pt-PT": "Exibição de etiquetas",
     "ru-RU": "Отображение меток",
     "ja-JP": "タグ表示",
     "de-DE": "Etikettenanzeige",
-    "fr-FR": "Affichage des étiquettes  ",
+    "fr-FR": "Affichage des étiquettes",
     "ko-KR": "태그 표시",
     "$files": ["src/renderer/components/settings/interface-settings.tsx(16811-16819)"],
-    "$id": 3140
+    "$id": 3140,
+    "$reviewed": {
+      "ar-EG": "664bae25",
+      "de-DE": "7b7658d2",
+      "en-US": "3290fb2c",
+      "es-ES": "8ceeaab5",
+      "fr-FR": "225a40bf",
+      "ja-JP": "607bfacc",
+      "ko-KR": "706dc64c",
+      "pt-PT": "a7786510",
+      "ru-RU": "08ebf098"
+    }
   },
   "控制虚拟目录中标签的显示行为": {
-    "en-US": "Control the display behavior of tags in virtual directories  ",
+    "en-US": "Control the display behavior of tags in virtual directories",
     "es-ES": "Controlar el comportamiento de visualización de las etiquetas en directorios virtuales",
     "ar-EG": "التحكم في سلوك عرض العلامات في الدليل الافتراضي",
     "pt-PT": "Controlar o comportamento de exibição das etiquetas nos diretórios virtuais",
     "ru-RU": "Управление поведением отображения меток в виртуальных каталогах",
     "ja-JP": "仮想ディレクトリ内のタグの表示動作を制御",
     "de-DE": "Das Anzeigeverhalten von Etiketten im virtuellen Verzeichnis steuern",
-    "fr-FR": "Contrôler le comportement d’affichage des étiquettes dans les répertoires virtuels  ",
+    "fr-FR": "Contrôler le comportement d’affichage des étiquettes dans les répertoires virtuels",
     "ko-KR": "가상 디렉터리에서 태그의 표시 방식 제어",
     "$files": ["src/renderer/components/settings/interface-settings.tsx(16912-16930)"],
-    "$id": 3141
+    "$id": 3141,
+    "$reviewed": {
+      "ar-EG": "4ae7420a",
+      "de-DE": "779e6a06",
+      "en-US": "563397b9",
+      "es-ES": "91875bf6",
+      "fr-FR": "35a93f03",
+      "ja-JP": "f3c1c525",
+      "ko-KR": "d2e1e944",
+      "pt-PT": "fa5f08ef",
+      "ru-RU": "3ce2d960"
+    }
   },
   "显示空标签": {
-    "en-US": "Show Empty Tags  ",
+    "en-US": "Show Empty Tags",
     "es-ES": "Mostrar etiquetas vacías",
     "ar-EG": "عرض العلامات الفارغة",
     "pt-PT": "Mostrar etiquetas vazias",
     "ru-RU": "Показывать пустые метки",
     "ja-JP": "空のタグを表示",
     "de-DE": "Leere Etiketten anzeigen",
-    "fr-FR": "Afficher les étiquettes vides  ",
+    "fr-FR": "Afficher les étiquettes vides",
     "ko-KR": "빈 태그 표시",
     "$files": ["src/renderer/components/settings/interface-settings.tsx(17575-17584)"],
-    "$id": 3142
+    "$id": 3142,
+    "$reviewed": {
+      "ar-EG": "28d80505",
+      "de-DE": "af6f8f70",
+      "en-US": "d3bd55d2",
+      "es-ES": "eb23c0f0",
+      "fr-FR": "857d44bc",
+      "ja-JP": "64f59ad4",
+      "ko-KR": "a2ddd615",
+      "pt-PT": "74e4efaf",
+      "ru-RU": "5913a3fb"
+    }
   },
   "在维度标签树中显示文件数为0的标签": {
-    "en-US": "Display tags with zero files in the dimension tag tree  ",
+    "en-US": "Display tags with zero files in the dimension tag tree",
     "es-ES": "Mostrar en el árbol de etiquetas dimensionales aquellas cuyo número de archivos sea 0",
     "ar-EG": "عرض العلامات التي يبلغ عدد ملفاتها صفرًا في شجرة علامات الأبعاد",
     "pt-PT": "Mostrar etiquetas com zero ficheiros na árvore de etiquetas por dimensão",
     "ru-RU": "Отображать метки с нулевым количеством файлов в дереве меток измерений",
     "ja-JP": "次元タグツリー内でファイル数が0のタグを表示",
     "de-DE": "Etiketten mit einer Dateianzahl von 0 im Dimensions-Etikettenbaum anzeigen",
-    "fr-FR": "Afficher dans l’arborescence des étiquettes dimensionnelles les étiquettes dont le nombre de fichiers est égal à 0  ",
+    "fr-FR": "Afficher dans l’arborescence des étiquettes dimensionnelles les étiquettes dont le nombre de fichiers est égal à 0",
     "ko-KR": "차원 태그 트리에서 파일 수가 0인 태그 표시",
     "$files": ["src/renderer/components/settings/interface-settings.tsx(17715-17736)"],
-    "$id": 3143
+    "$id": 3143,
+    "$reviewed": {
+      "ar-EG": "c8871cda",
+      "de-DE": "6f3f1d87",
+      "en-US": "03b0043c",
+      "es-ES": "bfba30e9",
+      "fr-FR": "7c9315af",
+      "ja-JP": "8239e879",
+      "ko-KR": "c0c04fca",
+      "pt-PT": "d55ec1bd",
+      "ru-RU": "26fca29d"
+    }
   },
   "语言变更警告": {
-    "en-US": "Language Change Warning  ",
+    "en-US": "Language Change Warning",
     "es-ES": "Advertencia de cambio de idioma",
     "ar-EG": "تحذير تغيير اللغة",
     "pt-PT": "Aviso de alteração de idioma",
     "ru-RU": "Предупреждение об изменении языка",
     "ja-JP": "言語変更の警告",
     "de-DE": "Warnung bei Sprachwechsel",
-    "fr-FR": "Avertissement concernant le changement de langue  ",
+    "fr-FR": "Avertissement concernant le changement de langue",
     "ko-KR": "언어 변경 경고",
     "$files": ["src/renderer/components/settings/interface-settings.tsx(18329-18339)"],
-    "$id": 3148
+    "$id": 3148,
+    "$reviewed": {
+      "ar-EG": "e07972b4",
+      "de-DE": "5e170c69",
+      "en-US": "3222797b",
+      "es-ES": "62d90dd1",
+      "fr-FR": "f10f7d17",
+      "ja-JP": "582dcba3",
+      "ko-KR": "cb30f8fa",
+      "pt-PT": "e2e174af",
+      "ru-RU": "2e448bd2"
+    }
   },
   "已创建的工作目录不支持语言切换，因为已分析文件的语言无法匹配新的语言环境。您可以随时切换回语言来恢复": {
     "en-US": "The created working directory does not support language switching, because the language of the analyzed files cannot match the new language environment. You can switch back to the language at any time to restore",
@@ -338,7 +613,18 @@
     "fr-FR": "Le répertoire de travail créé ne prend pas en charge le changement de langue, car la langue des fichiers analysés ne correspond pas au nouveau paramètre régional. Vous pouvez à tout moment revenir à la langue précédente pour restaurer le fonctionnement.",
     "ko-KR": "생성된 작업 디렉토리는 언어 전환을 지원하지 않습니다. 분석된 파일의 언어가 새로운 언어 환경과 일치하지 않기 때문입니다. 언제든지 언어를 다시 전환하여 복구할 수 있습니다",
     "$files": ["src/renderer/components/settings/interface-settings.tsx(18495-18566)"],
-    "$id": 3068
+    "$id": 3068,
+    "$reviewed": {
+      "ar-EG": "f532ffcb",
+      "de-DE": "24b892f7",
+      "en-US": "25c078ef",
+      "es-ES": "b3274341",
+      "fr-FR": "c250f8ce",
+      "ja-JP": "5277dfb3",
+      "ko-KR": "cd6d5f9a",
+      "pt-PT": "db7fd620",
+      "ru-RU": "fb3b37d3"
+    }
   },
   "取消": {
     "en-US": "Cancel",
@@ -351,7 +637,18 @@
     "fr-FR": "Annuler",
     "ko-KR": "취소",
     "$files": ["src/renderer/components/settings/interface-settings.tsx(18930-18936)"],
-    "$id": 3152
+    "$id": 3152,
+    "$reviewed": {
+      "ar-EG": "e776b020",
+      "de-DE": "07af7cb3",
+      "en-US": "77dfd213",
+      "es-ES": "c111e0ab",
+      "fr-FR": "49ba3292",
+      "ja-JP": "269b0f92",
+      "ko-KR": "19b2d19b",
+      "pt-PT": "c111e0ab",
+      "ru-RU": "0ec753be"
+    }
   },
   "继续": {
     "en-US": "Continue",
@@ -364,7 +661,18 @@
     "fr-FR": "Continuer",
     "ko-KR": "계속",
     "$files": ["src/renderer/components/settings/interface-settings.tsx(19370-19376)"],
-    "$id": 3153
+    "$id": 3153,
+    "$reviewed": {
+      "ar-EG": "b1f6bc26",
+      "de-DE": "2f8a950e",
+      "en-US": "2e026239",
+      "es-ES": "b8cb6f8b",
+      "fr-FR": "129ffff9",
+      "ja-JP": "b0463689",
+      "ko-KR": "995224fb",
+      "pt-PT": "b8cb6f8b",
+      "ru-RU": "3f75368a"
+    }
   },
   "正在初始化数据库与配置文件": {
     "en-US": "Initializing database and configuration files",
@@ -377,6 +685,17 @@
     "fr-FR": "Initialisation de la base de données et des fichiers de configuration",
     "ko-KR": "데이터베이스 및 구성 파일 초기화",
     "$files": ["src/renderer/components/settings/interface-settings.tsx(20331-20348)"],
-    "$id": 8972
+    "$id": 8972,
+    "$reviewed": {
+      "ar-EG": "5a97f714",
+      "de-DE": "90fbf07d",
+      "en-US": "0efabf7e",
+      "es-ES": "dcca0ef0",
+      "fr-FR": "f876d14f",
+      "ja-JP": "a7e2968b",
+      "ko-KR": "49c40e4d",
+      "pt-PT": "e82c1a04",
+      "ru-RU": "55b6d3f0"
+    }
   }
 }

@@ -1,16 +1,27 @@
 {
   "AI正在分析整理方案...": {
     "en-US": "AI is analyzing and organizing the plan...",
-    "es-ES": "AI está analizando y organizando el plan...\r",
-    "ar-EG": "يقوم الذكاء الاصطناعي بتحليل وتنظيم الخطة...\r",
+    "es-ES": "AI está analizando y organizando el plan...",
+    "ar-EG": "يقوم الذكاء الاصطناعي بتحليل وتنظيم الخطة...",
     "pt-PT": "A IA está a analisar e organizar o plano...",
-    "ru-RU": "ИИ анализирует и систематизирует решения...\r",
+    "ru-RU": "ИИ анализирует и систематизирует решения...",
     "ja-JP": "AIが分析および整理案を作成しています...",
-    "de-DE": "KI analysiert und organisiert den Plan...\r",
-    "fr-FR": "L'IA analyse et organise le plan...\r",
+    "de-DE": "KI analysiert und organisiert den Plan...",
+    "fr-FR": "L'IA analyse et organise le plan...",
     "ko-KR": "AI가 정리 방안을 분석 중입니다...",
     "$files": ["src/renderer/components/organize/AIOrganizeProgressDialog.tsx(1632-1649)"],
-    "$id": 4132
+    "$id": 4132,
+    "$reviewed": {
+      "ar-EG": "a48ea354",
+      "de-DE": "072ebe8e",
+      "en-US": "177fe177",
+      "es-ES": "40f24b9f",
+      "fr-FR": "db7debb5",
+      "ja-JP": "29a07bf0",
+      "ko-KR": "27552b62",
+      "pt-PT": "f4b26b9b",
+      "ru-RU": "0f359703"
+    }
   },
   "恢复": {
     "en-US": "Recover",
@@ -23,7 +34,18 @@
     "fr-FR": "Récupérer",
     "ko-KR": "다시 덮다",
     "$files": ["src/renderer/components/organize/AIOrganizeProgressDialog.tsx(2115-2121)"],
-    "$id": 10536
+    "$id": 10536,
+    "$reviewed": {
+      "ar-EG": "6398d8ac",
+      "de-DE": "7c173c3d",
+      "en-US": "4addbf16",
+      "es-ES": "fd8fe561",
+      "fr-FR": "bd89592c",
+      "ja-JP": "24755b75",
+      "ko-KR": "7c80e5f3",
+      "pt-PT": "fd8fe561",
+      "ru-RU": "bc83273a"
+    }
   },
   "暂停": {
     "en-US": "Pause",
@@ -36,7 +58,18 @@
     "fr-FR": "Pause",
     "ko-KR": "정지시키다",
     "$files": ["src/renderer/components/organize/AIOrganizeProgressDialog.tsx(2125-2131)"],
-    "$id": 10537
+    "$id": 10537,
+    "$reviewed": {
+      "ar-EG": "8d78e733",
+      "de-DE": "781961bc",
+      "en-US": "781961bc",
+      "es-ES": "77b70c3e",
+      "fr-FR": "781961bc",
+      "ja-JP": "21941967",
+      "ko-KR": "9e609d81",
+      "pt-PT": "77b70c3e",
+      "ru-RU": "9627af1c"
+    }
   },
   "结束": {
     "en-US": "Finish",
@@ -49,142 +82,263 @@
     "fr-FR": "Finition",
     "ko-KR": "마치다",
     "$files": ["src/renderer/components/organize/AIOrganizeProgressDialog.tsx(2506-2512)"],
-    "$id": 10538
+    "$id": 10538,
+    "$reviewed": {
+      "ar-EG": "3a655d53",
+      "de-DE": "ce9e650e",
+      "en-US": "b74bdee9",
+      "es-ES": "e9de3306",
+      "fr-FR": "74455d0c",
+      "ja-JP": "5e5a1ac0",
+      "ko-KR": "f0b2e906",
+      "pt-PT": "d77b65c9",
+      "ru-RU": "a74bb9c0"
+    }
   },
   "取消": {
-    "en-US": "Cancel\r",
-    "es-ES": "Cancelar\r",
-    "ar-EG": "إلغاء\r",
+    "en-US": "Cancel",
+    "es-ES": "Cancelar",
+    "ar-EG": "إلغاء",
     "pt-PT": "Cancelar",
-    "ru-RU": "Отмена\r",
+    "ru-RU": "Отмена",
     "ja-JP": "キャンセル",
-    "de-DE": "Abbrechen\r",
-    "fr-FR": "Annuler\r",
-    "ko-KR": "취소\r",
+    "de-DE": "Abbrechen",
+    "fr-FR": "Annuler",
+    "ko-KR": "취소",
     "$files": [
       "src/renderer/components/organize/AIOrganizeProgressDialog.tsx(2695-2701)",
       "src/renderer/components/organize/ConfirmOrganizeDialog.tsx(5849-5855)",
       "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(28904-28910)",
       "src/renderer/components/organize/UndoHistoryDialog.tsx(2438-2444)"
     ],
-    "$id": 4150
+    "$id": 4150,
+    "$reviewed": {
+      "ar-EG": "e776b020",
+      "de-DE": "07af7cb3",
+      "en-US": "77dfd213",
+      "es-ES": "c111e0ab",
+      "fr-FR": "49ba3292",
+      "ja-JP": "269b0f92",
+      "ko-KR": "19b2d19b",
+      "pt-PT": "c111e0ab",
+      "ru-RU": "0ec753be"
+    }
   },
   "批次进度：": {
     "en-US": "Batch progress:",
-    "es-ES": "Progreso del lote:\r",
-    "ar-EG": "تقدم الدفعة:\r",
+    "es-ES": "Progreso del lote:",
+    "ar-EG": "تقدم الدفعة:",
     "pt-PT": "Progresso do lote:",
-    "ru-RU": "Прогресс партии:\r",
+    "ru-RU": "Прогресс партии:",
     "ja-JP": "バッチ処理状況：",
-    "de-DE": "Stapel-Fortschritt:\r",
-    "fr-FR": "Progression du lot :\r",
+    "de-DE": "Stapel-Fortschritt:",
+    "fr-FR": "Progression du lot :",
     "ko-KR": "배치 진행 상황：",
     "$files": ["src/renderer/components/organize/AIOrganizeProgressDialog.tsx(3578-3587)"],
-    "$id": 4133
+    "$id": 4133,
+    "$reviewed": {
+      "ar-EG": "14fda29b",
+      "de-DE": "236a1347",
+      "en-US": "1c016408",
+      "es-ES": "427ff1eb",
+      "fr-FR": "47e49b90",
+      "ja-JP": "ca7a1fc9",
+      "ko-KR": "98270f06",
+      "pt-PT": "be26185c",
+      "ru-RU": "98c9bc41"
+    }
   },
   "第 {currentBatch} / {totalBatches} 批": {
     "en-US": "Batch {currentBatch} / {totalBatches}",
-    "es-ES": "Lote {currentBatch} / {totalBatches}\r",
-    "ar-EG": "الدفعة {currentBatch} / {totalBatches}\r",
+    "es-ES": "Lote {currentBatch} / {totalBatches}",
+    "ar-EG": "الدفعة {currentBatch} / {totalBatches}",
     "pt-PT": "Lote {currentBatch} / {totalBatches}",
-    "ru-RU": "{currentBatch} / {totalBatches} -я партия\r",
+    "ru-RU": "{currentBatch} / {totalBatches} -я партия",
     "ja-JP": "{currentBatch} / {totalBatches} バッチ",
-    "de-DE": "Stapel {currentBatch} / {totalBatches}\r",
-    "fr-FR": "Lot {currentBatch} / {totalBatches}\r",
+    "de-DE": "Stapel {currentBatch} / {totalBatches}",
+    "fr-FR": "Lot {currentBatch} / {totalBatches}",
     "ko-KR": "{currentBatch} / {totalBatches} 배치",
     "$files": ["src/renderer/components/organize/AIOrganizeProgressDialog.tsx(3631-3670)"],
-    "$id": 4134
+    "$id": 4134,
+    "$reviewed": {
+      "ar-EG": "f1cedbad",
+      "de-DE": "d6cf036a",
+      "en-US": "7c701e2c",
+      "es-ES": "4f9b6851",
+      "fr-FR": "79c4d672",
+      "ja-JP": "a6b6adbb",
+      "ko-KR": "41868689",
+      "pt-PT": "4f9b6851",
+      "ru-RU": "e1df5ca1"
+    }
   },
   "文件进度：": {
     "en-US": "File progress:",
-    "es-ES": "Progreso de archivos:\r",
-    "ar-EG": "تقدم الملف:\r",
+    "es-ES": "Progreso de archivos:",
+    "ar-EG": "تقدم الملف:",
     "pt-PT": "Progresso do ficheiro:",
-    "ru-RU": "Прогресс файла:\r",
+    "ru-RU": "Прогресс файла:",
     "ja-JP": "ファイル処理状況：",
-    "de-DE": "Datei-Fortschritt:\r",
-    "fr-FR": "Progression du fichier :\r",
+    "de-DE": "Datei-Fortschritt:",
+    "fr-FR": "Progression du fichier :",
     "ko-KR": "파일 진행 상황：",
     "$files": ["src/renderer/components/organize/AIOrganizeProgressDialog.tsx(3943-3952)"],
-    "$id": 4135
+    "$id": 4135,
+    "$reviewed": {
+      "ar-EG": "b8cef470",
+      "de-DE": "121112f2",
+      "en-US": "ef9b5bbf",
+      "es-ES": "4d0c9fee",
+      "fr-FR": "30c0ddcc",
+      "ja-JP": "84c9b8e2",
+      "ko-KR": "94a5928d",
+      "pt-PT": "fc03df86",
+      "ru-RU": "41c57322"
+    }
   },
   "{processedFiles}/{totalFiles} 个文件": {
     "en-US": "{processedFiles}/{totalFiles} files",
-    "es-ES": "{processedFiles}/{totalFiles} archivos\r",
-    "ar-EG": "{processedFiles}/{totalFiles} ملف\r",
+    "es-ES": "{processedFiles}/{totalFiles} archivos",
+    "ar-EG": "{processedFiles}/{totalFiles} ملف",
     "pt-PT": "{processedFiles}/{totalFiles} ficheiros",
-    "ru-RU": "{processedFiles}/{totalFiles} файлов\r",
+    "ru-RU": "{processedFiles}/{totalFiles} файлов",
     "ja-JP": "{processedFiles}/{totalFiles} 個のファイル",
-    "de-DE": "{processedFiles}/{totalFiles} Dateien\r",
-    "fr-FR": "{processedFiles}/{totalFiles} fichiers\r",
+    "de-DE": "{processedFiles}/{totalFiles} Dateien",
+    "fr-FR": "{processedFiles}/{totalFiles} fichiers",
     "ko-KR": "{processedFiles}/{totalFiles} 개 파일",
     "$files": ["src/renderer/components/organize/AIOrganizeProgressDialog.tsx(3981-4018)"],
-    "$id": 4136
+    "$id": 4136,
+    "$reviewed": {
+      "ar-EG": "38499071",
+      "de-DE": "c1219dca",
+      "en-US": "97a806bd",
+      "es-ES": "95ab6c0f",
+      "fr-FR": "af201c6d",
+      "ja-JP": "b93f06e0",
+      "ko-KR": "0184192a",
+      "pt-PT": "874d9332",
+      "ru-RU": "729f2211"
+    }
   },
   "已创建 {count} 个目录分类": {
     "en-US": "{count} directory categories have been created",
-    "es-ES": "Se han creado {count} categorías de directorios\r",
-    "ar-EG": "تم إنشاء {count} تصنيفات مجلدات\r",
+    "es-ES": "Se han creado {count} categorías de directorios",
+    "ar-EG": "تم إنشاء {count} تصنيفات مجلدات",
     "pt-PT": "Foram criadas {count} categorias de diretório",
-    "ru-RU": "Созданы {count} категории каталогов\r",
+    "ru-RU": "Созданы {count} категории каталогов",
     "ja-JP": "{count} 個のディレクトリ分類が作成されました",
-    "de-DE": "{count} Verzeichniskategorien wurden erstellt\r",
-    "fr-FR": "{count} répertoires classés ont été créés\r",
+    "de-DE": "{count} Verzeichniskategorien wurden erstellt",
+    "fr-FR": "{count} répertoires classés ont été créés",
     "ko-KR": "{count} 개 디렉터리 분류 생성됨",
     "$files": ["src/renderer/components/organize/AIOrganizeProgressDialog.tsx(4675-4696)"],
-    "$id": 4137
+    "$id": 4137,
+    "$reviewed": {
+      "ar-EG": "2bbc8681",
+      "de-DE": "a642c96a",
+      "en-US": "5c80b821",
+      "es-ES": "2c9f6b21",
+      "fr-FR": "2cf6abb3",
+      "ja-JP": "4300fe9e",
+      "ko-KR": "af8472bb",
+      "pt-PT": "291762ce",
+      "ru-RU": "e030144e"
+    }
   },
   "隐藏预览": {
     "en-US": "Hide preview",
-    "es-ES": "Ocultar vista previa\r",
-    "ar-EG": "إخفاء المعاينة\r",
+    "es-ES": "Ocultar vista previa",
+    "ar-EG": "إخفاء المعاينة",
     "pt-PT": "Ocultar pré-visualização",
-    "ru-RU": "Скрыть предварительный просмотр\r",
+    "ru-RU": "Скрыть предварительный просмотр",
     "ja-JP": "プレビューを隠す",
-    "de-DE": "Vorschau ausblenden\r",
-    "fr-FR": "Masquer l'aperçu\r",
+    "de-DE": "Vorschau ausblenden",
+    "fr-FR": "Masquer l'aperçu",
     "ko-KR": "미리보기 숨기기",
     "$files": ["src/renderer/components/organize/AIOrganizeProgressDialog.tsx(5166-5174)"],
-    "$id": 4138
+    "$id": 4138,
+    "$reviewed": {
+      "ar-EG": "2f6526c5",
+      "de-DE": "5488dd87",
+      "en-US": "78cb0ed8",
+      "es-ES": "bfd9cd2d",
+      "fr-FR": "5e5953e9",
+      "ja-JP": "4e073cca",
+      "ko-KR": "e1033639",
+      "pt-PT": "eab1a7a6",
+      "ru-RU": "d7095672"
+    }
   },
   "显示预览": {
     "en-US": "Show preview",
-    "es-ES": "Mostrar vista previa\r",
-    "ar-EG": "عرض المعاينة\r",
+    "es-ES": "Mostrar vista previa",
+    "ar-EG": "عرض المعاينة",
     "pt-PT": "Mostrar pré-visualização",
-    "ru-RU": "Показать предварительный просмотр\r",
+    "ru-RU": "Показать предварительный просмотр",
     "ja-JP": "プレビューを表示",
-    "de-DE": "Vorschau anzeigen\r",
-    "fr-FR": "Afficher l'aperçu\r",
+    "de-DE": "Vorschau anzeigen",
+    "fr-FR": "Afficher l'aperçu",
     "ko-KR": "미리보기 표시",
     "$files": ["src/renderer/components/organize/AIOrganizeProgressDialog.tsx(5178-5186)"],
-    "$id": 4139
+    "$id": 4139,
+    "$reviewed": {
+      "ar-EG": "a8372d16",
+      "de-DE": "7cef96a7",
+      "en-US": "0e769813",
+      "es-ES": "ad3e5a6c",
+      "fr-FR": "a36694cb",
+      "ja-JP": "dae32b45",
+      "ko-KR": "cf9d5406",
+      "pt-PT": "d4a23f78",
+      "ru-RU": "5f9f5afb"
+    }
   },
   "当前目录结构预览": {
     "en-US": "Current directory structure preview",
-    "es-ES": "Vista previa de la estructura de directorios actual\r",
-    "ar-EG": "معاينة هيكل المجلد الحالي\r",
+    "es-ES": "Vista previa de la estructura de directorios actual",
+    "ar-EG": "معاينة هيكل المجلد الحالي",
     "pt-PT": "Pré-visualização da estrutura do diretório atual",
-    "ru-RU": "Предварительный просмотр текущей структуры каталога\r",
+    "ru-RU": "Предварительный просмотр текущей структуры каталога",
     "ja-JP": "現在のディレクトリ構造プレビュー",
-    "de-DE": "Aktuelle Verzeichnisstruktur-Vorschau\r",
-    "fr-FR": "Aperçu de la structure du répertoire actuel\r",
+    "de-DE": "Aktuelle Verzeichnisstruktur-Vorschau",
+    "fr-FR": "Aperçu de la structure du répertoire actuel",
     "ko-KR": "현재 디렉터리 구조 미리보기",
     "$files": ["src/renderer/components/organize/AIOrganizeProgressDialog.tsx(5724-5736)"],
-    "$id": 4140
+    "$id": 4140,
+    "$reviewed": {
+      "ar-EG": "acd72d69",
+      "de-DE": "7cc14ba7",
+      "en-US": "050a2c39",
+      "es-ES": "b409b3e8",
+      "fr-FR": "9753d68c",
+      "ja-JP": "05aca557",
+      "ko-KR": "3dc7cccb",
+      "pt-PT": "6d75d00f",
+      "ru-RU": "d8d1aa7f"
+    }
   },
   "(持续更新中...)": {
     "en-US": "(Updating continuously...)",
-    "es-ES": "(Actualización continua...)\r",
-    "ar-EG": "(تحديث مستمر...)\r",
+    "es-ES": "(Actualización continua...)",
+    "ar-EG": "(تحديث مستمر...)",
     "pt-PT": "(Em actualização contínua...)",
-    "ru-RU": "(Обновляется постоянно...)\r",
+    "ru-RU": "(Обновляется постоянно...)",
     "ja-JP": "（随時更新中...）",
-    "de-DE": "(läuft aktuell weiter...)\r",
-    "fr-FR": "(Mise à jour en cours...)\r",
+    "de-DE": "(läuft aktuell weiter...)",
+    "fr-FR": "(Mise à jour en cours...)",
     "ko-KR": "(지속적으로 업데이트 중...)",
     "$files": ["src/renderer/components/organize/AIOrganizeProgressDialog.tsx(5873-5887)"],
-    "$id": 4141
+    "$id": 4141,
+    "$reviewed": {
+      "ar-EG": "d4a6b82c",
+      "de-DE": "1fa6c59b",
+      "en-US": "30a54122",
+      "es-ES": "a93b7ccd",
+      "fr-FR": "7bad4b65",
+      "ja-JP": "9006a57e",
+      "ko-KR": "36be4573",
+      "pt-PT": "ed81f2cb",
+      "ru-RU": "ac9097fe"
+    }
   },
   "AI正在处理更多文件，请稍候...": {
     "en-US": "AI is processing more files, please wait...",
@@ -197,7 +351,18 @@
     "fr-FR": "L'IA traite davantage de fichiers, veuillez patienter...",
     "ko-KR": "AI가 추가 파일을 처리 중입니다. 잠시만 기다려 주십시오...",
     "$files": ["src/renderer/components/organize/AIOrganizeProgressDialog.tsx(6589-6610)"],
-    "$id": 4142
+    "$id": 4142,
+    "$reviewed": {
+      "ar-EG": "89788e17",
+      "de-DE": "14de7725",
+      "en-US": "4378612c",
+      "es-ES": "e18eb5e7",
+      "fr-FR": "698284cf",
+      "ja-JP": "ff03ced9",
+      "ko-KR": "865f5309",
+      "pt-PT": "5b23fdae",
+      "ru-RU": "7dc55d5c"
+    }
   },
   "正在生成目录结构...": {
     "en-US": "Generating directory structure...",
@@ -206,40 +371,73 @@
     "pt-PT": "A gerar estrutura de diretórios...",
     "ru-RU": "Генерация структуры каталогов...",
     "ja-JP": "ディレクトリ構造を生成中...",
-    "de-DE": "Verzeichnisstruktur wird generiert...\r",
+    "de-DE": "Verzeichnisstruktur wird generiert...",
     "fr-FR": "Génération de la structure du répertoire en cours...",
     "ko-KR": "디렉토리 구조를 생성하는 중입니다...",
     "$files": ["src/renderer/components/organize/AIOrganizeProgressDialog.tsx(6846-6861)"],
-    "$id": 3269
+    "$id": 3269,
+    "$reviewed": {
+      "ar-EG": "b45fe262",
+      "de-DE": "1ef71fb7",
+      "en-US": "6b4cce34",
+      "es-ES": "8b7fd1e4",
+      "fr-FR": "0a518397",
+      "ja-JP": "8734dd37",
+      "ko-KR": "acbb1ed7",
+      "pt-PT": "c71071d3",
+      "ru-RU": "9842517e"
+    }
   },
   "取消分析": {
-    "en-US": "Cancel Analysis\r",
-    "es-ES": "Cancelar análisis\r",
-    "ar-EG": "إلغاء التحليل\r",
+    "en-US": "Cancel Analysis",
+    "es-ES": "Cancelar análisis",
+    "ar-EG": "إلغاء التحليل",
     "pt-PT": "Cancelar análise",
-    "ru-RU": "Отменить анализ\r",
+    "ru-RU": "Отменить анализ",
     "ja-JP": "分析をキャンセル",
-    "de-DE": "Analyse abbrechen\r",
-    "fr-FR": "Annuler l'analyse\r",
-    "ko-KR": "분석 취소\r",
+    "de-DE": "Analyse abbrechen",
+    "fr-FR": "Annuler l'analyse",
+    "ko-KR": "분석 취소",
     "$files": ["src/renderer/components/organize/AIOrganizeProgressDialog.tsx(7063-7071)"],
-    "$id": 4144
+    "$id": 4144,
+    "$reviewed": {
+      "ar-EG": "570eb108",
+      "de-DE": "61977998",
+      "en-US": "c1d96236",
+      "es-ES": "909b3476",
+      "fr-FR": "370bdfed",
+      "ja-JP": "12b863fc",
+      "ko-KR": "3b660fe5",
+      "pt-PT": "dfba83ba",
+      "ru-RU": "7ce1d2cf"
+    }
   },
   "整理真实目录": {
-    "en-US": "Organize Real Directory\r",
-    "es-ES": "Organizar directorio real\r",
-    "ar-EG": "ترتيب الدليل الفعلي\r",
+    "en-US": "Organize Real Directory",
+    "es-ES": "Organizar directorio real",
+    "ar-EG": "ترتيب الدليل الفعلي",
     "pt-PT": "Organizar diretório real",
-    "ru-RU": "Организовать реальный каталог\r",
+    "ru-RU": "Организовать реальный каталог",
     "ja-JP": "実ディレクトリを整理",
-    "de-DE": "Echtes Verzeichnis organisieren\r",
-    "fr-FR": "Organiser le répertoire réel\r",
-    "ko-KR": "실제 디렉터리 정리\r",
+    "de-DE": "Echtes Verzeichnis organisieren",
+    "fr-FR": "Organiser le répertoire réel",
+    "ko-KR": "실제 디렉터리 정리",
     "$files": [
       "src/renderer/components/organize/ConfirmOrganizeDialog.tsx(2588-2598)",
       "src/renderer/components/organize/ConfirmOrganizeDialog.tsx(7080-7090)"
     ],
-    "$id": 4145
+    "$id": 4145,
+    "$reviewed": {
+      "ar-EG": "94c692c6",
+      "de-DE": "02def470",
+      "en-US": "ec197423",
+      "es-ES": "c8017558",
+      "fr-FR": "db5af698",
+      "ja-JP": "9a1e127e",
+      "ko-KR": "f6388259",
+      "pt-PT": "ee3b09a4",
+      "ru-RU": "fb1e881a"
+    }
   },
   "如果对结果不满意？请尝试：": {
     "en-US": "If you are not satisfied with the result? Please try:",
@@ -248,11 +446,22 @@
     "pt-PT": "Se não estiver satisfeito com o resultado? Tente:",
     "ru-RU": "Не удовлетворены результатом? Попробуйте:",
     "ja-JP": "結果に満足できませんか？お試しください：",
-    "de-DE": "Falls Sie mit dem Ergebnis nicht zufrieden sind? Bitte versuchen Sie:\r",
+    "de-DE": "Falls Sie mit dem Ergebnis nicht zufrieden sind? Bitte versuchen Sie:",
     "fr-FR": "Si vous n'êtes pas satisfait du résultat ? Veuillez essayer :",
     "ko-KR": "결과에 만족하지 않으시나요? 다음 방법을 시도해보세요:",
     "$files": ["src/renderer/components/organize/ConfirmOrganizeDialog.tsx(3055-3072)"],
-    "$id": 3270
+    "$id": 3270,
+    "$reviewed": {
+      "ar-EG": "9354bc69",
+      "de-DE": "f1dbe59f",
+      "en-US": "6172e693",
+      "es-ES": "a5c1442f",
+      "fr-FR": "ea3b7466",
+      "ja-JP": "78a7f167",
+      "ko-KR": "dcf407d1",
+      "pt-PT": "4f316711",
+      "ru-RU": "220aa6d0"
+    }
   },
   "导出虚拟目录功能": {
     "en-US": "Generate Virtual Directory feature",
@@ -261,11 +470,22 @@
     "pt-PT": "Função de geração de diretório virtual",
     "ru-RU": "Функция генерации виртуального каталога",
     "ja-JP": "仮想ディレクトリ生成機能",
-    "de-DE": "Virtuelle Verzeichnisfunktion generieren\r",
+    "de-DE": "Virtuelle Verzeichnisfunktion generieren",
     "fr-FR": "Fonction de génération de répertoire virtuel",
     "ko-KR": "가상 디렉토리 생성 기능",
     "$files": ["src/renderer/components/organize/ConfirmOrganizeDialog.tsx(3509-3521)"],
-    "$id": 3271
+    "$id": 3271,
+    "$reviewed": {
+      "ar-EG": "fc6e7f97",
+      "de-DE": "c0f27979",
+      "en-US": "5ee44ec6",
+      "es-ES": "b385bf82",
+      "fr-FR": "c3f972f2",
+      "ja-JP": "5de42c1a",
+      "ko-KR": "f39d64d1",
+      "pt-PT": "aebc1a9f",
+      "ru-RU": "3cb85bb2"
+    }
   },
   "在虚拟目录页面左侧标签目录树中切换整理模式，勾选标签，点击导出虚拟目录按钮，定制化的生成你需要的目录结构，且不影响真实目录的文件结构": {
     "en-US": "Switch the organizing mode in the tab directory tree on the left side of the virtual directory page, check the tab, and click the Export Virtual Directory button to customize the directory structure you need without affecting the file structure of the real directory.",
@@ -278,7 +498,18 @@
     "fr-FR": "Changez le mode d'organisation dans l'arborescence des onglets sur le côté gauche de la page du répertoire virtuel, vérifiez l'onglet et cliquez sur le bouton Exporter le répertoire virtuel pour personnaliser la structure de répertoires dont vous avez besoin sans affecter la structure de fichiers du répertoire réel.",
     "ko-KR": "가상 디렉터리 페이지 왼쪽의 탭 디렉터리 트리에서 구성 모드를 전환하고 탭을 확인한 후 가상 디렉터리 내보내기 버튼을 클릭하면 실제 디렉터리의 파일 구조에 영향을 주지 않고 필요한 디렉터리 구조를 사용자 지정할 수 있습니다.",
     "$files": ["src/renderer/components/organize/ConfirmOrganizeDialog.tsx(3778-3873)"],
-    "$id": 4616
+    "$id": 4616,
+    "$reviewed": {
+      "ar-EG": "604a9f0e",
+      "de-DE": "4cc2ddf6",
+      "en-US": "afb1a19b",
+      "es-ES": "43894cbb",
+      "fr-FR": "ae0f736c",
+      "ja-JP": "a7a52d47",
+      "ko-KR": "c81040d2",
+      "pt-PT": "92dd0bb4",
+      "ru-RU": "87bdda73"
+    }
   },
   "或者": {
     "en-US": "Or",
@@ -287,11 +518,22 @@
     "pt-PT": "Ou",
     "ru-RU": "Или",
     "ja-JP": "または",
-    "de-DE": "Oder\r",
+    "de-DE": "Oder",
     "fr-FR": "Ou",
     "ko-KR": "또는",
     "$files": ["src/renderer/components/organize/ConfirmOrganizeDialog.tsx(4010-4016)"],
-    "$id": 3273
+    "$id": 3273,
+    "$reviewed": {
+      "ar-EG": "d2624f52",
+      "de-DE": "f64e69ea",
+      "en-US": "e72184f5",
+      "es-ES": "08a914cd",
+      "fr-FR": "24aa0553",
+      "ja-JP": "6564bfb0",
+      "ko-KR": "46bed094",
+      "pt-PT": "24aa0553",
+      "ru-RU": "26ffe1d3"
+    }
   },
   "提示词引导AI整理": {
     "en-US": "Prompt AI to organize with prompts",
@@ -300,11 +542,22 @@
     "pt-PT": "Orientação por prompts para organizar com IA",
     "ru-RU": "Подсказки для руководства ИИ по упорядочиванию",
     "ja-JP": "プロンプトでAIを誘導して整理",
-    "de-DE": "KI-Organisation durch Eingabeaufforderungen\r",
+    "de-DE": "KI-Organisation durch Eingabeaufforderungen",
     "fr-FR": "Conseils pour guider l'IA à organiser",
     "ko-KR": "프롬프트로 AI 정리 유도",
     "$files": ["src/renderer/components/organize/ConfirmOrganizeDialog.tsx(4387-4400)"],
-    "$id": 3274
+    "$id": 3274,
+    "$reviewed": {
+      "ar-EG": "f3622239",
+      "de-DE": "20bfe2fa",
+      "en-US": "8394a85d",
+      "es-ES": "94a49e81",
+      "fr-FR": "21ff46e3",
+      "ja-JP": "d2b4e4b7",
+      "ko-KR": "903d14b9",
+      "pt-PT": "2b836499",
+      "ru-RU": "36e98bc0"
+    }
   },
   "例如：目录名最多4个字": {
     "en-US": "For example: Directory names should be no more than 4 characters",
@@ -313,11 +566,22 @@
     "pt-PT": "Por exemplo: nomes de diretórios com máximo de 4 caracteres",
     "ru-RU": "Например: название каталога — максимум 4 символа",
     "ja-JP": "例：ディレクトリ名は最大4文字",
-    "de-DE": "Beispiel: Verzeichnisnamen maximal 4 Zeichen\r",
+    "de-DE": "Beispiel: Verzeichnisnamen maximal 4 Zeichen",
     "fr-FR": "Par exemple : nom du répertoire maximum 4 caractères",
     "ko-KR": "예: 디렉토리명은 최대 4자",
     "$files": ["src/renderer/components/organize/ConfirmOrganizeDialog.tsx(4603-4618)"],
-    "$id": 3275
+    "$id": 3275,
+    "$reviewed": {
+      "ar-EG": "fd0682fa",
+      "de-DE": "69a5a0f6",
+      "en-US": "22c65806",
+      "es-ES": "13d27967",
+      "fr-FR": "f73535ae",
+      "ja-JP": "32ffd12f",
+      "ko-KR": "fd0ba12e",
+      "pt-PT": "5d9665ba",
+      "ru-RU": "5b8545e8"
+    }
   },
   "重新整理": {
     "en-US": "Reorganize",
@@ -326,37 +590,70 @@
     "pt-PT": "Reorganizar",
     "ru-RU": "Перестроить",
     "ja-JP": "再整理",
-    "de-DE": "Neu organisieren\r",
+    "de-DE": "Neu organisieren",
     "fr-FR": "Réorganiser",
     "ko-KR": "다시 정리",
     "$files": ["src/renderer/components/organize/ConfirmOrganizeDialog.tsx(5015-5023)"],
-    "$id": 3276
+    "$id": 3276,
+    "$reviewed": {
+      "ar-EG": "78ed88ed",
+      "de-DE": "c10cf7bb",
+      "en-US": "0ab81d41",
+      "es-ES": "eab1506e",
+      "fr-FR": "7a028a00",
+      "ja-JP": "b8de0771",
+      "ko-KR": "9ace783d",
+      "pt-PT": "eab1506e",
+      "ru-RU": "5ec9531f"
+    }
   },
   "整理预览：": {
-    "en-US": "Organize Preview:\r",
-    "es-ES": "Vista previa de la organización:\r",
-    "ar-EG": "معاينة الترتيب:\r",
+    "en-US": "Organize Preview:",
+    "es-ES": "Vista previa de la organización:",
+    "ar-EG": "معاينة الترتيب:",
     "pt-PT": "Pré-visualização da organização:",
-    "ru-RU": "Предварительный просмотр организации:\r",
+    "ru-RU": "Предварительный просмотр организации:",
     "ja-JP": "整理プレビュー：",
-    "de-DE": "Organisierungs-Vorschau:\r",
+    "de-DE": "Organisierungs-Vorschau:",
     "fr-FR": "Aperçu de l'organisation :",
-    "ko-KR": "정리 미리보기:\r",
+    "ko-KR": "정리 미리보기:",
     "$files": ["src/renderer/components/organize/ConfirmOrganizeDialog.tsx(5196-5205)"],
-    "$id": 4147
+    "$id": 4147,
+    "$reviewed": {
+      "ar-EG": "056248b9",
+      "de-DE": "575f95ee",
+      "en-US": "b4a05519",
+      "es-ES": "17fb59f8",
+      "fr-FR": "3588267c",
+      "ja-JP": "37694f90",
+      "ko-KR": "a9292996",
+      "pt-PT": "df1b7c9d",
+      "ru-RU": "d75bc47c"
+    }
   },
   "{fileCount} 个文件将被移动到新位置": {
-    "en-US": "{fileCount} files will be moved to new locations\r",
-    "es-ES": "{fileCount} archivos serán movidos a nuevas ubicaciones\r",
-    "ar-EG": "{fileCount} من الملفات سيتم نقلها إلى مواقع جديدة\r",
+    "en-US": "{fileCount} files will be moved to new locations",
+    "es-ES": "{fileCount} archivos serán movidos a nuevas ubicaciones",
+    "ar-EG": "{fileCount} من الملفات سيتم نقلها إلى مواقع جديدة",
     "pt-PT": "{fileCount} ficheiros serão movidos para novas posições",
-    "ru-RU": "Файлы {fileCount} будут перемещены в новое местоположение\r",
+    "ru-RU": "Файлы {fileCount} будут перемещены в новое местоположение",
     "ja-JP": "{fileCount} 個のファイルが新しい位置に移動されます",
-    "de-DE": "{fileCount} Dateien werden an neue Positionen verschoben\r",
-    "fr-FR": "{fileCount} fichiers seront déplacés vers de nouveaux emplacements\r",
-    "ko-KR": "{fileCount}개의 파일이 새 위치로 이동됩니다\r",
+    "de-DE": "{fileCount} Dateien werden an neue Positionen verschoben",
+    "fr-FR": "{fileCount} fichiers seront déplacés vers de nouveaux emplacements",
+    "ko-KR": "{fileCount}개의 파일이 새 위치로 이동됩니다",
     "$files": ["src/renderer/components/organize/ConfirmOrganizeDialog.tsx(5265-5292)"],
-    "$id": 4149
+    "$id": 4149,
+    "$reviewed": {
+      "ar-EG": "5de246d9",
+      "de-DE": "410764ce",
+      "en-US": "b208ed57",
+      "es-ES": "bbdabf43",
+      "fr-FR": "e72b7e41",
+      "ja-JP": "6a744b54",
+      "ko-KR": "4268e6af",
+      "pt-PT": "e4ca28eb",
+      "ru-RU": "7c04191c"
+    }
   },
   "导出虚拟目录": {
     "en-US": "Create Virtual Directory",
@@ -369,7 +666,18 @@
     "fr-FR": "Créer un répertoire virtuel",
     "ko-KR": "가상 디렉터리 생성",
     "$files": ["src/renderer/components/organize/ConfirmOrganizeDialog.tsx(6689-6699)"],
-    "$id": 4146
+    "$id": 4146,
+    "$reviewed": {
+      "ar-EG": "165fcd56",
+      "de-DE": "32e00b4f",
+      "en-US": "56d1fd8a",
+      "es-ES": "acff6a0a",
+      "fr-FR": "713812bb",
+      "ja-JP": "3ac6bc99",
+      "ko-KR": "590433c3",
+      "pt-PT": "fcbd190e",
+      "ru-RU": "530a11f1"
+    }
   },
   "存为已分析视角": {
     "en-US": "Save as analyzed perspective",
@@ -382,7 +690,18 @@
     "fr-FR": "Enregistrer comme perspective analysée",
     "ko-KR": "분석된 관점으로 저장",
     "$files": ["src/renderer/components/organize/ConfirmOrganizeDialog.tsx(6872-6883)"],
-    "$id": 10539
+    "$id": 10539,
+    "$reviewed": {
+      "ar-EG": "29bc8ca9",
+      "de-DE": "d8398ca4",
+      "en-US": "f38ecf30",
+      "es-ES": "6f29585d",
+      "fr-FR": "a9bdbfe7",
+      "ja-JP": "b9f15b1e",
+      "ko-KR": "b4d68896",
+      "pt-PT": "6be923c0",
+      "ru-RU": "24fa56c9"
+    }
   },
   "此操作将改变真实目录的文件结构，操作不可撤销！": {
     "en-US": "This operation will change the file structure of the real directory, and the operation is irreversible!",
@@ -395,72 +714,138 @@
     "fr-FR": "Cette opération modifiera la structure des fichiers du répertoire réel, l'opération est irréversible !",
     "ko-KR": "이 작업은 실제 디렉토리의 파일 구조를 변경하며, 작업 취소가 불가능합니다!",
     "$files": ["src/renderer/components/organize/ConfirmOrganizeDialog.tsx(7668-7695)"],
-    "$id": 3277
+    "$id": 3277,
+    "$reviewed": {
+      "ar-EG": "668c0e94",
+      "de-DE": "9d9fb732",
+      "en-US": "b6bbf894",
+      "es-ES": "5fc97619",
+      "fr-FR": "13946c83",
+      "ja-JP": "abddee82",
+      "ko-KR": "8ded26db",
+      "pt-PT": "11a4188c",
+      "ru-RU": "151adf19"
+    }
   },
   "文件冲突": {
-    "en-US": "File Conflicts\r",
-    "es-ES": "Conflicto de archivos\r",
-    "ar-EG": "تعارض الملفات\r",
+    "en-US": "File Conflicts",
+    "es-ES": "Conflicto de archivos",
+    "ar-EG": "تعارض الملفات",
     "pt-PT": "Conflito de ficheiros",
-    "ru-RU": "Конфликт файлов\r",
+    "ru-RU": "Конфликт файлов",
     "ja-JP": "ファイルの競合",
-    "de-DE": "Dateikonflikt\r",
-    "fr-FR": "Conflit de fichiers\r",
-    "ko-KR": "파일 충돌\r",
+    "de-DE": "Dateikonflikt",
+    "fr-FR": "Conflit de fichiers",
+    "ko-KR": "파일 충돌",
     "$files": ["src/renderer/components/organize/ConflictResolutionDialog.tsx(1640-1648)"],
-    "$id": 4152
+    "$id": 4152,
+    "$reviewed": {
+      "ar-EG": "18ee6384",
+      "de-DE": "8858c281",
+      "en-US": "7699b462",
+      "es-ES": "619df985",
+      "fr-FR": "6702bb90",
+      "ja-JP": "d5817735",
+      "ko-KR": "d141e4c9",
+      "pt-PT": "549e0f90",
+      "ru-RU": "3060039e"
+    }
   },
   "检测到 {count} 个文件冲突。请选择如何处理这些冲突。": {
-    "en-US": "{count} file conflicts detected. Please choose how to handle these conflicts.\r",
-    "es-ES": "Se detectaron {count} conflictos de archivos. Por favor seleccione cómo manejar estos conflictos.\r",
-    "ar-EG": "تم اكتشاف {count} تعارض في الملفات. يرجى تحديد كيفية التعامل مع هذه التعارضات.\r",
+    "en-US": "{count} file conflicts detected. Please choose how to handle these conflicts.",
+    "es-ES": "Se detectaron {count} conflictos de archivos. Por favor seleccione cómo manejar estos conflictos.",
+    "ar-EG": "تم اكتشاف {count} تعارض في الملفات. يرجى تحديد كيفية التعامل مع هذه التعارضات.",
     "pt-PT": "Foi detetado {count} conflitos de ficheiros. Por favor, escolha como lidar com estes conflitos.",
-    "ru-RU": "Обнаружено {count} конфликтов файлов. Пожалуйста, выберите способ обработки этих конфликтов.\r",
+    "ru-RU": "Обнаружено {count} конфликтов файлов. Пожалуйста, выберите способ обработки этих конфликтов.",
     "ja-JP": "{count} 個のファイル競合を検出しました。競合の処理方法を選択してください。",
-    "de-DE": "{count} Dateikonflikte gefunden. Bitte wählen Sie, wie mit diesen Konflikten umgegangen werden soll.\r",
-    "fr-FR": "{count} conflits de fichiers détectés. Veuillez choisir comment gérer ces conflits.\r",
-    "ko-KR": "{count}개의 파일 충돌이 감지되었습니다. 충돌 처리 방법을 선택해주세요.\r",
+    "de-DE": "{count} Dateikonflikte gefunden. Bitte wählen Sie, wie mit diesen Konflikten umgegangen werden soll.",
+    "fr-FR": "{count} conflits de fichiers détectés. Veuillez choisir comment gérer ces conflits.",
+    "ko-KR": "{count}개의 파일 충돌이 감지되었습니다. 충돌 처리 방법을 선택해주세요.",
     "$files": ["src/renderer/components/organize/ConflictResolutionDialog.tsx(1889-1923)"],
-    "$id": 4153
+    "$id": 4153,
+    "$reviewed": {
+      "ar-EG": "0f222002",
+      "de-DE": "88d8a57a",
+      "en-US": "fe78c23b",
+      "es-ES": "57298e33",
+      "fr-FR": "c05bdb14",
+      "ja-JP": "c131c687",
+      "ko-KR": "01d28776",
+      "pt-PT": "f8c33e9e",
+      "ru-RU": "f9a3ca29"
+    }
   },
   "冲突文件列表：": {
-    "en-US": "Conflicting Files List:\r",
-    "es-ES": "Lista de archivos en conflicto:\r",
-    "ar-EG": "قائمة الملفات المتعارضة:\r",
+    "en-US": "Conflicting Files List:",
+    "es-ES": "Lista de archivos en conflicto:",
+    "ar-EG": "قائمة الملفات المتعارضة:",
     "pt-PT": "Lista de ficheiros em conflito:",
-    "ru-RU": "Список конфликтных файлов:\r",
+    "ru-RU": "Список конфликтных файлов:",
     "ja-JP": "競合ファイル一覧：",
-    "de-DE": "Liste der Konfliktdateien:\r",
-    "fr-FR": "Liste des fichiers en conflit :\r",
-    "ko-KR": "충돌 파일 목록:\r",
+    "de-DE": "Liste der Konfliktdateien:",
+    "fr-FR": "Liste des fichiers en conflit :",
+    "ko-KR": "충돌 파일 목록:",
     "$files": ["src/renderer/components/organize/ConflictResolutionDialog.tsx(2102-2113)"],
-    "$id": 4154
+    "$id": 4154,
+    "$reviewed": {
+      "ar-EG": "8d00002d",
+      "de-DE": "84a0516f",
+      "en-US": "3fe5f14f",
+      "es-ES": "6bc11e1a",
+      "fr-FR": "7544ba08",
+      "ja-JP": "42f16277",
+      "ko-KR": "1e76034e",
+      "pt-PT": "7ef7f994",
+      "ru-RU": "8656ad53"
+    }
   },
   "现有文件：": {
-    "en-US": "Existing Files:\r",
-    "es-ES": "Archivo existente:\r",
-    "ar-EG": "الملفات الحالية:\r",
+    "en-US": "Existing Files:",
+    "es-ES": "Archivo existente:",
+    "ar-EG": "الملفات الحالية:",
     "pt-PT": "Ficheiro existente:",
-    "ru-RU": "Существующий файл:\r",
+    "ru-RU": "Существующий файл:",
     "ja-JP": "既存ファイル：",
-    "de-DE": "Vorhandene Dateien:\r",
-    "fr-FR": "Fichier existant :\r",
-    "ko-KR": "기존 파일:\r",
+    "de-DE": "Vorhandene Dateien:",
+    "fr-FR": "Fichier existant :",
+    "ko-KR": "기존 파일:",
     "$files": ["src/renderer/components/organize/ConflictResolutionDialog.tsx(3217-3226)"],
-    "$id": 4155
+    "$id": 4155,
+    "$reviewed": {
+      "ar-EG": "dea299fb",
+      "de-DE": "c7ae4346",
+      "en-US": "57d8e4d7",
+      "es-ES": "7876087f",
+      "fr-FR": "21b15d45",
+      "ja-JP": "2d090445",
+      "ko-KR": "91b5ac65",
+      "pt-PT": "acf366ee",
+      "ru-RU": "ab5ea1ab"
+    }
   },
   "新文件：": {
-    "en-US": "New Files:\r",
-    "es-ES": "Archivo nuevo:\r",
-    "ar-EG": "الملفات الجديدة:\r",
+    "en-US": "New Files:",
+    "es-ES": "Archivo nuevo:",
+    "ar-EG": "الملفات الجديدة:",
     "pt-PT": "Novo ficheiro:",
-    "ru-RU": "Новый файл:\r",
+    "ru-RU": "Новый файл:",
     "ja-JP": "新規ファイル：",
-    "de-DE": "Neue Dateien:\r",
-    "fr-FR": "Nouveau fichier :\r",
-    "ko-KR": "새 파일:\r",
+    "de-DE": "Neue Dateien:",
+    "fr-FR": "Nouveau fichier :",
+    "ko-KR": "새 파일:",
     "$files": ["src/renderer/components/organize/ConflictResolutionDialog.tsx(3726-3734)"],
-    "$id": 4156
+    "$id": 4156,
+    "$reviewed": {
+      "ar-EG": "107408bf",
+      "de-DE": "3eff251a",
+      "en-US": "9cd6d138",
+      "es-ES": "442ef411",
+      "fr-FR": "849f22ce",
+      "ja-JP": "1910dd43",
+      "ko-KR": "6cff0cc7",
+      "pt-PT": "86176491",
+      "ru-RU": "f8f4f444"
+    }
   },
   "还有 {count} 个冲突文件未显示...": {
     "en-US": "There are {count} more conflict files not displayed...",
@@ -473,7 +858,18 @@
     "fr-FR": "{count} autres fichiers en conflit ne sont pas affichés...",
     "ko-KR": "표시되지 않은 충돌 파일이 {count}개 더 있습니다...",
     "$files": ["src/renderer/components/organize/ConflictResolutionDialog.tsx(4276-4302)"],
-    "$id": 4157
+    "$id": 4157,
+    "$reviewed": {
+      "ar-EG": "63e3b2fe",
+      "de-DE": "4e4ec0ee",
+      "en-US": "93b32408",
+      "es-ES": "b726ca6c",
+      "fr-FR": "e034dc92",
+      "ja-JP": "5ce4f402",
+      "ko-KR": "ba729304",
+      "pt-PT": "ea03dbbc",
+      "ru-RU": "a1337f24"
+    }
   },
   "选择处理方式：": {
     "en-US": "Choose handling method:",
@@ -486,7 +882,18 @@
     "fr-FR": "Sélectionner le mode de traitement :",
     "ko-KR": "처리 방식 선택:",
     "$files": ["src/renderer/components/organize/ConflictResolutionDialog.tsx(4554-4565)"],
-    "$id": 4158
+    "$id": 4158,
+    "$reviewed": {
+      "ar-EG": "2ac42b93",
+      "de-DE": "0e988fc9",
+      "en-US": "ceb1b2f6",
+      "es-ES": "3a470bc6",
+      "fr-FR": "446eacdd",
+      "ja-JP": "d3569c9c",
+      "ko-KR": "376664ea",
+      "pt-PT": "e2daf8af",
+      "ru-RU": "5d398e94"
+    }
   },
   "重命名": {
     "en-US": "Rename",
@@ -499,7 +906,18 @@
     "fr-FR": "Renommer",
     "ko-KR": "이름 변경",
     "$files": ["src/renderer/components/organize/ConflictResolutionDialog.tsx(5163-5170)"],
-    "$id": 4159
+    "$id": 4159,
+    "$reviewed": {
+      "ar-EG": "198aa90c",
+      "de-DE": "a0aa20d8",
+      "en-US": "d3f4cb89",
+      "es-ES": "c963c0d9",
+      "fr-FR": "8e8a86e8",
+      "ja-JP": "3c7e4e9f",
+      "ko-KR": "73e5a894",
+      "pt-PT": "5f9fc71a",
+      "ru-RU": "715e8f0c"
+    }
   },
   "自动为新文件重命名，保留现有文件": {
     "en-US": "Automatically rename the new file, keeping the existing file",
@@ -512,7 +930,18 @@
     "fr-FR": "Renommer automatiquement le nouveau fichier, conserver le fichier existant",
     "ko-KR": "새 파일 자동 이름 변경, 기존 파일 보존",
     "$files": ["src/renderer/components/organize/ConflictResolutionDialog.tsx(5266-5286)"],
-    "$id": 4160
+    "$id": 4160,
+    "$reviewed": {
+      "ar-EG": "10c9b441",
+      "de-DE": "dd35d1c8",
+      "en-US": "5958046a",
+      "es-ES": "4d7e7475",
+      "fr-FR": "3b7041d7",
+      "ja-JP": "f714a9ef",
+      "ko-KR": "65fd0897",
+      "pt-PT": "1366fa8a",
+      "ru-RU": "bce406ab"
+    }
   },
   "添加序号 (file (1).txt)": {
     "en-US": "Add sequence number (file (1).txt)",
@@ -525,7 +954,18 @@
     "fr-FR": "Ajouter un numéro (file (1).txt)",
     "ko-KR": "순차 번호 추가 (file (1).txt)",
     "$files": ["src/renderer/components/organize/ConflictResolutionDialog.tsx(5951-5974)"],
-    "$id": 4161
+    "$id": 4161,
+    "$reviewed": {
+      "ar-EG": "560c9911",
+      "de-DE": "2ac9251d",
+      "en-US": "533b0397",
+      "es-ES": "a016f7cb",
+      "fr-FR": "398a45f3",
+      "ja-JP": "188c68a4",
+      "ko-KR": "2d7ca4f3",
+      "pt-PT": "93d6948c",
+      "ru-RU": "e7abc9da"
+    }
   },
   "添加时间戳 (file_20250120.txt)": {
     "en-US": "Add timestamp (file_20250120.txt)",
@@ -538,7 +978,18 @@
     "fr-FR": "Ajouter un horodatage (file_20250120.txt)",
     "ko-KR": "타임스탬프 추가 (file_20250120.txt)",
     "$files": ["src/renderer/components/organize/ConflictResolutionDialog.tsx(6573-6602)"],
-    "$id": 4162
+    "$id": 4162,
+    "$reviewed": {
+      "ar-EG": "73a8ec7a",
+      "de-DE": "491f1d68",
+      "en-US": "520122af",
+      "es-ES": "06c1bba2",
+      "fr-FR": "50115e5f",
+      "ja-JP": "9ddc907a",
+      "ko-KR": "523ab196",
+      "pt-PT": "0c15d4c0",
+      "ru-RU": "1462759f"
+    }
   },
   "添加来源目录名 (file_OldFolder.txt)": {
     "en-US": "Add source directory name (file_OldFolder.txt)",
@@ -551,7 +1002,18 @@
     "fr-FR": "Ajouter le nom du répertoire source (file_OldFolder.txt)",
     "ko-KR": "소스 디렉토리 이름 추가 (file_OldFolder.txt)",
     "$files": ["src/renderer/components/organize/ConflictResolutionDialog.tsx(7195-7227)"],
-    "$id": 4163
+    "$id": 4163,
+    "$reviewed": {
+      "ar-EG": "8f885842",
+      "de-DE": "843b8fd3",
+      "en-US": "5765cb5f",
+      "es-ES": "ef3dc008",
+      "fr-FR": "bea3028a",
+      "ja-JP": "447cc4ac",
+      "ko-KR": "870e9abb",
+      "pt-PT": "b51064ff",
+      "ru-RU": "eb0ef59f"
+    }
   },
   "跳过": {
     "en-US": "Skip",
@@ -564,7 +1026,18 @@
     "fr-FR": "Ignorer",
     "ko-KR": "건너뛰기",
     "$files": ["src/renderer/components/organize/ConflictResolutionDialog.tsx(7934-7940)"],
-    "$id": 4164
+    "$id": 4164,
+    "$reviewed": {
+      "ar-EG": "d467da0e",
+      "de-DE": "3af1d9e8",
+      "en-US": "3da47453",
+      "es-ES": "7d1f35be",
+      "fr-FR": "b0d64e49",
+      "ja-JP": "a91a8a6a",
+      "ko-KR": "88130ab9",
+      "pt-PT": "f19abc8c",
+      "ru-RU": "fe100801"
+    }
   },
   "保留现有文件，不移动新文件": {
     "en-US": "Keep existing file, do not move new file",
@@ -577,7 +1050,18 @@
     "fr-FR": "Conserver le fichier existant, ne pas déplacer le nouveau fichier",
     "ko-KR": "기존 파일 보존, 새 파일 이동 안 함",
     "$files": ["src/renderer/components/organize/ConflictResolutionDialog.tsx(8036-8053)"],
-    "$id": 4165
+    "$id": 4165,
+    "$reviewed": {
+      "ar-EG": "de1f6ccd",
+      "de-DE": "e77b0ef2",
+      "en-US": "f3955b7c",
+      "es-ES": "83651984",
+      "fr-FR": "23a97659",
+      "ja-JP": "2fcf94b3",
+      "ko-KR": "63143be5",
+      "pt-PT": "330e6f7f",
+      "ru-RU": "b26d2dd5"
+    }
   },
   "覆盖": {
     "en-US": "Overwrite",
@@ -590,7 +1074,18 @@
     "fr-FR": "Remplacer",
     "ko-KR": "덮어쓰기",
     "$files": ["src/renderer/components/organize/ConflictResolutionDialog.tsx(8742-8748)"],
-    "$id": 4166
+    "$id": 4166,
+    "$reviewed": {
+      "ar-EG": "b5ce96d4",
+      "de-DE": "5ab49d12",
+      "en-US": "0625c54e",
+      "es-ES": "900add54",
+      "fr-FR": "db2c67bc",
+      "ja-JP": "65d8217b",
+      "ko-KR": "07043d8d",
+      "pt-PT": "6c2cec84",
+      "ru-RU": "621ab9c3"
+    }
   },
   "删除现有文件，使用新文件替换（危险操作）": {
     "en-US": "Delete existing file, replace with new file (dangerous operation)",
@@ -603,7 +1098,18 @@
     "fr-FR": "Supprimer le fichier existant et le remplacer par le nouveau fichier (opération dangereuse)",
     "ko-KR": "기존 파일 삭제, 새 파일로 대체 (위험 작업)",
     "$files": ["src/renderer/components/organize/ConflictResolutionDialog.tsx(8853-8877)"],
-    "$id": 4167
+    "$id": 4167,
+    "$reviewed": {
+      "ar-EG": "3e7c7d10",
+      "de-DE": "85602998",
+      "en-US": "aec79477",
+      "es-ES": "1b906f5a",
+      "fr-FR": "01338790",
+      "ja-JP": "0525c9fa",
+      "ko-KR": "80310fc4",
+      "pt-PT": "7435c86b",
+      "ru-RU": "cbe20386"
+    }
   },
   "应用于所有 {count} 个冲突文件": {
     "en-US": "Apply to all {count} conflicting files",
@@ -616,14 +1122,25 @@
     "fr-FR": "S'appliquer à tous les {count} fichiers en conflit",
     "ko-KR": "모든 {count}개의 충돌 파일에 적용",
     "$files": ["src/renderer/components/organize/ConflictResolutionDialog.tsx(9385-9408)"],
-    "$id": 4168
+    "$id": 4168,
+    "$reviewed": {
+      "ar-EG": "2553c00f",
+      "de-DE": "a413f6a0",
+      "en-US": "ac08718a",
+      "es-ES": "10ee549d",
+      "fr-FR": "1a4cfd99",
+      "ja-JP": "6a014d4b",
+      "ko-KR": "94b84acd",
+      "pt-PT": "076e6859",
+      "ru-RU": "f4c5c5c1"
+    }
   },
   "取消整理": {
     "en-US": "Cancel organizing",
     "es-ES": "Cancelar organización",
     "ar-EG": "إلغاء الترتيب",
     "pt-PT": "Cancelar organização",
-    "ru-RU": "Отменить сортировку\r",
+    "ru-RU": "Отменить сортировку",
     "ja-JP": "整理をキャンセル",
     "de-DE": "Sortierung abbrechen",
     "fr-FR": "Annuler l'organisation",
@@ -632,46 +1149,90 @@
       "src/renderer/components/organize/ConflictResolutionDialog.tsx(9763-9771)",
       "src/renderer/components/organize/OrganizeProgressDialog.tsx(2742-2750)"
     ],
-    "$id": 4169
+    "$id": 4169,
+    "$reviewed": {
+      "ar-EG": "926e23e9",
+      "de-DE": "d7696be3",
+      "en-US": "db9671ba",
+      "es-ES": "3c3747d7",
+      "fr-FR": "4f83d8ca",
+      "ja-JP": "1aec927b",
+      "ko-KR": "4cbeb0c1",
+      "pt-PT": "07bb8142",
+      "ru-RU": "43d50175"
+    }
   },
   "确认并继续": {
     "en-US": "Confirm and continue",
     "es-ES": "Confirmar y continuar",
     "ar-EG": "تأكيد ومتابعة",
     "pt-PT": "Confirmar e continuar",
-    "ru-RU": "Подтвердить и продолжить\r",
+    "ru-RU": "Подтвердить и продолжить",
     "ja-JP": "確認して続行",
     "de-DE": "Bestätigen und fortfahren",
     "fr-FR": "Confirmer et continuer",
     "ko-KR": "확인 및 계속",
     "$files": ["src/renderer/components/organize/ConflictResolutionDialog.tsx(9974-9983)"],
-    "$id": 4170
+    "$id": 4170,
+    "$reviewed": {
+      "ar-EG": "1091a6da",
+      "de-DE": "7ca3bd4d",
+      "en-US": "cf68689c",
+      "es-ES": "2551e414",
+      "fr-FR": "506dc708",
+      "ja-JP": "808207df",
+      "ko-KR": "1f1fe63e",
+      "pt-PT": "c6de164f",
+      "ru-RU": "1ed7d159"
+    }
   },
   "暂无目录结构预览": {
     "en-US": "No directory structure preview",
     "es-ES": "No hay vista previa de la estructura de directorios",
     "ar-EG": "لا توجد معاينة لهيكل الدليل",
     "pt-PT": "Nenhuma pré-visualização da estrutura de diretórios disponível",
-    "ru-RU": "Предварительный просмотр структуры каталога отсутствует\r",
+    "ru-RU": "Предварительный просмотр структуры каталога отсутствует",
     "ja-JP": "ディレクトリ構造のプレビューは現在ありません",
     "de-DE": "Keine Verzeichnisstruktur-Vorschau vorhanden",
     "fr-FR": "Aperçu de la structure du répertoire indisponible",
     "ko-KR": "아직 디렉토리 구조 미리보기 없음",
     "$files": ["src/renderer/components/organize/DirectoryTreePreview.tsx(940-952)"],
-    "$id": 4171
+    "$id": 4171,
+    "$reviewed": {
+      "ar-EG": "aef6c5d6",
+      "de-DE": "d8b5faa5",
+      "en-US": "3a80e06a",
+      "es-ES": "4816c446",
+      "fr-FR": "949add00",
+      "ja-JP": "9c904ee8",
+      "ko-KR": "fde12829",
+      "pt-PT": "be39a62e",
+      "ru-RU": "a9d4ce8b"
+    }
   },
   "目录结构为空": {
     "en-US": "Directory structure is empty",
     "es-ES": "La estructura de directorios está vacía",
     "ar-EG": "هيكل الدليل فارغ",
     "pt-PT": "Estrutura de diretórios vazia",
-    "ru-RU": "Структура каталога пуста\r",
+    "ru-RU": "Структура каталога пуста",
     "ja-JP": "ディレクトリ構造が空です",
     "de-DE": "Verzeichnisstruktur ist leer",
     "fr-FR": "La structure du répertoire est vide",
     "ko-KR": "디렉토리 구조가 비어 있음",
     "$files": ["src/renderer/components/organize/DirectoryTreePreview.tsx(1117-1127)"],
-    "$id": 4172
+    "$id": 4172,
+    "$reviewed": {
+      "ar-EG": "3f0d8c6e",
+      "de-DE": "28862c84",
+      "en-US": "6493080a",
+      "es-ES": "f329de4b",
+      "fr-FR": "bd245823",
+      "ja-JP": "c3de5c61",
+      "ko-KR": "0f28f732",
+      "pt-PT": "308f3962",
+      "ru-RU": "3a32acc1"
+    }
   },
   "快速整理只读预览，不支持微调交互": {
     "en-US": "Quickly organize read-only previews and do not support fine-tuning interactions",
@@ -684,7 +1245,18 @@
     "fr-FR": "Organisez rapidement des aperçus en lecture seule et ne prenez pas en charge les interactions de réglage fin",
     "ko-KR": "읽기 전용 미리보기를 빠르게 구성하고 미세 조정 상호 작용을 지원하지 않습니다.",
     "$files": ["src/renderer/components/organize/DirectoryTreePreview.tsx(2383-2403)"],
-    "$id": 10540
+    "$id": 10540,
+    "$reviewed": {
+      "ar-EG": "80010b77",
+      "de-DE": "b9cff584",
+      "en-US": "f308de93",
+      "es-ES": "a3017e70",
+      "fr-FR": "dc36959e",
+      "ja-JP": "4c296222",
+      "ko-KR": "ad5042ce",
+      "pt-PT": "a9848e43",
+      "ru-RU": "d9e88e85"
+    }
   },
   "只读": {
     "en-US": "Read only",
@@ -700,20 +1272,42 @@
       "src/renderer/components/organize/DirectoryTreePreview.tsx(4757-4763)",
       "src/renderer/components/organize/DirectoryTreePreview.tsx(7108-7114)"
     ],
-    "$id": 10541
+    "$id": 10541,
+    "$reviewed": {
+      "ar-EG": "7ddda892",
+      "de-DE": "42f59ff1",
+      "en-US": "601dcc1c",
+      "es-ES": "60d9d7ca",
+      "fr-FR": "a958270c",
+      "ja-JP": "6e1d46b2",
+      "ko-KR": "ee89f6cf",
+      "pt-PT": "355af71a",
+      "ru-RU": "eecfd204"
+    }
   },
   "({count}) 个文件": {
     "en-US": "{count} files",
     "es-ES": "({count}) archivos",
     "ar-EG": "({count}) ملف",
     "pt-PT": "({count}) ficheiros",
-    "ru-RU": "Файлы ({count})\r",
+    "ru-RU": "Файлы ({count})",
     "ja-JP": "（{count}）個のファイル",
     "de-DE": "({count}) Dateien",
     "fr-FR": "{count} fichiers",
     "ko-KR": "({count})개 파일",
     "$files": ["src/renderer/components/organize/DirectoryTreePreview.tsx(4867-4884)"],
-    "$id": 4173
+    "$id": 4173,
+    "$reviewed": {
+      "ar-EG": "2f570c83",
+      "de-DE": "4fc83cb9",
+      "en-US": "a599273c",
+      "es-ES": "add5030a",
+      "fr-FR": "ff73a59e",
+      "ja-JP": "8dfac661",
+      "ko-KR": "a34a1e75",
+      "pt-PT": "d53c435a",
+      "ru-RU": "ab191b35"
+    }
   },
   "删除目录": {
     "en-US": "Delete directory",
@@ -726,85 +1320,162 @@
     "fr-FR": "Supprimer le répertoire",
     "ko-KR": "디렉토리 삭제",
     "$files": ["src/renderer/components/organize/DirectoryTreePreview.tsx(5489-5497)"],
-    "$id": 7725
+    "$id": 7725,
+    "$reviewed": {
+      "ar-EG": "0e52d3cc",
+      "de-DE": "8f9e3bbb",
+      "en-US": "a93c4297",
+      "es-ES": "d717fae9",
+      "fr-FR": "78c48f30",
+      "ja-JP": "0107ac6e",
+      "ko-KR": "fae168f6",
+      "pt-PT": "fd3ce3ff",
+      "ru-RU": "f0969171"
+    }
   },
   "扫描失败: {message}": {
     "en-US": "Scan failed: {message}",
     "es-ES": "Error en el escaneo: {message}",
     "ar-EG": "فشل المسح: {message}",
     "pt-PT": "Falha na verificação: {message}",
-    "ru-RU": "Сбой сканирования: {message}\r",
+    "ru-RU": "Сбой сканирования: {message}",
     "ja-JP": "スキャンに失敗しました：{message}",
     "de-DE": "Scan fehlgeschlagen: {message}",
     "fr-FR": "Échec de l'analyse : {message}",
     "ko-KR": "스캔 실패: {message}",
     "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(2101-2120)"],
-    "$id": 4174
+    "$id": 4174,
+    "$reviewed": {
+      "ar-EG": "87f5298b",
+      "de-DE": "67de0ac0",
+      "en-US": "0fb6d1be",
+      "es-ES": "33e05a91",
+      "fr-FR": "6cf3db09",
+      "ja-JP": "e8337aae",
+      "ko-KR": "806fb57c",
+      "pt-PT": "ff7211c8",
+      "ru-RU": "d5959df6"
+    }
   },
   "请至少选择一个文件夹": {
     "en-US": "Please select at least one folder",
     "es-ES": "Por favor, seleccione al menos una carpeta",
     "ar-EG": "الرجاء اختيار مجلد واحد على الأقل",
     "pt-PT": "Por favor, selecione pelo menos uma pasta",
-    "ru-RU": "Пожалуйста, выберите хотя бы одну папку\r",
+    "ru-RU": "Пожалуйста, выберите хотя бы одну папку",
     "ja-JP": "少なくとも1つのフォルダーを選択してください",
     "de-DE": "Bitte wählen Sie mindestens einen Ordner aus",
     "fr-FR": "Veuillez sélectionner au moins un dossier",
     "ko-KR": "하나 이상의 폴더를 선택하십시오",
     "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(4594-4608)"],
-    "$id": 4175
+    "$id": 4175,
+    "$reviewed": {
+      "ar-EG": "c75237e4",
+      "de-DE": "984edb76",
+      "en-US": "d4071cc9",
+      "es-ES": "e5da084b",
+      "fr-FR": "8ef3e695",
+      "ja-JP": "11b1c728",
+      "ko-KR": "666e5ab9",
+      "pt-PT": "19f65327",
+      "ru-RU": "561cb2f7"
+    }
   },
   "成功删除 {count} 个空文件夹": {
     "en-US": "Successfully deleted {count} empty folders",
     "es-ES": "Se eliminaron exitosamente {count} carpetas vacías",
     "ar-EG": "تم حذف {count} مجلد فارغ بنجاح",
     "pt-PT": "Eliminados com sucesso {count} pastas vazias",
-    "ru-RU": "Успешно удалено {count} пустых папок\r",
+    "ru-RU": "Успешно удалено {count} пустых папок",
     "ja-JP": "{count} 個の空フォルダーを削除しました",
     "de-DE": "Erfolgreich {count} leere Ordner gelöscht",
     "fr-FR": "Suppression réussie de {count} dossiers vides",
     "ko-KR": "빈 폴더 {count}개 삭제 성공",
     "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(4916-4938)"],
-    "$id": 4176
+    "$id": 4176,
+    "$reviewed": {
+      "ar-EG": "d71f1916",
+      "de-DE": "2fd2bfca",
+      "en-US": "15318458",
+      "es-ES": "7db82c55",
+      "fr-FR": "a096e92b",
+      "ja-JP": "5f9aa641",
+      "ko-KR": "772faa5d",
+      "pt-PT": "9cefdc9f",
+      "ru-RU": "ece0b9cd"
+    }
   },
   "删除完成: 成功 {deleted}/{total}，失败 {failed}": {
     "en-US": "Deletion completed: Success {deleted}/{total}, Failed {failed}",
     "es-ES": "Eliminación completada: Éxito {deleted}/{total}, Fallidos {failed}",
     "ar-EG": "اكتمال الحذف: نجاح {deleted}/{total}، فشل {failed}",
     "pt-PT": "Eliminação concluída: Sucesso {deleted}/{total}, Falha {failed}",
-    "ru-RU": "Удаление завершено: успешно {deleted}/{total}, не удалено {failed}\r",
+    "ru-RU": "Удаление завершено: успешно {deleted}/{total}, не удалено {failed}",
     "ja-JP": "削除完了：成功 {deleted}/{total}、失敗 {failed}",
     "de-DE": "Löschvorgang abgeschlossen: Erfolgreich {deleted}/{total}, Fehlgeschlagen {failed}",
     "fr-FR": "Suppression terminée : succès {deleted}/{total}, échec {failed}",
     "ko-KR": "삭제 완료: 성공 {deleted}/{total}, 실패 {failed}",
     "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(5026-5068)"],
-    "$id": 4177
+    "$id": 4177,
+    "$reviewed": {
+      "ar-EG": "655e25b8",
+      "de-DE": "a2ed0a42",
+      "en-US": "18d71d24",
+      "es-ES": "70942d2d",
+      "fr-FR": "cca869e0",
+      "ja-JP": "315dbe19",
+      "ko-KR": "804b99be",
+      "pt-PT": "8e57c377",
+      "ru-RU": "c80a6606"
+    }
   },
   "所有可删除的空文件夹已处理完成": {
     "en-US": "All deletable empty folders have been processed",
     "es-ES": "Se han procesado todas las carpetas vacías que se podían eliminar",
     "ar-EG": "تم الانتهاء من معالجة جميع المجلدات الفارغة القابلة للحذف",
     "pt-PT": "Todas as pastas vazias que podem ser eliminadas foram processadas",
-    "ru-RU": "Все доступные для удаления пустые папки обработаны\r",
+    "ru-RU": "Все доступные для удаления пустые папки обработаны",
     "ja-JP": "削除可能なすべての空フォルダーの処理が完了しました",
     "de-DE": "Alle löschbaren leeren Ordner wurden verarbeitet",
     "fr-FR": "Tous les dossiers vides pouvant être supprimés ont été traités",
     "ko-KR": "삭제 가능한 모든 빈 폴더 처리 완료",
     "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(5508-5527)"],
-    "$id": 4178
+    "$id": 4178,
+    "$reviewed": {
+      "ar-EG": "e9494236",
+      "de-DE": "bfce30cf",
+      "en-US": "1a58f87e",
+      "es-ES": "0e382518",
+      "fr-FR": "463204c2",
+      "ja-JP": "169e7d6b",
+      "ko-KR": "1ea36e6c",
+      "pt-PT": "dd629b97",
+      "ru-RU": "8799a630"
+    }
   },
   "删除失败: {message}": {
     "en-US": "Deletion failed: {message}",
     "es-ES": "Error en la eliminación: {message}",
     "ar-EG": "فشل الحذف: {message}",
     "pt-PT": "Falha na eliminação: {message}",
-    "ru-RU": "Ошибка удаления: {message}\r",
+    "ru-RU": "Ошибка удаления: {message}",
     "ja-JP": "削除に失敗しました：{message}",
     "de-DE": "Löschen fehlgeschlagen: {message}",
     "fr-FR": "Échec de la suppression : {message}",
     "ko-KR": "삭제 실패: {message}",
     "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(5759-5778)"],
-    "$id": 4179
+    "$id": 4179,
+    "$reviewed": {
+      "ar-EG": "05e9d349",
+      "de-DE": "aa4ac664",
+      "en-US": "c7658770",
+      "es-ES": "4411fb31",
+      "fr-FR": "4e5920aa",
+      "ja-JP": "abfcf761",
+      "ko-KR": "c024d5fa",
+      "pt-PT": "71588181",
+      "ru-RU": "beb71e48"
+    }
   },
   "(非空)": {
     "en-US": "(Not empty)",
@@ -817,119 +1488,218 @@
     "fr-FR": "(Non vide)",
     "ko-KR": "(비어 있지 않음)",
     "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(7958-7966)"],
-    "$id": 4180
+    "$id": 4180,
+    "$reviewed": {
+      "ar-EG": "dd72b909",
+      "de-DE": "cbd748d0",
+      "en-US": "2d94622b",
+      "es-ES": "8565dbed",
+      "fr-FR": "2836719e",
+      "ja-JP": "aaaa43aa",
+      "ko-KR": "427a2150",
+      "pt-PT": "845a79bb",
+      "ru-RU": "c6a5fc77"
+    }
   },
   "清理空文件夹": {
     "en-US": "Clean Empty Folders",
     "es-ES": "Limpiar carpetas vacías",
-    "ar-EG": "مسح مجلدات فارغة\r",
+    "ar-EG": "مسح مجلدات فارغة",
     "pt-PT": "Limpar pastas vazias",
     "ru-RU": "Очистить пустые папки",
-    "ja-JP": "空フォルダをクリーンアップ\r",
+    "ja-JP": "空フォルダをクリーンアップ",
     "de-DE": "Leere Ordner bereinigen",
     "fr-FR": "Nettoyer les dossiers vides",
     "ko-KR": "빈 폴더 정리",
     "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(8938-8948)"],
-    "$id": 4181
+    "$id": 4181,
+    "$reviewed": {
+      "ar-EG": "c3272867",
+      "de-DE": "efaaf49a",
+      "en-US": "2b907930",
+      "es-ES": "732fd92c",
+      "fr-FR": "bd221b61",
+      "ja-JP": "dc7f3114",
+      "ko-KR": "30f7e4a4",
+      "pt-PT": "9e72e971",
+      "ru-RU": "2b3721a7"
+    }
   },
   "检测并删除工作目录中的空文件夹": {
     "en-US": "Detect and remove empty folders in working directory",
     "es-ES": "Detectar y eliminar carpetas vacías en el directorio de trabajo",
-    "ar-EG": "كشف وحذف المجلدات الفارغة في دليل العمل\r",
+    "ar-EG": "كشف وحذف المجلدات الفارغة في دليل العمل",
     "pt-PT": "Detetar e eliminar as pastas vazias do diretório de trabalho",
     "ru-RU": "Обнаружение и удаление пустых папок в рабочем каталоге",
-    "ja-JP": "作業ディレクトリ内の空フォルダを検出して削除\r",
+    "ja-JP": "作業ディレクトリ内の空フォルダを検出して削除",
     "de-DE": "Erkennen und Löschen leerer Ordner im Arbeitsverzeichnis",
     "fr-FR": "Détecter et supprimer les dossiers vides dans le répertoire de travail",
     "ko-KR": "작업 디렉토리에서 빈 폴더를 감지하고 삭제",
     "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(9077-9096)"],
-    "$id": 4182
+    "$id": 4182,
+    "$reviewed": {
+      "ar-EG": "bf7c51d8",
+      "de-DE": "4921203c",
+      "en-US": "3b7af71c",
+      "es-ES": "0f05b7e8",
+      "fr-FR": "d8b64063",
+      "ja-JP": "b20148ea",
+      "ko-KR": "bc90c373",
+      "pt-PT": "17569881",
+      "ru-RU": "283ff7c3"
+    }
   },
   "扫描空文件夹中...": {
     "en-US": "Scanning empty folders...",
     "es-ES": "Escaneando carpetas vacías...",
-    "ar-EG": "جارٍ فحص المجلدات الفارغة ...\r",
+    "ar-EG": "جارٍ فحص المجلدات الفارغة ...",
     "pt-PT": "A examinar as pastas vazias...",
     "ru-RU": "Сканирование пустых папок...",
-    "ja-JP": "空フォルダをスキャン中...\r",
+    "ja-JP": "空フォルダをスキャン中...",
     "de-DE": "Leere Ordner werden gescannt...",
     "fr-FR": "Analyse des dossiers vides en cours...",
     "ko-KR": "빈 폴더 스캔 중...",
     "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(9835-9849)"],
-    "$id": 4183
+    "$id": 4183,
+    "$reviewed": {
+      "ar-EG": "74674e12",
+      "de-DE": "6967fe96",
+      "en-US": "bac85cfa",
+      "es-ES": "c2311e59",
+      "fr-FR": "b2bf9eb3",
+      "ja-JP": "cefc14c9",
+      "ko-KR": "f0b83f98",
+      "pt-PT": "104f353e",
+      "ru-RU": "37678664"
+    }
   },
   "未发现空文件夹": {
     "en-US": "No empty folders found",
     "es-ES": "No se encontraron carpetas vacías",
-    "ar-EG": "لم يتم العثور على مجلدات فارغة\r",
+    "ar-EG": "لم يتم العثور على مجلدات فارغة",
     "pt-PT": "Nenhuma pasta vazia encontrada",
     "ru-RU": "Пустые папки не обнаружены",
-    "ja-JP": "空フォルダが見つかりません\r",
+    "ja-JP": "空フォルダが見つかりません",
     "de-DE": "Keine leeren Ordner gefunden",
     "fr-FR": "Aucun dossier vide trouvé",
     "ko-KR": "빈 폴더가 발견되지 않음",
     "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(10155-10166)"],
-    "$id": 4184
+    "$id": 4184,
+    "$reviewed": {
+      "ar-EG": "c4fc3954",
+      "de-DE": "606392ee",
+      "en-US": "5a39f469",
+      "es-ES": "53a90724",
+      "fr-FR": "8d1c5f88",
+      "ja-JP": "83dc51c9",
+      "ko-KR": "b1b5ed95",
+      "pt-PT": "2b434c30",
+      "ru-RU": "efa29421"
+    }
   },
   "该目录中没有空文件夹需要清理": {
     "en-US": "No empty folders to clean in this directory",
     "es-ES": "No hay carpetas vacías para limpiar en este directorio",
-    "ar-EG": "لا توجد مجلدات فارغة للتنظيف في هذا الدليل\r",
+    "ar-EG": "لا توجد مجلدات فارغة للتنظيف في هذا الدليل",
     "pt-PT": "Este diretório não contém pastas vazias para limpar",
     "ru-RU": "В этом каталоге нет пустых папок для очистки",
-    "ja-JP": "このディレクトリにはクリーンアップが必要な空フォルダはありません\r",
+    "ja-JP": "このディレクトリにはクリーンアップが必要な空フォルダはありません",
     "de-DE": "In diesem Verzeichnis gibt es keine leeren Ordner zu bereinigen",
     "fr-FR": "Il n'y a pas de dossiers vides à nettoyer dans ce répertoire",
     "ko-KR": "이 디렉토리에는 정리가 필요한 빈 폴더가 없음",
     "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(10279-10297)"],
-    "$id": 4185
+    "$id": 4185,
+    "$reviewed": {
+      "ar-EG": "5b1024bc",
+      "de-DE": "b7322a21",
+      "en-US": "2483b66b",
+      "es-ES": "846fb8e7",
+      "fr-FR": "90dcd9c5",
+      "ja-JP": "f1998726",
+      "ko-KR": "f76f35ad",
+      "pt-PT": "2bfe1ae5",
+      "ru-RU": "4660fbef"
+    }
   },
   "发现 {count} 个空文件夹": {
     "en-US": "Found {count} empty folders",
     "es-ES": "Se encontraron {count} carpetas vacías",
-    "ar-EG": "تم العثور على {count} مجلد فارغ\r",
+    "ar-EG": "تم العثور على {count} مجلد فارغ",
     "pt-PT": "Encontradas {count} pastas vazias",
     "ru-RU": "Обнаружено {count} пустых папок",
-    "ja-JP": "{count} 個の空フォルダが見つかりました\r",
+    "ja-JP": "{count} 個の空フォルダが見つかりました",
     "de-DE": "{count} leere Ordner gefunden",
     "fr-FR": "{count} dossiers vides trouvés",
     "ko-KR": "{count}개의 빈 폴더 발견",
     "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(10657-10677)"],
-    "$id": 4186
+    "$id": 4186,
+    "$reviewed": {
+      "ar-EG": "d7e02a06",
+      "de-DE": "435dde57",
+      "en-US": "8adac49a",
+      "es-ES": "7e31870b",
+      "fr-FR": "06172e66",
+      "ja-JP": "4abca228",
+      "ko-KR": "fcabeece",
+      "pt-PT": "4529db25",
+      "ru-RU": "00176062"
+    }
   },
   "已选中 {selected} 个": {
     "en-US": "{selected} selected",
     "es-ES": "Se seleccionaron {selected} carpetas",
-    "ar-EG": "تم تحديد {selected}\r",
+    "ar-EG": "تم تحديد {selected}",
     "pt-PT": "{selected} selecionadas",
     "ru-RU": "Выбрано {selected}",
-    "ja-JP": "{selected} 個が選択されています\r",
+    "ja-JP": "{selected} 個が選択されています",
     "de-DE": "{selected} ausgewählt",
     "fr-FR": "{selected} sélectionnés",
     "ko-KR": "{selected}개가 선택됨",
     "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(10844-10864)"],
-    "$id": 4187
+    "$id": 4187,
+    "$reviewed": {
+      "ar-EG": "1fc64333",
+      "de-DE": "8ece2117",
+      "en-US": "5aa5856a",
+      "es-ES": "b389c1e5",
+      "fr-FR": "dd21126f",
+      "ja-JP": "c07b3639",
+      "ko-KR": "8c4751bf",
+      "pt-PT": "fff2e35d",
+      "ru-RU": "61628969"
+    }
   },
   "反选": {
     "en-US": "Invert Selection",
     "es-ES": "Invertir selección",
-    "ar-EG": "عكس التحديد\r",
+    "ar-EG": "عكس التحديد",
     "pt-PT": "Inverter seleção",
     "ru-RU": "Отменить выбор",
-    "ja-JP": "選択を反転\r",
+    "ja-JP": "選択を反転",
     "de-DE": "Auswahl umkehren",
     "fr-FR": "Inverse la sélection",
     "ko-KR": "선택 취소",
     "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(11856-11862)"],
-    "$id": 4188
+    "$id": 4188,
+    "$reviewed": {
+      "ar-EG": "9631cb6a",
+      "de-DE": "53318bb2",
+      "en-US": "b27654a6",
+      "es-ES": "bacf3e13",
+      "fr-FR": "71856149",
+      "ja-JP": "cd71d95d",
+      "ko-KR": "78857495",
+      "pt-PT": "31a2f628",
+      "ru-RU": "716e5371"
+    }
   },
   "关闭": {
     "en-US": "Close",
     "es-ES": "Cerrar",
-    "ar-EG": "إغلاق\r",
+    "ar-EG": "إغلاق",
     "pt-PT": "Fechar",
     "ru-RU": "Закрыть",
-    "ja-JP": "閉じる\r",
+    "ja-JP": "閉じる",
     "de-DE": "Schließen",
     "fr-FR": "Fermer",
     "ko-KR": "닫기",
@@ -940,87 +1710,164 @@
       "src/renderer/components/organize/OrganizeResultDialog.tsx(8625-8631)",
       "src/renderer/components/organize/UndoHistoryDialog.tsx(9623-9629)"
     ],
-    "$id": 4189
+    "$id": 4189,
+    "$reviewed": {
+      "ar-EG": "5bf826c5",
+      "de-DE": "44424b18",
+      "en-US": "bbfa773e",
+      "es-ES": "4b0816bb",
+      "fr-FR": "5ab4ec64",
+      "ja-JP": "3da5c185",
+      "ko-KR": "94b7dba1",
+      "pt-PT": "7b2006fd",
+      "ru-RU": "4ae50d30"
+    }
   },
   "正在删除...": {
     "en-US": "Deleting...",
     "es-ES": "Eliminando...",
-    "ar-EG": "جاري الحذف ...\r",
+    "ar-EG": "جاري الحذف ...",
     "pt-PT": "A eliminar...",
     "ru-RU": "Удаление...",
-    "ja-JP": "削除中...\r",
+    "ja-JP": "削除中...",
     "de-DE": "Wird gelöscht...",
     "fr-FR": "Suppression en cours...",
     "ko-KR": "삭제 중...",
     "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(12764-12775)"],
-    "$id": 4190
+    "$id": 4190,
+    "$reviewed": {
+      "ar-EG": "97e1e58f",
+      "de-DE": "9c20293a",
+      "en-US": "e16cac65",
+      "es-ES": "78953414",
+      "fr-FR": "6f016ff6",
+      "ja-JP": "ad0e89f6",
+      "ko-KR": "d2884b29",
+      "pt-PT": "02129ca1",
+      "ru-RU": "849ff50f"
+    }
   },
   "删除选中 ({count} 个)": {
     "en-US": "Delete Selected ({count})",
     "es-ES": "Eliminar seleccionadas ({count})",
-    "ar-EG": "حذف المحدد ({count})\r",
+    "ar-EG": "حذف المحدد ({count})",
     "pt-PT": "Eliminar selecionadas ({count})",
     "ru-RU": "Удаление выбранных ({count})",
-    "ja-JP": "選択項目を削除 ({count} 個)\r",
+    "ja-JP": "選択項目を削除 ({count} 個)",
     "de-DE": "Auswahl löschen ({count})",
     "fr-FR": "Supprimer la sélection ({count})",
     "ko-KR": "선택 항목 삭제 ({count}개)",
     "$files": ["src/renderer/components/organize/EmptyFolderCleanupDialog.tsx(12947-12967)"],
-    "$id": 4191
+    "$id": 4191,
+    "$reviewed": {
+      "ar-EG": "94009381",
+      "de-DE": "001cedca",
+      "en-US": "a2d51c45",
+      "es-ES": "e082b867",
+      "fr-FR": "a6bd80a4",
+      "ja-JP": "69272ca4",
+      "ko-KR": "c79a4955",
+      "pt-PT": "f699077c",
+      "ru-RU": "20db590b"
+    }
   },
   "虚拟目录根": {
     "en-US": "Virtual Directory Root",
     "es-ES": "Raíz del directorio virtual",
-    "ar-EG": "جذر الدليل الظاهري\r",
+    "ar-EG": "جذر الدليل الظاهري",
     "pt-PT": "Raiz do diretório virtual",
     "ru-RU": "Корень виртуального каталога",
-    "ja-JP": "仮想ディレクトリのルート\r",
+    "ja-JP": "仮想ディレクトリのルート",
     "de-DE": "Virtuelles Verzeichnis Stamm",
     "fr-FR": "Racine du répertoire virtuel",
     "ko-KR": "가상 디렉토리 루트",
     "$files": ["src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(6079-6088)"],
-    "$id": 4192
+    "$id": 4192,
+    "$reviewed": {
+      "ar-EG": "3783b10a",
+      "de-DE": "63a23df6",
+      "en-US": "3da93ce4",
+      "es-ES": "1eb0e3b9",
+      "fr-FR": "f4d78ce8",
+      "ja-JP": "59f88c54",
+      "ko-KR": "e5d2cc8b",
+      "pt-PT": "4f30d02b",
+      "ru-RU": "dc66ab06"
+    }
   },
   "扁平化文件列表": {
     "en-US": "Flatten File List",
     "es-ES": "Aplanar lista de archivos",
-    "ar-EG": "قائمة الملفات المسطحة\r",
+    "ar-EG": "قائمة الملفات المسطحة",
     "pt-PT": "Achatamento da lista de ficheiros",
     "ru-RU": "Список файлов в плоской структуре",
-    "ja-JP": "ファイルリストをフラット化\r",
+    "ja-JP": "ファイルリストをフラット化",
     "de-DE": "Gekachelte Dateiliste",
     "fr-FR": "Aplatir la liste des fichiers",
     "ko-KR": "파일 목록 평탄화",
     "$files": ["src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(6136-6147)"],
-    "$id": 4193
+    "$id": 4193,
+    "$reviewed": {
+      "ar-EG": "07a68c2a",
+      "de-DE": "ca36d92c",
+      "en-US": "5d701b4b",
+      "es-ES": "0c27d508",
+      "fr-FR": "031873c3",
+      "ja-JP": "ca322804",
+      "ko-KR": "e3409bdf",
+      "pt-PT": "92d34698",
+      "ru-RU": "b1eabca3"
+    }
   },
   "{tag}标签目录": {
     "en-US": "{tag} Tag Directory",
     "es-ES": "Directorio de etiquetas {tag}",
-    "ar-EG": "دليل {tag}\r",
+    "ar-EG": "دليل {tag}",
     "pt-PT": "Diretório da etiqueta {tag}",
     "ru-RU": "Каталог тегов {tag}",
-    "ja-JP": "{tag}タグディレクトリ\r",
+    "ja-JP": "{tag}タグディレクトリ",
     "de-DE": "{tag} Tag-Verzeichnis",
     "fr-FR": "Dossier de tags {tag}",
     "ko-KR": "{tag} 태그 디렉토리",
     "$files": ["src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(7100-7113)"],
-    "$id": 4194
+    "$id": 4194,
+    "$reviewed": {
+      "ar-EG": "68dde14a",
+      "de-DE": "28a70247",
+      "en-US": "42dc7119",
+      "es-ES": "35c8c0db",
+      "fr-FR": "2f3c5354",
+      "ja-JP": "e591b804",
+      "ko-KR": "3bc98e99",
+      "pt-PT": "6988e9b8",
+      "ru-RU": "57bb89c9"
+    }
   },
   "{fileCount} 个文件": {
     "en-US": "{fileCount} Files",
     "es-ES": "{fileCount} archivos",
-    "ar-EG": "{fileCount} ملف\r",
+    "ar-EG": "{fileCount} ملف",
     "pt-PT": "{fileCount} ficheiros",
     "ru-RU": "Файлы: {fileCount}",
-    "ja-JP": "{fileCount} 個のファイル\r",
+    "ja-JP": "{fileCount} 個のファイル",
     "de-DE": "{fileCount} Dateien",
     "fr-FR": "{fileCount} fichiers",
     "ko-KR": "{fileCount}개 파일",
     "$files": [
       "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(17430-17449)"
     ],
-    "$id": 4195
+    "$id": 4195,
+    "$reviewed": {
+      "ar-EG": "d8230d12",
+      "de-DE": "954c3ac1",
+      "en-US": "b84dc9f5",
+      "es-ES": "2081554a",
+      "fr-FR": "c219dba5",
+      "ja-JP": "88537195",
+      "ko-KR": "edea86af",
+      "pt-PT": "1b3c8912",
+      "ru-RU": "f6ad38a0"
+    }
   },
   "导出虚拟目录预览": {
     "en-US": "Generate Virtual Directory Preview",
@@ -1035,112 +1882,200 @@
     "$files": [
       "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(19257-19269)"
     ],
-    "$id": 4196
+    "$id": 4196,
+    "$reviewed": {
+      "ar-EG": "3edf60fa",
+      "de-DE": "c47772fe",
+      "en-US": "6b74e0fd",
+      "es-ES": "6bf8eec9",
+      "fr-FR": "c2f138fe",
+      "ja-JP": "6572d41a",
+      "ko-KR": "ab580f1d",
+      "pt-PT": "6b85df10",
+      "ru-RU": "24ef688b"
+    }
   },
   "将创建 {count} 个虚拟目录": {
-    "en-US": "{count} virtual directories will be created\r",
-    "es-ES": "Se crearán {count} directorios virtuales\r",
-    "ar-EG": "سيتم إنشاء {count} دليل افتراضي\r",
-    "pt-PT": "Serão criados {count} diretórios virtuais\r",
-    "ru-RU": "Будет создано {count} виртуальных каталогов\r",
+    "en-US": "{count} virtual directories will be created",
+    "es-ES": "Se crearán {count} directorios virtuales",
+    "ar-EG": "سيتم إنشاء {count} دليل افتراضي",
+    "pt-PT": "Serão criados {count} diretórios virtuais",
+    "ru-RU": "Будет создано {count} виртуальных каталогов",
     "ja-JP": "{count} 個の仮想ディレクトリが作成されます",
-    "de-DE": "Es werden {count} virtuelle Verzeichnisse erstellt\r",
+    "de-DE": "Es werden {count} virtuelle Verzeichnisse erstellt",
     "fr-FR": "{count} répertoires virtuels seront créés",
     "ko-KR": "{count}개의 가상 디렉토리가 생성됩니다",
     "$files": [
       "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(19967-19988)"
     ],
-    "$id": 4197
+    "$id": 4197,
+    "$reviewed": {
+      "ar-EG": "6eb33f19",
+      "de-DE": "f733bc93",
+      "en-US": "cd52c26d",
+      "es-ES": "2e10091a",
+      "fr-FR": "4484c04c",
+      "ja-JP": "4dd4fcaf",
+      "ko-KR": "d24795a1",
+      "pt-PT": "bfc6e802",
+      "ru-RU": "a9e640ea"
+    }
   },
   "共 {count} 个文件": {
-    "en-US": "{count} files in total\r",
-    "es-ES": "Total {count} archivos\r",
-    "ar-EG": "إجمالي {count} ملف\r",
-    "pt-PT": "Total de {count} ficheiros\r",
-    "ru-RU": "Всего {count} файлов\r",
+    "en-US": "{count} files in total",
+    "es-ES": "Total {count} archivos",
+    "ar-EG": "إجمالي {count} ملف",
+    "pt-PT": "Total de {count} ficheiros",
+    "ru-RU": "Всего {count} файлов",
     "ja-JP": "合計 {count} 個のファイル",
-    "de-DE": "Insgesamt {count} Dateien\r",
+    "de-DE": "Insgesamt {count} Dateien",
     "fr-FR": "{count} fichiers au total",
     "ko-KR": "총 {count}개의 파일",
     "$files": [
       "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(20145-20162)"
     ],
-    "$id": 4198
+    "$id": 4198,
+    "$reviewed": {
+      "ar-EG": "cafb2b6b",
+      "de-DE": "52d92337",
+      "en-US": "4f2f0802",
+      "es-ES": "a68e3936",
+      "fr-FR": "a9b505fc",
+      "ja-JP": "94afb751",
+      "ko-KR": "95595122",
+      "pt-PT": "89ce0f6e",
+      "ru-RU": "454df7f3"
+    }
   },
   "文件列表预览（扁平化）：": {
-    "en-US": "File list preview (flattened):\r",
-    "es-ES": "Vista previa de la lista de archivos (aplanada):\r",
-    "ar-EG": "معاينة قائمة الملفات (مفردة):\r",
-    "pt-PT": "Pré-visualização da lista de ficheiros (achatada):\r",
-    "ru-RU": "Предварительный просмотр списка файлов (с приведением к плоской форме):\r",
+    "en-US": "File list preview (flattened):",
+    "es-ES": "Vista previa de la lista de archivos (aplanada):",
+    "ar-EG": "معاينة قائمة الملفات (مفردة):",
+    "pt-PT": "Pré-visualização da lista de ficheiros (achatada):",
+    "ru-RU": "Предварительный просмотр списка файлов (с приведением к плоской форме):",
     "ja-JP": "ファイルリストプレビュー（フラット化）：",
-    "de-DE": "Vorschau der Dateiliste (geglättet):\r",
+    "de-DE": "Vorschau der Dateiliste (geglättet):",
     "fr-FR": "Aperçu de la liste des fichiers (aplati) :",
     "ko-KR": "파일 목록 미리보기(플랫 형식)：",
     "$files": [
       "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(20437-20453)"
     ],
-    "$id": 4199
+    "$id": 4199,
+    "$reviewed": {
+      "ar-EG": "4d5ddee2",
+      "de-DE": "f2d51375",
+      "en-US": "3caecb60",
+      "es-ES": "a4f58f2a",
+      "fr-FR": "7d7b53a8",
+      "ja-JP": "33617955",
+      "ko-KR": "a8d34484",
+      "pt-PT": "3091818b",
+      "ru-RU": "49949896"
+    }
   },
   "目录结构预览：": {
-    "en-US": "Directory structure preview:\r",
-    "es-ES": "Vista previa de la estructura de directorios:\r",
-    "ar-EG": "معاينة هيكل الدليل:\r",
-    "pt-PT": "Pré-visualização da estrutura de diretórios:\r",
-    "ru-RU": "Предварительный просмотр структуры каталогов:\r",
+    "en-US": "Directory structure preview:",
+    "es-ES": "Vista previa de la estructura de directorios:",
+    "ar-EG": "معاينة هيكل الدليل:",
+    "pt-PT": "Pré-visualização da estrutura de diretórios:",
+    "ru-RU": "Предварительный просмотр структуры каталогов:",
     "ja-JP": "ディレクトリ構造プレビュー：",
-    "de-DE": "Vorschau der Verzeichnisstruktur:\r",
+    "de-DE": "Vorschau der Verzeichnisstruktur:",
     "fr-FR": "Aperçu de la structure des répertoires :",
     "ko-KR": "디렉토리 구조 미리보기：",
     "$files": [
       "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(20457-20468)"
     ],
-    "$id": 4200
+    "$id": 4200,
+    "$reviewed": {
+      "ar-EG": "9cd5bc3a",
+      "de-DE": "6d0edac9",
+      "en-US": "927c5d50",
+      "es-ES": "b4353566",
+      "fr-FR": "405a01ee",
+      "ja-JP": "1c150ebc",
+      "ko-KR": "681149a2",
+      "pt-PT": "17f8eaa1",
+      "ru-RU": "b1bff40d"
+    }
   },
   "加载文件列表中...": {
-    "en-US": "Loading file list...\r",
-    "es-ES": "Cargando lista de archivos...\r",
-    "ar-EG": "جاري تحميل قائمة الملفات...\r",
-    "pt-PT": "A carregar lista de ficheiros...\r",
-    "ru-RU": "Загрузка списка файлов...\r",
+    "en-US": "Loading file list...",
+    "es-ES": "Cargando lista de archivos...",
+    "ar-EG": "جاري تحميل قائمة الملفات...",
+    "pt-PT": "A carregar lista de ficheiros...",
+    "ru-RU": "Загрузка списка файлов...",
     "ja-JP": "ファイルリストを読み込み中...",
-    "de-DE": "Lade Dateiliste...\r",
+    "de-DE": "Lade Dateiliste...",
     "fr-FR": "Chargement de la liste des fichiers...",
     "ko-KR": "파일 목록 로드 중...",
     "$files": [
       "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(20980-20994)"
     ],
-    "$id": 4201
+    "$id": 4201,
+    "$reviewed": {
+      "ar-EG": "a877e7aa",
+      "de-DE": "d7801724",
+      "en-US": "294c3d3b",
+      "es-ES": "5cfc4f7f",
+      "fr-FR": "7a05cae4",
+      "ja-JP": "8bf3d7be",
+      "ko-KR": "2eb9a0f9",
+      "pt-PT": "b41bc937",
+      "ru-RU": "fb0724f4"
+    }
   },
   "平铺到虚拟目录": {
-    "en-US": "Tile to virtual directory\r",
-    "es-ES": "Mostrar en directorio virtual\r",
-    "ar-EG": "تسطيح إلى الدليل الظاهري\r",
-    "pt-PT": "Dispor nos diretórios virtuais\r",
-    "ru-RU": "Размещение файлов в виртуальные каталоги по горизонтали\r",
+    "en-US": "Tile to virtual directory",
+    "es-ES": "Mostrar en directorio virtual",
+    "ar-EG": "تسطيح إلى الدليل الظاهري",
+    "pt-PT": "Dispor nos diretórios virtuais",
+    "ru-RU": "Размещение файлов в виртуальные каталоги по горизонтали",
     "ja-JP": "仮想ディレクトリに平滑化",
-    "de-DE": "In virtuelles Verzeichnis kacheln\r",
+    "de-DE": "In virtuelles Verzeichnis kacheln",
     "fr-FR": "Répartir dans les répertoires virtuels",
     "ko-KR": "가상 디렉토리로 평면화",
     "$files": [
       "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(23010-23021)"
     ],
-    "$id": 4202
+    "$id": 4202,
+    "$reviewed": {
+      "ar-EG": "2eafa311",
+      "de-DE": "33457a56",
+      "en-US": "44f77d86",
+      "es-ES": "db7a9953",
+      "fr-FR": "0c619ee3",
+      "ja-JP": "6a7fa1eb",
+      "ko-KR": "7f75589a",
+      "pt-PT": "0f44e96d",
+      "ru-RU": "fdd042c6"
+    }
   },
   "勾选后，隐藏所有目录层级，将所有文件展示为单一层级的纯文件列表（自动去重）": {
-    "en-US": "When checked, hide all directory levels and display all files as a single-level plain file list (automatic deduplication)\r",
-    "es-ES": "Si se marca, ocultará todas las jerarquías de directorios y mostrará todos los archivos como una lista simple de archivos plana (duplicados eliminados automáticamente)\r",
-    "ar-EG": "بعد تحديد المربع، ستتم إخفاء كل مستويات الدلائل، ويتم عرض كل الملفات كقائمة ملفات مفردة (التخلص التلقائي من التكرارات)\r",
-    "pt-PT": "Quando selecionado, oculta todas as hierarquias de diretórios e apresenta todos os ficheiros como uma lista simples de ficheiros de único nível (duplicados removidos automaticamente)\r",
-    "ru-RU": "После установки флажка все иерархии каталогов будут скрыты, а все файлы будут отображаться в виде простого списка файлов с одним уровнем (с автоматическим удалением дубликатов)\r",
-    "ja-JP": "チェックすると、すべてのディレクトリ階層を非表示にし、すべてのファイルを単一階層の純粋なファイルリストとして表示します（重複自動除去）\r",
-    "de-DE": "Wenn aktiviert, werden alle Verzeichnisebenen ausgeblendet und alle Dateien als einfache Einzel-Ebene-Liste angezeigt (automatische Duplikatentfernung)\r",
+    "en-US": "When checked, hide all directory levels and display all files as a single-level plain file list (automatic deduplication)",
+    "es-ES": "Si se marca, ocultará todas las jerarquías de directorios y mostrará todos los archivos como una lista simple de archivos plana (duplicados eliminados automáticamente)",
+    "ar-EG": "بعد تحديد المربع، ستتم إخفاء كل مستويات الدلائل، ويتم عرض كل الملفات كقائمة ملفات مفردة (التخلص التلقائي من التكرارات)",
+    "pt-PT": "Quando selecionado, oculta todas as hierarquias de diretórios e apresenta todos os ficheiros como uma lista simples de ficheiros de único nível (duplicados removidos automaticamente)",
+    "ru-RU": "После установки флажка все иерархии каталогов будут скрыты, а все файлы будут отображаться в виде простого списка файлов с одним уровнем (с автоматическим удалением дубликатов)",
+    "ja-JP": "チェックすると、すべてのディレクトリ階層を非表示にし、すべてのファイルを単一階層の純粋なファイルリストとして表示します（重複自動除去）",
+    "de-DE": "Wenn aktiviert, werden alle Verzeichnisebenen ausgeblendet und alle Dateien als einfache Einzel-Ebene-Liste angezeigt (automatische Duplikatentfernung)",
     "fr-FR": "Lorsque cette case est cochée, tous les niveaux de répertoires sont masqués, et tous les fichiers sont affichés comme une liste simple sans duplication automatique",
     "ko-KR": "선택하면 모든 디렉토리 계층을 숨기고 모든 파일을 단일 계층의 순수 파일 목록으로 표시합니다(자동 중복 제거)",
     "$files": [
       "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(23587-23628)"
     ],
-    "$id": 4203
+    "$id": 4203,
+    "$reviewed": {
+      "ar-EG": "4eaf1780",
+      "de-DE": "96bbc3da",
+      "en-US": "a54a91f6",
+      "es-ES": "9e08c289",
+      "fr-FR": "8b9bdfbe",
+      "ja-JP": "41a82c00",
+      "ko-KR": "c9823d92",
+      "pt-PT": "d06942bb",
+      "ru-RU": "b7960cfc"
+    }
   },
   "目录按勾选顺序嵌套": {
     "en-US": "Directories are nested in check order",
@@ -1155,7 +2090,18 @@
     "$files": [
       "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(24351-24364)"
     ],
-    "$id": 4686
+    "$id": 4686,
+    "$reviewed": {
+      "ar-EG": "b8807953",
+      "de-DE": "e4b3dee3",
+      "en-US": "4bc19249",
+      "es-ES": "ef253d4e",
+      "fr-FR": "3cbd1538",
+      "ja-JP": "ae28e619",
+      "ko-KR": "82bd828c",
+      "pt-PT": "d38d7339",
+      "ru-RU": "003b7bb0"
+    }
   },
   "勾选后，点选的多个不同维度（分类）的标签将按点击顺序变成父子文件夹（如：{文件类型} > {文件用途}）。不选中时，它们将分别作为独立的一级文件夹并列显示{文件类型} {文件用途}。": {
     "en-US": "When checked, multiple tags from different dimensions (categories) that are clicked will become parent-child folders in the order of clicking (e.g.: {File Type} > {File Purpose}). When unchecked, they will be displayed as independent first-level folders side by side {File Type} {File Purpose}.",
@@ -1170,22 +2116,44 @@
     "$files": [
       "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(24946-25064)"
     ],
-    "$id": 2742
+    "$id": 2742,
+    "$reviewed": {
+      "ar-EG": "12c5d199",
+      "de-DE": "fd3bd843",
+      "en-US": "23cd7030",
+      "es-ES": "b9cf7c2b",
+      "fr-FR": "4667627e",
+      "ja-JP": "5a94314a",
+      "ko-KR": "d1302473",
+      "pt-PT": "d124445d",
+      "ru-RU": "99b7a55b"
+    }
   },
   "文件去重": {
-    "en-US": "File deduplication\r",
-    "es-ES": "Eliminar duplicados de archivos\r",
-    "ar-EG": "إزالة تكرار الملفات\r",
-    "pt-PT": "Remover duplicados de ficheiros\r",
-    "ru-RU": "Удаление дубликатов файлов\r",
+    "en-US": "File deduplication",
+    "es-ES": "Eliminar duplicados de archivos",
+    "ar-EG": "إزالة تكرار الملفات",
+    "pt-PT": "Remover duplicados de ficheiros",
+    "ru-RU": "Удаление дубликатов файлов",
     "ja-JP": "ファイル重複除去",
-    "de-DE": "Datei-Duplikatentfernung\r",
+    "de-DE": "Datei-Duplikatentfernung",
     "fr-FR": "Suppression des doublons de fichiers",
     "ko-KR": "파일 중복 제거",
     "$files": [
       "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(25805-25813)"
     ],
-    "$id": 4204
+    "$id": 4204,
+    "$reviewed": {
+      "ar-EG": "a132370e",
+      "de-DE": "af8c4b7f",
+      "en-US": "e6710038",
+      "es-ES": "88e1b680",
+      "fr-FR": "b91413ac",
+      "ja-JP": "b227a7f6",
+      "ko-KR": "8763dfd7",
+      "pt-PT": "cc48f13f",
+      "ru-RU": "d3fb4a66"
+    }
   },
   "勾选后，同一文件在整个虚拟目录树中仅出现一次。采用\"后选优先\"原则：文件归属到最后勾选的标签目录（例如：先选A后选B，文件归入B目录）。未勾选时，文件可在多个标签目录下重复显示。": {
     "en-US": "When checked, each file will appear only once in the entire virtual directory tree. Uses \"latter selection priority\" principle: files belong to the last selected tag directory (for example: select A first then B, file goes into B directory). When unchecked, files may be displayed repeatedly under multiple tag directories.",
@@ -1200,12 +2168,23 @@
     "$files": [
       "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(26395-26511)"
     ],
-    "$id": 4205
+    "$id": 4205,
+    "$reviewed": {
+      "ar-EG": "7ce84c69",
+      "de-DE": "26132926",
+      "en-US": "3998abb5",
+      "es-ES": "37be6f71",
+      "fr-FR": "b77a5f42",
+      "ja-JP": "78eb01c4",
+      "ko-KR": "977af7de",
+      "pt-PT": "b2b065fe",
+      "ru-RU": "5f6ddd00"
+    }
   },
   "不生成空目录": {
     "en-US": "Do not generate empty directories",
     "es-ES": "No generar directorios vacíos",
-    "ar-EG": "عدم إنشاء مجلدات فارغة\r",
+    "ar-EG": "عدم إنشاء مجلدات فارغة",
     "pt-PT": "Não gerar diretórios vazios",
     "ru-RU": "Не создавать пустые каталоги",
     "ja-JP": "空のディレクトリを生成しない",
@@ -1215,12 +2194,23 @@
     "$files": [
       "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(27201-27211)"
     ],
-    "$id": 4206
+    "$id": 4206,
+    "$reviewed": {
+      "ar-EG": "336c69cb",
+      "de-DE": "7fc8607c",
+      "en-US": "ee01d8a1",
+      "es-ES": "db2aa52a",
+      "fr-FR": "ed6a0225",
+      "ja-JP": "2430225b",
+      "ko-KR": "9c3f5e13",
+      "pt-PT": "2a13e19a",
+      "ru-RU": "2a91eb6b"
+    }
   },
   "勾选后，预览和最终生成的虚拟目录都不会包含没有文件的空目录": {
     "en-US": "When checked, the preview and final generated virtual directory will not contain empty directories without files",
     "es-ES": "Al marcar esta opción, los directorios virtuales de vista previa y los generados finalmente no contendrán directorios vacíos sin archivos",
-    "ar-EG": "بعد التحديد، لن تشمل المجلدات الافتراضية المعروضة في المعاينة والتوليد النهائي أي مجلدات فارغة لا تحتوي على ملفات\r",
+    "ar-EG": "بعد التحديد، لن تشمل المجلدات الافتراضية المعروضة في المعاينة والتوليد النهائي أي مجلدات فارغة لا تحتوي على ملفات",
     "pt-PT": "Quando selecionado, os diretórios virtuais de pré-visualização e finais gerados não conterão diretórios vazios sem ficheiros",
     "ru-RU": "После установки флажка предварительный просмотр и окончательно созданные виртуальные каталоги не будут содержать пустые каталоги без файлов",
     "ja-JP": "チェックを入れると、プレビューおよび最終生成される仮想ディレクトリにファイルのない空のディレクトリが含まれることはありません",
@@ -1230,12 +2220,23 @@
     "$files": [
       "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(27777-27810)"
     ],
-    "$id": 4207
+    "$id": 4207,
+    "$reviewed": {
+      "ar-EG": "d4fc3534",
+      "de-DE": "d8f7ace3",
+      "en-US": "ffdd8290",
+      "es-ES": "54d193e2",
+      "fr-FR": "5aa6968c",
+      "ja-JP": "df353921",
+      "ko-KR": "1dc89c28",
+      "pt-PT": "7dafdf3f",
+      "ru-RU": "eb58f47c"
+    }
   },
   "生成后打开虚拟目录": {
     "en-US": "Open virtual directory after generation",
     "es-ES": "Abrir directorio virtual después de generar",
-    "ar-EG": "فتح المجلد الظاهري بعد الإنشاء\r",
+    "ar-EG": "فتح المجلد الظاهري بعد الإنشاء",
     "pt-PT": "Abrir diretório virtual após a geração",
     "ru-RU": "Открыть виртуальный каталог после создания",
     "ja-JP": "生成後に仮想ディレクトリを開く",
@@ -1245,12 +2246,23 @@
     "$files": [
       "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(28454-28467)"
     ],
-    "$id": 4208
+    "$id": 4208,
+    "$reviewed": {
+      "ar-EG": "738b8964",
+      "de-DE": "52bd0e12",
+      "en-US": "4c710806",
+      "es-ES": "98360ae9",
+      "fr-FR": "d14ca666",
+      "ja-JP": "b7e2766c",
+      "ko-KR": "42cd5b61",
+      "pt-PT": "3c579362",
+      "ru-RU": "37024902"
+    }
   },
   "确认生成": {
     "en-US": "Confirm generation",
     "es-ES": "Confirmar generación",
-    "ar-EG": "أكد الإنشاء\r",
+    "ar-EG": "أكد الإنشاء",
     "pt-PT": "Confirmar geração",
     "ru-RU": "Подтвердить создание",
     "ja-JP": "生成を確認",
@@ -1260,12 +2272,23 @@
     "$files": [
       "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(29178-29186)"
     ],
-    "$id": 4209
+    "$id": 4209,
+    "$reviewed": {
+      "ar-EG": "1fb48b10",
+      "de-DE": "4b7d1cb0",
+      "en-US": "04e61d39",
+      "es-ES": "e42b0728",
+      "fr-FR": "c433b651",
+      "ja-JP": "abbd874d",
+      "ko-KR": "65a3e5a0",
+      "pt-PT": "6e946ff6",
+      "ru-RU": "d7326e1c"
+    }
   },
   "整理过程中遇到错误": {
     "en-US": "Error encountered during the organization process",
     "es-ES": "Se encontraron errores durante el proceso de organización",
-    "ar-EG": "حدث خطأ أثناء عملية التنظيم\r",
+    "ar-EG": "حدث خطأ أثناء عملية التنظيم",
     "pt-PT": "Ocorreu um erro durante o processo de organização",
     "ru-RU": "Во время сортировки возникла ошибка",
     "ja-JP": "整理中にエラーが発生しました",
@@ -1273,12 +2296,23 @@
     "fr-FR": "Une erreur s'est produite pendant le tri",
     "ko-KR": "정리 작업 중 오류 발생",
     "$files": ["src/renderer/components/organize/OrganizeErrorDialog.tsx(1008-1021)"],
-    "$id": 4210
+    "$id": 4210,
+    "$reviewed": {
+      "ar-EG": "df5e7f9f",
+      "de-DE": "f7195116",
+      "en-US": "a1de9f2d",
+      "es-ES": "766ca7f5",
+      "fr-FR": "8d6086f6",
+      "ja-JP": "d83e51d4",
+      "ko-KR": "edd18be4",
+      "pt-PT": "d6096abc",
+      "ru-RU": "af0b45e3"
+    }
   },
   "已完成：{count} 个文件": {
     "en-US": "Completed: {count} files",
     "es-ES": "Completados: {count} archivos",
-    "ar-EG": "اكتمل: {count} ملف\r",
+    "ar-EG": "اكتمل: {count} ملف",
     "pt-PT": "Concluído: {count} ficheiros",
     "ru-RU": "Выполнено: {count} файлов",
     "ja-JP": "完了：{count} 個のファイル",
@@ -1286,12 +2320,23 @@
     "fr-FR": "Terminé : {count} fichiers",
     "ko-KR": "완료됨: {count} 개 파일",
     "$files": ["src/renderer/components/organize/OrganizeErrorDialog.tsx(1240-1259)"],
-    "$id": 4211
+    "$id": 4211,
+    "$reviewed": {
+      "ar-EG": "f16cafd1",
+      "de-DE": "a21b81bf",
+      "en-US": "1c57d686",
+      "es-ES": "a7d708a6",
+      "fr-FR": "1f04d8bc",
+      "ja-JP": "6c24e3fa",
+      "ko-KR": "d27c42b0",
+      "pt-PT": "b604ea7b",
+      "ru-RU": "10751009"
+    }
   },
   "失败：{count} 个文件": {
     "en-US": "Failed: {count} files",
     "es-ES": "Con errores: {count} archivos",
-    "ar-EG": "فشل: {count} ملف\r",
+    "ar-EG": "فشل: {count} ملف",
     "pt-PT": "Falhou: {count} ficheiros",
     "ru-RU": "Сбой: {count} файлов",
     "ja-JP": "失敗：{count} 個のファイル",
@@ -1299,12 +2344,23 @@
     "fr-FR": "Échec : {count} fichiers",
     "ko-KR": "실패: {count} 개 파일",
     "$files": ["src/renderer/components/organize/OrganizeErrorDialog.tsx(1446-1464)"],
-    "$id": 4212
+    "$id": 4212,
+    "$reviewed": {
+      "ar-EG": "6cd8867b",
+      "de-DE": "4bc08417",
+      "en-US": "af7b7042",
+      "es-ES": "7cdad74f",
+      "fr-FR": "b1995d83",
+      "ja-JP": "055bdcfd",
+      "ko-KR": "a5d16084",
+      "pt-PT": "c97b47c1",
+      "ru-RU": "28bc4a6f"
+    }
   },
   "失败文件列表：": {
     "en-US": "Failed file list:",
     "es-ES": "Lista de archivos con errores:",
-    "ar-EG": "قائمة الملفات الفاشلة:\r",
+    "ar-EG": "قائمة الملفات الفاشلة:",
     "pt-PT": "Lista de ficheiros com falha:",
     "ru-RU": "Список неудачных файлов:",
     "ja-JP": "失敗したファイルのリスト：",
@@ -1312,12 +2368,23 @@
     "fr-FR": "Liste des fichiers en échec :",
     "ko-KR": "실패 파일 목록:",
     "$files": ["src/renderer/components/organize/OrganizeErrorDialog.tsx(1629-1640)"],
-    "$id": 4213
+    "$id": 4213,
+    "$reviewed": {
+      "ar-EG": "a12eb290",
+      "de-DE": "0e958609",
+      "en-US": "189093a6",
+      "es-ES": "d3fdaf31",
+      "fr-FR": "7577c55e",
+      "ja-JP": "3818bbe5",
+      "ko-KR": "e4d368a2",
+      "pt-PT": "857ef357",
+      "ru-RU": "565add18"
+    }
   },
   "错误：": {
     "en-US": "Error:",
     "es-ES": "Error:",
-    "ar-EG": "خطأ:\r",
+    "ar-EG": "خطأ:",
     "pt-PT": "Erro:",
     "ru-RU": "Ошибка:",
     "ja-JP": "エラー：",
@@ -1325,12 +2392,23 @@
     "fr-FR": "Erreur :",
     "ko-KR": "오류:",
     "$files": ["src/renderer/components/organize/OrganizeErrorDialog.tsx(2118-2125)"],
-    "$id": 4214
+    "$id": 4214,
+    "$reviewed": {
+      "ar-EG": "d3dc939a",
+      "de-DE": "9c6f16dc",
+      "en-US": "787aa161",
+      "es-ES": "787aa161",
+      "fr-FR": "c6ae9f90",
+      "ja-JP": "583e6db3",
+      "ko-KR": "af2dd61e",
+      "pt-PT": "0c5fc8c3",
+      "ru-RU": "270bab68"
+    }
   },
   "查看详细日志": {
     "en-US": "View detailed log",
     "es-ES": "Ver registro detallado",
-    "ar-EG": "عرض السجل التفصيلي\r",
+    "ar-EG": "عرض السجل التفصيلي",
     "pt-PT": "Ver registo detalhado",
     "ru-RU": "Просмотр подробных журналов",
     "ja-JP": "詳細ログを表示",
@@ -1338,12 +2416,23 @@
     "fr-FR": "Voir les journaux détaillés",
     "ko-KR": "자세한 로그 보기",
     "$files": ["src/renderer/components/organize/OrganizeErrorDialog.tsx(2532-2542)"],
-    "$id": 4215
+    "$id": 4215,
+    "$reviewed": {
+      "ar-EG": "4a08b615",
+      "de-DE": "be957f25",
+      "en-US": "7dd82306",
+      "es-ES": "cf45dbdb",
+      "fr-FR": "f818b527",
+      "ja-JP": "c16910e1",
+      "ko-KR": "e6ba28cc",
+      "pt-PT": "ecdf0444",
+      "ru-RU": "5e463c5b"
+    }
   },
   "重试失败文件": {
     "en-US": "Retry failed files",
     "es-ES": "Reintentar archivos con errores",
-    "ar-EG": "إعادة المحاولة للملفات الفاشلة\r",
+    "ar-EG": "إعادة المحاولة للملفات الفاشلة",
     "pt-PT": "Repetir ficheiros com falha",
     "ru-RU": "Повторить неудачные файлы",
     "ja-JP": "失敗したファイルを再試行",
@@ -1351,12 +2440,23 @@
     "fr-FR": "Réessayer les fichiers en échec",
     "ko-KR": "실패한 파일 다시 시도",
     "$files": ["src/renderer/components/organize/OrganizeErrorDialog.tsx(2796-2806)"],
-    "$id": 4216
+    "$id": 4216,
+    "$reviewed": {
+      "ar-EG": "96c25614",
+      "de-DE": "df26783e",
+      "en-US": "d94c4d80",
+      "es-ES": "d3185344",
+      "fr-FR": "0d9bff8d",
+      "ja-JP": "0316c20f",
+      "ko-KR": "bf0c7943",
+      "pt-PT": "1d270439",
+      "ru-RU": "0799d7b3"
+    }
   },
   "约 {seconds} 秒": {
     "en-US": "Approximately {seconds} seconds",
     "es-ES": "Aproximadamente {seconds} segundos",
-    "ar-EG": "تقريباً {seconds} ثانية\r",
+    "ar-EG": "تقريباً {seconds} ثانية",
     "pt-PT": "Cerca de {seconds} segundos",
     "ru-RU": "Примерно {seconds} секунд",
     "ja-JP": "約 {seconds} 秒",
@@ -1364,12 +2464,23 @@
     "fr-FR": "Environ {seconds} secondes",
     "ko-KR": "약 {seconds} 초",
     "$files": ["src/renderer/components/organize/OrganizeProgressDialog.tsx(621-638)"],
-    "$id": 4217
+    "$id": 4217,
+    "$reviewed": {
+      "ar-EG": "bac39b95",
+      "de-DE": "f8df2731",
+      "en-US": "384776c0",
+      "es-ES": "e61f1b9e",
+      "fr-FR": "cf7b3a7f",
+      "ja-JP": "38876c25",
+      "ko-KR": "5fa204e8",
+      "pt-PT": "eb6ea54e",
+      "ru-RU": "fbcaf048"
+    }
   },
   "约 {minutes} 分钟": {
     "en-US": "Approximately {minutes} minutes",
     "es-ES": "Aproximadamente {minutes} minutos",
-    "ar-EG": "تقريباً {minutes} دقيقة\r",
+    "ar-EG": "تقريباً {minutes} دقيقة",
     "pt-PT": "Cerca de {minutes} minutos",
     "ru-RU": "Примерно {minutes} минут",
     "ja-JP": "約 {minutes} 分",
@@ -1377,12 +2488,23 @@
     "fr-FR": "Environ {minutes} minutes",
     "ko-KR": "약 {minutes} 분",
     "$files": ["src/renderer/components/organize/OrganizeProgressDialog.tsx(728-746)"],
-    "$id": 4218
+    "$id": 4218,
+    "$reviewed": {
+      "ar-EG": "1e60f64a",
+      "de-DE": "19647cab",
+      "en-US": "1c7a931e",
+      "es-ES": "372a63d7",
+      "fr-FR": "9f70a048",
+      "ja-JP": "f1df47b4",
+      "ko-KR": "376ec6cb",
+      "pt-PT": "15adff2e",
+      "ru-RU": "a5ee5857"
+    }
   },
   "整理进度": {
     "en-US": "Organization progress",
     "es-ES": "Progreso de la organización",
-    "ar-EG": "تقدم التنظيم\r",
+    "ar-EG": "تقدم التنظيم",
     "pt-PT": "Progresso da organização",
     "ru-RU": "Прогресс сортировки",
     "ja-JP": "整理の進行状況",
@@ -1390,12 +2512,23 @@
     "fr-FR": "Progression du tri",
     "ko-KR": "정리 진행 상황",
     "$files": ["src/renderer/components/organize/OrganizeProgressDialog.tsx(1042-1050)"],
-    "$id": 4219
+    "$id": 4219,
+    "$reviewed": {
+      "ar-EG": "7b46c0e5",
+      "de-DE": "d9bb7ff1",
+      "en-US": "b78aada5",
+      "es-ES": "1dcfbd7c",
+      "fr-FR": "e0761eaf",
+      "ja-JP": "07d4b377",
+      "ko-KR": "a276d2b6",
+      "pt-PT": "e6724aa2",
+      "ru-RU": "97a9c5e4"
+    }
   },
   "正在处理：": {
     "en-US": "Processing:",
     "es-ES": "Procesando:",
-    "ar-EG": "جارٍ المعالجة:\r",
+    "ar-EG": "جارٍ المعالجة:",
     "pt-PT": "A processar:",
     "ru-RU": "Обработка:",
     "ja-JP": "処理中：",
@@ -1403,7 +2536,18 @@
     "fr-FR": "En cours de traitement :",
     "ko-KR": "처리 중:",
     "$files": ["src/renderer/components/organize/OrganizeProgressDialog.tsx(1784-1793)"],
-    "$id": 4220
+    "$id": 4220,
+    "$reviewed": {
+      "ar-EG": "6f6e3b92",
+      "de-DE": "e155f315",
+      "en-US": "88b5d234",
+      "es-ES": "2f6ec7b4",
+      "fr-FR": "f3188efb",
+      "ja-JP": "bb2eedb9",
+      "ko-KR": "06ba8896",
+      "pt-PT": "283ef4aa",
+      "ru-RU": "fdc8e409"
+    }
   },
   "准备中...": {
     "en-US": "Preparing...",
@@ -1416,12 +2560,23 @@
     "fr-FR": "En préparation...",
     "ko-KR": "준비 중...",
     "$files": ["src/renderer/components/organize/OrganizeProgressDialog.tsx(1900-1910)"],
-    "$id": 4221
+    "$id": 4221,
+    "$reviewed": {
+      "ar-EG": "603fa255",
+      "de-DE": "37ae0a46",
+      "en-US": "f440b52b",
+      "es-ES": "840c93e5",
+      "fr-FR": "24e1b81b",
+      "ja-JP": "f744b83e",
+      "ko-KR": "0b301378",
+      "pt-PT": "7a878d34",
+      "ru-RU": "3601226a"
+    }
   },
   "已完成：": {
     "en-US": "Completed:",
     "es-ES": "Completado:",
-    "ar-EG": "اكتمل:\r",
+    "ar-EG": "اكتمل:",
     "pt-PT": "Concluído:",
     "ru-RU": "Выполнено:",
     "ja-JP": "完了：",
@@ -1429,12 +2584,23 @@
     "fr-FR": "Terminé :",
     "ko-KR": "완료됨:",
     "$files": ["src/renderer/components/organize/OrganizeProgressDialog.tsx(2070-2078)"],
-    "$id": 4222
+    "$id": 4222,
+    "$reviewed": {
+      "ar-EG": "9b576dc9",
+      "de-DE": "a138e259",
+      "en-US": "208409ff",
+      "es-ES": "49bcf96e",
+      "fr-FR": "6edcf9c3",
+      "ja-JP": "886556b8",
+      "ko-KR": "18bafeed",
+      "pt-PT": "8fbc8d89",
+      "ru-RU": "78a41668"
+    }
   },
   "{processedCount} / {totalCount} 文件": {
     "en-US": "{processedCount} / {totalCount} files",
     "es-ES": "{processedCount} / {totalCount} archivos",
-    "ar-EG": "{processedCount} / {totalCount} ملف\r",
+    "ar-EG": "{processedCount} / {totalCount} ملف",
     "pt-PT": "{processedCount} / {totalCount} ficheiros",
     "ru-RU": "{processedCount} / {totalCount} файлов",
     "ja-JP": "{processedCount} / {totalCount} ファイル",
@@ -1442,12 +2608,23 @@
     "fr-FR": "{processedCount} / {totalCount} fichiers",
     "ko-KR": "{processedCount} / {totalCount} 파일",
     "$files": ["src/renderer/components/organize/OrganizeProgressDialog.tsx(2107-2145)"],
-    "$id": 4223
+    "$id": 4223,
+    "$reviewed": {
+      "ar-EG": "d9bce2ee",
+      "de-DE": "539d4083",
+      "en-US": "0798b75c",
+      "es-ES": "384a9bc9",
+      "fr-FR": "b6defe37",
+      "ja-JP": "68c7af01",
+      "ko-KR": "37c1b145",
+      "pt-PT": "3c4c25e6",
+      "ru-RU": "14d5b5e7"
+    }
   },
   "预计剩余：": {
     "en-US": "Estimated remaining:",
     "es-ES": "Tiempo restante estimado:",
-    "ar-EG": "الوقت المتبقي المتوقع:\r",
+    "ar-EG": "الوقت المتبقي المتوقع:",
     "pt-PT": "Tempo restante estimado:",
     "ru-RU": "Осталось:",
     "ja-JP": "予想残り：",
@@ -1455,12 +2632,23 @@
     "fr-FR": "Temps restant estimé :",
     "ko-KR": "예상 잔여:",
     "$files": ["src/renderer/components/organize/OrganizeProgressDialog.tsx(2371-2380)"],
-    "$id": 4224
+    "$id": 4224,
+    "$reviewed": {
+      "ar-EG": "27c3f973",
+      "de-DE": "098cdb2b",
+      "en-US": "5511964a",
+      "es-ES": "c612a447",
+      "fr-FR": "245ea85d",
+      "ja-JP": "e66927d9",
+      "ko-KR": "ebe14906",
+      "pt-PT": "9c5adabf",
+      "ru-RU": "2cc5cbb9"
+    }
   },
   "{ms} 毫秒": {
     "en-US": "{ms} milliseconds",
     "es-ES": "{ms} milisegundos",
-    "ar-EG": "{ms} ميلي ثانية\r",
+    "ar-EG": "{ms} ميلي ثانية",
     "pt-PT": "{ms} milissegundos",
     "ru-RU": "{ms} миллисекунд",
     "ja-JP": "{ms} ミリ秒",
@@ -1468,25 +2656,47 @@
     "fr-FR": "{ms} millisecondes",
     "ko-KR": "{ms} 밀리초",
     "$files": ["src/renderer/components/organize/OrganizeResultDialog.tsx(757-768)"],
-    "$id": 4225
+    "$id": 4225,
+    "$reviewed": {
+      "ar-EG": "67dec362",
+      "de-DE": "4b6a401f",
+      "en-US": "88d21435",
+      "es-ES": "5dca4dd5",
+      "fr-FR": "36cd6fd9",
+      "ja-JP": "75a37400",
+      "ko-KR": "a44ebd53",
+      "pt-PT": "58b2f847",
+      "ru-RU": "b9a22612"
+    }
   },
   "{seconds} 秒": {
     "en-US": "{seconds} seconds",
     "es-ES": "{seconds} segundos",
-    "ar-EG": "{seconds} ثانية\r",
+    "ar-EG": "{seconds} ثانية",
     "pt-PT": "{seconds} segundos",
     "ru-RU": "{seconds} секунд",
-    "ja-JP": "{seconds} 秒  ",
+    "ja-JP": "{seconds} 秒",
     "de-DE": "{seconds} Sekunden",
     "fr-FR": "{seconds} secondes",
     "ko-KR": "{seconds} 초",
     "$files": ["src/renderer/components/organize/OrganizeResultDialog.tsx(805-820)"],
-    "$id": 4226
+    "$id": 4226,
+    "$reviewed": {
+      "ar-EG": "05df3b0f",
+      "de-DE": "33354b3c",
+      "en-US": "3724db2c",
+      "es-ES": "f66c33c1",
+      "fr-FR": "0c1a9306",
+      "ja-JP": "2d762ac9",
+      "ko-KR": "3e5cbe8b",
+      "pt-PT": "f66c33c1",
+      "ru-RU": "70b36eab"
+    }
   },
   "{minutes} 分钟": {
     "en-US": "{minutes} minutes",
     "es-ES": "{minutes} minutos",
-    "ar-EG": "{minutes} دقيقة\r",
+    "ar-EG": "{minutes} دقيقة",
     "pt-PT": "{minutes} minutos",
     "ru-RU": "{minutes} минут",
     "ja-JP": "{minutes} 分",
@@ -1494,12 +2704,23 @@
     "fr-FR": "{minutes} minutes",
     "ko-KR": "{minutes} 분",
     "$files": ["src/renderer/components/organize/OrganizeResultDialog.tsx(870-886)"],
-    "$id": 4227
+    "$id": 4227,
+    "$reviewed": {
+      "ar-EG": "5605fdd2",
+      "de-DE": "dbb18fd9",
+      "en-US": "24f934eb",
+      "es-ES": "7d00e10c",
+      "fr-FR": "24f934eb",
+      "ja-JP": "9c580c88",
+      "ko-KR": "e25a1ba7",
+      "pt-PT": "7d00e10c",
+      "ru-RU": "79ebe813"
+    }
   },
   "整理完成": {
     "en-US": "Organization completed",
     "es-ES": "Organización completada",
-    "ar-EG": "اكتمل التنظيم\r",
+    "ar-EG": "اكتمل التنظيم",
     "pt-PT": "Organização concluída",
     "ru-RU": "Сортировка завершена",
     "ja-JP": "整理完了",
@@ -1507,12 +2728,23 @@
     "fr-FR": "Tri terminé",
     "ko-KR": "정리 완료",
     "$files": ["src/renderer/components/organize/OrganizeResultDialog.tsx(1533-1541)"],
-    "$id": 4228
+    "$id": 4228,
+    "$reviewed": {
+      "ar-EG": "cbced362",
+      "de-DE": "1636ca68",
+      "en-US": "446cd28e",
+      "es-ES": "10ecd8f8",
+      "fr-FR": "1213770c",
+      "ja-JP": "188b4ce1",
+      "ko-KR": "b3897451",
+      "pt-PT": "6a2bd3f6",
+      "ru-RU": "2f18b7f6"
+    }
   },
   "所有文件已成功整理": {
     "en-US": "All files have been successfully organized",
     "es-ES": "Todos los archivos se han organizado correctamente",
-    "ar-EG": "تمت عملية تنظيم جميع الملفات بنجاح\r",
+    "ar-EG": "تمت عملية تنظيم جميع الملفات بنجاح",
     "pt-PT": "Todos os ficheiros foram organizados com sucesso",
     "ru-RU": "Все файлы успешно отсортированы",
     "ja-JP": "すべてのファイルが正常に整理されました",
@@ -1520,12 +2752,23 @@
     "fr-FR": "Tous les fichiers ont été triés avec succès",
     "ko-KR": "모든 파일이 성공적으로 정리됨",
     "$files": ["src/renderer/components/organize/OrganizeResultDialog.tsx(1653-1666)"],
-    "$id": 4229
+    "$id": 4229,
+    "$reviewed": {
+      "ar-EG": "8d2e8dfc",
+      "de-DE": "e674d912",
+      "en-US": "2d0dcfa9",
+      "es-ES": "3b74977b",
+      "fr-FR": "9467c568",
+      "ja-JP": "05cfd1e1",
+      "ko-KR": "e5e4b270",
+      "pt-PT": "2630fd18",
+      "ru-RU": "24a2c3a5"
+    }
   },
   "整理完成，部分文件失败": {
     "en-US": "Organization completed, some files failed",
     "es-ES": "Organización completada, algunos archivos fallaron",
-    "ar-EG": "اكتمل التنظيم، بعض الملفات فشلت\r",
+    "ar-EG": "اكتمل التنظيم، بعض الملفات فشلت",
     "pt-PT": "Organização concluída, alguns ficheiros falharam",
     "ru-RU": "Сортировка завершена, часть файлов не удалась",
     "ja-JP": "整理完了、一部のファイルが失敗しました",
@@ -1533,12 +2776,23 @@
     "fr-FR": "Tri terminé, certains fichiers ont échoué",
     "ko-KR": "정리 완료, 일부 파일 실패",
     "$files": ["src/renderer/components/organize/OrganizeResultDialog.tsx(1670-1685)"],
-    "$id": 4230
+    "$id": 4230,
+    "$reviewed": {
+      "ar-EG": "0fab2661",
+      "de-DE": "7adcff7b",
+      "en-US": "21b30733",
+      "es-ES": "ddf6e805",
+      "fr-FR": "e76fb859",
+      "ja-JP": "88dce68d",
+      "ko-KR": "dc777148",
+      "pt-PT": "7590ada5",
+      "ru-RU": "3ae59682"
+    }
   },
   "成功率": {
     "en-US": "Success rate",
     "es-ES": "Tasa de éxito",
-    "ar-EG": "نسبة النجاح\r",
+    "ar-EG": "نسبة النجاح",
     "pt-PT": "Taxa de sucesso",
     "ru-RU": "Процент успеха",
     "ja-JP": "成功確率",
@@ -1546,12 +2800,23 @@
     "fr-FR": "Taux de réussite",
     "ko-KR": "성공률",
     "$files": ["src/renderer/components/organize/OrganizeResultDialog.tsx(1907-1914)"],
-    "$id": 4231
+    "$id": 4231,
+    "$reviewed": {
+      "ar-EG": "c30ed4e1",
+      "de-DE": "d2d48bfa",
+      "en-US": "12374104",
+      "es-ES": "7a4957e0",
+      "fr-FR": "ce2ec85d",
+      "ja-JP": "46748a97",
+      "ko-KR": "5f39553c",
+      "pt-PT": "99f46b28",
+      "ru-RU": "91bd69dd"
+    }
   },
   "总文件数": {
     "en-US": "Total files",
     "es-ES": "Número total de archivos",
-    "ar-EG": "إجمالي عدد الملفات\r",
+    "ar-EG": "إجمالي عدد الملفات",
     "pt-PT": "Número total de ficheiros",
     "ru-RU": "Всего файлов",
     "ja-JP": "総ファイル数",
@@ -1559,12 +2824,23 @@
     "fr-FR": "Nombre total de fichiers",
     "ko-KR": "총 파일 수",
     "$files": ["src/renderer/components/organize/OrganizeResultDialog.tsx(2736-2744)"],
-    "$id": 4232
+    "$id": 4232,
+    "$reviewed": {
+      "ar-EG": "15d45b65",
+      "de-DE": "e6e0d2a0",
+      "en-US": "15140298",
+      "es-ES": "42954f4f",
+      "fr-FR": "984eba23",
+      "ja-JP": "46227681",
+      "ko-KR": "dc232fef",
+      "pt-PT": "757cc937",
+      "ru-RU": "b636db6d"
+    }
   },
   "成功移动": {
     "en-US": "Successfully moved",
     "es-ES": "Movidos correctamente",
-    "ar-EG": "تم نقله بنجاح\r",
+    "ar-EG": "تم نقله بنجاح",
     "pt-PT": "Movidos com sucesso",
     "ru-RU": "Успешно перемещено",
     "ja-JP": "移動成功",
@@ -1572,12 +2848,23 @@
     "fr-FR": "Déplacés avec succès",
     "ko-KR": "성공적으로 이동됨",
     "$files": ["src/renderer/components/organize/OrganizeResultDialog.tsx(3330-3338)"],
-    "$id": 4233
+    "$id": 4233,
+    "$reviewed": {
+      "ar-EG": "4d742c21",
+      "de-DE": "5657d490",
+      "en-US": "3afcebc5",
+      "es-ES": "e582d593",
+      "fr-FR": "121ffda6",
+      "ja-JP": "7d63aeb2",
+      "ko-KR": "0c4eabd9",
+      "pt-PT": "64bb60b4",
+      "ru-RU": "4f3ad847"
+    }
   },
   "创建目录": {
     "en-US": "Create directory",
     "es-ES": "Crear directorio",
-    "ar-EG": "إنشاء دليل\r",
+    "ar-EG": "إنشاء دليل",
     "pt-PT": "Criar diretório",
     "ru-RU": "Создать каталог",
     "ja-JP": "ディレクトリ作成",
@@ -1585,12 +2872,23 @@
     "fr-FR": "Créer un répertoire",
     "ko-KR": "디렉토리 생성",
     "$files": ["src/renderer/components/organize/OrganizeResultDialog.tsx(3934-3942)"],
-    "$id": 4234
+    "$id": 4234,
+    "$reviewed": {
+      "ar-EG": "b3584afc",
+      "de-DE": "19d9dc42",
+      "en-US": "76247a4a",
+      "es-ES": "15fa4c3a",
+      "fr-FR": "1915155c",
+      "ja-JP": "27719371",
+      "ko-KR": "0759abeb",
+      "pt-PT": "765f395a",
+      "ru-RU": "23e0a058"
+    }
   },
   "失败文件": {
     "en-US": "Failed files",
     "es-ES": "Archivos fallidos",
-    "ar-EG": "ملفات فاشلة\r",
+    "ar-EG": "ملفات فاشلة",
     "pt-PT": "Ficheiros com falha",
     "ru-RU": "Неудавшиеся файлы",
     "ja-JP": "失敗ファイル",
@@ -1598,12 +2896,23 @@
     "fr-FR": "Fichiers échoués",
     "ko-KR": "실패한 파일",
     "$files": ["src/renderer/components/organize/OrganizeResultDialog.tsx(4874-4882)"],
-    "$id": 4235
+    "$id": 4235,
+    "$reviewed": {
+      "ar-EG": "06c40f6d",
+      "de-DE": "ec13ae23",
+      "en-US": "f8df2ed8",
+      "es-ES": "e995b927",
+      "fr-FR": "506210d4",
+      "ja-JP": "25e25ac6",
+      "ko-KR": "4fcd2f5c",
+      "pt-PT": "784c4a18",
+      "ru-RU": "154e3d2c"
+    }
   },
   "耗时：": {
     "en-US": "Time taken:",
     "es-ES": "Tiempo empleado:",
-    "ar-EG": "الوقت المستغرق:\r",
+    "ar-EG": "الوقت المستغرق:",
     "pt-PT": "Tempo decorrido:",
     "ru-RU": "Затраченное время:",
     "ja-JP": "所要時間：",
@@ -1611,12 +2920,23 @@
     "fr-FR": "Temps écoulé :",
     "ko-KR": "소요 시간:",
     "$files": ["src/renderer/components/organize/OrganizeResultDialog.tsx(5900-5907)"],
-    "$id": 4236
+    "$id": 4236,
+    "$reviewed": {
+      "ar-EG": "0fabbb84",
+      "de-DE": "b52046ee",
+      "en-US": "d192f538",
+      "es-ES": "ae8bf639",
+      "fr-FR": "9ef156cf",
+      "ja-JP": "06b06763",
+      "ko-KR": "2e86c9b1",
+      "pt-PT": "b5ad64a9",
+      "ru-RU": "8becbaca"
+    }
   },
   "平均速度：": {
     "en-US": "Average speed:",
     "es-ES": "Velocidad media:",
-    "ar-EG": "معدل السرعة:\r",
+    "ar-EG": "معدل السرعة:",
     "pt-PT": "Velocidade média:",
     "ru-RU": "Средняя скорость:",
     "ja-JP": "平均速度:",
@@ -1624,12 +2944,23 @@
     "fr-FR": "Vitesse moyenne :",
     "ko-KR": "평균 속도:",
     "$files": ["src/renderer/components/organize/OrganizeResultDialog.tsx(6278-6287)"],
-    "$id": 4237
+    "$id": 4237,
+    "$reviewed": {
+      "ar-EG": "8f444ae1",
+      "de-DE": "1148a55a",
+      "en-US": "5c57b75a",
+      "es-ES": "8ada9535",
+      "fr-FR": "661235cc",
+      "ja-JP": "43d560ae",
+      "ko-KR": "25051ea2",
+      "pt-PT": "d842e249",
+      "ru-RU": "145208de"
+    }
   },
   "{speed} 文件/秒": {
     "en-US": "{speed} files/second",
     "es-ES": "{speed} archivos/segundo",
-    "ar-EG": "{speed} ملف/ثانية\r",
+    "ar-EG": "{speed} ملف/ثانية",
     "pt-PT": "{speed} ficheiros/segundo",
     "ru-RU": "{speed} файлов/сек",
     "ja-JP": "{speed} ファイル/秒",
@@ -1637,12 +2968,23 @@
     "fr-FR": "{speed} fichiers/seconde",
     "ko-KR": "{speed} 파일/초",
     "$files": ["src/renderer/components/organize/OrganizeResultDialog.tsx(6432-6448)"],
-    "$id": 4238
+    "$id": 4238,
+    "$reviewed": {
+      "ar-EG": "6a06cfe5",
+      "de-DE": "55bdbbf4",
+      "en-US": "b5e40d27",
+      "es-ES": "026e854f",
+      "fr-FR": "d6585f19",
+      "ja-JP": "cb8d5731",
+      "ko-KR": "cc32aec8",
+      "pt-PT": "d9b26685",
+      "ru-RU": "893fa093"
+    }
   },
   "失败文件列表": {
     "en-US": "Failed file list",
     "es-ES": "Lista de archivos fallidos",
-    "ar-EG": "قائمة الملفات الفاشلة\r",
+    "ar-EG": "قائمة الملفات الفاشلة",
     "pt-PT": "Lista de ficheiros com falha",
     "ru-RU": "Список неудачных файлов",
     "ja-JP": "失敗ファイルリスト",
@@ -1650,7 +2992,18 @@
     "fr-FR": "Liste des fichiers échoués",
     "ko-KR": "실패한 파일 목록",
     "$files": ["src/renderer/components/organize/OrganizeResultDialog.tsx(6961-6971)"],
-    "$id": 4239
+    "$id": 4239,
+    "$reviewed": {
+      "ar-EG": "4c93647e",
+      "de-DE": "71890f2a",
+      "en-US": "2eee6f4a",
+      "es-ES": "8fe182b8",
+      "fr-FR": "246164f0",
+      "ja-JP": "d05206b5",
+      "ko-KR": "e0acd32c",
+      "pt-PT": "b21f14ca",
+      "ru-RU": "dad14899"
+    }
   },
   "还有 {count} 个错误...": {
     "en-US": "{count} more errors...",
@@ -1663,163 +3016,306 @@
     "fr-FR": "Encore {count} erreurs...",
     "ko-KR": "{count}개의 오류 더 있음...",
     "$files": ["src/renderer/components/organize/OrganizeResultDialog.tsx(7812-7833)"],
-    "$id": 4240
+    "$id": 4240,
+    "$reviewed": {
+      "ar-EG": "7fb7cefc",
+      "de-DE": "580e11c4",
+      "en-US": "38eed129",
+      "es-ES": "10cb2475",
+      "fr-FR": "78f61b7a",
+      "ja-JP": "59e82869",
+      "ko-KR": "2b35e24f",
+      "pt-PT": "fc548e0c",
+      "ru-RU": "763a3e77"
+    }
   },
   "导出日志": {
     "en-US": "Export Log",
-    "es-ES": "Exportar registros\r",
-    "ar-EG": "تصدير السجلات\r",
-    "pt-PT": "Exportar registos\r",
+    "es-ES": "Exportar registros",
+    "ar-EG": "تصدير السجلات",
+    "pt-PT": "Exportar registos",
     "ru-RU": "Экспортировать журнал",
     "ja-JP": "ログをエクスポート",
     "de-DE": "Protokolle exportieren",
     "fr-FR": "Exporter les journaux",
     "ko-KR": "로그 내보내기",
     "$files": ["src/renderer/components/organize/OrganizeResultDialog.tsx(8247-8255)"],
-    "$id": 4241
+    "$id": 4241,
+    "$reviewed": {
+      "ar-EG": "bfa98328",
+      "de-DE": "69f66762",
+      "en-US": "08445685",
+      "es-ES": "d3b0a9fe",
+      "fr-FR": "6232d678",
+      "ja-JP": "15f0004e",
+      "ko-KR": "260cc574",
+      "pt-PT": "7842ae4a",
+      "ru-RU": "9b41d3bf"
+    }
   },
   "打开目录": {
     "en-US": "Open Directory",
-    "es-ES": "Abrir directorio\r",
-    "ar-EG": "فتح الدليل\r",
-    "pt-PT": "Abrir diretório\r",
+    "es-ES": "Abrir directorio",
+    "ar-EG": "فتح الدليل",
+    "pt-PT": "Abrir diretório",
     "ru-RU": "Открыть папку",
     "ja-JP": "ディレクトリを開く",
     "de-DE": "Verzeichnis öffnen",
     "fr-FR": "Ouvrir le répertoire",
     "ko-KR": "디렉토리 열기",
     "$files": ["src/renderer/components/organize/OrganizeResultDialog.tsx(8511-8519)"],
-    "$id": 4242
+    "$id": 4242,
+    "$reviewed": {
+      "ar-EG": "594371d3",
+      "de-DE": "f7beb8a2",
+      "en-US": "b92dfa4d",
+      "es-ES": "f879e0e0",
+      "fr-FR": "3a735930",
+      "ja-JP": "4fe14e6c",
+      "ko-KR": "d4c8e460",
+      "pt-PT": "3361797d",
+      "ru-RU": "54724fec"
+    }
   },
   "加载历史记录失败: {error_message}": {
     "en-US": "Failed to load history: {error_message}",
-    "es-ES": "Error al cargar el historial: {error_message}\r",
-    "ar-EG": "فشل تحميل السجلات: {error_message}\r",
-    "pt-PT": "Falha ao carregar o histórico: {error_message}\r",
+    "es-ES": "Error al cargar el historial: {error_message}",
+    "ar-EG": "فشل تحميل السجلات: {error_message}",
+    "pt-PT": "Falha ao carregar o histórico: {error_message}",
     "ru-RU": "Ошибка загрузки истории: {error_message}",
     "ja-JP": "履歴の読み込みに失敗しました: {error_message}",
     "de-DE": "Laden des Verlaufs fehlgeschlagen: {error_message}",
     "fr-FR": "Échec du chargement de l'historique : {error_message}",
     "ko-KR": "이력 로드 실패: {error_message}",
     "$files": ["src/renderer/components/organize/UndoHistoryDialog.tsx(1505-1534)"],
-    "$id": 4243
+    "$id": 4243,
+    "$reviewed": {
+      "ar-EG": "975c3e01",
+      "de-DE": "8bc22b2a",
+      "en-US": "7f8e3362",
+      "es-ES": "ad129be8",
+      "fr-FR": "c7c270c4",
+      "ja-JP": "e88cb19d",
+      "ko-KR": "5fa1ebc5",
+      "pt-PT": "f0f7153d",
+      "ru-RU": "1fb7ea57"
+    }
   },
   "撤销成功！文件已恢复到整理前的状态": {
     "en-US": "Undo successful! File has been restored to its state before organization",
-    "es-ES": "¡Deshacer exitoso! El archivo ha sido restaurado al estado anterior a la organización\r",
-    "ar-EG": "تم التراجع بنجاح! تم استعادة الملف إلى حالته قبل التنظيم\r",
-    "pt-PT": "Anulado com sucesso! O ficheiro foi restaurado para o estado anterior à organização\r",
+    "es-ES": "¡Deshacer exitoso! El archivo ha sido restaurado al estado anterior a la organización",
+    "ar-EG": "تم التراجع بنجاح! تم استعادة الملف إلى حالته قبل التنظيم",
+    "pt-PT": "Anulado com sucesso! O ficheiro foi restaurado para o estado anterior à organização",
     "ru-RU": "Отмена выполнена! Файл восстановлен до состояния до сортировки",
     "ja-JP": "元に戻すが成功しました！ファイルが整理前の状態に戻りました",
     "de-DE": "Rückgängig erfolgreich! Datei wurde auf den Zustand vor der Organisation zurückgesetzt",
     "fr-FR": "Annulation réussie ! Le fichier a été restauré à son état précédent",
     "ko-KR": "되돌리기 성공! 파일이 정리 전 상태로 복원되었습니다",
     "$files": ["src/renderer/components/organize/UndoHistoryDialog.tsx(1813-1834)"],
-    "$id": 4244
+    "$id": 4244,
+    "$reviewed": {
+      "ar-EG": "5a531cdb",
+      "de-DE": "d2b6892e",
+      "en-US": "c6dbe9ab",
+      "es-ES": "cc986f4a",
+      "fr-FR": "f25cb9d9",
+      "ja-JP": "e259c0d8",
+      "ko-KR": "71aef635",
+      "pt-PT": "d188c493",
+      "ru-RU": "bc8de300"
+    }
   },
   "撤销失败: {error_message}": {
     "en-US": "Undo failed: {error_message}",
-    "es-ES": "Deshacer fallido: {error_message}\r",
-    "ar-EG": "فشل التراجع: {error_message}\r",
-    "pt-PT": "Falha na anulação: {error_message}\r",
+    "es-ES": "Deshacer fallido: {error_message}",
+    "ar-EG": "فشل التراجع: {error_message}",
+    "pt-PT": "Falha na anulação: {error_message}",
     "ru-RU": "Ошибка отмены: {error_message}",
     "ja-JP": "元に戻すに失敗しました: {error_message}",
     "de-DE": "Rückgängig fehlgeschlagen: {error_message}",
     "fr-FR": "Échec de l'annulation : {error_message}",
     "ko-KR": "되돌리기 실패: {error_message}",
     "$files": ["src/renderer/components/organize/UndoHistoryDialog.tsx(2053-2078)"],
-    "$id": 4245
+    "$id": 4245,
+    "$reviewed": {
+      "ar-EG": "7a1b5a38",
+      "de-DE": "d26e671c",
+      "en-US": "e008a70e",
+      "es-ES": "49d075d1",
+      "fr-FR": "309ed8f5",
+      "ja-JP": "95242fdd",
+      "ko-KR": "e3c606ce",
+      "pt-PT": "f7f645b6",
+      "ru-RU": "7ffa294f"
+    }
   },
   "删除会话": {
     "en-US": "Delete Session",
-    "es-ES": "Eliminar sesión\r",
-    "ar-EG": "حذف الجلسة\r",
-    "pt-PT": "Eliminar sessão\r",
+    "es-ES": "Eliminar sesión",
+    "ar-EG": "حذف الجلسة",
+    "pt-PT": "Eliminar sessão",
     "ru-RU": "Удалить сеанс",
     "ja-JP": "セッションを削除",
     "de-DE": "Sitzung löschen",
     "fr-FR": "Supprimer la session",
     "ko-KR": "세션 삭제",
     "$files": ["src/renderer/components/organize/UndoHistoryDialog.tsx(2346-2354)"],
-    "$id": 4246
+    "$id": 4246,
+    "$reviewed": {
+      "ar-EG": "c573a7ea",
+      "de-DE": "50d7998c",
+      "en-US": "ef0e4c16",
+      "es-ES": "2fafcb1a",
+      "fr-FR": "a32f173e",
+      "ja-JP": "655b0264",
+      "ko-KR": "e93fae1f",
+      "pt-PT": "2866505a",
+      "ru-RU": "042c3841"
+    }
   },
   "确定要删除这个会话记录吗？删除后将无法撤销此次整理操作。": {
     "en-US": "Are you sure you want to delete this session record? You will not be able to undo this organization operation after deletion.",
-    "es-ES": "¿Estás seguro de que deseas eliminar este registro de sesión? Después de eliminarlo, no se podrá deshacer esta operación de organización.\r",
-    "ar-EG": "هل أنت متأكد أنك تريد حذف سجل هذه الجلسة؟ بعد الحذف، لن تتمكن من التراجع عن عملية التنظيم هذه.\r",
-    "pt-PT": "Tem a certeza de que deseja eliminar este registo de sessão? Após a eliminação, não será possível anular esta operação de organização.\r",
+    "es-ES": "¿Estás seguro de que deseas eliminar este registro de sesión? Después de eliminarlo, no se podrá deshacer esta operación de organización.",
+    "ar-EG": "هل أنت متأكد أنك تريد حذف سجل هذه الجلسة؟ بعد الحذف، لن تتمكن من التراجع عن عملية التنظيم هذه.",
+    "pt-PT": "Tem a certeza de que deseja eliminar este registo de sessão? Após a eliminação, não será possível anular esta operação de organização.",
     "ru-RU": "Вы уверены, что хотите удалить эту запись сеанса? После удаления невозможно будет отменить текущую операцию сортировки.",
     "ja-JP": "このセッション記録を削除してもよろしいですか？削除後はこの整理操作を元に戻すことができません。",
     "de-DE": "Sind Sie sicher, dass Sie diesen Sitzungseintrag löschen möchten? Nach dem Löschen kann dieser Organisationsvorgang nicht rückgängig gemacht werden.",
     "fr-FR": "Voulez-vous vraiment supprimer cet enregistrement de session ? Après la suppression, vous ne pourrez pas annuler cette opération de tri.",
     "ko-KR": "이 세션 기록을 삭제하시겠습니까? 삭제 후에는 이 정리 작업을 되돌릴 수 없습니다.",
     "$files": ["src/renderer/components/organize/UndoHistoryDialog.tsx(2375-2407)"],
-    "$id": 4247
+    "$id": 4247,
+    "$reviewed": {
+      "ar-EG": "86d6dcbf",
+      "de-DE": "de50e7f7",
+      "en-US": "cfec1301",
+      "es-ES": "997fba17",
+      "fr-FR": "4c39fa62",
+      "ja-JP": "2b0202c9",
+      "ko-KR": "0e6e04b1",
+      "pt-PT": "6eeb751a",
+      "ru-RU": "445991e0"
+    }
   },
   "删除": {
     "en-US": "Delete",
-    "es-ES": "Eliminar\r",
-    "ar-EG": "حذف\r",
-    "pt-PT": "Eliminar\r",
+    "es-ES": "Eliminar",
+    "ar-EG": "حذف",
+    "pt-PT": "Eliminar",
     "ru-RU": "Удалить",
     "ja-JP": "削除",
     "de-DE": "Löschen",
     "fr-FR": "Supprimer",
     "ko-KR": "삭제",
     "$files": ["src/renderer/components/organize/UndoHistoryDialog.tsx(2429-2435)"],
-    "$id": 4248
+    "$id": 4248,
+    "$reviewed": {
+      "ar-EG": "2d2bbdc2",
+      "de-DE": "ffa5a8a7",
+      "en-US": "f6fdbe48",
+      "es-ES": "54e140f9",
+      "fr-FR": "1acfc1c7",
+      "ja-JP": "5cbdf1fd",
+      "ko-KR": "fc81e222",
+      "pt-PT": "54e140f9",
+      "ru-RU": "86ea33ae"
+    }
   },
   "会话记录已删除": {
     "en-US": "Session record has been deleted",
-    "es-ES": "Registro de sesión eliminado\r",
-    "ar-EG": "تم حذف سجل الجلسة\r",
-    "pt-PT": "Registo de sessão eliminado\r",
+    "es-ES": "Registro de sesión eliminado",
+    "ar-EG": "تم حذف سجل الجلسة",
+    "pt-PT": "Registo de sessão eliminado",
     "ru-RU": "Запись сеанса удалена",
     "ja-JP": "セッション記録が削除されました",
     "de-DE": "Sitzungseintrag wurde gelöscht",
     "fr-FR": "L'enregistrement de session a été supprimé",
     "ko-KR": "세션 기록이 삭제되었습니다",
     "$files": ["src/renderer/components/organize/UndoHistoryDialog.tsx(2715-2726)"],
-    "$id": 4249
+    "$id": 4249,
+    "$reviewed": {
+      "ar-EG": "0b06ae4a",
+      "de-DE": "7a1164b8",
+      "en-US": "21506922",
+      "es-ES": "38f8d341",
+      "fr-FR": "bb34d630",
+      "ja-JP": "912f4d33",
+      "ko-KR": "80f4da1c",
+      "pt-PT": "2e1a0a2b",
+      "ru-RU": "af06662c"
+    }
   },
   "删除失败: {error_message}": {
     "en-US": "Delete failed: {error_message}",
-    "es-ES": "Eliminar fallido: {error_message}\r",
-    "ar-EG": "فشل الحذف: {error_message}\r",
-    "pt-PT": "Falha na eliminação: {error_message}\r",
+    "es-ES": "Eliminar fallido: {error_message}",
+    "ar-EG": "فشل الحذف: {error_message}",
+    "pt-PT": "Falha na eliminação: {error_message}",
     "ru-RU": "Ошибка удаления: {error_message}",
     "ja-JP": "削除に失敗しました: {error_message}",
     "de-DE": "Löschen fehlgeschlagen: {error_message}",
     "fr-FR": "Échec de la suppression : {error_message}",
     "ko-KR": "삭제 실패: {error_message}",
     "$files": ["src/renderer/components/organize/UndoHistoryDialog.tsx(2964-2989)"],
-    "$id": 4250
+    "$id": 4250,
+    "$reviewed": {
+      "ar-EG": "03f94cbe",
+      "de-DE": "b5eed7d2",
+      "en-US": "d9a7539e",
+      "es-ES": "1cae4145",
+      "fr-FR": "c9408195",
+      "ja-JP": "a362dfe6",
+      "ko-KR": "106fa9d1",
+      "pt-PT": "e14a1817",
+      "ru-RU": "7c54be6d"
+    }
   },
   "无文件": {
     "en-US": "No files",
-    "es-ES": "Sin archivos\r",
-    "ar-EG": "لا توجد ملفات\r",
-    "pt-PT": "Nenhum ficheiro\r",
+    "es-ES": "Sin archivos",
+    "ar-EG": "لا توجد ملفات",
+    "pt-PT": "Nenhum ficheiro",
     "ru-RU": "Нет файлов",
     "ja-JP": "ファイルがありません",
     "de-DE": "Keine Dateien",
     "fr-FR": "Aucun fichier",
     "ko-KR": "파일 없음",
     "$files": ["src/renderer/components/organize/UndoHistoryDialog.tsx(3219-3226)"],
-    "$id": 4251
+    "$id": 4251,
+    "$reviewed": {
+      "ar-EG": "a0b89d9d",
+      "de-DE": "ae3475a8",
+      "en-US": "ccc17f61",
+      "es-ES": "2c7e2368",
+      "fr-FR": "b960337c",
+      "ja-JP": "a2784229",
+      "ko-KR": "17a72388",
+      "pt-PT": "34c1a746",
+      "ru-RU": "b3f81da9"
+    }
   },
   "{count} 个文件": {
     "en-US": "{count} files",
-    "es-ES": "{count} archivos\r",
-    "ar-EG": "{count} ملف\r",
-    "pt-PT": "{count} ficheiros\r",
+    "es-ES": "{count} archivos",
+    "ar-EG": "{count} ملف",
+    "pt-PT": "{count} ficheiros",
     "ru-RU": "Файлов: {count}",
     "ja-JP": "{count} 個のファイル",
     "de-DE": "{count} Dateien",
     "fr-FR": "{count} fichiers",
     "ko-KR": "{count}개 파일",
     "$files": ["src/renderer/components/organize/UndoHistoryDialog.tsx(3240-3255)"],
-    "$id": 4252
+    "$id": 4252,
+    "$reviewed": {
+      "ar-EG": "b110f84b",
+      "de-DE": "2ed3a053",
+      "en-US": "a599273c",
+      "es-ES": "afd6184f",
+      "fr-FR": "ff73a59e",
+      "ja-JP": "ba3543a2",
+      "ko-KR": "84fdd80f",
+      "pt-PT": "1f1f3672",
+      "ru-RU": "0ac1eede"
+    }
   },
   "撤销历史": {
     "en-US": "Undo History",
@@ -1832,124 +3328,234 @@
     "fr-FR": "Historique d'annulation",
     "ko-KR": "되돌리기 이력",
     "$files": ["src/renderer/components/organize/UndoHistoryDialog.tsx(3797-3805)"],
-    "$id": 4253
+    "$id": 4253,
+    "$reviewed": {
+      "ar-EG": "ec045192",
+      "de-DE": "2abf565d",
+      "en-US": "306198a3",
+      "es-ES": "84cffc3c",
+      "fr-FR": "3776b5e1",
+      "ja-JP": "be38df1c",
+      "ko-KR": "12d32213",
+      "pt-PT": "e51f3504",
+      "ru-RU": "4f1e961b"
+    }
   },
   "加载历史记录...": {
     "en-US": "Loading history...",
-    "es-ES": "Cargando historial...\r",
-    "ar-EG": "جاري تحميل السجلات...\r",
-    "pt-PT": "A carregar histórico...\r",
-    "ru-RU": "Загрузка истории...\r",
-    "ja-JP": "履歴を読み込み中...\r",
-    "de-DE": "Verlaufsdaten werden geladen...\r",
+    "es-ES": "Cargando historial...",
+    "ar-EG": "جاري تحميل السجلات...",
+    "pt-PT": "A carregar histórico...",
+    "ru-RU": "Загрузка истории...",
+    "ja-JP": "履歴を読み込み中...",
+    "de-DE": "Verlaufsdaten werden geladen...",
     "fr-FR": "Chargement de l'historique...",
     "ko-KR": "이력 로드 중...",
     "$files": ["src/renderer/components/organize/UndoHistoryDialog.tsx(4366-4379)"],
-    "$id": 4254
+    "$id": 4254,
+    "$reviewed": {
+      "ar-EG": "a73d4fc5",
+      "de-DE": "e0a8ce90",
+      "en-US": "59c39817",
+      "es-ES": "1551e5d0",
+      "fr-FR": "5ac01618",
+      "ja-JP": "6385c325",
+      "ko-KR": "6243b413",
+      "pt-PT": "0890ff58",
+      "ru-RU": "3cbebb4f"
+    }
   },
   "暂无历史记录": {
     "en-US": "No history records",
-    "es-ES": "No hay historial\r",
-    "ar-EG": "لا توجد سجلات\r",
-    "pt-PT": "Nenhum histórico encontrado\r",
-    "ru-RU": "Нет исторических записей\r",
-    "ja-JP": "履歴はありません\r",
-    "de-DE": "Kein Verlauf vorhanden\r",
+    "es-ES": "No hay historial",
+    "ar-EG": "لا توجد سجلات",
+    "pt-PT": "Nenhum histórico encontrado",
+    "ru-RU": "Нет исторических записей",
+    "ja-JP": "履歴はありません",
+    "de-DE": "Kein Verlauf vorhanden",
     "fr-FR": "Aucun historique pour le moment",
     "ko-KR": "이력 없음",
     "$files": ["src/renderer/components/organize/UndoHistoryDialog.tsx(4754-4764)"],
-    "$id": 4255
+    "$id": 4255,
+    "$reviewed": {
+      "ar-EG": "093abe15",
+      "de-DE": "572a8f7f",
+      "en-US": "bcf47828",
+      "es-ES": "c96ead17",
+      "fr-FR": "7e929293",
+      "ja-JP": "67b397f5",
+      "ko-KR": "2323d6f2",
+      "pt-PT": "316263ed",
+      "ru-RU": "ea2c3d4b"
+    }
   },
   "还没有执行过整理操作，或者历史记录已被清理。": {
     "en-US": "No organization operations have been performed, or the history records have been cleared.",
-    "es-ES": "Aún no se ha realizado ninguna operación de organización o el historial ha sido limpiado.\r",
-    "ar-EG": "لم تتم أي عملية تنظيم بعد، أو تم مسح السجلات.\r",
-    "pt-PT": "Nenhuma operação de organização foi executada ainda ou o histórico foi limpo.\r",
-    "ru-RU": "Вы еще не выполняли операций упорядочивания, либо исторические записи были очищены.\r",
-    "ja-JP": "整理操作を実行したことがないか、履歴がクリーンアップされました。\r",
-    "de-DE": "Es wurden noch keine Organisationsvorgänge durchgeführt oder der Verlauf wurde bereinigt.\r",
+    "es-ES": "Aún no se ha realizado ninguna operación de organización o el historial ha sido limpiado.",
+    "ar-EG": "لم تتم أي عملية تنظيم بعد، أو تم مسح السجلات.",
+    "pt-PT": "Nenhuma operação de organização foi executada ainda ou o histórico foi limpo.",
+    "ru-RU": "Вы еще не выполняли операций упорядочивания, либо исторические записи были очищены.",
+    "ja-JP": "整理操作を実行したことがないか、履歴がクリーンアップされました。",
+    "de-DE": "Es wurden noch keine Organisationsvorgänge durchgeführt oder der Verlauf wurde bereinigt.",
     "fr-FR": "Aucune opération d'organisation n'a encore été effectuée ou l'historique a été nettoyé.",
     "ko-KR": "정리 작업을 아직 수행하지 않았거나 이력이 삭제되었습니다.",
     "$files": ["src/renderer/components/organize/UndoHistoryDialog.tsx(4843-4869)"],
-    "$id": 4256
+    "$id": 4256,
+    "$reviewed": {
+      "ar-EG": "f8bdd6a1",
+      "de-DE": "980927b9",
+      "en-US": "f3a9be45",
+      "es-ES": "03e1a8ec",
+      "fr-FR": "b7520e38",
+      "ja-JP": "8608b105",
+      "ko-KR": "2695d40b",
+      "pt-PT": "bc52b09c",
+      "ru-RU": "efc85053"
+    }
   },
   "已备份": {
     "en-US": "Backed up",
-    "es-ES": "Copia de seguridad realizada\r",
-    "ar-EG": "تم النسخ الاحتياطي\r",
-    "pt-PT": "Foi criado um backup\r",
-    "ru-RU": "Создана резервная копия\r",
-    "ja-JP": "バックアップ済み\r",
-    "de-DE": "Gesichert\r",
+    "es-ES": "Copia de seguridad realizada",
+    "ar-EG": "تم النسخ الاحتياطي",
+    "pt-PT": "Foi criado um backup",
+    "ru-RU": "Создана резервная копия",
+    "ja-JP": "バックアップ済み",
+    "de-DE": "Gesichert",
     "fr-FR": "Sauvegardé",
     "ko-KR": "백업 완료",
     "$files": ["src/renderer/components/organize/UndoHistoryDialog.tsx(5945-5952)"],
-    "$id": 4257
+    "$id": 4257,
+    "$reviewed": {
+      "ar-EG": "1e196d09",
+      "de-DE": "ad919c89",
+      "en-US": "ab86fc02",
+      "es-ES": "98558161",
+      "fr-FR": "949ea55c",
+      "ja-JP": "b26d6744",
+      "ko-KR": "2445ed3a",
+      "pt-PT": "8b29eedb",
+      "ru-RU": "4d6e159f"
+    }
   },
   "移动了 {count}": {
     "en-US": "Moved {count}",
-    "es-ES": "Se movieron {count}\r",
-    "ar-EG": "تم نقل {count}\r",
-    "pt-PT": "Movido {count}\r",
-    "ru-RU": "Перемещено: {count}\r",
-    "ja-JP": "{count} 件を移動しました\r",
-    "de-DE": "{count} verschoben\r",
+    "es-ES": "Se movieron {count}",
+    "ar-EG": "تم نقل {count}",
+    "pt-PT": "Movido {count}",
+    "ru-RU": "Перемещено: {count}",
+    "ja-JP": "{count} 件を移動しました",
+    "de-DE": "{count} verschoben",
     "fr-FR": "{count} éléments déplacés",
     "ko-KR": "{count}개 이동됨",
     "$files": ["src/renderer/components/organize/UndoHistoryDialog.tsx(6349-6364)"],
-    "$id": 4258
+    "$id": 4258,
+    "$reviewed": {
+      "ar-EG": "9565cf70",
+      "de-DE": "636c1a99",
+      "en-US": "9dbacc5f",
+      "es-ES": "f222df87",
+      "fr-FR": "6695d4bc",
+      "ja-JP": "82e2d1c2",
+      "ko-KR": "d137d7b5",
+      "pt-PT": "c8a76d9f",
+      "ru-RU": "09ab8f8e"
+    }
   },
   "备份位置: {backup_name}": {
     "en-US": "Backup location: {backup_name}",
-    "es-ES": "Ubicación de la copia de seguridad: {backup_name}\r",
-    "ar-EG": "موضع النسخ الاحتياطي: {backup_name}\r",
-    "pt-PT": "Localização do backup: {backup_name}\r",
-    "ru-RU": "Резервное копирование: {backup_name}\r",
-    "ja-JP": "バックアップ場所: {backup_name}\r",
-    "de-DE": "Sicherungsort: {backup_name}\r",
+    "es-ES": "Ubicación de la copia de seguridad: {backup_name}",
+    "ar-EG": "موضع النسخ الاحتياطي: {backup_name}",
+    "pt-PT": "Localização do backup: {backup_name}",
+    "ru-RU": "Резервное копирование: {backup_name}",
+    "ja-JP": "バックアップ場所: {backup_name}",
+    "de-DE": "Sicherungsort: {backup_name}",
     "fr-FR": "Emplacement de sauvegarde : {backup_name}",
     "ko-KR": "백업 위치: {backup_name}",
     "$files": ["src/renderer/components/organize/UndoHistoryDialog.tsx(6862-6885)"],
-    "$id": 4259
+    "$id": 4259,
+    "$reviewed": {
+      "ar-EG": "1ed2c697",
+      "de-DE": "bb952149",
+      "en-US": "ba507502",
+      "es-ES": "911a3142",
+      "fr-FR": "0c9747bd",
+      "ja-JP": "8d4f73ce",
+      "ko-KR": "94eb4920",
+      "pt-PT": "b5e93028",
+      "ru-RU": "ef00ff85"
+    }
   },
   "撤销中...": {
     "en-US": "Undoing...",
-    "es-ES": "Deshaciendo...\r",
-    "ar-EG": "جاري التراجع...\r",
-    "pt-PT": "A desfazer...\r",
-    "ru-RU": "Отмена...\r",
-    "ja-JP": "元に戻しています...\r",
-    "de-DE": "Wird rückgängig gemacht...\r",
+    "es-ES": "Deshaciendo...",
+    "ar-EG": "جاري التراجع...",
+    "pt-PT": "A desfazer...",
+    "ru-RU": "Отмена...",
+    "ja-JP": "元に戻しています...",
+    "de-DE": "Wird rückgängig gemacht...",
     "fr-FR": "Annulation en cours...",
     "ko-KR": "복원 중...",
     "$files": ["src/renderer/components/organize/UndoHistoryDialog.tsx(8156-8166)"],
-    "$id": 4260
+    "$id": 4260,
+    "$reviewed": {
+      "ar-EG": "eae19d81",
+      "de-DE": "fc2912c0",
+      "en-US": "ea99c415",
+      "es-ES": "994f94b3",
+      "fr-FR": "c618bd21",
+      "ja-JP": "16465f35",
+      "ko-KR": "c5c5955c",
+      "pt-PT": "ec0fdf00",
+      "ru-RU": "343ff121"
+    }
   },
   "撤销": {
     "en-US": "Undo",
-    "es-ES": "Deshacer\r",
-    "ar-EG": "تراجع\r",
-    "pt-PT": "Desfazer\r",
-    "ru-RU": "Отмена\r",
-    "ja-JP": "元に戻す\r",
-    "de-DE": "Rückgängig machen\r",
+    "es-ES": "Deshacer",
+    "ar-EG": "تراجع",
+    "pt-PT": "Desfazer",
+    "ru-RU": "Отмена",
+    "ja-JP": "元に戻す",
+    "de-DE": "Rückgängig machen",
     "fr-FR": "Annuler",
     "ko-KR": "복원",
     "$files": ["src/renderer/components/organize/UndoHistoryDialog.tsx(8374-8380)"],
-    "$id": 4261
+    "$id": 4261,
+    "$reviewed": {
+      "ar-EG": "98df46fb",
+      "de-DE": "d22320e5",
+      "en-US": "39fc7212",
+      "es-ES": "26060e2b",
+      "fr-FR": "49ba3292",
+      "ja-JP": "c7f325f1",
+      "ko-KR": "cc598771",
+      "pt-PT": "95d2c5ee",
+      "ru-RU": "0ec753be"
+    }
   },
   "删除记录": {
     "en-US": "Delete record",
-    "es-ES": "Eliminar registro\r",
-    "ar-EG": "حذف السجل\r",
-    "pt-PT": "Eliminar registo\r",
-    "ru-RU": "Удалить запись\r",
-    "ja-JP": "記録を削除\r",
-    "de-DE": "Datensatz löschen\r",
+    "es-ES": "Eliminar registro",
+    "ar-EG": "حذف السجل",
+    "pt-PT": "Eliminar registo",
+    "ru-RU": "Удалить запись",
+    "ja-JP": "記録を削除",
+    "de-DE": "Datensatz löschen",
     "fr-FR": "Supprimer l'enregistrement",
     "ko-KR": "기록 삭제",
     "$files": ["src/renderer/components/organize/UndoHistoryDialog.tsx(8870-8878)"],
-    "$id": 4262
+    "$id": 4262,
+    "$reviewed": {
+      "ar-EG": "19e6e781",
+      "de-DE": "e308d0b6",
+      "en-US": "2079c849",
+      "es-ES": "eb6b7c9c",
+      "fr-FR": "1d9fc33e",
+      "ja-JP": "03fc23e7",
+      "ko-KR": "c9448967",
+      "pt-PT": "7bdfd6cf",
+      "ru-RU": "c87aab7e"
+    }
   },
   "撤销操作将恢复文件到整理前的位置": {
     "en-US": "Undo operation will restore files to their original positions before organization",
@@ -1962,6 +3568,17 @@
     "fr-FR": "L'opération d'annulation restaurera les fichiers à leur emplacement d'origine avant l'organisation",
     "ko-KR": "복원 작업을 통해 파일이 정리 전 위치로 복구됩니다.",
     "$files": ["src/renderer/components/organize/UndoHistoryDialog.tsx(9405-9425)"],
-    "$id": 4263
+    "$id": 4263,
+    "$reviewed": {
+      "ar-EG": "34f1d279",
+      "de-DE": "1ecf1b3f",
+      "en-US": "40400a68",
+      "es-ES": "b84e16f5",
+      "fr-FR": "bd5c9661",
+      "ja-JP": "f412ed67",
+      "ko-KR": "aefd7e6d",
+      "pt-PT": "19519288",
+      "ru-RU": "a4d7817a"
+    }
   }
 }

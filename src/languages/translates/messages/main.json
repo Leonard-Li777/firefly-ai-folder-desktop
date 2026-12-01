@@ -10,7 +10,18 @@
     "fr-FR": "Le démarrage de l'application a échoué",
     "ko-KR": "응용 프로그램 시작 실패",
     "$files": ["src/electron/main/index.ts(5262-5272)"],
-    "$id": 32783
+    "$id": 32783,
+    "$reviewed": {
+      "ar-EG": "1f68956b",
+      "de-DE": "7a72a310",
+      "en-US": "4f49cab7",
+      "es-ES": "ec512004",
+      "fr-FR": "0d1410ce",
+      "ja-JP": "98620f13",
+      "ko-KR": "4a8f54d5",
+      "pt-PT": "8d84d408",
+      "ru-RU": "4bfa4c3d"
+    }
   },
   "本地数据初始化失败，请检查磁盘空间与文件权限后重试。": {
     "en-US": "Local data initialization failed, please check the disk space and file permissions and try again.",
@@ -23,7 +34,18 @@
     "fr-FR": "L'initialisation des données locales a échoué, veuillez vérifier l'espace disque et les autorisations de fichier et réessayer.",
     "ko-KR": "로컬 데이터 초기화 실패,디스크 공간 및 파일 권한을 확인하고 다시 시도하십시오.",
     "$files": ["src/electron/main/index.ts(24754-24784)"],
-    "$id": 32784
+    "$id": 32784,
+    "$reviewed": {
+      "ar-EG": "c970f5c5",
+      "de-DE": "38063712",
+      "en-US": "429206e3",
+      "es-ES": "b0dc5076",
+      "fr-FR": "f51f3a8d",
+      "ja-JP": "a97122ac",
+      "ko-KR": "10173f9b",
+      "pt-PT": "0568d8c3",
+      "ru-RU": "81a2e1b0"
+    }
   },
   "测试模式初始化失败": {
     "en-US": "Test mode initialization failed",
@@ -36,7 +58,18 @@
     "fr-FR": "Échec de l'initialisation du mode test",
     "ko-KR": "테스트 모드 초기화 실패",
     "$files": ["src/electron/main/index.ts(37242-37255)"],
-    "$id": 32785
+    "$id": 32785,
+    "$reviewed": {
+      "ar-EG": "f8c5e9e3",
+      "de-DE": "87b1bb87",
+      "en-US": "fa5d1f2a",
+      "es-ES": "ed831c94",
+      "fr-FR": "f16fe363",
+      "ja-JP": "b3e76d09",
+      "ko-KR": "39e7ec7b",
+      "pt-PT": "5e6a9957",
+      "ru-RU": "677e0f58"
+    }
   },
   "应用核心服务初始化失败，请检查本地数据目录后重启应用。": {
     "en-US": "The initialization of the application core service failed, please check the local data directory and restart the application.",
@@ -49,7 +82,18 @@
     "fr-FR": "L'initialisation du service de base de l'application a échoué, veuillez vérifier le répertoire de données local et redémarrer l'application.",
     "ko-KR": "응용 프로그램 코어 서비스의 초기화가 실패,로컬 데이터 디렉토리를 확인하고 응용 프로그램을 다시 시작하십시오.",
     "$files": ["src/electron/main/index.ts(37579-37610)"],
-    "$id": 32786
+    "$id": 32786,
+    "$reviewed": {
+      "ar-EG": "ce3fab83",
+      "de-DE": "998734e0",
+      "en-US": "85e7baf5",
+      "es-ES": "10e10b01",
+      "fr-FR": "0119746f",
+      "ja-JP": "4878dce7",
+      "ko-KR": "03ff6d97",
+      "pt-PT": "58108ee5",
+      "ru-RU": "f2ba6621"
+    }
   },
   "界面出现异常": {
     "en-US": "An exception occurs in the interface",
@@ -62,7 +106,18 @@
     "fr-FR": "Une exception se produit dans l'interface",
     "ko-KR": "인터페이스에서 예외가 발생했습니다.",
     "$files": ["src/electron/main/window.ts(4387-4397)"],
-    "$id": 22350
+    "$id": 22350,
+    "$reviewed": {
+      "ar-EG": "c1a9cbb5",
+      "de-DE": "95abbc09",
+      "en-US": "0e73d399",
+      "es-ES": "f7858fab",
+      "fr-FR": "14295418",
+      "ja-JP": "55c7c187",
+      "ko-KR": "069043a8",
+      "pt-PT": "bb9cccb2",
+      "ru-RU": "ee0efb18"
+    }
   },
   "界面渲染进程已退出，应用未能自动恢复。请重启应用后重试。": {
     "en-US": "The interface rendering process has exited and the application failed to automatically resume. Please restart the app and try again.",
@@ -75,7 +130,18 @@
     "fr-FR": "Le processus de rendu de l'interface s'est terminé et l'application n'a pas pu reprendre automatiquement. Veuillez redémarrer l'application et réessayer.",
     "ko-KR": "인터페이스 렌더링 프로세스가 종료되었으며 애플리케이션이 자동으로 재개되지 못했습니다. 앱을 다시 시작한 후 다시 시도해 주세요.",
     "$files": ["src/electron/main/window.ts(4414-4446)"],
-    "$id": 22351
+    "$id": 22351,
+    "$reviewed": {
+      "ar-EG": "1788d89a",
+      "de-DE": "d7954289",
+      "en-US": "41eb7510",
+      "es-ES": "5fb052a6",
+      "fr-FR": "e468a5ca",
+      "ja-JP": "a664171e",
+      "ko-KR": "758fec7e",
+      "pt-PT": "5f9204ad",
+      "ru-RU": "8b4e106a"
+    }
   },
   "异常原因": {
     "en-US": "Abnormal cause",
@@ -88,7 +154,18 @@
     "fr-FR": "Cause anormale",
     "ko-KR": "비정상적인 원인",
     "$files": ["src/electron/main/window.ts(4470-4478)"],
-    "$id": 22352
+    "$id": 22352,
+    "$reviewed": {
+      "ar-EG": "177bb1c1",
+      "de-DE": "cbd88a54",
+      "en-US": "64d15c2f",
+      "es-ES": "056ac0ae",
+      "fr-FR": "acfce6ad",
+      "ja-JP": "d503e757",
+      "ko-KR": "af8e8359",
+      "pt-PT": "056ac0ae",
+      "ru-RU": "31ac6b03"
+    }
   },
   "重新加载": {
     "en-US": "Reload",
@@ -99,9 +176,20 @@
     "ja-JP": "リロード",
     "de-DE": "Neu laden",
     "fr-FR": "Recharger",
-    "ko-KR": "다시 장전하다",
+    "ko-KR": "새로 고침",
     "$files": ["src/electron/main/window.ts(4799-4807)"],
-    "$id": 22353
+    "$id": 22353,
+    "$reviewed": {
+      "ar-EG": "9954aa9f",
+      "de-DE": "00e5badd",
+      "en-US": "cce71553",
+      "es-ES": "9d2c9d80",
+      "fr-FR": "b10ee511",
+      "ja-JP": "8ba51c8d",
+      "ko-KR": "c8760416",
+      "pt-PT": "3a770890",
+      "ru-RU": "832c04a9"
+    }
   },
   "应用界面资源缺失（index.html 未找到），无法加载界面。请重新安装或修复安装本应用。": {
     "en-US": "The application interface resources are missing (index.html was not found) and the interface cannot be loaded. Please reinstall or repair install this application.",
@@ -114,7 +202,18 @@
     "fr-FR": "Les ressources de l'interface de l'application sont manquantes (index.html n'a pas été trouvé) et l'interface ne peut pas être chargée. Veuillez réinstaller ou réparer l'installation de cette application.",
     "ko-KR": "애플리케이션 인터페이스 리소스가 누락되어(index.html을 찾을 수 없음) 인터페이스를 로드할 수 없습니다. 이 애플리케이션을 다시 설치하거나 복구하여 설치하세요.",
     "$files": ["src/electron/main/window.ts(18751-18801)"],
-    "$id": 22354
+    "$id": 22354,
+    "$reviewed": {
+      "ar-EG": "e7a9ae89",
+      "de-DE": "0f8d4caa",
+      "en-US": "6a5ec0da",
+      "es-ES": "bd0ed5e5",
+      "fr-FR": "d4e2ebad",
+      "ja-JP": "b72bc575",
+      "ko-KR": "1fadbfc5",
+      "pt-PT": "c7c5f57e",
+      "ru-RU": "ca946457"
+    }
   },
   "AI 引擎检查完成": {
     "en-US": "AI engine check completed",
@@ -127,7 +226,18 @@
     "fr-FR": "Vérification du moteur IA terminée",
     "ko-KR": "AI 엔진 검사 완료",
     "$files": ["src/electron/main/ipc-handlers/ai-service.ts(4514-4527)"],
-    "$id": 19416
+    "$id": 19416,
+    "$reviewed": {
+      "ar-EG": "488032bf",
+      "de-DE": "747d861c",
+      "en-US": "c32ea2db",
+      "es-ES": "96d0c44d",
+      "fr-FR": "1f6544fb",
+      "ja-JP": "86506bdf",
+      "ko-KR": "72e3639d",
+      "pt-PT": "91e59c49",
+      "ru-RU": "9851a382"
+    }
   },
   "AI服务初始化失败：无法创建实例": {
     "en-US": "AI service initialization failed: Unable to create instance",
@@ -140,7 +250,18 @@
     "fr-FR": "Échec de l'initialisation du service AI : impossible de créer une instance",
     "ko-KR": "AI 서비스 초기화 실패: 인스턴스를 생성할 수 없습니다.",
     "$files": ["src/electron/main/ipc-handlers/ai-service.ts(4899-4919)"],
-    "$id": 7670
+    "$id": 7670,
+    "$reviewed": {
+      "ar-EG": "6fafbd1b",
+      "de-DE": "0a983412",
+      "en-US": "db67dc91",
+      "es-ES": "11106dd9",
+      "fr-FR": "dc84b604",
+      "ja-JP": "dba6f2f7",
+      "ko-KR": "04cc50ed",
+      "pt-PT": "2ccdffab",
+      "ru-RU": "40122ac3"
+    }
   },
   "LlamaIndex AI服务初始化成功": {
     "en-US": "LlamaIndex AI service initialization successful",
@@ -153,7 +274,18 @@
     "fr-FR": "Initialisation réussie du service LlamaIndex AI",
     "ko-KR": "LlamaIndex AI 서비스 초기화 성공",
     "$files": ["src/electron/main/ipc-handlers/ai-service.ts(6396-6420)"],
-    "$id": 10173
+    "$id": 10173,
+    "$reviewed": {
+      "ar-EG": "262e8355",
+      "de-DE": "180c25f7",
+      "en-US": "46526325",
+      "es-ES": "e009059d",
+      "fr-FR": "f974b7da",
+      "ja-JP": "7128654a",
+      "ko-KR": "29002076",
+      "pt-PT": "b2f5049f",
+      "ru-RU": "16070be3"
+    }
   },
   "AI服务未创建": {
     "en-US": "AI service not created",
@@ -166,7 +298,18 @@
     "fr-FR": "Service IA non créé",
     "ko-KR": "AI 서비스가 생성되지 않았습니다.",
     "$files": ["src/electron/main/ipc-handlers/ai-service.ts(8952-8963)"],
-    "$id": 10175
+    "$id": 10175,
+    "$reviewed": {
+      "ar-EG": "f74d2f15",
+      "de-DE": "1ef27a95",
+      "en-US": "d66c8f83",
+      "es-ES": "d716e41a",
+      "fr-FR": "ef19ff54",
+      "ja-JP": "026d8533",
+      "ko-KR": "8c229fbf",
+      "pt-PT": "23c55441",
+      "ru-RU": "38574bb7"
+    }
   },
   "模型切换通知已处理": {
     "en-US": "Model switch notification processed",
@@ -179,7 +322,18 @@
     "fr-FR": "Notification de changement de modèle traitée",
     "ko-KR": "모델 전환 알림 처리됨",
     "$files": ["src/electron/main/ipc-handlers/ai-service.ts(9954-9967)"],
-    "$id": 10176
+    "$id": 10176,
+    "$reviewed": {
+      "ar-EG": "aa6638d7",
+      "de-DE": "f28782cb",
+      "en-US": "c7f36ed9",
+      "es-ES": "22563108",
+      "fr-FR": "8feae9ff",
+      "ja-JP": "b7ef990d",
+      "ko-KR": "13abe785",
+      "pt-PT": "5f4eab51",
+      "ru-RU": "129f38ce"
+    }
   },
   "处理失败": {
     "en-US": "Processing failed",
@@ -192,7 +346,18 @@
     "fr-FR": "Échec du traitement",
     "ko-KR": "처리 실패",
     "$files": ["src/electron/main/ipc-handlers/ai-service.ts(10096-10104)"],
-    "$id": 10177
+    "$id": 10177,
+    "$reviewed": {
+      "ar-EG": "f158d0f1",
+      "de-DE": "ca2f2927",
+      "en-US": "7cd54dae",
+      "es-ES": "8a61f6bc",
+      "fr-FR": "1ceecd29",
+      "ja-JP": "73093b3e",
+      "ko-KR": "fa4ae245",
+      "pt-PT": "b90a1a97",
+      "ru-RU": "7f424236"
+    }
   },
   "AI服务初始化成功": {
     "en-US": "AI service initialization successful",
@@ -205,7 +370,18 @@
     "fr-FR": "Initialisation du service IA réussie",
     "ko-KR": "AI 서비스 초기화 성공",
     "$files": ["src/electron/main/ipc-handlers/ai-service.ts(15553-15566)"],
-    "$id": 10178
+    "$id": 10178,
+    "$reviewed": {
+      "ar-EG": "7a7d748a",
+      "de-DE": "43caf319",
+      "en-US": "baa95680",
+      "es-ES": "1e6f400d",
+      "fr-FR": "5008d60e",
+      "ja-JP": "44684829",
+      "ko-KR": "3767e169",
+      "pt-PT": "9665c564",
+      "ru-RU": "174db848"
+    }
   },
   "模型正在切换中，请等待": {
     "en-US": "Model is switching, please wait",
@@ -224,10 +400,21 @@
       "src/electron/main/ipc-handlers/virtual-directory.ts(22601-22616)",
       "src/electron/main/ipc-handlers/virtual-directory.ts(52953-52968)"
     ],
-    "$id": 7900
+    "$id": 7900,
+    "$reviewed": {
+      "ar-EG": "4e5e7328",
+      "de-DE": "7ebddb20",
+      "en-US": "793f9bb5",
+      "es-ES": "64e3bd29",
+      "fr-FR": "67c05931",
+      "ja-JP": "43894f4d",
+      "ko-KR": "6967e23c",
+      "pt-PT": "73c8b37a",
+      "ru-RU": "7a2b7dde"
+    }
   },
   "当前AI已经在工作中，如：分析队列，请停止后再请求": {
-    "en-US": "The AI ​​is currently working, such as analyzing the queue. Please stop and then request again.",
+    "en-US": "The AI is currently working, such as analyzing the queue. Please stop and then request again.",
     "es-ES": "La IA está trabajando actualmente, como analizar la cola. Deténgase y luego solicite nuevamente.",
     "ar-EG": "يعمل الذكاء الاصطناعي حاليًا، مثل تحليل قائمة الانتظار. من فضلك توقف ثم اطلب مرة أخرى.",
     "pt-PT": "A IA está funcionando atualmente, como analisar a fila. Pare e solicite novamente.",
@@ -237,10 +424,21 @@
     "fr-FR": "L'IA travaille actuellement, comme l'analyse de la file d'attente. Veuillez arrêter, puis demander à nouveau.",
     "ko-KR": "현재 대기열 분석 등 AI가 작동하고 있다. 중지한 후 다시 요청하세요.",
     "$files": ["src/electron/main/ipc-handlers/ai-service.ts(18530-18559)"],
-    "$id": 11303
+    "$id": 11303,
+    "$reviewed": {
+      "ar-EG": "3a11abb7",
+      "de-DE": "5ff3b41a",
+      "en-US": "120bd642",
+      "es-ES": "83ca02f4",
+      "fr-FR": "972262c7",
+      "ja-JP": "38ea83ad",
+      "ko-KR": "9908adc4",
+      "pt-PT": "75bf64fc",
+      "ru-RU": "9a290cad"
+    }
   },
   "AI 服务正在初始化中，请稍候再试": {
-    "en-US": "The AI ​​service is being initialized, please try again later.",
+    "en-US": "The AI service is being initialized, please try again later.",
     "es-ES": "El servicio de IA se está inicializando. Vuelva a intentarlo más tarde.",
     "ar-EG": "جاري تهيئة خدمة الذكاء الاصطناعي، يرجى المحاولة مرة أخرى لاحقًا.",
     "pt-PT": "O serviço AI está sendo inicializado, tente novamente mais tarde.",
@@ -255,20 +453,42 @@
       "src/electron/main/ipc-handlers/virtual-directory.ts(23363-23384)",
       "src/electron/main/ipc-handlers/virtual-directory.ts(53359-53380)"
     ],
-    "$id": 10179
+    "$id": 10179,
+    "$reviewed": {
+      "ar-EG": "ec750818",
+      "de-DE": "6ebe33a0",
+      "en-US": "1479f507",
+      "es-ES": "a81ad50c",
+      "fr-FR": "2b9ce612",
+      "ja-JP": "5a0f03f0",
+      "ko-KR": "45707a9e",
+      "pt-PT": "eeb664ed",
+      "ru-RU": "34f86b5a"
+    }
   },
   "权限不足，请前往 macOS「系统设置 -> 隐私与安全性 -> 文件和文件夹」授予本应用访问该目录的权限: {dirPath}": {
     "en-US": "Insufficient permissions, please go to macOS \"System Settings-> Privacy and Security-> Files and Folders\" to grant this application access to this directory: {dirPath}",
     "es-ES": "Permisos insuficientes, vaya a macOS \"Configuración del sistema - > Privacidad y seguridad-> Archivos y carpetas\" para otorgar acceso a esta aplicación a este directorio: {dirPath}",
     "ar-EG": "أذونات غير كافية ، يرجى الذهاب إلى ماك \"إعدادات النظام - > الخصوصية والأمن - > الملفات والمجلدات\" لمنح هذا التطبيق الوصول إلى هذا الدليل: {dirPath}",
     "pt-PT": "Permissões insuficientes, vá para macOS \"configurações do sistema - > Privacidade e segurança - > arquivos e pastas\" para conceder a este aplicativo acesso a este diretório: {dirPath}",
-    "ru-RU": "Недостаточно разрешений, пожалуйста, перейдите в macOS \"Системные настройки-> Конфиденциальность и безопасность-> Файлы и папки\", чтобы предоставить этому приложению доступ к этому каталогу: _BOS_}",
+    "ru-RU": "Недостаточно прав: перейдите в macOS «Системные настройки -> Конфиденциальность и безопасность -> Файлы и папки», чтобы предоставить приложению доступ к этому каталогу: {dirPath}",
     "ja-JP": "権限が不十分な場合は、macOSの「システム設定->プライバシーとセキュリティ->ファイルとフォルダ」に移動して、このアプリケーションにこのディレクトリへのアクセスを許可してください。{dirPath}",
     "de-DE": "Unzureichende Berechtigungen, gehen Sie bitte zu macOS \"Systemeinstellungen-> Datenschutz und Sicherheit-> Dateien und Ordner\", um dieser Anwendung Zugriff auf dieses Verzeichnis zu gewähren: {dirPath}",
     "fr-FR": "Autorisations insuffisantes, veuillez vous rendre sur macOS \"Paramètres système - > Confidentialité et sécurité - > Fichiers et dossiers\" pour accorder à cette application l'accès à ce répertoire: {dirPath}",
     "ko-KR": "이 디렉토리에이 응용 프로그램에 액세스 권한을 부여하려면\"시스템 설정->개인 정보 및 보안->파일 및 폴더\"로 이동하십시오.{dirPath}",
     "$files": ["src/electron/main/ipc-handlers/directory-error.ts(365-443)"],
-    "$id": 21855
+    "$id": 21855,
+    "$reviewed": {
+      "ar-EG": "92f160da",
+      "de-DE": "be1382af",
+      "en-US": "637a18d6",
+      "es-ES": "212e5be5",
+      "fr-FR": "8685b349",
+      "ja-JP": "0372ce36",
+      "ko-KR": "80371c04",
+      "pt-PT": "a723df39",
+      "ru-RU": "8c640263"
+    }
   },
   "权限不足，无法访问目录: {dirPath}": {
     "en-US": "Insufficient permissions to access directory: {dirPath}",
@@ -281,7 +501,18 @@
     "fr-FR": "Permissions insuffisantes pour accéder au répertoire : {dirPath}",
     "ko-KR": "권한이 부족하여 디렉터리에 접근할 수 없습니다: {dirPath}",
     "$files": ["src/electron/main/ipc-handlers/directory-error.ts(494-520)"],
-    "$id": 8125
+    "$id": 8125,
+    "$reviewed": {
+      "ar-EG": "f95df8d1",
+      "de-DE": "5cc8a8c7",
+      "en-US": "31c79a86",
+      "es-ES": "191ab7eb",
+      "fr-FR": "8846c92d",
+      "ja-JP": "804ba0dd",
+      "ko-KR": "e3367cad",
+      "pt-PT": "80ab027d",
+      "ru-RU": "12292493"
+    }
   },
   "目录不存在: {dirPath}": {
     "en-US": "Directory does not exist: {dirPath}",
@@ -294,7 +525,18 @@
     "fr-FR": "Le répertoire n'existe pas : {dirPath}",
     "ko-KR": "디렉터리가 존재하지 않습니다: {dirPath}",
     "$files": ["src/electron/main/ipc-handlers/directory-error.ts(585-605)"],
-    "$id": 8126
+    "$id": 8126,
+    "$reviewed": {
+      "ar-EG": "c597d79b",
+      "de-DE": "e75e84f2",
+      "en-US": "ec539349",
+      "es-ES": "29b45898",
+      "fr-FR": "d0174a6f",
+      "ja-JP": "32a5e0ca",
+      "ko-KR": "740c8719",
+      "pt-PT": "3db237ae",
+      "ru-RU": "419bb5bf"
+    }
   },
   "无法读取目录: {dirPath} ({errorDetail})": {
     "en-US": "Unable to read directory: {dirPath} ({errorDetail})",
@@ -307,7 +549,18 @@
     "fr-FR": "Impossible de lire le répertoire : {dirPath} ({errorDetail})",
     "ko-KR": "디렉터리를 읽을 수 없습니다: {dirPath} ({errorDetail})",
     "$files": ["src/electron/main/ipc-handlers/directory-error.ts(635-672)"],
-    "$id": 8127
+    "$id": 8127,
+    "$reviewed": {
+      "ar-EG": "0581bce5",
+      "de-DE": "5ca7ef63",
+      "en-US": "3c007fde",
+      "es-ES": "da32ca6a",
+      "fr-FR": "9ae45587",
+      "ja-JP": "7576997c",
+      "ko-KR": "b01d940e",
+      "pt-PT": "d6d42a38",
+      "ru-RU": "e71e2bc5"
+    }
   },
   "缺少目标后端参数": {
     "en-US": "Missing target backend parameters",
@@ -320,7 +573,18 @@
     "fr-FR": "Paramètres du backend cible manquants",
     "ko-KR": "대상 백엔드 매개변수 누락",
     "$files": ["src/electron/main/ipc-handlers/engine-bridge.ts(3097-3109)"],
-    "$id": 19377
+    "$id": 19377,
+    "$reviewed": {
+      "ar-EG": "936a1efc",
+      "de-DE": "a5d163e3",
+      "en-US": "eeb77629",
+      "es-ES": "bb5faee5",
+      "fr-FR": "90a61249",
+      "ja-JP": "a5339b79",
+      "ko-KR": "057f570b",
+      "pt-PT": "a9a167f3",
+      "ru-RU": "2667ee8e"
+    }
   },
   "未在工作空间找到该文件信息": {
     "en-US": "The file information was not found in the workspace",
@@ -333,7 +597,18 @@
     "fr-FR": "Les informations du fichier sont introuvables dans l'espace de travail",
     "ko-KR": "작업공간에서 파일정보를 찾을 수 없습니다",
     "$files": ["src/electron/main/ipc-handlers/misc.ts(8114-8131)"],
-    "$id": 7671
+    "$id": 7671,
+    "$reviewed": {
+      "ar-EG": "8b5652ef",
+      "de-DE": "155ea087",
+      "en-US": "30ba50a9",
+      "es-ES": "76a35a21",
+      "fr-FR": "ccf4586e",
+      "ja-JP": "7a92dfee",
+      "ko-KR": "aa587369",
+      "pt-PT": "613ec0df",
+      "ru-RU": "fbdc6cae"
+    }
   },
   "不支持的图片格式": {
     "en-US": "Unsupported image format",
@@ -346,7 +621,18 @@
     "fr-FR": "Format d'image non pris en charge",
     "ko-KR": "지원되지 않는 이미지 형식",
     "$files": ["src/electron/main/ipc-handlers/misc.ts(8494-8506)"],
-    "$id": 22246
+    "$id": 22246,
+    "$reviewed": {
+      "ar-EG": "1ae4890f",
+      "de-DE": "4ad02b3a",
+      "en-US": "80c8954b",
+      "es-ES": "a0e5ea50",
+      "fr-FR": "94e27406",
+      "ja-JP": "c90df13c",
+      "ko-KR": "ae237ce8",
+      "pt-PT": "489634e1",
+      "ru-RU": "5baafb4a"
+    }
   },
   "未知错误": {
     "en-US": "Unknown Error",
@@ -359,7 +645,18 @@
     "fr-FR": "Erreur inconnue",
     "ko-KR": "알 수 없는 오류",
     "$files": ["src/electron/main/ipc-handlers/misc.ts(14885-14893)"],
-    "$id": 10180
+    "$id": 10180,
+    "$reviewed": {
+      "ar-EG": "520e392b",
+      "de-DE": "28120df4",
+      "en-US": "1213fad4",
+      "es-ES": "9c256e62",
+      "fr-FR": "c3ec7363",
+      "ja-JP": "5d6cc511",
+      "ko-KR": "5e9f6b80",
+      "pt-PT": "93567c41",
+      "ru-RU": "1047bb7b"
+    }
   },
   "文件清理服务未初始化": {
     "en-US": "File cleaning service not initialized",
@@ -375,7 +672,18 @@
       "src/electron/main/ipc-handlers/misc.ts(15046-15060)",
       "src/electron/main/ipc-handlers/misc.ts(15394-15408)"
     ],
-    "$id": 7673
+    "$id": 7673,
+    "$reviewed": {
+      "ar-EG": "5aeea76b",
+      "de-DE": "c8bf41b9",
+      "en-US": "974ae795",
+      "es-ES": "c278ed85",
+      "fr-FR": "cdeaef8c",
+      "ja-JP": "3c305384",
+      "ko-KR": "456443d5",
+      "pt-PT": "9d6557df",
+      "ru-RU": "e60bd701"
+    }
   },
   "数据库未连接": {
     "en-US": "Database not connected",
@@ -391,7 +699,18 @@
       "src/electron/main/ipc-handlers/misc.ts(15772-15782)",
       "src/electron/main/ipc-handlers/misc.ts(16180-16190)"
     ],
-    "$id": 7674
+    "$id": 7674,
+    "$reviewed": {
+      "ar-EG": "e112de8f",
+      "de-DE": "5c982c2a",
+      "en-US": "463c9549",
+      "es-ES": "baa01c93",
+      "fr-FR": "1d87bb31",
+      "ja-JP": "67320b1d",
+      "ko-KR": "1eef27b9",
+      "pt-PT": "1676c5a0",
+      "ru-RU": "f5d7d8bc"
+    }
   },
   "网络连接失败": {
     "en-US": "Network connection failed",
@@ -404,7 +723,18 @@
     "fr-FR": "La connexion réseau a échoué",
     "ko-KR": "네트워크 연결 실패",
     "$files": ["src/electron/main/ipc-handlers/misc.ts(17453-17463)"],
-    "$id": 10181
+    "$id": 10181,
+    "$reviewed": {
+      "ar-EG": "04f33545",
+      "de-DE": "0ff923df",
+      "en-US": "eabd68eb",
+      "es-ES": "94704845",
+      "fr-FR": "06fa2954",
+      "ja-JP": "7e7c6763",
+      "ko-KR": "69bb5aba",
+      "pt-PT": "e79b0899",
+      "ru-RU": "7442321d"
+    }
   },
   "仅允许 http: 和 https: 协议": {
     "en-US": "Only http: and https: protocols are allowed",
@@ -417,7 +747,18 @@
     "fr-FR": "Seuls les protocoles http: et https: sont autorisés",
     "ko-KR": "http: 및 https: 프로토콜만 허용됩니다.",
     "$files": ["src/electron/main/ipc-handlers/misc.ts(24052-24077)"],
-    "$id": 10182
+    "$id": 10182,
+    "$reviewed": {
+      "ar-EG": "40d1700d",
+      "de-DE": "c94309dc",
+      "en-US": "6b96c26a",
+      "es-ES": "225ba27b",
+      "fr-FR": "9f97b44b",
+      "ja-JP": "ee8f54e6",
+      "ko-KR": "0a7876ad",
+      "pt-PT": "3e609f98",
+      "ru-RU": "da98daa6"
+    }
   },
   "无效的 URL": {
     "en-US": "Invalid URL",
@@ -430,7 +771,18 @@
     "fr-FR": "URL invalide",
     "ko-KR": "잘못된 URL",
     "$files": ["src/electron/main/ipc-handlers/misc.ts(24204-24215)"],
-    "$id": 10183
+    "$id": 10183,
+    "$reviewed": {
+      "ar-EG": "65e77c21",
+      "de-DE": "fd2aba08",
+      "en-US": "bed22f60",
+      "es-ES": "2e0aae77",
+      "fr-FR": "aa227a66",
+      "ja-JP": "9c140ce2",
+      "ko-KR": "f6d21a8d",
+      "pt-PT": "ed3786e5",
+      "ru-RU": "55cba0de"
+    }
   },
   "核心引擎未初始化": {
     "en-US": "Core engine not initialized",
@@ -449,7 +801,18 @@
       "src/electron/main/ipc-handlers/misc.ts(24982-24994)",
       "src/electron/main/ipc-handlers/misc.ts(25130-25142)"
     ],
-    "$id": 7675
+    "$id": 7675,
+    "$reviewed": {
+      "ar-EG": "54e57bce",
+      "de-DE": "abd6e829",
+      "en-US": "b8cf051d",
+      "es-ES": "2c1a21d1",
+      "fr-FR": "baea8f95",
+      "ja-JP": "35d3f75a",
+      "ko-KR": "4c198816",
+      "pt-PT": "ba2f82e1",
+      "ru-RU": "8bf6e318"
+    }
   },
   "数据库未初始化": {
     "en-US": "Database not initialized",
@@ -466,7 +829,18 @@
       "src/electron/main/ipc-handlers/misc.ts(29076-29087)",
       "src/electron/main/ipc-handlers/misc.ts(29322-29333)"
     ],
-    "$id": 7676
+    "$id": 7676,
+    "$reviewed": {
+      "ar-EG": "fff657c1",
+      "de-DE": "2055aab2",
+      "en-US": "5f9aa10d",
+      "es-ES": "83d1494c",
+      "fr-FR": "db83969e",
+      "ja-JP": "1f58b316",
+      "ko-KR": "21d064d8",
+      "pt-PT": "8532368a",
+      "ru-RU": "22917195"
+    }
   },
   "虚拟目录服务未初始化": {
     "en-US": "Virtual directory service not initialized",
@@ -500,7 +874,18 @@
       "src/electron/main/ipc-handlers/virtual-directory.ts(30519-30533)",
       "src/electron/main/ipc-handlers/virtual-directory.ts(50590-50604)"
     ],
-    "$id": 7678
+    "$id": 7678,
+    "$reviewed": {
+      "ar-EG": "66855bb7",
+      "de-DE": "59c1ce85",
+      "en-US": "22ee86a8",
+      "es-ES": "5c508500",
+      "fr-FR": "dcf4f76e",
+      "ja-JP": "69791335",
+      "ko-KR": "b491ad73",
+      "pt-PT": "1d751c52",
+      "ru-RU": "892421d4"
+    }
   },
   "虚拟目录不存在": {
     "en-US": "Virtual directory does not exist",
@@ -513,7 +898,18 @@
     "fr-FR": "Le répertoire virtuel n'existe pas",
     "ko-KR": "가상 디렉터리가 존재하지 않습니다.",
     "$files": ["src/electron/main/ipc-handlers/virtual-directory.ts(15493-15504)"],
-    "$id": 7508
+    "$id": 7508,
+    "$reviewed": {
+      "ar-EG": "986031d1",
+      "de-DE": "d451da67",
+      "en-US": "65ac2ff7",
+      "es-ES": "efa03858",
+      "fr-FR": "17243dd6",
+      "ja-JP": "74751ee6",
+      "ko-KR": "2dd62d31",
+      "pt-PT": "487b85e4",
+      "ru-RU": "faef14f2"
+    }
   },
   "工作目录不存在": {
     "en-US": "Working directory does not exist",
@@ -526,7 +922,18 @@
     "fr-FR": "Le répertoire de travail n'existe pas",
     "ko-KR": "작업 디렉토리가 존재하지 않습니다",
     "$files": ["src/electron/main/ipc-handlers/virtual-directory.ts(15660-15671)"],
-    "$id": 7509
+    "$id": 7509,
+    "$reviewed": {
+      "ar-EG": "317fa93b",
+      "de-DE": "ccb43e31",
+      "en-US": "a4534748",
+      "es-ES": "84efa869",
+      "fr-FR": "0f0bd73e",
+      "ja-JP": "5241cad9",
+      "ko-KR": "a442f669",
+      "pt-PT": "c8cd9ce0",
+      "ru-RU": "c1c79caa"
+    }
   },
   "真实目录服务未初始化": {
     "en-US": "Real directory service not initialized",
@@ -539,7 +946,18 @@
     "fr-FR": "Service d'annuaire réel non initialisé",
     "ko-KR": "실제 디렉터리 서비스가 초기화되지 않았습니다.",
     "$files": ["src/electron/main/ipc-handlers/virtual-directory.ts(16900-16914)"],
-    "$id": 7510
+    "$id": 7510,
+    "$reviewed": {
+      "ar-EG": "f7d77793",
+      "de-DE": "b5552738",
+      "en-US": "1b01f907",
+      "es-ES": "d4762990",
+      "fr-FR": "de12ce3f",
+      "ja-JP": "3c2a7085",
+      "ko-KR": "54f6c3b4",
+      "pt-PT": "02996413",
+      "ru-RU": "a3a167fe"
+    }
   },
   "未设置工作目录": {
     "en-US": "No working directory set",
@@ -552,7 +970,18 @@
     "fr-FR": "Aucun répertoire de travail défini",
     "ko-KR": "작업 디렉터리가 설정되지 않았습니다.",
     "$files": ["src/electron/main/ipc-handlers/virtual-directory.ts(30699-30710)"],
-    "$id": 7679
+    "$id": 7679,
+    "$reviewed": {
+      "ar-EG": "41c8940c",
+      "de-DE": "2e82875c",
+      "en-US": "e6a32530",
+      "es-ES": "b62c378c",
+      "fr-FR": "eaac25db",
+      "ja-JP": "befc99bf",
+      "ko-KR": "a49e16fb",
+      "pt-PT": "c4fc28a8",
+      "ru-RU": "e61e6dda"
+    }
   },
   "整理真实目录服务未初始化": {
     "en-US": "Collate real directory service not initialized",
@@ -560,7 +989,7 @@
     "ar-EG": "لم تتم تهيئة خدمة تجميع الدليل الحقيقي",
     "pt-PT": "Agrupar serviço de diretório real não inicializado",
     "ru-RU": "Служба каталогов по сортировке не инициализирована",
-    "ja-JP": "Collat​​e 実ディレクトリ サービスが初期化されていません",
+    "ja-JP": "Collate 実ディレクトリ サービスが初期化されていません",
     "de-DE": "Der Sortierdienst für echte Verzeichnisse wurde nicht initialisiert",
     "fr-FR": "Assembler un service d'annuaire réel non initialisé",
     "ko-KR": "실제 디렉터리 서비스 대조가 초기화되지 않았습니다.",
@@ -575,7 +1004,18 @@
       "src/electron/main/ipc-handlers/virtual-directory.ts(35262-35278)",
       "src/electron/main/ipc-handlers/virtual-directory.ts(35629-35645)"
     ],
-    "$id": 10186
+    "$id": 10186,
+    "$reviewed": {
+      "ar-EG": "f6c358f1",
+      "de-DE": "e54d4e5f",
+      "en-US": "501ea8a2",
+      "es-ES": "e08acded",
+      "fr-FR": "4d5372ff",
+      "ja-JP": "60122ad0",
+      "ko-KR": "14ded2f8",
+      "pt-PT": "60e86fa8",
+      "ru-RU": "51179c7d"
+    }
   },
   "萤火不足": {
     "en-US": "Not enough Firecores",
@@ -591,7 +1031,18 @@
       "src/electron/main/ipc-handlers/virtual-directory.ts(31801-31809)",
       "src/electron/main/ipc-handlers/virtual-directory.ts(33242-33250)"
     ],
-    "$id": 10184
+    "$id": 10184,
+    "$reviewed": {
+      "ar-EG": "670dd802",
+      "de-DE": "79090e81",
+      "en-US": "8ed75665",
+      "es-ES": "74c6307f",
+      "fr-FR": "a28b1cbd",
+      "ja-JP": "74fc51cc",
+      "ko-KR": "349ef8a7",
+      "pt-PT": "5cfca788",
+      "ru-RU": "9749f789"
+    }
   },
   "缺少工作区 ID": {
     "en-US": "Missing workspace ID",
@@ -604,7 +1055,18 @@
     "fr-FR": "ID d'espace de travail manquant",
     "ko-KR": "누락 된 작업 공간 아이디",
     "$files": ["src/electron/main/ipc-handlers/virtual-directory.ts(50914-50926)"],
-    "$id": 21563
+    "$id": 21563,
+    "$reviewed": {
+      "ar-EG": "435deec7",
+      "de-DE": "1a831e4e",
+      "en-US": "9c8be71c",
+      "es-ES": "50d7b2be",
+      "fr-FR": "e94a8d05",
+      "ja-JP": "f4f3bf17",
+      "ko-KR": "2f49ff30",
+      "pt-PT": "ea273950",
+      "ru-RU": "5e12f8cd"
+    }
   },
   "智能聚类执行失败或有效向量文件数不足": {
     "en-US": "Intelligent clustering execution failed or the number of valid vector files is insufficient",
@@ -617,7 +1079,18 @@
     "fr-FR": "L'exécution du clustering intelligent a échoué ou le nombre de fichiers vectoriels valides est insuffisant",
     "ko-KR": "지능형 클러스터링 실행 실패 또는 유효한 벡터 파일 수가 부족합니다",
     "$files": ["src/electron/main/ipc-handlers/virtual-directory.ts(52322-52344)"],
-    "$id": 21564
+    "$id": 21564,
+    "$reviewed": {
+      "ar-EG": "d8d7b378",
+      "de-DE": "42d39105",
+      "en-US": "2d46143f",
+      "es-ES": "d6cc30ba",
+      "fr-FR": "359403d3",
+      "ja-JP": "fef3234b",
+      "ko-KR": "d74066e1",
+      "pt-PT": "133bc8fc",
+      "ru-RU": "eedce6df"
+    }
   },
   "目录上下文服务未初始化": {
     "en-US": "Directory context service not initialized",
@@ -635,7 +1108,18 @@
       "src/electron/main/ipc-handlers/virtual-directory.ts(58370-58385)",
       "src/electron/main/ipc-handlers/virtual-directory.ts(59637-59652)"
     ],
-    "$id": 7680
+    "$id": 7680,
+    "$reviewed": {
+      "ar-EG": "ea5926c0",
+      "de-DE": "3721a8ee",
+      "en-US": "bfb4d6b6",
+      "es-ES": "81df40cc",
+      "fr-FR": "c17ff94a",
+      "ja-JP": "657f0cde",
+      "ko-KR": "cd07386a",
+      "pt-PT": "3e00c5e7",
+      "ru-RU": "d243950b"
+    }
   },
   "无法获取浏览器窗口": {
     "en-US": "Unable to get browser window",
@@ -648,10 +1132,21 @@
     "fr-FR": "Impossible d'obtenir la fenêtre du navigateur",
     "ko-KR": "브라우저 창을 가져올 수 없습니다.",
     "$files": [
+      "src/electron/main/ipc-handlers/window.ts(1020-1033)",
       "src/electron/main/ipc-handlers/window.ts(546-559)",
-      "src/electron/main/ipc-handlers/window.ts(783-796)",
-      "src/electron/main/ipc-handlers/window.ts(1020-1033)"
+      "src/electron/main/ipc-handlers/window.ts(783-796)"
     ],
-    "$id": 7681
+    "$id": 7681,
+    "$reviewed": {
+      "ar-EG": "698e87e4",
+      "de-DE": "b4ffa5bb",
+      "en-US": "ca57ee8b",
+      "es-ES": "fb9a2418",
+      "fr-FR": "5b5fd8fe",
+      "ja-JP": "f01c5b70",
+      "ko-KR": "82f14ad3",
+      "pt-PT": "c9d15f67",
+      "ru-RU": "5053b1f5"
+    }
   }
 }

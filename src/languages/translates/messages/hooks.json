@@ -1,16 +1,27 @@
 {
   "质量评分": {
-    "en-US": "Quality rating",
+    "en-US": "Quality score",
     "es-ES": "Puntuación de calidad",
     "ar-EG": "تقييم الجودة",
-    "pt-PT": "Avaliação de qualidade",
+    "pt-PT": "Pontuação de qualidade",
     "ru-RU": "Оценка качества",
     "ja-JP": "品質スコア",
     "de-DE": "Qualitätsbewertung",
     "fr-FR": "Score de qualité",
-    "ko-KR": "품질 평가 점수",
+    "ko-KR": "품질 점수",
     "$files": ["src/renderer/hooks/useFileDisplaySettings.ts(753-761)"],
-    "$id": 5438
+    "$id": 5438,
+    "$reviewed": {
+      "ar-EG": "bd60d14a",
+      "de-DE": "5c32e28b",
+      "en-US": "9ee51142",
+      "es-ES": "28b533d5",
+      "fr-FR": "acb5c99e",
+      "ja-JP": "f947984e",
+      "ko-KR": "0e75ee21",
+      "pt-PT": "aed58ba4",
+      "ru-RU": "096334ef"
+    }
   },
   "描述": {
     "en-US": "Description",
@@ -23,20 +34,42 @@
     "fr-FR": "Description",
     "ko-KR": "설명",
     "$files": ["src/renderer/hooks/useFileDisplaySettings.ts(783-789)"],
-    "$id": 5439
+    "$id": 5439,
+    "$reviewed": {
+      "ar-EG": "a9965b94",
+      "de-DE": "b3c8defc",
+      "en-US": "55f8ebc8",
+      "es-ES": "7fda3970",
+      "fr-FR": "55f8ebc8",
+      "ja-JP": "f6c2c8d0",
+      "ko-KR": "84196436",
+      "pt-PT": "46976859",
+      "ru-RU": "f5441f6a"
+    }
   },
   "标签": {
-    "en-US": "Label",
+    "en-US": "Tag",
     "es-ES": "Etiqueta",
-    "ar-EG": "علامة",
+    "ar-EG": "وسم",
     "pt-PT": "Etiqueta",
-    "ru-RU": "Метка",
+    "ru-RU": "Тег",
     "ja-JP": "タグ",
-    "de-DE": "Label",
-    "fr-FR": "Étiquette",
-    "ko-KR": "라벨",
+    "de-DE": "Tag",
+    "fr-FR": "Tag",
+    "ko-KR": "태그",
     "$files": ["src/renderer/hooks/useFileDisplaySettings.ts(804-810)"],
-    "$id": 8966
+    "$id": 8966,
+    "$reviewed": {
+      "ar-EG": "74e27473",
+      "de-DE": "982963c1",
+      "en-US": "982963c1",
+      "es-ES": "07287eda",
+      "fr-FR": "982963c1",
+      "ja-JP": "26fff73d",
+      "ko-KR": "104dbb78",
+      "pt-PT": "07287eda",
+      "ru-RU": "aea689a3"
+    }
   },
   "作者": {
     "en-US": "Author",
@@ -49,7 +82,18 @@
     "fr-FR": "Auteur",
     "ko-KR": "작성자",
     "$files": ["src/renderer/hooks/useFileDisplaySettings.ts(827-833)"],
-    "$id": 5441
+    "$id": 5441,
+    "$reviewed": {
+      "ar-EG": "394f3cc4",
+      "de-DE": "7cf30520",
+      "en-US": "5fda23d6",
+      "es-ES": "7cf30520",
+      "fr-FR": "06f1962f",
+      "ja-JP": "e3a2f33a",
+      "ko-KR": "0be45e6f",
+      "pt-PT": "7cf30520",
+      "ru-RU": "90588f3e"
+    }
   },
   "语言": {
     "en-US": "Language",
@@ -62,7 +106,18 @@
     "fr-FR": "Langue",
     "ko-KR": "언어",
     "$files": ["src/renderer/hooks/useFileDisplaySettings.ts(852-858)"],
-    "$id": 5442
+    "$id": 5442,
+    "$reviewed": {
+      "ar-EG": "d76522a0",
+      "de-DE": "3d9f5cb4",
+      "en-US": "89b86ab0",
+      "es-ES": "00943388",
+      "fr-FR": "6619264a",
+      "ja-JP": "31eecb3d",
+      "ko-KR": "1a723e1d",
+      "pt-PT": "00943388",
+      "ru-RU": "ed3f0e50"
+    }
   },
   "分析日期": {
     "en-US": "Analysis date",
@@ -75,19 +130,41 @@
     "fr-FR": "Date d'analyse",
     "ko-KR": "분석일자",
     "$files": ["src/renderer/hooks/useFileDisplaySettings.ts(879-887)"],
-    "$id": 8870
+    "$id": 8870,
+    "$reviewed": {
+      "ar-EG": "028d57bf",
+      "de-DE": "8a8fab30",
+      "en-US": "18e37ac7",
+      "es-ES": "fad2daf9",
+      "fr-FR": "4b77b38f",
+      "ja-JP": "ceb11f85",
+      "ko-KR": "0a75e4f0",
+      "pt-PT": "b8a00a49",
+      "ru-RU": "f7142342"
+    }
   },
   "API 不可用": {
-    "en-US": "API is not available",
-    "es-ES": "API no está disponible",
+    "en-US": "API unavailable",
+    "es-ES": "API no disponible",
     "ar-EG": "واجهة برمجة التطبيقات غير متوفرة",
-    "pt-PT": "A API não está disponível",
+    "pt-PT": "API indisponível",
     "ru-RU": "API недоступен",
-    "ja-JP": "APIは利用できません",
-    "de-DE": "API ist nicht verfügbar",
-    "fr-FR": "L'API n'est pas disponible",
-    "ko-KR": "API를 사용할 수 없습니다.",
+    "ja-JP": "API は利用できません",
+    "de-DE": "API nicht verfügbar",
+    "fr-FR": "API indisponible",
+    "ko-KR": "API를 사용할 수 없습니다",
     "$files": ["src/renderer/hooks/useInvitation.ts(3615-3626)"],
-    "$id": 8871
+    "$id": 8871,
+    "$reviewed": {
+      "ar-EG": "423c1e7d",
+      "de-DE": "b80cbc68",
+      "en-US": "3eb33a45",
+      "es-ES": "5f353604",
+      "fr-FR": "264809c1",
+      "ja-JP": "4e037b94",
+      "ko-KR": "b43492a6",
+      "pt-PT": "353fa1f2",
+      "ru-RU": "ae0d2ff2"
+    }
   }
 }

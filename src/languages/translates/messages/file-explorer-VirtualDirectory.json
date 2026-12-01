@@ -10,20 +10,42 @@
     "fr-FR": "Échec de l'ajout du répertoire de travail",
     "ko-KR": "작업 디렉터리 추가에 실패했습니다.",
     "$files": ["src/renderer/components/file-explorer/VirtualDirectory/index.tsx(6048-6060)"],
-    "$id": 8752
+    "$id": 8752,
+    "$reviewed": {
+      "ar-EG": "9a1eb345",
+      "de-DE": "a8a4c178",
+      "en-US": "d0cfdd53",
+      "es-ES": "610f97fa",
+      "fr-FR": "76cc3f5d",
+      "ja-JP": "14948cbe",
+      "ko-KR": "3f6ca43a",
+      "pt-PT": "feb807a3",
+      "ru-RU": "6a329391"
+    }
   },
   "暂无已保存的虚拟目录": {
     "en-US": "No saved virtual directories yet",
     "es-ES": "No hay directorios virtuales guardados",
     "ar-EG": "لا توجد أي أدلة افتراضية محفوظة",
-    "pt-PT": "Nenhum diretório virtual guardado\r",
+    "pt-PT": "Nenhum diretório virtual guardado",
     "ru-RU": "Нет сохраненных виртуальных каталогов",
     "ja-JP": "保存された仮想ディレクトリはありません",
     "de-DE": "Keine gespeicherten virtuellen Verzeichnisse vorhanden",
     "fr-FR": "Aucun répertoire virtuel sauvegardé pour le moment",
     "ko-KR": "저장된 가상 디렉토리가 없습니다.",
     "$files": ["src/renderer/components/file-explorer/VirtualDirectory/index.tsx(6749-6763)"],
-    "$id": 8753
+    "$id": 8753,
+    "$reviewed": {
+      "ar-EG": "95015c3d",
+      "de-DE": "285f4c38",
+      "en-US": "273b203b",
+      "es-ES": "0af2b69a",
+      "fr-FR": "66a20e89",
+      "ja-JP": "0cf1cafc",
+      "ko-KR": "a2778c14",
+      "pt-PT": "eb64ddca",
+      "ru-RU": "520e0d9f"
+    }
   },
   "请前往已分析页面勾选文件后点击立即整理": {
     "en-US": "Please go to the analyzed page, select the files and click Organize Now",
@@ -36,7 +58,18 @@
     "fr-FR": "Veuillez vous rendre sur la page analysée, sélectionner les fichiers et cliquer sur Organiser maintenant",
     "ko-KR": "분석된 페이지로 이동하여 파일을 선택하고 지금 구성을 클릭하세요.",
     "$files": ["src/renderer/components/file-explorer/VirtualDirectory/index.tsx(6789-6812)"],
-    "$id": 8754
+    "$id": 8754,
+    "$reviewed": {
+      "ar-EG": "f75c29d9",
+      "de-DE": "11966783",
+      "en-US": "5f63f791",
+      "es-ES": "8a4d4d79",
+      "fr-FR": "e215dbd2",
+      "ja-JP": "a3d91319",
+      "ko-KR": "7103015a",
+      "pt-PT": "36d79853",
+      "ru-RU": "d1b4bad7"
+    }
   },
   "创建虚拟目录": {
     "en-US": "Create virtual directory",
@@ -49,10 +82,21 @@
     "fr-FR": "Créer un répertoire virtuel",
     "ko-KR": "가상 디렉터리 만들기",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/index.tsx(7155-7165)",
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryTabs.tsx(10384-10394)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryTabs.tsx(10384-10394)",
+      "src/renderer/components/file-explorer/VirtualDirectory/index.tsx(7155-7165)"
     ],
-    "$id": 8755
+    "$id": 8755,
+    "$reviewed": {
+      "ar-EG": "ae35945b",
+      "de-DE": "4f08b573",
+      "en-US": "cad55512",
+      "es-ES": "acff6a0a",
+      "fr-FR": "713812bb",
+      "ja-JP": "b7378bd0",
+      "ko-KR": "8fb1c6b1",
+      "pt-PT": "fcbd190e",
+      "ru-RU": "530a11f1"
+    }
   },
   "至少勾选一个文件": {
     "en-US": "Check at least one file",
@@ -65,7 +109,18 @@
     "fr-FR": "Vérifiez au moins un fichier",
     "ko-KR": "하나 이상의 파일을 확인하십시오.",
     "$files": ["src/renderer/components/file-explorer/VirtualDirectory/index.tsx(17403-17415)"],
-    "$id": 11478
+    "$id": 11478,
+    "$reviewed": {
+      "ar-EG": "bab2f78b",
+      "de-DE": "ce1b5b1b",
+      "en-US": "4ea11797",
+      "es-ES": "0eea516f",
+      "fr-FR": "6cfb1287",
+      "ja-JP": "b498430c",
+      "ko-KR": "0b9a08a6",
+      "pt-PT": "05bc6b83",
+      "ru-RU": "86eae2c6"
+    }
   },
   "重命名虚拟目录": {
     "en-US": "Rename virtual directory",
@@ -80,7 +135,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/DirectoryManagementModals.tsx(2017-2028)"
     ],
-    "$id": 8765
+    "$id": 8765,
+    "$reviewed": {
+      "ar-EG": "9191f5f2",
+      "de-DE": "65475cec",
+      "en-US": "48401606",
+      "es-ES": "a4d402be",
+      "fr-FR": "57096308",
+      "ja-JP": "36af006d",
+      "ko-KR": "e8bf2f61",
+      "pt-PT": "08231e5b",
+      "ru-RU": "3506c0e0"
+    }
   },
   "请输入新的名称：": {
     "en-US": "Please enter a new name:",
@@ -95,7 +161,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/DirectoryManagementModals.tsx(2053-2065)"
     ],
-    "$id": 8766
+    "$id": 8766,
+    "$reviewed": {
+      "ar-EG": "33098a1a",
+      "de-DE": "e0f12797",
+      "en-US": "b63cf784",
+      "es-ES": "55e28ac4",
+      "fr-FR": "912da652",
+      "ja-JP": "8518723b",
+      "ko-KR": "e504fb17",
+      "pt-PT": "28a63f90",
+      "ru-RU": "c84b7aa3"
+    }
   },
   "删除虚拟目录": {
     "en-US": "Delete virtual directory",
@@ -110,7 +187,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/DirectoryManagementModals.tsx(2458-2468)"
     ],
-    "$id": 8767
+    "$id": 8767,
+    "$reviewed": {
+      "ar-EG": "eb2090e2",
+      "de-DE": "b3264cf2",
+      "en-US": "66ad1ed4",
+      "es-ES": "174650c3",
+      "fr-FR": "a0c8abeb",
+      "ja-JP": "9bbafb4b",
+      "ko-KR": "83a8b7cb",
+      "pt-PT": "8e4d38b5",
+      "ru-RU": "591cc43b"
+    }
   },
   "确认要删除该虚拟目录吗？此操作不可撤销。": {
     "en-US": "Are you sure you want to delete this virtual directory? This action cannot be undone.",
@@ -125,7 +213,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/DirectoryManagementModals.tsx(2552-2576)"
     ],
-    "$id": 8768
+    "$id": 8768,
+    "$reviewed": {
+      "ar-EG": "f7e7436f",
+      "de-DE": "41f902c6",
+      "en-US": "2eec6e4e",
+      "es-ES": "09bf872b",
+      "fr-FR": "23226b45",
+      "ja-JP": "2e9f74b5",
+      "ko-KR": "745c9db3",
+      "pt-PT": "4421adff",
+      "ru-RU": "7621c0f0"
+    }
   },
   "取消": {
     "en-US": "Cancel",
@@ -140,7 +239,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/DirectoryManagementModals.tsx(2784-2790)"
     ],
-    "$id": 8769
+    "$id": 8769,
+    "$reviewed": {
+      "ar-EG": "e776b020",
+      "de-DE": "07af7cb3",
+      "en-US": "77dfd213",
+      "es-ES": "c111e0ab",
+      "fr-FR": "49ba3292",
+      "ja-JP": "269b0f92",
+      "ko-KR": "19b2d19b",
+      "pt-PT": "c111e0ab",
+      "ru-RU": "0ec753be"
+    }
   },
   "删除": {
     "en-US": "Delete",
@@ -156,7 +266,18 @@
       "src/renderer/components/file-explorer/VirtualDirectory/components/DirectoryManagementModals.tsx(2987-2993)",
       "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryTabs.tsx(9693-9699)"
     ],
-    "$id": 8770
+    "$id": 8770,
+    "$reviewed": {
+      "ar-EG": "2d2bbdc2",
+      "de-DE": "ffa5a8a7",
+      "en-US": "f6fdbe48",
+      "es-ES": "54e140f9",
+      "fr-FR": "1acfc1c7",
+      "ja-JP": "5cbdf1fd",
+      "ko-KR": "fc81e222",
+      "pt-PT": "54e140f9",
+      "ru-RU": "86ea33ae"
+    }
   },
   "导出完成": {
     "en-US": "Export completed",
@@ -171,7 +292,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportFailedDialog.tsx(1704-1712)"
     ],
-    "$id": 8771
+    "$id": 8771,
+    "$reviewed": {
+      "ar-EG": "019e366f",
+      "de-DE": "160ce524",
+      "en-US": "7f85b302",
+      "es-ES": "8b6acd95",
+      "fr-FR": "1248d068",
+      "ja-JP": "6be54d1a",
+      "ko-KR": "fa103eb1",
+      "pt-PT": "0c549f63",
+      "ru-RU": "01a9756b"
+    }
   },
   "成功导出 {count} 个文件，{failed} 个文件失败": {
     "en-US": "{count} files exported successfully, {failed} files failed",
@@ -186,7 +318,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportFailedDialog.tsx(1795-1830)"
     ],
-    "$id": 8772
+    "$id": 8772,
+    "$reviewed": {
+      "ar-EG": "608fceda",
+      "de-DE": "8e759145",
+      "en-US": "52165002",
+      "es-ES": "e938e5ed",
+      "fr-FR": "9d2dddee",
+      "ja-JP": "63b8a9c4",
+      "ko-KR": "fb7a7c7d",
+      "pt-PT": "fa0ba788",
+      "ru-RU": "4920ccfc"
+    }
   },
   "成功": {
     "en-US": "Success",
@@ -201,12 +344,23 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportFailedDialog.tsx(2270-2276)"
     ],
-    "$id": 8773
+    "$id": 8773,
+    "$reviewed": {
+      "ar-EG": "2eb748dc",
+      "de-DE": "da1d1259",
+      "en-US": "42a8f651",
+      "es-ES": "c78bb0bc",
+      "fr-FR": "9fb07bda",
+      "ja-JP": "b580273c",
+      "ko-KR": "23b64411",
+      "pt-PT": "c078ed95",
+      "ru-RU": "7f274eff"
+    }
   },
   "失败": {
     "en-US": "Failed",
     "es-ES": "Fallido",
-    "ar-EG": "فشل\r",
+    "ar-EG": "فشل",
     "pt-PT": "Falhou",
     "ru-RU": "Сбой",
     "ja-JP": "失敗",
@@ -216,7 +370,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportFailedDialog.tsx(2702-2708)"
     ],
-    "$id": 8774
+    "$id": 8774,
+    "$reviewed": {
+      "ar-EG": "9fa00bdb",
+      "de-DE": "f7b1b156",
+      "en-US": "09fef5d8",
+      "es-ES": "6502e41d",
+      "fr-FR": "0ff45fa6",
+      "ja-JP": "a1d77833",
+      "ko-KR": "732fe33a",
+      "pt-PT": "fb6ff55f",
+      "ru-RU": "cd43253e"
+    }
   },
   "失败文件列表": {
     "en-US": "Failed file list",
@@ -231,7 +396,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportFailedDialog.tsx(3243-3253)"
     ],
-    "$id": 8775
+    "$id": 8775,
+    "$reviewed": {
+      "ar-EG": "4c93647e",
+      "de-DE": "73bf06a3",
+      "en-US": "2eee6f4a",
+      "es-ES": "8fe182b8",
+      "fr-FR": "004dfebd",
+      "ja-JP": "6fb24a81",
+      "ko-KR": "e0acd32c",
+      "pt-PT": "2f2519dd",
+      "ru-RU": "41939ef4"
+    }
   },
   "还有 {count} 个文件...": {
     "en-US": "{count} more files...",
@@ -246,7 +422,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportFailedDialog.tsx(4285-4306)"
     ],
-    "$id": 8776
+    "$id": 8776,
+    "$reviewed": {
+      "ar-EG": "c31bbfd4",
+      "de-DE": "f9aa4093",
+      "en-US": "60f658fb",
+      "es-ES": "4c9e3dc6",
+      "fr-FR": "ce6c506c",
+      "ja-JP": "c6fade97",
+      "ko-KR": "85f3710d",
+      "pt-PT": "484b088e",
+      "ru-RU": "2965eca8"
+    }
   },
   "失败文件可能是因为文件类型不支持创建链接（如 .lnk 快捷方式），或文件已被移动/删除。": {
     "en-US": "Failed files may be because the file type does not support creating links (such as .lnk shortcuts), or the file has been moved/deleted.",
@@ -261,7 +448,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportFailedDialog.tsx(4815-4882)"
     ],
-    "$id": 8777
+    "$id": 8777,
+    "$reviewed": {
+      "ar-EG": "718409ba",
+      "de-DE": "cf26d18b",
+      "en-US": "bfaed440",
+      "es-ES": "096492e9",
+      "fr-FR": "dd3098b6",
+      "ja-JP": "f66ac81c",
+      "ko-KR": "a40d5e9b",
+      "pt-PT": "87592b3a",
+      "ru-RU": "8bf7a5e1"
+    }
   },
   "正在重试...": {
     "en-US": "Trying again...",
@@ -276,7 +474,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportFailedDialog.tsx(5535-5546)"
     ],
-    "$id": 8778
+    "$id": 8778,
+    "$reviewed": {
+      "ar-EG": "451eecba",
+      "de-DE": "d38fa5ab",
+      "en-US": "f42d9966",
+      "es-ES": "2b4c3848",
+      "fr-FR": "526eccbd",
+      "ja-JP": "719fae8b",
+      "ko-KR": "334b5381",
+      "pt-PT": "dcfc324f",
+      "ru-RU": "dd60bd14"
+    }
   },
   "拷贝模式重试": {
     "en-US": "Copy mode retry",
@@ -291,7 +500,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportFailedDialog.tsx(5724-5734)"
     ],
-    "$id": 8779
+    "$id": 8779,
+    "$reviewed": {
+      "ar-EG": "2fca8385",
+      "de-DE": "886f119d",
+      "en-US": "272e06aa",
+      "es-ES": "b5bcffcc",
+      "fr-FR": "abedd3ea",
+      "ja-JP": "d168b649",
+      "ko-KR": "3e5604a3",
+      "pt-PT": "5ec8b208",
+      "ru-RU": "3d33004a"
+    }
   },
   "失败文件通过复制重试，此模式会占用空间": {
     "en-US": "Failed files are retried by copying, this mode takes up space",
@@ -306,7 +526,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportFailedDialog.tsx(6088-6111)"
     ],
-    "$id": 8780
+    "$id": 8780,
+    "$reviewed": {
+      "ar-EG": "82324b43",
+      "de-DE": "b97205cb",
+      "en-US": "15327ddc",
+      "es-ES": "0c46e861",
+      "fr-FR": "f865f981",
+      "ja-JP": "631d4824",
+      "ko-KR": "048c5499",
+      "pt-PT": "71733791",
+      "ru-RU": "61cf8fff"
+    }
   },
   "我知道了": {
     "en-US": "I see",
@@ -321,7 +552,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportFailedDialog.tsx(6431-6439)"
     ],
-    "$id": 8781
+    "$id": 8781,
+    "$reviewed": {
+      "ar-EG": "e8051e3e",
+      "de-DE": "6420d54d",
+      "en-US": "66ccb9ea",
+      "es-ES": "63a4a2c0",
+      "fr-FR": "c11b356a",
+      "ja-JP": "7491436c",
+      "ko-KR": "de96f038",
+      "pt-PT": "826c0ca4",
+      "ru-RU": "e3bc7809"
+    }
   },
   "等 {{count}} 个文件": {
     "en-US": "Etc. {{count}} files",
@@ -336,7 +578,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(5283-5302)"
     ],
-    "$id": 8782
+    "$id": 8782,
+    "$reviewed": {
+      "ar-EG": "03682970",
+      "de-DE": "ba6dc754",
+      "en-US": "372818cb",
+      "es-ES": "2f65d64a",
+      "fr-FR": "b84d576c",
+      "ja-JP": "f0e5723f",
+      "ko-KR": "11dcac81",
+      "pt-PT": "3d62457c",
+      "ru-RU": "3cfbb285"
+    }
   },
   "不勾选：": {
     "en-US": "Unchecked:",
@@ -351,7 +604,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(6188-6196)"
     ],
-    "$id": 8783
+    "$id": 8783,
+    "$reviewed": {
+      "ar-EG": "9c329734",
+      "de-DE": "59b21eeb",
+      "en-US": "7235e488",
+      "es-ES": "d1f64efe",
+      "fr-FR": "8c057f96",
+      "ja-JP": "fb53d211",
+      "ko-KR": "ee9a35b6",
+      "pt-PT": "bdfead63",
+      "ru-RU": "bc594451"
+    }
   },
   "勾选后：": {
     "en-US": "After checking:",
@@ -366,7 +630,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(6524-6532)"
     ],
-    "$id": 8784
+    "$id": 8784,
+    "$reviewed": {
+      "ar-EG": "c921c4b9",
+      "de-DE": "a4e660fd",
+      "en-US": "77b65e50",
+      "es-ES": "738c7c9a",
+      "fr-FR": "f843589b",
+      "ja-JP": "d0b22dce",
+      "ko-KR": "7bcc5f5f",
+      "pt-PT": "ca062fb5",
+      "ru-RU": "32d6d46c"
+    }
   },
   "请从左侧勾选标签以预览导出结构": {
     "en-US": "Please check the tags from the left to preview the export structure",
@@ -381,7 +656,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(7228-7247)"
     ],
-    "$id": 8785
+    "$id": 8785,
+    "$reviewed": {
+      "ar-EG": "3b5baa39",
+      "de-DE": "90dde9f2",
+      "en-US": "9caae67c",
+      "es-ES": "9ddff378",
+      "fr-FR": "97816a11",
+      "ja-JP": "9d2ab84a",
+      "ko-KR": "4e2027eb",
+      "pt-PT": "dd305031",
+      "ru-RU": "bfb1986a"
+    }
   },
   "加载预览中...": {
     "en-US": "Loading preview...",
@@ -396,7 +682,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(7676-7688)"
     ],
-    "$id": 8786
+    "$id": 8786,
+    "$reviewed": {
+      "ar-EG": "c01392a4",
+      "de-DE": "03c0d639",
+      "en-US": "ebd86225",
+      "es-ES": "1d82d774",
+      "fr-FR": "2246cc65",
+      "ja-JP": "11d9b44d",
+      "ko-KR": "f59eb55d",
+      "pt-PT": "6c860ab3",
+      "ru-RU": "11ffe66f"
+    }
   },
   "标签过多": {
     "en-US": "Too many tags",
@@ -411,7 +708,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(8216-8224)"
     ],
-    "$id": 8787
+    "$id": 8787,
+    "$reviewed": {
+      "ar-EG": "a79c7074",
+      "de-DE": "076a966d",
+      "en-US": "b0397870",
+      "es-ES": "99bc13a6",
+      "fr-FR": "996bcb96",
+      "ja-JP": "4b75fe56",
+      "ko-KR": "6926a069",
+      "pt-PT": "47592837",
+      "ru-RU": "363226c2"
+    }
   },
   "当前选中的标签过多，无法预览所有组合。请减少标签数量，或直接导出。": {
     "en-US": "There are too many tags currently selected and all combinations cannot be previewed. Please reduce the number of tags or export directly.",
@@ -426,7 +734,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(8341-8378)"
     ],
-    "$id": 8788
+    "$id": 8788,
+    "$reviewed": {
+      "ar-EG": "61994baf",
+      "de-DE": "f28b5bec",
+      "en-US": "426fcda6",
+      "es-ES": "bd72d8a4",
+      "fr-FR": "bc83a513",
+      "ja-JP": "1cf814c5",
+      "ko-KR": "1aba6295",
+      "pt-PT": "9be03ad3",
+      "ru-RU": "b1256d2e"
+    }
   },
   "导出预览": {
     "en-US": "Export preview",
@@ -441,7 +760,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(8848-8856)"
     ],
-    "$id": 8789
+    "$id": 8789,
+    "$reviewed": {
+      "ar-EG": "1e78970b",
+      "de-DE": "a68a0ed4",
+      "en-US": "0eb4eac7",
+      "es-ES": "ec07de58",
+      "fr-FR": "f32ef99a",
+      "ja-JP": "2cb5fe66",
+      "ko-KR": "f5eb5ef3",
+      "pt-PT": "a5939aae",
+      "ru-RU": "498bb237"
+    }
   },
   "全部折叠": {
     "en-US": "Collapse All",
@@ -457,7 +787,18 @@
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(9254-9262)",
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(9458-9466)"
     ],
-    "$id": 22283
+    "$id": 22283,
+    "$reviewed": {
+      "ar-EG": "d0d69603",
+      "de-DE": "0cc6910d",
+      "en-US": "d6524f6a",
+      "es-ES": "9ad9a727",
+      "fr-FR": "28542325",
+      "ja-JP": "2b27e032",
+      "ko-KR": "4274646a",
+      "pt-PT": "66e596b8",
+      "ru-RU": "7786c314"
+    }
   },
   "全部展开": {
     "en-US": "Expand All",
@@ -473,7 +814,18 @@
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(9266-9274)",
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(9470-9478)"
     ],
-    "$id": 22284
+    "$id": 22284,
+    "$reviewed": {
+      "ar-EG": "1850a20f",
+      "de-DE": "b514780b",
+      "en-US": "5b8374f4",
+      "es-ES": "7a6bda75",
+      "fr-FR": "697b3ad8",
+      "ja-JP": "c3f7bc24",
+      "ko-KR": "2225f1f1",
+      "pt-PT": "90a16cf9",
+      "ru-RU": "097a4f4c"
+    }
   },
   "{count} 个文件": {
     "en-US": "{count} files",
@@ -489,7 +841,18 @@
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(9634-9649)",
       "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryFileList.tsx(8516-8531)"
     ],
-    "$id": 8790
+    "$id": 8790,
+    "$reviewed": {
+      "ar-EG": "2ee49b0a",
+      "de-DE": "2ed3a053",
+      "en-US": "a599273c",
+      "es-ES": "afd6184f",
+      "fr-FR": "ff73a59e",
+      "ja-JP": "b0062c7f",
+      "ko-KR": "84fdd80f",
+      "pt-PT": "1f1f3672",
+      "ru-RU": "35529882"
+    }
   },
   "无匹配文件": {
     "en-US": "No matching files",
@@ -504,7 +867,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(10080-10089)"
     ],
-    "$id": 8791
+    "$id": 8791,
+    "$reviewed": {
+      "ar-EG": "402d4cbc",
+      "de-DE": "5543bb69",
+      "en-US": "ff068efb",
+      "es-ES": "13d0d302",
+      "fr-FR": "c925ce30",
+      "ja-JP": "5b9822fb",
+      "ko-KR": "7e9dc2aa",
+      "pt-PT": "909f607d",
+      "ru-RU": "5e3343c3"
+    }
   },
   "文件去重": {
     "en-US": "File deduplication",
@@ -520,7 +894,18 @@
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(10679-10687)",
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(10768-10776)"
     ],
-    "$id": 8792
+    "$id": 8792,
+    "$reviewed": {
+      "ar-EG": "9ea40e7b",
+      "de-DE": "84319cdf",
+      "en-US": "e6710038",
+      "es-ES": "9ccadd05",
+      "fr-FR": "504642aa",
+      "ja-JP": "e3845303",
+      "ko-KR": "8763dfd7",
+      "pt-PT": "8fb18942",
+      "ru-RU": "ecbf86d9"
+    }
   },
   "图片": {
     "en-US": "Picture",
@@ -540,7 +925,18 @@
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(11892-11898)",
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(12723-12729)"
     ],
-    "$id": 8793
+    "$id": 8793,
+    "$reviewed": {
+      "ar-EG": "b9419568",
+      "de-DE": "d4248534",
+      "en-US": "61852524",
+      "es-ES": "100f9979",
+      "fr-FR": "50e19fda",
+      "ja-JP": "1f4ae939",
+      "ko-KR": "8a512aa8",
+      "pt-PT": "0f5e4f08",
+      "ru-RU": "4e4cc5c9"
+    }
   },
   "暖色": {
     "en-US": "Warm color",
@@ -556,7 +952,18 @@
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(10841-10847)",
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(10924-10930)"
     ],
-    "$id": 8794
+    "$id": 8794,
+    "$reviewed": {
+      "ar-EG": "bf4238f7",
+      "de-DE": "6179358b",
+      "en-US": "913ae21e",
+      "es-ES": "f7a19e14",
+      "fr-FR": "abdfab31",
+      "ja-JP": "9777204a",
+      "ko-KR": "1b4fef51",
+      "pt-PT": "fd975387",
+      "ru-RU": "07c36bbb"
+    }
   },
   "已去重": {
     "en-US": "Duplicates have been removed",
@@ -571,7 +978,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(10947-10954)"
     ],
-    "$id": 8795
+    "$id": 8795,
+    "$reviewed": {
+      "ar-EG": "9c0726b3",
+      "de-DE": "e5e79790",
+      "en-US": "6c85e713",
+      "es-ES": "d3ae747b",
+      "fr-FR": "c3439d6e",
+      "ja-JP": "89ede981",
+      "ko-KR": "48740310",
+      "pt-PT": "02f9d869",
+      "ru-RU": "30a00ad5"
+    }
   },
   "不显示空目录": {
     "en-US": "Do not show empty directories",
@@ -587,7 +1005,18 @@
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(11156-11166)",
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(11247-11257)"
     ],
-    "$id": 8796
+    "$id": 8796,
+    "$reviewed": {
+      "ar-EG": "7d0833e2",
+      "de-DE": "d8182b4e",
+      "en-US": "3e2fc85e",
+      "es-ES": "5c32bd81",
+      "fr-FR": "04b4341b",
+      "ja-JP": "4caf7f27",
+      "ko-KR": "c6bf690e",
+      "pt-PT": "101dac02",
+      "ru-RU": "66628e84"
+    }
   },
   "个文件": {
     "en-US": "Files",
@@ -604,7 +1033,18 @@
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(11345-11352)",
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(11408-11415)"
     ],
-    "$id": 8797
+    "$id": 8797,
+    "$reviewed": {
+      "ar-EG": "41aa416d",
+      "de-DE": "a41c619e",
+      "en-US": "6ce6c512",
+      "es-ES": "9cc5b00d",
+      "fr-FR": "23a9d9fc",
+      "ja-JP": "6422db7e",
+      "ko-KR": "68b8eecb",
+      "pt-PT": "be74c5b4",
+      "ru-RU": "ad6548a1"
+    }
   },
   "未分类": {
     "en-US": "Uncategorized",
@@ -619,7 +1059,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(11330-11337)"
     ],
-    "$id": 8798
+    "$id": 8798,
+    "$reviewed": {
+      "ar-EG": "3c6aa52e",
+      "de-DE": "c86f3b28",
+      "en-US": "4ef7d73c",
+      "es-ES": "0849d01e",
+      "fr-FR": "2ae22fc1",
+      "ja-JP": "f4d78103",
+      "ko-KR": "f40bb88f",
+      "pt-PT": "de2bff85",
+      "ru-RU": "5aaa8a16"
+    }
   },
   "平铺目录": {
     "en-US": "Tile directory",
@@ -630,12 +1081,23 @@
     "ja-JP": "タイルディレクトリ",
     "de-DE": "Kachelverzeichnis",
     "fr-FR": "Répertoire des tuiles",
-    "ko-KR": "타일 ​​디렉토리",
+    "ko-KR": "타일 디렉토리",
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(11689-11697)",
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(11823-11831)"
     ],
-    "$id": 8799
+    "$id": 8799,
+    "$reviewed": {
+      "ar-EG": "1f455311",
+      "de-DE": "650b4d53",
+      "en-US": "ce4d432b",
+      "es-ES": "18d2a420",
+      "fr-FR": "35eabaea",
+      "ja-JP": "e9f0cc18",
+      "ko-KR": "345c76f7",
+      "pt-PT": "4b0145af",
+      "ru-RU": "10408456"
+    }
   },
   "漫画": {
     "en-US": "Comics",
@@ -651,7 +1113,18 @@
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(11932-11938)",
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(12734-12740)"
     ],
-    "$id": 8800
+    "$id": 8800,
+    "$reviewed": {
+      "ar-EG": "c8b3842a",
+      "de-DE": "0fd813b3",
+      "en-US": "0fd813b3",
+      "es-ES": "30c17590",
+      "fr-FR": "628bfdd0",
+      "ja-JP": "e71ef87c",
+      "ko-KR": "36ab09de",
+      "pt-PT": "0c3840bd",
+      "ru-RU": "37473a9a"
+    }
   },
   "已完结": {
     "en-US": "Completed",
@@ -668,7 +1141,18 @@
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(12192-12199)",
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(12745-12752)"
     ],
-    "$id": 8801
+    "$id": 8801,
+    "$reviewed": {
+      "ar-EG": "bf5148ef",
+      "de-DE": "8c37851c",
+      "en-US": "1798b3ba",
+      "es-ES": "64676014",
+      "fr-FR": "c604937d",
+      "ja-JP": "1cae18a9",
+      "ko-KR": "80f8970e",
+      "pt-PT": "dbeb4db1",
+      "ru-RU": "87a16507"
+    }
   },
   "文件": {
     "en-US": "File",
@@ -688,7 +1172,18 @@
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(12260-12266)",
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(12311-12317)"
     ],
-    "$id": 8802
+    "$id": 8802,
+    "$reviewed": {
+      "ar-EG": "1529edde",
+      "de-DE": "e9e7baf1",
+      "en-US": "2c3cafa4",
+      "es-ES": "6a2262aa",
+      "fr-FR": "f0fa5745",
+      "ja-JP": "6422db7e",
+      "ko-KR": "68b8eecb",
+      "pt-PT": "0835d9eb",
+      "ru-RU": "94b8df93"
+    }
   },
   "连载中": {
     "en-US": "Serializing",
@@ -704,7 +1199,18 @@
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(12036-12043)",
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(12244-12251)"
     ],
-    "$id": 8803
+    "$id": 8803,
+    "$reviewed": {
+      "ar-EG": "b2d8993f",
+      "de-DE": "6af9a844",
+      "en-US": "fa4ff222",
+      "es-ES": "4b3779ab",
+      "fr-FR": "ea03e556",
+      "ja-JP": "f352d16d",
+      "ko-KR": "19e2da40",
+      "pt-PT": "4b3779ab",
+      "ru-RU": "03a90091"
+    }
   },
   "插画": {
     "en-US": "Illustration",
@@ -720,7 +1226,18 @@
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(12092-12098)",
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(12296-12302)"
     ],
-    "$id": 8804
+    "$id": 8804,
+    "$reviewed": {
+      "ar-EG": "e244c816",
+      "de-DE": "df33417c",
+      "en-US": "df33417c",
+      "es-ES": "4f907e2a",
+      "fr-FR": "df33417c",
+      "ja-JP": "3aca6391",
+      "ko-KR": "c7b0d4cb",
+      "pt-PT": "5f75939c",
+      "ru-RU": "845ec2d7"
+    }
   },
   "平铺文件": {
     "en-US": "Tile files",
@@ -731,12 +1248,23 @@
     "ja-JP": "タイルファイル",
     "de-DE": "Kacheldateien",
     "fr-FR": "Fichiers de tuiles",
-    "ko-KR": "타일 ​​파일",
+    "ko-KR": "타일 파일",
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(12534-12542)",
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(12674-12682)"
     ],
-    "$id": 8805
+    "$id": 8805,
+    "$reviewed": {
+      "ar-EG": "4fa07f5b",
+      "de-DE": "02795815",
+      "en-US": "00602ecb",
+      "es-ES": "500f9fbb",
+      "fr-FR": "045780a1",
+      "ja-JP": "3bbe24e8",
+      "ko-KR": "1ac13340",
+      "pt-PT": "5580567c",
+      "ru-RU": "8c9da2b1"
+    }
   },
   "预览并导出": {
     "en-US": "Preview & Export",
@@ -751,7 +1279,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportSelector.tsx(737-746)"
     ],
-    "$id": 8806
+    "$id": 8806,
+    "$reviewed": {
+      "ar-EG": "ba492a1f",
+      "de-DE": "1c364deb",
+      "en-US": "032a9f51",
+      "es-ES": "76d1224c",
+      "fr-FR": "e337c59e",
+      "ja-JP": "3f63fea4",
+      "ko-KR": "b840616f",
+      "pt-PT": "c2f67455",
+      "ru-RU": "17ea187a"
+    }
   },
   "您可以将当前勾选的分类结构一键物理化。我们提供两种物理化方案：": {
     "en-US": "You can physicalize the currently selected category structure with one click. We provide two physicalization options:",
@@ -766,7 +1305,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportSelector.tsx(894-929)"
     ],
-    "$id": 8807
+    "$id": 8807,
+    "$reviewed": {
+      "ar-EG": "b376c7f2",
+      "de-DE": "1716b070",
+      "en-US": "3fcedf09",
+      "es-ES": "75e60143",
+      "fr-FR": "6109298e",
+      "ja-JP": "0b6550a3",
+      "ko-KR": "15dbaf40",
+      "pt-PT": "72f8ad69",
+      "ru-RU": "624fc564"
+    }
   },
   "导出虚拟目录": {
     "en-US": "Export virtual directory",
@@ -782,7 +1332,18 @@
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportSelector.tsx(2027-2037)",
       "src/renderer/components/file-explorer/VirtualDirectory/components/OrganizeModals.tsx(7942-7952)"
     ],
-    "$id": 8808
+    "$id": 8808,
+    "$reviewed": {
+      "ar-EG": "cea36397",
+      "de-DE": "ceee62cf",
+      "en-US": "fece0014",
+      "es-ES": "c7fffa9d",
+      "fr-FR": "1ec0f86f",
+      "ja-JP": "9a6b7987",
+      "ko-KR": "6e2b8bfa",
+      "pt-PT": "49143366",
+      "ru-RU": "2c9db31b"
+    }
   },
   "将当前虚拟目录结构完整导出到指定物理路径": {
     "en-US": "Export the current virtual directory structure completely to the specified physical path",
@@ -797,7 +1358,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportSelector.tsx(2155-2179)"
     ],
-    "$id": 8809
+    "$id": 8809,
+    "$reviewed": {
+      "ar-EG": "ef09db40",
+      "de-DE": "84f0a5a1",
+      "en-US": "5f01826b",
+      "es-ES": "83ea8a3f",
+      "fr-FR": "fa3e690a",
+      "ja-JP": "cfaa9dd8",
+      "ko-KR": "fdc8bb00",
+      "pt-PT": "93149996",
+      "ru-RU": "cffc0d9f"
+    }
   },
   "不会影响原始文件": {
     "en-US": "Does not affect the original file",
@@ -812,7 +1384,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportSelector.tsx(2567-2579)"
     ],
-    "$id": 8810
+    "$id": 8810,
+    "$reviewed": {
+      "ar-EG": "450aa71a",
+      "de-DE": "3366da73",
+      "en-US": "af7cf608",
+      "es-ES": "e122cca4",
+      "fr-FR": "db8155ec",
+      "ja-JP": "13e62ed5",
+      "ko-KR": "cd08a597",
+      "pt-PT": "3b18cdc5",
+      "ru-RU": "a5250be7"
+    }
   },
   "不会占用物理硬盘空间": {
     "en-US": "Does not take up physical hard drive space",
@@ -827,7 +1410,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportSelector.tsx(2865-2879)"
     ],
-    "$id": 8811
+    "$id": 8811,
+    "$reviewed": {
+      "ar-EG": "83c45d89",
+      "de-DE": "6bbf3e71",
+      "en-US": "8cf882f9",
+      "es-ES": "3f5834e7",
+      "fr-FR": "53c8a40d",
+      "ja-JP": "5f335cdb",
+      "ko-KR": "f003fb0f",
+      "pt-PT": "9513ff52",
+      "ru-RU": "5d6bb7ce"
+    }
   },
   "可以当作真实文件一样使用": {
     "en-US": "Can be used as a real document",
@@ -842,7 +1436,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportSelector.tsx(3165-3181)"
     ],
-    "$id": 8813
+    "$id": 8813,
+    "$reviewed": {
+      "ar-EG": "09a04789",
+      "de-DE": "4d5a97a7",
+      "en-US": "82b32b8a",
+      "es-ES": "22cf3ec0",
+      "fr-FR": "c85046d3",
+      "ja-JP": "b77ab8b0",
+      "ko-KR": "ac3fd209",
+      "pt-PT": "e8f98fc7",
+      "ru-RU": "bf9b0995"
+    }
   },
   "如想删除原始文件，请一并删除导出": {
     "en-US": "If you want to delete the original file, please delete the export as well",
@@ -857,7 +1462,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportSelector.tsx(3462-3482)"
     ],
-    "$id": 8814
+    "$id": 8814,
+    "$reviewed": {
+      "ar-EG": "a56f167d",
+      "de-DE": "49443add",
+      "en-US": "f279fc53",
+      "es-ES": "26c3e1ca",
+      "fr-FR": "6d7ccfc2",
+      "ja-JP": "70934e41",
+      "ko-KR": "56f22c56",
+      "pt-PT": "d5eaf025",
+      "ru-RU": "638e1324"
+    }
   },
   "萤火": {
     "en-US": "Firecores",
@@ -874,7 +1490,18 @@
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportSelector.tsx(6071-6077)",
       "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryTabs.tsx(9058-9064)"
     ],
-    "$id": 8816
+    "$id": 8816,
+    "$reviewed": {
+      "ar-EG": "f2c2cfae",
+      "de-DE": "f2c2cfae",
+      "en-US": "f2c2cfae",
+      "es-ES": "f2c2cfae",
+      "fr-FR": "f2c2cfae",
+      "ja-JP": "f2c2cfae",
+      "ko-KR": "f2c2cfae",
+      "pt-PT": "f2c2cfae",
+      "ru-RU": "f2c2cfae"
+    }
   },
   "导出真实目录": {
     "en-US": "Export real directory",
@@ -890,7 +1517,18 @@
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportSelector.tsx(4964-4974)",
       "src/renderer/components/file-explorer/VirtualDirectory/components/OrganizeModals.tsx(8868-8878)"
     ],
-    "$id": 8817
+    "$id": 8817,
+    "$reviewed": {
+      "ar-EG": "c5e8e652",
+      "de-DE": "c83f9bf5",
+      "en-US": "e07a25f8",
+      "es-ES": "c6cc82ea",
+      "fr-FR": "f79e8e44",
+      "ja-JP": "62996bd6",
+      "ko-KR": "8b4c7972",
+      "pt-PT": "b4b9a4a6",
+      "ru-RU": "851346dc"
+    }
   },
   "将物理文件按照当前的虚拟目录结构进行整理": {
     "en-US": "Organize physical files according to the current virtual directory structure",
@@ -905,7 +1543,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportSelector.tsx(5092-5116)"
     ],
-    "$id": 8818
+    "$id": 8818,
+    "$reviewed": {
+      "ar-EG": "52f98184",
+      "de-DE": "b0136f99",
+      "en-US": "6eaf188c",
+      "es-ES": "5242f4aa",
+      "fr-FR": "6a5f82ac",
+      "ja-JP": "2473a2a2",
+      "ko-KR": "696a28d1",
+      "pt-PT": "f5955d9e",
+      "ru-RU": "3b4e6e25"
+    }
   },
   "原始文件位置 and 命名会发生改变": {
     "en-US": "Original file location and naming will change",
@@ -920,7 +1569,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportSelector.tsx(5500-5522)"
     ],
-    "$id": 8819
+    "$id": 8819,
+    "$reviewed": {
+      "ar-EG": "221bc3b8",
+      "de-DE": "70444283",
+      "en-US": "a26a3276",
+      "es-ES": "4b14068f",
+      "fr-FR": "87d5aff2",
+      "ja-JP": "1f57f2b1",
+      "ko-KR": "9d9ea878",
+      "pt-PT": "110cd80e",
+      "ru-RU": "18ba6303"
+    }
   },
   "正在导出虚拟目录...": {
     "en-US": "Exporting virtual directory...",
@@ -936,7 +1596,18 @@
       "src/renderer/components/file-explorer/VirtualDirectory/components/OrganizeModals.tsx(2397-2412)",
       "src/renderer/components/file-explorer/VirtualDirectory/hooks/useExportLogic.ts(2323-2338)"
     ],
-    "$id": 8820
+    "$id": 8820,
+    "$reviewed": {
+      "ar-EG": "1f028afb",
+      "de-DE": "449040db",
+      "en-US": "eed751a2",
+      "es-ES": "1b3277d3",
+      "fr-FR": "da7e7a15",
+      "ja-JP": "8a131e47",
+      "ko-KR": "0fb1455c",
+      "pt-PT": "785dec17",
+      "ru-RU": "74b1b511"
+    }
   },
   "成功导出 {count} 个文件": {
     "en-US": "Successfully exported {count} files",
@@ -952,7 +1623,18 @@
       "src/renderer/components/file-explorer/VirtualDirectory/components/OrganizeModals.tsx(3080-3100)",
       "src/renderer/components/file-explorer/VirtualDirectory/hooks/useExportLogic.ts(2516-2536)"
     ],
-    "$id": 8821
+    "$id": 8821,
+    "$reviewed": {
+      "ar-EG": "ac4502de",
+      "de-DE": "a954d1a9",
+      "en-US": "b48445f1",
+      "es-ES": "353140eb",
+      "fr-FR": "4975dc64",
+      "ja-JP": "f721d06a",
+      "ko-KR": "6be77b9e",
+      "pt-PT": "d661a842",
+      "ru-RU": "c26a034f"
+    }
   },
   "导出失败": {
     "en-US": "Export failed",
@@ -970,7 +1652,18 @@
       "src/renderer/components/file-explorer/VirtualDirectory/hooks/useExportLogic.ts(4196-4204)",
       "src/renderer/components/file-explorer/VirtualDirectory/hooks/useExportLogic.ts(5320-5328)"
     ],
-    "$id": 8822
+    "$id": 8822,
+    "$reviewed": {
+      "ar-EG": "c8319bc2",
+      "de-DE": "28957ea2",
+      "en-US": "d6c17e9b",
+      "es-ES": "fcaf5def",
+      "fr-FR": "6fea71e9",
+      "ja-JP": "d5851f23",
+      "ko-KR": "a667b2b8",
+      "pt-PT": "1329a079",
+      "ru-RU": "074e8851"
+    }
   },
   "正在导出至真实目录...": {
     "en-US": "Exporting to real directory...",
@@ -986,7 +1679,18 @@
       "src/renderer/components/file-explorer/VirtualDirectory/components/OrganizeModals.tsx(4026-4042)",
       "src/renderer/components/file-explorer/VirtualDirectory/hooks/useExportLogic.ts(3797-3813)"
     ],
-    "$id": 8823
+    "$id": 8823,
+    "$reviewed": {
+      "ar-EG": "1fe3b647",
+      "de-DE": "271193c1",
+      "en-US": "98ad23a6",
+      "es-ES": "4244b72f",
+      "fr-FR": "231ffcb4",
+      "ja-JP": "a38c3f88",
+      "ko-KR": "d7847760",
+      "pt-PT": "5653deb4",
+      "ru-RU": "477817cd"
+    }
   },
   "导出成功": {
     "en-US": "Export successful",
@@ -1002,7 +1706,18 @@
       "src/renderer/components/file-explorer/VirtualDirectory/components/OrganizeModals.tsx(4825-4833)",
       "src/renderer/components/file-explorer/VirtualDirectory/hooks/useExportLogic.ts(4672-4680)"
     ],
-    "$id": 8824
+    "$id": 8824,
+    "$reviewed": {
+      "ar-EG": "f6c59408",
+      "de-DE": "1eb5b240",
+      "en-US": "a86ee8c1",
+      "es-ES": "3eea9940",
+      "fr-FR": "0e6794af",
+      "ja-JP": "8bbb5355",
+      "ko-KR": "61f8a3a5",
+      "pt-PT": "72c36a07",
+      "ru-RU": "eea2a671"
+    }
   },
   "请先返回前一步开通虚拟目录访问权限": {
     "en-US": "Please return to the previous step to enable access to the virtual directory.",
@@ -1018,7 +1733,18 @@
       "src/renderer/components/file-explorer/VirtualDirectory/components/OrganizeModals.tsx(6097-6118)",
       "src/renderer/components/file-explorer/VirtualDirectory/components/OrganizeModals.tsx(6908-6929)"
     ],
-    "$id": 8825
+    "$id": 8825,
+    "$reviewed": {
+      "ar-EG": "8f634b2a",
+      "de-DE": "3c1878db",
+      "en-US": "5daa2828",
+      "es-ES": "74dd9a23",
+      "fr-FR": "eafed85a",
+      "ja-JP": "721a8bbd",
+      "ko-KR": "1b640674",
+      "pt-PT": "7b951866",
+      "ru-RU": "0ee5e8a8"
+    }
   },
   "后退 (Alt+Left / Backspace)": {
     "en-US": "Back (Alt+Left / Backspace)",
@@ -1033,7 +1759,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryFileList.tsx(4189-4218)"
     ],
-    "$id": 8826
+    "$id": 8826,
+    "$reviewed": {
+      "ar-EG": "3b74862a",
+      "de-DE": "ec174a72",
+      "en-US": "ee1c7d23",
+      "es-ES": "8f6df00f",
+      "fr-FR": "96f37160",
+      "ja-JP": "4506f919",
+      "ko-KR": "f2b18f43",
+      "pt-PT": "58374094",
+      "ru-RU": "ee7b42b8"
+    }
   },
   "前进 (Alt+Right)": {
     "en-US": "Forward (Alt+Right)",
@@ -1048,7 +1785,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryFileList.tsx(4678-4696)"
     ],
-    "$id": 8827
+    "$id": 8827,
+    "$reviewed": {
+      "ar-EG": "9ecd8315",
+      "de-DE": "8e1018bb",
+      "en-US": "45d9d8ef",
+      "es-ES": "906f7732",
+      "fr-FR": "5669ee9a",
+      "ja-JP": "d4306fad",
+      "ko-KR": "ed5ec2ef",
+      "pt-PT": "de77a7cb",
+      "ru-RU": "82daca7a"
+    }
   },
   "向上 (Alt+Up)": {
     "en-US": "Up (Alt+Up)",
@@ -1063,7 +1811,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryFileList.tsx(5305-5320)"
     ],
-    "$id": 8828
+    "$id": 8828,
+    "$reviewed": {
+      "ar-EG": "daeae5c9",
+      "de-DE": "d018c09c",
+      "en-US": "86b25a2a",
+      "es-ES": "5e50d82f",
+      "fr-FR": "148599c6",
+      "ja-JP": "ac832ee1",
+      "ko-KR": "3ff6c03a",
+      "pt-PT": "c0cd113b",
+      "ru-RU": "8b253c2f"
+    }
   },
   "平铺模式 (展示所有层级文件)": {
     "en-US": "Tile mode (display all hierarchical files)",
@@ -1074,11 +1833,22 @@
     "ja-JP": "タイルモード（すべての階層ファイルを表示）",
     "de-DE": "Kachelmodus (alle hierarchischen Dateien anzeigen)",
     "fr-FR": "Mode mosaïque (afficher tous les fichiers hiérarchiques)",
-    "ko-KR": "타일 ​​모드(모든 계층 파일 표시)",
+    "ko-KR": "타일 모드(모든 계층 파일 표시)",
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryFileList.tsx(6375-6394)"
     ],
-    "$id": 31777
+    "$id": 31777,
+    "$reviewed": {
+      "ar-EG": "2ae3a5db",
+      "de-DE": "63064ba6",
+      "en-US": "0a317c40",
+      "es-ES": "e8030a00",
+      "fr-FR": "62b6a6d5",
+      "ja-JP": "0fc20c5c",
+      "ko-KR": "99ef4e70",
+      "pt-PT": "4b433bb4",
+      "ru-RU": "9d34aa7c"
+    }
   },
   "平铺": {
     "en-US": "Tile",
@@ -1093,7 +1863,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryFileList.tsx(6517-6523)"
     ],
-    "$id": 31778
+    "$id": 31778,
+    "$reviewed": {
+      "ar-EG": "d18d3231",
+      "de-DE": "cae0678b",
+      "en-US": "2dd2c660",
+      "es-ES": "d59c1c44",
+      "fr-FR": "96ee01e8",
+      "ja-JP": "f21dbd97",
+      "ko-KR": "5120e844",
+      "pt-PT": "214fd2ba",
+      "ru-RU": "15128f38"
+    }
   },
   "对虚拟目录满意，可以选择导出": {
     "en-US": "When you are satisfied with the virtual directory, you can choose to export it",
@@ -1108,7 +1889,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryFileList.tsx(7046-7064)"
     ],
-    "$id": 8830
+    "$id": 8830,
+    "$reviewed": {
+      "ar-EG": "4c73fd4d",
+      "de-DE": "6502191a",
+      "en-US": "b9ed292f",
+      "es-ES": "13f53b46",
+      "fr-FR": "3ea9005c",
+      "ja-JP": "4b27fd3d",
+      "ko-KR": "b678e188",
+      "pt-PT": "b3665258",
+      "ru-RU": "5146b13a"
+    }
   },
   "导出整理": {
     "en-US": "Export organized",
@@ -1123,7 +1915,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryFileList.tsx(8038-8046)"
     ],
-    "$id": 8831
+    "$id": 8831,
+    "$reviewed": {
+      "ar-EG": "4a7342dd",
+      "de-DE": "214ef2d9",
+      "en-US": "c39f42d6",
+      "es-ES": "a0b8a52b",
+      "fr-FR": "e154c78a",
+      "ja-JP": "6e473937",
+      "ko-KR": "75e70915",
+      "pt-PT": "5e0991b3",
+      "ru-RU": "cec16a2c"
+    }
   },
   "文件目录": {
     "en-US": "File directory",
@@ -1138,7 +1941,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(5340-5348)"
     ],
-    "$id": 8756
+    "$id": 8756,
+    "$reviewed": {
+      "ar-EG": "c6800abe",
+      "de-DE": "2ef928b2",
+      "en-US": "b7992d16",
+      "es-ES": "e6420af3",
+      "fr-FR": "6bf64db5",
+      "ja-JP": "79e69e32",
+      "ko-KR": "7e3d1570",
+      "pt-PT": "61523de5",
+      "ru-RU": "95fd697f"
+    }
   },
   "分类维度": {
     "en-US": "Classification dimension",
@@ -1153,7 +1967,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(5959-5967)"
     ],
-    "$id": 8757
+    "$id": 8757,
+    "$reviewed": {
+      "ar-EG": "bae323dd",
+      "de-DE": "ce7f86f7",
+      "en-US": "9747e85d",
+      "es-ES": "223ef5da",
+      "fr-FR": "21b7477b",
+      "ja-JP": "dcc74dd3",
+      "ko-KR": "795a1f89",
+      "pt-PT": "9f476760",
+      "ru-RU": "800999a0"
+    }
   },
   "筛选模式": {
     "en-US": "Filter mode",
@@ -1168,22 +1993,44 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(6375-6383)"
     ],
-    "$id": 8758
+    "$id": 8758,
+    "$reviewed": {
+      "ar-EG": "e23252a9",
+      "de-DE": "a108e1a0",
+      "en-US": "ff1b61cd",
+      "es-ES": "9c1fbd55",
+      "fr-FR": "5bb427d8",
+      "ja-JP": "e27ae3a7",
+      "ko-KR": "3a6d6ccd",
+      "pt-PT": "9c1fbd55",
+      "ru-RU": "ddf437af"
+    }
   },
   "多选": {
-    "en-US": "Multiple choice",
-    "es-ES": "Opción múltiple",
-    "ar-EG": "الاختيار من متعدد",
-    "pt-PT": "Múltipla escolha",
+    "en-US": "Multi-select",
+    "es-ES": "Selección múltiple",
+    "ar-EG": "تحديد متعدد",
+    "pt-PT": "Seleção múltipla",
     "ru-RU": "Множественный выбор",
-    "ja-JP": "多肢選択",
-    "de-DE": "Multiple Choice",
-    "fr-FR": "Choix multiple",
-    "ko-KR": "객관식",
+    "ja-JP": "複数選択",
+    "de-DE": "Mehrfachauswahl",
+    "fr-FR": "Sélection multiple",
+    "ko-KR": "다중 선택",
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(6531-6537)"
     ],
-    "$id": 8759
+    "$id": 8759,
+    "$reviewed": {
+      "ar-EG": "71163895",
+      "de-DE": "c20d2e98",
+      "en-US": "ab522f64",
+      "es-ES": "195df9f2",
+      "fr-FR": "77e30a25",
+      "ja-JP": "e0a3262c",
+      "ko-KR": "f66e62da",
+      "pt-PT": "3e729caa",
+      "ru-RU": "552d5e4f"
+    }
   },
   "加载中...": {
     "en-US": "Loading...",
@@ -1192,13 +2039,24 @@
     "pt-PT": "A carregar...",
     "ru-RU": "Загрузка...",
     "ja-JP": "読み込み中...",
-    "de-DE": "Wird geladen...\r",
+    "de-DE": "Wird geladen...",
     "fr-FR": "Chargement en cours...",
     "ko-KR": "불러오는 중...",
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(15089-15099)"
     ],
-    "$id": 8761
+    "$id": 8761,
+    "$reviewed": {
+      "ar-EG": "95ec5bbc",
+      "de-DE": "b5ea1211",
+      "en-US": "b04ba49f",
+      "es-ES": "c3ec5fdd",
+      "fr-FR": "7b2b4440",
+      "ja-JP": "c7c610c8",
+      "ko-KR": "c21bd66d",
+      "pt-PT": "a704f335",
+      "ru-RU": "a90ed335"
+    }
   },
   "暂无维度数据": {
     "en-US": "No dimension data yet",
@@ -1213,7 +2071,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(15280-15290)"
     ],
-    "$id": 8762
+    "$id": 8762,
+    "$reviewed": {
+      "ar-EG": "d4caa1a5",
+      "de-DE": "4df2cc9b",
+      "en-US": "e4e9ce4e",
+      "es-ES": "ea530ac7",
+      "fr-FR": "a44d401d",
+      "ja-JP": "bf02fa72",
+      "ko-KR": "b69fb924",
+      "pt-PT": "d299ce9a",
+      "ru-RU": "7650cc07"
+    }
   },
   "{count} 个子目录": {
     "en-US": "{count} subdirectory",
@@ -1228,7 +2097,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(16451-16467)"
     ],
-    "$id": 8763
+    "$id": 8763,
+    "$reviewed": {
+      "ar-EG": "ab75f435",
+      "de-DE": "74e4a174",
+      "en-US": "fabfe94b",
+      "es-ES": "5dc0d7b3",
+      "fr-FR": "af3f659c",
+      "ja-JP": "c3b79707",
+      "ko-KR": "0fb1902a",
+      "pt-PT": "fd0c4453",
+      "ru-RU": "028c8b15"
+    }
   },
   "{count} 个维度组": {
     "en-US": "{count} dimension groups",
@@ -1243,7 +2123,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectorySidebar.tsx(16513-16529)"
     ],
-    "$id": 8764
+    "$id": 8764,
+    "$reviewed": {
+      "ar-EG": "539ef888",
+      "de-DE": "bab90664",
+      "en-US": "c8f63cfb",
+      "es-ES": "2f24a65f",
+      "fr-FR": "927f1598",
+      "ja-JP": "71537652",
+      "ko-KR": "17e82194",
+      "pt-PT": "d94881fe",
+      "ru-RU": "e6608b2c"
+    }
   },
   "展开侧边栏": {
     "en-US": "Expand sidebar",
@@ -1258,7 +2149,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryTabs.tsx(1712-1721)"
     ],
-    "$id": 8832
+    "$id": 8832,
+    "$reviewed": {
+      "ar-EG": "81c573bd",
+      "de-DE": "27ed863f",
+      "en-US": "f462e889",
+      "es-ES": "d443ef8f",
+      "fr-FR": "0240e5a6",
+      "ja-JP": "91323fe9",
+      "ko-KR": "dcc07ac8",
+      "pt-PT": "d443ef8f",
+      "ru-RU": "c1d8a881"
+    }
   },
   "收起侧边栏": {
     "en-US": "Collapse sidebar",
@@ -1273,7 +2175,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryTabs.tsx(1725-1734)"
     ],
-    "$id": 8833
+    "$id": 8833,
+    "$reviewed": {
+      "ar-EG": "5d8929b5",
+      "de-DE": "25f7f117",
+      "en-US": "9e687628",
+      "es-ES": "4f506a37",
+      "fr-FR": "c6515151",
+      "ja-JP": "0b845075",
+      "ko-KR": "32e4e338",
+      "pt-PT": "43ae0b56",
+      "ru-RU": "4b699514"
+    }
   },
   "已超出虚拟目录插槽限制": {
     "en-US": "Virtual directory slot limit exceeded",
@@ -1288,7 +2201,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryTabs.tsx(3789-3804)"
     ],
-    "$id": 8834
+    "$id": 8834,
+    "$reviewed": {
+      "ar-EG": "fcb764cc",
+      "de-DE": "ad77486e",
+      "en-US": "b3143e46",
+      "es-ES": "d85d4079",
+      "fr-FR": "df0880cb",
+      "ja-JP": "f3b0bb6e",
+      "ko-KR": "267cb539",
+      "pt-PT": "8365424f",
+      "ru-RU": "7e626b5e"
+    }
   },
   "继续整理": {
     "en-US": "Continue to organize",
@@ -1303,7 +2227,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryTabs.tsx(7027-7035)"
     ],
-    "$id": 8835
+    "$id": 8835,
+    "$reviewed": {
+      "ar-EG": "05cdaff2",
+      "de-DE": "43822110",
+      "en-US": "d2f859bf",
+      "es-ES": "9a913e0e",
+      "fr-FR": "96f80545",
+      "ja-JP": "b7511fcc",
+      "ko-KR": "75c37cc2",
+      "pt-PT": "916a9743",
+      "ru-RU": "fffceb89"
+    }
   },
   "增量整理": {
     "en-US": "Incremental finishing",
@@ -1318,13 +2253,24 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryTabs.tsx(7590-7598)"
     ],
-    "$id": 8836
+    "$id": 8836,
+    "$reviewed": {
+      "ar-EG": "2e5cd5b1",
+      "de-DE": "f8fca4cd",
+      "en-US": "afe6f32f",
+      "es-ES": "14d20f51",
+      "fr-FR": "6c9a1b4d",
+      "ja-JP": "9d6ff8c3",
+      "ko-KR": "4f8dce7f",
+      "pt-PT": "4f17d6a6",
+      "ru-RU": "47f90235"
+    }
   },
   "重命名": {
     "en-US": "Rename",
     "es-ES": "Renombrar",
     "ar-EG": "إعادة تسمية",
-    "pt-PT": "Renomear\r",
+    "pt-PT": "Renomear",
     "ru-RU": "Переименовать",
     "ja-JP": "名前の変更",
     "de-DE": "Umbenennen",
@@ -1333,7 +2279,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryTabs.tsx(8089-8096)"
     ],
-    "$id": 8837
+    "$id": 8837,
+    "$reviewed": {
+      "ar-EG": "3ebb1d95",
+      "de-DE": "a0aa20d8",
+      "en-US": "d3f4cb89",
+      "es-ES": "c963c0d9",
+      "fr-FR": "8e8a86e8",
+      "ja-JP": "1e1eee62",
+      "ko-KR": "73e5a894",
+      "pt-PT": "5f9fc71a",
+      "ru-RU": "715e8f0c"
+    }
   },
   "重新生成": {
     "en-US": "Regenerate",
@@ -1348,7 +2305,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryTabs.tsx(8754-8762)"
     ],
-    "$id": 8838
+    "$id": 8838,
+    "$reviewed": {
+      "ar-EG": "c0dfca23",
+      "de-DE": "23c28ab6",
+      "en-US": "b04c991e",
+      "es-ES": "7ffc9f6f",
+      "fr-FR": "af5d1d73",
+      "ja-JP": "ad770106",
+      "ko-KR": "eeb0f70a",
+      "pt-PT": "7ffc9f6f",
+      "ru-RU": "4c0057aa"
+    }
   },
   "正在通过拷贝模式重试...": {
     "en-US": "Retrying via copy mode...",
@@ -1363,7 +2331,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/hooks/useExportLogic.ts(1506-1523)"
     ],
-    "$id": 8839
+    "$id": 8839,
+    "$reviewed": {
+      "ar-EG": "d0fc6c7b",
+      "de-DE": "a512d5d4",
+      "en-US": "7a489f0e",
+      "es-ES": "2e9e1539",
+      "fr-FR": "cd10f570",
+      "ja-JP": "d97c1bf1",
+      "ko-KR": "c3628f20",
+      "pt-PT": "b8615ba2",
+      "ru-RU": "ade4cb09"
+    }
   },
   "所有失败文件已通过拷贝模式成功导出": {
     "en-US": "All failed files have been successfully exported via copy mode",
@@ -1378,7 +2357,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/hooks/useExportLogic.ts(1770-1791)"
     ],
-    "$id": 8841
+    "$id": 8841,
+    "$reviewed": {
+      "ar-EG": "e537f959",
+      "de-DE": "04fdc61b",
+      "en-US": "5b40d597",
+      "es-ES": "260fcabd",
+      "fr-FR": "f1b744ac",
+      "ja-JP": "0543d7f8",
+      "ko-KR": "2c88bd8a",
+      "pt-PT": "f190ed74",
+      "ru-RU": "4cd48480"
+    }
   },
   "拷贝模式重试完成，仍有 {count} 个文件失败": {
     "en-US": "Copy mode retry completed, {count} files still failed",
@@ -1393,7 +2383,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/hooks/useExportLogic.ts(1848-1877)"
     ],
-    "$id": 8844
+    "$id": 8844,
+    "$reviewed": {
+      "ar-EG": "fe39963c",
+      "de-DE": "f029f333",
+      "en-US": "0ee2e942",
+      "es-ES": "7e9709c2",
+      "fr-FR": "d9799c25",
+      "ja-JP": "b2b97e2d",
+      "ko-KR": "ac27b401",
+      "pt-PT": "24977bd7",
+      "ru-RU": "ed7b9282"
+    }
   },
   "重试失败": {
     "en-US": "Retry failed",
@@ -1408,7 +2409,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/hooks/useExportLogic.ts(2049-2057)"
     ],
-    "$id": 8845
+    "$id": 8845,
+    "$reviewed": {
+      "ar-EG": "0686ba14",
+      "de-DE": "b54b84c3",
+      "en-US": "7b6ca4df",
+      "es-ES": "6458118a",
+      "fr-FR": "2b3628c8",
+      "ja-JP": "52eb049a",
+      "ko-KR": "be503214",
+      "pt-PT": "6659e43c",
+      "ru-RU": "e91ff29e"
+    }
   },
   "请先开通虚拟目录访问权限": {
     "en-US": "Please enable virtual directory access permission first",
@@ -1424,7 +2436,18 @@
       "src/renderer/components/file-explorer/VirtualDirectory/hooks/useExportLogic.ts(2215-2231)",
       "src/renderer/components/file-explorer/VirtualDirectory/hooks/useExportLogic.ts(3692-3708)"
     ],
-    "$id": 8846
+    "$id": 8846,
+    "$reviewed": {
+      "ar-EG": "68351531",
+      "de-DE": "5d92bc7e",
+      "en-US": "8e31c51e",
+      "es-ES": "bdcfa83c",
+      "fr-FR": "3b671928",
+      "ja-JP": "13c8b7e5",
+      "ko-KR": "93602bd1",
+      "pt-PT": "05072ce2",
+      "ru-RU": "137ec34d"
+    }
   },
   "部分文件导出失败": {
     "en-US": "Some files failed to export",
@@ -1439,7 +2462,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/hooks/useExportLogic.ts(3468-3480)"
     ],
-    "$id": 8847
+    "$id": 8847,
+    "$reviewed": {
+      "ar-EG": "942b544d",
+      "de-DE": "b0dd37e4",
+      "en-US": "11621c75",
+      "es-ES": "59fe7362",
+      "fr-FR": "ec1b73e9",
+      "ja-JP": "230e6082",
+      "ko-KR": "236e1b3d",
+      "pt-PT": "52653840",
+      "ru-RU": "303e04f8"
+    }
   },
   "名称不能为空": {
     "en-US": "Name cannot be empty",
@@ -1454,7 +2488,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(14304-14314)"
     ],
-    "$id": 8848
+    "$id": 8848,
+    "$reviewed": {
+      "ar-EG": "4da32749",
+      "de-DE": "4ee28c8f",
+      "en-US": "6b41f8df",
+      "es-ES": "d9e21b22",
+      "fr-FR": "230525c6",
+      "ja-JP": "352127f4",
+      "ko-KR": "c03c7ed3",
+      "pt-PT": "42a206d3",
+      "ru-RU": "32ac1709"
+    }
   },
   "名称包含非法字符": {
     "en-US": "Name contains illegal characters",
@@ -1469,7 +2514,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(14439-14451)"
     ],
-    "$id": 8849
+    "$id": 8849,
+    "$reviewed": {
+      "ar-EG": "8fb1da61",
+      "de-DE": "699629ad",
+      "en-US": "bf739abc",
+      "es-ES": "f27ff4a4",
+      "fr-FR": "210c2ccf",
+      "ja-JP": "7dc3a4ff",
+      "ko-KR": "1721b7ce",
+      "pt-PT": "5da41fa5",
+      "ru-RU": "b737b6d4"
+    }
   },
   "重命名成功": {
     "en-US": "Rename successful",
@@ -1484,7 +2540,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(14751-14760)"
     ],
-    "$id": 8850
+    "$id": 8850,
+    "$reviewed": {
+      "ar-EG": "edeba696",
+      "de-DE": "aa47c3d4",
+      "en-US": "60f7f7bf",
+      "es-ES": "a3df6c75",
+      "fr-FR": "a63bac47",
+      "ja-JP": "5cf778f7",
+      "ko-KR": "3d09b676",
+      "pt-PT": "9741ec51",
+      "ru-RU": "a733e3b8"
+    }
   },
   "重命名失败": {
     "en-US": "Rename failed",
@@ -1499,7 +2566,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(14847-14856)"
     ],
-    "$id": 8851
+    "$id": 8851,
+    "$reviewed": {
+      "ar-EG": "390485c9",
+      "de-DE": "7550d3c3",
+      "en-US": "85aa47dd",
+      "es-ES": "88d71fb1",
+      "fr-FR": "73abf83b",
+      "ja-JP": "1407cbcc",
+      "ko-KR": "ff64284d",
+      "pt-PT": "9aecf729",
+      "ru-RU": "ca31a258"
+    }
   },
   "删除成功": {
     "en-US": "Successfully deleted",
@@ -1514,7 +2592,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(15102-15110)"
     ],
-    "$id": 8852
+    "$id": 8852,
+    "$reviewed": {
+      "ar-EG": "ef955ce9",
+      "de-DE": "c2d24cc7",
+      "en-US": "38206b3c",
+      "es-ES": "263b55d1",
+      "fr-FR": "39243849",
+      "ja-JP": "0cdf6f0e",
+      "ko-KR": "c17d2272",
+      "pt-PT": "dfb16266",
+      "ru-RU": "ed45373c"
+    }
   },
   "删除失败": {
     "en-US": "Delete failed",
@@ -1529,7 +2618,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(15360-15368)"
     ],
-    "$id": 8853
+    "$id": 8853,
+    "$reviewed": {
+      "ar-EG": "2787af5c",
+      "de-DE": "fa16e6f0",
+      "en-US": "64513b47",
+      "es-ES": "7e52c8e2",
+      "fr-FR": "bfcbda57",
+      "ja-JP": "562d10d0",
+      "ko-KR": "3f74e19a",
+      "pt-PT": "42bad702",
+      "ru-RU": "af789505"
+    }
   },
   "正在跳转到整理页面...": {
     "en-US": "Redirecting to organization page...",
@@ -1544,7 +2644,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(15518-15534)"
     ],
-    "$id": 8854
+    "$id": 8854,
+    "$reviewed": {
+      "ar-EG": "457e8a3f",
+      "de-DE": "ce972231",
+      "en-US": "b798866c",
+      "es-ES": "d872d9de",
+      "fr-FR": "c2b57466",
+      "ja-JP": "ce8ed680",
+      "ko-KR": "385bab16",
+      "pt-PT": "8bf3b67b",
+      "ru-RU": "44792eb8"
+    }
   },
   "全部文件": {
     "en-US": "All files",
@@ -1559,7 +2670,18 @@
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualNavigation.ts(1665-1673)"
     ],
-    "$id": 8855
+    "$id": 8855,
+    "$reviewed": {
+      "ar-EG": "6c44ff4c",
+      "de-DE": "79fa992f",
+      "en-US": "f7857dcc",
+      "es-ES": "80c078ba",
+      "fr-FR": "656a3db5",
+      "ja-JP": "1df21c7a",
+      "ko-KR": "11c57e37",
+      "pt-PT": "b4f1bf84",
+      "ru-RU": "03940f35"
+    }
   },
   "新虚拟目录": {
     "en-US": "New virtual directory",
@@ -1575,6 +2697,17 @@
       "src/renderer/components/file-explorer/VirtualDirectory/utils/vdir-naming-utils.ts(289-298)",
       "src/renderer/components/file-explorer/VirtualDirectory/utils/vdir-naming-utils.ts(688-697)"
     ],
-    "$id": 8856
+    "$id": 8856,
+    "$reviewed": {
+      "ar-EG": "454a1a5b",
+      "de-DE": "b8aede71",
+      "en-US": "44d8f6d0",
+      "es-ES": "33c7e5c9",
+      "fr-FR": "a3e7221f",
+      "ja-JP": "91915fcd",
+      "ko-KR": "f8734683",
+      "pt-PT": "c8483b27",
+      "ru-RU": "36d3f626"
+    }
   }
 }
