@@ -5,28 +5,26 @@
   "models": [
     {
       "id": "Vortecks/LFM3-1.7B-Heretic-Abliterated-GGUF:Q4_K_M",
-      "name": "LFM3 1.7B（Limitar•Ligero）",
+      "name": "LFM3 1.7B（Sin restricciones•Ligero）",
       "company": "Vortecks",
       "parameterSize": "1.7B",
       "intelligenceLevel": 2,
       "modelSize": "1.02GB",
       "totalSize": "1.02GB",
       "recommended": true,
-      "description": "No hay suficiente memoria de video, y si desea clasificar los archivos correctamente, debe elegirme para restringir la versión (Abliterada).",
+      "description": "Si tienes poca VRAM y aun así quieres clasificar archivos con precisión, elige esta versión sin restricciones (Abliterated).",
       "source": "huggingface",
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
       "tags": [
-        "Limitar",
-        "Fuga de la prisión",
+        "Sin restricciones",
+        "Sin censura",
         "NSFW",
         "Solo texto",
         "Ligero",
@@ -39,7 +37,7 @@
     },
     {
       "id": "alexwkleung/LFM3-1.7B-Ablated-GGUF:Q4_K_M",
-      "name": "LFM3 1.7B（Fuga de la prisión•Ligero）",
+      "name": "LFM3 1.7B（Sin censura•Ligero）",
       "company": "alexwkleung",
       "parameterSize": "1.7B",
       "intelligenceLevel": 2,
@@ -51,16 +49,14 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
       "tags": [
-        "Limitar",
-        "Fuga de la prisión",
+        "Sin restricciones",
+        "Sin censura",
         "NSFW",
         "Solo texto",
         "Ligero",
@@ -85,19 +81,12 @@
       "quantization": "Q4_1",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
-      "tags": [
-        "Ligero",
-        "Soporta operación de CPU",
-        "Ultra rápido",
-        "Solo texto"
-      ],
+      "tags": ["Ligero", "Soporta operación de CPU", "Ultra rápido", "Solo texto"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -117,19 +106,12 @@
       "quantization": "Q4_1",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
-      "tags": [
-        "Ligero",
-        "Soporta operación de CPU",
-        "Ultra rápido",
-        "Solo texto"
-      ],
+      "tags": ["Ligero", "Soporta operación de CPU", "Ultra rápido", "Solo texto"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -151,20 +133,12 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "very_fast",
         "quality": "high"
       },
-      "tags": [
-        "Ligero",
-        "Multimodal",
-        "Fuga de la prisión",
-        "Rendimiento de alto costo"
-      ],
+      "tags": ["Ligero", "Multimodal", "Sin censura", "Rendimiento de alto costo"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -183,19 +157,12 @@
       "quantization": "Q4_K_XL",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
-      "tags": [
-        "Ligero",
-        "Soporta operación de CPU",
-        "Ultra rápido",
-        "Solo texto"
-      ],
+      "tags": ["Ligero", "Soporta operación de CPU", "Ultra rápido", "Solo texto"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -214,20 +181,12 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "very_fast",
         "quality": "high"
       },
-      "tags": [
-        "Ligero",
-        "Soporta operación de CPU",
-        "Solo texto",
-        "El chino es mejor",
-        "DSpark"
-      ],
+      "tags": ["Ligero", "Soporta operación de CPU", "Solo texto", "El chino es mejor", "DSpark"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -235,31 +194,23 @@
     },
     {
       "id": "Abiray/MiniCPM5-2B-heretic-abliterated-GGUF:Q4_K_M",
-      "name": "MiniCPM5 2B（Alta calidad•Fuga de la prisión）",
+      "name": "MiniCPM5 2B（Alta calidad•Sin censura）",
       "company": "Abiray",
       "parameterSize": "2B",
       "intelligenceLevel": 3,
       "totalSize": "1.45GB",
       "recommended": true,
-      "description": "No hay suficiente memoria de video, y si desea clasificar los archivos correctamente, debe elegirme para restringir la versión (Abliterada).",
+      "description": "Si tienes poca VRAM y aun así quieres clasificar archivos con precisión, elige esta versión sin restricciones (Abliterated).",
       "source": "huggingface",
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "very_fast",
         "quality": "high"
       },
-      "tags": [
-        "Limitar",
-        "Fuga de la prisión",
-        "NSFW",
-        "Solo texto",
-        "El chino es mejor"
-      ],
+      "tags": ["Sin restricciones", "Sin censura", "NSFW", "Solo texto", "El chino es mejor"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -267,27 +218,25 @@
     },
     {
       "id": "mradermacher/MiniCPM5-1B-Uncensored-GGUF:Q4_K_M",
-      "name": "MiniCPM5 1B（Mejor•Fuga de la prisión）",
+      "name": "MiniCPM5 1B（Mejor•Sin censura）",
       "company": "mradermacher",
       "parameterSize": "1B",
       "intelligenceLevel": 2,
       "totalSize": "656MB",
       "recommended": true,
-      "description": "MiniCPM5 1B se utiliza para revisar la versión con jailbreak. Es muy pequeño y sólo admite análisis de texto.",
+      "description": "Versión sin censura de MiniCPM5 1B: tamaño ultracompacto, solo análisis de texto.",
       "source": "huggingface",
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
       "tags": [
-        "Limitar",
-        "Fuga de la prisión",
+        "Sin restricciones",
+        "Sin censura",
         "NSFW",
         "Solo texto",
         "Ligero",
@@ -301,7 +250,7 @@
     },
     {
       "id": "zensignGG/MiniCPM5-1B-Claude-Opus-Fable5-V2-Thinking-heretic-GGUF:Q4KM",
-      "name": "MiniCPM5 1B（Mejor•Fuga de la prisión）",
+      "name": "MiniCPM5 1B（Mejor•Sin censura）",
       "company": "zensignGG",
       "parameterSize": "1B",
       "intelligenceLevel": 2,
@@ -312,16 +261,14 @@
       "quantization": "Q4KM",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
       "tags": [
-        "Limitar",
-        "Fuga de la prisión",
+        "Sin restricciones",
+        "Sin censura",
         "NSFW",
         "Solo texto",
         "Ligero",
@@ -348,21 +295,12 @@
       "quantization": "Q4_K_S",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": [
-        "Multimodal",
-        "Rápido",
-        "Audio",
-        "El ingles es mejor"
-      ],
+      "tags": ["Multimodal", "rápido", "Audio", "El ingles es mejor"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 3072
@@ -375,28 +313,25 @@
       "modelSize": "694MB",
       "mmprojSize": "858MB",
       "dsparkSize": "418MB",
-      "name": "MiniCPM-V 4.7 1B（Cañón de acero pequeño que lee imágenes•Fuga de la prisión）",
+      "name": "MiniCPM-V 4.7 1B（Potencia visual compacta•Sin censura）",
       "company": "dealignai",
       "parameterSize": "1B",
       "intelligenceLevel": 2,
       "totalSize": "1.52GB",
       "recommended": true,
-      "description": "Versión de revisión y reconocimiento de mapas multimodales MiniCPM-V 4.7 1B, admite análisis de texto e imágenes, y puede descargar el borrador del modelo DSpark para acelerar el razonamiento.",
+      "description": "MiniCPM-V 4.7 1B versión multimodal de visión sin censura: admite análisis de texto e imágenes y puede usar el modelo borrador DSpark para acelerar la inferencia.",
       "source": "huggingface",
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 262144,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
       "tags": [
-        "Limitar",
-        "Fuga de la prisión",
+        "Sin restricciones",
+        "Sin censura",
         "NSFW",
         "Multimodal",
         "Reconocimiento óptico de caracteres",
@@ -415,28 +350,25 @@
       "modelSize": "694MB",
       "mmprojSize": "858MB",
       "dsparkSize": "418MB",
-      "name": "MiniCPM-V 4.7 1B（Cañón de acero pequeño que lee imágenes•Fuga de la prisión）",
+      "name": "MiniCPM-V 4.7 1B（Potencia visual compacta•Sin censura）",
       "company": "dealignai",
       "parameterSize": "1B",
       "intelligenceLevel": 2,
       "totalSize": "1.52GB",
       "recommended": true,
-      "description": "Versión de revisión y reconocimiento de mapas multimodales MiniCPM-V 4.7 1B, admite análisis de texto e imágenes, y puede descargar el borrador del modelo DSpark para acelerar el razonamiento.",
+      "description": "MiniCPM-V 4.7 1B versión multimodal de visión sin censura: admite análisis de texto e imágenes y puede usar el modelo borrador DSpark para acelerar la inferencia.",
       "source": "modelscope",
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 262144,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
       "tags": [
-        "Limitar",
-        "Fuga de la prisión",
+        "Sin restricciones",
+        "Sin censura",
         "NSFW",
         "Multimodal",
         "Reconocimiento óptico de caracteres",
@@ -464,21 +396,12 @@
       "quantization": "UD-Q4_K_XL",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": [
-        "Multimodal",
-        "Rápido",
-        "Audio",
-        "El ingles es mejor"
-      ],
+      "tags": ["Multimodal", "rápido", "Audio", "El ingles es mejor"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 3072
@@ -486,7 +409,7 @@
     },
     {
       "id": "mudler/gemma-4-26B-A4B-it-heretic-APEX-GGUF",
-      "name": "Gemma 4 26B-it（Todopoderoso）",
+      "name": "Gemma 4 26B-it（Todoterreno）",
       "company": "Mudler",
       "parameterSize": "26B",
       "intelligenceLevel": 4,
@@ -500,21 +423,12 @@
       "quantization": "I-Mini",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "Fuga de la prisión",
-        "NSFW",
-        "Fuga de la prisión",
-        "El ingles es mejor"
-      ],
+      "tags": ["Sin censura", "NSFW", "Sin censura", "El ingles es mejor"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 3072
@@ -522,7 +436,7 @@
     },
     {
       "id": "unsloth/gemma-4-E2B-it-qat-GGUF:UD-Q4_K_XL",
-      "name": "Gemma 4 E2B-it QAT（Todopoderoso - fuerza principal）",
+      "name": "Gemma 4 E2B-it QAT（Todoterreno principal）",
       "company": "unsloth",
       "parameterSize": "2B",
       "intelligenceLevel": 2,
@@ -536,11 +450,7 @@
       "quantization": "UD-Q4_K_XL",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
@@ -577,11 +487,7 @@
       "quantization": "UD-Q4_K_XL",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
@@ -601,7 +507,7 @@
     },
     {
       "id": "OS-Software/Ternary-Bonsai-2-27B-Uncensored-Heretic-GGUF:PQ2_0",
-      "name": "Bonsai 2 ternary 27B（2 bits•Fuga de la prisión）",
+      "name": "Bonsai 2 ternary 27B（2 bits•Sin censura）",
       "company": "OS-Software",
       "parameterSize": "27B",
       "intelligenceLevel": 3,
@@ -615,18 +521,15 @@
       "quantization": "PQ2_0",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "medium"
       },
       "tags": [
         "2 bits",
-        "Fuga de la prisión",
-        "Fuga de la prisión",
+        "Sin censura",
+        "Sin censura",
         "NSFW",
         "Multimodal",
         "Memoria de vídeo baja"
@@ -638,7 +541,7 @@
     },
     {
       "id": "OS-Software/Ternary-Bonsai-2-27B-Uncensored-Heretic-GGUF:PTQ1_0",
-      "name": "Bonsai 2 ternary 27B（Súper compresión•Fuga de la prisión）",
+      "name": "Bonsai 2 ternary 27B（Súper compresión•Sin censura）",
       "company": "OS-Software",
       "parameterSize": "27B",
       "intelligenceLevel": 3,
@@ -652,18 +555,15 @@
       "quantization": "PTQ1_0",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "medium"
       },
       "tags": [
         "1 bit",
-        "Fuga de la prisión",
-        "Fuga de la prisión",
+        "Sin censura",
+        "Sin censura",
         "NSFW",
         "Multimodal",
         "Memoria de vídeo baja"
@@ -689,19 +589,12 @@
       "quantization": "PQ2_0",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "medium"
       },
-      "tags": [
-        "2 bits",
-        "Multimodal",
-        "Memoria de vídeo baja"
-      ],
+      "tags": ["2 bits", "Multimodal", "Memoria de vídeo baja"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -723,19 +616,12 @@
       "quantization": "PTQ1_0",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "medium"
       },
-      "tags": [
-        "1 bit",
-        "Multimodal",
-        "Memoria de vídeo baja"
-      ],
+      "tags": ["1 bit", "Multimodal", "Memoria de vídeo baja"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -757,20 +643,12 @@
       "quantization": "UD-Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "slow",
         "quality": "very_high"
       },
-      "tags": [
-        "Multimodal",
-        "Grandes parámetros",
-        "Alta precisión",
-        "Más fuerte"
-      ],
+      "tags": ["Multimodal", "Grandes parámetros", "Alta precisión", "Más fuerte"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -778,7 +656,7 @@
     },
     {
       "id": "HauhauCS/Qwen3.8-27B-Uncensored-HauhauCS-Aggressive-MTP-GGUF:Q4_K_P",
-      "name": "Qwen 3.8 27B（Fuga de la prisión）",
+      "name": "Qwen 3.8 27B（Sin censura）",
       "company": "HauhauCS",
       "parameterSize": "27B",
       "intelligenceLevel": 4,
@@ -792,22 +670,12 @@
       "quantization": "Q4_K_P",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "slow",
         "quality": "very_high"
       },
-      "tags": [
-        "Fuga de la prisión",
-        "Fuga de la prisión",
-        "NSFW",
-        "Multimodal",
-        "Grandes parámetros",
-        "MTP"
-      ],
+      "tags": ["Sin censura", "Sin censura", "NSFW", "Multimodal", "Grandes parámetros", "MTP"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -824,24 +692,17 @@
       "mmprojSize": "879MB",
       "totalSize": "6.24GB",
       "recommended": true,
-      "description": "Ornith 1.5 modelo multimodal, admite análisis de texto e imagen。",
+      "description": "Modelo multimodal Ornith 1.5, admite análisis de texto e imágenes.",
       "source": "huggingface",
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "Multimodal",
-        "Reconocimiento de imágenes。",
-        "El ingles es mejor"
-      ],
+      "tags": ["Multimodal", "Reconocimiento de imágenes", "El ingles es mejor"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -858,24 +719,17 @@
       "mmprojSize": "879MB",
       "totalSize": "6.24GB",
       "recommended": true,
-      "description": "Ornith 1.5 modelo multimodal, admite análisis de texto e imagen。",
+      "description": "Modelo multimodal Ornith 1.5, admite análisis de texto e imágenes.",
       "source": "modelscope",
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "Multimodal",
-        "Reconocimiento de imágenes。",
-        "El ingles es mejor"
-      ],
+      "tags": ["Multimodal", "Reconocimiento de imágenes", "El ingles es mejor"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -895,19 +749,12 @@
       "isEmbedding": true,
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "Incrustaciones",
-        "Alta precisión",
-        "Incrustación de texto",
-        "4096 dimensiones"
-      ],
+      "tags": ["Incrustaciones", "Alta precisión", "Incrustación de texto", "4096 dimensiones"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 512
@@ -927,19 +774,12 @@
       "isEmbedding": true,
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "Incrustaciones",
-        "Alta precisión",
-        "Incrustación de texto",
-        "4096 dimensiones"
-      ],
+      "tags": ["Incrustaciones", "Alta precisión", "Incrustación de texto", "4096 dimensiones"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 512

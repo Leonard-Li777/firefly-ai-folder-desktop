@@ -5,28 +5,26 @@
   "models": [
     {
       "id": "Vortecks/LFM3-1.7B-Heretic-Abliterated-GGUF:Q4_K_M",
-      "name": "LFM3 1.7B（Limiter•Léger）",
+      "name": "LFM3 1.7B（Sans restriction•Léger）",
       "company": "Vortecks",
       "parameterSize": "1.7B",
       "intelligenceLevel": 2,
       "modelSize": "1.02GB",
       "totalSize": "1.02GB",
       "recommended": true,
-      "description": "La mémoire vidéo est insuffisante, et si vous souhaitez classer correctement les fichiers, vous devez me choisir pour restreindre la version (Ablitérée).",
+      "description": "Peu de VRAM mais besoin d’une classification précise ? Choisissez cette version sans restriction (Abliterated).",
       "source": "huggingface",
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
       "tags": [
-        "Limiter",
-        "Évasion de prison",
+        "Sans restriction",
+        "Non censuré",
         "NSFW",
         "Texte uniquement",
         "Léger",
@@ -39,7 +37,7 @@
     },
     {
       "id": "alexwkleung/LFM3-1.7B-Ablated-GGUF:Q4_K_M",
-      "name": "LFM3 1.7B（Évasion de prison•Léger）",
+      "name": "LFM3 1.7B（Non censuré•Léger）",
       "company": "alexwkleung",
       "parameterSize": "1.7B",
       "intelligenceLevel": 2,
@@ -51,16 +49,14 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
       "tags": [
-        "Limiter",
-        "Évasion de prison",
+        "Sans restriction",
+        "Non censuré",
         "NSFW",
         "Texte uniquement",
         "Léger",
@@ -85,9 +81,7 @@
       "quantization": "Q4_1",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
@@ -117,9 +111,7 @@
       "quantization": "Q4_1",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
@@ -151,20 +143,12 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "very_fast",
         "quality": "high"
       },
-      "tags": [
-        "Léger",
-        "Multimodal",
-        "Évasion de prison",
-        "Performances à coût élevé"
-      ],
+      "tags": ["Léger", "Multimodal", "Non censuré", "Performances à coût élevé"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -183,9 +167,7 @@
       "quantization": "Q4_K_XL",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
@@ -214,9 +196,7 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "very_fast",
         "quality": "high"
@@ -235,27 +215,25 @@
     },
     {
       "id": "Abiray/MiniCPM5-2B-heretic-abliterated-GGUF:Q4_K_M",
-      "name": "MiniCPM5 2B（Haute qualité•Évasion de prison）",
+      "name": "MiniCPM5 2B（Haute qualité•Non censuré）",
       "company": "Abiray",
       "parameterSize": "2B",
       "intelligenceLevel": 3,
       "totalSize": "1.45GB",
       "recommended": true,
-      "description": "La mémoire vidéo est insuffisante, et si vous souhaitez classer correctement les fichiers, vous devez me choisir pour restreindre la version (Ablitérée).",
+      "description": "Peu de VRAM mais besoin d’une classification précise ? Choisissez cette version sans restriction (Abliterated).",
       "source": "huggingface",
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "very_fast",
         "quality": "high"
       },
       "tags": [
-        "Limiter",
-        "Évasion de prison",
+        "Sans restriction",
+        "Non censuré",
         "NSFW",
         "Texte uniquement",
         "Le chinois est meilleur"
@@ -267,27 +245,25 @@
     },
     {
       "id": "mradermacher/MiniCPM5-1B-Uncensored-GGUF:Q4_K_M",
-      "name": "MiniCPM5 1B（Mieux•Évasion de prison）",
+      "name": "MiniCPM5 1B（Mieux•Non censuré）",
       "company": "mradermacher",
       "parameterSize": "1B",
       "intelligenceLevel": 2,
       "totalSize": "656MB",
       "recommended": true,
-      "description": "MiniCPM5 1B est utilisé pour revoir la version jailbreakée. Il est très petit et ne prend en charge que l'analyse de texte.",
+      "description": "Version non censurée de MiniCPM5 1B : taille ultra-compacte, analyse de texte uniquement.",
       "source": "huggingface",
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
       "tags": [
-        "Limiter",
-        "Évasion de prison",
+        "Sans restriction",
+        "Non censuré",
         "NSFW",
         "Texte uniquement",
         "Léger",
@@ -301,7 +277,7 @@
     },
     {
       "id": "zensignGG/MiniCPM5-1B-Claude-Opus-Fable5-V2-Thinking-heretic-GGUF:Q4KM",
-      "name": "MiniCPM5 1B（Mieux•Évasion de prison）",
+      "name": "MiniCPM5 1B（Mieux•Non censuré）",
       "company": "zensignGG",
       "parameterSize": "1B",
       "intelligenceLevel": 2,
@@ -312,16 +288,14 @@
       "quantization": "Q4KM",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
       "tags": [
-        "Limiter",
-        "Évasion de prison",
+        "Sans restriction",
+        "Non censuré",
         "NSFW",
         "Texte uniquement",
         "Léger",
@@ -348,21 +322,12 @@
       "quantization": "Q4_K_S",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": [
-        "Multimodal",
-        "Rapide",
-        "Audio",
-        "L'anglais est meilleur"
-      ],
+      "tags": ["Multimodal", "jeûner", "Audio", "L'anglais est meilleur"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 3072
@@ -375,28 +340,25 @@
       "modelSize": "694MB",
       "mmprojSize": "858MB",
       "dsparkSize": "418MB",
-      "name": "MiniCPM-V 4.7 1B（Petit canon en acier à lecture d'images•Évasion de prison）",
+      "name": "MiniCPM-V 4.7 1B（Champion compact de la vision•Non censuré）",
       "company": "dealignai",
       "parameterSize": "1B",
       "intelligenceLevel": 2,
       "totalSize": "1.52GB",
       "recommended": true,
-      "description": "Version de reconnaissance et de révision de carte multimodale MiniCPM-V 4.7 1B, prend en charge l'analyse de texte et d'image et peut télécharger le modèle de brouillon DSpark pour accélérer le raisonnement.",
+      "description": "Version multimodale de vision non censurée MiniCPM-V 4.7 1B : prend en charge l'analyse de texte et d'images, avec accélération possible via le modèle brouillon DSpark.",
       "source": "huggingface",
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 262144,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
       "tags": [
-        "Limiter",
-        "Évasion de prison",
+        "Sans restriction",
+        "Non censuré",
         "NSFW",
         "Multimodal",
         "Reconnaissance optique de caractères",
@@ -415,28 +377,25 @@
       "modelSize": "694MB",
       "mmprojSize": "858MB",
       "dsparkSize": "418MB",
-      "name": "MiniCPM-V 4.7 1B（Petit canon en acier à lecture d'images•Évasion de prison）",
+      "name": "MiniCPM-V 4.7 1B（Champion compact de la vision•Non censuré）",
       "company": "dealignai",
       "parameterSize": "1B",
       "intelligenceLevel": 2,
       "totalSize": "1.52GB",
       "recommended": true,
-      "description": "Version de reconnaissance et de révision de carte multimodale MiniCPM-V 4.7 1B, prend en charge l'analyse de texte et d'image et peut télécharger le modèle de brouillon DSpark pour accélérer le raisonnement.",
+      "description": "Version multimodale de vision non censurée MiniCPM-V 4.7 1B : prend en charge l'analyse de texte et d'images, avec accélération possible via le modèle brouillon DSpark.",
       "source": "modelscope",
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 262144,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
       "tags": [
-        "Limiter",
-        "Évasion de prison",
+        "Sans restriction",
+        "Non censuré",
         "NSFW",
         "Multimodal",
         "Reconnaissance optique de caractères",
@@ -464,21 +423,12 @@
       "quantization": "UD-Q4_K_XL",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": [
-        "Multimodal",
-        "Rapide",
-        "Audio",
-        "L'anglais est meilleur"
-      ],
+      "tags": ["Multimodal", "jeûner", "Audio", "L'anglais est meilleur"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 3072
@@ -486,7 +436,7 @@
     },
     {
       "id": "mudler/gemma-4-26B-A4B-it-heretic-APEX-GGUF",
-      "name": "Gemma 4 26B-it（Tout-Puissant）",
+      "name": "Gemma 4 26B-it（Polyvalent）",
       "company": "Mudler",
       "parameterSize": "26B",
       "intelligenceLevel": 4,
@@ -500,21 +450,12 @@
       "quantization": "I-Mini",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "Évasion de prison",
-        "NSFW",
-        "Évasion de prison",
-        "L'anglais est meilleur"
-      ],
+      "tags": ["Non censuré", "NSFW", "Non censuré", "L'anglais est meilleur"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 3072
@@ -522,7 +463,7 @@
     },
     {
       "id": "unsloth/gemma-4-E2B-it-qat-GGUF:UD-Q4_K_XL",
-      "name": "Gemma 4 E2B-it QAT（Tout-Puissant - force principale）",
+      "name": "Gemma 4 E2B-it QAT（Polyvalent principal）",
       "company": "unsloth",
       "parameterSize": "2B",
       "intelligenceLevel": 2,
@@ -536,11 +477,7 @@
       "quantization": "UD-Q4_K_XL",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
@@ -566,7 +503,7 @@
       "mmproj": "F16",
       "mmprojSize": "940MB",
       "draftSize": "100MB",
-      "name": "Gemma 4 E2B-it QAT MTP（Polyvalent – ​​grande vitesse）",
+      "name": "Gemma 4 E2B-it QAT MTP（Polyvalent – grande vitesse）",
       "company": "unsloth",
       "parameterSize": "2B",
       "intelligenceLevel": 2,
@@ -577,11 +514,7 @@
       "quantization": "UD-Q4_K_XL",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
@@ -601,7 +534,7 @@
     },
     {
       "id": "OS-Software/Ternary-Bonsai-2-27B-Uncensored-Heretic-GGUF:PQ2_0",
-      "name": "Bonsai 2 ternary 27B（2 bits•Évasion de prison）",
+      "name": "Bonsai 2 ternary 27B（2 bits•Non censuré）",
       "company": "OS-Software",
       "parameterSize": "27B",
       "intelligenceLevel": 3,
@@ -615,18 +548,15 @@
       "quantization": "PQ2_0",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "medium"
       },
       "tags": [
         "2 bits",
-        "Évasion de prison",
-        "Évasion de prison",
+        "Non censuré",
+        "Non censuré",
         "NSFW",
         "Multimodal",
         "Mémoire vidéo faible"
@@ -638,7 +568,7 @@
     },
     {
       "id": "OS-Software/Ternary-Bonsai-2-27B-Uncensored-Heretic-GGUF:PTQ1_0",
-      "name": "Bonsai 2 ternary 27B（Super-compression•Évasion de prison）",
+      "name": "Bonsai 2 ternary 27B（Super-compression•Non censuré）",
       "company": "OS-Software",
       "parameterSize": "27B",
       "intelligenceLevel": 3,
@@ -652,22 +582,12 @@
       "quantization": "PTQ1_0",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "medium"
       },
-      "tags": [
-        "1-bit",
-        "Évasion de prison",
-        "Évasion de prison",
-        "NSFW",
-        "Multimodal",
-        "Mémoire vidéo faible"
-      ],
+      "tags": ["1-bit", "Non censuré", "Non censuré", "NSFW", "Multimodal", "Mémoire vidéo faible"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -689,19 +609,12 @@
       "quantization": "PQ2_0",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "medium"
       },
-      "tags": [
-        "2 bits",
-        "Multimodal",
-        "Mémoire vidéo faible"
-      ],
+      "tags": ["2 bits", "Multimodal", "Mémoire vidéo faible"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -723,19 +636,12 @@
       "quantization": "PTQ1_0",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "medium"
       },
-      "tags": [
-        "1-bit",
-        "Multimodal",
-        "Mémoire vidéo faible"
-      ],
+      "tags": ["1-bit", "Multimodal", "Mémoire vidéo faible"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -757,20 +663,12 @@
       "quantization": "UD-Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "slow",
         "quality": "very_high"
       },
-      "tags": [
-        "Multimodal",
-        "Grands paramètres",
-        "Haute précision",
-        "Le plus fort"
-      ],
+      "tags": ["Multimodal", "Grands paramètres", "Haute précision", "Le plus fort"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -778,7 +676,7 @@
     },
     {
       "id": "HauhauCS/Qwen3.8-27B-Uncensored-HauhauCS-Aggressive-MTP-GGUF:Q4_K_P",
-      "name": "Qwen 3.8 27B（Évasion de prison）",
+      "name": "Qwen 3.8 27B（Non censuré）",
       "company": "HauhauCS",
       "parameterSize": "27B",
       "intelligenceLevel": 4,
@@ -792,22 +690,12 @@
       "quantization": "Q4_K_P",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "slow",
         "quality": "very_high"
       },
-      "tags": [
-        "Évasion de prison",
-        "Évasion de prison",
-        "NSFW",
-        "Multimodal",
-        "Grands paramètres",
-        "MTP"
-      ],
+      "tags": ["Non censuré", "Non censuré", "NSFW", "Multimodal", "Grands paramètres", "MTP"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -829,19 +717,12 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "Multimodal",
-        "Reconnaissance d'images",
-        "L'anglais est meilleur"
-      ],
+      "tags": ["Multimodal", "Reconnaissance d'images", "L'anglais est meilleur"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -863,19 +744,12 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "Multimodal",
-        "Reconnaissance d'images",
-        "L'anglais est meilleur"
-      ],
+      "tags": ["Multimodal", "Reconnaissance d'images", "L'anglais est meilleur"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -895,19 +769,12 @@
       "isEmbedding": true,
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "Incrustations",
-        "Haute précision",
-        "Intégration de texte",
-        "4096 cotes"
-      ],
+      "tags": ["Incrustations", "Haute précision", "Intégration de texte", "4096 cotes"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 512
@@ -927,19 +794,12 @@
       "isEmbedding": true,
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "Incrustations",
-        "Haute précision",
-        "Intégration de texte",
-        "4096 cotes"
-      ],
+      "tags": ["Incrustations", "Haute précision", "Intégration de texte", "4096 cotes"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 512
