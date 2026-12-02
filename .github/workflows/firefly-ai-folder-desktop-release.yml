@@ -392,10 +392,16 @@ jobs:
 
       - name: Checkout firefly-resources (for product-assembler)
         shell: bash
+        env:
+          PRO_RESOURCES_READ: ${{ secrets.PRO_RESOURCES_READ }}
         run: |
           if [ ! -d "../firefly-resources/.git" ]; then
             rm -rf ../firefly-resources
             git clone --depth 1 --branch release https://github.com/Leonard-Li777/firefly-resources.git ../firefly-resources
+          fi
+          if [ ! -d "../firefly-resources-private/.git" ]; then
+            rm -rf ../firefly-resources-private
+            git clone --depth 1 --branch release "https://x-access-token:${PRO_RESOURCES_READ}@github.com/Leonard-Li777/firefly-resources-private.git" ../firefly-resources-private
           fi
 
       - name: Fetch workspace-built resources (semantic.pack & tags_text_embeddings.bin)
@@ -739,10 +745,16 @@ jobs:
 
       - name: Checkout firefly-resources (for product-assembler)
         shell: bash
+        env:
+          PRO_RESOURCES_READ: ${{ secrets.PRO_RESOURCES_READ }}
         run: |
           if [ ! -d "../firefly-resources/.git" ]; then
             rm -rf ../firefly-resources
             git clone --depth 1 --branch release https://github.com/Leonard-Li777/firefly-resources.git ../firefly-resources
+          fi
+          if [ ! -d "../firefly-resources-private/.git" ]; then
+            rm -rf ../firefly-resources-private
+            git clone --depth 1 --branch release "https://x-access-token:${PRO_RESOURCES_READ}@github.com/Leonard-Li777/firefly-resources-private.git" ../firefly-resources-private
           fi
 
       - name: Fetch workspace-built resources (semantic.pack & tags_text_embeddings.bin)
@@ -1169,10 +1181,16 @@ jobs:
 
       - name: Checkout firefly-resources (for product-assembler)
         shell: bash
+        env:
+          PRO_RESOURCES_READ: ${{ secrets.PRO_RESOURCES_READ }}
         run: |
           if [ ! -d "../firefly-resources/.git" ]; then
             rm -rf ../firefly-resources
             git clone --depth 1 --branch release https://github.com/Leonard-Li777/firefly-resources.git ../firefly-resources
+          fi
+          if [ ! -d "../firefly-resources-private/.git" ]; then
+            rm -rf ../firefly-resources-private
+            git clone --depth 1 --branch release "https://x-access-token:${PRO_RESOURCES_READ}@github.com/Leonard-Li777/firefly-resources-private.git" ../firefly-resources-private
           fi
 
       - name: Fetch workspace-built resources (semantic.pack & tags_text_embeddings.bin)
