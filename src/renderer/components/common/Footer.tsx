@@ -154,10 +154,34 @@ export function Footer() {
   }, [])
   const engineOnline = engineSnapshot ? !!engineSnapshot.connected : null
 
+  // 用户点击「知道了」后持久化收起所有复杂引导提示，仅保留极简「生成式AI引擎未启动」
+  const [engineGuideDismissed, setEngineGuideDismissed] = useState<boolean>(() => {
+    try {
+      return (
+        typeof window !== 'undefined' &&
+        window.localStorage.getItem('firefly.footer.engineGuideDismissed') === '1'
+      )
+    } catch {
+      return false
+    }
+  })
+
+  const handleDismissEngineGuide = () => {
+    setEngineGuideDismissed(true)
+    try {
+      window.localStorage.setItem('firefly.footer.engineGuideDismissed', '1')
+    } catch {
+      // 忽略本地存储异常，保证当前会话立即收起
+    }
+  }
+
   // 引导条触发判据（PRD-0042 Task 6 / PRD-0043）：仅在本地萤核AI引擎模式、已开启高级AI且未连接 Tier 2 引擎时触发
   // CPU 模式与云端模式下绝不展示萤核引导条
   const showEngineGuide =
-    currentAiServiceMode === 'local' && isAdvancedAiEnabled && engineOnline === false
+    !engineGuideDismissed &&
+    currentAiServiceMode === 'local' &&
+    isAdvancedAiEnabled &&
+    engineOnline === false
 
   // 大模型统一网关快照状态，用于精准驱动轻量CPU引擎状态
   // TM-W2 / J-02：废除原 3s 周期轮询，改为共享 push 订阅（与引擎设置页共用一条
@@ -682,9 +706,11 @@ export function Footer() {
         }
       case AIServiceStatus.STOPPED:
         return {
-          text: validModelName
-            ? t('{modelInfo} 生成式AI引擎未启动', { modelInfo })
-            : t('生成式AI引擎未启动，被动降级！'),
+          text: engineGuideDismissed
+            ? t('生成式AI引擎未启动')
+            : validModelName
+              ? t('{modelInfo} 生成式AI引擎未启动', { modelInfo })
+              : t('生成式AI引擎未启动，被动降级！'),
           icon: 'stop_circle',
           color: 'text-gray-400'
         }
@@ -826,8 +852,9 @@ export function Footer() {
     engineSnapshot?.modelCount === 0 &&
     effectiveStatus === AIServiceStatus.STOPPED
 
-  // 引导点击去启用引擎：已开启高级 AI 且处于未启动（含首次 0 模型与离线未运行）且非报错态
+  // 引导点击去启用引擎：已开启高级 AI 且处于未启动（含首次 0 模型与离线未运行）、未报错且用户未点「知道了」
   const showEnableEngineCta =
+    !engineGuideDismissed &&
     isAdvancedAiEnabled &&
     !showAiError &&
     (isEngineInitialSetup ||
@@ -843,13 +870,15 @@ export function Footer() {
   // 高级AI引擎开启时（isAdvancedAiEnabled 已在上方计算），文案明确标注"高级"二字
   const effectiveAiServiceInfo = isEngineInitialSetup
     ? {
-        text: t('生成式AI引擎未启动，被动降级！'),
+        text: engineGuideDismissed ? t('生成式AI引擎未启动') : t('生成式AI引擎未启动，被动降级！'),
         icon: 'stop_circle',
-        color: 'text-muted-foreground'
+        color: engineGuideDismissed ? 'text-gray-400' : 'text-muted-foreground'
       }
     : engineOnline === false && modelMode === 'local' && !isCpuMode && isAdvancedAiEnabled
       ? {
-          text: t('生成式引擎未运行，AI 服务未就绪'),
+          text: engineGuideDismissed
+            ? t('生成式AI引擎未启动')
+            : t('生成式引擎未运行，AI 服务未就绪'),
           icon: 'radio_button_unchecked',
           color: 'text-gray-400'
         }
@@ -987,14 +1016,24 @@ export function Footer() {
                     {finalAiServiceInfo.text}
                   </button>
                   {showEnableEngineCta && (
-                    <button
-                      data-testid="footer-enable-engine-cta"
-                      className="shrink-0 text-xs font-medium text-primary/85 hover:text-primary hover:underline transition-colors cursor-pointer"
-                      onClick={() => openSettings(SettingsCategory.AI_ENGINE_CONFIG)}
-                      title={t('可选项：启用后可获得更精准的内容理解与智能整理体验')}
-                    >
-                      {t('立即启用')}
-                    </button>
+                    <>
+                      <button
+                        data-testid="footer-enable-engine-cta"
+                        className="shrink-0 text-xs font-medium text-primary/85 hover:text-primary hover:underline transition-colors cursor-pointer"
+                        onClick={() => openSettings(SettingsCategory.AI_ENGINE_CONFIG)}
+                        title={t('可选项：启用后可获得更精准的内容理解与智能整理体验')}
+                      >
+                        {t('立即启用')}
+                      </button>
+                      <button
+                        data-testid="footer-dismiss-engine-guide"
+                        className="shrink-0 text-[11px] text-muted-foreground/70 hover:text-foreground transition-colors cursor-pointer"
+                        onClick={handleDismissEngineGuide}
+                        title={t('收起提示，仅保留精简状态')}
+                      >
+                        {t('知道了')}
+                      </button>
+                    </>
                   )}
                 </div>
                 {/* min-w-0 保护：次级提示行在西文语种下可能很长，需允许截断而非撑破footer */}
@@ -1051,16 +1090,19 @@ export function Footer() {
                       </span>
                     </button>
                   )}
-                  {isEngineInitialSetup && !showAiError && !showEngineGuide && (
-                    <button
-                      data-testid="engine-initial-setup-bar"
-                      className="text-[11px] leading-tight text-muted-foreground/80 hover:text-foreground hover:underline transition-colors cursor-pointer text-left block truncate max-w-[480px]"
-                      onClick={() => openSettings(SettingsCategory.AI_ENGINE_CONFIG)}
-                      title={t('可选项：启用后可获得更精准的内容理解与智能整理体验')}
-                    >
-                      {t('可选项：启用后可获得更精准的内容理解与智能整理体验')}
-                    </button>
-                  )}
+                  {isEngineInitialSetup &&
+                    !engineGuideDismissed &&
+                    !showAiError &&
+                    !showEngineGuide && (
+                      <button
+                        data-testid="engine-initial-setup-bar"
+                        className="text-[11px] leading-tight text-muted-foreground/80 hover:text-foreground hover:underline transition-colors cursor-pointer text-left block truncate max-w-[480px]"
+                        onClick={() => openSettings(SettingsCategory.AI_ENGINE_CONFIG)}
+                        title={t('可选项：启用后可获得更精准的内容理解与智能整理体验')}
+                      >
+                        {t('可选项：启用后可获得更精准的内容理解与智能整理体验')}
+                      </button>
+                    )}
                 </div>
               </div>
             </div>
