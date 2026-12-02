@@ -1,5 +1,5 @@
 [submodule "pro"]
 	path = pro
-	url = git@github.com:Leonard-Li777/firefly-ai-folder-desktop-pro.git
+	url = https://github.com/Leonard-Li777/firefly-ai-folder-desktop-pro.git
 
 	branch = master
