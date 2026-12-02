@@ -458,6 +458,32 @@ describe('Ticket 08: 插件中心环境可见性、时钟防护与大白话排�
       expect(sanitized).not.toContain('IPC')
     })
 
+    it('剥离 Electron IPC 包装前缀并将 Omni 引擎启动/重启异常转译为大白话', () => {
+      const ipcWrapped = new Error(
+        "Error invoking remote method 'modular-resource:import-offline-package': Error: Omni 引擎重启或单轨挂载清单双向校验失败"
+      )
+      const msg = formatPluginErrorMessage(ipcWrapped)
+      expect(msg).toBe('本地智能引擎暂时没能正常启动，请点击重试或重启软件后再试')
+      expect(msg).not.toContain('Error invoking remote method')
+      expect(msg).not.toContain('Omni')
+
+      expect(
+        formatPluginErrorMessage(
+          new Error(
+            "Error invoking remote method 'modular-resource:import-offline-package': Error: 未找到 firefly-omni 可执行文件，基础AI引擎无法启动"
+          )
+        )
+      ).toBe('基础智能引擎组件缺失，可能被安全软件拦截或安装包不完整，请重新安装软件后重试')
+
+      expect(
+        formatPluginErrorMessage(new Error('检索式引擎组件版本过旧（CLI 契约不兼容冷却中）'))
+      ).toBe('基础智能引擎组件版本不匹配，请重新安装最新版软件后重试')
+
+      expect(formatPluginErrorMessage(new Error('firefly-omni 启动探活超时 (80s)'))).toBe(
+        '基础智能引擎启动超时，请稍等片刻后点击重试，或重启软件再试'
+      )
+    })
+
     it('H-02: 配置保存异步失败回滚时保留用户编辑草稿与大白话报错不被重置清空', async () => {
       const { setModularResourceBridgeForTest } =
         await import('../../../stores/plugin-center-store')

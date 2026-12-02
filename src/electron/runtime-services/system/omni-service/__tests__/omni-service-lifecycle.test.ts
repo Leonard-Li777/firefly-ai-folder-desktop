@@ -675,4 +675,44 @@ describe('Ticket 02: OmniService 生命周期、四级 omniFetch、20 端口扫�
     expect(capturedEnv.OMNI_DB_PATH).toBeUndefined()
     expect(capturedEnv.FIREFLY_ONNX_DIR).toBeUndefined()
   })
+
+  it('冷却期重入不抹掉 lastMountValidationError，且拓扑变更直接透传真实失败原因', async () => {
+    const svc = resetOmniSingleton()
+    vi.spyOn(svc, 'checkHealth').mockResolvedValue(false)
+    vi.spyOn(svc as any, 'resolveContractCompatibleExecutable').mockResolvedValue({
+      exePath: null,
+      contractMismatch: '检索式引擎组件版本过旧，引擎未启动'
+    })
+
+    // 首次拉起命中 CLI 契约不兼容，写入具体诊断并进入冷却
+    expect(await svc.start()).toBe(false)
+    expect(svc.getLastMountValidationError()).toContain('检索式引擎组件版本过旧')
+
+    // 冷却期内再次拉起（如欢迎向导离线导入后触发拓扑变更）必须保留原错误，不得清空退回通用兜底
+    expect(await svc.start()).toBe(false)
+    expect(svc.getLastMountValidationError()).toContain('检索式引擎组件版本过旧')
+
+    await expect(
+      svc.handleTopologyChanged({
+        moduleId: 'engine_gemma_unified',
+        reason: 'offline_bundle_import',
+        restartPolicy: 'ensure-running'
+      })
+    ).rejects.toThrow('检索式引擎组件版本过旧')
+  })
+
+  it('缺失可执行文件时记录明确失败原因，避免退回单轨挂载清单双向校验失败兜底', async () => {
+    const svc = resetOmniSingleton()
+    vi.spyOn(svc as any, 'resolveContractCompatibleExecutable').mockResolvedValue({
+      exePath: null,
+      contractMismatch: null
+    })
+
+    expect(await svc.start()).toBe(false)
+    expect(svc.getLastMountValidationError()).toContain('未找到 firefly-omni 可执行文件')
+
+    // 缺失冷却期内二次触发仍保留明确原因
+    expect(await svc.start()).toBe(false)
+    expect(svc.getLastMountValidationError()).toContain('未找到 firefly-omni 可执行文件')
+  })
 })

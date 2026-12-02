@@ -131,12 +131,19 @@ import {
 
 export async function omniLauncherDoStart(host: any): Promise<boolean> {
   if (host.isIntentionalStopping) {
+    host.lastMountValidationError = '引擎正在停止中，暂无法拉起'
+    logger.warn(
+      LogCategory.SYSTEM,
+      '[OmniService] 处于主动停机状态 (isIntentionalStopping=true)，跳过本次拉起'
+    )
     return false
   }
   if (host.stopPromise) {
     await host.stopPromise.catch(() => {})
   }
   if (host.isIntentionalStopping) {
+    host.lastMountValidationError = '引擎正在停止中，暂无法拉起'
+    logger.warn(LogCategory.SYSTEM, '[OmniService] 等待停机结束后仍处于主动停机状态，跳过本次拉起')
     return false
   }
   // 若存在上一代已退出或被强杀但 stderr 尚未排空的托管 LaunchContext，先等待其 closeDeferred（最多 2000ms）
@@ -161,12 +168,14 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
   host.lastAppliedInstanceId = null
   host.managedLifecycleActive = true
   host.isStarting = true
-  host.lastMountValidationError = null
 
   try {
     // 缺失冷却检查：避免每个文件都触发一次 resolveOmniExecutable 的遍历
+    // 注意：必须在清空 lastMountValidationError 之前判定冷却期，防止抹掉首次失败的真实原因
     if (host.missingBinaryRetryAt > Date.now()) {
-      logger.debug(
+      host.lastMountValidationError =
+        host.lastMountValidationError || '未找到 firefly-omni 可执行文件（缺失冷却期内）'
+      logger.warn(
         LogCategory.SYSTEM,
         '[OmniService] firefly-omni 二进制仍处于缺失冷却期，跳过本次拉起'
       )
@@ -174,12 +183,16 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
     }
     // 契约不兼容冷却检查：旧版/错版构件已被确定性拒绝，冷却期内不再重复探测与拉起
     if (host.incompatibleBinaryRetryAt > Date.now()) {
-      logger.debug(
+      host.lastMountValidationError =
+        host.lastMountValidationError || '检索式引擎组件版本过旧（CLI 契约不兼容冷却中）'
+      logger.warn(
         LogCategory.SYSTEM,
         '[OmniService] firefly-omni 构件 CLI 契约不兼容冷却中，跳过本次拉起'
       )
       return false
     }
+
+    host.lastMountValidationError = null
 
     // 契约预检后再拉起：旧版二进制（仅 `-a/--addr`）在 clap 解析阶段即以退出码 2 自杀，
     // 盲目 spawn 只会把确定性失败伪装成崩溃并耗尽重试次数（2026-11-26 事故形态）。
@@ -204,6 +217,7 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
     }
     if (!exePath) {
       host.missingBinaryRetryAt = Date.now() + 60_000
+      host.lastMountValidationError = '未找到 firefly-omni 可执行文件，基础AI引擎无法启动'
       if (!host.missingBinaryReported) {
         host.missingBinaryReported = true
         logger.error(
@@ -474,6 +488,7 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
         // 3) 核验仍失败：严格区分存活托管子进程（PreserveFailClosed + 60s 恢复终态）与外部陈旧 PID
         if (hasLiveChild && pidAlive) {
           host.recordManagedUnhealthyFailure(false)
+          host.lastMountValidationError = `PreserveFailClosed: 托管子进程仍存活 (PID=${probePid}, port=${targetPort}) 但状态核验未通`
           logger.warn(
             LogCategory.SYSTEM,
             `[OmniService] PreserveFailClosed: 托管子进程仍存活 (PID=${probePid}, port=${targetPort}) 但状态核验未通，禁止双开 spawn`
@@ -505,6 +520,8 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
     }
 
     if (host.isIntentionalStopping) {
+      host.lastMountValidationError = '引擎正在停止中，暂无法拉起'
+      logger.warn(LogCategory.SYSTEM, '[OmniService] 启动前检测到主动停机，取消本次拉起')
       return false
     }
 
@@ -910,6 +927,7 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
     }
     const { processReaper: omniReaperCheck } = await import('../../../main/process-reaper')
     if (omniReaperCheck.isQuittingState() || (host as any).isStopping) {
+      host.lastMountValidationError = '应用正在退出或停止，取消拉起引擎'
       logger.info(LogCategory.SYSTEM, '[OmniService] 进程正在退出，取消拉起 firefly-omni')
       return false
     }
@@ -917,7 +935,8 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
     // 此窗口 spawn 引擎会与 cargo 链接覆盖 exe 产生 EBUSY (os error 5) 竞争。锁存在则取消本轮拉起。
     // start() 的调度方（自愈重启/契约重试）会周期重入，锁释放后自然恢复拉起。
     if (isOmniDeployLockPresent(exePath)) {
-      logger.debug(
+      host.lastMountValidationError = '检测到引擎部署锁（编译部署中），暂缓拉起'
+      logger.warn(
         LogCategory.SYSTEM,
         '[OmniService] 检测到 Omni 部署锁 (编译部署中)，取消本轮 firefly-omni 拉起'
       )
@@ -1197,10 +1216,9 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
         host.process !== child ||
         host.isIntentionalStopping
       ) {
-        logger.warn(
-          LogCategory.SYSTEM,
-          `[OmniService] firefly-omni 子进程在就绪前退出或中止 (exitCode=${child.exitCode}, killed=${child.killed}, stopping=${host.isIntentionalStopping})`
-        )
+        const stderrSnippet = host.getLaunchStderrTail(launchCtx).trim().slice(-300)
+        host.lastMountValidationError = `firefly-omni 子进程在就绪前退出或中止 (exitCode=${child.exitCode}, killed=${child.killed}, stopping=${host.isIntentionalStopping})${stderrSnippet ? `: ${stderrSnippet}` : ''}`
+        logger.warn(LogCategory.SYSTEM, `[OmniService] ${host.lastMountValidationError}`)
         return false
       }
 
@@ -1267,6 +1285,7 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
       }
     }
 
+    host.lastMountValidationError = 'firefly-omni 启动探活超时 (80s)'
     logger.error(
       LogCategory.SYSTEM,
       `[OmniService] firefly-omni 启动探活超时 (80s)，终止当前未就绪子进程`
@@ -1276,6 +1295,7 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
     host.pushStatus().catch(() => {})
     return false
   } catch (err) {
+    host.lastMountValidationError = `firefly-omni 启动异常: ${err instanceof Error ? err.message : String(err)}`
     logger.error(LogCategory.SYSTEM, '[OmniService] 启动服务发生异常:', err)
     return false
   } finally {
