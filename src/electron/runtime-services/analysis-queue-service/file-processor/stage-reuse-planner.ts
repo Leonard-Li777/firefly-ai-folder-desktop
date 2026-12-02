@@ -512,11 +512,8 @@ export class StageReusePlanner {
       }
 
       if (!reuseEnabled) {
-        if (item.forceReanalyze !== true && row?.is_analyzed !== 1) {
-          out.set(item.id, buildReuseDecision(fp, effectiveConfig))
-        } else {
-          out.set(item.id, buildFreshDecision(fp, ['reuse_disabled']))
-        }
+        // 走到此处已通过上方重新分析守卫（forceReanalyze !== true && is_analyzed !== 1），直接复用已有 Stage >= 2 数据
+        out.set(item.id, buildReuseDecision(fp, effectiveConfig))
         continue
       }
 
