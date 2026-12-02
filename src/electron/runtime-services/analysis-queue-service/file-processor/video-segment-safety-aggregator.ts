@@ -200,21 +200,21 @@ function resolveProbedVideoDurationSec(exif: Record<string, any>): number | null
   return sec > 0 ? sec : null
 }
 
-function isAudioCoverageCompleteForBackfill(exif: Record<string, any>): boolean {
-  if (exif.has_audio_stream === false) return true
-  if (exif.audio_truncated === false) return true
-  if (exif.audio_truncated === true) return false
+function isAudioCoverageCompleteForBackfill(perception: Record<string, any>): boolean {
+  if (perception.has_audio_stream === false) return true
+  if (perception.audio_truncated === false) return true
+  if (perception.audio_truncated === true) return false
 
   // 兼容仅落了总时长与已分析时长字段的场景
   if (
-    typeof exif.audio_total_duration_sec === 'number' &&
-    Number.isFinite(exif.audio_total_duration_sec) &&
-    typeof exif.audio_analyzed_duration_sec === 'number' &&
-    Number.isFinite(exif.audio_analyzed_duration_sec)
+    typeof perception.audio_total_duration_sec === 'number' &&
+    Number.isFinite(perception.audio_total_duration_sec) &&
+    typeof perception.audio_analyzed_duration_sec === 'number' &&
+    Number.isFinite(perception.audio_analyzed_duration_sec)
   ) {
     return (
-      exif.audio_analyzed_duration_sec + AUDIO_DURATION_TOLERANCE_SEC >=
-      exif.audio_total_duration_sec
+      perception.audio_analyzed_duration_sec + AUDIO_DURATION_TOLERANCE_SEC >=
+      perception.audio_total_duration_sec
     )
   }
 
@@ -318,7 +318,8 @@ export async function aggregateVideoSegmentSafetyAfterCompletion(
       ? perception.mosaic_level
       : 0
   const existingMosaicLevel =
-    typeof perceptionState.mosaic_level === 'number' && Number.isFinite(perceptionState.mosaic_level)
+    typeof perceptionState.mosaic_level === 'number' &&
+    Number.isFinite(perceptionState.mosaic_level)
       ? perceptionState.mosaic_level
       : 0
 
