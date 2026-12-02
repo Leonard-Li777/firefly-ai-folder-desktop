@@ -2010,7 +2010,7 @@
       "ru-RU": "517d6510"
     }
   },
-  "{modelInfo} AI 服务未启动": {
+  "{modelInfo} 生成式AI引擎未启动": {
     "en-US": "{modelInfo} AI service is not started",
     "es-ES": "{modelInfo} Servicio de IA no iniciado",
     "ar-EG": "لا يتم تشغيل خدمة {modelInfo} AI",
@@ -2034,7 +2034,7 @@
       "ru-RU": "bd2e4510"
     }
   },
-  "AI 服务未启动": {
+  "生成式AI引擎未启动": {
     "en-US": "AI service is not started",
     "es-ES": "Servicio de IA no iniciado",
     "ar-EG": "لا يتم تشغيل خدمة AI",
