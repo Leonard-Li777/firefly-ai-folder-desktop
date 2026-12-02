@@ -455,8 +455,6 @@ export function registerMiscIPCHandlers() {
   ipcMain.handle('license/check-online', async () => {
     try {
       await initializeHardwareDetectionFn(true)
-      if (cloudAnalysisService.isDeviceRegistered())
-        LicenseService.getInstance().setOnlineAuthorized(true)
       const result = await LicenseService.getInstance().checkLicenseStatus(true)
       if (result.status === LicenseStatus.AUTHORIZED)
         await ConfigOrchestrator.getInstance().updateValue('MACHINE_REGISTERED', true)

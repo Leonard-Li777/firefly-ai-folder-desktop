@@ -48,7 +48,10 @@ export const ConfirmOrganizeDialog: React.FC<ConfirmOrganizeDialogProps> = ({
     // 验证授权状态
     if (window.electronAPI?.license) {
       const statusResult = await window.electronAPI.license.getStatus()
-      if (statusResult.status !== 'AUTHORIZED') {
+      if (
+        statusResult.status !== 'AUTHORIZED' &&
+        statusResult.status !== 'LOCAL_GRACE_PENDING'
+      ) {
         window.dispatchEvent(new CustomEvent('app:unauthorized', { detail: statusResult }))
         return
       }
@@ -171,7 +174,10 @@ export const ConfirmOrganizeDialog: React.FC<ConfirmOrganizeDialogProps> = ({
                 // 验证授权状态
                 if (window.electronAPI?.license) {
                   const statusResult = await window.electronAPI.license.getStatus()
-                  if (statusResult.status !== 'AUTHORIZED') {
+                  if (
+                    statusResult.status !== 'AUTHORIZED' &&
+                    statusResult.status !== 'LOCAL_GRACE_PENDING'
+                  ) {
                     window.dispatchEvent(
                       new CustomEvent('app:unauthorized', { detail: statusResult })
                     )
