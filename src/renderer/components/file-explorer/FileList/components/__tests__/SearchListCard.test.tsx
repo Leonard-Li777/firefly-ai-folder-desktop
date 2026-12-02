@@ -2,9 +2,18 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { concept, getCanonicalConceptName } from '@firefly/shared'
-import { SearchListCard, SEARCH_LIST_ROW_HEIGHT, sanitizeSnippetHtml, toSafeFileUrl } from '../SearchListCard'
+import {
+  SearchListCard,
+  SEARCH_LIST_ROW_HEIGHT,
+  sanitizeSnippetHtml,
+  toSafeFileUrl
+} from '../SearchListCard'
 import type { FileType } from '../../types'
-import { usePreviewOverlayStore, setCurrentVideoPlaybackTime, getCurrentVideoPlaybackTime } from '../../../../../stores/preview-overlay-store'
+import {
+  usePreviewOverlayStore,
+  setCurrentVideoPlaybackTime,
+  getCurrentVideoPlaybackTime
+} from '../../../../../stores/preview-overlay-store'
 
 vi.mock('@app/languages', () => ({
   default: {},
@@ -89,7 +98,8 @@ describe('SearchListCard Component', () => {
 
   describe('sanitizeSnippetHtml', () => {
     it('allows trusted <mark> tags while escaping other dangerous HTML tags', () => {
-      const dangerous = '<script>alert(1)</script><mark>高亮文本</mark><img src="x" onerror="steal()" />'
+      const dangerous =
+        '<script>alert(1)</script><mark>高亮文本</mark><img src="x" onerror="steal()" />'
       const sanitized = sanitizeSnippetHtml(dangerous)
       expect(sanitized).toContain('<mark>高亮文本</mark>')
       expect(sanitized).not.toContain('<script>')
@@ -149,7 +159,9 @@ describe('SearchListCard Component', () => {
         />
       )
 
-      const realNameEl = container.querySelector('[title="D:\\\\workspace\\\\docs\\\\项目规划书.docx"]')
+      const realNameEl = container.querySelector(
+        '[title="D:\\\\workspace\\\\docs\\\\项目规划书.docx"]'
+      )
       expect(realNameEl).toBeDefined()
       expect(screen.getByText('#规划')).toBeDefined()
       expect(screen.getByText('#核心架构')).toBeDefined()
@@ -172,7 +184,9 @@ describe('SearchListCard Component', () => {
       const row1Title = container.querySelector('.text-\\[13px\\]')
       expect(row1Title?.textContent).toContain('项目规划书.docx')
 
-      const row2Subtitle = container.querySelector('[title="D:\\\\workspace\\\\docs\\\\项目规划书.docx"]')
+      const row2Subtitle = container.querySelector(
+        '[title="D:\\\\workspace\\\\docs\\\\项目规划书.docx"]'
+      )
       expect(row2Subtitle?.textContent).toContain('2026战略规划.docx')
     })
 
@@ -258,7 +272,9 @@ describe('SearchListCard Component', () => {
       )
       const img = container.querySelector('img')
       expect(img).not.toBeNull()
-      expect(img?.getAttribute('src')).toBe('file:///D:/workspace/.VirtualDirectory/.thumbnail/thumb-1.webp')
+      expect(img?.getAttribute('src')).toBe(
+        'file:///D:/workspace/.VirtualDirectory/.thumbnail/thumb-1.webp'
+      )
     })
 
     it('infers workspaceDirectoryPath from item.path containing .VirtualDirectory', () => {
@@ -279,7 +295,9 @@ describe('SearchListCard Component', () => {
       )
       const img = container.querySelector('img')
       expect(img).not.toBeNull()
-      expect(img?.getAttribute('src')).toBe('file:///D:/projects/repo/.VirtualDirectory/.thumbnail/cat-thumb.webp')
+      expect(img?.getAttribute('src')).toBe(
+        'file:///D:/projects/repo/.VirtualDirectory/.thumbnail/cat-thumb.webp'
+      )
     })
 
     it('gracefully falls back from thumbnail to original image, and to icon only when both fail', () => {
@@ -304,7 +322,9 @@ describe('SearchListCard Component', () => {
 
       // 第一次失败：缩略图损坏，平滑降级渲染原图
       fireEvent.error(img!)
-      expect(container.querySelector('img')?.getAttribute('src')).toBe('file:///D:/workspace/gallery/original-photo.png')
+      expect(container.querySelector('img')?.getAttribute('src')).toBe(
+        'file:///D:/workspace/gallery/original-photo.png'
+      )
 
       // 第二次失败：原图也损坏，退化为系统图标
       fireEvent.error(container.querySelector('img')!)
@@ -671,7 +691,11 @@ describe('SearchListCard Component', () => {
       expect(screen.queryByText(`#${allAges}`)).toBeNull()
       expect(screen.queryByText(`#${archived}`)).toBeNull()
       expect(screen.queryByText(`#${noWatermark}`)).toBeNull()
-      expect(screen.getByText('#自然风景')).toBeDefined()
+      const matchedLandscapeTag = screen.getByText(
+        (_, el) => el?.tagName === 'SPAN' && el.textContent === '#自然风景'
+      )
+      expect(matchedLandscapeTag).toBeDefined()
+      expect(matchedLandscapeTag.querySelector('mark')?.textContent).toBe('风景')
       expect(screen.getByText('#日落')).toBeDefined()
     })
 
@@ -703,7 +727,11 @@ describe('SearchListCard Component', () => {
       )
 
       expect(screen.queryByText(`#${allAges}`)).toBeNull()
-      expect(screen.getByText(`#${archived}`)).toBeDefined()
+      const matchedArchivedTag = screen.getByText(
+        (_, el) => el?.tagName === 'SPAN' && el.textContent === `#${archived}`
+      )
+      expect(matchedArchivedTag).toBeDefined()
+      expect(matchedArchivedTag.querySelector('mark')?.textContent).toBe(archived)
       expect(screen.getByText('#财务报表')).toBeDefined()
     })
 
@@ -740,6 +768,78 @@ describe('SearchListCard Component', () => {
       expect(['#晚霞', '#日落']).toContain(tagEls[1])
       expect(['#晚霞', '#日落']).toContain(tagEls[2])
       expect(tagEls[3]).toBe('#高清4K')
+    })
+
+    it('highlights matched text inside tag pills with <mark> for keyword, longer query, and pinyin matches', () => {
+      const itemWithTags: FileType = {
+        id: 'highlight-tag-1',
+        name: 'photo.jpg',
+        path: 'D:\\workspace\\photo.jpg',
+        parentPath: 'D:\\workspace',
+        size: 1024,
+        extension: 'jpg',
+        modifiedAt: new Date('2026-10-21T01:00:00Z'),
+        tags: ['热带海滩', '高清4K']
+      }
+
+      const { container, rerender } = render(
+        <SearchListCard
+          item={itemWithTags}
+          safeItemName="photo.jpg"
+          formatFileSize={defaultFormatSize}
+          onItemClick={mockItemClick}
+          onContextMenu={mockContextMenu}
+          index={0}
+          searchKeyword="海滩"
+        />
+      )
+
+      const matchedPill = Array.from(container.querySelectorAll('.search-list-card span')).find(
+        el => el.textContent === '#热带海滩'
+      )
+      const unmatchedPill = Array.from(container.querySelectorAll('.search-list-card span')).find(
+        el => el.textContent === '#高清4K'
+      )
+      expect(matchedPill?.querySelector('mark')?.textContent).toBe('海滩')
+      expect(unmatchedPill?.querySelector('mark')).toBeNull()
+
+      // 长搜索词包含标签整体（如搜“日落风景照片”命中标签“风景”）
+      rerender(
+        <SearchListCard
+          item={{ ...itemWithTags, tags: ['风景', '高清4K'] }}
+          safeItemName="photo.jpg"
+          formatFileSize={defaultFormatSize}
+          onItemClick={mockItemClick}
+          onContextMenu={mockContextMenu}
+          index={0}
+          searchKeyword="日落风景照片"
+        />
+      )
+      const containedPill = Array.from(container.querySelectorAll('.search-list-card span')).find(
+        el => el.textContent === '#风景'
+      )
+      expect(containedPill?.querySelector('mark')?.textContent).toBe('风景')
+
+      // 拼音展开命中标签（如搜“fengjing”展开为“风景”命中“自然风景”）
+      rerender(
+        <SearchListCard
+          item={{
+            ...itemWithTags,
+            tags: ['自然风景', '高清4K'],
+            matchedPinyinCandidate: '风景'
+          }}
+          safeItemName="photo.jpg"
+          formatFileSize={defaultFormatSize}
+          onItemClick={mockItemClick}
+          onContextMenu={mockContextMenu}
+          index={0}
+          searchKeyword="fengjing"
+        />
+      )
+      const pinyinPill = Array.from(container.querySelectorAll('.search-list-card span')).find(
+        el => el.textContent === '#自然风景'
+      )
+      expect(pinyinPill?.querySelector('mark')?.textContent).toBe('风景')
     })
   })
 
@@ -839,7 +939,7 @@ describe('SearchListCard Component', () => {
 
       const videoEl = container.querySelector('video')
       expect(videoEl).not.toBeNull()
-      expect(videoEl?.getAttribute("src")).toContain("#t=33.7")
+      expect(videoEl?.getAttribute('src')).toContain('#t=33.7')
     })
   })
 
@@ -916,7 +1016,12 @@ describe('SearchListCard Component', () => {
 
       const imgEl = container.querySelector('img')
       expect(imgEl).toBeNull()
-      expect(container.querySelector('.system-file-icon') || container.querySelector('[data-testid="file-icon"]') || container.querySelector('svg') || container.querySelector('.material-icons')).not.toBeNull()
+      expect(
+        container.querySelector('.system-file-icon') ||
+          container.querySelector('[data-testid="file-icon"]') ||
+          container.querySelector('svg') ||
+          container.querySelector('.material-icons')
+      ).not.toBeNull()
     })
   })
 })

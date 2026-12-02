@@ -224,6 +224,8 @@ export function formatPluginErrorMessage(error: unknown): string {
   }
 
   const rawMessage = extractRawMessage(error)
+    .replace(/^Error invoking remote method '[^']+':\s*(?:Error:\s*)?/i, '')
+    .trim()
 
   // 全词边界匹配已知错误码（防止 EBUSY 误撞 BUSY 子串）
   const tokenMatches = rawMessage.match(/\b[A-Z][A-Z0-9_]{2,}\b/g)
@@ -264,6 +266,29 @@ export function formatPluginErrorMessage(error: unknown): string {
     rawMessage.includes('fetch failed')
   ) {
     return messages.NETWORK_ERROR
+  }
+
+  // 本地检索引擎拉起/重启/校验异常转译为大白话（阻断底层工程术语直出 UI）
+  if (
+    rawMessage.includes('未找到 firefly-omni') ||
+    rawMessage.includes('未找到检索式引擎可执行文件')
+  ) {
+    return t('基础智能引擎组件缺失，可能被安全软件拦截或安装包不完整，请重新安装软件后重试')
+  }
+  if (rawMessage.includes('检索式引擎组件版本过旧') || rawMessage.includes('CLI 契约')) {
+    return t('基础智能引擎组件版本不匹配，请重新安装最新版软件后重试')
+  }
+  if (rawMessage.includes('启动探活超时')) {
+    return t('基础智能引擎启动超时，请稍等片刻后点击重试，或重启软件再试')
+  }
+  if (
+    rawMessage.includes('单轨挂载清单') ||
+    rawMessage.includes('Omni 引擎重启') ||
+    rawMessage.includes('firefly-omni') ||
+    rawMessage.includes('PreserveFailClosed') ||
+    rawMessage.includes('引擎正在停止中')
+  ) {
+    return t('本地智能引擎暂时没能正常启动，请点击重试或重启软件后再试')
   }
 
   // 过滤专业术语黑话（ONNX, IPC, SHA-256, JSON Schema 等），避免残缺符号句直出

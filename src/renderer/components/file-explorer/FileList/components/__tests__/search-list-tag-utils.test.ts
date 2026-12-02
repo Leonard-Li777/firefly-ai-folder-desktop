@@ -4,6 +4,8 @@ import {
   isPervasiveTag,
   isTagMatchingTokens,
   deterministicShuffle,
+  collectActiveSearchTokens,
+  resolveTagHighlightTokens,
   getOrganizedSearchTags,
   PERVASIVE_GENERIC_TAGS,
   PERVASIVE_CONCEPT_CODES
@@ -175,6 +177,34 @@ describe('search-list-tag-utils', () => {
 
       const names = organized.map(t => t.name)
       expect(names.filter(n => n === '海滩').length).toBe(1)
+    })
+
+    it('支持通过 extraTokens（如拼音展开候选词）识别并置顶命中标签', () => {
+      const organized = getOrganizedSearchTags({
+        tags: ['高清4K', '自然风景'],
+        searchKeyword: 'fengjing',
+        extraTokens: ['风景']
+      })
+
+      expect(organized[0].name).toBe('自然风景')
+      expect(organized[0].isKeywordMatch).toBe(true)
+    })
+  })
+
+  describe('collectActiveSearchTokens 与 resolveTagHighlightTokens 标签高亮分词', () => {
+    it('合并显式分词、关键词拆分词与附加候选词并去重', () => {
+      const tokens = collectActiveSearchTokens(['海滩'], '热带 海滩', ['风景'])
+      expect(tokens).toEqual(expect.arrayContaining(['海滩', '热带 海滩', '热带', '风景']))
+    })
+
+    it('标签包含搜索词时保留原分词以仅高亮命中子串', () => {
+      const tokens = resolveTagHighlightTokens('热带海滩', ['海滩'], true)
+      expect(tokens).toEqual(['海滩'])
+    })
+
+    it('长搜索词包含标签整体时补充标签全文以确保完整高亮', () => {
+      const tokens = resolveTagHighlightTokens('风景', ['日落风景照片'], true)
+      expect(tokens).toEqual(['日落风景照片', '风景'])
     })
   })
 })
