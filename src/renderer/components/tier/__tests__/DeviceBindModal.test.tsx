@@ -514,6 +514,160 @@ describe('DeviceBindModal (intl 国际版 OAuth 与邮箱验证码登录)', () =
       })
     })
   })
+
+  it('错误码归一化覆盖 RATE_LIMITED、OTP_SERVICE_UNAVAILABLE、小写 access_denied、LOGIN_TIMEOUT 与 DEVICE_LOCKED_BY_OTHER', async () => {
+    render(<DeviceBindModal open={true} onOpenChange={vi.fn()} />)
+
+    // RATE_LIMITED
+    mockSendIntlEmailOtp.mockResolvedValueOnce({ success: false, error: 'RATE_LIMITED' })
+    fireEvent.change(screen.getByTestId('intl-email-input'), {
+      target: { value: 'alice@example.com' }
+    })
+    fireEvent.click(screen.getByTestId('intl-send-otp-btn'))
+    await waitFor(() => {
+      expect(screen.getByTestId('intl-auth-error').textContent).toBe(
+        '验证码发送服务暂时繁忙，建议直接使用 Google、Microsoft 或 GitHub 登录'
+      )
+    })
+
+    // OTP_SERVICE_UNAVAILABLE
+    mockSendIntlEmailOtp.mockResolvedValueOnce({ success: false, error: 'OTP_SERVICE_UNAVAILABLE' })
+    fireEvent.click(screen.getByTestId('intl-send-otp-btn'))
+    await waitFor(() => {
+      expect(screen.getByTestId('intl-auth-error').textContent).toBe(
+        '验证码发送服务暂时繁忙，建议直接使用 Google、Microsoft 或 GitHub 登录'
+      )
+    })
+
+    // 小写 access_denied
+    mockStartIntlOAuth.mockResolvedValueOnce({
+      success: false,
+      status: 'error',
+      error: 'access_denied'
+    })
+    fireEvent.click(screen.getByTestId('intl-oauth-google-btn'))
+    await waitFor(() => {
+      expect(screen.getByTestId('intl-auth-error').textContent).toBe(
+        '登录未完成，请重试或换一种方式登录'
+      )
+    })
+
+    // LOGIN_TIMEOUT
+    mockStartIntlOAuth.mockResolvedValueOnce({
+      success: false,
+      status: 'error',
+      error: 'LOGIN_TIMEOUT'
+    })
+    fireEvent.click(screen.getByTestId('intl-oauth-azure-btn'))
+    await waitFor(() => {
+      expect(screen.getByTestId('intl-auth-error').textContent).toBe(
+        '登录未完成，请重试或换一种方式登录'
+      )
+    })
+
+    // DEVICE_LOCKED_BY_OTHER
+    mockStartIntlOAuth.mockResolvedValueOnce({
+      success: false,
+      status: 'error',
+      error: 'DEVICE_LOCKED_BY_OTHER'
+    })
+    fireEvent.click(screen.getByTestId('intl-oauth-github-btn'))
+    await waitFor(() => {
+      expect(screen.getByTestId('intl-auth-error').textContent).toBe(
+        '当前设备已被其他账号锁定，请更换设备或联系管理员协助'
+      )
+    })
+  })
+
+  it('Email OTP 遇 OTP_COOLDOWN 展示大白话提示并同步服务端 cooldown_seconds 倒计时', async () => {
+    mockSendIntlEmailOtp.mockResolvedValueOnce({
+      success: false,
+      error: 'OTP_COOLDOWN',
+      cooldown_seconds: 42
+    })
+    render(<DeviceBindModal open={true} onOpenChange={vi.fn()} />)
+
+    fireEvent.change(screen.getByTestId('intl-email-input'), {
+      target: { value: 'alice@example.com' }
+    })
+    fireEvent.click(screen.getByTestId('intl-send-otp-btn'))
+
+    await waitFor(() => {
+      expect(screen.getByTestId('intl-auth-error').textContent).toBe(
+        '验证码发送过于频繁，请稍后再试'
+      )
+      expect(screen.getByTestId('intl-send-otp-btn').textContent).toContain('42')
+    })
+    expect((screen.getByTestId('intl-send-otp-btn') as HTMLButtonElement).disabled).toBe(true)
+  })
+
+  it('OAuth 与 Email OTP 的 catch 异常不向 UI 泄露底层 err.message', async () => {
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      render(<DeviceBindModal open={true} onOpenChange={vi.fn()} />)
+
+      mockStartIntlOAuth.mockRejectedValueOnce(new Error('ECONNREFUSED 127.0.0.1:54321'))
+      fireEvent.click(screen.getByTestId('intl-oauth-google-btn'))
+      await waitFor(() => {
+        expect(screen.getByTestId('intl-auth-error').textContent).toBe('网络开小差了，请稍后重试')
+      })
+      expect(screen.getByTestId('intl-auth-error').textContent).not.toContain('ECONNREFUSED')
+
+      mockSendIntlEmailOtp.mockRejectedValueOnce(new Error('IPC_CHANNEL_DISCONNECTED_SECRET'))
+      fireEvent.change(screen.getByTestId('intl-email-input'), {
+        target: { value: 'alice@example.com' }
+      })
+      fireEvent.click(screen.getByTestId('intl-send-otp-btn'))
+      await waitFor(() => {
+        expect(screen.getByTestId('intl-auth-error').textContent).toBe('网络开小差了，请稍后重试')
+      })
+      expect(screen.getByTestId('intl-auth-error').textContent).not.toContain('IPC_CHANNEL')
+
+      mockVerifyIntlEmailOtp.mockRejectedValueOnce(new Error('SQLITE_BUSY_INTERNAL'))
+      fireEvent.change(screen.getByTestId('intl-otp-input'), { target: { value: '123456' } })
+      fireEvent.click(screen.getByTestId('intl-verify-otp-btn'))
+      await waitFor(() => {
+        expect(screen.getByTestId('intl-auth-error').textContent).toBe('网络开小差了，请稍后重试')
+      })
+      expect(screen.getByTestId('intl-auth-error').textContent).not.toContain('SQLITE_BUSY')
+      expect(warnSpy).toHaveBeenCalled()
+    } finally {
+      warnSpy.mockRestore()
+    }
+  })
+
+  it('Email OTP 提交态（verifyingOtp）遇 phase === unknown 显示「网络较慢，正在确认登录结果」，结束后重置 phase', async () => {
+    let resolveVerify!: (val: any) => void
+    mockVerifyIntlEmailOtp.mockImplementationOnce(
+      () =>
+        new Promise(resolve => {
+          resolveVerify = resolve
+        })
+    )
+
+    render(<DeviceBindModal open={true} onOpenChange={vi.fn()} />)
+    fireEvent.change(screen.getByTestId('intl-email-input'), {
+      target: { value: 'alice@example.com' }
+    })
+    fireEvent.change(screen.getByTestId('intl-otp-input'), { target: { value: '123456' } })
+    fireEvent.click(screen.getByTestId('intl-verify-otp-btn'))
+
+    await waitFor(() => {
+      expect(screen.getByTestId('intl-verify-otp-btn').textContent).toContain('正在登录...')
+    })
+
+    intlAuthEventListener?.({ requestId: 'req-otp-slow', phase: 'unknown' })
+    await waitFor(() => {
+      expect(screen.getByTestId('intl-verify-otp-btn').textContent).toContain(
+        '网络较慢，正在确认登录结果'
+      )
+    })
+
+    resolveVerify({ success: false, error: 'INVALID_OTP' })
+    await waitFor(() => {
+      expect(screen.getByTestId('intl-verify-otp-btn').textContent).toBe('登录')
+    })
+  })
 })
 
 describe('DeviceEvictDialog (真实组件换绑与改用其他账号登录)', () => {

@@ -256,25 +256,31 @@ export class DeviceBindService {
     this.unseatedTokenLoaded = true
 
     const filePath = this.getUnseatedTokenFilePath()
-    if (!filePath) return
 
     try {
       if (!this.unseatedDeviceToken) {
-        if (fs.existsSync(filePath)) {
+        if (filePath && fs.existsSync(filePath)) {
           fs.unlinkSync(filePath)
         }
         return
       }
-      fs.mkdirSync(path.dirname(filePath), { recursive: true })
       if (
         typeof safeStorage !== 'undefined' &&
         typeof safeStorage?.isEncryptionAvailable === 'function' &&
         safeStorage.isEncryptionAvailable()
       ) {
+        if (!filePath) return
+        fs.mkdirSync(path.dirname(filePath), { recursive: true })
         const encrypted = safeStorage.encryptString(this.unseatedDeviceToken)
         fs.writeFileSync(filePath, encrypted)
       } else {
-        fs.writeFileSync(filePath, Buffer.from(this.unseatedDeviceToken, 'utf-8'))
+        logger.warn(
+          LogCategory.SYSTEM,
+          '[DeviceBindService] safeStorage 不可用，unseated 凭据仅驻留内存，不落明文盘'
+        )
+        if (filePath && fs.existsSync(filePath)) {
+          fs.unlinkSync(filePath)
+        }
       }
     } catch (err) {
       logger.warn(LogCategory.SYSTEM, '[DeviceBindService] 持久化独立 unseated 凭据槽异常:', err)
@@ -288,16 +294,17 @@ export class DeviceBindService {
     if (!this.unseatedTokenLoaded) {
       this.unseatedTokenLoaded = true
       const filePath = this.getUnseatedTokenFilePath()
-      if (filePath && fs.existsSync(filePath)) {
+      if (
+        filePath &&
+        fs.existsSync(filePath) &&
+        typeof safeStorage !== 'undefined' &&
+        typeof safeStorage?.isEncryptionAvailable === 'function' &&
+        safeStorage.isEncryptionAvailable()
+      ) {
         try {
           const raw = fs.readFileSync(filePath)
           if (raw.length > 0) {
-            const decrypted =
-              typeof safeStorage !== 'undefined' &&
-              typeof safeStorage?.isEncryptionAvailable === 'function' &&
-              safeStorage.isEncryptionAvailable()
-                ? safeStorage.decryptString(raw)
-                : raw.toString('utf-8')
+            const decrypted = safeStorage.decryptString(raw)
             this.unseatedDeviceToken = decrypted.trim() || null
           }
         } catch (err) {
