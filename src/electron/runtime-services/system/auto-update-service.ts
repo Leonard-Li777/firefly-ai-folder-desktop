@@ -15,6 +15,12 @@ import {
   type ShutdownCapabilities
 } from './shutdown-coordinator'
 import { checkDiskSpace } from './file-download-service'
+import {
+  evaluateShellShortCircuit,
+  type BundledBuildIdentity,
+  type LatestJsonExtension
+} from './shell-short-circuit'
+import { engineHotUpdateService } from './engine-hot-update-service'
 
 export type UpdateTrack = 'r2' | 'github'
 export type UpdateStatus =
@@ -76,6 +82,7 @@ export class AutoUpdateService {
   private hasTriedFailover = false
   private isFullDownloadFallback = false
   private activeUpdateInfo: (UpdateInfo & { minVersion?: string }) | null = null
+  private lastRemotePointer: Partial<LatestJsonExtension> | null = null
 
   private readonly R2_BASE_URL = 'https://download.iocn.cn/firefly-ai-folder'
   private readonly GITHUB_OWNER = 'Leonard-Li777'
@@ -453,6 +460,7 @@ export class AutoUpdateService {
                   finish('down')
                   return
                 }
+                this.lastRemotePointer = parsed as Partial<LatestJsonExtension>
                 this.configureFeedUrl('r2', rawFeedPath)
                 finish('alive')
               } catch (parseErr: any) {
@@ -564,6 +572,45 @@ export class AutoUpdateService {
           this.updateState({ status: 'not-available', isMandatory: false, error: null })
           return this.getState()
         }
+      }
+
+      // 分平台复合短路判定（Spec v2.8 §2.3(3) & §3.2）：
+      // 当远端 latest.json 为 schemaVersion >= 2 且本地 build-identity.json 存在时，
+      // 若壳与私有内容均未变化且无强更/引擎升级门槛，则跳过整包更新并触发双引擎热更新检查。
+      if (this.lastRemotePointer?.schemaVersion && this.lastRemotePointer.schemaVersion >= 2) {
+        const localIdentity = this.loadLocalBuildIdentity()
+        const { needsShellUpgrade, hasBrokenEngine } = engineHotUpdateService.getShellUpgradeFlags()
+        const decision = evaluateShellShortCircuit({
+          localIdentity,
+          currentPlatform: `${process.platform}-${process.arch}`,
+          remoteVersion: this.lastRemotePointer.version || '',
+          remoteSchemaVersion: this.lastRemotePointer.schemaVersion,
+          remoteShellBuildSha: this.lastRemotePointer.shellBuildSha,
+          remotePrivateContentShaByPlatform: this.lastRemotePointer.privateContentShaByPlatform,
+          remoteMinVersion: this.lastRemotePointer.minVersion || '',
+          needsShellUpgrade,
+          isManual: manual,
+          hasBrokenEngine
+        })
+        if (decision.action === 'not-available') {
+          this.updateState({ status: 'not-available', isMandatory: false, error: null })
+          return this.getState()
+        }
+        if (decision.action === 'hot-engine-only') {
+          logger.info(
+            LogCategory.SYSTEM,
+            '[AutoUpdater] 分平台复合短路命中 (same_shell_and_private_content)，跳过整包安装并触发双引擎热更新检查'
+          )
+          void engineHotUpdateService.checkAllEngines().catch(err => {
+            logger.warn(LogCategory.SYSTEM, '[AutoUpdater] 触发双引擎热更新检查失败:', err)
+          })
+          this.updateState({ status: 'not-available', isMandatory: false, error: null })
+          return this.getState()
+        }
+        logger.info(
+          LogCategory.SYSTEM,
+          `[AutoUpdater] 复合短路裁决为整包升级 (reason=${decision.reason})，继续执行 electron-updater`
+        )
       }
 
       // 复用已解析实例：严禁二次 getAutoUpdater() 再解构，避免沿用未校验的 undefined 实例
@@ -847,6 +894,32 @@ export class AutoUpdateService {
       }
     } catch {
       // 校验失败则返回 null 正常走下载流程
+    }
+    return null
+  }
+
+  /**
+   * 读取随包 build-identity.json（用于分平台复合短路判定）；缺失或解析失败返回 null（按保守整包处理）
+   */
+  private loadLocalBuildIdentity(): BundledBuildIdentity | null {
+    const candidates = [
+      path.join(process.resourcesPath || '', 'extraResources', 'configs', 'build-identity.json'),
+      path.join(process.cwd(), 'build', 'extraResources', 'configs', 'build-identity.json')
+    ]
+    for (const p of candidates) {
+      if (!p || !fs.existsSync(p)) continue
+      try {
+        const parsed = JSON.parse(fs.readFileSync(p, 'utf8')) as BundledBuildIdentity
+        if (parsed?.schemaVersion === 2 && parsed.shellBuildSha && parsed.privateContentSha) {
+          return parsed
+        }
+      } catch (err) {
+        logger.warn(
+          LogCategory.SYSTEM,
+          `[AutoUpdater] 读取本地 build-identity.json 失败 (${p}):`,
+          err
+        )
+      }
     }
     return null
   }

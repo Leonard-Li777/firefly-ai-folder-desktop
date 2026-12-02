@@ -52,6 +52,7 @@ import {
   STATUS_VERIFY_TIMEOUT_MS
 } from './mount-verify-classify'
 import { isLocalDevRuntime } from '../../../main/worktree-env'
+import { engineHotUpdateService } from '../engine-hot-update-service'
 import { OmniInstanceLock, OmniTokenManager } from '../omni-security'
 import { OmniPerceptionHttpError, type VisualVocabStatusTelemetry } from './types'
 import type { AssetsReloadResult } from '../visual-vocab-txn'
@@ -248,6 +249,9 @@ export function omniProberBuildOmniExecutableCandidatePaths(host: any): string[]
     push(path.join(root, '..', 'omni', 'target', 'release', exeName))
     push(path.join(root, '..', 'omni', 'target', 'debug', exeName))
   }
+
+  // 1.5 热更新激活槽位覆盖（经 Ed25519 签名 + 伴生库闭合校验的槽位优先于随包基线）
+  push(engineHotUpdateService.getActiveExecutableOverride('firefly-omni'))
 
   // 2. 生产打包或部署态：通过 ResourceLocator 解析随包 bin/omni
   push(

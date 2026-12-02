@@ -48,6 +48,8 @@ import {
   STATUS_VERIFY_TIMEOUT_MS
 } from './mount-verify-classify'
 import { isLocalDevRuntime } from '../../../main/worktree-env'
+import { engineHotUpdateService } from '../engine-hot-update-service'
+import type { SlotRecord, HotSwapResult } from '@firefly/shared'
 import { OmniInstanceLock, OmniTokenManager } from '../omni-security'
 import { OmniPerceptionHttpError, type VisualVocabStatusTelemetry } from './types'
 import type { AssetsReloadResult } from '../visual-vocab-txn'
@@ -1216,6 +1218,27 @@ export class OmniService {
    */
   public getOmniToken(): string | null {
     return this.tokenManager?.readToken()?.token || null
+  }
+
+  /**
+   * 全事务热更新换装入口（Ticket 07）：通过 EngineHotUpdateService + HotSwapWatchdogController
+   * 协调 Omni 停机 -> 切槽 -> 启动 -> checkHealth 探活，失败自动回滚随包基线。
+   */
+  public async hotSwapBinary(
+    targetSlot: SlotRecord,
+    opts?: {
+      watchdogMs?: number
+      graceMs?: number
+      rollbackBudgetMs?: number
+      filesInSlot?: string[]
+    }
+  ): Promise<HotSwapResult> {
+    engineHotUpdateService.registerRuntimeAdapter('firefly-omni', {
+      stop: () => this.stop(),
+      start: () => this.start(),
+      probe: () => this.checkHealth({ timeoutMs: 3000 })
+    })
+    return engineHotUpdateService.hotSwapEngine('firefly-omni', targetSlot, opts)
   }
 
   /**
