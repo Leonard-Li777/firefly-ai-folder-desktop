@@ -27,10 +27,11 @@ export function normalizeDevicePlatform(
 export interface DeviceBindStatus {
   success: boolean
   bound: boolean
+  requires_device_token?: boolean
   slot_index?: number
   account_tier?: string
   device_tier?: string
-  status?: 'active' | 'unclaimed' | 'unbound'
+  status?: 'active' | 'unclaimed' | 'unbound' | 'bound_token_required'
   device_consumed_invitation?: boolean
   error?: string
 }
@@ -516,9 +517,17 @@ export class DeviceBindService {
         return { success: false, bound: false, error: error.message }
       }
 
+      // 失败封闭（fail-closed）：云端虽有该 machine_id 的活跃绑定槽位，但未通过 x-device-token 校验
+      // （例如清理 userData / 本地凭据丢失或失效）时返回 bound_token_required + requires_device_token=true。
+      // 此时本地未持有有效登录会话，bound 必须判为 false，强制触发重新登录取回 device_token。
+      const requiresDeviceToken =
+        data?.requires_device_token === true || data?.status === 'bound_token_required'
+      const isAuthenticatedBound = !!data?.bound && !requiresDeviceToken
+
       return {
         success: true,
-        bound: !!data?.bound,
+        bound: isAuthenticatedBound,
+        requires_device_token: requiresDeviceToken,
         slot_index: data?.slot_index,
         account_tier: data?.account_tier ?? data?.effective_tier,
         device_tier: data?.device_tier ?? data?.effective_tier,
