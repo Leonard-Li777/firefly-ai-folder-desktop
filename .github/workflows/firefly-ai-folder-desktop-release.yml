@@ -1499,3 +1499,19 @@ jobs:
           BUNDLED_ENGINES_JSON: ${{ needs.plan.outputs.bundled_engines_json }}
         run: |
           node pro/scripts/ci/finalize-release.js
+
+      - name: 触发发布包端到端功能测试 (e2e-release-test.yml)
+        if: needs.plan.outputs.release_channel == 'candidate'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PROMOTE_TOKEN || secrets.GITHUB_TOKEN }}
+          PKG_VERSION: ${{ needs.plan.outputs.pkg_version }}
+        run: |
+          gh workflow run e2e-release-test.yml \
+            -R "${{ github.repository }}" \
+            --ref release \
+            -f "tag_name=v${PKG_VERSION}" \
+            -f "skip_marketing_deploy=true" \
+            -f "region=cn" \
+            -f "platform_scope=all-platforms"
+          echo "✅ 已自动触发 e2e-release-test.yml (tag=v${PKG_VERSION}, region=cn, skip_marketing_deploy=true)"

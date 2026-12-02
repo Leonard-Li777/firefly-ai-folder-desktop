@@ -813,6 +813,15 @@ export default defineConfig(({ command, mode }) => {
           ...(fs.existsSync(path.resolve(__dirname, 'node_modules/yauzl/index.js'))
             ? { yauzl: fs.realpathSync(path.resolve(__dirname, 'node_modules/yauzl/index.js')) }
             : {}),
+          ...(fs.existsSync(path.resolve(__dirname, 'node_modules/fix-path/index.js'))
+            ? { 'fix-path': fs.realpathSync(path.resolve(__dirname, 'node_modules/fix-path/index.js')) }
+            : {}),
+          ...(fs.existsSync(path.resolve(__dirname, 'node_modules/shell-path/index.js'))
+            ? { 'shell-path': fs.realpathSync(path.resolve(__dirname, 'node_modules/shell-path/index.js')) }
+            : {}),
+          ...(fs.existsSync(path.resolve(__dirname, 'node_modules/shell-env/index.js'))
+            ? { 'shell-env': fs.realpathSync(path.resolve(__dirname, 'node_modules/shell-env/index.js')) }
+            : {}),
           react: resolveNodeModule('react'),
           'react-dom': resolveNodeModule('react-dom')
         }
@@ -983,6 +992,15 @@ export default defineConfig(({ command, mode }) => {
           '@pro/*': path.resolve(proAliasDir, '*'),
           ...(fs.existsSync(path.resolve(__dirname, 'node_modules/yauzl/index.js'))
             ? { yauzl: fs.realpathSync(path.resolve(__dirname, 'node_modules/yauzl/index.js')) }
+            : {}),
+          ...(fs.existsSync(path.resolve(__dirname, 'node_modules/fix-path/index.js'))
+            ? { 'fix-path': fs.realpathSync(path.resolve(__dirname, 'node_modules/fix-path/index.js')) }
+            : {}),
+          ...(fs.existsSync(path.resolve(__dirname, 'node_modules/shell-path/index.js'))
+            ? { 'shell-path': fs.realpathSync(path.resolve(__dirname, 'node_modules/shell-path/index.js')) }
+            : {}),
+          ...(fs.existsSync(path.resolve(__dirname, 'node_modules/shell-env/index.js'))
+            ? { 'shell-env': fs.realpathSync(path.resolve(__dirname, 'node_modules/shell-env/index.js')) }
             : {}),
           react: resolveNodeModule('react'),
           'react-dom': resolveNodeModule('react-dom')
