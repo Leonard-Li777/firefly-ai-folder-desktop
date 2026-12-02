@@ -234,4 +234,46 @@ describe('DeviceBindService (国际版 seat-device 5 处透传与 unseated 凭�
       fs.rmSync(tmpDir, { recursive: true, force: true })
     }
   })
+
+  it('云端返回 bound_token_required / requires_device_token 时 getDeviceBindStatus 归一化 bound=false 强制重新登录', async () => {
+    mockRpc.mockResolvedValueOnce({
+      data: {
+        success: true,
+        bound: true,
+        status: 'bound_token_required',
+        bind_result: 'bound',
+        slot_index: 1,
+        requires_device_token: true,
+        device_consumed_invitation: true
+      },
+      error: null
+    })
+
+    const res = await service.getDeviceBindStatus()
+    expect(res.success).toBe(true)
+    expect(res.bound).toBe(false)
+    expect(res.requires_device_token).toBe(true)
+    expect(res.status).toBe('bound_token_required')
+    expect(res.device_consumed_invitation).toBe(true)
+  })
+
+  it('云端返回已鉴权 active 且无 requires_device_token 时 getDeviceBindStatus 保持 bound=true', async () => {
+    mockRpc.mockResolvedValueOnce({
+      data: {
+        success: true,
+        bound: true,
+        status: 'active',
+        slot_index: 1,
+        effective_tier: 'pro',
+        device_consumed_invitation: false
+      },
+      error: null
+    })
+
+    const res = await service.getDeviceBindStatus()
+    expect(res.success).toBe(true)
+    expect(res.bound).toBe(true)
+    expect(res.requires_device_token).toBe(false)
+    expect(res.status).toBe('active')
+  })
 })
