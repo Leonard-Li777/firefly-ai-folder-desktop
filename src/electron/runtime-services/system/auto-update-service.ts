@@ -209,6 +209,9 @@ export class AutoUpdateService {
       })
     }, 5000)
 
+    // 启动双引擎独立热更新后台调度（45s 延迟首检 + 6h 周期轮询）
+    engineHotUpdateService.startBackgroundPolling()
+
     // 启动 4 小时周期性静默轮询更新 (Spec L74/L218)
     if (this.pollTimer) {
       clearInterval(this.pollTimer)

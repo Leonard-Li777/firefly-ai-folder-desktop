@@ -11,11 +11,16 @@
 
 import * as fs from 'node:fs'
 import * as path from 'node:path'
+import * as crypto from 'node:crypto'
+import { execFileSync } from 'node:child_process'
 import { app } from 'electron'
 import {
   logger,
   LogCategory,
+  isTestEnvironment,
   HotSwapWatchdogController,
+  checkDiskSpace,
+  computeNextRetryAt,
   createDefaultEngineState,
   evaluateHotEngineEnvelope,
   reconcileOnDesktopUpgrade,
@@ -31,6 +36,11 @@ import {
 import { engineSwappingCoordinator } from '../engine-bridge/engine-swapping-coordinator'
 
 const HOT_ENVELOPE_BASE_URL = 'https://download.iocn.cn/firefly-resources/hot-engines'
+const HOT_ARCHIVE_R2_BASE = 'https://download.iocn.cn/firefly-resources'
+const HOT_ARCHIVE_GH_BASE =
+  'https://github.com/Leonard-Li777/firefly-resources/releases/download/resources'
+const STARTUP_POLL_DELAY_MS = 45_000
+const PERIODIC_POLL_INTERVAL_MS = 6 * 60 * 60 * 1000
 
 export interface EngineRuntimeAdapter {
   stop: () => Promise<void>
@@ -87,18 +97,27 @@ export class EngineHotUpdateService {
   private watchdog: HotSwapWatchdogController | null = null
   private state: HotUpdateRootState
   private readonly stateFilePath: string
+  private readonly slotsRootDir: string
   private readonly adapters = new Map<HotEngineId, EngineRuntimeAdapter>()
   private readonly activeExecutableOverrides = new Map<HotEngineId, string>()
   private readonly fetchEnvelopeFn: (engineId: HotEngineId) => Promise<HotEngineEnvelope>
+  private readonly downloadArchiveFn: (assetName: string, destPath: string) => Promise<void>
+  private startupTimer: ReturnType<typeof setTimeout> | null = null
+  private periodicTimer: ReturnType<typeof setInterval> | null = null
 
   public constructor(opts?: {
     stateFilePath?: string
+    slotsRootDir?: string
     desktopVersion?: string
     fetchEnvelope?: (engineId: HotEngineId) => Promise<HotEngineEnvelope>
+    downloadArchive?: (assetName: string, destPath: string) => Promise<void>
   }) {
     const desktopVersion = opts?.desktopVersion || this.resolveDesktopVersion()
     this.stateFilePath = opts?.stateFilePath || this.resolveDefaultStatePath()
+    this.slotsRootDir = opts?.slotsRootDir || path.join(path.dirname(this.stateFilePath), 'slots')
     this.fetchEnvelopeFn = opts?.fetchEnvelope || (id => this.defaultFetchEnvelope(id))
+    this.downloadArchiveFn =
+      opts?.downloadArchive || ((assetName, dest) => this.defaultDownloadArchive(assetName, dest))
     this.state = this.loadState(desktopVersion)
     this.syncOverridesFromState()
   }
@@ -472,10 +491,192 @@ export class EngineHotUpdateService {
     return { engineId, action: 'swap_failed', reason: swapResult.errorCode, swapResult }
   }
 
-  public async checkAllEngines(): Promise<HotUpdateCheckOutcome[]> {
+  private async defaultDownloadArchive(assetName: string, destPath: string): Promise<void> {
+    const urls = [`${HOT_ARCHIVE_R2_BASE}/${assetName}`, `${HOT_ARCHIVE_GH_BASE}/${assetName}`]
+    let lastErr: Error | null = null
+    for (const url of urls) {
+      try {
+        const res = await fetch(url, { headers: { 'Cache-Control': 'no-cache' } })
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status} downloading ${url}`)
+        }
+        const buf = Buffer.from(await res.arrayBuffer())
+        fs.mkdirSync(path.dirname(destPath), { recursive: true })
+        fs.writeFileSync(destPath, buf)
+        return
+      } catch (err: any) {
+        lastErr = err instanceof Error ? err : new Error(String(err))
+      }
+    }
+    throw lastErr || new Error(`ERR_HOT_ARCHIVE_DOWNLOAD_FAILED: ${assetName}`)
+  }
+
+  private collectRelativeFiles(rootDir: string, currentDir: string = rootDir): string[] {
+    const out: string[] = []
+    for (const ent of fs.readdirSync(currentDir, { withFileTypes: true })) {
+      const full = path.join(currentDir, ent.name)
+      if (ent.isDirectory()) {
+        out.push(...this.collectRelativeFiles(rootDir, full))
+      } else {
+        out.push(path.relative(rootDir, full).replace(/\\/g, '/'))
+      }
+    }
+    return out
+  }
+
+  private extractArchive(archivePath: string, targetDir: string): void {
+    fs.rmSync(targetDir, { recursive: true, force: true })
+    fs.mkdirSync(targetDir, { recursive: true })
+    if (archivePath.endsWith('.zip')) {
+      if (process.platform === 'win32') {
+        execFileSync(
+          'powershell',
+          [
+            '-NoProfile',
+            '-Command',
+            `Expand-Archive -Path '${archivePath.replace(/'/g, "''")}' -DestinationPath '${targetDir.replace(/'/g, "''")}' -Force`
+          ],
+          { stdio: 'pipe' }
+        )
+      } else {
+        execFileSync('unzip', ['-qo', archivePath, '-d', targetDir], { stdio: 'pipe' })
+      }
+    } else {
+      execFileSync('tar', ['-xzf', archivePath, '-C', targetDir], { stdio: 'pipe' })
+    }
+  }
+
+  /**
+   * 默认热更槽位准备器：磁盘空间预检 -> 下载归档 -> SHA-256 硬校验 -> 解压至 slots/ -> 伴生库闭合校验
+   */
+  public async defaultPrepareSlot(
+    engineId: HotEngineId,
+    envelope: HotEngineEnvelope
+  ): Promise<SlotRecord> {
+    const platformKey = getCurrentPlatformKey()
+    const asset = envelope.payload.platforms[platformKey]
+    if (!asset || !asset.name || !asset.sha256) {
+      throw new Error(`ERR_HOT_PLATFORM_ASSET_MISSING: ${engineId} 缺失平台 ${platformKey} 资产`)
+    }
+
+    const requiredBytes = Math.max(asset.uncompressedSize || asset.size * 2, 1024 * 1024) * 2
+    try {
+      const freeBytes = checkDiskSpace(this.slotsRootDir)
+      if (freeBytes < requiredBytes) {
+        throw new Error(
+          `ERR_HOT_DISK_INSUFFICIENT: 可用空间 ${freeBytes} < 所需安全阈值 ${requiredBytes}`
+        )
+      }
+    } catch (err: any) {
+      if (String(err?.message || '').includes('ERR_HOT_DISK_INSUFFICIENT')) throw err
+    }
+
+    const tmpDir = path.join(this.slotsRootDir, '.tmp')
+    fs.mkdirSync(tmpDir, { recursive: true })
+    const archivePath = path.join(tmpDir, `${Date.now()}-${asset.name}`)
+    try {
+      await this.downloadArchiveFn(asset.name, archivePath)
+      const actualSha = crypto
+        .createHash('sha256')
+        .update(fs.readFileSync(archivePath))
+        .digest('hex')
+        .toLowerCase()
+      if (actualSha !== asset.sha256.toLowerCase()) {
+        throw new Error(
+          `ERR_HOT_ARCHIVE_SHA256_MISMATCH: expected ${asset.sha256}, got ${actualSha} (${asset.name})`
+        )
+      }
+
+      const slotDir = path.join(
+        this.slotsRootDir,
+        engineId,
+        `${envelope.payload.version}-${actualSha.slice(0, 8)}`
+      )
+      this.extractArchive(archivePath, slotDir)
+      const filesInSlot = this.collectRelativeFiles(slotDir)
+      const platform =
+        process.platform === 'win32' ? 'win32' : process.platform === 'darwin' ? 'darwin' : 'linux'
+      const closure = verifyCompanionClosure({ engineId, platform, filesInSlot })
+      if (!closure.ok) {
+        fs.rmSync(slotDir, { recursive: true, force: true })
+        throw new Error(`ERR_COMPANION_CLOSURE_FAILED: ${closure.errors.join('; ')}`)
+      }
+
+      return {
+        version: envelope.payload.version,
+        sha256: actualSha,
+        slotDir,
+        installedAt: new Date().toISOString()
+      }
+    } finally {
+      try {
+        if (fs.existsSync(archivePath)) fs.unlinkSync(archivePath)
+      } catch {
+        // ignore temp cleanup failure
+      }
+    }
+  }
+
+  public startBackgroundPolling(): void {
+    if (isTestEnvironment()) return
+    if (this.startupTimer || this.periodicTimer) return
+    this.startupTimer = setTimeout(() => {
+      this.startupTimer = null
+      void this.checkAllEngines().catch(err => {
+        logger.warn(LogCategory.SYSTEM, '[EngineHotUpdate] 启动首轮热更检查失败:', err)
+      })
+    }, STARTUP_POLL_DELAY_MS)
+    this.periodicTimer = setInterval(() => {
+      void this.checkAllEngines().catch(err => {
+        logger.warn(LogCategory.SYSTEM, '[EngineHotUpdate] 定时热更检查失败:', err)
+      })
+    }, PERIODIC_POLL_INTERVAL_MS)
+  }
+
+  public stopBackgroundPolling(): void {
+    if (this.startupTimer) {
+      clearTimeout(this.startupTimer)
+      this.startupTimer = null
+    }
+    if (this.periodicTimer) {
+      clearInterval(this.periodicTimer)
+      this.periodicTimer = null
+    }
+  }
+
+  public async checkAllEngines(options?: {
+    dryCheckOnly?: boolean
+  }): Promise<HotUpdateCheckOutcome[]> {
     const results: HotUpdateCheckOutcome[] = []
+    const now = Date.now()
     for (const engineId of ['firefly-omni', 'firefly-ai-engine'] as HotEngineId[]) {
-      results.push(await this.checkAndApplyHotUpdate(engineId))
+      const st = this.state.engines[engineId]
+      if (st.nextRetryAt && now < st.nextRetryAt) {
+        results.push({ engineId, action: 'skipped_or_rejected', reason: 'backoff_cooldown' })
+        continue
+      }
+      try {
+        const outcome = await this.checkAndApplyHotUpdate(engineId, {
+          prepareSlot: options?.dryCheckOnly
+            ? undefined
+            : envelope => this.defaultPrepareSlot(engineId, envelope)
+        })
+        results.push(outcome)
+      } catch (err: any) {
+        st.consecutiveFailures += 1
+        st.nextRetryAt = computeNextRetryAt(st.consecutiveFailures, now)
+        this.persistState()
+        logger.warn(
+          LogCategory.SYSTEM,
+          `[EngineHotUpdate] ${engineId} 热更准备/换装失败，已进入退避冷却:`,
+          err
+        )
+        results.push({
+          engineId,
+          action: 'swap_failed',
+          reason: String(err?.message ?? err)
+        })
+      }
     }
     return results
   }
