@@ -487,36 +487,12 @@ jobs:
               chmod +x "$APP_BIN" || true
               echo "Located DEB binary: $APP_BIN"
               export TEST_APP_EXECUTABLE="$APP_BIN"
-
-              # 检查并解包 app.asar 以补齐原生模块（保障历史 Release 兼容）
-              for res_dir in "/usr/lib/firefly-ai-folder-cn/resources" "/usr/lib/firefly-ai-folder/resources" "/opt/firefly-ai-folder/resources"; do
-                if [ -f "$res_dir/app.asar" ]; then
-                  echo "[E2E Fix] 检测到 $res_dir/app.asar，正在解包并注入 Electron 匹配的原生模块..."
-                  cd "$res_dir"
-                  npx --yes asar extract app.asar app
-                  mv app.asar app.asar.bak
-                  
-                  mkdir -p /tmp/node_fix && cd /tmp/node_fix
-                  npm_config_runtime=electron \
-                  npm_config_target=32.3.3 \
-                  npm_config_disturl=https://electronjs.org/headers \
-                  npm_config_build_from_source=true \
-                  npm install --no-save better-sqlite3@11.8.1 || true
-                  
-                  if [ -f "/tmp/node_fix/node_modules/better-sqlite3/build/Release/better_sqlite3.node" ]; then
-                    mkdir -p "$res_dir/app/node_modules/better-sqlite3/build/Release"
-                    cp "/tmp/node_fix/node_modules/better-sqlite3/build/Release/better_sqlite3.node" "$res_dir/app/node_modules/better-sqlite3/build/Release/"
-                    echo "[E2E Fix] 成功将 Electron ABI 128 better_sqlite3.node 注入到 $res_dir/app"
-                  fi
-                  cd /work
-                  break
-                fi
-              done
               
               export IS_E2E_TEST=true
               export PLAYWRIGHT_TEST_TYPE=e2e
               export IS_INTEGRATION_TEST=false
-              xvfb-run -a npx --prefix pro/tests/e2e/release-pkg playwright test --config=pro/tests/e2e/release-pkg/config/playwright.release.config.ts
+              TEST_EXIT=0
+              xvfb-run -a npx --prefix pro/tests/e2e/release-pkg playwright test --config=pro/tests/e2e/release-pkg/config/playwright.release.config.ts || TEST_EXIT=$?
               
               # 在容器内部直接将 logs/app.log 复制到 html 目录并开放读写权限
               mkdir -p pro/tests/e2e/release-pkg/reports/html
@@ -524,6 +500,7 @@ jobs:
                 cp "pro/tests/e2e/release-pkg/reports/logs/app.log" "pro/tests/e2e/release-pkg/reports/html/app.log" || true
               fi
               chmod -R 777 pro/tests/e2e/release-pkg/reports || true
+              exit $TEST_EXIT
             '
 
       - name: Bundle Logs into Report Artifact
@@ -651,36 +628,12 @@ jobs:
               chmod +x "$APP_BIN" || true
               echo "Located RPM binary: $APP_BIN"
               export TEST_APP_EXECUTABLE="$APP_BIN"
-
-              # 检查并解包 app.asar 以补齐原生模块（保障历史 Release 兼容）
-              for res_dir in "/usr/lib/firefly-ai-folder-cn/resources" "/usr/lib/firefly-ai-folder/resources" "/opt/firefly-ai-folder/resources"; do
-                if [ -f "$res_dir/app.asar" ]; then
-                  echo "[E2E Fix] 检测到 $res_dir/app.asar，正在解包并注入 Electron 匹配的原生模块..."
-                  cd "$res_dir"
-                  npx --yes asar extract app.asar app
-                  mv app.asar app.asar.bak
-                  
-                  mkdir -p /tmp/node_fix && cd /tmp/node_fix
-                  npm_config_runtime=electron \
-                  npm_config_target=32.3.3 \
-                  npm_config_disturl=https://electronjs.org/headers \
-                  npm_config_build_from_source=true \
-                  npm install --no-save better-sqlite3@11.8.1 || true
-                  
-                  if [ -f "/tmp/node_fix/node_modules/better-sqlite3/build/Release/better_sqlite3.node" ]; then
-                    mkdir -p "$res_dir/app/node_modules/better-sqlite3/build/Release"
-                    cp "/tmp/node_fix/node_modules/better-sqlite3/build/Release/better_sqlite3.node" "$res_dir/app/node_modules/better-sqlite3/build/Release/"
-                    echo "[E2E Fix] 成功将 Electron ABI 128 better_sqlite3.node 注入到 $res_dir/app"
-                  fi
-                  cd /work
-                  break
-                fi
-              done
               
               export IS_E2E_TEST=true
               export PLAYWRIGHT_TEST_TYPE=e2e
               export IS_INTEGRATION_TEST=false
-              xvfb-run -a npx --prefix pro/tests/e2e/release-pkg playwright test --config=pro/tests/e2e/release-pkg/config/playwright.release.config.ts
+              TEST_EXIT=0
+              xvfb-run -a npx --prefix pro/tests/e2e/release-pkg playwright test --config=pro/tests/e2e/release-pkg/config/playwright.release.config.ts || TEST_EXIT=$?
               
               # 在容器内部直接将 logs/app.log 复制到 html 目录并开放读写权限
               mkdir -p pro/tests/e2e/release-pkg/reports/html
@@ -688,6 +641,7 @@ jobs:
                 cp "pro/tests/e2e/release-pkg/reports/logs/app.log" "pro/tests/e2e/release-pkg/reports/html/app.log" || true
               fi
               chmod -R 777 pro/tests/e2e/release-pkg/reports || true
+              exit $TEST_EXIT
             '
 
       - name: Bundle Logs into Report Artifact
