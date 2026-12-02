@@ -655,6 +655,7 @@ export default defineConfig(({ command, mode }) => {
           // 3) 保留悬空相对 require 构建期硬门禁。
           name: 'ff-main-bundle-audit',
           apply: 'build',
+          enforce: 'pre',
           generateBundle(_options, bundle) {
             const dangling: string[] = []
             const builtins = new Set([
@@ -664,7 +665,7 @@ export default defineConfig(({ command, mode }) => {
               'original-fs'
             ])
             const packagesMap: Record<string, Set<string>> = {}
-            const protectedChunks: string[] = []
+            const protectedChunks = new Set<string>()
             const bundleFileSet = new Set(Object.keys(bundle).map(k => k.replace(/\\/g, '/')))
 
             const recordExternalPkg = (spec: string, chunkFile: string) => {
@@ -684,10 +685,15 @@ export default defineConfig(({ command, mode }) => {
             }
 
             for (const [fileName, output] of Object.entries(bundle)) {
-              if (output.type !== 'chunk') continue
               const normalized = fileName.replace(/\\/g, '/')
+              if (output.type !== 'chunk') {
+                if (/^protected-.*\.jsc$/.test(normalized)) {
+                  protectedChunks.add(normalized)
+                }
+                continue
+              }
               if (/^protected-.*\.js$/.test(normalized)) {
-                protectedChunks.push(normalized.replace(/\.js$/, '.jsc'))
+                protectedChunks.add(normalized.replace(/\.js$/, '.jsc'))
               }
 
               // 1) 悬空相对 require 检查
@@ -719,7 +725,7 @@ export default defineConfig(({ command, mode }) => {
                 {
                   schemaVersion: 1,
                   generatedAt: new Date().toISOString(),
-                  protectedChunks: protectedChunks.sort(),
+                  protectedChunks: Array.from(protectedChunks).sort(),
                   packages: serializedPackages
                 },
                 null,
@@ -814,19 +820,37 @@ export default defineConfig(({ command, mode }) => {
             ? { yauzl: fs.realpathSync(path.resolve(__dirname, 'node_modules/yauzl/index.js')) }
             : {}),
           ...(fs.existsSync(path.resolve(__dirname, 'node_modules/fix-path/index.js'))
-            ? { 'fix-path': fs.realpathSync(path.resolve(__dirname, 'node_modules/fix-path/index.js')) }
+            ? {
+                'fix-path': fs.realpathSync(
+                  path.resolve(__dirname, 'node_modules/fix-path/index.js')
+                )
+              }
             : {}),
           ...(fs.existsSync(path.resolve(__dirname, 'node_modules/shell-path/index.js'))
-            ? { 'shell-path': fs.realpathSync(path.resolve(__dirname, 'node_modules/shell-path/index.js')) }
+            ? {
+                'shell-path': fs.realpathSync(
+                  path.resolve(__dirname, 'node_modules/shell-path/index.js')
+                )
+              }
             : {}),
           ...(fs.existsSync(path.resolve(__dirname, 'node_modules/shell-env/index.js'))
-            ? { 'shell-env': fs.realpathSync(path.resolve(__dirname, 'node_modules/shell-env/index.js')) }
+            ? {
+                'shell-env': fs.realpathSync(
+                  path.resolve(__dirname, 'node_modules/shell-env/index.js')
+                )
+              }
             : {}),
           ...(fs.existsSync(path.resolve(__dirname, 'node_modules/chokidar/index.js'))
-            ? { chokidar: fs.realpathSync(path.resolve(__dirname, 'node_modules/chokidar/index.js')) }
+            ? {
+                chokidar: fs.realpathSync(path.resolve(__dirname, 'node_modules/chokidar/index.js'))
+              }
             : {}),
           ...(fs.existsSync(path.resolve(__dirname, 'node_modules/fs-extra/lib/index.js'))
-            ? { 'fs-extra': fs.realpathSync(path.resolve(__dirname, 'node_modules/fs-extra/lib/index.js')) }
+            ? {
+                'fs-extra': fs.realpathSync(
+                  path.resolve(__dirname, 'node_modules/fs-extra/lib/index.js')
+                )
+              }
             : {}),
           react: resolveNodeModule('react'),
           'react-dom': resolveNodeModule('react-dom')
@@ -1003,19 +1027,37 @@ export default defineConfig(({ command, mode }) => {
             ? { yauzl: fs.realpathSync(path.resolve(__dirname, 'node_modules/yauzl/index.js')) }
             : {}),
           ...(fs.existsSync(path.resolve(__dirname, 'node_modules/fix-path/index.js'))
-            ? { 'fix-path': fs.realpathSync(path.resolve(__dirname, 'node_modules/fix-path/index.js')) }
+            ? {
+                'fix-path': fs.realpathSync(
+                  path.resolve(__dirname, 'node_modules/fix-path/index.js')
+                )
+              }
             : {}),
           ...(fs.existsSync(path.resolve(__dirname, 'node_modules/shell-path/index.js'))
-            ? { 'shell-path': fs.realpathSync(path.resolve(__dirname, 'node_modules/shell-path/index.js')) }
+            ? {
+                'shell-path': fs.realpathSync(
+                  path.resolve(__dirname, 'node_modules/shell-path/index.js')
+                )
+              }
             : {}),
           ...(fs.existsSync(path.resolve(__dirname, 'node_modules/shell-env/index.js'))
-            ? { 'shell-env': fs.realpathSync(path.resolve(__dirname, 'node_modules/shell-env/index.js')) }
+            ? {
+                'shell-env': fs.realpathSync(
+                  path.resolve(__dirname, 'node_modules/shell-env/index.js')
+                )
+              }
             : {}),
           ...(fs.existsSync(path.resolve(__dirname, 'node_modules/chokidar/index.js'))
-            ? { chokidar: fs.realpathSync(path.resolve(__dirname, 'node_modules/chokidar/index.js')) }
+            ? {
+                chokidar: fs.realpathSync(path.resolve(__dirname, 'node_modules/chokidar/index.js'))
+              }
             : {}),
           ...(fs.existsSync(path.resolve(__dirname, 'node_modules/fs-extra/lib/index.js'))
-            ? { 'fs-extra': fs.realpathSync(path.resolve(__dirname, 'node_modules/fs-extra/lib/index.js')) }
+            ? {
+                'fs-extra': fs.realpathSync(
+                  path.resolve(__dirname, 'node_modules/fs-extra/lib/index.js')
+                )
+              }
             : {}),
           react: resolveNodeModule('react'),
           'react-dom': resolveNodeModule('react-dom')

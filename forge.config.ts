@@ -1229,11 +1229,26 @@ const config: ForgeConfig = {
           }
 
           if (fs.existsSync(binDir)) {
-            console.log(`[postPackage] 正在修复目录权限: ${binDir}\n`)
+            console.log(`[postPackage] 正在精准修复目录权限: ${binDir}\n`)
             try {
-              // 递归为 bin 目录下的所有文件添加可执行权限
-              execSync(`chmod -R +x "${binDir}"`)
-              console.log(`[postPackage] 成功为 ${binDir} 下的所有文件添加了可执行权限\n`)
+              const NON_EXEC_FILE_RE = /(\.so(\.|$)|\.dll$|\.dylib$|\.json$|\.txt$)/i
+              const applyPrecisePermissions = (dir: string) => {
+                fs.chmodSync(dir, 0o755)
+                for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+                  const fullPath = path.join(dir, entry.name)
+                  const lstat = fs.lstatSync(fullPath)
+                  if (lstat.isSymbolicLink()) continue
+                  if (lstat.isDirectory()) {
+                    applyPrecisePermissions(fullPath)
+                  } else if (lstat.isFile()) {
+                    fs.chmodSync(fullPath, NON_EXEC_FILE_RE.test(entry.name) ? 0o644 : 0o755)
+                  }
+                }
+              }
+              applyPrecisePermissions(binDir)
+              console.log(
+                `[postPackage] 成功为 ${binDir} 精准设置权限（可执行文件 0755，共享库与文本 0644）\n`
+              )
             } catch (error: any) {
               console.error(`[postPackage] 修复权限失败: ${error.message}\n`)
             }
@@ -1400,8 +1415,10 @@ const config: ForgeConfig = {
           const verifyRes = runVerifyBundleIntegrity({
             out: outputPath,
             platform,
+            arch,
             desktopRoot: __dirname,
-            externalManifestPath: path.join(__dirname, 'build', '.external-requires.json')
+            externalManifestPath: path.join(__dirname, 'build', '.external-requires.json'),
+            expectSigned: FLAGS.IS_CODESIGNING_ENABLED && platform === 'win32'
           })
           if (!verifyRes.ok) {
             throw new Error(
