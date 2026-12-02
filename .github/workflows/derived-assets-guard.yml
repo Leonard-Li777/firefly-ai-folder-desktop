@@ -65,9 +65,12 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.PRO_RESOURCES_READ || secrets.PRO_SUBMODULE_TOKEN }}
+          ENV_DESKTOP_BUILD_B64: ${{ secrets.ENV_DESKTOP_BUILD }}
           ENV_BASE_B64: ${{ secrets.ENV_BASE }}
         run: |
-          if [ -n "$ENV_BASE_B64" ] && [ ! -f ".env" ]; then
+          if [ -n "$ENV_DESKTOP_BUILD_B64" ] && [ ! -f ".env" ]; then
+            echo "$ENV_DESKTOP_BUILD_B64" | base64 --decode > .env
+          elif [ -n "$ENV_BASE_B64" ] && [ ! -f ".env" ]; then
             echo "$ENV_BASE_B64" | base64 --decode > .env
           fi
           if [ ! -f "apps/desktop/build/extraResources/semantic/semantic.pack" ]; then

@@ -366,12 +366,18 @@ jobs:
       - name: Create Production Env
         shell: bash
         env:
+          ENV_DESKTOP_BUILD_B64: ${{ secrets.ENV_DESKTOP_BUILD }}
           ENV_BASE_B64: ${{ secrets.ENV_BASE }}
           ENV_PROD_B64: ${{ secrets.ENV_PROD }}
         run: |
           echo "📝 Injecting environment variables from Base64..."
-          echo "$ENV_BASE_B64" | base64 --decode > .env
-          echo "$ENV_PROD_B64" | base64 --decode > .env.production
+          if [ -n "$ENV_DESKTOP_BUILD_B64" ]; then
+            echo "$ENV_DESKTOP_BUILD_B64" | base64 --decode > .env
+            cp .env .env.production
+          else
+            echo "$ENV_BASE_B64" | base64 --decode > .env
+            echo "$ENV_PROD_B64" | base64 --decode > .env.production
+          fi
           echo "📄 Showing filtered .env contents:"
           grep -E "VITE_POSTHOG_HOST|SUPABASE_URL" .env || true
 
@@ -706,12 +712,18 @@ jobs:
       - name: Create Production Env
         shell: bash
         env:
+          ENV_DESKTOP_BUILD_B64: ${{ secrets.ENV_DESKTOP_BUILD }}
           ENV_BASE_B64: ${{ secrets.ENV_BASE }}
           ENV_PROD_B64: ${{ secrets.ENV_PROD }}
         run: |
           echo "📝 Injecting environment variables from Base64..."
-          echo "$ENV_BASE_B64" | base64 --decode > .env
-          echo "$ENV_PROD_B64" | base64 --decode > .env.production
+          if [ -n "$ENV_DESKTOP_BUILD_B64" ]; then
+            echo "$ENV_DESKTOP_BUILD_B64" | base64 --decode > .env
+            cp .env .env.production
+          else
+            echo "$ENV_BASE_B64" | base64 --decode > .env
+            echo "$ENV_PROD_B64" | base64 --decode > .env.production
+          fi
           echo "📄 Showing filtered .env contents:"
           grep -E "VITE_POSTHOG_HOST|SUPABASE_URL" .env || true
 
@@ -1129,12 +1141,18 @@ jobs:
       - name: Create Production Env
         shell: bash
         env:
+          ENV_DESKTOP_BUILD_B64: ${{ secrets.ENV_DESKTOP_BUILD }}
           ENV_BASE_B64: ${{ secrets.ENV_BASE }}
           ENV_PROD_B64: ${{ secrets.ENV_PROD }}
         run: |
           echo "📝 Injecting environment variables from Base64..."
-          echo "$ENV_BASE_B64" | base64 --decode > .env
-          echo "$ENV_PROD_B64" | base64 --decode > .env.production
+          if [ -n "$ENV_DESKTOP_BUILD_B64" ]; then
+            echo "$ENV_DESKTOP_BUILD_B64" | base64 --decode > .env
+            cp .env .env.production
+          else
+            echo "$ENV_BASE_B64" | base64 --decode > .env
+            echo "$ENV_PROD_B64" | base64 --decode > .env.production
+          fi
           echo "📄 Showing filtered .env contents:"
           grep -E "VITE_POSTHOG_HOST|SUPABASE_URL" .env || true
 
