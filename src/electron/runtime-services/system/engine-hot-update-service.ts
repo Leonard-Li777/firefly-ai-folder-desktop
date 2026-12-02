@@ -19,6 +19,7 @@ import {
   LogCategory,
   isTestEnvironment,
   HotSwapWatchdogController,
+  MIN_HEALTHY_SURVIVAL_MS,
   checkDiskSpace,
   computeNextRetryAt,
   createDefaultEngineState,
@@ -104,6 +105,7 @@ export class EngineHotUpdateService {
   private readonly downloadArchiveFn: (assetName: string, destPath: string) => Promise<void>
   private startupTimer: ReturnType<typeof setTimeout> | null = null
   private periodicTimer: ReturnType<typeof setInterval> | null = null
+  private readonly survivalTimers = new Map<HotEngineId, ReturnType<typeof setTimeout>>()
 
   public constructor(opts?: {
     stateFilePath?: string
@@ -402,7 +404,35 @@ export class EngineHotUpdateService {
 
     this.syncOverridesFromState()
     this.persistState()
+    if (result.swapped && !isTestEnvironment()) {
+      this.scheduleHealthySurvivalReset(engineId, targetSlot)
+    }
     return result
+  }
+
+  private scheduleHealthySurvivalReset(engineId: HotEngineId, slot: SlotRecord): void {
+    const prev = this.survivalTimers.get(engineId)
+    if (prev) clearTimeout(prev)
+    const timer = setTimeout(() => {
+      this.survivalTimers.delete(engineId)
+      const st = this.state.engines[engineId]
+      if (
+        st.activeSlot &&
+        st.activeSlot.version === slot.version &&
+        st.activeSlot.sha256 === slot.sha256 &&
+        this.watchdog
+      ) {
+        const cleared = this.watchdog.recordHealthySurvivalOrInference({
+          engineState: st,
+          slot,
+          elapsedHealthyMs: MIN_HEALTHY_SURVIVAL_MS
+        })
+        if (cleared) {
+          this.persistState()
+        }
+      }
+    }, MIN_HEALTHY_SURVIVAL_MS)
+    this.survivalTimers.set(engineId, timer)
   }
 
   /**
