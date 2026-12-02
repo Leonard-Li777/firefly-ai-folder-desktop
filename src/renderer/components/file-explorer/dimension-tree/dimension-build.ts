@@ -215,7 +215,12 @@ export function aggregateLiftedTags(
   const liftedTags: DimensionTag[] = []
   const liftedByCode = new Map<string, DimensionTag>()
   const liftedByName = new Map<string, DimensionTag>()
-  const effectiveHost = containerTag.hostScopeCode || containerTag.code || undefined
+  const isClusterContainer = Boolean(
+    containerTag.meta?.isClusterNode === true || containerTag.code?.includes('.cluster_')
+  )
+  const effectiveHost = isClusterContainer
+    ? undefined
+    : containerTag.hostScopeCode || containerTag.code || undefined
   const hasPathIndex = pathCountMap ? Object.keys(pathCountMap).length > 0 : false
 
   for (const d of descendants) {
@@ -493,11 +498,17 @@ export function nestGroupTags(
       parentTag.codePath ||
       (parentTag.code ? normalizeCodePath(`/${resolveDimensionCode(group)}/${parentTag.code}`) : '')
     const parentNamePath = parentTag.namePath || `/${group.name}/${parentTag.tagValue}`
-    const effectiveHost =
-      parentTag.hostScopeCode ||
-      (parentTag.level === 1 ? parentTag.code : undefined) ||
-      parentTag.code ||
-      undefined
+    // 聚类父节点（isClusterNode / .cluster_）仅为 UI 虚拟分组容器，严禁作为真实本体宿主写入 hostScopeCode，
+    // 否则成员标签在回退 resolveFilterTagCodes 路径时会被 WHERE tpa_host.ancestor_code = '...cluster_...' 误杀为 0 条。
+    const isClusterParent = Boolean(
+      parentTag.meta?.isClusterNode === true || parentTag.code?.includes('.cluster_')
+    )
+    const effectiveHost = isClusterParent
+      ? undefined
+      : parentTag.hostScopeCode ||
+        (parentTag.level === 1 ? parentTag.code : undefined) ||
+        parentTag.code ||
+        undefined
 
     for (const childTag of directChildren) {
       const tagCodeSeg = childTag.code || childTag.tagValue
@@ -580,7 +591,10 @@ export function nestGroupTags(
   }
 
   directTags.forEach(parentTag => {
-    if (level === 0 && !parentTag.hostScopeCode) {
+    const isClusterNode = Boolean(
+      parentTag.meta?.isClusterNode === true || parentTag.code?.includes('.cluster_')
+    )
+    if (level === 0 && !parentTag.hostScopeCode && !isClusterNode) {
       parentTag.hostScopeCode = parentTag.code || undefined
     }
     if (!parentTag.codePath && parentTag.code) {
@@ -826,12 +840,16 @@ export function buildDimensionTree(
                     rootFileCount = 0
                   }
                 }
+                const isClusterTag = Boolean(
+                  t.meta?.isClusterNode === true || t.code?.includes('.cluster_')
+                )
                 return {
                   ...t,
                   codePath: rootPath || t.codePath,
                   fileCount: rootFileCount,
-                  hostScopeCode:
-                    t.hostScopeCode || (t.level === 1 ? t.code : undefined) || t.code || undefined
+                  hostScopeCode: isClusterTag
+                    ? undefined
+                    : t.hostScopeCode || (t.level === 1 ? t.code : undefined) || t.code || undefined
                 }
               })
             : [...directTags]

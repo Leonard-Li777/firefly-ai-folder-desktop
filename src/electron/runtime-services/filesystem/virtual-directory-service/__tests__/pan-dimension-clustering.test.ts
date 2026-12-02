@@ -2790,7 +2790,15 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
       db: mockDb,
       resolveAuthorityDimensions: () => ({
         byCode: new Map([
-          ['builtin.content_tags', { id: 28, code: 'builtin.content_tags', name: '内容标签', flag: { isPanDimension: true } }]
+          [
+            'builtin.content_tags',
+            {
+              id: 28,
+              code: 'builtin.content_tags',
+              name: '内容标签',
+              flag: { isPanDimension: true }
+            }
+          ]
         ]),
         byId: new Map()
       })
@@ -2811,5 +2819,30 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
     expect(inCluster).toBeDefined()
     // 关键生产链路断言：在 Omni 快速通道下，经真实文件指纹去重，in 计数为 2，而非 1+1+1=3
     expect(inCluster!.fileCount).toBe(2)
+  })
+
+  it('回归：buildTagFilterSubClause 忽略虚拟聚类节点误传的 .cluster_ hostScopeCode，避免查无此祖先导致结果为空', () => {
+    const filterContext = {
+      ...tagTreeQueryFilterMixin,
+      resolveFilterTagCodes: () => ['_ext.music_tool']
+    }
+    const params: any[] = []
+    const clause = filterContext.buildTagFilterSubClause(
+      {
+        dimensionId: 28,
+        dimensionCode: 'builtin.content_tags',
+        dimensionName: '内容标签',
+        tagValue: '音乐工具',
+        code: '_ext.music_tool',
+        codePath: '/builtin.content_tags/builtin.content_tags.cluster_retouch/_ext.music_tool',
+        viaParentCode: 'builtin.content_tags.cluster_retouch',
+        hostScopeCode: 'builtin.content_tags.cluster_retouch',
+        level: 2
+      } as any,
+      params
+    )
+
+    expect(clause).toBe('ftr.tag_code IN (?)')
+    expect(params).toEqual(['_ext.music_tool'])
   })
 })
