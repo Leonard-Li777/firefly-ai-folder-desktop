@@ -8,6 +8,7 @@ import {
   Clock,
   Cloud,
   Cpu,
+  Download,
   Plus,
   Power,
   RotateCw,
@@ -522,7 +523,11 @@ export const AIEngineConfigSettings: React.FC = () => {
   // 三者一律展示「停止服务」：服务一旦被拉起，无论当前是否在分析文件都不应回退为「启动服务」，
   // 否则分析过程中两按钮会交替闪现。
   const serviceRunning = isEngineServiceOnline(snapshot?.raw?.status)
+  // 引擎已连接但尚未安装任何模型且推理服务未运行（首次初始化态）：
+  // 严格判断 modelCount === 0（区分于尚未拉取完成的 null/undefined），避免首帧误闪引导页
+  const needsInitialModelSetup = engineConnected && snapshot?.modelCount === 0 && !serviceRunning
   const openEngineBtnRef = React.useRef<HTMLButtonElement>(null)
+  const manageModelsBtnRef = React.useRef<HTMLButtonElement>(null)
 
   /** 设备显存不足 4GB 预警 (Spec §5.2 / AC-02) */
   const isVramLow = React.useMemo(() => {
@@ -640,6 +645,13 @@ export const AIEngineConfigSettings: React.FC = () => {
       openEngineBtnRef.current?.focus()
     }
   }, [isLocalBranch, engineConnected])
+
+  // 首次初始化态（已连接但 0 模型）下，「在萤核AI引擎中管理模型」为唯一主行动点，渲染后自动聚焦
+  useEffect(() => {
+    if (isLocalBranch && needsInitialModelSetup) {
+      manageModelsBtnRef.current?.focus()
+    }
+  }, [isLocalBranch, needsInitialModelSetup])
 
   /** 单入口：ensureRunning（经 start IPC）成功后直达引擎界面 */
   const openEngineFlow = async () => {
@@ -1048,125 +1060,168 @@ export const AIEngineConfigSettings: React.FC = () => {
                           </p>
                         </div>
                       </div>
-                      {/* 主操作：启动/停止服务（互斥）+ 管理面板 */}
-                      <div className="flex items-center gap-2 shrink-0">
-                        {serviceRunning ? (
+                      {/* 主操作：初始化无模型态下隐藏顶部小按钮，将焦点收口至卡片主区大号引导按钮 */}
+                      {!needsInitialModelSetup && (
+                        <div className="flex items-center gap-2 shrink-0">
+                          {serviceRunning ? (
+                            <Button
+                              size="sm"
+                              variant="destructive"
+                              disabled={actionPending !== null}
+                              onClick={() =>
+                                runAction('stop-service', () =>
+                                  window.electronAPI.engineBridge.stopService()
+                                )
+                              }
+                              className="h-8 text-xs font-medium"
+                            >
+                              <CircleX className="h-3.5 w-3.5 mr-1" />
+                              {actionPending === 'stop-service' ? t('停止中...') : t('停止服务')}
+                            </Button>
+                          ) : (
+                            <Button
+                              size="sm"
+                              variant="default"
+                              disabled={actionPending !== null}
+                              onClick={() =>
+                                runAction('start-service', () =>
+                                  window.electronAPI.engineBridge.startService()
+                                )
+                              }
+                              className="h-8 text-xs font-medium"
+                            >
+                              <Power className="h-3.5 w-3.5 mr-1" />
+                              {actionPending === 'start-service' ? t('启动中...') : t('启动服务')}
+                            </Button>
+                          )}
                           <Button
                             size="sm"
-                            variant="destructive"
-                            disabled={actionPending !== null}
+                            variant="secondary"
+                            disabled={actionPending !== null || !snapshot?.connected}
                             onClick={() =>
-                              runAction('stop-service', () =>
-                                window.electronAPI.engineBridge.stopService()
+                              runAction('open-ui', () =>
+                                window.electronAPI.engineBridge.openUI({ panel: 'models' })
                               )
                             }
                             className="h-8 text-xs font-medium"
                           >
-                            <CircleX className="h-3.5 w-3.5 mr-1" />
-                            {actionPending === 'stop-service' ? t('停止中...') : t('停止服务')}
+                            <Plus className="h-3.5 w-3.5 mr-1" />
+                            {t('在萤核AI引擎中管理模型')}
                           </Button>
-                        ) : (
-                          <Button
-                            size="sm"
-                            variant="default"
-                            disabled={actionPending !== null}
-                            onClick={() =>
-                              runAction('start-service', () =>
-                                window.electronAPI.engineBridge.startService()
-                              )
-                            }
-                            className="h-8 text-xs font-medium"
-                          >
-                            <Power className="h-3.5 w-3.5 mr-1" />
-                            {actionPending === 'start-service' ? t('启动中...') : t('启动服务')}
-                          </Button>
-                        )}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* 主体区：无模型初始化态展示聚焦引导卡片；否则展示运行指标网格 */}
+                  <div className="p-5">
+                    {needsInitialModelSetup ? (
+                      <div
+                        data-testid="engine-initial-setup-guide"
+                        className="flex flex-col items-center text-center py-6 px-4 rounded-xl bg-primary/[0.03] border border-primary/15"
+                      >
+                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary border border-primary/20 mb-3.5">
+                          <Sparkles className="h-6 w-6" />
+                        </div>
+                        <h4 className="text-base font-semibold text-foreground">
+                          {t('首次使用，请先安装模型与运行组件')}
+                        </h4>
+                        <p className="text-xs text-muted-foreground mt-1.5 max-w-md leading-relaxed">
+                          {t(
+                            '请前往萤核AI引擎下载所需的 AI 模型与计算组件。安装完成后返回此处即可自动就绪，全程本地离线运行，保护数据隐私。'
+                          )}
+                        </p>
                         <Button
-                          size="sm"
-                          variant="secondary"
+                          ref={manageModelsBtnRef}
+                          size="lg"
+                          variant="default"
                           disabled={actionPending !== null || !snapshot?.connected}
                           onClick={() =>
                             runAction('open-ui', () =>
                               window.electronAPI.engineBridge.openUI({ panel: 'models' })
                             )
                           }
-                          className="h-8 text-xs font-medium"
+                          className="mt-5 h-11 px-7 text-sm font-semibold rounded-xl shadow-sm ring-2 ring-primary/25 ring-offset-2 ring-offset-background"
                         >
-                          <Plus className="h-3.5 w-3.5 mr-1" />
-                          {t('在萤核AI引擎中管理模型')}
+                          <Download className="h-4 w-4 mr-1.5" />
+                          {actionPending === 'open-ui'
+                            ? t('正在打开萤核AI引擎...')
+                            : t('在萤核AI引擎中管理模型')}
                         </Button>
+                        {snapshot?.totalModelCount != null && snapshot.totalModelCount > 0 && (
+                          <p className="text-[11px] text-muted-foreground/80 mt-3">
+                            {`${t('已安装模型')}：0 / ${snapshot.totalModelCount} ${t('个可用')}`}
+                          </p>
+                        )}
                       </div>
-                    </div>
-                  </div>
-
-                  {/* 运行指标网格（PRD-0044 dashboard 等效：不复制显存/内存等引擎侧专属卡） */}
-                  <div className="p-5">
-                    {/* 3列布局：左2列为宽字段（计算引擎/当前模型），右1列为窄字段（已安装模型/引擎健康状况） */}
-                    <div className="grid grid-cols-3 gap-2.5">
-                      {/* 第一行：计算引擎（宽）+ 已安装模型（窄） */}
-                      <div className="col-span-2 flex flex-col gap-1 p-3 bg-muted/20 border border-border/50 rounded-xl hover:bg-muted/30 transition-colors">
-                        <span className="text-[11px] font-medium text-muted-foreground">
-                          {t('计算引擎')}
-                        </span>
-                        <span
-                          className="text-xs font-semibold truncate"
-                          title={snapshot?.backend || undefined}
-                        >
-                          {snapshot?.backend
-                            ? `${snapshot.backend}${snapshot?.raw?.hardware?.gpu_name ? ` · ${snapshot.raw.hardware.gpu_name}` : ''}`
-                            : snapshot?.connected
-                              ? t('未知')
-                              : t('离线')}
-                        </span>
+                    ) : (
+                      /* 3列布局：左2列为宽字段（计算引擎/当前模型），右1列为窄字段（已安装模型/引擎健康状况） */
+                      <div className="grid grid-cols-3 gap-2.5">
+                        {/* 第一行：计算引擎（宽）+ 已安装模型（窄） */}
+                        <div className="col-span-2 flex flex-col gap-1 p-3 bg-muted/20 border border-border/50 rounded-xl hover:bg-muted/30 transition-colors">
+                          <span className="text-[11px] font-medium text-muted-foreground">
+                            {t('计算引擎')}
+                          </span>
+                          <span
+                            className="text-xs font-semibold truncate"
+                            title={snapshot?.backend || undefined}
+                          >
+                            {snapshot?.backend
+                              ? `${snapshot.backend}${snapshot?.raw?.hardware?.gpu_name ? ` · ${snapshot.raw.hardware.gpu_name}` : ''}`
+                              : snapshot?.connected
+                                ? t('未知')
+                                : t('离线')}
+                          </span>
+                        </div>
+                        <div className="col-span-1 flex flex-col gap-1 p-3 bg-muted/20 border border-border/50 rounded-xl hover:bg-muted/30 transition-colors">
+                          <span className="text-[11px] font-medium text-muted-foreground">
+                            {t('已安装模型')}
+                          </span>
+                          <span className="text-xs font-semibold">
+                            {snapshot?.modelCount != null
+                              ? `${snapshot.modelCount} / ${snapshot.totalModelCount ?? 33} ${t('个可用')}`
+                              : '—'}
+                          </span>
+                        </div>
+                        {/* 第二行：当前模型（宽）+ 引擎健康状况（窄） */}
+                        <div className="col-span-2 flex flex-col gap-1 p-3 bg-muted/20 border border-border/50 rounded-xl hover:bg-muted/30 transition-colors">
+                          <span className="text-[11px] font-medium text-muted-foreground">
+                            {/* 精简标签，去掉"（引擎侧只读）"冗余说明 */}
+                            {t('当前模型')}
+                          </span>
+                          <span
+                            className="text-xs font-semibold truncate"
+                            title={snapshot?.model || undefined}
+                          >
+                            {/* 优先取规范模型友好名称（内置模型库/映射表/智能美化），无模型统一显示 — */}
+                            {(snapshot as any)?.activeModel ||
+                              formatFriendlyModelName(snapshot?.modelName, snapshot?.model)}
+                          </span>
+                        </div>
+                        <div className="col-span-1 flex flex-col gap-1 p-3 bg-muted/20 border border-border/50 rounded-xl hover:bg-muted/30 transition-colors">
+                          <span className="text-[11px] font-medium text-muted-foreground">
+                            {t('引擎健康状况')}
+                          </span>
+                          <span className="text-xs font-semibold">
+                            {circuit ? (
+                              <Badge
+                                className={`font-semibold px-2 py-0.5 text-[11px] rounded-full border ${
+                                  circuit.tone === 'red'
+                                    ? 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20'
+                                    : circuit.tone === 'yellow'
+                                      ? 'bg-yellow-500/10 text-yellow-700 dark:text-yellow-500 border-yellow-500/20'
+                                      : 'bg-green-500/10 text-green-700 dark:text-green-500 border-green-500/20'
+                                }`}
+                              >
+                                {circuit.text}
+                              </Badge>
+                            ) : (
+                              '—'
+                            )}
+                          </span>
+                        </div>
                       </div>
-                      <div className="col-span-1 flex flex-col gap-1 p-3 bg-muted/20 border border-border/50 rounded-xl hover:bg-muted/30 transition-colors">
-                        <span className="text-[11px] font-medium text-muted-foreground">
-                          {t('已安装模型')}
-                        </span>
-                        <span className="text-xs font-semibold">
-                          {snapshot?.modelCount != null
-                            ? `${snapshot.modelCount} / ${snapshot.totalModelCount ?? 33} ${t('个可用')}`
-                            : '—'}
-                        </span>
-                      </div>
-                      {/* 第二行：当前模型（宽）+ 引擎健康状况（窄） */}
-                      <div className="col-span-2 flex flex-col gap-1 p-3 bg-muted/20 border border-border/50 rounded-xl hover:bg-muted/30 transition-colors">
-                        <span className="text-[11px] font-medium text-muted-foreground">
-                          {/* 精简标签，去掉"（引擎侧只读）"冗余说明 */}
-                          {t('当前模型')}
-                        </span>
-                        <span
-                          className="text-xs font-semibold truncate"
-                          title={snapshot?.model || undefined}
-                        >
-                          {/* 优先取规范模型友好名称（内置模型库/映射表/智能美化），无模型统一显示 — */}
-                          {(snapshot as any)?.activeModel ||
-                            formatFriendlyModelName(snapshot?.modelName, snapshot?.model)}
-                        </span>
-                      </div>
-                      <div className="col-span-1 flex flex-col gap-1 p-3 bg-muted/20 border border-border/50 rounded-xl hover:bg-muted/30 transition-colors">
-                        <span className="text-[11px] font-medium text-muted-foreground">
-                          {t('引擎健康状况')}
-                        </span>
-                        <span className="text-xs font-semibold">
-                          {circuit ? (
-                            <Badge
-                              className={`font-semibold px-2 py-0.5 text-[11px] rounded-full border ${
-                                circuit.tone === 'red'
-                                  ? 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20'
-                                  : circuit.tone === 'yellow'
-                                    ? 'bg-yellow-500/10 text-yellow-700 dark:text-yellow-500 border-yellow-500/20'
-                                    : 'bg-green-500/10 text-green-700 dark:text-green-500 border-green-500/20'
-                              }`}
-                            >
-                              {circuit.text}
-                            </Badge>
-                          ) : (
-                            '—'
-                          )}
-                        </span>
-                      </div>
-                    </div>
+                    )}
                   </div>
 
                   {/* 部署信息底部微条：仅开发模式展示路径，生产模式隐藏 */}
