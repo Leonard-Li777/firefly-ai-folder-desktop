@@ -547,7 +547,10 @@ const App: React.FC = () => {
 
         setLicenseInfo({ ...licenseResult, canOffline })
 
-        if (licenseResult.status !== 'AUTHORIZED') {
+        if (
+          licenseResult.status !== 'AUTHORIZED' &&
+          licenseResult.status !== 'LOCAL_GRACE_PENDING'
+        ) {
           logger.warn(
             LogCategory.RENDERER,
             '授权未通过，进入主界面后弹层提示:',
@@ -836,6 +839,9 @@ const App: React.FC = () => {
   useEffect(() => {
     if (window.electronAPI?.license?.onUnauthorized) {
       const unsubscribe = window.electronAPI.license.onUnauthorized(result => {
+        if (result?.status === 'LOCAL_GRACE_PENDING') {
+          return
+        }
         // 欢迎向导强校验期间或启动阶段尚未完成判定时，严禁通过 reload 或弹窗打断欢迎向导；
         // 仅记录最新授权状态，待欢迎向导完成后再触发授权拦截。
         if (startupPhaseRef.current === 'config' || !hasDeterminedPhaseRef.current) {
@@ -936,6 +942,9 @@ const App: React.FC = () => {
   useEffect(() => {
     const handleManualUnauthorized = (event: any) => {
       const result = event.detail
+      if (result?.status === 'LOCAL_GRACE_PENDING') {
+        return
+      }
       if (startupPhaseRef.current === 'config' || !hasDeterminedPhaseRef.current) {
         logger.info(
           LogCategory.RENDERER,

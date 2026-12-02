@@ -466,7 +466,10 @@ export const GenerateVirtualDirectoriesDialog: React.FC<GenerateVirtualDirectori
     // 验证授权状态
     if (window.electronAPI?.license) {
       const statusResult = await window.electronAPI.license.getStatus()
-      if (statusResult.status !== 'AUTHORIZED') {
+      if (
+        statusResult.status !== 'AUTHORIZED' &&
+        statusResult.status !== 'LOCAL_GRACE_PENDING'
+      ) {
         // 派发自定义事件，由 App.tsx 捕获并弹出 LicenseGateway
         window.dispatchEvent(new CustomEvent('app:unauthorized', { detail: statusResult }))
         return

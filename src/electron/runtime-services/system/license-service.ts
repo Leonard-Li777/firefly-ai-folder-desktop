@@ -50,6 +50,7 @@ export class LicenseService {
   private licenseConfirmed = false
   private confirmListeners = new Set<() => void | Promise<void>>()
   private inFlightOnlineCheck: Promise<LicenseCheckResult> | null = null
+  private inFlightLocalFastCheck: Promise<LicenseCheckResult> | null = null
   private hmacKey: Buffer | null = null // HMAC 密钥，启动时派生一次
   private lastForceCheckTime = 0 // 上次强制检查的时间戳
 
@@ -146,12 +147,6 @@ export class LicenseService {
 
     const lastServerConnect = config.getValue<number>('LAST_SERVER_CONNECT_TIME') || 0
     const lastRun = config.getValue<number>('LAST_RUN_TIME') || 0
-    console.log({
-      lastServerConnect,
-      lastRun,
-      GRACE: currentTime - lastServerConnect,
-      GRACE_PERIOD_MS
-    })
     // 首次安装：LAST_SERVER_CONNECT_TIME 为 0，视为从未连接
     // 如果 LAST_SERVER_CONNECT_TIME 超过 3 天
     if (currentTime - lastServerConnect > GRACE_PERIOD_MS) {
@@ -238,16 +233,30 @@ export class LicenseService {
           }
         }
       })
-    } catch {
-      // 测试或退出阶段忽略窗口广播异常
+    } catch (err) {
+      // 测试或退出阶段忽略窗口广播异常，非测试环境显式记录告警（禁止静默降级）
+      if (!isTestEnvironment()) {
+        logger.warn(LogCategory.SYSTEM, '[License] 广播授权状态变更失败:', err)
+      }
     }
   }
 
   /**
-   * 纯本地授权快速判定（ST-P0-3）：零网络请求。
-   * - 离线授权文件验签通过 → AUTHORIZED (source: 'offline_file', licenseConfirmed=true)
-   * - 3 天宽限期内 → LOCAL_GRACE_PENDING (source: 'local_fast', licenseConfirmed=false，非终态)
-   * - 首次未联网/超期/篡改 → UNAUTHORIZED / TIME_TAMPERED / EXPIRED
+   * 判断缓存态是否为本进程已确认的在线/测试权威授权（离线证书需重验过期，不走此短路）
+   */
+  private isConfirmedOnlineOrTestCache(): boolean {
+    return (
+      this.cachedResult?.status === LicenseStatus.AUTHORIZED &&
+      this.licenseConfirmed &&
+      (this.cachedResult.source === 'online' || this.cachedResult.source === 'test')
+    )
+  }
+
+  /**
+   * 纯本地授权快速判定（ST-P0-3 / 同步 Read-First 单调状态机）：零网络请求。
+   * - 已确认在线/测试态 → 同步零 await 短路返回，严禁降级覆写
+   * - 冷启动 LOCAL_GRACE_PENDING → 同步只读回拨校验后幂等复用，避免双调用反噬
+   * - 慢路径（冷启动首检 / 离线证书）→ single-flight 合并 + 跨 await 在线态复检 + 先 Grace 后落盘 LAST_RUN_TIME
    */
   async checkLocalLicenseFast(): Promise<LicenseCheckResult> {
     if (isTestEnvironment()) {
@@ -257,50 +266,100 @@ export class LicenseService {
       return res
     }
 
-    const offlineResult = await this.checkOfflineLicense()
-    if (offlineResult.status === LicenseStatus.AUTHORIZED) {
-      const res: LicenseCheckResult = { ...offlineResult, source: 'offline_file' }
-      this.cachedResult = res
-      this.updateConfirmedState(true)
-      return res
+    // 同步 Read-First 快速通道 1：已在线确认态零 await 返回，防止被降级为 LOCAL_GRACE_PENDING / UNAUTHORIZED
+    if (this.isConfirmedOnlineOrTestCache()) {
+      return this.cachedResult!
     }
 
-    if (offlineResult.status === LicenseStatus.EXPIRED) {
-      const res: LicenseCheckResult = { ...offlineResult, source: 'local_fast' }
-      this.cachedResult = res
-      this.updateConfirmedState(false)
-      return res
-    }
-
-    try {
-      this.checkTimeIntegrity()
-    } catch (e) {
-      const res: LicenseCheckResult = {
-        status: LicenseStatus.TIME_TAMPERED,
-        error: e instanceof Error ? e.message : '检测到系统时间异常',
-        source: 'local_fast'
+    // 同步 Read-First 快速通道 2：冷启动宽限过渡态只读校验时间回拨后幂等复用，消除连续调用反噬
+    if (
+      this.cachedResult?.status === LicenseStatus.LOCAL_GRACE_PENDING &&
+      this.cachedResult.source === 'local_fast'
+    ) {
+      try {
+        this.checkTimeIntegrity({ updateTimestamp: false })
+      } catch (e) {
+        const res: LicenseCheckResult = {
+          status: LicenseStatus.TIME_TAMPERED,
+          error: e instanceof Error ? e.message : '检测到系统时间异常',
+          source: 'local_fast'
+        }
+        this.cachedResult = res
+        this.updateConfirmedState(false)
+        return res
       }
-      this.cachedResult = res
-      this.updateConfirmedState(false)
-      return res
+      return this.cachedResult
     }
 
-    const lastServerConnect =
-      ConfigOrchestrator.getInstance().getValue<number>('LAST_SERVER_CONNECT_TIME') || 0
-    if (lastServerConnect > 0 && this.checkServerConnectivityGrace()) {
-      const res: LicenseCheckResult = {
-        status: LicenseStatus.LOCAL_GRACE_PENDING,
-        source: 'local_fast'
+    // 慢路径 single-flight 合并：防止冷启动首帧多组件并发穿透 await 互相覆写
+    if (this.inFlightLocalFastCheck) {
+      return this.inFlightLocalFastCheck
+    }
+
+    const runLocalFast = async (): Promise<LicenseCheckResult> => {
+      const offlineResult = await this.checkOfflineLicense()
+      if (offlineResult.status === LicenseStatus.AUTHORIZED) {
+        const res: LicenseCheckResult = { ...offlineResult, source: 'offline_file' }
+        this.cachedResult = res
+        this.updateConfirmedState(true)
+        return res
       }
+
+      if (offlineResult.status === LicenseStatus.EXPIRED) {
+        const res: LicenseCheckResult = { ...offlineResult, source: 'local_fast' }
+        this.cachedResult = res
+        this.updateConfirmedState(false)
+        return res
+      }
+
+      // 跨 await 单调复检：挂起于 checkOfflineLicense 期间若后台已在线转正，严禁反向降级覆写
+      if (this.isConfirmedOnlineOrTestCache()) {
+        return this.cachedResult!
+      }
+
+      // Step 1: 只读时间回拨校验（严禁提前覆写 LAST_RUN_TIME，保留本次启动前真实时间戳供 Grace 判定）
+      try {
+        this.checkTimeIntegrity({ updateTimestamp: false })
+      } catch (e) {
+        const res: LicenseCheckResult = {
+          status: LicenseStatus.TIME_TAMPERED,
+          error: e instanceof Error ? e.message : '检测到系统时间异常',
+          source: 'local_fast'
+        }
+        this.cachedResult = res
+        this.updateConfirmedState(false)
+        return res
+      }
+
+      // Step 2 & 3: 先执行 Grace 校验并清洗被篡改的 HMAC，再读取清洗后的 LAST_SERVER_CONNECT_TIME
+      const gracePassed = this.checkServerConnectivityGrace()
+      const lastServerConnect =
+        ConfigOrchestrator.getInstance().getValue<number>('LAST_SERVER_CONNECT_TIME') || 0
+
+      // Step 4: Grace 判定完成后再落盘本次运行时间戳
+      this.updateTimeWithHmac('LAST_RUN_TIME', Date.now())
+
+      if (gracePassed && lastServerConnect > 0) {
+        const res: LicenseCheckResult = {
+          status: LicenseStatus.LOCAL_GRACE_PENDING,
+          source: 'local_fast'
+        }
+        this.cachedResult = res
+        this.updateConfirmedState(false)
+        return res
+      }
+
+      const res: LicenseCheckResult = { status: LicenseStatus.UNAUTHORIZED, source: 'local_fast' }
       this.cachedResult = res
       this.updateConfirmedState(false)
       return res
     }
 
-    const res: LicenseCheckResult = { status: LicenseStatus.UNAUTHORIZED, source: 'local_fast' }
-    this.cachedResult = res
-    this.updateConfirmedState(false)
-    return res
+    this.inFlightLocalFastCheck = runLocalFast().finally(() => {
+      this.inFlightLocalFastCheck = null
+    })
+
+    return this.inFlightLocalFastCheck
   }
 
   /**
@@ -680,8 +739,9 @@ export class LicenseService {
     try {
       fs.writeFileSync(this.licenseFilePath, licenseCode, 'utf8')
       await config.updateValue('OFFLINE_LICENSE', licenseCode, { source: 'runtime' })
-      // 必须在密钥重派生前清除旧缓存，否则 UserTierService.ensureKeys() -> checkLicenseStatus() 会读到激活前的 UNAUTHORIZED 状态
+      // 必须在密钥重派生前清除旧缓存并重置确认态，否则 UserTierService.ensureKeys() -> checkLicenseStatus() 会读到激活前的旧状态
       this.cachedResult = null
+      this.updateConfirmedState(false)
 
       if (isEnterpriseFormat) {
         const enterpriseData = result.data as any
@@ -743,16 +803,20 @@ export class LicenseService {
 
   /**
    * 时间完整性检查
+   * @param options.updateTimestamp 为 false 时严格只读（不写盘 LAST_RUN_TIME），供 checkLocalLicenseFast 前置回拨校验复用
    */
-  checkTimeIntegrity(): void {
+  checkTimeIntegrity(options?: { updateTimestamp?: boolean }): void {
+    const shouldUpdate = options?.updateTimestamp !== false
     const config = ConfigOrchestrator.getInstance()
     const currentTime = Date.now()
 
     // 验证 LAST_RUN_TIME 的 HMAC
     if (!this.verifyTimeHmac('LAST_RUN_TIME')) {
       logger.warn(LogCategory.SYSTEM, '[License] LAST_RUN_TIME HMAC 验证失败，重置为当前时间')
-      this.updateTimeWithHmac('LAST_RUN_TIME', currentTime)
-      return // 重置后继续，不阻断
+      if (shouldUpdate) {
+        this.updateTimeWithHmac('LAST_RUN_TIME', currentTime)
+      }
+      return // 异常时不阻断，只读模式留待后续 Grace 校验与落盘统一重置
     }
 
     const lastRun = config.getValue<number>('LAST_RUN_TIME') || 0
@@ -763,7 +827,9 @@ export class LicenseService {
     }
 
     // 更新最后运行时间及其 HMAC
-    this.updateTimeWithHmac('LAST_RUN_TIME', currentTime)
+    if (shouldUpdate) {
+      this.updateTimeWithHmac('LAST_RUN_TIME', currentTime)
+    }
   }
 
   /**
@@ -800,12 +866,37 @@ export class LicenseService {
   }
 
   /**
-   * 检查在线授权状态
+   * 设置在线授权状态
+   * - true: 重置 force 节流时间戳、刷新 LAST_SERVER_CONNECT_TIME，保留/写入 AUTHORIZED (source='online') 并在状态跃迁时广播
+   * - false: 清除非离线证书缓存并同步撤销 confirmed 状态
    */
   setOnlineAuthorized(authorized: boolean): void {
     this.isOnlineAuthorized = authorized
-    this.cachedResult = null // 在线状态变更时清除缓存
     logger.info(LogCategory.SYSTEM, `[License] 设置在线授权状态为: ${authorized}`)
+
+    if (authorized) {
+      this.lastForceCheckTime = 0
+      this.updateTimeWithHmac('LAST_SERVER_CONNECT_TIME', Date.now())
+      if (this.cachedResult?.source !== 'offline_file') {
+        const prevStatus = this.cachedResult?.status
+        const nextResult: LicenseCheckResult = {
+          status: LicenseStatus.AUTHORIZED,
+          type: 'ONLINE',
+          source: 'online'
+        }
+        this.cachedResult = nextResult
+        this.updateConfirmedState(true)
+        if (prevStatus !== LicenseStatus.AUTHORIZED) {
+          this.broadcastStatusChanged(nextResult)
+        }
+      }
+      return
+    }
+
+    if (this.cachedResult?.source !== 'offline_file') {
+      this.cachedResult = null
+      this.updateConfirmedState(false)
+    }
   }
 
   private timeMonitorTimer: NodeJS.Timeout | null = null
