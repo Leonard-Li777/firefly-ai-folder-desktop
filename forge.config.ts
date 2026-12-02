@@ -156,7 +156,6 @@ const EXTERNAL_DEPENDENCIES = [
   '@img/sharp-libvips-linuxmusl-arm64',
   '@img/sharp-libvips-linuxmusl-x64',
   '@img/sharp-linuxmusl-arm64',
-  '@img/sharp-libvips-linuxmusl-arm64',
   // sharp 的嵌套依赖
   'color',
   'color-string',
@@ -167,7 +166,6 @@ const EXTERNAL_DEPENDENCIES = [
   'semver',
   'node-gyp-build', // better-sqlite3 的依赖
   'detect-libc', // 原生模块检测依赖
-  'extract-file-icon', // Windows 高清文件图标提取原生模块（主进程运行时 require）
   '@img/colour',
   'canvas',
   'lodash-es',
@@ -402,15 +400,7 @@ function parsePnpmLockfileDepsMap(lockfilePath: string): Map<string, Set<string>
   return depsMap
 }
 
-/**
- * 从 node_modules 相对路径中提取【第一层】包名（向后兼容保留）
- * 示例: "node_modules/@voerkai18n/runtime/index.js" → "@voerkai18n/runtime"
- * 示例: "node_modules/react/index.js" → "react"
- */
-function extractPkgNameFromRelPath(relativePath: string): string | null {
-  const match = relativePath.match(/^node_modules\/((@[^/]+\/[^/]+)|([^/]+))/)
-  return match ? match[1] : null
-}
+const { shouldIgnorePnpmVdirPath } = require('./scripts/pnpm-vdir-utils.js')
 
 /**
  * 从路径中提取【所有层级】node_modules 下的包名（用于嵌套 node_modules 场景）
@@ -1302,7 +1292,6 @@ const config: ForgeConfig = {
           const asarRes = runAnalyzeAsar({
             archive: asarPath,
             desktopRoot: __dirname,
-            gate: true,
             targetKey,
             allowNoBytecode: process.env.FF_E2E_MODE === '1'
           })
@@ -1413,7 +1402,7 @@ const config: ForgeConfig = {
     asar: {
       // .node 原生库必须落在 app.asar.unpacked 才能 dlopen。
       // 注意：实测 electron-packager 只按 unpackDir 生效（unpack 的 **/*.node 不会兜住未列入 unpackDir 的目录），
-      // 因此 @napi-rs/canvas（skia.node）与 out_build/main/chunks（anydoc/addon 原生插件）必须显式列入。
+      // 因此 sharp/@img/better-sqlite3/extract-file-icon 与 out_build/main/chunks（原生插件）必须显式列入。
       unpack: '**/*.node',
       unpackDir:
         '{node_modules/sharp,node_modules/@img,node_modules/better-sqlite3,node_modules/extract-file-icon,out_build/main/chunks,**/node_modules/sharp/**,**/node_modules/@img/**,**/node_modules/better-sqlite3/**,**/node_modules/extract-file-icon/**,**/out_build/main/chunks/**}'
@@ -1523,7 +1512,6 @@ const config: ForgeConfig = {
         if (isDuplicatedPnpmCopy(relativePath)) return true
 
         // 剔除 .pnpm/<vdir> 归属于被忽略前端/工具包的虚拟仓目录（受 KEEP_PACKAGES_SET 保护）
-        const { shouldIgnorePnpmVdirPath } = require('./scripts/pnpm-vdir-utils.js')
         if (
           shouldIgnorePnpmVdirPath(relativePath, {
             expandedIgnoreSet: expandedFrontendIgnoreSet,

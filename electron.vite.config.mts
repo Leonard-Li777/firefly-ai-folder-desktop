@@ -171,10 +171,6 @@ export default defineConfig(({ command, mode }) => {
   }
   console.log(`📦 [electron-vite] 构建产物目录: ${outDirName}`)
 
-  // 供 main 构建产物清理插件（prune-stale-main-output）共享的本次构建状态
-  let mainBuildStartedAt = 0
-  const emittedMainOutput = new Set<string>()
-
   /**
    * 源码里的 `require('x')` 在 electron-vite 构建中不会被 rollup 解析（TS 源码走 ESM 管线），
    * 字面量会原样留在产物里：
@@ -814,6 +810,9 @@ export default defineConfig(({ command, mode }) => {
           '@firefly/i18n-content': resolvePackageSrc('i18n-content'),
           '@pro': proAliasDir,
           '@pro/*': path.resolve(proAliasDir, '*'),
+          ...(fs.existsSync(path.resolve(__dirname, 'node_modules/yauzl/index.js'))
+            ? { yauzl: fs.realpathSync(path.resolve(__dirname, 'node_modules/yauzl/index.js')) }
+            : {}),
           react: resolveNodeModule('react'),
           'react-dom': resolveNodeModule('react-dom')
         }
@@ -982,6 +981,9 @@ export default defineConfig(({ command, mode }) => {
           '@firefly/i18n-content': resolvePackageSrc('i18n-content'),
           '@pro': proAliasDir,
           '@pro/*': path.resolve(proAliasDir, '*'),
+          ...(fs.existsSync(path.resolve(__dirname, 'node_modules/yauzl/index.js'))
+            ? { yauzl: fs.realpathSync(path.resolve(__dirname, 'node_modules/yauzl/index.js')) }
+            : {}),
           react: resolveNodeModule('react'),
           'react-dom': resolveNodeModule('react-dom')
         }
@@ -1106,7 +1108,11 @@ export default defineConfig(({ command, mode }) => {
                   else if (entry.name.endsWith('.map')) {
                     try {
                       fs.unlinkSync(full)
-                    } catch {}
+                    } catch (err) {
+                      console.warn(
+                        `[vite-config] ⚠️ 清理渲染产物 .map 失败 (${full}): ${(err as Error).message}`
+                      )
+                    }
                   }
                 }
               }

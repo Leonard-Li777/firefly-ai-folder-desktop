@@ -147,13 +147,12 @@ jobs:
           node-version: '24.15.0'
 
       - name: Checkout Private Resources Registry (for V2 privateContentShaByPlatform)
-        uses: actions/checkout@v4
-        with:
-          repository: Leonard-Li777/firefly-resources-private
-          token: ${{ secrets.PRO_RESOURCES_READ }}
-          ref: release
-          path: ../firefly-resources-private
-          persist-credentials: false
+        shell: bash
+        env:
+          PRO_RESOURCES_READ: ${{ secrets.PRO_RESOURCES_READ }}
+        run: |
+          rm -rf ../firefly-resources-private
+          git clone --depth 1 --branch release "https://x-access-token:${PRO_RESOURCES_READ}@github.com/Leonard-Li777/firefly-resources-private.git" ../firefly-resources-private
 
       - name: Fail-Closed 冻结态联合探测与 Lockfile 离线校验
         id: decide
