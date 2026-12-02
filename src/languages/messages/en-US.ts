@@ -10959,7 +10959,6 @@ export default {
   '32165': 'The friend invitation reward was redeemed successfully!',
   '32166': 'Invitation reward redemption does not take effect',
   '32167': 'The binding change was successful, but {msg}',
-  '32168': 'Failed to obtain bound device list',
   '32169': 'Network connection abnormality, please try again',
   '32170': 'Unknown time',
   '32171': 'Please first select an old computer that needs to be replaced',
@@ -10970,7 +10969,6 @@ export default {
     'The number of self-service replacements this month has been exhausted. Only old computers that have been idle for more than 90 days can be replaced or contact customer service.',
   '32176':
     'The system is busy and other devices are being changed at the same time. Please try again later.',
-  '32177': 'The current scan code login has expired, please scan the code again to bind',
   '32178': 'Failed to change the binding, please try again',
   '32181': 'Reading bound device list...',
   '32182': 'Reload',
@@ -11235,6 +11233,72 @@ export default {
   '33211': 'The main search engine is ready for use',
   '33212':
     'Click "Start a journey of intelligent file management" in the lower right corner to experience local intelligent file search and organization immediately.',
+  '33320': 'For first time use, please install the model and running components first',
+  '33321':
+    'Please go to Firefly AI ​​Engine to download the required AI models and computing components. After the installation is completed, return here and it will be automatically ready. The entire process will run locally and offline to protect data privacy.',
+  '33322': 'Opening Firefly AI ​​engine...',
+  '33323': 'The current login has expired, please log in again',
+  '33324':
+    'The current account status is abnormal, please log in again or contact customer service for assistance.',
+  '33325': 'The selected device has been unbound, please refresh the device list and try again',
+  '33326': 'The request parameter is abnormal, please try again later.',
+  '33327': 'The service is temporarily abnormal, please try again later.',
+  '33328': 'Failed to obtain the list of bound devices, please try again',
+  '33329': 'The device seat management service is not ready yet, please try again later.',
+  '33330': 'Log in with another account',
+  '33331': 'The network is out of service, please try again later.',
+  '33332':
+    'Please use your regular personal or work email address. Temporary email addresses are not supported at the moment.',
+  '33333': 'This email is currently unavailable, please change to another email or login method',
+  '33334': 'This account has been logged out and cannot be logged in anymore',
+  '33335':
+    'This account has been deactivated. If you have any questions, please contact customer service for assistance.',
+  '33336':
+    'This email address has been used by another account. Please use the original login method or contact customer service for assistance.',
+  '33337':
+    'This login method conflicts with the existing account. Please use the original login method or contact customer service for assistance.',
+  '33338':
+    'The account email is not obtained. Please use the email verification code or change other login methods.',
+  '33339': 'Login has expired, please log in again',
+  '33340': 'Login is being processed, please wait.',
+  '33341': 'Verification codes are sent too frequently, please try again later.',
+  '33342':
+    'The verification code sending service is temporarily busy. It is recommended to log in directly using Google, Microsoft or GitHub.',
+  '33343': 'Login not completed, please try again or log in in another way',
+  '33344':
+    'The current device has been locked by another account. Please change the device or contact the administrator for assistance.',
+  '33345':
+    'Browser quick login is limited by the current system environment. Please use the email verification code below to log in instead.',
+  '33346': 'The verification code is incorrect or expired, please obtain it again',
+  '33347':
+    'The email address currently entered is inconsistent with the email address used to obtain the verification code. Please check and try again.',
+  '33348':
+    'The number of login devices under the current account has reached the upper limit. Please remove an old device that is not commonly used first.',
+  '33349': 'Login successful!',
+  '33350': 'The login service is not ready yet, please try again later.',
+  '33351': 'Please enter the 6-digit verification code',
+  '33352': 'Login account',
+  '33353': 'Sign in to sync your benefits across multiple devices',
+  '33354': 'Continue with a Google Account',
+  '33355': 'Continue with a Microsoft account',
+  '33356': 'Continue using your GitHub account',
+  '33357':
+    'If you still enter the original account, please log out of the account in the browser or change a browser.',
+  '33358': 'Log in using email verification code',
+  '33359': 'Email address',
+  '33360': 'Please enter your usual email address',
+  '33361': '6-digit verification code',
+  '33362': 'The network is slow and the login result is being confirmed.',
+  '33363': 'Login...',
+  '33364': 'Log in',
+  '33365': 'Waiting for browser to complete login...',
+  '33366': 'Please wait, your login status is being automatically confirmed...',
+  '33367': 'Browser authorization has been received and account login is being completed...',
+  '33368':
+    'Please complete the authorization in the opened browser window. You will automatically return to the application after completion.',
+  '33369': 'Reopen browser',
+  '33370': 'Login successful',
+  '33371': 'Synchronizing your rights and entering the software...',
   '34076': '[Title of Work]_[Volume Chapter]_[Plot Points]',
   '34590': '[Supplier or project]_[Document type]_[Batch or month]',
   '34912': '[Document name]_[Owner]_[Key date or number]',
