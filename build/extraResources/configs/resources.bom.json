@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-01T04:25:55.635Z",
+  "generatedAt": "2026-12-02T09:50:18.470Z",
   "resourcePackage": {
     "repo": "Leonard-Li777/firefly-resources",
     "containerTag": "resources"
@@ -13,7 +13,7 @@
         "name": "ffmpeg-master-20260827-win32-x64.zip",
         "sha256": "e39f97014143737827de6f9f91c3cfc283cea620f75c3fdef5d1f505c79171ff",
         "size": 56096345,
-        "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/ffmpeg-master-20260827-win32-x64.zip"
+        "url": "https://github.com/Leonard-Li777/firefly-resources-private/releases/download/bundled/ffmpeg-master-20260827-win32-x64.zip"
       }
     },
     "ffprobe": {
@@ -23,7 +23,7 @@
         "name": "ffprobe-master-20260827-win32-x64.zip",
         "sha256": "04940a8c3162f5783a29cd9940e3a1296e4f148fdaef2be45eac20e8077b4ac8",
         "size": 55987464,
-        "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/ffprobe-master-20260827-win32-x64.zip"
+        "url": "https://github.com/Leonard-Li777/firefly-resources-private/releases/download/bundled/ffprobe-master-20260827-win32-x64.zip"
       }
     },
     "geo": {
@@ -33,7 +33,7 @@
         "name": "geo-20260825.tar.gz",
         "sha256": "7c71064e7942a0391addd61ca3a313ac033a589fdfb6cf001a1e7c5e9abb5fb1",
         "size": 8702416,
-        "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/geo-20260825.tar.gz"
+        "url": "https://github.com/Leonard-Li777/firefly-resources-private/releases/download/bundled/geo-20260825.tar.gz"
       }
     },
     "exiftool": {
@@ -43,7 +43,7 @@
         "name": "exiftool-13.59-win32-x64.zip",
         "sha256": "40eef5c309e16b6638ad7fbeb11b980bb882f98e39759407d15ae17d4882bd48",
         "size": 10931900,
-        "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/exiftool-13.59-win32-x64.zip"
+        "url": "https://github.com/Leonard-Li777/firefly-resources-private/releases/download/bundled/exiftool-13.59-win32-x64.zip"
       }
     },
     "magika": {
@@ -53,7 +53,7 @@
         "name": "magika-resources.zip",
         "sha256": "15c794093504618097b63a3fc837fdd141401b2a4e928e2bf0d82923b82f3ee3",
         "size": 3211197,
-        "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/magika-resources.zip"
+        "url": "https://github.com/Leonard-Li777/firefly-resources-private/releases/download/bundled/magika-resources.zip"
       }
     },
     "PP-OCRv6": {
@@ -63,7 +63,7 @@
         "name": "ppocrv6-resources.zip",
         "sha256": "1acc7cab32448ce4e2e8dd294951442cc80e3b61bb1e0b4a68579df6d119c55f",
         "size": 37586355,
-        "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/ppocrv6-resources.zip"
+        "url": "https://github.com/Leonard-Li777/firefly-resources-private/releases/download/bundled/ppocrv6-resources.zip"
       }
     },
     "onnxruntime-directml": {
@@ -73,7 +73,7 @@
         "name": "onnxruntime-directml-1.24.4-win32-x64.zip",
         "sha256": "a988bde5acda3f488ce2f29b6634d25a40e5a6ed50f665cc945e96db1b9456be",
         "size": 16033436,
-        "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/onnxruntime-directml-1.24.4-win32-x64.zip"
+        "url": "https://github.com/Leonard-Li777/firefly-resources-private/releases/download/bundled/onnxruntime-directml-1.24.4-win32-x64.zip"
       }
     },
     "silero-vad": {
@@ -83,7 +83,7 @@
         "name": "silero-vad-1.0.0.zip",
         "sha256": "3e0855fdf917dc71a1422c4fadb6c67a7b215d3baade8c729f51e9e3b87b58df",
         "size": 508216,
-        "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/silero-vad-1.0.0.zip"
+        "url": "https://github.com/Leonard-Li777/firefly-resources-private/releases/download/bundled/silero-vad-1.0.0.zip"
       }
     },
     "gtcrn": {
@@ -93,7 +93,7 @@
         "name": "gtcrn-1.0.0.zip",
         "sha256": "1aa9b1dbc30d08f17a2315153a8e5e6fb56ba3e0cd6572d9a1bf59357390bec0",
         "size": 128180,
-        "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/gtcrn-1.0.0.zip"
+        "url": "https://github.com/Leonard-Li777/firefly-resources-private/releases/download/bundled/gtcrn-1.0.0.zip"
       }
     },
     "ced-mini": {
@@ -103,31 +103,21 @@
         "name": "ced-mini-1.0.0.zip",
         "sha256": "8bb7d8779c136b382f979d9886f550b004aeb54d3893bb516369f710ae2f85f9",
         "size": 7606756,
-        "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/ced-mini-1.0.0.zip"
-      }
-    },
-    "offline-bundle": {
-      "version": "1.1.3",
-      "source": "shared",
-      "asset": {
-        "name": "firefly-offline-bundle-1.1.3.zip",
-        "sha256": "0cb98933e3adbc720d3b7858faa4ba51985519f457604b8511ce4b5f79ea5d4d",
-        "size": 1291178310,
-        "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-offline-bundle-1.1.3.zip"
+        "url": "https://github.com/Leonard-Li777/firefly-resources-private/releases/download/bundled/ced-mini-1.0.0.zip"
       }
     }
   },
   "engines": {
     "firefly-omni": {
-      "version": "v0.1.8",
+      "version": "v0.1.9",
       "source": "upstream",
       "files": [
         {
-          "name": "firefly-omni-v0.1.8-win32-x64.zip",
-          "size": 31807142,
+          "name": "firefly-omni-v0.1.9-win32-x64.zip",
+          "size": 43644431,
           "platform": "win32",
           "arch": "x64",
-          "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-omni-v0.1.8-win32-x64.zip"
+          "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-omni-v0.1.9-win32-x64.zip"
         }
       ]
     },
