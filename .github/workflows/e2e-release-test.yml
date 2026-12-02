@@ -465,7 +465,7 @@ jobs:
               export DEBIAN_FRONTEND=noninteractive
               apt-get update && apt-get install -y curl ca-certificates gnupg build-essential python3
               curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
-              apt-get install -y nodejs xvfb libgtk-3-0 libnss3 libgbm1 libsecret-1-0 libnotify4 libxss1
+              apt-get install -y nodejs xvfb dbus-x11 libgtk-3-0 libnss3 libgbm1 libsecret-1-0 libnotify4 libxss1
               dpkg -i /tmp/app.deb || apt-get install -f -y
               
               APP_BIN=""
@@ -492,7 +492,7 @@ jobs:
               export PLAYWRIGHT_TEST_TYPE=e2e
               export IS_INTEGRATION_TEST=false
               TEST_EXIT=0
-              xvfb-run -a -s "-screen 0 1920x1080x24" npx --prefix pro/tests/e2e/release-pkg playwright test --config=pro/tests/e2e/release-pkg/config/playwright.release.config.ts || TEST_EXIT=$?
+              dbus-run-session -- xvfb-run -a -s "-screen 0 1920x1080x24" npx --prefix pro/tests/e2e/release-pkg playwright test --config=pro/tests/e2e/release-pkg/config/playwright.release.config.ts || TEST_EXIT=$?
               
               # 在容器内部直接将 logs/app.log 复制到 html 目录并开放读写权限
               mkdir -p pro/tests/e2e/release-pkg/reports/html
@@ -606,7 +606,7 @@ jobs:
             -v "/tmp/app.rpm:/tmp/app.rpm" \
             -w /work \
             fedora:40 bash -c '
-              dnf install -y git nodejs npm gcc-c++ make python3 xorg-x11-server-Xvfb gtk3 nss alsa-lib mesa-libgbm libsecret libnotify libXScrnSaver procps-ng which
+              dnf install -y git nodejs npm gcc-c++ make python3 xorg-x11-server-Xvfb dbus-daemon gtk3 nss alsa-lib mesa-libgbm libsecret libnotify libXScrnSaver procps-ng which
               dnf install -y --nogpgcheck /tmp/app.rpm || rpm -ivh --nodeps /tmp/app.rpm
               
               APP_BIN=""
@@ -633,7 +633,7 @@ jobs:
               export PLAYWRIGHT_TEST_TYPE=e2e
               export IS_INTEGRATION_TEST=false
               TEST_EXIT=0
-              xvfb-run -a -s "-screen 0 1920x1080x24" npx --prefix pro/tests/e2e/release-pkg playwright test --config=pro/tests/e2e/release-pkg/config/playwright.release.config.ts || TEST_EXIT=$?
+              dbus-run-session -- xvfb-run -a -s "-screen 0 1920x1080x24" npx --prefix pro/tests/e2e/release-pkg playwright test --config=pro/tests/e2e/release-pkg/config/playwright.release.config.ts || TEST_EXIT=$?
               
               # 在容器内部直接将 logs/app.log 复制到 html 目录并开放读写权限
               mkdir -p pro/tests/e2e/release-pkg/reports/html
