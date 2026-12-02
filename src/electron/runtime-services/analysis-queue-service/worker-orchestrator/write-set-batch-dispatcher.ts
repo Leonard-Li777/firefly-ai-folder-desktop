@@ -514,7 +514,14 @@ export class WriteSetBatchDispatcher {
                  quality_reasoning = COALESCE(excluded.quality_reasoning, file_contents.quality_reasoning),
                  grouping_reason = COALESCE(excluded.grouping_reason, file_contents.grouping_reason),
                  grouping_confidence = COALESCE(excluded.grouping_confidence, file_contents.grouping_confidence),
-                 meta = COALESCE(excluded.meta, file_contents.meta)`
+                 meta = CASE
+                   WHEN excluded.meta IS NULL OR trim(excluded.meta) = '' OR trim(excluded.meta) = '{}'
+                     THEN file_contents.meta
+                   WHEN json_valid(file_contents.meta) AND json_type(file_contents.meta) = 'object'
+                        AND json_valid(excluded.meta) AND json_type(excluded.meta) = 'object'
+                     THEN json_patch(file_contents.meta, excluded.meta)
+                   ELSE excluded.meta
+                 END`
             ).run(
               file.fileFingerprint,
               fc.contentBlob ? Buffer.from(fc.contentBlob) : null,

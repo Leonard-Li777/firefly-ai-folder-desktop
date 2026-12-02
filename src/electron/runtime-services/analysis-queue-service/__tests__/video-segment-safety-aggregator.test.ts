@@ -26,6 +26,8 @@ function seedVideoFile(
   opts: {
     fileFingerprint: string
     exif?: Record<string, any>
+    perception?: Record<string, any>
+    meta?: Record<string, any>
     ratingUserOverride?: string | null
     segments: Array<{
       segmentIndex: number
@@ -40,9 +42,15 @@ function seedVideoFile(
      VALUES (?, 102400, '.mp4', 'video', ?)`
   ).run(opts.fileFingerprint, opts.ratingUserOverride ?? null)
 
-  db.prepare(`INSERT INTO file_contents (file_fingerprint, exif) VALUES (?, ?)`).run(
+  const contentMeta: Record<string, any> = { ...(opts.meta ?? {}) }
+  if (opts.perception !== undefined) {
+    contentMeta.perception = opts.perception
+  }
+
+  db.prepare(`INSERT INTO file_contents (file_fingerprint, exif, meta) VALUES (?, ?, ?)`).run(
     opts.fileFingerprint,
-    compressJson(opts.exif ?? {})
+    compressJson(opts.exif ?? {}),
+    JSON.stringify(contentMeta)
   )
 
   const insertSeg = db.prepare(
@@ -76,6 +84,19 @@ function readExif(db: Database.Database, fileFingerprint: string): Record<string
   return (decompressJson(row?.exif as any) as Record<string, any>) || {}
 }
 
+function readContentMeta(db: Database.Database, fileFingerprint: string): Record<string, any> {
+  const row = db
+    .prepare('SELECT meta FROM file_contents WHERE file_fingerprint = ?')
+    .get(fileFingerprint) as { meta?: string } | undefined
+  if (!row?.meta) return {}
+  return JSON.parse(row.meta)
+}
+
+function readPerception(db: Database.Database, fileFingerprint: string): Record<string, any> {
+  const meta = readContentMeta(db, fileFingerprint)
+  return (meta.perception as Record<string, any>) || {}
+}
+
 describe('aggregateVideoSegmentSafetyAfterCompletion', () => {
   let db: Database.Database
 
@@ -92,7 +113,12 @@ describe('aggregateVideoSegmentSafetyAfterCompletion', () => {
     seedVideoFile(db, {
       fileFingerprint: fp,
       exif: {
-        video: { duration_seconds: 240 },
+        video: { duration_seconds: 240 }
+      },
+      meta: {
+        naming_template: '{SMART_NAME}_{CRE:YYYYMMDD}'
+      },
+      perception: {
         has_audio_stream: true,
         audio_truncated: false,
         nsfw_completeness: 'partial',
@@ -137,11 +163,20 @@ describe('aggregateVideoSegmentSafetyAfterCompletion', () => {
     expect(res.backfilledAllAges).toBe(false)
     expect(queueFtsSync).toHaveBeenCalledWith(fp)
 
+    const contentMeta = readContentMeta(db, fp)
+    expect(contentMeta.naming_template).toBe('{SMART_NAME}_{CRE:YYYYMMDD}')
+    const perception = readPerception(db, fp)
+    expect(perception.content_rating).toBe('R-18')
+    expect(perception.mosaic_level).toBe(2)
+    expect(perception.mosaic_status).toBe('heavy')
+    expect(perception.security_level).toBe('保密')
+
+    // 强约束断言：file_contents.exif 仅保留文件原生元数据，绝不写入任何分析产物
     const exif = readExif(db, fp)
-    expect(exif.content_rating).toBe('R-18')
-    expect(exif.mosaic_level).toBe(2)
-    expect(exif.mosaic_status).toBe('heavy')
-    expect(exif.security_level).toBe('保密')
+    expect(exif).toEqual({ video: { duration_seconds: 240 } })
+    expect(exif.content_rating).toBeUndefined()
+    expect(exif.mosaic_level).toBeUndefined()
+    expect(exif.security_level).toBeUndefined()
 
     const codes = readTagCodes(db, fp)
     expect(codes).toContain('omw.12345678.n')
@@ -166,7 +201,9 @@ describe('aggregateVideoSegmentSafetyAfterCompletion', () => {
       fileFingerprint: fp,
       ratingUserOverride: 'pg13',
       exif: {
-        video: { duration_seconds: 180 },
+        video: { duration_seconds: 180 }
+      },
+      perception: {
         content_rating: 'PG-13',
         mosaic_level: 0
       },
@@ -192,9 +229,10 @@ describe('aggregateVideoSegmentSafetyAfterCompletion', () => {
     expect(res.escalatedRating).toBeUndefined()
     expect(res.escalatedMosaicLevel).toBe(1)
 
-    const exif = readExif(db, fp)
-    expect(exif.content_rating).toBe('PG-13')
-    expect(exif.mosaic_level).toBe(1)
+    const perception = readPerception(db, fp)
+    expect(perception.content_rating).toBe('PG-13')
+    expect(perception.mosaic_level).toBe(1)
+    expect(readExif(db, fp)).toEqual({ video: { duration_seconds: 180 } })
 
     const codes = readTagCodes(db, fp)
     expect(codes).not.toContain(concept('R-18G'))
@@ -213,7 +251,9 @@ describe('aggregateVideoSegmentSafetyAfterCompletion', () => {
     seedVideoFile(db, {
       fileFingerprint: fpTruncAudio,
       exif: {
-        video: { duration_seconds: 180 },
+        video: { duration_seconds: 180 }
+      },
+      perception: {
         has_audio_stream: true,
         audio_truncated: true,
         nsfw_completeness: 'partial'
@@ -231,7 +271,8 @@ describe('aggregateVideoSegmentSafetyAfterCompletion', () => {
       perception: { nsfw_completeness: 'partial' }
     })
     expect(resA.backfilledAllAges).toBe(false)
-    expect(readExif(db, fpTruncAudio).content_rating).toBeUndefined()
+    expect(readPerception(db, fpTruncAudio).content_rating).toBeUndefined()
+    expect(readExif(db, fpTruncAudio)).toEqual({ video: { duration_seconds: 180 } })
     expect(readTagCodes(db, fpTruncAudio)).not.toContain(concept('全年龄'))
 
     // 场景 B：Stage 2 曾标记 nsfw_completeness='disabled' 时同样严禁后补「全年龄」
@@ -239,7 +280,9 @@ describe('aggregateVideoSegmentSafetyAfterCompletion', () => {
     seedVideoFile(db, {
       fileFingerprint: fpDisabled,
       exif: {
-        video: { duration_seconds: 180 },
+        video: { duration_seconds: 180 }
+      },
+      perception: {
         has_audio_stream: false,
         nsfw_completeness: 'disabled'
       },
@@ -263,7 +306,9 @@ describe('aggregateVideoSegmentSafetyAfterCompletion', () => {
     seedVideoFile(db, {
       fileFingerprint: fpComplete,
       exif: {
-        video: { duration_seconds: 180 },
+        video: { duration_seconds: 180 }
+      },
+      perception: {
         has_audio_stream: true,
         audio_truncated: false,
         nsfw_completeness: 'partial'
@@ -281,16 +326,18 @@ describe('aggregateVideoSegmentSafetyAfterCompletion', () => {
       perception: { nsfw_completeness: 'partial' }
     })
     expect(resC.backfilledAllAges).toBe(true)
-    const exifC = readExif(db, fpComplete)
-    expect(exifC.content_rating).toBe('全年龄')
-    expect(exifC.nsfw_completeness).toBe('complete')
+    const perceptionC = readPerception(db, fpComplete)
+    expect(perceptionC.content_rating).toBe('全年龄')
+    expect(perceptionC.nsfw_completeness).toBe('complete')
+    expect(readExif(db, fpComplete)).toEqual({ video: { duration_seconds: 180 } })
     expect(readTagCodes(db, fpComplete)).toContain(concept('全年龄'))
 
     // 场景 D：容器时长未知且无 video_truncated === false 确认时，绝不因 maxCompletedEndSec > 0 放行「全年龄」
     const fpUnknownDur = 'fp_video_unknown_dur_03d'
     seedVideoFile(db, {
       fileFingerprint: fpUnknownDur,
-      exif: {
+      exif: {},
+      perception: {
         has_audio_stream: false,
         nsfw_completeness: 'partial'
       },
@@ -310,7 +357,9 @@ describe('aggregateVideoSegmentSafetyAfterCompletion', () => {
     seedVideoFile(db, {
       fileFingerprint: fpTruncVisual,
       exif: {
-        video: { duration_seconds: 180 },
+        video: { duration_seconds: 180 }
+      },
+      perception: {
         has_audio_stream: false,
         video_truncated: false,
         nsfw_completeness: 'partial'
@@ -327,7 +376,8 @@ describe('aggregateVideoSegmentSafetyAfterCompletion', () => {
       perception: { nsfw_completeness: 'partial', video_truncated: true }
     })
     expect(resE.backfilledAllAges).toBe(false)
-    expect(readExif(db, fpTruncVisual).video_truncated).toBe(true)
+    expect(readPerception(db, fpTruncVisual).video_truncated).toBe(true)
+    expect(readExif(db, fpTruncVisual)).toEqual({ video: { duration_seconds: 180 } })
     expect(readTagCodes(db, fpTruncVisual)).not.toContain(concept('全年龄'))
   })
 
@@ -336,7 +386,9 @@ describe('aggregateVideoSegmentSafetyAfterCompletion', () => {
     seedVideoFile(db, {
       fileFingerprint: fp,
       exif: {
-        video: { duration_seconds: 180 },
+        video: { duration_seconds: 180 }
+      },
+      perception: {
         content_rating: 'R-15',
         sensitive_types: ['色情'],
         nsfw_tags: ['软色情'],

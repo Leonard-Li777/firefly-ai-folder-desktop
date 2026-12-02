@@ -92,6 +92,12 @@ import { cloudSyncWorker } from '../../ai/cloud-sync-worker'
 import { IErrorRecoveryConfig } from '../types'
 import { t } from '@app/languages'
 import { compressText, compressJson, decompressText } from '../../../utils/text-compressor'
+import {
+  extractPerceptionSnapshot,
+  mergePerceptionIntoContentMeta,
+  readPerceptionFromContentMeta,
+  sanitizePureFileExif
+} from '../../../utils/exif-sanitizer'
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -392,6 +398,7 @@ export class FileProcessor {
     category?: any
     thumbnailPath?: string
     metadata?: any
+    perception?: Record<string, any>
     content?: string
     ocr?: string
     lrc?: string
@@ -401,6 +408,7 @@ export class FileProcessor {
       category?: any
       thumbnailPath?: string
       metadata?: any
+      perception?: Record<string, any>
       content?: string
       ocr?: string
       lrc?: string
@@ -435,26 +443,32 @@ export class FileProcessor {
         result.thumbnailPath = wsFileRow.thumbnail_path
       }
 
-      // 3. 获取 metadata, content, ocr, lrc, asr (file_contents 表)
+      // 3. 获取 metadata (纯 exif), perception (file_contents.meta.perception), content, ocr, lrc, asr (file_contents 表)
       const contentRow = db
         .prepare(
-          'SELECT exif, content, ocr, lrc, asr FROM file_contents WHERE file_fingerprint = ?'
+          'SELECT exif, meta, content, ocr, lrc, asr FROM file_contents WHERE file_fingerprint = ?'
         )
         .get(fingerprint) as
-        | { exif?: string; content?: string; ocr?: string; lrc?: string; asr?: string }
+        | { exif?: string; meta?: string; content?: string; ocr?: string; lrc?: string; asr?: string }
         | undefined
 
       if (contentRow) {
         if (contentRow.exif) {
           try {
-            // exif 列是 BLOB（compressText 压缩），需先解压再 JSON.parse
+            // exif 列是 BLOB（compressText 压缩），需先解压再 JSON.parse；强制剥离任何历史残留的分析产物字段
             const exifText = decompressText(contentRow.exif as unknown as Buffer | string)
-            result.metadata = JSON.parse(exifText)
+            result.metadata = sanitizePureFileExif(JSON.parse(exifText)) || {}
           } catch (e) {
             logger.warn(
               LogCategory.ANALYSIS_QUEUE,
               `[复用数据] 解析 metadata JSON 失败: ${fingerprint}`
             )
+          }
+        }
+        if (contentRow.meta) {
+          const perception = readPerceptionFromContentMeta(contentRow.meta)
+          if (Object.keys(perception).length > 0) {
+            result.perception = perception
           }
         }
         if (contentRow.content) {
@@ -1034,13 +1048,14 @@ export class FileProcessor {
           }
         }
 
-        // 双重保底：优先从 baseMetadata 恢复 omniPerception；
+        // 双重保底：优先从 file_contents.meta.perception 恢复 omniPerception（严禁再从 exif 读写分析结果）；
         // 若缺失，从 Stage 2 已持久化的标签中反查内容分级（严禁缺失指标或未完备时回退生成全年龄冲掉 R-18）
+        const persistedPerception = existingBasicData.perception || {}
         const isBaseIncomplete =
-          baseMetadata?.nsfw_completeness === 'partial' ||
-          baseMetadata?.nsfw_completeness === 'disabled'
+          persistedPerception.nsfw_completeness === 'partial' ||
+          persistedPerception.nsfw_completeness === 'disabled'
         let fallbackRating: string | undefined
-        if (!baseMetadata?.content_rating && Array.isArray(existingTagRows)) {
+        if (!persistedPerception.content_rating && Array.isArray(existingTagRows)) {
           const existingCodes = new Set(existingTagRows.map(r => r.tag_code))
           if (existingCodes.has(CONTROLLED_CONCEPTS['R-18G'])) fallbackRating = 'R-18G'
           else if (existingCodes.has(CONTROLLED_CONCEPTS['R-18'])) fallbackRating = 'R-18'
@@ -1052,24 +1067,24 @@ export class FileProcessor {
         }
 
         const restoredOmniPerception: Record<string, any> = {
-          content_rating: baseMetadata?.content_rating || fallbackRating,
-          nsfw_tags: baseMetadata?.nsfw_tags,
-          nsfw_text_tags: baseMetadata?.nsfw_text_tags,
-          sensitive_types: baseMetadata?.sensitive_types,
-          security_level: baseMetadata?.security_level,
-          nsfw_completeness: baseMetadata?.nsfw_completeness,
-          nsfw_perception: baseMetadata?.nsfw_perception,
-          audio_truncated: baseMetadata?.audio_truncated,
-          has_audio_stream: baseMetadata?.has_audio_stream,
-          video_truncated: baseMetadata?.video_truncated,
-          winning_hypothesis: baseMetadata?.winning_hypothesis,
-          smart_name: baseMetadata?.smart_name,
-          binary_info: baseMetadata?.binary_info,
-          author: baseMetadata?.author,
-          visual_tags: baseMetadata?.visual_tags,
-          fused_tags: baseMetadata?.fused_tags,
-          text_tags: baseMetadata?.text_tags,
-          fact_tags: baseMetadata?.fact_tags
+          content_rating: persistedPerception.content_rating || fallbackRating,
+          nsfw_tags: persistedPerception.nsfw_tags,
+          nsfw_text_tags: persistedPerception.nsfw_text_tags,
+          sensitive_types: persistedPerception.sensitive_types,
+          security_level: persistedPerception.security_level,
+          nsfw_completeness: persistedPerception.nsfw_completeness,
+          nsfw_perception: persistedPerception.nsfw_perception,
+          audio_truncated: persistedPerception.audio_truncated,
+          has_audio_stream: persistedPerception.has_audio_stream,
+          video_truncated: persistedPerception.video_truncated,
+          winning_hypothesis: persistedPerception.winning_hypothesis,
+          smart_name: persistedPerception.smart_name,
+          binary_info: persistedPerception.binary_info,
+          author: persistedPerception.author ?? baseMetadata?.author,
+          visual_tags: persistedPerception.visual_tags,
+          fused_tags: persistedPerception.fused_tags,
+          text_tags: persistedPerception.text_tags,
+          fact_tags: persistedPerception.fact_tags
         }
 
         const preflightContext = await executeProPreflightAsync(
@@ -3021,10 +3036,23 @@ export class FileProcessor {
         const finalLrc = metadataLyrics ?? null
         activeLrc = finalLrc
 
+        // file_contents.exif 严禁写入任何 AI / Omni 分析产物（只保留 exiftool / 文件原生元数据）；
+        // Stage 2 感知与分析状态统一整块覆写到 file_contents.meta.perception（无损保留 meta 其余字段）
+        const pureExifMetadata = sanitizePureFileExif(contentResult.metadata) || {}
+        const perceptionSnapshot = extractPerceptionSnapshot(contentResult.metadata)
+        const existingMetaRow = db
+          .prepare('SELECT meta FROM file_contents WHERE file_fingerprint = ?')
+          .get(fileFingerprint) as { meta?: string } | undefined
+        const nextContentMeta = mergePerceptionIntoContentMeta(
+          existingMetaRow?.meta,
+          perceptionSnapshot,
+          true
+        )
+
         db.prepare(
           `
-          INSERT INTO file_contents (file_fingerprint, content, exif, lrc, ocr, asr)
-          VALUES (?, ?, ?, ?, ?, ?)
+          INSERT INTO file_contents (file_fingerprint, content, exif, lrc, ocr, asr, meta)
+          VALUES (?, ?, ?, ?, ?, ?, ?)
           ON CONFLICT(file_fingerprint) DO UPDATE SET
             content = COALESCE(excluded.content, content),
             exif = CASE
@@ -3033,15 +3061,17 @@ export class FileProcessor {
             END,
             lrc = COALESCE(excluded.lrc, lrc),
             ocr = COALESCE(excluded.ocr, ocr),
-            asr = COALESCE(excluded.asr, asr)
+            asr = COALESCE(excluded.asr, asr),
+            meta = excluded.meta
           `
         ).run(
           fileFingerprint,
           compressText(contentResult.content ?? null),
-          compressJson(contentResult.metadata || {}),
+          compressJson(pureExifMetadata),
           compressText(finalLrc),
           compressText(detectedOcrText ?? null),
-          compressText(detectedAudioTranscript ?? null)
+          compressText(detectedAudioTranscript ?? null),
+          nextContentMeta
         )
 
         // Issue 03 Step 2：冷正文同事务投影（此处持有 CPU 提取阶段全部明文，零 BLOB 反读）

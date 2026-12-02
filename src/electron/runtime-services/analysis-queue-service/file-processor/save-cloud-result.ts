@@ -39,6 +39,7 @@ import { thumbnailService } from '../../filesystem/thumbnail-service'
 import fs from 'node:fs'
 import path from 'node:path'
 import { compressText, compressJson } from '../../../utils/text-compressor'
+import { sanitizePureFileExif } from '../../../utils/exif-sanitizer'
 // 工单 05 终态 D（缓存命中）：与 file-processor 五终态共用同一 canonical 固化入口
 import { solidifyCanonicalForTerminal } from '../canonical-text-service'
 import { queueFtsSync } from '../fts-sync-hooks'
@@ -277,15 +278,8 @@ export async function saveCloudResult(
         new Date(stats.atime).toISOString()
       )
 
-      // ADR-0054：本地 SQLite 零向量原则，严禁向 file_contents.exif 写入任何向量数组
-      let sanitizedMetadata = fileData.metadata || null
-      if (sanitizedMetadata && typeof sanitizedMetadata === 'object') {
-        sanitizedMetadata = { ...sanitizedMetadata }
-        delete sanitizedMetadata.embedding_dense
-        delete sanitizedMetadata.embeddingDense
-        delete sanitizedMetadata.embedding_wemm
-        delete sanitizedMetadata.embeddingWemm
-      }
+      // 纯净化守卫：file_contents.exif 严禁写入任何 AI / Omni 分析产物与向量，仅保留 exiftool / 文件原生元数据
+      const sanitizedMetadata = sanitizePureFileExif(fileData.metadata)
 
       db.prepare(
         `

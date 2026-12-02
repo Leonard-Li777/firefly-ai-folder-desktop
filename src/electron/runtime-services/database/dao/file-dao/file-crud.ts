@@ -27,6 +27,7 @@ import {
   compressJson,
   decompressJson
 } from '../../../../utils/text-compressor'
+import { sanitizePureFileExif } from '../../../../utils/exif-sanitizer'
 import { buildPinyinIndexRow, computePinyinSrcHash } from '../../../utils/pinyin-text'
 
 import { FileDaoSharedBase } from './shared'
@@ -680,11 +681,8 @@ export class FileCrudMixin extends FileDaoSharedBase {
           delete finalMetadata.archive
           delete finalMetadata.database
           delete finalMetadata.model
-          // ADR-0054：本地 SQLite 零向量原则，严禁向 file_contents.exif 写入任何向量数组（统一由 Omni zvec 托管）
-          delete finalMetadata.embedding_dense
-          delete finalMetadata.embeddingDense
-          delete finalMetadata.embedding_wemm
-          delete finalMetadata.embeddingWemm
+          // 纯净化守卫：file_contents.exif 严禁写入任何 AI / Omni 分析产物与向量，仅保留 exiftool / 文件原生元数据
+          finalMetadata = sanitizePureFileExif(finalMetadata) || {}
         }
       }
 
