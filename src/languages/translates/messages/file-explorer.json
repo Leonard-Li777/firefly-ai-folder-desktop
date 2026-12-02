@@ -85,7 +85,7 @@
     "de-DE": "Redundante Dateien jetzt anzeigen",
     "fr-FR": "Afficher les fichiers redondants maintenant",
     "ko-KR": "지금 중복 파일 보기",
-    "$files": ["src/renderer/components/file-explorer/CleanRecommendationBanner.tsx(2144-2156)"],
+    "$files": ["src/renderer/components/file-explorer/CleanRecommendationBanner.tsx(2083-2095)"],
     "$id": 11445,
     "$reviewed": {
       "ar-EG": "c87263df",
@@ -109,7 +109,7 @@
     "de-DE": "Verstanden",
     "fr-FR": "Compris",
     "ko-KR": "확인",
-    "$files": ["src/renderer/components/file-explorer/CleanRecommendationBanner.tsx(2499-2506)"],
+    "$files": ["src/renderer/components/file-explorer/CleanRecommendationBanner.tsx(2431-2438)"],
     "$id": 11393,
     "$reviewed": {
       "ar-EG": "659d0fe5",
@@ -133,7 +133,7 @@
     "de-DE": "Eingabeaufforderung schließen",
     "fr-FR": "Fermer l'invite",
     "ko-KR": "프롬프트 닫기",
-    "$files": ["src/renderer/components/file-explorer/CleanRecommendationBanner.tsx(2610-2618)"],
+    "$files": ["src/renderer/components/file-explorer/CleanRecommendationBanner.tsx(2537-2545)"],
     "$id": 11446,
     "$reviewed": {
       "ar-EG": "ee3b220f",
@@ -157,7 +157,7 @@
     "de-DE": "Es wird empfohlen, vor der KI-gestützten Tiefenanalyse die Option [Ordner schlank halten] auszuführen, um temporäre Dateien und Duplikate zu bereinigen. Dies spart Analysezeit und Rechenleistung.",
     "fr-FR": "Il est recommandé d’exécuter [RÉDUCION DE DOSSIER] avant l’analyse approfondie par IA : le nettoyage des fichiers temporaires et des doublons permet de gagner du temps et de la puissance de calcul.",
     "ko-KR": "AI 심층 분석 전 [디렉터리 슬림화] 및 임시 파일, 중복 항목 삭제를 통해 분석 시간과 컴퓨팅 리소스를 절약할 수 있습니다.",
-    "$files": ["src/renderer/components/file-explorer/CleanRecommendationBanner.tsx(2636-2684)"],
+    "$files": ["src/renderer/components/file-explorer/CleanRecommendationBanner.tsx(2561-2609)"],
     "$id": 11391,
     "$reviewed": {
       "ar-EG": "3cf365da",
@@ -3367,7 +3367,7 @@
     "de-DE": "...",
     "fr-FR": "...",
     "ko-KR": "...",
-    "$files": ["src/renderer/components/file-explorer/ResourceContentionBanner.tsx(511-518)"],
+    "$files": ["src/renderer/components/file-explorer/ResourceContentionBanner.tsx(501-508)"],
     "$id": 32275
   },
   "检测到界面卡顿，文件分析队列可能占用了较多算力，暂停它可让当前操作更流畅": {
@@ -3381,8 +3381,8 @@
     "fr-FR": "L'interface est bloquée. La file d’attente d’analyse des fichiers peut consommer plus de puissance de calcul. Le mettre en pause peut rendre l’opération en cours plus fluide.",
     "ko-KR": "인터페이스가 멈췄습니다. 파일 분석 대기열이 더 많은 컴퓨팅 성능을 차지할 수 있습니다. 일시 중지하면 현재 작업이 더 원활하게 수행될 수 있습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/ResourceContentionBanner.tsx(2359-2399)",
-      "src/renderer/components/file-explorer/ResourceContentionBanner.tsx(3046-3086)"
+      "src/renderer/components/file-explorer/ResourceContentionBanner.tsx(2295-2335)",
+      "src/renderer/components/file-explorer/ResourceContentionBanner.tsx(2966-3006)"
     ],
     "$id": 32276,
     "$reviewed": {
@@ -3407,7 +3407,7 @@
     "de-DE": "Dateianalyse pausieren",
     "fr-FR": "Mettre en pause l'analyse de fichiers",
     "ko-KR": "파일 분석 일시정지",
-    "$files": ["src/renderer/components/file-explorer/ResourceContentionBanner.tsx(2948-2958)"],
+    "$files": ["src/renderer/components/file-explorer/ResourceContentionBanner.tsx(2873-2883)"],
     "$id": 22314,
     "$reviewed": {
       "ar-EG": "f201345e",

@@ -11170,7 +11170,6 @@ export default {
   '32165': "La récompense de l'invitation d'ami a été utilisée avec succès !",
   '32166': "L'échange de récompenses d'invitation ne prend pas effet",
   '32167': 'Le changement de liaison a réussi, mais {msg}',
-  '32168': "Échec de l'obtention de la liste des appareils liés",
   '32169': 'Anomalie de connexion réseau, veuillez réessayer',
   '32170': 'Heure inconnue',
   '32171': "Veuillez d'abord sélectionner un ancien ordinateur qui doit être remplacé",
@@ -11183,8 +11182,6 @@ export default {
     'Le nombre de remplacements en libre-service ce mois-ci est épuisé. Seuls les anciens ordinateurs inactifs depuis plus de 90 jours peuvent être remplacés ou contacter le service client.',
   '32176':
     "Le système est occupé et d'autres appareils sont modifiés en même temps. Veuillez réessayer plus tard.",
-  '32177':
-    'La connexion actuelle au code de numérisation a expiré, veuillez scanner à nouveau le code pour le lier.',
   '32178': 'Échec de la modification de la liaison, veuillez réessayer',
   '32181': 'Lecture de la liste des appareils liés...',
   '32182': 'Recharger',
@@ -11459,6 +11456,76 @@ export default {
   '33211': "Le moteur de recherche principal est prêt à l'emploi",
   '33212':
     "Cliquez sur « Démarrer un parcours de gestion intelligente des fichiers » dans le coin inférieur droit pour découvrir immédiatement la recherche et l'organisation intelligentes des fichiers locaux.",
+  '33320':
+    "Pour la première utilisation, veuillez d'abord installer le modèle et les composants en cours d'exécution.",
+  '33321':
+    "Veuillez vous rendre sur Firefly AI ​​Engine pour télécharger les modèles d'IA et les composants informatiques requis. Une fois l'installation terminée, revenez ici et elle sera automatiquement prête. L'ensemble du processus s'exécutera localement et hors ligne pour protéger la confidentialité des données.",
+  '33322': 'Ouverture du moteur Firefly AI...',
+  '33323': 'La connexion actuelle a expiré, veuillez vous reconnecter',
+  '33324':
+    "L'état actuel du compte est anormal, veuillez vous reconnecter ou contacter le service client pour obtenir de l'aide.",
+  '33325':
+    "L'appareil sélectionné n'a plus été lié. Veuillez actualiser la liste des appareils et réessayer.",
+  '33326': 'Le paramètre de requête est anormal, veuillez réessayer plus tard.',
+  '33327': 'Le service est temporairement anormal, veuillez réessayer plus tard.',
+  '33328': "Impossible d'obtenir la liste des appareils liés, veuillez réessayer",
+  '33329':
+    "Le service de gestion des sièges d'appareil n'est pas encore prêt, veuillez réessayer plus tard.",
+  '33330': 'Connectez-vous avec un autre compte',
+  '33331': 'Le réseau est hors service, veuillez réessayer plus tard.',
+  '33332':
+    'Veuillez utiliser votre adresse e-mail personnelle ou professionnelle habituelle. Les adresses e-mail temporaires ne sont pas prises en charge pour le moment.',
+  '33333':
+    'Cet e-mail est actuellement indisponible, veuillez passer à un autre e-mail ou méthode de connexion',
+  '33334': 'Ce compte a été déconnecté et ne peut plus être connecté',
+  '33335':
+    "Ce compte a été désactivé. Si vous avez des questions, veuillez contacter le service client pour obtenir de l'aide.",
+  '33336':
+    "Cette adresse e-mail a été utilisée par un autre compte. Veuillez utiliser la méthode de connexion d'origine ou contacter le service client pour obtenir de l'aide.",
+  '33337':
+    "Cette méthode de connexion est en conflit avec le compte existant. Veuillez utiliser la méthode de connexion d'origine ou contacter le service client pour obtenir de l'aide.",
+  '33338':
+    "L'email du compte n'est pas obtenu. Veuillez utiliser le code de vérification de l'e-mail ou modifier d'autres méthodes de connexion.",
+  '33339': 'La connexion a expiré, veuillez vous reconnecter',
+  '33340': 'La connexion est en cours de traitement, veuillez patienter.',
+  '33341': 'Les codes de vérification sont envoyés trop fréquemment, veuillez réessayer plus tard.',
+  '33342':
+    "Le service d'envoi du code de vérification est temporairement occupé. Il est recommandé de se connecter directement via Google, Microsoft ou GitHub.",
+  '33343': "Connexion non terminée, veuillez réessayer ou vous connecter d'une autre manière",
+  '33344':
+    "L'appareil actuel a été verrouillé par un autre compte. Veuillez changer d'appareil ou contacter l'administrateur pour obtenir de l'aide.",
+  '33345':
+    "La connexion rapide du navigateur est limitée par l'environnement système actuel. Veuillez plutôt utiliser le code de vérification de l'e-mail ci-dessous pour vous connecter.",
+  '33346': "Le code de vérification est incorrect ou expiré, veuillez l'obtenir à nouveau",
+  '33347':
+    "L'adresse e-mail actuellement saisie n'est pas cohérente avec l'adresse e-mail utilisée pour obtenir le code de vérification. Veuillez vérifier et réessayer.",
+  '33348':
+    "Le nombre d'appareils de connexion sous le compte actuel a atteint la limite supérieure. Veuillez d'abord supprimer un ancien appareil qui n'est pas couramment utilisé.",
+  '33349': 'Connexion réussie !',
+  '33350': "Le service de connexion n'est pas encore prêt, veuillez réessayer plus tard.",
+  '33351': 'Veuillez saisir le code de vérification à 6 chiffres',
+  '33352': 'Compte de connexion',
+  '33353': 'Connectez-vous pour synchroniser vos avantages sur plusieurs appareils',
+  '33354': 'Continuer avec un compte Google',
+  '33355': 'Continuer avec un compte Microsoft',
+  '33356': 'Continuez à utiliser votre compte GitHub',
+  '33357':
+    "Si vous entrez toujours le compte d'origine, veuillez vous déconnecter du compte dans le navigateur ou changer de navigateur.",
+  '33358': "Connectez-vous en utilisant le code de vérification de l'e-mail",
+  '33359': 'Adresse email',
+  '33360': 'Veuillez saisir votre adresse email habituelle',
+  '33361': 'Code de vérification à 6 chiffres',
+  '33362': 'Le réseau est lent et le résultat de la connexion est en cours de confirmation.',
+  '33363': 'Se connecter...',
+  '33364': 'Se connecter',
+  '33365': 'En attente de la fin de la connexion du navigateur...',
+  '33366': 'Veuillez patienter, votre statut de connexion est automatiquement confirmé...',
+  '33367': "L'autorisation du navigateur a été reçue et la connexion au compte est en cours...",
+  '33368':
+    "Veuillez compléter l'autorisation dans la fenêtre du navigateur ouverte. Vous reviendrez automatiquement à l'application une fois terminée.",
+  '33369': 'Rouvrir le navigateur',
+  '33370': 'Connexion réussie',
+  '33371': 'Synchronisation de vos droits et saisie du logiciel...',
   '34076': "[Titre de l'ouvrage]_[Chapitre du volume]_[Points de l'intrigue]",
   '34590': '[Fournisseur ou projet]_[Type de document]_[Lot ou mois]',
   '34912': '[Nom du document]_[Propriétaire]_[Date ou numéro clé]',
