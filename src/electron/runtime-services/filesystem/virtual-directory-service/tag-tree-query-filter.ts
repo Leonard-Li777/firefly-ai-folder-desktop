@@ -261,9 +261,13 @@ export const tagTreeQueryFilterMixin = {
       return `(${pathClauses})`
     }
 
+    // 过滤虚拟聚类节点误传的 .cluster_ 宿主码，避免 tag_path_ancestors 查无此码导致返回空列表
+    const validHostScopeCode =
+      tag.hostScopeCode && !tag.hostScopeCode.includes('.cluster_') ? tag.hostScopeCode : undefined
+
     // Fail-Closed 铁律：跨介质多宿主维度若既无 codePath 又无受控 hostScopeCode，绝对禁止全库泛查！
     // 必须在 params.push 之前拦截并直接返回 '1 = 0'，杜绝 SQL 占位符与绑定参数数量失配 (AGENTS.md §2.9)
-    if (!tag.hostScopeCode) {
+    if (!validHostScopeCode) {
       const isMultiHostDim = isMultiHostDimension(
         (tag as { dimensionCode?: string }).dimensionCode || tag.dimensionName,
         tag.dimensionId
@@ -286,10 +290,10 @@ export const tagTreeQueryFilterMixin = {
 
     // 当标签携带宿主父级受控作用域（如外部细分维度挂载于文档/电子书）时，
     // 追加宿主共现约束，杜绝跨父类同名同Code叶子跨介质误召回（彻底保障 AC-4 树徽标与列表一致性）
-    if (tag.hostScopeCode) {
+    if (validHostScopeCode) {
       // 闭包表含自身：单条件 ancestor_code = ? 同时覆盖宿主自身与其任意祖先，
       // 经 ftr_host.path_id 命中 idx_ftr_path_fp，彻底消灭 LIKE '%/x/%' 前导通配全表扫。
-      params.push(tag.hostScopeCode)
+      params.push(validHostScopeCode)
       return `(${baseTagClause} AND ftr.file_fingerprint IN (
         SELECT ftr_host.file_fingerprint
         FROM file_tag_relations ftr_host
