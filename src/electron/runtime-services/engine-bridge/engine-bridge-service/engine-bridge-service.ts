@@ -60,6 +60,8 @@ import {
 import { classifyOmniModuleLoadHttpResponse } from '../../hibernation/target-adapter'
 import { moduleHibernationCoordinator } from '../../hibernation/module-hibernation-coordinator'
 import { omniService } from '../../system/omni-service'
+import { engineHotUpdateService } from '../../system/engine-hot-update-service'
+import type { SlotRecord, HotSwapResult } from '@firefly/shared'
 import { processTreeManager, ProcessTreeManager } from '../process-tree-manager'
 import {
   TIER2_ENGINE_PORT,
@@ -437,6 +439,12 @@ export class EngineBridgeService {
    */
   public resolveEngineExecutable(): string | null {
     const exeName = process.platform === 'win32' ? 'firefly-ai-engine.exe' : 'firefly-ai-engine'
+
+    // 0. 热更新激活槽位覆盖（生产态由 EngineHotUpdateService 管理；未激活或文件缺失时回落随包基线）
+    const hotOverride = engineHotUpdateService.getActiveExecutableOverride('firefly-ai-engine')
+    if (hotOverride && fs.existsSync(hotOverride)) {
+      return hotOverride
+    }
 
     // 1. 首选 ResourceLocator：开发态解析到 apps/desktop/build/extraResources，
     //    生产态解析到 process.resourcesPath/extraResources。
@@ -3492,6 +3500,27 @@ export class EngineBridgeService {
     }
     this.resetStateAfterStop()
     this.isStopping = false
+  }
+
+  /**
+   * 全事务热更新换装入口（Ticket 07）：通过 EngineHotUpdateService + HotSwapWatchdogController
+   * 协调停机 -> 切槽 -> 启动 -> 探活，超时或崩溃时自动回滚至随包基线。
+   */
+  public async hotSwapBinary(
+    targetSlot: SlotRecord,
+    opts?: {
+      watchdogMs?: number
+      graceMs?: number
+      rollbackBudgetMs?: number
+      filesInSlot?: string[]
+    }
+  ): Promise<HotSwapResult> {
+    engineHotUpdateService.registerRuntimeAdapter('firefly-ai-engine', {
+      stop: () => this.stop(),
+      start: () => this.start(),
+      probe: async () => this.isServiceRunning('firefly-ai-engine')
+    })
+    return engineHotUpdateService.hotSwapEngine('firefly-ai-engine', targetSlot, opts)
   }
 
   /**
