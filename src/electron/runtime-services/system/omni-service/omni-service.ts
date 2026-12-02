@@ -965,6 +965,11 @@ export class OmniService {
 
   public async start(): Promise<boolean> {
     if (this.isIntentionalStopping) {
+      this.lastMountValidationError = '引擎正在停止中，暂无法拉起'
+      logger.warn(
+        LogCategory.SYSTEM,
+        '[OmniService] start() 命中主动停机门禁 (isIntentionalStopping=true)，跳过拉起'
+      )
       return false
     }
     if (this.hasLiveManagedProcess()) {
