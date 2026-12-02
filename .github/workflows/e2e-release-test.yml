@@ -489,7 +489,8 @@ jobs:
               export TEST_APP_EXECUTABLE="$APP_BIN"
               RES_DIR=$(dirname "$(readlink -f "$APP_BIN")")/resources
               echo "[Linux DEB Diag] Testing unpacked better-sqlite3 under ELECTRON_RUN_AS_NODE=1 from $RES_DIR ..."
-              ELECTRON_RUN_AS_NODE=1 "$APP_BIN" -e "const DB = require('$RES_DIR/app.asar.unpacked/node_modules/better-sqlite3'); const db = new DB('/tmp/e2e_probe.db'); db.pragma('journal_mode = WAL'); console.log('✅ UNPACKED SQLITE OK:', db.prepare('SELECT 1 AS ok').get()); db.close();" || echo "⚠️ UNPACKED SQLITE PROBE FAILED (exit=$?)"
+              ls -la "$RES_DIR/app.asar.unpacked/node_modules/better-sqlite3/build/Release/" || true
+              ELECTRON_RUN_AS_NODE=1 "$APP_BIN" -e "const DB=require(process.argv[1]);const db=new DB(process.argv[2]);db.pragma(process.argv[3]);console.log(JSON.stringify(db.prepare(process.argv[4]).get()));db.close();" "$RES_DIR/app.asar.unpacked/node_modules/better-sqlite3" "/tmp/e2e_probe.db" "journal_mode = WAL" "SELECT 1 AS ok" || echo "UNPACKED SQLITE PROBE FAILED exit=$?"
               
               export IS_E2E_TEST=true
               export PLAYWRIGHT_TEST_TYPE=e2e
