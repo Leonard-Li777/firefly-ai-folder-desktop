@@ -1225,6 +1225,8 @@ export class OmniService {
     return this.tokenManager?.readToken()?.token || null
   }
 
+  public lastSpawnedExePath: string | null = null
+
   /**
    * 同步注册火萤 Omni 热更新运行时适配器（由主进程初始化早期调用，先于一切换装与复检）
    * 关键：stop/start 前强制调用 invalidateExecutableProbeCache()，防止命中旧 cachedExecutableCandidates
@@ -1242,7 +1244,7 @@ export class OmniService {
       probe: () => this.checkHealth({ timeoutMs: 3000 }),
       isRunning: () =>
         Boolean(this.process && !this.process.killed && this.process.exitCode === null),
-      getRunningExecutablePath: () => (this as any).lastSpawnedExePath ?? null
+      getRunningExecutablePath: () => this.lastSpawnedExePath
     })
   }
 
