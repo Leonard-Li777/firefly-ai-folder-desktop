@@ -1,0 +1,93 @@
+{"timestamp":"2026-12-02T13:24:30.518Z","level":2,"category":"ANALYSIS_QUEUE","message":"[分析队列] 服务实例已创建"}
+{"timestamp":"2026-12-02T13:24:30.622Z","level":3,"category":"AI_ERROR_HANDLER","message":"AI错误处理服务已启动"}
+{"timestamp":"2026-12-02T13:24:30.623Z","level":2,"category":"AI_CONFIG","message":"云端模型配置服务已初始化"}
+{"timestamp":"2026-12-02T13:24:30.643Z","level":2,"category":"STARTUP","message":"[Worktree] 启动实例: firefly-ai-folder_v4_cn, 数据目录: /root/.config/firefly-ai-folder_v4_cn"}
+{"timestamp":"2026-12-02T13:24:30.645Z","level":2,"category":"DATABASE","message":"[Migration] 旧数据库存在: false, 新数据库存在: false"}
+{"timestamp":"2026-12-02T13:24:30.645Z","level":2,"category":"DATABASE","message":"[Migration] 跳过迁移: 旧数据库不存在或新数据库已存在"}
+{"timestamp":"2026-12-02T13:24:30.727Z","level":2,"category":"CONFIG","message":"[ConfigOrchestrator] flushAndEmitChanges source=user changedKeys=[\"MACHINE_ID\"]"}
+{"timestamp":"2026-12-02T13:24:30.727Z","level":3,"category":"MAIN","message":"[enrichAIStatus] 配置变更，清除 AI 状态缓存及硬件后端缓存"}
+{"timestamp":"2026-12-02T13:24:30.729Z","level":2,"category":"SYSTEM_HEALTH","message":"Machine ID initialized {\"machineId\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}"}
+{"timestamp":"2026-12-02T13:24:30.729Z","level":2,"category":"SYSTEM","message":"PostHog 主进程服务已初始化, ID: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}
+{"timestamp":"2026-12-02T13:24:30.729Z","level":3,"category":"MAIN","message":"[App] 身份系统与追踪服务早期初始化完成"}
+{"timestamp":"2026-12-02T13:24:30.736Z","level":1,"category":"MAIN","message":"[PerfFlags] perf*.json 缺失（首次启动属预期），回退默认开关"}
+{"timestamp":"2026-12-02T13:24:30.790Z","level":3,"category":"IPC","message":"注册云端模型配置IPC处理器..."}
+{"timestamp":"2026-12-02T13:24:30.791Z","level":2,"category":"IPC","message":"云端模型配置IPC处理器注册完成"}
+{"timestamp":"2026-12-02T13:24:30.811Z","level":2,"category":"MAIN","message":"正在注册 FFmpeg IPC 处理器..."}
+{"timestamp":"2026-12-02T13:24:30.811Z","level":2,"category":"MAIN","message":"正在注册视频流 IPC 处理器..."}
+{"timestamp":"2026-12-02T13:24:30.811Z","level":3,"category":"MAIN","message":"[IPC] 注册数据库直连 IPC 处理程序 (开发/测试模式)"}
+{"timestamp":"2026-12-02T13:24:30.814Z","level":2,"category":"MAIN","message":"[PreviewResourceService] ff-preview:// 协议流式处理器注册成功"}
+{"timestamp":"2026-12-02T13:24:30.814Z","level":2,"category":"MAIN","message":"[IPC] 预览资源 IPC 处理程序注册完成"}
+{"timestamp":"2026-12-02T13:24:30.814Z","level":2,"category":"MAIN","message":"[ExternalApiIPC] 对外接口 IPC 通道注册完成"}
+{"timestamp":"2026-12-02T13:24:30.816Z","level":2,"category":"MAIN","message":"正在注册 ModularResource IPC 处理器..."}
+{"timestamp":"2026-12-02T13:24:30.817Z","level":2,"category":"SYSTEM","message":"[HibernationIPC] 正在注册模块休眠 IPC 通道..."}
+{"timestamp":"2026-12-02T13:24:30.817Z","level":2,"category":"MAIN","message":"[IPC] 所有 IPC 处理程序注册完成"}
+{"timestamp":"2026-12-02T13:24:30.897Z","level":2,"category":"MAIN","message":"[DeepLink] 协议 firefly:// 注册成功"}
+{"timestamp":"2026-12-02T13:24:30.897Z","level":2,"category":"MAIN","message":"[App] 启动状态检测: isFirstRun=true, isUpgrade=false (Stored: 4.0.0, Current: 4.0.0)"}
+{"timestamp":"2026-12-02T13:24:30.897Z","level":2,"category":"MAIN","message":"[App] 检测到首次运行或版本升级，提前创建窗口"}
+{"timestamp":"2026-12-02T13:24:30.898Z","level":3,"category":"MAIN","message":"[createMainWindow] 开始创建主浏览器窗口..."}
+{"timestamp":"2026-12-02T13:24:30.901Z","level":3,"category":"MAIN","message":"[createWindow] 主浏览器窗口已创建，并设置为隐藏。"}
+{"timestamp":"2026-12-02T13:24:30.901Z","level":3,"category":"MAIN","message":"[createWindow] 正*x.html..."}
+{"timestamp":"2026-12-02T13:24:30.901Z","level":3,"category":"MAIN","message":"[createWindow] 找*x.html: /usr/lib/firefly-ai-folder_v4_cn/resources/app.asar/out_build/renderer/i*x.html"}
+{"timestamp":"2026-12-02T13:24:30.903Z","level":3,"category":"MAIN","message":"[createWindow] 生*x.html加载完成。"}
+{"timestamp":"2026-12-02T13:24:30.904Z","level":3,"category":"DATABASE_SERVICE","message":"语言尚未确认 (LANGUAGE_CONFIRMED = false)，跳过 ensureInitialized 数据库自动创建"}
+{"timestamp":"2026-12-02T13:24:30.904Z","level":2,"category":"SYSTEM","message":"[Region] 正在通过探测 g*e.com 和 b*u.com 进行网络环境识别..."}
+{"timestamp":"2026-12-02T13:24:30.905Z","level":3,"category":"MAIN","message":"[App] 身份系统与追踪服务初始化已就绪"}
+{"timestamp":"2026-12-02T13:24:30.906Z","level":3,"category":"MAIN","message":"[App] 应用启动，进入配置阶段..."}
+{"timestamp":"2026-12-02T13:24:30.906Z","level":3,"category":"MAIN","message":"[App] 正在准备首次启动安装..."}
+{"timestamp":"2026-12-02T13:24:30.907Z","level":3,"category":"MAIN","message":"正在初始化配置阶段所需的最小服务..."}
+{"timestamp":"2026-12-02T13:24:30.907Z","level":3,"category":"SYSTEM","message":"[License] 首次安装，初始化 LAST_SERVER_CONNECT_TIME 为当前时间"}
+{"timestamp":"2026-12-02T13:24:30.910Z","level":2,"category":"CONFIG","message":"[ConfigOrchestrator] flushAndEmitChanges source=user changedKeys=[\"LAST_SERVER_CONNECT_TIME\",\"LAST_SERVER_CONNECT_TIME_HMAC\"]"}
+{"timestamp":"2026-12-02T13:24:30.911Z","level":3,"category":"STARTUP","message":"正在同步检测系统硬件资源..."}
+{"timestamp":"2026-12-02T13:24:30.912Z","level":2,"category":"SYSTEM_HEALTH","message":"硬件资源检测: 使用 fastfetch 执行实时系统扫描..."}
+{"timestamp":"2026-12-02T13:24:30.920Z","level":3,"category":"OTHER","message":"[ResourceLocator] 🎯 识别到二进制文件: /usr/lib/firefly-ai-folder_v4_cn/resources/bin/firefly-ai-engine/build/extraResources/bin/fastfetch/fastfetch"}
+{"timestamp":"2026-12-02T13:24:30.928Z","level":2,"category":"SYSTEM","message":"[TrayService] 系统托盘初始化成功"}
+{"timestamp":"2026-12-02T13:24:30.947Z","level":1,"category":"AI_SERVICE","message":"[完整性校验] 未找到清单文件: /usr/lib/firefly-ai-folder_v4_cn/resources/bin/firefly-ai-engine/build/extraResources/bin/fastfetch/.manifest*.json，跳过完整性校验"}
+{"timestamp":"2026-12-02T13:24:30.950Z","level":2,"category":"HARDWARE_DETECTION","message":"[Fastfetch] 原始检测结果数据: [{\"type\":\"Title\",\"result\":{\"userId\":0,\"userName\":\"root\",\"fullUserName\":\"Super Us..."}
+{"timestamp":"2026-12-02T13:24:30.950Z","level":3,"category":"HARDWARE_DETECTION","message":"解析并去重完成的 GPU 列表: [{\"name\":\"A*n.com, Inc. Device 1111 (VGA compatible)\",\"memory\":0,\"vendor\":\"unkno..."}
+{"timestamp":"2026-12-02T13:24:30.950Z","level":2,"category":"HARDWARE_DETECTION","message":"[Fastfetch] 硬件与GPU识别结果汇总: {\"cpu\":\"Intel(R) Xeon(R) 6975P-C\",\"memoryTotalMB\":15701,\"gpuCount\":1,\"gpus\":[{\"n..."}
+{"timestamp":"2026-12-02T13:24:30.953Z","level":2,"category":"CONFIG","message":"[ConfigOrchestrator] flushAndEmitChanges source=runtime changedKeys=[\"HARDWARE_CPU_INFO\",\"HARDWARE_MEMORY_INFO\",\"HARDWARE_GPU_INFO\",\"HARDWARE_STORAGE_INFO\",\"HARDWARE_FASTFETCH_RAW\"]"}
+{"timestamp":"2026-12-02T13:24:30.954Z","level":2,"category":"SYSTEM_HEALTH","message":"硬件资源检测: 已同步最新硬件信息到统一配置"}
+{"timestamp":"2026-12-02T13:24:30.954Z","level":3,"category":"STARTUP","message":"硬件资源检测完成，正在对比变更... {\"cpu\":\"Intel(R) Xeon(R) 6975P-C\",\"memory\":15701,\"gpus\":1}"}
+{"timestamp":"2026-12-02T13:24:30.954Z","level":2,"category":"STARTUP","message":"检测到硬件信息变更，更新本地配置并同步云端"}
+{"timestamp":"2026-12-02T13:24:30.955Z","level":2,"category":"CONFIG","message":"[ConfigOrchestrator] flushAndEmitChanges source=user changedKeys=[\"VIDEO_SOFT_TOKEN_BUDGET\"]"}
+{"timestamp":"2026-12-02T13:24:30.956Z","level":3,"category":"STARTUP","message":"[Profile] 首次启动自适应推荐嵌入画像: profile=classic_light, mrl=512, videoTokens=48 (内存: 15.3GB, CPU: 2核)"}
+{"timestamp":"2026-12-02T13:24:30.956Z","level":3,"category":"SUPABASE","message":"CloudAnalysisService: SyncFeatures skipped, IdentityProvider not set yet"}
+{"timestamp":"2026-12-02T13:24:30.956Z","level":2,"category":"AI_SERVICE","message":"[ServiceSwitchManager] 配置协调器已注入"}
+{"timestamp":"2026-12-02T13:24:30.956Z","level":2,"category":"AI_CONFIG","message":"设置AI服务配置变更监听"}
+{"timestamp":"2026-12-02T13:24:30.957Z","level":2,"category":"CONFIG","message":"[ConfigOrchestrator] flushAndEmitChanges source=user changedKeys=[\"LAST_RUN_TIME\",\"LAST_RUN_TIME_HMAC\"]"}
+{"timestamp":"2026-12-02T13:24:30.958Z","level":3,"category":"MAIN","message":"Critical 阶段最小服务初始化完成"}
+{"timestamp":"2026-12-02T13:24:30.959Z","level":2,"category":"CONFIG","message":"[ConfigOrchestrator] flushAndEmitChanges source=user changedKeys=[\"MIGRATION_VERSION\"]"}
+{"timestamp":"2026-12-02T13:24:30.960Z","level":2,"category":"MAIN","message":"[App] 初始安装/升级任务已完成"}
+{"timestamp":"2026-12-02T13:24:30.960Z","level":3,"category":"MAIN","message":"[App] 初始安装已在早期创建窗口，跳过重复创建"}
+{"timestamp":"2026-12-02T13:24:30.976Z","level":2,"category":"AI_SERVICE","message":"[完整性校验] 已写入校验通过标记: /root/.config/firefly-ai-folder_v4_cn/.integrity-markers/.integrity-verified-fastfetch"}
+{"timestamp":"2026-12-02T13:24:30.996Z","level":3,"category":"MAIN","message":"[createSplash] 显示启动画面 (使用 b*t.jpg)"}
+{"timestamp":"2026-12-02T13:24:31.713Z","level":2,"category":"MODEL_CAPABILITY_DETECTOR","message":"[模型能力检测器] 开始检测服务能力: local:"}
+{"timestamp":"2026-12-02T13:24:31.713Z","level":2,"category":"MODEL_CAPABILITY_DETECTOR","message":"[模型能力检测器] 清理能力缓存"}
+{"timestamp":"2026-12-02T13:24:31.714Z","level":2,"category":"MODEL_CAPABILITY_DETECTOR","message":"[模型能力检测器] 能力检测完成并缓存: local: {\"supportsText\":true,\"supportsImage\":false,\"supportsAudio\":false,\"supportsVideo\"..."}
+{"timestamp":"2026-12-02T13:24:31.727Z","level":3,"category":"SYSTEM","message":"[EngineBridge] 拉取引擎模型元数据失败: TypeError: fetch failed"}
+{"timestamp":"2026-12-02T13:24:31.728Z","level":3,"category":"MAIN","message":"[enrichAIStatus] 引擎模型元数据尚未就绪，暂跳过元数据匹配: unknown"}
+{"timestamp":"2026-12-02T13:24:31.729Z","level":3,"category":"MAIN","message":"[enrichAIStatus] 增强后: mode=local, name=unknown, provider=local, backend=UNKNOWN(vulkan)"}
+{"timestamp":"2026-12-02T13:24:31.729Z","level":3,"category":"MAIN","message":"[getAIStatus] backend=UNKNOWN(vulkan), provider=local"}
+{"timestamp":"2026-12-02T13:24:31.797Z","level":3,"category":"MAIN","message":"[createMainWindow] 渲染进程内容已加载完毕，准备显示窗口。"}
+{"timestamp":"2026-12-02T13:24:31.802Z","level":3,"category":"MAIN","message":"__IS_PROD__: true"}
+{"timestamp":"2026-12-02T13:24:31.802Z","level":3,"category":"MAIN","message":"[createWindow] 应用窗口尺寸配置: 1600x1100"}
+{"timestamp":"2026-12-02T13:24:31.802Z","level":3,"category":"MAIN","message":"[createWindow] 窗口已显示，最终尺寸: 1600x1080"}
+{"timestamp":"2026-12-02T13:24:31.860Z","level":1,"category":"INVITATION","message":"[Invitation] TIER_CONSTANTS 未加载，使用默认配额"}
+{"timestamp":"2026-12-02T13:24:31.863Z","level":1,"category":"SYSTEM","message":"[ModularResource] 初始化内置目录种子失败: Error: ModularResourceService: 数据库尚未初始化"}
+{"timestamp":"2026-12-02T13:24:31.863Z","level":1,"category":"MAIN","message":"[ModularResourceIPC] list 时数据库未就绪，返回空列表"}
+{"timestamp":"2026-12-02T13:24:31.902Z","level":2,"category":"SYSTEM","message":"[PostHog Session Bind] run=daf34a38-d8d1-4572-82f1-7a9aa584c2eb session=01a236ed-9dee-735b-9d63-36902fbebbac"}
+{"timestamp":"2026-12-02T13:24:31.955Z","level":2,"category":"SYSTEM","message":"[Region] 探测完成。Google: 连通, 百度: 连通 -> 最终决策: cn"}
+{"timestamp":"2026-12-02T13:24:32.436Z","level":3,"category":"CONFIG","message":"ConfigOrchestrator: 跳过对只读 DB 管理 key 的写入: NEXT_VERSION"}
+{"timestamp":"2026-12-02T13:24:32.437Z","level":3,"category":"CONFIG","message":"ConfigOrchestrator: 跳过对只读 DB 管理 key 的写入: LOCAL_MODEL_CONFIGS"}
+{"timestamp":"2026-12-02T13:24:32.437Z","level":3,"category":"CONFIG","message":"ConfigOrchestrator: 跳过对只读 DB 管理 key 的写入: LOCAL_MODEL_CONFIGS_OLLAMA"}
+{"timestamp":"2026-12-02T13:24:35.182Z","level":1,"category":"FILE_ANALYSIS","message":"[资源监控] CPU使用较高: User 833ms, System 175ms"}
+{"timestamp":"2026-12-02T13:24:35.852Z","level":2,"category":"CONFIG","message":"[ConfigOrchestrator] flushAndEmitChanges source=user changedKeys=[\"DEFAULT_LANGUAGE\"]"}
+{"timestamp":"2026-12-02T13:24:35.853Z","level":3,"category":"MAIN","message":"语言暂未确认 (LANGUAGE_CONFIRMED = false)，跳过自动创建/切换数据库 (zh-CN)"}
+{"timestamp":"2026-12-02T13:24:35.857Z","level":2,"category":"CONFIG","message":"[ConfigOrchestrator] flushAndEmitChanges source=user changedKeys=[\"LANGUAGE_CONFIRMED\"]"}
+{"timestamp":"2026-12-02T13:24:35.858Z","level":3,"category":"MAIN","message":"用户已在欢迎界面确认语言 (zh-CN)，开始建立并初始化数据库..."}
+{"timestamp":"2026-12-02T13:24:35.858Z","level":3,"category":"MAIN","message":"正在初始化数据库核心服务 (语言: zh-CN, 强制重新初始化)..."}
+{"timestamp":"2026-12-02T13:24:35.861Z","level":0,"category":"DATABASE_SERVICE","message":"[FATAL_STARTUP_ERROR] 数据库初始化失败 {\"error\":{\"code\":\"ERR_DLOPEN_FAILED\"},\"dbPath\":\"/root/.config/firefly-ai-folder_..."}
+{"timestamp":"2026-12-02T13:24:35.861Z","level":1,"category":"MAIN","message":"[StartupGates] 门闸失败落地: dbReady — The module '/usr/lib/firefly-ai-folder_v4_cn/resources/app.asar.unpacked/node_modules/better-sqlite3/build/Release/better_sqlite3.node'\nwas compiled against a different N*e.js version using\nNODE_MODULE_VERSION 115. This version of N*e.js requires\nNODE_MODULE_VERSION 128. Please try re-compiling or re-installing\nthe module (for instance, using `npm rebuild` or `npm install`). Error: The module '/usr/lib/firefly-ai-folder_v4_cn/resources/app.asar.unpacked/node_modules/better-sqlite3/build/Release/better_sqlite3.node'\nwas compiled against a different N*e.js version using\nNODE_MODULE_VERSION 115. This version of N*e.js requires\nNODE_MODULE_VERSION 128. Please try re-compiling or re-installing\nthe module (for instance, using `npm rebuild` or `npm install`)."}
+{"timestamp":"2026-12-02T13:24:35.862Z","level":0,"category":"MAIN","message":"初始化数据库核心服务失败: Error: The module '/usr/lib/firefly-ai-folder_v4_cn/resources/app.asar.unpacked/node_modules/better-sqlite3/build/Release/better_sqlite3.node'\nwas compiled against a different N*e.js version using\nNODE_MODULE_VERSION 115. This version of N*e.js requires\nNODE_MODULE_VERSION 128. Please try re-compiling or re-installing\nthe module (for instance, using `npm rebuild` or `npm install`).","stack":"Error: The module '/usr/lib/firefly-ai-folder_v4_cn/resources/app.asar.unpacked/node_modules/better-sqlite3/build/Release/better_sqlite3.node'\nwas compiled against a different Node.js version using\nNODE_MODULE_VERSION 115. This version of Node.js requires\nNODE_MODULE_VERSION 128. Please try re-compiling or re-installing\nthe module (for instance, using `npm rebuild` or `npm install`).\n    at process.func [as dlopen] (node:electron/js2c/node_init:2:2559)\n    at Module._extensions..node (node:internal/modules/cjs/loader:1602:18)\n    at Object.func [as .node] (node:electron/js2c/node_init:2:2786)\n    at Module.load (node:internal/modules/cjs/loader:1295:32)\n    at Module._load (node:internal/modules/cjs/loader:1111:12)\n    at c._load (node:electron/js2c/node_init:2:16955)\n    at Module.require (node:internal/modules/cjs/loader:1318:19)\n    at require (node:internal/modules/helpers:179:18)\n    at bindings (/usr/lib/firefly-ai-folder_v4_cn/resources/app.asar/node_modules/bindings/bindings.js:112:48)\n    at new Database (/usr/lib/firefly-ai-folder_v4_cn/resources/app.asar/node_modules/better-sqlite3/lib/database.js:48:64)"}
+{"timestamp":"2026-12-02T13:24:35.862Z","level":0,"category":"MAIN","message":"[FATAL_STARTUP_ERROR] 本地数据初始化失败，请检查磁盘空间与文件权限后重试。 Error: The module '/usr/lib/firefly-ai-folder_v4_cn/resources/app.asar.unpacked/node_modules/better-sqlite3/build/Release/better_sqlite3.node'\nwas compiled against a different N*e.js version using\nNODE_MODULE_VERSION 115. This version of N*e.js requires\nNODE_MODULE_VERSION 128. Please try re-compiling or re-installing\nthe module (for instance, using `npm rebuild` or `npm install`).","stack":"Error: The module '/usr/lib/firefly-ai-folder_v4_cn/resources/app.asar.unpacked/node_modules/better-sqlite3/build/Release/better_sqlite3.node'\nwas compiled against a different Node.js version using\nNODE_MODULE_VERSION 115. This version of Node.js requires\nNODE_MODULE_VERSION 128. Please try re-compiling or re-installing\nthe module (for instance, using `npm rebuild` or `npm install`).\n    at process.func [as dlopen] (node:electron/js2c/node_init:2:2559)\n    at Module._extensions..node (node:internal/modules/cjs/loader:1602:18)\n    at Object.func [as .node] (node:electron/js2c/node_init:2:2786)\n    at Module.load (node:internal/modules/cjs/loader:1295:32)\n    at Module._load (node:internal/modules/cjs/loader:1111:12)\n    at c._load (node:electron/js2c/node_init:2:16955)\n    at Module.require (node:internal/modules/cjs/loader:1318:19)\n    at require (node:internal/modules/helpers:179:18)\n    at bindings (/usr/lib/firefly-ai-folder_v4_cn/resources/app.asar/node_modules/bindings/bindings.js:112:48)\n    at new Database (/usr/lib/firefly-ai-folder_v4_cn/resources/app.asar/node_modules/better-sqlite3/lib/database.js:48:64)"}
+{"timestamp":"2026-12-02T13:24:35.863Z","level":2,"category":"SYSTEM","message":"[ProcessReaper] 正在执行子进程资源回收..."}
