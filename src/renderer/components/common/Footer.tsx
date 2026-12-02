@@ -684,7 +684,7 @@ export function Footer() {
         return {
           text: validModelName
             ? t('{modelInfo} 生成式AI引擎未启动', { modelInfo })
-            : t('生成式AI引擎未启动'),
+            : t('生成式AI引擎未启动，被动降级！'),
           icon: 'stop_circle',
           color: 'text-gray-400'
         }
@@ -843,9 +843,9 @@ export function Footer() {
   // 高级AI引擎开启时（isAdvancedAiEnabled 已在上方计算），文案明确标注"高级"二字
   const effectiveAiServiceInfo = isEngineInitialSetup
     ? {
-        text: t('生成式AI引擎尚未就绪'),
-        icon: 'rocket_launch',
-        color: 'text-amber-600 dark:text-amber-400'
+        text: t('生成式AI引擎未启动，被动降级！'),
+        icon: 'stop_circle',
+        color: 'text-muted-foreground'
       }
     : engineOnline === false && modelMode === 'local' && !isCpuMode && isAdvancedAiEnabled
       ? {
@@ -989,16 +989,11 @@ export function Footer() {
                   {showEnableEngineCta && (
                     <button
                       data-testid="footer-enable-engine-cta"
-                      className={`inline-flex items-center gap-1 shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
-                        isEngineInitialSetup
-                          ? 'bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs'
-                          : 'bg-primary/10 text-primary border border-primary/25 hover:bg-primary/20'
-                      }`}
+                      className="shrink-0 text-xs font-medium text-primary/85 hover:text-primary hover:underline transition-colors cursor-pointer"
                       onClick={() => openSettings(SettingsCategory.AI_ENGINE_CONFIG)}
-                      title={t('点击前往设置启用生成式AI引擎')}
+                      title={t('可选项：启用后可获得更精准的内容理解与智能整理体验')}
                     >
-                      <span>{t('点击去启用')}</span>
-                      <MaterialIcon icon="arrow_forward" className="text-[12px] shrink-0" />
+                      {t('立即启用')}
                     </button>
                   )}
                 </div>
@@ -1059,12 +1054,11 @@ export function Footer() {
                   {isEngineInitialSetup && !showAiError && !showEngineGuide && (
                     <button
                       data-testid="engine-initial-setup-bar"
-                      className="text-xs leading-tight text-primary font-medium transition-all duration-200 hover:underline cursor-pointer flex items-center gap-1 text-left truncate max-w-[480px]"
+                      className="text-[11px] leading-tight text-muted-foreground/80 hover:text-foreground hover:underline transition-colors cursor-pointer text-left block truncate max-w-[480px]"
                       onClick={() => openSettings(SettingsCategory.AI_ENGINE_CONFIG)}
-                      title={t('首次使用需安装模型与计算引擎，点击前往配置并启用')}
+                      title={t('可选项：启用后可获得更精准的内容理解与智能整理体验')}
                     >
-                      <MaterialIcon icon="rocket_launch" className="text-xs shrink-0" />
-                      <span>{t('首次使用需安装模型与计算引擎，点击前往配置并启用')}</span>
+                      {t('可选项：启用后可获得更精准的内容理解与智能整理体验')}
                     </button>
                   )}
                 </div>
