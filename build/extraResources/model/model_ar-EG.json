@@ -17,9 +17,7 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "fast",
         "quality": "high"
@@ -51,9 +49,7 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "fast",
         "quality": "high"
@@ -85,19 +81,12 @@
       "quantization": "Q4_1",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
-      "tags": [
-        "خفيفة الوزن",
-        "دعم تشغيل وحدة المعالجة المركزية",
-        "فائق السرعة",
-        "النص فقط"
-      ],
+      "tags": ["خفيفة الوزن", "دعم تشغيل وحدة المعالجة المركزية", "فائق السرعة", "النص فقط"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -117,19 +106,12 @@
       "quantization": "Q4_1",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
-      "tags": [
-        "خفيفة الوزن",
-        "دعم تشغيل وحدة المعالجة المركزية",
-        "فائق السرعة",
-        "النص فقط"
-      ],
+      "tags": ["خفيفة الوزن", "دعم تشغيل وحدة المعالجة المركزية", "فائق السرعة", "النص فقط"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -151,20 +133,12 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "very_fast",
         "quality": "high"
       },
-      "tags": [
-        "خفيفة الوزن",
-        "الوسائط المتعددة",
-        "غير خاضع للرقابة",
-        "أداء عالي التكلفة"
-      ],
+      "tags": ["خفيفة الوزن", "الوسائط المتعددة", "غير خاضع للرقابة", "أداء عالي التكلفة"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -183,19 +157,12 @@
       "quantization": "Q4_K_XL",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
-      "tags": [
-        "خفيفة الوزن",
-        "دعم تشغيل وحدة المعالجة المركزية",
-        "فائق السرعة",
-        "النص فقط"
-      ],
+      "tags": ["خفيفة الوزن", "دعم تشغيل وحدة المعالجة المركزية", "فائق السرعة", "النص فقط"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -214,9 +181,7 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "very_fast",
         "quality": "high"
@@ -246,20 +211,12 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "very_fast",
         "quality": "high"
       },
-      "tags": [
-        "بلا قيود",
-        "غير خاضع للرقابة",
-        "NSFW",
-        "النص فقط",
-        "الصينية أفضل"
-      ],
+      "tags": ["بلا قيود", "غير خاضع للرقابة", "NSFW", "النص فقط", "الصينية أفضل"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -278,9 +235,7 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
@@ -312,9 +267,7 @@
       "quantization": "Q4KM",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
@@ -348,21 +301,12 @@
       "quantization": "Q4_K_S",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": [
-        "الوسائط المتعددة",
-        "سرِيع",
-        "مقطع صوتي",
-        "اللغة الإنجليزية أفضل"
-      ],
+      "tags": ["الوسائط المتعددة", "سرِيع", "مقطع صوتي", "اللغة الإنجليزية أفضل"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 3072
@@ -386,10 +330,7 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 262144,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "high"
@@ -426,10 +367,7 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 262144,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "high"
@@ -464,21 +402,12 @@
       "quantization": "UD-Q4_K_XL",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": [
-        "الوسائط المتعددة",
-        "سرِيع",
-        "مقطع صوتي",
-        "اللغة الإنجليزية أفضل"
-      ],
+      "tags": ["الوسائط المتعددة", "سرِيع", "مقطع صوتي", "اللغة الإنجليزية أفضل"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 3072
@@ -500,21 +429,12 @@
       "quantization": "I-Mini",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "غير خاضع للرقابة",
-        "NSFW",
-        "غير خاضع للرقابة",
-        "اللغة الإنجليزية أفضل"
-      ],
+      "tags": ["غير خاضع للرقابة", "NSFW", "غير خاضع للرقابة", "اللغة الإنجليزية أفضل"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 3072
@@ -536,11 +456,7 @@
       "quantization": "UD-Q4_K_XL",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
@@ -577,11 +493,7 @@
       "quantization": "UD-Q4_K_XL",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
@@ -600,148 +512,6 @@
       }
     },
     {
-      "id": "OS-Software/Ternary-Bonsai-2-27B-Uncensored-Heretic-GGUF:PQ2_0",
-      "name": "Bonsai 2 ternary 27B（2-bit•غير خاضع للرقابة）",
-      "company": "OS-Software",
-      "parameterSize": "27B",
-      "intelligenceLevel": 3,
-      "modelSize": "6.71GB",
-      "mmproj": "Q8_0",
-      "mmprojSize": "600MB",
-      "totalSize": "7.30GB",
-      "recommended": true,
-      "description": "قاعدي Qwen3.8 المضغوط عاليًا، أصغر حجمًا، يدعم تحليل النصوص والصور.",
-      "source": "huggingface",
-      "quantization": "PQ2_0",
-      "isMultiModal": true,
-      "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
-      "performance": {
-        "speed": "fast",
-        "quality": "medium"
-      },
-      "tags": [
-        "2-bit",
-        "غير خاضع للرقابة",
-        "غير خاضع للرقابة",
-        "NSFW",
-        "الوسائط المتعددة",
-        "ذاكرة فيديو منخفضة"
-      ],
-      "recommendedConfig": {
-        "numCtx": 8192,
-        "numPredict": 4096
-      }
-    },
-    {
-      "id": "OS-Software/Ternary-Bonsai-2-27B-Uncensored-Heretic-GGUF:PTQ1_0",
-      "name": "Bonsai 2 ternary 27B（ضغط فائق•غير خاضع للرقابة）",
-      "company": "OS-Software",
-      "parameterSize": "27B",
-      "intelligenceLevel": 3,
-      "modelSize": "5.54GB",
-      "mmproj": "Q8_0",
-      "mmprojSize": "600MB",
-      "totalSize": "6.12GB",
-      "recommended": true,
-      "description": "قاعدي Qwen3.8 المضغوط عاليًا، أصغر حجمًا، يدعم تحليل النصوص والصور.",
-      "source": "huggingface",
-      "quantization": "PTQ1_0",
-      "isMultiModal": true,
-      "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
-      "performance": {
-        "speed": "fast",
-        "quality": "medium"
-      },
-      "tags": [
-        "1 بت",
-        "غير خاضع للرقابة",
-        "غير خاضع للرقابة",
-        "NSFW",
-        "الوسائط المتعددة",
-        "ذاكرة فيديو منخفضة"
-      ],
-      "recommendedConfig": {
-        "numCtx": 8192,
-        "numPredict": 4096
-      }
-    },
-    {
-      "id": "prism-ml/Ternary-Bonsai-2-27B-gguf:PQ2_0",
-      "name": "Bonsai 2 ternary 27B（ضغط 2 بت•ذكاء عالٍ）",
-      "company": "prism-ml",
-      "parameterSize": "27B",
-      "intelligenceLevel": 3,
-      "modelSize": "6.71GB",
-      "mmproj": "Q8_0",
-      "mmprojSize": "600MB",
-      "totalSize": "7.30GB",
-      "recommended": true,
-      "description": "قاعدي Qwen3.8 المضغوط عاليًا، أصغر حجمًا، يدعم تحليل النصوص والصور.",
-      "source": "modelscope",
-      "quantization": "PQ2_0",
-      "isMultiModal": true,
-      "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
-      "performance": {
-        "speed": "fast",
-        "quality": "medium"
-      },
-      "tags": [
-        "2-bit",
-        "الوسائط المتعددة",
-        "ذاكرة فيديو منخفضة"
-      ],
-      "recommendedConfig": {
-        "numCtx": 8192,
-        "numPredict": 4096
-      }
-    },
-    {
-      "id": "prism-ml/Ternary-Bonsai-2-27B-gguf:PTQ1_0",
-      "name": "Bonsai 2 ternary 27B（ضغط 1 بت•ذكاء عالٍ）",
-      "company": "prism-ml",
-      "parameterSize": "27B",
-      "intelligenceLevel": 3,
-      "modelSize": "5.54GB",
-      "mmproj": "Q8_0",
-      "mmprojSize": "600MB",
-      "totalSize": "6.12GB",
-      "recommended": true,
-      "description": "قاعدي Qwen3.8 المضغوط عاليًا، أصغر حجمًا، يدعم تحليل النصوص والصور.",
-      "source": "modelscope",
-      "quantization": "PTQ1_0",
-      "isMultiModal": true,
-      "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
-      "performance": {
-        "speed": "fast",
-        "quality": "medium"
-      },
-      "tags": [
-        "1 بت",
-        "الوسائط المتعددة",
-        "ذاكرة فيديو منخفضة"
-      ],
-      "recommendedConfig": {
-        "numCtx": 8192,
-        "numPredict": 4096
-      }
-    },
-    {
       "id": "unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M",
       "name": "Qwen 3.8 27B（الأقوى）",
       "company": "unsloth",
@@ -757,20 +527,12 @@
       "quantization": "UD-Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "slow",
         "quality": "very_high"
       },
-      "tags": [
-        "الوسائط المتعددة",
-        "معلمات كبيرة",
-        "دقة عالية",
-        "الأقوى"
-      ],
+      "tags": ["الوسائط المتعددة", "معلمات كبيرة", "دقة عالية", "الأقوى"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -792,10 +554,7 @@
       "quantization": "Q4_K_P",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "slow",
         "quality": "very_high"
@@ -829,19 +588,12 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "الوسائط المتعددة",
-        "التعرف على الصور",
-        "اللغة الإنجليزية أفضل"
-      ],
+      "tags": ["الوسائط المتعددة", "التعرف على الصور", "اللغة الإنجليزية أفضل"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -863,19 +615,12 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "الوسائط المتعددة",
-        "التعرف على الصور",
-        "اللغة الإنجليزية أفضل"
-      ],
+      "tags": ["الوسائط المتعددة", "التعرف على الصور", "اللغة الإنجليزية أفضل"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -895,19 +640,12 @@
       "isEmbedding": true,
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "التضمين",
-        "دقة عالية",
-        "تضمين النص",
-        "4096 الأبعاد"
-      ],
+      "tags": ["التضمين", "دقة عالية", "تضمين النص", "4096 الأبعاد"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 512
@@ -927,19 +665,12 @@
       "isEmbedding": true,
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "التضمين",
-        "دقة عالية",
-        "تضمين النص",
-        "4096 الأبعاد"
-      ],
+      "tags": ["التضمين", "دقة عالية", "تضمين النص", "4096 الأبعاد"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 512

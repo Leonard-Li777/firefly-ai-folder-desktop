@@ -682,7 +682,9 @@ export function Footer() {
         }
       case AIServiceStatus.STOPPED:
         return {
-          text: validModelName ? t('{modelInfo} AI 服务未启动', { modelInfo }) : t('AI 服务未启动'),
+          text: validModelName
+            ? t('{modelInfo} 生成式AI引擎未启动', { modelInfo })
+            : t('生成式AI引擎未启动'),
           icon: 'stop_circle',
           color: 'text-gray-400'
         }

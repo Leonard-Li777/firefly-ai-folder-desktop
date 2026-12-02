@@ -1260,6 +1260,131 @@ const config: ForgeConfig = {
           console.warn(`[postPackage] ⚠️ 生成 app-update.yml 失败: ${err.message}`)
         }
 
+        // P1 产物瘦身：裁剪无关 Chromium 语言包、Windows exiftool 混入的 Unix 源码与 .pod、以及 firefly-ai-engine 重复版本目录
+        if (!isDarwin) {
+          const localesDir = path.join(outputPath, 'locales')
+          if (fs.existsSync(localesDir)) {
+            const KEEP_CHROMIUM_LOCALES = new Set([
+              'ar.pak',
+              'de.pak',
+              'en-GB.pak',
+              'en-US.pak',
+              'es.pak',
+              'es-419.pak',
+              'fr.pak',
+              'ja.pak',
+              'ko.pak',
+              'pt-BR.pak',
+              'pt-PT.pak',
+              'ru.pak',
+              'zh-CN.pak',
+              'zh-TW.pak'
+            ])
+            let removedLocales = 0
+            let savedLocaleBytes = 0
+            for (const entry of fs.readdirSync(localesDir, { withFileTypes: true })) {
+              if (!entry.isFile() || !entry.name.endsWith('.pak')) continue
+              if (KEEP_CHROMIUM_LOCALES.has(entry.name)) continue
+              const fullPath = path.join(localesDir, entry.name)
+              try {
+                savedLocaleBytes += fs.statSync(fullPath).size
+                fs.unlinkSync(fullPath)
+                removedLocales++
+              } catch (err: any) {
+                console.warn(`[postPackage] ⚠️ 清理语言包失败 (${entry.name}): ${err.message}`)
+              }
+            }
+            if (removedLocales > 0) {
+              console.log(
+                `[postPackage] ✂️ 已裁剪 ${removedLocales} 个无关 Chromium 语言包（节省 ${(savedLocaleBytes / 1024 / 1024).toFixed(2)} MB）`
+              )
+            }
+          }
+        }
+
+        if (platform === 'win32') {
+          const exiftoolDir = path.join(resourcesDir, 'bin', 'exiftool')
+          const exiftoolFilesDir = path.join(exiftoolDir, 'exiftool_files')
+          if (
+            fs.existsSync(path.join(exiftoolDir, 'exiftool.exe')) &&
+            fs.existsSync(exiftoolFilesDir)
+          ) {
+            const staleUnixEntries = [
+              'lib',
+              'Changes',
+              'MANIFEST',
+              'META.json',
+              'META.yml',
+              'Makefile.PL',
+              'perl-Image-ExifTool.spec',
+              'README',
+              'build_geolocation',
+              'exiftool'
+            ]
+            let removedExifEntries = 0
+            for (const name of staleUnixEntries) {
+              const p = path.join(exiftoolDir, name)
+              if (fs.existsSync(p)) {
+                fs.rmSync(p, { recursive: true, force: true })
+                removedExifEntries++
+              }
+            }
+            for (const entry of fs.readdirSync(exiftoolDir)) {
+              if (entry.startsWith('.ready-exiftool-bin-darwin-')) {
+                fs.rmSync(path.join(exiftoolDir, entry), { force: true })
+                removedExifEntries++
+              }
+            }
+            const removePods = (dir: string) => {
+              for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+                const full = path.join(dir, entry.name)
+                if (entry.isDirectory()) {
+                  removePods(full)
+                } else if (entry.name.endsWith('.pod')) {
+                  fs.unlinkSync(full)
+                  removedExifEntries++
+                }
+              }
+            }
+            removePods(exiftoolFilesDir)
+            if (removedExifEntries > 0) {
+              console.log(
+                `[postPackage] ✂️ 已清理 Windows exiftool 中 ${removedExifEntries} 处 Unix 源码残留与 .pod 文档`
+              )
+            }
+          }
+        }
+
+        const engineExtraBinDir = path.join(
+          resourcesDir,
+          'bin',
+          'firefly-ai-engine',
+          'build',
+          'extraResources',
+          'bin'
+        )
+        if (fs.existsSync(engineExtraBinDir)) {
+          const canonicalToolDirs = ['fastfetch', 'llama-model-download']
+          let removedEngineDupes = 0
+          for (const tool of canonicalToolDirs) {
+            if (!fs.existsSync(path.join(engineExtraBinDir, tool))) continue
+            for (const entry of fs.readdirSync(engineExtraBinDir, { withFileTypes: true })) {
+              if (entry.isDirectory() && entry.name.startsWith(`${tool}-`)) {
+                fs.rmSync(path.join(engineExtraBinDir, entry.name), {
+                  recursive: true,
+                  force: true
+                })
+                removedEngineDupes++
+              }
+            }
+          }
+          if (removedEngineDupes > 0) {
+            console.log(
+              `[postPackage] ✂️ 已清理 firefly-ai-engine 中 ${removedEngineDupes} 个重复版本化工具目录`
+            )
+          }
+        }
+
         // 打包后双门禁：1) 完整性校验（不可被 FF_SKIP_ASAR_GATE 跳过）；2) ASAR 体积与黑名单门禁
         const verifyScriptPath = path.join(__dirname, 'pro/scripts/verify-bundle-integrity.js')
         if (fs.existsSync(verifyScriptPath)) {

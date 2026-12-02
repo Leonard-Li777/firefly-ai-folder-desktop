@@ -1183,8 +1183,8 @@ export const tagTreeQueryDimensionTreeMixin = {
       // 方案 A 让渡点 2：标签全量查询（最重之一）后让渡
       await this.yieldToEventLoop()
 
-      // 3. 构建当前工作区/选区内的有效文件指纹集
-      let baseWhere = 'WHERE wf.is_analyzed = 1'
+      // 3. 构建当前工作区/选区内的有效文件指纹集（与 tag-tree-query-filter 保持 wf.is_ignored = 0 同源口径）
+      let baseWhere = 'WHERE wf.is_analyzed = 1 AND wf.is_ignored = 0'
       const baseParams: any[] = []
       if (!showMissing) {
         baseWhere += ' AND wf.status = 1'
@@ -2731,9 +2731,15 @@ export const tagTreeQueryDimensionTreeMixin = {
         if (removeEmptyTags && !includeAllPresetTags && count === 0) continue
 
         const branchPrefix = `/builtin.content_tags/${node.code}`
-        const matchedChain = tagChainsMap
-          .get(node.code)
-          ?.find(c => c.code_path.startsWith('/builtin.content_tags/'))
+        const allChains = tagChainsMap.get(node.code) || []
+        const contentChains = allChains.filter(c =>
+          c.code_path.startsWith('/builtin.content_tags/')
+        )
+        const effectiveChains = contentChains.length > 0 ? contentChains : allChains
+        const matchedChain = effectiveChains[0]
+        const realCodePaths = Array.from(
+          new Set(effectiveChains.map(c => c.code_path).filter(Boolean))
+        )
         const cCodePath = matchedChain?.code_path || branchPrefix
         const cNamePath = matchedChain?.name_path || `/${contentTagDisplayName}/${node.name}`
         contentDimTags.push({
@@ -2745,6 +2751,7 @@ export const tagTreeQueryDimensionTreeMixin = {
           level: node.level,
           code: node.code,
           codePath: cCodePath,
+          codePaths: realCodePaths.length > 0 ? realCodePaths : undefined,
           namePath: cNamePath,
           viaParentCode: node.parentKey,
           isMultiSelect: contentTagsIsMultiSelect,

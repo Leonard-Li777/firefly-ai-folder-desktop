@@ -229,8 +229,7 @@ const VirtualRowRendererInner = React.memo((props: VirtualRowRendererInnerProps)
       if (routeType !== 'unsupported') {
         const splitState = usePreviewOverlayStore.getState()
         const effectivePageId = pageId || splitState.activePageId || PAGE_IDS.REAL_DIRECTORY
-        const targetCurrentTime =
-          (fileItem as any).currentTime ?? fileItem.matchedChunk?.startSec
+        const targetCurrentTime = (fileItem as any).currentTime ?? fileItem.matchedChunk?.startSec
         const targetHighlightRange =
           (fileItem as any).highlightRange ??
           (fileItem.matchedChunk
@@ -276,8 +275,7 @@ const VirtualRowRendererInner = React.memo((props: VirtualRowRendererInnerProps)
         ''
       const routeType = getPreviewRouteType(ext)
       if (routeType !== 'unsupported') {
-        const targetCurrentTime =
-          (fileItem as any).currentTime ?? fileItem.matchedChunk?.startSec
+        const targetCurrentTime = (fileItem as any).currentTime ?? fileItem.matchedChunk?.startSec
         const targetHighlightRange =
           (fileItem as any).highlightRange ??
           (fileItem.matchedChunk
@@ -383,18 +381,12 @@ const VirtualRowRendererInner = React.memo((props: VirtualRowRendererInnerProps)
           if (routeType !== 'unsupported') {
             usePreviewOverlayStore
               .getState()
-              .openPreview(
-                fileItem.path,
-                fileItem.smartName || fileItem.name || '',
-                ext,
-                pageId,
-                {
-                  currentTime: fileItem.matchedChunk?.startSec,
-                  highlightRange: fileItem.matchedChunk
-                    ? [fileItem.matchedChunk.startSec, fileItem.matchedChunk.endSec]
-                    : undefined
-                }
-              )
+              .openPreview(fileItem.path, fileItem.smartName || fileItem.name || '', ext, pageId, {
+                currentTime: fileItem.matchedChunk?.startSec,
+                highlightRange: fileItem.matchedChunk
+                  ? [fileItem.matchedChunk.startSec, fileItem.matchedChunk.endSec]
+                  : undefined
+              })
           } else {
             window.electronAPI!.utils.openFileWithDefaultApp(item.path).catch((error: Error) => {
               logger.error(LogCategory.RENDERER, '打开文件失败:', error)
@@ -438,9 +430,7 @@ const VirtualRowRendererInner = React.memo((props: VirtualRowRendererInnerProps)
             ? fileItem?.smartName || ''
             : safeItemName
           : ''
-        const nameTooltip = secondaryName
-          ? `${primaryName}\n${secondaryName}`
-          : primaryName
+        const nameTooltip = secondaryName ? `${primaryName}\n${secondaryName}` : primaryName
         const combinedTitle = fileItem?.description
           ? `${nameTooltip}\n\n${fileItem.description}`
           : nameTooltip
@@ -455,7 +445,9 @@ const VirtualRowRendererInner = React.memo((props: VirtualRowRendererInnerProps)
               <span
                 className={cn(
                   'material-icons mr-2 text-xl flex-shrink-0',
-                  isUnit && unitTheme ? `${unitTheme.color} ${unitTheme.darkColor}` : 'text-amber-500'
+                  isUnit && unitTheme
+                    ? `${unitTheme.color} ${unitTheme.darkColor}`
+                    : 'text-amber-500'
                 )}
               >
                 {isUnit && unitTheme ? unitTheme.icon : 'folder'}
@@ -568,12 +560,12 @@ const VirtualRowRendererInner = React.memo((props: VirtualRowRendererInnerProps)
         >
           {tags.length > 0 ? (
             <div className="flex gap-1 overflow-hidden">
-              {tags.slice(0, 3).map((t, i) => (
+              {tags.slice(0, 3).map((tag, i) => (
                 <span
                   key={i}
                   className="text-xs bg-primary/10 dark:bg-primary/20 text-primary dark:text-primary px-1.5 py-0.5 rounded"
                 >
-                  {t}
+                  <HighlightText text={tag} />
                 </span>
               ))}
             </div>
@@ -737,12 +729,10 @@ const areVirtualRowPropsEqual = (prevProps: RowRendererProps, nextProps: RowRend
   if (prevData.activeItem !== nextData.activeItem) {
     const isPathEqualFn = prevData.isPathEqual || window.electronAPI?.utils?.isPathEqual
     const prevIsActive = !!(
-      prevData.activeItem?.path &&
-      isPathEqualFn?.(prevItem.path, prevData.activeItem.path)
+      prevData.activeItem?.path && isPathEqualFn?.(prevItem.path, prevData.activeItem.path)
     )
     const nextIsActive = !!(
-      nextData.activeItem?.path &&
-      isPathEqualFn?.(nextItem.path, nextData.activeItem.path)
+      nextData.activeItem?.path && isPathEqualFn?.(nextItem.path, nextData.activeItem.path)
     )
     if (prevIsActive !== nextIsActive) return false
   }
@@ -866,7 +856,7 @@ export const VirtualRowRenderer = React.memo(({ index, style, data }: RowRendere
         isPathEqual={isPathEqual}
         tags={tags}
         columnWidths={columnWidths}
-        totalWidth={isSearchList ? (data.containerWidth || totalWidth) : totalWidth}
+        totalWidth={isSearchList ? data.containerWidth || totalWidth : totalWidth}
         selectionEnabled={selectionEnabled}
         pageId={pageId}
         gridCardWidth={data.gridCardWidth}

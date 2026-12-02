@@ -11072,7 +11072,6 @@ export default {
   '32165': 'A recompensa do convite de amigo foi resgatada com sucesso!',
   '32166': 'O resgate da recompensa do convite não entra em vigor',
   '32167': 'A alteração da vinculação foi bem-sucedida, mas {msg}',
-  '32168': 'Falha ao obter a lista de dispositivos vinculados',
   '32169': 'Anormalidade na conexão de rede. Tente novamente',
   '32170': 'Hora desconhecida',
   '32171': 'Selecione primeiro um computador antigo que precisa ser substituído',
@@ -11085,7 +11084,6 @@ export default {
     'O número de substituições de autoatendimento deste mês se esgotou. Somente computadores antigos que ficaram inativos por mais de 90 dias podem ser substituídos ou entrar em contato com o atendimento ao cliente.',
   '32176':
     'O sistema está ocupado e outros dispositivos estão sendo alterados ao mesmo tempo. Por favor, tente novamente mais tarde.',
-  '32177': 'O login do código de verificação atual expirou, leia o código novamente para vincular',
   '32178': 'Falha ao alterar a vinculação. Tente novamente',
   '32181': 'Lendo lista de dispositivos vinculados...',
   '32182': 'Recarregar',
@@ -11353,6 +11351,75 @@ export default {
   '33211': 'O mecanismo de pesquisa principal está pronto para uso',
   '33212':
     'Clique em "Iniciar uma jornada de gerenciamento inteligente de arquivos" no canto inferior direito para experimentar imediatamente a pesquisa e organização local inteligente de arquivos.',
+  '33320': 'Para uso pela primeira vez, instale primeiro o modelo e os componentes em execução',
+  '33321':
+    'Acesse Firefly AI ​​​​Engine para baixar os modelos de IA e componentes de computação necessários. Após a conclusão da instalação, volte aqui e ele estará automaticamente pronto. Todo o processo será executado localmente e offline para proteger a privacidade dos dados.',
+  '33322': 'Abrindo o mecanismo Firefly AI ​​...',
+  '33323': 'O login atual expirou, faça login novamente',
+  '33324':
+    'O status da conta atual é anormal. Faça login novamente ou entre em contato com o atendimento ao cliente para obter assistência.',
+  '33325':
+    'O dispositivo selecionado foi desvinculado. Atualize a lista de dispositivos e tente novamente',
+  '33326': 'O parâmetro de solicitação está anormal. Tente novamente mais tarde.',
+  '33327': 'O serviço está temporariamente anormal. Tente novamente mais tarde.',
+  '33328': 'Falha ao obter a lista de dispositivos vinculados. Tente novamente',
+  '33329':
+    'O serviço de gerenciamento de licenças do dispositivo ainda não está pronto. Tente novamente mais tarde.',
+  '33330': 'Faça login com outra conta',
+  '33331': 'A rede está fora de serviço. Tente novamente mais tarde.',
+  '33332':
+    'Use seu endereço de e-mail pessoal ou comercial normal. Endereços de e-mail temporários não são suportados no momento.',
+  '33333': 'Este e-mail não está disponível no momento, mude para outro e-mail ou método de login',
+  '33334': 'Esta conta foi desconectada e não pode mais ser conectada',
+  '33335':
+    'Esta conta foi desativada. Se você tiver alguma dúvida, entre em contato com o atendimento ao cliente para obter assistência.',
+  '33336':
+    'Este endereço de e-mail foi usado por outra conta. Use o método de login original ou entre em contato com o atendimento ao cliente para obter assistência.',
+  '33337':
+    'Este método de login está em conflito com a conta existente. Use o método de login original ou entre em contato com o atendimento ao cliente para obter assistência.',
+  '33338':
+    'O e-mail da conta não foi obtido. Use o código de verificação de e-mail ou altere outros métodos de login.',
+  '33339': 'O login expirou, faça login novamente',
+  '33340': 'O login está sendo processado, aguarde.',
+  '33341':
+    'Os códigos de verificação são enviados com muita frequência. Tente novamente mais tarde.',
+  '33342':
+    'O serviço de envio do código de verificação está temporariamente ocupado. Recomenda-se fazer login diretamente usando Google, Microsoft ou GitHub.',
+  '33343': 'Login não concluído, tente novamente ou faça login de outra forma',
+  '33344':
+    'O dispositivo atual foi bloqueado por outra conta. Altere o dispositivo ou entre em contato com o administrador para obter assistência.',
+  '33345':
+    'O login rápido do navegador é limitado pelo ambiente atual do sistema. Use o código de verificação de e-mail abaixo para fazer login.',
+  '33346': 'O código de verificação está incorreto ou expirou. Obtenha-o novamente',
+  '33347':
+    'O endereço de e-mail inserido atualmente é inconsistente com o endereço de e-mail usado para obter o código de verificação. Verifique e tente novamente.',
+  '33348':
+    'O número de dispositivos de login na conta corrente atingiu o limite máximo. Remova primeiro um dispositivo antigo que não seja comumente usado.',
+  '33349': 'Login bem-sucedido!',
+  '33350': 'O serviço de login ainda não está pronto. Tente novamente mais tarde.',
+  '33351': 'Insira o código de verificação de 6 dígitos',
+  '33352': 'Conta de login',
+  '33353': 'Faça login para sincronizar seus benefícios em vários dispositivos',
+  '33354': 'Continuar com uma Conta do Google',
+  '33355': 'Continue com uma conta da Microsoft',
+  '33356': 'Continue usando sua conta GitHub',
+  '33357':
+    'Se você ainda entrar na conta original, saia da conta no navegador ou mude de navegador.',
+  '33358': 'Faça login usando o código de verificação de e-mail',
+  '33359': 'Endereço de email',
+  '33360': 'Por favor insira seu endereço de e-mail habitual',
+  '33361': 'Código de verificação de 6 dígitos',
+  '33362': 'A rede está lenta e o resultado do login está sendo confirmado.',
+  '33363': 'Conecte-se...',
+  '33364': 'Conecte-se',
+  '33365': 'Aguardando o navegador concluir o login...',
+  '33366': 'Aguarde, seu status de login está sendo confirmado automaticamente...',
+  '33367': 'A autorização do navegador foi recebida e o login da conta está sendo concluído...',
+  '33368':
+    'Por favor, complete a autorização na janela aberta do navegador. Você retornará automaticamente ao aplicativo após a conclusão.',
+  '33369': 'Reabrir navegador',
+  '33370': 'Login bem-sucedido',
+  '33371': 'Sincronizando seus direitos e entrando no software...',
   '34076': '[Título da obra]_[Capítulo do Volume]_[pontos da trama]',
   '34590': '[Fornecedor ou projecto]_[tipo de Documento]_[lote ou mês]',
   '34912': '[Nome do documento]_[proprietário]_[Data ou número da chave]',

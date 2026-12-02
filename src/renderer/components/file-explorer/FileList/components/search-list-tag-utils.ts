@@ -25,10 +25,7 @@ export const PERVASIVE_CONCEPT_CODES: ReadonlyArray<string> = [
 export const PERVASIVE_GENERIC_TAGS: ReadonlySet<string> = new Set(
   PERVASIVE_CONCEPT_CODES.flatMap(code => {
     const canonicalName = getCanonicalConceptName(code)
-    return [
-      code.toLowerCase(),
-      ...(canonicalName ? [canonicalName.toLowerCase()] : [])
-    ]
+    return [code.toLowerCase(), ...(canonicalName ? [canonicalName.toLowerCase()] : [])]
   })
 )
 
@@ -137,7 +134,68 @@ export interface OrganizeSearchTagsOptions {
   fusedTags?: string[]
   searchTokens?: string[]
   searchKeyword?: string
+  extraTokens?: string[]
   seed?: string
+}
+
+/**
+ * 收集并归一化当前活跃搜索词（合并显式分词、关键词拆分词与拼音展开等附加命中词）
+ */
+export function collectActiveSearchTokens(
+  searchTokens: string[] = [],
+  searchKeyword = '',
+  extraTokens: string[] = []
+): string[] {
+  const tokenSet = new Set<string>()
+  for (const tok of searchTokens) {
+    if (tok && tok.trim()) tokenSet.add(tok.trim().toLowerCase())
+  }
+  if (searchKeyword && searchKeyword.trim()) {
+    const kw = searchKeyword.trim().toLowerCase()
+    tokenSet.add(kw)
+    for (const part of kw.split(/[\s,，;；|]+/)) {
+      if (part.trim()) tokenSet.add(part.trim())
+    }
+  }
+  for (const extra of extraTokens) {
+    if (extra && extra.trim()) tokenSet.add(extra.trim().toLowerCase())
+  }
+  return Array.from(tokenSet)
+}
+
+/**
+ * 计算单个标签用于 <HighlightText> 渲染的高亮分词：
+ * - 若活跃词中已有标签子串命中，直接返回原活跃词，仅高亮命中的子串（如搜“海滩”高亮“热带海滩”中的“海滩”）；
+ * - 若标签整体被更长搜索词包含（如搜“日落风景照片”命中标签“风景”），则补充标签全文确保命中文本完整高亮。
+ */
+export function resolveTagHighlightTokens(
+  tag: string,
+  activeTokens: string[],
+  isKeywordMatch = false
+): string[] {
+  if (!tag || activeTokens.length === 0) return []
+  const normTag = tag.trim().toLowerCase()
+  if (!normTag) return []
+
+  const hasDirectSubstringMatch = activeTokens.some(tok => {
+    const normTok = tok.trim().toLowerCase()
+    return Boolean(normTok) && normTag.includes(normTok)
+  })
+  if (hasDirectSubstringMatch) {
+    return activeTokens
+  }
+
+  if (
+    isKeywordMatch ||
+    activeTokens.some(tok => {
+      const normTok = tok.trim().toLowerCase()
+      return normTok.length >= 2 && normTok.includes(normTag)
+    })
+  ) {
+    return [...activeTokens, tag]
+  }
+
+  return activeTokens
 }
 
 /**
@@ -152,27 +210,19 @@ export function getOrganizedSearchTags({
   fusedTags,
   searchTokens = [],
   searchKeyword = '',
+  extraTokens = [],
   seed = ''
 }: OrganizeSearchTagsOptions): OrganizedTagItem[] {
-  const candidateTags = tags && tags.length > 0 ? tags : (fusedTags || [])
+  const candidateTags = tags && tags.length > 0 ? tags : fusedTags || []
   if (candidateTags.length === 0) return []
 
-  // 1. 整理全部有效搜索 Token（包含显式 tokens 与 searchKeyword 拆分词）
-  const tokenSet = new Set<string>()
-  for (const tok of searchTokens) {
-    if (tok && tok.trim()) tokenSet.add(tok.trim().toLowerCase())
-  }
-  if (searchKeyword && searchKeyword.trim()) {
-    const kw = searchKeyword.trim().toLowerCase()
-    tokenSet.add(kw)
-    for (const part of kw.split(/[\s,，;；|]+/)) {
-      if (part.trim()) tokenSet.add(part.trim())
-    }
-  }
-  const activeTokens = Array.from(tokenSet)
+  // 1. 整理全部有效搜索 Token（包含显式 tokens、searchKeyword 拆分词与拼音展开等附加词）
+  const activeTokens = collectActiveSearchTokens(searchTokens, searchKeyword, extraTokens)
 
   // 2. 预备融合标签集合（大小写与空白归一化）
-  const fusedTagSet = new Set<string>((fusedTags || []).map(t => (t ? t.trim().toLowerCase() : '')).filter(Boolean))
+  const fusedTagSet = new Set<string>(
+    (fusedTags || []).map(t => (t ? t.trim().toLowerCase() : '')).filter(Boolean)
+  )
 
   // 3. 标签候选过滤（泛化黑名单过滤，但若命中当前搜索词则豁免放行）
   const admittedTags: string[] = []

@@ -2122,7 +2122,7 @@ export class FileProcessor {
           skip5wSynthesis: isAiStageEnabled(effectiveParams.analysisMode),
           skipContentExtraction: canSkipContentExtraction ? true : undefined,
           preExtractedContent:
-            canSkipContentExtraction && !isImage && !isVideo && !isAudio
+            canSkipContentExtraction && !isImage && !isAudioOrVideo
               ? existingBasicData.content
               : undefined,
           preExtractedOcr: canSkipContentExtraction && isImage ? existingBasicData.ocr : undefined,
