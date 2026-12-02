@@ -5,11 +5,24 @@ import React from 'react'
 import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react'
 
 const mockSyncFromCloud = vi.fn().mockResolvedValue(undefined)
+const mockSetTierState = vi.fn()
+let mockAppConfig: Record<string, unknown> | null = null
 
 vi.mock('../../../stores/tier-store', () => ({
-  useTierStore: () => ({
-    syncFromCloud: mockSyncFromCloud
-  })
+  useTierStore: Object.assign(
+    (selector?: (s: { syncFromCloud: typeof mockSyncFromCloud }) => unknown) => {
+      const state = { syncFromCloud: mockSyncFromCloud }
+      return selector ? selector(state) : state
+    },
+    { setState: (...args: any[]) => mockSetTierState(...args) }
+  )
+}))
+
+vi.mock('../../../stores/config-store', () => ({
+  useConfigStore: (selector?: (s: { config: Record<string, unknown> | null }) => unknown) => {
+    const state = { config: mockAppConfig }
+    return selector ? selector(state) : state
+  }
 }))
 
 const mockToastSuccess = vi.fn()
@@ -25,9 +38,34 @@ vi.mock('../../common/Toast', () => ({
 }))
 
 vi.mock('../DeviceEvictDialog', () => ({
-  DeviceEvictDialog: ({ open, sessionToken }: { open: boolean; sessionToken?: string }) =>
+  DeviceEvictDialog: ({
+    open,
+    sessionToken,
+    onOpenChange,
+    onSwitchAccount
+  }: {
+    open: boolean
+    sessionToken?: string
+    onOpenChange?: (open: boolean) => void
+    onSwitchAccount?: () => void
+  }) =>
     open ? (
-      <div data-testid="device-evict-dialog-stub" data-session-token={sessionToken || ''} />
+      <div data-testid="device-evict-dialog-stub" data-session-token={sessionToken || ''}>
+        <button
+          type="button"
+          data-testid="stub-evict-switch-account"
+          onClick={async () => {
+            await (window as any).electronAPI?.deviceBind?.clearDeviceToken?.()
+            onSwitchAccount?.()
+            onOpenChange?.(false)
+          }}
+        >
+          改用其他账号登录
+        </button>
+        <button type="button" data-testid="stub-evict-close" onClick={() => onOpenChange?.(false)}>
+          关闭
+        </button>
+      </div>
     ) : null
 }))
 
@@ -46,6 +84,8 @@ describe('DeviceBindModal (Stage 2 关注公众号填口令 / 邮箱验证码二
 
   beforeEach(() => {
     vi.clearAllMocks()
+    ;(window as any).__APP_REGION__ = 'cn'
+    mockAppConfig = null
     mockGetUnseatedSession.mockResolvedValue({ unseated: false })
     mockHasActiveBindSession.mockResolvedValue(true)
     mockGetStatus.mockResolvedValue({ device_consumed_invitation: false })
@@ -73,6 +113,7 @@ describe('DeviceBindModal (Stage 2 关注公众号填口令 / 邮箱验证码二
   })
 
   afterEach(() => {
+    delete (window as any).__APP_REGION__
     cleanup()
   })
 
@@ -198,6 +239,352 @@ describe('DeviceBindModal (Stage 2 关注公众号填口令 / 邮箱验证码二
       expect(mockToastError).toHaveBeenCalledWith('微信扫码状态已过期，请重新扫码登录')
       expect(mockResetToQr).toHaveBeenCalled()
       expect(mockCreateCode).toHaveBeenCalledWith({ forceRefresh: true })
+    })
+  })
+})
+
+describe('DeviceBindModal (intl 国际版 OAuth 与邮箱验证码登录)', () => {
+  const mockGetUnseatedSession = vi.fn()
+  const mockHasActiveBindSession = vi.fn()
+  const mockCreateCode = vi.fn()
+  const mockStartIntlOAuth = vi.fn()
+  const mockReopenIntlOAuthBrowser = vi.fn()
+  const mockCancelIntlOAuth = vi.fn()
+  const mockSendIntlEmailOtp = vi.fn()
+  const mockVerifyIntlEmailOtp = vi.fn()
+  const mockClearDeviceToken = vi.fn()
+  const mockUnsubscribe = vi.fn()
+  let intlAuthEventListener: ((event: any) => void) | null = null
+  const mockOnIntlAuthEvent = vi.fn((cb: (event: any) => void) => {
+    intlAuthEventListener = cb
+    return mockUnsubscribe
+  })
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    ;(window as any).__APP_REGION__ = 'intl'
+    mockAppConfig = null
+    intlAuthEventListener = null
+    mockGetUnseatedSession.mockResolvedValue({ unseated: false })
+    mockHasActiveBindSession.mockResolvedValue(true)
+    mockCreateCode.mockResolvedValue({ success: true })
+    mockStartIntlOAuth.mockResolvedValue({
+      success: true,
+      requestId: 'req-1',
+      status: 'bound',
+      user: { id: 'u-intl-1', ref_code: 'INTLREF1' }
+    })
+    mockReopenIntlOAuthBrowser.mockResolvedValue({ success: true })
+    mockCancelIntlOAuth.mockResolvedValue({ success: true })
+    mockSendIntlEmailOtp.mockResolvedValue({ success: true, cooldown_seconds: 60 })
+    mockVerifyIntlEmailOtp.mockResolvedValue({
+      success: true,
+      requestId: 'req-otp-1',
+      status: 'bound',
+      user: { id: 'u-intl-2' }
+    })
+    mockClearDeviceToken.mockResolvedValue({ success: true })
+    ;(window as any).electronAPI = {
+      deviceBind: {
+        getUnseatedSession: mockGetUnseatedSession,
+        hasActiveBindSession: mockHasActiveBindSession,
+        createCode: mockCreateCode,
+        startIntlOAuth: mockStartIntlOAuth,
+        reopenIntlOAuthBrowser: mockReopenIntlOAuthBrowser,
+        cancelIntlOAuth: mockCancelIntlOAuth,
+        sendIntlEmailOtp: mockSendIntlEmailOtp,
+        verifyIntlEmailOtp: mockVerifyIntlEmailOtp,
+        clearDeviceToken: mockClearDeviceToken,
+        onIntlAuthEvent: mockOnIntlAuthEvent
+      }
+    }
+  })
+
+  afterEach(() => {
+    delete (window as any).__APP_REGION__
+    mockAppConfig = null
+    cleanup()
+  })
+
+  it('国际版打开时仅查 getUnseatedSession，绝不调用 hasActiveBindSession 或 createCode，展示三按钮与邮箱验证码且无邀请码框', async () => {
+    render(<DeviceBindModal open={true} onOpenChange={vi.fn()} />)
+
+    await waitFor(() => {
+      expect(mockGetUnseatedSession).toHaveBeenCalledTimes(1)
+    })
+    expect(mockHasActiveBindSession).not.toHaveBeenCalled()
+    expect(mockCreateCode).not.toHaveBeenCalled()
+
+    expect(screen.getByText('登录以同步您的权益与多台设备')).toBeDefined()
+    expect(screen.getByText('使用 Google 账号继续')).toBeDefined()
+    expect(screen.getByText('使用 Microsoft 账号继续')).toBeDefined()
+    expect(screen.getByText('使用 GitHub 账号继续')).toBeDefined()
+    expect(screen.getByTestId('intl-email-otp-section')).toBeDefined()
+    expect(screen.queryByPlaceholderText(/邀请码/)).toBeNull()
+    expect(screen.queryByTestId('panel-wechat-oa')).toBeNull()
+  })
+
+  it('RemoteConfig INTL_EMAIL_OTP_ENABLED 为 false 时隐藏邮箱验证码表单，缺失时默认开启', () => {
+    mockAppConfig = { INTL_EMAIL_OTP_ENABLED: false }
+    const { rerender } = render(<DeviceBindModal open={true} onOpenChange={vi.fn()} />)
+
+    expect(screen.queryByTestId('intl-email-otp-section')).toBeNull()
+    expect(screen.getByTestId('intl-oauth-google-btn')).toBeDefined()
+
+    mockAppConfig = {}
+    rerender(<DeviceBindModal open={false} onOpenChange={vi.fn()} />)
+    rerender(<DeviceBindModal open={true} onOpenChange={vi.fn()} />)
+    expect(screen.getByTestId('intl-email-otp-section')).toBeDefined()
+  })
+
+  it('点击 Google / Microsoft / GitHub 按钮发起对应 OAuth 登录，bound 成功后同步云端权益', async () => {
+    render(<DeviceBindModal open={true} onOpenChange={vi.fn()} />)
+
+    fireEvent.click(screen.getByTestId('intl-oauth-google-btn'))
+    await waitFor(() => {
+      expect(mockStartIntlOAuth).toHaveBeenCalledWith({ provider: 'google' })
+      expect(screen.getByTestId('bind-success-badge')).toBeDefined()
+    })
+    expect(mockSyncFromCloud).toHaveBeenCalledTimes(1)
+    expect(mockSetTierState).toHaveBeenCalledWith({ refCode: 'INTLREF1' })
+  })
+
+  it('等待浏览器授权态支持「重新打开浏览器」与「取消」按钮，并正确调用对应 IPC', async () => {
+    mockStartIntlOAuth.mockImplementation(() => new Promise(() => {}))
+    render(<DeviceBindModal open={true} onOpenChange={vi.fn()} />)
+
+    fireEvent.click(screen.getByTestId('intl-oauth-azure-btn'))
+    expect(await screen.findByTestId('intl-oauth-waiting-panel')).toBeDefined()
+    expect(mockStartIntlOAuth).toHaveBeenCalledWith({ provider: 'azure' })
+
+    fireEvent.click(screen.getByTestId('intl-reopen-browser-btn'))
+    await waitFor(() => {
+      expect(mockReopenIntlOAuthBrowser).toHaveBeenCalledTimes(1)
+    })
+
+    fireEvent.click(screen.getByTestId('intl-cancel-oauth-btn'))
+    await waitFor(() => {
+      expect(mockCancelIntlOAuth).toHaveBeenCalledTimes(1)
+      expect(screen.getByTestId('intl-login-select-panel')).toBeDefined()
+    })
+  })
+
+  it('弹窗关闭（open: true -> false）时主动调用 cancelIntlOAuth 释放挂起端口', async () => {
+    mockStartIntlOAuth.mockImplementation(() => new Promise(() => {}))
+    const { rerender } = render(<DeviceBindModal open={true} onOpenChange={vi.fn()} />)
+
+    fireEvent.click(screen.getByTestId('intl-oauth-github-btn'))
+    expect(await screen.findByTestId('intl-oauth-waiting-panel')).toBeDefined()
+
+    rerender(<DeviceBindModal open={false} onOpenChange={vi.fn()} />)
+    await waitFor(() => {
+      expect(mockCancelIntlOAuth).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  it('收到 status === superseded 结果时静默忽略，不弹错也不回退选型页', async () => {
+    mockStartIntlOAuth.mockResolvedValue({
+      success: false,
+      requestId: 'req-old',
+      status: 'superseded'
+    })
+
+    render(<DeviceBindModal open={true} onOpenChange={vi.fn()} />)
+    fireEvent.click(screen.getByTestId('intl-oauth-google-btn'))
+
+    await waitFor(() => {
+      expect(mockStartIntlOAuth).toHaveBeenCalledTimes(1)
+    })
+    expect(screen.getByTestId('intl-oauth-waiting-panel')).toBeDefined()
+    expect(screen.queryByTestId('intl-auth-error')).toBeNull()
+    expect(mockToastError).not.toHaveBeenCalled()
+  })
+
+  it('订阅 onIntlAuthEvent 响应 committing / unknown 阶段提示与孤立深链 LOGIN_SESSION_EXPIRED 事件', async () => {
+    mockStartIntlOAuth.mockImplementation(() => new Promise(() => {}))
+    render(<DeviceBindModal open={true} onOpenChange={vi.fn()} />)
+
+    fireEvent.click(screen.getByTestId('intl-oauth-google-btn'))
+    expect(await screen.findByTestId('intl-oauth-waiting-panel')).toBeDefined()
+    expect(intlAuthEventListener).not.toBeNull()
+
+    intlAuthEventListener?.({ requestId: 'req-1', phase: 'committing' })
+    await waitFor(() => {
+      expect(screen.getByTestId('intl-phase-title').textContent).toBe('登录处理中，请稍候')
+    })
+    expect((screen.getByTestId('intl-cancel-oauth-btn') as HTMLButtonElement).disabled).toBe(true)
+
+    intlAuthEventListener?.({ requestId: 'req-1', phase: 'unknown' })
+    await waitFor(() => {
+      expect(screen.getByTestId('intl-phase-title').textContent).toBe('网络较慢，正在确认登录结果')
+    })
+
+    intlAuthEventListener?.({ status: 'error', error: 'LOGIN_SESSION_EXPIRED' })
+    await waitFor(() => {
+      expect(screen.getByTestId('intl-login-select-panel')).toBeDefined()
+      expect(screen.getByTestId('intl-auth-error').textContent).toBe('登录已失效，请重新登录')
+    })
+    expect(mockToastError).toHaveBeenCalledWith('登录已失效，请重新登录')
+  })
+
+  it('Email OTP 60 秒冷却、验证登录成功及错误文案映射（无微信扫码与技术术语）', async () => {
+    render(<DeviceBindModal open={true} onOpenChange={vi.fn()} />)
+
+    fireEvent.change(screen.getByTestId('intl-email-input'), {
+      target: { value: 'alice@example.com' }
+    })
+    fireEvent.click(screen.getByTestId('intl-send-otp-btn'))
+
+    await waitFor(() => {
+      expect(mockSendIntlEmailOtp).toHaveBeenCalledWith({ email: 'alice@example.com' })
+      expect(screen.getByTestId('intl-send-otp-btn').textContent).toContain('60')
+    })
+    expect((screen.getByTestId('intl-send-otp-btn') as HTMLButtonElement).disabled).toBe(true)
+
+    fireEvent.change(screen.getByTestId('intl-otp-input'), { target: { value: '123456' } })
+    fireEvent.click(screen.getByTestId('intl-verify-otp-btn'))
+
+    await waitFor(() => {
+      expect(mockVerifyIntlEmailOtp).toHaveBeenCalledWith({
+        email: 'alice@example.com',
+        code: '123456'
+      })
+      expect(screen.getByTestId('bind-success-badge')).toBeDefined()
+    })
+    expect(mockSyncFromCloud).toHaveBeenCalledTimes(1)
+  })
+
+  it('Email OTP 遇 429 繁忙或临时邮箱返回大白话提示，验证码错误时清空验证码框', async () => {
+    mockSendIntlEmailOtp.mockResolvedValueOnce({ success: false, error: '429' })
+    render(<DeviceBindModal open={true} onOpenChange={vi.fn()} />)
+
+    fireEvent.change(screen.getByTestId('intl-email-input'), {
+      target: { value: 'alice@example.com' }
+    })
+    fireEvent.click(screen.getByTestId('intl-send-otp-btn'))
+
+    await waitFor(() => {
+      expect(screen.getByTestId('intl-auth-error').textContent).toBe(
+        '验证码发送服务暂时繁忙，建议直接使用 Google、Microsoft 或 GitHub 登录'
+      )
+    })
+
+    mockVerifyIntlEmailOtp.mockResolvedValueOnce({ success: false, error: 'INVALID_CODE' })
+    fireEvent.change(screen.getByTestId('intl-otp-input'), { target: { value: '654321' } })
+    fireEvent.click(screen.getByTestId('intl-verify-otp-btn'))
+
+    await waitFor(() => {
+      expect(screen.getByTestId('intl-auth-error').textContent).toBe(
+        '验证码不正确或已过期，请重新获取'
+      )
+      expect((screen.getByTestId('intl-otp-input') as HTMLInputElement).value).toBe('')
+    })
+  })
+
+  it('遇 need_evict 拉起 DeviceEvictDialog，点击「改用其他账号登录」调用 clearDeviceToken 并为下一次 Google/Microsoft 附加 forceAccountPicker: true', async () => {
+    mockStartIntlOAuth.mockResolvedValueOnce({
+      success: true,
+      requestId: 'req-evict',
+      status: 'need_evict'
+    })
+
+    render(<DeviceBindModal open={true} onOpenChange={vi.fn()} />)
+    fireEvent.click(screen.getByTestId('intl-oauth-google-btn'))
+
+    await waitFor(() => {
+      expect(screen.getByTestId('device-evict-dialog-stub')).toBeDefined()
+    })
+
+    fireEvent.click(screen.getByTestId('stub-evict-switch-account'))
+
+    await waitFor(() => {
+      expect(mockClearDeviceToken).toHaveBeenCalledTimes(1)
+      expect(screen.queryByTestId('device-evict-dialog-stub')).toBeNull()
+    })
+    expect(mockCreateCode).not.toHaveBeenCalled()
+    expect(screen.getByTestId('intl-github-switch-hint').textContent).toBe(
+      '如仍进入原账号，请先在浏览器退出该账号或换一个浏览器'
+    )
+
+    fireEvent.click(screen.getByTestId('intl-oauth-google-btn'))
+    await waitFor(() => {
+      expect(mockStartIntlOAuth).toHaveBeenLastCalledWith({
+        provider: 'google',
+        forceAccountPicker: true
+      })
+    })
+  })
+})
+
+describe('DeviceEvictDialog (真实组件换绑与改用其他账号登录)', () => {
+  const mockListSeatedDevices = vi.fn()
+  const mockSeatDevice = vi.fn()
+  const mockClearDeviceToken = vi.fn()
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mockListSeatedDevices.mockResolvedValue({
+      success: true,
+      slot_limit: 2,
+      devices: [
+        {
+          id: 'dev-1',
+          machine_id_tail: 'a1b2',
+          slot_index: 1,
+          device_label: 'Old MacBook',
+          platform: 'darwin',
+          is_locked: false,
+          bound_at: '2026-01-01T00:00:00Z'
+        }
+      ]
+    })
+    mockSeatDevice.mockResolvedValue({ success: false, error: 'SESSION_EXPIRED' })
+    mockClearDeviceToken.mockResolvedValue({ success: true })
+    ;(window as any).electronAPI = {
+      deviceBind: {
+        listSeatedDevices: mockListSeatedDevices,
+        seatDevice: mockSeatDevice,
+        clearDeviceToken: mockClearDeviceToken
+      }
+    }
+  })
+
+  afterEach(() => {
+    cleanup()
+  })
+
+  it('点击「改用其他账号登录」调用 clearDeviceToken、onSwitchAccount 并关闭弹窗，过期提示不含「扫码」', async () => {
+    const { DeviceEvictDialog: RealDeviceEvictDialog } =
+      await vi.importActual<typeof import('../DeviceEvictDialog')>('../DeviceEvictDialog')
+    const onOpenChange = vi.fn()
+    const onSwitchAccount = vi.fn()
+
+    render(
+      <RealDeviceEvictDialog
+        open={true}
+        onOpenChange={onOpenChange}
+        onSwitchAccount={onSwitchAccount}
+      />
+    )
+
+    const switchBtn = await screen.findByTestId('evict-switch-account-btn')
+    fireEvent.click(switchBtn)
+
+    await waitFor(() => {
+      expect(mockClearDeviceToken).toHaveBeenCalledTimes(1)
+      expect(onSwitchAccount).toHaveBeenCalledTimes(1)
+      expect(onOpenChange).toHaveBeenCalledWith(false)
+    })
+
+    cleanup()
+    vi.clearAllMocks()
+
+    render(<RealDeviceEvictDialog open={true} onOpenChange={onOpenChange} />)
+    const confirmBtn = await screen.findByText('替换所选设备并登录')
+    fireEvent.click(confirmBtn)
+
+    await waitFor(() => {
+      expect(mockToastError).toHaveBeenCalledWith('当前登录已过期，请重新登录')
     })
   })
 })

@@ -1837,6 +1837,8 @@ const config: ForgeConfig = {
                 maintainer: 'Firefly',
                 homepage: 'https://aifolder.iocn.cn',
                 description: packageJson.description,
+                // 注册 firefly:// 协议 MIME 处理器以支持 Linux 深链回调
+                mimeType: ['x-scheme-handler/firefly'],
                 // 添加 dereference 选项，确保打包时解析符号链接
                 // 这样可以彻底解决打包后 resources/app/node_modules/@firefly 目录下的 broken symlinks 问题
                 dereference: true
@@ -1858,6 +1860,8 @@ const config: ForgeConfig = {
                 bin: EXECUTABLE_NAME,
                 homepage: 'https://aifolder.iocn.cn',
                 description: packageJson.description,
+                // 注册 firefly:// 协议 MIME 处理器以支持 Linux 深链回调
+                mimeType: ['x-scheme-handler/firefly'],
                 // 添加 dereference 选项，确保打包时解析符号链接
                 dereference: true,
                 // 禁用二进制文件剥离 (stripping)，避免跨平台二进制文件导致的构建错误

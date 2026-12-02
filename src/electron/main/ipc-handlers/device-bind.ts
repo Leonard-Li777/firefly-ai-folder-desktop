@@ -1,5 +1,9 @@
 import { ipcMain } from 'electron'
 import { DeviceBindService } from '../../runtime-services/system/device-bind-service'
+import {
+  IntlOAuthService,
+  type IntlOAuthProvider
+} from '../../runtime-services/system/intl-oauth-service'
 import { logger, LogCategory } from '@firefly/shared'
 
 export function registerDeviceBindIPCHandlers(): void {
@@ -97,32 +101,44 @@ export function registerDeviceBindIPCHandlers(): void {
     }
   })
 
-  ipcMain.handle('deviceBind/seatDevice', async (_event, { sessionToken, evictDeviceId }) => {
-    try {
-      return await DeviceBindService.getInstance().seatThisDevice(sessionToken, evictDeviceId)
-    } catch (err: any) {
-      logger.error(LogCategory.IPC, '[IPC] deviceBind/seatDevice failed:', err)
-      return { success: false, error: err?.message || 'unknown' }
+  ipcMain.handle(
+    'deviceBind/seatDevice',
+    async (_event, payload?: { sessionToken?: string; evictDeviceId?: string | null }) => {
+      try {
+        return await DeviceBindService.getInstance().seatThisDevice(
+          payload?.sessionToken,
+          payload?.evictDeviceId
+        )
+      } catch (err: any) {
+        logger.error(LogCategory.IPC, '[IPC] deviceBind/seatDevice failed:', err)
+        return { success: false, error: err?.message || 'unknown' }
+      }
     }
-  })
+  )
 
-  ipcMain.handle('deviceBind/listSeatedDevices', async (_event, { sessionToken } = {}) => {
-    try {
-      return await DeviceBindService.getInstance().listSeatedDevices(sessionToken)
-    } catch (err: any) {
-      logger.error(LogCategory.IPC, '[IPC] deviceBind/listSeatedDevices failed:', err)
-      return { success: false, error: err?.message || 'unknown' }
+  ipcMain.handle(
+    'deviceBind/listSeatedDevices',
+    async (_event, payload?: { sessionToken?: string }) => {
+      try {
+        return await DeviceBindService.getInstance().listSeatedDevices(payload?.sessionToken)
+      } catch (err: any) {
+        logger.error(LogCategory.IPC, '[IPC] deviceBind/listSeatedDevices failed:', err)
+        return { success: false, error: err?.message || 'unknown' }
+      }
     }
-  })
+  )
 
-  ipcMain.handle('deviceBind/unbindDevice', async (_event, payload?: { deviceId?: string; machineId?: string }) => {
-    try {
-      return await DeviceBindService.getInstance().unbindDevice(payload)
-    } catch (err: any) {
-      logger.error(LogCategory.IPC, '[IPC] deviceBind/unbindDevice failed:', err)
-      return { success: false, error: err?.message || 'unknown' }
+  ipcMain.handle(
+    'deviceBind/unbindDevice',
+    async (_event, payload?: { deviceId?: string; machineId?: string }) => {
+      try {
+        return await DeviceBindService.getInstance().unbindDevice(payload)
+      } catch (err: any) {
+        logger.error(LogCategory.IPC, '[IPC] deviceBind/unbindDevice failed:', err)
+        return { success: false, error: err?.message || 'unknown' }
+      }
     }
-  })
+  )
 
   ipcMain.handle('deviceBind/logout', async () => {
     try {
@@ -130,6 +146,69 @@ export function registerDeviceBindIPCHandlers(): void {
     } catch (err: any) {
       logger.error(LogCategory.IPC, '[IPC] deviceBind/logout failed:', err)
       return { success: false, error: err?.message || 'unknown' }
+    }
+  })
+
+  // --- 国际版零成本 OAuth + Resend Email OTP 认证通道 ---
+
+  ipcMain.handle(
+    'deviceBind/startIntlOAuth',
+    async (_event, payload: { provider: IntlOAuthProvider; forceAccountPicker?: boolean }) => {
+      try {
+        return await IntlOAuthService.getInstance().startIntlOAuth(payload)
+      } catch (err: any) {
+        logger.error(LogCategory.IPC, '[IPC] deviceBind/startIntlOAuth failed:', err)
+        return { success: false, status: 'error', error: err?.message || 'unknown' }
+      }
+    }
+  )
+
+  ipcMain.handle('deviceBind/reopenIntlOAuthBrowser', async () => {
+    try {
+      return await IntlOAuthService.getInstance().reopenIntlOAuthBrowser()
+    } catch (err: any) {
+      logger.error(LogCategory.IPC, '[IPC] deviceBind/reopenIntlOAuthBrowser failed:', err)
+      return { success: false, error: 'LOGIN_SESSION_EXPIRED' as const }
+    }
+  })
+
+  ipcMain.handle('deviceBind/cancelIntlOAuth', async () => {
+    try {
+      return await IntlOAuthService.getInstance().cancelIntlOAuth()
+    } catch (err: any) {
+      logger.error(LogCategory.IPC, '[IPC] deviceBind/cancelIntlOAuth failed:', err)
+      return { success: false }
+    }
+  })
+
+  ipcMain.handle('deviceBind/sendIntlEmailOtp', async (_event, payload: { email: string }) => {
+    try {
+      return await IntlOAuthService.getInstance().sendIntlEmailOtp(payload)
+    } catch (err: any) {
+      logger.error(LogCategory.IPC, '[IPC] deviceBind/sendIntlEmailOtp failed:', err)
+      return { success: false, error: err?.message || 'unknown' }
+    }
+  })
+
+  ipcMain.handle(
+    'deviceBind/verifyIntlEmailOtp',
+    async (_event, payload: { email: string; code: string }) => {
+      try {
+        return await IntlOAuthService.getInstance().verifyIntlEmailOtp(payload)
+      } catch (err: any) {
+        logger.error(LogCategory.IPC, '[IPC] deviceBind/verifyIntlEmailOtp failed:', err)
+        return { success: false, status: 'error', error: err?.message || 'unknown' }
+      }
+    }
+  )
+
+  ipcMain.handle('deviceBind/clearDeviceToken', async () => {
+    try {
+      await DeviceBindService.getInstance().clearDeviceToken()
+      return { success: true }
+    } catch (err: any) {
+      logger.error(LogCategory.IPC, '[IPC] deviceBind/clearDeviceToken failed:', err)
+      return { success: false }
     }
   })
 }

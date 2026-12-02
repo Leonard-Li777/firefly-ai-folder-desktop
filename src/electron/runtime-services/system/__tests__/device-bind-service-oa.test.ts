@@ -146,9 +146,13 @@ describe('DeviceBindService Stage 2 (公众号口令 & 邮箱绑定共用闭环)
       headers: {
         authorization: 'Bearer device-token-oa-2'
       },
-      body: {
-        evictDeviceId: null
-      }
+      body: expect.objectContaining({
+        evictDeviceId: null,
+        schema: expect.any(String),
+        region: expect.any(String),
+        deviceLabel: expect.any(String),
+        platform: expect.any(String)
+      })
     })
     expect(res).toMatchObject({
       success: true,
@@ -193,9 +197,13 @@ describe('DeviceBindService Stage 2 (公众号口令 & 邮箱绑定共用闭环)
       headers: {
         authorization: 'Bearer device-token-email-1'
       },
-      body: {
-        evictDeviceId: null
-      }
+      body: expect.objectContaining({
+        evictDeviceId: null,
+        schema: expect.any(String),
+        region: expect.any(String),
+        deviceLabel: expect.any(String),
+        platform: expect.any(String)
+      })
     })
     expect(res).toMatchObject({
       success: true,

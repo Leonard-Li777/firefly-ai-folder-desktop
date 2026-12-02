@@ -1208,6 +1208,70 @@ declare global {
         listSeatedDevices: (payload?: { sessionToken?: string }) => Promise<any>
         unbindDevice: (payload?: { deviceId?: string; machineId?: string }) => Promise<any>
         logout: () => Promise<{ success: boolean; message?: string; error?: string }>
+        startIntlOAuth: (payload: {
+          provider: 'google' | 'azure' | 'github'
+          forceAccountPicker?: boolean
+        }) => Promise<{
+          success: boolean
+          requestId?: string
+          status?:
+            | 'bound'
+            | 'need_evict'
+            | 'cancelled'
+            | 'superseded'
+            | 'timeout'
+            | 'unknown'
+            | 'error'
+          user?: {
+            id: string
+            ref_code?: string
+            display_name?: string
+            email_canonical?: string
+          }
+          error?: string
+          message?: string
+        }>
+        reopenIntlOAuthBrowser: () => Promise<{
+          success: boolean
+          error?: 'LOGIN_SESSION_EXPIRED'
+        }>
+        cancelIntlOAuth: () => Promise<{ success: boolean }>
+        sendIntlEmailOtp: (payload: { email: string }) => Promise<{
+          success: boolean
+          cooldown_seconds?: number
+          error?: string
+          message?: string
+        }>
+        verifyIntlEmailOtp: (payload: { email: string; code: string }) => Promise<{
+          success: boolean
+          requestId?: string
+          status?:
+            | 'bound'
+            | 'need_evict'
+            | 'cancelled'
+            | 'superseded'
+            | 'timeout'
+            | 'unknown'
+            | 'error'
+          user?: {
+            id: string
+            ref_code?: string
+            display_name?: string
+            email_canonical?: string
+          }
+          error?: string
+          message?: string
+        }>
+        clearDeviceToken: () => Promise<{ success: boolean }>
+        onIntlAuthEvent: (
+          callback: (payload: {
+            requestId?: string
+            phase?: 'waiting' | 'committing' | 'unknown'
+            status?: 'error'
+            error?: string
+            message?: string
+          }) => void
+        ) => () => void
       }
     }
 

@@ -12,12 +12,16 @@ import {
   Mail,
   Gift,
   MessageSquareText,
-  ArrowLeft
+  ArrowLeft,
+  ExternalLink,
+  Globe
 } from 'lucide-react'
 import { useTierStore } from '../../stores/tier-store'
+import { useConfigStore } from '../../stores/config-store'
 import { toast } from '../common/Toast'
 import { DeviceEvictDialog } from './DeviceEvictDialog'
 import { extractInvitationCodeInput } from '../../lib/marketing-link'
+import { getAppRegion } from '../../lib/app-region'
 import { t } from '@app/languages'
 
 const oaQrImageUrl = new URL('../../assets/official-account-qr.jpg', import.meta.url).href
@@ -43,6 +47,106 @@ interface BindCodeData {
 
 type BindStep = 'qr_loading' | 'qr_polling' | 'contact_input' | 'submitting' | 'success'
 type Stage2ContactTab = 'wechat_oa' | 'email'
+type IntlOAuthProvider = 'google' | 'azure' | 'github'
+type IntlAuthPhase = 'idle' | 'waiting' | 'committing' | 'unknown'
+type IntlBindStep = 'select' | 'waiting' | 'success'
+
+interface IntlAuthResult {
+  success: boolean
+  requestId?: string
+  status?: 'bound' | 'need_evict' | 'cancelled' | 'superseded' | 'timeout' | 'unknown' | 'error'
+  user?: {
+    id: string
+    ref_code?: string
+    display_name?: string
+    email_canonical?: string
+  }
+  error?: string
+  message?: string
+}
+
+interface IntlAuthEventPayload {
+  requestId?: string
+  phase?: 'waiting' | 'committing' | 'unknown'
+  status?: 'bound' | 'need_evict' | 'cancelled' | 'superseded' | 'timeout' | 'unknown' | 'error'
+  error?: string
+  message?: string
+}
+
+interface IntlDeviceBindBridge {
+  getUnseatedSession?: () => Promise<{ unseated?: boolean; sessionToken?: string }>
+  startIntlOAuth?: (payload: {
+    provider: IntlOAuthProvider
+    forceAccountPicker?: boolean
+  }) => Promise<IntlAuthResult>
+  reopenIntlOAuthBrowser?: () => Promise<{ success: boolean; error?: string; message?: string }>
+  cancelIntlOAuth?: () => Promise<{ success: boolean }>
+  sendIntlEmailOtp?: (payload: {
+    email: string
+  }) => Promise<{ success: boolean; cooldown_seconds?: number; error?: string; message?: string }>
+  verifyIntlEmailOtp?: (payload: { email: string; code: string }) => Promise<IntlAuthResult>
+  clearDeviceToken?: () => Promise<{ success: boolean }>
+  onIntlAuthEvent?: (cb: (event: IntlAuthEventPayload) => void) => () => void
+}
+
+function formatIntlErrorMessage(err?: string, fallbackMessage?: string): string {
+  if (!err && !fallbackMessage) return t('网络开小差了，请稍后重试')
+  if (err === 'INVALID_EMAIL') return t('请输入格式正确的邮箱地址')
+  if (err === 'DISPOSABLE_EMAIL_REJECTED' || err === 'DISPOSABLE_DOMAIN') {
+    return t('请使用常用个人或工作邮箱，暂不支持临时邮箱')
+  }
+  if (err === 'EMAIL_UNAVAILABLE') return t('该邮箱当前不可用，请更换其他邮箱或登录方式')
+  if (err === 'USER_DELETED') return t('该账号已注销，无法继续登录')
+  if (err === 'USER_SUSPENDED') return t('该账号已被停用，如有疑问请联系客服协助')
+  if (err === 'EMAIL_ALREADY_BOUND' || err === 'EMAIL_OCCUPIED') {
+    return t('该邮箱已被其他账号使用，请使用原登录方式或联系客服协助')
+  }
+  if (err === 'IDENTITY_CONFLICT') {
+    return t('该登录方式与现有账号存在冲突，请使用原登录方式或联系客服协助')
+  }
+  if (err === 'EMAIL_REQUIRED') {
+    return t('未获取到账号邮箱，请使用邮箱验证码或更换其他登录方式')
+  }
+  if (err === 'LOGIN_SESSION_EXPIRED' || err === 'SESSION_EXPIRED') {
+    return t('登录已失效，请重新登录')
+  }
+  if (err === 'BUSY' || err === 'CONCURRENT_LOCK_RETRY') return t('登录处理中，请稍候')
+  if (
+    err === 'RATE_LIMIT_EXCEEDED' ||
+    err === 'SMTP_RATE_LIMITED' ||
+    err === 'SMTP_UNAVAILABLE' ||
+    err === 'RESEND_RATE_LIMITED' ||
+    err === 'EMAIL_SERVICE_BUSY' ||
+    (err && /^(429|5\d\d)$/.test(err))
+  ) {
+    return t('验证码发送服务暂时繁忙，建议直接使用 Google、Microsoft 或 GitHub 登录')
+  }
+  if (err === 'ACCESS_DENIED' || err === 'OAUTH_CANCELLED' || err === 'TIMEOUT') {
+    return t('登录未完成，请重试或换一种方式登录')
+  }
+  if (err === 'BROWSER_LOGIN_UNAVAILABLE' || err === 'LOOPBACK_AND_DEEPLINK_UNAVAILABLE') {
+    return t('浏览器快捷登录受当前系统环境限制，请改用下方邮箱验证码登录')
+  }
+  if (
+    err === 'INVALID_CODE' ||
+    err === 'CODE_EXPIRED' ||
+    err === 'INVALID_OTP' ||
+    err === 'OTP_EXPIRED'
+  ) {
+    return t('验证码不正确或已过期，请重新获取')
+  }
+  if (err === 'EMAIL_MISMATCH') {
+    return t('当前输入的邮箱与获取验证码的邮箱不一致，请核对后重试')
+  }
+  if (err === 'MAX_ATTEMPTS_EXCEEDED') return t('验证码错误次数过多，请稍后再试')
+  if (err === 'NEED_SEAT' || err === 'SLOT_LIMIT_REACHED') {
+    return t('当前账号下的登录设备已达上限，请先移除一台不常用的旧设备')
+  }
+  if (err === 'EVICT_QUOTA_EXCEEDED') {
+    return t('本月自助换绑次数已用完，请替换闲置超过 90 天的旧电脑或联系客服')
+  }
+  return fallbackMessage || t('网络开小差了，请稍后重试')
+}
 
 function formatErrorMessage(err?: string, fallbackMessage?: string): string {
   if (!err && !fallbackMessage) return t('网络开小差了，请点击重试')
@@ -86,7 +190,626 @@ function formatErrorMessage(err?: string, fallbackMessage?: string): string {
   return fallbackMessage || err || t('网络开小差了，请点击重试')
 }
 
-export const DeviceBindModal: React.FC<DeviceBindModalProps> = ({ open, onOpenChange }) => {
+const IntlDeviceBindModal: React.FC<DeviceBindModalProps> = ({ open, onOpenChange }) => {
+  const syncFromCloud = useTierStore(s => s.syncFromCloud)
+  const appConfig = useConfigStore(s => s.config)
+
+  const rawEmailOtpEnabled = (appConfig as Record<string, unknown> | null)?.INTL_EMAIL_OTP_ENABLED
+  const isEmailOtpEnabled =
+    rawEmailOtpEnabled === undefined || rawEmailOtpEnabled === null
+      ? true
+      : rawEmailOtpEnabled === false || rawEmailOtpEnabled === 'false'
+        ? false
+        : Boolean(rawEmailOtpEnabled)
+
+  const [step, setStep] = useState<IntlBindStep>('select')
+  const [phase, setPhase] = useState<IntlAuthPhase>('idle')
+  const [error, setError] = useState<string | null>(null)
+  const [evictOpen, setEvictOpen] = useState<boolean>(false)
+  const [forceAccountPicker, setForceAccountPicker] = useState<boolean>(false)
+
+  // 邮箱验证码状态
+  const [email, setEmail] = useState<string>('')
+  const [otpCode, setOtpCode] = useState<string>('')
+  const [sendingOtp, setSendingOtp] = useState<boolean>(false)
+  const [verifyingOtp, setVerifyingOtp] = useState<boolean>(false)
+  const [cooldown, setCooldown] = useState<number>(0)
+
+  const cooldownTimerRef = useRef<NodeJS.Timeout | null>(null)
+  const clientSeqRef = useRef<number>(0)
+  const latestRequestIdRef = useRef<string | null>(null)
+  const wasOpenRef = useRef<boolean>(false)
+  const hasCancelledForCloseRef = useRef<boolean>(false)
+
+  const getIntlBridge = (): IntlDeviceBindBridge | undefined =>
+    window.electronAPI?.deviceBind as unknown as IntlDeviceBindBridge | undefined
+
+  const cancelPendingOAuthOnClose = useCallback(() => {
+    if (hasCancelledForCloseRef.current) return
+    hasCancelledForCloseRef.current = true
+    const bridge = getIntlBridge()
+    if (bridge?.cancelIntlOAuth) {
+      Promise.resolve(bridge.cancelIntlOAuth()).catch(err => {
+        console.warn('[DeviceBindModal] 关闭弹窗释放登录端口失败:', err)
+      })
+    }
+  }, [])
+
+  // 验证码 60 秒冷却倒计时
+  useEffect(() => {
+    if (cooldown > 0) {
+      cooldownTimerRef.current = setTimeout(() => {
+        setCooldown(c => c - 1)
+      }, 1000)
+    }
+    return () => {
+      if (cooldownTimerRef.current) {
+        clearTimeout(cooldownTimerRef.current)
+      }
+    }
+  }, [cooldown])
+
+  // 国际版初始化：仅查未入座会话，严禁查 hasActiveBindSession 或调用国内 loadBindCode
+  useEffect(() => {
+    let active = true
+    if (open) {
+      wasOpenRef.current = true
+      hasCancelledForCloseRef.current = false
+      const bridge = getIntlBridge()
+      if (bridge?.getUnseatedSession) {
+        Promise.resolve(bridge.getUnseatedSession())
+          .then(unseatedRes => {
+            if (!active) return
+            if (unseatedRes?.unseated) {
+              setEvictOpen(true)
+            }
+          })
+          .catch(err => {
+            console.warn('[DeviceBindModal] 检查国际版未入座会话失败:', err)
+          })
+      }
+    } else if (wasOpenRef.current) {
+      wasOpenRef.current = false
+      clientSeqRef.current += 1
+      latestRequestIdRef.current = null
+      cancelPendingOAuthOnClose()
+      setStep('select')
+      setPhase('idle')
+      setError(null)
+      setOtpCode('')
+      setSendingOtp(false)
+      setVerifyingOtp(false)
+    }
+    return () => {
+      active = false
+    }
+  }, [open, cancelPendingOAuthOnClose])
+
+  // 组件卸载时若仍处于打开状态，主动释放挂起端口
+  useEffect(() => {
+    return () => {
+      if (wasOpenRef.current) {
+        cancelPendingOAuthOnClose()
+      }
+    }
+  }, [cancelPendingOAuthOnClose])
+
+  // 订阅主进程推送的国际版登录阶段事件与孤立深链失效事件
+  useEffect(() => {
+    if (!open) return
+    const bridge = getIntlBridge()
+    if (!bridge?.onIntlAuthEvent) return
+
+    const unsubscribe = bridge.onIntlAuthEvent(event => {
+      if (!event) return
+      if (event.status === 'superseded') return
+
+      if (event.requestId) {
+        latestRequestIdRef.current = event.requestId
+      }
+
+      if (event.phase === 'committing') {
+        setPhase('committing')
+        return
+      }
+      if (event.phase === 'unknown') {
+        setPhase('unknown')
+        return
+      }
+      if (event.error === 'LOGIN_SESSION_EXPIRED' || event.status === 'error') {
+        const msg = formatIntlErrorMessage(event.error, event.message)
+        setStep('select')
+        setPhase('idle')
+        setError(msg)
+        toast.error(msg)
+      }
+    })
+
+    return () => {
+      unsubscribe?.()
+    }
+  }, [open])
+
+  const completeIntlLogin = useCallback(
+    async (user?: IntlAuthResult['user']) => {
+      setForceAccountPicker(false)
+      setStep('success')
+      setPhase('idle')
+      toast.success(t('登录成功！'))
+      if (user?.ref_code) {
+        useTierStore.setState({ refCode: user.ref_code })
+      }
+      await syncFromCloud().catch(syncErr => {
+        console.warn('[DeviceBindModal] 国际版登录后同步云端权益失败:', syncErr)
+      })
+      setTimeout(() => {
+        onOpenChange(false)
+      }, 1200)
+    },
+    [onOpenChange, syncFromCloud]
+  )
+
+  const handleStartIntlOAuth = async (provider: IntlOAuthProvider) => {
+    const bridge = getIntlBridge()
+    if (!bridge?.startIntlOAuth) {
+      setError(t('登录服务暂未就绪，请稍后重试'))
+      return
+    }
+
+    const seq = ++clientSeqRef.current
+    latestRequestIdRef.current = null
+    setStep('waiting')
+    setPhase('waiting')
+    setError(null)
+
+    const shouldForcePicker = forceAccountPicker && (provider === 'google' || provider === 'azure')
+
+    try {
+      const res = await bridge.startIntlOAuth(
+        shouldForcePicker ? { provider, forceAccountPicker: true } : { provider }
+      )
+
+      if (res?.status === 'superseded') {
+        return
+      }
+      if (seq !== clientSeqRef.current) {
+        return
+      }
+      if (
+        res?.requestId &&
+        latestRequestIdRef.current &&
+        res.requestId !== latestRequestIdRef.current
+      ) {
+        return
+      }
+      if (res?.requestId) {
+        latestRequestIdRef.current = res.requestId
+      }
+
+      if (res?.status === 'cancelled') {
+        setStep('select')
+        setPhase('idle')
+        return
+      }
+
+      if (res?.status === 'need_evict') {
+        setForceAccountPicker(false)
+        setStep('select')
+        setPhase('idle')
+        setEvictOpen(true)
+        return
+      }
+
+      if (res?.success && res.status === 'bound') {
+        await completeIntlLogin(res.user)
+        return
+      }
+
+      setStep('select')
+      setPhase('idle')
+      const msg = formatIntlErrorMessage(
+        res?.error || (res?.status === 'timeout' ? 'TIMEOUT' : undefined),
+        res?.message
+      )
+      setError(msg)
+    } catch (err: any) {
+      if (seq !== clientSeqRef.current) return
+      setStep('select')
+      setPhase('idle')
+      setError(formatIntlErrorMessage(undefined, err?.message))
+    }
+  }
+
+  const handleReopenBrowser = async () => {
+    const bridge = getIntlBridge()
+    if (!bridge?.reopenIntlOAuthBrowser) return
+    try {
+      const res = await bridge.reopenIntlOAuthBrowser()
+      if (res && !res.success) {
+        const msg = formatIntlErrorMessage(res.error || 'LOGIN_SESSION_EXPIRED', res.message)
+        setStep('select')
+        setPhase('idle')
+        setError(msg)
+      }
+    } catch (err: any) {
+      setError(formatIntlErrorMessage(undefined, err?.message))
+    }
+  }
+
+  const handleCancelWaiting = async () => {
+    clientSeqRef.current += 1
+    latestRequestIdRef.current = null
+    setStep('select')
+    setPhase('idle')
+    setError(null)
+    const bridge = getIntlBridge()
+    if (bridge?.cancelIntlOAuth) {
+      try {
+        await bridge.cancelIntlOAuth()
+      } catch (err) {
+        console.warn('[DeviceBindModal] 取消国际版浏览器登录失败:', err)
+      }
+    }
+  }
+
+  const handleSendIntlOtp = async () => {
+    const cleanEmail = email.trim()
+    if (!cleanEmail || !cleanEmail.includes('@') || !cleanEmail.includes('.')) {
+      const msg = t('请输入格式正确的邮箱地址')
+      setError(msg)
+      toast.error(msg)
+      return
+    }
+
+    const bridge = getIntlBridge()
+    if (!bridge?.sendIntlEmailOtp) {
+      setError(t('登录服务暂未就绪，请稍后重试'))
+      return
+    }
+
+    setSendingOtp(true)
+    setError(null)
+    try {
+      const res = await bridge.sendIntlEmailOtp({ email: cleanEmail })
+      if (res?.success) {
+        toast.success(t('验证码已发送至您的邮箱，请注意查收'))
+        setCooldown(res.cooldown_seconds || 60)
+      } else {
+        const msg = formatIntlErrorMessage(res?.error, res?.message)
+        setError(msg)
+        toast.error(msg)
+      }
+    } catch (err: any) {
+      const msg = formatIntlErrorMessage(undefined, err?.message)
+      setError(msg)
+      toast.error(msg)
+    } finally {
+      setSendingOtp(false)
+    }
+  }
+
+  const handleVerifyIntlOtp = async () => {
+    const cleanEmail = email.trim()
+    const cleanOtp = otpCode.trim()
+
+    if (!cleanEmail || !cleanEmail.includes('@') || !cleanEmail.includes('.')) {
+      const msg = t('请输入格式正确的邮箱地址')
+      setError(msg)
+      toast.error(msg)
+      return
+    }
+    if (!cleanOtp || cleanOtp.length < 6) {
+      const msg = t('请输入 6 位数字验证码')
+      setError(msg)
+      toast.error(msg)
+      return
+    }
+
+    const bridge = getIntlBridge()
+    if (!bridge?.verifyIntlEmailOtp) {
+      setError(t('登录服务暂未就绪，请稍后重试'))
+      return
+    }
+
+    const seq = ++clientSeqRef.current
+    setVerifyingOtp(true)
+    setError(null)
+    try {
+      const res = await bridge.verifyIntlEmailOtp({ email: cleanEmail, code: cleanOtp })
+      if (res?.status === 'superseded' || seq !== clientSeqRef.current) {
+        return
+      }
+      if (res?.status === 'need_evict') {
+        setForceAccountPicker(false)
+        setEvictOpen(true)
+        return
+      }
+      if (res?.success && res.status === 'bound') {
+        await completeIntlLogin(res.user)
+        return
+      }
+
+      if (
+        res?.error === 'INVALID_CODE' ||
+        res?.error === 'CODE_EXPIRED' ||
+        res?.error === 'INVALID_OTP' ||
+        res?.error === 'OTP_EXPIRED'
+      ) {
+        setOtpCode('')
+      }
+      const msg = formatIntlErrorMessage(res?.error, res?.message)
+      setError(msg)
+    } catch (err: any) {
+      if (seq !== clientSeqRef.current) return
+      setError(formatIntlErrorMessage(undefined, err?.message))
+    } finally {
+      setVerifyingOtp(false)
+    }
+  }
+
+  const isCommittingOrUnknown = phase === 'committing' || phase === 'unknown'
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={nextOpen => {
+        if (!nextOpen) {
+          cancelPendingOAuthOnClose()
+          if (step === 'success') {
+            onOpenChange(false)
+          }
+        }
+      }}
+    >
+      <DialogContent
+        data-testid="device-bind-modal"
+        className="sm:max-w-md p-6 bg-card text-card-foreground border-border/80 shadow-2xl [&>button:last-child]:hidden select-none"
+        onPointerDownOutside={e => e.preventDefault()}
+        onEscapeKeyDown={e => e.preventDefault()}
+      >
+        <DialogHeader className="text-center sm:text-center space-y-1">
+          <div className="mx-auto w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-1">
+            <Globe className="w-6 h-6" />
+          </div>
+          <DialogTitle className="text-lg font-bold tracking-tight">{t('登录账号')}</DialogTitle>
+          <DialogDescription className="text-xs text-muted-foreground">
+            {t('登录以同步您的权益与多台设备')}
+          </DialogDescription>
+        </DialogHeader>
+
+        {step === 'select' && (
+          <div className="flex flex-col py-2 space-y-3" data-testid="intl-login-select-panel">
+            {error && (
+              <div
+                data-testid="intl-auth-error"
+                className="p-2.5 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2"
+              >
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            <div className="space-y-2">
+              <Button
+                type="button"
+                variant="outline"
+                data-testid="intl-oauth-google-btn"
+                className="w-full h-10 text-xs font-semibold justify-center"
+                onClick={() => handleStartIntlOAuth('google')}
+                disabled={verifyingOtp}
+              >
+                {t('使用 Google 账号继续')}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                data-testid="intl-oauth-azure-btn"
+                className="w-full h-10 text-xs font-semibold justify-center"
+                onClick={() => handleStartIntlOAuth('azure')}
+                disabled={verifyingOtp}
+              >
+                {t('使用 Microsoft 账号继续')}
+              </Button>
+              <div className="space-y-1">
+                <Button
+                  type="button"
+                  variant="outline"
+                  data-testid="intl-oauth-github-btn"
+                  className="w-full h-10 text-xs font-semibold justify-center"
+                  onClick={() => handleStartIntlOAuth('github')}
+                  disabled={verifyingOtp}
+                >
+                  {t('使用 GitHub 账号继续')}
+                </Button>
+                {forceAccountPicker && (
+                  <p
+                    data-testid="intl-github-switch-hint"
+                    className="text-[11px] text-muted-foreground text-center px-1"
+                  >
+                    {t('如仍进入原账号，请先在浏览器退出该账号或换一个浏览器')}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {isEmailOtpEnabled && (
+              <div className="space-y-3 pt-1" data-testid="intl-email-otp-section">
+                <div className="relative flex items-center py-1">
+                  <div className="flex-grow border-t border-border/60" />
+                  <span className="mx-3 shrink-0 text-[11px] text-muted-foreground">
+                    {t('使用邮箱验证码登录')}
+                  </span>
+                  <div className="flex-grow border-t border-border/60" />
+                </div>
+
+                <div className="space-y-2.5">
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                      <Mail className="w-3.5 h-3.5 text-muted-foreground" />
+                      {t('邮箱地址')}
+                    </label>
+                    <Input
+                      data-testid="intl-email-input"
+                      type="email"
+                      placeholder={t('请输入常用邮箱地址')}
+                      value={email}
+                      onChange={e => setEmail(e.target.value)}
+                      disabled={verifyingOtp}
+                      className="text-xs h-9"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-foreground">
+                      {t('邮箱验证码')}
+                    </label>
+                    <div className="flex gap-2">
+                      <Input
+                        data-testid="intl-otp-input"
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={6}
+                        placeholder={t('6 位数字验证码')}
+                        value={otpCode}
+                        onChange={e => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                        disabled={verifyingOtp}
+                        className="text-xs h-9 font-mono tracking-widest flex-1"
+                      />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        data-testid="intl-send-otp-btn"
+                        onClick={handleSendIntlOtp}
+                        disabled={sendingOtp || cooldown > 0 || verifyingOtp}
+                        className="text-xs h-9 shrink-0 px-3"
+                      >
+                        {sendingOtp ? (
+                          <RefreshCw className="w-3.5 h-3.5 animate-spin mr-1" />
+                        ) : cooldown > 0 ? (
+                          t('{count} 秒后重发', { count: cooldown })
+                        ) : (
+                          t('获取验证码')
+                        )}
+                      </Button>
+                    </div>
+                  </div>
+
+                  <Button
+                    type="button"
+                    data-testid="intl-verify-otp-btn"
+                    onClick={handleVerifyIntlOtp}
+                    disabled={verifyingOtp || !email.trim() || otpCode.trim().length < 6}
+                    className="w-full h-9 text-xs font-bold"
+                  >
+                    {verifyingOtp ? (
+                      <>
+                        <RefreshCw className="w-3.5 h-3.5 animate-spin mr-1.5" />
+                        {t('正在登录...')}
+                      </>
+                    ) : (
+                      t('登录')
+                    )}
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {step === 'waiting' && (
+          <div
+            data-testid="intl-oauth-waiting-panel"
+            className="flex flex-col items-center justify-center py-6 space-y-4 text-center"
+          >
+            <RefreshCw className="w-8 h-8 animate-spin text-primary" />
+            <div className="space-y-1">
+              <div className="text-sm font-semibold text-foreground" data-testid="intl-phase-title">
+                {phase === 'unknown'
+                  ? t('网络较慢，正在确认登录结果')
+                  : phase === 'committing'
+                    ? t('登录处理中，请稍候')
+                    : t('正在等待浏览器完成登录...')}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {phase === 'unknown'
+                  ? t('请稍候，正在自动确认您的登录状态...')
+                  : phase === 'committing'
+                    ? t('已收到浏览器授权，正在完成账号登录...')
+                    : t('请在已打开的浏览器窗口中完成授权，完成后将自动返回应用')}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2 pt-2 w-full">
+              <Button
+                type="button"
+                variant="outline"
+                data-testid="intl-cancel-oauth-btn"
+                className="flex-1 text-xs h-9"
+                onClick={handleCancelWaiting}
+                disabled={isCommittingOrUnknown}
+              >
+                {t('取消')}
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                data-testid="intl-reopen-browser-btn"
+                className="flex-1 text-xs h-9"
+                onClick={handleReopenBrowser}
+                disabled={isCommittingOrUnknown}
+              >
+                <ExternalLink className="w-3.5 h-3.5 mr-1.5" />
+                {t('重新打开浏览器')}
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {step === 'success' && (
+          <div
+            data-testid="bind-success-badge"
+            className="flex flex-col items-center justify-center py-8 space-y-3 animate-in fade-in zoom-in-95"
+          >
+            <CheckCircle2 className="w-16 h-16 text-emerald-500" />
+            <span className="text-base font-bold text-foreground">{t('登录成功')}</span>
+            <span className="text-xs text-muted-foreground">
+              {t('正在同步您的权益并进入软件...')}
+            </span>
+          </div>
+        )}
+      </DialogContent>
+
+      {/* 席位已满换绑弹窗（国际版绝不调用国内 loadBindCode） */}
+      <DeviceEvictDialog
+        open={evictOpen}
+        onOpenChange={nextOpen => {
+          setEvictOpen(nextOpen)
+        }}
+        onSwitchAccount={() => {
+          setForceAccountPicker(true)
+          setStep('select')
+          setPhase('idle')
+          setError(null)
+        }}
+        onEvictedSuccess={async () => {
+          setForceAccountPicker(false)
+          setStep('success')
+          setPhase('idle')
+          toast.success(t('设备替换成功，已完成登录！'))
+          await syncFromCloud().catch(syncErr => {
+            console.warn('[DeviceBindModal] 设备替换后同步云端权益失败:', syncErr)
+          })
+          setTimeout(() => {
+            onOpenChange(false)
+          }, 1200)
+        }}
+      />
+    </Dialog>
+  )
+}
+
+const CnDeviceBindModal: React.FC<DeviceBindModalProps> = ({ open, onOpenChange }) => {
   // R-20：整店订阅改稳定细粒度 selector（action 引用稳定）
   const syncFromCloud = useTierStore(s => s.syncFromCloud)
   const [step, setStep] = useState<BindStep>('qr_loading')
@@ -870,4 +1593,11 @@ export const DeviceBindModal: React.FC<DeviceBindModalProps> = ({ open, onOpenCh
       />
     </Dialog>
   )
+}
+
+export const DeviceBindModal: React.FC<DeviceBindModalProps> = props => {
+  if (getAppRegion() === 'intl') {
+    return <IntlDeviceBindModal {...props} />
+  }
+  return <CnDeviceBindModal {...props} />
 }

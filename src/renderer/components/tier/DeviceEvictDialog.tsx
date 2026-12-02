@@ -23,16 +23,19 @@ interface DeviceEvictDialogProps {
   onOpenChange: (open: boolean) => void
   sessionToken?: string
   onEvictedSuccess?: () => void
+  onSwitchAccount?: () => void
 }
 
 export const DeviceEvictDialog: React.FC<DeviceEvictDialogProps> = ({
   open,
   onOpenChange,
   sessionToken,
-  onEvictedSuccess
+  onEvictedSuccess,
+  onSwitchAccount
 }) => {
   const [loading, setLoading] = useState<boolean>(false)
   const [submitting, setSubmitting] = useState<boolean>(false)
+  const [switchingAccount, setSwitchingAccount] = useState<boolean>(false)
   const [devices, setDevices] = useState<SeatedDevice[]>([])
   const [selectedDeviceId, setSelectedDeviceId] = useState<string | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
@@ -163,7 +166,7 @@ export const DeviceEvictDialog: React.FC<DeviceEvictDialogProps> = ({
       } else if (res.error === 'CONCURRENT_LOCK_RETRY') {
         setErrorMessage(t('系统正忙，其他设备正在同时换绑，请稍后重试'))
       } else if (res.error === 'SESSION_EXPIRED' || res.error === 'UNAUTHORIZED') {
-        toast.error(t('当前扫码登录已过期，请重新扫码绑定'))
+        toast.error(t('当前登录已过期，请重新登录'))
         onOpenChange(false)
       } else {
         setErrorMessage(res.message || res.error || t('换绑失败，请重试'))
@@ -172,6 +175,23 @@ export const DeviceEvictDialog: React.FC<DeviceEvictDialogProps> = ({
       setErrorMessage(err?.message || t('网络连接异常，请重试'))
     } finally {
       setSubmitting(false)
+    }
+  }
+
+  // 清理本地未入座凭据并切回登录选型页
+  const handleSwitchAccount = async () => {
+    setSwitchingAccount(true)
+    try {
+      const deviceBindApi = window.electronAPI?.deviceBind as any
+      if (deviceBindApi?.clearDeviceToken) {
+        await deviceBindApi.clearDeviceToken()
+      }
+    } catch (err) {
+      console.warn('[DeviceEvictDialog] 清理本地未入座凭据失败:', err)
+    } finally {
+      setSwitchingAccount(false)
+      onSwitchAccount?.()
+      onOpenChange(false)
     }
   }
 
@@ -210,9 +230,22 @@ export const DeviceEvictDialog: React.FC<DeviceEvictDialogProps> = ({
           <div className="flex flex-col items-center justify-center py-8 space-y-3">
             <AlertCircle className="w-8 h-8 text-destructive" />
             <span className="text-xs text-destructive text-center font-medium">{errorMessage}</span>
-            <Button size="sm" variant="outline" className="text-xs h-8" onClick={loadDevices}>
-              <RefreshCw className="w-3.5 h-3.5 mr-1.5" /> {t('重新加载')}
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button size="sm" variant="outline" className="text-xs h-8" onClick={loadDevices}>
+                <RefreshCw className="w-3.5 h-3.5 mr-1.5" /> {t('重新加载')}
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                data-testid="evict-switch-account-btn"
+                className="text-xs h-8 text-muted-foreground hover:text-foreground"
+                onClick={handleSwitchAccount}
+                disabled={switchingAccount}
+              >
+                {t('改用其他账号登录')}
+              </Button>
+            </div>
           </div>
         ) : (
           <div className="space-y-3 py-2">
@@ -309,7 +342,7 @@ export const DeviceEvictDialog: React.FC<DeviceEvictDialogProps> = ({
                 variant="outline"
                 className="flex-1 text-xs h-9"
                 onClick={() => onOpenChange(false)}
-                disabled={submitting}
+                disabled={submitting || switchingAccount}
               >
                 {t('取消')}
               </Button>
@@ -317,7 +350,7 @@ export const DeviceEvictDialog: React.FC<DeviceEvictDialogProps> = ({
                 type="button"
                 className="flex-1 text-xs h-9 font-bold"
                 onClick={handleConfirmEvict}
-                disabled={submitting || !selectedDeviceId}
+                disabled={submitting || switchingAccount || !selectedDeviceId}
               >
                 {submitting ? (
                   <>
@@ -327,6 +360,20 @@ export const DeviceEvictDialog: React.FC<DeviceEvictDialogProps> = ({
                 ) : (
                   t('替换所选设备并登录')
                 )}
+              </Button>
+            </div>
+
+            <div className="flex justify-center pt-1">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                data-testid="evict-switch-account-btn"
+                className="text-xs text-muted-foreground hover:text-foreground h-8"
+                onClick={handleSwitchAccount}
+                disabled={submitting || switchingAccount}
+              >
+                {t('改用其他账号登录')}
               </Button>
             </div>
           </div>

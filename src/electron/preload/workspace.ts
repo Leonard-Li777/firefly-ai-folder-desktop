@@ -108,7 +108,45 @@ export const workspaceApi = {
       ipcRenderer.invoke('deviceBind/listSeatedDevices', payload),
     unbindDevice: (payload?: { deviceId?: string; machineId?: string }): Promise<any> =>
       ipcRenderer.invoke('deviceBind/unbindDevice', payload),
-    logout: (): Promise<any> => ipcRenderer.invoke('deviceBind/logout')
+    logout: (): Promise<any> => ipcRenderer.invoke('deviceBind/logout'),
+    // 国际版零成本 OAuth + Resend Email OTP 认证通道
+    startIntlOAuth: (payload: {
+      provider: 'google' | 'azure' | 'github'
+      forceAccountPicker?: boolean
+    }): Promise<any> => ipcRenderer.invoke('deviceBind/startIntlOAuth', payload),
+    reopenIntlOAuthBrowser: (): Promise<{ success: boolean; error?: 'LOGIN_SESSION_EXPIRED' }> =>
+      ipcRenderer.invoke('deviceBind/reopenIntlOAuthBrowser'),
+    cancelIntlOAuth: (): Promise<{ success: boolean }> =>
+      ipcRenderer.invoke('deviceBind/cancelIntlOAuth'),
+    sendIntlEmailOtp: (payload: {
+      email: string
+    }): Promise<{
+      success: boolean
+      cooldown_seconds?: number
+      error?: string
+      message?: string
+    }> => ipcRenderer.invoke('deviceBind/sendIntlEmailOtp', payload),
+    verifyIntlEmailOtp: (payload: { email: string; code: string }): Promise<any> =>
+      ipcRenderer.invoke('deviceBind/verifyIntlEmailOtp', payload),
+    clearDeviceToken: (): Promise<{ success: boolean }> =>
+      ipcRenderer.invoke('deviceBind/clearDeviceToken'),
+    onIntlAuthEvent: (
+      callback: (payload: {
+        requestId?: string
+        phase?: 'waiting' | 'committing' | 'unknown'
+        status?: 'error'
+        error?: string
+        message?: string
+      }) => void
+    ): (() => void) => {
+      const listener = (_event: Electron.IpcRendererEvent, payload: any) => {
+        callback(payload)
+      }
+      ipcRenderer.on('deviceBind:intlAuthEvent', listener)
+      return () => {
+        ipcRenderer.removeListener('deviceBind:intlAuthEvent', listener)
+      }
+    }
   },
 
   // 工作目录管理
