@@ -752,7 +752,7 @@ describe('Ticket 02: OmniService 生命周期、四级 omniFetch、20 端口扫�
     const fs = await import('node:fs')
     const os = await import('node:os')
     const path = await import('node:path')
-    const { OmniInstanceLock, OMNI_LOCK_BOOT_TOLERANCE_MS } = await import('../omni-security')
+    const { OmniInstanceLock, OMNI_LOCK_BOOT_TOLERANCE_MS } = await import('../../omni-security')
 
     const runDir = fs.mkdtempSync(path.join(os.tmpdir(), 'omni-lock-test-'))
     try {
