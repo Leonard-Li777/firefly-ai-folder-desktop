@@ -26,6 +26,48 @@ interface DeviceEvictDialogProps {
   onSwitchAccount?: () => void
 }
 
+function formatEvictErrorMessage(
+  err?: string,
+  fallbackKind: 'load' | 'evict' | 'network' = 'evict'
+): string {
+  const code = (err || '').trim().toUpperCase()
+  if (code === 'SESSION_EXPIRED' || code === 'LOGIN_SESSION_EXPIRED' || code === 'UNAUTHORIZED') {
+    return t('当前登录已过期，请重新登录')
+  }
+  if (code === 'USER_INVALID' || code === 'USER_DELETED' || code === 'USER_SUSPENDED') {
+    return t('当前账号状态异常，请重新登录或联系客服协助')
+  }
+  if (code === 'EVICT_QUOTA_EXCEEDED') {
+    return t('本月自助换绑次数已用完，仅支持替换闲置超过 90 天的旧电脑或联系客服')
+  }
+  if (
+    code === 'DEVICE_LOCKED' ||
+    code === 'DEVICE_LOCKED_BY_OTHER' ||
+    code === 'DEVICE_LOCKED_BY_ENTERPRISE'
+  ) {
+    return t('目标设备已被锁定，禁止自助换绑')
+  }
+  if (code === 'EVICT_TARGET_INVALID' || code === 'EVICT_TARGET_ALREADY_UNBOUND') {
+    return t('所选设备已被解除绑定，请刷新设备列表后重试')
+  }
+  if (code === 'CONCURRENT_LOCK_RETRY' || code === 'BUSY') {
+    return t('系统正忙，其他设备正在同时换绑，请稍后重试')
+  }
+  if (code === 'INVALID_SCHEMA' || code === 'INVALID_REQUEST') {
+    return t('请求参数异常，请稍后重试')
+  }
+  if (code === 'CONFIG_ERROR' || code === 'INTERNAL_ERROR') {
+    return t('服务暂时异常，请稍后重试')
+  }
+  if (fallbackKind === 'load') {
+    return t('获取已绑定设备列表失败，请重试')
+  }
+  if (fallbackKind === 'network') {
+    return t('网络连接异常，请重试')
+  }
+  return t('换绑失败，请重试')
+}
+
 export const DeviceEvictDialog: React.FC<DeviceEvictDialogProps> = ({
   open,
   onOpenChange,
@@ -48,7 +90,9 @@ export const DeviceEvictDialog: React.FC<DeviceEvictDialogProps> = ({
     setErrorMessage(null)
     try {
       if (!window.electronAPI?.deviceBind?.listSeatedDevices) {
-        throw new Error('设备席位管理接口未就绪')
+        console.warn('[DeviceEvictDialog] listSeatedDevices 接口未就绪')
+        setErrorMessage(t('设备席位管理服务暂未就绪，请稍后重试'))
+        return
       }
       const res = await window.electronAPI.deviceBind.listSeatedDevices({ sessionToken })
       if (res.success && Array.isArray(res.devices)) {
@@ -70,10 +114,12 @@ export const DeviceEvictDialog: React.FC<DeviceEvictDialogProps> = ({
           setSelectedDeviceId(firstReplaceable.id)
         }
       } else {
-        setErrorMessage(res.message || res.error || t('获取已绑定设备列表失败'))
+        console.warn('[DeviceEvictDialog] 获取已绑定设备列表失败:', res?.error, res?.message)
+        setErrorMessage(formatEvictErrorMessage(res?.error, 'load'))
       }
-    } catch (err: any) {
-      setErrorMessage(err?.message || t('网络连接异常，请重试'))
+    } catch (err) {
+      console.warn('[DeviceEvictDialog] 获取已绑定设备列表异常:', err)
+      setErrorMessage(formatEvictErrorMessage(undefined, 'network'))
     } finally {
       setLoading(false)
     }
@@ -128,7 +174,9 @@ export const DeviceEvictDialog: React.FC<DeviceEvictDialogProps> = ({
     setErrorMessage(null)
     try {
       if (!window.electronAPI?.deviceBind?.seatDevice) {
-        throw new Error('席位分配服务未就绪')
+        console.warn('[DeviceEvictDialog] seatDevice 接口未就绪')
+        setErrorMessage(t('设备席位管理服务暂未就绪，请稍后重试'))
+        return
       }
 
       const res = await window.electronAPI.deviceBind.seatDevice({
@@ -136,43 +184,45 @@ export const DeviceEvictDialog: React.FC<DeviceEvictDialogProps> = ({
         evictDeviceId: selectedDeviceId
       })
 
+      const errCode = (res.error || '').trim().toUpperCase()
       if (res.success && res.seated) {
         toast.success(t('设备替换成功，已完成登录！'))
         onEvictedSuccess?.()
         onOpenChange(false)
-      } else if (
-        res.error === 'EVICT_TARGET_INVALID' ||
-        res.error === 'EVICT_TARGET_ALREADY_UNBOUND'
-      ) {
+      } else if (errCode === 'EVICT_TARGET_INVALID' || errCode === 'EVICT_TARGET_ALREADY_UNBOUND') {
         toast.warning(t('所选设备已被解除绑定，正在为您刷新设备列表...'))
         await loadDevices()
       } else if (
-        res.error === 'DEVICE_LOCKED' ||
-        res.error === 'DEVICE_LOCKED_BY_OTHER' ||
-        res.error === 'DEVICE_LOCKED_BY_ENTERPRISE'
+        errCode === 'DEVICE_LOCKED' ||
+        errCode === 'DEVICE_LOCKED_BY_OTHER' ||
+        errCode === 'DEVICE_LOCKED_BY_ENTERPRISE'
       ) {
-        toast.error(res.message || t('目标设备已被锁定，禁止自助换绑'))
+        toast.error(formatEvictErrorMessage(errCode))
         await loadDevices()
-      } else if (res.error === 'EVICT_QUOTA_EXCEEDED') {
+      } else if (errCode === 'EVICT_QUOTA_EXCEEDED') {
         if (typeof res.monthly_unbind_limit === 'number') {
           setMonthlyUnbindLimit(res.monthly_unbind_limit)
         }
         if (typeof res.monthly_unbind_remaining === 'number') {
           setMonthlyUnbindRemaining(res.monthly_unbind_remaining)
         }
-        setErrorMessage(
-          res.message || t('本月自助换绑次数已用完，仅支持替换闲置超过 90 天的旧电脑或联系客服')
-        )
-      } else if (res.error === 'CONCURRENT_LOCK_RETRY') {
-        setErrorMessage(t('系统正忙，其他设备正在同时换绑，请稍后重试'))
-      } else if (res.error === 'SESSION_EXPIRED' || res.error === 'UNAUTHORIZED') {
-        toast.error(t('当前登录已过期，请重新登录'))
+        setErrorMessage(formatEvictErrorMessage(errCode))
+      } else if (errCode === 'CONCURRENT_LOCK_RETRY') {
+        setErrorMessage(formatEvictErrorMessage(errCode))
+      } else if (
+        errCode === 'SESSION_EXPIRED' ||
+        errCode === 'LOGIN_SESSION_EXPIRED' ||
+        errCode === 'UNAUTHORIZED'
+      ) {
+        toast.error(formatEvictErrorMessage(errCode))
         onOpenChange(false)
       } else {
-        setErrorMessage(res.message || res.error || t('换绑失败，请重试'))
+        console.warn('[DeviceEvictDialog] 换绑失败:', res?.error, res?.message)
+        setErrorMessage(formatEvictErrorMessage(errCode, 'evict'))
       }
-    } catch (err: any) {
-      setErrorMessage(err?.message || t('网络连接异常，请重试'))
+    } catch (err) {
+      console.warn('[DeviceEvictDialog] 换绑异常:', err)
+      setErrorMessage(formatEvictErrorMessage(undefined, 'network'))
     } finally {
       setSubmitting(false)
     }

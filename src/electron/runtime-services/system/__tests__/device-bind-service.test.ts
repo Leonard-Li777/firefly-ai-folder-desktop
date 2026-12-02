@@ -1,13 +1,17 @@
 // @vitest-environment node
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 const configMap = new Map<string, string>()
 const mockFunctionsInvoke = vi.fn()
 const mockRpc = vi.fn()
+let mockUserDataDir = ''
 
 vi.mock('electron', () => ({
   app: {
-    getPath: () => ''
+    getPath: () => mockUserDataDir
   },
   safeStorage: {
     isEncryptionAvailable: () => false,
@@ -77,6 +81,7 @@ vi.mock('../../../main/worktree-env', () => ({
   resolveAppRegion: () => 'intl'
 }))
 
+import { logger, LogCategory } from '@firefly/shared'
 import { DeviceBindService, normalizeDevicePlatform } from '../device-bind-service'
 
 describe('DeviceBindService (国际版 seat-device 5 处透传与 unseated 凭据槽隔离)', () => {
@@ -85,6 +90,7 @@ describe('DeviceBindService (国际版 seat-device 5 处透传与 unseated 凭�
   beforeEach(async () => {
     vi.clearAllMocks()
     configMap.clear()
+    mockUserDataDir = ''
     await service.clearUnseatedDeviceToken()
   })
 
@@ -194,5 +200,38 @@ describe('DeviceBindService (国际版 seat-device 5 处透传与 unseated 凭�
       }
     })
     expect(service.getDeviceToken()).toBeNull()
+  })
+
+  it('safeStorage 不可用时 setUnseatedDeviceToken 记录 logger.warn 且不创建明文 .intl-unseated-token.enc（若旧文件存在则删除）', async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'firefly-device-bind-test-'))
+    const tokenFile = path.join(tmpDir, '.intl-unseated-token.enc')
+    mockUserDataDir = tmpDir
+
+    try {
+      // 1. 无旧文件时：仅驻留内存、打 warn 日志、绝不创建明文落盘文件
+      await service.setUnseatedDeviceToken('unseated-mem-only-token')
+      expect(service.getUnseatedDeviceToken()).toBe('unseated-mem-only-token')
+      expect(fs.existsSync(tokenFile)).toBe(false)
+      expect(logger.warn).toHaveBeenCalledWith(
+        LogCategory.SYSTEM,
+        '[DeviceBindService] safeStorage 不可用，unseated 凭据仅驻留内存，不落明文盘'
+      )
+
+      // 2. 若历史明文/旧文件存在：写入时删除旧文件且同样打 warn
+      vi.mocked(logger.warn).mockClear()
+      fs.writeFileSync(tokenFile, 'legacy-plaintext-token', 'utf-8')
+      expect(fs.existsSync(tokenFile)).toBe(true)
+
+      await service.setUnseatedDeviceToken('unseated-mem-only-token-2')
+      expect(service.getUnseatedDeviceToken()).toBe('unseated-mem-only-token-2')
+      expect(fs.existsSync(tokenFile)).toBe(false)
+      expect(logger.warn).toHaveBeenCalledWith(
+        LogCategory.SYSTEM,
+        '[DeviceBindService] safeStorage 不可用，unseated 凭据仅驻留内存，不落明文盘'
+      )
+    } finally {
+      mockUserDataDir = ''
+      fs.rmSync(tmpDir, { recursive: true, force: true })
+    }
   })
 })

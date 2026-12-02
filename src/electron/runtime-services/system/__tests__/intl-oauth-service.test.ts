@@ -63,6 +63,7 @@ import {
   type IntlAuthEventPayload,
   type IntlOAuthServiceDeps
 } from '../intl-oauth-service'
+import { CALLBACK_HTML_COPY, buildCallbackHtml } from '../intl-oauth-loopback'
 import { appendLangQueryIfSafe, createIsolatedAuthClient } from '../supabase-client-factory'
 
 /**
@@ -345,6 +346,8 @@ describe('IntlOAuthService (Electron ABI 主进程双通道认证引擎)', () =>
     })
     expect(cbRes.statusCode).toBe(200)
     expect(cbRes.headers.connection?.toLowerCase()).toBe('close')
+    expect(cbRes.body).toContain('<title>Firefly AI Folder - 登录完成</title>')
+    expect(cbRes.body).not.toContain('萤核')
     expect(cbRes.body).toContain('已收到授权结果')
     expect(cbRes.body).not.toMatch(/https?:\/\//) // 禁外部 CDN
 
@@ -725,6 +728,112 @@ describe('IntlOAuthService (Electron ABI 主进程双通道认证引擎)', () =>
     expect(res2).toEqual({ handled: true, ignored: true })
     expect(h.mockWindow.focus).not.toHaveBeenCalled()
     expect(h.emittedEvents).toHaveLength(0)
+  })
+
+  it('中文回调页标题为 Firefly AI Folder - 登录完成 且不含旧品牌名「萤核」', () => {
+    expect(CALLBACK_HTML_COPY.zh.title).toBe('Firefly AI Folder - 登录完成')
+    const successHtml = buildCallbackHtml('zh-CN', false)
+    const errorHtml = buildCallbackHtml('zh-CN', true)
+    expect(successHtml).toContain('<title>Firefly AI Folder - 登录完成</title>')
+    expect(errorHtml).toContain('<title>Firefly AI Folder - 登录完成</title>')
+    expect(successHtml).not.toContain('萤核')
+    expect(errorHtml).not.toContain('萤核')
+  })
+
+  it('committing 阶段重复到达 firefly://auth/callback 深链被静默忽略且不触发 LOGIN_SESSION_EXPIRED', async () => {
+    let releaseExchange!: () => void
+    const exchangeGate = new Promise<void>(resolve => {
+      releaseExchange = resolve
+    })
+
+    const h = createHarness()
+    h.mockExchangeCodeForSession.mockImplementationOnce(async () => {
+      await exchangeGate
+      const exp = Math.floor(Date.now() / 1000) + 300
+      return {
+        data: { session: { access_token: buildMockJwt(exp), expires_at: exp } },
+        error: null
+      }
+    })
+
+    let port = 0
+    h.mockOpenExternal.mockImplementationOnce(async (authUrl: string) => {
+      port = Number(new URL(new URL(authUrl).searchParams.get('redirect_to')!).port)
+    })
+
+    const loginPromise = h.service.startIntlOAuth({ provider: 'google' })
+    await vi.waitFor(() => expect(port).toBeGreaterThanOrEqual(43100))
+
+    await sendLoopbackRequest({
+      port,
+      path: '/auth/callback?code=commit-phase-code',
+      headers: { Host: `127.0.0.1:${port}` }
+    })
+    await vi.waitFor(() => expect(h.mockExchangeCodeForSession).toHaveBeenCalledTimes(1))
+
+    h.mockWindow.focus.mockClear()
+    const dupRes = h.service.handleDeepLinkCallback(
+      'firefly://auth/callback?code=dup-committing-code'
+    )
+    expect(dupRes).toEqual({ handled: true, ignored: true })
+    expect(h.mockWindow.focus).not.toHaveBeenCalled()
+    expect(h.emittedEvents.some(e => e.error === 'LOGIN_SESSION_EXPIRED')).toBe(false)
+    expect(h.emittedEvents.map(e => e.phase)).toEqual(['waiting', 'committing'])
+
+    releaseExchange()
+    expect(await loginPromise).toMatchObject({ success: true, status: 'bound' })
+  })
+
+  it('unknown 阶段重复到达 firefly://auth/callback 深链被静默忽略且不触发 LOGIN_SESSION_EXPIRED', async () => {
+    let releaseRetry!: () => void
+    const retryGate = new Promise<void>(resolve => {
+      releaseRetry = resolve
+    })
+
+    const h = createHarness({ committingTimeoutMs: 40 })
+    let rpcAttempts = 0
+    h.mockRpc.mockImplementation(async () => {
+      rpcAttempts++
+      if (rpcAttempts === 1) {
+        await new Promise(resolve => setTimeout(resolve, 120))
+      } else {
+        await retryGate
+      }
+      return {
+        data: {
+          success: true,
+          user_id: 'user-intl-1',
+          device_token: 'retried-device-token',
+          user: { id: 'user-intl-1' }
+        },
+        error: null
+      }
+    })
+
+    let port = 0
+    h.mockOpenExternal.mockImplementationOnce(async (authUrl: string) => {
+      port = Number(new URL(new URL(authUrl).searchParams.get('redirect_to')!).port)
+    })
+
+    const loginPromise = h.service.startIntlOAuth({ provider: 'google' })
+    await vi.waitFor(() => expect(port).toBeGreaterThanOrEqual(43100))
+
+    await sendLoopbackRequest({
+      port,
+      path: '/auth/callback?code=unknown-phase-code',
+      headers: { Host: `127.0.0.1:${port}` }
+    })
+    await vi.waitFor(() => expect(h.emittedEvents.some(e => e.phase === 'unknown')).toBe(true))
+
+    h.mockWindow.focus.mockClear()
+    const dupRes = h.service.handleDeepLinkCallback('firefly://auth/callback?code=dup-unknown-code')
+    expect(dupRes).toEqual({ handled: true, ignored: true })
+    expect(h.mockWindow.focus).not.toHaveBeenCalled()
+    expect(h.emittedEvents.some(e => e.error === 'LOGIN_SESSION_EXPIRED')).toBe(false)
+    expect(h.emittedEvents.map(e => e.phase)).toEqual(['waiting', 'committing', 'unknown'])
+
+    releaseRetry()
+    expect(await loginPromise).toMatchObject({ success: true, status: 'bound' })
   })
 
   it('满槽 SLOT_LIMIT_REACHED 仅写入独立 unseated 槽，绝不覆盖既有 seated 凭据，且绝不下发 device_token 给渲染进程', async () => {
