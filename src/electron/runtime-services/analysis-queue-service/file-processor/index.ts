@@ -2693,6 +2693,22 @@ export class FileProcessor {
       }
       if (anydocResult?.perception) {
         const p = anydocResult.perception
+        // 清理从 existingBasicData.metadata 继承的历史感知标签快照，防止重新分析时旧标签（如历史误判的色情/R-18）
+        // 在 PreflightFeaturePipeline 中与本次 Omni 最新 perception 结果合并回流
+        for (const staleKey of [
+          'visual_tags',
+          'visualTags',
+          'fused_tags',
+          'fusedTags',
+          'visual_tag_provenance',
+          'morphology_tags',
+          'clip_tags',
+          'text_tags',
+          'fact_tags',
+          'ocr_forced_tag_names'
+        ]) {
+          delete contentResult.metadata[staleKey]
+        }
         if (p.binary_info) contentResult.metadata.binary_info = p.binary_info
         if (p.author) contentResult.metadata.author = p.author
         // 敏感内容字段仅在 perception_nsfw 启用时落库：插件关闭时下游既不检测也不沿用旧结论，
