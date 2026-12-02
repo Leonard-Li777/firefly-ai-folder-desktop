@@ -818,6 +818,22 @@ export function Footer() {
 
   const aiServiceInfo = getFooterDisplay(effectiveStatus)
 
+  // 首次使用未安装模型态：本地萤核引擎已连接、已开启高级AI、推理服务未运行且已安装模型数为 0
+  const isEngineInitialSetup =
+    currentAiServiceMode === 'local' &&
+    isAdvancedAiEnabled &&
+    engineOnline === true &&
+    engineSnapshot?.modelCount === 0 &&
+    effectiveStatus === AIServiceStatus.STOPPED
+
+  // 引导点击去启用引擎：已开启高级 AI 且处于未启动（含首次 0 模型与离线未运行）且非报错态
+  const showEnableEngineCta =
+    isAdvancedAiEnabled &&
+    !showAiError &&
+    (isEngineInitialSetup ||
+      effectiveStatus === AIServiceStatus.STOPPED ||
+      (engineOnline === false && modelMode === 'local' && !isCpuMode))
+
   // PRD-0043：本地模式下，Tier 2 引擎真实未在线时不得展示任何"模型就绪"类状态行
   // （状态数据来自 model-store，可能与引擎真实运行态脱钩，此处以 engineBridge 探活结果为准）。
   // 探活完成（engineOnline !== null）且离线时：云端模式不受影响，本地模式降级为未就绪提示。
@@ -825,8 +841,13 @@ export function Footer() {
   // - 未开启高级AI引擎（disabled）：基础AI引擎（Omni）即实际生效引擎，展示 Omni 启动/连接状态
   // - 已开启高级AI引擎：文案明确标注"高级"二字，提示高级AI引擎未运行
   // 高级AI引擎开启时（isAdvancedAiEnabled 已在上方计算），文案明确标注"高级"二字
-  const effectiveAiServiceInfo =
-    engineOnline === false && modelMode === 'local' && !isCpuMode && isAdvancedAiEnabled
+  const effectiveAiServiceInfo = isEngineInitialSetup
+    ? {
+        text: t('生成式AI引擎尚未就绪'),
+        icon: 'rocket_launch',
+        color: 'text-amber-600 dark:text-amber-400'
+      }
+    : engineOnline === false && modelMode === 'local' && !isCpuMode && isAdvancedAiEnabled
       ? {
           text: t('生成式引擎未运行，AI 服务未就绪'),
           icon: 'radio_button_unchecked',
@@ -954,16 +975,33 @@ export function Footer() {
               />
               {/* min-w-0 允许内部文字截断 */}
               <div className="min-w-0">
-                <button
-                  className={`${
-                    finalAiServiceInfo.color
-                  } transition-all duration-200 hover:underline cursor-pointer truncate max-w-[480px] block`}
-                  onClick={() => openSettings(SettingsCategory.AI_ENGINE_CONFIG)}
-                  title={finalAiServiceInfo.text}
-                >
-                  {' '}
-                  {finalAiServiceInfo.text}
-                </button>
+                <div className="flex items-center gap-2 min-w-0">
+                  <button
+                    className={`${
+                      finalAiServiceInfo.color
+                    } transition-all duration-200 hover:underline cursor-pointer truncate max-w-[480px] block`}
+                    onClick={() => openSettings(SettingsCategory.AI_ENGINE_CONFIG)}
+                    title={finalAiServiceInfo.text}
+                  >
+                    {' '}
+                    {finalAiServiceInfo.text}
+                  </button>
+                  {showEnableEngineCta && (
+                    <button
+                      data-testid="footer-enable-engine-cta"
+                      className={`inline-flex items-center gap-1 shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
+                        isEngineInitialSetup
+                          ? 'bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs'
+                          : 'bg-primary/10 text-primary border border-primary/25 hover:bg-primary/20'
+                      }`}
+                      onClick={() => openSettings(SettingsCategory.AI_ENGINE_CONFIG)}
+                      title={t('点击前往设置启用生成式AI引擎')}
+                    >
+                      <span>{t('点击去启用')}</span>
+                      <MaterialIcon icon="arrow_forward" className="text-[12px] shrink-0" />
+                    </button>
+                  )}
+                </div>
                 {/* min-w-0 保护：次级提示行在西文语种下可能很长，需允许截断而非撑破footer */}
                 <div className="min-w-0">
                   {showAiError && (
@@ -1016,6 +1054,17 @@ export function Footer() {
                       <span>
                         {t('当前为内置检索式引擎，建议配置生成式引擎，配置后可以增强分析结果')}
                       </span>
+                    </button>
+                  )}
+                  {isEngineInitialSetup && !showAiError && !showEngineGuide && (
+                    <button
+                      data-testid="engine-initial-setup-bar"
+                      className="text-xs leading-tight text-primary font-medium transition-all duration-200 hover:underline cursor-pointer flex items-center gap-1 text-left truncate max-w-[480px]"
+                      onClick={() => openSettings(SettingsCategory.AI_ENGINE_CONFIG)}
+                      title={t('首次使用需安装模型与计算引擎，点击前往配置并启用')}
+                    >
+                      <MaterialIcon icon="rocket_launch" className="text-xs shrink-0" />
+                      <span>{t('首次使用需安装模型与计算引擎，点击前往配置并启用')}</span>
                     </button>
                   )}
                 </div>
