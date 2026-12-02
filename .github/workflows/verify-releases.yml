@@ -393,7 +393,12 @@ jobs:
               fi
 
               echo '=== [1/4] Updating Package Repositories ==='
-              apt-get -o Acquire::http::No-Cache=true -o Acquire::BrokenProxy=true -o Acquire::Retries=5 update -y || (rm -rf /var/lib/apt/lists/* && sleep 5 && apt-get -o Acquire::http::No-Cache=true -o Acquire::BrokenProxy=true -o Acquire::Retries=5 update -y)
+              apt-get -o Acquire::http::No-Cache=true -o Acquire::BrokenProxy=true -o Acquire::Retries=5 update -y || (
+                echo '⚠️ Primary apt mirror failed (possible sync mismatch), switching ubuntu-ports mirror and retrying...'
+                rm -rf /var/lib/apt/lists/*
+                sed -i 's|http://ports.ubuntu.com/ubuntu-ports|http://mirrors.edge.kernel.org/ubuntu-ports|g; s|http://ports.ubuntu.com|http://mirrors.edge.kernel.org/ubuntu-ports|g' /etc/apt/sources.list /etc/apt/sources.list.d/*.list 2>/dev/null || true
+                apt-get -o Acquire::http::No-Cache=true -o Acquire::BrokenProxy=true -o Acquire::Retries=5 update -y || apt-get -o Acquire::By-Hash=yes -o Acquire::Retries=5 update -y
+              )
               
               echo '=== [2/4] Installing Xvfb and GUI Runtime Dependencies ==='
               apt-get install -y --no-install-recommends xvfb xauth ca-certificates dpkg procps dbus
