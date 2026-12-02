@@ -54,69 +54,6 @@ import {
 } from './mount-verify-classify'
 import { isLocalDevRuntime } from '../../../main/worktree-env'
 import { OmniInstanceLock, OmniTokenManager, isOmniDeployLockPresent } from '../omni-security'
-
-/**
- * 解析 Omni 运行期锁/令牌目录候选（严格按 dbPath/run -> userDataDir/run -> tmpDir，绝不回退 process.cwd()）
- */
-export function resolveOmniRunDirCandidates(
-  dbPath?: string | null,
-  userDataDir?: string | null,
-  tmpDir: string = os.tmpdir()
-): string[] {
-  const out: string[] = []
-  const seen = new Set<string>()
-  const pushUnique = (dir: string | null | undefined) => {
-    const trimmed = typeof dir === 'string' ? dir.trim() : ''
-    if (!trimmed) return
-    const resolved = path.resolve(trimmed)
-    const key = process.platform === 'win32' ? resolved.toLowerCase() : resolved
-    if (!seen.has(key)) {
-      seen.add(key)
-      out.push(resolved)
-    }
-  }
-
-  if (dbPath && dbPath.trim()) {
-    pushUnique(path.join(path.dirname(dbPath.trim()), 'run'))
-  }
-  if (userDataDir && userDataDir.trim()) {
-    pushUnique(path.join(userDataDir.trim(), 'run'))
-  }
-  if (tmpDir && tmpDir.trim()) {
-    const seed = (userDataDir || dbPath || os.userInfo?.().username || 'default').trim()
-    const shortHash = crypto.createHash('sha256').update(seed).digest('hex').slice(0, 12)
-    pushUnique(path.join(tmpDir.trim(), `firefly-omni-run-${shortHash}`))
-  }
-  return out
-}
-
-/**
- * 逐级探测并创建首个可写目录（mkdirSync + 原子写删探针）
- */
-export function ensureWritableDir(candidates: string[]): string | null {
-  for (const dir of candidates) {
-    try {
-      fs.mkdirSync(dir, { recursive: true })
-      const probeFile = path.join(
-        dir,
-        `.writable-probe-${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`
-      )
-      const fd = fs.openSync(probeFile, 'wx')
-      try {
-        fs.writeSync(fd, '1')
-      } finally {
-        fs.closeSync(fd)
-      }
-      try {
-        fs.unlinkSync(probeFile)
-      } catch {}
-      return dir
-    } catch {
-      // 只读目录 / EPERM / EACCES -> 继续尝试下一级候选
-    }
-  }
-  return null
-}
 import { OmniPerceptionHttpError, type VisualVocabStatusTelemetry } from './types'
 import type { AssetsReloadResult } from '../visual-vocab-txn'
 import type {
@@ -192,6 +129,69 @@ import {
   type OmniFetchKind,
   type LaunchContext
 } from './omni-service'
+
+/**
+ * 解析 Omni 运行期锁/令牌目录候选（严格按 dbPath/run -> userDataDir/run -> tmpDir，绝不回退 process.cwd()）
+ */
+export function resolveOmniRunDirCandidates(
+  dbPath?: string | null,
+  userDataDir?: string | null,
+  tmpDir: string = os.tmpdir()
+): string[] {
+  const out: string[] = []
+  const seen = new Set<string>()
+  const pushUnique = (dir: string | null | undefined) => {
+    const trimmed = typeof dir === 'string' ? dir.trim() : ''
+    if (!trimmed) return
+    const resolved = path.resolve(trimmed)
+    const key = process.platform === 'win32' ? resolved.toLowerCase() : resolved
+    if (!seen.has(key)) {
+      seen.add(key)
+      out.push(resolved)
+    }
+  }
+
+  if (dbPath && dbPath.trim()) {
+    pushUnique(path.join(path.dirname(dbPath.trim()), 'run'))
+  }
+  if (userDataDir && userDataDir.trim()) {
+    pushUnique(path.join(userDataDir.trim(), 'run'))
+  }
+  if (tmpDir && tmpDir.trim()) {
+    const seed = (userDataDir || dbPath || os.userInfo?.().username || 'default').trim()
+    const shortHash = crypto.createHash('sha256').update(seed).digest('hex').slice(0, 12)
+    pushUnique(path.join(tmpDir.trim(), `firefly-omni-run-${shortHash}`))
+  }
+  return out
+}
+
+/**
+ * 逐级探测并创建首个可写目录（mkdirSync + 原子写删探针）
+ */
+export function ensureWritableDir(candidates: string[]): string | null {
+  for (const dir of candidates) {
+    try {
+      fs.mkdirSync(dir, { recursive: true })
+      const probeFile = path.join(
+        dir,
+        `.writable-probe-${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`
+      )
+      const fd = fs.openSync(probeFile, 'wx')
+      try {
+        fs.writeSync(fd, '1')
+      } finally {
+        fs.closeSync(fd)
+      }
+      try {
+        fs.unlinkSync(probeFile)
+      } catch {}
+      return dir
+    } catch {
+      // 只读目录 / EPERM / EACCES -> 继续尝试下一级候选
+    }
+  }
+  return null
+}
 
 export async function omniLauncherDoStart(host: any): Promise<boolean> {
   if (host.isIntentionalStopping) {
@@ -618,8 +618,13 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
     const staticResourcesRoot = ResourceLocator.getBaseResourceDir()
     const deployedOnnxDir = path.join(staticResourcesRoot, 'bin', 'omni')
     const runtimeDllDir = fs.existsSync(deployedOnnxDir) ? deployedOnnxDir : binDir
+    const ffmpegDir = path.join(staticResourcesRoot, 'bin', 'ffmpeg')
+    const ffprobeDir = path.join(staticResourcesRoot, 'bin', 'ffprobe')
+    const mediaToolDirs = [ffmpegDir, ffprobeDir].filter(d => fs.existsSync(d))
     const existingPath = process.env.PATH || ''
-    const injectedPath = [runtimeDllDir, binDir, existingPath].filter(Boolean).join(path.delimiter)
+    const injectedPath = [runtimeDllDir, binDir, ...mediaToolDirs, existingPath]
+      .filter(Boolean)
+      .join(path.delimiter)
 
     const isWin = process.platform === 'win32'
     const existingLibPath = process.env.LD_LIBRARY_PATH || ''
@@ -1043,12 +1048,12 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
     // 生产只读基线自检门禁（Spec v1.4 §3.2 #3）：基线缺 VC++ / 关键伴生时在 spawn 前 Fail-Closed 置 DEGRADED_BASELINE，不震荡
     if (!isLocalDevRuntime() && !isTestEnvironment()) {
       try {
-        const { engineHotUpdateService, verifyBaselineCompanions } = await import(
-          '../engine-hot-update-service'
-        )
+        const { engineHotUpdateService, verifyBaselineCompanions } =
+          await import('../engine-hot-update-service')
         const hotOverride = engineHotUpdateService.getActiveExecutableOverride('firefly-omni')
         const isUsingBaseline =
-          !hotOverride || path.resolve(hotOverride).toLowerCase() !== path.resolve(exePath).toLowerCase()
+          !hotOverride ||
+          path.resolve(hotOverride).toLowerCase() !== path.resolve(exePath).toLowerCase()
         if (isUsingBaseline) {
           const check = verifyBaselineCompanions('firefly-omni', exePath)
           if (!check.ok) {
@@ -1058,7 +1063,13 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
             return false
           }
         }
-      } catch {}
+      } catch (err) {
+        logger.warn(
+          LogCategory.SYSTEM,
+          '[OmniService] 生产基线伴生自检异常（放行启动流程，由下游兜底）:',
+          err
+        )
+      }
     }
 
     const child = spawn(exePath, spawnArgs, {

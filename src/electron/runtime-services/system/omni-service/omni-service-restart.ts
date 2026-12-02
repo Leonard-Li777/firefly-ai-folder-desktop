@@ -161,7 +161,9 @@ export async function omniRestartScheduleRestart(host: any): Promise<void> {
       )
       return
     }
-  } catch {}
+  } catch (err) {
+    logger.warn(LogCategory.SYSTEM, '[OmniService] 检查 DEGRADED_BASELINE 状态异常:', err)
+  }
   // 部署锁门闸：omni:deploy:watch 增量编译期会独占 target/debug/firefly-omni.exe 镜像，
   // 此期间守护拉起会与 cargo 链接覆盖 exe 产生 EBUSY (os error 5) 竞争。锁存在则暂缓自愈重启，
   // 用固定间隔重排 start() 而非 scheduleRestart()——后者递归回本函数会陷入无限等待，

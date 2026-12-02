@@ -95,11 +95,24 @@ describe('EngineHotUpdateService runtime wiring', () => {
   })
 
   it('activates hot slot executable override on successful swap and rolls back on probe failure', async () => {
+    const populateValidOmniSlot = (dir: string, exeContent: string) => {
+      fs.mkdirSync(dir, { recursive: true })
+      const exeName = process.platform === 'win32' ? 'firefly-omni.exe' : 'firefly-omni'
+      const exePath = path.join(dir, exeName)
+      fs.writeFileSync(exePath, exeContent, 'utf8')
+      if (process.platform === 'win32') {
+        for (const dll of OMNI_NATIVE_RUNTIME_QUARTET) {
+          fs.writeFileSync(path.join(dir, dll), buildTestPeBuffer({ major: 1, minor: 24 }))
+        }
+        for (const dll of OMNI_VCRT_CORE_DLLS) {
+          fs.writeFileSync(path.join(dir, dll), buildTestPeBuffer({ major: 14, minor: 44 }))
+        }
+      }
+      return exePath
+    }
+
     const slotDir = path.join(tmpDir, 'slot-v2')
-    fs.mkdirSync(slotDir, { recursive: true })
-    const exeName = process.platform === 'win32' ? 'firefly-omni.exe' : 'firefly-omni'
-    const exePath = path.join(slotDir, exeName)
-    fs.writeFileSync(exePath, 'stub-binary', 'utf8')
+    const exePath = populateValidOmniSlot(slotDir, 'stub-binary')
 
     const svc = new EngineHotUpdateService({
       stateFilePath,
@@ -146,8 +159,7 @@ describe('EngineHotUpdateService runtime wiring', () => {
     })
 
     const badSlotDir = path.join(tmpDir, 'slot-v3-bad')
-    fs.mkdirSync(badSlotDir, { recursive: true })
-    fs.writeFileSync(path.join(badSlotDir, exeName), 'bad-binary', 'utf8')
+    populateValidOmniSlot(badSlotDir, 'bad-binary')
 
     const failRes = await svc.hotSwapEngine('firefly-omni', {
       version: '0.3.0',
@@ -288,12 +300,27 @@ describe('EngineHotUpdateService runtime wiring', () => {
     const bundledOmniDir = path.join(bundledRoot, 'bin', 'omni')
     fs.mkdirSync(bundledOmniDir, { recursive: true })
     fs.writeFileSync(path.join(bundledOmniDir, 'firefly-omni.exe'), 'base-exe')
-    fs.writeFileSync(path.join(bundledOmniDir, 'onnxruntime.dll'), buildTestPeBuffer({ major: 1, minor: 24, tag: 'BASE_ORT' }))
-    fs.writeFileSync(path.join(bundledOmniDir, 'onnxruntime_dml.dll'), buildTestPeBuffer({ major: 1, minor: 24, tag: 'BASE_DML' }))
-    fs.writeFileSync(path.join(bundledOmniDir, 'DirectML.dll'), buildTestPeBuffer({ major: 1, minor: 15, tag: 'BASE_DIRECTML' }))
-    fs.writeFileSync(path.join(bundledOmniDir, 'sherpa-onnx-c-api.dll'), buildTestPeBuffer({ major: 1, minor: 10, tag: 'BASE_SHERPA' }))
+    fs.writeFileSync(
+      path.join(bundledOmniDir, 'onnxruntime.dll'),
+      buildTestPeBuffer({ major: 1, minor: 24, tag: 'BASE_ORT' })
+    )
+    fs.writeFileSync(
+      path.join(bundledOmniDir, 'onnxruntime_dml.dll'),
+      buildTestPeBuffer({ major: 1, minor: 24, tag: 'BASE_DML' })
+    )
+    fs.writeFileSync(
+      path.join(bundledOmniDir, 'DirectML.dll'),
+      buildTestPeBuffer({ major: 1, minor: 15, tag: 'BASE_DIRECTML' })
+    )
+    fs.writeFileSync(
+      path.join(bundledOmniDir, 'sherpa-onnx-c-api.dll'),
+      buildTestPeBuffer({ major: 1, minor: 10, tag: 'BASE_SHERPA' })
+    )
     for (const dll of OMNI_VCRT_CORE_DLLS) {
-      fs.writeFileSync(path.join(bundledOmniDir, dll), buildTestPeBuffer({ major: 14, minor: 44, tag: 'BASE_VCRT' }))
+      fs.writeFileSync(
+        path.join(bundledOmniDir, dll),
+        buildTestPeBuffer({ major: 14, minor: 44, tag: 'BASE_VCRT' })
+      )
     }
 
     // 1) 同 major.minor 缺 DML + 带旧 14.29 CRT：整套原子升级 CRT + 整对借用 DML+DirectML，不覆盖归档已有 onnxruntime.dll
@@ -313,10 +340,19 @@ describe('EngineHotUpdateService runtime wiring', () => {
       extractArchive: (_archive, targetDir) => {
         fs.mkdirSync(targetDir, { recursive: true })
         fs.writeFileSync(path.join(targetDir, 'firefly-omni.exe'), 'slot-exe')
-        fs.writeFileSync(path.join(targetDir, 'onnxruntime.dll'), buildTestPeBuffer({ major: 1, minor: 24, build: 999, tag: 'SLOT_ORT_KEEP' }))
-        fs.writeFileSync(path.join(targetDir, 'sherpa-onnx-c-api.dll'), buildTestPeBuffer({ major: 1, minor: 10, tag: 'SLOT_SHERPA_KEEP' }))
+        fs.writeFileSync(
+          path.join(targetDir, 'onnxruntime.dll'),
+          buildTestPeBuffer({ major: 1, minor: 24, build: 999, tag: 'SLOT_ORT_KEEP' })
+        )
+        fs.writeFileSync(
+          path.join(targetDir, 'sherpa-onnx-c-api.dll'),
+          buildTestPeBuffer({ major: 1, minor: 10, tag: 'SLOT_SHERPA_KEEP' })
+        )
         // 塞入一个旧版 14.29 CRT 验证整套原子单调升级
-        fs.writeFileSync(path.join(targetDir, 'msvcp140.dll'), buildTestPeBuffer({ major: 14, minor: 29 }))
+        fs.writeFileSync(
+          path.join(targetDir, 'msvcp140.dll'),
+          buildTestPeBuffer({ major: 14, minor: 29 })
+        )
       },
       renameFn: (src, dst) => {
         renameAttempts++
@@ -341,7 +377,12 @@ describe('EngineHotUpdateService runtime wiring', () => {
         minDesktopVersion: '4.0.0',
         revokedVersions: [],
         platforms: {
-          [platformKey]: { name: 'omni.zip', sha256: archiveSha, size: archiveBytes.length, uncompressedSize: 1024 }
+          [platformKey]: {
+            name: 'omni.zip',
+            sha256: archiveSha,
+            size: archiveBytes.length,
+            uncompressedSize: 1024
+          }
         }
       }
     }
@@ -353,7 +394,9 @@ describe('EngineHotUpdateService runtime wiring', () => {
       expect(fs.existsSync(path.join(slot.slotDir, req))).toBe(true)
     }
     // 归档自带有效 onnxruntime.dll 字节 100% 未被覆盖
-    expect(fs.readFileSync(path.join(slot.slotDir, 'onnxruntime.dll')).includes('SLOT_ORT_KEEP')).toBe(true)
+    expect(
+      fs.readFileSync(path.join(slot.slotDir, 'onnxruntime.dll')).includes('SLOT_ORT_KEEP')
+    ).toBe(true)
 
     // 2) CPU ORT major.minor 不一致 (1.25 vs 1.24) -> 抛 ERR_COMPANION_ABI_MISMATCH，不留 .s-* 残留
     const mismatchSvc = new EngineHotUpdateService({
@@ -369,7 +412,10 @@ describe('EngineHotUpdateService runtime wiring', () => {
       extractArchive: (_archive, targetDir) => {
         fs.mkdirSync(targetDir, { recursive: true })
         fs.writeFileSync(path.join(targetDir, 'firefly-omni.exe'), 'slot-exe')
-        fs.writeFileSync(path.join(targetDir, 'onnxruntime.dll'), buildTestPeBuffer({ major: 1, minor: 25 }))
+        fs.writeFileSync(
+          path.join(targetDir, 'onnxruntime.dll'),
+          buildTestPeBuffer({ major: 1, minor: 25 })
+        )
       }
     })
     await expect(mismatchSvc.defaultPrepareSlot('firefly-omni', env)).rejects.toThrow(
@@ -390,16 +436,28 @@ describe('EngineHotUpdateService runtime wiring', () => {
     const bundledRoot = path.join(tmpDir, 'bundled-eng')
     fs.mkdirSync(path.join(bundledRoot, 'build', 'extraResources', 'bin'), { recursive: true })
     fs.mkdirSync(path.join(bundledRoot, 'build', 'extraResources', 'model'), { recursive: true })
-    fs.writeFileSync(path.join(bundledRoot, 'build', 'extraResources', 'bin', 'tool.exe'), 'tool-bytes')
+    fs.writeFileSync(
+      path.join(bundledRoot, 'build', 'extraResources', 'bin', 'tool.exe'),
+      'tool-bytes'
+    )
     fs.writeFileSync(path.join(bundledRoot, 'build', 'extraResources', 'bin', '.gitkeep'), '')
-    fs.writeFileSync(path.join(bundledRoot, 'build', 'extraResources', 'model', 'model_zh.json'), '{"models":[{"id":"a"}]}')
-    fs.writeFileSync(path.join(bundledRoot, 'build', 'extraResources', 'model', 'model_en.json'), '{"models":[{"id":"b"}]}')
+    fs.writeFileSync(
+      path.join(bundledRoot, 'build', 'extraResources', 'model', 'model_zh.json'),
+      '{"models":[{"id":"a"}]}'
+    )
+    fs.writeFileSync(
+      path.join(bundledRoot, 'build', 'extraResources', 'model', 'model_en.json'),
+      '{"models":[{"id":"b"}]}'
+    )
 
     // 1) Engine 文件级补缺：保留已有有效 model_zh.json，补齐缺失的 model_en.json 与 bin/tool.exe
     const engSlot = path.join(tmpDir, 'eng-slot')
     fs.mkdirSync(path.join(engSlot, 'model'), { recursive: true })
     fs.writeFileSync(path.join(engSlot, 'firefly-ai-engine.exe'), 'eng-exe')
-    fs.writeFileSync(path.join(engSlot, 'model', 'model_zh.json'), '{"models":[{"id":"custom-keep"}]}')
+    fs.writeFileSync(
+      path.join(engSlot, 'model', 'model_zh.json'),
+      '{"models":[{"id":"custom-keep"}]}'
+    )
     const engSvc = new EngineHotUpdateService({
       stateFilePath,
       desktopVersion: '4.1.0',
@@ -408,7 +466,9 @@ describe('EngineHotUpdateService runtime wiring', () => {
     })
     const healRes = engSvc.ensureSlotCompanionsReady('firefly-ai-engine', engSlot)
     expect(healRes.ok).toBe(true)
-    expect(fs.readFileSync(path.join(engSlot, 'model', 'model_zh.json'), 'utf8')).toContain('custom-keep')
+    expect(fs.readFileSync(path.join(engSlot, 'model', 'model_zh.json'), 'utf8')).toContain(
+      'custom-keep'
+    )
     expect(fs.existsSync(path.join(engSlot, 'model', 'model_en.json'))).toBe(true)
     expect(fs.existsSync(path.join(engSlot, 'bin', 'tool.exe'))).toBe(true)
 
@@ -527,5 +587,216 @@ describe('EngineHotUpdateService runtime wiring', () => {
     })
     expect(corruptSvc.getEngineState('firefly-omni').activeSlot).toBeNull()
     expect(ensureAppLocalVcrt(tmpDir, path.join(tmpDir, 'nonexistent')).ok).toBe(false)
+  })
+
+  it('边界与负缓存回归：分级负缓存、信封变更重置、缺失 build-identity、非运行态切槽、复检失败不删目录与真实打包目录基线自检', async () => {
+    // 1) 真实打包目录布局：extraResources/bin/firefly-ai-engine/firefly-ai-engine.exe + 共享 ../../{bin,model}
+    const extraResRoot = path.join(tmpDir, 'extraResources')
+    const engExeDir = path.join(extraResRoot, 'bin', 'firefly-ai-engine')
+    const sharedModelDir = path.join(extraResRoot, 'model')
+    fs.mkdirSync(engExeDir, { recursive: true })
+    fs.mkdirSync(sharedModelDir, { recursive: true })
+    const packedEngExe = path.join(engExeDir, 'firefly-ai-engine.exe')
+    fs.writeFileSync(packedEngExe, 'eng-exe')
+    fs.writeFileSync(path.join(extraResRoot, 'bin', 'tool.exe'), 'tool')
+    fs.writeFileSync(path.join(sharedModelDir, 'model_zh.json'), '{"models":[]}')
+    expect(verifyBaselineCompanions('firefly-ai-engine', packedEngExe, 'win32').ok).toBe(true)
+
+    // 2) build-identity.json 缺失 -> 跳过热更且绝不回退 '0.0.0'
+    const noIdSvc = new EngineHotUpdateService({
+      stateFilePath: path.join(tmpDir, 'no-id', 'state.json'),
+      desktopVersion: '4.1.0',
+      buildIdentityPath: path.join(tmpDir, 'nonexistent-build-identity.json'),
+      platform: 'win32'
+    })
+    const noIdRes = await noIdSvc.checkAndApplyHotUpdate('firefly-omni')
+    expect(noIdRes.action).toBe('skipped_or_rejected')
+    expect(noIdRes.reason).toBe('missing_bundled_version')
+
+    // 3) 非运行态切槽（isRunning: () => false）：仅更新 activeSlot/override，不调用 start()/probe()
+    const idleSlotDir = path.join(tmpDir, 'idle-eng-slot')
+    fs.mkdirSync(path.join(idleSlotDir, 'bin'), { recursive: true })
+    fs.mkdirSync(path.join(idleSlotDir, 'model'), { recursive: true })
+    fs.writeFileSync(path.join(idleSlotDir, 'firefly-ai-engine.exe'), 'eng-exe')
+    fs.writeFileSync(path.join(idleSlotDir, 'bin', 'tool.exe'), 'tool')
+    fs.writeFileSync(path.join(idleSlotDir, 'model', 'model_zh.json'), '{"models":[]}')
+    const idleSvc = new EngineHotUpdateService({
+      stateFilePath: path.join(tmpDir, 'idle-swap', 'state.json'),
+      desktopVersion: '4.1.0',
+      platform: 'win32'
+    })
+    const idleCalls: string[] = []
+    idleSvc.registerRuntimeAdapter('firefly-ai-engine', {
+      stop: async () => {
+        idleCalls.push('stop')
+      },
+      start: async () => {
+        idleCalls.push('start')
+        return true
+      },
+      probe: async () => {
+        idleCalls.push('probe')
+        return true
+      },
+      isRunning: () => false
+    })
+    const idleSwap = await idleSvc.hotSwapEngine('firefly-ai-engine', {
+      version: '1.2.0',
+      sha256: 'a'.repeat(64),
+      slotDir: idleSlotDir,
+      installedAt: new Date().toISOString()
+    })
+    expect(idleSwap.swapped).toBe(true)
+    expect(idleCalls).toEqual([])
+    expect(idleSvc.getActiveExecutableOverride('firefly-ai-engine')).toBe(
+      path.join(idleSlotDir, 'firefly-ai-engine.exe')
+    )
+
+    // 4) 启动复检失败：仅摘除 activeSlot 与 override，绝不物理删除槽位目录
+    const brokenSlotDir = path.join(tmpDir, 'broken-active-slot')
+    fs.mkdirSync(brokenSlotDir, { recursive: true })
+    fs.writeFileSync(path.join(brokenSlotDir, 'firefly-ai-engine.exe'), 'eng-exe')
+    // 故意缺少 model/model_*.json 与 bin/
+    const brokenStatePath = path.join(tmpDir, 'broken-reconcile', 'state.json')
+    fs.mkdirSync(path.dirname(brokenStatePath), { recursive: true })
+    fs.writeFileSync(
+      brokenStatePath,
+      JSON.stringify({
+        schemaVersion: 1,
+        desktopAppVersion: '4.1.0',
+        engines: {
+          'firefly-omni': {
+            activeSlot: null,
+            previousSlot: null,
+            pendingSlot: null,
+            lastSeq: 0,
+            lastPayloadHash: null,
+            consecutiveFailures: 0,
+            nextRetryAt: null,
+            needsShellUpgrade: false,
+            bootFailuresByKey: {},
+            dmlFallbackAttemptedKey: null,
+            rejectedVersions: [],
+            terminalState: 'Dormant'
+          },
+          'firefly-ai-engine': {
+            activeSlot: {
+              version: '1.3.0',
+              sha256: 'b'.repeat(64),
+              slotDir: brokenSlotDir,
+              installedAt: new Date().toISOString()
+            },
+            previousSlot: null,
+            pendingSlot: null,
+            lastSeq: 1,
+            lastPayloadHash: 'h',
+            consecutiveFailures: 0,
+            nextRetryAt: null,
+            needsShellUpgrade: false,
+            bootFailuresByKey: {},
+            dmlFallbackAttemptedKey: null,
+            rejectedVersions: [],
+            terminalState: 'idle'
+          }
+        }
+      })
+    )
+    const brokenRecSvc = new EngineHotUpdateService({
+      stateFilePath: brokenStatePath,
+      desktopVersion: '4.1.0',
+      bundledResourcesDir: path.join(tmpDir, 'nonexistent-bundled'),
+      platform: 'win32'
+    })
+    await brokenRecSvc.reconcileActiveSlotsOnStartup()
+    expect(brokenRecSvc.getEngineState('firefly-ai-engine').activeSlot).toBeNull()
+    expect(brokenRecSvc.getActiveExecutableOverride('firefly-ai-engine')).toBeNull()
+    expect(fs.existsSync(brokenSlotDir)).toBe(true)
+
+    // 5) 分级负缓存：contractFailure 不被 manual 绕过；transientFailure 支持 manual 绕过；信封 version/sha 变化立即重置
+    const { privateKey, publicKey } = crypto.generateKeyPairSync('ed25519')
+    const privPem = privateKey.export({ type: 'pkcs8', format: 'pem' }).toString()
+    const pubPem = publicKey.export({ type: 'spki', format: 'pem' }).toString()
+    const signEnv = (ver: string, sha: string, seq: number): HotEngineEnvelope => {
+      const unsigned = {
+        schemaVersion: 1 as const,
+        domain: HOT_ENGINE_DOMAIN,
+        engineId: 'firefly-ai-engine' as const,
+        seq,
+        issuedAt: new Date().toISOString(),
+        payload: {
+          engineId: 'firefly-ai-engine' as const,
+          version: ver,
+          minDesktopVersion: '4.0.0',
+          revokedVersions: [],
+          platforms: {
+            'win32-x64': { name: 'eng.zip', sha256: sha, size: 100, uncompressedSize: 200 }
+          }
+        }
+      }
+      const sig = crypto.sign(null, canonicalJsonUtf8(unsigned), privPem).toString('base64url')
+      return { ...unsigned, signature: sig }
+    }
+
+    let currentEnv = signEnv('2.0.0', '1'.repeat(64), 1)
+    let prepareMode: 'contract' | 'transient' | 'ok' = 'contract'
+    let prepareCalls = 0
+    const negSvc = new EngineHotUpdateService({
+      stateFilePath: path.join(tmpDir, 'neg-cache', 'state.json'),
+      desktopVersion: '4.1.0',
+      platform: 'win32',
+      fetchEnvelope: async () => currentEnv
+    })
+    const runCheck = (nowMs: number, manual = false) =>
+      negSvc.checkAndApplyHotUpdate('firefly-ai-engine', {
+        bundledVersion: '1.0.0',
+        publicKeyPem: pubPem,
+        nowMs,
+        manual,
+        prepareSlot: async () => {
+          prepareCalls++
+          if (prepareMode === 'contract') {
+            throw Object.assign(new Error('ERR_COMPANION_ABI_MISMATCH: test'), {
+              code: 'ERR_COMPANION_ABI_MISMATCH'
+            })
+          }
+          if (prepareMode === 'transient') {
+            throw Object.assign(new Error('EPERM: av lock'), { code: 'EPERM' })
+          }
+          return {
+            version: currentEnv.payload.version,
+            sha256: '2'.repeat(64),
+            slotDir: idleSlotDir,
+            installedAt: new Date().toISOString()
+          }
+        }
+      })
+
+    const t0 = 1_700_000_000_000
+    await expect(runCheck(t0)).rejects.toThrow(/ERR_COMPANION_ABI_MISMATCH/)
+    // contractFailure 在 6h 内即使 manual=true 也拒绝绕过
+    const blockedManual = await runCheck(t0 + 60_000, true)
+    expect(blockedManual.action).toBe('skipped_or_rejected')
+    expect(blockedManual.reason).toBe('negative_cache_contractFailure')
+    expect(prepareCalls).toBe(1)
+
+    // 切换信封 version/sha -> 负缓存立即重置并进入新一轮 prepare
+    currentEnv = signEnv('2.0.1', '2'.repeat(64), 2)
+    prepareMode = 'transient'
+    await expect(runCheck(t0 + 60_000)).rejects.toThrow(/EPERM/)
+    expect(prepareCalls).toBe(2)
+
+    // transientFailure 5m 内自动检查被拦截，但 manual=true 允许绕过
+    const blockedAuto = await runCheck(t0 + 120_000, false)
+    expect(blockedAuto.reason).toBe('negative_cache_transientFailure')
+    prepareMode = 'ok'
+    negSvc.registerRuntimeAdapter('firefly-ai-engine', {
+      stop: async () => {},
+      start: async () => true,
+      probe: async () => true,
+      isRunning: () => false
+    })
+    const bypassed = await runCheck(t0 + 120_000, true)
+    expect(bypassed.action).toBe('swapped')
+    expect(prepareCalls).toBe(3)
   })
 })

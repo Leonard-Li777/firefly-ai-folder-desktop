@@ -674,16 +674,17 @@ export async function initializeMinimalServices(options?: {
     // 固化热更新启动序（Spec v1.4 §3.4 / Ticket 04）：
     // 早于 engineBridgeService.ensureRunning() 与 omniService.start()，先同步注册双引擎 RuntimeAdapter 并启动异步旧槽复检
     try {
-      const { engineHotUpdateService } = await import(
-        '../runtime-services/system/engine-hot-update-service'
-      )
+      const [{ engineHotUpdateService }, { engineBridgeService }] = await Promise.all([
+        import('../runtime-services/system/engine-hot-update-service'),
+        import('../runtime-services/engine-bridge')
+      ])
       omniService.registerHotUpdateAdapter()
       engineBridgeService.registerHotUpdateAdapter()
       void engineHotUpdateService.reconcileActiveSlotsOnStartup().catch(err => {
         logger.warn(LogCategory.MAIN, '[EngineHotUpdate] 启动期异步旧槽复检失败:', err)
       })
     } catch (err) {
-      logger.warn(LogCategory.MAIN, '[EngineHotUpdate] 初始化热更新适配器失败:', err)
+      logger.error(LogCategory.MAIN, '[EngineHotUpdate] 初始化热更新适配器失败:', err)
     }
     invitationService.initialize()
 

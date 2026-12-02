@@ -107,8 +107,11 @@ export interface BaselineVerifyResult {
   baselineExePath: string
 }
 
-function getCurrentPlatformKey(): HotEnginePlatformKey {
-  const key = `${process.platform}-${process.arch}`
+function getCurrentPlatformKey(
+  platformOverride?: 'win32' | 'darwin' | 'linux'
+): HotEnginePlatformKey {
+  const plat = platformOverride ?? process.platform
+  const key = `${plat}-${process.arch}`
   switch (key) {
     case 'win32-x64':
     case 'darwin-arm64':
@@ -117,6 +120,8 @@ function getCurrentPlatformKey(): HotEnginePlatformKey {
     case 'linux-arm64':
       return key
     default:
+      if (plat === 'win32') return 'win32-x64'
+      if (plat === 'darwin') return 'darwin-arm64'
       return 'linux-x64'
   }
 }
@@ -352,7 +357,9 @@ export function ensureAppLocalVcrt(
   for (const dll of OMNI_VCRT_CORE_DLLS) {
     const ver = readPeFileInfoSafe(path.join(targetExeDir, dll))
     if (!isVcRuntimeVersionSupported(ver, MIN_VCRT_VERSION)) {
-      errors.push(`落位后复检失败: ${dll} 不满足 AMD64 >= ${MIN_VCRT_VERSION.major}.${MIN_VCRT_VERSION.minor}`)
+      errors.push(
+        `落位后复检失败: ${dll} 不满足 AMD64 >= ${MIN_VCRT_VERSION.major}.${MIN_VCRT_VERSION.minor}`
+      )
     }
   }
 
@@ -393,7 +400,26 @@ export function verifyBaselineCompanions(
     return { ok: res.ok, errors: res.errors, baselineExePath }
   }
 
-  const filesInSlot = collectRelativeFilesInDir(exeDir)
+  const fileSet = new Set<string>(collectRelativeFilesInDir(exeDir))
+  const exeBase = path.basename(exeDir).toLowerCase()
+  const parentBase = path.basename(path.dirname(exeDir)).toLowerCase()
+  const hostRoot =
+    exeBase === 'firefly-ai-engine' && parentBase === 'bin'
+      ? path.resolve(exeDir, '..', '..')
+      : exeBase === 'bin'
+        ? path.resolve(exeDir, '..')
+        : null
+  if (hostRoot) {
+    for (const sub of ['bin', 'model']) {
+      const subDir = path.join(hostRoot, sub)
+      if (fs.existsSync(subDir)) {
+        for (const rel of collectRelativeFilesInDir(subDir)) {
+          fileSet.add(`${sub}/${rel}`)
+        }
+      }
+    }
+  }
+  const filesInSlot = Array.from(fileSet)
   const res = verifyCompanionClosure({
     engineId,
     platform,
@@ -580,6 +606,8 @@ export class EngineHotUpdateService {
       return fs.existsSync(p) ? p : null
     }
     const exeName = isWin ? 'firefly-ai-engine.exe' : 'firefly-ai-engine'
+    const p0 = path.join(this.bundledResourcesDir, 'bin', 'firefly-ai-engine', exeName)
+    if (fs.existsSync(p0)) return p0
     const p1 = path.join(this.bundledResourcesDir, 'bin', exeName)
     if (fs.existsSync(p1)) return p1
     const p2 = path.join(this.bundledResourcesDir, exeName)
@@ -696,7 +724,11 @@ export class EngineHotUpdateService {
         st.terminalState !== 'DEGRADED_BASELINE' &&
         st.terminalState !== 'USING_BUNDLED'
       ) {
-        const exe = resolveExecutableInsideSlot(engineId, st.activeSlot.slotDir, this.platformOverride)
+        const exe = resolveExecutableInsideSlot(
+          engineId,
+          st.activeSlot.slotDir,
+          this.platformOverride
+        )
         if (fs.existsSync(exe)) {
           this.activeExecutableOverrides.set(engineId, exe)
         }
@@ -760,7 +792,10 @@ export class EngineHotUpdateService {
     return this.state.engines[engineId].terminalState === 'DEGRADED_BASELINE'
   }
 
-  public verifyBaseline(engineId: HotEngineId, baselineExePath?: string | null): BaselineVerifyResult {
+  public verifyBaseline(
+    engineId: HotEngineId,
+    baselineExePath?: string | null
+  ): BaselineVerifyResult {
     const exe = baselineExePath ?? this.baselineExeResolver(engineId)
     if (!exe) {
       return {
@@ -780,7 +815,8 @@ export class EngineHotUpdateService {
     const protectedDirs = new Set<string>()
     for (const id of ['firefly-omni', 'firefly-ai-engine'] as HotEngineId[]) {
       const st = this.state.engines[id]
-      if (st.activeSlot?.slotDir) protectedDirs.add(path.resolve(st.activeSlot.slotDir).toLowerCase())
+      if (st.activeSlot?.slotDir)
+        protectedDirs.add(path.resolve(st.activeSlot.slotDir).toLowerCase())
       if (st.previousSlot?.slotDir)
         protectedDirs.add(path.resolve(st.previousSlot.slotDir).toLowerCase())
     }
@@ -865,10 +901,13 @@ export class EngineHotUpdateService {
         }
       }
 
-      // 2. ABI 敏感四件套检查与有条件借用
-      const missingQuartet = OMNI_NATIVE_RUNTIME_QUARTET.filter(
-        dll => !fs.existsSync(path.join(exeDir, dll))
-      )
+      // 2. ABI 敏感四件套检查与有条件借用（截断/损坏的 PE 视为缺失触发自愈或阻断）
+      const missingQuartet = OMNI_NATIVE_RUNTIME_QUARTET.filter(dll => {
+        const dllPath = path.join(exeDir, dll)
+        if (!fs.existsSync(dllPath)) return true
+        const info = readPeFileInfoSafe(dllPath)
+        return !info || info.machine !== PE_MACHINE_AMD64
+      })
       if (missingQuartet.length > 0) {
         // 唯一合法锚点：归档 CPU onnxruntime.dll vs 基线 CPU onnxruntime.dll
         const slotCpuOrt = readPeFileInfoSafe(path.join(exeDir, 'onnxruntime.dll'))
@@ -973,7 +1012,8 @@ export class EngineHotUpdateService {
                 atomicCopyFileVerified(
                   sPath,
                   dPath,
-                  tmpPath => (isModelJson ? isValidJsonFile(tmpPath) : fs.statSync(tmpPath).size > 0),
+                  tmpPath =>
+                    isModelJson ? isValidJsonFile(tmpPath) : fs.statSync(tmpPath).size > 0,
                   this.renameFn,
                   this.avBackoffMs
                 )
@@ -1032,7 +1072,11 @@ export class EngineHotUpdateService {
 
         const runOne = async (): Promise<boolean> => {
           if (!fs.existsSync(active.slotDir)) return false
-          const exePath = resolveExecutableInsideSlot(engineId, active.slotDir, this.platformOverride)
+          const exePath = resolveExecutableInsideSlot(
+            engineId,
+            active.slotDir,
+            this.platformOverride
+          )
           const filesInSlot = collectRelativeFilesInDir(active.slotDir)
           const vcrtVersions =
             engineId === 'firefly-omni' && this.platformOverride === 'win32'
@@ -1092,7 +1136,11 @@ export class EngineHotUpdateService {
       for (const { engineId, slot } of slotsToAlign) {
         const adapter = this.adapters.get(engineId)
         if (!adapter || !adapter.isRunning?.()) continue
-        const expectedExe = resolveExecutableInsideSlot(engineId, slot.slotDir, this.platformOverride)
+        const expectedExe = resolveExecutableInsideSlot(
+          engineId,
+          slot.slotDir,
+          this.platformOverride
+        )
         const runningExe = adapter.getRunningExecutablePath?.() ?? null
         if (
           runningExe &&
@@ -1105,7 +1153,11 @@ export class EngineHotUpdateService {
           try {
             await this.hotSwapEngine(engineId, slot)
           } catch (err) {
-            logger.warn(LogCategory.SYSTEM, `[EngineHotUpdate] ${engineId} 复检后运行态对齐失败:`, err)
+            logger.warn(
+              LogCategory.SYSTEM,
+              `[EngineHotUpdate] ${engineId} 复检后运行态对齐失败:`,
+              err
+            )
           }
         }
       }
@@ -1178,18 +1230,21 @@ export class EngineHotUpdateService {
       throw new Error(`ERR_HOTSWAP_ADAPTER_MISSING: 未注册 ${engineId} 运行时适配器`)
     }
 
-    if (opts?.filesInSlot) {
+    const targetSlotExists = Boolean(targetSlot.slotDir && fs.existsSync(targetSlot.slotDir))
+    if (opts?.filesInSlot || targetSlotExists) {
+      const exeDir = path.dirname(
+        resolveExecutableInsideSlot(engineId, targetSlot.slotDir, this.platformOverride)
+      )
+      const filesInSlot = opts?.filesInSlot ?? collectRelativeFilesInDir(targetSlot.slotDir)
       const vcrtVersions =
-        opts.vcrtVersions ??
+        opts?.vcrtVersions ??
         (engineId === 'firefly-omni' && this.platformOverride === 'win32'
-          ? readVcrtVersionsInDir(
-              path.dirname(resolveExecutableInsideSlot(engineId, targetSlot.slotDir, this.platformOverride))
-            )
+          ? readVcrtVersionsInDir(exeDir)
           : undefined)
       const closure = verifyCompanionClosure({
         engineId,
         platform: this.platformOverride,
-        filesInSlot: opts.filesInSlot,
+        filesInSlot,
         vcrtVersions
       })
       if (!closure.ok) {
@@ -1242,7 +1297,9 @@ export class EngineHotUpdateService {
         start: async () => {
           const started = await adapter.start()
           if (started !== true) {
-            throw new Error(`ERR_HOTSWAP_START_FALSE: ${engineId} 启动未返回 true (${String(started)})`)
+            throw new Error(
+              `ERR_HOTSWAP_START_FALSE: ${engineId} 启动未返回 true (${String(started)})`
+            )
           }
         },
         probe: async () => {
@@ -1332,10 +1389,7 @@ export class EngineHotUpdateService {
   ): NegativeCacheEntry {
     const prev = this.negativeCache.get(engineId)
     const sameTarget =
-      prev &&
-      prev.version === version &&
-      prev.archiveSha256 === archiveSha256 &&
-      prev.kind === kind
+      prev && prev.version === version && prev.archiveSha256 === archiveSha256 && prev.kind === kind
     const failures = sameTarget ? prev.failures + 1 : 1
     const baseMs =
       kind === 'contractFailure'
@@ -1427,7 +1481,7 @@ export class EngineHotUpdateService {
       return { engineId, action: 'fetch_error', reason: String(err?.message ?? err) }
     }
 
-    const platformKey = getCurrentPlatformKey()
+    const platformKey = getCurrentPlatformKey(this.platformOverride)
     const assetSha = envelope?.payload?.platforms?.[platformKey]?.sha256 || ''
     const envVersion = envelope?.payload?.version || ''
 
@@ -1461,7 +1515,14 @@ export class EngineHotUpdateService {
 
     if (evalRes.decision === 'reject' || evalRes.decision === 'idempotent_skip') {
       if (evalRes.decision === 'reject' && evalRes.reason === 'invalid_signature') {
-        this.recordNegativeCache(engineId, envVersion, assetSha, 'contractFailure', 'invalid_signature', nowMs)
+        this.recordNegativeCache(
+          engineId,
+          envVersion,
+          assetSha,
+          'contractFailure',
+          'invalid_signature',
+          nowMs
+        )
       }
       return { engineId, action: 'skipped_or_rejected', reason: evalRes.reason }
     }
@@ -1594,7 +1655,7 @@ export class EngineHotUpdateService {
     engineId: HotEngineId,
     envelope: HotEngineEnvelope
   ): Promise<SlotRecord> {
-    const platformKey = getCurrentPlatformKey()
+    const platformKey = getCurrentPlatformKey(this.platformOverride)
     const asset = envelope.payload.platforms[platformKey]
     if (!asset || !asset.name || !asset.sha256) {
       throw new Error(`ERR_HOT_PLATFORM_ASSET_MISSING: ${engineId} 缺失平台 ${platformKey} 资产`)
@@ -1632,7 +1693,10 @@ export class EngineHotUpdateService {
         )
       }
 
-      const slotDir = path.join(engineSlotsDir, `${envelope.payload.version}-${actualSha.slice(0, 8)}`)
+      const slotDir = path.join(
+        engineSlotsDir,
+        `${envelope.payload.version}-${actualSha.slice(0, 8)}`
+      )
 
       // 1. 解压至同卷短名 Staging 目录
       this.extractArchiveFn(archivePath, stagingDir)
@@ -1694,14 +1758,18 @@ export class EngineHotUpdateService {
         const resolvedTarget = path.resolve(slotDir).toLowerCase()
         const isProtected =
           (st.activeSlot && path.resolve(st.activeSlot.slotDir).toLowerCase() === resolvedTarget) ||
-          (st.previousSlot && path.resolve(st.previousSlot.slotDir).toLowerCase() === resolvedTarget)
+          (st.previousSlot &&
+            path.resolve(st.previousSlot.slotDir).toLowerCase() === resolvedTarget)
         if (isProtected) {
           throw Object.assign(
             new Error(`ERR_SLOT_PROTECTED: 目标槽位正在被 activeSlot/previousSlot 引用，拒绝替换`),
             { code: 'ERR_SLOT_PROTECTED' as const }
           )
         }
-        const trashDir = path.join(engineSlotsDir, `.trash-${Date.now()}-${crypto.randomBytes(2).toString('hex')}`)
+        const trashDir = path.join(
+          engineSlotsDir,
+          `.trash-${Date.now()}-${crypto.randomBytes(2).toString('hex')}`
+        )
         renameWithAvRetry(slotDir, trashDir, this.renameFn, this.avBackoffMs)
       }
 
@@ -1758,18 +1826,6 @@ export class EngineHotUpdateService {
     const results: HotUpdateCheckOutcome[] = []
     const now = Date.now()
     for (const engineId of ['firefly-omni', 'firefly-ai-engine'] as HotEngineId[]) {
-      const neg = this.negativeCache.get(engineId)
-      if (neg && now < neg.nextRetryAt) {
-        const allowManualBypass = options?.manual === true && neg.kind === 'transientFailure'
-        if (!allowManualBypass) {
-          results.push({
-            engineId,
-            action: 'skipped_or_rejected',
-            reason: `negative_cache_${neg.kind}`
-          })
-          continue
-        }
-      }
       try {
         const outcome = await this.checkAndApplyHotUpdate(engineId, {
           manual: options?.manual,

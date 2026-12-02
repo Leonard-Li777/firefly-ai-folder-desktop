@@ -60,7 +60,10 @@ import {
 import { classifyOmniModuleLoadHttpResponse } from '../../hibernation/target-adapter'
 import { moduleHibernationCoordinator } from '../../hibernation/module-hibernation-coordinator'
 import { omniService } from '../../system/omni-service'
-import { engineHotUpdateService } from '../../system/engine-hot-update-service'
+import {
+  engineHotUpdateService,
+  verifyBaselineCompanions
+} from '../../system/engine-hot-update-service'
 import type { SlotRecord, HotSwapResult } from '@firefly/shared'
 import { processTreeManager, ProcessTreeManager } from '../process-tree-manager'
 import {
@@ -2200,8 +2203,8 @@ export class EngineBridgeService {
       // 生产只读基线自检门禁（Spec v1.4 §3.2 #3）：基线损坏时在 spawn 前 Fail-Closed 置 DEGRADED_BASELINE，不进入自愈循环
       if (!this.isDevMode() && !isTestEnvironment()) {
         try {
-          const { verifyBaselineCompanions } = await import('../../system/engine-hot-update-service')
-          const hotOverride = engineHotUpdateService.getActiveExecutableOverride('firefly-ai-engine')
+          const hotOverride =
+            engineHotUpdateService.getActiveExecutableOverride('firefly-ai-engine')
           const isUsingBaseline =
             !hotOverride ||
             path.resolve(hotOverride).toLowerCase() !== path.resolve(exePath).toLowerCase()
@@ -2216,7 +2219,9 @@ export class EngineBridgeService {
               return false
             }
           }
-        } catch {}
+        } catch (err) {
+          logger.warn(LogCategory.SYSTEM, '[EngineBridge] 基线伴生只读自检异常:', err)
+        }
       }
 
       const child = spawn(exePath, ['--silent', '--tray'], {
@@ -2226,7 +2231,7 @@ export class EngineBridgeService {
         env
       })
       this.process = child
-      ;(this as any).lastSpawnedExePath = exePath
+      this.lastSpawnedExePath = exePath
       this.attachStdoutReadyListener(child)
       child.unref()
 
@@ -3536,6 +3541,8 @@ export class EngineBridgeService {
     this.isStopping = false
   }
 
+  private lastSpawnedExePath: string | null = null
+
   /**
    * 同步注册 firefly-ai-engine 热更新运行时适配器（由主进程初始化早期调用）
    * probe 强制穿透 60s 缓存校验 /api/models/meta 返回 models.length > 0 (AC-17)
@@ -3553,7 +3560,7 @@ export class EngineBridgeService {
       },
       isRunning: () =>
         Boolean(this.process && !this.process.killed && this.process.exitCode === null),
-      getRunningExecutablePath: () => (this as any).lastSpawnedExePath ?? null
+      getRunningExecutablePath: () => this.lastSpawnedExePath
     })
   }
 
