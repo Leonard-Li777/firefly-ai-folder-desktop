@@ -232,7 +232,15 @@ export const MODEL_CONFIG_SOURCE = () => ({
         speed: 'extreme',
         quality: 'medium'
       },
-      tags: [t('去限制'), t('越狱'), 'NSFW', t('仅文本'), t('轻量'), t('支持CPU运行'), t('中文更佳')],
+      tags: [
+        t('去限制'),
+        t('越狱'),
+        'NSFW',
+        t('仅文本'),
+        t('轻量'),
+        t('支持CPU运行'),
+        t('中文更佳')
+      ],
       recommendedConfig: {
         numCtx: 8192,
         numPredict: 2048
@@ -307,7 +315,9 @@ export const MODEL_CONFIG_SOURCE = () => ({
       intelligenceLevel: 2,
       totalSize: '1.52GB',
       recommended: true,
-      description: t('MiniCPM-V 4.7 1B 多模态识图去审查版本，支持文本与图像分析，可下载 DSpark 草稿模型加速推理。'),
+      description: t(
+        'MiniCPM-V 4.7 1B 多模态识图去审查版本，支持文本与图像分析，可下载 DSpark 草稿模型加速推理。'
+      ),
       source: 'huggingface',
       quantization: 'Q4_K_M',
       isMultiModal: true,
@@ -339,7 +349,9 @@ export const MODEL_CONFIG_SOURCE = () => ({
       intelligenceLevel: 2,
       totalSize: '1.52GB',
       recommended: true,
-      description: t('MiniCPM-V 4.7 1B 多模态识图去审查版本，支持文本与图像分析，可下载 DSpark 草稿模型加速推理。'),
+      description: t(
+        'MiniCPM-V 4.7 1B 多模态识图去审查版本，支持文本与图像分析，可下载 DSpark 草稿模型加速推理。'
+      ),
       source: 'modelscope',
       quantization: 'Q4_K_M',
       isMultiModal: true,
@@ -467,122 +479,6 @@ export const MODEL_CONFIG_SOURCE = () => ({
       }
     },
     {
-      // 同目录最小投影文件 mmproj-Q8_0.gguf (629,246,976 B)
-      // totalSize = 主模型 PQ2_0 (7,206,168,928 B) + 投影 (629,246,976 B) = 7,835,415,904 B ≈ 7.30GiB
-      id: 'OS-Software/Ternary-Bonsai-2-27B-Uncensored-Heretic-GGUF:PQ2_0',
-      name: `Bonsai 2 ternary 27B（${t('2比特')}•${t('越狱')}）`,
-      company: 'OS-Software',
-      parameterSize: '27B',
-      intelligenceLevel: 3,
-      modelSize: '6.71GB',
-      mmproj: 'Q8_0',
-      mmprojSize: '600MB',
-      totalSize: '7.30GB',
-      recommended: true,
-      description: t('Qwen3.8底座高压缩，体积最小，支持文本与图像分析。'),
-      source: 'huggingface',
-      quantization: 'PQ2_0',
-      isMultiModal: true,
-      contextLength: 131072,
-      capabilities: ['TEXT', 'IMAGE'],
-      performance: {
-        speed: 'fast',
-        quality: 'medium'
-      },
-      tags: [t('2比特'), t('越狱'), t('越狱'), 'NSFW', t('多模态'), t('低显存')],
-      recommendedConfig: {
-        numCtx: 8192,
-        numPredict: 4096
-      }
-    },
-    {
-      // 同目录最小投影文件 mmproj-Q8_0.gguf (629,246,976 B)
-      // totalSize = 主模型 PTQ1_0 (5,946,648,928 B) + 投影 (629,246,976 B) = 6,575,895,904 B ≈ 6.12GiB
-      id: 'OS-Software/Ternary-Bonsai-2-27B-Uncensored-Heretic-GGUF:PTQ1_0',
-      name: `Bonsai 2 ternary 27B（${t('超级压缩')}•${t('越狱')}）`,
-      company: 'OS-Software',
-      parameterSize: '27B',
-      intelligenceLevel: 3,
-      modelSize: '5.54GB',
-      mmproj: 'Q8_0',
-      mmprojSize: '600MB',
-      totalSize: '6.12GB',
-      recommended: true,
-      description: t('Qwen3.8底座高压缩，体积最小，支持文本与图像分析。'),
-      source: 'huggingface',
-      quantization: 'PTQ1_0',
-      isMultiModal: true,
-      contextLength: 131072,
-      capabilities: ['TEXT', 'IMAGE'],
-      performance: {
-        speed: 'fast',
-        quality: 'medium'
-      },
-      tags: [t('1比特'), t('越狱'), t('越狱'), 'NSFW', t('多模态'), t('低显存')],
-      recommendedConfig: {
-        numCtx: 8192,
-        numPredict: 4096
-      }
-    },
-    {
-      // 同目录最小投影文件 Ternary-Bonsai-2-27B-mmproj-Q8_0.gguf (629,246,976 B)
-      // totalSize = 主模型 PQ2_0 (7,206,168,928 B) + 投影 (629,246,976 B) = 7,835,415,904 B ≈ 7.30GiB
-      id: 'prism-ml/Ternary-Bonsai-2-27B-gguf:PQ2_0',
-      name: `Bonsai 2 ternary 27B（${t('2比特压缩')}•${t('高智能')}）`,
-      company: 'prism-ml',
-      parameterSize: '27B',
-      intelligenceLevel: 3,
-      modelSize: '6.71GB',
-      mmproj: 'Q8_0',
-      mmprojSize: '600MB',
-      totalSize: '7.30GB',
-      recommended: true,
-      description: t('Qwen3.8底座高压缩，体积最小，支持文本与图像分析。'),
-      source: 'modelscope',
-      quantization: 'PQ2_0',
-      isMultiModal: true,
-      contextLength: 131072,
-      capabilities: ['TEXT', 'IMAGE'],
-      performance: {
-        speed: 'fast',
-        quality: 'medium'
-      },
-      tags: [t('2比特'), t('多模态'), t('低显存')],
-      recommendedConfig: {
-        numCtx: 8192,
-        numPredict: 4096
-      }
-    },
-    {
-      // 同目录最小投影文件 Ternary-Bonsai-2-27B-mmproj-Q8_0.gguf (629,246,976 B)
-      // totalSize = 主模型 PTQ1_0 (5,946,648,928 B) + 投影 (629,246,976 B) = 6,575,895,904 B ≈ 6.12GiB
-      id: 'prism-ml/Ternary-Bonsai-2-27B-gguf:PTQ1_0',
-      name: `Bonsai 2 ternary 27B（${t('1比特压缩')}•${t('高智能')}）`,
-      company: 'prism-ml',
-      parameterSize: '27B',
-      intelligenceLevel: 3,
-      modelSize: '5.54GB',
-      mmproj: 'Q8_0',
-      mmprojSize: '600MB',
-      totalSize: '6.12GB',
-      recommended: true,
-      description: t('Qwen3.8底座高压缩，体积最小，支持文本与图像分析。'),
-      source: 'modelscope',
-      quantization: 'PTQ1_0',
-      isMultiModal: true,
-      contextLength: 131072,
-      capabilities: ['TEXT', 'IMAGE'],
-      performance: {
-        speed: 'fast',
-        quality: 'medium'
-      },
-      tags: [t('1比特'), t('多模态'), t('低显存')],
-      recommendedConfig: {
-        numCtx: 8192,
-        numPredict: 4096
-      }
-    },
-    {
       id: 'unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M',
       name: `Qwen 3.8 27B（${t('最强')}）`,
       company: 'unsloth',
@@ -593,7 +489,9 @@ export const MODEL_CONFIG_SOURCE = () => ({
       mmprojSize: '885MB',
       totalSize: '16.2GB',
       recommended: true,
-      description: t('unsloth 官方 UD 动态量化版本，质量损耗极低，支持文本与图像分析，需要较大显存。'),
+      description: t(
+        'unsloth 官方 UD 动态量化版本，质量损耗极低，支持文本与图像分析，需要较大显存。'
+      ),
       source: 'modelscope',
       quantization: 'UD-Q4_K_M',
       isMultiModal: true,
@@ -620,7 +518,9 @@ export const MODEL_CONFIG_SOURCE = () => ({
       mmprojSize: '888MB',
       totalSize: '17.56GB',
       recommended: true,
-      description: t('Qwen3.8-27B 激进去审查版本，P 系重量化在关键张量保留更高精度，越狱且支持图像分析。'),
+      description: t(
+        'Qwen3.8-27B 激进去审查版本，P 系重量化在关键张量保留更高精度，越狱且支持图像分析。'
+      ),
       source: 'huggingface',
       quantization: 'Q4_K_P',
       isMultiModal: true,

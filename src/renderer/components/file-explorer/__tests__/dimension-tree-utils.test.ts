@@ -266,7 +266,9 @@ describe('dimension-tree-utils - 穿透提升跨分支同 Code 聚合 (ADR-0034 
 
     // 直属层已达最大深度 2，甲/乙一/乙二/交叉全部平铺在 directTags 中
     expect(childTagsMap.size).toBe(0)
-    expect(new Set(directTags.map(t => t.tagValue))).toEqual(new Set(['甲', '乙一', '乙二', '交叉']))
+    expect(new Set(directTags.map(t => t.tagValue))).toEqual(
+      new Set(['甲', '乙一', '乙二', '交叉'])
+    )
   })
 
   it('刻度 10 时：未触发提升，两个分支实例各自独立保留（不跨层误聚合）', () => {
@@ -389,8 +391,10 @@ describe('dimension-tree-utils - makeTagKey & parseTagKey', () => {
   })
 
   it('多父维度同名叶子跨分支：key 第 4 段携带 codePath 分支消歧，不同分支 key 不同', () => {
-    const docPath = '/builtin.file_type/omw.03234306.n/builtin.doc_categories/builtin.language_sub/omw.pt'
-    const ebookPath = '/builtin.file_type/omw.03234306.n/builtin.ebook_categories/builtin.language_sub/omw.pt'
+    const docPath =
+      '/builtin.file_type/omw.03234306.n/builtin.doc_categories/builtin.language_sub/omw.pt'
+    const ebookPath =
+      '/builtin.file_type/omw.03234306.n/builtin.ebook_categories/builtin.language_sub/omw.pt'
     const docKey = makeTagKey(120, '葡萄牙语', undefined, undefined, false, docPath)
     const ebookKey = makeTagKey(120, '葡萄牙语', undefined, undefined, false, ebookPath)
 
@@ -405,8 +409,12 @@ describe('dimension-tree-utils - makeTagKey & parseTagKey', () => {
   })
 
   it('无 codePath（聚合行/旧存档）时 key 与历史三段格式逐字节一致（localStorage 兼容）', () => {
-    expect(makeTagKey(28, '建筑空间', '内容标签', undefined, false, undefined)).toBe('28::内容标签::建筑空间')
-    expect(makeTagKey(28, '建筑空间', '内容标签', undefined, false, '   ')).toBe('28::内容标签::建筑空间')
+    expect(makeTagKey(28, '建筑空间', '内容标签', undefined, false, undefined)).toBe(
+      '28::内容标签::建筑空间'
+    )
+    expect(makeTagKey(28, '建筑空间', '内容标签', undefined, false, '   ')).toBe(
+      '28::内容标签::建筑空间'
+    )
     // 旧格式 key 解析不产生 codePath，getSelectedTagsFromSet 的 viaParentCode 兜底路径不受影响
     const parsed = parseTagKey('28::内容标签::建筑空间')
     expect(parsed.codePath).toBeUndefined()
@@ -422,7 +430,14 @@ describe('dimension-tree-utils - buildDimensionTree', () => {
       code: 'builtin.format',
       level: 0,
       tags: [
-        { dimensionId: 1, dimensionCode: 'builtin.format', dimensionName: '文件格式', tagValue: 'PNG', fileCount: 5, isMultiSelect: false }
+        {
+          dimensionId: 1,
+          dimensionCode: 'builtin.format',
+          dimensionName: '文件格式',
+          tagValue: 'PNG',
+          fileCount: 5,
+          isMultiSelect: false
+        }
       ],
       isMultiSelect: false
     },
@@ -432,11 +447,16 @@ describe('dimension-tree-utils - buildDimensionTree', () => {
       code: 'builtin.subformat',
       level: 1,
       parentDimensionIds: [1],
-      triggerConditions: [
-        { parentDimension: '文件格式', triggerTags: ['PNG'] }
-      ],
+      triggerConditions: [{ parentDimension: '文件格式', triggerTags: ['PNG'] }],
       tags: [
-        { dimensionId: 2, dimensionCode: 'builtin.subformat', dimensionName: '子格式', tagValue: 'APNG', fileCount: 2, isMultiSelect: false }
+        {
+          dimensionId: 2,
+          dimensionCode: 'builtin.subformat',
+          dimensionName: '子格式',
+          tagValue: 'APNG',
+          fileCount: 2,
+          isMultiSelect: false
+        }
       ],
       isMultiSelect: false
     },
@@ -472,8 +492,22 @@ describe('dimension-tree-utils - getVisibleAndHiddenTags', () => {
     code: 'builtin.test',
     level: 0,
     tags: [
-      { dimensionId: 10, dimensionCode: 'builtin.test', dimensionName: '测试维度', tagValue: '有文件', fileCount: 8, isMultiSelect: false },
-      { dimensionId: 10, dimensionCode: 'builtin.test', dimensionName: '测试维度', tagValue: '无文件', fileCount: 0, isMultiSelect: false }
+      {
+        dimensionId: 10,
+        dimensionCode: 'builtin.test',
+        dimensionName: '测试维度',
+        tagValue: '有文件',
+        fileCount: 8,
+        isMultiSelect: false
+      },
+      {
+        dimensionId: 10,
+        dimensionCode: 'builtin.test',
+        dimensionName: '测试维度',
+        tagValue: '无文件',
+        fileCount: 0,
+        isMultiSelect: false
+      }
     ],
     isMultiSelect: false
   }
@@ -501,7 +535,15 @@ describe('dimension-tree-utils - getSelectedTagsFromSet', () => {
       code: 'builtin.type',
       level: 0,
       tags: [
-        { dimensionId: 1, dimensionCode: 'builtin.type', dimensionName: '类型', tagValue: '图片', code: 'builtin.image', fileCount: 10, isMultiSelect: false }
+        {
+          dimensionId: 1,
+          dimensionCode: 'builtin.type',
+          dimensionName: '类型',
+          tagValue: '图片',
+          code: 'builtin.image',
+          fileCount: 10,
+          isMultiSelect: false
+        }
       ],
       isMultiSelect: false
     }
@@ -808,7 +850,6 @@ describe('dimension-tree-utils - getSelectedTagsFromSet', () => {
     expect(result[0].codePath).toBe(aggRow.codePath)
   })
 })
-
 
 describe('migrateTagKeysAcrossScale 跨刻度自愈与全覆盖不变式测试', () => {
   const directP = '/builtin.file_type/builtin.image/builtin.uncensored'
@@ -1194,9 +1235,7 @@ describe('migrateTagKeysAcrossScale 跨刻度自愈与全覆盖不变式测试',
         code: 'builtin.language_segmentation',
         level: 1,
         parentDimensionIds: [1],
-        triggerConditions: [
-          { parentDimension: '文件类型', triggerTags: ['文档'] }
-        ],
+        triggerConditions: [{ parentDimension: '文件类型', triggerTags: ['文档'] }],
         tags: [
           {
             dimensionId: 11,
@@ -1315,7 +1354,9 @@ describe('migrateTagKeysAcrossScale 跨刻度自愈与全覆盖不变式测试',
     // 3. 「拜托」下级节点包含深层具象的「要求」
     const begSubs = transmitSubs![0].childTags?.get('拜托')
     expect(begSubs).toBeDefined()
-    expect(begSubs![0].tags.some(t => t.tagValue === '要求' && t.code === 'omw.00754942.v')).toBe(true)
+    expect(begSubs![0].tags.some(t => t.tagValue === '要求' && t.code === 'omw.00754942.v')).toBe(
+      true
+    )
   })
 
   it('AC-8 (Spec G9 / PRD-0058): 跨容器同码不同父与同名不同码隔离性，dimensionNodeKey 杜绝覆盖与合并', () => {
@@ -1363,9 +1404,7 @@ describe('migrateTagKeysAcrossScale 跨刻度自愈与全覆盖不变式测试',
         code: 'builtin.art_style',
         level: 1,
         parentDimensionIds: [1],
-        triggerConditions: [
-          { parentDimension: '图片分类', triggerTags: ['漫画'] }
-        ],
+        triggerConditions: [{ parentDimension: '图片分类', triggerTags: ['漫画'] }],
         tags: [
           {
             dimensionId: 121,
@@ -1385,9 +1424,7 @@ describe('migrateTagKeysAcrossScale 跨刻度自愈与全覆盖不变式测试',
         code: 'builtin.theme',
         level: 1,
         parentDimensionIds: [2],
-        triggerConditions: [
-          { parentDimension: '电子书细分', triggerTags: ['漫画'] }
-        ],
+        triggerConditions: [{ parentDimension: '电子书细分', triggerTags: ['漫画'] }],
         tags: [
           {
             dimensionId: 122,
@@ -1410,7 +1447,9 @@ describe('migrateTagKeysAcrossScale 跨刻度自愈与全覆盖不变式测试',
     expect(imgRoot).toBeDefined()
     expect(imgRoot.childTags).toBeDefined()
     // 图片分类下的漫画触发的是「画面风格」
-    const imgMangaChildren = imgRoot.childTags!.get(dimensionNodeKey(imgRoot.code || imgRoot.name, mangaTagImg))
+    const imgMangaChildren = imgRoot.childTags!.get(
+      dimensionNodeKey(imgRoot.code || imgRoot.name, mangaTagImg)
+    )
     expect(imgMangaChildren).toBeDefined()
     expect(imgMangaChildren!.length).toBe(1)
     expect(imgMangaChildren![0].name).toBe('画面风格')
@@ -1419,14 +1458,20 @@ describe('migrateTagKeysAcrossScale 跨刻度自愈与全覆盖不变式测试',
     expect(ebookRoot).toBeDefined()
     expect(ebookRoot.childTags).toBeDefined()
     // 电子书细分下的漫画触发的是「题材」
-    const ebookMangaChildren = ebookRoot.childTags!.get(dimensionNodeKey(ebookRoot.code || ebookRoot.name, mangaTagEbook))
+    const ebookMangaChildren = ebookRoot.childTags!.get(
+      dimensionNodeKey(ebookRoot.code || ebookRoot.name, mangaTagEbook)
+    )
     expect(ebookMangaChildren).toBeDefined()
     expect(ebookMangaChildren!.length).toBe(1)
     expect(ebookMangaChildren![0].name).toBe('题材')
 
     // 核心断言：同码不同父互不覆盖、互不窜挂
-    expect(imgRoot.childTags!.get(dimensionNodeKey(ebookRoot.code || ebookRoot.name, mangaTagEbook))).toBeUndefined()
-    expect(ebookRoot.childTags!.get(dimensionNodeKey(imgRoot.code || imgRoot.name, mangaTagImg))).toBeUndefined()
+    expect(
+      imgRoot.childTags!.get(dimensionNodeKey(ebookRoot.code || ebookRoot.name, mangaTagEbook))
+    ).toBeUndefined()
+    expect(
+      ebookRoot.childTags!.get(dimensionNodeKey(imgRoot.code || imgRoot.name, mangaTagImg))
+    ).toBeUndefined()
 
     // 2. 同名不同码：同容器下两个展示名均为「小说」但机器码分别为 omw.06367879.n 与 omw.03833065.n
     const novelA = { tagValue: '小说', code: 'omw.06367879.n' }
@@ -1483,9 +1528,7 @@ describe('migrateTagKeysAcrossScale 跨刻度自愈与全覆盖不变式测试',
         code: 'builtin.language_segmentation',
         level: 1,
         parentDimensionIds: [1],
-        triggerConditions: [
-          { parentDimension: '文件类型', triggerTags: ['文档', '电子书'] }
-        ],
+        triggerConditions: [{ parentDimension: '文件类型', triggerTags: ['文档', '电子书'] }],
         tags: [
           {
             dimensionId: 11,
@@ -1500,14 +1543,14 @@ describe('migrateTagKeysAcrossScale 跨刻度自愈与全覆盖不变式测试',
         ],
         isMultiSelect: false
       }
-    ];
+    ]
 
-    const tree = buildDimensionTree(fileTypeGroups, null, null, 0, 3);
-    const docLangDim = tree[0].childTags.get('文档')[0];
-    const ebookLangDim = tree[0].childTags.get('电子书')[0];
+    const tree = buildDimensionTree(fileTypeGroups, null, null, 0, 3)
+    const docLangDim = tree[0].childTags.get('文档')[0]
+    const ebookLangDim = tree[0].childTags.get('电子书')[0]
 
-    const docGerman = docLangDim.tags.find(t => t.tagValue === '德语');
-    const ebookGerman = ebookLangDim.tags.find(t => t.tagValue === '德语');
+    const docGerman = docLangDim.tags.find(t => t.tagValue === '德语')
+    const ebookGerman = ebookLangDim.tags.find(t => t.tagValue === '德语')
 
     const docKey = makeTagKey(
       docGerman.dimensionId,
@@ -1516,7 +1559,7 @@ describe('migrateTagKeysAcrossScale 跨刻度自愈与全覆盖不变式测试',
       docGerman.viaParentCode,
       docGerman.isLifted === true,
       docGerman.codePath
-    );
+    )
 
     const ebookKey = makeTagKey(
       ebookGerman.dimensionId,
@@ -1525,13 +1568,13 @@ describe('migrateTagKeysAcrossScale 跨刻度自愈与全覆盖不变式测试',
       ebookGerman.viaParentCode,
       ebookGerman.isLifted === true,
       ebookGerman.codePath
-    );
+    )
 
-    console.log('Doc German Key:', docKey);
-    console.log('Ebook German Key:', ebookKey);
+    console.log('Doc German Key:', docKey)
+    console.log('Ebook German Key:', ebookKey)
 
-    expect(docKey).not.toBe(ebookKey);
-  });
+    expect(docKey).not.toBe(ebookKey)
+  })
 
   it('多选模式受控宿主码消歧：使用 hostScopeCode (如 omw.document) 免疫多语言切换，且正确透传至 SelectedTag', () => {
     const docKey = makeTagKey(
@@ -1584,7 +1627,7 @@ describe('migrateTagKeysAcrossScale 跨刻度自愈与全覆盖不变式测试',
     expect(selectedList[0].tagValue).toBe('德语')
     expect(selectedList[0].hostScopeCode).toBe('omw.document')
   })
-});
+})
 
 describe('PRD-0058 / Branch Dimension Node Isolation & Count SSOT - 跨分支同名叶子节点隔离与徽标计数一致性测试', () => {
   it('AC-1 & AC-3: buildDimensionTree 补齐中间维度码，并通过 pathCountMap 回填各分支独立精确计数', () => {
@@ -1663,7 +1706,9 @@ describe('PRD-0058 / Branch Dimension Node Isolation & Count SSOT - 跨分支同
     const docLangDim = docChildren![0]
     expect(docLangDim.tags.length).toBe(1)
     const docEnglish = docLangDim.tags[0]
-    expect(docEnglish.codePath).toBe('/builtin.file_type/builtin.document/builtin.language_segmentation/omw.06912865.n')
+    expect(docEnglish.codePath).toBe(
+      '/builtin.file_type/builtin.document/builtin.language_segmentation/omw.06912865.n'
+    )
     expect(docEnglish.namePath).toBe('/文件类型/文档/语言细分/英文')
     expect(docEnglish.hostScopeCode).toBe('builtin.document')
     // 关键断言：徽标计数不再是全局污染的 3，而是通过 pathCountMap 精准回填的 1！
@@ -1676,7 +1721,9 @@ describe('PRD-0058 / Branch Dimension Node Isolation & Count SSOT - 跨分支同
     const ebookLangDim = ebookChildren![0]
     expect(ebookLangDim.tags.length).toBe(1)
     const ebookEnglish = ebookLangDim.tags[0]
-    expect(ebookEnglish.codePath).toBe('/builtin.file_type/builtin.e_book/builtin.language_segmentation/omw.06912865.n')
+    expect(ebookEnglish.codePath).toBe(
+      '/builtin.file_type/builtin.e_book/builtin.language_segmentation/omw.06912865.n'
+    )
     expect(ebookEnglish.namePath).toBe('/文件类型/电子书/语言细分/英文')
     expect(ebookEnglish.hostScopeCode).toBe('builtin.e_book')
     // 关键断言：电子书分支下的徽标也是精准的 1！
@@ -1797,7 +1844,9 @@ describe('PRD-0058 / Branch Dimension Node Isolation & Count SSOT - 跨分支同
     const liftedDimTag = ftNode.tags.find(t => t.tagValue === '语言细分')
     expect(liftedDimTag).toBeDefined()
     expect(liftedDimTag!.isLifted).toBe(true)
-    expect(liftedDimTag!.codePath).toBe('/builtin.file_type/builtin.document/builtin.language_segmentation')
+    expect(liftedDimTag!.codePath).toBe(
+      '/builtin.file_type/builtin.document/builtin.language_segmentation'
+    )
     // 关键断言：提升聚合行的计数取父分支去重后的 2（而非累加的 4）！
     expect(liftedDimTag!.fileCount).toBe(2)
   })
@@ -1886,7 +1935,15 @@ describe('PRD-0058 / Branch Dimension Node Isolation & Count SSOT - 跨分支同
     }
 
     // 1. 默认展示空标签或未开启剪枝时：深层特化注入完整 5 段路径，且 fileCount 严格断流为 0
-    const tree = buildDimensionTree([fileTypeGroup, ebookSubGroup, themeGroup], null, null, 0, 7, pathCountMap, false)
+    const tree = buildDimensionTree(
+      [fileTypeGroup, ebookSubGroup, themeGroup],
+      null,
+      null,
+      0,
+      7,
+      pathCountMap,
+      false
+    )
     expect(tree.length).toBe(1)
     const ftNode = tree[0]
     expect(ftNode.childTags).toBeDefined()
@@ -1900,7 +1957,9 @@ describe('PRD-0058 / Branch Dimension Node Isolation & Count SSOT - 跨分支同
     // 小说节点
     const novelTag = ebookSubNode.tags.find(t => t.tagValue === '小说')
     expect(novelTag).toBeDefined()
-    expect(novelTag!.codePath).toBe('/builtin.file_type/hownet.000000207706.n/builtin.e_book_segmentation/omw.03833065.n')
+    expect(novelTag!.codePath).toBe(
+      '/builtin.file_type/hownet.000000207706.n/builtin.e_book_segmentation/omw.03833065.n'
+    )
     expect(novelTag!.fileCount).toBe(1)
 
     // 小说下的题材子树
@@ -1921,10 +1980,22 @@ describe('PRD-0058 / Branch Dimension Node Isolation & Count SSOT - 跨分支同
     expect(sciFiTag!.hostScopeCode).toBe('hownet.000000207706.n')
 
     // 2. 开启剪枝 (removeEmptyTags: true) 时：零计数深层节点被短路剪枝
-    const prunedTree = buildDimensionTree([fileTypeGroup, ebookSubGroup, themeGroup], null, null, 0, 7, pathCountMap, true)
-    const prunedEbookChildren = prunedTree[0].childTags?.get('builtin.file_type::hownet.000000207706.n')
+    const prunedTree = buildDimensionTree(
+      [fileTypeGroup, ebookSubGroup, themeGroup],
+      null,
+      null,
+      0,
+      7,
+      pathCountMap,
+      true
+    )
+    const prunedEbookChildren = prunedTree[0].childTags?.get(
+      'builtin.file_type::hownet.000000207706.n'
+    )
     if (prunedEbookChildren && prunedEbookChildren[0]?.childTags) {
-      const prunedTheme = prunedEbookChildren[0].childTags.get('builtin.e_book_segmentation::omw.03833065.n')
+      const prunedTheme = prunedEbookChildren[0].childTags.get(
+        'builtin.e_book_segmentation::omw.03833065.n'
+      )
       // 题材子树由于科幻为 0，不应挂载任何有效子节点
       expect(prunedTheme).toBeUndefined()
     }
@@ -1996,7 +2067,9 @@ describe('PRD-0058 / Branch Dimension Node Isolation & Count SSOT - 跨分支同
     expect(sciFiLifted!.fileCount).toBe(5)
     expect(sciFiLifted!.fileCount).not.toBe(100)
     expect(sciFiLifted!.codePaths).toBeDefined()
-    expect(sciFiLifted!.codePaths).toContain('/builtin.file_type/hownet.000000207706.n/builtin.theme/omw.06368628.n')
+    expect(sciFiLifted!.codePaths).toContain(
+      '/builtin.file_type/hownet.000000207706.n/builtin.theme/omw.06368628.n'
+    )
   })
 
   it('组内层级深层特化与剪枝：电子书小说题材下的科幻即便携带音频错误路径，也必须特化纠偏并绝缘幽灵计数，开启剪枝时彻底剔除', () => {
@@ -2078,7 +2151,9 @@ describe('PRD-0058 / Branch Dimension Node Isolation & Count SSOT - 跨分支同
     expect(treeNoPrune.length).toBe(1)
     const ebookChild = treeNoPrune[0].childTags?.get('builtin.file_type::hownet.000000207706.n')
     expect(ebookChild).toBeDefined()
-    const ebookSub = ebookChild![0].childTags?.get('hownet.000000207706.n::builtin.ebook_subdivision')
+    const ebookSub = ebookChild![0].childTags?.get(
+      'hownet.000000207706.n::builtin.ebook_subdivision'
+    )
     expect(ebookSub).toBeDefined()
     const novelSub = ebookSub![0].childTags?.get('builtin.ebook_subdivision::omw.03833065.n')
     expect(novelSub).toBeDefined()
@@ -2099,13 +2174,17 @@ describe('PRD-0058 / Branch Dimension Node Isolation & Count SSOT - 跨分支同
     const treePrune = buildDimensionTree([fileTypeGroup], null, null, 0, 7, pathCountMap, true)
     const ebookPrunedChild = treePrune[0].childTags?.get('builtin.file_type::hownet.000000207706.n')
     expect(ebookPrunedChild).toBeDefined()
-    const ebookPrunedSub = ebookPrunedChild![0].childTags?.get('hownet.000000207706.n::builtin.ebook_subdivision')
+    const ebookPrunedSub = ebookPrunedChild![0].childTags?.get(
+      'hownet.000000207706.n::builtin.ebook_subdivision'
+    )
     expect(ebookPrunedSub).toBeDefined()
     const novelPrunedTag = ebookPrunedSub![0].tags.find(t => t.code === 'omw.03833065.n')
     expect(novelPrunedTag).toBeDefined()
     expect(novelPrunedTag!.fileCount).toBe(1)
     // 题材节点下没有有效文件，整棵空子树被安全剪枝，小说节点下无更深子树
-    const novelPrunedSub = ebookPrunedSub![0].childTags?.get('builtin.ebook_subdivision::omw.03833065.n')
+    const novelPrunedSub = ebookPrunedSub![0].childTags?.get(
+      'builtin.ebook_subdivision::omw.03833065.n'
+    )
     expect(novelPrunedSub).toBeUndefined()
   })
 
@@ -2260,9 +2339,12 @@ describe('PRD-0058 / Branch Dimension Node Isolation & Count SSOT - 跨分支同
     // 模拟后端返回的深层真实物化路径（中间包含本体跳级段 omw.00030358.n）
     const pathWanwu = '/builtin.content_tags/omw.09466280.n'
     const pathHangye = '/builtin.content_tags/omw.09466280.n/omw.00582388.n'
-    const pathActivity = '/builtin.content_tags/omw.09466280.n/omw.00582388.n/omw.00030358.n/omw.00407535.n'
-    const pathShouxu = '/builtin.content_tags/omw.09466280.n/omw.00582388.n/omw.00030358.n/omw.00407535.n/omw.01023820.n'
-    const pathFangAn = '/builtin.content_tags/omw.09466280.n/omw.00582388.n/omw.00030358.n/omw.00407535.n/omw.01023820.n/omw.05846932.n'
+    const pathActivity =
+      '/builtin.content_tags/omw.09466280.n/omw.00582388.n/omw.00030358.n/omw.00407535.n'
+    const pathShouxu =
+      '/builtin.content_tags/omw.09466280.n/omw.00582388.n/omw.00030358.n/omw.00407535.n/omw.01023820.n'
+    const pathFangAn =
+      '/builtin.content_tags/omw.09466280.n/omw.00582388.n/omw.00030358.n/omw.00407535.n/omw.01023820.n/omw.05846932.n'
 
     const pathCountMap: Record<string, number> = {
       [pathWanwu]: 2,
@@ -2366,7 +2448,8 @@ describe('PRD-0058 / Branch Dimension Node Isolation & Count SSOT - 跨分支同
 
   it('ISSUE-FIX (刻度穿透提升): 当刻度收缩为 2 时，深层叶子标签方案穿透提升且带有 isLifted: true', () => {
     const pathWanwu = '/builtin.content_tags/omw.09466280.n'
-    const pathFangAn = '/builtin.content_tags/omw.09466280.n/omw.00582388.n/omw.00030358.n/omw.00407535.n/omw.01023820.n/omw.05846932.n'
+    const pathFangAn =
+      '/builtin.content_tags/omw.09466280.n/omw.00582388.n/omw.00030358.n/omw.00407535.n/omw.01023820.n/omw.05846932.n'
 
     const pathCountMap: Record<string, number> = {
       [pathWanwu]: 1,
@@ -2411,5 +2494,53 @@ describe('PRD-0058 / Branch Dimension Node Isolation & Count SSOT - 跨分支同
     expect(liftedFangan!.isLifted).toBe(true)
     expect(liftedFangan!.fileCount).toBe(1)
     expect(liftedFangan!.codePaths).toContain(pathFangAn)
+  })
+
+  it('回归：聚类父节点（isClusterNode / .cluster_）不向自身及子标签写入合成 hostScopeCode', () => {
+    const clusterCode = 'builtin.content_tags.cluster_retouch'
+    const testGroup: DimensionGroup = {
+      id: 28,
+      name: '内容标签',
+      code: 'builtin.content_tags',
+      level: 0,
+      tags: [
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '修图工具分类',
+          fileCount: 9,
+          level: 1,
+          code: clusterCode,
+          codePath: `/builtin.content_tags/${clusterCode}`,
+          viaParentCode: 'builtin.content_tags',
+          meta: { isClusterNode: true }
+        },
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '音乐工具',
+          fileCount: 1,
+          level: 2,
+          code: '_ext.music_tool',
+          codePath: `/builtin.content_tags/${clusterCode}/_ext.music_tool`,
+          codePaths: ['/builtin.content_tags/_ext.music_tool'],
+          viaParentCode: clusterCode,
+          parentCodes: [clusterCode]
+        }
+      ]
+    }
+
+    const tree = buildDimensionTree([testGroup], null, null, 0, 8, undefined, true)
+    const clusterNode = tree[0].tags.find(t => t.tagValue === '修图工具分类')
+    expect(clusterNode).toBeDefined()
+    expect(clusterNode!.hostScopeCode).toBeUndefined()
+
+    const children = tree[0].childTags?.get(`builtin.content_tags::${clusterCode}`)?.[0]?.tags
+    expect(children).toBeDefined()
+    const musicTool = children!.find(t => t.tagValue === '音乐工具')
+    expect(musicTool).toBeDefined()
+    expect(musicTool!.hostScopeCode).toBeUndefined()
   })
 })

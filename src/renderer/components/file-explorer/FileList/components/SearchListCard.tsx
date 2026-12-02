@@ -19,7 +19,12 @@ import { getExtFromSmartName } from '../../../../lib/preview-utils'
 import { usePreviewOverlayStore } from '../../../../stores/preview-overlay-store'
 import { PageId, PAGE_IDS } from '../../../../constants/page-ids'
 import { useSearchStore } from '../../../../stores/search-store'
-import { getOrganizedSearchTags, OrganizedTagItem } from './search-list-tag-utils'
+import {
+  collectActiveSearchTokens,
+  getOrganizedSearchTags,
+  OrganizedTagItem,
+  resolveTagHighlightTokens
+} from './search-list-tag-utils'
 import { useSettingsStore } from '../../../../stores/settings-store'
 import { useTierStore } from '../../../../stores/tier-store'
 import { useVirtualDirectoryStore } from '../../../../stores/virtual-directory-store'
@@ -349,6 +354,14 @@ export const SearchListCard = React.memo(
           storeRealKeyword ||
           ''
     const effectiveTokens = propTokens && propTokens.length > 0 ? propTokens : storeTokens
+    const extraHighlightTokens = useMemo(
+      () => (item.matchedPinyinCandidate ? [item.matchedPinyinCandidate] : []),
+      [item.matchedPinyinCandidate]
+    )
+    const activeTagHighlightTokens = useMemo(
+      () => collectActiveSearchTokens(effectiveTokens, effectiveKeyword, extraHighlightTokens),
+      [effectiveTokens, effectiveKeyword, extraHighlightTokens]
+    )
 
     // 标签微胶囊三级梯队编排与泛化过滤（关键词优先 > 融合标签次之 > 其它标签确定性随机；过滤全年龄/已归档）
     const organizedTags = useMemo<OrganizedTagItem[]>(() => {
@@ -357,6 +370,7 @@ export const SearchListCard = React.memo(
         fusedTags: item.fusedTags,
         searchTokens: effectiveTokens,
         searchKeyword: effectiveKeyword,
+        extraTokens: extraHighlightTokens,
         seed: item.path || item.fileFingerprint || item.id || ''
       })
     }, [
@@ -364,6 +378,7 @@ export const SearchListCard = React.memo(
       item.fusedTags,
       effectiveTokens,
       effectiveKeyword,
+      extraHighlightTokens,
       item.path,
       item.fileFingerprint,
       item.id
@@ -760,21 +775,29 @@ export const SearchListCard = React.memo(
                 className="flex items-center gap-1 overflow-hidden shrink min-w-0"
                 title={organizedTags.map(t => `#${t.name}`).join(' ')}
               >
-                {organizedTags.map((tagItem, tIdx) => (
-                  <span
-                    key={`${tagItem.name}-${tIdx}`}
-                    className={cn(
-                      'inline-flex items-center text-[10px] px-1.5 py-0.2 rounded border shrink-0 truncate max-w-[120px]',
-                      tagItem.isKeywordMatch
-                        ? 'bg-primary/15 text-primary border-primary/35 font-medium'
-                        : tagItem.isFused
-                          ? 'bg-secondary/80 text-secondary-foreground border-border/50'
-                          : 'bg-secondary/45 text-muted-foreground/90 border-border/30'
-                    )}
-                  >
-                    #{tagItem.name}
-                  </span>
-                ))}
+                {organizedTags.map((tagItem, tIdx) => {
+                  const tagHighlightTokens = resolveTagHighlightTokens(
+                    tagItem.name,
+                    activeTagHighlightTokens,
+                    tagItem.isKeywordMatch
+                  )
+                  return (
+                    <HighlightText
+                      key={`${tagItem.name}-${tIdx}`}
+                      text={`#${tagItem.name}`}
+                      tokens={tagHighlightTokens}
+                      title={`#${tagItem.name}`}
+                      className={cn(
+                        'inline-block text-[10px] leading-tight px-1.5 py-0.2 rounded border shrink-0 truncate max-w-[120px]',
+                        tagItem.isKeywordMatch
+                          ? 'bg-primary/15 text-primary border-primary/35 font-medium'
+                          : tagItem.isFused
+                            ? 'bg-secondary/80 text-secondary-foreground border-border/50'
+                            : 'bg-secondary/45 text-muted-foreground/90 border-border/30'
+                      )}
+                    />
+                  )
+                })}
               </div>
             )}
           </div>

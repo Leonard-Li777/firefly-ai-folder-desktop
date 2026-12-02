@@ -822,6 +822,12 @@ export default defineConfig(({ command, mode }) => {
           ...(fs.existsSync(path.resolve(__dirname, 'node_modules/shell-env/index.js'))
             ? { 'shell-env': fs.realpathSync(path.resolve(__dirname, 'node_modules/shell-env/index.js')) }
             : {}),
+          ...(fs.existsSync(path.resolve(__dirname, 'node_modules/chokidar/index.js'))
+            ? { chokidar: fs.realpathSync(path.resolve(__dirname, 'node_modules/chokidar/index.js')) }
+            : {}),
+          ...(fs.existsSync(path.resolve(__dirname, 'node_modules/fs-extra/lib/index.js'))
+            ? { 'fs-extra': fs.realpathSync(path.resolve(__dirname, 'node_modules/fs-extra/lib/index.js')) }
+            : {}),
           react: resolveNodeModule('react'),
           'react-dom': resolveNodeModule('react-dom')
         }
@@ -1004,6 +1010,12 @@ export default defineConfig(({ command, mode }) => {
             : {}),
           ...(fs.existsSync(path.resolve(__dirname, 'node_modules/shell-env/index.js'))
             ? { 'shell-env': fs.realpathSync(path.resolve(__dirname, 'node_modules/shell-env/index.js')) }
+            : {}),
+          ...(fs.existsSync(path.resolve(__dirname, 'node_modules/chokidar/index.js'))
+            ? { chokidar: fs.realpathSync(path.resolve(__dirname, 'node_modules/chokidar/index.js')) }
+            : {}),
+          ...(fs.existsSync(path.resolve(__dirname, 'node_modules/fs-extra/lib/index.js'))
+            ? { 'fs-extra': fs.realpathSync(path.resolve(__dirname, 'node_modules/fs-extra/lib/index.js')) }
             : {}),
           react: resolveNodeModule('react'),
           'react-dom': resolveNodeModule('react-dom')

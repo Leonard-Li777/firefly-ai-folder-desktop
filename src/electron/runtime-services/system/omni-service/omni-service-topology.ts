@@ -371,7 +371,12 @@ export async function omniLauncherHandleTopologyChanged(
   }
 
   if (!ok) {
-    throw new Error(host.lastMountValidationError || 'Omni 引擎重启或单轨挂载清单双向校验失败')
+    const detail = host.lastMountValidationError || 'Omni 引擎重启或单轨挂载清单双向校验失败'
+    logger.error(
+      LogCategory.SYSTEM,
+      `[OmniService] 拓扑变更 (${opts.reason}, module=${opts.moduleId || 'none'}, policy=${opts.restartPolicy}) 引擎拉起失败: ${detail}`
+    )
+    throw new Error(detail)
   }
 
   // 针对主动切换/激活的独占能力执行实时健康冒烟验证（防止仅进程存活而推理链断链）

@@ -335,7 +335,7 @@
     "ko-KR": "알 수 없는 파일",
     "$files": [
       "src/renderer/components/file-explorer/FileList/components/GridCell.tsx(27736-27744)",
-      "src/renderer/components/file-explorer/FileList/components/VirtualRowRenderer.tsx(32584-32592)",
+      "src/renderer/components/file-explorer/FileList/components/VirtualRowRenderer.tsx(31753-31761)",
       "src/renderer/components/file-explorer/FileList/index.tsx(24855-24863)"
     ],
     "$id": 8511,
@@ -388,7 +388,7 @@
     "de-DE": "Kleinste Einheit",
     "fr-FR": "La plus petite unité",
     "ko-KR": "가장 작은 단위",
-    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(1593-1601)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(1537-1545)"],
     "$id": 8513,
     "$reviewed": {
       "ar-EG": "efe4f1e3",
@@ -412,7 +412,7 @@
     "de-DE": "System/Konfiguration",
     "fr-FR": "Système/Configuration",
     "ko-KR": "시스템/구성",
-    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(1701-1710)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(1641-1650)"],
     "$id": 8514,
     "$reviewed": {
       "ar-EG": "a3700d06",
@@ -436,7 +436,7 @@
     "de-DE": "Softwareanwendung",
     "fr-FR": "Logiciel",
     "ko-KR": "소프트웨어 응용",
-    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(1752-1760)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(1690-1698)"],
     "$id": 8515,
     "$reviewed": {
       "ar-EG": "440a6dc4",
@@ -460,7 +460,7 @@
     "de-DE": "Cache/LFS",
     "fr-FR": "Cache/LFS",
     "ko-KR": "캐시/LFS",
-    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(1803-1813)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(1739-1749)"],
     "$id": 8516,
     "$reviewed": {
       "ar-EG": "02df1cee",
@@ -484,7 +484,7 @@
     "de-DE": "Virtuelle Umgebung",
     "fr-FR": "Environnement virtuel",
     "ko-KR": "가상 환경",
-    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(1858-1866)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(1792-1800)"],
     "$id": 8517,
     "$reviewed": {
       "ar-EG": "d423875b",
@@ -508,7 +508,7 @@
     "de-DE": "Konstruktionstechnik",
     "fr-FR": "Ingénierie de conception",
     "ko-KR": "디자인 엔지니어링",
-    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(1910-1918)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(1842-1850)"],
     "$id": 8518,
     "$reviewed": {
       "ar-EG": "5b15b0c9",
@@ -532,7 +532,7 @@
     "de-DE": "Spiele/MODs",
     "fr-FR": "Jeux/MOD",
     "ko-KR": "게임/MOD",
-    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(1960-1970)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(1890-1900)"],
     "$id": 8519,
     "$reviewed": {
       "ar-EG": "cdc96080",
@@ -556,7 +556,7 @@
     "de-DE": "Datensatz/Modell",
     "fr-FR": "Ensemble de données/Modèle",
     "ko-KR": "데이터세트/모델",
-    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(2013-2023)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(1941-1951)"],
     "$id": 8520,
     "$reviewed": {
       "ar-EG": "47ee0a9c",
@@ -580,7 +580,7 @@
     "de-DE": "Audioalbum",
     "fr-FR": "Album audio",
     "ko-KR": "오디오 앨범",
-    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(2058-2066)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(1984-1992)"],
     "$id": 8521,
     "$reviewed": {
       "ar-EG": "131ef90a",
@@ -604,7 +604,7 @@
     "de-DE": "Dokumentenreihe",
     "fr-FR": "Série de documents",
     "ko-KR": "문서 시리즈",
-    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(2102-2110)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(2026-2034)"],
     "$id": 8522,
     "$reviewed": {
       "ar-EG": "9a06f898",
@@ -628,7 +628,7 @@
     "de-DE": "Ingenieurprojekte",
     "fr-FR": "Projets d'ingénierie",
     "ko-KR": "엔지니어링 프로젝트",
-    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(2173-2181)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(2095-2103)"],
     "$id": 8523,
     "$reviewed": {
       "ar-EG": "d1113739",
@@ -652,7 +652,7 @@
     "de-DE": "Vertrauen",
     "fr-FR": "Confiance",
     "ko-KR": "신뢰",
-    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(7323-7330)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/utils.ts(7073-7080)"],
     "$id": 8524,
     "$reviewed": {
       "ar-EG": "d4c54e2f",
@@ -970,8 +970,8 @@
     "$files": [
       "src/renderer/components/file-explorer/FileList/components/GridCell.tsx(11481-11502)",
       "src/renderer/components/file-explorer/FileList/components/RowRenderer.tsx(19922-19943)",
-      "src/renderer/components/file-explorer/FileList/components/VirtualRowRenderer.tsx(10124-10145)",
-      "src/renderer/components/file-explorer/FileList/components/VirtualRowRenderer.tsx(15843-15864)"
+      "src/renderer/components/file-explorer/FileList/components/VirtualRowRenderer.tsx(15440-15461)",
+      "src/renderer/components/file-explorer/FileList/components/VirtualRowRenderer.tsx(9870-9891)"
     ],
     "$id": 8526,
     "$reviewed": {
@@ -999,7 +999,7 @@
     "$files": [
       "src/renderer/components/file-explorer/FileList/components/GridCell.tsx(12581-12588)",
       "src/renderer/components/file-explorer/FileList/components/RowRenderer.tsx(23364-23371)",
-      "src/renderer/components/file-explorer/FileList/components/VirtualRowRenderer.tsx(18831-18838)"
+      "src/renderer/components/file-explorer/FileList/components/VirtualRowRenderer.tsx(18353-18360)"
     ],
     "$id": 8527,
     "$reviewed": {
@@ -1181,7 +1181,7 @@
     "ko-KR": "폴더",
     "$files": [
       "src/renderer/components/file-explorer/FileList/components/RowRenderer.tsx(15465-15472)",
-      "src/renderer/components/file-explorer/FileList/components/VirtualRowRenderer.tsx(25299-25306)"
+      "src/renderer/components/file-explorer/FileList/components/VirtualRowRenderer.tsx(24656-24663)"
     ],
     "$id": 8533,
     "$reviewed": {
@@ -1208,7 +1208,7 @@
     "ko-KR": "파일",
     "$files": [
       "src/renderer/components/file-explorer/FileList/components/RowRenderer.tsx(30732-30738)",
-      "src/renderer/components/file-explorer/FileList/components/VirtualRowRenderer.tsx(25333-25339)"
+      "src/renderer/components/file-explorer/FileList/components/VirtualRowRenderer.tsx(24690-24696)"
     ],
     "$id": 8534,
     "$reviewed": {
@@ -1289,7 +1289,7 @@
     "$files": [
       "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(4911-4939)",
       "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(9431-9459)",
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(8819-8847)"
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(8567-8595)"
     ],
     "$id": 21986,
     "$reviewed": {
@@ -1317,8 +1317,8 @@
     "$files": [
       "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(5058-5068)",
       "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(9580-9590)",
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(8076-8086)",
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(9018-9028)"
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(7843-7853)",
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(8762-8772)"
     ],
     "$id": 8537,
     "$reviewed": {
@@ -1685,7 +1685,7 @@
     "ko-KR": "즉시 분석",
     "$files": [
       "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(34811-34819)",
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(10478-10486)"
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(10179-10187)"
     ],
     "$id": 8544,
     "$reviewed": {
@@ -1737,7 +1737,7 @@
     "fr-FR": "Impossible de déterminer les fichiers à trier, veuillez les sélectionner à nouveau et réessayer.",
     "ko-KR": "정렬할 파일을 결정할 수 없습니다. 다시 선택하고 다시 시도하십시오.",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(3550-3572)"
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(3454-3476)"
     ],
     "$id": 22248,
     "$reviewed": {
@@ -1763,7 +1763,7 @@
     "fr-FR": "{count} sélections non organisées (non analysées, expirées ou répertoires) exclues",
     "ko-KR": "{count} 정리되지 않은 선택 항목(분석되지 않음, 만료됨 또는 디렉터리) 제외",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(3666-3703)"
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(3564-3601)"
     ],
     "$id": 22249,
     "$reviewed": {
@@ -1789,7 +1789,7 @@
     "fr-FR": "Réanalyse par lots",
     "ko-KR": "배치 재분석",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(5343-5353)"
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(5188-5198)"
     ],
     "$id": 22250,
     "$reviewed": {
@@ -1815,7 +1815,7 @@
     "fr-FR": "Changement de nom de lot",
     "ko-KR": "배치 이름 변경",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(5637-5645)"
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(5473-5481)"
     ],
     "$id": 22251,
     "$reviewed": {
@@ -1841,7 +1841,7 @@
     "fr-FR": "Étiquette en vrac",
     "ko-KR": "대량 라벨",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(5837-5845)"
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(5667-5675)"
     ],
     "$id": 22252,
     "$reviewed": {
@@ -1867,7 +1867,7 @@
     "fr-FR": "Tri par lots",
     "ko-KR": "일괄 정렬",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(6014-6022)"
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(5838-5846)"
     ],
     "$id": 22253,
     "$reviewed": {
@@ -1893,7 +1893,7 @@
     "fr-FR": "Aperçu",
     "ko-KR": "시사",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(7227-7233)"
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(7017-7023)"
     ],
     "$id": 8535,
     "$reviewed": {
@@ -1919,7 +1919,7 @@
     "fr-FR": "Ouvrir avec le programme par défaut",
     "ko-KR": "기본 프로그램으로 열기",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(7779-7790)"
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(7553-7564)"
     ],
     "$id": 8536,
     "$reviewed": {
@@ -1945,7 +1945,7 @@
     "fr-FR": "Localiser et ouvrir avec précision dans des applications externes",
     "ko-KR": "외부 응용 프로그램에서 정확하게 찾아 열기",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(8197-8213)"
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(7957-7973)"
     ],
     "$id": 21985,
     "$reviewed": {
@@ -1971,7 +1971,7 @@
     "fr-FR": "Copier le chemin du fichier",
     "ko-KR": "파일 경로 복사",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(9155-9165)"
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(8892-8902)"
     ],
     "$id": 8538,
     "$reviewed": {
@@ -1997,7 +1997,7 @@
     "fr-FR": "Copié dans le presse-papiers",
     "ko-KR": "클립보드에 복사됨",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(9740-9751)"
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(9464-9475)"
     ],
     "$id": 8539,
     "$reviewed": {
@@ -2023,7 +2023,7 @@
     "fr-FR": "Échec de la copie",
     "ko-KR": "복사 실패",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(9879-9887)"
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(9600-9608)"
     ],
     "$id": 8540,
     "$reviewed": {
@@ -2049,7 +2049,7 @@
     "fr-FR": "Réanalyser",
     "ko-KR": "재분석",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(9975-9983)"
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(9690-9698)"
     ],
     "$id": 8541,
     "$reviewed": {
@@ -2075,9 +2075,9 @@
     "fr-FR": "L'opération a échoué",
     "ko-KR": "작업 실패",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(10389-10397)",
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(10895-10903)",
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(12558-12566)"
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(10095-10103)",
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(10587-10595)",
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(12200-12208)"
     ],
     "$id": 8543,
     "$reviewed": {
@@ -2103,7 +2103,7 @@
     "fr-FR": "Changer le nom du fichier intelligent à partir du modèle",
     "ko-KR": "템플릿에서 스마트 파일 이름 변경",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(11079-11092)"
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(10763-10776)"
     ],
     "$id": 22254,
     "$reviewed": {
@@ -2129,7 +2129,7 @@
     "fr-FR": "Changer l'étiquette",
     "ko-KR": "라벨 변경",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(11364-11372)"
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(11041-11049)"
     ],
     "$id": 22255,
     "$reviewed": {
@@ -2155,7 +2155,7 @@
     "fr-FR": "Localiser dans un répertoire réel",
     "ko-KR": "실제 디렉토리에서 찾기",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(11607-11619)"
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(11276-11288)"
     ],
     "$id": 8545,
     "$reviewed": {
@@ -2181,7 +2181,7 @@
     "fr-FR": "Échec de l'ouverture du répertoire",
     "ko-KR": "디렉터리를 열지 못했습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(11923-11933)"
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(11584-11594)"
     ],
     "$id": 8546,
     "$reviewed": {
@@ -2207,7 +2207,7 @@
     "fr-FR": "Localiser dans le répertoire virtuel",
     "ko-KR": "가상 디렉터리에서 찾기",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(11995-12007)"
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(11651-11663)"
     ],
     "$id": 8547,
     "$reviewed": {
@@ -2233,7 +2233,7 @@
     "fr-FR": "Veuillez d'abord exporter le répertoire virtuel (le répertoire virtuel n'occupe pas d'espace sur le disque dur)",
     "ko-KR": "먼저 가상 디렉터리를 내보내십시오. (가상 디렉터리는 하드 디스크 공간을 차지하지 않습니다.)",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(12386-12410)"
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(12032-12056)"
     ],
     "$id": 8548,
     "$reviewed": {

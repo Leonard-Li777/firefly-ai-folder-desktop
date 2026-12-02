@@ -693,7 +693,7 @@ export const RowRenderer = React.memo(({ index, style, data }: RowRendererProps)
                   key={tagIndex}
                   className="text-xs bg-primary/10 dark:bg-primary/20 text-primary dark:text-primary px-2 py-1 rounded whitespace-nowrap"
                 >
-                  {tag}
+                  <HighlightText text={tag} />
                 </span>
               ))}
               {fileItem.tags.length > 6 && (

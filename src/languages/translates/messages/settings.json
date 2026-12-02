@@ -617,7 +617,7 @@
     "de-DE": "Beispiele: Fügen Sie Comedy-Geschichten mehr Punkte hinzu; das Gewicht technischer Indikatoren reduzieren; Die multimodale Inhaltsbeschreibung konzentriert sich auf Charakterbeziehungen, übersetzt als {activeLanguage}",
     "fr-FR": "Exemples : ajoutez plus de points aux histoires comiques ; réduire le poids des indicateurs techniques ; la description du contenu multimodal se concentre sur les relations entre les personnages, traduites par {activeLanguage}",
     "ko-KR": "예: 코미디 이야기에 더 많은 포인트를 추가합니다. 기술 지표의 가중치를 줄입니다. 다중 모드 콘텐츠 설명은 문자 관계에 중점을 두고 있으며, {activeLanguage}로 번역됩니다.",
-    "$files": ["src/renderer/components/settings/advanced-ai-prompts-settings.tsx(2627-2698)"],
+    "$files": ["src/renderer/components/settings/advanced-ai-prompts-settings.tsx(2547-2617)"],
     "$id": 22320,
     "$reviewed": {
       "ar-EG": "eac4306a",
@@ -641,7 +641,7 @@
     "de-DE": "Beispiel: Intelligente Dateinamen müssen in {activeLanguage} übersetzt werden. Es können maximal 20 Tags generiert werden, und jedes Tag sollte nicht mehr als 2 Wörter umfassen. Mindestens ein Tag muss aus dem Dateinamen extrahiert werden und die anderen müssen aus diesem Satz extrahiert werden: [Glück, Schmerz, Groll,...]",
     "fr-FR": "Exemple : les noms de fichiers intelligents doivent être traduits en {activeLanguage}. Un maximum de 20 balises peuvent être générées, et chaque balise ne doit pas dépasser 2 mots. Au moins une balise doit être extraite du nom du fichier, et les autres doivent être extraites de cet ensemble : [Bonheur, Douleur, Ressentiment,...]",
     "ko-KR": "예: 스마트 파일 이름은 {activeLanguage}로 번역되어야 합니다. 최대 20개의 태그를 생성할 수 있으며, 각 태그는 2단어를 초과할 수 없습니다. 파일 이름에서 최소한 하나의 태그를 추출해야 하며, 나머지 태그는 이 세트에서 추출되어야 합니다: [행복, 고통, 분노,...]",
-    "$files": ["src/renderer/components/settings/advanced-ai-prompts-settings.tsx(2856-2960)"],
+    "$files": ["src/renderer/components/settings/advanced-ai-prompts-settings.tsx(2770-2873)"],
     "$id": 22321,
     "$reviewed": {
       "ar-EG": "ddfc441b",
@@ -665,7 +665,7 @@
     "de-DE": "Erweiterte KI-Prompts",
     "fr-FR": "Prompt IA avancé",
     "ko-KR": "고급 AI 프롬프트",
-    "$files": ["src/renderer/components/settings/advanced-ai-prompts-settings.tsx(3372-3383)"],
+    "$files": ["src/renderer/components/settings/advanced-ai-prompts-settings.tsx(3271-3282)"],
     "$id": 20517,
     "$reviewed": {
       "ar-EG": "88ff6685",
@@ -689,7 +689,7 @@
     "de-DE": "Aktiviert",
     "fr-FR": "Actif",
     "ko-KR": "활성화됨",
-    "$files": ["src/renderer/components/settings/advanced-ai-prompts-settings.tsx(3770-3777)"],
+    "$files": ["src/renderer/components/settings/advanced-ai-prompts-settings.tsx(3661-3668)"],
     "$id": 20518,
     "$reviewed": {
       "ar-EG": "80f6c7e5",
@@ -714,8 +714,8 @@
     "fr-FR": "Le moteur générateur doit être allumé",
     "ko-KR": "생성 엔진을 켜야 합니다",
     "$files": [
-      "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(3781-3793)",
-      "src/renderer/components/settings/unit-recognition-settings.tsx(6021-6033)"
+      "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(3672-3684)",
+      "src/renderer/components/settings/unit-recognition-settings.tsx(5859-5871)"
     ],
     "$id": 28355,
     "$reviewed": {
@@ -740,7 +740,7 @@
     "de-DE": "Anpassen der Prompts, um die Generierungsregeln für Klassifizierungsnamen und Qualitätsbewertungen des Modells zu verfeinern",
     "fr-FR": "Le prompt personnalisé permet d'affiner les règles de génération du modèle pour le nommage des catégories et l'évaluation de la qualité",
     "ko-KR": "사용자 지정 프롬프트를 사용하여 분류 명명 및 품질 평가 생성 규칙을 미세 조정합니다",
-    "$files": ["src/renderer/components/settings/advanced-ai-prompts-settings.tsx(3912-3942)"],
+    "$files": ["src/renderer/components/settings/advanced-ai-prompts-settings.tsx(3799-3829)"],
     "$id": 20520,
     "$reviewed": {
       "ar-EG": "65e03081",
@@ -764,7 +764,7 @@
     "de-DE": "Die generative Engine ist derzeit nicht aktiviert und die Eingabeaufforderungswörter sind derzeit nicht wirksam.",
     "fr-FR": "Le moteur génératif n'est actuellement pas activé et les mots d'invite ne sont pas actuellement en vigueur.",
     "ko-KR": "생성 엔진은 현재 활성화되어 있지 않으며 프롬프트 단어도 현재 적용되지 않습니다.",
-    "$files": ["src/renderer/components/settings/advanced-ai-prompts-settings.tsx(4649-4671)"],
+    "$files": ["src/renderer/components/settings/advanced-ai-prompts-settings.tsx(4522-4544)"],
     "$id": 28356,
     "$reviewed": {
       "ar-EG": "89557b30",
@@ -788,7 +788,7 @@
     "de-DE": "Benutzerdefinierte Qualitätsbewertungen und Eingabeaufforderungen zur Etikettengenerierung basieren auf den Sprachmodellverständnisfähigkeiten der generativen Engine. Es wird wirksam, nachdem der Generativmotor eingeschaltet wurde.",
     "fr-FR": "Les scores de qualité personnalisés et les invites de génération d’étiquettes s’appuient sur les capacités de compréhension du modèle de langage du moteur génératif. Il prend effet après la mise en marche du moteur générateur.",
     "ko-KR": "사용자 정의 품질 점수 및 라벨 생성 프롬프트는 생성 엔진의 언어 모델 이해 기능에 의존합니다. 생성 엔진이 켜진 후에 적용됩니다.",
-    "$files": ["src/renderer/components/settings/advanced-ai-prompts-settings.tsx(4789-4838)"],
+    "$files": ["src/renderer/components/settings/advanced-ai-prompts-settings.tsx(4659-4708)"],
     "$id": 28357,
     "$reviewed": {
       "ar-EG": "2e0bfdf1",
@@ -813,8 +813,8 @@
     "fr-FR": "Allez pour activer le moteur génératif",
     "ko-KR": "생성 엔진 활성화로 이동",
     "$files": [
-      "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(5187-5200)",
-      "src/renderer/components/settings/unit-recognition-settings.tsx(7692-7705)"
+      "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(5047-5060)",
+      "src/renderer/components/settings/unit-recognition-settings.tsx(7492-7505)"
     ],
     "$id": 28358,
     "$reviewed": {
@@ -839,7 +839,7 @@
     "de-DE": "Anleitung zum Optimieren der Prompts",
     "fr-FR": "Notes sur l'optimisation du prompt",
     "ko-KR": "프롬프트 최적화 안내",
-    "$files": ["src/renderer/components/settings/advanced-ai-prompts-settings.tsx(5653-5664)"],
+    "$files": ["src/renderer/components/settings/advanced-ai-prompts-settings.tsx(5503-5514)"],
     "$id": 20524,
     "$reviewed": {
       "ar-EG": "131f4214",
@@ -863,7 +863,7 @@
     "de-DE": "Es wird empfohlen, cloudbasierte Modelle mit hoher Einhaltungsquote oder Modelle mit vielen Parametern zu verwenden. Wenn die KI-Analyse aufgrund einer zu hohen Anzahl von Zeichen in den Prompts fehlschlägt, bitte den Inhalt entsprechend kürzen. Für lokale, leichte kleine Modelle wird empfohlen, den Inhalt auf weniger als 100 Zeichen zu kürzen.",
     "fr-FR": "Il est recommandé d'utiliser un modèle cloud ou un modèle à grands paramètres avec une bonne conformité. Si l'échec de l'analyse IA est causé par un nombre excessif de caractères dans le prompt, veuillez simplifier le contenu de manière appropriée. Pour les modèles locaux légers, il est conseillé de le réduire à moins de 100 caractères.",
     "ko-KR": "순수도를 비교적 잘 따르는 클라우드 모델이나 대량 파라미터 모델을 사용하는 것을 권장합니다. 프롬프트 문자 수가 많아 AI 분석이 실패하는 경우, 내용을 적절히 간결하게 하세요. 로컬 경량 소형 모델을 사용하는 경우 100자 이내로 줄이도록 권장합니다.",
-    "$files": ["src/renderer/components/settings/advanced-ai-prompts-settings.tsx(5712-5790)"],
+    "$files": ["src/renderer/components/settings/advanced-ai-prompts-settings.tsx(5559-5637)"],
     "$id": 20525,
     "$reviewed": {
       "ar-EG": "6b3a81b8",
@@ -887,7 +887,7 @@
     "de-DE": "Qualitätsbewertung: Prompt",
     "fr-FR": "Prompts de notation de la qualité",
     "ko-KR": "질량 채점 프롬프트",
-    "$files": ["src/renderer/components/settings/advanced-ai-prompts-settings.tsx(6311-6322)"],
+    "$files": ["src/renderer/components/settings/advanced-ai-prompts-settings.tsx(6145-6156)"],
     "$id": 20526,
     "$reviewed": {
       "ar-EG": "72bc3c70",
@@ -912,8 +912,8 @@
     "fr-FR": "Le moteur génératif n'est pas activé",
     "ko-KR": "생성 엔진이 활성화되지 않았습니다.",
     "$files": [
-      "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(6595-6607)",
-      "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(9141-9153)"
+      "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(6424-6436)",
+      "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(8908-8920)"
     ],
     "$id": 28359,
     "$reviewed": {
@@ -938,7 +938,7 @@
     "de-DE": "Mehrschichtfokussierung und Gewichtung bei der Bewertung multimodaler Inhalte anpassen",
     "fr-FR": "Ajustement des priorités et de la logique de pondération de la notation du contenu multimodal",
     "ko-KR": "다중 모드 콘텐츠 채점 우선순위 및 가중치 로직 조정",
-    "$files": ["src/renderer/components/settings/advanced-ai-prompts-settings.tsx(6758-6779)"],
+    "$files": ["src/renderer/components/settings/advanced-ai-prompts-settings.tsx(6582-6603)"],
     "$id": 20528,
     "$reviewed": {
       "ar-EG": "8921d875",
@@ -963,9 +963,9 @@
     "fr-FR": "Effacer",
     "ko-KR": "지우기",
     "$files": [
-      "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(7169-7175)",
-      "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(9715-9721)",
-      "src/renderer/components/settings/unit-recognition-settings.tsx(6810-6816)"
+      "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(6982-6988)",
+      "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(9466-9472)",
+      "src/renderer/components/settings/unit-recognition-settings.tsx(6628-6634)"
     ],
     "$id": 20529,
     "$reviewed": {
@@ -991,9 +991,9 @@
     "fr-FR": "Le moteur génératif n'est pas allumé et les mots d'invite ne sont pas encore efficaces.",
     "ko-KR": "생성 엔진이 켜지지 않았고 프롬프트 단어가 아직 효과적이지 않습니다.",
     "$files": [
-      "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(10529-10549)",
-      "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(7994-8014)",
-      "src/renderer/components/settings/unit-recognition-settings.tsx(8470-8490)"
+      "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(10258-10278)",
+      "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(7785-7805)",
+      "src/renderer/components/settings/unit-recognition-settings.tsx(8247-8267)"
     ],
     "$id": 28360,
     "$reviewed": {
@@ -1019,9 +1019,9 @@
     "fr-FR": "Prompt personnalisé configuré",
     "ko-KR": "사용자 정의 프롬프트가 구성되었습니다",
     "$files": [
-      "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(10677-10690)",
-      "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(8146-8159)",
-      "src/renderer/components/settings/unit-recognition-settings.tsx(8859-8872)"
+      "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(10402-10415)",
+      "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(7933-7946)",
+      "src/renderer/components/settings/unit-recognition-settings.tsx(8627-8640)"
     ],
     "$id": 20531,
     "$reviewed": {
@@ -1047,9 +1047,9 @@
     "fr-FR": "Si laissé vide, le modèle de prompt par défaut sera utilisé",
     "ko-KR": "기본 프롬프트 단어 템플릿을 사용하려면 비워 두세요.",
     "$files": [
-      "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(10694-10710)",
-      "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(8163-8179)",
-      "src/renderer/components/settings/unit-recognition-settings.tsx(8876-8892)"
+      "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(10419-10435)",
+      "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(7950-7966)",
+      "src/renderer/components/settings/unit-recognition-settings.tsx(8644-8660)"
     ],
     "$id": 20532,
     "$reviewed": {
@@ -1075,9 +1075,9 @@
     "fr-FR": "Caractères",
     "ko-KR": "문자",
     "$files": [
-      "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(10889-10895)",
-      "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(8366-8372)",
-      "src/renderer/components/settings/unit-recognition-settings.tsx(9065-9071)"
+      "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(10610-10616)",
+      "src/renderer/components/settings/advanced-ai-prompts-settings.tsx(8149-8155)",
+      "src/renderer/components/settings/unit-recognition-settings.tsx(8829-8835)"
     ],
     "$id": 20533,
     "$reviewed": {
@@ -1102,7 +1102,7 @@
     "de-DE": "Prompt für Taggenerierung und intelligente Dateinamen",
     "fr-FR": "Prompt de génération du nom de fichier intelligent et des étiquettes",
     "ko-KR": "태그 및 지능형 파일 이름 생성 프롬프트",
-    "$files": ["src/renderer/components/settings/advanced-ai-prompts-settings.tsx(8851-8868)"],
+    "$files": ["src/renderer/components/settings/advanced-ai-prompts-settings.tsx(8623-8640)"],
     "$id": 20534,
     "$reviewed": {
       "ar-EG": "02bea0d2",
@@ -1126,7 +1126,7 @@
     "de-DE": "Leitet das Modell, wie Schlüsselwörter herauszufinden, Dateinamen zu formatieren und Kategorietags auszuwählen",
     "fr-FR": "Guide le modèle sur la manière d'extraire des mots-clés, de formater les noms de fichiers et de sélectionner les étiquettes de classification",
     "ko-KR": "모델이 키워드를 추출하고 파일 이름을 포맷팅하며 분류 태그를 선택하는 방법을 안내합니다",
-    "$files": ["src/renderer/components/settings/advanced-ai-prompts-settings.tsx(9304-9333)"],
+    "$files": ["src/renderer/components/settings/advanced-ai-prompts-settings.tsx(9066-9095)"],
     "$id": 20535,
     "$reviewed": {
       "ar-EG": "e1551698",
@@ -1150,7 +1150,7 @@
     "de-DE": "Änderungen an Prompts werden automatisch gespeichert (mit Debouncing) und bei allen nachfolgenden Trigger-Datei-Analyse Aufgaben angewendet.",
     "fr-FR": "Les modifications du prompt seront enregistrées automatiquement avec une temporisation en temps réel et appliquées à toutes les tâches d'analyse de fichiers déclenchées ultérieurement.",
     "ko-KR": "프롬프트가 수정되면 실시간으로 디바운싱되어 저장되며 이후 트리거된 모든 파일 분석 작업에 적용됩니다.",
-    "$files": ["src/renderer/components/settings/advanced-ai-prompts-settings.tsx(11201-11237)"],
+    "$files": ["src/renderer/components/settings/advanced-ai-prompts-settings.tsx(10911-10947)"],
     "$id": 20536,
     "$reviewed": {
       "ar-EG": "5574a36a",
@@ -1174,7 +1174,7 @@
     "de-DE": "Schnelle Wörter basieren auf den umfangreichen Sprachmodellfunktionen generativer Engines. Nach dem Einschalten der generativen Engine nimmt die Konfiguration hier automatisch an der Analyse teil.",
     "fr-FR": "Les mots d'invite s'appuient sur les grandes capacités de modèle de langage des moteurs génératifs. Après avoir activé le moteur génératif, la configuration ici participera automatiquement à l'analyse.",
     "ko-KR": "프롬프트 단어는 생성 엔진의 대규모 언어 모델 기능에 의존합니다. 생성 엔진을 켜면 여기의 구성이 자동으로 분석에 참여합니다.",
-    "$files": ["src/renderer/components/settings/advanced-ai-prompts-settings.tsx(11254-11298)"],
+    "$files": ["src/renderer/components/settings/advanced-ai-prompts-settings.tsx(10963-11007)"],
     "$id": 28361,
     "$reviewed": {
       "ar-EG": "06f824f7",
@@ -1198,7 +1198,7 @@
     "de-DE": "Engine-Status: Gut",
     "fr-FR": "Moteur opérationnel",
     "ko-KR": "엔진 상태 양호",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(2093-2103)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(2105-2115)"],
     "$id": 19430,
     "$reviewed": {
       "ar-EG": "9e39826d",
@@ -1222,7 +1222,7 @@
     "de-DE": "Die Engine weist gelegentliche Fehler auf; automatischer Reparaturversuch läuft",
     "fr-FR": "Anomalie intermittente du moteur, réessai automatique en cours",
     "ko-KR": "엔진 간헐적 오류 발생, 자동 재시도 중",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(2146-2163)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(2158-2175)"],
     "$id": 19431,
     "$reviewed": {
       "ar-EG": "28bf8cd5",
@@ -1246,7 +1246,7 @@
     "de-DE": "Die Suchmaschine ist ständig ausgefallen und wurde vorübergehend deaktiviert und wird von der Suchmaschine übernommen.",
     "fr-FR": "Le moteur est en panne continuellement et a été temporairement désactivé et est repris par le moteur de recherche.",
     "ko-KR": "엔진이 지속적으로 오류가 발생하여 일시적으로 비활성화되어 검색 엔진에 의해 대체되고 있습니다.",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(2202-2227)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(2214-2239)"],
     "$id": 28362,
     "$reviewed": {
       "ar-EG": "f683e581",
@@ -1270,7 +1270,7 @@
     "de-DE": "Umstellung abgebrochen und Originalmotor wiederhergestellt",
     "fr-FR": "Commutation annulée et moteur d'origine restauré",
     "ko-KR": "전환이 취소되고 원래 엔진이 복원되었습니다.",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(11136-11151)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(11148-11163)"],
     "$id": 30513,
     "$reviewed": {
       "ar-EG": "4aba751c",
@@ -1294,7 +1294,7 @@
     "de-DE": "Der Vorgang ist fehlgeschlagen, bitte überprüfen Sie das Protokoll",
     "fr-FR": "L'opération a échoué, veuillez vérifier le journal",
     "ko-KR": "작업이 실패,로그를 확인하시기 바랍니다",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(15017-15031)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(15029-15043)"],
     "$id": 20099,
     "$reviewed": {
       "ar-EG": "8ecdcf8c",
@@ -1318,7 +1318,7 @@
     "de-DE": "Engine-Fehler",
     "fr-FR": "Exception de moteur",
     "ko-KR": "엔진 예외",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(16499-16507)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(16511-16519)"],
     "$id": 11422,
     "$reviewed": {
       "ar-EG": "6b61a43f",
@@ -1342,7 +1342,7 @@
     "de-DE": "Gestartet",
     "fr-FR": "Démarré",
     "ko-KR": "시작됨",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(16546-16553)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(16558-16565)"],
     "$id": 19433,
     "$reviewed": {
       "ar-EG": "16c1ad47",
@@ -1366,7 +1366,7 @@
     "de-DE": "Verbunden",
     "fr-FR": "Connecté",
     "ko-KR": "연결됨",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(16594-16601)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(16606-16613)"],
     "$id": 20101,
     "$reviewed": {
       "ar-EG": "ebd4b515",
@@ -1391,9 +1391,9 @@
     "fr-FR": "Détection en cours...",
     "ko-KR": "감지 중...",
     "$files": [
-      "src/renderer/components/settings/ai-engine-config-settings.tsx(16642-16652)",
-      "src/renderer/components/settings/content-extraction-settings.tsx(15950-15960)",
-      "src/renderer/components/settings/content-extraction-settings.tsx(17184-17194)",
+      "src/renderer/components/settings/ai-engine-config-settings.tsx(16654-16664)",
+      "src/renderer/components/settings/content-extraction-settings.tsx(15571-15581)",
+      "src/renderer/components/settings/content-extraction-settings.tsx(16781-16791)",
       "src/renderer/components/settings/workspace/ContentExtractionTab.tsx(21670-21680)",
       "src/renderer/components/settings/workspace/ContentExtractionTab.tsx(22892-22902)"
     ],
@@ -1420,7 +1420,7 @@
     "de-DE": "Engine nicht installiert",
     "fr-FR": "Moteur non déployé",
     "ko-KR": "엔진 미배포",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(16696-16705)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(16708-16717)"],
     "$id": 20102,
     "$reviewed": {
       "ar-EG": "cf340f6e",
@@ -1444,7 +1444,7 @@
     "de-DE": "Nicht verbunden",
     "fr-FR": "Non connecté",
     "ko-KR": "미연결",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(16737-16744)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(16749-16756)"],
     "$id": 20103,
     "$reviewed": {
       "ar-EG": "46e8c49b",
@@ -1468,7 +1468,7 @@
     "de-DE": "Die Datei ist beschädigt und muss repariert werden",
     "fr-FR": "Le fichier est endommagé et doit être réparé",
     "ko-KR": "파일이 손상되어 복구가 필요합니다",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(21195-21207)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(21473-21485)"],
     "$id": 31558,
     "$reviewed": {
       "ar-EG": "bb45bb1d",
@@ -1493,7 +1493,7 @@
     "fr-FR": "Non installé",
     "ko-KR": "미설치",
     "$files": [
-      "src/renderer/components/settings/ai-engine-config-settings.tsx(21456-21463)",
+      "src/renderer/components/settings/ai-engine-config-settings.tsx(21734-21741)",
       "src/renderer/components/settings/workspace/workspace-audit-helpers.ts(5052-5059)",
       "src/renderer/components/settings/workspace/workspace-audit-helpers.ts(5203-5210)"
     ],
@@ -1520,7 +1520,7 @@
     "de-DE": "Sicherungsschutz",
     "fr-FR": "Protection par fusible",
     "ko-KR": "퓨즈 보호",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(21768-21776)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(22046-22054)"],
     "$id": 30514,
     "$reviewed": {
       "ar-EG": "2e860d2c",
@@ -1544,7 +1544,7 @@
     "de-DE": "Kein Speicher mehr",
     "fr-FR": "Manque de mémoire",
     "ko-KR": "메모리 부족",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(22088-22096)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(22366-22374)"],
     "$id": 30515,
     "$reviewed": {
       "ar-EG": "e0ada6db",
@@ -1568,7 +1568,7 @@
     "de-DE": "Laden...",
     "fr-FR": "Chargement...",
     "ko-KR": "로드 중...",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(22424-22434)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(22702-22712)"],
     "$id": 30516,
     "$reviewed": {
       "ar-EG": "e0dd8d5e",
@@ -1594,7 +1594,7 @@
     "ko-KR": "준비가 된",
     "$files": [
       "src/renderer/components/settings/VramArbiterMeterCard.tsx(10676-10684)",
-      "src/renderer/components/settings/ai-engine-config-settings.tsx(22891-22899)",
+      "src/renderer/components/settings/ai-engine-config-settings.tsx(23169-23177)",
       "src/renderer/components/settings/cpu-engine-dashboard.tsx(2810-2818)"
     ],
     "$id": 23043,
@@ -1620,7 +1620,7 @@
     "de-DE": "Modell nicht geladen",
     "fr-FR": "Modèle non chargé",
     "ko-KR": "모델이 로드되지 않았습니다.",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(23134-23143)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(23412-23421)"],
     "$id": 30517,
     "$reviewed": {
       "ar-EG": "a4c28f29",
@@ -1644,7 +1644,7 @@
     "de-DE": "Das Starten der Firefly AI Folder-Engine ist fehlgeschlagen. Bitte öffnen Sie die Firefly AI Folder-Engine manuell über das Startmenü und versuchen Sie es erneut",
     "fr-FR": "Échec du démarrage du moteur IA Firefly, veuillez ouvrir manuellement le moteur IA Firefly depuis le menu Démarrer puis réessayer",
     "ko-KR": "Firefly AI 엔진 시작 실패. 시작 메뉴에서 Firefly AI 엔진을 수동으로 시작한 후 다시 시도하십시오",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(23823-23857)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(24321-24355)"],
     "$id": 19434,
     "$reviewed": {
       "ar-EG": "00898d78",
@@ -1668,7 +1668,7 @@
     "de-DE": "Reiner lokaler CPU-Betrieb, nur wenige hundert Megabyte Speicher, Antwort der zweiten Ebene mit 0 Schwellenwert, vollständig offline und privat.",
     "fr-FR": "Fonctionnement local pur du processeur, seulement quelques centaines de mégaoctets de mémoire, réponse de deuxième niveau à seuil 0, complètement hors ligne et privé.",
     "ko-KR": "순수 CPU 로컬 작업, 불과 수백 메가바이트의 메모리, 0-임계값 2차 수준 응답, 완전 오프라인 및 비공개입니다.",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(23977-24013)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(24475-24511)"],
     "$id": 30518,
     "$reviewed": {
       "ar-EG": "849e5fac",
@@ -1692,7 +1692,7 @@
     "de-DE": "Eine lokal ausgeführte KI-Dienstleistung mit Hardwarebeschleunigung, die von der eigenentwickelten und quelloffenen KI-Engine von Firefly AI Folder unterstützt wird und die datenschutzkonforme Offline-Nutzung sicherstellt.",
     "fr-FR": "Prise en charge par Firefly AI Folder, application open source indépendante offrant un service local accéléré par le matériel, utilisée hors ligne pour la confidentialité et la sécurité.",
     "ko-KR": "Firefly AI 엔진 독립 오픈소스 앱이 하드웨어 가속 로컬 AI 서비스를 제공하여 오프라인에서도 안전하게 프라이버시를 보호하며 사용할 수 있습니다.",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(24027-24069)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(24525-24567)"],
     "$id": 19435,
     "$reviewed": {
       "ar-EG": "3f5b5a83",
@@ -1716,7 +1716,7 @@
     "de-DE": "Verbindung zu anderen KI-Diensten Dritter zur Analyse, um eine leistungsfähigere sprachliche Erkennungsfähigkeit zu bieten; hierfür muss eine Netzwerkverbindung bestehen.",
     "fr-FR": "Connectez d'autres services d'IA tiers pour une analyse, offrant de meilleures capacités de cognition linguistique. Une connexion réseau est requise.",
     "ko-KR": "기타 제3자 AI 서비스에 연결하여 분석을 수행하며, 더 강력한 언어 인지 기능을 제공합니다. 네트워크 연결 유지가 필요합니다.",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(24083-24122)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(24581-24620)"],
     "$id": 19436,
     "$reviewed": {
       "ar-EG": "edbfa5db",
@@ -1741,8 +1741,8 @@
     "fr-FR": "Allumez le moteur générateur",
     "ko-KR": "생성 엔진을 켜세요",
     "$files": [
-      "src/renderer/components/settings/ai-engine-config-settings.tsx(28035-28046)",
-      "src/renderer/components/settings/ai-engine-config-settings.tsx(28700-28711)"
+      "src/renderer/components/settings/ai-engine-config-settings.tsx(28533-28544)",
+      "src/renderer/components/settings/ai-engine-config-settings.tsx(29198-29209)"
     ],
     "$id": 28363,
     "$reviewed": {
@@ -1768,7 +1768,7 @@
     "fr-FR": "Activé",
     "ko-KR": "활성화됨",
     "$files": [
-      "src/renderer/components/settings/ai-engine-config-settings.tsx(28382-28389)",
+      "src/renderer/components/settings/ai-engine-config-settings.tsx(28880-28887)",
       "src/renderer/components/settings/workspace/workspace-audit-helpers.ts(5143-5150)"
     ],
     "$id": 19438,
@@ -1795,7 +1795,7 @@
     "fr-FR": "Désactivé",
     "ko-KR": "비활성화됨",
     "$files": [
-      "src/renderer/components/settings/ai-engine-config-settings.tsx(28393-28400)",
+      "src/renderer/components/settings/ai-engine-config-settings.tsx(28891-28898)",
       "src/renderer/components/settings/workspace/workspace-audit-helpers.ts(6300-6307)"
     ],
     "$id": 19439,
@@ -1821,7 +1821,7 @@
     "de-DE": "Wählen Sie die effektive Engine aus: Wenn sie aktiviert ist, kann sie ein besseres KI-Analyseerlebnis unterstützen. Bei Deaktivierung wird nur die Abruf-Engine verwendet und die generative Engine ist nicht aktiviert, um Ressourcen zu belegen.",
     "fr-FR": "Sélectionnez le moteur efficace : lorsqu'il est activé, il peut prendre en charge une meilleure expérience d'analyse de l'IA. Lorsqu'il est désactivé, seul le moteur de récupération est utilisé et le moteur génératif n'est pas autorisé à occuper des ressources.",
     "ko-KR": "효과적인 엔진 선택: 활성화하면 더 나은 AI 분석 경험을 지원할 수 있습니다. 비활성화되면 검색 엔진만 사용되며 생성 엔진은 리소스를 점유할 수 없습니다.",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(28515-28582)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(29013-29080)"],
     "$id": 28364,
     "$reviewed": {
       "ar-EG": "511dbdc1",
@@ -1845,7 +1845,7 @@
     "de-DE": "Generative Engine deaktiviert",
     "fr-FR": "Moteur générateur désactivé",
     "ko-KR": "생성 엔진이 비활성화되었습니다.",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(29338-29350)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(29836-29848)"],
     "$id": 28365,
     "$reviewed": {
       "ar-EG": "5f961fd2",
@@ -1869,7 +1869,7 @@
     "de-DE": "Die generative KI-Analyse ist deaktiviert und Dateien werden automatisch von der integrierten Lightweight-Retrieval-Engine verarbeitet.",
     "fr-FR": "L'analyse générative de l'IA est désactivée et les fichiers seront automatiquement traités par le moteur de récupération léger intégré.",
     "ko-KR": "AI 생성 분석이 꺼지고 내장된 경량 검색 엔진에 의해 파일이 자동으로 처리됩니다.",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(29471-29504)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(29969-30002)"],
     "$id": 28366,
     "$reviewed": {
       "ar-EG": "fc86001c",
@@ -1893,7 +1893,7 @@
     "de-DE": "Möglichkeiten zur Suchmaschinenbindung",
     "fr-FR": "Capacités de rétention des moteurs de recherche",
     "ko-KR": "검색 엔진 보존 기능",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(29948-29961)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(30446-30459)"],
     "$id": 28367,
     "$reviewed": {
       "ar-EG": "5930e4e7",
@@ -1917,7 +1917,7 @@
     "de-DE": "Unterstützt die automatische und präzise Verschlagwortung von Dateien",
     "fr-FR": "Prise en charge de l'attribution automatique d'étiquettes précises aux fichiers",
     "ko-KR": "파일에는 자동적으로 정확한 태그를 지정할 수 있음",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(30086-30102)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(30584-30600)"],
     "$id": 19563,
     "$reviewed": {
       "ar-EG": "d55d94c8",
@@ -1941,7 +1941,7 @@
     "de-DE": "Unterstützt die semantische Suche nach Bild- und Textinhalten",
     "fr-FR": "Prise en charge de la recherche sémantique du contenu texte et image",
     "ko-KR": "텍스트와 이미지 콘텐츠의 의미 기반 검색 지원",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(30127-30142)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(30625-30640)"],
     "$id": 19564,
     "$reviewed": {
       "ar-EG": "a57d7fe8",
@@ -1965,7 +1965,7 @@
     "de-DE": "Unterstützt intelligente Dateinamen und Beschreibungen",
     "fr-FR": "Prise en charge de noms de fichiers et de descriptions intelligents",
     "ko-KR": "지능형 파일 이름 및 설명 지원",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(30167-30181)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(30665-30679)"],
     "$id": 19565,
     "$reviewed": {
       "ar-EG": "0da564fb",
@@ -1989,7 +1989,7 @@
     "de-DE": "Unterstützt die Generierung von Ordnungsstrukturen für Dateien und die Kategorisierung nach Verzeichnisstruktur",
     "fr-FR": "Prise en charge de la génération d'une structure de répertoires d'organisation des fichiers et de la classification selon cette structure",
     "ko-KR": "파일 정리를 위한 디렉터리 구조 생성 지원, 디렉터리 구조에 따른 분류 지원",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(30206-30232)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(30704-30730)"],
     "$id": 19566,
     "$reviewed": {
       "ar-EG": "b52c7fd9",
@@ -2013,7 +2013,7 @@
     "de-DE": "Leichtgewichtig und schnell, unterstützt alle Hardwareumgebungen",
     "fr-FR": "Léger et rapide, compatible avec tous les environnements matériels",
     "ko-KR": "경량 및 고속, 모든 하드웨어 환경 지원",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(30257-30274)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(30755-30772)"],
     "$id": 19567,
     "$reviewed": {
       "ar-EG": "490ba8e5",
@@ -2037,7 +2037,7 @@
     "de-DE": "Entsperrt durch Einschalten des Generativmotors",
     "fr-FR": "Débloqué en allumant le moteur générateur",
     "ko-KR": "생성 엔진을 켜면 잠금 해제됩니다.",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(31073-31087)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(31571-31585)"],
     "$id": 28368,
     "$reviewed": {
       "ar-EG": "bdcf999d",
@@ -2061,7 +2061,7 @@
     "de-DE": "Intelligente, vertiefte Nachbearbeitung von Dateinamen und Beschreibungen (Abschied vom mechanischen Stil)",
     "fr-FR": "Reformulation approfondie intelligente des noms de fichiers et descriptions (fini le ton mécanique)",
     "ko-KR": "파일 이름 및 설명의 자연스러운 심층 정제(기계적인 느낌 제거)",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(31212-31235)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(31710-31733)"],
     "$id": 20540,
     "$reviewed": {
       "ar-EG": "245b6dde",
@@ -2085,7 +2085,7 @@
     "de-DE": "Erweitern Sie weitere Datei-Tags",
     "fr-FR": "Développer plus de balises de fichier",
     "ko-KR": "더 많은 파일 태그 확장",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(31260-31272)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(31758-31770)"],
     "$id": 31419,
     "$reviewed": {
       "ar-EG": "194c83a3",
@@ -2109,7 +2109,7 @@
     "de-DE": "Natürliche, vertiefte sprachliche Beschreibung von Bildern und visuellem Inhalt",
     "fr-FR": "Description approfondie en langage naturel des images et contenus visuels",
     "ko-KR": "이미지 및 시각 콘텐츠의 자연어 심층 설명",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(31297-31317)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(31795-31815)"],
     "$id": 20541,
     "$reviewed": {
       "ar-EG": "65e77ff6",
@@ -2133,7 +2133,7 @@
     "de-DE": "Intelligente Bewertung der Dateigüte nach fachlichen Kriterien",
     "fr-FR": "Évaluation intelligente de la qualité des fichiers selon des critères professionnels",
     "ko-KR": "전문적 차원 기준에 따른 파일 품질의 지능형 평가",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(31342-31359)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(31840-31857)"],
     "$id": 20542,
     "$reviewed": {
       "ar-EG": "954398a8",
@@ -2157,7 +2157,7 @@
     "de-DE": "Erstellen mehrerer Dateibestandspläne zur freien Auswahl",
     "fr-FR": "Génération de plusieurs plans de rangement de fichiers au choix",
     "ko-KR": "다양한 파일 정리 방식 생성으로 자유로운 선택 가능",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(31384-31403)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(31882-31901)"],
     "$id": 20543,
     "$reviewed": {
       "ar-EG": "811082ab",
@@ -2181,7 +2181,7 @@
     "de-DE": "Aktiver Engine-Typ",
     "fr-FR": "Moteur actif",
     "ko-KR": "적용 엔진",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(32191-32199)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(32689-32697)"],
     "$id": 19443,
     "$reviewed": {
       "ar-EG": "526e7d00",
@@ -2205,7 +2205,7 @@
     "de-DE": "Leichte CPU-Engine",
     "fr-FR": "Moteur CPU léger",
     "ko-KR": "경량 CPU 엔진",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(32484-32495)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(32982-32993)"],
     "$id": 30519,
     "$reviewed": {
       "ar-EG": "3187e4c6",
@@ -2230,7 +2230,7 @@
     "fr-FR": "Réparer",
     "ko-KR": "수리하다",
     "$files": [
-      "src/renderer/components/settings/ai-engine-config-settings.tsx(33337-33344)",
+      "src/renderer/components/settings/ai-engine-config-settings.tsx(33835-33842)",
       "src/renderer/components/settings/workspace/WorkspaceConfigAuditTab.tsx(31931-31938)"
     ],
     "$id": 31559,
@@ -2256,7 +2256,7 @@
     "de-DE": "Download-Engine",
     "fr-FR": "Moteur de téléchargement",
     "ko-KR": "다운로드 엔진",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(33348-33356)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(33846-33854)"],
     "$id": 31420,
     "$reviewed": {
       "ar-EG": "0e3100d8",
@@ -2281,9 +2281,9 @@
     "fr-FR": "Moteur AI Firefly",
     "ko-KR": "Firefly AI Folder 엔진",
     "$files": [
-      "src/renderer/components/settings/ai-engine-config-settings.tsx(33574-33584)",
-      "src/renderer/components/settings/ai-engine-config-settings.tsx(39544-39554)",
-      "src/renderer/components/settings/ai-engine-config-settings.tsx(39611-39621)"
+      "src/renderer/components/settings/ai-engine-config-settings.tsx(34072-34082)",
+      "src/renderer/components/settings/ai-engine-config-settings.tsx(40042-40052)",
+      "src/renderer/components/settings/ai-engine-config-settings.tsx(40109-40119)"
     ],
     "$id": 19444,
     "$reviewed": {
@@ -2308,7 +2308,7 @@
     "de-DE": "Ihr Gerät verfügt über weniger als 4 GB Videospeicher. Es wird empfohlen, eine leichte CPU-Engine zu verwenden.",
     "fr-FR": "Votre appareil dispose de moins de 4 Go de mémoire vidéo. Il est recommandé d'utiliser un moteur CPU léger.",
     "ko-KR": "귀하의 장치에는 4GB 미만의 비디오 메모리가 있습니다. 가벼운 CPU 엔진을 사용하는 것이 좋습니다.",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(33834-33862)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(34332-34360)"],
     "$id": 30521,
     "$reviewed": {
       "ar-EG": "6f2bc8e0",
@@ -2332,7 +2332,7 @@
     "de-DE": "Cloud-basierte AI-Engine",
     "fr-FR": "Moteur IA cloud",
     "ko-KR": "클라우드 AI 엔진",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(34037-34047)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(34535-34545)"],
     "$id": 19445,
     "$reviewed": {
       "ar-EG": "7251a5b7",
@@ -2356,7 +2356,7 @@
     "de-DE": "Bitte wählen Sie den Cloud-Dienst aus und schließen Sie die Konfiguration ab.Die Engine schaltet automatisch um...",
     "fr-FR": "Veuillez sélectionner le service cloud et terminer la configuration, le moteur basculera automatiquement...",
     "ko-KR": "클라우드 서비스를 선택하고 구성을 완료하십시오,엔진이 자동으로 전환됩니다...",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(35082-35108)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(35580-35606)"],
     "$id": 41013,
     "$reviewed": {
       "ar-EG": "aaca7c67",
@@ -2380,7 +2380,7 @@
     "de-DE": "Engine-Wechsel läuft (bereits über 3 Sekunden); Sie können weiter warten oder sofort abbrechen.",
     "fr-FR": "Le changement de moteur est en cours (attend plus de 3 secondes), vous pouvez continuer à attendre ou annuler immédiatement.",
     "ko-KR": "엔진 전환이 진행 중인 경우(3초 이상 대기 중) 계속 대기하거나 즉시 취소할 수 있습니다.",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(35132-35170)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(35630-35668)"],
     "$id": 30523,
     "$reviewed": {
       "ar-EG": "568d9fce",
@@ -2404,7 +2404,7 @@
     "de-DE": "Schalter abbrechen und Originalmotor wiederherstellen",
     "fr-FR": "Annuler le changement et restaurer le moteur d'origine",
     "ko-KR": "전환을 취소하고 원래 엔진을 복원합니다.",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(35659-35673)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(36157-36171)"],
     "$id": 30524,
     "$reviewed": {
       "ar-EG": "222ca92d",
@@ -2428,7 +2428,7 @@
     "de-DE": "Modelldenkenmodus",
     "fr-FR": "Mode de pensée modèle",
     "ko-KR": "모델 사고 모드",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(37127-37137)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(37625-37635)"],
     "$id": 7738,
     "$reviewed": {
       "ar-EG": "c6a587a8",
@@ -2452,7 +2452,7 @@
     "de-DE": "Wird den Zeitverbrauch erhöhen",
     "fr-FR": "Augmentera la consommation de temps",
     "ko-KR": "시간 소모가 늘어나게 됩니다",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(37348-37357)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(37846-37855)"],
     "$id": 8286,
     "$reviewed": {
       "ar-EG": "e192b8e4",
@@ -2476,7 +2476,7 @@
     "de-DE": "Nach dem Einschalten können lokale und Cloud-Modelle in den Denkmodus wechseln, was möglicherweise die Qualität der KI-Analyse verbessert, aber auch die Reaktionszeit erheblich verlängert.",
     "fr-FR": "Après l'avoir activé, les modèles locaux et cloud sont autorisés à passer en mode réflexion, ce qui peut améliorer la qualité de l'analyse de l'IA, mais augmentera considérablement le temps de réponse.",
     "ko-KR": "이 기능을 켜면 로컬 및 클라우드 모델이 사고 모드를 시작할 수 있어 AI 분석 품질이 향상될 수 있지만 응답 시간이 크게 늘어납니다.",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(37582-37656)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(38080-38154)"],
     "$id": 7850,
     "$reviewed": {
       "ar-EG": "efb66020",
@@ -2500,7 +2500,7 @@
     "de-DE": "Modelle mit dem Tag „Instruct“ werden nicht unterstützt.",
     "fr-FR": "Les modèles étiquetés Instruct ne sont pas pris en charge.",
     "ko-KR": "Instruct 태그가 지정된 모델은 지원되지 않습니다.",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(37818-37841)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(38316-38339)"],
     "$id": 7741,
     "$reviewed": {
       "ar-EG": "b4845c1e",
@@ -2524,7 +2524,7 @@
     "de-DE": "Lokaler Kommunikationsport",
     "fr-FR": "Port de communication local",
     "ko-KR": "로컬 통신 포트",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(40506-40516)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(41004-41014)"],
     "$id": 20107,
     "$reviewed": {
       "ar-EG": "af1a15ac",
@@ -2548,7 +2548,7 @@
     "de-DE": "Wird gestoppt ...",
     "fr-FR": "Arrêt en cours...",
     "ko-KR": "중지 중...",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(41633-41643)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(42228-42238)"],
     "$id": 19446,
     "$reviewed": {
       "ar-EG": "e2cffb2b",
@@ -2572,7 +2572,7 @@
     "de-DE": "Service stoppen",
     "fr-FR": "Arrêter le service",
     "ko-KR": "서비스 중지",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(41647-41655)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(42242-42250)"],
     "$id": 19447,
     "$reviewed": {
       "ar-EG": "b257266c",
@@ -2597,8 +2597,8 @@
     "fr-FR": "Démarrage en cours...",
     "ko-KR": "시작 중...",
     "$files": [
-      "src/renderer/components/settings/ai-engine-config-settings.tsx(42375-42385)",
-      "src/renderer/components/settings/ai-engine-config-settings.tsx(49438-49448)"
+      "src/renderer/components/settings/ai-engine-config-settings.tsx(43000-43010)",
+      "src/renderer/components/settings/ai-engine-config-settings.tsx(52558-52568)"
     ],
     "$id": 20109,
     "$reviewed": {
@@ -2623,7 +2623,7 @@
     "de-DE": "Service starten",
     "fr-FR": "Démarrer le service",
     "ko-KR": "서비스 시작",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(42389-42397)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(43014-43022)"],
     "$id": 19448,
     "$reviewed": {
       "ar-EG": "ad9dc78b",
@@ -2647,7 +2647,10 @@
     "de-DE": "Verwalten Sie Modelle in der Firefly AI-Engine",
     "fr-FR": "Gérer les modèles dans le moteur Firefly AI",
     "ko-KR": "Firefly AI 엔진에서 모델 관리",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(43084-43100)"],
+    "$files": [
+      "src/renderer/components/settings/ai-engine-config-settings.tsx(43739-43755)",
+      "src/renderer/components/settings/ai-engine-config-settings.tsx(45862-45878)"
+    ],
     "$id": 30525,
     "$reviewed": {
       "ar-EG": "a5ee9053",
@@ -2661,77 +2664,44 @@
       "ru-RU": "43804535"
     }
   },
-  "计算引擎": {
-    "en-US": "Computing Engine",
-    "es-ES": "Motor de cómputo",
-    "ar-EG": "محرك الحساب",
-    "pt-PT": "Motor de computação",
-    "ru-RU": "Вычислительный двигатель",
-    "ja-JP": "計算エンジン",
-    "de-DE": "Berechnungs-Engine",
-    "fr-FR": "Moteur de calcul",
-    "ko-KR": "컴퓨팅 엔진",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(43794-43802)"],
-    "$id": 19450,
-    "$reviewed": {
-      "ar-EG": "03b3fc04",
-      "de-DE": "bbbc93ee",
-      "en-US": "b09fb870",
-      "es-ES": "634d0fb2",
-      "fr-FR": "416bc05b",
-      "ja-JP": "7ee59928",
-      "ko-KR": "08c03cf7",
-      "pt-PT": "4d1fb94e",
-      "ru-RU": "696448fa"
-    }
+  "首次使用，请先安装模型与运行组件": {
+    "en-US": "For first time use, please install the model and running components first",
+    "es-ES": "Para el uso por primera vez, instale primero el modelo y los componentes en ejecución.",
+    "ar-EG": "عند الاستخدام لأول مرة، يرجى تثبيت النموذج وتشغيل المكونات أولاً",
+    "pt-PT": "Para uso pela primeira vez, instale primeiro o modelo e os componentes em execução",
+    "ru-RU": "При первом использовании сначала установите модель и работающие компоненты.",
+    "ja-JP": "初めて使用する場合は、最初にモデルと実行コンポーネントをインストールしてください",
+    "de-DE": "Bei der ersten Verwendung installieren Sie bitte zuerst das Modell und die laufenden Komponenten",
+    "fr-FR": "Pour la première utilisation, veuillez d'abord installer le modèle et les composants en cours d'exécution.",
+    "ko-KR": "처음 사용하는 경우 먼저 모델과 실행 구성 요소를 설치하십시오.",
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(44657-44677)"],
+    "$id": 33320
   },
-  "未知": {
-    "en-US": "Unknown",
-    "es-ES": "Desconocido",
-    "ar-EG": "مجهول",
-    "pt-PT": "Desconhecido",
-    "ru-RU": "неизвестный",
-    "ja-JP": "不明",
-    "de-DE": "Unbekannt",
-    "fr-FR": "Inconnu",
-    "ko-KR": "알려지지 않은",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(44288-44294)"],
-    "$id": 10571,
-    "$reviewed": {
-      "ar-EG": "0ded3785",
-      "de-DE": "d0b00a9f",
-      "en-US": "bc7819b3",
-      "es-ES": "452c8a12",
-      "fr-FR": "f3cfc645",
-      "ja-JP": "75e9dd8f",
-      "ko-KR": "0d56603e",
-      "pt-PT": "11ab623f",
-      "ru-RU": "d02f8333"
-    }
+  "请前往萤核AI引擎下载所需的 AI 模型与计算组件。安装完成后返回此处即可自动就绪，全程本地离线运行，保护数据隐私。": {
+    "en-US": "Please go to Firefly AI ​​Engine to download the required AI models and computing components. After the installation is completed, return here and it will be automatically ready. The entire process will run locally and offline to protect data privacy.",
+    "es-ES": "Vaya a Firefly AI ​​Engine para descargar los modelos de IA y los componentes informáticos necesarios. Una vez completada la instalación, regrese aquí y estará listo automáticamente. Todo el proceso se ejecutará localmente y sin conexión para proteger la privacidad de los datos.",
+    "ar-EG": "يرجى الانتقال إلى Firefly AI ​​Engine لتنزيل نماذج الذكاء الاصطناعي ومكونات الحوسبة المطلوبة. بعد اكتمال التثبيت، ارجع إلى هنا وسيكون جاهزًا تلقائيًا. سيتم تشغيل العملية بأكملها محليًا وبدون اتصال بالإنترنت لحماية خصوصية البيانات.",
+    "pt-PT": "Acesse Firefly AI ​​​​Engine para baixar os modelos de IA e componentes de computação necessários. Após a conclusão da instalação, volte aqui e ele estará automaticamente pronto. Todo o processo será executado localmente e offline para proteger a privacidade dos dados.",
+    "ru-RU": "Пожалуйста, перейдите на Firefly AI ​​Engine, чтобы загрузить необходимые модели искусственного интеллекта и вычислительные компоненты. После завершения установки вернитесь сюда и она будет автоматически готова. Весь процесс будет выполняться локально и автономно для защиты конфиденциальности данных.",
+    "ja-JP": "Firefly AI Engine にアクセスして、必要な AI モデルとコンピューティング コンポーネントをダウンロードしてください。インストールが完了したら、ここに戻ると自動的に準備が整います。データのプライバシーを保護するために、プロセス全体がローカルおよびオフラインで実行されます。",
+    "de-DE": "Bitte gehen Sie zur Firefly AI ​​Engine, um die erforderlichen KI-Modelle und Computerkomponenten herunterzuladen. Nachdem die Installation abgeschlossen ist, kehren Sie hierher zurück und es ist automatisch bereit. Der gesamte Prozess wird lokal und offline ausgeführt, um den Datenschutz zu schützen.",
+    "fr-FR": "Veuillez vous rendre sur Firefly AI ​​Engine pour télécharger les modèles d'IA et les composants informatiques requis. Une fois l'installation terminée, revenez ici et elle sera automatiquement prête. L'ensemble du processus s'exécutera localement et hors ligne pour protéger la confidentialité des données.",
+    "ko-KR": "필요한 AI 모델과 컴퓨팅 구성요소를 다운로드하려면 Firefly AI ​​Engine으로 이동하세요. 설치가 완료된 후 여기로 돌아오면 자동으로 준비됩니다. 데이터 개인 정보 보호를 위해 전체 프로세스는 로컬 및 오프라인으로 실행됩니다.",
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(44839-44930)"],
+    "$id": 33321
   },
-  "离线": {
-    "en-US": "Offline",
-    "es-ES": "Sin conexión",
-    "ar-EG": "غير متصل",
-    "pt-PT": "Desligado",
-    "ru-RU": "Офлайн",
-    "ja-JP": "オフライン",
-    "de-DE": "Offline",
-    "fr-FR": "Hors ligne",
-    "ko-KR": "오프라인",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(44328-44334)"],
-    "$id": 20113,
-    "$reviewed": {
-      "ar-EG": "46e8c49b",
-      "de-DE": "e01fa717",
-      "en-US": "e01fa717",
-      "es-ES": "33b7e702",
-      "fr-FR": "2b3e7dce",
-      "ja-JP": "d32cd8eb",
-      "ko-KR": "7e422cfc",
-      "pt-PT": "442c8328",
-      "ru-RU": "aba1153e"
-    }
+  "正在打开萤核AI引擎...": {
+    "en-US": "Opening Firefly AI ​​engine...",
+    "es-ES": "Abriendo el motor Firefly AI...",
+    "ar-EG": "فتح محرك Firefly AI ​​...",
+    "pt-PT": "Abrindo o mecanismo Firefly AI ​​...",
+    "ru-RU": "Открытие движка Firefly AI...",
+    "ja-JP": "Firefly AIエンジンを開く...",
+    "de-DE": "Eröffnung der Firefly AI-Engine...",
+    "fr-FR": "Ouverture du moteur Firefly AI...",
+    "ko-KR": "잉허 AI 엔진 오픈…",
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(45813-45830)"],
+    "$id": 33322
   },
   "已安装模型": {
     "en-US": "Installed Models",
@@ -2743,7 +2713,10 @@
     "de-DE": "Installierte Modelle",
     "fr-FR": "Modèles installés",
     "ko-KR": "설치된 모델",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(44672-44681)"],
+    "$files": [
+      "src/renderer/components/settings/ai-engine-config-settings.tsx(46127-46136)",
+      "src/renderer/components/settings/ai-engine-config-settings.tsx(47679-47688)"
+    ],
     "$id": 19453,
     "$reviewed": {
       "ar-EG": "639a2817",
@@ -2767,7 +2740,10 @@
     "de-DE": "Verfügbar",
     "fr-FR": "Disponibles",
     "ko-KR": "개 사용 가능",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(44929-44936)"],
+    "$files": [
+      "src/renderer/components/settings/ai-engine-config-settings.tsx(46173-46180)",
+      "src/renderer/components/settings/ai-engine-config-settings.tsx(47944-47951)"
+    ],
     "$id": 19575,
     "$reviewed": {
       "ar-EG": "784d2f22",
@@ -2781,6 +2757,78 @@
       "ru-RU": "4a4f8f87"
     }
   },
+  "计算引擎": {
+    "en-US": "Computing Engine",
+    "es-ES": "Motor de cómputo",
+    "ar-EG": "محرك الحساب",
+    "pt-PT": "Motor de computação",
+    "ru-RU": "Вычислительный двигатель",
+    "ja-JP": "計算エンジン",
+    "de-DE": "Berechnungs-Engine",
+    "fr-FR": "Moteur de calcul",
+    "ko-KR": "컴퓨팅 엔진",
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(46771-46779)"],
+    "$id": 19450,
+    "$reviewed": {
+      "ar-EG": "03b3fc04",
+      "de-DE": "bbbc93ee",
+      "en-US": "b09fb870",
+      "es-ES": "634d0fb2",
+      "fr-FR": "416bc05b",
+      "ja-JP": "7ee59928",
+      "ko-KR": "08c03cf7",
+      "pt-PT": "4d1fb94e",
+      "ru-RU": "696448fa"
+    }
+  },
+  "未知": {
+    "en-US": "Unknown",
+    "es-ES": "Desconocido",
+    "ar-EG": "مجهول",
+    "pt-PT": "Desconhecido",
+    "ru-RU": "неизвестный",
+    "ja-JP": "不明",
+    "de-DE": "Unbekannt",
+    "fr-FR": "Inconnu",
+    "ko-KR": "알려지지 않은",
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(47283-47289)"],
+    "$id": 10571,
+    "$reviewed": {
+      "ar-EG": "0ded3785",
+      "de-DE": "d0b00a9f",
+      "en-US": "bc7819b3",
+      "es-ES": "452c8a12",
+      "fr-FR": "f3cfc645",
+      "ja-JP": "75e9dd8f",
+      "ko-KR": "0d56603e",
+      "pt-PT": "11ab623f",
+      "ru-RU": "d02f8333"
+    }
+  },
+  "离线": {
+    "en-US": "Offline",
+    "es-ES": "Sin conexión",
+    "ar-EG": "غير متصل",
+    "pt-PT": "Desligado",
+    "ru-RU": "Офлайн",
+    "ja-JP": "オフライン",
+    "de-DE": "Offline",
+    "fr-FR": "Hors ligne",
+    "ko-KR": "오프라인",
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(47325-47331)"],
+    "$id": 20113,
+    "$reviewed": {
+      "ar-EG": "46e8c49b",
+      "de-DE": "e01fa717",
+      "en-US": "e01fa717",
+      "es-ES": "33b7e702",
+      "fr-FR": "2b3e7dce",
+      "ja-JP": "d32cd8eb",
+      "ko-KR": "7e422cfc",
+      "pt-PT": "442c8328",
+      "ru-RU": "aba1153e"
+    }
+  },
   "当前模型": {
     "en-US": "Current Model",
     "es-ES": "Modelo actual",
@@ -2791,7 +2839,7 @@
     "de-DE": "Aktuelles Modell",
     "fr-FR": "Modèle actuel",
     "ko-KR": "현재 모델",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(45418-45426)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(48449-48457)"],
     "$id": 19576,
     "$reviewed": {
       "ar-EG": "dc2b3c73",
@@ -2815,7 +2863,7 @@
     "de-DE": "Engine-Status",
     "fr-FR": "État de santé du moteur",
     "ko-KR": "엔진 상태",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(46208-46218)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(49265-49275)"],
     "$id": 19454,
     "$reviewed": {
       "ar-EG": "5aa56da7",
@@ -2840,8 +2888,8 @@
     "fr-FR": "Le binaire du moteur est déployé",
     "ko-KR": "엔진 바이너리가 배포되었습니다",
     "$files": [
-      "src/renderer/components/settings/ai-engine-config-settings.tsx(47782-47794)",
-      "src/renderer/components/settings/ai-engine-config-settings.tsx(50041-50053)"
+      "src/renderer/components/settings/ai-engine-config-settings.tsx(50902-50914)",
+      "src/renderer/components/settings/ai-engine-config-settings.tsx(53161-53173)"
     ],
     "$id": 20118,
     "$reviewed": {
@@ -2866,7 +2914,7 @@
     "de-DE": "Die Engine-Binärdatei wird nicht erkannt und die Online-Analyse wird automatisch von der Suchmaschine durchgeführt.",
     "fr-FR": "Le binaire du moteur n'est pas détecté et l'analyse en ligne est automatiquement effectuée par le moteur de recherche.",
     "ko-KR": "엔진 바이너리가 감지되지 않으며 검색 엔진에서 자동으로 온라인 분석을 수행합니다.",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(47824-47853)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(50944-50973)"],
     "$id": 28369,
     "$reviewed": {
       "ar-EG": "50575b04",
@@ -2890,7 +2938,7 @@
     "de-DE": "Firefly AI Engine ist nicht verbunden",
     "fr-FR": "Le moteur Firefly AI Folder n'est pas connecté",
     "ko-KR": "Firefly AI Folder 엔진이 연결되지 않았습니다",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(48575-48588)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(51695-51708)"],
     "$id": 19456,
     "$reviewed": {
       "ar-EG": "deb7cd6f",
@@ -2914,7 +2962,7 @@
     "de-DE": "Die Firefly AI Engine läuft derzeit nicht. Ein Klick auf die Schaltfläche unten startet die Engine automatisch und öffnet das Engine-Fenster.",
     "fr-FR": "Le moteur Firefly AI Folder n'est actuellement pas en cours d'exécution. Cliquez sur le bouton ci-dessous pour démarrer automatiquement le moteur et ouvrir la fenêtre du moteur.",
     "ko-KR": "Firefly AI Folder 엔진이 현재 실행되지 않습니다. 아래 버튼을 클릭하면 엔진이 자동으로 시작되고 엔진 창이 열립니다.",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(48773-48811)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(51893-51931)"],
     "$id": 19457,
     "$reviewed": {
       "ar-EG": "7a35592e",
@@ -2938,7 +2986,7 @@
     "de-DE": "Engineprogramm \"Firefly AI Engine\" nicht erkannt. Bitte stellen Sie sicher, dass die App vollständig installiert ist, und versuchen Sie es erneut. Klicken Sie auf die Schaltfläche unten, um den Start erneut zu versuchen.",
     "fr-FR": "Aucun moteur IA Firefly AI Folder n’a été détecté. Veuillez vous assurer que l’installation de l’application est complète, puis réessayer. Cliquez sur le bouton ci-dessous pour tenter de nouveau de le démarrer.",
     "ko-KR": "Firefly AI 엔진 프로그램이 감지되지 않았습니다. 애플리케이션이 완전히 설치되었는지 확인한 후 다시 시도하십시오. 다시 시작하려면 아래 버튼을 클릭하세요.",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(48841-48916)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(51961-52036)"],
     "$id": 19458,
     "$reviewed": {
       "ar-EG": "4322136a",
@@ -2962,7 +3010,7 @@
     "de-DE": "\"Firefly AI Engine\" öffnen",
     "fr-FR": "Ouvrir le moteur IA Firefly AI Folder",
     "ko-KR": "Firefly AI Folder 엔진 열기",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(49452-49464)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(52572-52584)"],
     "$id": 19459,
     "$reviewed": {
       "ar-EG": "dbe9378a",
@@ -2986,7 +3034,7 @@
     "de-DE": "Kein Engine-Binary erkannt",
     "fr-FR": "Binaire du moteur non détecté",
     "ko-KR": "엔진 바이너리가 감지되지 않았습니다",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(50083-50096)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(53203-53216)"],
     "$id": 19577,
     "$reviewed": {
       "ar-EG": "2fd20a54",
@@ -3010,7 +3058,7 @@
     "de-DE": "Suchmaschinen sagen automatisch die Wahrheit",
     "fr-FR": "Les moteurs de recherche disent automatiquement la vérité",
     "ko-KR": "검색 엔진은 자동으로 진실을 말해줍니다",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(50894-50907)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(54014-54027)"],
     "$id": 28370,
     "$reviewed": {
       "ar-EG": "b88a6f73",
@@ -3034,7 +3082,7 @@
     "de-DE": "Wenn die generative Engine (Firefox Engine oder Cloud) keine kontinuierliche Analyse durchführt oder nicht verbunden ist, wird die Analysepipeline stillschweigend auf den rein lokalen Kanal der Suchmaschine heruntergestuft, um sicherzustellen, dass Dateien weiterhin intelligente Benennungen und Tags ohne für den Benutzer sichtbare Fehler erhalten können.",
     "fr-FR": "Lorsque le moteur génératif (Firefox Engine ou cloud) ne parvient pas à analyser en continu ou n'est pas connecté, le pipeline d'analyse rétrograde silencieusement vers le canal purement local du moteur de recherche, garantissant que les fichiers peuvent toujours recevoir des noms et des balises intelligents sans échecs visibles par l'utilisateur.",
     "ko-KR": "생성 엔진(Firefox 엔진 또는 클라우드)이 지속적으로 분석에 실패하거나 연결되지 않은 경우 분석 파이프라인은 검색 엔진의 순수 로컬 채널로 자동으로 다운그레이드되어 사용자가 볼 수 있는 오류 없이 파일이 지능적인 이름 지정 및 태그를 계속 수신할 수 있도록 합니다.",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(51061-51166)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(54181-54286)"],
     "$id": 28371,
     "$reviewed": {
       "ar-EG": "46aba673",
@@ -3058,7 +3106,7 @@
     "de-DE": "Letzte Ausnahmen",
     "fr-FR": "Exceptions récentes",
     "ko-KR": "최근 예외",
-    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(51461-51469)"],
+    "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(54581-54589)"],
     "$id": 20122,
     "$reviewed": {
       "ar-EG": "162d23ba",
@@ -4304,7 +4352,7 @@
     "de-DE": "Modellliste abrufen",
     "fr-FR": "Récupérer la liste des modèles",
     "ko-KR": "모델 목록 가져오기",
-    "$files": ["src/renderer/components/settings/cloud-error-card.tsx(802-812)"],
+    "$files": ["src/renderer/components/settings/cloud-error-card.tsx(777-787)"],
     "$id": 19462,
     "$reviewed": {
       "ar-EG": "d35eb61e",
@@ -4328,7 +4376,7 @@
     "de-DE": "Anfrage analysieren",
     "fr-FR": "Analyser la demande",
     "ko-KR": "요청 분석",
-    "$files": ["src/renderer/components/settings/cloud-error-card.tsx(849-857)"],
+    "$files": ["src/renderer/components/settings/cloud-error-card.tsx(822-830)"],
     "$id": 19463,
     "$reviewed": {
       "ar-EG": "63395761",
@@ -4352,7 +4400,7 @@
     "de-DE": "Dialogprobe",
     "fr-FR": "Probe de conversation",
     "ko-KR": "대화 탐지",
-    "$files": ["src/renderer/components/settings/cloud-error-card.tsx(887-895)"],
+    "$files": ["src/renderer/components/settings/cloud-error-card.tsx(858-866)"],
     "$id": 19464,
     "$reviewed": {
       "ar-EG": "d39af9c7",
@@ -4376,7 +4424,7 @@
     "de-DE": "Fehlerdetails der Cloud-Engine",
     "fr-FR": "Détails de l'erreur du moteur cloud",
     "ko-KR": "클라우드 엔진 오류 세부 정보",
-    "$files": ["src/renderer/components/settings/cloud-error-card.tsx(1843-1855)"],
+    "$files": ["src/renderer/components/settings/cloud-error-card.tsx(1794-1806)"],
     "$id": 19465,
     "$reviewed": {
       "ar-EG": "32378ff5",
@@ -4401,8 +4449,8 @@
     "fr-FR": "Effacer",
     "ko-KR": "초기화",
     "$files": [
-      "src/renderer/components/settings/cloud-error-card.tsx(2045-2051)",
-      "src/renderer/components/settings/cloud-error-card.tsx(4080-4086)"
+      "src/renderer/components/settings/cloud-error-card.tsx(1990-1996)",
+      "src/renderer/components/settings/cloud-error-card.tsx(3973-3979)"
     ],
     "$id": 19466,
     "$reviewed": {
@@ -4427,7 +4475,7 @@
     "de-DE": "Zeit",
     "fr-FR": "Heure",
     "ko-KR": "시간",
-    "$files": ["src/renderer/components/settings/cloud-error-card.tsx(2377-2383)"],
+    "$files": ["src/renderer/components/settings/cloud-error-card.tsx(2313-2319)"],
     "$id": 19467,
     "$reviewed": {
       "ar-EG": "ba6b401d",
@@ -4451,7 +4499,7 @@
     "de-DE": "Anbieter",
     "fr-FR": "Fournisseur",
     "ko-KR": "서비스 제공자",
-    "$files": ["src/renderer/components/settings/cloud-error-card.tsx(2606-2613)"],
+    "$files": ["src/renderer/components/settings/cloud-error-card.tsx(2536-2543)"],
     "$id": 19468,
     "$reviewed": {
       "ar-EG": "f81e9ebb",
@@ -4475,7 +4523,7 @@
     "de-DE": "Modell",
     "fr-FR": "Modèle",
     "ko-KR": "모델",
-    "$files": ["src/renderer/components/settings/cloud-error-card.tsx(2784-2790)"],
+    "$files": ["src/renderer/components/settings/cloud-error-card.tsx(2710-2716)"],
     "$id": 19469,
     "$reviewed": {
       "ar-EG": "77f730a8",
@@ -4499,7 +4547,7 @@
     "de-DE": "Fehlphasen",
     "fr-FR": "Étape de l'échec",
     "ko-KR": "실패 단계",
-    "$files": ["src/renderer/components/settings/cloud-error-card.tsx(2958-2966)"],
+    "$files": ["src/renderer/components/settings/cloud-error-card.tsx(2880-2888)"],
     "$id": 19470,
     "$reviewed": {
       "ar-EG": "159095fc",
@@ -4523,7 +4571,7 @@
     "de-DE": "Wird getestet...",
     "fr-FR": "Test en cours...",
     "ko-KR": "테스트 중...",
-    "$files": ["src/renderer/components/settings/cloud-error-card.tsx(3802-3812)"],
+    "$files": ["src/renderer/components/settings/cloud-error-card.tsx(3703-3713)"],
     "$id": 19471,
     "$reviewed": {
       "ar-EG": "6e9371f1",
@@ -4547,7 +4595,7 @@
     "de-DE": "Erneut testen",
     "fr-FR": "Retester",
     "ko-KR": "다시 테스트",
-    "$files": ["src/renderer/components/settings/cloud-error-card.tsx(3816-3824)"],
+    "$files": ["src/renderer/components/settings/cloud-error-card.tsx(3717-3725)"],
     "$id": 19472,
     "$reviewed": {
       "ar-EG": "649687a8",
@@ -4571,7 +4619,7 @@
     "de-DE": "Einstellungen für die Inhaltsextraktion",
     "fr-FR": "Réglages d'extraction du contenu",
     "ko-KR": "내용 추출 설정",
-    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(5663-5673)"],
+    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(5488-5498)"],
     "$id": 20640,
     "$reviewed": {
       "ar-EG": "1bc2ee55",
@@ -4595,7 +4643,7 @@
     "de-DE": "Steuern Sie den Extraktionsbereich und die Genauigkeit von Datei- und Dokumenttext, Bild-OCR und anderen Inhalten",
     "fr-FR": "Contrôlez la plage d'extraction et l'exactitude du texte des fichiers et des documents, de l'OCR des images et d'autres contenus.",
     "ko-KR": "파일 및 문서 텍스트, 이미지 OCR 및 기타 콘텐츠의 추출 범위와 정확성을 제어합니다.",
-    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(5748-5777)"],
+    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(5571-5600)"],
     "$id": 22165,
     "$reviewed": {
       "ar-EG": "5ac745ab",
@@ -4619,7 +4667,7 @@
     "de-DE": "Dokumente und Inhalts extraktion",
     "fr-FR": "Extraction de documents et de contenu",
     "ko-KR": "문서 및 콘텐츠 추출",
-    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(6163-6174)"],
+    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(5975-5986)"],
     "$id": 20642,
     "$reviewed": {
       "ar-EG": "2fc21c66",
@@ -4643,7 +4691,7 @@
     "de-DE": "Maximaler Extraktionsumfang für Inhalte (einschließlich OCR)",
     "fr-FR": "Limite de taille maximale pour l'extraction de contenu (incluant l'OCR)",
     "ko-KR": "콘텐츠(OCR 포함) 추출 크기 상한",
-    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(6566-6584)"],
+    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(6370-6388)"],
     "$id": 20643,
     "$reviewed": {
       "ar-EG": "d7b5420f",
@@ -4667,7 +4715,7 @@
     "de-DE": "Maximaler Extraktionsumfang für einzelne Textindikatoren (Text/Dokument/OCR/HTML). Überlanger Inhalt wird automatisch abgeschnitten. Andernfalls wird zu viel Speicherplatz belegt und die Leistung beeinträchtigt.",
     "fr-FR": "Taille maximale d'extraction pour une métrique de texte individuelle (texte/document/OCR/HTML). Les contenus trop longs seront automatiquement tronqués. Autrement, une consommation excessive de stockage et une dégradation des performances en résulteraient.",
     "ko-KR": "단일 텍스트 지표(텍스트/문서/OCR/HTML)의 최대 추출 크기. 과도하게 긴 콘텐츠는 자동으로 잘립니다. 그렇지 않으면 저장 공간이 과다하게 차지되어 성능에 영향을 미칩니다.",
-    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(6677-6762)"],
+    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(6478-6562)"],
     "$id": 20644,
     "$reviewed": {
       "ar-EG": "236094cb",
@@ -4692,10 +4740,10 @@
     "fr-FR": "Illimitée",
     "ko-KR": "제한 없음",
     "$files": [
-      "src/renderer/components/settings/content-extraction-settings.tsx(10717-10723)",
-      "src/renderer/components/settings/content-extraction-settings.tsx(19622-19628)",
-      "src/renderer/components/settings/content-extraction-settings.tsx(22224-22230)",
-      "src/renderer/components/settings/content-extraction-settings.tsx(7113-7119)",
+      "src/renderer/components/settings/content-extraction-settings.tsx(10440-10446)",
+      "src/renderer/components/settings/content-extraction-settings.tsx(19163-19169)",
+      "src/renderer/components/settings/content-extraction-settings.tsx(21712-21718)",
+      "src/renderer/components/settings/content-extraction-settings.tsx(6906-6912)",
       "src/renderer/components/settings/workspace/ContentExtractionTab.tsx(12060-12066)",
       "src/renderer/components/settings/workspace/ContentExtractionTab.tsx(13041-13047)",
       "src/renderer/components/settings/workspace/ContentExtractionTab.tsx(24818-24824)",
@@ -4729,8 +4777,8 @@
     "fr-FR": "10 000",
     "ko-KR": "만",
     "$files": [
-      "src/renderer/components/settings/content-extraction-settings.tsx(7814-7819)",
-      "src/renderer/components/settings/content-extraction-settings.tsx(8157-8162)",
+      "src/renderer/components/settings/content-extraction-settings.tsx(7595-7600)",
+      "src/renderer/components/settings/content-extraction-settings.tsx(7932-7937)",
       "src/renderer/components/settings/workspace/ContentExtractionTab.tsx(12544-12549)",
       "src/renderer/components/settings/workspace/ContentExtractionTab.tsx(12821-12826)"
     ],
@@ -4757,7 +4805,7 @@
     "fr-FR": "Équivaut à environ {zh} caractères ou {en} mots",
     "ko-KR": "약 {zh}자 또는 {en} 단어에 해당",
     "$files": [
-      "src/renderer/components/settings/content-extraction-settings.tsx(8263-8287)",
+      "src/renderer/components/settings/content-extraction-settings.tsx(8036-8060)",
       "src/renderer/components/settings/workspace/ContentExtractionTab.tsx(13232-13256)"
     ],
     "$id": 20647,
@@ -4783,7 +4831,7 @@
     "de-DE": "Aktivieren von Office-Dokument-Cover-Screenshots",
     "fr-FR": "Activer la capture d'écran de couverture pour les documents Office",
     "ko-KR": "Office 문서 커버 스크린샷 활성화",
-    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(11383-11401)"],
+    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(11090-11108)"],
     "$id": 20648,
     "$reviewed": {
       "ar-EG": "f4b6da4f",
@@ -4807,7 +4855,7 @@
     "de-DE": "Unterstützt den Export der ersten Seite von Office-Dokumenten als Cover-Schnappbild, verlängert jedoch die Extraktionszeit für Office-Inhalte erheblich. PDFs sind nicht betroffen. LibreOffice muss installiert werden.",
     "fr-FR": "Permet l'exportation de la première page des documents Office en miniature de couverture, mais augmente considérablement le temps d'extraction du contenu Office ; les PDF ne sont pas affectés. Nécessite l'installation de LibreOffice.",
     "ko-KR": "Office 문서 첫 페이지를 커버 섬네일로 내보내는 기능을 지원하지만, Office 콘텐츠 추출 시간이 크게 증가하며, PDF에는 영향을 미치지 않습니다. LibreOffice 설치가 필요합니다.",
-    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(11500-11594)"],
+    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(11204-11297)"],
     "$id": 20649,
     "$reviewed": {
       "ar-EG": "2d59cc38",
@@ -4831,7 +4879,7 @@
     "de-DE": "Einschalten, LibreOffice aufrufen, um die erste Seite als Thumbnail-Cover zu konvertieren (sehr zeitaufwendig)",
     "fr-FR": "Activer, utiliser LibreOffice pour convertir la première page en vignette de couverture (très chronophage)",
     "ko-KR": "활성, LibreOffice를 호출하여 첫 페이지를 섬네일 커버로 변환(매우 오래 걸림)",
-    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(11841-11876)"],
+    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(11538-11573)"],
     "$id": 20650,
     "$reviewed": {
       "ar-EG": "93bca305",
@@ -4855,7 +4903,7 @@
     "de-DE": "Deaktivieren, Office-Cover-Extraktion überspringen",
     "fr-FR": "Désactiver, ignorer l’extraction de la couverture Office",
     "ko-KR": "비활성, Office 커버 이미지 추출 건너뛰기",
-    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(11903-11923)"],
+    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(11599-11619)"],
     "$id": 20651,
     "$reviewed": {
       "ar-EG": "448fa5f2",
@@ -4879,7 +4927,7 @@
     "de-DE": "Plugin-Installation: LibreOffice",
     "fr-FR": "Installation du plugin : LibreOffice",
     "ko-KR": "플러그인 설치: LibreOffice",
-    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(12834-12854)"],
+    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(12511-12531)"],
     "$id": 20652,
     "$reviewed": {
       "ar-EG": "8944138d",
@@ -4903,7 +4951,7 @@
     "de-DE": "Unterstützt die Ganseiten-Konvertierung von Office-Dateien und die Cover-Bildextraktion",
     "fr-FR": "Prise en charge de la conversion de page entière de fichiers Office et de l’extraction de la couverture",
     "ko-KR": "Office 파일 전체 페이지 변환 및 커버 이미지 추출 지원",
-    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(13021-13045)"],
+    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(12694-12718)"],
     "$id": 20653,
     "$reviewed": {
       "ar-EG": "a29914ff",
@@ -4927,7 +4975,7 @@
     "de-DE": "Verlängert jedoch die Extraktionszeit für Office-Inhalte erheblich; PDFs sind nicht betroffen",
     "fr-FR": "Cependant, cela augmente considérablement le temps d’extraction du contenu des fichiers Office ; les PDF ne sont pas affectés",
     "ko-KR": "그러나 Office 콘텐츠 추출에 소요되는 시간을 크게 증가시키며, PDF에는 영향 없음",
-    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(13156-13186)"],
+    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(12827-12857)"],
     "$id": 20654,
     "$reviewed": {
       "ar-EG": "abdb9dad",
@@ -4952,7 +5000,7 @@
     "fr-FR": "Replier le Tutoriel d’installation Windows 💡",
     "ko-KR": "수축 Windows 설치 가이드 💡",
     "$files": [
-      "src/renderer/components/settings/content-extraction-settings.tsx(13852-13874)",
+      "src/renderer/components/settings/content-extraction-settings.tsx(13511-13533)",
       "src/renderer/components/settings/workspace/ContentExtractionTab.tsx(19936-19958)"
     ],
     "$id": 20655,
@@ -4978,7 +5026,7 @@
     "de-DE": "Windows-Installation und PATH-Konfiguration tutorial ausklappen 💡",
     "fr-FR": "Déplier le Tutoriel d’installation Windows et de configuration du PATH 💡",
     "ko-KR": "전개 Windows 설치 및 PATH 구성 가이드 💡",
-    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(13911-13942)"],
+    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(13569-13600)"],
     "$id": 20656,
     "$reviewed": {
       "ar-EG": "1712e274",
@@ -5003,7 +5051,7 @@
     "fr-FR": "Comment configurer :",
     "ko-KR": "설정 방법:",
     "$files": [
-      "src/renderer/components/settings/content-extraction-settings.tsx(14627-14636)",
+      "src/renderer/components/settings/content-extraction-settings.tsx(14275-14284)",
       "src/renderer/components/settings/workspace/ContentExtractionTab.tsx(20368-20377)"
     ],
     "$id": 20657,
@@ -5029,7 +5077,7 @@
     "de-DE": "Bitte fügen Sie zuerst den Installationspfad von LibreOffice in die Umgebungsvariable PATH des Systems ein",
     "fr-FR": "Veuillez d'abord ajouter le chemin d'installation de LibreOffice à la variable d'environnement PATH du système",
     "ko-KR": "먼저 LibreOffice 설치 경로를 시스템의 PATH 환경 변수에 추가하세요.",
-    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(14798-14839)"],
+    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(14443-14484)"],
     "$id": 20658,
     "$reviewed": {
       "ar-EG": "82906157",
@@ -5053,7 +5101,7 @@
     "de-DE": "Standardort:",
     "fr-FR": "Emplacement par défaut :",
     "ko-KR": "기본 위치:",
-    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(14923-14932)"],
+    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(14566-14575)"],
     "$id": 20659,
     "$reviewed": {
       "ar-EG": "71f92d87",
@@ -5078,7 +5126,7 @@
     "fr-FR": "Redémarrez l'application après configuration, puis cliquez à nouveau sur « Redétecter ».",
     "ko-KR": "설정 후 앱을 재시작하고 다시 '다시 감지'를 클릭하세요.",
     "$files": [
-      "src/renderer/components/settings/content-extraction-settings.tsx(15016-15036)",
+      "src/renderer/components/settings/content-extraction-settings.tsx(14658-14678)",
       "src/renderer/components/settings/workspace/ContentExtractionTab.tsx(20788-20808)"
     ],
     "$id": 20660,
@@ -5105,7 +5153,7 @@
     "fr-FR": "Accéder au téléchargement",
     "ko-KR": "다운로드 페이지로 이동",
     "$files": [
-      "src/renderer/components/settings/content-extraction-settings.tsx(15616-15624)",
+      "src/renderer/components/settings/content-extraction-settings.tsx(15244-15252)",
       "src/renderer/components/settings/workspace/ContentExtractionTab.tsx(21356-21364)"
     ],
     "$id": 20661,
@@ -5132,7 +5180,7 @@
     "fr-FR": "Installé",
     "ko-KR": "설치됨",
     "$files": [
-      "src/renderer/components/settings/content-extraction-settings.tsx(16284-16291)",
+      "src/renderer/components/settings/content-extraction-settings.tsx(15900-15907)",
       "src/renderer/components/settings/workspace/ContentExtractionTab.tsx(22009-22016)"
     ],
     "$id": 20662,
@@ -5159,7 +5207,7 @@
     "fr-FR": "Non détecté",
     "ko-KR": "검출되지 않음",
     "$files": [
-      "src/renderer/components/settings/content-extraction-settings.tsx(16733-16741)",
+      "src/renderer/components/settings/content-extraction-settings.tsx(16342-16350)",
       "src/renderer/components/settings/workspace/ContentExtractionTab.tsx(22458-22466)"
     ],
     "$id": 20663,
@@ -5186,7 +5234,7 @@
     "fr-FR": "Redétecter",
     "ko-KR": "다시 감지",
     "$files": [
-      "src/renderer/components/settings/content-extraction-settings.tsx(17198-17206)",
+      "src/renderer/components/settings/content-extraction-settings.tsx(16795-16803)",
       "src/renderer/components/settings/workspace/ContentExtractionTab.tsx(22906-22914)"
     ],
     "$id": 20664,
@@ -5212,7 +5260,7 @@
     "de-DE": "OCR-Erkennung und -Verarbeitung",
     "fr-FR": "OCR : reconnaissance et traitement",
     "ko-KR": "OCR 인식 및 처리",
-    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(17674-17687)"],
+    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(17257-17270)"],
     "$id": 20668,
     "$reviewed": {
       "ar-EG": "996c9975",
@@ -5236,7 +5284,7 @@
     "de-DE": "Smart OCR-Erkennung für Bilder aktivieren",
     "fr-FR": "Activer la reconnaissance OCR intelligente des images",
     "ko-KR": "이미지 OCR 지능형 인식 활성화",
-    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(18085-18100)"],
+    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(17660-17675)"],
     "$id": 20669,
     "$reviewed": {
       "ar-EG": "2b6043cc",
@@ -5261,8 +5309,8 @@
     "fr-FR": "Perception intelligente de la présence de texte dans les images en quelques millisecondes ; si du texte est détecté, lancer la reconnaissance OCR",
     "ko-KR": "밀리초 수준의 지능형 감지로 이미지 내 텍스트 유무를 확인하고, 텍스트가 있으면 OCR 인식을 수행",
     "$files": [
-      "src/renderer/components/settings/content-extraction-settings.tsx(18193-18222)",
-      "src/renderer/components/settings/content-extraction-settings.tsx(18354-18383)"
+      "src/renderer/components/settings/content-extraction-settings.tsx(17765-17794)",
+      "src/renderer/components/settings/content-extraction-settings.tsx(17922-17951)"
     ],
     "$id": 20670,
     "$reviewed": {
@@ -5287,7 +5335,7 @@
     "de-DE": "Anzahl der Dokument-OCR-Erkennungen",
     "fr-FR": "Quantité de reconnaissance OCR des documents",
     "ko-KR": "문서 OCR 인식 수량",
-    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(19179-19192)"],
+    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(18729-18742)"],
     "$id": 20671,
     "$reviewed": {
       "ar-EG": "36244322",
@@ -5311,7 +5359,7 @@
     "de-DE": "Obergrenze für die Anzahl der Dokument-OCR-Erkennungen (Anzahl der eingebetteten Bilder in Office-Dokumenten / Seitenzahl von PDF-Dokumenten)",
     "fr-FR": "Limite de quantité de reconnaissance OCR des documents (nombre d'images intégrées dans les documents Office / nombre de pages du document PDF)",
     "ko-KR": "문서 OCR 인식 수량 상한선(Office 문서 내장 이미지 수 / PDF 문서 페이지 수)",
-    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(19285-19326)"],
+    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(18832-18873)"],
     "$id": 20672,
     "$reviewed": {
       "ar-EG": "077c56fb",
@@ -5336,7 +5384,7 @@
     "fr-FR": "Désactivé (0)",
     "ko-KR": "꺼짐 (0)",
     "$files": [
-      "src/renderer/components/settings/content-extraction-settings.tsx(19706-19716)",
+      "src/renderer/components/settings/content-extraction-settings.tsx(19245-19255)",
       "src/renderer/components/settings/workspace/ContentExtractionTab.tsx(25062-25072)"
     ],
     "$id": 20673,
@@ -5363,7 +5411,7 @@
     "fr-FR": "éléments/page",
     "ko-KR": "항/페이지",
     "$files": [
-      "src/renderer/components/settings/content-extraction-settings.tsx(19769-19776)",
+      "src/renderer/components/settings/content-extraction-settings.tsx(19307-19314)",
       "src/renderer/components/settings/workspace/ContentExtractionTab.tsx(25084-25091)"
     ],
     "$id": 20674,
@@ -5389,7 +5437,7 @@
     "de-DE": "Genauigkeit der OCR-Erkennung",
     "fr-FR": "Précision de la reconnaissance OCR",
     "ko-KR": "OCR 인식 정확도",
-    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(22694-22705)"],
+    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(22169-22180)"],
     "$id": 20675,
     "$reviewed": {
       "ar-EG": "0d355570",
@@ -5413,7 +5461,7 @@
     "de-DE": "Wählen Sie die Genauigkeitsstufe der OCR-Texterkennung. Ultra-Schnell-OCR eignet sich für die meisten Szenarien; die Hochgenauigkeits-OCR ist präziser, benötigt jedoch etwas mehr Zeit.",
     "fr-FR": "Sélectionnez le niveau de précision de la reconnaissance de texte par OCR. OCR ultra-rapide convient à la plupart des scénarios ; OCR haute précision offre une reconnaissance plus exacte mais nécessite un peu plus de temps.",
     "ko-KR": "OCR 텍스트 인식의 정확도 레벨을 선택합니다. 초고속 OCR은 대부분의 시나리오에 적합하며, 고정밀 OCR은 더 정확하지만 소액의 시간이 더 소요됩니다.",
-    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(22774-22845)"],
+    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(22247-22317)"],
     "$id": 20676,
     "$reviewed": {
       "ar-EG": "879c5b4f",
@@ -5439,7 +5487,7 @@
     "ko-KR": "권장",
     "$files": [
       "src/renderer/components/settings/WorkspaceConfigPanel.tsx(15486-15492)",
-      "src/renderer/components/settings/content-extraction-settings.tsx(23865-23871)",
+      "src/renderer/components/settings/content-extraction-settings.tsx(23319-23325)",
       "src/renderer/components/settings/m5-tts-settings.tsx(13728-13734)",
       "src/renderer/components/settings/m5-tts-settings.tsx(24361-24367)",
       "src/renderer/components/settings/tts-settings.tsx(20178-20184)",
@@ -5470,7 +5518,7 @@
     "de-DE": "Turbo-OCR",
     "fr-FR": "OCR ultra rapide",
     "ko-KR": "Lightning-Fast OCR",
-    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(24675-24684)"],
+    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(24114-24123)"],
     "$id": 20677,
     "$reviewed": {
       "ar-EG": "e309b1ec",
@@ -5494,7 +5542,7 @@
     "de-DE": "Eine einzelne Bilddatei in 1–2 Sekunden, geeignet für die meisten Anwendungsfälle",
     "fr-FR": "Traitement d'une image en 1 à 2 secondes, adapté à la plupart des scénarios",
     "ko-KR": "Completions a single image within 1–2 seconds, suitable for most scenarios.",
-    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(24850-24871)"],
+    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(24285-24306)"],
     "$id": 20678,
     "$reviewed": {
       "ar-EG": "e2f2fa91",
@@ -5518,7 +5566,7 @@
     "de-DE": "High-Präzision-OCR",
     "fr-FR": "OCR haute précision",
     "ko-KR": "High-accuracy OCR",
-    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(26378-26388)"],
+    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(25784-25794)"],
     "$id": 20679,
     "$reviewed": {
       "ar-EG": "1858e6c2",
@@ -5541,7 +5589,7 @@
     "de-DE": "Eine einzelne Bilddatei in 2–4 Sekunden, bessere Erkennungsgenauigkeit",
     "fr-FR": "Traitement d'une image en 2 à 4 secondes, améliorant la précision de reconnaissance",
     "ko-KR": "Completions a single image within 2–4 seconds, improving recognition accuracy.",
-    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(26554-26574)"],
+    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(25956-25976)"],
     "$id": 20680,
     "$reviewed": {
       "ar-EG": "31df9513",
@@ -5566,7 +5614,7 @@
     "fr-FR": "Réutilisation des données lors de l'analyse",
     "ko-KR": "Reuse data when re-analyzing",
     "$files": [
-      "src/renderer/components/settings/content-extraction-settings.tsx(27118-27131)",
+      "src/renderer/components/settings/content-extraction-settings.tsx(26507-26520)",
       "src/renderer/components/settings/workspace/BasicAIEngineTab.parts.tsx(3072-3085)",
       "src/renderer/components/settings/workspace/ContentExtractionTab.tsx(2478-2491)",
       "src/renderer/components/settings/workspace/ContentExtractionTab.tsx(32275-32288)",
@@ -5595,7 +5643,7 @@
     "de-DE": "Falls sich die Datei geändert hat, deaktivieren Sie diese Option. Andernfalls wird die Erfassung der Basisinformationen für eine beliebige Datei übersprungen, falls die Basisinformationen bereits vorliegen. Die Basisinformationen umfassen: Dateityp, Thumbnail, Metadaten und Dateiinhalte",
     "fr-FR": "Si le fichier a été mis à jour, veuillez désactiver cette option ; sinon, si les informations de base du fichier existent déjà, l'acquisition de ces informations est ignorée. Les informations de base comprennent : le type de fichier, l'aperçu, les métadonnées et le contenu du fichier",
     "ko-KR": "If files have been updated, uncheck this option. Otherwise, any file's basic information already present will cause that information retrieval to be skipped. Basic information includes: file type, thumbnail, metadata, and file content.",
-    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(27224-27313)"],
+    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(26610-26698)"],
     "$id": 20682,
     "$reviewed": {
       "ar-EG": "b0f03cb1",
@@ -5619,7 +5667,7 @@
     "de-DE": "Analyse wird beschleunigt, Standard-Phaseninformationen werden nicht erneut geholt",
     "fr-FR": "Accélération de l'analyse, les informations de l'étape standard d'analyse ne seront pas réacquises",
     "ko-KR": "Speeds up analysis without re-fetching information from the standard analysis stage.",
-    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(27467-27491)"],
+    "$files": ["src/renderer/components/settings/content-extraction-settings.tsx(26847-26871)"],
     "$id": 20683,
     "$reviewed": {
       "ar-EG": "d476f32f",
@@ -11766,7 +11814,7 @@
     "de-DE": "Beispiel: Merkmalsbeschreibung einer Datei-Gruppe als übergeordnete Einheit: Datei-Gruppen, deren Filenamen eine Zahlenangabe enthalten, z. B. 1.txt, 2.txt, 3.txt",
     "fr-FR": "Exemple : Les caractéristiques d'un ensemble de fichiers en tant qu'unité globale sont : un ensemble de fichiers dont les noms portent des suffixes numériques, par exemple : 1.txt, 2.txt, 3.txt",
     "ko-KR": "Example: Features of file collections treated as a single unit: file collections whose names carry numeric suffixes. For example: 1.txt, 2.txt, 3.txt",
-    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(2867-2936)"],
+    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(2780-2848)"],
     "$id": 20684,
     "$reviewed": {
       "ar-EG": "79b5f404",
@@ -11790,7 +11838,7 @@
     "de-DE": "Mindesteinheiten-Erkennung",
     "fr-FR": "Identification des unités minimales",
     "ko-KR": "최소 단위 식별",
-    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(3078-3088)"],
+    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(2982-2992)"],
     "$id": 20685,
     "$reviewed": {
       "ar-EG": "70105bc5",
@@ -11814,7 +11862,7 @@
     "de-DE": "Erkennt Gesamt-Einheiten wie Serien von Dateien, Tonspur-Alben und Projektverzeichnisse und unterstützt benutzerdefinierte Erkennungsanweisungen für Mindesteinheiten",
     "fr-FR": "Identification des unités globales telles que des séries de fichiers, des albums audio, des répertoires de projets, avec prise en charge des mots-clés personnalisés pour l'identification",
     "ko-KR": "시리즈 파일, 음원 앨범, 프로젝트 디렉터리 등 전체 단위를 식별하며 사용자 정의 단위 식별 프롬프트를 지원함",
-    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(3163-3202)"],
+    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(3065-3104)"],
     "$id": 20686,
     "$reviewed": {
       "ar-EG": "8f8d5ea3",
@@ -11838,7 +11886,7 @@
     "de-DE": "Mindesteinheiten-Erkennung aktivieren",
     "fr-FR": "Activer l'identification des unités minimales",
     "ko-KR": "최소 단위 식별 사용",
-    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(3927-3939)"],
+    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(3812-3824)"],
     "$id": 20687,
     "$reviewed": {
       "ar-EG": "6411f0e1",
@@ -11862,7 +11910,7 @@
     "de-DE": "Die folgenden Kategorien werden erzwungenermaßen erkannt, ohne dass sie aktiviert werden müssen: Systemverzeichnisse, Softwareinstallationsverzeichnisse, Projekte, Spiele-Pakete, KI-Datensätze/Modelle, Caches und LFS, virtuelle Umgebungen",
     "fr-FR": "Les catégories suivantes sont forcées et identifiées sans activation nécessaire : répertoires système, répertoires d'installation de logiciels, projets d'ingénierie, paquets de jeux, ensembles de données/modèles IA, caches et LFS, environnements virtuels",
     "ko-KR": "다음 카테고리들은 강제로 식별되며 활성화 불필요: 시스템 디렉터리, 소프트웨어 설치 디렉터리, 프로젝트, 게임 패키지, AI 데이터셋/모델, 캐시 및 LFS, 가상 환경",
-    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(4026-4107)"],
+    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(3908-3988)"],
     "$id": 20688,
     "$reviewed": {
       "ar-EG": "439b9a25",
@@ -11886,7 +11934,7 @@
     "de-DE": "Nach der Aktivierung werden Verzeichnisse, die als Mindesteinheiten erkannt werden, übersprungen, und die Datei-einzeln-Analyse wird unterdrückt",
     "fr-FR": "Après activation, les répertoires identifiés comme unités minimales éviteront l'analyse fichier par fichier",
     "ko-KR": "사용 후, 최소 단위로 식별된 디렉터리는 개별 파일 분석을 건너뜀",
-    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(4274-4301)"],
+    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(4150-4177)"],
     "$id": 20689,
     "$reviewed": {
       "ar-EG": "f791f3a1",
@@ -11910,7 +11958,7 @@
     "de-DE": "Serien von Dateien: aufeinanderfolgend nummerierte Dokumente oder Bilder (z. B. 01.jpg, 02.jpg, 03.jpg)",
     "fr-FR": "Séries de fichiers : documents ou images numérotés de manière séquentielle (par ex. 01.jpg, 02.jpg, 03.jpg)",
     "ko-KR": "시리즈 파일: 연속된 번호가 매겨진 문서 또는 이미지 (예: 01.jpg, 02.jpg, 03.jpg)",
-    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(4900-4945)"],
+    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(4759-4804)"],
     "$id": 20690,
     "$reviewed": {
       "ar-EG": "cf807497",
@@ -11934,7 +11982,7 @@
     "de-DE": "Audio-Album: Sammlung von Audio-Dateien desselben Albums (z. B. .flac, .mp3)",
     "fr-FR": "Audio Album : Ensemble de fichiers audio appartenant au même album (par ex. .flac, .mp3)",
     "ko-KR": "오디오 앨범: 동일한 앨범의 트랙 파일 집합 (예: .flac, .mp3)",
-    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(4971-5006)"],
+    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(4829-4864)"],
     "$id": 20691,
     "$reviewed": {
       "ar-EG": "3fc2c736",
@@ -11958,7 +12006,7 @@
     "de-DE": "Designprojekt: Designprojekt mit Projektdatei und Ressourcenverzeichnis (z. B. .prproj, .aep, .blend)",
     "fr-FR": "Projet de design : Projet de conception incluant le fichier de projet et le répertoire des ressources (par ex. .prproj, .aep, .blend)",
     "ko-KR": "디자인 엔지니어링: 엔지니어링 파일 및 리소스 디렉터리를 포함하는 디자인 프로젝트 (예: .prproj, .aep, .blend)",
-    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(5032-5079)"],
+    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(4889-4936)"],
     "$id": 20692,
     "$reviewed": {
       "ar-EG": "91ddc5f5",
@@ -11982,7 +12030,7 @@
     "de-DE": "Hinweis: Nach dem Deaktivieren werden alle Dateien separat analysiert, geeignet für Szenarien, in denen für jede Datei individuelle Beschreibungen und Tags erstellt werden müssen",
     "fr-FR": "Astuce : Une fois désactivé, tous les fichiers seront analysés indépendamment, ce qui convient aux scénarios où une description et des étiquettes doivent être générées individuellement pour chaque fichier",
     "ko-KR": "팁: 비활성화 시 모든 파일이 독립적으로 분석되며, 각 파일에 대한 설명 및 태그를 개별적으로 생성해야 하는 시나리오에 적합합니다",
-    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(5200-5241)"],
+    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(5054-5095)"],
     "$id": 20693,
     "$reviewed": {
       "ar-EG": "9fa11302",
@@ -12006,7 +12054,7 @@
     "de-DE": "Eingabeaufforderung für die Erkennung minimaler Einheiten",
     "fr-FR": "Mot-clé de l'identification de l'unité minimale",
     "ko-KR": "최소 단위 식별 프롬프트",
-    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(5705-5718)"],
+    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(5548-5561)"],
     "$id": 20694,
     "$reviewed": {
       "ar-EG": "f91be9c2",
@@ -12030,7 +12078,7 @@
     "de-DE": "Erfordert das Aktivieren des Schalter oben, um wirksam zu werden",
     "fr-FR": "Doit être activé à l'aide de l'interrupteur ci-dessus pour prendre effet",
     "ko-KR": "위 온/오프 스위치를 켜야만 활성화됩니다",
-    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(6251-6266)"],
+    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(6085-6100)"],
     "$id": 20695,
     "$reviewed": {
       "ar-EG": "7ddb4549",
@@ -12054,7 +12102,7 @@
     "de-DE": "Definiert, welche Art von Dateisammlung als eine ganzheitliche Einheit betrachtet werden soll; Justierung des Erkennungsverhaltens des Modells",
     "fr-FR": "Définit quel ensemble de fichiers doit être considéré comme une unité unique, afin d'affiner le jugement de reconnaissance du modèle",
     "ko-KR": "무슨 유형의 파일 집합이 하나의 전체 단위로 고려되어야 하는지 정의하여 모델의 식별 판단을 미세 조정합니다",
-    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(6414-6448)"],
+    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(6243-6277)"],
     "$id": 20696,
     "$reviewed": {
       "ar-EG": "3c5a92e1",
@@ -12078,7 +12126,7 @@
     "de-DE": "Das benutzerdefinierte Eingabeaufforderungswort für die Mindesteinheit hängt von der Sprachmodellverständnisfähigkeit der generativen Engine ab und ist derzeit nicht aktiviert.",
     "fr-FR": "Le mot d’invite d’unité minimale personnalisé repose sur la capacité de compréhension du modèle de langage du moteur génératif et n’est actuellement pas activé.",
     "ko-KR": "사용자 정의 최소 단위 프롬프트 단어는 생성 엔진의 언어 모델 이해 능력에 의존하며 현재 활성화되어 있지 않습니다.",
-    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(7311-7348)"],
+    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(7119-7156)"],
     "$id": 28430,
     "$reviewed": {
       "ar-EG": "fbb52825",
@@ -12102,7 +12150,7 @@
     "de-DE": "Die obige Umschaltfunktion ist nicht aktiviert, daher hat der Prompt vorerst keine Wirkung.",
     "fr-FR": "L'interrupteur ci-dessus n'étant pas activé, le prompt n'est pas appliqué pour le moment.",
     "ko-KR": "위쪽 스위치가 켜지지 않아 프롬프트가 일시적으로 적용되지 않습니다.",
-    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(8719-8738)"],
+    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(8491-8510)"],
     "$id": 20698,
     "$reviewed": {
       "ar-EG": "3f99b34f",
@@ -12126,7 +12174,7 @@
     "de-DE": "Als minimale Einheiten erkannte Verzeichnisse werden jeweils als eine einzelne Datei verarbeitet, um zu viele fragmentierte Analyseergebnisse zu vermeiden.",
     "fr-FR": "Le dossier identifié comme unité minimale est traité dans son ensemble comme un fichier unique, afin d'éviter la génération de résultats d'analyse trop fragmentés.",
     "ko-KR": "최소 단위로 식별된 디렉터리는 하나의 파일로 전체 처리되어 과도한 조각 분석 결과를 방지합니다.",
-    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(9322-9363)"],
+    "$files": ["src/renderer/components/settings/unit-recognition-settings.tsx(9077-9118)"],
     "$id": 20699,
     "$reviewed": {
       "ar-EG": "956a8ecf",
@@ -29174,7 +29222,7 @@
     "ko-KR": "현재 디렉터리가 비어 있습니다. 파일을 배치하면 자동으로 분류 및 정렬됩니다.",
     "$files": [
       "src/renderer/components/settings/workspace/workspace-setup-wizard/helpers.ts(9252-9275)",
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(8832-8855)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(8602-8625)"
     ],
     "$id": 31461,
     "$reviewed": {
@@ -29382,7 +29430,7 @@
     "fr-FR": "Exemples de noms",
     "ko-KR": "명명 예",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/preview-tree-node-view.tsx(1590-1598)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/preview-tree-node-view.tsx(1551-1559)"
     ],
     "$id": 31439,
     "$reviewed": {
@@ -29408,7 +29456,7 @@
     "fr-FR": "Modèle nommé",
     "ko-KR": "명명된 템플릿",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/preview-tree-node-view.tsx(1887-1895)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/preview-tree-node-view.tsx(1842-1850)"
     ],
     "$id": 31696,
     "$reviewed": {
@@ -29798,7 +29846,7 @@
     "fr-FR": "Assistant de flux de travail du répertoire de travail",
     "ko-KR": "작업 디렉터리 워크플로 마법사",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(1143-1156)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(1107-1120)"
     ],
     "$id": 31702,
     "$reviewed": {
@@ -29824,7 +29872,7 @@
     "fr-FR": "Écologie de répertoires de détection intelligente, assemblage automatisé de pipelines d'archivage virtuel dédiés",
     "ko-KR": "지능형 감지 디렉터리 생태학, 전용 가상 보관 파이프라인의 자동화된 조립",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(1260-1286)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(1221-1247)"
     ],
     "$id": 31450,
     "$reviewed": {
@@ -29850,7 +29898,7 @@
     "fr-FR": "Sélectionnez le flux de travail",
     "ko-KR": "워크플로 선택",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(1985-1994)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(1927-1936)"
     ],
     "$id": 31451,
     "$reviewed": {
@@ -29876,7 +29924,7 @@
     "fr-FR": "Inclure et exclure la confirmation de règle",
     "ko-KR": "규칙 확인 포함 및 제외",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(2569-2582)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(2497-2510)"
     ],
     "$id": 31452,
     "$reviewed": {
@@ -29902,7 +29950,7 @@
     "fr-FR": "Échec de l'enregistrement de la stratégie",
     "ko-KR": "정책 저장 실패",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(3694-3704)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(3592-3602)"
     ],
     "$id": 31453,
     "$reviewed": {
@@ -29928,7 +29976,7 @@
     "fr-FR": "Réessayez d'enregistrer",
     "ko-KR": "다시 저장해 보세요",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(4516-4524)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(4397-4405)"
     ],
     "$id": 31454,
     "$reviewed": {
@@ -29954,7 +30002,7 @@
     "fr-FR": "Copier les informations de diagnostic d'erreur",
     "ko-KR": "오류 진단 정보 복사",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(4822-4834)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(4695-4707)"
     ],
     "$id": 31455,
     "$reviewed": {
@@ -29980,7 +30028,7 @@
     "fr-FR": "Rester sur la page actuelle",
     "ko-KR": "현재 페이지에 머물다",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(5189-5198)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(5052-5061)"
     ],
     "$id": 31456,
     "$reviewed": {
@@ -30006,7 +30054,7 @@
     "fr-FR": "Caractéristiques des fichiers du répertoire courant",
     "ko-KR": "현재 디렉터리의 파일 특성",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(6132-6146)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(5966-5980)"
     ],
     "$id": 31457,
     "$reviewed": {
@@ -30032,7 +30080,7 @@
     "fr-FR": "Exemples de fichiers {count}",
     "ko-KR": "샘플 {count} 파일",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(6275-6293)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(6106-6124)"
     ],
     "$id": 31458,
     "$reviewed": {
@@ -30058,7 +30106,7 @@
     "fr-FR": "Caractéristiques des fichiers de répertoire d'analyse approfondie...",
     "ko-KR": "심층 스캐닝 디렉터리 파일 특성...",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(6756-6775)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(6577-6596)"
     ],
     "$id": 23415,
     "$reviewed": {
@@ -30084,7 +30132,7 @@
     "fr-FR": "Répertoire vide (aucun fichier détecté)",
     "ko-KR": "빈 디렉터리(검색된 파일 없음)",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(6952-6968)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(6769-6785)"
     ],
     "$id": 31459,
     "$reviewed": {
@@ -30110,7 +30158,7 @@
     "fr-FR": "Reniflage de portraits multidimensionnels terminé",
     "ko-KR": "다차원 초상화 스니핑 완료",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(7106-7119)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(6918-6931)"
     ],
     "$id": 31460,
     "$reviewed": {
@@ -30136,7 +30184,7 @@
     "fr-FR": "La composition des fichiers statistiques est en cours de calcul pour déduire le meilleur modèle de puissance de calcul...",
     "ko-KR": "최적의 컴퓨팅 파워 모델을 추론하기 위해 통계적 파일 구성을 계산하고 있습니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(8681-8705)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(8455-8479)"
     ],
     "$id": 23424,
     "$reviewed": {
@@ -30162,7 +30210,7 @@
     "fr-FR": "Flux de travail sélectionné :",
     "ko-KR": "선택한 작업 흐름:",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(9863-9874)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(9595-9606)"
     ],
     "$id": 23442,
     "$reviewed": {
@@ -30188,7 +30236,7 @@
     "fr-FR": "Étape précédente : resélectionner un workflow",
     "ko-KR": "이전 단계: 워크플로 다시 선택",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(10398-10411)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(10118-10131)"
     ],
     "$id": 31482,
     "$reviewed": {
@@ -30214,8 +30262,8 @@
     "fr-FR": "Ignorer l'assistant",
     "ko-KR": "마법사 건너뛰기",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(11077-11085)",
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(12485-12493)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(10781-10789)",
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(12157-12165)"
     ],
     "$id": 32291,
     "$reviewed": {
@@ -30241,7 +30289,7 @@
     "fr-FR": "Étape suivante",
     "ko-KR": "다음 단계",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(11794-11801)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(11481-11488)"
     ],
     "$id": 31483,
     "$reviewed": {
@@ -30267,7 +30315,7 @@
     "fr-FR": "Affinement personnalisé de la configuration du répertoire de travail",
     "ko-KR": "작업 디렉터리 구성의 개인화된 미세 조정",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(13316-13331)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(12974-12989)"
     ],
     "$id": 31484,
     "$reviewed": {
@@ -30293,7 +30341,7 @@
     "fr-FR": "Postulez immédiatement et entrez dans le répertoire de travail",
     "ko-KR": "즉시 신청하고 작업 디렉토리에 들어가세요",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(14053-14068)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(13694-13709)"
     ],
     "$id": 31485,
     "$reviewed": {
