@@ -228,7 +228,17 @@ const EXTERNAL_DEPENDENCIES = [
   'exiftool-vendored',
   'exiftool-vendored.exe',
   'exiftool-vendored.pl',
-  'batch-cluster'
+  'batch-cluster',
+  // 主进程直接外置依赖（build/.external-requires.json 实测必需，严禁被 pnpm 忽略逻辑剔除）
+  'adm-zip',
+  'electron-updater',
+  'fs-extra',
+  'jszip',
+  'pinyin-pro',
+  'posthog-node',
+  'undici',
+  'uuid',
+  'yauzl'
 ]
 
 // ======================================================================
@@ -273,11 +283,9 @@ const FRONTEND_IGNORE_MODULES = [
   'node-addon-api',
   // jieba-wasm 的 wasm 已由 electron.vite.config.mts 拷贝到 out_build/main 与 out_build/renderer/assets
   'jieba-wasm',
-  // 国际化和分析（由 Vite 打包）
+  // 国际化和分析（前端由 Vite 打包；posthog-node 为主进程运行时外置依赖，已移至 EXTERNAL_DEPENDENCIES）
   '@voerkai18n',
-  '@posthog',
   'posthog-js',
-  'posthog-node',
   // unzipper（打包阶段工具，不是运行时依赖）
   // 注意：fs-extra 是主进程运行时依赖（llamafile-adapter、gpu-driver-compliance-service、
   //       virtual-directory-service 等均使用），不能排除，必须保留在 ASAR node_modules 中
@@ -1691,11 +1699,13 @@ const config: ForgeConfig = {
           return true
         }
 
-        // 剔除 better-sqlite3 的 C 源码目录及非目标平台 prebuilds
+        // 剔除 better-sqlite3 的 C 源码目录、node-gyp 中间产物 (obj.target / sqlite3.a) 及非目标平台 prebuilds
         if (relativePath.startsWith('node_modules/better-sqlite3/')) {
           if (
             relativePath.startsWith('node_modules/better-sqlite3/deps/') ||
-            relativePath.startsWith('node_modules/better-sqlite3/src/')
+            relativePath.startsWith('node_modules/better-sqlite3/src/') ||
+            relativePath.startsWith('node_modules/better-sqlite3/build/Release/obj.target/') ||
+            relativePath === 'node_modules/better-sqlite3/build/Release/sqlite3.a'
           ) {
             return true
           }
