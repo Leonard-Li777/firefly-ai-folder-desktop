@@ -6,9 +6,27 @@
  */
 
 import * as fs from 'node:fs'
+import * as os from 'node:os'
 import * as path from 'node:path'
 import * as crypto from 'node:crypto'
 import { logger, LogCategory } from '@firefly/shared'
+
+export const OMNI_LOCK_BOOT_TOLERANCE_MS = 120_000
+
+export interface OmniLockFilePayload {
+  pid: number
+  bootTimeMs: number
+  token: string
+}
+
+export interface OmniInstanceLockOptions {
+  /** 允许同进程重入接管（调用方需确认无存活托管子进程），默认 true */
+  allowSameProcessReentry?: boolean
+  /** 外部注入 OS 启动时间毫秒数，供单元测试覆写 */
+  getBootTimeMs?: () => number
+  /** 外部注入存活检测，供单元测试覆写 */
+  isPidAlive?: (pid: number) => 'alive' | 'dead' | 'eperm'
+}
 
 export interface OmniTokenPayload {
   pid: number
@@ -25,52 +43,176 @@ export interface OmniTokenPayload {
 export class OmniInstanceLock {
   private lockFd: number | null = null
   private lockFilePath: string
+  private readonly token: string
+  private readonly allowSameProcessReentry: boolean
+  private readonly getBootTimeMs: () => number
+  private readonly isPidAlive: (pid: number) => 'alive' | 'dead' | 'eperm'
+  private acquired = false
 
-  constructor(runDir: string) {
+  constructor(runDir: string, options: OmniInstanceLockOptions = {}) {
     this.lockFilePath = path.join(runDir, 'firefly-omni.lock')
+    this.token = crypto.randomBytes(16).toString('hex')
+    this.allowSameProcessReentry = options.allowSameProcessReentry ?? true
+    this.getBootTimeMs =
+      options.getBootTimeMs ?? (() => Math.floor(Date.now() - os.uptime() * 1000))
+    this.isPidAlive =
+      options.isPidAlive ??
+      ((pid: number) => {
+        try {
+          process.kill(pid, 0)
+          return 'alive'
+        } catch (err: any) {
+          if (err?.code === 'EPERM') return 'eperm'
+          return 'dead'
+        }
+      })
+  }
+
+  public getLockFilePath(): string {
+    return this.lockFilePath
+  }
+
+  public getToken(): string {
+    return this.token
+  }
+
+  public isAcquired(): boolean {
+    return this.acquired
+  }
+
+  private parseLockPayload(raw: string): OmniLockFilePayload | null {
+    const trimmed = raw.trim()
+    if (!trimmed) return null
+    try {
+      const parsed = JSON.parse(trimmed)
+      if (
+        parsed &&
+        typeof parsed === 'object' &&
+        Number.isInteger(parsed.pid) &&
+        parsed.pid > 0 &&
+        typeof parsed.bootTimeMs === 'number' &&
+        Number.isFinite(parsed.bootTimeMs) &&
+        typeof parsed.token === 'string' &&
+        parsed.token.length > 0
+      ) {
+        return {
+          pid: parsed.pid,
+          bootTimeMs: parsed.bootTimeMs,
+          token: parsed.token
+        }
+      }
+      return null
+    } catch {
+      return null
+    }
+  }
+
+  private tryAtomicCreate(payload: OmniLockFilePayload): 'created' | 'exists' {
+    try {
+      const fd = fs.openSync(this.lockFilePath, 'wx')
+      try {
+        fs.writeSync(fd, JSON.stringify(payload))
+      } catch (writeErr) {
+        try {
+          fs.closeSync(fd)
+        } catch {}
+        try {
+          fs.unlinkSync(this.lockFilePath)
+        } catch {}
+        throw writeErr
+      }
+      this.lockFd = fd
+      this.acquired = true
+      return 'created'
+    } catch (err: any) {
+      if (err?.code === 'EEXIST') return 'exists'
+      throw err
+    }
   }
 
   /**
-   * 尝试获取文件咨询锁
-   * @returns true 获取成功；false 已有活跃实例运行中
+   * 尝试获取原子独占文件锁（'wx' + bootTimeMs ±120s 容差 + token 保护）
+   * @returns true 获取成功；false 已有跨进程活跃实例运行中
    */
-  public acquire(): boolean {
+  public acquire(hasLiveManagedChild: boolean = false): boolean {
+    if (this.acquired) return true
     try {
       const dir = path.dirname(this.lockFilePath)
       if (!fs.existsSync(dir)) {
         fs.mkdirSync(dir, { recursive: true })
       }
 
-      // 使用排他创建模式 'wx' 或 'w+'
-      // 在同一用户下，若文件已被其他实例独占打开或存在有效 PID 则排他
-      if (fs.existsSync(this.lockFilePath)) {
-        try {
-          const content = fs.readFileSync(this.lockFilePath, 'utf8')
-          const existingPid = parseInt(content.trim(), 10)
-          if (!isNaN(existingPid) && existingPid > 0) {
-            // 探测 PID 是否存活
-            try {
-              process.kill(existingPid, 0)
-              // 存活，说明另一个实例正在运行
-              logger.warn(
-                LogCategory.SYSTEM,
-                `[OmniInstanceLock] 实例已在运行中 (PID: ${existingPid})，自动放弃启动`
-              )
-              return false
-            } catch {
-              // 进程已死，说明是陈旧锁文件，允许接管
-              fs.unlinkSync(this.lockFilePath)
-            }
-          }
-        } catch {
-          // 读取异常则尝试重新创建
-        }
+      const currentBootTimeMs = this.getBootTimeMs()
+      const nextPayload: OmniLockFilePayload = {
+        pid: process.pid,
+        bootTimeMs: currentBootTimeMs,
+        token: this.token
       }
 
-      // 排他打开并写入当前 PID
-      this.lockFd = fs.openSync(this.lockFilePath, 'w')
-      fs.writeSync(this.lockFd, String(process.pid))
-      return true
+      const maxAttempts = 4
+      for (let attempt = 0; attempt < maxAttempts; attempt++) {
+        const res = this.tryAtomicCreate(nextPayload)
+        if (res === 'created') {
+          return true
+        }
+
+        // EEXIST：读取现有锁文件并判定是否陈旧/同进程重入
+        let existing: OmniLockFilePayload | null = null
+        try {
+          existing = this.parseLockPayload(fs.readFileSync(this.lockFilePath, 'utf8'))
+        } catch (readErr: any) {
+          if (readErr?.code === 'ENOENT') {
+            continue
+          }
+          existing = null
+        }
+
+        if (!existing) {
+          // 空文件或截断/畸形 JSON -> 陈旧损坏锁，清理后重试 wx
+          try {
+            fs.unlinkSync(this.lockFilePath)
+          } catch {}
+          continue
+        }
+
+        if (existing.pid === process.pid) {
+          if (this.allowSameProcessReentry && !hasLiveManagedChild) {
+            try {
+              fs.unlinkSync(this.lockFilePath)
+            } catch {}
+            continue
+          }
+          logger.warn(
+            LogCategory.SYSTEM,
+            `[OmniInstanceLock] 当前进程 (PID: ${existing.pid}) 仍有活跃托管子进程持锁，放弃重复获取`
+          )
+          return false
+        }
+
+        const bootDelta = Math.abs(existing.bootTimeMs - currentBootTimeMs)
+        const isCrossRebootStale = bootDelta > OMNI_LOCK_BOOT_TOLERANCE_MS
+        const liveness = isCrossRebootStale ? 'dead' : this.isPidAlive(existing.pid)
+
+        if (isCrossRebootStale || liveness === 'dead') {
+          try {
+            fs.unlinkSync(this.lockFilePath)
+          } catch {}
+          continue
+        }
+
+        // 同次开机内跨进程活锁（kill 成功或 EPERM）：不自动删除，给出受控恢复路径
+        logger.warn(
+          LogCategory.SYSTEM,
+          `[OmniInstanceLock] 检测到另一实例持锁 (PID: ${existing.pid}, status: ${liveness})，不自动删除锁文件。若确认无残留进程，请退出残留实例或手动删除锁文件后重试: ${this.lockFilePath}`
+        )
+        return false
+      }
+
+      logger.warn(
+        LogCategory.SYSTEM,
+        `[OmniInstanceLock] 原子抢锁重试耗尽 (${maxAttempts} 次): ${this.lockFilePath}`
+      )
+      return false
     } catch (err) {
       logger.warn(LogCategory.SYSTEM, '[OmniInstanceLock] 获取实例锁失败:', err)
       return false
@@ -78,18 +220,24 @@ export class OmniInstanceLock {
   }
 
   /**
-   * 释放单实例锁
+   * 释放单实例锁：仅当锁文件内 token 匹配本实例 token 时才 unlink，防止误删新实例锁
    */
   public release(): void {
+    const wasAcquired = this.acquired
+    this.acquired = false
     if (this.lockFd !== null) {
       try {
         fs.closeSync(this.lockFd)
       } catch {}
       this.lockFd = null
     }
+    if (!wasAcquired) return
     try {
       if (fs.existsSync(this.lockFilePath)) {
-        fs.unlinkSync(this.lockFilePath)
+        const existing = this.parseLockPayload(fs.readFileSync(this.lockFilePath, 'utf8'))
+        if (existing && existing.token === this.token) {
+          fs.unlinkSync(this.lockFilePath)
+        }
       }
     } catch {}
   }

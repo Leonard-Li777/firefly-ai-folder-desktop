@@ -210,12 +210,13 @@ export class AutoUpdateService {
     }, 5000)
 
     // 启动双引擎独立热更新后台调度（45s 延迟首检 + 6h 周期轮询）并执行桌面升版槽位对账
+    // 严禁回退 '0.0.0'：build-identity.json 缺失或版本非法时由 reconcileAfterDesktopUpgrade 内部跳过并告警
     const localId = this.loadLocalBuildIdentity()
     engineHotUpdateService.reconcileAfterDesktopUpgrade({
       newDesktopVersion: this.state.currentVersion,
       bundledVersions: {
-        'firefly-omni': (localId as any)?.bundledEngines?.['firefly-omni'] || '0.0.0',
-        'firefly-ai-engine': (localId as any)?.bundledEngines?.['firefly-ai-engine'] || '0.0.0'
+        'firefly-omni': (localId as any)?.bundledEngines?.['firefly-omni'] ?? null,
+        'firefly-ai-engine': (localId as any)?.bundledEngines?.['firefly-ai-engine'] ?? null
       }
     })
     engineHotUpdateService.startBackgroundPolling()

@@ -569,6 +569,10 @@ export class EngineBridgeService {
     } catch (err) {
       logger.debug(LogCategory.SYSTEM, '[EngineBridge] 拉取引擎模型元数据失败:', err)
     }
+    if (force) {
+      // 强制穿透探活（如热更切槽 probe）失败时严禁回落返回旧内存缓存，杜绝 60s 假阳
+      return []
+    }
     return this.modelMetaCache?.lang === lang ? this.modelMetaCache.models : []
   }
 
@@ -2193,6 +2197,28 @@ export class EngineBridgeService {
       // windowsHide: 抑制 Windows 控制台窗口闪烁（debug 构建的引擎为控制台子系统）
       // stdio[0] 必须保留 'pipe'：'ignore' 会让引擎拿到 NUL 设备句柄而永远读不到 EOF；
       // stdio[1] 改为 'pipe'：用于 <1ms 解析引擎 stdout FIREFLY_READY 快路径（必须持续消费以防缓冲区阻塞）。
+      // 生产只读基线自检门禁（Spec v1.4 §3.2 #3）：基线损坏时在 spawn 前 Fail-Closed 置 DEGRADED_BASELINE，不进入自愈循环
+      if (!this.isDevMode() && !isTestEnvironment()) {
+        try {
+          const { verifyBaselineCompanions } = await import('../../system/engine-hot-update-service')
+          const hotOverride = engineHotUpdateService.getActiveExecutableOverride('firefly-ai-engine')
+          const isUsingBaseline =
+            !hotOverride ||
+            path.resolve(hotOverride).toLowerCase() !== path.resolve(exePath).toLowerCase()
+          if (isUsingBaseline) {
+            const check = verifyBaselineCompanions('firefly-ai-engine', exePath)
+            if (!check.ok) {
+              const detail = check.errors.join('; ')
+              engineHotUpdateService.markBaselineDegraded('firefly-ai-engine', detail)
+              this.lastError = `随包引擎运行环境损坏，请修复或重新安装应用 (${detail})`
+              this.broadcastStatus()
+              this.isStarting = false
+              return false
+            }
+          }
+        } catch {}
+      }
+
       const child = spawn(exePath, ['--silent', '--tray'], {
         detached: true,
         stdio: ['pipe', 'pipe', 'ignore'],
@@ -2200,6 +2226,7 @@ export class EngineBridgeService {
         env
       })
       this.process = child
+      ;(this as any).lastSpawnedExePath = exePath
       this.attachStdoutReadyListener(child)
       child.unref()
 
@@ -3149,6 +3176,13 @@ export class EngineBridgeService {
    * **自愈失败不重试** —— 队列按既有 failed 路径处理，CPU 阶段（stage 1/2）产物不受影响。
    */
   private async scheduleCrashHeal(deploying: boolean, exitCode: number | null): Promise<void> {
+    if (engineHotUpdateService.isBaselineDegraded('firefly-ai-engine')) {
+      logger.error(
+        LogCategory.SYSTEM,
+        '[EngineBridge] 处于 DEGRADED_BASELINE 终态（随包基线损坏），阻断崩溃自愈循环，请修复安装应用'
+      )
+      return
+    }
     // 已有待执行的自愈：同一次崩溃的重复 exit 事件不重复安排
     if (this.autoHealTimer) {
       return
@@ -3503,6 +3537,27 @@ export class EngineBridgeService {
   }
 
   /**
+   * 同步注册 firefly-ai-engine 热更新运行时适配器（由主进程初始化早期调用）
+   * probe 强制穿透 60s 缓存校验 /api/models/meta 返回 models.length > 0 (AC-17)
+   */
+  public registerHotUpdateAdapter(): void {
+    engineHotUpdateService.registerRuntimeAdapter('firefly-ai-engine', {
+      stop: () => this.stop(),
+      start: async () => {
+        const res = await this.start()
+        return Boolean(res)
+      },
+      probe: async () => {
+        const models = await this.fetchModelMeta('zh-CN', true)
+        return Array.isArray(models) && models.length > 0
+      },
+      isRunning: () =>
+        Boolean(this.process && !this.process.killed && this.process.exitCode === null),
+      getRunningExecutablePath: () => (this as any).lastSpawnedExePath ?? null
+    })
+  }
+
+  /**
    * 全事务热更新换装入口（Ticket 07）：通过 EngineHotUpdateService + HotSwapWatchdogController
    * 协调停机 -> 切槽 -> 启动 -> 探活，超时或崩溃时自动回滚至随包基线。
    */
@@ -3515,11 +3570,7 @@ export class EngineBridgeService {
       filesInSlot?: string[]
     }
   ): Promise<HotSwapResult> {
-    engineHotUpdateService.registerRuntimeAdapter('firefly-ai-engine', {
-      stop: () => this.stop(),
-      start: () => this.start(),
-      probe: async () => this.isServiceRunning('firefly-ai-engine')
-    })
+    this.registerHotUpdateAdapter()
     return engineHotUpdateService.hotSwapEngine('firefly-ai-engine', targetSlot, opts)
   }
 

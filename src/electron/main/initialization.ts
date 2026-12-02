@@ -671,6 +671,20 @@ export async function initializeMinimalServices(options?: {
     // 关键：将桌面侧 ConfigOrchestrator 注入 AI 包（包内服务如 unifiedModelManager 通过该静态入口读取配置）
     AIPackageConfigOrchestrator.setInstance(ConfigOrchestrator.getInstance())
     logger.debug(LogCategory.MAIN, '正在初始化配置阶段所需的最小服务...')
+    // 固化热更新启动序（Spec v1.4 §3.4 / Ticket 04）：
+    // 早于 engineBridgeService.ensureRunning() 与 omniService.start()，先同步注册双引擎 RuntimeAdapter 并启动异步旧槽复检
+    try {
+      const { engineHotUpdateService } = await import(
+        '../runtime-services/system/engine-hot-update-service'
+      )
+      omniService.registerHotUpdateAdapter()
+      engineBridgeService.registerHotUpdateAdapter()
+      void engineHotUpdateService.reconcileActiveSlotsOnStartup().catch(err => {
+        logger.warn(LogCategory.MAIN, '[EngineHotUpdate] 启动期异步旧槽复检失败:', err)
+      })
+    } catch (err) {
+      logger.warn(LogCategory.MAIN, '[EngineHotUpdate] 初始化热更新适配器失败:', err)
+    }
     invitationService.initialize()
 
     hardwareDetectionService.setConfigOrchestrator(ConfigOrchestrator.getInstance())

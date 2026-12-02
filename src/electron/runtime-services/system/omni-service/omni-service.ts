@@ -1226,7 +1226,27 @@ export class OmniService {
   }
 
   /**
-   * 全事务热更新换装入口（Ticket 07）：通过 EngineHotUpdateService + HotSwapWatchdogController
+   * 同步注册火萤 Omni 热更新运行时适配器（由主进程初始化早期调用，先于一切换装与复检）
+   * 关键：stop/start 前强制调用 invalidateExecutableProbeCache()，防止命中旧 cachedExecutableCandidates
+   */
+  public registerHotUpdateAdapter(): void {
+    engineHotUpdateService.registerRuntimeAdapter('firefly-omni', {
+      stop: async () => {
+        this.invalidateExecutableProbeCache()
+        await this.stop()
+      },
+      start: async () => {
+        this.invalidateExecutableProbeCache()
+        return this.start()
+      },
+      probe: () => this.checkHealth({ timeoutMs: 3000 }),
+      isRunning: () =>
+        Boolean(this.process && !this.process.killed && this.process.exitCode === null),
+      getRunningExecutablePath: () => (this as any).lastSpawnedExePath ?? null
+    })
+  }
+
+  /**
    * 协调 Omni 停机 -> 切槽 -> 启动 -> checkHealth 探活，失败自动回滚随包基线。
    */
   public async hotSwapBinary(
@@ -1238,11 +1258,7 @@ export class OmniService {
       filesInSlot?: string[]
     }
   ): Promise<HotSwapResult> {
-    engineHotUpdateService.registerRuntimeAdapter('firefly-omni', {
-      stop: () => this.stop(),
-      start: () => this.start(),
-      probe: () => this.checkHealth({ timeoutMs: 3000 })
-    })
+    this.registerHotUpdateAdapter()
     return engineHotUpdateService.hotSwapEngine('firefly-omni', targetSlot, opts)
   }
 

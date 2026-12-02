@@ -715,4 +715,106 @@ describe('Ticket 02: OmniService 生命周期、四级 omniFetch、20 端口扫�
     expect(await svc.start()).toBe(false)
     expect(svc.getLastMountValidationError()).toContain('未找到 firefly-omni 可执行文件')
   })
+
+  it('AC-06: resolveOmniRunDirCandidates 绝不回退 process.cwd()，且 ensureWritableDir 在只读目录时自动回退至下一级可写目录', async () => {
+    const fs = await import('node:fs')
+    const os = await import('node:os')
+    const path = await import('node:path')
+    const { resolveOmniRunDirCandidates, ensureWritableDir } = await import(
+      '../omni-service-launcher'
+    )
+
+    const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'omni-rundir-test-'))
+    try {
+      const userDataDir = path.join(tmpRoot, 'userData')
+      const candidatesNoDb = resolveOmniRunDirCandidates(null, userDataDir, tmpRoot)
+      expect(candidatesNoDb.length).toBeGreaterThanOrEqual(2)
+      for (const c of candidatesNoDb) {
+        expect(c.toLowerCase()).not.toContain(path.join(process.cwd(), '.run').toLowerCase())
+      }
+      expect(candidatesNoDb[0]).toBe(path.resolve(path.join(userDataDir, 'run')))
+
+      // 模拟首候选为一个常规文件（mkdirSync 会报 EEXIST/ENOTDIR），自动回退到第二候选
+      const fakeFileAsDir = path.join(tmpRoot, 'blocked-file')
+      fs.writeFileSync(fakeFileAsDir, 'readonly-blocker')
+      const chosen = ensureWritableDir([
+        path.join(fakeFileAsDir, 'run'),
+        path.join(userDataDir, 'run')
+      ])
+      expect(chosen).toBe(path.join(userDataDir, 'run'))
+      expect(fs.existsSync(chosen!)).toBe(true)
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true })
+    }
+  })
+
+  it('AC-07 & R5: OmniInstanceLock 原子 wx 锁、bootTimeMs ±120s 容差、损坏锁接管、跨 PID 活锁不自动删、token 防误删与同 PID 安全重入', async () => {
+    const fs = await import('node:fs')
+    const os = await import('node:os')
+    const path = await import('node:path')
+    const { OmniInstanceLock, OMNI_LOCK_BOOT_TOLERANCE_MS } = await import('../omni-security')
+
+    const runDir = fs.mkdtempSync(path.join(os.tmpdir(), 'omni-lock-test-'))
+    try {
+      const baseBoot = 1_700_000_000_000
+
+      // 1) 同次开机内跨 PID 活锁（含同 boot PID 复用）：不自动删除，返回 false
+      const lockPath = path.join(runDir, 'firefly-omni.lock')
+      const foreignToken = 'foreign-token-1234'
+      fs.writeFileSync(
+        lockPath,
+        JSON.stringify({ pid: 999999, bootTimeMs: baseBoot + 30_000, token: foreignToken })
+      )
+      const contender = new OmniInstanceLock(runDir, {
+        getBootTimeMs: () => baseBoot,
+        isPidAlive: () => 'alive'
+      })
+      expect(contender.acquire(false)).toBe(false)
+      expect(contender.isAcquired()).toBe(false)
+      // 锁文件未被删除，调用 release() 也绝不误删他人锁
+      contender.release()
+      expect(JSON.parse(fs.readFileSync(lockPath, 'utf8')).token).toBe(foreignToken)
+
+      // 2) 跨重启（bootDelta > 120s）：自动清理陈旧锁并原子接管
+      const afterReboot = new OmniInstanceLock(runDir, {
+        getBootTimeMs: () => baseBoot + OMNI_LOCK_BOOT_TOLERANCE_MS + 60_000,
+        isPidAlive: () => 'alive'
+      })
+      expect(afterReboot.acquire(false)).toBe(true)
+      expect(JSON.parse(fs.readFileSync(lockPath, 'utf8')).token).toBe(afterReboot.getToken())
+
+      // 3) token 不匹配绝不误删新锁（模拟旧实例 late-close release）
+      const staleOld = new OmniInstanceLock(runDir, {
+        getBootTimeMs: () => baseBoot + OMNI_LOCK_BOOT_TOLERANCE_MS + 60_000
+      })
+      ;(staleOld as any).acquired = true
+      staleOld.release()
+      expect(fs.existsSync(lockPath)).toBe(true)
+      expect(JSON.parse(fs.readFileSync(lockPath, 'utf8')).token).toBe(afterReboot.getToken())
+
+      // 4) 同 PID 无活子进程重入接管零告警；有活子进程则拒
+      const samePidBusy = new OmniInstanceLock(runDir, {
+        getBootTimeMs: () => baseBoot + OMNI_LOCK_BOOT_TOLERANCE_MS + 60_000
+      })
+      expect(samePidBusy.acquire(true)).toBe(false)
+
+      const samePidReentry = new OmniInstanceLock(runDir, {
+        getBootTimeMs: () => baseBoot + OMNI_LOCK_BOOT_TOLERANCE_MS + 60_000
+      })
+      expect(samePidReentry.acquire(false)).toBe(true)
+      samePidReentry.release()
+      expect(fs.existsSync(lockPath)).toBe(false)
+
+      // 5) 锁文件内容为空/截断损坏时自动判定陈旧并安全接管
+      fs.writeFileSync(lockPath, '{broken-json')
+      const recoverCorrupt = new OmniInstanceLock(runDir, {
+        getBootTimeMs: () => baseBoot
+      })
+      expect(recoverCorrupt.acquire(false)).toBe(true)
+      recoverCorrupt.release()
+      expect(fs.existsSync(lockPath)).toBe(false)
+    } finally {
+      fs.rmSync(runDir, { recursive: true, force: true })
+    }
+  })
 })
