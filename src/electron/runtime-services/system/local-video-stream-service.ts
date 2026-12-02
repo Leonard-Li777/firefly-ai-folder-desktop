@@ -5,7 +5,13 @@ import fs from 'fs'
 import path from 'path'
 import { app } from 'electron'
 
-import { FileCategory, getFileCategory, logger, LogCategory } from '@firefly/shared'
+import {
+  FileCategory,
+  getFileCategory,
+  logger,
+  LogCategory,
+  ResourceLocator
+} from '@firefly/shared'
 
 import { ffmpegService } from './ffmpeg-service'
 import {
@@ -505,7 +511,12 @@ export class LocalVideoStreamService {
     targetSec: number
   ): Promise<SeekPlanDraft> {
     let mode: StreamMode = isRemuxable(meta) ? 'remux' : 'transcode'
-    if (mode === 'remux' && meta.videoStreamIndex !== null && meta.timeBase && meta.startPts !== null) {
+    if (
+      mode === 'remux' &&
+      meta.videoStreamIndex !== null &&
+      meta.timeBase &&
+      meta.startPts !== null
+    ) {
       const kf = await this.findNearestKeyframeBefore(
         filePath,
         fileKey,
@@ -747,6 +758,7 @@ export class LocalVideoStreamService {
       proc = spawn(ffmpegPath, args, {
         shell: false,
         windowsHide: true,
+        cwd: ResourceLocator.resolveSafeMediaCwd(ffmpegPath, [session.filePath]),
         stdio: ['ignore', 'pipe', 'pipe']
       })
     } catch (err) {
@@ -1074,7 +1086,7 @@ export class LocalVideoStreamService {
       filePath
     ]
     try {
-      const stdout = await this.execFileText(ffprobePath, args)
+      const stdout = await this.execFileText(ffprobePath, args, [filePath])
       const meta = this.parseProbeJson(stdout)
       this.putProbeCache(fileKey, meta)
       return meta
@@ -1084,12 +1096,17 @@ export class LocalVideoStreamService {
     }
   }
 
-  private execFileText(bin: string, args: string[]): Promise<string> {
+  private execFileText(bin: string, args: string[], filePaths: string[] = []): Promise<string> {
     return new Promise((resolve, reject) => {
       execFile(
         bin,
         args,
-        { encoding: 'utf8', timeout: PROBE_TIMEOUT_MS, windowsHide: true },
+        {
+          encoding: 'utf8',
+          timeout: PROBE_TIMEOUT_MS,
+          windowsHide: true,
+          cwd: ResourceLocator.resolveSafeMediaCwd(bin, filePaths)
+        },
         (err, stdout) => {
           if (err) reject(err)
           else resolve(String(stdout ?? ''))
@@ -1117,8 +1134,7 @@ export class LocalVideoStreamService {
 
     const timeBase = video ? parsePositiveRatio(video.time_base) : null
     // 优先从原始 JSON 文本提取 start_pts 防大整数精度丢失；缺失则置 null（严禁从 start_time=0 乐观推导 0n）
-    const startPts =
-      videoIndex !== null ? extractRawStartPtsByStreamIndex(json, videoIndex) : null
+    const startPts = videoIndex !== null ? extractRawStartPtsByStreamIndex(json, videoIndex) : null
     const rawStartTime = Number(video?.start_time ?? data?.format?.start_time ?? 0)
     const startTimeSec = Number.isFinite(rawStartTime) ? rawStartTime : 0
     const startTimeOriginMismatch = hasStartTimeOriginMismatch(
@@ -1156,7 +1172,11 @@ export class LocalVideoStreamService {
       execFile(
         ffmpegPath,
         ['-hide_banner', '-i', filePath],
-        { windowsHide: true, timeout: PROBE_TIMEOUT_MS },
+        {
+          windowsHide: true,
+          timeout: PROBE_TIMEOUT_MS,
+          cwd: ResourceLocator.resolveSafeMediaCwd(ffmpegPath, [filePath])
+        },
         err => resolve(String(err?.message ?? ''))
       )
     })
@@ -1257,7 +1277,7 @@ export class LocalVideoStreamService {
         filePath
       ]
       try {
-        const stdout = await this.execFileText(ffprobePath, args)
+        const stdout = await this.execFileText(ffprobePath, args, [filePath])
         const selected = selectKeyframeFromCsv(stdout, streamStartPts, timeBase, targetMicros)
         if (selected) {
           const entry = {

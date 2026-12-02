@@ -16,7 +16,7 @@ if (process.platform !== 'win32') {
   }
 }
 import * as crypto from 'crypto'
-import { logger, LogCategory } from '@firefly/shared'
+import { logger, LogCategory, ResourceLocator } from '@firefly/shared'
 import { existsAsync, mkdirp, readdirTyped, safeUnlink } from '../../infra/fs'
 import { ffmpegService } from '../system/ffmpeg-service'
 
@@ -131,8 +131,9 @@ export class AudioConverter {
         `[AudioConverter] 开始转换音频(降噪并截断时长 ${DURATION_LIMIT}s): ${inputPath} -> ${outputPath}`
       )
 
-      // windowsHide: ffmpeg 为控制台程序，缺省会在每次转换时闪出控制台窗口
-      execFile(ffmpegPath, args, { windowsHide: true }, async (error, stdout, stderr) => {
+      // windowsHide: ffmpeg 为控制台程序，缺省会在每次转换时闪出控制台窗口；cwd 收口至二进制目录防 CWD 劫持
+      const cwd = ResourceLocator.resolveSafeMediaCwd(ffmpegPath, [inputPath, outputPath])
+      execFile(ffmpegPath, args, { windowsHide: true, cwd }, async (error, stdout, stderr) => {
         if (error) {
           logger.error(
             LogCategory.FILE_PROCESSOR,

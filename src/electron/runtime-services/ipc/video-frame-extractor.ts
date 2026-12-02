@@ -18,8 +18,8 @@
  */
 
 import { execFile } from 'child_process'
+import { logger, LogCategory, ResourceLocator } from '@firefly/shared'
 import { ffmpegService } from '../system/ffmpeg-service'
-import { logger, LogCategory } from '@firefly/shared'
 
 export interface ExtractVideoFrameResult {
   success: boolean
@@ -91,7 +91,12 @@ function probeVideoInfo(filePath: string): Promise<VideoProbeInfo | null> {
         'json',
         filePath
       ],
-      { encoding: 'utf8', timeout: PROBE_TIMEOUT_MS, windowsHide: true },
+      {
+        encoding: 'utf8',
+        timeout: PROBE_TIMEOUT_MS,
+        windowsHide: true,
+        cwd: ResourceLocator.resolveSafeMediaCwd(ffprobePath, [filePath])
+      },
       (error, stdout) => {
         if (error) {
           logger.warn(
@@ -171,8 +176,7 @@ export async function extractVideoFrameAsWebp(
 
   const requestedSec = Number.isFinite(timestampSec) && timestampSec > 0 ? timestampSec : 0
   // 留 50ms 余量：-ss 恰好等于 duration 时多数容器取不到帧
-  const maxSeekSec =
-    probe?.durationSec != null ? Math.max(0, probe.durationSec - 0.05) : null
+  const maxSeekSec = probe?.durationSec != null ? Math.max(0, probe.durationSec - 0.05) : null
   const safeSec = maxSeekSec != null ? Math.min(requestedSec, maxSeekSec) : requestedSec
   // 与 ffmpeg -ss 的 toFixed(3) 对齐，避免 12.001/12.004 命中同一帧缓存
   const cacheKey = `${filePath}|${safeSec.toFixed(3)}`
@@ -250,6 +254,7 @@ export async function extractVideoFrameAsWebp(
           args,
           {
             windowsHide: true,
+            cwd: ResourceLocator.resolveSafeMediaCwd(ffmpegPath, [filePath]),
             encoding: 'buffer',
             maxBuffer: 12 * 1024 * 1024,
             timeout: 15000,
