@@ -147,4 +147,69 @@ describe('EngineHotUpdateService runtime wiring', () => {
     expect(outcome.action).toBe('needs_shell_upgrade')
     expect(svc.getShellUpgradeFlags().needsShellUpgrade).toBe(true)
   })
+
+  it('defaultPrepareSlot rejects tampered archive with ERR_HOT_ARCHIVE_SHA256_MISMATCH', async () => {
+    const { privateKey, publicKey } = crypto.generateKeyPairSync('ed25519')
+    const privPem = privateKey.export({ type: 'pkcs8', format: 'pem' }).toString()
+    const pubPem = publicKey.export({ type: 'spki', format: 'pem' }).toString()
+
+    const payload: HotEnginePayload = {
+      engineId: 'firefly-ai-engine',
+      version: '2.1.0',
+      minDesktopVersion: '4.0.0',
+      revokedVersions: [],
+      platforms: {
+        'win32-x64': { name: 'eng.zip', sha256: 'd'.repeat(64), size: 100, uncompressedSize: 200 },
+        'darwin-arm64': {
+          name: 'eng.tar.gz',
+          sha256: 'd'.repeat(64),
+          size: 100,
+          uncompressedSize: 200
+        },
+        'darwin-x64': {
+          name: 'eng.tar.gz',
+          sha256: 'd'.repeat(64),
+          size: 100,
+          uncompressedSize: 200
+        },
+        'linux-x64': {
+          name: 'eng.tar.gz',
+          sha256: 'd'.repeat(64),
+          size: 100,
+          uncompressedSize: 200
+        },
+        'linux-arm64': {
+          name: 'eng.tar.gz',
+          sha256: 'd'.repeat(64),
+          size: 100,
+          uncompressedSize: 200
+        }
+      }
+    }
+    const unsigned = {
+      schemaVersion: 1 as const,
+      domain: HOT_ENGINE_DOMAIN,
+      engineId: 'firefly-ai-engine' as const,
+      seq: 2,
+      issuedAt: new Date().toISOString(),
+      payload
+    }
+    const sig = crypto.sign(null, canonicalJsonUtf8(unsigned), privPem).toString('base64url')
+    const envelope: HotEngineEnvelope = { ...unsigned, signature: sig }
+
+    const svc = new EngineHotUpdateService({
+      stateFilePath,
+      desktopVersion: '4.1.0',
+      fetchEnvelope: vi.fn().mockResolvedValue(envelope),
+      downloadArchive: async (_name, dest) => {
+        fs.mkdirSync(path.dirname(dest), { recursive: true })
+        fs.writeFileSync(dest, 'corrupted-bytes', 'utf8')
+      }
+    })
+
+    await expect(svc.defaultPrepareSlot('firefly-ai-engine', envelope)).rejects.toThrow(
+      /ERR_HOT_ARCHIVE_SHA256_MISMATCH/
+    )
+    expect(pubPem.length).toBeGreaterThan(0)
+  })
 })
