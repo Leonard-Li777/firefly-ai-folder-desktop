@@ -14,7 +14,11 @@ import {
   resolveControlledTagCode
 } from '@firefly/core-engine'
 import type { OmniPerceptionResponse } from '../../system/omni-service/types'
-import { compressJson, decompressJson } from '../../../utils/text-compressor'
+import { decompressJson } from '../../../utils/text-compressor'
+import {
+  mergePerceptionIntoContentMeta,
+  readPerceptionFromContentMeta
+} from '../../../utils/exif-sanitizer'
 
 export interface VideoSegmentSafetyAggregationInput {
   db: any
@@ -241,11 +245,13 @@ export async function aggregateVideoSegmentSafetyAfterCompletion(
 
   // 兼容单测中的轻量 mock db（未实现 .get / SQL 表时安全退出，不阻断切片主流程）
   let fileRow: { rating_user_override?: string | number | boolean | null } | undefined
-  let contentRow: { exif?: unknown } | undefined
+  let contentRow: { exif?: unknown; meta?: unknown } | undefined
   let segmentRows: Array<{ status?: string; end_pts_sec?: number }> = []
   try {
     const fileStmt = db.prepare('SELECT rating_user_override FROM files WHERE file_fingerprint = ?')
-    const contentStmt = db.prepare('SELECT exif FROM file_contents WHERE file_fingerprint = ?')
+    const contentStmt = db.prepare(
+      'SELECT exif, meta FROM file_contents WHERE file_fingerprint = ?'
+    )
     const segStmt = db.prepare(
       'SELECT status, end_pts_sec FROM file_video_segments WHERE file_id = ?'
     )
@@ -259,7 +265,7 @@ export async function aggregateVideoSegmentSafetyAfterCompletion(
     fileRow = fileStmt.get(fileFingerprint) as
       | { rating_user_override?: string | number | boolean | null }
       | undefined
-    contentRow = contentStmt.get(fileFingerprint) as { exif?: unknown } | undefined
+    contentRow = contentStmt.get(fileFingerprint) as { exif?: unknown; meta?: unknown } | undefined
     segmentRows =
       (segStmt.all(fileFingerprint) as Array<{ status?: string; end_pts_sec?: number }>) || []
   } catch (err) {
@@ -281,8 +287,10 @@ export async function aggregateVideoSegmentSafetyAfterCompletion(
       : fileRow.rating_user_override
   const hasUserRatingOverride =
     Boolean(rawOverride) && rawOverride !== '0' && rawOverride !== 'false'
-  const exif = parseExifObject(contentRow?.exif)
-  let exifUpdated = false
+  // 只读 file_contents.exif 获取文件原生时长等物理属性；分析/感知状态一律读写 file_contents.meta.perception
+  const rawExif = parseExifObject(contentRow?.exif)
+  const perceptionState = readPerceptionFromContentMeta(contentRow?.meta)
+  let perceptionUpdated = false
   let escalatedRating: string | undefined
   let escalatedMosaicLevel: number | undefined
   let backfilledAllAges = false
@@ -310,15 +318,15 @@ export async function aggregateVideoSegmentSafetyAfterCompletion(
       ? perception.mosaic_level
       : 0
   const existingMosaicLevel =
-    typeof exif.mosaic_level === 'number' && Number.isFinite(exif.mosaic_level)
-      ? exif.mosaic_level
+    typeof perceptionState.mosaic_level === 'number' && Number.isFinite(perceptionState.mosaic_level)
+      ? perceptionState.mosaic_level
       : 0
 
   if (incomingMosaicLevel > existingMosaicLevel && incomingMosaicLevel >= 1) {
-    exif.mosaic_level = incomingMosaicLevel
-    exif.has_mosaic = true
-    exif.mosaic_status = incomingMosaicLevel >= 2 ? 'heavy' : 'thin'
-    exifUpdated = true
+    perceptionState.mosaic_level = incomingMosaicLevel
+    perceptionState.has_mosaic = true
+    perceptionState.mosaic_status = incomingMosaicLevel >= 2 ? 'heavy' : 'thin'
+    perceptionUpdated = true
     escalatedMosaicLevel = incomingMosaicLevel
 
     pendingMosaicTagName =
@@ -329,17 +337,17 @@ export async function aggregateVideoSegmentSafetyAfterCompletion(
   const pluginAllowsNsfw =
     enableNsfwPerception !== false && perception?.nsfw_completeness !== 'disabled'
 
-  const existingNsfwTags = Array.isArray(exif.nsfw_tags)
-    ? exif.nsfw_tags.filter(
+  const existingNsfwTags = Array.isArray(perceptionState.nsfw_tags)
+    ? perceptionState.nsfw_tags.filter(
         (t: unknown): t is string => typeof t === 'string' && !isSafeOrAllAgesToken(t)
       )
     : []
-  const existingSensitiveTypes = Array.isArray(exif.sensitive_types)
-    ? exif.sensitive_types.filter(
+  const existingSensitiveTypes = Array.isArray(perceptionState.sensitive_types)
+    ? perceptionState.sensitive_types.filter(
         (t: unknown): t is string => typeof t === 'string' && Boolean(t.trim())
       )
     : []
-  const existingRatingSpec = normalizeRatingSpec(exif.content_rating, existingNsfwTags)
+  const existingRatingSpec = normalizeRatingSpec(perceptionState.content_rating, existingNsfwTags)
   let currentRatingRank = existingRatingSpec?.rank ?? 0
 
   if (pluginAllowsNsfw && perception) {
@@ -364,19 +372,19 @@ export async function aggregateVideoSegmentSafetyAfterCompletion(
     const newNsfwTags = incomingRawNsfwTags.filter(t => !existingNsfwTags.includes(t))
 
     if (newSensitiveTypes.length > 0) {
-      exif.sensitive_types = [...existingSensitiveTypes, ...newSensitiveTypes]
-      exifUpdated = true
+      perceptionState.sensitive_types = [...existingSensitiveTypes, ...newSensitiveTypes]
+      perceptionUpdated = true
     }
     if (newNsfwTags.length > 0) {
-      exif.nsfw_tags = [...existingNsfwTags, ...newNsfwTags]
-      exifUpdated = true
+      perceptionState.nsfw_tags = [...existingNsfwTags, ...newNsfwTags]
+      perceptionUpdated = true
     }
 
     // 分级单调上浮（绝不覆盖用户显式手选分级 files.rating_user_override）
     if (!hasUserRatingOverride && incomingRiskSpec && incomingRiskSpec.rank > currentRatingRank) {
       currentRatingRank = incomingRiskSpec.rank
-      exif.content_rating = incomingRiskSpec.tagName
-      exifUpdated = true
+      perceptionState.content_rating = incomingRiskSpec.tagName
+      perceptionUpdated = true
       escalatedRating = incomingRiskSpec.tagName
 
       const ratingDimName = getCanonicalConceptName(DIMENSION_CODES.CONTENT_RATING) || '内容分级'
@@ -392,7 +400,9 @@ export async function aggregateVideoSegmentSafetyAfterCompletion(
       })
     }
 
-    const totalSensitiveTypes = Array.isArray(exif.sensitive_types) ? exif.sensitive_types : []
+    const totalSensitiveTypes = Array.isArray(perceptionState.sensitive_types)
+      ? perceptionState.sensitive_types
+      : []
     const effectiveRisk = (incomingRiskSpec?.rank ?? 0) >= 4 || totalSensitiveTypes.length > 0
 
     if (!hasUserRatingOverride && effectiveRisk) {
@@ -401,19 +411,12 @@ export async function aggregateVideoSegmentSafetyAfterCompletion(
       pendingSubTags = newNsfwTags
     }
 
-    if (perception.video_truncated === true && exif.video_truncated !== true) {
-      exif.video_truncated = true
-      exifUpdated = true
+    if (perception.video_truncated === true && perceptionState.video_truncated !== true) {
+      perceptionState.video_truncated = true
+      perceptionUpdated = true
     }
 
     // 3. 尾片全部完成后的完备「全年龄」延迟补标：
-    // 必须同时满足：
-    // - 无用户手选覆写
-    // - 首段/当前未曾标记 nsfw_completeness = 'disabled'
-    // - 任何片段均未发生视觉预算/看门狗内部截断（exif.video_truncated !== true && perception.video_truncated !== true）
-    // - file_video_segments 全量切片均已 completed 且覆盖到 probedVideoDuration（无预算外截断尾段）
-    // - 音轨完成全量 ASR（audio_truncated === false）或确认无音频流（has_audio_stream === false）
-    // - 整个视频未命中任何风险分级（PG-13 / R-15 / R-18 / R-18G）或敏感类型
     const hasAnySegments = segmentRows.length > 0
     const allSegmentsCompleted =
       hasAnySegments && segmentRows.every(row => row.status === 'completed')
@@ -424,18 +427,20 @@ export async function aggregateVideoSegmentSafetyAfterCompletion(
           : 0
       return Math.max(max, val)
     }, 0)
-    const probedVideoDurationSec = resolveProbedVideoDurationSec(exif)
-    const noVisualTruncation = exif.video_truncated !== true && perception.video_truncated !== true
+    const probedVideoDurationSec = resolveProbedVideoDurationSec(rawExif)
+    const noVisualTruncation =
+      perceptionState.video_truncated !== true && perception.video_truncated !== true
     const visualTailCovered =
       noVisualTruncation &&
       (probedVideoDurationSec === null
-        ? exif.video_truncated === false
+        ? perceptionState.video_truncated === false
         : maxCompletedEndSec + VIDEO_TAIL_TOLERANCE_SEC >= probedVideoDurationSec)
-    const audioComplete = isAudioCoverageCompleteForBackfill(exif)
-    const stage0NotDisabled = exif.nsfw_completeness !== 'disabled'
+    const audioComplete = isAudioCoverageCompleteForBackfill(perceptionState)
+    const stage0NotDisabled = perceptionState.nsfw_completeness !== 'disabled'
     const noRiskDetected =
       currentRatingRank < 2 &&
-      (!Array.isArray(exif.sensitive_types) || exif.sensitive_types.length === 0)
+      (!Array.isArray(perceptionState.sensitive_types) ||
+        perceptionState.sensitive_types.length === 0)
 
     if (
       !hasUserRatingOverride &&
@@ -446,12 +451,12 @@ export async function aggregateVideoSegmentSafetyAfterCompletion(
       noRiskDetected
     ) {
       if (
-        exif.content_rating !== CANONICAL_NAMES.ALL_AGE ||
-        exif.nsfw_completeness !== 'complete'
+        perceptionState.content_rating !== CANONICAL_NAMES.ALL_AGE ||
+        perceptionState.nsfw_completeness !== 'complete'
       ) {
-        exif.content_rating = CANONICAL_NAMES.ALL_AGE
-        exif.nsfw_completeness = 'complete'
-        exifUpdated = true
+        perceptionState.content_rating = CANONICAL_NAMES.ALL_AGE
+        perceptionState.nsfw_completeness = 'complete'
+        perceptionUpdated = true
         backfilledAllAges = true
       }
       groundTruthTags.push({
@@ -469,11 +474,11 @@ export async function aggregateVideoSegmentSafetyAfterCompletion(
       visualTailCovered &&
       audioComplete &&
       stage0NotDisabled &&
-      exif.nsfw_completeness !== 'complete'
+      perceptionState.nsfw_completeness !== 'complete'
     ) {
       // 已完备但命中了 R-15/R-18/R-18G 风险时，同样将完备态同步收口为 complete（保留风险分级，不落全年龄）
-      exif.nsfw_completeness = 'complete'
-      exifUpdated = true
+      perceptionState.nsfw_completeness = 'complete'
+      perceptionUpdated = true
     }
   }
 
@@ -524,9 +529,9 @@ export async function aggregateVideoSegmentSafetyAfterCompletion(
     const confCode = resolveCode(pendingSecurityConfName)
     const confName =
       (confCode ? getCanonicalConceptName(confCode) : undefined) || pendingSecurityConfName
-    if (exif.security_level !== confName) {
-      exif.security_level = confName
-      exifUpdated = true
+    if (perceptionState.security_level !== confName) {
+      perceptionState.security_level = confName
+      perceptionUpdated = true
     }
     groundTruthTags.push({
       tagName: confName,
@@ -563,11 +568,13 @@ export async function aggregateVideoSegmentSafetyAfterCompletion(
       const subCode = resolveCode(subTag)
       const mapping = resolveSubtagMapping(subTag, subCode)
       if (!mapping) continue
-      // 若子标签对应母类此前尚未记录进 exif.sensitive_types，顺带补齐母类事实关联
-      const knownCats = Array.isArray(exif.sensitive_types) ? exif.sensitive_types : []
+      // 若子标签对应母类此前尚未记录进 perceptionState.sensitive_types，顺带补齐母类事实关联
+      const knownCats = Array.isArray(perceptionState.sensitive_types)
+        ? perceptionState.sensitive_types
+        : []
       if (!knownCats.includes(mapping.parentCategoryName)) {
-        exif.sensitive_types = [...knownCats, mapping.parentCategoryName]
-        exifUpdated = true
+        perceptionState.sensitive_types = [...knownCats, mapping.parentCategoryName]
+        perceptionUpdated = true
         const catCode = resolveCode(mapping.parentCategoryName)
         groundTruthTags.push({
           tagName: mapping.parentCategoryName,
@@ -593,14 +600,14 @@ export async function aggregateVideoSegmentSafetyAfterCompletion(
     }
   }
 
-  if (exifUpdated) {
-    const compressed = compressJson(exif)
-    const updStmt = db.prepare('UPDATE file_contents SET exif = ? WHERE file_fingerprint = ?')
-    const updRes = updStmt.run(compressed, fileFingerprint)
+  if (perceptionUpdated) {
+    const nextMeta = mergePerceptionIntoContentMeta(contentRow?.meta, perceptionState, true)
+    const updStmt = db.prepare('UPDATE file_contents SET meta = ? WHERE file_fingerprint = ?')
+    const updRes = updStmt.run(nextMeta, fileFingerprint)
     if (!updRes || updRes.changes === 0) {
-      db.prepare('INSERT OR IGNORE INTO file_contents (file_fingerprint, exif) VALUES (?, ?)').run(
+      db.prepare('INSERT OR IGNORE INTO file_contents (file_fingerprint, meta) VALUES (?, ?)').run(
         fileFingerprint,
-        compressed
+        nextMeta
       )
     }
   }
@@ -620,7 +627,7 @@ export async function aggregateVideoSegmentSafetyAfterCompletion(
   }
 
   return {
-    exifUpdated,
+    exifUpdated: perceptionUpdated,
     tagsUpdated,
     escalatedRating,
     backfilledAllAges,

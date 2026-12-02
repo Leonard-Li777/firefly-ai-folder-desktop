@@ -11,6 +11,7 @@ import { subscribePowerEvent } from '../../main/power-hub'
 import { cloudAnalysisService } from '@firefly/server'
 import { ConfigOrchestrator } from '../../config/config-orchestrator'
 import { decompressJson, decompressText } from '../../utils/text-compressor'
+import { sanitizePureFileExif } from '../../utils/exif-sanitizer'
 import { databaseService } from '../database/database-service'
 import { userTierService } from '../user-tier/user-tier-service'
 
@@ -389,15 +390,8 @@ export class CloudSyncWorker {
         const cloudMultimodal =
           safeTruncateUtf8Bytes(decompressText(f.multimodal_content), maxTextBytes) || null
 
-        // ADR-0054：本地 SQLite 与云端双端零向量对齐（向量仅驻留端侧 zvec），
-        // 上行云端时防御性剥离可能残留的任何向量字段
-        const rawMeta = decompressJson(f.exif) ?? {}
-        if (rawMeta && typeof rawMeta === 'object') {
-          delete (rawMeta as any).embedding_dense
-          delete (rawMeta as any).embeddingDense
-          delete (rawMeta as any).embedding_wemm
-          delete (rawMeta as any).embeddingWemm
-        }
+        // 纯净化守卫：上行云端的 exif 仅包含文件原生 / exiftool 元数据，严禁携带本地分析产物或向量字段
+        const rawMeta = sanitizePureFileExif(decompressJson(f.exif)) ?? {}
 
         return {
           file_fingerprint: f.file_fingerprint,
