@@ -21,6 +21,7 @@ const packageJson = require('./package.json')
 const PRIVATE_RESOURCES_DIR =
   process.env.FIREFLY_PRIVATE_RESOURCES_DIR ||
   [
+    path.resolve(__dirname, '../firefly-resources-private'),
     path.resolve(__dirname, '../../.firefly-resources-private'),
     path.resolve(__dirname, '../../../firefly-resources-private')
   ].find(p => fs.existsSync(path.join(p, 'lib', 'product-assembler.js')))
