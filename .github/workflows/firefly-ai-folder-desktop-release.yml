@@ -1165,6 +1165,9 @@ jobs:
             const path = './package.json';
             const pkg = JSON.parse(fs.readFileSync(path, 'utf8'));
             pkg.devDependencies.electron = '32.2.0';
+            // better-sqlite3@13.x requires Node >=22 (Electron >=35); Linux pins Electron 32.2.0 (Node 20.18 / ABI 128)
+            // so pin better-sqlite3 to 11.8.1 to prevent runtime SIGSEGV on Linux database initialization.
+            pkg.dependencies['better-sqlite3'] = '11.8.1';
             fs.writeFileSync(path, JSON.stringify(pkg, null, 2));
           "
 
@@ -1178,6 +1181,9 @@ jobs:
         run: |
           pnpm exec electron-rebuild -f -v 32.2.0 -w better-sqlite3
           pnpm exec electron-rebuild -f -v 32.2.0 -w sharp
+          # 强门禁：使用目标 Electron 32.2.0 二进制直接实测 better-sqlite3 ABI 与查询执行，防止打包坏包
+          ELECTRON_BIN=$(node -e "console.log(require('electron'))")
+          ELECTRON_RUN_AS_NODE=1 "$ELECTRON_BIN" -e "const Database = require('better-sqlite3'); const db = new Database(':memory:'); console.log('✅ Linux Electron 32 better-sqlite3 ABI 实测通过:', db.prepare('SELECT 1 AS ok').get()); db.close();"
 
       - name: Install Sharp cross-platform dependencies
         run: pnpm run install-sharp-cross-platform
