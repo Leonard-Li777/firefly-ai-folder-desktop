@@ -9,7 +9,7 @@
     "de-DE": "Firefly AI Folder benötigt Zugriff auf Ihren Ordner „Downloads“, um Dateien zu organisieren und zu durchsuchen.",
     "fr-FR": "Firefly AI Folder a besoin d’accéder à votre dossier « Téléchargements » pour organiser et rechercher des fichiers.",
     "ko-KR": "Firefly AI Folder가 파일을 정리하고 검색하려면 \"다운로드\" 폴더에 대한 접근 권한이 필요합니다.",
-    "$files": ["src/electron/constants/mac-permissions.ts(447-480)"],
+    "$files": ["src/electron/constants/mac-permissions.ts(434-467)"],
     "$id": 21849,
     "$reviewed": {
       "ar-EG": "4fe55dd2",
@@ -33,7 +33,7 @@
     "de-DE": "Firefly AI Folder benötigt Zugriff auf Ihren Ordner „Schreibtisch“, um Dateien zu organisieren und zu durchsuchen.",
     "fr-FR": "Firefly AI Folder a besoin d’accéder à votre dossier « Bureau » pour organiser et rechercher des fichiers.",
     "ko-KR": "Firefly AI Folder가 파일을 정리하고 검색하려면 \"바탕 화면\" 폴더에 대한 접근 권한이 필요합니다.",
-    "$files": ["src/electron/constants/mac-permissions.ts(521-554)"],
+    "$files": ["src/electron/constants/mac-permissions.ts(507-540)"],
     "$id": 21850,
     "$reviewed": {
       "ar-EG": "29800a2d",
@@ -57,7 +57,7 @@
     "de-DE": "Firefly AI Folder benötigt Zugriff auf Ihren Ordner „Dokumente“, um Dateien zu organisieren und zu durchsuchen.",
     "fr-FR": "Firefly AI Folder a besoin d’accéder à votre dossier « Documents » pour organiser et rechercher des fichiers.",
     "ko-KR": "Firefly AI Folder가 파일을 정리하고 검색하려면 \"문서\" 폴더에 대한 접근 권한이 필요합니다.",
-    "$files": ["src/electron/constants/mac-permissions.ts(597-630)"],
+    "$files": ["src/electron/constants/mac-permissions.ts(582-615)"],
     "$id": 21851,
     "$reviewed": {
       "ar-EG": "59cd71f1",
@@ -81,7 +81,7 @@
     "de-DE": "Firefly AI Folder benötigt Zugriff auf externe Speichergeräte, um Dateien zu organisieren und zu durchsuchen.",
     "fr-FR": "Firefly AI Folder a besoin d’accéder aux périphériques de stockage externes pour organiser et rechercher des fichiers.",
     "ko-KR": "Firefly AI Folder가 파일을 정리하고 검색하려면 외장 저장 장치에 대한 접근 권한이 필요합니다.",
-    "$files": ["src/electron/constants/mac-permissions.ts(674-704)"],
+    "$files": ["src/electron/constants/mac-permissions.ts(658-688)"],
     "$id": 21852,
     "$reviewed": {
       "ar-EG": "0dbfba14",
@@ -105,7 +105,7 @@
     "de-DE": "Firefly AI Folder benötigt Zugriff auf freigegebene Netzwerkvolumes, um Dateien zu organisieren und zu durchsuchen.",
     "fr-FR": "Firefly AI Folder a besoin d’accéder aux volumes partagés en réseau pour organiser et rechercher des fichiers.",
     "ko-KR": "Firefly AI Folder가 파일을 정리하고 검색하려면 네트워크 공유 볼륨에 대한 접근 권한이 필요합니다.",
-    "$files": ["src/electron/constants/mac-permissions.ts(746-775)"],
+    "$files": ["src/electron/constants/mac-permissions.ts(729-758)"],
     "$id": 21853,
     "$reviewed": {
       "ar-EG": "5d705f21",
@@ -465,30 +465,6 @@
       "ru-RU": "8a80b445"
     }
   },
-  "Firefly 官方": {
-    "en-US": "Firefly Official",
-    "es-ES": "Firefly Oficial",
-    "ar-EG": "Firefly الرسمي",
-    "pt-PT": "Firefly Oficial",
-    "ru-RU": "Firefly Официальный",
-    "ja-JP": "Firefly 公式",
-    "de-DE": "Firefly Offiziell",
-    "fr-FR": "Firefly Officiel",
-    "ko-KR": "Firefly 공식",
-    "$files": ["src/electron/runtime-services/database/database.ts(29574-29588)"],
-    "$id": 22920,
-    "$reviewed": {
-      "ar-EG": "4fdebf47",
-      "de-DE": "5647be9f",
-      "en-US": "5a6b18d0",
-      "es-ES": "f0f47c04",
-      "fr-FR": "acfce483",
-      "ja-JP": "dbd127b0",
-      "ko-KR": "38b0b6fb",
-      "pt-PT": "f0f47c04",
-      "ru-RU": "2fa6a640"
-    }
-  },
   "通用文件收纳与分类体系": {
     "en-US": "Universal document storage and classification system",
     "es-ES": "Sistema universal de almacenamiento y clasificación de documentos.",
@@ -801,6 +777,30 @@
       "ru-RU": "26362a58"
     }
   },
+  "Firefly 官方": {
+    "en-US": "Firefly Official",
+    "es-ES": "Firefly Oficial",
+    "ar-EG": "Firefly الرسمي",
+    "pt-PT": "Firefly Oficial",
+    "ru-RU": "Firefly Официальный",
+    "ja-JP": "Firefly 公式",
+    "de-DE": "Firefly Offiziell",
+    "fr-FR": "Firefly Officiel",
+    "ko-KR": "Firefly 공식",
+    "$files": ["src/electron/runtime-services/database/database.ts(29574-29588)"],
+    "$id": 22920,
+    "$reviewed": {
+      "ar-EG": "4fdebf47",
+      "de-DE": "5647be9f",
+      "en-US": "5a6b18d0",
+      "es-ES": "f0f47c04",
+      "fr-FR": "acfce483",
+      "ja-JP": "dbd127b0",
+      "ko-KR": "38b0b6fb",
+      "pt-PT": "f0f47c04",
+      "ru-RU": "2fa6a640"
+    }
+  },
   "正在处理中，请等待当前任务完成": {
     "en-US": "Processing, please wait for the current task to be completed",
     "es-ES": "Procesando, espere a que se complete la tarea actual",
@@ -874,30 +874,6 @@
       "ko-KR": "07cefce6",
       "pt-PT": "d27faf63",
       "ru-RU": "f31e912e"
-    }
-  },
-  "该目录已创建为{typeName}": {
-    "en-US": "This directory has been created as {typeName}",
-    "es-ES": "El directorio se ha creado como {typeName}",
-    "ar-EG": "تم إنشاء هذا المجلد كـ{typeName}",
-    "pt-PT": "O diretório foi criado como {typeName}",
-    "ru-RU": "Каталог создан как {typeName}",
-    "ja-JP": "このディレクトリは{typeName}として作成されました",
-    "de-DE": "Dieses Verzeichnis wurde als {typeName} erstellt",
-    "fr-FR": "Ce répertoire a été créé en tant que {typeName}",
-    "ko-KR": "해당 디렉토리가 {typeName}(으)로 생성되었습니다",
-    "$files": ["src/electron/runtime-services/database/dao/workspace-dao.ts(8131-8152)"],
-    "$id": 8124,
-    "$reviewed": {
-      "ar-EG": "a31cf35a",
-      "de-DE": "b827c6fc",
-      "en-US": "b0078c4a",
-      "es-ES": "c3437698",
-      "fr-FR": "57e7ec31",
-      "ja-JP": "7ba8c2d3",
-      "ko-KR": "6f658e5b",
-      "pt-PT": "65286856",
-      "ru-RU": "8232be64"
     }
   },
   "无法自动初始化数据库：尚未指定语言": {
@@ -1580,6 +1556,30 @@
       "ko-KR": "c11a4437",
       "pt-PT": "0b8c10c6",
       "ru-RU": "3ad8ccef"
+    }
+  },
+  "该目录已创建为{typeName}": {
+    "en-US": "This directory has been created as {typeName}",
+    "es-ES": "El directorio se ha creado como {typeName}",
+    "ar-EG": "تم إنشاء هذا المجلد كـ{typeName}",
+    "pt-PT": "O diretório foi criado como {typeName}",
+    "ru-RU": "Каталог создан как {typeName}",
+    "ja-JP": "このディレクトリは{typeName}として作成されました",
+    "de-DE": "Dieses Verzeichnis wurde als {typeName} erstellt",
+    "fr-FR": "Ce répertoire a été créé en tant que {typeName}",
+    "ko-KR": "해당 디렉토리가 {typeName}(으)로 생성되었습니다",
+    "$files": ["src/electron/runtime-services/database/dao/workspace-dao.ts(7916-7937)"],
+    "$id": 8124,
+    "$reviewed": {
+      "ar-EG": "a31cf35a",
+      "de-DE": "b827c6fc",
+      "en-US": "b0078c4a",
+      "es-ES": "c3437698",
+      "fr-FR": "57e7ec31",
+      "ja-JP": "7ba8c2d3",
+      "ko-KR": "6f658e5b",
+      "pt-PT": "65286856",
+      "ru-RU": "8232be64"
     }
   },
   "文件路径记录不存在": {

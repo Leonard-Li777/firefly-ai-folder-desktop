@@ -476,7 +476,7 @@
     "de-DE": "Unzureichende Berechtigungen, gehen Sie bitte zu macOS \"Systemeinstellungen-> Datenschutz und Sicherheit-> Dateien und Ordner\", um dieser Anwendung Zugriff auf dieses Verzeichnis zu gewähren: {dirPath}",
     "fr-FR": "Autorisations insuffisantes, veuillez vous rendre sur macOS \"Paramètres système - > Confidentialité et sécurité - > Fichiers et dossiers\" pour accorder à cette application l'accès à ce répertoire: {dirPath}",
     "ko-KR": "이 디렉토리에이 응용 프로그램에 액세스 권한을 부여하려면\"시스템 설정->개인 정보 및 보안->파일 및 폴더\"로 이동하십시오.{dirPath}",
-    "$files": ["src/electron/main/ipc-handlers/directory-error.ts(365-443)"],
+    "$files": ["src/electron/main/ipc-handlers/directory-error.ts(351-428)"],
     "$id": 21855,
     "$reviewed": {
       "ar-EG": "92f160da",
@@ -500,7 +500,7 @@
     "de-DE": "Unzureichende Berechtigungen für den Zugriff auf das Verzeichnis: {dirPath}",
     "fr-FR": "Permissions insuffisantes pour accéder au répertoire : {dirPath}",
     "ko-KR": "권한이 부족하여 디렉터리에 접근할 수 없습니다: {dirPath}",
-    "$files": ["src/electron/main/ipc-handlers/directory-error.ts(494-520)"],
+    "$files": ["src/electron/main/ipc-handlers/directory-error.ts(475-501)"],
     "$id": 8125,
     "$reviewed": {
       "ar-EG": "f95df8d1",
@@ -524,7 +524,7 @@
     "de-DE": "Das Verzeichnis existiert nicht: {dirPath}",
     "fr-FR": "Le répertoire n'existe pas : {dirPath}",
     "ko-KR": "디렉터리가 존재하지 않습니다: {dirPath}",
-    "$files": ["src/electron/main/ipc-handlers/directory-error.ts(585-605)"],
+    "$files": ["src/electron/main/ipc-handlers/directory-error.ts(563-583)"],
     "$id": 8126,
     "$reviewed": {
       "ar-EG": "c597d79b",
@@ -548,7 +548,7 @@
     "de-DE": "Verzeichnis kann nicht gelesen werden: {dirPath} ({errorDetail})",
     "fr-FR": "Impossible de lire le répertoire : {dirPath} ({errorDetail})",
     "ko-KR": "디렉터리를 읽을 수 없습니다: {dirPath} ({errorDetail})",
-    "$files": ["src/electron/main/ipc-handlers/directory-error.ts(635-672)"],
+    "$files": ["src/electron/main/ipc-handlers/directory-error.ts(611-648)"],
     "$id": 8127,
     "$reviewed": {
       "ar-EG": "0581bce5",

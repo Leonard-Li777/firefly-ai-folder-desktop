@@ -1862,7 +1862,7 @@
     "de-DE": "Exklusiv für die Unternehmensversion",
     "fr-FR": "Exclusivité à la version Entreprise",
     "ko-KR": "기업용 전용",
-    "$files": ["src/renderer/components/tier/ActivationCodeDialog.tsx(1859-1868)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeDialog.tsx(1828-1837)"],
     "$id": 11531,
     "$reviewed": {
       "ar-EG": "736d540b",
@@ -1886,7 +1886,7 @@
     "de-DE": "Aktivierungscode einlösen",
     "fr-FR": "Échanger un code d'activation",
     "ko-KR": "인증 코드 교환",
-    "$files": ["src/renderer/components/tier/ActivationCodeDialog.tsx(2038-2049)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeDialog.tsx(2003-2014)"],
     "$id": 11532,
     "$reviewed": {
       "ar-EG": "0aa7d1a2",
@@ -1910,7 +1910,7 @@
     "de-DE": "Nachdem Sie auf der offiziellen Website eine Offline-Unternehmenslizenz erworben haben, geben Sie hier den individuellen Lizenzcode ein, um die Aktivierung sofort lokal offline zu überprüfen.",
     "fr-FR": "Après avoir acheté une licence d'entreprise hors ligne sur le site officiel, saisissez ici votre code d'autorisation unique pour procéder immédiatement à la validation et à l'activation hors ligne sur votre ordinateur.",
     "ko-KR": "공식 웹사이트에서 오프라인 기업용 라이선스를 구매한 후, 여기에 전용 라이선스 코드를 입력하면 즉시 로컬에서 오프라인 검증을 통해 활성화됩니다.",
-    "$files": ["src/renderer/components/tier/ActivationCodeDialog.tsx(2224-2262)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeDialog.tsx(2186-2224)"],
     "$id": 11533,
     "$reviewed": {
       "ar-EG": "0acfe859",
@@ -1934,7 +1934,7 @@
     "de-DE": "Identifikationscode in die Zwischenablage kopiert",
     "fr-FR": "Code d'identification copié dans le presse-papiers",
     "ko-KR": "식별 코드가 클립보드에 복사되었습니다.",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(1731-1745)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(1672-1686)"],
     "$id": 10873,
     "$reviewed": {
       "ar-EG": "ef029ef5",
@@ -1958,7 +1958,7 @@
     "de-DE": "Meine Gerätekennung",
     "fr-FR": "Identifiant de mon appareil",
     "ko-KR": "내 기기 식별 번호",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(2431-2442)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(2359-2370)"],
     "$id": 11534,
     "$reviewed": {
       "ar-EG": "8285a434",
@@ -1982,7 +1982,7 @@
     "de-DE": "Zur offiziellen Website, um auf die Pro-Version zu aktualisieren",
     "fr-FR": "Rendez-vous sur le site officiel pour passer à la version Pro",
     "ko-KR": "공식 웹사이트에서 Pro 버전으로 업그레이드하기",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(2913-2929)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(2831-2847)"],
     "$id": 11535,
     "$reviewed": {
       "ar-EG": "2261964f",
@@ -2006,7 +2006,7 @@
     "de-DE": "Kopiert",
     "fr-FR": "Copié",
     "ko-KR": "복사됨",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(3789-3796)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(3688-3695)"],
     "$id": 10942,
     "$reviewed": {
       "ar-EG": "3208784f",
@@ -2030,7 +2030,7 @@
     "de-DE": "Kopieren",
     "fr-FR": "Copier",
     "ko-KR": "복사",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(3932-3938)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(3826-3832)"],
     "$id": 10876,
     "$reviewed": {
       "ar-EG": "358b66b4",
@@ -2054,7 +2054,7 @@
     "de-DE": "Sie können die Pro-Version im Preiscenter auf der offiziellen Website erwerben. Das System wird das aktuelle Gerät anhand dieser Kennung automatisch zuweisen, sodass die Aktivierung sofort in Kraft tritt.",
     "fr-FR": "Vous pouvez acheter la version Pro sur la page « Tarifs » du site officiel ; le système associera automatiquement cet identifiant à votre appareil actuel et l'activation prendra effet immédiatement.",
     "ko-KR": "공식 웹사이트의 가격 정책 센터에서 Pro 버전을 구매하시면, 시스템이 해당 식별 코드를 기반으로 현재 기기에 자동으로 연동하여 즉시 활성화됩니다.",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(4278-4342)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(4163-4226)"],
     "$id": 11536,
     "$reviewed": {
       "ar-EG": "247e4542",
@@ -2079,7 +2079,7 @@
     "fr-FR": "Expiré",
     "ko-KR": "만료됨",
     "$files": [
-      "src/renderer/components/tier/ActivationCodeSection.tsx(6945-6952)",
+      "src/renderer/components/tier/ActivationCodeSection.tsx(6743-6750)",
       "src/renderer/components/tier/UserAvatarMenu.tsx(16263-16270)"
     ],
     "$id": 10878,
@@ -2105,7 +2105,7 @@
     "de-DE": "{years}Jahr-{months}Monat-{days}Tag {hours}:{minutes}:{seconds}",
     "fr-FR": "{years}année-{months}mois-{days}jour {hours} :{minutes} :{seconds}",
     "ko-KR": "{years}년-{months}월-{days}일 {hours}:{minutes}:{seconds}",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(7411-7469)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(7196-7254)"],
     "$id": 8205,
     "$reviewed": {
       "ar-EG": "789910f1",
@@ -2129,7 +2129,7 @@
     "de-DE": "Die Gerätekennung wurde in die Zwischenablage kopiert.",
     "fr-FR": "Le code d'identification de l'appareil a été copié dans le presse-papiers",
     "ko-KR": "기기 식별 코드가 클립보드에 복사되었습니다.",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(10462-10478)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(10137-10153)"],
     "$id": 11537,
     "$reviewed": {
       "ar-EG": "c01f110e",
@@ -2153,7 +2153,7 @@
     "de-DE": "Der Link zum Offline-Kauf wurde in die Zwischenablage kopiert",
     "fr-FR": "Le lien d'achat hors ligne a été copié dans le presse-papiers",
     "ko-KR": "오프라인 구매 링크가 클립보드에 복사되었습니다.",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(10795-10812)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(10460-10477)"],
     "$id": 11538,
     "$reviewed": {
       "ar-EG": "03299341",
@@ -2177,7 +2177,7 @@
     "de-DE": "Aktivierung der Enterprise-Versionslizenz erfolgreich!",
     "fr-FR": "Activation de la licence de la version Entreprise réussie !",
     "ko-KR": "Enterprise 버전 라이선스 활성화에 성공했습니다!",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(11521-11535)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(11162-11176)"],
     "$id": 10879,
     "$reviewed": {
       "ar-EG": "f1a2986c",
@@ -2201,7 +2201,7 @@
     "de-DE": "Die Aktivierung ist fehlgeschlagen. Bitte überprüfen Sie, ob der Autorisierungscode mit dem aktuellen Gerät übereinstimmt.",
     "fr-FR": "Échec de l'activation. Veuillez vérifier que le code d'autorisation correspond bien à l'appareil actuel.",
     "ko-KR": "활성화에 실패했습니다. 인증 코드와 현재 기기가 일치하는지 확인해 주세요.",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(11678-11702)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(11313-11337)"],
     "$id": 11539,
     "$reviewed": {
       "ar-EG": "bcf20a6b",
@@ -2225,7 +2225,7 @@
     "de-DE": "Bei der Aktivierung ist ein Fehler aufgetreten. Bitte versuchen Sie es später erneut.",
     "fr-FR": "Une erreur s'est produite lors de l'activation. Veuillez réessayer plus tard.",
     "ko-KR": "활성화 과정에서 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(11749-11768)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(11381-11400)"],
     "$id": 11540,
     "$reviewed": {
       "ar-EG": "eb96dd74",
@@ -2249,7 +2249,7 @@
     "de-DE": "Der lokale Offline-Autorisierungsstatus wird gerade synchronisiert...",
     "fr-FR": "Synchronisation en cours de l'état de l'autorisation hors ligne locale...",
     "ko-KR": "로컬 오프라인 인증 상태를 동기화 중입니다...",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(12137-12156)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(11758-11777)"],
     "$id": 11541,
     "$reviewed": {
       "ar-EG": "360a4857",
@@ -2273,7 +2273,7 @@
     "de-DE": "Willkommen bei der Enterprise Edition",
     "fr-FR": "Bienvenue dans l'édition Entreprise",
     "ko-KR": "엔터프라이즈 에디션에 오신 것을 환영합니다",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(13397-13408)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(12996-13007)"],
     "$id": 10883,
     "$reviewed": {
       "ar-EG": "b4c8ec05",
@@ -2297,7 +2297,7 @@
     "de-DE": "Die Autorisierung wurde erfolgreich überprüft. Alle erweiterten Offline-Funktionen für Unternehmen sind nun vollständig freigeschaltet.",
     "fr-FR": "La vérification de l'autorisation a réussi. Toutes les fonctionnalités avancées hors ligne destinées aux entreprises sont désormais entièrement débloquées.",
     "ko-KR": "인증에 성공했습니다. 모든 오프라인 엔터프라이즈급 고급 기능이 완전히 해제되었습니다.",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(13511-13538)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(13107-13134)"],
     "$id": 11542,
     "$reviewed": {
       "ar-EG": "e5f41f2e",
@@ -2321,7 +2321,7 @@
     "de-DE": "Die Autorisierung ist gültig bis: {date}",
     "fr-FR": "L'autorisation est valable jusqu'au : {date}",
     "ko-KR": "승인은 다음 날짜까지 유효합니다: {date}",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(13878-13895)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(13467-13484)"],
     "$id": 10885,
     "$reviewed": {
       "ar-EG": "bcbf43c6",
@@ -2345,7 +2345,7 @@
     "de-DE": "Übrige Zeit:{time}",
     "fr-FR": "Temps restant:{time}",
     "ko-KR": "남은 시간:{time}",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(14340-14355)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(13922-13937)"],
     "$id": 10886,
     "$reviewed": {
       "ar-EG": "a130b278",
@@ -2369,7 +2369,7 @@
     "de-DE": "Das Fenster wird in wenigen Sekunden automatisch den Aktivierungszyklus abschließen.",
     "fr-FR": "La fenêtre achèvera automatiquement la boucle fermée d'activation dans quelques secondes.",
     "ko-KR": "창은 몇 초 후에 자동으로 활성화 루프를 완료할 것입니다.",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(14647-14666)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(14221-14240)"],
     "$id": 11543,
     "$reviewed": {
       "ar-EG": "850466df",
@@ -2393,7 +2393,7 @@
     "de-DE": "Schritt 1: Kaufen Sie auf der offiziellen Website eine Offline-Unternehmenslizenz und erhalten Sie den Lizenzschlüssel.",
     "fr-FR": "Première étape : acheter une licence d'entreprise hors ligne sur le site officiel et obtenir le code d'activation",
     "ko-KR": "1단계: 공식 웹사이트에서 오프라인 기업용 라이선스를 구매하고 라이선스 코드를 받기",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(15773-15798)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(15319-15344)"],
     "$id": 11544,
     "$reviewed": {
       "ar-EG": "53fdf9a8",
@@ -2417,7 +2417,7 @@
     "de-DE": "Besuchen Sie die offizielle Website, um eine Offline-Unternehmenslizenz zu erwerben",
     "fr-FR": "Rendez-vous sur le site officiel pour acheter une licence d'entreprise hors ligne",
     "ko-KR": "공식 웹사이트에서 오프라인 기업용 라이선스를 구매하세요",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(16421-16437)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(15954-15970)"],
     "$id": 11545,
     "$reviewed": {
       "ar-EG": "8009eb55",
@@ -2441,7 +2441,7 @@
     "de-DE": "Link wurde kopiert",
     "fr-FR": "Le lien a été copié",
     "ko-KR": "링크를 복사했습니다.",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(17670-17679)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(17180-17189)"],
     "$id": 11546,
     "$reviewed": {
       "ar-EG": "12601ae1",
@@ -2465,7 +2465,7 @@
     "de-DE": "Link mit einem Klick kopieren",
     "fr-FR": "Copier le lien en un clic",
     "ko-KR": "한 번의 클릭으로 링크 복사하기",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(17839-17849)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(17344-17354)"],
     "$id": 11547,
     "$reviewed": {
       "ar-EG": "bbe1e012",
@@ -2489,7 +2489,7 @@
     "de-DE": "Das Gerät ist derzeit offline.",
     "fr-FR": "L'appareil est actuellement hors ligne.",
     "ko-KR": "현재 장치가 오프라인 상태입니다.",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(18395-18409)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(17890-17904)"],
     "$id": 11548,
     "$reviewed": {
       "ar-EG": "aa8b2e36",
@@ -2513,7 +2513,7 @@
     "de-DE": "Die Webseite lässt sich nicht direkt öffnen.",
     "fr-FR": "Impossible d'ouvrir directement la page Web",
     "ko-KR": "웹페이지를 직접 열 수 없습니다",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(18545-18557)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(18038-18050)"],
     "$id": 11549,
     "$reviewed": {
       "ar-EG": "8b54fd4a",
@@ -2537,7 +2537,7 @@
     "de-DE": "Bitte klicken Sie auf die Schaltfläche oben, um den Kauf-Link mit einem Klick zu kopieren, und senden Sie ihn an einen Computer oder einen mobilen Browser mit Internetverbindung, um den Kauf abzuschließen. Der Link enthält bereits die Geräte-ID Ihres Geräts; nach der Zahlung wird der entsprechende individuelle Autorisierungscode generiert.",
     "fr-FR": "Cliquez sur le bouton ci-dessus pour copier le lien d'achat en un seul clic, puis envoyez-le vers un ordinateur ou un navigateur mobile connecté à Internet pour l'ouvrir et effectuer l'achat. Ce lien contient l'identifiant de votre appareil ; une fois le paiement effectué, un code d'autorisation unique sera généré.",
     "ko-KR": "상단의 버튼을 클릭하여 구매 링크를 한 번에 복사한 후, 인터넷에 연결된 컴퓨터나 휴대폰 브라우저로 전송하여 열어 구매해 주세요. 이 링크에는 기기 식별 정보가 내장되어 있어, 결제 후 해당 기기에 대한 전용 인증 코드가 생성됩니다.",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(18651-18741)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(18140-18229)"],
     "$id": 11550,
     "$reviewed": {
       "ar-EG": "9dc6dfb3",
@@ -2561,7 +2561,7 @@
     "de-DE": "Schritt 2: Offline-Autorisierungscode eingeben",
     "fr-FR": "Deuxième étape : saisir le code d'autorisation hors ligne",
     "ko-KR": "2단계: 오프라인 인증 코드 입력",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(19549-19564)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(19018-19033)"],
     "$id": 11551,
     "$reviewed": {
       "ar-EG": "e2b9a866",
@@ -2585,7 +2585,7 @@
     "de-DE": "Eingabe löschen",
     "fr-FR": "Effacer le contenu du champ de saisie",
     "ko-KR": "입력 내용 지우기",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(19951-19959)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(19408-19416)"],
     "$id": 11552,
     "$reviewed": {
       "ar-EG": "92798a41",
@@ -2609,7 +2609,7 @@
     "de-DE": "Fügen Sie hier den Offline-Autorisierungscode ein...",
     "fr-FR": "Collez le code d'autorisation hors ligne ici...",
     "ko-KR": "여기에 오프라인 인증 코드를 붙여넣으세요...",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(20173-20189)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(19621-19637)"],
     "$id": 11553,
     "$reviewed": {
       "ar-EG": "b17f2597",
@@ -2633,7 +2633,7 @@
     "de-DE": "Es wurden {count} Zeichen eingegeben",
     "fr-FR": "{count} caractères ont été saisis",
     "ko-KR": "{count} 자를 입력했습니다.",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(21277-21296)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(20704-20723)"],
     "$id": 11554,
     "$reviewed": {
       "ar-EG": "24347c27",
@@ -2657,7 +2657,7 @@
     "de-DE": "Der Offline-Autorisierungscode ist ein sicherer, verschlüsselter Text im Langformat.",
     "fr-FR": "Le code d'autorisation hors ligne est un texte chiffré sécurisé au format long",
     "ko-KR": "오프라인 인증 코드는 긴 형식의 보안 암호문입니다.",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(21444-21461)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(20868-20885)"],
     "$id": 11555,
     "$reviewed": {
       "ar-EG": "37bbda99",
@@ -2681,7 +2681,7 @@
     "de-DE": "Wird überprüft...",
     "fr-FR": "Vérification en cours...",
     "ko-KR": "확인 중...",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(21801-21811)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(21217-21227)"],
     "$id": 11556,
     "$reviewed": {
       "ar-EG": "a786bc53",
@@ -2705,7 +2705,7 @@
     "de-DE": "Jetzt aktivieren",
     "fr-FR": "Activer maintenant",
     "ko-KR": "지금 활성화",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(22247-22255)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(21654-21662)"],
     "$id": 11557,
     "$reviewed": {
       "ar-EG": "c98273f2",
@@ -2729,7 +2729,7 @@
     "de-DE": "Die Autorisierungsprüfung ist fehlgeschlagen",
     "fr-FR": "La vérification de l'autorisation a échoué",
     "ko-KR": "인증에 실패했습니다.",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(22917-22928)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(22307-22318)"],
     "$id": 11558,
     "$reviewed": {
       "ar-EG": "50209600",
@@ -2753,7 +2753,7 @@
     "de-DE": "Rein lokale Offline-Signaturprüfung",
     "fr-FR": "Vérification des signatures hors ligne, entièrement locale",
     "ko-KR": "완전한 로컬 오프라인 서명 검증",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(23566-23577)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(22941-22952)"],
     "$id": 11559,
     "$reviewed": {
       "ar-EG": "0d2c87fa",
@@ -2777,7 +2777,7 @@
     "de-DE": "Hardware-Geräte-Fingerabdruck-Zuordnung",
     "fr-FR": "Liaison d'empreintes digitales aux périphériques matériels",
     "ko-KR": "하드웨어 기기 지문 등록",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(23795-23807)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(23166-23178)"],
     "$id": 11560,
     "$reviewed": {
       "ar-EG": "c788dac3",
@@ -2801,7 +2801,7 @@
     "de-DE": "Dauerhafte oder zeitlich flexible Lizenzierung",
     "fr-FR": "Licence permanente ou à durée flexible",
     "ko-KR": "영구 또는 주기별 유연한 라이선스",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(24023-24036)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(23390-23403)"],
     "$id": 11561,
     "$reviewed": {
       "ar-EG": "47a3cb33",
@@ -2826,8 +2826,8 @@
     "fr-FR": "Le réseau est hors service, veuillez cliquer pour réessayer.",
     "ko-KR": "네트워크 서비스가 중단되었습니다. 다시 시도하려면 클릭하세요.",
     "$files": [
-      "src/renderer/components/tier/DeviceBindModal.tsx(1447-1463)",
-      "src/renderer/components/tier/DeviceBindModal.tsx(3374-3390)"
+      "src/renderer/components/tier/DeviceBindModal.tsx(1551-1567)",
+      "src/renderer/components/tier/DeviceBindModal.tsx(3478-3494)"
     ],
     "$id": 32089,
     "$reviewed": {
@@ -2852,7 +2852,7 @@
     "de-DE": "Dieser Einladungscode ist ungültig. Bitte überprüfen Sie ihn und versuchen Sie es erneut",
     "fr-FR": "Ce code d'invitation n'est pas valide, veuillez vérifier et réessayer",
     "ko-KR": "이 초대 코드는 유효하지 않습니다. 확인하고 다시 시도해 주세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(1543-1561)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(1647-1665)"],
     "$id": 32090,
     "$reviewed": {
       "ar-EG": "50ee0d10",
@@ -2876,7 +2876,7 @@
     "de-DE": "Sie können Ihren eigenen Einladungscode nicht verwenden",
     "fr-FR": "Vous ne pouvez pas utiliser votre propre code d'invitation",
     "ko-KR": "본인의 초대코드를 사용할 수 없습니다.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(1613-1628)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(1717-1732)"],
     "$id": 32091,
     "$reviewed": {
       "ar-EG": "22ee2e62",
@@ -2900,7 +2900,7 @@
     "de-DE": "Sie und dieser Freund haben sich bereits gegenseitig eingeladen und können nicht erneut eingelöst werden.",
     "fr-FR": "Vous et cet ami vous êtes déjà invités et ne pourrez plus être échangés.",
     "ko-KR": "귀하와 이 친구는 이미 서로를 초대했으므로 다시 초대할 수 없습니다.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(1682-1705)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(1786-1809)"],
     "$id": 32092,
     "$reviewed": {
       "ar-EG": "98ebc838",
@@ -2924,7 +2924,7 @@
     "de-DE": "Dieses Konto hat die Einladungsqualifikation bereits genutzt",
     "fr-FR": "Ce compte a déjà utilisé la qualification d'invitation",
     "ko-KR": "이 계정은 이미 초대 자격을 사용하고 있습니다.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(1747-1765)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(1851-1869)"],
     "$id": 32093,
     "$reviewed": {
       "ar-EG": "6d502bb8",
@@ -2948,7 +2948,7 @@
     "de-DE": "Das aktuelle Gerät hat die Einladungsbelohnung bereits verwendet oder ist mit dem Gerät der anderen Partei verknüpft. Diese Einlösung wird derzeit nicht unterstützt.",
     "fr-FR": "L'appareil actuel a déjà utilisé la récompense d'invitation ou est associé à l'appareil de l'autre partie. Ce rachat n'est actuellement pas pris en charge.",
     "ko-KR": "현재 기기는 이미 초대 보상을 사용했거나 상대방 기기와 연결되어 있습니다. 이 상환은 현재 지원되지 않습니다.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(1865-1900)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(1969-2004)"],
     "$id": 32094,
     "$reviewed": {
       "ar-EG": "7c3b0592",
@@ -2972,7 +2972,7 @@
     "de-DE": "Das Einladungskontingent für diesen Freund ist erschöpft",
     "fr-FR": "Le quota d'invitations pour cet ami a été épuisé",
     "ko-KR": "이 친구의 초대 할당량이 소진되었습니다.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(1953-1968)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(2057-2072)"],
     "$id": 32095,
     "$reviewed": {
       "ar-EG": "98993a37",
@@ -2996,7 +2996,7 @@
     "de-DE": "Der Bestätigungscode ist falsch. Bitte geben Sie ihn erneut ein",
     "fr-FR": "Le code de vérification est incorrect, veuillez le saisir à nouveau",
     "ko-KR": "인증번호가 올바르지 않습니다. 다시 입력해 주세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(2007-2023)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(2111-2127)"],
     "$id": 32096,
     "$reviewed": {
       "ar-EG": "5c91c015",
@@ -3020,7 +3020,7 @@
     "de-DE": "Der E-Mail-Bestätigungscode ist abgelaufen. Bitte fordern Sie ihn erneut an",
     "fr-FR": "Le code de vérification de l'e-mail a expiré, veuillez le récupérer à nouveau",
     "ko-KR": "이메일 인증번호가 만료되었습니다. 다시 받으시기 바랍니다.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(2062-2080)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(2166-2184)"],
     "$id": 32097,
     "$reviewed": {
       "ar-EG": "a52ee72a",
@@ -3044,7 +3044,7 @@
     "de-DE": "Der WeChat-QR-Code-Anmeldestatus ist abgelaufen. Bitte scannen Sie den QR-Code, um sich erneut anzumelden.",
     "fr-FR": "Le statut de connexion au code QR WeChat a expiré, veuillez scanner le code QR pour vous reconnecter.",
     "ko-KR": "WeChat QR 코드 로그인 상태가 만료되었습니다. QR 코드를 스캔하여 다시 로그인하세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(2162-2185)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(2266-2289)"],
     "$id": 32098,
     "$reviewed": {
       "ar-EG": "1186888b",
@@ -3068,7 +3068,7 @@
     "de-DE": "Der Vorgang ist zu häufig oder die Anzahl der Wiederholungsversuche hat die Obergrenze erreicht. Bitte scannen Sie den Code erneut, um ihn zu erhalten.",
     "fr-FR": "L'opération est trop fréquente ou le nombre de tentatives a atteint la limite supérieure. Veuillez scanner à nouveau le code pour l'obtenir.",
     "ko-KR": "작업이 너무 빈번하거나 재시도 횟수가 상한에 도달했습니다. 코드를 다시 스캔하여 얻으세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(2236-2263)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(2340-2367)"],
     "$id": 32099,
     "$reviewed": {
       "ar-EG": "78b98b67",
@@ -3092,7 +3092,10 @@
     "de-DE": "Zu viele Bestätigungscodefehler. Bitte versuchen Sie es später erneut.",
     "fr-FR": "Il y a trop d'erreurs de code de vérification. Veuillez réessayer plus tard.",
     "ko-KR": "인증 코드 오류가 너무 많습니다. 나중에 다시 시도해 주세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(2311-2330)"],
+    "$files": [
+      "src/renderer/components/tier/DeviceBindModal.tsx(2415-2434)",
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(4359-4378)"
+    ],
     "$id": 32100,
     "$reviewed": {
       "ar-EG": "acc007ef",
@@ -3116,7 +3119,7 @@
     "de-DE": "Diese E-Mail-Adresse wurde an ein anderes Konto gebunden. Bitte ändern Sie Ihre E-Mail-Adresse und versuchen Sie es erneut.",
     "fr-FR": "Cette adresse e-mail a été liée à un autre compte. Veuillez modifier votre adresse e-mail et réessayer.",
     "ko-KR": "이 이메일 주소는 다른 계정에 연결되어 있습니다. 이메일 주소를 변경하고 다시 시도해 주세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(2408-2431)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(2512-2535)"],
     "$id": 32101,
     "$reviewed": {
       "ar-EG": "b047956c",
@@ -3140,7 +3143,7 @@
     "de-DE": "Die Anzahl der Anmeldegeräte unter dem aktuellen Computerkonto hat die Obergrenze erreicht. Bitte entfernen Sie zuerst ein altes Gerät, das nicht häufig verwendet wird.",
     "fr-FR": "Le nombre de périphériques de connexion sous le compte d'ordinateur actuel a atteint la limite supérieure. Veuillez d'abord supprimer un ancien appareil qui n'est pas couramment utilisé.",
     "ko-KR": "현재 컴퓨터 계정의 로그인 장치 수가 상한에 도달했습니다. 일반적으로 사용하지 않는 오래된 장치를 먼저 제거하십시오.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(2467-2501)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(2571-2605)"],
     "$id": 32102,
     "$reviewed": {
       "ar-EG": "0b9394a4",
@@ -3164,7 +3167,7 @@
     "de-DE": "Der Anmeldestatus ist abgelaufen. Bitte melden Sie sich erneut an",
     "fr-FR": "Le statut de connexion a expiré, veuillez vous reconnecter",
     "ko-KR": "로그인 상태가 만료되었습니다. 다시 로그인해 주세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(2603-2620)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(2707-2724)"],
     "$id": 32103,
     "$reviewed": {
       "ar-EG": "0fd38018",
@@ -3188,7 +3191,7 @@
     "de-DE": "Der Kontostatus ist ungewöhnlich und diese Einlösung wird derzeit nicht unterstützt.",
     "fr-FR": "Le statut du compte est anormal et ce rachat n'est pas pris en charge pour le moment.",
     "ko-KR": "계정 상태가 비정상적이므로 당분간 이 상환이 지원되지 않습니다.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(2701-2720)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(2805-2824)"],
     "$id": 32104,
     "$reviewed": {
       "ar-EG": "7b89236c",
@@ -3212,7 +3215,7 @@
     "de-DE": "Das System ist ausgelastet. Bitte versuchen Sie es später erneut",
     "fr-FR": "Le système est occupé, veuillez réessayer plus tard",
     "ko-KR": "시스템이 사용 중입니다. 나중에 다시 시도해 주세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(2793-2807)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(2897-2911)"],
     "$id": 32105,
     "$reviewed": {
       "ar-EG": "dd4d1239",
@@ -3236,7 +3239,7 @@
     "de-DE": "Der Vorgang kommt zu häufig vor. Bitte versuchen Sie es in einer Minute noch einmal.",
     "fr-FR": "L'opération est trop fréquente, veuillez réessayer dans 1 minute.",
     "ko-KR": "작업이 너무 잦습니다. 1분 후에 다시 시도해 주세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(2872-2892)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(2976-2996)"],
     "$id": 32106,
     "$reviewed": {
       "ar-EG": "c704258f",
@@ -3260,7 +3263,7 @@
     "de-DE": "Die aktuelle Hardware-Identifikation des Computers wurde nicht erkannt",
     "fr-FR": "Identification actuelle du matériel informatique non détectée",
     "ko-KR": "현재 컴퓨터 하드웨어 식별이 감지되지 않습니다.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(2937-2953)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(3041-3057)"],
     "$id": 32107,
     "$reviewed": {
       "ar-EG": "8cb1f769",
@@ -3284,7 +3287,7 @@
     "de-DE": "Der aktuelle QR-Code wird von anderen Mobiltelefonen bestätigt. Bitte warten Sie oder klicken Sie, um den QR-Code zu aktualisieren",
     "fr-FR": "Le code QR actuel est en cours de confirmation par d'autres téléphones mobiles, veuillez patienter ou cliquer pour actualiser le code QR",
     "ko-KR": "현재 QR 코드는 다른 휴대폰에서 확인 중입니다. 잠시 기다리거나 클릭하여 QR 코드를 새로 고치세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(2993-3023)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(3097-3127)"],
     "$id": 32108,
     "$reviewed": {
       "ar-EG": "e566e1ed",
@@ -3308,7 +3311,7 @@
     "de-DE": "Bitte verwenden Sie eine gemeinsame persönliche E-Mail-Adresse. Temporäre oder Wegwerf-E-Mail-Adressen werden derzeit nicht unterstützt.",
     "fr-FR": "Veuillez utiliser une adresse e-mail personnelle commune. Les adresses e-mail temporaires ou jetables ne sont pas prises en charge pour le moment.",
     "ko-KR": "일반적인 개인 이메일 주소를 사용하세요. 임시 또는 일회용 이메일 주소는 현재 지원되지 않습니다.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(3067-3094)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(3171-3198)"],
     "$id": 32109,
     "$reviewed": {
       "ar-EG": "2393ef03",
@@ -3332,7 +3335,7 @@
     "de-DE": "Die Aktivierung des aktuellen Computer-Anmeldeplatzes ist fehlgeschlagen. Klicken Sie bitte, um es erneut zu versuchen oder den QR-Code zu aktualisieren",
     "fr-FR": "L'activation actuelle du siège de connexion à l'ordinateur a échoué. Veuillez cliquer pour réessayer ou actualiser le code QR.",
     "ko-KR": "현재 컴퓨터 로그인 시트 활성화에 실패했습니다. 다시 시도하거나 QR 코드를 새로 고치려면 클릭하세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(3192-3220)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(3296-3324)"],
     "$id": 32110,
     "$reviewed": {
       "ar-EG": "fdaad04d",
@@ -3356,7 +3359,10 @@
     "de-DE": "Die Anzahl der SB-Austausche in diesem Monat ist erschöpft. Bitte ersetzen Sie den alten Computer, der mehr als 90 Tage im Leerlauf war, oder wenden Sie sich an den Kundendienst.",
     "fr-FR": "Le nombre de remplacements en libre-service ce mois-ci est épuisé. Veuillez remplacer l'ancien ordinateur inactif depuis plus de 90 jours ou contacter le service client.",
     "ko-KR": "이번 달 셀프 서비스 교체 횟수가 소진되었습니다. 90일 이상 사용하지 않은 기존 컴퓨터를 교체하거나 고객 서비스에 문의하세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(3296-3333)"],
+    "$files": [
+      "src/renderer/components/tier/DeviceBindModal.tsx(3400-3437)",
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(4544-4581)"
+    ],
     "$id": 32111,
     "$reviewed": {
       "ar-EG": "47fdad26",
@@ -3380,7 +3386,7 @@
     "de-DE": "WeChat-Gerätebindung erfolgreich!",
     "fr-FR": "Liaison de l'appareil WeChat réussie !",
     "ko-KR": "WeChat 장치 바인딩이 성공했습니다!",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(8519-8532)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(8618-8631)"],
     "$id": 32112,
     "$reviewed": {
       "ar-EG": "63670946",
@@ -3404,7 +3410,7 @@
     "de-DE": "Der QR-Code ist abgelaufen. Bitte klicken Sie, um den QR-Code zu aktualisieren, und versuchen Sie es erneut.",
     "fr-FR": "Le code QR a expiré, veuillez cliquer pour actualiser le code QR et réessayer.",
     "ko-KR": "QR 코드가 만료되었습니다. 클릭하여 QR 코드를 새로 고친 후 다시 시도하세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(9420-9441)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(9519-9540)"],
     "$id": 32113,
     "$reviewed": {
       "ar-EG": "f8af9ec5",
@@ -3428,7 +3434,12 @@
     "de-DE": "Bitte geben Sie eine korrekt formatierte E-Mail-Adresse ein",
     "fr-FR": "Veuillez saisir une adresse e-mail correctement formatée",
     "ko-KR": "올바른 형식의 이메일 주소를 입력하세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(10683-10699)"],
+    "$files": [
+      "src/renderer/components/tier/DeviceBindModal.tsx(10782-10798)",
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(12552-12568)",
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(13865-13881)",
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(2424-2440)"
+    ],
     "$id": 32114,
     "$reviewed": {
       "ar-EG": "4b3d0920",
@@ -3452,7 +3463,10 @@
     "de-DE": "Der Bestätigungscode wurde an Ihre E-Mail-Adresse gesendet. Bitte überprüfen Sie ihn sorgfältig",
     "fr-FR": "Le code de vérification a été envoyé à votre adresse e-mail, veuillez le vérifier attentivement",
     "ko-KR": "인증번호가 귀하의 이메일로 전송되었습니다. 잘 확인해주세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(10913-10934)"],
+    "$files": [
+      "src/renderer/components/tier/DeviceBindModal.tsx(11012-11033)",
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(12933-12954)"
+    ],
     "$id": 32115,
     "$reviewed": {
       "ar-EG": "34da0074",
@@ -3477,10 +3491,10 @@
     "fr-FR": "Le statut de numérisation du code WeChat a expiré, veuillez scanner le code pour vous reconnecter",
     "ko-KR": "WeChat 코드 스캔 상태가 만료되었습니다. 코드를 스캔하여 다시 로그인하세요.",
     "$files": [
-      "src/renderer/components/tier/DeviceBindModal.tsx(11184-11205)",
-      "src/renderer/components/tier/DeviceBindModal.tsx(11227-11248)",
-      "src/renderer/components/tier/DeviceBindModal.tsx(13141-13162)",
-      "src/renderer/components/tier/DeviceBindModal.tsx(13180-13201)"
+      "src/renderer/components/tier/DeviceBindModal.tsx(11283-11304)",
+      "src/renderer/components/tier/DeviceBindModal.tsx(11326-11347)",
+      "src/renderer/components/tier/DeviceBindModal.tsx(13240-13261)",
+      "src/renderer/components/tier/DeviceBindModal.tsx(13279-13300)"
     ],
     "$id": 32116,
     "$reviewed": {
@@ -3505,7 +3519,7 @@
     "de-DE": "Kontoaktivierung erfolgreich! Die Freundschaftseinladungsbelohnung wurde an Ihr Konto gesendet",
     "fr-FR": "Activation du compte réussie ! La récompense de l'invitation d'ami a été envoyée sur votre compte",
     "ko-KR": "계정 활성화가 완료되었습니다! 친구 초대 보상이 귀하의 계정으로 전송되었습니다",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(12460-12485)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(12559-12584)"],
     "$id": 32117,
     "$reviewed": {
       "ar-EG": "f50680e6",
@@ -3529,7 +3543,7 @@
     "de-DE": "Der Einladungscode ist ungültig",
     "fr-FR": "Le code d'invitation n'est pas valide",
     "ko-KR": "초대 코드가 유효하지 않습니다.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(12645-12655)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(12744-12754)"],
     "$id": 32118,
     "$reviewed": {
       "ar-EG": "68d20c71",
@@ -3553,7 +3567,7 @@
     "de-DE": "Die Kontoaktivierung war erfolgreich, aber {msg}",
     "fr-FR": "L'activation du compte a réussi, mais {msg}",
     "ko-KR": "계정 활성화에 성공했지만, {msg}",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(12693-12710)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(12792-12809)"],
     "$id": 32119,
     "$reviewed": {
       "ar-EG": "60651573",
@@ -3577,7 +3591,7 @@
     "de-DE": "Kontoaktivierung und Gerätebindung erfolgreich!",
     "fr-FR": "Activation du compte et liaison de l'appareil réussies !",
     "ko-KR": "계정 활성화 및 장치 바인딩이 완료되었습니다!",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(12777-12793)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(12876-12892)"],
     "$id": 32120,
     "$reviewed": {
       "ar-EG": "8b2a5e48",
@@ -3601,7 +3615,7 @@
     "de-DE": "Das Passwort ist falsch. Bitte scannen Sie den QR-Code, um dem öffentlichen Konto „{name}“ zu folgen, und geben Sie das 4-stellige Passwort in die automatische Antwort ein.",
     "fr-FR": "Le mot de passe est incorrect. Veuillez scanner le code QR pour suivre le compte public \"{name}\" et saisir le mot de passe à 4 chiffres dans la réponse automatique.",
     "ko-KR": "비밀번호가 올바르지 않습니다. 공개 계정 \"{name}\"을 팔로우하려면 QR 코드를 스캔하고 자동 회신에 비밀번호 4자리를 입력하세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(14010-14053)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(14109-14152)"],
     "$id": 32121,
     "$reviewed": {
       "ar-EG": "c6dd3f52",
@@ -3625,7 +3639,7 @@
     "de-DE": "Das Passwort ist falsch. Bitte überprüfen Sie die automatische Antwort des offiziellen Kontos",
     "fr-FR": "Le mot de passe est incorrect, veuillez vérifier la réponse automatique du compte officiel",
     "ko-KR": "비밀번호가 정확하지 않습니다. 공식 계정의 자동 답장을 확인해주세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(14126-14146)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(14225-14245)"],
     "$id": 32122,
     "$reviewed": {
       "ar-EG": "68ee5cdf",
@@ -3649,7 +3663,7 @@
     "de-DE": "Offizielle Kontobestätigung erfolgreich!",
     "fr-FR": "Vérification du compte officiel réussie !",
     "ko-KR": "공식 계정 인증에 성공했습니다!",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(14417-14429)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(14516-14528)"],
     "$id": 32123,
     "$reviewed": {
       "ar-EG": "e9e9523b",
@@ -3673,7 +3687,7 @@
     "de-DE": "Bitte geben Sie die korrekte gemeinsame E-Mail-Adresse ein",
     "fr-FR": "Veuillez saisir l'adresse e-mail commune correcte",
     "ko-KR": "올바른 일반 이메일 주소를 입력하세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(14825-14839)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(14924-14938)"],
     "$id": 32124,
     "$reviewed": {
       "ar-EG": "da95a4ec",
@@ -3697,7 +3711,7 @@
     "de-DE": "Bitte geben Sie den 6-stelligen E-Mail-Bestätigungscode ein",
     "fr-FR": "Veuillez saisir le code de vérification de l'e-mail à 6 chiffres",
     "ko-KR": "이메일 인증번호 6자리를 입력해주세요",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(14923-14939)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(15022-15038)"],
     "$id": 32125,
     "$reviewed": {
       "ar-EG": "2273b043",
@@ -3721,7 +3735,7 @@
     "de-DE": "E-Mail-Bindung erfolgreich!",
     "fr-FR": "Liaison par e-mail réussie !",
     "ko-KR": "이메일 바인딩에 성공했습니다!",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(15257-15268)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(15356-15367)"],
     "$id": 32126,
     "$reviewed": {
       "ar-EG": "0ebb100b",
@@ -3745,7 +3759,7 @@
     "de-DE": "Folgen Sie dem offiziellen Konto oder binden Sie Ihre E-Mail. · Schließen Sie die Kontoaktivierung ab",
     "fr-FR": "Suivez le compte officiel ou liez votre email · Terminez l'activation du compte",
     "ko-KR": "공식 계정을 팔로우하거나 이메일을 연결하세요 · 계정 활성화를 완료하세요",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(16527-16550)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(16626-16649)"],
     "$id": 32127,
     "$reviewed": {
       "ar-EG": "e3683d6c",
@@ -3769,7 +3783,7 @@
     "de-DE": "Folgen Sie dem offiziellen Konto · Schließen Sie die Kontoaktivierung ab",
     "fr-FR": "Suivre le compte officiel · Activation complète du compte",
     "ko-KR": "공식 계정 팔로우 · 계정 활성화 완료",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(16570-16588)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(16669-16687)"],
     "$id": 32128,
     "$reviewed": {
       "ar-EG": "ec1e7e4e",
@@ -3793,7 +3807,7 @@
     "de-DE": "Scannen Sie den WeChat-QR-Code, um sich anzumelden. · An den aktuellen Computer binden",
     "fr-FR": "Scannez le code QR WeChat pour vous connecter · Connectez-vous à l'ordinateur actuel",
     "ko-KR": "WeChat QR 코드를 스캔하여 로그인 · 현재 컴퓨터에 바인딩",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(16606-16625)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(16705-16724)"],
     "$id": 32129,
     "$reviewed": {
       "ar-EG": "4d6e0b54",
@@ -3817,7 +3831,7 @@
     "de-DE": "Wählen Sie eine beliebige Methode zum Aufrufen der Software und verpassen Sie keine weiteren wichtigen Upgrades und Vorteilsbenachrichtigungen",
     "fr-FR": "Choisissez n’importe quelle méthode pour accéder au logiciel et ne manquez aucune mise à niveau importante et notification d’avantages ultérieures",
     "ko-KR": "소프트웨어에 들어갈 방법을 선택하고 이후의 중요한 업그레이드 및 혜택 알림을 놓치지 마세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(16843-16874)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(16942-16973)"],
     "$id": 32130,
     "$reviewed": {
       "ar-EG": "c53118e0",
@@ -3841,7 +3855,7 @@
     "de-DE": "Folgen Sie dem offiziellen öffentlichen Konto, um das 4-stellige Passwort zu erhalten, und verpassen Sie keine wichtigen Upgrades und Wohlfahrtsbenachrichtigungen",
     "fr-FR": "Suivez le compte public officiel pour obtenir le mot de passe à 4 chiffres et ne manquez pas les mises à niveau importantes et les notifications d'assistance sociale",
     "ko-KR": "공식 공개 계정을 팔로우하여 4자리 비밀번호를 획득하고, 중요한 업그레이드 및 복지 알림을 놓치지 마세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(16894-16928)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(16993-17027)"],
     "$id": 32131,
     "$reviewed": {
       "ar-EG": "d7f25312",
@@ -3865,7 +3879,7 @@
     "de-DE": "Verwenden Sie WeChat, um den Miniprogrammcode zu scannen, und dasselbe Konto unterstützt die gemeinsame Nutzung von Vorteilen auf mehreren Geräten.",
     "fr-FR": "Utilisez WeChat pour scanner le code du mini-programme, et le même compte prend en charge le partage des avantages entre plusieurs appareils.",
     "ko-KR": "WeChat을 사용하여 미니 프로그램 코드를 스캔하면 동일한 계정으로 여러 장치 간에 혜택을 공유할 수 있습니다.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(16946-16977)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(17045-17076)"],
     "$id": 32132,
     "$reviewed": {
       "ar-EG": "450a61b5",
@@ -3889,7 +3903,7 @@
     "de-DE": "Generieren eines exklusiven WeChat-QR-Codes...",
     "fr-FR": "Génération d'un code QR exclusif WeChat...",
     "ko-KR": "위챗 전용 QR코드 생성중...",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(17614-17632)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(17713-17731)"],
     "$id": 32133,
     "$reviewed": {
       "ar-EG": "25f59a62",
@@ -3913,7 +3927,7 @@
     "de-DE": "Wiederholen",
     "fr-FR": "Réessayer",
     "ko-KR": "재시도",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(18258-18264)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(18357-18363)"],
     "$id": 32134,
     "$reviewed": {
       "ar-EG": "2e47b5f2",
@@ -3937,7 +3951,7 @@
     "de-DE": "Bindung des WeChat-Scancodes",
     "fr-FR": "Liaison du code de numérisation WeChat",
     "ko-KR": "WeChat 스캔 코드 바인딩",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(18648-18658)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(18747-18757)"],
     "$id": 32135,
     "$reviewed": {
       "ar-EG": "5176c88a",
@@ -3961,7 +3975,7 @@
     "de-DE": "Gerätebestätigungscode:",
     "fr-FR": "Code de vérification de l'appareil :",
     "ko-KR": "기기 인증 코드:",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(19194-19204)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(19293-19303)"],
     "$id": 32136,
     "$reviewed": {
       "ar-EG": "81745ea3",
@@ -3985,7 +3999,7 @@
     "de-DE": "Aktuellen Computer",
     "fr-FR": "Ordinateur actuel",
     "ko-KR": "현재 컴퓨터",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(19790-19798)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(19889-19897)"],
     "$id": 32137,
     "$reviewed": {
       "ar-EG": "25939407",
@@ -4010,8 +4024,8 @@
     "fr-FR": "Numéro de queue : ...",
     "ko-KR": "꼬리번호: ...",
     "$files": [
-      "src/renderer/components/tier/DeviceBindModal.tsx(19879-19890)",
-      "src/renderer/components/tier/DeviceEvictDialog.tsx(10807-10818)"
+      "src/renderer/components/tier/DeviceBindModal.tsx(19978-19989)",
+      "src/renderer/components/tier/DeviceEvictDialog.tsx(13692-13703)"
     ],
     "$id": 32138,
     "$reviewed": {
@@ -4036,7 +4050,7 @@
     "de-DE": "QR-Code aktualisieren",
     "fr-FR": "Actualiser le code QR",
     "ko-KR": "QR 코드 새로 고침",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(20626-20635)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(20725-20734)"],
     "$id": 32139,
     "$reviewed": {
       "ar-EG": "4374c441",
@@ -4060,7 +4074,7 @@
     "de-DE": "Folgen Sie dem offiziellen Konto und geben Sie das Passwort ein",
     "fr-FR": "Suivez le compte officiel et remplissez le mot de passe",
     "ko-KR": "공식 계정을 팔로우하고 비밀번호를 입력하세요",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(22025-22037)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(22124-22136)"],
     "$id": 32140,
     "$reviewed": {
       "ar-EG": "1c9ebac9",
@@ -4085,8 +4099,9 @@
     "fr-FR": "Code de vérification de l'e-mail",
     "ko-KR": "이메일 인증 코드",
     "$files": [
-      "src/renderer/components/tier/DeviceBindModal.tsx(22676-22685)",
-      "src/renderer/components/tier/DeviceBindModal.tsx(25929-25938)"
+      "src/renderer/components/tier/DeviceBindModal.tsx(22775-22784)",
+      "src/renderer/components/tier/DeviceBindModal.tsx(26028-26037)",
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(20046-20055)"
     ],
     "$id": 32141,
     "$reviewed": {
@@ -4111,7 +4126,7 @@
     "de-DE": "Das Laden des QR-Codes ist fehlgeschlagen. Bitte suchen und folgen Sie „{name}“ auf WeChat",
     "fr-FR": "Échec du chargement du code QR, veuillez rechercher et suivre \"{name}\" sur WeChat",
     "ko-KR": "QR 코드 로드에 실패했습니다. WeChat에서 \"{name}\"를 검색하고 팔로우하세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(23329-23357)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(23428-23456)"],
     "$id": 32142,
     "$reviewed": {
       "ar-EG": "89fa9e3d",
@@ -4135,7 +4150,7 @@
     "de-DE": "{name} Offizieller Konto-QR-Code",
     "fr-FR": "{name} Code QR du compte officiel",
     "ko-KR": "{name} 공식 계정 QR 코드",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(23541-23557)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(23640-23656)"],
     "$id": 32143,
     "$reviewed": {
       "ar-EG": "e87518d9",
@@ -4159,7 +4174,7 @@
     "de-DE": "Scannen Sie den QR-Code auf WeChat, um „{name}“ zu folgen",
     "fr-FR": "Scannez le code QR sur WeChat pour suivre \"{name}\"",
     "ko-KR": "\"{name}\"를 팔로우하려면 WeChat에서 QR 코드를 스캔하세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(24006-24024)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(24105-24123)"],
     "$id": 32144,
     "$reviewed": {
       "ar-EG": "228f335b",
@@ -4183,7 +4198,7 @@
     "de-DE": "Klicken Sie anschließend auf „Private Nachricht“, um das 4-stellige Passwort in der Willkommensnachricht anzuzeigen (Sie können es auch erhalten, indem Sie im offiziellen Konto auf „Passwort“ antworten).",
     "fr-FR": "Après avoir suivi, cliquez sur : Message privé pour afficher le mot de passe à 4 chiffres dans le message de bienvenue (vous pouvez également l'obtenir en répondant « mot de passe » dans le compte officiel)",
     "ko-KR": "팔로우 후 비공개 메시지를 클릭하면 환영 메시지에 포함된 4자리 비밀번호를 확인할 수 있습니다. (공식 계정에서 \"비밀번호\"라고 답하여 비밀번호를 확인할 수도 있습니다.)",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(24174-24245)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(24273-24344)"],
     "$id": 32145,
     "$reviewed": {
       "ar-EG": "5d3ecf1a",
@@ -4207,7 +4222,7 @@
     "de-DE": "4-stelliges Passwort",
     "fr-FR": "Mot de passe à 4 chiffres",
     "ko-KR": "비밀번호 4자리",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(24486-24497)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(24585-24596)"],
     "$id": 32146,
     "$reviewed": {
       "ar-EG": "9ce8d600",
@@ -4231,7 +4246,7 @@
     "de-DE": "Geben Sie das 4-stellige Passwort für die offizielle Kontoantwort ein",
     "fr-FR": "Entrez le mot de passe à 4 chiffres pour la réponse du compte officiel",
     "ko-KR": "공식계정 답글 비밀번호 4자리를 입력해주세요",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(24743-24763)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(24842-24862)"],
     "$id": 32147,
     "$reviewed": {
       "ar-EG": "beadfef0",
@@ -4255,7 +4270,7 @@
     "de-DE": "Häufig verwendete E-Mails",
     "fr-FR": "E-mails couramment utilisés",
     "ko-KR": "자주 사용되는 이메일",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(25392-25400)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(25491-25499)"],
     "$id": 32148,
     "$reviewed": {
       "ar-EG": "eb738a90",
@@ -4279,7 +4294,7 @@
     "de-DE": "Zum Beispiel IhrName@qq.com / 163.com",
     "fr-FR": "Par exemple votrenom@qq.com / 163.com",
     "ko-KR": "예를 들어 yourname@qq.com / 163.com",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(25502-25534)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(25601-25633)"],
     "$id": 32149,
     "$reviewed": {
       "ar-EG": "dc504ab7",
@@ -4303,7 +4318,7 @@
     "de-DE": "6 Ziffern",
     "fr-FR": "6 chiffres",
     "ko-KR": "6자리",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(26128-26137)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(26227-26236)"],
     "$id": 32150,
     "$reviewed": {
       "ar-EG": "f925ca41",
@@ -4327,7 +4342,10 @@
     "de-DE": "In {count} Sekunden erneut senden",
     "fr-FR": "Renvoyer dans {count} secondes",
     "ko-KR": "{count}초 후에 다시 보내기",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(26934-26950)"],
+    "$files": [
+      "src/renderer/components/tier/DeviceBindModal.tsx(27033-27049)",
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(21289-21305)"
+    ],
     "$id": 32151,
     "$reviewed": {
       "ar-EG": "434f74da",
@@ -4351,7 +4369,10 @@
     "de-DE": "Holen Sie sich den Bestätigungscode",
     "fr-FR": "Obtenir le code de vérification",
     "ko-KR": "인증 코드 받기",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(27025-27034)"],
+    "$files": [
+      "src/renderer/components/tier/DeviceBindModal.tsx(27124-27133)",
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(21384-21393)"
+    ],
     "$id": 32152,
     "$reviewed": {
       "ar-EG": "67ef504b",
@@ -4375,7 +4396,7 @@
     "de-DE": "Einladungscode für Freunde (optional)",
     "fr-FR": "Code d'invitation d'un ami (facultatif)",
     "ko-KR": "친구 초대 코드(선택)",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(27531-27545)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(27630-27644)"],
     "$id": 32153,
     "$reviewed": {
       "ar-EG": "c016281a",
@@ -4399,7 +4420,7 @@
     "de-DE": "Diese Einheit hat bereits teilgenommen",
     "fr-FR": "Cette unité a déjà participé",
     "ko-KR": "이 단위는 이미 참여했습니다.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(27690-27700)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(27789-27799)"],
     "$id": 32154,
     "$reviewed": {
       "ar-EG": "3ec853f7",
@@ -4423,7 +4444,7 @@
     "de-DE": "Füllen Sie das Formular aus, um exklusive Prämien zu erhalten",
     "fr-FR": "Remplissez pour recevoir des récompenses exclusives",
     "ko-KR": "독점 보상을 받으려면 작성하세요",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(27827-27841)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(27926-27940)"],
     "$id": 32155,
     "$reviewed": {
       "ar-EG": "107749bc",
@@ -4447,7 +4468,7 @@
     "de-DE": "Diese Maschine hat bereits an der Freundschaftseinladung teilgenommen, sodass Sie diese nicht erneut ausfüllen müssen.",
     "fr-FR": "Cette machine a déjà participé à l'invitation d'ami, il n'est donc pas nécessaire de la remplir à nouveau.",
     "ko-KR": "이 기계는 이미 친구 초대에 참여했기 때문에 다시 입력할 필요가 없습니다.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(28054-28075)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(28153-28174)"],
     "$id": 32156,
     "$reviewed": {
       "ar-EG": "d547a88a",
@@ -4471,7 +4492,7 @@
     "de-DE": "Optional: Geben Sie den 8- oder 16-stelligen Einladungscode oder Einladungslink Ihres Freundes ein",
     "fr-FR": "Facultatif : saisissez le code d'invitation à 8 ou 16 chiffres ou le lien d'invitation de votre ami.",
     "ko-KR": "선택사항: 친구의 8자리 또는 16자리 초대코드 또는 초대링크를 입력하세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(28099-28129)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(28198-28228)"],
     "$id": 32157,
     "$reviewed": {
       "ar-EG": "d6d6610c",
@@ -4495,7 +4516,7 @@
     "de-DE": "Geben Sie den Einladungscode für Freunde ein und beide Parteien erhalten zusätzliche Firefly-Prämien",
     "fr-FR": "Remplissez le code d'invitation d'ami et les deux parties recevront des récompenses Firefly supplémentaires",
     "ko-KR": "친구 초대 코드를 입력하면 양측 모두 추가 Firefly 보상을 받을 수 있습니다.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(28545-28569)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(28644-28668)"],
     "$id": 32280,
     "$reviewed": {
       "ar-EG": "81ba019a",
@@ -4519,7 +4540,7 @@
     "de-DE": "Konto wird aktiviert...",
     "fr-FR": "Activation du compte...",
     "ko-KR": "계정 활성화 중...",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(29419-29432)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(29518-29531)"],
     "$id": 32159,
     "$reviewed": {
       "ar-EG": "d48ae76e",
@@ -4543,7 +4564,7 @@
     "de-DE": "Schließen Sie die Bindung ab und geben Sie die Software ein",
     "fr-FR": "Terminez la liaison et entrez dans le logiciel",
     "ko-KR": "바인딩 완료 및 소프트웨어 입력",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(29491-29504)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(29590-29603)"],
     "$id": 32160,
     "$reviewed": {
       "ar-EG": "289bd039",
@@ -4567,7 +4588,7 @@
     "de-DE": "Gehen Sie zurück und scannen Sie den Code erneut",
     "fr-FR": "Revenez en arrière et scannez à nouveau le code",
     "ko-KR": "돌아가서 코드를 다시 스캔하세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(30072-30082)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(30171-30181)"],
     "$id": 32161,
     "$reviewed": {
       "ar-EG": "b3cdff6d",
@@ -4591,7 +4612,7 @@
     "de-DE": "Bindung und Kontoaktivierung erfolgreich",
     "fr-FR": "Liaison et activation du compte réussies",
     "ko-KR": "바인딩 및 계정 활성화 성공",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(30535-30548)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(30634-30647)"],
     "$id": 32162,
     "$reviewed": {
       "ar-EG": "04fe3e99",
@@ -4615,7 +4636,7 @@
     "de-DE": "Mitgliedervermögen synchronisieren und in die Software eingeben...",
     "fr-FR": "Synchronisation des actifs des membres et saisie du logiciel...",
     "ko-KR": "회원 자산 동기화 및 소프트웨어 진입 중...",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(30634-30654)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(30733-30753)"],
     "$id": 32163,
     "$reviewed": {
       "ar-EG": "fb2a6bf8",
@@ -4640,8 +4661,9 @@
     "fr-FR": "Remplacement de l'appareil réussi, connexion terminée !",
     "ko-KR": "기기 교체 성공, 로그인 완료!",
     "$files": [
-      "src/renderer/components/tier/DeviceBindModal.tsx(31124-31141)",
-      "src/renderer/components/tier/DeviceEvictDialog.tsx(4298-4315)"
+      "src/renderer/components/tier/DeviceBindModal.tsx(31223-31240)",
+      "src/renderer/components/tier/DeviceEvictDialog.tsx(6091-6108)",
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(25172-25189)"
     ],
     "$id": 32164,
     "$reviewed": {
@@ -4666,7 +4688,7 @@
     "de-DE": "Die Freundschaftseinladungsprämie wurde erfolgreich eingelöst!",
     "fr-FR": "La récompense de l'invitation d'ami a été utilisée avec succès !",
     "ko-KR": "친구 초대 보상이 성공적으로 사용되었습니다!",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(31689-31704)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(31788-31803)"],
     "$id": 32165,
     "$reviewed": {
       "ar-EG": "7a3274b5",
@@ -4690,7 +4712,7 @@
     "de-DE": "Die Einlösung der Einladungsprämie ist nicht wirksam",
     "fr-FR": "L'échange de récompenses d'invitation ne prend pas effet",
     "ko-KR": "초대 보상 사용이 적용되지 않습니다.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(31929-31942)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(32028-32041)"],
     "$id": 32166,
     "$reviewed": {
       "ar-EG": "9c27a1a0",
@@ -4714,7 +4736,7 @@
     "de-DE": "Die Bindungsänderung war erfolgreich, aber {msg}",
     "fr-FR": "Le changement de liaison a réussi, mais {msg}",
     "ko-KR": "바인딩 변경이 성공했지만, {msg}",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(31992-32007)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(32091-32106)"],
     "$id": 32167,
     "$reviewed": {
       "ar-EG": "58998219",
@@ -4728,29 +4750,155 @@
       "ru-RU": "4c979af7"
     }
   },
-  "获取已绑定设备列表失败": {
-    "en-US": "Failed to obtain bound device list",
-    "es-ES": "No se pudo obtener la lista de dispositivos vinculados",
-    "ar-EG": "فشل الحصول على قائمة الأجهزة المرتبطة",
-    "pt-PT": "Falha ao obter a lista de dispositivos vinculados",
-    "ru-RU": "Не удалось получить список привязанных устройств.",
-    "ja-JP": "バインドされたデバイスリストの取得に失敗しました",
-    "de-DE": "Die Liste der gebundenen Geräte konnte nicht abgerufen werden",
-    "fr-FR": "Échec de l'obtention de la liste des appareils liés",
-    "ko-KR": "바인딩된 장치 목록을 가져오지 못했습니다.",
-    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(2575-2590)"],
-    "$id": 32168,
+  "当前登录已过期，请重新登录": {
+    "en-US": "The current login has expired, please log in again",
+    "es-ES": "El inicio de sesión actual ha caducado, inicie sesión nuevamente",
+    "ar-EG": "انتهت صلاحية تسجيل الدخول الحالي، يرجى تسجيل الدخول مرة أخرى",
+    "pt-PT": "O login atual expirou, faça login novamente",
+    "ru-RU": "Срок действия текущего логина истек, пожалуйста, войдите снова",
+    "ja-JP": "現在のログインの有効期限が切れています。再度ログインしてください",
+    "de-DE": "Der aktuelle Login ist abgelaufen, bitte loggen Sie sich erneut ein",
+    "fr-FR": "La connexion actuelle a expiré, veuillez vous reconnecter",
+    "ko-KR": "현재 로그인이 만료되었습니다. 다시 로그인해 주세요.",
+    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(1086-1103)"],
+    "$id": 33323
+  },
+  "当前账号状态异常，请重新登录或联系客服协助": {
+    "en-US": "The current account status is abnormal, please log in again or contact customer service for assistance.",
+    "es-ES": "El estado actual de la cuenta es anormal. Inicie sesión nuevamente o comuníquese con el servicio de atención al cliente para obtener ayuda.",
+    "ar-EG": "حالة الحساب الحالي غير طبيعية، يرجى تسجيل الدخول مرة أخرى أو الاتصال بخدمة العملاء للحصول على المساعدة.",
+    "pt-PT": "O status da conta atual é anormal. Faça login novamente ou entre em contato com o atendimento ao cliente para obter assistência.",
+    "ru-RU": "Текущий статус учетной записи ненормальный. Пожалуйста, войдите в систему еще раз или обратитесь за помощью в службу поддержки клиентов.",
+    "ja-JP": "現在のアカウントのステータスが異常です。再度ログインするか、カスタマー サービスにお問い合わせください。",
+    "de-DE": "Der aktuelle Kontostatus ist ungewöhnlich. Bitte melden Sie sich erneut an oder wenden Sie sich an den Kundendienst, um Hilfe zu erhalten.",
+    "fr-FR": "L'état actuel du compte est anormal, veuillez vous reconnecter ou contacter le service client pour obtenir de l'aide.",
+    "ko-KR": "현재 계정 상태가 비정상입니다. 다시 로그인하시거나 고객센터에 문의하여 도움을 받으시기 바랍니다.",
+    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(1209-1234)"],
+    "$id": 33324
+  },
+  "本月自助换绑次数已用完，仅支持替换闲置超过 90 天的旧电脑或联系客服": {
+    "en-US": "The number of self-service replacements this month has been exhausted. Only old computers that have been idle for more than 90 days can be replaced or contact customer service.",
+    "es-ES": "Se ha agotado el número de reposiciones de autoservicio de este mes. Sólo se pueden reemplazar las computadoras viejas que hayan estado inactivas durante más de 90 días o comunicarse con el servicio de atención al cliente.",
+    "ar-EG": "تم استنفاد عدد بدائل الخدمة الذاتية هذا الشهر. يمكن فقط استبدال أجهزة الكمبيوتر القديمة التي ظلت في وضع الخمول لأكثر من 90 يومًا أو الاتصال بخدمة العملاء.",
+    "pt-PT": "O número de substituições de autoatendimento deste mês se esgotou. Somente computadores antigos que ficaram inativos por mais de 90 dias podem ser substituídos ou entrar em contato com o atendimento ao cliente.",
+    "ru-RU": "Количество замен самообслуживания в этом месяце исчерпано. Заменить или обратиться в службу поддержки можно только старые компьютеры, которые простаивали более 90 дней.",
+    "ja-JP": "今月のセルフサービス交換の数はなくなりました。 90 日以上使用されていない古いコンピューターのみを交換するか、カスタマー サービスに連絡してください。",
+    "de-DE": "Die Anzahl der SB-Austausche in diesem Monat ist erschöpft. Es können nur alte Computer ausgetauscht werden, die länger als 90 Tage im Leerlauf waren, oder Sie wenden sich an den Kundendienst.",
+    "fr-FR": "Le nombre de remplacements en libre-service ce mois-ci est épuisé. Seuls les anciens ordinateurs inactifs depuis plus de 90 jours peuvent être remplacés ou contacter le service client.",
+    "ko-KR": "이번 달 셀프 서비스 교체 횟수가 소진되었습니다. 90일 이상 사용하지 않은 오래된 컴퓨터만 교체하거나 고객 서비스에 문의할 수 있습니다.",
+    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(1292-1331)"],
+    "$id": 32175,
     "$reviewed": {
-      "ar-EG": "0555dc51",
-      "de-DE": "d7a612ba",
-      "en-US": "b34b0705",
-      "es-ES": "3219ce83",
-      "fr-FR": "5dc5b28e",
-      "ja-JP": "5917645c",
-      "ko-KR": "a3132fb1",
-      "pt-PT": "a46672c4",
-      "ru-RU": "cac5a85a"
+      "ar-EG": "f32c3c81",
+      "de-DE": "6ca26145",
+      "en-US": "becf8ed4",
+      "es-ES": "29c98065",
+      "fr-FR": "f67fe6d6",
+      "ja-JP": "f77ca87e",
+      "ko-KR": "0b4ee6d6",
+      "pt-PT": "19739964",
+      "ru-RU": "b2f70f67"
     }
+  },
+  "目标设备已被锁定，禁止自助换绑": {
+    "en-US": "The target device has been locked and self-service binding is prohibited.",
+    "es-ES": "El dispositivo de destino se ha bloqueado y se prohíbe el enlace de autoservicio.",
+    "ar-EG": "تم قفل الجهاز المستهدف وتم حظر ربط الخدمة الذاتية.",
+    "pt-PT": "O dispositivo de destino foi bloqueado e a vinculação de autoatendimento é proibida.",
+    "ru-RU": "Целевое устройство заблокировано, и привязка самообслуживания запрещена.",
+    "ja-JP": "ターゲット デバイスはロックされており、セルフサービス バインドは禁止されています。",
+    "de-DE": "Das Zielgerät wurde gesperrt und die Self-Service-Bindung ist verboten.",
+    "fr-FR": "Le périphérique cible a été verrouillé et la liaison en libre-service est interdite.",
+    "ko-KR": "대상 장치가 잠겨 있으며 셀프 서비스 바인딩이 금지되어 있습니다.",
+    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(1477-1496)"],
+    "$id": 32174,
+    "$reviewed": {
+      "ar-EG": "e1890d95",
+      "de-DE": "e048c700",
+      "en-US": "e033bba6",
+      "es-ES": "7d00b970",
+      "fr-FR": "a7f0bd6b",
+      "ja-JP": "48858e79",
+      "ko-KR": "d36f868b",
+      "pt-PT": "dd9f573d",
+      "ru-RU": "4334c9c3"
+    }
+  },
+  "所选设备已被解除绑定，请刷新设备列表后重试": {
+    "en-US": "The selected device has been unbound, please refresh the device list and try again",
+    "es-ES": "El dispositivo seleccionado se ha desasociado. Actualice la lista de dispositivos e inténtelo de nuevo.",
+    "ar-EG": "تم إلغاء ربط الجهاز المحدد، يرجى تحديث قائمة الأجهزة والمحاولة مرة أخرى",
+    "pt-PT": "O dispositivo selecionado foi desvinculado. Atualize a lista de dispositivos e tente novamente",
+    "ru-RU": "Выбранное устройство отключено. Обновите список устройств и повторите попытку.",
+    "ja-JP": "選択したデバイスのバインドが解除されました。デバイス リストを更新して、もう一度お試しください。",
+    "de-DE": "Die Bindung des ausgewählten Geräts wurde aufgehoben. Bitte aktualisieren Sie die Geräteliste und versuchen Sie es erneut",
+    "fr-FR": "L'appareil sélectionné n'a plus été lié. Veuillez actualiser la liste des appareils et réessayer.",
+    "ko-KR": "선택한 장치가 바인딩 해제되었습니다. 장치 목록을 새로고침한 후 다시 시도해 주세요.",
+    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(1597-1622)"],
+    "$id": 33325
+  },
+  "系统正忙，其他设备正在同时换绑，请稍后重试": {
+    "en-US": "The system is busy and other devices are being changed at the same time. Please try again later.",
+    "es-ES": "El sistema está ocupado y se están cambiando otros dispositivos al mismo tiempo. Inténtelo de nuevo más tarde.",
+    "ar-EG": "النظام مشغول ويتم تغيير الأجهزة الأخرى في نفس الوقت. يرجى المحاولة مرة أخرى في وقت لاحق.",
+    "pt-PT": "O sistema está ocupado e outros dispositivos estão sendo alterados ao mesmo tempo. Por favor, tente novamente mais tarde.",
+    "ru-RU": "Система занята, и в это же время производится замена других устройств. Пожалуйста, повторите попытку позже.",
+    "ja-JP": "システムがビジー状態で、他のデバイスが同時に変更されています。後でもう一度試してください。",
+    "de-DE": "Das System ist ausgelastet und andere Geräte werden gleichzeitig geändert. Bitte versuchen Sie es später noch einmal.",
+    "fr-FR": "Le système est occupé et d'autres appareils sont modifiés en même temps. Veuillez réessayer plus tard.",
+    "ko-KR": "시스템이 사용 중이고 동시에 다른 장치가 변경되고 있습니다. 나중에 다시 시도해 주세요.",
+    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(1700-1725)"],
+    "$id": 32176,
+    "$reviewed": {
+      "ar-EG": "fea36de9",
+      "de-DE": "a31814c1",
+      "en-US": "72c84373",
+      "es-ES": "f4de5dc2",
+      "fr-FR": "ae318ade",
+      "ja-JP": "1aebc08e",
+      "ko-KR": "e638bfcd",
+      "pt-PT": "c0108285",
+      "ru-RU": "f6c93679"
+    }
+  },
+  "请求参数异常，请稍后重试": {
+    "en-US": "The request parameter is abnormal, please try again later.",
+    "es-ES": "El parámetro de solicitud es anormal. Vuelva a intentarlo más tarde.",
+    "ar-EG": "معلمة الطلب غير طبيعية، يرجى المحاولة مرة أخرى لاحقًا.",
+    "pt-PT": "O parâmetro de solicitação está anormal. Tente novamente mais tarde.",
+    "ru-RU": "Параметр запроса ненормальный, повторите попытку позже.",
+    "ja-JP": "リクエストパラメータが異常です。しばらくしてから再試行してください。",
+    "de-DE": "Der Anforderungsparameter ist abnormal. Bitte versuchen Sie es später erneut.",
+    "fr-FR": "Le paramètre de requête est anormal, veuillez réessayer plus tard.",
+    "ko-KR": "요청 매개변수가 비정상입니다. 나중에 다시 시도해 주세요.",
+    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(1807-1823)"],
+    "$id": 33326
+  },
+  "服务暂时异常，请稍后重试": {
+    "en-US": "The service is temporarily abnormal, please try again later.",
+    "es-ES": "El servicio es temporalmente anormal, inténtelo nuevamente más tarde.",
+    "ar-EG": "الخدمة غير طبيعية مؤقتًا، يرجى المحاولة مرة أخرى لاحقًا.",
+    "pt-PT": "O serviço está temporariamente anormal. Tente novamente mais tarde.",
+    "ru-RU": "Служба временно не работает, повторите попытку позже.",
+    "ja-JP": "サービスが一時的に異常です。しばらくしてからもう一度お試しください。",
+    "de-DE": "Der Dienst ist vorübergehend nicht normal. Bitte versuchen Sie es später erneut.",
+    "fr-FR": "Le service est temporairement anormal, veuillez réessayer plus tard.",
+    "ko-KR": "일시적으로 서비스가 비정상적이므로 잠시 후 다시 시도해 주세요.",
+    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(1902-1918)"],
+    "$id": 33327
+  },
+  "获取已绑定设备列表失败，请重试": {
+    "en-US": "Failed to obtain the list of bound devices, please try again",
+    "es-ES": "No se pudo obtener la lista de dispositivos vinculados, inténtelo de nuevo",
+    "ar-EG": "فشل الحصول على قائمة الأجهزة المقيدة، يرجى المحاولة مرة أخرى",
+    "pt-PT": "Falha ao obter a lista de dispositivos vinculados. Tente novamente",
+    "ru-RU": "Не удалось получить список привязанных устройств. Повторите попытку.",
+    "ja-JP": "バインドされたデバイスのリストを取得できませんでした。もう一度お試しください。",
+    "de-DE": "Die Liste der gebundenen Geräte konnte nicht abgerufen werden. Bitte versuchen Sie es erneut",
+    "fr-FR": "Impossible d'obtenir la liste des appareils liés, veuillez réessayer",
+    "ko-KR": "바인딩된 장치 목록을 가져오지 못했습니다. 다시 시도해 주세요.",
+    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(1968-1987)"],
+    "$id": 33328
   },
   "网络连接异常，请重试": {
     "en-US": "Network connection abnormality, please try again",
@@ -4762,10 +4910,7 @@
     "de-DE": "Anomalie bei der Netzwerkverbindung. Bitte versuchen Sie es erneut",
     "fr-FR": "Anomalie de connexion réseau, veuillez réessayer",
     "ko-KR": "네트워크 연결이 비정상입니다. 다시 시도해 주세요.",
-    "$files": [
-      "src/renderer/components/tier/DeviceEvictDialog.tsx(2664-2678)",
-      "src/renderer/components/tier/DeviceEvictDialog.tsx(5686-5700)"
-    ],
+    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(2040-2054)"],
     "$id": 32169,
     "$reviewed": {
       "ar-EG": "d25ca5ca",
@@ -4779,6 +4924,46 @@
       "ru-RU": "bfc73147"
     }
   },
+  "换绑失败，请重试": {
+    "en-US": "Failed to change the binding, please try again",
+    "es-ES": "No se pudo cambiar el enlace. Inténtelo de nuevo.",
+    "ar-EG": "فشل تغيير الرابط، يرجى المحاولة مرة أخرى",
+    "pt-PT": "Falha ao alterar a vinculação. Tente novamente",
+    "ru-RU": "Не удалось изменить привязку. Повторите попытку.",
+    "ja-JP": "バインディングの変更に失敗しました。もう一度お試しください。",
+    "de-DE": "Die Bindung konnte nicht geändert werden. Bitte versuchen Sie es erneut",
+    "fr-FR": "Échec de la modification de la liaison, veuillez réessayer",
+    "ko-KR": "바인딩을 변경하지 못했습니다. 다시 시도해 주세요.",
+    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(2069-2081)"],
+    "$id": 32178,
+    "$reviewed": {
+      "ar-EG": "31586390",
+      "de-DE": "b60d3ea7",
+      "en-US": "62d79fbd",
+      "es-ES": "17b872eb",
+      "fr-FR": "59b6b6ee",
+      "ja-JP": "1c57af64",
+      "ko-KR": "499faefa",
+      "pt-PT": "2a3a594a",
+      "ru-RU": "35c49d08"
+    }
+  },
+  "设备席位管理服务暂未就绪，请稍后重试": {
+    "en-US": "The device seat management service is not ready yet, please try again later.",
+    "es-ES": "El servicio de administración de asientos del dispositivo aún no está listo. Vuelva a intentarlo más tarde.",
+    "ar-EG": "خدمة إدارة مقعد الجهاز ليست جاهزة بعد، يرجى المحاولة مرة أخرى لاحقًا.",
+    "pt-PT": "O serviço de gerenciamento de licenças do dispositivo ainda não está pronto. Tente novamente mais tarde.",
+    "ru-RU": "Служба управления местом устройства еще не готова. Повторите попытку позже.",
+    "ja-JP": "デバイス シート管理サービスはまだ準備ができていません。後でもう一度お試しください。",
+    "de-DE": "Der Geräteplatzverwaltungsdienst ist noch nicht bereit. Bitte versuchen Sie es später erneut.",
+    "fr-FR": "Le service de gestion des sièges d'appareil n'est pas encore prêt, veuillez réessayer plus tard.",
+    "ko-KR": "아직 기기좌석 관리 서비스가 준비되지 않았습니다. 나중에 다시 시도해 주세요.",
+    "$files": [
+      "src/renderer/components/tier/DeviceEvictDialog.tsx(3144-3166)",
+      "src/renderer/components/tier/DeviceEvictDialog.tsx(5781-5803)"
+    ],
+    "$id": 33329
+  },
   "未知时间": {
     "en-US": "Unknown time",
     "es-ES": "Hora desconocida",
@@ -4789,7 +4974,7 @@
     "de-DE": "Unbekannte Zeit",
     "fr-FR": "Heure inconnue",
     "ko-KR": "알 수 없는 시간",
-    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(3405-3413)"],
+    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(5049-5057)"],
     "$id": 32170,
     "$reviewed": {
       "ar-EG": "a8d32752",
@@ -4813,7 +4998,7 @@
     "de-DE": "Bitte wählen Sie zunächst einen alten Computer aus, der ersetzt werden muss",
     "fr-FR": "Veuillez d'abord sélectionner un ancien ordinateur qui doit être remplacé",
     "ko-KR": "먼저 교체해야 할 오래된 컴퓨터를 선택하십시오.",
-    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(3726-3744)"],
+    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(5370-5388)"],
     "$id": 32171,
     "$reviewed": {
       "ar-EG": "6cb5e369",
@@ -4837,7 +5022,7 @@
     "de-DE": "Das Gerät wurde durch Unternehmensrichtlinien gesperrt und kann nicht durch Selbstbedienung ersetzt werden",
     "fr-FR": "L'appareil a été verrouillé par la politique de l'entreprise et ne peut pas être remplacé par le libre-service",
     "ko-KR": "장치가 회사 정책에 의해 잠겨 있어 셀프 서비스로 교체할 수 없습니다.",
-    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(3890-3912)"],
+    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(5534-5556)"],
     "$id": 32172,
     "$reviewed": {
       "ar-EG": "acd87a94",
@@ -4861,7 +5046,7 @@
     "de-DE": "Die Bindung des ausgewählten Geräts wurde aufgehoben und die Geräteliste wird für Sie aktualisiert ...",
     "fr-FR": "L'appareil sélectionné a été dissocié et la liste des appareils est en cours d'actualisation pour vous...",
     "ko-KR": "선택한 장치가 바인딩 해제되었으며 장치 목록이 새로 고쳐지는 중입니다...",
-    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(4526-4554)"],
+    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(6291-6319)"],
     "$id": 32173,
     "$reviewed": {
       "ar-EG": "d4997d2d",
@@ -4875,126 +5060,6 @@
       "ru-RU": "94c46f5d"
     }
   },
-  "目标设备已被锁定，禁止自助换绑": {
-    "en-US": "The target device has been locked and self-service binding is prohibited.",
-    "es-ES": "El dispositivo de destino se ha bloqueado y se prohíbe el enlace de autoservicio.",
-    "ar-EG": "تم قفل الجهاز المستهدف وتم حظر ربط الخدمة الذاتية.",
-    "pt-PT": "O dispositivo de destino foi bloqueado e a vinculação de autoatendimento é proibida.",
-    "ru-RU": "Целевое устройство заблокировано, и привязка самообслуживания запрещена.",
-    "ja-JP": "ターゲット デバイスはロックされており、セルフサービス バインドは禁止されています。",
-    "de-DE": "Das Zielgerät wurde gesperrt und die Self-Service-Bindung ist verboten.",
-    "fr-FR": "Le périphérique cible a été verrouillé et la liaison en libre-service est interdite.",
-    "ko-KR": "대상 장치가 잠겨 있으며 셀프 서비스 바인딩이 금지되어 있습니다.",
-    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(4791-4810)"],
-    "$id": 32174,
-    "$reviewed": {
-      "ar-EG": "e1890d95",
-      "de-DE": "e048c700",
-      "en-US": "e033bba6",
-      "es-ES": "7d00b970",
-      "fr-FR": "a7f0bd6b",
-      "ja-JP": "48858e79",
-      "ko-KR": "d36f868b",
-      "pt-PT": "dd9f573d",
-      "ru-RU": "4334c9c3"
-    }
-  },
-  "本月自助换绑次数已用完，仅支持替换闲置超过 90 天的旧电脑或联系客服": {
-    "en-US": "The number of self-service replacements this month has been exhausted. Only old computers that have been idle for more than 90 days can be replaced or contact customer service.",
-    "es-ES": "Se ha agotado el número de reposiciones de autoservicio de este mes. Sólo se pueden reemplazar las computadoras viejas que hayan estado inactivas durante más de 90 días o comunicarse con el servicio de atención al cliente.",
-    "ar-EG": "تم استنفاد عدد بدائل الخدمة الذاتية هذا الشهر. يمكن فقط استبدال أجهزة الكمبيوتر القديمة التي ظلت في وضع الخمول لأكثر من 90 يومًا أو الاتصال بخدمة العملاء.",
-    "pt-PT": "O número de substituições de autoatendimento deste mês se esgotou. Somente computadores antigos que ficaram inativos por mais de 90 dias podem ser substituídos ou entrar em contato com o atendimento ao cliente.",
-    "ru-RU": "Количество замен самообслуживания в этом месяце исчерпано. Заменить или обратиться в службу поддержки можно только старые компьютеры, которые простаивали более 90 дней.",
-    "ja-JP": "今月のセルフサービス交換の数はなくなりました。 90 日以上使用されていない古いコンピューターのみを交換するか、カスタマー サービスに連絡してください。",
-    "de-DE": "Die Anzahl der SB-Austausche in diesem Monat ist erschöpft. Es können nur alte Computer ausgetauscht werden, die länger als 90 Tage im Leerlauf waren, oder Sie wenden sich an den Kundendienst.",
-    "fr-FR": "Le nombre de remplacements en libre-service ce mois-ci est épuisé. Seuls les anciens ordinateurs inactifs depuis plus de 90 jours peuvent être remplacés ou contacter le service client.",
-    "ko-KR": "이번 달 셀프 서비스 교체 횟수가 소진되었습니다. 90일 이상 사용하지 않은 오래된 컴퓨터만 교체하거나 고객 서비스에 문의할 수 있습니다.",
-    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(5216-5255)"],
-    "$id": 32175,
-    "$reviewed": {
-      "ar-EG": "f32c3c81",
-      "de-DE": "6ca26145",
-      "en-US": "becf8ed4",
-      "es-ES": "29c98065",
-      "fr-FR": "f67fe6d6",
-      "ja-JP": "f77ca87e",
-      "ko-KR": "0b4ee6d6",
-      "pt-PT": "19739964",
-      "ru-RU": "b2f70f67"
-    }
-  },
-  "系统正忙，其他设备正在同时换绑，请稍后重试": {
-    "en-US": "The system is busy and other devices are being changed at the same time. Please try again later.",
-    "es-ES": "El sistema está ocupado y se están cambiando otros dispositivos al mismo tiempo. Inténtelo de nuevo más tarde.",
-    "ar-EG": "النظام مشغول ويتم تغيير الأجهزة الأخرى في نفس الوقت. يرجى المحاولة مرة أخرى في وقت لاحق.",
-    "pt-PT": "O sistema está ocupado e outros dispositivos estão sendo alterados ao mesmo tempo. Por favor, tente novamente mais tarde.",
-    "ru-RU": "Система занята, и в это же время производится замена других устройств. Пожалуйста, повторите попытку позже.",
-    "ja-JP": "システムがビジー状態で、他のデバイスが同時に変更されています。後でもう一度試してください。",
-    "de-DE": "Das System ist ausgelastet und andere Geräte werden gleichzeitig geändert. Bitte versuchen Sie es später noch einmal.",
-    "fr-FR": "Le système est occupé et d'autres appareils sont modifiés en même temps. Veuillez réessayer plus tard.",
-    "ko-KR": "시스템이 사용 중이고 동시에 다른 장치가 변경되고 있습니다. 나중에 다시 시도해 주세요.",
-    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(5349-5374)"],
-    "$id": 32176,
-    "$reviewed": {
-      "ar-EG": "fea36de9",
-      "de-DE": "a31814c1",
-      "en-US": "72c84373",
-      "es-ES": "f4de5dc2",
-      "fr-FR": "ae318ade",
-      "ja-JP": "1aebc08e",
-      "ko-KR": "e638bfcd",
-      "pt-PT": "c0108285",
-      "ru-RU": "f6c93679"
-    }
-  },
-  "当前扫码登录已过期，请重新扫码绑定": {
-    "en-US": "The current scan code login has expired, please scan the code again to bind",
-    "es-ES": "El inicio de sesión del código de escaneo actual ha caducado, escanee el código nuevamente para vincularlo",
-    "ar-EG": "انتهت صلاحية تسجيل الدخول الحالي لرمز المسح الضوئي، يرجى مسح الرمز مرة أخرى للربط",
-    "pt-PT": "O login do código de verificação atual expirou, leia o código novamente para vincular",
-    "ru-RU": "Срок действия текущего входа в систему с использованием скан-кода истек. Отсканируйте код еще раз, чтобы привязать его.",
-    "ja-JP": "現在のスキャン コード ログインの有効期限が切れています。コードを再度スキャンしてバインドしてください。",
-    "de-DE": "Der aktuelle Scan-Code-Login ist abgelaufen. Bitte scannen Sie den Code erneut, um ihn zu binden",
-    "fr-FR": "La connexion actuelle au code de numérisation a expiré, veuillez scanner à nouveau le code pour le lier.",
-    "ko-KR": "현재 스캔 코드 로그인이 만료되었습니다. 바인딩하려면 코드를 다시 스캔하십시오.",
-    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(5481-5502)"],
-    "$id": 32177,
-    "$reviewed": {
-      "ar-EG": "bc561fe7",
-      "de-DE": "1f3a3127",
-      "en-US": "40f18ba0",
-      "es-ES": "1e205fc6",
-      "fr-FR": "831e26de",
-      "ja-JP": "bc71da5b",
-      "ko-KR": "2afced9c",
-      "pt-PT": "9733c364",
-      "ru-RU": "c88d6954"
-    }
-  },
-  "换绑失败，请重试": {
-    "en-US": "Failed to change the binding, please try again",
-    "es-ES": "No se pudo cambiar el enlace. Inténtelo de nuevo.",
-    "ar-EG": "فشل تغيير الرابط، يرجى المحاولة مرة أخرى",
-    "pt-PT": "Falha ao alterar a vinculação. Tente novamente",
-    "ru-RU": "Не удалось изменить привязку. Повторите попытку.",
-    "ja-JP": "バインディングの変更に失敗しました。もう一度お試しください。",
-    "de-DE": "Die Bindung konnte nicht geändert werden. Bitte versuchen Sie es erneut",
-    "fr-FR": "Échec de la modification de la liaison, veuillez réessayer",
-    "ko-KR": "바인딩을 변경하지 못했습니다. 다시 시도해 주세요.",
-    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(5600-5612)"],
-    "$id": 32178,
-    "$reviewed": {
-      "ar-EG": "31586390",
-      "de-DE": "b60d3ea7",
-      "en-US": "62d79fbd",
-      "es-ES": "17b872eb",
-      "fr-FR": "59b6b6ee",
-      "ja-JP": "1c57af64",
-      "ko-KR": "499faefa",
-      "pt-PT": "2a3a594a",
-      "ru-RU": "35c49d08"
-    }
-  },
   "设备绑定席位已满（{count} / {limit} 台）": {
     "en-US": "The device binding seat is full ({count} / {limit} station)",
     "es-ES": "El asiento de sujeción del dispositivo está lleno ({count} / {limit} estación)",
@@ -5005,7 +5070,7 @@
     "de-DE": "Der Gerätebindungssitz ist voll ({count} / {limit} Station)",
     "fr-FR": "Le siège de fixation de l'appareil est plein ({count} / {limit} station)",
     "ko-KR": "장치 바인딩 좌석이 가득 찼습니다({count}/{limit}역)",
-    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(6368-6401)"],
+    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(8763-8796)"],
     "$id": 38328,
     "$reviewed": {
       "ar-EG": "a00d2981",
@@ -5029,7 +5094,7 @@
     "de-DE": "Ihr Konto kann sich gleichzeitig auf bis zu {limit} Computern anmelden.Bitte wählen Sie einen alten Computer aus, um zum Sitzplatz zu wechseln, um den aktuellen Computer zu aktivieren.",
     "fr-FR": "Votre compte peut se connecter sur jusqu'à {limit} ordinateurs en même temps.Veuillez sélectionner un ancien ordinateur à déplacer vers le siège pour activer l'ordinateur actuel.",
     "ko-KR": "계정은 최대{limit}컴퓨터에 동시에 로그인할 수 있습니다.기존 컴퓨터를 선택하여 좌석으로 이동하여 현재 컴퓨터를 활성화하십시오.",
-    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(6599-6666)"],
+    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(8994-9061)"],
     "$id": 38329,
     "$reviewed": {
       "ar-EG": "f86406be",
@@ -5053,7 +5118,7 @@
     "de-DE": "Liste gebundener Geräte wird gelesen...",
     "fr-FR": "Lecture de la liste des appareils liés...",
     "ko-KR": "바인딩된 장치 목록을 읽는 중...",
-    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(7032-7051)"],
+    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(9427-9446)"],
     "$id": 32181,
     "$reviewed": {
       "ar-EG": "23116033",
@@ -5077,7 +5142,7 @@
     "de-DE": "Neu laden",
     "fr-FR": "Recharger",
     "ko-KR": "새로 고침",
-    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(7537-7545)"],
+    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(9990-9998)"],
     "$id": 32182,
     "$reviewed": {
       "ar-EG": "9954aa9f",
@@ -5091,6 +5156,22 @@
       "ru-RU": "832c04a9"
     }
   },
+  "改用其他账号登录": {
+    "en-US": "Log in with another account",
+    "es-ES": "Iniciar sesión con otra cuenta",
+    "ar-EG": "تسجيل الدخول بحساب آخر",
+    "pt-PT": "Faça login com outra conta",
+    "ru-RU": "Войдите под другой учетной записью",
+    "ja-JP": "別のアカウントでログインする",
+    "de-DE": "Melden Sie sich mit einem anderen Konto an",
+    "fr-FR": "Connectez-vous avec un autre compte",
+    "ko-KR": "다른 계정으로 로그인",
+    "$files": [
+      "src/renderer/components/tier/DeviceEvictDialog.tsx(10397-10409)",
+      "src/renderer/components/tier/DeviceEvictDialog.tsx(16108-16120)"
+    ],
+    "$id": 33330
+  },
   "常用电脑": {
     "en-US": "Commonly used computers",
     "es-ES": "Computadoras de uso común",
@@ -5101,7 +5182,7 @@
     "de-DE": "Häufig verwendete Computer",
     "fr-FR": "Ordinateurs couramment utilisés",
     "ko-KR": "일반적으로 사용되는 컴퓨터",
-    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(9890-9898)"],
+    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(12775-12783)"],
     "$id": 32186,
     "$reviewed": {
       "ar-EG": "32291d8e",
@@ -5125,7 +5206,7 @@
     "de-DE": "Gesperrt · Kein Austausch möglich",
     "fr-FR": "Verrouillé · Aucun remplacement autorisé",
     "ko-KR": "잠김 · 교체 불가",
-    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(10184-10199)"],
+    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(13069-13084)"],
     "$id": 32187,
     "$reviewed": {
       "ar-EG": "82687393",
@@ -5149,7 +5230,7 @@
     "de-DE": "Mehr als 90 Tage inaktiv · Kostenloser Ersatz",
     "fr-FR": "Inactif pendant plus de 90 jours · Remplacement gratuit",
     "ko-KR": "90일 이상 비활성화됨 · 무료 교체",
-    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(10529-10546)"],
+    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(13414-13431)"],
     "$id": 32188,
     "$reviewed": {
       "ar-EG": "58c3fa82",
@@ -5173,7 +5254,7 @@
     "de-DE": "Zuletzt verwendet:",
     "fr-FR": "Récemment utilisé :",
     "ko-KR": "최근 사용:",
-    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(11064-11073)"],
+    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(13949-13958)"],
     "$id": 32189,
     "$reviewed": {
       "ar-EG": "57a52295",
@@ -5197,7 +5278,10 @@
     "de-DE": "Abbrechen",
     "fr-FR": "Annuler",
     "ko-KR": "취소",
-    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(12171-12177)"],
+    "$files": [
+      "src/renderer/components/tier/DeviceEvictDialog.tsx(15076-15082)",
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(23634-23640)"
+    ],
     "$id": 32190,
     "$reviewed": {
       "ar-EG": "e776b020",
@@ -5221,7 +5305,7 @@
     "de-DE": "Ersetzen und anmelden...",
     "fr-FR": "Remplacement et connexion...",
     "ko-KR": "대체 및 로그인 중...",
-    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(12585-12599)"],
+    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(15510-15524)"],
     "$id": 32191,
     "$reviewed": {
       "ar-EG": "568a0ec1",
@@ -5245,7 +5329,7 @@
     "de-DE": "Ersetzen Sie das ausgewählte Gerät und melden Sie sich an",
     "fr-FR": "Remplacer l'appareil sélectionné et se connecter",
     "ko-KR": "선택한 장치를 교체하고 로그인하세요.",
-    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(12664-12677)"],
+    "$files": ["src/renderer/components/tier/DeviceEvictDialog.tsx(15589-15602)"],
     "$id": 32192,
     "$reviewed": {
       "ar-EG": "044202ea",
@@ -8818,6 +8902,552 @@
       "pt-PT": "f971cc26",
       "ru-RU": "3005c391"
     }
+  },
+  "网络开小差了，请稍后重试": {
+    "en-US": "The network is out of service, please try again later.",
+    "es-ES": "La red está fuera de servicio, inténtelo nuevamente más tarde.",
+    "ar-EG": "الشبكة خارج الخدمة، يرجى المحاولة مرة أخرى لاحقاً.",
+    "pt-PT": "A rede está fora de serviço. Tente novamente mais tarde.",
+    "ru-RU": "Сеть не работает, повторите попытку позже.",
+    "ja-JP": "ネットワークが使用できません。後でもう一度お試しください。",
+    "de-DE": "Das Netzwerk ist außer Betrieb. Bitte versuchen Sie es später erneut.",
+    "fr-FR": "Le réseau est hors service, veuillez réessayer plus tard.",
+    "ko-KR": "네트워크 서비스가 중단되었습니다. 나중에 다시 시도해 주세요.",
+    "$files": [
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(2367-2383)",
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(4615-4631)"
+    ],
+    "$id": 33331
+  },
+  "请使用常用个人或工作邮箱，暂不支持临时邮箱": {
+    "en-US": "Please use your regular personal or work email address. Temporary email addresses are not supported at the moment.",
+    "es-ES": "Utilice su dirección de correo electrónico personal o laboral habitual. Las direcciones de correo electrónico temporales no son compatibles por el momento.",
+    "ar-EG": "يرجى استخدام عنوان البريد الإلكتروني الشخصي أو الخاص بالعمل العادي. عناوين البريد الإلكتروني المؤقتة غير مدعومة في الوقت الحالي.",
+    "pt-PT": "Use seu endereço de e-mail pessoal ou comercial normal. Endereços de e-mail temporários não são suportados no momento.",
+    "ru-RU": "Пожалуйста, используйте свой обычный личный или рабочий адрес электронной почты. Временные адреса электронной почты на данный момент не поддерживаются.",
+    "ja-JP": "通常の個人用または仕事用の電子メール アドレスを使用してください。一時的な電子メール アドレスは現時点ではサポートされていません。",
+    "de-DE": "Bitte verwenden Sie Ihre reguläre private oder geschäftliche E-Mail-Adresse. Temporäre E-Mail-Adressen werden derzeit nicht unterstützt.",
+    "fr-FR": "Veuillez utiliser votre adresse e-mail personnelle ou professionnelle habituelle. Les adresses e-mail temporaires ne sont pas prises en charge pour le moment.",
+    "ko-KR": "일반 개인 또는 직장 이메일 주소를 사용하세요. 현재 임시 이메일 주소는 지원되지 않습니다.",
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(2531-2556)"],
+    "$id": 33332
+  },
+  "该邮箱当前不可用，请更换其他邮箱或登录方式": {
+    "en-US": "This email is currently unavailable, please change to another email or login method",
+    "es-ES": "Este correo electrónico no está disponible actualmente; cámbielo a otro correo electrónico o método de inicio de sesión",
+    "ar-EG": "هذا البريد الإلكتروني غير متاح حاليًا، يرجى التغيير إلى بريد إلكتروني آخر أو طريقة تسجيل دخول أخرى",
+    "pt-PT": "Este e-mail não está disponível no momento, mude para outro e-mail ou método de login",
+    "ru-RU": "Этот адрес электронной почты в настоящее время недоступен, пожалуйста, измените адрес электронной почты или метод входа.",
+    "ja-JP": "このメールは現在利用できません。別のメールまたはログイン方法に変更してください。",
+    "de-DE": "Diese E-Mail-Adresse ist derzeit nicht verfügbar. Bitte wechseln Sie zu einer anderen E-Mail-Adresse oder Anmeldemethode",
+    "fr-FR": "Cet e-mail est actuellement indisponible, veuillez passer à un autre e-mail ou méthode de connexion",
+    "ko-KR": "이 이메일은 현재 사용할 수 없습니다. 다른 이메일이나 로그인 방법으로 변경하세요.",
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(2605-2630)"],
+    "$id": 33333
+  },
+  "该账号已注销，无法继续登录": {
+    "en-US": "This account has been logged out and cannot be logged in anymore",
+    "es-ES": "Se ha cerrado sesión en esta cuenta y ya no se puede iniciar sesión",
+    "ar-EG": "لقد تم تسجيل الخروج من هذا الحساب ولا يمكن تسجيل الدخول إليه بعد الآن",
+    "pt-PT": "Esta conta foi desconectada e não pode mais ser conectada",
+    "ru-RU": "Выход из этой учетной записи больше невозможен.",
+    "ja-JP": "このアカウントはログアウトされており、もうログインできません",
+    "de-DE": "Dieses Konto wurde abgemeldet und kann nicht mehr angemeldet werden",
+    "fr-FR": "Ce compte a été déconnecté et ne peut plus être connecté",
+    "ko-KR": "이 계정은 로그아웃되어 더 이상 로그인할 수 없습니다.",
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(2670-2687)"],
+    "$id": 33334
+  },
+  "该账号已被停用，如有疑问请联系客服协助": {
+    "en-US": "This account has been deactivated. If you have any questions, please contact customer service for assistance.",
+    "es-ES": "Esta cuenta ha sido desactivada. Si tiene alguna pregunta, comuníquese con el servicio de atención al cliente para obtener ayuda.",
+    "ar-EG": "لقد تم تعطيل هذا الحساب. إذا كان لديك أي أسئلة، يرجى الاتصال بخدمة العملاء للحصول على المساعدة.",
+    "pt-PT": "Esta conta foi desativada. Se você tiver alguma dúvida, entre em contato com o atendimento ao cliente para obter assistência.",
+    "ru-RU": "Эта учетная запись была деактивирована. Если у вас есть какие-либо вопросы, пожалуйста, свяжитесь со службой поддержки клиентов для получения помощи.",
+    "ja-JP": "このアカウントは無効化されました。ご不明な点がございましたら、カスタマーサービスまでお問い合わせください。",
+    "de-DE": "Dieses Konto wurde deaktiviert. Bei Fragen wenden Sie sich bitte an den Kundendienst.",
+    "fr-FR": "Ce compte a été désactivé. Si vous avez des questions, veuillez contacter le service client pour obtenir de l'aide.",
+    "ko-KR": "이 계정은 비활성화되었습니다. 질문이 있는 경우 고객 서비스에 문의하여 도움을 받으십시오.",
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(2729-2752)"],
+    "$id": 33335
+  },
+  "该邮箱已被其他账号使用，请使用原登录方式或联系客服协助": {
+    "en-US": "This email address has been used by another account. Please use the original login method or contact customer service for assistance.",
+    "es-ES": "Esta dirección de correo electrónico ha sido utilizada por otra cuenta. Utilice el método de inicio de sesión original o comuníquese con el servicio de atención al cliente para obtener ayuda.",
+    "ar-EG": "تم استخدام عنوان البريد الإلكتروني هذا بواسطة حساب آخر. الرجاء استخدام طريقة تسجيل الدخول الأصلية أو الاتصال بخدمة العملاء للحصول على المساعدة.",
+    "pt-PT": "Este endereço de e-mail foi usado por outra conta. Use o método de login original ou entre em contato com o atendimento ao cliente para obter assistência.",
+    "ru-RU": "Этот адрес электронной почты использовался другой учетной записью. Пожалуйста, используйте исходный метод входа в систему или обратитесь за помощью в службу поддержки клиентов.",
+    "ja-JP": "このメール アドレスは別のアカウントで使用されています。元のログイン方法を使用するか、カスタマー サービスにお問い合わせください。",
+    "de-DE": "Diese E-Mail-Adresse wurde von einem anderen Konto verwendet. Bitte verwenden Sie die ursprüngliche Anmeldemethode oder wenden Sie sich an den Kundendienst, um Hilfe zu erhalten.",
+    "fr-FR": "Cette adresse e-mail a été utilisée par un autre compte. Veuillez utiliser la méthode de connexion d'origine ou contacter le service client pour obtenir de l'aide.",
+    "ko-KR": "이 이메일 주소는 다른 계정에서 사용되었습니다. 원래 로그인 방법을 사용하거나 고객 서비스에 문의하여 도움을 받으십시오.",
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(2834-2865)"],
+    "$id": 33336
+  },
+  "该登录方式与现有账号存在冲突，请使用原登录方式或联系客服协助": {
+    "en-US": "This login method conflicts with the existing account. Please use the original login method or contact customer service for assistance.",
+    "es-ES": "Este método de inicio de sesión entra en conflicto con la cuenta existente. Utilice el método de inicio de sesión original o comuníquese con el servicio de atención al cliente para obtener ayuda.",
+    "ar-EG": "تتعارض طريقة تسجيل الدخول هذه مع الحساب الحالي. الرجاء استخدام طريقة تسجيل الدخول الأصلية أو الاتصال بخدمة العملاء للحصول على المساعدة.",
+    "pt-PT": "Este método de login está em conflito com a conta existente. Use o método de login original ou entre em contato com o atendimento ao cliente para obter assistência.",
+    "ru-RU": "Этот метод входа конфликтует с существующей учетной записью. Пожалуйста, используйте исходный метод входа в систему или обратитесь за помощью в службу поддержки клиентов.",
+    "ja-JP": "このログイン方法は既存のアカウントと競合します。元のログイン方法を使用するか、カスタマー サービスにお問い合わせください。",
+    "de-DE": "Diese Anmeldemethode steht im Konflikt mit dem vorhandenen Konto. Bitte verwenden Sie die ursprüngliche Anmeldemethode oder wenden Sie sich an den Kundendienst, um Hilfe zu erhalten.",
+    "fr-FR": "Cette méthode de connexion est en conflit avec le compte existant. Veuillez utiliser la méthode de connexion d'origine ou contacter le service client pour obtenir de l'aide.",
+    "ko-KR": "이 로그인 방법은 기존 계정과 충돌합니다. 원래 로그인 방법을 사용하거나 고객 서비스에 문의하여 도움을 받으십시오.",
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(2920-2954)"],
+    "$id": 33337
+  },
+  "未获取到账号邮箱，请使用邮箱验证码或更换其他登录方式": {
+    "en-US": "The account email is not obtained. Please use the email verification code or change other login methods.",
+    "es-ES": "No se obtiene el correo electrónico de la cuenta. Utilice el código de verificación de correo electrónico o cambie otros métodos de inicio de sesión.",
+    "ar-EG": "لم يتم الحصول على البريد الإلكتروني للحساب. الرجاء استخدام رمز التحقق من البريد الإلكتروني أو تغيير طرق تسجيل الدخول الأخرى.",
+    "pt-PT": "O e-mail da conta não foi obtido. Use o código de verificação de e-mail ou altere outros métodos de login.",
+    "ru-RU": "Адрес электронной почты аккаунта не получен. Пожалуйста, используйте код подтверждения электронной почты или измените другие способы входа.",
+    "ja-JP": "アカウントのメールアドレスが取得できません。メール認証コードを使用するか、他のログイン方法を変更してください。",
+    "de-DE": "Die E-Mail-Adresse des Kontos wurde nicht abgerufen. Bitte verwenden Sie den E-Mail-Bestätigungscode oder ändern Sie andere Anmeldemethoden.",
+    "fr-FR": "L'email du compte n'est pas obtenu. Veuillez utiliser le code de vérification de l'e-mail ou modifier d'autres méthodes de connexion.",
+    "ko-KR": "계정 이메일을 받지 못했습니다. 이메일 인증번호를 이용하시거나 다른 로그인 방법을 변경해주세요.",
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(3006-3036)"],
+    "$id": 33338
+  },
+  "登录已失效，请重新登录": {
+    "en-US": "Login has expired, please log in again",
+    "es-ES": "El inicio de sesión ha caducado, inicie sesión nuevamente",
+    "ar-EG": "انتهت صلاحية تسجيل الدخول، يرجى تسجيل الدخول مرة أخرى",
+    "pt-PT": "O login expirou, faça login novamente",
+    "ru-RU": "Срок действия пароля истек, пожалуйста, войдите снова",
+    "ja-JP": "ログイン期限が切れています。再度ログインしてください",
+    "de-DE": "Die Anmeldung ist abgelaufen. Bitte melden Sie sich erneut an",
+    "fr-FR": "La connexion a expiré, veuillez vous reconnecter",
+    "ko-KR": "로그인이 만료되었습니다. 다시 로그인해 주세요.",
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(3125-3140)"],
+    "$id": 33339
+  },
+  "登录处理中，请稍候": {
+    "en-US": "Login is being processed, please wait.",
+    "es-ES": "El inicio de sesión se está procesando, espere.",
+    "ar-EG": "تتم معالجة تسجيل الدخول، يرجى الانتظار.",
+    "pt-PT": "O login está sendo processado, aguarde.",
+    "ru-RU": "Вход обрабатывается, пожалуйста, подождите.",
+    "ja-JP": "ログインを処理中です。お待​​ちください。",
+    "de-DE": "Die Anmeldung wird verarbeitet, bitte warten.",
+    "fr-FR": "La connexion est en cours de traitement, veuillez patienter.",
+    "ko-KR": "로그인을 처리 중입니다. 잠시 기다려 주세요.",
+    "$files": [
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(22848-22861)",
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(3212-3225)"
+    ],
+    "$id": 33340
+  },
+  "验证码发送过于频繁，请稍后再试": {
+    "en-US": "Verification codes are sent too frequently, please try again later.",
+    "es-ES": "Los códigos de verificación se envían con demasiada frecuencia; inténtelo de nuevo más tarde.",
+    "ar-EG": "يتم إرسال رموز التحقق بشكل متكرر جدًا، يرجى المحاولة مرة أخرى لاحقًا.",
+    "pt-PT": "Os códigos de verificação são enviados com muita frequência. Tente novamente mais tarde.",
+    "ru-RU": "Коды подтверждения отправляются слишком часто. Повторите попытку позже.",
+    "ja-JP": "確認コードの送信頻度が多すぎるため、しばらくしてからもう一度お試しください。",
+    "de-DE": "Bestätigungscodes werden zu häufig gesendet. Bitte versuchen Sie es später erneut.",
+    "fr-FR": "Les codes de vérification sont envoyés trop fréquemment, veuillez réessayer plus tard.",
+    "ko-KR": "인증 코드가 너무 자주 전송됩니다. 나중에 다시 시도해 주세요.",
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(3265-3284)"],
+    "$id": 33341
+  },
+  "验证码发送服务暂时繁忙，建议直接使用 Google、Microsoft 或 GitHub 登录": {
+    "en-US": "The verification code sending service is temporarily busy. It is recommended to log in directly using Google, Microsoft or GitHub.",
+    "es-ES": "El servicio de envío de códigos de verificación está temporalmente ocupado. Se recomienda iniciar sesión directamente utilizando Google, Microsoft o GitHub.",
+    "ar-EG": "خدمة إرسال رمز التحقق مشغولة مؤقتًا. يوصى بتسجيل الدخول مباشرة باستخدام Google أو Microsoft أو GitHub.",
+    "pt-PT": "O serviço de envio do código de verificação está temporariamente ocupado. Recomenda-se fazer login diretamente usando Google, Microsoft ou GitHub.",
+    "ru-RU": "Служба отправки кода подтверждения временно занята. Рекомендуется войти в систему напрямую с помощью Google, Microsoft или GitHub.",
+    "ja-JP": "認証コード送信サービスが一時的に混雑しています。 Google、Microsoft、または GitHub を使用して直接ログインすることをお勧めします。",
+    "de-DE": "Der Dienst zum Senden des Bestätigungscodes ist vorübergehend ausgelastet. Es wird empfohlen, sich direkt über Google, Microsoft oder GitHub anzumelden.",
+    "fr-FR": "Le service d'envoi du code de vérification est temporairement occupé. Il est recommandé de se connecter directement via Google, Microsoft ou GitHub.",
+    "ko-KR": "인증번호 전송 서비스가 일시적으로 사용 중입니다. Google, Microsoft 또는 GitHub를 사용하여 직접 로그인하는 것이 좋습니다.",
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(3598-3649)"],
+    "$id": 33342
+  },
+  "登录未完成，请重试或换一种方式登录": {
+    "en-US": "Login not completed, please try again or log in in another way",
+    "es-ES": "El inicio de sesión no se completó, inténtelo nuevamente o inicie sesión de otra manera",
+    "ar-EG": "لم يكتمل تسجيل الدخول، يرجى المحاولة مرة أخرى أو تسجيل الدخول بطريقة أخرى",
+    "pt-PT": "Login não concluído, tente novamente ou faça login de outra forma",
+    "ru-RU": "Вход не завершен, попробуйте еще раз или войдите другим способом.",
+    "ja-JP": "ログインが完了していません。もう一度試すか、別の方法でログインしてください",
+    "de-DE": "Anmeldung nicht abgeschlossen, bitte versuchen Sie es erneut oder melden Sie sich auf andere Weise an",
+    "fr-FR": "Connexion non terminée, veuillez réessayer ou vous connecter d'une autre manière",
+    "ko-KR": "로그인이 완료되지 않았습니다. 다시 시도하거나 다른 방법으로 로그인하십시오.",
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(3800-3821)"],
+    "$id": 33343
+  },
+  "当前设备已被其他账号锁定，请更换设备或联系管理员协助": {
+    "en-US": "The current device has been locked by another account. Please change the device or contact the administrator for assistance.",
+    "es-ES": "El dispositivo actual ha sido bloqueado por otra cuenta. Cambie el dispositivo o comuníquese con el administrador para obtener ayuda.",
+    "ar-EG": "تم قفل الجهاز الحالي بواسطة حساب آخر. الرجاء تغيير الجهاز أو الاتصال بالمسؤول للحصول على المساعدة.",
+    "pt-PT": "O dispositivo atual foi bloqueado por outra conta. Altere o dispositivo ou entre em contato com o administrador para obter assistência.",
+    "ru-RU": "Текущее устройство заблокировано другой учетной записью. Пожалуйста, измените устройство или обратитесь за помощью к администратору.",
+    "ja-JP": "現在のデバイスは別のアカウントによってロックされています。デバイスを変更するか、管理者に問い合わせてください。",
+    "de-DE": "Das aktuelle Gerät wurde durch ein anderes Konto gesperrt. Bitte wechseln Sie das Gerät oder wenden Sie sich an den Administrator, um Hilfe zu erhalten.",
+    "fr-FR": "L'appareil actuel a été verrouillé par un autre compte. Veuillez changer d'appareil ou contacter l'administrateur pour obtenir de l'aide.",
+    "ko-KR": "현재 기기가 다른 계정에 의해 잠겼습니다. 기기를 변경하거나 관리자에게 도움을 요청하세요.",
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(3881-3911)"],
+    "$id": 33344
+  },
+  "浏览器快捷登录受当前系统环境限制，请改用下方邮箱验证码登录": {
+    "en-US": "Browser quick login is limited by the current system environment. Please use the email verification code below to log in instead.",
+    "es-ES": "El inicio de sesión rápido del navegador está limitado por el entorno actual del sistema. Utilice el código de verificación de correo electrónico a continuación para iniciar sesión.",
+    "ar-EG": "تسجيل الدخول السريع للمتصفح مقيد ببيئة النظام الحالية. الرجاء استخدام رمز التحقق من البريد الإلكتروني أدناه لتسجيل الدخول بدلاً من ذلك.",
+    "pt-PT": "O login rápido do navegador é limitado pelo ambiente atual do sistema. Use o código de verificação de e-mail abaixo para fazer login.",
+    "ru-RU": "Быстрый вход в браузер через браузер ограничен текущей системной средой. Вместо этого используйте код подтверждения электронной почты ниже, чтобы войти в систему.",
+    "ja-JP": "ブラウザのクイック ログインは、現在のシステム環境によって制限されます。代わりに、以下の電子メール確認コードを使用してログインしてください。",
+    "de-DE": "Die Browser-Schnellanmeldung ist durch die aktuelle Systemumgebung eingeschränkt. Bitte verwenden Sie stattdessen den E-Mail-Bestätigungscode unten, um sich anzumelden.",
+    "fr-FR": "La connexion rapide du navigateur est limitée par l'environnement système actuel. Veuillez plutôt utiliser le code de vérification de l'e-mail ci-dessous pour vous connecter.",
+    "ko-KR": "브라우저 빠른 로그인은 현재 시스템 환경에 따라 제한됩니다. 대신 아래 이메일 인증 코드를 사용하여 로그인하세요.",
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(4022-4055)"],
+    "$id": 33345
+  },
+  "验证码不正确或已过期，请重新获取": {
+    "en-US": "The verification code is incorrect or expired, please obtain it again",
+    "es-ES": "El código de verificación es incorrecto o ha caducado, consígalo nuevamente",
+    "ar-EG": "رمز التحقق غير صحيح أو منتهي الصلاحية، يرجى الحصول عليه مرة أخرى",
+    "pt-PT": "O código de verificação está incorreto ou expirou. Obtenha-o novamente",
+    "ru-RU": "Код подтверждения неверен или срок его действия истек, пожалуйста, получите его еще раз.",
+    "ja-JP": "認証コードが間違っているか、有効期限が切れています。再度取得してください。",
+    "de-DE": "Der Bestätigungscode ist falsch oder abgelaufen. Bitte besorgen Sie ihn erneut",
+    "fr-FR": "Le code de vérification est incorrect ou expiré, veuillez l'obtenir à nouveau",
+    "ko-KR": "인증번호가 올바르지 않거나 만료되었습니다. 다시 받으세요.",
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(4204-4224)"],
+    "$id": 33346
+  },
+  "当前输入的邮箱与获取验证码的邮箱不一致，请核对后重试": {
+    "en-US": "The email address currently entered is inconsistent with the email address used to obtain the verification code. Please check and try again.",
+    "es-ES": "La dirección de correo electrónico ingresada actualmente no coincide con la dirección de correo electrónico utilizada para obtener el código de verificación. Por favor verifique e intente nuevamente.",
+    "ar-EG": "عنوان البريد الإلكتروني الذي تم إدخاله حاليًا غير متوافق مع عنوان البريد الإلكتروني المستخدم للحصول على رمز التحقق. يرجى التحقق والمحاولة مرة أخرى.",
+    "pt-PT": "O endereço de e-mail inserido atualmente é inconsistente com o endereço de e-mail usado para obter o código de verificação. Verifique e tente novamente.",
+    "ru-RU": "Введенный в настоящее время адрес электронной почты не соответствует адресу электронной почты, использованному для получения кода подтверждения. Пожалуйста, проверьте и попробуйте еще раз.",
+    "ja-JP": "現在入力されている電子メール アドレスは、確認コードを取得するために使用された電子メール アドレスと一致しません。確認してもう一度お試しください。",
+    "de-DE": "Die aktuell eingegebene E-Mail-Adresse stimmt nicht mit der E-Mail-Adresse überein, die zum Erhalten des Bestätigungscodes verwendet wurde. Bitte überprüfen Sie es und versuchen Sie es erneut.",
+    "fr-FR": "L'adresse e-mail actuellement saisie n'est pas cohérente avec l'adresse e-mail utilisée pour obtenir le code de vérification. Veuillez vérifier et réessayer.",
+    "ko-KR": "현재 입력한 이메일 주소가 인증코드를 받을 때 사용한 이메일 주소와 일치하지 않습니다. 확인하신 후 다시 시도해 주세요.",
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(4276-4306)"],
+    "$id": 33347
+  },
+  "当前账号下的登录设备已达上限，请先移除一台不常用的旧设备": {
+    "en-US": "The number of login devices under the current account has reached the upper limit. Please remove an old device that is not commonly used first.",
+    "es-ES": "La cantidad de dispositivos de inicio de sesión en la cuenta actual ha alcanzado el límite superior. Primero elimine un dispositivo antiguo que no se use comúnmente.",
+    "ar-EG": "لقد وصل عدد أجهزة تسجيل الدخول ضمن الحساب الجاري إلى الحد الأعلى. يرجى إزالة الجهاز القديم الذي لا يتم استخدامه بشكل شائع أولاً.",
+    "pt-PT": "O número de dispositivos de login na conta corrente atingiu o limite máximo. Remova primeiro um dispositivo antigo que não seja comumente usado.",
+    "ru-RU": "Количество устройств входа в текущую учетную запись достигло верхнего предела. Пожалуйста, сначала удалите старое устройство, которое обычно не используется.",
+    "ja-JP": "現在のアカウントでのログインデバイスの数が上限に達しました。まず、通常使用されていない古いデバイスを削除してください。",
+    "de-DE": "Die Anzahl der Anmeldegeräte unter dem aktuellen Konto hat die Obergrenze erreicht. Bitte entfernen Sie zuerst ein altes Gerät, das nicht häufig verwendet wird.",
+    "fr-FR": "Le nombre d'appareils de connexion sous le compte actuel a atteint la limite supérieure. Veuillez d'abord supprimer un ancien appareil qui n'est pas couramment utilisé.",
+    "ko-KR": "현재 계정의 로그인 장치 수가 상한에 도달했습니다. 일반적으로 사용하지 않는 오래된 장치를 먼저 제거하십시오.",
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(4454-4486)"],
+    "$id": 33348
+  },
+  "登录成功！": {
+    "en-US": "Login successful!",
+    "es-ES": "¡Inicia sesión exitosamente!",
+    "ar-EG": "تم تسجيل الدخول بنجاح!",
+    "pt-PT": "Login bem-sucedido!",
+    "ru-RU": "Вход успешен!",
+    "ja-JP": "ログイン成功しました！",
+    "de-DE": "Anmeldung erfolgreich!",
+    "fr-FR": "Connexion réussie !",
+    "ko-KR": "로그인 성공!",
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(9240-9249)"],
+    "$id": 33349
+  },
+  "登录服务暂未就绪，请稍后重试": {
+    "en-US": "The login service is not ready yet, please try again later.",
+    "es-ES": "El servicio de inicio de sesión aún no está listo. Vuelva a intentarlo más tarde.",
+    "ar-EG": "خدمة تسجيل الدخول ليست جاهزة بعد، يرجى المحاولة مرة أخرى في وقت لاحق.",
+    "pt-PT": "O serviço de login ainda não está pronto. Tente novamente mais tarde.",
+    "ru-RU": "Служба входа еще не готова. Повторите попытку позже.",
+    "ja-JP": "ログインサービスはまだ準備ができていません。しばらくしてからもう一度お試しください。",
+    "de-DE": "Der Anmeldedienst ist noch nicht bereit. Bitte versuchen Sie es später erneut.",
+    "fr-FR": "Le service de connexion n'est pas encore prêt, veuillez réessayer plus tard.",
+    "ko-KR": "로그인 서비스가 아직 준비되지 않았습니다. 나중에 다시 시도해 주세요.",
+    "$files": [
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(12720-12738)",
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(14177-14195)",
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(9744-9762)"
+    ],
+    "$id": 33350
+  },
+  "请输入 6 位数字验证码": {
+    "en-US": "Please enter the 6-digit verification code",
+    "es-ES": "Por favor ingresa el código de verificación de 6 dígitos",
+    "ar-EG": "الرجاء إدخال رمز التحقق المكون من 6 أرقام",
+    "pt-PT": "Insira o código de verificação de 6 dígitos",
+    "ru-RU": "Пожалуйста, введите 6-значный код подтверждения",
+    "ja-JP": "6桁の認証コードを入力してください",
+    "de-DE": "Bitte geben Sie den 6-stelligen Bestätigungscode ein",
+    "fr-FR": "Veuillez saisir le code de vérification à 6 chiffres",
+    "ko-KR": "인증번호 6자리를 입력해주세요",
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(14007-14023)"],
+    "$id": 33351
+  },
+  "登录账号": {
+    "en-US": "Login account",
+    "es-ES": "Iniciar sesión en la cuenta",
+    "ar-EG": "حساب تسجيل الدخول",
+    "pt-PT": "Conta de login",
+    "ru-RU": "Вход в аккаунт",
+    "ja-JP": "ログインアカウント",
+    "de-DE": "Login-Konto",
+    "fr-FR": "Compte de connexion",
+    "ko-KR": "로그인 계정",
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(16305-16313)"],
+    "$id": 33352
+  },
+  "登录以同步您的权益与多台设备": {
+    "en-US": "Sign in to sync your benefits across multiple devices",
+    "es-ES": "Inicie sesión para sincronizar sus beneficios en múltiples dispositivos",
+    "ar-EG": "قم بتسجيل الدخول لمزامنة المزايا الخاصة بك عبر أجهزة متعددة",
+    "pt-PT": "Faça login para sincronizar seus benefícios em vários dispositivos",
+    "ru-RU": "Войдите в систему, чтобы синхронизировать свои преимущества на нескольких устройствах.",
+    "ja-JP": "サインインして複数のデバイス間で特典を同期します",
+    "de-DE": "Melden Sie sich an, um Ihre Vorteile auf mehreren Geräten zu synchronisieren",
+    "fr-FR": "Connectez-vous pour synchroniser vos avantages sur plusieurs appareils",
+    "ko-KR": "여러 장치에서 혜택을 동기화하려면 로그인하세요.",
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(16415-16433)"],
+    "$id": 33353
+  },
+  "使用 Google 账号继续": {
+    "en-US": "Continue with a Google Account",
+    "es-ES": "Continuar con una cuenta de Google",
+    "ar-EG": "تابع باستخدام حساب Google",
+    "pt-PT": "Continuar com uma Conta do Google",
+    "ru-RU": "Продолжить с учетной записью Google",
+    "ja-JP": "Google アカウントで続行する",
+    "de-DE": "Fahren Sie mit einem Google-Konto fort",
+    "fr-FR": "Continuer avec un compte Google",
+    "ko-KR": "Google 계정으로 계속하기",
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(17391-17409)"],
+    "$id": 33354
+  },
+  "使用 Microsoft 账号继续": {
+    "en-US": "Continue with a Microsoft account",
+    "es-ES": "Continuar con una cuenta de Microsoft",
+    "ar-EG": "تابع باستخدام حساب Microsoft",
+    "pt-PT": "Continue com uma conta da Microsoft",
+    "ru-RU": "Продолжить с учетной записью Microsoft",
+    "ja-JP": "Microsoft アカウントで続行する",
+    "de-DE": "Fahren Sie mit einem Microsoft-Konto fort",
+    "fr-FR": "Continuer avec un compte Microsoft",
+    "ko-KR": "Microsoft 계정으로 계속하기",
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(17785-17806)"],
+    "$id": 33355
+  },
+  "使用 GitHub 账号继续": {
+    "en-US": "Continue using your GitHub account",
+    "es-ES": "Continúe usando su cuenta de GitHub",
+    "ar-EG": "استمر في استخدام حساب GitHub الخاص بك",
+    "pt-PT": "Continue usando sua conta GitHub",
+    "ru-RU": "Продолжайте использовать свою учетную запись GitHub.",
+    "ja-JP": "GitHub アカウントを引き続き使用します",
+    "de-DE": "Verwenden Sie weiterhin Ihr GitHub-Konto",
+    "fr-FR": "Continuez à utiliser votre compte GitHub",
+    "ko-KR": "GitHub 계정을 계속 사용하세요",
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(18244-18262)"],
+    "$id": 33356
+  },
+  "如仍进入原账号，请先在浏览器退出该账号或换一个浏览器": {
+    "en-US": "If you still enter the original account, please log out of the account in the browser or change a browser.",
+    "es-ES": "Si aún ingresa a la cuenta original, cierre sesión en la cuenta en el navegador o cambie de navegador.",
+    "ar-EG": "إذا كنت لا تزال تدخل إلى الحساب الأصلي، يرجى تسجيل الخروج من الحساب في المتصفح أو تغيير المتصفح.",
+    "pt-PT": "Se você ainda entrar na conta original, saia da conta no navegador ou mude de navegador.",
+    "ru-RU": "Если вы по-прежнему входите в исходную учетную запись, выйдите из учетной записи в браузере или смените браузер.",
+    "ja-JP": "元のアカウントを入力したままの場合は、ブラウザでアカウントからログアウトするか、ブラウザを変更してください。",
+    "de-DE": "Wenn Sie immer noch das ursprüngliche Konto eingeben, melden Sie sich bitte im Browser vom Konto ab oder wechseln Sie einen Browser.",
+    "fr-FR": "Si vous entrez toujours le compte d'origine, veuillez vous déconnecter du compte dans le navigateur ou changer de navigateur.",
+    "ko-KR": "여전히 원래 계정으로 로그인되어 있는 경우, 브라우저에서 계정을 로그아웃하거나 브라우저를 변경하시기 바랍니다.",
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(18535-18565)"],
+    "$id": 33357
+  },
+  "使用邮箱验证码登录": {
+    "en-US": "Log in using email verification code",
+    "es-ES": "Inicie sesión usando el código de verificación de correo electrónico",
+    "ar-EG": "قم بتسجيل الدخول باستخدام رمز التحقق من البريد الإلكتروني",
+    "pt-PT": "Faça login usando o código de verificação de e-mail",
+    "ru-RU": "Войдите, используя код подтверждения электронной почты",
+    "ja-JP": "メール認証コードを使用してログインする",
+    "de-DE": "Melden Sie sich mit dem E-Mail-Bestätigungscode an",
+    "fr-FR": "Connectez-vous en utilisant le code de vérification de l'e-mail",
+    "ko-KR": "이메일 인증코드를 사용하여 로그인하세요.",
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(19017-19030)"],
+    "$id": 33358
+  },
+  "邮箱地址": {
+    "en-US": "Email address",
+    "es-ES": "Dirección de correo electrónico",
+    "ar-EG": "عنوان البريد الإلكتروني",
+    "pt-PT": "Endereço de email",
+    "ru-RU": "Адрес электронной почты",
+    "ja-JP": "電子メールアドレス",
+    "de-DE": "E-Mail-Adresse",
+    "fr-FR": "Adresse email",
+    "ko-KR": "이메일 주소",
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(19453-19461)"],
+    "$id": 33359
+  },
+  "请输入常用邮箱地址": {
+    "en-US": "Please enter your usual email address",
+    "es-ES": "Por favor introduce tu dirección de correo electrónico habitual",
+    "ar-EG": "الرجاء إدخال عنوان بريدك الإلكتروني المعتاد",
+    "pt-PT": "Por favor insira seu endereço de e-mail habitual",
+    "ru-RU": "Пожалуйста, введите свой обычный адрес электронной почты",
+    "ja-JP": "通常のメールアドレスを入力してください",
+    "de-DE": "Bitte geben Sie Ihre gewohnte E-Mail-Adresse ein",
+    "fr-FR": "Veuillez saisir votre adresse email habituelle",
+    "ko-KR": "평소 이메일 주소를 입력해주세요",
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(19643-19656)"],
+    "$id": 33360
+  },
+  "6 位数字验证码": {
+    "en-US": "6-digit verification code",
+    "es-ES": "Código de verificación de 6 dígitos",
+    "ar-EG": "رمز التحقق المكون من 6 أرقام",
+    "pt-PT": "Código de verificação de 6 dígitos",
+    "ru-RU": "6-значный код подтверждения",
+    "ja-JP": "6桁の認証コード",
+    "de-DE": "6-stelliger Bestätigungscode",
+    "fr-FR": "Code de vérification à 6 chiffres",
+    "ko-KR": "6자리 인증코드",
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(20373-20385)"],
+    "$id": 33361
+  },
+  "网络较慢，正在确认登录结果": {
+    "en-US": "The network is slow and the login result is being confirmed.",
+    "es-ES": "La red es lenta y se está confirmando el resultado del inicio de sesión.",
+    "ar-EG": "الشبكة بطيئة ويتم تأكيد نتيجة تسجيل الدخول.",
+    "pt-PT": "A rede está lenta e o resultado do login está sendo confirmado.",
+    "ru-RU": "Сеть работает медленно, и результат входа в систему подтверждается.",
+    "ja-JP": "ネットワークが遅いため、ログイン結果を確認中です。",
+    "de-DE": "Das Netzwerk ist langsam und das Anmeldeergebnis wird bestätigt.",
+    "fr-FR": "Le réseau est lent et le résultat de la connexion est en cours de confirmation.",
+    "ko-KR": "네트워크 속도가 느려 로그인 결과를 확인하는 중입니다.",
+    "$files": [
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(22034-22051)",
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(22764-22781)"
+    ],
+    "$id": 33362
+  },
+  "正在登录...": {
+    "en-US": "Login...",
+    "es-ES": "Acceso...",
+    "ar-EG": "تسجيل الدخول...",
+    "pt-PT": "Conecte-se...",
+    "ru-RU": "Авторизоваться...",
+    "ja-JP": "ログイン...",
+    "de-DE": "Login...",
+    "fr-FR": "Se connecter...",
+    "ko-KR": "로그인...",
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(22055-22066)"],
+    "$id": 33363
+  },
+  "登录": {
+    "en-US": "Log in",
+    "es-ES": "Acceso",
+    "ar-EG": "تسجيل الدخول",
+    "pt-PT": "Conecte-se",
+    "ru-RU": "Авторизоваться",
+    "ja-JP": "ログイン",
+    "de-DE": "Einloggen",
+    "fr-FR": "Se connecter",
+    "ko-KR": "로그인",
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(22143-22149)"],
+    "$id": 33364
+  },
+  "正在等待浏览器完成登录...": {
+    "en-US": "Waiting for browser to complete login...",
+    "es-ES": "Esperando a que el navegador complete el inicio de sesión...",
+    "ar-EG": "في انتظار المتصفح لإكمال تسجيل الدخول...",
+    "pt-PT": "Aguardando o navegador concluir o login...",
+    "ru-RU": "Ожидание завершения входа в браузер...",
+    "ja-JP": "ブラウザがログインを完了するのを待っています...",
+    "de-DE": "Warten, bis der Browser die Anmeldung abgeschlossen hat ...",
+    "fr-FR": "En attente de la fin de la connexion du navigateur...",
+    "ko-KR": "브라우저에서 로그인이 완료되기를 기다리는 중...",
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(22885-22903)"],
+    "$id": 33365
+  },
+  "请稍候，正在自动确认您的登录状态...": {
+    "en-US": "Please wait, your login status is being automatically confirmed...",
+    "es-ES": "Espere, su estado de inicio de sesión se confirma automáticamente...",
+    "ar-EG": "برجاء الانتظار، سيتم تأكيد حالة تسجيل الدخول الخاصة بك تلقائيًا...",
+    "pt-PT": "Aguarde, seu status de login está sendo confirmado automaticamente...",
+    "ru-RU": "Пожалуйста, подождите, ваш статус входа подтверждается автоматически...",
+    "ja-JP": "ログイン状態を自動的に確認中です。お待​​ちください...",
+    "de-DE": "Bitte warten Sie, Ihr Anmeldestatus wird automatisch bestätigt...",
+    "fr-FR": "Veuillez patienter, votre statut de connexion est automatiquement confirmé...",
+    "ko-KR": "잠시 기다려 주십시오. 로그인 상태가 자동으로 확인 중입니다...",
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(23044-23067)"],
+    "$id": 33366
+  },
+  "已收到浏览器授权，正在完成账号登录...": {
+    "en-US": "Browser authorization has been received and account login is being completed...",
+    "es-ES": "Se ha recibido la autorización del navegador y se está completando el inicio de sesión en la cuenta...",
+    "ar-EG": "تم استلام ترخيص المتصفح وجارٍ إكمال تسجيل الدخول إلى الحساب...",
+    "pt-PT": "A autorização do navegador foi recebida e o login da conta está sendo concluído...",
+    "ru-RU": "Авторизация в браузере получена и вход в аккаунт завершается...",
+    "ja-JP": "ブラウザの認証が完了し、アカウントへのログインが完了しました...",
+    "de-DE": "Die Browserautorisierung wurde empfangen und die Kontoanmeldung wird abgeschlossen...",
+    "fr-FR": "L'autorisation du navigateur a été reçue et la connexion au compte est en cours...",
+    "ko-KR": "브라우저 승인이 접수되어 계정 로그인이 완료되는 중입니다...",
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(23134-23158)"],
+    "$id": 33367
+  },
+  "请在已打开的浏览器窗口中完成授权，完成后将自动返回应用": {
+    "en-US": "Please complete the authorization in the opened browser window. You will automatically return to the application after completion.",
+    "es-ES": "Complete la autorización en la ventana abierta del navegador. Volverá automáticamente a la aplicación una vez completada.",
+    "ar-EG": "يرجى إكمال التفويض في نافذة المتصفح المفتوحة. ستعود تلقائيًا إلى التطبيق بعد الانتهاء.",
+    "pt-PT": "Por favor, complete a autorização na janela aberta do navegador. Você retornará automaticamente ao aplicativo após a conclusão.",
+    "ru-RU": "Пожалуйста, завершите авторизацию в открывшемся окне браузера. После завершения вы автоматически вернетесь в приложение.",
+    "ja-JP": "開いたブラウザウィンドウで認証を完了してください。完了後は自動的にアプリケーションに戻ります。",
+    "de-DE": "Bitte schließen Sie die Autorisierung im geöffneten Browserfenster ab. Nach Abschluss kehren Sie automatisch zur Anwendung zurück.",
+    "fr-FR": "Veuillez compléter l'autorisation dans la fenêtre du navigateur ouverte. Vous reviendrez automatiquement à l'application une fois terminée.",
+    "ko-KR": "열린 브라우저 창에서 인증을 완료해주세요. 완료 후 자동으로 응용 프로그램으로 돌아갑니다.",
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(23182-23213)"],
+    "$id": 33368
+  },
+  "重新打开浏览器": {
+    "en-US": "Reopen browser",
+    "es-ES": "Reabrir el navegador",
+    "ar-EG": "أعد فتح المتصفح",
+    "pt-PT": "Reabrir navegador",
+    "ru-RU": "Перезапустить браузер",
+    "ja-JP": "ブラウザを再度開く",
+    "de-DE": "Browser erneut öffnen",
+    "fr-FR": "Rouvrir le navigateur",
+    "ko-KR": "브라우저 다시 열기",
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(24048-24059)"],
+    "$id": 33369
+  },
+  "登录成功": {
+    "en-US": "Login successful",
+    "es-ES": "Iniciar sesión exitosamente",
+    "ar-EG": "تم تسجيل الدخول بنجاح",
+    "pt-PT": "Login bem-sucedido",
+    "ru-RU": "Вход успешен",
+    "ja-JP": "ログイン成功",
+    "de-DE": "Anmeldung erfolgreich",
+    "fr-FR": "Connexion réussie",
+    "ko-KR": "로그인 성공",
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(24485-24493)"],
+    "$id": 33370
+  },
+  "正在同步您的权益并进入软件...": {
+    "en-US": "Synchronizing your rights and entering the software...",
+    "es-ES": "Sincronizando tus derechos e ingresando al software...",
+    "ar-EG": "مزامنة حقوقك وإدخال البرنامج...",
+    "pt-PT": "Sincronizando seus direitos e entrando no software...",
+    "ru-RU": "Синхронизация прав и вход в программу...",
+    "ja-JP": "権利を同期し、ソフトウェアを入力しています...",
+    "de-DE": "Rechte synchronisieren und in die Software einsteigen...",
+    "fr-FR": "Synchronisation de vos droits et saisie du logiciel...",
+    "ko-KR": "귀하의 권리를 동기화하고 소프트웨어를 입력하는 중...",
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(24579-24599)"],
+    "$id": 33371
   },
   "兑换成功": {
     "en-US": "Redemption successful",
