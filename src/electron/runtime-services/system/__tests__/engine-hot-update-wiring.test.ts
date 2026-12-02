@@ -6,10 +6,80 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import {
   HOT_ENGINE_DOMAIN,
   canonicalJsonUtf8,
+  OMNI_VCRT_CORE_DLLS,
+  OMNI_NATIVE_RUNTIME_QUARTET,
+  PE_MACHINE_AMD64,
   type HotEngineEnvelope,
   type HotEnginePayload
 } from '@firefly/shared'
-import { EngineHotUpdateService } from '../engine-hot-update-service'
+import {
+  EngineHotUpdateService,
+  ensureAppLocalVcrt,
+  verifyBaselineCompanions
+} from '../engine-hot-update-service'
+
+function buildTestPeBuffer(opts: {
+  major: number
+  minor: number
+  build?: number
+  rev?: number
+  machine?: number
+  tag?: string
+}): Buffer {
+  const { major, minor, build = 35211, rev = 0, machine = PE_MACHINE_AMD64, tag = '' } = opts
+  const buf = Buffer.alloc(0x600)
+  const view = new DataView(buf.buffer, buf.byteOffset, buf.byteLength)
+  view.setUint16(0, 0x5a4d, true)
+  const peOffset = 0x80
+  view.setUint32(0x3c, peOffset, true)
+  view.setUint32(peOffset, 0x00004550, true)
+  const coff = peOffset + 4
+  view.setUint16(coff, machine, true)
+  view.setUint16(coff + 2, 1, true)
+  const isPe32Plus = machine === PE_MACHINE_AMD64
+  const optSize = isPe32Plus ? 240 : 224
+  view.setUint16(coff + 16, optSize, true)
+  const opt = coff + 20
+  view.setUint16(opt, isPe32Plus ? 0x20b : 0x10b, true)
+  const dataDirStart = opt + (isPe32Plus ? 112 : 96)
+  view.setUint32(dataDirStart - 4, 16, true)
+  view.setUint32(dataDirStart + 2 * 8, 0x2000, true)
+  view.setUint32(dataDirStart + 2 * 8 + 4, 0x200, true)
+  const sec = opt + optSize
+  view.setUint32(sec + 8, 0x300, true)
+  view.setUint32(sec + 12, 0x2000, true)
+  view.setUint32(sec + 16, 0x300, true)
+  view.setUint32(sec + 20, 0x200, true)
+  const rsrc = 0x200
+  view.setUint16(rsrc + 14, 1, true)
+  view.setUint32(rsrc + 16, 16, true)
+  view.setUint32(rsrc + 20, 0x80000020, true)
+  view.setUint16(rsrc + 0x20 + 14, 1, true)
+  view.setUint32(rsrc + 0x20 + 16, 1, true)
+  view.setUint32(rsrc + 0x20 + 20, 0x80000040, true)
+  view.setUint16(rsrc + 0x40 + 14, 1, true)
+  view.setUint32(rsrc + 0x40 + 16, 0x0409, true)
+  view.setUint32(rsrc + 0x40 + 20, 0x60, true)
+  view.setUint32(rsrc + 0x60, 0x2080, true)
+  view.setUint32(rsrc + 0x60 + 4, 96, true)
+  const verOff = rsrc + 0x80
+  view.setUint16(verOff, 96, true)
+  view.setUint16(verOff + 2, 52, true)
+  const key = 'VS_VERSION_INFO'
+  for (let i = 0; i < key.length; i++) {
+    view.setUint16(verOff + 6 + i * 2, key.charCodeAt(i), true)
+  }
+  view.setUint16(verOff + 36, 0, true)
+  const fixed = verOff + 40
+  view.setUint32(fixed, 0xfeef04bd, true)
+  view.setUint32(fixed + 4, 0x00010000, true)
+  view.setUint32(fixed + 8, ((major & 0xffff) << 16) | (minor & 0xffff), true)
+  view.setUint32(fixed + 12, ((build & 0xffff) << 16) | (rev & 0xffff), true)
+  if (tag) {
+    buf.write(tag, 0x500, 'utf8')
+  }
+  return buf
+}
 
 describe('EngineHotUpdateService runtime wiring', () => {
   let tmpDir: string
@@ -211,5 +281,251 @@ describe('EngineHotUpdateService runtime wiring', () => {
       /ERR_HOT_ARCHIVE_SHA256_MISMATCH/
     )
     expect(pubPem.length).toBeGreaterThan(0)
+  })
+
+  it('AC-01 & AC-02: Omni Staging 自愈、CPU ORT major.minor 配对防呆、DML+DirectML 不可拆、旧 CRT 整套原子替换与 AV 重试', async () => {
+    const bundledRoot = path.join(tmpDir, 'bundled')
+    const bundledOmniDir = path.join(bundledRoot, 'bin', 'omni')
+    fs.mkdirSync(bundledOmniDir, { recursive: true })
+    fs.writeFileSync(path.join(bundledOmniDir, 'firefly-omni.exe'), 'base-exe')
+    fs.writeFileSync(path.join(bundledOmniDir, 'onnxruntime.dll'), buildTestPeBuffer({ major: 1, minor: 24, tag: 'BASE_ORT' }))
+    fs.writeFileSync(path.join(bundledOmniDir, 'onnxruntime_dml.dll'), buildTestPeBuffer({ major: 1, minor: 24, tag: 'BASE_DML' }))
+    fs.writeFileSync(path.join(bundledOmniDir, 'DirectML.dll'), buildTestPeBuffer({ major: 1, minor: 15, tag: 'BASE_DIRECTML' }))
+    fs.writeFileSync(path.join(bundledOmniDir, 'sherpa-onnx-c-api.dll'), buildTestPeBuffer({ major: 1, minor: 10, tag: 'BASE_SHERPA' }))
+    for (const dll of OMNI_VCRT_CORE_DLLS) {
+      fs.writeFileSync(path.join(bundledOmniDir, dll), buildTestPeBuffer({ major: 14, minor: 44, tag: 'BASE_VCRT' }))
+    }
+
+    // 1) 同 major.minor 缺 DML + 带旧 14.29 CRT：整套原子升级 CRT + 整对借用 DML+DirectML，不覆盖归档已有 onnxruntime.dll
+    const archiveBytes = Buffer.from('fake-omni-zip-bytes')
+    const archiveSha = crypto.createHash('sha256').update(archiveBytes).digest('hex')
+    let renameAttempts = 0
+    const svc = new EngineHotUpdateService({
+      stateFilePath,
+      desktopVersion: '4.1.0',
+      bundledResourcesDir: bundledRoot,
+      platform: 'win32',
+      avBackoffMs: [1, 1],
+      downloadArchive: async (_name, dest) => {
+        fs.mkdirSync(path.dirname(dest), { recursive: true })
+        fs.writeFileSync(dest, archiveBytes)
+      },
+      extractArchive: (_archive, targetDir) => {
+        fs.mkdirSync(targetDir, { recursive: true })
+        fs.writeFileSync(path.join(targetDir, 'firefly-omni.exe'), 'slot-exe')
+        fs.writeFileSync(path.join(targetDir, 'onnxruntime.dll'), buildTestPeBuffer({ major: 1, minor: 24, build: 999, tag: 'SLOT_ORT_KEEP' }))
+        fs.writeFileSync(path.join(targetDir, 'sherpa-onnx-c-api.dll'), buildTestPeBuffer({ major: 1, minor: 10, tag: 'SLOT_SHERPA_KEEP' }))
+        // 塞入一个旧版 14.29 CRT 验证整套原子单调升级
+        fs.writeFileSync(path.join(targetDir, 'msvcp140.dll'), buildTestPeBuffer({ major: 14, minor: 29 }))
+      },
+      renameFn: (src, dst) => {
+        renameAttempts++
+        if (renameAttempts === 1) {
+          throw Object.assign(new Error('AV busy'), { code: 'EPERM' })
+        }
+        fs.renameSync(src, dst)
+      }
+    })
+
+    const platformKey = `${process.platform}-${process.arch}` as any
+    const env: HotEngineEnvelope = {
+      schemaVersion: 1,
+      domain: HOT_ENGINE_DOMAIN,
+      engineId: 'firefly-omni',
+      seq: 1,
+      issuedAt: new Date().toISOString(),
+      signature: 'sig',
+      payload: {
+        engineId: 'firefly-omni',
+        version: '0.2.0',
+        minDesktopVersion: '4.0.0',
+        revokedVersions: [],
+        platforms: {
+          [platformKey]: { name: 'omni.zip', sha256: archiveSha, size: archiveBytes.length, uncompressedSize: 1024 }
+        }
+      }
+    }
+
+    const slot = await svc.defaultPrepareSlot('firefly-omni', env)
+    expect(slot.sha256).toBe(archiveSha)
+    expect(renameAttempts).toBeGreaterThanOrEqual(2)
+    for (const req of [...OMNI_NATIVE_RUNTIME_QUARTET, ...OMNI_VCRT_CORE_DLLS]) {
+      expect(fs.existsSync(path.join(slot.slotDir, req))).toBe(true)
+    }
+    // 归档自带有效 onnxruntime.dll 字节 100% 未被覆盖
+    expect(fs.readFileSync(path.join(slot.slotDir, 'onnxruntime.dll')).includes('SLOT_ORT_KEEP')).toBe(true)
+
+    // 2) CPU ORT major.minor 不一致 (1.25 vs 1.24) -> 抛 ERR_COMPANION_ABI_MISMATCH，不留 .s-* 残留
+    const mismatchSvc = new EngineHotUpdateService({
+      stateFilePath,
+      desktopVersion: '4.1.0',
+      bundledResourcesDir: bundledRoot,
+      platform: 'win32',
+      avBackoffMs: [1],
+      downloadArchive: async (_name, dest) => {
+        fs.mkdirSync(path.dirname(dest), { recursive: true })
+        fs.writeFileSync(dest, archiveBytes)
+      },
+      extractArchive: (_archive, targetDir) => {
+        fs.mkdirSync(targetDir, { recursive: true })
+        fs.writeFileSync(path.join(targetDir, 'firefly-omni.exe'), 'slot-exe')
+        fs.writeFileSync(path.join(targetDir, 'onnxruntime.dll'), buildTestPeBuffer({ major: 1, minor: 25 }))
+      }
+    })
+    await expect(mismatchSvc.defaultPrepareSlot('firefly-omni', env)).rejects.toThrow(
+      /ERR_COMPANION_ABI_MISMATCH/
+    )
+
+    // 3) Phase 2 payload.closure === 'self-contained'：仅 verify 不 heal，缺件直接 Fail-Closed
+    const selfContainedEnv: HotEngineEnvelope = {
+      ...env,
+      payload: { ...env.payload, version: '0.2.1', closure: 'self-contained' }
+    }
+    await expect(svc.defaultPrepareSlot('firefly-omni', selfContainedEnv)).rejects.toThrow(
+      /ERR_COMPANION_CLOSURE_FAILED/
+    )
+  })
+
+  it('AC-04 & AC-05 & AC-06: Engine 文件级补缺、复检门控/运行态对齐、基线 DEGRADED_BASELINE 终态、分级负缓存与 state.json 损坏降级', async () => {
+    const bundledRoot = path.join(tmpDir, 'bundled-eng')
+    fs.mkdirSync(path.join(bundledRoot, 'build', 'extraResources', 'bin'), { recursive: true })
+    fs.mkdirSync(path.join(bundledRoot, 'build', 'extraResources', 'model'), { recursive: true })
+    fs.writeFileSync(path.join(bundledRoot, 'build', 'extraResources', 'bin', 'tool.exe'), 'tool-bytes')
+    fs.writeFileSync(path.join(bundledRoot, 'build', 'extraResources', 'bin', '.gitkeep'), '')
+    fs.writeFileSync(path.join(bundledRoot, 'build', 'extraResources', 'model', 'model_zh.json'), '{"models":[{"id":"a"}]}')
+    fs.writeFileSync(path.join(bundledRoot, 'build', 'extraResources', 'model', 'model_en.json'), '{"models":[{"id":"b"}]}')
+
+    // 1) Engine 文件级补缺：保留已有有效 model_zh.json，补齐缺失的 model_en.json 与 bin/tool.exe
+    const engSlot = path.join(tmpDir, 'eng-slot')
+    fs.mkdirSync(path.join(engSlot, 'model'), { recursive: true })
+    fs.writeFileSync(path.join(engSlot, 'firefly-ai-engine.exe'), 'eng-exe')
+    fs.writeFileSync(path.join(engSlot, 'model', 'model_zh.json'), '{"models":[{"id":"custom-keep"}]}')
+    const engSvc = new EngineHotUpdateService({
+      stateFilePath,
+      desktopVersion: '4.1.0',
+      bundledResourcesDir: bundledRoot,
+      platform: 'win32'
+    })
+    const healRes = engSvc.ensureSlotCompanionsReady('firefly-ai-engine', engSlot)
+    expect(healRes.ok).toBe(true)
+    expect(fs.readFileSync(path.join(engSlot, 'model', 'model_zh.json'), 'utf8')).toContain('custom-keep')
+    expect(fs.existsSync(path.join(engSlot, 'model', 'model_en.json'))).toBe(true)
+    expect(fs.existsSync(path.join(engSlot, 'bin', 'tool.exe'))).toBe(true)
+
+    // 2) verifyBaselineCompanions + rollbackToBaseline 基线损坏 -> DEGRADED_BASELINE 且 hasBrokenEngine=true
+    const badBaseDir = path.join(tmpDir, 'bad-baseline')
+    fs.mkdirSync(badBaseDir, { recursive: true })
+    const badBaseExe = path.join(badBaseDir, 'firefly-omni.exe')
+    fs.writeFileSync(badBaseExe, 'base-exe')
+    expect(verifyBaselineCompanions('firefly-omni', badBaseExe, 'win32').ok).toBe(false)
+
+    const degradedSvc = new EngineHotUpdateService({
+      stateFilePath: path.join(tmpDir, 'hot-degraded', 'state.json'),
+      desktopVersion: '4.1.0',
+      platform: 'win32',
+      resolveBaselineExe: () => badBaseExe
+    })
+    let startCalls = 0
+    degradedSvc.registerRuntimeAdapter('firefly-omni', {
+      stop: async () => {},
+      start: async () => {
+        startCalls++
+        return false
+      },
+      probe: async () => false,
+      isRunning: () => true
+    })
+    const degRes = await degradedSvc.hotSwapEngine('firefly-omni', {
+      version: '0.3.0',
+      sha256: 'e'.repeat(64),
+      slotDir: path.join(tmpDir, 'missing-slot'),
+      installedAt: new Date().toISOString()
+    })
+    expect(degRes.terminalState).toBe('DEGRADED_BASELINE')
+    expect(degRes.errorCode).toBe('ERR_BASELINE_DEGRADED')
+    // 回滚阶段未再次调用 adapter.start()
+    expect(startCalls).toBe(1)
+    expect(degradedSvc.getShellUpgradeFlags().hasBrokenEngine).toBe(true)
+
+    // 3) 启动复检门控（完成前 override=null）+ 复检慢于基线 spawn 时的运行态对齐
+    const alignedStatePath = path.join(tmpDir, 'hot-reconcile', 'state.json')
+    fs.mkdirSync(path.dirname(alignedStatePath), { recursive: true })
+    fs.writeFileSync(
+      alignedStatePath,
+      JSON.stringify({
+        schemaVersion: 1,
+        desktopAppVersion: '4.1.0',
+        engines: {
+          'firefly-omni': {
+            activeSlot: null,
+            previousSlot: null,
+            pendingSlot: null,
+            lastSeq: 0,
+            lastPayloadHash: null,
+            consecutiveFailures: 0,
+            nextRetryAt: null,
+            needsShellUpgrade: false,
+            bootFailuresByKey: {},
+            dmlFallbackAttemptedKey: null,
+            rejectedVersions: [],
+            terminalState: 'Dormant'
+          },
+          'firefly-ai-engine': {
+            activeSlot: {
+              version: '1.1.0',
+              sha256: 'f'.repeat(64),
+              slotDir: engSlot,
+              installedAt: new Date().toISOString()
+            },
+            previousSlot: null,
+            pendingSlot: null,
+            lastSeq: 1,
+            lastPayloadHash: 'h',
+            consecutiveFailures: 0,
+            nextRetryAt: null,
+            needsShellUpgrade: false,
+            bootFailuresByKey: {},
+            dmlFallbackAttemptedKey: null,
+            rejectedVersions: [],
+            terminalState: 'idle'
+          }
+        }
+      })
+    )
+    const recSvc = new EngineHotUpdateService({
+      stateFilePath: alignedStatePath,
+      desktopVersion: '4.1.0',
+      bundledResourcesDir: bundledRoot,
+      platform: 'win32'
+    })
+    // 复检前恒返 null
+    expect(recSvc.getActiveExecutableOverride('firefly-ai-engine')).toBeNull()
+    let alignedSwapped = false
+    recSvc.registerRuntimeAdapter('firefly-ai-engine', {
+      stop: async () => {},
+      start: async () => {
+        alignedSwapped = true
+        return true
+      },
+      probe: async () => true,
+      isRunning: () => true,
+      getRunningExecutablePath: () => path.join(bundledRoot, 'firefly-ai-engine.exe')
+    })
+    await recSvc.reconcileActiveSlotsOnStartup()
+    expect(recSvc.getActiveExecutableOverride('firefly-ai-engine')).toBe(
+      path.join(engSlot, 'firefly-ai-engine.exe')
+    )
+    expect(alignedSwapped).toBe(true)
+
+    // 4) state.json 损坏降级无 active 不抛错 + ensureAppLocalVcrt 基线不足拒判
+    const corruptStatePath = path.join(tmpDir, 'hot-corrupt', 'state.json')
+    fs.mkdirSync(path.dirname(corruptStatePath), { recursive: true })
+    fs.writeFileSync(corruptStatePath, '{corrupted-json')
+    const corruptSvc = new EngineHotUpdateService({
+      stateFilePath: corruptStatePath,
+      desktopVersion: '4.1.0'
+    })
+    expect(corruptSvc.getEngineState('firefly-omni').activeSlot).toBeNull()
+    expect(ensureAppLocalVcrt(tmpDir, path.join(tmpDir, 'nonexistent')).ok).toBe(false)
   })
 })

@@ -8,6 +8,7 @@
  */
 import { ChildProcess, spawn } from 'node:child_process'
 import * as crypto from 'node:crypto'
+import * as os from 'node:os'
 import * as path from 'node:path'
 import * as fs from 'node:fs'
 import { app, BrowserWindow, dialog, shell } from 'electron'
@@ -53,6 +54,69 @@ import {
 } from './mount-verify-classify'
 import { isLocalDevRuntime } from '../../../main/worktree-env'
 import { OmniInstanceLock, OmniTokenManager, isOmniDeployLockPresent } from '../omni-security'
+
+/**
+ * 解析 Omni 运行期锁/令牌目录候选（严格按 dbPath/run -> userDataDir/run -> tmpDir，绝不回退 process.cwd()）
+ */
+export function resolveOmniRunDirCandidates(
+  dbPath?: string | null,
+  userDataDir?: string | null,
+  tmpDir: string = os.tmpdir()
+): string[] {
+  const out: string[] = []
+  const seen = new Set<string>()
+  const pushUnique = (dir: string | null | undefined) => {
+    const trimmed = typeof dir === 'string' ? dir.trim() : ''
+    if (!trimmed) return
+    const resolved = path.resolve(trimmed)
+    const key = process.platform === 'win32' ? resolved.toLowerCase() : resolved
+    if (!seen.has(key)) {
+      seen.add(key)
+      out.push(resolved)
+    }
+  }
+
+  if (dbPath && dbPath.trim()) {
+    pushUnique(path.join(path.dirname(dbPath.trim()), 'run'))
+  }
+  if (userDataDir && userDataDir.trim()) {
+    pushUnique(path.join(userDataDir.trim(), 'run'))
+  }
+  if (tmpDir && tmpDir.trim()) {
+    const seed = (userDataDir || dbPath || os.userInfo?.().username || 'default').trim()
+    const shortHash = crypto.createHash('sha256').update(seed).digest('hex').slice(0, 12)
+    pushUnique(path.join(tmpDir.trim(), `firefly-omni-run-${shortHash}`))
+  }
+  return out
+}
+
+/**
+ * 逐级探测并创建首个可写目录（mkdirSync + 原子写删探针）
+ */
+export function ensureWritableDir(candidates: string[]): string | null {
+  for (const dir of candidates) {
+    try {
+      fs.mkdirSync(dir, { recursive: true })
+      const probeFile = path.join(
+        dir,
+        `.writable-probe-${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`
+      )
+      const fd = fs.openSync(probeFile, 'wx')
+      try {
+        fs.writeSync(fd, '1')
+      } finally {
+        fs.closeSync(fd)
+      }
+      try {
+        fs.unlinkSync(probeFile)
+      } catch {}
+      return dir
+    } catch {
+      // 只读目录 / EPERM / EACCES -> 继续尝试下一级候选
+    }
+  }
+  return null
+}
 import { OmniPerceptionHttpError, type VisualVocabStatusTelemetry } from './types'
 import type { AssetsReloadResult } from '../visual-vocab-txn'
 import type {
@@ -168,6 +232,18 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
   host.lastAppliedInstanceId = null
   host.managedLifecycleActive = true
   host.isStarting = true
+
+  let capturedLock: OmniInstanceLock | null = null
+  let spawned = false
+  const releaseCapturedLock = () => {
+    if (!capturedLock) return
+    const lockToRelease = capturedLock
+    capturedLock = null
+    lockToRelease.release()
+    if (host.instanceLock === lockToRelease) {
+      host.instanceLock = null
+    }
+  }
 
   try {
     // 缺失冷却检查：避免每个文件都触发一次 resolveOmniExecutable 的遍历
@@ -551,13 +627,34 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
       .filter(Boolean)
       .join(path.delimiter)
 
-    // 绑定操作系统单实例文件咨询锁与安全令牌 (Spec §8)
-    const runDir = dbPath
-      ? path.join(path.dirname(dbPath), 'run')
-      : path.join(process.cwd(), '.run')
-    host.instanceLock = new OmniInstanceLock(runDir)
-    if (!host.instanceLock.acquire()) {
-      logger.warn(LogCategory.SYSTEM, '[OmniService] 操作系统单实例文件锁检测到同用户实例已运行')
+    // 绑定操作系统单实例文件咨询锁与安全令牌 (Spec §8 / v1.4 §3.5-3.6)
+    let userDataDirForRun = ''
+    try {
+      userDataDirForRun = app?.getPath?.('userData') || ''
+    } catch {}
+    let runDir: string | null = (host as any).cachedOmniRunDir || null
+    if (!runDir) {
+      const candidates = resolveOmniRunDirCandidates(dbPath, userDataDirForRun, os.tmpdir())
+      runDir = ensureWritableDir(candidates)
+      if (runDir) {
+        ;(host as any).cachedOmniRunDir = runDir
+      } else {
+        runDir = candidates[candidates.length - 1] || path.join(os.tmpdir(), 'firefly-omni-run')
+      }
+    }
+
+    const candidateLock = new OmniInstanceLock(runDir)
+    const hasLiveManagedChild = Boolean(
+      host.process && !host.process.killed && host.process.exitCode === null
+    )
+    if (candidateLock.acquire(hasLiveManagedChild)) {
+      capturedLock = candidateLock
+      host.instanceLock = candidateLock
+    } else {
+      logger.warn(
+        LogCategory.SYSTEM,
+        '[OmniService] 操作系统单实例文件锁检测到同用户实例已运行（不自动删锁，请退出残留进程或手动清理锁文件）'
+      )
     }
     host.tokenManager = new OmniTokenManager(runDir)
     const tokenPayload = host.tokenManager.createToken(port, `omni-boot-${Date.now()}`)
@@ -943,12 +1040,35 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
       return false
     }
 
+    // 生产只读基线自检门禁（Spec v1.4 §3.2 #3）：基线缺 VC++ / 关键伴生时在 spawn 前 Fail-Closed 置 DEGRADED_BASELINE，不震荡
+    if (!isLocalDevRuntime() && !isTestEnvironment()) {
+      try {
+        const { engineHotUpdateService, verifyBaselineCompanions } = await import(
+          '../engine-hot-update-service'
+        )
+        const hotOverride = engineHotUpdateService.getActiveExecutableOverride('firefly-omni')
+        const isUsingBaseline =
+          !hotOverride || path.resolve(hotOverride).toLowerCase() !== path.resolve(exePath).toLowerCase()
+        if (isUsingBaseline) {
+          const check = verifyBaselineCompanions('firefly-omni', exePath)
+          if (!check.ok) {
+            const detail = check.errors.join('; ')
+            engineHotUpdateService.markBaselineDegraded('firefly-omni', detail)
+            host.lastMountValidationError = `随包引擎运行环境损坏，请修复或重新安装应用 (${detail})`
+            return false
+          }
+        }
+      } catch {}
+    }
+
     const child = spawn(exePath, spawnArgs, {
       cwd: binDir,
       env,
       stdio: ['pipe', 'pipe', 'pipe'],
       windowsHide: true
     })
+    spawned = true
+    host.lastSpawnedExePath = exePath
     const launchCtx = host.createLaunchContext(launchGeneration, child, spawnedWithDml)
     host.currentLaunchCtx = launchCtx
 
@@ -1060,6 +1180,7 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
     })
 
     child.on('error', err => {
+      releaseCapturedLock()
       try {
         const { handleExecutableSecurityBlock } = require('../antivirus-guard')
         if (handleExecutableSecurityBlock(exePath, err)) {
@@ -1126,11 +1247,13 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
         host.currentMountManifestPath = null
       }
 
-      // 单调代际归属守卫：过期代延迟 close 仅落归因日志，绝不污染新实例、绝不发回调
+      // 单调代际归属守卫：过期代延迟 close 仅落归因日志，绝不污染新实例、绝不发回调、绝不释放新锁
       const isCurrentGen = launchCtx.generation === host.currentGeneration && host.process === child
       if (!isCurrentGen) {
         return
       }
+
+      releaseCapturedLock()
 
       host.process = null
       host.expectedIdentity = null
@@ -1299,6 +1422,9 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
     logger.error(LogCategory.SYSTEM, '[OmniService] 启动服务发生异常:', err)
     return false
   } finally {
+    if (!spawned) {
+      releaseCapturedLock()
+    }
     host.isStarting = false
   }
 }
