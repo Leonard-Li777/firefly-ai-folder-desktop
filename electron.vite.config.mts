@@ -810,6 +810,9 @@ export default defineConfig(({ command, mode }) => {
           '@firefly/i18n-content': resolvePackageSrc('i18n-content'),
           '@pro': proAliasDir,
           '@pro/*': path.resolve(proAliasDir, '*'),
+          ...(fs.existsSync(path.resolve(__dirname, 'node_modules/yauzl/index.js'))
+            ? { yauzl: fs.realpathSync(path.resolve(__dirname, 'node_modules/yauzl/index.js')) }
+            : {}),
           react: resolveNodeModule('react'),
           'react-dom': resolveNodeModule('react-dom')
         }
@@ -978,6 +981,9 @@ export default defineConfig(({ command, mode }) => {
           '@firefly/i18n-content': resolvePackageSrc('i18n-content'),
           '@pro': proAliasDir,
           '@pro/*': path.resolve(proAliasDir, '*'),
+          ...(fs.existsSync(path.resolve(__dirname, 'node_modules/yauzl/index.js'))
+            ? { yauzl: fs.realpathSync(path.resolve(__dirname, 'node_modules/yauzl/index.js')) }
+            : {}),
           react: resolveNodeModule('react'),
           'react-dom': resolveNodeModule('react-dom')
         }
