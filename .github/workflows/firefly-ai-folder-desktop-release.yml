@@ -401,16 +401,16 @@ jobs:
       - name: Fetch workspace-built resources (semantic.pack & tags_text_embeddings.bin)
         shell: bash
         env:
-          GH_TOKEN: ${{ secrets.PRO_SUBMODULE_TOKEN || secrets.GH_PAT }}
+          GH_TOKEN: ${{ secrets.PRO_RESOURCES_READ || secrets.PRO_SUBMODULE_TOKEN || secrets.GH_PAT }}
         run: |
           mkdir -p build/extraResources/semantic build/extraResources/models
-          gh release download ci-resources \
-            --repo "Leonard-Li777/firefly-ai-folder" \
+          gh release download proprietary \
+            --repo "Leonard-Li777/firefly-resources-private" \
             --pattern "semantic.pack" \
             --dir build/extraResources/semantic \
             --clobber
-          gh release download ci-resources \
-            --repo "Leonard-Li777/firefly-ai-folder" \
+          gh release download proprietary \
+            --repo "Leonard-Li777/firefly-resources-private" \
             --pattern "tags_text_embeddings.bin" \
             --dir build/extraResources/models \
             --clobber
@@ -424,7 +424,8 @@ jobs:
           ls -la build/extraResources/bin || true
         env:
           BUILD_ARCH: ${{ matrix.arch }}
-          GH_TOKEN: ${{ secrets.UNISOURCE_RELEASE_TOKEN || secrets.PRO_SUBMODULE_TOKEN || secrets.PRIVATE_MONOREPO_PAT || secrets.PAT || secrets.GH_PAT || secrets.GITHUB_TOKEN }}
+          PRO_RESOURCES_READ: ${{ secrets.PRO_RESOURCES_READ }}
+          GH_TOKEN: ${{ secrets.PRO_RESOURCES_READ || secrets.UNISOURCE_RELEASE_TOKEN || secrets.PRO_SUBMODULE_TOKEN || secrets.PRIVATE_MONOREPO_PAT || secrets.PAT || secrets.GH_PAT || secrets.GITHUB_TOKEN }}
 
       - name: Verify extraResources (不多不少门禁)
         shell: bash
@@ -747,16 +748,16 @@ jobs:
       - name: Fetch workspace-built resources (semantic.pack & tags_text_embeddings.bin)
         shell: bash
         env:
-          GH_TOKEN: ${{ secrets.PRO_SUBMODULE_TOKEN || secrets.GH_PAT }}
+          GH_TOKEN: ${{ secrets.PRO_RESOURCES_READ || secrets.PRO_SUBMODULE_TOKEN || secrets.GH_PAT }}
         run: |
           mkdir -p build/extraResources/semantic build/extraResources/models
-          gh release download ci-resources \
-            --repo "Leonard-Li777/firefly-ai-folder" \
+          gh release download proprietary \
+            --repo "Leonard-Li777/firefly-resources-private" \
             --pattern "semantic.pack" \
             --dir build/extraResources/semantic \
             --clobber
-          gh release download ci-resources \
-            --repo "Leonard-Li777/firefly-ai-folder" \
+          gh release download proprietary \
+            --repo "Leonard-Li777/firefly-resources-private" \
             --pattern "tags_text_embeddings.bin" \
             --dir build/extraResources/models \
             --clobber
@@ -769,7 +770,8 @@ jobs:
           echo "🔍 [CI 诊断 - Windows] 执行 setup-resources 后的 build/extraResources/bin:"
           ls -la build/extraResources/bin || true
         env:
-          GH_TOKEN: ${{ secrets.UNISOURCE_RELEASE_TOKEN || secrets.PRO_SUBMODULE_TOKEN || secrets.PRIVATE_MONOREPO_PAT || secrets.PAT || secrets.GH_PAT || secrets.GITHUB_TOKEN }}
+          PRO_RESOURCES_READ: ${{ secrets.PRO_RESOURCES_READ }}
+          GH_TOKEN: ${{ secrets.PRO_RESOURCES_READ || secrets.UNISOURCE_RELEASE_TOKEN || secrets.PRO_SUBMODULE_TOKEN || secrets.PRIVATE_MONOREPO_PAT || secrets.PAT || secrets.GH_PAT || secrets.GITHUB_TOKEN }}
 
       - name: Verify extraResources (不多不少门禁)
         shell: bash
@@ -1176,16 +1178,16 @@ jobs:
       - name: Fetch workspace-built resources (semantic.pack & tags_text_embeddings.bin)
         shell: bash
         env:
-          GH_TOKEN: ${{ secrets.PRO_SUBMODULE_TOKEN || secrets.GH_PAT }}
+          GH_TOKEN: ${{ secrets.PRO_RESOURCES_READ || secrets.PRO_SUBMODULE_TOKEN || secrets.GH_PAT }}
         run: |
           mkdir -p build/extraResources/semantic build/extraResources/models
-          gh release download ci-resources \
-            --repo "Leonard-Li777/firefly-ai-folder" \
+          gh release download proprietary \
+            --repo "Leonard-Li777/firefly-resources-private" \
             --pattern "semantic.pack" \
             --dir build/extraResources/semantic \
             --clobber
-          gh release download ci-resources \
-            --repo "Leonard-Li777/firefly-ai-folder" \
+          gh release download proprietary \
+            --repo "Leonard-Li777/firefly-resources-private" \
             --pattern "tags_text_embeddings.bin" \
             --dir build/extraResources/models \
             --clobber
@@ -1198,7 +1200,8 @@ jobs:
           echo "🔍 [CI 诊断 - Linux] 执行 setup-resources 后的 build/extraResources/bin:"
           ls -la build/extraResources/bin || true
         env:
-          GH_TOKEN: ${{ secrets.UNISOURCE_RELEASE_TOKEN || secrets.PRO_SUBMODULE_TOKEN || secrets.PRIVATE_MONOREPO_PAT || secrets.PAT || secrets.GH_PAT || secrets.GITHUB_TOKEN }}
+          PRO_RESOURCES_READ: ${{ secrets.PRO_RESOURCES_READ }}
+          GH_TOKEN: ${{ secrets.PRO_RESOURCES_READ || secrets.UNISOURCE_RELEASE_TOKEN || secrets.PRO_SUBMODULE_TOKEN || secrets.PRIVATE_MONOREPO_PAT || secrets.PAT || secrets.GH_PAT || secrets.GITHUB_TOKEN }}
 
       - name: Verify extraResources (不多不少门禁)
         shell: bash
