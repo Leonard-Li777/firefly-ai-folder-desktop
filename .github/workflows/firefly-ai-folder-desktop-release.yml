@@ -87,6 +87,12 @@ jobs:
       build_macos: ${{ steps.decide.outputs.build_macos }}
       build_linux: ${{ steps.decide.outputs.build_linux }}
       force_rebuild: ${{ steps.decide.outputs.force_rebuild }}
+      shell_build_sha: ${{ steps.decide.outputs.shell_build_sha }}
+      public_resources_sha: ${{ steps.decide.outputs.public_resources_sha }}
+      private_resources_commit_sha: ${{ steps.decide.outputs.private_resources_commit_sha }}
+      private_content_sha_by_platform_json: ${{ steps.decide.outputs.private_content_sha_by_platform_json }}
+      release_snapshot_id: ${{ steps.decide.outputs.release_snapshot_id }}
+      bundled_engines_json: ${{ steps.decide.outputs.bundled_engines_json }}
     steps:
       - name: 校验专用凭据非空（严禁回退链）
         shell: bash
@@ -140,6 +146,15 @@ jobs:
         with:
           node-version: '24.15.0'
 
+      - name: Checkout Private Resources Registry (for V2 privateContentShaByPlatform)
+        uses: actions/checkout@v4
+        with:
+          repository: Leonard-Li777/firefly-resources-private
+          token: ${{ secrets.PRO_RESOURCES_READ }}
+          ref: release
+          path: ../firefly-resources-private
+          persist-credentials: false
+
       - name: Fail-Closed 冻结态联合探测与 Lockfile 离线校验
         id: decide
         shell: bash
@@ -151,8 +166,10 @@ jobs:
           INPUT_PLATFORM_WINDOWS: ${{ github.event.inputs.platform_windows }}
           INPUT_PLATFORM_MACOS: ${{ github.event.inputs.platform_macos }}
           INPUT_PLATFORM_LINUX: ${{ github.event.inputs.platform_linux }}
+          FIREFLY_PRIVATE_RESOURCES_DIR: ${{ github.workspace }}/../firefly-resources-private
         run: |
           node pro/scripts/ci/plan-freeze-check.js
+          node pro/scripts/ci/write-build-identity.js --write-github-outputs
 
   # ==============================================================================
   # Stage A.5: 独立安全门禁 (security-gate) — 按 target_sha + pro_sha 消除 TOCTOU
@@ -426,12 +443,19 @@ jobs:
         shell: bash
         run: |
           pnpm run setup-resources
+          test -f build/extraResources/configs/build-identity.json
           echo "🔍 [CI 诊断 - macOS] 执行 setup-resources 后的 build/extraResources/bin:"
           ls -la build/extraResources/bin || true
         env:
           BUILD_ARCH: ${{ matrix.arch }}
           PRO_RESOURCES_READ: ${{ secrets.PRO_RESOURCES_READ }}
           GH_TOKEN: ${{ secrets.PRO_RESOURCES_READ || secrets.UNISOURCE_RELEASE_TOKEN || secrets.PRO_SUBMODULE_TOKEN || secrets.PRIVATE_MONOREPO_PAT || secrets.PAT || secrets.GH_PAT || secrets.GITHUB_TOKEN }}
+          SHELL_BUILD_SHA: ${{ needs.plan.outputs.shell_build_sha }}
+          PUBLIC_RESOURCES_SHA: ${{ needs.plan.outputs.public_resources_sha }}
+          PRIVATE_RESOURCES_COMMIT_SHA: ${{ needs.plan.outputs.private_resources_commit_sha }}
+          PRIVATE_CONTENT_SHA_BY_PLATFORM_JSON: ${{ needs.plan.outputs.private_content_sha_by_platform_json }}
+          RELEASE_SNAPSHOT_ID: ${{ needs.plan.outputs.release_snapshot_id }}
+          BUNDLED_ENGINES_JSON: ${{ needs.plan.outputs.bundled_engines_json }}
 
       - name: Verify extraResources (不多不少门禁)
         shell: bash
@@ -779,11 +803,18 @@ jobs:
         shell: bash
         run: |
           pnpm run setup-resources
+          test -f build/extraResources/configs/build-identity.json
           echo "🔍 [CI 诊断 - Windows] 执行 setup-resources 后的 build/extraResources/bin:"
           ls -la build/extraResources/bin || true
         env:
           PRO_RESOURCES_READ: ${{ secrets.PRO_RESOURCES_READ }}
           GH_TOKEN: ${{ secrets.PRO_RESOURCES_READ || secrets.UNISOURCE_RELEASE_TOKEN || secrets.PRO_SUBMODULE_TOKEN || secrets.PRIVATE_MONOREPO_PAT || secrets.PAT || secrets.GH_PAT || secrets.GITHUB_TOKEN }}
+          SHELL_BUILD_SHA: ${{ needs.plan.outputs.shell_build_sha }}
+          PUBLIC_RESOURCES_SHA: ${{ needs.plan.outputs.public_resources_sha }}
+          PRIVATE_RESOURCES_COMMIT_SHA: ${{ needs.plan.outputs.private_resources_commit_sha }}
+          PRIVATE_CONTENT_SHA_BY_PLATFORM_JSON: ${{ needs.plan.outputs.private_content_sha_by_platform_json }}
+          RELEASE_SNAPSHOT_ID: ${{ needs.plan.outputs.release_snapshot_id }}
+          BUNDLED_ENGINES_JSON: ${{ needs.plan.outputs.bundled_engines_json }}
 
       - name: Verify extraResources (不多不少门禁)
         shell: bash
@@ -1215,11 +1246,18 @@ jobs:
         shell: bash
         run: |
           pnpm run setup-resources
+          test -f build/extraResources/configs/build-identity.json
           echo "🔍 [CI 诊断 - Linux] 执行 setup-resources 后的 build/extraResources/bin:"
           ls -la build/extraResources/bin || true
         env:
           PRO_RESOURCES_READ: ${{ secrets.PRO_RESOURCES_READ }}
           GH_TOKEN: ${{ secrets.PRO_RESOURCES_READ || secrets.UNISOURCE_RELEASE_TOKEN || secrets.PRO_SUBMODULE_TOKEN || secrets.PRIVATE_MONOREPO_PAT || secrets.PAT || secrets.GH_PAT || secrets.GITHUB_TOKEN }}
+          SHELL_BUILD_SHA: ${{ needs.plan.outputs.shell_build_sha }}
+          PUBLIC_RESOURCES_SHA: ${{ needs.plan.outputs.public_resources_sha }}
+          PRIVATE_RESOURCES_COMMIT_SHA: ${{ needs.plan.outputs.private_resources_commit_sha }}
+          PRIVATE_CONTENT_SHA_BY_PLATFORM_JSON: ${{ needs.plan.outputs.private_content_sha_by_platform_json }}
+          RELEASE_SNAPSHOT_ID: ${{ needs.plan.outputs.release_snapshot_id }}
+          BUNDLED_ENGINES_JSON: ${{ needs.plan.outputs.bundled_engines_json }}
 
       - name: Verify extraResources (不多不少门禁)
         shell: bash
@@ -1454,5 +1492,11 @@ jobs:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+          SHELL_BUILD_SHA: ${{ needs.plan.outputs.shell_build_sha }}
+          PUBLIC_RESOURCES_SHA: ${{ needs.plan.outputs.public_resources_sha }}
+          PRIVATE_RESOURCES_COMMIT_SHA: ${{ needs.plan.outputs.private_resources_commit_sha }}
+          PRIVATE_CONTENT_SHA_BY_PLATFORM_JSON: ${{ needs.plan.outputs.private_content_sha_by_platform_json }}
+          RELEASE_SNAPSHOT_ID: ${{ needs.plan.outputs.release_snapshot_id }}
+          BUNDLED_ENGINES_JSON: ${{ needs.plan.outputs.bundled_engines_json }}
         run: |
           node pro/scripts/ci/finalize-release.js
