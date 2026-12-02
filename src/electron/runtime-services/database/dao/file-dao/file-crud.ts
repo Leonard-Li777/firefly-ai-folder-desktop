@@ -632,56 +632,8 @@ export class FileCrudMixin extends FileDaoSharedBase {
           } catch {}
         }
         if (finalMetadata && typeof finalMetadata === 'object') {
-          // 如果包含由 Omni 服务返回的命名空间嵌套容器，将其内部字段展开提升至顶层
-          const flattened: Record<string, any> = {
-            ...(finalMetadata.exiftool && typeof finalMetadata.exiftool === 'object'
-              ? finalMetadata.exiftool
-              : {}),
-            ...(finalMetadata.document && typeof finalMetadata.document === 'object'
-              ? finalMetadata.document
-              : {}),
-            ...(finalMetadata.image && typeof finalMetadata.image === 'object'
-              ? finalMetadata.image
-              : {}),
-            ...(finalMetadata.image?.exif && typeof finalMetadata.image.exif === 'object'
-              ? finalMetadata.image.exif
-              : {}),
-            ...(finalMetadata.audio && typeof finalMetadata.audio === 'object'
-              ? finalMetadata.audio
-              : {}),
-            ...(finalMetadata.video && typeof finalMetadata.video === 'object'
-              ? finalMetadata.video
-              : {}),
-            ...(finalMetadata.font && typeof finalMetadata.font === 'object'
-              ? finalMetadata.font
-              : {}),
-            ...(finalMetadata.archive && typeof finalMetadata.archive === 'object'
-              ? finalMetadata.archive
-              : {}),
-            ...(finalMetadata.database && typeof finalMetadata.database === 'object'
-              ? finalMetadata.database
-              : {}),
-            ...(finalMetadata.model && typeof finalMetadata.model === 'object'
-              ? finalMetadata.model
-              : {}),
-            ...finalMetadata
-          }
-          finalMetadata = flattened
-          delete finalMetadata.basic
-          delete finalMetadata.text
-          delete finalMetadata.category
-          delete finalMetadata.magika
-          delete finalMetadata.errors
-          delete finalMetadata.exiftool
-          delete finalMetadata.document
-          delete finalMetadata.image
-          delete finalMetadata.audio
-          delete finalMetadata.video
-          delete finalMetadata.font
-          delete finalMetadata.archive
-          delete finalMetadata.database
-          delete finalMetadata.model
-          // 纯净化守卫：file_contents.exif 严禁写入任何 AI / Omni 分析产物与向量，仅保留 exiftool / 文件原生元数据
+          // 纯净化守卫：统一由 sanitizePureFileExif 展平原生容器、移除非 exiftool 包装键，
+          // 并彻底剥离所有 AI / Omni 分析产物与向量，确保 file_contents.exif 仅保留文件原生元数据
           finalMetadata = sanitizePureFileExif(finalMetadata) || {}
         }
       }

@@ -19,14 +19,18 @@ export const ANALYSIS_RESULT_EXIF_KEYS: ReadonlySet<string> = new Set([
   'visualTags',
   'fused_tags',
   'fusedTags',
+  'fused_tags_authoritative',
   'text_tags',
   'textTags',
   'fact_tags',
   'factTags',
   'morphology_tags',
   'clip_tags',
+  'clip_high_confidence_tags',
   'ocr_forced_tag_names',
   'visual_tag_provenance',
+  'visual_tags_provenance',
+  'audio_events',
   // NSFW / 内容分级 / 敏感审查产物
   'content_rating',
   'contentRating',
@@ -48,9 +52,11 @@ export const ANALYSIS_RESULT_EXIF_KEYS: ReadonlySet<string> = new Set([
   'has_mosaic',
   'mosaic_level',
   'mosaic_status',
+  'mosaic_detail',
   'has_watermark',
   'watermark_level',
   'watermark_status',
+  'watermark_detail',
   'has_text',
   'aesthetic_score',
   'quality_score',
@@ -64,9 +70,22 @@ export const ANALYSIS_RESULT_EXIF_KEYS: ReadonlySet<string> = new Set([
   'smartName',
   'content_description',
   'one_sentence_desc',
+  'description',
+  'structured_summary',
+  'keywords',
+  'name_slots',
   'file_source',
+  'origin_source',
   'workflow_state',
   'binary_info',
+  'text_stats',
+  'ocr_pages_processed',
+  'ocr_recognized_count',
+  'ocr_skipped',
+  'ocr_skipped_reason',
+  'asr',
+  'detected_language',
+  'extractor',
   'video_analysis_duration_sec',
   'video_truncated',
   'has_audio_stream',
@@ -87,24 +106,34 @@ export const PERCEPTION_META_KEYS: readonly string[] = [
   'has_mosaic',
   'mosaic_level',
   'mosaic_status',
+  'mosaic_detail',
   'has_watermark',
   'watermark_level',
   'watermark_status',
+  'watermark_detail',
   'has_text',
   'aesthetic_score',
   'photo_type',
   'face_perception',
   'winning_hypothesis',
   'smart_name',
+  'structured_summary',
+  'keywords',
+  'name_slots',
   'binary_info',
   'author',
   'file_source',
+  'origin_source',
   'workflow_state',
   'visual_tags',
   'fused_tags',
+  'fused_tags_authoritative',
+  'clip_high_confidence_tags',
   'text_tags',
   'fact_tags',
+  'audio_events',
   'visual_tag_provenance',
+  'visual_tags_provenance',
   'video_analysis_duration_sec',
   'video_truncated',
   'has_audio_stream',
@@ -113,8 +142,34 @@ export const PERCEPTION_META_KEYS: readonly string[] = [
   'audio_truncated'
 ]
 
+/** 需要展开到顶层后再删除的原生文件元数据嵌套容器键 */
+const NATIVE_NESTED_EXIF_CONTAINERS: readonly string[] = [
+  'exiftool',
+  'document',
+  'image',
+  'audio',
+  'video',
+  'font',
+  'archive',
+  'database',
+  'model'
+]
+
+/** 不应作为容器对象残留在 file_contents.exif 顶层的包装/探测键 */
+const WRAPPER_CONTAINER_KEYS: ReadonlySet<string> = new Set([
+  'basic',
+  'text',
+  'category',
+  'magika',
+  'errors',
+  ...NATIVE_NESTED_EXIF_CONTAINERS
+])
+
 /**
- * 清洗并仅保留文件原生 / exiftool 元数据，彻底剔除所有 AI / Omni 分析产物字段。
+ * 清洗并仅保留文件原生 / exiftool 元数据：
+ * 1. 展开 `exiftool` / `video` / `audio` / `image` / `document` 等原生嵌套容器到顶层；
+ * 2. 移除嵌套容器包装键与 `magika` / `basic` / `errors` 等非 exiftool 包装键；
+ * 3. 彻底剔除所有 AI / Omni 分析产物字段。
  */
 export function sanitizePureFileExif(
   metadata: Record<string, any> | null | undefined
@@ -122,8 +177,26 @@ export function sanitizePureFileExif(
   if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) {
     return null
   }
+  const flattened: Record<string, any> = {}
+  for (const containerKey of NATIVE_NESTED_EXIF_CONTAINERS) {
+    const nested = metadata[containerKey]
+    if (nested && typeof nested === 'object' && !Array.isArray(nested)) {
+      Object.assign(flattened, nested)
+      if (
+        containerKey === 'image' &&
+        nested.exif &&
+        typeof nested.exif === 'object' &&
+        !Array.isArray(nested.exif)
+      ) {
+        Object.assign(flattened, nested.exif)
+      }
+    }
+  }
+  Object.assign(flattened, metadata)
+
   const clean: Record<string, any> = {}
-  for (const [key, value] of Object.entries(metadata)) {
+  for (const [key, value] of Object.entries(flattened)) {
+    if (WRAPPER_CONTAINER_KEYS.has(key)) continue
     if (ANALYSIS_RESULT_EXIF_KEYS.has(key)) continue
     clean[key] = value
   }
@@ -193,7 +266,10 @@ export function mergePerceptionIntoContentMeta(
 ): string {
   const meta = parseContentMetaObject(rawMeta)
   const prev =
-    !replace && meta.perception && typeof meta.perception === 'object' && !Array.isArray(meta.perception)
+    !replace &&
+    meta.perception &&
+    typeof meta.perception === 'object' &&
+    !Array.isArray(meta.perception)
       ? meta.perception
       : {}
   meta.perception = {

@@ -449,7 +449,14 @@ export class FileProcessor {
           'SELECT exif, meta, content, ocr, lrc, asr FROM file_contents WHERE file_fingerprint = ?'
         )
         .get(fingerprint) as
-        | { exif?: string; meta?: string; content?: string; ocr?: string; lrc?: string; asr?: string }
+        | {
+            exif?: string
+            meta?: string
+            content?: string
+            ocr?: string
+            lrc?: string
+            asr?: string
+          }
         | undefined
 
       if (contentRow) {
@@ -2715,9 +2722,13 @@ export class FileProcessor {
           'visualTags',
           'fused_tags',
           'fusedTags',
+          'fused_tags_authoritative',
           'visual_tag_provenance',
+          'visual_tags_provenance',
           'morphology_tags',
           'clip_tags',
+          'clip_high_confidence_tags',
+          'audio_events',
           'text_tags',
           'fact_tags',
           'ocr_forced_tag_names'
