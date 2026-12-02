@@ -244,10 +244,11 @@ jobs:
           fi
           echo "Downloading $URL -> $FILE_NAME"
           curl -L -o "$FILE_NAME" "$URL"
+          echo "MAC_DMG_FILE=$FILE_NAME" >> "$GITHUB_ENV"
 
       - name: Mount DMG & Extract Application
         run: |
-          FILE_NAME="${{ needs.resolve-release.outputs.mac_dmg_name }}"
+          FILE_NAME="${MAC_DMG_FILE:-${{ needs.resolve-release.outputs.mac_dmg_name }}}"
           MOUNT_DIR="/Volumes/FireflyInstaller"
           echo "Mounting $FILE_NAME..."
           hdiutil attach "$FILE_NAME" -mountpoint "$MOUNT_DIR" -nobrowse
@@ -392,24 +393,19 @@ jobs:
               fi
 
               echo '=== [1/4] Updating Package Repositories ==='
-              apt-get -o Acquire::Retries=5 update -y || (sleep 5 && apt-get -o Acquire::Retries=5 update -y)
+              apt-get -o Acquire::http::No-Cache=true -o Acquire::BrokenProxy=true -o Acquire::Retries=5 update -y || (rm -rf /var/lib/apt/lists/* && sleep 5 && apt-get -o Acquire::http::No-Cache=true -o Acquire::BrokenProxy=true -o Acquire::Retries=5 update -y)
               
               echo '=== [2/4] Installing Xvfb and GUI Runtime Dependencies ==='
+              apt-get install -y --no-install-recommends xvfb xauth ca-certificates dpkg procps dbus
               apt-get install -y --no-install-recommends \
-                xvfb \
-                ca-certificates \
-                dpkg \
                 libgtk-3-0 \
                 libnss3 \
-                libasound2 \
                 libgbm1 \
                 libsecret-1-0 \
                 libnotify4 \
                 libxss1 \
-                libxtst6 \
-                xauth \
-                procps \
-                dbus || true
+                libxtst6 || true
+              apt-get install -y --no-install-recommends libasound2t64 || apt-get install -y --no-install-recommends libasound2 || true
 
               echo '=== [3/4] Validating Package Architecture & Installing ==='
               PKG_ARCH=\$(dpkg-deb -f /tmp/app.deb Architecture 2>/dev/null || echo 'unknown')
