@@ -492,7 +492,7 @@ jobs:
               export PLAYWRIGHT_TEST_TYPE=e2e
               export IS_INTEGRATION_TEST=false
               TEST_EXIT=0
-              xvfb-run -a npx --prefix pro/tests/e2e/release-pkg playwright test --config=pro/tests/e2e/release-pkg/config/playwright.release.config.ts || TEST_EXIT=$?
+              xvfb-run -a -s "-screen 0 1920x1080x24" npx --prefix pro/tests/e2e/release-pkg playwright test --config=pro/tests/e2e/release-pkg/config/playwright.release.config.ts || TEST_EXIT=$?
               
               # 在容器内部直接将 logs/app.log 复制到 html 目录并开放读写权限
               mkdir -p pro/tests/e2e/release-pkg/reports/html
@@ -633,7 +633,7 @@ jobs:
               export PLAYWRIGHT_TEST_TYPE=e2e
               export IS_INTEGRATION_TEST=false
               TEST_EXIT=0
-              xvfb-run -a npx --prefix pro/tests/e2e/release-pkg playwright test --config=pro/tests/e2e/release-pkg/config/playwright.release.config.ts || TEST_EXIT=$?
+              xvfb-run -a -s "-screen 0 1920x1080x24" npx --prefix pro/tests/e2e/release-pkg playwright test --config=pro/tests/e2e/release-pkg/config/playwright.release.config.ts || TEST_EXIT=$?
               
               # 在容器内部直接将 logs/app.log 复制到 html 目录并开放读写权限
               mkdir -p pro/tests/e2e/release-pkg/reports/html
