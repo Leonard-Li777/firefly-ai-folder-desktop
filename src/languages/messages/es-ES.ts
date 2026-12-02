@@ -11136,7 +11136,6 @@ export default {
   '32165': '¡La recompensa por invitación de amigo se canjeó con éxito!',
   '32166': 'El canje de recompensas por invitación no entra en vigor',
   '32167': 'El cambio de enlace fue exitoso, pero {msg}',
-  '32168': 'No se pudo obtener la lista de dispositivos vinculados',
   '32169': 'Anomalía en la conexión de red, inténtelo de nuevo',
   '32170': 'Hora desconocida',
   '32171': 'Primero seleccione una computadora vieja que necesita ser reemplazada',
@@ -11149,8 +11148,6 @@ export default {
     'Se ha agotado el número de reposiciones de autoservicio de este mes. Sólo se pueden reemplazar las computadoras viejas que hayan estado inactivas durante más de 90 días o comunicarse con el servicio de atención al cliente.',
   '32176':
     'El sistema está ocupado y se están cambiando otros dispositivos al mismo tiempo. Inténtelo de nuevo más tarde.',
-  '32177':
-    'El inicio de sesión del código de escaneo actual ha caducado, escanee el código nuevamente para vincularlo',
   '32178': 'No se pudo cambiar el enlace. Inténtelo de nuevo.',
   '32181': 'Leyendo la lista de dispositivos enlazados...',
   '32182': 'Recargar',
@@ -11420,6 +11417,78 @@ export default {
   '33211': 'El motor de búsqueda principal está listo para su uso.',
   '33212':
     'Haga clic en "Iniciar un viaje de administración inteligente de archivos" en la esquina inferior derecha para experimentar la búsqueda y organización inteligente de archivos locales de inmediato.',
+  '33320': 'Para el uso por primera vez, instale primero el modelo y los componentes en ejecución.',
+  '33321':
+    'Vaya a Firefly AI ​​Engine para descargar los modelos de IA y los componentes informáticos necesarios. Una vez completada la instalación, regrese aquí y estará listo automáticamente. Todo el proceso se ejecutará localmente y sin conexión para proteger la privacidad de los datos.',
+  '33322': 'Abriendo el motor Firefly AI...',
+  '33323': 'El inicio de sesión actual ha caducado, inicie sesión nuevamente',
+  '33324':
+    'El estado actual de la cuenta es anormal. Inicie sesión nuevamente o comuníquese con el servicio de atención al cliente para obtener ayuda.',
+  '33325':
+    'El dispositivo seleccionado se ha desasociado. Actualice la lista de dispositivos e inténtelo de nuevo.',
+  '33326': 'El parámetro de solicitud es anormal. Vuelva a intentarlo más tarde.',
+  '33327': 'El servicio es temporalmente anormal, inténtelo nuevamente más tarde.',
+  '33328': 'No se pudo obtener la lista de dispositivos vinculados, inténtelo de nuevo',
+  '33329':
+    'El servicio de administración de asientos del dispositivo aún no está listo. Vuelva a intentarlo más tarde.',
+  '33330': 'Iniciar sesión con otra cuenta',
+  '33331': 'La red está fuera de servicio, inténtelo nuevamente más tarde.',
+  '33332':
+    'Utilice su dirección de correo electrónico personal o laboral habitual. Las direcciones de correo electrónico temporales no son compatibles por el momento.',
+  '33333':
+    'Este correo electrónico no está disponible actualmente; cámbielo a otro correo electrónico o método de inicio de sesión',
+  '33334': 'Se ha cerrado sesión en esta cuenta y ya no se puede iniciar sesión',
+  '33335':
+    'Esta cuenta ha sido desactivada. Si tiene alguna pregunta, comuníquese con el servicio de atención al cliente para obtener ayuda.',
+  '33336':
+    'Esta dirección de correo electrónico ha sido utilizada por otra cuenta. Utilice el método de inicio de sesión original o comuníquese con el servicio de atención al cliente para obtener ayuda.',
+  '33337':
+    'Este método de inicio de sesión entra en conflicto con la cuenta existente. Utilice el método de inicio de sesión original o comuníquese con el servicio de atención al cliente para obtener ayuda.',
+  '33338':
+    'No se obtiene el correo electrónico de la cuenta. Utilice el código de verificación de correo electrónico o cambie otros métodos de inicio de sesión.',
+  '33339': 'El inicio de sesión ha caducado, inicie sesión nuevamente',
+  '33340': 'El inicio de sesión se está procesando, espere.',
+  '33341':
+    'Los códigos de verificación se envían con demasiada frecuencia; inténtelo de nuevo más tarde.',
+  '33342':
+    'El servicio de envío de códigos de verificación está temporalmente ocupado. Se recomienda iniciar sesión directamente utilizando Google, Microsoft o GitHub.',
+  '33343':
+    'El inicio de sesión no se completó, inténtelo nuevamente o inicie sesión de otra manera',
+  '33344':
+    'El dispositivo actual ha sido bloqueado por otra cuenta. Cambie el dispositivo o comuníquese con el administrador para obtener ayuda.',
+  '33345':
+    'El inicio de sesión rápido del navegador está limitado por el entorno actual del sistema. Utilice el código de verificación de correo electrónico a continuación para iniciar sesión.',
+  '33346': 'El código de verificación es incorrecto o ha caducado, consígalo nuevamente',
+  '33347':
+    'La dirección de correo electrónico ingresada actualmente no coincide con la dirección de correo electrónico utilizada para obtener el código de verificación. Por favor verifique e intente nuevamente.',
+  '33348':
+    'La cantidad de dispositivos de inicio de sesión en la cuenta actual ha alcanzado el límite superior. Primero elimine un dispositivo antiguo que no se use comúnmente.',
+  '33349': '¡Inicia sesión exitosamente!',
+  '33350': 'El servicio de inicio de sesión aún no está listo. Vuelva a intentarlo más tarde.',
+  '33351': 'Por favor ingresa el código de verificación de 6 dígitos',
+  '33352': 'Iniciar sesión en la cuenta',
+  '33353': 'Inicie sesión para sincronizar sus beneficios en múltiples dispositivos',
+  '33354': 'Continuar con una cuenta de Google',
+  '33355': 'Continuar con una cuenta de Microsoft',
+  '33356': 'Continúe usando su cuenta de GitHub',
+  '33357':
+    'Si aún ingresa a la cuenta original, cierre sesión en la cuenta en el navegador o cambie de navegador.',
+  '33358': 'Inicie sesión usando el código de verificación de correo electrónico',
+  '33359': 'Dirección de correo electrónico',
+  '33360': 'Por favor introduce tu dirección de correo electrónico habitual',
+  '33361': 'Código de verificación de 6 dígitos',
+  '33362': 'La red es lenta y se está confirmando el resultado del inicio de sesión.',
+  '33363': 'Acceso...',
+  '33364': 'Acceso',
+  '33365': 'Esperando a que el navegador complete el inicio de sesión...',
+  '33366': 'Espere, su estado de inicio de sesión se confirma automáticamente...',
+  '33367':
+    'Se ha recibido la autorización del navegador y se está completando el inicio de sesión en la cuenta...',
+  '33368':
+    'Complete la autorización en la ventana abierta del navegador. Volverá automáticamente a la aplicación una vez completada.',
+  '33369': 'Reabrir el navegador',
+  '33370': 'Iniciar sesión exitosamente',
+  '33371': 'Sincronizando tus derechos e ingresando al software...',
   '34076': '[Título de la obra]_[Capítulo del volumen]_[Puntos de la trama]',
   '34590': '[Proveedor o proyecto]_[Tipo de documento]_[Lote o mes]',
   '34912': '[Nombre del documento]_[Propietario]_[Fecha o número clave]',

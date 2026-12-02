@@ -168,8 +168,8 @@
     "ko-KR": "인공 지능 태그를 사용할 수 없습니다",
     "$files": [
       "src/electron/runtime-services/analysis-queue-service/analysis-queue-service.ts(21507-21519)",
-      "src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(145161-145173)",
-      "src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(148777-148789)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(145156-145168)",
+      "src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(148772-148784)"
     ],
     "$id": 32690,
     "$reviewed": {
@@ -328,7 +328,7 @@
     "ko-KR": "메모리 요구 사항이 낮은 AI 모델로 전환하는 것이 좋습니다.",
     "$files": [
       "src/electron/runtime-services/analysis-queue-service/directory-processor.ts(10406-10424)",
-      "src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(143302-143320)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(143297-143315)"
     ],
     "$id": 2977,
     "$reviewed": {
@@ -488,7 +488,7 @@
     "fr-FR": "Il est recommandé de réduire le nombre de pages d'analyse PDF ou de désactiver la fonction OCR",
     "ko-KR": "PDF 분석 페이지 수를 줄이거나 OCR 기능을 끄는 것이 좋습니다",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(143342-143369)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(143337-143364)"
     ],
     "$id": 11054,
     "$reviewed": {
@@ -514,7 +514,7 @@
     "fr-FR": "Le fichier image ou vidéo est endommagé et la reconnaissance visuelle ne peut pas être terminée",
     "ko-KR": "이미지 또는 동영상 파일이 손상되어 영상 인식을 완료할 수 없습니다",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(144276-144299)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(144271-144294)"
     ],
     "$id": 32691,
     "$reviewed": {
@@ -540,7 +540,7 @@
     "fr-FR": "Vous devez mettre à jour l'application pour continuer à utiliser le tag AI",
     "ko-KR": "당신은 인공 지능 태그를 계속 사용하려면 응용 프로그램을 업데이트해야합니다",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(148734-148757)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(148729-148752)"
     ],
     "$id": 32692,
     "$reviewed": {
@@ -566,7 +566,7 @@
     "fr-FR": "Le service de reconnaissance visuelle a renvoyé une erreur, veuillez réessayer plus tard",
     "ko-KR": "영상 인식 서비스에서 오류가 발생했습니다. 잠시 후 다시 시도해 주세요",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(150103-150123)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(150098-150118)"
     ],
     "$id": 32693,
     "$reviewed": {
@@ -592,7 +592,7 @@
     "fr-FR": "La reconnaissance visuelle a temporairement échoué, veuillez réessayer plus tard",
     "ko-KR": "영상 인식이 일시적으로 실패했습니다. 잠시 후 다시 시도해 주세요",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(151024-151042)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(151019-151037)"
     ],
     "$id": 32694,
     "$reviewed": {
@@ -618,8 +618,8 @@
     "fr-FR": "Le service IA n'est pas prêt",
     "ko-KR": "AI 서비스가 준비되지 않았습니다",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/file-processor/process-local-analysis.ts(7127-7139)",
-      "src/electron/runtime-services/analysis-queue-service/file-processor/process-quick-name-analysis.ts(1486-1498)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/process-local-analysis.ts(6929-6941)",
+      "src/electron/runtime-services/analysis-queue-service/file-processor/process-quick-name-analysis.ts(1441-1453)"
     ],
     "$id": 8131,
     "$reviewed": {
@@ -645,7 +645,7 @@
     "fr-FR": "Résumé",
     "ko-KR": "요약",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/file-processor/process-local-analysis.ts(7712-7718)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/process-local-analysis.ts(7499-7505)"
     ],
     "$id": 20481,
     "$reviewed": {
@@ -671,7 +671,7 @@
     "fr-FR": "Corps",
     "ko-KR": "본문",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/file-processor/process-local-analysis.ts(7828-7834)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/process-local-analysis.ts(7613-7619)"
     ],
     "$id": 20482,
     "$reviewed": {
