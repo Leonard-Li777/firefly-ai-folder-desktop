@@ -209,7 +209,15 @@ export class AutoUpdateService {
       })
     }, 5000)
 
-    // 启动双引擎独立热更新后台调度（45s 延迟首检 + 6h 周期轮询）
+    // 启动双引擎独立热更新后台调度（45s 延迟首检 + 6h 周期轮询）并执行桌面升版槽位对账
+    const localId = this.loadLocalBuildIdentity()
+    engineHotUpdateService.reconcileAfterDesktopUpgrade({
+      newDesktopVersion: this.state.currentVersion,
+      bundledVersions: {
+        'firefly-omni': (localId as any)?.bundledEngines?.['firefly-omni'] || '0.0.0',
+        'firefly-ai-engine': (localId as any)?.bundledEngines?.['firefly-ai-engine'] || '0.0.0'
+      }
+    })
     engineHotUpdateService.startBackgroundPolling()
 
     // 启动 4 小时周期性静默轮询更新 (Spec L74/L218)
@@ -577,6 +585,11 @@ export class AutoUpdateService {
         }
       }
 
+      // INTL GitHub track：尝试拉取 GitHub Releases latest.json 指针以补齐 V2 复合短路元数据
+      if (this.state.currentTrack === 'github' && !this.lastRemotePointer && !isTestEnvironment()) {
+        this.lastRemotePointer = await this.fetchGithubLatestPointer()
+      }
+
       // 分平台复合短路判定（Spec v2.8 §2.3(3) & §3.2）：
       // 当远端 latest.json 为 schemaVersion >= 2 且本地 build-identity.json 存在时，
       // 若壳与私有内容均未变化且无强更/引擎升级门槛，则跳过整包更新并触发双引擎热更新检查。
@@ -899,6 +912,33 @@ export class AutoUpdateService {
       // 校验失败则返回 null 正常走下载流程
     }
     return null
+  }
+
+  /**
+   * INTL GitHub 通道拉取 latest.json 指针（有界超时，非 200 返回 null 走保守整包更新）
+   */
+  private async fetchGithubLatestPointer(): Promise<Partial<LatestJsonExtension> | null> {
+    const pointerFile =
+      process.env.FIREFLY_UPDATE_CHANNEL === 'staging' ? 'staging.json' : 'latest.json'
+    const url = `https://github.com/${this.GITHUB_OWNER}/${this.GITHUB_REPO}/releases/latest/download/${pointerFile}`
+    try {
+      const controller = new AbortController()
+      const timer = setTimeout(() => controller.abort(), this.PROBE_TIMEOUT_MS)
+      try {
+        const res = await fetch(url, {
+          headers: { 'Cache-Control': 'no-cache' },
+          signal: controller.signal
+        })
+        if (!res.ok) return null
+        const parsed = (await res.json()) as Partial<LatestJsonExtension>
+        return parsed && typeof parsed === 'object' ? parsed : null
+      } finally {
+        clearTimeout(timer)
+      }
+    } catch (err) {
+      logger.debug(LogCategory.SYSTEM, `[AutoUpdater] INTL GitHub 指针获取跳过 (${url}):`, err)
+      return null
+    }
   }
 
   /**
