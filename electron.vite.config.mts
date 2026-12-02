@@ -861,7 +861,10 @@ export default defineConfig(({ command, mode }) => {
             : false,
         commonjsOptions: {
           strictRequires: true,
-          defaultIsModuleExports: 'auto'
+          defaultIsModuleExports: 'auto',
+          // 防止 Rollup 将 undici/lib/util/runtime-features.js 内部的懒加载 require('node:sqlite')
+          // 静态提升至主进程 chunk 顶层，导致 Linux (Electron 32 / Node 20.18，无 node:sqlite) 启动即崩溃
+          ignore: ['node:sqlite']
         },
         minify: isProd ? 'terser' : false,
         terserOptions: {
@@ -1034,7 +1037,10 @@ export default defineConfig(({ command, mode }) => {
         bytecode: false,
         commonjsOptions: {
           strictRequires: true,
-          defaultIsModuleExports: 'auto'
+          defaultIsModuleExports: 'auto',
+          // 防止 Rollup 将 undici/lib/util/runtime-features.js 内部的懒加载 require('node:sqlite')
+          // 静态提升至主进程 chunk 顶层，导致 Linux (Electron 32 / Node 20.18，无 node:sqlite) 启动即崩溃
+          ignore: ['node:sqlite']
         },
         lib: {
           entry: 'src/electron/preload.ts',
