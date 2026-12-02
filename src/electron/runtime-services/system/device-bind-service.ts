@@ -1,7 +1,10 @@
 // @doc-anchor: docs/specs/user-membership-and-multi-device-management-spec.md#44-已登录设备离线冷启动与-30-天软提示
 // @doc-anchor: docs/specs/user-based-invitation-and-mandatory-email-binding-spec.md
 import os from 'os'
+import fs from 'node:fs'
+import path from 'node:path'
 import crypto from 'crypto'
+import { app, safeStorage } from 'electron'
 import { WORKSPACE_CONSTANTS } from '@firefly/server'
 import { logger, LogCategory, getSharedSchemaName } from '@firefly/shared'
 import { SystemIdentityService } from './system-identity-service'
@@ -10,6 +13,16 @@ import { createSupabaseClient } from './supabase-client-factory'
 import { ConfigOrchestrator } from '../../config/config-orchestrator'
 import { SupabaseClient } from '@supabase/supabase-js'
 import { getMainWindow } from '../../main/window'
+import { resolveAppRegion } from '../../main/worktree-env'
+
+/**
+ * 统一映射桌面端平台枚举：Windows 下 `win32` 映射为 `windows`，避免撞数据库 `devices.platform` CHECK 约束
+ */
+export function normalizeDevicePlatform(
+  platform: NodeJS.Platform | string = process.platform
+): string {
+  return platform === 'win32' ? 'windows' : platform
+}
 
 export interface DeviceBindStatus {
   success: boolean
@@ -126,6 +139,13 @@ export interface CompleteEmailBindingResponse {
 
 export class DeviceBindService {
   private static instance: DeviceBindService | null = null
+  /**
+   * 独立未入座（unseated）凭据槽内存缓存：
+   * 满槽 SLOT_LIMIT_REACHED 返回的临时 device_token 仅驻留此独立槽位（并经 safeStorage 加密落盘），
+   * 绝不覆盖既有 30 天正式 seated 凭据（DEVICE_AUTH_TOKEN），也绝不下发给渲染进程。
+   */
+  private unseatedDeviceToken: string | null = null
+  private unseatedTokenLoaded = false
 
   private constructor() {}
 
@@ -211,7 +231,103 @@ export class DeviceBindService {
   }
 
   /**
-   * 安全持久化设备凭据 (Windows 平台通过 safeStorage 自动加密，直写 ConfigOrchestrator 单一事实源)
+   * 获取独立 unseated 凭据加密存储文件路径（位于当前 worktree 隔离后的 userData 目录）
+   */
+  private getUnseatedTokenFilePath(): string | null {
+    try {
+      if (typeof app !== 'undefined' && typeof app?.getPath === 'function') {
+        const userDataDir = app.getPath('userData')
+        if (userDataDir) {
+          return path.join(userDataDir, '.intl-unseated-token.enc')
+        }
+      }
+    } catch {
+      // 单测或非完整 Electron 环境下回退至纯内存槽位
+    }
+    return null
+  }
+
+  /**
+   * 持久化满槽未入座（unseated）临时凭据至独立 safeStorage 槽位，不覆盖既有 seated DEVICE_AUTH_TOKEN
+   */
+  public async setUnseatedDeviceToken(token: string): Promise<void> {
+    const trimmed = (token || '').trim()
+    this.unseatedDeviceToken = trimmed.length > 0 ? trimmed : null
+    this.unseatedTokenLoaded = true
+
+    const filePath = this.getUnseatedTokenFilePath()
+    if (!filePath) return
+
+    try {
+      if (!this.unseatedDeviceToken) {
+        if (fs.existsSync(filePath)) {
+          fs.unlinkSync(filePath)
+        }
+        return
+      }
+      fs.mkdirSync(path.dirname(filePath), { recursive: true })
+      if (
+        typeof safeStorage !== 'undefined' &&
+        typeof safeStorage?.isEncryptionAvailable === 'function' &&
+        safeStorage.isEncryptionAvailable()
+      ) {
+        const encrypted = safeStorage.encryptString(this.unseatedDeviceToken)
+        fs.writeFileSync(filePath, encrypted)
+      } else {
+        fs.writeFileSync(filePath, Buffer.from(this.unseatedDeviceToken, 'utf-8'))
+      }
+    } catch (err) {
+      logger.warn(LogCategory.SYSTEM, '[DeviceBindService] 持久化独立 unseated 凭据槽异常:', err)
+    }
+  }
+
+  /**
+   * 读取独立 unseated 凭据槽（仅主进程内部使用，绝不下发渲染进程）
+   */
+  public getUnseatedDeviceToken(): string | null {
+    if (!this.unseatedTokenLoaded) {
+      this.unseatedTokenLoaded = true
+      const filePath = this.getUnseatedTokenFilePath()
+      if (filePath && fs.existsSync(filePath)) {
+        try {
+          const raw = fs.readFileSync(filePath)
+          if (raw.length > 0) {
+            const decrypted =
+              typeof safeStorage !== 'undefined' &&
+              typeof safeStorage?.isEncryptionAvailable === 'function' &&
+              safeStorage.isEncryptionAvailable()
+                ? safeStorage.decryptString(raw)
+                : raw.toString('utf-8')
+            this.unseatedDeviceToken = decrypted.trim() || null
+          }
+        } catch (err) {
+          logger.warn(LogCategory.SYSTEM, '[DeviceBindService] 读取独立 unseated 凭据槽异常:', err)
+          this.unseatedDeviceToken = null
+        }
+      }
+    }
+    return this.unseatedDeviceToken
+  }
+
+  /**
+   * 仅清理独立 unseated 凭据槽（绝不触碰既有 30 天正式 seated DEVICE_AUTH_TOKEN）
+   */
+  public async clearUnseatedDeviceToken(): Promise<void> {
+    this.unseatedDeviceToken = null
+    this.unseatedTokenLoaded = true
+    const filePath = this.getUnseatedTokenFilePath()
+    if (!filePath) return
+    try {
+      if (fs.existsSync(filePath)) {
+        fs.unlinkSync(filePath)
+      }
+    } catch (err) {
+      logger.warn(LogCategory.SYSTEM, '[DeviceBindService] 清理独立 unseated 凭据槽异常:', err)
+    }
+  }
+
+  /**
+   * 安全持久化正式 seated 设备凭据 (Windows 平台通过 safeStorage 自动加密，直写 ConfigOrchestrator 单一事实源)
    */
   public async setDeviceToken(token: string): Promise<void> {
     try {
@@ -232,12 +348,22 @@ export class DeviceBindService {
     }
   }
 
-  public async clearDeviceToken(): Promise<void> {
+  /**
+   * 仅清理正式 seated 设备凭据（仅供退出登录 / 解绑本机 / 正式会话失效时内部调用）
+   */
+  private async clearSeatedDeviceToken(): Promise<void> {
     try {
       await ConfigOrchestrator.getInstance().updateValue('DEVICE_AUTH_TOKEN', '')
     } catch (err) {
       logger.warn(LogCategory.SYSTEM, '[DeviceBindService] 清理 DEVICE_AUTH_TOKEN 异常:', err)
     }
+  }
+
+  /**
+   * 供换绑弹窗「改用其他账号登录」调用：严格仅清理独立 unseated 凭据槽，绝不误删既有 30 天 seated 凭据
+   */
+  public async clearDeviceToken(): Promise<void> {
+    await this.clearUnseatedDeviceToken()
   }
 
   /**
@@ -289,23 +415,31 @@ export class DeviceBindService {
   }
 
   /**
-   * 检查本地已存储的 DEVICE_AUTH_TOKEN 是否对应一个尚未入席（seated=false）的活跃会话，
-   * 若会话已过期或被吊销则同步清空无效凭据，确保软件重启后能准确恢复换绑弹窗。
+   * 检查本地是否存在尚未入席（seated=false）的活跃会话：
+   * 1. 优先检查独立 unseated 凭据槽（国际版满槽换绑），过期时仅清理 unseated 槽，绝不误删既有 seated 凭据；
+   * 2. 若无独立 unseated 凭据，再检查既有 DEVICE_AUTH_TOKEN（兼容国内版存量未入席会话）；
+   * 3. 统一透传 schema 与 region；国际版场景绝不向渲染进程回传 token 明文。
    */
   public async getUnseatedSession(): Promise<UnseatedSessionStatus> {
-    const token = this.getDeviceToken()
+    const unseatedToken = this.getUnseatedDeviceToken()
+    const isFromUnseatedSlot = !!unseatedToken
+    const token = unseatedToken || this.getDeviceToken()
     if (!token) {
       return { unseated: false }
     }
 
     try {
       const client = this.getClient()
+      const schema = getSharedSchemaName()
+      const region = resolveAppRegion()
       const { data, error } = await client.functions.invoke('seat-device', {
         headers: {
           authorization: `Bearer ${token}`
         },
         body: {
-          action: 'status'
+          action: 'status',
+          schema,
+          region
         }
       })
 
@@ -315,9 +449,14 @@ export class DeviceBindService {
         if (
           errCode === 'SESSION_EXPIRED' ||
           errCode === 'UNAUTHORIZED' ||
-          errCode === 'DEVICE_UNBOUND'
+          errCode === 'DEVICE_UNBOUND' ||
+          errCode === 'USER_INVALID'
         ) {
-          await this.clearDeviceToken()
+          if (isFromUnseatedSlot) {
+            await this.clearUnseatedDeviceToken()
+          } else {
+            await this.clearSeatedDeviceToken()
+          }
           return { unseated: false, error: errCode }
         }
         logger.warn(
@@ -329,10 +468,16 @@ export class DeviceBindService {
       }
 
       if (data?.success) {
+        // 若独立 unseated 凭据已被云端标记为入座，原子提升为正式 DEVICE_AUTH_TOKEN 并清理 unseated 槽
+        if (isFromUnseatedSlot && data.seated) {
+          await this.setDeviceToken(token)
+          await this.clearUnseatedDeviceToken()
+        }
         return {
           unseated: !data.seated,
           seated: !!data.seated,
-          sessionToken: !data.seated ? token : undefined
+          // 仅国内版存量路径保留向后兼容字段；国际版/独立 unseated 槽绝不下发 token 明文给渲染层
+          sessionToken: !isFromUnseatedSlot && !data.seated && region === 'cn' ? token : undefined
         }
       }
 
@@ -643,13 +788,16 @@ export class DeviceBindService {
 
   /**
    * 桌面端席位分配或换绑 (通过 Edge Function seat-device 网关)
+   * 统一透传 schema、region、当前主机 deviceLabel 与映射后的 platform；
+   * 换绑成功后原子将 unseated 凭据提升为正式 30 天 DEVICE_AUTH_TOKEN。
    */
   public async seatThisDevice(
     sessionToken?: string,
     evictDeviceId?: string | null
   ): Promise<SeatDeviceResponse> {
     try {
-      const token = sessionToken || this.getDeviceToken()
+      const unseatedToken = this.getUnseatedDeviceToken()
+      const token = sessionToken || unseatedToken || this.getDeviceToken()
       if (!token) {
         return { success: false, error: 'NO_SESSION_TOKEN', message: '缺少有效会话凭据' }
       }
@@ -660,7 +808,11 @@ export class DeviceBindService {
           authorization: `Bearer ${token}`
         },
         body: {
-          evictDeviceId: evictDeviceId || null
+          evictDeviceId: evictDeviceId || null,
+          deviceLabel: os.hostname(),
+          platform: normalizeDevicePlatform(process.platform),
+          schema: getSharedSchemaName(),
+          region: resolveAppRegion()
         }
       })
 
@@ -694,10 +846,11 @@ export class DeviceBindService {
         }
       }
 
-      // 仅当成功入座 (seated === true) 时，原子写入永久 DEVICE_AUTH_TOKEN 并清理临时 BIND_SESSION_TOKEN
-      if (data.seated && sessionToken) {
-        await this.setDeviceToken(sessionToken)
+      // 仅当成功入座 (seated === true) 时，原子提升为正式 30 天 DEVICE_AUTH_TOKEN 并清理临时凭据槽
+      if (data.seated && (sessionToken || unseatedToken)) {
+        await this.setDeviceToken(token)
         await this.clearBindSessionToken()
+        await this.clearUnseatedDeviceToken()
       }
 
       return {
@@ -716,11 +869,11 @@ export class DeviceBindService {
   }
 
   /**
-   * 拉取当前账号已绑定的 6 席位设备列表
+   * 拉取当前账号已绑定的席位设备列表（优先读取独立 unseated 凭据槽以支持满槽换绑）
    */
   public async listSeatedDevices(sessionToken?: string): Promise<ListSeatedDevicesResponse> {
     try {
-      const token = sessionToken || this.getDeviceToken()
+      const token = sessionToken || this.getUnseatedDeviceToken() || this.getDeviceToken()
       if (!token) {
         return { success: false, error: 'NO_SESSION_TOKEN' }
       }
@@ -731,7 +884,9 @@ export class DeviceBindService {
           authorization: `Bearer ${token}`
         },
         body: {
-          action: 'list'
+          action: 'list',
+          schema: getSharedSchemaName(),
+          region: resolveAppRegion()
         }
       })
 
@@ -1013,7 +1168,9 @@ export class DeviceBindService {
               authorization: `Bearer ${token}`
             },
             body: {
-              action: 'unbind'
+              action: 'unbind',
+              schema: getSharedSchemaName(),
+              region: resolveAppRegion()
             }
           })
         } catch (cloudErr) {
@@ -1050,10 +1207,14 @@ export class DeviceBindService {
   }
 
   /**
-   * 清理当前设备的持久化凭据 (供会话过期或退出登录时使用)
+   * 清理当前设备的全部持久化凭据 (供会话过期、解绑本机或退出登录时使用)
    */
   public async clearAllTokens(): Promise<void> {
-    await Promise.all([this.clearDeviceToken(), this.clearBindSessionToken()])
+    await Promise.all([
+      this.clearSeatedDeviceToken(),
+      this.clearBindSessionToken(),
+      this.clearUnseatedDeviceToken()
+    ])
   }
 
   /**
@@ -1077,7 +1238,9 @@ export class DeviceBindService {
         body: {
           action: 'unbind',
           deviceId: payload?.deviceId,
-          machineId: payload?.machineId
+          machineId: payload?.machineId,
+          schema: getSharedSchemaName(),
+          region: resolveAppRegion()
         }
       })
 

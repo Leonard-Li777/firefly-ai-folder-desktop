@@ -59,14 +59,15 @@ function isNetworkError(error: any): boolean {
 }
 
 /**
- * 仅为非 PostgREST 端点（如 Edge Functions）追加 `_lang` 查询参数以隔离 CDN 缓存。
- * PostgREST (`/rest/v1/*`) 会把未知查询参数当作列过滤器或 RPC 形参解析，
- * 追加 `_lang=zh-CN` 会触发 `failed to parse filter (zh-CN)` 400 错误。
+ * 仅为非 PostgREST / 非 GoTrue Auth 端点（如 Edge Functions）追加 `_lang` 查询参数以隔离 CDN 缓存。
+ * - PostgREST (`/rest/v1/*`) 会把未知查询参数当作列过滤器或 RPC 形参解析，
+ *   追加 `_lang=zh-CN` 会触发 `failed to parse filter (zh-CN)` 400 错误；
+ * - GoTrue Auth (`/auth/v1/*`) 严禁拼入 `_lang` 参数，避免干扰 OAuth/PKCE/OTP 端点参数校验。
  */
 export function appendLangQueryIfSafe(input: any, language?: string): any {
   if (!language) return input
   const rawUrl = typeof input === 'string' ? input : input instanceof URL ? input.toString() : ''
-  if (!rawUrl || /\/rest\/v1(\/|$|\?)/i.test(rawUrl)) {
+  if (!rawUrl || /\/(rest|auth)\/v1(\/|$|\?)/i.test(rawUrl)) {
     return input
   }
   if (typeof input === 'string' && !input.includes('_lang=')) {
@@ -79,6 +80,112 @@ export function appendLangQueryIfSafe(input: any, language?: string): any {
     return urlObj.toString()
   }
   return input
+}
+
+/**
+ * 隔离 Auth Client 专用内存 PKCE 存储接口（与 GoTrue SupportedStorage 对齐）
+ */
+export interface IsolatedAuthStorage {
+  getItem(key: string): string | null | Promise<string | null>
+  setItem(key: string, value: string): void | Promise<void>
+  removeItem(key: string): void | Promise<void>
+}
+
+/**
+ * 隔离 Auth Client 可选配置
+ */
+export interface IsolatedAuthClientOptions {
+  /** 单次请求强制超时（毫秒），默认 30000ms */
+  timeoutMs?: number
+  /** 动态获取超时时间（毫秒），优先级高于静态 timeoutMs */
+  getTimeoutMs?: () => number
+  /** 动态获取短效用户 JWT（persistSession: false 时用于非 /auth/v1 RPC 注入 Bearer JWT） */
+  getAccessToken?: () => string | null
+  /** 测试接缝：替换底层 nativeFetch 实现 */
+  fetchImpl?: typeof nativeFetch
+}
+
+/**
+ * 创建国际版认证专用隔离 Supabase Auth Client（不污染 RemoteConfigService 共享 Client）：
+ * - 复用 Electron nativeFetch 系统代理封装（确保 PAC / Clash / 企业代理环境下授权不超时）
+ * - 固定 PKCE + 内存 Storage + 禁持久化/禁自动刷新/禁 URL 检测
+ * - 对 `/auth/v1` 路径显式排除 `_lang` 查询参数与 `x-device-token` 请求头
+ * - 支持强制 30s 超时控制
+ */
+export function createIsolatedAuthClient(
+  url: string,
+  anonKey: string,
+  pkceStorage: IsolatedAuthStorage,
+  options?: IsolatedAuthClientOptions
+): SupabaseClient {
+  const fetchFn = options?.fetchImpl ?? nativeFetch
+  const resolveTimeout = () => options?.getTimeoutMs?.() ?? options?.timeoutMs ?? 30_000
+
+  const isolatedFetch = async (input: any, init: any) => {
+    const rawUrl =
+      typeof input === 'string'
+        ? input
+        : input instanceof URL
+          ? input.toString()
+          : String(input || '')
+    const isAuthPath = /\/auth\/v1(\/|$|\?)/i.test(rawUrl)
+
+    // 规范化 Headers，严禁在 /auth/v1 注入 x-device-token；非 /auth/v1 路径优先注入短效用户 JWT
+    const headers = new Headers(init?.headers)
+    if (isAuthPath) {
+      headers.delete('x-device-token')
+    } else {
+      const userAccessToken = options?.getAccessToken?.()
+      if (userAccessToken) {
+        headers.set('authorization', `Bearer ${userAccessToken}`)
+      }
+    }
+    if (!headers.has('apikey') && anonKey) {
+      headers.set('apikey', anonKey)
+    }
+    if (!headers.has('authorization') && anonKey) {
+      headers.set('authorization', `Bearer ${anonKey}`)
+    }
+
+    // 隔离 Auth Client 绝不对 /auth/v1 或 /rest/v1 追加 _lang 参数
+    const response = await fetchFn(rawUrl, {
+      method: init?.method,
+      headers,
+      body: init?.body,
+      signal: init?.signal,
+      timeout: resolveTimeout(),
+      responseType: 'text'
+    })
+
+    return {
+      ok: response.ok,
+      status: response.status,
+      statusText: response.statusText,
+      json: async () => {
+        if (!response.data) return null
+        try {
+          return JSON.parse(response.data as string)
+        } catch {
+          return response.data
+        }
+      },
+      text: async () => (response.data as string) || '',
+      headers: new Headers(response.headers as any)
+    } as any
+  }
+
+  return createClient(url, anonKey, {
+    auth: {
+      flowType: 'pkce',
+      storage: pkceStorage,
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false
+    },
+    global: {
+      fetch: isolatedFetch
+    }
+  })
 }
 
 /**
@@ -127,9 +234,14 @@ export function createSupabaseClient(
       }
 
       // 规范化 Headers 实例，杜绝因对 Headers 对象执行普通对象展开展开为 {} 导致 apikey 与 authorization 凭据丢失
+      const rawUrl =
+        typeof input === 'string' ? input : input instanceof URL ? input.toString() : ''
+      const isAuthPath = /\/auth\/v1(\/|$|\?)/i.test(rawUrl)
       const headers = new Headers(init?.headers)
-      if (deviceToken) {
+      if (deviceToken && !isAuthPath) {
         headers.set('x-device-token', deviceToken)
+      } else if (isAuthPath) {
+        headers.delete('x-device-token')
       }
       if (!headers.has('apikey') && key) {
         headers.set('apikey', key)

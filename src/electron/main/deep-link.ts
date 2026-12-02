@@ -2,6 +2,7 @@ import { app, ipcMain } from 'electron'
 import * as path from 'path'
 import { logger, LogCategory } from '@firefly/shared'
 import { getMainWindow } from './window'
+import { IntlOAuthService } from '../runtime-services/system/intl-oauth-service'
 
 export interface DeepLinkPayload {
   url: string
@@ -88,9 +89,41 @@ class DeepLinkManager {
   }
 
   /**
+   * 判定是否为国际版 OAuth 回调深链（firefly://auth/callback）
+   */
+  private isIntlOAuthCallbackUrl(rawUrl: string): boolean {
+    if (!rawUrl || !rawUrl.startsWith(`${this.protocol}://`)) {
+      return false
+    }
+    try {
+      const parsed = new URL(rawUrl)
+      return (
+        parsed.hostname.toLowerCase() === 'auth' &&
+        parsed.pathname.replace(/\/+$/, '').toLowerCase() === '/callback'
+      )
+    } catch {
+      return false
+    }
+  }
+
+  /**
    * 派发或暂存深链接
    */
   public dispatch(rawUrl: string): void {
+    // 优先拦截国际版 OAuth 回调深链：严格脱敏记日志，直接交付 IntlOAuthService，严禁广播 code 给渲染层
+    if (this.isIntlOAuthCallbackUrl(rawUrl)) {
+      logger.info(
+        LogCategory.MAIN,
+        `[DeepLink] 拦截国际版认证回调深链接: ${this.protocol}://auth/callback`
+      )
+      try {
+        IntlOAuthService.getInstance().handleDeepLinkCallback(rawUrl)
+      } catch (err) {
+        logger.error(LogCategory.MAIN, '[DeepLink] 处理国际版认证回调深链接异常:', err)
+      }
+      return
+    }
+
     logger.info(LogCategory.MAIN, `[DeepLink] 收到深链接请求: ${rawUrl}`)
     const payload = this.parseUrl(rawUrl)
     if (!payload) return
