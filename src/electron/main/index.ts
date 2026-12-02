@@ -145,6 +145,7 @@ function handleFatalStartupError(message: string, error?: unknown): never {
 
   const isAutomated =
     process.env.NODE_ENV === 'test' ||
+    process.env.IS_E2E_TEST === 'true' ||
     (typeof __FF_E2E__ !== 'undefined' && __FF_E2E__) ||
     process.argv.includes('--ff-test-staged-startup')
 
