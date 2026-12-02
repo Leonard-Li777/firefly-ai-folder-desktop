@@ -178,10 +178,7 @@ export function Footer() {
   // 引导条触发判据（PRD-0042 Task 6 / PRD-0043）：仅在本地萤核AI引擎模式、已开启高级AI且未连接 Tier 2 引擎时触发
   // CPU 模式与云端模式下绝不展示萤核引导条
   const showEngineGuide =
-    !engineGuideDismissed &&
-    currentAiServiceMode === 'local' &&
-    isAdvancedAiEnabled &&
-    engineOnline === false
+    currentAiServiceMode === 'local' && isAdvancedAiEnabled && engineOnline === false
 
   // 大模型统一网关快照状态，用于精准驱动轻量CPU引擎状态
   // TM-W2 / J-02：废除原 3s 周期轮询，改为共享 push 订阅（与引擎设置页共用一条
@@ -706,11 +703,9 @@ export function Footer() {
         }
       case AIServiceStatus.STOPPED:
         return {
-          text: engineGuideDismissed
-            ? t('生成式AI引擎未启动')
-            : validModelName
-              ? t('{modelInfo} 生成式AI引擎未启动', { modelInfo })
-              : t('生成式AI引擎未启动，被动降级！'),
+          text: validModelName
+            ? t('{modelInfo} 生成式AI引擎未启动', { modelInfo })
+            : t('生成式AI引擎未启动'),
           icon: 'stop_circle',
           color: 'text-gray-400'
         }
@@ -852,14 +847,8 @@ export function Footer() {
     engineSnapshot?.modelCount === 0 &&
     effectiveStatus === AIServiceStatus.STOPPED
 
-  // 引导点击去启用引擎：已开启高级 AI 且处于未启动（含首次 0 模型与离线未运行）、未报错且用户未点「知道了」
-  const showEnableEngineCta =
-    !engineGuideDismissed &&
-    isAdvancedAiEnabled &&
-    !showAiError &&
-    (isEngineInitialSetup ||
-      effectiveStatus === AIServiceStatus.STOPPED ||
-      (engineOnline === false && modelMode === 'local' && !isCpuMode))
+  // 仅在首次使用尚未安装任何模型（isEngineInitialSetup）、无报错且用户未点「知道了」时展示「立即启用 / 知道了」
+  const showEnableEngineCta = isEngineInitialSetup && !engineGuideDismissed && !showAiError
 
   // PRD-0043：本地模式下，Tier 2 引擎真实未在线时不得展示任何"模型就绪"类状态行
   // （状态数据来自 model-store，可能与引擎真实运行态脱钩，此处以 engineBridge 探活结果为准）。
@@ -876,9 +865,7 @@ export function Footer() {
       }
     : engineOnline === false && modelMode === 'local' && !isCpuMode && isAdvancedAiEnabled
       ? {
-          text: engineGuideDismissed
-            ? t('生成式AI引擎未启动')
-            : t('生成式引擎未运行，AI 服务未就绪'),
+          text: t('生成式引擎未运行，AI 服务未就绪'),
           icon: 'radio_button_unchecked',
           color: 'text-gray-400'
         }
