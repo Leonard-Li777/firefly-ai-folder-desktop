@@ -629,7 +629,13 @@ export class FileCrudMixin extends FileDaoSharedBase {
                 ...(result.metadata || {})
               }
             }
-          } catch {}
+          } catch (exifErr) {
+            logger.warn(
+              LogCategory.DATABASE_SERVICE,
+              `[FileCrud] 解压历史 file_contents.exif 失败，跳过旧元数据合并: ${fileFingerprint}`,
+              exifErr
+            )
+          }
         }
         if (finalMetadata && typeof finalMetadata === 'object') {
           // 纯净化守卫：统一由 sanitizePureFileExif 展平原生容器、移除非 exiftool 包装键，

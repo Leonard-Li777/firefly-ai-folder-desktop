@@ -10,6 +10,8 @@ import type Database from 'better-sqlite3'
 import { ConfigOrchestrator } from '@app/electron/config/config-orchestrator'
 import { t } from '@app/languages'
 import { getRootGroupsWithChildren } from './tag-tree-view-adapter'
+import { sanitizePureFileExif } from '../utils/exif-sanitizer'
+import { compressJson } from '../utils/text-compressor'
 
 /**
  * 数据库适配器
@@ -91,10 +93,24 @@ export class DatabaseAdapter implements IDatabaseAdapter {
 
         // 更新 file_contents 表（如果包含相关字段）
         if (Object.keys(fileContentsData).length > 0) {
-          // 应用层字段 metadata 统一映射到 file_contents.exif 列
+          // 应用层字段 metadata 统一映射到 file_contents.exif 列，并强制过纯净化守卫与无损压缩
           const columnOf = (field: string) => (field === 'metadata' ? 'exif' : field)
           const fields = Object.keys(fileContentsData)
-          const values = Object.values(fileContentsData).map(v => {
+          const values = fields.map(field => {
+            const v = fileContentsData[field]
+            if (field === 'metadata') {
+              let parsed: Record<string, any> | null = null
+              if (typeof v === 'string') {
+                try {
+                  parsed = JSON.parse(v)
+                } catch {
+                  parsed = null
+                }
+              } else if (v && typeof v === 'object') {
+                parsed = v
+              }
+              return compressJson(sanitizePureFileExif(parsed) || {})
+            }
             if (typeof v === 'object' && v !== null) {
               return JSON.stringify(v)
             }
@@ -243,7 +259,9 @@ export class DatabaseAdapter implements IDatabaseAdapter {
 
       getById: async (dimensionId: string): Promise<any | null> => {
         const db = this.getDatabase()
-        const row = db.prepare('SELECT * FROM file_tags_private WHERE code = ?').get(dimensionId) as any
+        const row = db
+          .prepare('SELECT * FROM file_tags_private WHERE code = ?')
+          .get(dimensionId) as any
         return row || null
       }
     }

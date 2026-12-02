@@ -3,7 +3,8 @@ import {
   extractPerceptionSnapshot,
   mergePerceptionIntoContentMeta,
   readPerceptionFromContentMeta,
-  sanitizePureFileExif
+  sanitizePureFileExif,
+  stripAnalysisFieldsInPlace
 } from '../exif-sanitizer'
 
 describe('exif-sanitizer', () => {
@@ -30,7 +31,6 @@ describe('exif-sanitizer', () => {
       fused_tags_authoritative: true,
       clip_high_confidence_tags: ['马', '骑马'],
       audio_events: ['custom.audio.techno'],
-      visual_tag_provenance: { 露骨性行为: 'nsfw' },
       visual_tags_provenance: { 鼻羁: 'visual', 流畅360P: 'physical' },
       nsfw_tags: ['R-18', '色情'],
       sensitive_types: ['色情'],
@@ -111,6 +111,22 @@ describe('exif-sanitizer', () => {
       sensitive_types: [],
       nsfw_completeness: 'partial',
       has_audio_stream: true
+    })
+  })
+
+  it('stripAnalysisFieldsInPlace 原地剥离分析产物并保留原生字段', () => {
+    const meta: Record<string, any> = {
+      ImageWidth: 1920,
+      Duration: '0:03:32',
+      visual_tags: ['骑马'],
+      visual_tags_provenance: { 骑马: 'visual' },
+      nsfw_tags: ['R-18'],
+      audio_events: ['custom.audio.techno']
+    }
+    stripAnalysisFieldsInPlace(meta)
+    expect(meta).toEqual({
+      ImageWidth: 1920,
+      Duration: '0:03:32'
     })
   })
 })

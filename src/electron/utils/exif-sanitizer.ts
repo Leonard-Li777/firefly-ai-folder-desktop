@@ -7,8 +7,10 @@
  * 2. 跨阶段（Stage 2 → GPU 阶段、视频后台切片聚合）需要持久化的感知状态统一存放于 `file_contents.meta.perception`。
  */
 
+import { logger, LogCategory } from '@firefly/shared'
+
 /** 绝对禁止写入 `file_contents.exif` 的 AI / Omni 分析产物键集合 */
-export const ANALYSIS_RESULT_EXIF_KEYS: ReadonlySet<string> = new Set([
+const ANALYSIS_RESULT_EXIF_KEYS: ReadonlySet<string> = new Set([
   // ADR-0054 零向量字段
   'embedding_dense',
   'embeddingDense',
@@ -28,7 +30,6 @@ export const ANALYSIS_RESULT_EXIF_KEYS: ReadonlySet<string> = new Set([
   'clip_tags',
   'clip_high_confidence_tags',
   'ocr_forced_tag_names',
-  'visual_tag_provenance',
   'visual_tags_provenance',
   'audio_events',
   // NSFW / 内容分级 / 敏感审查产物
@@ -95,7 +96,7 @@ export const ANALYSIS_RESULT_EXIF_KEYS: ReadonlySet<string> = new Set([
 ])
 
 /** 需要持久化到 `file_contents.meta.perception` 以供 GPU 阶段与视频后台切片聚合消费的感知状态键 */
-export const PERCEPTION_META_KEYS: readonly string[] = [
+const PERCEPTION_META_KEYS: readonly string[] = [
   'content_rating',
   'nsfw_tags',
   'nsfw_text_tags',
@@ -132,7 +133,6 @@ export const PERCEPTION_META_KEYS: readonly string[] = [
   'text_tags',
   'fact_tags',
   'audio_events',
-  'visual_tag_provenance',
   'visual_tags_provenance',
   'video_analysis_duration_sec',
   'video_truncated',
@@ -223,9 +223,23 @@ export function extractPerceptionSnapshot(
 }
 
 /**
+ * 原地剥离内存元数据对象中的全部 AI / Omni 分析产物键（供 Stage 2 重分析清理历史继承快照复用）。
+ */
+export function stripAnalysisFieldsInPlace(metadata: Record<string, any> | null | undefined): void {
+  if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) {
+    return
+  }
+  for (const key of ANALYSIS_RESULT_EXIF_KEYS) {
+    if (key in metadata) {
+      delete metadata[key]
+    }
+  }
+}
+
+/**
  * 安全解析 `file_contents.meta` JSON 字符串为普通对象。
  */
-export function parseContentMetaObject(rawMeta: unknown): Record<string, any> {
+function parseContentMetaObject(rawMeta: unknown): Record<string, any> {
   if (!rawMeta) return {}
   if (typeof rawMeta === 'string') {
     const trimmed = rawMeta.trim()
@@ -233,7 +247,12 @@ export function parseContentMetaObject(rawMeta: unknown): Record<string, any> {
     try {
       const parsed = JSON.parse(trimmed)
       return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? { ...parsed } : {}
-    } catch {
+    } catch (err) {
+      logger.warn(
+        LogCategory.DATABASE_SERVICE,
+        '[exif-sanitizer] 解析 file_contents.meta JSON 失败:',
+        err
+      )
       return {}
     }
   }

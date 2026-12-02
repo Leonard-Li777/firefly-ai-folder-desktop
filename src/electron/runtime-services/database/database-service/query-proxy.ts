@@ -446,7 +446,12 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
                   quality_criteria = NULL,
                   quality_reasoning = NULL,
                   grouping_reason = NULL,
-                  grouping_confidence = NULL
+                  grouping_confidence = NULL,
+                  meta = CASE
+                    WHEN json_valid(meta) AND json_type(meta) = 'object'
+                      THEN json_remove(meta, '$.perception')
+                    ELSE '{}'
+                  END
               WHERE file_fingerprint IN (${placeholders})`
           ).run(...batch)
 
