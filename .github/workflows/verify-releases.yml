@@ -30,6 +30,10 @@ jobs:
       win_exe_name: ${{ steps.get_release.outputs.win_exe_name }}
       mac_dmg_url: ${{ steps.get_release.outputs.mac_dmg_url }}
       mac_dmg_name: ${{ steps.get_release.outputs.mac_dmg_name }}
+      mac_arm64_dmg_url: ${{ steps.get_release.outputs.mac_arm64_dmg_url }}
+      mac_arm64_dmg_name: ${{ steps.get_release.outputs.mac_arm64_dmg_name }}
+      mac_x64_dmg_url: ${{ steps.get_release.outputs.mac_x64_dmg_url }}
+      mac_x64_dmg_name: ${{ steps.get_release.outputs.mac_x64_dmg_name }}
       linux_deb_amd64_url: ${{ steps.get_release.outputs.linux_deb_amd64_url }}
       linux_deb_arm64_url: ${{ steps.get_release.outputs.linux_deb_arm64_url }}
       linux_deb_default_url: ${{ steps.get_release.outputs.linux_deb_default_url }}
@@ -98,11 +102,19 @@ jobs:
               core.setOutput('win_exe_name', winExe.name);
             }
 
-            // macOS .dmg
-            const macDmg = assets.find(a => a.name.endsWith('.dmg') && (a.name.includes(region) || !a.name.includes('intl')));
-            if (macDmg) {
-              core.setOutput('mac_dmg_url', macDmg.browser_download_url);
-              core.setOutput('mac_dmg_name', macDmg.name);
+            // macOS .dmg (split arm64 / x64 with Universal fallback)
+            const macDmgs = assets.filter(a => a.name.endsWith('.dmg') && (a.name.toLowerCase().includes(region) || !a.name.toLowerCase().includes('intl')));
+            const macArm64 = macDmgs.find(a => /arm64|aarch64/i.test(a.name)) || macDmgs[0];
+            const macX64 = macDmgs.find(a => /x64|x86_64|intel/i.test(a.name)) || macDmgs.find(a => /universal/i.test(a.name)) || macDmgs[0];
+            if (macArm64) {
+              core.setOutput('mac_arm64_dmg_url', macArm64.browser_download_url);
+              core.setOutput('mac_arm64_dmg_name', macArm64.name);
+              core.setOutput('mac_dmg_url', macArm64.browser_download_url);
+              core.setOutput('mac_dmg_name', macArm64.name);
+            }
+            if (macX64) {
+              core.setOutput('mac_x64_dmg_url', macX64.browser_download_url);
+              core.setOutput('mac_x64_dmg_name', macX64.name);
             }
 
             // Linux .deb (arch-specific & generic matching)
@@ -223,8 +235,13 @@ jobs:
     steps:
       - name: Download macOS DMG
         run: |
-          URL="${{ needs.resolve-release.outputs.mac_dmg_url }}"
-          FILE_NAME="${{ needs.resolve-release.outputs.mac_dmg_name }}"
+          if [ "${{ matrix.arch }}" = "x86_64" ]; then
+            URL="${{ needs.resolve-release.outputs.mac_x64_dmg_url || needs.resolve-release.outputs.mac_dmg_url }}"
+            FILE_NAME="${{ needs.resolve-release.outputs.mac_x64_dmg_name || needs.resolve-release.outputs.mac_dmg_name }}"
+          else
+            URL="${{ needs.resolve-release.outputs.mac_arm64_dmg_url || needs.resolve-release.outputs.mac_dmg_url }}"
+            FILE_NAME="${{ needs.resolve-release.outputs.mac_arm64_dmg_name || needs.resolve-release.outputs.mac_dmg_name }}"
+          fi
           echo "Downloading $URL -> $FILE_NAME"
           curl -L -o "$FILE_NAME" "$URL"
 
@@ -375,7 +392,7 @@ jobs:
               fi
 
               echo '=== [1/4] Updating Package Repositories ==='
-              apt-get update -y
+              apt-get -o Acquire::Retries=5 update -y || (sleep 5 && apt-get -o Acquire::Retries=5 update -y)
               
               echo '=== [2/4] Installing Xvfb and GUI Runtime Dependencies ==='
               apt-get install -y --no-install-recommends \
@@ -407,7 +424,7 @@ jobs:
 
               dpkg -i /tmp/app.deb || apt-get install -f -y
 
-              APP_EXEC=\$(which ${{ needs.resolve-release.outputs.app_name }} 2>/dev/null || find /opt /usr/bin -name 'firefly*' -type f -perm /111 2>/dev/null | head -n 1)
+              APP_EXEC=\$(which firefly-ai-folder_v4_cn 2>/dev/null || which firefly-ai-folder-v4-cn 2>/dev/null || which firefly-ai-folder_v4_intl 2>/dev/null || which ${{ needs.resolve-release.outputs.app_name }} 2>/dev/null || find /usr/bin /usr/lib /opt \\( -type f -o -type l \\) -name 'firefly*' -perm /111 2>/dev/null | grep -v 'chrome-sandbox' | grep -v '/resources/bin/' | head -n 1)
               if [ -z \"\$APP_EXEC\" ] || [ ! -x \"\$APP_EXEC\" ]; then
                 echo \"❌ Error: Executable was not found or is not executable after installation!\"
                 exit 1
@@ -536,7 +553,7 @@ jobs:
 
               dnf install -y /tmp/app.rpm || rpm -ivh --nodeps /tmp/app.rpm
 
-              APP_EXEC=\$(which ${{ needs.resolve-release.outputs.app_name }} 2>/dev/null || find /opt /usr/bin -name 'firefly*' -type f -perm /111 2>/dev/null | head -n 1)
+              APP_EXEC=\$(which firefly-ai-folder_v4_cn 2>/dev/null || which firefly-ai-folder-v4-cn 2>/dev/null || which firefly-ai-folder_v4_intl 2>/dev/null || which ${{ needs.resolve-release.outputs.app_name }} 2>/dev/null || find /usr/bin /usr/lib /opt \\( -type f -o -type l \\) -name 'firefly*' -perm /111 2>/dev/null | grep -v 'chrome-sandbox' | grep -v '/resources/bin/' | head -n 1)
               if [ -z \"\$APP_EXEC\" ] || [ ! -x \"\$APP_EXEC\" ]; then
                 echo \"❌ Error: Executable was not found or is not executable after installation!\"
                 exit 1

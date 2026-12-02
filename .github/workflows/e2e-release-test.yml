@@ -469,12 +469,14 @@ jobs:
               dpkg -i /tmp/app.deb || apt-get install -f -y
               
               APP_BIN=""
-              if [ -f "/usr/bin/firefly-ai-folder" ]; then
-                APP_BIN="/usr/bin/firefly-ai-folder"
-              elif [ -f "/usr/bin/firefly-ai-folder-cn" ]; then
-                APP_BIN="/usr/bin/firefly-ai-folder-cn"
-              elif [ -d "/opt" ]; then
-                APP_BIN=$(find /opt -name "firefly*" -type f -executable | grep -v "chrome-sandbox" | grep -v "uninstall" | head -n 1)
+              for candidate in /usr/bin/firefly-ai-folder_v4_cn /usr/bin/firefly-ai-folder-v4-cn /usr/bin/firefly-ai-folder_v4_intl /usr/bin/firefly-ai-folder /usr/bin/firefly-ai-folder-cn; do
+                if [ -x "$candidate" ]; then
+                  APP_BIN="$candidate"
+                  break
+                fi
+              done
+              if [ -z "$APP_BIN" ]; then
+                APP_BIN=$(find /usr/bin /usr/lib /opt \( -type f -o -type l \) -name "firefly*" -executable 2>/dev/null | grep -v "chrome-sandbox" | grep -v "uninstall" | grep -v "/resources/bin/" | head -n 1)
               fi
               
               if [ -z "$APP_BIN" ]; then
@@ -631,12 +633,14 @@ jobs:
               dnf install -y --nogpgcheck /tmp/app.rpm || rpm -ivh --nodeps /tmp/app.rpm
               
               APP_BIN=""
-              if [ -f "/usr/bin/firefly-ai-folder" ]; then
-                APP_BIN="/usr/bin/firefly-ai-folder"
-              elif [ -f "/usr/bin/firefly-ai-folder-cn" ]; then
-                APP_BIN="/usr/bin/firefly-ai-folder-cn"
-              elif [ -d "/opt" ]; then
-                APP_BIN=$(find /opt -name "firefly*" -type f -executable | grep -v "chrome-sandbox" | grep -v "uninstall" | head -n 1)
+              for candidate in /usr/bin/firefly-ai-folder_v4_cn /usr/bin/firefly-ai-folder-v4-cn /usr/bin/firefly-ai-folder_v4_intl /usr/bin/firefly-ai-folder /usr/bin/firefly-ai-folder-cn; do
+                if [ -x "$candidate" ]; then
+                  APP_BIN="$candidate"
+                  break
+                fi
+              done
+              if [ -z "$APP_BIN" ]; then
+                APP_BIN=$(find /usr/bin /usr/lib /opt \( -type f -o -type l \) -name "firefly*" -executable 2>/dev/null | grep -v "chrome-sandbox" | grep -v "uninstall" | grep -v "/resources/bin/" | head -n 1)
               fi
               
               if [ -z "$APP_BIN" ]; then
