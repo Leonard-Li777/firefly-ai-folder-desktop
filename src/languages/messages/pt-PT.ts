@@ -540,11 +540,6 @@ export default {
   '4035': 'Imagem GIF',
   '4036': 'Áudio MP3',
   '4037': 'Vídeo MP4',
-  '4040': 'Clique duas vezes para abrir',
-  '4041': 'Cancelar seleção',
-  '4042': 'Selecionar este item',
-  '4043': 'Aguardando',
-  '4044': 'A analisar',
   '4052': 'Cancelar seleção total',
   '4111': 'Todos os ficheiros analisados',
   '4132': 'A IA está a analisar e organizar o plano...',
@@ -1329,8 +1324,6 @@ export default {
     'Depois de ligá-lo, os modelos locais e de nuvem podem iniciar o modo de pensamento, o que pode melhorar a qualidade da análise de IA, mas aumentará muito o tempo de resposta.',
   '7874': 'Fila de análise',
   '7900': 'O modelo está a ser alterado, aguarde',
-  '7901': 'O ficheiro original foi perdido ou movido no disco',
-  '7902': 'Perdido',
   '7907': 'Personalização avançada de palavras de prompt de IA',
   '7908':
     'Personalize palavras de prompt para ajustar o modelo para nomear a categoria e pontuar a qualidade e recomendar o modelo de nuvem para seguir melhor',
@@ -1563,10 +1556,13 @@ export default {
   '8522': 'Série de documentos',
   '8523': 'Projetos de engenharia',
   '8524': 'Confiança',
+  '8525': 'O ficheiro original foi perdido ou movido no disco',
   '8526': 'Falha ao abrir o arquivo: {message}',
+  '8527': 'Perdido',
   '8528': 'Razão de falha desconhecida',
   '8529': 'Análise concluída',
   '8530': 'A aguardar na fila de análise',
+  '8531': 'A analisar',
   '8542': 'Já adicionado à fila de análise',
   '8550': 'Nova organização',
   '8552': 'Vá em frente',
@@ -11509,6 +11505,16 @@ export default {
   '33582':
     'O número de diretórios atingiu o limite máximo ou os arquivos correspondentes foram classificados',
   '33583': 'O diretório "{name}" foi criado e classificado em arquivos {count}',
+  '33647':
+    'Veja detalhes das causas das exceções do serviço de IA e sugestões de solução de problemas',
+  '33648': 'Mais tags ({{count}})',
+  '33649':
+    'Veja os métodos de aquisição da Firefly, o fluxo de receitas e despesas e as regras de desbloqueio de cotas do catálogo',
+  '33650':
+    'Confirme a quantidade de vaga-lumes necessária para a operação atual e verifique o saldo da conta',
+  '33651':
+    'Visualize a versão da Firefly AI Folder, status do mecanismo, confirmações de código aberto e informações de atualização',
+  '33652': 'Modifique a descrição da política da organização do diretório virtual atual',
   '34076': '[Título da obra]_[Capítulo do Volume]_[pontos da trama]',
   '34590': '[Fornecedor ou projecto]_[tipo de Documento]_[lote ou mês]',
   '34912': '[Nome do documento]_[proprietário]_[Data ou número da chave]',

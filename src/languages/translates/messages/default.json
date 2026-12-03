@@ -475,7 +475,7 @@
     "de-DE": "Universelles Dokumentenspeicher- und Klassifizierungssystem",
     "fr-FR": "Système universel de stockage et de classification de documents",
     "ko-KR": "범용 문서 저장 및 분류 시스템",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(35316-35331)"],
+    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(37311-37326)"],
     "$id": 31881,
     "$reviewed": {
       "ar-EG": "9a36d7ea",
@@ -499,7 +499,7 @@
     "de-DE": "Es handelt sich um ein umfassendes Organisationssystem, das sich für alltägliche Dokumente, allgemeine Informationen und unbeliebte, nicht klassifizierte Dokumente eignet. Es gibt keine Einschränkungen für die Veröffentlichung aller Formate.",
     "fr-FR": "Il s'agit d'un système d'organisation complet adapté aux documents divers quotidiens, aux informations générales et aux documents non classifiés impopulaires. Il n'y a aucune restriction sur la sortie de tous les formats.",
     "ko-KR": "일상 잡다한 문서, 일반 정보, 인기 없는 미분류 문서에 적합한 종합 정리 시스템입니다. 모든 형식의 출시에는 제한이 없습니다.",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(35425-35467)"],
+    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(37420-37462)"],
     "$id": 31882,
     "$reviewed": {
       "ar-EG": "32ce32aa",
@@ -523,7 +523,7 @@
     "de-DE": "[Erstellungsdatum]_[Unternehmensklassifizierung]_[Dateiname]",
     "fr-FR": "[Date de création]_[Classification d'entreprise]_[Nom du fichier]",
     "ko-KR": "[생성일]_[업종분류]_[파일명]",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(35545-35569)"],
+    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(37540-37564)"],
     "$id": 31883,
     "$reviewed": {
       "ar-EG": "fe9e0b6f",
@@ -547,7 +547,7 @@
     "de-DE": "01-Posteingang & Sortierung",
     "fr-FR": "01-Réception et tri",
     "ko-KR": "01-수신 및 분류",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(35708-35719)"],
+    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(37703-37714)"],
     "$id": 31884,
     "$reviewed": {
       "ar-EG": "95c6b7ee",
@@ -571,7 +571,7 @@
     "de-DE": "Ausstehende und vorübergehende Übertragung",
     "fr-FR": "Transfert en attente et temporaire",
     "ko-KR": "보류 중 및 임시 이전",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(35751-35763)"],
+    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(37746-37758)"],
     "$id": 31885,
     "$reviewed": {
       "ar-EG": "ae2e928b",
@@ -595,7 +595,7 @@
     "de-DE": "Kürzlich verwendet",
     "fr-FR": "Récemment utilisé",
     "ko-KR": "최근에 사용됨",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(35776-35784)"],
+    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(37771-37779)"],
     "$id": 31886,
     "$reviewed": {
       "ar-EG": "a6000b70",
@@ -619,7 +619,7 @@
     "de-DE": "02-Kategorisierte Ablage",
     "fr-FR": "02-Stockage par catégorie",
     "ko-KR": "02-카테고리별 보관",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(35826-35837)"],
+    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(37821-37832)"],
     "$id": 31887,
     "$reviewed": {
       "ar-EG": "f176e62e",
@@ -643,7 +643,7 @@
     "de-DE": "Dokumente und Informationen",
     "fr-FR": "Documents et informations",
     "ko-KR": "문서 및 정보",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(35882-35891)"],
+    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(37877-37886)"],
     "$id": 31888,
     "$reviewed": {
       "ar-EG": "95ffe5f8",
@@ -667,7 +667,7 @@
     "de-DE": "Medien & Bilder",
     "fr-FR": "Médias et images",
     "ko-KR": "미디어 및 사진",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(35916-35925)"],
+    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(37911-37920)"],
     "$id": 31889,
     "$reviewed": {
       "ar-EG": "24fdf54c",
@@ -691,7 +691,7 @@
     "de-DE": "Anwendungen und Software",
     "fr-FR": "Applications et logiciels",
     "ko-KR": "애플리케이션 및 소프트웨어",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(35950-35959)"],
+    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(37945-37954)"],
     "$id": 31890,
     "$reviewed": {
       "ar-EG": "e6f4e073",
@@ -715,7 +715,7 @@
     "de-DE": "03-Langzeitarchivierung",
     "fr-FR": "03-Archivage longue durée",
     "ko-KR": "03-장기 아카이빙",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(36012-36023)"],
+    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38007-38018)"],
     "$id": 31891,
     "$reviewed": {
       "ar-EG": "36b95269",
@@ -739,7 +739,7 @@
     "de-DE": "Archiv abgeschlossen",
     "fr-FR": "Archive terminée",
     "ko-KR": "아카이브 완료",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(36055-36064)"],
+    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38050-38059)"],
     "$id": 31892,
     "$reviewed": {
       "ar-EG": "e9d3fb4e",
@@ -763,7 +763,7 @@
     "de-DE": "Wichtiges Backup",
     "fr-FR": "Sauvegarde importante",
     "ko-KR": "중요한 백업",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(36077-36085)"],
+    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38072-38080)"],
     "$id": 31893,
     "$reviewed": {
       "ar-EG": "00772f85",
@@ -787,7 +787,7 @@
     "de-DE": "Firefly Offiziell",
     "fr-FR": "Firefly Officiel",
     "ko-KR": "Firefly 공식",
-    "$files": ["src/electron/runtime-services/database/database.ts(30414-30428)"],
+    "$files": ["src/electron/runtime-services/database/database.ts(41171-41185)"],
     "$id": 22920,
     "$reviewed": {
       "ar-EG": "4fdebf47",
@@ -799,30 +799,6 @@
       "ko-KR": "38b0b6fb",
       "pt-PT": "f0f47c04",
       "ru-RU": "2fa6a640"
-    }
-  },
-  "正在处理中，请等待当前任务完成": {
-    "en-US": "Processing, please wait for the current task to be completed",
-    "es-ES": "Procesando, espere a que se complete la tarea actual",
-    "ar-EG": "جاري المعالجة، يرجى الانتظار حتى تكتمل المهمة الحالية",
-    "pt-PT": "Processando, aguarde a conclusão da tarefa atual",
-    "ru-RU": "Обработка, пожалуйста, дождитесь завершения текущей задачи",
-    "ja-JP": "処理しています。現在のタスクが完了するまでお待ちください",
-    "de-DE": "Wird verarbeitet. Bitte warten Sie, bis die aktuelle Aufgabe abgeschlossen ist",
-    "fr-FR": "Traitement en cours, veuillez attendre que la tâche en cours soit terminée",
-    "ko-KR": "처리 중입니다. 현재 작업이 완료될 때까지 기다려 주세요.",
-    "$files": ["src/electron/runtime-services/integration/file-scanner-integration.ts(3263-3282)"],
-    "$id": 7661,
-    "$reviewed": {
-      "ar-EG": "c74bf58a",
-      "de-DE": "c39adba5",
-      "en-US": "122668f1",
-      "es-ES": "2df91ab2",
-      "fr-FR": "9fb007d7",
-      "ja-JP": "227603b9",
-      "ko-KR": "5841ca18",
-      "pt-PT": "7e395997",
-      "ru-RU": "ec45c3a1"
     }
   },
   "配额已用尽：已分析 {count} 个私有目录文件，当前配额为 {quota} 个文件。可以通过邀请好友解锁更多额度。": {
@@ -847,6 +823,30 @@
       "ko-KR": "65f096cf",
       "pt-PT": "77aa09dd",
       "ru-RU": "e5830b9e"
+    }
+  },
+  "正在处理中，请等待当前任务完成": {
+    "en-US": "Processing, please wait for the current task to be completed",
+    "es-ES": "Procesando, espere a que se complete la tarea actual",
+    "ar-EG": "جاري المعالجة، يرجى الانتظار حتى تكتمل المهمة الحالية",
+    "pt-PT": "Processando, aguarde a conclusão da tarefa atual",
+    "ru-RU": "Обработка, пожалуйста, дождитесь завершения текущей задачи",
+    "ja-JP": "処理しています。現在のタスクが完了するまでお待ちください",
+    "de-DE": "Wird verarbeitet. Bitte warten Sie, bis die aktuelle Aufgabe abgeschlossen ist",
+    "fr-FR": "Traitement en cours, veuillez attendre que la tâche en cours soit terminée",
+    "ko-KR": "처리 중입니다. 현재 작업이 완료될 때까지 기다려 주세요.",
+    "$files": ["src/electron/runtime-services/integration/file-scanner-integration.ts(3263-3282)"],
+    "$id": 7661,
+    "$reviewed": {
+      "ar-EG": "c74bf58a",
+      "de-DE": "c39adba5",
+      "en-US": "122668f1",
+      "es-ES": "2df91ab2",
+      "fr-FR": "9fb007d7",
+      "ja-JP": "227603b9",
+      "ko-KR": "5841ca18",
+      "pt-PT": "7e395997",
+      "ru-RU": "ec45c3a1"
     }
   },
   "云端执行失败": {
@@ -1014,7 +1014,7 @@
     "de-DE": "Datenbank kann nicht automatisch initialisiert werden: Es wurde keine Sprache angegeben",
     "fr-FR": "Impossible d'initialiser automatiquement la base de données : aucune langue n'a été spécifiée",
     "ko-KR": "데이터베이스를 자동 초기화할 수 없습니다. 언어가 지정되지 않았습니다.",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(4583-4604)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(4619-4640)"],
     "$id": 7771,
     "$reviewed": {
       "ar-EG": "1f2617cb",
@@ -1038,7 +1038,7 @@
     "de-DE": "Bei der Datenbankinitialisierung muss der Sprachcode angegeben werden",
     "fr-FR": "L'initialisation de la base de données doit spécifier le code de langue",
     "ko-KR": "데이터베이스 초기화에서는 언어 코드를 지정해야 합니다.",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(5092-5110)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(5128-5146)"],
     "$id": 7772,
     "$reviewed": {
       "ar-EG": "0ab0cb70",
@@ -1062,7 +1062,7 @@
     "de-DE": "Migrationssicherungsdatei erkannt, wird wiederhergestellt...",
     "fr-FR": "Fichier de sauvegarde de migration détecté, restauration...",
     "ko-KR": "마이그레이션 백업 파일이 감지되었습니다. 복원 중...",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(5719-5740)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(5755-5776)"],
     "$id": 7633,
     "$reviewed": {
       "ar-EG": "001362dc",
@@ -1086,7 +1086,7 @@
     "de-DE": "Datenbank aus Sicherung wiederhergestellt",
     "fr-FR": "Base de données restaurée à partir d'une sauvegarde",
     "ko-KR": "백업에서 복원된 데이터베이스",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(6266-6279)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(6694-6707)"],
     "$id": 7634,
     "$reviewed": {
       "ar-EG": "4e4a5c28",
@@ -1110,7 +1110,7 @@
     "de-DE": "Das Wiederherstellen des Backups ist fehlgeschlagen",
     "fr-FR": "La restauration de la sauvegarde a échoué",
     "ko-KR": "백업 복원 실패",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(6372-6382)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(6800-6810)"],
     "$id": 7635,
     "$reviewed": {
       "ar-EG": "429b25eb",
@@ -1134,7 +1134,7 @@
     "de-DE": "Die Datenbankinitialisierung ist fehlgeschlagen",
     "fr-FR": "L'initialisation de la base de données a échoué",
     "ko-KR": "데이터베이스 초기화 실패",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(10740-10752)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(11168-11180)"],
     "$id": 7636,
     "$reviewed": {
       "ar-EG": "ee103169",
@@ -1158,7 +1158,7 @@
     "de-DE": "Das Bereinigen verwaister Elemente in der Analysewarteschlange ist fehlgeschlagen",
     "fr-FR": "Échec du nettoyage des éléments orphelins de la file d'attente d'analyse",
     "ko-KR": "분석 대기열 고아 항목을 정리하지 못했습니다.",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(11753-11768)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(12181-12196)"],
     "$id": 7653,
     "$reviewed": {
       "ar-EG": "ff29ab73",
@@ -1182,7 +1182,7 @@
     "de-DE": "Brandneue Installation, bereit für die Architekturinitialisierung (Genesis Baseline V1)...",
     "fr-FR": "Nouvelle installation, prête à effectuer l'initialisation de l'architecture (Genesis Baseline V1)...",
     "ko-KR": "새로운 설치,아키텍처 초기화를 수행 할 준비가되었습니다...",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(12131-12174)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(12559-12602)"],
     "$id": 19637,
     "$reviewed": {
       "ar-EG": "3ef49030",
@@ -1206,7 +1206,7 @@
     "de-DE": "Datentabelle konnte nicht erstellt werden",
     "fr-FR": "Échec de la création de la table de données",
     "ko-KR": "데이터 테이블을 생성하지 못했습니다.",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(12265-12276)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(12693-12704)"],
     "$id": 7657,
     "$reviewed": {
       "ar-EG": "53b849e8",
@@ -1230,7 +1230,7 @@
     "de-DE": "Das Senden der Frontend-Benachrichtigung ist fehlgeschlagen",
     "fr-FR": "Échec de l'envoi de la notification frontale",
     "ko-KR": "프런트엔드 알림을 보내지 못했습니다.",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(14133-14145)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(16131-16143)"],
     "$id": 7658,
     "$reviewed": {
       "ar-EG": "e097b0a7",
@@ -1645,7 +1645,7 @@
     "fr-FR": "Toutes les données d'analyse de l'IA ont été réinitialisées",
     "ko-KR": "모든 AI 분석 데이터가 재설정되었습니다.",
     "$files": [
-      "src/electron/runtime-services/database/database-service/query-proxy.ts(41295-41310)"
+      "src/electron/runtime-services/database/database-service/query-proxy.ts(41436-41451)"
     ],
     "$id": 7659,
     "$reviewed": {
@@ -1671,7 +1671,7 @@
     "fr-FR": "Échec de la réinitialisation de toutes les données d'analyse IA",
     "ko-KR": "모든 AI 분석 데이터를 재설정하지 못했습니다.",
     "$files": [
-      "src/electron/runtime-services/database/database-service/query-proxy.ts(41384-41400)"
+      "src/electron/runtime-services/database/database-service/query-proxy.ts(41525-41541)"
     ],
     "$id": 7660,
     "$reviewed": {

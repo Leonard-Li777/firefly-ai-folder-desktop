@@ -381,7 +381,7 @@
     "ko-KR": "데이터베이스가 초기화되지 않았습니다",
     "$files": [
       "src/electron/runtime-services/analysis-queue-service/file-processor/handle-empty-file.ts(691-702)",
-      "src/electron/runtime-services/analysis-queue-service/file-processor/save-cloud-result.ts(3156-3167)",
+      "src/electron/runtime-services/analysis-queue-service/file-processor/save-cloud-result.ts(3180-3191)",
       "src/electron/runtime-services/analysis-queue-service/file-processor/save-local-cache-result.ts(1621-1632)"
     ],
     "$id": 8130,
