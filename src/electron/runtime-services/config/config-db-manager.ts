@@ -888,6 +888,43 @@ export class ConfigDbManager {
         return
       }
 
+      // 启动防卡顿快路径：仅当文件尺寸/mtime 与语种印记未变，且全部官方流与通用流完整存在时才跳过解析与写库
+      const fileStat = fs.statSync(configPath)
+      const seedPrefix = `${language}|${path.basename(configPath)}|${fileStat.size}|${Math.trunc(fileStat.mtimeMs)}`
+      try {
+        const storedStampRow = db
+          .prepare(
+            `SELECT value FROM system_config WHERE key = 'LOCAL_WORKFLOWS_SEED_STAMP' LIMIT 1`
+          )
+          .get() as { value: string } | undefined
+        const storedStamp = storedStampRow?.value ? JSON.parse(storedStampRow.value) : undefined
+        if (typeof storedStamp === 'string' && storedStamp.startsWith(`${seedPrefix}|`)) {
+          const expectedCount = Number(storedStamp.slice(seedPrefix.length + 1))
+          const officialCountRow = db
+            .prepare(`SELECT COUNT(*) AS cnt FROM local_workflows WHERE source = 'official'`)
+            .get() as { cnt: number } | undefined
+          const generalInboxRow = db
+            .prepare(
+              `SELECT 1 FROM local_workflows WHERE id = 'builtin.workflow.general-inbox' LIMIT 1`
+            )
+            .get()
+          if (
+            Number.isFinite(expectedCount) &&
+            expectedCount > 0 &&
+            (officialCountRow?.cnt ?? 0) >= expectedCount &&
+            generalInboxRow
+          ) {
+            logger.debug(
+              LogCategory.CONFIG,
+              `ConfigDbManager: local_workflows 种子印记未变化 (${storedStamp})，跳过重复 JSON 解析与事务 upsert`
+            )
+            return
+          }
+        }
+      } catch {
+        // 印记探测异常时按正常全量导入兜底，不阻断初始化
+      }
+
       const raw = fs.readFileSync(configPath, 'utf-8')
       let workflows: any[] = []
       try {
@@ -903,6 +940,7 @@ export class ConfigDbManager {
       }
 
       const dao = new LocalWorkflowDao(db)
+      let failedUpserts = 0
       db.transaction(() => {
         for (const item of workflows) {
           try {
@@ -934,6 +972,7 @@ export class ConfigDbManager {
               icon_svg: item.icon_svg
             } as any)
           } catch (err) {
+            failedUpserts += 1
             logger.error(LogCategory.CONFIG, `ConfigDbManager: 写入工作流失败 [${item.id}]:`, err)
           }
         }
@@ -941,14 +980,21 @@ export class ConfigDbManager {
         try {
           this.ensureUniversalGeneralWorkflowInDb(db)
         } catch (err) {
+          failedUpserts += 1
           logger.error(LogCategory.CONFIG, 'ConfigDbManager: 写入官方通用工作流失败:', err)
+        }
+        if (failedUpserts === 0) {
+          const seedStamp = `${seedPrefix}|${workflows.length}`
+          db.prepare(
+            `INSERT OR REPLACE INTO system_config (key, value, updated_at) VALUES ('LOCAL_WORKFLOWS_SEED_STAMP', ?, ?)`
+          ).run(JSON.stringify(seedStamp), new Date().toISOString())
         }
       })()
 
-      this.localWorkflows = dao.getAll()
+      // 紧接着 loadAllConfigsFromDb 会统一反序列化一次 local_workflows，此处不再冗余全表 getAll()
       logger.debug(
         LogCategory.CONFIG,
-        `ConfigDbManager: 初始 local_workflows 配置加载完成 (${this.localWorkflows.length} 个工作流, 语言: ${language})`
+        `ConfigDbManager: 初始 local_workflows 配置写入完成 (${workflows.length} 个官方流, 语言: ${language})`
       )
     } catch (error) {
       logger.error(LogCategory.CONFIG, 'ConfigDbManager: 加载初始 local_workflow 失败:', error)

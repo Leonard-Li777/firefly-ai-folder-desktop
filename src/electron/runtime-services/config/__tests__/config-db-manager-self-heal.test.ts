@@ -429,4 +429,170 @@ describe('Ticket 04: ConfigDbManager 空库自愈补译、单飞、代际围栏�
     })
     expect(getSpy).toHaveBeenCalledTimes(2)
   })
+
+  it('loadInitialLocalWorkflowsToDb 命中未变更种子印记时跳过重复大 JSON 解析与写库，印记失效时自动重导', async () => {
+    const fs = await import('node:fs')
+    const os = await import('node:os')
+    const path = await import('node:path')
+    const { LocalWorkflowDao } = await import('../../database/dao/modular-resource-dao')
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ff-wf-seed-'))
+    const wfPath = path.join(tmpDir, 'local_workflow_zh-CN.json')
+    try {
+      fs.writeFileSync(
+        wfPath,
+        JSON.stringify([
+          {
+            id: 'builtin.workflow.sample-seed',
+            name: '样本工作流',
+            persona: 'general',
+            category: 'office',
+            summary: '测试种子跳过',
+            workspace_config: {}
+          }
+        ]),
+        'utf-8'
+      )
+
+      const mgr = ConfigDbManager.getInstance()
+      const pathSpy = vi
+        .spyOn(mgr as any, 'getConfigFilePath')
+        .mockImplementation((name: string) =>
+          name === 'local_workflow_zh-CN.json' ? wfPath : path.join(tmpDir, name)
+        )
+      const upsertSpy = vi.spyOn(LocalWorkflowDao.prototype, 'upsert')
+
+      // 首次导入：应执行 upsert 并写入 LOCAL_WORKFLOWS_SEED_STAMP
+      ;(mgr as any).loadInitialLocalWorkflowsToDb(db, 'zh-CN')
+      expect(upsertSpy).toHaveBeenCalledTimes(2)
+      const stampRow = db
+        .prepare(`SELECT value FROM system_config WHERE key = 'LOCAL_WORKFLOWS_SEED_STAMP'`)
+        .get() as { value: string } | undefined
+      expect(stampRow).toBeDefined()
+      expect(
+        db.prepare(`SELECT COUNT(*) AS cnt FROM local_workflows WHERE source = 'official'`).get()
+      ).toEqual({ cnt: 2 })
+
+      // 二次导入（同文件大小与 mtime）：应命中种子印记，零 upsert 事务
+      upsertSpy.mockClear()
+      ;(mgr as any).loadInitialLocalWorkflowsToDb(db, 'zh-CN')
+      expect(upsertSpy).not.toHaveBeenCalled()
+
+      // 若官方流意外被删空，印记守卫应自动失效并重新导入
+      db.prepare(`DELETE FROM local_workflows`).run()
+      ;(mgr as any).loadInitialLocalWorkflowsToDb(db, 'zh-CN')
+      expect(upsertSpy).toHaveBeenCalledTimes(2)
+      expect(
+        db.prepare(`SELECT COUNT(*) AS cnt FROM local_workflows WHERE source = 'official'`).get()
+      ).toEqual({ cnt: 2 })
+
+      // 变更 JSON 文件内容（尺寸变化）：印记应自动失效重导
+      upsertSpy.mockClear()
+      fs.writeFileSync(
+        wfPath,
+        JSON.stringify([
+          {
+            id: 'builtin.workflow.sample-seed',
+            name: '样本工作流-已更新',
+            persona: 'general',
+            category: 'office',
+            summary: '内容变更触发重导',
+            workspace_config: {}
+          },
+          {
+            id: 'builtin.workflow.sample-seed-2',
+            name: '样本工作流2',
+            persona: 'general',
+            category: 'office',
+            summary: '新增工作流',
+            workspace_config: {}
+          }
+        ]),
+        'utf-8'
+      )
+      ;(mgr as any).loadInitialLocalWorkflowsToDb(db, 'zh-CN')
+      expect(upsertSpy).toHaveBeenCalledTimes(3)
+
+      // 切换语言（zh-CN -> en-US）：即便共用同文件名兜底也因语种变化重新导入
+      upsertSpy.mockClear()
+      const enPath = path.join(tmpDir, 'local_workflow_en-US.json')
+      fs.writeFileSync(
+        enPath,
+        JSON.stringify([
+          {
+            id: 'builtin.workflow.sample-seed-en',
+            name: 'Sample EN Workflow',
+            persona: 'general',
+            category: 'office',
+            summary: 'Language switch re-seed',
+            workspace_config: {}
+          }
+        ]),
+        'utf-8'
+      )
+      pathSpy.mockImplementation((name: string) =>
+        name === 'local_workflow_en-US.json' ? enPath : path.join(tmpDir, name)
+      )
+      ;(mgr as any).loadInitialLocalWorkflowsToDb(db, 'en-US')
+      expect(upsertSpy).toHaveBeenCalledTimes(2)
+
+      pathSpy.mockRestore()
+      upsertSpy.mockRestore()
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true })
+    }
+  })
+
+  it('ensureCompatibilityTables 覆盖全部 12 种历史脏语言变体并一次性清理，干净库跳过冗余全表扫描', () => {
+    db.exec(`
+      CREATE TABLE IF NOT EXISTS file_vectors (id INTEGER PRIMARY KEY);
+      INSERT INTO files (file_fingerprint, extension, language)
+      VALUES ('fp_01', '.txt', 'zh'),
+             ('fp_02', '.txt', 'zh_CN'),
+             ('fp_03', '.txt', 'zh-cn'),
+             ('fp_04', '.txt', 'en'),
+             ('fp_05', '.txt', 'en_US'),
+             ('fp_06', '.txt', 'en-us'),
+             ('fp_07', '.txt', 'ja'),
+             ('fp_08', '.txt', 'ja_JP'),
+             ('fp_09', '.txt', 'ja-jp'),
+             ('fp_10', '.txt', 'ko'),
+             ('fp_11', '.txt', 'ko_KR'),
+             ('fp_12', '.txt', 'ko-kr');
+    `)
+
+    const prevDb = (databaseService as any)._db
+    ;(databaseService as any)._db = db
+    try {
+      ;(databaseService as any).ensureCompatibilityTables()
+      expect(
+        db
+          .prepare(`SELECT name FROM sqlite_master WHERE type='table' AND name='file_vectors'`)
+          .get()
+      ).toBeUndefined()
+      const langs = db
+        .prepare(`SELECT file_fingerprint, language FROM files ORDER BY file_fingerprint ASC`)
+        .all() as Array<{ file_fingerprint: string; language: string }>
+      expect(langs).toEqual([
+        { file_fingerprint: 'fp_01', language: 'zh-CN' },
+        { file_fingerprint: 'fp_02', language: 'zh-CN' },
+        { file_fingerprint: 'fp_03', language: 'zh-CN' },
+        { file_fingerprint: 'fp_04', language: 'en-US' },
+        { file_fingerprint: 'fp_05', language: 'en-US' },
+        { file_fingerprint: 'fp_06', language: 'en-US' },
+        { file_fingerprint: 'fp_07', language: 'ja-JP' },
+        { file_fingerprint: 'fp_08', language: 'ja-JP' },
+        { file_fingerprint: 'fp_09', language: 'ja-JP' },
+        { file_fingerprint: 'fp_10', language: 'ko-KR' },
+        { file_fingerprint: 'fp_11', language: 'ko-KR' },
+        { file_fingerprint: 'fp_12', language: 'ko-KR' }
+      ])
+
+      // 干净库再次执行：不应触发 UPDATE/DROP 写事务
+      const execSpy = vi.spyOn(db, 'exec')
+      ;(databaseService as any).ensureCompatibilityTables()
+      expect(execSpy).not.toHaveBeenCalled()
+    } finally {
+      ;(databaseService as any)._db = prevDb
+    }
+  })
 })

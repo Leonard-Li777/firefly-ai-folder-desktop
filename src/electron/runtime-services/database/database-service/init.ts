@@ -396,25 +396,68 @@ export class DatabaseInitMixin extends DatabaseMigrationMixin {
   protected ensureCompatibilityTables(): void {
     if (!this._db) return
     try {
-      // 创世期卫生：即便历史库残留只读/堆表，也在此彻底剔除（语义与向量改由 Omni 托管）
-      this._db.exec(`
-        DROP TABLE IF EXISTS file_vectors;
-        DROP TABLE IF EXISTS antonym_pairs;
-        DROP TABLE IF EXISTS hownet_word_concepts;
-        DROP TABLE IF EXISTS hownet_concepts;
-        DROP TABLE IF EXISTS hownet_words;
-        DROP TABLE IF EXISTS omw_sense_relations;
-        DROP TABLE IF EXISTS omw_relations;
-        DROP TABLE IF EXISTS omw_lexical_entries;
-        DROP TABLE IF EXISTS omw_synsets;
-        DROP TABLE IF EXISTS omw_languages;
+      // 创世期卫生：仅当历史库残留已废弃只读/堆表时才触发 DROP，避免常规启动无谓元数据写锁
+      const legacyTable = this._db
+        .prepare(
+          `SELECT 1 FROM sqlite_master WHERE type = 'table' AND name IN (
+             'file_vectors', 'antonym_pairs', 'hownet_word_concepts', 'hownet_concepts',
+             'hownet_words', 'omw_sense_relations', 'omw_relations', 'omw_lexical_entries',
+             'omw_synsets', 'omw_languages'
+           ) LIMIT 1`
+        )
+        .get()
+      if (legacyTable) {
+        this._db.exec(`
+          DROP TABLE IF EXISTS file_vectors;
+          DROP TABLE IF EXISTS antonym_pairs;
+          DROP TABLE IF EXISTS hownet_word_concepts;
+          DROP TABLE IF EXISTS hownet_concepts;
+          DROP TABLE IF EXISTS hownet_words;
+          DROP TABLE IF EXISTS omw_sense_relations;
+          DROP TABLE IF EXISTS omw_relations;
+          DROP TABLE IF EXISTS omw_lexical_entries;
+          DROP TABLE IF EXISTS omw_synsets;
+          DROP TABLE IF EXISTS omw_languages;
+        `)
+      }
 
-        -- 历史存量语言字段归一化为 BCP 47 规范格式（如 zh-CN, en-US）
-        UPDATE files SET language = 'zh-CN' WHERE language IN ('zh', 'zh_CN', 'zh-cn');
-        UPDATE files SET language = 'en-US' WHERE language IN ('en', 'en_US', 'en-us');
-        UPDATE files SET language = 'ja-JP' WHERE language IN ('ja', 'ja_JP', 'ja-jp');
-        UPDATE files SET language = 'ko-KR' WHERE language IN ('ko', 'ko_KR', 'ko-kr');
-      `)
+      // 历史存量语言字段归一化为 BCP 47 规范格式：先轻量探测，仅在存在非规范语言值时单遍 UPDATE，避免每次启动 4 轮全表扫
+      const hasLegacyLang = this._db
+        .prepare(
+          `SELECT 1 FROM files WHERE language IN (
+             'zh', 'zh_CN', 'zh-cn',
+             'en', 'en_US', 'en-us',
+             'ja', 'ja_JP', 'ja-jp',
+             'ko', 'ko_KR', 'ko-kr'
+           ) LIMIT 1`
+        )
+        .get()
+      if (hasLegacyLang) {
+        this._db.exec(`
+          UPDATE files
+          SET language = CASE language
+            WHEN 'zh' THEN 'zh-CN'
+            WHEN 'zh_CN' THEN 'zh-CN'
+            WHEN 'zh-cn' THEN 'zh-CN'
+            WHEN 'en' THEN 'en-US'
+            WHEN 'en_US' THEN 'en-US'
+            WHEN 'en-us' THEN 'en-US'
+            WHEN 'ja' THEN 'ja-JP'
+            WHEN 'ja_JP' THEN 'ja-JP'
+            WHEN 'ja-jp' THEN 'ja-JP'
+            WHEN 'ko' THEN 'ko-KR'
+            WHEN 'ko_KR' THEN 'ko-KR'
+            WHEN 'ko-kr' THEN 'ko-KR'
+            ELSE language
+          END
+          WHERE language IN (
+            'zh', 'zh_CN', 'zh-cn',
+            'en', 'en_US', 'en-us',
+            'ja', 'ja_JP', 'ja-jp',
+            'ko', 'ko_KR', 'ko-kr'
+          );
+        `)
+      }
 
       // 开发/既有 version=1 本地库若早于 dimension_tree_snapshots 建表前生成，
       // 通过单一事实源 GENESIS_DIMENSION_TREE_SNAPSHOT_DDL 原位幂等补建（不新增 ALTER TABLE 迁移）
