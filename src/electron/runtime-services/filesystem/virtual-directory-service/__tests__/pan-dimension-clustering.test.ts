@@ -15,6 +15,8 @@ import {
   buildStableClusterId,
   encodeFloat32Blob,
   loadPanClusterSnapshots,
+  savePanClusterSnapshots,
+  tryIncrementalCentroidAbsorb,
   upsertUserClusterOverride
 } from '../pan-cluster-persistence'
 import { tagTreeQueryFilterMixin } from '../tag-tree-query-filter'
@@ -3980,5 +3982,395 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
       configSpy.mockRestore()
       db.close()
     }
+  })
+
+  it('AC-2：多级 .cluster_ 嵌套装配、同域共享 L1 去重计数、跨媒体域隔离、pathCountMap 与持久化 path 往返保真', async () => {
+    clearPanDimensionClusterCache()
+    const db = new Database(':memory:')
+    db.exec(`
+      CREATE TABLE pan_cluster_snapshots (
+        workspace_id TEXT NOT NULL,
+        root_group_code TEXT NOT NULL,
+        media_domain TEXT NOT NULL,
+        cluster_id TEXT NOT NULL,
+        concept_code TEXT,
+        display_name TEXT NOT NULL,
+        cluster_path_json TEXT,
+        naming_tier TEXT NOT NULL DEFAULT 'medoid',
+        centroid_blob BLOB,
+        member_tag_keys_json TEXT NOT NULL,
+        embedding_profile TEXT NOT NULL,
+        updated_at INTEGER NOT NULL,
+        PRIMARY KEY (workspace_id, root_group_code, media_domain, cluster_id)
+      );
+    `)
+
+    // 1. 路径级 buildStableClusterId 与 cluster_path_json 持久化往返（不同 L1 下同名 L2 互不覆盖）
+    const idPhotoBasic = buildStableClusterId(
+      'builtin.content_tags',
+      'image',
+      '基础',
+      undefined,
+      ['摄影', '基础']
+    )
+    const idCodeBasic = buildStableClusterId(
+      'builtin.content_tags',
+      'image',
+      '基础',
+      undefined,
+      ['编程', '基础']
+    )
+    expect(idPhotoBasic).not.toBe(idCodeBasic)
+
+    savePanClusterSnapshots(db, 'ws_hier', 'builtin.content_tags', 'image', 'classic_light', [
+      {
+        folderName: '基础',
+        path: ['摄影', '基础'],
+        namingTier: 'consensus',
+        centroidEmbedding: [1, 0, 0, 0],
+        fingerprints: ['_ext.p1', '_ext.p2']
+      },
+      {
+        folderName: '基础',
+        path: ['编程', '基础'],
+        namingTier: 'consensus',
+        centroidEmbedding: [0, 1, 0, 0],
+        fingerprints: ['_ext.c1', '_ext.c2']
+      }
+    ])
+    const loadedSnaps = loadPanClusterSnapshots(
+      db,
+      'ws_hier',
+      'builtin.content_tags',
+      'image',
+      'classic_light'
+    )
+    expect(loadedSnaps.length).toBe(2)
+    expect(loadedSnaps.map(s => s.path)).toEqual(
+      expect.arrayContaining([
+        ['摄影', '基础'],
+        ['编程', '基础']
+      ])
+    )
+
+    // SWR 增量吸附 + rename 覆盖保持 L1 前缀并同步更新 path 末段
+    const swrRes = tryIncrementalCentroidAbsorb(
+      loadedSnaps,
+      ['_ext.p1', '_ext.p2', '_ext.c1', '_ext.c2'],
+      new Map()
+    )
+    const renamed = applyUserClusterOverrides(
+      swrRes.planClusters,
+      [
+        {
+          workspaceId: 'ws_hier',
+          rootGroupCode: 'builtin.content_tags',
+          overrideId: 'ov_rename',
+          overrideType: 'rename',
+          targetClusterId: idPhotoBasic,
+          payload: { newName: '入门器材' },
+          updatedAt: Date.now()
+        }
+      ],
+      'builtin.content_tags',
+      'image'
+    )
+    const renamedPhoto = renamed.find(c => c.clusterId === idPhotoBasic)
+    expect(renamedPhoto?.folderName).toBe('入门器材')
+    expect(renamedPhoto?.path).toEqual(['摄影', '入门器材'])
+    db.close()
+
+    // 2. 同域两子簇共享 L1 + 去重计数 + 跨媒体域同名 L1 隔离 + pathCountMap 与 _panClusterChildrenMap 两级边
+    vi.mocked(omniService.isReady).mockReturnValue(true)
+    vi.mocked(omniService.clusterDocuments).mockImplementation(async (opts: any) => {
+      const fps = (opts.documents || []).map((d: any) => d.fingerprint)
+      if (fps.includes('_ext.cam')) {
+        return {
+          success: true,
+          result: {
+            clusters: [
+              {
+                folderName: '摄影器材',
+                path: ['视觉创作', '摄影器材'],
+                fingerprints: ['_ext.cam', '_ext.lens'],
+                namingTier: 'consensus'
+              },
+              {
+                folderName: '后期修图',
+                path: ['视觉创作', '后期修图'],
+                fingerprints: ['_ext.lr', '_ext.ps'],
+                namingTier: 'consensus'
+              }
+            ],
+            unclassifiedFiles: []
+          }
+        } as any
+      }
+      return {
+        success: true,
+        result: {
+          clusters: [
+            {
+              folderName: '航拍素材',
+              path: ['视觉创作', '航拍素材'],
+              fingerprints: ['_ext.v1', '_ext.v2'],
+              namingTier: 'consensus'
+            }
+          ],
+          unclassifiedFiles: []
+        }
+      } as any
+    })
+
+    const group: DimensionGroup = {
+      id: 28,
+      name: '内容标签',
+      code: 'builtin.content_tags',
+      level: 0,
+      tags: [
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '相机',
+          code: '_ext.cam',
+          codePath: '/builtin.content_tags/_ext.cam',
+          fileCount: 2,
+          level: 1,
+          viaParentCode: 'builtin.content_tags',
+          meta: { mediaDomain: 'image' }
+        },
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '镜头',
+          code: '_ext.lens',
+          codePath: '/builtin.content_tags/_ext.lens',
+          fileCount: 1,
+          level: 1,
+          viaParentCode: 'builtin.content_tags',
+          meta: { mediaDomain: 'image' }
+        },
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '调色',
+          code: '_ext.lr',
+          // 刻意缺失 codePath 验证混合成员不写残缺 codePaths、走 _panClusterChildrenMap BFS
+          fileCount: 1,
+          level: 1,
+          viaParentCode: 'builtin.content_tags',
+          meta: { mediaDomain: 'image' }
+        },
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '精修',
+          code: '_ext.ps',
+          codePath: '/builtin.content_tags/_ext.ps',
+          fileCount: 1,
+          level: 1,
+          viaParentCode: 'builtin.content_tags',
+          meta: { mediaDomain: 'image' }
+        },
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '无人机',
+          code: '_ext.v1',
+          codePath: '/builtin.content_tags/_ext.v1',
+          fileCount: 1,
+          level: 1,
+          viaParentCode: 'builtin.content_tags',
+          meta: { mediaDomain: 'video' }
+        },
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '延时摄影',
+          code: '_ext.v2',
+          codePath: '/builtin.content_tags/_ext.v2',
+          fileCount: 1,
+          level: 1,
+          viaParentCode: 'builtin.content_tags',
+          meta: { mediaDomain: 'video' }
+        }
+      ]
+    }
+    const tagFilesMap = new Map<string, Set<string>>([
+      ['_ext.cam', new Set(['f_shared', 'f_img1'])],
+      ['_ext.lens', new Set(['f_shared'])],
+      ['_ext.lr', new Set(['f_shared'])],
+      ['_ext.ps', new Set(['f_img2'])],
+      ['_ext.v1', new Set(['f_vid1'])],
+      ['_ext.v2', new Set(['f_vid2'])]
+    ])
+    const pathCountMap: Record<string, number> = {}
+
+    await context.clusterPanDimensionTags([group], pathCountMap, tagFilesMap)
+
+    const l1Groups = group.tags.filter(
+      t => t.meta?.isClusterNode === true && t.meta?.clusterRole === 'group'
+    )
+    expect(l1Groups.length).toBe(2)
+    const imgL1 = l1Groups.find(t => t.meta?.mediaDomain === 'image')!
+    const vidL1 = l1Groups.find(t => t.meta?.mediaDomain === 'video')!
+    expect(imgL1.level).toBe(1)
+    expect(imgL1.fileCount).toBe(3)
+    expect(imgL1.codePaths).toBeUndefined()
+    expect(vidL1.tagValue).not.toBe(imgL1.tagValue)
+    expect(pathCountMap[imgL1.codePath!]).toBe(3)
+
+    const imgL2s = group.tags.filter(
+      t => t.viaParentCode === imgL1.code && t.meta?.clusterRole === 'leaf'
+    )
+    expect(imgL2s.length).toBe(2)
+    for (const l2 of imgL2s) {
+      expect(l2.level).toBe(2)
+      expect(pathCountMap[l2.codePath!]).toBe(l2.fileCount)
+    }
+
+    const panMap: Map<string, Set<string>> = (context as any)._panClusterChildrenMap
+    expect(panMap.get(imgL1.code!)?.has(imgL2s[0].code!)).toBe(true)
+    expect(panMap.get(imgL1.code!)?.has(imgL2s[1].code!)).toBe(true)
+    const allLeafChildren = new Set<string>()
+    for (const l2 of imgL2s) {
+      for (const c of panMap.get(l2.code!) || []) allLeafChildren.add(c)
+    }
+    expect(allLeafChildren.has('_ext.cam')).toBe(true)
+    expect(allLeafChildren.has('_ext.lr')).toBe(true)
+  })
+
+  it('AC-3：单传 OMW 孤儿放行入聚类保留原始 codePaths，新增同父兄弟后恢复本体层级且旧簇退化触发重聚与缺列降级告警', async () => {
+    clearPanDimensionClusterCache()
+    vi.mocked(omniService.isReady).mockReturnValue(true)
+    vi.mocked(omniService.clusterDocuments).mockResolvedValue({
+      success: true,
+      result: {
+        clusters: [
+          {
+            folderName: '户外探索',
+            path: ['户外探索'],
+            fingerprints: ['omw.single_orphan', '_ext.tent'],
+            namingTier: 'consensus'
+          }
+        ],
+        unclassifiedFiles: []
+      }
+    } as any)
+
+    const group1: DimensionGroup = {
+      id: 28,
+      name: '内容标签',
+      code: 'builtin.content_tags',
+      level: 0,
+      tags: [
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '登山杖',
+          code: 'omw.single_orphan',
+          codePath: '/builtin.content_tags/omw.missing_parent/omw.single_orphan',
+          fileCount: 2,
+          level: 1,
+          viaParentCode: 'omw.missing_parent'
+        },
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '露营帐篷',
+          code: '_ext.tent',
+          codePath: '/builtin.content_tags/_ext.tent',
+          fileCount: 1,
+          level: 1,
+          viaParentCode: 'builtin.content_tags'
+        }
+      ]
+    }
+    await context.clusterPanDimensionTags([group1])
+    const orphanInCluster = group1.tags.find(t => t.code === 'omw.single_orphan')!
+    expect(orphanInCluster.viaParentCode).toContain('.cluster_')
+    expect(orphanInCluster.codePaths).toContain(
+      '/builtin.content_tags/omw.missing_parent/omw.single_orphan'
+    )
+
+    const absorbAfterRecovery = tryIncrementalCentroidAbsorb(
+      [
+        {
+          workspaceId: 'ws_1',
+          rootGroupCode: 'builtin.content_tags',
+          mediaDomain: 'general',
+          clusterId: 'builtin.content_tags::general::户外探索',
+          displayName: '户外探索',
+          path: ['户外探索'],
+          namingTier: 'consensus',
+          memberTagKeys: ['omw.single_orphan', '_ext.tent'],
+          embeddingProfile: 'classic_light',
+          updatedAt: Date.now()
+        }
+      ],
+      ['_ext.tent'],
+      new Map()
+    )
+    expect(absorbAfterRecovery.planClusters.length).toBe(0)
+    expect(absorbAfterRecovery.unmatchedNewKeys).toContain('_ext.tent')
+
+    // 3. 缺列旧库读/写降级必须显式记录 logger.warn 并回退 [display_name]（Ticket 02 AC）
+    const { logger } = await import('@firefly/shared')
+    const warnSpy = vi.spyOn(logger, 'warn')
+    const legacyDb = new Database(':memory:')
+    legacyDb.exec(`
+      CREATE TABLE pan_cluster_snapshots (
+        workspace_id TEXT NOT NULL,
+        root_group_code TEXT NOT NULL,
+        media_domain TEXT NOT NULL,
+        cluster_id TEXT NOT NULL,
+        concept_code TEXT,
+        display_name TEXT NOT NULL,
+        naming_tier TEXT NOT NULL DEFAULT 'medoid',
+        centroid_blob BLOB,
+        member_tag_keys_json TEXT NOT NULL,
+        embedding_profile TEXT NOT NULL,
+        updated_at INTEGER NOT NULL,
+        PRIMARY KEY (workspace_id, root_group_code, media_domain, cluster_id)
+      );
+    `)
+    savePanClusterSnapshots(
+      legacyDb,
+      'ws_legacy',
+      'builtin.content_tags',
+      'general',
+      'classic_light',
+      [
+        {
+          folderName: '旧单层簇',
+          path: ['旧父级', '旧单层簇'],
+          namingTier: 'consensus',
+          fingerprints: ['_ext.a', '_ext.b']
+        }
+      ]
+    )
+    const legacyLoaded = loadPanClusterSnapshots(
+      legacyDb,
+      'ws_legacy',
+      'builtin.content_tags',
+      'general',
+      'classic_light'
+    )
+    expect(legacyLoaded.length).toBe(1)
+    expect(legacyLoaded[0].path).toEqual(['旧单层簇'])
+    expect(warnSpy).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.stringContaining('缺少 cluster_path_json 列')
+    )
+    warnSpy.mockRestore()
+    legacyDb.close()
   })
 })

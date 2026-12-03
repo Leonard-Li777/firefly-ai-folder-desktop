@@ -63,8 +63,8 @@ function collectDefaultCollapsedTagKeys(
       })
       if (!hasVisibleChild) return
 
-      // depth 为 0-based 标签层级：depth=4 即第 5 级，其子级为第 6 级，需默认折叠
-      if (depth + 1 >= DEFAULT_EXPANDED_TAG_LEVELS) {
+      // 原生虚拟折叠容器「更多标签 (N)」默认折叠；其余第 6 级及更深父标签默认折叠
+      if (tag.meta?.isOverflowBucket === true || depth + 1 >= DEFAULT_EXPANDED_TAG_LEVELS) {
         collapsedKeys.add(tagNodeKey)
       } else {
         childDimensions.forEach(childNode => walk(childNode, tag.tagValue, depth + 1))
@@ -210,21 +210,26 @@ const DimensionTreeRow = React.memo<DimensionTreeRowProps>(
     if (row.type === 'tag' && row.tag) {
       const tag = row.tag
       const depth = row.depth || 0
+      const isOverflowBucket = Boolean(tag.meta?.isOverflowBucket === true)
       const isClusterNode = Boolean(
-        tag.meta?.isClusterNode === true || tag.code?.includes('.cluster_')
+        !isOverflowBucket && (tag.meta?.isClusterNode === true || tag.code?.includes('.cluster_'))
       )
+      const isClusterGroupOnly = Boolean(isClusterNode && tag.meta?.clusterRole === 'group')
       const isClusterMember = Boolean(
-        !isClusterNode &&
-        typeof tag.viaParentCode === 'string' &&
-        tag.viaParentCode.includes('.cluster_')
+        !isOverflowBucket &&
+          !isClusterNode &&
+          typeof tag.viaParentCode === 'string' &&
+          tag.viaParentCode.includes('.cluster_')
       )
       const isClusterPinned = Boolean(tag.meta?.isPinned === true)
       const isMedoidFallback = Boolean(
         isClusterNode && tag.meta?.isMedoidFallback === true && !tag.meta?.isUserRenamed
       )
-      const displayNodeName = isMedoidFallback
-        ? t('{{name}} 等相关', { name: tag.tagValue })
-        : tag.tagValue
+      const displayNodeName = isOverflowBucket
+        ? t('更多标签 ({{count}})', { count: Number(tag.meta?.overflowTagCount || 0) })
+        : isMedoidFallback
+          ? t('{{name}} 等相关', { name: tag.tagValue })
+          : tag.tagValue
       const clusterMemberCount = Number(tag.meta?.clusterMemberCount || 0)
       const clusterTooltip = isClusterNode
         ? isClusterPinned
@@ -332,7 +337,7 @@ const DimensionTreeRow = React.memo<DimensionTreeRowProps>(
             ) : null}
           </div>
 
-          {isExportMode && (
+          {isExportMode && !isOverflowBucket && (
             <div
               className="p-0.5 cursor-pointer hover:bg-accent/40 rounded-sm flex-shrink-0 flex items-center mr-1"
               onClick={e => {
@@ -392,6 +397,10 @@ const DimensionTreeRow = React.memo<DimensionTreeRowProps>(
             )}
             onClick={() => {
               if (row.isDisabled) return
+              if (isOverflowBucket) {
+                toggleTagExpand(row.tagKey || tag.tagValue)
+                return
+              }
               onTagRowInteract(row.id)
               if (isExportMode) {
                 toggleTagSelection(
@@ -426,6 +435,7 @@ const DimensionTreeRow = React.memo<DimensionTreeRowProps>(
             disabled={row.isDisabled}
             title={clusterTooltip}
             onContextMenu={e => {
+              if (isOverflowBucket || isClusterGroupOnly) return
               if (!isClusterNode && !isClusterMember) return
               if (!onClusterContextMenu) return
               e.preventDefault()
@@ -477,14 +487,14 @@ const DimensionTreeRow = React.memo<DimensionTreeRowProps>(
                 aria-label={t('加载中...')}
                 className="ml-1 shrink-0 inline-block w-3 h-3 rounded-full border-2 border-primary/30 border-t-primary animate-spin"
               />
-            ) : (
+            ) : !isOverflowBucket ? (
               <span
                 data-testid="node-count"
                 className="text-[10px] ml-1 shrink-0 opacity-55 text-current"
               >
                 ({tag.fileCount})
               </span>
-            )}
+            ) : null}
           </button>
         </div>
       )
@@ -597,10 +607,17 @@ const DimensionTreeSidebarInner: React.FC<DimensionTreeSidebarProps> = ({
       memberKeys: string[]
     }> = []
     for (const tag of group.tags) {
-      if (tag.meta?.isClusterNode === true || tag.code?.includes('.cluster_')) {
+      if (
+        (tag.meta?.isClusterNode === true || tag.code?.includes('.cluster_')) &&
+        tag.meta?.clusterRole !== 'group'
+      ) {
         const cCode = tag.code || ''
         const memberKeys = group.tags
-          .filter(m => m.viaParentCode === cCode)
+          .filter(
+            m =>
+              m.viaParentCode === cCode &&
+              !(m.meta?.isClusterNode === true || m.code?.includes('.cluster_'))
+          )
           .map(m => m.code || m.tagValue)
           .filter(Boolean)
         clusters.push({
@@ -1160,9 +1177,12 @@ const DimensionTreeSidebarInner: React.FC<DimensionTreeSidebarProps> = ({
     let hasChanged = result.hasChanged
 
     // 幽灵标签拦截：当 showEmptyTags 为 false 时，剔除在当前可见树中完全不可见的空标签
-    // 严防历史 localStorage 残留（如当前无文件的 "英文" 节点）污染交集查询与导出预览
+    // 严防历史 localStorage 残留（如当前无文件的 "英文" 节点）污染交集查询与导出预览；
+    // 传入 includeOverflowBucketChildren = true 以保留「更多标签 (N)」折叠桶内真实长尾标签的选中态
     if (!showEmptyTags && visibleGroups.length > 0) {
-      const visibleKeys = new Set(getAllKeys(visibleGroups).map(i => i.key))
+      const visibleKeys = new Set(
+        getAllKeys(visibleGroups, undefined, [], undefined, true).map(i => i.key)
+      )
       const prunedSelected = new Set<string>()
       const prunedStack: string[] = []
       const prunedParentMap = new Map<string, string[]>()

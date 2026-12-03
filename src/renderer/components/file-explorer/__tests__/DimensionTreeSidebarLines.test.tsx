@@ -157,4 +157,100 @@ describe('DimensionTreeSidebar 树形引导线（showLine）与层级连线完�
       expect(d.style.backgroundImage).not.toContain('hsl(var(--muted-foreground)')
     }
   })
+
+  it('AC-4：clusterRole=group 的共享 L1 容器右键不弹出微调菜单，末级 leaf L2 正常弹出且溢出折叠桶禁用复选框', () => {
+    const l1Code = 'builtin.content_tags.cluster_visual'
+    const l2Code = 'builtin.content_tags.cluster_visual_gear'
+    const flatOrphans = Array.from({ length: 10 }, (_, i) => ({
+      dimensionId: 28,
+      dimensionCode: 'builtin.content_tags',
+      dimensionName: '内容标签',
+      tagValue: `长尾孤儿_${i + 1}`,
+      code: `_ext.tail_${i + 1}`,
+      codePath: `/builtin.content_tags/_ext.tail_${i + 1}`,
+      level: 1,
+      fileCount: 1,
+      viaParentCode: 'builtin.content_tags',
+      parentCodes: ['builtin.content_tags']
+    }))
+
+    const dimensionGroups: DimensionGroup[] = [
+      {
+        id: 28,
+        name: '内容标签',
+        code: 'builtin.content_tags',
+        level: 0,
+        tags: [
+          {
+            dimensionId: 28,
+            dimensionCode: 'builtin.content_tags',
+            dimensionName: '内容标签',
+            tagValue: '视觉创作',
+            code: l1Code,
+            codePath: `/builtin.content_tags/${l1Code}`,
+            level: 1,
+            fileCount: 5,
+            viaParentCode: 'builtin.content_tags',
+            parentCodes: ['builtin.content_tags'],
+            meta: { isClusterNode: true, clusterRole: 'group', clusterDepth: 1 }
+          },
+          {
+            dimensionId: 28,
+            dimensionCode: 'builtin.content_tags',
+            dimensionName: '内容标签',
+            tagValue: '摄影器材',
+            code: l2Code,
+            codePath: `/builtin.content_tags/${l1Code}/${l2Code}`,
+            level: 2,
+            fileCount: 5,
+            viaParentCode: l1Code,
+            parentCodes: [l1Code],
+            meta: { isClusterNode: true, clusterRole: 'leaf', clusterDepth: 2, clusterId: 'c_l2' }
+          },
+          {
+            dimensionId: 28,
+            dimensionCode: 'builtin.content_tags',
+            dimensionName: '内容标签',
+            tagValue: '单反相机',
+            code: '_ext.dslr',
+            codePath: `/builtin.content_tags/${l1Code}/${l2Code}/_ext.dslr`,
+            level: 3,
+            fileCount: 3,
+            viaParentCode: l2Code,
+            parentCodes: [l2Code]
+          },
+          ...flatOrphans
+        ]
+      }
+    ]
+
+    render(
+      <DimensionTreeSidebar
+        dimensionGroups={dimensionGroups}
+        isExportMode={true}
+        storageKey="test_cluster_role_gating"
+      />
+    )
+
+    const nodes = screen.getAllByTestId('dimension-tree-node')
+    const l1Node = nodes.find(n => n.getAttribute('data-concept-code') === l1Code)!
+    const l2Node = nodes.find(n => n.getAttribute('data-concept-code') === l2Code)!
+    const overflowNode = nodes.find(n =>
+      n.getAttribute('data-concept-code')?.includes('.overflow_bucket')
+    )!
+
+    expect(l1Node).toBeDefined()
+    expect(l2Node).toBeDefined()
+    expect(overflowNode).toBeDefined()
+    // 溢出桶不渲染复选框
+    expect(overflowNode.querySelector('[data-testid="node-checkbox"]')).toBeNull()
+
+    // 右键 L1 (clusterRole: 'group') 不弹出聚类微调菜单
+    fireEvent.contextMenu(l1Node.querySelector('[data-testid="node-button"]')!)
+    expect(screen.queryByTestId('cluster-context-menu')).toBeNull()
+
+    // 右键 L2 (clusterRole: 'leaf') 正常弹出聚类微调菜单
+    fireEvent.contextMenu(l2Node.querySelector('[data-testid="node-button"]')!)
+    expect(screen.queryByTestId('cluster-context-menu')).not.toBeNull()
+  })
 })

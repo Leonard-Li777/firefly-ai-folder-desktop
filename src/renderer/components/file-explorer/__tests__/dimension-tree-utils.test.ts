@@ -2611,4 +2611,167 @@ describe('PRD-0058 / Branch Dimension Node Isolation & Count SSOT - 跨分支同
     expect(capturedChild).toBeDefined()
     expect(capturedChild!.hostScopeCode).toBeUndefined()
   })
+
+  it('AC-4：maxScaleDepth=8/3/2 多级溶解保留真实 codePaths、清除 .cluster_ viaParentCode 且零 .cluster_ 泄露', () => {
+    const l1Code = 'builtin.content_tags.cluster_visual'
+    const l2Code = 'builtin.content_tags.cluster_visual_gear'
+    const group: DimensionGroup = {
+      id: 28,
+      name: '内容标签',
+      code: 'builtin.content_tags',
+      level: 0,
+      tags: [
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '视觉创作',
+          fileCount: 5,
+          level: 1,
+          code: l1Code,
+          codePath: `/builtin.content_tags/${l1Code}`,
+          viaParentCode: 'builtin.content_tags',
+          meta: { isClusterNode: true, clusterRole: 'group', clusterDepth: 1 }
+        },
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '摄影器材',
+          fileCount: 5,
+          level: 2,
+          code: l2Code,
+          codePath: `/builtin.content_tags/${l1Code}/${l2Code}`,
+          viaParentCode: l1Code,
+          parentCodes: [l1Code],
+          meta: { isClusterNode: true, clusterRole: 'leaf', clusterDepth: 2 }
+        },
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '单反相机',
+          fileCount: 3,
+          level: 3,
+          code: '_ext.dslr',
+          codePath: `/builtin.content_tags/${l1Code}/${l2Code}/_ext.dslr`,
+          codePaths: ['/builtin.content_tags/_ext.dslr'],
+          viaParentCode: l2Code,
+          parentCodes: [l2Code]
+        },
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '三脚架',
+          fileCount: 2,
+          level: 3,
+          code: '_ext.tripod',
+          codePath: `/builtin.content_tags/${l1Code}/${l2Code}/_ext.tripod`,
+          codePaths: ['/builtin.content_tags/_ext.tripod'],
+          viaParentCode: l2Code,
+          parentCodes: [l2Code]
+        }
+      ]
+    }
+
+    // maxScaleDepth = 8：完整 L1 -> L2 -> 叶子
+    const tree8 = buildDimensionTree([group], null, null, 0, 8, undefined, true)
+    const l1Children8 = tree8[0].childTags?.get(`builtin.content_tags::${l1Code}`)?.[0]
+    expect(l1Children8?.tags.some(t => t.code === l2Code)).toBe(true)
+
+    // maxScaleDepth = 3：溶解 L2，仅留 L1 且提升成员保留真实非 .cluster_ codePaths
+    const tree3 = buildDimensionTree([group], null, null, 0, 3, undefined, true)
+    const l1Children3 = tree3[0].childTags?.get(`builtin.content_tags::${l1Code}`)?.[0]
+    expect(l1Children3?.tags.some(t => t.code === l2Code)).toBe(false)
+    const dslr3 = l1Children3?.tags.find(t => t.code === '_ext.dslr')
+    expect(dslr3?.codePaths).toEqual(['/builtin.content_tags/_ext.dslr'])
+    expect(dslr3?.hostScopeCode).toBeUndefined()
+
+    // maxScaleDepth = 2：全部溶解平铺，清除 .cluster_ viaParentCode 且保留真实 codePaths
+    const tree2 = buildDimensionTree([group], null, null, 0, 2, undefined, true)
+    expect(tree2[0].tags.some(t => t.code?.includes('.cluster_'))).toBe(false)
+    const dslr2 = tree2[0].tags.find(t => t.code === '_ext.dslr')
+    expect(dslr2).toBeDefined()
+    expect(dslr2!.codePaths).toEqual(['/builtin.content_tags/_ext.dslr'])
+    expect(dslr2!.viaParentCode).toBeUndefined()
+    expect(dslr2!.hostScopeCode).toBeUndefined()
+
+    // 8 -> 3 -> 2 -> 8 跨刻度勾选态自愈与 getSelectedTagsFromSet 零 .cluster_ 路径泄露断言
+    const key8 = makeTagKey(28, '单反相机', '摄影器材', l2Code, false, `/builtin.content_tags/${l1Code}/${l2Code}/_ext.dslr`)
+    const mig8to3 = migrateTagKeysAcrossScale({
+      prevSelected: new Set([key8]),
+      prevStack: [key8],
+      prevParentMap: new Map([[key8, ['视觉创作', '摄影器材', '单反相机']]]),
+      currentVisibleGroups: tree3,
+      masterDimensionGroups: [group]
+    })
+    expect(mig8to3.migratedSelected.size).toBe(1)
+
+    const mig3to2 = migrateTagKeysAcrossScale({
+      prevSelected: mig8to3.migratedSelected,
+      prevStack: mig8to3.migratedStack,
+      prevParentMap: mig8to3.migratedParentMap,
+      currentVisibleGroups: tree2,
+      masterDimensionGroups: [group]
+    })
+    expect(mig3to2.migratedSelected.size).toBe(1)
+
+    const selectedAt2 = getSelectedTagsFromSet(mig3to2.migratedSelected, [group], mig3to2.migratedParentMap)
+    expect(selectedAt2.length).toBe(1)
+    expect(selectedAt2[0].tagValue).toBe('单反相机')
+    for (const p of selectedAt2[0].codePaths || []) {
+      expect(p).not.toContain('.cluster_')
+    }
+
+    const mig2to8 = migrateTagKeysAcrossScale({
+      prevSelected: mig3to2.migratedSelected,
+      prevStack: mig3to2.migratedStack,
+      prevParentMap: mig3to2.migratedParentMap,
+      currentVisibleGroups: tree8,
+      masterDimensionGroups: [group]
+    })
+    expect(mig2to8.migratedSelected.size).toBe(1)
+  })
+
+  it('AC-4：泛维度尾部未归类平铺标签 > 8 时生成原生折叠容器 isOverflowBucket 且不进入全选，幽灵裁剪白名单保留桶内真实标签，maxScaleDepth=2 关闭折叠', () => {
+    const flatTags = Array.from({ length: 12 }, (_, idx) => ({
+      dimensionId: 28,
+      dimensionCode: 'builtin.content_tags',
+      dimensionName: '内容标签',
+      tagValue: `孤儿标签_${idx + 1}`,
+      fileCount: 12 - idx,
+      level: 1,
+      code: `_ext.orphan_${idx + 1}`,
+      codePath: `/builtin.content_tags/_ext.orphan_${idx + 1}`,
+      viaParentCode: 'builtin.content_tags'
+    }))
+
+    const group: DimensionGroup = {
+      id: 28,
+      name: '内容标签',
+      code: 'builtin.content_tags',
+      level: 0,
+      tags: flatTags
+    }
+
+    // maxScaleDepth = 8：12 个平铺标签收敛为 1 行原生虚拟折叠容器，全选跳过容器与折叠项，但幽灵裁剪/自愈白名单包含 12 个真实子标签
+    const tree8 = buildDimensionTree([group], null, null, 0, 8, undefined, true)
+    expect(tree8[0].tags.length).toBe(1)
+    const bucket = tree8[0].tags[0]
+    expect(bucket.meta?.isOverflowBucket).toBe(true)
+    expect(bucket.meta?.overflowTagCount).toBe(12)
+    const bucketKey = `builtin.content_tags::${bucket.code}`
+    const bucketChildren = tree8[0].childTags?.get(bucketKey)?.[0]?.tags
+    expect(bucketChildren?.length).toBe(12)
+    expect(getAllKeys(tree8).length).toBe(0)
+    const visibleForPruning = getAllKeys(tree8, undefined, [], undefined, true)
+    expect(visibleForPruning.length).toBe(12)
+    expect(visibleForPruning.some(i => i.key.includes('__OVERFLOW_BUCKET__'))).toBe(false)
+
+    // maxScaleDepth = 2：关闭尾部折叠，12 个标签全部平铺
+    const tree2 = buildDimensionTree([group], null, null, 0, 2, undefined, true)
+    expect(tree2[0].tags.length).toBe(12)
+    expect(tree2[0].tags.some(t => t.meta?.isOverflowBucket === true)).toBe(false)
+  })
 })
