@@ -1,7 +1,11 @@
 import '../../../../../../pro/tests/mocks/electron-mock'
-import { describe, it, expect, beforeEach, afterEach } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import Database from 'better-sqlite3'
+import fs from 'node:fs'
+import path from 'node:path'
 import { SENTINEL_NAMES } from '@firefly/shared'
+import { AISchemeGenerator } from '../AISchemeGenerator'
+import { omniClient } from '../../../../services/omni-client'
 import {
   saveCentroidsForVirtualDirectory,
   routeFileToAutoVirtualDirectories,
@@ -293,5 +297,67 @@ describe('Smart Clustering V3 P2 (T9 / AC-9 质心固化与增量自动归档闭
     const before = getSmartClusterWorkspaceMutationEpoch()
     notifySmartClusterWorkspaceMutated()
     expect(getSmartClusterWorkspaceMutationEpoch()).toBe(before + 1)
+  })
+
+  it('V3 §5.3 / T9：saveFromPlan 透传 intentConfig 落盘 intent_config_json 且 UI→IPC 链路不断链', async () => {
+    db.exec(`
+      INSERT INTO virtual_directories (id, workspace_id, name) VALUES (30, 1, '按年份自动归档');
+    `)
+    const spyVec = vi.spyOn(omniClient, 'getVectors').mockResolvedValue({
+      vectors: [
+        {
+          fileFingerprint: 'fp_save_1',
+          encoderId: 1,
+          vector: new Array(384).fill(0).map((_, idx) => (idx === 0 ? 1 : 0))
+        }
+      ]
+    } as any)
+
+    try {
+      const generator = new AISchemeGenerator({
+        db,
+        createFromStrategy: async () => ({ id: 30, workspaceId: 1, name: '按年份自动归档' } as any),
+        replaceFiles: async () => undefined
+      } as any)
+
+      await generator.saveFromPlan(1, '按年份自动归档', {
+        summary: '智能聚类生成',
+        autoRouteEnabled: true,
+        intentConfig: { axes: ['year'] },
+        directories: [
+          {
+            name: '2025年',
+            files: [{ id: 501, fileId: 501, fileFingerprint: 'fp_save_1', name: '年报.pdf' }],
+            subdirectories: []
+          }
+        ]
+      } as any)
+
+      const row = db
+        .prepare(
+          'SELECT relative_path, intent_config_json, auto_route_enabled FROM virtual_directory_centroids WHERE virtual_directory_id = 30'
+        )
+        .get() as { relative_path: string; intent_config_json: string | null; auto_route_enabled: number } | undefined
+
+      expect(row).toBeDefined()
+      expect(row?.relative_path).toBe('2025年')
+      expect(row?.auto_route_enabled).toBe(1)
+      expect(row?.intent_config_json).toBe(JSON.stringify({ axes: ['year'] }))
+
+      // 校验 Renderer → IPC 透传锚点存在，杜绝 UI 保存链路丢失 intentConfig
+      const desktopSrc = path.resolve(__dirname, '../../../../..')
+      const ipcSrc = fs.readFileSync(path.join(desktopSrc, 'electron/main/ipc-handlers/virtual-directory.ts'), 'utf8')
+      const organizeSrc = fs.readFileSync(path.join(desktopSrc, 'renderer/components/file-explorer/Organize/index.tsx'), 'utf8')
+      const viewSrc = fs.readFileSync(
+        path.join(desktopSrc, 'renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx'),
+        'utf8'
+      )
+      expect(ipcSrc).toContain('intentConfig: structure.intentConfig ?? null')
+      expect(ipcSrc).toContain('intentConfig: (scheme as any).intentConfig ?? null')
+      expect(organizeSrc).toContain('intentConfig: options?.intentConfig ?? null')
+      expect(viewSrc).toContain('setIntentConfig(((res as any).intentConfig')
+    } finally {
+      spyVec.mockRestore()
+    }
   })
 })
