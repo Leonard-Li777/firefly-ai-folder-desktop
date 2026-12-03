@@ -82,13 +82,12 @@ export function extractWorkflowIncludedExtensions(wf: any): string[] {
   return result
 }
 
-/** 统一解析工作流关联的文件命名模板 */
+/** 统一解析工作流关联的智能文件名附加属性模板（DSL 语法，严禁混用 AI 命名格式 naming_pattern） */
 export function resolveWorkflowNamingTemplate(wf: any, templateConfig?: any): string {
   return (
     wf?.naming_template ||
     templateConfig?.namingTemplate ||
-    wf?.naming_pattern ||
-    '{YYYYMMDD}_{SceneType}_{FileName}.{ext}'
+    '{MOD:YYYY-MM-DD}_{SMART_NAME}'
   )
 }
 

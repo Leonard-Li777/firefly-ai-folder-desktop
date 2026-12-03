@@ -1,5 +1,5 @@
 import { AnalysisQueueItem, DirectoryContextAnalysis, LanguageCode } from '@firefly/types'
-import { LogCategory, logger } from '@firefly/shared'
+import { LogCategory, logger, isPathEqual, isSubPath, normalizeForCache } from '@firefly/shared'
 import { ConfigOrchestrator } from '@app/electron/config/config-orchestrator'
 import { databaseService } from '../database/database-service'
 import { getJ13WorkspaceGeneration } from '../database/database-service/query-proxy'
@@ -46,26 +46,32 @@ export class DirectoryProcessor {
   ) {}
 
   /**
-   * 清除目录上下文缓存
+   * 清除目录上下文缓存（同时清理该目录及所有子目录的缓存）
    */
   clearDirectoryContextCache(directoryPath?: string): void {
     if (directoryPath) {
-      const resolvedPath = path.resolve(directoryPath)
+      const targetKey = normalizeForCache(directoryPath)
       const keysToRemove: string[] = []
-      for (const cachedPath of this.directoryContextCache.keys()) {
-        const resolvedCachedPath = path.resolve(cachedPath)
+      for (const [cacheKey, cachedVal] of this.directoryContextCache.entries()) {
+        const cachedRawPath = cachedVal?.directoryPath || cacheKey
         if (
-          resolvedCachedPath === resolvedPath ||
-          resolvedCachedPath.startsWith(resolvedPath + path.sep)
+          cacheKey === targetKey ||
+          isPathEqual(cachedRawPath, directoryPath) ||
+          isSubPath(directoryPath, cachedRawPath)
         ) {
-          keysToRemove.push(cachedPath)
+          keysToRemove.push(cacheKey)
         }
       }
       keysToRemove.forEach(key => {
         this.directoryContextCache.delete(key)
         this.inflightContextPromises.delete(key)
       })
-      logger.info(LogCategory.ANALYSIS_QUEUE, `[分析队列] 已清除目录缓存: ${resolvedPath}`)
+      for (const inflightKey of Array.from(this.inflightContextPromises.keys())) {
+        if (inflightKey === targetKey || isSubPath(directoryPath, inflightKey)) {
+          this.inflightContextPromises.delete(inflightKey)
+        }
+      }
+      logger.info(LogCategory.ANALYSIS_QUEUE, `[分析队列] 已清除目录缓存: ${directoryPath}`)
     } else {
       this.directoryContextCache.clear()
       this.inflightContextPromises.clear()
@@ -77,7 +83,7 @@ export class DirectoryProcessor {
    * 获取缓存的目录上下文
    */
   getCachedContext(directoryPath: string): DirectoryContextAnalysis | undefined {
-    return this.directoryContextCache.get(directoryPath)
+    return this.directoryContextCache.get(normalizeForCache(directoryPath))
   }
 
   /**
@@ -207,10 +213,8 @@ export class DirectoryProcessor {
               aiTags.push(contextAnalysis.directoryType)
             }
 
-            const smartName =
-              contextAnalysis.namingPattern ||
-              contextAnalysis.directoryType ||
-              path.basename(item.path)
+            // 最小单元名称应保持实际目录名（绝不能将 namingPattern 规则模板串当作单元名称）
+            const smartName = path.basename(item.path) || contextAnalysis.directoryType || item.path
 
             updateData.tags = aiTags
             updateData.name = smartName
@@ -251,7 +255,7 @@ export class DirectoryProcessor {
             ?.prepare('SELECT id FROM file_units WHERE path = ?')
             .get(item.path) as any
           if (prevUnit) {
-            this.directoryContextCache.delete(item.path)
+            this.directoryContextCache.delete(normalizeForCache(item.path))
             forceContextAnalysis = true
             // 删除旧的 file_units 记录，避免 read-directory 再次标记为最小单元
             databaseService.db?.prepare('DELETE FROM file_units WHERE id = ?').run(prevUnit.id)
@@ -300,15 +304,16 @@ export class DirectoryProcessor {
     cacheOnly = false
   ): Promise<DirectoryContextAnalysis | null> {
     const deps = this.getDependencies()
-    if (!force && this.directoryContextCache.has(directoryPath))
-      return this.directoryContextCache.get(directoryPath)!
+    const cacheKey = normalizeForCache(directoryPath)
+    if (!force && this.directoryContextCache.has(cacheKey))
+      return this.directoryContextCache.get(cacheKey)!
     // cacheOnly 模式：仅读内存缓存，不触发 directoryContextService 分析
     if (cacheOnly) return null
     if (!deps.directoryContextService) return null
 
     // 防并发：若该目录已有正在执行的分析任务，复用该 Promise，避免并发重复调用
-    if (!force && this.inflightContextPromises.has(directoryPath)) {
-      return this.inflightContextPromises.get(directoryPath)!
+    if (!force && this.inflightContextPromises.has(cacheKey)) {
+      return this.inflightContextPromises.get(cacheKey)!
     }
 
     const task = (async () => {
@@ -320,17 +325,17 @@ export class DirectoryProcessor {
           userLanguage as LanguageCode,
           force
         )
-        this.directoryContextCache.set(directoryPath, contextAnalysis)
+        this.directoryContextCache.set(cacheKey, contextAnalysis)
         if (contextAnalysis && this.onDirectoryCompleted) {
           this.onDirectoryCompleted(directoryPath)
         }
         return contextAnalysis
       } finally {
-        this.inflightContextPromises.delete(directoryPath)
+        this.inflightContextPromises.delete(cacheKey)
       }
     })()
 
-    this.inflightContextPromises.set(directoryPath, task)
+    this.inflightContextPromises.set(cacheKey, task)
     return await task
   }
 

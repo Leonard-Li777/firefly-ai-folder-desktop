@@ -220,11 +220,11 @@ const DirectoryProfileSectionComponent: React.FC<{
   // 必须在全部 React Hooks 之后早退，避免组件条件渲染切换时触发 Hooks 数量不一致崩溃
   if (!analysisResult || !isDirAnalysis(analysisResult)) return null
 
-  // 保存智能文件名格式
+  // 保存智能文件名格式（支持清空为 '' 以恢复未配置状态）
   const handleSaveNamingPattern = async () => {
-    if (!dirPath || !namingPatternValue.trim()) return
+    if (!dirPath) return
     const trimmedVal = namingPatternValue.trim()
-    if (!isValidNamingPattern(trimmedVal)) {
+    if (trimmedVal && !isValidNamingPattern(trimmedVal)) {
       toast.error(
         t(
           '格式不符合要求：规则中必须包含“内容描述”或“描述”（例如：[领域]内容描述、内容描述_角色名）'
@@ -238,9 +238,11 @@ const DirectoryProfileSectionComponent: React.FC<{
         namingPattern: trimmedVal
       })
       toast.success(
-        !isAiGenerationMode
-          ? t('智能文件名格式已保存，将在切换为增强或全面分析后生效')
-          : t('智能文件名格式已更新')
+        !trimmedVal
+          ? t('智能文件名格式已清空')
+          : !isAiGenerationMode
+            ? t('智能文件名格式已保存，将在切换为增强或全面分析后生效')
+            : t('智能文件名格式已更新')
       )
       setEditingNamingPattern(false)
       if (onRefresh) onRefresh()
@@ -252,18 +254,21 @@ const DirectoryProfileSectionComponent: React.FC<{
     }
   }
 
-  // 保存AI分析策略
+  // 保存AI分析策略（支持清空为 ''）
   const handleSaveAnalysisStrategy = async () => {
-    if (!dirPath || !analysisStrategyValue.trim()) return
+    if (!dirPath) return
+    const trimmedVal = analysisStrategyValue.trim()
     setSavingAnalysisStrategy(true)
     try {
       await window.electronAPI!.updateDirectoryContextAnalysis(dirPath, {
-        analysisStrategy: analysisStrategyValue.trim()
+        analysisStrategy: trimmedVal
       })
       toast.success(
-        !isAiGenerationMode
-          ? t('AI分析策略已保存，将在切换为增强或全面分析后生效')
-          : t('AI分析策略已更新')
+        !trimmedVal
+          ? t('AI分析策略已清空')
+          : !isAiGenerationMode
+            ? t('AI分析策略已保存，将在切换为增强或全面分析后生效')
+            : t('AI分析策略已更新')
       )
       setEditingAnalysisStrategy(false)
       if (onRefresh) onRefresh()
@@ -624,7 +629,7 @@ const DirectoryProfileSectionComponent: React.FC<{
                               variant="default"
                               size="sm"
                               onClick={handleSaveNamingPattern}
-                              disabled={savingNamingPattern || !namingPatternValue.trim()}
+                              disabled={savingNamingPattern}
                             >
                               {savingNamingPattern ? (
                                 <>
@@ -1050,7 +1055,11 @@ const DirectoryProfileSectionComponent: React.FC<{
                               onClick={handleApplyTemplateToFiles}
                               disabled={applyingTemplate}
                               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-primary/40 bg-primary/10 hover:bg-primary/20 text-primary text-xs font-medium transition-all duration-200 disabled:opacity-50 cursor-pointer"
-                              title={t('为当前目录下已分析文件重新应用该命名模板')}
+                              title={
+                                getEffectiveInheritMode('namingTemplate') === 'current_only'
+                                  ? t('仅为当前目录直属的已分析文件重新应用该命名模板')
+                                  : t('为当前目录及继承该模板的子目录已分析文件重新应用该命名模板')
+                              }
                             >
                               <MaterialIcon
                                 icon={applyingTemplate ? 'sync' : 'auto_fix_high'}
@@ -1059,7 +1068,9 @@ const DirectoryProfileSectionComponent: React.FC<{
                               <span>
                                 {applyingTemplate
                                   ? t('应用中...')
-                                  : t('将附加属性应用至当前目录已分析文件')}
+                                  : getEffectiveInheritMode('namingTemplate') === 'current_only'
+                                    ? t('将附加属性应用至当前目录已分析文件')
+                                    : t('将附加属性应用至当前及继承子目录文件')}
                               </span>
                             </button>
                           </div>
@@ -1195,9 +1206,7 @@ const DirectoryProfileSectionComponent: React.FC<{
                                     variant="default"
                                     size="sm"
                                     onClick={handleSaveAnalysisStrategy}
-                                    disabled={
-                                      savingAnalysisStrategy || !analysisStrategyValue.trim()
-                                    }
+                                    disabled={savingAnalysisStrategy}
                                   >
                                     {savingAnalysisStrategy ? (
                                       <>
