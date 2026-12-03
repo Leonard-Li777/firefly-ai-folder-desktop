@@ -1,0 +1,312 @@
+import React from 'react'
+import { render, renderHook, act, fireEvent } from '@testing-library/react'
+import { describe, expect, it, vi, beforeEach } from 'vitest'
+import { existsSync, readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import {
+  buildVirtualMasonryLayout as proBuildLayout,
+  calibrateMasonryItemHeight as proCalibrate,
+  queryVisibleMasonryItems as proQueryVisible,
+  queryMasonryItemsInRect as proQueryRect
+} from '@pro/perf/virtual-masonry-engine'
+import {
+  buildVirtualMasonryLayout as stubBuildLayout,
+  calibrateMasonryItemHeight as stubCalibrate,
+  queryVisibleMasonryItems as stubQueryVisible,
+  queryMasonryItemsInRect as stubQueryRect
+} from '../../../../../shared/pro-stub/perf/virtual-masonry-engine'
+import { VirtualMasonryView } from '../components/VirtualMasonryView'
+import { useFileListSelection } from '../hooks/useFileListSelection'
+import { useFileItemActions, resolveFileItemMeta } from '../hooks/useFileItemActions'
+import { resolvePersistedViewMode } from '../../FileExplorerLayout'
+import { useDragSelectStore } from '../../../../stores/drag-select-store'
+import { usePreviewOverlayStore } from '../../../../stores/preview-overlay-store'
+
+describe('Ticket 05: Retire Table View, Virtual Masonry Engine & useFileItemActions', () => {
+  const isPathEqual = (a?: string | null, b?: string | null) =>
+    (a || '').toLowerCase() === (b || '').toLowerCase()
+  const normalizeForCache = (p: string) => p.toLowerCase().replace(/[\\/]+$/, '')
+
+  beforeEach(() => {
+    localStorage.clear()
+    if (!window.electronAPI) {
+      ;(window as any).electronAPI = {}
+    }
+    window.electronAPI.utils = {
+      isPathEqual,
+      isSubPath: () => false,
+      stripTrailingSlash: (p: string) => p,
+      normalizeForCache,
+      getPlatform: () => 'win32',
+      openFileWithDefaultApp: vi.fn().mockResolvedValue(undefined)
+    } as any
+    useDragSelectStore.getState().endDrag()
+  })
+
+  it('keeps Pro and open-source stub virtual-masonry-engine 100% consistent', () => {
+    const items = Array.from({ length: 40 }, (_, i) => ({
+      path: `D:/photos/img_${i}.jpg`,
+      name: `img_${i}.jpg`,
+      width: 1000,
+      height: i % 3 === 0 ? 1500 : i % 3 === 1 ? 600 : 1000
+    }))
+
+    const params = {
+      items,
+      containerWidth: 1000,
+      columnCount: 4,
+      columnWidth: 200,
+      gap: 16,
+      padding: 16,
+      gridShowFullFileName: false
+    }
+
+    const proLayout = proBuildLayout(params)
+    const stubLayout = stubBuildLayout(params)
+    expect(proLayout).toEqual(stubLayout)
+    expect(proQueryVisible(proLayout, 300, 600, 320)).toEqual(
+      stubQueryVisible(stubLayout, 300, 600, 320)
+    )
+    expect(proQueryRect(proLayout, { x1: 50, y1: 100, x2: 500, y2: 600 })).toEqual(
+      stubQueryRect(stubLayout, { x1: 50, y1: 100, x2: 500, y2: 600 })
+    )
+    expect(proCalibrate(proLayout, 0, 1000, 2000)).toEqual(stubCalibrate(stubLayout, 0, 1000, 2000))
+  })
+
+  it('mounts < 80 card DOM nodes for 5,000 items in VirtualMasonryView and updates window on scroll', () => {
+    const items = Array.from({ length: 5000 }, (_, i) => ({
+      id: `id-${i}`,
+      path: `D:/gallery/photo_${i}.jpg`,
+      name: `photo_${i}.jpg`,
+      extension: 'jpg',
+      size: 1024,
+      isDirectory: false
+    }))
+    const masonryLayoutRef = { current: null as any }
+
+    const { container } = render(
+      <VirtualMasonryView
+        items={items as any}
+        containerSize={{ width: 1000, height: 600 }}
+        gridCardWidth={200}
+        gridShowFullFileName={false}
+        selectedPathsSet={new Set()}
+        activeItem={null}
+        showsmartName={false}
+        swapFileNameDisplay={false}
+        refreshKey={0}
+        workspaceDirectoryPath="D:/gallery"
+        isImageFile={() => false}
+        getFileIcon={() => <span />}
+        formatFileSize={() => '1 KB'}
+        normalizeForCache={normalizeForCache}
+        isPathEqual={isPathEqual}
+        onItemClick={vi.fn()}
+        onContextMenu={vi.fn()}
+        onDirectoryChange={vi.fn()}
+        onFileSelect={vi.fn()}
+        getAllFilesInDirectory={() => []}
+        selectedFiles={[]}
+        selectionEnabled={true}
+        onScroll={vi.fn()}
+        masonryLayoutRef={masonryLayoutRef}
+        renderEmptyState={() => null}
+      />
+    )
+
+    const initialCards = container.querySelectorAll('[data-masonry-index]')
+    expect(initialCards.length).toBeGreaterThan(0)
+    expect(initialCards.length).toBeLessThan(80)
+    expect(masonryLayoutRef.current).not.toBeNull()
+    expect(masonryLayoutRef.current.itemsByIndex.length).toBe(5000)
+
+    // 滚动到中部后仅渲染新窗口卡片且仍远低于 80
+    const scroller = container.querySelector('[data-scroll-container="virtual-masonry"]')!
+    Object.defineProperty(scroller, 'scrollTop', { value: 25000, writable: true })
+    fireEvent.scroll(scroller)
+
+    const scrolledCards = container.querySelectorAll('[data-masonry-index]')
+    expect(scrolledCards.length).toBeGreaterThan(0)
+    expect(scrolledCards.length).toBeLessThan(80)
+    const firstVisibleIndex = Number(scrolledCards[0].getAttribute('data-masonry-index'))
+    expect(firstVisibleIndex).toBeGreaterThan(100)
+  })
+
+  it('calibrates same-column items only when image natural aspect error exceeds 15%', () => {
+    const items = Array.from({ length: 8 }, (_, i) => ({
+      path: `D:/p/f_${i}.jpg`,
+      name: `f_${i}.jpg`
+    }))
+    const layout = proBuildLayout({
+      items,
+      containerWidth: 600,
+      columnCount: 2,
+      columnWidth: 200,
+      gap: 16,
+      padding: 16,
+      gridShowFullFileName: false
+    })
+
+    // 1:1 接近估算（误差 <= 15%）应返回 null，不触发重排
+    expect(proCalibrate(layout, 0, 1000, 1020)).toBeNull()
+
+    // 竖图 1:2（误差 > 15%）应局部平移同列下方节点，其他列保持不变
+    const col0Item0Before = layout.columns[0][0]
+    const col0Item1Before = layout.columns[0][1]
+    const col1Before = layout.columns[1]
+
+    const calibrated = proCalibrate(layout, col0Item0Before.index, 500, 1000)
+    expect(calibrated).not.toBeNull()
+    const delta = calibrated!.calibratedHeight - col0Item0Before.height
+    expect(delta).toBeGreaterThan(0)
+    expect(calibrated!.layout.columns[0][1].top).toBe(col0Item1Before.top + delta)
+    expect(calibrated!.layout.columns[1]).toBe(col1Before)
+  })
+
+  it('performs waterfall drag selection with zero getBoundingClientRect calls on cards or during scroll-sync', () => {
+    const items = Array.from({ length: 12 }, (_, i) => ({
+      id: `w-${i}`,
+      path: `D:/wf/file_${i}.jpg`,
+      name: `file_${i}.jpg`
+    }))
+
+    const layout = proBuildLayout({
+      items,
+      containerWidth: 1000,
+      columnCount: 4,
+      columnWidth: 200,
+      gap: 16,
+      padding: 16,
+      gridShowFullFileName: false
+    })
+    const masonryLayoutRef = { current: layout }
+    const mockContainer = document.createElement('div')
+    const cardEl = document.createElement('div')
+    cardEl.setAttribute('data-index', '0')
+    const cardRectSpy = vi.spyOn(cardEl, 'getBoundingClientRect')
+    mockContainer.appendChild(cardEl)
+
+    const containerRectSpy = vi.spyOn(mockContainer, 'getBoundingClientRect').mockReturnValue({
+      left: 0,
+      top: 0,
+      right: 1000,
+      bottom: 600,
+      width: 1000,
+      height: 600,
+      x: 0,
+      y: 0,
+      toJSON: () => {}
+    } as DOMRect)
+
+    const { result } = renderHook(() =>
+      useFileListSelection({
+        items: items as any,
+        selectedFiles: [],
+        activeItem: null,
+        onFileSelect: vi.fn(),
+        viewMode: 'waterfall',
+        containerSize: { width: 1000, height: 600 },
+        getScrollOffset: () => 0,
+        containerRef: { current: mockContainer },
+        gridCardWidth: 200,
+        masonryLayoutRef
+      })
+    )
+
+    // 模拟拖拽框选进行中并触发滚动联动重算：全程 0 次 getBoundingClientRect
+    act(() => {
+      useDragSelectStore.getState().beginDrag({ x: layout.offsetLeft + 10, y: 20 }, 0)
+      useDragSelectStore.getState().updateDrag({ x: layout.offsetLeft + 420, y: 260 }, new Set(), 0)
+      containerRectSpy.mockClear()
+      cardRectSpy.mockClear()
+      result.current.syncDragSelectionOnScroll(0)
+    })
+
+    expect(containerRectSpy).toHaveBeenCalledTimes(0)
+    expect(cardRectSpy).toHaveBeenCalledTimes(0)
+
+    // 应精准命中第 0 列与第 1 列首行卡片
+    const selected = useDragSelectStore.getState().dragSelectionPaths
+    expect(selected.has('D:/wf/file_0.jpg')).toBe(true)
+    expect(selected.has('D:/wf/file_1.jpg')).toBe(true)
+    expect(selected.has('D:/wf/file_3.jpg')).toBe(false)
+  })
+
+  it('migrates persisted localStorage "table" viewMode silently to "list" and rewrites storage', () => {
+    const key = 'page_view_mode_real-directory'
+    localStorage.setItem(key, 'table')
+
+    const resolved = resolvePersistedViewMode(key, 'grid')
+    expect(resolved).toBe('list')
+    expect(localStorage.getItem(key)).toBe('list')
+
+    // 合法持久化值保持不变
+    localStorage.setItem(key, 'waterfall')
+    expect(resolvePersistedViewMode(key, 'grid')).toBe('waterfall')
+  })
+
+  it('converges checkbox toggle, unit meta, and external open in useFileItemActions', async () => {
+    const onFileSelect = vi.fn()
+    const fileItem: any = {
+      path: 'D:/docs/archive.unknownext',
+      name: 'archive.unknownext',
+      extension: 'unknownext',
+      status: 1,
+      isUnit: true,
+      unitType: 'design_project'
+    }
+
+    const meta = resolveFileItemMeta(fileItem, fileItem)
+    expect(meta.isLost).toBe(false)
+    expect(meta.isUnit).toBe(true)
+    expect(meta.unitTheme).toBeDefined()
+
+    const { result } = renderHook(() =>
+      useFileItemActions({
+        item: fileItem,
+        fileItem,
+        isDirectory: false,
+        itemPath: fileItem.path,
+        pageId: 'real-directory',
+        onFileSelect,
+        getLatestSelectedFiles: () => [],
+        isPathEqual
+      })
+    )
+
+    act(() => {
+      result.current.handleToggleCheckbox(true)
+    })
+    expect(onFileSelect).toHaveBeenCalledWith([fileItem], true)
+
+    await act(async () => {
+      await result.current.handleDoubleClickItem()
+    })
+    expect(window.electronAPI!.utils.openFileWithDefaultApp).toHaveBeenCalledWith(fileItem.path)
+
+    // 验证 handlePreviewSeek 能正确写入时间轴并触发 openPreview
+    const openPreviewSpy = vi.spyOn(usePreviewOverlayStore.getState(), 'openPreview')
+    act(() => {
+      result.current.handlePreviewSeek(12.5, 10, 15)
+    })
+    expect(fileItem.currentTime).toBe(12.5)
+    expect(fileItem.highlightRange).toEqual([10, 15])
+    expect(openPreviewSpy).toHaveBeenCalled()
+    openPreviewSpy.mockRestore()
+  })
+
+  it('removes FileListTableView.tsx and RowRenderer.tsx and cleans residual table mode types', () => {
+    expect(existsSync(resolve(__dirname, '../components/FileListTableView.tsx'))).toBe(false)
+    expect(existsSync(resolve(__dirname, '../components/RowRenderer.tsx'))).toBe(false)
+    expect(existsSync(resolve(__dirname, '../components/AnalysisStatusBadge.tsx'))).toBe(true)
+
+    const typesSrc = readFileSync(resolve(__dirname, '../types.ts'), 'utf-8')
+    expect(typesSrc).not.toContain("'table'")
+
+    const selectionBoxSrc = readFileSync(
+      resolve(__dirname, '../components/SelectionBox.tsx'),
+      'utf-8'
+    )
+    expect(selectionBoxSrc).not.toContain("'table'")
+  })
+})

@@ -7,7 +7,7 @@ import { FileListProps, FileListViewMode, FileType, ListItemData } from '../type
 import { formatDate, isImageFile } from '../utils'
 import { formatFileSize, getFileIcon } from '../../FileItem'
 import { PageId } from '../../../../constants/page-ids'
-import { computeGridLayout, computeWaterfallLayout } from '@pro/perf/file-list-layout-math'
+import { computeGridLayout } from '@pro/perf/file-list-layout-math'
 
 /** 缓存自然数字+拼音序 Collator，避免每次排序重复构造 */
 let cachedCollatorLocale = ''
@@ -26,15 +26,6 @@ export function getNaturalCollator(locale?: string): Intl.Collator {
     sensitivity: 'base'
   })
   return cachedCollator
-}
-
-export interface WaterfallColumnsData {
-  columnCount: number
-  calcColumnWidth: number
-  columns: Array<{
-    colIndex: number
-    columnItems: Array<{ item: DirectoryItem | FileType; index: number }>
-  }>
 }
 
 export interface UseFileListDerivedDataParams {
@@ -70,7 +61,6 @@ export interface UseFileListDerivedDataResult {
   hasActiveIncludeRules: boolean
   hasIncludeRulesMismatch: boolean
   columnCount: number
-  waterfallColumnsData: WaterfallColumnsData | null
   getAllFilesInDirectory: (dirPath: string) => (FileType | any)[]
   pathToIndexMap: Map<string, number>
   selectedPathsSet: Set<string>
@@ -285,29 +275,6 @@ export function useFileListDerivedData({
       .columnCount
   }, [containerSize.width, gridCardWidth])
 
-  // 瀑布流布局列数、列宽与列分组性能优化计算 (O(N) 映射，复用 FileListLayoutMath 唯一几何真源)
-  const waterfallColumnsData = useMemo(() => {
-    if (viewMode !== 'waterfall') return null
-
-    const { columnCount: wfColumnCount, calcColumnWidth } = computeWaterfallLayout(
-      containerSize.width,
-      gridCardWidth
-    )
-
-    // 一次性 O(N) 遍历完成分列分组
-    const columns: Array<{
-      colIndex: number
-      columnItems: Array<{ item: DirectoryItem | FileType; index: number }>
-    }> = Array.from({ length: wfColumnCount }, (_, i) => ({ colIndex: i, columnItems: [] }))
-
-    items.forEach((item, index) => {
-      const targetCol = index % wfColumnCount
-      columns[targetCol].columnItems.push({ item, index })
-    })
-
-    return { columnCount: wfColumnCount, calcColumnWidth, columns }
-  }, [viewMode, containerSize.width, gridCardWidth, items])
-
   // 归一化路径 → 列表索引 O(1) 映射表，供键盘导航与焦点滚动使用
   const pathToIndexMap = useMemo(() => {
     const map = new Map<string, number>()
@@ -387,7 +354,6 @@ export function useFileListDerivedData({
     hasActiveIncludeRules,
     hasIncludeRulesMismatch,
     columnCount,
-    waterfallColumnsData,
     getAllFilesInDirectory,
     pathToIndexMap,
     selectedPathsSet,

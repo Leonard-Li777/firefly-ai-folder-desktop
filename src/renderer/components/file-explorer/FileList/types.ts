@@ -2,7 +2,7 @@ import { FileItem as BaseFileType, DirectoryItem, AnalysisStatus } from '@firefl
 import { PageId } from '../../../constants/page-ids'
 
 /** FileList 支持的视图模式；search-list 为搜索临时态，清空关键词后恢复原模式 */
-export type FileListViewMode = 'list' | 'grid' | 'table' | 'waterfall' | 'search-list'
+export type FileListViewMode = 'list' | 'grid' | 'waterfall' | 'search-list'
 
 export interface FileType extends BaseFileType {
   relativePathPrefix?: string
