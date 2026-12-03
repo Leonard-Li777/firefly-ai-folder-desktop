@@ -1,5 +1,6 @@
 import React from 'react'
-import { VirtualDirectoryNode } from '@firefly/types'
+import { useNavigate } from 'react-router-dom'
+import { RescueSuggestedDirectory, VirtualDirectoryNode } from '@firefly/types'
 import { OrganizeMode, OrganizeOptions } from '../types'
 import { SplitPane } from '../../../common/SplitPane'
 import { MaterialIcon } from '../../../../lib/utils'
@@ -19,9 +20,10 @@ import {
   filterEmptyDirectoryNodes,
   flattenDirectoriesToRoot
 } from '../utils/helpers'
-import { useSettingsStore } from '../../../../stores/settings-store'
+import { useConfigValue, useSettingsStore } from '../../../../stores/settings-store'
 import { useOrganizeStore } from '../../../../stores/organize-store'
 import { reshapeDirectoryTree } from '../utils/reshape-directory-tree'
+import { extractCleanUnclassifiedFiles } from '../utils/rescue-helpers'
 import { SENTINEL_NAMES, logger, LogCategory } from '@firefly/shared'
 
 const UNCLASSIFIED_NAME = SENTINEL_NAMES.UNCLASSIFIED
@@ -34,6 +36,9 @@ export function DoneView({
   isRescuing = false,
   isAutoRescuing = false,
   onAutoRescue,
+  onStopRescue,
+  onUndoLastRescue,
+  onApplySuggestedDir,
   hasRescueFailed,
   progressInfo,
   draft,
@@ -55,6 +60,9 @@ export function DoneView({
   isRescuing?: boolean
   isAutoRescuing?: boolean
   onAutoRescue?: () => void
+  onStopRescue?: () => void
+  onUndoLastRescue?: () => void
+  onApplySuggestedDir?: (dir: RescueSuggestedDirectory) => void
   hasRescueFailed: boolean
   progressInfo?: { current: number; total: number; message?: string }
   draft: { name: string; strategy: string; source: any } | null
@@ -70,7 +78,18 @@ export function DoneView({
   highFrequencyTags?: Set<string>
 }) {
   const { t, activeLanguage } = useVoerkaI18n(i18nScope)
+  const navigate = useNavigate()
   const [showPreviousClassified, setShowPreviousClassified] = React.useState(false)
+  const aiServiceMode = useConfigValue<string>('AI_SERVICE_MODE') ?? 'local'
+  const isGenerativeDisabled = aiServiceMode === 'disabled'
+  const isCpuMode = aiServiceMode === 'cpu'
+  const isGenerativeBlocked = isGenerativeDisabled || isCpuMode
+  const rescuePinnedFileMap = useOrganizeStore(s => s.rescuePinnedFileMap)
+  const setRescuePinnedFileMap = useOrganizeStore(s => s.setRescuePinnedFileMap)
+  const rescueReasonMap = useOrganizeStore(s => s.rescueReasonMap)
+  const lastRescueUndoSnapshot = useOrganizeStore(s => s.lastRescueUndoSnapshot)
+  const rescueSuggestedDirs = useOrganizeStore(s => s.rescueSuggestedDirs)
+  const rescueMissingFeatureCount = useOrganizeStore(s => s.rescueMissingFeatureCount)
 
   const toOrganizeSet = React.useMemo(() => {
     const set = new Set<string>()
@@ -137,7 +156,7 @@ export function DoneView({
               (f as any).path ??
               (f as any).name
           )
-          return toOrganizeSet.has(fid)
+          return toOrganizeSet.has(fid) || rescuePinnedFileMap.has(fid)
         })
 
         return {
@@ -150,7 +169,7 @@ export function DoneView({
 
       return nodes.map(processNode)
     },
-    [toOrganizeSet]
+    [toOrganizeSet, rescuePinnedFileMap]
   )
 
   const rawClassifiedTree = filterUnclassified(tree)
@@ -203,22 +222,11 @@ export function DoneView({
     return keys
   }, [fullClassifiedTree, activeLanguage])
 
-  // 严格二次校验：若文件在实体分类目录中已归类，100% 从未归类面板中剔除，同时全维度防重！
-  const unclassifiedFiles = React.useMemo(() => {
-    const seenKeys = new Set<string>()
-    return rawUnclassifiedFiles.filter((f: any) => {
-      if (!f) return false
-      const fKeys = getAllFileKeys(f)
-      if (fKeys.length === 0) return false
-      if (fKeys.some(k => allClassifiedKeys.has(k))) return false
-
-      const isSeen = fKeys.some(k => seenKeys.has(k))
-      if (isSeen) return false
-
-      fKeys.forEach(k => seenKeys.add(k))
-      return true
-    })
-  }, [rawUnclassifiedFiles, allClassifiedKeys])
+  // 严格二次校验：复用共享 extractCleanUnclassifiedFiles，保证与找补 Hook 口径 100% 一致
+  const unclassifiedFiles = React.useMemo(
+    () => extractCleanUnclassifiedFiles(tree),
+    [tree, activeLanguage]
+  )
 
   const unmatchedCount = unclassifiedFiles.length
 
@@ -257,6 +265,7 @@ export function DoneView({
         y: newY,
         n: newN,
         userPinnedFileMap,
+        rescuePinnedFileMap,
         preservedExistingFilesByPath
       })
 
@@ -289,6 +298,7 @@ export function DoneView({
       rawMatches,
       filesMap,
       userPinnedFileMap,
+      rescuePinnedFileMap,
       preservedExistingFilesByPath,
       setFinalTree,
       setUnmatchedCount,
@@ -297,14 +307,21 @@ export function DoneView({
     ]
   )
 
-  // 拦截文件微调事件，记录用户手动固定的路径映射 (Pinned 保护)
+  // 拦截文件微调事件，记录用户手动固定的路径映射 (Pinned 保护，并移出 AI 找补保护层)
   const handleMoveNodeOrFile = React.useCallback(
     (draggedData: any, targetNodeKey: string) => {
-      const fileId = draggedData?.file?.id ?? draggedData?.file?.fileId
-      if (fileId != null) {
+      const rawId = draggedData?.file?.fileId ?? draggedData?.file?.id
+      if (rawId != null) {
+        const fileKey = String(rawId)
         setUserPinnedFileMap(prev => {
           const next = new Map(prev)
-          next.set(fileId, [targetNodeKey])
+          next.set(fileKey, [targetNodeKey])
+          return next
+        })
+        setRescuePinnedFileMap(prev => {
+          if (!prev.has(fileKey)) return prev
+          const next = new Map(prev)
+          next.delete(fileKey)
           return next
         })
       }
@@ -312,7 +329,7 @@ export function DoneView({
         onMoveNodeOrFile(draggedData, targetNodeKey)
       }
     },
-    [onMoveNodeOrFile, setUserPinnedFileMap]
+    [onMoveNodeOrFile, setUserPinnedFileMap, setRescuePinnedFileMap]
   )
 
   const renderRules = () => {
@@ -445,6 +462,18 @@ export function DoneView({
           </div>
 
           <div className="flex items-center gap-2">
+            {lastRescueUndoSnapshot && onUndoLastRescue && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={onUndoLastRescue}
+                disabled={isRescuing || isAutoRescuing}
+                className="h-8 text-xs gap-1 border-amber-500/40 text-amber-700 dark:text-amber-400 hover:bg-amber-500/10"
+              >
+                <MaterialIcon icon="undo" className="text-sm" />
+                {t('撤销本次找补')}
+              </Button>
+            )}
             <Button
               variant="outline"
               size="sm"
@@ -481,6 +510,7 @@ export function DoneView({
                         onMoveNodeOrFile={handleMoveNodeOrFile}
                         highFrequencyTags={highFrequencyTags}
                         currentVDirId={currentVDir?.id}
+                        rescueReasonMap={rescueReasonMap}
                         extraHeaderAction={
                           isIncremental ? (
                             <label className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer transition-colors select-none">
@@ -540,64 +570,97 @@ export function DoneView({
                         </label>
                       </div>
 
-                      {/* 并列双找补按钮 */}
-                      <div className="flex items-center gap-2 shrink-0">
-                        <Button
-                          variant="default"
-                          size="sm"
-                          onClick={() => onRescue(true)}
-                          disabled={isRescuing || isAutoRescuing}
-                          className="h-7 px-3 text-xs gap-1 font-semibold whitespace-nowrap shrink-0 shadow-sm"
-                        >
-                          <MaterialIcon
-                            icon={isRescuing && !isAutoRescuing ? 'sync' : 'auto_fix_high'}
-                            className={`text-sm ${isRescuing && !isAutoRescuing ? 'animate-spin' : ''}`}
-                          />
+                      {/* 找补操作区：生成式引擎未开启/轻量 CPU 时展示大白话引导条，否则展示双找补按钮 */}
+                      {isGenerativeBlocked ? (
+                        <div className="flex items-center gap-2 text-xs bg-amber-500/10 border border-amber-500/25 text-amber-700 dark:text-amber-300 px-2.5 py-1 rounded-md">
+                          <MaterialIcon icon="info" className="text-sm shrink-0" />
                           <span>
-                            {isRescuing && !isAutoRescuing
-                              ? t('找补中...')
-                              : unclassifiedFiles.length > 200
-                                ? t('AI 优先找补前 200 个 (共 {count} 个)', {
-                                    count: unclassifiedFiles.length
-                                  })
-                                : t('生成式 AI 深度找补 ({count} 个)', {
-                                    count: unclassifiedFiles.length
-                                  })}
+                            {isCpuMode
+                              ? t('轻量 CPU 引擎暂不支持深度找补，切换本地显卡或云端引擎后可用')
+                              : t('开启生成式引擎后，可自动将未归类文件智能归入合适目录')}
                           </span>
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={onAutoRescue}
-                          disabled={isRescuing || isAutoRescuing}
-                          className="h-7 px-3 text-xs gap-1 font-semibold whitespace-nowrap shrink-0 border-primary/30 text-primary hover:bg-primary/5"
-                        >
-                          <MaterialIcon
-                            icon={isAutoRescuing ? 'sync' : 'autorenew'}
-                            className={`text-sm ${isAutoRescuing ? 'animate-spin' : ''}`}
-                          />
-                          <span>{isAutoRescuing ? t('自动找补中...') : t('自动找补')}</span>
-                        </Button>
-                      </div>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => navigate('/settings')}
+                            className="h-6 px-2 text-[11px] shrink-0"
+                          >
+                            {t('去开启')}
+                          </Button>
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-2 shrink-0">
+                          <Button
+                            variant="default"
+                            size="sm"
+                            onClick={() => onRescue(true)}
+                            disabled={isRescuing || isAutoRescuing}
+                            className="h-7 px-3 text-xs gap-1 font-semibold whitespace-nowrap shrink-0 shadow-sm"
+                          >
+                            <MaterialIcon
+                              icon={isRescuing && !isAutoRescuing ? 'sync' : 'auto_fix_high'}
+                              className={`text-sm ${isRescuing && !isAutoRescuing ? 'animate-spin' : ''}`}
+                            />
+                            <span>
+                              {isRescuing && !isAutoRescuing
+                                ? t('找补中...')
+                                : unclassifiedFiles.length > 200
+                                  ? t('AI 优先找补前 200 个 (共 {count} 个)', {
+                                      count: unclassifiedFiles.length
+                                    })
+                                  : t('生成式 AI 深度找补 ({count} 个)', {
+                                      count: unclassifiedFiles.length
+                                    })}
+                            </span>
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={onAutoRescue}
+                            disabled={isRescuing || isAutoRescuing}
+                            className="h-7 px-3 text-xs gap-1 font-semibold whitespace-nowrap shrink-0 border-primary/30 text-primary hover:bg-primary/5"
+                          >
+                            <MaterialIcon
+                              icon={isAutoRescuing ? 'sync' : 'autorenew'}
+                              className={`text-sm ${isAutoRescuing ? 'animate-spin' : ''}`}
+                            />
+                            <span>{isAutoRescuing ? t('自动找补中...') : t('自动找补')}</span>
+                          </Button>
+                        </div>
+                      )}
                     </div>
 
-                    {/* 找补批次进度条 Banner */}
+                    {/* 找补批次进度条 Banner（含实时停止按钮） */}
                     {(isRescuing || isAutoRescuing) && (
                       <div className="bg-primary/10 border border-primary/20 px-3 py-2 space-y-1.5 animate-in fade-in duration-200 mb-3 rounded-lg">
-                        <div className="flex items-center justify-between text-xs font-semibold text-foreground">
-                          <span className="flex items-center gap-1.5">
+                        <div className="flex items-center justify-between gap-2 text-xs font-semibold text-foreground">
+                          <span className="flex items-center gap-1.5 min-w-0">
                             <MaterialIcon
                               icon="sync"
                               className="text-primary text-sm animate-spin shrink-0"
                             />
-                            <span>{progressInfo?.message || t('正在执行 AI 找补归类...')}</span>
+                            <span className="truncate">
+                              {progressInfo?.message || t('正在执行 AI 找补归类...')}
+                            </span>
                           </span>
-                          <span className="tabular-nums text-primary font-bold text-xs">
-                            {t('第 {current} / {total} 批次', {
-                              current: progressInfo?.current || 1,
-                              total: progressInfo?.total || 1
-                            })}
-                          </span>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <span className="tabular-nums text-primary font-bold text-xs">
+                              {t('第 {current} / {total} 批次', {
+                                current: progressInfo?.current || 1,
+                                total: progressInfo?.total || 1
+                              })}
+                            </span>
+                            {onStopRescue && (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={onStopRescue}
+                                className="h-6 px-2 text-[11px] border-destructive/40 text-destructive hover:bg-destructive/10"
+                              >
+                                {t('停止找补')}
+                              </Button>
+                            )}
+                          </div>
                         </div>
                         <div className="w-full h-1.5 bg-primary/20 rounded-full overflow-hidden">
                           <div
@@ -615,6 +678,47 @@ export function DoneView({
                         </div>
                       </div>
                     )}
+
+                    {/* 特征缺失体检温和提示 */}
+                    {rescueMissingFeatureCount > 0 && (
+                      <div className="mb-2.5 px-2.5 py-1.5 rounded-md bg-muted/50 border border-border/60 text-xs text-muted-foreground flex items-center gap-1.5">
+                        <MaterialIcon icon="tips_and_updates" className="text-sm text-amber-500 shrink-0" />
+                        <span>
+                          {t('其中 {count} 个文件缺少内容摘要，补充深度分析后归类更准', {
+                            count: rescueMissingFeatureCount
+                          })}
+                        </span>
+                      </div>
+                    )}
+
+                    {/* AI 建议新增目录胶囊（allowCreateNew=false 且存在顽固文件建议时展示） */}
+                    {!options.allowCreateNew &&
+                      rescueSuggestedDirs.length > 0 &&
+                      onApplySuggestedDir && (
+                        <div className="mb-2.5 p-2 rounded-md bg-primary/5 border border-primary/20 space-y-1.5">
+                          <div className="text-[11px] font-medium text-foreground/80">
+                            {t('AI 建议新增以下目录收纳顽固文件（点击一键创建）：')}
+                          </div>
+                          <div className="flex flex-wrap gap-1.5">
+                            {rescueSuggestedDirs.map(dir => (
+                              <Button
+                                key={`${dir.parentPath || ''}::${dir.name}`}
+                                variant="outline"
+                                size="sm"
+                                onClick={() => onApplySuggestedDir(dir)}
+                                title={dir.reason}
+                                className="h-6 px-2 text-[11px] gap-1 border-primary/30 text-primary hover:bg-primary/10"
+                              >
+                                <MaterialIcon icon="create_new_folder" className="text-xs" />
+                                <span>
+                                  {dir.parentPath ? `${dir.parentPath}/${dir.name}` : dir.name} (
+                                  {dir.matchedFileIds.length})
+                                </span>
+                              </Button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
 
                     <div className="flex-1 overflow-y-auto space-y-1">
                       {unclassifiedFiles.map((file, idx) => (
@@ -679,6 +783,7 @@ export function DoneView({
                 onMoveNodeOrFile={handleMoveNodeOrFile}
                 highFrequencyTags={highFrequencyTags}
                 currentVDirId={currentVDir?.id}
+                rescueReasonMap={rescueReasonMap}
                 extraHeaderAction={
                   isIncremental ? (
                     <label className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer transition-colors select-none">

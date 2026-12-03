@@ -6,11 +6,13 @@ import { useVoerkaI18n } from '@voerkai18n/react'
 import { toast } from '../../../../common/Toast'
 import { useOrganizeStore } from '../../../../../stores/organize-store'
 import {
+  filterEmptyDirectoryNodes,
   getFileUniqueKey,
   isUnclassifiedNodeName,
   recalculateNodeFileCounts,
   sanitizeDirectoryName
 } from '../../utils/helpers'
+import { cascadeDeletePinnedPaths, cascadeRenamePinnedPaths } from '../../utils/rescue-helpers'
 import { UNCLASSIFIED_NAME } from './constants'
 
 interface UseOrganizeTreeParams {
@@ -47,9 +49,22 @@ export function useOrganizeTree({
     if (!trimmedName) return
     const pathParts = nodeKey.split('/')
 
+    const refreshSubtreeIds = (
+      node: VirtualDirectoryNode,
+      currentFullPath: string
+    ): VirtualDirectoryNode => ({
+      ...node,
+      ...(node.id !== undefined ? { id: currentFullPath } : {}),
+      subdirectories: (node.subdirectories || []).map(sub => {
+        const subSeg = sanitizeDirectoryName(sub.name)
+        return refreshSubtreeIds(sub, `${currentFullPath}/${subSeg}`)
+      })
+    })
+
     const renameByPath = (
       nodes: VirtualDirectoryNode[],
-      pathSegments: string[]
+      pathSegments: string[],
+      parentPath = ''
     ): VirtualDirectoryNode[] => {
       if (pathSegments.length === 0) return nodes
       const [targetName, ...remainingSegments] = pathSegments
@@ -58,17 +73,28 @@ export function useOrganizeTree({
         const nodeName = sanitizeDirectoryName(node.name)
         if (nodeName !== targetName) return node
         if (remainingSegments.length === 0) {
-          return { ...node, name: trimmedName }
+          const newFullPath = parentPath ? `${parentPath}/${trimmedName}` : trimmedName
+          return refreshSubtreeIds({ ...node, name: trimmedName }, newFullPath)
         }
+        const nextParent = parentPath ? `${parentPath}/${nodeName}` : nodeName
         return {
           ...node,
-          subdirectories: renameByPath(node.subdirectories || [], remainingSegments)
+          subdirectories: renameByPath(node.subdirectories || [], remainingSegments, nextParent)
         }
       })
     }
 
+    const newKey =
+      pathParts.length > 1
+        ? `${pathParts.slice(0, -1).join('/')}/${trimmedName}`
+        : trimmedName
+
     setDraftTree(prev => renameByPath(prev, pathParts))
     setFinalTree(prev => renameByPath(prev, pathParts))
+    // 级联更新 userPinnedFileMap 与 rescuePinnedFileMap 路径前缀，防止重命名后滑块重塑蒸发
+    const storeState = useOrganizeStore.getState()
+    storeState.setUserPinnedFileMap(prev => cascadeRenamePinnedPaths(prev, nodeKey, newKey))
+    storeState.setRescuePinnedFileMap(prev => cascadeRenamePinnedPaths(prev, nodeKey, newKey))
     toast.success(t('重命名目录成功'))
   }, [])
 
@@ -247,13 +273,40 @@ export function useOrganizeTree({
         return recalculateNodeFileCounts(newTree)
       }
 
-      let updatedTree: VirtualDirectoryNode[] = []
-      setDraftTree(prev => {
-        const res = removeAndMoveToUnclassified(prev)
-        updatedTree = res
-        return res
-      })
-      setFinalTree(prev => removeAndMoveToUnclassified(prev))
+      // 2.5 draftTree 仅移除目录节点维持纯空骨架；仅在 stage === 'done' 时基于最新 finalTree 同步落库（防止空骨架清空 SQLite）
+      const removeNodeOnly = (
+        nodes: VirtualDirectoryNode[],
+        segments: string[]
+      ): VirtualDirectoryNode[] => {
+        if (segments.length === 0) return nodes
+        const [targetName, ...rest] = segments
+        const out: VirtualDirectoryNode[] = []
+        for (const n of nodes || []) {
+          if (sanitizeDirectoryName(n.name) === targetName) {
+            if (rest.length === 0) continue
+            out.push({
+              ...n,
+              subdirectories: removeNodeOnly(n.subdirectories || [], rest)
+            })
+          } else {
+            out.push(n)
+          }
+        }
+        return out
+      }
+      setDraftTree(prev => recalculateNodeFileCounts(removeNodeOnly(prev, pathParts)))
+
+      const storeState = useOrganizeStore.getState()
+      storeState.setUserPinnedFileMap(prev => cascadeDeletePinnedPaths(prev, nodeKey))
+      storeState.setRescuePinnedFileMap(prev => cascadeDeletePinnedPaths(prev, nodeKey))
+
+      let updatedFinalTree: VirtualDirectoryNode[] = []
+      if (storeState.stage === 'done') {
+        updatedFinalTree = removeAndMoveToUnclassified(storeState.finalTree)
+        setFinalTree(updatedFinalTree)
+      } else {
+        setFinalTree(prev => removeAndMoveToUnclassified(prev))
+      }
 
       // 3. 在增量整理模式下，将已被删除目录中的文件全量推入 incrementalFiles，保证未归类文件列表中包含这些文件
       if (formattedDeletedFiles.length > 0) {
@@ -264,11 +317,14 @@ export function useOrganizeTree({
         })
 
         const targetVDirId = incrementalVdId || currentVDir?.id
-        if (targetVDirId && updatedTree.length > 0) {
+        if (storeState.stage === 'done' && targetVDirId && updatedFinalTree.length > 0) {
           try {
+            const treeToSync = storeState.options?.skipEmptyDirs
+              ? filterEmptyDirectoryNodes(updatedFinalTree)
+              : updatedFinalTree
             await window.electronAPI!.virtualDirectory.syncIncrementalDirectoryTree(
               targetVDirId,
-              updatedTree
+              treeToSync
             )
             window.dispatchEvent(
               new CustomEvent('vdir:incremental-updated', { detail: { vdirId: targetVDirId } })
@@ -287,11 +343,14 @@ export function useOrganizeTree({
         )
       } else {
         const targetVDirId = incrementalVdId || currentVDir?.id
-        if (targetVDirId && updatedTree.length > 0) {
+        if (storeState.stage === 'done' && targetVDirId && updatedFinalTree.length > 0) {
           try {
+            const treeToSync = storeState.options?.skipEmptyDirs
+              ? filterEmptyDirectoryNodes(updatedFinalTree)
+              : updatedFinalTree
             await window.electronAPI!.virtualDirectory.syncIncrementalDirectoryTree(
               targetVDirId,
-              updatedTree
+              treeToSync
             )
             window.dispatchEvent(
               new CustomEvent('vdir:incremental-updated', { detail: { vdirId: targetVDirId } })

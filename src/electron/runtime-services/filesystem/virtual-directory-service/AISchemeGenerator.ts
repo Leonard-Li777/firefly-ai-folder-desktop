@@ -643,7 +643,7 @@ export class AISchemeGenerator {
     const { filesToOrganize, vd } = await this.prepareReorganizeData(
       virtualDirectoryId,
       options,
-      virtualDirectoryId > 0
+      virtualDirectoryId > 0 && !options.isRescue
     )
 
     const result = await (coreEngine as any).directoryReorganizeService.reorganize({
@@ -705,7 +705,7 @@ export class AISchemeGenerator {
           SELECT wf.id, COALESCE(f.smart_name, wf.name) as name
           FROM workspace_files wf
                  JOIN files f ON wf.file_fingerprint = f.file_fingerprint
-          WHERE wf.id IN (SELECT value FROM json_each(?))
+          WHERE wf.id IN (SELECT CAST(value AS INTEGER) FROM json_each(?))
         `
         )
         .all(JSON.stringify(options.selectedFileIds)) as any[]
@@ -760,7 +760,7 @@ export class AISchemeGenerator {
               FROM file_tag_relations ftr
                      LEFT JOIN file_tags_private ft ON ft.code = ftr.tag_code
                      JOIN workspace_files wf ON wf.file_fingerprint = ftr.file_fingerprint
-              WHERE wf.id IN (SELECT value FROM json_each(?))
+              WHERE wf.id IN (SELECT CAST(value AS INTEGER) FROM json_each(?))
             `
             )
             .all(JSON.stringify(batchIds)) as Array<{ file_id: number; tag_name: string }>
