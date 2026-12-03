@@ -176,7 +176,7 @@ interface ExtendedFileItemProps {
   size: number
   modifiedAt: Date
   extension?: string
-  viewMode?: 'list' | 'grid' | 'table'
+  viewMode?: 'list' | 'grid'
   analysisStatus?: string
   status?: number
   thumbnailPath?: string
@@ -195,7 +195,7 @@ export const FileItem: React.FC<ExtendedFileItemProps> = memo(
     size,
     modifiedAt,
     extension,
-    viewMode = 'table',
+    viewMode = 'list',
     analysisStatus,
     status,
     thumbnailPath,
@@ -225,78 +225,6 @@ export const FileItem: React.FC<ExtendedFileItemProps> = memo(
       if (!url) return null
       return refreshKey ? `${url}?t=${refreshKey}` : url
     }, [type, thumbnailPath, path, workspaceDirectoryPath, refreshKey])
-
-    if (viewMode === 'table') {
-      return (
-        <tr
-          className={cn(
-            'hover:bg-muted/50 transition-colors cursor-pointer file-row border-b border-border/50',
-            isSelected && 'bg-accent hover:bg-accent/80',
-            status === 0 && 'bg-red-500/10 dark:bg-red-950/30 hover:bg-red-500/20 border-red-500/30'
-          )}
-          onClick={e => {
-            if (!(e.target as HTMLElement).closest('button[role="checkbox"]')) {
-              onSelect(path, !isSelected)
-            }
-          }}
-          onDoubleClick={onDoubleClick}
-          title={status === 0 ? t('原文件已在磁盘上丢失或被移动') : t('双击打开')}
-        >
-          <td className="p-3 w-10">
-            <Checkbox
-              checked={isSelected}
-              onCheckedChange={checked => {
-                onSelect(path, !!checked)
-              }}
-              onClick={e => e.stopPropagation()}
-              title={isSelected ? t('取消选择') : t('选择此项')}
-            />
-          </td>
-          <td className="p-3 flex items-center">
-            <span className="mr-3 text-muted-foreground">{icon}</span>
-            <span className="font-medium text-foreground" title={name}>
-              {name}
-            </span>
-            {status === 0 && (
-              <span className="ml-2 inline-flex items-center gap-1 text-[10px] font-semibold text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-950/80 px-1.5 py-0.5 rounded border border-red-300 dark:border-red-800">
-                {t('已丢失')}
-              </span>
-            )}
-          </td>
-          <td className="p-3">
-            {analysisStatus && (
-              <div
-                className="flex items-center space-x-1"
-                title={t(
-                  `分析状态: ${
-                    analysisStatus === 'pending'
-                      ? t('等待中')
-                      : analysisStatus === 'analyzing'
-                        ? t('分析中')
-                        : analysisStatus === 'completed'
-                          ? t('已完成')
-                          : t('失败')
-                  }`
-                )}
-              >
-                {getAnalysisStatusIcon(analysisStatus)}
-                <span className="text-xs font-medium text-muted-foreground">
-                  {analysisStatus === 'pending' && t('等待中')}
-                  {analysisStatus === 'analyzing' && t('分析中')}
-                  {analysisStatus === 'completed' && t('已完成')}
-                  {analysisStatus === 'failed' && t('失败')}
-                </span>
-              </div>
-            )}
-          </td>
-          <td className="p-3 text-sm text-muted-foreground whitespace-nowrap">{modifiedDate}</td>
-          <td className="p-3 text-sm text-muted-foreground whitespace-nowrap">{fileType}</td>
-          <td className="p-3 text-sm text-muted-foreground whitespace-nowrap font-mono">
-            {fileSize}
-          </td>
-        </tr>
-      )
-    }
 
     if (viewMode === 'list' || viewMode === 'grid') {
       return (

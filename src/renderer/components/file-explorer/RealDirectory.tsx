@@ -242,6 +242,7 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
   const [navigationHistory, setNavigationHistory] = useState<string[]>([])
   const [currentHistoryIndex, setCurrentHistoryIndex] = useState(-1)
   const [isHistoryNavigation, setIsHistoryNavigation] = useState(false)
+  const [navigationTrigger, setNavigationTrigger] = useState<'push' | 'pop'>('push')
   const dropdownRef = useRef<HTMLDivElement>(null)
 
   // 跨目录搜索状态
@@ -909,6 +910,7 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
     if (currentHistoryIndex > 0) {
       const previousPath = navigationHistory[currentHistoryIndex - 1]
       setIsHistoryNavigation(true)
+      setNavigationTrigger('pop')
       setCurrentHistoryIndex(prev => prev - 1)
       setCurrentPath(previousPath)
       // 清空搜索关键词，避免过滤目录
@@ -929,6 +931,7 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
     if (currentHistoryIndex < navigationHistory.length - 1) {
       const nextPath = navigationHistory[currentHistoryIndex + 1]
       setIsHistoryNavigation(true)
+      setNavigationTrigger('pop')
       setCurrentHistoryIndex(prev => prev + 1)
       setCurrentPath(nextPath)
       // 清空搜索关键词，避免过滤目录
@@ -1000,6 +1003,7 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
     // 清空搜索关键词，避免过滤目录
     clearRealDirectorySearch()
 
+    setNavigationTrigger('pop')
     setCurrentPath(parentPath)
     if (onDirectoryChange) {
       onDirectoryChange(parentPath)
@@ -1015,6 +1019,7 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
 
   const handleDirectoryChange = useCallback(
     (path: string) => {
+      setNavigationTrigger('push')
       setCurrentPath(path)
       // 确保当前目录被展开，以便显示其子目录
       expandDirectory(path)
@@ -1413,6 +1418,7 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
                 onBack={handleBack}
                 onForward={handleForward}
                 onUp={handleUp}
+                navigationTrigger={navigationTrigger}
                 pageId={PAGE_IDS.REAL_DIRECTORY}
                 onFileDeleted={refreshDirectoryContents}
                 onFileUpdated={refreshDirectoryContents}

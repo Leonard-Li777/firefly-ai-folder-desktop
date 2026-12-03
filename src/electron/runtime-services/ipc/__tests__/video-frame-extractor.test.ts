@@ -159,4 +159,17 @@ describe('video-frame-extractor LIFO 取消队列与 refCount 引用计数 (Tick
     pendingExecs[4].finish()
     await Promise.all([s3, older, newer])
   })
+
+  it('ffprobe 探测阶段被 abortVideoFrameExtract 取消时立即返回 aborted 且不入队抽帧', async () => {
+    const p = extractVideoFrameAsWebp('D:\\v\\probe-abort.mp4', 15)
+    // 紧接在 await probeVideoInfo(filePath) 微任务尚未恢复前同步触发取消
+    const aborted = abortVideoFrameExtract('D:\\v\\probe-abort.mp4', 15)
+    expect(aborted).toBe(true)
+
+    const res = await p
+    expect(res.success).toBe(false)
+    expect(res.aborted).toBe(true)
+    expect(pendingExecs.length).toBe(0)
+    expect(getVideoFrameExtractorStats().inFlightCount).toBe(0)
+  })
 })

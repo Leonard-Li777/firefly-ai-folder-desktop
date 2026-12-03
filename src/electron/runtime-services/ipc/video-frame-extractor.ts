@@ -271,23 +271,69 @@ export async function extractVideoFrameAsWebp(
     return { success: false, error: 'FFmpeg 未就绪' }
   }
 
+  const requestedSec = Number.isFinite(timestampSec) && timestampSec > 0 ? timestampSec : 0
+  const rawKey = buildVideoFrameKey(filePath, requestedSec)
+
+  // 快速路径：未夹紧前若已命中缓存，直接返回
+  const earlyCached = frameCache.get(rawKey)
+  if (earlyCached) return { success: true, dataUrl: earlyCached }
+
+  // 在 await probeVideoInfo 之前预注册 inFlightMeta，避免虚拟行在 ffprobe 探测期间离屏取消时丢失信号
+  let probeMeta = inFlightMeta.get(rawKey)
+  let createdProbeMeta = false
+  if (probeMeta && !probeMeta.aborted) {
+    probeMeta.refCount += 1
+  } else {
+    probeMeta = {
+      refCount: 1,
+      started: false,
+      aborted: false,
+      queueEntry: null
+    }
+    inFlightMeta.set(rawKey, probeMeta)
+    createdProbeMeta = true
+  }
+
+  const releaseProbeMeta = () => {
+    if (!probeMeta) return
+    probeMeta.refCount = Math.max(0, probeMeta.refCount - 1)
+    if (
+      probeMeta.refCount === 0 &&
+      !inFlightFrames.has(rawKey) &&
+      inFlightMeta.get(rawKey) === probeMeta
+    ) {
+      inFlightMeta.delete(rawKey)
+    }
+  }
+
   // 时长/流型探测：把越界时间点夹回片内，并提前拦下纯音频/非视频文件。
   // probe 为 null（未内置 ffprobe 或探测失败）时完全沿用历史行为。
   const probe = await probeVideoInfo(filePath)
+
+  // 若在 ffprobe 探测期间所有调用方已通过 abortVideoFrameExtract 取消，立即终止不再入队
+  if (probeMeta.aborted && probeMeta.refCount === 0) {
+    if (inFlightMeta.get(rawKey) === probeMeta && !inFlightFrames.has(rawKey)) {
+      inFlightMeta.delete(rawKey)
+    }
+    return { success: false, aborted: true, error: '抽帧任务已取消' }
+  }
+
   if (probe && !probe.hasVideoStream) {
+    releaseProbeMeta()
     logger.warn(LogCategory.MAIN, `[视频抽帧] 文件不含视频流，跳过抽帧: ${filePath}`)
     return { success: false, error: '文件不含视频流' }
   }
 
-  const requestedSec = Number.isFinite(timestampSec) && timestampSec > 0 ? timestampSec : 0
-  const rawKey = buildVideoFrameKey(filePath, requestedSec)
   // 留 50ms 余量：-ss 恰好等于 duration 时多数容器取不到帧
   const maxSeekSec = probe?.durationSec != null ? Math.max(0, probe.durationSec - 0.05) : null
   const safeSec = maxSeekSec != null ? Math.min(requestedSec, maxSeekSec) : requestedSec
   // 与 ffmpeg -ss 的 toFixed(3) 对齐，避免 12.001/12.004 命中同一帧缓存
   const cacheKey = `${filePath}|${safeSec.toFixed(3)}`
   const cached = frameCache.get(cacheKey)
-  if (cached) return { success: true, dataUrl: cached }
+  if (cached) {
+    releaseProbeMeta()
+    return { success: true, dataUrl: cached }
+  }
 
   if (rawKey !== cacheKey) {
     requestKeyAliases.set(rawKey, cacheKey)
@@ -296,19 +342,34 @@ export async function extractVideoFrameAsWebp(
   const inFlight = inFlightFrames.get(cacheKey)
   if (inFlight) {
     const existingMeta = inFlightMeta.get(cacheKey)
-    if (existingMeta) {
+    if (existingMeta && existingMeta !== probeMeta) {
       existingMeta.refCount += 1
+      releaseProbeMeta()
     }
     return inFlight
   }
 
-  const meta: InFlightFrameMeta = {
-    refCount: 1,
-    started: false,
-    aborted: false,
-    queueEntry: null
+  let meta: InFlightFrameMeta
+  if (rawKey === cacheKey) {
+    meta = probeMeta
+  } else {
+    const existingTargetMeta = inFlightMeta.get(cacheKey)
+    if (existingTargetMeta && !existingTargetMeta.aborted) {
+      existingTargetMeta.refCount += probeMeta.refCount
+      meta = existingTargetMeta
+    } else {
+      meta = {
+        refCount: Math.max(1, createdProbeMeta ? probeMeta.refCount : 1),
+        started: false,
+        aborted: false,
+        queueEntry: null
+      }
+      inFlightMeta.set(cacheKey, meta)
+    }
+    if (inFlightMeta.get(rawKey) === probeMeta && !inFlightFrames.has(rawKey)) {
+      inFlightMeta.delete(rawKey)
+    }
   }
-  inFlightMeta.set(cacheKey, meta)
 
   // -ss 置于 -i 前为快速定位（input seeking），对大文件亦为毫秒~百毫秒级；
   // -frames:v 1 只取一帧；-vf scale 限制宽度避免超大帧产生巨型 data URL；

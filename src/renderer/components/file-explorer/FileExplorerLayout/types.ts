@@ -54,6 +54,8 @@ export interface FileExplorerLayoutProps {
   onForward?: () => void
   /** 路径向上 */
   onUp?: () => void
+  /** 导航触发语义：pop 恢复历史滚动位置，push 归零（缺省按 push） */
+  navigationTrigger?: 'push' | 'pop'
   /** 当前工作区路径 */
   workspaceDirectoryPath?: string
   /** 工作区类型 */

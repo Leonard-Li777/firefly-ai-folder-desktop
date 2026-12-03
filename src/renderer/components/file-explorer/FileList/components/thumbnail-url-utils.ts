@@ -167,7 +167,8 @@ export function resolveThumbnailUrl(
     if (wsDir) {
       const cleanWs = wsDir.replace(/[\\/]+$/, '')
       const cleanThumb = thumb.replace(/^[\\/]+/, '')
-      return toThumbProtocolUrl(`${cleanWs}/${cleanThumb}`, width)
+      const sep = cleanWs.includes('\\') ? '\\' : '/'
+      return toThumbProtocolUrl(`${cleanWs}${sep}${cleanThumb}`, width)
     }
 
     // 若无法推导出合法工作区但文件本身是图片，平滑降级使用原图

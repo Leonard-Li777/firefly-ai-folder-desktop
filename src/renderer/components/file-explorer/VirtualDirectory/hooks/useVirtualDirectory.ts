@@ -656,12 +656,18 @@ export const useVirtualDirectory = () => {
     })
   }, [selectedNode, selectedNodePathChain, treeData])
 
-  const { currentHistoryIndex, handleBack, handleForward, handleUp, navigationHistory } =
-    useNavigationHistory({
-      selectedId,
-      virtualCurrentPath,
-      handleVirtualNavigate
-    })
+  const {
+    currentHistoryIndex,
+    navigationTrigger,
+    handleBack,
+    handleForward,
+    handleUp,
+    navigationHistory
+  } = useNavigationHistory({
+    selectedId,
+    virtualCurrentPath,
+    handleVirtualNavigate
+  })
 
   const handleFileListFileSelect = useCallback(
     (newSelection: any[], isFromCheckbox = false) => {
@@ -838,6 +844,7 @@ export const useVirtualDirectory = () => {
     handleForward,
     handleUp,
     navigationHistory,
+    navigationTrigger,
     fileListDirectories,
     handleFileListFileSelect,
     handleFileListDirectoryChange,

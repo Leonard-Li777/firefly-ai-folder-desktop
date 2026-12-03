@@ -102,6 +102,7 @@ export const VirtualDirectory: React.FC = () => {
     handleForward,
     handleUp,
     navigationHistory,
+    navigationTrigger,
     fileListDirectories,
     handleFileListFileSelect,
     handleFileListDirectoryChange,
@@ -177,7 +178,8 @@ export const VirtualDirectory: React.FC = () => {
         }}
         dropdownRef={dropdownRef}
         isLoading={
-          isDimensionLoading || (vdirSidebarTab === 'dimensions' && tagFilterLoading.isDelayedLoading)
+          isDimensionLoading ||
+          (vdirSidebarTab === 'dimensions' && tagFilterLoading.isDelayedLoading)
         }
         onSearch={kw => {
           setVirtualDirectoryKeyword(kw)
@@ -449,6 +451,7 @@ export const VirtualDirectory: React.FC = () => {
                                 handleBack={handleBack}
                                 handleForward={handleForward}
                                 handleUp={handleUp}
+                                navigationTrigger={navigationTrigger}
                                 currentHistoryIndex={currentHistoryIndex}
                                 navigationHistory={navigationHistory}
                                 virtualCurrentPath={virtualCurrentPath}
