@@ -14,7 +14,8 @@ import { PAGE_IDS } from '../../../../constants/page-ids'
 import {
   computeGridLayout,
   computeListRowHeight,
-  computeSearchListRowHeight
+  computeSearchListRowHeight,
+  computeWaterfallLayout
 } from '@pro/perf/file-list-layout-math'
 import { VirtualMasonryLayout, queryMasonryItemsInRect } from '@pro/perf/virtual-masonry-engine'
 

@@ -213,13 +213,48 @@ describe('Ticket 05: Retire Table View, Virtual Masonry Engine & useFileItemActi
       })
     )
 
-    // 模拟拖拽框选进行中并触发滚动联动重算：全程 0 次 getBoundingClientRect
+    let rAFCallback: FrameRequestCallback | null = null
+    const rafSpy = vi.spyOn(window, 'requestAnimationFrame').mockImplementation(cb => {
+      rAFCallback = cb
+      return 1
+    })
+    const cancelRafSpy = vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {
+      rAFCallback = null
+    })
+
+    // 1. 触发真实 mousedown + mousemove，覆盖第 0 列与第 1 列首行卡片
     act(() => {
-      useDragSelectStore.getState().beginDrag({ x: layout.offsetLeft + 10, y: 20 }, 0)
-      useDragSelectStore.getState().updateDrag({ x: layout.offsetLeft + 420, y: 260 }, new Set(), 0)
-      containerRectSpy.mockClear()
-      cardRectSpy.mockClear()
-      result.current.syncDragSelectionOnScroll(0)
+      result.current.handleMouseDown({
+        button: 0,
+        clientX: layout.offsetLeft + 10,
+        clientY: 20,
+        target: mockContainer,
+        preventDefault: vi.fn()
+      } as any)
+      window.dispatchEvent(
+        new MouseEvent('mousemove', {
+          clientX: layout.offsetLeft + 420,
+          clientY: 260
+        })
+      )
+      if (rAFCallback) rAFCallback(performance.now())
+    })
+
+    // 卡片 DOM 节点全程 0 次 getBoundingClientRect
+    expect(cardRectSpy).toHaveBeenCalledTimes(0)
+
+    // 2. 拖拽进行中再次移动与滚动联动重算：容器与卡片均 0 次 getBoundingClientRect
+    containerRectSpy.mockClear()
+    cardRectSpy.mockClear()
+    act(() => {
+      window.dispatchEvent(
+        new MouseEvent('mousemove', {
+          clientX: layout.offsetLeft + 425,
+          clientY: 265
+        })
+      )
+      if (rAFCallback) rAFCallback(performance.now())
+      result.current.syncDragSelectionOnScroll(10)
     })
 
     expect(containerRectSpy).toHaveBeenCalledTimes(0)
@@ -230,6 +265,18 @@ describe('Ticket 05: Retire Table View, Virtual Masonry Engine & useFileItemActi
     expect(selected.has('D:/wf/file_0.jpg')).toBe(true)
     expect(selected.has('D:/wf/file_1.jpg')).toBe(true)
     expect(selected.has('D:/wf/file_3.jpg')).toBe(false)
+
+    // 清理监听
+    act(() => {
+      window.dispatchEvent(
+        new MouseEvent('mouseup', {
+          clientX: layout.offsetLeft + 425,
+          clientY: 265
+        })
+      )
+    })
+    rafSpy.mockRestore()
+    cancelRafSpy.mockRestore()
   })
 
   it('migrates persisted localStorage "table" viewMode silently to "list" and rewrites storage', () => {
