@@ -89,7 +89,27 @@ export function getVisibleAndHiddenTags(
 
   const isPan = panDimensionIds.includes(group.id) || isPanDimension(group)
   if (isPan) {
-    visibleTags = visibleTags.sort((a, b) => b.fileCount - a.fileCount)
+    const parentKey = group.code || group.name
+    const hasSubtreeOrCluster = (tag: DimensionTag): boolean => {
+      if (tag.meta?.isClusterNode === true || tag.code?.includes('.cluster_')) return true
+      if (childTags instanceof Map) {
+        const key = dimensionNodeKey(parentKey, tag)
+        const children = childTags.get(key) || childTags.get(tag.tagValue)
+        if (children && children.length > 0) return true
+      }
+      return false
+    }
+    visibleTags = visibleTags.sort((a, b) => {
+      // 原生虚拟折叠容器「更多标签 (N)」恒定垫底
+      const bucketA = a.meta?.isOverflowBucket === true ? 1 : 0
+      const bucketB = b.meta?.isOverflowBucket === true ? 1 : 0
+      if (bucketA !== bucketB) return bucketA - bucketB
+      // 有子树/聚类节点优先于未归类平铺孤儿，再按 fileCount 降序
+      const structA = hasSubtreeOrCluster(a) ? 0 : 1
+      const structB = hasSubtreeOrCluster(b) ? 0 : 1
+      if (structA !== structB) return structA - structB
+      return b.fileCount - a.fileCount
+    })
   }
 
   const tagsToShow = showEmptyTags ? group.tags : visibleTags
@@ -263,6 +283,14 @@ export function getAllKeys(
     const visitedChildKeys = new Set<string>()
     tagsToUse.forEach(tag => {
       if (tag.fileCount === 0) return
+      // 原生虚拟折叠容器「更多标签 (N)」禁用 Checkbox，不进入全选/反选状态机
+      if (tag.meta?.isOverflowBucket === true) {
+        if (node.childTags) {
+          const nodeKey = dimensionNodeKey(node.code || node.name, tag)
+          visitedChildKeys.add(nodeKey)
+        }
+        return
+      }
       const key = makeTagKey(
         tag.dimensionId,
         tag.tagValue,

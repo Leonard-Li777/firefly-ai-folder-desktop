@@ -31,8 +31,8 @@ import { escapeLikePrefixWindows } from './tag-tree-query-path-utils'
 const deflateAsync = promisify(zlib.deflate)
 const inflateAsync = promisify(zlib.inflate)
 
-/** 持久化快照契约版本：结构升级时递增即可自动淘汰旧快照 */
-export const DIMENSION_TREE_SNAPSHOT_SCHEMA_SIG = 'dim_tree_snap_v1'
+/** 持久化快照契约版本：结构升级时递增即可自动淘汰旧快照（v2 纳入多级聚类 path 与 clusterRole） */
+export const DIMENSION_TREE_SNAPSHOT_SCHEMA_SIG = 'dim_tree_snap_v2'
 /** 单条持久化快照压缩后体积上限（4MB，超限跳过落盘并记 warn） */
 export const DIMENSION_TREE_SNAPSHOT_MAX_BYTES = 4 * 1024 * 1024
 

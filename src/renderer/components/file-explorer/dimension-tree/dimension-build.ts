@@ -3,6 +3,7 @@
  * 由原文件切片生成，保留全部既有实现与注释。
  */
 import { DimensionGroup, DimensionTag } from '@firefly/types'
+import { isPanDimension } from '@firefly/shared'
 import { DimensionTreeNode } from '../AnalyzedDirectory/types'
 import {
   normalizeCodePath,
@@ -205,6 +206,21 @@ export function collectDescendantTags(
  * @param containerTag 提升容器（真实父/逻辑父）标签，聚合行 viaParentCode 指回它
  * @param containerLevel 聚合行挂载层级（提升容器行深度 + 1）
  */
+/** 泛维度组尾部未归类平铺标签折叠阈值（> 8 个时收敛至原生折叠容器「更多标签 (N)」） */
+export const PAN_FLAT_OVERFLOW_THRESHOLD = 8
+
+/** 提取标签持有的真实非 .cluster_ 本体物化路径 */
+function extractRealNonClusterCodePaths(tag: DimensionTag): string[] {
+  if (Array.isArray(tag.codePaths) && tag.codePaths.length > 0) {
+    const filtered = tag.codePaths.filter(p => p && !p.includes('.cluster_'))
+    if (filtered.length > 0) return Array.from(new Set(filtered))
+  }
+  if (tag.codePath && !tag.codePath.includes('.cluster_')) {
+    return [tag.codePath]
+  }
+  return []
+}
+
 export function aggregateLiftedTags(
   descendants: DimensionTag[],
   containerTag: DimensionTag,
@@ -222,28 +238,37 @@ export function aggregateLiftedTags(
     ? undefined
     : containerTag.hostScopeCode || containerTag.code || undefined
   const hasPathIndex = pathCountMap ? Object.keys(pathCountMap).length > 0 : false
+  // 当 maxScaleDepth <= 2 溶解聚类容器至直属平铺层时，清除提升成员的 .cluster_ viaParentCode，
+  // 防止渲染层误判为 isClusterMember 弹出无效「移动到分组」右键菜单
+  const shouldClearClusterViaParent = isClusterContainer && containerLevel <= 2
 
   for (const d of descendants) {
     const existing =
       (d.code ? liftedByCode.get(d.code) : undefined) ||
       (d.tagValue ? liftedByName.get(d.tagValue) : undefined)
+    const realCodePaths = extractRealNonClusterCodePaths(d)
     if (!existing) {
       let initCount = d.fileCount
       if (d.codePath && pathCountMap) {
         if (pathCountMap[d.codePath] !== undefined) {
           initCount = pathCountMap[d.codePath]
+        } else if (realCodePaths.length > 0 && realCodePaths.some(p => pathCountMap[p] !== undefined)) {
+          initCount = realCodePaths.reduce((sum, p) => sum + (pathCountMap[p] ?? 0), 0)
         } else if (hasPathIndex) {
           initCount = 0
         }
       }
 
+      const nextViaParent = shouldClearClusterViaParent
+        ? undefined
+        : containerTag.code || containerTag.tagValue
       const merged: DimensionTag = {
         ...d,
-        viaParentCode: containerTag.code || containerTag.tagValue,
+        viaParentCode: nextViaParent,
         hostScopeCode: effectiveHost,
         level: containerLevel,
         fileCount: initCount,
-        codePaths: d.codePath ? [d.codePath] : [],
+        codePaths: realCodePaths,
         isLifted: true
       }
       liftedTags.push(merged)
@@ -251,10 +276,18 @@ export function aggregateLiftedTags(
       if (d.tagValue) liftedByName.set(d.tagValue, merged)
       continue
     }
-    if (d.codePath && !(existing.codePaths || []).includes(d.codePath)) {
-      existing.codePaths = [...(existing.codePaths || []), d.codePath]
+    const existingPaths = existing.codePaths || []
+    let addedNewPath = false
+    for (const rp of realCodePaths) {
+      if (!existingPaths.includes(rp)) {
+        existingPaths.push(rp)
+        addedNewPath = true
+      }
     }
-    if (pathCountMap) {
+    if (addedNewPath) {
+      existing.codePaths = existingPaths
+    }
+    if (pathCountMap && (existing.codePaths || []).some(p => pathCountMap[p] !== undefined)) {
       existing.fileCount = (existing.codePaths || []).reduce(
         (sum, p) => sum + (pathCountMap[p] ?? 0),
         0
@@ -638,6 +671,10 @@ export function nestGroupTags(
     }
 
     const filteredDirectTags = directTags.filter(t => {
+      // 豁免聚类容器节点，防止 L1 容器名与深层叶同名时误删 L1 令子树孤立
+      if (t.meta?.isClusterNode === true || t.code?.includes('.cluster_')) {
+        return true
+      }
       const hasDeep =
         (t.code && deepTagKeys.has(t.code)) || (t.tagValue && deepTagKeys.has(t.tagValue))
       return !hasDeep
@@ -1044,6 +1081,76 @@ export function buildDimensionTree(
                 }
               }
             })
+          }
+        }
+
+        // 泛维度组尾部未归类长尾平铺标签原生折叠容器收口（Spec §2.3）：
+        // 仅当 lvl === 0 && maxScaleDepth > 2 且尾部平铺标签数 > PAN_FLAT_OVERFLOW_THRESHOLD (8) 时，
+        // 包装为标准原生折叠容器节点（meta.isOverflowBucket = true），零侵入虚拟滚动与树形连线。
+        if (lvl === 0 && maxScaleDepth > 2 && isPanDimension(group) && finalDirectTags.length > 0) {
+          const parentKey = group.code || group.name
+          const structuredTags: DimensionTag[] = []
+          const flatOrphanTags: DimensionTag[] = []
+          const emptyFlatTags: DimensionTag[] = []
+
+          for (const tag of finalDirectTags) {
+            const key = dimensionNodeKey(parentKey, tag)
+            const hasChildren = Boolean(
+              (childTagsMap.get(key) && childTagsMap.get(key)!.length > 0) ||
+                (childTagsMap.get(tag.tagValue) && childTagsMap.get(tag.tagValue)!.length > 0)
+            )
+            const isCluster = Boolean(
+              tag.meta?.isClusterNode === true || tag.code?.includes('.cluster_')
+            )
+            if (hasChildren || isCluster) {
+              structuredTags.push(tag)
+            } else if (tag.fileCount > 0) {
+              flatOrphanTags.push(tag)
+            } else {
+              emptyFlatTags.push(tag)
+            }
+          }
+
+          if (flatOrphanTags.length > PAN_FLAT_OVERFLOW_THRESHOLD) {
+            const dimCode = resolveDimensionCode(group)
+            const bucketCode = `${dimCode}.overflow_bucket`
+            const bucketTagValue = '__OVERFLOW_BUCKET__'
+            const bucketTotalFiles = flatOrphanTags.reduce((sum, t) => sum + (t.fileCount || 0), 0)
+            const overflowBucketTag: DimensionTag = {
+              dimensionId: group.id,
+              dimensionCode: dimCode,
+              dimensionName: group.name,
+              tagValue: bucketTagValue,
+              fileCount: Math.max(1, bucketTotalFiles),
+              level: 1,
+              code: bucketCode,
+              codePath: `/${dimCode}/${bucketCode}`,
+              namePath: `/${group.name}/${bucketTagValue}`,
+              viaParentCode: dimCode,
+              parentCodes: [dimCode],
+              isMultiSelect: false,
+              order: 999999,
+              meta: {
+                isOverflowBucket: true,
+                isClusterNode: false,
+                overflowTagCount: flatOrphanTags.length,
+                order: 999999,
+                sort_order: 999999
+              }
+            }
+            const bucketNode: DimensionTreeNode = {
+              id: group.id * 10000 + 9999,
+              name: bucketTagValue,
+              code: bucketCode,
+              level: 1,
+              tags: flatOrphanTags,
+              childTags: undefined,
+              isMultiSelect: group.isMultiSelect ?? false,
+              metadata: group.metadata
+            }
+            const bucketNodeKey = dimensionNodeKey(parentKey, overflowBucketTag)
+            childTagsMap.set(bucketNodeKey, [bucketNode], [bucketTagValue, `${parentKey}::${bucketTagValue}`])
+            finalDirectTags = [...structuredTags, overflowBucketTag, ...emptyFlatTags]
           }
         }
 
