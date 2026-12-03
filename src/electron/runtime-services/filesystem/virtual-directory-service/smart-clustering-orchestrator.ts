@@ -244,6 +244,7 @@ export class SmartClusteringOrchestrator {
 
       if (
         !parsedIntent.hasExplicitAxes &&
+        !parsedIntent.hasFilters &&
         !options?.bypassSessionCache &&
         this.sessionCache &&
         this.sessionCache.sessionKey === sessionKey &&
@@ -312,6 +313,7 @@ export class SmartClusteringOrchestrator {
           const ev = evidenceByFileId.get(row.id)
           const keywords = ev?.keywords || []
           const attributeKeywords = ev?.attributeKeywords || []
+          const hypernymPaths = ev?.hypernymPaths || []
           const rawCanonical = ev?.rawCanonicalText?.trim() || undefined
           const embeddingText = ev?.canonicalText?.trim() || undefined
           const fileCategory = ev?.fileCategory
@@ -321,6 +323,7 @@ export class SmartClusteringOrchestrator {
             embedding: [],
             keywords,
             attributeKeywords: attributeKeywords.length > 0 ? attributeKeywords : undefined,
+            hypernymPaths: hypernymPaths.length > 0 ? hypernymPaths : undefined,
             embeddingText,
             canonicalText: rawCanonical,
             preferEmbeddingText: false,
@@ -372,8 +375,8 @@ export class SmartClusteringOrchestrator {
         return null
       }
 
-      // 6. 显式组织轴编排分支
-      if (parsedIntent.hasExplicitAxes) {
+      // 6. 显式组织轴 / 前置过滤编排分支
+      if (parsedIntent.hasExplicitAxes || parsedIntent.hasFilters) {
         const docByFp = new Map<string, OmniClusterDocument>()
         for (const d of clusterDocs) {
           docByFp.set(d.fingerprint, d)
@@ -381,17 +384,21 @@ export class SmartClusteringOrchestrator {
         const admittedFps = new Set(clusterDocs.map(d => d.fingerprint))
         const intentFiles: IntentFileRecord[] = targetRows
           .filter(r => r.file_fingerprint && admittedFps.has(r.file_fingerprint))
-          .map(r => ({
-            id: r.id,
-            fileFingerprint: r.file_fingerprint,
-            name: r.smart_name || r.name,
-            rawName: r.name,
-            path: r.path,
-            createdAt: r.created_at,
-            modifiedAt: r.modified_at,
-            author: r.author,
-            fileGroup: r.file_group
-          }))
+          .map(r => {
+            const ev = evidenceByFileId.get(r.id)
+            return {
+              id: r.id,
+              fileFingerprint: r.file_fingerprint,
+              name: r.smart_name || r.name,
+              rawName: r.name,
+              path: r.path,
+              createdAt: r.created_at,
+              modifiedAt: r.modified_at,
+              author: r.author,
+              fileGroup: r.file_group,
+              color: ev?.attributeKeywords?.[0] || null
+            }
+          })
 
         logger.debug(
           LogCategory.FILE_ORGANIZATION,
@@ -427,9 +434,11 @@ export class SmartClusteringOrchestrator {
         })
 
         return {
-          summary: t('智能整理完成，共生成 {count} 个目录', {
-            count: axisResult.clusterCount
-          }),
+          summary:
+            axisResult.summaryOverride ||
+            t('智能整理完成，共生成 {count} 个目录', {
+              count: axisResult.clusterCount
+            }),
           directories: axisResult.directories,
           isReadOnly: false
         }
