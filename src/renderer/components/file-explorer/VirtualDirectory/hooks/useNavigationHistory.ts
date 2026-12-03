@@ -14,7 +14,9 @@ export const useNavigationHistory = ({
   const [navigationHistory, setNavigationHistory] = useState<string[]>([])
   const [currentHistoryIndex, setCurrentHistoryIndex] = useState(-1)
   const [isHistoryNavigation, setIsHistoryNavigation] = useState(false)
-  const [navigationTrigger, setNavigationTrigger] = useState<'push' | 'pop'>('push')
+  // 直接由 isHistoryNavigation 派生：仅在 Back/Forward/Up 触发的当帧渲染为 'pop'，
+  // 紧随的 useEffect 立刻将其复位为 false，确保下一次常规进入子目录首帧即为 'push'，零滞后一拍
+  const navigationTrigger: 'push' | 'pop' = isHistoryNavigation ? 'pop' : 'push'
 
   // 监听虚拟路径变化并压栈
   useEffect(() => {
@@ -24,7 +26,6 @@ export const useNavigationHistory = ({
         return
       }
 
-      setNavigationTrigger('push')
       setNavigationHistory(prev => {
         const newHistory = prev.slice(0, currentHistoryIndex + 1)
         newHistory.push(virtualCurrentPath)
@@ -38,14 +39,13 @@ export const useNavigationHistory = ({
   useEffect(() => {
     setNavigationHistory([])
     setCurrentHistoryIndex(-1)
-    setNavigationTrigger('push')
+    setIsHistoryNavigation(false)
   }, [selectedId])
 
   const handleBack = useCallback(() => {
     if (currentHistoryIndex > 0) {
       const previousPath = navigationHistory[currentHistoryIndex - 1]
       setIsHistoryNavigation(true)
-      setNavigationTrigger('pop')
       setCurrentHistoryIndex(prev => prev - 1)
       handleVirtualNavigate(previousPath)
     }
@@ -55,7 +55,6 @@ export const useNavigationHistory = ({
     if (currentHistoryIndex < navigationHistory.length - 1) {
       const nextPath = navigationHistory[currentHistoryIndex + 1]
       setIsHistoryNavigation(true)
-      setNavigationTrigger('pop')
       setCurrentHistoryIndex(prev => prev + 1)
       handleVirtualNavigate(nextPath)
     }
@@ -67,7 +66,6 @@ export const useNavigationHistory = ({
     if (parts.length > 1) {
       const parentPath = parts.slice(0, parts.length - 1).join(sep)
       setIsHistoryNavigation(true)
-      setNavigationTrigger('pop')
       handleVirtualNavigate(parentPath)
     }
   }, [virtualCurrentPath, handleVirtualNavigate])
