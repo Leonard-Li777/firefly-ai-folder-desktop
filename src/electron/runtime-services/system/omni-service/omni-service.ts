@@ -1552,6 +1552,12 @@ export class OmniService {
       includeAttributeKeywords?: boolean
       /** V3 §3.3：扩展禁用命名词表 */
       bannedNamingLemmas?: string[]
+      /** Phase 1A：最小成簇成员数（标签聚类传 2；缺省沿用 Omni 默认规则） */
+      minClusterSize?: number
+      /** Phase 1A：是否禁用多视图关键词 Jaccard 距离惩罚（标签聚类传 true，消除单标签 +0.25 偏置） */
+      disableKeywordJaccard?: boolean
+      /** Phase 1A：Balanced 模式全部分散时是否允许打包成单个全局兜底巨簇（标签聚类传 false） */
+      allowSingleFallbackCluster?: boolean
     },
     timeoutMs: number = 30000,
     skipEnsureRunning: boolean = false

@@ -108,6 +108,11 @@ export class TagTreeQuery implements TagTreeQuery {
   static readonly OMNI_MAP_TTL = OMNI_MAP_TTL
   /** Omni 受控树边是否已注入当前 _omniChildrenMap（获取 treeRes 后置 true，TTL 过期时随 map 重置为 false） */
   protected _omniEdgesInjected = false
+  /**
+   * 泛维度聚类虚拟节点（.cluster_）独立父->子邻接图（与 60s TTL 的 _omniChildrenMap 生命周期隔离）
+   * 避免 _omniChildrenMap 60s 过期重建时擦除聚类穿透边，确保点击无 codePath 的聚类父节点仍精准展开成员。
+   */
+  protected _panClusterChildrenMap: Map<string, Set<string>> = new Map()
   protected fileDao: FileDao
   /** FTS 正排索引可用性探针缓存（见 isFtsAvailable，adjacency 查询器） */
   protected _ftsAvailable: boolean | null = null

@@ -12,6 +12,7 @@ import {
   dimensionNodeKey,
   DimensionChildTagsMap
 } from '../dimension-tree-utils'
+import { useDimensionTreeFlatRows } from '../useDimensionTreeFlatRows'
 import { DimensionGroup, DimensionTag } from '@firefly/types'
 
 describe('dimension-tree-utils - 内容标签与多级深度穿透测试', () => {
@@ -2542,5 +2543,72 @@ describe('PRD-0058 / Branch Dimension Node Isolation & Count SSOT - 跨分支同
     const musicTool = children!.find(t => t.tagValue === '音乐工具')
     expect(musicTool).toBeDefined()
     expect(musicTool!.hostScopeCode).toBeUndefined()
+  })
+
+  it('T9：useDimensionTreeFlatRows 展开聚类虚拟节点时不向子标签注入 .cluster_ 伪 hostScopeCode', () => {
+    const clusterCode = 'builtin.content_tags.cluster_retouch'
+    const testGroup: DimensionGroup = {
+      id: 28,
+      name: '内容标签',
+      code: 'builtin.content_tags',
+      level: 0,
+      tags: [
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '修图工具分类',
+          fileCount: 9,
+          level: 1,
+          code: clusterCode,
+          codePath: `/builtin.content_tags/${clusterCode}`,
+          viaParentCode: 'builtin.content_tags',
+          meta: { isClusterNode: true }
+        },
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '音乐工具',
+          fileCount: 1,
+          level: 2,
+          code: '_ext.music_tool',
+          viaParentCode: clusterCode,
+          parentCodes: [clusterCode]
+        }
+      ]
+    }
+
+    const tree = buildDimensionTree([testGroup], null, null, 0, 8, undefined, true)
+    const capturedHostScopes: Array<{ tagValue: string; hostScopeCode: string | undefined }> = []
+    const rows = useDimensionTreeFlatRows({
+      visibleGroups: tree,
+      collapsedDimensionGroups: new Set<number>(),
+      collapsedTags: new Set<string>(),
+      isTagSelected: (
+        _dimensionId: number,
+        tagValue: string,
+        _parentTagValue?: string,
+        _viaParentCode?: string,
+        _isLifted?: boolean,
+        _codePath?: string,
+        hostScopeCode?: string
+      ) => {
+        capturedHostScopes.push({ tagValue, hostScopeCode })
+        return false
+      },
+      handleVisibleAndHiddenTags: (node: any) => ({
+        tagsToShow: node.tags || [],
+        hiddenTags: []
+      }),
+      maxScaleDepth: 8
+    })
+
+    const childRow = rows.find(r => r.type === 'tag' && r.tag?.tagValue === '音乐工具')
+    expect(childRow).toBeDefined()
+    expect(childRow.hostScopeCode).toBeUndefined()
+    const capturedChild = capturedHostScopes.find(c => c.tagValue === '音乐工具')
+    expect(capturedChild).toBeDefined()
+    expect(capturedChild!.hostScopeCode).toBeUndefined()
   })
 })

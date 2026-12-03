@@ -200,9 +200,11 @@ export const tagTreeQuerySubtreeMixin = {
       )
     }
 
-    // 3. 跨源 BFS：利用已预热的 Omni 邻接图展开子孙（含 builtin.* / omw.* / hownet.* 骨干节点）
-    if (this._omniChildrenMap) {
-      const map = this._omniChildrenMap
+    // 3. 跨源 BFS：合并查询已预热的 Omni 邻接图与独立泛维度聚类邻接图（_panClusterChildrenMap）展开子孙，
+    //    确保即使 _omniChildrenMap 60s TTL 过期重建，点击无 codePath 的 .cluster_ 虚拟父节点仍精准展开成员
+    const omniMap = this._omniChildrenMap
+    const panClusterMap = this._panClusterChildrenMap
+    if (omniMap || (panClusterMap && panClusterMap.size > 0)) {
       const bfsQueue: string[] = []
       const bfsVisited = new Set<string>()
       // 从所有已收集的 code 出发做 BFS
@@ -217,9 +219,15 @@ export const tagTreeQuerySubtreeMixin = {
         if (bfsVisited.has(cur)) continue
         bfsVisited.add(cur)
         codeSet.add(cur)
-        const children = map.get(cur)
-        if (children) {
-          for (const c of children) {
+        const omniChildren = omniMap?.get(cur)
+        if (omniChildren) {
+          for (const c of omniChildren) {
+            if (!bfsVisited.has(c)) bfsQueue.push(c)
+          }
+        }
+        const clusterChildren = panClusterMap?.get(cur)
+        if (clusterChildren) {
+          for (const c of clusterChildren) {
             if (!bfsVisited.has(c)) bfsQueue.push(c)
           }
         }

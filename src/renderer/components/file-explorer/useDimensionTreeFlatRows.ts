@@ -151,8 +151,13 @@ export function useDimensionTreeFlatRows(props: Record<string, any>): any[] {
 
         activeChildDims.forEach((childNode, cIdx) => {
           const isLastChildDim = cIdx === activeChildDims.length - 1
-          const nextHostCode =
-            tag.hostScopeCode || (depth === 0 ? tag.code : hostScopeCode) || tag.code || undefined
+          // 聚类虚拟节点严禁向下注入 .cluster_ 伪 hostScopeCode，与 dimension-build.ts 防污染不变量对齐
+          const isClusterVirtualNode =
+            Boolean(tag.meta?.isClusterNode) ||
+            (typeof tag.code === 'string' && tag.code.includes('.cluster_'))
+          const nextHostCode = isClusterVirtualNode
+            ? undefined
+            : tag.hostScopeCode || (depth === 0 ? tag.code : hostScopeCode) || tag.code || undefined
           traverse(
             childNode,
             tag.tagValue,

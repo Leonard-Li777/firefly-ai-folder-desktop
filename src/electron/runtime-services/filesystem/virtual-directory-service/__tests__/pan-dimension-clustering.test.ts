@@ -10,6 +10,7 @@ import {
   clearPanDimensionClusterCache
 } from '../tag-tree-query-dimension-tree'
 import { tagTreeQueryFilterMixin } from '../tag-tree-query-filter'
+import { tagTreeQuerySubtreeMixin } from '../tag-tree-query-subtree'
 import { omniService } from '../../../system/omni-service'
 import {
   nestGroupTags,
@@ -47,7 +48,8 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
     vi.clearAllMocks()
     context = {
       ...tagTreeQueryDimensionTreeMixin,
-      _omniChildrenMap: new Map<string, Set<string>>()
+      _omniChildrenMap: new Map<string, Set<string>>(),
+      _panClusterChildrenMap: new Map<string, Set<string>>()
     }
   })
 
@@ -238,11 +240,12 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
     expect(pathCountMap[designCluster.codePath!]).toBe(5)
     expect(pathCountMap[devCluster.codePath!]).toBe(5)
 
-    // 验证 _omniChildrenMap 登记了聚类父节点向成员标签的邻接关系
-    expect(context._omniChildrenMap.has(designCluster.code!)).toBe(true)
-    const designChildren = context._omniChildrenMap.get(designCluster.code!)!
+    // 验证独立 _panClusterChildrenMap 登记了聚类父节点向成员标签的邻接关系，且不污染 _omniChildrenMap
+    expect(context._panClusterChildrenMap.has(designCluster.code!)).toBe(true)
+    const designChildren = context._panClusterChildrenMap.get(designCluster.code!)!
     expect(designChildren.has('author_ui_zhang')).toBe(true)
     expect(designChildren.has('author_graphic_li')).toBe(true)
+    expect(context._omniChildrenMap.has(designCluster.code!)).toBe(false)
   })
 
   it('规则 3：混合场景——已层级化标签保持原样优先展示，平铺标签聚类后作为兄弟分类并存', async () => {
@@ -1665,8 +1668,9 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
     expect(migResultBackTo5.migratedSelected.has(keyAtScale5)).toBe(true)
   })
 
-  it('规则 26：Omni 快速通道 _omniChildrenMap 自愈：当 context._omniChildrenMap 初始为 null 时，clusterSinglePanDimensionGroup 自动初始化 Map 并注册聚类穿透边', async () => {
+  it('规则 26：Omni 快速通道 _panClusterChildrenMap 自愈：当 context._panClusterChildrenMap 初始为 null 时，clusterSinglePanDimensionGroup 自动初始化 Map 并注册聚类穿透边', async () => {
     context._omniChildrenMap = null
+    context._panClusterChildrenMap = null
 
     const group: DimensionGroup = {
       id: 4,
@@ -1699,12 +1703,12 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
 
     await context.clusterSinglePanDimensionGroup(group)
 
-    // _omniChildrenMap 被自动初始化且非空
-    expect(context._omniChildrenMap).not.toBeNull()
+    // _panClusterChildrenMap 被自动初始化且非空（不污染 _omniChildrenMap）
+    expect(context._panClusterChildrenMap).not.toBeNull()
     const clusterParent = group.tags.find(t => t.meta?.isClusterNode === true)
     expect(clusterParent).toBeDefined()
-    expect(context._omniChildrenMap.has(clusterParent!.code!)).toBe(true)
-    const childrenSet = context._omniChildrenMap.get(clusterParent!.code!)!
+    expect(context._panClusterChildrenMap.has(clusterParent!.code!)).toBe(true)
+    const childrenSet = context._panClusterChildrenMap.get(clusterParent!.code!)!
     expect(childrenSet.has('author_fe_zhang')).toBe(true)
     expect(childrenSet.has('author_fe_li')).toBe(true)
   })
@@ -1905,11 +1909,15 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
     expect(docArch.viaParentCode).toBe(docCluster!.code)
     expect(docSpec.meta?.mediaDomain).toBe('document')
 
-    // 验证 _omniChildrenMap 邻接边严格介质隔离
-    expect(context._omniChildrenMap.get(audioCluster!.code!).has('tag_audio_symphony')).toBe(true)
-    expect(context._omniChildrenMap.get(audioCluster!.code!).has('tag_doc_spec')).toBe(false)
-    expect(context._omniChildrenMap.get(docCluster!.code!).has('tag_doc_spec')).toBe(true)
-    expect(context._omniChildrenMap.get(docCluster!.code!).has('tag_audio_symphony')).toBe(false)
+    // 验证 _panClusterChildrenMap 邻接边严格介质隔离
+    expect(context._panClusterChildrenMap.get(audioCluster!.code!).has('tag_audio_symphony')).toBe(
+      true
+    )
+    expect(context._panClusterChildrenMap.get(audioCluster!.code!).has('tag_doc_spec')).toBe(false)
+    expect(context._panClusterChildrenMap.get(docCluster!.code!).has('tag_doc_spec')).toBe(true)
+    expect(context._panClusterChildrenMap.get(docCluster!.code!).has('tag_audio_symphony')).toBe(
+      false
+    )
   })
 
   it('规则 29：媒体领域孤立标签防被跨域强行吸收——单标签在自身领域不足成簇时平铺保留，绝不串入其他领域聚类簇', async () => {
@@ -2582,7 +2590,7 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
           dimensionId: 28,
           dimensionCode: 'builtin.content_tags',
           dimensionName: '内容标签',
-          tagValue: 'in executing',
+          tagValue: 'vim executing',
           fileCount: 1,
           level: 1,
           code: 'tag_in_executing',
@@ -2592,7 +2600,7 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
           dimensionId: 28,
           dimensionCode: 'builtin.content_tags',
           dimensionName: '内容标签',
-          tagValue: 'in HOW-TO make Vin',
+          tagValue: 'vim HOW-TO make Vin',
           fileCount: 1,
           level: 1,
           code: 'tag_in_howto',
@@ -2602,7 +2610,7 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
           dimensionId: 28,
           dimensionCode: 'builtin.content_tags',
           dimensionName: '内容标签',
-          tagValue: 'in interface',
+          tagValue: 'vim interface',
           fileCount: 1,
           level: 1,
           code: 'tag_in_interface',
@@ -2746,21 +2754,21 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
       children: [
         {
           code: 'tag_in_executing',
-          name: 'in executing',
+          name: 'vim executing',
           level: 1,
           fileCount: 1,
           codePath: '/builtin.content_tags/tag_in_executing'
         },
         {
           code: 'tag_in_howto',
-          name: 'in HOW-TO make Vin',
+          name: 'vim HOW-TO make Vin',
           level: 1,
           fileCount: 1,
           codePath: '/builtin.content_tags/tag_in_howto'
         },
         {
           code: 'tag_in_interface',
-          name: 'in interface',
+          name: 'vim interface',
           level: 1,
           fileCount: 1,
           codePath: '/builtin.content_tags/tag_in_interface'
@@ -2844,5 +2852,499 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
 
     expect(clause).toBe('ftr.tag_code IN (?)')
     expect(params).toEqual(['_ext.music_tool'])
+  })
+
+  it('T5：并发单飞零共享可变对象（不同 opts 并发请求无二次变异与重复渲染，且校准 Omni 参数契约）', async () => {
+    clearPanDimensionClusterCache()
+    vi.mocked(omniService.isReady).mockReturnValue(true)
+
+    let resolveOmni!: (val: any) => void
+    const omniDeferred = new Promise(resolve => {
+      resolveOmni = resolve
+    })
+    vi.mocked(omniService.clusterDocuments).mockImplementationOnce(() => omniDeferred as any)
+
+    const makeGroup = (): DimensionGroup => ({
+      id: 28,
+      name: '内容标签',
+      code: 'builtin.content_tags',
+      level: 0,
+      tags: [
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '水彩画',
+          fileCount: 2,
+          level: 1,
+          code: 'tag_watercolor',
+          codePath: '/builtin.content_tags/tag_watercolor',
+          viaParentCode: 'builtin.content_tags',
+          meta: { mediaDomain: 'image' }
+        },
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '油画风景',
+          fileCount: 3,
+          level: 1,
+          code: 'tag_oilpaint',
+          codePath: '/builtin.content_tags/tag_oilpaint',
+          viaParentCode: 'builtin.content_tags',
+          meta: { mediaDomain: 'image' }
+        }
+      ]
+    })
+
+    const groupA = makeGroup()
+    const groupB = makeGroup()
+
+    const pA = context.clusterPanDimensionTags([groupA], {}, undefined, {
+      workspaceDirectoryPath: '/ws/a'
+    })
+    const pB = context.clusterPanDimensionTags([groupB], {}, undefined, {
+      workspaceDirectoryPath: '/ws/b'
+    })
+
+    resolveOmni({
+      success: true,
+      result: {
+        durationMs: 10,
+        clusters: [
+          {
+            folderName: '绘画作品',
+            path: ['绘画作品'],
+            fingerprints: ['tag_watercolor', 'tag_oilpaint']
+          }
+        ]
+      }
+    })
+
+    await Promise.all([pA, pB])
+
+    // 并发单飞：只向 Omni 发 1 次请求
+    expect(omniService.clusterDocuments).toHaveBeenCalledTimes(1)
+    const reqArgs = vi.mocked(omniService.clusterDocuments).mock.calls[0][0]
+    expect(reqArgs.minClusterSize).toBe(2)
+    expect(reqArgs.disableKeywordJaccard).toBe(true)
+    expect(reqArgs.allowSingleFallbackCluster).toBe(false)
+    expect(reqArgs.embeddingProfile).toBe('classic_light')
+    expect(reqArgs.embeddingDim).toBe(384)
+    expect((reqArgs.documents![0] as any).canonicalText).toBeUndefined()
+    expect(reqArgs.documents![0].fileCategory).toBe('image')
+
+    // 两个调用方结果独立：各含 1 个聚类父节点 + 2 个成员标签（无重复渲染、无二次变异）
+    for (const grp of [groupA, groupB]) {
+      expect(grp.tags.length).toBe(3)
+      const wcTags = grp.tags.filter(t => t.code === 'tag_watercolor')
+      const opTags = grp.tags.filter(t => t.code === 'tag_oilpaint')
+      expect(wcTags.length).toBe(1)
+      expect(opTags.length).toBe(1)
+      expect(wcTags[0].codePaths).toEqual(['/builtin.content_tags/tag_watercolor'])
+      expect(opTags[0].codePaths).toEqual(['/builtin.content_tags/tag_oilpaint'])
+    }
+    // 严格对象引用隔离
+    expect(groupA.tags.find(t => t.code === 'tag_watercolor')).not.toBe(
+      groupB.tags.find(t => t.code === 'tag_watercolor')
+    )
+  })
+
+  it('T6：Omni 合法返回空簇命中负缓存不击穿，且 fileCount 变化不触发缓存失效', async () => {
+    clearPanDimensionClusterCache()
+    vi.mocked(omniService.isReady).mockReturnValue(true)
+    vi.mocked(omniService.clusterDocuments).mockResolvedValue({
+      success: true,
+      result: {
+        durationMs: 6,
+        clusters: []
+      }
+    } as any)
+
+    const makeGroup = (countDelta: number): DimensionGroup => ({
+      id: 28,
+      name: '内容标签',
+      code: 'builtin.content_tags',
+      level: 0,
+      tags: [
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '量子力学',
+          fileCount: 1 + countDelta,
+          level: 1,
+          code: 'tag_quantum',
+          viaParentCode: 'builtin.content_tags'
+        },
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '烘焙食谱',
+          fileCount: 2 + countDelta,
+          level: 1,
+          code: 'tag_baking',
+          viaParentCode: 'builtin.content_tags'
+        }
+      ]
+    })
+
+    // 连续查询 3 次（含 fileCount 变化），第 2/3 次均应命中空簇负缓存
+    await context.clusterPanDimensionTags([makeGroup(0)])
+    await context.clusterPanDimensionTags([makeGroup(1)])
+    await context.clusterPanDimensionTags([makeGroup(5)])
+
+    expect(omniService.clusterDocuments).toHaveBeenCalledTimes(1)
+  })
+
+  it('T7：_omniChildrenMap 60s 过期重建后，独立 _panClusterChildrenMap 边完整保留，resolveFilterTagCodes 仍精准展开无 codePath 聚类父节点', async () => {
+    clearPanDimensionClusterCache()
+    vi.mocked(omniService.isReady).mockReturnValue(true)
+    vi.mocked(omniService.clusterDocuments).mockResolvedValue({
+      success: true,
+      result: {
+        durationMs: 5,
+        clusters: [
+          {
+            folderName: '前端框架',
+            path: ['前端框架'],
+            fingerprints: ['tag_vue_t7', 'tag_react_t7']
+          }
+        ]
+      }
+    } as any)
+
+    const subtreeContext: any = {
+      ...tagTreeQueryDimensionTreeMixin,
+      ...tagTreeQuerySubtreeMixin,
+      _omniChildrenMap: new Map<string, Set<string>>(),
+      _panClusterChildrenMap: new Map<string, Set<string>>(),
+      getDescendantTagCodes: (code: string) => [code],
+      db: {
+        prepare: vi.fn(() => ({
+          all: vi.fn(() => [])
+        }))
+      }
+    }
+
+    const group: DimensionGroup = {
+      id: 28,
+      name: '内容标签',
+      code: 'builtin.content_tags',
+      level: 0,
+      tags: [
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: 'Vue组件',
+          fileCount: 2,
+          level: 1,
+          code: 'tag_vue_t7',
+          viaParentCode: 'builtin.content_tags'
+        },
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: 'React组件',
+          fileCount: 3,
+          level: 1,
+          code: 'tag_react_t7',
+          viaParentCode: 'builtin.content_tags'
+        }
+      ]
+    }
+
+    await subtreeContext.clusterPanDimensionTags([group])
+    const clusterParent = group.tags.find(t => t.meta?.isClusterNode === true)!
+    expect(clusterParent).toBeDefined()
+
+    // 模拟 _omniChildrenMap 60s TTL 过期后被整表重建为仅含受控树边的新 Map
+    subtreeContext._omniChildrenMap = new Map<string, Set<string>>([
+      ['builtin.file_type', new Set(['builtin.ft.image'])]
+    ])
+
+    // 点击无 codePath 的聚类父节点，resolveFilterTagCodes 应通过 _panClusterChildrenMap 精准展开成员
+    const expandedCodes = subtreeContext.resolveFilterTagCodes({
+      code: clusterParent.code,
+      tagValue: clusterParent.tagValue
+    })
+    expect(expandedCodes).toContain('tag_vue_t7')
+    expect(expandedCodes).toContain('tag_react_t7')
+  })
+
+  it('T8：virtualDirectoryId 计数过滤、>500 标签按 200 分块 SQL 查询与媒体领域作用域隔离', async () => {
+    clearPanDimensionClusterCache()
+
+    // (1) 验证聚类去重计数 SQL 回退分支支持 virtualDirectoryId（JOIN virtual_directory_files）
+    const vdSqlCalls: Array<{ sql: string; params: any[] }> = []
+    const vdMockDb = {
+      name: 'vd.db',
+      prepare: vi.fn((sql: string) => ({
+        get: vi.fn((...params: any[]) => {
+          vdSqlCalls.push({ sql, params })
+          return { cnt: 2 }
+        }),
+        all: vi.fn((...params: any[]) => {
+          vdSqlCalls.push({ sql, params })
+          return []
+        })
+      }))
+    }
+    vi.mocked(omniService.isReady).mockReturnValue(false)
+    const vdContext = {
+      ...context,
+      db: vdMockDb
+    }
+    const vdGroup: DimensionGroup = {
+      id: 28,
+      name: '内容标签',
+      code: 'builtin.content_tags',
+      level: 0,
+      tags: [
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '架构设计',
+          fileCount: 5,
+          level: 1,
+          code: 'tag_arch_vd',
+          viaParentCode: 'builtin.content_tags'
+        },
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '界面设计',
+          fileCount: 4,
+          level: 1,
+          code: 'tag_ui_vd',
+          viaParentCode: 'builtin.content_tags'
+        }
+      ]
+    }
+    await vdContext.clusterSinglePanDimensionGroup(vdGroup, undefined, undefined, {
+      virtualDirectoryId: 42
+    })
+    const vdCluster = vdGroup.tags.find(t => t.meta?.isClusterNode === true)
+    expect(vdCluster).toBeDefined()
+    expect(vdCluster!.fileCount).toBe(2)
+    expect(
+      vdSqlCalls.some(
+        c =>
+          c.sql.includes('virtual_directory_files') &&
+          c.sql.includes('wf.is_analyzed = 1') &&
+          c.sql.includes('wf.is_ignored = 0') &&
+          c.params.includes(42)
+      )
+    ).toBe(true)
+
+    // (2) 验证 batchResolveTagsMediaDomain 传入 workspaceId 时联表 workspace_files 且过滤 is_analyzed/is_ignored
+    const domainSqlCalls: Array<{ sql: string; params: any[] }> = []
+    const domainDb = {
+      prepare: vi.fn((sql: string) => ({
+        all: vi.fn((...params: any[]) => {
+          domainSqlCalls.push({ sql, params })
+          return [{ tag_code: 'tag_scoped', file_group: 'video', extension: 'mp4', cnt: 3 }]
+        })
+      }))
+    }
+    const domainRes = batchResolveTagsMediaDomain(
+      [
+        {
+          dimensionId: 28,
+          dimensionName: '内容标签',
+          tagValue: '作用域视频',
+          fileCount: 3,
+          code: 'tag_scoped'
+        }
+      ],
+      undefined,
+      domainDb,
+      { workspaceId: 7 }
+    )
+    expect(domainRes.get('tag_scoped')).toBe('video')
+    expect(domainSqlCalls.length).toBe(1)
+    expect(domainSqlCalls[0].sql).toContain('workspace_files wf')
+    expect(domainSqlCalls[0].sql).toContain('wf.is_analyzed = 1')
+    expect(domainSqlCalls[0].sql).toContain('wf.is_ignored = 0')
+    expect(domainSqlCalls[0].sql).toContain('wf.workspace_id = ?')
+    expect(domainSqlCalls[0].params).toContain(7)
+
+    // (3) 验证 >500 个泛维度标签走 buildResponseFromOmniTree 时按 CHUNK_SIZE = 200 分块查询，且 builtin.content_tags 恒定垫底
+    clearPanDimensionClusterCache()
+    const chunkSizes: number[] = []
+    const bigMockDb = {
+      name: 'big.db',
+      prepare: vi.fn((sql: string) => ({
+        all: vi.fn((...params: any[]) => {
+          if (sql.includes('SELECT DISTINCT ftr.tag_code, ftr.file_fingerprint')) {
+            // 扣除 workspaceId 末尾 1 个参数，统计本次 IN 分块大小
+            chunkSizes.push(params.length - 1)
+          }
+          return []
+        }),
+        get: vi.fn(() => null)
+      }))
+    }
+    const manyChildren = Array.from({ length: 520 }, (_, idx) => ({
+      code: `tag_bulk_${idx}`,
+      name: `独立词_${idx}`,
+      level: 1,
+      fileCount: 1,
+      codePath: `/builtin.content_tags/tag_bulk_${idx}`
+    }))
+    const bigContext = {
+      ...context,
+      db: bigMockDb,
+      resolveAuthorityDimensions: () => ({
+        byCode: new Map([
+          [
+            'builtin.content_tags',
+            { id: 28, code: 'builtin.content_tags', name: '内容标签', flag: { isPanDimension: true } }
+          ]
+        ]),
+        byId: new Map(),
+        all: []
+      })
+    }
+    const bigRes = await bigContext.buildResponseFromOmniTree(
+      [
+        {
+          code: 'builtin.content_tags',
+          name: '内容标签',
+          level: 0,
+          sortOrder: 1,
+          children: manyChildren
+        },
+        {
+          code: 'builtin.file_type',
+          name: '文件类型',
+          level: 0,
+          sortOrder: 10,
+          children: [{ code: 'builtin.ft.image', name: '图片', level: 1, fileCount: 1 }]
+        }
+      ],
+      522,
+      { workspaceId: 9 },
+      'zh-CN',
+      Date.now()
+    )
+    // 520 个标签（code + tagValue 共 1040 项）分块后每块 <= 200
+    expect(chunkSizes.length).toBeGreaterThanOrEqual(3)
+    expect(Math.max(...chunkSizes)).toBeLessThanOrEqual(200)
+    // builtin.content_tags 恒定垫底
+    expect(bigRes.groups[bigRes.groups.length - 1].code).toBe('builtin.content_tags')
+  })
+
+  it('T6b：fallbackClusterTags 过滤英文功能词（in/to/the 等）防字符碎片，且簇名碰撞组内已有标签时循环消歧', async () => {
+    clearPanDimensionClusterCache()
+    vi.mocked(omniService.isReady).mockReturnValue(false)
+
+    // 1. 英文功能词 "in" 不应聚出无意义碎片簇
+    const engGroup: DimensionGroup = {
+      id: 28,
+      name: '内容标签',
+      code: 'builtin.content_tags',
+      level: 0,
+      tags: [
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: 'in executing',
+          fileCount: 1,
+          level: 1,
+          code: 'tag_eng_1',
+          viaParentCode: 'builtin.content_tags'
+        },
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: 'in interface',
+          fileCount: 1,
+          level: 1,
+          code: 'tag_eng_2',
+          viaParentCode: 'builtin.content_tags'
+        }
+      ]
+    }
+    await context.clusterPanDimensionTags([engGroup])
+    expect(engGroup.tags.filter(t => t.meta?.isClusterNode === true).length).toBe(0)
+
+    // 2. 簇名与组内已有标签 "设计" 及 "设计分类" 双重碰撞时循环消歧为唯一名
+    clearPanDimensionClusterCache()
+    vi.mocked(omniService.isReady).mockReturnValue(true)
+    vi.mocked(omniService.clusterDocuments).mockResolvedValue({
+      success: true,
+      result: {
+        durationMs: 4,
+        clusters: [
+          {
+            folderName: '设计',
+            path: ['设计'],
+            fingerprints: ['tag_d1', 'tag_d2']
+          }
+        ]
+      }
+    } as any)
+    const collisionGroup: DimensionGroup = {
+      id: 28,
+      name: '内容标签',
+      code: 'builtin.content_tags',
+      level: 0,
+      tags: [
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '设计',
+          fileCount: 1,
+          level: 1,
+          code: 'tag_d_existing',
+          viaParentCode: 'builtin.content_tags'
+        },
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '设计分类',
+          fileCount: 1,
+          level: 1,
+          code: 'tag_d_existing_cat',
+          viaParentCode: 'builtin.content_tags'
+        },
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '平面视觉',
+          fileCount: 2,
+          level: 1,
+          code: 'tag_d1',
+          viaParentCode: 'builtin.content_tags'
+        },
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '交互原型',
+          fileCount: 2,
+          level: 1,
+          code: 'tag_d2',
+          viaParentCode: 'builtin.content_tags'
+        }
+      ]
+    }
+    await context.clusterPanDimensionTags([collisionGroup])
+    const clusterNode = collisionGroup.tags.find(t => t.meta?.isClusterNode === true)
+    expect(clusterNode).toBeDefined()
+    expect(clusterNode!.tagValue).not.toBe('设计')
+    expect(clusterNode!.tagValue).not.toBe('设计分类')
+    expect(clusterNode!.tagValue).toBe('设计分类 (2)')
   })
 })
