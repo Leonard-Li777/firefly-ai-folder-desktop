@@ -14,11 +14,8 @@ import { modularResourceService } from '../../system/modular-resource-service'
 import { resolveAnalysisTimeoutBudget } from '../../system/analysis-timeout-policy'
 import { omniService } from '../../system/omni-service'
 import { omniClient } from '../../../services/omni-client'
-import {
-  anydocService,
-  OmniPerceptionHttpError,
-  type AnydocResult
-} from '../../anydoc/anydoc-service'
+import { anydocService, type AnydocResult } from '../../system/anydoc-service'
+import { OmniPerceptionHttpError } from '../../system/omni-service/types'
 import {
   runVideoPerceiveWithDegradedRetry,
   serializeVideoDegradedMetadata,
@@ -335,7 +332,7 @@ export async function runStage2VideoAndPerceive(params: {
                 ...perceiveOptions,
                 perceiveTimeoutSec: effectiveCpuCapMs / 1000
               })
-              .catch((err): AnydocResult => {
+              .catch((err: any): AnydocResult => {
                 if (err instanceof OmniPerceptionHttpError) {
                   throw err
                 }
@@ -355,7 +352,7 @@ export async function runStage2VideoAndPerceive(params: {
         anydocResult = perceiveOutcome.result
         seg0DegradedRecord = perceiveOutcome.degradedRecord
       } else {
-        anydocResult = await anydocService.perceive(filePath, perceiveOptions).catch(err => {
+        anydocResult = await anydocService.perceive(filePath, perceiveOptions).catch((err: any) => {
           if (err instanceof OmniPerceptionHttpError) {
             throw err
           }
@@ -404,7 +401,7 @@ export async function runStage2VideoAndPerceive(params: {
               : seg0AnalyzeCapSec
           const cleanupEndSec = Math.max(actualSeg0End, seg0?.end_pts_sec ?? 0)
           const seg0Chunks = anydocResult.perception?.video_chunks || []
-          const newChunkIndices = seg0Chunks.map(c => c.chunk_index ?? 0)
+          const newChunkIndices = seg0Chunks.map((c: any) => c.chunk_index ?? 0)
 
           // 仅清理不在新 chunks 中的旧区间孤儿向量，兼容态 1 (vector_saved=true) 且清除缩容尾段残留
           await cleanupOrphanedVideoChunksDiff(
@@ -421,7 +418,7 @@ export async function runStage2VideoAndPerceive(params: {
               anydocResult.perception?.video_sampling_interval_seconds ?? 1.0
             databaseService.replaceVideoChunksInRange(
               fileFingerprint,
-              seg0Chunks.map(c => ({
+              seg0Chunks.map((c: any) => ({
                 fileFingerprint,
                 chunkIndex: c.chunk_index ?? 0,
                 startSec: c.start_sec ?? 0,

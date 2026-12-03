@@ -17,8 +17,8 @@ import { executeProPreflightAsync } from '@pro'
 import { databaseService } from '../../database/database-service'
 import { omniService } from '../../system/omni-service'
 import { thumbnailService } from '../../filesystem/thumbnail-service'
-import { stripAnalysisFieldsInPlace } from '../../database/dao/file-dao'
-import type { AnydocAsset } from '../../anydoc/anydoc-service'
+import { stripAnalysisFieldsInPlace } from '../../../utils/exif-sanitizer'
+import type { AnydocAsset } from '../../system/anydoc-service'
 import { resolveOmniMagikaCategory } from './omni-category'
 import { persistOmniVectors } from './omni-vector-persistence'
 import {
@@ -466,7 +466,7 @@ export async function runStage2Perception(
 
   timer.end('markitdownServerExtraction')
   // 记录标准 contentExtraction 阶段耗时 (取 Omni 并行最大耗时或实际耗时)
-  timer.record('contentExtraction', markitdownBenchmark.totalMs || anydocDurationMs)
+  timer.record('contentExtraction', markitdownBenchmark?.totalMs || anydocDurationMs)
 
   const stats = currentStats || fs.statSync(filePath)
 
@@ -621,7 +621,7 @@ export async function runStage2Perception(
     contentResult,
     thumbnailRelativePath,
     stage1Benchmark,
-    markitdownBenchmark,
+    markitdownBenchmark: markitdownBenchmark ?? {},
     stats,
     preflightContext,
     omniDescription,

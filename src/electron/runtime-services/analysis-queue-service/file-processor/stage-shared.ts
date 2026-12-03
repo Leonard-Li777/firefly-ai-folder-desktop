@@ -20,7 +20,9 @@ import { FileProcessorService, DimensionAnalyzer, type FileInfoInput } from '@fi
 import type { IErrorRecoveryConfig } from '../types'
 import type { WorkspaceAnalysisContext } from '../../system/workspace-analysis-context'
 import type { loadIgnoreRules } from '../../analysis/analysis-ignore-service'
-import type { AnydocResult } from '../../anydoc/anydoc-service'
+import type { AnydocResult } from '../../system/anydoc-service'
+import { engineBridgeService } from '../../engine-bridge'
+import { queueFtsSync } from '../fts-sync-hooks'
 
 /**
  * Stage 1~2（CPU 阶段）执行结果判别联合类型
@@ -315,6 +317,7 @@ export function getEnhancedFileInfo(
   filePath: string,
   magikaCategory: MagikaCategory | null
 ): { fileType: string; smartName: string } {
+  const diskExt = path.extname(filePath).toLowerCase().replace(/^\./, '')
   let fileType = normalizeFileExtension(diskExt || originalType)
   let smartName = originalName || path.basename(filePath) || '未知文件'
 
