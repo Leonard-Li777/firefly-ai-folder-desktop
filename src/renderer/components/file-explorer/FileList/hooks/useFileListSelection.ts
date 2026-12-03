@@ -1,17 +1,17 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { LogCategory, logger } from '@firefly/shared'
 import { FileType } from '../types'
-import {
-  HEADER_HEIGHT,
-  ROW_HEIGHT,
-  GRID_MIN_COLUMN_WIDTH,
-  GRID_ROW_HEIGHT,
-  SCROLLER_SELECTOR
-} from '../constants'
+import { HEADER_HEIGHT, GRID_MIN_COLUMN_WIDTH, SCROLLER_SELECTOR } from '../constants'
 import { SEARCH_LIST_ROW_HEIGHT } from '../components/SearchListCard'
 import { DirectoryItem } from '@firefly/types'
 import { usePreviewOverlayStore } from '../../../../stores/preview-overlay-store'
 import { useDragSelectStore } from '../../../../stores/drag-select-store'
+import {
+  computeGridLayout,
+  computeListRowHeight,
+  computeSearchListRowHeight,
+  computeWaterfallLayout
+} from '@pro/perf/file-list-layout-math'
 
 /** 比对两个路径 Set 是否相等，避免无变化时生成新引用触发不必要的 store 订阅重算 */
 function areSetsEqual(a: Set<string>, b: Set<string>): boolean {
@@ -62,6 +62,8 @@ interface UseFileListSelectionProps {
   pageId?: string
   gridCardWidth?: number
   gridShowFullFileName?: boolean
+  /** 归一化路径 → 列表索引映射表，使键盘导航达 O(1) */
+  pathToIndexMap?: Map<string, number>
 }
 
 export const useFileListSelection = ({
@@ -82,14 +84,15 @@ export const useFileListSelection = ({
   listRef,
   pageId,
   gridCardWidth = 200,
-  gridShowFullFileName = false
+  gridShowFullFileName = false,
+  pathToIndexMap
 }: UseFileListSelectionProps) => {
   const lastSelectedIndexRef = useRef<number | null>(null)
   const isDraggingRef = useRef(false)
   const currentMousePosRef = useRef({ x: 0, y: 0 })
   const rafRef = useRef<number | null>(null)
 
-  const { isPathEqual } = window.electronAPI!.utils
+  const { isPathEqual, normalizeForCache } = window.electronAPI!.utils
 
   // 获取最新的 selectedFiles
   const getLatestSelectedFiles = useCallback(() => {
@@ -190,7 +193,7 @@ export const useFileListSelection = ({
       const currentShowFullFileName = propsRef.current.gridShowFullFileName ?? gridShowFullFileName
 
       if (currentViewMode === 'list' || currentViewMode === 'table' || !currentViewMode) {
-        const listRowHeight = Math.max(30, Math.round(32 + ((currentCardWidth - 50) / 350) * 48))
+        const listRowHeight = computeListRowHeight(currentCardWidth)
         const startIdx = Math.max(0, Math.floor((y1 - HEADER_HEIGHT) / listRowHeight))
         const endIdx = Math.min(
           currentItems.length - 1,
@@ -203,9 +206,7 @@ export const useFileListSelection = ({
         }
       } else if (currentViewMode === 'search-list') {
         // 搜索列表模式：专属三行式卡片定高渲染 (88~220px，缺省 SEARCH_LIST_ROW_HEIGHT 104px)，无表头偏移
-        const searchRowHeight = Math.round(
-          Math.max(88, Math.min(220, currentCardWidth || SEARCH_LIST_ROW_HEIGHT))
-        )
+        const searchRowHeight = computeSearchListRowHeight(currentCardWidth, SEARCH_LIST_ROW_HEIGHT)
         const startIdx = Math.max(0, Math.floor(y1 / searchRowHeight))
         const endIdx = Math.min(currentItems.length - 1, Math.floor(y2 / searchRowHeight))
 
@@ -214,18 +215,13 @@ export const useFileListSelection = ({
           if (item?.path) newlySelectedPaths.add(item.path)
         }
       } else if (currentViewMode === 'grid') {
-        const gridWidth = Math.max(0, containerSize.width - 24)
-        const availableWidth = Math.max(0, containerSize.width - 48)
-        const effectiveWidth = currentCardWidth || GRID_MIN_COLUMN_WIDTH || 160
-        const columnCount = Math.max(1, Math.floor(availableWidth / effectiveWidth))
-        // 单元格列宽弹性填满容器（每列含间隙），与渲染层保持一致；Grid 填满无留白，无需居中偏移
-        const columnWidth = containerSize.width > 0 ? gridWidth / columnCount : effectiveWidth
+        const { columnCount, columnWidth, rowHeight } = computeGridLayout(
+          containerSize.width,
+          currentCardWidth,
+          currentShowFullFileName,
+          GRID_MIN_COLUMN_WIDTH
+        )
         const offsetLeft = 0
-        const cardWidth = Math.min(effectiveWidth, columnWidth)
-        const extraTextPadding = currentShowFullFileName ? 90 : 50
-        // 垂直方向使用独立的小间隙（与渲染层 rowGap 一致），行高基于卡片宽而非弹性列宽
-        const rowGap = Math.max(4, Math.round(cardWidth * 0.05))
-        const rowHeight = Math.max(50, Math.round(cardWidth + extraTextPadding + rowGap))
 
         const adjX1 = Math.max(0, x1 - offsetLeft)
         const adjX2 = Math.max(0, x2 - offsetLeft)
@@ -463,12 +459,21 @@ export const useFileListSelection = ({
         if (isCtrlOrMeta) {
           if (newlySelectedItems.length > 0) {
             const currentSelected = propsRef.current.getLatestSelectedFiles()
+            // O(M + K) Set 去重合并，替代原 O(M * K) 嵌套 some 扫描
+            const existingKeys = new Set<string>()
+            for (let i = 0; i < currentSelected.length; i++) {
+              const p = currentSelected[i]?.path
+              if (p) existingKeys.add(normalizeForCache(p))
+            }
             const combinedSelection = [...currentSelected]
-            newlySelectedItems.forEach(newItem => {
-              if (!combinedSelection.some(f => isPathEqual(f.path, newItem.path))) {
+            for (let i = 0; i < newlySelectedItems.length; i++) {
+              const newItem = newlySelectedItems[i]
+              const key = newItem?.path ? normalizeForCache(newItem.path) : ''
+              if (key && !existingKeys.has(key)) {
+                existingKeys.add(key)
                 combinedSelection.push(newItem as FileType)
               }
-            })
+            }
             emitSelection(combinedSelection, true)
           }
         } else {
@@ -505,12 +510,20 @@ export const useFileListSelection = ({
         let finalSelection: (FileType | DirectoryItem)[]
         const currentSelected = getCurrentSelection()
         if (isCtrlOrMeta) {
+          const existingKeys = new Set<string>()
+          for (let i = 0; i < currentSelected.length; i++) {
+            const p = currentSelected[i]?.path
+            if (p) existingKeys.add(normalizeForCache(p))
+          }
           const newSelected = [...currentSelected]
-          rangeItems.forEach(rangeItem => {
-            if (!newSelected.some(f => isPathEqual(f.path, rangeItem.path))) {
+          for (let i = 0; i < rangeItems.length; i++) {
+            const rangeItem = rangeItems[i]
+            const key = rangeItem?.path ? normalizeForCache(rangeItem.path) : ''
+            if (key && !existingKeys.has(key)) {
+              existingKeys.add(key)
               newSelected.push(rangeItem as FileType)
             }
-          })
+          }
           finalSelection = newSelected
         } else {
           finalSelection = rangeItems
@@ -550,9 +563,12 @@ export const useFileListSelection = ({
       if (!listRef?.current) return
       try {
         if (viewMode === 'grid') {
-          const availableWidth = Math.max(0, containerSize.width - 48)
-          const effectiveWidth = gridCardWidth || GRID_MIN_COLUMN_WIDTH || 160
-          const columnCount = Math.max(1, Math.floor(availableWidth / effectiveWidth))
+          const { columnCount } = computeGridLayout(
+            containerSize.width,
+            gridCardWidth,
+            gridShowFullFileName,
+            GRID_MIN_COLUMN_WIDTH
+          )
           const rowIndex = Math.floor(index / columnCount)
           const columnIndex = index % columnCount
           if (typeof listRef.current.scrollToItem === 'function') {
@@ -623,6 +639,15 @@ export const useFileListSelection = ({
       } else {
         if (currentItems.length === 0) return
 
+        const resolveActiveIndex = () => {
+          if (!activeItem?.path) return -1
+          if (pathToIndexMap) {
+            const mapped = pathToIndexMap.get(normalizeForCache(activeItem.path))
+            if (mapped !== undefined) return mapped
+          }
+          return currentItems.findIndex(item => isPathEqual(item.path, activeItem.path))
+        }
+
         const isGridOrWaterfall = currentViewMode === 'grid' || currentViewMode === 'waterfall'
         if (isGridOrWaterfall) {
           if (
@@ -634,19 +659,17 @@ export const useFileListSelection = ({
             e.preventDefault()
             let columnCount = 1
             if (currentViewMode === 'grid') {
-              const availableWidth = Math.max(0, containerSize.width - 48)
-              columnCount = Math.max(
-                1,
-                Math.floor(availableWidth / (gridCardWidth || GRID_MIN_COLUMN_WIDTH || 160))
-              )
+              columnCount = computeGridLayout(
+                containerSize.width,
+                gridCardWidth,
+                gridShowFullFileName,
+                GRID_MIN_COLUMN_WIDTH
+              ).columnCount
             } else if (currentViewMode === 'waterfall') {
-              columnCount = Math.max(1, Math.floor((containerSize.width - 16) / gridCardWidth))
+              columnCount = computeWaterfallLayout(containerSize.width, gridCardWidth).columnCount
             }
 
-            let activeIndex = -1
-            if (activeItem) {
-              activeIndex = currentItems.findIndex(item => isPathEqual(item.path, activeItem.path))
-            }
+            const activeIndex = resolveActiveIndex()
 
             if (activeIndex === -1) {
               emitSelection([currentItems[0]], false)
@@ -708,9 +731,7 @@ export const useFileListSelection = ({
             e.preventDefault()
             let nextIndex = 0
             if (activeItem) {
-              const activeIndex = currentItems.findIndex(item =>
-                isPathEqual(item.path, activeItem.path)
-              )
+              const activeIndex = resolveActiveIndex()
               if (activeIndex > 0) {
                 nextIndex = activeIndex - 1
               } else if (activeIndex === 0) {
@@ -728,9 +749,7 @@ export const useFileListSelection = ({
             e.preventDefault()
             let nextIndex = 0
             if (activeItem) {
-              const activeIndex = currentItems.findIndex(item =>
-                isPathEqual(item.path, activeItem.path)
-              )
+              const activeIndex = resolveActiveIndex()
               if (activeIndex !== -1 && activeIndex < currentItems.length - 1) {
                 nextIndex = activeIndex + 1
               } else if (activeIndex === currentItems.length - 1) {
@@ -748,7 +767,15 @@ export const useFileListSelection = ({
         }
       }
     },
-    [activeItem, isPathEqual, scrollToIndex, containerSize.width, pageId]
+    [
+      activeItem,
+      isPathEqual,
+      normalizeForCache,
+      pathToIndexMap,
+      scrollToIndex,
+      containerSize.width,
+      pageId
+    ]
   )
 
   // 当拖拽期间列表滚动时，由 handleScroll/handleGridScroll 主动调用本函数同步重算选区，

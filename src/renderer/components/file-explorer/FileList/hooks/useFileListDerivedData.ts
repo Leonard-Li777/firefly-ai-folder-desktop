@@ -7,6 +7,26 @@ import { FileListProps, FileListViewMode, FileType, ListItemData } from '../type
 import { formatDate, isImageFile } from '../utils'
 import { formatFileSize, getFileIcon } from '../../FileItem'
 import { PageId } from '../../../../constants/page-ids'
+import { computeGridLayout, computeWaterfallLayout } from '@pro/perf/file-list-layout-math'
+
+/** 缓存自然数字+拼音序 Collator，避免每次排序重复构造 */
+let cachedCollatorLocale = ''
+let cachedCollator: Intl.Collator | null = null
+
+export function getNaturalCollator(locale?: string): Intl.Collator {
+  const rawLocale =
+    locale || (typeof navigator !== 'undefined' ? navigator.language : '') || 'zh-CN'
+  const effectiveLocale = rawLocale.toLowerCase().startsWith('zh') ? 'zh-CN-u-co-pinyin' : rawLocale
+  if (cachedCollator && cachedCollatorLocale === effectiveLocale) {
+    return cachedCollator
+  }
+  cachedCollatorLocale = effectiveLocale
+  cachedCollator = new Intl.Collator(effectiveLocale, {
+    numeric: true,
+    sensitivity: 'base'
+  })
+  return cachedCollator
+}
 
 export interface WaterfallColumnsData {
   columnCount: number
@@ -52,6 +72,7 @@ export interface UseFileListDerivedDataResult {
   columnCount: number
   waterfallColumnsData: WaterfallColumnsData | null
   getAllFilesInDirectory: (dirPath: string) => (FileType | any)[]
+  pathToIndexMap: Map<string, number>
   selectedPathsSet: Set<string>
   activeColumns: string[]
   totalWidth: number
@@ -115,68 +136,85 @@ export function useFileListDerivedData({
       return file.isAnalyzed ? 'completed' : ''
     }
 
-    // 单次复合排序：优先将文件夹置顶，随后按指定字段与排序方向排序
-    allItems.sort((a, b) => {
-      const isDirA = 'isDirectory' in a && Boolean(a.isDirectory)
-      const isDirB = 'isDirectory' in b && Boolean(b.isDirectory)
+    // Schwartzian Transform：一次性预提取排序键（O(N)），避免 O(N log N) 次 Date 构造与字符串分配
+    const collator = getNaturalCollator()
+    const isNumericSort =
+      sortBy === 'size' ||
+      sortBy === 'modified' ||
+      sortBy === 'analyzedAt' ||
+      sortBy === 'qualityScore'
 
-      // 1. 文件夹始终优先于文件
-      if (isDirA !== isDirB) {
-        return isDirA ? -1 : 1
-      }
+    const parseTimestamp = (raw?: string | number | Date): number => {
+      if (!raw) return 0
+      if (typeof raw === 'number') return Number.isFinite(raw) ? raw : 0
+      const ts = Date.parse(String(raw))
+      return Number.isNaN(ts) ? 0 : ts
+    }
 
-      // 2. 同为文件夹或同为文件时，按 sortBy 比较
-      let valA: any = 0
-      let valB: any = 0
+    const decorated = allItems.map((item, idx) => {
+      const isDir = 'isDirectory' in item && Boolean(item.isDirectory)
+      let numKey = 0
+      let strKey = ''
 
       switch (sortBy) {
         case 'name':
-          valA = a.name.toLowerCase()
-          valB = b.name.toLowerCase()
+          strKey = item.name || ''
           break
         case 'size':
-          valA = isDirA ? 0 : (a as FileType).size || 0
-          valB = isDirB ? 0 : (b as FileType).size || 0
+          numKey = isDir ? 0 : (item as FileType).size || 0
           break
         case 'modified':
-          valA = a.modifiedAt ? new Date(a.modifiedAt).getTime() : 0
-          valB = b.modifiedAt ? new Date(b.modifiedAt).getTime() : 0
+          numKey = parseTimestamp(item.modifiedAt)
           break
+        case 'analyzedAt': {
+          const f = item as any
+          numKey = isDir ? 0 : parseTimestamp(f?.lastAnalyzedAt || f?.analyzedAt)
+          break
+        }
         case 'type':
-          valA = isDirA ? '00_dir' : (a as FileType).extension || ''
-          valB = isDirB ? '00_dir' : (b as FileType).extension || ''
+          strKey = isDir ? '00_dir' : (item as FileType).extension || ''
           break
         case 'smartName':
-          valA = (isDirA ? a.name : (a as FileType).smartName || a.name).toLowerCase()
-          valB = (isDirB ? b.name : (b as FileType).smartName || b.name).toLowerCase()
+          strKey = isDir ? item.name || '' : (item as FileType).smartName || item.name || ''
           break
         case 'qualityScore':
-          valA = isDirA ? 0 : (a as FileType).qualityScore || 0
-          valB = isDirB ? 0 : (b as FileType).qualityScore || 0
+          numKey = isDir ? 0 : (item as FileType).qualityScore || 0
           break
         case 'author':
-          valA = isDirA ? '' : (a as FileType).author || ''
-          valB = isDirB ? '' : (b as FileType).author || ''
+          strKey = isDir ? '' : (item as FileType).author || ''
           break
         case 'language':
-          valA = isDirA ? '' : (a as FileType).language || ''
-          valB = isDirB ? '' : (b as FileType).language || ''
+          strKey = isDir ? '' : (item as FileType).language || ''
           break
         case 'analysisStatus':
-          valA = isDirA ? '' : getStatus(a as FileType)
-          valB = isDirB ? '' : getStatus(b as FileType)
+          strKey = isDir ? '' : getStatus(item as FileType)
           break
         default:
-          valA = 0
-          valB = 0
+          break
       }
 
-      if (valA < valB) return sortOrder === 'asc' ? -1 : 1
-      if (valA > valB) return sortOrder === 'asc' ? 1 : -1
-      return 0
+      return { item, idx, isDir, numKey, strKey }
     })
 
-    return allItems
+    const dirSign = sortOrder === 'asc' ? 1 : -1
+    decorated.sort((a, b) => {
+      // 1. 文件夹始终优先于文件
+      if (a.isDir !== b.isDir) {
+        return a.isDir ? -1 : 1
+      }
+      // 2. 同类按预提排序键比较
+      if (isNumericSort) {
+        if (a.numKey !== b.numKey) {
+          return (a.numKey < b.numKey ? -1 : 1) * dirSign
+        }
+      } else {
+        const cmp = collator.compare(a.strKey, b.strKey)
+        if (cmp !== 0) return cmp * dirSign
+      }
+      return a.idx - b.idx
+    })
+
+    return decorated.map(d => d.item)
   }, [directories, files, currentPath, disableClientSort, sortBy, sortOrder, isRealDirectory])
 
   // 搜索列表模式下 1:1 对齐物理文件，无需展平多行，卡片第三行以横向画廊呈现多切片
@@ -243,25 +281,17 @@ export function useFileListDerivedData({
   const hasIncludeRulesMismatch = isRealDirectory && items.length === 0 && hasActiveIncludeRules
 
   const columnCount = useMemo(() => {
-    // 增加安全边距（约 48px）用于处理滚动条和容器内边距，使布局更宽松
-    const availableWidth = Math.max(0, containerSize.width - 48)
-    return Math.max(1, Math.floor(availableWidth / (gridCardWidth || GRID_MIN_COLUMN_WIDTH || 160)))
+    return computeGridLayout(containerSize.width, gridCardWidth, false, GRID_MIN_COLUMN_WIDTH)
+      .columnCount
   }, [containerSize.width, gridCardWidth])
 
-  // 瀑布流布局列数、列宽与列分组性能优化计算 (O(N) 映射，解决多余的 filter 和 items.indexOf)
+  // 瀑布流布局列数、列宽与列分组性能优化计算 (O(N) 映射，复用 FileListLayoutMath 唯一几何真源)
   const waterfallColumnsData = useMemo(() => {
     if (viewMode !== 'waterfall') return null
 
-    const gap = 16
-    const padding = 32 // 左右各 p-4 (16px)
-    const availableWidth = Math.max(0, containerSize.width - padding)
-    const effectiveWidth = Math.max(60, gridCardWidth || 160)
-
-    const wfColumnCount = Math.max(1, Math.floor((availableWidth + gap) / (effectiveWidth + gap)))
-    // 列宽固定为滑块值（刻度线性连续，不再弹性填满）；仅当单列放不下时才收缩到可用宽度
-    const calcColumnWidth = Math.max(
-      0,
-      Math.min(effectiveWidth, availableWidth - (wfColumnCount - 1) * gap)
+    const { columnCount: wfColumnCount, calcColumnWidth } = computeWaterfallLayout(
+      containerSize.width,
+      gridCardWidth
     )
 
     // 一次性 O(N) 遍历完成分列分组
@@ -278,43 +308,34 @@ export function useFileListDerivedData({
     return { columnCount: wfColumnCount, calcColumnWidth, columns }
   }, [viewMode, containerSize.width, gridCardWidth, items])
 
+  // 归一化路径 → 列表索引 O(1) 映射表，供键盘导航与焦点滚动使用
+  const pathToIndexMap = useMemo(() => {
+    const map = new Map<string, number>()
+    for (let i = 0; i < items.length; i++) {
+      const p = items[i]?.path
+      if (p) {
+        map.set(normalizeForCache(p), i)
+      }
+    }
+    return map
+  }, [items, normalizeForCache])
+
+  // 单次 O(N) 扫描收集目标目录及其所有后代子项，替代原 O(D * N) 队列嵌套 filter
   const getAllFilesInDirectory = useCallback(
     (dirPath: string): (FileType | any)[] => {
-      const resultSet = new Set<FileType | any>()
-      const currentDir = items.find(
-        item => 'isDirectory' in item && item.isDirectory && isPathEqual(item.path, dirPath)
-      )
-      if (currentDir) resultSet.add(currentDir)
-
-      const queue = [dirPath]
-      const visited = new Set<string>()
-
-      while (queue.length > 0) {
-        const currentDirPath = queue.shift()!
-        const normalizedCurrentPath = normalizeForCache(stripTrailingSlash(currentDirPath))
-        if (visited.has(normalizedCurrentPath)) continue
-        visited.add(normalizedCurrentPath)
-
-        const currentFiles = items.filter(item => {
-          if ('isDirectory' in item && item.isDirectory) {
-            return isPathEqual(item.parentPath, currentDirPath)
-          } else {
-            const filePath = (item as FileType).path
-            return isSubPath(currentDirPath, filePath) && !isPathEqual(filePath, currentDirPath)
-          }
-        })
-
-        currentFiles.forEach(file => {
-          resultSet.add(file)
-          if ('isDirectory' in file && file.isDirectory) {
-            queue.push(file.path)
-          }
-        })
+      const result: (FileType | any)[] = []
+      const cleanRoot = stripTrailingSlash(dirPath)
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i]
+        const itemPath = item?.path
+        if (!itemPath) continue
+        if (isPathEqual(itemPath, cleanRoot) || isSubPath(cleanRoot, itemPath)) {
+          result.push(item)
+        }
       }
-
-      return Array.from(resultSet)
+      return result
     },
-    [items, isPathEqual, normalizeForCache, stripTrailingSlash, isSubPath]
+    [items, isPathEqual, stripTrailingSlash, isSubPath]
   )
 
   const selectedPathsSet = useMemo(() => {
@@ -368,6 +389,7 @@ export function useFileListDerivedData({
     columnCount,
     waterfallColumnsData,
     getAllFilesInDirectory,
+    pathToIndexMap,
     selectedPathsSet,
     activeColumns,
     totalWidth,
