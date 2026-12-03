@@ -736,11 +736,11 @@ export default defineConfig(({ command, mode }) => {
 
             if (dangling.length > 0) {
               const detail = dangling.join('、')
-              if (process.env.FF_STRICT_REQUIRE_GUARD === '1') {
+              if (process.env.FF_STRICT_REQUIRE_GUARD !== '0') {
                 this.error(`main 产物中残留悬空相对 require：${detail}`)
               } else {
                 console.warn(
-                  `[vite-config] ⚠️ main 产物中仍有悬空相对 require（设置 FF_STRICT_REQUIRE_GUARD=1 可阻断构建）：${detail}`
+                  `[vite-config] ⚠️ main 产物中仍有悬空相对 require（已由 FF_STRICT_REQUIRE_GUARD=0 临时放行）：${detail}`
                 )
               }
             }

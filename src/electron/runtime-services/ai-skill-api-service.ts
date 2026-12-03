@@ -1928,7 +1928,8 @@ export class AISkillApiService {
           this.sendSuccess(res, {
             text: result.text || '',
             segments,
-            timestamps: segments.length > 0 ? 'span_only' : 'none'
+            timestamps: segments.length > 0 ? 'span_only' : 'none',
+            durationSec: result.durationSec
           })
         } catch (err: any) {
           if (err instanceof VoiceSeamError) {

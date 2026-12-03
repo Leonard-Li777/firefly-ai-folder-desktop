@@ -35,6 +35,8 @@ export class UserTierService {
   private recentSpendTxIds: Set<string> = new Set()
   /** 云端流水后台拉取飞行中句柄：并发入口复用同一次请求，杜绝同一份流水被推送两次导致列表重绘 */
   private cloudTransactionsInFlight: Promise<void> | null = null
+  /** 上次已广播的运行时权益快照（#92 去重闸口：仅 tier / isProTier 实际变化时广播 user_tier_changed） */
+  private lastBroadcastEntitlementSnapshot: { tier: UserTier; isProTier: boolean } | null = null
 
   private constructor() {}
 
@@ -54,6 +56,7 @@ export class UserTierService {
     if (UserTierService.instance) {
       UserTierService.instance.dataManager = null
       UserTierService.instance.verifiedOfflineLicense = null
+      UserTierService.instance.lastBroadcastEntitlementSnapshot = null
     }
   }
 
@@ -84,6 +87,7 @@ export class UserTierService {
         getLocalOfflineLicense: () => this.verifiedOfflineLicense,
         onDataChanged: () => {
           this.notifyProfileChanged()
+          this.emitRuntimeContextIfTierChanged()
         },
         onTransactionFailed: (message: string) => {
           BrowserWindow.getAllWindows().forEach(win =>
@@ -94,6 +98,7 @@ export class UserTierService {
           BrowserWindow.getAllWindows().forEach(win =>
             win.webContents.send('userTier/deviceUnbound')
           )
+          this.emitRuntimeContextIfTierChanged()
         },
         checkIntervalMs: -1 // 不启动定时同步，仅消费/查流水/启动时手动触发
       })
@@ -924,8 +929,8 @@ export class UserTierService {
       logger.error(LogCategory.SYSTEM, 'syncLocalCacheAndNotify failed', e)
     }
     this.notifyProfileChanged()
-    // 会员等级/权益变化驱动 contextEpoch 递增，触发工作区有效能力重算
-    emitRuntimeContextChange('user_tier_changed')
+    // 会员等级/权益变化驱动 contextEpoch 递增，触发工作区有效能力重算（经去重闸口防重复广播）
+    this.emitRuntimeContextIfTierChanged()
 
     // 启动时异步拉取云端流水记录，确保余额变更（如邀请赠送）能及时反映
     this.fetchCloudTransactionsInBackground(machineId, false).catch(err => {
@@ -956,6 +961,26 @@ export class UserTierService {
         })
       }
     }
+  }
+
+  private emitRuntimeContextIfTierChanged(overrideSnapshot?: {
+    tier: UserTier
+    isProTier: boolean
+  }): boolean {
+    let nextSnapshot = overrideSnapshot
+    if (!nextSnapshot) {
+      if (!this.dataManager) return false
+      const currentData = this.dataManager.getData()
+      const tier = currentData.tier
+      nextSnapshot = { tier, isProTier: tier !== UserTier.FREE }
+    }
+    const prev = this.lastBroadcastEntitlementSnapshot
+    if (prev && prev.tier === nextSnapshot.tier && prev.isProTier === nextSnapshot.isProTier) {
+      return false
+    }
+    this.lastBroadcastEntitlementSnapshot = nextSnapshot
+    emitRuntimeContextChange('user_tier_changed')
+    return true
   }
 
   private notifyProfileChanged(): void {

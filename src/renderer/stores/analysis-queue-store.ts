@@ -8,7 +8,13 @@ import { useSettingsStore } from './settings-store'
 import { notifyCloudAnalyzeSuccess, notifyCloudAnalyzeFailure } from '../lib/cloud-engine-probe'
 import { toast } from '../components/common/Toast'
 import { t } from '@app/languages'
-import { SettingsCategory } from '@firefly/types'
+import {
+  SettingsCategory,
+  type AnalysisItemDelta,
+  type AnalysisQueueUpdateInput,
+  type AnalysisTerminalDelta,
+  type QueueMetaPatch
+} from '@firefly/types'
 
 interface AnalysisQueueState {
   snapshot: AnalysisQueueSnapshot
@@ -67,68 +73,13 @@ interface AnalysisQueueState {
 
 const emptySnapshot: AnalysisQueueSnapshot = { items: [], running: false }
 
-export interface QueueMetaPatch {
-  running: boolean
-  status?: string
-  activeRunningWorkspaceId: number | null
-  runningWorkspaceStack: number[]
-  currentItemId?: number | null
-  currentAnalyzingItem?: AnalysisQueueItem | null
-  lifecyclePhase?: AnalysisQueueSnapshot['lifecyclePhase']
-  warmupHintCode?: AnalysisQueueSnapshot['warmupHintCode'] | null
-  videoBackfill?: AnalysisQueueSnapshot['videoBackfill']
-}
-
-export interface AnalysisItemDelta {
-  id: number
-  workspaceId?: number | string | null
-  status: 'pending' | 'analyzing' | 'completed' | 'failed'
-  progress: number
-  stage?: number
-  analysisStage?: number
-  analysisStats?: AnalysisQueueItem['analysisStats']
-  analysisStatus?: 'analysis_degraded' | null
-  degradedMetadata?: Record<string, unknown> | null
-  error?: string | null
-  fromCache?: boolean
-  updatedAt: number
-}
-
-export interface AnalysisTerminalDelta {
-  id: number
-  path: string
-  workspaceId?: number | string | null
-  status: 'completed' | 'failed'
-  error?: string
-  updatedAt: number
-  isDirectory?: boolean
-  itemType?: 'file' | 'directory'
-}
-
-export type AnalysisQueueUpdatePayload =
-  | {
-      channel?: string
-      frameType?: 'full'
-      wsId?: string
-      seq?: number
-      snapshotSeq?: number
-      resyncRequired?: boolean
-      snapshot: AnalysisQueueSnapshot
-      terminalDeltas?: AnalysisTerminalDelta[]
-    }
-  | {
-      channel?: string
-      frameType: 'delta'
-      wsId?: string
-      seq?: number
-      snapshotSeq?: number
-      resyncRequired?: boolean
-      metaPatch: QueueMetaPatch
-      addedItems?: AnalysisQueueItem[]
-      removedIds?: number[]
-      itemDeltas: AnalysisItemDelta[]
-      terminalDeltas?: AnalysisTerminalDelta[]
-    }
+export type {
+  QueueMetaPatch,
+  AnalysisItemDelta,
+  AnalysisTerminalDelta,
+  AnalysisQueueUpdateInput
+} from '@firefly/types'
+export type AnalysisQueueUpdatePayload = AnalysisQueueUpdateInput
 
 const GLOBAL_BUCKET_WS = 'global'
 const DEFAULT_BUCKET_KIND = 'analysis-queue'

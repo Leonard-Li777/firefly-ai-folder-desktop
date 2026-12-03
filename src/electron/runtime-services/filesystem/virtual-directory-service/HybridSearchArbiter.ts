@@ -845,8 +845,8 @@ export class HybridSearchArbiter {
           if (!dao.hasPinyinBacklog()) return
           // P1-D：优先消费 idx_files_pinyin_pending 标脏行（state=0 → 1/2），
           // 再以 hash reconciler 兜底外部绕过闸口的 smart_name / description 变更。
-          dao.syncPinyinPendingBatch(200)
-          dao.syncPinyinIndexDirty(300)
+          dao.syncPinyinPendingBatch(50)
+          dao.syncPinyinIndexDirty(50)
         } catch (err: unknown) {
           const msg = err instanceof Error ? err.message : String(err)
           logger.warn(
