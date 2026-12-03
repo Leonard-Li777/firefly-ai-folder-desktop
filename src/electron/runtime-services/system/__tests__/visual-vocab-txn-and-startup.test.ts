@@ -3,7 +3,7 @@ import os from 'node:os'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { BUILTIN_PLUGIN_CATALOG_META, readReadyMarkerSync } from '@firefly/shared'
+import { BUILTIN_PLUGIN_CATALOG_META, logger, readReadyMarkerSync } from '@firefly/shared'
 
 vi.mock('electron', () => ({
   app: {
@@ -372,5 +372,81 @@ describe('Ticket 08: 视觉词表 .txn.json 事务、崩溃恢复与非阻断启
     expect(gemmaMeta?.encoderId).toBe(4)
     expect(gemmaMeta?.bakeRevision).toBe(3)
     expect(gemmaMeta?.matrixSha256).toHaveLength(64)
+  })
+
+  it('启动核验遇到 warming 不误标 visualTaggerAvailable=false，待 SSE ok 到达后复核自动转正', async () => {
+    const svc = OmniService.getInstance()
+    ;(svc as any).visualTaggerAvailable = true
+    ;(svc as any).visualVocabWarmingPending = false
+    ;(svc as any).visualVocabRefreshInFlight = false
+    ;(svc as any).lastAppliedInstanceId = 'inst-warm'
+    ;(svc as any).lastAppliedRevision = 0
+
+    const warnSpy = vi.spyOn(logger, 'warn')
+    svc.handleStartupVisualVocabStatus({
+      visualVocabStatus: 'warming',
+      visualVocab: { activeStatus: 'warming', activeEncoderId: 4 }
+    })
+
+    expect(svc.isVisualTaggerAvailable()).toBe(true)
+    expect(svc.isVisualVocabWarmingPending()).toBe(true)
+    expect(warnSpy).not.toHaveBeenCalled()
+
+    const verifySpy = vi.spyOn(svc, 'verifyMountManifestStatus').mockResolvedValueOnce({
+      ok: true,
+      visualVocabStatus: 'ok',
+      visualVocab: { activeStatus: 'ok', activeEncoderId: 4 }
+    })
+
+    ;(svc as any).applyStatusEvent(
+      {
+        status: 'ok',
+        pid: 12345,
+        instanceId: 'inst-warm',
+        revision: 2,
+        port: 38200,
+        version: '0.1.9',
+        profile: 'gemma_unified',
+        mrlDimension: 768
+      },
+      'http://127.0.0.1:38200'
+    )
+
+    await vi.waitFor(() => {
+      expect(verifySpy).toHaveBeenCalledTimes(1)
+      expect(svc.isVisualVocabWarmingPending()).toBe(false)
+      expect(svc.isVisualTaggerAvailable()).toBe(true)
+    })
+
+    // R2 竞态回归：首次复核在途期间再次收到 SSE ok 时，visualVocabRefreshQueued 必须在在途请求返回 warming 后补跑复核
+    svc.resetVisualVocabWarmingState()
+    svc.handleStartupVisualVocabStatus({
+      visualVocabStatus: 'warming',
+      visualVocab: { activeStatus: 'warming', activeEncoderId: 4 }
+    })
+    let resolveFirst!: (val: any) => void
+    const firstPromise = new Promise(resolve => {
+      resolveFirst = resolve
+    })
+    verifySpy.mockReset()
+    verifySpy.mockReturnValueOnce(firstPromise as any).mockResolvedValueOnce({
+      ok: true,
+      visualVocabStatus: 'missing',
+      visualVocab: { activeStatus: 'missing', activeEncoderId: 4 }
+    })
+
+    const refreshPromise = svc.refreshVisualVocabAfterWarmup()
+    // 在途期间 SSE 推送终态，触发二次请求被 queued
+    void svc.refreshVisualVocabAfterWarmup()
+    resolveFirst({
+      ok: true,
+      visualVocabStatus: 'warming',
+      visualVocab: { activeStatus: 'warming', activeEncoderId: 4 }
+    })
+    await refreshPromise
+
+    expect(verifySpy).toHaveBeenCalledTimes(2)
+    expect(svc.isVisualVocabWarmingPending()).toBe(false)
+    expect(svc.isVisualTaggerAvailable()).toBe(false)
   })
 })

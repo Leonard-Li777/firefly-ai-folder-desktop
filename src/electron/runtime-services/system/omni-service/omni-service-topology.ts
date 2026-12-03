@@ -523,6 +523,9 @@ export async function omniLauncherStop(host: any): Promise<void> {
   host.unhealthySince = null
   host.lastFailureAt = null
   host.lastStatusEvent = null
+  host.visualVocabWarmingPending = false
+  host.visualVocabRefreshInFlight = false
+  host.visualVocabRefreshQueued = false
 
   const nextGen = ++host.currentGeneration
   host.emitLifecycleInactive(nextGen)

@@ -1139,9 +1139,50 @@ export class OmniService {
 
   private visualTaggerAvailable = true
   private startupVisualReconcileInFlight = false
+  private visualVocabWarmingPending = false
+  private visualVocabRefreshInFlight = false
+  private visualVocabRefreshQueued = false
 
   public isVisualTaggerAvailable(): boolean {
     return this.visualTaggerAvailable
+  }
+
+  public isVisualVocabWarmingPending(): boolean {
+    return this.visualVocabWarmingPending
+  }
+
+  public resetVisualVocabWarmingState(): void {
+    this.visualVocabWarmingPending = false
+    this.visualVocabRefreshInFlight = false
+    this.visualVocabRefreshQueued = false
+  }
+
+  /**
+   * 视觉词表异步预热完成后复核真实快照状态（单飞 + 脏队列防丢帧），将 visualTaggerAvailable 收敛到终态
+   */
+  public async refreshVisualVocabAfterWarmup(): Promise<void> {
+    if (!this.visualVocabWarmingPending) {
+      return
+    }
+    if (this.visualVocabRefreshInFlight) {
+      this.visualVocabRefreshQueued = true
+      return
+    }
+    this.visualVocabRefreshInFlight = true
+    try {
+      do {
+        this.visualVocabRefreshQueued = false
+        try {
+          const verifyRes = await this.verifyMountManifestStatus()
+          this.handleStartupVisualVocabStatus(verifyRes)
+        } catch (err) {
+          logger.debug(LogCategory.SYSTEM, '[OmniService] 视觉词表预热复核异常:', err)
+        }
+      } while (this.visualVocabRefreshQueued && this.visualVocabWarmingPending)
+    } finally {
+      this.visualVocabRefreshInFlight = false
+      this.visualVocabRefreshQueued = false
+    }
   }
 
   /**

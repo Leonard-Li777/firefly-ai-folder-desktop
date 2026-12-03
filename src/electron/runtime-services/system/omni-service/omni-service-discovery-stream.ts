@@ -631,6 +631,13 @@ export function omniDiscoveryApplyStatusEvent(
   if (running && evt.version) {
     host.cachedVersion = evt.version
   }
+  if (
+    running &&
+    host.visualVocabWarmingPending &&
+    typeof host.refreshVisualVocabAfterWarmup === 'function'
+  ) {
+    void host.refreshVisualVocabAfterWarmup()
+  }
   broadcastOmniStatus({
     running,
     version: running && evt.version && evt.version !== '0.1.0' ? evt.version : null

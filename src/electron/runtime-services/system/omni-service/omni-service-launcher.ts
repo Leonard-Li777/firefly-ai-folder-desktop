@@ -230,6 +230,9 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
   host.consecutiveFailures = 0
   host.lastAppliedRevision = 0
   host.lastAppliedInstanceId = null
+  host.visualVocabWarmingPending = false
+  host.visualVocabRefreshInFlight = false
+  host.visualVocabRefreshQueued = false
   host.managedLifecycleActive = true
   host.isStarting = true
 
@@ -401,7 +404,17 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
       host.pendingUpdateSignature = null
       host.pendingUpdateSince = 0
       host.startDevBinaryWatch()
-      host.syncConfigFromDesktop().catch(() => {})
+      host
+        .syncConfigFromDesktop()
+        .then(() => {
+          if (
+            host.visualVocabWarmingPending &&
+            typeof host.refreshVisualVocabAfterWarmup === 'function'
+          ) {
+            void host.refreshVisualVocabAfterWarmup()
+          }
+        })
+        .catch(() => {})
       // 复用已运行实例三步串行启动链（Ticket 06）：① .txn.json 恢复 ➔ ② reloadAssets ➔ ③ 非阻断状态核验
       try {
         const { modularResourceService } = await import('../modular-resource-service')
@@ -432,8 +445,9 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
         const nextGen = ++host.currentGeneration
         host.emitInstanceChanged(nextGen)
       }
-      if (verifiedData?.visualVocab) {
-        host.handleStartupVisualVocabStatus({ statusData: verifiedData })
+      const postReloadStatus = reuseVerify?.statusData ?? verifiedData
+      if (postReloadStatus?.visualVocab) {
+        host.handleStartupVisualVocabStatus({ statusData: postReloadStatus })
       }
       host.notifyReady()
       return true
@@ -1409,8 +1423,18 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
         host.pendingUpdateSignature = null
         host.pendingUpdateSince = 0
         host.startDevBinaryWatch()
-        // 探活就绪后，立即同步一次当前配置（ENABLE_IMAGE_OCR, OCR_MODEL_SIZE 等）
-        host.syncConfigFromDesktop().catch(() => {})
+        // 探活就绪后，立即同步一次当前配置（ENABLE_IMAGE_OCR, OCR_MODEL_SIZE 等），并在预热期间补一次终态核验
+        host
+          .syncConfigFromDesktop()
+          .then(() => {
+            if (
+              host.visualVocabWarmingPending &&
+              typeof host.refreshVisualVocabAfterWarmup === 'function'
+            ) {
+              void host.refreshVisualVocabAfterWarmup()
+            }
+          })
+          .catch(() => {})
         // 确保单循环 SSE 状态流已建立，实时推送状态至渲染进程
         host.ensureEventStream()
         host.emitInstanceChanged(launchGeneration)

@@ -290,7 +290,8 @@ export async function initDatabaseCore(language: LanguageCode, force = false): P
 
     if (force && databaseService.db) {
       logger.debug(LogCategory.MAIN, '强制重新初始化：释放 Omni 只读连接并关闭旧数据库连接...')
-      const currentDbPath = (databaseService.db as any)?.name || (databaseService.db as any)?.filename
+      const currentDbPath =
+        (databaseService.db as any)?.name || (databaseService.db as any)?.filename
       await omniClient.releaseTaxonomyDb(currentDbPath)
       await databaseService.close()
       virtualDirectoryService.reset()
@@ -1468,13 +1469,17 @@ export async function initializeFullServices(): Promise<void> {
                 }
               }
 
-              await seedBaselineInstaller({
-                currentVersion: app.getVersion(),
-                localAppDataDir: localAppData,
-                programDataDir: process.env.PROGRAMDATA || path.join(localAppData, '..'),
-                installDir: path.dirname(app.getPath('exe')),
-                region
-              })
+              if (app.isPackaged) {
+                await seedBaselineInstaller({
+                  currentVersion: app.getVersion(),
+                  localAppDataDir: localAppData,
+                  programDataDir: process.env.PROGRAMDATA || path.join(localAppData, '..'),
+                  installDir: path.dirname(app.getPath('exe')),
+                  region
+                })
+              } else {
+                logger.debug(LogCategory.MAIN, '[BaselineSeeder] 非打包开发环境，跳过差分基线播种')
+              }
             } catch (cleanupErr: any) {
               logger.warn(
                 LogCategory.MAIN,
