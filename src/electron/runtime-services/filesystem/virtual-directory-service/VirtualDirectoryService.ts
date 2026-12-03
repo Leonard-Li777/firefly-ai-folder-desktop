@@ -975,6 +975,10 @@ export class VirtualDirectoryService {
       embeddingProfile?: string
       embeddingDim?: number
       clusteringMode?: ClusteringMode
+      constraints?: {
+        mustLink: Array<[string, string]>
+        cannotLink: Array<[string, string]>
+      }
     }
   ): Promise<AIDirectoryStructure | null> {
     this.ensureInitialized()
