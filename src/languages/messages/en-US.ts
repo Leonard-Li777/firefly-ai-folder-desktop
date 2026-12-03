@@ -11392,6 +11392,8 @@ export default {
   '33651':
     'View Firefly smart folder version, engine status, open source acknowledgments and update information',
   '33652': 'Modify the organization policy description of the current virtual directory',
+  '33660':
+    'The current workflow does not currently contain audio and video files, and the following voice dictation settings will not take effect.',
   '34076': '[Title of Work]_[Volume Chapter]_[Plot Points]',
   '34590': '[Supplier or project]_[Document type]_[Batch or month]',
   '34912': '[Document name]_[Owner]_[Key date or number]',

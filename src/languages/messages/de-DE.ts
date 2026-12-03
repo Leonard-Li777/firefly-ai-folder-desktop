@@ -11603,6 +11603,8 @@ export default {
     'Sehen Sie sich die Firefly-Smart-Folder-Version, den Engine-Status, Open-Source-Bestätigungen und Update-Informationen an',
   '33652':
     'Ändern Sie die Organisationsrichtlinienbeschreibung des aktuellen virtuellen Verzeichnisses',
+  '33660':
+    'Der aktuelle Workflow enthält derzeit keine Audio- und Videodateien und die folgenden Sprachdiktiereinstellungen werden nicht wirksam.',
   '34076': '[Werktitel]_[Bandkapitel]_[Handlungspunkte]',
   '34590': '[Lieferant oder Projekt]_[Dokumenttyp]_[Charge oder Monat]',
   '34912': '[Dokumentname]_[Eigentümer]_[Stichtag oder Nummer]',
