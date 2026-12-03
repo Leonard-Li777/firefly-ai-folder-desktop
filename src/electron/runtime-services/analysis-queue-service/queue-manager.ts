@@ -38,6 +38,27 @@ export interface EnqueueResult {
 
 export interface QueueUpdateHint {
   wsId?: string | number | null
+  /** 显式指定帧类型：'full' 强制全量快照；'delta' 增量帧（未指定时默认有增量载荷走 delta，否则 full） */
+  frameType?: 'full' | 'delta'
+  /** 单项增量状态/进度变更（可清空字段显式传 null） */
+  itemDelta?: {
+    id: number
+    workspaceId?: number | string | null
+    status: 'pending' | 'analyzing' | 'completed' | 'failed'
+    progress: number
+    stage?: number
+    analysisStage?: number
+    analysisStats?: any
+    analysisStatus?: 'analysis_degraded' | null
+    degradedMetadata?: Record<string, unknown> | null
+    error?: string | null
+    fromCache?: boolean
+    updatedAt: number
+  }
+  /** 本次新增的队列项 */
+  addedItems?: AnalysisQueueItem[]
+  /** 本次移除的队列项 ID */
+  removedIds?: number[]
   terminalDelta?: {
     id: number
     path: string
