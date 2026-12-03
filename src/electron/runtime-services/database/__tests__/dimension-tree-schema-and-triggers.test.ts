@@ -1,6 +1,11 @@
 import Database from 'better-sqlite3'
 import { describe, expect, it } from 'vitest'
-import { GENESIS_V1_SCHEMA, migrations } from '../database'
+import {
+  GENESIS_DIMENSION_TREE_SNAPSHOT_DDL,
+  GENESIS_V1_SCHEMA,
+  ensureDimensionTreeSnapshotTable,
+  migrations
+} from '../database'
 
 function createGenesisDb(): Database.Database {
   const db = new Database(':memory:')
@@ -215,6 +220,62 @@ describe('Ticket 01: Genesis V1 维度树覆盖索引、快照表与内核 Trigg
       const elapsedMs = performance.now() - start
       expect(getTreeRev(db)).toBe(revBefore)
       expect(elapsedMs).toBeLessThan(3000)
+    } finally {
+      db.close()
+    }
+  })
+
+  it('既有 version=1 旧库同时缺失 tag_embeddings / pan_cluster_snapshots / user_cluster_overrides / dimension_tree_snapshots / 触发器时，ensureDimensionTreeSnapshotTable 原子自愈补全', () => {
+    const db = createGenesisDb()
+    try {
+      db.exec(`
+        DROP TRIGGER IF EXISTS trg_dim_rev_ws_delete;
+        DROP TRIGGER IF EXISTS trg_dim_rev_pcs_insert;
+        DROP TRIGGER IF EXISTS trg_dim_rev_uco_insert;
+        DROP TABLE IF EXISTS dimension_tree_snapshots;
+        DROP TABLE IF EXISTS pan_cluster_snapshots;
+        DROP TABLE IF EXISTS user_cluster_overrides;
+        DROP TABLE IF EXISTS tag_embeddings;
+      `)
+
+      expect(ensureDimensionTreeSnapshotTable(db)).toBe(true)
+      // 二次调用保持幂等，不重复执行 DDL
+      expect(ensureDimensionTreeSnapshotTable(db)).toBe(false)
+
+      const objCount = (
+        db
+          .prepare(
+            `SELECT COUNT(*) AS cnt FROM sqlite_master
+             WHERE (type = 'table' AND name IN ('tag_embeddings', 'pan_cluster_snapshots', 'user_cluster_overrides', 'dimension_tree_snapshots'))
+                OR (type = 'trigger' AND name IN ('trg_dim_rev_ws_delete', 'trg_dim_rev_pcs_insert', 'trg_dim_rev_uco_insert'))`
+          )
+          .get() as { cnt: number }
+      ).cnt
+      expect(objCount).toBe(7)
+
+      // 验证补建后触发器与工作区级联删除均完整生效
+      const wsId = Number(
+        db.prepare(`INSERT INTO workspaces (path, name) VALUES ('D:\\ws_heal', 'ws_heal')`).run()
+          .lastInsertRowid
+      )
+      const revBefore = getTreeRev(db)
+      db.prepare(
+        `INSERT INTO dimension_tree_snapshots
+         (scope_key, workspace_id, tree_rev, schema_sig, source_quality, payload_blob, updated_at)
+         VALUES ('ws:heal', ?, ?, 'v1', 'omni_full', ?, ?)`
+      ).run(String(wsId), revBefore, Buffer.from('{}'), Date.now())
+
+      db.prepare('DELETE FROM workspaces WHERE workspace_id = ?').run(wsId)
+      expect(getTreeRev(db)).toBeGreaterThan(revBefore)
+      const snapAfter = (
+        db
+          .prepare('SELECT COUNT(*) AS cnt FROM dimension_tree_snapshots WHERE workspace_id = ?')
+          .get(String(wsId)) as { cnt: number }
+      ).cnt
+      expect(snapAfter).toBe(0)
+      expect(GENESIS_DIMENSION_TREE_SNAPSHOT_DDL).toContain(
+        'CREATE TABLE IF NOT EXISTS dimension_tree_snapshots'
+      )
     } finally {
       db.close()
     }

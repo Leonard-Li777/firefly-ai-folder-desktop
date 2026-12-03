@@ -789,7 +789,10 @@ declare global {
 
       // 虚拟目录相关
       virtualDirectory: {
-        getDimensionGroups: (workspaceDirectoryPath?: string) => Promise<DimensionGroup[]>
+        getDimensionGroups: (
+          options?: import('@firefly/types').GetDimensionGroupsOptions | string,
+          language?: string
+        ) => Promise<import('@firefly/types').DimensionGroupsResponse>
         getFilteredFiles: (params: VirtualDirectoryFilterParams) => Promise<FileInfo[]>
         getFilteredFilesPaged: (
           params: VirtualDirectoryFilterPagedParams

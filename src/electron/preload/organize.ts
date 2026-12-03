@@ -1,6 +1,12 @@
 // 由 preload.ts 按领域分片（工单 01 preload IPC 桥拆分）。正文为原 electronAPI 区间逐字节等价搬运、零行为改动、零顶层 key 增删。
 
-import type { DirectoryItem, FileItem } from '@firefly/types'
+import type {
+  DimensionGroupsPatchEvent,
+  DimensionGroupsResponse,
+  DirectoryItem,
+  FileItem,
+  GetDimensionGroupsOptions
+} from '@firefly/types'
 import { ipcRenderer } from 'electron'
 import { logger } from './shared-context'
 
@@ -244,42 +250,21 @@ export const organizeApi = {
   // 已分析目录相关 (原虚拟目录)
   analyzedDirectory: {
     getDimensionGroups: (
-      options?:
-        | {
-            workspaceDirectoryPath?: string
-            workspaceId?: number | string
-            language?: string
-            excludeExtensionDimension?: boolean
-            removeEmptyTags?: boolean
-            virtualDirectoryId?: number
-            selectedTags?: any[]
-            unionMode?: 'union' | 'intersection'
-            includeAllPresetTags?: boolean
-            forceRefresh?: boolean
-            allowStaleSnapshot?: boolean
-            deferPanClustering?: boolean
-          }
-        | string,
+      options?: GetDimensionGroupsOptions | string,
       language?: string
-    ) => {
+    ): Promise<DimensionGroupsResponse> => {
       // 兼容旧的 string 参数
       const opts =
         typeof options === 'string' ? { workspaceDirectoryPath: options, language } : options || {}
       return ipcRenderer.invoke('analyzed-directory/get-dimension-groups', opts)
     },
     onDimensionGroupsPatched: (
-      callback: (event: {
-        scopeKey: string
-        treeRev: number
-        patchMode: 'full' | 'pan_groups_only'
-        groups: any[]
-        pathCountMap?: Record<string, number>
-        analyzedFilesCount?: number
-      }) => void
+      callback: (event: DimensionGroupsPatchEvent) => void
     ): (() => void) => {
-      const handler = (_: any, data: any) => callback(data)
+      const handler = (_: any, data: DimensionGroupsPatchEvent) => callback(data)
       ipcRenderer.on('analyzed-directory/dimension-groups-patched', handler)
-      return () => ipcRenderer.removeListener('analyzed-directory/dimension-groups-patched', handler)
+      return () =>
+        ipcRenderer.removeListener('analyzed-directory/dimension-groups-patched', handler)
     },
     applyPanClusterOverride: (params: {
       workspaceId: string | number
