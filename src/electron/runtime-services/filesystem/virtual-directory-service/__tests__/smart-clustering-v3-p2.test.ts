@@ -6,6 +6,7 @@ import path from 'node:path'
 import { DIMENSION_CODES, SENTINEL_NAMES } from '@firefly/shared'
 import { AISchemeGenerator } from '../AISchemeGenerator'
 import { omniClient } from '../../../../services/omni-client'
+import { ConfigOrchestrator } from '../../../../config/config-orchestrator'
 import {
   saveCentroidsForVirtualDirectory,
   routeFileToAutoVirtualDirectories,
@@ -441,5 +442,62 @@ describe('Smart Clustering V3 P2 (T9 / AC-9 质心固化与增量自动归档闭
       )
       .get() as { relative_path: string } | undefined
     expect(vdfRow?.relative_path).toBe('京都/暖色调/红叶街景.jpg')
+
+    // 2. 非中文 locale + 非 AOT OMW 地理实体通过 tag_aliases 按当前 locale 回查译名
+    db.exec(`
+      CREATE TABLE tag_aliases (
+        tag_code TEXT NOT NULL,
+        locale TEXT NOT NULL,
+        lemma TEXT NOT NULL,
+        is_canonical INTEGER DEFAULT 1
+      );
+      INSERT INTO virtual_directories (id, workspace_id, name) VALUES (41, 1, 'Location Auto Route EN');
+      INSERT INTO workspace_files (id, workspace_id, file_fingerprint, path, name)
+        VALUES (602, 1, 'fp_602', '/photos/shibuya.jpg', 'shibuya.jpg');
+      INSERT INTO files (file_fingerprint, smart_name)
+        VALUES ('fp_602', 'shibuya.jpg');
+      INSERT INTO tag_paths (path_id, code_path) VALUES
+        (3, '${DIMENSION_CODES.GEOGRAPHICAL_LOCATION}/omw.08922668.n');
+      INSERT INTO file_tag_relations (file_fingerprint, path_id, tag_code, confidence) VALUES
+        ('fp_602', 3, 'omw.08922668.n', 0.96);
+      INSERT INTO tag_aliases (tag_code, locale, lemma, is_canonical) VALUES
+        ('omw.08922668.n', 'en', 'Tokyo', 1),
+        ('omw.08922668.n', 'zh', '东京', 1);
+    `)
+    saveCentroidsForVirtualDirectory(db, {
+      workspaceId: 1,
+      virtualDirectoryId: 41,
+      embeddingProfile: 'gemma_unified',
+      embeddingDim: 4,
+      intentConfig: { axes: ['location'] },
+      autoRouteEnabled: true,
+      leafClusters: [{ relativePath: 'Tokyo', embeddings: [unitVec(0, 4)] }]
+    })
+
+    const spyLang = vi
+      .spyOn(ConfigOrchestrator.getInstance(), 'getValue')
+      .mockImplementation((key: string) => (key === 'DEFAULT_LANGUAGE' ? 'en-US' : undefined) as any)
+    try {
+      const enRes = routeFileToAutoVirtualDirectories(db, {
+        workspaceId: 1,
+        fileId: 602,
+        fileFingerprint: 'fp_602',
+        canonicalVectorState: 'ready',
+        fileEmbedding: unitVec(1, 4),
+        embeddingProfile: 'gemma_unified',
+        embeddingDim: 4
+      })
+      const v41 = enRes.find(o => o.virtualDirectoryId === 41)
+      expect(v41?.matchedBy).toBe('explicit_axis')
+      expect(v41?.routedPath).toBe('Tokyo')
+      const vdfEnRow = db
+        .prepare(
+          'SELECT relative_path FROM virtual_directory_files WHERE virtual_directory_id = 41 AND file_id = 602'
+        )
+        .get() as { relative_path: string } | undefined
+      expect(vdfEnRow?.relative_path).toBe('Tokyo/shibuya.jpg')
+    } finally {
+      spyLang.mockRestore()
+    }
   })
 })
