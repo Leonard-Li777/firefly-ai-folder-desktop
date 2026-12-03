@@ -12,6 +12,7 @@ interface FlyfishPreviewProps {
 export const FlyfishPreview: React.FC<FlyfishPreviewProps> = ({
   filePath,
   fileName,
+  extension,
   isPrivate
 }) => {
   const { theme } = useTheme()
@@ -19,6 +20,7 @@ export const FlyfishPreview: React.FC<FlyfishPreviewProps> = ({
     <Viewer
       filePath={filePath}
       fileName={fileName}
+      extension={extension}
       theme={theme === 'auto' ? 'system' : theme}
       isPrivate={isPrivate}
     />

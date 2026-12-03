@@ -6,7 +6,7 @@ import { LogCategory, logger } from '@firefly/shared'
 import { toast } from '../../../common/Toast'
 import { Checkbox } from '../../../ui/checkbox'
 import { getQualityScoreStars } from '@firefly/types'
-import { getPreviewRouteType, getExtFromSmartName } from '../../../../lib/preview-utils'
+import { getPreviewRouteType, resolvePreviewExtension } from '../../../../lib/preview-utils'
 import { usePreviewOverlayStore } from '../../../../stores/preview-overlay-store'
 import { useDragSelectStore } from '../../../../stores/drag-select-store'
 import { PageId } from '../../../../constants/page-ids'
@@ -211,11 +211,11 @@ export const GridCellInner = React.memo((props: GridCellInnerProps) => {
           const splitState = usePreviewOverlayStore.getState()
           const pageMode = pageId ? (splitState.pageStates[pageId]?.mode ?? 'split') : undefined
           if (pageMode !== 'closed' && fileItem) {
-            const ext =
-              fileItem.extension ||
-              getExtFromSmartName(fileItem.smartName || item.name) ||
-              item.path.split('.').pop() ||
-              ''
+            const ext = resolvePreviewExtension({
+              filePath: item.path,
+              extension: fileItem.extension,
+              fileName: fileItem.smartName || item.name
+            })
             const routeType = getPreviewRouteType(ext)
             logger.debug(LogCategory.RENDERER, `[GridCell] 网格单元格被点击`, {
               path: item.path,
@@ -257,11 +257,11 @@ export const GridCellInner = React.memo((props: GridCellInnerProps) => {
           onFileDoubleClick(fileItem)
         } else if (fileItem) {
           // 使用统一的预览路由判断，与 RowRenderer 保持一致
-          const ext =
-            fileItem.extension ||
-            getExtFromSmartName(fileItem.smartName || fileItem.name || '') ||
-            fileItem.path.split('.').pop() ||
-            ''
+          const ext = resolvePreviewExtension({
+            filePath: fileItem.path,
+            extension: fileItem.extension,
+            fileName: fileItem.smartName || fileItem.name || ''
+          })
           const routeType = getPreviewRouteType(ext)
           const targetCurrentTime =
             (fileItem as any)?.currentTime ?? (fileItem as any)?.matchedChunk?.startSec

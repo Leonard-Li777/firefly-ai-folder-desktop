@@ -121,9 +121,35 @@ function resolveViewerLocale(language: string | undefined): string {
   return 'en-US'
 }
 
+/**
+ * 解析 Flyfish 渲染器所需的规范化扩展名（小写、无前导点）。
+ * 优先级：显式 extension > fileName 含点后缀 > filePath 含点后缀。
+ * 严禁对无扩展名字符串（如已剥离后缀的 smartName）直接 split('.').pop()，
+ * 否则会把整段文件名当作扩展名传给 @file-viewer/react。
+ */
+export function resolveFlyfishExtension(
+  fileName: string,
+  filePath?: string,
+  extension?: string
+): string {
+  const normalizedExplicit = (extension || '').trim().toLowerCase().replace(/^\./, '')
+  if (normalizedExplicit) return normalizedExplicit
+
+  const extractFromBaseName = (raw?: string): string => {
+    if (!raw) return ''
+    const base = raw.split(/[\\/]/).pop() || ''
+    const dot = base.lastIndexOf('.')
+    return dot > 0 && dot < base.length - 1 ? base.slice(dot + 1).toLowerCase() : ''
+  }
+
+  return extractFromBaseName(fileName) || extractFromBaseName(filePath)
+}
+
 export interface FlyfishPreviewProps {
   filePath: string
   fileName: string
+  /** 可选扩展名（无后缀 smartName 场景下由外层透传，避免从无点文件名误解析） */
+  extension?: string
   theme?: 'light' | 'dark' | 'system'
   /** 是否为私有工作区 */
   isPrivate?: boolean
@@ -132,6 +158,7 @@ export interface FlyfishPreviewProps {
 export const FlyfishPreview: React.FC<FlyfishPreviewProps> = ({
   filePath,
   fileName,
+  extension,
   theme = 'system',
   isPrivate
 }) => {
@@ -156,7 +183,7 @@ export const FlyfishPreview: React.FC<FlyfishPreviewProps> = ({
     setFileBuffer(null)
     timeRef.current = performance.now()
 
-    const ext = fileName.toLowerCase().split('.').pop() || ''
+    const ext = resolveFlyfishExtension(fileName, filePath, extension)
     const isArchive = ['zip', 'cbz', 'rar', 'cbr', '7z', 'tar', 'gz'].includes(ext)
 
     // 若该格式有缓存的专用渲染器，直接复用；否则先不重置或置空以待异步加载完成后统一提交
@@ -259,7 +286,7 @@ export const FlyfishPreview: React.FC<FlyfishPreviewProps> = ({
     return () => {
       isMounted = false
     }
-  }, [filePath, fileName])
+  }, [filePath, fileName, extension])
 
   // 2. 事件处理
   const handleEvent = useCallback((event: { type: string; payload?: unknown }) => {
@@ -348,7 +375,7 @@ export const FlyfishPreview: React.FC<FlyfishPreviewProps> = ({
     )
   }
 
-  const currentExt = fileName.toLowerCase().split('.').pop() || ''
+  const currentExt = resolveFlyfishExtension(fileName, filePath, extension)
   const isSpecialistFormat = Boolean(SPECIALIST_RENDERER_LOADERS[currentExt])
   const isSpecialistReady = !isSpecialistFormat || specialistRenderers.length > 0
 
@@ -370,7 +397,7 @@ export const FlyfishPreview: React.FC<FlyfishPreviewProps> = ({
             buffer={fileBuffer}
             name={fileName}
             filename={fileName}
-            type={fileName.toLowerCase().split('.').pop() || undefined}
+            type={currentExt || undefined}
             options={viewerOptions}
             onEvent={handleEvent}
             className="w-full h-full"
@@ -383,7 +410,7 @@ export const FlyfishPreview: React.FC<FlyfishPreviewProps> = ({
             url={fileUrl}
             name={fileName}
             filename={fileName}
-            type={fileName.toLowerCase().split('.').pop() || undefined}
+            type={currentExt || undefined}
             options={viewerOptions}
             onEvent={handleEvent}
             className="w-full h-full"
