@@ -358,7 +358,7 @@ export async function omniAiSearchHybrid(
 export async function omniAiClusterDocuments(
   host: any,
   options: {
-    documents: OmniClusterDocument[]
+    documents?: OmniClusterDocument[]
     prompt?: string
     promptEmbedding?: number[]
     /** 当前嵌入档位：classic_light (bekko 384d) | gemma_unified (MRL 256/512/768d) */
@@ -373,6 +373,9 @@ export async function omniAiClusterDocuments(
     similarityFloor?: number
     similarityStep?: number
     clusteringMode?: ClusteringMode
+    cacheKey?: string
+    includeAttributeKeywords?: boolean
+    bannedNamingLemmas?: string[]
   },
   timeoutMs: number = 30000,
   skipEnsureRunning: boolean = false
