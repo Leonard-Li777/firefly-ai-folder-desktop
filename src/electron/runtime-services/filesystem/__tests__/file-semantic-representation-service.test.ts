@@ -7,11 +7,12 @@
  */
 import Database from 'better-sqlite3'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import '../../../../../pro/tests/mocks/electron-mock'
 import {
   CanonicalDao,
   isHashLikeCodeSegment,
   readableCodeSegment
-} from '../database/dao/canonical-dao'
+} from '../../database/dao/canonical-dao'
 import { FileSemanticRepresentationService } from '../file-semantic-representation-service'
 
 describe('readableCodeSegment & isHashLikeCodeSegment 防哈希/数字ID泄漏', () => {
@@ -50,7 +51,8 @@ describe('FileSemanticRepresentationService & CanonicalDao 防哈希泄漏进聚
         file_fingerprint TEXT,
         path TEXT,
         name TEXT,
-        is_analyzed INTEGER DEFAULT 1
+        is_analyzed INTEGER DEFAULT 1,
+        last_analyzed_at TEXT
       );
       CREATE TABLE files (
         file_fingerprint TEXT PRIMARY KEY,
@@ -149,7 +151,7 @@ describe('FileSemanticRepresentationService & CanonicalDao 防哈希泄漏进聚
     expect(keywords).not.toContain('内容标签')
   })
 
-  it('CanonicalDao.getCanonicalSourceData 组装 namePath 时使用 file_tags_private 展示名，不泄漏哈希段', () => {
+  it('CanonicalDao.loadCanonicalSourceData 组装 namePath 时使用 file_tags_private 展示名，不泄漏哈希段', () => {
     db.exec(`
       INSERT INTO workspace_files (id, file_fingerprint, path, name, is_analyzed)
       VALUES (1, 'fp_1', 'C:\\test\\photo.jpg', 'photo.jpg', 1);
@@ -164,7 +166,7 @@ describe('FileSemanticRepresentationService & CanonicalDao 防哈希泄漏进聚
     `)
 
     const dao = new CanonicalDao(db)
-    const source = dao.getCanonicalSourceData('fp_1')
+    const source = dao.loadCanonicalSourceData('fp_1')
     expect(source.exists).toBe(true)
     expect(source.tags).toHaveLength(1)
     expect(source.tags[0].namePath).toBe('/内容标签/服饰')
