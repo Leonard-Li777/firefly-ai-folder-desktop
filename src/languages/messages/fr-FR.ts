@@ -545,11 +545,6 @@ export default {
   '4035': 'Image GIF',
   '4036': 'Audio MP3',
   '4037': 'Vidéo MP4',
-  '4040': 'Double-cliquer pour ouvrir',
-  '4041': 'Désélectionner',
-  '4042': 'Sélectionner cet élément',
-  '4043': 'En attente',
-  '4044': "En cours d'analyse",
   '4052': 'Désélectionner tout',
   '4111': 'Tous les fichiers analysés',
   '4132': "L'IA analyse et organise le plan...",
@@ -1337,8 +1332,6 @@ export default {
     "Après l'avoir activé, les modèles locaux et cloud sont autorisés à passer en mode réflexion, ce qui peut améliorer la qualité de l'analyse de l'IA, mais augmentera considérablement le temps de réponse.",
   '7874': "File d'attente d'analyse",
   '7900': 'Le modèle est en cours de commutation, veuillez patienter',
-  '7901': 'Le fichier original a été perdu ou déplacé sur le disque',
-  '7902': 'Perdu',
   '7907': "Personnalisation avancée des mots d'invite de l'IA",
   '7908':
     "Personnalisez les mots d'invite pour affiner le modèle afin de nommer la catégorie et d'évaluer la qualité, et recommandez au modèle cloud de mieux suivre",
@@ -1580,10 +1573,13 @@ export default {
   '8522': 'Série de documents',
   '8523': "Projets d'ingénierie",
   '8524': 'Confiance',
+  '8525': 'Le fichier original a été perdu ou déplacé sur le disque',
   '8526': "Échec de l'ouverture du fichier : {message}",
+  '8527': 'Perdu',
   '8528': "Raison d'échec inconnue",
   '8529': 'Analysé',
   '8530': "En attente d'analyse",
+  '8531': "En cours d'analyse",
   '8542': "Déjà ajouté à la file d'attente d'analyse",
   '8550': 'Nouvelle organisation',
   '8552': 'Poursuivre',
@@ -11620,6 +11616,16 @@ export default {
   '33582':
     'Le nombre de répertoires a atteint la limite supérieure ou les fichiers correspondants ont été classés',
   '33583': 'Le répertoire "{name}" a été créé et classé en {count} fichiers',
+  '33647':
+    'Afficher les détails des causes des exceptions du service AI et des suggestions de dépannage',
+  '33648': 'Plus de balises ({{count}})',
+  '33649':
+    "Afficher les méthodes d'acquisition Firefly, les flux de revenus et de dépenses et les règles de déverrouillage des quotas de catalogue",
+  '33650':
+    "Confirmez le nombre de lucioles nécessaires à l'opération en cours et vérifiez le solde du compte",
+  '33651':
+    "Afficher la version du Firefly AI Folder, l'état du moteur, les remerciements open source et les informations de mise à jour",
+  '33652': "Modifier la description de la stratégie d'organisation du répertoire virtuel actuel",
   '34076': "[Titre de l'ouvrage]_[Chapitre du volume]_[Points de l'intrigue]",
   '34590': '[Fournisseur ou projet]_[Type de document]_[Lot ou mois]',
   '34912': '[Nom du document]_[Propriétaire]_[Date ou numéro clé]',

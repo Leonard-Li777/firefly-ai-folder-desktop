@@ -9,7 +9,7 @@
     "de-DE": "Es ist derzeit die neueste Version",
     "fr-FR": "C'est actuellement la dernière version",
     "ko-KR": "그것은 현재 최신 버전입니다",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(3414-3426)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(3445-3457)"],
     "$id": 21093,
     "$reviewed": {
       "ar-EG": "f16a617b",
@@ -33,7 +33,7 @@
     "de-DE": "Neue Version v{version} entdeckt",
     "fr-FR": "Nouvelle version détectée v{version}",
     "ko-KR": "새 버전 감지 v{version}",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(3603-3623)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(3634-3654)"],
     "$id": 21094,
     "$reviewed": {
       "ar-EG": "aeebdf04",
@@ -58,8 +58,8 @@
     "fr-FR": "La vérification des mises à jour a échoué, veuillez réessayer plus tard",
     "ko-KR": "업데이트 확인 실패,나중에 다시 시도하십시오",
     "$files": [
-      "src/renderer/components/settings/about-dialog.tsx(3737-3753)",
-      "src/renderer/components/settings/about-dialog.tsx(3802-3818)"
+      "src/renderer/components/settings/about-dialog.tsx(3768-3784)",
+      "src/renderer/components/settings/about-dialog.tsx(3833-3849)"
     ],
     "$id": 21095,
     "$reviewed": {
@@ -84,7 +84,7 @@
     "de-DE": "Über Firefly AI Folder",
     "fr-FR": "À propos du Firefly AI Folder",
     "ko-KR": "Firefly AI Folder 정보",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(4065-4078)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(4096-4109)"],
     "$id": 10542,
     "$reviewed": {
       "ar-EG": "adfcc4a2",
@@ -98,6 +98,19 @@
       "ru-RU": "42ae61f6"
     }
   },
+  "查看萤核智能文件夹版本、引擎状态、开源致谢与更新信息": {
+    "en-US": "View Firefly smart folder version, engine status, open source acknowledgments and update information",
+    "es-ES": "Vea la versión de la carpeta inteligente de Firefly, el estado del motor, los reconocimientos de código abierto y la información de actualización",
+    "ar-EG": "عرض إصدار Firefly AI Folder وحالة المحرك وإقرارات المصدر المفتوح ومعلومات التحديث",
+    "pt-PT": "Visualize a versão da Firefly AI Folder, status do mecanismo, confirmações de código aberto e informações de atualização",
+    "ru-RU": "Просмотр версии смарт-папки Firefly, состояния ядра, подтверждений открытого исходного кода и информации об обновлениях.",
+    "ja-JP": "Firefly AI Folderのバージョン、エンジンのステータス、オープンソースの承認および更新情報を表示します。",
+    "de-DE": "Sehen Sie sich die Firefly-Smart-Folder-Version, den Engine-Status, Open-Source-Bestätigungen und Update-Informationen an",
+    "fr-FR": "Afficher la version du Firefly AI Folder, l'état du moteur, les remerciements open source et les informations de mise à jour",
+    "ko-KR": "Firefly AI Folder 버전, 엔진 상태, 오픈 소스 승인 및 업데이트 정보 보기",
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(4189-4219)"],
+    "$id": 33651
+  },
   "萤核智能文件夹": {
     "en-US": "Firefly AI Folder",
     "es-ES": "Firefly AI Folder",
@@ -108,7 +121,7 @@
     "de-DE": "Firefly AI Folder",
     "fr-FR": "Firefly AI Folder",
     "ko-KR": "Firefly AI Folder",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(4272-4283)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(4430-4441)"],
     "$id": 10543,
     "$reviewed": {
       "ar-EG": "b33198ce",
@@ -132,7 +145,7 @@
     "de-DE": "Version {version}",
     "fr-FR": "Version {version}",
     "ko-KR": "버전 {version}",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(4361-4377)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(4519-4535)"],
     "$id": 10544,
     "$reviewed": {
       "ar-EG": "691dc353",
@@ -156,7 +169,7 @@
     "de-DE": "Engine",
     "fr-FR": "Moteur",
     "ko-KR": "엔진",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(4532-4538)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(4690-4696)"],
     "$id": 11240,
     "$reviewed": {
       "ar-EG": "917c0205",
@@ -180,7 +193,7 @@
     "de-DE": "Lokales AI-first intelligentes virtuelles Dateiverwaltungssystem",
     "fr-FR": "Premier système de gestion de fichiers virtuels intelligent local basé sur l'IA",
     "ko-KR": "로컬 AI 우선 지능형 가상 파일 관리 시스템",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(4651-4674)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(4809-4832)"],
     "$id": 10545,
     "$reviewed": {
       "ar-EG": "0cdd3628",
@@ -204,7 +217,7 @@
     "de-DE": "Nach Updates suchen...",
     "fr-FR": "Vérification des mises à jour...",
     "ko-KR": "업데이트 확인...",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(5292-5305)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(5450-5463)"],
     "$id": 21096,
     "$reviewed": {
       "ar-EG": "68b4f358",
@@ -228,7 +241,7 @@
     "de-DE": "Nach Aktualisierungen suchen",
     "fr-FR": "Vérifier les mises à jour",
     "ko-KR": "업데이트 확인",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(5309-5317)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(5467-5475)"],
     "$id": 21097,
     "$reviewed": {
       "ar-EG": "4112374c",
@@ -252,7 +265,7 @@
     "de-DE": "GitHub",
     "fr-FR": "GitHub",
     "ko-KR": "깃허브",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(5973-5983)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(6131-6141)"],
     "$id": 10546,
     "$reviewed": {
       "ar-EG": "e072ef38",
@@ -270,7 +283,7 @@
     "de-DE": "Offizielle Website",
     "fr-FR": "Site officiel",
     "ko-KR": "공식 홈페이지",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(6249-6255)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(6407-6413)"],
     "$id": 10547,
     "$reviewed": {
       "ar-EG": "a7f55091",
@@ -294,7 +307,7 @@
     "de-DE": "Firefly Nucleus ist eine persönliche Arbeit, die seaeye zwei Jahre lang in Vollzeit entwickelt hat. Es entwickelt sich immer noch. Willkommen zu kommunizieren.",
     "fr-FR": "Firefly Nucleus est un travail personnel développé par seaeye à temps plein pendant deux ans. Il est encore en évolution. Bienvenue pour communiquer.",
     "ko-KR": "Firefly는 seaeye가 2년간 전업으로 개발한 개인 프로젝트이며 계속 진화하고 있습니다. 편하게 소통해 주세요.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(6432-6476)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(6590-6634)"],
     "$id": 38339,
     "$reviewed": {
       "ar-EG": "ba987b1b",
@@ -318,7 +331,7 @@
     "de-DE": "Copyright © 2026 Firefly Intelligent Document. Alle Rechte vorbehalten.",
     "fr-FR": "Copyright © 2026 Document intelligent Firefly. Tous droits réservés.",
     "ko-KR": "저작권 © 2026 Firefly 지능형 문서. 모든 권리 보유.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(6499-6548)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(6657-6706)"],
     "$id": 23010,
     "$reviewed": {
       "ar-EG": "0c5684b5",
@@ -342,7 +355,7 @@
     "de-DE": "Die Kerngeschäftslogik der Desktop-Version dieser Software wird als Open Source auf Basis der CC BY-NC-SA 4.0-Lizenz veröffentlicht.",
     "fr-FR": "La logique métier de base de la version de bureau de ce logiciel est publiée en open source basée sur la licence CC BY-NC-SA 4.0.",
     "ko-KR": "이 소프트웨어 데스크톱 버전의 핵심 비즈니스 로직은 CC BY-NC-SA 4.0 라이선스를 기반으로 하는 오픈 소스로 출시됩니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(6571-6614)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(6729-6772)"],
     "$id": 10550,
     "$reviewed": {
       "ar-EG": "255cffda",
@@ -366,7 +379,7 @@
     "de-DE": "Schutz der Privatsphäre der Benutzer",
     "fr-FR": "Protection de la vie privée des utilisateurs",
     "ko-KR": "사용자 개인정보 보호",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(6775-6785)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(6933-6943)"],
     "$id": 10551,
     "$reviewed": {
       "ar-EG": "1fd04b48",
@@ -390,7 +403,7 @@
     "de-DE": "Die gesamte KI-Analyse wird lokal durchgeführt und es werden keine Analyseinformationen in das private Verzeichnis hochgeladen.",
     "fr-FR": "Toutes les analyses d'IA sont effectuées localement et aucune information d'analyse n'est téléchargée dans le répertoire privé.",
     "ko-KR": "모든 AI 분석은 로컬에서 수행되며 분석 정보는 개인 디렉터리에 업로드되지 않습니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(6903-6934)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(7061-7092)"],
     "$id": 10552,
     "$reviewed": {
       "ar-EG": "d48ab438",
@@ -414,7 +427,7 @@
     "de-DE": "Die Anwendung sammelt nur die notwendigen desensibilisierten Fehlerprotokolle, um Fehler zu beheben und die Benutzererfahrung zu verbessern.",
     "fr-FR": "L'application collecte uniquement les journaux d'erreurs désensibilisés nécessaires pour corriger les bugs et améliorer l'expérience utilisateur.",
     "ko-KR": "애플리케이션은 버그를 수정하고 사용자 경험을 개선하기 위해 필요한 민감도 감소 오류 로그만 수집합니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(6961-6992)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(7119-7150)"],
     "$id": 7810,
     "$reviewed": {
       "ar-EG": "039b6583",
@@ -438,7 +451,7 @@
     "de-DE": "Die Enterprise-Version unterstützt den vollständigen Offline-Betrieb und gewährleistet ein Höchstmaß an Datenschutz.",
     "fr-FR": "La version entreprise prend en charge un fonctionnement hors ligne complet et garantit le plus haut niveau de protection de la vie privée.",
     "ko-KR": "엔터프라이즈 버전은 완전한 오프라인 작업을 지원하고 최고 수준의 개인 정보 보호를 보장합니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(7019-7046)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(7177-7204)"],
     "$id": 10554,
     "$reviewed": {
       "ar-EG": "487db64a",
@@ -462,7 +475,7 @@
     "de-DE": "Es werden keine Daten an Dritte weitergegeben",
     "fr-FR": "Aucune donnée ne sera partagée avec des tiers",
     "ko-KR": "어떠한 데이터도 제3자와 공유되지 않습니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(7073-7090)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(7231-7248)"],
     "$id": 10555,
     "$reviewed": {
       "ar-EG": "e7bd5a32",
@@ -486,7 +499,7 @@
     "de-DE": "Die Kerngeschäftslogik ist Open Source und überprüfbar",
     "fr-FR": "La logique métier de base est open source et peut être révisée",
     "ko-KR": "핵심 비즈니스 로직은 오픈 소스이며 검토 가능",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(7117-7132)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(7275-7290)"],
     "$id": 10556,
     "$reviewed": {
       "ar-EG": "ecbfb76b",
@@ -510,7 +523,7 @@
     "de-DE": "Hinweise zu Open Source",
     "fr-FR": "Avis sur les sources ouvertes",
     "ko-KR": "오픈 소스 공지",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(7345-7378)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(7503-7536)"],
     "$id": 10557,
     "$reviewed": {
       "ar-EG": "ee78e56c",
@@ -534,7 +547,7 @@
     "de-DE": "Diese Software integriert viele hervorragende Open-Source-Projekte, und ich möchte ihren Entwicklern und Communities danken (auszugsweise Kernabhängigkeiten):",
     "fr-FR": "Ce logiciel intègre de nombreux excellents projets open source, et je tiens à remercier ses développeurs et ses communautés (extraits des dépendances principales) :",
     "ko-KR": "이 소프트웨어는 많은 우수한 오픈 소스 프로젝트를 통합하며 개발자와 커뮤니티에 감사의 말씀을 전하고 싶습니다(핵심 종속성 발췌).",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(7477-7518)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(7635-7676)"],
     "$id": 32285,
     "$reviewed": {
       "ar-EG": "b44f8e74",
@@ -558,7 +571,7 @@
     "de-DE": "Das Obige sind nur einige der Kernabhängigkeiten. Die vollständige Liste unterliegt package.json und der Lizenz jedes Open-Source-Projekts.",
     "fr-FR": "Ce qui précède ne représente que quelques-unes des dépendances principales. La liste complète est soumise à package.json et à la licence de chaque projet open source.",
     "ko-KR": "위의 내용은 핵심 종속성 중 일부일 뿐입니다. 전체 목록에는 package.json 및 각 오픈 소스 프로젝트의 라이선스가 적용됩니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(8223-8268)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(8381-8426)"],
     "$id": 32286,
     "$reviewed": {
       "ar-EG": "1bd21463",
@@ -583,7 +596,7 @@
     "fr-FR": "Fermer",
     "ko-KR": "닫기",
     "$files": [
-      "src/renderer/components/settings/about-dialog.tsx(8430-8436)",
+      "src/renderer/components/settings/about-dialog.tsx(8588-8594)",
       "src/renderer/components/settings/workspace/BasicAIEngineTab.parts.tsx(3314-3320)",
       "src/renderer/components/settings/workspace/ContentExtractionTab.tsx(2827-2833)",
       "src/renderer/components/settings/workspace/ContentExtractionTab.tsx(3371-3377)",

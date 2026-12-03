@@ -545,11 +545,6 @@ export default {
   '4035': 'Imagen GIF',
   '4036': 'Audio MP3',
   '4037': 'Video MP4',
-  '4040': 'Doble clic para abrir',
-  '4041': 'Cancelar selección',
-  '4042': 'Seleccionar este elemento',
-  '4043': 'Esperando',
-  '4044': 'Analizando',
   '4052': 'Cancelar selección completa',
   '4111': 'Todos los archivos analizados',
   '4132': 'AI está analizando y organizando el plan...',
@@ -1337,8 +1332,6 @@ export default {
     'Después de encenderlo, los modelos locales y en la nube pueden comenzar a pensar, lo que puede mejorar la calidad del análisis de IA, pero aumentará considerablemente el tiempo de respuesta.',
   '7874': 'Cola de análisis',
   '7900': 'El modelo está cambiando, por favor espere',
-  '7901': 'El archivo original se ha perdido o se ha movido en el disco',
-  '7902': 'Se ha perdido',
   '7907': 'Personalización avanzada de palabras de aviso de IA',
   '7908':
     'Personalice las palabras clave para ajustar el modelo para nombrar la categoría y calificar la calidad, y recomendar el modelo en la nube para seguir mejor',
@@ -1576,10 +1569,13 @@ export default {
   '8522': 'Serie de documentos',
   '8523': 'Proyectos de ingenieria',
   '8524': 'Confianza',
+  '8525': 'El archivo original se ha perdido o se ha movido en el disco',
   '8526': 'No se pudo abrir el archivo: {message}',
+  '8527': 'Se ha perdido',
   '8528': 'Causa de fallo desconocida',
   '8529': 'Analizado',
   '8530': 'En cola de análisis',
+  '8531': 'Analizando',
   '8542': 'Ya agregado a la cola de análisis',
   '8550': 'Nueva organización',
   '8552': 'Adelante',
@@ -11582,6 +11578,17 @@ export default {
   '33582':
     'El número de directorios ha alcanzado el límite superior o los archivos correspondientes han sido clasificados',
   '33583': 'El directorio "{name}" ha sido creado y clasificado en {count} archivos',
+  '33647':
+    'Ver detalles de las causas de las excepciones del servicio de IA y sugerencias para la solución de problemas',
+  '33648': 'Más etiquetas ({{count}})',
+  '33649':
+    'Ver los métodos de adquisición de Firefly, el flujo de ingresos y gastos y las reglas de desbloqueo de cuotas del catálogo',
+  '33650':
+    'Confirme la cantidad de luciérnagas requeridas para la operación actual y verifique el saldo de la cuenta',
+  '33651':
+    'Vea la versión de la carpeta inteligente de Firefly, el estado del motor, los reconocimientos de código abierto y la información de actualización',
+  '33652':
+    'Modificar la descripción de la política de la organización del directorio virtual actual',
   '34076': '[Título de la obra]_[Capítulo del volumen]_[Puntos de la trama]',
   '34590': '[Proveedor o proyecto]_[Tipo de documento]_[Lote o mes]',
   '34912': '[Nombre del documento]_[Propietario]_[Fecha o número clave]',
