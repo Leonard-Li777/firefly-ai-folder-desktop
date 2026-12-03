@@ -1,5 +1,6 @@
 import Database from 'better-sqlite3'
 import path from 'node:path'
+import { t } from '@app/languages'
 import {
   LogCategory,
   logger,
@@ -785,7 +786,10 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
             options.onProgress(
               processedFiles,
               totalFiles,
-              `正在分析文件内容 (${processedFiles}/${totalFiles})...`
+              t('正在分析文件内容 ({processed}/{total})...', {
+                processed: processedFiles,
+                total: totalFiles
+              })
             )
           } catch {
             // 安全忽略进度回调异常

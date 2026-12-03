@@ -327,7 +327,11 @@ export class OrganizeVectorMatchOrchestrator {
           )
           .get()
       )
-    } catch {
+    } catch (err: any) {
+      logger.warn(
+        LogCategory.FILE_ORGANIZATION,
+        `[OrganizeVectorMatchOrchestrator] 探测 virtual_directory_files 表失败，跳过质心融合: ${err?.message ?? err}`
+      )
       return 0
     }
     if (!hasVdfTable) return 0
@@ -450,9 +454,12 @@ export class OrganizeVectorMatchOrchestrator {
       const centroid = l2Normalize(sum)
       if (!centroid) continue
 
+      const baseNorm = l2Normalize(baseVec)
+      if (!baseNorm) continue
+
       const fusedRaw = new Array<number>(activeDim)
       for (let d = 0; d < activeDim; d++) {
-        fusedRaw[d] = 0.6 * baseVec[d] + 0.4 * centroid[d]
+        fusedRaw[d] = 0.6 * baseNorm[d] + 0.4 * centroid[d]
       }
       const fused = l2Normalize(fusedRaw)
       if (fused) {
