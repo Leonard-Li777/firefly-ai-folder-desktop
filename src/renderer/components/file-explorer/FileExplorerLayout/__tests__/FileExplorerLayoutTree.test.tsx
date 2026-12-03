@@ -265,4 +265,26 @@ describe('FileExplorerLayout (恒定两级树拓扑架构与资源静默)', () =
     expect(screen.queryByTestId('file-preview-slot')).toBeNull()
     expect(screen.queryByTestId('file-details-slot')).toBeNull()
   })
+
+  it('AC-9: 小屏视口下严禁强制隐藏文件属性面板或预览面板，完全尊重用户所选布局', () => {
+    render(
+      <MemoryRouter>
+        <FileExplorerLayout files={mockFiles} pageId={PAGE_IDS.REAL_DIRECTORY} />
+      </MemoryRouter>
+    )
+
+    // 模拟小屏容器尺寸（如 640x480）触发 ResizeObserver
+    act(() => {
+      resizeCallback?.([
+        {
+          contentRect: { width: 640, height: 480 }
+        }
+      ])
+    })
+
+    // 所选 all-row 布局包含的列表、预览、文件属性面板均保持可见，由用户自行决定关闭哪个
+    expect(screen.getByTestId('file-list-main')).toBeDefined()
+    expect(screen.getByTestId('file-preview-slot')).toBeDefined()
+    expect(screen.getByTestId('file-details-slot')).toBeDefined()
+  })
 })
