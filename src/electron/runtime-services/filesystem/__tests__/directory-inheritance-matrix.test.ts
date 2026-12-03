@@ -190,7 +190,7 @@ describe('DirectoryContextService: 多层级目录继承 / 阻断 / 广播 / 批
         id, user_id, author, name, version, persona, category, summary, source, status,
         workspace_config, naming_pattern, naming_template, created_at, modified_at
       ) VALUES (
-        'wf.test', NULL, '官方', '测试流', '1.0.0', 'p', 'c', 's', 'official', 'published',
+        'wf.test', NULL, '官方', '测试流', '1.0.0', 'p', 'creative', 's', 'official', 'published',
         '{}', '[拍摄场景]_[主题主体]', '{MOD:YYYY-MM-DD}_{SMART_NAME}', '2026-12-01', '2026-12-01'
       )`
     ).run()
