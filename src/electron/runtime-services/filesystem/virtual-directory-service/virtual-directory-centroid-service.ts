@@ -7,6 +7,11 @@
  */
 import type Database from 'better-sqlite3'
 import { LogCategory, logger, SENTINEL_NAMES } from '@firefly/shared'
+import {
+  resolveHardAxisBucket,
+  type ClusterIntentAxis,
+  type IntentFileRecord
+} from './smart-cluster-intent-planner'
 
 export const DEFAULT_CENTROID_SIMILARITY_THRESHOLD = 0.68
 
@@ -34,12 +39,14 @@ export interface AutoRouteFileParams {
   fileEmbedding: number[] | Float32Array | null
   embeddingProfile: string
   embeddingDim: number
+  /** V3 §5.3：显式轴优先路由所需文件元数据（缺省时自动按 fileId 从本地 SQLite 回查基础列） */
+  fileRecord?: Partial<IntentFileRecord> | null
 }
 
 export interface AutoRouteOutcome {
   virtualDirectoryId: number
   routedPath: string
-  matchedBy: 'centroid' | 'unclassified'
+  matchedBy: 'explicit_axis' | 'centroid' | 'unclassified'
   similarity: number
 }
 
@@ -182,9 +189,103 @@ export function saveCentroidsForVirtualDirectory(
   return runTx()
 }
 
+function escapeSqlLikePattern(value: string): string {
+  return value.replace(/[\\%_]/g, ch => `\\${ch}`)
+}
+
+type HardClusterIntentAxis = Exclude<ClusterIntentAxis, 'project'>
+
+function parseExplicitAxesFromIntentJson(intentJson: string | null): HardClusterIntentAxis[] {
+  if (!intentJson) return []
+  try {
+    const parsed = JSON.parse(intentJson) as { axes?: unknown }
+    if (!parsed || !Array.isArray(parsed.axes)) return []
+    const validAxes = new Set<string>([
+      'file_type',
+      'year',
+      'year_month',
+      'author',
+      'location',
+      'color',
+      'language'
+    ])
+    return parsed.axes.filter(
+      (a): a is HardClusterIntentAxis => typeof a === 'string' && validAxes.has(a)
+    )
+  } catch {
+    return []
+  }
+}
+
+function resolveIntentFileRecordFromDb(
+  db: Database.Database,
+  fileId: number,
+  fileFingerprint: string,
+  provided?: Partial<IntentFileRecord> | null
+): IntentFileRecord | null {
+  if (provided && (provided.name || provided.path || provided.createdAt || provided.language)) {
+    return {
+      id: provided.id ?? fileId,
+      fileFingerprint: provided.fileFingerprint ?? fileFingerprint,
+      name: provided.name ?? provided.rawName ?? '',
+      rawName: provided.rawName ?? provided.name ?? '',
+      path: provided.path ?? '',
+      createdAt: provided.createdAt ?? null,
+      modifiedAt: provided.modifiedAt ?? null,
+      author: provided.author ?? null,
+      fileGroup: provided.fileGroup ?? null,
+      language: provided.language ?? null,
+      location: provided.location ?? null,
+      color: provided.color ?? null
+    }
+  }
+  try {
+    const row = db
+      .prepare(
+        `SELECT wf.id, wf.path, wf.name, wf.modified_at,
+                f.smart_name, f.author, f.file_group, f.created_at, f.language
+         FROM workspace_files wf
+         LEFT JOIN files f ON wf.file_fingerprint = f.file_fingerprint
+         WHERE wf.id = ?
+         LIMIT 1`
+      )
+      .get(fileId) as
+      | {
+          id: number
+          path: string
+          name: string
+          modified_at?: string | number | null
+          smart_name?: string | null
+          author?: string | null
+          file_group?: string | null
+          created_at?: string | number | null
+          language?: string | null
+        }
+      | undefined
+    if (!row) return null
+    return {
+      id: row.id,
+      fileFingerprint,
+      name: row.smart_name || row.name || '',
+      rawName: row.name || '',
+      path: row.path || '',
+      createdAt: row.created_at ?? null,
+      modifiedAt: row.modified_at ?? null,
+      author: row.author ?? null,
+      fileGroup: row.file_group ?? null,
+      language: row.language ?? null,
+      location: provided?.location ?? null,
+      color: provided?.color ?? null
+    }
+  } catch {
+    return null
+  }
+}
+
 /**
  * 增量自动归档路由（AC-9）：
  * - 仅响应 `ready` 与 `visual_only` 终态，确保无字图片不被遗漏；
+ * - V3 §5.3：优先按固化的 `intent_config_json` 显式组织轴路由，未命中时再走余弦质心兜底；
  * - 嵌入档位或维度不匹配时安全跳过并记录 `logger.warn`，严禁跨空间混算或崩溃；
  * - 同一 SQLite 事务内先删旧映射再写新路径，彻底杜绝文件重分析后双写。
  */
@@ -199,7 +300,8 @@ export function routeFileToAutoVirtualDirectories(
     canonicalVectorState,
     fileEmbedding,
     embeddingProfile,
-    embeddingDim
+    embeddingDim,
+    fileRecord
   } = params
 
   if (canonicalVectorState !== 'ready' && canonicalVectorState !== 'visual_only') {
@@ -225,6 +327,8 @@ export function routeFileToAutoVirtualDirectories(
     embeddingDim > 0
   const normFileVec = hasValidVec ? l2NormalizeVector(fileEmbedding!) : null
 
+  let lazyIntentRecord: IntentFileRecord | null | undefined
+
   const byVdir = new Map<number, CentroidRow[]>()
   for (const r of rows) {
     const list = byVdir.get(r.virtual_directory_id) || []
@@ -248,13 +352,62 @@ export function routeFileToAutoVirtualDirectories(
   })
 
   for (const [vdirId, centroids] of byVdir.entries()) {
+    // 1. V3 §5.3：优先按固化的显式轴配置路由
+    const explicitAxes = parseExplicitAxesFromIntentJson(
+      centroids.find(c => Boolean(c.intent_config_json))?.intent_config_json ?? null
+    )
+    let candidateCentroids = centroids
+    let exactAxisPath: string | null = null
+    if (explicitAxes.length > 0) {
+      if (lazyIntentRecord === undefined) {
+        lazyIntentRecord = resolveIntentFileRecordFromDb(db, fileId, fileFingerprint, fileRecord)
+      }
+      if (lazyIntentRecord) {
+        const axisSegments = explicitAxes
+          .map(axis => resolveHardAxisBucket(axis, lazyIntentRecord!))
+          .filter(Boolean)
+        if (axisSegments.length > 0) {
+          const axisPrefix = normalizeRelPath(axisSegments.join('/'))
+          const underAxis = centroids.filter(
+            c => c.relative_path === axisPrefix || c.relative_path.startsWith(`${axisPrefix}/`)
+          )
+          const hasExactCentroid = centroids.some(c => c.relative_path === axisPrefix)
+          // 纯显式轴（精确命中或尚无二级子簇时）：直接归入显式轴目标路径
+          if (hasExactCentroid && underAxis.length === 1) {
+            writeMappingTx(vdirId, axisPrefix)
+            outcomes.push({
+              virtualDirectoryId: vdirId,
+              routedPath: axisPrefix,
+              matchedBy: 'explicit_axis',
+              similarity: 1
+            })
+            continue
+          }
+          if (underAxis.length > 0) {
+            candidateCentroids = underAxis
+            exactAxisPath = hasExactCentroid ? axisPrefix : null
+          } else {
+            // 新文件的显式轴桶尚未存在于历史质心中（如新年份 2026）：直接按显式轴路径归档
+            writeMappingTx(vdirId, axisPrefix)
+            outcomes.push({
+              virtualDirectoryId: vdirId,
+              routedPath: axisPrefix,
+              matchedBy: 'explicit_axis',
+              similarity: 1
+            })
+            continue
+          }
+        }
+      }
+    }
+
     let bestPath: string | null = null
     let bestSim = -1
     let threshold = DEFAULT_CENTROID_SIMILARITY_THRESHOLD
     let mismatchSkipped = 0
     let compatibleCount = 0
 
-    for (const c of centroids) {
+    for (const c of candidateCentroids) {
       if (c.embedding_profile !== embeddingProfile || c.embedding_dim !== embeddingDim) {
         mismatchSkipped++
         logger.warn(
@@ -263,12 +416,14 @@ export function routeFileToAutoVirtualDirectories(
         )
         continue
       }
-      compatibleCount++
       threshold = Number.isFinite(c.similarity_threshold)
         ? c.similarity_threshold
         : DEFAULT_CENTROID_SIMILARITY_THRESHOLD
 
-      if (!normFileVec) continue
+      if (!normFileVec) {
+        compatibleCount++
+        continue
+      }
       const centroidVec = decodeCentroidBlob(c.centroid_blob)
       if (centroidVec.length !== normFileVec.length) {
         mismatchSkipped++
@@ -278,6 +433,7 @@ export function routeFileToAutoVirtualDirectories(
         )
         continue
       }
+      compatibleCount++
       const sim = cosineSimilarityNormalized(normFileVec, centroidVec)
       if (sim > bestSim) {
         bestSim = sim
@@ -285,20 +441,31 @@ export function routeFileToAutoVirtualDirectories(
       }
     }
 
-    // 全部质心均与当前档位/维度不匹配（如刚切换嵌入模型待重建）时跳过自动写入
+    // 全部质心均与当前档位/维度不匹配（如刚切换嵌入模型待重建或 BLOB 异常）时跳过自动写入
     if (compatibleCount === 0 && mismatchSkipped > 0) {
       continue
     }
 
     const matched = bestPath !== null && bestSim >= threshold
-    const routedPath = matched ? bestPath! : SENTINEL_NAMES.UNCLASSIFIED
+    const routedPath = matched
+      ? bestPath!
+      : exactAxisPath ?? SENTINEL_NAMES.UNCLASSIFIED
+    const matchedBy: AutoRouteOutcome['matchedBy'] = matched
+      ? 'centroid'
+      : exactAxisPath
+        ? 'explicit_axis'
+        : 'unclassified'
 
     writeMappingTx(vdirId, routedPath)
     outcomes.push({
       virtualDirectoryId: vdirId,
       routedPath,
-      matchedBy: matched ? 'centroid' : 'unclassified',
-      similarity: matched ? Math.round(bestSim * 1000) / 1000 : 0
+      matchedBy,
+      similarity: matched
+        ? Math.round(bestSim * 1000) / 1000
+        : matchedBy === 'explicit_axis'
+          ? 1
+          : 0
     })
   }
 
@@ -319,14 +486,15 @@ export function cascadeRenameCentroidPath(
   if (!oldNorm || !newNorm || oldNorm === newNorm) return 0
 
   try {
+    const escapedOldPrefix = `${escapeSqlLikePattern(oldNorm)}/%`
     const tx = db.transaction(() => {
       const rows = db
         .prepare(
           `SELECT id, relative_path FROM virtual_directory_centroids
            WHERE virtual_directory_id = ?
-             AND (relative_path = ? OR relative_path LIKE ?)`
+             AND (relative_path = ? OR relative_path LIKE ? ESCAPE '\\')`
         )
-        .all(virtualDirectoryId, oldNorm, `${oldNorm}/%`) as Array<{
+        .all(virtualDirectoryId, oldNorm, escapedOldPrefix) as Array<{
         id: number
         relative_path: string
       }>
@@ -365,14 +533,15 @@ export function cascadeDeleteCentroidPath(
   if (!delNorm) return 0
 
   try {
+    const escapedDelPrefix = `${escapeSqlLikePattern(delNorm)}/%`
     const tx = db.transaction(() => {
       const info = db
         .prepare(
           `DELETE FROM virtual_directory_centroids
            WHERE virtual_directory_id = ?
-             AND (relative_path = ? OR relative_path LIKE ?)`
+             AND (relative_path = ? OR relative_path LIKE ? ESCAPE '\\')`
         )
-        .run(virtualDirectoryId, delNorm, `${delNorm}/%`)
+        .run(virtualDirectoryId, delNorm, escapedDelPrefix)
       return info.changes
     })
     return tx()

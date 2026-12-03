@@ -8,6 +8,11 @@ import {
   cascadeRenameCentroidPath,
   cascadeDeleteCentroidPath
 } from '../virtual-directory-centroid-service'
+import {
+  detectIncludeAttributeKeywords,
+  getSmartClusterWorkspaceMutationEpoch,
+  notifySmartClusterWorkspaceMutated
+} from '../smart-clustering-orchestrator'
 
 function createCentroidTestDb(): Database.Database {
   const db = new Database(':memory:')
@@ -218,5 +223,75 @@ describe('Smart Clustering V3 P2 (T9 / AC-9 质心固化与增量自动归档闭
       embeddingDim: 8
     })
     expect(mismatchRes).toEqual([])
+  })
+
+  it('V3 §5.3 + SQL LIKE 转义：显式轴优先路由与含 _/% 目录名级联隔离', () => {
+    db.exec(`
+      INSERT INTO virtual_directories (id, workspace_id, name) VALUES (20, 1, '轴测试'), (21, 1, '转义测试');
+    `)
+    saveCentroidsForVirtualDirectory(db, {
+      workspaceId: 1,
+      virtualDirectoryId: 20,
+      embeddingProfile: 'gemma_unified',
+      embeddingDim: 4,
+      intentConfig: { axes: ['year'] },
+      autoRouteEnabled: true,
+      leafClusters: [
+        { relativePath: '2025年', embeddings: [unitVec(0, 4)] },
+        { relativePath: '2024年', embeddings: [unitVec(1, 4)] }
+      ]
+    })
+
+    // 即使向量更接近 2024年，显式轴仍优先按文件年份 2025年 路由
+    const axisRes = routeFileToAutoVirtualDirectories(db, {
+      workspaceId: 1,
+      fileId: 401,
+      fileFingerprint: 'fp_401',
+      canonicalVectorState: 'ready',
+      fileEmbedding: unitVec(1, 4),
+      embeddingProfile: 'gemma_unified',
+      embeddingDim: 4,
+      fileRecord: {
+        id: 401,
+        fileFingerprint: 'fp_401',
+        name: '预算.xlsx',
+        rawName: '预算.xlsx',
+        path: '/docs/预算.xlsx',
+        createdAt: '2025-06-15T10:00:00Z'
+      }
+    })
+    expect(axisRes).toHaveLength(1)
+    expect(axisRes[0].routedPath).toBe('2025年')
+    expect(axisRes[0].matchedBy).toBe('explicit_axis')
+
+    // 目录名含通配符 _ / % 时，级联重命名/删除不得误伤兄弟目录
+    saveCentroidsForVirtualDirectory(db, {
+      workspaceId: 1,
+      virtualDirectoryId: 21,
+      embeddingProfile: 'gemma_unified',
+      embeddingDim: 4,
+      autoRouteEnabled: true,
+      leafClusters: [
+        { relativePath: 'proj_1/a', embeddings: [unitVec(0, 4)] },
+        { relativePath: 'projX1/a', embeddings: [unitVec(1, 4)] }
+      ]
+    })
+    const renamed = cascadeRenameCentroidPath(db, 21, 'proj_1', 'proj_new')
+    expect(renamed).toBe(1)
+    const remaining = db
+      .prepare('SELECT relative_path FROM virtual_directory_centroids WHERE virtual_directory_id = 21 ORDER BY relative_path')
+      .all() as Array<{ relative_path: string }>
+    expect(remaining.map(r => r.relative_path)).toEqual(['projX1/a', 'proj_new/a'])
+  })
+
+  it('V3 §3.1 + §3.2：detectIncludeAttributeKeywords 防误触门禁与全局变更版本号递增', () => {
+    expect(detectIncludeAttributeKeywords('黑白照片')).toBe(false)
+    expect(detectIncludeAttributeKeywords('高清风景壁纸')).toBe(false)
+    expect(detectIncludeAttributeKeywords('按颜色整理照片')).toBe(true)
+    expect(detectIncludeAttributeKeywords('按画质分类')).toBe(true)
+
+    const before = getSmartClusterWorkspaceMutationEpoch()
+    notifySmartClusterWorkspaceMutated()
+    expect(getSmartClusterWorkspaceMutationEpoch()).toBe(before + 1)
   })
 })

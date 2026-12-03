@@ -43,6 +43,12 @@ export interface SemanticEvidence {
   attributeKeywords?: string[]
   /** V3 §4.1：受控本体上位词链（近→远顺序，已按 DIMENSION_CODES 剔除根维度段） */
   hypernymPaths?: string[][]
+  /** V3 §4.3：文件语言（来自 files.language） */
+  language?: string | null
+  /** V3 §4.3：主色调标签（严格限定 DIMENSION_CODES.MAIN_COLOR 维度，防误取画质/横竖屏等属性词） */
+  color?: string | null
+  /** V3 §4.3：地理位置标签（严格限定 DIMENSION_CODES.GEOGRAPHICAL_LOCATION 维度） */
+  location?: string | null
   fileCategory?: string
   vector?: number[]
 }
@@ -317,6 +323,8 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
     const fpToKeywords = new Map<string, string[]>()
     const fpToAttributeKeywords = new Map<string, string[]>()
     const fpToHypernymPaths = new Map<string, string[][]>()
+    const fpToColor = new Map<string, string>()
+    const fpToLocation = new Map<string, string>()
     const fpToStructuredTags = new Map<string, SemanticTagInput[]>()
 
     if (hasTagRelations) {
@@ -520,6 +528,23 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
                 tagGroup: group as TagProvenanceGroup
               })
             }
+            // V3 §4.3：精准提取主色调与地理位置维度标签（仅首个高置信度叶名）
+            if (name && !isHashLikeCodeSegment(name) && isCandidateWordAdmissible(name).admissible) {
+              const rootCode = codeSegs[0] || ''
+              if (
+                !fpToColor.has(rel.file_fingerprint) &&
+                (rootCode === DIMENSION_CODES.MAIN_COLOR || rel.tag_code === DIMENSION_CODES.MAIN_COLOR)
+              ) {
+                fpToColor.set(rel.file_fingerprint, name)
+              }
+              if (
+                !fpToLocation.has(rel.file_fingerprint) &&
+                (rootCode === DIMENSION_CODES.GEOGRAPHICAL_LOCATION ||
+                  rel.tag_code === DIMENSION_CODES.GEOGRAPHICAL_LOCATION)
+              ) {
+                fpToLocation.set(rel.file_fingerprint, name)
+              }
+            }
             if (codeSegs.length > 0) {
               const rawLeafCode = codeSegs[codeSegs.length - 1]
               const leafSeg = rawLeafCode ? resolveSegmentName(rawLeafCode) : ''
@@ -640,6 +665,9 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
 
       const attributeKeywords = fp ? fpToAttributeKeywords.get(fp) || [] : []
       const hypernymPaths = fp ? fpToHypernymPaths.get(fp) || [] : []
+      const language = row.language ? String(row.language).trim() || null : null
+      const color = fp ? fpToColor.get(fp) || null : null
+      const location = fp ? fpToLocation.get(fp) || null : null
 
       evidenceMap.set(row.file_id, {
         fileId: row.file_id,
@@ -650,6 +678,9 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
         keywords,
         attributeKeywords,
         hypernymPaths: hypernymPaths.length > 0 ? hypernymPaths : undefined,
+        language,
+        color,
+        location,
         fileCategory: fileCategory || undefined
       })
     }

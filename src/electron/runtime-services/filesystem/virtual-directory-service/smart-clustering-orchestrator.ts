@@ -72,6 +72,20 @@ export function resolveFallbackCategoryLabel(category?: OmniClusterModality): st
   }
 }
 
+/** Rust 引擎内部结构化未归类哨兵（零自然语言硬编码，展示层统一映射） */
+const RUST_UNCLASSIFIED_SENTINEL = '__UNCLASSIFIED__'
+
+/** 全局工作区语义变更版本号（文件标签/元数据变更时递增，令所有编排器会话缓存立即失效，AC-1） */
+let globalWorkspaceMutationEpoch = 0
+
+export function notifySmartClusterWorkspaceMutated(): void {
+  globalWorkspaceMutationEpoch += 1
+}
+
+export function getSmartClusterWorkspaceMutationEpoch(): number {
+  return globalWorkspaceMutationEpoch
+}
+
 function resolveSegmentOrFallback(
   segment: string,
   fallbackCategory?: OmniClusterModality
@@ -80,19 +94,33 @@ function resolveSegmentOrFallback(
   if (mappedModality) {
     return resolveFallbackCategoryLabel(mappedModality)
   }
-  if (fallbackCategory && segment === DEFAULT_CLUSTER_FALLBACK_NAME) {
-    return resolveFallbackCategoryLabel(fallbackCategory)
+  const isUnclassifiedSentinel =
+    segment === RUST_UNCLASSIFIED_SENTINEL || segment === DEFAULT_CLUSTER_FALLBACK_NAME
+  if (isUnclassifiedSentinel) {
+    return fallbackCategory
+      ? resolveFallbackCategoryLabel(fallbackCategory)
+      : DEFAULT_CLUSTER_FALLBACK_NAME
   }
   return segment
 }
 
 /**
- * V3 §3.2：识别用户自然语言提示词是否显式要求按视觉/物理属性（颜色、画质、水印、横竖屏等）整理。
- * 未显式提及时返回 false，默认过滤视觉属性标签以免绑架主题聚类。
+ * V3 §3.2 & §4.3：识别用户自然语言提示词是否显式要求按视觉/物理属性（颜色、画质、水印、横竖屏等）整理。
+ * 严格遵循防误触前置词门禁：
+ * 1. 先复用 `parseSmartClusterIntent(userPrompt)`，命中显式 `color` 轴时放行；
+ * 2. 其他物理/视觉属性（画质、水印、横竖屏、构图、光照、景别）亦必须带显式组织引导词（按/根据/以/by 等），
+ *    避免 "黑白照片"、"高清风景" 等普通主题词误开启属性标签。
  */
-export function detectIncludeAttributeKeywords(userPrompt?: string): boolean {
+export function detectIncludeAttributeKeywords(
+  userPrompt?: string,
+  preParsedIntent?: ReturnType<typeof parseSmartClusterIntent>
+): boolean {
   if (!userPrompt || !userPrompt.trim()) return false
-  return /颜色|色调|色彩|主色|黑白|彩色|画质|清晰度|分辨率|水印|打码|横屏|竖屏|横图|竖图|画幅|构图|光照|景别|color|tone|palette|quality|resolution|watermark|portrait|landscape|aspect\s*ratio/i.test(
+  const parsed = preParsedIntent ?? parseSmartClusterIntent(userPrompt)
+  if (parsed.axes.includes('color')) {
+    return true
+  }
+  return /(?:按|按照|根据|以|依据|基于|分成|区分|分出|group\s+by|sort\s+by|organize\s+by|by)\s*(?:画质|清晰度|分辨率|水印|打码|横屏|竖屏|横图|竖图|画幅|构图|光照|景别|quality|resolution|watermark|portrait|landscape|aspect\s*ratio)/i.test(
     userPrompt
   )
 }
@@ -169,10 +197,17 @@ type TargetFileRow = {
 export class SmartClusteringOrchestrator {
   private sessionCache: SmartClusterSessionCache | null = null
   private requestSeq = 0
+  private workspaceMutationEpoch = 0
 
   constructor(private readonly deps: SmartClusteringOrchestratorDeps) {}
 
   public invalidateSessionCache(): void {
+    this.workspaceMutationEpoch += 1
+    this.sessionCache = null
+  }
+
+  public bumpWorkspaceMutationEpoch(): void {
+    this.workspaceMutationEpoch += 1
     this.sessionCache = null
   }
 
@@ -193,17 +228,7 @@ export class SmartClusteringOrchestrator {
   ): Promise<AIDirectoryStructure | null> {
     const seq = ++this.requestSeq
     try {
-      // 1. 获取工作区已分析候选文件
-      const targetRows = this.queryTargetRows(workspaceId, selectedFileIds)
-      if (targetRows.length === 0) {
-        logger.warn(
-          LogCategory.FILE_ORGANIZATION,
-          `[HAC智能聚类] 工作区 ${workspaceId} 候选文件行数为 0 (选中 fileIds=${selectedFileIds?.length ?? '全量'})，降级回传统方案`
-        )
-        return null
-      }
-
-      // 2. 解析嵌入档位、目标维度与属性标签开关
+      // 1. 解析嵌入档位、目标维度、显式组织意图与属性标签开关（前置至 SQLite 查询前，支撑 O(N) 快路径零查库）
       const config = ConfigOrchestrator.getInstance()
       const configuredProfile =
         options?.embeddingProfile ||
@@ -227,24 +252,26 @@ export class SmartClusteringOrchestrator {
         distanceThreshold = Math.max(0.05, Math.min(0.95, 1.0 - sim))
       }
 
-      const includeAttributeKeywords =
-        options?.includeAttributeKeywords ?? detectIncludeAttributeKeywords(userPrompt)
       const parsedIntent = parseSmartClusterIntent(userPrompt)
+      const includeAttributeKeywords =
+        options?.includeAttributeKeywords ?? detectIncludeAttributeKeywords(userPrompt, parsedIntent)
       const effectivePrompt =
         parsedIntent.residualTopic || (userPrompt && userPrompt.trim() ? userPrompt.trim() : undefined)
 
-      // 3. V3 §3.1 会话级 Dendrogram 缓存快路径（非显式组织轴 + 未禁用缓存 + 同文档集合/档位/意图）
-      const sortedFps = Array.from(
-        new Set(targetRows.map(r => r.file_fingerprint).filter(Boolean))
-      ).sort()
+      // 2. V3 §3.1 / AC-1 会话级 Dendrogram 缓存快路径（基于 workspaceMutationEpoch 校验，命中时跳过 SQLite 全表查询）
+      const selectedIdsKey =
+        selectedFileIds && selectedFileIds.length > 0
+          ? Array.from(new Set(selectedFileIds)).sort((a, b) => a - b).join(',')
+          : 'ALL'
       const sessionKey = [
         workspaceId,
+        selectedIdsKey,
+        this.workspaceMutationEpoch,
+        globalWorkspaceMutationEpoch,
         embeddingProfile,
         embeddingDim,
         includeAttributeKeywords ? 'attr1' : 'attr0',
-        effectivePrompt || '',
-        sortedFps.length,
-        sortedFps.join(',')
+        effectivePrompt || ''
       ].join('|')
 
       if (
@@ -268,6 +295,15 @@ export class SmartClusteringOrchestrator {
           constraints: options?.constraints
         })
 
+        // AC-1：请求乱序丢弃保护（旧请求晚于新请求返回时直接丢弃）
+        if (seq !== this.requestSeq) {
+          logger.debug(
+            LogCategory.FILE_ORGANIZATION,
+            `[HAC智能聚类] 丢弃过期快路径结果 (seq=${seq}, latest=${this.requestSeq})`
+          )
+          return null
+        }
+
         if (fastRes?.success && fastRes.result) {
           logger.debug(
             LogCategory.FILE_ORGANIZATION,
@@ -283,6 +319,16 @@ export class SmartClusteringOrchestrator {
           )
           this.sessionCache = null
         }
+      }
+
+      // 3. 获取工作区已分析候选文件
+      const targetRows = this.queryTargetRows(workspaceId, selectedFileIds)
+      if (targetRows.length === 0) {
+        logger.warn(
+          LogCategory.FILE_ORGANIZATION,
+          `[HAC智能聚类] 工作区 ${workspaceId} 候选文件行数为 0 (选中 fileIds=${selectedFileIds?.length ?? '全量'})，降级回传统方案`
+        )
+        return null
       }
 
       // 4. 批量解析候选文件的语义证据（含主题词与视觉属性词分离）
@@ -402,7 +448,9 @@ export class SmartClusteringOrchestrator {
               modifiedAt: r.modified_at,
               author: r.author,
               fileGroup: r.file_group,
-              color: ev?.attributeKeywords?.[0] || null
+              language: ev?.language || null,
+              location: ev?.location || null,
+              color: ev?.color || null
             }
           })
 
@@ -439,6 +487,14 @@ export class SmartClusteringOrchestrator {
           }
         })
 
+        if (seq !== this.requestSeq) {
+          logger.debug(
+            LogCategory.FILE_ORGANIZATION,
+            `[HAC智能聚类] 丢弃过期显式轴编排结果 (seq=${seq}, latest=${this.requestSeq})`
+          )
+          return null
+        }
+
         return {
           summary:
             axisResult.summaryOverride ||
@@ -446,8 +502,13 @@ export class SmartClusteringOrchestrator {
               count: axisResult.clusterCount
             }),
           directories: axisResult.directories,
-          isReadOnly: false
-        }
+          isReadOnly: false,
+          intentConfig: {
+            axes: parsedIntent.axes,
+            filters: parsedIntent.filters,
+            residualTopic: parsedIntent.residualTopic
+          }
+        } as AIDirectoryStructure
       }
 
       // 7. 全量调用 Omni 聚类并刷新会话缓存键
@@ -470,6 +531,14 @@ export class SmartClusteringOrchestrator {
         includeAttributeKeywords,
         constraints: options?.constraints
       })
+
+      if (seq !== this.requestSeq) {
+        logger.debug(
+          LogCategory.FILE_ORGANIZATION,
+          `[HAC智能聚类] 丢弃过期全量聚类结果 (seq=${seq}, latest=${this.requestSeq})`
+        )
+        return null
+      }
 
       if (!clusterRes || !clusterRes.success || !clusterRes.result) {
         logger.warn(
@@ -759,6 +828,7 @@ export class SmartClusteringOrchestrator {
             unclassifiedList.push({
               id: fInfo.id,
               fileId: fInfo.id,
+              fileFingerprint: fp,
               name: fInfo.name,
               smartName: fInfo.name,
               path: fInfo.path,

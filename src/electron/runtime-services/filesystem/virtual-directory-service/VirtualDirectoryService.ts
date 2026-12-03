@@ -31,7 +31,10 @@ import { IconManager, FOLDER_ICONS, EXCLUDED_FOLDER_ICONS } from './IconManager'
 import { TreeBuilder } from './TreeBuilder'
 import { Exporter } from './Exporter'
 import { AISchemeGenerator } from './AISchemeGenerator'
-import { cascadeDeleteCentroidPath } from './virtual-directory-centroid-service'
+import {
+  cascadeDeleteCentroidPath,
+  cascadeRenameCentroidPath
+} from './virtual-directory-centroid-service'
 import { ClusteringMode } from '../../system/omni-service'
 import { ConfigOrchestrator } from '../../../config/config-orchestrator'
 
@@ -436,6 +439,13 @@ export class VirtualDirectoryService {
         throw new Error(`Virtual directory with id ${virtualDirectoryId} does not exist`)
       }
 
+      // 1.5 V3 §7 (T9)：快照旧的文件→目录映射，用于识别子节点重命名 vs 删除
+      const previousFileRows = this.db
+        .prepare(
+          'SELECT file_id, relative_path FROM virtual_directory_files WHERE virtual_directory_id = ?'
+        )
+        .all(virtualDirectoryId) as Array<{ file_id: number; relative_path: string }>
+
       // 2. 清理原有的映射关系
       this.db
         .prepare('DELETE FROM virtual_directory_files WHERE virtual_directory_id = ?')
@@ -474,39 +484,87 @@ export class VirtualDirectoryService {
         .prepare('UPDATE virtual_directories SET updated_at = ? WHERE id = ?')
         .run(now, virtualDirectoryId)
 
-      // 4. V3 §7 (T9)：级联清理已从虚拟目录中移除的子目录质心，杜绝后续增量自动归档路由至幽灵路径
-      try {
-        const hasCentroidTable = Boolean(
-          this.db
-            .prepare(
-              "SELECT 1 FROM sqlite_master WHERE type='table' AND name='virtual_directory_centroids'"
-            )
-            .get()
-        )
-        if (hasCentroidTable) {
-          const activeDirs = new Set<string>()
-          for (const file of files) {
-            const norm = (file.relativePath || '').replace(/\\/g, '/').replace(/^\/+|\/+$/g, '')
-            if (!norm) continue
-            const dir = norm.includes('/') ? norm.slice(0, norm.lastIndexOf('/')) : norm
-            if (dir) activeDirs.add(dir)
-          }
-          const existingCentroids = this.db
-            .prepare(
-              'SELECT relative_path FROM virtual_directory_centroids WHERE virtual_directory_id = ?'
-            )
-            .all(virtualDirectoryId) as Array<{ relative_path: string }>
-          for (const row of existingCentroids) {
-            if (!activeDirs.has(row.relative_path)) {
-              cascadeDeleteCentroidPath(this.db, virtualDirectoryId, row.relative_path)
+      // 4. V3 §7 (T9)：级联同步子节点重命名与删除对应的质心路径，杜绝幽灵路径；
+      // 严禁静默吞错：级联异常直接抛出以回滚外层 SQLite 事务。
+      const hasCentroidTable = Boolean(
+        this.db
+          .prepare(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='virtual_directory_centroids'"
+          )
+          .get()
+      )
+      if (hasCentroidTable) {
+        const extractDir = (rel: string): string => {
+          const norm = (rel || '').replace(/\\/g, '/').replace(/^\/+|\/+$/g, '')
+          if (!norm) return ''
+          return norm.includes('/') ? norm.slice(0, norm.lastIndexOf('/')) : norm
+        }
+
+        const oldDirToFileIds = new Map<string, Set<number>>()
+        for (const r of previousFileRows) {
+          const d = extractDir(r.relative_path)
+          if (!d) continue
+          const s = oldDirToFileIds.get(d) || new Set<number>()
+          s.add(r.file_id)
+          oldDirToFileIds.set(d, s)
+        }
+
+        const activeDirs = new Set<string>()
+        const newFileIdToDir = new Map<number, string>()
+        for (const file of files) {
+          const d = extractDir(file.relativePath)
+          if (!d) continue
+          activeDirs.add(d)
+          newFileIdToDir.set(file.fileId, d)
+        }
+
+        const existingCentroids = this.db
+          .prepare(
+            'SELECT relative_path FROM virtual_directory_centroids WHERE virtual_directory_id = ?'
+          )
+          .all(virtualDirectoryId) as Array<{ relative_path: string }>
+
+        const existingCentroidSet = new Set(existingCentroids.map(r => r.relative_path))
+        const claimedNewDirs = new Set<string>()
+
+        for (const row of existingCentroids) {
+          const oldPath = row.relative_path
+          if (activeDirs.has(oldPath)) continue
+
+          // 识别 1-to-1 子目录重命名：该旧目录原有文件若全部（或绝大多数且目标为全新目录）迁入同一新目录，则级联改名而非删除
+          const prevIds = oldDirToFileIds.get(oldPath)
+          let renamedTarget: string | null = null
+          if (prevIds && prevIds.size > 0) {
+            const targetCounts = new Map<string, number>()
+            for (const fid of prevIds) {
+              const nextDir = newFileIdToDir.get(fid)
+              if (nextDir && !existingCentroidSet.has(nextDir) && !claimedNewDirs.has(nextDir)) {
+                targetCounts.set(nextDir, (targetCounts.get(nextDir) || 0) + 1)
+              }
+            }
+            if (targetCounts.size === 1) {
+              const [[onlyTarget, movedCount]] = Array.from(targetCounts.entries())
+              if (movedCount === prevIds.size) {
+                renamedTarget = onlyTarget
+              }
             }
           }
+
+          try {
+            if (renamedTarget) {
+              claimedNewDirs.add(renamedTarget)
+              cascadeRenameCentroidPath(this.db, virtualDirectoryId, oldPath, renamedTarget)
+            } else {
+              cascadeDeleteCentroidPath(this.db, virtualDirectoryId, oldPath)
+            }
+          } catch (cascadeErr: any) {
+            logger.warn(
+              LogCategory.VIRTUAL_DIRECTORY,
+              `[VirtualDirectoryService] 级联同步质心失败，事务将回滚 (vdirId=${virtualDirectoryId}, path=${oldPath}): ${cascadeErr?.message ?? cascadeErr}`
+            )
+            throw cascadeErr
+          }
         }
-      } catch (cascadeErr: any) {
-        logger.warn(
-          LogCategory.VIRTUAL_DIRECTORY,
-          `[VirtualDirectoryService] 级联清理失效质心失败: ${cascadeErr?.message ?? cascadeErr}`
-        )
       }
     })()
   }

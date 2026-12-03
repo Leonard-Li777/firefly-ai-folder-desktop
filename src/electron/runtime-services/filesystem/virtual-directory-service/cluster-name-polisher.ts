@@ -141,28 +141,44 @@ export function sanitizePolishedRenames(
   }
 
   const sanitized: Record<string, string> = {}
+  let rejectedInvalidCount = 0
+  let rejectedCollisionCount = 0
 
   for (const [dirId, rawVal] of Object.entries(rawRenames)) {
     const entry = dirById.get(dirId)
-    if (!entry) continue
+    if (!entry) {
+      rejectedInvalidCount++
+      continue
+    }
     if (
       excludedSet.has(dirId) ||
       dirId === '__unclassified__' ||
       entry.currentName === SENTINEL_NAMES.UNCLASSIFIED
     ) {
+      rejectedInvalidCount++
       continue
     }
-    if (typeof rawVal !== 'string') continue
+    if (typeof rawVal !== 'string') {
+      rejectedInvalidCount++
+      continue
+    }
 
     const cleaned = rawVal.replace(ILLEGAL_PATH_CHARS_REGEX, '').replace(/\s+/g, ' ').trim()
     const charLen = Array.from(cleaned).length
-    if (charLen < 2 || charLen > 16) continue
-    if (cleaned === SENTINEL_NAMES.UNCLASSIFIED) continue
+    if (charLen < 2 || charLen > 16) {
+      rejectedInvalidCount++
+      continue
+    }
+    if (cleaned === SENTINEL_NAMES.UNCLASSIFIED) {
+      rejectedInvalidCount++
+      continue
+    }
 
     const siblingSet = ensureParentSet(entry.parentId || '')
     if (siblingSet.has(cleaned)) {
       // 同父级下重名碰撞：保留首个，冲突项回退原名
       siblingSet.add(entry.currentName)
+      rejectedCollisionCount++
       continue
     }
 
@@ -170,6 +186,13 @@ export function sanitizePolishedRenames(
     if (cleaned !== entry.currentName) {
       sanitized[dirId] = cleaned
     }
+  }
+
+  if (rejectedInvalidCount > 0 || rejectedCollisionCount > 0) {
+    logger.warn(
+      LogCategory.FILE_ORGANIZATION,
+      `[SmartClusterPolish] 润色结果清洗拦截: 非法/受保护项=${rejectedInvalidCount}, 同父级撞名=${rejectedCollisionCount}`
+    )
   }
 
   return sanitized
@@ -293,7 +316,7 @@ export async function polishClusterDirectoryNames(
       success: false,
       renames: {},
       payloadBytes,
-      error: msg
+      error: t('目录名优化服务暂不可用，已保留原目录名')
     }
   }
 }
