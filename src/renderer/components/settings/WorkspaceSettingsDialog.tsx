@@ -314,6 +314,7 @@ export const WorkspaceSettingsDialog: React.FC = () => {
       setManualWizardMode(null)
       setIsWizardDismissed(false)
       setVisitedTabs(new Set())
+      setHighlightedFieldKey(null)
     }
   }, [isOpen])
 
