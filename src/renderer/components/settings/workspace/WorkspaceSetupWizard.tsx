@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react'
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react'
 import {
   WorkspaceDirectory,
   WorkspaceConfig,
@@ -82,10 +82,26 @@ export const WorkspaceSetupWizard: React.FC<WorkspaceSetupWizardProps> = ({
   workspace,
   hardwareInfo,
   onFinish,
-  onSkip
+  onSkip,
+  step,
+  onStepChange,
+  hideHeader = false
 }) => {
   // 向导步骤状态机：步骤 1 (选择工作流) ➔ 步骤 2 (包含与排除规则确认)
-  const [currentStep, setCurrentStep] = useState<1 | 2>(1)
+  // 支持外部受控（与 WorkspaceSettingsDialog 头部融合）及独立非受控模式
+  const [internalStep, setInternalStep] = useState<1 | 2>(1)
+  const currentStep: 1 | 2 = step ?? internalStep
+  const setCurrentStep = useCallback<React.Dispatch<React.SetStateAction<1 | 2>>>(
+    next => {
+      const resolved = typeof next === 'function' ? next(currentStep) : next
+      if (onStepChange) {
+        onStepChange(resolved)
+      } else {
+        setInternalStep(resolved)
+      }
+    },
+    [currentStep, onStepChange]
+  )
   // 是否展示所有 70 套工作流（默认仅展示 Top 6）
   const [isShowingAllWorkflows, setIsShowingAllWorkflows] = useState<boolean>(false)
 
@@ -796,53 +812,56 @@ export const WorkspaceSetupWizard: React.FC<WorkspaceSetupWizardProps> = ({
   }
 
   return (
-    <div className="flex flex-col h-full overflow-hidden p-5 sm:p-6 space-y-3.5 select-none">
-      <WizardHeader currentStep={currentStep} setCurrentStep={setCurrentStep} />
+    <div className="flex flex-col h-full min-h-0 overflow-hidden px-4 py-2.5 sm:px-5 sm:py-3 gap-2 select-none">
+      {!hideHeader && <WizardHeader currentStep={currentStep} setCurrentStep={setCurrentStep} />}
 
-      <CommitErrorBanner
-        commitError={commitError}
-        submitPolicy={submitPolicy}
-        copyErrorDetails={copyErrorDetails}
-        setCommitError={setCommitError}
-      />
-
-      <DirectoryDistributionPanel
-        distribution={distribution}
-        profileResult={profileResult}
-        isProbing={isProbing}
-      />
-
-      {/* ================= 核心视图主体切换 ================= */}
-      {currentStep === 1 ? (
-        <WorkflowSelectionStep
-          currentStep={currentStep}
-          top1Recommendation={top1Recommendation}
-          isTopRecommendationHighlighted={isTopRecommendationHighlighted}
-          workflows={workflows}
-          displayedWorkflows={displayedWorkflows}
-          activeCategory={activeCategory}
-          setActiveCategory={setActiveCategory}
-          selectedWorkflowId={selectedWorkflowId}
-          setSelectedWorkflowId={setSelectedWorkflowId}
-          hasUserInteractedRef={hasUserInteractedRef}
-          scoreMap={scoreMap}
-          previewTreeNodes={previewTreeNodes}
-          selectedNamingTemplate={selectedNamingTemplate}
-          selectedWorkflow={selectedWorkflow}
-          isShowingAllWorkflows={isShowingAllWorkflows}
-          setIsShowingAllWorkflows={setIsShowingAllWorkflows}
-          setCurrentStep={setCurrentStep}
+      {/* 中间主体区：常规屏下 flex-1 内部双栏独立滚动，超小屏下兜底整体可滚，确保工作流列表与目录树预览绝不被挤没 */}
+      <div className="flex-1 min-h-0 flex flex-col gap-2 overflow-y-auto">
+        <CommitErrorBanner
+          commitError={commitError}
+          submitPolicy={submitPolicy}
+          copyErrorDetails={copyErrorDetails}
+          setCommitError={setCommitError}
         />
-      ) : (
-        <RuleConfirmationStep
-          selectedWorkflow={selectedWorkflow}
-          selectedTemplateConfig={selectedTemplateConfig}
-          currentWhitelist={currentWhitelist}
-          fileImpactStats={fileImpactStats}
-          currentCustomExcludeRules={currentCustomExcludeRules}
-          setCurrentStep={setCurrentStep}
+
+        <DirectoryDistributionPanel
+          distribution={distribution}
+          profileResult={profileResult}
+          isProbing={isProbing}
         />
-      )}
+
+        {/* ================= 核心视图主体切换 ================= */}
+        {currentStep === 1 ? (
+          <WorkflowSelectionStep
+            currentStep={currentStep}
+            top1Recommendation={top1Recommendation}
+            isTopRecommendationHighlighted={isTopRecommendationHighlighted}
+            workflows={workflows}
+            displayedWorkflows={displayedWorkflows}
+            activeCategory={activeCategory}
+            setActiveCategory={setActiveCategory}
+            selectedWorkflowId={selectedWorkflowId}
+            setSelectedWorkflowId={setSelectedWorkflowId}
+            hasUserInteractedRef={hasUserInteractedRef}
+            scoreMap={scoreMap}
+            previewTreeNodes={previewTreeNodes}
+            selectedNamingTemplate={selectedNamingTemplate}
+            selectedWorkflow={selectedWorkflow}
+            isShowingAllWorkflows={isShowingAllWorkflows}
+            setIsShowingAllWorkflows={setIsShowingAllWorkflows}
+            setCurrentStep={setCurrentStep}
+          />
+        ) : (
+          <RuleConfirmationStep
+            selectedWorkflow={selectedWorkflow}
+            selectedTemplateConfig={selectedTemplateConfig}
+            currentWhitelist={currentWhitelist}
+            fileImpactStats={fileImpactStats}
+            currentCustomExcludeRules={currentCustomExcludeRules}
+            setCurrentStep={setCurrentStep}
+          />
+        )}
+      </div>
 
       <WizardFooter
         currentStep={currentStep}

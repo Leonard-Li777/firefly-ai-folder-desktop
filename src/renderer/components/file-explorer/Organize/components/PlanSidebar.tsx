@@ -2,6 +2,23 @@ import React from 'react'
 import { MaterialIcon } from '../../../../lib/utils'
 import { t } from '@app/languages'
 
+/**
+ * 判断策略文本是否为对用户不友好的内部标识符 Key（如 builtin.workflow.desktop-classic-classification）
+ * 命中时视为无可读整理策略，直接隐藏该区块
+ */
+export function isOpaqueStrategyKey(text: string): boolean {
+  const trimmed = text.trim()
+  if (!trimmed) return true
+  if (/\s/.test(trimmed)) return false
+  if (/^(builtin|omw|hownet|workflow|template|tpl)[._:-][a-zA-Z0-9._:-]+$/i.test(trimmed)) {
+    return true
+  }
+  if (/^[a-z0-9]+([._-][a-z0-9]+){2,}$/i.test(trimmed)) {
+    return true
+  }
+  return false
+}
+
 export function PlanSidebar({
   draft,
   candidate
@@ -17,7 +34,8 @@ export function PlanSidebar({
   candidate: any
 }) {
   const perspectiveText = (draft as any)?.perspective || candidate?.perspective || ''
-  const strategyText = draft?.strategy || candidate?.strategy || ''
+  const rawStrategyText = draft?.strategy || candidate?.strategy || ''
+  const strategyText = isOpaqueStrategyKey(rawStrategyText) ? '' : rawStrategyText.trim()
   const rationaleText =
     (draft as any)?.rationale ||
     candidate?.rationale ||

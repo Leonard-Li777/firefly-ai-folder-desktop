@@ -7,7 +7,6 @@ import { FileDetailsPanel } from '../FileDetailsPanel'
 import { FilePreviewPanel } from '../FilePreviewPanel'
 import { SplitPreviewPanel } from '../SplitPreviewPanel'
 import { SplitPane } from '../../common/SplitPane'
-import { observeElementResize } from '../../common/SplitPane/resize-state'
 import { EmptyState } from '../../common/EmptyState'
 import { Loading } from '../../common/Loading'
 import { PAGE_IDS } from '../../../constants/page-ids'
@@ -21,12 +20,9 @@ import {
   PANEL_IDS,
   PanelId,
   getLayoutDefinition,
-  getPageDefaultLayout,
   getPageLayouts,
   isLayoutSwitcherEnabled,
-  resolveEffectiveCollapse,
-  resolveLayoutProjection,
-  areSetsEqual
+  resolveLayoutProjection
 } from '../layout-switcher'
 import {
   useLayoutSwitcherStore,
@@ -207,76 +203,32 @@ export const FileExplorerLayout: React.FC<FileExplorerLayoutProps> = ({
   }, [isDetailsUnavailable, showDetailsPanel, showPreviewPanel, targetPageId])
 
   const containerRef = React.useRef<HTMLDivElement>(null)
-  const prevCollapsedRef = React.useRef<Set<PanelId>>(new Set())
-  const [transientCollapsed, setTransientCollapsed] = useState<Set<PanelId>>(new Set())
 
-  // 宏观切换清空瞬态折叠记忆 (AC-5)
-  useEffect(() => {
-    prevCollapsedRef.current.clear()
-    setTransientCollapsed(new Set())
-  }, [targetPageId, layoutKey, customPanels, unavailableSet])
-
-  // 容器尺寸监听与瞬态折叠消赤调度 (AC-4 / AC-6)
-  useEffect(() => {
-    const el = containerRef.current
-    if (!el) return
-
-    const updateSize = (w: number, h: number) => {
-      if (w <= 0 || h <= 0) return
-      const next = resolveEffectiveCollapse(
-        w,
-        h,
-        layoutDef,
-        new Set(customPanels),
-        prevCollapsedRef.current,
-        16,
-        unavailableSet
-      )
-      if (!areSetsEqual(next, prevCollapsedRef.current)) {
-        prevCollapsedRef.current = next
-        setTransientCollapsed(new Set(next))
-      }
-    }
-
-    const rect = el.getBoundingClientRect()
-    updateSize(rect.width, rect.height)
-
-    return observeElementResize(el, entry => {
-      if (entry) {
-        const { width, height } = entry.contentRect
-        updateSize(width, height)
-      } else {
-        const nextRect = el.getBoundingClientRect()
-        updateSize(nextRect.width, nextRect.height)
-      }
-    })
-  }, [targetPageId, layoutDef, customPanels, unavailableSet])
-
-  // 恒定两级树槽位投影推导
+  // 恒定两级树槽位投影推导：
+  // 严格尊重用户点选的布局与显隐意图，不在小屏下强制折叠隐藏属性面板或预览面板，
+  // 由用户自主决定关闭哪一个面板。
   const projection = useMemo(() => {
-    const effectivePanels = customPanels.filter(
-      p => !transientCollapsed.has(p) && !unavailableSet.has(p)
-    )
+    const effectivePanels = customPanels.filter(p => !unavailableSet.has(p))
     return resolveLayoutProjection(layoutDef, effectivePanels, unavailableSet)
-  }, [layoutDef, transientCollapsed, unavailableSet, customPanels])
+  }, [layoutDef, unavailableSet, customPanels])
 
-  // 伴随区物理最小尺寸：依据可见面板数量与轴向确定，杜绝外层压缩撑破或子元素溢出
+  // 伴随区物理最小尺寸：使用紧凑下限，确保小屏三栏同显时各面板（含关闭按钮）均不被裁切溢出
   const companionMinSize = useMemo(() => {
     if (projection.collapsed.companion) return 0
     if (projection.primaryDirection === 'horizontal') {
       if (projection.companionDirection === 'horizontal') {
         const activeCount =
           (!projection.collapsed.preview ? 1 : 0) + (!projection.collapsed.details ? 1 : 0)
-        return activeCount * 280
+        return activeCount * 180
       }
-      return 280
+      return 180
     }
     if (projection.companionDirection === 'vertical') {
       const activeCount =
         (!projection.collapsed.preview ? 1 : 0) + (!projection.collapsed.details ? 1 : 0)
-      return activeCount * 200
+      return activeCount * 120
     }
-    return 200
+    return 120
   }, [projection])
 
   // 优先级：优先使用外部传入的 selectedFiles；若无则根据 selectedFileIds 计算；若均无则使用内部状态
@@ -521,7 +473,7 @@ export const FileExplorerLayout: React.FC<FileExplorerLayoutProps> = ({
             id: 'file-list-main',
             type: 'flex' as const,
             defaultSize: layoutDef.primaryDefaultSize ?? 1.5,
-            minSize: projection.primaryDirection === 'horizontal' ? 360 : 200,
+            minSize: projection.primaryDirection === 'horizontal' ? 200 : 120,
             content: (
               <div
                 data-testid="file-list-main"
@@ -647,7 +599,7 @@ export const FileExplorerLayout: React.FC<FileExplorerLayoutProps> = ({
                     id: 'preview',
                     type: 'flex' as const,
                     defaultSize: layoutDef.companionDefaultSize ?? 1,
-                    minSize: projection.companionDirection === 'horizontal' ? 280 : 200,
+                    minSize: projection.companionDirection === 'horizontal' ? 180 : 120,
                     collapsed: projection.collapsed.preview,
                     collapsedSize: 0,
                     content: projection.collapsed.preview ? null : (
@@ -673,7 +625,7 @@ export const FileExplorerLayout: React.FC<FileExplorerLayoutProps> = ({
                     id: 'details',
                     type: 'flex' as const,
                     defaultSize: 1,
-                    minSize: projection.companionDirection === 'horizontal' ? 280 : 200,
+                    minSize: projection.companionDirection === 'horizontal' ? 180 : 120,
                     collapsed: projection.collapsed.details,
                     collapsedSize: 0,
                     content: projection.collapsed.details ? null : (
