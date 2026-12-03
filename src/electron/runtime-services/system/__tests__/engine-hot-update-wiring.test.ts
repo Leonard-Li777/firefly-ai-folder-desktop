@@ -15,7 +15,8 @@ import {
 import {
   EngineHotUpdateService,
   ensureAppLocalVcrt,
-  verifyBaselineCompanions
+  verifyBaselineCompanions,
+  verifyEngineDownloaderVcrtInSlot
 } from '../engine-hot-update-service'
 
 function buildTestPeBuffer(opts: {
@@ -838,6 +839,106 @@ describe('EngineHotUpdateService runtime wiring', () => {
     for (const dll of OMNI_VCRT_CORE_DLLS) {
       const content = fs.readFileSync(path.join(dlDir, dll)).toString('utf8')
       expect(content).toContain('NEW-1444')
+    }
+  })
+
+  it('P1/P2 回归：二级目录布局、空 omni 源回退与旧槽复检拦截 llama-model-download 旧 CRT 并自愈', async () => {
+    const bundledResDir = path.join(tmpDir, 'bundled-res-p1p2')
+    // 故意制造空的 bin/omni 目录，验证 vcrtSourceDir 不会短路命中而是回退到 bundledEngDir 内的合法 CRT
+    fs.mkdirSync(path.join(bundledResDir, 'bin', 'omni'), { recursive: true })
+    const bundledEngDir = path.join(bundledResDir, 'bin', 'firefly-ai-engine')
+    const bundledDlDir = path.join(
+      bundledEngDir,
+      'build',
+      'extraResources',
+      'bin',
+      'llama-model-download'
+    )
+    fs.mkdirSync(bundledDlDir, { recursive: true })
+    fs.mkdirSync(path.join(bundledEngDir, 'build', 'extraResources', 'model'), { recursive: true })
+    fs.writeFileSync(
+      path.join(bundledEngDir, 'build', 'extraResources', 'model', 'model_zh.json'),
+      '{"models":[]}'
+    )
+    const vcrtNew = buildTestPeBuffer({ major: 14, minor: 44, tag: 'FALLBACK-1444' })
+    const vcrtOld = buildTestPeBuffer({ major: 14, minor: 29, tag: 'OLD-1429' })
+    for (const dll of OMNI_VCRT_CORE_DLLS) {
+      fs.writeFileSync(path.join(bundledDlDir, dll), vcrtNew)
+    }
+
+    // 二级目录布局：slotDir/bin/firefly-ai-engine.exe + slotDir/bin/llama-model-download（带旧版 14.29 CRT）
+    const slotDir = path.join(tmpDir, 'eng-slot-nested-bin')
+    const dlDir = path.join(slotDir, 'bin', 'llama-model-download')
+    fs.mkdirSync(dlDir, { recursive: true })
+    fs.mkdirSync(path.join(slotDir, 'bin', 'model'), { recursive: true })
+    fs.writeFileSync(path.join(slotDir, 'bin', 'firefly-ai-engine.exe'), 'eng-exe')
+    fs.writeFileSync(path.join(slotDir, 'bin', 'model', 'model_zh.json'), '{"models":[]}')
+    fs.writeFileSync(path.join(dlDir, 'llama-model-download.exe'), 'lmd-exe')
+    for (const dll of OMNI_VCRT_CORE_DLLS) {
+      fs.writeFileSync(path.join(dlDir, dll), vcrtOld)
+    }
+
+    // 1) 只读门禁必须识别旧版 14.29 CRT 并拒绝放行
+    expect(verifyEngineDownloaderVcrtInSlot(slotDir, 'win32').ok).toBe(false)
+
+    // 2) 启动期 reconcileActiveSlotsOnStartup 不得短路，必须触发 ensureSlotCompanionsReady 自愈
+    const statePath = path.join(tmpDir, 'p1p2-reconcile', 'state.json')
+    fs.mkdirSync(path.dirname(statePath), { recursive: true })
+    fs.writeFileSync(
+      statePath,
+      JSON.stringify({
+        schemaVersion: 1,
+        desktopAppVersion: '4.1.0',
+        engines: {
+          'firefly-omni': {
+            activeSlot: null,
+            previousSlot: null,
+            pendingSlot: null,
+            lastSeq: 0,
+            lastPayloadHash: null,
+            consecutiveFailures: 0,
+            nextRetryAt: 0,
+            needsShellUpgrade: false,
+            bootFailuresByKey: {},
+            dmlFallbackAttemptedKey: null,
+            rejectedVersions: [],
+            terminalState: 'idle'
+          },
+          'firefly-ai-engine': {
+            activeSlot: {
+              version: '1.1.0',
+              sha256: 'c'.repeat(64),
+              slotDir,
+              installedAt: new Date().toISOString()
+            },
+            previousSlot: null,
+            pendingSlot: null,
+            lastSeq: 1,
+            lastPayloadHash: null,
+            consecutiveFailures: 0,
+            nextRetryAt: 0,
+            needsShellUpgrade: false,
+            bootFailuresByKey: {},
+            dmlFallbackAttemptedKey: null,
+            rejectedVersions: [],
+            terminalState: 'idle'
+          }
+        }
+      })
+    )
+
+    const svc = new EngineHotUpdateService({
+      stateFilePath: statePath,
+      desktopVersion: '4.1.0',
+      platform: 'win32',
+      bundledResourcesDir: bundledResDir
+    })
+    await svc.reconcileActiveSlotsOnStartup()
+
+    // 自愈后只读门禁通过，且 4 件核心 CRT 已从回退源替换为 14.44
+    expect(verifyEngineDownloaderVcrtInSlot(slotDir, 'win32').ok).toBe(true)
+    for (const dll of OMNI_VCRT_CORE_DLLS) {
+      expect(fs.readFileSync(path.join(dlDir, dll)).toString('utf8')).toContain('FALLBACK-1444')
     }
   })
 })
