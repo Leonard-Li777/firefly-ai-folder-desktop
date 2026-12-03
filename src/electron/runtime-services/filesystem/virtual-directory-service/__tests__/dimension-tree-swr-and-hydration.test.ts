@@ -1,6 +1,15 @@
 import Database from 'better-sqlite3'
-import { describe, expect, it } from 'vitest'
-import { GENESIS_V1_SCHEMA } from '../../database/database'
+import { describe, expect, it, vi } from 'vitest'
+
+vi.mock('../../../../config/config-orchestrator', () => ({
+  ConfigOrchestrator: {
+    getInstance: () => ({
+      getValue: () => undefined
+    })
+  }
+}))
+
+import { GENESIS_V1_SCHEMA } from '../../../database/database'
 import {
   buildDimensionTreeScopeKey,
   buildWorkspaceFilesScopeWhere,
@@ -65,9 +74,8 @@ describe('Tickets 03/04/05: 维度树作用域对齐、8 维 scope_key 与持久
     const db = createTestDb()
     try {
       const wsId = Number(
-        db
-          .prepare(`INSERT INTO workspaces (path, name) VALUES ('D:\\WsCount', 'WsCount')`)
-          .run().lastInsertRowid
+        db.prepare(`INSERT INTO workspaces (path, name) VALUES ('D:\\WsCount', 'WsCount')`).run()
+          .lastInsertRowid
       )
       const dirId = Number(
         db
@@ -89,12 +97,8 @@ describe('Tickets 03/04/05: 维度树作用域对齐、8 维 scope_key 与持久
       // 1 条未分析 (is_analyzed = 0)
       stmt.run(wsId, dirId, 'D:\\WsCount\\raw.txt', 'raw.txt', 0, 0, 1)
 
-      expect(
-        queryAnalyzedFilesCountScoped(db, { workspaceId: wsId }, true)
-      ).toBe(2)
-      expect(
-        queryAnalyzedFilesCountScoped(db, { workspaceId: wsId }, false)
-      ).toBe(1)
+      expect(queryAnalyzedFilesCountScoped(db, { workspaceId: wsId }, true)).toBe(2)
+      expect(queryAnalyzedFilesCountScoped(db, { workspaceId: wsId }, false)).toBe(1)
     } finally {
       db.close()
     }
@@ -104,9 +108,8 @@ describe('Tickets 03/04/05: 维度树作用域对齐、8 维 scope_key 与持久
     const db = createTestDb()
     try {
       const wsId = Number(
-        db
-          .prepare(`INSERT INTO workspaces (path, name) VALUES ('D:\\Foo', 'Foo')`)
-          .run().lastInsertRowid
+        db.prepare(`INSERT INTO workspaces (path, name) VALUES ('D:\\Foo', 'Foo')`).run()
+          .lastInsertRowid
       )
       const k1 = buildDimensionTreeScopeKey(
         db,

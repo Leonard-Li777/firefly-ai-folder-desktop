@@ -64,9 +64,8 @@ describe('Ticket 01: Genesis V1 维度树覆盖索引、快照表与内核 Trigg
     const db = createGenesisDb()
     try {
       const wsId = Number(
-        db
-          .prepare(`INSERT INTO workspaces (path, name) VALUES ('D:\\ws1', 'ws1')`)
-          .run().lastInsertRowid
+        db.prepare(`INSERT INTO workspaces (path, name) VALUES ('D:\\ws1', 'ws1')`).run()
+          .lastInsertRowid
       )
       const dirId = Number(
         db
@@ -76,12 +75,14 @@ describe('Ticket 01: Genesis V1 维度树覆盖索引、快照表与内核 Trigg
           .run(wsId).lastInsertRowid
       )
       db.prepare(
-        `INSERT INTO files (file_fingerprint, smart_name, size, type, mime_type)
-         VALUES ('fp1', 'a.txt', 10, 'text', 'text/plain')`
+        `INSERT INTO files (file_fingerprint, smart_name, size, extension)
+         VALUES ('fp1', 'a.txt', 10, '.txt')`
       ).run()
       const pathId = Number(
         db
-          .prepare(`INSERT INTO tag_paths (code_path, depth) VALUES ('builtin.content_tags/omw.1', 2)`)
+          .prepare(
+            `INSERT INTO tag_paths (code_path, leaf_code, depth) VALUES ('/builtin.content_tags/omw.1', 'omw.1', 2)`
+          )
           .run().lastInsertRowid
       )
 
@@ -190,9 +191,8 @@ describe('Ticket 01: Genesis V1 维度树覆盖索引、快照表与内核 Trigg
     const db = createGenesisDb()
     try {
       const wsId = Number(
-        db
-          .prepare(`INSERT INTO workspaces (path, name) VALUES ('D:\\ws_bulk', 'ws_bulk')`)
-          .run().lastInsertRowid
+        db.prepare(`INSERT INTO workspaces (path, name) VALUES ('D:\\ws_bulk', 'ws_bulk')`).run()
+          .lastInsertRowid
       )
       const dirId = Number(
         db

@@ -22,7 +22,8 @@ import {
   logger,
   isPathEqual,
   isSubPath,
-  normalizeForCache
+  normalizeForCache,
+  stripTrailingSlash
 } from '@firefly/shared'
 import { ConfigOrchestrator } from '../../../config/config-orchestrator'
 import { escapeLikePrefixWindows } from './tag-tree-query-path-utils'
@@ -99,7 +100,11 @@ export function resolveEffectiveWorkspaceScope(
   const rawPath = opts?.workspaceDirectoryPath?.trim() || ''
   const normDir = rawPath ? normalizeForCache(rawPath) : ''
   let resolvedWsId: number | undefined
-  if (opts?.workspaceId !== undefined && opts?.workspaceId !== null && `${opts.workspaceId}` !== '') {
+  if (
+    opts?.workspaceId !== undefined &&
+    opts?.workspaceId !== null &&
+    `${opts.workspaceId}` !== ''
+  ) {
     const n = Number(opts.workspaceId)
     if (Number.isFinite(n)) resolvedWsId = n
   }
@@ -120,15 +125,17 @@ export function resolveEffectiveWorkspaceScope(
       }>
       // 优先精确匹配根路径，其次匹配最长祖先工作区根路径
       let bestAncestor: { workspace_id: number; path: string } | undefined
+      const cleanRawPath = stripTrailingSlash(rawPath)
       for (const r of rows) {
         if (!r.path) continue
-        if (isPathEqual(rawPath, r.path)) {
+        const cleanRoot = stripTrailingSlash(r.path)
+        if (isPathEqual(cleanRawPath, cleanRoot)) {
           resolvedWsId = r.workspace_id
           wsRootPath = r.path
           bestAncestor = undefined
           break
         }
-        if (isSubPath(rawPath, r.path)) {
+        if (isSubPath(cleanRoot, cleanRawPath)) {
           if (!bestAncestor || r.path.length > bestAncestor.path.length) {
             bestAncestor = r
           }
@@ -147,10 +154,14 @@ export function resolveEffectiveWorkspaceScope(
     )
   }
 
-  // 根路径判定：若 rawPath 与工作区根路径等价，不传 directoryPrefix、不拼 wf.path LIKE
+  // 根路径判定：若 rawPath 与工作区根路径等价（剥离尾斜杠后判等），不传 directoryPrefix、不拼 wf.path LIKE
   let effectiveSubDirectoryPath: string | undefined
   if (rawPath) {
-    if (resolvedWsId !== undefined && wsRootPath && isPathEqual(rawPath, wsRootPath)) {
+    if (
+      resolvedWsId !== undefined &&
+      wsRootPath &&
+      isPathEqual(stripTrailingSlash(rawPath), stripTrailingSlash(wsRootPath))
+    ) {
       effectiveSubDirectoryPath = undefined
     } else {
       effectiveSubDirectoryPath = rawPath
