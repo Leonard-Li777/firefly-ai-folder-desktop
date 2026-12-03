@@ -2,9 +2,10 @@ import React, { useState, useEffect } from 'react'
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogFooter,
+  DialogFooter
 } from '../../../ui/dialog'
 import { Button } from '../../../ui/button'
 import { Textarea } from '../../../ui/textarea'
@@ -42,12 +43,13 @@ export const EditStrategyDialog: React.FC<EditStrategyDialogProps> = ({
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
           <DialogTitle>{t('修改整理策略')}</DialogTitle>
+          <DialogDescription className="sr-only">
+            {t('修改当前虚拟目录的整理策略描述')}
+          </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSumbit} className="space-y-4 py-4">
           <div className="space-y-2">
-            <label className="text-sm font-medium leading-none">
-              {t('整理策略')}
-            </label>
+            <label className="text-sm font-medium leading-none">{t('整理策略')}</label>
             <Textarea
               value={strategy}
               onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setStrategy(e.target.value)}

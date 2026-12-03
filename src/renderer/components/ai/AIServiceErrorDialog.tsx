@@ -388,6 +388,9 @@ export const AIServiceErrorDialog: React.FC<IAIServiceErrorDialogProps> = ({
             </span>
             {errorInfo.title}
           </DialogTitle>
+          <DialogDescription className="sr-only">
+            {t('查看 AI 服务异常原因详情与故障排查建议')}
+          </DialogDescription>
         </DialogHeader>
 
         <div className="flex-1 overflow-y-auto px-6 py-2 space-y-5">

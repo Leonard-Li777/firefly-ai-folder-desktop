@@ -7,6 +7,7 @@ import {
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle
@@ -1102,12 +1103,12 @@ export function Footer() {
                 <MaterialIcon icon="update" className="text-blue-500" />
                 {t('萤核智能文件夹 - 更新日志')}
               </DialogTitle>
+              <DialogDescription>
+                {t('最新版本: v{version}', { version: nextVersion?.version })}
+              </DialogDescription>
             </DialogHeader>
 
             <div className="py-4">
-              <div className="text-sm font-medium mb-3 text-muted-foreground">
-                {t('最新版本: v{version}', { version: nextVersion?.version })}
-              </div>
               <div className="rounded-md border p-4 bg-muted/30 text-sm">
                 <ul className="space-y-2 list-disc pl-4 text-foreground/80">
                   {nextVersion?.releaseNotes?.map((note: string, index: number) => (

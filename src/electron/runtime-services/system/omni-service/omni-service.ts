@@ -428,6 +428,10 @@ export class OmniService {
 
   /** 复用态/已采纳身份立即自失效（ECONNREFUSED 或 X-Omni-Instance-Id 不匹配触发） */
   private invalidateAdoptedIdentity(reason: string): void {
+    // 若当前尚未采纳任何外部实例且无连接/版本缓存（例如冷启动首次建连探测阶段），无需清零或输出误导告警
+    if (!this.expectedIdentity && !this.connectedTarget && !this.cachedVersion) {
+      return
+    }
     logger.warn(
       LogCategory.SYSTEM,
       `[OmniService] 检测到当前实例身份失效 (${reason})，立即清零采纳状态`

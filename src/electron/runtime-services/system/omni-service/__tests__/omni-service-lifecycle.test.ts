@@ -244,6 +244,20 @@ describe('Ticket 02: OmniService 生命周期、四级 omniFetch、20 端口扫�
     ).rejects.toThrow()
     expect(svc.isReady()).toBe(false)
     expect((svc as any).expectedIdentity).toBeNull()
+
+    // 若当前本来就未采纳任何外部实例（冷启动初次探测期），遇 ECONNREFUSED 不应误报「身份失效，清零采纳状态」
+    const { logger } = await import('@firefly/shared')
+    const warnSpy = vi.spyOn(logger, 'warn')
+    await expect(
+      svc.omniFetch('http://127.0.0.1:38200/api/v1/engine/status', {
+        kind: 'probe',
+        internal: true
+      })
+    ).rejects.toThrow()
+    expect(warnSpy.mock.calls.some(c => String(c[1]).includes('检测到当前实例身份失效'))).toBe(
+      false
+    )
+    warnSpy.mockRestore()
   })
 
   it('20 端口并发扫描遇 3 个外来不同源实例时，绝不改动已采纳 expectedIdentity', async () => {
@@ -720,9 +734,8 @@ describe('Ticket 02: OmniService 生命周期、四级 omniFetch、20 端口扫�
     const fs = await import('node:fs')
     const os = await import('node:os')
     const path = await import('node:path')
-    const { resolveOmniRunDirCandidates, ensureWritableDir } = await import(
-      '../omni-service-launcher'
-    )
+    const { resolveOmniRunDirCandidates, ensureWritableDir } =
+      await import('../omni-service-launcher')
 
     const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'omni-rundir-test-'))
     try {

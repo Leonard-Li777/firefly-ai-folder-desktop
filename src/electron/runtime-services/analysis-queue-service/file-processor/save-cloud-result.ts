@@ -10,6 +10,7 @@ import {
   sanitizeFilename,
   cleanSmartName,
   sanitizeAITagValue,
+  isControlledCodeLeak,
   isValidAITag,
   insertTagToDb,
   isTagProvenanceGroup,
@@ -427,8 +428,8 @@ export async function saveCloudResult(
 
           if (!tagName && !tagCode) continue
 
-          // 清洗顺序不能错：必须先清洗（去引号 "“”" 等非法字符），再校验维度名——
-          // "“应用数据细分”" 清洗后为 "应用数据细分"，实为已有维度名，应被过滤而非入库
+          // 清洗顺序不能错：必须先拦截内部受控代码泄露（防去点整容绕过），再清洗（去引号等非法字符），最后校验维度名
+          if (tagName && isControlledCodeLeak(tagName)) continue
           const cleanName = sanitizeAITagValue(tagName).trim()
           if (!cleanName || !isValidAITag(cleanName, officialDimNames)) continue
 
@@ -545,9 +546,13 @@ export async function saveCloudResult(
                 )
                 tagsChanged = true
               } catch {
-                // 兜底：按离线确定性编码派生合法 code 并建立自然主键关联
+                // 兜底：仅当上游传入合法扩展码且未含受控码泄露时复用，否则按离线确定性编码派生合法 code
+                const isSafeExtCode =
+                  tagCode.startsWith('_ext.') &&
+                  DeterministicCodeGenerator.isValidCode(tagCode) &&
+                  !isControlledCodeLeak(tagCode)
                 const finalTagCode =
-                  tagCode ||
+                  (isSafeExtCode ? tagCode : '') ||
                   DeterministicCodeGenerator.generateUnique(cleanName, 'zh-CN', {
                     lookupExistingName: DeterministicCodeGenerator.createDbLookup(db)
                   })

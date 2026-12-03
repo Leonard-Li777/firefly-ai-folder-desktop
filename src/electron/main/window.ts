@@ -438,6 +438,14 @@ export const createSplash = (initialMessage = ''): BrowserWindow => {
 
   const bootImageUrl = pathToFileURL(bootImagePath).toString()
 
+  splashWindow.once('show', () => {
+    mark('splash:shown')
+  })
+  // show:true 构造在部分 Windows 环境下建窗瞬间已处于可见态，同步兜底保证不漏记（mark 自身幂等去重）
+  if (splashWindow.isVisible()) {
+    mark('splash:shown')
+  }
+
   void splashWindow.loadURL(
     `data:text/html;charset=UTF-8,${encodeURIComponent(getSplashHtml(bootImageUrl, initialMessage))}`
   )
@@ -537,15 +545,16 @@ export const createMainWindow = (): BrowserWindow => {
     const warmupTimer = setTimeout(async () => {
       try {
         if (mainWindow.isDestroyed()) return
-        const { hasDimensionGroupsBeenTriggered } = await import(
-          '../runtime-services/filesystem/virtual-directory-service/tag-tree-query-dimension-tree'
-        )
+        const { hasDimensionGroupsBeenTriggered } =
+          await import('../runtime-services/filesystem/virtual-directory-service/tag-tree-query-dimension-tree')
         if (hasDimensionGroupsBeenTriggered()) return
         const { databaseService } = await import('../runtime-services/database/database-service')
-        const { virtualDirectoryService } = await import(
-          '../runtime-services/filesystem/virtual-directory-service'
-        )
-        if (!databaseService.db || typeof (databaseService as any).getCurrentWorkspaceDirectory !== 'function') {
+        const { virtualDirectoryService } =
+          await import('../runtime-services/filesystem/virtual-directory-service')
+        if (
+          !databaseService.db ||
+          typeof (databaseService as any).getCurrentWorkspaceDirectory !== 'function'
+        ) {
           return
         }
         const currentDir = await (databaseService as any).getCurrentWorkspaceDirectory()

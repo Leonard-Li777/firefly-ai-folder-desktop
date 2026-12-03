@@ -1,4 +1,11 @@
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '../ui/dialog'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle
+} from '../ui/dialog'
 
 import { Button } from '../ui/button'
 import { MaterialIcon } from '../../lib/utils'
@@ -91,6 +98,9 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
       <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{t('关于萤核智能文件夹')}</DialogTitle>
+          <DialogDescription className="sr-only">
+            {t('查看萤核智能文件夹版本、引擎状态、开源致谢与更新信息')}
+          </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-8 py-4">

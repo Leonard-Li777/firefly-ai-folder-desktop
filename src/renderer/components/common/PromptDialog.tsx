@@ -1,5 +1,12 @@
 import React, { useState, useEffect } from 'react'
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../ui/dialog'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter
+} from '../ui/dialog'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
 import { t } from '@app/languages'
@@ -40,12 +47,12 @@ export const PromptDialog: React.FC<PromptDialogProps> = ({
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{message}</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4 py-4">
-          <p className="text-sm text-muted-foreground">{message}</p>
           <Input
             value={value}
-            onChange={(e) => setValue(e.target.value)}
+            onChange={e => setValue(e.target.value)}
             placeholder={placeholder}
             autoFocus
           />

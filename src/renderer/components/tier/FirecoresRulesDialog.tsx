@@ -203,6 +203,9 @@ export const FirecoresRulesDialog: React.FC<FirecoresRulesDialogProps> = ({
         >
           <DialogHeader>
             <DialogTitle>{t('萤火规则')}</DialogTitle>
+            <DialogDescription className="sr-only">
+              {t('查看萤火获取途径、收支流水与目录额度解锁规则')}
+            </DialogDescription>
           </DialogHeader>
 
           <Tabs
@@ -1333,7 +1336,8 @@ const ConsumptionDetailTab: React.FC = () => {
                                   {adminAxes.tierAxis.enterpriseDeviceCount != null &&
                                     adminAxes.tierAxis.enterpriseDeviceCount > 0 && (
                                       <span>
-                                        {t('授权设备数')}: {adminAxes.tierAxis.enterpriseDeviceCount}
+                                        {t('授权设备数')}:{' '}
+                                        {adminAxes.tierAxis.enterpriseDeviceCount}
                                       </span>
                                     )}
                                 </>
@@ -1343,7 +1347,10 @@ const ConsumptionDetailTab: React.FC = () => {
                                   {adminAxes.entitlementAxis.action === 'add'
                                     ? t('新增权益')
                                     : t('移除权益')}
-                                  : {getEntitlementDisplayName(adminAxes.entitlementAxis.entitlementType)}
+                                  :{' '}
+                                  {getEntitlementDisplayName(
+                                    adminAxes.entitlementAxis.entitlementType
+                                  )}
                                 </span>
                               )}
                               {adminReasonText && (
