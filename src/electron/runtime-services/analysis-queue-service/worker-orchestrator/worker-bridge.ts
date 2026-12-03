@@ -17,13 +17,16 @@ import { MessageChannel, Worker, type MessagePort } from 'node:worker_threads'
 import type { Database } from 'better-sqlite3'
 import { LogCategory, logger } from '@firefly/shared'
 import type {
+  AnalysisWriteSet,
+  PerceptionRawArtifact,
+  VideoSegmentWriteSet,
   WorkerConfigSnapshot,
   WorkerInMessage,
   WorkerOutMessage,
   WorkerQueueItem
 } from './protocol'
 import { WriteSetBatchDispatcher, type WriteAckItem } from './write-set-batch-dispatcher'
-import type { AnalysisWriteSet, VideoSegmentWriteSet } from './protocol'
+import { buildWriteSetFromPerceptionRaw } from './stage2-thin-worker-glue'
 
 const MAX_WORKER_RESTARTS = 5
 const WORKER_RESTART_BASE_DELAY_MS = 1000
@@ -49,6 +52,12 @@ export interface WorkerOrchestratorBridgeDeps {
   getInitialConfig?: () => WorkerConfigSnapshot
   /** 可覆盖 Worker 入口路径（便于单测与开发/生产双模式定位） */
   workerScriptPath?: string
+  /** Wave 3b 主进程轻量胶水钩子：接收薄 Worker 回传的 PerceptionRawArtifact 并组装 AnalysisWriteSet */
+  onPerceptionRaw?: (
+    artifact: PerceptionRawArtifact
+  ) => Promise<AnalysisWriteSet | null> | AnalysisWriteSet | null
+  /** 写回执上抛通知（供主进程触发 StageNotifier 唤醒 GPU 消费者接力 Stage 3/4） */
+  onWriteAckReceived?: (ack: WriteAckItem) => void
   onProgress?: (queueId: number, stage: number, pct: number) => void
   onItemFailed?: (queueId: number, errorMessage: string, retryable: boolean) => void
   onHeartbeat?: (hb: {
@@ -212,16 +221,26 @@ export class WorkerOrchestratorBridge {
     this.postToWorker({ type: 'UPDATE_CONFIG', patch })
   }
 
-  /** 向 Worker 回发写集回执 */
+  /** 向 Worker 回发写集回执（透传 fileFingerprint 并触发上层 StageNotifier 回调） */
   sendWriteAck(ack: WriteAckItem): void {
     this.inflightQueueIds.delete(ack.queueId)
     this.postToWorker({
       type: 'WRITE_ACK',
       queueId: ack.queueId,
+      fileFingerprint: ack.fileFingerprint,
       result: ack.result,
       errorKind: ack.errorKind,
       reason: ack.reason
     })
+    try {
+      this.deps.onWriteAckReceived?.(ack)
+    } catch (err) {
+      logger.warn(
+        LogCategory.ANALYSIS_QUEUE,
+        `[WorkerBridge] onWriteAckReceived 回调异常 (queueId=${ack.queueId}):`,
+        err
+      )
+    }
   }
 
   /** 优雅销毁 Worker 线程（应用退出时由 AnalysisQueueService.dispose() 调用） */
@@ -259,6 +278,10 @@ export class WorkerOrchestratorBridge {
       case 'READY': {
         this.ready = true
         this.restartCount = 0
+        break
+      }
+      case 'PERCEPTION_RAW': {
+        void this.handlePerceptionRaw(msg.payload)
         break
       }
       case 'WRITE_SET': {
@@ -306,6 +329,29 @@ export class WorkerOrchestratorBridge {
         }
         break
       }
+    }
+  }
+
+  /** Wave 3b：接收薄 Worker 零拷贝 PerceptionRawArtifact → 主进程胶水组装 WriteSet → 投递写进程 */
+  private async handlePerceptionRaw(artifact: PerceptionRawArtifact): Promise<void> {
+    try {
+      const writeSet = this.deps.onPerceptionRaw
+        ? await this.deps.onPerceptionRaw(artifact)
+        : await buildWriteSetFromPerceptionRaw(artifact)
+      if (!writeSet) {
+        this.inflightQueueIds.delete(artifact.queueId)
+        return
+      }
+      this.deps.writeDispatcher.enqueue(writeSet)
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : String(err)
+      logger.warn(
+        LogCategory.ANALYSIS_QUEUE,
+        `[WorkerBridge] 主进程轻量胶水组装写集失败 (queueId=${artifact.queueId}):`,
+        err
+      )
+      this.inflightQueueIds.delete(artifact.queueId)
+      this.handleAnalysisFailed(artifact.queueId, errorMessage, true)
     }
   }
 

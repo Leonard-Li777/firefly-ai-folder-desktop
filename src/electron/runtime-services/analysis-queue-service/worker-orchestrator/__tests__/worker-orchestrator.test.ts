@@ -17,8 +17,8 @@ vi.mock('electron', () => ({
 import * as fs from 'node:fs'
 import * as os from 'node:os'
 import * as path from 'node:path'
-import * as zlib from 'node:zlib'
 import Database from 'better-sqlite3'
+import { decompressText } from '../../../../utils/text-compressor'
 import { GENESIS_V1_SCHEMA } from '../../../database/database'
 import { classifyWorkerErrorKind } from '../../file-processor/analysis-error-classifier'
 import {
@@ -218,10 +218,8 @@ describe('Stage 2 Worker Orchestrator (B1~B8 闭环契约)', () => {
     expect(wsMsg.payload.fileFingerprint).toMatch(/^[0-9a-f]{64}$/)
     expect(wsMsg.payload.filesUpdate.description).toBe('测试描述')
     expect(wsMsg.payload.fileContents?.contentBlob).toBeTruthy()
-    // 验证 deflateSync 与 inflateSync 同源无损解压（无 incorrect header check）
-    const inflated = zlib
-      .inflateSync(Buffer.from(wsMsg.payload.fileContents!.contentBlob!))
-      .toString('utf8')
+    // 验证 compressFieldSync 与 text-compressor.ts::decompressText 字节级同源无损解压
+    const inflated = decompressText(Buffer.from(wsMsg.payload.fileContents!.contentBlob!))
     expect(inflated).toBe(textBody)
     expect(omniMaxConcurrencyObserved).toBeLessThanOrEqual(1)
 

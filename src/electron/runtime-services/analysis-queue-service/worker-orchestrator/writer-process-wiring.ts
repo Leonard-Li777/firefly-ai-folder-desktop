@@ -17,6 +17,7 @@ export interface WriterProcessStackDeps {
   /** 降级移交回调宿主：写集实体转投本地执行器（视频段同步 ACK 闭环） */
   onDegradedAck: (ack: {
     queueId: number
+    fileFingerprint?: string
     result: 'ok' | 'stale' | 'error'
     reason?: string
   }) => void
