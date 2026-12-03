@@ -16,6 +16,7 @@ import {
   validateAndNormalizeNamingPattern,
   isSubPath,
   isPathEqual,
+  normalizeForCache,
   getCanonicalConceptName
 } from '@firefly/shared'
 import { t } from '@app/languages'
@@ -568,7 +569,12 @@ export class DirectoryContextService {
     analysis: DirectoryContextAnalysis
   ): Promise<void> {
     try {
-      analysis.namingPattern = validateAndNormalizeNamingPattern(analysis.namingPattern)
+      // 仅对非空自定义格式执行校验规范化；空串 '' 表示未自定义，必须原样保留以允许继承父级或兜底工作流
+      if (analysis.namingPattern && analysis.namingPattern.trim()) {
+        analysis.namingPattern = validateAndNormalizeNamingPattern(analysis.namingPattern)
+      } else if (analysis.namingPattern !== undefined) {
+        analysis.namingPattern = ''
+      }
       logger.debug(LogCategory.DIRECTORY_CONTEXT, `保存目录上下文分析: ${directoryPath}`)
 
       try {
@@ -721,7 +727,10 @@ export class DirectoryContextService {
       }
 
       if (updates.namingPattern !== undefined) {
-        existing.namingPattern = validateAndNormalizeNamingPattern(updates.namingPattern)
+        const trimmedPattern = updates.namingPattern.trim()
+        existing.namingPattern = trimmedPattern
+          ? validateAndNormalizeNamingPattern(trimmedPattern)
+          : ''
         existing.customConfigSnapshot.namingPattern = existing.namingPattern
         // 用户手动编辑内容时，如果未显式指定继承模式且当前为继承模式，自动设为仅当前生效
         if (
@@ -811,24 +820,27 @@ export class DirectoryContextService {
         workflowId = undefined
       }
 
-      // 查询所属工作区记录（含绑定的工作流ID与工作区级配置 JSON）
+      // 查询所属工作区记录（含绑定的工作流ID与工作区级配置 JSON），使用 isPathEqual/isSubPath 严防同前缀路径误匹配
       try {
-        const wsRow = this.db
+        const wsRows = this.db
           .prepare(
-            `
-            SELECT w.bound_workflow_id AS bound_workflow_id, w.workspace_config AS workspace_config
-            FROM workspaces w
-            WHERE w.path = ?
-               OR LOWER(w.path) = LOWER(?)
-               OR ? LIKE w.path || '%'
-               OR LOWER(?) LIKE LOWER(w.path) || '%'
-            ORDER BY LENGTH(w.path) DESC
-            LIMIT 1
-          `
+            `SELECT path, bound_workflow_id, workspace_config FROM workspaces`
           )
-          .get(directoryPath, directoryPath, directoryPath, directoryPath) as
-          | { bound_workflow_id?: string | null; workspace_config?: string | null }
-          | undefined
+          .all() as Array<{
+          path: string
+          bound_workflow_id?: string | null
+          workspace_config?: string | null
+        }>
+
+        const matchedWsRows = wsRows
+          .filter(
+            w =>
+              w.path &&
+              (isPathEqual(w.path, directoryPath) || isSubPath(w.path, directoryPath))
+          )
+          .sort((a, b) => b.path.length - a.path.length)
+
+        const wsRow = matchedWsRows[0]
 
         if (!workflowId) {
           workflowId = wsRow?.bound_workflow_id
@@ -918,54 +930,36 @@ export class DirectoryContextService {
     directoryPath: string
   ): Promise<DirectoryContextAnalysis | null> {
     try {
-      let current = await this.getDirectoryContext(directoryPath)
+      const storedCurrent = await this.getDirectoryContext(directoryPath)
       const wfNaming = await this.resolveBoundWorkflowNamingRules(directoryPath)
+      const ancestors = this.findAncestorDirectories(directoryPath)
+      const isRoot = !ancestors.length
+      const defaultMode: ConfigInheritMode = isRoot ? 'broadcast' : 'inherit'
 
-      // 判断目录自身是否曾被用户显式自定义配置（用户修改优先于工作流，包括显式保存为空）
-      const hasExplicitCustomPattern = Boolean(
-        (current?.customConfigSnapshot && 'namingPattern' in current.customConfigSnapshot) ||
-        (current?.namingPattern && current.namingPattern.trim().length > 0)
-      )
-
-      const hasExplicitCustomTemplate = Boolean(
-        (current?.customConfigSnapshot && 'namingTemplate' in current.customConfigSnapshot) ||
-        (current?.namingTemplate && current.namingTemplate.trim().length > 0)
-      )
-
-      // 如果当前目录未生成上下文画像，但所属工作区存在或绑定了工作流，构造默认有效上下文以供面板展示
-      if (!current) {
-        if (!wfNaming?.namingPattern && !wfNaming?.namingTemplate) {
-          return null
-        }
-        const isRoot = !this.findAncestorDirectories(directoryPath).length
-        const defaultMode: ConfigInheritMode = isRoot ? 'broadcast' : 'inherit'
-        current = {
-          directoryPath,
-          fileTypeDistribution: {},
-          recommendedTags: {},
-          specialFiles: [],
-          description: '',
-          namingPattern: wfNaming.namingPattern || '',
-          analysisStrategy: '',
-          namingTemplate: wfNaming.namingTemplate || '',
-          analysisStrategy_suggestion: '',
-          namingPattern_suggestion: '',
-          inheritMode: {
-            analysisStrategy: defaultMode,
-            namingPattern: defaultMode,
-            namingTemplate: defaultMode
-          },
-          confidence: 1.0,
-          analyzedAt: new Date()
-        }
+      const current: DirectoryContextAnalysis = storedCurrent || {
+        directoryPath,
+        fileTypeDistribution: {},
+        recommendedTags: {},
+        specialFiles: [],
+        description: '',
+        namingPattern: '',
+        analysisStrategy: '',
+        namingTemplate: '',
+        analysisStrategy_suggestion: '',
+        namingPattern_suggestion: '',
+        inheritMode: {
+          analysisStrategy: defaultMode,
+          namingPattern: defaultMode,
+          namingTemplate: defaultMode
+        },
+        confidence: 1.0,
+        analyzedAt: new Date()
       }
 
-      const isRoot = !this.findAncestorDirectories(directoryPath).length
-      const defaultMode: ConfigInheritMode = isRoot ? 'broadcast' : 'inherit'
       const inheritMode: {
-        analysisStrategy?: ConfigInheritMode
-        namingPattern?: ConfigInheritMode
-        namingTemplate?: ConfigInheritMode
+        analysisStrategy: ConfigInheritMode
+        namingPattern: ConfigInheritMode
+        namingTemplate: ConfigInheritMode
       } = {
         analysisStrategy: defaultMode,
         namingPattern: defaultMode,
@@ -973,106 +967,159 @@ export class DirectoryContextService {
         ...(current.inheritMode || {})
       }
 
+      // 判断当前目录在非 inherit 模式下是否曾被用户显式自定义配置（包括显式清空为空串）
+      const hasExplicitCustomPattern = Boolean(
+        (current.customConfigSnapshot && 'namingPattern' in current.customConfigSnapshot) ||
+        (current.namingPattern && current.namingPattern.trim().length > 0)
+      )
+      const hasExplicitCustomTemplate = Boolean(
+        (current.customConfigSnapshot && 'namingTemplate' in current.customConfigSnapshot) ||
+        (current.namingTemplate && current.namingTemplate.trim().length > 0)
+      )
+
       const effective: DirectoryContextAnalysis = {
         ...current,
         inheritMode,
         inheritedFrom: {}
       }
 
-      // 若目录自身尚未显式配置，以绑定工作流/工作区规则作为初始生效兜底
+      // 切回 inherit 模式时，清空本节点残留的旧值以便完全由祖先继承或工作流兜底决定
+      if (!isRoot) {
+        if (inheritMode.analysisStrategy === 'inherit') {
+          effective.analysisStrategy = ''
+        }
+        if (inheritMode.namingPattern === 'inherit') {
+          effective.namingPattern = ''
+        }
+        if (inheritMode.namingTemplate === 'inherit') {
+          effective.namingTemplate = ''
+        }
+      }
+
+      // 跟踪各字段是否已在祖先链中命中广播源，或被某级祖先的 current_only 显式阻断
+      const resolved = {
+        analysisStrategy: isRoot || inheritMode.analysisStrategy !== 'inherit',
+        namingPattern: isRoot || inheritMode.namingPattern !== 'inherit',
+        namingTemplate: isRoot || inheritMode.namingTemplate !== 'inherit'
+      }
+      const blockedByAncestor = {
+        analysisStrategy: false,
+        namingPattern: false,
+        namingTemplate: false
+      }
+
+      // 自底向上遍历祖先目录：
+      // - 遇 current_only：立即阻断该字段继续上溯（禁止祖父 broadcast 穿透）
+      // - 遇 broadcast：若祖先有有效值（或对 namingTemplate 显式设置了空串）则命中继承并停止
+      // - 遇 inherit：透传，继续上溯更远祖先
+      if (!resolved.analysisStrategy || !resolved.namingPattern || !resolved.namingTemplate) {
+        for (const ancestorPath of ancestors) {
+          if (resolved.analysisStrategy && resolved.namingPattern && resolved.namingTemplate) {
+            break
+          }
+
+          const ancestorContext = await this.getDirectoryContext(ancestorPath)
+          if (!ancestorContext) continue
+
+          const isAncestorRoot = !this.findAncestorDirectories(ancestorPath).length
+          const ancestorDefaultMode: ConfigInheritMode = isAncestorRoot ? 'broadcast' : 'inherit'
+          const ancestorMode: {
+            analysisStrategy: ConfigInheritMode
+            namingPattern: ConfigInheritMode
+            namingTemplate: ConfigInheritMode
+          } = {
+            analysisStrategy: ancestorDefaultMode,
+            namingPattern: ancestorDefaultMode,
+            namingTemplate: ancestorDefaultMode,
+            ...(ancestorContext.inheritMode || {})
+          }
+
+          // 1. AI 分析策略
+          if (!resolved.analysisStrategy) {
+            if (ancestorMode.analysisStrategy === 'current_only') {
+              blockedByAncestor.analysisStrategy = true
+              resolved.analysisStrategy = true
+            } else if (
+              ancestorMode.analysisStrategy === 'broadcast' &&
+              ancestorContext.analysisStrategy?.trim()
+            ) {
+              effective.analysisStrategy = ancestorContext.analysisStrategy
+              effective.inheritedFrom!.analysisStrategy = ancestorPath
+              resolved.analysisStrategy = true
+            }
+          }
+
+          // 2. 智能文件名格式
+          if (!resolved.namingPattern) {
+            if (ancestorMode.namingPattern === 'current_only') {
+              blockedByAncestor.namingPattern = true
+              resolved.namingPattern = true
+            } else if (
+              ancestorMode.namingPattern === 'broadcast' &&
+              ancestorContext.namingPattern?.trim()
+            ) {
+              effective.namingPattern = ancestorContext.namingPattern
+              effective.inheritedFrom!.namingPattern = ancestorPath
+              resolved.namingPattern = true
+            }
+          }
+
+          // 3. 智能文件名附加属性（仅在祖先为 broadcast 且非空，或祖先显式配置了空模板时才命中；严禁把未配置的空串 '' 当成命中截断祖父广播）
+          if (!resolved.namingTemplate) {
+            if (ancestorMode.namingTemplate === 'current_only') {
+              blockedByAncestor.namingTemplate = true
+              resolved.namingTemplate = true
+            } else if (ancestorMode.namingTemplate === 'broadcast') {
+              const ancestorHasExplicitTemplate = Boolean(
+                ancestorContext.namingTemplate?.trim() ||
+                (ancestorContext.customConfigSnapshot &&
+                  'namingTemplate' in ancestorContext.customConfigSnapshot)
+              )
+              if (ancestorHasExplicitTemplate) {
+                effective.namingTemplate = ancestorContext.namingTemplate || ''
+                effective.inheritedFrom!.namingTemplate = ancestorPath
+                resolved.namingTemplate = true
+              }
+            }
+          }
+        }
+      }
+
+      // 工作流规则兜底（严格排除 current_only 与被祖先 current_only 阻断的场景）：
+      // - 子目录：仅 inherit 模式、未命中祖先广播且未被祖先 current_only 阻断时回退工作流
+      // - 根目录：仅 broadcast 模式且用户未显式自定义该字段时回退工作流
       if (wfNaming) {
-        if (!hasExplicitCustomPattern && wfNaming.namingPattern) {
+        const allowWorkflowPattern = isRoot
+          ? inheritMode.namingPattern === 'broadcast' && !hasExplicitCustomPattern
+          : inheritMode.namingPattern === 'inherit' &&
+            !effective.inheritedFrom?.namingPattern &&
+            !blockedByAncestor.namingPattern
+        if (allowWorkflowPattern && !effective.namingPattern?.trim() && wfNaming.namingPattern) {
           effective.namingPattern = wfNaming.namingPattern
         }
-        if (!hasExplicitCustomTemplate && wfNaming.namingTemplate) {
+
+        const allowWorkflowTemplate = isRoot
+          ? inheritMode.namingTemplate === 'broadcast' && !hasExplicitCustomTemplate
+          : inheritMode.namingTemplate === 'inherit' &&
+            !effective.inheritedFrom?.namingTemplate &&
+            !blockedByAncestor.namingTemplate
+        if (allowWorkflowTemplate && !effective.namingTemplate?.trim() && wfNaming.namingTemplate) {
           effective.namingTemplate = wfNaming.namingTemplate
         }
       }
 
-      // 如果是根目录，或者全部字段是 current_only / broadcast，直接返回自身配置
-      const needsInherit =
-        !isRoot &&
-        (inheritMode.analysisStrategy === 'inherit' ||
-          inheritMode.namingPattern === 'inherit' ||
-          inheritMode.namingTemplate === 'inherit')
-
-      if (!needsInherit) {
-        return effective
-      }
-
-      // 向上寻找祖先目录并查找广播/生效配置
-      const ancestors = this.findAncestorDirectories(directoryPath)
-      for (const ancestorPath of ancestors) {
-        const ancestorContext = await this.getDirectoryContext(ancestorPath)
-        if (!ancestorContext) continue
-
-        const isAncestorRoot = !this.findAncestorDirectories(ancestorPath).length
-        const ancestorDefaultMode: ConfigInheritMode = isAncestorRoot ? 'broadcast' : 'inherit'
-        const ancestorMode: {
-          analysisStrategy?: ConfigInheritMode
-          namingPattern?: ConfigInheritMode
-          namingTemplate?: ConfigInheritMode
-        } = {
-          analysisStrategy: ancestorDefaultMode,
-          namingPattern: ancestorDefaultMode,
-          namingTemplate: ancestorDefaultMode,
-          ...(ancestorContext.inheritMode || {})
-        }
-
-        // 检查分析策略：祖先未显式阻断(not current_only)且当前需要继承
-        if (
-          inheritMode.analysisStrategy === 'inherit' &&
-          !effective.inheritedFrom?.analysisStrategy &&
-          ancestorMode.analysisStrategy !== 'current_only' &&
-          ancestorContext.analysisStrategy
-        ) {
-          effective.analysisStrategy = ancestorContext.analysisStrategy
-          if (!effective.inheritedFrom) effective.inheritedFrom = {}
-          effective.inheritedFrom.analysisStrategy = ancestorPath
-        }
-
-        // 检查智能文件名规则：祖先未显式阻断且当前需要继承，且当前目录未显式自定义
-        if (
-          !hasExplicitCustomPattern &&
-          inheritMode.namingPattern === 'inherit' &&
-          !effective.inheritedFrom?.namingPattern &&
-          ancestorMode.namingPattern !== 'current_only' &&
-          ancestorContext.namingPattern
-        ) {
-          effective.namingPattern = ancestorContext.namingPattern
-          if (!effective.inheritedFrom) effective.inheritedFrom = {}
-          effective.inheritedFrom.namingPattern = ancestorPath
-        }
-
-        // 检查智能文件名重命名模板：祖先未显式阻断且当前需要继承，且当前目录未显式自定义
-        if (
-          !hasExplicitCustomTemplate &&
-          inheritMode.namingTemplate === 'inherit' &&
-          !effective.inheritedFrom?.namingTemplate &&
-          ancestorMode.namingTemplate !== 'current_only' &&
-          ancestorContext.namingTemplate !== undefined
-        ) {
-          effective.namingTemplate = ancestorContext.namingTemplate
-          if (!effective.inheritedFrom) effective.inheritedFrom = {}
-          effective.inheritedFrom.namingTemplate = ancestorPath
-        }
-      }
-
-      // 继承链回溯完毕后，若最终仍未命中有效规则且目录未显式自定义，再次以工作流规则兜底
-      if (wfNaming) {
-        if (
-          !hasExplicitCustomPattern &&
-          !effective.namingPattern?.trim() &&
-          wfNaming.namingPattern
-        ) {
-          effective.namingPattern = wfNaming.namingPattern
-        }
-        if (
-          !hasExplicitCustomTemplate &&
-          !effective.namingTemplate?.trim() &&
-          wfNaming.namingTemplate
-        ) {
-          effective.namingTemplate = wfNaming.namingTemplate
+      // 若目录本身无落库记录，且祖先继承与工作流兜底均未产生任何有效配置，则返回 null
+      if (!storedCurrent) {
+        const hasAnyEffectiveValue = Boolean(
+          effective.analysisStrategy?.trim() ||
+            effective.namingPattern?.trim() ||
+            effective.namingTemplate?.trim() ||
+            effective.inheritedFrom?.analysisStrategy ||
+            effective.inheritedFrom?.namingPattern ||
+            effective.inheritedFrom?.namingTemplate
+        )
+        if (!hasAnyEffectiveValue) {
+          return null
         }
       }
 
@@ -1235,25 +1282,41 @@ export class DirectoryContextService {
         )
 
         const subDirConfigCache = new Map<string, DirectoryContextAnalysis | null>()
+        const currentInheritedFrom = effectiveConfig?.inheritedFrom?.namingTemplate
 
         for (const row of candidates) {
           const fileDir = pathModule.dirname(row.path)
           if (isPathEqual(fileDir, directoryPath)) {
             targetRows.push({ ...row, resolvedTemplate: template })
           } else {
-            let subConfig = subDirConfigCache.get(fileDir)
+            const cacheKey = normalizeForCache(fileDir)
+            let subConfig = subDirConfigCache.get(cacheKey)
             if (subConfig === undefined) {
               subConfig = await this.getEffectiveDirectoryConfig(fileDir)
-              subDirConfigCache.set(fileDir, subConfig)
+              subDirConfigCache.set(cacheKey, subConfig)
             }
-            // 只要子目录继承自当前目录或有效模板与当前模板一致，则应用
+            // 严格遵守多层级边界：仅处理实际继承自当前目录（或当当前目录本身为 inherit 时共享同一继承源）的子目录，
+            // 严禁穿透中间 current_only 或自定义 broadcast 边界误覆盖子孙目录文件
             const subInheritedFrom = subConfig?.inheritedFrom?.namingTemplate
             const subInheritMode = subConfig?.inheritMode?.namingTemplate
-            if (
-              (subInheritedFrom && isPathEqual(subInheritedFrom, directoryPath)) ||
-              subInheritMode === 'inherit' ||
-              !subConfig
-            ) {
+            const isInheritedFromCurrent = Boolean(
+              subInheritedFrom && isPathEqual(subInheritedFrom, directoryPath)
+            )
+            const isSameWorkflowFallback = Boolean(
+              subConfig &&
+                subInheritMode === 'inherit' &&
+                !subInheritedFrom &&
+                !currentInheritedFrom &&
+                (subConfig.namingTemplate?.trim() || '') === template
+            )
+            const isSameAncestorSource = Boolean(
+              inheritMode === 'inherit' &&
+                currentInheritedFrom &&
+                subInheritMode === 'inherit' &&
+                subInheritedFrom &&
+                isPathEqual(subInheritedFrom, currentInheritedFrom)
+            )
+            if (isInheritedFromCurrent || isSameAncestorSource || isSameWorkflowFallback) {
               targetRows.push({ ...row, resolvedTemplate: template })
             }
           }

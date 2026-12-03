@@ -1630,6 +1630,8 @@ export function registerVirtualDirectoryIPCHandlers() {
 
       if (!activeContextService) throw new Error(t('目录上下文服务未初始化'))
       await activeContextService.updateDirectoryContextAnalysis(dirPath, updates)
+      // 同步清理分析队列中该目录及其子目录的上下文缓存，避免热改配置后文件分析继续读脏缓存
+      analysisQueueService.clearDirectoryContextCache(dirPath)
       return { success: true }
     }
   )

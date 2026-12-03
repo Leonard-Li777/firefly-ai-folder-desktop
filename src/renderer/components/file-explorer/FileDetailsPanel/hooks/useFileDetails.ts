@@ -46,6 +46,25 @@ function invalidateDetailsCache(path?: string): void {
   fileDetailsCache.delete(getDetailsCacheKey(path, true))
 }
 
+/** 失效目录自身及其所有子孙路径的客户端详情缓存（父目录修改 broadcast/inherit 后防止子目录读旧缓存） */
+function invalidateDetailsCacheTree(dirPath: string): void {
+  const normBase =
+    window.electronAPI?.utils?.normalizeForCache?.(dirPath) ||
+    dirPath.toLowerCase().replace(/[\\/]+$/, '')
+  if (!normBase) return
+  for (const key of Array.from(fileDetailsCache.keys())) {
+    const sepIdx = key.indexOf('::')
+    const keyPath = sepIdx >= 0 ? key.slice(sepIdx + 2) : key
+    if (
+      keyPath === normBase ||
+      keyPath.startsWith(`${normBase}/`) ||
+      keyPath.startsWith(`${normBase}\\`)
+    ) {
+      fileDetailsCache.delete(key)
+    }
+  }
+}
+
 export function useFileDetails(
   item: FileItem | DirectoryItem | undefined,
   workspaceDirectoryPath?: string,
@@ -175,15 +194,24 @@ export function useFileDetails(
     if (!window.electronAPI?.onDirectoryContextUpdated) return
     const cleanup = window.electronAPI.onDirectoryContextUpdated(data => {
       if (data?.directoryPath) {
-        invalidateDetailsCache(data.directoryPath)
+        invalidateDetailsCacheTree(data.directoryPath)
       }
       const targetPath =
         item?.path || (item as any)?.originalPath || currentDirectoryPath || workspaceDirectoryPath
       if (!targetPath) return
-      const { isPathEqual } = window.electronAPI!.utils || {
-        isPathEqual: (a: string, b: string) => a.toLowerCase() === b.toLowerCase()
+      const { isPathEqual, isSubPath } = window.electronAPI!.utils || {
+        isPathEqual: (a: string, b: string) => a.toLowerCase() === b.toLowerCase(),
+        isSubPath: (parent: string, child: string) => {
+          const p = parent.toLowerCase().replace(/[\\/]+$/, '')
+          const c = child.toLowerCase()
+          return c.startsWith(`${p}/`) || c.startsWith(`${p}\\`)
+        }
       }
-      if (data?.directoryPath && isPathEqual(data.directoryPath, targetPath)) {
+      if (
+        data?.directoryPath &&
+        (isPathEqual(data.directoryPath, targetPath) ||
+          (isSubPath ? isSubPath(data.directoryPath, targetPath) : false))
+      ) {
         refreshAnalysis({ bypassCache: true })
       }
     })
@@ -504,6 +532,10 @@ export function useFileDetails(
       toast.success(t('目录重新分析完成'))
 
       const dirResult = await window.electronAPI!.getDirectoryAnalysisResult(targetPath)
+      invalidateDetailsCacheTree(targetPath)
+      if (dirResult) {
+        writeDetailsCache(targetPath, true, dirResult)
+      }
       setAnalysisResult(dirResult as any)
 
       if (onFileUpdated) {
@@ -539,6 +571,10 @@ export function useFileDetails(
       toast.success(t('已清空目录分析'))
 
       const dirResult = await window.electronAPI!.getDirectoryAnalysisResult(analysisResult.path)
+      invalidateDetailsCacheTree(analysisResult.path)
+      if (dirResult) {
+        writeDetailsCache(analysisResult.path, true, dirResult)
+      }
       setAnalysisResult(dirResult as any)
 
       if (onFileUpdated) {

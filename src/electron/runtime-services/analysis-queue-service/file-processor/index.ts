@@ -516,30 +516,148 @@ export class FileProcessor {
    * @returns 需要请求 Markitdown Server 的缺失指标列表
    */
   /**
-   * 解析工作区绑定的工作流命名规则配置 (包含智能文件名格式与附加属性模板)
+   * 统一获取用于 AI 推理的有效目录上下文（先确保父目录上下文就绪，再通过 getEffectiveDirectoryConfig
+   * 合并多层级继承、工作区自定义配置与工作流预设规则，避免绕过多层级继承或忽略 workspace_config）
    */
-  private async resolveWorkflowNamingConfig(
-    rootWorkspaceDir?: any
-  ): Promise<{ namingPattern?: string; namingTemplate?: string } | null> {
-    if (!rootWorkspaceDir?.bound_workflow_id) return null
+  private async resolveEffectiveDirectoryContextForInference(parentDir: string): Promise<any> {
+    const rawContext = await this.analyzeDirectoryContext(parentDir, false)
     try {
-      const wfRecord = await databaseService.getLocalWorkflowById(
-        rootWorkspaceDir.bound_workflow_id
-      )
-      if (wfRecord) {
-        return {
-          namingPattern: wfRecord.naming_pattern?.trim() || undefined,
-          namingTemplate: wfRecord.naming_template?.trim() || undefined
-        }
+      const { directoryContextService } = await import('../../../main/state')
+      const effectiveConfig = await directoryContextService?.getEffectiveDirectoryConfig(parentDir)
+      if (effectiveConfig) {
+        return effectiveConfig
       }
     } catch (err) {
       logger.warn(
         LogCategory.ANALYSIS_QUEUE,
-        `[工作流命名] 获取绑定工作流命名配置失败: ${rootWorkspaceDir.bound_workflow_id}`,
+        `[目录上下文] 解析有效继承配置失败，回退原始上下文: ${parentDir}`,
         err
       )
     }
-    return null
+    return rawContext
+  }
+
+  /**
+   * 在标签仲裁（executeProTagReconciliation）落库后统一执行命名模板后处理渲染，
+   * 保证实时分析（并行 GPU 分支与串行分支）与批量应用模板使用完全一致的标签源、作者源与 DSL 求值口径。
+   */
+  private async applyEffectiveNamingTemplatePostReconciliation(params: {
+    db: any
+    fileFingerprint: string
+    filePath: string
+    coreSmartName: string
+    origExt: string
+    stats: { size?: number; mtime?: Date; birthtime?: Date }
+    processResult: any
+    dimResult: any
+    fallbackDirectoryContext?: any
+  }): Promise<void> {
+    const {
+      db,
+      fileFingerprint,
+      filePath,
+      coreSmartName,
+      origExt,
+      stats,
+      processResult,
+      dimResult,
+      fallbackDirectoryContext
+    } = params
+
+    try {
+      const parentDir = path.dirname(filePath)
+      const { directoryContextService } = await import('../../../main/state')
+      const effectiveDirConfig =
+        (await directoryContextService?.getEffectiveDirectoryConfig(parentDir)) ||
+        fallbackDirectoryContext
+      const template = effectiveDirConfig?.namingTemplate?.trim()
+      if (!template) return
+
+      // 从数据库读取刚刚仲裁落库的完整标签集合（包含 CPU 事实标签如文件类型/设备型号 + AI 标签）
+      const tagsRows = db
+        .prepare(
+          `
+          SELECT
+            ft.name,
+            ftr.tag_code,
+            COALESCE(NULLIF(ftr.via_parent_code, ''), ftr.tag_code) as dimension_code
+          FROM file_tag_relations ftr
+          LEFT JOIN file_tags_private ft ON ft.code = ftr.tag_code
+          WHERE ftr.file_fingerprint = ?
+        `
+        )
+        .all(fileFingerprint) as Array<{
+        name: string | null
+        tag_code: string
+        dimension_code: string
+      }>
+
+      const targetLocale =
+        ConfigOrchestrator.getInstance().getValue<string>('DEFAULT_LANGUAGE') || 'zh-CN'
+      const isZh = targetLocale.toLowerCase().startsWith('zh')
+
+      const dimensionTags: Record<string, string> = {
+        ...(dimResult?.dimensionTags || (dimResult?.dimensions ? dimResult.dimensions : {}))
+      }
+      tagsRows.forEach(tr => {
+        let name = tr.name || ''
+        if (!name && tr.tag_code) {
+          if (isZh) {
+            name = getCanonicalConceptName(tr.tag_code) || ''
+          }
+          if (!name) {
+            const map = databaseService.resolveTagDisplayNames([tr.tag_code], targetLocale)
+            name = map[tr.tag_code] || ''
+          }
+          if (!name || name === tr.tag_code) {
+            const parts = tr.tag_code.split('.')
+            name = parts[parts.length - 1] || tr.tag_code
+          }
+        }
+        if (tr.dimension_code && name) {
+          dimensionTags[tr.dimension_code] = name
+        }
+      })
+
+      const fileRenameContext = {
+        id: 0,
+        path: filePath,
+        name: path.basename(filePath),
+        smartName: coreSmartName,
+        rawSmartName: coreSmartName,
+        size: stats?.size,
+        extension: path.extname(filePath).replace(/^\./, ''),
+        modifiedAt: stats?.mtime,
+        createdAt: stats?.birthtime,
+        qualityScore: processResult?.qualityScore,
+        tags:
+          tagsRows.length > 0
+            ? tagsRows.map(tr => ({ dimensionName: tr.dimension_code, tagValue: tr.name }))
+            : dimResult?.tags || [],
+        dimensionTags,
+        metadata: processResult?.metadata,
+        author: processResult?.author || processResult?.metadata?.author,
+        language: processResult?.language || processResult?.metadata?.language
+      }
+
+      const rendered = NamingDSLEngine.renderTemplate(template, fileRenameContext, 1, true)
+      if (rendered && rendered.trim()) {
+        const dotExt = origExt.startsWith('.') ? origExt : origExt ? `.${origExt}` : ''
+        let finalTemplatedName = rendered.trim()
+        if (dotExt && !finalTemplatedName.toLowerCase().endsWith(dotExt.toLowerCase())) {
+          finalTemplatedName = `${finalTemplatedName}${dotExt}`
+        }
+        db.prepare(
+          'UPDATE files SET smart_name = ?, smart_name_template_source = ?, modified_at = CURRENT_TIMESTAMP WHERE file_fingerprint = ?'
+        ).run(finalTemplatedName, 'template', fileFingerprint)
+      }
+    } catch (templateErr) {
+      logger.warn(
+        LogCategory.ANALYSIS_QUEUE,
+        `[智能命名模板] 仲裁后渲染命名模板失败: ${filePath}`,
+        templateErr
+      )
+    }
   }
 
   private filterMissingIndicators(
@@ -1189,16 +1307,9 @@ export class FileProcessor {
           const parentDir = path.dirname(filePath)
           logger.debug(
             LogCategory.ANALYSIS_QUEUE,
-            `[目录上下文] 文件 ${item.name} 开始 AI 分析，优先获取/自动分析所在父级目录: ${parentDir}`
+            `[目录上下文] 文件 ${item.name} 开始 AI 分析，优先获取/解析所在父级目录有效配置: ${parentDir}`
           )
-          directoryContext = await this.analyzeDirectoryContext(parentDir, false)
-          const workflowNaming = await this.resolveWorkflowNamingConfig(rootWorkspaceDir)
-          if (workflowNaming?.namingPattern) {
-            directoryContext = {
-              ...(directoryContext || {}),
-              namingPattern: directoryContext?.namingPattern || workflowNaming.namingPattern
-            }
-          }
+          directoryContext = await this.resolveEffectiveDirectoryContextForInference(parentDir)
         } catch (dirCtxError) {
           logger.warn(
             LogCategory.ANALYSIS_QUEUE,
@@ -1368,54 +1479,9 @@ export class FileProcessor {
         // 持久化 raw_smart_name（保留原始未经模板包裹、无扩展名的 AI 核心名称）——落 files.raw_smart_name 列
         ;(processResult as any).rawSmartName = coreSmartName
 
-        // 检查当前目录或上级继承的生效命名模板
-        let appliedTemplate = false
-        try {
-          const parentDir = path.dirname(filePath)
-          const { directoryContextService } = await import('../../../main/state')
-          const effectiveDirConfig =
-            (await directoryContextService?.getEffectiveDirectoryConfig(parentDir)) ||
-            directoryContext
-          const workflowNamingForTemplate = await this.resolveWorkflowNamingConfig(rootWorkspaceDir)
-          // 若目录已解析出生效配置，严格以目录配置为准（用户显式设置为空串时严禁被工作流模板强行覆盖）
-          const template =
-            effectiveDirConfig?.namingTemplate !== undefined
-              ? effectiveDirConfig.namingTemplate.trim()
-              : workflowNamingForTemplate?.namingTemplate?.trim()
-          if (template) {
-            const fileRenameContext = {
-              id: 0,
-              path: filePath,
-              name: path.basename(filePath),
-              smartName: coreSmartName,
-              rawSmartName: coreSmartName,
-              size: currentStats.size,
-              extension: path.extname(filePath).replace(/^\./, ''),
-              modifiedAt: currentStats.mtime,
-              createdAt: currentStats.birthtime,
-              qualityScore: processResult.qualityScore,
-              tags: dimResult?.tags || [],
-              dimensionTags:
-                dimResult?.dimensionTags || (dimResult?.dimensions ? dimResult.dimensions : {}),
-              metadata: processResult.metadata,
-              author: processResult.metadata?.author,
-              language: processResult.metadata?.language
-            }
-            const rendered = NamingDSLEngine.renderTemplate(template, fileRenameContext, 1, true)
-            if (rendered && rendered.trim()) {
-              finalSmartName = rendered.trim()
-              appliedTemplate = true
-            }
-          }
-        } catch (templateErr) {
-          logger.warn(
-            LogCategory.ANALYSIS_QUEUE,
-            `[智能命名模板] 渲染命名模板失败: ${filePath}`,
-            templateErr
-          )
-        }
-
-        // 核心规范：smart_name 字段总是要保存扩展名后缀，metadata.raw_smart_name 才不包含扩展名
+        // 核心规范：smart_name 字段总是要保存扩展名后缀，raw_smart_name 才不包含扩展名
+        // 注：namingTemplate 后处理渲染统一延后至 executeProTagReconciliation 标签仲裁落库之后执行，
+        // 确保 CPU 事实标签（文件类型/设备型号等）与 AI 标签均已就绪。
         const dotExt = origExt.startsWith('.') ? origExt : origExt ? `.${origExt}` : ''
         if (dotExt && !finalSmartName.toLowerCase().endsWith(dotExt.toLowerCase())) {
           finalSmartName = `${finalSmartName}${dotExt}`
@@ -1452,7 +1518,7 @@ export class FileProcessor {
           cpuSkipped,
           undefined, // stage1Benchmark
           coreNameSource,
-          appliedTemplate ? 'template' : null
+          null
         )
 
         const existingMagikaGroup =
@@ -1507,6 +1573,19 @@ export class FileProcessor {
           extension: path.extname(filePath).replace(/^\./, '').toLowerCase(),
           resolveControlledCode: (lemma: string) =>
             databaseService.findTagCodeByLemma(lemma)?.tagCode
+        })
+
+        // 标签仲裁完成后再执行命名模板后处理渲染，确保 CPU 事实标签与 AI 标签均可被 {TAG:...} 命中
+        await this.applyEffectiveNamingTemplatePostReconciliation({
+          db,
+          fileFingerprint,
+          filePath,
+          coreSmartName,
+          origExt,
+          stats: currentStats,
+          processResult,
+          dimResult,
+          fallbackDirectoryContext: directoryContext
         })
 
         queueFtsSync(fileFingerprint)
@@ -3384,7 +3463,7 @@ export class FileProcessor {
       // 执行到此必然是 quick_name / full 模式（simple 模式已在上方 return，不执行 AI 阶段）。
       try {
         const parentDir = path.dirname(filePath)
-        directoryContext = await this.analyzeDirectoryContext(parentDir, false)
+        directoryContext = await this.resolveEffectiveDirectoryContextForInference(parentDir)
         if (directoryContext) {
           logger.debug(
             LogCategory.ANALYSIS_QUEUE,
@@ -3532,6 +3611,21 @@ export class FileProcessor {
         finalTargetSmartNameSource = null
       }
 
+      // 持久化 raw_smart_name（无扩展名的核心智能名），与并行 GPU 分支保持同口径
+      const serialCoreSmartName = finalTargetSmartName || originalStemNameMain
+      ;(processResult as any).rawSmartName = serialCoreSmartName
+
+      const serialOrigExt = path.extname(filePath)
+      const serialDotExt = serialOrigExt.startsWith('.')
+        ? serialOrigExt
+        : serialOrigExt
+          ? `.${serialOrigExt}`
+          : ''
+      const serialFinalSmartName =
+        serialDotExt && !serialCoreSmartName.toLowerCase().endsWith(serialDotExt.toLowerCase())
+          ? `${serialCoreSmartName}${serialDotExt}`
+          : serialCoreSmartName
+
       // ========== 保存本地分析结果 ==========
       const serialCompletionStage = analysisMode === 'quick_name' ? 3 : 4
       ;(processResult as any).effectiveAnalysisMode = analysisMode
@@ -3551,7 +3645,7 @@ export class FileProcessor {
         fileFingerprint,
         processResult,
         magikaCategory,
-        finalTargetSmartName,
+        serialFinalSmartName,
         enhancedFileType,
         thumbnailRelativePath || undefined,
         currentWorkspaceId,
@@ -3601,6 +3695,19 @@ export class FileProcessor {
         fileGroup: magikaGroup,
         extension: effectiveExt,
         resolveControlledCode: (lemma: string) => databaseService.findTagCodeByLemma(lemma)?.tagCode
+      })
+
+      // 串行分支补齐：在标签仲裁完成后统一执行命名模板后处理渲染，与并行 GPU 分支同口径
+      await this.applyEffectiveNamingTemplatePostReconciliation({
+        db,
+        fileFingerprint,
+        filePath,
+        coreSmartName: serialCoreSmartName,
+        origExt: serialOrigExt,
+        stats,
+        processResult,
+        dimResult,
+        fallbackDirectoryContext: directoryContext
       })
 
       queueFtsSync(fileFingerprint)

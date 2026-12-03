@@ -16,7 +16,7 @@ interface DetailsCardMetricsProps {
   maskClass?: string
   formatDate: (d: any) => string
   getTagColor: (index: number) => string
-  refreshAnalysis: () => void
+  refreshAnalysis: (options?: { bypassCache?: boolean }) => void
   workspaceDirectoryPath?: string
   isDirAnalysis: (res: any) => boolean
 }
@@ -58,7 +58,7 @@ export const DetailsCardMetrics: React.FC<DetailsCardMetricsProps> = ({
               isDirAnalysis={isDirAnalysis}
               getTagColor={getTagColor}
               formatDate={formatDate}
-              onRefresh={refreshAnalysis}
+              onRefresh={() => refreshAnalysis({ bypassCache: true })}
               isUnit={!!item?.isUnit}
               workspaceDirectoryPath={workspaceDirectoryPath || item?.workspaceDirectoryPath}
             />
