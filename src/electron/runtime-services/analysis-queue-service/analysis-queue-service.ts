@@ -915,8 +915,10 @@ export class AnalysisQueueService {
 
     this.running = true
     this.syncHibernationState(true)
-    // 启动/预热独立 Stage 2 worker_threads 编排线程（幂等）
-    this.workerBridge.start()
+    // Wave 1 闲置门控：仅在显式启用 Stage 2 Worker 切流时拉起 worker_threads，避免零流量空转与心跳开销
+    if (process.env.ANALYSIS_USE_STAGE2_WORKER === '1') {
+      this.workerBridge.start()
+    }
 
     // 步骤 3：若主循环已在跑则直接刷新状态并返回（抢占信号已在步骤 2 送达）
     if (this.isProcessingLoopActive) {

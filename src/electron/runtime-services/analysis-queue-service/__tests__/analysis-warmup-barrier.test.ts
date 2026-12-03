@@ -21,6 +21,7 @@ import {
   BatchPlanSession,
   DISPATCH_WINDOW_SIZE,
   PLAN_CHUNK_SIZE,
+  buildWarmupConfigSignature,
   deriveWindowWarmupPlan,
   resolveWarmupHintCode
 } from '../analysis-warmup-barrier'
@@ -322,5 +323,54 @@ describe('AnalysisWarmupBarrier & BatchPlanSession (Slice 3B)', () => {
     l3.release()
     await vi.advanceTimersByTimeAsync(5000)
     expect(coordinator.asrExpectedActive).toBe(false)
+  })
+
+  it('buildWarmupConfigSignature 覆盖 4 项视频参数，任一项变更均触发 BatchPlanSession 清空重算', async () => {
+    const baseCfg = makeEffectiveConfig({
+      videoFrameQuotaMax: 8,
+      videoSoftTokenBudget: 280,
+      videoCutSensitivity: 'medium' as any,
+      videoAnalyzeDurationSec: 60
+    } as any)
+    const profileInfo = { profile: 'gemma_unified', mrlDimension: 512 }
+    const baseSig = buildWarmupConfigSignature(baseCfg, profileInfo)
+
+    const variants = [
+      makeEffectiveConfig({ videoFrameQuotaMax: 16 } as any),
+      makeEffectiveConfig({ videoSoftTokenBudget: 140 } as any),
+      makeEffectiveConfig({ videoCutSensitivity: 'high' as any } as any),
+      makeEffectiveConfig({ videoAnalyzeDurationSec: 120 } as any)
+    ]
+
+    for (const v of variants) {
+      const nextSig = buildWarmupConfigSignature(v, profileInfo)
+      expect(nextSig).not.toBe(baseSig)
+    }
+
+    const session = new BatchPlanSession()
+    const items = [makeItem(1, 'D:\\ws\\clip.mp4')]
+    const fakePlanner = vi.fn(async (_db, _ws, slice: ReadonlyArray<AnalysisQueueItem>) => {
+      const m = new Map<number, StageReuseDecision>()
+      for (const it of slice) {
+        m.set(it.id, {
+          action: 'fresh_cpu_and_ai',
+          skipCpu: false,
+          missingReasons: ['missing'],
+          clearableTagGroups: ['fact', 'fused', 'visual'],
+          preservedTagGroups: ['user']
+        })
+      }
+      return m
+    })
+
+    await session.planChunkForWindow({} as any, 1, items, baseCfg, fakePlanner, baseSig)
+    expect(fakePlanner).toHaveBeenCalledTimes(1)
+
+    // 任一视频参数变更产生新签名 -> 必须清空旧 decisions 并重新规划
+    for (let i = 0; i < variants.length; i++) {
+      const sig = buildWarmupConfigSignature(variants[i], profileInfo)
+      await session.planChunkForWindow({} as any, 1, items, variants[i], fakePlanner, sig)
+      expect(fakePlanner).toHaveBeenCalledTimes(i + 2)
+    }
   })
 })

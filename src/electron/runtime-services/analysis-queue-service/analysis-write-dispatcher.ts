@@ -214,7 +214,8 @@ export class AnalysisWriteDispatcher {
   ): void {
     const queueManager = this.getQueueManager()
     if (!queueManager) return
-    const item = queueManager.getQueue().find(i => i.id === itemId)
+    const item =
+      queueManager.getItemById?.(itemId) ?? queueManager.getQueue().find(i => i.id === itemId)
     if (!item) return
 
     // 队列或对应工作区已暂停时，拦截在途异步回调将状态重新翻回 analyzing，防止暂停后仍产生伪 analyzing 项
