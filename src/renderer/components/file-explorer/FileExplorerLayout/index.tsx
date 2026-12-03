@@ -13,7 +13,7 @@ import { PAGE_IDS } from '../../../constants/page-ids'
 import { t } from '@app/languages'
 import { useSettingsStore } from '../../../stores/settings-store'
 import { usePreviewOverlayStore } from '../../../stores/preview-overlay-store'
-import { getPreviewRouteType, getExtFromSmartName } from '../../../lib/preview-utils'
+import { getPreviewRouteType, resolvePreviewExtension } from '../../../lib/preview-utils'
 import { FileExplorerLayoutProps, ViewMode, FileExplorerLayoutContext } from './types'
 import { cn, MaterialIcon } from '../../../lib/utils'
 import {
@@ -370,11 +370,11 @@ export const FileExplorerLayout: React.FC<FileExplorerLayoutProps> = ({
           const filePath = (item as any).originalPath || item.path
           const fileName =
             (item as any).smartName || item.name || filePath.split(/[\\/]/).pop() || ''
-          const ext =
-            (item as any).extension?.replace(/^\./, '') ||
-            getExtFromSmartName(fileName) ||
-            filePath.split('.').pop() ||
-            ''
+          const ext = resolvePreviewExtension({
+            filePath,
+            extension: (item as any).extension,
+            fileName
+          })
           const routeType = getPreviewRouteType(ext)
           if (routeType !== 'unsupported') {
             const targetCurrentTime =

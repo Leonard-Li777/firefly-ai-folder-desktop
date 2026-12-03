@@ -6,6 +6,7 @@ import { PreviewContent } from './PreviewContentLazy'
 import { usePreviewContent } from './hooks/usePreviewContent'
 import { useFileMultimodalContent } from './hooks/useFileMultimodalContent'
 import { useIsPrivateFile } from './hooks/useIsPrivateFile'
+import { resolvePreviewExtension } from '../../lib/preview-utils'
 
 interface FilePreviewPanelProps {
   className?: string
@@ -49,12 +50,6 @@ export const FilePreviewPanel: React.FC<FilePreviewPanelProps> = ({
 }) => {
   const [previewFile, setPreviewFile] = useState<Record<string, unknown> | null>(null)
 
-  /** 从文件路径提取扩展名 */
-  const getExtFromPath = (p: string) => {
-    const dot = p.lastIndexOf('.')
-    return dot > 0 ? p.slice(dot + 1) : ''
-  }
-
   const isControlled = !!externalFilePath
   /** FileItem 用 path，TreeView 节点用 originalPath */
   const filePath = isControlled
@@ -65,13 +60,15 @@ export const FilePreviewPanel: React.FC<FilePreviewPanelProps> = ({
     : (previewFile?.smartName as string) || (previewFile?.name as string) || ''
   /**
    * 扩展名获取优先级：
-   * 1. 显式传入的 extension 字段
-   * 2. 从 fileName（name 或 smartName）中提取
-   * 3. 从 filePath 中提取（兜底）
+   * 1. 物理 filePath 中的扩展名（防止脏库或 Magika 低置信度误判污染）
+   * 2. 显式传入 / previewFile 中的 extension 字段（用于无后缀文件回退）
+   * 3. 从 fileName（name 或 smartName）中提取
    */
-  const extension = isControlled
-    ? externalExtension || getExtFromPath(fileName) || getExtFromPath(filePath)
-    : (previewFile?.extension as string) || getExtFromPath(fileName) || getExtFromPath(filePath)
+  const extension = resolvePreviewExtension({
+    filePath,
+    extension: isControlled ? externalExtension : (previewFile?.extension as string),
+    fileName
+  })
 
   const currentTime = isControlled
     ? externalCurrentTime

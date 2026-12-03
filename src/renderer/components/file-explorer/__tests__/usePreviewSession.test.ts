@@ -93,4 +93,30 @@ describe('usePreviewSession Hook', () => {
     // 自动降级至 Flyfish 兜底
     expect(result.current.currentCandidate.id).toBe('flyfish_viewer_fallback')
   })
+
+  it('物理路径为 .txt 但数据库脏扩展名为 .zip 时，仍优先按物理后缀路由到原生预览器', () => {
+    const { result } = renderHook(() =>
+      usePreviewSession({
+        filePath: 'F:\\lilun\\Desktop\\[OmniService] POST apiperceive 响应成.txt',
+        fileName: '[OmniService] POST apiperceive 响应成_20261017',
+        extension: '.zip'
+      })
+    )
+
+    expect(result.current.context.extension).toBe('txt')
+    expect(result.current.currentCandidate.id).toBe('builtin_media_previewer')
+  })
+
+  it('物理文件无扩展名时，回退使用数据库推导的 extension 路由', () => {
+    const { result } = renderHook(() =>
+      usePreviewSession({
+        filePath: 'F:\\lilun\\Desktop\\README',
+        fileName: 'README',
+        extension: '.pdf'
+      })
+    )
+
+    expect(result.current.context.extension).toBe('pdf')
+    expect(result.current.currentCandidate.id).toBe('flyfish_viewer_fallback')
+  })
 })

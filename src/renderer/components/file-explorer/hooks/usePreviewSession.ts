@@ -12,6 +12,7 @@ import {
   getFileFingerprint
 } from '../../../lib/preview-types'
 import { PreviewRouter } from '../../../lib/preview-router'
+import { resolvePreviewExtension } from '../../../lib/preview-utils'
 import { logger, LogCategory } from '@firefly/shared'
 import { t } from '@app/languages'
 
@@ -69,7 +70,7 @@ export function usePreviewSession(props: UsePreviewSessionProps): UsePreviewSess
     highlightRange
   } = props
 
-  const ext = (extension || fileName.split('.').pop() || '').toLowerCase()
+  const ext = resolvePreviewExtension({ filePath, extension, fileName })
   const router = PreviewRouter.getInstance()
 
   const [generation, setGeneration] = useState(() => ++globalGenerationCounter)

@@ -7,8 +7,28 @@ export type { PreviewRouteType } from './preview-types'
  */
 export function getExtFromSmartName(name: string): string {
   if (!name) return ''
-  const dot = name.lastIndexOf('.')
-  return dot > 0 && dot < name.length - 1 ? name.slice(dot + 1).toLowerCase() : ''
+  const base = name.split(/[\\/]/).pop() || ''
+  const dot = base.lastIndexOf('.')
+  return dot > 0 && dot < base.length - 1 ? base.slice(dot + 1).toLowerCase() : ''
+}
+
+/**
+ * 解析文件预览路由使用的规范化扩展名（小写、无前导点）。
+ * 优先级：物理路径扩展名（最可信，避免脏库或 Magika 低置信度误判污染） > 显式 extension > fileName 后缀。
+ * 若物理文件本身无扩展名（如无后缀文件），则回退至数据库 extension（Magika 推导值）或 fileName 后缀。
+ */
+export function resolvePreviewExtension(params: {
+  filePath?: string
+  extension?: string
+  fileName?: string
+}): string {
+  const fromPath = getExtFromSmartName(params.filePath || '')
+  if (fromPath) return fromPath
+
+  const fromExplicit = (params.extension || '').trim().toLowerCase().replace(/^\./, '')
+  if (fromExplicit) return fromExplicit
+
+  return getExtFromSmartName(params.fileName || '')
 }
 
 export const NATIVE_EXTENSIONS = new Set([

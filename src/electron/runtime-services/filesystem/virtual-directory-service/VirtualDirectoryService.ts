@@ -31,6 +31,7 @@ import { IconManager, FOLDER_ICONS, EXCLUDED_FOLDER_ICONS } from './IconManager'
 import { TreeBuilder } from './TreeBuilder'
 import { Exporter } from './Exporter'
 import { AISchemeGenerator } from './AISchemeGenerator'
+import { cascadeDeleteCentroidPath } from './virtual-directory-centroid-service'
 import { ClusteringMode } from '../../system/omni-service'
 import { ConfigOrchestrator } from '../../../config/config-orchestrator'
 
@@ -472,6 +473,41 @@ export class VirtualDirectoryService {
       this.db
         .prepare('UPDATE virtual_directories SET updated_at = ? WHERE id = ?')
         .run(now, virtualDirectoryId)
+
+      // 4. V3 §7 (T9)：级联清理已从虚拟目录中移除的子目录质心，杜绝后续增量自动归档路由至幽灵路径
+      try {
+        const hasCentroidTable = Boolean(
+          this.db
+            .prepare(
+              "SELECT 1 FROM sqlite_master WHERE type='table' AND name='virtual_directory_centroids'"
+            )
+            .get()
+        )
+        if (hasCentroidTable) {
+          const activeDirs = new Set<string>()
+          for (const file of files) {
+            const norm = (file.relativePath || '').replace(/\\/g, '/').replace(/^\/+|\/+$/g, '')
+            if (!norm) continue
+            const dir = norm.includes('/') ? norm.slice(0, norm.lastIndexOf('/')) : norm
+            if (dir) activeDirs.add(dir)
+          }
+          const existingCentroids = this.db
+            .prepare(
+              'SELECT relative_path FROM virtual_directory_centroids WHERE virtual_directory_id = ?'
+            )
+            .all(virtualDirectoryId) as Array<{ relative_path: string }>
+          for (const row of existingCentroids) {
+            if (!activeDirs.has(row.relative_path)) {
+              cascadeDeleteCentroidPath(this.db, virtualDirectoryId, row.relative_path)
+            }
+          }
+        }
+      } catch (cascadeErr: any) {
+        logger.warn(
+          LogCategory.VIRTUAL_DIRECTORY,
+          `[VirtualDirectoryService] 级联清理失效质心失败: ${cascadeErr?.message ?? cascadeErr}`
+        )
+      }
     })()
   }
 
