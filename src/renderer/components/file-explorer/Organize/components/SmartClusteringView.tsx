@@ -50,7 +50,11 @@ export interface SmartClusteringViewProps {
   workspaceId?: number
   workspaceDirectoryPath: string
   fileIds?: number[]
-  onSaveVirtualDirectory: (name: string, tree: VirtualDirectoryNode[]) => Promise<void>
+  onSaveVirtualDirectory: (
+    name: string,
+    tree: VirtualDirectoryNode[],
+    options?: { autoRouteEnabled?: boolean }
+  ) => Promise<void>
   /** 保存按钮可用态/保存中态变更上报，供面包屑栏右侧按钮同步禁用与「正在保存...」文案 */
   onSaveStateChange?: (state: { canSave: boolean; isSaving: boolean }) => void
   onBack?: () => void
@@ -164,6 +168,7 @@ const SmartClusteringViewInner = (
   const [durationMs, setDurationMs] = useState<number>(0)
   const [errorMsg, setErrorMsg] = useState<string>('')
   const [isSaving, setIsSaving] = useState<boolean>(false)
+  const [autoRouteNewFiles, setAutoRouteNewFiles] = useState<boolean>(false)
   const [isPolishing, setIsPolishing] = useState<boolean>(false)
   const [prePolishNames, setPrePolishNames] = useState<Map<string, string> | null>(null)
 
@@ -174,6 +179,7 @@ const SmartClusteringViewInner = (
   const userDeletedDirsRef = React.useRef<Set<string>>(new Set())
   const userRenamedDirsRef = React.useRef<Map<string, string>>(new Map())
   const userMovedFilesRef = React.useRef<Map<string, UserMovedFileItem>>(new Map())
+  const userMovedSourceRef = React.useRef<Map<string, string>>(new Map())
 
   const isFirstMount = React.useRef(true)
   const currentRequestIdRef = React.useRef<number>(0)
@@ -735,9 +741,9 @@ const SmartClusteringViewInner = (
   )
 
   const handleMoveNodeOrFile = useCallback((source: any, targetNodeKey: string) => {
-    if (source.type === 'file' && source.file) {
-      const fId = getFileUniqueId(source.file)
-      userMovedFilesRef.current.set(fId, {
+    const movedFileId = source.type === 'file' && source.file ? getFileUniqueId(source.file) : null
+    if (movedFileId && source.file) {
+      userMovedFilesRef.current.set(movedFileId, {
         file: source.file,
         targetNodeKey
       })
@@ -755,6 +761,10 @@ const SmartClusteringViewInner = (
             )
             if (found) {
               targetFile = found
+              const srcKey = getNodeKey(node)
+              if (movedFileId && srcKey && srcKey !== targetNodeKey && !userMovedSourceRef.current.has(movedFileId)) {
+                userMovedSourceRef.current.set(movedFileId, srcKey)
+              }
               files = files.filter(f => (f.id ?? f.name) !== (source.file?.id ?? source.file?.name))
             }
           }
@@ -918,7 +928,7 @@ const SmartClusteringViewInner = (
     setIsSaving(true)
     try {
       const vdirName = pickDefaultVirtualDirectoryName(prompt, tree)
-      await onSaveVirtualDirectory(vdirName, tree)
+      await onSaveVirtualDirectory(vdirName, tree, { autoRouteEnabled: autoRouteNewFiles })
     } finally {
       setIsSaving(false)
     }
@@ -960,6 +970,7 @@ const SmartClusteringViewInner = (
     collectNodes(tree)
 
     const mustLink: Array<[string, string]> = []
+    const cannotLink: Array<[string, string]> = []
     for (const [fileId, movedItem] of pinnedEntries) {
       const targetNode = nodeByKey.get(movedItem.targetNodeKey)
       if (!targetNode?.files?.length) continue
@@ -977,10 +988,25 @@ const SmartClusteringViewInner = (
           if (sampled >= 3) break
         }
       }
+      const sourceKey = userMovedSourceRef.current.get(fileId)
+      if (sourceKey && sourceKey !== movedItem.targetNodeKey) {
+        const sourceNode = nodeByKey.get(sourceKey)
+        if (sourceNode?.files?.length) {
+          let srcSampled = 0
+          for (const peer of sourceNode.files as any[]) {
+            const peerFp = peer?.fileFingerprint
+            if (peerFp && peerFp !== movedFp) {
+              cannotLink.push([movedFp, peerFp])
+              srcSampled++
+              if (srcSampled >= 3) break
+            }
+          }
+        }
+      }
     }
 
-    if (mustLink.length > 0) {
-      executeClustering(prompt, { constraints: { mustLink, cannotLink: [] } })
+    if (mustLink.length > 0 || cannotLink.length > 0) {
+      executeClustering(prompt, { constraints: { mustLink, cannotLink } })
     }
   }, [executeClustering, prompt, tree])
 
@@ -1270,6 +1296,17 @@ const SmartClusteringViewInner = (
               <span>100</span>
             </div>
           </div>
+
+          {/* V3 §5.3 (T9)：新文件自动按此结构归类可选开关（默认关闭） */}
+          <label className="flex items-center gap-2 pt-2 border-t border-border/40 text-xs text-foreground/85 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={autoRouteNewFiles}
+              onChange={e => setAutoRouteNewFiles(e.target.checked)}
+              className="rounded border-border text-primary focus:ring-primary"
+            />
+            <span>{t('新文件自动按此结构归类')}</span>
+          </label>
         </div>
 
         {/* 脏状态与手动微调保留提示栏 */}

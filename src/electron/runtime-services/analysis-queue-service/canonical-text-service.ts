@@ -239,6 +239,13 @@ export class CanonicalTextService {
       if (isGemma && isTextlessImage(source)) {
         // gemma 无字图片：只固化文本，保留阶段一视觉向量，不嵌入、不 upsert
         dao.updateCanonicalVectorState(fileFingerprint, 'visual_only')
+        void this.triggerAutoVirtualDirectoryRouting(
+          fileFingerprint,
+          'visual_only',
+          null,
+          profile,
+          dim
+        )
         return 'visual_only'
       }
 
@@ -286,6 +293,7 @@ export class CanonicalTextService {
       }
 
       dao.updateCanonicalVectorState(fileFingerprint, 'ready')
+      void this.triggerAutoVirtualDirectoryRouting(fileFingerprint, 'ready', vector, profile, dim)
       return 'ready'
     } catch (err: any) {
       // 兜底：读取/组装阶段异常同样不阻断调用方
@@ -299,6 +307,68 @@ export class CanonicalTextService {
         `[Canonical] 固化异常，状态置 failed: fp=${fileFingerprint}, 原因=${err?.message ?? err}`
       )
       return 'failed'
+    }
+  }
+
+  /**
+   * V3 §5.3 (T9 / AC-9)：文件到达 ready 或 visual_only 终态后，非阻塞触发已开启自动归档虚拟目录的质心路由。
+   */
+  private async triggerAutoVirtualDirectoryRouting(
+    fileFingerprint: string,
+    state: 'ready' | 'visual_only',
+    vector: number[] | null,
+    embeddingProfile: string,
+    embeddingDim: number
+  ): Promise<void> {
+    try {
+      const db = databaseService.db
+      if (!db) return
+
+      const wsFiles = db
+        .prepare(
+          `SELECT wf.id AS fileId, wf.workspace_id AS workspaceId
+           FROM workspace_files wf
+           WHERE wf.file_fingerprint = ?`
+        )
+        .all(fileFingerprint) as Array<{ fileId: number; workspaceId: number }>
+      if (wsFiles.length === 0) return
+
+      const hasAutoEnabled = db
+        .prepare(
+          `SELECT 1 FROM virtual_directory_centroids
+           WHERE auto_route_enabled = 1
+             AND workspace_id IN (${wsFiles.map(() => '?').join(',')})
+           LIMIT 1`
+        )
+        .get(...wsFiles.map(r => r.workspaceId))
+      if (!hasAutoEnabled) return
+
+      let resolvedVec = vector
+      if (!resolvedVec) {
+        const { omniClient } = await import('../../services/omni-client')
+        const vecRes = await omniClient.getVectors([fileFingerprint], embeddingDim, 5000)
+        resolvedVec = vecRes?.vectors?.[0]?.vector ?? null
+      }
+
+      const { routeFileToAutoVirtualDirectories } = await import(
+        '../filesystem/virtual-directory-service/virtual-directory-centroid-service'
+      )
+      for (const row of wsFiles) {
+        routeFileToAutoVirtualDirectories(db, {
+          workspaceId: row.workspaceId,
+          fileId: row.fileId,
+          fileFingerprint,
+          canonicalVectorState: state,
+          fileEmbedding: resolvedVec,
+          embeddingProfile,
+          embeddingDim
+        })
+      }
+    } catch (err: any) {
+      logger.warn(
+        LogCategory.ANALYSIS_QUEUE,
+        `[Canonical] 自动归档质心路由失败（不影响分析终态）: fp=${fileFingerprint}, 原因=${err?.message ?? err}`
+      )
     }
   }
 
