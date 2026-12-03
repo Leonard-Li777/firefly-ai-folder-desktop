@@ -280,7 +280,6 @@ export async function extractVideoFrameAsWebp(
 
   // 在 await probeVideoInfo 之前预注册 inFlightMeta，避免虚拟行在 ffprobe 探测期间离屏取消时丢失信号
   let probeMeta = inFlightMeta.get(rawKey)
-  let createdProbeMeta = false
   if (probeMeta && !probeMeta.aborted) {
     probeMeta.refCount += 1
   } else {
@@ -291,7 +290,6 @@ export async function extractVideoFrameAsWebp(
       queueEntry: null
     }
     inFlightMeta.set(rawKey, probeMeta)
-    createdProbeMeta = true
   }
 
   const releaseProbeMeta = () => {
@@ -354,16 +352,13 @@ export async function extractVideoFrameAsWebp(
     meta = probeMeta
   } else {
     const existingTargetMeta = inFlightMeta.get(cacheKey)
-    if (existingTargetMeta && !existingTargetMeta.aborted) {
+    if (existingTargetMeta && existingTargetMeta !== probeMeta && !existingTargetMeta.aborted) {
       existingTargetMeta.refCount += probeMeta.refCount
       meta = existingTargetMeta
     } else {
-      meta = {
-        refCount: Math.max(1, createdProbeMeta ? probeMeta.refCount : 1),
-        started: false,
-        aborted: false,
-        queueEntry: null
-      }
+      // 直接将同一 probeMeta 实例迁移至 cacheKey，保证同 rawKey 并发调用方命中 inFlightFrames 时
+      // existingMeta === probeMeta 不重复累加 refCount，彻底杜绝夹紧场景引用计数泄漏
+      meta = probeMeta
       inFlightMeta.set(cacheKey, meta)
     }
     if (inFlightMeta.get(rawKey) === probeMeta && !inFlightFrames.has(rawKey)) {

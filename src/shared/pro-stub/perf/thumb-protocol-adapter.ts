@@ -51,7 +51,7 @@ export class ThumbProtocolAdapter {
   public isPathAllowed(_targetPath: string): boolean {
     return false
   }
-  public async handleRequest(_rawUrl: string): Promise<Response> {
+  public async handleRequest(_request: Request): Promise<Response> {
     return new Response('Not Implemented', { status: 404 })
   }
   public getStats() {

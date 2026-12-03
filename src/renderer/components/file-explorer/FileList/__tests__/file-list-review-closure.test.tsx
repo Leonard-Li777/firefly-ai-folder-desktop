@@ -2,6 +2,12 @@ import React from 'react'
 import { render, renderHook, act } from '@testing-library/react'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { ThumbProtocolAdapter } from '@pro/perf/thumb-protocol-adapter'
+import {
+  FloatingVideoPreviewHost as StubFloatingVideoPreviewHost,
+  floatingVideoPreviewController as stubFloatingVideoPreviewController
+} from '../../../../../shared/pro-stub/perf/floating-video-preview'
+import { ThumbProtocolAdapter as StubThumbProtocolAdapter } from '../../../../../shared/pro-stub/perf/thumb-protocol-adapter'
+import { useNavigationHistory } from '../../VirtualDirectory/hooks/useNavigationHistory'
 import { useFileListKeyboardNav } from '../hooks/useFileListKeyboardNav'
 import { usePreviewOverlayStore } from '../../../../stores/preview-overlay-store'
 import { SearchListCardPure } from '../components/SearchListCard'
@@ -138,5 +144,66 @@ describe('FileList Dual-Axis Review Closure (P1 + P2 Regression)', () => {
     const img = container.querySelector('img[src="data:image/webp;base64,cached-rep-frame"]')
     expect(img).not.toBeNull()
     expect(extractSpy).not.toHaveBeenCalled()
+  })
+
+  it('matches Pro call-site signatures in open-source pro-stub/perf modules', async () => {
+    const containerRef = { current: document.createElement('div') }
+    const { container } = render(<StubFloatingVideoPreviewHost containerRef={containerRef} />)
+    expect(container.firstChild).toBeNull()
+
+    expect(typeof stubFloatingVideoPreviewController.hide).toBe('function')
+    expect(typeof stubFloatingVideoPreviewController.getActiveState).toBe('function')
+    expect(stubFloatingVideoPreviewController.getActiveState()).toBeNull()
+    stubFloatingVideoPreviewController.scheduleHover(
+      {
+        filePath: 'D:\\v\\a.mp4',
+        seekSec: 1,
+        videoSrc: 'file:///D:/v/a.mp4#t=1',
+        anchorEl: containerRef.current
+      },
+      100
+    )
+    stubFloatingVideoPreviewController.hide()
+
+    const stubAdapter = new StubThumbProtocolAdapter({
+      getWorkspacePaths: async () => [],
+      getCommonThumbnailsDir: () => '',
+      createNativeThumbnail: async () => null,
+      renderWithSharp: async () => null
+    })
+    const resp = await stubAdapter.handleRequest(new Request('http://localhost/thumb'))
+    expect(resp.status).toBe(404)
+  })
+
+  it('resets VirtualDirectory navigationTrigger to push immediately after Back completes (no 1-frame lag)', () => {
+    let currentPath = 'Root'
+    const handleVirtualNavigate = vi.fn((next: string) => {
+      currentPath = next
+    })
+
+    const { result, rerender } = renderHook(
+      ({ path }: { path: string }) =>
+        useNavigationHistory({
+          selectedId: 1,
+          virtualCurrentPath: path,
+          handleVirtualNavigate
+        }),
+      { initialProps: { path: currentPath } }
+    )
+
+    // 1. 进入子目录 A（push）
+    rerender({ path: 'Root\\A' })
+    expect(result.current.navigationTrigger).toBe('push')
+
+    // 2. 点击后退回到 Root（pop，随后 useEffect 立即将 isHistoryNavigation 复位为 false）
+    act(() => {
+      result.current.handleBack()
+    })
+    rerender({ path: 'Root' })
+    expect(result.current.navigationTrigger).toBe('push')
+
+    // 3. 紧接着重新点击进入子目录 A：首帧即为 'push'，不会误判为 'pop'
+    rerender({ path: 'Root\\A' })
+    expect(result.current.navigationTrigger).toBe('push')
   })
 })

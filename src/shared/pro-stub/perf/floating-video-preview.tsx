@@ -26,6 +26,10 @@ export interface FloatingVideoPreviewState {
   anchorEl: HTMLElement
 }
 
+export interface FloatingVideoPreviewHostProps {
+  containerRef: React.RefObject<HTMLElement | null>
+}
+
 export function releaseVideoElementHandle(video: HTMLVideoElement | null): void {
   if (!video) return
   video.pause()
@@ -36,12 +40,13 @@ export function releaseVideoElementHandle(video: HTMLVideoElement | null): void 
 export const floatingVideoPreviewController = {
   isFailed: (_filePath: string) => false,
   markFailed: (_filePath: string, _reason?: unknown) => {},
-  scheduleHover: (_req: FloatingVideoPreviewRequest) => {},
+  scheduleHover: (_req: FloatingVideoPreviewRequest, _delayMs?: number) => {},
   cancelHover: (_anchorEl?: HTMLElement | null) => {},
-  getState: (): FloatingVideoPreviewState | null => null,
+  hide: () => {},
+  getActiveState: (): FloatingVideoPreviewState | null => null,
   subscribe: (_listener: () => void) => () => {},
   resetForTest: () => {}
 }
 
-export const FloatingVideoPreviewHost: React.FC = () => null
+export const FloatingVideoPreviewHost: React.FC<FloatingVideoPreviewHostProps> = () => null
 FloatingVideoPreviewHost.displayName = 'FloatingVideoPreviewHostStub'
