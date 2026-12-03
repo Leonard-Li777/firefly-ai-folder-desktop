@@ -969,6 +969,7 @@ jobs:
             /O"$outDir" `
             /F"Firefly-AI-Folder-Setup-CN" `
             build/stub-installer.iss
+          if ($LASTEXITCODE -ne 0) { throw "iscc 编译国内版引导器失败 (exit code: $LASTEXITCODE)" }
 
           # 编译海外版引导器 (带最新版本在线探测 + 构建时回退)
           iscc `
@@ -980,6 +981,7 @@ jobs:
             /O"$outDir" `
             /F"Firefly-AI-Folder-Setup-Global" `
             build/stub-installer.iss
+          if ($LASTEXITCODE -ne 0) { throw "iscc 编译海外版引导器失败 (exit code: $LASTEXITCODE)" }
 
           Write-Host "✅ 在线引导安装器编译完成！"
 
