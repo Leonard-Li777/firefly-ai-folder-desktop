@@ -464,10 +464,21 @@ export interface OmniHybridSearchResponse {
  */
 export type ClusteringMode = 'precise' | 'balanced' | 'complete'
 
+export type OmniClusterModality =
+  | 'image'
+  | 'audio'
+  | 'video'
+  | 'document'
+  | 'code'
+  | 'application'
+  | 'mixed'
+
 export interface OmniClusterDocument {
   fingerprint: string
   embedding: number[]
   keywords: string[]
+  /** V3 §3.2：视觉/物理属性标签（主色调、画质、水印、画幅等），默认不参与主题聚类与命名，仅在用户显式按视觉属性整理时启用 */
+  attributeKeywords?: string[]
   /** 送嵌入引擎的富文本（智能命名/文件名 + 准入关键词），供 zvec 未命中时 JIT 即时编码 */
   embeddingText?: string
   /** 阶段二固化的 canonical 语义文本（工单 08：JIT 兜底的首选输入源，严禁回写 zvec） */
@@ -482,6 +493,8 @@ export interface OmniClusterGroup {
   fingerprints: string[]
   folderName: string
   path: string[]
+  /** V3 §3.3：当簇无有效主题词回退到模态兜底目录时返回，由 Desktop 侧按当前 locale 动态本地化 */
+  fallbackCategory?: OmniClusterModality
 }
 
 export interface OmniClusterTreeResult {
@@ -494,6 +507,12 @@ export interface OmniClusterTreeResult {
 export interface OmniClusterResponse {
   success: boolean
   result?: OmniClusterTreeResult
+  /** V3 §3.1：会话级 Dendrogram 缓存键 */
+  cacheKey?: string
+  /** V3 §3.1：本次请求是否命中 Omni 内存 Dendrogram 缓存 */
+  cacheHit?: boolean
+  /** V3 §3.1：携带 cacheKey 走快路径但缓存已失效/被驱逐时返回 true，通知 Desktop 透明回退全量请求 */
+  cacheMiss?: boolean
   error?: string
 }
 
