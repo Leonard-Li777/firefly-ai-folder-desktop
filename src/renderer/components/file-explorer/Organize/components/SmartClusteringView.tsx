@@ -53,7 +53,7 @@ export interface SmartClusteringViewProps {
   onSaveVirtualDirectory: (
     name: string,
     tree: VirtualDirectoryNode[],
-    options?: { autoRouteEnabled?: boolean }
+    options?: { autoRouteEnabled?: boolean; intentConfig?: Record<string, unknown> | null }
   ) => Promise<void>
   /** 保存按钮可用态/保存中态变更上报，供面包屑栏右侧按钮同步禁用与「正在保存...」文案 */
   onSaveStateChange?: (state: { canSave: boolean; isSaving: boolean }) => void
@@ -169,6 +169,7 @@ const SmartClusteringViewInner = (
   const [errorMsg, setErrorMsg] = useState<string>('')
   const [isSaving, setIsSaving] = useState<boolean>(false)
   const [autoRouteNewFiles, setAutoRouteNewFiles] = useState<boolean>(false)
+  const [intentConfig, setIntentConfig] = useState<Record<string, unknown> | null>(null)
   const [isPolishing, setIsPolishing] = useState<boolean>(false)
   const [prePolishNames, setPrePolishNames] = useState<Map<string, string> | null>(null)
   const [isLlmReady, setIsLlmReady] = useState<boolean>(true)
@@ -186,7 +187,9 @@ const SmartClusteringViewInner = (
             setIsLlmReady(snap.effectiveMode !== 'disabled')
           }
         })
-        .catch(() => {})
+        .catch((err: unknown) => {
+          console.warn('[SmartClusteringView] 获取 LLM 网关快照失败:', err)
+        })
     }
     const unsub =
       typeof gateway.onSnapshotChanged === 'function'
@@ -296,6 +299,7 @@ const SmartClusteringViewInner = (
           setTree([])
           setSummary('')
           setDurationMs(0)
+          setIntentConfig(null)
         } else {
           const rawDirs = res.directories || []
           const mergedTree = reconcileClusteringWithUserEdits(rawDirs, {
@@ -346,6 +350,7 @@ const SmartClusteringViewInner = (
           setTree(mergedTree)
           setSummary(res.summary || '')
           setDurationMs(res.durationMs || 0)
+          setIntentConfig(((res as any).intentConfig as Record<string, unknown> | null) ?? null)
           const hasCustomizations =
             userAddedDirsRef.current.length > 0 ||
             userDeletedDirsRef.current.size > 0 ||
@@ -963,7 +968,10 @@ const SmartClusteringViewInner = (
     setIsSaving(true)
     try {
       const vdirName = pickDefaultVirtualDirectoryName(prompt, tree)
-      await onSaveVirtualDirectory(vdirName, tree, { autoRouteEnabled: autoRouteNewFiles })
+      await onSaveVirtualDirectory(vdirName, tree, {
+        autoRouteEnabled: autoRouteNewFiles,
+        intentConfig
+      })
     } finally {
       setIsSaving(false)
     }

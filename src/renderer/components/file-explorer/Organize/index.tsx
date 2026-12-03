@@ -271,7 +271,11 @@ export const Organize: React.FC = () => {
   }, [finalTree, draftTree])
 
   const handleSaveSmartClusteringVDir = useCallback(
-    async (name: string, tree: any[], options?: { autoRouteEnabled?: boolean }) => {
+    async (
+      name: string,
+      tree: any[],
+      options?: { autoRouteEnabled?: boolean; intentConfig?: Record<string, unknown> | null }
+    ) => {
       const wsId = currentWorkspaceDirectory?.id
       if (!wsId) {
         toast.error(t('缺少工作区信息，无法保存'))
@@ -281,7 +285,8 @@ export const Organize: React.FC = () => {
         const vd = await window.electronAPI!.virtualDirectory.saveFromPlan(wsId, name, {
           summary: t('智能聚类生成'),
           directories: tree,
-          autoRouteEnabled: Boolean(options?.autoRouteEnabled)
+          autoRouteEnabled: Boolean(options?.autoRouteEnabled),
+          intentConfig: options?.intentConfig ?? null
         } as any)
         window.dispatchEvent(new CustomEvent('vdir:updated', { detail: { vdirId: vd?.id } }))
         toast.success(t('已保存虚拟目录：{name}', { name: vd?.name || name }))
