@@ -360,6 +360,27 @@ function hasVisualOrNsfwCapabilitySatisfied(
   return reasons
 }
 
+/**
+ * 计算视频有效分析时长上限（秒）：`Math.min(entitlementLimit, configuredLimit)`。
+ * 未配置或 <= 0 的维度视为无上限（Infinity），避免误伤窗口外超限尾巴触发免费版/配置上限死循环。
+ */
+export function resolveEffectiveVideoLimitSec(
+  effectiveConfig: EffectiveWorkspaceAIConfigResult
+): number {
+  const params = effectiveConfig.effectiveParams as Record<string, any>
+  const configuredRaw = params?.videoAnalyzeDurationSec
+  const entitlementRaw = params?.videoMaxAnalyzeSec
+  const configuredLimit =
+    typeof configuredRaw === 'number' && Number.isFinite(configuredRaw) && configuredRaw > 0
+      ? configuredRaw
+      : Number.POSITIVE_INFINITY
+  const entitlementLimit =
+    typeof entitlementRaw === 'number' && Number.isFinite(entitlementRaw) && entitlementRaw > 0
+      ? entitlementRaw
+      : Number.POSITIVE_INFINITY
+  return Math.min(entitlementLimit, configuredLimit)
+}
+
 function buildFreshDecision(
   fingerprint: string | undefined,
   missingReasons: string[]
@@ -467,7 +488,7 @@ export class StageReusePlanner {
 
     // 批量查询视频切片/段落与视觉/融合标签历史兜底
     const videoChunksByFp = new Map<string, any[]>()
-    const seg0ByFp = new Map<string, any>()
+    const segmentsByFp = new Map<string, any[]>()
     const visualOrFusedFpSet = new Set<string>()
 
     if (fps.length > 0) {
@@ -503,11 +524,14 @@ export class StageReusePlanner {
             `SELECT file_id, segment_index, start_pts_sec, end_pts_sec, frame_count,
                     visual_embedded_count, status, params_hash, error_message
              FROM file_video_segments
-             WHERE file_id IN (${fpPlaceholders}) AND segment_index = 0`
+             WHERE file_id IN (${fpPlaceholders})
+             ORDER BY segment_index ASC`
           )
           .all(...fps) as any[]
         for (const sr of segRows) {
-          seg0ByFp.set(sr.file_id, sr)
+          const list = segmentsByFp.get(sr.file_id) ?? []
+          list.push(sr)
+          segmentsByFp.set(sr.file_id, list)
         }
       } catch (err) {
         if (!isNoSuchTableError(err)) {
@@ -740,7 +764,7 @@ export class StageReusePlanner {
         recheckedPresence,
         parsedStats,
         videoChunks: videoChunksByFp.get(fp),
-        seg0: seg0ByFp.get(fp),
+        segments: segmentsByFp.get(fp),
         presentVectorKeys,
         vectorProbeErrored,
         hasVisualOrFusedTagRel: visualOrFusedFpSet.has(fp),
@@ -860,7 +884,7 @@ export class StageReusePlanner {
     }
 
     let videoChunks: any[] | undefined
-    let seg0: any | undefined
+    let segments: any[] | undefined
     let hasVisualOrFusedTagRel = false
 
     if (category === FileCategory.VIDEO) {
@@ -880,11 +904,11 @@ export class StageReusePlanner {
         }
       }
       try {
-        seg0 = db
+        segments = db
           .prepare(
-            'SELECT segment_index, start_pts_sec, end_pts_sec, frame_count, visual_embedded_count, status, params_hash, error_message FROM file_video_segments WHERE file_id = ? AND segment_index = 0'
+            'SELECT segment_index, start_pts_sec, end_pts_sec, frame_count, visual_embedded_count, status, params_hash, error_message FROM file_video_segments WHERE file_id = ? ORDER BY segment_index ASC'
           )
-          .get(fingerprint)
+          .all(fingerprint) as any[]
       } catch (err) {
         if (!isNoSuchTableError(err)) {
           logger.warn(
@@ -961,7 +985,7 @@ export class StageReusePlanner {
       recheckedPresence,
       parsedStats,
       videoChunks,
-      seg0,
+      segments,
       presentVectorKeys,
       vectorProbeErrored,
       hasVisualOrFusedTagRel,
@@ -983,7 +1007,7 @@ function evaluateRowCompleteness(ctx: {
   recheckedPresence?: Map<string, boolean>
   parsedStats: ReturnType<typeof parseAnalysisStatsSafe>
   videoChunks: any[] | undefined
-  seg0: any | undefined
+  segments?: any[]
   presentVectorKeys: Set<string>
   vectorProbeErrored: boolean
   hasVisualOrFusedTagRel: boolean
@@ -997,7 +1021,7 @@ function evaluateRowCompleteness(ctx: {
     recheckedPresence,
     parsedStats,
     videoChunks,
-    seg0,
+    segments,
     presentVectorKeys,
     vectorProbeErrored,
     hasVisualOrFusedTagRel,
@@ -1056,9 +1080,36 @@ function evaluateRowCompleteness(ctx: {
         effectiveConfig.effectiveParams.videoSoftTokenBudget ?? 140,
         (effectiveConfig.effectiveParams.videoCutSensitivity as any) || 'medium'
       )
+      const segList = Array.isArray(segments) ? segments : []
+      const seg0 = segList.find(s => s?.segment_index === 0)
       const seg0Degraded =
         typeof seg0?.error_message === 'string' && seg0.error_message.includes('analysis_degraded')
-      if (seg0 && (seg0Degraded || !isVideoSegmentReusable(seg0, expectedParamsHash))) {
+      let videoSegmentsIncomplete = Boolean(
+        seg0 && (seg0Degraded || !isVideoSegmentReusable(seg0, expectedParamsHash))
+      )
+
+      // Wave 3a 单一事实源：校验 effectiveLimitSec = Math.min(entitlementLimit, configuredLimit)
+      // 窗口内 seg_1..N 的 pending / 未完备切片，窗口外超限尾巴直接跳过以防免费版/配置上限死循环
+      if (!videoSegmentsIncomplete && segList.length > 0) {
+        const effectiveLimitSec = resolveEffectiveVideoLimitSec(effectiveConfig)
+        for (const seg of segList) {
+          if (!seg || seg.segment_index === 0) continue
+          const startPts = typeof seg.start_pts_sec === 'number' ? seg.start_pts_sec : 0
+          if (startPts >= effectiveLimitSec) continue
+          const segDegraded =
+            typeof seg.error_message === 'string' && seg.error_message.includes('analysis_degraded')
+          if (
+            seg.status === 'pending' ||
+            segDegraded ||
+            !isVideoSegmentReusable(seg, expectedParamsHash)
+          ) {
+            videoSegmentsIncomplete = true
+            break
+          }
+        }
+      }
+
+      if (videoSegmentsIncomplete) {
         missingReasons.push('incomplete_video_segments')
       }
     }
