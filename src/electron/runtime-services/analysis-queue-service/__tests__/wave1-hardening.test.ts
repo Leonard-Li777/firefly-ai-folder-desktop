@@ -33,7 +33,11 @@ vi.mock('@pro', () => ({
 const mockDbRows: any[] = []
 vi.mock('../../database/database-service', () => ({
   databaseService: {
+    db: {
+      transaction: (fn: () => void) => () => fn()
+    },
     getAnalysisQueue: vi.fn(() => mockDbRows),
+    deleteAnalysis: vi.fn(),
     deleteAnalysisQueueItem: vi.fn(),
     deleteAnalysisQueueItemByPath: vi.fn(),
     clearPendingAnalysisQueue: vi.fn(),
@@ -189,7 +193,7 @@ describe('Wave 1 Pipeline Hardening (Ticket 01)', () => {
     expect(fpSource).not.toMatch(/preResolveControlledCandidatesBeforePersist\s*\(/)
 
     // 2. videoCreepTimer 具备 finally 清理与 aborted/终态守卫
-    expect(fpSource).toMatch(/finally\s*\{\s*clearInterval\(videoCreepTimer\)/)
+    expect(fpSource).toMatch(/finally\s*\{[\s\S]{0,200}clearInterval\(videoCreepTimer\)/)
     expect(fpSource).toMatch(
       /if\s*\(signal\?\.aborted\s*\|\|\s*item\.status\s*===\s*'completed'\s*\|\|\s*item\.status\s*===\s*'failed'\)\s*return/
     )
