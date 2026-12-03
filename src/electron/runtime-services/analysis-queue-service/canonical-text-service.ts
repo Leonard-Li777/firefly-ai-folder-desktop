@@ -45,11 +45,19 @@ const CLASSIC_CANONICAL_DIM = 384
 /**
  * 阶段二 canonical 嵌入的单次预算（毫秒）。
  *
- * 来源：方案 §3.3 步骤 7 明确写 `timeoutMs: 5000`。
- * 不沿用 `batchEmbedText` 的 10000ms 缺省值——本调用串行挂在文件分析终态之前，
- * 缺省值会把单文件完成时间放大一倍，直接侵蚀 AC13「阶段二额外耗时 P95 ≤ 300ms」。
+ * - classic_light：方案 §3.3 步骤 7 预算 `5000ms`；
+ * - gemma_unified：对齐 `omniAiBatchEmbedText` 冷启动文本塔解密预热窗口（实测约 38s），
+ *   给足 `45000ms`；热态单条推理仍 < 100ms 立即返回，零拖慢正常完成耗时，同时杜绝引擎冷启/重启期间误杀置 failed。
  */
-const CANONICAL_EMBED_TIMEOUT_MS = 5000
+const CANONICAL_EMBED_TIMEOUT_CLASSIC_MS = 5000
+const CANONICAL_EMBED_TIMEOUT_GEMMA_MS = 45000
+
+/** 按当前激活嵌入档位解析 canonical 文本嵌入超时预算（毫秒） */
+export function resolveCanonicalEmbedTimeoutMs(profile: string): number {
+  return profile.toLowerCase().includes('gemma')
+    ? CANONICAL_EMBED_TIMEOUT_GEMMA_MS
+    : CANONICAL_EMBED_TIMEOUT_CLASSIC_MS
+}
 
 /** gemma_unified 合法 MRL 维度白名单（方案 §3.4；1024 不是合法槽位） */
 const GEMMA_MRL_DIMS: ReadonlySet<number> = new Set([256, 512, 768])
@@ -91,16 +99,15 @@ function createDefaultDeps(): CanonicalTextServiceDeps {
     },
     resolveProfile: () => omniService.getEmbeddingProfile(),
     resolveGemmaDim: () => {
-      const configured = ConfigOrchestrator.getInstance().getValue<number>('EMBEDDING_MRL_DIMENSION')
+      const configured =
+        ConfigOrchestrator.getInstance().getValue<number>('EMBEDDING_MRL_DIMENSION')
       return normalizeGemmaDim(configured)
     },
     embedTexts: async (texts, profile, dim) => {
-      // 方案 §3.3 步骤 7 明确要求 5s 预算；`batchEmbedText` 缺省是 10s，
-      // 而本调用串行挂在文件分析终态上，缺省值会让单文件完成时间被放大一倍。
       const res = await omniService.batchEmbedText(texts, {
         profile,
         dim,
-        timeoutMs: CANONICAL_EMBED_TIMEOUT_MS
+        timeoutMs: resolveCanonicalEmbedTimeoutMs(profile)
       })
       return res.vectors
     },
@@ -115,11 +122,7 @@ export function normalizeGemmaDim(dim: number | null | undefined): number {
 }
 
 /** canonical hash：profile|dim|ver|text（方案 §3.3） */
-export function computeCanonicalHash(
-  profile: string,
-  dim: number,
-  text: string
-): string {
+export function computeCanonicalHash(profile: string, dim: number, text: string): string {
   return createHash('sha256')
     .update(`${profile}|${dim}|${SEMANTIC_TEXT_VERSION}|${text}`, 'utf8')
     .digest('hex')
@@ -350,9 +353,8 @@ export class CanonicalTextService {
         resolvedVec = vecRes?.vectors?.[0]?.vector ?? null
       }
 
-      const { routeFileToAutoVirtualDirectories } = await import(
-        '@pro/smart-clustering/virtual-directory-centroid-service'
-      )
+      const { routeFileToAutoVirtualDirectories } =
+        await import('@pro/smart-clustering/virtual-directory-centroid-service')
       for (const row of wsFiles) {
         routeFileToAutoVirtualDirectories(db, {
           workspaceId: row.workspaceId,
@@ -426,23 +428,23 @@ export const CANONICAL_TERMINAL_WIRING: Readonly<
 > = {
   gpu_reuse: {
     file: 'file-processor/index.ts',
-    anchor: 'solidifyCanonicalForTerminal(\'gpu_reuse\''
+    anchor: "solidifyCanonicalForTerminal('gpu_reuse'"
   },
   simple: {
     file: 'file-processor/index.ts',
-    anchor: 'solidifyCanonicalForTerminal(\'simple\''
+    anchor: "solidifyCanonicalForTerminal('simple'"
   },
   main_flow: {
     file: 'file-processor/index.ts',
-    anchor: 'solidifyCanonicalForTerminal(\'main_flow\''
+    anchor: "solidifyCanonicalForTerminal('main_flow'"
   },
   cache_hit: {
     file: 'file-processor/save-cloud-result.ts',
-    anchor: 'solidifyCanonicalForTerminal(\'cache_hit\''
+    anchor: "solidifyCanonicalForTerminal('cache_hit'"
   },
   tier1_fallback: {
     file: 'file-processor/index.ts',
-    anchor: 'solidifyCanonicalForTerminal(\'tier1_fallback\''
+    anchor: "solidifyCanonicalForTerminal('tier1_fallback'"
   }
 }
 
@@ -459,9 +461,8 @@ export async function solidifyCanonicalForTerminal(
   try {
     await canonicalTextService.solidify(fileFingerprint)
     // AC-1：文件标签/语义文本完成固化后递增工作区变更版本号，令智能聚类会话缓存立即失效重建
-    const { notifySmartClusterWorkspaceMutated } = await import(
-      '@pro/smart-clustering/smart-clustering-orchestrator'
-    )
+    const { notifySmartClusterWorkspaceMutated } =
+      await import('@pro/smart-clustering/smart-clustering-orchestrator')
     notifySmartClusterWorkspaceMutated()
   } catch (err: any) {
     logger.warn(
