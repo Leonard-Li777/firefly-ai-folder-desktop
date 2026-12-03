@@ -669,6 +669,7 @@ export class HybridSearchArbiter {
       nameMap = this.queryNameMap(Array.from(fpSet))
     }
 
+    // Spec v1.4 §3.2：高频词仅禁止单独 OR 召回，仍参与文件名精排加分，故此处有意不传 highFreqTerms
     const analyzedForNameBoost = analyzeSearchQuery(keyword, {
       extraStopwords: getSearchStopwordsSet()
     })
