@@ -1188,6 +1188,7 @@ export function registerVirtualDirectoryIPCHandlers() {
         success: true,
         summary: scheme.summary,
         directories: scheme.directories || [],
+        intentConfig: (scheme as any).intentConfig ?? null,
         durationMs: Date.now() - startTime
       }
     }
