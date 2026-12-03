@@ -32,7 +32,17 @@ interface FileExplorerState {
   currentPath: string
   loading: boolean
   error: string | null
-  sortBy: 'name' | 'size' | 'modified' | 'type' | 'smartName' | 'analysisStatus'
+  sortBy:
+    | 'name'
+    | 'size'
+    | 'modified'
+    | 'type'
+    | 'smartName'
+    | 'analysisStatus'
+    | 'analyzedAt'
+    | 'author'
+    | 'qualityScore'
+    | 'language'
   sortOrder: 'asc' | 'desc'
 
   // 文件操作
@@ -50,7 +60,17 @@ interface FileExplorerState {
 
   // 排序操作
   setSortBy: (
-    sortBy: 'name' | 'size' | 'modified' | 'type' | 'smartName' | 'analysisStatus'
+    sortBy:
+      | 'name'
+      | 'size'
+      | 'modified'
+      | 'type'
+      | 'smartName'
+      | 'analysisStatus'
+      | 'analyzedAt'
+      | 'author'
+      | 'qualityScore'
+      | 'language'
   ) => void
   toggleSortOrder: () => void
 

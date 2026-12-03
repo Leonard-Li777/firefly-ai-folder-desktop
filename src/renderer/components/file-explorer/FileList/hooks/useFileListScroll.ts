@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef } from 'react'
-import { ROW_HEIGHT, GRID_MIN_COLUMN_WIDTH, GRID_ROW_HEIGHT } from '../constants'
+import { useCallback, useRef } from 'react'
+import { ROW_HEIGHT, GRID_ROW_HEIGHT } from '../constants'
 import { useDragSelectStore } from '../../../../stores/drag-select-store'
 
 interface UseFileListScrollProps {
@@ -9,6 +9,12 @@ interface UseFileListScrollProps {
   containerSize: { width: number; height: number }
   viewMode?: string
   currentPath?: string
+  /** 来自 FileListLayoutMath 的当前真实行高（list / search-list） */
+  rowHeight?: number
+  /** 来自 FileListLayoutMath 的当前 Grid 列数 */
+  gridColumnCount?: number
+  /** 来自 FileListLayoutMath 的当前 Grid 行高 */
+  gridRowHeight?: number
   /** 拖拽框选激活期间列表滚动时同步重算选区（由 useFileListSelection 提供） */
   onDragScroll?: (scrollTop: number) => void
 }
@@ -18,8 +24,9 @@ export const useFileListScroll = ({
   hasMore,
   onLoadMore,
   containerSize,
-  viewMode,
-  currentPath,
+  rowHeight = ROW_HEIGHT,
+  gridColumnCount = 1,
+  gridRowHeight = GRID_ROW_HEIGHT,
   onDragScroll
 }: UseFileListScrollProps) => {
   // 使用 Ref 承载高频滚动偏移，彻底避免滚动每帧触发 FileList 整树 React Commit
@@ -30,6 +37,9 @@ export const useFileListScroll = ({
     hasMore,
     onLoadMore,
     containerSize,
+    rowHeight,
+    gridColumnCount,
+    gridRowHeight,
     onDragScroll
   })
   latestRef.current = {
@@ -37,13 +47,11 @@ export const useFileListScroll = ({
     hasMore,
     onLoadMore,
     containerSize,
+    rowHeight,
+    gridColumnCount,
+    gridRowHeight,
     onDragScroll
   }
-
-  // 切换视图模式或路径时重置滚动偏移
-  useEffect(() => {
-    scrollOffsetRef.current = 0
-  }, [viewMode, currentPath])
 
   const getScrollOffset = useCallback(() => scrollOffsetRef.current, [])
 
@@ -74,6 +82,7 @@ export const useFileListScroll = ({
       onLoadMore: curOnLoadMore,
       itemsLength,
       containerSize: curSize,
+      rowHeight: curRowHeight,
       onDragScroll: curOnDragScroll
     } = latestRef.current
 
@@ -93,7 +102,7 @@ export const useFileListScroll = ({
       }
     }
 
-    const totalHeight = itemsLength * ROW_HEIGHT
+    const totalHeight = itemsLength * Math.max(1, curRowHeight)
     if (offset + curSize.height >= totalHeight - 300) {
       curOnLoadMore()
     }
@@ -122,6 +131,8 @@ export const useFileListScroll = ({
       onLoadMore: curOnLoadMore,
       itemsLength,
       containerSize: curSize,
+      gridColumnCount: curColumnCount,
+      gridRowHeight: curGridRowHeight,
       onDragScroll: curOnDragScroll
     } = latestRef.current
 
@@ -139,9 +150,9 @@ export const useFileListScroll = ({
       }
     }
 
-    const columnCount = Math.max(1, Math.floor(curSize.width / GRID_MIN_COLUMN_WIDTH))
+    const columnCount = Math.max(1, curColumnCount)
     const totalRows = Math.ceil(itemsLength / columnCount)
-    const totalHeight = totalRows * GRID_ROW_HEIGHT
+    const totalHeight = totalRows * Math.max(1, curGridRowHeight)
     if (offset + curSize.height >= totalHeight - 400) {
       curOnLoadMore()
     }

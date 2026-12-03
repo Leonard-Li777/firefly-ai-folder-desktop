@@ -71,6 +71,7 @@ export interface FileListProps {
     | 'type'
     | 'smartName'
     | 'analysisStatus'
+    | 'analyzedAt'
     | 'author'
     | 'qualityScore'
     | 'language'
@@ -82,6 +83,8 @@ export interface FileListProps {
   onUp?: () => void
   onBack?: () => void
   onForward?: () => void
+  /** 导航触发语义：pop 恢复历史滚动位置，push 归零（缺省按 push） */
+  navigationTrigger?: 'push' | 'pop'
   workspaceDirectoryPath?: string
   refreshKey?: number
   pageId?: PageId

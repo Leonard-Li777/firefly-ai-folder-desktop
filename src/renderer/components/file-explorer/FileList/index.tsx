@@ -28,6 +28,14 @@ import { useFileListContextMenu } from './hooks/useFileListContextMenu'
 import { useFileListDerivedData, useFileListItemData } from './hooks/useFileListDerivedData'
 import { useFileListScroll } from './hooks/useFileListScroll'
 import { useFileListSelection } from './hooks/useFileListSelection'
+import { useScrollRestoration } from './hooks/useScrollRestoration'
+import {
+  computeGridLayout,
+  computeListFontSize,
+  computeListRowHeight,
+  computeSearchListRowHeight,
+  computeSearchListWidth
+} from '@pro/perf/file-list-layout-math'
 import { useSearchStore } from '../../../stores/search-store'
 import { useSettingsStore } from '../../../stores/settings-store'
 import { useTierStore } from '../../../stores/tier-store'
@@ -71,6 +79,7 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
     onBack,
     onForward,
     onUp,
+    navigationTrigger,
     onFirstRender,
     selectionEnabled = true,
     pageId,
@@ -87,7 +96,23 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
   )
   /** 提示条是否实际显示（真实物理目录且用户未关闭）——决定滚动区是否避让 */
   const showNoticeBar = isRealDirectory && !noticeDismissed
-  const [columnWidths, setColumnWidths] = useState<Record<string, number>>(DEFAULT_COLUMN_WIDTHS)
+  const columnWidthsStorageKey = isRealDirectory
+    ? 'file_list_column_widths_real'
+    : 'file_list_column_widths_analyzed'
+  const [columnWidths, setColumnWidths] = useState<Record<string, number>>(() => {
+    try {
+      const raw = localStorage.getItem(columnWidthsStorageKey)
+      if (raw) {
+        const parsed = JSON.parse(raw)
+        if (parsed && typeof parsed === 'object') {
+          return { ...DEFAULT_COLUMN_WIDTHS, ...parsed }
+        }
+      }
+    } catch (error) {
+      logger.warn(LogCategory.RENDERER, '[FileList] 读取持久化列宽失败:', error)
+    }
+    return { ...DEFAULT_COLUMN_WIDTHS }
+  })
   const containerRef = useRef<HTMLDivElement>(null)
   const listRef = useRef<any>(null)
   const headerRef = useRef<HTMLDivElement>(null)
@@ -145,6 +170,7 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
     columnCount,
     waterfallColumnsData,
     getAllFilesInDirectory,
+    pathToIndexMap,
     selectedPathsSet,
     totalWidth,
     isAllSelected
@@ -214,21 +240,74 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
     [items.length, hasIncludeRulesMismatch, handleOpenAdmissionRules]
   )
 
+  // 提前计算列表、搜索列表与网格动态尺寸（统一来自 FileListLayoutMath 唯一几何真源）
+  const listRowHeight = computeListRowHeight(gridCardWidth)
+  const listFontSize = computeListFontSize(gridCardWidth)
+  const effectiveSearchListWidth = computeSearchListWidth(containerSize.width)
+  const effectiveSearchListRowHeight = computeSearchListRowHeight(
+    gridCardWidth,
+    SEARCH_LIST_ROW_HEIGHT
+  )
+  const gridMetrics = computeGridLayout(
+    containerSize.width,
+    gridCardWidth,
+    gridShowFullFileName,
+    GRID_MIN_COLUMN_WIDTH
+  )
+
   // 桥接拖拽滚动联动：handleScroll 在拖拽激活时同步通知 useFileListSelection 重算选区，无需 scrollOffset state
   const syncDragScrollRef = useRef<(scrollTop: number) => void>(() => {})
   const handleDragScrollBridge = useCallback((scrollTop: number) => {
     syncDragScrollRef.current(scrollTop)
   }, [])
 
-  const { getScrollOffset, handleScroll, handleGridScroll } = useFileListScroll({
+  const { getScrollOffset, setScrollOffset, handleScroll, handleGridScroll } = useFileListScroll({
     items: effectiveItems,
     hasMore,
     onLoadMore,
     containerSize,
     viewMode,
     currentPath,
+    rowHeight: viewMode === 'search-list' ? effectiveSearchListRowHeight : listRowHeight,
+    gridColumnCount: gridMetrics.columnCount,
+    gridRowHeight: gridMetrics.rowHeight,
     onDragScroll: handleDragScrollBridge
   })
+
+  const { markNextNavigationAsPop } = useScrollRestoration({
+    currentPath,
+    viewMode,
+    sortBy,
+    sortOrder,
+    navigationTrigger,
+    activeItemPath: activeItem?.path ?? null,
+    pathToIndexMap,
+    columnCount: gridMetrics.columnCount,
+    normalizeForCache,
+    getScrollOffset,
+    setScrollOffset,
+    listRef,
+    containerRef
+  })
+
+  // 拦截 Back/Forward/Up 导航回调，自动为下一次 currentPath 变更标记 pop 恢复语义
+  const wrappedOnBack = useCallback(() => {
+    if (!onBack) return
+    markNextNavigationAsPop()
+    onBack()
+  }, [onBack, markNextNavigationAsPop])
+
+  const wrappedOnForward = useCallback(() => {
+    if (!onForward) return
+    markNextNavigationAsPop()
+    onForward()
+  }, [onForward, markNextNavigationAsPop])
+
+  const wrappedOnUp = useCallback(() => {
+    if (!onUp) return
+    markNextNavigationAsPop()
+    onUp()
+  }, [onUp, markNextNavigationAsPop])
 
   // Ref-based selection data to avoid itemData instability
   const selectedFilesRef = useRef(selectedFiles)
@@ -271,13 +350,14 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
       containerSize,
       getScrollOffset,
       containerRef,
-      onBack,
-      onUp,
-      onForward,
+      onBack: onBack ? wrappedOnBack : undefined,
+      onUp: onUp ? wrappedOnUp : undefined,
+      onForward: onForward ? wrappedOnForward : undefined,
       listRef,
       pageId,
       gridCardWidth,
-      gridShowFullFileName
+      gridShowFullFileName,
+      pathToIndexMap
     })
 
   syncDragScrollRef.current = syncDragSelectionOnScroll
@@ -335,37 +415,6 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
     })
   }, [viewMode, loading])
 
-  useEffect(() => {
-    if (listRef.current) {
-      try {
-        if (viewMode === 'list') {
-          if (typeof listRef.current.scrollToItem === 'function') {
-            listRef.current.scrollToItem(0)
-          } else if (typeof listRef.current.scrollTo === 'function') {
-            listRef.current.scrollTo(0)
-          }
-        } else if (viewMode === 'grid') {
-          if (typeof listRef.current.scrollToItem === 'function') {
-            listRef.current.scrollToItem({ columnIndex: 0, rowIndex: 0 })
-          } else if (typeof listRef.current.scrollTo === 'function') {
-            listRef.current.scrollTo({ scrollLeft: 0, scrollTop: 0 })
-          }
-        }
-      } catch (error) {
-        logger.warn(LogCategory.RENDERER, 'Failed to scroll list to top:', error)
-      }
-    }
-  }, [effectiveItems, viewMode])
-
-  // 提前计算列表与搜索列表动态尺寸，纳入 useFileListItemData useMemo，消除 JSX 内联 rowData 浅拷贝
-  const listRowHeight = Math.max(30, Math.round(32 + ((gridCardWidth - 50) / 350) * 48))
-  const listFontSize = Math.max(11, Math.min(18, Math.round(11 + ((gridCardWidth - 50) / 350) * 7)))
-  const effectiveSearchListWidth =
-    containerSize.width > 6 ? containerSize.width - 6 : containerSize.width
-  const effectiveSearchListRowHeight = Math.round(
-    Math.max(88, Math.min(220, gridCardWidth || SEARCH_LIST_ROW_HEIGHT))
-  )
-
   const { itemData, searchListData, gridData } = useFileListItemData({
     effectiveItems,
     selectedFiles,
@@ -404,12 +453,45 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
     isFreeTier
   })
 
-  const handleResize = useCallback((column: string, newWidth: number) => {
-    setColumnWidths(prev => ({
-      ...prev,
-      [column]: newWidth
-    }))
-  }, [])
+  const persistColumnWidths = useCallback(
+    (next: Record<string, number>) => {
+      try {
+        localStorage.setItem(columnWidthsStorageKey, JSON.stringify(next))
+      } catch (error) {
+        logger.warn(LogCategory.RENDERER, '[FileList] 持久化列宽失败:', error)
+      }
+    },
+    [columnWidthsStorageKey]
+  )
+
+  const handleResize = useCallback(
+    (column: string, newWidth: number) => {
+      setColumnWidths(prev => {
+        const next = { ...prev, [column]: newWidth }
+        persistColumnWidths(next)
+        return next
+      })
+    },
+    [persistColumnWidths]
+  )
+
+  const handleResetColumnWidth = useCallback(
+    (column: string) => {
+      const defaultWidth = (DEFAULT_COLUMN_WIDTHS as Record<string, number>)[column] ?? 100
+      setColumnWidths(prev => {
+        const next = { ...prev, [column]: defaultWidth }
+        persistColumnWidths(next)
+        return next
+      })
+    },
+    [persistColumnWidths]
+  )
+
+  const handleResetAllColumnWidths = useCallback(() => {
+    const next = { ...DEFAULT_COLUMN_WIDTHS }
+    setColumnWidths(next)
+    persistColumnWidths(next)
+  }, [persistColumnWidths])
 
   // 同步滚动
   const onListScroll = useCallback(
@@ -621,6 +703,9 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
           normalizeForCache={normalizeForCache}
           onFileSelect={onFileSelect}
           onResize={handleResize}
+          onResetColumnWidth={handleResetColumnWidth}
+          onResetAllColumnWidths={handleResetAllColumnWidths}
+          isRealDirectory={isRealDirectory}
           swapFileNameDisplay={swapFileNameDisplay}
           showsmartName={showsmartName}
           shouldShowField={shouldShowField}
@@ -787,17 +872,7 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
   }
 
   if (viewMode === 'grid') {
-    const gridWidth = Math.max(0, containerSize.width - 24)
-    // 单元格列宽：弹性填满容器（每列占用宽度含卡片间间隙），无右侧留白、左右对称
-    const columnWidth =
-      containerSize.width > 0 ? gridWidth / columnCount : GRID_MIN_COLUMN_WIDTH || 160
-    // 卡片内容宽度固定为滑块值（刻度线性连续）；超出部分由卡片间水平间隙吸收
-    const cardWidth = Math.min(gridCardWidth || GRID_MIN_COLUMN_WIDTH || 160, columnWidth)
-    // 如果开启了显示完整文件名，为多行文件名预留足够的高高度基准 (90px) 彻底防溢出
-    const extraTextPadding = gridShowFullFileName ? 90 : 50
-    // 垂直方向使用独立的小间隙，避免水平间隙被放大时行距同步放大、每行相隔很远
-    const rowGap = Math.max(4, Math.round(cardWidth * 0.05))
-    const rowHeight = Math.max(50, Math.round(cardWidth + extraTextPadding + rowGap))
+    const { gridWidth, columnWidth, rowHeight } = gridMetrics
     const rowCount = Math.ceil(items.length / columnCount)
 
     return (

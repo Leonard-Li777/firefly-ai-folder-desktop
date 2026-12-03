@@ -1,10 +1,12 @@
-import React from 'react'
+import React, { useMemo, useState } from 'react'
 import { DirectoryItem } from '@firefly/types'
 import { t } from '@app/languages'
 import { MaterialIcon, cn } from '../../../../lib/utils'
 import { Checkbox } from '../../../ui/checkbox'
+import { ContextMenu, ContextMenuItem } from '../../../common/ContextMenu'
 import { ColumnResizer } from './ColumnResizer'
 import { FileListProps, FileType } from '../types'
+import { useSettingsStore } from '../../../../stores/settings-store'
 
 interface FileListListHeaderProps {
   headerRef: React.RefObject<HTMLDivElement | null>
@@ -17,6 +19,9 @@ interface FileListListHeaderProps {
   normalizeForCache: (path: string) => string
   onFileSelect: (files: (FileType | DirectoryItem | string)[], isFromCheckbox?: boolean) => void
   onResize: (column: string, newWidth: number) => void
+  onResetColumnWidth?: (column: string) => void
+  onResetAllColumnWidths?: () => void
+  isRealDirectory?: boolean
   swapFileNameDisplay: boolean
   showsmartName: boolean
   shouldShowField: (field: string) => boolean
@@ -41,6 +46,9 @@ export const FileListListHeader: React.FC<FileListListHeaderProps> = ({
   normalizeForCache,
   onFileSelect,
   onResize,
+  onResetColumnWidth,
+  onResetAllColumnWidths,
+  isRealDirectory = false,
   swapFileNameDisplay,
   showsmartName,
   shouldShowField,
@@ -50,6 +58,46 @@ export const FileListListHeader: React.FC<FileListListHeaderProps> = ({
   sortOrder,
   onHeaderClick
 }) => {
+  const [headerMenu, setHeaderMenu] = useState<{ x: number; y: number } | null>(null)
+  const extraFields = useSettingsStore(s => s.config.fileListExtraFields) || [
+    'qualityScore',
+    'tags'
+  ]
+
+  const headerMenuItems = useMemo<ContextMenuItem[]>(() => {
+    const itemsList: ContextMenuItem[] = []
+    if (!isRealDirectory) {
+      const toggleableFields: Array<{ key: string; label: string }> = [
+        { key: 'qualityScore', label: t('质量评分') },
+        { key: 'description', label: t('描述') },
+        { key: 'tags', label: t('标签') },
+        { key: 'author', label: t('作者') },
+        { key: 'language', label: t('语言') },
+        { key: 'analyzedAt', label: t('分析日期') }
+      ]
+      for (const field of toggleableFields) {
+        const visible = extraFields.includes(field.key as any)
+        itemsList.push({
+          label: field.label,
+          icon: visible ? 'check_box' : 'check_box_outline_blank',
+          onClick: () => {
+            const next = visible
+              ? extraFields.filter(f => f !== field.key)
+              : [...extraFields, field.key]
+            void useSettingsStore.getState().updateConfig({ fileListExtraFields: next as any })
+          }
+        })
+      }
+    }
+    if (onResetAllColumnWidths) {
+      itemsList.push({
+        label: t('恢复默认列宽'),
+        icon: 'restart_alt',
+        onClick: onResetAllColumnWidths
+      })
+    }
+    return itemsList
+  }, [isRealDirectory, extraFields, onResetAllColumnWidths])
   const getSortIcon = (column: string) => {
     if (sortBy !== column) return null
     return sortOrder === 'asc' ? (
@@ -67,12 +115,28 @@ export const FileListListHeader: React.FC<FileListListHeaderProps> = ({
     )
   }
 
+  const nameSortKey = swapFileNameDisplay ? 'name' : 'smartName'
+
   return (
     <div
       ref={headerRef}
       className="overflow-x-auto overflow-y-hidden bg-muted/50 border-b border-border/50 flex-shrink-0 scrollbar-none"
       style={{ scrollbarWidth: 'none' }}
+      onContextMenu={e => {
+        if (headerMenuItems.length === 0) return
+        e.preventDefault()
+        e.stopPropagation()
+        setHeaderMenu({ x: e.clientX, y: e.clientY })
+      }}
     >
+      {headerMenu && (
+        <ContextMenu
+          x={headerMenu.x}
+          y={headerMenu.y}
+          items={headerMenuItems}
+          onClose={() => setHeaderMenu(null)}
+        />
+      )}
       <div
         className="flex items-center text-xs font-medium text-foreground/70 select-none uppercase tracking-wider h-10"
         style={{ width: totalWidth }}
@@ -107,20 +171,25 @@ export const FileListListHeader: React.FC<FileListListHeaderProps> = ({
             />
             <ColumnResizer
               onResize={w => onResize('checkbox', w)}
+              onResetWidth={() => onResetColumnWidth?.('checkbox')}
               currentWidth={columnWidths.checkbox}
             />
           </div>
         )}
         <div
-          className={getHeaderClass('name', 'flex-shrink-0')}
+          className={getHeaderClass(nameSortKey, 'flex-shrink-0')}
           style={{ width: columnWidths.name }}
-          onClick={() => onHeaderClick(swapFileNameDisplay ? 'name' : 'smartName')}
+          onClick={() => onHeaderClick(nameSortKey)}
         >
           <span className="truncate">
             {!swapFileNameDisplay && showsmartName ? t('智能文件名') : t('名称')}
           </span>{' '}
-          {getSortIcon(swapFileNameDisplay ? 'name' : 'smartName')}
-          <ColumnResizer onResize={w => onResize('name', w)} currentWidth={columnWidths.name} />
+          {getSortIcon(nameSortKey)}
+          <ColumnResizer
+            onResize={w => onResize('name', w)}
+            onResetWidth={() => onResetColumnWidth?.('name')}
+            currentWidth={columnWidths.name}
+          />
         </div>
         {shouldShowField('qualityScore') && (
           <div
@@ -132,6 +201,7 @@ export const FileListListHeader: React.FC<FileListListHeaderProps> = ({
             {getSortIcon('qualityScore')}
             <ColumnResizer
               onResize={w => onResize('qualityScore', w)}
+              onResetWidth={() => onResetColumnWidth?.('qualityScore')}
               currentWidth={columnWidths.qualityScore}
             />
           </div>
@@ -144,6 +214,7 @@ export const FileListListHeader: React.FC<FileListListHeaderProps> = ({
             <span className="truncate">{getFieldLabel('description')}</span>
             <ColumnResizer
               onResize={w => onResize('description', w)}
+              onResetWidth={() => onResetColumnWidth?.('description')}
               currentWidth={columnWidths.description}
             />
           </div>
@@ -154,7 +225,11 @@ export const FileListListHeader: React.FC<FileListListHeaderProps> = ({
             style={{ width: columnWidths.tags }}
           >
             <span className="truncate">{getFieldLabel('tags')}</span>
-            <ColumnResizer onResize={w => onResize('tags', w)} currentWidth={columnWidths.tags} />
+            <ColumnResizer
+              onResize={w => onResize('tags', w)}
+              onResetWidth={() => onResetColumnWidth?.('tags')}
+              currentWidth={columnWidths.tags}
+            />
           </div>
         )}
         {shouldShowField('author') && (
@@ -166,6 +241,7 @@ export const FileListListHeader: React.FC<FileListListHeaderProps> = ({
             <span className="truncate">{getFieldLabel('author')}</span> {getSortIcon('author')}
             <ColumnResizer
               onResize={w => onResize('author', w)}
+              onResetWidth={() => onResetColumnWidth?.('author')}
               currentWidth={columnWidths.author}
             />
           </div>
@@ -179,6 +255,7 @@ export const FileListListHeader: React.FC<FileListListHeaderProps> = ({
             <span className="truncate">{getFieldLabel('language')}</span> {getSortIcon('language')}
             <ColumnResizer
               onResize={w => onResize('language', w)}
+              onResetWidth={() => onResetColumnWidth?.('language')}
               currentWidth={columnWidths.language}
             />
           </div>
@@ -192,6 +269,7 @@ export const FileListListHeader: React.FC<FileListListHeaderProps> = ({
             <span className="truncate">{t('分析状态')}</span> {getSortIcon('analysisStatus')}
             <ColumnResizer
               onResize={w => onResize('analysisStatus', w)}
+              onResetWidth={() => onResetColumnWidth?.('analysisStatus')}
               currentWidth={columnWidths.analysisStatus}
             />
           </div>
@@ -206,6 +284,7 @@ export const FileListListHeader: React.FC<FileListListHeaderProps> = ({
             {getSortIcon('analyzedAt')}
             <ColumnResizer
               onResize={w => onResize('analyzedAt', w)}
+              onResetWidth={() => onResetColumnWidth?.('analyzedAt')}
               currentWidth={columnWidths.analyzedAt}
             />
           </div>
@@ -218,6 +297,7 @@ export const FileListListHeader: React.FC<FileListListHeaderProps> = ({
           <span className="truncate">{t('修改日期')}</span> {getSortIcon('modified')}
           <ColumnResizer
             onResize={w => onResize('modified', w)}
+            onResetWidth={() => onResetColumnWidth?.('modified')}
             currentWidth={columnWidths.modified}
           />
         </div>
@@ -227,7 +307,11 @@ export const FileListListHeader: React.FC<FileListListHeaderProps> = ({
           onClick={() => onHeaderClick('type')}
         >
           <span className="truncate">{t('类型')}</span> {getSortIcon('type')}
-          <ColumnResizer onResize={w => onResize('type', w)} currentWidth={columnWidths.type} />
+          <ColumnResizer
+            onResize={w => onResize('type', w)}
+            onResetWidth={() => onResetColumnWidth?.('type')}
+            currentWidth={columnWidths.type}
+          />
         </div>
         <div
           className={getHeaderClass('size', 'flex-shrink-0 justify-end')}
@@ -235,7 +319,11 @@ export const FileListListHeader: React.FC<FileListListHeaderProps> = ({
           onClick={() => onHeaderClick('size')}
         >
           <span className="truncate">{t('大小')}</span> {getSortIcon('size')}
-          <ColumnResizer onResize={w => onResize('size', w)} currentWidth={columnWidths.size} />
+          <ColumnResizer
+            onResize={w => onResize('size', w)}
+            onResetWidth={() => onResetColumnWidth?.('size')}
+            currentWidth={columnWidths.size}
+          />
         </div>
       </div>
     </div>
