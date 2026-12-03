@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useCallback, useEffect } from 'react'
+import { LogCategory, logger } from '@firefly/shared'
 import { FileItem, DirectoryItem } from '@firefly/types'
 import { FileList } from '../FileList'
 import { SEARCH_LIST_ROW_HEIGHT } from '../FileList/components/SearchListCard'
@@ -109,7 +110,7 @@ export const FileExplorerLayout: React.FC<FileExplorerLayoutProps> = ({
         return saved
       }
     } catch (e) {
-      // Ignore localStorage errors
+      logger.warn(LogCategory.RENDERER, '[FileExplorerLayout] 读取持久化的视图模式失败:', e)
     }
     return defaultViewMode
   })
@@ -128,7 +129,7 @@ export const FileExplorerLayout: React.FC<FileExplorerLayoutProps> = ({
       try {
         localStorage.setItem(pageViewModeKey, mode)
       } catch (e) {
-        // Ignore localStorage errors
+        logger.warn(LogCategory.RENDERER, '[FileExplorerLayout] 持久化视图模式失败:', e)
       }
       if (onViewModeChange) {
         onViewModeChange(mode)
@@ -420,6 +421,7 @@ export const FileExplorerLayout: React.FC<FileExplorerLayoutProps> = ({
       const globalSaved = localStorage.getItem('file_explorer_grid_card_width')
       return globalSaved ? Number(globalSaved) : 120
     } catch (e) {
+      logger.warn(LogCategory.RENDERER, '[FileExplorerLayout] 读取卡片尺寸配置失败:', e)
       return currentViewMode === 'search-list' ? SEARCH_LIST_ROW_HEIGHT : 120
     }
   })
@@ -437,7 +439,7 @@ export const FileExplorerLayout: React.FC<FileExplorerLayoutProps> = ({
         setGridCardWidth(globalSaved ? Number(globalSaved) : 120)
       }
     } catch (e) {
-      // Ignore
+      logger.warn(LogCategory.RENDERER, '[FileExplorerLayout] 同步卡片尺寸配置失败:', e)
     }
   }, [pageCardWidthKey, currentViewMode])
 
@@ -450,7 +452,7 @@ export const FileExplorerLayout: React.FC<FileExplorerLayoutProps> = ({
           localStorage.setItem('file_explorer_grid_card_width', String(newWidth))
         }
       } catch (e) {
-        // Ignore localStorage errors
+        logger.warn(LogCategory.RENDERER, '[FileExplorerLayout] 持久化卡片尺寸失败:', e)
       }
     },
     [pageCardWidthKey, currentViewMode]

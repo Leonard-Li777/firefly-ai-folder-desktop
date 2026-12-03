@@ -4,11 +4,10 @@ import { useDragSelectStore } from '../../../../stores/drag-select-store'
 
 interface SelectionBoxProps {
   viewMode?: string
-  scrollOffset: number
   containerRef?: React.RefObject<HTMLDivElement | null>
 }
 
-export const SelectionBox: React.FC<SelectionBoxProps> = ({ viewMode, scrollOffset }) => {
+export const SelectionBox: React.FC<SelectionBoxProps> = ({ viewMode }) => {
   // 通过 selector 订阅 store，拖拽过程中只有本组件跟随更新，不触发 FileList 重渲染
   const isDragging = useDragSelectStore(s => s.isDragging)
   const dragStart = useDragSelectStore(s => s.dragStart)
@@ -21,9 +20,9 @@ export const SelectionBox: React.FC<SelectionBoxProps> = ({ viewMode, scrollOffs
     const x1 = Math.min(dragStart.x, dragEnd.x)
     const x2 = Math.max(dragStart.x, dragEnd.x)
 
-    // 优先使用 store 内由 handleMouseMove 同步更新的精准 scrollTop，
-    // 彻底杜绝每帧 querySelectorAll(SCROLLER_SELECTOR) 与 scrollHeight/clientHeight 导致的严重强制排版 (Forced Reflow)
-    const currentScroll = storeScroll !== undefined ? storeScroll : scrollOffset
+    // 统一由 useDragSelectStore 的 currentScroll 驱动（beginDrag / handleMouseMove / syncDragSelectionOnScroll 保证必写），
+    // 彻底解耦 FileList scrollOffset state，实现滚动零 Commit
+    const currentScroll = storeScroll ?? 0
 
     const viewY1 = Math.min(dragStart.y, dragEnd.y) - currentScroll
     const viewY2 = Math.max(dragStart.y, dragEnd.y) - currentScroll
@@ -46,7 +45,7 @@ export const SelectionBox: React.FC<SelectionBoxProps> = ({ viewMode, scrollOffs
         }}
       />
     )
-  }, [isDragging, dragStart, dragEnd, storeScroll, viewMode, scrollOffset])
+  }, [isDragging, dragStart, dragEnd, storeScroll, viewMode])
 
   return box
 }

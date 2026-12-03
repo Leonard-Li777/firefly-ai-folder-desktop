@@ -12,7 +12,7 @@ import { MaterialIcon, cn } from '../../../../lib/utils'
 import { t } from '@app/languages'
 import { toast } from '../../../common/Toast'
 import { SystemFileIcon } from '../../../common/SystemFileIcon'
-import { HighlightText } from '../../../common/HighlightText'
+import { HighlightTextPure } from '../../../common/HighlightText'
 import { FileType } from '../types'
 import { formatVideoTimestamp } from '../../../../lib/video-preview-utils'
 import { getExtFromSmartName } from '../../../../lib/preview-utils'
@@ -306,16 +306,14 @@ interface SearchListCardProps {
   cardHeight?: number
   /** 是否主副文件名互换显示（true: 真实文件名为主，智能名为辅；false: 智能名为主，真实名为辅） */
   swapFileNameDisplay?: boolean
+  /** 是否免费档（由 FileList 顶层透传，避免每张卡片订阅 useTierStore） */
+  isFreeTier?: boolean
 }
 
 /**
- * 搜索列表模式专属卡片（三行式多模态卡片架构，定高 104px）：
- * - 左侧：64×64px 媒体区（图片优先渲染真实缩略图，其他展示系统文件图标）
- * - 右侧第一行：主文件名 + 双层 Flex 右侧度量（国际化自适应召回徽标 + 确定宽度日期/大小列）
- * - 右侧第二行：真实文件名（Hover 浮现绝对物理路径） + 标签序列（溢出自动截断）
- * - 右侧第三行：类型化专有内容（文本高亮摘要 / 图片多模态描述 / 视频微缩抽帧序列 / 音频 ASR 命名芯片）
+ * 零 Store 订阅的搜索卡片纯渲染核心（专供 VirtualRowRenderer 虚拟列表使用）
  */
-export const SearchListCard = React.memo(
+export const SearchListCardPure = React.memo(
   ({
     item,
     safeItemName,
@@ -327,33 +325,19 @@ export const SearchListCard = React.memo(
     isActive,
     index,
     pageId,
-    searchKeyword: propKeyword,
-    searchTokens: propTokens,
+    searchKeyword = '',
+    searchTokens = [],
     workspaceDirectoryPath,
     cardHeight,
-    swapFileNameDisplay
+    swapFileNameDisplay = false,
+    isFreeTier = true
   }: SearchListCardProps) => {
     const [isQueueSubmitting, setIsQueueSubmitting] = useState(false)
     const [useFallbackImg, setUseFallbackImg] = useState(false)
     const [imgError, setImgError] = useState(false)
-    const userTier = useTierStore(s => s.tier)
-    const isFreeTier = (userTier ?? UserTier.FREE) === UserTier.FREE
 
-    const storeGlobalKeyword = useSearchStore(s => s.globalSearchKeyword)
-    const storeRealKeyword = useSearchStore(s => s.realDirectoryKeyword)
-    const storeAnalyzedKeyword = useSearchStore(s => s.analyzedDirectoryKeyword)
-    const storeVirtualKeyword = useSearchStore(s => s.virtualDirectoryKeyword)
-    const storeTokens = useSearchStore(s => s.searchTokens)
-
-    const effectiveKeyword =
-      propKeyword !== undefined
-        ? propKeyword
-        : storeGlobalKeyword ||
-          storeAnalyzedKeyword ||
-          storeVirtualKeyword ||
-          storeRealKeyword ||
-          ''
-    const effectiveTokens = propTokens && propTokens.length > 0 ? propTokens : storeTokens
+    const effectiveKeyword = searchKeyword
+    const effectiveTokens = searchTokens
     const extraHighlightTokens = useMemo(
       () => (item.matchedPinyinCandidate ? [item.matchedPinyinCandidate] : []),
       [item.matchedPinyinCandidate]
@@ -460,10 +444,7 @@ export const SearchListCard = React.memo(
 
     const semanticLabel = hasValidSimilarity ? `${t('语义召回')} ${rawPercent}%` : t('语义召回')
 
-    const storeSwap =
-      useSettingsStore(s => s.getConfigValue<boolean>('SWAP_FILE_NAME_DISPLAY')) ?? false
-    const effectiveSwap = swapFileNameDisplay ?? storeSwap
-    const isSwapped = Boolean(effectiveSwap)
+    const isSwapped = Boolean(swapFileNameDisplay)
     const hasDiffSmartName = Boolean(item.smartName) && item.smartName !== safeItemName
 
     // 主文件名 (Row 1): 真实名为主时取 safeItemName，智能名为主时取 item.smartName || safeItemName
@@ -608,6 +589,7 @@ export const SearchListCard = React.memo(
               src={activeImageUrl}
               alt={safeItemName}
               loading="lazy"
+              decoding="async"
               className="w-full h-full object-cover transition-transform duration-200 hover:scale-105"
               onError={handleImageLoadError}
             />
@@ -642,8 +624,9 @@ export const SearchListCard = React.memo(
           <div className="flex items-center justify-between min-w-0 h-[22px]">
             {/* 左侧：智能文件名 / 原文件名 */}
             <div className="flex items-center gap-1.5 min-w-0 flex-1 mr-2">
-              <HighlightText
+              <HighlightTextPure
                 text={primaryName}
+                tokens={activeTagHighlightTokens}
                 className="text-[13px] font-semibold text-foreground tracking-tight truncate max-w-full"
                 title={item.path ? `${primaryName}\n${item.path}` : primaryName}
               />
@@ -765,7 +748,7 @@ export const SearchListCard = React.memo(
                 className="text-[11px] font-mono text-muted-foreground/80 max-w-[240px] truncate shrink-0 cursor-default hover:text-foreground transition-colors"
                 title={item.path}
               >
-                <HighlightText text={secondaryName} />
+                <HighlightTextPure text={secondaryName} tokens={activeTagHighlightTokens} />
               </span>
             ) : null}
 
@@ -782,7 +765,7 @@ export const SearchListCard = React.memo(
                     tagItem.isKeywordMatch
                   )
                   return (
-                    <HighlightText
+                    <HighlightTextPure
                       key={`${tagItem.name}-${tIdx}`}
                       text={`#${tagItem.name}`}
                       tokens={tagHighlightTokens}
@@ -855,7 +838,7 @@ export const SearchListCard = React.memo(
                   <MaterialIcon icon="auto_awesome" className="text-xs text-violet-500" />
                   {t('AI描述')}:
                 </span>
-                <HighlightText text={imageDesc} />
+                <HighlightTextPure text={imageDesc} tokens={activeTagHighlightTokens} />
               </div>
             ) : isUnanalyzed ? (
               /* 分支 4: 未分析状态提示与立即分析按钮 */
@@ -898,7 +881,7 @@ export const SearchListCard = React.memo(
                 )}
                 title={item.description}
               >
-                <HighlightText text={item.description} />
+                <HighlightTextPure text={item.description} tokens={activeTagHighlightTokens} />
               </p>
             ) : (
               /* 分支 7: 兜底路径/格式提示 */
@@ -912,5 +895,39 @@ export const SearchListCard = React.memo(
     )
   }
 )
+
+SearchListCardPure.displayName = 'SearchListCardPure'
+
+/**
+ * 搜索列表模式专属卡片（兼容外部独立调用与单测的 Store 包装层）
+ */
+export const SearchListCard = React.memo((props: SearchListCardProps) => {
+  const userTier = useTierStore(s => s.tier)
+  const storeIsFreeTier = (userTier ?? UserTier.FREE) === UserTier.FREE
+  const storeGlobalKeyword = useSearchStore(s => s.globalSearchKeyword)
+  const storeRealKeyword = useSearchStore(s => s.realDirectoryKeyword)
+  const storeAnalyzedKeyword = useSearchStore(s => s.analyzedDirectoryKeyword)
+  const storeVirtualKeyword = useSearchStore(s => s.virtualDirectoryKeyword)
+  const storeTokens = useSearchStore(s => s.searchTokens)
+  const storeSwap =
+    useSettingsStore(s => s.getConfigValue<boolean>('SWAP_FILE_NAME_DISPLAY')) ?? false
+
+  const effectiveKeyword =
+    props.searchKeyword !== undefined
+      ? props.searchKeyword
+      : storeGlobalKeyword || storeAnalyzedKeyword || storeVirtualKeyword || storeRealKeyword || ''
+  const effectiveTokens =
+    props.searchTokens && props.searchTokens.length > 0 ? props.searchTokens : storeTokens
+
+  return (
+    <SearchListCardPure
+      {...props}
+      searchKeyword={effectiveKeyword}
+      searchTokens={effectiveTokens}
+      swapFileNameDisplay={props.swapFileNameDisplay ?? storeSwap}
+      isFreeTier={props.isFreeTier ?? storeIsFreeTier}
+    />
+  )
+})
 
 SearchListCard.displayName = 'SearchListCard'
