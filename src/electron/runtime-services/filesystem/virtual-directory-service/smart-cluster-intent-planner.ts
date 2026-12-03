@@ -1,18 +1,44 @@
 import path from 'node:path'
-import { getFileCategoryDisplayName, SENTINEL_NAMES } from '@firefly/shared'
+import { getFileCategory, getFileCategoryDisplayName, SENTINEL_NAMES } from '@firefly/shared'
+import { t } from '@app/languages'
 import { parseCreatedYear } from '../../database/dao/canonical-dao'
 
 /**
- * 智能聚类显式组织轴类型（由自然语言整理意图解析得到）。
- * - `file_type`：按文件类型/媒体类别分组（如图片、文档、音频、视频、代码等）
- * - `year`：按年份分组（`created_at` / `modified_at` / 文件名日期）
- * - `project`：按项目/所属业务主题分组（优先取有意义的归属子目录名，平铺文件时交由端侧 HAC 聚类）
+ * 智能聚类显式组织轴类型（V3 §4.3 8 轴注册表）。
+ * - `file_type`：按文件类型/媒体类别分组
+ * - `year`：按年份分组
+ * - `year_month`：按年月分组
+ * - `project`：按项目/所属业务主题分组
  * - `author`：按作者/创作者分组
+ * - `location`：按地点/地理位置分组（需显式引导前置词）
+ * - `color`：按颜色/主色调分组（需显式引导前置词）
+ * - `language`：按语言/语种分组（需显式引导前置词）
  */
-export type ClusterIntentAxis = 'file_type' | 'year' | 'project' | 'author'
+export type ClusterIntentAxis =
+  | 'file_type'
+  | 'year'
+  | 'year_month'
+  | 'project'
+  | 'author'
+  | 'location'
+  | 'color'
+  | 'language'
 
-/** 解析后的智能聚类意图结构 */
+export type ClusterFilterCategory = 'document' | 'image' | 'video' | 'audio' | 'code'
+
+/** V3 §4.3：三元组意图中的前置过滤条件 */
+export interface ClusterIntentFilters {
+  yearMin?: number
+  yearMax?: number
+  fileCategory?: ClusterFilterCategory
+}
+
+/** 解析后的智能聚类意图结构（三元组：{ filters, axes, residualTopic }） */
 export interface ParsedClusterIntent {
+  /** 前置过滤条件（如 2025 年后、仅文档） */
+  filters: ClusterIntentFilters
+  /** 是否包含至少一个前置过滤条件 */
+  hasFilters: boolean
   /** 按提示词中出现先后顺序排列的显式组织轴（已去重） */
   axes: ClusterIntentAxis[]
   /** 剥离组织轴词与“按…归档/归类/整理”指令壳后的纯净语义主题词（透传给 Omni 编码） */
@@ -32,6 +58,9 @@ export interface IntentFileRecord {
   modifiedAt?: string | number | null
   author?: string | null
   fileGroup?: string | null
+  language?: string | null
+  location?: string | null
+  color?: string | null
 }
 
 /**
@@ -73,6 +102,8 @@ interface AxisPatternRule {
   axis: ClusterIntentAxis
   /** 按优先级匹配的词组正则（全局匹配以便提取最早出现位置） */
   regex: RegExp
+  /** 仅在整句存在显式维度引导词（按/根据/依据/以/by）时生效的并列连词匹配正则 */
+  chainedRegex?: RegExp
 }
 
 const AXIS_PATTERN_RULES: AxisPatternRule[] = [
@@ -82,6 +113,10 @@ const AXIS_PATTERN_RULES: AxisPatternRule[] = [
     // 不把“财务类型”这类「业务域+类型」复合词误判为 file_type（保留给残余主题词）
     regex:
       /(?:文件类型|媒体类型|文档类型|文件格式|文件类别|扩展名|拓展名|后缀名|后缀|格式|file\s*types?|media\s*types?|file\s*formats?|formats?|extensions?|categories?|category)/gi
+  },
+  {
+    axis: 'year_month',
+    regex: /(?:按年月|按月份|按月|年月|月份|by\s*month|year[\s_-]*month)/gi
   },
   {
     axis: 'year',
@@ -94,36 +129,134 @@ const AXIS_PATTERN_RULES: AxisPatternRule[] = [
   {
     axis: 'author',
     regex: /(?:创作者|摄影师|演讲者|作者|艺人|歌手|authors?|creators?|artists?)/gi
+  },
+  // V3 §4.3 防误触门禁：color / language / location 必须带显式维度引导前置词
+  // （或在整句已有显式维度引导词时通过并列连词挂载，如「按颜色和语言整理」），
+  // 杜绝「Python 语言教程」「黑白照片」「北京旅游」被误判为显式轴
+  {
+    axis: 'color',
+    regex:
+      /(?:(?:按照|根据|依据|按|以)\s*(?:主色调|色调|颜色|色彩)|(?:by|sort\s+by|group\s+by|organize\s+by)\s+(?:main\s+)?(?:color|tone|palette)s?)/gi,
+    chainedRegex:
+      /(?:和|与|及|、|and|,)\s*(?:主色调|色调|颜色|色彩|(?:main\s+)?(?:color|tone|palette)s?)/gi
+  },
+  {
+    axis: 'language',
+    regex:
+      /(?:(?:按照|根据|依据|按|以)\s*(?:语言|语种)|(?:by|sort\s+by|group\s+by|organize\s+by)\s+languages?)/gi,
+    chainedRegex: /(?:和|与|及|、|and|,)\s*(?:语言|语种|languages?)/gi
+  },
+  {
+    axis: 'location',
+    regex:
+      /(?:(?:按照|根据|依据|按|以)\s*(?:地理位置|地点|城市|地区|位置)|(?:by|sort\s+by|group\s+by|organize\s+by)\s+(?:location|city|place|region)s?)/gi,
+    chainedRegex:
+      /(?:和|与|及|、|and|,)\s*(?:地理位置|地点|城市|地区|位置|(?:location|city|place|region)s?)/gi
   }
 ]
 
 /** 指令壳与连接虚词（用于清洗残余语义主题，避免“按…归档”稀释 Omni 文本向量） */
 const INSTRUCTION_SHELL_REGEX =
-  /(?:按照|根据|依据|按|以|进行|自动|智能|重新|快速|归档|归类|整理|分类|分组|划分|梳理|汇总|组织|目录|文件夹|以及|并且|还有|或者|然后|再|和|与|及|的|organize\s+by|group\s+by|sort\s+by|archive\s+by|categorize\s+by|by|and|then|with|into|files?|folders?)/gi
+  /(?:按照|根据|依据|把|只整理|仅整理|只要|仅看|按|以|进行|自动|智能|重新|快速|归档|归类|整理|分类|分组|划分|梳理|汇总|组织|目录|文件夹|以及|并且|还有|或者|然后|再|和|与|及|的|organize\s+by|group\s+by|sort\s+by|archive\s+by|categorize\s+by|only|by|and|then|with|into|files?|folders?)/gi
+
+function extractIntentFilters(raw: string): { filters: ClusterIntentFilters; cleaned: string } {
+  const filters: ClusterIntentFilters = {}
+  let cleaned = raw
+
+  // 1. 年份范围过滤：如 "2023-2025年" / "2025年后" / "2024年前" / "after 2025"
+  const rangeMatch = cleaned.match(
+    /(19[7-9]\d|20[0-3]\d)\s*(?:年)?\s*[-~至到]\s*(19[7-9]\d|20[0-3]\d)\s*(?:年)?/
+  )
+  if (rangeMatch) {
+    const a = Number(rangeMatch[1])
+    const b = Number(rangeMatch[2])
+    filters.yearMin = Math.min(a, b)
+    filters.yearMax = Math.max(a, b)
+    cleaned = cleaned.replace(rangeMatch[0], ' ')
+  } else {
+    const afterMatch = cleaned.match(
+      /(?:(19[7-9]\d|20[0-3]\d)\s*年?\s*(?:及以后|及以上|以后|之后|以来|后|起)|(?:after|since|from)\s+(19[7-9]\d|20[0-3]\d))/i
+    )
+    if (afterMatch) {
+      filters.yearMin = Number(afterMatch[1] || afterMatch[2])
+      cleaned = cleaned.replace(afterMatch[0], ' ')
+    }
+    const beforeMatch = cleaned.match(
+      /(?:(19[7-9]\d|20[0-3]\d)\s*年?\s*(?:及以前|以前|之前|前)|(?:before|until)\s+(19[7-9]\d|20[0-3]\d))/i
+    )
+    if (beforeMatch) {
+      filters.yearMax = Number(beforeMatch[1] || beforeMatch[2])
+      cleaned = cleaned.replace(beforeMatch[0], ' ')
+    }
+  }
+
+  // 2. 文件大类前置过滤（仅在带明确范围限定上下文或年份过滤时触发，避免把普通主题词误当作过滤条件）
+  const hasScopeCue =
+    filters.yearMin !== undefined ||
+    filters.yearMax !== undefined ||
+    /(?:把|只|仅|筛选|过滤|only\s+)/i.test(raw)
+  if (hasScopeCue) {
+    const categoryMatchers: Array<{ cat: ClusterFilterCategory; regex: RegExp }> = [
+      { cat: 'document', regex: /(?:文档|documents?)(?!类型)/i },
+      { cat: 'image', regex: /(?:图片|照片|images?|photos?)/i },
+      { cat: 'video', regex: /(?:视频|videos?)/i },
+      { cat: 'audio', regex: /(?:音频|音乐|audio|music)/i },
+      { cat: 'code', regex: /(?:源代码|代码|source\s*code|code\s*files?)/i }
+    ]
+    for (const m of categoryMatchers) {
+      if (m.regex.test(cleaned)) {
+        filters.fileCategory = m.cat
+        cleaned = cleaned.replace(m.regex, ' ')
+        break
+      }
+    }
+  }
+
+  return { filters, cleaned }
+}
 
 /**
- * 解析智能聚类自然语言提示词中的显式组织轴与残余语义主题。
+ * 解析智能聚类自然语言提示词中的三元组：{ filters, axes, residualTopic }。
  *
  * 示例：
- * - `"按项目与文件类型归档"` -> `{ axes: ['project', 'file_type'], residualTopic: '', hasExplicitAxes: true }`
- * - `"按年份与财务类型归类"` -> `{ axes: ['year'], residualTopic: '财务类型', hasExplicitAxes: true }`
- * - `"个人学习与技术笔记"` -> `{ axes: [], residualTopic: '个人学习 技术笔记', hasExplicitAxes: false }`
+ * - `"按项目与文件类型归档"` -> `{ filters: {}, axes: ['project', 'file_type'], residualTopic: '' }`
+ * - `"把 2025 年后的文档按作者整理"` -> `{ filters: { yearMin: 2025, fileCategory: 'document' }, axes: ['author'], residualTopic: '' }`
+ * - `"Python 语言教程"` -> `{ filters: {}, axes: [], residualTopic: 'Python 语言教程' }`
  */
 export function parseSmartClusterIntent(prompt?: string): ParsedClusterIntent {
   const raw = (prompt || '').trim()
   if (!raw) {
-    return { axes: [], residualTopic: '', hasExplicitAxes: false }
+    return { filters: {}, hasFilters: false, axes: [], residualTopic: '', hasExplicitAxes: false }
   }
 
+  const { filters, cleaned: afterFilter } = extractIntentFilters(raw)
+  const hasFilters =
+    filters.yearMin !== undefined ||
+    filters.yearMax !== undefined ||
+    filters.fileCategory !== undefined
+
+  const hasLeadingDimensionCue =
+    /(?:按照|根据|依据|按|以|\bby\b|\bsort\s+by\b|\bgroup\s+by\b|\borganize\s+by\b)/i.test(
+      afterFilter
+    )
   const hits: Array<{ axis: ClusterIntentAxis; index: number }> = []
-  let stripped = raw
+  let stripped = afterFilter
 
   for (const rule of AXIS_PATTERN_RULES) {
     rule.regex.lastIndex = 0
-    const firstMatch = rule.regex.exec(raw)
+    const firstMatch = rule.regex.exec(stripped)
     if (firstMatch) {
       hits.push({ axis: rule.axis, index: firstMatch.index })
       stripped = stripped.replace(rule.regex, ' ')
+      continue
+    }
+    if (hasLeadingDimensionCue && rule.chainedRegex) {
+      rule.chainedRegex.lastIndex = 0
+      const chainedMatch = rule.chainedRegex.exec(stripped)
+      if (chainedMatch) {
+        hits.push({ axis: rule.axis, index: chainedMatch.index })
+        stripped = stripped.replace(rule.chainedRegex, ' ')
+      }
     }
   }
 
@@ -137,6 +270,8 @@ export function parseSmartClusterIntent(prompt?: string): ParsedClusterIntent {
     .trim()
 
   return {
+    filters,
+    hasFilters,
     axes,
     residualTopic,
     hasExplicitAxes: axes.length > 0
@@ -153,8 +288,68 @@ function extractYearFromFilename(name: string): number | null {
   return y >= 1970 && y <= 2039 ? y : null
 }
 
+function extractYearMonth(file: IntentFileRecord): string | null {
+  const candidates = [file.createdAt, file.modifiedAt]
+  for (const raw of candidates) {
+    if (!raw) continue
+    const d = typeof raw === 'number' ? new Date(raw) : new Date(String(raw))
+    if (!Number.isNaN(d.getTime())) {
+      const y = d.getFullYear()
+      if (y >= 1970 && y <= 2039) {
+        const m = String(d.getMonth() + 1).padStart(2, '0')
+        return `${y}-${m}`
+      }
+    }
+  }
+  const fnMatch = (file.rawName || file.name || '').match(
+    /(?:^|[^0-9])(19[7-9]\d|20[0-3]\d)[-._]?(0[1-9]|1[0-2])(?:[^0-9]|$)/
+  )
+  if (fnMatch) {
+    return `${fnMatch[1]}-${fnMatch[2]}`
+  }
+  return null
+}
+
+function resolveFileYear(file: IntentFileRecord): number | null {
+  return (
+    parseCreatedYear(file.createdAt) ??
+    extractYearFromFilename(file.rawName || file.name) ??
+    parseCreatedYear(file.modifiedAt)
+  )
+}
+
+function normalizeFilterCategory(file: IntentFileRecord): ClusterFilterCategory | 'other' {
+  const raw = (
+    file.fileGroup ||
+    getFileCategory(file.rawName || file.name || file.path) ||
+    ''
+  ).toLowerCase()
+  if (['document', 'text', 'ebook', 'pdf', 'office'].includes(raw)) return 'document'
+  if (['image', 'photo', 'picture', 'comic'].includes(raw)) return 'image'
+  if (['video', 'movie'].includes(raw)) return 'video'
+  if (['audio', 'music'].includes(raw)) return 'audio'
+  if (['code', 'source_code', 'script'].includes(raw)) return 'code'
+  return 'other'
+}
+
+export function matchesIntentFilters(
+  file: IntentFileRecord,
+  filters: ClusterIntentFilters
+): boolean {
+  if (filters.yearMin !== undefined || filters.yearMax !== undefined) {
+    const y = resolveFileYear(file)
+    if (y === null) return false
+    if (filters.yearMin !== undefined && y < filters.yearMin) return false
+    if (filters.yearMax !== undefined && y > filters.yearMax) return false
+  }
+  if (filters.fileCategory) {
+    if (normalizeFilterCategory(file) !== filters.fileCategory) return false
+  }
+  return true
+}
+
 /**
- * 解析单份文件在显式硬轴（`file_type` / `year` / `author`）上的分组目录名。
+ * 解析单份文件在显式硬轴上的分组目录名（全量动态 t(...) 本地化，零硬编码中文桶名）。
  */
 export function resolveHardAxisBucket(
   axis: Exclude<ClusterIntentAxis, 'project'>,
@@ -165,15 +360,27 @@ export function resolveHardAxisBucket(
     return label || SENTINEL_NAMES.UNCLASSIFIED
   }
   if (axis === 'year') {
-    const year =
-      parseCreatedYear(file.createdAt) ??
-      extractYearFromFilename(file.rawName || file.name) ??
-      parseCreatedYear(file.modifiedAt)
-    return year ? `${year}年` : '未知年份'
+    const year = resolveFileYear(file)
+    return year ? t('{year}年', { year }) : t('未知年份')
+  }
+  if (axis === 'year_month') {
+    return extractYearMonth(file) || t('未知月份')
   }
   if (axis === 'author') {
     const author = (file.author || '').trim()
-    return author || '未知作者'
+    return author || t('未知作者')
+  }
+  if (axis === 'location') {
+    const loc = (file.location || '').trim()
+    return loc || t('未知地点')
+  }
+  if (axis === 'color') {
+    const color = (file.color || '').trim()
+    return color || t('未知色调')
+  }
+  if (axis === 'language') {
+    const lang = (file.language || '').trim()
+    return lang || t('未知语言')
   }
   return SENTINEL_NAMES.UNCLASSIFIED
 }
@@ -208,7 +415,7 @@ export function tryResolveProjectBucketsFromPaths(
   const buckets = new Map<string, IntentFileRecord[]>()
   for (let i = 0; i < files.length; i++) {
     const pName = parentNames[i]
-    const bucketKey = uniqueValid.has(pName) ? pName : '其他项目'
+    const bucketKey = uniqueValid.has(pName) ? pName : t('其他项目')
     const list = buckets.get(bucketKey) || []
     list.push(files[i])
     buckets.set(bucketKey, list)
@@ -222,7 +429,7 @@ export function tryResolveProjectBucketsFromPaths(
 export function enforceAxisBucketQuota<T>(
   buckets: Map<string, T[]>,
   maxBuckets: number,
-  overflowLabel = '其他'
+  overflowLabel = t('其他')
 ): Array<[string, T[]]> {
   const entries = Array.from(buckets.entries()).sort(
     (a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])
@@ -320,9 +527,13 @@ function rollupNodeCounts(node: IntentTreeNode): number {
  * - 显式轴耗尽后若仍有剩余深度且存在残余语义主题词（如“按年份与财务类型归类”中的“财务类型”），
  *   在各分支内以纯净主题词调用 Omni HAC 细分下级目录。
  */
-export async function buildIntentAxisDirectoryTree(
-  params: BuildIntentAxisTreeParams
-): Promise<{ directories: IntentTreeNode[]; clusterCount: number; durationMs: number }> {
+export async function buildIntentAxisDirectoryTree(params: BuildIntentAxisTreeParams): Promise<{
+  directories: IntentTreeNode[]
+  clusterCount: number
+  durationMs: number
+  filterZeroHit?: boolean
+  summaryOverride?: string
+}> {
   const startMs = Date.now()
   const { intent, files, runHacOnFingerprints } = params
   const effectiveMaxDepth = Math.max(1, Math.min(params.maxDepth || 3, 6))
@@ -365,9 +576,7 @@ export async function buildIntentAxisDirectoryTree(
 
     for (const cluster of hacRes.clusters) {
       const rawName =
-        (cluster.path && cluster.path.filter(Boolean)[0]) ||
-        cluster.folderName ||
-        '其他'
+        (cluster.path && cluster.path.filter(Boolean)[0]) || cluster.folderName || t('其他')
       let dirName = rawName
       let ordinal = 2
       while (seenNames.has(dirName)) {
@@ -456,7 +665,7 @@ export async function buildIntentAxisDirectoryTree(
             const name =
               (cluster.path && cluster.path.filter(Boolean)[0]) ||
               cluster.folderName ||
-              '其他项目'
+              t('其他项目')
             const bucket = rawBuckets.get(name) || []
             for (const fp of cluster.fingerprints) {
               if (assigned.has(fp)) continue
@@ -473,7 +682,7 @@ export async function buildIntentAxisDirectoryTree(
             rawBuckets.set(SENTINEL_NAMES.UNCLASSIFIED, existing)
           }
         } else {
-          rawBuckets.set('默认项目', [...levelFiles])
+          rawBuckets.set(t('默认项目'), [...levelFiles])
         }
       }
     } else {
@@ -533,6 +742,74 @@ export async function buildIntentAxisDirectoryTree(
     }
 
     return nodes
+  }
+
+  // V3 §4.3：前置过滤器（聚焦分区置顶 + 其余文件同级保留，100% 守恒；0 命中返回明确大白话提示）
+  if (intent.hasFilters) {
+    const matchedFiles = files.filter(f => matchesIntentFilters(f, intent.filters))
+    const unmatchedFiles = files.filter(f => !matchesIntentFilters(f, intent.filters))
+
+    if (matchedFiles.length === 0) {
+      const allNode: IntentTreeNode = {
+        id: '__all_files__',
+        name: t('全部文件'),
+        parent: '',
+        subdirectories: [],
+        files: toNodeFiles(files),
+        fileCount: files.length
+      }
+      return {
+        directories: [allNode],
+        clusterCount: 1,
+        durationMs: Date.now() - startMs,
+        filterZeroHit: true,
+        summaryOverride: t('未找到符合条件的文件，已保留全部 {count} 个文件供查看', {
+          count: files.length
+        })
+      }
+    }
+
+    let focusedDirs: IntentTreeNode[]
+    if (intent.axes.length > 0) {
+      focusedDirs = await buildLevel(matchedFiles, intent.axes, 0, '')
+    } else {
+      const { subdirs, directFiles } = await mountHacSubtree(
+        matchedFiles,
+        '',
+        effectiveMaxDepth,
+        maxRoots
+      )
+      focusedDirs =
+        subdirs.length > 0
+          ? subdirs
+          : [
+              {
+                id: '__focused_scope__',
+                name: t('筛选结果'),
+                parent: '',
+                subdirectories: [],
+                files: directFiles,
+                fileCount: directFiles.length
+              }
+            ]
+    }
+
+    if (unmatchedFiles.length > 0) {
+      focusedDirs.push({
+        id: '__other_scope__',
+        name: t('其余文件'),
+        parent: '',
+        subdirectories: [],
+        files: toNodeFiles(unmatchedFiles),
+        fileCount: unmatchedFiles.length
+      })
+    }
+
+    return {
+      directories: focusedDirs,
+      clusterCount: Math.max(leafDirectoryCount, focusedDirs.length),
+      durationMs: Date.now() - startMs
+    }
   }
 
   const directories = await buildLevel(files, intent.axes, 0, '')
