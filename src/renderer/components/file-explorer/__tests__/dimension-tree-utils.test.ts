@@ -2688,14 +2688,14 @@ describe('PRD-0058 / Branch Dimension Node Isolation & Count SSOT - 跨分支同
     expect(dslr3?.codePaths).toEqual(['/builtin.content_tags/_ext.dslr'])
     expect(dslr3?.hostScopeCode).toBeUndefined()
 
-    // maxScaleDepth = 2：全部溶解平铺，清除 .cluster_ viaParentCode 且保留真实 codePaths
+    // maxScaleDepth = 2：全部溶解平铺，保留真实 codePaths、零 .cluster_ hostScopeCode 且标记 isLifted（供跨刻度 liftCode 自愈与侧边栏屏蔽无效移动菜单）
     const tree2 = buildDimensionTree([group], null, null, 0, 2, undefined, true)
     expect(tree2[0].tags.some(t => t.code?.includes('.cluster_'))).toBe(false)
     const dslr2 = tree2[0].tags.find(t => t.code === '_ext.dslr')
     expect(dslr2).toBeDefined()
     expect(dslr2!.codePaths).toEqual(['/builtin.content_tags/_ext.dslr'])
-    expect(dslr2!.viaParentCode).toBeUndefined()
-    expect(dslr2!.hostScopeCode).toBeUndefined()
+    expect(dslr2!.isLifted).toBe(true)
+    expect(dslr2!.hostScopeCode || '').not.toContain('.cluster_')
 
     // 8 -> 3 -> 2 -> 8 跨刻度勾选态自愈与 getSelectedTagsFromSet 零 .cluster_ 路径泄露断言
     const key8 = makeTagKey(28, '单反相机', '摄影器材', l2Code, false, `/builtin.content_tags/${l1Code}/${l2Code}/_ext.dslr`)

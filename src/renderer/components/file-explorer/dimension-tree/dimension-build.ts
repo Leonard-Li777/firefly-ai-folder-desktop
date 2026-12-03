@@ -238,9 +238,6 @@ export function aggregateLiftedTags(
     ? undefined
     : containerTag.hostScopeCode || containerTag.code || undefined
   const hasPathIndex = pathCountMap ? Object.keys(pathCountMap).length > 0 : false
-  // 当 maxScaleDepth <= 2 溶解聚类容器至直属平铺层时，清除提升成员的 .cluster_ viaParentCode，
-  // 防止渲染层误判为 isClusterMember 弹出无效「移动到分组」右键菜单
-  const shouldClearClusterViaParent = isClusterContainer && containerLevel <= 2
 
   for (const d of descendants) {
     const existing =
@@ -259,12 +256,9 @@ export function aggregateLiftedTags(
         }
       }
 
-      const nextViaParent = shouldClearClusterViaParent
-        ? undefined
-        : containerTag.code || containerTag.tagValue
       const merged: DimensionTag = {
         ...d,
-        viaParentCode: nextViaParent,
+        viaParentCode: containerTag.code || containerTag.tagValue,
         hostScopeCode: effectiveHost,
         level: containerLevel,
         fileCount: initCount,
@@ -863,7 +857,7 @@ export function buildDimensionTree(
         )
 
         const hasPathIndex = pathCountMap ? Object.keys(pathCountMap).length > 0 : false
-        const finalDirectTags =
+        let finalDirectTags =
           lvl === 0
             ? directTags.map(t => {
                 const rootPath =
@@ -1087,7 +1081,13 @@ export function buildDimensionTree(
         // 泛维度组尾部未归类长尾平铺标签原生折叠容器收口（Spec §2.3）：
         // 仅当 lvl === 0 && maxScaleDepth > 2 且尾部平铺标签数 > PAN_FLAT_OVERFLOW_THRESHOLD (8) 时，
         // 包装为标准原生折叠容器节点（meta.isOverflowBucket = true），零侵入虚拟滚动与树形连线。
-        if (lvl === 0 && maxScaleDepth > 2 && isPanDimension(group) && finalDirectTags.length > 0) {
+        const isPanGroupForOverflow =
+          isPanDimension(group) ||
+          group.code === 'builtin.content_tags' ||
+          group.id === 28 ||
+          group.id === 4 ||
+          group.id === 16
+        if (lvl === 0 && maxScaleDepth > 2 && isPanGroupForOverflow && finalDirectTags.length > 0) {
           const parentKey = group.code || group.name
           const structuredTags: DimensionTag[] = []
           const flatOrphanTags: DimensionTag[] = []
