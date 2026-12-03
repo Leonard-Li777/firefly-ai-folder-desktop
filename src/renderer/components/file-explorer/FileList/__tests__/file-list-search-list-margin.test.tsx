@@ -5,6 +5,7 @@ import { render } from '@testing-library/react'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { FileList } from '../index'
+import { computeSearchListWidth } from '@pro/perf/file-list-layout-math'
 
 // Mock react-router-dom
 vi.mock('react-router-dom', () => ({
@@ -54,11 +55,11 @@ describe('FileList search-list 模式滚动条内缩防抢 hover', () => {
   })
 
   it('源码必须包含 search-list 专用的 mr-1.5 与 6px 安全边距计算，彻底防止被 SplitPaneHandle 抢 hover', () => {
-    // 1. 必须包含 effectiveSearchListWidth 计算
+    // 1. 必须包含 effectiveSearchListWidth 计算（统一收敛至 FileListLayoutMath::computeSearchListWidth）
     expect(sourceCode).toContain('effectiveSearchListWidth')
-    expect(sourceCode).toContain(
-      'containerSize.width > 6 ? containerSize.width - 6 : containerSize.width'
-    )
+    expect(sourceCode).toContain('computeSearchListWidth(containerSize.width)')
+    expect(computeSearchListWidth(800)).toBe(794)
+    expect(computeSearchListWidth(4)).toBe(4)
 
     // 2. listWrapperRef 必须携带 mr-1.5
     expect(sourceCode).toContain('className="flex-1 overflow-hidden mr-1.5" ref={listWrapperRef}')
