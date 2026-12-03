@@ -32,9 +32,7 @@ export const useVirtualDirectory = () => {
   const [activeItem, setActiveItem] = useState<any | null>(null)
   const [selectedFileListFiles, setSelectedFileListFiles] = useState<any[]>([])
   const lastSelectedFileRef = useRef<any>(null)
-  const [viewMode, setViewMode] = useState<'list' | 'grid' | 'waterfall' | 'table' | 'search-list'>(
-    'grid'
-  )
+  const [viewMode, setViewMode] = useState<'list' | 'grid' | 'waterfall' | 'search-list'>('grid')
   const [vdirSidebarTab, setVdirSidebarTab] = useState<'directory' | 'dimensions'>('directory')
   const [dimensionGroups, setDimensionGroups] = useState<DimensionGroup[]>([])
   const [pathCountMap, setPathCountMap] = useState<Record<string, number> | undefined>(undefined)

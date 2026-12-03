@@ -36,6 +36,34 @@ import { useShallow } from 'zustand/react/shallow'
 import { useVirtualDirectoryStore } from '../../../stores/virtual-directory-store'
 
 /**
+ * 从 localStorage 读取页面持久化的视图模式，并对历史已下线的 `'table'` 值执行一次性静默迁移覆写为 `'list'`。
+ */
+export function resolvePersistedViewMode(storageKey: string, defaultViewMode: ViewMode): ViewMode {
+  try {
+    const saved = localStorage.getItem(storageKey)
+    if (saved === 'table') {
+      try {
+        localStorage.setItem(storageKey, 'list')
+      } catch (writeErr) {
+        logger.warn(
+          LogCategory.RENDERER,
+          '[FileExplorerLayout] 迁移历史 table 视图模式回写失败:',
+          writeErr
+        )
+      }
+      return 'list'
+    }
+    // search-list 为搜索临时态，不从持久化恢复
+    if (saved && ['grid', 'list', 'waterfall'].includes(saved)) {
+      return saved as ViewMode
+    }
+  } catch (e) {
+    logger.warn(LogCategory.RENDERER, '[FileExplorerLayout] 读取持久化的视图模式失败:', e)
+  }
+  return defaultViewMode
+}
+
+/**
  * 通用文件浏览器布局容器组件 (FileExplorerLayout)
  * 具备支持受控/非受控 viewMode, 单双击选中状态管理, selectionEnabled 显隐控制, 真实目录导航透传, SplitPane 3 区块拆分 (1: 列表+Toolbar 2: 预览 3: 属性)
  */
@@ -103,16 +131,7 @@ export const FileExplorerLayout: React.FC<FileExplorerLayoutProps> = ({
 
   const [internalViewMode, setInternalViewMode] = useState<ViewMode>(() => {
     if (externalViewMode !== undefined) return externalViewMode
-    try {
-      const saved = localStorage.getItem(pageViewModeKey) as ViewMode
-      // search-list 为搜索临时态，不从持久化恢复
-      if (saved && ['grid', 'list', 'waterfall', 'table'].includes(saved)) {
-        return saved
-      }
-    } catch (e) {
-      logger.warn(LogCategory.RENDERER, '[FileExplorerLayout] 读取持久化的视图模式失败:', e)
-    }
-    return defaultViewMode
+    return resolvePersistedViewMode(pageViewModeKey, defaultViewMode)
   })
 
   const [internalActiveItem, setInternalActiveItem] = useState<FileItem | DirectoryItem | null>(

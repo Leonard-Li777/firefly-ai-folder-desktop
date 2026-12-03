@@ -1,6 +1,6 @@
 import { DEFAULT_COLUMN_WIDTHS, GRID_MIN_COLUMN_WIDTH } from './constants'
-import { FileListProps, FileType } from './types'
-import { GridCell, GridCellInner } from './components/GridCell'
+import { FileListProps } from './types'
+import { GridCell } from './components/GridCell'
 import { SEARCH_LIST_ROW_HEIGHT } from './components/SearchListCard'
 import { LogCategory, logger } from '@firefly/shared'
 import { cn } from '../../../lib/utils'
@@ -13,12 +13,12 @@ import { Sliders } from 'lucide-react'
 import { ContextMenu } from '../../common/ContextMenu'
 import { SelectionBox } from './components/SelectionBox'
 import { VirtualRowRenderer } from './components/VirtualRowRenderer'
+import { VirtualMasonryView } from './components/VirtualMasonryView'
 import {
   FileAdmissionNoticeBar,
   readFileAdmissionNoticeDismissed
 } from './components/FileAdmissionNoticeBar'
 import { FileListListHeader } from './components/FileListListHeader'
-import { FileListTableView } from './components/FileListTableView'
 import { EmptyState } from '../../common/EmptyState'
 import { Loading } from '../../common/Loading'
 import { t } from '@app/languages'
@@ -37,6 +37,7 @@ import {
   computeSearchListWidth
 } from '@pro/perf/file-list-layout-math'
 import { FloatingSelectionDock } from '@pro/perf/floating-selection-dock'
+import type { VirtualMasonryLayout } from '@pro/perf/virtual-masonry-engine'
 import { useAnalysisQueueStore } from '../../../stores/analysis-queue-store'
 import { useSearchStore } from '../../../stores/search-store'
 import { useSettingsStore } from '../../../stores/settings-store'
@@ -120,6 +121,7 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
   const headerRef = useRef<HTMLDivElement>(null)
   const activeOuterRef = useRef<HTMLDivElement | null>(null)
   const listWrapperRef = useRef<HTMLDivElement>(null)
+  const masonryLayoutRef = useRef<VirtualMasonryLayout | null>(null)
 
   const { isPathEqual, normalizeForCache, stripTrailingSlash, isSubPath } =
     window.electronAPI!.utils
@@ -170,7 +172,6 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
     targetWorkspace,
     hasIncludeRulesMismatch,
     columnCount,
-    waterfallColumnsData,
     getAllFilesInDirectory,
     pathToIndexMap,
     selectedPathsSet,
@@ -361,7 +362,8 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
       pageId,
       gridCardWidth,
       gridShowFullFileName,
-      pathToIndexMap
+      pathToIndexMap,
+      masonryLayoutRef
     })
 
   syncDragScrollRef.current = syncDragSelectionOnScroll
@@ -717,104 +719,6 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
     )
   }
 
-  if (viewMode === 'list') {
-    const listHeight = containerSize.height > 40 ? containerSize.height - 40 : 0
-
-    return (
-      <div
-        className={cn(
-          'w-full h-full flex flex-col overflow-hidden focus:outline-none relative animate-fade-in dark:bg-muted/70',
-          // 提示条吸底时预留等高空间，避免压住底部横向滚动条
-          showNoticeBar && 'pb-[38px]'
-        )}
-        key="list-view"
-        ref={containerRef}
-        tabIndex={0}
-        onKeyDown={handleKeyDown}
-        onMouseDown={handleMouseDown}
-        onDragStart={handleContainerDragStart}
-        onClick={e => {
-          const target = e.target as HTMLElement
-          if (target.tagName !== 'INPUT' && target.tagName !== 'TEXTAREA') {
-            containerRef.current?.focus()
-          }
-        }}
-      >
-        <SelectionBox viewMode={viewMode} containerRef={containerRef} />
-        {contextMenu && (
-          <ContextMenu
-            x={contextMenu.x}
-            y={contextMenu.y}
-            items={contextMenuItems}
-            onClose={() => setContextMenu(null)}
-          />
-        )}
-
-        {/* 表头行 — 独立横向滚动容器，与列表共享同步 */}
-        <FileListListHeader
-          headerRef={headerRef}
-          totalWidth={totalWidth}
-          selectionEnabled={selectionEnabled}
-          columnWidths={columnWidths}
-          isAllSelected={isAllSelected}
-          items={items}
-          selectedFiles={selectedFiles}
-          normalizeForCache={normalizeForCache}
-          onFileSelect={onFileSelect}
-          onResize={handleResize}
-          onResetColumnWidth={handleResetColumnWidth}
-          onResetAllColumnWidths={handleResetAllColumnWidths}
-          isRealDirectory={isRealDirectory}
-          swapFileNameDisplay={swapFileNameDisplay}
-          showsmartName={showsmartName}
-          shouldShowField={shouldShowField}
-          getFieldLabel={getFieldLabel}
-          showAnalysisStatus={showAnalysisStatus}
-          sortBy={sortBy}
-          sortOrder={sortOrder}
-          onHeaderClick={handleHeaderClick}
-        />
-
-        <div
-          className="flex-1 overflow-hidden"
-          ref={listWrapperRef}
-          data-scroll-container="virtual-file-list"
-          style={{
-            fontSize: `${listFontSize}px`
-          }}
-        >
-          {items.length === 0 ? (
-            renderEmptyState(t('正在准备列表...'))
-          ) : ListComponent && listHeight > 0 ? (
-            <VirtualList
-              height={listHeight}
-              width={containerSize.width || '100%'}
-              rowCount={items.length}
-              rowHeight={listRowHeight}
-              listClassName="scrollbar-thin"
-              listRef={listRef}
-              outerRef={activeOuterRef}
-              rowData={itemData}
-              rowComponent={VirtualRowRenderer}
-              onScroll={onListScroll}
-            />
-          ) : (
-            renderEmptyState(t('正在准备列表...'))
-          )}
-        </div>
-
-        <FileAdmissionNoticeBar
-          visible={isRealDirectory}
-          workspaceId={targetWorkspace?.id ?? currentWorkspaceDirectory?.id}
-          onOpenAdmissionRules={handleOpenAdmissionRules}
-          dismissed={noticeDismissed}
-          onDismissedChange={setNoticeDismissed}
-        />
-        {floatingDockNode}
-      </div>
-    )
-  }
-
   if (viewMode === 'waterfall') {
     return (
       <div
@@ -845,80 +749,36 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
           />
         )}
 
-        <div className="flex-1 overflow-y-auto p-4 scrollbar-thin" onScroll={e => handleScroll(e)}>
-          {items.length === 0 ? (
-            renderEmptyState(t('正在准备瀑布流...'))
-          ) : waterfallColumnsData ? (
-            <div className="flex gap-4 items-start w-full justify-center">
-              {waterfallColumnsData.columns.map(({ colIndex, columnItems }) => {
-                return (
-                  <div
-                    key={colIndex}
-                    style={{
-                      width: waterfallColumnsData.calcColumnWidth,
-                      minWidth: waterfallColumnsData.calcColumnWidth,
-                      maxWidth: waterfallColumnsData.calcColumnWidth
-                    }}
-                    className="flex flex-col gap-4 shrink-0 overflow-hidden"
-                  >
-                    {columnItems.map(({ item, index }) => {
-                      const itemPath = item.path || ''
-                      // 静态选中由 selectedPathsSet 判断（键为归一化路径）；拖拽框选高亮由 GridCellInner 内部订阅 store 实现
-                      const isSelected = selectedPathsSet.has(normalizeForCache(itemPath))
-                      const isActive = !!(
-                        activeItem?.path && isPathEqual(itemPath, activeItem.path)
-                      )
-                      const isDirectory = !!item.isDirectory
-                      const fileItem = !isDirectory ? (item as FileType) : null
-                      const showThumbnail = !!(
-                        fileItem &&
-                        (Boolean(fileItem.thumbnailPath) ||
-                          (typeof isImageFile === 'function' &&
-                            (isImageFile(fileItem.extension) ||
-                              isImageFile(fileItem.path) ||
-                              isImageFile(fileItem.name))))
-                      )
-                      const safeItemName = item.name || t('未知文件')
-
-                      return (
-                        <GridCellInner
-                          key={itemPath || index}
-                          item={item}
-                          index={index}
-                          isSelected={isSelected}
-                          isActive={isActive}
-                          isDirectory={isDirectory}
-                          fileItem={fileItem}
-                          showThumbnail={showThumbnail}
-                          safeItemName={safeItemName}
-                          showsmartName={showsmartName}
-                          swapFileNameDisplay={swapFileNameDisplay}
-                          gridShowFullFileName={gridShowFullFileName}
-                          refreshKey={refreshKey || 0}
-                          workspaceDirectoryPath={workspaceDirectoryPath || null}
-                          getFileIcon={getFileIcon}
-                          formatFileSize={formatFileSize}
-                          normalizeForCache={normalizeForCache}
-                          onItemClick={handleItemClick}
-                          onContextMenu={handleContextMenu}
-                          onDirectoryChange={onDirectoryChange}
-                          onFileSelect={onFileSelect}
-                          onFileDoubleClick={onFileDoubleClick}
-                          getAllFilesInDirectory={getAllFilesInDirectory}
-                          selectedFiles={selectedFiles}
-                          itemPath={itemPath}
-                          isPathEqual={isPathEqual}
-                          viewMode="waterfall"
-                          pageId={pageId}
-                        />
-                      )
-                    })}
-                  </div>
-                )
-              })}
-            </div>
-          ) : null}
-        </div>
+        <VirtualMasonryView
+          items={items}
+          containerSize={containerSize}
+          gridCardWidth={gridCardWidth}
+          gridShowFullFileName={gridShowFullFileName}
+          selectedPathsSet={selectedPathsSet}
+          activeItem={activeItem}
+          showsmartName={showsmartName}
+          swapFileNameDisplay={swapFileNameDisplay}
+          refreshKey={refreshKey || 0}
+          workspaceDirectoryPath={workspaceDirectoryPath || null}
+          isImageFile={isImageFile}
+          getFileIcon={getFileIcon}
+          formatFileSize={formatFileSize}
+          normalizeForCache={normalizeForCache}
+          isPathEqual={isPathEqual}
+          onItemClick={handleItemClick}
+          onContextMenu={handleContextMenu}
+          onDirectoryChange={onDirectoryChange}
+          onFileSelect={stableOnFileSelect}
+          onFileDoubleClick={onFileDoubleClick}
+          getSelectedFiles={stableGetSelectedFiles}
+          getAllFilesInDirectory={getAllFilesInDirectory}
+          selectedFiles={selectedFiles}
+          selectionEnabled={selectionEnabled}
+          pageId={pageId}
+          onScroll={handleScroll}
+          masonryLayoutRef={masonryLayoutRef}
+          renderEmptyState={renderEmptyState}
+        />
 
         <FileAdmissionNoticeBar
           visible={isRealDirectory}
@@ -1015,38 +875,100 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
     )
   }
 
+  // 默认渲染虚拟化 list 视图（已下线冗余 table 视图，任何非 search-list/waterfall/grid 均兜底至此，杜绝白屏）
+  const listHeight = containerSize.height > 40 ? containerSize.height - 40 : 0
   return (
-    <FileListTableView
-      showNoticeBar={showNoticeBar}
-      containerRef={containerRef}
-      handleKeyDown={handleKeyDown}
-      handleMouseDown={handleMouseDown}
-      viewMode={viewMode}
-      items={items}
-      renderEmptyState={renderEmptyState}
-      handleScroll={handleScroll}
-      totalWidth={totalWidth}
-      columnWidths={columnWidths}
-      shouldShowField={shouldShowField}
-      showAnalysisStatus={showAnalysisStatus}
-      isAllSelected={isAllSelected}
-      onFileSelect={onFileSelect}
-      selectedFiles={selectedFiles}
-      normalizeForCache={normalizeForCache}
-      onResize={handleResize}
-      swapFileNameDisplay={swapFileNameDisplay}
-      showsmartName={showsmartName}
-      getFieldLabel={getFieldLabel}
-      contextMenu={contextMenu}
-      contextMenuItems={contextMenuItems}
-      onCloseContextMenu={() => setContextMenu(null)}
-      itemData={itemData}
-      isRealDirectory={isRealDirectory}
-      workspaceId={targetWorkspace?.id ?? currentWorkspaceDirectory?.id}
-      onOpenAdmissionRules={handleOpenAdmissionRules}
-      noticeDismissed={noticeDismissed}
-      onDismissedChange={setNoticeDismissed}
-    />
+    <div
+      className={cn(
+        'w-full h-full flex flex-col overflow-hidden focus:outline-none relative animate-fade-in dark:bg-muted/70',
+        // 提示条吸底时预留等高空间，避免压住底部横向滚动条
+        showNoticeBar && 'pb-[38px]'
+      )}
+      key="list-view"
+      ref={containerRef}
+      tabIndex={0}
+      onKeyDown={handleKeyDown}
+      onMouseDown={handleMouseDown}
+      onDragStart={handleContainerDragStart}
+      onClick={e => {
+        const target = e.target as HTMLElement
+        if (target.tagName !== 'INPUT' && target.tagName !== 'TEXTAREA') {
+          containerRef.current?.focus()
+        }
+      }}
+    >
+      <SelectionBox viewMode="list" containerRef={containerRef} />
+      {contextMenu && (
+        <ContextMenu
+          x={contextMenu.x}
+          y={contextMenu.y}
+          items={contextMenuItems}
+          onClose={() => setContextMenu(null)}
+        />
+      )}
+
+      {/* 表头行 — 独立横向滚动容器，与列表共享同步 */}
+      <FileListListHeader
+        headerRef={headerRef}
+        totalWidth={totalWidth}
+        selectionEnabled={selectionEnabled}
+        columnWidths={columnWidths}
+        isAllSelected={isAllSelected}
+        items={items}
+        selectedFiles={selectedFiles}
+        normalizeForCache={normalizeForCache}
+        onFileSelect={onFileSelect}
+        onResize={handleResize}
+        onResetColumnWidth={handleResetColumnWidth}
+        onResetAllColumnWidths={handleResetAllColumnWidths}
+        isRealDirectory={isRealDirectory}
+        swapFileNameDisplay={swapFileNameDisplay}
+        showsmartName={showsmartName}
+        shouldShowField={shouldShowField}
+        getFieldLabel={getFieldLabel}
+        showAnalysisStatus={showAnalysisStatus}
+        sortBy={sortBy}
+        sortOrder={sortOrder}
+        onHeaderClick={handleHeaderClick}
+      />
+
+      <div
+        className="flex-1 overflow-hidden"
+        ref={listWrapperRef}
+        data-scroll-container="virtual-file-list"
+        style={{
+          fontSize: `${listFontSize}px`
+        }}
+      >
+        {items.length === 0 ? (
+          renderEmptyState(t('正在准备列表...'))
+        ) : ListComponent && listHeight > 0 ? (
+          <VirtualList
+            height={listHeight}
+            width={containerSize.width || '100%'}
+            rowCount={items.length}
+            rowHeight={listRowHeight}
+            listClassName="scrollbar-thin"
+            listRef={listRef}
+            outerRef={activeOuterRef}
+            rowData={itemData}
+            rowComponent={VirtualRowRenderer}
+            onScroll={onListScroll}
+          />
+        ) : (
+          renderEmptyState(t('正在准备列表...'))
+        )}
+      </div>
+
+      <FileAdmissionNoticeBar
+        visible={isRealDirectory}
+        workspaceId={targetWorkspace?.id ?? currentWorkspaceDirectory?.id}
+        onOpenAdmissionRules={handleOpenAdmissionRules}
+        dismissed={noticeDismissed}
+        onDismissedChange={setNoticeDismissed}
+      />
+      {floatingDockNode}
+    </div>
   )
 }
 

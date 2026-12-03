@@ -15,9 +15,7 @@ import { SystemFileIcon } from '../../../common/SystemFileIcon'
 import { HighlightTextPure } from '../../../common/HighlightText'
 import { FileType } from '../types'
 import { formatVideoTimestamp } from '../../../../lib/video-preview-utils'
-import { getExtFromSmartName } from '../../../../lib/preview-utils'
-import { usePreviewOverlayStore } from '../../../../stores/preview-overlay-store'
-import { PageId, PAGE_IDS } from '../../../../constants/page-ids'
+import { PageId } from '../../../../constants/page-ids'
 import { useSearchStore } from '../../../../stores/search-store'
 import {
   collectActiveSearchTokens,
@@ -29,6 +27,7 @@ import { useSettingsStore } from '../../../../stores/settings-store'
 import { useTierStore } from '../../../../stores/tier-store'
 import { useVirtualDirectoryStore } from '../../../../stores/virtual-directory-store'
 import { useVideoFrame, normalizeSeekSec } from '../../hooks/useVideoFrame'
+import { useFileItemActions } from '../hooks/useFileItemActions'
 
 /**
  * 搜索列表模式专用行高（三行式多模态卡片排版，规格书定高 104px）
@@ -462,27 +461,15 @@ export const SearchListCardPure = React.memo(
         ? ''
         : safeItemName
 
-    /** 抽帧/音频切片跳轴定位 (Ticket 05: seekSec 与 [startSec, endSec] 双轨独立传递) */
-    const handlePreviewSeek = useCallback(
-      (seekSec: number, startSec: number, endSec: number) => {
-        // 同步挂载到当前内存 item 实例上，保证 FileExplorerLayout 的响应式监听能读取到最新的切片跳转参数
-        ;(item as any).currentTime = seekSec
-        ;(item as any).highlightRange = [startSec, endSec]
-
-        const splitState = usePreviewOverlayStore.getState()
-        const effectivePageId = pageId || splitState.activePageId || PAGE_IDS.REAL_DIRECTORY
-        const ext =
-          item.extension ||
-          getExtFromSmartName(item.smartName || item.name || '') ||
-          item.path.split('.').pop() ||
-          ''
-        splitState.openPreview(item.path, item.smartName || item.name || '', ext, effectivePageId, {
-          currentTime: seekSec,
-          highlightRange: [startSec, endSec]
-        })
-      },
-      [item, pageId]
-    )
+    /** 抽帧/音频切片跳轴定位（收敛至 useFileItemActions 统一预览路由） */
+    const { handlePreviewSeek } = useFileItemActions({
+      item,
+      fileItem: item,
+      isDirectory: false,
+      itemPath: item.path || '',
+      pageId,
+      logTag: 'SearchListCard'
+    })
 
     /** “立即分析”：将该文件插队至分析队列并给用户提示 */
     const handleAnalyzeNow = useCallback(

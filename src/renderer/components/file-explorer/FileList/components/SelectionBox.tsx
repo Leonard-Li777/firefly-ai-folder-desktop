@@ -28,7 +28,7 @@ export const SelectionBox: React.FC<SelectionBoxProps> = ({ viewMode }) => {
     const viewY2 = Math.max(dragStart.y, dragEnd.y) - currentScroll
 
     // 在列表模式下，如果框选框上方在 Header 区域，裁剪它 (搜索列表 search-list 无 Header)
-    const hHeight = viewMode === 'list' || viewMode === 'table' || !viewMode ? HEADER_HEIGHT : 0
+    const hHeight = viewMode === 'list' || !viewMode ? HEADER_HEIGHT : 0
     const finalY1 = Math.max(viewY1, hHeight)
     const finalHeight = Math.max(0, viewY2 - finalY1)
 
