@@ -380,6 +380,18 @@ export const organizeApi = {
       clusteringMode?: 'precise' | 'balanced' | 'complete'
       force?: boolean
     }) => ipcRenderer.invoke('organize-real-directory/smart-cluster-hac', params),
+    polishClusterNames: (params: {
+      directories: Array<{
+        id: string
+        parentId: string
+        currentName: string
+        fileCount: number
+        topKeywords?: string[]
+        sampleFileNames?: string[]
+      }>
+      prompt?: string
+      excludedDirIds?: string[]
+    }) => ipcRenderer.invoke('organize-real-directory/polish-cluster-names', params),
     listSessions: (workspaceDirectoryPath: string) =>
       ipcRenderer.invoke('organize-real-directory/list-sessions', workspaceDirectoryPath),
     undoSession: (params: { workspaceDirectoryPath: string; sessionId: string }) =>

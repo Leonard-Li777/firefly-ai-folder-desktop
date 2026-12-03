@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { VirtualDirectoryNode, VirtualDirectory } from '@firefly/types'
+import { VirtualDirectoryNode, VirtualDirectory, RescueSuggestedDirectory } from '@firefly/types'
 
 export type Stage =
   | 'root-mode-select'
@@ -72,7 +72,17 @@ interface OrganizeStoreState {
   filesMap: Record<number | string, any>
   /** 增量整理历史已归类文件快照（规范化目录路径 -> 文件列表），供滑块重塑无损合并 */
   preservedExistingFilesByPath: Record<string, any[]>
-  userPinnedFileMap: Map<number | string, string[]>
+  userPinnedFileMap: Map<string, string[]>
+  rescuePinnedFileMap: Map<string, string[]>
+  rescueReasonMap: Record<string, string>
+  lastRescueUndoSnapshot: {
+    finalTree: VirtualDirectoryNode[]
+    draftTree: VirtualDirectoryNode[]
+    rescuePinnedFileMap: Map<string, string[]>
+    rescueReasonMap: Record<string, string>
+  } | null
+  rescueSuggestedDirs: RescueSuggestedDirectory[]
+  rescueMissingFeatureCount: number
   thresholdScore: number
   maxCandidatesPerFile: number
 
@@ -115,9 +125,20 @@ interface OrganizeStoreState {
   flushPendingReshapeSync: () => void
   setUserPinnedFileMap: (
     mapOrUpdater:
-      | Map<number | string, string[]>
-      | ((prev: Map<number | string, string[]>) => Map<number | string, string[]>)
+      | Map<string, string[]>
+      | ((prev: Map<string, string[]>) => Map<string, string[]>)
   ) => void
+  setRescuePinnedFileMap: (
+    mapOrUpdater:
+      | Map<string, string[]>
+      | ((prev: Map<string, string[]>) => Map<string, string[]>)
+  ) => void
+  setRescueReasonMap: (
+    mapOrUpdater: Record<string, string> | ((prev: Record<string, string>) => Record<string, string>)
+  ) => void
+  setLastRescueUndoSnapshot: (snapshot: OrganizeStoreState['lastRescueUndoSnapshot']) => void
+  setRescueSuggestedDirs: (dirs: RescueSuggestedDirectory[]) => void
+  setRescueMissingFeatureCount: (count: number) => void
   setThresholdScore: (y: number) => void
   setMaxCandidatesPerFile: (n: number) => void
   // ─── 批量整理容量切片与穿透门禁 ───────────────────────────────────
@@ -161,7 +182,12 @@ export const useOrganizeStore = create<OrganizeStoreState>(set => ({
   rawMatches: {},
   filesMap: {},
   preservedExistingFilesByPath: {},
-  userPinnedFileMap: new Map(),
+  userPinnedFileMap: new Map<string, string[]>(),
+  rescuePinnedFileMap: new Map<string, string[]>(),
+  rescueReasonMap: {},
+  lastRescueUndoSnapshot: null,
+  rescueSuggestedDirs: [],
+  rescueMissingFeatureCount: 0,
   thresholdScore: 0.4,
   maxCandidatesPerFile: 1,
   organizeFileLimitOverride: null,
@@ -295,6 +321,21 @@ export const useOrganizeStore = create<OrganizeStoreState>(set => ({
           ? mapOrUpdater(state.userPinnedFileMap)
           : mapOrUpdater
     })),
+  setRescuePinnedFileMap: mapOrUpdater =>
+    set(state => ({
+      rescuePinnedFileMap:
+        typeof mapOrUpdater === 'function'
+          ? mapOrUpdater(state.rescuePinnedFileMap)
+          : mapOrUpdater
+    })),
+  setRescueReasonMap: mapOrUpdater =>
+    set(state => ({
+      rescueReasonMap:
+        typeof mapOrUpdater === 'function' ? mapOrUpdater(state.rescueReasonMap) : mapOrUpdater
+    })),
+  setLastRescueUndoSnapshot: lastRescueUndoSnapshot => set({ lastRescueUndoSnapshot }),
+  setRescueSuggestedDirs: rescueSuggestedDirs => set({ rescueSuggestedDirs }),
+  setRescueMissingFeatureCount: rescueMissingFeatureCount => set({ rescueMissingFeatureCount }),
   setThresholdScore: thresholdScore => set({ thresholdScore }),
   setMaxCandidatesPerFile: maxCandidatesPerFile => set({ maxCandidatesPerFile }),
 
@@ -322,7 +363,12 @@ export const useOrganizeStore = create<OrganizeStoreState>(set => ({
       rawMatches: {},
       filesMap: {},
       preservedExistingFilesByPath: {},
-      userPinnedFileMap: new Map(),
+      userPinnedFileMap: new Map<string, string[]>(),
+      rescuePinnedFileMap: new Map<string, string[]>(),
+      rescueReasonMap: {},
+      lastRescueUndoSnapshot: null,
+      rescueSuggestedDirs: [],
+      rescueMissingFeatureCount: 0,
       thresholdScore: 0.4,
       maxCandidatesPerFile: 1,
       organizeFileLimitOverride: null,

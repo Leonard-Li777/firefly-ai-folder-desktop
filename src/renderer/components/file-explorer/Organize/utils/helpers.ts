@@ -82,17 +82,23 @@ export function enrichTreeFileNames(
   return enrichNode(tree)
 }
 
-/** 将已被用户确认 of draftTree 转化为后端所需的 selectedTagsTree 格式 */
-export function convertTreeForBackend(nodes: any[]): any[] {
-  return nodes.map(node => ({
-    id: node.id || node.name,
-    name: node.name,
-    subdirectories: node.subdirectories ? convertTreeForBackend(node.subdirectories) : [],
-    files: (node.files || []).map((f: any) => ({
-      id: String(f.fileId !== undefined ? f.fileId : f.id),
-      name: f.smartName || f.name
-    }))
-  }))
+/** 将已被用户确认的 draftTree 转化为后端所需的 selectedTagsTree 格式（使用全路径 id 防同名子目录碰撞） */
+export function convertTreeForBackend(nodes: any[], parentPath = ''): any[] {
+  return (nodes || []).map(node => {
+    const cleanName = sanitizeDirectoryName(node.name || '')
+    const fullPath = parentPath ? `${parentPath}/${cleanName}` : cleanName
+    return {
+      id: fullPath || node.id || node.name,
+      name: node.name,
+      subdirectories: node.subdirectories
+        ? convertTreeForBackend(node.subdirectories, fullPath)
+        : [],
+      files: (node.files || []).map((f: any) => ({
+        id: String(f.fileId !== undefined ? f.fileId : f.id),
+        name: f.smartName || f.name
+      }))
+    }
+  })
 }
 
 /** 统一判定节点或路径是否为“未归类” */

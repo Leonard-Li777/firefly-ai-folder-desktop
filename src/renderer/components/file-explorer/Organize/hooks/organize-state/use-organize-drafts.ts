@@ -23,7 +23,6 @@ import { UNCLASSIFIED_NAME } from './constants'
 interface UseOrganizeDraftsParams {
   virtualDirectories: VirtualDirectory[]
   setVirtualDirectories: (v: VirtualDirectory[]) => void
-  lastRescuedIdsRef: MutableRefObject<Set<string>>
   isSavedRef: MutableRefObject<boolean>
   setCurrentVDir: (v: VirtualDirectory | null) => void
   allWorkspaceFiles: any[]
@@ -42,7 +41,6 @@ interface UseOrganizeDraftsParams {
 export function useOrganizeDrafts({
   virtualDirectories,
   setVirtualDirectories,
-  lastRescuedIdsRef,
   isSavedRef,
   setCurrentVDir,
   allWorkspaceFiles,
@@ -85,7 +83,12 @@ export function useOrganizeDrafts({
         setIncrementalVdId(vdId)
         setOrganizeMode('incremental-organize' as OrganizeMode)
         setHasRescueFailed(false)
-        lastRescuedIdsRef.current.clear()
+        const s = useOrganizeStore.getState()
+        s.setRescuePinnedFileMap(new Map())
+        s.setRescueReasonMap({})
+        s.setLastRescueUndoSnapshot(null)
+        s.setRescueSuggestedDirs([])
+        s.setRescueMissingFeatureCount(0)
 
         // 1. 调后端 IPC 提取需要增量整理的文件（排除了之前在归类子目录里的文件）
         const files = await window.electronAPI!.virtualDirectory.getIncrementalFilesToOrganize(

@@ -48,6 +48,9 @@ import { createCoreEngineAdapters } from '../../adapters'
 import fs from 'fs-extra'
 import path from 'node:path'
 import { VIRTUAL_DIRECTORY_ROOT } from '../../runtime-services/filesystem/virtual-directory-service/utils'
+
+// 整理/找补飞行中请求的实时中断控制器（按 virtualDirectoryId 索引）
+const reorganizeAbortControllers = new Map<number, AbortController>()
 import { NamingDSLEngine } from '../../runtime-services/filesystem/naming-dsl-engine'
 import { isGemmaMrlDim, resolveGemmaDim } from '../../utils/embedding-dim'
 
@@ -677,6 +680,22 @@ export function registerVirtualDirectoryIPCHandlers() {
   ipcMain.handle(
     'virtual-directory/reorganize',
     async (event, virtualDirectoryId: number, options: any) => {
+      // 前置快速模式门控：在 waitForReady(60000) 之前拦截关闭态与轻量 CPU 引擎，避免盲等 60 秒
+      const aiServiceMode = ConfigOrchestrator.getInstance().getValue<string>('AI_SERVICE_MODE')
+      if (aiServiceMode === 'disabled') {
+        return {
+          success: false,
+          status: 'GENERATIVE_DISABLED',
+          message: t('请先在设置中开启生成式引擎，再使用深度找补功能')
+        }
+      }
+      if (aiServiceMode === 'cpu' && options?.isRescue) {
+        return {
+          success: false,
+          status: 'GENERATIVE_CPU_UNSUPPORTED',
+          message: t('当前为轻量 CPU 引擎，暂不支持深度找补，请切换本地显卡引擎或云端引擎后重试')
+        }
+      }
       if (globalLlamaIndexService?.isSwitchingService()) {
         logger.debug(
           LogCategory.MAIN,
@@ -738,23 +757,36 @@ export function registerVirtualDirectoryIPCHandlers() {
 
       reorganizePauseFlags.set(virtualDirectoryId, false)
       reorganizeEndFlags.set(virtualDirectoryId, false)
-      return await virtualDirectoryService.reorganize(virtualDirectoryId, {
-        ...options,
-        language: ConfigOrchestrator.getInstance().getValue('DEFAULT_LANGUAGE') as string,
-        onProgress: progress => {
-          event.sender.send('virtual-directory/reorganize-progress', {
-            ...progress,
-            isRescue: Boolean(options?.isRescue)
-          })
-        },
-        checkPaused: async () => {
-          while (reorganizePauseFlags.get(virtualDirectoryId)) {
-            if (reorganizeEndFlags.get(virtualDirectoryId)) return false
-            await new Promise(resolve => setTimeout(resolve, 200))
+      // 实时中断控制器：启动前先中止同 ID 遗留请求，支持 end-reorganize 毫秒级中断飞行中 HTTP 推理
+      reorganizeAbortControllers.get(virtualDirectoryId)?.abort()
+      const abortController = new AbortController()
+      reorganizeAbortControllers.set(virtualDirectoryId, abortController)
+      try {
+        return await virtualDirectoryService.reorganize(virtualDirectoryId, {
+          ...options,
+          signal: abortController.signal,
+          language: ConfigOrchestrator.getInstance().getValue('DEFAULT_LANGUAGE') as string,
+          onProgress: progress => {
+            event.sender.send('virtual-directory/reorganize-progress', {
+              ...progress,
+              isRescue: Boolean(options?.isRescue)
+            })
+          },
+          checkPaused: async () => {
+            while (reorganizePauseFlags.get(virtualDirectoryId)) {
+              if (reorganizeEndFlags.get(virtualDirectoryId) || abortController.signal.aborted) {
+                return false
+              }
+              await new Promise(resolve => setTimeout(resolve, 200))
+            }
+            return !reorganizeEndFlags.get(virtualDirectoryId) && !abortController.signal.aborted
           }
-          return !reorganizeEndFlags.get(virtualDirectoryId)
+        })
+      } finally {
+        if (reorganizeAbortControllers.get(virtualDirectoryId) === abortController) {
+          reorganizeAbortControllers.delete(virtualDirectoryId)
         }
-      })
+      }
     }
   )
   ipcMain.handle(
@@ -774,6 +806,7 @@ export function registerVirtualDirectoryIPCHandlers() {
   ipcMain.handle('virtual-directory/end-reorganize', async (_event, virtualDirectoryId: number) => {
     reorganizePauseFlags.set(virtualDirectoryId, false)
     reorganizeEndFlags.set(virtualDirectoryId, true)
+    reorganizeAbortControllers.get(virtualDirectoryId)?.abort()
     return { success: true }
   })
   ipcMain.handle(
@@ -1256,6 +1289,35 @@ export function registerVirtualDirectoryIPCHandlers() {
         directories: scheme.directories || [],
         durationMs: Date.now() - startTime
       }
+    }
+  )
+
+  // V3 §4.2：两段式可选一键 AI 润色目录名（严格纯重命名，骨架 < 4KB，后置安全清洗）
+  ipcMain.handle(
+    'organize-real-directory/polish-cluster-names',
+    async (
+      _event,
+      params: {
+        directories: Array<{
+          id: string
+          parentId: string
+          currentName: string
+          fileCount: number
+          topKeywords?: string[]
+          sampleFileNames?: string[]
+        }>
+        prompt?: string
+        excludedDirIds?: string[]
+      }
+    ) => {
+      const { polishClusterDirectoryNames } = await import(
+        '../../runtime-services/filesystem/virtual-directory-service/cluster-name-polisher'
+      )
+      return polishClusterDirectoryNames({
+        directories: params?.directories || [],
+        prompt: params?.prompt,
+        excludedDirIds: params?.excludedDirIds || []
+      })
     }
   )
 
