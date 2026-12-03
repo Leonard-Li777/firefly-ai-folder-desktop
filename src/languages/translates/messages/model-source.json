@@ -10,13 +10,13 @@
     "fr-FR": "Sans restriction",
     "ko-KR": "제한 해제",
     "$files": [
-      "src/electron/config/model-source.ts(10622-10629)",
+      "src/electron/config/model-source.ts(10718-10725)",
       "src/electron/config/model-source.ts(1695-1702)",
       "src/electron/config/model-source.ts(495-502)",
       "src/electron/config/model-source.ts(5992-5999)",
-      "src/electron/config/model-source.ts(6747-6754)",
-      "src/electron/config/model-source.ts(7607-7614)",
-      "src/electron/config/model-source.ts(9494-9501)",
+      "src/electron/config/model-source.ts(6756-6763)",
+      "src/electron/config/model-source.ts(7671-7678)",
+      "src/electron/config/model-source.ts(9574-9581)",
       "src/electron/config/model-source.ts(981-988)"
     ],
     "$id": 9628,
@@ -54,8 +54,8 @@
       "src/electron/config/model-source.ts(4527-4533)",
       "src/electron/config/model-source.ts(507-513)",
       "src/electron/config/model-source.ts(5240-5246)",
-      "src/electron/config/model-source.ts(6784-6790)",
-      "src/electron/config/model-source.ts(7644-7650)"
+      "src/electron/config/model-source.ts(6825-6831)",
+      "src/electron/config/model-source.ts(7708-7714)"
     ],
     "$id": 9607,
     "$reviewed": {
@@ -108,30 +108,24 @@
     "fr-FR": "Non censuré",
     "ko-KR": "무검열",
     "$files": [
-      "src/electron/config/model-source.ts(10149-10155)",
-      "src/electron/config/model-source.ts(10632-10638)",
-      "src/electron/config/model-source.ts(12150-12156)",
-      "src/electron/config/model-source.ts(12167-12173)",
+      "src/electron/config/model-source.ts(10229-10235)",
+      "src/electron/config/model-source.ts(10728-10734)",
       "src/electron/config/model-source.ts(1217-1223)",
-      "src/electron/config/model-source.ts(14303-14309)",
-      "src/electron/config/model-source.ts(14837-14843)",
-      "src/electron/config/model-source.ts(14846-14852)",
-      "src/electron/config/model-source.ts(15256-15262)",
-      "src/electron/config/model-source.ts(15791-15797)",
-      "src/electron/config/model-source.ts(15800-15806)",
+      "src/electron/config/model-source.ts(12246-12252)",
+      "src/electron/config/model-source.ts(12263-12269)",
+      "src/electron/config/model-source.ts(15004-15010)",
+      "src/electron/config/model-source.ts(15567-15573)",
+      "src/electron/config/model-source.ts(15576-15582)",
       "src/electron/config/model-source.ts(1705-1711)",
-      "src/electron/config/model-source.ts(18643-18649)",
-      "src/electron/config/model-source.ts(19190-19196)",
-      "src/electron/config/model-source.ts(19199-19205)",
       "src/electron/config/model-source.ts(3907-3913)",
       "src/electron/config/model-source.ts(5545-5551)",
       "src/electron/config/model-source.ts(6002-6008)",
       "src/electron/config/model-source.ts(6300-6306)",
-      "src/electron/config/model-source.ts(6757-6763)",
-      "src/electron/config/model-source.ts(7172-7178)",
-      "src/electron/config/model-source.ts(7617-7623)",
-      "src/electron/config/model-source.ts(9020-9026)",
-      "src/electron/config/model-source.ts(9504-9510)",
+      "src/electron/config/model-source.ts(6774-6780)",
+      "src/electron/config/model-source.ts(7236-7242)",
+      "src/electron/config/model-source.ts(7681-7687)",
+      "src/electron/config/model-source.ts(9084-9090)",
+      "src/electron/config/model-source.ts(9584-9590)",
       "src/electron/config/model-source.ts(991-997)"
     ],
     "$id": 9620,
@@ -165,8 +159,8 @@
       "src/electron/config/model-source.ts(4559-4566)",
       "src/electron/config/model-source.ts(5263-5270)",
       "src/electron/config/model-source.ts(6019-6026)",
-      "src/electron/config/model-source.ts(6774-6781)",
-      "src/electron/config/model-source.ts(7634-7641)"
+      "src/electron/config/model-source.ts(6807-6814)",
+      "src/electron/config/model-source.ts(7698-7705)"
     ],
     "$id": 9609,
     "$reviewed": {
@@ -198,8 +192,8 @@
       "src/electron/config/model-source.ts(3126-3137)",
       "src/electron/config/model-source.ts(4536-4547)",
       "src/electron/config/model-source.ts(5249-5260)",
-      "src/electron/config/model-source.ts(6793-6804)",
-      "src/electron/config/model-source.ts(7653-7664)"
+      "src/electron/config/model-source.ts(6842-6853)",
+      "src/electron/config/model-source.ts(7717-7728)"
     ],
     "$id": 9608,
     "$reviewed": {
@@ -357,21 +351,17 @@
     "fr-FR": "Multimodal",
     "ko-KR": "다중 모드",
     "$files": [
-      "src/electron/config/model-source.ts(10649-10656)",
-      "src/electron/config/model-source.ts(11392-11399)",
-      "src/electron/config/model-source.ts(12919-12926)",
-      "src/electron/config/model-source.ts(13872-13879)",
-      "src/electron/config/model-source.ts(14863-14870)",
-      "src/electron/config/model-source.ts(15817-15824)",
-      "src/electron/config/model-source.ts(16739-16746)",
-      "src/electron/config/model-source.ts(17664-17671)",
-      "src/electron/config/model-source.ts(18399-18406)",
-      "src/electron/config/model-source.ts(19216-19223)",
-      "src/electron/config/model-source.ts(19943-19950)",
-      "src/electron/config/model-source.ts(20672-20679)",
+      "src/electron/config/model-source.ts(10745-10752)",
+      "src/electron/config/model-source.ts(11488-11495)",
+      "src/electron/config/model-source.ts(13015-13022)",
+      "src/electron/config/model-source.ts(13968-13975)",
+      "src/electron/config/model-source.ts(14760-14767)",
+      "src/electron/config/model-source.ts(15593-15600)",
+      "src/electron/config/model-source.ts(16320-16327)",
+      "src/electron/config/model-source.ts(17049-17056)",
       "src/electron/config/model-source.ts(3897-3904)",
-      "src/electron/config/model-source.ts(8364-8371)",
-      "src/electron/config/model-source.ts(9521-9528)"
+      "src/electron/config/model-source.ts(8428-8435)",
+      "src/electron/config/model-source.ts(9601-9608)"
     ],
     "$id": 9613,
     "$reviewed": {
@@ -520,11 +510,11 @@
     "fr-FR": "Le chinois est meilleur",
     "ko-KR": "중국어가 더 낫다",
     "$files": [
-      "src/electron/config/model-source.ts(10676-10684)",
+      "src/electron/config/model-source.ts(10772-10780)",
       "src/electron/config/model-source.ts(5273-5281)",
       "src/electron/config/model-source.ts(6029-6037)",
-      "src/electron/config/model-source.ts(6807-6815)",
-      "src/electron/config/model-source.ts(9548-9556)"
+      "src/electron/config/model-source.ts(6864-6872)",
+      "src/electron/config/model-source.ts(9628-9636)"
     ],
     "$id": 9657,
     "$reviewed": {
@@ -551,7 +541,7 @@
     "ko-KR": "더 나은",
     "$files": [
       "src/electron/config/model-source.ts(6289-6295)",
-      "src/electron/config/model-source.ts(7161-7167)"
+      "src/electron/config/model-source.ts(7225-7231)"
     ],
     "$id": 20144,
     "$reviewed": {
@@ -600,7 +590,7 @@
     "de-DE": "Die Jailbreak-Version von MiniCPM5 1B unterstützt nur die Textanalyse.",
     "fr-FR": "La version jailbreak MiniCPM5 1B ne prend en charge que l'analyse de texte.",
     "ko-KR": "MiniCPM5 1B 탈옥 버전은 텍스트 분석만 지원합니다.",
-    "$files": ["src/electron/config/model-source.ts(7337-7368)"],
+    "$files": ["src/electron/config/model-source.ts(7401-7432)"],
     "$id": 20146,
     "$reviewed": {
       "ar-EG": "d4ca36bf",
@@ -625,8 +615,8 @@
     "fr-FR": "Prise en charge audio",
     "ko-KR": "오디오 지원",
     "$files": [
-      "src/electron/config/model-source.ts(10865-10873)",
-      "src/electron/config/model-source.ts(7841-7849)"
+      "src/electron/config/model-source.ts(10961-10969)",
+      "src/electron/config/model-source.ts(7905-7913)"
     ],
     "$id": 9476,
     "$reviewed": {
@@ -652,8 +642,8 @@
     "fr-FR": "Version quantifiée originale de Google, prenant en charge l'analyse de texte, d'image et d'audio.",
     "ko-KR": "텍스트, 이미지 및 오디오 분석을 지원하는 Google의 원래 수량화 버전입니다.",
     "$files": [
-      "src/electron/config/model-source.ts(11107-11134)",
-      "src/electron/config/model-source.ts(8082-8109)"
+      "src/electron/config/model-source.ts(11203-11230)",
+      "src/electron/config/model-source.ts(8146-8173)"
     ],
     "$id": 9622,
     "$reviewed": {
@@ -679,8 +669,8 @@
     "fr-FR": "Vitesse",
     "ko-KR": "속도",
     "$files": [
-      "src/electron/config/model-source.ts(11402-11408)",
-      "src/electron/config/model-source.ts(8374-8380)"
+      "src/electron/config/model-source.ts(11498-11504)",
+      "src/electron/config/model-source.ts(8438-8444)"
     ],
     "$id": 11251,
     "$reviewed": {
@@ -706,10 +696,10 @@
     "fr-FR": "Audio",
     "ko-KR": "오디오",
     "$files": [
-      "src/electron/config/model-source.ts(11411-11417)",
-      "src/electron/config/model-source.ts(12929-12935)",
-      "src/electron/config/model-source.ts(13882-13888)",
-      "src/electron/config/model-source.ts(8383-8389)"
+      "src/electron/config/model-source.ts(11507-11513)",
+      "src/electron/config/model-source.ts(13025-13031)",
+      "src/electron/config/model-source.ts(13978-13984)",
+      "src/electron/config/model-source.ts(8447-8453)"
     ],
     "$id": 9624,
     "$reviewed": {
@@ -735,13 +725,13 @@
     "fr-FR": "L'anglais est meilleur",
     "ko-KR": "영어가 더 좋아",
     "$files": [
-      "src/electron/config/model-source.ts(11420-11428)",
-      "src/electron/config/model-source.ts(12176-12184)",
-      "src/electron/config/model-source.ts(12968-12976)",
-      "src/electron/config/model-source.ts(13921-13929)",
-      "src/electron/config/model-source.ts(19962-19970)",
-      "src/electron/config/model-source.ts(20691-20699)",
-      "src/electron/config/model-source.ts(8392-8400)"
+      "src/electron/config/model-source.ts(11516-11524)",
+      "src/electron/config/model-source.ts(12272-12280)",
+      "src/electron/config/model-source.ts(13064-13072)",
+      "src/electron/config/model-source.ts(14017-14025)",
+      "src/electron/config/model-source.ts(16339-16347)",
+      "src/electron/config/model-source.ts(17068-17076)",
+      "src/electron/config/model-source.ts(8456-8464)"
     ],
     "$id": 9625,
     "$reviewed": {
@@ -767,8 +757,8 @@
     "fr-FR": "Champion compact de la vision",
     "ko-KR": "소형 고성능 비전",
     "$files": [
-      "src/electron/config/model-source.ts(10135-10144)",
-      "src/electron/config/model-source.ts(9006-9015)"
+      "src/electron/config/model-source.ts(10215-10224)",
+      "src/electron/config/model-source.ts(9070-9079)"
     ],
     "$id": 9481,
     "$reviewed": {
@@ -794,8 +784,8 @@
     "fr-FR": "Version multimodale de vision non censurée MiniCPM-V 4.7 1B : prend en charge l'analyse de texte et d'images, avec accélération possible via le modèle brouillon DSpark.",
     "ko-KR": "MiniCPM-V 4.7 1B 멀티모달 비전 무검열 버전으로 텍스트 및 이미지 분석을 지원하며, DSpark 드래프트 모델로 추론을 가속할 수 있습니다.",
     "$files": [
-      "src/electron/config/model-source.ts(10315-10377)",
-      "src/electron/config/model-source.ts(9186-9248)"
+      "src/electron/config/model-source.ts(10395-10466)",
+      "src/electron/config/model-source.ts(9250-9321)"
     ],
     "$id": 21555,
     "$reviewed": {
@@ -820,7 +810,7 @@
     "de-DE": "Allround",
     "fr-FR": "Polyvalent",
     "ko-KR": "올라운드",
-    "$files": ["src/electron/config/model-source.ts(11614-11620)"],
+    "$files": ["src/electron/config/model-source.ts(11710-11716)"],
     "$id": 9483,
     "$reviewed": {
       "ar-EG": "0595c5b1",
@@ -844,7 +834,7 @@
     "de-DE": "Auf APEX spezialisierte, dezensierte Version, optimierte I-Mini-Quantisierung.",
     "fr-FR": "Version décensurée spécialisée APEX, quantification I-Mini optimisée.",
     "ko-KR": "APEX 전문 무검열 버전, 최적화된 I-Mini 양자화.",
-    "$files": ["src/electron/config/model-source.ts(11859-11889)"],
+    "$files": ["src/electron/config/model-source.ts(11955-11985)"],
     "$id": 9664,
     "$reviewed": {
       "ar-EG": "4a79c450",
@@ -868,7 +858,7 @@
     "de-DE": "Allround-Flaggschiff",
     "fr-FR": "Polyvalent principal",
     "ko-KR": "올라운드 주력",
-    "$files": ["src/electron/config/model-source.ts(12373-12382)"],
+    "$files": ["src/electron/config/model-source.ts(12469-12478)"],
     "$id": 9485,
     "$reviewed": {
       "ar-EG": "e40fdce8",
@@ -892,7 +882,7 @@
     "de-DE": "Die einheitliche multimodale QAT-Quantifizierungsversion, die MoE-Architektur spart extrem Videospeicher und unterstützt Text-, Bild- und Audioanalyse.",
     "fr-FR": "Version quantifiée QAT multimodale unifiée, l'architecture MoE économise considérablement la mémoire vidéo, prend en charge l'analyse de texte, d'image et d'audio.",
     "ko-KR": "통합 다중 모드 QAT 정량화 버전인 MoE 아키텍처는 비디오 메모리를 대폭 절약하고 텍스트, 이미지 및 오디오 분석을 지원합니다.",
-    "$files": ["src/electron/config/model-source.ts(12616-12656)"],
+    "$files": ["src/electron/config/model-source.ts(12712-12752)"],
     "$id": 9668,
     "$reviewed": {
       "ar-EG": "95c7a814",
@@ -917,8 +907,8 @@
     "fr-FR": "Quantification du QAT",
     "ko-KR": "QAT 정량화",
     "$files": [
-      "src/electron/config/model-source.ts(12938-12947)",
-      "src/electron/config/model-source.ts(13891-13900)"
+      "src/electron/config/model-source.ts(13034-13043)",
+      "src/electron/config/model-source.ts(13987-13996)"
     ],
     "$id": 9669,
     "$reviewed": {
@@ -944,8 +934,8 @@
     "fr-FR": "Très petite mémoire vidéo",
     "ko-KR": "매우 작은 비디오 메모리",
     "$files": [
-      "src/electron/config/model-source.ts(12957-12965)",
-      "src/electron/config/model-source.ts(13910-13918)"
+      "src/electron/config/model-source.ts(13053-13061)",
+      "src/electron/config/model-source.ts(14006-14014)"
     ],
     "$id": 9670,
     "$reviewed": {
@@ -970,7 +960,7 @@
     "de-DE": "Allround – hohe Geschwindigkeit",
     "fr-FR": "Polyvalent – grande vitesse",
     "ko-KR": "만능 - 고속",
-    "$files": ["src/electron/config/model-source.ts(13410-13419)"],
+    "$files": ["src/electron/config/model-source.ts(13506-13515)"],
     "$id": 9486,
     "$reviewed": {
       "ar-EG": "e24054d8",
@@ -994,7 +984,7 @@
     "de-DE": "Mit allen Funktionen und der MTP-Technologie für Geschwindigkeit ist es bei weitem das beste Modell, das Sie wählen können.",
     "fr-FR": "Avec toutes ses capacités, ainsi que la technologie MTP pour la vitesse, c'est de loin le meilleur modèle à choisir.",
     "ko-KR": "모든 기능과 속도를 위한 MTP 기술을 갖춘 이 제품은 단연 최고의 모델입니다.",
-    "$files": ["src/electron/config/model-source.ts(13578-13608)"],
+    "$files": ["src/electron/config/model-source.ts(13674-13704)"],
     "$id": 9672,
     "$reviewed": {
       "ar-EG": "eb1238df",
@@ -1008,218 +998,6 @@
       "ru-RU": "f919d373"
     }
   },
-  "2比特": {
-    "en-US": "2-bit",
-    "es-ES": "2 bits",
-    "ar-EG": "2-bit",
-    "pt-PT": "2 bits",
-    "ru-RU": "2 бита",
-    "ja-JP": "2ビット",
-    "de-DE": "2-Bit",
-    "fr-FR": "2 bits",
-    "ko-KR": "2비트",
-    "$files": [
-      "src/electron/config/model-source.ts(14291-14298)",
-      "src/electron/config/model-source.ts(14827-14834)",
-      "src/electron/config/model-source.ts(16729-16736)"
-    ],
-    "$id": 19538,
-    "$reviewed": {
-      "ar-EG": "32bfd438",
-      "de-DE": "8eca33bd",
-      "en-US": "32bfd438",
-      "es-ES": "979a9d1a",
-      "fr-FR": "979a9d1a",
-      "ja-JP": "a4f66d72",
-      "ko-KR": "98dbd4a6",
-      "pt-PT": "979a9d1a",
-      "ru-RU": "5fc89c53"
-    }
-  },
-  "Qwen3.8底座高压缩，体积最小，支持文本与图像分析。": {
-    "en-US": "Qwen3.8 base with high compression, smallest size, supporting text and image analysis.",
-    "es-ES": "El modelo base Qwen3.8 está altamente comprimido, con el tamaño más pequeño, y admite el análisis de texto e imágenes.",
-    "ar-EG": "قاعدي Qwen3.8 المضغوط عاليًا، أصغر حجمًا، يدعم تحليل النصوص والصور.",
-    "pt-PT": "Qwen3.8 de base com alta compressão, tamanho mínimo, suporta análise de texto e imagem.",
-    "ru-RU": "База Qwen3.8 с высокой степенью сжатия, минимальный размер, поддержка анализа текста и изображений.",
-    "ja-JP": "Qwen3.8のベースモデルを高圧縮化し、最小の容量で、テキストと画像の分析に対応します。",
-    "de-DE": "Das Qwen3.8-Modell mit hoher Komprimierung, dem kleinsten Speicherbedarf und Unterstützung für Text- und Bildanalyse.",
-    "fr-FR": "Qwen3.8 de base à haute compression, taille minimale, compatible avec l'analyse de texte et d'images.",
-    "ko-KR": "Qwen3.8 기반, 높은 압축률로 가장 작은 크기를 자랑하며 텍스트와 이미지 분석을 지원.",
-    "$files": [
-      "src/electron/config/model-source.ts(14548-14580)",
-      "src/electron/config/model-source.ts(15501-15533)",
-      "src/electron/config/model-source.ts(16451-16483)",
-      "src/electron/config/model-source.ts(17375-17407)"
-    ],
-    "$id": 20162,
-    "$reviewed": {
-      "ar-EG": "e6640b10",
-      "de-DE": "d2fe780e",
-      "en-US": "ce629f50",
-      "es-ES": "483e86d8",
-      "fr-FR": "dc3e197c",
-      "ja-JP": "6d6e8935",
-      "ko-KR": "348668a4",
-      "pt-PT": "660ac94e",
-      "ru-RU": "4bddeaef"
-    }
-  },
-  "低显存": {
-    "en-US": "Low video memory",
-    "es-ES": "Memoria de vídeo baja",
-    "ar-EG": "ذاكرة فيديو منخفضة",
-    "pt-PT": "Memória de vídeo baixa",
-    "ru-RU": "Мало видеопамяти",
-    "ja-JP": "ビデオメモリが少ない",
-    "de-DE": "Wenig Videospeicher",
-    "fr-FR": "Mémoire vidéo faible",
-    "ko-KR": "비디오 메모리 부족",
-    "$files": [
-      "src/electron/config/model-source.ts(14873-14880)",
-      "src/electron/config/model-source.ts(15827-15834)",
-      "src/electron/config/model-source.ts(16749-16756)",
-      "src/electron/config/model-source.ts(17674-17681)"
-    ],
-    "$id": 9638,
-    "$reviewed": {
-      "ar-EG": "1462c168",
-      "de-DE": "d3e7ea40",
-      "en-US": "a48ac20e",
-      "es-ES": "5afe9115",
-      "fr-FR": "74a100af",
-      "ja-JP": "e3df8efb",
-      "ko-KR": "c527a5a1",
-      "pt-PT": "c0d7f18e",
-      "ru-RU": "c109c650"
-    }
-  },
-  "超级压缩": {
-    "en-US": "Super compression",
-    "es-ES": "Súper compresión",
-    "ar-EG": "ضغط فائق",
-    "pt-PT": "Supercompressão",
-    "ru-RU": "супер сжатие",
-    "ja-JP": "超圧縮",
-    "de-DE": "Super Kompression",
-    "fr-FR": "Super-compression",
-    "ko-KR": "슈퍼 압축",
-    "$files": ["src/electron/config/model-source.ts(15243-15251)"],
-    "$id": 9489,
-    "$reviewed": {
-      "ar-EG": "4dba12de",
-      "de-DE": "2704478e",
-      "en-US": "09ba407e",
-      "es-ES": "f3c5ac9a",
-      "fr-FR": "4d5d6e3c",
-      "ja-JP": "099a29c2",
-      "ko-KR": "15692076",
-      "pt-PT": "3947c831",
-      "ru-RU": "c52b238e"
-    }
-  },
-  "1比特": {
-    "en-US": "1-bit",
-    "es-ES": "1 bit",
-    "ar-EG": "1 بت",
-    "pt-PT": "1-bit",
-    "ru-RU": "1 бит",
-    "ja-JP": "1ビット",
-    "de-DE": "1 Bit",
-    "fr-FR": "1-bit",
-    "ko-KR": "1비트",
-    "$files": [
-      "src/electron/config/model-source.ts(15781-15788)",
-      "src/electron/config/model-source.ts(17654-17661)"
-    ],
-    "$id": 9430,
-    "$reviewed": {
-      "ar-EG": "e27a61c2",
-      "de-DE": "af54ac6e",
-      "en-US": "c510bd86",
-      "es-ES": "797e9eee",
-      "fr-FR": "c510bd86",
-      "ja-JP": "4eabb0ff",
-      "ko-KR": "43ccc727",
-      "pt-PT": "c510bd86",
-      "ru-RU": "f64950a9"
-    }
-  },
-  "2比特压缩": {
-    "en-US": "2-bit compression",
-    "es-ES": "Compresión de 2 bits",
-    "ar-EG": "ضغط 2 بت",
-    "pt-PT": "Compressão de 2 bits",
-    "ru-RU": "2-битовое сжатие",
-    "ja-JP": "2ビット圧縮",
-    "de-DE": "2-Bit-Kompression",
-    "fr-FR": "Compression 2 bits",
-    "ko-KR": "2비트 압축",
-    "$files": ["src/electron/config/model-source.ts(16194-16203)"],
-    "$id": 20163,
-    "$reviewed": {
-      "ar-EG": "78c04fff",
-      "de-DE": "ba6c1b24",
-      "en-US": "44b9f98f",
-      "es-ES": "e9f8d3a8",
-      "fr-FR": "acdf59f5",
-      "ja-JP": "7e35e570",
-      "ko-KR": "023b5991",
-      "pt-PT": "f84e6544",
-      "ru-RU": "f74f72a7"
-    }
-  },
-  "高智能": {
-    "en-US": "High intelligence",
-    "es-ES": "Alta inteligencia",
-    "ar-EG": "ذكاء عالٍ",
-    "pt-PT": "Alta inteligência",
-    "ru-RU": "Высокий интеллект",
-    "ja-JP": "高インテリジェンス",
-    "de-DE": "Hohe Intelligenz",
-    "fr-FR": "Haute intelligence",
-    "ko-KR": "높은 지능",
-    "$files": [
-      "src/electron/config/model-source.ts(16208-16215)",
-      "src/electron/config/model-source.ts(17132-17139)"
-    ],
-    "$id": 20164,
-    "$reviewed": {
-      "ar-EG": "2f70904e",
-      "de-DE": "dfeb004a",
-      "en-US": "2029e631",
-      "es-ES": "5913b3d1",
-      "fr-FR": "22507200",
-      "ja-JP": "eacb4dd6",
-      "ko-KR": "73b03c2e",
-      "pt-PT": "0b216cd4",
-      "ru-RU": "2cb59a46"
-    }
-  },
-  "1比特压缩": {
-    "en-US": "1-bit compression",
-    "es-ES": "Compresión de 1 bit",
-    "ar-EG": "ضغط 1 بت",
-    "pt-PT": "Compressão de 1 bit",
-    "ru-RU": "1-битовое сжатие",
-    "ja-JP": "1ビット圧縮",
-    "de-DE": "1-Bit-Kompression",
-    "fr-FR": "Compression 1 bit",
-    "ko-KR": "1비트 압축",
-    "$files": ["src/electron/config/model-source.ts(17118-17127)"],
-    "$id": 20165,
-    "$reviewed": {
-      "ar-EG": "218b0298",
-      "de-DE": "7a2921da",
-      "en-US": "fda58480",
-      "es-ES": "a3d0ee24",
-      "fr-FR": "2781c23b",
-      "ja-JP": "cfd12bb0",
-      "ko-KR": "a0f4896b",
-      "pt-PT": "a3fae1eb",
-      "ru-RU": "97c0f6c1"
-    }
-  },
   "最强": {
     "en-US": "Strongest",
     "es-ES": "Más fuerte",
@@ -1231,8 +1009,8 @@
     "fr-FR": "Le plus fort",
     "ko-KR": "가장 강한",
     "$files": [
-      "src/electron/config/model-source.ts(17856-17862)",
-      "src/electron/config/model-source.ts(18429-18435)"
+      "src/electron/config/model-source.ts(14201-14207)",
+      "src/electron/config/model-source.ts(14790-14796)"
     ],
     "$id": 11386,
     "$reviewed": {
@@ -1257,7 +1035,7 @@
     "de-DE": "Die offizielle Version der dynamischen UD-Quantisierung von unsloth mit extrem geringem Qualitätsverlust unterstützt Text- und Bildanalyse und erfordert einen größeren Videospeicher.",
     "fr-FR": "La version officielle de quantification dynamique UD d'unsloth, avec une perte de qualité extrêmement faible, prend en charge l'analyse de texte et d'image et nécessite une mémoire vidéo plus grande.",
     "ko-KR": "unsloth의 공식 UD 동적 양자화 버전은 품질 손실이 매우 낮고 텍스트 및 이미지 분석을 지원하며 더 큰 비디오 메모리가 필요합니다.",
-    "$files": ["src/electron/config/model-source.ts(18097-18146)"],
+    "$files": ["src/electron/config/model-source.ts(14442-14500)"],
     "$id": 11195,
     "$reviewed": {
       "ar-EG": "2eab0436",
@@ -1282,8 +1060,8 @@
     "fr-FR": "Grands paramètres",
     "ko-KR": "큰 매개변수",
     "$files": [
-      "src/electron/config/model-source.ts(18409-18416)",
-      "src/electron/config/model-source.ts(19226-19233)"
+      "src/electron/config/model-source.ts(14770-14777)",
+      "src/electron/config/model-source.ts(15603-15610)"
     ],
     "$id": 9662,
     "$reviewed": {
@@ -1309,9 +1087,9 @@
     "fr-FR": "Haute précision",
     "ko-KR": "높은 정밀도",
     "$files": [
-      "src/electron/config/model-source.ts(18419-18426)",
-      "src/electron/config/model-source.ts(21512-21519)",
-      "src/electron/config/model-source.ts(22302-22309)"
+      "src/electron/config/model-source.ts(14780-14787)",
+      "src/electron/config/model-source.ts(17889-17896)",
+      "src/electron/config/model-source.ts(18679-18686)"
     ],
     "$id": 9681,
     "$reviewed": {
@@ -1336,7 +1114,7 @@
     "de-DE": "Qwen3.8-27B stark zensurloser Version, P-Reihe-Quantifizierung behält höhere Genauigkeit in kritischen Tensoren, durchbringt Sicherheitskontrollen und unterstützt Bildanalyse.",
     "fr-FR": "Qwen3.8-27B version agressivement déverrouillée, le re-quantization de la série P conserve une précision plus élevée sur les tenseurs critiques, jailbreak et support de l'analyse de l'image.",
     "ko-KR": "Qwen3.8-27B 강력 무검열 버전으로, P 시리즈 재양자화가 핵심 텐서의 높은 정밀도를 유지하며 제한 해제 및 이미지 분석을 지원합니다.",
-    "$files": ["src/electron/config/model-source.ts(18887-18939)"],
+    "$files": ["src/electron/config/model-source.ts(15248-15309)"],
     "$id": 19376,
     "$reviewed": {
       "ar-EG": "47ae7b93",
@@ -1361,8 +1139,8 @@
     "fr-FR": "Haut de gamme",
     "ko-KR": "최고급",
     "$files": [
-      "src/electron/config/model-source.ts(19417-19423)",
-      "src/electron/config/model-source.ts(20147-20153)"
+      "src/electron/config/model-source.ts(15794-15800)",
+      "src/electron/config/model-source.ts(16524-16530)"
     ],
     "$id": 11242,
     "$reviewed": {
@@ -1388,8 +1166,8 @@
     "fr-FR": "Modèle multimodal Ornith 1.5, prend en charge l'analyse de texte et d'images.",
     "ko-KR": "Ornith 1.5 멀티모달 모델, 텍스트 및 이미지 분석 지원.",
     "$files": [
-      "src/electron/config/model-source.ts(19659-19690)",
-      "src/electron/config/model-source.ts(20389-20420)"
+      "src/electron/config/model-source.ts(16036-16067)",
+      "src/electron/config/model-source.ts(16766-16797)"
     ],
     "$id": 11297,
     "$reviewed": {
@@ -1415,8 +1193,8 @@
     "fr-FR": "Reconnaissance d'images",
     "ko-KR": "이미지 인식",
     "$files": [
-      "src/electron/config/model-source.ts(19953-19959)",
-      "src/electron/config/model-source.ts(20682-20688)"
+      "src/electron/config/model-source.ts(16330-16336)",
+      "src/electron/config/model-source.ts(17059-17065)"
     ],
     "$id": 11298,
     "$reviewed": {
@@ -1442,8 +1220,8 @@
     "fr-FR": "Intégration de haute précision",
     "ko-KR": "고정밀 임베딩",
     "$files": [
-      "src/electron/config/model-source.ts(21025-21034)",
-      "src/electron/config/model-source.ts(21816-21825)"
+      "src/electron/config/model-source.ts(17402-17411)",
+      "src/electron/config/model-source.ts(18193-18202)"
     ],
     "$id": 20403,
     "$reviewed": {
@@ -1469,8 +1247,8 @@
     "fr-FR": "Le modèle d'intégration de texte Qwen3 8B, fonctionnalités denses en 4096 dimensions, prend en charge la correspondance sémantique de texte et d'étiquette de haute précision.",
     "ko-KR": "Qwen3 8B 텍스트 임베딩 모델, 4096차원 밀도 기능, 고정밀 텍스트 및 레이블 의미 일치를 지원합니다.",
     "$files": [
-      "src/electron/config/model-source.ts(21190-21236)",
-      "src/electron/config/model-source.ts(21981-22027)"
+      "src/electron/config/model-source.ts(17567-17613)",
+      "src/electron/config/model-source.ts(18358-18404)"
     ],
     "$id": 20404,
     "$reviewed": {
@@ -1496,8 +1274,8 @@
     "fr-FR": "Incrustations",
     "ko-KR": "임베딩",
     "$files": [
-      "src/electron/config/model-source.ts(21503-21509)",
-      "src/electron/config/model-source.ts(22293-22299)"
+      "src/electron/config/model-source.ts(17880-17886)",
+      "src/electron/config/model-source.ts(18670-18676)"
     ],
     "$id": 19415,
     "$reviewed": {
@@ -1523,8 +1301,8 @@
     "fr-FR": "Intégration de texte",
     "ko-KR": "텍스트 삽입",
     "$files": [
-      "src/electron/config/model-source.ts(21522-21530)",
-      "src/electron/config/model-source.ts(22312-22320)"
+      "src/electron/config/model-source.ts(17899-17907)",
+      "src/electron/config/model-source.ts(18689-18697)"
     ],
     "$id": 20405,
     "$reviewed": {
@@ -1550,8 +1328,8 @@
     "fr-FR": "4096 cotes",
     "ko-KR": "4096차원",
     "$files": [
-      "src/electron/config/model-source.ts(21533-21542)",
-      "src/electron/config/model-source.ts(22323-22332)"
+      "src/electron/config/model-source.ts(17910-17919)",
+      "src/electron/config/model-source.ts(18700-18709)"
     ],
     "$id": 20406,
     "$reviewed": {

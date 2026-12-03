@@ -107,8 +107,8 @@
     "ko-KR": "취소",
     "$files": [
       "src/renderer/components/organize/AIOrganizeProgressDialog.tsx(2695-2701)",
-      "src/renderer/components/organize/ConfirmOrganizeDialog.tsx(5849-5855)",
-      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(28904-28910)",
+      "src/renderer/components/organize/ConfirmOrganizeDialog.tsx(5922-5928)",
+      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(28977-28983)",
       "src/renderer/components/organize/UndoHistoryDialog.tsx(2356-2362)"
     ],
     "$id": 4150,
@@ -423,8 +423,8 @@
     "fr-FR": "Organiser le répertoire réel",
     "ko-KR": "실제 디렉터리 정리",
     "$files": [
-      "src/renderer/components/organize/ConfirmOrganizeDialog.tsx(2588-2598)",
-      "src/renderer/components/organize/ConfirmOrganizeDialog.tsx(7080-7090)"
+      "src/renderer/components/organize/ConfirmOrganizeDialog.tsx(2661-2671)",
+      "src/renderer/components/organize/ConfirmOrganizeDialog.tsx(7262-7272)"
     ],
     "$id": 4145,
     "$reviewed": {
@@ -449,7 +449,7 @@
     "de-DE": "Falls Sie mit dem Ergebnis nicht zufrieden sind? Bitte versuchen Sie:",
     "fr-FR": "Si vous n'êtes pas satisfait du résultat ? Veuillez essayer :",
     "ko-KR": "결과에 만족하지 않으시나요? 다음 방법을 시도해보세요:",
-    "$files": ["src/renderer/components/organize/ConfirmOrganizeDialog.tsx(3055-3072)"],
+    "$files": ["src/renderer/components/organize/ConfirmOrganizeDialog.tsx(3128-3145)"],
     "$id": 3270,
     "$reviewed": {
       "ar-EG": "9354bc69",
@@ -473,7 +473,7 @@
     "de-DE": "Virtuelle Verzeichnisfunktion generieren",
     "fr-FR": "Fonction de génération de répertoire virtuel",
     "ko-KR": "가상 디렉토리 생성 기능",
-    "$files": ["src/renderer/components/organize/ConfirmOrganizeDialog.tsx(3509-3521)"],
+    "$files": ["src/renderer/components/organize/ConfirmOrganizeDialog.tsx(3582-3594)"],
     "$id": 3271,
     "$reviewed": {
       "ar-EG": "fc6e7f97",
@@ -497,7 +497,7 @@
     "de-DE": "Wechseln Sie den Organisationsmodus in der Registerkarte „Verzeichnisbaum“ auf der linken Seite der virtuellen Verzeichnisseite, überprüfen Sie die Registerkarte und klicken Sie auf die Schaltfläche „Virtuelles Verzeichnis exportieren“, um die gewünschte Verzeichnisstruktur anzupassen, ohne die Dateistruktur des realen Verzeichnisses zu beeinträchtigen.",
     "fr-FR": "Changez le mode d'organisation dans l'arborescence des onglets sur le côté gauche de la page du répertoire virtuel, vérifiez l'onglet et cliquez sur le bouton Exporter le répertoire virtuel pour personnaliser la structure de répertoires dont vous avez besoin sans affecter la structure de fichiers du répertoire réel.",
     "ko-KR": "가상 디렉터리 페이지 왼쪽의 탭 디렉터리 트리에서 구성 모드를 전환하고 탭을 확인한 후 가상 디렉터리 내보내기 버튼을 클릭하면 실제 디렉터리의 파일 구조에 영향을 주지 않고 필요한 디렉터리 구조를 사용자 지정할 수 있습니다.",
-    "$files": ["src/renderer/components/organize/ConfirmOrganizeDialog.tsx(3778-3873)"],
+    "$files": ["src/renderer/components/organize/ConfirmOrganizeDialog.tsx(3851-3946)"],
     "$id": 4616,
     "$reviewed": {
       "ar-EG": "604a9f0e",
@@ -521,7 +521,7 @@
     "de-DE": "Oder",
     "fr-FR": "Ou",
     "ko-KR": "또는",
-    "$files": ["src/renderer/components/organize/ConfirmOrganizeDialog.tsx(4010-4016)"],
+    "$files": ["src/renderer/components/organize/ConfirmOrganizeDialog.tsx(4083-4089)"],
     "$id": 3273,
     "$reviewed": {
       "ar-EG": "d2624f52",
@@ -545,7 +545,7 @@
     "de-DE": "KI-Organisation durch Eingabeaufforderungen",
     "fr-FR": "Conseils pour guider l'IA à organiser",
     "ko-KR": "프롬프트로 AI 정리 유도",
-    "$files": ["src/renderer/components/organize/ConfirmOrganizeDialog.tsx(4387-4400)"],
+    "$files": ["src/renderer/components/organize/ConfirmOrganizeDialog.tsx(4460-4473)"],
     "$id": 3274,
     "$reviewed": {
       "ar-EG": "f3622239",
@@ -569,7 +569,7 @@
     "de-DE": "Beispiel: Verzeichnisnamen maximal 4 Zeichen",
     "fr-FR": "Par exemple : nom du répertoire maximum 4 caractères",
     "ko-KR": "예: 디렉토리명은 최대 4자",
-    "$files": ["src/renderer/components/organize/ConfirmOrganizeDialog.tsx(4603-4618)"],
+    "$files": ["src/renderer/components/organize/ConfirmOrganizeDialog.tsx(4676-4691)"],
     "$id": 3275,
     "$reviewed": {
       "ar-EG": "fd0682fa",
@@ -593,7 +593,7 @@
     "de-DE": "Neu organisieren",
     "fr-FR": "Réorganiser",
     "ko-KR": "다시 정리",
-    "$files": ["src/renderer/components/organize/ConfirmOrganizeDialog.tsx(5015-5023)"],
+    "$files": ["src/renderer/components/organize/ConfirmOrganizeDialog.tsx(5088-5096)"],
     "$id": 3276,
     "$reviewed": {
       "ar-EG": "78ed88ed",
@@ -617,7 +617,7 @@
     "de-DE": "Organisierungs-Vorschau:",
     "fr-FR": "Aperçu de l'organisation :",
     "ko-KR": "정리 미리보기:",
-    "$files": ["src/renderer/components/organize/ConfirmOrganizeDialog.tsx(5196-5205)"],
+    "$files": ["src/renderer/components/organize/ConfirmOrganizeDialog.tsx(5269-5278)"],
     "$id": 4147,
     "$reviewed": {
       "ar-EG": "056248b9",
@@ -641,7 +641,7 @@
     "de-DE": "{fileCount} Dateien werden an neue Positionen verschoben",
     "fr-FR": "{fileCount} fichiers seront déplacés vers de nouveaux emplacements",
     "ko-KR": "{fileCount}개의 파일이 새 위치로 이동됩니다",
-    "$files": ["src/renderer/components/organize/ConfirmOrganizeDialog.tsx(5265-5292)"],
+    "$files": ["src/renderer/components/organize/ConfirmOrganizeDialog.tsx(5338-5365)"],
     "$id": 4149,
     "$reviewed": {
       "ar-EG": "5de246d9",
@@ -665,7 +665,7 @@
     "de-DE": "Virtuelles Verzeichnis erstellen",
     "fr-FR": "Créer un répertoire virtuel",
     "ko-KR": "가상 디렉터리 생성",
-    "$files": ["src/renderer/components/organize/ConfirmOrganizeDialog.tsx(6689-6699)"],
+    "$files": ["src/renderer/components/organize/ConfirmOrganizeDialog.tsx(6871-6881)"],
     "$id": 4146,
     "$reviewed": {
       "ar-EG": "165fcd56",
@@ -689,7 +689,7 @@
     "de-DE": "Als analysierte Perspektive speichern",
     "fr-FR": "Enregistrer comme perspective analysée",
     "ko-KR": "분석된 관점으로 저장",
-    "$files": ["src/renderer/components/organize/ConfirmOrganizeDialog.tsx(6872-6883)"],
+    "$files": ["src/renderer/components/organize/ConfirmOrganizeDialog.tsx(7054-7065)"],
     "$id": 10539,
     "$reviewed": {
       "ar-EG": "29bc8ca9",
@@ -713,7 +713,7 @@
     "de-DE": "Dieser Vorgang wird die Dateistruktur der echten Verzeichnisse verändern, der Vorgang ist unumkehrbar!",
     "fr-FR": "Cette opération modifiera la structure des fichiers du répertoire réel, l'opération est irréversible !",
     "ko-KR": "이 작업은 실제 디렉토리의 파일 구조를 변경하며, 작업 취소가 불가능합니다!",
-    "$files": ["src/renderer/components/organize/ConfirmOrganizeDialog.tsx(7668-7695)"],
+    "$files": ["src/renderer/components/organize/ConfirmOrganizeDialog.tsx(7850-7877)"],
     "$id": 3277,
     "$reviewed": {
       "ar-EG": "668c0e94",
@@ -1854,7 +1854,7 @@
     "fr-FR": "{fileCount} fichiers",
     "ko-KR": "{fileCount}개 파일",
     "$files": [
-      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(17430-17449)"
+      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(17503-17522)"
     ],
     "$id": 4195,
     "$reviewed": {
@@ -1880,7 +1880,7 @@
     "fr-FR": "Générer l'aperçu du répertoire virtuel",
     "ko-KR": "가상 디렉토리 미리보기 생성",
     "$files": [
-      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(19257-19269)"
+      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(19330-19342)"
     ],
     "$id": 4196,
     "$reviewed": {
@@ -1906,7 +1906,7 @@
     "fr-FR": "{count} répertoires virtuels seront créés",
     "ko-KR": "{count}개의 가상 디렉토리가 생성됩니다",
     "$files": [
-      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(19967-19988)"
+      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(20040-20061)"
     ],
     "$id": 4197,
     "$reviewed": {
@@ -1932,7 +1932,7 @@
     "fr-FR": "{count} fichiers au total",
     "ko-KR": "총 {count}개의 파일",
     "$files": [
-      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(20145-20162)"
+      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(20218-20235)"
     ],
     "$id": 4198,
     "$reviewed": {
@@ -1958,7 +1958,7 @@
     "fr-FR": "Aperçu de la liste des fichiers (aplati) :",
     "ko-KR": "파일 목록 미리보기(플랫 형식)：",
     "$files": [
-      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(20437-20453)"
+      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(20510-20526)"
     ],
     "$id": 4199,
     "$reviewed": {
@@ -1984,7 +1984,7 @@
     "fr-FR": "Aperçu de la structure des répertoires :",
     "ko-KR": "디렉토리 구조 미리보기：",
     "$files": [
-      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(20457-20468)"
+      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(20530-20541)"
     ],
     "$id": 4200,
     "$reviewed": {
@@ -2010,7 +2010,7 @@
     "fr-FR": "Chargement de la liste des fichiers...",
     "ko-KR": "파일 목록 로드 중...",
     "$files": [
-      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(20980-20994)"
+      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(21053-21067)"
     ],
     "$id": 4201,
     "$reviewed": {
@@ -2036,7 +2036,7 @@
     "fr-FR": "Répartir dans les répertoires virtuels",
     "ko-KR": "가상 디렉토리로 평면화",
     "$files": [
-      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(23010-23021)"
+      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(23083-23094)"
     ],
     "$id": 4202,
     "$reviewed": {
@@ -2062,7 +2062,7 @@
     "fr-FR": "Lorsque cette case est cochée, tous les niveaux de répertoires sont masqués, et tous les fichiers sont affichés comme une liste simple sans duplication automatique",
     "ko-KR": "선택하면 모든 디렉토리 계층을 숨기고 모든 파일을 단일 계층의 순수 파일 목록으로 표시합니다(자동 중복 제거)",
     "$files": [
-      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(23587-23628)"
+      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(23660-23701)"
     ],
     "$id": 4203,
     "$reviewed": {
@@ -2088,7 +2088,7 @@
     "fr-FR": "Les répertoires sont imbriqués dans l'ordre des chèques",
     "ko-KR": "디렉토리는 검사 순서대로 중첩됩니다.",
     "$files": [
-      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(24351-24364)"
+      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(24424-24437)"
     ],
     "$id": 4686,
     "$reviewed": {
@@ -2114,7 +2114,7 @@
     "fr-FR": "Une fois cochée, les étiquettes de différentes dimensions (catégories) sélectionnées deviendront des dossiers parent-enfant selon l'ordre de clic (par exemple : {Type de fichier} > {Usage du fichier}). Si non cochée, elles seront affichées séparément comme des dossiers de premier niveau {Type de fichier} {Usage du fichier}.",
     "ko-KR": "체크 시, 선택한 여러 개의 서로 다른 차원(분류) 태그는 클릭 순서에 따라 부모-자식 폴더로 변환됩니다 (예: {파일 유형} > {파일 용도}). 체크하지 않을 경우, 각각 독립된 1차 폴더로 나란히 표시됩니다 {파일 유형} {파일 용도}.",
     "$files": [
-      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(24946-25064)"
+      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(25019-25137)"
     ],
     "$id": 2742,
     "$reviewed": {
@@ -2140,7 +2140,7 @@
     "fr-FR": "Suppression des doublons de fichiers",
     "ko-KR": "파일 중복 제거",
     "$files": [
-      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(25805-25813)"
+      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(25878-25886)"
     ],
     "$id": 4204,
     "$reviewed": {
@@ -2166,7 +2166,7 @@
     "fr-FR": "Lorsque cette case est cochée, chaque fichier n'apparaît qu'une seule fois dans l'arborescence virtuelle. Principe appliqué : « dernier choix prioritaire » : le fichier est affecté au dernier répertoire de tags coché (par exemple, si A est coché avant B, le fichier est affecté au répertoire B). Lorsque cette case n'est pas cochée, les fichiers peuvent apparaître plusieurs fois dans différents répertoires de tags.",
     "ko-KR": "선택하면 동일한 파일이 전체 가상 디렉토리 트리에서 한 번만 나타납니다. \"후선 투표 우선\" 원칙을 따릅니다: 파일은 마지막으로 선택한 태그 디렉토리에 속합니다(예: 먼저 A를 선택하고 B를 선택하면 파일은 B 디렉토리에 포함됨). 선택하지 않은 경우 하나의 파일이 여러 태그 디렉토리에 중복 표시될 수 있습니다.",
     "$files": [
-      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(26395-26511)"
+      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(26468-26584)"
     ],
     "$id": 4205,
     "$reviewed": {
@@ -2192,7 +2192,7 @@
     "fr-FR": "Ne pas générer les répertoires vides",
     "ko-KR": "빈 디렉토리 생성 안 함",
     "$files": [
-      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(27201-27211)"
+      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(27274-27284)"
     ],
     "$id": 4206,
     "$reviewed": {
@@ -2218,7 +2218,7 @@
     "fr-FR": "Lorsque cette case est cochée, les répertoires virtuels de prévisualisation et de génération finale n'incluront pas les répertoires vides sans fichiers",
     "ko-KR": "체크하면 미리보기 및 최종 생성된 가상 디렉토리에 파일이 없는 빈 디렉토리가 포함되지 않습니다",
     "$files": [
-      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(27777-27810)"
+      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(27850-27883)"
     ],
     "$id": 4207,
     "$reviewed": {
@@ -2244,7 +2244,7 @@
     "fr-FR": "Ouvrir le répertoire virtuel après la génération",
     "ko-KR": "생성 후 가상 디렉토리 열기",
     "$files": [
-      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(28454-28467)"
+      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(28527-28540)"
     ],
     "$id": 4208,
     "$reviewed": {
@@ -2270,7 +2270,7 @@
     "fr-FR": "Confirmer la génération",
     "ko-KR": "생성 확인",
     "$files": [
-      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(29178-29186)"
+      "src/renderer/components/organize/GenerateVirtualDirectoriesDialog.tsx(29251-29259)"
     ],
     "$id": 4209,
     "$reviewed": {
