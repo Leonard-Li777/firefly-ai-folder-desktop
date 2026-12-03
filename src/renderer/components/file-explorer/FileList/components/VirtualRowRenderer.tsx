@@ -18,6 +18,7 @@ import { SystemFileIcon } from '../../../common/SystemFileIcon'
 import { HighlightTextPure } from '../../../common/HighlightText'
 import { FileRowThumbnail } from './FileRowThumbnail'
 import { SearchListCardPure } from './SearchListCard'
+import { handleNativeFileDragStart } from './native-drag-utils'
 
 interface VirtualRowRendererInnerProps {
   item: any
@@ -329,6 +330,9 @@ const VirtualRowRendererInner = React.memo((props: VirtualRowRendererInnerProps)
           workspaceDirectoryPath={workspaceDirectoryPath}
           cardHeight={searchListRowHeight}
           swapFileNameDisplay={swapFileNameDisplay}
+          onFileDragStart={e =>
+            handleNativeFileDragStart(e, fileItem, getLatestSelectedFiles(), isPathEqual)
+          }
         />
       </div>
     )
@@ -459,6 +463,12 @@ const VirtualRowRendererInner = React.memo((props: VirtualRowRendererInnerProps)
             className="flex-shrink-0 flex items-center p-2 truncate border-r border-border/30 h-full"
             title={combinedTitle}
             style={{ width: columnWidths.name }}
+            data-drag-handle={!isDirectory && isRowEffectiveSelected ? 'file' : undefined}
+            draggable={!isDirectory && isRowEffectiveSelected}
+            onDragStart={e => {
+              if (isDirectory || !isRowEffectiveSelected) return
+              handleNativeFileDragStart(e, item, getLatestSelectedFiles(), isPathEqual)
+            }}
           >
             {isDirectory ? (
               <span

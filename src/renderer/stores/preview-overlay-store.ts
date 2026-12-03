@@ -38,6 +38,10 @@ interface PreviewOverlayState {
   cycleMediaFitMode: () => void
   /** 兼容测试/单页的全局预览模式 */
   previewMode: PagePreviewMode
+  /** Space QuickLook 临时全屏态（纯内存态，绝不覆写持久化 mode） */
+  isQuickLookActive: boolean
+  /** 退出 QuickLook 时需还原的原始页面模式 */
+  quickLookRestoreMode: PagePreviewMode | null
   /** 当前预览所属的页面标识 */
   activePageId: string
   /** 每个页面独立的预览状态（分栏/全屏/关闭） */
@@ -48,6 +52,21 @@ interface PreviewOverlayState {
     extension: string,
     pageId?: string,
     options?: { currentTime?: number; highlightRange?: [number, number] }
+  ) => void
+  /**
+   * Space 快捷键驱动的无副作用快速预览切换：
+   * - closed 态按 Space 进入临时全屏，再按/关闭恢复 closed（绝不覆写持久化偏好）
+   * - split 态按 Space 扩至临时全屏（承接视频播放进度），再按/关闭恢复 split
+   */
+  toggleQuickLook: (
+    file?: {
+      filePath: string
+      fileName: string
+      extension: string
+      currentTime?: number
+      highlightRange?: [number, number]
+    } | null,
+    pageId?: string
   ) => void
   closePreview: (pageId?: string) => void
   clearPreview: (pageId?: string) => void
@@ -185,6 +204,8 @@ export const usePreviewOverlayStore = create<PreviewOverlayState>((set, get) => 
   fileName: '',
   extension: '',
   previewMode: 'split',
+  isQuickLookActive: false,
+  quickLookRestoreMode: null,
   activePageId: '',
   pageStates: {},
   isMediaMuted: loadMediaMutedState(),
@@ -307,9 +328,112 @@ export const usePreviewOverlayStore = create<PreviewOverlayState>((set, get) => 
     }
   },
 
-  closePreview: pageId => {
-    setCurrentVideoPlaybackTime(undefined)
+  toggleQuickLook: (file, pageId) => {
     const state = get()
+    const targetPageId = pageId || state.activePageId
+    if (!targetPageId) return
+
+    // 若当前已处于 QuickLook 临时全屏，退出并无副作用恢复原模式（严禁写 localStorage/sessionStorage）
+    if (state.isQuickLookActive && state.isOpen) {
+      const restoreMode = state.quickLookRestoreMode ?? 'closed'
+      const liveTime = getCurrentVideoPlaybackTime()
+      const existingPage = state.pageStates[targetPageId]
+      const nextCurrentTime = liveTime ?? existingPage?.currentTime ?? state.currentTime
+
+      if (restoreMode === 'closed') {
+        setCurrentVideoPlaybackTime(undefined)
+        set({
+          isOpen: false,
+          isQuickLookActive: false,
+          quickLookRestoreMode: null,
+          filePath: '',
+          fileName: '',
+          extension: '',
+          currentTime: undefined,
+          highlightRange: undefined,
+          previewMode: 'closed',
+          pageStates: {
+            ...state.pageStates,
+            [targetPageId]: {
+              mode: 'closed',
+              filePath: '',
+              fileName: '',
+              extension: '',
+              currentTime: undefined,
+              highlightRange: undefined
+            }
+          }
+        })
+      } else {
+        set({
+          isOpen: false,
+          isQuickLookActive: false,
+          quickLookRestoreMode: null,
+          previewMode: restoreMode,
+          currentTime: nextCurrentTime,
+          pageStates: {
+            ...state.pageStates,
+            [targetPageId]: {
+              ...existingPage,
+              mode: restoreMode,
+              filePath: existingPage?.filePath || state.filePath,
+              fileName: existingPage?.fileName || state.fileName,
+              extension: existingPage?.extension || state.extension,
+              currentTime: nextCurrentTime,
+              highlightRange: existingPage?.highlightRange ?? state.highlightRange
+            }
+          }
+        })
+      }
+      return
+    }
+
+    // 进入临时全屏 QuickLook（不调用 savePagePreviewMode，保护用户原有偏好）
+    if (!file?.filePath) return
+    const currentMode = state.pageStates[targetPageId]?.mode ?? loadPagePreviewMode(targetPageId)
+    const liveTime = getCurrentVideoPlaybackTime()
+    const effectiveCurrentTime =
+      state.filePath === file.filePath
+        ? (liveTime ?? file.currentTime ?? state.currentTime)
+        : file.currentTime
+    const effectiveHighlightRange =
+      file.highlightRange ?? (state.filePath === file.filePath ? state.highlightRange : undefined)
+    setCurrentVideoPlaybackTime(effectiveCurrentTime)
+
+    set({
+      isOpen: true,
+      isQuickLookActive: true,
+      quickLookRestoreMode: currentMode,
+      filePath: file.filePath,
+      fileName: file.fileName,
+      extension: file.extension,
+      currentTime: effectiveCurrentTime,
+      highlightRange: effectiveHighlightRange,
+      activePageId: targetPageId,
+      previewMode: 'fullscreen',
+      pageStates: {
+        ...state.pageStates,
+        [targetPageId]: {
+          ...state.pageStates[targetPageId],
+          mode: 'fullscreen',
+          filePath: file.filePath,
+          fileName: file.fileName,
+          extension: file.extension,
+          currentTime: effectiveCurrentTime,
+          highlightRange: effectiveHighlightRange
+        }
+      }
+    })
+  },
+
+  closePreview: pageId => {
+    const state = get()
+    // 若处于 QuickLook 临时全屏，走无副作用退出路径，避免覆写持久化 mode: 'fullscreen'
+    if (state.isQuickLookActive && state.isOpen) {
+      get().toggleQuickLook(null, pageId || state.activePageId)
+      return
+    }
+    setCurrentVideoPlaybackTime(undefined)
     if (pageId && state.activePageId && state.activePageId !== pageId) return
     const targetPageId = pageId || state.activePageId
     const pageMode = targetPageId

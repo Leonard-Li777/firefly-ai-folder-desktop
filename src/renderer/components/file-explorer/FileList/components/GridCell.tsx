@@ -13,6 +13,7 @@ import { PageId } from '../../../../constants/page-ids'
 import { checkIsUnit, getUnitTypeLabel, getUnitTheme, getUnitTooltip } from '../utils'
 import { SystemFileIcon } from '../../../common/SystemFileIcon'
 import { resolveThumbnailUrl } from './thumbnail-url-utils'
+import { handleNativeFileDragStart } from './native-drag-utils'
 
 interface GridCellInnerProps {
   item: any
@@ -354,6 +355,12 @@ export const GridCellInner = React.memo((props: GridCellInnerProps) => {
           'w-full flex items-center justify-center mb-2 overflow-hidden rounded-lg relative transition-colors flex-shrink-0 group-hover:bg-background/80',
           viewMode === 'waterfall' ? 'h-auto min-h-[100px]' : 'aspect-square'
         )}
+        data-drag-handle={!isDirectory && isItemEffectiveSelected ? 'file' : undefined}
+        draggable={!isDirectory && isItemEffectiveSelected}
+        onDragStart={e => {
+          if (isDirectory || !isItemEffectiveSelected) return
+          handleNativeFileDragStart(e, item, getLatestSelectedFiles(), isPathEqual)
+        }}
       >
         {(() => {
           if (!fileItem)

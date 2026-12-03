@@ -36,6 +36,8 @@ import {
   computeSearchListRowHeight,
   computeSearchListWidth
 } from '@pro/perf/file-list-layout-math'
+import { FloatingSelectionDock } from '@pro/perf/floating-selection-dock'
+import { useAnalysisQueueStore } from '../../../stores/analysis-queue-store'
 import { useSearchStore } from '../../../stores/search-store'
 import { useSettingsStore } from '../../../stores/settings-store'
 import { useTierStore } from '../../../stores/tier-store'
@@ -353,6 +355,8 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
       onBack: onBack ? wrappedOnBack : undefined,
       onUp: onUp ? wrappedOnUp : undefined,
       onForward: onForward ? wrappedOnForward : undefined,
+      onDirectoryChange: stableOnDirectoryChange,
+      onFileDoubleClick,
       listRef,
       pageId,
       gridCardWidth,
@@ -362,12 +366,66 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
 
   syncDragScrollRef.current = syncDragSelectionOnScroll
 
-  const { contextMenu, setContextMenu, handleContextMenu, contextMenuItems } =
-    useFileListContextMenu({
-      selectedFiles,
-      onFileSelect: stableOnFileSelect,
-      currentPath
-    })
+  const {
+    contextMenu,
+    setContextMenu,
+    handleContextMenu,
+    contextMenuItems,
+    workbenchFiles,
+    isOrganizePage,
+    navigateToWorkbench,
+    handleBatchAnalyzeSelected
+  } = useFileListContextMenu({
+    selectedFiles,
+    onFileSelect: stableOnFileSelect,
+    currentPath
+  })
+
+  const showAnalysisConfirmModal = useAnalysisQueueStore(s => s.showConfirmModal)
+  const hasBusySelected = useAnalysisQueueStore(
+    useCallback(
+      s =>
+        selectedFiles.length > 1 &&
+        selectedFiles.some(f =>
+          s.snapshot.items.some(
+            q => isPathEqual(q.path, f.path) && (q.status === 'analyzing' || q.status === 'pending')
+          )
+        ),
+      [selectedFiles, isPathEqual]
+    )
+  )
+
+  const handleContainerDragStart = useCallback((e: React.DragEvent) => {
+    const target = e.target as HTMLElement | null
+    if (target?.closest?.('[data-drag-handle="file"]')) return
+    e.preventDefault()
+  }, [])
+
+  const showFloatingDock =
+    selectionEnabled && selectedFiles.length > 1 && !isOrganizePage && !showAnalysisConfirmModal
+  const totalSelectedBytes = showFloatingDock
+    ? selectedFiles.reduce((acc, f) => acc + (typeof f.size === 'number' ? f.size : 0), 0)
+    : 0
+  const floatingDockNode = showFloatingDock ? (
+    <FloatingSelectionDock
+      selectedCount={selectedFiles.length}
+      totalSizeLabel={totalSelectedBytes > 0 ? formatFileSize(totalSelectedBytes) : ''}
+      summaryLabel={t('已选择 {count} 个项目', { count: selectedFiles.length })}
+      analyzeLabel={t('批量重新分析')}
+      renameLabel={t('批量更名')}
+      tagLabel={t('批量标签')}
+      organizeLabel={t('批量整理')}
+      clearLabel={t('清空选择')}
+      analyzeDisabled={hasBusySelected}
+      workbenchDisabled={workbenchFiles.length === 0}
+      offsetBottom={showNoticeBar}
+      onAnalyze={handleBatchAnalyzeSelected}
+      onBatchRename={() => navigateToWorkbench('batch-rename')}
+      onBatchTag={() => navigateToWorkbench('batch-tag')}
+      onBatchOrganize={() => navigateToWorkbench('mode-select')}
+      onClearSelection={() => stableOnFileSelect([], true)}
+    />
+  ) : null
 
   useEffect(() => {
     if (!isFirstRenderComplete && files.length > 0 && !loading && onFirstRender) {
@@ -599,7 +657,7 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
         tabIndex={0}
         onKeyDown={handleKeyDown}
         onMouseDown={handleMouseDown}
-        onDragStart={e => e.preventDefault()}
+        onDragStart={handleContainerDragStart}
         onClick={e => {
           const target = e.target as HTMLElement
           if (target.tagName !== 'INPUT' && target.tagName !== 'TEXTAREA') {
@@ -654,6 +712,7 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
             <EmptyState icon="search" title={t('正在准备搜索列表...')} isLoading={true} />
           )}
         </div>
+        {floatingDockNode}
       </div>
     )
   }
@@ -673,7 +732,7 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
         tabIndex={0}
         onKeyDown={handleKeyDown}
         onMouseDown={handleMouseDown}
-        onDragStart={e => e.preventDefault()}
+        onDragStart={handleContainerDragStart}
         onClick={e => {
           const target = e.target as HTMLElement
           if (target.tagName !== 'INPUT' && target.tagName !== 'TEXTAREA') {
@@ -751,6 +810,7 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
           dismissed={noticeDismissed}
           onDismissedChange={setNoticeDismissed}
         />
+        {floatingDockNode}
       </div>
     )
   }
@@ -767,7 +827,7 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
         tabIndex={0}
         onKeyDown={handleKeyDown}
         onMouseDown={handleMouseDown}
-        onDragStart={e => e.preventDefault()}
+        onDragStart={handleContainerDragStart}
         onClick={e => {
           const target = e.target as HTMLElement
           if (target.tagName !== 'INPUT' && target.tagName !== 'TEXTAREA') {
@@ -867,6 +927,7 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
           dismissed={noticeDismissed}
           onDismissedChange={setNoticeDismissed}
         />
+        {floatingDockNode}
       </div>
     )
   }
@@ -886,7 +947,7 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
         tabIndex={0}
         onKeyDown={handleKeyDown}
         onMouseDown={handleMouseDown}
-        onDragStart={e => e.preventDefault()}
+        onDragStart={handleContainerDragStart}
         onClick={e => {
           const target = e.target as HTMLElement
           if (target.tagName !== 'INPUT' && target.tagName !== 'TEXTAREA') {
@@ -949,6 +1010,7 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
           dismissed={noticeDismissed}
           onDismissedChange={setNoticeDismissed}
         />
+        {floatingDockNode}
       </div>
     )
   }

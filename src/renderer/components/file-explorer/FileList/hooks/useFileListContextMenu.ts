@@ -372,10 +372,19 @@ export const useFileListContextMenu = ({
     navigateToWorkbench
   ])
 
+  /** 批量重新分析（与多选右键菜单及悬浮操作坞共享同一执行路径） */
+  const handleBatchAnalyzeSelected = useCallback(() => {
+    void runBatchAnalyze({ files: selectedFilesRef.current, currentPath })
+  }, [currentPath])
+
   return {
     contextMenu,
     setContextMenu,
     handleContextMenu,
-    contextMenuItems
+    contextMenuItems,
+    workbenchFiles,
+    isOrganizePage,
+    navigateToWorkbench,
+    handleBatchAnalyzeSelected
   }
 }
