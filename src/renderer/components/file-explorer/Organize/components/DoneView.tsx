@@ -618,14 +618,14 @@ export function DoneView({
                         </label>
                       </div>
 
-                      {/* 找补操作区：生成式引擎未开启/轻量 CPU 时展示大白话引导条，否则展示双找补按钮 */}
+                      {/* 找补操作区：智能服务未开启/轻量模式时展示大白话引导条，否则展示双找补按钮 */}
                       {isGenerativeBlocked ? (
                         <div className="flex items-center gap-2 text-xs bg-amber-500/10 border border-amber-500/25 text-amber-700 dark:text-amber-300 px-2.5 py-1 rounded-md">
                           <MaterialIcon icon="info" className="text-sm shrink-0" />
                           <span>
                             {isCpuMode
-                              ? t('轻量 CPU 引擎暂不支持深度找补，切换本地显卡或云端引擎后可用')
-                              : t('开启生成式引擎后，可自动将未归类文件智能归入合适目录')}
+                              ? t('当前为轻量快速模式，暂不支持深度找补，切换为标准智能模式或云端智能后可用')
+                              : t('开启智能整理服务后，可自动将未归类文件归入合适目录')}
                           </span>
                           <Button
                             variant="outline"
