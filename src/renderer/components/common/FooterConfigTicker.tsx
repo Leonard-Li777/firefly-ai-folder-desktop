@@ -30,6 +30,7 @@ import {
   type WorkspaceRuntimeContextSnapshot
 } from '../../lib/workspace-policy/workspace-ai-client'
 import { getOcrModelSizeLabel } from '../settings/workspace/TriStateFieldFeedback'
+import { prefetchWorkspaceSettingsDialog } from '../../lib/workspace-settings-prefetch'
 
 export type FooterAuditTargetTab = 'config_audit' | 'config_audit:custom' | 'config_audit:degraded'
 
@@ -214,6 +215,8 @@ export const FooterConfigTicker: React.FC<FooterConfigTickerProps> = ({
       <button
         type="button"
         data-testid="footer-config-ticker"
+        onMouseEnter={prefetchWorkspaceSettingsDialog}
+        onFocus={prefetchWorkspaceSettingsDialog}
         onClick={() => onOpenConfigAudit('config_audit')}
         className="text-xs text-muted-foreground opacity-70 hover:opacity-100 cursor-pointer transition-opacity"
         title={t('点击打开工作目录配置审计')}
@@ -238,9 +241,15 @@ export const FooterConfigTicker: React.FC<FooterConfigTickerProps> = ({
     <button
       type="button"
       data-testid="footer-config-ticker"
-      onMouseEnter={() => setIsPaused(true)}
+      onMouseEnter={() => {
+        setIsPaused(true)
+        prefetchWorkspaceSettingsDialog()
+      }}
       onMouseLeave={() => setIsPaused(false)}
-      onFocus={() => setIsPaused(true)}
+      onFocus={() => {
+        setIsPaused(true)
+        prefetchWorkspaceSettingsDialog()
+      }}
       onBlur={() => setIsPaused(false)}
       onClick={() => onOpenConfigAudit(currentItem.targetTab)}
       title={tooltipText}

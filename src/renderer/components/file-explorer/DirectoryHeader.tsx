@@ -24,6 +24,7 @@ import { WorkspacePendingConfigBanner } from './WorkspacePendingConfigBanner'
 import { GlobalTTSPlaybackBar } from './GlobalTTSPlaybackBar'
 import { usePluginCenterStore } from '../../stores/plugin-center-store'
 import { useWorkspaceRuntimeContext } from '../../stores/workspace-runtime-context-store'
+import { prefetchWorkspaceSettingsDialog } from '../../lib/workspace-settings-prefetch'
 import { computeLocalEffectiveConfig } from '../../lib/workspace-policy/workspace-ai-client'
 import { LayoutActionSlot, LayoutSwitcherButtons, PAGE_IDS, PageId } from './layout-switcher'
 import NewsTicker from './header/NewsTicker'
@@ -890,6 +891,8 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
                                   ? 'border-primary/25 bg-primary/8 text-primary hover:bg-primary/15 hover:text-primary hover:border-primary/40 shadow-none dark:border-primary/25 dark:bg-primary/10'
                                   : 'bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm'
                               )}
+                              onMouseEnter={prefetchWorkspaceSettingsDialog}
+                              onFocus={prefetchWorkspaceSettingsDialog}
                               onClick={() => {
                                 onToggleDirectoryDropdown(false)
                                 useSettingsStore
@@ -913,6 +916,8 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
                             <Button
                               size="sm"
                               className="h-8 px-2.5 text-xs font-semibold gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm cursor-pointer"
+                              onMouseEnter={prefetchWorkspaceSettingsDialog}
+                              onFocus={prefetchWorkspaceSettingsDialog}
                               onClick={() => {
                                 onToggleDirectoryDropdown(false)
                                 useSettingsStore
@@ -1029,6 +1034,8 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
               data-no-drag
               data-testid="workspace-settings-gear-btn"
               style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
+              onMouseEnter={prefetchWorkspaceSettingsDialog}
+              onFocus={prefetchWorkspaceSettingsDialog}
               onClick={() => {
                 if (showDirectoryDropdown) {
                   onToggleDirectoryDropdown(false)

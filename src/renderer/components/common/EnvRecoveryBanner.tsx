@@ -8,6 +8,7 @@ import {
   dismissWorkspaceRecoveryBanner,
   enqueueWorkspaceRecoveryItems
 } from '../../lib/workspace-policy/workspace-ai-client'
+import { prefetchWorkspaceSettingsDialog } from '../../lib/workspace-settings-prefetch'
 
 /**
  * 待补全通栏横幅 (Environment Recovery Banner)
@@ -126,6 +127,8 @@ export const EnvRecoveryBanner: React.FC<EnvRecoveryBannerProps> = ({
           <Button
             variant="outline"
             size="sm"
+            onMouseEnter={prefetchWorkspaceSettingsDialog}
+            onFocus={prefetchWorkspaceSettingsDialog}
             onClick={e => {
               e.stopPropagation()
               onOpenRecoveryQueue()

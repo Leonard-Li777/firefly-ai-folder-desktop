@@ -61,7 +61,7 @@ import {
   VIDEO_COVERAGE_GRADIENT
 } from './policy-slider-kit'
 import { useWorkspacePolicyPatchChannel } from './use-workspace-policy-patch-channel'
-import { getIntentDisplayName } from '../WorkspaceConfigPanel'
+import { getIntentDisplayName } from './workspace-intent-labels'
 import { cn } from '../../../lib/utils'
 import {
   BasicAIEngineTabProps,

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback, memo } from 'react'
+import React, { useState, useEffect, useMemo, useCallback, memo, lazy, Suspense } from 'react'
 import {
   WorkspaceDirectory,
   WorkspaceConfig,
@@ -36,22 +36,13 @@ import {
   Loader2
 } from 'lucide-react'
 
-import { WorkspaceSetupWizard } from './workspace/WorkspaceSetupWizard'
-import { BasicAIEngineTab } from './workspace/BasicAIEngineTab'
-import { ContentExtractionTab } from './workspace/ContentExtractionTab'
-import {
-  WorkspaceAdmissionRulesTab,
-  WorkspaceAdmissionRulesTabHandle
-} from './workspace/WorkspaceAdmissionRulesTab'
-import { WorkspaceMaintenanceTab } from './workspace/WorkspaceMaintenanceTab'
-import { WorkspacePluginsTab } from './workspace/WorkspacePluginsTab'
-import { WorkspacePendingBackfillTab } from './workspace/WorkspacePendingBackfillTab'
-import { WorkspaceConfigAuditTab } from './workspace/WorkspaceConfigAuditTab'
+import type { WorkspaceAdmissionRulesTabHandle } from './workspace/WorkspaceAdmissionRulesTab'
 import type { AuditFilterMode, AuditTargetTab } from './workspace/workspace-audit-helpers'
 import { useWorkspaceRuntimeContext } from '../../stores/workspace-runtime-context-store'
 import { usePluginCenterStore } from '../../stores/plugin-center-store'
 import { useLayoutSwitcherStore } from '../../stores/layout-switcher-store'
 import { useToastStore, toast } from '../common/Toast'
+import { getCachedHardwareInfo } from '../../lib/hardware-info-cache'
 import {
   computeLocalEffectiveConfig,
   submitWorkspacePolicyMutation,
@@ -75,13 +66,78 @@ interface WorkspaceTabInfo {
   description: string
 }
 
-const MemoizedBasicAIEngineTab = memo(BasicAIEngineTab)
-const MemoizedContentExtractionTab = memo(ContentExtractionTab)
-const MemoizedWorkspaceAdmissionRulesTab = memo(WorkspaceAdmissionRulesTab)
-const MemoizedWorkspaceMaintenanceTab = memo(WorkspaceMaintenanceTab)
-const MemoizedWorkspacePluginsTab = memo(WorkspacePluginsTab)
-const MemoizedWorkspacePendingBackfillTab = memo(WorkspacePendingBackfillTab)
-const MemoizedWorkspaceConfigAuditTab = memo(WorkspaceConfigAuditTab)
+// Tab 与向导按需懒加载：memo 放在 lazy loader 的 .then() 内部，确保 forwardRef (rulesTabRef) 透传无损
+const LazyWorkspaceSetupWizard = lazy(() =>
+  import('./workspace/WorkspaceSetupWizard').then(m => ({
+    default: memo(m.WorkspaceSetupWizard)
+  }))
+)
+const MemoizedBasicAIEngineTab = lazy(() =>
+  import('./workspace/BasicAIEngineTab').then(m => ({ default: memo(m.BasicAIEngineTab) }))
+)
+const MemoizedContentExtractionTab = lazy(() =>
+  import('./workspace/ContentExtractionTab').then(m => ({ default: memo(m.ContentExtractionTab) }))
+)
+const MemoizedWorkspaceAdmissionRulesTab = lazy(() =>
+  import('./workspace/WorkspaceAdmissionRulesTab').then(m => ({
+    default: memo(m.WorkspaceAdmissionRulesTab)
+  }))
+)
+const MemoizedWorkspaceMaintenanceTab = lazy(() =>
+  import('./workspace/WorkspaceMaintenanceTab').then(m => ({
+    default: memo(m.WorkspaceMaintenanceTab)
+  }))
+)
+const MemoizedWorkspacePluginsTab = lazy(() =>
+  import('./workspace/WorkspacePluginsTab').then(m => ({ default: memo(m.WorkspacePluginsTab) }))
+)
+const MemoizedWorkspacePendingBackfillTab = lazy(() =>
+  import('./workspace/WorkspacePendingBackfillTab').then(m => ({
+    default: memo(m.WorkspacePendingBackfillTab)
+  }))
+)
+const MemoizedWorkspaceConfigAuditTab = lazy(() =>
+  import('./workspace/WorkspaceConfigAuditTab').then(m => ({
+    default: memo(m.WorkspaceConfigAuditTab)
+  }))
+)
+
+const WorkspaceTabSkeleton: React.FC = () => (
+  <div className="flex-1 p-6 space-y-4 animate-pulse" aria-busy="true">
+    <div className="h-5 w-48 rounded bg-muted/70" />
+    <div className="h-24 w-full rounded-xl bg-muted/50" />
+    <div className="h-24 w-full rounded-xl bg-muted/50" />
+  </div>
+)
+
+function resolveWorkspaceTabRoute(targetWorkspaceTab: string | null | undefined): {
+  tab: WorkspaceTabId
+  auditFilterMode: AuditFilterMode
+  isWizard: boolean
+} {
+  if (!targetWorkspaceTab) {
+    return { tab: 'maintenance', auditFilterMode: 'all', isWizard: false }
+  }
+  if (targetWorkspaceTab === 'wizard') {
+    return { tab: 'maintenance', auditFilterMode: 'all', isWizard: true }
+  }
+  if (targetWorkspaceTab === 'config_audit:custom') {
+    return { tab: 'config_audit', auditFilterMode: 'custom', isWizard: false }
+  }
+  if (targetWorkspaceTab === 'config_audit:degraded') {
+    return { tab: 'config_audit', auditFilterMode: 'degraded', isWizard: false }
+  }
+  if (targetWorkspaceTab === 'config_audit') {
+    return { tab: 'config_audit', auditFilterMode: 'all', isWizard: false }
+  }
+  const tabKey =
+    targetWorkspaceTab === 'admission' || targetWorkspaceTab === 'admission_rules'
+      ? 'ignore_rules'
+      : targetWorkspaceTab === 'recovery_queue'
+        ? 'pending_backfill'
+        : targetWorkspaceTab
+  return { tab: tabKey as WorkspaceTabId, auditFilterMode: 'all', isWizard: false }
+}
 
 /**
  * 工作目录独立设置对话框 (WorkspaceSettingsDialog)
@@ -115,18 +171,33 @@ export const WorkspaceSettingsDialog: React.FC = () => {
   const currentWorkspace = useVirtualDirectoryStore(s => s.currentWorkspaceDirectory)
   const setWorkspaceDirectories = useVirtualDirectoryStore(s => s.setWorkspaceDirectories)
 
-  // 当前正在查看与编辑的工作区 ID
-  const [selectedWorkspaceId, setSelectedWorkspaceId] = useState<number | null>(null)
-  const [activeTab, setActiveTab] = useState<WorkspaceTabId>('maintenance')
-  const [isManualWizardMode, setIsManualWizardMode] = useState<boolean>(false)
+  // 外部路由目标与本次打开会话的手动切换态解耦：
+  // 渲染期同步派生生效值，关闭弹窗时清空手动切换态与 visitedTabs，彻底消除 EQ-4 粘性挂载下的陈旧状态与双次握手风暴
+  const [manualWorkspaceId, setManualWorkspaceId] = useState<number | null>(null)
+  const [manualTab, setManualTab] = useState<WorkspaceTabId | null>(null)
+  const [manualAuditFilterMode, setManualAuditFilterMode] = useState<AuditFilterMode | null>(null)
+  const [manualWizardMode, setManualWizardMode] = useState<boolean | null>(null)
   const [isWizardDismissed, setIsWizardDismissed] = useState<boolean>(false)
   const [hardwareInfo, setHardwareInfo] = useState<HardwareInfo | null>(null)
-  const [visitedTabs, setVisitedTabs] = useState<Set<WorkspaceTabId>>(
-    () => new Set(['maintenance'])
-  )
-  const [auditFilterMode, setAuditFilterMode] = useState<AuditFilterMode>('all')
+  const [visitedTabs, setVisitedTabs] = useState<Set<WorkspaceTabId>>(() => new Set())
   const [highlightedFieldKey, setHighlightedFieldKey] = useState<string | null>(null)
   const [highlightSeq, setHighlightSeq] = useState<number>(0)
+
+  const routeState = useMemo(
+    () => resolveWorkspaceTabRoute(targetWorkspaceTab),
+    [targetWorkspaceTab]
+  )
+  const effectiveWorkspaceId =
+    manualWorkspaceId ?? targetWorkspaceId ?? currentWorkspace?.id ?? workspaceDirectories[0]?.id ?? null
+  const activeTab: WorkspaceTabId = manualTab ?? routeState.tab
+  const auditFilterMode: AuditFilterMode = manualAuditFilterMode ?? routeState.auditFilterMode
+  const isManualWizardMode = manualWizardMode ?? false
+  const effectiveVisitedTabs = useMemo(() => {
+    if (visitedTabs.has(activeTab)) return visitedTabs
+    const next = new Set(visitedTabs)
+    next.add(activeTab)
+    return next
+  }, [visitedTabs, activeTab])
 
   // 引用规则管理 Tab 暴露的脏状态与操作 Handle
   const rulesTabRef = React.useRef<WorkspaceAdmissionRulesTabHandle>(null)
@@ -195,13 +266,13 @@ export const WorkspaceSettingsDialog: React.FC = () => {
 
   const handleTabChange = (tabId: WorkspaceTabId) => {
     if (tabId === activeTab) return
-    requestLeaveAction(() => setActiveTab(tabId))
+    requestLeaveAction(() => setManualTab(tabId))
   }
 
   const handleOpenAuditWithFilter = (mode: AuditFilterMode) => {
     requestLeaveAction(() => {
-      setAuditFilterMode(mode)
-      setActiveTab('config_audit')
+      setManualAuditFilterMode(mode)
+      setManualTab('config_audit')
     })
   }
 
@@ -209,16 +280,16 @@ export const WorkspaceSettingsDialog: React.FC = () => {
     requestLeaveAction(() => {
       setHighlightedFieldKey(fieldKey)
       setHighlightSeq(prev => prev + 1)
-      setActiveTab(targetTab)
+      setManualTab(targetTab)
     })
   }
 
   const handleWorkspaceChange = (val: string) => {
     const nextId = Number(val)
-    if (nextId === selectedWorkspaceId) return
+    if (nextId === effectiveWorkspaceId) return
     requestLeaveAction(() => {
-      setSelectedWorkspaceId(nextId)
-      setIsManualWizardMode(false)
+      setManualWorkspaceId(nextId)
+      setManualWizardMode(false)
       setIsWizardDismissed(false)
     })
   }
@@ -226,92 +297,59 @@ export const WorkspaceSettingsDialog: React.FC = () => {
   const handleRunWizard = () => {
     requestLeaveAction(() => {
       setIsWizardDismissed(false)
-      setIsManualWizardMode(true)
+      setManualWizardMode(true)
     })
   }
 
-  // 1a. 初始化或同步选中的工作区 ID
+  // 1. 弹窗关闭时重置本次会话手动切换态与 visitedTabs，确保下次跨工作区/定向 Tab 重开零陈旧状态
   useEffect(() => {
-    if (isOpen) {
-      if (targetWorkspaceId != null) {
-        setSelectedWorkspaceId(targetWorkspaceId)
-      } else if (currentWorkspace?.id != null) {
-        setSelectedWorkspaceId(currentWorkspace.id)
-      } else if (workspaceDirectories.length > 0) {
-        setSelectedWorkspaceId(prev => prev ?? workspaceDirectories[0].id ?? null)
-      }
-    }
-  }, [isOpen, targetWorkspaceId, currentWorkspace?.id, workspaceDirectories])
-
-  // 1b. 弹窗打开或路由锚点变化时，直达目标 Tab 或工作流向导模式
-  useEffect(() => {
-    if (isOpen) {
+    if (!isOpen) {
+      setManualWorkspaceId(null)
+      setManualTab(null)
+      setManualAuditFilterMode(null)
+      setManualWizardMode(null)
       setIsWizardDismissed(false)
-      if (targetWorkspaceTab === 'wizard') {
-        setIsManualWizardMode(true)
-      } else {
-        if (targetWorkspaceTab) {
-          if (targetWorkspaceTab === 'config_audit:custom') {
-            setAuditFilterMode('custom')
-            setActiveTab('config_audit')
-          } else if (targetWorkspaceTab === 'config_audit:degraded') {
-            setAuditFilterMode('degraded')
-            setActiveTab('config_audit')
-          } else if (targetWorkspaceTab === 'config_audit') {
-            setAuditFilterMode('all')
-            setActiveTab('config_audit')
-          } else {
-            const tabKey =
-              targetWorkspaceTab === 'admission' || targetWorkspaceTab === 'admission_rules'
-                ? 'ignore_rules'
-                : targetWorkspaceTab === 'recovery_queue'
-                  ? 'pending_backfill'
-                  : targetWorkspaceTab
-            setActiveTab(tabKey as WorkspaceTabId)
-          }
-        }
-        setIsManualWizardMode(false)
-      }
+      setVisitedTabs(new Set())
     }
-  }, [isOpen, targetWorkspaceId, targetWorkspaceTab])
+  }, [isOpen])
 
-  // 2. 加载硬件信息
+  // 2. 加载硬件信息（走渲染端单例缓存，避免每次打开重复 IPC）
   useEffect(() => {
-    if (isOpen && window.electronAPI?.getHardwareInfo) {
-      window.electronAPI
-        .getHardwareInfo()
-        .then(hw => setHardwareInfo(hw || null))
-        .catch(err => {
-          console.warn('[WorkspaceSettingsDialog] 读取硬件信息失败:', err)
-          setHardwareInfo(null)
-        })
+    if (!isOpen) return
+    let active = true
+    void getCachedHardwareInfo().then(hw => {
+      if (active) setHardwareInfo(hw)
+    })
+    return () => {
+      active = false
     }
   }, [isOpen])
 
   // 2b. SLICE-08：弹窗打开时握手运行时上下文快照并订阅推送，关闭时仅释放本弹窗引用（不错杀 Footer）
   useEffect(() => {
     if (!isOpen) return
-    void initializeRuntime(selectedWorkspaceId)
+    void initializeRuntime(effectiveWorkspaceId)
     return () => {
       disposeRuntime()
     }
-  }, [isOpen, selectedWorkspaceId, initializeRuntime, disposeRuntime])
+  }, [isOpen, effectiveWorkspaceId, initializeRuntime, disposeRuntime])
 
-  // 记录访问过的 Tab 以实现 Keep-Alive
+  // 记录当前会话访问过的 Tab 以实现 Keep-Alive
   useEffect(() => {
+    if (!isOpen) return
     setVisitedTabs(prev => {
       if (prev.has(activeTab)) return prev
       const next = new Set(prev)
       next.add(activeTab)
       return next
     })
-  }, [activeTab])
+  }, [isOpen, activeTab])
 
   // 当前选中的 Workspace 实体
   const activeWorkspace = useMemo<WorkspaceDirectory | null>(() => {
-    if (!selectedWorkspaceId) return currentWorkspace || workspaceDirectories[0] || null
-    return workspaceDirectories.find(w => w.id === selectedWorkspaceId) || currentWorkspace || null
-  }, [selectedWorkspaceId, workspaceDirectories, currentWorkspace])
+    if (effectiveWorkspaceId == null) return currentWorkspace || workspaceDirectories[0] || null
+    return workspaceDirectories.find(w => w.id === effectiveWorkspaceId) || currentWorkspace || null
+  }, [effectiveWorkspaceId, workspaceDirectories, currentWorkspace])
 
   // 当前选中的工作区配置状态
   const parsedConfig = useMemo<WorkspaceConfig>(() => {
@@ -340,7 +378,7 @@ export const WorkspaceSettingsDialog: React.FC = () => {
   // 仅在用户显式要求向导模式（targetWorkspaceTab === 'wizard' 或手动点击运行向导）且未点击跳过时展示向导；
   // 即使工作区未绑定工作流（isPending），只要用户是打开工作目录设置，均允许直接进入 4-Tab 高级设置。
   const isPending = parsedConfig.status === 'pending'
-  const showWizard = !isWizardDismissed && (isManualWizardMode || targetWorkspaceTab === 'wizard')
+  const showWizard = !isWizardDismissed && (isManualWizardMode || routeState.isWizard)
 
   // 确保当前工作区就绪为默认配置（若处于 pending，保存为默认 AI 策略且未绑定工作流）
   const ensureDefaultReadyConfig = async () => {
@@ -367,7 +405,7 @@ export const WorkspaceSettingsDialog: React.FC = () => {
 
   // 用户点击【跳过向导】：退出向导模式，进入 4-Tab 高级设置，并持久化默认就绪配置（不绑定工作流）
   const handleSkipWizard = async () => {
-    setIsManualWizardMode(false)
+    setManualWizardMode(false)
     setIsWizardDismissed(true)
     await ensureDefaultReadyConfig()
   }
@@ -475,10 +513,10 @@ export const WorkspaceSettingsDialog: React.FC = () => {
         break
       }
       case 'install_libreoffice':
-        setActiveTab('content_extraction')
+        setManualTab('content_extraction')
         break
       case 're_enable_parent_plugin':
-        setActiveTab('workspace_plugins')
+        setManualTab('workspace_plugins')
         break
       case 'open_pro_upgrade':
         closeSettings()
@@ -635,13 +673,14 @@ export const WorkspaceSettingsDialog: React.FC = () => {
               {t('暂未添加任何工作目录，请先在主界面添加工作目录。')}
             </div>
           ) : showWizard ? (
-            /* 1. 向导流转视图 (WorkspaceSetupWizard) */
+            /* 1. 向导流转视图 (WorkspaceSetupWizard，按需懒加载) */
             <div className="flex-1 flex flex-col overflow-hidden bg-background">
-              <WorkspaceSetupWizard
-                workspace={activeWorkspace}
-                hardwareInfo={hardwareInfo}
-                onSkip={handleSkipWizard}
-                onFinish={async (mode, readyConfig) => {
+              <Suspense fallback={<WorkspaceTabSkeleton />}>
+                <LazyWorkspaceSetupWizard
+                  workspace={activeWorkspace}
+                  hardwareInfo={hardwareInfo}
+                  onSkip={handleSkipWizard}
+                  onFinish={async (mode, readyConfig) => {
                   const prevWorkflowId =
                     parsedConfig.status === 'ready' ? (parsedConfig.workflowId ?? null) : null
                   const prevOverrides =
@@ -715,12 +754,13 @@ export const WorkspaceSettingsDialog: React.FC = () => {
                     closeSettings()
                   } else {
                     // 切入深度自定义模式：直达「文件准入与包含排除」Tab
-                    setIsManualWizardMode(false)
+                    setManualWizardMode(false)
                     setIsWizardDismissed(true)
-                    setActiveTab('ignore_rules')
+                    setManualTab('ignore_rules')
                   }
                 }}
               />
+              </Suspense>
             </div>
           ) : (
             /* 2. 常态 4-Tab 高级设置视图 */
@@ -794,118 +834,129 @@ export const WorkspaceSettingsDialog: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Tab 内容区 (Keep-Alive 保活) */}
+                {/* Tab 内容区 (Keep-Alive 保活 + Tab 级按需懒加载) */}
                 <div className="flex-1 flex flex-col overflow-hidden">
-                  {visitedTabs.has('config_audit') && (
+                  {effectiveVisitedTabs.has('config_audit') && (
                     <div
                       className={cn(
                         'flex-1 flex flex-col overflow-hidden',
                         activeTab !== 'config_audit' && 'hidden'
                       )}
                     >
-                      <MemoizedWorkspaceConfigAuditTab
-                        key={activeWorkspace.id}
-                        workspace={activeWorkspace}
-                        resolvedEffectiveConfig={resolvedEffectiveConfig}
-                        runtimeSnapshot={runtimeSnapshot}
-                        hasBoundWorkflow={hasBoundWorkflow}
-                        filterMode={auditFilterMode}
-                        onFilterModeChange={setAuditFilterMode}
-                        onNavigateToField={handleNavigateAuditField}
-                        onFixAction={handleDegradationFixAction}
-                        onRerunWizard={handleRunWizard}
-                        onApplyDefaultReady={() => {
-                          void ensureDefaultReadyConfig()
-                        }}
-                        onMutationSuccess={() => {
-                          void refreshWorkspaceData()
-                          void refreshRuntime()
-                        }}
-                      />
+                      <Suspense fallback={<WorkspaceTabSkeleton />}>
+                        <MemoizedWorkspaceConfigAuditTab
+                          key={activeWorkspace.id}
+                          workspace={activeWorkspace}
+                          resolvedEffectiveConfig={resolvedEffectiveConfig}
+                          runtimeSnapshot={runtimeSnapshot}
+                          hasBoundWorkflow={hasBoundWorkflow}
+                          filterMode={auditFilterMode}
+                          onFilterModeChange={setManualAuditFilterMode}
+                          onNavigateToField={handleNavigateAuditField}
+                          onFixAction={handleDegradationFixAction}
+                          onRerunWizard={handleRunWizard}
+                          onApplyDefaultReady={() => {
+                            void ensureDefaultReadyConfig()
+                          }}
+                          onMutationSuccess={() => {
+                            void refreshWorkspaceData()
+                            void refreshRuntime()
+                          }}
+                        />
+                      </Suspense>
                     </div>
                   )}
 
-                  {visitedTabs.has('basic_ai_engine') && (
+                  {effectiveVisitedTabs.has('basic_ai_engine') && (
                     <div
                       className={cn(
                         'flex-1 flex flex-col overflow-hidden',
                         activeTab !== 'basic_ai_engine' && 'hidden'
                       )}
                     >
-                      <MemoizedBasicAIEngineTab
-                        key={activeWorkspace.id}
-                        workspace={activeWorkspace}
-                        hardwareInfo={hardwareInfo}
-                        isActive={activeTab === 'basic_ai_engine'}
-                        onConfigSaved={refreshWorkspaceData}
-                        resolvedFields={resolvedEffectiveConfig?.fields}
-                        hasBoundWorkflow={hasBoundWorkflow}
-                        onFixAction={handleDegradationFixAction}
-                        onNavigateTab={tabId => handleTabChange(tabId)}
-                        highlightedFieldKey={highlightedFieldKey}
-                        highlightSeq={highlightSeq}
-                      />
+                      <Suspense fallback={<WorkspaceTabSkeleton />}>
+                        <MemoizedBasicAIEngineTab
+                          key={activeWorkspace.id}
+                          workspace={activeWorkspace}
+                          hardwareInfo={hardwareInfo}
+                          isActive={activeTab === 'basic_ai_engine'}
+                          onConfigSaved={refreshWorkspaceData}
+                          resolvedFields={resolvedEffectiveConfig?.fields}
+                          hasBoundWorkflow={hasBoundWorkflow}
+                          onFixAction={handleDegradationFixAction}
+                          onNavigateTab={tabId => handleTabChange(tabId)}
+                          highlightedFieldKey={highlightedFieldKey}
+                          highlightSeq={highlightSeq}
+                        />
+                      </Suspense>
                     </div>
                   )}
 
-                  {visitedTabs.has('content_extraction') && (
+                  {effectiveVisitedTabs.has('content_extraction') && (
                     <div
                       className={cn(
                         'flex-1 flex flex-col overflow-hidden',
                         activeTab !== 'content_extraction' && 'hidden'
                       )}
                     >
-                      <MemoizedContentExtractionTab
-                        key={activeWorkspace.id}
-                        workspace={activeWorkspace}
-                        hardwareInfo={hardwareInfo}
-                        isActive={activeTab === 'content_extraction'}
-                        onConfigSaved={refreshWorkspaceData}
-                        resolvedFields={resolvedEffectiveConfig?.fields}
-                        hasBoundWorkflow={hasBoundWorkflow}
-                        onFixAction={handleDegradationFixAction}
-                        highlightedFieldKey={highlightedFieldKey}
-                        highlightSeq={highlightSeq}
-                      />
+                      <Suspense fallback={<WorkspaceTabSkeleton />}>
+                        <MemoizedContentExtractionTab
+                          key={activeWorkspace.id}
+                          workspace={activeWorkspace}
+                          hardwareInfo={hardwareInfo}
+                          isActive={activeTab === 'content_extraction'}
+                          onConfigSaved={refreshWorkspaceData}
+                          resolvedFields={resolvedEffectiveConfig?.fields}
+                          hasBoundWorkflow={hasBoundWorkflow}
+                          onFixAction={handleDegradationFixAction}
+                          highlightedFieldKey={highlightedFieldKey}
+                          highlightSeq={highlightSeq}
+                        />
+                      </Suspense>
                     </div>
                   )}
 
-                  {visitedTabs.has('ignore_rules') && (
+                  {effectiveVisitedTabs.has('ignore_rules') && (
                     <div
                       className={cn(
                         'flex-1 flex flex-col overflow-hidden',
                         activeTab !== 'ignore_rules' && 'hidden'
                       )}
                     >
-                      <MemoizedWorkspaceAdmissionRulesTab
-                        ref={rulesTabRef}
-                        key={activeWorkspace.id}
-                        workspace={activeWorkspace}
-                        hardwareInfo={hardwareInfo}
-                        onConfigSaved={refreshWorkspaceData}
-                        highlightedFieldKey={highlightedFieldKey}
-                        highlightSeq={highlightSeq}
-                        isActive={activeTab === 'ignore_rules'}
-                      />
+                      <Suspense fallback={<WorkspaceTabSkeleton />}>
+                        <MemoizedWorkspaceAdmissionRulesTab
+                          ref={rulesTabRef}
+                          key={activeWorkspace.id}
+                          workspace={activeWorkspace}
+                          hardwareInfo={hardwareInfo}
+                          onConfigSaved={refreshWorkspaceData}
+                          highlightedFieldKey={highlightedFieldKey}
+                          highlightSeq={highlightSeq}
+                          isActive={activeTab === 'ignore_rules'}
+                        />
+                      </Suspense>
                     </div>
                   )}
 
-                  {visitedTabs.has('maintenance') && (
+                  {effectiveVisitedTabs.has('maintenance') && (
                     <div
                       className={cn(
                         'flex-1 flex flex-col overflow-hidden',
                         activeTab !== 'maintenance' && 'hidden'
                       )}
                     >
-                      <MemoizedWorkspaceMaintenanceTab
-                        workspace={activeWorkspace}
-                        onRerunWizard={() => setIsManualWizardMode(true)}
-                        onConfigSaved={refreshWorkspaceData}
-                      />
+                      <Suspense fallback={<WorkspaceTabSkeleton />}>
+                        <MemoizedWorkspaceMaintenanceTab
+                          key={activeWorkspace.id}
+                          workspace={activeWorkspace}
+                          onRerunWizard={() => setManualWizardMode(true)}
+                          onConfigSaved={refreshWorkspaceData}
+                        />
+                      </Suspense>
                     </div>
                   )}
 
-                  {visitedTabs.has('workspace_plugins') && (
+                  {effectiveVisitedTabs.has('workspace_plugins') && (
                     <div
                       className={cn(
                         'flex-1 flex flex-col overflow-y-auto',
@@ -913,44 +964,48 @@ export const WorkspaceSettingsDialog: React.FC = () => {
                       )}
                     >
                       <div className="p-4">
-                        <MemoizedWorkspacePluginsTab
-                          key={activeWorkspace.id}
-                          workspaceId={activeWorkspace.id!}
-                          plugins={pluginsRecord}
-                          hasBoundWorkflow={hasBoundWorkflow}
-                          highlightedFieldKey={highlightedFieldKey}
-                          highlightSeq={highlightSeq}
-                          isActive={activeTab === 'workspace_plugins'}
-                          onFixAction={(action, pluginId) =>
-                            handleDegradationFixAction(action, pluginId)
-                          }
-                          onMutationSuccess={() => {
-                            void refreshWorkspaceData()
-                            void refreshRuntime()
-                          }}
-                          onMutationError={err => {
-                            // 显式上报并向用户提示失败，严禁静默吞掉
-                            console.warn('[WorkspaceSettingsDialog] 目录插件开关提交失败:', err)
-                            toast.error(err || t('目录插件配置保存失败'))
-                          }}
-                        />
+                        <Suspense fallback={<WorkspaceTabSkeleton />}>
+                          <MemoizedWorkspacePluginsTab
+                            key={activeWorkspace.id}
+                            workspaceId={activeWorkspace.id!}
+                            plugins={pluginsRecord}
+                            hasBoundWorkflow={hasBoundWorkflow}
+                            highlightedFieldKey={highlightedFieldKey}
+                            highlightSeq={highlightSeq}
+                            isActive={activeTab === 'workspace_plugins'}
+                            onFixAction={(action, pluginId) =>
+                              handleDegradationFixAction(action, pluginId)
+                            }
+                            onMutationSuccess={() => {
+                              void refreshWorkspaceData()
+                              void refreshRuntime()
+                            }}
+                            onMutationError={err => {
+                              // 显式上报并向用户提示失败，严禁静默吞掉
+                              console.warn('[WorkspaceSettingsDialog] 目录插件开关提交失败:', err)
+                              toast.error(err || t('目录插件配置保存失败'))
+                            }}
+                          />
+                        </Suspense>
                       </div>
                     </div>
                   )}
 
-                  {visitedTabs.has('pending_backfill') && (
+                  {effectiveVisitedTabs.has('pending_backfill') && (
                     <div
                       className={cn(
                         'flex-1 flex flex-col overflow-hidden',
                         activeTab !== 'pending_backfill' && 'hidden'
                       )}
                     >
-                      <MemoizedWorkspacePendingBackfillTab
-                        key={activeWorkspace.id}
-                        workspace={activeWorkspace}
-                        isActive={activeTab === 'pending_backfill'}
-                        onNavigateTab={tabId => handleTabChange(tabId)}
-                      />
+                      <Suspense fallback={<WorkspaceTabSkeleton />}>
+                        <MemoizedWorkspacePendingBackfillTab
+                          key={activeWorkspace.id}
+                          workspace={activeWorkspace}
+                          isActive={activeTab === 'pending_backfill'}
+                          onNavigateTab={tabId => handleTabChange(tabId)}
+                        />
+                      </Suspense>
                     </div>
                   )}
                 </div>

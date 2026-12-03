@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react'
+import React, { useState, useMemo, useEffect, Suspense, lazy } from 'react'
 import { WorkspaceDirectory, WorkspaceConfig, parseWorkspaceConfig } from '@firefly/types'
 import { Card } from '../../ui/card'
 import { Button } from '../../ui/button'
@@ -14,7 +14,9 @@ import {
   AlertDialogHeader,
   AlertDialogTitle
 } from '../../ui/alert-dialog'
-import { RescanPreviewDialog } from '../RescanPreviewDialog'
+const LazyRescanPreviewDialog = lazy(() =>
+  import('../RescanPreviewDialog').then(m => ({ default: m.RescanPreviewDialog }))
+)
 import { EmptyFolderCleanupDialog } from '../../organize/EmptyFolderCleanupDialog'
 import { useVirtualDirectoryStore } from '../../../stores/virtual-directory-store'
 import { useAnalyzedDirectoryStore } from '../../../stores/analyzed-directory-store'
@@ -905,27 +907,29 @@ export const WorkspaceMaintenanceTab: React.FC<WorkspaceMaintenanceTabProps> = (
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* 重新扫描差异预览对话框 */}
+      {/* 重新扫描差异预览对话框（按需懒加载） */}
       {showRescanDialog && rescanData && (
-        <RescanPreviewDialog
-          isOpen={showRescanDialog}
-          onClose={() => {
-            setShowRescanDialog(false)
-            setRescanData(null)
-          }}
-          workspaceDirectoryPath={workspace.path}
-          workspaceDirectoryName={workspace.name}
-          newFiles={rescanData.newFiles}
-          modifiedFiles={rescanData.modifiedFiles}
-          onAddToQueue={async files => {
-            if (window.electronAPI?.addToAnalysisQueue) {
-              await window.electronAPI.addToAnalysisQueue(files, true)
-              if (window.electronAPI?.startAnalysis) {
-                await window.electronAPI.startAnalysis()
+        <Suspense fallback={null}>
+          <LazyRescanPreviewDialog
+            isOpen={showRescanDialog}
+            onClose={() => {
+              setShowRescanDialog(false)
+              setRescanData(null)
+            }}
+            workspaceDirectoryPath={workspace.path}
+            workspaceDirectoryName={workspace.name}
+            newFiles={rescanData.newFiles}
+            modifiedFiles={rescanData.modifiedFiles}
+            onAddToQueue={async files => {
+              if (window.electronAPI?.addToAnalysisQueue) {
+                await window.electronAPI.addToAnalysisQueue(files, true)
+                if (window.electronAPI?.startAnalysis) {
+                  await window.electronAPI.startAnalysis()
+                }
               }
-            }
-          }}
-        />
+            }}
+          />
+        </Suspense>
       )}
 
       {/* 空文件夹清理对话框 */}

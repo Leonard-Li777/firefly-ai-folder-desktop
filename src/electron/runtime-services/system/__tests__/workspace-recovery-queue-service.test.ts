@@ -193,4 +193,85 @@ describe('WorkspaceRecoveryQueueService Bug Diagnosis', () => {
     const lightItems = scanRecoverableFilesLight(db, 2)
     expect(lightItems.map(it => it.workspaceFileId)).toContain(602)
   })
+
+  it('AC-4: scanRecoverableFilesLight 使用 octet_length 零正文投影且在 TEXT/BLOB/空串/脏JSON/attempted_empty 下语义等价', () => {
+    // 1. 大文本 TEXT + 正常非空文档：不应报缺正文
+    db.prepare(
+      'INSERT INTO files (file_fingerprint, smart_name, size, extension) VALUES (?, ?, ?, ?)'
+    ).run('fp_doc_text', 'big.txt', 1024 * 1024, '.txt')
+    db.prepare(
+      'INSERT INTO workspace_files (id, file_fingerprint, workspace_id, directory_id, path, name, file_size, meta) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+    ).run(701, 'fp_doc_text', 1, 10, 'D:/ws/big.txt', 'big.txt', 1024 * 1024, '{not-valid-json')
+    db.prepare('INSERT INTO file_contents (file_fingerprint, content) VALUES (?, ?)').run(
+      'fp_doc_text',
+      'a'.repeat(128 * 1024)
+    )
+
+    // 2. Buffer (BLOB) 类型非空 OCR 的图片（带缩略图）：不应报缺 OCR
+    db.prepare(
+      'INSERT INTO files (file_fingerprint, smart_name, size, extension) VALUES (?, ?, ?, ?)'
+    ).run('fp_img_blob', 'pic.png', 1000, '.png')
+    db.prepare(
+      'INSERT INTO workspace_files (id, file_fingerprint, workspace_id, directory_id, path, name, file_size, thumbnail_path) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+    ).run(702, 'fp_img_blob', 1, 10, 'D:/ws/pic.png', 'pic.png', 1000, 'thumb.jpg')
+    db.prepare('INSERT INTO file_contents (file_fingerprint, ocr) VALUES (?, ?)').run(
+      'fp_img_blob',
+      Buffer.from('hello ocr', 'utf8')
+    )
+
+    // 3. 空串 OCR + attempted_empty.ocrEmpty = true：不应报缺 OCR
+    db.prepare(
+      'INSERT INTO files (file_fingerprint, smart_name, size, extension) VALUES (?, ?, ?, ?)'
+    ).run('fp_img_empty_ok', 'blank.png', 1000, '.png')
+    db.prepare(
+      'INSERT INTO workspace_files (id, file_fingerprint, workspace_id, directory_id, path, name, file_size, thumbnail_path) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+    ).run(703, 'fp_img_empty_ok', 1, 10, 'D:/ws/blank.png', 'blank.png', 1000, 'thumb.jpg')
+    db.prepare(
+      'INSERT INTO file_contents (file_fingerprint, ocr, analysis_stats) VALUES (?, ?, ?)'
+    ).run('fp_img_empty_ok', '', JSON.stringify({ attempted_empty: { ocrEmpty: true } }))
+
+    // 4. 空 Buffer 正文文档：应报 missing_document_content
+    db.prepare(
+      'INSERT INTO files (file_fingerprint, smart_name, size, extension) VALUES (?, ?, ?, ?)'
+    ).run('fp_doc_empty_buf', 'empty.md', 10, '.md')
+    db.prepare(
+      'INSERT INTO workspace_files (id, file_fingerprint, workspace_id, directory_id, path, name, file_size) VALUES (?, ?, ?, ?, ?, ?, ?)'
+    ).run(704, 'fp_doc_empty_buf', 1, 10, 'D:/ws/empty.md', 'empty.md', 10)
+    db.prepare('INSERT INTO file_contents (file_fingerprint, content) VALUES (?, ?)').run(
+      'fp_doc_empty_buf',
+      Buffer.alloc(0)
+    )
+
+    // 5. recovery_cleared = true 的缺失文档：应被跳过
+    db.prepare(
+      'INSERT INTO files (file_fingerprint, smart_name, size, extension) VALUES (?, ?, ?, ?)'
+    ).run('fp_doc_cleared', 'cleared.md', 10, '.md')
+    db.prepare(
+      'INSERT INTO workspace_files (id, file_fingerprint, workspace_id, directory_id, path, name, file_size, meta) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+    ).run(
+      705,
+      'fp_doc_cleared',
+      1,
+      10,
+      'D:/ws/cleared.md',
+      'cleared.md',
+      10,
+      JSON.stringify({ recovery_cleared: true })
+    )
+    db.prepare('INSERT INTO file_contents (file_fingerprint) VALUES (?)').run('fp_doc_cleared')
+
+    const prepareSpy = vi.spyOn(db, 'prepare')
+    const lightItems = scanRecoverableFilesLight(db, 1)
+    const firstSql = String(prepareSpy.mock.calls[0]?.[0] ?? '')
+    prepareSpy.mockRestore()
+
+    expect(firstSql).toContain('octet_length(')
+    expect(firstSql).not.toMatch(/SELECT[\s\S]*\bfc\.content\s*,/i)
+    expect(firstSql).not.toMatch(/SELECT[\s\S]*\bfc\.ocr\s*,/i)
+    expect(firstSql).not.toMatch(/SELECT[\s\S]*\bfc\.lrc\s*,/i)
+    expect(firstSql).not.toMatch(/SELECT[\s\S]*\bfc\.asr\s*,/i)
+
+    expect(lightItems.map(it => it.workspaceFileId)).toEqual([704])
+    expect(lightItems[0].missingReasons).toEqual(['missing_document_content'])
+  })
 })

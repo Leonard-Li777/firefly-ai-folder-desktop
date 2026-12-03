@@ -51,7 +51,7 @@ export function LazyMount<P extends object = Record<string, never>>({
 
   const props = (injectOpen ? { ...(componentProps as object), open } : componentProps) as P
   return (
-    <Suspense fallback={fallback}>
+    <Suspense fallback={open ? fallback : null}>
       <LazyComponent {...props} />
     </Suspense>
   )

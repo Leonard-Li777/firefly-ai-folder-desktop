@@ -51,6 +51,10 @@ import {
   reportRendererStartupMarkAfterPaint
 } from './lib/startup-timeline'
 import { LazyMount } from '@pro/perf/lazy-mount'
+import {
+  loadWorkspaceSettingsDialog,
+  prefetchWorkspaceSettingsDialog
+} from './lib/workspace-settings-prefetch'
 import { ViewVisibilityContext, useViewVisible } from './lib/view-visibility'
 // PRD-0044（S5 提前摘除）：模型激活确认对话框删除，AlertDialog/buttonVariants 导入随之下线
 
@@ -68,11 +72,16 @@ const loadSystemSettingsDialog = () =>
     default: m.SystemSettingsDialog
   }))
 const useSystemSettingsOpen = () => useSettingsStore(s => s.isSystemSettingsOpen)
-const loadWorkspaceSettingsDialog = () =>
-  import('./components/settings/WorkspaceSettingsDialog').then(m => ({
-    default: m.WorkspaceSettingsDialog
-  }))
 const useWorkspaceSettingsOpen = () => useSettingsStore(s => s.isWorkspaceSettingsOpen)
+const WORKSPACE_SETTINGS_LOADING_FALLBACK = (
+  <div
+    data-testid="workspace-settings-loading-backdrop"
+    className="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
+    aria-busy="true"
+  >
+    <div className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+  </div>
+)
 const loadAnalysisQueueModal = () =>
   import('./components/analysis/AnalysisQueueModal').then(m => ({ default: m.AnalysisQueueModal }))
 const useQueueModalOpen = () => useAnalysisQueueStore(s => s.showModal)
@@ -943,6 +952,27 @@ const App: React.FC = () => {
     useTierStore.getState().registerProfileListener()
   }, [startupPhase])
 
+  // 主界面就绪后空闲预取工作目录设置弹窗壳（独立队列窗与独立预览窗豁免）
+  useEffect(() => {
+    if (startupPhase !== 'ready' || currentPath === '/queue-window' || currentPath === '/preview-window') {
+      return
+    }
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number
+      cancelIdleCallback?: (id: number) => void
+    }
+    if (typeof win.requestIdleCallback === 'function') {
+      const idleId = win.requestIdleCallback(() => prefetchWorkspaceSettingsDialog(), {
+        timeout: 3000
+      })
+      return () => {
+        win.cancelIdleCallback?.(idleId)
+      }
+    }
+    const timer = window.setTimeout(() => prefetchWorkspaceSettingsDialog(), 1500)
+    return () => window.clearTimeout(timer)
+  }, [startupPhase, currentPath])
+
   // 监听手动触发的授权检查失败事件 (用于弹窗交互中的验证)
   useEffect(() => {
     const handleManualUnauthorized = (event: any) => {
@@ -1093,7 +1123,11 @@ const App: React.FC = () => {
         <LazyMount useOpen={useConfirmModalOpen} load={loadAnalysisConfirmModal} />
         <ToastContainer />
         <LazyMount useOpen={useSystemSettingsOpen} load={loadSystemSettingsDialog} />
-        <LazyMount useOpen={useWorkspaceSettingsOpen} load={loadWorkspaceSettingsDialog} />
+        <LazyMount
+          useOpen={useWorkspaceSettingsOpen}
+          load={loadWorkspaceSettingsDialog}
+          fallback={WORKSPACE_SETTINGS_LOADING_FALLBACK}
+        />
         <LazyMount
           useOpen={useRulesOpen}
           load={loadFirecoresRulesDialog}
