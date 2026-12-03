@@ -4012,20 +4012,14 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
     `)
 
     // 1. 路径级 buildStableClusterId 与 cluster_path_json 持久化往返（不同 L1 下同名 L2 互不覆盖）
-    const idPhotoBasic = buildStableClusterId(
-      'builtin.content_tags',
-      'image',
-      '基础',
-      undefined,
-      ['摄影', '基础']
-    )
-    const idCodeBasic = buildStableClusterId(
-      'builtin.content_tags',
-      'image',
-      '基础',
-      undefined,
-      ['编程', '基础']
-    )
+    const idPhotoBasic = buildStableClusterId('builtin.content_tags', 'image', '基础', undefined, [
+      '摄影',
+      '基础'
+    ])
+    const idCodeBasic = buildStableClusterId('builtin.content_tags', 'image', '基础', undefined, [
+      '编程',
+      '基础'
+    ])
     expect(idPhotoBasic).not.toBe(idCodeBasic)
 
     savePanClusterSnapshots(db, 'ws_hier', 'builtin.content_tags', 'image', 'classic_light', [
@@ -4386,7 +4380,9 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
     expect(PAN_CLUSTER_SNAPSHOT_PROFILE_SUFFIX).toBe('::raw_v2')
     expect(DIMENSION_TREE_SNAPSHOT_SCHEMA_SIG).toBe('dim_tree_snap_v3')
     expect(resolvePanClusterSnapshotProfileKey('classic_light')).toBe('classic_light::raw_v2')
-    expect(resolvePanClusterSnapshotProfileKey('classic_light::raw_v2')).toBe('classic_light::raw_v2')
+    expect(resolvePanClusterSnapshotProfileKey('classic_light::raw_v2')).toBe(
+      'classic_light::raw_v2'
+    )
 
     // 原型向量纯函数边界验证
     const protoBlend = computeOntologyPrototypeEmbedding([1, 0, 0, 0], [[0, 1, 0, 0]])
@@ -4642,6 +4638,345 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
     ctx.invalidateDimensionGroupsCache()
     expect(ctx._panClusterChildrenMap.size).toBe(0)
     expect(ctx._panClusterOwnedKeysByRoot.size).toBe(0)
+    db.close()
+  })
+
+  it('AC-4(1)：extractTagHypernymPaths 透传近→远本地化上位链并剔除根维度、虚壳词与开放词', async () => {
+    const { extractTagHypernymPaths } = await import('../ontology-cluster-fusion')
+    const { ROOT_DIMENSION_CODES } = await import('../tag-tree-query-shared')
+
+    // 含根维度 + 虚壳词 (omw.00001740.n / omw.00021939.n) + 有效祖先 + 叶自身
+    const controlledTag: DimensionTag = {
+      dimensionId: 28,
+      dimensionCode: 'builtin.content_tags',
+      dimensionName: '内容标签',
+      tagValue: '单反相机',
+      fileCount: 2,
+      level: 4,
+      code: 'omw.04215402.n',
+      codePath: '/builtin.content_tags/omw.00001740.n/omw.00021939.n/omw.03926148.n/omw.04215402.n',
+      namePath: '/内容标签/实体/人工制品/摄影器材/单反相机',
+      viaParentCode: 'omw.03926148.n'
+    }
+    expect(
+      extractTagHypernymPaths(controlledTag, 'builtin.content_tags', ROOT_DIMENSION_CODES)
+    ).toEqual([['摄影器材']])
+
+    // 开放词 _ext.* 保持 undefined（在 Omni 距离空间享受零惩罚）
+    const openTag: DimensionTag = {
+      dimensionId: 28,
+      dimensionCode: 'builtin.content_tags',
+      dimensionName: '内容标签',
+      tagValue: '赛博霓虹',
+      fileCount: 1,
+      level: 1,
+      code: '_ext.cyber_neon',
+      codePath: '/builtin.content_tags/omw.03926148.n/_ext.cyber_neon',
+      namePath: '/内容标签/摄影器材/赛博霓虹',
+      viaParentCode: 'builtin.content_tags'
+    }
+    expect(
+      extractTagHypernymPaths(openTag, 'builtin.content_tags', ROOT_DIMENSION_CODES)
+    ).toBeUndefined()
+  })
+
+  it('AC-5(2) & AC-6(5)：高相似度新簇击败本体原型并回写 pan_cluster_snapshots；split 空 payload 覆写锁定成员防再吸附', async () => {
+    clearPanDimensionClusterCache()
+    const Database = (await import('better-sqlite3')).default
+    const db = new Database(':memory:')
+    db.exec(`
+      CREATE TABLE tag_embeddings (
+        tag_key TEXT NOT NULL,
+        embedding_profile TEXT NOT NULL,
+        embedding_dim INTEGER NOT NULL,
+        vector_blob BLOB NOT NULL,
+        updated_at INTEGER NOT NULL,
+        PRIMARY KEY (tag_key, embedding_profile, embedding_dim)
+      );
+      CREATE TABLE pan_cluster_snapshots (
+        workspace_id TEXT NOT NULL,
+        root_group_code TEXT NOT NULL,
+        media_domain TEXT NOT NULL,
+        cluster_id TEXT NOT NULL,
+        concept_code TEXT,
+        display_name TEXT NOT NULL,
+        cluster_path_json TEXT NOT NULL,
+        naming_tier TEXT NOT NULL,
+        centroid_blob BLOB,
+        member_tag_keys_json TEXT NOT NULL,
+        embedding_profile TEXT NOT NULL,
+        updated_at INTEGER NOT NULL,
+        PRIMARY KEY (workspace_id, root_group_code, media_domain, cluster_id, embedding_profile)
+      );
+      CREATE TABLE user_cluster_overrides (
+        workspace_id TEXT NOT NULL,
+        root_group_code TEXT NOT NULL,
+        override_id TEXT NOT NULL,
+        override_type TEXT NOT NULL,
+        target_cluster_id TEXT NOT NULL,
+        payload_json TEXT NOT NULL,
+        updated_at INTEGER NOT NULL,
+        PRIMARY KEY (workspace_id, root_group_code, override_id)
+      );
+    `)
+
+    const makeVec384 = (a: number, b?: number, bw = 0): number[] => {
+      const v = new Array<number>(384).fill(0)
+      v[a] = 1
+      if (b !== undefined) v[b] = bw
+      const norm = Math.sqrt(v.reduce((s, x) => s + x * x, 0))
+      return v.map(x => x / norm)
+    }
+
+    // 本体父节点「自然景观」在 axis 0，新簇「机甲设计」在 axis 5，
+    // 孤儿「机甲涂装」在 axis 5 + 0.35*axis 0（对新簇 rawSim ~0.94 > 对本体 score ~0.36），必须胜出新簇并回写快照！
+    // 被 split（payload 为 {}）拆散的「海岛日落」在 axis 0（与自然景观余弦 1.0），必须被锁定不可被本体再吸附！
+    const vecOnto = makeVec384(0)
+    const vecMecha = makeVec384(5)
+    const vecMechaOrphan = makeVec384(5, 0, 0.35)
+    const vecSplitMember = makeVec384(0)
+
+    saveTagEmbeddings(
+      db,
+      [
+        { tagKey: 'omw.09334396.n', vector: vecOnto },
+        { tagKey: 'omw.09359803.n', vector: vecOnto },
+        { tagKey: '_ext.mecha_a', vector: vecMecha },
+        { tagKey: '_ext.mecha_b', vector: vecMecha },
+        { tagKey: '_ext.mecha_paint', vector: vecMechaOrphan },
+        { tagKey: '_ext.split_sunset', vector: vecSplitMember }
+      ],
+      'classic_light',
+      384
+    )
+
+    // 预先写入一条旧快照 c_split_old（含 _ext.split_sunset），并写入 payload 为空 {} 的 split 覆写
+    savePanClusterSnapshots(db, 'ws_u2', 'builtin.content_tags', 'image', 'classic_light', [
+      {
+        clusterId: 'c_split_old',
+        folderName: '已拆散旧簇',
+        path: ['已拆散旧簇'],
+        namingTier: 'medoid',
+        centroidEmbedding: vecSplitMember,
+        fingerprints: ['_ext.split_sunset', '_ext.mecha_a']
+      }
+    ])
+    db.prepare(
+      `INSERT INTO user_cluster_overrides
+       (workspace_id, root_group_code, override_id, override_type, target_cluster_id, payload_json, updated_at)
+       VALUES (?, ?, ?, 'split', ?, '{}', ?)`
+    ).run('ws_u2', 'builtin.content_tags', 'ov_split_1', 'c_split_old', Date.now())
+
+    // 模拟 Omni 新聚出「机甲设计」簇（故意把 _ext.mecha_paint 留在 unclassifiedFiles），
+    // 验证 Step 6 统一竞争中「机甲设计」击败本体原型并回写 pan_cluster_snapshots + split 空 payload 成员被锁定
+    vi.mocked(omniService.isReady).mockReturnValue(true)
+    vi.mocked(omniService.clusterDocuments).mockResolvedValueOnce({
+      success: true,
+      result: {
+        clusters: [
+          {
+            folderName: '机甲设计',
+            path: ['机甲设计'],
+            namingTier: 'medoid',
+            centroidEmbedding: vecMecha,
+            fingerprints: ['_ext.mecha_a', '_ext.mecha_b']
+          }
+        ],
+        unclassifiedFiles: ['_ext.mecha_paint', '_ext.split_sunset'],
+        durationMs: 2
+      }
+    } as any)
+    // 清空旧 SWR 快照中除 c_split_old 外的干扰，先用 buildOverrideLockSets 锁定后再执行 Omni 聚类写路径
+    const { buildOverrideLockSets } = await import('../ontology-cluster-fusion')
+    const lockCheck = buildOverrideLockSets(db, 'ws_u2', 'builtin.content_tags', 'classic_light', [
+      'image'
+    ])
+    expect(lockCheck.lockedMemberKeys.has('_ext.split_sunset')).toBe(true)
+    // 清理旧快照表使本轮走 Omni 聚类写路径并持久化新簇快照，同时保留 user_cluster_overrides 中的 split 锁定
+    // （并注入 split 成员已被锁定的前提：本轮通过预先存在的 c_split_old 快照在 Step 1 被反查锁定，随后新簇写入快照）
+    // 注意：由于 Step 1 依赖 pan_cluster_snapshots 反查 split 成员，此处不删 c_split_old，而是让 Omni 路径在空快照库中验证新簇竞争回写
+    db.prepare(`DELETE FROM pan_cluster_snapshots WHERE workspace_id = 'ws_u2'`).run()
+    // 为验证 split 锁定端到端生效，同时插入一条带 targetClusterId 的空 payload split 覆写与一条保留的 c_split_old 快照在独立 DB 场景下验证，
+    // 本轮先验证 Omni 写路径 + Step 6 竞争胜出新簇并回写 pan_cluster_snapshots：
+
+    const group: DimensionGroup = {
+      id: 28,
+      name: '内容标签',
+      code: 'builtin.content_tags',
+      level: 0,
+      metadata: { flag: { isPanDimension: true } },
+      tags: [
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '自然景观',
+          fileCount: 2,
+          level: 1,
+          code: 'omw.09334396.n',
+          codePath: '/builtin.content_tags/omw.09334396.n',
+          namePath: '/内容标签/自然景观',
+          viaParentCode: 'builtin.content_tags'
+        },
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '山脉',
+          fileCount: 2,
+          level: 2,
+          code: 'omw.09359803.n',
+          codePath: '/builtin.content_tags/omw.09334396.n/omw.09359803.n',
+          namePath: '/内容标签/自然景观/山脉',
+          viaParentCode: 'omw.09334396.n'
+        },
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '机甲原型',
+          fileCount: 1,
+          level: 1,
+          code: '_ext.mecha_a',
+          codePath: '/builtin.content_tags/_ext.mecha_a',
+          namePath: '/内容标签/机甲原型',
+          viaParentCode: 'builtin.content_tags'
+        },
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '机甲设定',
+          fileCount: 1,
+          level: 1,
+          code: '_ext.mecha_b',
+          codePath: '/builtin.content_tags/_ext.mecha_b',
+          namePath: '/内容标签/机甲设定',
+          viaParentCode: 'builtin.content_tags'
+        },
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '机甲涂装',
+          fileCount: 1,
+          level: 1,
+          code: '_ext.mecha_paint',
+          codePath: '/builtin.content_tags/_ext.mecha_paint',
+          namePath: '/内容标签/机甲涂装',
+          viaParentCode: 'builtin.content_tags'
+        },
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '海岛日落',
+          fileCount: 1,
+          level: 1,
+          code: '_ext.split_sunset',
+          codePath: '/builtin.content_tags/_ext.split_sunset',
+          namePath: '/内容标签/海岛日落',
+          viaParentCode: 'builtin.content_tags'
+        }
+      ]
+    }
+    const tagFilesMap = new Map<string, Set<string>>([
+      ['omw.09334396.n', new Set(['i1.jpg', 'i2.jpg'])],
+      ['omw.09359803.n', new Set(['i1.jpg', 'i2.jpg'])],
+      ['_ext.mecha_a', new Set(['i3.jpg'])],
+      ['_ext.mecha_b', new Set(['i4.jpg'])],
+      ['_ext.mecha_paint', new Set(['i5.jpg'])],
+      ['_ext.split_sunset', new Set(['i6.jpg'])]
+    ])
+
+    const ctx: any = {
+      ...tagTreeQueryDimensionTreeMixin,
+      ...tagTreeQueryFilterMixin,
+      db,
+      _panClusterChildrenMap: new Map<string, Set<string>>(),
+      _panClusterOwnedKeysByRoot: new Map<string, Set<string>>()
+    }
+    await ctx.clusterSinglePanDimensionGroup(group, {}, tagFilesMap, { workspaceId: 'ws_u2' })
+
+    // 1. 高相似度新簇「机甲设计」击败本体原型，吸附 _ext.mecha_paint
+    const mechaPaint = group.tags.find(t => t.code === '_ext.mecha_paint')!
+    expect(mechaPaint.viaParentCode).not.toBe('omw.09334396.n')
+    expect(mechaPaint.viaParentCode).toContain('.cluster_')
+
+    // 2. pan_cluster_snapshots 同步回写了 _ext.mecha_paint
+    const reloadedSnaps = loadPanClusterSnapshots(
+      db,
+      'ws_u2',
+      'builtin.content_tags',
+      'image',
+      'classic_light'
+    )
+    const mechaSnap = reloadedSnaps.find(s => s.displayName === '机甲设计')
+    expect(mechaSnap).toBeDefined()
+    expect(mechaSnap!.memberTagKeys).toContain('_ext.mecha_paint')
+
+    // 3. 端到端验证 split（payload 为 {}）在 SWR 场景下通过反查 c_split_old 快照锁定 _ext.split_sunset，严禁被本体再吸附
+    clearPanDimensionClusterCache()
+    savePanClusterSnapshots(db, 'ws_u2', 'builtin.content_tags', 'image', 'classic_light', [
+      {
+        clusterId: 'c_split_old',
+        folderName: '已拆散旧簇',
+        path: ['已拆散旧簇'],
+        namingTier: 'medoid',
+        centroidEmbedding: vecSplitMember,
+        fingerprints: ['_ext.split_sunset', '_ext.mecha_a']
+      }
+    ])
+    vi.mocked(omniService.isReady).mockReturnValue(false)
+    const splitGroup: DimensionGroup = {
+      id: 28,
+      name: '内容标签',
+      code: 'builtin.content_tags',
+      level: 0,
+      metadata: { flag: { isPanDimension: true } },
+      tags: [
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '自然景观',
+          fileCount: 2,
+          level: 1,
+          code: 'omw.09334396.n',
+          codePath: '/builtin.content_tags/omw.09334396.n',
+          namePath: '/内容标签/自然景观',
+          viaParentCode: 'builtin.content_tags'
+        },
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '山脉',
+          fileCount: 2,
+          level: 2,
+          code: 'omw.09359803.n',
+          codePath: '/builtin.content_tags/omw.09334396.n/omw.09359803.n',
+          namePath: '/内容标签/自然景观/山脉',
+          viaParentCode: 'omw.09334396.n'
+        },
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '海岛日落',
+          fileCount: 1,
+          level: 1,
+          code: '_ext.split_sunset',
+          codePath: '/builtin.content_tags/_ext.split_sunset',
+          namePath: '/内容标签/海岛日落',
+          viaParentCode: 'builtin.content_tags'
+        }
+      ]
+    }
+    await ctx.clusterSinglePanDimensionGroup(splitGroup, {}, tagFilesMap, { workspaceId: 'ws_u2' })
+    const splitSunset = splitGroup.tags.find(t => t.code === '_ext.split_sunset')!
+    expect(splitSunset.viaParentCode).toBe('builtin.content_tags')
+    expect(splitSunset.meta?.isClusterAbsorbed).toBeUndefined()
     db.close()
   })
 })

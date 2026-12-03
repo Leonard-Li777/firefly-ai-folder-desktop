@@ -2863,6 +2863,16 @@ describe('PRD-0058 / Branch Dimension Node Isolation & Count SSOT - 跨分支同
     expect(liftedSunset!.hostScopeCode).toBeUndefined()
     expect(liftedSunset!.codePaths).toContain('/builtin.content_tags/_ext.sunset_glow')
 
+    // 同步验证 aggregateLiftedTags 在 hasPathIndex=true 且吸附项未命中 pathCountMap 时保留真实 fileCount 不被清零
+    const partialPathCountMap: Record<string, number> = {
+      '/builtin.content_tags/omw.09334396.n': 4,
+      '/builtin.content_tags/omw.09334396.n/omw.09359803.n': 2
+    }
+    const tree2Partial = buildDimensionTree([group], null, null, 0, 2, partialPathCountMap, true)
+    const liftedSunsetPartial = tree2Partial[0].tags.find(t => t.code === '_ext.sunset_glow')
+    expect(liftedSunsetPartial).toBeDefined()
+    expect(liftedSunsetPartial!.fileCount).toBe(2)
+
     // 8 -> 2 -> 8 跨刻度往返自愈
     const keyAt8 = makeTagKey(
       28,

@@ -147,6 +147,15 @@ export function buildTagParentIndex(tags: DimensionTag[], group?: DimensionGroup
  * 按对象身份防环遍历多父 DAG，保留同 Code/同名的全部分支实例，
  * 合并去重延后至提升聚合阶段完成，确保跨分支物化路径集合 codePaths 零丢失
  */
+/** 判定标签是否属于聚类虚拟容器或经向量原型吸附的成员节点（统一免除前缀/宿主/查空清零拦截） */
+function isClusterOrAbsorbedTag(tag: DimensionTag): boolean {
+  return Boolean(
+    tag.meta?.isClusterAbsorbed === true ||
+    tag.meta?.isClusterNode === true ||
+    tag.code?.includes('.cluster_')
+  )
+}
+
 export function collectDescendantTags(
   startTag: DimensionTag,
   index: TagParentIndex
@@ -171,11 +180,7 @@ export function collectDescendantTags(
         // 严禁将兄弟容器（如影视）下的子标签实例收集到当前容器（如图片）下。
         // 例外（Slice 3）：通过本体原型吸附或同名簇归并挂载至真实本体父节点下的成员/L2 聚类子树，
         // 其物理 codePath 仍保留在原始位置，必须豁免前缀拦截以确保 maxScaleDepth <= 2 溶解无损。
-        const isAbsorbedOrClusterChild = Boolean(
-          child.meta?.isClusterAbsorbed === true ||
-          child.meta?.isClusterNode === true ||
-          child.code?.includes('.cluster_')
-        )
+        const isAbsorbedOrClusterChild = isClusterOrAbsorbedTag(child)
         if (!isAbsorbedOrClusterChild && containerPrefixes.length > 0 && child.codePath) {
           const belongsToContainer = containerPrefixes.some(
             prefix => child.codePath === prefix || child.codePath!.startsWith(prefix + '/')
@@ -257,6 +262,7 @@ export function aggregateLiftedTags(
       (d.tagValue ? liftedByName.get(d.tagValue) : undefined)
     const realCodePaths = extractRealNonClusterCodePaths(d)
     if (!existing) {
+      const isAbsorbedItem = isClusterOrAbsorbedTag(d)
       let initCount = d.fileCount
       if (d.codePath && pathCountMap) {
         if (pathCountMap[d.codePath] !== undefined) {
@@ -266,16 +272,11 @@ export function aggregateLiftedTags(
           realCodePaths.some(p => pathCountMap[p] !== undefined)
         ) {
           initCount = realCodePaths.reduce((sum, p) => sum + (pathCountMap[p] ?? 0), 0)
-        } else if (hasPathIndex) {
+        } else if (!isAbsorbedItem && hasPathIndex) {
           initCount = 0
         }
       }
 
-      const isAbsorbedItem = Boolean(
-        d.meta?.isClusterAbsorbed === true ||
-        d.meta?.isClusterNode === true ||
-        d.code?.includes('.cluster_')
-      )
       const merged: DimensionTag = {
         ...d,
         viaParentCode: containerTag.code || containerTag.tagValue,
@@ -559,11 +560,7 @@ export function nestGroupTags(
 
     for (const childTag of directChildren) {
       const tagCodeSeg = childTag.code || childTag.tagValue
-      const isAbsorbedOrClusterChild = Boolean(
-        childTag.meta?.isClusterAbsorbed === true ||
-        childTag.meta?.isClusterNode === true ||
-        childTag.code?.includes('.cluster_')
-      )
+      const isAbsorbedOrClusterChild = isClusterOrAbsorbedTag(childTag)
       // 路径合法性与分支继承 (PRD-0058 / ISS-08)：
       // 1. 若 childTag.codePath 已经合法地处于 parentCodePath 前缀下（可能因本体中间跳级或路径压缩含有更多段），
       //    必须优先保留其权威路径，防止自拼路径丢失中间段而在 pathCountMap 中查空断流；
@@ -892,18 +889,14 @@ export function buildDimensionTree(
                   t.codePath ||
                   (t.code ? normalizeCodePath(`/${resolveDimensionCode(group)}/${t.code}`) : '')
                 let rootFileCount = t.fileCount
-                if (rootPath && pathCountMap) {
+                const isClusterTag = isClusterOrAbsorbedTag(t)
+                if (!isClusterTag && rootPath && pathCountMap) {
                   if (pathCountMap[rootPath] !== undefined) {
                     rootFileCount = pathCountMap[rootPath]
                   } else if (hasPathIndex) {
                     rootFileCount = 0
                   }
                 }
-                const isClusterTag = Boolean(
-                  t.meta?.isClusterNode === true ||
-                  t.meta?.isClusterAbsorbed === true ||
-                  t.code?.includes('.cluster_')
-                )
                 return {
                   ...t,
                   codePath: rootPath || t.codePath,
