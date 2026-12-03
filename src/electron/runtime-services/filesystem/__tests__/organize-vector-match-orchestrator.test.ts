@@ -1,3 +1,4 @@
+import '@test/mocks/electron-mock'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import Database from 'better-sqlite3'
 import {
