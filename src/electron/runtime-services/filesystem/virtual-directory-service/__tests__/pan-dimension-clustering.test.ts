@@ -38,6 +38,7 @@ const contentCode = concept('内容标签')
 vi.mock('../../../system/omni-service', () => ({
   omniService: {
     clusterDocuments: vi.fn(),
+    batchEmbedText: vi.fn(),
     isReady: vi.fn(() => true)
   }
 }))
@@ -3214,7 +3215,12 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
         byCode: new Map([
           [
             'builtin.content_tags',
-            { id: 28, code: 'builtin.content_tags', name: '内容标签', flag: { isPanDimension: true } }
+            {
+              id: 28,
+              code: 'builtin.content_tags',
+              name: '内容标签',
+              flag: { isPanDimension: true }
+            }
           ]
         ]),
         byId: new Map(),
@@ -3464,7 +3470,9 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
     expect(ontologyNode?.meta?.namingTier).toBe('ontology')
     expect(ontologyNode?.meta?.isMedoidFallback).toBeUndefined()
 
-    const medoidNode = group.tags.find(t => t.meta?.isClusterNode && t.meta?.namingTier === 'medoid')
+    const medoidNode = group.tags.find(
+      t => t.meta?.isClusterNode && t.meta?.namingTier === 'medoid'
+    )
     expect(medoidNode?.meta?.isMedoidFallback).toBe(true)
   })
 
@@ -3825,9 +3833,159 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
     db.close()
   })
 
+  it('gemma_unified 档位下 batchEmbedText 必须透传 profile/dim 且按 .vectors 回写 tag_embeddings', async () => {
+    clearPanDimensionClusterCache()
+    const { ConfigOrchestrator } = await import('../../../../config/config-orchestrator')
+    const { decodeFloat32Blob } = await import('../pan-cluster-persistence')
+    const db = new Database(':memory:')
+    db.exec(`
+      CREATE TABLE tag_embeddings (
+        tag_key TEXT NOT NULL,
+        embedding_profile TEXT NOT NULL,
+        embedding_dim INTEGER NOT NULL,
+        vector_blob BLOB NOT NULL,
+        updated_at INTEGER NOT NULL,
+        PRIMARY KEY (tag_key, embedding_profile, embedding_dim)
+      );
+      CREATE TABLE pan_cluster_snapshots (
+        workspace_id TEXT NOT NULL,
+        root_group_code TEXT NOT NULL,
+        media_domain TEXT NOT NULL,
+        cluster_id TEXT NOT NULL,
+        concept_code TEXT,
+        display_name TEXT NOT NULL,
+        naming_tier TEXT NOT NULL,
+        centroid_blob BLOB,
+        member_tag_keys_json TEXT NOT NULL,
+        embedding_profile TEXT NOT NULL,
+        updated_at INTEGER NOT NULL,
+        PRIMARY KEY (workspace_id, root_group_code, media_domain, cluster_id)
+      );
+      CREATE TABLE user_cluster_overrides (
+        workspace_id TEXT NOT NULL,
+        root_group_code TEXT NOT NULL,
+        override_id TEXT NOT NULL,
+        override_type TEXT NOT NULL CHECK (override_type IN ('rename', 'pin', 'split', 'move_member')),
+        target_cluster_id TEXT NOT NULL,
+        payload_json TEXT NOT NULL,
+        updated_at INTEGER NOT NULL,
+        PRIMARY KEY (workspace_id, root_group_code, override_id)
+      );
+    `)
+
+    const configSpy = vi.spyOn(ConfigOrchestrator, 'getInstance').mockReturnValue({
+      getValue: (key: string) => {
+        if (key === 'AI_EMBEDDING_PROFILE') return 'gemma_unified'
+        if (key === 'EMBEDDING_MRL_DIMENSION') return 512
+        return undefined
+      },
+      getEmbeddingDim: () => 512
+    } as any)
+
+    try {
+      const vec512A = Array.from({ length: 512 }, (_, i) => (i === 0 ? 1 : 0))
+      const vec512B = Array.from({ length: 512 }, (_, i) => (i === 1 ? 1 : 0))
+      vi.mocked(omniService.isReady).mockReturnValue(true)
+      vi.mocked(omniService.batchEmbedText).mockResolvedValueOnce({
+        vectors: [vec512A, vec512B],
+        count: 2,
+        dim: 512,
+        profile: 'gemma_unified',
+        durationMs: 4
+      } as any)
+      vi.mocked(omniService.clusterDocuments).mockResolvedValueOnce({
+        success: true,
+        result: {
+          clusters: [
+            {
+              fingerprints: ['tag_gemma_1', 'tag_gemma_2'],
+              folderName: '城市风光',
+              path: ['城市风光'],
+              namingTier: 'consensus',
+              centroidEmbedding: vec512A
+            }
+          ],
+          unclassifiedFiles: [],
+          durationMs: 2
+        }
+      } as any)
+
+      const ctx: any = {
+        db,
+        _omniChildrenMap: new Map(),
+        _panClusterChildrenMap: new Map(),
+        ...tagTreeQueryDimensionTreeMixin
+      }
+
+      const group: DimensionGroup = {
+        id: 28,
+        name: '内容标签',
+        code: 'builtin.content_tags',
+        level: 0,
+        tags: [
+          {
+            dimensionId: 28,
+            dimensionCode: 'builtin.content_tags',
+            dimensionName: '内容标签',
+            tagValue: '城市夜景',
+            fileCount: 3,
+            level: 1,
+            code: 'tag_gemma_1',
+            viaParentCode: 'builtin.content_tags'
+          },
+          {
+            dimensionId: 28,
+            dimensionCode: 'builtin.content_tags',
+            dimensionName: '内容标签',
+            tagValue: '霓虹街景',
+            fileCount: 2,
+            level: 1,
+            code: 'tag_gemma_2',
+            viaParentCode: 'builtin.content_tags'
+          }
+        ]
+      }
+
+      await ctx.clusterPanDimensionTags([group], {}, undefined, { workspaceId: 108 })
+
+      expect(omniService.batchEmbedText).toHaveBeenCalledTimes(1)
+      expect(omniService.batchEmbedText).toHaveBeenCalledWith(
+        ['城市夜景', '霓虹街景'],
+        expect.objectContaining({
+          profile: 'gemma_unified',
+          dim: 512,
+          timeoutMs: expect.any(Number)
+        })
+      )
+
+      const clusterCallArgs = vi.mocked(omniService.clusterDocuments).mock.calls[0]
+      expect(clusterCallArgs?.[0]).toMatchObject({
+        embeddingProfile: 'gemma_unified',
+        embeddingDim: 512
+      })
+      expect(clusterCallArgs?.[0]?.documents).toHaveLength(2)
+      expect(clusterCallArgs?.[0]?.documents?.[0]?.embedding).toHaveLength(512)
+      expect(clusterCallArgs?.[0]?.documents?.[1]?.embedding).toHaveLength(512)
+
+      const rows = db
+        .prepare(
+          `SELECT tag_key, vector_blob FROM tag_embeddings
+           WHERE embedding_profile = ? AND embedding_dim = ?
+           ORDER BY tag_key ASC`
+        )
+        .all('gemma_unified', 512) as Array<{ tag_key: string; vector_blob: Buffer }>
+      expect(rows).toHaveLength(2)
+      expect(rows.map(r => r.tag_key)).toEqual(['tag_gemma_1', 'tag_gemma_2'])
+      expect(decodeFloat32Blob(rows[0].vector_blob)).toHaveLength(512)
+      expect(decodeFloat32Blob(rows[1].vector_blob)).toHaveLength(512)
+    } finally {
+      configSpy.mockRestore()
+      db.close()
+    }
+  })
+
   it('AC-2：多级 .cluster_ 嵌套装配、同域共享 L1 去重计数、跨媒体域隔离、pathCountMap 与持久化 path 往返保真', async () => {
     clearPanDimensionClusterCache()
-    const Database = (await import('better-sqlite3')).default
     const db = new Database(':memory:')
     db.exec(`
       CREATE TABLE pan_cluster_snapshots (
@@ -4044,7 +4202,6 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
         }
       ]
     }
-    // 图像域共享文件 f_shared：跨摄影器材与后期修图去重后应为 3 份唯一文件
     const tagFilesMap = new Map<string, Set<string>>([
       ['_ext.cam', new Set(['f_shared', 'f_img1'])],
       ['_ext.lens', new Set(['f_shared'])],
@@ -4060,13 +4217,13 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
     const l1Groups = group.tags.filter(
       t => t.meta?.isClusterNode === true && t.meta?.clusterRole === 'group'
     )
-    expect(l1Groups.length).toBe(2) // image 域与 video 域严格隔离
+    expect(l1Groups.length).toBe(2)
     const imgL1 = l1Groups.find(t => t.meta?.mediaDomain === 'image')!
     const vidL1 = l1Groups.find(t => t.meta?.mediaDomain === 'video')!
     expect(imgL1.level).toBe(1)
-    expect(imgL1.fileCount).toBe(3) // f_shared + f_img1 + f_img2 去重
-    expect(imgL1.codePaths).toBeUndefined() // 含无 codePath 成员 _ext.lr，严禁写入残缺 codePaths
-    expect(vidL1.tagValue).not.toBe(imgL1.tagValue) // 跨媒体域同名后缀消歧
+    expect(imgL1.fileCount).toBe(3)
+    expect(imgL1.codePaths).toBeUndefined()
+    expect(vidL1.tagValue).not.toBe(imgL1.tagValue)
     expect(pathCountMap[imgL1.codePath!]).toBe(3)
 
     const imgL2s = group.tags.filter(
@@ -4078,7 +4235,6 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
       expect(pathCountMap[l2.codePath!]).toBe(l2.fileCount)
     }
 
-    // 验证 _panClusterChildrenMap 写入 L1 -> L2 -> leaf 两级邻接边
     const panMap: Map<string, Set<string>> = (context as any)._panClusterChildrenMap
     expect(panMap.get(imgL1.code!)?.has(imgL2s[0].code!)).toBe(true)
     expect(panMap.get(imgL1.code!)?.has(imgL2s[1].code!)).toBe(true)
@@ -4090,7 +4246,7 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
     expect(allLeafChildren.has('_ext.lr')).toBe(true)
   })
 
-  it('AC-3：单传 OMW 孤儿放行入聚类保留原始 codePaths，新增同父兄弟后恢复本体层级且旧簇退化触发重聚', async () => {
+  it('AC-3：单传 OMW 孤儿放行入聚类保留原始 codePaths，新增同父兄弟后恢复本体层级且旧簇退化触发重聚与缺列降级告警', async () => {
     clearPanDimensionClusterCache()
     vi.mocked(omniService.isReady).mockReturnValue(true)
     vi.mocked(omniService.clusterDocuments).mockResolvedValue({
@@ -4108,7 +4264,6 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
       }
     } as any)
 
-    // 1. 3 段 codePath 且中间祖先 omw.missing_parent 不在组内 -> 放行入聚类并保留原始 codePaths
     const group1: DimensionGroup = {
       id: 28,
       name: '内容标签',
@@ -4146,8 +4301,6 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
       '/builtin.content_tags/omw.missing_parent/omw.single_orphan'
     )
 
-    // 2. 当旧快照簇中 omw.single_orphan 因新增同父兄弟恢复本体层级退出 activeTagKeys 后，
-    //    剩余单成员 _ext.tent 必须退回平铺并计入 unmatchedNewKeys 触发重聚
     const absorbAfterRecovery = tryIncrementalCentroidAbsorb(
       [
         {
@@ -4189,14 +4342,21 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
         PRIMARY KEY (workspace_id, root_group_code, media_domain, cluster_id)
       );
     `)
-    savePanClusterSnapshots(legacyDb, 'ws_legacy', 'builtin.content_tags', 'general', 'classic_light', [
-      {
-        folderName: '旧单层簇',
-        path: ['旧父级', '旧单层簇'],
-        namingTier: 'consensus',
-        fingerprints: ['_ext.a', '_ext.b']
-      }
-    ])
+    savePanClusterSnapshots(
+      legacyDb,
+      'ws_legacy',
+      'builtin.content_tags',
+      'general',
+      'classic_light',
+      [
+        {
+          folderName: '旧单层簇',
+          path: ['旧父级', '旧单层簇'],
+          namingTier: 'consensus',
+          fingerprints: ['_ext.a', '_ext.b']
+        }
+      ]
+    )
     const legacyLoaded = loadPanClusterSnapshots(
       legacyDb,
       'ws_legacy',

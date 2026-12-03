@@ -33,6 +33,7 @@ import {
   type TagProvenanceGroup
 } from '@firefly/shared'
 import {
+  ensureDimensionTreeSnapshotTable,
   findTagCodeTwoStage,
   getDatabaseConfig,
   migrations,
@@ -414,6 +415,15 @@ export class DatabaseInitMixin extends DatabaseMigrationMixin {
         UPDATE files SET language = 'ja-JP' WHERE language IN ('ja', 'ja_JP', 'ja-jp');
         UPDATE files SET language = 'ko-KR' WHERE language IN ('ko', 'ko_KR', 'ko-kr');
       `)
+
+      // 开发/既有 version=1 本地库若早于 dimension_tree_snapshots 建表前生成，
+      // 通过单一事实源 GENESIS_DIMENSION_TREE_SNAPSHOT_DDL 原位幂等补建（不新增 ALTER TABLE 迁移）
+      if (ensureDimensionTreeSnapshotTable(this._db)) {
+        logger.info(
+          LogCategory.DATABASE_SERVICE,
+          '检测到既有库缺失 dimension_tree_snapshots，已按创世 DDL 自愈补建'
+        )
+      }
     } catch (error) {
       logger.warn(LogCategory.DATABASE_SERVICE, '确保兼容表结构自愈失败:', error)
     }

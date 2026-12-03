@@ -129,7 +129,7 @@ export const useAnalyzedDirectoryState = (
   const [machineId, setMachineId] = useState('')
 
   const prevWorkspacePathRef = useRef<string | undefined>(undefined)
-  const lastLoadedMountKeyRef = useRef<string | null>(null)
+  const prevRoutePathRef = useRef<string | undefined>(currentPath)
   const lastResponseScopeKeyRef = useRef<string | null>(null)
   const lastTreeRevRef = useRef<number>(0)
   const lastSourceQualityRef = useRef<'omni_full' | 'sqlite_fallback' | undefined>(undefined)
@@ -233,10 +233,14 @@ export const useAnalyzedDirectoryState = (
 
   // Reload data when workspace directory or language changes
   useEffect(() => {
+    // 切换工作区或语言时立即重置补丁竞态守卫 Ref，严防旧工作区在途 Stage 2 补丁污染新视图
+    lastResponseScopeKeyRef.current = null
+    lastTreeRevRef.current = 0
+    lastSourceQualityRef.current = undefined
+    lastIsRevalidatingRef.current = false
+
     if (currentWorkspaceDirectory) {
       const currentLang = config.language || 'zh-CN'
-      const mountKey = `${currentWorkspaceDirectory.path}::${currentLang}`
-      lastLoadedMountKeyRef.current = mountKey
       const cached = getCachedDimensionTreeSnapshot(currentWorkspaceDirectory.path, currentLang)
       if (cached && cached.dimensionGroups.length > 0) {
         // SWR：命中本地快照先秒开展示，后台静默校验是否有更新
@@ -258,7 +262,6 @@ export const useAnalyzedDirectoryState = (
         loadFilteredFiles()
       }
     } else {
-      lastLoadedMountKeyRef.current = null
       setDimensionGroups([])
       setAnalyzedFilesCount(0)
       setFilteredFiles([])
@@ -285,6 +288,10 @@ export const useAnalyzedDirectoryState = (
   useEffect(() => {
     const handleWorkspaceReset = () => {
       logger.info(LogCategory.RENDERER, '收到工作目录重置事件，清空状态并重新加载...')
+      lastResponseScopeKeyRef.current = null
+      lastTreeRevRef.current = 0
+      lastSourceQualityRef.current = undefined
+      lastIsRevalidatingRef.current = false
       clearSelectedTags()
       invalidateDimensionTreeCache(currentWorkspaceDirectory?.path)
       setDimensionGroups([])
@@ -314,15 +321,15 @@ export const useAnalyzedDirectoryState = (
     }
   }, [currentWorkspaceDirectory])
 
-  // 监听路由切换到已分析页面时自动刷新维度数据与文件列表（合并挂载期双触发：刚由上个 effect 加载的同一工作区+语言不重复触发）
+  // 监听路由从其他页面切回已分析页面时自动刷新（仅在路由真正发生切入跃迁时触发，彻底消除首次挂载与页内切换工作区的双发）
   useEffect(() => {
-    if (currentPath === '/analyzed-directory' && currentWorkspaceDirectory) {
-      const currentLang = config.language || 'zh-CN'
-      const mountKey = `${currentWorkspaceDirectory.path}::${currentLang}`
-      if (lastLoadedMountKeyRef.current === mountKey && isFirstLoadRef.current) {
-        isFirstLoadRef.current = false
-        return
-      }
+    const prevRoute = prevRoutePathRef.current
+    prevRoutePathRef.current = currentPath
+    if (
+      currentPath === '/analyzed-directory' &&
+      prevRoute !== '/analyzed-directory' &&
+      currentWorkspaceDirectory
+    ) {
       const hasTree = useAnalyzedDirectoryStore.getState().dimensionGroups.length > 0
       void loadDimensionGroups({ background: hasTree })
       loadFilteredFiles()
@@ -333,8 +340,8 @@ export const useAnalyzedDirectoryState = (
   useEffect(() => {
     const unsubscribe = window.electronAPI?.analyzedDirectory?.onDimensionGroupsPatched?.(patch => {
       if (!patch || !patch.scopeKey) return
-      // 严格竞态守卫：仅接受与当前最新响应 scopeKey 一致且 treeRev 不倒退的补丁
-      if (lastResponseScopeKeyRef.current && patch.scopeKey !== lastResponseScopeKeyRef.current) {
+      // 严格竞态守卫：未收到当前工作区权威 scopeKey 前（null）或 scopeKey 不匹配一律丢弃
+      if (!lastResponseScopeKeyRef.current || patch.scopeKey !== lastResponseScopeKeyRef.current) {
         return
       }
       if (patch.treeRev < lastTreeRevRef.current) {
@@ -557,8 +564,8 @@ export const useAnalyzedDirectoryState = (
 
       // 若响应已随快照/主路径携带同源 analyzedFilesCount，直接消费（0 额外 IPC 拖尾）；否则兼容回退单查
       let count: number
-      if (typeof (response as any).analyzedFilesCount === 'number') {
-        count = (response as any).analyzedFilesCount
+      if (typeof response.analyzedFilesCount === 'number') {
+        count = response.analyzedFilesCount
       } else {
         const startCount = performance.now()
         count = await window.electronAPI!.analyzedDirectory.getAnalyzedFilesCount(
@@ -568,14 +575,14 @@ export const useAnalyzedDirectoryState = (
         if (seq !== dimensionLoadSeqRef.current) return
       }
 
-      if ((response as any).scopeKey) {
-        lastResponseScopeKeyRef.current = (response as any).scopeKey
+      if (response.scopeKey) {
+        lastResponseScopeKeyRef.current = response.scopeKey
       }
-      if (typeof (response as any).treeRev === 'number') {
-        lastTreeRevRef.current = (response as any).treeRev
+      if (typeof response.treeRev === 'number') {
+        lastTreeRevRef.current = response.treeRev
       }
-      lastSourceQualityRef.current = (response as any).sourceQuality
-      lastIsRevalidatingRef.current = Boolean((response as any).isRevalidating)
+      lastSourceQualityRef.current = response.sourceQuality
+      lastIsRevalidatingRef.current = Boolean(response.isRevalidating)
 
       const groups = response.groups
       if (response.performance) {
