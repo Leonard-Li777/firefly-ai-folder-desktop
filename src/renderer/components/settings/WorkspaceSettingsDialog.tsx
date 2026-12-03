@@ -188,7 +188,11 @@ export const WorkspaceSettingsDialog: React.FC = () => {
     [targetWorkspaceTab]
   )
   const effectiveWorkspaceId =
-    manualWorkspaceId ?? targetWorkspaceId ?? currentWorkspace?.id ?? workspaceDirectories[0]?.id ?? null
+    manualWorkspaceId ??
+    targetWorkspaceId ??
+    currentWorkspace?.id ??
+    workspaceDirectories[0]?.id ??
+    null
   const activeTab: WorkspaceTabId = manualTab ?? routeState.tab
   const auditFilterMode: AuditFilterMode = manualAuditFilterMode ?? routeState.auditFilterMode
   const isManualWizardMode = manualWizardMode ?? false
@@ -681,85 +685,87 @@ export const WorkspaceSettingsDialog: React.FC = () => {
                   hardwareInfo={hardwareInfo}
                   onSkip={handleSkipWizard}
                   onFinish={async (mode, readyConfig) => {
-                  const prevWorkflowId =
-                    parsedConfig.status === 'ready' ? (parsedConfig.workflowId ?? null) : null
-                  const prevOverrides =
-                    parsedConfig.status === 'ready' && parsedConfig.overrides
-                      ? { ...parsedConfig.overrides }
-                      : undefined
-                  const rawPrevPluginOverrides =
-                    parsedConfig.status === 'ready'
-                      ? (parsedConfig as unknown as { pluginOverrides?: Record<string, boolean> })
-                          .pluginOverrides
-                      : undefined
-                  const prevPluginOverrides =
-                    rawPrevPluginOverrides && Object.keys(rawPrevPluginOverrides).length > 0
-                      ? { ...rawPrevPluginOverrides }
-                      : undefined
-                  const nextWorkflowId =
-                    readyConfig?.status === 'ready' ? (readyConfig.workflowId ?? null) : null
-                  const targetWorkspaceId = activeWorkspace.id
+                    const prevWorkflowId =
+                      parsedConfig.status === 'ready' ? (parsedConfig.workflowId ?? null) : null
+                    const prevOverrides =
+                      parsedConfig.status === 'ready' && parsedConfig.overrides
+                        ? { ...parsedConfig.overrides }
+                        : undefined
+                    const rawPrevPluginOverrides =
+                      parsedConfig.status === 'ready'
+                        ? (parsedConfig as unknown as { pluginOverrides?: Record<string, boolean> })
+                            .pluginOverrides
+                        : undefined
+                    const prevPluginOverrides =
+                      rawPrevPluginOverrides && Object.keys(rawPrevPluginOverrides).length > 0
+                        ? { ...rawPrevPluginOverrides }
+                        : undefined
+                    const nextWorkflowId =
+                      readyConfig?.status === 'ready' ? (readyConfig.workflowId ?? null) : null
+                    const targetWorkspaceId = activeWorkspace.id
 
-                  await refreshWorkspaceData()
-                  void refreshRuntime()
+                    await refreshWorkspaceData()
+                    void refreshRuntime()
 
-                  if (targetWorkspaceId != null && prevWorkflowId !== nextWorkflowId) {
-                    useLayoutSwitcherStore.getState().clearUserLayout(targetWorkspaceId)
-                  }
+                    if (targetWorkspaceId != null && prevWorkflowId !== nextWorkflowId) {
+                      useLayoutSwitcherStore.getState().clearUserLayout(targetWorkspaceId)
+                    }
 
-                  // 切换工作流时提供非阻断 [撤销] Toast，允许一键还原原工作流、参数覆盖与插件覆盖
-                  if (
-                    targetWorkspaceId != null &&
-                    prevWorkflowId !== nextWorkflowId &&
-                    (prevWorkflowId !== null ||
-                      (prevOverrides && Object.keys(prevOverrides).length > 0) ||
-                      Boolean(prevPluginOverrides))
-                  ) {
-                    useToastStore.getState().addToast({
-                      type: 'info',
-                      message: t('已切换工作流配置，原有自定义参数已重置'),
-                      duration: 8000,
-                      action: {
-                        label: t('撤销'),
-                        onClick: () => {
-                          void submitWorkspacePolicyMutation(targetWorkspaceId, {
-                            workflowId: prevWorkflowId,
-                            ...(prevOverrides && Object.keys(prevOverrides).length > 0
-                              ? { overridePatch: prevOverrides }
-                              : {}),
-                            ...(prevPluginOverrides
-                              ? { pluginOverridePatch: prevPluginOverrides }
-                              : {})
-                          })
-                            .then(res => {
-                              if (res.success) {
-                                useLayoutSwitcherStore.getState().clearUserLayout(targetWorkspaceId)
-                                toast.success(t('已恢复切换前的工作流与参数配置'))
-                                void refreshWorkspaceData()
-                                void refreshRuntime()
-                              } else {
-                                toast.error(getMutationErrorText(res, t('撤销失败')))
-                              }
+                    // 切换工作流时提供非阻断 [撤销] Toast，允许一键还原原工作流、参数覆盖与插件覆盖
+                    if (
+                      targetWorkspaceId != null &&
+                      prevWorkflowId !== nextWorkflowId &&
+                      (prevWorkflowId !== null ||
+                        (prevOverrides && Object.keys(prevOverrides).length > 0) ||
+                        Boolean(prevPluginOverrides))
+                    ) {
+                      useToastStore.getState().addToast({
+                        type: 'info',
+                        message: t('已切换工作流配置，原有自定义参数已重置'),
+                        duration: 8000,
+                        action: {
+                          label: t('撤销'),
+                          onClick: () => {
+                            void submitWorkspacePolicyMutation(targetWorkspaceId, {
+                              workflowId: prevWorkflowId,
+                              ...(prevOverrides && Object.keys(prevOverrides).length > 0
+                                ? { overridePatch: prevOverrides }
+                                : {}),
+                              ...(prevPluginOverrides
+                                ? { pluginOverridePatch: prevPluginOverrides }
+                                : {})
                             })
-                            .catch(err => {
-                              console.warn('[WorkspaceSettingsDialog] 撤销工作流切换异常:', err)
-                              toast.error(err instanceof Error ? err.message : t('撤销失败'))
-                            })
+                              .then(res => {
+                                if (res.success) {
+                                  useLayoutSwitcherStore
+                                    .getState()
+                                    .clearUserLayout(targetWorkspaceId)
+                                  toast.success(t('已恢复切换前的工作流与参数配置'))
+                                  void refreshWorkspaceData()
+                                  void refreshRuntime()
+                                } else {
+                                  toast.error(getMutationErrorText(res, t('撤销失败')))
+                                }
+                              })
+                              .catch(err => {
+                                console.warn('[WorkspaceSettingsDialog] 撤销工作流切换异常:', err)
+                                toast.error(err instanceof Error ? err.message : t('撤销失败'))
+                              })
+                          }
                         }
-                      }
-                    })
-                  }
+                      })
+                    }
 
-                  if (mode === 'complete') {
-                    closeSettings()
-                  } else {
-                    // 切入深度自定义模式：直达「文件准入与包含排除」Tab
-                    setManualWizardMode(false)
-                    setIsWizardDismissed(true)
-                    setManualTab('ignore_rules')
-                  }
-                }}
-              />
+                    if (mode === 'complete') {
+                      closeSettings()
+                    } else {
+                      // 切入深度自定义模式：直达「文件准入与包含排除」Tab
+                      setManualWizardMode(false)
+                      setIsWizardDismissed(true)
+                      setManualTab('ignore_rules')
+                    }
+                  }}
+                />
               </Suspense>
             </div>
           ) : (
@@ -949,7 +955,7 @@ export const WorkspaceSettingsDialog: React.FC = () => {
                         <MemoizedWorkspaceMaintenanceTab
                           key={activeWorkspace.id}
                           workspace={activeWorkspace}
-                          onRerunWizard={() => setManualWizardMode(true)}
+                          onRerunWizard={handleRunWizard}
                           onConfigSaved={refreshWorkspaceData}
                         />
                       </Suspense>

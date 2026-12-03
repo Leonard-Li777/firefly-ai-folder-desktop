@@ -954,7 +954,12 @@ const App: React.FC = () => {
 
   // 主界面就绪后空闲预取工作目录设置弹窗壳（独立队列窗与独立预览窗豁免）
   useEffect(() => {
-    if (startupPhase !== 'ready' || currentPath === '/queue-window' || currentPath === '/preview-window') {
+    if (
+      startupPhase !== 'ready' ||
+      currentPath === '/queue-window' ||
+      currentPath === '/preview-window' ||
+      currentPath === '/preview'
+    ) {
       return
     }
     const win = window as Window & {

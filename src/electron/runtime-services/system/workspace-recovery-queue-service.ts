@@ -112,7 +112,7 @@ interface ScanRow {
   analysis_stats: string | null
 }
 
-/** 读取文件的 attempted_empty 空尝试履历（用于横幅近似时排除「已确认内容为空」） */
+/** 读取文件的 attempted_empty 空尝试履历（前置子串短路避免对不含该字段的行做无效 JSON.parse） */
 function readAttemptedEmpty(
   statsRaw: string | null,
   fingerprint: string | null
@@ -123,7 +123,7 @@ function readAttemptedEmpty(
   asrDurationSec?: number
   fileFingerprint?: string
 } {
-  if (!statsRaw) return {}
+  if (!statsRaw || !statsRaw.includes('attempted_empty')) return {}
   try {
     const stats = JSON.parse(statsRaw)
     if (stats && typeof stats.attempted_empty === 'object' && stats.attempted_empty) {
@@ -222,18 +222,12 @@ export function scanRecoverableFilesLight(db: any, workspaceId: number): Recover
     if (category === FileCategory.IMAGE) {
       if (!row.thumbnail_path) missingReasons.push('missing_thumbnail')
       if (!hasOcr) {
-        const attempted =
-          typeof row.analysis_stats === 'string' && row.analysis_stats.includes('attempted_empty')
-            ? readAttemptedEmpty(row.analysis_stats, row.file_fingerprint)
-            : {}
+        const attempted = readAttemptedEmpty(row.analysis_stats, row.file_fingerprint)
         if (attempted.ocrEmpty !== true) missingReasons.push('missing_image_ocr')
       }
     } else if (category === FileCategory.AUDIO || category === FileCategory.VIDEO) {
       if (!hasLrc && !hasAsr && !hasContent) {
-        const attempted =
-          typeof row.analysis_stats === 'string' && row.analysis_stats.includes('attempted_empty')
-            ? readAttemptedEmpty(row.analysis_stats, row.file_fingerprint)
-            : {}
+        const attempted = readAttemptedEmpty(row.analysis_stats, row.file_fingerprint)
         if (attempted.asrEmpty !== true) missingReasons.push('missing_audio_transcript')
       }
     } else {

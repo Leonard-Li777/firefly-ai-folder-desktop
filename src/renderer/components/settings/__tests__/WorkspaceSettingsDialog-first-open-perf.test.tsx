@@ -5,7 +5,7 @@
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import React, { StrictMode } from 'react'
-import { render, screen, waitFor, act } from '@testing-library/react'
+import { render, screen, fireEvent, act } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import { WorkspaceDirectory } from '@firefly/types'
 
@@ -30,8 +30,25 @@ vi.mock('../../common/Toast', () => ({
 vi.mock('../workspace/WorkspaceMaintenanceTab', () => ({
   WorkspaceMaintenanceTab: (props: any) => {
     maintenanceRenderSpy(props.workspace?.id)
-    return <div data-testid="mock-maintenance-tab">maintenance-{props.workspace?.id}</div>
+    return (
+      <div data-testid="mock-maintenance-tab">
+        <span>maintenance-{props.workspace?.id}</span>
+        <button type="button" data-testid="mock-rerun-wizard-btn" onClick={props.onRerunWizard}>
+          重新运行向导
+        </button>
+      </div>
+    )
   }
+}))
+
+vi.mock('../workspace/WorkspaceSetupWizard', () => ({
+  WorkspaceSetupWizard: (props: any) => (
+    <div data-testid="mock-setup-wizard">
+      <button type="button" data-testid="mock-skip-wizard-btn" onClick={props.onSkip}>
+        跳过向导
+      </button>
+    </div>
+  )
 }))
 
 vi.mock('../workspace/WorkspaceConfigAuditTab', () => ({
@@ -63,6 +80,11 @@ import {
   getCachedHardwareInfo,
   resetHardwareInfoCacheForTest
 } from '../../../lib/hardware-info-cache'
+import {
+  loadWorkspaceSettingsDialog,
+  prefetchWorkspaceSettingsDialog,
+  resetWorkspaceSettingsPrefetchForTest
+} from '../../../lib/workspace-settings-prefetch'
 import { LazyMount as ProLazyMount } from '@pro/perf/lazy-mount'
 import { LazyMount as StubLazyMount } from '../../../../shared/pro-stub/perf/lazy-mount'
 
@@ -105,12 +127,12 @@ describe('WorkspaceSettingsDialog 首次打开性能优化验收 (AC-1 ~ AC-3)',
     vi.clearAllMocks()
     useWorkspaceRuntimeContext.getState().reset()
     resetHardwareInfoCacheForTest()
+    resetWorkspaceSettingsPrefetchForTest()
 
     mockUnsubscribe = vi.fn()
     mockOnUpdated = vi.fn(() => mockUnsubscribe)
     mockGetSnapshot = vi.fn(async (wsId?: number | null) => makeSnapshotEnvelope(wsId ?? 1, 5))
     mockGetHardwareInfo = vi.fn().mockResolvedValue({ gpuVendor: 'nvidia', vramGB: 8 })
-
     ;(window as any).electronAPI = {
       getWorkspaceRuntimeContextSnapshot: mockGetSnapshot,
       onWorkspaceRuntimeContextUpdated: mockOnUpdated,
@@ -334,5 +356,43 @@ describe('WorkspaceSettingsDialog 首次打开性能优化验收 (AC-1 ~ AC-3)',
     expect(mockGetHardwareInfo).toHaveBeenCalledTimes(2)
 
     warnSpy.mockRestore()
+  })
+
+  it('回归锁定：跳过向导后在维护页点击「重新运行向导」能重新进入向导视图', async () => {
+    useSettingsStore.setState({
+      isWorkspaceSettingsOpen: true,
+      targetWorkspaceId: 1,
+      targetWorkspaceTab: 'wizard'
+    })
+
+    render(<WorkspaceSettingsDialog />)
+    const skipBtn = await screen.findByTestId('mock-skip-wizard-btn')
+    fireEvent.click(skipBtn)
+
+    // 跳过向导后进入维护页，点击「重新运行向导」必须重置 isWizardDismissed 并重新展示向导
+    const rerunBtn = await screen.findByTestId('mock-rerun-wizard-btn')
+    fireEvent.click(rerunBtn)
+
+    expect(await screen.findByTestId('mock-setup-wizard')).toBeInTheDocument()
+  })
+
+  it('WorkspaceSettingsPrefetch：并发调用复用同一 Promise，重置后可重新触发预取', async () => {
+    resetWorkspaceSettingsPrefetchForTest()
+    const p1 = loadWorkspaceSettingsDialog()
+    const p2 = loadWorkspaceSettingsDialog()
+    expect(p1).toBe(p2)
+
+    const mod = await p1
+    expect(mod.default).toBe(WorkspaceSettingsDialog)
+
+    // 幂等预取不会抛错且命中缓存
+    prefetchWorkspaceSettingsDialog()
+    expect(loadWorkspaceSettingsDialog()).toBe(p1)
+
+    // 重置后返回新 Promise
+    resetWorkspaceSettingsPrefetchForTest()
+    const p3 = loadWorkspaceSettingsDialog()
+    expect(p3).not.toBe(p1)
+    expect((await p3).default).toBe(WorkspaceSettingsDialog)
   })
 })
