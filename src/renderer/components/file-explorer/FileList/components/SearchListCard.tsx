@@ -308,6 +308,8 @@ interface SearchListCardProps {
   swapFileNameDisplay?: boolean
   /** 是否免费档（由 FileList 顶层透传，避免每张卡片订阅 useTierStore） */
   isFreeTier?: boolean
+  /** 选中文件原生拖出回调（由 VirtualRowRenderer 注入） */
+  onFileDragStart?: (e: React.DragEvent) => void
 }
 
 /**
@@ -330,7 +332,8 @@ export const SearchListCardPure = React.memo(
     workspaceDirectoryPath,
     cardHeight,
     swapFileNameDisplay = false,
-    isFreeTier = true
+    isFreeTier = true,
+    onFileDragStart
   }: SearchListCardProps) => {
     const [isQueueSubmitting, setIsQueueSubmitting] = useState(false)
     const [useFallbackImg, setUseFallbackImg] = useState(false)
@@ -583,6 +586,12 @@ export const SearchListCardPure = React.memo(
         <div
           style={{ width: `${mediaSize}px`, height: `${mediaSize}px` }}
           className="shrink-0 flex items-center justify-center overflow-hidden rounded-md border border-border/40 bg-muted/20"
+          data-drag-handle={isRowActive && onFileDragStart ? 'file' : undefined}
+          draggable={Boolean(isRowActive && onFileDragStart)}
+          onDragStart={e => {
+            if (!isRowActive || !onFileDragStart) return
+            onFileDragStart(e)
+          }}
         >
           {activeImageUrl && !imgError ? (
             <img

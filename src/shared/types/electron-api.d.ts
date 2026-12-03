@@ -628,6 +628,7 @@ declare global {
         openPathInExplorer: (dirPath: string) => Promise<void>
         copyFileToClipboard: (filePath: string) => Promise<{ success: boolean }>
         copyFilesToClipboard: (filePaths: string[]) => Promise<{ success: boolean }>
+        startNativeDrag?: (filePaths: string[], iconDataUrl?: string) => void
         copyTextToClipboard: (text: string) => Promise<{ success: boolean }>
         readTextFromClipboard: () => Promise<string>
         writeFile: (filePath: string, content: string) => Promise<void>

@@ -130,6 +130,10 @@ export const filesApi = {
     copyFilesToClipboard: (filePaths: string[]) =>
       ipcRenderer.invoke('copy-files-to-clipboard', filePaths),
 
+    // 原生跨应用文件拖出（必须在 dragstart 事件内通过 ipcRenderer.send 同步触发）
+    startNativeDrag: (filePaths: string[], iconDataUrl?: string) =>
+      ipcRenderer.send('files:start-drag', { filePaths, iconDataUrl }),
+
     // 将文本安全写入剪贴板（走主进程 safeClipboard，规避窗口焦点检查与跨版本差异）
     copyTextToClipboard: (text: string) => ipcRenderer.invoke('copy-text-to-clipboard', text),
 

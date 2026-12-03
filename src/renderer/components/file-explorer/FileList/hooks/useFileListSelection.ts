@@ -1,17 +1,31 @@
 import { useCallback, useEffect, useRef } from 'react'
+import { pinyin } from 'pinyin-pro'
 import { LogCategory, logger } from '@firefly/shared'
+import { t } from '@app/languages'
+import { toast } from '../../../common/Toast'
 import { FileType } from '../types'
 import { HEADER_HEIGHT, GRID_MIN_COLUMN_WIDTH, SCROLLER_SELECTOR } from '../constants'
 import { SEARCH_LIST_ROW_HEIGHT } from '../components/SearchListCard'
 import { DirectoryItem } from '@firefly/types'
 import { usePreviewOverlayStore } from '../../../../stores/preview-overlay-store'
 import { useDragSelectStore } from '../../../../stores/drag-select-store'
+import { getPreviewRouteType, resolvePreviewExtension } from '../../../../lib/preview-utils'
+import { PAGE_IDS } from '../../../../constants/page-ids'
 import {
   computeGridLayout,
   computeListRowHeight,
   computeSearchListRowHeight,
   computeWaterfallLayout
 } from '@pro/perf/file-list-layout-math'
+
+/** 框选边缘自动滚动热区高度（px） */
+const EDGE_SCROLL_HOTZONE_PX = 36
+/** 框选边缘自动滚动单帧最大速度（px/frame） */
+const EDGE_SCROLL_MAX_SPEED_PX = 18
+/** Type-ahead 键盘连打缓冲区超时（ms） */
+const TYPE_AHEAD_RESET_MS = 500
+/** 拼音首字母缓存上限，防止极端目录内存增长 */
+const PINYIN_CACHE_MAX = 5000
 
 /** 比对两个路径 Set 是否相等，避免无变化时生成新引用触发不必要的 store 订阅重算 */
 function areSetsEqual(a: Set<string>, b: Set<string>): boolean {
@@ -58,6 +72,8 @@ interface UseFileListSelectionProps {
   onBack?: () => void
   onUp?: () => void
   onForward?: () => void
+  onDirectoryChange?: (path: string) => void
+  onFileDoubleClick?: (file: FileType) => void
   listRef?: React.RefObject<any>
   pageId?: string
   gridCardWidth?: number
@@ -81,6 +97,8 @@ export const useFileListSelection = ({
   onBack,
   onUp,
   onForward,
+  onDirectoryChange,
+  onFileDoubleClick,
   listRef,
   pageId,
   gridCardWidth = 200,
@@ -91,6 +109,10 @@ export const useFileListSelection = ({
   const isDraggingRef = useRef(false)
   const currentMousePosRef = useRef({ x: 0, y: 0 })
   const rafRef = useRef<number | null>(null)
+  const typeAheadBufferRef = useRef('')
+  const typeAheadTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const pinyinCacheRef = useRef<Map<string, string>>(new Map())
+  const syncDragSelectionOnScrollRef = useRef<(scrollTop: number) => void>(() => {})
 
   const { isPathEqual, normalizeForCache } = window.electronAPI!.utils
 
@@ -112,6 +134,8 @@ export const useFileListSelection = ({
     onBack,
     onUp,
     onForward,
+    onDirectoryChange,
+    onFileDoubleClick,
     gridCardWidth,
     gridShowFullFileName
   })
@@ -128,6 +152,8 @@ export const useFileListSelection = ({
       onBack,
       onUp,
       onForward,
+      onDirectoryChange,
+      onFileDoubleClick,
       gridCardWidth,
       gridShowFullFileName
     }
@@ -142,6 +168,8 @@ export const useFileListSelection = ({
     onBack,
     onUp,
     onForward,
+    onDirectoryChange,
+    onFileDoubleClick,
     gridCardWidth,
     gridShowFullFileName
   ])
@@ -299,7 +327,8 @@ export const useFileListSelection = ({
         ['INPUT', 'BUTTON', 'A', 'LABEL'].includes(target.tagName) ||
         target.closest('button') ||
         target.closest('input') ||
-        target.closest('.checkbox-cell')
+        target.closest('.checkbox-cell') ||
+        target.closest('[data-drag-handle="file"]')
       ) {
         return
       }
@@ -339,9 +368,66 @@ export const useFileListSelection = ({
       }
 
       let latestMoveEvent: MouseEvent | null = null
+      let edgeAutoScrollRafId: number | null = null
+      let latestClientY = startClientY
+
+      const stopEdgeAutoScroll = () => {
+        if (edgeAutoScrollRafId !== null) {
+          cancelAnimationFrame(edgeAutoScrollRafId)
+          edgeAutoScrollRafId = null
+        }
+      }
+
+      const stepEdgeAutoScroll = () => {
+        edgeAutoScrollRafId = null
+        if (!isDraggingRef.current || !containerRef.current) return
+        const { rect, scroller } = getDragContext()
+        if (!rect || !scroller) return
+
+        const distTop = latestClientY - rect.top
+        const distBottom = rect.bottom - latestClientY
+        let delta = 0
+        if (distTop < EDGE_SCROLL_HOTZONE_PX) {
+          const ratio = Math.min(
+            1,
+            Math.max(0, (EDGE_SCROLL_HOTZONE_PX - distTop) / EDGE_SCROLL_HOTZONE_PX)
+          )
+          delta = -Math.max(1, Math.round(ratio * EDGE_SCROLL_MAX_SPEED_PX))
+        } else if (distBottom < EDGE_SCROLL_HOTZONE_PX) {
+          const ratio = Math.min(
+            1,
+            Math.max(0, (EDGE_SCROLL_HOTZONE_PX - distBottom) / EDGE_SCROLL_HOTZONE_PX)
+          )
+          delta = Math.max(1, Math.round(ratio * EDGE_SCROLL_MAX_SPEED_PX))
+        }
+
+        if (delta === 0) return
+        const maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight)
+        const nextScroll = Math.max(0, Math.min(maxScroll, scroller.scrollTop + delta))
+        if (nextScroll !== scroller.scrollTop) {
+          scroller.scrollTop = nextScroll
+          syncDragSelectionOnScrollRef.current(nextScroll)
+          edgeAutoScrollRafId = requestAnimationFrame(stepEdgeAutoScroll)
+        }
+      }
+
+      const maybeScheduleEdgeAutoScroll = (rect: DOMRect) => {
+        if (!isDraggingRef.current) return
+        const inHotZone =
+          latestClientY - rect.top < EDGE_SCROLL_HOTZONE_PX ||
+          rect.bottom - latestClientY < EDGE_SCROLL_HOTZONE_PX
+        if (inHotZone) {
+          if (edgeAutoScrollRafId === null) {
+            edgeAutoScrollRafId = requestAnimationFrame(stepEdgeAutoScroll)
+          }
+        } else {
+          stopEdgeAutoScroll()
+        }
+      }
 
       const handleMouseMove = (moveEvent: MouseEvent) => {
         latestMoveEvent = moveEvent
+        latestClientY = moveEvent.clientY
         // 满帧节流：若当前帧 rAF 调度已在队列中，仅更新最新坐标直接返回，绝不 cancelAnimationFrame 造成防抖断续饿死
         if (rafRef.current !== null) return
 
@@ -390,13 +476,35 @@ export const useFileListSelection = ({
             const finalPaths = areSetsEqual(prevPaths, newlySelected) ? prevPaths : newlySelected
 
             useDragSelectStore.getState().updateDrag(newDragEnd, finalPaths, mCurrentScroll)
+            maybeScheduleEdgeAutoScroll(rect)
           }
         })
       }
 
-      const handleMouseUp = (upEvent: MouseEvent) => {
+      const handleWindowBlur = () => {
+        stopEdgeAutoScroll()
         window.removeEventListener('mousemove', handleMouseMove)
         window.removeEventListener('mouseup', handleMouseUp)
+        window.removeEventListener('blur', handleWindowBlur)
+        if (originalUserSelect !== null) {
+          document.body.style.userSelect = originalUserSelect
+        }
+        containerRef.current?.classList.remove('is-drag-selecting')
+        if (rafRef.current !== null) {
+          cancelAnimationFrame(rafRef.current)
+          rafRef.current = null
+        }
+        if (isDraggingRef.current) {
+          useDragSelectStore.getState().endDrag()
+          isDraggingRef.current = false
+        }
+      }
+
+      const handleMouseUp = (upEvent: MouseEvent) => {
+        stopEdgeAutoScroll()
+        window.removeEventListener('mousemove', handleMouseMove)
+        window.removeEventListener('mouseup', handleMouseUp)
+        window.removeEventListener('blur', handleWindowBlur)
 
         if (originalUserSelect !== null) {
           document.body.style.userSelect = originalUserSelect
@@ -483,6 +591,7 @@ export const useFileListSelection = ({
 
       window.addEventListener('mousemove', handleMouseMove)
       window.addEventListener('mouseup', handleMouseUp)
+      window.addEventListener('blur', handleWindowBlur)
     },
     [calculateDragSelection, containerSize.width, containerRef, isPathEqual, emitSelection]
   )
@@ -586,21 +695,63 @@ export const useFileListSelection = ({
     [listRef, viewMode, containerSize.width, containerRef]
   )
 
+  const getPinyinInitials = useCallback((text: string): string => {
+    if (!text) return ''
+    const cache = pinyinCacheRef.current
+    const cached = cache.get(text)
+    if (cached !== undefined) return cached
+    let initials = ''
+    try {
+      initials = pinyin(text, { pattern: 'first', toneType: 'none', type: 'string' })
+        .replace(/\s+/g, '')
+        .toLowerCase()
+    } catch (err) {
+      logger.warn(LogCategory.RENDERER, '[useFileListSelection] pinyin 转换失败:', err)
+      initials = text.toLowerCase()
+    }
+    if (cache.size >= PINYIN_CACHE_MAX) {
+      cache.clear()
+    }
+    cache.set(text, initials)
+    return initials
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      if (typeAheadTimerRef.current) {
+        clearTimeout(typeAheadTimerRef.current)
+        typeAheadTimerRef.current = null
+      }
+    }
+  }, [])
+
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
       const {
         items: currentItems,
-        onFileSelect: currentOnFileSelect,
         onBack: currentOnBack,
         onUp: currentOnUp,
         onForward: currentOnForward,
-        viewMode: currentViewMode
+        onDirectoryChange: currentOnDirectoryChange,
+        onFileDoubleClick: currentOnFileDoubleClick,
+        viewMode: currentViewMode,
+        gridCardWidth: currentCardWidth,
+        gridShowFullFileName: currentShowFullFileName
       } = propsRef.current
       const target = e.target as HTMLElement
       const isInput =
         target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable
 
       if (isInput) return
+
+      const resolveActiveIndex = () => {
+        if (!activeItem?.path) return -1
+        if (pathToIndexMap) {
+          const mapped = pathToIndexMap.get(normalizeForCache(activeItem.path))
+          if (mapped !== undefined) return mapped
+        }
+        return currentItems.findIndex(item => isPathEqual(item.path, activeItem.path))
+      }
 
       if (e.key === 'a' && (e.ctrlKey || e.metaKey)) {
         e.preventDefault()
@@ -620,12 +771,27 @@ export const useFileListSelection = ({
           }
         }
         emitSelection(merged, true, true)
-      } else if (e.key === 'Escape') {
+        return
+      }
+
+      if (e.key === 'Escape') {
+        const previewState = usePreviewOverlayStore.getState()
+        if (previewState.isQuickLookActive) {
+          e.preventDefault()
+          previewState.closePreview(pageId || previewState.activePageId || undefined)
+          return
+        }
         emitSelection([], true, false)
-      } else if (e.key === 'Backspace') {
+        return
+      }
+
+      if (e.key === 'Backspace') {
         e.preventDefault()
         currentOnBack?.()
-      } else if (e.altKey) {
+        return
+      }
+
+      if (e.altKey) {
         if (e.key === 'ArrowUp') {
           e.preventDefault()
           currentOnUp?.()
@@ -636,134 +802,239 @@ export const useFileListSelection = ({
           e.preventDefault()
           currentOnForward?.()
         }
-      } else {
-        if (currentItems.length === 0) return
+        return
+      }
 
-        const resolveActiveIndex = () => {
-          if (!activeItem?.path) return -1
-          if (pathToIndexMap) {
-            const mapped = pathToIndexMap.get(normalizeForCache(activeItem.path))
-            if (mapped !== undefined) return mapped
-          }
-          return currentItems.findIndex(item => isPathEqual(item.path, activeItem.path))
+      if (currentItems.length === 0) return
+
+      // Space: 全局单实例 QuickLook 快速预览（纯内存态，不污染持久化 mode）
+      if (e.key === ' ' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault()
+        const activeIndex = resolveActiveIndex()
+        const targetItem = activeIndex >= 0 ? currentItems[activeIndex] : currentItems[0]
+        if (!targetItem?.path) return
+        const isDir = 'isDirectory' in targetItem && Boolean(targetItem.isDirectory)
+        if (isDir) return
+
+        const ext = resolvePreviewExtension({
+          filePath: targetItem.path,
+          extension: (targetItem as any).extension,
+          fileName: (targetItem as any).smartName || targetItem.name || ''
+        })
+        const previewState = usePreviewOverlayStore.getState()
+        const effectivePageId = pageId || previewState.activePageId || PAGE_IDS.REAL_DIRECTORY
+        const targetCurrentTime =
+          (targetItem as any).currentTime ?? (targetItem as any).matchedChunk?.startSec
+        const targetHighlightRange =
+          (targetItem as any).highlightRange ??
+          ((targetItem as any).matchedChunk
+            ? [(targetItem as any).matchedChunk.startSec, (targetItem as any).matchedChunk.endSec]
+            : undefined)
+        previewState.toggleQuickLook(
+          {
+            path: targetItem.path,
+            name: (targetItem as any).smartName || targetItem.name || '',
+            ext,
+            currentTime: targetCurrentTime,
+            highlightRange: targetHighlightRange
+          },
+          effectivePageId
+        )
+        return
+      }
+
+      // Enter: 进入目录或打开文件
+      if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault()
+        const activeIndex = resolveActiveIndex()
+        const targetItem = activeIndex >= 0 ? currentItems[activeIndex] : activeItem
+        if (!targetItem?.path) return
+        const isDir = 'isDirectory' in targetItem && Boolean(targetItem.isDirectory)
+        if (isDir) {
+          currentOnDirectoryChange?.(targetItem.path)
+          return
+        }
+        if (typeof currentOnFileDoubleClick === 'function') {
+          currentOnFileDoubleClick(targetItem as FileType)
+          return
+        }
+        const ext = resolvePreviewExtension({
+          filePath: targetItem.path,
+          extension: (targetItem as any).extension,
+          fileName: (targetItem as any).smartName || targetItem.name || ''
+        })
+        const routeType = getPreviewRouteType(ext)
+        if (routeType !== 'unsupported') {
+          const previewState = usePreviewOverlayStore.getState()
+          const effectivePageId = pageId || previewState.activePageId || PAGE_IDS.REAL_DIRECTORY
+          previewState.openPreview(
+            targetItem.path,
+            (targetItem as any).smartName || targetItem.name || '',
+            ext,
+            effectivePageId,
+            {
+              currentTime:
+                (targetItem as any).currentTime ?? (targetItem as any).matchedChunk?.startSec,
+              highlightRange:
+                (targetItem as any).highlightRange ??
+                ((targetItem as any).matchedChunk
+                  ? [
+                      (targetItem as any).matchedChunk.startSec,
+                      (targetItem as any).matchedChunk.endSec
+                    ]
+                  : undefined)
+            }
+          )
+        } else {
+          window.electronAPI?.utils?.openFileWithDefaultApp(targetItem.path).catch((err: Error) => {
+            logger.error(LogCategory.RENDERER, '打开文件失败:', err)
+            toast.error(t('打开文件失败'))
+          })
+        }
+        return
+      }
+
+      // 方向键 / Home / End / PageUp / PageDown（支持 Shift 连续扩展选区，Grid 边界禁止循环回绕）
+      const isNavKey =
+        e.key === 'ArrowUp' ||
+        e.key === 'ArrowDown' ||
+        e.key === 'ArrowLeft' ||
+        e.key === 'ArrowRight' ||
+        e.key === 'Home' ||
+        e.key === 'End' ||
+        e.key === 'PageUp' ||
+        e.key === 'PageDown'
+
+      if (isNavKey) {
+        e.preventDefault()
+        const activeIndex = resolveActiveIndex()
+        const isGridOrWaterfall = currentViewMode === 'grid' || currentViewMode === 'waterfall'
+
+        let columnCount = 1
+        let rowHeight = computeListRowHeight(currentCardWidth)
+        if (currentViewMode === 'grid') {
+          const metrics = computeGridLayout(
+            containerSize.width,
+            currentCardWidth,
+            currentShowFullFileName,
+            GRID_MIN_COLUMN_WIDTH
+          )
+          columnCount = metrics.columnCount
+          rowHeight = metrics.rowHeight
+        } else if (currentViewMode === 'waterfall') {
+          columnCount = computeWaterfallLayout(containerSize.width, currentCardWidth).columnCount
+          rowHeight = Math.max(120, currentCardWidth)
+        } else if (currentViewMode === 'search-list') {
+          rowHeight = computeSearchListRowHeight(currentCardWidth, SEARCH_LIST_ROW_HEIGHT)
         }
 
-        const isGridOrWaterfall = currentViewMode === 'grid' || currentViewMode === 'waterfall'
-        if (isGridOrWaterfall) {
-          if (
-            e.key === 'ArrowUp' ||
-            e.key === 'ArrowDown' ||
-            e.key === 'ArrowLeft' ||
-            e.key === 'ArrowRight'
-          ) {
-            e.preventDefault()
-            let columnCount = 1
-            if (currentViewMode === 'grid') {
-              columnCount = computeGridLayout(
-                containerSize.width,
-                gridCardWidth,
-                gridShowFullFileName,
-                GRID_MIN_COLUMN_WIDTH
-              ).columnCount
-            } else if (currentViewMode === 'waterfall') {
-              columnCount = computeWaterfallLayout(containerSize.width, gridCardWidth).columnCount
-            }
+        const visibleRows = Math.max(
+          1,
+          Math.floor((containerSize.height || rowHeight * 5) / rowHeight)
+        )
+        const pageStep = visibleRows * columnCount
 
-            const activeIndex = resolveActiveIndex()
+        let nextIndex = activeIndex
 
-            if (activeIndex === -1) {
-              emitSelection([currentItems[0]], false)
-              lastSelectedIndexRef.current = 0
-              scrollToIndex(0)
-              return
-            }
-
-            const r = Math.floor(activeIndex / columnCount)
-            const c = activeIndex % columnCount
-            let nextIndex = activeIndex
-
-            if (e.key === 'ArrowLeft') {
-              const minIndex = r * columnCount
-              const maxIndex = Math.min(currentItems.length - 1, (r + 1) * columnCount - 1)
-              const rowItemsCount = maxIndex - minIndex + 1
-              const localCol = activeIndex - minIndex
-              const newLocalCol = (localCol - 1 + rowItemsCount) % rowItemsCount
-              nextIndex = minIndex + newLocalCol
-            } else if (e.key === 'ArrowRight') {
-              const minIndex = r * columnCount
-              const maxIndex = Math.min(currentItems.length - 1, (r + 1) * columnCount - 1)
-              const rowItemsCount = maxIndex - minIndex + 1
-              const localCol = activeIndex - minIndex
-              const newLocalCol = (localCol + 1) % rowItemsCount
-              nextIndex = minIndex + newLocalCol
-            } else if (e.key === 'ArrowUp') {
-              const totalRows = Math.ceil(currentItems.length / columnCount)
-              for (let step = 1; step <= totalRows; step++) {
-                const tempRow = (r - step + totalRows) % totalRows
-                const idx = tempRow * columnCount + c
-                if (idx >= 0 && idx < currentItems.length) {
-                  nextIndex = idx
-                  break
-                }
-              }
-            } else if (e.key === 'ArrowDown') {
-              const totalRows = Math.ceil(currentItems.length / columnCount)
-              for (let step = 1; step <= totalRows; step++) {
-                const tempRow = (r + step) % totalRows
-                const idx = tempRow * columnCount + c
-                if (idx >= 0 && idx < currentItems.length) {
-                  nextIndex = idx
-                  break
-                }
-              }
-            }
-
-            const nextItem = currentItems[nextIndex]
-            if (nextItem) {
-              emitSelection([nextItem], false)
-              lastSelectedIndexRef.current = nextIndex
-              scrollToIndex(nextIndex)
-              tryTriggerSplitPreview(nextItem, pageId)
-            }
+        if (activeIndex === -1) {
+          nextIndex = e.key === 'End' ? currentItems.length - 1 : 0
+        } else if (e.key === 'Home') {
+          nextIndex = 0
+        } else if (e.key === 'End') {
+          nextIndex = currentItems.length - 1
+        } else if (e.key === 'PageUp') {
+          nextIndex = Math.max(0, activeIndex - pageStep)
+        } else if (e.key === 'PageDown') {
+          nextIndex = Math.min(currentItems.length - 1, activeIndex + pageStep)
+        } else if (isGridOrWaterfall) {
+          const r = Math.floor(activeIndex / columnCount)
+          const c = activeIndex % columnCount
+          if (e.key === 'ArrowLeft') {
+            nextIndex = Math.max(0, activeIndex - 1)
+          } else if (e.key === 'ArrowRight') {
+            nextIndex = Math.min(currentItems.length - 1, activeIndex + 1)
+          } else if (e.key === 'ArrowUp') {
+            // 顶部边界禁止回绕至最后一行
+            nextIndex = r > 0 ? (r - 1) * columnCount + c : activeIndex
+          } else if (e.key === 'ArrowDown') {
+            const candidate = (r + 1) * columnCount + c
+            nextIndex = candidate < currentItems.length ? candidate : activeIndex
           }
         } else {
           if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
-            e.preventDefault()
-            let nextIndex = 0
-            if (activeItem) {
-              const activeIndex = resolveActiveIndex()
-              if (activeIndex > 0) {
-                nextIndex = activeIndex - 1
-              } else if (activeIndex === 0) {
-                nextIndex = 0
-              }
-            }
-            const nextItem = currentItems[nextIndex]
-            if (nextItem) {
-              emitSelection([nextItem], false)
-              lastSelectedIndexRef.current = nextIndex
-              scrollToIndex(nextIndex)
-              tryTriggerSplitPreview(nextItem, pageId)
-            }
+            nextIndex = Math.max(0, activeIndex - 1)
           } else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
-            e.preventDefault()
-            let nextIndex = 0
-            if (activeItem) {
-              const activeIndex = resolveActiveIndex()
-              if (activeIndex !== -1 && activeIndex < currentItems.length - 1) {
-                nextIndex = activeIndex + 1
-              } else if (activeIndex === currentItems.length - 1) {
-                nextIndex = currentItems.length - 1
-              }
-            }
-            const nextItem = currentItems[nextIndex]
-            if (nextItem) {
-              emitSelection([nextItem], false)
-              lastSelectedIndexRef.current = nextIndex
-              scrollToIndex(nextIndex)
-              tryTriggerSplitPreview(nextItem, pageId)
-            }
+            nextIndex = Math.min(currentItems.length - 1, activeIndex + 1)
           }
+        }
+
+        const nextItem = currentItems[nextIndex]
+        if (!nextItem) return
+
+        if (e.shiftKey) {
+          const anchor = lastSelectedIndexRef.current ?? (activeIndex >= 0 ? activeIndex : 0)
+          if (lastSelectedIndexRef.current === null) {
+            lastSelectedIndexRef.current = anchor
+          }
+          const start = Math.min(anchor, nextIndex)
+          const end = Math.max(anchor, nextIndex)
+          const rangeItems = currentItems.slice(start, end + 1)
+          emitSelection(rangeItems, true)
+          scrollToIndex(nextIndex)
+        } else {
+          emitSelection([nextItem], false)
+          lastSelectedIndexRef.current = nextIndex
+          scrollToIndex(nextIndex)
+          tryTriggerSplitPreview(nextItem, pageId)
+        }
+        return
+      }
+
+      // Type-ahead（500ms 连打缓冲 + pinyin-pro 拼音首字母惰性匹配）
+      if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.length === 1 && e.key !== ' ') {
+        const char = e.key.toLowerCase()
+        typeAheadBufferRef.current += char
+        if (typeAheadTimerRef.current) {
+          clearTimeout(typeAheadTimerRef.current)
+        }
+        typeAheadTimerRef.current = setTimeout(() => {
+          typeAheadBufferRef.current = ''
+          typeAheadTimerRef.current = null
+        }, TYPE_AHEAD_RESET_MS)
+
+        const query = typeAheadBufferRef.current
+        const activeIndex = resolveActiveIndex()
+        const startIdx =
+          query.length === 1 && activeIndex >= 0
+            ? (activeIndex + 1) % currentItems.length
+            : Math.max(0, activeIndex)
+
+        let matchedIndex = -1
+        for (let offset = 0; offset < currentItems.length; offset++) {
+          const idx = (startIdx + offset) % currentItems.length
+          const candidate = currentItems[idx]
+          if (!candidate) continue
+          const rawName = (candidate.name || '').toLowerCase()
+          const smartName = ((candidate as any).smartName || '').toLowerCase()
+          if (
+            rawName.startsWith(query) ||
+            (smartName && smartName.startsWith(query)) ||
+            getPinyinInitials(candidate.name || '').startsWith(query) ||
+            ((candidate as any).smartName &&
+              getPinyinInitials((candidate as any).smartName).startsWith(query))
+          ) {
+            matchedIndex = idx
+            break
+          }
+        }
+
+        if (matchedIndex !== -1) {
+          e.preventDefault()
+          const matchedItem = currentItems[matchedIndex]
+          emitSelection([matchedItem], false)
+          lastSelectedIndexRef.current = matchedIndex
+          scrollToIndex(matchedIndex)
+          tryTriggerSplitPreview(matchedItem, pageId)
         }
       }
     },
@@ -774,7 +1045,11 @@ export const useFileListSelection = ({
       pathToIndexMap,
       scrollToIndex,
       containerSize.width,
-      pageId
+      containerSize.height,
+      pageId,
+      getPinyinInitials,
+      getLatestSelectedFiles,
+      emitSelection
     ]
   )
 
@@ -818,6 +1093,8 @@ export const useFileListSelection = ({
     },
     [calculateDragSelection, containerRef, readCurrentScrollOffset]
   )
+
+  syncDragSelectionOnScrollRef.current = syncDragSelectionOnScroll
 
   return {
     handleMouseDown,

@@ -3,7 +3,7 @@ import * as fs from 'fs'
 import { promises as fsp } from 'fs'
 import * as os from 'os'
 import * as path from 'path'
-import { ipcMain, app, shell, BrowserWindow } from 'electron'
+import { ipcMain, app, shell, BrowserWindow, nativeImage } from 'electron'
 import { existsAsync, mkdirp, safeUnlink, statOrNull } from '../../infra/fs'
 import { safeClipboard } from '../../utils/safe-clipboard'
 import { resolveAppRegion } from '../worktree-env'
@@ -102,6 +102,41 @@ export function registerMiscIPCHandlers() {
     }
   })
 
+  // 原生跨应用文件拖出：由渲染端 dragstart 同步触发，兜底合法 1x1 PNG 防止空 icon 抛错
+  const FALLBACK_DRAG_ICON_PNG = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAHklEQVQ4T2NkYGD4z0ABYBw1gGE0DBhGwwADBgAAAP//AwA7fQABh82hGQAAAABJRU5ErkJggg==',
+    'base64'
+  )
+  ipcMain.on(
+    'files:start-drag',
+    (event, payload: { filePaths?: string[]; iconDataUrl?: string }) => {
+      try {
+        const rawPaths = Array.isArray(payload?.filePaths)
+          ? payload.filePaths.filter(p => typeof p === 'string' && p.trim().length > 0)
+          : []
+        if (rawPaths.length === 0) return
+
+        const files =
+          process.platform === 'win32' ? rawPaths.map(p => path.win32.normalize(p)) : rawPaths
+
+        let icon = payload?.iconDataUrl
+          ? nativeImage.createFromDataURL(payload.iconDataUrl)
+          : nativeImage.createEmpty()
+        if (icon.isEmpty()) {
+          icon = nativeImage.createFromBuffer(FALLBACK_DRAG_ICON_PNG)
+        }
+
+        if (files.length === 1) {
+          event.sender.startDrag({ file: files[0], icon })
+        } else {
+          event.sender.startDrag({ file: files[0], files, icon })
+        }
+      } catch (error) {
+        logger.warn(LogCategory.MAIN, '[Main] 原生文件拖出失败:', error)
+      }
+    }
+  )
+
   ipcMain.handle('copy-text-to-clipboard', async (event, text: string) => {
     try {
       const normalizedText = typeof text === 'string' ? text : String(text ?? '')
@@ -194,9 +229,8 @@ export function registerMiscIPCHandlers() {
         targetCode
       )
       databaseService.syncFTSTags(fileRow.file_fingerprint)
-      const { notifySmartClusterWorkspaceMutated } = await import(
-        '@pro/smart-clustering/smart-clustering-orchestrator'
-      )
+      const { notifySmartClusterWorkspaceMutated } =
+        await import('@pro/smart-clustering/smart-clustering-orchestrator')
       notifySmartClusterWorkspaceMutated()
       return { success: true }
     } catch (error) {
@@ -420,9 +454,8 @@ export function registerMiscIPCHandlers() {
     const res = await fileCleanupService.deleteFileAndCleanup(Number(fileId))
     // [Issue 04 Step 1] 删除后防抖触发孤儿指纹两阶段对账（合并连续删除为一次）
     orphanGcScheduler?.scheduleAfterDelete()
-    const { notifySmartClusterWorkspaceMutated } = await import(
-      '@pro/smart-clustering/smart-clustering-orchestrator'
-    )
+    const { notifySmartClusterWorkspaceMutated } =
+      await import('@pro/smart-clustering/smart-clustering-orchestrator')
     notifySmartClusterWorkspaceMutated()
     return res
   })
@@ -430,9 +463,8 @@ export function registerMiscIPCHandlers() {
     if (!fileCleanupService) throw new Error(t('文件清理服务未初始化'))
     const res = await fileCleanupService.batchDeleteFiles(fileIds.map(id => Number(id)))
     orphanGcScheduler?.scheduleAfterDelete()
-    const { notifySmartClusterWorkspaceMutated } = await import(
-      '@pro/smart-clustering/smart-clustering-orchestrator'
-    )
+    const { notifySmartClusterWorkspaceMutated } =
+      await import('@pro/smart-clustering/smart-clustering-orchestrator')
     notifySmartClusterWorkspaceMutated()
     return res
   })
