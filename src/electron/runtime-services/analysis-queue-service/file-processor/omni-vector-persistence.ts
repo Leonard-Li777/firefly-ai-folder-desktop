@@ -39,6 +39,8 @@ export interface OmniVectorPersistenceParams {
   hasTextBody?: boolean
   /** 若为 true，视频切片元数据/态 3 向量落库失败时抛错，阻止上游写假 completed */
   throwOnChunkError?: boolean
+  /** Wave 2：上游已完成 seg_0 `replaceVideoChunksInRange` 时置 true，跳过 `insertVideoChunks` 消除双写 */
+  skipVideoChunkMetaInsert?: boolean
 }
 
 /**
@@ -106,26 +108,28 @@ export async function persistOmniVectors(params: OmniVectorPersistenceParams): P
     videoChunks.length > 0
   ) {
     try {
-      databaseService.insertVideoChunks(
-        videoChunks.map(c => ({
-          fileFingerprint,
-          chunkIndex: c.chunk_index ?? c.chunkIndex ?? 0,
-          startSec: c.start_sec ?? c.startSec ?? 0,
-          endSec: c.end_sec ?? c.endSec ?? 0,
-          repPtsSec:
-            (c as any).rep_pts_sec ??
-            (c as any).repPtsSec ??
-            (c as any).start_sec ??
-            (c as any).startSec ??
-            0,
-          meta: (c as any).meta || {},
-          samplingIntervalSeconds: samplingIntervalSeconds ?? 1.0
-        }))
-      )
-      logger.debug(
-        LogCategory.ANALYSIS_QUEUE,
-        `[分析队列] 视频切片元数据落库完成: fp=${fileFingerprint}, 切片数=${videoChunks.length}`
-      )
+      if (!params.skipVideoChunkMetaInsert) {
+        databaseService.insertVideoChunks(
+          videoChunks.map(c => ({
+            fileFingerprint,
+            chunkIndex: c.chunk_index ?? c.chunkIndex ?? 0,
+            startSec: c.start_sec ?? c.startSec ?? 0,
+            endSec: c.end_sec ?? c.endSec ?? 0,
+            repPtsSec:
+              (c as any).rep_pts_sec ??
+              (c as any).repPtsSec ??
+              (c as any).start_sec ??
+              (c as any).startSec ??
+              0,
+            meta: (c as any).meta || {},
+            samplingIntervalSeconds: samplingIntervalSeconds ?? 1.0
+          }))
+        )
+        logger.debug(
+          LogCategory.ANALYSIS_QUEUE,
+          `[分析队列] 视频切片元数据落库完成: fp=${fileFingerprint}, 切片数=${videoChunks.length}`
+        )
+      }
       // 态 1 (vectorSaved === true): 切片向量已在 Omni 内部批量写盘且浮点数组已被清空，彻底阻断切片向量回传
       // 态 3 (vectorSaved === undefined): 兼容旧版 Omni，若切片包含浮点数组，向 Omni 回传落盘
       if (vectorSaved === undefined) {

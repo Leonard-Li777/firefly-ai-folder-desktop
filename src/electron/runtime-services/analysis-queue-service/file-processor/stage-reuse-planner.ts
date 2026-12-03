@@ -229,12 +229,61 @@ interface ContentCandidateRow {
   path: string
   is_analyzed?: number
   thumbnail_path?: string | null
+  content_len?: number | null
+  content_raw_head?: number | null
+  ocr_len?: number | null
+  ocr_raw_head?: number | null
+  lrc_len?: number | null
+  lrc_raw_head?: number | null
+  asr_len?: number | null
+  asr_raw_head?: number | null
   content?: Buffer | string | null
   ocr?: Buffer | string | null
   lrc?: Buffer | string | null
   asr?: Buffer | string | null
   exif?: Buffer | string | null
   analysis_stats?: string | null
+}
+
+/** 极小 BLOB 二次精确复核阈值（字节）：<=16B 可能为纯空白串或历史裸 deflateSync("") */
+const TINY_BLOB_RECHECK_MAX_BYTES = 16
+
+type PresenceField = 'content' | 'ocr' | 'lrc' | 'asr'
+
+/**
+ * 第一级无解压存在性判定：
+ * - 返回 'empty'：NULL / 0 字节 / 历史 1 字节 [0x00] 空头；
+ * - 返回 'non_empty'：长度 > 16 字节（零大 BLOB 传输、零 decompressText）；
+ * - 返回 'recheck'：1 <= len <= 16 且非 [0x00] 单字节，需二次拉取该极小列精确复核。
+ */
+function classifyBlobPresence(
+  len: number | null | undefined,
+  rawHead: number | null | undefined
+): 'empty' | 'non_empty' | 'recheck' {
+  const n = typeof len === 'number' ? len : 0
+  if (n === 0 || (rawHead === 1 && n === 1)) return 'empty'
+  if (n > TINY_BLOB_RECHECK_MAX_BYTES) return 'non_empty'
+  return 'recheck'
+}
+
+function resolveFieldPresence(
+  row: ContentCandidateRow | undefined,
+  field: PresenceField,
+  recheckedMap?: Map<string, boolean>,
+  fp?: string
+): boolean {
+  if (!row) return false
+  const len = row[`${field}_len`]
+  const rawHead = row[`${field}_raw_head`]
+  if (len !== undefined) {
+    const cls = classifyBlobPresence(len, rawHead)
+    if (cls === 'empty') return false
+    if (cls === 'non_empty') return true
+    if (recheckedMap && fp) {
+      return recheckedMap.get(`${fp}:${field}`) === true
+    }
+  }
+  return safeDecompress(row[field]).length > 0
 }
 
 function safeDecompress(val: Buffer | string | null | undefined): string {
@@ -380,7 +429,15 @@ export class StageReusePlanner {
       const rows = db
         .prepare(
           `SELECT wf.path, wf.file_fingerprint, wf.is_analyzed, wf.thumbnail_path,
-                  fc.content, fc.ocr, fc.lrc, fc.asr, fc.exif, fc.analysis_stats
+                  COALESCE(length(fc.content), 0) AS content_len,
+                  CASE WHEN fc.content IS NOT NULL AND hex(substr(fc.content, 1, 1)) = '00' THEN 1 ELSE 0 END AS content_raw_head,
+                  COALESCE(length(fc.ocr), 0) AS ocr_len,
+                  CASE WHEN fc.ocr IS NOT NULL AND hex(substr(fc.ocr, 1, 1)) = '00' THEN 1 ELSE 0 END AS ocr_raw_head,
+                  COALESCE(length(fc.lrc), 0) AS lrc_len,
+                  CASE WHEN fc.lrc IS NOT NULL AND hex(substr(fc.lrc, 1, 1)) = '00' THEN 1 ELSE 0 END AS lrc_raw_head,
+                  COALESCE(length(fc.asr), 0) AS asr_len,
+                  CASE WHEN fc.asr IS NOT NULL AND hex(substr(fc.asr, 1, 1)) = '00' THEN 1 ELSE 0 END AS asr_raw_head,
+                  fc.analysis_stats
            FROM workspace_files wf
            LEFT JOIN file_contents fc ON fc.file_fingerprint = wf.file_fingerprint
            WHERE wf.workspace_id = ? AND wf.path IN (${placeholders})`
@@ -487,6 +544,114 @@ export class StageReusePlanner {
       }
     }
 
+    // 第二级按需极小列（1..16B）精确复核 + 极少数历史图片/视频行按需拉取 exif
+    const tinyRecheckFps = new Set<string>()
+    const exifNeededFps = new Set<string>()
+    const recheckedPresence = new Map<string, boolean>()
+    const exifByFp = new Map<string, Buffer | string | null>()
+
+    for (const item of slice) {
+      const p = (item as any).file_path || item.path
+      const row = p ? rowByPath.get(p) : undefined
+      const fp = row?.file_fingerprint
+      if (!row || !fp) continue
+
+      const fields: PresenceField[] = ['content', 'ocr', 'lrc', 'asr']
+      for (const field of fields) {
+        if (classifyBlobPresence(row[`${field}_len`], row[`${field}_raw_head`]) === 'recheck') {
+          tinyRecheckFps.add(fp)
+          break
+        }
+      }
+
+      const category = getFileCategory(p)
+      if (
+        (category === FileCategory.IMAGE ||
+          (category === FileCategory.VIDEO &&
+            effectiveConfig.capabilities.videoVisualAnalysisEnabled)) &&
+        effectiveConfig.capabilities.nsfwEffectivelyEnabled
+      ) {
+        const parsed = parseAnalysisStatsSafe(row.analysis_stats)
+        if (parsed.appliedCapabilities?.nsfwApplied === undefined) {
+          exifNeededFps.add(fp)
+        }
+      }
+    }
+
+    if (tinyRecheckFps.size > 0) {
+      const list = Array.from(tinyRecheckFps)
+      const ph = list.map(() => '?').join(',')
+      try {
+        const tinyRows = db
+          .prepare(
+            `SELECT file_fingerprint,
+                    CASE WHEN length(content) BETWEEN 1 AND ${TINY_BLOB_RECHECK_MAX_BYTES} THEN content ELSE NULL END AS content,
+                    CASE WHEN length(ocr) BETWEEN 1 AND ${TINY_BLOB_RECHECK_MAX_BYTES} THEN ocr ELSE NULL END AS ocr,
+                    CASE WHEN length(lrc) BETWEEN 1 AND ${TINY_BLOB_RECHECK_MAX_BYTES} THEN lrc ELSE NULL END AS lrc,
+                    CASE WHEN length(asr) BETWEEN 1 AND ${TINY_BLOB_RECHECK_MAX_BYTES} THEN asr ELSE NULL END AS asr
+             FROM file_contents
+             WHERE file_fingerprint IN (${ph})`
+          )
+          .all(...list) as Array<{
+          file_fingerprint: string
+          content?: Buffer | string | null
+          ocr?: Buffer | string | null
+          lrc?: Buffer | string | null
+          asr?: Buffer | string | null
+        }>
+        for (const tr of tinyRows) {
+          if (tr.content != null) {
+            recheckedPresence.set(
+              `${tr.file_fingerprint}:content`,
+              safeDecompress(tr.content).length > 0
+            )
+          }
+          if (tr.ocr != null) {
+            recheckedPresence.set(`${tr.file_fingerprint}:ocr`, safeDecompress(tr.ocr).length > 0)
+          }
+          if (tr.lrc != null) {
+            recheckedPresence.set(`${tr.file_fingerprint}:lrc`, safeDecompress(tr.lrc).length > 0)
+          }
+          if (tr.asr != null) {
+            recheckedPresence.set(`${tr.file_fingerprint}:asr`, safeDecompress(tr.asr).length > 0)
+          }
+        }
+      } catch (err) {
+        if (!isNoSuchTableError(err)) {
+          logger.warn(
+            LogCategory.ANALYSIS_QUEUE,
+            '[StageReusePlanner] 极小 BLOB 二次复核失败:',
+            err
+          )
+          throw err
+        }
+      }
+    }
+
+    if (exifNeededFps.size > 0) {
+      const list = Array.from(exifNeededFps)
+      const ph = list.map(() => '?').join(',')
+      try {
+        const exifRows = db
+          .prepare(
+            `SELECT file_fingerprint, exif FROM file_contents WHERE file_fingerprint IN (${ph})`
+          )
+          .all(...list) as Array<{ file_fingerprint: string; exif?: Buffer | string | null }>
+        for (const er of exifRows) {
+          exifByFp.set(er.file_fingerprint, er.exif ?? null)
+        }
+      } catch (err) {
+        if (!isNoSuchTableError(err)) {
+          logger.warn(
+            LogCategory.ANALYSIS_QUEUE,
+            '[StageReusePlanner] 按需查询历史 exif 失败:',
+            err
+          )
+          throw err
+        }
+      }
+    }
+
     const { profile, targetDim } = resolveTargetProfileAndDim()
     const probeKeysSet = new Set<string>()
     for (const item of slice) {
@@ -518,7 +683,9 @@ export class StageReusePlanner {
     for (let i = 0; i < allProbeKeys.length; i += MAX_GET_VECTORS_BATCH) {
       const batchKeys = allProbeKeys.slice(i, i + MAX_GET_VECTORS_BATCH)
       try {
-        const res = await omniClient.getVectors(batchKeys, targetDim, 10000)
+        const res = omniClient.checkVectorsExist
+          ? await omniClient.checkVectorsExist(batchKeys, targetDim, 10000)
+          : await omniClient.getVectors(batchKeys, targetDim, 10000)
         if (!res || !Array.isArray(res.vectors)) {
           vectorProbeErrored = true
         } else {
@@ -569,7 +736,8 @@ export class StageReusePlanner {
       const missingReasons = evaluateRowCompleteness({
         filePath: p,
         fingerprint: fp,
-        row,
+        row: exifByFp.has(fp) ? { ...row, exif: exifByFp.get(fp) } : row,
+        recheckedPresence,
         parsedStats,
         videoChunks: videoChunksByFp.get(fp),
         seg0: seg0ByFp.get(fp),
@@ -609,7 +777,15 @@ export class StageReusePlanner {
     const row = db
       .prepare(
         `SELECT wf.path, wf.file_fingerprint, wf.is_analyzed, wf.thumbnail_path,
-                fc.content, fc.ocr, fc.lrc, fc.asr, fc.exif, fc.analysis_stats
+                COALESCE(length(fc.content), 0) AS content_len,
+                CASE WHEN fc.content IS NOT NULL AND hex(substr(fc.content, 1, 1)) = '00' THEN 1 ELSE 0 END AS content_raw_head,
+                COALESCE(length(fc.ocr), 0) AS ocr_len,
+                CASE WHEN fc.ocr IS NOT NULL AND hex(substr(fc.ocr, 1, 1)) = '00' THEN 1 ELSE 0 END AS ocr_raw_head,
+                COALESCE(length(fc.lrc), 0) AS lrc_len,
+                CASE WHEN fc.lrc IS NOT NULL AND hex(substr(fc.lrc, 1, 1)) = '00' THEN 1 ELSE 0 END AS lrc_raw_head,
+                COALESCE(length(fc.asr), 0) AS asr_len,
+                CASE WHEN fc.asr IS NOT NULL AND hex(substr(fc.asr, 1, 1)) = '00' THEN 1 ELSE 0 END AS asr_raw_head,
+                fc.analysis_stats
          FROM workspace_files wf
          LEFT JOIN file_contents fc ON fc.file_fingerprint = ?
          WHERE wf.workspace_id = ? AND wf.path = ?`
@@ -623,6 +799,65 @@ export class StageReusePlanner {
     const parsedStats = parseAnalysisStatsSafe(effectiveRow.analysis_stats)
     const category = getFileCategory(filePath)
     const { profile, targetDim } = resolveTargetProfileAndDim()
+
+    const recheckedPresence = new Map<string, boolean>()
+    const needsTinyRecheck = (['content', 'ocr', 'lrc', 'asr'] as PresenceField[]).some(
+      f =>
+        classifyBlobPresence(effectiveRow[`${f}_len`], effectiveRow[`${f}_raw_head`]) === 'recheck'
+    )
+    if (needsTinyRecheck) {
+      try {
+        const tr = db
+          .prepare(
+            `SELECT CASE WHEN length(content) BETWEEN 1 AND ${TINY_BLOB_RECHECK_MAX_BYTES} THEN content ELSE NULL END AS content,
+                    CASE WHEN length(ocr) BETWEEN 1 AND ${TINY_BLOB_RECHECK_MAX_BYTES} THEN ocr ELSE NULL END AS ocr,
+                    CASE WHEN length(lrc) BETWEEN 1 AND ${TINY_BLOB_RECHECK_MAX_BYTES} THEN lrc ELSE NULL END AS lrc,
+                    CASE WHEN length(asr) BETWEEN 1 AND ${TINY_BLOB_RECHECK_MAX_BYTES} THEN asr ELSE NULL END AS asr
+             FROM file_contents WHERE file_fingerprint = ?`
+          )
+          .get(fingerprint) as any
+        if (tr) {
+          for (const f of ['content', 'ocr', 'lrc', 'asr'] as PresenceField[]) {
+            if (tr[f] != null) {
+              recheckedPresence.set(`${fingerprint}:${f}`, safeDecompress(tr[f]).length > 0)
+            }
+          }
+        }
+      } catch (err) {
+        if (!isNoSuchTableError(err)) {
+          logger.warn(
+            LogCategory.ANALYSIS_QUEUE,
+            `[StageReusePlanner] 单项极小 BLOB 二次复核失败: fp=${fingerprint}`,
+            err
+          )
+        }
+      }
+    }
+
+    if (
+      (category === FileCategory.IMAGE ||
+        (category === FileCategory.VIDEO &&
+          effectiveConfig.capabilities.videoVisualAnalysisEnabled)) &&
+      effectiveConfig.capabilities.nsfwEffectivelyEnabled &&
+      parsedStats.appliedCapabilities?.nsfwApplied === undefined
+    ) {
+      try {
+        const exifRow = db
+          .prepare('SELECT exif FROM file_contents WHERE file_fingerprint = ?')
+          .get(fingerprint) as { exif?: Buffer | string | null } | undefined
+        if (exifRow?.exif != null) {
+          effectiveRow.exif = exifRow.exif
+        }
+      } catch (err) {
+        if (!isNoSuchTableError(err)) {
+          logger.warn(
+            LogCategory.ANALYSIS_QUEUE,
+            `[StageReusePlanner] 单项按需查询 exif 失败: fp=${fingerprint}`,
+            err
+          )
+        }
+      }
+    }
 
     let videoChunks: any[] | undefined
     let seg0: any | undefined
@@ -698,7 +933,9 @@ export class StageReusePlanner {
     let vectorProbeErrored = false
     if (probeKeys.length > 0) {
       try {
-        const res = await omniClient.getVectors(probeKeys, targetDim, 10000)
+        const res = omniClient.checkVectorsExist
+          ? await omniClient.checkVectorsExist(probeKeys, targetDim, 10000)
+          : await omniClient.getVectors(probeKeys, targetDim, 10000)
         if (!res || !Array.isArray(res.vectors)) {
           vectorProbeErrored = true
         } else {
@@ -721,6 +958,7 @@ export class StageReusePlanner {
       filePath,
       fingerprint,
       row: effectiveRow,
+      recheckedPresence,
       parsedStats,
       videoChunks,
       seg0,
@@ -742,6 +980,7 @@ function evaluateRowCompleteness(ctx: {
   filePath: string
   fingerprint: string
   row: ContentCandidateRow | undefined
+  recheckedPresence?: Map<string, boolean>
   parsedStats: ReturnType<typeof parseAnalysisStatsSafe>
   videoChunks: any[] | undefined
   seg0: any | undefined
@@ -755,6 +994,7 @@ function evaluateRowCompleteness(ctx: {
     filePath,
     fingerprint,
     row,
+    recheckedPresence,
     parsedStats,
     videoChunks,
     seg0,
@@ -842,10 +1082,10 @@ function evaluateRowCompleteness(ctx: {
     }
   }
 
-  const hasContent = safeDecompress(row?.content).length > 0
-  const hasOcr = safeDecompress(row?.ocr).length > 0
-  const hasLrc = safeDecompress(row?.lrc).length > 0
-  const hasAsr = safeDecompress(row?.asr).length > 0
+  const hasContent = resolveFieldPresence(row, 'content', recheckedPresence, fingerprint)
+  const hasOcr = resolveFieldPresence(row, 'ocr', recheckedPresence, fingerprint)
+  const hasLrc = resolveFieldPresence(row, 'lrc', recheckedPresence, fingerprint)
+  const hasAsr = resolveFieldPresence(row, 'asr', recheckedPresence, fingerprint)
 
   let hasContentRatingInExif = false
   const exifRaw = safeDecompress(row?.exif)
