@@ -36,6 +36,7 @@ const contentCode = concept('内容标签')
 vi.mock('../../../system/omni-service', () => ({
   omniService: {
     clusterDocuments: vi.fn(),
+    batchEmbedText: vi.fn(),
     isReady: vi.fn(() => true)
   }
 }))
@@ -3212,7 +3213,12 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
         byCode: new Map([
           [
             'builtin.content_tags',
-            { id: 28, code: 'builtin.content_tags', name: '内容标签', flag: { isPanDimension: true } }
+            {
+              id: 28,
+              code: 'builtin.content_tags',
+              name: '内容标签',
+              flag: { isPanDimension: true }
+            }
           ]
         ]),
         byId: new Map(),
@@ -3462,7 +3468,9 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
     expect(ontologyNode?.meta?.namingTier).toBe('ontology')
     expect(ontologyNode?.meta?.isMedoidFallback).toBeUndefined()
 
-    const medoidNode = group.tags.find(t => t.meta?.isClusterNode && t.meta?.namingTier === 'medoid')
+    const medoidNode = group.tags.find(
+      t => t.meta?.isClusterNode && t.meta?.namingTier === 'medoid'
+    )
     expect(medoidNode?.meta?.isMedoidFallback).toBe(true)
   })
 
@@ -3821,5 +3829,156 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
     expect(reloaded[0].memberTagKeys).not.toContain('tag_far')
 
     db.close()
+  })
+
+  it('gemma_unified 档位下 batchEmbedText 必须透传 profile/dim 且按 .vectors 回写 tag_embeddings', async () => {
+    clearPanDimensionClusterCache()
+    const { ConfigOrchestrator } = await import('../../../../config/config-orchestrator')
+    const { decodeFloat32Blob } = await import('../pan-cluster-persistence')
+    const db = new Database(':memory:')
+    db.exec(`
+      CREATE TABLE tag_embeddings (
+        tag_key TEXT NOT NULL,
+        embedding_profile TEXT NOT NULL,
+        embedding_dim INTEGER NOT NULL,
+        vector_blob BLOB NOT NULL,
+        updated_at INTEGER NOT NULL,
+        PRIMARY KEY (tag_key, embedding_profile, embedding_dim)
+      );
+      CREATE TABLE pan_cluster_snapshots (
+        workspace_id TEXT NOT NULL,
+        root_group_code TEXT NOT NULL,
+        media_domain TEXT NOT NULL,
+        cluster_id TEXT NOT NULL,
+        concept_code TEXT,
+        display_name TEXT NOT NULL,
+        naming_tier TEXT NOT NULL,
+        centroid_blob BLOB,
+        member_tag_keys_json TEXT NOT NULL,
+        embedding_profile TEXT NOT NULL,
+        updated_at INTEGER NOT NULL,
+        PRIMARY KEY (workspace_id, root_group_code, media_domain, cluster_id)
+      );
+      CREATE TABLE user_cluster_overrides (
+        workspace_id TEXT NOT NULL,
+        root_group_code TEXT NOT NULL,
+        override_id TEXT NOT NULL,
+        override_type TEXT NOT NULL CHECK (override_type IN ('rename', 'pin', 'split', 'move_member')),
+        target_cluster_id TEXT NOT NULL,
+        payload_json TEXT NOT NULL,
+        updated_at INTEGER NOT NULL,
+        PRIMARY KEY (workspace_id, root_group_code, override_id)
+      );
+    `)
+
+    const configSpy = vi.spyOn(ConfigOrchestrator, 'getInstance').mockReturnValue({
+      getValue: (key: string) => {
+        if (key === 'AI_EMBEDDING_PROFILE') return 'gemma_unified'
+        if (key === 'EMBEDDING_MRL_DIMENSION') return 512
+        return undefined
+      },
+      getEmbeddingDim: () => 512
+    } as any)
+
+    try {
+      const vec512A = Array.from({ length: 512 }, (_, i) => (i === 0 ? 1 : 0))
+      const vec512B = Array.from({ length: 512 }, (_, i) => (i === 1 ? 1 : 0))
+      vi.mocked(omniService.isReady).mockReturnValue(true)
+      vi.mocked(omniService.batchEmbedText).mockResolvedValueOnce({
+        vectors: [vec512A, vec512B],
+        count: 2,
+        dim: 512,
+        profile: 'gemma_unified',
+        durationMs: 4
+      } as any)
+      vi.mocked(omniService.clusterDocuments).mockResolvedValueOnce({
+        success: true,
+        result: {
+          clusters: [
+            {
+              fingerprints: ['tag_gemma_1', 'tag_gemma_2'],
+              folderName: '城市风光',
+              path: ['城市风光'],
+              namingTier: 'consensus',
+              centroidEmbedding: vec512A
+            }
+          ],
+          unclassifiedFiles: [],
+          durationMs: 2
+        }
+      } as any)
+
+      const ctx: any = {
+        db,
+        _omniChildrenMap: new Map(),
+        _panClusterChildrenMap: new Map(),
+        ...tagTreeQueryDimensionTreeMixin
+      }
+
+      const group: DimensionGroup = {
+        id: 28,
+        name: '内容标签',
+        code: 'builtin.content_tags',
+        level: 0,
+        tags: [
+          {
+            dimensionId: 28,
+            dimensionCode: 'builtin.content_tags',
+            dimensionName: '内容标签',
+            tagValue: '城市夜景',
+            fileCount: 3,
+            level: 1,
+            code: 'tag_gemma_1',
+            viaParentCode: 'builtin.content_tags'
+          },
+          {
+            dimensionId: 28,
+            dimensionCode: 'builtin.content_tags',
+            dimensionName: '内容标签',
+            tagValue: '霓虹街景',
+            fileCount: 2,
+            level: 1,
+            code: 'tag_gemma_2',
+            viaParentCode: 'builtin.content_tags'
+          }
+        ]
+      }
+
+      await ctx.clusterPanDimensionTags([group], {}, undefined, { workspaceId: 108 })
+
+      expect(omniService.batchEmbedText).toHaveBeenCalledTimes(1)
+      expect(omniService.batchEmbedText).toHaveBeenCalledWith(
+        ['城市夜景', '霓虹街景'],
+        expect.objectContaining({
+          profile: 'gemma_unified',
+          dim: 512,
+          timeoutMs: expect.any(Number)
+        })
+      )
+
+      const clusterCallArgs = vi.mocked(omniService.clusterDocuments).mock.calls[0]
+      expect(clusterCallArgs?.[0]).toMatchObject({
+        embeddingProfile: 'gemma_unified',
+        embeddingDim: 512
+      })
+      expect(clusterCallArgs?.[0]?.documents).toHaveLength(2)
+      expect(clusterCallArgs?.[0]?.documents?.[0]?.embedding).toHaveLength(512)
+      expect(clusterCallArgs?.[0]?.documents?.[1]?.embedding).toHaveLength(512)
+
+      const rows = db
+        .prepare(
+          `SELECT tag_key, vector_blob FROM tag_embeddings
+           WHERE embedding_profile = ? AND embedding_dim = ?
+           ORDER BY tag_key ASC`
+        )
+        .all('gemma_unified', 512) as Array<{ tag_key: string; vector_blob: Buffer }>
+      expect(rows).toHaveLength(2)
+      expect(rows.map(r => r.tag_key)).toEqual(['tag_gemma_1', 'tag_gemma_2'])
+      expect(decodeFloat32Blob(rows[0].vector_blob)).toHaveLength(512)
+      expect(decodeFloat32Blob(rows[1].vector_blob)).toHaveLength(512)
+    } finally {
+      configSpy.mockRestore()
+      db.close()
+    }
   })
 })
