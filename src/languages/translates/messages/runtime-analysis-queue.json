@@ -140,8 +140,8 @@
     "fr-FR": "Le service d'IA est temporairement occupé, veuillez réessayer plus tard",
     "ko-KR": "인공 지능 서비스는 일시적으로 사용 중입니다,나중에 다시 시도하십시오",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/analysis-orchestrator-worker.ts(11030-11049)",
-      "src/electron/runtime-services/analysis-queue-service/analysis-orchestrator-worker.ts(17582-17601)"
+      "src/electron/runtime-services/analysis-queue-service/analysis-orchestrator-worker.ts(11038-11057)",
+      "src/electron/runtime-services/analysis-queue-service/analysis-orchestrator-worker.ts(17642-17661)"
     ],
     "$id": 32689,
     "$reviewed": {
@@ -167,9 +167,9 @@
     "fr-FR": "Les balises AI ne sont pas disponibles",
     "ko-KR": "인공 지능 태그를 사용할 수 없습니다",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/analysis-queue-service.ts(21507-21519)",
-      "src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(145156-145168)",
-      "src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(148772-148784)"
+      "src/electron/runtime-services/analysis-queue-service/analysis-queue-service.ts(22271-22283)",
+      "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(3633-3645)",
+      "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(6873-6885)"
     ],
     "$id": 32690,
     "$reviewed": {
@@ -195,7 +195,7 @@
     "fr-FR": "L'IA travaille actuellement, comme l'analyse de la file d'attente. Veuillez arrêter, puis demander à nouveau.",
     "ko-KR": "현재 대기열 분석 등 AI가 작동하고 있다. 중지한 후 다시 요청하세요.",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/analysis-queue-service.ts(71517-71546)"
+      "src/electron/runtime-services/analysis-queue-service/analysis-queue-service.ts(73949-73978)"
     ],
     "$id": 11304,
     "$reviewed": {
@@ -221,8 +221,8 @@
     "fr-FR": "Allez dans les paramètres",
     "ko-KR": "설정으로 이동",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/analysis-write-dispatcher.ts(7546-7554)",
-      "src/electron/runtime-services/analysis-queue-service/analysis-write-dispatcher.ts(7905-7913)"
+      "src/electron/runtime-services/analysis-queue-service/analysis-write-dispatcher.ts(13969-13977)",
+      "src/electron/runtime-services/analysis-queue-service/analysis-write-dispatcher.ts(14328-14336)"
     ],
     "$id": 4521,
     "$reviewed": {
@@ -248,7 +248,7 @@
     "fr-FR": "Le temps d'analyse est trop long",
     "ko-KR": "분석 시간이 너무 깁니다",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/analysis-write-dispatcher.ts(7725-7735)"
+      "src/electron/runtime-services/analysis-queue-service/analysis-write-dispatcher.ts(14148-14158)"
     ],
     "$id": 38305,
     "$reviewed": {
@@ -274,7 +274,7 @@
     "fr-FR": "Il est recommandé de passer à un schéma d'identification plus léger dans les paramètres",
     "ko-KR": "이 설정에서 가벼운 식별 방식으로 변경하는 것이 좋습니다",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/analysis-write-dispatcher.ts(7754-7775)"
+      "src/electron/runtime-services/analysis-queue-service/analysis-write-dispatcher.ts(14177-14198)"
     ],
     "$id": 38306,
     "$reviewed": {
@@ -300,8 +300,8 @@
     "fr-FR": "Quota épuisé : {count} fichiers de répertoires privés ont été analysés, le quota actuel est de {quota} fichiers. Vous pouvez inviter des amis pour débloquer plus de quota.",
     "ko-KR": "할당량 소진: 프라이빗 디렉토리 파일 {count} 개를 분석했으며, 현재 할당량은 {quota} 개 파일입니다. 친구 초대로 더 많은 한도를 해제할 수 있습니다.",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/directory-processor.ts(3437-3517)",
-      "src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(26891-26971)"
+      "src/electron/runtime-services/analysis-queue-service/directory-processor.ts(3808-3888)",
+      "src/electron/runtime-services/analysis-queue-service/file-processor/stage1-identity-and-cache.ts(10709-10785)"
     ],
     "$id": 11053,
     "$reviewed": {
@@ -327,8 +327,8 @@
     "fr-FR": "Il est recommandé de passer à un modèle d'IA avec de faibles besoins en mémoire",
     "ko-KR": "메모리 요구 사항이 낮은 AI 모델로 전환하는 것이 좋습니다.",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/directory-processor.ts(10406-10424)",
-      "src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(143297-143315)"
+      "src/electron/runtime-services/analysis-queue-service/directory-processor.ts(10796-10814)",
+      "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(1930-1948)"
     ],
     "$id": 2977,
     "$reviewed": {
@@ -354,7 +354,7 @@
     "fr-FR": "La base de données n'est pas connectée et les éléments en attente ne peuvent pas être effacés.",
     "ko-KR": "데이터베이스 연결이 없어 처리 대기 항목을 비울 수 없습니다",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/queue-manager.ts(21374-21394)"
+      "src/electron/runtime-services/analysis-queue-service/queue-manager.ts(22378-22398)"
     ],
     "$id": 8129,
     "$reviewed": {
@@ -381,7 +381,7 @@
     "ko-KR": "데이터베이스가 초기화되지 않았습니다",
     "$files": [
       "src/electron/runtime-services/analysis-queue-service/file-processor/handle-empty-file.ts(691-702)",
-      "src/electron/runtime-services/analysis-queue-service/file-processor/save-cloud-result.ts(1953-1964)",
+      "src/electron/runtime-services/analysis-queue-service/file-processor/save-cloud-result.ts(3156-3167)",
       "src/electron/runtime-services/analysis-queue-service/file-processor/save-local-cache-result.ts(1621-1632)"
     ],
     "$id": 8130,
@@ -475,136 +475,6 @@
       "ko-KR": "a9a03ba3",
       "pt-PT": "944dfc31",
       "ru-RU": "7ea1e6ff"
-    }
-  },
-  "建议减少 PDF 分析页数或关闭 OCR 功能": {
-    "en-US": "It is recommended to reduce the number of PDF analysis pages or turn off the OCR function",
-    "es-ES": "Se recomienda reducir el número de páginas de análisis de PDF o desactivar la función OCR.",
-    "ar-EG": "يوصى بتقليل عدد صفحات تحليل PDF أو إيقاف تشغيل وظيفة التعرف الضوئي على الحروف",
-    "pt-PT": "Recomenda-se reduzir o número de páginas de análise de PDF ou desligar a função OCR",
-    "ru-RU": "Рекомендуется уменьшить количество страниц анализа PDF или отключить функцию OCR.",
-    "ja-JP": "PDF解析ページ数を減らすか、OCR機能をオフにすることをお勧めします。",
-    "de-DE": "Es wird empfohlen, die Anzahl der PDF-Analyseseiten zu reduzieren oder die OCR-Funktion auszuschalten",
-    "fr-FR": "Il est recommandé de réduire le nombre de pages d'analyse PDF ou de désactiver la fonction OCR",
-    "ko-KR": "PDF 분석 페이지 수를 줄이거나 OCR 기능을 끄는 것이 좋습니다",
-    "$files": [
-      "src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(143337-143364)"
-    ],
-    "$id": 11054,
-    "$reviewed": {
-      "ar-EG": "bc49b961",
-      "de-DE": "50790333",
-      "en-US": "4831e102",
-      "es-ES": "fb864b77",
-      "fr-FR": "c7a817ae",
-      "ja-JP": "ba9b97fa",
-      "ko-KR": "563eb701",
-      "pt-PT": "7f4b4b51",
-      "ru-RU": "ed23f9c4"
-    }
-  },
-  "图片或视频文件已损坏，无法完成画面识别": {
-    "en-US": "The image or video file is corrupted and visual recognition cannot be completed",
-    "es-ES": "El archivo de imagen o vídeo está dañado y no se puede completar el reconocimiento visual",
-    "ar-EG": "ملف الصورة أو الفيديو تالف ولا يمكن إكمال التعرف البصري",
-    "pt-PT": "O ficheiro de imagem ou vídeo está danificado e não é possível concluir o reconhecimento visual",
-    "ru-RU": "Файл изображения или видео повреждён — невозможно выполнить визуальное распознавание",
-    "ja-JP": "画像または動画ファイルが破損しているため、映像認識を完了できません",
-    "de-DE": "Die Bild- oder Videodatei ist beschädigt; die visuelle Erkennung konnte nicht abgeschlossen werden",
-    "fr-FR": "Le fichier image ou vidéo est endommagé et la reconnaissance visuelle ne peut pas être terminée",
-    "ko-KR": "이미지 또는 동영상 파일이 손상되어 영상 인식을 완료할 수 없습니다",
-    "$files": [
-      "src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(144271-144294)"
-    ],
-    "$id": 32691,
-    "$reviewed": {
-      "ar-EG": "114898cf",
-      "de-DE": "76eb49ec",
-      "en-US": "4d1c3eb9",
-      "es-ES": "3cc331ff",
-      "fr-FR": "a0cd88d3",
-      "ja-JP": "bccff011",
-      "ko-KR": "9b11413a",
-      "pt-PT": "909ac95b",
-      "ru-RU": "42aa6f62"
-    }
-  },
-  "需要更新应用后才能继续使用 AI 标签": {
-    "en-US": "You need to update the app to continue using the AI tag",
-    "es-ES": "Debe actualizar la aplicación para continuar usando la etiqueta AI",
-    "ar-EG": "تحتاج إلى تحديث التطبيق لمواصلة استخدام علامة الذكاء الاصطناعي",
-    "pt-PT": "Você precisa atualizar o aplicativo para continuar usando a tag AI",
-    "ru-RU": "Вам необходимо обновить приложение, чтобы продолжать использовать тег искусственного интеллекта",
-    "ja-JP": "AIタグを引き続き使用するには、アプリを更新する必要があります",
-    "de-DE": "Sie müssen die App aktualisieren, um das AI-Tag weiterhin verwenden zu können",
-    "fr-FR": "Vous devez mettre à jour l'application pour continuer à utiliser le tag AI",
-    "ko-KR": "당신은 인공 지능 태그를 계속 사용하려면 응용 프로그램을 업데이트해야합니다",
-    "$files": [
-      "src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(148729-148752)"
-    ],
-    "$id": 32692,
-    "$reviewed": {
-      "ar-EG": "ef06b866",
-      "de-DE": "2ff4bf5f",
-      "en-US": "ad644d99",
-      "es-ES": "0a1de9a0",
-      "fr-FR": "4b8da601",
-      "ja-JP": "df0a34e8",
-      "ko-KR": "0d71c87c",
-      "pt-PT": "1a1462b1",
-      "ru-RU": "dca61040"
-    }
-  },
-  "画面识别服务返回异常，请稍后重试": {
-    "en-US": "Visual recognition service returned an error, please try again later",
-    "es-ES": "El servicio de reconocimiento visual devolvió un error; inténtelo de nuevo más tarde",
-    "ar-EG": "أرجعت خدمة التعرف البصري خطأً، يرجى المحاولة لاحقًا",
-    "pt-PT": "O serviço de reconhecimento visual devolveu um erro; tente novamente mais tarde",
-    "ru-RU": "Служба визуального распознавания вернула ошибку, повторите попытку позже",
-    "ja-JP": "映像認識サービスでエラーが発生しました。しばらくしてから再試行してください",
-    "de-DE": "Der visuelle Erkennungsdienst hat einen Fehler gemeldet, bitte versuchen Sie es später erneut",
-    "fr-FR": "Le service de reconnaissance visuelle a renvoyé une erreur, veuillez réessayer plus tard",
-    "ko-KR": "영상 인식 서비스에서 오류가 발생했습니다. 잠시 후 다시 시도해 주세요",
-    "$files": [
-      "src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(150098-150118)"
-    ],
-    "$id": 32693,
-    "$reviewed": {
-      "ar-EG": "b4fbe8f4",
-      "de-DE": "9b7fd1de",
-      "en-US": "366d993d",
-      "es-ES": "3223f550",
-      "fr-FR": "c4a41a2f",
-      "ja-JP": "69895a7f",
-      "ko-KR": "6170c89e",
-      "pt-PT": "3ce2d4af",
-      "ru-RU": "e160bd04"
-    }
-  },
-  "画面识别暂时失败，请稍后重试": {
-    "en-US": "Visual recognition temporarily failed, please try again later",
-    "es-ES": "El reconocimiento visual falló temporalmente; inténtelo de nuevo más tarde",
-    "ar-EG": "فشل التعرف البصري مؤقتًا، يرجى المحاولة لاحقًا",
-    "pt-PT": "O reconhecimento visual falhou temporariamente; tente novamente mais tarde",
-    "ru-RU": "Временный сбой визуального распознавания, повторите попытку позже",
-    "ja-JP": "映像認識が一時的に失敗しました。しばらくしてから再試行してください",
-    "de-DE": "Visuelle Erkennung vorübergehend fehlgeschlagen, bitte versuchen Sie es später erneut",
-    "fr-FR": "La reconnaissance visuelle a temporairement échoué, veuillez réessayer plus tard",
-    "ko-KR": "영상 인식이 일시적으로 실패했습니다. 잠시 후 다시 시도해 주세요",
-    "$files": [
-      "src/electron/runtime-services/analysis-queue-service/file-processor/index.ts(151019-151037)"
-    ],
-    "$id": 32694,
-    "$reviewed": {
-      "ar-EG": "968ea0f8",
-      "de-DE": "22d0d15a",
-      "en-US": "9c89cc64",
-      "es-ES": "13828090",
-      "fr-FR": "1abf486e",
-      "ja-JP": "becb4f09",
-      "ko-KR": "5e8a411a",
-      "pt-PT": "e7cd70b6",
-      "ru-RU": "99038b24"
     }
   },
   "AI 服务未就绪": {
@@ -710,6 +580,136 @@
       "ko-KR": "a92bb989",
       "pt-PT": "5b3391ac",
       "ru-RU": "50e0ba58"
+    }
+  },
+  "建议减少 PDF 分析页数或关闭 OCR 功能": {
+    "en-US": "It is recommended to reduce the number of PDF analysis pages or turn off the OCR function",
+    "es-ES": "Se recomienda reducir el número de páginas de análisis de PDF o desactivar la función OCR.",
+    "ar-EG": "يوصى بتقليل عدد صفحات تحليل PDF أو إيقاف تشغيل وظيفة التعرف الضوئي على الحروف",
+    "pt-PT": "Recomenda-se reduzir o número de páginas de análise de PDF ou desligar a função OCR",
+    "ru-RU": "Рекомендуется уменьшить количество страниц анализа PDF или отключить функцию OCR.",
+    "ja-JP": "PDF解析ページ数を減らすか、OCR機能をオフにすることをお勧めします。",
+    "de-DE": "Es wird empfohlen, die Anzahl der PDF-Analyseseiten zu reduzieren oder die OCR-Funktion auszuschalten",
+    "fr-FR": "Il est recommandé de réduire le nombre de pages d'analyse PDF ou de désactiver la fonction OCR",
+    "ko-KR": "PDF 분석 페이지 수를 줄이거나 OCR 기능을 끄는 것이 좋습니다",
+    "$files": [
+      "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(1966-1993)"
+    ],
+    "$id": 11054,
+    "$reviewed": {
+      "ar-EG": "bc49b961",
+      "de-DE": "50790333",
+      "en-US": "4831e102",
+      "es-ES": "fb864b77",
+      "fr-FR": "c7a817ae",
+      "ja-JP": "ba9b97fa",
+      "ko-KR": "563eb701",
+      "pt-PT": "7f4b4b51",
+      "ru-RU": "ed23f9c4"
+    }
+  },
+  "图片或视频文件已损坏，无法完成画面识别": {
+    "en-US": "The image or video file is corrupted and visual recognition cannot be completed",
+    "es-ES": "El archivo de imagen o vídeo está dañado y no se puede completar el reconocimiento visual",
+    "ar-EG": "ملف الصورة أو الفيديو تالف ولا يمكن إكمال التعرف البصري",
+    "pt-PT": "O ficheiro de imagem ou vídeo está danificado e não é possível concluir o reconhecimento visual",
+    "ru-RU": "Файл изображения или видео повреждён — невозможно выполнить визуальное распознавание",
+    "ja-JP": "画像または動画ファイルが破損しているため、映像認識を完了できません",
+    "de-DE": "Die Bild- oder Videodatei ist beschädigt; die visuelle Erkennung konnte nicht abgeschlossen werden",
+    "fr-FR": "Le fichier image ou vidéo est endommagé et la reconnaissance visuelle ne peut pas être terminée",
+    "ko-KR": "이미지 또는 동영상 파일이 손상되어 영상 인식을 완료할 수 없습니다",
+    "$files": [
+      "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(2836-2859)"
+    ],
+    "$id": 32691,
+    "$reviewed": {
+      "ar-EG": "114898cf",
+      "de-DE": "76eb49ec",
+      "en-US": "4d1c3eb9",
+      "es-ES": "3cc331ff",
+      "fr-FR": "a0cd88d3",
+      "ja-JP": "bccff011",
+      "ko-KR": "9b11413a",
+      "pt-PT": "909ac95b",
+      "ru-RU": "42aa6f62"
+    }
+  },
+  "需要更新应用后才能继续使用 AI 标签": {
+    "en-US": "You need to update the app to continue using the AI tag",
+    "es-ES": "Debe actualizar la aplicación para continuar usando la etiqueta AI",
+    "ar-EG": "تحتاج إلى تحديث التطبيق لمواصلة استخدام علامة الذكاء الاصطناعي",
+    "pt-PT": "Você precisa atualizar o aplicativo para continuar usando a tag AI",
+    "ru-RU": "Вам необходимо обновить приложение, чтобы продолжать использовать тег искусственного интеллекта",
+    "ja-JP": "AIタグを引き続き使用するには、アプリを更新する必要があります",
+    "de-DE": "Sie müssen die App aktualisieren, um das AI-Tag weiterhin verwenden zu können",
+    "fr-FR": "Vous devez mettre à jour l'application pour continuer à utiliser le tag AI",
+    "ko-KR": "당신은 인공 지능 태그를 계속 사용하려면 응용 프로그램을 업데이트해야합니다",
+    "$files": [
+      "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(6834-6857)"
+    ],
+    "$id": 32692,
+    "$reviewed": {
+      "ar-EG": "ef06b866",
+      "de-DE": "2ff4bf5f",
+      "en-US": "ad644d99",
+      "es-ES": "0a1de9a0",
+      "fr-FR": "4b8da601",
+      "ja-JP": "df0a34e8",
+      "ko-KR": "0d71c87c",
+      "pt-PT": "1a1462b1",
+      "ru-RU": "dca61040"
+    }
+  },
+  "画面识别服务返回异常，请稍后重试": {
+    "en-US": "Visual recognition service returned an error, please try again later",
+    "es-ES": "El servicio de reconocimiento visual devolvió un error; inténtelo de nuevo más tarde",
+    "ar-EG": "أرجعت خدمة التعرف البصري خطأً، يرجى المحاولة لاحقًا",
+    "pt-PT": "O serviço de reconhecimento visual devolveu um erro; tente novamente mais tarde",
+    "ru-RU": "Служба визуального распознавания вернула ошибку, повторите попытку позже",
+    "ja-JP": "映像認識サービスでエラーが発生しました。しばらくしてから再試行してください",
+    "de-DE": "Der visuelle Erkennungsdienst hat einen Fehler gemeldet, bitte versuchen Sie es später erneut",
+    "fr-FR": "Le service de reconnaissance visuelle a renvoyé une erreur, veuillez réessayer plus tard",
+    "ko-KR": "영상 인식 서비스에서 오류가 발생했습니다. 잠시 후 다시 시도해 주세요",
+    "$files": [
+      "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(8075-8095)"
+    ],
+    "$id": 32693,
+    "$reviewed": {
+      "ar-EG": "b4fbe8f4",
+      "de-DE": "9b7fd1de",
+      "en-US": "366d993d",
+      "es-ES": "3223f550",
+      "fr-FR": "c4a41a2f",
+      "ja-JP": "69895a7f",
+      "ko-KR": "6170c89e",
+      "pt-PT": "3ce2d4af",
+      "ru-RU": "e160bd04"
+    }
+  },
+  "画面识别暂时失败，请稍后重试": {
+    "en-US": "Visual recognition temporarily failed, please try again later",
+    "es-ES": "El reconocimiento visual falló temporalmente; inténtelo de nuevo más tarde",
+    "ar-EG": "فشل التعرف البصري مؤقتًا، يرجى المحاولة لاحقًا",
+    "pt-PT": "O reconhecimento visual falhou temporariamente; tente novamente mais tarde",
+    "ru-RU": "Временный сбой визуального распознавания, повторите попытку позже",
+    "ja-JP": "映像認識が一時的に失敗しました。しばらくしてから再試行してください",
+    "de-DE": "Visuelle Erkennung vorübergehend fehlgeschlagen, bitte versuchen Sie es später erneut",
+    "fr-FR": "La reconnaissance visuelle a temporairement échoué, veuillez réessayer plus tard",
+    "ko-KR": "영상 인식이 일시적으로 실패했습니다. 잠시 후 다시 시도해 주세요",
+    "$files": [
+      "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(8924-8942)"
+    ],
+    "$id": 32694,
+    "$reviewed": {
+      "ar-EG": "968ea0f8",
+      "de-DE": "22d0d15a",
+      "en-US": "9c89cc64",
+      "es-ES": "13828090",
+      "fr-FR": "1abf486e",
+      "ja-JP": "becb4f09",
+      "ko-KR": "5e8a411a",
+      "pt-PT": "e7cd70b6",
+      "ru-RU": "99038b24"
     }
   },
   "...": {

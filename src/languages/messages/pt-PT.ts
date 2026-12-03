@@ -1625,7 +1625,6 @@ export default {
   '8622': 'Modificar a estratégia da organização',
   '8623':
     'Descreva as ideias de organização, lógica de classificação, prioridade, etc. do diretório virtual',
-  '8624': 'Claro',
   '8625': 'Selecione o modo de classificação',
   '8626': 'Crie um novo diretório virtual do zero',
   '8641': 'Modificar/atualizar',
@@ -1692,7 +1691,6 @@ export default {
   '8726': "Arquivo movido para '{target}'",
   '8727': 'Não é possível arrastar e soltar um diretório pai em seus subdiretórios',
   '8728': 'O diretório "{source}" foi colocado em "{target}"',
-  '8729': 'Falha na organização de recuperação, por favor tente novamente',
   '8730':
     'AI não pode alocar arquivos teimosos restantes para um diretório existente, crie um diretório correspondente',
   '8731': 'A recuperação automática foi concluída e todos os arquivos foram classificados!',
@@ -1791,7 +1789,6 @@ export default {
   '8972': 'Inicializando banco de dados e arquivos de configuração',
   '9407': 'Identificação de tipo',
   '9419': 'Precisa de uma descrição de classificação? Corta para 【Análise Abrangente】',
-  '9430': '1-bit',
   '9445': 'FFmpeg não está pronto (sistema FFmpeg não detectado), incapaz de converter áudio',
   '9451': 'Descrição do conteúdo',
   '9452': 'Campo',
@@ -1804,7 +1801,6 @@ export default {
   '9483': 'Versátil',
   '9485': 'Versátil principal',
   '9486': 'Versátil - alta velocidade',
-  '9489': 'Supercompressão',
   '9491': 'Grátis para sempre',
   '9492': 'Arquivo grátis',
   '9494': 'Reconhecimento de recursos em andamento',
@@ -1828,7 +1824,6 @@ export default {
     'Versão quantificada original do Google, com suporte para análise de texto, imagem e áudio.',
   '9625': 'Inglês é melhor',
   '9628': 'Sem restrições',
-  '9638': 'Memória de vídeo baixa',
   '9657': 'Chinês é melhor',
   '9662': 'Parâmetros grandes',
   '9664': 'Versão sem censura especializada APEX, quantização I-Mini otimizada.',
@@ -2242,7 +2237,6 @@ export default {
   '10769': 'Modelo atual:',
   '10770':
     'Se modelos adicionais não estiverem habilitados, o nome de arquivo inteligente gerado pela IA será usado diretamente.',
-  '10771': 'Aplique novamente o modelo de nomenclatura aos arquivos analisados no diretório atual',
   '10772': 'Aplicando...',
   '10773': 'Aplica propriedades adicionais aos arquivos analisados no diretório atual',
   '10774': 'Execute alterações em lote em nomes de arquivos inteligentes',
@@ -2855,13 +2849,9 @@ export default {
   '11617': 'Já foi ativado e é válido para sempre',
   '11618': 'Resgatar o código de ativação',
   '11619': 'Sobre a Firefly',
-  '11624':
-    'Os requisitos de formato foram copiados para a área de transferência e o modo de edição foi ativado para si',
   '11625': 'Falha na cópia, tente novamente',
   '11626': 'Requisitos de formato de nome de arquivo inteligente',
   '11628': 'Deixe a IA externa ajudar a gerar o formato',
-  '11629':
-    'Copie a palavra prompt de formato e enviá - lo para o saco de feijão ou ChatGPT, e entrar automaticamente no modo de edição',
   '11632': 'Configuração avançada',
   '11633': 'Atributos adicionais, estratégia de análise de IA',
   '11634': 'Recolher',
@@ -2952,7 +2942,6 @@ export default {
   '19504': 'Etiqueta de utilizador',
   '19505':
     'O modo de análise padrão não tem etiquetas, por favor, seleccione outro modo de análise e analise novamente',
-  '19538': '2 bits',
   '19553': '[A analisar ficheiros]',
   '19556': 'O serviço de IA {modelInfo} não está iniciado',
   '19557': 'O serviço de IA não está iniciado',
@@ -3270,8 +3259,6 @@ export default {
   '19960': 'Grupo de identificação de características multimodais',
   '19961': 'Digitalização concluída',
   '19962': 'Encontrar grupos duplicados',
-  '19964':
-    'O agrupamento inteligente do HAC final é concluído e os catálogos de tópicos {count} são determinados por consenso ({ms} ms demorado)',
   '19979':
     'A redução de ruído e a extracção de transcrição de Voz são efectuadas N segundos antes de o áudio e o vídeo serem intercetados, o valor máximo é de 100 segundos e a definição é demasiado grande para aumentar o tempo',
   '19980':
@@ -3395,11 +3382,6 @@ export default {
   '20159': 'Renomeação com resumo 5W',
   '20160': 'Arbitragem por fusão multimodal',
   '20161': 'Compilação semântica e de fusão',
-  '20162':
-    'Qwen3.8 de base com alta compressão, tamanho mínimo, suporta análise de texto e imagem.',
-  '20163': 'Compressão de 2 bits',
-  '20164': 'Alta inteligência',
-  '20165': 'Compressão de 1 bit',
   '20166': 'Grupo semântico e de fusão',
   '20167': "Detecção de marca d'água cega no domínio da frequência",
   '20168': 'Incesto familiar',
@@ -3883,7 +3865,6 @@ export default {
   '21478': 'Erótica gay yaoi',
   '21479': 'Erótica transgênero',
   '21481': 'Informações ausentes do espaço de trabalho, não é possível salvar',
-  '21482': 'Geração de clustering inteligente hac do lado final',
   '21483': 'Directório virtual guardado: {name}',
   '21484': 'Falha ao salvar o diretório virtual：',
   '21490': 'Modelo de identidade * recomendação de estrutura',
@@ -3913,7 +3894,6 @@ export default {
   '21536': 'Exemplos em destaque (clique em um botão para preencher)',
   '21538': 'Gerar árvore de directórios de resultados',
   '21539': 'Salvar como um diretório virtual',
-  '21540': 'O motor de agrupamento HAC do lado Final está a calcular...',
   '21541': 'Nenhum cluster válido foi gerado',
   '21542': 'Repetir agrupamento',
   '21543': 'Não há dados de catálogo, clique à esquerda para regenerar o cluster',
@@ -4347,11 +4327,8 @@ export default {
     'Selecione a coleção de arquivos de destino que deseja organizar por combinação livre de rótulos de dimensão, categorias de arquivo (como apenas imagens/documentos) ou subdiretórios especificados.',
   '22222': 'Adequado para cenários que exigem arquivamento refinado para categorias específicas',
   '22224': 'Ainda não organizado, permaneça na página atual',
-  '22226': 'Compensação profunda de IA avançada ({count} itens)',
   '22227':
     'Os primeiros arquivos {count} foram carregados, deixando os arquivos restantes como estão para classificação posterior.',
-  '22229':
-    'Se houver muitos arquivos não classificados ({total}), a IA dará prioridade para encontrar os 200 principais arquivos de alto potencial.',
   '22246': 'Formato de imagem não suportado',
   '22247':
     'Eu encontrei uma ferramenta de IA gratuita de código aberto super fácil de usar "Firefly AI Folder", que pode organizar a área de trabalho bagunçada, diretório de download, etc. com um clique, pesquisar conteúdo de imagem, texto, áudio e vídeo em linguagem natural em segundos, e o vídeo pode até ser posicionado em um intervalo de tempo específico, e a IA categoriza/renomeia/marca/descreve/miniaturas/arquiva/limpa automaticamente! Utilize recursos locais de IA para garantir a privacidade. Nenhuma placa gráfica é necessária. Notebooks finos e leves com pouca memória podem executar IA com alta qualidade. A tecnologia inovadora de organização de diretório virtual garante a segurança dos arquivos. Venha e experimente!',
@@ -4373,7 +4350,6 @@ export default {
     'Quando o diretório predefinido for inadequado, o AI criará automaticamente um novo diretório de categoria para armazenar os arquivos.',
   '22262': 'Permitir que a IA adicione novos diretórios',
   '22263': 'Crie automaticamente um novo diretório predefinido quando for inadequado',
-  '22264': 'A IA dá prioridade para encontrar os primeiros 200 (total {count})',
   '22265':
     'Pode ser arrastado para o diretório esquerdo ou próximo a arquivos do mesmo nível para completar a classificação',
   '22266':
@@ -11420,6 +11396,119 @@ export default {
   '33369': 'Reabrir navegador',
   '33370': 'Login bem-sucedido',
   '33371': 'Sincronizando seus direitos e entrando no software...',
+  '33484':
+    'O serviço de otimização de nome de diretório está temporariamente indisponível e o nome de diretório original foi mantido.',
+  '33485': 'Coleção de fotos',
+  '33486': 'Coleção de áudio',
+  '33487': 'Coleção de vídeos',
+  '33488': 'Coleta de documentos',
+  '33489': 'Coleta de código',
+  '33490': 'Coleta de aplicativos',
+  '33491': 'Documento abrangente',
+  '33492':
+    'Ative primeiro o serviço de classificação inteligente nas configurações e, em seguida, use a função de pesquisa aprofundada.',
+  '33493':
+    'Atualmente está no modo leve e rápido e não suporta compensação profunda. Mude para o modo inteligente padrão ou modo inteligente de nuvem nas configurações e tente novamente.',
+  '33494':
+    'Os componentes básicos do motor inteligente estão faltando e podem estar bloqueados por software de segurança ou o pacote de instalação está incompleto. Reinstale o software e tente novamente.',
+  '33495':
+    'A versão do componente básico do motor inteligente não corresponde. Reinstale a versão mais recente do software e tente novamente.',
+  '33496':
+    'O mecanismo básico de inteligência expirou. Aguarde um pouco e clique em Tentar novamente ou reinicie o software e tente novamente.',
+  '33497':
+    'O mecanismo inteligente local não iniciou normalmente. Clique em Tentar novamente ou reinicie o software e tente novamente.',
+  '33498': 'Analisando o conteúdo do arquivo ({processed}/{total})...',
+  '33499': '{year}Ano',
+  '33500': 'Ano desconhecido',
+  '33501': 'Mês desconhecido',
+  '33502': 'Autor desconhecido',
+  '33503': 'Localização desconhecida',
+  '33504': 'Matiz desconhecido',
+  '33505': 'Idioma desconhecido',
+  '33506': 'Outros itens',
+  '33507': 'Outro',
+  '33508': 'Projeto padrão',
+  '33510':
+    'Nenhum arquivo correspondente encontrado, todos os {count} arquivos reservados para visualização',
+  '33511': 'Filtrar resultados',
+  '33512': 'Arquivos restantes',
+  '33513': 'O mecanismo de IA generativo não foi iniciado e está degradado passivamente!',
+  '33514':
+    'Opcional: depois de ativá-lo, você poderá obter uma compreensão mais precisa do conteúdo e uma experiência de organização inteligente.',
+  '33515': 'Ative agora',
+  '33516': 'Oculte o prompt e mantenha apenas o estado simplificado',
+  '33517': '{{name}} e outros relacionados',
+  '33518': 'Grupo fixado · Contém {{count}} tags',
+  '33519': 'Categorizado automaticamente · Contém {{count}} tags',
+  '33520': 'Digite o novo nome do grupo',
+  '33522': 'Claro',
+  '33523': 'Renomear grupo',
+  '33524': 'Fixar este grupo',
+  '33525': 'Dividir este grupo',
+  '33526': 'Mover para grupo',
+  '33527': 'Atualmente não há outros grupos para os quais migrar.',
+  '33528': 'Formato de nome de arquivo inteligente apagado',
+  '33529': 'A estratégia de análise de IA foi apagada',
+  '33530':
+    'Os requisitos de formato foram copiados para a área de transferência, cole diretamente o formato gerado pela IA externa',
+  '33531': 'Copie o prompt de formato e envie para Doubao ou ChatGPT',
+  '33532':
+    'Aplique novamente este modelo de nomenclatura somente aos arquivos analisados ​​diretamente no diretório atual',
+  '33533':
+    'Aplique novamente este modelo nomeado para arquivos analisados ​​no diretório atual e subdiretórios que herdam este modelo',
+  '33534': 'Aplica propriedades adicionais aos arquivos de subdiretórios atuais e herdados',
+  '33535': '{count} itens selecionados',
+  '33536': 'Limpar seleção',
+  '33543': 'Restaurar a largura padrão da coluna',
+  '33544': 'O arquivo original foi perdido no disco e não pode ser arrastado',
+  '33545': 'Geração de cluster inteligente',
+  '33546': 'Cancelar este pedido de compensação',
+  '33547':
+    'Atualmente, ele está no modo leve e rápido e não oferece suporte para correção profunda. Ele estará disponível após mudar para o modo inteligente padrão ou modo inteligente em nuvem.',
+  '33548':
+    'Depois de ativar o serviço de organização inteligente, os arquivos não classificados podem ser classificados automaticamente nos diretórios apropriados.',
+  '33549': 'Abrir',
+  '33550': 'A IA dá prioridade para encontrar os primeiros 1.000 (total {count})',
+  '33551': 'Compensação profunda de IA avançada ({count} itens)',
+  '33552': 'Pare de procurar compensação',
+  '33553':
+    '{count} dos arquivos não possuem resumos de conteúdo e serão classificados com mais precisão após análise adicional aprofundada.',
+  '33554':
+    'A AI recomenda adicionar os seguintes diretórios para armazenar arquivos teimosos (criação com um clique):',
+  '33555': 'Falha na otimização do nome do diretório, o nome do diretório original foi mantido',
+  '33556': 'O nome do diretório atual é suficientemente claro e nenhum ajuste é necessário',
+  '33557': '{count} nomes de diretório otimizados',
+  '33558': 'O nome do diretório antes da otimização ser restaurado',
+  '33559':
+    'As características de alguns arquivos estão dispersas e a similaridade pode ser reduzida adequadamente ou a intenção de classificação pode ser inserida para reagrupar-los.',
+  '33560':
+    'A maioria dos arquivos é colocada no mesmo diretório. Você pode aumentar a similaridade ou aumentar o nível do diretório para subdividi-lo ainda mais.',
+  '33561': 'Novos arquivos são classificados automaticamente de acordo com esta estrutura',
+  '33562': 'Reorganizar por preferência',
+  '33563': 'Desfazer otimização',
+  '33564': 'Ative o modelo de texto AI nas configurações antes de otimizar o nome do diretório.',
+  '33565': 'Use IA para otimizar nomes de diretórios sem alterar a propriedade dos arquivos',
+  '33566': 'Otimizando...',
+  '33567': 'Otimizar nomes de diretório',
+  '33568': 'Organizando o diretório de forma inteligente...',
+  '33569': 'IA em busca de compensação',
+  '33570': 'Características comuns: {tags}',
+  '33571':
+    'O catálogo foi atualizado, mas o salvamento automático falhou. Clique em Salvar para tentar novamente.',
+  '33572':
+    'Se houver muitos arquivos não classificados ({total}), a IA dará prioridade para encontrar os primeiros {limit} arquivos de alto potencial.',
+  '33575':
+    'A pesquisa foi interrompida e {count} arquivos classificados pela ordem anterior foram retidos.',
+  '33576': 'A substituição inteligente falhou. Tente novamente mais tarde.',
+  '33577':
+    'Os arquivos {count} foram encontrados de forma inteligente, classificados principalmente em: {dirs}',
+  '33578': 'O patch inteligente foi interrompido inesperadamente. Tente novamente mais tarde.',
+  '33579': 'Este resultado da pesquisa foi cancelado.',
+  '33580': 'Sugere-se que o nome ou nível do diretório seja ilegal e não possa ser criado.',
+  '33581': 'Classifique por novas categorias sugeridas',
+  '33582':
+    'O número de diretórios atingiu o limite máximo ou os arquivos correspondentes foram classificados',
+  '33583': 'O diretório "{name}" foi criado e classificado em arquivos {count}',
   '34076': '[Título da obra]_[Capítulo do Volume]_[pontos da trama]',
   '34590': '[Fornecedor ou projecto]_[tipo de Documento]_[lote ou mês]',
   '34912': '[Nome do documento]_[proprietário]_[Data ou número da chave]',

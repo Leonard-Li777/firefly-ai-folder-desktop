@@ -1608,7 +1608,6 @@ export default {
   '8622': 'Modify organization strategy',
   '8623':
     'Describe the organization ideas, classification logic, priority, etc. of the virtual directory',
-  '8624': 'Sure',
   '8625': 'Select sorting mode',
   '8626': 'Build a new virtual directory from scratch',
   '8641': 'Modify/update',
@@ -1673,7 +1672,6 @@ export default {
   '8726': "File moved to '{target}'",
   '8727': 'Cannot drag and drop a parent directory into its subdirectories',
   '8728': 'Directory "{source}" has been placed into "{target}"',
-  '8729': 'Remediation failed, please try again',
   '8730':
     'AI cannot allocate remaining stubborn files to an existing directory, please create a matching directory',
   '8731': 'Automatic retrieval is completed and all files have been classified!',
@@ -1771,7 +1769,6 @@ export default {
   '8972': 'Initializing database and configuration files',
   '9407': 'Type identification',
   '9419': 'Need a rating description? Cut to【Comprehensive Analysis】',
-  '9430': '1-bit',
   '9445': 'FFmpeg is not ready (system FFmpeg not detected), unable to convert audio',
   '9451': 'Content description',
   '9452': 'Field',
@@ -1784,7 +1781,6 @@ export default {
   '9483': 'All-round',
   '9485': 'All-round Flagship',
   '9486': 'All-round - high speed',
-  '9489': 'Super compression',
   '9491': 'Free forever',
   '9492': 'Free file',
   '9494': 'Feature recognition in progress',
@@ -1807,7 +1803,6 @@ export default {
   '9622': "Google's original quantified version, supporting text, image and audio analysis.",
   '9625': 'English is better',
   '9628': 'Unrestricted',
-  '9638': 'Low video memory',
   '9657': 'Chinese is better',
   '9662': 'Large parameters',
   '9664': 'APEX specialized de-censored version, optimized I-Mini quantization.',
@@ -2212,7 +2207,6 @@ export default {
   '10769': 'Current template:',
   '10770':
     'If additional templates are not enabled, the smart file name output by AI will be used directly.',
-  '10771': 'Reapply the naming template to the analyzed files in the current directory',
   '10772': 'Applying...',
   '10773': 'Applies additional properties to parsed files in the current directory',
   '10774': 'Perform batch changes to smart file names',
@@ -2820,13 +2814,9 @@ export default {
   '11617': 'Activated and valid indefinitely',
   '11618': 'Redeem Activation Code',
   '11619': 'About Firefly',
-  '11624':
-    'The format requirements have been copied to the clipboard and the editing mode has been turned on for you',
   '11625': 'Copy failed, please try again',
   '11626': 'Smart filename format requirements',
   '11628': 'Let external AI help generate the format',
-  '11629':
-    'Copy the format prompt word and send it to Bean bag or ChatGPT, and automatically enter the editing mode',
   '11632': 'Advanced configuration',
   '11633': 'Additional attributes, AI analysis strategy',
   '11634': 'Collapse',
@@ -2916,7 +2906,6 @@ export default {
   '19504': 'User Label',
   '19505':
     'Standard analysis mode has no labels; please select another analysis mode and re-analyze',
-  '19538': '2-bit',
   '19553': '【File Analysis in Progress】',
   '19556': '{modelInfo} AI service is not started',
   '19557': 'AI service is not started',
@@ -3231,8 +3220,6 @@ export default {
   '19960': 'Multimodal Feature Recognition Groups',
   '19961': 'Scan Complete',
   '19962': 'Find Duplicate Groups',
-  '19964':
-    'Intelligent clustering of end-side HAC is completed, and {count} topic catalogs are determined by consensus (time-consuming {ms}ms)',
   '19979':
     'Noise reduction and voice transcription extraction are performed N seconds before the audio and video are intercepted, the maximum value is 100 seconds, and the setting is too large to increase the time-consuming',
   '19980':
@@ -3356,10 +3343,6 @@ export default {
   '20159': '5W Summary Renaming',
   '20160': 'Multimodal Fusion Arbitration',
   '20161': 'Semantic & Fusion Aggregation',
-  '20162': 'Qwen3.8 base with high compression, smallest size, supporting text and image analysis.',
-  '20163': '2-bit compression',
-  '20164': 'High intelligence',
-  '20165': '1-bit compression',
   '20166': 'Semantic & Fusion Group',
   '20167': 'Frequency-Domain Blind Watermark Detection',
   '20168': 'Family incest',
@@ -3836,7 +3819,6 @@ export default {
   '21478': 'Gay Yaoi Erotica',
   '21479': 'Transgender erotica',
   '21481': 'Missing workspace information, unable to save',
-  '21482': 'End-side HAC intelligent clustering generation',
   '21483': 'Saved virtual directory: {name}',
   '21484': 'Failed to save the virtual directory：',
   '21490': 'Identity blueprint * Structure recommendation',
@@ -3864,7 +3846,6 @@ export default {
   '21536': 'Featured examples (click one button to fill in)',
   '21538': 'Generate result directory tree',
   '21539': 'Save as a virtual directory',
-  '21540': 'The end-side HAC clustering engine is calculating...',
   '21541': 'No valid cluster was generated',
   '21542': 'Retry clustering',
   '21543': 'There is no catalog data, please click on the left to regenerate the cluster',
@@ -4287,11 +4268,8 @@ export default {
     'Select the target file collection you want to organize by free combination of dimension labels, file categories (such as only pictures/documents) or specified subdirectories.',
   '22222': 'Suitable for scenarios that require refined archiving for specific categories',
   '22224': 'Not organized yet, stay on the current page',
-  '22226': 'Advanced AI Deep Compensation ({count} items)',
   '22227':
     'The first {count} files have been loaded, leaving the remaining files as they are for subsequent sorting.',
-  '22229':
-    'If there are many unclassified files ({total}), AI will give priority to finding the top 200 high-potential files.',
   '22246': 'Unsupported image format',
   '22247':
     'I found a super easy-to-use open source free AI tool "Firefly AI Folder", which can sort out the messy desktop, download directory, etc. with one click, search for image, text, audio and video content in natural language in seconds, and the video can even be positioned to a specific time interval, and AI automatically categorizes/renames/tags/describes/thumbnails/archives/cleans up! Utilize local AI capabilities to ensure privacy. No graphics card is required. Low-memory thin and light notebooks can run AI with high quality. Innovative virtual directory organization technology ensures file security. Come and give it a try!',
@@ -4312,7 +4290,6 @@ export default {
     'When the preset directory is inappropriate, AI will automatically create a new category directory to store the files.',
   '22262': 'Allow AI to add new directories',
   '22263': 'Automatically create a new preset directory when it is inappropriate',
-  '22264': 'AI gives priority to finding the first 200 (total {count})',
   '22265':
     'Can be dragged to the left directory or next to files of the same level to complete the classification',
   '22266':
@@ -11299,6 +11276,117 @@ export default {
   '33369': 'Reopen browser',
   '33370': 'Login successful',
   '33371': 'Synchronizing your rights and entering the software...',
+  '33484':
+    'The directory name optimization service is temporarily unavailable, and the original directory name has been retained.',
+  '33485': 'Picture collection',
+  '33486': 'Audio collection',
+  '33487': 'Video collection',
+  '33488': 'Document collection',
+  '33489': 'Code collection',
+  '33490': 'Application collection',
+  '33491': 'Comprehensive document',
+  '33492':
+    'Please enable the intelligent sorting service in the settings first, and then use the in-depth search function.',
+  '33493':
+    'It is currently in lightweight fast mode and does not support deep compensation. Please switch to standard smart mode or cloud smart mode in the settings and try again.',
+  '33494':
+    'The basic intelligent engine components are missing and may be blocked by security software or the installation package is incomplete. Please reinstall the software and try again.',
+  '33495':
+    'The version of the basic intelligent engine component does not match. Please reinstall the latest version of the software and try again.',
+  '33496':
+    'The basic intelligence engine timed out. Please wait for a while and click Retry, or restart the software and try again.',
+  '33497':
+    'The local intelligent engine failed to start normally. Please click Retry or restart the software and try again.',
+  '33498': 'Parsing file contents ({processed}/{total})...',
+  '33499': '{year}Year',
+  '33500': 'Unknown year',
+  '33501': 'Unknown month',
+  '33502': 'Unknown author',
+  '33503': 'Unknown location',
+  '33504': 'Unknown hue',
+  '33505': 'Unknown language',
+  '33506': 'Other items',
+  '33507': 'Other',
+  '33508': 'Default project',
+  '33510': 'No matching files found, all {count} files reserved for viewing',
+  '33511': 'Filter results',
+  '33512': 'Remaining files',
+  '33513': 'The generative AI engine is not started and is passively degraded!',
+  '33514':
+    'Optional: After enabling it, you can get a more accurate content understanding and intelligent organization experience.',
+  '33515': 'Activate now',
+  '33516': 'Hide the prompt and keep only the streamlined state',
+  '33517': '{{name}} and other related',
+  '33518': 'Pinned group · Contains {{count}} tags',
+  '33519': 'Automatically categorized · Contains {{count}} tags',
+  '33520': 'Enter new group name',
+  '33522': 'Sure',
+  '33523': 'Rename group',
+  '33524': 'Pin this group',
+  '33525': 'Split this group',
+  '33526': 'Move to group',
+  '33527': 'There are currently no other groups to move to.',
+  '33528': 'Smart file name format cleared',
+  '33529': 'AI analysis strategy has been cleared',
+  '33530':
+    'The format requirements have been copied to the clipboard, please paste the format generated by the external AI directly',
+  '33531': 'Copy the format prompt and send it to Doubao or ChatGPT',
+  '33532': 'Reapply this naming template only to parsed files directly under the current directory',
+  '33533':
+    'Reapply this named template for parsed files in the current directory and subdirectories that inherit this template',
+  '33534': 'Applies additional properties to current and inherited subdirectory files',
+  '33535': '{count} items selected',
+  '33536': 'Clear selection',
+  '33543': 'Restore default column width',
+  '33544': 'The original file has been lost on the disk and cannot be dragged out',
+  '33545': 'Intelligent cluster generation',
+  '33546': 'Cancel this request for compensation',
+  '33547':
+    'It is currently in lightweight fast mode and does not support deep remediation. It will be available after switching to standard smart mode or cloud smart mode.',
+  '33548':
+    'After turning on the intelligent organization service, unclassified files can be automatically classified into appropriate directories.',
+  '33549': 'To open',
+  '33550': 'AI gives priority to finding the first 1000 (total {count})',
+  '33551': 'Advanced AI Deep Compensation ({count} items)',
+  '33552': 'Stop looking for compensation',
+  '33553':
+    '{count} of the files lack content summaries and will be classified more accurately after additional in-depth analysis.',
+  '33554':
+    'AI recommends adding the following directories to store stubborn files (one-click creation):',
+  '33555': 'Directory name optimization failed, the original directory name has been retained',
+  '33556': 'The current directory name is clear enough and no adjustment is needed',
+  '33557': '{count} directory names optimized',
+  '33558': 'The directory name before optimization has been restored',
+  '33559':
+    'The characteristics of some files are scattered, and the similarity can be appropriately lowered or the intention of sorting can be entered to regroup them.',
+  '33560':
+    'Most files are placed in the same directory. You can increase the similarity or increase the directory level to further subdivide it.',
+  '33561': 'New files are automatically classified according to this structure',
+  '33562': 'Rearrange by preference',
+  '33563': 'Undo optimization',
+  '33564':
+    'Please enable the AI ​​text model in the settings before optimizing the directory name.',
+  '33565': 'Use AI to optimize directory names without changing file ownership',
+  '33566': 'Optimizing...',
+  '33567': 'Optimize directory names',
+  '33568': 'Intelligently organizing the directory...',
+  '33569': 'AI looking for compensation',
+  '33570': 'Common characteristics: {tags}',
+  '33571':
+    'The catalog has been updated, but the automatic save failed. Please click Save to try again.',
+  '33572':
+    'If there are many unclassified files ({total}), AI will give priority to finding the first {limit} high-potential files.',
+  '33575':
+    'The search has been stopped and {count} files classified by previous order have been retained.',
+  '33576': 'Smart replacement failed, please try again later.',
+  '33577': '{count} files have been intelligently found, mainly classified into: {dirs}',
+  '33578': 'Smart patching was unexpectedly interrupted, please try again later.',
+  '33579': 'This search result has been cancelled.',
+  '33580': 'It is suggested that the directory name or level is illegal and cannot be created.',
+  '33581': 'Sort by suggested new categories',
+  '33582':
+    'The number of directories has reached the upper limit or the corresponding files have been classified',
+  '33583': 'Directory "{name}" has been created and classified into {count} files',
   '34076': '[Title of Work]_[Volume Chapter]_[Plot Points]',
   '34590': '[Supplier or project]_[Document type]_[Batch or month]',
   '34912': '[Document name]_[Owner]_[Key date or number]',
