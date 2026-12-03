@@ -247,10 +247,10 @@ describe('DimensionTreeSidebar 树形引导线（showLine）与层级连线完�
 
     // 右键 L1 (clusterRole: 'group') 不弹出聚类微调菜单
     fireEvent.contextMenu(l1Node.querySelector('[data-testid="node-button"]')!)
-    expect(screen.queryByTestId('cluster-context-menu')).toBeNull()
+    expect(screen.queryByTestId('pan-cluster-context-menu')).toBeNull()
 
     // 右键 L2 (clusterRole: 'leaf') 正常弹出聚类微调菜单
     fireEvent.contextMenu(l2Node.querySelector('[data-testid="node-button"]')!)
-    expect(screen.queryByTestId('cluster-context-menu')).not.toBeNull()
+    expect(screen.queryByTestId('pan-cluster-context-menu')).not.toBeNull()
   })
 })

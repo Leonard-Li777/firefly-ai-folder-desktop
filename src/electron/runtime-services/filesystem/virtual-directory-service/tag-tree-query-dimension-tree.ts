@@ -137,6 +137,7 @@ export interface TagTreeQueryDimensionTree {
     clusters: Array<{
       clusterId?: string
       folderName: string
+      path?: string[]
       conceptCode?: string
       namingTier?: 'ontology' | 'sememe' | 'medoid' | 'consensus'
       isMedoidFallback?: boolean
@@ -4284,65 +4285,71 @@ export const tagTreeQueryDimensionTreeMixin = {
 
       for (const [rawL1Name, bucket] of l1Buckets.entries()) {
         const hasNestedL2 = bucket.some(item => item.normPath.length >= 2)
+
+        if (!hasNestedL2) {
+          // 单级末级簇（L1 leaf -> members at level 2）：同域同名单级簇逐个消歧，不合并为多级容器
+          for (const { cluster, memberTags } of bucket) {
+            const singleDisplayName = disambiguateRootClusterName(rawL1Name, domain)
+            const singleCode = `${rootGroupCode}.cluster_${domainSlug}${DeterministicCodeGenerator.generate(singleDisplayName, 'zh-CN')}`
+            const singleCodePath = `/${rootGroupCode}/${singleCode}`
+            const singleNamePath = `/${g.name}/${singleDisplayName}`
+            const { fileSet, fileCount } = resolveMemberFileSetAndCount(memberTags)
+            const validMemberCodePaths = collectStrictMemberCodePaths(memberTags)
+
+            const clusterParentTag: DimensionTag = {
+              dimensionId: g.id,
+              dimensionCode: rootGroupCode,
+              dimensionName: g.name,
+              tagValue: singleDisplayName,
+              fileCount,
+              level: 1,
+              code: singleCode,
+              codePath: singleCodePath,
+              codePaths: validMemberCodePaths,
+              namePath: singleNamePath,
+              viaParentCode: rootGroupCode,
+              parentCodes: [rootGroupCode],
+              isMultiSelect: g.isMultiSelect ?? false,
+              order: 9999,
+              meta: {
+                isClusterNode: true,
+                clusterRole: 'leaf',
+                clusterDepth: 1,
+                mediaDomain: domain,
+                clusterMemberCount: memberTags.length,
+                fromControlledTree: true,
+                order: 9999,
+                sort_order: 9999,
+                ...(cluster.clusterId ? { clusterId: cluster.clusterId } : {}),
+                ...(cluster.conceptCode ? { conceptCode: cluster.conceptCode } : {}),
+                ...(cluster.namingTier ? { namingTier: cluster.namingTier } : {}),
+                ...(cluster.isMedoidFallback ? { isMedoidFallback: true } : {}),
+                ...(cluster.isPinned ? { isPinned: true } : {}),
+                ...(cluster.isUserRenamed ? { isUserRenamed: true } : {})
+              }
+            }
+            clusterParentTags.push(clusterParentTag)
+
+            if (tagFilesMap && fileSet.size > 0) {
+              tagFilesMap.set(singleCode, fileSet)
+              tagFilesMap.set(singleDisplayName, fileSet)
+            }
+            if (pathCountMap) {
+              const normClusterPath = normalizeCodePath(singleCodePath)
+              if (normClusterPath) pathCountMap[normClusterPath] = fileCount
+            }
+
+            for (const m of memberTags) {
+              attachMemberUnderCluster(m, singleCode, singleCodePath, singleNamePath, 2, domain)
+            }
+          }
+          continue
+        }
+
         const l1DisplayName = disambiguateRootClusterName(rawL1Name, domain)
         const l1Code = `${rootGroupCode}.cluster_${domainSlug}${DeterministicCodeGenerator.generate(l1DisplayName, 'zh-CN')}`
         const l1CodePath = `/${rootGroupCode}/${l1Code}`
         const l1NamePath = `/${g.name}/${l1DisplayName}`
-
-        if (!hasNestedL2 && bucket.length === 1) {
-          // 单级末级簇（L1 leaf -> members at level 2）
-          const { cluster, memberTags } = bucket[0]
-          const { fileSet, fileCount } = resolveMemberFileSetAndCount(memberTags)
-          const validMemberCodePaths = collectStrictMemberCodePaths(memberTags)
-
-          const clusterParentTag: DimensionTag = {
-            dimensionId: g.id,
-            dimensionCode: rootGroupCode,
-            dimensionName: g.name,
-            tagValue: l1DisplayName,
-            fileCount,
-            level: 1,
-            code: l1Code,
-            codePath: l1CodePath,
-            codePaths: validMemberCodePaths,
-            namePath: l1NamePath,
-            viaParentCode: rootGroupCode,
-            parentCodes: [rootGroupCode],
-            isMultiSelect: g.isMultiSelect ?? false,
-            order: 9999,
-            meta: {
-              isClusterNode: true,
-              clusterRole: 'leaf',
-              clusterDepth: 1,
-              mediaDomain: domain,
-              clusterMemberCount: memberTags.length,
-              fromControlledTree: true,
-              order: 9999,
-              sort_order: 9999,
-              ...(cluster.clusterId ? { clusterId: cluster.clusterId } : {}),
-              ...(cluster.conceptCode ? { conceptCode: cluster.conceptCode } : {}),
-              ...(cluster.namingTier ? { namingTier: cluster.namingTier } : {}),
-              ...(cluster.isMedoidFallback ? { isMedoidFallback: true } : {}),
-              ...(cluster.isPinned ? { isPinned: true } : {}),
-              ...(cluster.isUserRenamed ? { isUserRenamed: true } : {})
-            }
-          }
-          clusterParentTags.push(clusterParentTag)
-
-          if (tagFilesMap && fileSet.size > 0) {
-            tagFilesMap.set(l1Code, fileSet)
-            tagFilesMap.set(l1DisplayName, fileSet)
-          }
-          if (pathCountMap) {
-            const normClusterPath = normalizeCodePath(l1CodePath)
-            if (normClusterPath) pathCountMap[normClusterPath] = fileCount
-          }
-
-          for (const m of memberTags) {
-            attachMemberUnderCluster(m, l1Code, l1CodePath, l1NamePath, 2, domain)
-          }
-          continue
-        }
 
         // 多级嵌套簇（L1 group container -> L2 leaf clusters / direct members -> leaf tags at level 3）
         const l1AllMembers: DimensionTag[] = []

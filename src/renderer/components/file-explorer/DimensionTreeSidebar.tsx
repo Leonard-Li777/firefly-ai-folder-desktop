@@ -218,6 +218,7 @@ const DimensionTreeRow = React.memo<DimensionTreeRowProps>(
       const isClusterMember = Boolean(
         !isOverflowBucket &&
           !isClusterNode &&
+          !tag.isLifted &&
           typeof tag.viaParentCode === 'string' &&
           tag.viaParentCode.includes('.cluster_')
       )
