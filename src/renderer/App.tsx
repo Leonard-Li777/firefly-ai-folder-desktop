@@ -112,13 +112,29 @@ const MemoVirtualDirectory = React.memo(VirtualDirectory)
 
 /**
  * R-23：KeepAlive 视图包装层。pathname 门禁与 200ms 过渡动画保持不变；
- * 经 ViewVisibilityContext 向后代广播可见性，内层消费上下文驱动 aria-hidden。
+ * 经 ViewVisibilityContext 向后代广播可见性，隐藏视图时置位 inert 并主动 blur 残留焦点，
+ * 避免 Chrome/WAI-ARIA 触发 "Blocked aria-hidden on an element because its descendant retained focus"。
  */
 const KeepAlivePaneBody: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const visible = useViewVisible()
+  const containerRef = useRef<HTMLDivElement | null>(null)
+
+  useEffect(() => {
+    const el = containerRef.current
+    if (!el) return
+    el.inert = !visible
+    if (!visible) {
+      const active = document.activeElement
+      if (active instanceof HTMLElement && el.contains(active)) {
+        active.blur()
+      }
+    }
+  }, [visible])
+
   return (
     <div
-      aria-hidden={!visible}
+      ref={containerRef}
+      inert={!visible}
       className={cn(
         'absolute inset-0 flex flex-col overflow-hidden transition-opacity duration-200',
         visible ? 'opacity-100 z-10' : 'opacity-0 pointer-events-none z-0'
