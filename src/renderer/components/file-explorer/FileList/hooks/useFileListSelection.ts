@@ -14,9 +14,9 @@ import { PAGE_IDS } from '../../../../constants/page-ids'
 import {
   computeGridLayout,
   computeListRowHeight,
-  computeSearchListRowHeight,
-  computeWaterfallLayout
+  computeSearchListRowHeight
 } from '@pro/perf/file-list-layout-math'
+import { VirtualMasonryLayout, queryMasonryItemsInRect } from '@pro/perf/virtual-masonry-engine'
 
 /** 框选边缘自动滚动热区高度（px） */
 const EDGE_SCROLL_HOTZONE_PX = 36
@@ -80,6 +80,8 @@ interface UseFileListSelectionProps {
   gridShowFullFileName?: boolean
   /** 归一化路径 → 列表索引映射表，使键盘导航达 O(1) */
   pathToIndexMap?: Map<string, number>
+  /** 虚拟 Masonry 布局引用，供瀑布流拖拽框选执行零 Reflow 区间相交查询 */
+  masonryLayoutRef?: React.RefObject<VirtualMasonryLayout | null>
 }
 
 export const useFileListSelection = ({
@@ -103,7 +105,8 @@ export const useFileListSelection = ({
   pageId,
   gridCardWidth = 200,
   gridShowFullFileName = false,
-  pathToIndexMap
+  pathToIndexMap,
+  masonryLayoutRef
 }: UseFileListSelectionProps) => {
   const lastSelectedIndexRef = useRef<number | null>(null)
   const isDraggingRef = useRef(false)
@@ -220,7 +223,7 @@ export const useFileListSelection = ({
       const currentCardWidth = propsRef.current.gridCardWidth || gridCardWidth || 200
       const currentShowFullFileName = propsRef.current.gridShowFullFileName ?? gridShowFullFileName
 
-      if (currentViewMode === 'list' || currentViewMode === 'table' || !currentViewMode) {
+      if (currentViewMode === 'list' || !currentViewMode) {
         const listRowHeight = computeListRowHeight(currentCardWidth)
         const startIdx = Math.max(0, Math.floor((y1 - HEADER_HEIGHT) / listRowHeight))
         const endIdx = Math.min(
@@ -281,42 +284,20 @@ export const useFileListSelection = ({
           }
         }
       } else if (currentViewMode === 'waterfall') {
-        const containerRect = containerRef.current.getBoundingClientRect()
-        const elements = containerRef.current.querySelectorAll('[data-index]')
-
-        let currentScroll = 0
-        const scrollers = containerRef.current.querySelectorAll(SCROLLER_SELECTOR)
-        const scroller = Array.from(scrollers).find(
-          s => s.scrollHeight > s.clientHeight
-        ) as HTMLElement
-        if (scroller && typeof scroller.scrollTop === 'number') {
-          currentScroll = scroller.scrollTop
-        }
-
-        elements.forEach(el => {
-          const rect = el.getBoundingClientRect()
-          const itemLeft = rect.left - containerRect.left
-          const itemTop = rect.top - containerRect.top + currentScroll
-          const itemRight = itemLeft + rect.width
-          const itemBottom = itemTop + rect.height
-
-          const isOverlapping =
-            x2 > itemLeft + 10 && x1 < itemRight - 10 && y2 > itemTop + 10 && y1 < itemBottom - 10
-
-          if (isOverlapping) {
-            const indexStr = el.getAttribute('data-index')
-            if (indexStr) {
-              const idx = parseInt(indexStr, 10)
-              if (currentItems[idx] && currentItems[idx].path) {
-                newlySelectedPaths.add(currentItems[idx].path)
-              }
+        const layout = masonryLayoutRef?.current
+        if (layout) {
+          const hitIndices = queryMasonryItemsInRect(layout, { x1, y1, x2, y2 })
+          for (let i = 0; i < hitIndices.length; i++) {
+            const item = currentItems[hitIndices[i]]
+            if (item?.path) {
+              newlySelectedPaths.add(item.path)
             }
           }
-        })
+        }
       }
       return newlySelectedPaths
     },
-    [containerSize.width, containerRef]
+    [containerSize.width, containerRef, masonryLayoutRef]
   )
 
   const handleMouseDown = useCallback(
@@ -481,25 +462,6 @@ export const useFileListSelection = ({
         })
       }
 
-      const handleWindowBlur = () => {
-        stopEdgeAutoScroll()
-        window.removeEventListener('mousemove', handleMouseMove)
-        window.removeEventListener('mouseup', handleMouseUp)
-        window.removeEventListener('blur', handleWindowBlur)
-        if (originalUserSelect !== null) {
-          document.body.style.userSelect = originalUserSelect
-        }
-        containerRef.current?.classList.remove('is-drag-selecting')
-        if (rafRef.current !== null) {
-          cancelAnimationFrame(rafRef.current)
-          rafRef.current = null
-        }
-        if (isDraggingRef.current) {
-          useDragSelectStore.getState().endDrag()
-          isDraggingRef.current = false
-        }
-      }
-
       const handleMouseUp = (upEvent: MouseEvent) => {
         stopEdgeAutoScroll()
         window.removeEventListener('mousemove', handleMouseMove)
@@ -586,6 +548,25 @@ export const useFileListSelection = ({
           }
         } else {
           emitSelection(newlySelectedItems, true)
+        }
+      }
+
+      const handleWindowBlur = () => {
+        stopEdgeAutoScroll()
+        window.removeEventListener('mousemove', handleMouseMove)
+        window.removeEventListener('mouseup', handleMouseUp)
+        window.removeEventListener('blur', handleWindowBlur)
+        if (originalUserSelect !== null) {
+          document.body.style.userSelect = originalUserSelect
+        }
+        containerRef.current?.classList.remove('is-drag-selecting')
+        if (rafRef.current !== null) {
+          cancelAnimationFrame(rafRef.current)
+          rafRef.current = null
+        }
+        if (isDraggingRef.current) {
+          useDragSelectStore.getState().endDrag()
+          isDraggingRef.current = false
         }
       }
 
@@ -832,9 +813,9 @@ export const useFileListSelection = ({
             : undefined)
         previewState.toggleQuickLook(
           {
-            path: targetItem.path,
-            name: (targetItem as any).smartName || targetItem.name || '',
-            ext,
+            filePath: targetItem.path,
+            fileName: (targetItem as any).smartName || targetItem.name || '',
+            extension: ext,
             currentTime: targetCurrentTime,
             highlightRange: targetHighlightRange
           },

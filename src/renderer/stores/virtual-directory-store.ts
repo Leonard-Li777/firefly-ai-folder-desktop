@@ -97,7 +97,7 @@ interface VirtualDirectoryStore {
     | 'author'
     | 'language'
   sortOrder: 'asc' | 'desc'
-  viewMode: 'list' | 'grid' | 'waterfall' | 'table' | 'search-list'
+  viewMode: 'list' | 'grid' | 'waterfall' | 'search-list'
   setSortBy: (
     sortBy:
       | 'name'
@@ -111,7 +111,7 @@ interface VirtualDirectoryStore {
       | 'language'
   ) => void
   setSortOrder: (order: 'asc' | 'desc') => void
-  setViewMode: (mode: 'list' | 'grid' | 'waterfall' | 'table' | 'search-list') => void
+  setViewMode: (mode: 'list' | 'grid' | 'waterfall' | 'search-list') => void
 
   // Saved virtual directories
   savedDirectories: SavedVirtualDirectory[]
@@ -650,4 +650,3 @@ export const selectSortedTopLevelGroups = (
   )
   return sortTopLevelDimensionNodes(topLevel)
 }
-

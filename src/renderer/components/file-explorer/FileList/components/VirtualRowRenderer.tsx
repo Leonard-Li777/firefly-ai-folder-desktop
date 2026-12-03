@@ -1,24 +1,21 @@
-import { LogCategory, logger, formatDateTimeShort } from '@firefly/shared'
+import { formatDateTimeShort } from '@firefly/shared'
 
 import { Checkbox } from '../../../ui/checkbox'
 import { FileType } from '../types'
-import React, { useRef, useLayoutEffect } from 'react'
+import React, { useRef, useLayoutEffect, useCallback } from 'react'
 import { cn } from '../../../../lib/utils'
 import { AnalysisStatus, getQualityScoreStars } from '@firefly/types'
 import { t } from '@app/languages'
-import { toast } from '../../../common/Toast'
-import { getPreviewRouteType, getExtFromSmartName } from '../../../../lib/preview-utils'
-import { usePreviewOverlayStore } from '../../../../stores/preview-overlay-store'
 import { useDragSelectStore } from '../../../../stores/drag-select-store'
-import { renderAnalysisStatus } from './RowRenderer'
-import { PageId, PAGE_IDS } from '../../../../constants/page-ids'
-import { checkIsUnit, getUnitTypeLabel, getUnitTheme, getUnitTooltip } from '../utils'
+import { renderAnalysisStatus } from './AnalysisStatusBadge'
+import { PageId } from '../../../../constants/page-ids'
 import { useFileQueueState } from '../../../../stores/analysis-queue-store'
 import { SystemFileIcon } from '../../../common/SystemFileIcon'
 import { HighlightTextPure } from '../../../common/HighlightText'
 import { FileRowThumbnail } from './FileRowThumbnail'
 import { SearchListCardPure } from './SearchListCard'
 import { handleNativeFileDragStart } from './native-drag-utils'
+import { useFileItemActions } from '../hooks/useFileItemActions'
 
 interface VirtualRowRendererInnerProps {
   item: any
@@ -174,57 +171,37 @@ const VirtualRowRendererInner = React.memo((props: VirtualRowRendererInnerProps)
   }, [selectedFiles])
 
   /** 获取最新的 selectedFiles，优先使用 getSelectedFiles 函数避免 stale ref */
-  const getLatestSelectedFiles = () => {
+  const getLatestSelectedFiles = useCallback(() => {
     if (typeof getSelectedFiles === 'function') return getSelectedFiles()
     return selectedFilesRef.current || []
-  }
+  }, [getSelectedFiles])
 
-  const handleToggleCheckbox = (checked: boolean) => {
-    if (!item.path) return
-    const currentSelected = getLatestSelectedFiles()
-    if (isDirectory) {
-      const allChildItems =
-        typeof getAllFilesInDirectory === 'function' ? getAllFilesInDirectory(item.path) : []
-      const itemsToToggle = [item, ...allChildItems]
-
-      if (checked) {
-        const newSelected = [...currentSelected]
-        itemsToToggle.forEach(newItem => {
-          if (!newSelected.some(f => isPathEqual(f.path, newItem.path))) {
-            newSelected.push(newItem)
-          }
-        })
-        onFileSelect(newSelected, true)
-      } else {
-        const pathsToRemove = itemsToToggle.map(i => i.path || '')
-        const newSelected = currentSelected.filter((f: any) => {
-          return f?.path && !pathsToRemove.some(p => isPathEqual(p, f.path))
-        })
-        onFileSelect(newSelected, true)
-      }
-    } else {
-      const newSelected = checked
-        ? [...currentSelected, item]
-        : currentSelected.filter((f: any) => {
-            return f?.path && !isPathEqual(f.path, itemPath)
-          })
-      onFileSelect(newSelected, true)
-    }
-  }
+  const {
+    meta: { isLost, isUnit, unitLabel, unitTheme, unitTooltip },
+    handleToggleCheckbox,
+    handleSingleClickPreview,
+    handleDoubleClickItem
+  } = useFileItemActions({
+    item,
+    fileItem,
+    isDirectory,
+    itemPath,
+    pageId,
+    onDirectoryChange,
+    onFileSelect,
+    onFileDoubleClick,
+    getLatestSelectedFiles,
+    getAllFilesInDirectory,
+    isPathEqual,
+    singleClickPreviewModes: ['split'],
+    clearPreviewOnUnsupported: viewMode !== 'search-list',
+    logTag: 'VirtualRowRenderer'
+  })
 
   const { status: queueStatus, error: queueError } = useFileQueueState(
     isDirectory ? '' : itemPath,
     !isDirectory && !!fileItem?.isAnalyzed
   )
-
-  const isLost = (item && item.status === 0) || (fileItem && fileItem.status === 0)
-  const isUnit = !isLost && checkIsUnit(item, fileItem)
-  const unitType = isUnit ? item?.unitType || fileItem?.unitType : undefined
-  const unitLabel = getUnitTypeLabel(unitType)
-  const unitReason = item?.unitReason || fileItem?.unitReason || ''
-  const unitConfidence = item?.unitConfidence || fileItem?.unitConfidence
-  const unitTheme = isUnit ? getUnitTheme(unitType) : undefined
-  const unitTooltip = isUnit ? getUnitTooltip(unitLabel, unitReason, unitConfidence) : ''
 
   const isRowEffectiveSelected = Boolean(isSelected || isActive)
 
@@ -232,83 +209,13 @@ const VirtualRowRendererInner = React.memo((props: VirtualRowRendererInnerProps)
   if (viewMode === 'search-list' && !isDirectory && fileItem) {
     /** 搜索卡片双击：优先外部 onFileDoubleClick，否则复用预览/系统打开逻辑 */
     const handleSearchCardDoubleClick = () => {
-      if (onFileDoubleClick) {
-        onFileDoubleClick(fileItem)
-        return
-      }
-      if (!fileItem.path) return
-      const ext =
-        fileItem.extension ||
-        getExtFromSmartName(fileItem.smartName || fileItem.name || '') ||
-        fileItem.path.split('.').pop() ||
-        ''
-      const routeType = getPreviewRouteType(ext)
-      if (routeType !== 'unsupported') {
-        const splitState = usePreviewOverlayStore.getState()
-        const effectivePageId = pageId || splitState.activePageId || PAGE_IDS.REAL_DIRECTORY
-        const targetCurrentTime = (fileItem as any).currentTime ?? fileItem.matchedChunk?.startSec
-        const targetHighlightRange =
-          (fileItem as any).highlightRange ??
-          (fileItem.matchedChunk
-            ? [fileItem.matchedChunk.startSec, fileItem.matchedChunk.endSec]
-            : undefined)
-        splitState.openPreview(
-          fileItem.path,
-          fileItem.smartName || fileItem.name || '',
-          ext,
-          effectivePageId,
-          {
-            currentTime: targetCurrentTime,
-            highlightRange: targetHighlightRange
-          }
-        )
-      } else {
-        window.electronAPI!.utils.openFileWithDefaultApp(fileItem.path).catch((error: Error) => {
-          logger.error(LogCategory.RENDERER, '打开文件失败:', error)
-          const message =
-            error?.message?.replace(/^Error invoking remote method.*?: Error: /, '') ||
-            String(error)
-          toast.error(t('打开文件失败: {message}', { message }))
-        })
-      }
+      void handleDoubleClickItem({ fallbackToActivePageId: true })
     }
 
     /** 搜索卡片单击：同步触发 onItemClick；若分栏处于开启状态 (split) 且支持预览则同步联动预览 */
     const handleSearchCardClick = (i: number, e: React.MouseEvent) => {
       onItemClick(i, e)
-      if (!fileItem.path) return
-
-      const splitState = usePreviewOverlayStore.getState()
-      const effectivePageId = pageId || splitState.activePageId || PAGE_IDS.REAL_DIRECTORY
-      const pageMode = splitState.pageStates[effectivePageId]?.mode ?? 'split'
-      if (pageMode !== 'split') {
-        return
-      }
-
-      const ext =
-        fileItem.extension ||
-        getExtFromSmartName(fileItem.smartName || fileItem.name || '') ||
-        fileItem.path.split('.').pop() ||
-        ''
-      const routeType = getPreviewRouteType(ext)
-      if (routeType !== 'unsupported') {
-        const targetCurrentTime = (fileItem as any).currentTime ?? fileItem.matchedChunk?.startSec
-        const targetHighlightRange =
-          (fileItem as any).highlightRange ??
-          (fileItem.matchedChunk
-            ? [fileItem.matchedChunk.startSec, fileItem.matchedChunk.endSec]
-            : undefined)
-        splitState.openPreview(
-          fileItem.path,
-          fileItem.smartName || fileItem.name || '',
-          ext,
-          effectivePageId,
-          {
-            currentTime: targetCurrentTime,
-            highlightRange: targetHighlightRange
-          }
-        )
-      }
+      handleSingleClickPreview({ fallbackToActivePageId: true })
     }
 
     return (
@@ -360,66 +267,12 @@ const VirtualRowRendererInner = React.memo((props: VirtualRowRendererInnerProps)
         // If clicking the checkbox cell, do not trigger row click selection
         if (!target.closest('.checkbox-cell')) {
           onItemClick(index, e)
-          // 分栏模式下，单击可预览文件则切换预览，不可预览则回到提示页
-          const splitState = usePreviewOverlayStore.getState()
-          const pageMode = pageId ? (splitState.pageStates[pageId]?.mode ?? 'split') : undefined
-          if (pageMode === 'split' && fileItem) {
-            const ext =
-              fileItem.extension ||
-              getExtFromSmartName(fileItem.smartName || item.name) ||
-              item.path.split('.').pop() ||
-              ''
-            const routeType = getPreviewRouteType(ext)
-            if (routeType !== 'unsupported') {
-              splitState.openPreview(item.path, fileItem.smartName || item.name, ext, pageId, {
-                currentTime: fileItem.matchedChunk?.startSec,
-                highlightRange: fileItem.matchedChunk
-                  ? [fileItem.matchedChunk.startSec, fileItem.matchedChunk.endSec]
-                  : undefined
-              })
-            } else {
-              logger.debug(
-                LogCategory.RENDERER,
-                `[VirtualRowRenderer] 文件类型不支持预览，触发 clearPreview`,
-                { path: item.path, ext }
-              )
-              splitState.clearPreview(pageId)
-            }
-          }
+          handleSingleClickPreview()
         }
       }}
       onContextMenu={e => onContextMenu(e, item)}
       onDoubleClick={() => {
-        if (!item.path) return
-        if (isDirectory) {
-          onDirectoryChange(item.path)
-        } else if (fileItem) {
-          // 使用统一的预览路由判断，与 RowRenderer 保持一致
-          const ext =
-            fileItem.extension ||
-            getExtFromSmartName(fileItem.smartName || fileItem.name || '') ||
-            fileItem.path.split('.').pop() ||
-            ''
-          const routeType = getPreviewRouteType(ext)
-          if (routeType !== 'unsupported') {
-            usePreviewOverlayStore
-              .getState()
-              .openPreview(fileItem.path, fileItem.smartName || fileItem.name || '', ext, pageId, {
-                currentTime: fileItem.matchedChunk?.startSec,
-                highlightRange: fileItem.matchedChunk
-                  ? [fileItem.matchedChunk.startSec, fileItem.matchedChunk.endSec]
-                  : undefined
-              })
-          } else {
-            window.electronAPI!.utils.openFileWithDefaultApp(item.path).catch((error: Error) => {
-              logger.error(LogCategory.RENDERER, '打开文件失败:', error)
-              const message =
-                error?.message?.replace(/^Error invoking remote method.*?: Error: /, '') ||
-                String(error)
-              toast.error(t('打开文件失败: {message}', { message }))
-            })
-          }
-        }
+        void handleDoubleClickItem()
       }}
     >
       {selectionEnabled !== false && (

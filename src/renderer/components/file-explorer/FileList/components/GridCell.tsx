@@ -1,19 +1,15 @@
-import React, { useState, useMemo, useRef, useEffect } from 'react'
+import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react'
 import { cn } from '../../../../lib/utils'
 import { t } from '@app/languages'
 import { FileType } from '../types'
-import { LogCategory, logger } from '@firefly/shared'
-import { toast } from '../../../common/Toast'
 import { Checkbox } from '../../../ui/checkbox'
 import { getQualityScoreStars } from '@firefly/types'
-import { getPreviewRouteType, resolvePreviewExtension } from '../../../../lib/preview-utils'
-import { usePreviewOverlayStore } from '../../../../stores/preview-overlay-store'
 import { useDragSelectStore } from '../../../../stores/drag-select-store'
 import { PageId } from '../../../../constants/page-ids'
-import { checkIsUnit, getUnitTypeLabel, getUnitTheme, getUnitTooltip } from '../utils'
 import { SystemFileIcon } from '../../../common/SystemFileIcon'
 import { resolveThumbnailUrl } from './thumbnail-url-utils'
 import { handleNativeFileDragStart } from './native-drag-utils'
+import { useFileItemActions } from '../hooks/useFileItemActions'
 
 interface GridCellInnerProps {
   item: any
@@ -46,6 +42,8 @@ interface GridCellInnerProps {
   selectionEnabled?: boolean
   pageId?: PageId
   columnWidth?: number
+  /** 瀑布流图片加载完成后回报自然尺寸，供虚拟 Masonry 引擎在误差 > 15% 时局部增量校准 */
+  onImageMeasured?: (index: number, naturalWidth: number, naturalHeight: number) => void
 }
 
 const formatShortDate = (date?: string | number | Date): string => {
@@ -85,7 +83,8 @@ const areEqual = (prevProps: GridCellInnerProps, nextProps: GridCellInnerProps) 
     prevProps.onFileSelect === nextProps.onFileSelect &&
     prevProps.onFileDoubleClick === nextProps.onFileDoubleClick &&
     prevProps.getSelectedFiles === nextProps.getSelectedFiles &&
-    prevProps.selectionEnabled === nextProps.selectionEnabled
+    prevProps.selectionEnabled === nextProps.selectionEnabled &&
+    prevProps.onImageMeasured === nextProps.onImageMeasured
   )
 }
 
@@ -121,7 +120,8 @@ export const GridCellInner = React.memo((props: GridCellInnerProps) => {
     viewMode,
     selectionEnabled,
     pageId,
-    columnWidth
+    columnWidth,
+    onImageMeasured
   } = props
 
   // 缩略图加载失败标记：失败后回退到系统图标/默认文件图标分支，避免空白占位
@@ -138,50 +138,32 @@ export const GridCellInner = React.memo((props: GridCellInnerProps) => {
   }, [fileItem?.path, fileItem?.thumbnailPath, refreshKey])
 
   /** 获取最新的 selectedFiles，优先使用 getSelectedFiles 函数避免 stale ref */
-  const getLatestSelectedFiles = () => {
+  const getLatestSelectedFiles = useCallback(() => {
     if (typeof getSelectedFiles === 'function') return getSelectedFiles()
     return selectedFiles || []
-  }
+  }, [getSelectedFiles, selectedFiles])
 
-  const handleToggleCheckbox = (checked: boolean) => {
-    if (!item.path) return
-    const currentSelected = getLatestSelectedFiles()
-    if (isDirectory) {
-      const allFilesInDir =
-        typeof getAllFilesInDirectory === 'function' ? getAllFilesInDirectory(item.path) : []
-      const itemsToToggle = [item, ...allFilesInDir]
-      if (checked) {
-        // 合并并去重
-        const newSelected = [...currentSelected]
-        itemsToToggle.forEach(newItem => {
-          if (!newSelected.some(f => isPathEqual(f.path, newItem.path))) {
-            newSelected.push(newItem)
-          }
-        })
-        onFileSelect(newSelected, true)
-      } else {
-        const pathsToRemove = itemsToToggle.map(i => i.path)
-        const newSelected = currentSelected.filter(
-          f => !pathsToRemove.some(p => isPathEqual(p, f.path))
-        )
-        onFileSelect(newSelected, true)
-      }
-    } else {
-      const newSelected = checked
-        ? [...currentSelected, item]
-        : currentSelected.filter(f => !isPathEqual(f.path, itemPath))
-      onFileSelect(newSelected, true)
-    }
-  }
-
-  const isLost = (item && item.status === 0) || (fileItem && fileItem.status === 0)
-  const isUnit = !isLost && checkIsUnit(item, fileItem)
-  const unitType = isUnit ? item?.unitType || fileItem?.unitType : undefined
-  const unitLabel = getUnitTypeLabel(unitType)
-  const unitReason = item?.unitReason || fileItem?.unitReason || ''
-  const unitConfidence = item?.unitConfidence || fileItem?.unitConfidence
-  const unitTheme = isUnit ? getUnitTheme(unitType) : undefined
-  const unitTooltip = isUnit ? getUnitTooltip(unitLabel, unitReason, unitConfidence) : ''
+  const {
+    meta: { isLost, isUnit, unitLabel, unitTheme, unitTooltip },
+    handleToggleCheckbox,
+    handleSingleClickPreview,
+    handleDoubleClickItem
+  } = useFileItemActions({
+    item,
+    fileItem,
+    isDirectory,
+    itemPath,
+    pageId,
+    onDirectoryChange,
+    onFileSelect,
+    onFileDoubleClick,
+    getLatestSelectedFiles,
+    getAllFilesInDirectory,
+    isPathEqual,
+    singleClickPreviewModes: ['split', 'fullscreen'],
+    clearPreviewOnUnsupported: true,
+    logTag: 'GridCell'
+  })
 
   const isItemEffectiveSelected = Boolean(finalSelected || isActive)
 
@@ -205,91 +187,12 @@ export const GridCellInner = React.memo((props: GridCellInnerProps) => {
         const isCheckboxClick = !!(e.target as HTMLElement).closest('.checkbox-cell')
         if (!isCheckboxClick) {
           onItemClick(index, e)
-          // 分栏与全屏模式下，单击可预览文件则自动触发预览，不可预览则回到提示页
-          const splitState = usePreviewOverlayStore.getState()
-          const pageMode = pageId ? (splitState.pageStates[pageId]?.mode ?? 'split') : undefined
-          if (pageMode !== 'closed' && fileItem) {
-            const ext = resolvePreviewExtension({
-              filePath: item.path,
-              extension: fileItem.extension,
-              fileName: fileItem.smartName || item.name
-            })
-            const routeType = getPreviewRouteType(ext)
-            logger.debug(LogCategory.RENDERER, `[GridCell] 网格单元格被点击`, {
-              path: item.path,
-              ext,
-              routeType,
-              pageId,
-              pageMode
-            })
-            const targetCurrentTime =
-              (fileItem as any)?.currentTime ?? (fileItem as any)?.matchedChunk?.startSec
-            const targetHighlightRange =
-              (fileItem as any)?.highlightRange ??
-              ((fileItem as any)?.matchedChunk
-                ? [(fileItem as any).matchedChunk.startSec, (fileItem as any).matchedChunk.endSec]
-                : undefined)
-
-            if (routeType !== 'unsupported') {
-              splitState.openPreview(item.path, fileItem.smartName || item.name, ext, pageId, {
-                currentTime: targetCurrentTime,
-                highlightRange: targetHighlightRange
-              })
-            } else {
-              logger.info(
-                LogCategory.RENDERER,
-                `[GridCell] 文件类型不支持预览，触发 clearPreview`,
-                { path: item.path, ext }
-              )
-              splitState.clearPreview(pageId)
-            }
-          }
+          handleSingleClickPreview()
         }
       }}
       onContextMenu={e => onContextMenu(e, item)}
-      onDoubleClick={async () => {
-        if (!item.path) return
-        if (isDirectory) {
-          onDirectoryChange(item.path)
-        } else if (typeof onFileDoubleClick === 'function' && fileItem) {
-          onFileDoubleClick(fileItem)
-        } else if (fileItem) {
-          // 使用统一的预览路由判断，与 RowRenderer 保持一致
-          const ext = resolvePreviewExtension({
-            filePath: fileItem.path,
-            extension: fileItem.extension,
-            fileName: fileItem.smartName || fileItem.name || ''
-          })
-          const routeType = getPreviewRouteType(ext)
-          const targetCurrentTime =
-            (fileItem as any)?.currentTime ?? (fileItem as any)?.matchedChunk?.startSec
-          const targetHighlightRange =
-            (fileItem as any)?.highlightRange ??
-            ((fileItem as any)?.matchedChunk
-              ? [(fileItem as any).matchedChunk.startSec, (fileItem as any).matchedChunk.endSec]
-              : undefined)
-
-          if (routeType !== 'unsupported') {
-            usePreviewOverlayStore
-              .getState()
-              .openPreview(fileItem.path, fileItem.smartName || fileItem.name || '', ext, pageId, {
-                currentTime: targetCurrentTime,
-                highlightRange: targetHighlightRange
-              })
-          } else {
-            try {
-              if (window.electronAPI!) {
-                await window.electronAPI!.utils.openFileWithDefaultApp(item.path)
-              }
-            } catch (error: any) {
-              logger.error(LogCategory.RENDERER, '打开文件失败:', error)
-              const message =
-                error?.message?.replace(/^Error invoking remote method.*?: Error: /, '') ||
-                String(error)
-              toast.error(t('打开文件失败: {message}', { message }))
-            }
-          }
-        }
+      onDoubleClick={() => {
+        void handleDoubleClickItem()
       }}
     >
       {selectionEnabled !== false && (
@@ -410,6 +313,20 @@ export const GridCellInner = React.memo((props: GridCellInnerProps) => {
                       ? 'h-auto object-contain transition-transform duration-500 ease-out will-change-transform'
                       : 'h-full object-contain grid-thumbnail-image'
                   )}
+                  onLoad={e => {
+                    if (
+                      viewMode === 'waterfall' &&
+                      onImageMeasured &&
+                      e.currentTarget.naturalWidth > 0 &&
+                      e.currentTarget.naturalHeight > 0
+                    ) {
+                      onImageMeasured(
+                        index,
+                        e.currentTarget.naturalWidth,
+                        e.currentTarget.naturalHeight
+                      )
+                    }
+                  }}
                   onError={() => {
                     // 缩略图加载失败（如 .json 等非图片文件直接以 file:// 加载、或缩略图缺失），
                     // 标记后回退到下方系统图标/默认文件图标分支，避免空白占位
