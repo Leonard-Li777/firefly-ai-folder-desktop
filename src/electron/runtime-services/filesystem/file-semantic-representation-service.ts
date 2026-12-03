@@ -224,23 +224,29 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
       db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='file_contents'").get()
     )
     const hasTagsPrivate = Boolean(
-      db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='file_tags_private'").get()
+      db
+        .prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='file_tags_private'")
+        .get()
     )
     const hasTagRelations = Boolean(
-      db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='file_tag_relations'").get()
+      db
+        .prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='file_tag_relations'")
+        .get()
     )
     const hasTagAliases = Boolean(
       db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='tag_aliases'").get()
     )
     const filesCols = new Set(
-      (db.prepare("PRAGMA table_info(files)").all() as Array<{ name: string }>).map(c => c.name)
+      (db.prepare('PRAGMA table_info(files)').all() as Array<{ name: string }>).map(c => c.name)
     )
     const wfCols = new Set(
-      (db.prepare("PRAGMA table_info(workspace_files)").all() as Array<{ name: string }>).map(c => c.name)
+      (db.prepare('PRAGMA table_info(workspace_files)').all() as Array<{ name: string }>).map(
+        c => c.name
+      )
     )
     const contentsCols = hasContentsTable
       ? new Set(
-          (db.prepare("PRAGMA table_info(file_contents)").all() as Array<{ name: string }>).map(
+          (db.prepare('PRAGMA table_info(file_contents)').all() as Array<{ name: string }>).map(
             c => c.name
           )
         )
@@ -390,9 +396,38 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
             }
           }
 
-          // 移除已被 file_tags_private 覆盖的 code 后再查 tag_aliases（避免无效查询）
+          // 移除已被 file_tags_private 覆盖的 code 后，先批量回查 file_tags_private 解析祖先路径段名称
           for (const code of codeToName.keys()) {
             unresolvedCodes.delete(code)
+          }
+
+          if (hasTagsPrivate && unresolvedCodes.size > 0) {
+            const codeArr = Array.from(unresolvedCodes)
+            for (let j = 0; j < codeArr.length; j += dbChunkSize) {
+              const codeChunk = codeArr.slice(j, j + dbChunkSize)
+              try {
+                const privateRows = db
+                  .prepare(
+                    `SELECT code, name FROM file_tags_private
+                     WHERE code IN (SELECT value FROM json_each(?))`
+                  )
+                  .all(JSON.stringify(codeChunk)) as Array<{
+                  code: string
+                  name: string | null
+                }>
+                for (const p of privateRows) {
+                  if (p.name && !isRawTagCode(p.name) && !isHashLikeCodeSegment(p.name)) {
+                    codeToName.set(p.code, p.name.trim())
+                    unresolvedCodes.delete(p.code)
+                  }
+                }
+              } catch (privateErr: any) {
+                logger.warn(
+                  LogCategory.FILE_ORGANIZATION,
+                  `[FileSemanticRepresentationService] 读取 file_tags_private 祖先标签名失败: ${privateErr?.message ?? privateErr}`
+                )
+              }
+            }
           }
 
           if (hasTagAliases && unresolvedCodes.size > 0) {
@@ -791,7 +826,9 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
       (db.prepare('PRAGMA table_info(files)').all() as Array<{ name: string }>).map(c => c.name)
     )
     const hasTagRelations = Boolean(
-      db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='file_tag_relations'").get()
+      db
+        .prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='file_tag_relations'")
+        .get()
     )
     const hasTagPaths = Boolean(
       db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='tag_paths'").get()
@@ -1029,9 +1066,7 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
     // 严禁查询包含冒号的切片指纹
     const cleanFps = Array.from(
       new Set(
-        fingerprints
-          .map(fp => (fp || '').trim())
-          .filter(fp => fp.length > 0 && !fp.includes(':'))
+        fingerprints.map(fp => (fp || '').trim()).filter(fp => fp.length > 0 && !fp.includes(':'))
       )
     )
 
