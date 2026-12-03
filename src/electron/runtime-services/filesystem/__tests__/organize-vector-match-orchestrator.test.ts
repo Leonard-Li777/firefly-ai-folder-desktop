@@ -294,7 +294,9 @@ describe('OrganizeVectorMatchOrchestrator (AC-3 / AC-7 / AC-8)', () => {
         omniClient: { getVectors: vi.fn(async () => ({ vectors: [] })) } as any,
         omniService: { batchEmbedText } as any,
         configOrchestrator: {
-          getValue: (k: string) => (k === 'AI_EMBEDDING_PROFILE' ? 'classic_light' : 'zh-CN')
+          getInstance: () => ({
+            getValue: (k: string) => (k === 'AI_EMBEDDING_PROFILE' ? 'classic_light' : 'zh-CN')
+          })
         } as any
       })
 
