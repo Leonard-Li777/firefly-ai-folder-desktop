@@ -381,7 +381,12 @@ export class OmniClient {
     locale = 'zh-CN',
     root?: string,
     dbPath?: string,
-    options?: { workspaceId?: number | string; directoryPrefix?: string; includeFiles?: boolean }
+    options?: {
+      workspaceId?: number | string
+      directoryPrefix?: string
+      includeFiles?: boolean
+      showMissing?: boolean
+    }
   ): Promise<OmniTaxonomyTreeResponse | null> {
     const wsPart =
       options?.workspaceId !== undefined && options?.workspaceId !== null
@@ -389,7 +394,8 @@ export class OmniClient {
         : ''
     const dirPart = options?.directoryPrefix || ''
     const incPart = options?.includeFiles ? '1' : '0'
-    const cacheKey = `${locale}::${root || ''}::${dbPath || ''}::${wsPart}::${dirPart}::${incPart}`
+    const missPart = options?.showMissing === false ? '0' : '1'
+    const cacheKey = `${locale}::${root || ''}::${dbPath || ''}::${wsPart}::${dirPart}::${incPart}::${missPart}`
     const cached = this._taxonomyTreeCache.get(cacheKey)
     if (cached && Date.now() - cached.time < OmniClient.TAXONOMY_CACHE_TTL) {
       return cached.data
@@ -444,6 +450,9 @@ export class OmniClient {
         if (options?.includeFiles) {
           params.set('includeFiles', 'true')
         }
+        if (options?.showMissing !== undefined) {
+          params.set('showMissing', options.showMissing ? 'true' : 'false')
+        }
         const res = await this.request<OmniTaxonomyTreeResponse>(
           `/api/v1/taxonomy/tree?${params.toString()}`
         )
@@ -467,6 +476,41 @@ export class OmniClient {
 
     this._inFlightTaxonomyTree.set(cacheKey, fetchPromise)
     return fetchPromise
+  }
+
+  /**
+   * 主动释放 Omni 缓存的主库只读 SQLite 连接：POST /api/v1/taxonomy/release-db
+   * 供 Desktop 在数据库重置、备份恢复或退出关库前调用，防止 Windows 文件句柄锁死 (EBUSY/EPERM)。
+   */
+  async releaseTaxonomyDb(dbPath?: string): Promise<number> {
+    if (typeof omniService?.isReady !== 'function' || !omniService.isReady()) {
+      return 0
+    }
+    try {
+      const controller = new AbortController()
+      const timer = setTimeout(() => controller.abort(), 1000)
+      try {
+        const res = await this.request<{ success?: boolean; released?: number }>(
+          '/api/v1/taxonomy/release-db',
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(dbPath ? { dbPath } : {}),
+            signal: controller.signal
+          }
+        )
+        return Number(res?.released ?? 0)
+      } finally {
+        clearTimeout(timer)
+      }
+    } catch (err) {
+      logger.warn(
+        LogCategory.DIMENSION_SERVICE,
+        '[OmniClient] releaseTaxonomyDb 调用失败（降级继续主流程）:',
+        err
+      )
+      return 0
+    }
   }
 
   /**

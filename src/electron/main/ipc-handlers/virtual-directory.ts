@@ -360,7 +360,7 @@ export function registerVirtualDirectoryIPCHandlers() {
       options?:
         | {
             workspaceDirectoryPath?: string
-            workspaceId?: number
+            workspaceId?: number | string
             language?: string
             excludeExtensionDimension?: boolean
             removeEmptyTags?: boolean
@@ -369,6 +369,8 @@ export function registerVirtualDirectoryIPCHandlers() {
             unionMode?: 'union' | 'intersection'
             includeAllPresetTags?: boolean
             forceRefresh?: boolean
+            allowStaleSnapshot?: boolean
+            deferPanClustering?: boolean
           }
         | string
     ) => {
@@ -389,7 +391,9 @@ export function registerVirtualDirectoryIPCHandlers() {
         selectedTags: opts.selectedTags,
         unionMode: opts.unionMode,
         includeAllPresetTags: opts.includeAllPresetTags,
-        forceRefresh: opts.forceRefresh
+        forceRefresh: opts.forceRefresh,
+        allowStaleSnapshot: opts.allowStaleSnapshot,
+        deferPanClustering: opts.deferPanClustering
       })
     }
   )

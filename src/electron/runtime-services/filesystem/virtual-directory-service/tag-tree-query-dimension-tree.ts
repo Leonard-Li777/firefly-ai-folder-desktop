@@ -63,7 +63,31 @@ import {
   deriveTagMultiSelect
 } from './tag-tree-query-shared'
 import { escapeLikePrefixWindows, normalizeCodePath } from './tag-tree-query-path-utils'
+import {
+  broadcastDimensionGroupsPatch,
+  buildDimensionTreeScopeKey,
+  buildWorkspaceFilesScopeWhere,
+  canUsePersistentSnapshot,
+  getCurrentDimensionTreeRev,
+  queryAnalyzedFilesCountScoped,
+  readDimensionTreeSnapshot,
+  resolveActiveEmbeddingProfileKey,
+  resolveEffectiveWorkspaceScope,
+  resolveShowMissingFiles,
+  writeDimensionTreeSnapshotAsync
+} from './dimension-tree-snapshot-helper'
 import type { TagTreeQuery } from './TagTreeQuery'
+
+/** 后台单飞 Stage 2 泛维度聚类与 SWR 过期重建任务表（按 DB 实例 + scopeKey 去重） */
+const inFlightBackgroundJobsByDb = new WeakMap<object, Set<string>>()
+/** 标记应用启动后是否已有前台主动触发过 getDimensionGroups（供 1500ms 空闲预热去重） */
+let hasUserTriggeredDimensionGroups = false
+export function markUserTriggeredDimensionGroups(): void {
+  hasUserTriggeredDimensionGroups = true
+}
+export function hasDimensionGroupsBeenTriggered(): boolean {
+  return hasUserTriggeredDimensionGroups
+}
 
 export interface TagTreeQueryDimensionTree {
   buildResponseFromOmniTree(
@@ -805,40 +829,21 @@ export function batchResolveTagsMediaDomain(
           JOIN files f ON f.file_fingerprint = ftr.file_fingerprint
         `
         const params: any[] = [...codes]
-        // 当提供作用域约束时，联表 workspace_files（及 virtual_directory_files）严格收敛在当前作用域且过滤已忽略/未分析文件
-        if (opts?.virtualDirectoryId !== undefined) {
+        // 当提供作用域约束时，联表 workspace_files（及 virtual_directory_files）严格收敛在当前作用域且统一过滤 is_analyzed/is_ignored/showMissing
+        if (
+          opts?.virtualDirectoryId !== undefined ||
+          opts?.workspaceDirectoryPath ||
+          (opts?.workspaceId !== undefined && opts?.workspaceId !== null)
+        ) {
+          const showMissing = resolveShowMissingFiles()
+          const scopeSql = buildWorkspaceFilesScopeWhere(db, opts, showMissing)
           sql += `
             JOIN workspace_files wf ON wf.file_fingerprint = ftr.file_fingerprint
-            JOIN virtual_directory_files vdf ON vdf.file_id = wf.id
+            ${scopeSql.joinSql}
             WHERE ftr.tag_code IN (${placeholders})
-              AND wf.is_analyzed = 1
-              AND wf.is_ignored = 0
-              AND vdf.virtual_directory_id = ?
+              AND ${scopeSql.whereSql}
           `
-          params.push(opts.virtualDirectoryId)
-        } else if (opts?.workspaceDirectoryPath) {
-          const sep = path.sep
-          const prefix = opts.workspaceDirectoryPath.endsWith(sep)
-            ? opts.workspaceDirectoryPath
-            : opts.workspaceDirectoryPath + sep
-          const escapedPrefix = escapeLikePrefixWindows(prefix)
-          sql += `
-            JOIN workspace_files wf ON wf.file_fingerprint = ftr.file_fingerprint
-            WHERE ftr.tag_code IN (${placeholders})
-              AND wf.is_analyzed = 1
-              AND wf.is_ignored = 0
-              AND (wf.path = ? OR wf.path LIKE ? || '%' ESCAPE '|')
-          `
-          params.push(opts.workspaceDirectoryPath, escapedPrefix)
-        } else if (opts?.workspaceId !== undefined && opts?.workspaceId !== null) {
-          sql += `
-            JOIN workspace_files wf ON wf.file_fingerprint = ftr.file_fingerprint
-            WHERE ftr.tag_code IN (${placeholders})
-              AND wf.is_analyzed = 1
-              AND wf.is_ignored = 0
-              AND wf.workspace_id = ?
-          `
-          params.push(opts.workspaceId)
+          params.push(...scopeSql.params)
         } else {
           sql += `
             WHERE ftr.tag_code IN (${placeholders})
@@ -1111,12 +1116,23 @@ export const tagTreeQueryDimensionTreeMixin = {
 
     // 泛维度轴标签智能聚类层级化（作者、地理位置、内容标签等泛维度）
     // 提前提取当前工作区与筛选范围内各标签的底层文件指纹映射，杜绝多子标签命中同一文件时的虚高累加
-    const tagFilesMap = new Map<string, Set<string>>()
     const panDimGroups = validGroups.filter(
       g => isPanDimensionGroup(g) && g.tags && g.tags.length > 0
     )
 
-    if (panDimGroups.length > 0 && this.db && typeof this.db.prepare === 'function') {
+    const hasDb = Boolean(this.db && typeof this.db.prepare === 'function')
+    const showMissing = resolveShowMissingFiles()
+    const { scopeKey, scope } = hasDb
+      ? buildDimensionTreeScopeKey(this.db, opts, showMissing, locale)
+      : { scopeKey: '', scope: { workspaceId: undefined, effectiveSubDirectoryPath: undefined, normalizedDirPath: '' } }
+    const beforeTreeRev = hasDb ? getCurrentDimensionTreeRev(this.db) : 1
+    const analyzedFilesCount = hasDb ? queryAnalyzedFilesCountScoped(this.db, opts, showMissing) : undefined
+    const deferPanClustering = opts.deferPanClustering !== false
+
+    // 辅助函数：构建泛维度 tagFilesMap（统一使用同源 WHERE 作用域 + showMissing）
+    const buildPanTagFilesMap = (): Map<string, Set<string>> => {
+      const map = new Map<string, Set<string>>()
+      if (panDimGroups.length === 0 || !hasDb) return map
       try {
         const panTagCodes = new Set<string>()
         for (const g of panDimGroups) {
@@ -1128,54 +1144,28 @@ export const tagTreeQueryDimensionTreeMixin = {
         if (panTagCodes.size > 0) {
           const allCodes = Array.from(panTagCodes)
           const CHUNK_SIZE = 200
+          const scopeSql = buildWorkspaceFilesScopeWhere(this.db, opts, showMissing)
           for (let i = 0; i < allCodes.length; i += CHUNK_SIZE) {
             const codes = allCodes.slice(i, i + CHUNK_SIZE)
             const placeholders = codes.map(() => '?').join(',')
-            let sql = `
+            const sql = `
               SELECT DISTINCT ftr.tag_code, ftr.file_fingerprint
               FROM file_tag_relations ftr
               JOIN workspace_files wf ON wf.file_fingerprint = ftr.file_fingerprint
+              ${scopeSql.joinSql}
+              WHERE ftr.tag_code IN (${placeholders})
+                AND ${scopeSql.whereSql}
             `
-            const params: any[] = [...codes]
-            if (opts.virtualDirectoryId !== undefined) {
-              sql += `
-                JOIN virtual_directory_files vdf ON vdf.file_id = wf.id
-                WHERE ftr.tag_code IN (${placeholders})
-                  AND wf.is_analyzed = 1
-                  AND wf.is_ignored = 0
-                  AND vdf.virtual_directory_id = ?
-              `
-              params.push(opts.virtualDirectoryId)
-            } else {
-              sql += `
-                WHERE ftr.tag_code IN (${placeholders})
-                  AND wf.is_analyzed = 1
-                  AND wf.is_ignored = 0
-              `
-              if (opts.workspaceDirectoryPath) {
-                const sep = path.sep
-                const prefix = opts.workspaceDirectoryPath.endsWith(sep)
-                  ? opts.workspaceDirectoryPath
-                  : opts.workspaceDirectoryPath + sep
-                const escapedPrefix = escapeLikePrefixWindows(prefix)
-                sql += " AND (wf.path = ? OR wf.path LIKE ? || '%' ESCAPE '|')"
-                params.push(opts.workspaceDirectoryPath, escapedPrefix)
-              } else if (opts.workspaceId !== undefined && opts.workspaceId !== null) {
-                sql += ' AND wf.workspace_id = ?'
-                params.push(opts.workspaceId)
-              }
-            }
-
-            const rows = this.db.prepare(sql).all(...params) as Array<{
+            const rows = this.db.prepare(sql).all(...codes, ...scopeSql.params) as Array<{
               tag_code: string
               file_fingerprint: string
             }>
             for (const r of rows) {
               if (!r.file_fingerprint) continue
-              let set = tagFilesMap.get(r.tag_code)
+              let set = map.get(r.tag_code)
               if (!set) {
                 set = new Set<string>()
-                tagFilesMap.set(r.tag_code, set)
+                map.set(r.tag_code, set)
               }
               set.add(r.file_fingerprint)
             }
@@ -1188,13 +1178,137 @@ export const tagTreeQueryDimensionTreeMixin = {
           err
         )
       }
+      return map
     }
 
-    await this.clusterPanDimensionTags(validGroups, pathCountMap, tagFilesMap, opts)
+    // 检查是否已有持久化 pan_cluster_snapshots（99% 稳态工作区：Stage 1 直接折叠零跳动）
+    const wsKey = scope.workspaceId !== undefined ? String(scope.workspaceId) : undefined
+    const embProfile = resolveActiveEmbeddingProfileKey()
+    let hasPersistedPanSnapshots = false
+    if (hasDb && wsKey && panDimGroups.length > 0) {
+      try {
+        for (const g of panDimGroups) {
+          const rootCode = getGroupRootCode(g)
+          if (!rootCode) continue
+          const snaps = loadPanClusterSnapshots(this.db, wsKey, rootCode, embProfile)
+          if (snaps.length > 0) {
+            hasPersistedPanSnapshots = true
+            break
+          }
+        }
+      } catch (err) {
+        logger.warn(
+          LogCategory.VIRTUAL_DIRECTORY,
+          '[TagTreeQuery] 检测 pan_cluster_snapshots 失败:',
+          err
+        )
+      }
+    }
 
+    // 两段式渐进水合（Spec §2.2）：
+    // - 已有 pan_cluster_snapshots 或显式禁用 deferPanClustering 时：同步折叠出完整树（0 跳动）
+    // - 全新工作区尚无泛维度聚类快照且开启 deferPanClustering 时：Stage 1 立即返回平铺标签（<50ms），
+    //   Stage 2 后台单飞聚类，采用 midTreeRev -> 落库聚类 -> finalTreeRev 受控闭环落盘并推补丁
+    if (hasDb && deferPanClustering && panDimGroups.length > 0 && !hasPersistedPanSnapshots) {
+      const dedupOwner = ((this as any).db as object) || (this as object)
+      let bgSet = inFlightBackgroundJobsByDb.get(dedupOwner)
+      if (!bgSet) {
+        bgSet = new Set()
+        inFlightBackgroundJobsByDb.set(dedupOwner, bgSet)
+      }
+      const bgJobKey = `stage2::${scopeKey}`
+      if (!bgSet.has(bgJobKey)) {
+        bgSet.add(bgJobKey)
+        const groupsSnapshotForBg: DimensionGroup[] = JSON.parse(JSON.stringify(validGroups))
+        const pathCountForBg: Record<string, number> = { ...pathCountMap }
+        const optsForBg: GetDimensionGroupsOptions = {
+          ...opts,
+          workspaceId: scope.workspaceId ?? opts.workspaceId,
+          deferPanClustering: false
+        }
+        setImmediate(async () => {
+          try {
+            const bgTagFilesMap = buildPanTagFilesMap()
+            // 仅拦截聚类计算期间的外部并发业务写（避免写 pan_cluster_snapshots 自增 rev 引发自锁）
+            const midTreeRev = getCurrentDimensionTreeRev(this.db)
+            if (midTreeRev !== beforeTreeRev) {
+              return
+            }
+            await this.clusterPanDimensionTags(
+              groupsSnapshotForBg,
+              pathCountForBg,
+              bgTagFilesMap,
+              optsForBg
+            )
+            const finalTreeRev = getCurrentDimensionTreeRev(this.db)
+            if (canUsePersistentSnapshot(optsForBg)) {
+              await writeDimensionTreeSnapshotAsync(this.db, {
+                scopeKey,
+                workspaceId: scope.workspaceId,
+                treeRev: finalTreeRev,
+                sourceQuality: 'omni_full',
+                payload: {
+                  groups: groupsSnapshotForBg,
+                  pathCountMap: pathCountForBg,
+                  analyzedFilesCount
+                }
+              })
+            }
+            const panOnlyGroups = groupsSnapshotForBg.filter(g =>
+              panDimGroups.some(pg => pg.id === g.id || (pg.code && pg.code === g.code))
+            )
+            broadcastDimensionGroupsPatch({
+              scopeKey,
+              treeRev: finalTreeRev,
+              patchMode: 'pan_groups_only',
+              groups: panOnlyGroups.length > 0 ? panOnlyGroups : groupsSnapshotForBg,
+              pathCountMap: pathCountForBg,
+              analyzedFilesCount
+            })
+          } catch (bgErr) {
+            logger.warn(
+              LogCategory.VIRTUAL_DIRECTORY,
+              '[TagTreeQuery] Stage 2 后台泛维度聚类补丁失败:',
+              bgErr
+            )
+          } finally {
+            bgSet?.delete(bgJobKey)
+          }
+        })
+      }
+
+      return {
+        groups: validGroups,
+        pathCountMap,
+        scopeKey,
+        analyzedFilesCount,
+        fromSnapshot: false,
+        sourceQuality: 'omni_full',
+        isRevalidating: true,
+        treeRev: beforeTreeRev,
+        performance: {
+          dbQueryTime: 0,
+          totalTime: Math.round((performance.now() - startTime) * 100) / 100
+        }
+      }
+    }
+
+    const syncTagFilesMap = buildPanTagFilesMap()
+    await this.clusterPanDimensionTags(validGroups, pathCountMap, syncTagFilesMap, {
+      ...opts,
+      workspaceId: scope.workspaceId ?? opts.workspaceId
+    })
+
+    const afterTreeRev = hasDb ? getCurrentDimensionTreeRev(this.db) : 1
     return {
       groups: validGroups,
       pathCountMap,
+      scopeKey,
+      analyzedFilesCount,
+      fromSnapshot: false,
+      sourceQuality: 'omni_full',
+      isRevalidating: false,
+      treeRev: afterTreeRev,
       performance: {
         dbQueryTime: 0,
         totalTime: Math.round((performance.now() - startTime) * 100) / 100
@@ -1222,12 +1336,21 @@ export const tagTreeQueryDimensionTreeMixin = {
     const dedupOwner = ((this as any).db as object) || (this as object)
     const db = (this as any).db
     const forceRefresh = Boolean((opts as any).forceRefresh || (opts as any).refresh)
+    const locale = opts.language || language || 'zh-CN'
+    const showMissing = resolveShowMissingFiles()
+    const { scopeKey, scope } = buildDimensionTreeScopeKey(db, opts, showMissing, locale)
+    const allowSnapshot = opts.allowStaleSnapshot !== false && canUsePersistentSnapshot(opts)
+
+    if (!(opts as any)._isIdleWarmup) {
+      markUserTriggeredDimensionGroups()
+    }
 
     const dedupKey = JSON.stringify({
       w: opts.workspaceDirectoryPath || '',
-      wid: opts.workspaceId ?? null,
+      wid: scope.workspaceId ?? opts.workspaceId ?? null,
       vid: opts.virtualDirectoryId ?? null,
-      lang: opts.language || language || 'zh-CN',
+      lang: locale,
+      miss: showMissing,
       ext: Boolean(opts.excludeExtensionDimension),
       empty: Boolean(opts.removeEmptyTags),
       preset: Boolean(opts.includeAllPresetTags),
@@ -1237,6 +1360,7 @@ export const tagTreeQueryDimensionTreeMixin = {
 
     const beforeFingerprint = computeDimensionTreeFingerprint(db, opts.virtualDirectoryId)
     const beforeOmniReady = opts.includeAllPresetTags ? false : isOmniCurrentlyReady()
+    const beforeTreeRev = getCurrentDimensionTreeRev(db)
 
     if (forceRefresh) {
       this.invalidateDimensionGroupsCache()
@@ -1254,6 +1378,83 @@ export const tagTreeQueryDimensionTreeMixin = {
             dbQueryTime: 0,
             totalTime: Math.round((performance.now() - startTime) * 100) / 100
           }
+        }
+      }
+
+      // Slice 3（P2 持久化 SWR 快照冷启动 < 16ms 秒开，0ms 等 Omni）
+      if (allowSnapshot) {
+        const snapshot = await readDimensionTreeSnapshot(db, scopeKey)
+        if (snapshot) {
+          const isStale = snapshot.treeRev < beforeTreeRev
+          const snapResponse: DimensionGroupsResponse = {
+            groups: snapshot.payload.groups,
+            pathCountMap: snapshot.payload.pathCountMap,
+            analyzedFilesCount: snapshot.payload.analyzedFilesCount,
+            scopeKey,
+            fromSnapshot: true,
+            sourceQuality: 'omni_full',
+            isRevalidating: isStale,
+            treeRev: snapshot.treeRev,
+            performance: {
+              dbQueryTime: 0,
+              totalTime: Math.round((performance.now() - startTime) * 100) / 100
+            }
+          }
+          if (isStale) {
+            let bgSet = inFlightBackgroundJobsByDb.get(dedupOwner)
+            if (!bgSet) {
+              bgSet = new Set()
+              inFlightBackgroundJobsByDb.set(dedupOwner, bgSet)
+            }
+            const revalidateKey = `revalidate::${scopeKey}`
+            if (!bgSet.has(revalidateKey)) {
+              bgSet.add(revalidateKey)
+              setImmediate(async () => {
+                try {
+                  const freshRevBefore = getCurrentDimensionTreeRev(db)
+                  const freshRes = await this.executeGetDimensionGroups(
+                    { ...opts, allowStaleSnapshot: false, deferPanClustering: false },
+                    locale
+                  )
+                  const freshRevAfter = getCurrentDimensionTreeRev(db)
+                  if (
+                    freshRes.sourceQuality === 'omni_full' &&
+                    freshRevBefore === freshRevAfter &&
+                    Array.isArray(freshRes.groups)
+                  ) {
+                    await writeDimensionTreeSnapshotAsync(db, {
+                      scopeKey,
+                      workspaceId: scope.workspaceId,
+                      treeRev: freshRevAfter,
+                      sourceQuality: 'omni_full',
+                      payload: {
+                        groups: freshRes.groups,
+                        pathCountMap: freshRes.pathCountMap,
+                        analyzedFilesCount: freshRes.analyzedFilesCount
+                      }
+                    })
+                    broadcastDimensionGroupsPatch({
+                      scopeKey,
+                      treeRev: freshRevAfter,
+                      patchMode: 'full',
+                      groups: freshRes.groups,
+                      pathCountMap: freshRes.pathCountMap,
+                      analyzedFilesCount: freshRes.analyzedFilesCount
+                    })
+                  }
+                } catch (revalErr) {
+                  logger.warn(
+                    LogCategory.VIRTUAL_DIRECTORY,
+                    '[TagTreeQuery] 持久化快照后台静默重建失败:',
+                    revalErr
+                  )
+                } finally {
+                  bgSet?.delete(revalidateKey)
+                }
+              })
+            }
+          }
+          return snapResponse
         }
       }
     }
@@ -1275,7 +1476,8 @@ export const tagTreeQueryDimensionTreeMixin = {
       const res = await this.executeGetDimensionGroups(opts, language)
       const afterFingerprint = computeDimensionTreeFingerprint(db, opts.virtualDirectoryId)
       const afterOmniReady = opts.includeAllPresetTags ? false : isOmniCurrentlyReady()
-      // 仅当请求执行期间 DB 指纹与 Omni 就绪态均未变化时才写入缓存，防止并发写污染
+      const afterTreeRev = getCurrentDimensionTreeRev(db)
+      // 仅当请求执行期间 DB 指纹与 Omni 就绪态均未变化时才写入内存缓存，防止并发写污染
       if (
         afterFingerprint &&
         beforeFingerprint === afterFingerprint &&
@@ -1287,6 +1489,26 @@ export const tagTreeQueryDimensionTreeMixin = {
           fingerprint: afterFingerprint,
           omniReady: afterOmniReady,
           cachedAt: Date.now()
+        })
+      }
+      // 持久化 SWR 快照落盘门禁：仅 omni_full + 非延迟 Stage 2 + beforeTreeRev === afterTreeRev 允许异步落盘
+      if (
+        allowSnapshot &&
+        res.sourceQuality === 'omni_full' &&
+        !res.isRevalidating &&
+        beforeTreeRev === afterTreeRev &&
+        Array.isArray(res?.groups)
+      ) {
+        void writeDimensionTreeSnapshotAsync(db, {
+          scopeKey,
+          workspaceId: scope.workspaceId,
+          treeRev: afterTreeRev,
+          sourceQuality: 'omni_full',
+          payload: {
+            groups: res.groups,
+            pathCountMap: res.pathCountMap,
+            analyzedFilesCount: res.analyzedFilesCount
+          }
         })
       }
       return res
@@ -1331,6 +1553,9 @@ export const tagTreeQueryDimensionTreeMixin = {
       typeof omniService?.isReady === 'function' &&
       omniService.isReady()
 
+    const showMissingForFastPath = resolveShowMissingFiles()
+    const effectiveScope = resolveEffectiveWorkspaceScope(this.db, opts)
+
     if (useOmniFastPath) {
       try {
         const dbPath = (this.db as any).name || (this.db as any).filename
@@ -1339,15 +1564,19 @@ export const tagTreeQueryDimensionTreeMixin = {
           undefined,
           dbPath,
           {
-            workspaceId: opts.workspaceId,
-            directoryPrefix: workspaceDirectoryPath
+            workspaceId: effectiveScope.workspaceId ?? opts.workspaceId,
+            directoryPrefix: effectiveScope.effectiveSubDirectoryPath,
+            showMissing: showMissingForFastPath
           }
         )
         if (treeRes?.rootNodes && treeRes.rootNodes.length > 0) {
           return await this.buildResponseFromOmniTree(
             treeRes.rootNodes,
             treeRes.totalNodes,
-            opts,
+            {
+              ...opts,
+              workspaceId: effectiveScope.workspaceId ?? opts.workspaceId
+            },
             opts.language || language || 'zh-CN',
             startTime
           )
@@ -1438,31 +1667,11 @@ export const tagTreeQueryDimensionTreeMixin = {
       // 方案 A 让渡点 2：标签全量查询（最重之一）后让渡
       await this.yieldToEventLoop()
 
-      // 3. 构建当前工作区/选区内的有效文件指纹集（与 tag-tree-query-filter 保持 wf.is_ignored = 0 同源口径）
-      let baseWhere = 'WHERE wf.is_analyzed = 1 AND wf.is_ignored = 0'
-      const baseParams: any[] = []
-      if (!showMissing) {
-        baseWhere += ' AND wf.status = 1'
-      }
-      if (opts.workspaceId !== undefined && opts.workspaceId !== null) {
-        baseWhere += ' AND wf.workspace_id = ?'
-        baseParams.push(opts.workspaceId)
-      }
-
-      let joinVirtualDir = ''
-      if (opts.virtualDirectoryId !== undefined) {
-        joinVirtualDir = 'JOIN virtual_directory_files vdf ON vdf.file_id = wf.id'
-        baseWhere += ' AND vdf.virtual_directory_id = ?'
-        baseParams.push(opts.virtualDirectoryId)
-      } else if (workspaceDirectoryPath) {
-        const sep = path.sep
-        const prefix = workspaceDirectoryPath.endsWith(sep)
-          ? workspaceDirectoryPath
-          : workspaceDirectoryPath + sep
-        const escapedPrefix = escapeLikePrefixWindows(prefix)
-        baseWhere += " AND (wf.path = ? OR wf.path LIKE ? || '%' ESCAPE '|')"
-        baseParams.push(workspaceDirectoryPath, escapedPrefix)
-      }
+      // 3. 构建当前工作区/选区内的有效文件指纹集（与 tag-tree-query-filter 及 analyzedFilesCount 100% 同源口径）
+      const scopeWhereObj = buildWorkspaceFilesScopeWhere(this.db, opts, showMissing)
+      const baseWhere = `WHERE ${scopeWhereObj.whereSql}`
+      const baseParams: any[] = [...scopeWhereObj.params]
+      const joinVirtualDir = scopeWhereObj.joinSql
 
       // 如果有 selectedTags，筛选出在当前标签过滤下仍有效的文件指纹
       let filteredFingerprintsSql = `
@@ -3425,9 +3634,23 @@ export const tagTreeQueryDimensionTreeMixin = {
         return false
       })
 
+      const { scopeKey } = buildDimensionTreeScopeKey(this.db, opts, showMissing, locale)
+      const analyzedFilesCount = queryAnalyzedFilesCountScoped(this.db, opts, showMissing)
+      const omniMerged = Boolean(
+        typeof omniService?.isReady === 'function' &&
+          omniService.isReady() &&
+          treeRes?.rootNodes &&
+          treeRes.rootNodes.length > 0
+      )
       return {
         groups: validGroups,
         pathCountMap,
+        scopeKey,
+        analyzedFilesCount,
+        fromSnapshot: false,
+        sourceQuality: omniMerged ? 'omni_full' : 'sqlite_fallback',
+        isRevalidating: false,
+        treeRev: getCurrentDimensionTreeRev(this.db),
         performance: {
           dbQueryTime: Math.round(dbQueryTime * 100) / 100,
           totalTime: Math.round((performance.now() - startTime) * 100) / 100

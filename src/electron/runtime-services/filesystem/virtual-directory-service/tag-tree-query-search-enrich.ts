@@ -22,6 +22,10 @@ import { decompressText } from '../../../utils/text-compressor'
 import { splitPassages, HYBRID_SEARCH_POOL_SIZE } from './HybridSearchArbiter'
 import type { HybridRankedCandidate } from './HybridSearchArbiter'
 import type { TagTreeQuery, FilterFilesParams, HybridPageRef } from './TagTreeQuery'
+import {
+  queryAnalyzedFilesCountScoped,
+  resolveShowMissingFiles
+} from './dimension-tree-snapshot-helper'
 
 /**
  * 【模型 B】按 code_path 拆段实时译名的轻量解析器。
@@ -546,42 +550,35 @@ export const tagTreeQuerySearchEnrichMixin = {
     }
   },
 
-  async getAnalyzedFilesCount(workspaceDirectoryPath?: string): Promise<number> {
+  async getAnalyzedFilesCount(
+    workspaceDirectoryPath?: string,
+    options?: { workspaceId?: number | string; virtualDirectoryId?: number }
+  ): Promise<number> {
     try {
-      let showMissing = true
-      try {
-        showMissing =
-          ConfigOrchestrator.getInstance().getValue<boolean>('SHOW_MISSING_FILES') ?? true
-      } catch (err) {
-        // 配置中心未就绪属可容忍降级：按默认值显示缺失文件
-        logger.debug(
-          LogCategory.VIRTUAL_DIRECTORY,
-          '[TagTreeQuery] 读取 SHOW_MISSING_FILES 失败，按默认 true 处理:',
-          err
+      const showMissing = resolveShowMissingFiles()
+      if (
+        workspaceDirectoryPath ||
+        options?.workspaceId !== undefined ||
+        options?.virtualDirectoryId !== undefined
+      ) {
+        return queryAnalyzedFilesCountScoped(
+          this.db,
+          {
+            workspaceDirectoryPath,
+            workspaceId: options?.workspaceId,
+            virtualDirectoryId: options?.virtualDirectoryId
+          },
+          showMissing
         )
       }
 
+      // 无作用域参数时统计所有私有工作区已分析且未忽略文件（与维度树口径对齐）
       let query =
-        'SELECT COUNT(DISTINCT wf.id) as count FROM workspace_files wf WHERE wf.is_analyzed = 1'
-      const params: any[] = []
-
+        "SELECT COUNT(DISTINCT wf.id) as count FROM workspace_files wf WHERE wf.is_analyzed = 1 AND wf.is_ignored = 0 AND wf.workspace_id IN (SELECT workspace_id FROM workspaces WHERE type = 'PRIVATE')"
       if (!showMissing) {
         query += ' AND wf.status = 1'
       }
-
-      if (workspaceDirectoryPath) {
-        const sep = path.sep
-        const prefix = workspaceDirectoryPath.endsWith(sep)
-          ? workspaceDirectoryPath
-          : workspaceDirectoryPath + sep
-        query += ' AND (wf.path LIKE ? OR wf.path = ?)'
-        params.push(`${prefix}%`, workspaceDirectoryPath)
-      } else {
-        query +=
-          " AND wf.workspace_id IN (SELECT workspace_id FROM workspaces WHERE type = 'PRIVATE')"
-      }
-
-      const result = this.db.prepare(query).get(...params) as any
+      const result = this.db.prepare(query).get() as any
       return result?.count || 0
     } catch (error) {
       logger.error(LogCategory.VIRTUAL_DIRECTORY, '[TagTreeQuery] 获取已分析文件数失败:', error)

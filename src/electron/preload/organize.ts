@@ -247,7 +247,7 @@ export const organizeApi = {
       options?:
         | {
             workspaceDirectoryPath?: string
-            workspaceId?: number
+            workspaceId?: number | string
             language?: string
             excludeExtensionDimension?: boolean
             removeEmptyTags?: boolean
@@ -256,6 +256,8 @@ export const organizeApi = {
             unionMode?: 'union' | 'intersection'
             includeAllPresetTags?: boolean
             forceRefresh?: boolean
+            allowStaleSnapshot?: boolean
+            deferPanClustering?: boolean
           }
         | string,
       language?: string
@@ -264,6 +266,20 @@ export const organizeApi = {
       const opts =
         typeof options === 'string' ? { workspaceDirectoryPath: options, language } : options || {}
       return ipcRenderer.invoke('analyzed-directory/get-dimension-groups', opts)
+    },
+    onDimensionGroupsPatched: (
+      callback: (event: {
+        scopeKey: string
+        treeRev: number
+        patchMode: 'full' | 'pan_groups_only'
+        groups: any[]
+        pathCountMap?: Record<string, number>
+        analyzedFilesCount?: number
+      }) => void
+    ): (() => void) => {
+      const handler = (_: any, data: any) => callback(data)
+      ipcRenderer.on('analyzed-directory/dimension-groups-patched', handler)
+      return () => ipcRenderer.removeListener('analyzed-directory/dimension-groups-patched', handler)
     },
     applyPanClusterOverride: (params: {
       workspaceId: string | number

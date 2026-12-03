@@ -196,6 +196,16 @@ export class DatabaseInitMixin extends DatabaseMigrationMixin {
         if (fs.existsSync(backupPath)) {
           logger.info(LogCategory.DATABASE_SERVICE, t('检测到迁移备份文件，正在恢复...'))
           try {
+            try {
+              const { omniClient } = await import('../../../services/omni-client')
+              await omniClient.releaseTaxonomyDb(this.dbPath)
+            } catch (releaseErr) {
+              logger.warn(
+                LogCategory.DATABASE_SERVICE,
+                '[DatabaseService] 备份恢复前释放 Omni 只读连接失败（继续恢复）:',
+                releaseErr
+              )
+            }
             if (this._db) {
               ;(this._db as any).close()
               this._db = null
