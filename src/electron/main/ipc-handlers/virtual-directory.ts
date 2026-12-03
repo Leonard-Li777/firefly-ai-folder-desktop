@@ -649,13 +649,14 @@ export function registerVirtualDirectoryIPCHandlers() {
       _event,
       workspaceId: number,
       name: string,
-      structure: { summary: string; directories: any[] }
+      structure: { summary: string; directories: any[]; autoRouteEnabled?: boolean }
     ) => {
       if (!virtualDirectoryService) throw new Error(t('虚拟目录服务未初始化'))
       return await virtualDirectoryService.saveFromPlan(workspaceId, name, {
         summary: structure.summary || '',
-        directories: structure.directories || []
-      })
+        directories: structure.directories || [],
+        autoRouteEnabled: Boolean(structure.autoRouteEnabled)
+      } as any)
     }
   )
   ipcMain.handle(
