@@ -668,6 +668,75 @@ export default defineConfig(({ command, mode }) => {
             const protectedChunks = new Set<string>()
             const bundleFileSet = new Set(Object.keys(bundle).map(k => k.replace(/\\/g, '/')))
 
+            // 使用 TypeScript 词法扫描器跳过注释/字符串字面量，仅提取真实的相对 require('./...') 调用
+            const collectRelativeRequires = (code: string): string[] => {
+              const specs: string[] = []
+              const scanner = ts.createScanner(
+                ts.ScriptTarget.Latest,
+                /* skipTrivia */ true,
+                ts.LanguageVariant.Standard,
+                code
+              )
+              let prevKind = ts.SyntaxKind.Unknown
+              let kind = scanner.scan()
+              while (kind !== ts.SyntaxKind.EndOfFileToken) {
+                if (
+                  kind === ts.SyntaxKind.Identifier &&
+                  scanner.getTokenText() === 'require' &&
+                  prevKind !== ts.SyntaxKind.DotToken &&
+                  prevKind !== ts.SyntaxKind.QuestionDotToken &&
+                  prevKind !== ts.SyntaxKind.FunctionKeyword
+                ) {
+                  const next1 = scanner.scan()
+                  if (next1 === ts.SyntaxKind.OpenParenToken) {
+                    const next2 = scanner.scan()
+                    if (next2 === ts.SyntaxKind.StringLiteral) {
+                      const spec = scanner.getTokenValue()
+                      const next3 = scanner.scan()
+                      if (
+                        next3 === ts.SyntaxKind.CloseParenToken &&
+                        (spec.startsWith('./') || spec.startsWith('../'))
+                      ) {
+                        specs.push(spec)
+                      }
+                      prevKind = next3
+                      kind = scanner.scan()
+                      continue
+                    }
+                    prevKind = next2
+                    kind = scanner.scan()
+                    continue
+                  }
+                  prevKind = next1
+                  kind = scanner.scan()
+                  continue
+                }
+                prevKind = kind
+                kind = scanner.scan()
+              }
+              return specs
+            }
+
+            // 排除 Rollup CJS 产出的合法内部 chunk 互引（以及 vite:bytecode 注入的 loader/.jsc）
+            const isResolvedInBundle = (chunkFile: string, spec: string): boolean => {
+              const baseDir = path.posix.dirname(chunkFile)
+              const target = path.posix.normalize(
+                baseDir === '.' ? spec : path.posix.join(baseDir, spec)
+              )
+              if (target === '..' || target.startsWith('../')) return false
+              if (target === 'bytecode-loader.cjs') return true
+              return (
+                bundleFileSet.has(target) ||
+                bundleFileSet.has(`${target}.js`) ||
+                bundleFileSet.has(`${target}.cjs`) ||
+                bundleFileSet.has(`${target}.mjs`) ||
+                bundleFileSet.has(`${target}.json`) ||
+                bundleFileSet.has(`${target}/index.js`) ||
+                (target.endsWith('.js') && bundleFileSet.has(target.replace(/\.js$/, '.jsc'))) ||
+                (target.endsWith('.jsc') && bundleFileSet.has(target.replace(/\.jsc$/, '.js')))
+              )
+            }
+
             const recordExternalPkg = (spec: string, chunkFile: string) => {
               if (!spec || spec.startsWith('.') || spec.startsWith('/') || spec.startsWith('\0')) {
                 return
@@ -696,9 +765,14 @@ export default defineConfig(({ command, mode }) => {
                 protectedChunks.add(normalized.replace(/\.js$/, '.jsc'))
               }
 
-              // 1) 悬空相对 require 检查
-              const relMatches = output.code.match(/require\(\s*(['"])(\.{1,2}\/[^'"]+)\1\s*\)/g)
-              if (relMatches?.length) dangling.push(`${normalized} ×${relMatches.length}`)
+              // 1) 悬空相对 require 检查（跳过注释字面量，并放行 Rollup CJS 产出的合法内部 chunk 互引）
+              const unresolvedRel = collectRelativeRequires(output.code).filter(
+                spec => !isResolvedInBundle(normalized, spec)
+              )
+              if (unresolvedRel.length > 0) {
+                const sample = Array.from(new Set(unresolvedRel)).slice(0, 3).join(', ')
+                dangling.push(`${normalized} ×${unresolvedRel.length} (${sample})`)
+              }
 
               // 2) Rollup AST 外置依赖（覆盖静态 import 与动态 import()）
               for (const imp of [...(output.imports || []), ...(output.dynamicImports || [])]) {
