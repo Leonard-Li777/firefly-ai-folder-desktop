@@ -3,13 +3,52 @@ import { getCanonicalConceptName, type SemanticTagInput } from '@firefly/shared'
 import { decompressText } from '../../../utils/text-compressor'
 
 /**
- * 受控 code 的可读段回退：OMW/HowNet 末段是词性标记（n/v/a/r/s），
- * `s.split('.').pop()` 会把 `omw.10332385.n` 截断成 'n'，必须退回词性前一段。
+ * 判断字符串是否为编码哈希段或无意义机器码（如 `_ext.<slug>.9d969efc` 的末段、
+ * `builtin.h_9d969efc` / `builtin.t_28db7fe6` 或 8 位以上数字+十六进制字母混合哈希）。
+ * 含至少 1 位数字与 1 位 a-f 字母的 8+ 位纯 hex 串在 10 语自然词汇中零误杀。
+ */
+export function isHashLikeCodeSegment(value: string): boolean {
+  const trimmed = (value || '').trim()
+  if (!trimmed) return false
+  if (/^(?:[ht]_)?[0-9a-f]{8}$/i.test(trimmed) && /\d/.test(trimmed)) return true
+  if (/^(?=.*\d)(?=.*[a-f])[0-9a-f]{8,}$/i.test(trimmed)) return true
+  return false
+}
+
+/**
+ * 判断字符串是否仍为未译名的原始受控/扩展代码（避免误把代码原文当成可读标签名）。
+ */
+export function isRawTagCode(value: string): boolean {
+  const trimmed = (value || '').trim()
+  return (
+    trimmed.startsWith('builtin.') ||
+    trimmed.startsWith('omw.') ||
+    trimmed.startsWith('hownet.') ||
+    trimmed.startsWith('_ext.') ||
+    trimmed.startsWith('dim.')
+  )
+}
+
+/**
+ * 受控 code 的可读段回退：
+ * - OMW/HowNet 末段是词性标记（n/v/a/r/s），若前一段为纯数字 synset ID（如 `omw.10332385.n`），
+ *   则无可读词形，返回空串而不是泄露数字 ID；
+ * - `_ext.<slug>.<8hex>` / `builtin.h_<8hex>` / `builtin.t_<8hex>` 末段是哈希摘要，
+ *   严禁将 8 位十六进制哈希当作可读段返回（会导致智能聚类生成无意义的 hash 目录名），返回空串。
  */
 export function readableCodeSegment(code: string): string {
   const parts = code.split('.')
   const last = parts[parts.length - 1] || code
-  if (parts.length >= 2 && /^[nvasr]$/.test(last)) return parts[parts.length - 2] || code
+  if (parts.length >= 2 && /^[nvasr]$/.test(last)) {
+    const prev = parts[parts.length - 2] || ''
+    return /^\d+$/.test(prev) || isHashLikeCodeSegment(prev) ? '' : prev
+  }
+  if (/^(?:[ht]_)?[0-9a-f]{8}$/i.test(last)) {
+    return ''
+  }
+  if (/^\d+$/.test(last)) {
+    return ''
+  }
   return last
 }
 
@@ -462,12 +501,20 @@ export class CanonicalDao {
         code_path: string | null
         tag_group: string | null
       }>
+      const codeToName = new Map<string, string>()
+      for (const t of tagRows) {
+        if (t.name && !isRawTagCode(t.name) && !isHashLikeCodeSegment(t.name)) {
+          codeToName.set(t.code, t.name)
+        }
+      }
       tags = tagRows.map(t => {
         // 模型 B：name_path 物化列已删除，按 code_path 拆段实时译名（禁物化）
+        // 优先命中 AOT 受控概念名与 file_tags_private 展示名，无法译名的哈希段/数字 ID 直接剔除
         const segs = (t.code_path || '').split('/').filter(Boolean)
-        const namePath = segs.length
-          ? '/' + segs.map(s => getCanonicalConceptName(s) || readableCodeSegment(s)).join('/')
-          : ''
+        const resolvedSegs = segs
+          .map(s => getCanonicalConceptName(s) || codeToName.get(s) || readableCodeSegment(s))
+          .filter(Boolean)
+        const namePath = resolvedSegs.length ? '/' + resolvedSegs.join('/') : ''
         return {
           name: t.name ?? undefined,
           code: t.code,
