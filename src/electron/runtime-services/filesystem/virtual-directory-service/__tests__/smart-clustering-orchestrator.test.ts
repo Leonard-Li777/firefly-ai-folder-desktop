@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import '../../../../../../pro/tests/mocks/electron-mock'
 import Database from 'better-sqlite3'
 import { DIMENSION_CODES } from '@firefly/shared'
 import { FileSemanticRepresentationService } from '../../file-semantic-representation-service'
@@ -86,9 +87,10 @@ describe('SmartClusteringOrchestrator V3 P0 (T0-T3)', () => {
     db.prepare(
       `INSERT INTO files (file_fingerprint, smart_name) VALUES ('fp-img-1', '连衣裙展示图')`
     ).run()
-    db.prepare(
-      `INSERT INTO tag_paths (path_id, code_path) VALUES (1, ?), (2, ?)`
-    ).run(`${DIMENSION_CODES.CONTENT_TAGS}/custom.dress`, `${DIMENSION_CODES.MAIN_COLOR}/custom.white`)
+    db.prepare(`INSERT INTO tag_paths (path_id, code_path) VALUES (1, ?), (2, ?)`).run(
+      `${DIMENSION_CODES.CONTENT_TAGS}/custom.dress`,
+      `${DIMENSION_CODES.MAIN_COLOR}/custom.white`
+    )
     db.prepare(
       `INSERT INTO file_tags_private (code, name) VALUES ('custom.dress', '服饰'), ('custom.white', '白色')`
     ).run()

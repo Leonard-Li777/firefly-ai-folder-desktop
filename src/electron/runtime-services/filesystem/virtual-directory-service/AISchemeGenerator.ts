@@ -7,9 +7,7 @@ import {
   DirectoryReorganizeOptions,
   DirectoryReorganizeResult
 } from '@firefly/types'
-import {
-  FileSemanticRepresentationService
-} from '../file-semantic-representation-service'
+import { FileSemanticRepresentationService } from '../file-semantic-representation-service'
 import {
   SmartClusteringOrchestrator,
   type SmartClusteringOptions
@@ -27,6 +25,7 @@ import {
 import { sanitizeFolderName } from './utils'
 
 const FILE_QUALITY_NAME = CANONICAL_NAMES.FILE_QUALITY
+const DEFAULT_CLUSTER_FALLBACK_NAME = SENTINEL_NAMES.UNCLASSIFIED
 import Database from 'better-sqlite3'
 import path from 'node:path'
 import { t } from '@app/languages'
@@ -59,11 +58,7 @@ function hasVisibleText(text: string): boolean {
 function extractVisibleSnippet(content: unknown, maxLen = 80): string {
   if (content === null || content === undefined) return ''
   const text =
-    typeof content === 'string'
-      ? content
-      : Buffer.isBuffer(content)
-        ? decompressText(content)
-        : ''
+    typeof content === 'string' ? content : Buffer.isBuffer(content) ? decompressText(content) : ''
   if (!text) return ''
   const cleaned = text
     .replace(/[\u0000-\u001F\u007F-\u009F\uFFFD]/g, ' ')
@@ -132,7 +127,10 @@ export interface AISchemeGeneratorOptions {
 export class AISchemeGenerator {
   private smartClusteringOrchestrator: SmartClusteringOrchestrator | null = null
 
-  constructor(private provider: AISchemeProvider, private options?: AISchemeGeneratorOptions) {}
+  constructor(
+    private provider: AISchemeProvider,
+    private options?: AISchemeGeneratorOptions
+  ) {}
 
   private getSmartClusteringOrchestrator(): SmartClusteringOrchestrator {
     if (!this.smartClusteringOrchestrator) {
@@ -183,7 +181,7 @@ export class AISchemeGenerator {
     const selectedModelId =
       aiServiceMode === 'cloud'
         ? (config.getValue<string>('AI_CLOUD_SELECTED_MODEL_ID') as string)
-        : (engineBridgeService.getSnapshot().model || '')
+        : engineBridgeService.getSnapshot().model || ''
 
     if (selectedModelId) {
       let modelConfig = unifiedModelManager.getModelById(selectedModelId)
@@ -278,7 +276,10 @@ export class AISchemeGenerator {
         // 将扁平结构转为嵌套树以统一递归遍历
         const nodeMap = new Map<string, any>()
         for (const d of rawDirs) {
-          nodeMap.set(d.id || d.name, { ...d, subdirectories: [...((d as any).subdirectories || [])] })
+          nodeMap.set(d.id || d.name, {
+            ...d,
+            subdirectories: [...((d as any).subdirectories || [])]
+          })
         }
         for (const node of nodeMap.values()) {
           if (!node.parent || !nodeMap.has(node.parent)) {
@@ -467,7 +468,11 @@ export class AISchemeGenerator {
         workspaceDirPath: workspaceDir?.path,
         hasProviderDimensionGroups: typeof this.provider.getDimensionGroups === 'function'
       })
-      if (workspaceDir && workspaceDir.path && typeof this.provider.getDimensionGroups === 'function') {
+      if (
+        workspaceDir &&
+        workspaceDir.path &&
+        typeof this.provider.getDimensionGroups === 'function'
+      ) {
         const response = await this.provider.getDimensionGroups(workspaceDir.path)
         const groups = response?.groups || []
 
@@ -493,7 +498,7 @@ export class AISchemeGenerator {
             selectedFileTagSet = new Set(
               tagRows.map(r => {
                 if (r.name && r.name.includes('.')) {
-                  return getCanonicalConceptName(r.name) || (r.name.split('.').pop() || r.name)
+                  return getCanonicalConceptName(r.name) || r.name.split('.').pop() || r.name
                 }
                 return r.name
               })
@@ -536,7 +541,9 @@ export class AISchemeGenerator {
         const allTags: Array<{ name: string; fileCount: number }> = []
         for (const g of groups) {
           if (
-            (g.code && (g.code === DIMENSION_CODES.DOCUMENT_QUALITY || g.code === DIMENSION_CODES.FILE_QUALITY)) ||
+            (g.code &&
+              (g.code === DIMENSION_CODES.DOCUMENT_QUALITY ||
+                g.code === DIMENSION_CODES.FILE_QUALITY)) ||
             g.name === FILE_QUALITY_NAME ||
             g.name?.toLowerCase() === 'quality' ||
             String(g.id) === 'file_quality' ||
@@ -764,7 +771,7 @@ export class AISchemeGenerator {
             }
             let name = rel.tag_name
             if (name && name.includes('.')) {
-              name = getCanonicalConceptName(name) || (name.split('.').pop() || name)
+              name = getCanonicalConceptName(name) || name.split('.').pop() || name
             }
             fileTagMap.get(rel.file_id)!.push(name)
           }
