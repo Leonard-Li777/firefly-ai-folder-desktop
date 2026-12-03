@@ -266,9 +266,11 @@ export function useOrganizeRescue({ currentVDir, incrementalVdId }: UseOrganizeR
         }
       )
 
-      // 统一将本轮已应用到内存树的找补批次写入保护层并单事实源落库（含中途停止/失败场景，防止丢失前序批次）
+      // 统一将本轮已应用到内存树的找补批次写入保护层并单事实源落库（含中途停止/失败场景，防重入）
+      let roundCommitted = false
       const commitAppliedRound = async () => {
-        if (roundAppliedFiles.size === 0) return
+        if (roundCommitted || roundAppliedFiles.size === 0) return
+        roundCommitted = true
         const s = useOrganizeStore.getState()
         s.setLastRescueUndoSnapshot(undoSnapshot)
         s.setRescuePinnedFileMap(prev => {
@@ -284,16 +286,11 @@ export function useOrganizeRescue({ currentVDir, incrementalVdId }: UseOrganizeR
         if (roundCreatedDirs.size > 0) {
           s.setDraftTree(prev => mergeNewDirOutlinesToDraft(prev, Array.from(roundCreatedDirs)))
         }
-        try {
-          await syncTreeToDb(
-            targetVDirId,
-            useOrganizeStore.getState().finalTree,
-            Boolean(s.options.skipEmptyDirs)
-          )
-        } catch (syncErr) {
-          logger.warn(LogCategory.FILE_ORGANIZATION, '找补结果落库失败:', syncErr)
-          toast.warning(t('找补结果已应用到预览，但保存失败，请点击保存按钮重试'))
-        }
+        await syncTreeToDb(
+          targetVDirId,
+          useOrganizeStore.getState().finalTree,
+          Boolean(s.options.skipEmptyDirs)
+        )
       }
 
       try {

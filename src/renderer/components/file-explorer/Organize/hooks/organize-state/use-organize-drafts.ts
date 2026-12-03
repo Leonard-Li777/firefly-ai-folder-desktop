@@ -200,7 +200,7 @@ export function useOrganizeDrafts({
         setIsLoadingFiles(false)
       }
     },
-    [currentWorkspaceDirectory]
+    [currentWorkspaceDirectory, clearRescueState]
   )
 
   useEffect(() => {
@@ -416,7 +416,7 @@ export function useOrganizeDrafts({
     }
 
     loadVDirParamData()
-  }, [currentWorkspaceDirectory?.id, location.pathname, vdIdParam, searchParams])
+  }, [currentWorkspaceDirectory?.id, location.pathname, vdIdParam, searchParams, clearRescueState])
 
   // AI Skill API — 接收从后端转发的整理方案，弹出自定义虚拟目录弹窗
   useEffect(() => {
@@ -523,7 +523,7 @@ export function useOrganizeDrafts({
         toast.error(t('加载草稿失败，请重试'))
       }
     },
-    [setCurrentVDir]
+    [setCurrentVDir, clearRescueState]
   )
 
   // ─── 删除未保存的草稿 ────────────────────────────────────────────────────────
