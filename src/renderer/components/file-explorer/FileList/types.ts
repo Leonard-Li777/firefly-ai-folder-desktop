@@ -125,4 +125,10 @@ export interface ListItemData {
   totalWidth: number
   pageId?: PageId
   containerWidth?: number
+  listRowHeight?: number
+  listFontSize?: number
+  searchListRowHeight?: number
+  searchKeyword?: string
+  searchTokens?: string[]
+  isFreeTier?: boolean
 }

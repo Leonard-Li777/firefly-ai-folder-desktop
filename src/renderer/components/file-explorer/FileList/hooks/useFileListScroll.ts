@@ -1,5 +1,6 @@
-import { useCallback, useState, useEffect } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { ROW_HEIGHT, GRID_MIN_COLUMN_WIDTH, GRID_ROW_HEIGHT } from '../constants'
+import { useDragSelectStore } from '../../../../stores/drag-select-store'
 
 interface UseFileListScrollProps {
   items: any[]
@@ -8,6 +9,8 @@ interface UseFileListScrollProps {
   containerSize: { width: number; height: number }
   viewMode?: string
   currentPath?: string
+  /** 拖拽框选激活期间列表滚动时同步重算选区（由 useFileListSelection 提供） */
+  onDragScroll?: (scrollTop: number) => void
 }
 
 export const useFileListScroll = ({
@@ -16,94 +19,137 @@ export const useFileListScroll = ({
   onLoadMore,
   containerSize,
   viewMode,
-  currentPath
+  currentPath,
+  onDragScroll
 }: UseFileListScrollProps) => {
-  const [scrollOffset, setScrollOffset] = useState(0)
+  // 使用 Ref 承载高频滚动偏移，彻底避免滚动每帧触发 FileList 整树 React Commit
+  const scrollOffsetRef = useRef(0)
+
+  const latestRef = useRef({
+    itemsLength: items.length,
+    hasMore,
+    onLoadMore,
+    containerSize,
+    onDragScroll
+  })
+  latestRef.current = {
+    itemsLength: items.length,
+    hasMore,
+    onLoadMore,
+    containerSize,
+    onDragScroll
+  }
 
   // 切换视图模式或路径时重置滚动偏移
   useEffect(() => {
-    setScrollOffset(0)
+    scrollOffsetRef.current = 0
   }, [viewMode, currentPath])
 
-  const handleScroll = useCallback(
-    (params: any) => {
-      let offset = 0
-      let targetEl: HTMLElement | null = null
-      if (params) {
-        if (typeof params === 'number') offset = params
-        else if (params.scrollOffset !== undefined) offset = Number(params.scrollOffset)
-        else if (params.scrollTop !== undefined) offset = Number(params.scrollTop)
-        else if (params.currentTarget && params.currentTarget.scrollTop !== undefined) {
-          offset = Number(params.currentTarget.scrollTop)
-          targetEl = params.currentTarget
-        } else if (params.target && params.target.scrollTop !== undefined) {
-          offset = Number(params.target.scrollTop)
-          targetEl = params.target
-        }
+  const getScrollOffset = useCallback(() => scrollOffsetRef.current, [])
+
+  const setScrollOffset = useCallback((offset: number) => {
+    scrollOffsetRef.current = Number.isFinite(offset) ? offset : 0
+  }, [])
+
+  const handleScroll = useCallback((params: any) => {
+    let offset = 0
+    let targetEl: HTMLElement | null = null
+    if (params) {
+      if (typeof params === 'number') offset = params
+      else if (params.scrollOffset !== undefined) offset = Number(params.scrollOffset)
+      else if (params.scrollTop !== undefined) offset = Number(params.scrollTop)
+      else if (params.currentTarget && params.currentTarget.scrollTop !== undefined) {
+        offset = Number(params.currentTarget.scrollTop)
+        targetEl = params.currentTarget
+      } else if (params.target && params.target.scrollTop !== undefined) {
+        offset = Number(params.target.scrollTop)
+        targetEl = params.target
       }
-      if (isNaN(offset)) offset = 0
-      setScrollOffset(offset)
+    }
+    if (isNaN(offset)) offset = 0
+    scrollOffsetRef.current = offset
 
-      if (!hasMore || !onLoadMore) return
+    const {
+      hasMore: curHasMore,
+      onLoadMore: curOnLoadMore,
+      itemsLength,
+      containerSize: curSize,
+      onDragScroll: curOnDragScroll
+    } = latestRef.current
 
-      // 如果有真实 DOM 元素，基于真实可滚动高度精准检测触底
-      if (targetEl && targetEl.scrollHeight > 0) {
-        const remaining = targetEl.scrollHeight - targetEl.scrollTop - targetEl.clientHeight
-        if (remaining < 350) {
-          onLoadMore()
-          return
-        }
+    // 仅在拖拽框选激活时同步通知选区重算与 SelectionBox 更新
+    if (useDragSelectStore.getState().isDragging) {
+      curOnDragScroll?.(offset)
+    }
+
+    if (!curHasMore || !curOnLoadMore) return
+
+    // 如果有真实 DOM 元素，基于真实可滚动高度精准检测触底
+    if (targetEl && targetEl.scrollHeight > 0) {
+      const remaining = targetEl.scrollHeight - targetEl.scrollTop - targetEl.clientHeight
+      if (remaining < 350) {
+        curOnLoadMore()
+        return
       }
+    }
 
-      const totalHeight = items.length * ROW_HEIGHT
-      if (offset + containerSize.height >= totalHeight - 300) {
-        onLoadMore()
+    const totalHeight = itemsLength * ROW_HEIGHT
+    if (offset + curSize.height >= totalHeight - 300) {
+      curOnLoadMore()
+    }
+  }, [])
+
+  const handleGridScroll = useCallback((params: any) => {
+    let offset = 0
+    let targetEl: HTMLElement | null = null
+    if (params) {
+      if (typeof params === 'number') offset = params
+      else if (params.scrollTop !== undefined) offset = Number(params.scrollTop)
+      else if (params.scrollOffset !== undefined) offset = Number(params.scrollOffset)
+      else if (params.currentTarget && params.currentTarget.scrollTop !== undefined) {
+        offset = Number(params.currentTarget.scrollTop)
+        targetEl = params.currentTarget
+      } else if (params.target && params.target.scrollTop !== undefined) {
+        offset = Number(params.target.scrollTop)
+        targetEl = params.target
       }
-    },
-    [hasMore, onLoadMore, items.length, containerSize.height]
-  )
+    }
+    if (isNaN(offset)) offset = 0
+    scrollOffsetRef.current = offset
 
-  const handleGridScroll = useCallback(
-    (params: any) => {
-      let offset = 0
-      let targetEl: HTMLElement | null = null
-      if (params) {
-        if (typeof params === 'number') offset = params
-        else if (params.scrollTop !== undefined) offset = Number(params.scrollTop)
-        else if (params.scrollOffset !== undefined) offset = Number(params.scrollOffset)
-        else if (params.currentTarget && params.currentTarget.scrollTop !== undefined) {
-          offset = Number(params.currentTarget.scrollTop)
-          targetEl = params.currentTarget
-        } else if (params.target && params.target.scrollTop !== undefined) {
-          offset = Number(params.target.scrollTop)
-          targetEl = params.target
-        }
+    const {
+      hasMore: curHasMore,
+      onLoadMore: curOnLoadMore,
+      itemsLength,
+      containerSize: curSize,
+      onDragScroll: curOnDragScroll
+    } = latestRef.current
+
+    if (useDragSelectStore.getState().isDragging) {
+      curOnDragScroll?.(offset)
+    }
+
+    if (!curHasMore || !curOnLoadMore) return
+
+    if (targetEl && targetEl.scrollHeight > 0) {
+      const remaining = targetEl.scrollHeight - targetEl.scrollTop - targetEl.clientHeight
+      if (remaining < 350) {
+        curOnLoadMore()
+        return
       }
-      if (isNaN(offset)) offset = 0
-      setScrollOffset(offset)
+    }
 
-      if (!hasMore || !onLoadMore) return
-
-      if (targetEl && targetEl.scrollHeight > 0) {
-        const remaining = targetEl.scrollHeight - targetEl.scrollTop - targetEl.clientHeight
-        if (remaining < 350) {
-          onLoadMore()
-          return
-        }
-      }
-
-      const columnCount = Math.max(1, Math.floor(containerSize.width / GRID_MIN_COLUMN_WIDTH))
-      const totalRows = Math.ceil(items.length / columnCount)
-      const totalHeight = totalRows * GRID_ROW_HEIGHT
-      if (offset + containerSize.height >= totalHeight - 400) {
-        onLoadMore()
-      }
-    },
-    [hasMore, onLoadMore, items.length, containerSize.width, containerSize.height]
-  )
+    const columnCount = Math.max(1, Math.floor(curSize.width / GRID_MIN_COLUMN_WIDTH))
+    const totalRows = Math.ceil(itemsLength / columnCount)
+    const totalHeight = totalRows * GRID_ROW_HEIGHT
+    if (offset + curSize.height >= totalHeight - 400) {
+      curOnLoadMore()
+    }
+  }, [])
 
   return {
-    scrollOffset,
+    scrollOffsetRef,
+    getScrollOffset,
     setScrollOffset,
     handleScroll,
     handleGridScroll

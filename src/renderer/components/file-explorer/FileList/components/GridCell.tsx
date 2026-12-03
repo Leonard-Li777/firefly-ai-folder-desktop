@@ -123,7 +123,6 @@ export const GridCellInner = React.memo((props: GridCellInnerProps) => {
     columnWidth
   } = props
 
-  const [isHovered, setIsHovered] = useState(false)
   // 缩略图加载失败标记：失败后回退到系统图标/默认文件图标分支，避免空白占位
   const [imgError, setImgError] = useState(false)
 
@@ -196,13 +195,11 @@ export const GridCellInner = React.memo((props: GridCellInnerProps) => {
           : isUnit && unitTheme
             ? `${unitTheme.bg} ${unitTheme.darkBg} border ${unitTheme.border} ${unitTheme.darkBorder}`
             : 'bg-secondary/50 dark:bg-secondary',
-        !isItemEffectiveSelected && isHovered && 'bg-primary/20',
+        !isItemEffectiveSelected && 'hover:bg-primary/20',
         isItemEffectiveSelected &&
           'ring-1 ring-primary/90 bg-primary/30 dark:bg-primary/30 ring-inset z-10'
       )}
       title={isLost ? t('原文件已在磁盘上丢失或被移动') : isUnit ? unitTooltip : undefined}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
       onClick={e => {
         const isCheckboxClick = !!(e.target as HTMLElement).closest('.checkbox-cell')
         if (!isCheckboxClick) {
@@ -297,8 +294,8 @@ export const GridCellInner = React.memo((props: GridCellInnerProps) => {
       {selectionEnabled !== false && (
         <div
           className={cn(
-            'checkbox-cell absolute top-[-6px] left-[-4px] p-2 z-20 cursor-pointer',
-            isItemEffectiveSelected || isHovered ? 'opacity-100' : 'opacity-0'
+            'checkbox-cell absolute top-[-6px] left-[-4px] p-2 z-20 cursor-pointer transition-opacity',
+            isItemEffectiveSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
           )}
           onClick={e => {
             e.stopPropagation()
@@ -354,9 +351,8 @@ export const GridCellInner = React.memo((props: GridCellInnerProps) => {
 
       <div
         className={cn(
-          'w-full flex items-center justify-center mb-2 overflow-hidden rounded-lg relative transition-colors flex-shrink-0',
-          viewMode === 'waterfall' ? 'h-auto min-h-[100px]' : 'aspect-square',
-          isHovered ? 'bg-background/80' : ''
+          'w-full flex items-center justify-center mb-2 overflow-hidden rounded-lg relative transition-colors flex-shrink-0 group-hover:bg-background/80',
+          viewMode === 'waterfall' ? 'h-auto min-h-[100px]' : 'aspect-square'
         )}
       >
         {(() => {
@@ -384,7 +380,11 @@ export const GridCellInner = React.memo((props: GridCellInnerProps) => {
           )
 
           if (baseUrl && !imgError) {
-            const finalUrl = refreshKey ? `${baseUrl}?t=${refreshKey}` : baseUrl
+            const finalUrl = refreshKey
+              ? baseUrl.includes('?')
+                ? `${baseUrl}&t=${refreshKey}`
+                : `${baseUrl}?t=${refreshKey}`
+              : baseUrl
             return (
               <div
                 className={cn(
@@ -396,6 +396,7 @@ export const GridCellInner = React.memo((props: GridCellInnerProps) => {
                   src={finalUrl}
                   alt={safeItemName}
                   loading="lazy"
+                  decoding="async"
                   className={cn(
                     'w-full',
                     viewMode === 'waterfall'
@@ -496,10 +497,7 @@ export const GridCellInner = React.memo((props: GridCellInnerProps) => {
         if (!fileItem) {
           return (
             <div
-              className={cn(
-                'text-sm font-medium text-center break-all line-clamp-3 w-full px-1 transition-colors',
-                isHovered ? 'text-primary' : 'text-gray-700 dark:text-gray-100'
-              )}
+              className="text-sm font-medium text-center break-all line-clamp-3 w-full px-1 transition-colors text-gray-700 dark:text-gray-100 group-hover:text-primary"
               title={safeItemName}
             >
               {safeItemName}
@@ -529,9 +527,8 @@ export const GridCellInner = React.memo((props: GridCellInnerProps) => {
           >
             <div
               className={cn(
-                'text-xs text-center w-full px-0.5 transition-colors leading-tight',
-                showFullName ? 'break-all line-clamp-3 whitespace-normal' : 'truncate',
-                isHovered ? 'text-primary' : 'text-gray-700 dark:text-gray-100'
+                'text-xs text-center w-full px-0.5 transition-colors leading-tight text-gray-700 dark:text-gray-100 group-hover:text-primary',
+                showFullName ? 'break-all line-clamp-3 whitespace-normal' : 'truncate'
               )}
               title={nameTooltip}
             >

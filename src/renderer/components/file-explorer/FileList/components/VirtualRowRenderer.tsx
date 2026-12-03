@@ -15,9 +15,9 @@ import { PageId, PAGE_IDS } from '../../../../constants/page-ids'
 import { checkIsUnit, getUnitTypeLabel, getUnitTheme, getUnitTooltip } from '../utils'
 import { useFileQueueState } from '../../../../stores/analysis-queue-store'
 import { SystemFileIcon } from '../../../common/SystemFileIcon'
-import { HighlightText } from '../../../common/HighlightText'
+import { HighlightTextPure } from '../../../common/HighlightText'
 import { FileRowThumbnail } from './FileRowThumbnail'
-import { SearchListCard } from './SearchListCard'
+import { SearchListCardPure } from './SearchListCard'
 
 interface VirtualRowRendererInnerProps {
   item: any
@@ -56,6 +56,9 @@ interface VirtualRowRendererInnerProps {
   workspaceDirectoryPath?: string | null
   /** 搜索列表动态行高（88~240px，默认 104px） */
   searchListRowHeight?: number
+  searchKeyword?: string
+  searchTokens?: string[]
+  isFreeTier?: boolean
 }
 
 const areEqual = (
@@ -97,7 +100,10 @@ const areEqual = (
     prevProps.getSelectedFiles !== nextProps.getSelectedFiles ||
     prevProps.selectionEnabled !== nextProps.selectionEnabled ||
     prevProps.listFontSize !== nextProps.listFontSize ||
-    prevProps.viewMode !== nextProps.viewMode
+    prevProps.viewMode !== nextProps.viewMode ||
+    prevProps.searchKeyword !== nextProps.searchKeyword ||
+    prevProps.searchTokens !== nextProps.searchTokens ||
+    prevProps.isFreeTier !== nextProps.isFreeTier
   ) {
     return false
   }
@@ -148,8 +154,18 @@ const VirtualRowRendererInner = React.memo((props: VirtualRowRendererInnerProps)
     viewMode,
     onFileDoubleClick,
     workspaceDirectoryPath,
-    searchListRowHeight
+    searchListRowHeight,
+    searchKeyword,
+    searchTokens,
+    isFreeTier
   } = props
+
+  const rowHighlightTokens =
+    searchTokens && searchTokens.length > 0
+      ? searchTokens
+      : searchKeyword && searchKeyword.trim()
+        ? [searchKeyword.trim()]
+        : undefined
 
   const selectedFilesRef = useRef(selectedFiles)
   useLayoutEffect(() => {
@@ -296,7 +312,7 @@ const VirtualRowRendererInner = React.memo((props: VirtualRowRendererInnerProps)
 
     return (
       <div className="w-full h-full overflow-hidden" data-path={fileItem.path}>
-        <SearchListCard
+        <SearchListCardPure
           item={fileItem}
           safeItemName={safeItemName}
           formatFileSize={formatFileSize}
@@ -307,6 +323,9 @@ const VirtualRowRendererInner = React.memo((props: VirtualRowRendererInnerProps)
           isActive={Boolean(isActive)}
           index={index}
           pageId={pageId}
+          searchKeyword={searchKeyword ?? ''}
+          searchTokens={searchTokens ?? []}
+          isFreeTier={isFreeTier ?? true}
           workspaceDirectoryPath={workspaceDirectoryPath}
           cardHeight={searchListRowHeight}
           swapFileNameDisplay={swapFileNameDisplay}
@@ -464,7 +483,11 @@ const VirtualRowRendererInner = React.memo((props: VirtualRowRendererInnerProps)
                   className="font-medium truncate text-primary cursor-pointer transition-colors"
                   title={nameTooltip}
                 >
-                  <HighlightText text={primaryName} title={nameTooltip} />
+                  <HighlightTextPure
+                    text={primaryName}
+                    tokens={rowHighlightTokens}
+                    title={nameTooltip}
+                  />
                 </span>
                 {isLost && (
                   <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-950/80 px-1.5 py-0.5 rounded border border-red-300 dark:border-red-800 shrink-0">
@@ -501,7 +524,7 @@ const VirtualRowRendererInner = React.memo((props: VirtualRowRendererInnerProps)
                       : secondaryName
                   }
                 >
-                  <HighlightText
+                  <HighlightTextPure
                     text={
                       fileItem?.relativePathPrefix
                         ? window.electronAPI?.utils?.normalizePath(
@@ -509,6 +532,7 @@ const VirtualRowRendererInner = React.memo((props: VirtualRowRendererInnerProps)
                           )
                         : secondaryName
                     }
+                    tokens={rowHighlightTokens}
                     title={
                       fileItem?.relativePathPrefix
                         ? window.electronAPI?.utils?.normalizePath(
@@ -565,7 +589,7 @@ const VirtualRowRendererInner = React.memo((props: VirtualRowRendererInnerProps)
                   key={i}
                   className="text-xs bg-primary/10 dark:bg-primary/20 text-primary dark:text-primary px-1.5 py-0.5 rounded"
                 >
-                  <HighlightText text={tag} />
+                  <HighlightTextPure text={tag} tokens={rowHighlightTokens} />
                 </span>
               ))}
             </div>
@@ -761,6 +785,9 @@ const areVirtualRowPropsEqual = (prevProps: RowRendererProps, nextProps: RowRend
   if (prevData.listFontSize !== nextData.listFontSize) return false
   if (prevData.selectionEnabled !== nextData.selectionEnabled) return false
   if (prevData.containerWidth !== nextData.containerWidth) return false
+  if (prevData.searchKeyword !== nextData.searchKeyword) return false
+  if (prevData.searchTokens !== nextData.searchTokens) return false
+  if (prevData.isFreeTier !== nextData.isFreeTier) return false
 
   if (prevData.columnWidths !== nextData.columnWidths) {
     const prevWidths = prevData.columnWidths || {}
@@ -867,6 +894,9 @@ export const VirtualRowRenderer = React.memo(({ index, style, data }: RowRendere
         containerWidth={data.containerWidth}
         workspaceDirectoryPath={workspaceDirectoryPath}
         searchListRowHeight={data.searchListRowHeight}
+        searchKeyword={data.searchKeyword}
+        searchTokens={data.searchTokens}
+        isFreeTier={data.isFreeTier}
       />
     </div>
   )

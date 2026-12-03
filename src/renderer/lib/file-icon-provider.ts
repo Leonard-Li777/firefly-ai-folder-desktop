@@ -1,3 +1,5 @@
+import { LogCategory, logger } from '@firefly/shared'
+
 /**
  * 文件系统图标提供器
  * 用于在没有缩略图时展示系统/文件关联图标。
@@ -25,6 +27,22 @@ const inflight = new Map<string, Promise<string | null>>()
 const normalizeExt = (ext?: string): string => {
   if (!ext) return 'unknown'
   return ext.toLowerCase().replace(/^\./, '')
+}
+
+/**
+ * 同步读取内存缓存中的文件系统图标 DataURL（用于虚拟列表复用零闪烁直出）
+ */
+export const getCachedFileIconDataUrl = (
+  filePath?: string | null,
+  extension?: string | null,
+  size: FileIconSize = 'small'
+): string | null => {
+  if (!filePath || typeof filePath !== 'string' || filePath.trim() === '') return null
+  const ext = normalizeExt(extension || undefined)
+  const usePathCache = PER_PATH_CACHE_EXTS.has(ext)
+  const key = usePathCache ? `path:${filePath}:${size}` : `ext:${ext}:${size}`
+  const cached = usePathCache ? pathCache.get(key) : extCache.get(key)
+  return cached ?? null
 }
 
 /**
@@ -65,7 +83,12 @@ export const getFileIconDataUrl = async (
         else extCache.set(key, dataUrl)
       }
       return dataUrl
-    } catch {
+    } catch (error) {
+      logger.warn(LogCategory.RENDERER, '[file-icon-provider] 获取系统文件图标失败:', {
+        filePath,
+        size,
+        error
+      })
       return null
     } finally {
       inflight.delete(key)

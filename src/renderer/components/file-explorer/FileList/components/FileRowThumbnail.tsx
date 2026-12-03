@@ -42,7 +42,12 @@ export const FileRowThumbnail: React.FC<FileRowThumbnailProps> = React.memo(
       setImgError(false)
     }, [url])
 
-    const finalUrl = url && refreshKey ? `${url}?t=${refreshKey}` : url
+    const finalUrl =
+      url && refreshKey
+        ? url.includes('?')
+          ? `${url}&t=${refreshKey}`
+          : `${url}?t=${refreshKey}`
+        : url
 
     if (finalUrl && !imgError) {
       return (
@@ -56,6 +61,7 @@ export const FileRowThumbnail: React.FC<FileRowThumbnailProps> = React.memo(
             src={finalUrl}
             alt={fileItem?.name || ''}
             loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover"
             onError={() => setImgError(true)}
           />

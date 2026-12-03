@@ -20,49 +20,90 @@ export interface HighlightTextProps {
   disabled?: boolean
 }
 
-export const HighlightText: React.FC<HighlightTextProps> = React.memo(({
-  text,
-  tokens: propTokens,
-  keyword: propKeyword,
-  className,
-  markClassName = 'bg-amber-300/80 dark:bg-amber-400/35 text-amber-950 dark:text-amber-100 font-semibold rounded-sm px-0.5',
-  title,
-  disabled = false
-}) => {
-  const globalKeyword = useSearchStore(s => s.globalSearchKeyword)
-  const globalTokens = useSearchStore(s => s.searchTokens)
+const DEFAULT_MARK_CLASS =
+  'bg-amber-300/80 dark:bg-amber-400/35 text-amber-950 dark:text-amber-100 font-semibold rounded-sm px-0.5'
 
-  const activeTokens = useMemo(() => {
-    if (disabled) return []
-    if (propTokens && propTokens.length > 0) return propTokens
-    if (propKeyword && propKeyword.trim()) return [propKeyword.trim()]
-    if (globalTokens && globalTokens.length > 0) return globalTokens
-    if (globalKeyword && globalKeyword.trim()) return [globalKeyword.trim()]
-    return []
-  }, [disabled, propTokens, propKeyword, globalTokens, globalKeyword])
+/**
+ * 零 Store 订阅的纯展示高亮组件，专供高频虚拟列表（VirtualRowRenderer / SearchListCard）使用，
+ * 避免每行多个实例重复订阅 useSearchStore。
+ */
+export const HighlightTextPure: React.FC<HighlightTextProps> = React.memo(
+  ({
+    text,
+    tokens: propTokens,
+    keyword: propKeyword,
+    className,
+    markClassName = DEFAULT_MARK_CLASS,
+    title,
+    disabled = false
+  }) => {
+    const activeTokens = useMemo(() => {
+      if (disabled) return []
+      if (propTokens && propTokens.length > 0) return propTokens
+      if (propKeyword && propKeyword.trim()) return [propKeyword.trim()]
+      return []
+    }, [disabled, propTokens, propKeyword])
 
-  const parts = useMemo(() => {
-    if (!text || activeTokens.length === 0) {
-      return [{ text: text || '', isMatch: false }]
-    }
-    return splitTextForHighlight(text, activeTokens)
-  }, [text, activeTokens])
+    const parts = useMemo(() => {
+      if (!text || activeTokens.length === 0) {
+        return [{ text: text || '', isMatch: false }]
+      }
+      return splitTextForHighlight(text, activeTokens)
+    }, [text, activeTokens])
 
-  if (!text) return null
+    if (!text) return null
 
-  return (
-    <span className={className} title={title ?? text}>
-      {parts.map((part, index) =>
-        part.isMatch ? (
-          <mark key={index} className={cn(markClassName)}>
-            {part.text}
-          </mark>
-        ) : (
-          <React.Fragment key={index}>{part.text}</React.Fragment>
-        )
-      )}
-    </span>
-  )
-})
+    return (
+      <span className={className} title={title ?? text}>
+        {parts.map((part, index) =>
+          part.isMatch ? (
+            <mark key={index} className={cn(markClassName)}>
+              {part.text}
+            </mark>
+          ) : (
+            <React.Fragment key={index}>{part.text}</React.Fragment>
+          )
+        )}
+      </span>
+    )
+  }
+)
+
+HighlightTextPure.displayName = 'HighlightTextPure'
+
+export const HighlightText: React.FC<HighlightTextProps> = React.memo(
+  ({
+    text,
+    tokens: propTokens,
+    keyword: propKeyword,
+    className,
+    markClassName = DEFAULT_MARK_CLASS,
+    title,
+    disabled = false
+  }) => {
+    const globalKeyword = useSearchStore(s => s.globalSearchKeyword)
+    const globalTokens = useSearchStore(s => s.searchTokens)
+
+    const effectiveTokens = useMemo(() => {
+      if (disabled) return []
+      if (propTokens && propTokens.length > 0) return propTokens
+      if (propKeyword && propKeyword.trim()) return [propKeyword.trim()]
+      if (globalTokens && globalTokens.length > 0) return globalTokens
+      if (globalKeyword && globalKeyword.trim()) return [globalKeyword.trim()]
+      return []
+    }, [disabled, propTokens, propKeyword, globalTokens, globalKeyword])
+
+    return (
+      <HighlightTextPure
+        text={text}
+        tokens={effectiveTokens}
+        className={className}
+        markClassName={markClassName}
+        title={title}
+        disabled={disabled}
+      />
+    )
+  }
+)
 
 HighlightText.displayName = 'HighlightText'

@@ -407,10 +407,18 @@ export interface UseFileListItemDataParams {
   containerWidth: number
   columnCount: number
   gridCardWidth: number
+  listRowHeight: number
+  listFontSize: number
+  searchListRowHeight: number
+  effectiveSearchListWidth: number
+  searchKeyword: string
+  searchTokens: string[]
+  isFreeTier: boolean
 }
 
 export interface UseFileListItemDataResult {
   itemData: ListItemData
+  searchListData: ListItemData
   gridData: ListItemData & { columnCount: number; columnWidth: number }
 }
 
@@ -446,7 +454,14 @@ export function useFileListItemData({
   pageId,
   containerWidth,
   columnCount,
-  gridCardWidth
+  gridCardWidth,
+  listRowHeight,
+  listFontSize,
+  searchListRowHeight,
+  effectiveSearchListWidth,
+  searchKeyword,
+  searchTokens,
+  isFreeTier
 }: UseFileListItemDataParams): UseFileListItemDataResult {
   const itemData: ListItemData = useMemo(
     () => ({
@@ -480,7 +495,12 @@ export function useFileListItemData({
       columnWidths,
       totalWidth,
       pageId,
-      containerWidth
+      containerWidth,
+      listRowHeight,
+      listFontSize,
+      searchKeyword,
+      searchTokens,
+      isFreeTier
     }),
     [
       effectiveItems,
@@ -508,8 +528,23 @@ export function useFileListItemData({
       columnWidths,
       totalWidth,
       pageId,
-      containerWidth
+      containerWidth,
+      listRowHeight,
+      listFontSize,
+      searchKeyword,
+      searchTokens,
+      isFreeTier
     ]
+  )
+
+  const searchListData: ListItemData = useMemo(
+    () => ({
+      ...itemData,
+      viewMode: 'search-list',
+      containerWidth: effectiveSearchListWidth,
+      searchListRowHeight
+    }),
+    [itemData, effectiveSearchListWidth, searchListRowHeight]
   )
 
   const gridData = useMemo(
@@ -527,5 +562,5 @@ export function useFileListItemData({
     [itemData, columnCount, containerWidth, gridCardWidth]
   )
 
-  return { itemData, gridData }
+  return { itemData, searchListData, gridData }
 }

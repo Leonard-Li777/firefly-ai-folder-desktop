@@ -28,8 +28,11 @@ import { useFileListContextMenu } from './hooks/useFileListContextMenu'
 import { useFileListDerivedData, useFileListItemData } from './hooks/useFileListDerivedData'
 import { useFileListScroll } from './hooks/useFileListScroll'
 import { useFileListSelection } from './hooks/useFileListSelection'
+import { useSearchStore } from '../../../stores/search-store'
 import { useSettingsStore } from '../../../stores/settings-store'
+import { useTierStore } from '../../../stores/tier-store'
 import { useVirtualDirectoryStore } from '../../../stores/virtual-directory-store'
+import { UserTier } from '@firefly/types'
 import { observeElementResize } from '../../common/SplitPane/resize-state'
 
 import {
@@ -76,7 +79,6 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
   } = props
 
   const [isFirstRenderComplete, setIsFirstRenderComplete] = useState(false)
-  const [reactWindowAvailable, setReactWindowAvailable] = useState(true)
   const [containerSize, setContainerSize] = useState({ width: 0, height: 0 })
   // 提示条关闭状态提升至此：提示条为 absolute 吸底，需让滚动区预留等高 padding，
   // 否则会压住底部横向滚动条；关闭后 padding 自动撤销，恢复满高。
@@ -121,6 +123,18 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
   // 订阅工作目录信息用于真实目录排障
   const workspaceDirectories = useVirtualDirectoryStore(s => s.workspaceDirectories)
   const currentWorkspaceDirectory = useVirtualDirectoryStore(s => s.currentWorkspaceDirectory)
+
+  // 将高频列表行/卡片共用的搜索词、分词与会员档位收敛至 FileList 顶层一次订阅，
+  // 经 itemData 透传至 HighlightTextPure / SearchListCardPure，消除单屏上百个重复 store 订阅器
+  const userTier = useTierStore(s => s.tier)
+  const isFreeTier = (userTier ?? UserTier.FREE) === UserTier.FREE
+  const storeGlobalKeyword = useSearchStore(s => s.globalSearchKeyword)
+  const storeRealKeyword = useSearchStore(s => s.realDirectoryKeyword)
+  const storeAnalyzedKeyword = useSearchStore(s => s.analyzedDirectoryKeyword)
+  const storeVirtualKeyword = useSearchStore(s => s.virtualDirectoryKeyword)
+  const storeSearchTokens = useSearchStore(s => s.searchTokens)
+  const effectiveSearchKeyword =
+    storeGlobalKeyword || storeAnalyzedKeyword || storeVirtualKeyword || storeRealKeyword || ''
 
   const {
     items,
@@ -200,13 +214,20 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
     [items.length, hasIncludeRulesMismatch, handleOpenAdmissionRules]
   )
 
-  const { scrollOffset, handleScroll, handleGridScroll } = useFileListScroll({
+  // 桥接拖拽滚动联动：handleScroll 在拖拽激活时同步通知 useFileListSelection 重算选区，无需 scrollOffset state
+  const syncDragScrollRef = useRef<(scrollTop: number) => void>(() => {})
+  const handleDragScrollBridge = useCallback((scrollTop: number) => {
+    syncDragScrollRef.current(scrollTop)
+  }, [])
+
+  const { getScrollOffset, handleScroll, handleGridScroll } = useFileListScroll({
     items: effectiveItems,
     hasMore,
     onLoadMore,
     containerSize,
     viewMode,
-    currentPath
+    currentPath,
+    onDragScroll: handleDragScrollBridge
   })
 
   // Ref-based selection data to avoid itemData instability
@@ -239,24 +260,27 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
     onDirectoryChangeRef.current?.(path)
   }, [])
 
-  const { handleMouseDown, handleItemClick, handleKeyDown } = useFileListSelection({
-    items: effectiveItems,
-    selectedFiles,
-    getSelectedFiles: stableGetSelectedFiles,
-    activeItem,
-    onFileSelect: stableOnFileSelect,
-    viewMode,
-    containerSize,
-    scrollOffset,
-    containerRef,
-    onBack,
-    onUp,
-    onForward,
-    listRef,
-    pageId,
-    gridCardWidth,
-    gridShowFullFileName
-  })
+  const { handleMouseDown, handleItemClick, handleKeyDown, syncDragSelectionOnScroll } =
+    useFileListSelection({
+      items: effectiveItems,
+      selectedFiles,
+      getSelectedFiles: stableGetSelectedFiles,
+      activeItem,
+      onFileSelect: stableOnFileSelect,
+      viewMode,
+      containerSize,
+      getScrollOffset,
+      containerRef,
+      onBack,
+      onUp,
+      onForward,
+      listRef,
+      pageId,
+      gridCardWidth,
+      gridShowFullFileName
+    })
+
+  syncDragScrollRef.current = syncDragSelectionOnScroll
 
   const { contextMenu, setContextMenu, handleContextMenu, contextMenuItems } =
     useFileListContextMenu({
@@ -278,10 +302,6 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
   useEffect(() => {
     if (loading) setIsFirstRenderComplete(false)
   }, [loading])
-
-  useEffect(() => {
-    setReactWindowAvailable(true)
-  }, [])
 
   // 依赖必须包含 loading：loading 早返回分支会卸载带 ref 的测量容器，
   // 若不随 loading 重新执行，ResizeObserver 将永久观测已脱离文档的旧节点（尺寸 0×0），
@@ -337,7 +357,16 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
     }
   }, [effectiveItems, viewMode])
 
-  const { itemData, gridData } = useFileListItemData({
+  // 提前计算列表与搜索列表动态尺寸，纳入 useFileListItemData useMemo，消除 JSX 内联 rowData 浅拷贝
+  const listRowHeight = Math.max(30, Math.round(32 + ((gridCardWidth - 50) / 350) * 48))
+  const listFontSize = Math.max(11, Math.min(18, Math.round(11 + ((gridCardWidth - 50) / 350) * 7)))
+  const effectiveSearchListWidth =
+    containerSize.width > 6 ? containerSize.width - 6 : containerSize.width
+  const effectiveSearchListRowHeight = Math.round(
+    Math.max(88, Math.min(220, gridCardWidth || SEARCH_LIST_ROW_HEIGHT))
+  )
+
+  const { itemData, searchListData, gridData } = useFileListItemData({
     effectiveItems,
     selectedFiles,
     selectedPathsSet,
@@ -365,7 +394,14 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
     pageId,
     containerWidth: containerSize.width,
     columnCount,
-    gridCardWidth
+    gridCardWidth,
+    listRowHeight,
+    listFontSize,
+    searchListRowHeight: effectiveSearchListRowHeight,
+    effectiveSearchListWidth,
+    searchKeyword: effectiveSearchKeyword,
+    searchTokens: storeSearchTokens,
+    isFreeTier
   })
 
   const handleResize = useCallback((column: string, newWidth: number) => {
@@ -429,7 +465,7 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
       } as EventListenerOptions)
       headerEl.removeEventListener('scroll', syncFromHeader)
     }
-  }, [viewMode, reactWindowAvailable, totalWidth])
+  }, [viewMode, totalWidth])
 
   const handleHeaderClick = (column: any) => {
     if (onSortChange) {
@@ -470,13 +506,6 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
   // 搜索列表模式：专属搜索卡片视图，挂载于 VirtualRowRenderer 之下，支持万级结果虚拟滚动与触底翻页
   if (viewMode === 'search-list') {
     const listHeight = containerSize.height > 0 ? containerSize.height : 0
-    // 搜索列表宽度：预留 6px (mr-1.5) 安全呼吸边距，彻底杜绝右侧滚动条与 SplitPaneHandle 拖拽边线重叠抢占 hover
-    const effectiveSearchListWidth =
-      containerSize.width > 6 ? containerSize.width - 6 : containerSize.width
-    // 搜索列表动态行高：由 gridCardWidth 控制（88~220px），缺省 104px
-    const effectiveSearchListRowHeight = Math.round(
-      Math.max(88, Math.min(220, gridCardWidth || SEARCH_LIST_ROW_HEIGHT))
-    )
 
     return (
       <div
@@ -496,7 +525,7 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
           }
         }}
       >
-        <SelectionBox viewMode={viewMode} scrollOffset={scrollOffset} containerRef={containerRef} />
+        <SelectionBox viewMode={viewMode} containerRef={containerRef} />
         {contextMenu && (
           <ContextMenu
             x={contextMenu.x}
@@ -507,7 +536,7 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
         )}
 
         <div className="flex-1 overflow-hidden mr-1.5" ref={listWrapperRef}>
-          {reactWindowAvailable && ListComponent && listHeight > 0 && searchListItems.length > 0 ? (
+          {ListComponent && listHeight > 0 && searchListItems.length > 0 ? (
             <VirtualList
               height={listHeight}
               width={effectiveSearchListWidth || '100%'}
@@ -521,13 +550,7 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
                 searchListItems[index]?.path ||
                 index
               }
-              rowData={{
-                ...itemData,
-                items: searchListItems,
-                viewMode: 'search-list',
-                containerWidth: effectiveSearchListWidth,
-                searchListRowHeight: effectiveSearchListRowHeight
-              }}
+              rowData={searchListData}
               rowComponent={VirtualRowRenderer}
               onScroll={onListScroll}
             />
@@ -576,7 +599,7 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
           }
         }}
       >
-        <SelectionBox viewMode={viewMode} scrollOffset={scrollOffset} containerRef={containerRef} />
+        <SelectionBox viewMode={viewMode} containerRef={containerRef} />
         {contextMenu && (
           <ContextMenu
             x={contextMenu.x}
@@ -613,38 +636,27 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
           ref={listWrapperRef}
           data-scroll-container="virtual-file-list"
           style={{
-            fontSize: `${Math.max(11, Math.min(18, Math.round(11 + ((gridCardWidth - 50) / 350) * 7)))}px`
+            fontSize: `${listFontSize}px`
           }}
         >
-          {items.length === 0
-            ? renderEmptyState(t('正在准备列表...'))
-            : (() => {
-                // 根据 gridCardWidth 动态缩放列表行高（从 50px 时 32px 到 400px 时 80px，默认 200px 时为标准 48px）
-                const listRowHeight = Math.max(
-                  30,
-                  Math.round(32 + ((gridCardWidth - 50) / 350) * 48)
-                )
-                const listFontSize = Math.max(
-                  11,
-                  Math.min(18, Math.round(11 + ((gridCardWidth - 50) / 350) * 7))
-                )
-                return reactWindowAvailable && ListComponent && listHeight > 0 ? (
-                  <VirtualList
-                    height={listHeight}
-                    width={containerSize.width || '100%'}
-                    rowCount={items.length}
-                    rowHeight={listRowHeight}
-                    listClassName="scrollbar-thin"
-                    listRef={listRef}
-                    outerRef={activeOuterRef}
-                    rowData={{ ...itemData, listRowHeight, listFontSize }}
-                    rowComponent={VirtualRowRenderer}
-                    onScroll={onListScroll}
-                  />
-                ) : (
-                  renderEmptyState(t('正在准备列表...'))
-                )
-              })()}
+          {items.length === 0 ? (
+            renderEmptyState(t('正在准备列表...'))
+          ) : ListComponent && listHeight > 0 ? (
+            <VirtualList
+              height={listHeight}
+              width={containerSize.width || '100%'}
+              rowCount={items.length}
+              rowHeight={listRowHeight}
+              listClassName="scrollbar-thin"
+              listRef={listRef}
+              outerRef={activeOuterRef}
+              rowData={itemData}
+              rowComponent={VirtualRowRenderer}
+              onScroll={onListScroll}
+            />
+          ) : (
+            renderEmptyState(t('正在准备列表...'))
+          )}
         </div>
 
         <FileAdmissionNoticeBar
@@ -678,7 +690,7 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
           }
         }}
       >
-        <SelectionBox viewMode={viewMode} scrollOffset={scrollOffset} containerRef={containerRef} />
+        <SelectionBox viewMode={viewMode} containerRef={containerRef} />
         {contextMenu && (
           <ContextMenu
             x={contextMenu.x}
@@ -815,13 +827,10 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
             onClose={() => setContextMenu(null)}
           />
         )}
-        <SelectionBox viewMode={viewMode} scrollOffset={scrollOffset} containerRef={containerRef} />
+        <SelectionBox viewMode={viewMode} containerRef={containerRef} />
         {items.length === 0 ? (
           renderEmptyState(t('正在准备网格...'))
-        ) : reactWindowAvailable &&
-          GridComponent &&
-          containerSize.width > 0 &&
-          containerSize.height > 0 ? (
+        ) : GridComponent && containerSize.width > 0 && containerSize.height > 0 ? (
           <div className="flex-1 overflow-hidden p-2">
             {isReactWindowV2 ? (
               <GridComponent
@@ -876,7 +885,6 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
       handleKeyDown={handleKeyDown}
       handleMouseDown={handleMouseDown}
       viewMode={viewMode}
-      scrollOffset={scrollOffset}
       items={items}
       renderEmptyState={renderEmptyState}
       handleScroll={handleScroll}

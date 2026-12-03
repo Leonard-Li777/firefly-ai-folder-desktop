@@ -16,7 +16,6 @@ interface FileListTableViewProps {
   handleKeyDown: (e: React.KeyboardEvent) => void
   handleMouseDown: (e: React.MouseEvent) => void
   viewMode: FileListViewMode
-  scrollOffset: number
   items: (DirectoryItem | FileType)[]
   renderEmptyState: (loadingText: string) => React.ReactNode
   handleScroll: (params: any) => void
@@ -52,7 +51,6 @@ export const FileListTableView: React.FC<FileListTableViewProps> = ({
   handleKeyDown,
   handleMouseDown,
   viewMode,
-  scrollOffset,
   items,
   renderEmptyState,
   handleScroll,
@@ -95,7 +93,7 @@ export const FileListTableView: React.FC<FileListTableViewProps> = ({
         }
       }}
     >
-      <SelectionBox viewMode={viewMode} scrollOffset={scrollOffset} containerRef={containerRef} />
+      <SelectionBox viewMode={viewMode} containerRef={containerRef} />
       {items.length === 0 ? (
         renderEmptyState(t('目录为空'))
       ) : (

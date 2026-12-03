@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react'
+import { LogCategory, logger } from '@firefly/shared'
 import { FileType } from '../types'
 import {
   HEADER_HEIGHT,
@@ -49,7 +50,10 @@ interface UseFileListSelectionProps {
   onSelectionIdsChange?: (ids: ReadonlySet<number>, meta?: { isAllSelected?: boolean }) => void
   viewMode: string
   containerSize: { width: number; height: number }
-  scrollOffset: number
+  /** 读取最新滚动偏移的函数（避免依赖 scrollOffset state 导致每帧滚动重渲染） */
+  getScrollOffset?: () => number
+  /** 兼容历史调用方的静态滚动偏移兜底 */
+  scrollOffset?: number
   containerRef: React.RefObject<HTMLDivElement | null>
   onBack?: () => void
   onUp?: () => void
@@ -69,7 +73,8 @@ export const useFileListSelection = ({
   onSelectionIdsChange,
   viewMode,
   containerSize,
-  scrollOffset,
+  getScrollOffset,
+  scrollOffset = 0,
   containerRef,
   onBack,
   onUp,
@@ -97,6 +102,7 @@ export const useFileListSelection = ({
     items,
     onFileSelect,
     onSelectionIdsChange,
+    getScrollOffset,
     scrollOffset,
     viewMode,
     getLatestSelectedFiles,
@@ -112,6 +118,7 @@ export const useFileListSelection = ({
       items,
       onFileSelect,
       onSelectionIdsChange,
+      getScrollOffset,
       scrollOffset,
       viewMode,
       getLatestSelectedFiles,
@@ -125,6 +132,7 @@ export const useFileListSelection = ({
     items,
     onFileSelect,
     onSelectionIdsChange,
+    getScrollOffset,
     scrollOffset,
     viewMode,
     getLatestSelectedFiles,
@@ -134,6 +142,12 @@ export const useFileListSelection = ({
     gridCardWidth,
     gridShowFullFileName
   ])
+
+  const readCurrentScrollOffset = useCallback(() => {
+    const fn = propsRef.current.getScrollOffset
+    if (typeof fn === 'function') return fn()
+    return propsRef.current.scrollOffset
+  }, [])
 
   const emitSelection = useCallback(
     (
@@ -353,7 +367,7 @@ export const useFileListSelection = ({
             currentMousePosRef.current = { x: mx, y: my }
 
             const mAbsoluteX = mx
-            let mCurrentScroll = propsRef.current.scrollOffset
+            let mCurrentScroll = readCurrentScrollOffset()
             if (scroller && typeof scroller.scrollTop === 'number') {
               mCurrentScroll = scroller.scrollTop
             }
@@ -406,7 +420,7 @@ export const useFileListSelection = ({
 
         // 快速划动手势保护：若用户位移已超过 5px 但在首帧 rAF 执行前就已松开鼠标，在此精准补齐框选终态
         if (!isDraggingRef.current && (upDx > 5 || upDy > 5) && rect) {
-          const mCurrentScroll = scroller ? scroller.scrollTop : propsRef.current.scrollOffset
+          const mCurrentScroll = scroller ? scroller.scrollTop : readCurrentScrollOffset()
           const dragStartAbs = {
             x: startClientX - rect.left,
             y: startClientY - rect.top + mCurrentScroll
@@ -418,7 +432,7 @@ export const useFileListSelection = ({
         if (isDraggingRef.current && rect) {
           const mx = upEvent.clientX - rect.left
           const my = upEvent.clientY - rect.top
-          const mCurrentScroll = scroller ? scroller.scrollTop : propsRef.current.scrollOffset
+          const mCurrentScroll = scroller ? scroller.scrollTop : readCurrentScrollOffset()
 
           finalSelectionPaths = calculateDragSelection({ x: mx, y: my + mCurrentScroll })
           useDragSelectStore.getState().endDrag()
@@ -550,7 +564,7 @@ export const useFileListSelection = ({
           }
         }
       } catch (err) {
-        // Ignore scroll errors
+        logger.warn(LogCategory.RENDERER, '[useFileListSelection] scrollToIndex 失败:', err)
       }
     },
     [listRef, viewMode, containerSize.width, containerRef]
@@ -737,44 +751,52 @@ export const useFileListSelection = ({
     [activeItem, isPathEqual, scrollToIndex, containerSize.width, pageId]
   )
 
-  // 当拖拽期间滚动（拖到容器边缘自动滚动）时，更新拖拽终点并重新计算选中的文件路径。
-  // 直接从 store 读写，不订阅 store，避免拖拽状态每帧触发 FileList 重渲染
-  useEffect(() => {
-    const dragState = useDragSelectStore.getState()
-    if (!dragState.isDragging || !dragState.dragStart) return
+  // 当拖拽期间列表滚动时，由 handleScroll/handleGridScroll 主动调用本函数同步重算选区，
+  // 彻底移除对 scrollOffset state 的 useEffect 依赖，实现普通滚动 0 次 FileList 重渲染。
+  const syncDragSelectionOnScroll = useCallback(
+    (nextScrollTop: number) => {
+      const dragState = useDragSelectStore.getState()
+      if (!dragState.isDragging || !dragState.dragStart) return
 
-    let currentScroll = scrollOffset
-    if (containerRef.current) {
-      const scrollers = containerRef.current.querySelectorAll(SCROLLER_SELECTOR)
-      const scroller = Array.from(scrollers).find(
-        s => s.scrollHeight > s.clientHeight
-      ) as HTMLElement
-      if (scroller && typeof scroller.scrollTop === 'number') {
-        currentScroll = scroller.scrollTop
+      let currentScroll = Number.isFinite(nextScrollTop) ? nextScrollTop : readCurrentScrollOffset()
+      if (containerRef.current) {
+        const scrollers = containerRef.current.querySelectorAll(SCROLLER_SELECTOR)
+        const scroller = Array.from(scrollers).find(
+          s => s.scrollHeight > s.clientHeight
+        ) as HTMLElement
+        if (scroller && typeof scroller.scrollTop === 'number') {
+          currentScroll = scroller.scrollTop
+        }
       }
-    }
 
-    const absoluteX = currentMousePosRef.current.x
-    const absoluteY = currentMousePosRef.current.y + currentScroll
-    const newDragEnd = { x: absoluteX, y: absoluteY }
+      const absoluteX = currentMousePosRef.current.x
+      const absoluteY = currentMousePosRef.current.y + currentScroll
+      const newDragEnd = { x: absoluteX, y: absoluteY }
 
-    if (newDragEnd.x !== dragState.dragEnd?.x || newDragEnd.y !== dragState.dragEnd?.y) {
-      const dx = Math.abs(absoluteX - dragState.dragStart.x)
-      const dy = Math.abs(absoluteY - dragState.dragStart.y)
-      if (dx > 5 || dy > 5) {
-        isDraggingRef.current = true
-        const newlySelected = calculateDragSelection(newDragEnd)
-        const prevPaths = dragState.dragSelectionPaths
-        const finalPaths = areSetsEqual(prevPaths, newlySelected) ? prevPaths : newlySelected
-        useDragSelectStore.getState().updateDrag(newDragEnd, finalPaths, currentScroll)
+      if (
+        newDragEnd.x !== dragState.dragEnd?.x ||
+        newDragEnd.y !== dragState.dragEnd?.y ||
+        currentScroll !== dragState.currentScroll
+      ) {
+        const dx = Math.abs(absoluteX - dragState.dragStart.x)
+        const dy = Math.abs(absoluteY - dragState.dragStart.y)
+        if (dx > 5 || dy > 5) {
+          isDraggingRef.current = true
+          const newlySelected = calculateDragSelection(newDragEnd)
+          const prevPaths = dragState.dragSelectionPaths
+          const finalPaths = areSetsEqual(prevPaths, newlySelected) ? prevPaths : newlySelected
+          useDragSelectStore.getState().updateDrag(newDragEnd, finalPaths, currentScroll)
+        }
       }
-    }
-  }, [scrollOffset, calculateDragSelection, containerRef])
+    },
+    [calculateDragSelection, containerRef, readCurrentScrollOffset]
+  )
 
   return {
     handleMouseDown,
     handleItemClick,
     handleKeyDown,
+    syncDragSelectionOnScroll,
     isDraggingRef
   }
 }

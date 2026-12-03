@@ -1,5 +1,9 @@
 import React, { useEffect, useState } from 'react'
-import { FileIconSize, getFileIconDataUrl } from '../../lib/file-icon-provider'
+import {
+  FileIconSize,
+  getCachedFileIconDataUrl,
+  getFileIconDataUrl
+} from '../../lib/file-icon-provider'
 
 interface SystemFileIconProps {
   /** 文件完整路径（不存在路径时将直接渲染兜底图标） */
@@ -24,12 +28,23 @@ interface SystemFileIconProps {
  */
 export const SystemFileIcon: React.FC<SystemFileIconProps> = React.memo(
   ({ path, extension, iconSize = 'small', className, width, height, fallback }) => {
-    const [dataUrl, setDataUrl] = useState<string | null>(null)
+    const [dataUrl, setDataUrl] = useState<string | null>(() =>
+      getCachedFileIconDataUrl(path, extension, iconSize)
+    )
 
     useEffect(() => {
       let cancelled = false
+      if (!path) {
+        setDataUrl(null)
+        return
+      }
+      // 命中内存缓存时同步直出，避免虚拟列表复用行先闪一帧 fallback 图标
+      const cached = getCachedFileIconDataUrl(path, extension, iconSize)
+      if (cached !== null) {
+        setDataUrl(prev => (prev === cached ? prev : cached))
+        return
+      }
       setDataUrl(null)
-      if (!path) return
       getFileIconDataUrl(path, extension || undefined, iconSize).then(url => {
         if (!cancelled) setDataUrl(url)
       })
