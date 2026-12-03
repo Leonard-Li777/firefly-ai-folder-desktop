@@ -623,6 +623,10 @@ export const AnalyzedDirectory: React.FC<AnalyzedDirectoryProps> = () => {
                           showSelectAll={isMultiSelectMode}
                           storageKey="analyzedDir"
                           workspacePath={currentWorkspaceDirectory?.path}
+                          workspaceId={currentWorkspaceDirectory?.id}
+                          onClusterOverrideApplied={() => {
+                            void loadDimensionGroups()
+                          }}
                           onSelectionChange={handleSelectionChange}
                           onModeChange={handleModeChange}
                           onTagClick={handleTagClick}

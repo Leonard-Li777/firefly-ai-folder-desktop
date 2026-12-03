@@ -102,6 +102,20 @@ export interface DimensionTreeSidebarProps {
   onClusterOverrideApplied?: () => void
 }
 
+/** Phase 3：自动分组右键微调菜单状态 */
+interface ClusterContextMenuState {
+  x: number
+  y: number
+  kind: 'cluster' | 'member'
+  rootGroupCode: string
+  targetClusterId: string
+  clusterCode?: string
+  displayName: string
+  mediaDomain: string
+  isPinned: boolean
+  memberKey?: string
+}
+
 // 单独提取的树节点渲染行组件，使用 React.memo 进行细粒度隔离
 interface DimensionTreeRowProps {
   row: any
@@ -127,6 +141,8 @@ interface DimensionTreeRowProps {
     hostScopeCode?: string
   ) => void
   handleTagClickInternal: (tag: any) => void
+  /** Phase 3：自动分组或分组内成员右键微调菜单触发回调 */
+  onClusterContextMenu?: (state: ClusterContextMenuState) => void
 }
 
 const DimensionTreeRow = React.memo<DimensionTreeRowProps>(
@@ -139,7 +155,8 @@ const DimensionTreeRow = React.memo<DimensionTreeRowProps>(
     toggleDimensionGroupCollapsed,
     toggleTagExpand,
     toggleTagSelection,
-    handleTagClickInternal
+    handleTagClickInternal,
+    onClusterContextMenu
   }) => {
     const virtualPosStyle: React.CSSProperties | undefined =
       virtualTop !== undefined
@@ -196,7 +213,18 @@ const DimensionTreeRow = React.memo<DimensionTreeRowProps>(
       const isClusterNode = Boolean(
         tag.meta?.isClusterNode === true || tag.code?.includes('.cluster_')
       )
+      const isClusterMember = Boolean(
+        !isClusterNode &&
+        typeof tag.viaParentCode === 'string' &&
+        tag.viaParentCode.includes('.cluster_')
+      )
       const isClusterPinned = Boolean(tag.meta?.isPinned === true)
+      const isMedoidFallback = Boolean(
+        isClusterNode && tag.meta?.isMedoidFallback === true && !tag.meta?.isUserRenamed
+      )
+      const displayNodeName = isMedoidFallback
+        ? t('{{name}} 等相关', { name: tag.tagValue })
+        : tag.tagValue
       const clusterMemberCount = Number(tag.meta?.clusterMemberCount || 0)
       const clusterTooltip = isClusterNode
         ? isClusterPinned
@@ -398,27 +426,36 @@ const DimensionTreeRow = React.memo<DimensionTreeRowProps>(
             disabled={row.isDisabled}
             title={clusterTooltip}
             onContextMenu={e => {
-              if (!isClusterNode) return
+              if (!isClusterNode && !isClusterMember) return
+              if (!onClusterContextMenu) return
               e.preventDefault()
               e.stopPropagation()
-              const api = (window as any)?.electronAPI?.analyzedDirectory?.applyPanClusterOverride
-              if (typeof api !== 'function') return
               const rootGroupCode = tag.dimensionCode || 'builtin.content_tags'
-              const targetClusterId = tag.meta?.clusterId || tag.tagValue
-              // 轻量交互：支持通过上下文事件派发给上层或弹出快速重命名
-              const evt = new CustomEvent('pan-cluster:context-menu', {
-                bubbles: true,
-                detail: {
+              if (isClusterNode) {
+                onClusterContextMenu({
                   x: e.clientX,
                   y: e.clientY,
+                  kind: 'cluster',
                   rootGroupCode,
-                  targetClusterId,
+                  targetClusterId: tag.meta?.clusterId || tag.tagValue,
+                  clusterCode: tag.code,
                   displayName: tag.tagValue,
                   mediaDomain: tag.meta?.mediaDomain || 'general',
                   isPinned: isClusterPinned
-                }
-              })
-              e.currentTarget.dispatchEvent(evt)
+                })
+              } else if (isClusterMember) {
+                onClusterContextMenu({
+                  x: e.clientX,
+                  y: e.clientY,
+                  kind: 'member',
+                  rootGroupCode,
+                  targetClusterId: tag.viaParentCode || '',
+                  displayName: tag.tagValue,
+                  mediaDomain: tag.meta?.mediaDomain || 'general',
+                  isPinned: false,
+                  memberKey: tag.code || tag.tagValue
+                })
+              }
             }}
           >
             {isClusterNode && (
@@ -432,7 +469,7 @@ const DimensionTreeRow = React.memo<DimensionTreeRowProps>(
               />
             )}
             <span data-testid="node-name" className="flex-1 text-left truncate text-current">
-              {tag.tagValue}
+              {displayNodeName}
             </span>
             {isRowLoading ? (
               <span
@@ -471,11 +508,111 @@ const DimensionTreeSidebarInner: React.FC<DimensionTreeSidebarProps> = ({
   onTagClick,
   className,
   initialUnionMode = 'union',
-  isFiltering = false
+  isFiltering = false,
+  workspaceId,
+  onClusterOverrideApplied
 }) => {
   // 1. Internal states
   const [lastInteractedRowId, setLastInteractedRowId] = useState<string | null>(null)
+  const [clusterContextMenu, setClusterContextMenu] = useState<ClusterContextMenuState | null>(null)
+  const [isRenamingCluster, setIsRenamingCluster] = useState(false)
+  const [renameClusterInput, setRenameClusterInput] = useState('')
   const prevIsFilteringRef = useRef(isFiltering)
+
+  // 关闭自动分组右键菜单（点击外部或按下 Esc）
+  useEffect(() => {
+    if (!clusterContextMenu) return
+    const handleKeyDown = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape') {
+        setClusterContextMenu(null)
+        setIsRenamingCluster(false)
+      }
+    }
+    const handlePointerDown = (ev: MouseEvent) => {
+      const target = ev.target as HTMLElement | null
+      if (target?.closest('[data-testid="pan-cluster-context-menu"]')) return
+      setClusterContextMenu(null)
+      setIsRenamingCluster(false)
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    window.addEventListener('mousedown', handlePointerDown)
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+      window.removeEventListener('mousedown', handlePointerDown)
+    }
+  }, [clusterContextMenu])
+
+  const handleOpenClusterContextMenu = useCallback((state: ClusterContextMenuState) => {
+    setIsRenamingCluster(false)
+    setRenameClusterInput(state.displayName)
+    setClusterContextMenu(state)
+  }, [])
+
+  const applyClusterOverrideAction = useCallback(
+    async (
+      overrideType: 'rename' | 'pin' | 'split' | 'move_member',
+      payload: Record<string, any>
+    ) => {
+      if (!clusterContextMenu) return
+      const api = (window as any)?.electronAPI?.analyzedDirectory?.applyPanClusterOverride
+      if (typeof api !== 'function') {
+        setClusterContextMenu(null)
+        setIsRenamingCluster(false)
+        return
+      }
+      const effectiveWsId =
+        workspaceId !== undefined && workspaceId !== null
+          ? String(workspaceId)
+          : workspacePath || 'default'
+      try {
+        await api({
+          workspaceId: effectiveWsId,
+          rootGroupCode: clusterContextMenu.rootGroupCode,
+          overrideType,
+          targetClusterId: clusterContextMenu.targetClusterId,
+          payload
+        })
+        onClusterOverrideApplied?.()
+      } catch (err) {
+        console.warn('[DimensionTreeSidebar] 应用分组微调操作失败:', err)
+      } finally {
+        setClusterContextMenu(null)
+        setIsRenamingCluster(false)
+      }
+    },
+    [clusterContextMenu, workspaceId, workspacePath, onClusterOverrideApplied]
+  )
+
+  // 计算当前右键所在维度组的全部自动分组列表及其成员键（用于固定与移动标签）
+  const clusterGroupsInActiveRoot = useMemo(() => {
+    if (!clusterContextMenu) return []
+    const group = dimensionGroups.find(
+      g => (g.code || '') === clusterContextMenu.rootGroupCode
+    )
+    if (!group || !Array.isArray(group.tags)) return []
+    const clusters: Array<{
+      clusterId: string
+      code: string
+      displayName: string
+      memberKeys: string[]
+    }> = []
+    for (const tag of group.tags) {
+      if (tag.meta?.isClusterNode === true || tag.code?.includes('.cluster_')) {
+        const cCode = tag.code || ''
+        const memberKeys = group.tags
+          .filter(m => m.viaParentCode === cCode)
+          .map(m => m.code || m.tagValue)
+          .filter(Boolean)
+        clusters.push({
+          clusterId: (tag.meta?.clusterId as string) || tag.tagValue,
+          code: cCode,
+          displayName: tag.tagValue,
+          memberKeys
+        })
+      }
+    }
+    return clusters
+  }, [clusterContextMenu, dimensionGroups])
 
   // 仅在筛选加载由 true 回到 false 时清空目标行，避免点击瞬间（isFiltering 尚未变 true 前）误清
   useEffect(() => {
@@ -1508,6 +1645,7 @@ const DimensionTreeSidebarInner: React.FC<DimensionTreeSidebarProps> = ({
                   toggleTagExpand={toggleTagExpand}
                   toggleTagSelection={toggleTagSelection}
                   handleTagClickInternal={handleTagClickInternal}
+                  onClusterContextMenu={handleOpenClusterContextMenu}
                 />
               )
             })}
@@ -1525,11 +1663,146 @@ const DimensionTreeSidebarInner: React.FC<DimensionTreeSidebarProps> = ({
                 toggleTagExpand={toggleTagExpand}
                 toggleTagSelection={toggleTagSelection}
                 handleTagClickInternal={handleTagClickInternal}
+                onClusterContextMenu={handleOpenClusterContextMenu}
               />
             ))}
           </div>
         )}
       </div>
+
+      {/* Phase 3：自动分组与成员标签右键微调菜单（重命名 / 固定 / 拆分 / 移动标签） */}
+      {clusterContextMenu && (
+        <div
+          data-testid="pan-cluster-context-menu"
+          className="fixed z-50 min-w-[180px] rounded-md border border-border bg-popover p-1.5 text-xs text-popover-foreground shadow-lg"
+          style={{
+            left: Math.min(clusterContextMenu.x, Math.max(8, window.innerWidth - 220)),
+            top: Math.min(clusterContextMenu.y, Math.max(8, window.innerHeight - 220))
+          }}
+        >
+          {clusterContextMenu.kind === 'cluster' ? (
+            isRenamingCluster ? (
+              <form
+                className="flex flex-col gap-1.5 p-1"
+                onSubmit={e => {
+                  e.preventDefault()
+                  const trimmed = renameClusterInput.trim()
+                  if (!trimmed) return
+                  void applyClusterOverrideAction('rename', { newName: trimmed })
+                }}
+              >
+                <input
+                  data-testid="pan-cluster-rename-input"
+                  type="text"
+                  autoFocus
+                  value={renameClusterInput}
+                  onChange={e => setRenameClusterInput(e.target.value)}
+                  placeholder={t('输入新分组名称')}
+                  className="w-full rounded border border-border bg-background px-2 py-1 text-xs text-foreground outline-none focus:border-primary"
+                />
+                <div className="flex items-center justify-end gap-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsRenamingCluster(false)
+                      setClusterContextMenu(null)
+                    }}
+                    className="rounded px-2 py-0.5 text-[11px] text-muted-foreground hover:bg-muted"
+                  >
+                    {t('取消')}
+                  </button>
+                  <button
+                    type="submit"
+                    data-testid="pan-cluster-rename-confirm"
+                    className="rounded bg-primary px-2 py-0.5 text-[11px] text-primary-foreground hover:bg-primary/90"
+                  >
+                    {t('确定')}
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <div className="flex flex-col gap-0.5">
+                <button
+                  type="button"
+                  data-testid="pan-cluster-action-rename"
+                  onClick={() => {
+                    setRenameClusterInput(clusterContextMenu.displayName)
+                    setIsRenamingCluster(true)
+                  }}
+                  className="flex w-full items-center gap-1.5 rounded px-2 py-1.5 text-left hover:bg-accent"
+                >
+                  <MaterialIcon icon="edit" className="text-sm text-muted-foreground" />
+                  <span>{t('重命名分组')}</span>
+                </button>
+                <button
+                  type="button"
+                  data-testid="pan-cluster-action-pin"
+                  onClick={() => {
+                    const matched = clusterGroupsInActiveRoot.find(
+                      c =>
+                        c.code === clusterContextMenu.clusterCode ||
+                        c.clusterId === clusterContextMenu.targetClusterId
+                    )
+                    void applyClusterOverrideAction('pin', {
+                      pinnedMemberKeys: matched?.memberKeys || [],
+                      pinnedDisplayName: clusterContextMenu.displayName,
+                      pinnedMediaDomain: clusterContextMenu.mediaDomain
+                    })
+                  }}
+                  className="flex w-full items-center gap-1.5 rounded px-2 py-1.5 text-left hover:bg-accent"
+                >
+                  <MaterialIcon icon="push_pin" className="text-sm text-muted-foreground" />
+                  <span>{t('固定此分组')}</span>
+                </button>
+                <button
+                  type="button"
+                  data-testid="pan-cluster-action-split"
+                  onClick={() => {
+                    void applyClusterOverrideAction('split', {})
+                  }}
+                  className="flex w-full items-center gap-1.5 rounded px-2 py-1.5 text-left text-destructive hover:bg-accent"
+                >
+                  <MaterialIcon icon="call_split" className="text-sm" />
+                  <span>{t('拆分此分组')}</span>
+                </button>
+              </div>
+            )
+          ) : (
+            <div className="flex flex-col gap-0.5">
+              <div className="px-2 py-1 text-[11px] font-medium text-muted-foreground">
+                {t('移动到分组')}
+              </div>
+              {clusterGroupsInActiveRoot
+                .filter(c => c.code !== clusterContextMenu.targetClusterId)
+                .map(dest => (
+                  <button
+                    key={dest.clusterId}
+                    type="button"
+                    data-testid="pan-cluster-action-move"
+                    onClick={() => {
+                      void applyClusterOverrideAction('move_member', {
+                        memberKey: clusterContextMenu.memberKey,
+                        destinationClusterId: dest.clusterId,
+                        destinationDisplayName: dest.displayName
+                      })
+                    }}
+                    className="flex w-full items-center gap-1.5 rounded px-2 py-1.5 text-left hover:bg-accent"
+                  >
+                    <MaterialIcon icon="drive_file_move" className="text-sm text-muted-foreground" />
+                    <span className="truncate">{dest.displayName}</span>
+                  </button>
+                ))}
+              {clusterGroupsInActiveRoot.filter(
+                c => c.code !== clusterContextMenu.targetClusterId
+              ).length === 0 && (
+                <div className="px-2 py-1 text-[11px] text-muted-foreground/70">
+                  {t('暂无其他可移入分组')}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   )
 }
