@@ -1,8 +1,14 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import React from 'react'
 import { renderHook, act } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import { SENTINEL_NAMES } from '@firefly/shared'
 import { useOrganizeStore } from '@/renderer/stores/organize-store'
+import { useAnalyzedDirectoryStore } from '@/renderer/stores/analyzed-directory-store'
 import { useOrganizeExecution } from '../hooks/organize-state/use-organize-execution'
+
+const routerWrapper = ({ children }: { children: React.ReactNode }) =>
+  React.createElement(MemoryRouter, null, children)
 
 vi.mock('@app/languages', () => ({
   t: (key: string) => key,
@@ -34,6 +40,9 @@ describe('useOrganizeExecution 余弦匹配接线与增量整理闭环 (AC-1 / A
     vi.clearAllMocks()
     vi.useFakeTimers()
     useOrganizeStore.getState().resetOrganizeState()
+    useAnalyzedDirectoryStore.setState({
+      currentWorkspaceDirectory: { id: 1, path: 'C:\\docs', name: 'docs' } as any
+    } as any)
 
     mockCalculateCosine.mockResolvedValue({
       matches: {
@@ -129,22 +138,31 @@ describe('useOrganizeExecution 余弦匹配接线与增量整理闭环 (AC-1 / A
     window.addEventListener('vdir:updated', onUpdated)
     window.addEventListener('vdir:incremental-updated', onIncUpdated)
 
-    const { result } = renderHook(() =>
-      useOrganizeExecution({
-        allWorkspaceFiles: [existingFile, newFile],
-        toOrganizeFiles: [newFile],
-        dimensionGroups: [],
-        regenerateFiles: null,
-        currentWorkspaceDirectory: { id: 1, path: 'C:\\docs', name: 'docs' } as any,
-        currentVDir: { id: 42, name: '财务档案' } as any,
-        setCurrentVDir: vi.fn(),
-        incrementalVdId: 42,
-        setIncrementalVdId: vi.fn(),
-        setIncrementalFiles: vi.fn(),
-        queueBatchSize: 20,
-        displayTree: [],
-        onComplete: vi.fn()
-      })
+    const isSavedRef = { current: false }
+    const { result } = renderHook(
+      () =>
+        useOrganizeExecution({
+          allWorkspaceFiles: [existingFile, newFile],
+          dimensionGroups: [],
+          regenerateFiles: null,
+          toOrganizeFiles: [newFile],
+          organizeMode: 'incremental-organize',
+          options: { allowCreateNew: false, skipEmptyDirs: false, flattenToRoot: false },
+          isGeneratingTree: false,
+          organizeCapacityLimit: 3000,
+          bypassCapacityLimit: false,
+          displayTree: [],
+          currentVDir: { id: 42, name: '财务档案' } as any,
+          isSavedRef,
+          loadFilesToOrganize: vi.fn().mockResolvedValue(undefined),
+          loadVirtualDirectories: vi.fn().mockResolvedValue(undefined),
+          resetOrganizeState: vi.fn(),
+          isRegenerate: false,
+          isRegenerateFree: true,
+          setShowRegenerateFirecoreConfirm: vi.fn(),
+          setCurrentVDir: vi.fn()
+        }),
+      { wrapper: routerWrapper }
     )
 
     await act(async () => {
@@ -184,24 +202,40 @@ describe('useOrganizeExecution 余弦匹配接线与增量整理闭环 (AC-1 / A
     const staleSpy = vi.fn()
     useOrganizeStore.getState().scheduleReshapeSync(staleSpy, 300)
 
-    const { result } = renderHook(() =>
-      useOrganizeExecution({
-        allWorkspaceFiles: [],
-        toOrganizeFiles: [],
-        dimensionGroups: [],
-        regenerateFiles: null,
-        currentWorkspaceDirectory: { id: 1, path: 'C:\\docs', name: 'docs' } as any,
-        currentVDir: { id: 42, name: '财务档案' } as any,
-        setCurrentVDir: vi.fn(),
-        incrementalVdId: null,
-        setIncrementalVdId: vi.fn(),
-        setIncrementalFiles: vi.fn(),
-        queueBatchSize: 20,
-        displayTree: [
-          { name: '财务', parent: null, files: [], subdirectories: [], fileCount: 0, totalSize: 0 }
-        ] as any,
-        onComplete: vi.fn()
-      })
+    const isSavedRef = { current: false }
+    const { result } = renderHook(
+      () =>
+        useOrganizeExecution({
+          allWorkspaceFiles: [],
+          dimensionGroups: [],
+          regenerateFiles: null,
+          toOrganizeFiles: [],
+          organizeMode: 'identity-blueprint',
+          options: { allowCreateNew: false, skipEmptyDirs: false, flattenToRoot: false },
+          isGeneratingTree: false,
+          organizeCapacityLimit: 3000,
+          bypassCapacityLimit: false,
+          displayTree: [
+            {
+              name: '财务',
+              parent: null,
+              files: [],
+              subdirectories: [],
+              fileCount: 0,
+              totalSize: 0
+            }
+          ] as any,
+          currentVDir: { id: 42, name: '财务档案' } as any,
+          isSavedRef,
+          loadFilesToOrganize: vi.fn().mockResolvedValue(undefined),
+          loadVirtualDirectories: vi.fn().mockResolvedValue(undefined),
+          resetOrganizeState: vi.fn(),
+          isRegenerate: false,
+          isRegenerateFree: true,
+          setShowRegenerateFirecoreConfirm: vi.fn(),
+          setCurrentVDir: vi.fn()
+        }),
+      { wrapper: routerWrapper }
     )
 
     await act(async () => {
