@@ -1531,7 +1531,7 @@ export class OmniService {
    */
   public async clusterDocuments(
     options: {
-      documents: OmniClusterDocument[]
+      documents?: OmniClusterDocument[]
       prompt?: string
       promptEmbedding?: number[]
       /** 当前嵌入档位：classic_light (bekko 384d) | gemma_unified (MRL 256/512/768d) */
@@ -1546,6 +1546,12 @@ export class OmniService {
       similarityFloor?: number
       similarityStep?: number
       clusteringMode?: ClusteringMode
+      /** V3 §3.1：会话级 Dendrogram 缓存键 */
+      cacheKey?: string
+      /** V3 §3.2：是否显式启用视觉/物理属性标签 */
+      includeAttributeKeywords?: boolean
+      /** V3 §3.3：扩展禁用命名词表 */
+      bannedNamingLemmas?: string[]
     },
     timeoutMs: number = 30000,
     skipEnsureRunning: boolean = false
