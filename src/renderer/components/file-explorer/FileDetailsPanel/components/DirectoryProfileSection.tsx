@@ -346,9 +346,8 @@ const DirectoryProfileSectionComponent: React.FC<{
         return
       }
       await navigator.clipboard.writeText(content.trim())
-      toast.success(t('格式要求已复制到剪贴板，已为您开启编辑模式'))
-      // 自动进入智能文件名编辑态，并让输入框聚焦
-      setEditingNamingPattern(true)
+      toast.success(t('格式要求已复制到剪贴板，请直接粘贴外部 AI 生成的格式'))
+      // 聚焦输入框，方便用户粘贴外部 AI 生成的格式
       setTimeout(() => {
         namingPatternInputRef.current?.focus()
       }, 50)
@@ -463,7 +462,9 @@ const DirectoryProfileSectionComponent: React.FC<{
                           />
                           {/* hover 说明：对此处配置作用的解释 */}
                           <div className="absolute left-1/2 -translate-x-1/2 top-full mt-1 hidden group-hover/help:block z-50 w-56 p-2 bg-popover text-popover-foreground text-xs rounded-md shadow-lg border border-border leading-relaxed whitespace-normal pointer-events-none">
-                            {t('此处的配置将影响该目录中文件的智能文件名命名格式')}
+                            {t(
+                              '此处的配置将影响该目录中文件的智能文件名命名格式，且仅当开启生成式AI引擎而且模型足够智能才能生效'
+                            )}
                           </div>
                         </div>
                       </div>
@@ -660,54 +661,56 @@ const DirectoryProfileSectionComponent: React.FC<{
                       </div>
                     )}
 
-                    {/* 外部 AI 帮生成格式引导卡片（非编辑态和编辑态均常显，支持一键复制格式提示词并进入编辑态） */}
-                    <div className="mt-2.5 p-2.5 rounded-md border border-primary/25 bg-primary/[0.04] dark:bg-primary/[0.08] flex flex-col gap-1.5 transition-all">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-1.5 text-xs font-medium text-primary">
-                          <MaterialIcon icon="psychology" className="text-sm text-primary" />
-                          <span>{t('让外部 AI 帮生成格式')}</span>
-                        </div>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="h-6 px-2 text-xs border-primary/30 text-primary hover:bg-primary hover:text-secondary-foreground gap-1"
-                          onClick={handleCopyNamingFormatPrompt}
-                          title={t('复制格式提示词发给豆包或 ChatGPT，并自动进入编辑模式')}
-                        >
-                          <MaterialIcon icon="content_copy" className="text-xs" />
-                          <span>{t('复制格式提示词')}</span>
-                        </Button>
-                      </div>
-                      {/* 常用外部 AI 官网快捷入口（与批量整理「外部 AI 生成目录结构」页一致） */}
-                      <div className="grid grid-cols-2 gap-1.5">
-                        {getExternalAiPlatforms().map(p => (
-                          <div
-                            key={p.name}
-                            onClick={() => openExternalLink(p.url)}
-                            title={p.url}
-                            className="group cursor-pointer rounded-md px-2 py-1.5 border border-border/50 bg-muted/15 hover:bg-muted/40 hover:border-primary/40 transition-all flex items-center justify-between select-none"
-                          >
-                            <div className="flex items-center gap-1.5 min-w-0">
-                              <div className="w-5 h-5 rounded bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20 group-hover:scale-105 transition-transform">
-                                <MaterialIcon icon={p.icon} className="text-[11px]" />
-                              </div>
-                              <span className="text-[11px] font-medium text-foreground group-hover:text-primary transition-colors truncate">
-                                {p.name}
-                              </span>
-                            </div>
-                            <MaterialIcon
-                              icon="launch"
-                              className="text-[10px] text-muted-foreground/60 group-hover:text-primary transition-colors shrink-0 ml-1"
-                            />
+                    {/* 外部 AI 帮生成格式引导卡片（仅在点击编辑按钮进入编辑态后显示，支持一键复制格式提示词） */}
+                    {editingNamingPattern && (
+                      <div className="mt-2.5 p-2.5 rounded-md border border-primary/25 bg-primary/[0.04] dark:bg-primary/[0.08] flex flex-col gap-1.5 transition-all">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-1.5 text-xs font-medium text-primary">
+                            <MaterialIcon icon="psychology" className="text-sm text-primary" />
+                            <span>{t('让外部 AI 帮生成格式')}</span>
                           </div>
-                        ))}
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="h-6 px-2 text-xs border-primary/30 text-primary hover:bg-primary hover:text-secondary-foreground gap-1"
+                            onClick={handleCopyNamingFormatPrompt}
+                            title={t('复制格式提示词发给豆包或 ChatGPT')}
+                          >
+                            <MaterialIcon icon="content_copy" className="text-xs" />
+                            <span>{t('复制格式提示词')}</span>
+                          </Button>
+                        </div>
+                        {/* 常用外部 AI 官网快捷入口（与批量整理「外部 AI 生成目录结构」页一致） */}
+                        <div className="grid grid-cols-2 gap-1.5">
+                          {getExternalAiPlatforms().map(p => (
+                            <div
+                              key={p.name}
+                              onClick={() => openExternalLink(p.url)}
+                              title={p.url}
+                              className="group cursor-pointer rounded-md px-2 py-1.5 border border-border/50 bg-muted/15 hover:bg-muted/40 hover:border-primary/40 transition-all flex items-center justify-between select-none"
+                            >
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                <div className="w-5 h-5 rounded bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20 group-hover:scale-105 transition-transform">
+                                  <MaterialIcon icon={p.icon} className="text-[11px]" />
+                                </div>
+                                <span className="text-[11px] font-medium text-foreground group-hover:text-primary transition-colors truncate">
+                                  {p.name}
+                                </span>
+                              </div>
+                              <MaterialIcon
+                                icon="launch"
+                                className="text-[10px] text-muted-foreground/60 group-hover:text-primary transition-colors shrink-0 ml-1"
+                              />
+                            </div>
+                          ))}
+                        </div>
+                        <div className="pt-1 text-[11px] text-muted-foreground/80 border-t border-primary/10 leading-relaxed">
+                          {t(
+                            '将复制的提示词提交给外部 AI（如豆包、ChatGPT 等），与之交流你想要的智能文件名，它会为你生成符合格式的智能文件名'
+                          )}
+                        </div>
                       </div>
-                      <div className="pt-1 text-[11px] text-muted-foreground/80 border-t border-primary/10 leading-relaxed">
-                        {t(
-                          '将复制的提示词提交给外部 AI（如豆包、ChatGPT 等），与之交流你想要的智能文件名，它会为你生成符合格式的智能文件名'
-                        )}
-                      </div>
-                    </div>
+                    )}
 
                     {/* 智能文件名格式建议展示与一键采纳（如果输入框/当前值与AI建议值相同，则不显示AI建议） */}
                     {Boolean(
