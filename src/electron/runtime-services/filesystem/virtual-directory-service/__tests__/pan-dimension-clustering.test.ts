@@ -3347,4 +3347,192 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
     expect(clusterNode!.tagValue).not.toBe('设计分类')
     expect(clusterNode!.tagValue).toBe('设计分类 (2)')
   })
+
+  it('T10a：Phase 2 透传 enableMeanCentering/namingStrategy 与采样 fileFingerprints，并落位 conceptCode/namingTier/isMedoidFallback 到聚类节点 meta', async () => {
+    clearPanDimensionClusterCache()
+    vi.spyOn(omniService, 'isReady').mockReturnValue(true)
+    let capturedReq: any = null
+    vi.spyOn(omniService, 'clusterDocuments').mockImplementation(async (opts: any) => {
+      capturedReq = opts
+      return {
+        success: true,
+        result: {
+          clusters: [
+            {
+              folderName: '自然景观',
+              path: ['自然景观'],
+              fingerprints: ['tag_p2_sunrise', 'tag_p2_sunset'],
+              conceptCode: 'omw.09334396.n',
+              namingTier: 'ontology',
+              isMedoidFallback: false
+            },
+            {
+              folderName: '微距摄影',
+              path: ['微距摄影'],
+              fingerprints: ['tag_p2_macro', 'tag_p2_bokeh'],
+              namingTier: 'medoid',
+              isMedoidFallback: true
+            }
+          ],
+          unclassifiedFiles: [],
+          durationMs: 4
+        }
+      }
+    })
+
+    const group: DimensionGroup = {
+      id: 28,
+      name: '内容标签',
+      code: 'builtin.content_tags',
+      level: 0,
+      tags: [
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '日出',
+          fileCount: 2,
+          level: 1,
+          code: 'tag_p2_sunrise',
+          viaParentCode: 'builtin.content_tags'
+        },
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '晚霞',
+          fileCount: 2,
+          level: 1,
+          code: 'tag_p2_sunset',
+          viaParentCode: 'builtin.content_tags'
+        },
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '微距摄影',
+          fileCount: 2,
+          level: 1,
+          code: 'tag_p2_macro',
+          viaParentCode: 'builtin.content_tags'
+        },
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '虚化',
+          fileCount: 2,
+          level: 1,
+          code: 'tag_p2_bokeh',
+          viaParentCode: 'builtin.content_tags'
+        }
+      ]
+    }
+    const tagFilesMap = new Map<string, Set<string>>([
+      ['tag_p2_sunrise', new Set(['fp_1', 'fp_2'])],
+      ['tag_p2_sunset', new Set(['fp_1', 'fp_3'])],
+      ['tag_p2_macro', new Set(['fp_4', 'fp_5'])],
+      ['tag_p2_bokeh', new Set(['fp_4', 'fp_6'])]
+    ])
+
+    const context: any = {
+      db: null,
+      _omniChildrenMap: new Map(),
+      _panClusterChildrenMap: new Map(),
+      ...tagTreeQueryDimensionTreeMixin
+    }
+    await context.clusterPanDimensionTags([group], {}, tagFilesMap)
+
+    expect(capturedReq).not.toBeNull()
+    expect(capturedReq.enableMeanCentering).toBe(true)
+    expect(capturedReq.namingStrategy).toBe('ontology_medoid')
+    const sunriseDoc = capturedReq.documents.find((d: any) => d.fingerprint === 'tag_p2_sunrise')
+    expect(sunriseDoc?.fileFingerprints).toEqual(['fp_1', 'fp_2'])
+
+    const ontologyNode = group.tags.find(t => t.meta?.isClusterNode && t.tagValue === '自然景观')
+    expect(ontologyNode?.meta?.conceptCode).toBe('omw.09334396.n')
+    expect(ontologyNode?.meta?.namingTier).toBe('ontology')
+    expect(ontologyNode?.meta?.isMedoidFallback).toBeUndefined()
+
+    const medoidNode = group.tags.find(t => t.meta?.isClusterNode && t.meta?.namingTier === 'medoid')
+    expect(medoidNode?.meta?.isMedoidFallback).toBe(true)
+  })
+
+  it('T10b：Phase 2 命中 tag_embeddings 本地向量缓存时直接透传 embedding 并关闭 preferEmbeddingText', async () => {
+    clearPanDimensionClusterCache()
+    vi.spyOn(omniService, 'isReady').mockReturnValue(true)
+    let capturedDocs: any[] = []
+    vi.spyOn(omniService, 'clusterDocuments').mockImplementation(async (opts: any) => {
+      capturedDocs = opts.documents || []
+      return {
+        success: true,
+        result: { clusters: [], unclassifiedFiles: [], durationMs: 2 }
+      }
+    })
+
+    // 构造 384d 浮点向量 BLOB（默认 classic_light 384d）
+    const cachedF32 = new Float32Array(384)
+    cachedF32[0] = 0.75
+    cachedF32[1] = 0.25
+    const cachedBlob = Buffer.from(cachedF32.buffer)
+
+    const fakeDb = {
+      prepare: (sql: string) => ({
+        all: (...params: any[]) => {
+          if (sql.includes('FROM tag_embeddings')) {
+            const dim = params[1]
+            if (dim === 384) {
+              return [{ tag_key: 'tag_cached_1', vector_blob: cachedBlob }]
+            }
+          }
+          return []
+        }
+      })
+    }
+
+    const group: DimensionGroup = {
+      id: 28,
+      name: '内容标签',
+      code: 'builtin.content_tags',
+      level: 0,
+      tags: [
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '已缓存标签',
+          fileCount: 2,
+          level: 1,
+          code: 'tag_cached_1',
+          viaParentCode: 'builtin.content_tags'
+        },
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '未缓存标签',
+          fileCount: 2,
+          level: 1,
+          code: 'tag_uncached_2',
+          viaParentCode: 'builtin.content_tags'
+        }
+      ]
+    }
+
+    const context: any = {
+      db: fakeDb,
+      _omniChildrenMap: new Map(),
+      _panClusterChildrenMap: new Map(),
+      ...tagTreeQueryDimensionTreeMixin
+    }
+    await context.clusterPanDimensionTags([group], {})
+
+    const cachedDoc = capturedDocs.find(d => d.fingerprint === 'tag_cached_1')
+    const uncachedDoc = capturedDocs.find(d => d.fingerprint === 'tag_uncached_2')
+    expect(cachedDoc?.embedding?.length).toBe(384)
+    expect(cachedDoc?.embedding?.[0]).toBeCloseTo(0.75, 5)
+    expect(cachedDoc?.preferEmbeddingText).toBe(false)
+    expect(uncachedDoc?.embedding).toEqual([])
+    expect(uncachedDoc?.preferEmbeddingText).toBe(true)
+  })
 })

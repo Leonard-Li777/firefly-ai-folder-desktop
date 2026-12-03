@@ -489,6 +489,10 @@ export interface OmniClusterDocument {
   preferEmbeddingText?: boolean
   /** 受控文件分类（如 'application' | 'media' | 'document' | 'other'），用于跨模态互斥门禁 */
   fileCategory?: string
+  /** Phase 2：关联文件归一化质心向量（三视图融合） */
+  fileCentroidEmbedding?: number[]
+  /** Phase 2：采样关联文件指纹集（文件共现 Jaccard 视图） */
+  fileFingerprints?: string[]
 }
 
 export interface OmniClusterGroup {
@@ -497,6 +501,12 @@ export interface OmniClusterGroup {
   path: string[]
   /** V3 §3.3：当簇无有效主题词回退到模态兜底目录时返回，由 Desktop 侧按当前 locale 动态本地化 */
   fallbackCategory?: OmniClusterModality
+  /** Phase 2：L1 命中的权威受控概念码 */
+  conceptCode?: string
+  /** Phase 2：命名命中层级 */
+  namingTier?: 'ontology' | 'sememe' | 'medoid' | 'consensus'
+  /** Phase 2：是否采用质心最近 Medoid 代表词兜底 */
+  isMedoidFallback?: boolean
 }
 
 export interface OmniClusterTreeResult {
