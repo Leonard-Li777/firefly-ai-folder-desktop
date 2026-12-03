@@ -512,6 +512,8 @@ export interface OmniClusterGroup {
   namingTier?: 'ontology' | 'sememe' | 'medoid' | 'consensus'
   /** Phase 2：是否采用质心最近 Medoid 代表词兜底 */
   isMedoidFallback?: boolean
+  /** Phase 3：簇的 L2 归一化质心向量（供写路径快照持久化与 O(K) 增量吸附使用） */
+  centroidEmbedding?: number[]
   /** V3 §5.3：簇内平均球面余弦内聚度 [0, 1] */
   cohesion?: number
   /** V3 §5.3：最多 3 个 c-TF-IDF 共同特征词 */

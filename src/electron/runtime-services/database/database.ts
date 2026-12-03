@@ -945,6 +945,34 @@ export const GENESIS_V1_SCHEMA = `
     updated_at                  INTEGER NOT NULL,
     PRIMARY KEY (tag_key, embedding_profile, embedding_dim)
   );
+
+  -- 28. 泛维度聚类快照本地持久化表 (Phase 3：工作区级质心与成员快照，供 <5ms SWR 读路径与 O(K) 增量吸附，严禁上传云端)
+  CREATE TABLE IF NOT EXISTS pan_cluster_snapshots (
+    workspace_id                TEXT NOT NULL,
+    root_group_code             TEXT NOT NULL,
+    media_domain                TEXT NOT NULL,
+    cluster_id                  TEXT NOT NULL,
+    concept_code                TEXT,
+    display_name                TEXT NOT NULL,
+    naming_tier                 TEXT NOT NULL,
+    centroid_blob               BLOB,
+    member_tag_keys_json        TEXT NOT NULL,
+    embedding_profile           TEXT NOT NULL,
+    updated_at                  INTEGER NOT NULL,
+    PRIMARY KEY (workspace_id, root_group_code, media_domain, cluster_id)
+  );
+
+  -- 29. 泛维度聚类用户显式覆盖表 (Phase 3：rename / pin / split / move_member，用户意图永不被自动聚类覆写)
+  CREATE TABLE IF NOT EXISTS user_cluster_overrides (
+    workspace_id                TEXT NOT NULL,
+    root_group_code             TEXT NOT NULL,
+    override_id                 TEXT NOT NULL,
+    override_type               TEXT NOT NULL CHECK (override_type IN ('rename', 'pin', 'split', 'move_member')),
+    target_cluster_id           TEXT NOT NULL,
+    payload_json                TEXT NOT NULL,
+    updated_at                  INTEGER NOT NULL,
+    PRIMARY KEY (workspace_id, root_group_code, override_id)
+  );
 `
 
 /**
@@ -960,6 +988,8 @@ export const migrations: IMigrationConfig[] = [
     up: GENESIS_V1_SCHEMA,
     // down 仅供开发期手动回滚参考；创世建库期（ADR-0038）直接删除数据库文件重建，不执行此脚本
     down: `
+      DROP TABLE IF EXISTS user_cluster_overrides;
+      DROP TABLE IF EXISTS pan_cluster_snapshots;
       DROP TABLE IF EXISTS tag_embeddings;
       DROP TABLE IF EXISTS module_runtime_snapshots;
       DROP TABLE IF EXISTS file_video_chunks;

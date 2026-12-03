@@ -265,6 +265,22 @@ export const organizeApi = {
         typeof options === 'string' ? { workspaceDirectoryPath: options, language } : options || {}
       return ipcRenderer.invoke('analyzed-directory/get-dimension-groups', opts)
     },
+    applyPanClusterOverride: (params: {
+      workspaceId: string | number
+      rootGroupCode: string
+      overrideType: 'rename' | 'pin' | 'split' | 'move_member'
+      targetClusterId: string
+      payload?: {
+        newName?: string
+        pinnedMemberKeys?: string[]
+        pinnedDisplayName?: string
+        pinnedMediaDomain?: string
+        memberKey?: string
+        destinationClusterId?: string
+        destinationDisplayName?: string
+      }
+    }): Promise<{ success: boolean; overrideId?: string }> =>
+      ipcRenderer.invoke('analyzed-directory/apply-pan-cluster-override', params),
     getFilteredFiles: (params: {
       selectedTags: any[]
       sortBy: string
