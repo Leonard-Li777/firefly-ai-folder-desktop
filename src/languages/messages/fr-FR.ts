@@ -11626,6 +11626,8 @@ export default {
   '33651':
     "Afficher la version du Firefly AI Folder, l'état du moteur, les remerciements open source et les informations de mise à jour",
   '33652': "Modifier la description de la stratégie d'organisation du répertoire virtuel actuel",
+  '33660':
+    'Le flux de travail actuel ne contient actuellement aucun fichier audio et vidéo, et les paramètres de dictée vocale suivants ne prendront pas effet.',
   '34076': "[Titre de l'ouvrage]_[Chapitre du volume]_[Points de l'intrigue]",
   '34590': '[Fournisseur ou projet]_[Type de document]_[Lot ou mois]',
   '34912': '[Nom du document]_[Propriétaire]_[Date ou numéro clé]',
