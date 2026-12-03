@@ -94,19 +94,25 @@ function getAuthoritativeMediaConceptCodes(): Record<MediaDomainKey, string[]> {
     code: new Set(MEDIA_ROOT_CONCEPT_CODES.code),
     archive: new Set(MEDIA_ROOT_CONCEPT_CODES.archive)
   }
-  const subdimToMedia: Record<string, MediaDomainKey> = {
-    [DIMENSION_CODES.IMAGE_SUBDIVISION]: 'image',
-    [DIMENSION_CODES.VIDEO_SEGMENTATION]: 'video',
-    [DIMENSION_CODES.AUDIO_SEGMENTATION]: 'audio',
-    [DIMENSION_CODES.DOCUMENT_SUBDIVISION]: 'document',
-    [DIMENSION_CODES.SOURCE_CODE_SEGMENTATION]: 'code',
-    [DIMENSION_CODES.COMPRESSED_PACKAGE_BREAKDOWN]: 'archive'
+  const subdimCodeToMedia: Array<[string, MediaDomainKey]> = [
+    [DIMENSION_CODES.IMAGE_SUBDIVISION, 'image'],
+    [DIMENSION_CODES.VIDEO_SEGMENTATION, 'video'],
+    [DIMENSION_CODES.AUDIO_SEGMENTATION, 'audio'],
+    [DIMENSION_CODES.DOCUMENT_SUBDIVISION, 'document'],
+    [DIMENSION_CODES.SOURCE_CODE_SEGMENTATION, 'code'],
+    [DIMENSION_CODES.COMPRESSED_PACKAGE_BREAKDOWN, 'archive']
+  ]
+  const subdimNameToMedia: Record<string, MediaDomainKey> = {}
+  for (const [dimCode, media] of subdimCodeToMedia) {
+    const dimName = getCanonicalConceptName(dimCode)
+    if (dimName) {
+      subdimNameToMedia[dimName] = media
+    }
   }
   for (const detail of Object.values(CONTROLLED_CONCEPT_DETAILS)) {
-    const parent = (detail as any)?.parentCode as string | undefined
-    const code = (detail as any)?.code as string | undefined
-    if (parent && code && subdimToMedia[parent]) {
-      result[subdimToMedia[parent]].add(code)
+    const parentName = detail.parentName
+    if (parentName && detail.code && subdimNameToMedia[parentName]) {
+      result[subdimNameToMedia[parentName]].add(detail.code)
     }
   }
   cachedMediaConceptCodes = {
@@ -122,7 +128,10 @@ function getAuthoritativeMediaConceptCodes(): Record<MediaDomainKey, string[]> {
 
 /** 规范化虚拟目录逻辑路径（仅用于相对路径匹配） */
 function normalizeDirPath(p: string): string {
-  return p.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '').trim()
+  return p
+    .replace(/\\/g, '/')
+    .replace(/^\/+|\/+$/g, '')
+    .trim()
 }
 
 /** 向量 L2 归一化；零向量返回 null */
@@ -178,10 +187,14 @@ export class OrganizeVectorMatchOrchestrator {
   }
 
   private getCosineService(): PathCosineService {
-    return this.deps.getCosineService ? this.deps.getCosineService() : PathCosineService.getInstance()
+    return this.deps.getCosineService
+      ? this.deps.getCosineService()
+      : PathCosineService.getInstance()
   }
 
-  private createSemanticService(db: Database.Database | null | undefined): FileSemanticRepresentationService {
+  private createSemanticService(
+    db: Database.Database | null | undefined
+  ): FileSemanticRepresentationService {
     if (db) {
       if (this.deps.createSemanticService) {
         return this.deps.createSemanticService(db)
@@ -210,7 +223,9 @@ export class OrganizeVectorMatchOrchestrator {
     const codesByMedia = getAuthoritativeMediaConceptCodes()
     const codeToMedia = new Map<string, MediaDomainKey>()
     const allCodes: string[] = []
-    for (const [media, codes] of Object.entries(codesByMedia) as Array<[MediaDomainKey, string[]]>) {
+    for (const [media, codes] of Object.entries(codesByMedia) as Array<
+      [MediaDomainKey, string[]]
+    >) {
       for (const code of codes) {
         codeToMedia.set(code, media)
         allCodes.push(code)
@@ -263,7 +278,9 @@ export class OrganizeVectorMatchOrchestrator {
     }
 
     // 2. 补充 AOT 规范展示名（兜底无 tag_aliases 表或轻量单测场景）
-    for (const [media, codes] of Object.entries(codesByMedia) as Array<[MediaDomainKey, string[]]>) {
+    for (const [media, codes] of Object.entries(codesByMedia) as Array<
+      [MediaDomainKey, string[]]
+    >) {
       for (const code of codes) {
         const canonical = getCanonicalConceptName(code)
         if (canonical) {
@@ -305,7 +322,9 @@ export class OrganizeVectorMatchOrchestrator {
     try {
       hasVdfTable = Boolean(
         db
-          .prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='virtual_directory_files'")
+          .prepare(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='virtual_directory_files'"
+          )
           .get()
       )
     } catch {
@@ -393,7 +412,10 @@ export class OrganizeVectorMatchOrchestrator {
               if (!encoderWhitelist.has(item.encoderId)) continue
               if (!item.vector || item.vector.length !== activeDim) continue
               fpToVector.set(item.fileFingerprint, item.vector)
-              this.fileVectorCache.set(`${item.fileFingerprint}:${activeProfile}:${activeDim}`, item.vector)
+              this.fileVectorCache.set(
+                `${item.fileFingerprint}:${activeProfile}:${activeDim}`,
+                item.vector
+              )
             }
           }
         } catch (err: any) {
@@ -607,14 +629,19 @@ export class OrganizeVectorMatchOrchestrator {
     const domainKeywordsByMedia =
       request.domainKeywordsByMedia ?? this.buildBilingualMediaDomainKeywords(db, currentLang)
 
+    const cosineProfileHint =
+      activeProfile === 'gemma_unified' ? `gemma_${activeDim}` : 'classic_light'
+
     const response = this.getCosineService().calculateFilePathsCosine({
       ...request,
-      aiProfile: activeProfile as any,
+      aiProfile: cosineProfileHint as any,
       injectedFileVectors,
       injectedPathVectors,
       injectedFileMeta,
       domainKeywordsByMedia
     })
+    response.activeProfile = activeProfile
+    response.activeDim = activeDim
 
     if (response.diagnostics) {
       response.diagnostics.centroidFusedPaths = centroidFusedPaths

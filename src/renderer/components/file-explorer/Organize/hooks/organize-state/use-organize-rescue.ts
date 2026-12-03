@@ -70,18 +70,23 @@ export function useOrganizeRescue({ currentVDir, incrementalVdId }: UseOrganizeR
   const failedRescueIdsRef = useRef<Set<string>>(new Set())
   const cooldownVersionKeyRef = useRef<string>('')
 
-  const syncTreeToDb = useCallback(async (vdirId: number, tree: any[], skipEmptyDirs: boolean) => {
-    if (!vdirId) return
-    const treeToSync = skipEmptyDirs ? filterEmptyDirectoryNodes(tree) : tree
-    try {
-      await window.electronAPI!.virtualDirectory.syncIncrementalDirectoryTree(vdirId, treeToSync)
-      window.dispatchEvent(new CustomEvent('vdir:updated', { detail: { vdirId } }))
-      window.dispatchEvent(new CustomEvent('vdir:incremental-updated', { detail: { vdirId } }))
-    } catch (e) {
-      logger.warn(LogCategory.FILE_ORGANIZATION, '同步增量找补数据库失败:', e)
-      toast.warning(t('目录已更新，但自动保存失败，请点击保存重试'))
-    }
-  }, [t])
+  const syncTreeToDb = useCallback(
+    async (vdirId: number, tree: any[], skipEmptyDirs: boolean) => {
+      if (!vdirId) return
+      // 找补落库前取消挂起的滑块防抖写盘，避免旧树在 300ms 后覆盖找补结果
+      useOrganizeStore.getState().cancelPendingReshapeSync()
+      const treeToSync = skipEmptyDirs ? filterEmptyDirectoryNodes(tree) : tree
+      try {
+        await window.electronAPI!.virtualDirectory.syncIncrementalDirectoryTree(vdirId, treeToSync)
+        window.dispatchEvent(new CustomEvent('vdir:updated', { detail: { vdirId } }))
+        window.dispatchEvent(new CustomEvent('vdir:incremental-updated', { detail: { vdirId } }))
+      } catch (e) {
+        logger.warn(LogCategory.FILE_ORGANIZATION, '同步增量找补数据库失败:', e)
+        toast.warning(t('目录已更新，但自动保存失败，请点击保存重试'))
+      }
+    },
+    [t]
+  )
 
   // ─── 单轮找补执行（全量状态由 getState() 实时读取，彻底杜绝闭包陈旧） ──────
   const handleRescue = useCallback(
@@ -212,11 +217,14 @@ export function useOrganizeRescue({ currentVDir, incrementalVdId }: UseOrganizeR
       const applyBatchDeltas = (deltas: RescueAssignmentDelta[]) => {
         if (!Array.isArray(deltas) || deltas.length === 0) return
         const currentStore = useOrganizeStore.getState()
-        const { tree: nextTree, appliedFileMap, createdDirPaths } = applyRescueDelta(
-          currentStore.finalTree,
-          deltas,
-          { maxDirs: RESCUE_MAX_BUSINESS_DIRS, maxDepth: RESCUE_MAX_DIR_DEPTH }
-        )
+        const {
+          tree: nextTree,
+          appliedFileMap,
+          createdDirPaths
+        } = applyRescueDelta(currentStore.finalTree, deltas, {
+          maxDirs: RESCUE_MAX_BUSINESS_DIRS,
+          maxDepth: RESCUE_MAX_DIR_DEPTH
+        })
         if (appliedFileMap.size > 0) {
           currentStore.setFinalTree(nextTree)
           currentStore.setUnmatchedCount(countUnclassified(nextTree))
@@ -321,9 +329,7 @@ export function useOrganizeRescue({ currentVDir, incrementalVdId }: UseOrganizeR
         } else if (Array.isArray(result?.tree) && result.tree.length > 0) {
           const currentStore = useOrganizeStore.getState()
           const beforeIds = new Set(
-            extractCleanUnclassifiedFiles(currentStore.finalTree).map(f =>
-              String(f.fileId ?? f.id)
-            )
+            extractCleanUnclassifiedFiles(currentStore.finalTree).map(f => String(f.fileId ?? f.id))
           )
           const merged = mergeRescueResult(currentStore.finalTree, sanitizeTree(result.tree))
           currentStore.setFinalTree(merged)
@@ -442,7 +448,14 @@ export function useOrganizeRescue({ currentVDir, incrementalVdId }: UseOrganizeR
         setIsRescuing(false)
       }
     },
-    [currentVDir?.id, incrementalVdId, currentWorkspaceDirectory?.path, queueBatchSize, syncTreeToDb, t]
+    [
+      currentVDir?.id,
+      incrementalVdId,
+      currentWorkspaceDirectory?.path,
+      queueBatchSize,
+      syncTreeToDb,
+      t
+    ]
   )
 
   // ─── 显式串行循环自动找补（替代 useEffect，彻底消除并发重入与陈旧闭包） ────
@@ -517,11 +530,14 @@ export function useOrganizeRescue({ currentVDir, incrementalVdId }: UseOrganizeR
         reason: suggestion.reason || t('按建议新目录归类')
       }))
 
-      const { tree: nextTree, appliedFileMap, createdDirPaths } = applyRescueDelta(
-        store.finalTree,
-        deltas,
-        { maxDirs: RESCUE_MAX_BUSINESS_DIRS, maxDepth: RESCUE_MAX_DIR_DEPTH }
-      )
+      const {
+        tree: nextTree,
+        appliedFileMap,
+        createdDirPaths
+      } = applyRescueDelta(store.finalTree, deltas, {
+        maxDirs: RESCUE_MAX_BUSINESS_DIRS,
+        maxDepth: RESCUE_MAX_DIR_DEPTH
+      })
 
       if (appliedFileMap.size === 0) {
         toast.info(t('目录数量已达上限或对应文件已归类'))

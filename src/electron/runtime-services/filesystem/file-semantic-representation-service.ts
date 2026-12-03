@@ -323,11 +323,11 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
       const locale = normalizeSupportedLocale(
         config.getValue<string>('DEFAULT_LANGUAGE') || 'zh-CN'
       )
+      const hasTagPathsTable = Boolean(
+        db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='tag_paths'").get()
+      )
       for (let i = 0; i < fps.length; i += dbChunkSize) {
         const chunk = fps.slice(i, i + dbChunkSize)
-        const hasTagPathsTable = Boolean(
-          db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='tag_paths'").get()
-        )
         try {
           const sql = hasTagPathsTable
             ? hasTagsPrivate
@@ -754,7 +754,7 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
             options.onProgress(
               processedFiles,
               totalFiles,
-              `正在提取文件特征向量 (${processedFiles}/${totalFiles})...`
+              `正在分析文件内容 (${processedFiles}/${totalFiles})...`
             )
           } catch {
             // 安全忽略进度回调异常

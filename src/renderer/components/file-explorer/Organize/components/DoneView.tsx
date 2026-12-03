@@ -21,7 +21,7 @@ import {
 } from '../utils/helpers'
 import { useSettingsStore } from '../../../../stores/settings-store'
 import { useOrganizeStore } from '../../../../stores/organize-store'
-import { reshapeDirectoryTree } from '../utils/reshape-directory-tree'
+import { normalizePathKey, reshapeDirectoryTree } from '../utils/reshape-directory-tree'
 import { extractCleanUnclassifiedFiles } from '../utils/rescue-helpers'
 import { SENTINEL_NAMES, logger, LogCategory } from '@firefly/shared'
 
@@ -241,6 +241,7 @@ export function DoneView({
   const rawMatches = useOrganizeStore(s => s.rawMatches)
   const filesMap = useOrganizeStore(s => s.filesMap)
   const preservedExistingFilesByPath = useOrganizeStore(s => s.preservedExistingFilesByPath)
+  const setPreservedExistingFilesByPath = useOrganizeStore(s => s.setPreservedExistingFilesByPath)
   const draftTree = useOrganizeStore(s => s.draftTree)
   const userPinnedFileMap = useOrganizeStore(s => s.userPinnedFileMap)
   const setFinalTree = useOrganizeStore(s => s.setFinalTree)
@@ -325,12 +326,47 @@ export function DoneView({
           next.delete(fileKey)
           return next
         })
+        // 若被拖拽的文件位于增量整理历史快照中，同步迁移至目标路径防止下次滑块重塑在原目录复活
+        const currentPreserved = useOrganizeStore.getState().preservedExistingFilesByPath
+        if (currentPreserved && Object.keys(currentPreserved).length > 0) {
+          const targetNorm = normalizePathKey(targetNodeKey)
+          let movedFile: any = null
+          let changed = false
+          const nextPreserved: Record<string, any[]> = {}
+          for (const [dirPath, files] of Object.entries(currentPreserved)) {
+            if (!Array.isArray(files)) continue
+            const kept: any[] = []
+            for (const f of files) {
+              const fid = f?.fileId ?? f?.id
+              if (fid != null && String(fid) === fileKey) {
+                movedFile = f
+                changed = true
+              } else {
+                kept.push(f)
+              }
+            }
+            if (kept.length > 0) {
+              nextPreserved[dirPath] = kept
+            }
+          }
+          if (changed && movedFile && targetNorm) {
+            const destList = nextPreserved[targetNorm] ? [...nextPreserved[targetNorm]] : []
+            destList.push(movedFile)
+            nextPreserved[targetNorm] = destList
+            setPreservedExistingFilesByPath(nextPreserved)
+          }
+        }
       }
       if (onMoveNodeOrFile) {
         onMoveNodeOrFile(draggedData, targetNodeKey)
       }
     },
-    [onMoveNodeOrFile, setUserPinnedFileMap, setRescuePinnedFileMap]
+    [
+      onMoveNodeOrFile,
+      setUserPinnedFileMap,
+      setRescuePinnedFileMap,
+      setPreservedExistingFilesByPath
+    ]
   )
 
   const renderRules = () => {
@@ -689,7 +725,10 @@ export function DoneView({
                     {/* 特征缺失体检温和提示 */}
                     {rescueMissingFeatureCount > 0 && (
                       <div className="mb-2.5 px-2.5 py-1.5 rounded-md bg-muted/50 border border-border/60 text-xs text-muted-foreground flex items-center gap-1.5">
-                        <MaterialIcon icon="tips_and_updates" className="text-sm text-amber-500 shrink-0" />
+                        <MaterialIcon
+                          icon="tips_and_updates"
+                          className="text-sm text-amber-500 shrink-0"
+                        />
                         <span>
                           {t('其中 {count} 个文件缺少内容摘要，补充深度分析后归类更准', {
                             count: rescueMissingFeatureCount
