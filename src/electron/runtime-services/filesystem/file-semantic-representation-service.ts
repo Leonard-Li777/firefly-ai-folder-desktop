@@ -41,6 +41,8 @@ export interface SemanticEvidence {
   keywords: string[]
   /** V3 §3.2：从主题词池分离出的视觉/物理属性标签（主色调、画幅、画质、水印、景别等） */
   attributeKeywords?: string[]
+  /** V3 §4.1：受控本体上位词链（近→远顺序，已按 DIMENSION_CODES 剔除根维度段） */
+  hypernymPaths?: string[][]
   fileCategory?: string
   vector?: number[]
 }
@@ -116,6 +118,9 @@ function isAttributeDimensionPath(codeSegs: string[], tagCode: string): boolean 
   }
   return ATTRIBUTE_DIMENSION_ROOT_CODES.has(tagCode)
 }
+
+/** V3 §4.1：全量受控维度根码集合，用于零中文比对剔除 code_path 根维度段 */
+const ALL_DIMENSION_ROOT_CODES: ReadonlySet<string> = new Set(Object.values(DIMENSION_CODES))
 
 function extractContentText(blobOrText: unknown): string {
   if (!blobOrText) return ''
@@ -219,23 +224,29 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
       db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='file_contents'").get()
     )
     const hasTagsPrivate = Boolean(
-      db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='file_tags_private'").get()
+      db
+        .prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='file_tags_private'")
+        .get()
     )
     const hasTagRelations = Boolean(
-      db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='file_tag_relations'").get()
+      db
+        .prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='file_tag_relations'")
+        .get()
     )
     const hasTagAliases = Boolean(
       db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='tag_aliases'").get()
     )
     const filesCols = new Set(
-      (db.prepare("PRAGMA table_info(files)").all() as Array<{ name: string }>).map(c => c.name)
+      (db.prepare('PRAGMA table_info(files)').all() as Array<{ name: string }>).map(c => c.name)
     )
     const wfCols = new Set(
-      (db.prepare("PRAGMA table_info(workspace_files)").all() as Array<{ name: string }>).map(c => c.name)
+      (db.prepare('PRAGMA table_info(workspace_files)').all() as Array<{ name: string }>).map(
+        c => c.name
+      )
     )
     const contentsCols = hasContentsTable
       ? new Set(
-          (db.prepare("PRAGMA table_info(file_contents)").all() as Array<{ name: string }>).map(
+          (db.prepare('PRAGMA table_info(file_contents)').all() as Array<{ name: string }>).map(
             c => c.name
           )
         )
@@ -305,6 +316,7 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
     )
     const fpToKeywords = new Map<string, string[]>()
     const fpToAttributeKeywords = new Map<string, string[]>()
+    const fpToHypernymPaths = new Map<string, string[][]>()
     const fpToStructuredTags = new Map<string, SemanticTagInput[]>()
 
     if (hasTagRelations) {
@@ -384,9 +396,38 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
             }
           }
 
-          // 移除已被 file_tags_private 覆盖的 code 后再查 tag_aliases（避免无效查询）
+          // 移除已被 file_tags_private 覆盖的 code 后，先批量回查 file_tags_private 解析祖先路径段名称
           for (const code of codeToName.keys()) {
             unresolvedCodes.delete(code)
+          }
+
+          if (hasTagsPrivate && unresolvedCodes.size > 0) {
+            const codeArr = Array.from(unresolvedCodes)
+            for (let j = 0; j < codeArr.length; j += dbChunkSize) {
+              const codeChunk = codeArr.slice(j, j + dbChunkSize)
+              try {
+                const privateRows = db
+                  .prepare(
+                    `SELECT code, name FROM file_tags_private
+                     WHERE code IN (SELECT value FROM json_each(?))`
+                  )
+                  .all(JSON.stringify(codeChunk)) as Array<{
+                  code: string
+                  name: string | null
+                }>
+                for (const p of privateRows) {
+                  if (p.name && !isRawTagCode(p.name) && !isHashLikeCodeSegment(p.name)) {
+                    codeToName.set(p.code, p.name.trim())
+                    unresolvedCodes.delete(p.code)
+                  }
+                }
+              } catch (privateErr: any) {
+                logger.warn(
+                  LogCategory.FILE_ORGANIZATION,
+                  `[FileSemanticRepresentationService] 读取 file_tags_private 祖先标签名失败: ${privateErr?.message ?? privateErr}`
+                )
+              }
+            }
           }
 
           if (hasTagAliases && unresolvedCodes.size > 0) {
@@ -490,6 +531,37 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
               ) {
                 targetKwList.push(leafSeg)
               }
+
+              // V3 §4.1：提取非属性标签的受控本体上位词链（按 DIMENSION_CODES 剔除根维度段，不含叶自身，近→远顺序）
+              if (!isAttributeTag && codeSegs.length >= 2) {
+                const ancestorCodes = codeSegs
+                  .slice(0, -1)
+                  .filter(seg => !ALL_DIMENSION_ROOT_CODES.has(seg))
+                const hypernymChain: string[] = []
+                for (let idx = ancestorCodes.length - 1; idx >= 0; idx--) {
+                  const hName = resolveSegmentName(ancestorCodes[idx])
+                  if (
+                    hName &&
+                    hName !== leafSeg &&
+                    !isHashLikeCodeSegment(hName) &&
+                    isCandidateWordAdmissible(hName).admissible &&
+                    !hypernymChain.includes(hName)
+                  ) {
+                    hypernymChain.push(hName)
+                  }
+                }
+                if (hypernymChain.length > 0) {
+                  let chains = fpToHypernymPaths.get(rel.file_fingerprint)
+                  if (!chains) {
+                    chains = []
+                    fpToHypernymPaths.set(rel.file_fingerprint, chains)
+                  }
+                  const chainKey = hypernymChain.join('>')
+                  if (!chains.some(c => c.join('>') === chainKey)) {
+                    chains.push(hypernymChain)
+                  }
+                }
+              }
             }
           }
         } catch (err: any) {
@@ -567,6 +639,7 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
       }
 
       const attributeKeywords = fp ? fpToAttributeKeywords.get(fp) || [] : []
+      const hypernymPaths = fp ? fpToHypernymPaths.get(fp) || [] : []
 
       evidenceMap.set(row.file_id, {
         fileId: row.file_id,
@@ -576,6 +649,7 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
         rawCanonicalText,
         keywords,
         attributeKeywords,
+        hypernymPaths: hypernymPaths.length > 0 ? hypernymPaths : undefined,
         fileCategory: fileCategory || undefined
       })
     }
@@ -752,7 +826,9 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
       (db.prepare('PRAGMA table_info(files)').all() as Array<{ name: string }>).map(c => c.name)
     )
     const hasTagRelations = Boolean(
-      db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='file_tag_relations'").get()
+      db
+        .prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='file_tag_relations'")
+        .get()
     )
     const hasTagPaths = Boolean(
       db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='tag_paths'").get()
@@ -990,9 +1066,7 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
     // 严禁查询包含冒号的切片指纹
     const cleanFps = Array.from(
       new Set(
-        fingerprints
-          .map(fp => (fp || '').trim())
-          .filter(fp => fp.length > 0 && !fp.includes(':'))
+        fingerprints.map(fp => (fp || '').trim()).filter(fp => fp.length > 0 && !fp.includes(':'))
       )
     )
 

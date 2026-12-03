@@ -139,6 +139,9 @@ export const Organize: React.FC = () => {
     isAutoRescuing,
     isRescuing,
     handleAutoRescue,
+    handleStopRescue,
+    handleUndoLastRescue,
+    handleApplySuggestedDir,
     initialVDirInfo,
     fetchProfile,
     computed_limits,
@@ -1149,6 +1152,9 @@ export const Organize: React.FC = () => {
                               isRescuing={isRescuing}
                               isAutoRescuing={isAutoRescuing}
                               onAutoRescue={handleAutoRescue}
+                              onStopRescue={handleStopRescue}
+                              onUndoLastRescue={handleUndoLastRescue}
+                              onApplySuggestedDir={handleApplySuggestedDir}
                               hasRescueFailed={hasRescueFailed}
                               progressInfo={progressInfo}
                               draft={draft}

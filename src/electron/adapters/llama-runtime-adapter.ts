@@ -172,7 +172,8 @@ export class LlamaRuntimeAdapter implements ILlamaRuntimeAdapter {
         stream: false,
         json_schema: request.json_schema,
         response_format: request.response_format,
-        disableThinking: request.disableThinking
+        disableThinking: request.disableThinking,
+        signal: request.signal
       })
 
       // 提取内容
