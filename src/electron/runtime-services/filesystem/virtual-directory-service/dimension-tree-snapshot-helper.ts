@@ -32,6 +32,7 @@ import {
   applyUserClusterOverrides,
   loadUserClusterOverrides,
   shouldTriggerFullRecluster,
+  resolvePanClusterSnapshotProfileKey,
   type PanClusterSnapshotRecord,
   type PersistentClusterPlanItem
 } from './pan-cluster-persistence'
@@ -39,8 +40,8 @@ import {
 const deflateAsync = promisify(zlib.deflate)
 const inflateAsync = promisify(zlib.inflate)
 
-/** 持久化快照契约版本：结构升级时递增即可自动淘汰旧快照（v2 纳入多级聚类 path 与 clusterRole） */
-export const DIMENSION_TREE_SNAPSHOT_SCHEMA_SIG = 'dim_tree_snap_v2'
+/** 持久化快照契约版本：结构升级时递增即可自动淘汰旧快照（v3 纳入原始空间质心与本体原型归并） */
+export const DIMENSION_TREE_SNAPSHOT_SCHEMA_SIG = 'dim_tree_snap_v3'
 /** 单条持久化快照压缩后体积上限（4MB，超限跳过落盘并记 warn） */
 export const DIMENSION_TREE_SNAPSHOT_MAX_BYTES = 4 * 1024 * 1024
 
@@ -240,11 +241,13 @@ export function applyPersistedPanSnapshotsReadOnly(
        WHERE workspace_id = ? AND root_group_code = ? AND embedding_profile = ?`
     )
 
+    const snapshotProfileKey = resolvePanClusterSnapshotProfileKey(embeddingProfile)
+
     for (const g of panDimGroups) {
       const rootCode = getGroupRootCodeFn(g)
       if (!rootCode || !Array.isArray(g.tags) || g.tags.length === 0) continue
 
-      const rows = loadAllDomainsStmt.all(wsKey, rootCode, embeddingProfile) as Array<
+      const rows = loadAllDomainsStmt.all(wsKey, rootCode, snapshotProfileKey) as Array<
         Record<string, any>
       >
       if (rows.length === 0) {

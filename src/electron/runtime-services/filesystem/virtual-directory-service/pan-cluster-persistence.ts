@@ -63,7 +63,54 @@ export interface PersistentClusterPlanItem {
 /** 增量触发全量重聚阈值（Spec §2.4：新增孤立标签 >= 10 或占比 >= 20%） */
 export const RECLUSTER_MIN_UNMATCHED_COUNT = 10
 export const RECLUSTER_MAX_UNMATCHED_RATIO = 0.2
-export const DEFAULT_CENTROID_ABSORB_THRESHOLD = 0.72
+/** 原始未中心化向量空间同构质心增量吸附阈值（已校准为 0.64，修复中心化空间错位） */
+export const DEFAULT_CENTROID_ABSORB_THRESHOLD = 0.64
+/** 泛维度聚类快照算法版本盐（零 Schema 变更，自动淘汰历史中心化空间脏快照） */
+export const PAN_CLUSTER_SNAPSHOT_PROFILE_SUFFIX = '::raw_v2'
+
+/**
+ * 统一拼装泛维度聚类快照的 `embedding_profile` 存储/查询键（防重复追加后缀）
+ */
+export function resolvePanClusterSnapshotProfileKey(embeddingProfile: string): string {
+  const base = String(embeddingProfile || '').trim()
+  if (!base) return PAN_CLUSTER_SNAPSHOT_PROFILE_SUFFIX
+  return base.endsWith(PAN_CLUSTER_SNAPSHOT_PROFILE_SUFFIX)
+    ? base
+    : `${base}${PAN_CLUSTER_SNAPSHOT_PROFILE_SUFFIX}`
+}
+
+/**
+ * 计算受控本体父节点的原始空间 L2 归一化向量原型：
+ * `L2Norm(0.5 * parentVec + 0.5 * mean(childVecs))`；
+ * 父向量缺失时退化为子成员均值；子成员均缺失时退化为归一化父向量；全空返回 undefined。
+ */
+export function computeOntologyPrototypeEmbedding(
+  parentVec: number[] | undefined,
+  childVecs: number[][]
+): number[] | undefined {
+  const validParent = Array.isArray(parentVec) && parentVec.length > 0 ? parentVec : undefined
+  const childMean = computeNormalizedCentroid(childVecs)
+  if (!validParent && !childMean) return undefined
+  if (!validParent) return childMean
+  const normParent = computeNormalizedCentroid([validParent])
+  if (!normParent) return childMean
+  if (!childMean || childMean.length !== normParent.length) return normParent
+
+  const dim = normParent.length
+  const blended = new Array<number>(dim)
+  let normSq = 0
+  for (let i = 0; i < dim; i++) {
+    const v = 0.5 * normParent[i] + 0.5 * childMean[i]
+    blended[i] = v
+    normSq += v * v
+  }
+  if (normSq <= 1e-12) return normParent
+  const inv = 1 / Math.sqrt(normSq)
+  for (let i = 0; i < dim; i++) {
+    blended[i] *= inv
+  }
+  return blended
+}
 
 export function encodeFloat32Blob(vec?: number[]): Buffer | null {
   if (!Array.isArray(vec) || vec.length === 0) return null
@@ -264,9 +311,10 @@ export function loadPanClusterSnapshots(
          FROM pan_cluster_snapshots
          WHERE workspace_id = ? AND root_group_code = ? AND media_domain = ? AND embedding_profile = ?`
 
+    const profileKey = resolvePanClusterSnapshotProfileKey(embeddingProfile)
     const rows = db
       .prepare(sql)
-      .all(workspaceId, rootGroupCode, mediaDomain, embeddingProfile) as Array<Record<string, any>>
+      .all(workspaceId, rootGroupCode, mediaDomain, profileKey) as Array<Record<string, any>>
 
     if (!Array.isArray(rows) || rows.length === 0) return []
     const result: PanClusterSnapshotRecord[] = []
@@ -370,6 +418,7 @@ export function savePanClusterSnapshots(
              embedding_profile, updated_at
            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
         )
+    const profileKey = resolvePanClusterSnapshotProfileKey(embeddingProfile)
     const runBatch = () => {
       delStmt.run(workspaceId, rootGroupCode, mediaDomain)
       for (const c of clusters) {
@@ -390,7 +439,7 @@ export function savePanClusterSnapshots(
             c.namingTier ?? 'consensus',
             encodeFloat32Blob(c.centroidEmbedding),
             JSON.stringify(c.fingerprints),
-            embeddingProfile,
+            profileKey,
             now
           )
         } else {
@@ -404,7 +453,7 @@ export function savePanClusterSnapshots(
             c.namingTier ?? 'consensus',
             encodeFloat32Blob(c.centroidEmbedding),
             JSON.stringify(c.fingerprints),
-            embeddingProfile,
+            profileKey,
             now
           )
         }
