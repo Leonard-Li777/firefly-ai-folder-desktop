@@ -76,12 +76,11 @@ export async function resolveWorkspaceEffectiveConfig(
   }
 
   const baseRuntime: WorkspaceRuntimeContext = workspaceRuntimeContextService.getRuntimeContext()
+  // 仅当调用方显式确认未安装引擎（false）时向下收敛为禁用；
+  // 已安装（true）绝不能反手把用户/网关关闭的 isGenerativeAiEnabled=false 强行覆写为 true，
+  // 否则禁用态下仍下发 skip_5w_synthesis=true 并在 Stage 3 触发 host_start_failed 夹心真空。
   const runtimeContext: WorkspaceRuntimeContext =
-    hasInstalledAiEngine === false
-      ? { ...baseRuntime, isGenerativeAiEnabled: false }
-      : hasInstalledAiEngine === true
-        ? { ...baseRuntime, isGenerativeAiEnabled: true }
-        : baseRuntime
+    hasInstalledAiEngine === false ? { ...baseRuntime, isGenerativeAiEnabled: false } : baseRuntime
 
   const resolved = resolveEffectiveAIConfig(
     readyConfig ?? buildUnboundFallbackInput(),
@@ -124,12 +123,11 @@ export async function lockWorkspaceAnalysisContext(
   }
 
   const baseRuntime: WorkspaceRuntimeContext = workspaceRuntimeContextService.getRuntimeContext()
+  // 仅当调用方显式确认未安装引擎（false）时向下收敛为禁用；
+  // 已安装（true）绝不能反手把用户/网关关闭的 isGenerativeAiEnabled=false 强行覆写为 true，
+  // 否则禁用态下仍下发 skip_5w_synthesis=true 并在 Stage 3 触发 host_start_failed 夹心真空。
   const runtimeContext: WorkspaceRuntimeContext =
-    hasInstalledAiEngine === false
-      ? { ...baseRuntime, isGenerativeAiEnabled: false }
-      : hasInstalledAiEngine === true
-        ? { ...baseRuntime, isGenerativeAiEnabled: true }
-        : baseRuntime
+    hasInstalledAiEngine === false ? { ...baseRuntime, isGenerativeAiEnabled: false } : baseRuntime
 
   const resolved = resolveEffectiveAIConfig(
     readyConfig ?? buildUnboundFallbackInput(),

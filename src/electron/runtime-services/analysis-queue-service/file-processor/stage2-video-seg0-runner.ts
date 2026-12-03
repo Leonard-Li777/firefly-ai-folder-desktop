@@ -8,6 +8,8 @@ import {
   buildVideoSegmentWindows
 } from '@firefly/shared'
 import { isAiStageEnabled } from '../../../config/analysis-mode'
+import { ConfigOrchestrator } from '../../../config/config-orchestrator'
+import { engineBridgeService } from '../../engine-bridge'
 import { databaseService } from '../../database/database-service'
 import { moduleHibernationCoordinator } from '../../hibernation/module-hibernation-coordinator'
 import { modularResourceService } from '../../system/modular-resource-service'
@@ -34,6 +36,37 @@ export type Stage2VideoPerceiveOutcome =
       readonly seg0ChunksReplaced: boolean
       readonly canSkipContentExtraction: boolean
     }
+
+export interface Skip5wSynthesisInput {
+  analysisMode?: string | null
+  aiServiceMode?: string | null
+  hasInstalledEngines?: boolean | null
+  isCrashHealExhausted?: boolean
+}
+
+/**
+ * 判定 Stage 2 调用 Omni `/api/perceive` 时是否允许跳过 CPU 合成（`skip_5w_synthesis`）。
+ *
+ * 只有同时满足以下条件才返回 `true`：
+ * 1. 当前分析模式启用了 Stage 3 生成式 AI（`quick_name` / `full`）；
+ * 2. 生成式 AI 服务模式未被禁用（非 `disabled` / `none`）；
+ * 3. 若为本地外置引擎模式（`local`），引擎已安装且未进入崩溃自愈耗尽离线态。
+ */
+export function shouldSkip5wSynthesis(input: Skip5wSynthesisInput): boolean {
+  if (!isAiStageEnabled(input.analysisMode as any)) {
+    return false
+  }
+  const svcMode = (input.aiServiceMode ?? 'local').trim().toLowerCase()
+  if (svcMode === 'disabled' || svcMode === 'none' || svcMode === 'off') {
+    return false
+  }
+  if (svcMode === 'local') {
+    if (input.hasInstalledEngines === false || input.isCrashHealExhausted) {
+      return false
+    }
+  }
+  return true
+}
 
 export async function runStage2VideoAndPerceive(params: {
   stage1: Stage1Artifact
@@ -297,8 +330,15 @@ export async function runStage2VideoAndPerceive(params: {
         enableTextAnalysis: true,
         generateThumbnail: !existingThumbCheck.exists,
         fileFingerprint,
-        // [V11-01] 必须传 effective 模式的 isAiStageEnabled，simple 下为 false 保留 CPU 5W 机械名
-        skip5wSynthesis: isAiStageEnabled(effectiveParams.analysisMode),
+        // [V11-01 + ADR-0081] 仅当分析模式启用 AI 阶段且当前生成式 AI 运行态可用时才跳过 CPU 合成；
+        // 若高级 AI 引擎已禁用、未安装或崩溃自愈耗尽，必须保留 skip5wSynthesis = false，
+        // 避免 Stage 2 跳过合成 + Stage 3 降级 tier1_fallback 导致智能名与描述双空。
+        skip5wSynthesis: shouldSkip5wSynthesis({
+          analysisMode: effectiveParams.analysisMode,
+          aiServiceMode: ConfigOrchestrator.getInstance().getValue<string>('AI_SERVICE_MODE'),
+          hasInstalledEngines: engineBridgeService?.hasInstalledEngines,
+          isCrashHealExhausted: Boolean(engineBridgeService?.isCrashHealExhaustedAndOffline?.())
+        }),
         skipContentExtraction: canSkipContentExtraction ? true : undefined,
         preExtractedContent:
           canSkipContentExtraction && !isImage && !isAudioOrVideo
