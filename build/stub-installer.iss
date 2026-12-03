@@ -43,7 +43,7 @@
 #define MANIFEST_BASENAME "latest.ini"
 
 [Setup]
-AppId={{eb9b7d8c-2f8a-4d9f-9c8b-3e5f1a2b3c4d}}
+AppId={{eb9b7d8c-2f8a-4d9f-9c8b-3e5f1a2b3c4d}
 AppName={#SHORTCUT_NAME}
 AppVersion={#AppVersion}
 AppPublisher={#AppPublisher}
@@ -154,7 +154,7 @@ begin
       '是否立即打开浏览器直接下载完整安装包？',
       'Would you like to open your browser to download the full installer directly?'
     );
-  if MsgBox(PromptText, mbCriticalError, MB_YESNO) = IDYES then
+  if SuppressibleMsgBox(PromptText, mbCriticalError, MB_YESNO, IDNO) = IDYES then
     ShellExec('open', ActualDownloadUrl, '', '', SW_SHOWNORMAL, ewNoWait, ErrCode);
 end;
 
@@ -308,13 +308,21 @@ begin
     end;
 
     TargetDir := ExpandConstant('{app}');
-    ForceDirectories(TargetDir);
+    if not ForceDirectories(TargetDir) then
+      Log('创建目标安装目录失败: ' + TargetDir);
 
     // ⭐ 核心死锁破除：必须在调起母包 Exec 之前写入环境标记与哨兵文件！
+    // 跨区域覆装（CN -> Global）时必须清除旧 .region_cn 哨兵，避免 installer.nsh 误判为国内版。
     EnvFile := TargetDir + '\app_env.json';
-    SaveStringToFile(EnvFile, '{"region": "' + LowerCase('{#APP_REGION}') + '"}', False);
+    if not SaveStringToFile(EnvFile, '{"region": "' + LowerCase('{#APP_REGION}') + '"}', False) then
+      Log('写入 app_env.json 失败: ' + EnvFile);
     if IsCN() then
-      SaveStringToFile(TargetDir + '\.region_cn', '1', False);
+    begin
+      if not SaveStringToFile(TargetDir + '\.region_cn', '1', False) then
+        Log('写入 .region_cn 失败: ' + TargetDir + '\.region_cn');
+    end
+    else
+      DeleteFile(TargetDir + '\.region_cn');
 
     // 4. 调用母包静默执行 (/S /D= 必须位于最后且无引号)，同时保持进度条流动与清晰提示
     WizardForm.ProgressGauge.Style := npbstMarquee;
@@ -326,13 +334,14 @@ begin
     begin
       Log('安装程序执行失败 | ResultCode: ' + IntToStr(ResultCode));
       DeleteFile(DownloadedFile);
-      MsgBox(
+      SuppressibleMsgBox(
         MsgText(
           '安装未能顺利完成（错误码: ' + IntToStr(ResultCode) + '）。请关闭旧版本或安全软件拦截后重试，或换一个磁盘目录安装。',
           'Installation did not complete (error code: ' + IntToStr(ResultCode) + '). Please close any running version or check disk space and try again.'
         ),
         mbError,
-        MB_OK
+        MB_OK,
+        IDOK
       );
       Abort();
     end;
