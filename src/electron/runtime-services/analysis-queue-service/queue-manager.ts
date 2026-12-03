@@ -69,8 +69,17 @@ export function pickNextPending(items: AnalysisQueueItem[]): AnalysisQueueItem |
  */
 export class QueueManager {
   private queue: AnalysisQueueItem[] = []
+  /** O(1) 按队列项 ID 索引，与 this.queue 严格同步，消除高频查找/状态更新线性扫描 */
+  private itemById = new Map<number, AnalysisQueueItem>()
   private isInitialized = false
   private ignoreRules: IIgnoreRule[] = []
+
+  private rebuildItemIndex(): void {
+    this.itemById.clear()
+    for (const item of this.queue) {
+      this.itemById.set(item.id, item)
+    }
+  }
 
   // 回调函数
   private onUpdate?: (hint?: QueueUpdateHint) => void
@@ -219,6 +228,7 @@ export class QueueManager {
       }
 
       // 重置所有 analyzing 状态的项目为 pending
+      this.rebuildItemIndex()
       this.resetAnalyzingToPending()
 
       this.isInitialized = true
@@ -226,6 +236,7 @@ export class QueueManager {
     } catch (e) {
       logger.error(LogCategory.ANALYSIS_QUEUE, '[分析队列] 从数据库加载失败:', e)
       this.queue = []
+      this.itemById.clear()
       this.isInitialized = true
       this.emitUpdate()
     }
@@ -617,6 +628,7 @@ export class QueueManager {
 
         item.id = Number(dbId)
         this.queue.push(item)
+        this.itemById.set(item.id, item)
         addedCount++
       }
     })
@@ -713,6 +725,7 @@ export class QueueManager {
 
     // 先清空内存队列，确保 UI 立即更新
     this.queue = this.queue.filter(i => i.status === 'completed')
+    this.rebuildItemIndex()
     this.emitUpdate()
 
     // 清理数据库，不阻塞 UI
@@ -846,6 +859,9 @@ export class QueueManager {
     }
 
     if (idsToRemove.length > 0) {
+      for (const removedId of idsToRemove) {
+        this.itemById.delete(removedId)
+      }
       logger.debug(
         LogCategory.ANALYSIS_QUEUE,
         `[分析队列] 根据准入策略取消了 ${idsToRemove.length} 个不匹配的待分析任务 (工作区 ID: ${workspaceId})`
@@ -875,6 +891,7 @@ export class QueueManager {
 
     // 清空内存队列，确保 UI 立即更新
     this.queue = []
+    this.itemById.clear()
     this.emitUpdate()
 
     // 清理数据库，不阻塞 UI
@@ -894,7 +911,15 @@ export class QueueManager {
   }
 
   hasItem(id: number): boolean {
-    return this.queue.some(i => i.id === id)
+    return this.itemById.has(id)
+  }
+
+  getItemById(id: number): AnalysisQueueItem | undefined {
+    return this.itemById.get(id)
+  }
+
+  getItemStatus(id: number): AnalysisQueueItem['status'] | undefined {
+    return this.itemById.get(id)?.status
   }
 
   deleteItem(id: number): void {
@@ -905,6 +930,7 @@ export class QueueManager {
       this.dbTransaction(() => {
         databaseService.deleteAnalysis(id)
         this.queue.splice(itemIndex, 1)
+        this.itemById.delete(id)
       })
     } catch (e) {
       logger.error(LogCategory.ANALYSIS_QUEUE, '[分析队列] 删除失败:', e)
@@ -927,6 +953,7 @@ export class QueueManager {
         for (const id of ids) databaseService.deleteAnalysis(id)
       })
       this.queue = this.queue.filter(item => !ids.includes(item.id))
+      for (const id of ids) this.itemById.delete(id)
     } catch (e) {
       logger.error(LogCategory.ANALYSIS_QUEUE, `[分析队列] 按路径删除失败 (${filePath}):`, e)
     }
@@ -948,6 +975,7 @@ export class QueueManager {
         for (const id of ids) databaseService.deleteAnalysis(id)
       })
       this.queue = this.queue.filter(item => !ids.includes(item.id))
+      for (const id of ids) this.itemById.delete(id)
     } catch (e) {
       logger.error(LogCategory.ANALYSIS_QUEUE, '[分析队列] 按目录删除失败:', e)
     }
@@ -1046,6 +1074,7 @@ export class QueueManager {
           })
         }
       }
+      this.rebuildItemIndex()
     } catch (e) {
       logger.warn(LogCategory.MAIN, '[QueueManager] 从数据库同步队列项目失败:', e)
     }
