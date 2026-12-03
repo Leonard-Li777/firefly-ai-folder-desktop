@@ -2,7 +2,14 @@ import React, { useState, useMemo } from 'react'
 import { OrganizeMode } from '../types'
 import { MaterialIcon, cn } from '../../../../lib/utils'
 import { t } from '@app/languages'
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '../../../ui/dialog'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle
+} from '../../../ui/dialog'
 import { getPerspectiveIcon, parseStrategyToTree } from '../utils/helpers'
 import { Button } from '../../../ui/button'
 import { toast } from '../../../common/Toast'
@@ -35,10 +42,7 @@ function ReadonlyDirectoryTree({
           >
             <MaterialIcon
               icon={depth === 0 ? 'folder' : 'folder_open'}
-              className={cn(
-                'text-sm shrink-0',
-                depth === 0 ? 'text-primary' : 'text-primary/70'
-              )}
+              className={cn('text-sm shrink-0', depth === 0 ? 'text-primary' : 'text-primary/70')}
             />
             <span className="font-medium text-foreground truncate">{node.name}</span>
           </div>
@@ -238,7 +242,12 @@ export function CandidatesView({
           <div className="mb-4 p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-xs flex items-center justify-between shrink-0 animate-fade-in">
             <div className="flex items-center gap-2">
               <MaterialIcon icon="hourglass_top" className="text-sm animate-spin-slow shrink-0" />
-              <span>{t('深度语义规划耗时较长（已耗时 {seconds} 秒），若本地模型响应缓慢，可切换为外部 AI 规划', { seconds: loadingSeconds })}</span>
+              <span>
+                {t(
+                  '深度语义规划耗时较长（已耗时 {seconds} 秒），若本地模型响应缓慢，可切换为外部 AI 规划',
+                  { seconds: loadingSeconds }
+                )}
+              </span>
             </div>
             {onSwitchToExternalAi && (
               <button
@@ -366,9 +375,9 @@ export function CandidatesView({
                       <DialogTitle className="text-xl font-bold tracking-tight">
                         {selectedDetail.name}
                       </DialogTitle>
-                      <span className="text-xs font-semibold text-primary uppercase tracking-widest mt-0.5 inline-block">
+                      <DialogDescription className="text-xs font-semibold text-primary uppercase tracking-widest mt-0.5 inline-block">
                         {selectedDetail.perspective}
-                      </span>
+                      </DialogDescription>
                     </div>
                   </div>
                 </DialogHeader>

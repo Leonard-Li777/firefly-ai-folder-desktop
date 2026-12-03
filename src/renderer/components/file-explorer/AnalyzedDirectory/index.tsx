@@ -4,7 +4,14 @@ import { MaterialIcon, cn } from '../../../lib/utils'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { Button } from '../../ui/button'
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../../ui/dialog'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter
+} from '../../ui/dialog'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -844,12 +851,12 @@ export const AnalyzedDirectory: React.FC<AnalyzedDirectoryProps> = () => {
           <DialogHeader>
             <DialogTitle>{t('文件数量较多')}</DialogTitle>
           </DialogHeader>
-          <p className="text-sm text-muted-foreground leading-relaxed">
+          <DialogDescription className="text-sm text-muted-foreground leading-relaxed">
             {t(
               '当前已分析文件较多（共 {count} 个），整理耗时可能较长，是否开启选择模式手动挑选文件进行整理？',
               { count: filteredFiles.length }
             )}
-          </p>
+          </DialogDescription>
           <DialogFooter>
             <Button
               variant="outline"

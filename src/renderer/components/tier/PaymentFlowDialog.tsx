@@ -115,6 +115,9 @@ export const PaymentFlowDialog: React.FC<PaymentFlowDialogProps> = ({
         >
           <DialogHeader>
             <DialogTitle>{t('萤火消费确认')}</DialogTitle>
+            <DialogDescription className="sr-only">
+              {t('确认当前操作所需消耗的萤火数量并核对账户余额')}
+            </DialogDescription>
           </DialogHeader>
 
           <div className="py-2 space-y-5">

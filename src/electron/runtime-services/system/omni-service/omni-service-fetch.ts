@@ -308,7 +308,10 @@ export async function omniFetchHelperOmniFetch(
     return res
   } catch (err: unknown) {
     if (isCurrentBase) {
-      if (host.process === null && isConnectionRefusedError(err)) {
+      const hasAdoptedState = Boolean(
+        host.expectedIdentity || host.connectedTarget || host.cachedVersion
+      )
+      if (host.process === null && hasAdoptedState && isConnectionRefusedError(err)) {
         host.invalidateAdoptedIdentity('ECONNREFUSED')
       }
       if (!internal && (kind === 'probe' || kind === 'call') && !callerSignal?.aborted) {

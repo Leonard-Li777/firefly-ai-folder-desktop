@@ -1,4 +1,11 @@
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '../../ui/dialog'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle
+} from '../../ui/dialog'
 import { MaterialIcon, cn } from '../../../lib/utils'
 import React, { useRef, useMemo, useState, useCallback, useEffect } from 'react'
 import { WorkspaceDirectory } from '@firefly/types'
@@ -1220,9 +1227,9 @@ export const Organize: React.FC = () => {
             <DialogHeader>
               <DialogTitle>{t('停止整理并返回？')}</DialogTitle>
             </DialogHeader>
-            <p className="text-sm text-muted-foreground py-2">
+            <DialogDescription className="text-sm text-muted-foreground py-2">
               {t('正在进行 AI 文件分类，返回上一级将停止当前的分类进程，是否继续？')}
-            </p>
+            </DialogDescription>
             <DialogFooter className="gap-2">
               <Button variant="outline" onClick={() => setShowBackConfirm(false)}>
                 {t('继续整理')}
@@ -1242,11 +1249,11 @@ export const Organize: React.FC = () => {
             <DialogHeader>
               <DialogTitle>{t('确定要删除该目录吗？')}</DialogTitle>
             </DialogHeader>
-            <p className="text-sm text-muted-foreground py-2 leading-relaxed">
+            <DialogDescription className="text-sm text-muted-foreground py-2 leading-relaxed">
               {t('确定要删除目录「{name}」吗？该目录下的所有文件将被移至未归类列表中。', {
                 name: deleteConfirmNodeName || deleteConfirmNodeKey || ''
               })}
-            </p>
+            </DialogDescription>
             <DialogFooter className="gap-2">
               <Button variant="outline" onClick={cancelDeleteTreeNode}>
                 {t('取消')}
@@ -1263,9 +1270,9 @@ export const Organize: React.FC = () => {
             <DialogHeader>
               <DialogTitle>{t('指导方案生成')}</DialogTitle>
             </DialogHeader>
-            <p className="text-sm text-muted-foreground mb-4">
+            <DialogDescription className="text-sm text-muted-foreground mb-4">
               {t('请输入指导 AI 生成方案的提示词，AI 将以此为蓝本重新构思并生成 3 份整理方案')}
-            </p>
+            </DialogDescription>
             <textarea
               className="w-full min-h-[200px] p-3 rounded-xl border border-border bg-background text-sm resize-y focus:outline-none focus:ring-2 focus:ring-primary/50 placeholder:text-muted-foreground/60"
               placeholder={t('请描述您的整理需求，例如：以设计师视角整理素材文件')}
@@ -1311,14 +1318,14 @@ export const Organize: React.FC = () => {
                     {t('共 {count} 个文件', { count: capacityExceededCount })}
                   </span>
                 </DialogTitle>
-                <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+                <DialogDescription className="text-xs text-muted-foreground mt-1 leading-relaxed">
                   {t(
                     '为保障 AI 深度聚类质量与秒级响应，建议单次整理控制在 {limit} 个文件以内。请选择适合本次整理的执行方案：',
                     {
                       limit: organizeCapacityLimit.toLocaleString()
                     }
                   )}
-                </p>
+                </DialogDescription>
               </div>
             </div>
           </div>
@@ -1429,9 +1436,9 @@ export const Organize: React.FC = () => {
               {t('建议减少待整理文件')}
             </DialogTitle>
           </DialogHeader>
-          <div className="py-3 text-sm text-muted-foreground leading-relaxed">
+          <DialogDescription className="py-3 text-sm text-muted-foreground leading-relaxed">
             {t('当前文件较多。建议减少待整理文件数，否则整理耗时过长可能导致失败。')}
-          </div>
+          </DialogDescription>
           <DialogFooter className="flex-row justify-end gap-2 pt-2">
             <Button
               variant="outline"
