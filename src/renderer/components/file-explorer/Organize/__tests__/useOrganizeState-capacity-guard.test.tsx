@@ -181,10 +181,10 @@ describe('useOrganizeState 批量整理容量门禁与切片穿透验证', () =>
     expect(result.current.showCapacityLimitDialog).toBe(false)
   })
 
-  it('Done 阶段未归类找补 (handleRescue) 超出 200 个文件时，必须严格截断前 200 个传入后端', async () => {
+  it('Done 阶段未归类找补 (handleRescue) 超出微簇上限 1,000 个文件时，必须严格截断前 1,000 个并开启微簇找补传入后端', async () => {
     useOrganizeStore.setState({ stage: 'done' })
 
-    const unclassified280 = Array.from({ length: 280 }, (_, i) => ({
+    const unclassified1150 = Array.from({ length: 1150 }, (_, i) => ({
       id: i + 1,
       name: `unclassified_${i + 1}.txt`,
       path: `/workspace/unclassified_${i + 1}.txt`
@@ -195,7 +195,7 @@ describe('useOrganizeState 批量整理容量门禁与切片穿透验证', () =>
         {
           name: '未归类',
           isUnclassified: true,
-          files: unclassified280
+          files: unclassified1150
         } as any
       ]
     })
@@ -209,9 +209,10 @@ describe('useOrganizeState 批量整理容量门禁与切片穿透验证', () =>
     expect(mockReorganize).toHaveBeenCalledTimes(1)
     const callArgs = mockReorganize.mock.calls[0][1]
     expect(callArgs.isRescue).toBe(true)
-    expect(callArgs.files).toHaveLength(200)
+    expect(callArgs.enableClusterRescue).toBe(true)
+    expect(callArgs.files).toHaveLength(1000)
     expect(callArgs.files[0].id).toBe(1)
-    expect(callArgs.files[199].id).toBe(200)
+    expect(callArgs.files[999].id).toBe(1000)
   })
 
   it('超限弹窗中选择仅整理前 3,000 个文件时，整理主流程切片为 3,000，但切回首页保留全量', async () => {

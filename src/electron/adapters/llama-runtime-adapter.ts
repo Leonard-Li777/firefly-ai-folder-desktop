@@ -161,20 +161,22 @@ export class LlamaRuntimeAdapter implements ILlamaRuntimeAdapter {
         }
       }
 
-      const response = await llamaServerService.chatCompletion({
-        model: modelId,
-        messages: messages || [],
-        temperature: request.temperature ?? 0.3,
-        maxTokens: request.maxTokens ?? 2048,
-        // 采样惩罚项透传：未传时保持 undefined，交由 http-client 沿用缺省值（frequency 1.1）
-        frequency_penalty: request.frequency_penalty,
-        presence_penalty: request.presence_penalty,
-        stream: false,
-        json_schema: request.json_schema,
-        response_format: request.response_format,
-        disableThinking: request.disableThinking,
-        signal: request.signal
-      })
+      const response = await llamaServerService.chatCompletion(
+        {
+          model: modelId,
+          messages: messages || [],
+          temperature: request.temperature ?? 0.3,
+          maxTokens: request.maxTokens ?? 2048,
+          // 采样惩罚项透传：未传时保持 undefined，交由 http-client 沿用缺省值（frequency 1.1）
+          frequency_penalty: request.frequency_penalty,
+          presence_penalty: request.presence_penalty,
+          stream: false,
+          json_schema: request.json_schema,
+          response_format: request.response_format,
+          disableThinking: request.disableThinking
+        },
+        request.signal
+      )
 
       // 提取内容
       let content = ''

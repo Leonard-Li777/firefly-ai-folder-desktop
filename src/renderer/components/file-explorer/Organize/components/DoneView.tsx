@@ -1,5 +1,4 @@
 import React from 'react'
-import { useNavigate } from 'react-router-dom'
 import { RescueSuggestedDirectory, VirtualDirectoryNode } from '@firefly/types'
 import { OrganizeMode, OrganizeOptions } from '../types'
 import { SplitPane } from '../../../common/SplitPane'
@@ -20,7 +19,7 @@ import {
   filterEmptyDirectoryNodes,
   flattenDirectoriesToRoot
 } from '../utils/helpers'
-import { useConfigValue, useSettingsStore } from '../../../../stores/settings-store'
+import { useSettingsStore } from '../../../../stores/settings-store'
 import { useOrganizeStore } from '../../../../stores/organize-store'
 import { reshapeDirectoryTree } from '../utils/reshape-directory-tree'
 import { extractCleanUnclassifiedFiles } from '../utils/rescue-helpers'
@@ -39,6 +38,7 @@ export function DoneView({
   onStopRescue,
   onUndoLastRescue,
   onApplySuggestedDir,
+  onGoToSettings,
   hasRescueFailed,
   progressInfo,
   draft,
@@ -63,6 +63,7 @@ export function DoneView({
   onStopRescue?: () => void
   onUndoLastRescue?: () => void
   onApplySuggestedDir?: (dir: RescueSuggestedDirectory) => void
+  onGoToSettings?: () => void
   hasRescueFailed: boolean
   progressInfo?: { current: number; total: number; message?: string }
   draft: { name: string; strategy: string; source: any } | null
@@ -78,9 +79,9 @@ export function DoneView({
   highFrequencyTags?: Set<string>
 }) {
   const { t, activeLanguage } = useVoerkaI18n(i18nScope)
-  const navigate = useNavigate()
   const [showPreviousClassified, setShowPreviousClassified] = React.useState(false)
-  const aiServiceMode = useConfigValue<string>('AI_SERVICE_MODE') ?? 'local'
+  const aiServiceMode =
+    useSettingsStore(s => s.getConfigValue?.<string>('AI_SERVICE_MODE')) ?? 'local'
   const isGenerativeDisabled = aiServiceMode === 'disabled'
   const isCpuMode = aiServiceMode === 'cpu'
   const isGenerativeBlocked = isGenerativeDisabled || isCpuMode
@@ -582,7 +583,13 @@ export function DoneView({
                           <Button
                             variant="outline"
                             size="sm"
-                            onClick={() => navigate('/settings')}
+                            onClick={() => {
+                              if (onGoToSettings) {
+                                onGoToSettings()
+                              } else {
+                                window.location.hash = '#/settings'
+                              }
+                            }}
                             className="h-6 px-2 text-[11px] shrink-0"
                           >
                             {t('去开启')}
@@ -604,11 +611,11 @@ export function DoneView({
                             <span>
                               {isRescuing && !isAutoRescuing
                                 ? t('找补中...')
-                                : unclassifiedFiles.length > 200
-                                  ? t('AI 优先找补前 200 个 (共 {count} 个)', {
+                                : unclassifiedFiles.length > 1000
+                                  ? t('AI 优先找补前 1000 个 (共 {count} 个)', {
                                       count: unclassifiedFiles.length
                                     })
-                                  : t('生成式 AI 深度找补 ({count} 个)', {
+                                  : t('高级 AI 深度找补 ({count} 个)', {
                                       count: unclassifiedFiles.length
                                     })}
                             </span>
