@@ -258,4 +258,88 @@ describe('AnalysisWriteDispatcher Delta IPC 与 BucketDeltaBuffer 三条不变�
     expect(sentPayloads).toHaveLength(1)
     expect(sentPayloads[0].frameType).toBe('delta')
   })
+
+  it('delta 帧优先调用轻量 getMetaSnapshot，不触发全量 getSnapshot() 拷贝', () => {
+    const getFullSnapshotSpy = vi.fn(() => snapshotState)
+    const getMetaSnapshotSpy = vi.fn(() => ({
+      running: true,
+      status: 'running',
+      activeRunningWorkspaceId: 7,
+      runningWorkspaceStack: [7],
+      currentItemId: 42,
+      currentAnalyzingItem: null,
+      lifecyclePhase: 'analyzing' as const,
+      warmupHintCode: null
+    }))
+    const lightDispatcher = new AnalysisWriteDispatcher(
+      () =>
+        ({
+          getQueue: () => [mockItem],
+          getItemById: (id: number) => (id === mockItem.id ? mockItem : undefined)
+        }) as any,
+      getFullSnapshotSpy,
+      vi.fn(),
+      5000,
+      undefined,
+      getMetaSnapshotSpy
+    )
+
+    // 纯控制面元数据 delta 与常规进度 delta 均不调用全量 getSnapshot()
+    lightDispatcher.emitUpdate({ wsId: 7, frameType: 'delta' })
+    lightDispatcher.flush(7)
+    lightDispatcher.updateItemStatus(42, 'analyzing', 88)
+    lightDispatcher.flush(7)
+
+    expect(getMetaSnapshotSpy).toHaveBeenCalledTimes(2)
+    expect(getFullSnapshotSpy).not.toHaveBeenCalled()
+    expect(sentPayloads.every(p => p.frameType === 'delta')).toBe(true)
+    lightDispatcher.dispose()
+  })
+
+  it('不变量 #3（部分发送失败）：2 个存活窗口中 1 个 send 抛错时保留缓冲并标记 resyncRequired=true', () => {
+    let failSecondWindow = true
+    mockWindows = [
+      {
+        isDestroyed: () => false,
+        webContents: {
+          isDestroyed: () => false,
+          send: vi.fn((_channel: string, payload: AnalysisQueueUpdatePayload) => {
+            sentPayloads.push(payload)
+          })
+        }
+      },
+      {
+        isDestroyed: () => false,
+        webContents: {
+          isDestroyed: () => false,
+          send: vi.fn(() => {
+            if (failSecondWindow) {
+              throw new Error('renderer pipe broken')
+            }
+          })
+        }
+      }
+    ]
+
+    dispatcher.updateItemStatus(42, 'analyzing', 40)
+    dispatcher.flush(7)
+    expect(sentPayloads).toHaveLength(1)
+
+    // 第 2 窗口恢复后再次发送：上一帧未清空且被标记 resyncRequired=true
+    failSecondWindow = false
+    dispatcher.emitUpdate({
+      wsId: 7,
+      frameType: 'delta',
+      itemDelta: {
+        id: 42,
+        workspaceId: 7,
+        status: 'analyzing',
+        progress: 60,
+        updatedAt: Date.now()
+      }
+    })
+    dispatcher.flush(7)
+    expect(sentPayloads).toHaveLength(2)
+    expect(sentPayloads[1].resyncRequired).toBe(true)
+  })
 })

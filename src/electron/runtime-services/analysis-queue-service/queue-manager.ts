@@ -947,6 +947,7 @@ export class QueueManager {
     if (!this.isInitialized) return
     const itemIndex = this.queue.findIndex(i => i.id === id)
     if (itemIndex === -1) return
+    const removedWsId = this.queue[itemIndex]?.workspaceId ?? null
     try {
       this.dbTransaction(() => {
         databaseService.deleteAnalysis(id)
@@ -956,7 +957,7 @@ export class QueueManager {
     } catch (e) {
       logger.error(LogCategory.ANALYSIS_QUEUE, '[分析队列] 删除失败:', e)
     }
-    this.emitUpdate()
+    this.emitUpdate({ wsId: removedWsId, frameType: 'delta', removedIds: [id] })
   }
 
   deleteItemByPath(filePath: string): void {
@@ -968,6 +969,7 @@ export class QueueManager {
 
     if (itemsToDelete.length === 0) return
     const ids = itemsToDelete.map(i => i.id)
+    const wsId = itemsToDelete[0]?.workspaceId ?? null
 
     try {
       this.dbTransaction(() => {
@@ -978,7 +980,7 @@ export class QueueManager {
     } catch (e) {
       logger.error(LogCategory.ANALYSIS_QUEUE, `[分析队列] 按路径删除失败 (${filePath}):`, e)
     }
-    this.emitUpdate()
+    this.emitUpdate({ wsId, frameType: 'delta', removedIds: ids })
   }
 
   deleteItemsByDirectory(directoryPath: string): void {
@@ -1033,6 +1035,15 @@ export class QueueManager {
       }
       this.emitUpdate({
         wsId: dirItem.workspaceId ?? null,
+        frameType: 'delta',
+        itemDelta: {
+          id: dirItem.id,
+          workspaceId: dirItem.workspaceId ?? null,
+          status: 'completed',
+          progress: 100,
+          error: null,
+          updatedAt: dirItem.updatedAt
+        },
         terminalDelta: {
           id: dirItem.id,
           path: dirItem.path,

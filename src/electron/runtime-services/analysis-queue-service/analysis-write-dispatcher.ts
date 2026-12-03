@@ -93,6 +93,8 @@ export type AnalysisQueueUpdatePayload =
 interface BucketDeltaBuffer {
   /** 同窗口 full 优先覆盖 delta（不变量 #1） */
   forceFull: boolean
+  /** 本窗口显式触发过 delta（含纯控制面 metaPatch 更新），防止无 itemDeltas 时误降级为 full */
+  hasExplicitDelta: boolean
   pendingItemDeltas: Map<number, AnalysisItemDelta>
   pendingAddedItems: Map<number, AnalysisQueueItem>
   pendingRemovedIds: Set<number>
@@ -149,7 +151,8 @@ export class AnalysisWriteDispatcher {
     private getSnapshot: () => AnalysisQueueSnapshot,
     private customNotifyFrontend?: FrontendNotifyFn,
     windowMs: number = DEFAULT_BROADCAST_WINDOW_MS,
-    private canAcceptAnalyzingUpdate?: (workspaceId?: number) => boolean
+    private canAcceptAnalyzingUpdate?: (workspaceId?: number) => boolean,
+    private getMetaSnapshot?: () => QueueMetaPatch
   ) {
     this.coalescer = createBroadcastCoalescer({
       windowMs,
@@ -187,7 +190,6 @@ export class AnalysisWriteDispatcher {
   }
 
   private buildPayloadForBucket(wsKey: string, seq?: number): AnalysisQueueUpdatePayload {
-    const snapshot = this.getSnapshot()
     const buf = this.getOrCreateBucketBuffer(wsKey)
     const bucketSeq = seq ?? this.nextBucketSeq(wsKey)
     this.globalSnapshotSeq += 1
@@ -197,8 +199,9 @@ export class AnalysisWriteDispatcher {
       buf.pendingAddedItems.size > 0 ||
       buf.pendingRemovedIds.size > 0
 
-    // 不变量 #1：同窗口 full 优先覆盖 delta；无增量载荷时默认下发 full
-    if (buf.forceFull || !hasIncremental) {
+    // 不变量 #1：同窗口 full 优先覆盖 delta；无任何增量或显式 delta 时默认下发 full
+    if (buf.forceFull || (!hasIncremental && !buf.hasExplicitDelta)) {
+      const snapshot = this.getSnapshot()
       return {
         channel: ANALYSIS_QUEUE_CHANNEL,
         frameType: 'full',
@@ -211,6 +214,10 @@ export class AnalysisWriteDispatcher {
       }
     }
 
+    // 仅在 full 帧调用完整 getSnapshot()；delta 帧优先走轻量 getMetaSnapshot() 避免 O(N) 拷贝
+    const metaPatch = this.getMetaSnapshot
+      ? this.getMetaSnapshot()
+      : this.buildMetaPatch(this.getSnapshot())
     const addedItems = Array.from(buf.pendingAddedItems.values())
     const removedIds = Array.from(buf.pendingRemovedIds.values())
     const itemDeltas = Array.from(buf.pendingItemDeltas.values())
@@ -221,7 +228,7 @@ export class AnalysisWriteDispatcher {
       seq: bucketSeq,
       snapshotSeq: this.globalSnapshotSeq,
       ...(buf.resyncRequired ? { resyncRequired: true } : {}),
-      metaPatch: this.buildMetaPatch(snapshot),
+      metaPatch,
       ...(addedItems.length > 0 ? { addedItems } : {}),
       ...(removedIds.length > 0 ? { removedIds } : {}),
       itemDeltas,
@@ -240,6 +247,7 @@ export class AnalysisWriteDispatcher {
     if (!buf) {
       buf = {
         forceFull: false,
+        hasExplicitDelta: false,
         pendingItemDeltas: new Map(),
         pendingAddedItems: new Map(),
         pendingRemovedIds: new Set(),
@@ -254,6 +262,7 @@ export class AnalysisWriteDispatcher {
 
   private upgradeBucketToFull(buf: BucketDeltaBuffer, markResyncIfNoWindow: boolean): void {
     buf.forceFull = true
+    buf.hasExplicitDelta = false
     buf.pendingItemDeltas.clear()
     buf.pendingAddedItems.clear()
     buf.pendingRemovedIds.clear()
@@ -278,6 +287,9 @@ export class AnalysisWriteDispatcher {
 
     // 已经升级为 full 的桶不再累积冗余增量项
     if (buf.forceFull) return
+    if (hint.frameType === 'delta') {
+      buf.hasExplicitDelta = true
+    }
 
     if (hint.addedItems) {
       for (const added of hint.addedItems) {
@@ -365,6 +377,7 @@ export class AnalysisWriteDispatcher {
     if (sent === windows.length) {
       // 不变量 #3：必须全部存活窗口都发送成功后才按帧一次性消费清空缓冲
       buf.forceFull = false
+      buf.hasExplicitDelta = false
       buf.pendingItemDeltas.clear()
       buf.pendingAddedItems.clear()
       buf.pendingRemovedIds.clear()

@@ -337,4 +337,58 @@ describe('analysis-queue-store 增量 Delta IPC 合并与自动重同步（Wave 
       expect(checkExtensionMismatchMock).toHaveBeenCalledWith(1)
     })
   })
+
+  it('P1 回归：full 帧/refresh() 后、UI 尚未读取 getQueueMaps 前到达 delta 帧，绝不将旧快照脏 cachedIdMap 错绑到新 snapshot', async () => {
+    // 1. 建立旧基线 [id=1] 并由 UI 读取预热 cachedIdMap
+    enqueueAnalysisQueueUpdate({
+      channel: 'analysis-queue-updated',
+      frameType: 'full',
+      wsId: '1',
+      seq: 1,
+      snapshotSeq: 1,
+      snapshot: {
+        items: [makeItem(1, { name: 'old.txt', path: 'D:\\ws\\old.txt' })],
+        running: true
+      },
+      terminalDeltas: []
+    })
+    flushAnalysisQueueUpdates()
+    const mapsOld = getQueueMapsForTest(useAnalysisQueueStore.getState().snapshot)
+    expect(mapsOld.idMap.has(1)).toBe(true)
+
+    // 2. 收到新 full 帧 [id=2]（替换掉 id=1），此时 UI 尚未调用 getQueueMaps
+    enqueueAnalysisQueueUpdate({
+      channel: 'analysis-queue-updated',
+      frameType: 'full',
+      wsId: '1',
+      seq: 2,
+      snapshotSeq: 2,
+      snapshot: {
+        items: [makeItem(2, { name: 'new.txt', path: 'D:\\ws\\new.txt' })],
+        running: true
+      },
+      terminalDeltas: []
+    })
+    flushAnalysisQueueUpdates()
+
+    // 3. 紧接着到达一条 delta 帧更新 id=2 的进度
+    enqueueAnalysisQueueUpdate({
+      channel: 'analysis-queue-updated',
+      frameType: 'delta',
+      wsId: '1',
+      seq: 3,
+      snapshotSeq: 3,
+      metaPatch: { running: true, activeRunningWorkspaceId: 1, runningWorkspaceStack: [1] },
+      itemDeltas: [{ id: 2, workspaceId: 1, status: 'analyzing', progress: 45, updatedAt: 2000 }],
+      terminalDeltas: []
+    })
+    flushAnalysisQueueUpdates()
+
+    // 4. UI 此时读取 getQueueMaps：绝不能残留旧的 id=1，且 id=2 必须为最新进度 45
+    const mapsNew = getQueueMapsForTest(useAnalysisQueueStore.getState().snapshot)
+    expect(mapsNew.idMap.has(1)).toBe(false)
+    expect(mapsNew.pathMap.has('d:\\ws\\old.txt')).toBe(false)
+    expect(mapsNew.idMap.get(2)?.progress).toBe(45)
+    expect(mapsNew.pathMap.get('d:\\ws\\new.txt')?.progress).toBe(45)
+  })
 })

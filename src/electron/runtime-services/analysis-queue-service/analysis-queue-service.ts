@@ -173,7 +173,8 @@ export class AnalysisQueueService {
       workspaceId =>
         this.running &&
         (this.runningWorkspaceStack.length === 0 ||
-          (workspaceId !== undefined && this.runningWorkspaceStack.includes(workspaceId)))
+          (workspaceId !== undefined && this.runningWorkspaceStack.includes(workspaceId))),
+      () => this.getMetaSnapshot()
     )
 
     // Stage 2 Worker 写微事务执行器 + 独立 worker_threads 托管桥（B1~B7 全链路接线）
@@ -1110,14 +1111,20 @@ export class AnalysisQueueService {
           (phase, hintCode) => {
             this.lifecyclePhase = phase
             this.warmupHintCode = hintCode
-            this.writeDispatcher.emitUpdate()
+            this.writeDispatcher.emitUpdate({
+              wsId: activeWorkspaceId ?? null,
+              frameType: 'delta'
+            })
           }
         )
         windowAsrLease = barrierResult.asrLease
         this.warmingUpWorkspaceId = null
         this.lifecyclePhase = 'analyzing'
         this.warmupHintCode = undefined
-        this.writeDispatcher.emitUpdate()
+        this.writeDispatcher.emitUpdate({
+          wsId: activeWorkspaceId ?? null,
+          frameType: 'delta'
+        })
 
         if (isParallel) {
           await this.orchestratorWorker.runParallel(
@@ -1851,6 +1858,40 @@ export class AnalysisQueueService {
       ...(this.lifecyclePhase === 'warming_up' && this.warmupHintCode
         ? { warmupHintCode: this.warmupHintCode }
         : {}),
+      videoBackfill: this.videoSegmentBackfillWorker.getSnapshot()
+    }
+  }
+
+  /**
+   * 轻量 O(1) 控制面元数据快照（供 delta 帧使用，零 queue.slice() 拷贝）
+   */
+  public getMetaSnapshot() {
+    const activeRunningWorkspaceId =
+      this.runningWorkspaceStack.length > 0
+        ? this.runningWorkspaceStack[this.runningWorkspaceStack.length - 1]
+        : null
+    const currentAnalyzingItem =
+      this.current && this.current.status === 'analyzing' ? { ...this.current } : null
+    const queueStatus: 'idle' | 'running' | 'paused' =
+      this.running || this.runningWorkspaceStack.length > 0
+        ? 'running'
+        : this.queueManager &&
+            this.queueManager
+              .getQueue()
+              .some(i => i.status === 'pending' || i.status === 'analyzing')
+          ? 'paused'
+          : 'idle'
+
+    return {
+      running: this.running,
+      status: queueStatus,
+      activeRunningWorkspaceId,
+      runningWorkspaceStack: this.runningWorkspaceStack.slice(),
+      currentItemId: currentAnalyzingItem?.id ?? null,
+      currentAnalyzingItem,
+      lifecyclePhase: this.lifecyclePhase,
+      warmupHintCode:
+        this.lifecyclePhase === 'warming_up' && this.warmupHintCode ? this.warmupHintCode : null,
       videoBackfill: this.videoSegmentBackfillWorker.getSnapshot()
     }
   }
