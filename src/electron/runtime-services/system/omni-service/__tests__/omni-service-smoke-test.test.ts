@@ -92,3 +92,32 @@ describe('OmniService.runSmokeTest 冷启动超时预算', () => {
     })
   })
 })
+
+describe('OmniService.batchEmbedText 默认超时预算', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+    ;(OmniService as any).instance = undefined
+  })
+
+  it('gemma_unified 或 MRL 维度缺省给予 45000ms 以覆盖冷启动文本塔加载，classic_light 维持 15000ms', async () => {
+    const svc = OmniService.getInstance()
+    ;(svc as any).baseUrl = 'http://127.0.0.1:19999'
+    vi.spyOn(svc as any, 'ensureRunning').mockResolvedValue(undefined)
+    const fetchSpy = vi.spyOn(svc as any, 'omniFetch').mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        vectors: [[1, 0]],
+        count: 1,
+        dim: 512,
+        profile: 'gemma_unified',
+        durationMs: 5
+      })
+    } as any)
+
+    await svc.batchEmbedText(['hello'], { profile: 'gemma_unified', dim: 512 })
+    expect(fetchSpy.mock.calls[0]?.[1]).toMatchObject({ timeoutMs: 45000 })
+
+    await svc.batchEmbedText(['hello'], { profile: 'classic_light', dim: 384 })
+    expect(fetchSpy.mock.calls[1]?.[1]).toMatchObject({ timeoutMs: 15000 })
+  })
+})
