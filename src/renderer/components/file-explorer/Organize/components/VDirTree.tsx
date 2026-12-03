@@ -480,7 +480,7 @@ export function VDirTree({
                       'text-emerald-600 dark:text-emerald-400 font-medium'
                   )}
                 >
-                  {node.name}
+                  {String(node.name || '').trim() || t('其他')}
                 </span>
                 {isUnclassified && (
                   <span className="text-[10px] px-1.5 py-0.2 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 font-semibold shrink-0 border border-amber-500/25">

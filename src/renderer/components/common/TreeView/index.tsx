@@ -207,7 +207,7 @@ export function TreeView<TNode>({
           </div>
 
           <div className="flex-1 min-w-0 flex items-center">
-            <span className="truncate text-sm font-medium">{getLabel(node)}</span>
+            <span className="truncate min-w-0 text-sm font-medium">{getLabel(node)}</span>
 
             {renderNodeExtra && (
               <span className="opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0 ml-1">
@@ -217,7 +217,9 @@ export function TreeView<TNode>({
           </div>
 
           {renderNodeMeta && (
-            <div className="ml-2 text-xs text-muted-foreground">{renderNodeMeta(node)}</div>
+            <div className="ml-2 shrink-0 max-w-[50%] overflow-hidden text-xs text-muted-foreground">
+              {renderNodeMeta(node)}
+            </div>
           )}
         </div>
 
