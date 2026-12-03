@@ -234,34 +234,64 @@ function isRootDimensionCodeOrName(g: DimensionGroup, viaParentCode?: string | n
   return false
 }
 
-/**
- * 泛维度标签聚类内存缓存（以维度根代码与平铺标签指纹为键，避免高频 IPC/切换重渲染重复聚类）
- */
-const panDimensionClusterCache = new Map<
-  string,
-  {
-    clusters: Array<{ folderName: string; fingerprints: string[] }>
-    timestamp: number
-    isFromOmni?: boolean
-    /** 最近一次 Omni 聚类超时/失败时间戳，冷却期内不再穿透缓存重打 Omni */
-    omniAttemptFailedAt?: number
+/** 泛维度聚类纯不可变计划节点（严禁缓存任何可变 DimensionTag 对象引用，根治并发二次变异与重复渲染） */
+interface PanClusterPlanCluster {
+  folderName: string
+  conceptCode?: string
+  isMedoidFallback?: boolean
+  fingerprints: string[]
+}
+
+interface PanClusterCacheEntry {
+  clusters: PanClusterPlanCluster[]
+  timestamp: number
+  /** 本次缓存是否已由 Omni 端侧引擎成功评估（即使合法返回 0 簇也置 true，阻断空簇缓存击穿死循环） */
+  omniAttempted: boolean
+  /** 是否由 Omni 产出有效簇 */
+  isFromOmni?: boolean
+  /** 最近一次 Omni 聚类超时/失败时间戳，冷却期内不再穿透缓存重打 Omni */
+  omniAttemptFailedAt?: number
+}
+
+const GEMMA_MRL_DIMS = new Set([256, 512, 768])
+
+/** 复用 ConfigOrchestrator 解析当前激活的向量档位与目标维度 */
+function resolveActiveEmbeddingProfileAndDim(): {
+  embeddingProfile: 'classic_light' | 'gemma_unified'
+  embeddingDim: number
+} {
+  try {
+    const config = ConfigOrchestrator.getInstance()
+    const configuredProfile =
+      config.getValue<string>('AI_EMBEDDING_PROFILE') || 'classic_light'
+    const isGemma = configuredProfile.includes('gemma')
+    const embeddingProfile = isGemma ? 'gemma_unified' : 'classic_light'
+    const configuredDim = config.getValue<number>('EMBEDDING_MRL_DIMENSION') || 512
+    const embeddingDim = isGemma
+      ? GEMMA_MRL_DIMS.has(configuredDim)
+        ? configuredDim
+        : 512
+      : 384
+    return { embeddingProfile, embeddingDim }
+  } catch {
+    return { embeddingProfile: 'classic_light', embeddingDim: 384 }
   }
->()
+}
+
+/**
+ * 泛维度标签聚类内存缓存（以维度根代码、媒体领域、向量档位与平铺标签身份集为键，剥离 fileCount 防单文件抖动重聚）
+ */
+const panDimensionClusterCache = new Map<string, PanClusterCacheEntry>()
 const PAN_CLUSTER_CACHE_TTL_MS = 60_000
+const PAN_CLUSTER_CACHE_MAX_ENTRIES = 200
 const OMNI_CLUSTER_FALLBACK_COOLDOWN_MS = 120_000
 const OMNI_CLUSTER_MAX_CONCURRENCY = 2
 
 let omniClusterInFlightCount = 0
 const omniClusterWaitQueue: Array<() => void> = []
 
-/** 相同缓存键的在途聚类请求单飞复用表，防止并发维度树请求对同一标签集重复打向 Omni */
-const inFlightClusterDomainMap = new Map<
-  string,
-  Promise<{
-    clusters: Array<{ folderName: string; tags: DimensionTag[] }>
-    unclusteredTags: DimensionTag[]
-  }>
->()
+/** 相同缓存键的在途聚类请求单飞复用表（仅共享纯不可变计划，各并发调用方独立装配自身 DimensionTag） */
+const inFlightClusterDomainMap = new Map<string, Promise<PanClusterPlanCluster[]>>()
 
 /** 同 DB 实例下的 getDimensionGroups 并发单飞复用表 */
 const inFlightDimensionGroupsByDb = new WeakMap<
@@ -394,9 +424,30 @@ function releaseOmniClusterSlot(): void {
   if (next) next()
 }
 
+/** 英文常见功能词过滤集合：避免本地兜底切分产出 "in"/"to"/"the" 等无意义碎片簇 */
+const FALLBACK_ENGLISH_FUNCTION_WORDS = new Set([
+  'in',
+  'of',
+  'to',
+  'the',
+  'a',
+  'an',
+  'on',
+  'at',
+  'by',
+  'for',
+  'is',
+  'or',
+  'as',
+  'be',
+  'it'
+])
+
 /**
  * 确定性本地标签词根/频次聚类兜底算法
- * 当 Omni 端侧微服务未就绪、离线或单测沙箱环境下，按共享词根与主题词频聚类为层级分类
+ * 当 Omni 端侧微服务未就绪、离线或单测沙箱环境下，按共享词根与主题词频聚类为层级分类：
+ * - 中文/日韩连续片段沿用 2~6 字 N-gram 词根提取；
+ * - 英文按完整词边界切分并过滤常见功能词，杜绝 "in"/"ti" 等字符碎片。
  */
 function fallbackClusterTags(
   tags: DimensionTag[],
@@ -408,58 +459,91 @@ function fallbackClusterTags(
 
   const substringCounts = new Map<string, number>()
   const tagsBySubstring = new Map<string, DimensionTag[]>()
+  const displayNameByKey = new Map<string, string>()
+
+  const recordToken = (
+    key: string,
+    display: string,
+    tag: DimensionTag,
+    seenInTag: Set<string>
+  ) => {
+    if (seenInTag.has(key)) return
+    seenInTag.add(key)
+    substringCounts.set(key, (substringCounts.get(key) || 0) + 1)
+    if (!tagsBySubstring.has(key)) tagsBySubstring.set(key, [])
+    tagsBySubstring.get(key)!.push(tag)
+    if (!displayNameByKey.has(key)) displayNameByKey.set(key, display)
+  }
 
   for (const t of tags) {
     const val = t.tagValue?.trim()
     if (!val || val.length < 2) continue
 
     const seenGramsInTag = new Set<string>()
-    for (let len = 2; len <= Math.min(val.length, 6); len++) {
-      for (let i = 0; i <= val.length - len; i++) {
-        const rawSub = val.substring(i, i + len)
-        if (/^[\d\s\p{P}]+$/u.test(rawSub)) continue
-        const sub = rawSub.replace(/^[\p{P}\s]+|[\p{P}\s]+$/gu, '')
-        if (sub.length < 2) continue
-        if (!seenGramsInTag.has(sub)) {
-          seenGramsInTag.add(sub)
-          substringCounts.set(sub, (substringCounts.get(sub) || 0) + 1)
-          if (!tagsBySubstring.has(sub)) tagsBySubstring.set(sub, [])
-          tagsBySubstring.get(sub)!.push(t)
+
+    // 1. 提取连续 CJK（中/日/韩）片段做 2~6 字 N-gram 词根提取
+    const cjkSegments = val.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]+/gu)
+    if (cjkSegments) {
+      for (const seg of cjkSegments) {
+        if (seg.length < 2) continue
+        for (let len = 2; len <= Math.min(seg.length, 6); len++) {
+          for (let i = 0; i <= seg.length - len; i++) {
+            const sub = seg.substring(i, i + len)
+            if (sub.length < 2) continue
+            recordToken(sub, sub, t, seenGramsInTag)
+          }
         }
+      }
+    }
+
+    // 2. 提取完整英文词边界 token（严禁在英文单词内部切片产生 "in"/"ti" 等无意义碎片）
+    const latinWords = val.match(/[A-Za-z][A-Za-z0-9]*/g)
+    if (latinWords) {
+      for (const word of latinWords) {
+        if (word.length < 2) continue
+        const lower = word.toLowerCase()
+        if (FALLBACK_ENGLISH_FUNCTION_WORDS.has(lower)) continue
+        recordToken(`en:${lower}`, word, t, seenGramsInTag)
       }
     }
   }
 
   const groupNameTrimmed = groupName?.trim() || ''
-  const candidates: Array<{ sub: string; count: number; score: number }> = []
+  const groupNameLower = groupNameTrimmed.toLowerCase()
+  const candidates: Array<{ key: string; display: string; count: number; score: number }> = []
 
-  for (const [sub, count] of substringCounts.entries()) {
+  for (const [key, count] of substringCounts.entries()) {
     if (count >= 2) {
+      const display = displayNameByKey.get(key) || key
+      const displayLower = display.toLowerCase()
       if (
         groupNameTrimmed &&
-        (sub === groupNameTrimmed ||
-          sub.includes(groupNameTrimmed) ||
-          groupNameTrimmed.includes(sub))
+        (display === groupNameTrimmed ||
+          display.includes(groupNameTrimmed) ||
+          groupNameTrimmed.includes(display) ||
+          displayLower === groupNameLower)
       ) {
         continue
       }
-      if (sub === '未归类' || sub === '未命名' || sub === '其他') continue
+      if (display === '未归类' || display === '未命名' || display === '其他') continue
       // 加权分数：出现频次 * 长度权重（长词根更具语义特定性）
-      const score = count * (sub.length >= 4 ? 2.0 : sub.length >= 3 ? 1.5 : 1.0)
-      candidates.push({ sub, count, score })
+      const score = count * (display.length >= 4 ? 2.0 : display.length >= 3 ? 1.5 : 1.0)
+      candidates.push({ key, display, count, score })
     }
   }
 
-  candidates.sort((a, b) => b.score - a.score || b.count - a.count || b.sub.length - a.sub.length)
+  candidates.sort(
+    (a, b) => b.score - a.score || b.count - a.count || b.display.length - a.display.length
+  )
 
   const assigned = new Set<DimensionTag>()
   const clusters: Array<{ folderName: string; tags: DimensionTag[] }> = []
 
   for (const cand of candidates) {
-    const matchingTags = (tagsBySubstring.get(cand.sub) || []).filter(t => !assigned.has(t))
+    const matchingTags = (tagsBySubstring.get(cand.key) || []).filter(t => !assigned.has(t))
     if (matchingTags.length >= 2) {
       clusters.push({
-        folderName: cand.sub,
+        folderName: cand.display,
         tags: matchingTags
       })
       for (const t of matchingTags) {
@@ -522,7 +606,8 @@ export function getMediaDomainCanonicalName(domain: MediaDomain): string {
 export function batchResolveTagsMediaDomain(
   tags: DimensionTag[],
   tagFilesMap?: Map<string, Set<string>>,
-  db?: any
+  db?: any,
+  opts?: GetDimensionGroupsOptions
 ): Map<string, MediaDomain> {
   const result = new Map<string, MediaDomain>()
   const tagsNeedingDb: DimensionTag[] = []
@@ -581,6 +666,8 @@ export function batchResolveTagsMediaDomain(
     if (files.size > 0) {
       const counts = new Map<MediaDomain, number>()
       for (const f of files) {
+        // 跳过十六进制内容指纹哈希，避免无意义的扩展名路径解析空跑，使其透传到 DB 作用域聚合查询
+        if (/^[a-f0-9]{16,}$/i.test(f)) continue
         let d: MediaDomain = 'general'
         if (f.includes('/') || f.includes('\\') || f.includes('.')) {
           d = resolveMediaDomainFromFile(undefined, f)
@@ -635,14 +722,54 @@ export function batchResolveTagsMediaDomain(
         const chunk = tagsNeedingDb.slice(i, i + CHUNK_SIZE)
         const placeholders = chunk.map(() => '?').join(',')
         const codes = chunk.map(t => t.code!)
-        const sql = `
+        let sql = `
           SELECT ftr.tag_code, f.file_group, f.extension, COUNT(DISTINCT ftr.file_fingerprint) AS cnt
           FROM file_tag_relations ftr
           JOIN files f ON f.file_fingerprint = ftr.file_fingerprint
-          WHERE ftr.tag_code IN (${placeholders})
-          GROUP BY ftr.tag_code, f.file_group, f.extension
         `
-        const rows = db.prepare(sql).all(...codes) as Array<{
+        const params: any[] = [...codes]
+        // 当提供作用域约束时，联表 workspace_files（及 virtual_directory_files）严格收敛在当前作用域且过滤已忽略/未分析文件
+        if (opts?.virtualDirectoryId !== undefined) {
+          sql += `
+            JOIN workspace_files wf ON wf.file_fingerprint = ftr.file_fingerprint
+            JOIN virtual_directory_files vdf ON vdf.file_id = wf.id
+            WHERE ftr.tag_code IN (${placeholders})
+              AND wf.is_analyzed = 1
+              AND wf.is_ignored = 0
+              AND vdf.virtual_directory_id = ?
+          `
+          params.push(opts.virtualDirectoryId)
+        } else if (opts?.workspaceDirectoryPath) {
+          const sep = path.sep
+          const prefix = opts.workspaceDirectoryPath.endsWith(sep)
+            ? opts.workspaceDirectoryPath
+            : opts.workspaceDirectoryPath + sep
+          const escapedPrefix = escapeLikePrefixWindows(prefix)
+          sql += `
+            JOIN workspace_files wf ON wf.file_fingerprint = ftr.file_fingerprint
+            WHERE ftr.tag_code IN (${placeholders})
+              AND wf.is_analyzed = 1
+              AND wf.is_ignored = 0
+              AND (wf.path = ? OR wf.path LIKE ? || '%' ESCAPE '|')
+          `
+          params.push(opts.workspaceDirectoryPath, escapedPrefix)
+        } else if (opts?.workspaceId !== undefined && opts?.workspaceId !== null) {
+          sql += `
+            JOIN workspace_files wf ON wf.file_fingerprint = ftr.file_fingerprint
+            WHERE ftr.tag_code IN (${placeholders})
+              AND wf.is_analyzed = 1
+              AND wf.is_ignored = 0
+              AND wf.workspace_id = ?
+          `
+          params.push(opts.workspaceId)
+        } else {
+          sql += `
+            WHERE ftr.tag_code IN (${placeholders})
+          `
+        }
+        sql += ` GROUP BY ftr.tag_code, f.file_group, f.extension`
+
+        const rows = db.prepare(sql).all(...params) as Array<{
           tag_code: string
           file_group: string | null
           extension: string | null
@@ -858,30 +985,59 @@ export const tagTreeQueryDimensionTreeMixin = {
       return false
     }
 
+    // 对齐主路径 globalBannedNames 过滤守卫（组自身名逐组封禁；非受控树动态标签受全局根名/受控维度名封禁）
+    const globalBannedNames = new Set<string>()
+    for (const meta of Object.values(ROOT_DIMENSION_META)) {
+      if (meta.name) globalBannedNames.add(meta.name.trim())
+    }
+    if (Array.isArray(authorityDimsData?.all)) {
+      for (const ad of authorityDimsData.all) {
+        if (ad?.name) globalBannedNames.add(String(ad.name).trim())
+      }
+    }
+    for (const g of groups) {
+      if (g.name) globalBannedNames.add(g.name.trim())
+    }
+    for (const g of groups) {
+      if (Array.isArray(g.tags)) {
+        const groupNameTrimmed = g.name.trim()
+        g.tags = g.tags.filter(t => {
+          const val = t.tagValue?.trim()
+          if (!val) return false
+          if (val === groupNameTrimmed) return false
+          const fromControlledTree = (t as any)?.meta?.fromControlledTree === true
+          if (!fromControlledTree && globalBannedNames.has(val)) return false
+          return true
+        })
+      }
+    }
+
     const validGroups = groups.filter(g => {
       if (isSensitiveDimension(g)) {
         const hasFileHit = Array.isArray(g.tags) && g.tags.some(t => (t.fileCount || 0) > 0)
         if (!hasFileHit) return false
       }
       if (g.tags && g.tags.length > 0) return true
-      const isPan =
-        (typeof g.metadata === 'object' && g.metadata !== null
-          ? (g.metadata as any).flag?.isPanDimension
-          : false) === true || (g.metadata as any)?.isPanDimension === true
-      if (opts.includeAllPresetTags && isPan) return true
+      if (opts.includeAllPresetTags && isPanDimensionGroup(g)) return true
       return false
+    })
+
+    // 对齐主路径排序口径：builtin.content_tags 恒定垫底，其余按 order 升序
+    validGroups.sort((a, b) => {
+      const isTailA = a.code === CONTENT_TAGS_CODE
+      const isTailB = b.code === CONTENT_TAGS_CODE
+      if (isTailA !== isTailB) return isTailA ? 1 : -1
+      const orderA = a.order !== undefined && a.order > 0 ? a.order : 999999
+      const orderB = b.order !== undefined && b.order > 0 ? b.order : 999999
+      return orderA - orderB
     })
 
     // 泛维度轴标签智能聚类层级化（作者、地理位置、内容标签等泛维度）
     // 提前提取当前工作区与筛选范围内各标签的底层文件指纹映射，杜绝多子标签命中同一文件时的虚高累加
     const tagFilesMap = new Map<string, Set<string>>()
-    const panDimGroups = validGroups.filter(g => {
-      const isPan =
-        (typeof g.metadata === 'object' && g.metadata !== null
-          ? (g.metadata as any).flag?.isPanDimension
-          : false) === true || (g.metadata as any)?.isPanDimension === true
-      return isPan && g.tags && g.tags.length > 0
-    })
+    const panDimGroups = validGroups.filter(
+      g => isPanDimensionGroup(g) && g.tags && g.tags.length > 0
+    )
 
     if (panDimGroups.length > 0 && this.db && typeof this.db.prepare === 'function') {
       try {
@@ -893,40 +1049,59 @@ export const tagTreeQueryDimensionTreeMixin = {
           }
         }
         if (panTagCodes.size > 0) {
-          const codes = Array.from(panTagCodes)
-          const placeholders = codes.map(() => '?').join(',')
-          let sql = `
-            SELECT DISTINCT ftr.tag_code, ftr.file_fingerprint
-            FROM file_tag_relations ftr
-            JOIN workspace_files wf ON wf.file_fingerprint = ftr.file_fingerprint
-            WHERE ftr.tag_code IN (${placeholders})
-              AND wf.is_analyzed = 1
-          `
-          const params: any[] = [...codes]
-          if (opts.workspaceDirectoryPath) {
-            const sep = path.sep
-            const prefix = opts.workspaceDirectoryPath.endsWith(sep)
-              ? opts.workspaceDirectoryPath
-              : opts.workspaceDirectoryPath + sep
-            const escapedPrefix = escapeLikePrefixWindows(prefix)
-            sql += " AND (wf.path = ? OR wf.path LIKE ? || '%' ESCAPE '|')"
-            params.push(opts.workspaceDirectoryPath, escapedPrefix)
-          } else if (opts.workspaceId !== undefined && opts.workspaceId !== null) {
-            sql += ' AND wf.workspace_id = ?'
-            params.push(opts.workspaceId)
-          }
-
-          const rows = this.db.prepare(sql).all(...params) as Array<{
-            tag_code: string
-            file_fingerprint: string
-          }>
-          for (const r of rows) {
-            let set = tagFilesMap.get(r.tag_code)
-            if (!set) {
-              set = new Set<string>()
-              tagFilesMap.set(r.tag_code, set)
+          const allCodes = Array.from(panTagCodes)
+          const CHUNK_SIZE = 200
+          for (let i = 0; i < allCodes.length; i += CHUNK_SIZE) {
+            const codes = allCodes.slice(i, i + CHUNK_SIZE)
+            const placeholders = codes.map(() => '?').join(',')
+            let sql = `
+              SELECT DISTINCT ftr.tag_code, ftr.file_fingerprint
+              FROM file_tag_relations ftr
+              JOIN workspace_files wf ON wf.file_fingerprint = ftr.file_fingerprint
+            `
+            const params: any[] = [...codes]
+            if (opts.virtualDirectoryId !== undefined) {
+              sql += `
+                JOIN virtual_directory_files vdf ON vdf.file_id = wf.id
+                WHERE ftr.tag_code IN (${placeholders})
+                  AND wf.is_analyzed = 1
+                  AND wf.is_ignored = 0
+                  AND vdf.virtual_directory_id = ?
+              `
+              params.push(opts.virtualDirectoryId)
+            } else {
+              sql += `
+                WHERE ftr.tag_code IN (${placeholders})
+                  AND wf.is_analyzed = 1
+                  AND wf.is_ignored = 0
+              `
+              if (opts.workspaceDirectoryPath) {
+                const sep = path.sep
+                const prefix = opts.workspaceDirectoryPath.endsWith(sep)
+                  ? opts.workspaceDirectoryPath
+                  : opts.workspaceDirectoryPath + sep
+                const escapedPrefix = escapeLikePrefixWindows(prefix)
+                sql += " AND (wf.path = ? OR wf.path LIKE ? || '%' ESCAPE '|')"
+                params.push(opts.workspaceDirectoryPath, escapedPrefix)
+              } else if (opts.workspaceId !== undefined && opts.workspaceId !== null) {
+                sql += ' AND wf.workspace_id = ?'
+                params.push(opts.workspaceId)
+              }
             }
-            set.add(r.file_fingerprint)
+
+            const rows = this.db.prepare(sql).all(...params) as Array<{
+              tag_code: string
+              file_fingerprint: string
+            }>
+            for (const r of rows) {
+              if (!r.file_fingerprint) continue
+              let set = tagFilesMap.get(r.tag_code)
+              if (!set) {
+                set = new Set<string>()
+                tagFilesMap.set(r.tag_code, set)
+              }
+              set.add(r.file_fingerprint)
+            }
           }
         }
       } catch (err) {
@@ -953,6 +1128,9 @@ export const tagTreeQueryDimensionTreeMixin = {
   invalidateDimensionGroupsCache(): void {
     const dedupOwner = ((this as any).db as object) || (this as object)
     dimensionGroupsCacheByDb.get(dedupOwner)?.clear()
+    if ((this as any)._panClusterChildrenMap instanceof Map) {
+      ;(this as any)._panClusterChildrenMap.clear()
+    }
     omniClient.clearTaxonomyTreeCache()
   },
 
@@ -3063,6 +3241,8 @@ export const tagTreeQueryDimensionTreeMixin = {
             }
 
             for (const pk of parentKeysSet) {
+              // 泛维度聚类虚拟节点（.cluster_）边由独立 _panClusterChildrenMap 维护，不污染 60s TTL 的 _omniChildrenMap
+              if (pk.includes('.cluster_')) continue
               if (!this._omniChildrenMap.has(pk)) {
                 this._omniChildrenMap.set(pk, new Set())
               }
@@ -3345,8 +3525,24 @@ export const tagTreeQueryDimensionTreeMixin = {
       }
     }
 
-    // 若未层级化的平铺标签不足 2 个，无法聚类，保持原状
-    if (unhierarchizedTags.length < 2) return
+    // 若未层级化的平铺标签不足 2 个，无法聚类，清理该组旧聚类边后保持原状
+    const rootGroupCodeForEdges = getGroupRootCode(g)
+    const clearStalePanClusterEdges = () => {
+      if ((this as any)._panClusterChildrenMap instanceof Map) {
+        const panClusterMap: Map<string, Set<string>> = (this as any)._panClusterChildrenMap
+        const prefix = `${rootGroupCodeForEdges}.cluster_`
+        for (const key of Array.from(panClusterMap.keys())) {
+          if (key.startsWith(prefix)) {
+            panClusterMap.delete(key)
+          }
+        }
+      }
+    }
+
+    if (unhierarchizedTags.length < 2) {
+      clearStalePanClusterEdges()
+      return
+    }
 
     // 2. 媒体领域正交投影聚类（Media-Domain Aware Orthogonal Projection Clustering）
     // 遵从 AGENTS.md §2 与 controlled-concepts-guide.md §7 全媒体领域排他门控铁律，
@@ -3354,7 +3550,8 @@ export const tagTreeQueryDimensionTreeMixin = {
     const tagDomainMap = batchResolveTagsMediaDomain(
       unhierarchizedTags,
       tagFilesMap,
-      (this as any).db
+      (this as any).db,
+      opts
     )
     const tagsByDomain = new Map<MediaDomain, DimensionTag[]>()
 
@@ -3380,13 +3577,20 @@ export const tagTreeQueryDimensionTreeMixin = {
     )
 
     const totalClusters = domainResults.reduce((sum, r) => sum + r.clusters.length, 0)
-    if (totalClusters === 0) return
+    if (totalClusters === 0) {
+      clearStalePanClusterEdges()
+      return
+    }
 
     // 3. 构建聚类父节点并重塑标签层级
     const assignedMemberTags = new Set<DimensionTag>()
     const clusterParentTags: DimensionTag[] = []
     const clusteredMemberTags: DimensionTag[] = []
     const seenClusterNames = new Set<string>()
+    const existingTagValues = new Set(
+      tags.map(t => t.tagValue?.trim()).filter((v): v is string => Boolean(v))
+    )
+    const groupNameTrimmed = g.name?.trim() || ''
 
     for (const { domain, clusters } of domainResults) {
       for (let cIdx = 0; cIdx < clusters.length; cIdx++) {
@@ -3397,11 +3601,23 @@ export const tagTreeQueryDimensionTreeMixin = {
         for (const m of memberTags) assignedMemberTags.add(m)
 
         let clusterName = cluster.folderName?.trim() || `分类 ${cIdx + 1}`
-        if (clusterName === g.name?.trim()) {
+        if (clusterName === groupNameTrimmed) {
           clusterName = `${clusterName}分类`
         }
-        if (tags.some(t => t.tagValue === clusterName)) {
-          clusterName = `${clusterName}分类`
+        // 簇名与组内已有标签碰撞时循环消歧，避免加后缀后再次撞名被前端 nestGroupTags 吞并
+        if (existingTagValues.has(clusterName)) {
+          const baseCollisionName = `${clusterName}分类`
+          let candidate = baseCollisionName
+          let suffixIdx = 2
+          while (
+            existingTagValues.has(candidate) ||
+            candidate === groupNameTrimmed ||
+            seenClusterNames.has(candidate)
+          ) {
+            candidate = `${baseCollisionName} (${suffixIdx})`
+            suffixIdx++
+          }
+          clusterName = candidate
         }
         if (seenClusterNames.has(clusterName)) {
           const domainName = getMediaDomainCanonicalName(domain)
@@ -3409,7 +3625,11 @@ export const tagTreeQueryDimensionTreeMixin = {
           const domainSuffix = domainName && domain !== 'general' ? ` (${domainName})` : ''
           let candidate = `${baseName}${domainSuffix}`
           let counter = 2
-          while (seenClusterNames.has(candidate)) {
+          while (
+            seenClusterNames.has(candidate) ||
+            existingTagValues.has(candidate) ||
+            candidate === groupNameTrimmed
+          ) {
             candidate = domainSuffix
               ? `${baseName} (${domainName} ${counter})`
               : `${baseName} (${counter})`
@@ -3419,7 +3639,7 @@ export const tagTreeQueryDimensionTreeMixin = {
         }
         seenClusterNames.add(clusterName)
 
-        const rootGroupCode = getGroupRootCode(g)
+        const rootGroupCode = rootGroupCodeForEdges
         const domainSlug = domain && domain !== 'general' ? `${domain}_` : ''
         const clusterCode = `${rootGroupCode}.cluster_${domainSlug}${DeterministicCodeGenerator.generate(clusterName, 'zh-CN')}`
         const clusterCodePath = `/${rootGroupCode}/${clusterCode}`
@@ -3460,7 +3680,11 @@ export const tagTreeQueryDimensionTreeMixin = {
         } else {
           // 若 tagFilesMap 未包含或回退，且存在真实 SQLite DB，通过 file_tag_relations 真实去重查询
           const db = (this as any).db
-          const hasWorkspaceScope = Boolean(opts?.workspaceDirectoryPath || opts?.workspaceId)
+          const hasWorkspaceScope = Boolean(
+            opts?.virtualDirectoryId !== undefined ||
+              opts?.workspaceDirectoryPath ||
+              opts?.workspaceId
+          )
           const isRealOrCountDb = Boolean(
             (db as any)?.name || (db as any)?.filename || (db as any)?.supportsCountDistinct
           )
@@ -3468,41 +3692,78 @@ export const tagTreeQueryDimensionTreeMixin = {
             try {
               const memberCodes = memberTags.map(m => m.code).filter(Boolean) as string[]
               if (memberCodes.length > 0) {
-                const placeholders = memberCodes.map(() => '?').join(',')
-                let sql = `
-                  SELECT COUNT(DISTINCT ftr.file_fingerprint) AS cnt
-                  FROM file_tag_relations ftr
-                `
-                const params: any[] = [...memberCodes]
-                if (opts?.workspaceDirectoryPath) {
-                  const sep = path.sep
-                  const prefix = opts.workspaceDirectoryPath.endsWith(sep)
-                    ? opts.workspaceDirectoryPath
-                    : opts.workspaceDirectoryPath + sep
-                  const escapedPrefix = escapeLikePrefixWindows(prefix)
-                  sql += `
-                    JOIN workspace_files wf ON wf.file_fingerprint = ftr.file_fingerprint
-                    WHERE ftr.tag_code IN (${placeholders})
-                      AND wf.is_analyzed = 1
-                      AND (wf.path = ? OR wf.path LIKE ? || '%' ESCAPE '|')
+                const buildScopeSql = (placeholders: string, codesChunk: string[]) => {
+                  let sql = `
+                    FROM file_tag_relations ftr
                   `
-                  params.push(opts.workspaceDirectoryPath, escapedPrefix)
-                } else if (opts?.workspaceId !== undefined && opts?.workspaceId !== null) {
-                  sql += `
-                    JOIN workspace_files wf ON wf.file_fingerprint = ftr.file_fingerprint
-                    WHERE ftr.tag_code IN (${placeholders})
-                      AND wf.is_analyzed = 1
-                      AND wf.workspace_id = ?
-                  `
-                  params.push(opts.workspaceId)
-                } else {
-                  sql += ` WHERE ftr.tag_code IN (${placeholders})`
+                  const params: any[] = [...codesChunk]
+                  if (opts?.virtualDirectoryId !== undefined) {
+                    sql += `
+                      JOIN workspace_files wf ON wf.file_fingerprint = ftr.file_fingerprint
+                      JOIN virtual_directory_files vdf ON vdf.file_id = wf.id
+                      WHERE ftr.tag_code IN (${placeholders})
+                        AND wf.is_analyzed = 1
+                        AND wf.is_ignored = 0
+                        AND vdf.virtual_directory_id = ?
+                    `
+                    params.push(opts.virtualDirectoryId)
+                  } else if (opts?.workspaceDirectoryPath) {
+                    const sep = path.sep
+                    const prefix = opts.workspaceDirectoryPath.endsWith(sep)
+                      ? opts.workspaceDirectoryPath
+                      : opts.workspaceDirectoryPath + sep
+                    const escapedPrefix = escapeLikePrefixWindows(prefix)
+                    sql += `
+                      JOIN workspace_files wf ON wf.file_fingerprint = ftr.file_fingerprint
+                      WHERE ftr.tag_code IN (${placeholders})
+                        AND wf.is_analyzed = 1
+                        AND wf.is_ignored = 0
+                        AND (wf.path = ? OR wf.path LIKE ? || '%' ESCAPE '|')
+                    `
+                    params.push(opts.workspaceDirectoryPath, escapedPrefix)
+                  } else if (opts?.workspaceId !== undefined && opts?.workspaceId !== null) {
+                    sql += `
+                      JOIN workspace_files wf ON wf.file_fingerprint = ftr.file_fingerprint
+                      WHERE ftr.tag_code IN (${placeholders})
+                        AND wf.is_analyzed = 1
+                        AND wf.is_ignored = 0
+                        AND wf.workspace_id = ?
+                    `
+                    params.push(opts.workspaceId)
+                  } else {
+                    sql += ` WHERE ftr.tag_code IN (${placeholders})`
+                  }
+                  return { sql, params }
                 }
 
-                const stmt = db.prepare(sql)
-                const row = typeof stmt?.get === 'function' ? stmt.get(...params) : null
-                if (row && typeof row.cnt === 'number') {
-                  clusterFileCount = row.cnt
+                const CHUNK_SIZE = 200
+                if (memberCodes.length <= CHUNK_SIZE) {
+                  const placeholders = memberCodes.map(() => '?').join(',')
+                  const { sql: scopeSql, params } = buildScopeSql(placeholders, memberCodes)
+                  const stmt = db.prepare(
+                    `SELECT COUNT(DISTINCT ftr.file_fingerprint) AS cnt ${scopeSql}`
+                  )
+                  const row = typeof stmt?.get === 'function' ? stmt.get(...params) : null
+                  if (row && typeof row.cnt === 'number') {
+                    clusterFileCount = row.cnt
+                  }
+                } else {
+                  const distinctFps = new Set<string>()
+                  for (let i = 0; i < memberCodes.length; i += CHUNK_SIZE) {
+                    const chunk = memberCodes.slice(i, i + CHUNK_SIZE)
+                    const placeholders = chunk.map(() => '?').join(',')
+                    const { sql: scopeSql, params } = buildScopeSql(placeholders, chunk)
+                    const stmt = db.prepare(
+                      `SELECT DISTINCT ftr.file_fingerprint ${scopeSql}`
+                    )
+                    const rows = (
+                      typeof stmt?.all === 'function' ? stmt.all(...params) : []
+                    ) as Array<{ file_fingerprint: string }>
+                    for (const r of rows) {
+                      if (r.file_fingerprint) distinctFps.add(r.file_fingerprint)
+                    }
+                  }
+                  clusterFileCount = distinctFps.size
                 }
               }
             } catch (err) {
@@ -3612,20 +3873,21 @@ export const tagTreeQueryDimensionTreeMixin = {
       ...unassignedFlatTags
     ]
 
-    // 4. 同步更新 _omniChildrenMap 邻接边（若未初始化则主动建立，确保 Omni 快速通道下穿透边不丢失）
-    if (!(this as any)._omniChildrenMap) {
-      ;(this as any)._omniChildrenMap = new Map<string, Set<string>>()
+    // 4. 同步更新独立 _panClusterChildrenMap 邻接边（与 60s TTL 的 _omniChildrenMap 隔离，按 rootGroupCode 前缀原子替换旧边）
+    if (!((this as any)._panClusterChildrenMap instanceof Map)) {
+      ;(this as any)._panClusterChildrenMap = new Map<string, Set<string>>()
     }
+    const panClusterMap: Map<string, Set<string>> = (this as any)._panClusterChildrenMap
+    clearStalePanClusterEdges()
     for (const clusterParent of clusterParentTags) {
       const clusterCode = clusterParent.code!
-      if (!(this as any)._omniChildrenMap.has(clusterCode)) {
-        ;(this as any)._omniChildrenMap.set(clusterCode, new Set())
-      }
+      const childSet = new Set<string>()
       const members = clusteredMemberTags.filter(m => m.viaParentCode === clusterCode)
       for (const m of members) {
-        if (m.code) (this as any)._omniChildrenMap.get(clusterCode)!.add(m.code)
-        if (m.tagValue) (this as any)._omniChildrenMap.get(clusterCode)!.add(m.tagValue)
+        if (m.code) childSet.add(m.code)
+        if (m.tagValue) childSet.add(m.tagValue)
       }
+      panClusterMap.set(clusterCode, childSet)
     }
   },
 
@@ -3641,6 +3903,7 @@ export const tagTreeQueryDimensionTreeMixin = {
       return { clusters: [], unclusteredTags: domainTags }
     }
 
+    const { embeddingProfile, embeddingDim } = resolveActiveEmbeddingProfileAndDim()
     const tagToFingerprint = new Map<DimensionTag, string>()
     const tagByFingerprint = new Map<string, DimensionTag>()
     const clusterDocs: OmniClusterDocument[] = domainTags.map((tag, idx) => {
@@ -3652,20 +3915,49 @@ export const tagTreeQueryDimensionTreeMixin = {
         embedding: [],
         keywords: [tag.tagValue],
         embeddingText: tag.tagValue,
-        canonicalText: tag.tagValue,
-        preferEmbeddingText: true
+        preferEmbeddingText: true,
+        fileCategory: domain
       }
     })
 
-    let clusters: Array<{ folderName: string; tags: DimensionTag[] }> = []
-    let isOmniClustered = false
+    // 将纯不可变聚类计划映射为当前调用方独立的 DimensionTag 视图，根治并发二次变异与重复渲染
+    const materializePlan = (
+      planClusters: PanClusterPlanCluster[]
+    ): {
+      clusters: Array<{ folderName: string; tags: DimensionTag[] }>
+      unclusteredTags: DimensionTag[]
+    } => {
+      const materialized: Array<{ folderName: string; tags: DimensionTag[] }> = []
+      const assigned = new Set<DimensionTag>()
+      for (const cc of planClusters) {
+        const matchedTags: DimensionTag[] = []
+        for (const fp of cc.fingerprints) {
+          const member = tagByFingerprint.get(fp)
+          if (member && !matchedTags.includes(member) && !assigned.has(member)) {
+            matchedTags.push(member)
+          }
+        }
+        if (matchedTags.length >= 2) {
+          for (const m of matchedTags) assigned.add(m)
+          materialized.push({
+            folderName: cc.folderName,
+            tags: matchedTags
+          })
+        }
+      }
+      return {
+        clusters: materialized,
+        unclusteredTags: domainTags.filter(t => !assigned.has(t))
+      }
+    }
+
     const isOmniReady = typeof omniService?.isReady === 'function' && omniService.isReady()
 
-    // 0 路：内存指纹缓存（同组同领域标签指纹未变化时直接命中，0ms 无额外计算；
-    // 若缓存来自本地兜底且 Omni 已就绪，仅当未处于失败冷却与全局熔断期时才升级聚类质量）
-    const domainPart = `domain_${domain}::`
-    const cacheKey = `${getGroupRootCode(g)}::${domainPart}${domainTags.length}::${domainTags
-      .map(t => `${t.code || t.tagValue}:${t.fileCount || 0}`)
+    // 0 路：内存指纹缓存（剥离 fileCount，仅依赖维度根代码、媒体领域、激活向量档位/维度与排序后的标签身份集合）
+    // 当 Omni 已成功评估（omniAttempted: true）即使返回 0 簇也命中负缓存，不再穿透打 Omni；
+    // 仅当之前处于离线/超时降级（!cached.omniAttempted）且 Omni 就绪且不在失败冷却期时才升级聚类质量
+    const cacheKey = `${getGroupRootCode(g)}::domain_${domain}::${embeddingProfile}:${embeddingDim}::${domainTags.length}::${domainTags
+      .map(t => `${t.code || t.tagValue || ''}`)
       .sort()
       .join(';')}`
     const now = Date.now()
@@ -3675,85 +3967,72 @@ export const tagTreeQueryDimensionTreeMixin = {
       now - cached.omniAttemptFailedAt < OMNI_CLUSTER_FALLBACK_COOLDOWN_MS
     )
     const shouldUpgradeFromFallback = Boolean(
-      cached && !cached.isFromOmni && isOmniReady && !inFailureCooldown
+      cached && !cached.omniAttempted && isOmniReady && !inFailureCooldown
     )
 
     if (cached && !shouldUpgradeFromFallback && now - cached.timestamp < PAN_CLUSTER_CACHE_TTL_MS) {
-      const validCachedClusters: Array<{ folderName: string; tags: DimensionTag[] }> = []
-      for (const cc of cached.clusters) {
-        const matchedTags: DimensionTag[] = []
-        for (const fp of cc.fingerprints) {
-          const member = tagByFingerprint.get(fp)
-          if (member && !matchedTags.includes(member)) {
-            matchedTags.push(member)
-          }
-        }
-        if (matchedTags.length >= 2) {
-          validCachedClusters.push({
-            folderName: cc.folderName,
-            tags: matchedTags
-          })
-        }
-      }
-      if (validCachedClusters.length > 0 || cached.clusters.length === 0) {
-        const assignedFromCache = new Set<DimensionTag>()
-        for (const c of validCachedClusters) {
-          for (const t of c.tags) assignedFromCache.add(t)
-        }
-        return {
-          clusters: validCachedClusters,
-          unclusteredTags: domainTags.filter(t => !assignedFromCache.has(t))
-        }
+      // 真 LRU：命中后刷新位置至队尾
+      panDimensionClusterCache.delete(cacheKey)
+      panDimensionClusterCache.set(cacheKey, cached)
+      const materialized = materializePlan(cached.clusters)
+      if (materialized.clusters.length > 0 || cached.clusters.length === 0) {
+        return materialized
       }
     }
 
-    // 并发单飞去重：相同 cacheKey 在途请求共享同一次聚类计算，防止连环事件同时打出多份相同请求
+    // 并发单飞去重：相同 cacheKey 仅共享纯不可变计划（PanClusterPlanCluster[]），各调用方独立装配自身对象
     const existingInFlight = inFlightClusterDomainMap.get(cacheKey)
     if (existingInFlight) {
-      return await existingInFlight
+      const sharedPlan = await existingInFlight
+      return materializePlan(sharedPlan)
     }
 
-    const runClusterPromise = (async () => {
+    const runClusterPromise: Promise<PanClusterPlanCluster[]> = (async () => {
+      let planClusters: PanClusterPlanCluster[] = []
+      let isOmniClustered = false
+      let omniAttempted = false
       let omniAttemptFailed = false
 
       // A 路：Omni 端侧 HAC 聚类引擎（受并发信号量 <=2 与单键失败冷却保护，严禁打爆 Omni 线程池）
-      if (
-        clusters.length === 0 &&
-        isOmniReady &&
-        typeof omniService?.clusterDocuments === 'function'
-      ) {
+      if (isOmniReady && typeof omniService?.clusterDocuments === 'function') {
         await acquireOmniClusterSlot()
         try {
           const res = await omniService.clusterDocuments(
             {
               documents: clusterDocs,
+              embeddingProfile,
+              embeddingDim,
               distanceThreshold: 0.45,
               maxLeafSize: 30,
               maxDepth: 2,
               maxRootDirectories: 10,
-              clusteringMode: 'balanced'
+              clusteringMode: 'balanced',
+              minClusterSize: 2,
+              disableKeywordJaccard: true,
+              allowSingleFallbackCluster: false
             },
             600,
             true // skipEnsureRunning: 严禁触发冷启动阻塞或重启守护进程
           )
           if (res && res.success) {
+            // Omni 成功返回结果即标记 omniAttempted = true（含合法 0 簇负缓存，阻断穿透死循环）
+            omniAttempted = true
             if (res.result?.clusters && res.result.clusters.length > 0) {
               for (const c of res.result.clusters) {
-                const matchedMemberTags: DimensionTag[] = []
+                const matchedFps: string[] = []
                 for (const fp of c.fingerprints || []) {
-                  const member = tagByFingerprint.get(fp)
-                  if (member && !matchedMemberTags.includes(member)) {
-                    matchedMemberTags.push(member)
+                  if (tagByFingerprint.has(fp) && !matchedFps.includes(fp)) {
+                    matchedFps.push(fp)
                   }
                 }
-                if (matchedMemberTags.length >= 2) {
-                  clusters.push({
+                if (matchedFps.length >= 2) {
+                  planClusters.push({
                     folderName: c.folderName || c.path?.[0] || '推荐分类',
-                    tags: matchedMemberTags
+                    fingerprints: matchedFps
                   })
                 }
               }
-              if (clusters.length > 0) {
+              if (planClusters.length > 0) {
                 isOmniClustered = true
               }
             }
@@ -3773,18 +4052,10 @@ export const tagTreeQueryDimensionTreeMixin = {
         }
       }
 
-      // B 路：确定性本地词根/频次聚类兜底（毫秒级无外部依赖，冷启动与超时平滑托底）
-      if (clusters.length === 0) {
-        clusters = fallbackClusterTags(domainTags, g.name || g.code || '')
-        isOmniClustered = false
-      }
-
-      // 写入聚类缓存（含空簇结果，避免未成簇标签集在冷却期内反复穿透打 Omni）
-      if (panDimensionClusterCache.size > 200) {
-        panDimensionClusterCache.clear()
-      }
-      panDimensionClusterCache.set(cacheKey, {
-        clusters: clusters.map(c => ({
+      // B 路：确定性本地词根/频次聚类兜底（仅当 Omni 未成功评估时触发；若 Omni 已合法评估为 0 簇则尊重其结果）
+      if (!omniAttempted && planClusters.length === 0) {
+        const fallbackClusters = fallbackClusterTags(domainTags, g.name || g.code || '')
+        planClusters = fallbackClusters.map(c => ({
           folderName: c.folderName,
           fingerprints: c.tags
             .map(
@@ -3792,25 +4063,34 @@ export const tagTreeQueryDimensionTreeMixin = {
                 tagToFingerprint.get(t) || t.code || `${g.code || g.id}__${domain}__${t.tagValue}`
             )
             .filter(Boolean)
-        })),
+        }))
+        isOmniClustered = false
+      }
+
+      // 真 LRU 写入聚类缓存（满 200 条淘汰最旧条目，严禁整表 .clear()）
+      if (panDimensionClusterCache.has(cacheKey)) {
+        panDimensionClusterCache.delete(cacheKey)
+      } else if (panDimensionClusterCache.size >= PAN_CLUSTER_CACHE_MAX_ENTRIES) {
+        const oldestKey = panDimensionClusterCache.keys().next().value
+        if (oldestKey !== undefined) {
+          panDimensionClusterCache.delete(oldestKey)
+        }
+      }
+      panDimensionClusterCache.set(cacheKey, {
+        clusters: planClusters,
         timestamp: Date.now(),
+        omniAttempted,
         isFromOmni: isOmniClustered,
         omniAttemptFailedAt: omniAttemptFailed ? Date.now() : undefined
       })
 
-      const assigned = new Set<DimensionTag>()
-      for (const c of clusters) {
-        for (const t of c.tags) assigned.add(t)
-      }
-      return {
-        clusters,
-        unclusteredTags: domainTags.filter(t => !assigned.has(t))
-      }
+      return planClusters
     })().finally(() => {
       inFlightClusterDomainMap.delete(cacheKey)
     })
 
     inFlightClusterDomainMap.set(cacheKey, runClusterPromise)
-    return await runClusterPromise
+    const finalPlan = await runClusterPromise
+    return materializePlan(finalPlan)
   }
 } satisfies ThisType<TagTreeQuery> & TagTreeQueryDimensionTree
