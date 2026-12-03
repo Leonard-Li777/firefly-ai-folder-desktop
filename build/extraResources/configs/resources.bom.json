@@ -105,6 +105,16 @@
         "size": 7606756,
         "url": "https://github.com/Leonard-Li777/firefly-resources-private/releases/download/bundled/ced-mini-1.0.0.zip"
       }
+    },
+    "offline-bundle": {
+      "version": "1.1.3",
+      "source": "shared",
+      "asset": {
+        "name": "firefly-offline-bundle-1.1.3.zip",
+        "sha256": "4c76132db3b60e02c0eaa55b65855c45aebb0bc2b99bab2fb920050fccc80a6e",
+        "size": 1291178310,
+        "url": "https://github.com/Leonard-Li777/firefly-resources/releases/download/resources/firefly-offline-bundle-1.1.3.zip"
+      }
     }
   },
   "engines": {
