@@ -2775,4 +2775,87 @@ describe('PRD-0058 / Branch Dimension Node Isolation & Count SSOT - 跨分支同
     expect(tree2[0].tags.length).toBe(12)
     expect(tree2[0].tags.some(t => t.meta?.isOverflowBucket === true)).toBe(false)
   })
+
+  it('AC-7：isClusterAbsorbed 吸附成员在 buildChildNode 保留真实物理 codePath/fileCount 且 hostScopeCode 为 undefined，maxScaleDepth 8->2->8 无损自愈', () => {
+    const group: DimensionGroup = {
+      id: 28,
+      name: '内容标签',
+      code: 'builtin.content_tags',
+      level: 0,
+      metadata: { flag: { isPanDimension: true } },
+      tags: [
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '自然景观',
+          fileCount: 4,
+          level: 1,
+          code: 'omw.09334396.n',
+          codePath: '/builtin.content_tags/omw.09334396.n',
+          namePath: '/内容标签/自然景观',
+          viaParentCode: 'builtin.content_tags'
+        },
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '山脉',
+          fileCount: 2,
+          level: 2,
+          code: 'omw.09359803.n',
+          codePath: '/builtin.content_tags/omw.09334396.n/omw.09359803.n',
+          namePath: '/内容标签/自然景观/山脉',
+          viaParentCode: 'omw.09334396.n'
+        },
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '晚霞余晖',
+          fileCount: 2,
+          level: 2,
+          code: '_ext.sunset_glow',
+          codePath: '/builtin.content_tags/_ext.sunset_glow',
+          codePaths: ['/builtin.content_tags/_ext.sunset_glow'],
+          namePath: '/内容标签/晚霞余晖',
+          viaParentCode: 'omw.09334396.n',
+          meta: {
+            isClusterAbsorbed: true,
+            absorbedIntoOntologyCode: 'omw.09334396.n'
+          }
+        }
+      ]
+    }
+    const pathCountMap: Record<string, number> = {
+      '/builtin.content_tags/omw.09334396.n': 4,
+      '/builtin.content_tags/omw.09334396.n/omw.09359803.n': 2,
+      '/builtin.content_tags/_ext.sunset_glow': 2
+    }
+
+    // maxScaleDepth = 8：吸附成员留在自然景观下，不伪造路径、不清零 fileCount、不注入 hostScopeCode
+    const tree8 = buildDimensionTree([group], null, null, 0, 8, pathCountMap, true)
+    const ontoNode = tree8[0].tags.find(t => t.code === 'omw.09334396.n')!
+    expect(ontoNode.fileCount).toBe(4)
+    const ontoChildren = tree8[0].childTags?.get('builtin.content_tags::omw.09334396.n')?.[0]?.tags || []
+    const absorbedChild = ontoChildren.find(t => t.code === '_ext.sunset_glow')
+    expect(absorbedChild).toBeDefined()
+    expect(absorbedChild!.codePath).toBe('/builtin.content_tags/_ext.sunset_glow')
+    expect(absorbedChild!.fileCount).toBe(2)
+    expect(absorbedChild!.hostScopeCode).toBeUndefined()
+
+    // maxScaleDepth = 2：collectDescendantTags 不丢弃吸附成员，提升后仍保留真实物理路径与无 hostScopeCode
+    const tree2 = buildDimensionTree([group], null, null, 0, 2, pathCountMap, true)
+    const liftedSunset = tree2[0].tags.find(t => t.code === '_ext.sunset_glow')
+    expect(liftedSunset).toBeDefined()
+    expect(liftedSunset!.hostScopeCode).toBeUndefined()
+    expect(liftedSunset!.codePaths).toContain('/builtin.content_tags/_ext.sunset_glow')
+
+    // 8 -> 2 -> 8 跨刻度往返自愈
+    const selectedAt8 = new Set<string>([makeTagKey(absorbedChild!, 28)])
+    const migratedTo2 = migrateTagKeysAcrossScale(selectedAt8, tree8, tree2)
+    expect(migratedTo2.size).toBe(1)
+    const migratedBackTo8 = migrateTagKeysAcrossScale(migratedTo2, tree2, tree8)
+    expect(migratedBackTo8.has(makeTagKey(absorbedChild!, 28))).toBe(true)
+  })
 })

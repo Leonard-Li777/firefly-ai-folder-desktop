@@ -393,6 +393,10 @@ export async function omniAiClusterDocuments(
       mustLink: Array<[string, string]>
       cannotLink: Array<[string, string]>
     }
+    /** 是否启用原始空间有门禁二轮原型吸收（泛维度标签聚类传 true） */
+    enableGuardedAbsorption?: boolean
+    /** 二轮原型吸收最低原始空间余弦相似度（默认 0.60） */
+    guardedAbsorptionMinSimilarity?: number
   },
   timeoutMs: number = 30000,
   skipEnsureRunning: boolean = false

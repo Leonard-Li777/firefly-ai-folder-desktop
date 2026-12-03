@@ -258,6 +258,46 @@ export const tagTreeQueryFilterMixin = {
           )`
         })
         .join(' OR ')
+
+      // Slice 3 本体原型吸附/同名簇归并穿透联合召回：
+      // 既有本体父节点 P 恒持有物理 rawPaths，若其通过 _panClusterChildrenMap 挂载了
+      // 向量吸附成员或归并 L2 子簇，须同步 BFS 展开额外穿透码，确保左侧徽标与右侧文件列表 100% 一致。
+      const panClusterMap: Map<string, Set<string>> | undefined = (this as any)
+        ._panClusterChildrenMap
+      if (panClusterMap instanceof Map && panClusterMap.size > 0) {
+        const extraCodes = new Set<string>()
+        const bfsVisited = new Set<string>()
+        const bfsQueue: string[] = []
+        const startKeys = [tag.code, tag.tagValue].filter((k): k is string => Boolean(k))
+        for (const sk of startKeys) {
+          if (panClusterMap.has(sk) && !bfsVisited.has(sk)) {
+            bfsVisited.add(sk)
+            bfsQueue.push(sk)
+          }
+        }
+        while (bfsQueue.length > 0) {
+          const cur = bfsQueue.shift()!
+          const children = panClusterMap.get(cur)
+          if (!children) continue
+          for (const childCode of children) {
+            if (!childCode || bfsVisited.has(childCode)) continue
+            bfsVisited.add(childCode)
+            if (panClusterMap.has(childCode)) {
+              bfsQueue.push(childCode)
+            }
+            if (!childCode.includes('.cluster_')) {
+              extraCodes.add(childCode)
+            }
+          }
+        }
+        if (extraCodes.size > 0) {
+          const extraList = Array.from(extraCodes)
+          const extraPlaceholders = extraList.map(() => '?').join(',')
+          params.push(...extraList)
+          return `(${pathClauses} OR ftr.tag_code IN (${extraPlaceholders}))`
+        }
+      }
+
       return `(${pathClauses})`
     }
 

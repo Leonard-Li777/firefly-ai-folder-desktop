@@ -13,12 +13,18 @@ import {
 import {
   applyUserClusterOverrides,
   buildStableClusterId,
+  computeOntologyPrototypeEmbedding,
+  DEFAULT_CENTROID_ABSORB_THRESHOLD,
   encodeFloat32Blob,
   loadPanClusterSnapshots,
+  PAN_CLUSTER_SNAPSHOT_PROFILE_SUFFIX,
+  resolvePanClusterSnapshotProfileKey,
   savePanClusterSnapshots,
+  saveTagEmbeddings,
   tryIncrementalCentroidAbsorb,
   upsertUserClusterOverride
 } from '../pan-cluster-persistence'
+import { DIMENSION_TREE_SNAPSHOT_SCHEMA_SIG } from '../dimension-tree-snapshot-helper'
 import { tagTreeQueryFilterMixin } from '../tag-tree-query-filter'
 import { tagTreeQuerySubtreeMixin } from '../tag-tree-query-subtree'
 import { omniService } from '../../../system/omni-service'
@@ -4372,5 +4378,270 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
     )
     warnSpy.mockRestore()
     legacyDb.close()
+  })
+
+  it('AC-1/AC-5/AC-6：原始空间快照版本盐、单开放词本体原型吸附、同名簇无损归并与双端 SQL 过滤穿透', async () => {
+    clearPanDimensionClusterCache()
+    expect(DEFAULT_CENTROID_ABSORB_THRESHOLD).toBe(0.64)
+    expect(PAN_CLUSTER_SNAPSHOT_PROFILE_SUFFIX).toBe('::raw_v2')
+    expect(DIMENSION_TREE_SNAPSHOT_SCHEMA_SIG).toBe('dim_tree_snap_v3')
+    expect(resolvePanClusterSnapshotProfileKey('classic_light')).toBe('classic_light::raw_v2')
+    expect(resolvePanClusterSnapshotProfileKey('classic_light::raw_v2')).toBe('classic_light::raw_v2')
+
+    // 原型向量纯函数边界验证
+    const protoBlend = computeOntologyPrototypeEmbedding([1, 0, 0, 0], [[0, 1, 0, 0]])
+    expect(protoBlend).toBeDefined()
+    expect(protoBlend![0]).toBeCloseTo(Math.SQRT1_2, 4)
+    expect(protoBlend![1]).toBeCloseTo(Math.SQRT1_2, 4)
+    expect(computeOntologyPrototypeEmbedding(undefined, [])).toBeUndefined()
+
+    const db = new Database(':memory:')
+    db.exec(`
+      CREATE TABLE tag_embeddings (
+        tag_key TEXT NOT NULL,
+        embedding_profile TEXT NOT NULL,
+        embedding_dim INTEGER NOT NULL,
+        vector_blob BLOB NOT NULL,
+        updated_at INTEGER NOT NULL,
+        PRIMARY KEY (tag_key, embedding_profile, embedding_dim)
+      );
+      CREATE TABLE pan_cluster_snapshots (
+        workspace_id TEXT NOT NULL,
+        root_group_code TEXT NOT NULL,
+        media_domain TEXT NOT NULL,
+        cluster_id TEXT NOT NULL,
+        concept_code TEXT,
+        display_name TEXT NOT NULL,
+        cluster_path_json TEXT,
+        naming_tier TEXT NOT NULL,
+        centroid_blob BLOB,
+        member_tag_keys_json TEXT NOT NULL,
+        embedding_profile TEXT NOT NULL,
+        updated_at INTEGER NOT NULL,
+        PRIMARY KEY (workspace_id, root_group_code, media_domain, cluster_id)
+      );
+      CREATE TABLE user_cluster_overrides (
+        workspace_id TEXT NOT NULL,
+        root_group_code TEXT NOT NULL,
+        override_id TEXT NOT NULL,
+        override_type TEXT NOT NULL,
+        target_cluster_id TEXT NOT NULL,
+        payload_json TEXT NOT NULL,
+        updated_at INTEGER NOT NULL,
+        PRIMARY KEY (workspace_id, root_group_code, override_id)
+      );
+    `)
+
+    // 写入旧无后缀快照验证自动失效
+    db.prepare(
+      `INSERT INTO pan_cluster_snapshots (
+         workspace_id, root_group_code, media_domain, cluster_id, concept_code,
+         display_name, cluster_path_json, naming_tier, centroid_blob, member_tag_keys_json,
+         embedding_profile, updated_at
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    ).run(
+      'ws_u1',
+      'builtin.content_tags',
+      'image',
+      'old_centered',
+      null,
+      '旧中心化簇',
+      '["旧中心化簇"]',
+      'consensus',
+      null,
+      '["_ext.x","_ext.y"]',
+      'classic_light',
+      Date.now()
+    )
+    expect(
+      loadPanClusterSnapshots(db, 'ws_u1', 'builtin.content_tags', 'image', 'classic_light')
+    ).toEqual([])
+
+    const makeVec384 = (axis: number, secondaryAxis?: number, secWeight = 0): number[] => {
+      const v = new Array<number>(384).fill(0)
+      v[axis] = 1
+      if (secondaryAxis !== undefined) v[secondaryAxis] = secWeight
+      const norm = Math.sqrt(v.reduce((s, x) => s + x * x, 0))
+      return v.map(x => x / norm)
+    }
+
+    // 预写入本地 tag_embeddings（0ms 同步只读缓存，不触发 batchEmbedText）
+    saveTagEmbeddings(
+      db,
+      [
+        { tagKey: 'omw.09334396.n', vector: makeVec384(1) },
+        { tagKey: 'omw.09359803.n', vector: makeVec384(1, 2, 0.1) },
+        { tagKey: '_ext.sunset_glow', vector: makeVec384(1, 3, 0.25) },
+        { tagKey: '_ext.audio_sunset', vector: makeVec384(1, 3, 0.25) }
+      ],
+      'classic_light',
+      384
+    )
+
+    vi.mocked(omniService.isReady).mockReturnValue(true)
+    vi.mocked(omniService.clusterDocuments).mockResolvedValue({
+      success: true,
+      result: {
+        clusters: [
+          {
+            folderName: '自然景观',
+            path: ['自然景观'],
+            conceptCode: 'omw.09334396.n',
+            namingTier: 'ontology',
+            fingerprints: ['_ext.cloud_sea', '_ext.canyon']
+          }
+        ],
+        unclassifiedFiles: ['_ext.sunset_glow'],
+        durationMs: 5
+      }
+    } as any)
+
+    const ctx: any = {
+      db,
+      _omniChildrenMap: new Map<string, Set<string>>(),
+      _panClusterChildrenMap: new Map<string, Set<string>>(),
+      _panClusterOwnedKeysByRoot: new Map<string, Set<string>>(),
+      ...tagTreeQueryDimensionTreeMixin,
+      ...tagTreeQueryFilterMixin,
+      ...tagTreeQuerySubtreeMixin
+    }
+
+    const pathCountMap: Record<string, number> = {
+      '/builtin.content_tags/omw.09334396.n': 2,
+      '/builtin.content_tags/omw.09334396.n/omw.09359803.n': 2
+    }
+    const tagFilesMap = new Map<string, Set<string>>([
+      ['omw.09334396.n', new Set(['img_1.jpg', 'img_2.jpg'])],
+      ['omw.09359803.n', new Set(['img_1.jpg', 'img_2.jpg'])],
+      ['_ext.cloud_sea', new Set(['img_2.jpg', 'img_3.jpg'])],
+      ['_ext.canyon', new Set(['img_3.jpg'])],
+      ['_ext.sunset_glow', new Set(['img_4.jpg'])],
+      ['_ext.audio_sunset', new Set(['track_1.mp3'])]
+    ])
+
+    const group: DimensionGroup = {
+      id: 28,
+      name: '内容标签',
+      code: 'builtin.content_tags',
+      level: 0,
+      metadata: { flag: { isPanDimension: true } },
+      tags: [
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '自然景观',
+          fileCount: 2,
+          level: 1,
+          code: 'omw.09334396.n',
+          codePath: '/builtin.content_tags/omw.09334396.n',
+          namePath: '/内容标签/自然景观',
+          viaParentCode: 'builtin.content_tags',
+          meta: { mediaDomain: 'image' }
+        },
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '山脉',
+          fileCount: 2,
+          level: 2,
+          code: 'omw.09359803.n',
+          codePath: '/builtin.content_tags/omw.09334396.n/omw.09359803.n',
+          namePath: '/内容标签/自然景观/山脉',
+          viaParentCode: 'omw.09334396.n',
+          parentCodes: ['omw.09334396.n'],
+          meta: { mediaDomain: 'image' }
+        },
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '云海',
+          fileCount: 2,
+          level: 1,
+          code: '_ext.cloud_sea',
+          codePath: '/builtin.content_tags/_ext.cloud_sea',
+          namePath: '/内容标签/云海',
+          viaParentCode: 'builtin.content_tags',
+          meta: { mediaDomain: 'image' }
+        },
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '峡谷',
+          fileCount: 1,
+          level: 1,
+          code: '_ext.canyon',
+          codePath: '/builtin.content_tags/_ext.canyon',
+          namePath: '/内容标签/峡谷',
+          viaParentCode: 'builtin.content_tags',
+          meta: { mediaDomain: 'image' }
+        },
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '晚霞余晖',
+          fileCount: 1,
+          level: 1,
+          code: '_ext.sunset_glow',
+          codePath: '/builtin.content_tags/_ext.sunset_glow',
+          namePath: '/内容标签/晚霞余晖',
+          viaParentCode: 'builtin.content_tags',
+          meta: { mediaDomain: 'image' }
+        },
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '日落原声',
+          fileCount: 1,
+          level: 1,
+          code: '_ext.audio_sunset',
+          codePath: '/builtin.content_tags/_ext.audio_sunset',
+          namePath: '/内容标签/日落原声',
+          viaParentCode: 'builtin.content_tags',
+          meta: { mediaDomain: 'audio' }
+        }
+      ]
+    }
+
+    await ctx.clusterSinglePanDimensionGroup(group, pathCountMap, tagFilesMap, {
+      workspaceId: 'ws_u1'
+    })
+
+    // 1. 不存在「自然景观分类」双生节点
+    expect(group.tags.some(t => t.tagValue === '自然景观分类')).toBe(false)
+    // 2. 云海/峡谷（同名簇归并）与晚霞余晖（原型竞争吸附）均挂在自然景观下且保留物理 codePath
+    const cloudSea = group.tags.find(t => t.code === '_ext.cloud_sea')!
+    const sunset = group.tags.find(t => t.code === '_ext.sunset_glow')!
+    const audioSunset = group.tags.find(t => t.code === '_ext.audio_sunset')!
+    expect(cloudSea.viaParentCode).toBe('omw.09334396.n')
+    expect(cloudSea.meta?.isClusterAbsorbed).toBe(true)
+    expect(cloudSea.codePath).toBe('/builtin.content_tags/_ext.cloud_sea')
+    expect(sunset.viaParentCode).toBe('omw.09334396.n')
+    expect(sunset.meta?.isClusterAbsorbed).toBe(true)
+    expect(sunset.codePath).toBe('/builtin.content_tags/_ext.sunset_glow')
+    // 3. 跨媒体域 audio 标签严禁被吸进 image 域自然景观
+    expect(audioSunset.viaParentCode).toBe('builtin.content_tags')
+    expect(audioSunset.meta?.isClusterAbsorbed).toBeUndefined()
+    // 4. 自然景观去重计数 = 4 ({img_1, img_2, img_3, img_4}) 且同步覆写 pathCountMap
+    const ontoParent = group.tags.find(t => t.code === 'omw.09334396.n')!
+    expect(ontoParent.fileCount).toBe(4)
+    expect(pathCountMap['/builtin.content_tags/omw.09334396.n']).toBe(4)
+    // 5. buildTagFilterSubClause 在本体父节点持有物理 codePath 时仍联合 OR ftr.tag_code IN 召回吸附成员
+    const sqlParams: any[] = []
+    const clause = ctx.buildTagFilterSubClause(ontoParent, sqlParams)
+    expect(clause).toContain('OR ftr.tag_code IN')
+    expect(sqlParams).toContain('_ext.cloud_sea')
+    expect(sqlParams).toContain('_ext.sunset_glow')
+    expect(sqlParams).not.toContain('_ext.audio_sunset')
+    // 6. invalidateDimensionGroupsCache 同步清空 _panClusterOwnedKeysByRoot 与 _panClusterChildrenMap
+    ctx.invalidateDimensionGroupsCache()
+    expect(ctx._panClusterChildrenMap.size).toBe(0)
+    expect(ctx._panClusterOwnedKeysByRoot.size).toBe(0)
+    db.close()
   })
 })
