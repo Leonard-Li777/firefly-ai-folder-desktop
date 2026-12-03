@@ -390,7 +390,14 @@ export class StageReusePlanner {
         if (r.path) rowByPath.set(r.path, r)
       }
     } catch (err) {
-      logger.warn(LogCategory.ANALYSIS_QUEUE, '[StageReusePlanner] 批量联查基础数据失败:', err)
+      if (!isNoSuchTableError(err)) {
+        logger.warn(
+          LogCategory.ANALYSIS_QUEUE,
+          '[StageReusePlanner] 批量联查基础数据失败，中止本批规划以防误判重跑:',
+          err
+        )
+        throw err
+      }
     }
 
     const fps = Array.from(
