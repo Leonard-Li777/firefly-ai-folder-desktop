@@ -187,5 +187,63 @@ describe('OrganizeVectorMatchOrchestrator (AC-3 / AC-7 / AC-8)', () => {
       await orchestrator.execute({ fileIds: [1], paths: ['文档'] })
       expect(getVectors).toHaveBeenCalledTimes(2)
     })
+
+    it('P0/P1 回归: buildBilingualMediaDomainKeywords 通过 parentName 收集 6 大介质细分受控概念，且 gemma 256/768 维度不失真', async () => {
+      const orchestrator = new OrganizeVectorMatchOrchestrator({
+        getDb: () => db,
+        getConfig: () =>
+          ({
+            getValue: (k: string) =>
+              k === 'AI_EMBEDDING_PROFILE'
+                ? 'gemma_unified'
+                : k === 'EMBEDDING_MRL_DIMENSION'
+                  ? 768
+                  : 'zh-CN'
+          }) as any,
+        getOmniService: () =>
+          ({
+            batchEmbedText: vi.fn(async (texts: string[], opts: any) => ({
+              vectors: texts.map(() => new Array(opts.dim).fill(1 / Math.sqrt(opts.dim))),
+              count: texts.length,
+              dim: opts.dim,
+              profile: opts.profile,
+              durationMs: 1
+            }))
+          }) as any,
+        getOmniClient: () =>
+          ({
+            getVectors: vi.fn(async (_fps: string[], dim: number) => ({
+              vectors: [
+                {
+                  fileFingerprint: 'fp_768',
+                  encoderId: 4,
+                  vector: new Array(dim).fill(1 / Math.sqrt(dim))
+                }
+              ]
+            }))
+          }) as any
+      })
+
+      // 验证通过 parentName 成功收集到 6 大介质细分维度下的子概念（每域远超 2 个根概念）
+      const keywords = orchestrator.buildBilingualMediaDomainKeywords(db, 'zh-CN')
+      expect((keywords.image || []).length).toBeGreaterThan(5)
+      expect((keywords.video || []).length).toBeGreaterThan(3)
+      expect((keywords.audio || []).length).toBeGreaterThan(3)
+      expect((keywords.document || []).length).toBeGreaterThan(5)
+      expect((keywords.code || []).length).toBeGreaterThan(3)
+      expect((keywords.archive || []).length).toBeGreaterThan(2)
+
+      // 验证 gemma_unified + EMBEDDING_MRL_DIMENSION=768 时 response.activeDim 保持 768 而非误报 512
+      db.prepare(
+        'INSERT INTO workspace_files (id, file_fingerprint, workspace_id, path, name) VALUES (7, ?, 1, ?, ?)'
+      ).run('fp_768', '/ws/demo.pdf', 'demo.pdf')
+      db.prepare(
+        'INSERT INTO files (file_fingerprint, extension, file_group, smart_name) VALUES (?, ?, ?, ?)'
+      ).run('fp_768', '.pdf', 'document', '技术规格')
+
+      const res = await orchestrator.execute({ fileIds: [7], paths: ['文档'] })
+      expect(res.activeProfile).toBe('gemma_unified')
+      expect(res.activeDim).toBe(768)
+    })
   })
 })

@@ -13,6 +13,7 @@ import {
   sanitizeDirectoryName
 } from '../../utils/helpers'
 import { cascadeDeletePinnedPaths, cascadeRenamePinnedPaths } from '../../utils/rescue-helpers'
+import { normalizePathKey } from '../../utils/reshape-directory-tree'
 import { UNCLASSIFIED_NAME } from './constants'
 
 interface UseOrganizeTreeParams {
@@ -85,16 +86,36 @@ export function useOrganizeTree({
     }
 
     const newKey =
-      pathParts.length > 1
-        ? `${pathParts.slice(0, -1).join('/')}/${trimmedName}`
-        : trimmedName
+      pathParts.length > 1 ? `${pathParts.slice(0, -1).join('/')}/${trimmedName}` : trimmedName
 
     setDraftTree(prev => renameByPath(prev, pathParts))
     setFinalTree(prev => renameByPath(prev, pathParts))
-    // 级联更新 userPinnedFileMap 与 rescuePinnedFileMap 路径前缀，防止重命名后滑块重塑蒸发
+    // 级联更新 userPinnedFileMap、rescuePinnedFileMap 与 preservedExistingFilesByPath 路径前缀，防止重命名后滑块重塑蒸发
     const storeState = useOrganizeStore.getState()
     storeState.setUserPinnedFileMap(prev => cascadeRenamePinnedPaths(prev, nodeKey, newKey))
     storeState.setRescuePinnedFileMap(prev => cascadeRenamePinnedPaths(prev, nodeKey, newKey))
+    const oldNorm = normalizePathKey(nodeKey)
+    const newNorm = normalizePathKey(newKey)
+    if (oldNorm && newNorm && oldNorm !== newNorm) {
+      const prevPreserved = storeState.preservedExistingFilesByPath || {}
+      let changed = false
+      const nextPreserved: Record<string, any[]> = {}
+      for (const [dirPath, files] of Object.entries(prevPreserved)) {
+        const normDir = normalizePathKey(dirPath)
+        if (normDir === oldNorm) {
+          nextPreserved[newNorm] = files
+          changed = true
+        } else if (normDir.startsWith(`${oldNorm}/`)) {
+          nextPreserved[`${newNorm}${normDir.slice(oldNorm.length)}`] = files
+          changed = true
+        } else {
+          nextPreserved[dirPath] = files
+        }
+      }
+      if (changed) {
+        storeState.setPreservedExistingFilesByPath(nextPreserved)
+      }
+    }
     toast.success(t('重命名目录成功'))
   }, [])
 
@@ -249,9 +270,7 @@ export function useOrganizeTree({
         const newTree = removeByPath(treeNodes, pathParts)
 
         if (formattedDeletedFiles.length > 0) {
-          let unclassifiedNode = newTree.find(
-            n => isUnclassifiedNodeName(n.name)
-          )
+          let unclassifiedNode = newTree.find(n => isUnclassifiedNodeName(n.name))
           if (!unclassifiedNode) {
             unclassifiedNode = {
               name: UNCLASSIFIED_NAME,
@@ -297,8 +316,26 @@ export function useOrganizeTree({
       setDraftTree(prev => recalculateNodeFileCounts(removeNodeOnly(prev, pathParts)))
 
       const storeState = useOrganizeStore.getState()
+      storeState.cancelPendingReshapeSync()
       storeState.setUserPinnedFileMap(prev => cascadeDeletePinnedPaths(prev, nodeKey))
       storeState.setRescuePinnedFileMap(prev => cascadeDeletePinnedPaths(prev, nodeKey))
+      const deletedNorm = normalizePathKey(nodeKey)
+      if (deletedNorm) {
+        const prevPreserved = storeState.preservedExistingFilesByPath || {}
+        let changed = false
+        const nextPreserved: Record<string, any[]> = {}
+        for (const [dirPath, files] of Object.entries(prevPreserved)) {
+          const normDir = normalizePathKey(dirPath)
+          if (normDir === deletedNorm || normDir.startsWith(`${deletedNorm}/`)) {
+            changed = true
+            continue
+          }
+          nextPreserved[dirPath] = files
+        }
+        if (changed) {
+          storeState.setPreservedExistingFilesByPath(nextPreserved)
+        }
+      }
 
       let updatedFinalTree: VirtualDirectoryNode[] = []
       if (storeState.stage === 'done') {
