@@ -13,6 +13,11 @@ import {
   type SemanticEvidence
 } from '../file-semantic-representation-service'
 import {
+  buildIntentAxisDirectoryTree,
+  parseSmartClusterIntent,
+  type IntentFileRecord
+} from './smart-cluster-intent-planner'
+import {
   LogCategory,
   logger,
   DIMENSION_CODES,
@@ -211,6 +216,11 @@ export class AISchemeGenerator {
         canonical_text?: string | null
         /** canonical 向量状态机（pending/ready/visual_only/skipped/failed） */
         canonical_vector_state?: string | null
+        /** 显式维度轴（文件类型/年份/作者）所需元数据 */
+        file_group?: string | null
+        author?: string | null
+        created_at?: string | number | null
+        modified_at?: string | number | null
       }>
 
       if (selectedFileIds && selectedFileIds.length > 0 && selectedFileIds.length <= 1000) {
@@ -218,8 +228,9 @@ export class AISchemeGenerator {
         targetRows = this.provider.db
           .prepare(`
             SELECT
-              wf.id, wf.path, wf.name, wf.file_fingerprint,
-              f.smart_name, f.description, fc.file_fingerprint AS contents_fp,
+              wf.id, wf.path, wf.name, wf.file_fingerprint, wf.modified_at,
+              f.smart_name, f.description, f.file_group, f.author, f.created_at,
+              fc.file_fingerprint AS contents_fp,
               f.canonical_text, f.canonical_vector_state,
               fc.content, fc.ocr, fc.asr, fc.lrc, fc.exif
             FROM workspace_files wf
@@ -232,8 +243,9 @@ export class AISchemeGenerator {
         const rows = this.provider.db
           .prepare(`
             SELECT
-              wf.id, wf.path, wf.name, wf.file_fingerprint,
-              f.smart_name, f.description, fc.file_fingerprint AS contents_fp,
+              wf.id, wf.path, wf.name, wf.file_fingerprint, wf.modified_at,
+              f.smart_name, f.description, f.file_group, f.author, f.created_at,
+              fc.file_fingerprint AS contents_fp,
               f.canonical_text, f.canonical_vector_state,
               fc.content, fc.ocr, fc.asr, fc.lrc, fc.exif
             FROM workspace_files wf
@@ -398,9 +410,77 @@ export class AISchemeGenerator {
         distanceThreshold = Math.max(0.05, Math.min(0.95, 1.0 - sim))
       }
 
+      // 3.5 解析用户自然语言整理意图：若命中显式组织轴（如「按项目与文件类型归档」「按年份与财务类型归类」），
+      // 走显式维度轴 + 簇内 Omni HAC 混合编排；未命中显式轴时，将剥离指令壳后的纯净语义主题透传给 Omni HAC。
+      const parsedIntent = parseSmartClusterIntent(userPrompt)
+      if (parsedIntent.hasExplicitAxes) {
+        const docByFp = new Map<string, OmniClusterDocument>()
+        for (const d of clusterDocs) {
+          docByFp.set(d.fingerprint, d)
+        }
+        const admittedFps = new Set(clusterDocs.map(d => d.fingerprint))
+        const intentFiles: IntentFileRecord[] = targetRows
+          .filter(r => r.file_fingerprint && admittedFps.has(r.file_fingerprint))
+          .map(r => ({
+            id: r.id,
+            fileFingerprint: r.file_fingerprint,
+            name: r.smart_name || r.name,
+            rawName: r.name,
+            path: r.path,
+            createdAt: r.created_at,
+            modifiedAt: r.modified_at,
+            author: r.author,
+            fileGroup: r.file_group
+          }))
+
+        logger.debug(
+          LogCategory.FILE_ORGANIZATION,
+          `[HAC智能聚类] 命中显式组织轴 [${parsedIntent.axes.join(' -> ')}], residualTopic="${parsedIntent.residualTopic || 'none'}", 文件数=${intentFiles.length}`
+        )
+
+        const axisResult = await buildIntentAxisDirectoryTree({
+          intent: parsedIntent,
+          files: intentFiles,
+          maxDepth: options?.maxDepth ?? 3,
+          maxRootDirectories: options?.maxRootDirectories ?? 20,
+          maxSubdirectories: options?.maxSubdirectories ?? 12,
+          runHacOnFingerprints: async (fps, hacPrompt, hacMaxDepth, hacMaxRoots) => {
+            const subDocs = fps
+              .map(fp => docByFp.get(fp))
+              .filter((d): d is OmniClusterDocument => Boolean(d))
+            if (subDocs.length < 2) return null
+            const subRes = await omniService.clusterDocuments({
+              documents: subDocs,
+              prompt: hacPrompt,
+              embeddingProfile,
+              embeddingDim,
+              distanceThreshold,
+              maxLeafSize: options?.maxLeafSize ?? HAC_DEFAULT_MAX_LEAF_SIZE,
+              maxDepth: hacMaxDepth,
+              maxRootDirectories: hacMaxRoots,
+              maxSubdirectories: options?.maxSubdirectories,
+              clusteringMode: options?.clusteringMode
+            })
+            return subRes?.success && subRes.result ? subRes.result : null
+          }
+        })
+
+        return {
+          summary: t('端侧 HAC 智能聚类完成，共识别出 {count} 个主题目录 (耗时 {ms}ms)', {
+            count: axisResult.clusterCount,
+            ms: axisResult.durationMs
+          }),
+          directories: axisResult.directories,
+          isReadOnly: false
+        }
+      }
+
+      const effectivePrompt =
+        parsedIntent.residualTopic || (userPrompt && userPrompt.trim() ? userPrompt.trim() : undefined)
+
       const clusterRes = await omniService.clusterDocuments({
         documents: clusterDocs,
-        prompt: userPrompt && userPrompt.trim() ? userPrompt.trim() : undefined,
+        prompt: effectivePrompt,
         embeddingProfile,
         embeddingDim,
         distanceThreshold,
