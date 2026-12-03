@@ -180,6 +180,7 @@ describe('DimensionTreeSidebar 树形引导线（showLine）与层级连线完�
         name: '内容标签',
         code: 'builtin.content_tags',
         level: 0,
+        metadata: { flag: { isPanDimension: true } },
         tags: [
           {
             dimensionId: 28,

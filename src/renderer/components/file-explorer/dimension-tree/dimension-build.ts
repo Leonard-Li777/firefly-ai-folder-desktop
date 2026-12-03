@@ -1081,13 +1081,7 @@ export function buildDimensionTree(
         // 泛维度组尾部未归类长尾平铺标签原生折叠容器收口（Spec §2.3）：
         // 仅当 lvl === 0 && maxScaleDepth > 2 且尾部平铺标签数 > PAN_FLAT_OVERFLOW_THRESHOLD (8) 时，
         // 包装为标准原生折叠容器节点（meta.isOverflowBucket = true），零侵入虚拟滚动与树形连线。
-        const isPanGroupForOverflow =
-          isPanDimension(group) ||
-          group.code === 'builtin.content_tags' ||
-          group.id === 28 ||
-          group.id === 4 ||
-          group.id === 16
-        if (lvl === 0 && maxScaleDepth > 2 && isPanGroupForOverflow && finalDirectTags.length > 0) {
+        if (lvl === 0 && maxScaleDepth > 2 && isPanDimension(group) && finalDirectTags.length > 0) {
           const parentKey = group.code || group.name
           const structuredTags: DimensionTag[] = []
           const flatOrphanTags: DimensionTag[] = []
