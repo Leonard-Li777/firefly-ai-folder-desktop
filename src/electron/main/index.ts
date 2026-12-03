@@ -19,6 +19,15 @@ import fixPath from 'fix-path'
 // 精确记录静态 import 图求值结束时刻（ESM import 会提升至模块体前求值，W0-02 §9）
 mark('mod:imports:evaluated')
 
+/** 统一主进程 SYSTEM 告警适配器：未传 error 时避免向 logger.warn 透传 undefined 尾缀 */
+function logSystemWarn(message: string, error?: unknown): void {
+  if (error === undefined) {
+    logger.warn(LogCategory.SYSTEM, message)
+  } else {
+    logger.warn(LogCategory.SYSTEM, message, error)
+  }
+}
+
 // IO-02 同步 I/O 插桩入口接线：仅非生产构建且显式开启 FF_SYNC_IO_INSTRUMENT=1 时在最早期生效；
 // 生产构建由 __IS_DEV__ 死代码消除与 vite 插件双重剥离，确保不打入正式产物。
 if (__IS_DEV__ && process.env.FF_SYNC_IO_INSTRUMENT === '1') {
@@ -32,7 +41,7 @@ if (__IS_DEV__ && process.env.FF_SYNC_IO_INSTRUMENT === '1') {
     logger: {
       warn: (message, error) => {
         try {
-          logger.warn(LogCategory.SYSTEM, message, error)
+          logSystemWarn(message, error)
         } catch {
           console.warn(message, error)
         }
@@ -878,7 +887,7 @@ app.on('ready', async () => {
   // IO-03 主进程事件循环延迟监控（dev / FF_EVENT_LOOP_MONITOR=1 canary 默认启用；生产构建门禁关闭）
   startEventLoopDelayMonitor({
     logger: {
-      warn: (message, error) => logger.warn(LogCategory.SYSTEM, message, error)
+      warn: logSystemWarn
     },
     reporter: (event, properties) => {
       postHogMain.capture(event, properties)
@@ -888,7 +897,7 @@ app.on('ready', async () => {
   startIpcDiagnostics({
     logger: {
       info: message => logger.info(LogCategory.SYSTEM, message),
-      warn: (message, error) => logger.warn(LogCategory.SYSTEM, message, error)
+      warn: logSystemWarn
     }
   })
   // 本地开发模式：建窗前完成 DevToolsActivePort + /json/version 真值核验与镜像发布；

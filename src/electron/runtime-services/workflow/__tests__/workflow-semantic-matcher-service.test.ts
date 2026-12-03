@@ -489,4 +489,83 @@ describe('WorkflowSemanticMatcherService (Stage B)', () => {
     expect(recordedTimeouts.length).toBeGreaterThanOrEqual(1)
     expect(recordedTimeouts[0]).toBe(60000)
   })
+
+  it('前后台并发隔离: 前台请求 4.5s 超时降级后，后台 60s gemma 预热仍持续完成并写入缓存', async () => {
+    vi.useFakeTimers()
+    try {
+      const manyWorkflows: LocalWorkflowRecord[] = Array.from({ length: 16 }, (_, idx) => ({
+        id: `builtin.workflow.concurrent-gemma-${idx}`,
+        name: `并发隔离流_${idx}`,
+        summary: `验证前后台超时隔离_${idx}`,
+        persona: 'general',
+        preset_directory_tree: { name: `目录_${idx}` },
+        workspace_config: { extensionWeights: { '.pdf': 1 } },
+        extensionWeights: { '.pdf': 1 },
+        source: 'official',
+        category: 'office',
+        icon: 'folder',
+        is_active: 1
+      }))
+
+      vi.spyOn(ConfigDbManager, 'getInstance').mockReturnValue({
+        getCurrentLanguage: () => 'zh-CN',
+        getLocalWorkflows: () => manyWorkflows
+      } as any)
+
+      // 清空缓存确保触发首次 4500ms 预算分支
+      ;(matcher as any).lruCache.clear()
+      ;(matcher as any).officialPrewarmInflight.clear()
+
+      let officialBatchSignal: AbortSignal | undefined
+      let resolveSlowPrewarm!: (res: any) => void
+      vi.spyOn(OmniService, 'getInstance').mockReturnValue({
+        isReady: () => true,
+        resolveEmbeddingTarget: async () => ({ profile: 'gemma_unified', dim: 512 }),
+        batchEmbedText: vi.fn((texts: string[], opts?: { signal?: AbortSignal }) => {
+          if (texts.length === 16) {
+            officialBatchSignal = opts?.signal
+            return new Promise(resolve => {
+              resolveSlowPrewarm = resolve
+            })
+          }
+          return Promise.resolve({
+            vectors: [[1, 0]],
+            count: 1,
+            dim: 512,
+            profile: 'gemma_unified',
+            durationMs: 2
+          })
+        })
+      } as any)
+
+      const req: WorkflowSemanticsScoreRequest = {
+        probeSeq: 201,
+        dirPath: 'D:\\Test\\ConcurrentIsolation',
+        countsByExt: { pdf: 10 }
+      }
+      const pendingScore = matcher.scoreWorkflowSemantics(req)
+
+      // 推进 4500ms 触发前台请求超时，但官方后台 singleflight 未传 signal 不被中止
+      await vi.advanceTimersByTimeAsync(4600)
+      const firstRes = await pendingScore
+      expect(firstRes).toMatchObject({ status: 'degraded', reason: 'timeout' })
+      expect(officialBatchSignal).toBeUndefined()
+
+      // 后台继续完成并写入 lruCache
+      resolveSlowPrewarm({
+        vectors: manyWorkflows.map(() => [1, 0]),
+        count: 16,
+        dim: 512,
+        profile: 'gemma_unified',
+        durationMs: 12000
+      })
+      await vi.advanceTimersByTimeAsync(10)
+
+      // 后续前台请求命中已落盘的 lruCache，直接完成
+      const secondRes = await matcher.scoreWorkflowSemantics({ ...req, probeSeq: 202 })
+      expect(secondRes.status).toBe('ok')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
 })
