@@ -1,6 +1,11 @@
 import Database from 'better-sqlite3'
 import { describe, expect, it } from 'vitest'
-import { GENESIS_V1_SCHEMA, migrations } from '../database'
+import {
+  GENESIS_DIMENSION_TREE_SNAPSHOT_DDL,
+  GENESIS_V1_SCHEMA,
+  ensureDimensionTreeSnapshotTable,
+  migrations
+} from '../database'
 
 function createGenesisDb(): Database.Database {
   const db = new Database(':memory:')
@@ -215,6 +220,37 @@ describe('Ticket 01: Genesis V1 维度树覆盖索引、快照表与内核 Trigg
       const elapsedMs = performance.now() - start
       expect(getTreeRev(db)).toBe(revBefore)
       expect(elapsedMs).toBeLessThan(3000)
+    } finally {
+      db.close()
+    }
+  })
+
+  it('既有 version=1 旧库缺失 dimension_tree_snapshots 时，ensureDimensionTreeSnapshotTable 自动按创世 DDL 幂等补建', () => {
+    const db = createGenesisDb()
+    try {
+      db.exec('DROP TABLE IF EXISTS dimension_tree_snapshots;')
+      expect(
+        db
+          .prepare(
+            `SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'dimension_tree_snapshots'`
+          )
+          .get()
+      ).toBeUndefined()
+
+      expect(ensureDimensionTreeSnapshotTable(db)).toBe(true)
+      // 二次调用保持幂等，不重复执行 DDL
+      expect(ensureDimensionTreeSnapshotTable(db)).toBe(false)
+
+      expect(
+        db
+          .prepare(
+            `SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'dimension_tree_snapshots'`
+          )
+          .get()
+      ).toBeDefined()
+      expect(GENESIS_DIMENSION_TREE_SNAPSHOT_DDL).toContain(
+        'CREATE TABLE IF NOT EXISTS dimension_tree_snapshots'
+      )
     } finally {
       db.close()
     }
