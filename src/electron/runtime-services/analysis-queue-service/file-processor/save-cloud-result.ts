@@ -635,31 +635,26 @@ export async function saveCloudResult(
     runTransaction()
     queueFtsSync(fileFingerprint)
     // Phase 3 写路径增量维护：新落库的内容标签按 O(K) 质心相似度尝试吸附入既有持久化快照簇（零阻塞）
-    if (tagsChanged && Array.isArray(cloudResult.tags) && cloudResult.tags.length > 0) {
+    if (tagsChanged && Array.isArray(data?.tags) && data.tags.length > 0 && workspaceId != null) {
       try {
-        const wsRow = db
-          .prepare('SELECT workspace_id FROM workspace_files WHERE file_fingerprint = ? LIMIT 1')
-          .get(fileFingerprint) as { workspace_id?: number | string } | undefined
-        if (wsRow?.workspace_id !== undefined && wsRow?.workspace_id !== null) {
-          const newTagKeys = cloudResult.tags
-            .map((t: any) => String(t?.code || t?.name || '').trim())
-            .filter(Boolean)
-          if (newTagKeys.length > 0) {
-            const cfg = ConfigOrchestrator.getInstance()
-            const rawProf = cfg.getValue<string>('AI_EMBEDDING_PROFILE') || 'classic_light'
-            const isGemma = rawProf.includes('gemma')
-            const profile = isGemma ? 'gemma_unified' : 'classic_light'
-            const dim = isGemma ? cfg.getValue<number>('EMBEDDING_MRL_DIMENSION') || 512 : 384
-            incrementalAbsorbNewTagsOnWritePath(
-              db,
-              String(wsRow.workspace_id),
-              concept('内容标签'),
-              'general',
-              newTagKeys,
-              profile,
-              dim
-            )
-          }
+        const newTagKeys = data.tags
+          .map((t: any) => String(t?.code || t?.name || '').trim())
+          .filter(Boolean)
+        if (newTagKeys.length > 0) {
+          const cfg = ConfigOrchestrator.getInstance()
+          const rawProf = cfg.getValue<string>('AI_EMBEDDING_PROFILE') || 'classic_light'
+          const isGemma = rawProf.includes('gemma')
+          const profile = isGemma ? 'gemma_unified' : 'classic_light'
+          const dim = isGemma ? cfg.getValue<number>('EMBEDDING_MRL_DIMENSION') || 512 : 384
+          incrementalAbsorbNewTagsOnWritePath(
+            db,
+            String(workspaceId),
+            concept('内容标签'),
+            'general',
+            newTagKeys,
+            profile,
+            dim
+          )
         }
       } catch (absorbErr) {
         logger.warn(
