@@ -1,6 +1,13 @@
 import { BrowserWindow } from 'electron'
 import { LogCategory, logger } from '@firefly/shared'
-import type { AnalysisQueueSnapshot, AnalysisStats } from '@firefly/types'
+import type {
+  AnalysisQueueItem,
+  AnalysisQueueSnapshot,
+  AnalysisStats,
+  QueueLifecyclePhase,
+  VideoBackfillSnapshot,
+  WarmupHintCode
+} from '@firefly/types'
 import { t } from '@app/languages'
 import {
   broadcastToRenderers,
@@ -15,7 +22,37 @@ import { QueueManager, type QueueUpdateHint } from './queue-manager'
 export const ANALYSIS_QUEUE_CHANNEL = 'analysis-queue-updated'
 export const ANALYSIS_QUEUE_BUCKET_KIND = 'analysis-queue'
 export const MAX_TERMINAL_DELTAS_PER_BUCKET = 500
+export const MAX_DELTA_ITEMS_PER_BUCKET = 500
 const OVERFLOW_WARN_THROTTLE_MS = 5000
+
+export interface QueueMetaPatch {
+  running: boolean
+  status?: string
+  activeRunningWorkspaceId: number | null
+  runningWorkspaceStack: number[]
+  /** 显式 null 表示清空已有值（防止 JSON 丢弃 undefined 导致前端残留旧态） */
+  currentItemId?: number | null
+  currentAnalyzingItem?: AnalysisQueueItem | null
+  lifecyclePhase?: QueueLifecyclePhase
+  warmupHintCode?: WarmupHintCode | null
+  videoBackfill?: VideoBackfillSnapshot
+}
+
+export interface AnalysisItemDelta {
+  id: number
+  workspaceId?: number | string | null
+  status: 'pending' | 'analyzing' | 'completed' | 'failed'
+  progress: number
+  stage?: number
+  analysisStage?: number
+  analysisStats?: AnalysisStats
+  /** 显式 null 表示清除历史降级/错误状态（如失败项重试回 pending） */
+  analysisStatus?: 'analysis_degraded' | null
+  degradedMetadata?: Record<string, unknown> | null
+  error?: string | null
+  fromCache?: boolean
+  updatedAt: number
+}
 
 export interface AnalysisTerminalDelta {
   id: number
@@ -28,17 +65,37 @@ export interface AnalysisTerminalDelta {
   itemType?: 'file' | 'directory'
 }
 
-export interface AnalysisQueueUpdatePayload {
-  channel: typeof ANALYSIS_QUEUE_CHANNEL
-  wsId: string
-  seq: number
-  snapshotSeq?: number
-  resyncRequired?: boolean
-  snapshot: AnalysisQueueSnapshot
-  terminalDeltas: AnalysisTerminalDelta[]
-}
+export type AnalysisQueueUpdatePayload =
+  | {
+      channel: typeof ANALYSIS_QUEUE_CHANNEL
+      frameType: 'full'
+      wsId: string
+      seq: number
+      snapshotSeq: number
+      resyncRequired?: boolean
+      snapshot: AnalysisQueueSnapshot
+      terminalDeltas: AnalysisTerminalDelta[]
+    }
+  | {
+      channel: typeof ANALYSIS_QUEUE_CHANNEL
+      frameType: 'delta'
+      wsId: string
+      seq: number
+      snapshotSeq: number
+      resyncRequired?: boolean
+      metaPatch: QueueMetaPatch
+      addedItems?: AnalysisQueueItem[]
+      removedIds?: number[]
+      itemDeltas: AnalysisItemDelta[]
+      terminalDeltas: AnalysisTerminalDelta[]
+    }
 
 interface BucketDeltaBuffer {
+  /** 同窗口 full 优先覆盖 delta（不变量 #1） */
+  forceFull: boolean
+  pendingItemDeltas: Map<number, AnalysisItemDelta>
+  pendingAddedItems: Map<number, AnalysisQueueItem>
+  pendingRemovedIds: Set<number>
   pendingTerminalDeltas: AnalysisTerminalDelta[]
   resyncRequired: boolean
   lastWarnAt: number
@@ -112,18 +169,62 @@ export class AnalysisWriteDispatcher {
     return next
   }
 
+  private buildMetaPatch(snapshot: AnalysisQueueSnapshot): QueueMetaPatch {
+    const snapAny = snapshot as any
+    return {
+      running: Boolean(snapshot.running),
+      ...(snapAny.status !== undefined ? { status: snapAny.status } : {}),
+      activeRunningWorkspaceId: snapshot.activeRunningWorkspaceId ?? null,
+      runningWorkspaceStack: Array.isArray(snapshot.runningWorkspaceStack)
+        ? snapshot.runningWorkspaceStack.slice()
+        : [],
+      currentItemId: snapAny.currentItemId ?? snapshot.currentAnalyzingItem?.id ?? null,
+      currentAnalyzingItem: snapshot.currentAnalyzingItem ?? null,
+      ...(snapshot.lifecyclePhase !== undefined ? { lifecyclePhase: snapshot.lifecyclePhase } : {}),
+      warmupHintCode: snapshot.warmupHintCode ?? null,
+      ...(snapshot.videoBackfill !== undefined ? { videoBackfill: snapshot.videoBackfill } : {})
+    }
+  }
+
   private buildPayloadForBucket(wsKey: string, seq?: number): AnalysisQueueUpdatePayload {
     const snapshot = this.getSnapshot()
     const buf = this.getOrCreateBucketBuffer(wsKey)
     const bucketSeq = seq ?? this.nextBucketSeq(wsKey)
     this.globalSnapshotSeq += 1
+
+    const hasIncremental =
+      buf.pendingItemDeltas.size > 0 ||
+      buf.pendingAddedItems.size > 0 ||
+      buf.pendingRemovedIds.size > 0
+
+    // 不变量 #1：同窗口 full 优先覆盖 delta；无增量载荷时默认下发 full
+    if (buf.forceFull || !hasIncremental) {
+      return {
+        channel: ANALYSIS_QUEUE_CHANNEL,
+        frameType: 'full',
+        wsId: wsKey,
+        seq: bucketSeq,
+        snapshotSeq: this.globalSnapshotSeq,
+        ...(buf.resyncRequired ? { resyncRequired: true } : {}),
+        snapshot,
+        terminalDeltas: buf.pendingTerminalDeltas.slice()
+      }
+    }
+
+    const addedItems = Array.from(buf.pendingAddedItems.values())
+    const removedIds = Array.from(buf.pendingRemovedIds.values())
+    const itemDeltas = Array.from(buf.pendingItemDeltas.values())
     return {
       channel: ANALYSIS_QUEUE_CHANNEL,
+      frameType: 'delta',
       wsId: wsKey,
       seq: bucketSeq,
       snapshotSeq: this.globalSnapshotSeq,
       ...(buf.resyncRequired ? { resyncRequired: true } : {}),
-      snapshot,
+      metaPatch: this.buildMetaPatch(snapshot),
+      ...(addedItems.length > 0 ? { addedItems } : {}),
+      ...(removedIds.length > 0 ? { removedIds } : {}),
+      itemDeltas,
       terminalDeltas: buf.pendingTerminalDeltas.slice()
     }
   }
@@ -138,6 +239,10 @@ export class AnalysisWriteDispatcher {
     let buf = this.bucketBuffers.get(wsKey)
     if (!buf) {
       buf = {
+        forceFull: false,
+        pendingItemDeltas: new Map(),
+        pendingAddedItems: new Map(),
+        pendingRemovedIds: new Set(),
         pendingTerminalDeltas: [],
         resyncRequired: false,
         lastWarnAt: 0
@@ -145,6 +250,68 @@ export class AnalysisWriteDispatcher {
       this.bucketBuffers.set(wsKey, buf)
     }
     return buf
+  }
+
+  private upgradeBucketToFull(buf: BucketDeltaBuffer, markResyncIfNoWindow: boolean): void {
+    buf.forceFull = true
+    buf.pendingItemDeltas.clear()
+    buf.pendingAddedItems.clear()
+    buf.pendingRemovedIds.clear()
+    if (markResyncIfNoWindow && this.getAliveWindows().length === 0) {
+      buf.resyncRequired = true
+    }
+  }
+
+  private recordIncrementalHint(wsKey: string, hint: QueueUpdateHint): void {
+    const buf = this.getOrCreateBucketBuffer(wsKey)
+    const hasIncremental = Boolean(
+      hint.itemDelta ||
+      (hint.addedItems && hint.addedItems.length > 0) ||
+      (hint.removedIds && hint.removedIds.length > 0)
+    )
+
+    if (hint.frameType === 'full' || (!hasIncremental && hint.frameType !== 'delta')) {
+      // 不变量 #1：full 优先覆盖 delta，清空待发增量
+      this.upgradeBucketToFull(buf, false)
+      return
+    }
+
+    // 已经升级为 full 的桶不再累积冗余增量项
+    if (buf.forceFull) return
+
+    if (hint.addedItems) {
+      for (const added of hint.addedItems) {
+        if (added && added.id != null) {
+          buf.pendingRemovedIds.delete(added.id)
+          buf.pendingAddedItems.set(added.id, added)
+        }
+      }
+    }
+    if (hint.removedIds) {
+      for (const removedId of hint.removedIds) {
+        buf.pendingAddedItems.delete(removedId)
+        buf.pendingItemDeltas.delete(removedId)
+        buf.pendingRemovedIds.add(removedId)
+      }
+    }
+    if (hint.itemDelta) {
+      buf.pendingItemDeltas.set(hint.itemDelta.id, hint.itemDelta as AnalysisItemDelta)
+    }
+
+    // 不变量 #2：itemDeltas + addedItems + removedIds > 500 时清空增量并自动升级为 full（无存活窗口同时置 resyncRequired）
+    const totalDeltaCount =
+      buf.pendingItemDeltas.size + buf.pendingAddedItems.size + buf.pendingRemovedIds.size
+    if (totalDeltaCount > MAX_DELTA_ITEMS_PER_BUCKET) {
+      this.upgradeBucketToFull(buf, true)
+      const now = Date.now()
+      if (now - buf.lastWarnAt >= OVERFLOW_WARN_THROTTLE_MS) {
+        buf.lastWarnAt = now
+        logger.warn(
+          LogCategory.MAIN,
+          `[AnalysisQueue] 桶 ${wsKey} 增量条目数 (${totalDeltaCount}) 超过上限 ${MAX_DELTA_ITEMS_PER_BUCKET}，已自动升级为 full 快照`
+        )
+      }
+    }
   }
 
   private getAliveWindows(): BrowserWindow[] {
@@ -196,11 +363,15 @@ export class AnalysisWriteDispatcher {
     const buf = this.bucketBuffers.get(wsKey)
     if (!buf) return
     if (sent === windows.length) {
-      // 必须全部存活窗口都发送成功后才按帧一次性清空
+      // 不变量 #3：必须全部存活窗口都发送成功后才按帧一次性消费清空缓冲
+      buf.forceFull = false
+      buf.pendingItemDeltas.clear()
+      buf.pendingAddedItems.clear()
+      buf.pendingRemovedIds.clear()
       buf.pendingTerminalDeltas.length = 0
       buf.resyncRequired = false
     } else {
-      // 部分窗口发送异常：保留缓冲并标记 resyncRequired，防止该窗口永久漏终态
+      // 部分窗口发送异常：保留缓冲并标记 resyncRequired，防止该窗口永久漏状态
       buf.resyncRequired = true
     }
   }
@@ -255,11 +426,24 @@ export class AnalysisWriteDispatcher {
     item.status = status
     item.progress = progress
     item.updatedAt = Date.now()
-    if (error !== undefined) item.error = error
+    const clearingError = error === undefined && (status === 'pending' || status === 'analyzing')
+    if (error !== undefined) {
+      item.error = error
+    } else if (clearingError) {
+      item.error = undefined
+    }
     if (extra?.analysisStats) item.analysisStats = extra.analysisStats
     if (extra?.fromCache !== undefined) item.fromCache = extra.fromCache
-    if (extra?.analysisStatus) (item as any).analysisStatus = extra.analysisStatus
-    if (extra?.degradedMetadata) (item as any).degradedMetadata = extra.degradedMetadata
+    if (extra?.analysisStatus) {
+      ;(item as any).analysisStatus = extra.analysisStatus
+    } else if (clearingError) {
+      ;(item as any).analysisStatus = undefined
+    }
+    if (extra?.degradedMetadata) {
+      ;(item as any).degradedMetadata = extra.degradedMetadata
+    } else if (clearingError) {
+      ;(item as any).degradedMetadata = undefined
+    }
 
     const currentStage =
       extra?.analysisStage ??
@@ -291,6 +475,29 @@ export class AnalysisWriteDispatcher {
       }
     }
 
+    const itemDelta: AnalysisItemDelta = {
+      id: item.id,
+      workspaceId: item.workspaceId ?? null,
+      status,
+      progress,
+      ...(item.stage !== undefined ? { stage: Number(item.stage) } : {}),
+      ...(item.analysisStage !== undefined ? { analysisStage: item.analysisStage } : {}),
+      ...(item.analysisStats !== undefined ? { analysisStats: item.analysisStats } : {}),
+      ...(extra?.analysisStatus
+        ? { analysisStatus: extra.analysisStatus }
+        : clearingError
+          ? { analysisStatus: null }
+          : {}),
+      ...(extra?.degradedMetadata
+        ? { degradedMetadata: extra.degradedMetadata }
+        : clearingError
+          ? { degradedMetadata: null }
+          : {}),
+      ...(error !== undefined ? { error } : clearingError ? { error: null } : {}),
+      ...(item.fromCache !== undefined ? { fromCache: item.fromCache } : {}),
+      updatedAt: item.updatedAt
+    }
+
     if (status === 'completed' || status === 'failed') {
       const terminalDelta: AnalysisTerminalDelta = {
         id: item.id,
@@ -302,7 +509,12 @@ export class AnalysisWriteDispatcher {
         isDirectory: item.itemType === 'directory',
         itemType: item.itemType
       }
-      this.emitUpdate({ wsId: item.workspaceId ?? null, terminalDelta })
+      this.emitUpdate({
+        wsId: item.workspaceId ?? null,
+        frameType: 'delta',
+        itemDelta,
+        terminalDelta
+      })
 
       try {
         const windows = BrowserWindow.getAllWindows()
@@ -320,7 +532,11 @@ export class AnalysisWriteDispatcher {
         logger.warn(LogCategory.MAIN, '[AnalysisQueue] 发送文件分析更新通知失败:', e)
       }
     } else {
-      this.emitUpdate({ wsId: item.workspaceId ?? null })
+      this.emitUpdate({
+        wsId: item.workspaceId ?? null,
+        frameType: 'delta',
+        itemDelta
+      })
     }
   }
 
@@ -340,7 +556,10 @@ export class AnalysisWriteDispatcher {
   }
 
   emitUpdate(hint?: QueueUpdateHint): void {
-    const wsKey = this.getBucketKey(hint?.wsId ?? hint?.terminalDelta?.workspaceId)
+    const wsKey = this.getBucketKey(
+      hint?.wsId ?? hint?.itemDelta?.workspaceId ?? hint?.terminalDelta?.workspaceId
+    )
+    this.recordIncrementalHint(wsKey, hint ?? { frameType: 'full' })
     if (hint?.terminalDelta) {
       this.recordTerminalDelta(wsKey, hint.terminalDelta as AnalysisTerminalDelta)
     }
