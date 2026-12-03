@@ -121,9 +121,6 @@ export function buildOverrideLockSets(
   for (const ov of groupOverrides) {
     if (ov.targetClusterId) {
       lockedClusterIds.add(ov.targetClusterId)
-      if (ov.overrideType === 'split') {
-        splitClusterIds.add(ov.targetClusterId)
-      }
     }
     if (ov.payload?.memberKey) {
       lockedMemberKeys.add(ov.payload.memberKey)
@@ -132,6 +129,14 @@ export function buildOverrideLockSets(
       for (const mk of ov.payload.pinnedMemberKeys) {
         if (mk) lockedMemberKeys.add(mk)
       }
+    }
+    if (Array.isArray(ov.payload?.releasedMemberKeys) && ov.payload.releasedMemberKeys.length > 0) {
+      for (const mk of ov.payload.releasedMemberKeys) {
+        if (mk) lockedMemberKeys.add(mk)
+      }
+    } else if (ov.overrideType === 'split' && ov.targetClusterId) {
+      // 兼容历史无 releasedMemberKeys 的旧 split 覆写记录：回退查 pan_cluster_snapshots
+      splitClusterIds.add(ov.targetClusterId)
     }
   }
 

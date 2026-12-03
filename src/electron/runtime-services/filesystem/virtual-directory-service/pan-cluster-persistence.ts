@@ -39,6 +39,8 @@ export interface UserClusterOverrideRecord {
     pinnedMemberKeys?: string[]
     pinnedDisplayName?: string
     pinnedMediaDomain?: string
+    /** split 拆散时自包含快照的释放成员键，防二次重聚覆写 pan_cluster_snapshots 后锁失效 */
+    releasedMemberKeys?: string[]
     memberKey?: string
     destinationClusterId?: string
     destinationDisplayName?: string
@@ -312,9 +314,9 @@ export function loadPanClusterSnapshots(
          WHERE workspace_id = ? AND root_group_code = ? AND media_domain = ? AND embedding_profile = ?`
 
     const profileKey = resolvePanClusterSnapshotProfileKey(embeddingProfile)
-    const rows = db
-      .prepare(sql)
-      .all(workspaceId, rootGroupCode, mediaDomain, profileKey) as Array<Record<string, any>>
+    const rows = db.prepare(sql).all(workspaceId, rootGroupCode, mediaDomain, profileKey) as Array<
+      Record<string, any>
+    >
 
     if (!Array.isArray(rows) || rows.length === 0) return []
     const result: PanClusterSnapshotRecord[] = []
@@ -536,6 +538,52 @@ export function upsertUserClusterOverride(
 ): boolean {
   if (!db || typeof db.prepare !== 'function') return false
   try {
+    let payloadToSave = { ...(override.payload || {}) }
+    // Spec §2.3 Step 1 & NEVER #6：split 覆写写入时将目标簇成员键自包含持久化至 payload.releasedMemberKeys，
+    // 避免首次重聚执行 savePanClusterSnapshots (DELETE+INSERT) 后二次重聚反查快照失效。
+    if (
+      override.overrideType === 'split' &&
+      (!Array.isArray(payloadToSave.releasedMemberKeys) ||
+        payloadToSave.releasedMemberKeys.length === 0) &&
+      override.targetClusterId
+    ) {
+      try {
+        const snapRows = db
+          .prepare(
+            `SELECT member_tag_keys_json FROM pan_cluster_snapshots
+             WHERE workspace_id = ? AND root_group_code = ? AND cluster_id = ?`
+          )
+          .all(override.workspaceId, override.rootGroupCode, override.targetClusterId) as Array<{
+          member_tag_keys_json: string
+        }>
+        const collected = new Set<string>()
+        for (const r of snapRows) {
+          try {
+            const parsed = JSON.parse(r.member_tag_keys_json || '[]')
+            if (Array.isArray(parsed)) {
+              for (const k of parsed) {
+                if (typeof k === 'string' && k.trim()) collected.add(k.trim())
+              }
+            }
+          } catch {
+            // 忽略单行脏 JSON
+          }
+        }
+        if (collected.size > 0) {
+          payloadToSave = {
+            ...payloadToSave,
+            releasedMemberKeys: Array.from(collected)
+          }
+        }
+      } catch (snapErr) {
+        logger.debug(
+          LogCategory.VIRTUAL_DIRECTORY,
+          `[PanClusterPersistence] split 回填 releasedMemberKeys 跳过 (clusterId=${override.targetClusterId}):`,
+          snapErr
+        )
+      }
+    }
+
     db.prepare(
       `INSERT OR REPLACE INTO user_cluster_overrides (
          workspace_id, root_group_code, override_id, override_type,
@@ -547,7 +595,7 @@ export function upsertUserClusterOverride(
       override.overrideId,
       override.overrideType,
       override.targetClusterId,
-      JSON.stringify(override.payload || {}),
+      JSON.stringify(payloadToSave),
       override.updatedAt ?? Date.now()
     )
     return true
@@ -825,9 +873,7 @@ export function applyUserClusterOverrides(
   for (const ov of overrides) {
     if (ov.overrideType !== 'pin') continue
     if (ov.payload.pinnedMediaDomain && ov.payload.pinnedMediaDomain !== mediaDomain) continue
-    const rawMembers = Array.isArray(ov.payload.pinnedMemberKeys)
-      ? ov.payload.pinnedMemberKeys
-      : []
+    const rawMembers = Array.isArray(ov.payload.pinnedMemberKeys) ? ov.payload.pinnedMemberKeys : []
     const validMembers = activeTagKeySet
       ? rawMembers.filter(k => activeTagKeySet.has(k))
       : rawMembers
