@@ -2696,9 +2696,45 @@ describe('PRD-0058 / Branch Dimension Node Isolation & Count SSOT - 跨分支同
     expect(dslr2!.codePaths).toEqual(['/builtin.content_tags/_ext.dslr'])
     expect(dslr2!.viaParentCode).toBeUndefined()
     expect(dslr2!.hostScopeCode).toBeUndefined()
+
+    // 8 -> 3 -> 2 -> 8 跨刻度勾选态自愈与 getSelectedTagsFromSet 零 .cluster_ 路径泄露断言
+    const key8 = makeTagKey(28, '单反相机', '摄影器材', l2Code, false, `/builtin.content_tags/${l1Code}/${l2Code}/_ext.dslr`)
+    const mig8to3 = migrateTagKeysAcrossScale({
+      prevSelected: new Set([key8]),
+      prevStack: [key8],
+      prevParentMap: new Map([[key8, ['视觉创作', '摄影器材', '单反相机']]]),
+      currentVisibleGroups: tree3,
+      masterDimensionGroups: [group]
+    })
+    expect(mig8to3.migratedSelected.size).toBe(1)
+
+    const mig3to2 = migrateTagKeysAcrossScale({
+      prevSelected: mig8to3.migratedSelected,
+      prevStack: mig8to3.migratedStack,
+      prevParentMap: mig8to3.migratedParentMap,
+      currentVisibleGroups: tree2,
+      masterDimensionGroups: [group]
+    })
+    expect(mig3to2.migratedSelected.size).toBe(1)
+
+    const selectedAt2 = getSelectedTagsFromSet(mig3to2.migratedSelected, [group], mig3to2.migratedParentMap)
+    expect(selectedAt2.length).toBe(1)
+    expect(selectedAt2[0].tagValue).toBe('单反相机')
+    for (const p of selectedAt2[0].codePaths || []) {
+      expect(p).not.toContain('.cluster_')
+    }
+
+    const mig2to8 = migrateTagKeysAcrossScale({
+      prevSelected: mig3to2.migratedSelected,
+      prevStack: mig3to2.migratedStack,
+      prevParentMap: mig3to2.migratedParentMap,
+      currentVisibleGroups: tree8,
+      masterDimensionGroups: [group]
+    })
+    expect(mig2to8.migratedSelected.size).toBe(1)
   })
 
-  it('AC-4：泛维度尾部未归类平铺标签 > 8 时生成原生折叠容器 isOverflowBucket 且不进入全选，maxScaleDepth=2 关闭折叠', () => {
+  it('AC-4：泛维度尾部未归类平铺标签 > 8 时生成原生折叠容器 isOverflowBucket 且不进入全选，幽灵裁剪白名单保留桶内真实标签，maxScaleDepth=2 关闭折叠', () => {
     const flatTags = Array.from({ length: 12 }, (_, idx) => ({
       dimensionId: 28,
       dimensionCode: 'builtin.content_tags',
@@ -2719,7 +2755,7 @@ describe('PRD-0058 / Branch Dimension Node Isolation & Count SSOT - 跨分支同
       tags: flatTags
     }
 
-    // maxScaleDepth = 8：12 个平铺标签收敛为 1 行原生虚拟折叠容器，且不进入 getAllKeys 全选
+    // maxScaleDepth = 8：12 个平铺标签收敛为 1 行原生虚拟折叠容器，全选跳过容器与折叠项，但幽灵裁剪/自愈白名单包含 12 个真实子标签
     const tree8 = buildDimensionTree([group], null, null, 0, 8, undefined, true)
     expect(tree8[0].tags.length).toBe(1)
     const bucket = tree8[0].tags[0]
@@ -2729,6 +2765,9 @@ describe('PRD-0058 / Branch Dimension Node Isolation & Count SSOT - 跨分支同
     const bucketChildren = tree8[0].childTags?.get(bucketKey)?.[0]?.tags
     expect(bucketChildren?.length).toBe(12)
     expect(getAllKeys(tree8).length).toBe(0)
+    const visibleForPruning = getAllKeys(tree8, undefined, [], undefined, true)
+    expect(visibleForPruning.length).toBe(12)
+    expect(visibleForPruning.some(i => i.key.includes('__OVERFLOW_BUCKET__'))).toBe(false)
 
     // maxScaleDepth = 2：关闭尾部折叠，12 个标签全部平铺
     const tree2 = buildDimensionTree([group], null, null, 0, 2, undefined, true)

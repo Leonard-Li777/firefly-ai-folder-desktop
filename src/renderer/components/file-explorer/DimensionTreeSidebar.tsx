@@ -1177,9 +1177,12 @@ const DimensionTreeSidebarInner: React.FC<DimensionTreeSidebarProps> = ({
     let hasChanged = result.hasChanged
 
     // 幽灵标签拦截：当 showEmptyTags 为 false 时，剔除在当前可见树中完全不可见的空标签
-    // 严防历史 localStorage 残留（如当前无文件的 "英文" 节点）污染交集查询与导出预览
+    // 严防历史 localStorage 残留（如当前无文件的 "英文" 节点）污染交集查询与导出预览；
+    // 传入 includeOverflowBucketChildren = true 以保留「更多标签 (N)」折叠桶内真实长尾标签的选中态
     if (!showEmptyTags && visibleGroups.length > 0) {
-      const visibleKeys = new Set(getAllKeys(visibleGroups).map(i => i.key))
+      const visibleKeys = new Set(
+        getAllKeys(visibleGroups, undefined, [], undefined, true).map(i => i.key)
+      )
       const prunedSelected = new Set<string>()
       const prunedStack: string[] = []
       const prunedParentMap = new Map<string, string[]>()

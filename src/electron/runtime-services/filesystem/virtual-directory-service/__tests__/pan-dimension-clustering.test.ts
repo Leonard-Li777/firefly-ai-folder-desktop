@@ -4168,5 +4168,49 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
     )
     expect(absorbAfterRecovery.planClusters.length).toBe(0)
     expect(absorbAfterRecovery.unmatchedNewKeys).toContain('_ext.tent')
+
+    // 3. 缺列旧库读/写降级必须显式记录 logger.warn 并回退 [display_name]（Ticket 02 AC）
+    const { logger } = await import('@firefly/shared')
+    const warnSpy = vi.spyOn(logger, 'warn')
+    const legacyDb = new Database(':memory:')
+    legacyDb.exec(`
+      CREATE TABLE pan_cluster_snapshots (
+        workspace_id TEXT NOT NULL,
+        root_group_code TEXT NOT NULL,
+        media_domain TEXT NOT NULL,
+        cluster_id TEXT NOT NULL,
+        concept_code TEXT,
+        display_name TEXT NOT NULL,
+        naming_tier TEXT NOT NULL DEFAULT 'medoid',
+        centroid_blob BLOB,
+        member_tag_keys_json TEXT NOT NULL,
+        embedding_profile TEXT NOT NULL,
+        updated_at INTEGER NOT NULL,
+        PRIMARY KEY (workspace_id, root_group_code, media_domain, cluster_id)
+      );
+    `)
+    savePanClusterSnapshots(legacyDb, 'ws_legacy', 'builtin.content_tags', 'general', 'classic_light', [
+      {
+        folderName: '旧单层簇',
+        path: ['旧父级', '旧单层簇'],
+        namingTier: 'consensus',
+        fingerprints: ['_ext.a', '_ext.b']
+      }
+    ])
+    const legacyLoaded = loadPanClusterSnapshots(
+      legacyDb,
+      'ws_legacy',
+      'builtin.content_tags',
+      'general',
+      'classic_light'
+    )
+    expect(legacyLoaded.length).toBe(1)
+    expect(legacyLoaded[0].path).toEqual(['旧单层簇'])
+    expect(warnSpy).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.stringContaining('缺少 cluster_path_json 列')
+    )
+    warnSpy.mockRestore()
+    legacyDb.close()
   })
 })
