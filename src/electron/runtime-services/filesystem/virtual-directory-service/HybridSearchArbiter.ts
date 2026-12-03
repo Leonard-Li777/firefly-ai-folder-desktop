@@ -25,8 +25,11 @@ import {
   logger,
   normalizeForCache,
   isTestEnvironment,
-  CONTROLLED_CONCEPTS
+  CONTROLLED_CONCEPTS,
+  analyzeSearchQuery,
+  getSearchStopwordsSet
 } from '@firefly/shared'
+import { getWorkspaceHighFreqTerms } from './search-term-df-cache'
 import {
   omniClient,
   resolveQueryEncoderFilter,
@@ -666,6 +669,9 @@ export class HybridSearchArbiter {
       nameMap = this.queryNameMap(Array.from(fpSet))
     }
 
+    const analyzedForNameBoost = analyzeSearchQuery(keyword, {
+      extraStopwords: getSearchStopwordsSet()
+    })
     const candidates: HybridRankedCandidate[] = []
     for (const fp of fpSet) {
       const ftsRank = ftsRankMap.get(fp)
@@ -676,14 +682,14 @@ export class HybridSearchArbiter {
       // 假阳性在索引侧必然被 trigram 召回，但校验层按音节边界硬约束判负时其拼音贡献必须剥离
       const pinyinRank = pinyinVerifyMap?.get(fp) ? pinyinRankMap?.get(fp) : undefined
       const { name, smartName } = nameMap.get(fp) ?? {}
-      const nameBoost = computeNameBoost(name, smartName, keyword)
+      const nameBoost = computeNameBoost(name, smartName, keyword, analyzedForNameBoost)
       // 防倒挂公理 B-H2：拼音回填词（如「科幻小说」经 fzf 拼音首字母匹配「khxs」）会给
       // smart_name 路径产生 ~0.95 的 nameBoost，正好 ≥ 0.85 从而绕过下方 isExpandedNonLiteral
       // 闸口（闸口看的是 nameBoost < 0.85），导致拼音候选拿无阻尼高分反超物理原词。
       // 物理原词命中（如 khxs.txt）是 authoritative 全串包含；拼音回填是派生（derived）。
       // 因此闸口改用只对物理 name 计算的 physicsNameBoost——smart_name 承载的拼音回填不再
       // 把候选抬过闸口，物理原词在任何通道叠加下稳居首位。
-      const physicsNameBoost = computeNameBoost(name, undefined, keyword)
+      const physicsNameBoost = computeNameBoost(name, undefined, keyword, analyzedForNameBoost)
 
       // 防倒挂公理：若由拼音路召回（拼音索引实际命中），但文件物理名称并未匹配原词（nameBoost < 0.85），
       // 1. 对其向量与 FTS 贡献同步施加安全阻尼 alpha_expand = 0.50；
@@ -1495,9 +1501,8 @@ export class HybridSearchArbiter {
         }
       }
 
-      // 2. 若 MATCH 未能召回任何候选（短词 <3 字符、空格分隔多词或未命中），执行多列 LIKE 安全降级召回
-      const combinedTokens = Array.from(new Set(tokens))
-      // 索引首列约束：tag_aliases 主键以 locale 打头，缺 locale 会退化为全语言扫
+      // 2. 统一通过 SearchQueryAnalyzer 清洗停用词、溢出单字并叠加工作区高频词快照抑制
+      // 索引首列约束：tag_aliases 主键以 locale 打头，缺 locale 会退化为全语言扫；仅读取一次透传给下游
       let aliasLocale = 'zh-CN'
       try {
         aliasLocale = normalizeSupportedLocale(
@@ -1512,15 +1517,24 @@ export class HybridSearchArbiter {
         aliasLocale = normalizeSupportedLocale('zh-CN')
       }
 
+      const highFreqTerms = getWorkspaceHighFreqTerms(this.db, shortHanWorkspaceId, aliasLocale)
+      const analyzed = analyzeSearchQuery(trimmed, {
+        extraStopwords: getSearchStopwordsSet(),
+        highFreqTerms
+      })
+      const combinedTokens = analyzed.coreRecallTokens
+
       // Issue 03 Step 3：标签名 B-tree 联合路由与 FTS 命中取并集。
       // 旧实现仅在 FTS 零命中时才进标签路由：若标签名恰好在某文件正文出现，
       // 真正挂载该标签却未出现该词的文件会永远召回不到。
-      if (combinedTokens.length > 0) {
+      // Spec v1.4：全高频多词（isAllHighFreqMultiToken）必须跳过 OR 标签召回与双字倒排 IN 快道，直接落入 AND 多列 LIKE 交集。
+      if (combinedTokens.length > 0 && !analyzed.isAllHighFreqMultiToken) {
         const tagHits = this.queryTagBTreeCandidates(
           combinedTokens,
           extraWhere,
           queryParams,
-          poolSize
+          poolSize,
+          aliasLocale
         )
         if (tagHits.length > 0) {
           const seen = new Set(rows.map(r => r.file_fingerprint))
@@ -1539,7 +1553,11 @@ export class HybridSearchArbiter {
       // 受控概念内存字典 → file_tags_private 映射 → idx_file_tag_relations_tag 物理倒排（带 workspace_id 隔离）。
       // 命中 >= SHORT_HAN_INVERTED_MIN_HITS 直接采用（高置信度召回）；不足阈值无缝并入 LIKE 降级（低频不漏召回）。
       let invertedHeadHits: string[] = []
-      if (rows.length === 0 && shortHanWorkspaceId !== undefined) {
+      if (
+        rows.length === 0 &&
+        shortHanWorkspaceId !== undefined &&
+        !analyzed.isAllHighFreqMultiToken
+      ) {
         const shortHanTokens = combinedTokens.filter(t => SHORT_HAN_TOKEN_PATTERN.test(t))
         if (shortHanTokens.length > 0) {
           const invertedHits = this.queryShortHanInvertedIndexCandidates(
@@ -1634,7 +1652,8 @@ export class HybridSearchArbiter {
     tokens: string[],
     extraWhere: string,
     queryParams: any[],
-    poolSize: number
+    poolSize: number,
+    resolvedAliasLocale?: string
   ): string[] {
     try {
       const safeTokens = Array.from(new Set(tokens)).slice(0, 8).filter(Boolean)
@@ -1642,18 +1661,20 @@ export class HybridSearchArbiter {
       const aliasLike = safeTokens.map(() => "lemma LIKE ? ESCAPE '\\'").join(' OR ')
       const privateLike = safeTokens.map(() => "name LIKE ? ESCAPE '\\'").join(' OR ')
       const patterns = safeTokens.map(token => `%${token.replace(/([%_\\])/g, '\\$1')}%`)
-      let aliasLocale = 'zh-CN'
-      try {
-        aliasLocale = normalizeSupportedLocale(
-          ConfigOrchestrator.getInstance().getValue<string>('DEFAULT_LANGUAGE') || 'zh-CN'
-        )
-      } catch (error) {
-        logger.warn(
-          LogCategory.VIRTUAL_DIRECTORY,
-          '[HybridSearch] 读取 DEFAULT_LANGUAGE 失败，回退 zh-CN:',
-          error
-        )
-        aliasLocale = normalizeSupportedLocale('zh-CN')
+      let aliasLocale = resolvedAliasLocale || 'zh-CN'
+      if (!resolvedAliasLocale) {
+        try {
+          aliasLocale = normalizeSupportedLocale(
+            ConfigOrchestrator.getInstance().getValue<string>('DEFAULT_LANGUAGE') || 'zh-CN'
+          )
+        } catch (error) {
+          logger.warn(
+            LogCategory.VIRTUAL_DIRECTORY,
+            '[HybridSearch] 读取 DEFAULT_LANGUAGE 失败，回退 zh-CN:',
+            error
+          )
+          aliasLocale = normalizeSupportedLocale('zh-CN')
+        }
       }
       const rows = this.db
         .prepare(

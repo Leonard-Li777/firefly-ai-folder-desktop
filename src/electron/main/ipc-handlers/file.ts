@@ -13,8 +13,8 @@ import {
   LogCategory,
   getMimeTypeByExtension,
   normalizeForCache,
-  tokenize,
-  isUsefulToken
+  analyzeSearchQuery,
+  getSearchStopwordsSet
 } from '@firefly/shared'
 import { omniClient } from '../../services/omni-client'
 import { t } from '@app/languages'
@@ -311,13 +311,18 @@ export function registerFileIPCHandlers() {
 
   ipcMain.handle('tokenize-text', async (_event, text: string) => {
     if (!text || !text.trim()) return []
+    const searchStopwords = getSearchStopwordsSet()
     try {
       const omniTokens = await omniClient.tokenizeText(text)
-      const localTokens = tokenize(text).filter(isUsefulToken)
-      return Array.from(new Set([text.trim(), ...omniTokens, ...localTokens]))
+      return analyzeSearchQuery(text, {
+        extraTokens: omniTokens,
+        extraStopwords: searchStopwords
+      }).highlightTokens
     } catch (error) {
-      logger.error(LogCategory.MAIN, '文本分词失败:', error)
-      return Array.from(new Set([text.trim(), ...tokenize(text)])).filter(isUsefulToken)
+      logger.warn(LogCategory.MAIN, '文本分词降级为本地 SearchQueryAnalyzer:', error)
+      return analyzeSearchQuery(text, {
+        extraStopwords: searchStopwords
+      }).highlightTokens
     }
   })
 

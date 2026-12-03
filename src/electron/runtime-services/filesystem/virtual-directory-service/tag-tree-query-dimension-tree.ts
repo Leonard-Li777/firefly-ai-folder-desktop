@@ -11,6 +11,7 @@
  * 运行时经 Object.assign(TagTreeQuery.prototype, tagTreeQueryDimensionTreeMixin) 挂回主类；
  * 类型通过 TagTreeQueryDimensionTree 接口并入 TagTreeQuery，外部导入路径与调用签名零变化。
  */
+import { invalidateWorkspaceTermDfCache } from './search-term-df-cache'
 import {
   DimensionFlags,
   DimensionGroup,
@@ -1363,6 +1364,7 @@ export const tagTreeQueryDimensionTreeMixin = {
   invalidateDimensionGroupsCache(): void {
     const dedupOwner = ((this as any).db as object) || (this as object)
     dimensionGroupsCacheByDb.get(dedupOwner)?.clear()
+    invalidateWorkspaceTermDfCache(dedupOwner)
     if ((this as any)._panClusterChildrenMap instanceof Map) {
       ;(this as any)._panClusterChildrenMap.clear()
     }
