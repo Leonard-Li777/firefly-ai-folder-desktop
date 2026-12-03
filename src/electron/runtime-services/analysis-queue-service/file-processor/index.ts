@@ -169,9 +169,9 @@ export class FileProcessor {
     let tier1FallbackName: string | null = null
     let filePath: string | null = null
     let currentWorkspaceId: number | null | undefined = null
-    let fileAsrLease: { release(): void } | null = null
+    const asrLeaseBox: { current: { release(): void } | null } = { current: null }
     const host = this.buildHost(lease => {
-      fileAsrLease = lease
+      asrLeaseBox.current = lease
     })
 
     try {
@@ -231,8 +231,8 @@ export class FileProcessor {
         host
       })
     } finally {
-      fileAsrLease?.release()
-      fileAsrLease = null
+      asrLeaseBox.current?.release()
+      asrLeaseBox.current = null
     }
   }
 

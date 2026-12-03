@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { LogCategory, logger, isDecodableImage } from '@firefly/shared'
-import type { AnydocAsset } from '../../anydoc/anydoc-service'
+import type { AnydocAsset } from '../../system/anydoc-service'
 import { thumbnailService } from '../../filesystem/thumbnail-service'
 
 export async function resolveStage2ThumbTask(params: {

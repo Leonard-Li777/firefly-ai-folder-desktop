@@ -5,12 +5,19 @@ import {
   logger,
   getCanonicalConceptName,
   normalizeLangCode,
-  normalizeFileExtension
+  normalizeFileExtension,
+  isTagProvenanceGroup,
+  isTagAdmissible,
+  getFileCategory,
+  resolveRuntimeMaterializedPath,
+  ensureTagPath
 } from '@firefly/shared'
 import { ConfigOrchestrator } from '../../../config/config-orchestrator'
+import { ConfigDbManager } from '../../config/config-db-manager'
 import { databaseService } from '../../database/database-service'
 import { decompressText } from '../../../utils/text-compressor'
-import { sanitizePureFileExif, readPerceptionFromContentMeta } from '../../database/dao/file-dao'
+import { sanitizePureFileExif, readPerceptionFromContentMeta } from '../../../utils/exif-sanitizer'
+import { queueFtsSync } from '../fts-sync-hooks'
 import { NamingDSLEngine } from '../../filesystem/naming-dsl-engine'
 import { shouldIgnoreFile } from '../../analysis/analysis-ignore-service'
 import type { FileProcessorHost } from './stage-shared'

@@ -4,10 +4,13 @@ import { t } from '@app/languages'
 import { ConfigOrchestrator } from '../../../config/config-orchestrator'
 import { databaseService } from '../../database/database-service'
 import { modularResourceService } from '../../system/modular-resource-service'
-import { OmniPerceptionHttpError } from '../../anydoc/anydoc-service'
+import { OmniPerceptionHttpError } from '../../system/omni-service/types'
 import { visualTaggerCoordinator } from '../visual-tagger-coordinator'
-import { classifyVisualPerceptionError } from '../visual-error-classifier'
-import { classifyAnalysisError, isTransientInfraError } from './analysis-error-classifier'
+import {
+  classifyAnalysisError,
+  classifyVisualPerceptionError,
+  isTransientInfraError
+} from './analysis-error-classifier'
 import { solidifyCanonicalForTerminal } from '../canonical-text-service'
 import type { CpuPhaseOutcome, FileProcessorHost } from './stage-shared'
 

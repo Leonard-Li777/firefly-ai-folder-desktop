@@ -14,12 +14,12 @@ import {
   sanitizePureFileExif,
   extractPerceptionSnapshot,
   mergePerceptionIntoContentMeta
-} from '../../database/dao/file-dao'
+} from '../../../utils/exif-sanitizer'
 import { executeProTagReconciliation } from '@pro'
 import { omniClient } from '../../../services/omni-client'
 import { shouldIgnoreFile } from '../../analysis/analysis-ignore-service'
-import { queueFtsSync } from '../../database/fts-sync-queue'
-import { cloudSyncWorker } from '../../sync/cloud-sync-worker'
+import { queueFtsSync } from '../fts-sync-hooks'
+import { cloudSyncWorker } from '../../ai/cloud-sync-worker'
 import { solidifyCanonicalForTerminal } from '../canonical-text-service'
 import { saveLocalAnalysisResult } from './save-local-cache-result'
 import { shouldPersistStage2TagsBeforePhaseReturn } from './stage2-tag-persistence-policy'

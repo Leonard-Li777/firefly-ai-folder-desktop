@@ -19,7 +19,7 @@ import { moduleHibernationCoordinator } from '../../hibernation/module-hibernati
 import { isAiStageEnabled, type AnalysisMode } from '../../../config/analysis-mode'
 import { databaseService } from '../../database/database-service'
 import { quotaChecker } from '../../user-tier/quota-checker-proxy'
-import { cloudAnalysisService } from '../../analysis/cloud-analysis-service'
+import { cloudAnalysisService } from '@firefly/server'
 import { createTimeoutError } from './analysis-error-classifier'
 import { getFileStageFromDB, checkBasicDataCompleteness } from './db-analysis-state'
 import {
@@ -236,7 +236,10 @@ export async function runStage1IdentityAndCache(params: {
           `[串行队列] 文件已处于 Stage ${initialStage} >= 2，跳过 CPU 提取，直接进入 GPU AI 阶段: ${item.name}`
         )
         if (phase === 'cpu') {
-          return { outcome: 'proceed', fingerprint: existingFp ?? '', cpuSkipped: true }
+          return {
+            kind: 'terminal',
+            cpuOutcome: { outcome: 'proceed', fingerprint: existingFp ?? '', cpuSkipped: true }
+          }
         }
         await host.processFileRecursive(item, signal, 'gpu', true)
         return { kind: 'terminal' }
@@ -555,32 +558,12 @@ export async function runStage1IdentityAndCache(params: {
 
   timer.end('hashAndTypeIdentification')
 
-  let { fileType: enhancedFileType, smartName: enhancedSmartName } = getEnhancedFileInfo(
+  const { fileType: enhancedFileType, smartName: enhancedSmartName } = getEnhancedFileInfo(
     item.name,
     item.type,
     filePath,
     magikaCategory
   )
-
-  let contentResult: { content: string; metadata: any } = { content: '', metadata: {} }
-  let thumbnailRelativePath: string | undefined = undefined
-  let directoryContext: any = null
-  // MarkitdownServer 提取阶段细分耗时（来自响应 time_ms/benchmark）
-  let markitdownBenchmark: MarkitdownBenchmark | undefined = undefined
-
-  // [SLICE-04] 统一从入口锁定的 effectiveConfig 解构，彻底清除对 ConfigOrchestrator 的 4 项悬空读取
-  const {
-    extractPages,
-    maxDocumentOcrItems: maxDocOcrItems,
-    ocrModelSize,
-    maxContentSizeKb,
-    videoAsrDurationSec,
-    audioAnalysisDurationSec,
-    videoSoftTokenBudget: effectiveVideoSoftTokenBudget,
-    videoFrameQuotaMax: effectiveVideoFrameQuotaMax,
-    videoCutSensitivity: effectiveVideoCutSensitivity,
-    enableOfficeCover
-  } = effectiveParams
 
   // 核心原则：无后缀文件必须优先通过 Magika 分析后确定推导后缀，全流程统一依据推导后缀处理
   let effectiveExt = path.extname(filePath).toLowerCase()
