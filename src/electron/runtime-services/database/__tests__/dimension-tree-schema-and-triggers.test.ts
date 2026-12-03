@@ -225,7 +225,7 @@ describe('Ticket 01: Genesis V1 维度树覆盖索引、快照表与内核 Trigg
     }
   })
 
-  it('既有 version=1 旧库同时缺失 tag_embeddings / pan_cluster_snapshots / user_cluster_overrides / dimension_tree_snapshots / 触发器时，ensureDimensionTreeSnapshotTable 原子自愈补全', () => {
+  it('既有 version=1 旧库同时缺失 virtual_directory_centroids / tag_embeddings / pan_cluster_snapshots / user_cluster_overrides / dimension_tree_snapshots / 触发器时，ensureDimensionTreeSnapshotTable 原子自愈补全', () => {
     const db = createGenesisDb()
     try {
       db.exec(`
@@ -236,6 +236,7 @@ describe('Ticket 01: Genesis V1 维度树覆盖索引、快照表与内核 Trigg
         DROP TABLE IF EXISTS pan_cluster_snapshots;
         DROP TABLE IF EXISTS user_cluster_overrides;
         DROP TABLE IF EXISTS tag_embeddings;
+        DROP TABLE IF EXISTS virtual_directory_centroids;
       `)
 
       expect(ensureDimensionTreeSnapshotTable(db)).toBe(true)
@@ -246,12 +247,13 @@ describe('Ticket 01: Genesis V1 维度树覆盖索引、快照表与内核 Trigg
         db
           .prepare(
             `SELECT COUNT(*) AS cnt FROM sqlite_master
-             WHERE (type = 'table' AND name IN ('tag_embeddings', 'pan_cluster_snapshots', 'user_cluster_overrides', 'dimension_tree_snapshots'))
+             WHERE (type = 'table' AND name IN ('virtual_directory_centroids', 'tag_embeddings', 'pan_cluster_snapshots', 'user_cluster_overrides', 'dimension_tree_snapshots'))
+                OR (type = 'index' AND name = 'idx_vdir_centroids_ws_auto')
                 OR (type = 'trigger' AND name IN ('trg_dim_rev_ws_delete', 'trg_dim_rev_pcs_insert', 'trg_dim_rev_uco_insert'))`
           )
           .get() as { cnt: number }
       ).cnt
-      expect(objCount).toBe(7)
+      expect(objCount).toBe(9)
 
       // 验证补建后触发器与工作区级联删除均完整生效
       const wsId = Number(

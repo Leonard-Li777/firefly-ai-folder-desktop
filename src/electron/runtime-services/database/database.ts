@@ -90,6 +90,30 @@ export const GENESIS_FILE_VIDEO_SEGMENTS_DDL = `
 `
 
 /**
+ * 虚拟目录质心本地派生表创世 DDL（前置单源常量，供 GENESIS_V1_SCHEMA 与旧库自愈复用）
+ */
+export const GENESIS_VIRTUAL_DIRECTORY_CENTROIDS_DDL = `
+  -- 14.1 虚拟目录质心本地派生表（V3 §6.2：纯本地派生表，不参与 Supabase 云端同步）
+  CREATE TABLE IF NOT EXISTS virtual_directory_centroids (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    workspace_id INTEGER NOT NULL,
+    virtual_directory_id INTEGER NOT NULL,
+    relative_path TEXT NOT NULL,
+    embedding_profile TEXT NOT NULL,
+    embedding_dim INTEGER NOT NULL,
+    centroid_blob BLOB NOT NULL,
+    intent_config_json TEXT,
+    similarity_threshold REAL NOT NULL DEFAULT 0.68,
+    auto_route_enabled INTEGER NOT NULL DEFAULT 0,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(virtual_directory_id, relative_path),
+    FOREIGN KEY (virtual_directory_id) REFERENCES virtual_directories(id) ON DELETE CASCADE
+  );
+  CREATE INDEX IF NOT EXISTS idx_vdir_centroids_ws_auto
+    ON virtual_directory_centroids(workspace_id, auto_route_enabled);
+`
+
+/**
  * 标签向量缓存与泛维度聚类快照/用户覆盖表创世 DDL（前置单源常量，供 GENESIS_V1_SCHEMA 与旧库自愈复用）
  */
 export const GENESIS_PAN_CLUSTER_TABLES_DDL = `
@@ -288,7 +312,7 @@ export function ensureDimensionTreeSnapshotTable(db: Database): boolean {
   const existing = db
     .prepare(
       `SELECT name FROM sqlite_master
-       WHERE (type = 'table' AND name IN ('tag_embeddings', 'pan_cluster_snapshots', 'user_cluster_overrides', 'dimension_tree_snapshots'))
+       WHERE (type = 'table' AND name IN ('tag_embeddings', 'pan_cluster_snapshots', 'user_cluster_overrides', 'dimension_tree_snapshots', 'virtual_directory_centroids'))
           OR (type = 'trigger' AND name = 'trg_dim_rev_ws_delete')`
     )
     .all() as Array<{ name: string }>
@@ -298,7 +322,7 @@ export function ensureDimensionTreeSnapshotTable(db: Database): boolean {
   const hasStalePanClusterSchema =
     pcsCols.length > 0 && !pcsCols.some(col => col.name === 'cluster_path_json')
 
-  if (existing.length === 5 && !hasStalePanClusterSchema) return false
+  if (existing.length === 6 && !hasStalePanClusterSchema) return false
 
   db.transaction(() => {
     if (hasStalePanClusterSchema) {
@@ -309,6 +333,7 @@ export function ensureDimensionTreeSnapshotTable(db: Database): boolean {
         db.exec('DELETE FROM dimension_tree_snapshots;')
       }
     }
+    db.exec(GENESIS_VIRTUAL_DIRECTORY_CENTROIDS_DDL)
     db.exec(GENESIS_PAN_CLUSTER_TABLES_DDL)
     db.exec(GENESIS_DIMENSION_TREE_SNAPSHOT_DDL)
   })()
@@ -635,24 +660,7 @@ export const GENESIS_V1_SCHEMA = `
     FOREIGN KEY (file_id) REFERENCES workspace_files(id) ON DELETE CASCADE
   ) WITHOUT ROWID;
 
-  -- 14.1 虚拟目录质心本地派生表（V3 §6.2：纯本地派生表，不参与 Supabase 云端同步）
-  CREATE TABLE IF NOT EXISTS virtual_directory_centroids (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    workspace_id INTEGER NOT NULL,
-    virtual_directory_id INTEGER NOT NULL,
-    relative_path TEXT NOT NULL,
-    embedding_profile TEXT NOT NULL,
-    embedding_dim INTEGER NOT NULL,
-    centroid_blob BLOB NOT NULL,
-    intent_config_json TEXT,
-    similarity_threshold REAL NOT NULL DEFAULT 0.68,
-    auto_route_enabled INTEGER NOT NULL DEFAULT 0,
-    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE(virtual_directory_id, relative_path),
-    FOREIGN KEY (virtual_directory_id) REFERENCES virtual_directories(id) ON DELETE CASCADE
-  );
-  CREATE INDEX IF NOT EXISTS idx_vdir_centroids_ws_auto
-    ON virtual_directory_centroids(workspace_id, auto_route_enabled);
+  ${GENESIS_VIRTUAL_DIRECTORY_CENTROIDS_DDL}
 
   -- 15. 最小单元表（文件逻辑分组，如：一套漫画、一个项目的代码）
   CREATE TABLE IF NOT EXISTS file_units (
