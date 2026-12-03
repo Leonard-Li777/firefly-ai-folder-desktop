@@ -42,6 +42,7 @@ import {
   FileSemanticRepresentationService,
   fileSemanticRepresentationService
 } from '../../runtime-services/filesystem/file-semantic-representation-service'
+import { organizeVectorMatchOrchestrator } from '../../runtime-services/filesystem/organize-vector-match-orchestrator'
 import { canonicalTextService } from '../../runtime-services/analysis-queue-service/canonical-text-service'
 import { createCoreEngineAdapters } from '../../adapters'
 import fs from 'fs-extra'
@@ -49,9 +50,6 @@ import path from 'node:path'
 import { VIRTUAL_DIRECTORY_ROOT } from '../../runtime-services/filesystem/virtual-directory-service/utils'
 import { NamingDSLEngine } from '../../runtime-services/filesystem/naming-dsl-engine'
 import { isGemmaMrlDim, resolveGemmaDim } from '../../utils/embedding-dim'
-
-/** 批量整理会话级文本特征向量缓存 (fileId -> number[])，防投毒且杜绝重复推理 */
-const organizeSessionVectorCache = new Map<number, number[]>()
 
 /**
  * 待整理批次的聚合语义向量（`files.canonical_text` -> 确定性语义投影 -> 逐文件平均 -> L2 归一化）。
@@ -1133,11 +1131,6 @@ export function registerVirtualDirectoryIPCHandlers() {
   ipcMain.handle(
     'organize-real-directory/calculate-file-paths-cosine',
     async (event, request: CalculateFilePathsCosineRequest & { force?: boolean }) => {
-      const rawProfile =
-        ConfigOrchestrator.getInstance().getValue<string>('AI_EMBEDDING_PROFILE') || 'classic_light'
-      const mrlDim =
-        ConfigOrchestrator.getInstance().getValue<number>('EMBEDDING_MRL_DIMENSION') || 512
-
       // 整理容量：记录大文件数日志，遵从用户选择权继续执行余弦打分计算（不硬阻断用户）
       let candidateCount = request.fileIds?.length
       if (candidateCount === undefined && request.workspaceId && organizeRealDirectoryService) {
@@ -1159,235 +1152,20 @@ export function registerVirtualDirectoryIPCHandlers() {
         )
       }
 
-      let activeProfile: string = rawProfile
-      let activeDim = 384
-
-      // 维度契约（方案 §3.4）：gemma_unified 只允许 256/512/768，1024 不是合法槽位。
-      // 维度一律以配置的 EMBEDDING_MRL_DIMENSION 为准（非法值回退 512 并告警），
-      // 禁止再用 aiProfile 字符串嗅探出 1024 这种非法维度。
-      const gemmaActive = request.aiProfile
-        ? request.aiProfile.includes('gemma')
-        : rawProfile === 'gemma_unified'
-      if (gemmaActive && !isGemmaMrlDim(mrlDim)) {
-        logger.warn(
-          LogCategory.FILE_ORGANIZATION,
-          `[IPC] EMBEDDING_MRL_DIMENSION=${mrlDim} 不是合法 MRL 槽位 (256/512/768)，已回退 512`
-        )
-      }
-
-      if (request.aiProfile) {
-        if (request.aiProfile.includes('gemma')) {
-          activeProfile = 'gemma_unified'
-          activeDim = resolveGemmaDim(request.aiProfile, mrlDim)
-        } else {
-          activeProfile = 'classic_light'
-          activeDim = 384
-        }
-      } else {
-        if (rawProfile === 'gemma_unified') {
-          activeProfile = 'gemma_unified'
-          activeDim = resolveGemmaDim(rawProfile, mrlDim)
-        } else {
-          activeProfile = 'classic_light'
-          activeDim = 384
-        }
-      }
-
-      const cosineService = PathCosineService.getInstance()
-      const paths = request.paths || request.candidatePaths || []
-      const injectedFileVectors: Record<number, number[]> = request.injectedFileVectors
-        ? { ...request.injectedFileVectors }
-        : {}
-      const injectedPathVectors: Record<string, number[]> = request.injectedPathVectors
-        ? { ...request.injectedPathVectors }
-        : {}
-      const injectedFileMeta: Record<number, FileMetaItem> = request.injectedFileMeta
-        ? { ...request.injectedFileMeta }
-        : {}
-      // 1. 从 SQLite 批量拉取全字段文件元数据 (若调用方未提供 injectedFileMeta)
-      if (request.fileIds && request.fileIds.length > 0) {
-        try {
-          const db = databaseService.db
-          if (db) {
-            const fileIds = request.fileIds || []
-            const CHUNK_SIZE = 500
-            for (let i = 0; i < fileIds.length; i += CHUNK_SIZE) {
-              const chunk = fileIds.slice(i, i + CHUNK_SIZE)
-              const placeholders = chunk.map(() => '?').join(',')
-              const rows = db
-                .prepare(
-                  `
-                SELECT
-                  wf.id AS file_id,
-                  wf.name AS raw_name,
-                  wf.file_fingerprint AS file_fingerprint,
-                  f.extension AS extension,
-                  f.file_group AS file_group,
-                  f.smart_name AS smart_name,
-                  f.description AS description,
-                  f.canonical_text AS canonical_text,
-                  ftr.tag_code AS tag_code,
-                  ftr.tag_group AS tag_group,
-                  tp.code_path AS code_path
-                FROM workspace_files wf
-                LEFT JOIN files f ON wf.file_fingerprint = f.file_fingerprint
-                LEFT JOIN file_tag_relations ftr ON ftr.file_fingerprint = wf.file_fingerprint
-                LEFT JOIN tag_paths tp ON tp.path_id = ftr.path_id
-                WHERE wf.id IN (${placeholders})
-                ORDER BY wf.id ASC, COALESCE(ftr.confidence, 0) DESC, ftr.tag_code ASC
-              `
-                )
-                .all(...chunk) as Array<{
-                file_id: number
-                raw_name: string | null
-                file_fingerprint: string | null
-                extension: string | null
-                file_group: string | null
-                smart_name: string | null
-                description: string | null
-                canonical_text: string | null
-                tag_code: string | null
-                tag_group: string | null
-                code_path: string | null
-              }>
-
-              for (const row of rows) {
-                if (!injectedFileMeta[row.file_id]) {
-                  injectedFileMeta[row.file_id] = {
-                    smartName: row.smart_name || undefined,
-                    rawName: row.raw_name || `file_${row.file_id}`,
-                    tags: [],
-                    tagCodes: [],
-                    codePaths: [],
-                    description: row.description || undefined,
-                    fileGroup: row.file_group || undefined,
-                    extension: row.extension || undefined
-                  }
-                }
-                const meta = injectedFileMeta[row.file_id]
-                if (row.tag_code && !meta.tagCodes?.includes(row.tag_code)) {
-                  meta.tagCodes?.push(row.tag_code)
-                }
-                if (row.code_path) {
-                  const codeChain = row.code_path.split('/').filter(Boolean)
-                  if (codeChain.length > 0) {
-                    meta.codePaths?.push(codeChain)
-                    // 模型 B：name_path 物化列已删除，parts 由 code_path 拆段实时译名（禁物化）
-                    const leaf = codeChain[codeChain.length - 1]
-                    const currentLang =
-                      ConfigOrchestrator.getInstance().getValue<string>('DEFAULT_LANGUAGE') ||
-                      'zh-CN'
-                    const displayMap = databaseService.resolveTagDisplayNames([leaf], currentLang)
-                    const tagName = displayMap[leaf] || leaf.split('.').pop() || leaf
-                    if (tagName && !meta.tags?.includes(tagName)) {
-                      meta.tags?.push(tagName)
-                    }
-                  }
-                }
-              }
-              if (i + CHUNK_SIZE < fileIds.length) {
-                await yieldToEventLoop()
-              }
-            }
-          }
-        } catch (err) {
-          logger.warn(LogCategory.FILE_ORGANIZATION, '[IPC] 提取文件全字段元数据异常:', err)
-        }
-      }
-
-      // 2. 在线特征向量提取（整理会话级缓存 + Omni batch-embed-text，防投毒隔离）
-      try {
-        const omni = OmniService.getInstance()
-
-        // 2.1 路径向量提取
-        const missingPathPrompts: { path: string; prompt: string }[] = []
-        for (const p of paths) {
-          if (!injectedPathVectors[p]) {
-            const prompt = buildDirectoryPrompt(
-              p,
-              request.identityName,
-              request.templateKeywordsMap?.[p]
-            )
-            missingPathPrompts.push({ path: p, prompt })
+      return organizeVectorMatchOrchestrator.execute(
+        request,
+        (currentStep, totalSteps, message) => {
+          try {
+            event.sender.send('virtual-directory/reorganize-progress', {
+              currentStep,
+              totalSteps,
+              message
+            })
+          } catch {
+            /* webContents 可能已销毁，安全忽略 */
           }
         }
-
-        if (missingPathPrompts.length > 0) {
-          const resp = await omni.batchEmbedText(
-            missingPathPrompts.map(item => item.prompt),
-            { profile: activeProfile, dim: activeDim, timeoutMs: 5000 }
-          )
-          if (resp && resp.vectors) {
-            for (let idx = 0; idx < missingPathPrompts.length; idx++) {
-              if (resp.vectors[idx]) {
-                injectedPathVectors[missingPathPrompts[idx].path] = resp.vectors[idx]
-              }
-            }
-          }
-        }
-
-        // 2.2 文件向量提取（委托 FileSemanticRepresentationService，只读 zvec + 内存 JIT，严禁回写）
-        const pendingFileIds: number[] = []
-        for (const fId of request.fileIds) {
-          if (injectedFileVectors[fId]) continue
-          const cached = organizeSessionVectorCache.get(fId)
-          if (cached && cached.length === activeDim) {
-            injectedFileVectors[fId] = cached
-            continue
-          }
-          pendingFileIds.push(fId)
-        }
-
-        if (pendingFileIds.length > 0) {
-          const db = databaseService.db
-          const semanticService = db
-            ? new FileSemanticRepresentationService({
-                db,
-                omniClient,
-                omniService: omni,
-                canonicalTextService
-              })
-            : fileSemanticRepresentationService
-
-          const evidences = await semanticService.getSemanticEvidences(pendingFileIds, {
-            requireVector: true,
-            readOnly: true,
-            embeddingProfile: activeProfile,
-            embeddingDim: activeDim,
-            onProgress: (currentStep, totalSteps, message) => {
-              try {
-                event.sender.send('virtual-directory/reorganize-progress', {
-                  currentStep,
-                  totalSteps,
-                  message
-                })
-              } catch {
-                /* webContents 可能已销毁，安全忽略 */
-              }
-            }
-          })
-
-          for (const ev of evidences) {
-            if (ev.vector && (ev.vector.length === activeDim || isTestEnvironment())) {
-              injectedFileVectors[ev.fileId] = ev.vector
-              organizeSessionVectorCache.set(ev.fileId, ev.vector)
-            }
-          }
-        }
-      } catch (err: any) {
-        logger.warn(
-          LogCategory.FILE_ORGANIZATION,
-          `[IPC] Omni batchEmbedText 提取特征向量异常或超时，平稳降级至本体规则打分: ${err.message}`
-        )
-      }
-
-      return cosineService.calculateFilePathsCosine({
-        ...request,
-        aiProfile: activeProfile as any,
-        injectedFileVectors,
-        injectedPathVectors,
-        injectedFileMeta
-      })
+      )
     }
   )
 

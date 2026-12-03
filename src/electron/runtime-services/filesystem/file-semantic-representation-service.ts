@@ -8,6 +8,7 @@ import {
   isCandidateWordAdmissible,
   getFileCategory,
   isTestEnvironment,
+  TOP_LEVEL_ROOT_CODES,
   type SemanticTagInput,
   type TagProvenanceGroup
 } from '@firefly/shared'
@@ -25,7 +26,7 @@ import { omniService } from '../system/omni-service'
 import { canonicalTextService } from '../analysis-queue-service/canonical-text-service'
 import { ConfigOrchestrator } from '../../config/config-orchestrator'
 import { decompressText } from '../../utils/text-compressor'
-import { buildFilePrompt } from '@firefly/core-engine'
+import { buildFilePrompt, type FileMetaItem } from '@firefly/core-engine'
 
 /**
  * 文件的标准语义证据对象（供聚类、整理、检索等下游消费）
@@ -224,10 +225,9 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
       ? 'fc.quality_score'
       : 'NULL AS quality_score'
 
-    // 1. 批量读取物理文件与主库基础元数据
+    // 1. 批量读取物理文件与主库基础元数据（使用 json_each 单参数绑定）
     for (let i = 0; i < uniqueFileIds.length; i += dbChunkSize) {
       const chunk = uniqueFileIds.slice(i, i + dbChunkSize)
-      const placeholders = chunk.map(() => '?').join(',')
       try {
         const sql = `
           SELECT
@@ -256,9 +256,9 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
               ? 'LEFT JOIN file_contents fc ON f.file_fingerprint = fc.file_fingerprint'
               : ''
           }
-          WHERE wf.id IN (${placeholders})
+          WHERE wf.id IN (SELECT CAST(value AS INTEGER) FROM json_each(?))
         `
-        const rows = db.prepare(sql).all(...chunk) as any[]
+        const rows = db.prepare(sql).all(JSON.stringify(chunk)) as any[]
         rawFileRows.push(...rows)
       } catch (err: any) {
         logger.warn(
@@ -281,35 +281,49 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
       )
       for (let i = 0; i < fps.length; i += dbChunkSize) {
         const chunk = fps.slice(i, i + dbChunkSize)
-        const placeholders = chunk.map(() => '?').join(',')
+        const hasTagPathsTable = Boolean(
+          db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='tag_paths'").get()
+        )
         try {
-          const sql = hasTagsPrivate
-            ? `
-              SELECT
-                ftr.file_fingerprint,
-                ftr.tag_code,
-                ft.name AS private_tag_name,
-                tp.code_path,
-                ftr.tag_group
-              FROM file_tag_relations ftr
-              JOIN tag_paths tp ON tp.path_id = ftr.path_id
-              LEFT JOIN file_tags_private ft ON ft.code = ftr.tag_code
-              WHERE ftr.file_fingerprint IN (${placeholders})
-              ORDER BY ftr.file_fingerprint ASC, COALESCE(ftr.confidence, 0) DESC, ftr.tag_code ASC
-            `
+          const sql = hasTagPathsTable
+            ? hasTagsPrivate
+              ? `
+                SELECT
+                  ftr.file_fingerprint,
+                  ftr.tag_code,
+                  ft.name AS private_tag_name,
+                  tp.code_path,
+                  ftr.tag_group
+                FROM file_tag_relations ftr
+                JOIN tag_paths tp ON tp.path_id = ftr.path_id
+                LEFT JOIN file_tags_private ft ON ft.code = ftr.tag_code
+                WHERE ftr.file_fingerprint IN (SELECT value FROM json_each(?))
+                ORDER BY ftr.file_fingerprint ASC, COALESCE(ftr.confidence, 0) DESC, ftr.tag_code ASC
+              `
+              : `
+                SELECT
+                  ftr.file_fingerprint,
+                  ftr.tag_code,
+                  NULL AS private_tag_name,
+                  tp.code_path,
+                  ftr.tag_group
+                FROM file_tag_relations ftr
+                JOIN tag_paths tp ON tp.path_id = ftr.path_id
+                WHERE ftr.file_fingerprint IN (SELECT value FROM json_each(?))
+                ORDER BY ftr.file_fingerprint ASC, COALESCE(ftr.confidence, 0) DESC, ftr.tag_code ASC
+              `
             : `
               SELECT
                 ftr.file_fingerprint,
                 ftr.tag_code,
                 NULL AS private_tag_name,
-                tp.code_path,
+                NULL AS code_path,
                 ftr.tag_group
               FROM file_tag_relations ftr
-              JOIN tag_paths tp ON tp.path_id = ftr.path_id
-              WHERE ftr.file_fingerprint IN (${placeholders})
+              WHERE ftr.file_fingerprint IN (SELECT value FROM json_each(?))
               ORDER BY ftr.file_fingerprint ASC, COALESCE(ftr.confidence, 0) DESC, ftr.tag_code ASC
             `
-          const tagRows = db.prepare(sql).all(...chunk) as Array<{
+          const tagRows = db.prepare(sql).all(JSON.stringify(chunk)) as Array<{
             file_fingerprint: string
             tag_code: string
             private_tag_name: string | null
@@ -347,14 +361,16 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
             const codeArr = Array.from(unresolvedCodes)
             for (let j = 0; j < codeArr.length; j += dbChunkSize) {
               const codeChunk = codeArr.slice(j, j + dbChunkSize)
-              const codePlaceholders = codeChunk.map(() => '?').join(',')
               try {
                 const aliasRows = db
                   .prepare(
                     `SELECT tag_code, lemma FROM tag_aliases
-                     WHERE locale = ? AND is_canonical = 1 AND tag_code IN (${codePlaceholders})`
+                     WHERE locale = ? AND is_canonical = 1 AND tag_code IN (SELECT value FROM json_each(?))`
                   )
-                  .all(locale, ...codeChunk) as Array<{ tag_code: string; lemma: string | null }>
+                  .all(locale, JSON.stringify(codeChunk)) as Array<{
+                  tag_code: string
+                  lemma: string | null
+                }>
                 for (const a of aliasRows) {
                   if (a.lemma && !isRawTagCode(a.lemma) && !isHashLikeCodeSegment(a.lemma)) {
                     codeToName.set(a.tag_code, a.lemma.trim())
@@ -608,19 +624,20 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
       }
     }
 
-    // 7. 单次批量执行所有收集到的内存 JIT 编码（消除在途与纯读场景下的串行 IPC 延迟）
+    // 7. 单次批量执行所有收集到的内存 JIT 编码（统一 BATCH_SIZE=64 + 动态超时，按文件数上报进度）
     if (missingJitItems.length > 0) {
-      const BATCH_SIZE = 200
-      const totalBatches = Math.ceil(missingJitItems.length / BATCH_SIZE)
-      for (let i = 0; i < missingJitItems.length; i += BATCH_SIZE) {
+      const BATCH_SIZE = 64
+      const totalFiles = missingJitItems.length
+      for (let i = 0; i < totalFiles; i += BATCH_SIZE) {
         const slice = missingJitItems.slice(i, i + BATCH_SIZE)
-        const batchIdx = Math.floor(i / BATCH_SIZE) + 1
+        const processedFiles = Math.min(i + slice.length, totalFiles)
+        const dynamicTimeoutMs = Math.min(30000, Math.max(8000, slice.length * 300))
         if (options?.onProgress) {
           try {
             options.onProgress(
-              batchIdx,
-              totalBatches,
-              `正在提取文件特征向量 (${batchIdx}/${totalBatches})...`
+              processedFiles,
+              totalFiles,
+              `正在提取文件特征向量 (${processedFiles}/${totalFiles})...`
             )
           } catch {
             // 安全忽略进度回调异常
@@ -632,7 +649,7 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
             {
               profile: activeProfile,
               dim: activeDim,
-              timeoutMs: 5000
+              timeoutMs: dynamicTimeoutMs
             }
           )
           if (res?.vectors) {
@@ -649,7 +666,7 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
         } catch (embedErr: any) {
           logger.warn(
             LogCategory.FILE_ORGANIZATION,
-            `[FileSemanticRepresentationService] 批量内存 JIT 编码失败: 原因=${embedErr?.message ?? embedErr}`
+            `[FileSemanticRepresentationService] 批量内存 JIT 编码失败 (batchSize=${slice.length}, timeoutMs=${dynamicTimeoutMs}): 原因=${embedErr?.message ?? embedErr}`
           )
         }
       }
@@ -658,6 +675,253 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
     return fileIds
       .map(id => evidenceMap.get(id))
       .filter((ev): ev is SemanticEvidence => Boolean(ev))
+  }
+
+  /**
+   * 轻量批量加载文件元数据与指纹（严禁 JOIN file_contents 大 BLOB，统一 json_each 单参数绑定）
+   *
+   * 供批量整理向量匹配编排器阶段 1 使用：
+   * - 一次性拉取全量 fileIds 的 fileFingerprint 与 FileMetaItem（含 extension/file_group/tags/ancestorTagNames）；
+   * - 批量调用 resolveTagDisplayNames 一次译出所有叶子标签与去根噪（排除 TOP_LEVEL_ROOT_CODES）的祖先概念展示名；
+   * - 保留 sqlite_master / PRAGMA 探测以兼容无 tag_paths 等轻量单测库。
+   */
+  batchLoadFileMetaAndFingerprints(
+    fileIds: number[],
+    locale?: string
+  ): {
+    metaByFileId: Record<number, FileMetaItem>
+    fpByFileId: Map<number, string>
+  } {
+    const metaByFileId: Record<number, FileMetaItem> = {}
+    const fpByFileId = new Map<number, string>()
+    if (!fileIds || fileIds.length === 0) {
+      return { metaByFileId, fpByFileId }
+    }
+
+    const db = this.getDb()
+    const config = this.getConfig()
+    const targetLocale = normalizeSupportedLocale(
+      locale || config.getValue<string>('DEFAULT_LANGUAGE') || 'zh-CN'
+    )
+    const uniqueIds = Array.from(new Set(fileIds))
+
+    const filesCols = new Set(
+      (db.prepare('PRAGMA table_info(files)').all() as Array<{ name: string }>).map(c => c.name)
+    )
+    const hasTagRelations = Boolean(
+      db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='file_tag_relations'").get()
+    )
+    const hasTagPaths = Boolean(
+      db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='tag_paths'").get()
+    )
+
+    const extCol = filesCols.has('extension') ? 'f.extension' : 'NULL AS extension'
+    const groupCol = filesCols.has('file_group') ? 'f.file_group' : 'NULL AS file_group'
+    const smartCol = filesCols.has('smart_name') ? 'f.smart_name' : 'NULL AS smart_name'
+    const descCol = filesCols.has('description') ? 'f.description' : 'NULL AS description'
+
+    const fpToFileIds = new Map<string, number[]>()
+
+    const CHUNK_SIZE = 1000
+    for (let i = 0; i < uniqueIds.length; i += CHUNK_SIZE) {
+      const chunk = uniqueIds.slice(i, i + CHUNK_SIZE)
+      try {
+        const rows = db
+          .prepare(
+            `
+            SELECT
+              wf.id AS file_id,
+              wf.name AS raw_name,
+              wf.file_fingerprint AS file_fingerprint,
+              ${extCol},
+              ${groupCol},
+              ${smartCol},
+              ${descCol}
+            FROM workspace_files wf
+            LEFT JOIN files f ON wf.file_fingerprint = f.file_fingerprint
+            WHERE wf.id IN (SELECT CAST(value AS INTEGER) FROM json_each(?))
+          `
+          )
+          .all(JSON.stringify(chunk)) as Array<{
+          file_id: number
+          raw_name: string | null
+          file_fingerprint: string | null
+          extension: string | null
+          file_group: string | null
+          smart_name: string | null
+          description: string | null
+        }>
+
+        for (const row of rows) {
+          metaByFileId[row.file_id] = {
+            smartName: row.smart_name || undefined,
+            rawName: row.raw_name || `file_${row.file_id}`,
+            tags: [],
+            ancestorTagNames: [],
+            tagCodes: [],
+            codePaths: [],
+            description: row.description || undefined,
+            fileGroup: row.file_group || undefined,
+            extension: row.extension || undefined
+          }
+          if (row.file_fingerprint) {
+            fpByFileId.set(row.file_id, row.file_fingerprint)
+            let list = fpToFileIds.get(row.file_fingerprint)
+            if (!list) {
+              list = []
+              fpToFileIds.set(row.file_fingerprint, list)
+            }
+            list.push(row.file_id)
+          }
+        }
+      } catch (err: any) {
+        logger.warn(
+          LogCategory.FILE_ORGANIZATION,
+          `[FileSemanticRepresentationService] 轻量加载文件基础元数据失败: ${err?.message ?? err}`
+        )
+      }
+    }
+
+    if (!hasTagRelations || fpToFileIds.size === 0) {
+      return { metaByFileId, fpByFileId }
+    }
+
+    const allFps = Array.from(fpToFileIds.keys())
+    const allCodesToResolve = new Set<string>()
+    const pendingTagRows: Array<{
+      file_fingerprint: string
+      tag_code: string | null
+      code_path: string | null
+    }> = []
+
+    const ftrCols = new Set(
+      (db.prepare('PRAGMA table_info(file_tag_relations)').all() as Array<{ name: string }>).map(
+        c => c.name
+      )
+    )
+    const hasPathIdCol = ftrCols.has('path_id')
+    const hasDirectCodePathCol = ftrCols.has('code_path')
+
+    for (let i = 0; i < allFps.length; i += CHUNK_SIZE) {
+      const fpChunk = allFps.slice(i, i + CHUNK_SIZE)
+      try {
+        const sql =
+          hasTagPaths && hasPathIdCol
+            ? `
+              SELECT
+                ftr.file_fingerprint,
+                ftr.tag_code,
+                tp.code_path
+              FROM file_tag_relations ftr
+              LEFT JOIN tag_paths tp ON tp.path_id = ftr.path_id
+              WHERE ftr.file_fingerprint IN (SELECT value FROM json_each(?))
+              ORDER BY ftr.file_fingerprint ASC, COALESCE(ftr.confidence, 0) DESC, ftr.tag_code ASC
+            `
+            : `
+              SELECT
+                ftr.file_fingerprint,
+                ftr.tag_code,
+                ${hasDirectCodePathCol ? 'ftr.code_path' : 'NULL AS code_path'}
+              FROM file_tag_relations ftr
+              WHERE ftr.file_fingerprint IN (SELECT value FROM json_each(?))
+              ORDER BY ftr.file_fingerprint ASC, COALESCE(ftr.confidence, 0) DESC, ftr.tag_code ASC
+            `
+        const rows = db.prepare(sql).all(JSON.stringify(fpChunk)) as Array<{
+          file_fingerprint: string
+          tag_code: string | null
+          code_path: string | null
+        }>
+        for (const row of rows) {
+          pendingTagRows.push(row)
+          if (row.tag_code) allCodesToResolve.add(row.tag_code)
+          if (row.code_path) {
+            const chain = row.code_path.split('/').filter(Boolean)
+            for (const seg of chain) {
+              if (!TOP_LEVEL_ROOT_CODES.has(seg)) {
+                allCodesToResolve.add(seg)
+              }
+            }
+          }
+        }
+      } catch (err: any) {
+        logger.warn(
+          LogCategory.FILE_ORGANIZATION,
+          `[FileSemanticRepresentationService] 轻量加载标签关系失败: ${err?.message ?? err}`
+        )
+      }
+    }
+
+    // 单次批量解析所有去重受控码（消除 N+1 SQLite 查询）
+    const displayMap: Record<string, string> = {}
+    if (allCodesToResolve.size > 0) {
+      const codeList = Array.from(allCodesToResolve)
+      try {
+        if (typeof databaseService.resolveTagDisplayNames === 'function') {
+          const resolved = databaseService.resolveTagDisplayNames(codeList, targetLocale, db)
+          Object.assign(displayMap, resolved)
+        } else {
+          for (const c of codeList) {
+            displayMap[c] = getCanonicalConceptName(c) || c.split('.').pop() || c
+          }
+        }
+      } catch (err: any) {
+        logger.warn(
+          LogCategory.FILE_ORGANIZATION,
+          `[FileSemanticRepresentationService] 批量解析标签展示名失败: ${err?.message ?? err}`
+        )
+      }
+    }
+
+    const resolveReadable = (code: string): string => {
+      const mapped = displayMap[code] || getCanonicalConceptName(code) || ''
+      if (mapped && mapped !== code && !isRawTagCode(mapped) && !isHashLikeCodeSegment(mapped)) {
+        return mapped.trim()
+      }
+      const fallback = readableCodeSegment(code)
+      return fallback && !isRawTagCode(fallback) && !isHashLikeCodeSegment(fallback)
+        ? fallback.trim()
+        : ''
+    }
+
+    for (const row of pendingTagRows) {
+      const targetFileIds = fpToFileIds.get(row.file_fingerprint)
+      if (!targetFileIds) continue
+      const chain = row.code_path ? row.code_path.split('/').filter(Boolean) : []
+      const leafCode = chain.length > 0 ? chain[chain.length - 1] : row.tag_code || ''
+      const leafName = leafCode ? resolveReadable(leafCode) : ''
+      const ancestorNames: string[] = []
+      if (chain.length > 1) {
+        for (let idx = 0; idx < chain.length - 1; idx++) {
+          const ancCode = chain[idx]
+          if (TOP_LEVEL_ROOT_CODES.has(ancCode)) continue
+          const ancName = resolveReadable(ancCode)
+          if (ancName && !ancestorNames.includes(ancName)) {
+            ancestorNames.push(ancName)
+          }
+        }
+      }
+
+      for (const fId of targetFileIds) {
+        const meta = metaByFileId[fId]
+        if (!meta) continue
+        if (row.tag_code && !meta.tagCodes?.includes(row.tag_code)) {
+          meta.tagCodes?.push(row.tag_code)
+        }
+        if (chain.length > 0) {
+          meta.codePaths?.push(chain)
+        }
+        if (leafName && !meta.tags?.includes(leafName)) {
+          meta.tags?.push(leafName)
+        }
+        for (const ancName of ancestorNames) {
+          if (!meta.ancestorTagNames?.includes(ancName)) {
+            meta.ancestorTagNames?.push(ancName)
+          }
+        }
+      }
+    }
+
+    return { metaByFileId, fpByFileId }
   }
 
   /**

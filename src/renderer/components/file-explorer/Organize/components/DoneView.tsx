@@ -231,13 +231,21 @@ export function DoneView({
   const setMaxCandidatesPerFile = useOrganizeStore(s => s.setMaxCandidatesPerFile)
   const rawMatches = useOrganizeStore(s => s.rawMatches)
   const filesMap = useOrganizeStore(s => s.filesMap)
+  const preservedExistingFilesByPath = useOrganizeStore(s => s.preservedExistingFilesByPath)
   const draftTree = useOrganizeStore(s => s.draftTree)
   const userPinnedFileMap = useOrganizeStore(s => s.userPinnedFileMap)
   const setFinalTree = useOrganizeStore(s => s.setFinalTree)
   const setUnmatchedCount = useOrganizeStore(s => s.setUnmatchedCount)
   const setUserPinnedFileMap = useOrganizeStore(s => s.setUserPinnedFileMap)
 
-  // 纯前端内存重塑处理函数
+  // 组件卸载时无条件 flush 挂起的滑块落盘（若已触发 handleSave/skipEmptyDirs 则已被 cancel，自然 no-op）
+  React.useEffect(() => {
+    return () => {
+      useOrganizeStore.getState().flushPendingReshapeSync()
+    }
+  }, [])
+
+  // 纯前端内存重塑处理函数（内存更新同步即时，SQLite 落盘走 Store 共享 300ms 尾沿防抖）
   const handleReshape = React.useCallback(
     (newY: number, newN: number) => {
       if (!rawMatches || Object.keys(rawMatches).length === 0) return
@@ -248,28 +256,31 @@ export function DoneView({
         filesMap,
         y: newY,
         n: newN,
-        userPinnedFileMap
+        userPinnedFileMap,
+        preservedExistingFilesByPath
       })
 
       setFinalTree(res.tree)
       setUnmatchedCount(res.unclassifiedCount)
 
       if (currentVDir?.id && res.tree.length > 0) {
-        // 单一事实源原子落库：由 syncIncrementalDirectoryTree 统一提取全量文件与空目录 .keep 占位，严格遵守 options.skipEmptyDirs
+        const targetVDirId = currentVDir.id
         const treeToSync = options?.skipEmptyDirs ? filterEmptyDirectoryNodes(res.tree) : res.tree
-        window.electronAPI?.virtualDirectory
-          .syncIncrementalDirectoryTree(currentVDir.id, treeToSync)
-          .then(() => {
-            window.dispatchEvent(
-              new CustomEvent('vdir:updated', { detail: { vdirId: currentVDir.id } })
-            )
-            window.dispatchEvent(
-              new CustomEvent('vdir:incremental-updated', { detail: { vdirId: currentVDir.id } })
-            )
-          })
-          .catch(err => {
-            logger.warn(LogCategory.FILE_ORGANIZATION, '滑块重塑同步树失败:', err)
-          })
+        useOrganizeStore.getState().scheduleReshapeSync(() => {
+          window.electronAPI?.virtualDirectory
+            .syncIncrementalDirectoryTree(targetVDirId, treeToSync)
+            .then(() => {
+              window.dispatchEvent(
+                new CustomEvent('vdir:updated', { detail: { vdirId: targetVDirId } })
+              )
+              window.dispatchEvent(
+                new CustomEvent('vdir:incremental-updated', { detail: { vdirId: targetVDirId } })
+              )
+            })
+            .catch(err => {
+              logger.warn(LogCategory.FILE_ORGANIZATION, '滑块重塑同步树失败:', err)
+            })
+        }, 300)
       }
     },
     [
@@ -278,6 +289,7 @@ export function DoneView({
       rawMatches,
       filesMap,
       userPinnedFileMap,
+      preservedExistingFilesByPath,
       setFinalTree,
       setUnmatchedCount,
       currentVDir?.id,
@@ -382,6 +394,8 @@ export function DoneView({
               checked={options.skipEmptyDirs}
               onCheckedChange={checked => {
                 const nextVal = !!checked
+                // 切换空目录门禁前取消挂起的滑块防抖写盘，防止旧选项覆写 .keep 占位
+                useOrganizeStore.getState().cancelPendingReshapeSync()
                 setOptions(prev => ({ ...prev, skipEmptyDirs: nextVal }))
                 if (currentVDir?.id && tree.length > 0) {
                   const treeToSync = nextVal ? filterEmptyDirectoryNodes(tree) : tree

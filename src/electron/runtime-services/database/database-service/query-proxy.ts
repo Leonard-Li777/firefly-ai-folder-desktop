@@ -2369,18 +2369,17 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
         }
       }
 
-      // 1) 受控 + 动态标签统一查当前语言分表（替换内存总线优先）
+      // 1) 受控 + 动态标签统一查当前语言分表（使用 json_each 单参数绑定防变量上限溢出）
       if (activeDb && distinctCodes.length > 0) {
         try {
-          const aliasPlaceholders = distinctCodes.map(() => '?').join(',')
           // 优先规范名（is_canonical=1），其次首个词形
           const aliasRows = activeDb
             .prepare(
               `SELECT tag_code, lemma FROM tag_aliases
-               WHERE locale = ? AND tag_code IN (${aliasPlaceholders})
+               WHERE locale = ? AND tag_code IN (SELECT value FROM json_each(?))
                ORDER BY is_canonical DESC, count DESC`
             )
-            .all(targetLocale, ...distinctCodes) as { tag_code: string; lemma: string }[]
+            .all(targetLocale, JSON.stringify(distinctCodes)) as { tag_code: string; lemma: string }[]
           for (const r of aliasRows) {
             if (r.lemma && result[r.tag_code] === r.tag_code) {
               result[r.tag_code] = r.lemma
@@ -2395,10 +2394,12 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
       const stillMissing = distinctCodes.filter(c => result[c] === c)
       if (activeDb && stillMissing.length > 0) {
         try {
-          const tagPlaceholders = stillMissing.map(() => '?').join(',')
           const tagRows = activeDb
-            .prepare(`SELECT code, name FROM file_tags_private WHERE code IN (${tagPlaceholders})`)
-            .all(...stillMissing) as { code: string; name: string }[]
+            .prepare(
+              `SELECT code, name FROM file_tags_private
+               WHERE code IN (SELECT value FROM json_each(?))`
+            )
+            .all(JSON.stringify(stillMissing)) as { code: string; name: string }[]
           for (const row of tagRows) {
             if (row.name) {
               const isControlled =

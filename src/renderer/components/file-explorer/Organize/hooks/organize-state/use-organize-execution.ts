@@ -21,7 +21,10 @@ import {
   mergeTreesWithDraft,
   resetTreeToOutline
 } from '../../utils/helpers'
-import { reshapeDirectoryTree } from '../../utils/reshape-directory-tree'
+import {
+  extractExistingFilesByPath,
+  reshapeDirectoryTree
+} from '../../utils/reshape-directory-tree'
 
 interface UseOrganizeExecutionParams {
   allWorkspaceFiles: any[]
@@ -217,12 +220,13 @@ export function useOrganizeExecution({
         }
       }
 
-      // ─── 统一归类底座：身份蓝图、工作流预置模式、精细整理、自定义目录树、外部AI均走端侧离线向量余弦打分与内存重塑 ──
+      // ─── 统一归类底座：身份蓝图、工作流预置模式、精细整理、自定义目录树、外部AI与增量整理均走端侧离线向量余弦打分与内存重塑 ──
       const shouldUseCosineMatching =
         organizeMode === 'identity-blueprint' ||
         organizeMode === 'workflow-preset' ||
         organizeMode === 'fine-organize' ||
         organizeMode === 'custom-tree' ||
+        organizeMode === 'incremental-organize' ||
         (draft as any)?.source === 'identity-blueprint' ||
         (draft as any)?.source === 'workflow-preset' ||
         (draft as any)?.source === 'external-ai' ||
@@ -232,7 +236,11 @@ export function useOrganizeExecution({
       if (shouldUseCosineMatching) {
         const candidatePaths = extractCandidatePathsFromTree(draftTree)
         const fileIds = filesToOrganize.map((f: any) => f.id || f.fileId).filter(Boolean)
-        // 以文件总数为分母初始化进度（IPC 侧 batchEmbedText 每批次会推送实时进度覆盖此值）
+        // 首次重塑前快照既有目录的历史已归类文件（非 UNCLASSIFIED），防止增量整理滑块重塑时历史文件被清空
+        const preservedExistingFilesByPath = extractExistingFilesByPath(draftTree)
+        useOrganizeStore.getState().setPreservedExistingFilesByPath(preservedExistingFilesByPath)
+
+        // 以文件总数为分母初始化进度（IPC 侧 batchEmbedText 每批次会推送实时文件数进度覆盖此值）
         setProgressInfo({
           current: 0,
           total: Math.max(fileIds.length, 1),
@@ -244,11 +252,20 @@ export function useOrganizeExecution({
           if (fid != null) filesMap[fid] = f
         }
 
+        const identityName =
+          ((draft as any)?.perspective && String((draft as any).perspective).trim()) ||
+          (draft?.name && String(draft.name).trim()) ||
+          undefined
+
         const cosineRes = await window.electronAPI!.organizeRealDirectory.calculateFilePathsCosine({
           workspaceId: currentWorkspaceDirectory.id,
+          vdirId: vdirId || undefined,
           fileIds,
           candidatePaths,
+          identityName,
           floorThreshold: 0.05, // 支持用户将及格线降低至 5%，后端绝对底限与前端 slider min 同步
+          toleranceDelta: 1.0, // 后端保留 Top-K 候选，及格线与多归属截断权收归前端 reshapeDirectoryTree
+          includeParentFallback: true, // 同时返回带 isLeaf 标记的叶/父候选供前端滑块实时两阶段路由
           force: useOrganizeStore.getState().bypassCapacityLimit
         })
 
@@ -280,7 +297,8 @@ export function useOrganizeExecution({
           y: thresholdScore,
           n: maxCandidatesPerFile,
           fallbackToTop1IfEmpty: false,
-          userPinnedFileMap
+          userPinnedFileMap,
+          preservedExistingFilesByPath
         })
 
         setFinalTree(reshaped.tree)
@@ -300,6 +318,7 @@ export function useOrganizeExecution({
             logger.warn(LogCategory.FILE_ORGANIZATION, '整理终局结果落库失败:', err)
           }
           window.dispatchEvent(new CustomEvent('vdir:updated', { detail: { vdirId } }))
+          window.dispatchEvent(new CustomEvent('vdir:incremental-updated', { detail: { vdirId } }))
         }
 
         unsubProgress()
@@ -570,6 +589,8 @@ export function useOrganizeExecution({
       return
     }
     try {
+      // 保存前取消任何挂起的滑块防抖写盘任务，防止卸载或异步回调以旧树覆盖保存终态
+      useOrganizeStore.getState().cancelPendingReshapeSync()
       // 单一事实源原子落库：由 syncIncrementalDirectoryTree 统一提取全量文件与空目录 .keep 占位，杜绝双写竞态冲刷
       const treeToSave = buildTreeToSave(displayTree)
       await window.electronAPI!.virtualDirectory.syncIncrementalDirectoryTree(
@@ -612,6 +633,8 @@ export function useOrganizeExecution({
   const handleRegenerateSaveAfterFirecoreConfirm = useCallback(async () => {
     if (!currentVDir?.id || displayTree.length === 0) return
     try {
+      // 保存前取消任何挂起的滑块防抖写盘任务，防止卸载或异步回调以旧树覆盖保存终态
+      useOrganizeStore.getState().cancelPendingReshapeSync()
       // 单一事实源原子落库：由 syncIncrementalDirectoryTree 统一提取全量文件与空目录 .keep 占位，杜绝双写竞态冲刷
       const treeToSave = buildTreeToSave(displayTree)
       await window.electronAPI!.virtualDirectory.syncIncrementalDirectoryTree(
