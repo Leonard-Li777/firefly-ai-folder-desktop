@@ -9,7 +9,7 @@
     "de-DE": "Hinzufügen des Arbeitsverzeichnisses fehlgeschlagen",
     "fr-FR": "Échec de l'ajout du répertoire de travail",
     "ko-KR": "작업 디렉터리 추가에 실패했습니다.",
-    "$files": ["src/renderer/components/file-explorer/VirtualDirectory/index.tsx(6048-6060)"],
+    "$files": ["src/renderer/components/file-explorer/VirtualDirectory/index.tsx(6071-6083)"],
     "$id": 8752,
     "$reviewed": {
       "ar-EG": "9a1eb345",
@@ -33,7 +33,7 @@
     "de-DE": "Keine gespeicherten virtuellen Verzeichnisse vorhanden",
     "fr-FR": "Aucun répertoire virtuel sauvegardé pour le moment",
     "ko-KR": "저장된 가상 디렉토리가 없습니다.",
-    "$files": ["src/renderer/components/file-explorer/VirtualDirectory/index.tsx(6749-6763)"],
+    "$files": ["src/renderer/components/file-explorer/VirtualDirectory/index.tsx(6782-6796)"],
     "$id": 8753,
     "$reviewed": {
       "ar-EG": "95015c3d",
@@ -57,7 +57,7 @@
     "de-DE": "Bitte gehen Sie zur analysierten Seite, wählen Sie die Dateien aus und klicken Sie auf Jetzt organisieren",
     "fr-FR": "Veuillez vous rendre sur la page analysée, sélectionner les fichiers et cliquer sur Organiser maintenant",
     "ko-KR": "분석된 페이지로 이동하여 파일을 선택하고 지금 구성을 클릭하세요.",
-    "$files": ["src/renderer/components/file-explorer/VirtualDirectory/index.tsx(6789-6812)"],
+    "$files": ["src/renderer/components/file-explorer/VirtualDirectory/index.tsx(6822-6845)"],
     "$id": 8754,
     "$reviewed": {
       "ar-EG": "f75c29d9",
@@ -83,7 +83,7 @@
     "ko-KR": "가상 디렉터리 만들기",
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryTabs.tsx(10384-10394)",
-      "src/renderer/components/file-explorer/VirtualDirectory/index.tsx(7155-7165)"
+      "src/renderer/components/file-explorer/VirtualDirectory/index.tsx(7188-7198)"
     ],
     "$id": 8755,
     "$reviewed": {
@@ -108,7 +108,7 @@
     "de-DE": "Überprüfen Sie mindestens eine Datei",
     "fr-FR": "Vérifiez au moins un fichier",
     "ko-KR": "하나 이상의 파일을 확인하십시오.",
-    "$files": ["src/renderer/components/file-explorer/VirtualDirectory/index.tsx(17403-17415)"],
+    "$files": ["src/renderer/components/file-explorer/VirtualDirectory/index.tsx(17436-17448)"],
     "$id": 11478,
     "$reviewed": {
       "ar-EG": "bab2f78b",
@@ -120,33 +120,6 @@
       "ko-KR": "0b9a08a6",
       "pt-PT": "05bc6b83",
       "ru-RU": "86eae2c6"
-    }
-  },
-  "新虚拟目录": {
-    "en-US": "New virtual directory",
-    "es-ES": "Nuevo directorio virtual",
-    "ar-EG": "الدليل الظاهري الجديد",
-    "pt-PT": "Novo diretório virtual",
-    "ru-RU": "новый виртуальный каталог",
-    "ja-JP": "新しい仮想ディレクトリ",
-    "de-DE": "Neues virtuelles Verzeichnis",
-    "fr-FR": "Nouveau répertoire virtuel",
-    "ko-KR": "새 가상 디렉터리",
-    "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/utils/vdir-naming-utils.ts(289-298)",
-      "src/renderer/components/file-explorer/VirtualDirectory/utils/vdir-naming-utils.ts(688-697)"
-    ],
-    "$id": 8856,
-    "$reviewed": {
-      "ar-EG": "454a1a5b",
-      "de-DE": "b8aede71",
-      "en-US": "44d8f6d0",
-      "es-ES": "33c7e5c9",
-      "fr-FR": "a3e7221f",
-      "ja-JP": "91915fcd",
-      "ko-KR": "f8734683",
-      "pt-PT": "c8483b27",
-      "ru-RU": "36d3f626"
     }
   },
   "重命名虚拟目录": {
@@ -866,7 +839,7 @@
     "ko-KR": "{count}개 파일",
     "$files": [
       "src/renderer/components/file-explorer/VirtualDirectory/components/ExportPreviewPanel.tsx(9390-9405)",
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryFileList.tsx(8289-8304)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryFileList.tsx(8481-8496)"
     ],
     "$id": 8790,
     "$reviewed": {
@@ -1784,7 +1757,7 @@
     "fr-FR": "Retour (Alt+Gauche / Retour arrière)",
     "ko-KR": "뒤로(Alt+왼쪽/백스페이스)",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryFileList.tsx(4056-4085)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryFileList.tsx(4248-4277)"
     ],
     "$id": 8826,
     "$reviewed": {
@@ -1810,7 +1783,7 @@
     "fr-FR": "Suivant (Alt+Droite)",
     "ko-KR": "앞으로(Alt+오른쪽)",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryFileList.tsx(4535-4553)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryFileList.tsx(4727-4745)"
     ],
     "$id": 8827,
     "$reviewed": {
@@ -1836,7 +1809,7 @@
     "fr-FR": "Haut (Alt+Haut)",
     "ko-KR": "위쪽(Alt+위쪽)",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryFileList.tsx(5148-5163)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryFileList.tsx(5340-5355)"
     ],
     "$id": 8828,
     "$reviewed": {
@@ -1862,7 +1835,7 @@
     "fr-FR": "Mode mosaïque (afficher tous les fichiers hiérarchiques)",
     "ko-KR": "타일 모드(모든 계층 파일 표시)",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryFileList.tsx(6197-6216)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryFileList.tsx(6389-6408)"
     ],
     "$id": 31777,
     "$reviewed": {
@@ -1888,7 +1861,7 @@
     "fr-FR": "Tuile",
     "ko-KR": "타일",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryFileList.tsx(6336-6342)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryFileList.tsx(6528-6534)"
     ],
     "$id": 31778,
     "$reviewed": {
@@ -1914,7 +1887,7 @@
     "fr-FR": "Lorsque vous êtes satisfait du répertoire virtuel, vous pouvez choisir de l'exporter",
     "ko-KR": "가상 디렉터리에 만족하면 내보내도록 선택할 수 있습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryFileList.tsx(6853-6871)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryFileList.tsx(7045-7063)"
     ],
     "$id": 8830,
     "$reviewed": {
@@ -1940,7 +1913,7 @@
     "fr-FR": "Exporter et organiser",
     "ko-KR": "내보내기 정리",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryFileList.tsx(7824-7832)"
+      "src/renderer/components/file-explorer/VirtualDirectory/components/VirtualDirectoryFileList.tsx(8016-8024)"
     ],
     "$id": 8831,
     "$reviewed": {
@@ -2513,7 +2486,7 @@
     "fr-FR": "Le nom ne peut pas être vide",
     "ko-KR": "이름은 비워둘 수 없습니다",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(14286-14296)"
+      "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(14466-14476)"
     ],
     "$id": 8848,
     "$reviewed": {
@@ -2539,7 +2512,7 @@
     "fr-FR": "Le nom contient des caractères illicites",
     "ko-KR": "이름에 잘못된 문자가 포함되었습니다",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(14421-14433)"
+      "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(14601-14613)"
     ],
     "$id": 8849,
     "$reviewed": {
@@ -2565,7 +2538,7 @@
     "fr-FR": "Renommer avec succès",
     "ko-KR": "이름 변경 성공",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(14733-14742)"
+      "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(14913-14922)"
     ],
     "$id": 8850,
     "$reviewed": {
@@ -2591,7 +2564,7 @@
     "fr-FR": "Échec du changement de nom",
     "ko-KR": "이름 바꾸기 실패",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(14829-14838)"
+      "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(15009-15018)"
     ],
     "$id": 8851,
     "$reviewed": {
@@ -2617,7 +2590,7 @@
     "fr-FR": "Suppression réussie",
     "ko-KR": "삭제가 완료되었습니다",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(15084-15092)"
+      "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(15264-15272)"
     ],
     "$id": 8852,
     "$reviewed": {
@@ -2643,7 +2616,7 @@
     "fr-FR": "Échec de la suppression",
     "ko-KR": "삭제 실패",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(15342-15350)"
+      "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(15522-15530)"
     ],
     "$id": 8853,
     "$reviewed": {
@@ -2669,7 +2642,7 @@
     "fr-FR": "Redirection vers la page de l'organisation...",
     "ko-KR": "조직 페이지로 리디렉션 중...",
     "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(15500-15516)"
+      "src/renderer/components/file-explorer/VirtualDirectory/hooks/useVirtualDirectory.ts(15680-15696)"
     ],
     "$id": 8854,
     "$reviewed": {
@@ -2708,6 +2681,33 @@
       "ko-KR": "11c57e37",
       "pt-PT": "b4f1bf84",
       "ru-RU": "03940f35"
+    }
+  },
+  "新虚拟目录": {
+    "en-US": "New virtual directory",
+    "es-ES": "Nuevo directorio virtual",
+    "ar-EG": "الدليل الظاهري الجديد",
+    "pt-PT": "Novo diretório virtual",
+    "ru-RU": "новый виртуальный каталог",
+    "ja-JP": "新しい仮想ディレクトリ",
+    "de-DE": "Neues virtuelles Verzeichnis",
+    "fr-FR": "Nouveau répertoire virtuel",
+    "ko-KR": "새 가상 디렉터리",
+    "$files": [
+      "src/renderer/components/file-explorer/VirtualDirectory/utils/vdir-naming-utils.ts(289-298)",
+      "src/renderer/components/file-explorer/VirtualDirectory/utils/vdir-naming-utils.ts(688-697)"
+    ],
+    "$id": 8856,
+    "$reviewed": {
+      "ar-EG": "454a1a5b",
+      "de-DE": "b8aede71",
+      "en-US": "44d8f6d0",
+      "es-ES": "33c7e5c9",
+      "fr-FR": "a3e7221f",
+      "ja-JP": "91915fcd",
+      "ko-KR": "f8734683",
+      "pt-PT": "c8483b27",
+      "ru-RU": "36d3f626"
     }
   }
 }

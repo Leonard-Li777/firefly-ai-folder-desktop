@@ -1597,8 +1597,8 @@
     "fr-FR": "Le moteur principal n'a pas été initialisé, veuillez attendre la fin de l'initialisation et réessayer.",
     "ko-KR": "핵심 엔진이 초기화되지 않았습니다. 초기화가 완료된 후 다시 시도해 주세요.",
     "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(24975-24999)",
-      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(25835-25859)"
+      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(25123-25147)",
+      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(25983-26007)"
     ],
     "$id": 8077,
     "$reviewed": {
