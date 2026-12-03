@@ -25,6 +25,7 @@ import {
 const EMPTY_MODULE_STATES: WorkspaceRuntimeContextSnapshot['moduleStates'] = Object.freeze({})
 
 let _refreshSeq = 0
+let _inflightRefresh: Promise<void> | null = null
 
 interface WorkspaceRuntimeContextState {
   /** 当前快照（null 表示尚未拉取或主进程返回空） */
@@ -80,9 +81,17 @@ export const useWorkspaceRuntimeContext = create<
     const alreadySubscribed = get().subscribed
     const nextRefCount = get().subscriberRefCount + 1
 
-    // 幂等：已订阅且同一工作区时不重复注册底层监听，仅递增引用计数并刷新快照
+    // 幂等：已订阅且同一工作区时不重复注册底层监听，仅递增引用计数；
+    // 推送驱动订阅复用：若已有在途请求则合并等待；若快照已就绪且无错误则直接零 IPC 复用（由 contextEpoch 推送保鲜）
     if (alreadySubscribed && prevId === workspaceId) {
       set({ subscriberRefCount: nextRefCount })
+      if (get().loading && _inflightRefresh) {
+        await _inflightRefresh
+        return
+      }
+      if (get().snapshot !== null && get().fetchError === null) {
+        return
+      }
       await get().refresh()
       return
     }
@@ -113,33 +122,41 @@ export const useWorkspaceRuntimeContext = create<
   refresh: async () => {
     const seq = ++_refreshSeq
     set({ loading: true, fetchError: null })
-    try {
-      const next = await fetchWorkspaceRuntimeContext(get().activeWorkspaceId)
-      // 竞态守卫：若期间发生更新的 refresh、dispose 或 reset（均已递增 _refreshSeq），则丢弃陈旧响应
-      if (seq !== _refreshSeq) {
-        return
+    const task = (async () => {
+      try {
+        const next = await fetchWorkspaceRuntimeContext(get().activeWorkspaceId)
+        // 竞态守卫：若期间发生更新的 refresh、dispose 或 reset（均已递增 _refreshSeq），则丢弃陈旧响应
+        if (seq !== _refreshSeq) {
+          return
+        }
+        if (next === null) {
+          // 主进程通道未就绪或主动返回空：显式记录，绝不静默清空旧快照
+          set({
+            loading: false,
+            fetchError: 'WORKSPACE_RUNTIME_CONTEXT_SNAPSHOT_UNAVAILABLE'
+          })
+          return
+        }
+        const prev = get().snapshot
+        // contextEpoch 单调递增保护：旧推送晚到时不覆盖新状态
+        if (prev && prev.contextEpoch > next.contextEpoch) {
+          set({ loading: false })
+          return
+        }
+        set({ snapshot: next, loading: false, fetchError: null })
+      } catch (err) {
+        if (seq !== _refreshSeq) return
+        // 任何异常必须显式上浮，禁止吞异常
+        const message = err instanceof Error ? err.message : String(err)
+        set({ loading: false, fetchError: message })
+      } finally {
+        if (_inflightRefresh === task) {
+          _inflightRefresh = null
+        }
       }
-      if (next === null) {
-        // 主进程通道未就绪或主动返回空：显式记录，绝不静默清空旧快照
-        set({
-          loading: false,
-          fetchError: 'WORKSPACE_RUNTIME_CONTEXT_SNAPSHOT_UNAVAILABLE'
-        })
-        return
-      }
-      const prev = get().snapshot
-      // contextEpoch 单调递增保护：旧推送晚到时不覆盖新状态
-      if (prev && prev.contextEpoch > next.contextEpoch) {
-        set({ loading: false })
-        return
-      }
-      set({ snapshot: next, loading: false, fetchError: null })
-    } catch (err) {
-      if (seq !== _refreshSeq) return
-      // 任何异常必须显式上浮，禁止吞异常
-      const message = err instanceof Error ? err.message : String(err)
-      set({ loading: false, fetchError: message })
-    }
+    })()
+    _inflightRefresh = task
+    await task
   },
 
   dispose: () => {
@@ -149,6 +166,7 @@ export const useWorkspaceRuntimeContext = create<
       return
     }
     _refreshSeq += 1
+    _inflightRefresh = null
     const unsub = get()._unsubscribe
     if (typeof unsub === 'function') {
       unsub()
@@ -166,6 +184,7 @@ export const useWorkspaceRuntimeContext = create<
 
   reset: () => {
     _refreshSeq += 1
+    _inflightRefresh = null
     const unsub = get()._unsubscribe
     if (typeof unsub === 'function') {
       unsub()

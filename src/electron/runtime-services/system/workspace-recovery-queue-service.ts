@@ -81,7 +81,22 @@ export function classifyMissingReason(
   return 'other'
 }
 
-/** 轻量扫描单行（一次 SQL 取齐判定所需列，避免逐文件查询） */
+const OFFICE_COVER_EXTENSIONS = new Set([
+  '.doc',
+  '.docx',
+  '.xls',
+  '.xlsx',
+  '.ppt',
+  '.pptx',
+  '.odt',
+  '.ods',
+  '.odp',
+  '.wps',
+  '.et',
+  '.dps'
+])
+
+/** 轻量扫描单行（SQL 侧用 octet_length 做 O(1) 布尔投影，避免拉取全文/OCR/ASR 大列阻塞主进程） */
 interface ScanRow {
   id: number
   file_fingerprint: string | null
@@ -89,11 +104,11 @@ interface ScanRow {
   name: string
   file_size: number
   thumbnail_path: string | null
-  meta: string
-  content: Buffer | string | null
-  ocr: Buffer | string | null
-  lrc: Buffer | string | null
-  asr: Buffer | string | null
+  meta: string | null
+  has_content: number
+  has_ocr: number
+  has_lrc: number
+  has_asr: number
   analysis_stats: string | null
 }
 
@@ -135,9 +150,9 @@ function hasAnalysisFootprint(
   return typeof fileFingerprint === 'string' && fileFingerprint.length > 0
 }
 
-/** 判断某文件当前是否被标记为「已清除」（不再补全） */
+/** 判断某文件当前是否被标记为「已清除」（不再补全；前置子串短路避免对未清除行做无效 JSON.parse） */
 function isCleared(metaRaw: string | null): boolean {
-  if (!metaRaw) return false
+  if (!metaRaw || !metaRaw.includes('recovery_cleared')) return false
   try {
     const meta = JSON.parse(metaRaw)
     return meta?.recovery_cleared === true
@@ -151,10 +166,16 @@ export function scanRecoverableFilesLight(db: any, workspaceId: number): Recover
   const rows = db
     .prepare(
       `SELECT wf.id, wf.file_fingerprint, wf.path, wf.name, wf.file_size, wf.thumbnail_path, wf.meta,
-              fc.content, fc.ocr, fc.lrc, fc.asr, fc.analysis_stats
+              CASE WHEN fc.content IS NOT NULL AND octet_length(fc.content) > 0 THEN 1 ELSE 0 END AS has_content,
+              CASE WHEN fc.ocr IS NOT NULL AND octet_length(fc.ocr) > 0 THEN 1 ELSE 0 END AS has_ocr,
+              CASE WHEN fc.lrc IS NOT NULL AND octet_length(fc.lrc) > 0 THEN 1 ELSE 0 END AS has_lrc,
+              CASE WHEN fc.asr IS NOT NULL AND octet_length(fc.asr) > 0 THEN 1 ELSE 0 END AS has_asr,
+              fc.analysis_stats
        FROM workspace_files wf
        LEFT JOIN file_contents fc ON wf.file_fingerprint = fc.file_fingerprint
-       WHERE wf.workspace_id = ?`
+       WHERE wf.workspace_id = ?
+         AND wf.file_fingerprint IS NOT NULL
+         AND length(wf.file_fingerprint) > 0`
     )
     .all(workspaceId) as ScanRow[]
 
@@ -193,41 +214,36 @@ export function scanRecoverableFilesLight(db: any, workspaceId: number): Recover
       missingReasons.push('pending_video')
     }
 
-    const attempted = readAttemptedEmpty(row.analysis_stats, row.file_fingerprint)
-    const hasText = (v: Buffer | string | null): boolean => v != null && String(v).length > 0
+    const hasContent = Boolean(row.has_content)
+    const hasOcr = Boolean(row.has_ocr)
+    const hasLrc = Boolean(row.has_lrc)
+    const hasAsr = Boolean(row.has_asr)
 
     if (category === FileCategory.IMAGE) {
       if (!row.thumbnail_path) missingReasons.push('missing_thumbnail')
-      if (!hasText(row.ocr) && attempted.ocrEmpty !== true) missingReasons.push('missing_image_ocr')
+      if (!hasOcr) {
+        const attempted =
+          typeof row.analysis_stats === 'string' && row.analysis_stats.includes('attempted_empty')
+            ? readAttemptedEmpty(row.analysis_stats, row.file_fingerprint)
+            : {}
+        if (attempted.ocrEmpty !== true) missingReasons.push('missing_image_ocr')
+      }
     } else if (category === FileCategory.AUDIO || category === FileCategory.VIDEO) {
-      if (
-        !hasText(row.lrc) &&
-        !hasText(row.asr) &&
-        !hasText(row.content) &&
-        attempted.asrEmpty !== true
-      ) {
-        missingReasons.push('missing_audio_transcript')
+      if (!hasLrc && !hasAsr && !hasContent) {
+        const attempted =
+          typeof row.analysis_stats === 'string' && row.analysis_stats.includes('attempted_empty')
+            ? readAttemptedEmpty(row.analysis_stats, row.file_fingerprint)
+            : {}
+        if (attempted.asrEmpty !== true) missingReasons.push('missing_audio_transcript')
       }
     } else {
       // 文档 / 文本 / 代码：缺正文内容
-      if (!hasText(row.content)) missingReasons.push('missing_document_content')
+      if (!hasContent) missingReasons.push('missing_document_content')
       // Office 封面（按扩展名判定）
       const ext = row.path.slice(row.path.lastIndexOf('.')).toLowerCase()
-      const OFFICE = new Set([
-        '.doc',
-        '.docx',
-        '.xls',
-        '.xlsx',
-        '.ppt',
-        '.pptx',
-        '.odt',
-        '.ods',
-        '.odp',
-        '.wps',
-        '.et',
-        '.dps'
-      ])
-      if (OFFICE.has(ext) && !row.thumbnail_path) missingReasons.push('missing_office_cover')
+      if (OFFICE_COVER_EXTENSIONS.has(ext) && !row.thumbnail_path) {
+        missingReasons.push('missing_office_cover')
+      }
     }
 
     if (missingReasons.length > 0) {

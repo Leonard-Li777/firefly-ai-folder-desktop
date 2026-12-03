@@ -9,7 +9,7 @@ import {
   DEFAULT_UNBOUND_AI_CONFIG
 } from '@firefly/types'
 import { mapIntentToParameters } from '@firefly/shared'
-import { getIntentDisplayName } from '../WorkspaceConfigPanel'
+import { getIntentDisplayName } from './workspace-intent-labels'
 import { Card } from '../../ui/card'
 import { Button } from '../../ui/button'
 import { Switch } from '../../ui/switch'
