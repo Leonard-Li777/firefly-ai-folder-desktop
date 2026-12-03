@@ -320,6 +320,36 @@ export class FileProcessor {
   private insertWorkspaceFileStmt: any = null
   /** 已缓存语句所绑定的数据库连接；语言切换会重建数据库，连接变化时必须重新 prepare */
   private currentDb: any = null
+  /** Wave 2 批次级快照缓存（5s TTL），避免单文件循环重复拉取会员等级与解析忽略规则 */
+  private cachedIsFreeUser: { value: boolean; at: number } | null = null
+  private cachedIgnoreRules: { value: ReturnType<typeof loadIgnoreRules>; at: number } | null = null
+
+  private async getCachedIsFreeUser(): Promise<boolean> {
+    const now = Date.now()
+    if (this.cachedIsFreeUser && now - this.cachedIsFreeUser.at < 5_000) {
+      return this.cachedIsFreeUser.value
+    }
+    let isFree = false
+    try {
+      const tierProfile = await userTierService.getProfile()
+      isFree = tierProfile.tier === UserTier.FREE
+    } catch {
+      // 未就绪或异常时默认受限
+      isFree = true
+    }
+    this.cachedIsFreeUser = { value: isFree, at: now }
+    return isFree
+  }
+
+  private getCachedIgnoreRules(): ReturnType<typeof loadIgnoreRules> {
+    const now = Date.now()
+    if (this.cachedIgnoreRules && now - this.cachedIgnoreRules.at < 5_000) {
+      return this.cachedIgnoreRules.value
+    }
+    const rules = loadIgnoreRules()
+    this.cachedIgnoreRules = { value: rules, at: now }
+    return rules
+  }
 
   private initStatements(db: any) {
     // 关键修复：仅当连接未变化时才复用缓存语句。语言切换（数据库重建）后
@@ -1078,7 +1108,9 @@ export class FileProcessor {
               new Date().toISOString(),
               stats?.size ?? 0,
               Math.trunc(stats?.mtimeMs ?? Date.now()),
-              shouldIgnoreFile(filePath, path.basename(filePath), loadIgnoreRules()) ? 1 : 0
+              shouldIgnoreFile(filePath, path.basename(filePath), this.getCachedIgnoreRules())
+                ? 1
+                : 0
             )
           } catch (fpErr: any) {
             logger.warn(
@@ -1982,14 +2014,7 @@ export class FileProcessor {
       // 抽帧间隔已从设置页移除：由引擎按预算自决（内部下限 1.0s，长视频自动放大），不再读配置
       const videoFrameIntervalSeconds = undefined
       const videoSoftTokenBudget = isVideo ? effectiveVideoSoftTokenBudget : undefined
-      let isFreeUser = false
-      try {
-        const tierProfile = await userTierService.getProfile()
-        isFreeUser = tierProfile.tier === UserTier.FREE
-      } catch {
-        // 未就绪或异常时默认受限
-        isFreeUser = true
-      }
+      const isFreeUser = await this.getCachedIsFreeUser()
       // 免费会员封顶前 300 秒视界（ISS-01 / ISS-42），Pro 用户为 undefined 全片分析
       const videoMaxAnalyzeSec = isVideo && isFreeUser ? 300 : undefined
 
@@ -2010,6 +2035,7 @@ export class FileProcessor {
       const existingSegMap = new Map(existingSegments.map(s => [s.segment_index, s]))
 
       const anydocStartTime = Date.now()
+      let seg0ChunksReplaced = false
       let anydocResult: AnydocResult = {
         content: '',
         assets: [],
@@ -2356,6 +2382,7 @@ export class FileProcessor {
                   0,
                   cleanupEndSec
                 )
+                seg0ChunksReplaced = true
               }
               if (seg0Chunks.length > 0) {
                 databaseService.upsertVideoSegment({
@@ -3030,7 +3057,8 @@ export class FileProcessor {
         hasTextBody,
         videoChunks,
         databaseService,
-        samplingIntervalSeconds: effectiveInterval
+        samplingIntervalSeconds: effectiveInterval,
+        skipVideoChunkMetaInsert: seg0ChunksReplaced
       })
 
       // ADR-0054：本地 SQLite 零向量原则，写入 zvec 后立即从 metadata 剥离向量字段，杜绝污染 file_contents.exif
@@ -3300,7 +3328,9 @@ export class FileProcessor {
             0,
             stats?.size ?? 0,
             Math.trunc(stats?.mtimeMs ?? Date.now()),
-            shouldIgnoreFile(filePath, path.basename(filePath), loadIgnoreRules()) ? 1 : 0,
+            shouldIgnoreFile(filePath, path.basename(filePath), this.getCachedIgnoreRules())
+              ? 1
+              : 0,
             new Date().toISOString()
           )
 
@@ -4359,7 +4389,7 @@ export class FileProcessor {
         now,
         fileData.size || 0,
         0,
-        shouldIgnoreFile(filePath, fileName, loadIgnoreRules()) ? 1 : 0,
+        shouldIgnoreFile(filePath, fileName, this.getCachedIgnoreRules()) ? 1 : 0,
         now,
         now
       )

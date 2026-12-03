@@ -12,6 +12,7 @@ import * as fs from 'node:fs/promises'
 import * as path from 'node:path'
 import type { Database } from 'better-sqlite3'
 import { LogCategory, logger, ensureTagPath } from '@firefly/shared'
+import { getCachedStatement } from '@pro/perf/statement-cache'
 import { CanonicalDao } from '../../database/dao/canonical-dao'
 import { FtsProjectionService } from '../../database/fts-projection'
 import { classifyWorkerErrorKind, type AnalysisErrorKind } from './worker-error-classifier'
@@ -19,6 +20,12 @@ import type { AnalysisWriteSet, VideoSegmentWriteSet } from './protocol'
 
 /** 攒批窗口（ms，Spec §8.3.1） */
 export const COALESCE_WINDOW_MS = 50
+
+/** Wave 2：零拷贝 Uint8Array → Buffer 视图，避免大 BLOB 二次内存分配 */
+export function toZeroCopyBuffer(u8: Uint8Array | null | undefined): Buffer | null {
+  if (!u8) return null
+  return Buffer.from(u8.buffer, u8.byteOffset, u8.byteLength)
+}
 /** 单批最大文件数（Spec §9.3） */
 export const MAX_WRITE_BATCH_SIZE = 32
 /** FAT32 时间戳容差（ms，Spec §6.2） */
@@ -440,7 +447,8 @@ export class WriteSetBatchDispatcher {
           }
 
           // 同步更新 workspace_files.file_fingerprint（若尚未绑定）
-          db.prepare(
+          getCachedStatement(
+            db,
             `UPDATE workspace_files SET file_fingerprint = ? WHERE id = ? AND (file_fingerprint IS NULL OR file_fingerprint = '')`
           ).run(file.fileFingerprint, file.workspaceFileId)
 
@@ -457,7 +465,8 @@ export class WriteSetBatchDispatcher {
           // Step 4: file_contents UPSERT（BLOB 与 compressText 同源）
           if (file.fileContents) {
             const fc = file.fileContents
-            db.prepare(
+            getCachedStatement(
+              db,
               `INSERT INTO file_contents (
                  file_fingerprint, content, multimodal_content, ocr, lrc, asr, exif,
                  analysis_stats, quality_score, quality_confidence, quality_criteria,
@@ -524,12 +533,12 @@ export class WriteSetBatchDispatcher {
                  END`
             ).run(
               file.fileFingerprint,
-              fc.contentBlob ? Buffer.from(fc.contentBlob) : null,
-              fc.multimodalContentBlob ? Buffer.from(fc.multimodalContentBlob) : null,
-              fc.ocrBlob ? Buffer.from(fc.ocrBlob) : null,
-              fc.lrcBlob ? Buffer.from(fc.lrcBlob) : null,
-              fc.asrBlob ? Buffer.from(fc.asrBlob) : null,
-              fc.exifBlob ? Buffer.from(fc.exifBlob) : null,
+              toZeroCopyBuffer(fc.contentBlob),
+              toZeroCopyBuffer(fc.multimodalContentBlob),
+              toZeroCopyBuffer(fc.ocrBlob),
+              toZeroCopyBuffer(fc.lrcBlob),
+              toZeroCopyBuffer(fc.asrBlob),
+              toZeroCopyBuffer(fc.exifBlob),
               fc.analysisStats ?? null,
               fc.qualityScore ?? null,
               fc.qualityConfidence ?? null,
@@ -612,12 +621,14 @@ export class WriteSetBatchDispatcher {
           }
 
           // Step 7: workspace_files 确认更新（清空历史错误）
-          db.prepare(`UPDATE workspace_files SET analysis_error = NULL WHERE id = ?`).run(
-            file.workspaceFileId
-          )
+          getCachedStatement(
+            db,
+            `UPDATE workspace_files SET analysis_error = NULL WHERE id = ?`
+          ).run(file.workspaceFileId)
 
           // Step 8: analysis_queue 状态更新为 completed
-          db.prepare(
+          getCachedStatement(
+            db,
             `UPDATE analysis_queue
              SET status = 'completed', end_time = CURRENT_TIMESTAMP, claimed_at = NULL,
                  result = ?, progress = ?, updated_at = CURRENT_TIMESTAMP
