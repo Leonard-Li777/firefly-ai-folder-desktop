@@ -12,11 +12,7 @@ import {
   Check
 } from 'lucide-react'
 import type { Dispatch, SetStateAction } from 'react'
-import type {
-  DirectoryDistribution,
-  DirectoryProfileResult,
-  PolicyCommitErrorState
-} from './types'
+import type { DirectoryDistribution, DirectoryProfileResult, PolicyCommitErrorState } from './types'
 
 interface WizardHeaderProps {
   currentStep: 1 | 2
@@ -27,26 +23,26 @@ export const WizardHeader = ({ currentStep, setCurrentStep }: WizardHeaderProps)
   return (
     <>
       {/* 顶部指示导航与步骤进度条 */}
-      <div className="flex items-center justify-between flex-wrap gap-2 pb-2 border-b border-border/60 shrink-0">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center font-bold text-xs shadow-2xs">
+      <div className="flex items-center justify-between flex-wrap gap-2 pb-1.5 border-b border-border/60 shrink-0">
+        <div className="flex items-center gap-2">
+          <div className="w-7 h-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center font-bold text-xs shadow-2xs shrink-0">
             FF
           </div>
           <div>
-            <h3 className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2">
+            <h3 className="text-sm sm:text-base font-bold text-foreground flex items-center gap-2 leading-tight">
               <span>{t('工作目录工作流向导')}</span>
             </h3>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-[11px] text-muted-foreground leading-tight">
               {t('智能感知目录生态，自动化装配专属虚拟归档管道')}
             </p>
           </div>
         </div>
 
         {/* 步骤胶囊指示器 */}
-        <div className="flex items-center gap-2 text-xs font-semibold">
+        <div className="flex items-center gap-1.5 text-xs font-semibold">
           <div
             className={cn(
-              'flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all cursor-pointer',
+              'flex items-center gap-1.5 px-2.5 py-1 rounded-full transition-all cursor-pointer',
               currentStep === 1
                 ? 'bg-primary text-primary-foreground shadow-xs'
                 : 'bg-emerald-600 text-white shadow-2xs'
@@ -58,10 +54,10 @@ export const WizardHeader = ({ currentStep, setCurrentStep }: WizardHeaderProps)
             </span>
             <span>{t('选择工作流')}</span>
           </div>
-          <div className="w-6 h-0.5 bg-border/80" />
+          <div className="w-4 h-0.5 bg-border/80" />
           <div
             className={cn(
-              'flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all',
+              'flex items-center gap-1.5 px-2.5 py-1 rounded-full transition-all',
               currentStep === 2
                 ? 'bg-primary text-primary-foreground shadow-xs'
                 : 'bg-muted text-muted-foreground'
@@ -160,10 +156,10 @@ export const DirectoryDistributionPanel = ({
   return (
     <>
       {/* 全局常驻顶部：当前目录文件构成特征 (第 1、2 步全局常驻显示) */}
-      <div className="rounded-xl border border-border/80 bg-gradient-to-br from-card via-card to-muted/20 p-3 shadow-xs shrink-0 space-y-2">
-        <div className="flex items-center justify-between flex-wrap gap-2 text-xs">
-          <div className="flex items-center gap-2 font-semibold text-foreground">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+      <div className="rounded-lg border border-border/80 bg-gradient-to-br from-card via-card to-muted/20 px-3 py-2 shadow-2xs shrink-0 space-y-1.5">
+        <div className="flex items-center justify-between flex-wrap gap-1.5 text-[11px]">
+          <div className="flex items-center gap-1.5 font-semibold text-foreground">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
             <span>{t('当前目录文件构成特征')}</span>
             {distribution && (
               <span className="text-muted-foreground font-normal">
@@ -185,7 +181,7 @@ export const DirectoryDistributionPanel = ({
               </span>
             ) : (
               <>
-                <Check className="w-3.5 h-3.5" />
+                <Check className="w-3 h-3" />
                 <span>{t('已完成多维画像嗅探')}</span>
               </>
             )}
@@ -194,8 +190,8 @@ export const DirectoryDistributionPanel = ({
 
         {/* 动态多维细分比例条 */}
         {distribution ? (
-          <div className="space-y-2">
-            <div className="h-2 w-full rounded-full overflow-hidden flex bg-muted/60">
+          <div className="space-y-1.5">
+            <div className="h-1.5 w-full rounded-full overflow-hidden flex bg-muted/60">
               {distribution.segments.map(seg => (
                 <div
                   key={seg.key}
@@ -207,12 +203,12 @@ export const DirectoryDistributionPanel = ({
             </div>
 
             {/* 细分类图例占比药丸 */}
-            <div className="flex items-center gap-3 sm:gap-4 flex-wrap text-[11px]">
+            <div className="flex items-center gap-x-3 gap-y-0.5 flex-wrap text-[11px] leading-tight">
               {distribution.segments.map(seg => {
                 const SegIcon = seg.Icon
                 return (
                   <span key={seg.key} className="flex items-center gap-1 text-muted-foreground">
-                    <span className={cn('w-2 h-2 rounded-full', seg.colorClass)} />
+                    <span className={cn('w-1.5 h-1.5 rounded-full', seg.colorClass)} />
                     <SegIcon className={cn('w-3 h-3', seg.textClass)} />
                     <span className="font-medium text-foreground/90">{seg.label}</span>
                     <span>{seg.pct}%</span>
@@ -222,12 +218,12 @@ export const DirectoryDistributionPanel = ({
             </div>
           </div>
         ) : isProbing ? (
-          <div className="text-xs text-muted-foreground flex items-center gap-2 py-1">
+          <div className="text-xs text-muted-foreground flex items-center gap-2 py-0.5">
             <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" />
             <span>{t('正在统计文件构成以推断最佳算力模型...')}</span>
           </div>
         ) : (
-          <div className="text-xs text-muted-foreground py-1">
+          <div className="text-xs text-muted-foreground py-0.5">
             <span>{t('当前目录为空，放入文件后将自动分类整理')}</span>
           </div>
         )}
@@ -262,7 +258,7 @@ export const WizardFooter = ({
   return (
     <>
       {/* ================= 底部操作栏 (双强主出口) ================= */}
-      <div className="pt-3 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
+      <div className="pt-2 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-2 shrink-0">
         <div>
           {currentStep === 1 ? (
             <span className="text-xs text-muted-foreground">
@@ -275,7 +271,7 @@ export const WizardFooter = ({
               variant="outline"
               size="sm"
               onClick={() => setCurrentStep(1)}
-              className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-border text-foreground hover:bg-muted/50 cursor-pointer"
+              className="h-8 text-xs font-semibold px-3 rounded-lg border border-border text-foreground hover:bg-muted/50 cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5 mr-1" />
               <span>{t('上一步：重选工作流')}</span>
@@ -283,16 +279,16 @@ export const WizardFooter = ({
           )}
         </div>
 
-        <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
+        <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
           {/* 跳过向导按钮每步仅渲染一个：Step 1 用此处通用按钮，Step 2 在下方双出口分支内渲染 skip-wizard-btn-step2 */}
           {onSkip && currentStep === 1 && (
             <Button
               type="button"
               variant="ghost"
-              size="default"
+              size="sm"
               onClick={onSkip}
               data-testid="skip-wizard-btn"
-              className="w-full sm:w-auto flex items-center justify-center gap-1.5 text-xs font-semibold px-3 text-muted-foreground hover:text-foreground h-9"
+              className="w-full sm:w-auto flex items-center justify-center gap-1.5 text-xs font-semibold px-3 text-muted-foreground hover:text-foreground h-8"
             >
               <span>{t('跳过向导')}</span>
             </Button>
@@ -301,7 +297,7 @@ export const WizardFooter = ({
             <Button
               type="button"
               variant="default"
-              size="default"
+              size="sm"
               disabled={!selectedWorkflowId && !top1Recommendation}
               onClick={() => {
                 if (!selectedWorkflowId && top1Recommendation) {
@@ -309,22 +305,22 @@ export const WizardFooter = ({
                 }
                 setCurrentStep(2)
               }}
-              className="w-full sm:w-auto flex items-center justify-center gap-2 text-xs font-bold px-5 bg-primary text-primary-foreground hover:bg-primary/90 h-9 shadow-xs"
+              className="w-full sm:w-auto flex items-center justify-center gap-1.5 text-xs font-bold px-4 bg-primary text-primary-foreground hover:bg-primary/90 h-8 shadow-xs"
             >
               <span>{t('下一步')}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Button>
           ) : (
             /* 步骤 2 并行双强主出口 (Ticket 04 AC-4.6) */
-            <div className="flex items-center gap-2.5 w-full sm:w-auto">
+            <div className="flex items-center gap-2 w-full sm:w-auto">
               {onSkip && (
                 <Button
                   type="button"
                   variant="ghost"
-                  size="default"
+                  size="sm"
                   onClick={onSkip}
                   data-testid="skip-wizard-btn-step2"
-                  className="w-full sm:w-auto flex items-center justify-center gap-1.5 text-xs font-semibold px-3 text-muted-foreground hover:text-foreground h-9"
+                  className="w-full sm:w-auto flex items-center justify-center gap-1.5 text-xs font-semibold px-3 text-muted-foreground hover:text-foreground h-8"
                 >
                   <span>{t('跳过向导')}</span>
                 </Button>
@@ -334,10 +330,10 @@ export const WizardFooter = ({
               <Button
                 type="button"
                 variant="outline"
-                size="default"
+                size="sm"
                 disabled={isSaving}
                 onClick={() => submitPolicy('customize')}
-                className="w-full sm:w-auto flex items-center justify-center gap-1.5 text-xs font-bold px-4 border-2 border-primary text-primary hover:bg-primary/10 hover:text-primary hover:border-primary dark:hover:bg-primary/20 dark:hover:text-primary dark:hover:border-primary h-9 shadow-xs transition-all"
+                className="w-full sm:w-auto flex items-center justify-center gap-1.5 text-xs font-bold px-3.5 border-2 border-primary text-primary hover:bg-primary/10 hover:text-primary hover:border-primary dark:hover:bg-primary/20 dark:hover:text-primary dark:hover:border-primary h-8 shadow-xs transition-all"
               >
                 {isSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <span>⚙️</span>}
                 <span>{t('个性化微调工作目录配置')}</span>
@@ -347,10 +343,10 @@ export const WizardFooter = ({
               <Button
                 type="button"
                 variant="default"
-                size="default"
+                size="sm"
                 disabled={isSaving}
                 onClick={() => submitPolicy('complete')}
-                className="w-full sm:w-auto flex items-center justify-center gap-1.5 text-xs font-bold px-5 bg-emerald-600 hover:bg-emerald-700 text-white h-9 shadow-xs transition-all"
+                className="w-full sm:w-auto flex items-center justify-center gap-1.5 text-xs font-bold px-4 bg-emerald-600 hover:bg-emerald-700 text-white h-8 shadow-xs transition-all"
               >
                 {isSaving ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />

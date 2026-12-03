@@ -362,7 +362,7 @@ export const Organize: React.FC = () => {
 
     setDraft({
       name: vdirName,
-      strategy: boundWorkflow.id,
+      strategy: '',
       source: 'workflow-preset',
       perspective: workflowName,
       rationale: boundWorkflow.summary || t('基于当前工作目录绑定的专属工作流预置目录大纲')
@@ -399,7 +399,7 @@ export const Organize: React.FC = () => {
 
       setDraft({
         name: vdirName,
-        strategy: structure.templateId,
+        strategy: '',
         source: 'identity-blueprint',
         perspective: structure.identities.join(', '),
         rationale: structure.rationale

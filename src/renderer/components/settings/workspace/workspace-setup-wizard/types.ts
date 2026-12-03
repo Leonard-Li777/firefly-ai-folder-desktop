@@ -20,6 +20,18 @@ export interface WorkspaceSetupWizardProps {
    * 跳过向导回调（不绑定工作流，直接退出向导并进入工作目录设置）
    */
   onSkip?: () => void
+  /**
+   * 外部受控向导步骤（当由父弹窗头部融合展示步骤条时传入）
+   */
+  step?: 1 | 2
+  /**
+   * 外部受控向导步骤变更回调
+   */
+  onStepChange?: (step: 1 | 2) => void
+  /**
+   * 隐藏向导内部重复顶部标题栏（由 WorkspaceSettingsDialog 头部融合承载时设为 true）
+   */
+  hideHeader?: boolean
 }
 
 /** 目录嗅探画像统计结构 */

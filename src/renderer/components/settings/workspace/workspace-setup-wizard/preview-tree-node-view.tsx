@@ -22,12 +22,12 @@ export const PreviewTreeNodeView: React.FC<{
     return (
       <div
         className={cn(
-          'select-none text-xs my-1 pl-2 border-l border-primary/50 space-y-1',
-          depth > 0 && 'ml-3'
+          'select-none text-xs my-0.5 pl-2 border-l border-primary/50 space-y-0.5',
+          depth > 0 && 'ml-2.5'
         )}
       >
         <div
-          className="flex items-center gap-1.5 py-1.5 px-2 rounded-md bg-primary/10 border border-primary/30 text-primary font-mono text-[11px] shadow-2xs group"
+          className="flex items-center gap-1.5 py-1 px-1.5 rounded-md bg-primary/10 border border-primary/30 text-primary font-mono text-[11px] shadow-2xs group"
           title={node.name}
         >
           <FileTypeIcon
@@ -55,8 +55,10 @@ export const PreviewTreeNodeView: React.FC<{
   }
 
   return (
-    <div className={cn('select-none text-xs', depth > 0 && 'ml-3 pl-2 border-l border-border/50')}>
-      <div className="flex items-center gap-1.5 py-1 text-foreground font-medium group">
+    <div
+      className={cn('select-none text-xs', depth > 0 && 'ml-2.5 pl-2 border-l border-border/50')}
+    >
+      <div className="flex items-center gap-1.5 py-0.5 text-foreground font-medium group">
         {isRoot ? (
           <Folder className="w-4 h-4 text-primary fill-primary/20 shrink-0" />
         ) : (

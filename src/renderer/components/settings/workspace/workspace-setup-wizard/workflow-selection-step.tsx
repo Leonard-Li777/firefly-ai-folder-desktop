@@ -67,16 +67,16 @@ export const WorkflowSelectionStep = ({
       {currentStep === 1 && top1Recommendation && (
         <div
           className={cn(
-            'p-3 rounded-xl border flex items-center justify-between gap-4 shrink-0 shadow-2xs transition-colors',
+            'px-3 py-2 rounded-lg border flex items-center justify-between gap-3 shrink-0 shadow-2xs transition-colors',
             isTopRecommendationHighlighted
               ? 'border-primary/40 bg-gradient-to-r from-primary/15 via-primary/10 to-transparent ring-1 ring-primary/20'
               : 'border-border/50 bg-muted/30'
           )}
         >
-          <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0">
             <div
               className={cn(
-                'w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold shrink-0 shadow-xs',
+                'w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 shadow-2xs',
                 isTopRecommendationHighlighted
                   ? 'bg-primary text-primary-foreground'
                   : 'bg-muted text-muted-foreground'
@@ -84,11 +84,11 @@ export const WorkflowSelectionStep = ({
             >
               ★
             </div>
-            <div className="min-w-0 space-y-0.5">
-              <div className="flex items-center gap-2 flex-wrap">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 flex-wrap">
                 <span
                   className={cn(
-                    'text-xs font-bold px-2 py-0.5 rounded-full shadow-2xs',
+                    'text-[11px] font-bold px-2 py-0.2 rounded-full shadow-2xs',
                     isTopRecommendationHighlighted
                       ? 'bg-primary text-primary-foreground'
                       : 'bg-muted text-muted-foreground'
@@ -100,14 +100,14 @@ export const WorkflowSelectionStep = ({
                       ? `★ ${t('参考首选 · 实测 {score} 分', { score: top1Recommendation.score })}`
                       : `💡 ${t('建议方案 · 契合度较低 ({score}分)', { score: top1Recommendation.score })}`}
                 </span>
-                <h4 className="text-sm font-bold text-foreground truncate">
+                <h4 className="text-xs sm:text-sm font-bold text-foreground truncate">
                   {top1Recommendation.name}
                 </h4>
-                <span className="text-xs px-2 py-0.5 rounded bg-muted text-muted-foreground font-medium">
+                <span className="text-[11px] px-1.5 py-0.2 rounded bg-muted text-muted-foreground font-medium">
                   {getPersonaLabels()[top1Recommendation?.persona] || top1Recommendation?.persona}
                 </span>
               </div>
-              <p className="text-xs text-muted-foreground truncate">
+              <p className="text-[11px] text-muted-foreground truncate mt-0.5 leading-tight">
                 {top1Recommendation.matchReason || top1Recommendation.summary}
               </p>
             </div>
@@ -122,23 +122,23 @@ export const WorkflowSelectionStep = ({
               setSelectedWorkflowId(top1Recommendation.id)
               setCurrentStep(2)
             }}
-            className="px-3.5 py-1.5 text-xs font-bold bg-primary hover:bg-primary/90 text-primary-foreground shrink-0 shadow-xs"
+            className="h-7 px-3 text-xs font-bold bg-primary hover:bg-primary/90 text-primary-foreground shrink-0 shadow-xs"
           >
             <span>{t('采纳此推荐')}</span>
-            <ArrowRight className="w-3.5 h-3.5 ml-1" />
+            <ArrowRight className="w-3 h-3 ml-1" />
           </Button>
         </div>
       )}
 
-      {/* ========== 步骤 1 视图：选择工作流 (左右分栏) ========== */}
-      <div className="flex-1 flex min-h-0 gap-4 overflow-hidden">
+      {/* ========== 步骤 1 视图：选择工作流 (左右分栏；min-h-[240px] 兜底防小屏压扁) ========== */}
+      <div className="flex-1 flex min-h-[240px] gap-3 overflow-hidden">
         {/* 左侧：工作流分类与卡片列表 */}
-        <div className="flex-1 min-w-0 flex flex-col h-full overflow-y-auto p-1 space-y-3">
+        <div className="flex-1 min-w-0 flex flex-col h-full min-h-0 overflow-y-auto p-0.5 space-y-2">
           {/* 分类 Tab（首位展示“全部”） */}
-          <div className="flex items-center justify-between flex-wrap gap-2 shrink-0">
+          <div className="flex items-center justify-between flex-wrap gap-1.5 shrink-0">
             <span className="text-xs font-bold text-foreground">{t('全场景官方工作流矩阵库')}</span>
 
-            <div className="flex items-center p-0.5 bg-muted/60 rounded-lg border border-border/60 gap-1">
+            <div className="flex items-center flex-wrap p-0.5 bg-muted/60 rounded-lg border border-border/60 gap-0.5">
               {getWorkflowCategories(workflows).map(cat => {
                 const isActive = activeCategory === cat.id
                 return (
@@ -147,13 +147,13 @@ export const WorkflowSelectionStep = ({
                     type="button"
                     onClick={() => setActiveCategory(cat.id)}
                     className={cn(
-                      'px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer select-none',
+                      'px-2 py-0.5 rounded-md text-[11px] font-semibold flex items-center gap-1 transition-all cursor-pointer select-none',
                       isActive
                         ? 'bg-card text-foreground shadow-2xs border border-border'
                         : 'text-muted-foreground hover:text-foreground'
                     )}
                   >
-                    <MaterialIcon icon={cat.icon} className="text-xs" />
+                    <MaterialIcon icon={cat.icon} className="text-[11px]" />
                     <span>{cat.name}</span>
                     <span
                       className={cn(
@@ -170,7 +170,7 @@ export const WorkflowSelectionStep = ({
           </div>
 
           {/* 工作流卡片列表 */}
-          <div className="grid grid-cols-1 gap-2.5">
+          <div className="grid grid-cols-1 gap-2">
             {displayedWorkflows.map(wf => {
               const isSelected = selectedWorkflowId === wf.id
               const rec = scoreMap.get(wf.id)
@@ -193,27 +193,27 @@ export const WorkflowSelectionStep = ({
                     }
                   }}
                   className={cn(
-                    'relative flex flex-col p-3 rounded-xl border text-left cursor-pointer transition-all duration-200 select-none group',
+                    'relative flex flex-col p-2.5 rounded-lg border text-left cursor-pointer transition-all duration-200 select-none group',
                     isSelected
                       ? 'bg-primary/5 dark:bg-primary/10 border-primary shadow-xs ring-2 ring-primary/80'
                       : 'bg-card hover:bg-muted/40 border-border/80 hover:border-border'
                   )}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="flex items-center gap-2 min-w-0">
                       <div
                         className={cn(
-                          'w-8 h-8 rounded-lg flex items-center justify-center transition-colors shrink-0',
+                          'w-7 h-7 rounded-md flex items-center justify-center transition-colors shrink-0',
                           isSelected
                             ? 'bg-primary text-primary-foreground shadow-xs'
                             : 'bg-muted text-muted-foreground group-hover:text-foreground'
                         )}
                       >
-                        <IconComp className="w-4 h-4" />
+                        <IconComp className="w-3.5 h-3.5" />
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <h5 className="font-bold text-xs sm:text-sm leading-snug truncate text-foreground">
+                          <h5 className="font-bold text-xs sm:text-[13px] leading-snug truncate text-foreground">
                             {wf.name}
                           </h5>
                           <span className="text-[10px] font-medium text-muted-foreground bg-muted px-1.5 py-0.2 rounded">
@@ -243,7 +243,7 @@ export const WorkflowSelectionStep = ({
                     </div>
                   </div>
 
-                  <p className="text-xs text-muted-foreground leading-relaxed mt-1.5 line-clamp-1">
+                  <p className="text-[11px] text-muted-foreground leading-snug mt-1 line-clamp-1">
                     {rec?.matchReason || wf.summary}
                   </p>
 
@@ -251,8 +251,8 @@ export const WorkflowSelectionStep = ({
                     const includedExts = extractWorkflowIncludedExtensions(wf)
                     const wfNamingTemplate = wf.naming_template || wf.naming_pattern
                     return (
-                      <div className="mt-2 pt-1.5 border-t border-border/40 text-[11px] flex items-center justify-between text-muted-foreground gap-2">
-                        <div className="min-w-0 flex items-center gap-1.5 flex-wrap">
+                      <div className="mt-1.5 pt-1 border-t border-border/40 text-[11px] flex items-center justify-between text-muted-foreground gap-2">
+                        <div className="min-w-0 flex items-center gap-1 flex-wrap">
                           <span className="font-semibold text-emerald-600 dark:text-emerald-400 shrink-0 flex items-center gap-1">
                             <Filter className="w-3 h-3 shrink-0" />
                             {t('包含扩展名:')}
@@ -262,7 +262,7 @@ export const WorkflowSelectionStep = ({
                               {includedExts.slice(0, 5).map(ext => (
                                 <span
                                   key={ext}
-                                  className="px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 font-mono text-[10px]"
+                                  className="px-1 py-0.2 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 font-mono text-[10px]"
                                 >
                                   {ext}
                                 </span>
@@ -297,13 +297,13 @@ export const WorkflowSelectionStep = ({
           </div>
 
           {/* 列表底部：展开 70 套工作流切换按钮 (Ticket 04 AC-4.2) */}
-          <div className="pt-2 text-center shrink-0">
+          <div className="pt-1 text-center shrink-0">
             <Button
               type="button"
               variant="outline"
               size="sm"
               onClick={() => setIsShowingAllWorkflows(!isShowingAllWorkflows)}
-              className="w-full py-2.5 rounded-xl border border-border hover:bg-muted/40 text-xs font-semibold text-foreground flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
+              className="w-full h-8 py-1.5 rounded-lg border border-border hover:bg-muted/40 text-xs font-semibold text-foreground flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
             >
               <span>{isShowingAllWorkflows ? '▲' : '▼'}</span>
               <span>
@@ -315,19 +315,19 @@ export const WorkflowSelectionStep = ({
           </div>
         </div>
 
-        {/* 右侧：纯函数单点原型目录树预览 (w-[330px]~w-[390px]) */}
-        <div className="w-[320px] sm:w-[350px] lg:w-[380px] shrink-0 h-full flex flex-col rounded-xl border border-border/80 bg-muted/20 dark:bg-muted/10 p-3.5 overflow-hidden shadow-xs space-y-3">
-          <div className="space-y-1.5 pb-2.5 border-b border-border/60 shrink-0">
+        {/* 右侧：纯函数单点原型目录树预览 (响应式宽度，小屏不挤占左侧列表) */}
+        <div className="w-[260px] md:w-[300px] lg:w-[340px] xl:w-[370px] shrink-0 h-full min-h-0 flex flex-col rounded-lg border border-border/80 bg-muted/20 dark:bg-muted/10 p-2.5 overflow-hidden shadow-2xs space-y-2">
+          <div className="space-y-0.5 pb-1.5 border-b border-border/60 shrink-0">
             <div className="flex items-center justify-between gap-1.5">
               <div className="flex items-center gap-1.5 text-xs font-bold text-foreground truncate">
-                <FolderTree className="w-4 h-4 text-primary shrink-0" />
+                <FolderTree className="w-3.5 h-3.5 text-primary shrink-0" />
                 <span>{t('预期整理目录结构')}</span>
               </div>
-              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 shrink-0">
+              <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded bg-primary/10 text-primary border border-primary/20 shrink-0">
                 {getPersonaLabels()[selectedWorkflow?.persona] || selectedWorkflow?.persona}
               </span>
             </div>
-            <p className="text-[11px] text-muted-foreground leading-tight">
+            <p className="text-[11px] text-muted-foreground leading-tight line-clamp-1">
               {t('选用「{name}」将自动为您构建以下标准归档结构：', {
                 name: selectedWorkflow.name
               })}
@@ -335,9 +335,9 @@ export const WorkflowSelectionStep = ({
           </div>
 
           {/* 树状目录预览 (带命名原型) */}
-          <div className="flex-1 overflow-y-auto pr-1 min-h-0 bg-card/60 rounded-lg border border-border/60 p-2.5 shadow-2xs">
+          <div className="flex-1 overflow-y-auto pr-1 min-h-0 bg-card/60 rounded-md border border-border/60 p-2 shadow-2xs">
             {previewTreeNodes.length > 0 ? (
-              <div className="space-y-1">
+              <div className="space-y-0.5">
                 {previewTreeNodes.map((rootNode, idx) => (
                   <PreviewTreeNodeView
                     key={`${rootNode.name}-${idx}`}
@@ -355,8 +355,8 @@ export const WorkflowSelectionStep = ({
           </div>
 
           {/* 安全无损提示 */}
-          <div className="flex items-start gap-1.5 pt-1 text-[11px] text-muted-foreground shrink-0 leading-normal">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
+          <div className="flex items-start gap-1.5 pt-0.5 text-[10px] text-muted-foreground shrink-0 leading-snug">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.2" />
             <span>
               {t('安全无损：通过虚拟标签树进行整理归档，绝不会物理移动或破坏您的原始磁盘文件。')}
             </span>
