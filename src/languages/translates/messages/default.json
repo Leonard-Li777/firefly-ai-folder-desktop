@@ -322,9 +322,9 @@
     "fr-FR": "La sérialisation de la réponse a échoué",
     "ko-KR": "응답 직렬화 실패",
     "$files": [
-      "src/electron/runtime-services/ai-skill-api-service.ts(73716-73727)",
-      "src/electron/runtime-services/ai-skill-api-service.ts(74430-74441)",
-      "src/electron/runtime-services/ai-skill-api-service.ts(75233-75244)"
+      "src/electron/runtime-services/ai-skill-api-service.ts(73761-73772)",
+      "src/electron/runtime-services/ai-skill-api-service.ts(74475-74486)",
+      "src/electron/runtime-services/ai-skill-api-service.ts(75278-75289)"
     ],
     "$id": 7631,
     "$reviewed": {
@@ -801,30 +801,6 @@
       "ru-RU": "2fa6a640"
     }
   },
-  "配额已用尽：已分析 {count} 个私有目录文件，当前配额为 {quota} 个文件。可以通过邀请好友解锁更多额度。": {
-    "en-US": "Quota exhausted: {count} private directory files analyzed, current quota is {quota} files. You can unlock more credits by inviting friends.",
-    "es-ES": "Cuota agotada: {count} archivos del directorio privado analizados, la cuota actual es {quota} archivos. Puedes desbloquear más créditos invitando a amigos.",
-    "ar-EG": "تم استنفاد الحصة: {count} من ملفات الدليل الخاص التي تم تحليلها، والحصة الحالية هي {quota} من الملفات. يمكنك فتح المزيد من الاعتمادات عن طريق دعوة الأصدقاء.",
-    "pt-PT": "Cota esgotada: {count} arquivos de diretório privado analisados, a cota atual é de {quota} arquivos. Você pode desbloquear mais créditos convidando amigos.",
-    "ru-RU": "Квота исчерпана: проанализировано {count} файлов частного каталога, текущая квота — {quota} файлов. Вы можете разблокировать больше кредитов, пригласив друзей.",
-    "ja-JP": "クォータが枯渇しました: {count} 個のプライベート ディレクトリ ファイルが分析されました。現在のクォータは {quota} ファイルです。友達を招待すると、より多くのクレジットのロックを解除できます。",
-    "de-DE": "Kontingent erschöpft: {count} private Verzeichnisdateien analysiert, aktuelles Kontingent beträgt {quota} Dateien. Sie können weitere Credits freischalten, indem Sie Freunde einladen.",
-    "fr-FR": "Quota épuisé : {count} fichiers du répertoire privé analysés, le quota actuel est de {quota} fichiers. Vous pouvez débloquer plus de crédits en invitant des amis.",
-    "ko-KR": "할당량 소진: {count}개의 개인 디렉터리 파일이 분석되었으며, 현재 할당량은 {quota}개 파일입니다. 친구를 초대하면 더 많은 크레딧을 잠금 해제할 수 있습니다.",
-    "$files": ["src/electron/runtime-services/invitation/invitation-service.ts(4226-4300)"],
-    "$id": 7662,
-    "$reviewed": {
-      "ar-EG": "6cb9f8a8",
-      "de-DE": "aa126957",
-      "en-US": "a702684b",
-      "es-ES": "48ebd7ce",
-      "fr-FR": "86f538cc",
-      "ja-JP": "42090805",
-      "ko-KR": "65f096cf",
-      "pt-PT": "77aa09dd",
-      "ru-RU": "e5830b9e"
-    }
-  },
   "正在处理中，请等待当前任务完成": {
     "en-US": "Processing, please wait for the current task to be completed",
     "es-ES": "Procesando, espere a que se complete la tarea actual",
@@ -849,6 +825,30 @@
       "ru-RU": "ec45c3a1"
     }
   },
+  "配额已用尽：已分析 {count} 个私有目录文件，当前配额为 {quota} 个文件。可以通过邀请好友解锁更多额度。": {
+    "en-US": "Quota exhausted: {count} private directory files analyzed, current quota is {quota} files. You can unlock more credits by inviting friends.",
+    "es-ES": "Cuota agotada: {count} archivos del directorio privado analizados, la cuota actual es {quota} archivos. Puedes desbloquear más créditos invitando a amigos.",
+    "ar-EG": "تم استنفاد الحصة: {count} من ملفات الدليل الخاص التي تم تحليلها، والحصة الحالية هي {quota} من الملفات. يمكنك فتح المزيد من الاعتمادات عن طريق دعوة الأصدقاء.",
+    "pt-PT": "Cota esgotada: {count} arquivos de diretório privado analisados, a cota atual é de {quota} arquivos. Você pode desbloquear mais créditos convidando amigos.",
+    "ru-RU": "Квота исчерпана: проанализировано {count} файлов частного каталога, текущая квота — {quota} файлов. Вы можете разблокировать больше кредитов, пригласив друзей.",
+    "ja-JP": "クォータが枯渇しました: {count} 個のプライベート ディレクトリ ファイルが分析されました。現在のクォータは {quota} ファイルです。友達を招待すると、より多くのクレジットのロックを解除できます。",
+    "de-DE": "Kontingent erschöpft: {count} private Verzeichnisdateien analysiert, aktuelles Kontingent beträgt {quota} Dateien. Sie können weitere Credits freischalten, indem Sie Freunde einladen.",
+    "fr-FR": "Quota épuisé : {count} fichiers du répertoire privé analysés, le quota actuel est de {quota} fichiers. Vous pouvez débloquer plus de crédits en invitant des amis.",
+    "ko-KR": "할당량 소진: {count}개의 개인 디렉터리 파일이 분석되었으며, 현재 할당량은 {quota}개 파일입니다. 친구를 초대하면 더 많은 크레딧을 잠금 해제할 수 있습니다.",
+    "$files": ["src/electron/runtime-services/invitation/invitation-service.ts(4226-4300)"],
+    "$id": 7662,
+    "$reviewed": {
+      "ar-EG": "6cb9f8a8",
+      "de-DE": "aa126957",
+      "en-US": "a702684b",
+      "es-ES": "48ebd7ce",
+      "fr-FR": "86f538cc",
+      "ja-JP": "42090805",
+      "ko-KR": "65f096cf",
+      "pt-PT": "77aa09dd",
+      "ru-RU": "e5830b9e"
+    }
+  },
   "云端执行失败": {
     "en-US": "Cloud execution failed",
     "es-ES": "La ejecución en la nube falló",
@@ -860,8 +860,8 @@
     "fr-FR": "L'exécution du cloud a échoué",
     "ko-KR": "클라우드 실행 실패",
     "$files": [
-      "src/electron/runtime-services/user-tier/user-tier-service.ts(11104-11114)",
-      "src/electron/runtime-services/user-tier/user-tier-service.ts(17963-17973)"
+      "src/electron/runtime-services/user-tier/user-tier-service.ts(11448-11458)",
+      "src/electron/runtime-services/user-tier/user-tier-service.ts(18307-18317)"
     ],
     "$id": 7663,
     "$reviewed": {
@@ -1645,7 +1645,7 @@
     "fr-FR": "Toutes les données d'analyse de l'IA ont été réinitialisées",
     "ko-KR": "모든 AI 분석 데이터가 재설정되었습니다.",
     "$files": [
-      "src/electron/runtime-services/database/database-service/query-proxy.ts(41436-41451)"
+      "src/electron/runtime-services/database/database-service/query-proxy.ts(41765-41780)"
     ],
     "$id": 7659,
     "$reviewed": {
@@ -1671,7 +1671,7 @@
     "fr-FR": "Échec de la réinitialisation de toutes les données d'analyse IA",
     "ko-KR": "모든 AI 분석 데이터를 재설정하지 못했습니다.",
     "$files": [
-      "src/electron/runtime-services/database/database-service/query-proxy.ts(41525-41541)"
+      "src/electron/runtime-services/database/database-service/query-proxy.ts(41854-41870)"
     ],
     "$id": 7660,
     "$reviewed": {

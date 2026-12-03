@@ -11589,6 +11589,8 @@ export default {
     'Vea la versión de la carpeta inteligente de Firefly, el estado del motor, los reconocimientos de código abierto y la información de actualización',
   '33652':
     'Modificar la descripción de la política de la organización del directorio virtual actual',
+  '33660':
+    'El flujo de trabajo actual no contiene archivos de audio y video, y las siguientes configuraciones de dictado de voz no tendrán efecto.',
   '34076': '[Título de la obra]_[Capítulo del volumen]_[Puntos de la trama]',
   '34590': '[Proveedor o proyecto]_[Tipo de documento]_[Lote o mes]',
   '34912': '[Nombre del documento]_[Propietario]_[Fecha o número clave]',
