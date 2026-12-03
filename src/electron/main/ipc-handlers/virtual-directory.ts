@@ -1172,7 +1172,7 @@ export function registerVirtualDirectoryIPCHandlers() {
         )
       }
       const capacityLimit =
-        ConfigOrchestrator.getInstance().getValue<number>('ORGANIZE_CAPACITY_LIMIT') ?? 3000
+        ConfigOrchestrator.getInstance().getValue<number>('ORGANIZE_CAPACITY_LIMIT') ?? 20000
       if (candidateCount !== undefined && candidateCount > capacityLimit) {
         logger.warn(
           LogCategory.FILE_ORGANIZATION,
@@ -1218,6 +1218,10 @@ export function registerVirtualDirectoryIPCHandlers() {
         maxSubdirectories?: number
         similarityThreshold?: number
         clusteringMode?: 'precise' | 'balanced' | 'complete'
+        constraints?: {
+          mustLink: Array<[string, string]>
+          cannotLink: Array<[string, string]>
+        }
         force?: boolean
       }
     ) => {
@@ -1245,7 +1249,7 @@ export function registerVirtualDirectoryIPCHandlers() {
         fileCount = organizeRealDirectoryService.getWorkspaceAnalyzedFileCount(wsId)
       }
       const capacityLimit =
-        ConfigOrchestrator.getInstance().getValue<number>('ORGANIZE_CAPACITY_LIMIT') ?? 3000
+        ConfigOrchestrator.getInstance().getValue<number>('ORGANIZE_CAPACITY_LIMIT') ?? 20000
       if (fileCount !== undefined && fileCount > capacityLimit) {
         logger.warn(
           LogCategory.FILE_ORGANIZATION,
@@ -1270,7 +1274,8 @@ export function registerVirtualDirectoryIPCHandlers() {
           maxRootDirectories: params.maxRootDirectories,
           maxSubdirectories: params.maxSubdirectories,
           similarityThreshold: params.similarityThreshold,
-          clusteringMode: params.clusteringMode
+          clusteringMode: params.clusteringMode,
+          constraints: params.constraints
         }
       )
 

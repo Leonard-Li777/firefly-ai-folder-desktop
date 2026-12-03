@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useImperativeHandle } from 'react'
+import React, { useState, useEffect, useCallback, useImperativeHandle, useMemo } from 'react'
 import { VirtualDirectoryNode } from '@firefly/types'
 import { SENTINEL_NAMES } from '@firefly/shared'
 import { MaterialIcon, cn } from '../../../../lib/utils'
@@ -214,6 +214,10 @@ const SmartClusteringViewInner = (
         maxSubdirectories?: number
         similarityThreshold?: number
         clusteringMode?: ClusteringMode
+        constraints?: {
+          mustLink: Array<[string, string]>
+          cannotLink: Array<[string, string]>
+        }
       }
     ) => {
       const requestId = ++currentRequestIdRef.current
@@ -242,6 +246,7 @@ const SmartClusteringViewInner = (
           maxSubdirectories: effectiveSubdirs,
           similarityThreshold: effectiveSim,
           clusteringMode: effectiveMode,
+          constraints: customOptions?.constraints,
           force: useOrganizeStore.getState().bypassCapacityLimit
         })
 
@@ -938,6 +943,76 @@ const SmartClusteringViewInner = (
     }
   }, [tree.length, isGenerating, isSaving, onSaveStateChange])
 
+  // V3 §5.2：按用户拖拽偏好回传半监督约束重排（每条固定文件最多采样 3 个目标目录代表种子，防约束爆炸）
+  const handleReclusterWithPreferences = useCallback(() => {
+    const pinnedEntries = Array.from(userMovedFilesRef.current.entries())
+    if (pinnedEntries.length === 0 || tree.length === 0) return
+
+    const nodeByKey = new Map<string, VirtualDirectoryNode>()
+    const collectNodes = (nodes: VirtualDirectoryNode[], prefix = '') => {
+      for (const n of nodes) {
+        const key = prefix ? `${prefix}/${n.name}` : n.name
+        nodeByKey.set(key, n)
+        if ((n as any).id) nodeByKey.set(String((n as any).id), n)
+        if (n.subdirectories?.length) collectNodes(n.subdirectories, key)
+      }
+    }
+    collectNodes(tree)
+
+    const mustLink: Array<[string, string]> = []
+    for (const [fileId, movedItem] of pinnedEntries) {
+      const targetNode = nodeByKey.get(movedItem.targetNodeKey)
+      if (!targetNode?.files?.length) continue
+      const movedFile = targetNode.files.find(
+        (f: any) => String(f.fileId ?? f.id ?? '') === String(fileId)
+      ) as any
+      const movedFp = movedFile?.fileFingerprint || (movedItem.file as any)?.fileFingerprint
+      if (!movedFp) continue
+      let sampled = 0
+      for (const peer of targetNode.files as any[]) {
+        const peerFp = peer?.fileFingerprint
+        if (peerFp && peerFp !== movedFp) {
+          mustLink.push([movedFp, peerFp])
+          sampled++
+          if (sampled >= 3) break
+        }
+      }
+    }
+
+    if (mustLink.length > 0) {
+      executeClustering(prompt, { constraints: { mustLink, cannotLink: [] } })
+    }
+  }, [executeClustering, prompt, tree])
+
+  // V3 §5.3：大白话聚类质量引导（未归类占比 > 40% 或单簇占 > 50% 时温和提示）
+  const qualityGuidanceHint = useMemo(() => {
+    if (tree.length === 0) return ''
+    let totalFiles = 0
+    let unclassifiedFiles = 0
+    let maxBusinessClusterFiles = 0
+    const walk = (nodes: VirtualDirectoryNode[]) => {
+      for (const n of nodes) {
+        const count = n.files?.length || 0
+        totalFiles += count
+        if ((n as any).isUnclassified || isUnclassifiedNodeName(n.name)) {
+          unclassifiedFiles += count
+        } else if (count > maxBusinessClusterFiles) {
+          maxBusinessClusterFiles = count
+        }
+        if (n.subdirectories?.length) walk(n.subdirectories)
+      }
+    }
+    walk(tree)
+    if (totalFiles < 6) return ''
+    if (unclassifiedFiles / totalFiles > 0.4) {
+      return t('部分文件特征较分散，可适当调低相似度或输入整理意图重新分组')
+    }
+    if (maxBusinessClusterFiles / totalFiles > 0.5 && tree.length <= 2) {
+      return t('大部分文件归在同一目录，可调高相似度或增加目录层级进一步细分')
+    }
+    return ''
+  }, [tree])
+
   // 参数微调滑块样式已收敛至项目级 Slider 原语（ui/slider.tsx 单一事实源）：
   // thumb 显式定义 + 语义变量进度填充轨道 + 焦点环挂 thumb 伪元素
 
@@ -1234,6 +1309,18 @@ const SmartClusteringViewInner = (
             )}
           </div>
           <div className="flex items-center gap-2 shrink-0">
+            {userMovedFilesRef.current.size > 0 && (
+              <Button
+                variant="secondary"
+                size="sm"
+                className="h-7 px-2.5 text-xs"
+                onClick={handleReclusterWithPreferences}
+                disabled={isGenerating || isPolishing}
+              >
+                <MaterialIcon icon="tune" className="text-sm mr-1" />
+                {t('按偏好重排')}
+              </Button>
+            )}
             {prePolishNames && (
               <Button
                 variant="ghost"
@@ -1287,6 +1374,12 @@ const SmartClusteringViewInner = (
             </div>
           ) : tree.length > 0 ? (
             <div className="space-y-4 max-w-4xl mx-auto">
+              {qualityGuidanceHint && (
+                <div className="flex items-center gap-2 rounded-lg border border-border/60 bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+                  <MaterialIcon icon="lightbulb" className="text-sm text-primary shrink-0" />
+                  <span>{qualityGuidanceHint}</span>
+                </div>
+              )}
               <VDirTree
                 nodes={tree}
                 allowEdit={true}

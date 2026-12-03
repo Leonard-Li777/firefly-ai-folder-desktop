@@ -1,0 +1,222 @@
+import '../../../../../../pro/tests/mocks/electron-mock'
+import { describe, it, expect, beforeEach, afterEach } from 'vitest'
+import Database from 'better-sqlite3'
+import { SENTINEL_NAMES } from '@firefly/shared'
+import {
+  saveCentroidsForVirtualDirectory,
+  routeFileToAutoVirtualDirectories,
+  cascadeRenameCentroidPath,
+  cascadeDeleteCentroidPath
+} from '../virtual-directory-centroid-service'
+
+function createCentroidTestDb(): Database.Database {
+  const db = new Database(':memory:')
+  db.exec(`
+    CREATE TABLE virtual_directories (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      workspace_id INTEGER NOT NULL,
+      name TEXT NOT NULL
+    );
+    CREATE TABLE virtual_directory_files (
+      virtual_directory_id INTEGER NOT NULL,
+      file_id INTEGER NOT NULL,
+      file_fingerprint TEXT NOT NULL,
+      relative_path TEXT NOT NULL,
+      meta TEXT NOT NULL DEFAULT '{}',
+      created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      PRIMARY KEY (virtual_directory_id, file_id, relative_path)
+    ) WITHOUT ROWID;
+    CREATE TABLE virtual_directory_centroids (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      workspace_id INTEGER NOT NULL,
+      virtual_directory_id INTEGER NOT NULL,
+      relative_path TEXT NOT NULL,
+      embedding_profile TEXT NOT NULL,
+      embedding_dim INTEGER NOT NULL,
+      centroid_blob BLOB NOT NULL,
+      intent_config_json TEXT,
+      similarity_threshold REAL NOT NULL DEFAULT 0.68,
+      auto_route_enabled INTEGER NOT NULL DEFAULT 0,
+      updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE(virtual_directory_id, relative_path),
+      FOREIGN KEY (virtual_directory_id) REFERENCES virtual_directories(id) ON DELETE CASCADE
+    );
+  `)
+  db.prepare('INSERT INTO virtual_directories (id, workspace_id, name) VALUES (10, 1, ?)').run(
+    '智能聚类方案'
+  )
+  return db
+}
+
+function unitVec(axis: number, dim = 4): number[] {
+  const v = new Array(dim).fill(0)
+  v[axis % dim] = 1
+  return v
+}
+
+describe('Smart Clustering V3 P2 (T9 / AC-9 质心固化与增量自动归档闭环)', () => {
+  let db: Database.Database
+
+  beforeEach(() => {
+    db = createCentroidTestDb()
+  })
+
+  afterEach(() => {
+    db.close()
+  })
+
+  it('AC-9: ready 与 visual_only 终态均触发路由（cos ≥ 0.68 入匹配目录，否则入未归类）', () => {
+    const saved = saveCentroidsForVirtualDirectory(db, {
+      workspaceId: 1,
+      virtualDirectoryId: 10,
+      embeddingProfile: 'gemma_unified',
+      embeddingDim: 4,
+      autoRouteEnabled: true,
+      leafClusters: [
+        { relativePath: '财务/发票', embeddings: [unitVec(0, 4)] },
+        { relativePath: '旅行/风景', embeddings: [unitVec(1, 4)] },
+        { relativePath: SENTINEL_NAMES.UNCLASSIFIED, embeddings: [unitVec(2, 4)] }
+      ]
+    })
+    expect(saved).toBe(2)
+
+    // 1. ready 终态命中「财务/发票」
+    const readyRes = routeFileToAutoVirtualDirectories(db, {
+      workspaceId: 1,
+      fileId: 101,
+      fileFingerprint: 'fp_101',
+      canonicalVectorState: 'ready',
+      fileEmbedding: [0.95, 0.1, 0, 0],
+      embeddingProfile: 'gemma_unified',
+      embeddingDim: 4
+    })
+    expect(readyRes).toHaveLength(1)
+    expect(readyRes[0].routedPath).toBe('财务/发票')
+    expect(readyRes[0].matchedBy).toBe('centroid')
+
+    // 2. visual_only 终态（无字图片）同样触发并命中「旅行/风景」
+    const visualRes = routeFileToAutoVirtualDirectories(db, {
+      workspaceId: 1,
+      fileId: 102,
+      fileFingerprint: 'fp_102',
+      canonicalVectorState: 'visual_only',
+      fileEmbedding: [0.05, 0.98, 0, 0],
+      embeddingProfile: 'gemma_unified',
+      embeddingDim: 4
+    })
+    expect(visualRes).toHaveLength(1)
+    expect(visualRes[0].routedPath).toBe('旅行/风景')
+
+    // 3. 相似度 < 0.68 时落入 SENTINEL_NAMES.UNCLASSIFIED
+    const lowRes = routeFileToAutoVirtualDirectories(db, {
+      workspaceId: 1,
+      fileId: 103,
+      fileFingerprint: 'fp_103',
+      canonicalVectorState: 'ready',
+      fileEmbedding: [0, 0, 1, 0],
+      embeddingProfile: 'gemma_unified',
+      embeddingDim: 4
+    })
+    expect(lowRes).toHaveLength(1)
+    expect(lowRes[0].routedPath).toBe(SENTINEL_NAMES.UNCLASSIFIED)
+    expect(lowRes[0].matchedBy).toBe('unclassified')
+  })
+
+  it('AC-9: 文件重分析后同事务先删后写，virtual_directory_files 绝无双写', () => {
+    saveCentroidsForVirtualDirectory(db, {
+      workspaceId: 1,
+      virtualDirectoryId: 10,
+      embeddingProfile: 'gemma_unified',
+      embeddingDim: 4,
+      autoRouteEnabled: true,
+      leafClusters: [
+        { relativePath: '财务', embeddings: [unitVec(0, 4)] },
+        { relativePath: '设计', embeddings: [unitVec(1, 4)] }
+      ]
+    })
+
+    routeFileToAutoVirtualDirectories(db, {
+      workspaceId: 1,
+      fileId: 201,
+      fileFingerprint: 'fp_201',
+      canonicalVectorState: 'ready',
+      fileEmbedding: unitVec(0, 4),
+      embeddingProfile: 'gemma_unified',
+      embeddingDim: 4
+    })
+    // 文件重分析后向量变化，再次路由至「设计」
+    routeFileToAutoVirtualDirectories(db, {
+      workspaceId: 1,
+      fileId: 201,
+      fileFingerprint: 'fp_201',
+      canonicalVectorState: 'ready',
+      fileEmbedding: unitVec(1, 4),
+      embeddingProfile: 'gemma_unified',
+      embeddingDim: 4
+    })
+
+    const rows = db
+      .prepare(
+        'SELECT relative_path FROM virtual_directory_files WHERE virtual_directory_id = 10 AND file_id = 201'
+      )
+      .all() as Array<{ relative_path: string }>
+    expect(rows).toHaveLength(1)
+    expect(rows[0].relative_path).toBe('设计')
+  })
+
+  it('AC-9: 子节点重命名与删除级联更新/清理质心，不再路由至幽灵路径；维度不匹配安全跳过零崩溃', () => {
+    saveCentroidsForVirtualDirectory(db, {
+      workspaceId: 1,
+      virtualDirectoryId: 10,
+      embeddingProfile: 'gemma_unified',
+      embeddingDim: 4,
+      autoRouteEnabled: true,
+      leafClusters: [
+        { relativePath: '财务/发票', embeddings: [unitVec(0, 4)] },
+        { relativePath: '旅行/风景', embeddings: [unitVec(1, 4)] }
+      ]
+    })
+
+    // 1. 级联重命名「财务」->「账务」
+    const renamed = cascadeRenameCentroidPath(db, 10, '财务', '账务')
+    expect(renamed).toBe(1)
+
+    const afterRename = routeFileToAutoVirtualDirectories(db, {
+      workspaceId: 1,
+      fileId: 301,
+      fileFingerprint: 'fp_301',
+      canonicalVectorState: 'ready',
+      fileEmbedding: unitVec(0, 4),
+      embeddingProfile: 'gemma_unified',
+      embeddingDim: 4
+    })
+    expect(afterRename[0].routedPath).toBe('账务/发票')
+
+    // 2. 级联删除「旅行」后，新文件不再路由到已删除幽灵路径
+    const deleted = cascadeDeleteCentroidPath(db, 10, '旅行')
+    expect(deleted).toBe(1)
+
+    const afterDelete = routeFileToAutoVirtualDirectories(db, {
+      workspaceId: 1,
+      fileId: 302,
+      fileFingerprint: 'fp_302',
+      canonicalVectorState: 'visual_only',
+      fileEmbedding: unitVec(1, 4),
+      embeddingProfile: 'gemma_unified',
+      embeddingDim: 4
+    })
+    expect(afterDelete[0].routedPath).toBe(SENTINEL_NAMES.UNCLASSIFIED)
+
+    // 3. 切换嵌入档位/维度不匹配时安全跳过，零崩溃且不写入错误映射
+    const mismatchRes = routeFileToAutoVirtualDirectories(db, {
+      workspaceId: 1,
+      fileId: 303,
+      fileFingerprint: 'fp_303',
+      canonicalVectorState: 'ready',
+      fileEmbedding: unitVec(0, 8),
+      embeddingProfile: 'classic_light',
+      embeddingDim: 8
+    })
+    expect(mismatchRes).toEqual([])
+  })
+})

@@ -378,6 +378,10 @@ export const organizeApi = {
       maxSubdirectories?: number
       similarityThreshold?: number
       clusteringMode?: 'precise' | 'balanced' | 'complete'
+      constraints?: {
+        mustLink: Array<[string, string]>
+        cannotLink: Array<[string, string]>
+      }
       force?: boolean
     }) => ipcRenderer.invoke('organize-real-directory/smart-cluster-hac', params),
     polishClusterNames: (params: {

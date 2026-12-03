@@ -491,12 +491,21 @@ export interface OmniClusterDocument {
   fileCategory?: string
 }
 
+export interface OmniClusterConstraints {
+  mustLink: Array<[string, string]>
+  cannotLink: Array<[string, string]>
+}
+
 export interface OmniClusterGroup {
   fingerprints: string[]
   folderName: string
   path: string[]
   /** V3 §3.3：当簇无有效主题词回退到模态兜底目录时返回，由 Desktop 侧按当前 locale 动态本地化 */
   fallbackCategory?: OmniClusterModality
+  /** V3 §5.3：簇内平均球面余弦内聚度 [0, 1] */
+  cohesion?: number
+  /** V3 §5.3：最多 3 个 c-TF-IDF 共同特征词 */
+  topReasons?: string[]
 }
 
 export interface OmniClusterTreeResult {
