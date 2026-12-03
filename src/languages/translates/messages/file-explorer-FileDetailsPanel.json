@@ -3104,7 +3104,7 @@
       "ru-RU": "9b7cb957"
     }
   },
-  "此处的配置将影响该目录中文件的智能文件名命名格式": {
+  "此处的配置将影响该目录中文件的智能文件名命名格式，且仅当开启生成式AI引擎而且模型足够智能才能生效": {
     "en-US": "The configuration here will affect the smart file name naming format for files in this directory.",
     "es-ES": "La configuración aquí afectará el formato de nomenclatura de nombre de archivo inteligente para los archivos en este directorio.",
     "ar-EG": "سيؤثر التكوين هنا على تنسيق تسمية اسم الملف الذكي للملفات الموجودة في هذا الدليل.",
