@@ -217,9 +217,12 @@ export const useVirtualDirectory = () => {
     if (!selectedId && !currentWorkspaceDirectory?.path) return
     setIsDimensionLoading(true)
     try {
+      const wsId =
+        (currentWorkspaceDirectory as any)?.workspace_id ?? (currentWorkspaceDirectory as any)?.id
       const res = await window.electronAPI.analyzedDirectory.getDimensionGroups({
         virtualDirectoryId: selectedId || undefined,
         workspaceDirectoryPath: !selectedId ? currentWorkspaceDirectory?.path : undefined,
+        ...(wsId !== undefined ? { workspaceId: wsId } : {}),
         removeEmptyTags: false
       })
       setDimensionGroups(res.groups)

@@ -1200,6 +1200,8 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
         this._db!.prepare('DELETE FROM file_tag_relations').run()
         this._db!.prepare('DELETE FROM file_tags_private').run()
         this._db!.prepare('DELETE FROM analysis_queue').run()
+        this._db!.prepare('DELETE FROM dimension_tree_snapshots').run()
+        this._db!.prepare('DELETE FROM pan_cluster_snapshots').run()
         // Spec §3.3 铁律：清空分析数据仅重置文件业务状态，坚决不删除 file_video_chunks，保护切片时序与向量资产
       })()
       // [DB-15] 全量重置是大事务尾段，收尾 checkpoint 走空闲通道

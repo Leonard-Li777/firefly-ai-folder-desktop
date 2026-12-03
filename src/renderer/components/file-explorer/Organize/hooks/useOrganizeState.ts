@@ -261,8 +261,11 @@ export function useOrganizeState() {
     const fetchDimensionGroups = async () => {
       if (currentWorkspaceDirectory?.path && dimensionGroups.length === 0) {
         try {
+          const wsId =
+            (currentWorkspaceDirectory as any).workspace_id ?? (currentWorkspaceDirectory as any).id
           const res = await window.electronAPI!.analyzedDirectory.getDimensionGroups({
             workspaceDirectoryPath: currentWorkspaceDirectory.path,
+            ...(wsId !== undefined ? { workspaceId: wsId } : {}),
             removeEmptyTags: true
           })
           if (res?.groups) {
