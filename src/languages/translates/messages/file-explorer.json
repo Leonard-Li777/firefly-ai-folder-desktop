@@ -34,8 +34,8 @@
     "fr-FR": "Erreur inconnue",
     "ko-KR": "알 수 없는 오류",
     "$files": [
-      "src/renderer/components/file-explorer/RealDirectory.tsx(23303-23311)",
-      "src/renderer/components/file-explorer/RealDirectory.tsx(38303-38311)",
+      "src/renderer/components/file-explorer/RealDirectory.tsx(23409-23417)",
+      "src/renderer/components/file-explorer/RealDirectory.tsx(38409-38417)",
       "src/renderer/components/file-explorer/batch-analyze.ts(3608-3616)"
     ],
     "$id": 3972,
@@ -255,8 +255,8 @@
     "ko-KR": "전체 선택",
     "$files": [
       "src/renderer/components/file-explorer/DimensionFileListPanel.tsx(24729-24735)",
-      "src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(46496-46502)",
-      "src/renderer/components/file-explorer/RealDirectory.tsx(45076-45082)"
+      "src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(53229-53235)",
+      "src/renderer/components/file-explorer/RealDirectory.tsx(45182-45188)"
     ],
     "$id": 3290,
     "$reviewed": {
@@ -358,7 +358,7 @@
     "ko-KR": "{count}개 파일",
     "$files": [
       "src/renderer/components/file-explorer/DimensionFileListPanel.tsx(26546-26561)",
-      "src/renderer/components/file-explorer/RealDirectory.tsx(53289-53304)"
+      "src/renderer/components/file-explorer/RealDirectory.tsx(53395-53410)"
     ],
     "$id": 10333,
     "$reviewed": {
@@ -421,6 +421,45 @@
       "ru-RU": "90681541"
     }
   },
+  "{{name}} 等相关": {
+    "en-US": "{{name}} and other related",
+    "es-ES": "{{name}} y otros relacionados",
+    "ar-EG": "{{name}} وغيرها ذات الصلة",
+    "pt-PT": "{{name}} e outros relacionados",
+    "ru-RU": "{{name}} и другие связанные",
+    "ja-JP": "{{name}} およびその他の関連",
+    "de-DE": "{{name}} und andere verwandte",
+    "fr-FR": "{{name}} et autres",
+    "ko-KR": "{{name}} 및 기타 관련",
+    "$files": ["src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(7326-7342)"],
+    "$id": 33517
+  },
+  "已固定分组 · 包含 {{count}} 个标签": {
+    "en-US": "Pinned group · Contains {{count}} tags",
+    "es-ES": "Grupo fijado · Contiene {{count}} etiquetas",
+    "ar-EG": "المجموعة المثبتة · تحتوي على علامات {{count}}.",
+    "pt-PT": "Grupo fixado · Contém {{count}} tags",
+    "ru-RU": "Закрепленная группа · Содержит теги {{count}}.",
+    "ja-JP": "固定されたグループ · {{count}} タグが含まれています",
+    "de-DE": "Angeheftete Gruppe · Enthält {{count}}-Tags",
+    "fr-FR": "Groupe épinglé · Contient {{count}} balises",
+    "ko-KR": "고정된 그룹 · {{count}} 태그 포함",
+    "$files": ["src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(7547-7575)"],
+    "$id": 33518
+  },
+  "自动归类 · 包含 {{count}} 个标签": {
+    "en-US": "Automatically categorized · Contains {{count}} tags",
+    "es-ES": "Categorizado automáticamente · Contiene {{count}} etiquetas",
+    "ar-EG": "تم تصنيفها تلقائيًا · تحتوي على علامات {{count}}.",
+    "pt-PT": "Categorizado automaticamente · Contém {{count}} tags",
+    "ru-RU": "Автоматически классифицируется · Содержит теги {{count}}",
+    "ja-JP": "自動的に分類される · {{count}} タグが含まれます",
+    "de-DE": "Automatisch kategorisiert · Enthält {{count}}-Tags",
+    "fr-FR": "Classé automatiquement · Contient {{count}} balises",
+    "ko-KR": "자동으로 분류됨 · {{count}} 태그 포함",
+    "$files": ["src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(7620-7647)"],
+    "$id": 33519
+  },
   "加载中...": {
     "en-US": "Loading...",
     "es-ES": "Cargando...",
@@ -431,7 +470,7 @@
     "de-DE": "Laden...",
     "fr-FR": "Chargement...",
     "ko-KR": "로드 중...",
-    "$files": ["src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(14211-14221)"],
+    "$files": ["src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(17494-17504)"],
     "$id": 33023,
     "$reviewed": {
       "ar-EG": "e0dd8d5e",
@@ -455,7 +494,7 @@
     "de-DE": "Hierarchietiefe",
     "fr-FR": "Profondeur de la hiérarchie",
     "ko-KR": "계층 구조 깊이",
-    "$files": ["src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(45059-45067)"],
+    "$files": ["src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(51792-51800)"],
     "$id": 20147,
     "$reviewed": {
       "ar-EG": "aac74a86",
@@ -479,7 +518,7 @@
     "de-DE": "Ziehen Sie, um die Anzeigetiefe des Etikettenbaums anzupassen (Stufe 2 ~ 10)",
     "fr-FR": "Faites glisser pour ajuster la profondeur d'affichage de l'arborescence des étiquettes (niveau 2~10)",
     "ko-KR": "드래그하여 레이블 트리의 표시 깊이를 조정합니다(레벨 2~10).",
-    "$files": ["src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(45767-45791)"],
+    "$files": ["src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(52500-52524)"],
     "$id": 21228,
     "$reviewed": {
       "ar-EG": "e500d7da",
@@ -503,7 +542,7 @@
     "de-DE": "Gegenwahl",
     "fr-FR": "Contre-élection",
     "ko-KR": "역선거",
-    "$files": ["src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(47028-47034)"],
+    "$files": ["src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(53761-53767)"],
     "$id": 7517,
     "$reviewed": {
       "ar-EG": "6acd76d9",
@@ -527,7 +566,7 @@
     "de-DE": "Union",
     "fr-FR": "Union",
     "ko-KR": "노동 조합",
-    "$files": ["src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(47591-47597)"],
+    "$files": ["src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(54324-54330)"],
     "$id": 7808,
     "$reviewed": {
       "ar-EG": "e7dfebb9",
@@ -551,7 +590,7 @@
     "de-DE": "Überschneidung",
     "fr-FR": "Intersection",
     "ko-KR": "교차로",
-    "$files": ["src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(48054-48060)"],
+    "$files": ["src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(54787-54793)"],
     "$id": 7809,
     "$reviewed": {
       "ar-EG": "5793b931",
@@ -564,6 +603,132 @@
       "pt-PT": "8c269a4f",
       "ru-RU": "cb6d210a"
     }
+  },
+  "输入新分组名称": {
+    "en-US": "Enter new group name",
+    "es-ES": "Ingrese el nuevo nombre del grupo",
+    "ar-EG": "أدخل اسم المجموعة الجديد",
+    "pt-PT": "Digite o novo nome do grupo",
+    "ru-RU": "Введите новое имя группы",
+    "ja-JP": "新しいグループ名を入力してください",
+    "de-DE": "Geben Sie einen neuen Gruppennamen ein",
+    "fr-FR": "Entrez le nouveau nom du groupe",
+    "ko-KR": "새 그룹 이름을 입력하세요.",
+    "$files": ["src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(58065-58076)"],
+    "$id": 33520
+  },
+  "取消": {
+    "en-US": "Cancel",
+    "es-ES": "Cancelar",
+    "ar-EG": "إلغاء",
+    "pt-PT": "Cancelar",
+    "ru-RU": "Отмена",
+    "ja-JP": "キャンセル",
+    "de-DE": "Abbrechen",
+    "fr-FR": "Annuler",
+    "ko-KR": "취소",
+    "$files": ["src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(58678-58684)"],
+    "$id": 33521,
+    "$reviewed": {
+      "ar-EG": "e776b020",
+      "de-DE": "07af7cb3",
+      "en-US": "77dfd213",
+      "es-ES": "c111e0ab",
+      "fr-FR": "49ba3292",
+      "ja-JP": "269b0f92",
+      "ko-KR": "19b2d19b",
+      "pt-PT": "c111e0ab",
+      "ru-RU": "0ec753be"
+    }
+  },
+  "确定": {
+    "en-US": "Sure",
+    "es-ES": "Seguro",
+    "ar-EG": "بالتأكيد",
+    "pt-PT": "Claro",
+    "ru-RU": "Конечно",
+    "ja-JP": "もちろん",
+    "de-DE": "Sicher",
+    "fr-FR": "Bien sûr",
+    "ko-KR": "확신하는",
+    "$files": ["src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(58996-59002)"],
+    "$id": 33522,
+    "$reviewed": {
+      "ar-EG": "9c85fa71",
+      "de-DE": "1e3281be",
+      "en-US": "04b0c5f8",
+      "es-ES": "39c09230",
+      "fr-FR": "2a2a1165",
+      "ja-JP": "85140016",
+      "ko-KR": "2804d562",
+      "pt-PT": "21f72c3c",
+      "ru-RU": "39425a88"
+    }
+  },
+  "重命名分组": {
+    "en-US": "Rename group",
+    "es-ES": "Cambiar nombre de grupo",
+    "ar-EG": "إعادة تسمية المجموعة",
+    "pt-PT": "Renomear grupo",
+    "ru-RU": "Переименовать группу",
+    "ja-JP": "グループ名の変更",
+    "de-DE": "Gruppe umbenennen",
+    "fr-FR": "Renommer le groupe",
+    "ko-KR": "그룹 이름 바꾸기",
+    "$files": ["src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(59682-59691)"],
+    "$id": 33523
+  },
+  "固定此分组": {
+    "en-US": "Pin this group",
+    "es-ES": "Fijar este grupo",
+    "ar-EG": "ثبت هذه المجموعة",
+    "pt-PT": "Fixar este grupo",
+    "ru-RU": "Закрепить эту группу",
+    "ja-JP": "このグループをピン留めする",
+    "de-DE": "Pinne diese Gruppe",
+    "fr-FR": "Épingler ce groupe",
+    "ko-KR": "이 그룹 고정",
+    "$files": ["src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(60696-60705)"],
+    "$id": 33524
+  },
+  "拆分此分组": {
+    "en-US": "Split this group",
+    "es-ES": "Dividir este grupo",
+    "ar-EG": "تقسيم هذه المجموعة",
+    "pt-PT": "Dividir este grupo",
+    "ru-RU": "Разделить эту группу",
+    "ja-JP": "このグループを分割する",
+    "de-DE": "Teilen Sie diese Gruppe",
+    "fr-FR": "Diviser ce groupe",
+    "ko-KR": "이 그룹 분할",
+    "$files": ["src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(61217-61226)"],
+    "$id": 33525
+  },
+  "移动到分组": {
+    "en-US": "Move to group",
+    "es-ES": "Mover al grupo",
+    "ar-EG": "الانتقال إلى المجموعة",
+    "pt-PT": "Mover para grupo",
+    "ru-RU": "Перейти в группу",
+    "ja-JP": "グループに移動",
+    "de-DE": "In die Gruppe verschieben",
+    "fr-FR": "Passer au groupe",
+    "ko-KR": "그룹으로 이동",
+    "$files": ["src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(61470-61479)"],
+    "$id": 33526
+  },
+  "暂无其他可移入分组": {
+    "en-US": "There are currently no other groups to move to.",
+    "es-ES": "Actualmente no hay otros grupos a los que mudarse.",
+    "ar-EG": "لا توجد حاليًا أي مجموعات أخرى للانتقال إليها.",
+    "pt-PT": "Atualmente não há outros grupos para os quais migrar.",
+    "ru-RU": "В настоящее время нет других групп, в которые можно было бы перейти.",
+    "ja-JP": "現在、他に移動できるグループはありません。",
+    "de-DE": "Derzeit gibt es keine anderen Gruppen, in die man wechseln kann.",
+    "fr-FR": "Il n’y a actuellement aucun autre groupe vers lequel déménager.",
+    "ko-KR": "현재 이동할 다른 그룹이 없습니다.",
+    "$files": ["src/renderer/components/file-explorer/DimensionTreeSidebar.tsx(62762-62775)"],
+    "$id": 33527
   },
   "目录树": {
     "en-US": "Directory Tree",
@@ -1291,7 +1456,7 @@
     "de-DE": "ReadTextLimit gibt einen Fehler zurück",
     "fr-FR": "ReadTextLimit renvoie un échec",
     "ko-KR": "readTextLimit이 실패를 반환합니다.",
-    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(30928-30950)"],
+    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(31079-31101)"],
     "$id": 8149,
     "$reviewed": {
       "ar-EG": "786d23de",
@@ -1316,7 +1481,7 @@
     "fr-FR": "Impossible de lire le contenu du fichier",
     "ko-KR": "파일 내용을 읽을 수 없습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview.tsx(31149-31161)",
+      "src/renderer/components/file-explorer/FilePreview.tsx(31300-31312)",
       "src/renderer/components/file-explorer/PreviewContent.tsx(10278-10290)",
       "src/renderer/components/file-explorer/PreviewContent.tsx(3741-3753)"
     ],
@@ -1344,7 +1509,7 @@
     "fr-FR": "Aucune application externe prenant en charge un positionnement précis n'a été détectée et elle a été ouverte de la manière par défaut",
     "ko-KR": "정확한 위치를 지원하는 외부 응용 프로그램이 검색되지 않았으며 기본 방식으로 열렸습니다",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview.tsx(31870-31898)",
+      "src/renderer/components/file-explorer/FilePreview.tsx(32021-32049)",
       "src/renderer/components/file-explorer/PreviewToolbar.tsx(3520-3548)"
     ],
     "$id": 21924,
@@ -1371,7 +1536,7 @@
     "fr-FR": "Échec de l'ouverture du fichier",
     "ko-KR": "파일을 열지 못했습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview.tsx(32016-32026)",
+      "src/renderer/components/file-explorer/FilePreview.tsx(32167-32177)",
       "src/renderer/components/file-explorer/PreviewToolbar.tsx(3769-3779)"
     ],
     "$id": 21925,
@@ -1397,7 +1562,7 @@
     "de-DE": "Der aktuelle Dateityp (.{ext}) unterstützt derzeit keine Vorschau",
     "fr-FR": "Le type de fichier actuel (.{ext}) ne prend actuellement pas en charge l'aperçu",
     "ko-KR": "현재 파일 형식(.{ext})은 현재 미리보기를 지원하지 않습니다.",
-    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(36451-36475)"],
+    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(36602-36626)"],
     "$id": 10248,
     "$reviewed": {
       "ar-EG": "25b167b7",
@@ -1421,7 +1586,7 @@
     "de-DE": "Für dieses Format gibt es derzeit kein integriertes Vorschau-Plug-in und wir werden die unterstützten Typen weiter erweitern. Es wird empfohlen, zum Öffnen und Anzeigen ein externes Standardprogramm zu verwenden.",
     "fr-FR": "Il n'existe actuellement aucun plug-in de prévisualisation intégré pour ce format et nous continuerons à étendre les types pris en charge. Il est recommandé d'utiliser un programme externe associé par défaut pour ouvrir et afficher.",
     "ko-KR": "현재 이 형식에 대한 미리 보기 플러그인이 내장되어 있지 않으며 지원되는 유형을 계속 확장할 예정입니다. 외부 기본 관련 프로그램을 이용하여 열어서 보실 것을 권장합니다.",
-    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(36515-36571)"],
+    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(36666-36722)"],
     "$id": 10249,
     "$reviewed": {
       "ar-EG": "1571aceb",
@@ -1445,7 +1610,7 @@
     "de-DE": "Mit dem Standardprogramm des Systems öffnen",
     "fr-FR": "Ouvrir avec le programme par défaut du système",
     "ko-KR": "시스템 기본 프로그램으로 열기",
-    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(36865-36878)"],
+    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(37016-37029)"],
     "$id": 10250,
     "$reviewed": {
       "ar-EG": "e86a910f",
@@ -1469,7 +1634,7 @@
     "de-DE": "Im Ordner suchen",
     "fr-FR": "Localiser dans le dossier",
     "ko-KR": "폴더에서 찾기",
-    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(37080-37091)"],
+    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(37231-37242)"],
     "$id": 10251,
     "$reviewed": {
       "ar-EG": "f8c3a90b",
@@ -1494,9 +1659,9 @@
     "fr-FR": "Description multimodale",
     "ko-KR": "다중 모드 설명",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview.tsx(40310-40319)",
-      "src/renderer/components/file-explorer/FilePreview.tsx(53489-53498)",
-      "src/renderer/components/file-explorer/FilePreview.tsx(55605-55614)",
+      "src/renderer/components/file-explorer/FilePreview.tsx(40461-40470)",
+      "src/renderer/components/file-explorer/FilePreview.tsx(53640-53649)",
+      "src/renderer/components/file-explorer/FilePreview.tsx(55756-55765)",
       "src/renderer/components/file-explorer/PreviewContent.tsx(5764-5773)",
       "src/renderer/components/file-explorer/PreviewContent.tsx(8774-8783)"
     ],
@@ -1523,7 +1688,7 @@
     "de-DE": "Diese Datei kann nicht in der App abgespielt werden. Versuchen Sie, sie in einem externen Player zu öffnen, um sie anzusehen.",
     "fr-FR": "Impossible de lire ce fichier dans l'application. Essayez de l'ouvrir dans un lecteur externe pour le visionner.",
     "ko-KR": "이 파일을 앱 내에서 재생할 수 없습니다. 외부 플레이어에서 열어 확인해 보세요.",
-    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(44662-44693)"],
+    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(44813-44844)"],
     "$id": 38916,
     "$reviewed": {
       "ar-EG": "428541f6",
@@ -1547,7 +1712,7 @@
     "de-DE": "Diesen Clip in einem externen Player abspielen",
     "fr-FR": "Lire ce clip dans un lecteur externe",
     "ko-KR": "외부 플레이어에서 이 클립 재생",
-    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(45024-45039)"],
+    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(45175-45190)"],
     "$id": 38917,
     "$reviewed": {
       "ar-EG": "51b1a651",
@@ -1572,8 +1737,8 @@
     "fr-FR": "Votre navigateur ne prend pas en charge la lecture vidéo",
     "ko-KR": "귀하의 브라우저는 비디오 재생을 지원하지 않습니다",
     "$files": [
-      "src/renderer/components/file-explorer/FilePreview.tsx(47410-47426)",
-      "src/renderer/components/file-explorer/FilePreview.tsx(50492-50508)"
+      "src/renderer/components/file-explorer/FilePreview.tsx(47561-47577)",
+      "src/renderer/components/file-explorer/FilePreview.tsx(50643-50659)"
     ],
     "$id": 10252,
     "$reviewed": {
@@ -1598,7 +1763,7 @@
     "de-DE": "Passendiges Fragment gefunden",
     "fr-FR": "Segment correspondante détectée",
     "ko-KR": "일치하는 필드로 이동",
-    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(51080-51092)"],
+    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(51231-51243)"],
     "$id": 20513,
     "$reviewed": {
       "ar-EG": "bd4ada32",
@@ -1622,7 +1787,7 @@
     "de-DE": "Fragment erneut abspielen",
     "fr-FR": "Rejouer le fragment",
     "ko-KR": "필드 재재생",
-    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(51910-51920)"],
+    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(52061-52071)"],
     "$id": 20514,
     "$reviewed": {
       "ar-EG": "0f765506",
@@ -1646,7 +1811,7 @@
     "de-DE": "Ihr Browser unterstützt keine Audiowiedergabe",
     "fr-FR": "Votre navigateur ne prend pas en charge la lecture audio",
     "ko-KR": "귀하의 브라우저는 오디오 재생을 지원하지 않습니다",
-    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(55140-55156)"],
+    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(55291-55307)"],
     "$id": 10253,
     "$reviewed": {
       "ar-EG": "bf3ca860",
@@ -1670,7 +1835,7 @@
     "de-DE": "Die aktuelle Textdatei ist groß ({size}) und das System hat die ersten 100.000 Wörter für die Anzeige gekürzt, um eine flüssige Darstellung zu gewährleisten.",
     "fr-FR": "Le fichier texte actuel est volumineux ({size}) et le système a tronqué les 100 000 premiers mots pour assurer la fluidité de l'affichage.",
     "ko-KR": "현재 텍스트 파일은 크기가 크며({size}) 시스템은 원활한 표시를 위해 처음 100,000단어를 잘랐습니다.",
-    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(56710-56781)"],
+    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(56861-56932)"],
     "$id": 10306,
     "$reviewed": {
       "ar-EG": "25b9549f",
@@ -1694,7 +1859,7 @@
     "de-DE": "Vollständige Datei öffnen",
     "fr-FR": "Ouvrir le dossier complet",
     "ko-KR": "전체 파일 열기",
-    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(57208-57218)"],
+    "$files": ["src/renderer/components/file-explorer/FilePreview.tsx(57359-57369)"],
     "$id": 10307,
     "$reviewed": {
       "ar-EG": "b91b2ffc",
@@ -1718,7 +1883,7 @@
     "de-DE": "ESC schließen",
     "fr-FR": "ESC fermer",
     "ko-KR": "ESC 닫기",
-    "$files": ["src/renderer/components/file-explorer/FilePreviewPanel.tsx(5509-5519)"],
+    "$files": ["src/renderer/components/file-explorer/FilePreviewPanel.tsx(5433-5443)"],
     "$id": 10254,
     "$reviewed": {
       "ar-EG": "73d0bf85",
@@ -1742,7 +1907,7 @@
     "de-DE": "Bitte wählen Sie eine Datei zur Vorschau aus",
     "fr-FR": "Veuillez sélectionner un fichier à prévisualiser",
     "ko-KR": "미리 볼 파일을 선택하세요.",
-    "$files": ["src/renderer/components/file-explorer/FilePreviewPanel.tsx(6512-6525)"],
+    "$files": ["src/renderer/components/file-explorer/FilePreviewPanel.tsx(6436-6449)"],
     "$id": 10255,
     "$reviewed": {
       "ar-EG": "c7f5b820",
@@ -1766,7 +1931,7 @@
     "de-DE": "Doppelklicken Sie auf die Datei, um eine Vorschau anzuzeigen",
     "fr-FR": "Double-cliquez sur le fichier pour prévisualiser",
     "ko-KR": "미리 보려면 파일을 두 번 클릭하세요.",
-    "$files": ["src/renderer/components/file-explorer/FilePreviewPanel.tsx(6551-6563)"],
+    "$files": ["src/renderer/components/file-explorer/FilePreviewPanel.tsx(6475-6487)"],
     "$id": 10256,
     "$reviewed": {
       "ar-EG": "e8d79352",
@@ -2739,7 +2904,7 @@
     "de-DE": "Verzeichnis konnte nicht gelesen werden: {message}",
     "fr-FR": "Échec de la lecture du répertoire : {message}",
     "ko-KR": "디렉터리를 읽지 못했습니다: {message}",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(23331-23352)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(23437-23458)"],
     "$id": 3321,
     "$reviewed": {
       "ar-EG": "7052d841",
@@ -2763,7 +2928,7 @@
     "de-DE": "Das Arbeitsverzeichnis konnte nicht abgerufen werden",
     "fr-FR": "Impossible d'obtenir le répertoire de travail",
     "ko-KR": "작업 디렉터리를 가져오지 못했습니다.",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(25196-25208)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(25302-25314)"],
     "$id": 3322,
     "$reviewed": {
       "ar-EG": "6808b57c",
@@ -2787,7 +2952,7 @@
     "de-DE": "Das aktuelle Arbeitsverzeichnis konnte nicht festgelegt werden",
     "fr-FR": "Échec de la définition du répertoire de travail actuel",
     "ko-KR": "현재 작업 디렉터리를 설정하지 못했습니다.",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(30689-30703)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(30795-30809)"],
     "$id": 3327,
     "$reviewed": {
       "ar-EG": "716dccc1",
@@ -2811,7 +2976,7 @@
     "de-DE": "Hinzufügen des Arbeitsverzeichnisses fehlgeschlagen",
     "fr-FR": "Échec de l'ajout du répertoire de travail",
     "ko-KR": "작업 디렉터리 추가에 실패했습니다.",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(33023-33035)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(33129-33141)"],
     "$id": 3389,
     "$reviewed": {
       "ar-EG": "9a1eb345",
@@ -2835,7 +3000,7 @@
     "de-DE": "Dateiliste konnte nicht aktualisiert werden: {message}",
     "fr-FR": "Échec de l'actualisation de la liste des fichiers : {message}",
     "ko-KR": "파일 목록을 새로 고치지 못했습니다: {message}",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(38331-38354)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(38437-38460)"],
     "$id": 3328,
     "$reviewed": {
       "ar-EG": "153ca9b6",
@@ -2859,7 +3024,7 @@
     "de-DE": "Zurück (Alt+Links/Rücktaste)",
     "fr-FR": "Retour (Alt+Gauche / Retour arrière)",
     "ko-KR": "뒤로(Alt+왼쪽/백스페이스)",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(39727-39756)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(39833-39862)"],
     "$id": 4297,
     "$reviewed": {
       "ar-EG": "3b74862a",
@@ -2883,7 +3048,7 @@
     "de-DE": "Vorwärts (Alt+Rechts)",
     "fr-FR": "Suivant (Alt+Droite)",
     "ko-KR": "앞으로(Alt+오른쪽)",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(40237-40255)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(40343-40361)"],
     "$id": 4298,
     "$reviewed": {
       "ar-EG": "9ecd8315",
@@ -2907,7 +3072,7 @@
     "de-DE": "Nach oben (Alt+Nach oben)",
     "fr-FR": "Haut (Alt+Haut)",
     "ko-KR": "위쪽(Alt+위쪽)",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(40703-40718)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(40809-40824)"],
     "$id": 4299,
     "$reviewed": {
       "ar-EG": "daeae5c9",
@@ -2931,7 +3096,7 @@
     "de-DE": "Verzeichnis kann nicht geöffnet werden: {message}",
     "fr-FR": "Impossible d'ouvrir le répertoire : {message}",
     "ko-KR": "디렉터리를 열 수 없습니다: {message}",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(42074-42095)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(42180-42201)"],
     "$id": 3329,
     "$reviewed": {
       "ar-EG": "895d0609",
@@ -2955,7 +3120,7 @@
     "de-DE": "Im System-Dateibrowser öffnen",
     "fr-FR": "Ouvrir dans l'explorateur de fichiers du système",
     "ko-KR": "시스템 파일 탐색기에서 열기",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(42180-42195)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(42286-42301)"],
     "$id": 3435,
     "$reviewed": {
       "ar-EG": "2994c753",
@@ -2979,7 +3144,7 @@
     "de-DE": "Keine Dateien",
     "fr-FR": "Aucun fichier",
     "ko-KR": "파일 없음",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(44404-44412)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(44510-44518)"],
     "$id": 3289,
     "$reviewed": {
       "ar-EG": "a0b89d9d",
@@ -3003,7 +3168,7 @@
     "de-DE": "Alle abwählen",
     "fr-FR": "Désélectionner tout",
     "ko-KR": "전체 선택 취소",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(44470-44478)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(44576-44584)"],
     "$id": 4052,
     "$reviewed": {
       "ar-EG": "ddcf6780",
@@ -3027,7 +3192,7 @@
     "de-DE": "Alles auf der aktuellen Seite auswählen (Strg+A)",
     "fr-FR": "Sélectionner tout sur la page actuelle (Ctrl+A)",
     "ko-KR": "현재 페이지 전체 선택 (Ctrl+A)",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(44502-44521)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(44608-44627)"],
     "$id": 11231,
     "$reviewed": {
       "ar-EG": "db3b66ea",
@@ -3051,7 +3216,7 @@
     "de-DE": "Alle ausgewählt ({count})",
     "fr-FR": "Tout sélectionné ({count})",
     "ko-KR": "전체 선택됨 ({count})",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(45140-45157)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(45246-45263)"],
     "$id": 11232,
     "$reviewed": {
       "ar-EG": "b1da7503",
@@ -3077,8 +3242,8 @@
     "ko-KR": "{count}개 선택됨",
     "$files": [
       "src/renderer/components/file-explorer/GlobalSearchOverlay/index.tsx(37338-37354)",
-      "src/renderer/components/file-explorer/RealDirectory.tsx(45214-45230)",
-      "src/renderer/components/file-explorer/RealDirectory.tsx(54125-54141)"
+      "src/renderer/components/file-explorer/RealDirectory.tsx(45320-45336)",
+      "src/renderer/components/file-explorer/RealDirectory.tsx(54231-54247)"
     ],
     "$id": 11233,
     "$reviewed": {
@@ -3103,7 +3268,7 @@
     "de-DE": "Bitte markieren Sie zunächst die zu analysierenden Dateien durch Anklicken oder durch Markieren.",
     "fr-FR": "Veuillez d'abord cocher ou entourer les fichiers à analyser",
     "ko-KR": "먼저 분석할 파일을 체크하거나 드래그로 선택해 주세요",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(46181-46198)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(46287-46304)"],
     "$id": 11234,
     "$reviewed": {
       "ar-EG": "6c4c6cca",
@@ -3127,7 +3292,7 @@
     "de-DE": "Ausgewählte {count} Dateien im Stapelverfahren analysieren",
     "fr-FR": "Analyser en lot les {count} fichiers sélectionnés",
     "ko-KR": "선택된 {count}개 파일 일괄 분석",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(46220-46243)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(46326-46349)"],
     "$id": 11235,
     "$reviewed": {
       "ar-EG": "8024e0c3",
@@ -3151,7 +3316,7 @@
     "de-DE": "Chargenanalyse",
     "fr-FR": "Analyse par lots",
     "ko-KR": "배치 분석",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(46497-46505)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(46603-46611)"],
     "$id": 3330,
     "$reviewed": {
       "ar-EG": "7188feb0",
@@ -3175,7 +3340,7 @@
     "de-DE": "Anzeigen und Verwalten des Dateianalysefortschritts.",
     "fr-FR": "Afficher et gérer la progression de l'analyse des fichiers",
     "ko-KR": "파일 분석 진행 상황을 확인하고 관리할 수 있습니다",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(46968-46983)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(47074-47089)"],
     "$id": 4351,
     "$reviewed": {
       "ar-EG": "17f38a87",
@@ -3199,7 +3364,7 @@
     "de-DE": "Warteschlange angehalten ({length}/{snapshotLength})",
     "fr-FR": "File d'attente suspendue ({length}/{snapshotLength})",
     "ko-KR": "큐가 일시 중지됨({length}/{snapshotLength})",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(48077-48114)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(48183-48220)"],
     "$id": 4632,
     "$reviewed": {
       "ar-EG": "99331009",
@@ -3223,7 +3388,7 @@
     "de-DE": "Warteschlange ({length}/{snapshotLength})",
     "fr-FR": "File d'attente ({length}/{snapshotLength})",
     "ko-KR": "대기줄 ({length}/{snapshotLength})",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(48336-48370)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(48442-48476)"],
     "$id": 4637,
     "$reviewed": {
       "ar-EG": "2c51733d",
@@ -3247,7 +3412,7 @@
     "de-DE": "Duplikate, temporäre Dateien und große Dateien scannen und bereinigen, um die KI-Analyse schlanker und schneller zu machen",
     "fr-FR": "Scannez et nettoyez les doublons, fichiers temporaires et fichiers volumineux pour accélérer l’analyse par IA et optimiser le débit",
     "ko-KR": "중복, 임시 및 대용량 파일을 스캔하여 정리함으로써 AI 분석을 슬림화하고 속도를 높입니다",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(49320-49350)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(49426-49456)"],
     "$id": 11432,
     "$reviewed": {
       "ar-EG": "ef9fcc3b",
@@ -3271,7 +3436,7 @@
     "de-DE": "Ordner schlank halten",
     "fr-FR": "RÉDUCION DE DOSSIER",
     "ko-KR": "디렉터리 슬림화",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(49471-49479)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(49577-49585)"],
     "$id": 11392,
     "$reviewed": {
       "ar-EG": "e2772dfb",
@@ -3295,7 +3460,7 @@
     "de-DE": "{count} Ordner",
     "fr-FR": "{count} dossier",
     "ko-KR": "{count}개 폴더",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(52913-52929)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(53019-53035)"],
     "$id": 11447,
     "$reviewed": {
       "ar-EG": "ff23bb8b",
@@ -3319,7 +3484,7 @@
     "de-DE": "Suche...",
     "fr-FR": "Chercher...",
     "ko-KR": "검색...",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(53730-53740)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(53836-53846)"],
     "$id": 11448,
     "$reviewed": {
       "ar-EG": "6d4c4204",
@@ -3343,7 +3508,7 @@
     "de-DE": "Verzeichnisübergreifende Suche nach Stichworten",
     "fr-FR": "Recherche croisée par mot-clé",
     "ko-KR": "키워드로 디렉토리 간 검색",
-    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(53744-53758)"],
+    "$files": ["src/renderer/components/file-explorer/RealDirectory.tsx(53850-53864)"],
     "$id": 11449,
     "$reviewed": {
       "ar-EG": "6bca5e0a",
@@ -3728,7 +3893,7 @@
     "de-DE": "Suche...",
     "fr-FR": "Chercher...",
     "ko-KR": "검색...",
-    "$files": ["src/renderer/components/file-explorer/FileExplorerLayout/index.tsx(18501-18512)"],
+    "$files": ["src/renderer/components/file-explorer/FileExplorerLayout/index.tsx(19309-19320)"],
     "$id": 21776,
     "$reviewed": {
       "ar-EG": "6d4c4204",
@@ -3752,7 +3917,7 @@
     "de-DE": "Dateien werden geladen...",
     "fr-FR": "Chargement des fichiers...",
     "ko-KR": "파일 로드 중...",
-    "$files": ["src/renderer/components/file-explorer/FileExplorerLayout/index.tsx(18542-18555)"],
+    "$files": ["src/renderer/components/file-explorer/FileExplorerLayout/index.tsx(19350-19363)"],
     "$id": 22197,
     "$reviewed": {
       "ar-EG": "4d7e3424",
@@ -3776,7 +3941,7 @@
     "de-DE": "Abrufen von Dateinamen, Tags und umfassenden multimodalen semantischen Inhalten ...",
     "fr-FR": "Récupération de noms de fichiers, de balises et de contenu sémantique multimodal approfondi...",
     "ko-KR": "파일 이름, 태그 및 깊은 다중 모드 의미 콘텐츠 검색 중...",
-    "$files": ["src/renderer/components/file-explorer/FileExplorerLayout/index.tsx(18741-18768)"],
+    "$files": ["src/renderer/components/file-explorer/FileExplorerLayout/index.tsx(19549-19576)"],
     "$id": 22198,
     "$reviewed": {
       "ar-EG": "7cc35705",
@@ -3800,7 +3965,7 @@
     "de-DE": "Verzeichnisinhalte und Dateimetadaten werden gelesen...",
     "fr-FR": "Lecture du contenu du répertoire et des métadonnées des fichiers...",
     "ko-KR": "디렉터리 내용 및 파일 메타데이터를 읽는 중...",
-    "$files": ["src/renderer/components/file-explorer/FileExplorerLayout/index.tsx(18798-18819)"],
+    "$files": ["src/renderer/components/file-explorer/FileExplorerLayout/index.tsx(19606-19627)"],
     "$id": 22199,
     "$reviewed": {
       "ar-EG": "e9fe57d6",
@@ -3824,7 +3989,7 @@
     "de-DE": "Datei in dieser Dimension nicht gefunden",
     "fr-FR": "Fichier introuvable dans cette dimension",
     "ko-KR": "이 차원에서 파일을 찾을 수 없습니다.",
-    "$files": ["src/renderer/components/file-explorer/FileExplorerLayout/index.tsx(19351-19365)"],
+    "$files": ["src/renderer/components/file-explorer/FileExplorerLayout/index.tsx(20159-20173)"],
     "$id": 7514,
     "$reviewed": {
       "ar-EG": "cbc03e2e",
@@ -3848,7 +4013,7 @@
     "de-DE": "Unter der aktuellen Dimensionsbezeichnung gibt es keine passenden Dateien. Bitte wählen Sie eine andere Dimensionskategorie aus.",
     "fr-FR": "Il n'existe aucun fichier correspondant sous l'étiquette de dimension actuelle. Veuillez sélectionner une autre catégorie de dimension.",
     "ko-KR": "현재 측정기준 라벨 아래에 일치하는 파일이 없습니다. 다른 측정기준 카테고리를 선택하세요.",
-    "$files": ["src/renderer/components/file-explorer/FileExplorerLayout/index.tsx(19403-19431)"],
+    "$files": ["src/renderer/components/file-explorer/FileExplorerLayout/index.tsx(20211-20239)"],
     "$id": 7515,
     "$reviewed": {
       "ar-EG": "2e30a8df",
@@ -4406,7 +4571,7 @@
     "de-DE": "Systemsymbole und Metadaten",
     "fr-FR": "Icônes système et métadonnées",
     "ko-KR": "시스템 아이콘 및 메타데이터",
-    "$files": ["src/renderer/components/file-explorer/hooks/usePreviewSession.ts(1334-1346)"],
+    "$files": ["src/renderer/components/file-explorer/hooks/usePreviewSession.ts(1403-1415)"],
     "$id": 38323,
     "$reviewed": {
       "ar-EG": "1e58e501",

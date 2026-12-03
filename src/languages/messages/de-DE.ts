@@ -1645,7 +1645,6 @@ export default {
   '8622': 'Organisationsstrategie ändern',
   '8623':
     'Beschreiben Sie die Organisationsideen, die Klassifizierungslogik, die Priorität usw. des virtuellen Verzeichnisses',
-  '8624': 'Sicher',
   '8625': 'Sortiermodus auswählen',
   '8626': 'Erstellen Sie ein neues virtuelles Verzeichnis von Grund auf',
   '8641': 'Ändern/aktualisieren',
@@ -1714,7 +1713,6 @@ export default {
   '8727':
     'Ein übergeordnetes Verzeichnis kann nicht per Drag & Drop in seine Unterverzeichnisse gezogen werden',
   '8728': 'Das Verzeichnis „{source}“ wurde in „{target}“ abgelegt.',
-  '8729': 'Korrektur des Sortiervorgangs fehlgeschlagen, bitte erneut versuchen',
   '8730':
     'AI kann verbleibende hartnäckige Dateien nicht einem vorhandenen Verzeichnis zuordnen, bitte erstellen Sie ein passendes Verzeichnis',
   '8731': 'Der automatische Abruf ist abgeschlossen und alle Dateien wurden klassifiziert!',
@@ -1819,7 +1817,6 @@ export default {
   '8972': 'Initialisieren von Datenbank- und Konfigurationsdateien',
   '9407': 'Typerkennung',
   '9419': 'Benötigen Sie eine Bewertungsbeschreibung? Schnitt zu 【Umfassende Analyse】',
-  '9430': '1 Bit',
   '9445':
     'FFmpeg ist nicht bereit (System FFmpeg nicht erkannt), Audio kann nicht konvertiert werden',
   '9451': 'Inhaltsbeschreibung',
@@ -1833,7 +1830,6 @@ export default {
   '9483': 'Allround',
   '9485': 'Allround-Flaggschiff',
   '9486': 'Allround – hohe Geschwindigkeit',
-  '9489': 'Super Kompression',
   '9491': 'Für immer kostenlos',
   '9492': 'Kostenlose Datei',
   '9494': 'Funktionserkennung läuft',
@@ -1857,7 +1853,6 @@ export default {
     'Die ursprüngliche quantifizierte Version von Google, die Text-, Bild- und Audioanalyse unterstützt.',
   '9625': 'Englisch ist besser',
   '9628': 'Uneingeschränkt',
-  '9638': 'Wenig Videospeicher',
   '9657': 'Chinesisch ist besser',
   '9662': 'Große Parameter',
   '9664': 'Auf APEX spezialisierte, dezensierte Version, optimierte I-Mini-Quantisierung.',
@@ -2276,8 +2271,6 @@ export default {
   '10769': 'Aktuelle Vorlage:',
   '10770':
     'Wenn keine zusätzlichen Vorlagen aktiviert sind, wird der von AI ausgegebene Smart-Dateiname direkt verwendet.',
-  '10771':
-    'Wenden Sie die Benennungsvorlage erneut auf die analysierten Dateien im aktuellen Verzeichnis an',
   '10772': 'Bewerben...',
   '10773': 'Wendet zusätzliche Eigenschaften auf analysierte Dateien im aktuellen Verzeichnis an',
   '10774': 'Führen Sie Batch-Änderungen an intelligenten Dateinamen durch',
@@ -2896,13 +2889,9 @@ export default {
   '11617': 'Aktiviert und dauerhaft gültig',
   '11618': 'Aktivierungscode einlösen',
   '11619': 'Über Firefly',
-  '11624':
-    'Die Formatanforderungen wurden in die Zwischenablage kopiert und der Bearbeitungsmodus für Sie aktiviert',
   '11625': 'Kopieren fehlgeschlagen, bitte erneut versuchen.',
   '11626': 'Anforderungen an das Smart-Dateinamenformat',
   '11628': 'Lassen Sie externe KI bei der Generierung des Formats helfen',
-  '11629':
-    'Kopieren Sie das Formataufforderungswort und senden Sie es an Bean Bag oder ChatGPT, und wechseln Sie automatisch in den Bearbeitungsmodus',
   '11632': 'Erweiterte Konfiguration',
   '11633': 'Zusätzliche Attribute, KI-Analysestrategie',
   '11634': 'Schließen',
@@ -2994,7 +2983,6 @@ export default {
   '19504': 'Nutzer-Labels',
   '19505':
     'Standardanalysemuster ohne Labels. Bitte wählen Sie ein anderes Analysemuster und analysieren Sie erneut.',
-  '19538': '2-Bit',
   '19553': '[Dateianalyse läuft]',
   '19556': '{modelInfo} AI-Dienst nicht gestartet',
   '19557': 'AI-Dienst nicht gestartet',
@@ -3312,8 +3300,6 @@ export default {
   '19960': 'Gruppen mit multimodaler Merkmalserkennung',
   '19961': 'Scan abgeschlossen',
   '19962': 'Doppelte Gruppen gefunden',
-  '19964':
-    'Intelligentes Clustering von endseitigem HAC ist abgeschlossen und {count} Themenkataloge werden im Konsens festgelegt (zeitaufwändige {ms} ms)',
   '19979':
     'Rauschunterdrückung und Sprachtranskriptionsextraktion werden N Sekunden vor dem Abfangen von Audio und Video durchgeführt, der Maximalwert beträgt 100 Sekunden und die Einstellung ist zu groß, um den Zeitaufwand zu erhöhen',
   '19980':
@@ -3437,11 +3423,6 @@ export default {
   '20159': '5W-Zusammenfassung und Umbenennung',
   '20160': 'Multimodaler Fusionsschlichtung',
   '20161': 'Semantische und Fusionierungszusammenfassung',
-  '20162':
-    'Das Qwen3.8-Modell mit hoher Komprimierung, dem kleinsten Speicherbedarf und Unterstützung für Text- und Bildanalyse.',
-  '20163': '2-Bit-Kompression',
-  '20164': 'Hohe Intelligenz',
-  '20165': '1-Bit-Kompression',
   '20166': 'Semantische und Fusionierungsgruppen',
   '20167': 'Blind-Wasserzeichen-Erkennung im Frequenzbereich',
   '20168': 'Familieninzest',
@@ -3930,7 +3911,6 @@ export default {
   '21478': 'Schwule Yaoi-Erotik',
   '21479': 'Transgender-Erotik',
   '21481': 'Fehlende Arbeitsbereichsinformationen, können nicht gespeichert werden',
-  '21482': 'Endseitige HAC intelligente Clustergenerierung',
   '21483': 'Gespeichertes virtuelles Verzeichnis: {name}',
   '21484': 'Fehler beim Speichern des virtuellen Verzeichnisses：',
   '21490': 'Identitäts-Blueprint * Strukturempfehlung',
@@ -3960,7 +3940,6 @@ export default {
   '21536': 'Ausgewählte Beispiele (klicken Sie zum Ausfüllen auf eine Schaltfläche)',
   '21538': 'Ergebnisverzeichnisbaum generieren',
   '21539': 'Als virtuelles Verzeichnis speichern',
-  '21540': 'Die endseitige HAC-Clustering-Engine berechnet...',
   '21541': 'Es wurde kein gültiger Cluster generiert',
   '21542': 'Clustering wiederholen',
   '21543': 'Es gibt keine Katalogdaten, bitte klicken Sie links, um den Cluster neu zu generieren',
@@ -4398,11 +4377,8 @@ export default {
   '22222':
     'Geeignet für Szenarien, die eine verfeinerte Archivierung für bestimmte Kategorien erfordern',
   '22224': 'Noch nicht organisiert, bleiben Sie auf der aktuellen Seite',
-  '22226': 'Erweiterte KI-Tiefenvergütung ({count} Artikel)',
   '22227':
     'Die ersten {count} Dateien wurden geladen, die restlichen Dateien bleiben für die nachfolgende Sortierung unverändert.',
-  '22229':
-    'Wenn es viele nicht klassifizierte Dateien ({total}) gibt, gibt die KI der Suche nach den 200 Dateien mit dem höchsten Potenzial Priorität.',
   '22246': 'Nicht unterstütztes Bildformat',
   '22247':
     'Ich habe ein super einfach zu bedienendes, kostenloses Open-Source-KI-Tool „Firefly AI Folder“ gefunden, das den unordentlichen Desktop, das Download-Verzeichnis usw. mit einem Klick aufräumen, in Sekundenschnelle nach Bild-, Text-, Audio- und Videoinhalten in natürlicher Sprache suchen kann, und das Video kann sogar in einem bestimmten Zeitintervall positioniert werden, und die KI kategorisiert/umbenennt/markiert/beschreibt/Miniaturansichten/archiviert/bereinigt automatisch! Nutzen Sie lokale KI-Funktionen, um den Datenschutz zu gewährleisten. Es ist keine Grafikkarte erforderlich. Dünne und leichte Notebooks mit wenig Speicher können KI in hoher Qualität ausführen. Die innovative Technologie zur Organisation virtueller Verzeichnisse sorgt für Dateisicherheit. Kommen Sie und probieren Sie es aus!',
@@ -4426,7 +4402,6 @@ export default {
   '22262': 'Erlauben Sie der KI, neue Verzeichnisse hinzuzufügen',
   '22263':
     'Erstellen Sie automatisch ein neues voreingestelltes Verzeichnis, wenn es ungeeignet ist',
-  '22264': 'Die KI gibt dem Finden der ersten 200 Priorität (insgesamt {count}).',
   '22265':
     'Kann in das linke Verzeichnis oder neben Dateien derselben Ebene gezogen werden, um die Klassifizierung abzuschließen',
   '22266':
@@ -11504,6 +11479,123 @@ export default {
   '33369': 'Browser erneut öffnen',
   '33370': 'Anmeldung erfolgreich',
   '33371': 'Rechte synchronisieren und in die Software einsteigen...',
+  '33484':
+    'Der Verzeichnisnamen-Optimierungsdienst ist vorübergehend nicht verfügbar und der ursprüngliche Verzeichnisname wurde beibehalten.',
+  '33485': 'Bildersammlung',
+  '33486': 'Audiosammlung',
+  '33487': 'Videosammlung',
+  '33488': 'Dokumentensammlung',
+  '33489': 'Codesammlung',
+  '33490': 'Bewerbungssammlung',
+  '33491': 'Umfassendes Dokument',
+  '33492':
+    'Bitte aktivieren Sie zunächst den intelligenten Sortierdienst in den Einstellungen und nutzen Sie dann die Tiefensuche.',
+  '33493':
+    'Es befindet sich derzeit im leichten Schnellmodus und unterstützt keine Tiefenkompensation. Bitte wechseln Sie in den Einstellungen in den Standard-Smart-Modus oder den Cloud-Smart-Modus und versuchen Sie es erneut.',
+  '33494':
+    'Die grundlegenden Komponenten der intelligenten Engine fehlen und werden möglicherweise durch Sicherheitssoftware blockiert oder das Installationspaket ist unvollständig. Bitte installieren Sie die Software neu und versuchen Sie es erneut.',
+  '33495':
+    'Die Version der grundlegenden intelligenten Motorkomponente stimmt nicht überein. Bitte installieren Sie die neueste Version der Software neu und versuchen Sie es erneut.',
+  '33496':
+    'Bei der Basis-Intelligence-Engine ist eine Zeitüberschreitung aufgetreten. Bitte warten Sie eine Weile und klicken Sie auf „Wiederholen“ oder starten Sie die Software neu und versuchen Sie es erneut.',
+  '33497':
+    'Die lokale intelligente Engine konnte nicht normal starten. Bitte klicken Sie auf „Wiederholen“ oder starten Sie die Software neu und versuchen Sie es erneut.',
+  '33498': 'Dateiinhalt ({processed}/{total}) wird geparst...',
+  '33499': '{year}Jahr',
+  '33500': 'Unbekanntes Jahr',
+  '33501': 'Unbekannter Monat',
+  '33502': 'Unbekannter Autor',
+  '33503': 'Unbekannter Ort',
+  '33504': 'Unbekannter Farbton',
+  '33505': 'Unbekannte Sprache',
+  '33506': 'Andere Artikel',
+  '33507': 'Sonstiges',
+  '33508': 'Standardprojekt',
+  '33510': 'Keine passenden Dateien gefunden, alle {count} Dateien zur Ansicht reserviert',
+  '33511': 'Ergebnisse filtern',
+  '33512': 'Verbleibende Dateien',
+  '33513': 'Die generative KI-Engine wird nicht gestartet und passiv degradiert!',
+  '33514':
+    'Optional: Nach der Aktivierung erhalten Sie ein genaueres Inhaltsverständnis und eine intelligentere Organisationserfahrung.',
+  '33515': 'Jetzt aktivieren',
+  '33516':
+    'Blenden Sie die Eingabeaufforderung aus und behalten Sie nur den optimierten Zustand bei',
+  '33517': '{{name}} und andere verwandte',
+  '33518': 'Angeheftete Gruppe · Enthält {{count}}-Tags',
+  '33519': 'Automatisch kategorisiert · Enthält {{count}}-Tags',
+  '33520': 'Geben Sie einen neuen Gruppennamen ein',
+  '33522': 'Sicher',
+  '33523': 'Gruppe umbenennen',
+  '33524': 'Pinne diese Gruppe',
+  '33525': 'Teilen Sie diese Gruppe',
+  '33526': 'In die Gruppe verschieben',
+  '33527': 'Derzeit gibt es keine anderen Gruppen, in die man wechseln kann.',
+  '33528': 'Intelligentes Dateinamenformat gelöscht',
+  '33529': 'Die KI-Analysestrategie wurde freigegeben',
+  '33530':
+    'Die Formatanforderungen wurden in die Zwischenablage kopiert. Bitte fügen Sie das von der externen KI generierte Format direkt ein',
+  '33531': 'Kopieren Sie die Formatierungsaufforderung und senden Sie sie an Doubao oder ChatGPT',
+  '33532':
+    'Wenden Sie diese Benennungsvorlage nur auf analysierte Dateien direkt im aktuellen Verzeichnis erneut an',
+  '33533':
+    'Wenden Sie diese benannte Vorlage erneut auf analysierte Dateien im aktuellen Verzeichnis und in Unterverzeichnissen an, die diese Vorlage erben',
+  '33534': 'Wendet zusätzliche Eigenschaften auf aktuelle und geerbte Unterverzeichnisdateien an',
+  '33535': '{count} Elemente ausgewählt',
+  '33536': 'Klare Auswahl',
+  '33543': 'Standardspaltenbreite wiederherstellen',
+  '33544':
+    'Die Originaldatei ist auf der Festplatte verloren gegangen und kann nicht herausgezogen werden',
+  '33545': 'Intelligente Clustergenerierung',
+  '33546': 'Stornieren Sie diesen Antrag auf Entschädigung',
+  '33547':
+    'Es befindet sich derzeit im einfachen Schnellmodus und unterstützt keine umfassende Sanierung. Es ist verfügbar, nachdem in den Standard-Smart-Modus oder den Cloud-Smart-Modus gewechselt wurde.',
+  '33548':
+    'Nach dem Einschalten des intelligenten Organisationsdienstes können nicht klassifizierte Dateien automatisch in entsprechende Verzeichnisse klassifiziert werden.',
+  '33549': 'Zu öffnen',
+  '33550': 'KI gibt dem Finden der ersten 1000 Priorität (insgesamt {count})',
+  '33551': 'Erweiterte KI-Tiefenvergütung ({count} Artikel)',
+  '33552': 'Hören Sie auf, nach einer Entschädigung zu suchen',
+  '33553':
+    '{count} der Dateien enthalten keine Inhaltszusammenfassungen und werden nach einer weiteren eingehenden Analyse genauer klassifiziert.',
+  '33554':
+    'AI empfiehlt, die folgenden Verzeichnisse hinzuzufügen, um hartnäckige Dateien zu speichern (Erstellung mit einem Klick):',
+  '33555':
+    'Die Optimierung des Verzeichnisnamens ist fehlgeschlagen. Der ursprüngliche Verzeichnisname wurde beibehalten',
+  '33556': 'Der aktuelle Verzeichnisname ist klar genug und es sind keine Anpassungen erforderlich',
+  '33557': '{count} Verzeichnisnamen optimiert',
+  '33558': 'Der Verzeichnisname vor der Optimierung wurde wiederhergestellt',
+  '33559':
+    'Die Merkmale einiger Dateien sind verstreut, und die Ähnlichkeit kann entsprechend verringert werden oder es kann eine Sortierabsicht eingegeben werden, um sie neu zu gruppieren.',
+  '33560':
+    'Die meisten Dateien werden im selben Verzeichnis abgelegt. Sie können die Ähnlichkeit erhöhen oder die Verzeichnisebene erhöhen, um es weiter zu unterteilen.',
+  '33561': 'Neue Dateien werden automatisch nach dieser Struktur klassifiziert',
+  '33562': 'Nach Wunsch neu anordnen',
+  '33563': 'Optimierung rückgängig machen',
+  '33564':
+    'Bitte aktivieren Sie das AI-Textmodell in den Einstellungen, bevor Sie den Verzeichnisnamen optimieren.',
+  '33565':
+    'Verwenden Sie KI, um Verzeichnisnamen zu optimieren, ohne den Dateieigentümer zu ändern',
+  '33566': 'Optimierung...',
+  '33567': 'Verzeichnisnamen optimieren',
+  '33568': 'Das Verzeichnis intelligent organisieren...',
+  '33569': 'KI sucht Entschädigung',
+  '33570': 'Gemeinsame Merkmale: {tags}',
+  '33571':
+    'Der Katalog wurde aktualisiert, aber das automatische Speichern ist fehlgeschlagen. Bitte klicken Sie auf Speichern, um es erneut zu versuchen.',
+  '33572':
+    'Wenn es viele nicht klassifizierte Dateien ({total}) gibt, gibt die KI der Suche nach den ersten {limit} Dateien mit hohem Potenzial Priorität.',
+  '33575':
+    'Die Suche wurde gestoppt und {count} nach vorheriger Reihenfolge klassifizierte Dateien wurden beibehalten.',
+  '33576': 'Smart Replacement ist fehlgeschlagen. Bitte versuchen Sie es später noch einmal.',
+  '33577': '{count} Dateien wurden intelligent gefunden, hauptsächlich klassifiziert in: {dirs}',
+  '33578': 'Smart Patching wurde unerwartet unterbrochen. Bitte versuchen Sie es später erneut.',
+  '33579': 'Dieses Suchergebnis wurde gelöscht.',
+  '33580':
+    'Es wird vermutet, dass der Verzeichnisname oder die Verzeichnisebene illegal ist und nicht erstellt werden kann.',
+  '33581': 'Sortieren Sie nach vorgeschlagenen neuen Kategorien',
+  '33582':
+    'Die Anzahl der Verzeichnisse hat die Obergrenze erreicht oder die entsprechenden Dateien wurden klassifiziert',
+  '33583': 'Das Verzeichnis „{name}“ wurde erstellt und in {count}-Dateien klassifiziert',
   '34076': '[Werktitel]_[Bandkapitel]_[Handlungspunkte]',
   '34590': '[Lieferant oder Projekt]_[Dokumenttyp]_[Charge oder Monat]',
   '34912': '[Dokumentname]_[Eigentümer]_[Stichtag oder Nummer]',

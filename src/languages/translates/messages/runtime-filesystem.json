@@ -9,7 +9,7 @@
     "de-DE": "FFmpeg ist nicht bereit (System FFmpeg nicht erkannt), Audio kann nicht konvertiert werden",
     "fr-FR": "FFmpeg n'est pas prêt (système FFmpeg non détecté), impossible de convertir l'audio",
     "ko-KR": "FFmpeg가 준비되지 않았으며(시스템 FFmpeg가 감지되지 않음) 오디오를 변환할 수 없습니다.",
-    "$files": ["src/electron/runtime-services/filesystem/audio-converter.ts(2785-2821)"],
+    "$files": ["src/electron/runtime-services/filesystem/audio-converter.ts(2802-2838)"],
     "$id": 9445,
     "$reviewed": {
       "ar-EG": "aab41515",
@@ -139,7 +139,7 @@
     "de-DE": "Datenbankverbindung nicht initialisiert",
     "fr-FR": "La connexion à la base de données n'est pas initialisée",
     "ko-KR": "데이터베이스 연결이 초기화되지 않았습니다",
-    "$files": ["src/electron/runtime-services/filesystem/directory-context-service.ts(2118-2131)"],
+    "$files": ["src/electron/runtime-services/filesystem/directory-context-service.ts(2139-2152)"],
     "$id": 8134,
     "$reviewed": {
       "ar-EG": "0e84f228",
@@ -179,6 +179,21 @@
       "pt-PT": "dfd4f3e6",
       "ru-RU": "1cc6d89d"
     }
+  },
+  "正在分析文件内容 ({processed}/{total})...": {
+    "en-US": "Parsing file contents ({processed}/{total})...",
+    "es-ES": "Analizando el contenido del archivo ({processed}/{total})...",
+    "ar-EG": "جارٍ تحليل محتويات الملف ({processed}/{total})...",
+    "pt-PT": "Analisando o conteúdo do arquivo ({processed}/{total})...",
+    "ru-RU": "Анализ содержимого файла ({processed}/{total})...",
+    "ja-JP": "ファイルの内容を解析しています ({processed}/{total})...",
+    "de-DE": "Dateiinhalt ({processed}/{total}) wird geparst...",
+    "fr-FR": "Analyse du contenu du fichier ({processed}/{total})...",
+    "ko-KR": "파일 콘텐츠({processed}/{total}) 구문 분석 중...",
+    "$files": [
+      "src/electron/runtime-services/filesystem/file-semantic-representation-service.ts(29730-29767)"
+    ],
+    "$id": 33498
   },
   "文件类型": {
     "en-US": "File type",
@@ -993,7 +1008,7 @@
     "de-DE": "Überspringen Sie die Erstellung von PDF-/Office-Miniaturansichten im einfachen Modus",
     "fr-FR": "Ignorer la génération de vignettes PDF/Office en mode simple",
     "ko-KR": "단순 모드에서 PDF/Office 축소판 생성 건너뛰기",
-    "$files": ["src/electron/runtime-services/filesystem/thumbnail-service.ts(9537-9570)"],
+    "$files": ["src/electron/runtime-services/filesystem/thumbnail-service.ts(10308-10341)"],
     "$id": 11055,
     "$reviewed": {
       "ar-EG": "9c6327ce",
@@ -1017,7 +1032,7 @@
     "de-DE": "Datei existiert nicht: {filePath}",
     "fr-FR": "Le fichier n'existe pas : {filePath}",
     "ko-KR": "파일이 존재하지 않음: {filePath}",
-    "$files": ["src/electron/runtime-services/filesystem/thumbnail-service.ts(9860-9881)"],
+    "$files": ["src/electron/runtime-services/filesystem/thumbnail-service.ts(10631-10652)"],
     "$id": 5897,
     "$reviewed": {
       "ar-EG": "99b516d4",
@@ -1041,7 +1056,7 @@
     "de-DE": "Alle Methoden zur Thumbnail-Generierung sind fehlgeschlagen (Cache)",
     "fr-FR": "Toutes les méthodes de génération de vignettes ont échoué (cache)",
     "ko-KR": "모든 썸네일 생성 방법이 실패했습니다 (캐시)",
-    "$files": ["src/electron/runtime-services/filesystem/thumbnail-service.ts(10163-10183)"],
+    "$files": ["src/electron/runtime-services/filesystem/thumbnail-service.ts(10934-10954)"],
     "$id": 8032,
     "$reviewed": {
       "ar-EG": "a58b4436",
@@ -1065,7 +1080,7 @@
     "de-DE": "Alle Methoden zur Generierung von Miniaturbildern sind fehlgeschlagen",
     "fr-FR": "Toutes les méthodes de génération des miniatures ont échoué",
     "ko-KR": "모든 썸네일 생성 방법이 실패함",
-    "$files": ["src/electron/runtime-services/filesystem/thumbnail-service.ts(12387-12403)"],
+    "$files": ["src/electron/runtime-services/filesystem/thumbnail-service.ts(13158-13174)"],
     "$id": 5898,
     "$reviewed": {
       "ar-EG": "daf373f1",
@@ -1089,7 +1104,7 @@
     "de-DE": "Die Originaldatei existiert nicht: {filePath}",
     "fr-FR": "Le fichier d'origine n'existe pas : {filePath}",
     "ko-KR": "원본 파일이 존재하지 않습니다: {filePath}",
-    "$files": ["src/electron/runtime-services/filesystem/thumbnail-service.ts(14957-14979)"],
+    "$files": ["src/electron/runtime-services/filesystem/thumbnail-service.ts(15728-15750)"],
     "$id": 11056,
     "$reviewed": {
       "ar-EG": "09ffe356",
@@ -1101,189 +1116,6 @@
       "ko-KR": "217e5097",
       "pt-PT": "2e41c3bb",
       "ru-RU": "c419bbff"
-    }
-  },
-  "端侧 HAC 智能聚类完成，共识别出 {count} 个主题目录 (耗时 {ms}ms)": {
-    "en-US": "Intelligent clustering of end-side HAC is completed, and {count} topic catalogs are determined by consensus (time-consuming {ms}ms)",
-    "es-ES": "Se completa la agrupación inteligente de HAC en el extremo y los {count} catálogos de temas se determinan por consenso ({ms} ms que requiere mucho tiempo)",
-    "ar-EG": "اكتمال تجميع ذكي من الجانب نهاية هاك ، و {count} يتم تحديد كتالوجات الموضوع بتوافق الآراء (تستغرق وقتا طويلا {ms} مللي ثانية)",
-    "pt-PT": "O agrupamento inteligente do HAC final é concluído e os catálogos de tópicos {count} são determinados por consenso ({ms} ms demorado)",
-    "ru-RU": "Локальная интеллектуальная кластеризация HAC завершена: определено {count} тематических каталогов (за {ms} мс)",
-    "ja-JP": "エンド側HACのインテリジェントなクラスタリングが完了し、{count}トピックカタログはコンセンサスによって決定されます(時間のかかる{ms}ms)",
-    "de-DE": "Intelligentes Clustering von endseitigem HAC ist abgeschlossen und {count} Themenkataloge werden im Konsens festgelegt (zeitaufwändige {ms} ms)",
-    "fr-FR": "Le clustering intelligent des HAC côté terminal est terminé et les {count} catalogues de sujets sont déterminés par consensus ({ms} ms chronophages)",
-    "ko-KR": "엔드사이드 해크의 지능형 클러스터링이 완료되고{count}주제 카탈로그는 합의에 의해 결정됩니다(시간이 많이 걸리는{ms}밀리초).",
-    "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(24912-24960)"
-    ],
-    "$id": 19964,
-    "$reviewed": {
-      "ar-EG": "195cdf8d",
-      "de-DE": "d91bba59",
-      "en-US": "b0e4ef53",
-      "es-ES": "561c9325",
-      "fr-FR": "faeed4c0",
-      "ja-JP": "f1daac5e",
-      "ko-KR": "489596f4",
-      "pt-PT": "c10a9af7",
-      "ru-RU": "453ba58d"
-    }
-  },
-  "智能聚类整理": {
-    "en-US": "Intelligent clustering and sorting",
-    "es-ES": "Agrupación y clasificación inteligentes",
-    "ar-EG": "التجميع والفرز الذكي",
-    "pt-PT": "Clustering e classificação inteligentes",
-    "ru-RU": "Интеллектуальная кластеризация и сортировка",
-    "ja-JP": "インテリジェントなクラスタリングとソート",
-    "de-DE": "Intelligentes Clustering und Sortieren",
-    "fr-FR": "Regroupement et tri intelligents",
-    "ko-KR": "지능형 클러스터링 및 정렬",
-    "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(32942-32952)"
-    ],
-    "$id": 21920,
-    "$reviewed": {
-      "ar-EG": "7206f616",
-      "de-DE": "f92e1ad5",
-      "en-US": "a4b1f7bf",
-      "es-ES": "a4bb4c60",
-      "fr-FR": "d9838683",
-      "ja-JP": "b493e406",
-      "ko-KR": "4a6aa568",
-      "pt-PT": "05558cd9",
-      "ru-RU": "d0d88bed"
-    }
-  },
-  "核心引擎未初始化，请等待初始化完成后再试": {
-    "en-US": "Core engine not initialized, please wait for initialization to complete and try again",
-    "es-ES": "El motor principal no está inicializado, espere a que la inicialización se complete e inténtelo de nuevo",
-    "ar-EG": "المحرك الأساسي غير مهيأ، يرجى الانتظار حتى يكتمل التهيئة ثم المحاولة مرة أخرى",
-    "pt-PT": "O motor principal não está inicializado. Aguarde a conclusão da inicialização e tente novamente.",
-    "ru-RU": "Основной движок не инициализирован, подождите завершения инициализации и повторите попытку",
-    "ja-JP": "コアエンジンが初期化されていません。初期化が完了するまでお待ちいただいた後、再度お試しください。",
-    "de-DE": "Kern-Engine nicht initialisiert, bitte warten Sie, bis die Initialisierung abgeschlossen ist, und versuchen Sie es erneut",
-    "fr-FR": "Le moteur principal n'a pas été initialisé, veuillez attendre la fin de l'initialisation et réessayer.",
-    "ko-KR": "핵심 엔진이 초기화되지 않았습니다. 초기화가 완료된 후 다시 시도해 주세요.",
-    "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(48203-48227)",
-      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(49042-49066)"
-    ],
-    "$id": 8077,
-    "$reviewed": {
-      "ar-EG": "db7f772c",
-      "de-DE": "41d3ab88",
-      "en-US": "73058c72",
-      "es-ES": "f9368cc5",
-      "fr-FR": "b024ef47",
-      "ja-JP": "87c440d4",
-      "ko-KR": "b5d8fe26",
-      "pt-PT": "39588879",
-      "ru-RU": "6fb36d7d"
-    }
-  },
-  "工作目录不存在: {workspaceDirectoryPath}": {
-    "en-US": "Workspace directory does not exist: {workspaceDirectoryPath}",
-    "es-ES": "El directorio de trabajo no existe: {workspaceDirectoryPath}",
-    "ar-EG": "دليل العمل غير موجود: {workspaceDirectoryPath}",
-    "pt-PT": "Diretório de trabalho não existe: {workspaceDirectoryPath}",
-    "ru-RU": "Рабочая директория не существует: {workspaceDirectoryPath}",
-    "ja-JP": "作業ディレクトリが存在しません: {workspaceDirectoryPath}",
-    "de-DE": "Arbeitsverzeichnis nicht vorhanden: {workspaceDirectoryPath}",
-    "fr-FR": "Le répertoire de travail n'existe pas : {workspaceDirectoryPath}",
-    "ko-KR": "작업 디렉터리가 존재하지 않습니다: {workspaceDirectoryPath}",
-    "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/PersistenceManager.ts(578-615)"
-    ],
-    "$id": 8136,
-    "$reviewed": {
-      "ar-EG": "1d05881c",
-      "de-DE": "2582cf7a",
-      "en-US": "25b845ae",
-      "es-ES": "8535170e",
-      "fr-FR": "d0df3cbc",
-      "ja-JP": "3e3cb924",
-      "ko-KR": "2f61d925",
-      "pt-PT": "cded8d47",
-      "ru-RU": "864d9ba2"
-    }
-  },
-  "无法创建虚拟目录：名称\"{name}\"及其所有衍生名称均已被占用": {
-    "en-US": "Cannot create virtual directory: name \"{name}\" and all its derived names are already in use",
-    "es-ES": "No se puede crear el directorio virtual: el nombre \"{name}\" y todos sus nombres derivados ya están en uso",
-    "ar-EG": "تعذر إنشاء الدليل الافتراضي: الاسم \"{name}\" وجميع الأسماء المشتقة منه مشغولة",
-    "pt-PT": "Não é possível criar diretório virtual: o nome \"{name}\" e todos os seus nomes derivados já estão em uso",
-    "ru-RU": "Невозможно создать виртуальную директорию: имя \"{name}\" и все его производные имена уже заняты",
-    "ja-JP": "仮想ディレクトリを作成できません：名前「{name}」およびそのすべての派生名は既に使用されています",
-    "de-DE": "Virtuelles Verzeichnis kann nicht erstellt werden: Der Name \"{name}\" und alle abgeleiteten Namen sind bereits vergeben",
-    "fr-FR": "Impossible de créer un répertoire virtuel: le nom \"{name}\" et tous ses noms dérivés sont déjà utilisés",
-    "ko-KR": "가상 디렉터리를 생성할 수 없습니다: 이름 \"{name}\" 및 모든 파생 이름이 이미 사용 중입니다",
-    "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/VirtualDirectoryService.ts(10746-10782)"
-    ],
-    "$id": 8137,
-    "$reviewed": {
-      "ar-EG": "b74f43c8",
-      "de-DE": "dfd8c4a4",
-      "en-US": "5754de1e",
-      "es-ES": "6f408dc0",
-      "fr-FR": "5ec9b838",
-      "ja-JP": "a330aeb8",
-      "ko-KR": "62a94406",
-      "pt-PT": "f2b90417",
-      "ru-RU": "92082473"
-    }
-  },
-  "虚拟目录不存在": {
-    "en-US": "Virtual directory does not exist",
-    "es-ES": "El directorio virtual no existe",
-    "ar-EG": "الدليل الافتراضي غير موجود",
-    "pt-PT": "Diretório virtual não existe",
-    "ru-RU": "Виртуальная директория не существует",
-    "ja-JP": "仮想ディレクトリが存在しません",
-    "de-DE": "Virtuelles Verzeichnis nicht vorhanden",
-    "fr-FR": "Le répertoire virtuel n'existe pas",
-    "ko-KR": "가상 디렉터리가 존재하지 않습니다",
-    "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/VirtualDirectoryService.ts(10944-10955)"
-    ],
-    "$id": 8138,
-    "$reviewed": {
-      "ar-EG": "4e863434",
-      "de-DE": "ec821d14",
-      "en-US": "65ac2ff7",
-      "es-ES": "efa03858",
-      "fr-FR": "17243dd6",
-      "ja-JP": "74751ee6",
-      "ko-KR": "166d775e",
-      "pt-PT": "55489d44",
-      "ru-RU": "ff8db40e"
-    }
-  },
-  "无法更新名称：名称\"{name}\"已被占用": {
-    "en-US": "Cannot update name: name \"{name}\" is already in use",
-    "es-ES": "No se puede actualizar el nombre: el nombre \"{name}\" ya está en uso",
-    "ar-EG": "تعذر تحديث الاسم: الاسم \"{name}\" مشغول",
-    "pt-PT": "Não é possível atualizar o nome: o nome \"{name}\" já está em uso",
-    "ru-RU": "Невозможно обновить имя: имя \"{name}\" уже занято",
-    "ja-JP": "名前を更新できません：名前「{name}」は既に使用されています",
-    "de-DE": "Name kann nicht aktualisiert werden: Der Name \"{name}\" ist bereits vergeben",
-    "fr-FR": "Impossible de mettre à jour le nom : le nom \"{name}\" est déjà utilisé",
-    "ko-KR": "이름을 업데이트할 수 없습니다: 이름 \"{name}\"이(가) 이미 사용 중입니다",
-    "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/VirtualDirectoryService.ts(11768-11793)"
-    ],
-    "$id": 8139,
-    "$reviewed": {
-      "ar-EG": "cdd920c9",
-      "de-DE": "eaceff7f",
-      "en-US": "e9f292e2",
-      "es-ES": "9ed58d95",
-      "fr-FR": "4a1b859d",
-      "ja-JP": "f0c457bc",
-      "ko-KR": "27401422",
-      "pt-PT": "b9f6ae03",
-      "ru-RU": "a80b56db"
     }
   },
   "100% 完全精确一致文件": {
@@ -1726,6 +1558,396 @@
       "ko-KR": "38a8687f",
       "pt-PT": "bc9ad820",
       "ru-RU": "1ef5bf8a"
+    }
+  },
+  "智能聚类整理": {
+    "en-US": "Intelligent clustering and sorting",
+    "es-ES": "Agrupación y clasificación inteligentes",
+    "ar-EG": "التجميع والفرز الذكي",
+    "pt-PT": "Clustering e classificação inteligentes",
+    "ru-RU": "Интеллектуальная кластеризация и сортировка",
+    "ja-JP": "インテリジェントなクラスタリングとソート",
+    "de-DE": "Intelligentes Clustering und Sortieren",
+    "fr-FR": "Regroupement et tri intelligents",
+    "ko-KR": "지능형 클러스터링 및 정렬",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(6818-6828)"
+    ],
+    "$id": 21920,
+    "$reviewed": {
+      "ar-EG": "7206f616",
+      "de-DE": "f92e1ad5",
+      "en-US": "a4b1f7bf",
+      "es-ES": "a4bb4c60",
+      "fr-FR": "d9838683",
+      "ja-JP": "b493e406",
+      "ko-KR": "4a6aa568",
+      "pt-PT": "05558cd9",
+      "ru-RU": "d0d88bed"
+    }
+  },
+  "核心引擎未初始化，请等待初始化完成后再试": {
+    "en-US": "Core engine not initialized, please wait for initialization to complete and try again",
+    "es-ES": "El motor principal no está inicializado, espere a que la inicialización se complete e inténtelo de nuevo",
+    "ar-EG": "المحرك الأساسي غير مهيأ، يرجى الانتظار حتى يكتمل التهيئة ثم المحاولة مرة أخرى",
+    "pt-PT": "O motor principal não está inicializado. Aguarde a conclusão da inicialização e tente novamente.",
+    "ru-RU": "Основной движок не инициализирован, подождите завершения инициализации и повторите попытку",
+    "ja-JP": "コアエンジンが初期化されていません。初期化が完了するまでお待ちいただいた後、再度お試しください。",
+    "de-DE": "Kern-Engine nicht initialisiert, bitte warten Sie, bis die Initialisierung abgeschlossen ist, und versuchen Sie es erneut",
+    "fr-FR": "Le moteur principal n'a pas été initialisé, veuillez attendre la fin de l'initialisation et réessayer.",
+    "ko-KR": "핵심 엔진이 초기화되지 않았습니다. 초기화가 완료된 후 다시 시도해 주세요.",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(24975-24999)",
+      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(25835-25859)"
+    ],
+    "$id": 8077,
+    "$reviewed": {
+      "ar-EG": "db7f772c",
+      "de-DE": "41d3ab88",
+      "en-US": "73058c72",
+      "es-ES": "f9368cc5",
+      "fr-FR": "b024ef47",
+      "ja-JP": "87c440d4",
+      "ko-KR": "b5d8fe26",
+      "pt-PT": "39588879",
+      "ru-RU": "6fb36d7d"
+    }
+  },
+  "工作目录不存在: {workspaceDirectoryPath}": {
+    "en-US": "Workspace directory does not exist: {workspaceDirectoryPath}",
+    "es-ES": "El directorio de trabajo no existe: {workspaceDirectoryPath}",
+    "ar-EG": "دليل العمل غير موجود: {workspaceDirectoryPath}",
+    "pt-PT": "Diretório de trabalho não existe: {workspaceDirectoryPath}",
+    "ru-RU": "Рабочая директория не существует: {workspaceDirectoryPath}",
+    "ja-JP": "作業ディレクトリが存在しません: {workspaceDirectoryPath}",
+    "de-DE": "Arbeitsverzeichnis nicht vorhanden: {workspaceDirectoryPath}",
+    "fr-FR": "Le répertoire de travail n'existe pas : {workspaceDirectoryPath}",
+    "ko-KR": "작업 디렉터리가 존재하지 않습니다: {workspaceDirectoryPath}",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/PersistenceManager.ts(578-615)"
+    ],
+    "$id": 8136,
+    "$reviewed": {
+      "ar-EG": "1d05881c",
+      "de-DE": "2582cf7a",
+      "en-US": "25b845ae",
+      "es-ES": "8535170e",
+      "fr-FR": "d0df3cbc",
+      "ja-JP": "3e3cb924",
+      "ko-KR": "2f61d925",
+      "pt-PT": "cded8d47",
+      "ru-RU": "864d9ba2"
+    }
+  },
+  "{year}年": {
+    "en-US": "{year}Year",
+    "es-ES": "{year}Año",
+    "ar-EG": "{year}سنة",
+    "pt-PT": "{year}Ano",
+    "ru-RU": "{year}Год",
+    "ja-JP": "{year}年",
+    "de-DE": "{year}Jahr",
+    "fr-FR": "{year}Année",
+    "ko-KR": "{year}년도",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(10981-10992)"
+    ],
+    "$id": 33499
+  },
+  "未知年份": {
+    "en-US": "Unknown year",
+    "es-ES": "Año desconocido",
+    "ar-EG": "سنة غير معروفة",
+    "pt-PT": "Ano desconhecido",
+    "ru-RU": "Неизвестный год",
+    "ja-JP": "不明な年",
+    "de-DE": "Unbekanntes Jahr",
+    "fr-FR": "Année inconnue",
+    "ko-KR": "연도를 알 수 없음",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(11006-11014)"
+    ],
+    "$id": 33500
+  },
+  "未知月份": {
+    "en-US": "Unknown month",
+    "es-ES": "Mes desconocido",
+    "ar-EG": "شهر غير معروف",
+    "pt-PT": "Mês desconhecido",
+    "ru-RU": "неизвестный месяц",
+    "ja-JP": "不明な月",
+    "de-DE": "Unbekannter Monat",
+    "fr-FR": "Mois inconnu",
+    "ko-KR": "알 수 없는 달",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(11088-11096)"
+    ],
+    "$id": 33501
+  },
+  "未知作者": {
+    "en-US": "Unknown author",
+    "es-ES": "Autor desconocido",
+    "ar-EG": "مؤلف غير معروف",
+    "pt-PT": "Autor desconhecido",
+    "ru-RU": "неизвестный автор",
+    "ja-JP": "作者不明",
+    "de-DE": "Unbekannter Autor",
+    "fr-FR": "Auteur inconnu",
+    "ko-KR": "알 수 없는 저자",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(11196-11204)"
+    ],
+    "$id": 33502
+  },
+  "未知地点": {
+    "en-US": "Unknown location",
+    "es-ES": "Ubicación desconocida",
+    "ar-EG": "مكان غير معروف",
+    "pt-PT": "Localização desconhecida",
+    "ru-RU": "неизвестное место",
+    "ja-JP": "不明な場所",
+    "de-DE": "Unbekannter Ort",
+    "fr-FR": "Emplacement inconnu",
+    "ko-KR": "알 수 없는 위치",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(11302-11310)"
+    ],
+    "$id": 33503
+  },
+  "未知色调": {
+    "en-US": "Unknown hue",
+    "es-ES": "Tono desconocido",
+    "ar-EG": "لون غير معروف",
+    "pt-PT": "Matiz desconhecido",
+    "ru-RU": "неизвестный оттенок",
+    "ja-JP": "未知の色合い",
+    "de-DE": "Unbekannter Farbton",
+    "fr-FR": "Teinte inconnue",
+    "ko-KR": "알 수 없는 색조",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(11406-11414)"
+    ],
+    "$id": 33504
+  },
+  "未知语言": {
+    "en-US": "Unknown language",
+    "es-ES": "Idioma desconocido",
+    "ar-EG": "لغة غير معروفة",
+    "pt-PT": "Idioma desconhecido",
+    "ru-RU": "неизвестный язык",
+    "ja-JP": "未知の言語",
+    "de-DE": "Unbekannte Sprache",
+    "fr-FR": "Langue inconnue",
+    "ko-KR": "알 수 없는 언어",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(11514-11522)"
+    ],
+    "$id": 33505
+  },
+  "其他项目": {
+    "en-US": "Other items",
+    "es-ES": "Otros artículos",
+    "ar-EG": "عناصر أخرى",
+    "pt-PT": "Outros itens",
+    "ru-RU": "Другие предметы",
+    "ja-JP": "その他のアイテム",
+    "de-DE": "Andere Artikel",
+    "fr-FR": "Autres articles",
+    "ko-KR": "기타 품목",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(12441-12449)",
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(19876-19884)"
+    ],
+    "$id": 33506
+  },
+  "其他": {
+    "en-US": "Other",
+    "es-ES": "Otros",
+    "ar-EG": "أخرى",
+    "pt-PT": "Outro",
+    "ru-RU": "Другое",
+    "ja-JP": "他の",
+    "de-DE": "Sonstiges",
+    "fr-FR": "Autre",
+    "ko-KR": "기타",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(12755-12761)",
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(16906-16912)"
+    ],
+    "$id": 33507,
+    "$reviewed": {
+      "ar-EG": "83b4b55a",
+      "de-DE": "aafe0752",
+      "en-US": "6e6a6f20",
+      "es-ES": "addfa495",
+      "fr-FR": "43dacf9e",
+      "ko-KR": "44650a96",
+      "pt-PT": "7c10b180",
+      "ru-RU": "8f96cac0"
+    }
+  },
+  "默认项目": {
+    "en-US": "Default project",
+    "es-ES": "Proyecto predeterminado",
+    "ar-EG": "المشروع الافتراضي",
+    "pt-PT": "Projeto padrão",
+    "ru-RU": "Проект по умолчанию",
+    "ja-JP": "デフォルトのプロジェクト",
+    "de-DE": "Standardprojekt",
+    "fr-FR": "Projet par défaut",
+    "ko-KR": "기본 프로젝트",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(20606-20614)"
+    ],
+    "$id": 33508
+  },
+  "全部文件": {
+    "en-US": "All files",
+    "es-ES": "Todos los archivos",
+    "ar-EG": "جميع الملفات",
+    "pt-PT": "Todos os arquivos",
+    "ru-RU": "Все файлы",
+    "ja-JP": "すべてのファイル",
+    "de-DE": "Alle Dateien",
+    "fr-FR": "Tous les fichiers",
+    "ko-KR": "모든 파일",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(22699-22707)"
+    ],
+    "$id": 33509,
+    "$reviewed": {
+      "ar-EG": "6c44ff4c",
+      "de-DE": "79fa992f",
+      "en-US": "f7857dcc",
+      "es-ES": "80c078ba",
+      "fr-FR": "656a3db5",
+      "ja-JP": "1df21c7a",
+      "ko-KR": "11c57e37",
+      "pt-PT": "b4f1bf84",
+      "ru-RU": "03940f35"
+    }
+  },
+  "未找到符合条件的文件，已保留全部 {count} 个文件供查看": {
+    "en-US": "No matching files found, all {count} files reserved for viewing",
+    "es-ES": "No se encontraron archivos coincidentes, todos los {count} archivos reservados para su visualización",
+    "ar-EG": "لم يتم العثور على ملفات مطابقة، جميع الملفات {count} محجوزة للعرض",
+    "pt-PT": "Nenhum arquivo correspondente encontrado, todos os {count} arquivos reservados para visualização",
+    "ru-RU": "Соответствующие файлы не найдены, все файлы {count} зарезервированы для просмотра.",
+    "ja-JP": "一致するファイルが見つかりません。すべての {count} ファイルが表示用に予約されています",
+    "de-DE": "Keine passenden Dateien gefunden, alle {count} Dateien zur Ansicht reserviert",
+    "fr-FR": "Aucun fichier correspondant trouvé, tous les {count} fichiers réservés à l'affichage",
+    "ko-KR": "일치하는 파일을 찾을 수 없습니다. 모든 {count} 파일은 보기용으로 예약되어 있습니다.",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(23001-23036)"
+    ],
+    "$id": 33510
+  },
+  "筛选结果": {
+    "en-US": "Filter results",
+    "es-ES": "Filtrar resultados",
+    "ar-EG": "تصفية النتائج",
+    "pt-PT": "Filtrar resultados",
+    "ru-RU": "Фильтровать результаты",
+    "ja-JP": "フィルタ結果",
+    "de-DE": "Ergebnisse filtern",
+    "fr-FR": "Filtrer les résultats",
+    "ko-KR": "결과 필터링",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(23560-23568)"
+    ],
+    "$id": 33511
+  },
+  "其余文件": {
+    "en-US": "Remaining files",
+    "es-ES": "Archivos restantes",
+    "ar-EG": "الملفات المتبقية",
+    "pt-PT": "Arquivos restantes",
+    "ru-RU": "оставшиеся файлы",
+    "ja-JP": "残りのファイル",
+    "de-DE": "Verbleibende Dateien",
+    "fr-FR": "Fichiers restants",
+    "ko-KR": "남은 파일",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(23861-23869)"
+    ],
+    "$id": 33512
+  },
+  "无法创建虚拟目录：名称\"{name}\"及其所有衍生名称均已被占用": {
+    "en-US": "Cannot create virtual directory: name \"{name}\" and all its derived names are already in use",
+    "es-ES": "No se puede crear el directorio virtual: el nombre \"{name}\" y todos sus nombres derivados ya están en uso",
+    "ar-EG": "تعذر إنشاء الدليل الافتراضي: الاسم \"{name}\" وجميع الأسماء المشتقة منه مشغولة",
+    "pt-PT": "Não é possível criar diretório virtual: o nome \"{name}\" e todos os seus nomes derivados já estão em uso",
+    "ru-RU": "Невозможно создать виртуальную директорию: имя \"{name}\" и все его производные имена уже заняты",
+    "ja-JP": "仮想ディレクトリを作成できません：名前「{name}」およびそのすべての派生名は既に使用されています",
+    "de-DE": "Virtuelles Verzeichnis kann nicht erstellt werden: Der Name \"{name}\" und alle abgeleiteten Namen sind bereits vergeben",
+    "fr-FR": "Impossible de créer un répertoire virtuel: le nom \"{name}\" et tous ses noms dérivés sont déjà utilisés",
+    "ko-KR": "가상 디렉터리를 생성할 수 없습니다: 이름 \"{name}\" 및 모든 파생 이름이 이미 사용 중입니다",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/VirtualDirectoryService.ts(10878-10914)"
+    ],
+    "$id": 8137,
+    "$reviewed": {
+      "ar-EG": "b74f43c8",
+      "de-DE": "dfd8c4a4",
+      "en-US": "5754de1e",
+      "es-ES": "6f408dc0",
+      "fr-FR": "5ec9b838",
+      "ja-JP": "a330aeb8",
+      "ko-KR": "62a94406",
+      "pt-PT": "f2b90417",
+      "ru-RU": "92082473"
+    }
+  },
+  "虚拟目录不存在": {
+    "en-US": "Virtual directory does not exist",
+    "es-ES": "El directorio virtual no existe",
+    "ar-EG": "الدليل الافتراضي غير موجود",
+    "pt-PT": "Diretório virtual não existe",
+    "ru-RU": "Виртуальная директория не существует",
+    "ja-JP": "仮想ディレクトリが存在しません",
+    "de-DE": "Virtuelles Verzeichnis nicht vorhanden",
+    "fr-FR": "Le répertoire virtuel n'existe pas",
+    "ko-KR": "가상 디렉터리가 존재하지 않습니다",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/VirtualDirectoryService.ts(11076-11087)"
+    ],
+    "$id": 8138,
+    "$reviewed": {
+      "ar-EG": "4e863434",
+      "de-DE": "ec821d14",
+      "en-US": "65ac2ff7",
+      "es-ES": "efa03858",
+      "fr-FR": "17243dd6",
+      "ja-JP": "74751ee6",
+      "ko-KR": "166d775e",
+      "pt-PT": "55489d44",
+      "ru-RU": "ff8db40e"
+    }
+  },
+  "无法更新名称：名称\"{name}\"已被占用": {
+    "en-US": "Cannot update name: name \"{name}\" is already in use",
+    "es-ES": "No se puede actualizar el nombre: el nombre \"{name}\" ya está en uso",
+    "ar-EG": "تعذر تحديث الاسم: الاسم \"{name}\" مشغول",
+    "pt-PT": "Não é possível atualizar o nome: o nome \"{name}\" já está em uso",
+    "ru-RU": "Невозможно обновить имя: имя \"{name}\" уже занято",
+    "ja-JP": "名前を更新できません：名前「{name}」は既に使用されています",
+    "de-DE": "Name kann nicht aktualisiert werden: Der Name \"{name}\" ist bereits vergeben",
+    "fr-FR": "Impossible de mettre à jour le nom : le nom \"{name}\" est déjà utilisé",
+    "ko-KR": "이름을 업데이트할 수 없습니다: 이름 \"{name}\"이(가) 이미 사용 중입니다",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/VirtualDirectoryService.ts(11900-11925)"
+    ],
+    "$id": 8139,
+    "$reviewed": {
+      "ar-EG": "cdd920c9",
+      "de-DE": "eaceff7f",
+      "en-US": "e9f292e2",
+      "es-ES": "9ed58d95",
+      "fr-FR": "4a1b859d",
+      "ja-JP": "f0c457bc",
+      "ko-KR": "27401422",
+      "pt-PT": "b9f6ae03",
+      "ru-RU": "a80b56db"
     }
   }
 }
