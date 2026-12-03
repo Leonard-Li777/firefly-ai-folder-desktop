@@ -6,8 +6,7 @@
  * 否则入 `SENTINEL_NAMES.UNCLASSIFIED`），以及子节点重命名/删除时的质心级联维护。
  */
 import type Database from 'better-sqlite3'
-import { SENTINEL_NAMES } from '@firefly/shared'
-import { logger, LogCategory } from '../../../utils/logger'
+import { LogCategory, logger, SENTINEL_NAMES } from '@firefly/shared'
 
 export const DEFAULT_CENTROID_SIMILARITY_THRESHOLD = 0.68
 
@@ -72,7 +71,10 @@ export function l2NormalizeVector(vec: ArrayLike<number>): Float32Array {
   return out
 }
 
-export function computeNormalizedCentroid(embeddings: number[][], dim: number): Float32Array | null {
+export function computeNormalizedCentroid(
+  embeddings: number[][],
+  dim: number
+): Float32Array | null {
   if (!embeddings.length || dim <= 0) return null
   const sum = new Float32Array(dim)
   let validCount = 0
@@ -106,7 +108,10 @@ export function cosineSimilarityNormalized(a: Float32Array, b: Float32Array): nu
 }
 
 function normalizeRelPath(p: string): string {
-  return p.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '').trim()
+  return p
+    .replace(/\\/g, '/')
+    .replace(/^\/+|\/+$/g, '')
+    .trim()
 }
 
 /**
