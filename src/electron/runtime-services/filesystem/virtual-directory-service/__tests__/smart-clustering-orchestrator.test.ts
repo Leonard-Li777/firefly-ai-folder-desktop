@@ -218,4 +218,65 @@ describe('SmartClusteringOrchestrator V3 P0 (T0-T3)', () => {
     expect(clusterMock.mock.calls[2][0].cacheKey).toBe('dendro_test_key_1')
     expect(clusterMock.mock.calls[3][0].documents).toHaveLength(3)
   })
+
+  it('sanitizes empty, whitespace, zero-width, and slash-containing L2 cluster path segments without producing blank folder names', async () => {
+    for (let i = 1; i <= 3; i++) {
+      db.prepare(
+        `INSERT INTO workspace_files (id, workspace_id, file_fingerprint, path, name, is_analyzed)
+         VALUES (?, 10, ?, ?, ?, 1)`
+      ).run(i, `fp-${i}`, `/p/${i}.jpg`, `IMG_00${i}.jpg`)
+      db.prepare(`INSERT INTO files (file_fingerprint, smart_name) VALUES (?, ?)`).run(
+        `fp-${i}`,
+        `IMG_00${i}.jpg`
+      )
+      db.prepare(`INSERT INTO file_contents (file_fingerprint) VALUES (?)`).run(`fp-${i}`)
+    }
+
+    vi.spyOn(omniService, 'clusterDocuments').mockResolvedValueOnce({
+      success: true,
+      result: {
+        clusters: [
+          {
+            fingerprints: ['fp-1'],
+            folderName: '   ',
+            path: ['摄影', '   ']
+          },
+          {
+            fingerprints: ['fp-2'],
+            folderName: '\u200B',
+            path: ['摄影', '\u200B']
+          },
+          {
+            fingerprints: ['fp-3'],
+            folderName: 'UI/UX',
+            path: ['设计', 'UI/UX']
+          }
+        ],
+        unclassifiedFiles: [],
+        durationMs: 6
+      }
+    })
+
+    const orchestrator = new SmartClusteringOrchestrator({ db })
+    const res = await orchestrator.generateScheme(10)
+    expect(res).not.toBeNull()
+
+    const allNames: string[] = []
+    let totalFiles = 0
+    const walk = (nodes: any[]) => {
+      for (const n of nodes) {
+        allNames.push(n.name)
+        expect(typeof n.name).toBe('string')
+        expect(n.name.trim().length).toBeGreaterThan(0)
+        expect(n.name).not.toContain('/')
+        totalFiles += (n.files || []).length
+        if (n.subdirectories?.length) walk(n.subdirectories)
+      }
+    }
+    walk(res!.directories)
+
+    expect(totalFiles).toBe(3)
+    expect(allNames).toContain('摄影')
+    expect(allNames).toContain('UI UX')
+  })
 })

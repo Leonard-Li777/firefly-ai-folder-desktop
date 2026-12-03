@@ -575,8 +575,23 @@ export async function buildIntentAxisDirectoryTree(params: BuildIntentAxisTreePa
     const seenNames = new Set<string>()
 
     for (const cluster of hacRes.clusters) {
+      const cleanSeg = (v: unknown) =>
+        typeof v === 'string'
+          ? v
+              .replace(/[\u0000-\u001F\u007F\u200B-\u200D\uFEFF]/g, '')
+              .replace(/[\\/]+/g, ' ')
+              .trim()
+          : ''
+      const rawCandidate =
+        (cluster.path && cluster.path.map(cleanSeg).filter(Boolean)[0]) ||
+        cleanSeg(cluster.folderName) ||
+        ''
       const rawName =
-        (cluster.path && cluster.path.filter(Boolean)[0]) || cluster.folderName || t('其他')
+        !rawCandidate ||
+        rawCandidate === '__UNCLASSIFIED__' ||
+        rawCandidate.startsWith('__fallback_')
+          ? t('其他')
+          : rawCandidate
       let dirName = rawName
       let ordinal = 2
       while (seenNames.has(dirName)) {
