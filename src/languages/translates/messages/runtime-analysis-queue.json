@@ -221,8 +221,8 @@
     "fr-FR": "Allez dans les paramètres",
     "ko-KR": "설정으로 이동",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/analysis-write-dispatcher.ts(13969-13977)",
-      "src/electron/runtime-services/analysis-queue-service/analysis-write-dispatcher.ts(14328-14336)"
+      "src/electron/runtime-services/analysis-queue-service/analysis-write-dispatcher.ts(12402-12410)",
+      "src/electron/runtime-services/analysis-queue-service/analysis-write-dispatcher.ts(12761-12769)"
     ],
     "$id": 4521,
     "$reviewed": {
@@ -248,7 +248,7 @@
     "fr-FR": "Le temps d'analyse est trop long",
     "ko-KR": "분석 시간이 너무 깁니다",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/analysis-write-dispatcher.ts(14148-14158)"
+      "src/electron/runtime-services/analysis-queue-service/analysis-write-dispatcher.ts(12581-12591)"
     ],
     "$id": 38305,
     "$reviewed": {
@@ -274,7 +274,7 @@
     "fr-FR": "Il est recommandé de passer à un schéma d'identification plus léger dans les paramètres",
     "ko-KR": "이 설정에서 가벼운 식별 방식으로 변경하는 것이 좋습니다",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/analysis-write-dispatcher.ts(14177-14198)"
+      "src/electron/runtime-services/analysis-queue-service/analysis-write-dispatcher.ts(12610-12631)"
     ],
     "$id": 38306,
     "$reviewed": {
@@ -354,7 +354,7 @@
     "fr-FR": "La base de données n'est pas connectée et les éléments en attente ne peuvent pas être effacés.",
     "ko-KR": "데이터베이스 연결이 없어 처리 대기 항목을 비울 수 없습니다",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/queue-manager.ts(22378-22398)"
+      "src/electron/runtime-services/analysis-queue-service/queue-manager.ts(21508-21528)"
     ],
     "$id": 8129,
     "$reviewed": {
