@@ -1562,6 +1562,11 @@ export class OmniService {
       enableMeanCentering?: boolean
       /** Phase 2：命名策略（'keyword_consensus' | 'ontology_medoid'） */
       namingStrategy?: 'keyword_consensus' | 'ontology_medoid'
+      /** V3 §5.2：半监督 Must-Link / Cannot-Link 约束对 */
+      constraints?: {
+        mustLink: Array<[string, string]>
+        cannotLink: Array<[string, string]>
+      }
     },
     timeoutMs: number = 30000,
     skipEnsureRunning: boolean = false

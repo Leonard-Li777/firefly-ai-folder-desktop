@@ -513,15 +513,27 @@ export function VDirTree({
           }
           renderNodeMeta={(node: any) =>
             !node.isFile && !node.isAddingPlaceholder && node.fileCount > 0 ? (
-              <span
-                className={cn(
-                  'text-[10px]',
-                  isUnclassifiedNode(node)
-                    ? 'text-amber-600/90 dark:text-amber-400/90 font-medium'
-                    : 'text-muted-foreground'
-                )}
-              >
-                {node.fileCount} {t('个文件')}
+              <span className="inline-flex items-center gap-1.5 min-w-0">
+                <span
+                  className={cn(
+                    'text-[10px] shrink-0',
+                    isUnclassifiedNode(node)
+                      ? 'text-amber-600/90 dark:text-amber-400/90 font-medium'
+                      : 'text-muted-foreground'
+                  )}
+                >
+                  {node.fileCount} {t('个文件')}
+                </span>
+                {!isUnclassifiedNode(node) &&
+                  Array.isArray(node.topReasons) &&
+                  node.topReasons.length > 0 && (
+                    <span
+                      className="text-[10px] text-muted-foreground/80 truncate max-w-[180px]"
+                      title={t('共同特征：{tags}', { tags: node.topReasons.join('、') })}
+                    >
+                      · {t('共同特征：{tags}', { tags: node.topReasons.slice(0, 3).join('、') })}
+                    </span>
+                  )}
               </span>
             ) : null
           }

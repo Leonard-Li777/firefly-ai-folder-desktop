@@ -495,6 +495,11 @@ export interface OmniClusterDocument {
   fileFingerprints?: string[]
 }
 
+export interface OmniClusterConstraints {
+  mustLink: Array<[string, string]>
+  cannotLink: Array<[string, string]>
+}
+
 export interface OmniClusterGroup {
   fingerprints: string[]
   folderName: string
@@ -507,6 +512,10 @@ export interface OmniClusterGroup {
   namingTier?: 'ontology' | 'sememe' | 'medoid' | 'consensus'
   /** Phase 2：是否采用质心最近 Medoid 代表词兜底 */
   isMedoidFallback?: boolean
+  /** V3 §5.3：簇内平均球面余弦内聚度 [0, 1] */
+  cohesion?: number
+  /** V3 §5.3：最多 3 个 c-TF-IDF 共同特征词 */
+  topReasons?: string[]
 }
 
 export interface OmniClusterTreeResult {

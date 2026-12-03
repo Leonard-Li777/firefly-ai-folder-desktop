@@ -406,6 +406,25 @@ export const GENESIS_V1_SCHEMA = `
     FOREIGN KEY (file_id) REFERENCES workspace_files(id) ON DELETE CASCADE
   ) WITHOUT ROWID;
 
+  -- 14.1 虚拟目录质心本地派生表（V3 §6.2：纯本地派生表，不参与 Supabase 云端同步）
+  CREATE TABLE IF NOT EXISTS virtual_directory_centroids (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    workspace_id INTEGER NOT NULL,
+    virtual_directory_id INTEGER NOT NULL,
+    relative_path TEXT NOT NULL,
+    embedding_profile TEXT NOT NULL,
+    embedding_dim INTEGER NOT NULL,
+    centroid_blob BLOB NOT NULL,
+    intent_config_json TEXT,
+    similarity_threshold REAL NOT NULL DEFAULT 0.68,
+    auto_route_enabled INTEGER NOT NULL DEFAULT 0,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(virtual_directory_id, relative_path),
+    FOREIGN KEY (virtual_directory_id) REFERENCES virtual_directories(id) ON DELETE CASCADE
+  );
+  CREATE INDEX IF NOT EXISTS idx_vdir_centroids_ws_auto
+    ON virtual_directory_centroids(workspace_id, auto_route_enabled);
+
   -- 15. 最小单元表（文件逻辑分组，如：一套漫画、一个项目的代码）
   CREATE TABLE IF NOT EXISTS file_units (
     id INTEGER PRIMARY KEY AUTOINCREMENT,         -- 单元 ID

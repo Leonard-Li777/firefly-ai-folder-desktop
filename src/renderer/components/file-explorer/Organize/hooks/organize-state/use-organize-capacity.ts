@@ -30,7 +30,7 @@ export function useOrganizeCapacity({ rawToOrganizeCount }: UseOrganizeCapacityP
 
   // ─── 配置中心：单次整理容量上限（默认 3,000）与切片/穿透控制 ──────────────────
   // R-20 双层 getter 硬规则：渲染层禁止 getState().getConfigValue()，统一经 useConfigValue 取活值
-  const organizeCapacityLimit = useConfigValue<number>('ORGANIZE_CAPACITY_LIMIT') ?? 3000
+  const organizeCapacityLimit = useConfigValue<number>('ORGANIZE_CAPACITY_LIMIT') ?? 20000
   const organizeFileLimitOverride = useOrganizeStore(s => s.organizeFileLimitOverride)
   const setOrganizeFileLimitOverride = useOrganizeStore(s => s.setOrganizeFileLimitOverride)
   const bypassCapacityLimit = useOrganizeStore(s => s.bypassCapacityLimit)
