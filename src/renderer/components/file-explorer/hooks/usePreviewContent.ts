@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect } from 'react'
 import { FileCategory, getFileCategory } from '@firefly/shared'
+import { resolvePreviewExtension } from '../../../lib/preview-utils'
 
 interface UsePreviewContentProps {
   filePath: string
@@ -31,7 +32,8 @@ export function usePreviewContent({
   const [isTextLoading, setIsTextLoading] = useState(false)
   const [isTextFile, setIsTextFile] = useState<boolean | null>(null)
 
-  const category = extension ? getFileCategory('file.' + extension) : getFileCategory(fileName)
+  const resolvedExt = resolvePreviewExtension({ filePath, extension, fileName })
+  const category = resolvedExt ? getFileCategory('file.' + resolvedExt) : getFileCategory(fileName)
 
   const showSwitch = category === FileCategory.TEXT || category === FileCategory.CODE
 

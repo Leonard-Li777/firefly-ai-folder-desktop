@@ -1,4 +1,4 @@
-; stub-installer.iss - 在线引导安装器模板
+﻿; stub-installer.iss - 在线引导安装器模板
 ;
 ; 【重要】本模板已从已停止维护的第三方 InnoDownloadPlugin (IDP) 迁移到
 ; Inno Setup 6.1+ 的原生下载能力（DownloadTemporaryFile），理由是：
@@ -6,6 +6,8 @@
 ;      CI 中下载 idp-1.5.1.zip 恒定失败，导致引导器编译步骤中断；
 ;   2. 原生下载无需随包分发第三方 dll（idp.dll），也没有 ansis/unicode 子目录依赖；
 ;   3. 原生下载自带 SHA-256 校验能力与代理/重定向支持。
+; 【编码注意】本文件必须保持 UTF-8 with BOM 编码，确保 Inno Setup 6 在英文环境 CI Runner 上
+; 正确识别中文文案不乱码。
 ; 下载落地目录为 Setup 的 {tmp}（ExpandConstant('{tmp}')），与旧实现保持一致。
 #ifndef APP_REGION
 #define APP_REGION "GLOBAL"
@@ -31,6 +33,11 @@
 
 #define AppName "Firefly AI Folder"
 #define AppVersion "4.0.0"
+#if LowerCase(APP_REGION) == "cn"
+#define AppPublisher "萤核"
+#else
+#define AppPublisher "Firefly"
+#endif
 ; 母包与清单在临时目录中的落地文件名
 #define MOTHER_BASENAME "mother-setup.exe"
 #define MANIFEST_BASENAME "latest.ini"
@@ -39,9 +46,18 @@
 AppId={{eb9b7d8c-2f8a-4d9f-9c8b-3e5f1a2b3c4d}}
 AppName={#SHORTCUT_NAME}
 AppVersion={#AppVersion}
+AppPublisher={#AppPublisher}
 DefaultDirName={autopf}\{#AppName}
+; 现代高 DPI 向导样式与品牌图标
+WizardStyle=modern
+SetupIconFile=icon.ico
+; 精简向导步骤：保留欢迎页与选盘页，跳过冗余的“准备安装”二次确认页
+DisableWelcomePage=no
 DisableDirPage=no
+DisableReadyPage=yes
 DisableProgramGroupPage=yes
+; 引导器本身不写入重复的 unins000.exe 与卸载注册表项，卸载完全交由母包 NSIS 统一管理
+Uninstallable=no
 ; 必须要求管理员权限，以契合母包 perMachine 的安装要求
 PrivilegesRequired=admin
 OutputDir=dist-installers
@@ -49,15 +65,100 @@ OutputBaseFilename=Firefly-AI-Folder-Setup-{#APP_REGION}
 Compression=lzma2
 SolidCompression=yes
 
+#if LowerCase(APP_REGION) == "cn"
+; 国内版内置全中文向导文案（直接覆写官方 Default.isl 键位，零外部 .isl 文件依赖，确保 CI 稳定编译）
+[Messages]
+SetupAppTitle=安装
+SetupWindowTitle=安装 - %1
+InformationTitle=提示
+ConfirmTitle=确认
+ErrorTitle=错误
+ExitSetupTitle=退出安装
+ExitSetupMessage=安装尚未完成。如果现在退出，将不会安装 %1。%n%n您可以稍后重新运行安装程序以完成安装。%n%n确定要退出安装吗？
+ButtonBack=< 上一步(&B)
+ButtonNext=下一步(&N) >
+ButtonInstall=安装(&I)
+ButtonOK=确定
+ButtonCancel=取消
+ButtonYes=是(&Y)
+ButtonNo=否(&N)
+ButtonFinish=完成(&F)
+ButtonBrowse=浏览(&B)...
+ButtonWizardBrowse=浏览(&R)...
+ButtonNewFolder=新建文件夹(&M)
+ClickNext=点击“下一步”继续，或点击“取消”退出安装。
+BrowseDialogTitle=选择文件夹
+BrowseDialogLabel=请在下方选择一个安装文件夹，然后点击“确定”。
+NewFolderName=新建文件夹
+WelcomeLabel1=欢迎安装 [name]
+WelcomeLabel2=本安装向导将自动为您下载并安装最新版 [name]。%n%n建议先关闭正在运行的旧版本后再继续。
+WizardSelectDir=选择安装位置
+SelectDirDesc=您希望将 [name] 安装到哪个文件夹？
+SelectDirLabel3=[name] 将被安装到以下文件夹中。
+SelectDirBrowseLabel=点击“安装”开始下载并安装；如需更换位置，请点击“浏览”。
+DiskSpaceGBLabel=至少需要 [gb] GB 可用磁盘空间。
+DiskSpaceMBLabel=至少需要 [mb] MB 可用磁盘空间。
+WizardInstalling=正在安装
+InstallingLabel=正在为您准备并安装 [name]，请稍候…
+FinishedHeadingLabel=[name] 安装完成
+FinishedLabelNoIcons=[name] 已成功安装到您的电脑。
+FinishedLabel=[name] 已成功安装到您的电脑，您也可以随时通过桌面快捷方式启动。
+ClickFinish=点击“完成”退出安装向导。
+
+[CustomMessages]
+LaunchProgram=立即运行 %1
+#endif
+
 [Files]
 ; 纯在线引导器，不打包主程序实体文件
+
+[Run]
+; 安装完成后在完成页提供「运行应用」勾选项（默认勾选），并以原始非提权用户身份启动主程序（避免管理员权限导致拖拽受 UIPI 阻断）
+Filename: "{app}\firefly-ai-folder.exe"; Description: "{cm:LaunchProgram,{#StringChange(SHORTCUT_NAME, '&', '&&')}}"; Flags: nowait postinstall skipifsilent skipifdoesntexist runasoriginaluser
 
 [Code]
 var
   ActualDownloadUrl: String;
   ExpectedSha256: String;
 
-// 下载进度回调：把字节进度映射到安装向导进度条；返回 False 会中止下载
+function IsCN(): Boolean;
+begin
+  Result := LowerCase('{#APP_REGION}') = 'cn';
+end;
+
+function MsgText(const CnText, EnText: String): String;
+begin
+  if IsCN() then
+    Result := CnText
+  else
+    Result := EnText;
+end;
+
+// 将字节数格式化为易读的 MB 字符串（纯 Int64 整数运算，避免类型转换问题）
+function FormatSizeMB(const Bytes: Int64): String;
+var
+  Tenths: Int64;
+begin
+  Tenths := (Bytes * 10) div 1048576;
+  Result := Format('%d.%d MB', [Integer(Tenths div 10), Integer(Tenths mod 10)]);
+end;
+
+// 弹窗提示失败并提供浏览器直链下载兜底（对齐 Spec §1.2）
+procedure PromptFallbackBrowserDownload(const ReasonText: String);
+var
+  PromptText: String;
+  ErrCode: Integer;
+begin
+  PromptText := ReasonText + #13#10 + #13#10 +
+    MsgText(
+      '是否立即打开浏览器直接下载完整安装包？',
+      'Would you like to open your browser to download the full installer directly?'
+    );
+  if MsgBox(PromptText, mbCriticalError, MB_YESNO) = IDYES then
+    ShellExec('open', ActualDownloadUrl, '', '', SW_SHOWNORMAL, ewNoWait, ErrCode);
+end;
+
+// 下载进度回调：把字节进度与 MB 大小映射到安装向导进度条；返回 False 会中止下载
 function OnDownloadProgress(const Url, FileName: String; const Progress, ProgressMax: Int64): Boolean;
 var
   Percent: Integer;
@@ -66,12 +167,22 @@ begin
   if ProgressMax > 0 then
   begin
     Percent := Integer(Progress * 100 div ProgressMax);
+    WizardForm.ProgressGauge.Style := npbstNormal;
     WizardForm.ProgressGauge.Max := 1000;
     WizardForm.ProgressGauge.Position := Integer(Progress * 1000 div ProgressMax);
-    WizardForm.StatusLabel.Caption := Format('正在下载安装文件… %d%%', [Percent]);
+    WizardForm.StatusLabel.Caption := Format(
+      MsgText('正在下载安装程序… %d%% (%s / %s)', 'Downloading installer... %d%% (%s / %s)'),
+      [Percent, FormatSizeMB(Progress), FormatSizeMB(ProgressMax)]
+    );
   end
   else
-    WizardForm.StatusLabel.Caption := Format('正在下载安装文件… %d KB', [Integer(Progress div 1024)]);
+  begin
+    WizardForm.ProgressGauge.Style := npbstMarquee;
+    WizardForm.StatusLabel.Caption := Format(
+      MsgText('正在下载安装程序… 已下载 %s', 'Downloading installer... %s downloaded'),
+      [FormatSizeMB(Progress)]
+    );
+  end;
 end;
 
 // 探测在线清单；命中则覆盖下载地址与期望哈希。整体失败不致命，回退构建期固化配置。
@@ -85,15 +196,16 @@ begin
   DeleteFile(ManifestFile);
 
   try
-    DownloadTemporaryFile(UrlWithTimestamp, '{#MANIFEST_BASENAME}', '', @OnDownloadProgress);
+    // 清单仅几百字节，不挂主进度条回调，避免出现“100% 闪退回 0%”的跳变体验
+    DownloadTemporaryFile(UrlWithTimestamp, '{#MANIFEST_BASENAME}', '', nil);
   except
-    Log('⚠️ 在线清单不可达，回退使用构建期固化配置: ' + GetExceptionMessage);
+    Log('在线清单不可达，回退使用构建期固化配置: ' + GetExceptionMessage);
     exit;
   end;
 
   if not FileExists(ManifestFile) then
   begin
-    Log('⚠️ 在线清单未落盘，回退使用构建期固化配置');
+    Log('在线清单未落盘，回退使用构建期固化配置');
     exit;
   end;
 
@@ -103,7 +215,7 @@ begin
   begin
     ActualDownloadUrl := OnlineUrl;
     ExpectedSha256 := OnlineHash;
-    Log('✅ 命中在线最新发布母包: ' + OnlineUrl + ' (Hash: ' + OnlineHash + ')');
+    Log('命中在线最新发布母包: ' + OnlineUrl + ' (Hash: ' + OnlineHash + ')');
     Result := True;
   end;
 
@@ -120,6 +232,9 @@ begin
     // 1. 用户选盘完成、正式进入安装阶段：先探测在线清单（带时间戳破除 CDN/EdgeOne 缓存）
     // 注意：GetTickCount 是旧 IDP 脚本里的 kernel32 外部声明，迁移到原生能力后不可再用，
     // 这里改用 Inno Setup 内置的 GetDateTimeString 生成等价的时间戳串。
+    WizardForm.ProgressGauge.Style := npbstMarquee;
+    WizardForm.StatusLabel.Caption := MsgText('正在获取最新版本信息…', 'Checking for the latest version...');
+
     ActualDownloadUrl := '{#FALLBACK_DOWNLOAD_URL}';
     ExpectedSha256 := LowerCase('{#FALLBACK_SHA256}');
     CacheBust := GetDateTimeString('yyyymmddhhnnss', #0, #0);
@@ -133,40 +248,63 @@ begin
     // 2. 下载母包到 {tmp}，进度回调驱动原生进度条
     DownloadedFile := ExpandConstant('{tmp}\{#MOTHER_BASENAME}');
     DeleteFile(DownloadedFile);
+    WizardForm.StatusLabel.Caption := MsgText('正在连接下载服务器…', 'Connecting to download server...');
     try
       DownloadTemporaryFile(ActualDownloadUrl, '{#MOTHER_BASENAME}', '', @OnDownloadProgress);
     except
-      MsgBox('安装包下载失败：' + GetExceptionMessage + #13#10 +
-             '下载地址: ' + ActualDownloadUrl, mbCriticalError, MB_OK);
+      Log('下载失败: ' + GetExceptionMessage + ' | URL: ' + ActualDownloadUrl);
+      PromptFallbackBrowserDownload(
+        MsgText(
+          '安装包下载中断或网络连接异常，请检查网络后重试。',
+          'The download was interrupted or a network error occurred. Please check your connection and try again.'
+        )
+      );
       Abort();
     end;
 
     if not FileExists(DownloadedFile) then
     begin
-      MsgBox('安装母包下载未完成或文件丢失。', mbCriticalError, MB_OK);
+      PromptFallbackBrowserDownload(
+        MsgText(
+          '安装包未能完整保存到本地，可能被安全软件拦截或磁盘空间不足。',
+          'The installer file could not be saved. It may have been blocked by security software or disk space may be low.'
+        )
+      );
       Abort();
     end;
 
-    // 3. 密码学校验并防护未捕获异常
+    // 3. 完整性校验（切换滚动进度条，避免界面像卡死）
     if ExpectedSha256 <> '' then
     begin
+      WizardForm.ProgressGauge.Style := npbstMarquee;
+      WizardForm.StatusLabel.Caption := MsgText('正在校验安装文件完整性…', 'Verifying installer integrity...');
       try
         ActualHash := LowerCase(GetSHA256OfFile(DownloadedFile));
       except
-        MsgBox('计算安装包哈希失败，可能被占用或损坏。', mbCriticalError, MB_OK);
+        Log('计算安装包哈希失败: ' + GetExceptionMessage);
         DeleteFile(DownloadedFile);
+        PromptFallbackBrowserDownload(
+          MsgText(
+            '无法读取刚下载的安装文件，可能正被安全软件扫描或已损坏。',
+            'Unable to verify the downloaded installer file. It may be locked by security software or corrupted.'
+          )
+        );
         Abort();
       end;
 
       if CompareText(ActualHash, ExpectedSha256) <> 0 then
       begin
-        MsgBox('安装包 SHA-256 完整性校验失败，文件已损坏或被劫持。' + #13#10 +
-               '预期: ' + ExpectedSha256 + #13#10 +
-               '实际: ' + ActualHash, mbCriticalError, MB_OK);
+        Log('安装包校验不匹配 | 预期: ' + ExpectedSha256 + ' | 实际: ' + ActualHash);
         DeleteFile(DownloadedFile);
+        PromptFallbackBrowserDownload(
+          MsgText(
+            '下载的安装文件不完整或已损坏，为保障安全已取消本次安装。',
+            'The downloaded installer appears incomplete or corrupted. Installation has been cancelled for your safety.'
+          )
+        );
         Abort();
       end;
-      Log('✅ 母包 SHA-256 校验通过: ' + ActualHash);
+      Log('母包校验通过: ' + ActualHash);
     end;
 
     TargetDir := ExpandConstant('{app}');
@@ -175,18 +313,36 @@ begin
     // ⭐ 核心死锁破除：必须在调起母包 Exec 之前写入环境标记与哨兵文件！
     EnvFile := TargetDir + '\app_env.json';
     SaveStringToFile(EnvFile, '{"region": "' + LowerCase('{#APP_REGION}') + '"}', False);
-    if LowerCase('{#APP_REGION}') = 'cn' then
+    if IsCN() then
       SaveStringToFile(TargetDir + '\.region_cn', '1', False);
 
-    // 4. 调用母包静默执行 (/S /D= 必须位于最后且无引号)
-    if not Exec(DownloadedFile, '/S /D=' + TargetDir, '', SW_HIDE, ewWaitUntilTerminated, ResultCode) then
+    // 4. 调用母包静默执行 (/S /D= 必须位于最后且无引号)，同时保持进度条流动与清晰提示
+    WizardForm.ProgressGauge.Style := npbstMarquee;
+    WizardForm.StatusLabel.Caption := MsgText(
+      '正在安装 {#SHORTCUT_NAME}，可能需要十几秒，请稍候…',
+      'Installing {#SHORTCUT_NAME}, this may take a moment...'
+    );
+    if (not Exec(DownloadedFile, '/S /D=' + TargetDir, '', SW_HIDE, ewWaitUntilTerminated, ResultCode)) or (ResultCode <> 0) then
     begin
-      MsgBox('底层安装引擎启动失败 (错误码: ' + IntToStr(ResultCode) + ')。', mbError, MB_OK);
+      Log('安装程序执行失败 | ResultCode: ' + IntToStr(ResultCode));
+      DeleteFile(DownloadedFile);
+      MsgBox(
+        MsgText(
+          '安装未能顺利完成（错误码: ' + IntToStr(ResultCode) + '）。请关闭旧版本或安全软件拦截后重试，或换一个磁盘目录安装。',
+          'Installation did not complete (error code: ' + IntToStr(ResultCode) + '). Please close any running version or check disk space and try again.'
+        ),
+        mbError,
+        MB_OK
+      );
       Abort();
     end;
 
-    // 5. 清理临时安装母包，防止占用 300MB+ 临时磁盘
+    // 5. 清理临时安装母包，防止占用 700MB+ 临时磁盘，并将进度条平滑置满
     DeleteFile(DownloadedFile);
+    WizardForm.ProgressGauge.Style := npbstNormal;
+    WizardForm.ProgressGauge.Max := 1000;
+    WizardForm.ProgressGauge.Position := 1000;
+    WizardForm.StatusLabel.Caption := MsgText('安装即将完成…', 'Finalizing installation...');
   end;
 end;
 

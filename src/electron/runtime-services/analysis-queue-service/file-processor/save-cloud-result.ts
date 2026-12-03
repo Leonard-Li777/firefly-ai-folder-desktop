@@ -46,6 +46,33 @@ import { queueFtsSync } from '../fts-sync-hooks'
 import { loadIgnoreRules, shouldIgnoreFile } from '../../analysis/analysis-ignore-service'
 
 /**
+ * 解析云端缓存回放落库使用的文件扩展名（纯函数，便于单测）。
+ * 核心原则：物理路径已有明确扩展名时以其为准，严禁用 Magika 推导值覆盖；
+ * 仅当物理文件无后缀时，才采信高置信度（score >= 0.8）的 Magika 推导扩展名。
+ */
+export function resolveCloudResultExtension(
+  filePath: string,
+  itemType?: string | null,
+  magikaCategory?: { extensions?: string[]; label?: string; score?: number } | string | null
+): string {
+  const physicalExt = path.extname(filePath || '').toLowerCase()
+  const rawType = physicalExt || itemType || ''
+  let fileType = normalizeFileExtension(rawType)
+
+  if (!fileType && magikaCategory && typeof magikaCategory !== 'string') {
+    const magikaScore = typeof magikaCategory.score === 'number' ? magikaCategory.score : 0
+    if (magikaScore >= 0.8) {
+      const magikaExt = magikaCategory.extensions?.[0] || magikaCategory.label
+      if (magikaExt && magikaExt.trim() !== '' && magikaExt !== 'empty') {
+        fileType = normalizeFileExtension(magikaExt)
+      }
+    }
+  }
+
+  return fileType
+}
+
+/**
  * 保存云端分析结果到数据库
  */
 export async function saveCloudResult(
@@ -61,7 +88,8 @@ export async function saveCloudResult(
 
   try {
     const filePath = item.path
-    const rawType = item.type || path.extname(filePath).toLowerCase() || ''
+    const physicalExt = path.extname(filePath).toLowerCase()
+    const rawType = physicalExt || item.type || ''
     let fileType = normalizeFileExtension(rawType)
     const stats = fs.statSync(filePath)
     const fileCategory = getFileCategory(filePath)
@@ -89,13 +117,11 @@ export async function saveCloudResult(
       }
     }
 
-    // 使用 Magika 检测文件类型
-    const magikaCategory = await magikaService.identifyFile(filePath)
-    if (magikaCategory && typeof magikaCategory !== 'string') {
-      const magikaExt = magikaCategory.extensions?.[0] || magikaCategory.label
-      if (magikaExt && magikaExt.trim() !== '' && magikaExt !== 'empty') {
-        fileType = normalizeFileExtension(magikaExt)
-      }
+    // 仅当物理文件无明确扩展名时，才调用 Magika 并在高置信度（score >= 0.8）下推导补全扩展名，
+    // 防止低置信度 Magika 误判（如将纯文本 .txt 误识别为 .zip）污染数据库 files.extension
+    if (!fileType) {
+      const magikaCategory = await magikaService.identifyFile(filePath)
+      fileType = resolveCloudResultExtension(filePath, item.type, magikaCategory)
     }
 
     let thumbnailRelativePath = null

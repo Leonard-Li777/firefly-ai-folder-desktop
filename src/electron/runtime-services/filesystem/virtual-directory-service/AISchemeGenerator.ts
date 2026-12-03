@@ -12,6 +12,8 @@ import {
   SmartClusteringOrchestrator,
   type SmartClusteringOptions
 } from './smart-clustering-orchestrator'
+import { saveCentroidsForVirtualDirectory } from './virtual-directory-centroid-service'
+import { omniClient } from '../../../services/omni-client'
 import {
   LogCategory,
   logger,
@@ -393,6 +395,66 @@ export class AISchemeGenerator {
     }
 
     await this.provider.replaceFiles(vd.id, files)
+
+    // V3 §5.3 (T9)：若用户勾选「新文件自动按此结构归类」，固化各叶目录 L2 归一化质心
+    if ((structure as any).autoRouteEnabled && this.provider.db) {
+      try {
+        const config = ConfigOrchestrator.getInstance()
+        const configuredProfile =
+          config.getValue<string>('AI_EMBEDDING_PROFILE') || 'classic_light'
+        const isGemma = configuredProfile.includes('gemma')
+        const embeddingProfile = isGemma ? 'gemma_unified' : 'classic_light'
+        const configuredDim = config.getValue<number>('EMBEDDING_MRL_DIMENSION') || 512
+        const embeddingDim = isGemma
+          ? [256, 512, 768].includes(configuredDim)
+            ? configuredDim
+            : 512
+          : 384
+
+        const leafFpMap = new Map<string, string[]>()
+        for (const f of files) {
+          if (!f.relativePath || f.relativePath.endsWith('/.keep') || f.relativePath === '.keep') {
+            continue
+          }
+          const dirPath = f.relativePath.includes('/')
+            ? f.relativePath.slice(0, f.relativePath.lastIndexOf('/'))
+            : f.relativePath
+          if (!dirPath) continue
+          const list = leafFpMap.get(dirPath) || []
+          if (f.fileFingerprint) list.push(f.fileFingerprint)
+          leafFpMap.set(dirPath, list)
+        }
+
+        const uniqueFps = Array.from(new Set(Array.from(leafFpMap.values()).flat()))
+        if (uniqueFps.length > 0) {
+          const vecRes = await omniClient.getVectors(uniqueFps, embeddingDim)
+          const fpToVec = new Map<string, number[]>()
+          for (const item of vecRes?.vectors || []) {
+            if (item?.fileFingerprint && Array.isArray(item.vector) && item.vector.length === embeddingDim) {
+              fpToVec.set(item.fileFingerprint, item.vector)
+            }
+          }
+          const leafClusters = Array.from(leafFpMap.entries()).map(([relativePath, fps]) => ({
+            relativePath,
+            embeddings: fps.map(fp => fpToVec.get(fp)).filter((v): v is number[] => Boolean(v))
+          }))
+          saveCentroidsForVirtualDirectory(this.provider.db, {
+            workspaceId,
+            virtualDirectoryId: vd.id,
+            leafClusters,
+            embeddingProfile,
+            embeddingDim,
+            autoRouteEnabled: true
+          })
+        }
+      } catch (centroidErr: any) {
+        logger.warn(
+          LogCategory.FILE_ORGANIZATION,
+          `[AISchemeGenerator] 固化虚拟目录质心失败（不影响虚拟目录保存）: ${centroidErr?.message ?? centroidErr}`
+        )
+      }
+    }
+
     return vd
   }
 

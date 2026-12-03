@@ -6,6 +6,7 @@ import { StreamVideoControls } from './StreamVideoControls'
 import { EmptyState } from '../common/EmptyState'
 import { toast } from '../common/Toast'
 import { MaterialIcon, cn } from '../../lib/utils'
+import { resolvePreviewExtension } from '../../lib/preview-utils'
 import { t } from '@app/languages'
 import {
   formatVideoTimestamp,
@@ -214,7 +215,8 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     workspaceDirectoryType
   })
   const isPrivate = externalIsPrivate !== undefined ? externalIsPrivate : isPrivateComputed
-  const category = extension ? getFileCategory('file.' + extension) : getFileCategory(fileName)
+  const resolvedExt = resolvePreviewExtension({ filePath, extension, fileName })
+  const category = resolvedExt ? getFileCategory('file.' + resolvedExt) : getFileCategory(fileName)
   const [textContent, setTextContent] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
