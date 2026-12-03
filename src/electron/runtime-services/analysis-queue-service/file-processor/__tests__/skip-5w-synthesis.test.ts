@@ -31,6 +31,7 @@ vi.mock('electron-conf', () => ({
 
 import { isAiStageEnabled } from '../../../../config/analysis-mode'
 import { resolveFileDescription } from '../resolve-file-description'
+import { shouldSkip5wSynthesis } from '../stage2-video-seg0-runner'
 
 describe('skip5wSynthesis: 分析模式驱动判定契约', () => {
   it('标准分析 (simple) 模式下必须不跳过 5W 造句 (提供保底机械名与描述)', () => {
@@ -90,5 +91,65 @@ describe('OmniService: perceive 请求体序列化透传', () => {
     }
 
     expect(reqBody.skip_5w_synthesis).toBe(true)
+  })
+})
+
+describe('shouldSkip5wSynthesis: 防止 Stage 2 跳过合成 + Stage 3 降级 tier1_fallback 夹心真空', () => {
+  it('simple 模式下始终不跳过 CPU 合成', () => {
+    expect(
+      shouldSkip5wSynthesis({
+        analysisMode: 'simple',
+        aiServiceMode: 'local',
+        hasInstalledEngines: true
+      })
+    ).toBe(false)
+  })
+
+  it('full/quick_name 模式下若 AI_SERVICE_MODE 为 disabled/none，必须返回 false 交由 Omni ADR-0081 兜底', () => {
+    expect(
+      shouldSkip5wSynthesis({
+        analysisMode: 'full',
+        aiServiceMode: 'disabled',
+        hasInstalledEngines: true
+      })
+    ).toBe(false)
+    expect(
+      shouldSkip5wSynthesis({
+        analysisMode: 'quick_name',
+        aiServiceMode: 'none',
+        hasInstalledEngines: true
+      })
+    ).toBe(false)
+  })
+
+  it('local 模式下引擎未安装或崩溃自愈耗尽时，必须返回 false 避免智能名与描述双空', () => {
+    expect(
+      shouldSkip5wSynthesis({
+        analysisMode: 'full',
+        aiServiceMode: 'local',
+        hasInstalledEngines: false
+      })
+    ).toBe(false)
+    expect(
+      shouldSkip5wSynthesis({
+        analysisMode: 'full',
+        aiServiceMode: 'local',
+        hasInstalledEngines: true,
+        isCrashHealExhausted: true
+      })
+    ).toBe(false)
+  })
+
+  it('local 健康已安装或 cloud/cpu 正常态下，full 模式保持跳过 CPU 合成由 Stage 3 接管', () => {
+    expect(
+      shouldSkip5wSynthesis({
+        analysisMode: 'full',
+        aiServiceMode: 'local',
+        hasInstalledEngines: true,
+        isCrashHealExhausted: false
+      })
+    ).toBe(true)
+    expect(shouldSkip5wSynthesis({ analysisMode: 'full', aiServiceMode: 'cloud' })).toBe(true)
+    expect(shouldSkip5wSynthesis({ analysisMode: 'quick_name', aiServiceMode: 'cpu' })).toBe(true)
   })
 })
