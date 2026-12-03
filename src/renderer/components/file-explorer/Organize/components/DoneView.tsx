@@ -354,6 +354,15 @@ export function DoneView({
               const destList = nextPreserved[targetNorm] ? [...nextPreserved[targetNorm]] : []
               destList.push(movedFile)
               nextPreserved[targetNorm] = destList
+            } else {
+              // 拖入「未归类」时同步补入 filesMap，使后续滑块重塑时由 userPinnedFileMap 稳定承接在未归类而非蒸发
+              const currentFilesMap = useOrganizeStore.getState().filesMap || {}
+              if (!currentFilesMap[fileKey] && !currentFilesMap[Number(fileKey)]) {
+                useOrganizeStore.getState().setFilesMap({
+                  ...currentFilesMap,
+                  [fileKey]: movedFile
+                })
+              }
             }
             setPreservedExistingFilesByPath(nextPreserved)
           }
