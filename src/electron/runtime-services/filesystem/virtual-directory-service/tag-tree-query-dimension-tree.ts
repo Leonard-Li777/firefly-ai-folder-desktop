@@ -4323,26 +4323,18 @@ export const tagTreeQueryDimensionTreeMixin = {
         for (const item of bucket) {
           l1AllMembers.push(...item.memberTags)
           if (item.normPath.length >= 2) {
-            let l2Name = item.normPath[1].trim() || item.cluster.folderName || '细分'
-            if (l2Name === l1DisplayName || existingTagValues.has(l2Name)) {
-              let cand = `${l2Name}分类`
+            let l2Name = item.normPath[1].trim() || item.cluster.folderName || l1DisplayName
+            if (l2Name === l1DisplayName || existingTagValues.has(l2Name) || seenL2Names.has(l2Name)) {
+              const baseL2 = l2Name
               let idx = 2
+              let cand = `${baseL2} (${idx})`
               while (
                 seenL2Names.has(cand) ||
                 existingTagValues.has(cand) ||
                 cand === l1DisplayName
               ) {
-                cand = `${l2Name}分类 (${idx})`
                 idx++
-              }
-              l2Name = cand
-            }
-            if (seenL2Names.has(l2Name)) {
-              let idx = 2
-              let cand = `${l2Name} (${idx})`
-              while (seenL2Names.has(cand)) {
-                idx++
-                cand = `${l2Name} (${idx})`
+                cand = `${baseL2} (${idx})`
               }
               l2Name = cand
             }

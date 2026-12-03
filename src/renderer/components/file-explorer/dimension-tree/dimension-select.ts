@@ -272,7 +272,8 @@ export function getAllKeys(
   nodes: DimensionTreeNode[],
   parentTag?: string,
   chain: string[] = [],
-  collapsedDimensionGroups?: Set<number>
+  collapsedDimensionGroups?: Set<number>,
+  includeOverflowBucketChildren: boolean = false
 ): { key: string; ancestorChain: string[] }[] {
   const keys: { key: string; ancestorChain: string[] }[] = []
   nodes.forEach(node => {
@@ -283,11 +284,26 @@ export function getAllKeys(
     const visitedChildKeys = new Set<string>()
     tagsToUse.forEach(tag => {
       if (tag.fileCount === 0) return
-      // 原生虚拟折叠容器「更多标签 (N)」禁用 Checkbox，不进入全选/反选状态机
+      // 原生虚拟折叠容器「更多标签 (N)」自身永不入列（禁用 Checkbox）；
+      // 全选/反选（默认 false）跳过桶内折叠子标签，幽灵裁剪与跨刻度自愈（true）递归保留桶内真实子标签
       if (tag.meta?.isOverflowBucket === true) {
         if (node.childTags) {
           const nodeKey = dimensionNodeKey(node.code || node.name, tag)
           visitedChildKeys.add(nodeKey)
+          if (includeOverflowBucketChildren) {
+            const childNodes = node.childTags.get(nodeKey)
+            if (childNodes && childNodes.length > 0) {
+              keys.push(
+                ...getAllKeys(
+                  childNodes,
+                  tag.tagValue,
+                  [...chain, tag.tagValue],
+                  collapsedDimensionGroups,
+                  true
+                )
+              )
+            }
+          }
         }
         return
       }
@@ -307,7 +323,15 @@ export function getAllKeys(
         const childNodes = node.childTags.get(nodeKey)
         if (childNodes && childNodes.length > 0) {
           visitedChildKeys.add(nodeKey)
-          keys.push(...getAllKeys(childNodes, tag.tagValue, currentChain, collapsedDimensionGroups))
+          keys.push(
+            ...getAllKeys(
+              childNodes,
+              tag.tagValue,
+              currentChain,
+              collapsedDimensionGroups,
+              includeOverflowBucketChildren
+            )
+          )
         }
       }
     })
@@ -321,7 +345,8 @@ export function getAllKeys(
               childNodes,
               fallbackTag,
               [...chain, fallbackTag],
-              collapsedDimensionGroups
+              collapsedDimensionGroups,
+              includeOverflowBucketChildren
             )
           )
         }
@@ -367,8 +392,8 @@ export function migrateTagKeysAcrossScale(params: ScaleMigrationParams): ScaleMi
     }
   }
 
-  // 1. 收集当前可见树中所有可被勾选的项
-  const visibleItems = getAllKeys(currentVisibleGroups)
+  // 1. 收集当前可见树中所有可被勾选的项（含「更多标签」折叠桶内的真实长尾标签，保障 2->8 跨刻度自愈）
+  const visibleItems = getAllKeys(currentVisibleGroups, undefined, [], undefined, true)
   const visibleItemMap = new Map<string, { key: string; ancestorChain: string[] }>()
   for (const item of visibleItems) {
     visibleItemMap.set(item.key, item)

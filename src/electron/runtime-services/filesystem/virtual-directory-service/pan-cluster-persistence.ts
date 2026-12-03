@@ -223,7 +223,12 @@ function hasClusterPathColumn(db: any): boolean {
       name?: string
     }>
     return Array.isArray(cols) && cols.some(c => c.name === 'cluster_path_json')
-  } catch {
+  } catch (err) {
+    logger.warn(
+      LogCategory.VIRTUAL_DIRECTORY,
+      '[PanClusterPersistence] 探测 pan_cluster_snapshots.cluster_path_json 列失败，按缺列降级:',
+      err
+    )
     return false
   }
 }
@@ -340,6 +345,12 @@ export function savePanClusterSnapshots(
   try {
     const now = Date.now()
     const withPathCol = hasClusterPathColumn(db)
+    if (!withPathCol) {
+      logger.warn(
+        LogCategory.VIRTUAL_DIRECTORY,
+        `[PanClusterPersistence] pan_cluster_snapshots 缺少 cluster_path_json 列，降级写入单层快照 (ws=${workspaceId}, root=${rootGroupCode}, domain=${mediaDomain})`
+      )
+    }
     const delStmt = db.prepare(
       `DELETE FROM pan_cluster_snapshots
        WHERE workspace_id = ? AND root_group_code = ? AND media_domain = ?`
