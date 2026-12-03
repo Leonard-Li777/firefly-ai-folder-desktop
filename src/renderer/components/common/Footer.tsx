@@ -124,8 +124,7 @@ export function Footer() {
         stage: item.analysisStage ?? (item.analysisStats as any)?.analysis_stage ?? 0,
         // 暴露切片进度明细，供 Footer 在 stage2 内部随切片平滑推进
         videoCompletedSlices: (item.analysisStats as any)?.video_completed_slices as
-          | number
-          | undefined,
+          number | undefined,
         videoTotalSlices: (item.analysisStats as any)?.video_total_slices as number | undefined
       }
     })
@@ -142,9 +141,10 @@ export function Footer() {
   const [hardwareInfo, setHardwareInfo] = useState<HardwareInfo | null>(null)
   const [licenseType, setLicenseType] = useState<string | null>(null)
 
-  // 是否开启高级AI引擎（AI_SERVICE_MODE）：disabled = 仅基础AI引擎（Omni）生效
-  const isAdvancedAiEnabled = (config as any)?.AI_SERVICE_MODE !== 'disabled'
-  const currentAiServiceMode = (config as any)?.AI_SERVICE_MODE || modelMode || 'local'
+  // 是否开启高级AI引擎（AI_SERVICE_MODE）：disabled / none = 仅基础AI引擎（Omni）生效
+  const rawAiServiceMode = (config as any)?.AI_SERVICE_MODE
+  const isAdvancedAiEnabled = rawAiServiceMode !== 'disabled' && rawAiServiceMode !== 'none'
+  const currentAiServiceMode = rawAiServiceMode || modelMode || 'local'
   const isCpuMode = currentAiServiceMode === 'cpu' || modelMode === 'cpu'
 
   // Tier 2 引擎在线状态（PRD-0043 下载引导流）：共用 useEngineStore 统一快照与广播订阅
@@ -633,19 +633,30 @@ export function Footer() {
     // 仅当当前激活引擎被引擎端标记为 matchType === 'compatible' 时才展示，
     // 不依赖可能过期的 AI_ENGINE_DRIVER_COMPATIBLE_MODE / AI_ENGINE_FORCE_CPU_MODE 配置项，
     // 也不做 backend 含 'vulkan' 的粗粒度字符串判断（Vulkan 可能是「最佳匹配」而非兼容模式）。
-    const isCompatible = modelMode === 'local' && engineSnapshot?.backendMatchType === 'compatible'
-    const modeName = modelMode === 'local' ? t('本地') : t('云端')
+    // 严格判定云端/本地模式：仅明确处于 cloud 模式时展示「云端」，避免未开启云端或 modelMode 未初始化时误回落为 [云端]
+    const effectiveModelMode: 'local' | 'cloud' =
+      currentAiServiceMode === 'cloud'
+        ? 'cloud'
+        : currentAiServiceMode === 'local'
+          ? 'local'
+          : modelMode === 'cloud'
+            ? 'cloud'
+            : 'local'
+    const isCompatible =
+      effectiveModelMode === 'local' && engineSnapshot?.backendMatchType === 'compatible'
+    const modeName = effectiveModelMode === 'cloud' ? t('云端') : t('本地')
     const compatibleLabel = isCompatible ? t('兼容模式') + '-' : ''
-    const activeBackend = modelMode === 'local' ? engineSnapshot?.backend || backend : backend
+    const activeBackend =
+      effectiveModelMode === 'local' ? engineSnapshot?.backend || backend : backend
     const rawActiveModelName =
-      modelMode === 'local' ? engineSnapshot?.modelName || modelName : modelName
+      effectiveModelMode === 'local' ? engineSnapshot?.modelName || modelName : modelName
     const validModelName =
       rawActiveModelName && rawActiveModelName !== 'unknown' ? rawActiveModelName : null
-    const backendLabel = modelMode === 'local' && activeBackend ? ` ${activeBackend}` : ''
+    const backendLabel = effectiveModelMode === 'local' && activeBackend ? ` ${activeBackend}` : ''
     const header = `[${modeName}]${compatibleLabel}${backendLabel}`
     let modelInfo = header
 
-    if (modelMode === 'cloud') {
+    if (effectiveModelMode === 'cloud') {
       const displayProvider = provider || ''
 
       if (displayProvider && validModelName) {
@@ -653,7 +664,7 @@ export function Footer() {
       } else if (validModelName) {
         modelInfo = `${header} ${validModelName}`
       }
-    } else if (modelMode === 'local' && validModelName) {
+    } else if (effectiveModelMode === 'local' && validModelName) {
       // 优化：在本地模式下，如果提供商不是 'local' 或 'unknown'，则也显示提供商名称（如 Ollama）
       const displayProvider =
         provider && provider !== 'local' && provider !== 'unknown' ? provider : ''
@@ -713,7 +724,7 @@ export function Footer() {
       case AIServiceStatus.PENDING:
         return {
           text:
-            modelMode === 'local'
+            effectiveModelMode === 'local'
               ? t('{modelInfo} 模型已就绪，等待加载', { modelInfo })
               : t('{modelInfo} 配置已加载，等待连接', { modelInfo }),
           icon: 'pause_circle_outline',
@@ -902,8 +913,16 @@ export function Footer() {
     }
   }, [isAdvancedAiEnabled])
 
-  // 高级AI引擎禁用时的基础AI引擎（Omni）状态文案：探活成功 → 就绪，否则 → 未运行
+  // 高级AI引擎禁用时的基础AI引擎（Omni）状态文案：分析中 → 检索式引擎分析中；空闲时按探活展示就绪/未运行
   const omniAiServiceInfo = useMemo(() => {
+    if (isQueueAnalyzing || lifecyclePhase === 'warming_up') {
+      return {
+        text: t('{modelInfo} AI 分析进行中...', { modelInfo: `[${t('检索式引擎')}]` }),
+        icon: 'auto_awesome',
+        color: 'text-purple-500',
+        animate: 'animate-pulse'
+      }
+    }
     if (omniStatus?.running) {
       return {
         text: t('[检索式引擎] Omni 服务就绪'),
@@ -918,16 +937,13 @@ export function Footer() {
       color: 'text-gray-400',
       animate: undefined as string | undefined
     }
-  }, [omniStatus, activeLanguage])
+  }, [isQueueAnalyzing, lifecyclePhase, omniStatus, activeLanguage])
 
-  // 最终展示状态：高级AI引擎禁用时以基础AI引擎（Omni）状态为准
-  // 例外：队列正在分析时不得被「Omni 服务就绪」覆盖——Omni 的 running 只表示进程存活，
-  // 不表示当前没有在分析，覆盖后同样会出现「分析中却显示就绪」的矛盾。
+  // 最终展示状态：高级AI引擎禁用时始终以基础AI引擎（Omni）状态为准（含分析中状态），
+  // 杜绝在未开启云端/本地生成式模型时回落到 getFooterDisplay 误报「[云端] AI 分析进行中...」。
   const finalAiServiceInfo =
     !isAdvancedAiEnabled &&
-    omniStatus !== null &&
-    !isQueueAnalyzing &&
-    lifecyclePhase !== 'warming_up'
+    (isQueueAnalyzing || lifecyclePhase === 'warming_up' || omniStatus !== null)
       ? omniAiServiceInfo
       : effectiveAiServiceInfo
 
