@@ -107,9 +107,19 @@ export function buildVirtualMasonryLayout(params: BuildVirtualMasonryParams): Vi
   }
 }
 
+export interface MasonryHeightMeasurement {
+  index: number
+  height: number
+}
+
 export const calibrateMasonryItemHeight = (): {
   layout: VirtualMasonryLayout
   calibratedHeight: number
+} | null => null
+
+export const calibrateMasonryExactHeights = (): {
+  layout: VirtualMasonryLayout
+  applied: MasonryHeightMeasurement[]
 } | null => null
 
 export const queryVisibleMasonryItems = (

@@ -5,12 +5,14 @@ import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import {
   buildVirtualMasonryLayout as proBuildLayout,
+  calibrateMasonryExactHeights as proCalibrateExact,
   calibrateMasonryItemHeight as proCalibrate,
   queryVisibleMasonryItems as proQueryVisible,
   queryMasonryItemsInRect as proQueryRect
 } from '@pro/perf/virtual-masonry-engine'
 import {
   buildVirtualMasonryLayout as stubBuildLayout,
+  calibrateMasonryExactHeights as stubCalibrateExact,
   calibrateMasonryItemHeight as stubCalibrate,
   queryVisibleMasonryItems as stubQueryVisible,
   queryMasonryItemsInRect as stubQueryRect
@@ -70,6 +72,40 @@ describe('Ticket 05: Retire Table View, Virtual Masonry Engine & useFileItemActi
     expect(proQueryRect(proLayout, { x1: 50, y1: 100, x2: 500, y2: 600 }).length).toBeGreaterThan(0)
     expect(stubQueryRect(stubLayout, { x1: 50, y1: 100, x2: 500, y2: 600 })).toEqual([])
     expect(stubCalibrate(stubLayout, 0, 1000, 2000)).toBeNull()
+    expect(stubCalibrateExact()).toBeNull()
+  })
+
+  it('eliminates card overlap and restores staggered masonry heights via calibrateMasonryExactHeights', () => {
+    const items = Array.from({ length: 6 }, (_, i) => ({
+      path: `D:/p/card_${i}.jpg`,
+      name: `card_${i}.jpg`
+    }))
+    const layout = proBuildLayout({
+      items,
+      containerWidth: 600,
+      columnCount: 2,
+      columnWidth: 200,
+      gap: 16,
+      padding: 16,
+      gridShowFullFileName: false
+    })
+
+    // 即使高度差 < 15%（例如 240px -> 266px，仅多出 26px，会直接压住 16px 间距的下一张卡），
+    // calibrateMasonryExactHeights 仍必须精确推移同列后续卡片，且不同列保持自然参差高度
+    const res = proCalibrateExact(layout, [
+      { index: 0, height: 266 },
+      { index: 1, height: 180 }
+    ])
+    expect(res).not.toBeNull()
+    const next = res!.layout
+    expect(next.itemsByIndex[0].height).toBe(266)
+    expect(next.itemsByIndex[0].bottom).toBe(266)
+    // 同列下一张卡（index 2）top 必须紧接 266 + 16 = 282，绝不重叠
+    expect(next.itemsByIndex[2].top).toBe(282)
+    // 第 1 列卡（index 1）收缩为 180，其下方卡（index 3）top 为 180 + 16 = 196，形成真实参差瀑布流
+    expect(next.itemsByIndex[1].height).toBe(180)
+    expect(next.itemsByIndex[3].top).toBe(196)
+    expect(next.itemsByIndex[2].top).not.toBe(next.itemsByIndex[3].top)
   })
 
   it('mounts < 80 card DOM nodes for 5,000 items in VirtualMasonryView and updates window on scroll', () => {
