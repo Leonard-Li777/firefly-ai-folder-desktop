@@ -192,9 +192,19 @@ describe('search-list-tag-utils', () => {
   })
 
   describe('collectActiveSearchTokens 与 resolveTagHighlightTokens 标签高亮分词', () => {
-    it('合并显式分词、关键词拆分词与附加候选词并去重', () => {
-      const tokens = collectActiveSearchTokens(['海滩'], '热带 海滩', ['风景'])
-      expect(tokens).toEqual(expect.arrayContaining(['海滩', '热带 海滩', '热带', '风景']))
+    it('合并显式分词、关键词拆分词与附加候选词并去重（过滤虚词）', () => {
+      const tokens = collectActiveSearchTokens(['海滩', '的'], '热带 的 海滩', ['风景'])
+      expect(tokens).toEqual(expect.arrayContaining(['海滩', '热带', '风景']))
+      expect(tokens).not.toContain('的')
+    })
+
+    it('AC-7: 空 searchKeyword 时正确清洗 searchTokens 中的虚词，且“我的收藏”不被“红色的跑车”误命中', () => {
+      expect(collectActiveSearchTokens(['红色', '的'], '')).toEqual(['红色'])
+      const active = collectActiveSearchTokens(['红色', '的', '跑车'], '红色的跑车')
+      expect(active).not.toContain('的')
+      expect(isTagMatchingTokens('我的收藏', active)).toBe(false)
+      expect(isTagMatchingTokens('的', active)).toBe(false)
+      expect(isTagMatchingTokens('跑车', active)).toBe(true)
     })
 
     it('标签包含搜索词时保留原分词以仅高亮命中子串', () => {
