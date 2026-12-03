@@ -137,3 +137,7 @@ minimumReleaseAgeExclude:
   - '@flyfish-dev/cad-viewer@0.6.6'
 
 trustLockfile: true
+
+# pnpm 11 起 verify-deps-before-run 需写在 pnpm-workspace.yaml（.npmrc 中的同名项已不生效）。
+# 禁止在执行任意 pnpm 脚本前自动触发全量 workspace install 与原生模块 postinstall 重建。
+verifyDepsBeforeRun: false
