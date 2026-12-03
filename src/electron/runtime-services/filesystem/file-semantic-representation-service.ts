@@ -12,7 +12,14 @@ import {
   type TagProvenanceGroup
 } from '@firefly/shared'
 import { databaseService } from '../database/database-service'
-import { parseCreatedYear, inferQualityLevel, readableCodeSegment } from '../database/dao/canonical-dao'
+import { normalizeSupportedLocale } from '../database/database'
+import {
+  parseCreatedYear,
+  inferQualityLevel,
+  readableCodeSegment,
+  isHashLikeCodeSegment,
+  isRawTagCode
+} from '../database/dao/canonical-dao'
 import { omniClient, resolveQueryEncoderFilter } from '../../services/omni-client'
 import { omniService } from '../system/omni-service'
 import { canonicalTextService } from '../analysis-queue-service/canonical-text-service'
@@ -185,6 +192,9 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
     const hasTagRelations = Boolean(
       db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='file_tag_relations'").get()
     )
+    const hasTagAliases = Boolean(
+      db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='tag_aliases'").get()
+    )
     const filesCols = new Set(
       (db.prepare("PRAGMA table_info(files)").all() as Array<{ name: string }>).map(c => c.name)
     )
@@ -266,6 +276,9 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
     const fpToStructuredTags = new Map<string, SemanticTagInput[]>()
 
     if (hasTagRelations) {
+      const locale = normalizeSupportedLocale(
+        config.getValue<string>('DEFAULT_LANGUAGE') || 'zh-CN'
+      )
       for (let i = 0; i < fps.length; i += dbChunkSize) {
         const chunk = fps.slice(i, i + dbChunkSize)
         const placeholders = chunk.map(() => '?').join(',')
@@ -275,7 +288,7 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
               SELECT
                 ftr.file_fingerprint,
                 ftr.tag_code,
-                COALESCE(ft.name, ftr.tag_code) AS tag_name,
+                ft.name AS private_tag_name,
                 tp.code_path,
                 ftr.tag_group
               FROM file_tag_relations ftr
@@ -288,7 +301,7 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
               SELECT
                 ftr.file_fingerprint,
                 ftr.tag_code,
-                ftr.tag_code AS tag_name,
+                NULL AS private_tag_name,
                 tp.code_path,
                 ftr.tag_group
               FROM file_tag_relations ftr
@@ -299,71 +312,138 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
           const tagRows = db.prepare(sql).all(...chunk) as Array<{
             file_fingerprint: string
             tag_code: string
-            tag_name: string | null
+            private_tag_name: string | null
             code_path: string | null
             tag_group: string | null
           }>
 
-        for (const rel of tagRows) {
-          const group = rel.tag_group || ''
-          if (!SEMANTIC_TAG_GROUPS.has(group)) {
-            continue
-          }
-
-          let kwList = fpToKeywords.get(rel.file_fingerprint)
-          if (!kwList) {
-            kwList = []
-            fpToKeywords.set(rel.file_fingerprint, kwList)
-          }
-
-          let structuredList = fpToStructuredTags.get(rel.file_fingerprint)
-          if (!structuredList) {
-            structuredList = []
-            fpToStructuredTags.set(rel.file_fingerprint, structuredList)
-          }
-
-          // 模型 B：name_path 物化列已删除，按 code_path 拆段实时译名（禁物化）
-          const codeSegs = (rel.code_path || '').split('/').filter(Boolean)
-          const namePath = codeSegs.length
-            ? '/' +
-              codeSegs
-                .map(s => getCanonicalConceptName(s) || readableCodeSegment(s))
-                .join('/')
-            : ''
-
-          let name = rel.tag_name || rel.tag_code
-          if (name && name.includes('.')) {
-            name = getCanonicalConceptName(name) || readableCodeSegment(name)
-          }
-          if (name && isCandidateWordAdmissible(name).admissible && !kwList.includes(name)) {
-            kwList.push(name)
-            structuredList.push({
-              code: rel.tag_code,
-              name,
-              namePath: namePath || undefined,
-              tagGroup: group as TagProvenanceGroup
-            })
-          }
-          if (namePath) {
-            const segs = namePath.split('/').filter(Boolean)
-            const leafSeg = segs[segs.length - 1]
+          // 先汇总本批来自 file_tags_private 的已知可读名称，并对未命中 AOT 词表的受控码批量回查 tag_aliases
+          const codeToName = new Map<string, string>()
+          const unresolvedCodes = new Set<string>()
+          for (const rel of tagRows) {
+            if (!SEMANTIC_TAG_GROUPS.has(rel.tag_group || '')) continue
             if (
-              leafSeg &&
-              isCandidateWordAdmissible(leafSeg).admissible &&
-              !kwList.includes(leafSeg)
+              rel.private_tag_name &&
+              !isRawTagCode(rel.private_tag_name) &&
+              !isHashLikeCodeSegment(rel.private_tag_name)
             ) {
-              kwList.push(leafSeg)
+              codeToName.set(rel.tag_code, rel.private_tag_name.trim())
+            } else if (!getCanonicalConceptName(rel.tag_code)) {
+              unresolvedCodes.add(rel.tag_code)
+            }
+            for (const seg of (rel.code_path || '').split('/').filter(Boolean)) {
+              if (!getCanonicalConceptName(seg) && !codeToName.has(seg)) {
+                unresolvedCodes.add(seg)
+              }
             }
           }
+
+          // 移除已被 file_tags_private 覆盖的 code 后再查 tag_aliases（避免无效查询）
+          for (const code of codeToName.keys()) {
+            unresolvedCodes.delete(code)
+          }
+
+          if (hasTagAliases && unresolvedCodes.size > 0) {
+            const codeArr = Array.from(unresolvedCodes)
+            for (let j = 0; j < codeArr.length; j += dbChunkSize) {
+              const codeChunk = codeArr.slice(j, j + dbChunkSize)
+              const codePlaceholders = codeChunk.map(() => '?').join(',')
+              try {
+                const aliasRows = db
+                  .prepare(
+                    `SELECT tag_code, lemma FROM tag_aliases
+                     WHERE locale = ? AND is_canonical = 1 AND tag_code IN (${codePlaceholders})`
+                  )
+                  .all(locale, ...codeChunk) as Array<{ tag_code: string; lemma: string | null }>
+                for (const a of aliasRows) {
+                  if (a.lemma && !isRawTagCode(a.lemma) && !isHashLikeCodeSegment(a.lemma)) {
+                    codeToName.set(a.tag_code, a.lemma.trim())
+                  }
+                }
+              } catch (aliasErr: any) {
+                logger.warn(
+                  LogCategory.FILE_ORGANIZATION,
+                  `[FileSemanticRepresentationService] 批量回查 tag_aliases 失败: ${aliasErr?.message ?? aliasErr}`
+                )
+              }
+            }
+          }
+
+          const resolveSegmentName = (seg: string): string => {
+            const resolved =
+              getCanonicalConceptName(seg) || codeToName.get(seg) || readableCodeSegment(seg)
+            if (!resolved || isRawTagCode(resolved) || isHashLikeCodeSegment(resolved)) {
+              return ''
+            }
+            return resolved
+          }
+
+          for (const rel of tagRows) {
+            const group = rel.tag_group || ''
+            if (!SEMANTIC_TAG_GROUPS.has(group)) {
+              continue
+            }
+
+            let kwList = fpToKeywords.get(rel.file_fingerprint)
+            if (!kwList) {
+              kwList = []
+              fpToKeywords.set(rel.file_fingerprint, kwList)
+            }
+
+            let structuredList = fpToStructuredTags.get(rel.file_fingerprint)
+            if (!structuredList) {
+              structuredList = []
+              fpToStructuredTags.set(rel.file_fingerprint, structuredList)
+            }
+
+            // 模型 B：name_path 物化列已删除，按 code_path 拆段实时译名（禁物化）
+            // 优先使用 AOT 受控概念名、file_tags_private 展示名与 tag_aliases 规范名，严禁把 8 位哈希段塞入聚类关键词
+            const codeSegs = (rel.code_path || '').split('/').filter(Boolean)
+            const resolvedSegs = codeSegs.map(resolveSegmentName).filter(Boolean)
+            const namePath = resolvedSegs.length ? '/' + resolvedSegs.join('/') : ''
+
+            const name =
+              (rel.private_tag_name &&
+              !isRawTagCode(rel.private_tag_name) &&
+              !isHashLikeCodeSegment(rel.private_tag_name)
+                ? rel.private_tag_name.trim()
+                : '') || resolveSegmentName(rel.tag_code)
+
+            if (
+              name &&
+              !isHashLikeCodeSegment(name) &&
+              isCandidateWordAdmissible(name).admissible &&
+              !kwList.includes(name)
+            ) {
+              kwList.push(name)
+              structuredList.push({
+                code: rel.tag_code,
+                name,
+                namePath: namePath || undefined,
+                tagGroup: group as TagProvenanceGroup
+              })
+            }
+            if (codeSegs.length > 0) {
+              const rawLeafCode = codeSegs[codeSegs.length - 1]
+              const leafSeg = rawLeafCode ? resolveSegmentName(rawLeafCode) : ''
+              if (
+                leafSeg &&
+                !isHashLikeCodeSegment(leafSeg) &&
+                isCandidateWordAdmissible(leafSeg).admissible &&
+                !kwList.includes(leafSeg)
+              ) {
+                kwList.push(leafSeg)
+              }
+            }
+          }
+        } catch (err: any) {
+          logger.warn(
+            LogCategory.FILE_ORGANIZATION,
+            `[FileSemanticRepresentationService] 读取标签关系分批失败: ${err?.message ?? err}`
+          )
         }
-      } catch (err: any) {
-        logger.warn(
-          LogCategory.FILE_ORGANIZATION,
-          `[FileSemanticRepresentationService] 读取标签关系分批失败: ${err?.message ?? err}`
-        )
       }
     }
-  }
 
     // 3. 构建初步证据对象映射表
     const evidenceMap = new Map<number, SemanticEvidence>()
@@ -387,6 +467,7 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
             tok.length >= 2 &&
             tok.length <= 15 &&
             !/^\d+$/.test(tok) &&
+            !isHashLikeCodeSegment(tok) &&
             isCandidateWordAdmissible(tok).admissible &&
             !kwList.includes(tok)
           ) {
@@ -398,6 +479,7 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
           if (
             fallbackToken.length >= 2 &&
             fallbackToken.length <= 15 &&
+            !isHashLikeCodeSegment(fallbackToken) &&
             isCandidateWordAdmissible(fallbackToken).admissible
           ) {
             kwList.push(fallbackToken)
