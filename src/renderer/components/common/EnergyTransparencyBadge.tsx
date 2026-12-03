@@ -272,8 +272,8 @@ export const EnergyTransparencyBadge: React.FC<{ className?: string }> = ({ clas
             : t('点击查看系统能耗管理看板（运行中）')
         }
       >
-        {/* 宽屏展示文字（>= 1200px 对应 xl），窄屏自动收敛为仅图标 */}
-        <span className="hidden xl:inline tracking-tight">
+        {/* 始终展示能耗状态文字，避免小屏下隐藏成空白胶囊 */}
+        <span className="inline whitespace-nowrap tracking-tight">
           {gauges.isEnergySaving
             ? t('🌿 节能中 · {count}个模块已休眠', { count: hibernatedCount })
             : t('⚡ 运行中')}

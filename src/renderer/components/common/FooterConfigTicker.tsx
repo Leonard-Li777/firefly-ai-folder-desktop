@@ -11,11 +11,12 @@
  * 交互：
  * - 鼠标悬停或键盘聚焦时暂停轮播，并在 Tooltip 一次性展示全部关键参数快照；
  * - 点击直达工作目录设置的「配置审计」Tab（若当前展示自定义或降级项，自动带入对应筛选视角）；
- * - 存在受限降级项时在右侧显示琥珀色微小提示点。
+ * - 存在受限降级项时在右侧显示琥珀色惊叹号警示图标。
  *
  * 【i18n 铁律】所有 UI 文案均为静态字面量 `t('...')`，严禁传入变量。
  */
 import React, { useEffect, useMemo, useState } from 'react'
+import { AlertTriangle } from 'lucide-react'
 import {
   BaseAIConfig,
   DEFAULT_UNBOUND_AI_CONFIG,
@@ -269,9 +270,11 @@ export const FooterConfigTicker: React.FC<FooterConfigTickerProps> = ({
       {degradedCount > 0 && (
         <span
           data-testid="footer-config-degraded-dot"
-          className="h-1.5 w-1.5 rounded-full bg-amber-500 shrink-0 animate-pulse"
+          className="inline-flex items-center text-amber-500 shrink-0"
           aria-hidden="true"
-        />
+        >
+          <AlertTriangle className="h-3.5 w-3.5" />
+        </span>
       )}
     </button>
   )
