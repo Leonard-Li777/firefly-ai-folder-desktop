@@ -217,10 +217,10 @@ const DimensionTreeRow = React.memo<DimensionTreeRowProps>(
       const isClusterGroupOnly = Boolean(isClusterNode && tag.meta?.clusterRole === 'group')
       const isClusterMember = Boolean(
         !isOverflowBucket &&
-          !isClusterNode &&
-          !tag.isLifted &&
-          typeof tag.viaParentCode === 'string' &&
-          tag.viaParentCode.includes('.cluster_')
+        !isClusterNode &&
+        !tag.isLifted &&
+        typeof tag.viaParentCode === 'string' &&
+        tag.viaParentCode.includes('.cluster_')
       )
       const isClusterPinned = Boolean(tag.meta?.isPinned === true)
       const isMedoidFallback = Boolean(
@@ -597,9 +597,7 @@ const DimensionTreeSidebarInner: React.FC<DimensionTreeSidebarProps> = ({
   // 计算当前右键所在维度组的全部自动分组列表及其成员键（用于固定与移动标签）
   const clusterGroupsInActiveRoot = useMemo(() => {
     if (!clusterContextMenu) return []
-    const group = dimensionGroups.find(
-      g => (g.code || '') === clusterContextMenu.rootGroupCode
-    )
+    const group = dimensionGroups.find(g => (g.code || '') === clusterContextMenu.rootGroupCode)
     if (!group || !Array.isArray(group.tags)) return []
     const clusters: Array<{
       clusterId: string
@@ -1779,7 +1777,14 @@ const DimensionTreeSidebarInner: React.FC<DimensionTreeSidebarProps> = ({
                   type="button"
                   data-testid="pan-cluster-action-split"
                   onClick={() => {
-                    void applyClusterOverrideAction('split', {})
+                    const matched = clusterGroupsInActiveRoot.find(
+                      c =>
+                        c.code === clusterContextMenu.targetClusterId ||
+                        c.clusterId === clusterContextMenu.targetClusterId
+                    )
+                    void applyClusterOverrideAction('split', {
+                      releasedMemberKeys: matched?.memberKeys || []
+                    })
                   }}
                   className="flex w-full items-center gap-1.5 rounded px-2 py-1.5 text-left text-destructive hover:bg-accent"
                 >
@@ -1809,13 +1814,15 @@ const DimensionTreeSidebarInner: React.FC<DimensionTreeSidebarProps> = ({
                     }}
                     className="flex w-full items-center gap-1.5 rounded px-2 py-1.5 text-left hover:bg-accent"
                   >
-                    <MaterialIcon icon="drive_file_move" className="text-sm text-muted-foreground" />
+                    <MaterialIcon
+                      icon="drive_file_move"
+                      className="text-sm text-muted-foreground"
+                    />
                     <span className="truncate">{dest.displayName}</span>
                   </button>
                 ))}
-              {clusterGroupsInActiveRoot.filter(
-                c => c.code !== clusterContextMenu.targetClusterId
-              ).length === 0 && (
+              {clusterGroupsInActiveRoot.filter(c => c.code !== clusterContextMenu.targetClusterId)
+                .length === 0 && (
                 <div className="px-2 py-1 text-[11px] text-muted-foreground/70">
                   {t('暂无其他可移入分组')}
                 </div>

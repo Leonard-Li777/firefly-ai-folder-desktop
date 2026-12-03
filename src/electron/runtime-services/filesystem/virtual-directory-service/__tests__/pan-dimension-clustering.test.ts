@@ -4915,8 +4915,10 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
     expect(mechaSnap).toBeDefined()
     expect(mechaSnap!.memberTagKeys).toContain('_ext.mecha_paint')
 
-    // 3. 端到端验证 split（payload 为 {}）在 SWR 场景下通过反查 c_split_old 快照锁定 _ext.split_sunset，严禁被本体再吸附
+    // 3. 端到端验证 split 写入自包含 releasedMemberKeys：即便首次重聚覆写/清空了 pan_cluster_snapshots，
+    //    二次重聚/SWR 时 _ext.split_sunset 仍被严格锁定，严禁被本体再吸附
     clearPanDimensionClusterCache()
+    const { upsertUserClusterOverride } = await import('../pan-cluster-persistence')
     savePanClusterSnapshots(db, 'ws_u2', 'builtin.content_tags', 'image', 'classic_light', [
       {
         clusterId: 'c_split_old',
@@ -4927,6 +4929,19 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
         fingerprints: ['_ext.split_sunset', '_ext.mecha_a']
       }
     ])
+    // 经持久化入口写入空 payload split 覆写 → 自动回填并持久化 releasedMemberKeys
+    expect(
+      upsertUserClusterOverride(db, {
+        workspaceId: 'ws_u2',
+        rootGroupCode: 'builtin.content_tags',
+        overrideId: 'ov_split_1',
+        overrideType: 'split',
+        targetClusterId: 'c_split_old',
+        payload: {}
+      })
+    ).toBe(true)
+    // 模拟首次重聚执行 savePanClusterSnapshots (DELETE+INSERT) 后，c_split_old 已从 pan_cluster_snapshots 彻底消失
+    db.prepare(`DELETE FROM pan_cluster_snapshots WHERE workspace_id = 'ws_u2'`).run()
     vi.mocked(omniService.isReady).mockReturnValue(false)
     const splitGroup: DimensionGroup = {
       id: 28,
