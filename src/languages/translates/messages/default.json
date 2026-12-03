@@ -787,7 +787,7 @@
     "de-DE": "Firefly Offiziell",
     "fr-FR": "Firefly Officiel",
     "ko-KR": "Firefly 공식",
-    "$files": ["src/electron/runtime-services/database/database.ts(29574-29588)"],
+    "$files": ["src/electron/runtime-services/database/database.ts(30414-30428)"],
     "$id": 22920,
     "$reviewed": {
       "ar-EG": "4fdebf47",
@@ -874,6 +874,134 @@
       "ko-KR": "07cefce6",
       "pt-PT": "d27faf63",
       "ru-RU": "f31e912e"
+    }
+  },
+  "目录名优化服务暂不可用，已保留原目录名": {
+    "en-US": "The directory name optimization service is temporarily unavailable, and the original directory name has been retained.",
+    "es-ES": "El servicio de optimización de nombres de directorio no está disponible temporalmente y se ha conservado el nombre del directorio original.",
+    "ar-EG": "خدمة تحسين اسم الدليل غير متاحة مؤقتًا، وتم الاحتفاظ باسم الدليل الأصلي.",
+    "pt-PT": "O serviço de otimização de nome de diretório está temporariamente indisponível e o nome de diretório original foi mantido.",
+    "ru-RU": "Служба оптимизации имени каталога временно недоступна, исходное имя каталога сохранено.",
+    "ja-JP": "ディレクトリ名最適化サービスは一時的に利用できなくなり、元のディレクトリ名が保持されます。",
+    "de-DE": "Der Verzeichnisnamen-Optimierungsdienst ist vorübergehend nicht verfügbar und der ursprüngliche Verzeichnisname wurde beibehalten.",
+    "fr-FR": "Le service d'optimisation du nom de répertoire est temporairement indisponible et le nom de répertoire d'origine a été conservé.",
+    "ko-KR": "디렉터리 이름 최적화 서비스를 일시적으로 사용할 수 없으며 원래 디렉터리 이름은 유지되었습니다.",
+    "$files": ["src/shared/pro-stub/smart-clustering/cluster-name-polisher.ts(1474-1497)"],
+    "$id": 33484
+  },
+  "图片合集": {
+    "en-US": "Picture collection",
+    "es-ES": "Colección de imágenes",
+    "ar-EG": "مجموعة الصور",
+    "pt-PT": "Coleção de fotos",
+    "ru-RU": "Коллекция изображений",
+    "ja-JP": "写真集",
+    "de-DE": "Bildersammlung",
+    "fr-FR": "Collection d'images",
+    "ko-KR": "사진집",
+    "$files": ["src/shared/pro-stub/smart-clustering/smart-clustering-orchestrator.ts(1013-1021)"],
+    "$id": 33485
+  },
+  "音频合集": {
+    "en-US": "Audio collection",
+    "es-ES": "Colección de audios",
+    "ar-EG": "جمع الصوت",
+    "pt-PT": "Coleção de áudio",
+    "ru-RU": "аудиоколлекция",
+    "ja-JP": "オーディオコレクション",
+    "de-DE": "Audiosammlung",
+    "fr-FR": "Collection audio",
+    "ko-KR": "오디오 컬렉션",
+    "$files": ["src/shared/pro-stub/smart-clustering/smart-clustering-orchestrator.ts(1054-1062)"],
+    "$id": 33486
+  },
+  "视频合集": {
+    "en-US": "Video collection",
+    "es-ES": "Colección de vídeos",
+    "ar-EG": "جمع الفيديو",
+    "pt-PT": "Coleção de vídeos",
+    "ru-RU": "Коллекция видео",
+    "ja-JP": "ビデオコレクション",
+    "de-DE": "Videosammlung",
+    "fr-FR": "Collection de vidéos",
+    "ko-KR": "비디오 컬렉션",
+    "$files": ["src/shared/pro-stub/smart-clustering/smart-clustering-orchestrator.ts(1095-1103)"],
+    "$id": 33487
+  },
+  "文档合集": {
+    "en-US": "Document collection",
+    "es-ES": "Colección de documentos",
+    "ar-EG": "جمع الوثائق",
+    "pt-PT": "Coleta de documentos",
+    "ru-RU": "Сбор документов",
+    "ja-JP": "資料集",
+    "de-DE": "Dokumentensammlung",
+    "fr-FR": "Collecte de documents",
+    "ko-KR": "문서수집",
+    "$files": ["src/shared/pro-stub/smart-clustering/smart-clustering-orchestrator.ts(1139-1147)"],
+    "$id": 33488
+  },
+  "代码合集": {
+    "en-US": "Code collection",
+    "es-ES": "Colección de códigos",
+    "ar-EG": "جمع التعليمات البرمجية",
+    "pt-PT": "Coleta de código",
+    "ru-RU": "Сбор кода",
+    "ja-JP": "コードコレクション",
+    "de-DE": "Codesammlung",
+    "fr-FR": "Collecte de codes",
+    "ko-KR": "코드 수집",
+    "$files": ["src/shared/pro-stub/smart-clustering/smart-clustering-orchestrator.ts(1179-1187)"],
+    "$id": 33489
+  },
+  "应用合集": {
+    "en-US": "Application collection",
+    "es-ES": "Colección de aplicaciones",
+    "ar-EG": "جمع التطبيق",
+    "pt-PT": "Coleta de aplicativos",
+    "ru-RU": "Сбор приложений",
+    "ja-JP": "アプリケーションコレクション",
+    "de-DE": "Bewerbungssammlung",
+    "fr-FR": "Collecte de candidatures",
+    "ko-KR": "애플리케이션 수집",
+    "$files": ["src/shared/pro-stub/smart-clustering/smart-clustering-orchestrator.ts(1226-1234)"],
+    "$id": 33490
+  },
+  "综合文件": {
+    "en-US": "Comprehensive document",
+    "es-ES": "Documento completo",
+    "ar-EG": "وثيقة شاملة",
+    "pt-PT": "Documento abrangente",
+    "ru-RU": "всеобъемлющий документ",
+    "ja-JP": "包括的な文書",
+    "de-DE": "Umfassendes Dokument",
+    "fr-FR": "Document complet",
+    "ko-KR": "포괄적인 문서",
+    "$files": ["src/shared/pro-stub/smart-clustering/smart-clustering-orchestrator.ts(1280-1288)"],
+    "$id": 33491
+  },
+  "该目录已创建为{typeName}": {
+    "en-US": "This directory has been created as {typeName}",
+    "es-ES": "El directorio se ha creado como {typeName}",
+    "ar-EG": "تم إنشاء هذا المجلد كـ{typeName}",
+    "pt-PT": "O diretório foi criado como {typeName}",
+    "ru-RU": "Каталог создан как {typeName}",
+    "ja-JP": "このディレクトリは{typeName}として作成されました",
+    "de-DE": "Dieses Verzeichnis wurde als {typeName} erstellt",
+    "fr-FR": "Ce répertoire a été créé en tant que {typeName}",
+    "ko-KR": "해당 디렉토리가 {typeName}(으)로 생성되었습니다",
+    "$files": ["src/electron/runtime-services/database/dao/workspace-dao.ts(7916-7937)"],
+    "$id": 8124,
+    "$reviewed": {
+      "ar-EG": "a31cf35a",
+      "de-DE": "b827c6fc",
+      "en-US": "b0078c4a",
+      "es-ES": "c3437698",
+      "fr-FR": "57e7ec31",
+      "ja-JP": "7ba8c2d3",
+      "ko-KR": "6f658e5b",
+      "pt-PT": "65286856",
+      "ru-RU": "8232be64"
     }
   },
   "无法自动初始化数据库：尚未指定语言": {
@@ -1517,7 +1645,7 @@
     "fr-FR": "Toutes les données d'analyse de l'IA ont été réinitialisées",
     "ko-KR": "모든 AI 분석 데이터가 재설정되었습니다.",
     "$files": [
-      "src/electron/runtime-services/database/database-service/query-proxy.ts(40409-40424)"
+      "src/electron/runtime-services/database/database-service/query-proxy.ts(41295-41310)"
     ],
     "$id": 7659,
     "$reviewed": {
@@ -1543,7 +1671,7 @@
     "fr-FR": "Échec de la réinitialisation de toutes les données d'analyse IA",
     "ko-KR": "모든 AI 분석 데이터를 재설정하지 못했습니다.",
     "$files": [
-      "src/electron/runtime-services/database/database-service/query-proxy.ts(40498-40514)"
+      "src/electron/runtime-services/database/database-service/query-proxy.ts(41384-41400)"
     ],
     "$id": 7660,
     "$reviewed": {
@@ -1558,30 +1686,6 @@
       "ru-RU": "3ad8ccef"
     }
   },
-  "该目录已创建为{typeName}": {
-    "en-US": "This directory has been created as {typeName}",
-    "es-ES": "El directorio se ha creado como {typeName}",
-    "ar-EG": "تم إنشاء هذا المجلد كـ{typeName}",
-    "pt-PT": "O diretório foi criado como {typeName}",
-    "ru-RU": "Каталог создан как {typeName}",
-    "ja-JP": "このディレクトリは{typeName}として作成されました",
-    "de-DE": "Dieses Verzeichnis wurde als {typeName} erstellt",
-    "fr-FR": "Ce répertoire a été créé en tant que {typeName}",
-    "ko-KR": "해당 디렉토리가 {typeName}(으)로 생성되었습니다",
-    "$files": ["src/electron/runtime-services/database/dao/workspace-dao.ts(7916-7937)"],
-    "$id": 8124,
-    "$reviewed": {
-      "ar-EG": "a31cf35a",
-      "de-DE": "b827c6fc",
-      "en-US": "b0078c4a",
-      "es-ES": "c3437698",
-      "fr-FR": "57e7ec31",
-      "ja-JP": "7ba8c2d3",
-      "ko-KR": "6f658e5b",
-      "pt-PT": "65286856",
-      "ru-RU": "8232be64"
-    }
-  },
   "文件路径记录不存在": {
     "en-US": "File path record does not exist",
     "es-ES": "No se encuentra el registro de ruta del archivo",
@@ -1592,7 +1696,7 @@
     "de-DE": "Der Dateipfad-Eintrag existiert nicht",
     "fr-FR": "L'enregistrement du chemin de fichier n'existe pas",
     "ko-KR": "파일 경로 기록이 존재하지 않습니다",
-    "$files": ["src/electron/runtime-services/database/dao/file-dao/file-crud.ts(18312-18325)"],
+    "$files": ["src/electron/runtime-services/database/dao/file-dao/file-crud.ts(18384-18397)"],
     "$id": 8123,
     "$reviewed": {
       "ar-EG": "36054995",
