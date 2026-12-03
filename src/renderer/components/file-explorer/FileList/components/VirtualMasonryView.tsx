@@ -3,8 +3,10 @@ import { DirectoryItem } from '@firefly/types'
 import { t } from '@app/languages'
 import {
   DEFAULT_MASONRY_OVERSCAN,
+  MasonryHeightMeasurement,
   VirtualMasonryLayout,
   buildVirtualMasonryLayout,
+  calibrateMasonryExactHeights,
   calibrateMasonryItemHeight,
   getMasonryItemKey,
   queryVisibleMasonryItems
@@ -133,6 +135,105 @@ export const VirtualMasonryView: React.FC<VirtualMasonryViewProps> = React.memo(
     const activeLayout = calibratedLayout ?? baseLayout
     masonryLayoutRef.current = activeLayout
 
+    const latestItemsRef = useRef(items)
+    latestItemsRef.current = items
+    const latestBaseLayoutRef = useRef(baseLayout)
+    latestBaseLayoutRef.current = baseLayout
+
+    // 共享单实例 ResizeObserver：以零 Reflow 实测每张已挂载卡片的真实 DOM 高度，
+    // 并在单帧 rAF 内批量精准校准同列纵向坐标，彻底消除卡片重叠与假等高布局。
+    const resizeObserverRef = useRef<ResizeObserver | null>(null)
+    const pendingMeasurementsRef = useRef<Map<number, number>>(new Map())
+    const flushRafRef = useRef<number | null>(null)
+    const observedNodesRef = useRef<Map<number, HTMLDivElement>>(new Map())
+
+    const flushPendingMeasurements = useCallback(() => {
+      flushRafRef.current = null
+      const pending = pendingMeasurementsRef.current
+      if (pending.size === 0) return
+      const batch: MasonryHeightMeasurement[] = []
+      pending.forEach((height, index) => {
+        batch.push({ index, height })
+      })
+      pending.clear()
+
+      setCalibratedLayout(prev => {
+        const current = prev ?? latestBaseLayoutRef.current
+        const result = calibrateMasonryExactHeights(current, batch, 1)
+        if (!result) return prev
+        const curItems = latestItemsRef.current
+        for (let i = 0; i < result.applied.length; i++) {
+          const { index, height } = result.applied[i]
+          const itemKey = getMasonryItemKey(curItems[index], index)
+          measuredHeightsRef.current.set(itemKey, height)
+        }
+        masonryLayoutRef.current = result.layout
+        return result.layout
+      })
+    }, [masonryLayoutRef])
+
+    useEffect(() => {
+      if (typeof ResizeObserver === 'undefined') return
+      const ro = new ResizeObserver(entries => {
+        let hasUpdate = false
+        for (let i = 0; i < entries.length; i++) {
+          const entry = entries[i]
+          const el = entry.target as HTMLElement
+          const rawIdx = el.getAttribute('data-masonry-index')
+          if (rawIdx === null) continue
+          const idx = Number(rawIdx)
+          if (!Number.isInteger(idx) || idx < 0) continue
+          const borderHeight =
+            entry.borderBoxSize && entry.borderBoxSize.length > 0
+              ? entry.borderBoxSize[0].blockSize
+              : entry.contentRect.height
+          const nextHeight = Math.ceil(borderHeight)
+          if (nextHeight > 0) {
+            pendingMeasurementsRef.current.set(idx, nextHeight)
+            hasUpdate = true
+          }
+        }
+        if (hasUpdate && flushRafRef.current === null) {
+          flushRafRef.current = requestAnimationFrame(flushPendingMeasurements)
+        }
+      })
+      resizeObserverRef.current = ro
+      observedNodesRef.current.forEach(node => ro.observe(node))
+      return () => {
+        ro.disconnect()
+        resizeObserverRef.current = null
+        if (flushRafRef.current !== null) {
+          cancelAnimationFrame(flushRafRef.current)
+          flushRafRef.current = null
+        }
+        pendingMeasurementsRef.current.clear()
+      }
+    }, [flushPendingMeasurements])
+
+    const cardRefCallbacksRef = useRef<Map<number, (el: HTMLDivElement | null) => void>>(new Map())
+
+    const getCardRef = useCallback((index: number) => {
+      let cb = cardRefCallbacksRef.current.get(index)
+      if (!cb) {
+        cb = (el: HTMLDivElement | null) => {
+          const prevEl = observedNodesRef.current.get(index)
+          if (prevEl === el) return
+          if (prevEl) {
+            resizeObserverRef.current?.unobserve(prevEl)
+            observedNodesRef.current.delete(index)
+          }
+          if (el) {
+            observedNodesRef.current.set(index, el)
+            resizeObserverRef.current?.observe(el)
+          } else {
+            cardRefCallbacksRef.current.delete(index)
+          }
+        }
+        cardRefCallbacksRef.current.set(index, cb)
+      }
+      return cb
+    }, [])
+
     useEffect(() => {
       return () => {
         masonryLayoutRef.current = null
@@ -213,6 +314,7 @@ export const VirtualMasonryView: React.FC<VirtualMasonryViewProps> = React.memo(
                 <div
                   key={entry.key}
                   data-masonry-index={entry.index}
+                  ref={getCardRef(entry.index)}
                   style={{
                     position: 'absolute',
                     left: entry.left,
