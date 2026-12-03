@@ -4006,7 +4006,8 @@ export const tagTreeQueryDimensionTreeMixin = {
 
     const { embeddingProfile, embeddingDim } = resolveActiveEmbeddingProfileAndDim()
     const rootGroupCode = getGroupRootCode(g)
-    const wsKey = workspaceId !== undefined && workspaceId !== null ? String(workspaceId) : undefined
+    const wsKey =
+      workspaceId !== undefined && workspaceId !== null ? String(workspaceId) : undefined
     const tagToFingerprint = new Map<DimensionTag, string>()
     const tagByFingerprint = new Map<string, DimensionTag>()
     const activeFingerprints: string[] = []
@@ -4140,7 +4141,7 @@ export const tagTreeQueryDimensionTreeMixin = {
         )
         panDimensionClusterCache.set(cacheKey, {
           clusters: finalSwrPlan,
-          isOmniClustered: true,
+          isFromOmni: true,
           omniAttempted: true,
           timestamp: Date.now()
         })
@@ -4232,7 +4233,7 @@ export const tagTreeQueryDimensionTreeMixin = {
                   )
                   panDimensionClusterCache.set(cacheKey, {
                     clusters: mergedWithOverrides,
-                    isOmniClustered: true,
+                    isFromOmni: true,
                     omniAttempted: true,
                     timestamp: Date.now()
                   })
