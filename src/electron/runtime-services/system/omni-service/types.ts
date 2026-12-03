@@ -479,6 +479,8 @@ export interface OmniClusterDocument {
   keywords: string[]
   /** V3 §3.2：视觉/物理属性标签（主色调、画质、水印、画幅等），默认不参与主题聚类与命名，仅在用户显式按视觉属性整理时启用 */
   attributeKeywords?: string[]
+  /** V3 §4.1：受控本体上位词链（近→远顺序，已按 DIMENSION_CODES 剔除根维度段） */
+  hypernymPaths?: string[][]
   /** 送嵌入引擎的富文本（智能命名/文件名 + 准入关键词），供 zvec 未命中时 JIT 即时编码 */
   embeddingText?: string
   /** 阶段二固化的 canonical 语义文本（工单 08：JIT 兜底的首选输入源，严禁回写 zvec） */
