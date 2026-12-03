@@ -142,9 +142,69 @@ export function computeBusinessDataBaseline(db: Database.Database): string | nul
 }
 
 /**
- * Stage 1 纯 SQL 只读折叠泛维度聚类快照（Spec §2.2 / Ticket 04）：
- * - 仅读取 pan_cluster_snapshots 与 user_cluster_overrides，绝不在首屏执行 file_tag_relations 大查询、
- *   batchEmbedText、zvec 读向量或 omniService.clusterDocuments；
+ * 按同源 workspace_files 作用域与覆盖索引 idx_wf_tree_scope 计算泛维度聚簇父节点的精确去重文件数
+ * （严格遵守 Spec G4 祖先节点去重文件数公理，避免 Math.max 估算在稳态快照中永久偏小）。
+ */
+function queryClusterDistinctFileCount(
+  db: Database.Database,
+  memberCodes: string[],
+  scopeSql: { joinSql: string; whereSql: string; params: any[] }
+): number | null {
+  if (memberCodes.length === 0) return 0
+  try {
+    const CHUNK_SIZE = 200
+    if (memberCodes.length <= CHUNK_SIZE) {
+      const placeholders = memberCodes.map(() => '?').join(',')
+      const sql = `
+        SELECT COUNT(DISTINCT ftr.file_fingerprint) AS cnt
+        FROM file_tag_relations ftr
+        JOIN workspace_files wf ON wf.file_fingerprint = ftr.file_fingerprint
+        ${scopeSql.joinSql}
+        WHERE ftr.tag_code IN (${placeholders})
+          AND ftr.file_fingerprint != ''
+          AND ${scopeSql.whereSql}
+      `
+      const row = db.prepare(sql).get(...memberCodes, ...scopeSql.params) as
+        | { cnt?: number }
+        | undefined
+      return Number(row?.cnt ?? 0)
+    }
+
+    const fpSet = new Set<string>()
+    for (let i = 0; i < memberCodes.length; i += CHUNK_SIZE) {
+      const chunk = memberCodes.slice(i, i + CHUNK_SIZE)
+      const placeholders = chunk.map(() => '?').join(',')
+      const sql = `
+        SELECT DISTINCT ftr.file_fingerprint
+        FROM file_tag_relations ftr
+        JOIN workspace_files wf ON wf.file_fingerprint = ftr.file_fingerprint
+        ${scopeSql.joinSql}
+        WHERE ftr.tag_code IN (${placeholders})
+          AND ftr.file_fingerprint != ''
+          AND ${scopeSql.whereSql}
+      `
+      const rows = db.prepare(sql).all(...chunk, ...scopeSql.params) as Array<{
+        file_fingerprint: string
+      }>
+      for (const r of rows) {
+        if (r.file_fingerprint) fpSet.add(r.file_fingerprint)
+      }
+    }
+    return fpSet.size
+  } catch (err) {
+    logger.warn(
+      LogCategory.VIRTUAL_DIRECTORY,
+      '[DimensionTreeSnapshot] 计算泛维度聚簇精确去重文件数失败，交由 Stage 2 兜底:',
+      err
+    )
+    return null
+  }
+}
+
+/**
+ * Stage 1 纯 SQL 只读折叠泛维度聚类快照（Spec §2.2 / Ticket 04 / G4）：
+ * - 仅读取 pan_cluster_snapshots、user_cluster_overrides 及成簇成员的覆盖索引精确去重计数，
+ *   绝不在首屏执行全量 tagFilesMap、batchEmbedText、zvec 读向量或 omniService.clusterDocuments；
  * - 要求全部泛维度组均有快照覆盖且未命中重聚阈值时才返回 needsBackgroundRefresh = false；
  *   否则先按已有快照折叠（最大限度消除闪烁）并标记 needsBackgroundRefresh = true 交由 Stage 2 异步补齐。
  */
@@ -154,7 +214,8 @@ export function applyPersistedPanSnapshotsReadOnly(
   pathCountMap: Record<string, number>,
   wsKey: string | undefined,
   embeddingProfile: string,
-  getGroupRootCodeFn: (g: DimensionGroup) => string
+  getGroupRootCodeFn: (g: DimensionGroup) => string,
+  scopeFilter?: { joinSql: string; whereSql: string; params: any[] }
 ): { needsBackgroundRefresh: boolean; foldedGroupCount: number } {
   if (!wsKey || panDimGroups.length === 0) {
     return { needsBackgroundRefresh: panDimGroups.length > 0, foldedGroupCount: 0 }
@@ -162,6 +223,14 @@ export function applyPersistedPanSnapshotsReadOnly(
 
   let needsBackgroundRefresh = false
   let foldedGroupCount = 0
+
+  const effectiveScopeSql =
+    scopeFilter ??
+    buildWorkspaceFilesScopeWhere(
+      db,
+      { workspaceId: Number.isFinite(Number(wsKey)) ? Number(wsKey) : undefined },
+      resolveShowMissingFiles()
+    )
 
   try {
     const loadAllDomainsStmt = db.prepare(
@@ -260,16 +329,33 @@ export function applyPersistedPanSnapshotsReadOnly(
         const clusterCode = plan.clusterId || `${rootCode}.cluster_${plan.folderName}`
         const clusterCodePath = `/${rootCode}/${clusterCode}`
         const clusterNamePath = `/${g.name}/${plan.folderName}`
-        // Stage 1 纯只读折叠以成员最大计数做无虚高下界估计（Stage 2 异步重聚时按精确去重指纹回写）
-        const estCount = matchedTags.reduce((max, t) => Math.max(max, t.fileCount || 0), 0)
-        pathCountMap[clusterCodePath] = estCount
+        // 严格按 Spec G4 公理走同源覆盖索引计算聚簇成员并集的精确去重文件数
+        const memberCodesSet = new Set<string>()
+        for (const mt of matchedTags) {
+          if (mt.code) memberCodesSet.add(mt.code)
+          if (mt.tagValue) memberCodesSet.add(mt.tagValue)
+        }
+        const exactCount = queryClusterDistinctFileCount(
+          db,
+          Array.from(memberCodesSet),
+          effectiveScopeSql
+        )
+        let clusterFileCount: number
+        if (exactCount !== null) {
+          clusterFileCount = exactCount
+        } else {
+          // 精确计数查询失败时回退下界估计并强制触发 Stage 2 后台校正（不以估算值落盘）
+          clusterFileCount = matchedTags.reduce((max, t) => Math.max(max, t.fileCount || 0), 0)
+          needsBackgroundRefresh = true
+        }
+        pathCountMap[clusterCodePath] = clusterFileCount
 
         newClusterNodes.push({
           dimensionId: g.id,
           dimensionCode: rootCode,
           dimensionName: g.name,
           tagValue: plan.folderName,
-          fileCount: estCount,
+          fileCount: clusterFileCount,
           level: 1,
           code: clusterCode,
           codePath: clusterCodePath,

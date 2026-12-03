@@ -1194,12 +1194,11 @@ export const tagTreeQueryDimensionTreeMixin = {
 
     const wsKey = scope.workspaceId !== undefined ? String(scope.workspaceId) : undefined
     const embProfile = resolveActiveEmbeddingProfileKey()
-    const beforeBusinessSig = hasDb ? computeBusinessDataBaseline(this.db) : null
 
-    // 两段式渐进水合（Spec §2.2 / Ticket 04）：
-    // - 开启 deferPanClustering 时：Stage 1 仅做纯 SQL 只读快照折叠（绝不在首屏同步执行 tagFilesMap 大查询、
-    //   batchEmbedText 或 omniService.clusterDocuments）；
-    //   * 若所有泛维度组均已命中持久化快照且无需重聚：直接返回已折叠完整树（0 跳动、0 补丁推流、0 扫库）；
+    // 两段式渐进水合（Spec §2.2 / Ticket 04 / G4）：
+    // - 开启 deferPanClustering 时：Stage 1 仅做纯 SQL 只读快照折叠 + 成簇精确去重计数（绝不在首屏同步执行
+    //   全量 tagFilesMap、batchEmbedText 或 omniService.clusterDocuments）；
+    //   * 若所有泛维度组均已命中持久化快照且无需重聚：直接返回已折叠且计数精确的完整树（0 跳动、0 补丁推流）；
     //   * 若任一组缺快照或命中重聚阈值：Stage 1 立即返回当前树（<50ms），Stage 2 后台单飞执行完整聚类并校验
     //     不含 pan_cluster_snapshots 的纯业务基线签名（beforeBusinessSig === afterBusinessSig）防并发外部写与自锁，
     //     随后取 finalTreeRev 落盘 dimension_tree_snapshots 并推送局部补丁。
@@ -1207,6 +1206,7 @@ export const tagTreeQueryDimensionTreeMixin = {
       // 先保留一份未折叠副本供 Stage 2 后台完整聚类使用
       const rawGroupsForBg: DimensionGroup[] = JSON.parse(JSON.stringify(validGroups))
       const rawPathCountForBg: Record<string, number> = { ...pathCountMap }
+      const readOnlyScopeSql = buildWorkspaceFilesScopeWhere(this.db, opts, showMissing)
 
       const { needsBackgroundRefresh } = applyPersistedPanSnapshotsReadOnly(
         this.db,
@@ -1214,7 +1214,8 @@ export const tagTreeQueryDimensionTreeMixin = {
         pathCountMap,
         wsKey,
         embProfile,
-        getGroupRootCode
+        getGroupRootCode,
+        readOnlyScopeSql
       )
 
       if (!needsBackgroundRefresh) {
@@ -1234,6 +1235,7 @@ export const tagTreeQueryDimensionTreeMixin = {
         }
       }
 
+      const beforeBusinessSig = computeBusinessDataBaseline(this.db)
       const dedupOwner = ((this as any).db as object) || (this as object)
       let bgSet = inFlightBackgroundJobsByDb.get(dedupOwner)
       if (!bgSet) {
@@ -1387,7 +1389,6 @@ export const tagTreeQueryDimensionTreeMixin = {
     const beforeFingerprint = computeDimensionTreeFingerprint(db, opts.virtualDirectoryId)
     const beforeOmniReady = opts.includeAllPresetTags ? false : isOmniCurrentlyReady()
     const beforeTreeRev = getCurrentDimensionTreeRev(db)
-    const beforeBusinessSig = computeBusinessDataBaseline(db)
 
     if (forceRefresh) {
       this.invalidateDimensionGroupsCache()
@@ -1506,6 +1507,8 @@ export const tagTreeQueryDimensionTreeMixin = {
     }
 
     const promise = (async () => {
+      // 仅在内存缓存与持久化 SWR 快照均未命中、进入实时构建路径时才采集业务数据基线（保障热路径 0 次全表聚合）
+      const beforeBusinessSig = computeBusinessDataBaseline(db)
       const res = await this.executeGetDimensionGroups(opts, language)
       const afterFingerprint = computeDimensionTreeFingerprint(db, opts.virtualDirectoryId)
       const afterOmniReady = opts.includeAllPresetTags ? false : isOmniCurrentlyReady()

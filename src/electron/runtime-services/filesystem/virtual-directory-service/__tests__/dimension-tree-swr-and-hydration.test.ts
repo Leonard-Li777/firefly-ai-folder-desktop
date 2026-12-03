@@ -263,8 +263,77 @@ describe('Tickets 03/04/05: 维度树作用域对齐、8 维 scope_key 与持久
       expect(getCurrentDimensionTreeRev(db)).toBeGreaterThan(rev0)
       expect(computeBusinessDataBaseline(db)).toBe(biz0)
 
-      // 验证 Stage 1 纯 SQL 只读折叠能正确折叠 pan_cluster_snapshots 且无需后台重聚
-      const panGroup: any = {
+      // 写入真实文件与标签关联：tagA={fp1,fp2}，tagB={fp2,fp3}（部分重叠），精确去重并集应为 3（非 Math.max=2 亦非 4）
+      const now = Date.now()
+      const insertFile = db.prepare(
+        `INSERT INTO files (file_fingerprint, smart_name, size, extension) VALUES (?, ?, 10, '.jpg')`
+      )
+      const insertWf = db.prepare(
+        `INSERT INTO workspace_files (file_fingerprint, workspace_id, directory_id, path, name, is_analyzed, is_ignored, status)
+         VALUES (?, ?, ?, ?, ?, 1, 0, ?)`
+      )
+      for (const [fp, status] of [
+        ['fp1', 1],
+        ['fp2', 1],
+        ['fp3', 1],
+        ['fp4', 1],
+        ['fp5', 1],
+        ['fp6', 1],
+        ['fp7', 0]
+      ] as const) {
+        insertFile.run(fp, `${fp}.jpg`)
+        insertWf.run(fp, wsId, dirId, `D:\\WsBiz\\${fp}.jpg`, `${fp}.jpg`, status)
+      }
+      const pathA = Number(
+        db
+          .prepare(
+            `INSERT INTO tag_paths (code_path, leaf_code, depth) VALUES ('/builtin.content_tags/tagA', 'tagA', 2)`
+          )
+          .run().lastInsertRowid
+      )
+      const pathB = Number(
+        db
+          .prepare(
+            `INSERT INTO tag_paths (code_path, leaf_code, depth) VALUES ('/builtin.content_tags/tagB', 'tagB', 2)`
+          )
+          .run().lastInsertRowid
+      )
+      const pathC = Number(
+        db
+          .prepare(
+            `INSERT INTO tag_paths (code_path, leaf_code, depth) VALUES ('/builtin.content_tags/tagC', 'tagC', 2)`
+          )
+          .run().lastInsertRowid
+      )
+      const pathD = Number(
+        db
+          .prepare(
+            `INSERT INTO tag_paths (code_path, leaf_code, depth) VALUES ('/builtin.content_tags/tagD', 'tagD', 2)`
+          )
+          .run().lastInsertRowid
+      )
+      const insertFtr = db.prepare(
+        `INSERT INTO file_tag_relations (file_fingerprint, tag_code, via_parent_code, path_id, created_at, updated_at)
+         VALUES (?, ?, 'builtin.content_tags', ?, ?, ?)`
+      )
+      insertFtr.run('fp1', 'tagA', pathA, now, now)
+      insertFtr.run('fp2', 'tagA', pathA, now, now)
+      insertFtr.run('fp2', 'tagB', pathB, now, now)
+      insertFtr.run('fp3', 'tagB', pathB, now, now)
+      // 第二组完全不重叠（且 fp7 为缺失文件 status=0）
+      insertFtr.run('fp4', 'tagC', pathC, now, now)
+      insertFtr.run('fp5', 'tagC', pathC, now, now)
+      insertFtr.run('fp6', 'tagD', pathD, now, now)
+      insertFtr.run('fp7', 'tagD', pathD, now, now)
+
+      db.prepare(
+        `INSERT INTO pan_cluster_snapshots
+         (workspace_id, root_group_code, media_domain, cluster_id, display_name, naming_tier, member_tag_keys_json, embedding_profile, updated_at)
+         VALUES (?, 'builtin.content_tags', 'image', 'c_disjoint', '建筑', 'medoid', '["tagC","tagD"]', 'classic_light', ?)`
+      ).run(String(wsId), now)
+
+      // 验证 Stage 1 纯 SQL 只读折叠遵循 Spec G4 公理：精确计算聚簇并集去重文件数，且严格跟随 showMissing 作用域
+      const makePanGroup = (): any => ({
         id: 28,
         code: 'builtin.content_tags',
         name: '内容标签',
@@ -274,7 +343,7 @@ describe('Tickets 03/04/05: 维度树作用域对齐、8 维 scope_key 与持久
             dimensionId: 28,
             tagValue: 'tagA',
             code: 'tagA',
-            fileCount: 3,
+            fileCount: 2,
             level: 1,
             viaParentCode: 'builtin.content_tags'
           },
@@ -282,32 +351,68 @@ describe('Tickets 03/04/05: 维度树作用域对齐、8 维 scope_key 与持久
             dimensionId: 28,
             tagValue: 'tagB',
             code: 'tagB',
-            fileCount: 5,
+            fileCount: 2,
+            level: 1,
+            viaParentCode: 'builtin.content_tags'
+          },
+          {
+            dimensionId: 28,
+            tagValue: 'tagC',
+            code: 'tagC',
+            fileCount: 2,
+            level: 1,
+            viaParentCode: 'builtin.content_tags'
+          },
+          {
+            dimensionId: 28,
+            tagValue: 'tagD',
+            code: 'tagD',
+            fileCount: 2,
             level: 1,
             viaParentCode: 'builtin.content_tags'
           }
         ]
-      }
-      const pathCountMap: Record<string, number> = {}
-      const foldRes = applyPersistedPanSnapshotsReadOnly(
+      })
+
+      const panGroupShowMissing = makePanGroup()
+      const pathCountShowMissing: Record<string, number> = {}
+      const foldShowMissing = applyPersistedPanSnapshotsReadOnly(
         db,
-        [panGroup],
-        pathCountMap,
+        [panGroupShowMissing],
+        pathCountShowMissing,
         String(wsId),
         'classic_light',
-        g => g.code || ''
+        g => g.code || '',
+        buildWorkspaceFilesScopeWhere(db, { workspaceId: wsId }, true)
       )
-      expect(foldRes.foldedGroupCount).toBe(1)
-      expect(foldRes.needsBackgroundRefresh).toBe(false)
-      expect(panGroup.tags.some((t: any) => t.code === 'c_self' && t.tagValue === '风景')).toBe(
-        true
-      )
+      expect(foldShowMissing.foldedGroupCount).toBe(1)
+      expect(foldShowMissing.needsBackgroundRefresh).toBe(false)
+      const overlapCluster = panGroupShowMissing.tags.find((t: any) => t.code === 'c_self')
+      const disjointClusterAll = panGroupShowMissing.tags.find((t: any) => t.code === 'c_disjoint')
+      expect(overlapCluster?.fileCount).toBe(3)
+      expect(pathCountShowMissing['/builtin.content_tags/c_self']).toBe(3)
+      expect(disjointClusterAll?.fileCount).toBe(4)
+      expect(pathCountShowMissing['/builtin.content_tags/c_disjoint']).toBe(4)
 
-      // 发生外部业务写入（新增已分析文件）：纯业务基线必须变化以拦截旧树落盘
-      db.prepare(
-        `INSERT INTO workspace_files (workspace_id, directory_id, path, name, is_analyzed, is_ignored, status)
-         VALUES (?, ?, 'D:\\WsBiz\\new.txt', 'new.txt', 1, 0, 1)`
-      ).run(wsId, dirId)
+      // showMissing = false 时排除 status=0 的 fp7，完全不重叠聚簇精确为 3
+      const panGroupHideMissing = makePanGroup()
+      const pathCountHideMissing: Record<string, number> = {}
+      applyPersistedPanSnapshotsReadOnly(
+        db,
+        [panGroupHideMissing],
+        pathCountHideMissing,
+        String(wsId),
+        'classic_light',
+        g => g.code || '',
+        buildWorkspaceFilesScopeWhere(db, { workspaceId: wsId }, false)
+      )
+      const disjointClusterActive = panGroupHideMissing.tags.find(
+        (t: any) => t.code === 'c_disjoint'
+      )
+      expect(disjointClusterActive?.fileCount).toBe(3)
+      expect(pathCountHideMissing['/builtin.content_tags/c_disjoint']).toBe(3)
+
+      // 上述外部业务写入（新增已分析文件与标签关联）后，纯业务基线必须变化以拦截旧树落盘
       expect(computeBusinessDataBaseline(db)).not.toBe(biz0)
     } finally {
       db.close()
