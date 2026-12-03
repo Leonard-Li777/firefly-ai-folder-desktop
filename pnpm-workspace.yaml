@@ -2,6 +2,11 @@ packages:
   - .
   - pro/packages/*
 
+# pnpm 11 起此配置必须写在 pnpm-workspace.yaml（.npmrc 中的 node-linker 已失效）。
+# hoisted 布局生成物理扁平 node_modules（无 .pnpm 虚拟存储与符号链接），
+# 既满足 Electron 打包器遍历依赖树，又避免 Worktree 浅层联接把 .pnpm 暴露给写穿/穿透删除。
+nodeLinker: hoisted
+
 publicHoistPattern:
   - '*plugin*'
 
