@@ -64,10 +64,12 @@ import {
 } from './tag-tree-query-shared'
 import { escapeLikePrefixWindows, normalizeCodePath } from './tag-tree-query-path-utils'
 import {
+  applyPersistedPanSnapshotsReadOnly,
   broadcastDimensionGroupsPatch,
   buildDimensionTreeScopeKey,
   buildWorkspaceFilesScopeWhere,
   canUsePersistentSnapshot,
+  computeBusinessDataBaseline,
   getCurrentDimensionTreeRev,
   queryAnalyzedFilesCountScoped,
   readDimensionTreeSnapshot,
@@ -1190,37 +1192,48 @@ export const tagTreeQueryDimensionTreeMixin = {
       return map
     }
 
-    // 检查是否已有持久化 pan_cluster_snapshots（99% 稳态工作区：Stage 1 直接折叠零跳动）
     const wsKey = scope.workspaceId !== undefined ? String(scope.workspaceId) : undefined
     const embProfile = resolveActiveEmbeddingProfileKey()
-    let hasPersistedPanSnapshots = false
-    if (hasDb && wsKey && panDimGroups.length > 0) {
-      try {
-        const snapExistsStmt = this.db.prepare(
-          'SELECT 1 FROM pan_cluster_snapshots WHERE workspace_id = ? AND root_group_code = ? AND embedding_profile = ? LIMIT 1'
-        )
-        for (const g of panDimGroups) {
-          const rootCode = getGroupRootCode(g)
-          if (!rootCode) continue
-          if (snapExistsStmt.get(wsKey, rootCode, embProfile)) {
-            hasPersistedPanSnapshots = true
-            break
+    const beforeBusinessSig = hasDb ? computeBusinessDataBaseline(this.db) : null
+
+    // 两段式渐进水合（Spec §2.2 / Ticket 04）：
+    // - 开启 deferPanClustering 时：Stage 1 仅做纯 SQL 只读快照折叠（绝不在首屏同步执行 tagFilesMap 大查询、
+    //   batchEmbedText 或 omniService.clusterDocuments）；
+    //   * 若所有泛维度组均已命中持久化快照且无需重聚：直接返回已折叠完整树（0 跳动、0 补丁推流、0 扫库）；
+    //   * 若任一组缺快照或命中重聚阈值：Stage 1 立即返回当前树（<50ms），Stage 2 后台单飞执行完整聚类并校验
+    //     不含 pan_cluster_snapshots 的纯业务基线签名（beforeBusinessSig === afterBusinessSig）防并发外部写与自锁，
+    //     随后取 finalTreeRev 落盘 dimension_tree_snapshots 并推送局部补丁。
+    if (hasDb && deferPanClustering && panDimGroups.length > 0) {
+      // 先保留一份未折叠副本供 Stage 2 后台完整聚类使用
+      const rawGroupsForBg: DimensionGroup[] = JSON.parse(JSON.stringify(validGroups))
+      const rawPathCountForBg: Record<string, number> = { ...pathCountMap }
+
+      const { needsBackgroundRefresh } = applyPersistedPanSnapshotsReadOnly(
+        this.db,
+        panDimGroups,
+        pathCountMap,
+        wsKey,
+        embProfile,
+        getGroupRootCode
+      )
+
+      if (!needsBackgroundRefresh) {
+        return {
+          groups: validGroups,
+          pathCountMap,
+          scopeKey,
+          analyzedFilesCount,
+          fromSnapshot: false,
+          sourceQuality: 'omni_full',
+          isRevalidating: false,
+          treeRev: beforeTreeRev,
+          performance: {
+            dbQueryTime: 0,
+            totalTime: Math.round((performance.now() - startTime) * 100) / 100
           }
         }
-      } catch (err) {
-        logger.warn(
-          LogCategory.VIRTUAL_DIRECTORY,
-          '[TagTreeQuery] 检测 pan_cluster_snapshots 失败:',
-          err
-        )
       }
-    }
 
-    // 两段式渐进水合（Spec §2.2）：
-    // - 已有 pan_cluster_snapshots 或显式禁用 deferPanClustering 时：同步折叠出完整树（0 跳动）
-    // - 全新工作区尚无泛维度聚类快照且开启 deferPanClustering 时：Stage 1 立即返回平铺标签（<50ms），
-    //   Stage 2 后台单飞聚类，采用 midTreeRev -> 落库聚类 -> finalTreeRev 受控闭环落盘并推补丁
-    if (hasDb && deferPanClustering && panDimGroups.length > 0 && !hasPersistedPanSnapshots) {
       const dedupOwner = ((this as any).db as object) || (this as object)
       let bgSet = inFlightBackgroundJobsByDb.get(dedupOwner)
       if (!bgSet) {
@@ -1230,8 +1243,6 @@ export const tagTreeQueryDimensionTreeMixin = {
       const bgJobKey = `stage2::${scopeKey}`
       if (!bgSet.has(bgJobKey)) {
         bgSet.add(bgJobKey)
-        const groupsSnapshotForBg: DimensionGroup[] = JSON.parse(JSON.stringify(validGroups))
-        const pathCountForBg: Record<string, number> = { ...pathCountMap }
         const optsForBg: GetDimensionGroupsOptions = {
           ...opts,
           workspaceId: scope.workspaceId ?? opts.workspaceId,
@@ -1240,17 +1251,21 @@ export const tagTreeQueryDimensionTreeMixin = {
         setImmediate(async () => {
           try {
             const bgTagFilesMap = buildPanTagFilesMap()
-            // 仅拦截聚类计算期间的外部并发业务写（避免写 pan_cluster_snapshots 自增 rev 引发自锁）
-            const midTreeRev = getCurrentDimensionTreeRev(this.db)
-            if (midTreeRev !== beforeTreeRev) {
-              return
-            }
             await this.clusterPanDimensionTags(
-              groupsSnapshotForBg,
-              pathCountForBg,
+              rawGroupsForBg,
+              rawPathCountForBg,
               bgTagFilesMap,
               optsForBg
             )
+            // 聚类结束后校验纯业务基线（排除 pan_cluster_snapshots 自身写入，精准拦截外部并发业务写）
+            const afterBusinessSig = computeBusinessDataBaseline(this.db)
+            if (
+              beforeBusinessSig !== null &&
+              afterBusinessSig !== null &&
+              beforeBusinessSig !== afterBusinessSig
+            ) {
+              return
+            }
             const finalTreeRev = getCurrentDimensionTreeRev(this.db)
             if (canUsePersistentSnapshot(optsForBg)) {
               await writeDimensionTreeSnapshotAsync(this.db, {
@@ -1259,21 +1274,21 @@ export const tagTreeQueryDimensionTreeMixin = {
                 treeRev: finalTreeRev,
                 sourceQuality: 'omni_full',
                 payload: {
-                  groups: groupsSnapshotForBg,
-                  pathCountMap: pathCountForBg,
+                  groups: rawGroupsForBg,
+                  pathCountMap: rawPathCountForBg,
                   analyzedFilesCount
                 }
               })
             }
-            const panOnlyGroups = groupsSnapshotForBg.filter(g =>
+            const panOnlyGroups = rawGroupsForBg.filter(g =>
               panDimGroups.some(pg => pg.id === g.id || (pg.code && pg.code === g.code))
             )
             broadcastDimensionGroupsPatch({
               scopeKey,
               treeRev: finalTreeRev,
               patchMode: 'pan_groups_only',
-              groups: panOnlyGroups.length > 0 ? panOnlyGroups : groupsSnapshotForBg,
-              pathCountMap: pathCountForBg,
+              groups: panOnlyGroups.length > 0 ? panOnlyGroups : rawGroupsForBg,
+              pathCountMap: rawPathCountForBg,
               analyzedFilesCount
             })
           } catch (bgErr) {
@@ -1372,6 +1387,7 @@ export const tagTreeQueryDimensionTreeMixin = {
     const beforeFingerprint = computeDimensionTreeFingerprint(db, opts.virtualDirectoryId)
     const beforeOmniReady = opts.includeAllPresetTags ? false : isOmniCurrentlyReady()
     const beforeTreeRev = getCurrentDimensionTreeRev(db)
+    const beforeBusinessSig = computeBusinessDataBaseline(db)
 
     if (forceRefresh) {
       this.invalidateDimensionGroupsCache()
@@ -1422,21 +1438,27 @@ export const tagTreeQueryDimensionTreeMixin = {
               bgSet.add(revalidateKey)
               setImmediate(async () => {
                 try {
-                  const freshRevBefore = getCurrentDimensionTreeRev(db)
+                  // 使用不含 pan_cluster_snapshots 的纯业务基线签名防自锁，同时拦截并发外部业务写
+                  const freshBizBefore = computeBusinessDataBaseline(db)
                   const freshRes = await this.executeGetDimensionGroups(
                     { ...opts, allowStaleSnapshot: false, deferPanClustering: false },
                     locale
                   )
-                  const freshRevAfter = getCurrentDimensionTreeRev(db)
+                  const freshBizAfter = computeBusinessDataBaseline(db)
+                  const finalTreeRev = getCurrentDimensionTreeRev(db)
+                  const bizUnchanged =
+                    freshBizBefore === null ||
+                    freshBizAfter === null ||
+                    freshBizBefore === freshBizAfter
                   if (
                     freshRes.sourceQuality === 'omni_full' &&
-                    freshRevBefore === freshRevAfter &&
+                    bizUnchanged &&
                     Array.isArray(freshRes.groups)
                   ) {
                     await writeDimensionTreeSnapshotAsync(db, {
                       scopeKey,
                       workspaceId: scope.workspaceId,
-                      treeRev: freshRevAfter,
+                      treeRev: finalTreeRev,
                       sourceQuality: 'omni_full',
                       payload: {
                         groups: freshRes.groups,
@@ -1446,7 +1468,7 @@ export const tagTreeQueryDimensionTreeMixin = {
                     })
                     broadcastDimensionGroupsPatch({
                       scopeKey,
-                      treeRev: freshRevAfter,
+                      treeRev: finalTreeRev,
                       patchMode: 'full',
                       groups: freshRes.groups,
                       pathCountMap: freshRes.pathCountMap,
@@ -1502,12 +1524,17 @@ export const tagTreeQueryDimensionTreeMixin = {
           cachedAt: Date.now()
         })
       }
-      // 持久化 SWR 快照落盘门禁：仅 omni_full + 非延迟 Stage 2 + beforeTreeRev === afterTreeRev 允许异步落盘
+      // 持久化 SWR 快照落盘门禁：仅 omni_full + 非延迟 Stage 2 + 纯业务基线未变（排除 pan_cluster_snapshots 自锁）允许异步落盘
+      const afterBusinessSig = computeBusinessDataBaseline(db)
+      const bizUnchanged =
+        beforeBusinessSig === null ||
+        afterBusinessSig === null ||
+        beforeBusinessSig === afterBusinessSig
       if (
         allowSnapshot &&
         res.sourceQuality === 'omni_full' &&
         !res.isRevalidating &&
-        beforeTreeRev === afterTreeRev &&
+        bizUnchanged &&
         Array.isArray(res?.groups)
       ) {
         void writeDimensionTreeSnapshotAsync(db, {

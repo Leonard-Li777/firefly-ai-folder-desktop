@@ -15,6 +15,7 @@ import type Database from 'better-sqlite3'
 import type {
   DimensionGroup,
   DimensionGroupsPatchEvent,
+  DimensionTag,
   GetDimensionGroupsOptions
 } from '@firefly/types'
 import {
@@ -27,6 +28,13 @@ import {
 } from '@firefly/shared'
 import { ConfigOrchestrator } from '../../../config/config-orchestrator'
 import { escapeLikePrefixWindows } from './tag-tree-query-path-utils'
+import {
+  applyUserClusterOverrides,
+  loadUserClusterOverrides,
+  shouldTriggerFullRecluster,
+  type PanClusterSnapshotRecord,
+  type PersistentClusterPlanItem
+} from './pan-cluster-persistence'
 
 const deflateAsync = promisify(zlib.deflate)
 const inflateAsync = promisify(zlib.inflate)
@@ -83,9 +91,233 @@ export function resolveActiveEmbeddingProfileKey(): string {
   try {
     const profile = ConfigOrchestrator.getInstance().getValue<string>('AI_EMBEDDING_PROFILE') || ''
     return profile.includes('gemma') ? 'gemma_unified' : 'classic_light'
-  } catch {
+  } catch (err) {
+    logger.warn(
+      LogCategory.VIRTUAL_DIRECTORY,
+      '[DimensionTreeSnapshot] 读取 AI_EMBEDDING_PROFILE 失败，回退 classic_light:',
+      err
+    )
     return 'classic_light'
   }
+}
+
+/**
+ * 计算不含 pan_cluster_snapshots 的纯业务数据基线签名（Spec §2.2 / §2.3 R2-04）：
+ * - 解决写 pan_cluster_snapshots 触发 Trigger 自增 dimension_tree_rev 引发的落盘/推补丁自锁；
+ * - 同时精准拦截构建或 Stage 2 聚类期间发生的任意外部业务写入（file_tag_relations / workspace_files /
+ *   file_tags_private / virtual_directory_files / user_cluster_overrides），杜绝旧树带新版本号落盘。
+ */
+export function computeBusinessDataBaseline(db: Database.Database): string | null {
+  try {
+    const ftr = db
+      .prepare(
+        'SELECT COUNT(*) AS cnt, COALESCE(MAX(updated_at), 0) AS maxUpd FROM file_tag_relations'
+      )
+      .get() as { cnt: number; maxUpd: number }
+    const wf = db
+      .prepare(
+        'SELECT COUNT(*) AS cnt, COALESCE(SUM(CASE WHEN is_analyzed = 1 THEN 1 ELSE 0 END), 0) AS ana, COALESCE(SUM(CASE WHEN is_ignored = 1 THEN 1 ELSE 0 END), 0) AS ign, COALESCE(SUM(CASE WHEN status = 1 THEN 1 ELSE 0 END), 0) AS ok FROM workspace_files'
+      )
+      .get() as { cnt: number; ana: number; ign: number; ok: number }
+    const ftp = db.prepare('SELECT COUNT(*) AS cnt FROM file_tags_private').get() as {
+      cnt: number
+    }
+    const vdf = db.prepare('SELECT COUNT(*) AS cnt FROM virtual_directory_files').get() as {
+      cnt: number
+    }
+    const uco = db
+      .prepare(
+        'SELECT COUNT(*) AS cnt, COALESCE(MAX(updated_at), 0) AS maxUpd FROM user_cluster_overrides'
+      )
+      .get() as { cnt: number; maxUpd: number }
+    return `${ftr.cnt}:${ftr.maxUpd}|${wf.cnt}:${wf.ana}:${wf.ign}:${wf.ok}|${ftp.cnt}|${vdf.cnt}|${uco.cnt}:${uco.maxUpd}`
+  } catch (err) {
+    logger.warn(
+      LogCategory.VIRTUAL_DIRECTORY,
+      '[DimensionTreeSnapshot] 计算业务数据基线签名失败:',
+      err
+    )
+    return null
+  }
+}
+
+/**
+ * Stage 1 纯 SQL 只读折叠泛维度聚类快照（Spec §2.2 / Ticket 04）：
+ * - 仅读取 pan_cluster_snapshots 与 user_cluster_overrides，绝不在首屏执行 file_tag_relations 大查询、
+ *   batchEmbedText、zvec 读向量或 omniService.clusterDocuments；
+ * - 要求全部泛维度组均有快照覆盖且未命中重聚阈值时才返回 needsBackgroundRefresh = false；
+ *   否则先按已有快照折叠（最大限度消除闪烁）并标记 needsBackgroundRefresh = true 交由 Stage 2 异步补齐。
+ */
+export function applyPersistedPanSnapshotsReadOnly(
+  db: Database.Database,
+  panDimGroups: DimensionGroup[],
+  pathCountMap: Record<string, number>,
+  wsKey: string | undefined,
+  embeddingProfile: string,
+  getGroupRootCodeFn: (g: DimensionGroup) => string
+): { needsBackgroundRefresh: boolean; foldedGroupCount: number } {
+  if (!wsKey || panDimGroups.length === 0) {
+    return { needsBackgroundRefresh: panDimGroups.length > 0, foldedGroupCount: 0 }
+  }
+
+  let needsBackgroundRefresh = false
+  let foldedGroupCount = 0
+
+  try {
+    const loadAllDomainsStmt = db.prepare(
+      `SELECT workspace_id, root_group_code, media_domain, cluster_id, concept_code,
+              display_name, naming_tier, member_tag_keys_json, embedding_profile, updated_at
+       FROM pan_cluster_snapshots
+       WHERE workspace_id = ? AND root_group_code = ? AND embedding_profile = ?`
+    )
+
+    for (const g of panDimGroups) {
+      const rootCode = getGroupRootCodeFn(g)
+      if (!rootCode || !Array.isArray(g.tags) || g.tags.length === 0) continue
+
+      const rows = loadAllDomainsStmt.all(wsKey, rootCode, embeddingProfile) as Array<
+        Record<string, any>
+      >
+      if (rows.length === 0) {
+        needsBackgroundRefresh = true
+        continue
+      }
+
+      const snapshots: PanClusterSnapshotRecord[] = rows.map(r => {
+        let memberTagKeys: string[] = []
+        try {
+          const parsed = JSON.parse(String(r.member_tag_keys_json || '[]'))
+          if (Array.isArray(parsed)) memberTagKeys = parsed.map(String)
+        } catch {
+          memberTagKeys = []
+        }
+        return {
+          workspaceId: String(r.workspace_id),
+          rootGroupCode: String(r.root_group_code),
+          mediaDomain: String(r.media_domain || 'general'),
+          clusterId: String(r.cluster_id),
+          conceptCode: r.concept_code ? String(r.concept_code) : undefined,
+          displayName: String(r.display_name),
+          namingTier: (r.naming_tier || 'medoid') as PanClusterSnapshotRecord['namingTier'],
+          memberTagKeys,
+          embeddingProfile: String(r.embedding_profile),
+          updatedAt: Number(r.updated_at || 0)
+        }
+      })
+
+      // 合并用户显式覆盖（rename / pin / split / move_member），用户意图优先
+      const overrides = loadUserClusterOverrides(db, wsKey, rootCode)
+      const planItems: PersistentClusterPlanItem[] = snapshots.map(s => ({
+        clusterId: s.clusterId,
+        folderName: s.displayName,
+        conceptCode: s.conceptCode,
+        namingTier: s.namingTier,
+        fingerprints: [...s.memberTagKeys]
+      }))
+      const effectivePlans =
+        overrides.length > 0
+          ? applyUserClusterOverrides(
+              planItems,
+              overrides,
+              rootCode,
+              snapshots[0]?.mediaDomain || 'general'
+            )
+          : planItems
+
+      // 构建当前组平铺标签索引（按 code 与 tagValue 双键匹配）
+      const tagByKey = new Map<string, DimensionTag>()
+      const topLevelFlatTags: DimensionTag[] = []
+      for (const t of g.tags) {
+        const isTop =
+          !t.viaParentCode ||
+          t.viaParentCode === rootCode ||
+          t.viaParentCode === g.code ||
+          t.viaParentCode === g.name
+        if (isTop) {
+          topLevelFlatTags.push(t)
+          if (t.code) tagByKey.set(t.code, t)
+          if (t.tagValue) tagByKey.set(t.tagValue, t)
+        }
+      }
+
+      const assignedTagSet = new Set<DimensionTag>()
+      const newClusterNodes: DimensionTag[] = []
+
+      for (const plan of effectivePlans) {
+        const matchedTags: DimensionTag[] = []
+        for (const memberKey of plan.fingerprints) {
+          const found = tagByKey.get(memberKey)
+          if (found && !assignedTagSet.has(found)) {
+            matchedTags.push(found)
+            assignedTagSet.add(found)
+          }
+        }
+        if (matchedTags.length < 2 && !plan.isPinned) {
+          // 还原未成簇的零散成员，使其保持平铺
+          for (const mt of matchedTags) assignedTagSet.delete(mt)
+          continue
+        }
+        const clusterCode = plan.clusterId || `${rootCode}.cluster_${plan.folderName}`
+        const clusterCodePath = `/${rootCode}/${clusterCode}`
+        const clusterNamePath = `/${g.name}/${plan.folderName}`
+        // Stage 1 纯只读折叠以成员最大计数做无虚高下界估计（Stage 2 异步重聚时按精确去重指纹回写）
+        const estCount = matchedTags.reduce((max, t) => Math.max(max, t.fileCount || 0), 0)
+        pathCountMap[clusterCodePath] = estCount
+
+        newClusterNodes.push({
+          dimensionId: g.id,
+          dimensionCode: rootCode,
+          dimensionName: g.name,
+          tagValue: plan.folderName,
+          fileCount: estCount,
+          level: 1,
+          code: clusterCode,
+          codePath: clusterCodePath,
+          namePath: clusterNamePath,
+          viaParentCode: rootCode,
+          parentCodes: [rootCode],
+          isMultiSelect: g.isMultiSelect ?? true,
+          order: 9000,
+          meta: {
+            isPanCluster: true,
+            clusterId: clusterCode,
+            namingTier: plan.namingTier,
+            isPinned: plan.isPinned,
+            isUserRenamed: plan.isUserRenamed
+          } as any
+        })
+
+        for (const mt of matchedTags) {
+          mt.viaParentCode = clusterCode
+          mt.level = Math.max(2, (mt.level || 1) + 1)
+          mt.codePath = `${clusterCodePath}/${mt.code || mt.tagValue}`
+          mt.namePath = `${clusterNamePath}/${mt.tagValue}`
+        }
+      }
+
+      if (newClusterNodes.length > 0) {
+        g.tags = [...newClusterNodes, ...g.tags]
+        foldedGroupCount++
+      }
+
+      const unmatchedCount = topLevelFlatTags.length - assignedTagSet.size
+      if (
+        newClusterNodes.length === 0 ||
+        shouldTriggerFullRecluster(unmatchedCount, topLevelFlatTags.length)
+      ) {
+        needsBackgroundRefresh = true
+      }
+    }
+  } catch (err) {
+    logger.warn(
+      LogCategory.VIRTUAL_DIRECTORY,
+      '[DimensionTreeSnapshot] Stage 1 只读折叠 pan_cluster_snapshots 失败，交由 Stage 2 异步重聚:',
+      err
+    )
+    needsBackgroundRefresh = true
+  }
+
+  return { needsBackgroundRefresh, foldedGroupCount }
 }
 
 /**

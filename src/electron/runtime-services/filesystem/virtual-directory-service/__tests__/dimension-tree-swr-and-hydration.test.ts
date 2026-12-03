@@ -11,9 +11,11 @@ vi.mock('../../../../config/config-orchestrator', () => ({
 
 import { GENESIS_V1_SCHEMA } from '../../../database/database'
 import {
+  applyPersistedPanSnapshotsReadOnly,
   buildDimensionTreeScopeKey,
   buildWorkspaceFilesScopeWhere,
   canUsePersistentSnapshot,
+  computeBusinessDataBaseline,
   DIMENSION_TREE_SNAPSHOT_MAX_BYTES,
   getCurrentDimensionTreeRev,
   queryAnalyzedFilesCountScoped,
@@ -228,6 +230,85 @@ describe('Tickets 03/04/05: 维度树作用域对齐、8 维 scope_key 与持久
 
       // 5. 验证常量上限为 4MB
       expect(DIMENSION_TREE_SNAPSHOT_MAX_BYTES).toBe(4 * 1024 * 1024)
+    } finally {
+      db.close()
+    }
+  })
+
+  it('computeBusinessDataBaseline 豁免 pan_cluster_snapshots 防自锁，同时精准拦截并发外部业务写', () => {
+    const db = createTestDb()
+    try {
+      const wsId = Number(
+        db.prepare(`INSERT INTO workspaces (path, name) VALUES ('D:\\WsBiz', 'WsBiz')`).run()
+          .lastInsertRowid
+      )
+      const dirId = Number(
+        db
+          .prepare(
+            `INSERT INTO workspace_directories (workspace_id, path, name) VALUES (?, 'D:\\WsBiz', 'WsBiz')`
+          )
+          .run(wsId).lastInsertRowid
+      )
+
+      const rev0 = getCurrentDimensionTreeRev(db)
+      const biz0 = computeBusinessDataBaseline(db)
+
+      // 写入 pan_cluster_snapshots：Trigger 递增 dimension_tree_rev，但纯业务基线保持不变（不自锁）
+      db.prepare(
+        `INSERT INTO pan_cluster_snapshots
+         (workspace_id, root_group_code, media_domain, cluster_id, display_name, naming_tier, member_tag_keys_json, embedding_profile, updated_at)
+         VALUES (?, 'builtin.content_tags', 'image', 'c_self', '风景', 'medoid', '["tagA","tagB"]', 'classic_light', ?)`
+      ).run(String(wsId), Date.now())
+
+      expect(getCurrentDimensionTreeRev(db)).toBeGreaterThan(rev0)
+      expect(computeBusinessDataBaseline(db)).toBe(biz0)
+
+      // 验证 Stage 1 纯 SQL 只读折叠能正确折叠 pan_cluster_snapshots 且无需后台重聚
+      const panGroup: any = {
+        id: 28,
+        code: 'builtin.content_tags',
+        name: '内容标签',
+        level: 1,
+        tags: [
+          {
+            dimensionId: 28,
+            tagValue: 'tagA',
+            code: 'tagA',
+            fileCount: 3,
+            level: 1,
+            viaParentCode: 'builtin.content_tags'
+          },
+          {
+            dimensionId: 28,
+            tagValue: 'tagB',
+            code: 'tagB',
+            fileCount: 5,
+            level: 1,
+            viaParentCode: 'builtin.content_tags'
+          }
+        ]
+      }
+      const pathCountMap: Record<string, number> = {}
+      const foldRes = applyPersistedPanSnapshotsReadOnly(
+        db,
+        [panGroup],
+        pathCountMap,
+        String(wsId),
+        'classic_light',
+        g => g.code || ''
+      )
+      expect(foldRes.foldedGroupCount).toBe(1)
+      expect(foldRes.needsBackgroundRefresh).toBe(false)
+      expect(panGroup.tags.some((t: any) => t.code === 'c_self' && t.tagValue === '风景')).toBe(
+        true
+      )
+
+      // 发生外部业务写入（新增已分析文件）：纯业务基线必须变化以拦截旧树落盘
+      db.prepare(
+        `INSERT INTO workspace_files (workspace_id, directory_id, path, name, is_analyzed, is_ignored, status)
+         VALUES (?, ?, 'D:\\WsBiz\\new.txt', 'new.txt', 1, 0, 1)`
+      ).run(wsId, dirId)
+      expect(computeBusinessDataBaseline(db)).not.toBe(biz0)
     } finally {
       db.close()
     }
