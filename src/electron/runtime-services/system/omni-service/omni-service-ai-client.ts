@@ -733,14 +733,14 @@ export async function omniAiBatchEmbedText(
     dim: options?.dim
   }
 
-  // 冷启动时 EmbeddingGemma 文本塔首次解密 + ORT 初始化耗时约 10~20s，缺省 10s 极易误杀
+  // 冷启动时 EmbeddingGemma 文本塔首次解密 + ORT 初始化耗时实测约 38s，缺省 25s 仍会在冷启窗口误杀
   // 与 Rust vector.rs 同源：profile 含 gemma 或 dim ∈ {256, 512, 768} 均走 Gemma 文本塔
   const isGemmaTarget =
     Boolean(options?.profile?.toLowerCase().includes('gemma')) ||
     options?.dim === 256 ||
     options?.dim === 512 ||
     options?.dim === 768
-  const defaultTimeoutMs = isGemmaTarget ? 25000 : 15000
+  const defaultTimeoutMs = isGemmaTarget ? 45000 : 15000
   const timeoutMs = options?.timeoutMs ?? defaultTimeoutMs
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeoutMs)
