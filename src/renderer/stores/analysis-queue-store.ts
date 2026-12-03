@@ -252,6 +252,13 @@ let lastRunningState = false
 let latestGlobalSnapshotSeq = 0
 let refreshRequestSeq = 0
 
+function normalizeCachePath(p: string): string {
+  const normalize =
+    (typeof window !== 'undefined' && window.electronAPI?.utils?.normalizeForCache) ||
+    ((s: string) => s.toLowerCase().replace(/[\\/]+$/, ''))
+  return normalize(p)
+}
+
 function syncRawItemsMapFromSnapshot(snap: AnalysisQueueSnapshot): void {
   rawItemsById.clear()
   for (const item of snap.items || []) {
@@ -556,6 +563,7 @@ export const useAnalysisQueueStore: AnalysisQueueStoreInstance =
         (snap as AnalysisQueueSnapshot) || emptySnapshot,
         wsId
       )
+      cachedSnapshot = null
       set({ snapshot: projectSnapshotForWorkspace(merged, latestWsId) })
     },
 
@@ -906,9 +914,6 @@ function flushBucket(key: string): void {
 
   let appliedDeltaIncremental = false
   const currentWsId = useVirtualDirectoryStore.getState().currentWorkspaceDirectory?.id
-  const normalizePathForMap =
-    (typeof window !== 'undefined' && window.electronAPI?.utils?.normalizeForCache) ||
-    ((p: string) => p.toLowerCase().replace(/[\\/]+$/, ''))
   const belongsToCurrentWs = (item: AnalysisQueueItem): boolean => {
     if (currentWsId === undefined || currentWsId === null || (currentWsId as any) === '') {
       return true
@@ -953,6 +958,7 @@ function flushBucket(key: string): void {
         items: nextItems
       }
       syncRawItemsMapFromSnapshot(rawSnapshotState)
+      cachedSnapshot = null
     }
     bucket.pendingMeta = null
     bucket.pendingItemsById.clear()
@@ -971,7 +977,17 @@ function flushBucket(key: string): void {
       incomingSnapshotSeq !== undefined && incomingSnapshotSeq < latestGlobalSnapshotSeq
 
     if (!hasBaselineSnapshot) {
-      // 缺失本地基线收到 delta 帧：不构造残缺快照，直接触发 refresh() 拉取全量
+      // 缺失本地基线收到 delta 帧：先消费同帧 terminalDeltas 避免冷启动丢小红点/云端上报，再触发 refresh() 拉取全量
+      const freshDeltas = pendingDeltas.filter(d => rememberTerminalKey(makeTerminalKey(d)))
+      if (freshDeltas.length > 0) {
+        applyTerminalSideEffects(
+          freshDeltas,
+          isDualTrack,
+          prevProjectedSnapshot,
+          rawSnapshotState,
+          prevProjectedSnapshot.items || []
+        )
+      }
       if (
         typeof window !== 'undefined' &&
         typeof window.electronAPI?.getAnalysisQueue === 'function'
@@ -985,15 +1001,15 @@ function flushBucket(key: string): void {
       if (incomingSnapshotSeq !== undefined) {
         latestGlobalSnapshotSeq = incomingSnapshotSeq
       }
-      // 原地 O(Δ) 更新模块级 rawItemsById，并同步增量更新 cachedIdMap / cachedPathMap（零全量重建）
-      const canPatchCachedMaps = cachedSnapshot !== null
+      // P1 防脏缓存错绑：仅当 cachedSnapshot 与当前 prevProjectedSnapshot 同引用时，才原地增量修补 cachedIdMap/cachedPathMap
+      const canPatchCachedMaps = cachedSnapshot !== null && cachedSnapshot === prevProjectedSnapshot
 
       for (const removedId of removedList) {
         const oldItem = rawItemsById.get(removedId)
         rawItemsById.delete(removedId)
         if (canPatchCachedMaps && oldItem) {
           cachedIdMap.delete(removedId)
-          if (oldItem.path) cachedPathMap.delete(normalizePathForMap(oldItem.path))
+          if (oldItem.path) cachedPathMap.delete(normalizeCachePath(oldItem.path))
         }
       }
 
@@ -1001,7 +1017,7 @@ function flushBucket(key: string): void {
         rawItemsById.set(added.id, added)
         if (canPatchCachedMaps && belongsToCurrentWs(added)) {
           cachedIdMap.set(added.id, added)
-          if (added.path) cachedPathMap.set(normalizePathForMap(added.path), added)
+          if (added.path) cachedPathMap.set(normalizeCachePath(added.path), added)
         }
       }
 
@@ -1012,7 +1028,7 @@ function flushBucket(key: string): void {
         rawItemsById.set(delta.id, updated)
         if (canPatchCachedMaps && belongsToCurrentWs(updated)) {
           cachedIdMap.set(updated.id, updated)
-          if (updated.path) cachedPathMap.set(normalizePathForMap(updated.path), updated)
+          if (updated.path) cachedPathMap.set(normalizeCachePath(updated.path), updated)
         }
       }
 
@@ -1196,6 +1212,7 @@ if (!(typeof window !== 'undefined' && (window as any)[GLOBAL_INIT_KEY])) {
       // 切换 wsId 时：flush 旧桶并取消旧定时器，不得无差别丢弃未消费原始状态
       flushAnalysisQueueUpdates()
       hasInitialSnapshotLoaded = false
+      cachedSnapshot = null
       const nextWsId = state.currentWorkspaceDirectory?.id
       useAnalysisQueueStore.setState({
         snapshot: projectSnapshotForWorkspace(rawSnapshotState, nextWsId)
@@ -1283,13 +1300,10 @@ function getQueueMaps(snapshot: AnalysisQueueSnapshot) {
   cachedSnapshot = snapshot
   cachedIdMap = new Map()
   cachedPathMap = new Map()
-  const normalize =
-    (typeof window !== 'undefined' && window.electronAPI?.utils?.normalizeForCache) ||
-    ((p: string) => p.toLowerCase().replace(/[\\/]+$/, ''))
 
   for (const item of snapshot.items) {
     if (item.id != null) cachedIdMap.set(item.id, item)
-    if (item.path) cachedPathMap.set(normalize(item.path), item)
+    if (item.path) cachedPathMap.set(normalizeCachePath(item.path), item)
   }
   return { idMap: cachedIdMap, pathMap: cachedPathMap }
 }
@@ -1311,10 +1325,7 @@ export function useFileQueueState(itemIdOrPath: string | number, isAnalyzedOnDis
       const { idMap, pathMap } = getQueueMaps(state.snapshot)
       let item: AnalysisQueueItem | undefined
       if (typeof itemIdOrPath === 'string') {
-        const normalize =
-          window.electronAPI?.utils?.normalizeForCache ||
-          ((p: string) => p.toLowerCase().replace(/[\\/]+$/, ''))
-        item = pathMap.get(normalize(itemIdOrPath))
+        item = pathMap.get(normalizeCachePath(itemIdOrPath))
       }
 
       if (!item && numericId !== null) {
