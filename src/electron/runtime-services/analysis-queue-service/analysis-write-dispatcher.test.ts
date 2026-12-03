@@ -1,5 +1,10 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { AnalysisWriteDispatcher } from './analysis-write-dispatcher'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { BrowserWindow } from 'electron'
+import {
+  AnalysisWriteDispatcher,
+  MAX_DELTA_ITEMS_PER_BUCKET,
+  type AnalysisQueueUpdatePayload
+} from './analysis-write-dispatcher'
 import type { AnalysisQueueSnapshot } from '@firefly/types'
 
 vi.mock('electron', () => ({
@@ -77,5 +82,174 @@ describe('AnalysisWriteDispatcher.updateItemStatus 超时通知结构化契约�
     dispatcher.updateItemStatus(42, 'failed', 100, '模型响应超时 timeout')
 
     expect(notifyFrontend).not.toHaveBeenCalled()
+  })
+})
+
+describe('AnalysisWriteDispatcher Delta IPC 与 BucketDeltaBuffer 三条不变量（Wave 3c / Ticket 05）', () => {
+  let sentPayloads: AnalysisQueueUpdatePayload[]
+  let mockWindows: any[]
+  let mockItem: any
+  let snapshotState: AnalysisQueueSnapshot
+  let dispatcher: AnalysisWriteDispatcher
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    sentPayloads = []
+    mockWindows = [
+      {
+        isDestroyed: () => false,
+        webContents: {
+          isDestroyed: () => false,
+          send: vi.fn((_channel: string, payload: AnalysisQueueUpdatePayload) => {
+            sentPayloads.push(payload)
+          })
+        }
+      }
+    ]
+    vi.mocked(BrowserWindow.getAllWindows).mockImplementation(() => mockWindows)
+
+    mockItem = {
+      id: 42,
+      workspaceId: 7,
+      name: 'demo.pdf',
+      path: 'D:\\docs\\demo.pdf',
+      status: 'failed',
+      progress: 100,
+      error: 'old error',
+      analysisStatus: 'analysis_degraded',
+      degradedMetadata: { degraded_reason: 'pre_elapsed' },
+      updatedAt: 100
+    }
+    snapshotState = {
+      items: [mockItem],
+      running: true,
+      activeRunningWorkspaceId: 7,
+      runningWorkspaceStack: [7],
+      lifecyclePhase: 'analyzing',
+      warmupHintCode: undefined
+    } as AnalysisQueueSnapshot
+
+    dispatcher = new AnalysisWriteDispatcher(
+      () =>
+        ({
+          getQueue: () => [mockItem],
+          getItemById: (id: number) => (id === mockItem.id ? mockItem : undefined)
+        }) as any,
+      () => snapshotState,
+      vi.fn(),
+      5000
+    )
+  })
+
+  afterEach(() => {
+    delete process.env.FF_PUSH_COALESCE
+    dispatcher.dispose()
+  })
+
+  it('不变量 #1：同窗口 full 优先覆盖 delta 并清空待发增量', () => {
+    dispatcher.updateItemStatus(42, 'analyzing', 60)
+    dispatcher.emitUpdate({ wsId: 7, frameType: 'full' })
+    dispatcher.flush(7)
+
+    expect(sentPayloads).toHaveLength(1)
+    expect(sentPayloads[0].frameType).toBe('full')
+    expect('snapshot' in sentPayloads[0]).toBe(true)
+  })
+
+  it('可清空字段显式传 null：失败项转 pending/analyzing 显式发送 error=null / analysisStatus=null / degradedMetadata=null / warmupHintCode=null', () => {
+    dispatcher.updateItemStatus(42, 'pending', 0)
+    dispatcher.flush(7)
+
+    expect(sentPayloads).toHaveLength(1)
+    const payload = sentPayloads[0]
+    expect(payload.frameType).toBe('delta')
+    if (payload.frameType === 'delta') {
+      expect(payload.metaPatch.warmupHintCode).toBeNull()
+      expect(payload.metaPatch.currentItemId).toBeNull()
+      expect(payload.itemDeltas).toHaveLength(1)
+      expect(payload.itemDeltas[0]).toMatchObject({
+        id: 42,
+        status: 'pending',
+        progress: 0,
+        error: null,
+        analysisStatus: null,
+        degradedMetadata: null
+      })
+    }
+  })
+
+  it('不变量 #2 & #3：增量 > 500 自动升级 full；无存活窗口时保留缓冲并标记 resyncRequired，窗口恢复后一次发送并消费', () => {
+    mockWindows = []
+
+    for (let i = 1; i <= MAX_DELTA_ITEMS_PER_BUCKET + 5; i++) {
+      dispatcher.emitUpdate({
+        wsId: 7,
+        frameType: 'delta',
+        itemDelta: {
+          id: i,
+          workspaceId: 7,
+          status: 'analyzing',
+          progress: 50,
+          updatedAt: Date.now()
+        }
+      })
+    }
+
+    // 无窗口时 flush 不丢缓冲
+    dispatcher.flush(7)
+    expect(sentPayloads).toHaveLength(0)
+
+    // 窗口恢复后触发发送：应以 frameType='full' 且 resyncRequired=true 下发
+    mockWindows = [
+      {
+        isDestroyed: () => false,
+        webContents: {
+          isDestroyed: () => false,
+          send: vi.fn((_channel: string, payload: AnalysisQueueUpdatePayload) => {
+            sentPayloads.push(payload)
+          })
+        }
+      }
+    ]
+    dispatcher.emitUpdate({
+      wsId: 7,
+      frameType: 'delta',
+      itemDelta: {
+        id: 999,
+        workspaceId: 7,
+        status: 'analyzing',
+        progress: 10,
+        updatedAt: Date.now()
+      }
+    })
+    dispatcher.flush(7)
+
+    expect(sentPayloads).toHaveLength(1)
+    expect(sentPayloads[0].frameType).toBe('full')
+    expect(sentPayloads[0].resyncRequired).toBe(true)
+
+    // 发送成功消费后，下一条普通增量恢复 delta 且不再携带 resyncRequired
+    dispatcher.emitUpdate({
+      wsId: 7,
+      frameType: 'delta',
+      itemDelta: {
+        id: 42,
+        workspaceId: 7,
+        status: 'analyzing',
+        progress: 80,
+        updatedAt: Date.now()
+      }
+    })
+    dispatcher.flush(7)
+    expect(sentPayloads).toHaveLength(2)
+    expect(sentPayloads[1].frameType).toBe('delta')
+    expect(sentPayloads[1].resyncRequired).toBeUndefined()
+  })
+
+  it('保留 FF_PUSH_COALESCE=0 调试回退开关立即发送', () => {
+    process.env.FF_PUSH_COALESCE = '0'
+    dispatcher.updateItemStatus(42, 'analyzing', 30)
+    expect(sentPayloads).toHaveLength(1)
+    expect(sentPayloads[0].frameType).toBe('delta')
   })
 })

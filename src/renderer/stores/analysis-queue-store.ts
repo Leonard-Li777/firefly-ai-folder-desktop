@@ -67,6 +67,33 @@ interface AnalysisQueueState {
 
 const emptySnapshot: AnalysisQueueSnapshot = { items: [], running: false }
 
+export interface QueueMetaPatch {
+  running: boolean
+  status?: string
+  activeRunningWorkspaceId: number | null
+  runningWorkspaceStack: number[]
+  currentItemId?: number | null
+  currentAnalyzingItem?: AnalysisQueueItem | null
+  lifecyclePhase?: AnalysisQueueSnapshot['lifecyclePhase']
+  warmupHintCode?: AnalysisQueueSnapshot['warmupHintCode'] | null
+  videoBackfill?: AnalysisQueueSnapshot['videoBackfill']
+}
+
+export interface AnalysisItemDelta {
+  id: number
+  workspaceId?: number | string | null
+  status: 'pending' | 'analyzing' | 'completed' | 'failed'
+  progress: number
+  stage?: number
+  analysisStage?: number
+  analysisStats?: AnalysisQueueItem['analysisStats']
+  analysisStatus?: 'analysis_degraded' | null
+  degradedMetadata?: Record<string, unknown> | null
+  error?: string | null
+  fromCache?: boolean
+  updatedAt: number
+}
+
 export interface AnalysisTerminalDelta {
   id: number
   path: string
@@ -78,15 +105,30 @@ export interface AnalysisTerminalDelta {
   itemType?: 'file' | 'directory'
 }
 
-export interface AnalysisQueueUpdatePayload {
-  channel?: string
-  wsId?: string
-  seq?: number
-  snapshotSeq?: number
-  resyncRequired?: boolean
-  snapshot: AnalysisQueueSnapshot
-  terminalDeltas?: AnalysisTerminalDelta[]
-}
+export type AnalysisQueueUpdatePayload =
+  | {
+      channel?: string
+      frameType?: 'full'
+      wsId?: string
+      seq?: number
+      snapshotSeq?: number
+      resyncRequired?: boolean
+      snapshot: AnalysisQueueSnapshot
+      terminalDeltas?: AnalysisTerminalDelta[]
+    }
+  | {
+      channel?: string
+      frameType: 'delta'
+      wsId?: string
+      seq?: number
+      snapshotSeq?: number
+      resyncRequired?: boolean
+      metaPatch: QueueMetaPatch
+      addedItems?: AnalysisQueueItem[]
+      removedIds?: number[]
+      itemDeltas: AnalysisItemDelta[]
+      terminalDeltas?: AnalysisTerminalDelta[]
+    }
 
 const GLOBAL_BUCKET_WS = 'global'
 const DEFAULT_BUCKET_KIND = 'analysis-queue'
@@ -94,13 +136,18 @@ const COALESCER_FALLBACK_TIMEOUT_MS = 50
 const MAX_SEEN_TERMINAL_KEYS = 5000
 
 interface NormalizedQueuePayload {
+  frameType: 'full' | 'delta'
   isDualTrack: boolean
   wsId: string
   kind: string
   seq?: number
   snapshotSeq?: number
   resyncRequired: boolean
-  snapshot: AnalysisQueueSnapshot
+  snapshot?: AnalysisQueueSnapshot
+  metaPatch?: QueueMetaPatch
+  addedItems?: AnalysisQueueItem[]
+  removedIds?: number[]
+  itemDeltas?: AnalysisItemDelta[]
   terminalDeltas: AnalysisTerminalDelta[]
 }
 
@@ -113,9 +160,14 @@ interface RendererBucketState {
   pendingSnapshotSeq?: number
   pendingResync: boolean
   pendingIsDualTrack: boolean
+  pendingMode: 'none' | 'full' | 'delta'
   pendingMeta: Omit<AnalysisQueueSnapshot, 'items'> | null
   pendingItemsById: Map<number, AnalysisQueueItem>
   latestFullItemIds: Set<number> | null
+  pendingMetaPatch: QueueMetaPatch | null
+  pendingAddedItems: Map<number, AnalysisQueueItem>
+  pendingRemovedIds: Set<number>
+  pendingItemDeltas: Map<number, AnalysisItemDelta>
   pendingDeltas: AnalysisTerminalDelta[]
   rafId: number | null
   timeoutId: ReturnType<typeof setTimeout> | null
@@ -123,9 +175,30 @@ interface RendererBucketState {
 
 function normalizeQueuePayload(raw: unknown): NormalizedQueuePayload {
   const obj = (raw ?? {}) as Record<string, any>
+  // Wave 3c：优先判定显式增量帧 frameType === 'delta'
+  if (obj && typeof obj === 'object' && obj.frameType === 'delta') {
+    return {
+      frameType: 'delta',
+      isDualTrack: true,
+      wsId:
+        obj.wsId !== undefined && obj.wsId !== null && obj.wsId !== ''
+          ? String(obj.wsId)
+          : GLOBAL_BUCKET_WS,
+      kind: DEFAULT_BUCKET_KIND,
+      seq: typeof obj.seq === 'number' ? obj.seq : undefined,
+      snapshotSeq: typeof obj.snapshotSeq === 'number' ? obj.snapshotSeq : undefined,
+      resyncRequired: obj.resyncRequired === true,
+      metaPatch: obj.metaPatch as QueueMetaPatch | undefined,
+      addedItems: Array.isArray(obj.addedItems) ? obj.addedItems : [],
+      removedIds: Array.isArray(obj.removedIds) ? obj.removedIds : [],
+      itemDeltas: Array.isArray(obj.itemDeltas) ? obj.itemDeltas : [],
+      terminalDeltas: Array.isArray(obj.terminalDeltas) ? obj.terminalDeltas : []
+    }
+  }
   if (obj && typeof obj === 'object' && 'snapshot' in obj && obj.snapshot) {
     const snap = obj.snapshot as AnalysisQueueSnapshot
     return {
+      frameType: 'full',
       isDualTrack: true,
       wsId:
         obj.wsId !== undefined && obj.wsId !== null && obj.wsId !== ''
@@ -141,6 +214,7 @@ function normalizeQueuePayload(raw: unknown): NormalizedQueuePayload {
   }
   const legacySnap = (obj as AnalysisQueueSnapshot) || emptySnapshot
   return {
+    frameType: 'full',
     isDualTrack: false,
     wsId: GLOBAL_BUCKET_WS,
     kind: DEFAULT_BUCKET_KIND,
@@ -168,12 +242,95 @@ export function projectSnapshotForWorkspace(
 }
 
 let rawSnapshotState: AnalysisQueueSnapshot = emptySnapshot
+/** Wave 3c：模块级权威增量 Map，避免万级队列下每帧全量重建 Map */
+const rawItemsById = new Map<number, AnalysisQueueItem>()
+let hasBaselineSnapshot = false
 const rendererBuckets = new Map<string, RendererBucketState>()
 const seenTerminalKeys = new Set<string>()
 let hasInitialSnapshotLoaded = false
 let lastRunningState = false
 let latestGlobalSnapshotSeq = 0
 let refreshRequestSeq = 0
+
+function syncRawItemsMapFromSnapshot(snap: AnalysisQueueSnapshot): void {
+  rawItemsById.clear()
+  for (const item of snap.items || []) {
+    if (item && item.id != null) {
+      rawItemsById.set(item.id, item)
+    }
+  }
+  hasBaselineSnapshot = true
+}
+
+function applyMetaPatchToSnapshot(
+  base: AnalysisQueueSnapshot,
+  patch: QueueMetaPatch | null
+): Omit<AnalysisQueueSnapshot, 'items'> {
+  const { items: _ignored, ...rest } = base as any
+  const next: Record<string, any> = { ...rest }
+  if (!patch) return next as Omit<AnalysisQueueSnapshot, 'items'>
+  next.running = patch.running
+  if (patch.status !== undefined) next.status = patch.status
+  next.activeRunningWorkspaceId = patch.activeRunningWorkspaceId
+  next.runningWorkspaceStack = Array.isArray(patch.runningWorkspaceStack)
+    ? patch.runningWorkspaceStack.slice()
+    : []
+  if (patch.currentItemId === null) {
+    delete next.currentItemId
+  } else if (patch.currentItemId !== undefined) {
+    next.currentItemId = patch.currentItemId
+  }
+  if (patch.currentAnalyzingItem === null) {
+    delete next.currentAnalyzingItem
+  } else if (patch.currentAnalyzingItem !== undefined) {
+    next.currentAnalyzingItem = patch.currentAnalyzingItem
+  }
+  if (patch.lifecyclePhase !== undefined) {
+    next.lifecyclePhase = patch.lifecyclePhase
+  }
+  if (patch.warmupHintCode === null) {
+    delete next.warmupHintCode
+  } else if (patch.warmupHintCode !== undefined) {
+    next.warmupHintCode = patch.warmupHintCode
+  }
+  if (patch.videoBackfill !== undefined) {
+    next.videoBackfill = patch.videoBackfill
+  }
+  return next as Omit<AnalysisQueueSnapshot, 'items'>
+}
+
+function applyItemDeltaInPlace(
+  prev: AnalysisQueueItem,
+  delta: AnalysisItemDelta
+): AnalysisQueueItem {
+  const next: Record<string, any> = {
+    ...prev,
+    status: delta.status,
+    progress: delta.progress,
+    updatedAt: delta.updatedAt
+  }
+  if (delta.workspaceId !== undefined) next.workspaceId = delta.workspaceId
+  if (delta.stage !== undefined) next.stage = delta.stage
+  if (delta.analysisStage !== undefined) next.analysisStage = delta.analysisStage
+  if (delta.analysisStats !== undefined) next.analysisStats = delta.analysisStats
+  if (delta.fromCache !== undefined) next.fromCache = delta.fromCache
+  if (delta.error === null) {
+    delete next.error
+  } else if (delta.error !== undefined) {
+    next.error = delta.error
+  }
+  if (delta.analysisStatus === null) {
+    delete next.analysisStatus
+  } else if (delta.analysisStatus !== undefined) {
+    next.analysisStatus = delta.analysisStatus
+  }
+  if (delta.degradedMetadata === null) {
+    delete next.degradedMetadata
+  } else if (delta.degradedMetadata !== undefined) {
+    next.degradedMetadata = delta.degradedMetadata
+  }
+  return next as AnalysisQueueItem
+}
 
 function makeTerminalKey(delta: AnalysisTerminalDelta): string {
   return `${delta.id}:${delta.status}:${delta.updatedAt}`
@@ -195,6 +352,7 @@ function mergeRawSnapshotFromRefresh(
 ): AnalysisQueueSnapshot {
   if (!wsId || wsId === 0 || wsId === GLOBAL_BUCKET_WS) {
     rawSnapshotState = { ...snap, items: (snap.items || []).slice() }
+    syncRawItemsMapFromSnapshot(rawSnapshotState)
     return rawSnapshotState
   }
   const targetWsStr = String(wsId)
@@ -207,6 +365,7 @@ function mergeRawSnapshotFromRefresh(
     ...snap,
     items: [...mergedOthers, ...(snap.items || [])]
   }
+  syncRawItemsMapFromSnapshot(rawSnapshotState)
   return rawSnapshotState
 }
 
@@ -544,9 +703,14 @@ function getOrCreateRendererBucket(wsId: string, kind: string): RendererBucketSt
       pendingSeq: undefined,
       pendingResync: false,
       pendingIsDualTrack: false,
+      pendingMode: 'none',
       pendingMeta: null,
       pendingItemsById: new Map(),
       latestFullItemIds: null,
+      pendingMetaPatch: null,
+      pendingAddedItems: new Map(),
+      pendingRemovedIds: new Set(),
+      pendingItemDeltas: new Map(),
       pendingDeltas: [],
       rafId: null,
       timeoutId: null
@@ -712,9 +876,12 @@ function flushBucket(key: string): void {
   if (!bucket) return
   cancelBucketTimers(bucket)
 
-  const hasPendingSnapshot = bucket.pendingMeta !== null || bucket.latestFullItemIds !== null
+  const hasPendingFull =
+    bucket.pendingMode === 'full' &&
+    (bucket.pendingMeta !== null || bucket.latestFullItemIds !== null)
+  const hasPendingDelta = bucket.pendingMode === 'delta'
   const hasPendingDeltas = bucket.pendingDeltas.length > 0
-  if (!hasPendingSnapshot && !hasPendingDeltas) return
+  if (!hasPendingFull && !hasPendingDelta && !hasPendingDeltas && !bucket.pendingResync) return
 
   const prevProjectedSnapshot = useAnalysisQueueStore.getState().snapshot
   const pendingDeltas = bucket.pendingDeltas.splice(0, bucket.pendingDeltas.length)
@@ -735,8 +902,21 @@ function flushBucket(key: string): void {
   bucket.pendingSnapshotSeq = undefined
   bucket.pendingResync = false
   bucket.pendingIsDualTrack = false
+  bucket.pendingMode = 'none'
 
-  if (hasPendingSnapshot) {
+  let appliedDeltaIncremental = false
+  const currentWsId = useVirtualDirectoryStore.getState().currentWorkspaceDirectory?.id
+  const normalizePathForMap =
+    (typeof window !== 'undefined' && window.electronAPI?.utils?.normalizeForCache) ||
+    ((p: string) => p.toLowerCase().replace(/[\\/]+$/, ''))
+  const belongsToCurrentWs = (item: AnalysisQueueItem): boolean => {
+    if (currentWsId === undefined || currentWsId === null || (currentWsId as any) === '') {
+      return true
+    }
+    return !(item as any).workspaceId || String((item as any).workspaceId) === String(currentWsId)
+  }
+
+  if (hasPendingFull) {
     // 若主进程提供了全局单调 snapshotSeq，则仅接受 >= latestGlobalSnapshotSeq 的全量快照，
     // 防止 'global' 桶与具体 wsId 桶跨帧乱序覆盖或已删跨区条目复活
     const isStaleGlobalSnapshot =
@@ -772,14 +952,84 @@ function flushBucket(key: string): void {
         ...(bucket.pendingMeta || rawSnapshotState),
         items: nextItems
       }
+      syncRawItemsMapFromSnapshot(rawSnapshotState)
     }
     bucket.pendingMeta = null
     bucket.pendingItemsById.clear()
     bucket.latestFullItemIds = null
+  } else if (hasPendingDelta) {
+    const metaPatch = bucket.pendingMetaPatch
+    const addedList = Array.from(bucket.pendingAddedItems.values())
+    const removedList = Array.from(bucket.pendingRemovedIds.values())
+    const itemDeltaList = Array.from(bucket.pendingItemDeltas.values())
+    bucket.pendingMetaPatch = null
+    bucket.pendingAddedItems.clear()
+    bucket.pendingRemovedIds.clear()
+    bucket.pendingItemDeltas.clear()
+
+    const isStaleGlobalSnapshot =
+      incomingSnapshotSeq !== undefined && incomingSnapshotSeq < latestGlobalSnapshotSeq
+
+    if (!hasBaselineSnapshot) {
+      // 缺失本地基线收到 delta 帧：不构造残缺快照，直接触发 refresh() 拉取全量
+      if (
+        typeof window !== 'undefined' &&
+        typeof window.electronAPI?.getAnalysisQueue === 'function'
+      ) {
+        void useAnalysisQueueStore.getState().refresh()
+      }
+      return
+    }
+
+    if (!isStaleGlobalSnapshot) {
+      if (incomingSnapshotSeq !== undefined) {
+        latestGlobalSnapshotSeq = incomingSnapshotSeq
+      }
+      // 原地 O(Δ) 更新模块级 rawItemsById，并同步增量更新 cachedIdMap / cachedPathMap（零全量重建）
+      const canPatchCachedMaps = cachedSnapshot !== null
+
+      for (const removedId of removedList) {
+        const oldItem = rawItemsById.get(removedId)
+        rawItemsById.delete(removedId)
+        if (canPatchCachedMaps && oldItem) {
+          cachedIdMap.delete(removedId)
+          if (oldItem.path) cachedPathMap.delete(normalizePathForMap(oldItem.path))
+        }
+      }
+
+      for (const added of addedList) {
+        rawItemsById.set(added.id, added)
+        if (canPatchCachedMaps && belongsToCurrentWs(added)) {
+          cachedIdMap.set(added.id, added)
+          if (added.path) cachedPathMap.set(normalizePathForMap(added.path), added)
+        }
+      }
+
+      for (const delta of itemDeltaList) {
+        const prev = rawItemsById.get(delta.id)
+        if (!prev) continue
+        const updated = applyItemDeltaInPlace(prev, delta)
+        rawItemsById.set(delta.id, updated)
+        if (canPatchCachedMaps && belongsToCurrentWs(updated)) {
+          cachedIdMap.set(updated.id, updated)
+          if (updated.path) cachedPathMap.set(normalizePathForMap(updated.path), updated)
+        }
+      }
+
+      const nextMeta = applyMetaPatchToSnapshot(rawSnapshotState, metaPatch)
+      rawSnapshotState = {
+        ...nextMeta,
+        items: Array.from(rawItemsById.values())
+      }
+      appliedDeltaIncremental = canPatchCachedMaps
+    }
   }
 
-  const currentWsId = useVirtualDirectoryStore.getState().currentWorkspaceDirectory?.id
   const projected = projectSnapshotForWorkspace(rawSnapshotState, currentWsId)
+  if (appliedDeltaIncremental) {
+    // 增量维护 cachedIdMap/cachedPathMap 后直接绑定新 snapshot 引用，getQueueMaps 命中 O(1) 缓存、零全量重建
+    cachedSnapshot = projected
+  }
   useAnalysisQueueStore.setState({ snapshot: projected })
 
   const freshDeltas = pendingDeltas.filter(d => rememberTerminalKey(makeTerminalKey(d)))
@@ -791,7 +1041,11 @@ function flushBucket(key: string): void {
     projected.items
   )
 
-  if ((resyncRequired || hasSeqGap) && typeof window.electronAPI?.getAnalysisQueue === 'function') {
+  if (
+    (resyncRequired || hasSeqGap) &&
+    typeof window !== 'undefined' &&
+    typeof window.electronAPI?.getAnalysisQueue === 'function'
+  ) {
     void useAnalysisQueueStore.getState().refresh()
   }
 }
@@ -812,11 +1066,17 @@ export function resetAnalysisQueueCoalescerForTest(): void {
   }
   rendererBuckets.clear()
   seenTerminalKeys.clear()
+  rawItemsById.clear()
   rawSnapshotState = emptySnapshot
+  hasBaselineSnapshot = false
   hasInitialSnapshotLoaded = false
   lastRunningState = false
   latestGlobalSnapshotSeq = 0
   refreshRequestSeq = 0
+  cachedSnapshot = null
+  cachedIdMap = new Map()
+  cachedPathMap = new Map()
+  queueMapRebuildCount = 0
 }
 
 export function enqueueAnalysisQueueUpdate(rawPayload: unknown): void {
@@ -848,17 +1108,66 @@ export function enqueueAnalysisQueueUpdate(rawPayload: unknown): void {
       bucket.pendingResync = true
     }
 
-    const { items = [], ...meta } = normalized.snapshot
-    bucket.pendingMeta = meta
-    const idSet = new Set<number>()
-    for (const item of items) {
-      if (item && item.id != null) {
-        idSet.add(item.id)
-        const prev = bucket.pendingItemsById.get(item.id)
-        bucket.pendingItemsById.set(item.id, prev ? { ...prev, ...item } : item)
+    if (normalized.frameType === 'delta') {
+      if (!hasBaselineSnapshot && bucket.pendingMode !== 'full') {
+        bucket.pendingResync = true
+        bucket.pendingMode = 'delta'
+      } else if (bucket.pendingMode !== 'full') {
+        bucket.pendingMode = 'delta'
+        if (normalized.metaPatch) {
+          bucket.pendingMetaPatch = normalized.metaPatch
+        }
+        if (normalized.addedItems) {
+          for (const added of normalized.addedItems) {
+            if (added && added.id != null) {
+              bucket.pendingRemovedIds.delete(added.id)
+              bucket.pendingAddedItems.set(added.id, added)
+            }
+          }
+        }
+        if (normalized.removedIds) {
+          for (const removedId of normalized.removedIds) {
+            bucket.pendingAddedItems.delete(removedId)
+            bucket.pendingItemDeltas.delete(removedId)
+            bucket.pendingRemovedIds.add(removedId)
+          }
+        }
+        if (normalized.itemDeltas) {
+          for (const delta of normalized.itemDeltas) {
+            if (delta && delta.id != null) {
+              const addedPrev = bucket.pendingAddedItems.get(delta.id)
+              if (addedPrev) {
+                bucket.pendingAddedItems.set(delta.id, applyItemDeltaInPlace(addedPrev, delta))
+              } else {
+                const prevDelta = bucket.pendingItemDeltas.get(delta.id)
+                bucket.pendingItemDeltas.set(
+                  delta.id,
+                  prevDelta ? { ...prevDelta, ...delta } : delta
+                )
+              }
+            }
+          }
+        }
       }
+    } else if (normalized.snapshot) {
+      // full 帧优先覆盖同帧内残留的 delta 缓冲
+      bucket.pendingMode = 'full'
+      bucket.pendingMetaPatch = null
+      bucket.pendingAddedItems.clear()
+      bucket.pendingRemovedIds.clear()
+      bucket.pendingItemDeltas.clear()
+      const { items = [], ...meta } = normalized.snapshot
+      bucket.pendingMeta = meta
+      const idSet = new Set<number>()
+      for (const item of items) {
+        if (item && item.id != null) {
+          idSet.add(item.id)
+          const prev = bucket.pendingItemsById.get(item.id)
+          bucket.pendingItemsById.set(item.id, prev ? { ...prev, ...item } : item)
+        }
+      }
+      bucket.latestFullItemIds = idSet
     }
-    bucket.latestFullItemIds = idSet
   }
 
   if (normalized.terminalDeltas.length > 0) {
@@ -956,16 +1265,26 @@ if (typeof window !== 'undefined') {
 let cachedSnapshot: AnalysisQueueSnapshot | null = null
 let cachedIdMap = new Map<number, AnalysisQueueItem>()
 let cachedPathMap = new Map<string, AnalysisQueueItem>()
+let queueMapRebuildCount = 0
+
+export function getQueueMapRebuildCountForTest(): number {
+  return queueMapRebuildCount
+}
+
+export function getQueueMapsForTest(snapshot: AnalysisQueueSnapshot) {
+  return getQueueMaps(snapshot)
+}
 
 function getQueueMaps(snapshot: AnalysisQueueSnapshot) {
   if (cachedSnapshot === snapshot) {
     return { idMap: cachedIdMap, pathMap: cachedPathMap }
   }
+  queueMapRebuildCount += 1
   cachedSnapshot = snapshot
   cachedIdMap = new Map()
   cachedPathMap = new Map()
   const normalize =
-    window.electronAPI?.utils?.normalizeForCache ||
+    (typeof window !== 'undefined' && window.electronAPI?.utils?.normalizeForCache) ||
     ((p: string) => p.toLowerCase().replace(/[\\/]+$/, ''))
 
   for (const item of snapshot.items) {
