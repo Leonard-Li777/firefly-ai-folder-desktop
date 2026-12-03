@@ -1,0 +1,418 @@
+import { useCallback, useEffect, useRef } from 'react'
+import { pinyin } from 'pinyin-pro'
+import { LogCategory, logger } from '@firefly/shared'
+import { DirectoryItem } from '@firefly/types'
+import {
+  computeGridLayout,
+  computeListRowHeight,
+  computeSearchListRowHeight,
+  computeWaterfallLayout
+} from '@pro/perf/file-list-layout-math'
+import { usePreviewOverlayStore } from '../../../../stores/preview-overlay-store'
+import { GRID_MIN_COLUMN_WIDTH } from '../constants'
+import { SEARCH_LIST_ROW_HEIGHT } from '../components/SearchListCard'
+import { FileType } from '../types'
+import { openFileExternally, resolveFilePreviewTarget } from './useFileItemActions'
+
+/** Type-ahead 键盘连打缓冲区超时（ms） */
+const TYPE_AHEAD_RESET_MS = 500
+/** 拼音首字母缓存上限，防止极端目录内存增长 */
+const PINYIN_CACHE_MAX = 5000
+
+/** 在分栏模式下，用所选文件触发预览 */
+export function tryTriggerSplitPreview(item: FileType | DirectoryItem, pageId?: string): void {
+  const state = usePreviewOverlayStore.getState()
+  if (!pageId) return
+  const pageMode = state.pageStates[pageId]?.mode ?? 'split'
+  if (pageMode === 'closed') return
+  const { displayName, ext, currentTime, highlightRange } = resolveFilePreviewTarget(
+    item as FileType
+  )
+  state.openPreview(item.path || '', displayName || item.name, ext, pageId, {
+    currentTime,
+    highlightRange
+  })
+}
+
+export interface FileListKeyboardNavPropsRef {
+  items: (FileType | DirectoryItem)[]
+  viewMode: string
+  getLatestSelectedFiles: () => FileType[]
+  onBack?: () => void
+  onUp?: () => void
+  onForward?: () => void
+  onDirectoryChange?: (path: string) => void
+  onFileDoubleClick?: (file: FileType) => void
+  gridCardWidth: number
+  gridShowFullFileName: boolean
+}
+
+export interface UseFileListKeyboardNavParams {
+  propsRef: React.MutableRefObject<FileListKeyboardNavPropsRef>
+  activeItem?: FileType | DirectoryItem | null
+  containerSize: { width: number; height: number }
+  pageId?: string
+  pathToIndexMap?: Map<string, number>
+  lastSelectedIndexRef: React.MutableRefObject<number | null>
+  isPathEqual: (p1: string, p2: string) => boolean
+  normalizeForCache: (path: string) => string
+  emitSelection: (
+    files: (FileType | DirectoryItem | string)[],
+    isFromCheckbox?: boolean,
+    isAllSelected?: boolean
+  ) => void
+  scrollToIndex: (index: number) => void
+}
+
+/**
+ * FileList 键盘导航与快捷键 Hook（从 useFileListSelection 拆分）：
+ * 承载 Ctrl/Cmd+A、Backspace/Alt+方向导航、Space QuickLook、Enter 打开、
+ * 方向键 / Home / End / PageUp / PageDown（含 Shift 扩选）与拼音 Type-ahead 定位。
+ */
+export function useFileListKeyboardNav({
+  propsRef,
+  activeItem,
+  containerSize,
+  pageId,
+  pathToIndexMap,
+  lastSelectedIndexRef,
+  isPathEqual,
+  normalizeForCache,
+  emitSelection,
+  scrollToIndex
+}: UseFileListKeyboardNavParams) {
+  const typeAheadBufferRef = useRef('')
+  const typeAheadTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const pinyinCacheRef = useRef<Map<string, string>>(new Map())
+
+  const getPinyinInitials = useCallback((text: string): string => {
+    if (!text) return ''
+    const cached = pinyinCacheRef.current.get(text)
+    if (cached !== undefined) return cached
+    let initials = ''
+    try {
+      initials = pinyin(text, { pattern: 'first', toneType: 'none', type: 'string' })
+        .replace(/\s+/g, '')
+        .toLowerCase()
+    } catch (err) {
+      logger.warn(LogCategory.RENDERER, '[useFileListKeyboardNav] pinyin 转换失败:', err)
+      initials = text.toLowerCase()
+    }
+    if (pinyinCacheRef.current.size >= PINYIN_CACHE_MAX) {
+      pinyinCacheRef.current.clear()
+    }
+    pinyinCacheRef.current.set(text, initials)
+    return initials
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      if (typeAheadTimerRef.current) {
+        clearTimeout(typeAheadTimerRef.current)
+        typeAheadTimerRef.current = null
+      }
+    }
+  }, [])
+
+  const handleKeyDown = useCallback(
+    (e: React.KeyboardEvent) => {
+      const target = e.target as HTMLElement
+      if (['INPUT', 'TEXTAREA'].includes(target.tagName) || target.isContentEditable) return
+
+      const {
+        items: currentItems,
+        viewMode: currentViewMode,
+        onBack: currentOnBack,
+        onUp: currentOnUp,
+        onForward: currentOnForward,
+        onDirectoryChange: currentOnDirectoryChange,
+        onFileDoubleClick: currentOnFileDoubleClick,
+        gridCardWidth: currentCardWidth,
+        gridShowFullFileName: currentShowFullFileName,
+        getLatestSelectedFiles
+      } = propsRef.current
+
+      const resolveActiveIndex = (): number => {
+        if (!activeItem?.path) return -1
+        if (pathToIndexMap) {
+          const mapped = pathToIndexMap.get(normalizeForCache(activeItem.path))
+          if (mapped !== undefined) return mapped
+        }
+        return currentItems.findIndex(item => item.path && isPathEqual(item.path, activeItem.path))
+      }
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') {
+        e.preventDefault()
+        // Ctrl+A 仅作用于当前已加载项，并与既有多页选中项合并，避免覆盖其它页选择
+        const currentSelected = getLatestSelectedFiles()
+        const selectedKeys = new Set(
+          currentSelected.map(f => (f?.path ? normalizeForCache(f.path) : ''))
+        )
+        const merged = [...currentSelected]
+        for (const item of currentItems) {
+          if (!item.path) continue
+          const key = normalizeForCache(item.path)
+          if (!selectedKeys.has(key)) {
+            merged.push(item as FileType)
+            selectedKeys.add(key)
+          }
+        }
+        emitSelection(merged, true, true)
+        return
+      }
+
+      if (e.key === 'Escape') {
+        const previewState = usePreviewOverlayStore.getState()
+        if (previewState.isQuickLookActive) {
+          e.preventDefault()
+          previewState.closePreview(pageId || previewState.activePageId || undefined)
+          return
+        }
+        emitSelection([], true, false)
+        return
+      }
+
+      if (e.key === 'Backspace') {
+        e.preventDefault()
+        currentOnBack?.()
+        return
+      }
+
+      if (e.altKey) {
+        if (e.key === 'ArrowUp') {
+          e.preventDefault()
+          currentOnUp?.()
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault()
+          currentOnBack?.()
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault()
+          currentOnForward?.()
+        }
+        return
+      }
+
+      if (currentItems.length === 0) return
+
+      // Space: 全局单实例 QuickLook 快速预览（纯内存态，不污染持久化 mode）
+      // Spec §4.1 边界契约：目录或 pageId 缺失（回退 activePageId 仍为空）时安全跳过不抛错
+      if (e.key === ' ' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault()
+        const activeIndex = resolveActiveIndex()
+        const targetItem = activeIndex >= 0 ? currentItems[activeIndex] : currentItems[0]
+        if (!targetItem?.path) return
+        const isDir = 'isDirectory' in targetItem && Boolean(targetItem.isDirectory)
+        if (isDir) return
+
+        const previewState = usePreviewOverlayStore.getState()
+        const effectivePageId = pageId || previewState.activePageId
+        if (!effectivePageId) return
+
+        const { displayName, ext, currentTime, highlightRange } = resolveFilePreviewTarget(
+          targetItem as FileType
+        )
+        previewState.toggleQuickLook(
+          {
+            filePath: targetItem.path,
+            fileName: displayName,
+            extension: ext,
+            currentTime,
+            highlightRange
+          },
+          effectivePageId
+        )
+        return
+      }
+
+      // Enter: 进入目录或打开文件（复用 useFileItemActions 统一预览路由与外部打开）
+      if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault()
+        const activeIndex = resolveActiveIndex()
+        const targetItem = activeIndex >= 0 ? currentItems[activeIndex] : activeItem
+        if (!targetItem?.path) return
+        const isDir = 'isDirectory' in targetItem && Boolean(targetItem.isDirectory)
+        if (isDir) {
+          currentOnDirectoryChange?.(targetItem.path)
+          return
+        }
+        if (typeof currentOnFileDoubleClick === 'function') {
+          currentOnFileDoubleClick(targetItem as FileType)
+          return
+        }
+        const { displayName, ext, routeType, currentTime, highlightRange } =
+          resolveFilePreviewTarget(targetItem as FileType)
+        if (routeType !== 'unsupported') {
+          const previewState = usePreviewOverlayStore.getState()
+          const effectivePageId = pageId || previewState.activePageId
+          if (!effectivePageId) return
+          previewState.openPreview(targetItem.path, displayName, ext, effectivePageId, {
+            currentTime,
+            highlightRange
+          })
+        } else {
+          void openFileExternally(targetItem.path)
+        }
+        return
+      }
+
+      // 方向键 / Home / End / PageUp / PageDown（支持 Shift 连续扩展选区，Grid 边界禁止循环回绕）
+      const isNavKey =
+        e.key === 'ArrowUp' ||
+        e.key === 'ArrowDown' ||
+        e.key === 'ArrowLeft' ||
+        e.key === 'ArrowRight' ||
+        e.key === 'Home' ||
+        e.key === 'End' ||
+        e.key === 'PageUp' ||
+        e.key === 'PageDown'
+
+      if (isNavKey) {
+        e.preventDefault()
+        const activeIndex = resolveActiveIndex()
+        const isGridOrWaterfall = currentViewMode === 'grid' || currentViewMode === 'waterfall'
+
+        let columnCount = 1
+        let rowHeight = computeListRowHeight(currentCardWidth)
+        if (currentViewMode === 'grid') {
+          const metrics = computeGridLayout(
+            containerSize.width,
+            currentCardWidth,
+            currentShowFullFileName,
+            GRID_MIN_COLUMN_WIDTH
+          )
+          columnCount = metrics.columnCount
+          rowHeight = metrics.rowHeight
+        } else if (currentViewMode === 'waterfall') {
+          columnCount = computeWaterfallLayout(containerSize.width, currentCardWidth).columnCount
+          rowHeight = Math.max(120, currentCardWidth)
+        } else if (currentViewMode === 'search-list') {
+          rowHeight = computeSearchListRowHeight(currentCardWidth, SEARCH_LIST_ROW_HEIGHT)
+        }
+
+        const visibleRows = Math.max(
+          1,
+          Math.floor((containerSize.height || rowHeight * 5) / rowHeight)
+        )
+        const pageStep = visibleRows * columnCount
+
+        let nextIndex = activeIndex
+
+        if (activeIndex === -1) {
+          nextIndex = e.key === 'End' ? currentItems.length - 1 : 0
+        } else if (e.key === 'Home') {
+          nextIndex = 0
+        } else if (e.key === 'End') {
+          nextIndex = currentItems.length - 1
+        } else if (e.key === 'PageUp') {
+          nextIndex = Math.max(0, activeIndex - pageStep)
+        } else if (e.key === 'PageDown') {
+          nextIndex = Math.min(currentItems.length - 1, activeIndex + pageStep)
+        } else if (isGridOrWaterfall) {
+          const r = Math.floor(activeIndex / columnCount)
+          const c = activeIndex % columnCount
+          if (e.key === 'ArrowLeft') {
+            nextIndex = Math.max(0, activeIndex - 1)
+          } else if (e.key === 'ArrowRight') {
+            nextIndex = Math.min(currentItems.length - 1, activeIndex + 1)
+          } else if (e.key === 'ArrowUp') {
+            nextIndex = r > 0 ? (r - 1) * columnCount + c : activeIndex
+          } else if (e.key === 'ArrowDown') {
+            const candidate = (r + 1) * columnCount + c
+            nextIndex = candidate < currentItems.length ? candidate : activeIndex
+          }
+        } else {
+          if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+            nextIndex = Math.max(0, activeIndex - 1)
+          } else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+            nextIndex = Math.min(currentItems.length - 1, activeIndex + 1)
+          }
+        }
+
+        const nextItem = currentItems[nextIndex]
+        if (!nextItem) return
+
+        if (e.shiftKey) {
+          const anchor = lastSelectedIndexRef.current ?? (activeIndex >= 0 ? activeIndex : 0)
+          if (lastSelectedIndexRef.current === null) {
+            lastSelectedIndexRef.current = anchor
+          }
+          const start = Math.min(anchor, nextIndex)
+          const end = Math.max(anchor, nextIndex)
+          const rangeItems = currentItems.slice(start, end + 1)
+          emitSelection(rangeItems, true)
+          scrollToIndex(nextIndex)
+        } else {
+          emitSelection([nextItem], false)
+          lastSelectedIndexRef.current = nextIndex
+          scrollToIndex(nextIndex)
+          tryTriggerSplitPreview(nextItem, pageId)
+        }
+        return
+      }
+
+      // Type-ahead（500ms 连打缓冲 + pinyin-pro 拼音首字母惰性匹配）
+      if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.length === 1 && e.key !== ' ') {
+        const char = e.key.toLowerCase()
+        typeAheadBufferRef.current += char
+        if (typeAheadTimerRef.current) {
+          clearTimeout(typeAheadTimerRef.current)
+        }
+        typeAheadTimerRef.current = setTimeout(() => {
+          typeAheadBufferRef.current = ''
+          typeAheadTimerRef.current = null
+        }, TYPE_AHEAD_RESET_MS)
+
+        const query = typeAheadBufferRef.current
+        const activeIndex = resolveActiveIndex()
+        const startIdx =
+          query.length === 1 && activeIndex >= 0
+            ? (activeIndex + 1) % currentItems.length
+            : Math.max(0, activeIndex)
+
+        let matchedIndex = -1
+        for (let offset = 0; offset < currentItems.length; offset++) {
+          const idx = (startIdx + offset) % currentItems.length
+          const candidate = currentItems[idx]
+          if (!candidate) continue
+          const rawName = (candidate.name || '').toLowerCase()
+          const smartName = ((candidate as any).smartName || '').toLowerCase()
+          if (
+            rawName.startsWith(query) ||
+            (smartName && smartName.startsWith(query)) ||
+            getPinyinInitials(candidate.name || '').startsWith(query) ||
+            ((candidate as any).smartName &&
+              getPinyinInitials((candidate as any).smartName).startsWith(query))
+          ) {
+            matchedIndex = idx
+            break
+          }
+        }
+
+        if (matchedIndex !== -1) {
+          e.preventDefault()
+          const matchedItem = currentItems[matchedIndex]
+          emitSelection([matchedItem], false)
+          lastSelectedIndexRef.current = matchedIndex
+          scrollToIndex(matchedIndex)
+          tryTriggerSplitPreview(matchedItem, pageId)
+        }
+      }
+    },
+    [
+      propsRef,
+      activeItem,
+      isPathEqual,
+      normalizeForCache,
+      pathToIndexMap,
+      scrollToIndex,
+      containerSize.width,
+      containerSize.height,
+      pageId,
+      lastSelectedIndexRef,
+      getPinyinInitials,
+      emitSelection
+    ]
+  )
+
+  return { handleKeyDown }
+}

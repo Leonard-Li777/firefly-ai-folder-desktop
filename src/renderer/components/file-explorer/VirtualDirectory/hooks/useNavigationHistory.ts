@@ -14,6 +14,7 @@ export const useNavigationHistory = ({
   const [navigationHistory, setNavigationHistory] = useState<string[]>([])
   const [currentHistoryIndex, setCurrentHistoryIndex] = useState(-1)
   const [isHistoryNavigation, setIsHistoryNavigation] = useState(false)
+  const [navigationTrigger, setNavigationTrigger] = useState<'push' | 'pop'>('push')
 
   // 监听虚拟路径变化并压栈
   useEffect(() => {
@@ -23,6 +24,7 @@ export const useNavigationHistory = ({
         return
       }
 
+      setNavigationTrigger('push')
       setNavigationHistory(prev => {
         const newHistory = prev.slice(0, currentHistoryIndex + 1)
         newHistory.push(virtualCurrentPath)
@@ -36,12 +38,14 @@ export const useNavigationHistory = ({
   useEffect(() => {
     setNavigationHistory([])
     setCurrentHistoryIndex(-1)
+    setNavigationTrigger('push')
   }, [selectedId])
 
   const handleBack = useCallback(() => {
     if (currentHistoryIndex > 0) {
       const previousPath = navigationHistory[currentHistoryIndex - 1]
       setIsHistoryNavigation(true)
+      setNavigationTrigger('pop')
       setCurrentHistoryIndex(prev => prev - 1)
       handleVirtualNavigate(previousPath)
     }
@@ -51,6 +55,7 @@ export const useNavigationHistory = ({
     if (currentHistoryIndex < navigationHistory.length - 1) {
       const nextPath = navigationHistory[currentHistoryIndex + 1]
       setIsHistoryNavigation(true)
+      setNavigationTrigger('pop')
       setCurrentHistoryIndex(prev => prev + 1)
       handleVirtualNavigate(nextPath)
     }
@@ -61,6 +66,8 @@ export const useNavigationHistory = ({
     const parts = virtualCurrentPath.split(sep).filter(Boolean)
     if (parts.length > 1) {
       const parentPath = parts.slice(0, parts.length - 1).join(sep)
+      setIsHistoryNavigation(true)
+      setNavigationTrigger('pop')
       handleVirtualNavigate(parentPath)
     }
   }, [virtualCurrentPath, handleVirtualNavigate])
@@ -68,6 +75,7 @@ export const useNavigationHistory = ({
   return {
     navigationHistory,
     currentHistoryIndex,
+    navigationTrigger,
     handleBack,
     handleForward,
     handleUp

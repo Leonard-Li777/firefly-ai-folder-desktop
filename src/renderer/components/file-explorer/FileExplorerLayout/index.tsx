@@ -85,6 +85,7 @@ export const FileExplorerLayout: React.FC<FileExplorerLayoutProps> = ({
   onBack,
   onForward,
   onUp,
+  navigationTrigger,
   workspaceDirectoryPath,
   workspaceDirectoryType,
   currentPath,
@@ -584,6 +585,7 @@ export const FileExplorerLayout: React.FC<FileExplorerLayoutProps> = ({
                         onBack={onBack}
                         onForward={onForward}
                         onUp={onUp}
+                        navigationTrigger={navigationTrigger}
                         pageId={pageId}
                         gridCardWidth={gridCardWidth}
                         getSelectedFiles={externalGetSelectedFiles || getSelectedFiles}

@@ -66,15 +66,29 @@ export const VideoChunkFrame: React.FC<{
     seekSec?: number
     similarity?: number
     score?: number
+    /** 分析期已缓存代表帧路径或 URL（优先复用，缺失时再回落 ffmpeg 抽帧队列） */
+    thumbnailPath?: string
+    repFramePath?: string
+    framePath?: string
   }
   filePath: string
+  workspaceDirectoryPath?: string
   category?: any
   frameHeight?: number
   onPreviewSeek: (seekSec: number, startSec: number, endSec: number) => void
   onItemSelect?: (e: React.MouseEvent) => void
-}> = ({ chunk, filePath, category, frameHeight = 38, onPreviewSeek, onItemSelect }) => {
+}> = ({
+  chunk,
+  filePath,
+  workspaceDirectoryPath,
+  category,
+  frameHeight = 38,
+  onPreviewSeek,
+  onItemSelect
+}) => {
   /** 坏帧渲染失败标记：避免同一坏 data URL 反复重试，回退占位图标 */
   const [imgBroken, setImgBroken] = useState(false)
+  const [cachedFrameFailed, setCachedFrameFailed] = useState(false)
   const chunkRef = useRef<HTMLDivElement | null>(null)
 
   // 缩略图封面严格抽取目标最清晰的 repPtsSec 关键帧，彻底消除切镜黑屏。
@@ -88,23 +102,35 @@ export const VideoChunkFrame: React.FC<{
     return `${base}#t=${hoverSeekSec}`
   }, [filePath, hoverSeekSec])
 
+  // Spec §3.3 / §5.3：优先复用分析期已缓存代表帧，缺失或加载失败时再回落 LIFO 抽帧队列
+  const rawCachedRepFrame = chunk.thumbnailPath || chunk.repFramePath || chunk.framePath || ''
+  const cachedRepFrameUrl = useMemo(() => {
+    if (!rawCachedRepFrame || cachedFrameFailed) return ''
+    if (/^(data:|blob:|https?:|ff-thumb:|file:)/i.test(rawCachedRepFrame)) {
+      return rawCachedRepFrame
+    }
+    return resolveThumbnailUrl(rawCachedRepFrame, filePath, workspaceDirectoryPath)
+  }, [rawCachedRepFrame, cachedFrameFailed, filePath, workspaceDirectoryPath])
+
   /**
    * 静止态全面改为轻量静态帧 <img>（不再为每个切片挂载 <video>，避免并发解码器耗尽与句柄泄漏）。
-   * 通过 LIFO 视口优先抽帧队列 + refCount 引用计数 + 卸载自动取消通道按需取帧。
+   * 若分析期未缓存代表帧，再通过 LIFO 视口优先抽帧队列 + refCount 引用计数 + 卸载自动取消通道按需取帧。
    */
-  const { frameUrl: frameDataUrl } = useVideoFrame(filePath, {
+  const { frameUrl: extractedFrameUrl } = useVideoFrame(filePath, {
     seekSec: previewSec,
-    enabled: Boolean(filePath),
+    enabled: Boolean(filePath) && !cachedRepFrameUrl,
     resetKey: `${chunk.repPtsSec}|${chunk.startSec}`
   })
+  const frameDataUrl = cachedRepFrameUrl || extractedFrameUrl
 
   // 切换文件或切片行时重置坏帧标记，并在卸载/切换时撤回本节点的悬停视频浮层
   useEffect(() => {
     setImgBroken(false)
+    setCachedFrameFailed(false)
     return () => {
       floatingVideoPreviewController.cancelHover(chunkRef.current)
     }
-  }, [filePath, chunk.repPtsSec, chunk.startSec])
+  }, [filePath, chunk.repPtsSec, chunk.startSec, rawCachedRepFrame])
 
   const handleMouseEnter = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!filePath || !videoUrl) return
@@ -184,6 +210,12 @@ export const VideoChunkFrame: React.FC<{
           decoding="async"
           className="w-full h-full object-cover pointer-events-none group-hover/chunk:scale-105 transition-transform duration-200"
           onError={() => {
+            if (cachedRepFrameUrl) {
+              // 缓存代表帧加载失败时平滑回退至 ffmpeg 抽帧队列
+              logger.warn(LogCategory.RENDERER, '[切片缩图] 分析期代表帧加载失败，回退动态抽帧')
+              setCachedFrameFailed(true)
+              return
+            }
             // WebP 头合法不代表整帧完整；渲染失败时回到 movie 图标且不立即重试同一坏帧
             logger.warn(LogCategory.RENDERER, '[切片缩图] 静态帧渲染失败，回退占位图标')
             setImgBroken(true)
@@ -795,6 +827,7 @@ export const SearchListCardPure = React.memo(
                     key={cIdx}
                     chunk={chunk}
                     filePath={item.path}
+                    workspaceDirectoryPath={workspaceDirectoryPath}
                     category={(item as any).category}
                     frameHeight={chunkFrameHeight}
                     onPreviewSeek={handlePreviewSeek}

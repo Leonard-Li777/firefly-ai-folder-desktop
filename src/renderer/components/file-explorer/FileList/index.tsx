@@ -385,16 +385,25 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
   })
 
   const showAnalysisConfirmModal = useAnalysisQueueStore(s => s.showConfirmModal)
+  // O(Q) 单次扫描：复用既有 selectedPathsSet + normalizeForCache，消除多选场景下 O(S * Q) 嵌套比对
   const hasBusySelected = useAnalysisQueueStore(
     useCallback(
-      s =>
-        selectedFiles.length > 1 &&
-        selectedFiles.some(f =>
-          s.snapshot.items.some(
-            q => isPathEqual(q.path, f.path) && (q.status === 'analyzing' || q.status === 'pending')
-          )
-        ),
-      [selectedFiles, isPathEqual]
+      s => {
+        if (selectedPathsSet.size <= 1) return false
+        const queueItems = s.snapshot.items
+        for (let i = 0; i < queueItems.length; i++) {
+          const q = queueItems[i]
+          if (
+            (q.status === 'analyzing' || q.status === 'pending') &&
+            q.path &&
+            selectedPathsSet.has(normalizeForCache(q.path))
+          ) {
+            return true
+          }
+        }
+        return false
+      },
+      [selectedPathsSet, normalizeForCache]
     )
   )
 
