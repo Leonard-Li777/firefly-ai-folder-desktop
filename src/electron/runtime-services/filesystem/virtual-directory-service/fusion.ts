@@ -5,7 +5,11 @@
  */
 
 import { HYBRID_SEARCH_RRF_K, HYBRID_SEARCH_WEIGHTS } from './hybrid-search-constants'
-import { tokenize, isUsefulToken, isStopwordOrGenericWord, hasValidNameMinLength } from '@firefly/shared'
+import {
+  analyzeSearchQuery,
+  getSearchStopwordsSet,
+  type AnalyzedSearchQuery
+} from '@firefly/shared'
 import { calculateFzfScore } from './pinyin-fzf'
 
 /**
@@ -93,7 +97,8 @@ export function weightedRrfScore(
 export function computeNameBoost(
   name: string | undefined,
   smartName: string | undefined,
-  query: string
+  query: string,
+  analyzed?: AnalyzedSearchQuery
 ): number {
   const q = (query || '').trim().toLowerCase()
   if (!q) return 0
@@ -112,20 +117,13 @@ export function computeNameBoost(
     return bestFzf
   }
 
-  // 2. 严格 token 抽取：结合标签过滤方案（tag-admissibility SSOT）与国际化最小字数门禁
-  // 2.1 依赖 tag-admissibility 体系过滤中英文停用词、通用文件系统泛词（temp/copy/新建等）、元保留字与抽象空洞壳名词
-  // 2.2 结合 hasValidNameMinLength（支持 10 种国际化语言最小字数要求：东亚 CJK >= 2，拉丁等纯字母 >= 2，4K 等规格放行）
-  const rawTokens = Array.from(new Set(tokenize(q))).filter(isUsefulToken)
-  const effectiveTokens = rawTokens.filter(t => {
-    // 结合标签准入门禁：过滤停用词、抽象空洞词与通用文件系统占位词
-    if (isStopwordOrGenericWord(t).matched) return false
-    // 结合 10 语最小字数门禁：仅当查询全串自身满足最小长度要求时，才剔除不满足最小长度的子词片段
-    if (hasValidNameMinLength(q) && !hasValidNameMinLength(t)) return false
-    return true
-  })
-
-  // 若全部有效词均被过滤（如极端停用词检索），平滑退化使用原始 useful tokens
-  const tokensToScore = effectiveTokens.length > 0 ? effectiveTokens : rawTokens
+  // 2. 统一通过 SearchQueryAnalyzer 抽取有效核心词（与标签壳名词/文件泛词解耦，绝不误杀用户主动搜的“文档/问题/方案”）
+  const queryAnalysis =
+    analyzed ?? analyzeSearchQuery(query, { extraStopwords: getSearchStopwordsSet() })
+  const tokensToScore =
+    queryAnalysis.coreRecallTokens.length > 0
+      ? queryAnalysis.coreRecallTokens
+      : queryAnalysis.recallTokens
   if (tokensToScore.length === 0) {
     return Math.round(bestFzf * 0.035 * 1000) / 1000
   }

@@ -37,19 +37,19 @@ export const HighlightTextPure: React.FC<HighlightTextProps> = React.memo(
     title,
     disabled = false
   }) => {
-    const activeTokens = useMemo(() => {
-      if (disabled) return []
+    const queryOrTokens = useMemo<string | string[] | undefined>(() => {
+      if (disabled) return undefined
       if (propTokens && propTokens.length > 0) return propTokens
-      if (propKeyword && propKeyword.trim()) return [propKeyword.trim()]
-      return []
+      if (propKeyword && propKeyword.trim()) return propKeyword.trim()
+      return undefined
     }, [disabled, propTokens, propKeyword])
 
     const parts = useMemo(() => {
-      if (!text || activeTokens.length === 0) {
+      if (!text || !queryOrTokens) {
         return [{ text: text || '', isMatch: false }]
       }
-      return splitTextForHighlight(text, activeTokens)
-    }, [text, activeTokens])
+      return splitTextForHighlight(text, queryOrTokens)
+    }, [text, queryOrTokens])
 
     if (!text) return null
 
@@ -85,18 +85,25 @@ export const HighlightText: React.FC<HighlightTextProps> = React.memo(
     const globalTokens = useSearchStore(s => s.searchTokens)
 
     const effectiveTokens = useMemo(() => {
-      if (disabled) return []
+      if (disabled) return undefined
       if (propTokens && propTokens.length > 0) return propTokens
-      if (propKeyword && propKeyword.trim()) return [propKeyword.trim()]
+      if (propKeyword && propKeyword.trim()) return undefined
       if (globalTokens && globalTokens.length > 0) return globalTokens
-      if (globalKeyword && globalKeyword.trim()) return [globalKeyword.trim()]
-      return []
-    }, [disabled, propTokens, propKeyword, globalTokens, globalKeyword])
+      return undefined
+    }, [disabled, propTokens, propKeyword, globalTokens])
+
+    const effectiveKeyword = useMemo(() => {
+      if (disabled || effectiveTokens) return undefined
+      if (propKeyword && propKeyword.trim()) return propKeyword.trim()
+      if (globalKeyword && globalKeyword.trim()) return globalKeyword.trim()
+      return undefined
+    }, [disabled, effectiveTokens, propKeyword, globalKeyword])
 
     return (
       <HighlightTextPure
         text={text}
         tokens={effectiveTokens}
+        keyword={effectiveKeyword}
         className={className}
         markClassName={markClassName}
         title={title}

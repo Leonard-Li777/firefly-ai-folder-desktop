@@ -1,5 +1,11 @@
 import { FileItem, FilteredFilesResponse } from '@firefly/types'
-import { LogCategory, logger, normalizeForCache, tokenize, isUsefulToken } from '@firefly/shared'
+import {
+  LogCategory,
+  logger,
+  normalizeForCache,
+  analyzeSearchQuery,
+  getSearchStopwordsSet
+} from '@firefly/shared'
 import { omniClient } from '../../../services/omni-client'
 import {
   HybridRankedCandidate,
@@ -411,6 +417,24 @@ export class HybridSearchSession {
         )
       }
 
+      // 预计算本地清洗分词供 Phase 1 同步下发（消除 Phase 1→Phase 2 窗口期未清洗/脏 tokens）
+      const searchStopwords = getSearchStopwordsSet()
+      const phase1Tokens = analyzeSearchQuery(keyword, {
+        extraStopwords: searchStopwords
+      }).highlightTokens
+
+      // 与 searchHybrid 并发启动 Omni 分词，消除 Phase 2 串行 RPC 尾延迟
+      const omniTokensPromise: Promise<string[]> = omniClient
+        .tokenizeText(keyword, params.signal)
+        .catch((tokErr: unknown) => {
+          logger.warn(
+            LogCategory.VIRTUAL_DIRECTORY,
+            '[HybridSearchSession] Omni 分词调用失败，降级使用本地 SearchQueryAnalyzer:',
+            tokErr
+          )
+          return []
+        })
+
       // Phase 1 流式快速回调：字面三路就绪时立即推送首屏（<= 100 项，不执行耗时段落对齐）
       let phase2Dispatched = false
       const onPhase1 = params.onProgress
@@ -430,6 +454,7 @@ export class HybridSearchSession {
               params.onProgress!('phase1', {
                 items: p1.items,
                 total: p1.total,
+                tokens: phase1Tokens,
                 performance: {
                   dbQueryTime: Math.round(p1.dbQueryTime * 100) / 100,
                   totalTime: Math.round((performance.now() - startTime) * 100) / 100
@@ -484,14 +509,11 @@ export class HybridSearchSession {
       )
       dbQueryTime += p2.dbQueryTime
 
-      let searchTokens: string[] = []
-      try {
-        const omniTokens = await omniClient.tokenizeText(keyword)
-        const localTokens = tokenize(keyword).filter(isUsefulToken)
-        searchTokens = Array.from(new Set([keyword, ...omniTokens, ...localTokens]))
-      } catch {
-        searchTokens = Array.from(new Set([keyword, ...tokenize(keyword)])).filter(isUsefulToken)
-      }
+      const omniTokens = await omniTokensPromise
+      const searchTokens = analyzeSearchQuery(keyword, {
+        extraTokens: omniTokens,
+        extraStopwords: searchStopwords
+      }).highlightTokens
 
       const finalResponse: FilteredFilesResponse = {
         items: p2.items,

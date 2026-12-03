@@ -277,6 +277,9 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
 
       if (payload.phase === 'phase1') {
         if (handledPhase2SeqRef.current === payload.seq) return
+        if (Array.isArray(payload.tokens) && payload.tokens.length > 0) {
+          useSearchStore.getState().setSearchTokens(payload.tokens)
+        }
         setWorkspaceSearchResults(payload.items as any)
       } else if (payload.phase === 'phase2') {
         const incomingItemsCount = (payload.items || []).length
@@ -306,6 +309,9 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
         if (handledPhase2SeqRef.current === payload.seq) return
         handledPhase2SeqRef.current = payload.seq
 
+        if (Array.isArray(payload.tokens) && payload.tokens.length > 0) {
+          useSearchStore.getState().setSearchTokens(payload.tokens)
+        }
         setWorkspaceSearchResults(payload.items as any)
         if (!hasPendingClip || incomingItemsCount > 0) {
           setIsSearchingAllDirs(false)

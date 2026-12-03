@@ -15,7 +15,13 @@
 import path from 'node:path'
 import fs from 'node:fs'
 import { FileItem } from '@firefly/types'
-import { LogCategory, logger, extractSnippet, getCanonicalConceptName } from '@firefly/shared'
+import {
+  LogCategory,
+  logger,
+  extractSnippet,
+  getCanonicalConceptName,
+  getSearchStopwordsSet
+} from '@firefly/shared'
 import { ConfigOrchestrator } from '../../../config/config-orchestrator'
 import { normalizeSupportedLocale } from '@runtime/database/database'
 import { decompressText } from '../../../utils/text-compressor'
@@ -162,7 +168,8 @@ export const tagTreeQuerySearchEnrichMixin = {
         // 优先在正文中提取高亮
         const highlight = extractSnippet(text, keyword, {
           escapeHtml: false,
-          extraHighlightTokens
+          extraHighlightTokens,
+          extraStopwords: getSearchStopwordsSet()
         })
         if (highlight.hitCount > 0) {
           const hitExpanded =
@@ -186,7 +193,8 @@ export const tagTreeQuerySearchEnrichMixin = {
         if (desc) {
           const descHighlight = extractSnippet(desc, keyword, {
             escapeHtml: false,
-            extraHighlightTokens
+            extraHighlightTokens,
+            extraStopwords: getSearchStopwordsSet()
           })
           if (descHighlight.hitCount > 0) {
             const hitExpanded =
@@ -247,7 +255,8 @@ export const tagTreeQuerySearchEnrichMixin = {
           // 语义对齐缺失/失败 → 语义首段摘要 + 向量相似度
           const highlight = extractSnippet(b.text, keyword, {
             escapeHtml: false,
-            extraHighlightTokens: cand?.matchedPinyinText ? [cand.matchedPinyinText] : undefined
+            extraHighlightTokens: cand?.matchedPinyinText ? [cand.matchedPinyinText] : undefined,
+            extraStopwords: getSearchStopwordsSet()
           })
           result.set(b.fileFingerprint, {
             snippet: highlight.snippet || undefined,

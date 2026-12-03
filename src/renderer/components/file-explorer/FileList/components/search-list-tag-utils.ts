@@ -1,4 +1,10 @@
-import { concept, getCanonicalConceptName, isControlledConcept } from '@firefly/shared'
+import {
+  concept,
+  getCanonicalConceptName,
+  isControlledConcept,
+  analyzeSearchQuery,
+  isSearchStopword
+} from '@firefly/shared'
 
 /**
  * 低区分度泛化通用标签的权威受控概念代码列表（单一事实源，编译期类型约束）：
@@ -87,6 +93,19 @@ export function deterministicShuffle<T>(array: T[], seedStr: string): T[] {
 }
 
 /**
+ * 反向包含判定（如搜 "日落风景照片" 命中标签 "风景"）：
+ * 严禁单字或封闭虚词标签通过反向包含被误判命中。
+ */
+function canReverseMatchTag(normTag: string, normTok: string): boolean {
+  return (
+    normTag.length >= 2 &&
+    !isSearchStopword(normTag) &&
+    normTok.length >= 2 &&
+    normTok.includes(normTag)
+  )
+}
+
+/**
  * 判断单个标签是否与当前活跃搜索关键词/分词匹配
  */
 export function isTagMatchingTokens(tag: string, tokens: string[]): boolean {
@@ -102,7 +121,7 @@ export function isTagMatchingTokens(tag: string, tokens: string[]): boolean {
     // 2. 标签包含搜索分词
     if (normTag.includes(normTok)) return true
     // 3. 搜索分词包含标签（如搜索 "日落风景照片" 包含标签 "风景"）
-    if (normTok.length >= 2 && normTok.includes(normTag)) return true
+    if (canReverseMatchTag(normTag, normTok)) return true
     return false
   })
 }
@@ -122,7 +141,7 @@ function getMatchRelevanceScore(tag: string, tokens: string[]): number {
       bestScore = Math.max(bestScore, 70)
     } else if (normTag.includes(normTok)) {
       bestScore = Math.max(bestScore, 50)
-    } else if (normTok.includes(normTag)) {
+    } else if (canReverseMatchTag(normTag, normTok)) {
       bestScore = Math.max(bestScore, 30)
     }
   }
@@ -139,28 +158,33 @@ export interface OrganizeSearchTagsOptions {
 }
 
 /**
- * 收集并归一化当前活跃搜索词（合并显式分词、关键词拆分词与拼音展开等附加命中词）
+ * 收集并归一化当前活跃搜索词（经 SearchQueryAnalyzer 清洗停用词与溢出单字碎片）
  */
 export function collectActiveSearchTokens(
   searchTokens: string[] = [],
   searchKeyword = '',
   extraTokens: string[] = []
 ): string[] {
-  const tokenSet = new Set<string>()
-  for (const tok of searchTokens) {
-    if (tok && tok.trim()) tokenSet.add(tok.trim().toLowerCase())
+  const trimmedKeyword = (searchKeyword || '').trim()
+  if (trimmedKeyword) {
+    const analyzed = analyzeSearchQuery(trimmedKeyword, {
+      extraTokens: [...searchTokens, ...extraTokens]
+    })
+    return Array.from(new Set(analyzed.highlightTokens.map(t => t.toLowerCase())))
   }
-  if (searchKeyword && searchKeyword.trim()) {
-    const kw = searchKeyword.trim().toLowerCase()
-    tokenSet.add(kw)
-    for (const part of kw.split(/[\s,，;；|]+/)) {
-      if (part.trim()) tokenSet.add(part.trim())
+
+  // 无 searchKeyword 时对显式传入的 searchTokens ∪ extraTokens 执行停用词过滤（全停用词回退原集）
+  const rawList: string[] = []
+  const seen = new Set<string>()
+  for (const tok of [...searchTokens, ...extraTokens]) {
+    const norm = (tok || '').trim().toLowerCase()
+    if (norm && !seen.has(norm)) {
+      seen.add(norm)
+      rawList.push(norm)
     }
   }
-  for (const extra of extraTokens) {
-    if (extra && extra.trim()) tokenSet.add(extra.trim().toLowerCase())
-  }
-  return Array.from(tokenSet)
+  const cleaned = rawList.filter(t => !isSearchStopword(t))
+  return cleaned.length > 0 ? cleaned : rawList
 }
 
 /**
@@ -189,7 +213,7 @@ export function resolveTagHighlightTokens(
     isKeywordMatch ||
     activeTokens.some(tok => {
       const normTok = tok.trim().toLowerCase()
-      return normTok.length >= 2 && normTok.includes(normTag)
+      return canReverseMatchTag(normTag, normTok)
     })
   ) {
     return [...activeTokens, tag]
