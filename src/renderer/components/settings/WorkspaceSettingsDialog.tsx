@@ -178,6 +178,7 @@ export const WorkspaceSettingsDialog: React.FC = () => {
   const [manualAuditFilterMode, setManualAuditFilterMode] = useState<AuditFilterMode | null>(null)
   const [manualWizardMode, setManualWizardMode] = useState<boolean | null>(null)
   const [isWizardDismissed, setIsWizardDismissed] = useState<boolean>(false)
+  const [wizardStep, setWizardStep] = useState<1 | 2>(1)
   const [hardwareInfo, setHardwareInfo] = useState<HardwareInfo | null>(null)
   const [visitedTabs, setVisitedTabs] = useState<Set<WorkspaceTabId>>(() => new Set())
   const [highlightedFieldKey, setHighlightedFieldKey] = useState<string | null>(null)
@@ -295,6 +296,7 @@ export const WorkspaceSettingsDialog: React.FC = () => {
       setManualWorkspaceId(nextId)
       setManualWizardMode(false)
       setIsWizardDismissed(false)
+      setWizardStep(1)
     })
   }
 
@@ -302,6 +304,7 @@ export const WorkspaceSettingsDialog: React.FC = () => {
     requestLeaveAction(() => {
       setIsWizardDismissed(false)
       setManualWizardMode(true)
+      setWizardStep(1)
     })
   }
 
@@ -313,6 +316,7 @@ export const WorkspaceSettingsDialog: React.FC = () => {
       setManualAuditFilterMode(null)
       setManualWizardMode(null)
       setIsWizardDismissed(false)
+      setWizardStep(1)
       setVisitedTabs(new Set())
       setHighlightedFieldKey(null)
     }
@@ -536,20 +540,19 @@ export const WorkspaceSettingsDialog: React.FC = () => {
 
   return (
     <Dialog open={isOpen} onOpenChange={open => !open && void handleRequestClose()}>
-      <DialogContent className="max-w-7xl sm:max-w-7xl w-[94vw] h-[86vh] flex flex-col p-0 bg-background dark:bg-card text-foreground border-4 border-border rounded-2xl shadow-2xl transform-gpu [contain:content]">
-        {/* 顶部 Header：标题与状态概览 (pr-16 预留右上角绝对定位关闭按钮空间，杜绝重叠) */}
-        <DialogHeader className="pl-6 pr-14 sm:pr-16 py-3.5 border-b flex-shrink-0 flex flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0 flex-1">
-            <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-              <MaterialIcon icon="folder_special" className="text-xl" />
-            </div>
-
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <DialogTitle className="text-lg font-bold">{t('工作目录设置')}</DialogTitle>
-
-                {/* 状态徽标 */}
-                {activeWorkspace && (
+      <DialogContent className="max-w-7xl sm:max-w-7xl w-[94vw] h-[90vh] sm:h-[86vh] flex flex-col p-0 bg-background dark:bg-card text-foreground border-4 border-border rounded-2xl shadow-2xl transform-gpu [contain:content]">
+        {/* 顶部 Header：向导模式下直接融合替换为「工作目录工作流向导」标题与步骤指示条，节省小屏纵向空间 (pr-12~16 预留右上角关闭按钮) */}
+        {activeWorkspace && showWizard ? (
+          <DialogHeader className="pl-4 sm:pl-5 pr-12 sm:pr-14 py-2.5 border-b flex-shrink-0 flex flex-row items-center justify-between gap-3 flex-wrap">
+            <div className="flex items-center gap-2.5 min-w-0 flex-1">
+              <div className="w-7 h-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
+                FF
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <DialogTitle className="text-sm sm:text-base font-bold leading-tight">
+                    {t('工作目录工作流向导')}
+                  </DialogTitle>
                   <span
                     className={cn(
                       'text-[11px] font-semibold px-2 py-0.5 rounded-full flex items-center gap-1 shrink-0',
@@ -570,106 +573,180 @@ export const WorkspaceSettingsDialog: React.FC = () => {
                       </>
                     )}
                   </span>
-                )}
+                </div>
+                <DialogDescription className="text-[11px] text-muted-foreground truncate mt-0.5">
+                  {activeWorkspace.path}
+                </DialogDescription>
               </div>
-
-              <DialogDescription className="text-xs text-muted-foreground truncate mt-0.5">
-                {activeWorkspace ? activeWorkspace.path : t('针对当前所选工作目录独立生效')}
-              </DialogDescription>
             </div>
-          </div>
 
-          {/* SLICE-08：三态配置总览横幅（向导模式隐藏；未绑定工作流切换为通用配置文案） */}
-          {activeWorkspace && !showWizard && (
-            <div className="flex items-center gap-2 shrink-0 flex-wrap justify-end">
-              {/* 主题归属标识：已绑定显示工作流名称，未绑定显式显示通用配置 */}
-              {hasBoundWorkflow ? (
-                <span className="inline-flex items-center rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
-                  {(parsedConfig.status === 'ready'
-                    ? (parsedConfig as unknown as { workflowName?: string }).workflowName
-                    : undefined) || t('已绑定工作流')}
-                </span>
-              ) : (
-                <span className="inline-flex items-center rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
-                  {t('未绑定工作流（通用配置）')}
-                </span>
-              )}
-
-              {/* 🔵 基础计数胶囊：已绑定工作流显示「工作流默认」，未绑定显示「默认配置」，点击直达配置审计 */}
+            {/* 融合步骤胶囊指示器 */}
+            <div className="flex items-center gap-1.5 text-xs font-semibold shrink-0">
               <button
                 type="button"
-                onClick={() => handleOpenAuditWithFilter('all')}
-                title={t('点击在配置审计中查看全部参数')}
-                className="inline-flex items-center gap-1 rounded-full bg-blue-500/10 px-2 py-0.5 text-[11px] font-medium text-blue-600 hover:bg-blue-500/20 dark:text-blue-400 transition-colors cursor-pointer"
+                className={cn(
+                  'flex items-center gap-1.5 px-2.5 py-1 rounded-full transition-all cursor-pointer',
+                  wizardStep === 1
+                    ? 'bg-primary text-primary-foreground shadow-xs'
+                    : 'bg-emerald-600 text-white shadow-2xs'
+                )}
+                onClick={() => setWizardStep(1)}
               >
-                <span className="h-1.5 w-1.5 rounded-full bg-blue-500" aria-hidden="true" />
-                {hasBoundWorkflow ? t('工作流默认') : t('默认配置')}
-                <span className="font-semibold">{effectiveSummary.defaultCount}</span>
+                <span className="w-4 h-4 rounded-full bg-white/20 flex items-center justify-center text-[10px]">
+                  1
+                </span>
+                <span>{t('选择工作流')}</span>
               </button>
-
-              {/* 🟣 用户自定义（>0 时展示，点击直达配置审计并筛选仅已自定义） */}
-              {effectiveSummary.userCustomCount > 0 && (
-                <button
-                  type="button"
-                  onClick={() => handleOpenAuditWithFilter('custom')}
-                  title={t('点击在配置审计中查看已自定义项')}
-                  className="inline-flex items-center gap-1 rounded-full bg-purple-500/10 px-2 py-0.5 text-[11px] font-medium text-purple-600 hover:bg-purple-500/20 dark:text-purple-400 transition-colors cursor-pointer"
-                >
-                  <span className="h-1.5 w-1.5 rounded-full bg-purple-500" aria-hidden="true" />
-                  {t('用户自定义')}
-                  <span className="font-semibold">{effectiveSummary.userCustomCount}</span>
-                </button>
-              )}
-
-              {/* 🟠 环境自动降级（按根因去重后 >0 时琥珀色醒目展示，点击直达配置审计并筛选仅受限降级） */}
-              {effectiveSummary.degradedCount > 0 && (
-                <button
-                  type="button"
-                  onClick={() => handleOpenAuditWithFilter('degraded')}
-                  title={t('点击在配置审计中查看受限降级项')}
-                  className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-700 hover:bg-amber-500/25 dark:text-amber-300 transition-colors cursor-pointer"
-                >
-                  <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" />
-                  {t('环境自动降级')}
-                  <span className="font-semibold">{effectiveSummary.degradedCount}</span>
-                </button>
-              )}
-
-              {/* 全量重置按钮：已绑定显示「恢复工作流默认」，未绑定显示「跟随全局设置」 */}
-              {parsedConfig.status === 'ready' && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-7 px-2 text-[11px] text-muted-foreground hover:text-foreground"
-                  onClick={() => {
-                    void submitWorkspacePolicyMutation(activeWorkspace.id!, {
-                      restoreWorkflowDefault: true
-                    })
-                      .then(result => {
-                        if (result.success) {
-                          useLayoutSwitcherStore.getState().clearUserLayout(activeWorkspace.id!)
-                          toast.success(
-                            hasBoundWorkflow ? t('已恢复工作流默认配置') : t('已恢复跟随全局设置')
-                          )
-                          void refreshWorkspaceData()
-                          void refreshRuntime()
-                        } else {
-                          toast.error(getMutationErrorText(result, t('恢复默认配置失败')))
-                        }
-                      })
-                      .catch(err => {
-                        console.warn('[WorkspaceSettingsDialog] 恢复默认配置异常:', err)
-                        toast.error(err instanceof Error ? err.message : t('恢复默认配置失败'))
-                      })
-                  }}
-                >
-                  <RotateCcw className="mr-1 h-3 w-3" />
-                  {hasBoundWorkflow ? t('恢复工作流默认') : t('跟随全局设置')}
-                </Button>
-              )}
+              <div className="w-4 h-0.5 bg-border/80" />
+              <div
+                className={cn(
+                  'flex items-center gap-1.5 px-2.5 py-1 rounded-full transition-all',
+                  wizardStep === 2
+                    ? 'bg-primary text-primary-foreground shadow-xs'
+                    : 'bg-muted text-muted-foreground'
+                )}
+              >
+                <span className="w-4 h-4 rounded-full bg-black/10 dark:bg-white/10 flex items-center justify-center text-[10px]">
+                  2
+                </span>
+                <span>{t('包含与排除规则确认')}</span>
+              </div>
             </div>
-          )}
-        </DialogHeader>
+          </DialogHeader>
+        ) : (
+          <DialogHeader className="pl-6 pr-14 sm:pr-16 py-3.5 border-b flex-shrink-0 flex flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0 flex-1">
+              <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                <MaterialIcon icon="folder_special" className="text-xl" />
+              </div>
+
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <DialogTitle className="text-lg font-bold">{t('工作目录设置')}</DialogTitle>
+
+                  {/* 状态徽标 */}
+                  {activeWorkspace && (
+                    <span
+                      className={cn(
+                        'text-[11px] font-semibold px-2 py-0.5 rounded-full flex items-center gap-1 shrink-0',
+                        isPending
+                          ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                          : 'bg-green-500/15 text-green-600 dark:text-green-400'
+                      )}
+                    >
+                      {isPending ? (
+                        <>
+                          <Clock className="w-3 h-3" />
+                          <span>{t('未绑定工作流')}</span>
+                        </>
+                      ) : (
+                        <>
+                          <CheckCircle2 className="w-3 h-3" />
+                          <span>{t('已就绪')}</span>
+                        </>
+                      )}
+                    </span>
+                  )}
+                </div>
+
+                <DialogDescription className="text-xs text-muted-foreground truncate mt-0.5">
+                  {activeWorkspace ? activeWorkspace.path : t('针对当前所选工作目录独立生效')}
+                </DialogDescription>
+              </div>
+            </div>
+
+            {/* SLICE-08：三态配置总览横幅（向导模式隐藏；未绑定工作流切换为通用配置文案） */}
+            {activeWorkspace && !showWizard && (
+              <div className="flex items-center gap-2 shrink-0 flex-wrap justify-end">
+                {/* 主题归属标识：已绑定显示工作流名称，未绑定显式显示通用配置 */}
+                {hasBoundWorkflow ? (
+                  <span className="inline-flex items-center rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
+                    {(parsedConfig.status === 'ready'
+                      ? (parsedConfig as unknown as { workflowName?: string }).workflowName
+                      : undefined) || t('已绑定工作流')}
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                    {t('未绑定工作流（通用配置）')}
+                  </span>
+                )}
+
+                {/* 🔵 基础计数胶囊：已绑定工作流显示「工作流默认」，未绑定显示「默认配置」，点击直达配置审计 */}
+                <button
+                  type="button"
+                  onClick={() => handleOpenAuditWithFilter('all')}
+                  title={t('点击在配置审计中查看全部参数')}
+                  className="inline-flex items-center gap-1 rounded-full bg-blue-500/10 px-2 py-0.5 text-[11px] font-medium text-blue-600 hover:bg-blue-500/20 dark:text-blue-400 transition-colors cursor-pointer"
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-blue-500" aria-hidden="true" />
+                  {hasBoundWorkflow ? t('工作流默认') : t('默认配置')}
+                  <span className="font-semibold">{effectiveSummary.defaultCount}</span>
+                </button>
+
+                {/* 🟣 用户自定义（>0 时展示，点击直达配置审计并筛选仅已自定义） */}
+                {effectiveSummary.userCustomCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => handleOpenAuditWithFilter('custom')}
+                    title={t('点击在配置审计中查看已自定义项')}
+                    className="inline-flex items-center gap-1 rounded-full bg-purple-500/10 px-2 py-0.5 text-[11px] font-medium text-purple-600 hover:bg-purple-500/20 dark:text-purple-400 transition-colors cursor-pointer"
+                  >
+                    <span className="h-1.5 w-1.5 rounded-full bg-purple-500" aria-hidden="true" />
+                    {t('用户自定义')}
+                    <span className="font-semibold">{effectiveSummary.userCustomCount}</span>
+                  </button>
+                )}
+
+                {/* 🟠 环境自动降级（按根因去重后 >0 时琥珀色醒目展示，点击直达配置审计并筛选仅受限降级） */}
+                {effectiveSummary.degradedCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => handleOpenAuditWithFilter('degraded')}
+                    title={t('点击在配置审计中查看受限降级项')}
+                    className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-700 hover:bg-amber-500/25 dark:text-amber-300 transition-colors cursor-pointer"
+                  >
+                    <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" />
+                    {t('环境自动降级')}
+                    <span className="font-semibold">{effectiveSummary.degradedCount}</span>
+                  </button>
+                )}
+
+                {/* 全量重置按钮：已绑定显示「恢复工作流默认」，未绑定显示「跟随全局设置」 */}
+                {parsedConfig.status === 'ready' && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-7 px-2 text-[11px] text-muted-foreground hover:text-foreground"
+                    onClick={() => {
+                      void submitWorkspacePolicyMutation(activeWorkspace.id!, {
+                        restoreWorkflowDefault: true
+                      })
+                        .then(result => {
+                          if (result.success) {
+                            useLayoutSwitcherStore.getState().clearUserLayout(activeWorkspace.id!)
+                            toast.success(
+                              hasBoundWorkflow ? t('已恢复工作流默认配置') : t('已恢复跟随全局设置')
+                            )
+                            void refreshWorkspaceData()
+                            void refreshRuntime()
+                          } else {
+                            toast.error(getMutationErrorText(result, t('恢复默认配置失败')))
+                          }
+                        })
+                        .catch(err => {
+                          console.warn('[WorkspaceSettingsDialog] 恢复默认配置异常:', err)
+                          toast.error(err instanceof Error ? err.message : t('恢复默认配置失败'))
+                        })
+                    }}
+                  >
+                    <RotateCcw className="mr-1 h-3 w-3" />
+                    {hasBoundWorkflow ? t('恢复工作流默认') : t('跟随全局设置')}
+                  </Button>
+                )}
+              </div>
+            )}
+          </DialogHeader>
+        )}
 
         {/* 主体内容区 */}
         <div className="flex flex-1 overflow-hidden">
@@ -684,6 +761,9 @@ export const WorkspaceSettingsDialog: React.FC = () => {
                 <LazyWorkspaceSetupWizard
                   workspace={activeWorkspace}
                   hardwareInfo={hardwareInfo}
+                  step={wizardStep}
+                  onStepChange={setWizardStep}
+                  hideHeader={true}
                   onSkip={handleSkipWizard}
                   onFinish={async (mode, readyConfig) => {
                     const prevWorkflowId =
