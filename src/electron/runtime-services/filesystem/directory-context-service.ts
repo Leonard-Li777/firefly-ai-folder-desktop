@@ -823,9 +823,7 @@ export class DirectoryContextService {
       // 查询所属工作区记录（含绑定的工作流ID与工作区级配置 JSON），使用 isPathEqual/isSubPath 严防同前缀路径误匹配
       try {
         const wsRows = this.db
-          .prepare(
-            `SELECT path, bound_workflow_id, workspace_config FROM workspaces`
-          )
+          .prepare(`SELECT path, bound_workflow_id, workspace_config FROM workspaces`)
           .all() as Array<{
           path: string
           bound_workflow_id?: string | null
@@ -834,9 +832,7 @@ export class DirectoryContextService {
 
         const matchedWsRows = wsRows
           .filter(
-            w =>
-              w.path &&
-              (isPathEqual(w.path, directoryPath) || isSubPath(w.path, directoryPath))
+            w => w.path && (isPathEqual(w.path, directoryPath) || isSubPath(w.path, directoryPath))
           )
           .sort((a, b) => b.path.length - a.path.length)
 
@@ -1087,10 +1083,10 @@ export class DirectoryContextService {
 
       // 工作流规则兜底（严格排除 current_only 与被祖先 current_only 阻断的场景）：
       // - 子目录：仅 inherit 模式、未命中祖先广播且未被祖先 current_only 阻断时回退工作流
-      // - 根目录：仅 broadcast 模式且用户未显式自定义该字段时回退工作流
+      // - 根目录：非 current_only（根目录仅 broadcast / current_only 两种语义，历史/默认 inherit 等价 broadcast）且未显式自定义时回退工作流
       if (wfNaming) {
         const allowWorkflowPattern = isRoot
-          ? inheritMode.namingPattern === 'broadcast' && !hasExplicitCustomPattern
+          ? inheritMode.namingPattern !== 'current_only' && !hasExplicitCustomPattern
           : inheritMode.namingPattern === 'inherit' &&
             !effective.inheritedFrom?.namingPattern &&
             !blockedByAncestor.namingPattern
@@ -1099,7 +1095,7 @@ export class DirectoryContextService {
         }
 
         const allowWorkflowTemplate = isRoot
-          ? inheritMode.namingTemplate === 'broadcast' && !hasExplicitCustomTemplate
+          ? inheritMode.namingTemplate !== 'current_only' && !hasExplicitCustomTemplate
           : inheritMode.namingTemplate === 'inherit' &&
             !effective.inheritedFrom?.namingTemplate &&
             !blockedByAncestor.namingTemplate
@@ -1112,11 +1108,11 @@ export class DirectoryContextService {
       if (!storedCurrent) {
         const hasAnyEffectiveValue = Boolean(
           effective.analysisStrategy?.trim() ||
-            effective.namingPattern?.trim() ||
-            effective.namingTemplate?.trim() ||
-            effective.inheritedFrom?.analysisStrategy ||
-            effective.inheritedFrom?.namingPattern ||
-            effective.inheritedFrom?.namingTemplate
+          effective.namingPattern?.trim() ||
+          effective.namingTemplate?.trim() ||
+          effective.inheritedFrom?.analysisStrategy ||
+          effective.inheritedFrom?.namingPattern ||
+          effective.inheritedFrom?.namingTemplate
         )
         if (!hasAnyEffectiveValue) {
           return null
@@ -1304,17 +1300,17 @@ export class DirectoryContextService {
             )
             const isSameWorkflowFallback = Boolean(
               subConfig &&
-                subInheritMode === 'inherit' &&
-                !subInheritedFrom &&
-                !currentInheritedFrom &&
-                (subConfig.namingTemplate?.trim() || '') === template
+              subInheritMode === 'inherit' &&
+              !subInheritedFrom &&
+              !currentInheritedFrom &&
+              (subConfig.namingTemplate?.trim() || '') === template
             )
             const isSameAncestorSource = Boolean(
               inheritMode === 'inherit' &&
-                currentInheritedFrom &&
-                subInheritMode === 'inherit' &&
-                subInheritedFrom &&
-                isPathEqual(subInheritedFrom, currentInheritedFrom)
+              currentInheritedFrom &&
+              subInheritMode === 'inherit' &&
+              subInheritedFrom &&
+              isPathEqual(subInheritedFrom, currentInheritedFrom)
             )
             if (isInheritedFromCurrent || isSameAncestorSource || isSameWorkflowFallback) {
               targetRows.push({ ...row, resolvedTemplate: template })
