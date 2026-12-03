@@ -1025,13 +1025,68 @@ export class EngineHotUpdateService {
         }
       }
 
+      // Windows 侧对热更槽位内的 llama-model-download* 显式执行 ensureAppLocalVcrt（单调升级 + 全集 CRT 校验），
+      // 防止远端热更包自带旧版 <14.40 CRT 或截断 DLL 时穿透至 System32 触发 0xC0000005。
+      if (platform === 'win32') {
+        const candidateBinRoots = [
+          path.join(exeDir, 'bin'),
+          path.join(exeDir, 'build', 'extraResources', 'bin'),
+          path.join(exeDir, 'extraResources', 'bin')
+        ].filter(d => fs.existsSync(d))
+        const downloaderDirs: string[] = []
+        for (const binRoot of candidateBinRoots) {
+          for (const ent of fs.readdirSync(binRoot, { withFileTypes: true })) {
+            if (!ent.isDirectory()) continue
+            if (
+              ent.name === 'llama-model-download' ||
+              ent.name.startsWith('llama-model-download-')
+            ) {
+              const dir = path.join(binRoot, ent.name)
+              if (fs.existsSync(path.join(dir, 'llama-model-download.exe'))) {
+                downloaderDirs.push(dir)
+              }
+            }
+          }
+        }
+        if (downloaderDirs.length > 0) {
+          const bundledVcrtCandidates = [
+            path.join(this.bundledResourcesDir, 'bin', 'omni'),
+            ...(bundledRoot
+              ? [path.join(bundledRoot, 'build', 'extraResources', 'bin', 'llama-model-download')]
+              : [])
+          ].filter(d => fs.existsSync(d))
+          const vcrtSourceDir = bundledVcrtCandidates[0]
+          for (const dlDir of downloaderDirs) {
+            if (!vcrtSourceDir) {
+              errors.push(
+                `llama-model-download 缺少随包 VC++ 14.40+ 运行库来源，无法水合: ${dlDir}`
+              )
+              continue
+            }
+            const vcrtRes = ensureAppLocalVcrt(dlDir, vcrtSourceDir, {
+              renameFn: this.renameFn,
+              backoffMs: this.avBackoffMs
+            })
+            for (const f of vcrtRes.repairedFiles) {
+              repairedFiles.push(path.relative(slotDir, path.join(dlDir, f)).replace(/\\/g, '/'))
+            }
+            if (!vcrtRes.ok) {
+              errors.push(...vcrtRes.errors.map(e => `[llama-model-download] ${e}`))
+            }
+          }
+        }
+      }
+
       const filesInSlot = collectRelativeFilesInDir(slotDir)
       const closure = verifyCompanionClosure({ engineId, platform, filesInSlot })
+      const allErrors = closure.errors.concat(errors)
       return {
-        ok: closure.ok,
-        errors: closure.errors,
+        ok: closure.ok && errors.length === 0,
+        errors: allErrors,
         repairedFiles,
-        ...(closure.ok ? {} : { errorCode: 'ERR_COMPANION_CLOSURE_FAILED' as const })
+        ...(closure.ok && errors.length === 0
+          ? {}
+          : { errorCode: 'ERR_COMPANION_CLOSURE_FAILED' as const })
       }
     }
 

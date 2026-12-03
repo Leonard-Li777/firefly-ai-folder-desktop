@@ -799,4 +799,45 @@ describe('EngineHotUpdateService runtime wiring', () => {
     expect(bypassed.action).toBe('swapped')
     expect(prepareCalls).toBe(3)
   })
+
+  it('firefly-ai-engine 热更槽位内 llama-model-download 携带旧版 <14.40 CRT 时由 ensureAppLocalVcrt 单调替换', () => {
+    const bundledResDir = path.join(tmpDir, 'bundled-res-eng-vcrt')
+    const bundledOmniDir = path.join(bundledResDir, 'bin', 'omni')
+    const bundledEngDir = path.join(bundledResDir, 'bin', 'firefly-ai-engine')
+    fs.mkdirSync(bundledOmniDir, { recursive: true })
+    fs.mkdirSync(path.join(bundledEngDir, 'build', 'extraResources', 'model'), { recursive: true })
+    fs.writeFileSync(
+      path.join(bundledEngDir, 'build', 'extraResources', 'model', 'model_zh.json'),
+      '{"models":[]}'
+    )
+    const vcrtNew = buildTestPeBuffer({ major: 14, minor: 44, tag: 'NEW-1444' })
+    const vcrtOld = buildTestPeBuffer({ major: 14, minor: 29, tag: 'OLD-1429' })
+    for (const dll of OMNI_VCRT_CORE_DLLS) {
+      fs.writeFileSync(path.join(bundledOmniDir, dll), vcrtNew)
+    }
+
+    // 热更槽位自带 llama-model-download.exe 及旧版 14.29 CRT
+    const slotDir = path.join(tmpDir, 'eng-slot-old-vcrt')
+    const dlDir = path.join(slotDir, 'bin', 'llama-model-download')
+    fs.mkdirSync(dlDir, { recursive: true })
+    fs.writeFileSync(path.join(slotDir, 'firefly-ai-engine.exe'), 'eng-exe')
+    fs.writeFileSync(path.join(dlDir, 'llama-model-download.exe'), 'lmd-exe')
+    for (const dll of OMNI_VCRT_CORE_DLLS) {
+      fs.writeFileSync(path.join(dlDir, dll), vcrtOld)
+    }
+
+    const svc = new EngineHotUpdateService({
+      stateFilePath: path.join(tmpDir, 'eng-vcrt-state', 'state.json'),
+      desktopVersion: '4.1.0',
+      platform: 'win32',
+      bundledResourcesDir: bundledResDir
+    })
+
+    const res = svc.ensureSlotCompanionsReady('firefly-ai-engine', slotDir, bundledEngDir, 'win32')
+    expect(res.ok).toBe(true)
+    for (const dll of OMNI_VCRT_CORE_DLLS) {
+      const content = fs.readFileSync(path.join(dlDir, dll)).toString('utf8')
+      expect(content).toContain('NEW-1444')
+    }
+  })
 })
