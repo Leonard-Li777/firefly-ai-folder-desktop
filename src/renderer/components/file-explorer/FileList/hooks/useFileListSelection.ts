@@ -481,25 +481,6 @@ export const useFileListSelection = ({
         })
       }
 
-      const handleWindowBlur = () => {
-        stopEdgeAutoScroll()
-        window.removeEventListener('mousemove', handleMouseMove)
-        window.removeEventListener('mouseup', handleMouseUp)
-        window.removeEventListener('blur', handleWindowBlur)
-        if (originalUserSelect !== null) {
-          document.body.style.userSelect = originalUserSelect
-        }
-        containerRef.current?.classList.remove('is-drag-selecting')
-        if (rafRef.current !== null) {
-          cancelAnimationFrame(rafRef.current)
-          rafRef.current = null
-        }
-        if (isDraggingRef.current) {
-          useDragSelectStore.getState().endDrag()
-          isDraggingRef.current = false
-        }
-      }
-
       const handleMouseUp = (upEvent: MouseEvent) => {
         stopEdgeAutoScroll()
         window.removeEventListener('mousemove', handleMouseMove)
@@ -586,6 +567,25 @@ export const useFileListSelection = ({
           }
         } else {
           emitSelection(newlySelectedItems, true)
+        }
+      }
+
+      const handleWindowBlur = () => {
+        stopEdgeAutoScroll()
+        window.removeEventListener('mousemove', handleMouseMove)
+        window.removeEventListener('mouseup', handleMouseUp)
+        window.removeEventListener('blur', handleWindowBlur)
+        if (originalUserSelect !== null) {
+          document.body.style.userSelect = originalUserSelect
+        }
+        containerRef.current?.classList.remove('is-drag-selecting')
+        if (rafRef.current !== null) {
+          cancelAnimationFrame(rafRef.current)
+          rafRef.current = null
+        }
+        if (isDraggingRef.current) {
+          useDragSelectStore.getState().endDrag()
+          isDraggingRef.current = false
         }
       }
 
@@ -832,9 +832,9 @@ export const useFileListSelection = ({
             : undefined)
         previewState.toggleQuickLook(
           {
-            path: targetItem.path,
-            name: (targetItem as any).smartName || targetItem.name || '',
-            ext,
+            filePath: targetItem.path,
+            fileName: (targetItem as any).smartName || targetItem.name || '',
+            extension: ext,
             currentTime: targetCurrentTime,
             highlightRange: targetHighlightRange
           },
