@@ -35,6 +35,10 @@ import {
   DEFAULT_UNBOUND_AI_CONFIG
 } from '@firefly/types'
 import {
+  FileCategory,
+  getFileCategory,
+  LogCategory,
+  logger,
   VideoAnalysisProfile,
   VideoCutSensitivity,
   VIDEO_ANALYSIS_PRESETS,
@@ -72,6 +76,66 @@ import {
   AsrDurationCapSlider,
   VideoAnalysisEstimateCard
 } from './BasicAIEngineTab.parts'
+
+/**
+ * #125：单一判定源——复用 @firefly/shared 纯函数检测白名单与自定义包含规则是否命中音视频扩展名
+ * （结合 asr_sensevoice_onnx 工作流默认态）。仅当工作流显式限定了非音视频扩展名且未默认启用语音听写时返回 true。
+ */
+export function detectNonAudioVideoWorkflow(
+  workspace: Pick<WorkspaceDirectory, 'whitelist_patterns'>,
+  parsedConfig: WorkspaceConfig
+): boolean {
+  const wfPluginDefaults =
+    parsedConfig.status === 'ready' ? parsedConfig.workflowPluginDefaults : undefined
+  if (wfPluginDefaults?.includes('asr_sensevoice_onnx')) {
+    return false
+  }
+
+  const candidates: string[] = []
+  let rawWhitelist: unknown = workspace.whitelist_patterns
+  if (typeof rawWhitelist === 'string') {
+    try {
+      rawWhitelist = JSON.parse(rawWhitelist)
+    } catch (err) {
+      logger.warn(
+        LogCategory.RENDERER,
+        '[BasicAIEngineTab] 解析 whitelist_patterns JSON 失败，回退空列表:',
+        err
+      )
+      rawWhitelist = []
+    }
+  }
+  if (Array.isArray(rawWhitelist)) {
+    for (const item of rawWhitelist) {
+      if (typeof item === 'string' && item.trim()) {
+        candidates.push(item.trim())
+      }
+    }
+  }
+  if (parsedConfig.status === 'ready' && Array.isArray(parsedConfig.customIncludeRules)) {
+    for (const rule of parsedConfig.customIncludeRules) {
+      if (
+        rule &&
+        rule.isActive !== false &&
+        typeof rule.value === 'string' &&
+        rule.value.trim()
+      ) {
+        candidates.push(rule.value.trim())
+      }
+    }
+  }
+
+  if (candidates.length === 0) {
+    return false
+  }
+
+  const hasAudioOrVideo = candidates.some(pattern => {
+    const normalized = pattern.replace(/^\*+/, '').trim()
+    const category = getFileCategory(normalized)
+    return category === FileCategory.VIDEO || category === FileCategory.AUDIO
+  })
+  return !hasAudioOrVideo
+}
 
 export const BasicAIEngineTab: React.FC<BasicAIEngineTabProps> = ({
   workspace,
@@ -280,6 +344,10 @@ export const BasicAIEngineTab: React.FC<BasicAIEngineTabProps> = ({
       ? dirPluginOverrides.asr_sensevoice_onnx
       : Boolean(wfPluginDefaults?.includes('asr_sensevoice_onnx'))
   const isAsrCascadedOff = !asrPluginReady || !isAsrEnabledForDir
+  const isNonAudioVideoWorkflow = useMemo(
+    () => detectNonAudioVideoWorkflow(workspace, parsedConfig),
+    [workspace, parsedConfig]
+  )
 
   // 工作流基线所属档位（与 videoProfile 推导同区间逻辑，但以纯基线 baseDerived 为准、不含用户覆盖）。
   // 三档全局预设 (VIDEO_ANALYSIS_PRESETS) 与工作流个性化基线可能不一致（如基线 quotaMax=16 落在
@@ -1075,7 +1143,21 @@ export const BasicAIEngineTab: React.FC<BasicAIEngineTabProps> = ({
                         />
                       )
                     })()}
-                    <div className={cn('space-y-4', isAsrCascadedOff && 'opacity-50')}>
+                    {isNonAudioVideoWorkflow && (
+                      <div
+                        data-testid="non-av-workflow-asr-hint"
+                        className="rounded-md border border-border/60 bg-muted/40 px-3 py-2 text-xs text-muted-foreground"
+                      >
+                        {t('当前工作流暂不包含音视频文件，以下语音听写设置不会生效')}
+                      </div>
+                    )}
+                    <div
+                      data-testid="asr-sliders-container"
+                      className={cn(
+                        'space-y-4',
+                        (isAsrCascadedOff || isNonAudioVideoWorkflow) && 'opacity-50'
+                      )}
+                    >
                       <div data-audit-field="videoAsrDurationSec">
                         <AsrDurationCapSlider
                           testIdPrefix="video-asr-cap"

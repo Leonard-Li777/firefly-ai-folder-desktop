@@ -751,29 +751,43 @@ export function useOrganizeExecution({
             fileIds
           })
           if (res) {
-            // 如果移除的标签属于泛维度（如作者 4、内容标签 28 等），同步清理 file_tags 库表定义
+            // 如果移除的标签属于泛维度（如作者 4、内容标签 28 等），受控并发清理 file_tags 库表定义
             if (
               changes.removeTags &&
               changes.removeTags.length > 0 &&
               window.electronAPI?.organizeBatch?.deleteTagGlobally
             ) {
-              for (const rt of changes.removeTags) {
-                const dimIdentifier = rt.dimensionCode || (rt as any).dimensionId
-                if (
-                  dimIdentifier === 4 ||
-                  dimIdentifier === 28 ||
-                  dimIdentifier === concept('作者') ||
-                  dimIdentifier === concept('内容标签')
-                ) {
-                  try {
-                    await window.electronAPI.organizeBatch.deleteTagGlobally(
-                      dimIdentifier,
-                      rt.tagName
+              const CONCURRENCY = 4
+              const deleteTagGlobally = window.electronAPI.organizeBatch.deleteTagGlobally
+              const panRemoveTargets = changes.removeTags
+                .map(rt => ({
+                  dimIdentifier: rt.dimensionCode || (rt as any).dimensionId,
+                  tagName: rt.tagName
+                }))
+                .filter(
+                  ({ dimIdentifier }) =>
+                    dimIdentifier === 4 ||
+                    dimIdentifier === 28 ||
+                    dimIdentifier === concept('作者') ||
+                    dimIdentifier === concept('内容标签')
+                )
+
+              for (let i = 0; i < panRemoveTargets.length; i += CONCURRENCY) {
+                const batch = panRemoveTargets.slice(i, i + CONCURRENCY)
+                const settled = await Promise.allSettled(
+                  batch.map(({ dimIdentifier, tagName }) =>
+                    deleteTagGlobally(dimIdentifier, tagName)
+                  )
+                )
+                settled.forEach((result, idx) => {
+                  if (result.status === 'rejected') {
+                    logger.warn(
+                      LogCategory.RENDERER,
+                      `[useOrganizeExecution] 清理泛维度标签失败 (${String(batch[idx].dimIdentifier)}/${batch[idx].tagName}):`,
+                      result.reason
                     )
-                  } catch {
-                    /* ignore */
                   }
-                }
+                })
               }
             }
 

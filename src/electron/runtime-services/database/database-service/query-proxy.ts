@@ -318,13 +318,15 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
     if (!this._db) throw new Error('数据库未初始化')
 
     const sep = path.sep
-    const likePattern = directoryPath.endsWith(sep)
-      ? `${directoryPath}%`
-      : `${directoryPath}${sep}%`
+    const escapeSqlLike = (value: string): string => value.replace(/[|%_]/g, match => `|${match}`)
+    const escapedDirPrefix = escapeSqlLike(
+      directoryPath.endsWith(sep) ? directoryPath : `${directoryPath}${sep}`
+    )
+    const likePattern = `${escapedDirPrefix}%`
 
-    // 1. 先一次性提取受影响的目录 ID 列表
+    // 1. 先一次性提取受影响的目录 ID 列表（ESCAPE '|' 转义通配符，保持原生路径分隔符）
     const dirRows = this._db
-      .prepare(`SELECT id FROM workspace_directories WHERE path = ? OR path LIKE ?`)
+      .prepare(`SELECT id FROM workspace_directories WHERE path = ? OR path LIKE ? ESCAPE '|'`)
       .all(directoryPath, likePattern) as { id: number }[]
     const dirIds = dirRows.map(r => r.id)
 
@@ -348,30 +350,33 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
     }
     const allFingerprints = Array.from(allFingerprintsSet)
 
-    // 1.2 [RV-03] 跨工作区孤儿文件过滤
+    // 1.2 [RV-03 / #77] 跨工作区孤儿文件过滤
     // 独占孤儿指纹 = 仅被当前重置目录集引用，未被其他工作区目录共享的指纹。
     // 共享文件（被其他工作区引用）只重置 workspace_files.is_analyzed，不清除全局摘要与向量。
-    // 使用子查询匹配目录集，杜绝在 IN 子句中重复解构大量 dirIds 突破 SQLite 变量上限
+    // 用已查出的 dirIdSet 配合走索引的 file_fingerprint IN (...) 在内存过滤，
+    // 规避 SQLite 999 变量上限并消除重复 LIKE 扫表。
+    const dirIdSet = new Set<number>(dirIds)
     const orphanFingerprintsSet = new Set<string>()
     for (let i = 0; i < allFingerprints.length; i += batchSize) {
       const batch = allFingerprints.slice(i, i + batchSize)
       const fpPlaceholders = batch.map(() => '?').join(',')
-      const orphanRows = this._db
+      const refRows = this._db
         .prepare(
-          `SELECT DISTINCT wf1.file_fingerprint
-           FROM workspace_files wf1
-           WHERE wf1.file_fingerprint IN (${fpPlaceholders})
-             AND NOT EXISTS (
-               SELECT 1 FROM workspace_files wf2
-               WHERE wf2.file_fingerprint = wf1.file_fingerprint
-                 AND wf2.directory_id NOT IN (
-                   SELECT id FROM workspace_directories WHERE path = ? OR path LIKE ?
-                 )
-             )`
+          `SELECT file_fingerprint, directory_id
+           FROM workspace_files
+           WHERE file_fingerprint IN (${fpPlaceholders})`
         )
-        .all(...batch, directoryPath, likePattern) as { file_fingerprint: string }[]
-      for (const r of orphanRows) {
-        orphanFingerprintsSet.add(r.file_fingerprint)
+        .all(...batch) as { file_fingerprint: string; directory_id: number }[]
+      const sharedInBatch = new Set<string>()
+      for (const r of refRows) {
+        if (!dirIdSet.has(r.directory_id)) {
+          sharedInBatch.add(r.file_fingerprint)
+        }
+      }
+      for (const fp of batch) {
+        if (!sharedInBatch.has(fp)) {
+          orphanFingerprintsSet.add(fp)
+        }
       }
     }
     const orphanFingerprints = Array.from(orphanFingerprintsSet)
@@ -427,7 +432,9 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
                   is_hit = 0,
                   last_hit_at = NULL,
                   canonical_vector_state = NULL,
+                  canonical_text = NULL,
                   canonical_text_hash = NULL,
+                  raw_smart_name = NULL,
                   smart_name_source = NULL,
                   smart_name_template_source = NULL,
                   smart_name = (SELECT name FROM workspace_files wf WHERE wf.file_fingerprint = files.file_fingerprint LIMIT 1)
@@ -439,6 +446,8 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
               SET content = NULL,
                   multimodal_content = NULL,
                   lrc = NULL,
+                  ocr = NULL,
+                  asr = NULL,
                   exif = NULL,
                   analysis_stats = NULL,
                   quality_score = NULL,

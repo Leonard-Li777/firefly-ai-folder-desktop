@@ -156,6 +156,25 @@ vi.mock('../stores/settings-store', () => ({
   })
 }))
 vi.mock('../stores/ai-service-store', () => ({
+  useAIServiceStore: Object.assign(
+    (selector?: (s: any) => any) => {
+      const state = {
+        isErrorDialogOpen: false,
+        errorInfo: null,
+        openErrorDialog: vi.fn(),
+        closeErrorDialog: vi.fn()
+      }
+      return typeof selector === 'function' ? selector(state) : state
+    },
+    {
+      getState: () => ({
+        isErrorDialogOpen: false,
+        errorInfo: null,
+        openErrorDialog: vi.fn(),
+        closeErrorDialog: vi.fn()
+      })
+    }
+  ),
   useAIServiceInitialization: () => ({ initializeAIService: vi.fn().mockResolvedValue(undefined) }),
   // TM-W2 / J-02：App 启动兜底 checkAIStatus 依赖热切换守卫（测试恒非切换态）
   isModelSwitchingActive: () => false

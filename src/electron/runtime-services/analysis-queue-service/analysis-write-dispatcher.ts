@@ -1,12 +1,15 @@
 import { BrowserWindow } from 'electron'
 import { LogCategory, logger } from '@firefly/shared'
-import type {
-  AnalysisQueueItem,
-  AnalysisQueueSnapshot,
-  AnalysisStats,
-  QueueLifecyclePhase,
-  VideoBackfillSnapshot,
-  WarmupHintCode
+import {
+  ANALYSIS_QUEUE_CHANNEL,
+  type AnalysisItemDelta,
+  type AnalysisQueueItem,
+  type AnalysisQueueSnapshot,
+  type AnalysisQueueUpdatePayload,
+  type AnalysisStats,
+  type AnalysisTerminalDelta,
+  type QueueMetaPatch,
+  type QueueUpdateHint
 } from '@firefly/types'
 import { t } from '@app/languages'
 import {
@@ -17,78 +20,20 @@ import {
   type BroadcastCoalescer
 } from '@pro/perf/broadcast'
 import { databaseService } from '../database/database-service'
-import { QueueManager, type QueueUpdateHint } from './queue-manager'
+import { QueueManager } from './queue-manager'
 
-export const ANALYSIS_QUEUE_CHANNEL = 'analysis-queue-updated'
+export {
+  ANALYSIS_QUEUE_CHANNEL,
+  type QueueMetaPatch,
+  type AnalysisItemDelta,
+  type AnalysisTerminalDelta,
+  type AnalysisQueueUpdatePayload
+} from '@firefly/types'
+
 export const ANALYSIS_QUEUE_BUCKET_KIND = 'analysis-queue'
 export const MAX_TERMINAL_DELTAS_PER_BUCKET = 500
 export const MAX_DELTA_ITEMS_PER_BUCKET = 500
 const OVERFLOW_WARN_THROTTLE_MS = 5000
-
-export interface QueueMetaPatch {
-  running: boolean
-  status?: string
-  activeRunningWorkspaceId: number | null
-  runningWorkspaceStack: number[]
-  /** 显式 null 表示清空已有值（防止 JSON 丢弃 undefined 导致前端残留旧态） */
-  currentItemId?: number | null
-  currentAnalyzingItem?: AnalysisQueueItem | null
-  lifecyclePhase?: QueueLifecyclePhase
-  warmupHintCode?: WarmupHintCode | null
-  videoBackfill?: VideoBackfillSnapshot
-}
-
-export interface AnalysisItemDelta {
-  id: number
-  workspaceId?: number | string | null
-  status: 'pending' | 'analyzing' | 'completed' | 'failed'
-  progress: number
-  stage?: number
-  analysisStage?: number
-  analysisStats?: AnalysisStats
-  /** 显式 null 表示清除历史降级/错误状态（如失败项重试回 pending） */
-  analysisStatus?: 'analysis_degraded' | null
-  degradedMetadata?: Record<string, unknown> | null
-  error?: string | null
-  fromCache?: boolean
-  updatedAt: number
-}
-
-export interface AnalysisTerminalDelta {
-  id: number
-  path: string
-  workspaceId?: number | string | null
-  status: 'completed' | 'failed'
-  error?: string
-  updatedAt: number
-  isDirectory?: boolean
-  itemType?: 'file' | 'directory'
-}
-
-export type AnalysisQueueUpdatePayload =
-  | {
-      channel: typeof ANALYSIS_QUEUE_CHANNEL
-      frameType: 'full'
-      wsId: string
-      seq: number
-      snapshotSeq: number
-      resyncRequired?: boolean
-      snapshot: AnalysisQueueSnapshot
-      terminalDeltas: AnalysisTerminalDelta[]
-    }
-  | {
-      channel: typeof ANALYSIS_QUEUE_CHANNEL
-      frameType: 'delta'
-      wsId: string
-      seq: number
-      snapshotSeq: number
-      resyncRequired?: boolean
-      metaPatch: QueueMetaPatch
-      addedItems?: AnalysisQueueItem[]
-      removedIds?: number[]
-      itemDeltas: AnalysisItemDelta[]
-      terminalDeltas: AnalysisTerminalDelta[]
-    }
 
 interface BucketDeltaBuffer {
   /** 同窗口 full 优先覆盖 delta（不变量 #1） */
