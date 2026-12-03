@@ -2698,7 +2698,14 @@ describe('PRD-0058 / Branch Dimension Node Isolation & Count SSOT - 跨分支同
     expect(dslr2!.hostScopeCode || '').not.toContain('.cluster_')
 
     // 8 -> 3 -> 2 -> 8 跨刻度勾选态自愈与 getSelectedTagsFromSet 零 .cluster_ 路径泄露断言
-    const key8 = makeTagKey(28, '单反相机', '摄影器材', l2Code, false, `/builtin.content_tags/${l1Code}/${l2Code}/_ext.dslr`)
+    const key8 = makeTagKey(
+      28,
+      '单反相机',
+      '摄影器材',
+      l2Code,
+      false,
+      `/builtin.content_tags/${l1Code}/${l2Code}/_ext.dslr`
+    )
     const mig8to3 = migrateTagKeysAcrossScale({
       prevSelected: new Set([key8]),
       prevStack: [key8],
@@ -2717,7 +2724,11 @@ describe('PRD-0058 / Branch Dimension Node Isolation & Count SSOT - 跨分支同
     })
     expect(mig3to2.migratedSelected.size).toBe(1)
 
-    const selectedAt2 = getSelectedTagsFromSet(mig3to2.migratedSelected, [group], mig3to2.migratedParentMap)
+    const selectedAt2 = getSelectedTagsFromSet(
+      mig3to2.migratedSelected,
+      [group],
+      mig3to2.migratedParentMap
+    )
     expect(selectedAt2.length).toBe(1)
     expect(selectedAt2[0].tagValue).toBe('单反相机')
     for (const p of selectedAt2[0].codePaths || []) {
@@ -2837,7 +2848,8 @@ describe('PRD-0058 / Branch Dimension Node Isolation & Count SSOT - 跨分支同
     const tree8 = buildDimensionTree([group], null, null, 0, 8, pathCountMap, true)
     const ontoNode = tree8[0].tags.find(t => t.code === 'omw.09334396.n')!
     expect(ontoNode.fileCount).toBe(4)
-    const ontoChildren = tree8[0].childTags?.get('builtin.content_tags::omw.09334396.n')?.[0]?.tags || []
+    const ontoChildren =
+      tree8[0].childTags?.get('builtin.content_tags::omw.09334396.n')?.[0]?.tags || []
     const absorbedChild = ontoChildren.find(t => t.code === '_ext.sunset_glow')
     expect(absorbedChild).toBeDefined()
     expect(absorbedChild!.codePath).toBe('/builtin.content_tags/_ext.sunset_glow')
@@ -2852,10 +2864,36 @@ describe('PRD-0058 / Branch Dimension Node Isolation & Count SSOT - 跨分支同
     expect(liftedSunset!.codePaths).toContain('/builtin.content_tags/_ext.sunset_glow')
 
     // 8 -> 2 -> 8 跨刻度往返自愈
-    const selectedAt8 = new Set<string>([makeTagKey(absorbedChild!, 28)])
-    const migratedTo2 = migrateTagKeysAcrossScale(selectedAt8, tree8, tree2)
-    expect(migratedTo2.size).toBe(1)
-    const migratedBackTo8 = migrateTagKeysAcrossScale(migratedTo2, tree2, tree8)
-    expect(migratedBackTo8.has(makeTagKey(absorbedChild!, 28))).toBe(true)
+    const keyAt8 = makeTagKey(
+      28,
+      absorbedChild!.tagValue,
+      '自然景观',
+      absorbedChild!.viaParentCode,
+      false,
+      absorbedChild!.codePath
+    )
+    const migratedTo2 = migrateTagKeysAcrossScale({
+      prevSelected: new Set<string>([keyAt8]),
+      prevStack: [keyAt8],
+      prevParentMap: new Map([[keyAt8, ['自然景观', '晚霞余晖']]]),
+      currentVisibleGroups: tree2,
+      masterDimensionGroups: [group]
+    })
+    expect(migratedTo2.migratedSelected.size).toBe(1)
+    const migratedBackTo8 = migrateTagKeysAcrossScale({
+      prevSelected: migratedTo2.migratedSelected,
+      prevStack: migratedTo2.migratedStack,
+      prevParentMap: migratedTo2.migratedParentMap,
+      currentVisibleGroups: tree8,
+      masterDimensionGroups: [group]
+    })
+    expect(migratedBackTo8.migratedSelected.size).toBe(1)
+    const selectedBackAt8 = getSelectedTagsFromSet(
+      migratedBackTo8.migratedSelected,
+      [group],
+      migratedBackTo8.migratedParentMap
+    )
+    expect(selectedBackAt8.length).toBe(1)
+    expect(selectedBackAt8[0].tagValue).toBe('晚霞余晖')
   })
 })

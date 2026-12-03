@@ -173,8 +173,8 @@ export function collectDescendantTags(
         // 其物理 codePath 仍保留在原始位置，必须豁免前缀拦截以确保 maxScaleDepth <= 2 溶解无损。
         const isAbsorbedOrClusterChild = Boolean(
           child.meta?.isClusterAbsorbed === true ||
-            child.meta?.isClusterNode === true ||
-            child.code?.includes('.cluster_')
+          child.meta?.isClusterNode === true ||
+          child.code?.includes('.cluster_')
         )
         if (!isAbsorbedOrClusterChild && containerPrefixes.length > 0 && child.codePath) {
           const belongsToContainer = containerPrefixes.some(
@@ -261,7 +261,10 @@ export function aggregateLiftedTags(
       if (d.codePath && pathCountMap) {
         if (pathCountMap[d.codePath] !== undefined) {
           initCount = pathCountMap[d.codePath]
-        } else if (realCodePaths.length > 0 && realCodePaths.some(p => pathCountMap[p] !== undefined)) {
+        } else if (
+          realCodePaths.length > 0 &&
+          realCodePaths.some(p => pathCountMap[p] !== undefined)
+        ) {
           initCount = realCodePaths.reduce((sum, p) => sum + (pathCountMap[p] ?? 0), 0)
         } else if (hasPathIndex) {
           initCount = 0
@@ -270,8 +273,8 @@ export function aggregateLiftedTags(
 
       const isAbsorbedItem = Boolean(
         d.meta?.isClusterAbsorbed === true ||
-          d.meta?.isClusterNode === true ||
-          d.code?.includes('.cluster_')
+        d.meta?.isClusterNode === true ||
+        d.code?.includes('.cluster_')
       )
       const merged: DimensionTag = {
         ...d,
@@ -558,8 +561,8 @@ export function nestGroupTags(
       const tagCodeSeg = childTag.code || childTag.tagValue
       const isAbsorbedOrClusterChild = Boolean(
         childTag.meta?.isClusterAbsorbed === true ||
-          childTag.meta?.isClusterNode === true ||
-          childTag.code?.includes('.cluster_')
+        childTag.meta?.isClusterNode === true ||
+        childTag.code?.includes('.cluster_')
       )
       // 路径合法性与分支继承 (PRD-0058 / ISS-08)：
       // 1. 若 childTag.codePath 已经合法地处于 parentCodePath 前缀下（可能因本体中间跳级或路径压缩含有更多段），
@@ -897,7 +900,9 @@ export function buildDimensionTree(
                   }
                 }
                 const isClusterTag = Boolean(
-                  t.meta?.isClusterNode === true || t.code?.includes('.cluster_')
+                  t.meta?.isClusterNode === true ||
+                  t.meta?.isClusterAbsorbed === true ||
+                  t.code?.includes('.cluster_')
                 )
                 return {
                   ...t,
@@ -1116,7 +1121,7 @@ export function buildDimensionTree(
             const key = dimensionNodeKey(parentKey, tag)
             const hasChildren = Boolean(
               (childTagsMap.get(key) && childTagsMap.get(key)!.length > 0) ||
-                (childTagsMap.get(tag.tagValue) && childTagsMap.get(tag.tagValue)!.length > 0)
+              (childTagsMap.get(tag.tagValue) && childTagsMap.get(tag.tagValue)!.length > 0)
             )
             const isCluster = Boolean(
               tag.meta?.isClusterNode === true || tag.code?.includes('.cluster_')
@@ -1168,7 +1173,11 @@ export function buildDimensionTree(
               metadata: group.metadata
             }
             const bucketNodeKey = dimensionNodeKey(parentKey, overflowBucketTag)
-            childTagsMap.set(bucketNodeKey, [bucketNode], [bucketTagValue, `${parentKey}::${bucketTagValue}`])
+            childTagsMap.set(
+              bucketNodeKey,
+              [bucketNode],
+              [bucketTagValue, `${parentKey}::${bucketTagValue}`]
+            )
             finalDirectTags = [...structuredTags, overflowBucketTag, ...emptyFlatTags]
           }
         }
