@@ -745,8 +745,8 @@ export const WorkspaceConfigAuditTab: React.FC<WorkspaceConfigAuditTabProps> = (
                           <td className="px-3 py-2 font-medium text-foreground">
                             <span className="inline-flex items-center gap-1.5">
                               {isDegraded && (
-                                <span
-                                  className="h-1.5 w-1.5 rounded-full bg-amber-500 shrink-0"
+                                <AlertTriangle
+                                  className="h-3 w-3 text-amber-500 shrink-0"
                                   aria-hidden="true"
                                 />
                               )}

@@ -697,7 +697,7 @@ export const WorkspaceSettingsDialog: React.FC = () => {
                   </button>
                 )}
 
-                {/* 🟠 环境自动降级（按根因去重后 >0 时琥珀色醒目展示，点击直达配置审计并筛选仅受限降级） */}
+                {/* ⚠ 环境自动降级（按根因去重后 >0 时琥珀色惊叹号醒目展示，点击直达配置审计并筛选仅受限降级） */}
                 {effectiveSummary.degradedCount > 0 && (
                   <button
                     type="button"
@@ -705,7 +705,7 @@ export const WorkspaceSettingsDialog: React.FC = () => {
                     title={t('点击在配置审计中查看受限降级项')}
                     className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-700 hover:bg-amber-500/25 dark:text-amber-300 transition-colors cursor-pointer"
                   >
-                    <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" />
+                    <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden="true" />
                     {t('环境自动降级')}
                     <span className="font-semibold">{effectiveSummary.degradedCount}</span>
                   </button>

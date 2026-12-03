@@ -273,6 +273,8 @@ export function findEngineDownloaderDirsInSlot(slotDir: string, exeDir: string):
   const rawRoots = [
     exeDir,
     path.join(slotDir, 'bin'),
+    path.join(slotDir, 'build', 'extraResources', 'bin'),
+    path.join(slotDir, 'extraResources', 'bin'),
     path.join(exeDir, 'bin'),
     path.join(exeDir, 'build', 'extraResources', 'bin'),
     path.join(exeDir, 'extraResources', 'bin')
