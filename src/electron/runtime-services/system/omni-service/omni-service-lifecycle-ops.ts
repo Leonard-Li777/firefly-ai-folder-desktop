@@ -158,6 +158,9 @@ export function omniLifecycleStopImmediately(host: any): void {
   host.unhealthySince = null
   host.lastFailureAt = null
   host.lastStatusEvent = null
+  host.visualVocabWarmingPending = false
+  host.visualVocabRefreshInFlight = false
+  host.visualVocabRefreshQueued = false
 
   const nextGen = ++host.currentGeneration
   host.emitLifecycleInactive(nextGen)
@@ -280,11 +283,23 @@ export function omniLifecycleHandleStartupVisualVocabStatus(
     (verifyRes.statusData?.visualVocab as VisualVocabStatusTelemetry | undefined)
   const status = verifyRes.visualVocabStatus ?? vv?.activeStatus
   if (!status || status === 'not_provisioned') {
+    host.visualVocabWarmingPending = false
+    host.visualVocabRefreshQueued = false
     return
   }
   const activeEncoderId = typeof vv?.activeEncoderId === 'number' ? vv.activeEncoderId : undefined
 
+  if (status === 'warming') {
+    host.visualVocabWarmingPending = true
+    logger.debug(
+      LogCategory.SYSTEM,
+      '[OmniService] 视觉词表运行期快照正在后台预热，待引擎状态广播后自动刷新可用态'
+    )
+    return
+  }
+
   if (status === 'ok') {
+    host.visualVocabWarmingPending = false
     host.visualTaggerAvailable = true
     if (activeEncoderId !== undefined) {
       host.notifyVisualTaggerRecovered(activeEncoderId)
@@ -293,6 +308,7 @@ export function omniLifecycleHandleStartupVisualVocabStatus(
   }
 
   if (status === 'stale') {
+    host.visualVocabWarmingPending = false
     host.visualTaggerAvailable = false
     logger.warn(
       LogCategory.SYSTEM,
@@ -308,6 +324,7 @@ export function omniLifecycleHandleStartupVisualVocabStatus(
   }
 
   if (status === 'missing' || status === 'corrupt') {
+    host.visualVocabWarmingPending = false
     host.visualTaggerAvailable = false
     logger.warn(
       LogCategory.SYSTEM,
