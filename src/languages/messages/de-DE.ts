@@ -547,11 +547,6 @@ export default {
   '4035': 'GIF-Bild',
   '4036': 'MP3-Audio',
   '4037': 'MP4-Video',
-  '4040': 'Doppelklick zum Öffnen',
-  '4041': 'Auswahl aufheben',
-  '4042': 'Dieses Element auswählen',
-  '4043': 'Warten',
-  '4044': 'Analysieren',
   '4052': 'Alle abwählen',
   '4111': 'Alle analysierten Dateien',
   '4132': 'KI analysiert und organisiert den Plan...',
@@ -1341,8 +1336,6 @@ export default {
     'Nach dem Einschalten können lokale und Cloud-Modelle in den Denkmodus wechseln, was möglicherweise die Qualität der KI-Analyse verbessert, aber auch die Reaktionszeit erheblich verlängert.',
   '7874': 'Analysewarteschlange',
   '7900': 'Das Modell wechselt, bitte warten',
-  '7901': 'Die ursprüngliche Datei ging auf der Festplatte verloren oder wurde verschoben',
-  '7902': 'Verloren gegangen',
   '7907': 'Erweiterte KI-Anpassung von Eingabeaufforderungswörtern',
   '7908':
     'Passen Sie Eingabeaufforderungswörter an, um das Modell zu verfeinern, um die Kategorie zu benennen und die Qualität zu bewerten, und um das Cloud-Modell besser zu empfehlen',
@@ -1582,10 +1575,13 @@ export default {
   '8522': 'Dokumentenreihe',
   '8523': 'Ingenieurprojekte',
   '8524': 'Vertrauen',
+  '8525': 'Die ursprüngliche Datei ging auf der Festplatte verloren oder wurde verschoben',
   '8526': 'Datei konnte nicht geöffnet werden: {message}',
+  '8527': 'Verloren gegangen',
   '8528': 'Unbekannter Fehlergrund',
   '8529': 'Analysiert',
   '8530': 'In der Analysewarteschlange',
+  '8531': 'Analysieren',
   '8542': 'Bereits zur Analysewarteschlange hinzugefügt',
   '8550': 'Neue Organisation',
   '8552': 'Fortfahren',
@@ -11596,6 +11592,17 @@ export default {
   '33582':
     'Die Anzahl der Verzeichnisse hat die Obergrenze erreicht oder die entsprechenden Dateien wurden klassifiziert',
   '33583': 'Das Verzeichnis „{name}“ wurde erstellt und in {count}-Dateien klassifiziert',
+  '33647':
+    'Sehen Sie sich Details zu den Ursachen von AI-Dienstausnahmen und Vorschläge zur Fehlerbehebung an',
+  '33648': 'Weitere Tags ({{count}})',
+  '33649':
+    'Sehen Sie sich die Firefly-Erwerbsmethoden, den Einnahmen- und Ausgabenfluss sowie die Regeln zur Freischaltung von Katalogkontingenten an',
+  '33650':
+    'Bestätigen Sie die Anzahl der für den aktuellen Vorgang erforderlichen Glühwürmchen und überprüfen Sie den Kontostand',
+  '33651':
+    'Sehen Sie sich die Firefly-Smart-Folder-Version, den Engine-Status, Open-Source-Bestätigungen und Update-Informationen an',
+  '33652':
+    'Ändern Sie die Organisationsrichtlinienbeschreibung des aktuellen virtuellen Verzeichnisses',
   '34076': '[Werktitel]_[Bandkapitel]_[Handlungspunkte]',
   '34590': '[Lieferant oder Projekt]_[Dokumenttyp]_[Charge oder Monat]',
   '34912': '[Dokumentname]_[Eigentümer]_[Stichtag oder Nummer]',
