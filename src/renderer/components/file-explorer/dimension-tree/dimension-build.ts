@@ -168,14 +168,26 @@ export function collectDescendantTags(
         if (visited.has(child)) continue
         // 跨宿主/跨介质边界前缀约束 (P0-2)：
         // 若起始容器与子标签均具有物化路径，子标签路径必须落在起始容器路径前缀下；
-        // 严禁将兄弟容器（如影视）下的子标签实例收集到当前容器（如图片）下
-        if (containerPrefixes.length > 0 && child.codePath) {
+        // 严禁将兄弟容器（如影视）下的子标签实例收集到当前容器（如图片）下。
+        // 例外（Slice 3）：通过本体原型吸附或同名簇归并挂载至真实本体父节点下的成员/L2 聚类子树，
+        // 其物理 codePath 仍保留在原始位置，必须豁免前缀拦截以确保 maxScaleDepth <= 2 溶解无损。
+        const isAbsorbedOrClusterChild = Boolean(
+          child.meta?.isClusterAbsorbed === true ||
+            child.meta?.isClusterNode === true ||
+            child.code?.includes('.cluster_')
+        )
+        if (!isAbsorbedOrClusterChild && containerPrefixes.length > 0 && child.codePath) {
           const belongsToContainer = containerPrefixes.some(
             prefix => child.codePath === prefix || child.codePath!.startsWith(prefix + '/')
           )
           if (!belongsToContainer) continue
         }
-        if (containerHost && child.hostScopeCode && containerHost !== child.hostScopeCode) {
+        if (
+          !isAbsorbedOrClusterChild &&
+          containerHost &&
+          child.hostScopeCode &&
+          containerHost !== child.hostScopeCode
+        ) {
           continue
         }
 
@@ -256,10 +268,15 @@ export function aggregateLiftedTags(
         }
       }
 
+      const isAbsorbedItem = Boolean(
+        d.meta?.isClusterAbsorbed === true ||
+          d.meta?.isClusterNode === true ||
+          d.code?.includes('.cluster_')
+      )
       const merged: DimensionTag = {
         ...d,
         viaParentCode: containerTag.code || containerTag.tagValue,
-        hostScopeCode: effectiveHost,
+        hostScopeCode: isAbsorbedItem ? undefined : effectiveHost,
         level: containerLevel,
         fileCount: initCount,
         codePaths: realCodePaths,
@@ -539,22 +556,30 @@ export function nestGroupTags(
 
     for (const childTag of directChildren) {
       const tagCodeSeg = childTag.code || childTag.tagValue
+      const isAbsorbedOrClusterChild = Boolean(
+        childTag.meta?.isClusterAbsorbed === true ||
+          childTag.meta?.isClusterNode === true ||
+          childTag.code?.includes('.cluster_')
+      )
       // 路径合法性与分支继承 (PRD-0058 / ISS-08)：
       // 1. 若 childTag.codePath 已经合法地处于 parentCodePath 前缀下（可能因本体中间跳级或路径压缩含有更多段），
       //    必须优先保留其权威路径，防止自拼路径丢失中间段而在 pathCountMap 中查空断流；
-      // 2. 若 childTag.codePath 缺失，或属于跨分支脏路径（不以 parentCodePath 为前缀），
-      //    则沿当前父分支重新物化纠偏为 parentCodePath + '/' + tagCodeSeg。
+      // 2. 若 childTag 属于 Slice 3 向量原型吸附成员或归并至本体父节点下的 L2 .cluster_ 容器，
+      //    绝对禁止伪造 ${parentCodePath}/${tagCodeSeg} 覆盖其真实物理路径或将其 fileCount 清零，且不注入本体 hostScopeCode；
+      // 3. 否则沿当前父分支重新物化纠偏为 parentCodePath + '/' + tagCodeSeg。
       const isConsistentWithParent = Boolean(
         parentCodePath &&
         childTag.codePath &&
         (childTag.codePath === parentCodePath || childTag.codePath.startsWith(parentCodePath + '/'))
       )
 
-      const branchCodePath = isConsistentWithParent
+      const branchCodePath = isAbsorbedOrClusterChild
         ? childTag.codePath
-        : parentCodePath
-          ? normalizeCodePath(`${parentCodePath}/${tagCodeSeg}`)
-          : childTag.codePath
+        : isConsistentWithParent
+          ? childTag.codePath
+          : parentCodePath
+            ? normalizeCodePath(`${parentCodePath}/${tagCodeSeg}`)
+            : childTag.codePath
 
       const branchNamePath =
         isConsistentWithParent && childTag.namePath
@@ -564,7 +589,7 @@ export function nestGroupTags(
             : childTag.namePath
 
       let branchFileCount = childTag.fileCount
-      if (branchCodePath && pathCountMap) {
+      if (!isAbsorbedOrClusterChild && branchCodePath && pathCountMap) {
         if (pathCountMap[branchCodePath] !== undefined) {
           branchFileCount = pathCountMap[branchCodePath]
         } else if (hasPathIndex) {
@@ -576,7 +601,7 @@ export function nestGroupTags(
         ...childTag,
         codePath: branchCodePath,
         namePath: branchNamePath,
-        hostScopeCode: effectiveHost,
+        hostScopeCode: isAbsorbedOrClusterChild ? undefined : effectiveHost,
         fileCount: branchFileCount
       }
 

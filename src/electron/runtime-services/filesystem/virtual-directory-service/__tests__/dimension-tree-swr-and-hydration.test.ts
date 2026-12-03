@@ -257,7 +257,7 @@ describe('Tickets 03/04/05: 维度树作用域对齐、8 维 scope_key 与持久
       db.prepare(
         `INSERT INTO pan_cluster_snapshots
          (workspace_id, root_group_code, media_domain, cluster_id, display_name, naming_tier, member_tag_keys_json, embedding_profile, updated_at)
-         VALUES (?, 'builtin.content_tags', 'image', 'c_self', '风景', 'medoid', '["tagA","tagB"]', 'classic_light', ?)`
+         VALUES (?, 'builtin.content_tags', 'image', 'c_self', '风景', 'medoid', '["tagA","tagB"]', 'classic_light::raw_v2', ?)`
       ).run(String(wsId), Date.now())
 
       expect(getCurrentDimensionTreeRev(db)).toBeGreaterThan(rev0)
@@ -329,7 +329,7 @@ describe('Tickets 03/04/05: 维度树作用域对齐、8 维 scope_key 与持久
       db.prepare(
         `INSERT INTO pan_cluster_snapshots
          (workspace_id, root_group_code, media_domain, cluster_id, display_name, naming_tier, member_tag_keys_json, embedding_profile, updated_at)
-         VALUES (?, 'builtin.content_tags', 'image', 'c_disjoint', '建筑', 'medoid', '["tagC","tagD"]', 'classic_light', ?)`
+         VALUES (?, 'builtin.content_tags', 'image', 'c_disjoint', '建筑', 'medoid', '["tagC","tagD"]', 'classic_light::raw_v2', ?)`
       ).run(String(wsId), now)
 
       // 验证 Stage 1 纯 SQL 只读折叠遵循 Spec G4 公理：精确计算聚簇并集去重文件数，且严格跟随 showMissing 作用域

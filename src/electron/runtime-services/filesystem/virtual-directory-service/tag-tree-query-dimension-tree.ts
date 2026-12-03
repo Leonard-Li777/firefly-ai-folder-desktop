@@ -48,9 +48,12 @@ import {
   applyUserClusterOverrides,
   buildStableClusterId,
   computeNormalizedCentroid,
+  computeOntologyPrototypeEmbedding,
+  cosineSimilarityDense,
   loadPanClusterSnapshots,
   loadUserClusterOverrides,
   normalizeClusterPath,
+  resolvePanClusterSnapshotProfileKey,
   savePanClusterSnapshots,
   saveTagEmbeddings,
   shouldTriggerFullRecluster,
@@ -143,6 +146,7 @@ export interface TagTreeQueryDimensionTree {
       isMedoidFallback?: boolean
       isPinned?: boolean
       isUserRenamed?: boolean
+      centroidEmbedding?: number[]
       tags: DimensionTag[]
     }>
     unclusteredTags: DimensionTag[]
@@ -1353,6 +1357,9 @@ export const tagTreeQueryDimensionTreeMixin = {
     dimensionGroupsCacheByDb.get(dedupOwner)?.clear()
     if ((this as any)._panClusterChildrenMap instanceof Map) {
       ;(this as any)._panClusterChildrenMap.clear()
+    }
+    if ((this as any)._panClusterOwnedKeysByRoot instanceof Map) {
+      ;(this as any)._panClusterOwnedKeysByRoot.clear()
     }
     omniClient.clearTaxonomyTreeCache()
   },
@@ -3894,7 +3901,7 @@ export const tagTreeQueryDimensionTreeMixin = {
       }
     }
 
-    // 若未层级化的平铺标签不足 2 个，无法聚类，清理该组旧聚类边后保持原状
+    // 若未层级化的平铺标签为 0，无需聚类或本体吸附，清理该组旧聚类边后保持原状
     const rootGroupCodeForEdges = getGroupRootCode(g)
     const clearStalePanClusterEdges = () => {
       if ((this as any)._panClusterChildrenMap instanceof Map) {
@@ -3905,35 +3912,240 @@ export const tagTreeQueryDimensionTreeMixin = {
             panClusterMap.delete(key)
           }
         }
+        const ownedMap: Map<string, Set<string>> | undefined = (this as any)
+          ._panClusterOwnedKeysByRoot
+        const ownedSet = ownedMap?.get(rootGroupCodeForEdges)
+        if (ownedSet) {
+          for (const ownedKey of ownedSet) {
+            panClusterMap.delete(ownedKey)
+          }
+          ownedSet.clear()
+        }
       }
     }
 
-    if (unhierarchizedTags.length < 2) {
+    if (unhierarchizedTags.length === 0) {
       clearStalePanClusterEdges()
       return
     }
 
-    // 2. 媒体领域正交投影聚类（Media-Domain Aware Orthogonal Projection Clustering）
-    // 遵从 AGENTS.md §2 与 controlled-concepts-guide.md §7 全媒体领域排他门控铁律，
-    // 结合介质领域（音频、文档、代码、图像、视频等）做领域隔离聚类投影，杜绝跨介质语义污染
+    // Step 1：提取 user_cluster_overrides 全量锁定集（pin / move_member / split 释放成员 + rename / pin / split 命中簇）
+    const wsKeyForOverrides =
+      opts?.workspaceId !== undefined && opts?.workspaceId !== null
+        ? String(opts.workspaceId)
+        : undefined
+    const groupOverrides = wsKeyForOverrides
+      ? loadUserClusterOverrides((this as any).db, wsKeyForOverrides, rootGroupCodeForEdges)
+      : []
+    const lockedMemberKeys = new Set<string>()
+    const lockedClusterIds = new Set<string>()
+    for (const ov of groupOverrides) {
+      if (ov.targetClusterId) {
+        lockedClusterIds.add(ov.targetClusterId)
+      }
+      if (ov.payload?.memberKey) {
+        lockedMemberKeys.add(ov.payload.memberKey)
+      }
+      if (Array.isArray(ov.payload?.pinnedMemberKeys)) {
+        for (const mk of ov.payload.pinnedMemberKeys) {
+          if (mk) lockedMemberKeys.add(mk)
+        }
+      }
+    }
+    const isTagOverrideLocked = (t: DimensionTag): boolean =>
+      Boolean((t.code && lockedMemberKeys.has(t.code)) || (t.tagValue && lockedMemberKeys.has(t.tagValue)))
+
+    // Step 2：单次批量媒体域解析（合并 hierarchizedTags 与 unhierarchizedTags，杜绝 N+1 SQL）
+    // + 构建纯单域（主域占比 >= 80%）既有本体父节点的只读缓存向量原型（零同步 batchEmbedText 推理增量）
+    const allGroupTagsForDomain = [...hierarchizedTags, ...unhierarchizedTags]
     const tagDomainMap = batchResolveTagsMediaDomain(
-      unhierarchizedTags,
+      allGroupTagsForDomain,
       tagFilesMap,
       (this as any).db,
       opts
     )
+
+    interface OntologyParentEntry {
+      tag: DimensionTag
+      domain: MediaDomain
+      children: DimensionTag[]
+      prototypeEmbedding?: number[]
+    }
+    const ontologyParentsByDomain = new Map<MediaDomain, OntologyParentEntry[]>()
+    const ontologyParentByCode = new Map<string, OntologyParentEntry>()
+    const hierarchizedTagByCode = new Map<string, DimensionTag>()
+    for (const ht of hierarchizedTags) {
+      if (ht.code) hierarchizedTagByCode.set(ht.code, ht)
+    }
+
+    const childrenByParentCode = new Map<string, DimensionTag[]>()
+    for (const ht of hierarchizedTags) {
+      const pCode = ht.viaParentCode
+      if (pCode && !isRootDimensionCodeOrName(g, pCode) && pCode !== ht.code) {
+        let list = childrenByParentCode.get(pCode)
+        if (!list) {
+          list = []
+          childrenByParentCode.set(pCode, list)
+        }
+        list.push(ht)
+      }
+    }
+
+    const candidateOntologyEntries: OntologyParentEntry[] = []
+    for (const ht of hierarchizedTags) {
+      if (!ht.code || ht.code.includes('.cluster_') || isRootDimensionCodeOrName(g, ht.code)) {
+        continue
+      }
+      const directChildren = childrenByParentCode.get(ht.code)
+      if (!directChildren || directChildren.length === 0) continue
+
+      const domainCounts = new Map<MediaDomain, number>()
+      let nonGeneralTotal = 0
+      for (const ch of directChildren) {
+        const d = tagDomainMap.get(ch.code || ch.tagValue || '') || 'general'
+        if (d !== 'general') {
+          domainCounts.set(d, (domainCounts.get(d) || 0) + 1)
+          nonGeneralTotal += 1
+        }
+      }
+      let primaryDomain: MediaDomain = tagDomainMap.get(ht.code || ht.tagValue || '') || 'general'
+      if (nonGeneralTotal > 0) {
+        let bestDom: MediaDomain = 'general'
+        let bestCnt = 0
+        for (const [dom, cnt] of domainCounts.entries()) {
+          if (cnt > bestCnt) {
+            bestCnt = cnt
+            bestDom = dom
+          }
+        }
+        // 纯单域门禁（ADR-0072）：主域占比 < 80% 的混合多域本体父节点不参与原型吸附与同名归并
+        if (bestCnt / nonGeneralTotal < 0.8) {
+          continue
+        }
+        primaryDomain = bestDom
+      }
+      const entry: OntologyParentEntry = {
+        tag: ht,
+        domain: primaryDomain,
+        children: directChildren
+      }
+      candidateOntologyEntries.push(entry)
+      ontologyParentByCode.set(ht.code, entry)
+      let domList = ontologyParentsByDomain.get(primaryDomain)
+      if (!domList) {
+        domList = []
+        ontologyParentsByDomain.set(primaryDomain, domList)
+      }
+      domList.push(entry)
+    }
+
+    const { embeddingProfile: activeEmbProfile, embeddingDim: activeEmbDim } =
+      resolveActiveEmbeddingProfileAndDim()
+    if (candidateOntologyEntries.length > 0 && (this as any).db) {
+      const ontoKeys: string[] = []
+      for (const entry of candidateOntologyEntries) {
+        if (entry.tag.code) ontoKeys.push(entry.tag.code)
+        if (entry.tag.tagValue) ontoKeys.push(entry.tag.tagValue)
+        for (const ch of entry.children) {
+          if (ch.code) ontoKeys.push(ch.code)
+          if (ch.tagValue) ontoKeys.push(ch.tagValue)
+        }
+      }
+      const ontoEmbCache = loadCachedTagEmbeddings(
+        (this as any).db,
+        ontoKeys,
+        activeEmbProfile,
+        activeEmbDim
+      )
+      for (const entry of candidateOntologyEntries) {
+        const parentVec =
+          (entry.tag.code ? ontoEmbCache.get(entry.tag.code) : undefined) ||
+          (entry.tag.tagValue ? ontoEmbCache.get(entry.tag.tagValue) : undefined)
+        const childVecs: number[][] = []
+        for (const ch of entry.children) {
+          const cv =
+            (ch.code ? ontoEmbCache.get(ch.code) : undefined) ||
+            (ch.tagValue ? ontoEmbCache.get(ch.tagValue) : undefined)
+          if (cv && cv.length > 0) childVecs.push(cv)
+        }
+        entry.prototypeEmbedding = computeOntologyPrototypeEmbedding(parentVec, childVecs)
+        if (!entry.prototypeEmbedding) {
+          logger.debug(
+            LogCategory.VIRTUAL_DIRECTORY,
+            `[TagTreeQuery] 本体父节点 ${entry.tag.tagValue}(${entry.tag.code}) 暂缺缓存向量，本次仅参与血缘与同名归并`
+          )
+        }
+      }
+    }
+
+    // Step 3：直连受控血缘快速归并（仅血缘直连，不做贪心向量吸附）+ 按媒体域拆分待聚类池
+    const assignedMemberTags = new Set<DimensionTag>()
+    const absorbedIntoOntologyMap = new Map<DimensionTag, DimensionTag[]>()
     const tagsByDomain = new Map<MediaDomain, DimensionTag[]>()
+
+    const recordAbsorbedUnderOntology = (parentTag: DimensionTag, member: DimensionTag, domain: MediaDomain) => {
+      assignedMemberTags.add(member)
+      member.viaParentCode = parentTag.code || parentTag.tagValue
+      member.level = (parentTag.level || 1) + 1
+      member.meta = {
+        ...member.meta,
+        mediaDomain: domain,
+        isClusterAbsorbed: true,
+        absorbedIntoOntologyCode: parentTag.code || parentTag.tagValue
+      }
+      // 严禁覆盖 member.codePath / member.codePaths 中的真实物理路径！
+      let list = absorbedIntoOntologyMap.get(parentTag)
+      if (!list) {
+        list = []
+        absorbedIntoOntologyMap.set(parentTag, list)
+      }
+      list.push(member)
+    }
 
     for (const t of unhierarchizedTags) {
       const domain = tagDomainMap.get(t.code || t.tagValue || '') || 'general'
       t.meta = { ...t.meta, mediaDomain: domain }
+
+      let directHitEntry: OntologyParentEntry | undefined
+      if (!isTagOverrideLocked(t)) {
+        const domainOntos = ontologyParentsByDomain.get(domain)
+        if (domainOntos && domainOntos.length > 0) {
+          const domOntoCodeMap = new Map<string, OntologyParentEntry>()
+          for (const e of domainOntos) {
+            if (e.tag.code) domOntoCodeMap.set(e.tag.code, e)
+          }
+          if (Array.isArray(t.parentCodes)) {
+            for (const pc of t.parentCodes) {
+              if (pc && domOntoCodeMap.has(pc)) {
+                directHitEntry = domOntoCodeMap.get(pc)
+                break
+              }
+            }
+          }
+          if (!directHitEntry && t.codePath) {
+            const segs = t.codePath.split('/').filter(Boolean)
+            for (let i = segs.length - 2; i >= 1; i--) {
+              if (domOntoCodeMap.has(segs[i])) {
+                directHitEntry = domOntoCodeMap.get(segs[i])
+                break
+              }
+            }
+          }
+        }
+      }
+
+      if (directHitEntry) {
+        recordAbsorbedUnderOntology(directHitEntry.tag, t, domain)
+        continue
+      }
+
       if (!tagsByDomain.has(domain)) {
         tagsByDomain.set(domain, [])
       }
       tagsByDomain.get(domain)!.push(t)
     }
 
-    // 并发按领域执行隔离聚类（消灭跨介质语义污染）
+    // Step 4：并发按领域执行隔离聚类（消灭跨介质语义污染）
     const domainClusterEntries = Array.from(tagsByDomain.entries())
     const domainResults = await Promise.all(
       domainClusterEntries.map(async ([domain, domainTags]) => {
@@ -3952,7 +4164,8 @@ export const tagTreeQueryDimensionTreeMixin = {
     )
 
     const totalClusters = domainResults.reduce((sum, r) => sum + r.clusters.length, 0)
-    if (totalClusters === 0) {
+    const hasOntologyPrototypes = candidateOntologyEntries.length > 0
+    if (totalClusters === 0 && absorbedIntoOntologyMap.size === 0 && !hasOntologyPrototypes) {
       clearStalePanClusterEdges()
       return
     }
@@ -3988,7 +4201,6 @@ export const tagTreeQueryDimensionTreeMixin = {
       }
     }
 
-    const assignedMemberTags = new Set<DimensionTag>()
     const clusterParentTags: DimensionTag[] = []
     const clusteredMemberTags: DimensionTag[] = []
     const seenRootClusterNames = new Set<string>()
@@ -4246,9 +4458,47 @@ export const tagTreeQueryDimensionTreeMixin = {
       clusteredMemberTags.push(m)
     }
 
-    // 同一 MediaDomain 内按 L1 名称归组，严格遵循 ADR-0072 跨媒体域正交隔离
+    // 收集本轮新产出的末级聚类簇（用于 Step 6 统一原型竞争吸附）
+    interface ActiveLeafClusterTarget {
+      domain: MediaDomain
+      clusterNode: DimensionTag
+      clusterCode: string
+      clusterCodePath: string
+      clusterNamePath: string
+      memberLevel: number
+      memberTags: DimensionTag[]
+      centroidEmbedding?: number[]
+      parentGroupNode?: DimensionTag
+      parentGroupCode?: string
+    }
+    const activeLeafClustersByDomain = new Map<MediaDomain, ActiveLeafClusterTarget[]>()
+    const registerActiveLeafCluster = (target: ActiveLeafClusterTarget) => {
+      let list = activeLeafClustersByDomain.get(target.domain)
+      if (!list) {
+        list = []
+        activeLeafClustersByDomain.set(target.domain, list)
+      }
+      list.push(target)
+    }
+
+    // Step 5：同一 MediaDomain 内按 L1 名称归组，优先执行「同名 / 同 conceptCode 簇无损归并」至纯单域既有本体父节点
     for (const { domain, clusters } of domainResults) {
       const domainSlug = domain && domain !== 'general' ? `${domain}_` : ''
+      const domainOntoEntries = ontologyParentsByDomain.get(domain) || []
+      const findMatchingOntologyParent = (
+        rawName: string,
+        conceptCode?: string
+      ): OntologyParentEntry | undefined => {
+        if (domainOntoEntries.length === 0) return undefined
+        if (conceptCode) {
+          const byCode = domainOntoEntries.find(e => e.tag.code === conceptCode)
+          if (byCode) return byCode
+        }
+        const trimmed = rawName.trim()
+        if (!trimmed) return undefined
+        return domainOntoEntries.find(e => e.tag.tagValue?.trim() === trimmed)
+      }
+
       type PreparedCluster = {
         cluster: (typeof clusters)[number]
         memberTags: DimensionTag[]
@@ -4285,6 +4535,137 @@ export const tagTreeQueryDimensionTreeMixin = {
 
       for (const [rawL1Name, bucket] of l1Buckets.entries()) {
         const hasNestedL2 = bucket.some(item => item.normPath.length >= 2)
+        const bucketHasOverrideLock = bucket.some(
+          item =>
+            item.cluster.isUserRenamed ||
+            item.cluster.isPinned ||
+            (item.cluster.clusterId ? lockedClusterIds.has(item.cluster.clusterId) : false)
+        )
+        const firstConceptCode = bucket.find(item => item.cluster.conceptCode)?.cluster.conceptCode
+        const matchedOntoEntry = !bucketHasOverrideLock
+          ? findMatchingOntologyParent(rawL1Name, firstConceptCode)
+          : undefined
+
+        // Step 5 无损归并分支：命中同域纯单域既有本体父节点 P，禁止改名为「xxx分类」双生节点
+        if (matchedOntoEntry) {
+          const ontoParent = matchedOntoEntry.tag
+          const ontoParentCode = ontoParent.code || ontoParent.tagValue
+          const ontoParentLevel = ontoParent.level || 1
+          const ontoParentCodePath = ontoParent.codePath || `/${rootGroupCode}/${ontoParentCode}`
+          const ontoParentNamePath = ontoParent.namePath || `/${g.name}/${ontoParent.tagValue}`
+
+          if (!hasNestedL2 || ontoParentLevel >= 2) {
+            // 单级簇或 P.level >= 2（3 级深度门禁）：直接将成员扁平化挂载至 P 下，杜绝 4 级嵌套
+            for (const { memberTags } of bucket) {
+              for (const m of memberTags) {
+                recordAbsorbedUnderOntology(ontoParent, m, domain)
+              }
+            }
+          } else {
+            // P.level === 1 的两级簇（[L1, L2]）：跳过新建重复 L1 .cluster_，将 L2 .cluster_ 直接挂入 P 下（总深度 <= 3）
+            const seenMergedL2Names = new Set<string>()
+            for (const item of bucket) {
+              if (item.normPath.length >= 2) {
+                let l2Name = item.normPath[1].trim() || item.cluster.folderName || rawL1Name
+                if (
+                  l2Name === ontoParent.tagValue ||
+                  existingTagValues.has(l2Name) ||
+                  seenMergedL2Names.has(l2Name)
+                ) {
+                  const baseL2 = l2Name
+                  let idx = 2
+                  let cand = `${baseL2} (${idx})`
+                  while (
+                    seenMergedL2Names.has(cand) ||
+                    existingTagValues.has(cand) ||
+                    cand === ontoParent.tagValue
+                  ) {
+                    idx++
+                    cand = `${baseL2} (${idx})`
+                  }
+                  l2Name = cand
+                }
+                seenMergedL2Names.add(l2Name)
+
+                const l2Code = `${rootGroupCode}.cluster_${domainSlug}${DeterministicCodeGenerator.generate(`${ontoParent.tagValue}/${l2Name}`, 'zh-CN')}`
+                const l2CodePath = `${ontoParentCodePath}/${l2Code}`
+                const l2NamePath = `${ontoParentNamePath}/${l2Name}`
+                const { fileSet: l2FileSet, fileCount: l2FileCount } =
+                  resolveMemberFileSetAndCount(item.memberTags)
+                const validL2CodePaths = collectStrictMemberCodePaths(item.memberTags)
+
+                const l2Node: DimensionTag = {
+                  dimensionId: g.id,
+                  dimensionCode: rootGroupCode,
+                  dimensionName: g.name,
+                  tagValue: l2Name,
+                  fileCount: l2FileCount,
+                  level: 2,
+                  code: l2Code,
+                  codePath: l2CodePath,
+                  codePaths: validL2CodePaths,
+                  namePath: l2NamePath,
+                  viaParentCode: ontoParentCode,
+                  parentCodes: [ontoParentCode],
+                  isMultiSelect: g.isMultiSelect ?? false,
+                  order: 9999,
+                  meta: {
+                    isClusterNode: true,
+                    clusterRole: 'leaf',
+                    clusterDepth: 2,
+                    mediaDomain: domain,
+                    clusterMemberCount: item.memberTags.length,
+                    absorbedIntoOntologyCode: ontoParentCode,
+                    fromControlledTree: true,
+                    order: 9999,
+                    sort_order: 9999,
+                    ...(item.cluster.clusterId ? { clusterId: item.cluster.clusterId } : {}),
+                    ...(item.cluster.conceptCode ? { conceptCode: item.cluster.conceptCode } : {}),
+                    ...(item.cluster.namingTier ? { namingTier: item.cluster.namingTier } : {}),
+                    ...(item.cluster.isMedoidFallback ? { isMedoidFallback: true } : {}),
+                    ...(item.cluster.isPinned ? { isPinned: true } : {}),
+                    ...(item.cluster.isUserRenamed ? { isUserRenamed: true } : {})
+                  }
+                }
+                clusterParentTags.push(l2Node)
+                addPanEdge(ontoParentCode, l2Code)
+                if (tagFilesMap && l2FileSet.size > 0) {
+                  tagFilesMap.set(l2Code, l2FileSet)
+                }
+                if (pathCountMap) {
+                  const normL2Path = normalizeCodePath(l2CodePath)
+                  if (normL2Path) pathCountMap[normL2Path] = l2FileCount
+                }
+                let list = absorbedIntoOntologyMap.get(ontoParent)
+                if (!list) {
+                  list = []
+                  absorbedIntoOntologyMap.set(ontoParent, list)
+                }
+                for (const m of item.memberTags) {
+                  attachMemberUnderCluster(m, l2Code, l2CodePath, l2NamePath, 3, domain)
+                  list.push(m)
+                }
+                registerActiveLeafCluster({
+                  domain,
+                  clusterNode: l2Node,
+                  clusterCode: l2Code,
+                  clusterCodePath: l2CodePath,
+                  clusterNamePath: l2NamePath,
+                  memberLevel: 3,
+                  memberTags: [...item.memberTags],
+                  centroidEmbedding: item.cluster.centroidEmbedding,
+                  parentGroupNode: ontoParent,
+                  parentGroupCode: ontoParentCode
+                })
+              } else {
+                for (const m of item.memberTags) {
+                  recordAbsorbedUnderOntology(ontoParent, m, domain)
+                }
+              }
+            }
+          }
+          continue
+        }
 
         if (!hasNestedL2) {
           // 单级末级簇（L1 leaf -> members at level 2）：同域同名单级簇逐个消歧，不合并为多级容器
@@ -4342,6 +4723,16 @@ export const tagTreeQueryDimensionTreeMixin = {
             for (const m of memberTags) {
               attachMemberUnderCluster(m, singleCode, singleCodePath, singleNamePath, 2, domain)
             }
+            registerActiveLeafCluster({
+              domain,
+              clusterNode: clusterParentTag,
+              clusterCode: singleCode,
+              clusterCodePath: singleCodePath,
+              clusterNamePath: singleNamePath,
+              memberLevel: 2,
+              memberTags: [...memberTags],
+              centroidEmbedding: cluster.centroidEmbedding
+            })
           }
           continue
         }
@@ -4487,25 +4878,220 @@ export const tagTreeQueryDimensionTreeMixin = {
       }
     }
 
-    // 未被聚类的独立标签（包含单标签在所属领域无法成簇者）仍平铺在第一层
+    // Step 6：聚类后统一原型竞争吸附（同域本体原型 +0.03 权威偏置 vs 本轮新簇原始质心）
+    const remainingForCompetition = unhierarchizedTags.filter(
+      t => !assignedMemberTags.has(t) && !isTagOverrideLocked(t)
+    )
+    if (remainingForCompetition.length > 0 && (this as any).db) {
+      const remKeys: string[] = []
+      for (const u of remainingForCompetition) {
+        if (u.code) remKeys.push(u.code)
+        if (u.tagValue) remKeys.push(u.tagValue)
+      }
+      const remEmbCache = loadCachedTagEmbeddings(
+        (this as any).db,
+        remKeys,
+        activeEmbProfile,
+        activeEmbDim
+      )
+      const COMPETITION_MIN_SIM = 0.64
+      const COMPETITION_HIGH_CONF = 0.74
+      const COMPETITION_MARGIN = 0.03
+      const ONTOLOGY_AUTHORITY_BIAS = 0.03
+
+      for (const u of remainingForCompetition) {
+        const uVec =
+          (u.code ? remEmbCache.get(u.code) : undefined) ||
+          (u.tagValue ? remEmbCache.get(u.tagValue) : undefined)
+        if (!uVec || uVec.length === 0) continue
+
+        const domain = (u.meta?.mediaDomain as MediaDomain) || tagDomainMap.get(u.code || u.tagValue || '') || 'general'
+        const domainOntos = ontologyParentsByDomain.get(domain) || []
+        const domainLeafClusters = activeLeafClustersByDomain.get(domain) || []
+        if (domainOntos.length === 0 && domainLeafClusters.length === 0) continue
+
+        type Competitor =
+          | { kind: 'ontology'; entry: OntologyParentEntry; rawSim: number; score: number }
+          | { kind: 'cluster'; target: ActiveLeafClusterTarget; rawSim: number; score: number }
+        let best: Competitor | undefined
+        let secondScore = Number.NEGATIVE_INFINITY
+
+        for (const entry of domainOntos) {
+          const proto = entry.prototypeEmbedding
+          if (!proto || proto.length !== uVec.length) continue
+          const rawSim = cosineSimilarityDense(uVec, proto)
+          if (!Number.isFinite(rawSim)) continue
+          const score = rawSim + ONTOLOGY_AUTHORITY_BIAS
+          if (!best || score > best.score) {
+            if (best) secondScore = Math.max(secondScore, best.score)
+            best = { kind: 'ontology', entry, rawSim, score }
+          } else {
+            secondScore = Math.max(secondScore, score)
+          }
+        }
+        for (const target of domainLeafClusters) {
+          if (target.memberTags.length >= 30) continue
+          const cent = target.centroidEmbedding
+          if (!cent || cent.length !== uVec.length) continue
+          const rawSim = cosineSimilarityDense(uVec, cent)
+          if (!Number.isFinite(rawSim)) continue
+          const score = rawSim
+          if (!best || score > best.score) {
+            if (best) secondScore = Math.max(secondScore, best.score)
+            best = { kind: 'cluster', target, rawSim, score }
+          } else {
+            secondScore = Math.max(secondScore, score)
+          }
+        }
+
+        if (
+          best &&
+          best.rawSim >= COMPETITION_MIN_SIM &&
+          (!Number.isFinite(secondScore) ||
+            best.score - secondScore >= COMPETITION_MARGIN ||
+            best.rawSim >= COMPETITION_HIGH_CONF)
+        ) {
+          if (best.kind === 'ontology') {
+            recordAbsorbedUnderOntology(best.entry.tag, u, domain)
+          } else {
+            assignedMemberTags.add(u)
+            const target = best.target
+            target.memberTags.push(u)
+            attachMemberUnderCluster(
+              u,
+              target.clusterCode,
+              target.clusterCodePath,
+              target.clusterNamePath,
+              target.memberLevel,
+              domain
+            )
+            const { fileSet: updSet, fileCount: updCount } = resolveMemberFileSetAndCount(
+              target.memberTags
+            )
+            target.clusterNode.fileCount = updCount
+            if (target.clusterNode.meta) {
+              target.clusterNode.meta.clusterMemberCount = target.memberTags.length
+            }
+            if (tagFilesMap && updSet.size > 0) {
+              tagFilesMap.set(target.clusterCode, updSet)
+            }
+            if (pathCountMap) {
+              const normC = normalizeCodePath(target.clusterCodePath)
+              if (normC) pathCountMap[normC] = updCount
+            }
+            if (target.parentGroupNode && target.parentGroupCode) {
+              let list = absorbedIntoOntologyMap.get(target.parentGroupNode)
+              if (!list) {
+                list = []
+                absorbedIntoOntologyMap.set(target.parentGroupNode, list)
+              }
+              list.push(u)
+            }
+          }
+        }
+      }
+    }
+
+    // 同步吸纳/归并目标本体父节点及其组内祖先链的 _panClusterChildrenMap 穿透边、物理去重 fileCount 与 pathCountMap
+    const absorbedOntologyMemberTags: DimensionTag[] = []
+    if (absorbedIntoOntologyMap.size > 0) {
+      const affectedOntologyAncestors = new Set<DimensionTag>()
+      for (const [ontoParent, addedMembers] of absorbedIntoOntologyMap.entries()) {
+        const pCode = ontoParent.code || ontoParent.tagValue
+        for (const m of addedMembers) {
+          if (m.meta?.isClusterAbsorbed === true) {
+            if (m.code) addPanEdge(pCode, m.code)
+            if (m.tagValue) addPanEdge(pCode, m.tagValue)
+            if (!clusteredMemberTags.includes(m)) {
+              absorbedOntologyMemberTags.push(m)
+            }
+          }
+        }
+        // 沿组内祖先链向上同步穿透边与受影响集合，保障点击 P 的上级祖先同样不漏召回、不虚算计数
+        let cur: DimensionTag | undefined = ontoParent
+        const walkVisited = new Set<string>()
+        while (cur) {
+          affectedOntologyAncestors.add(cur)
+          const curCode = cur.code || cur.tagValue
+          if (walkVisited.has(curCode)) break
+          walkVisited.add(curCode)
+          const upperCode = cur.viaParentCode
+          if (upperCode && !isRootDimensionCodeOrName(g, upperCode) && hierarchizedTagByCode.has(upperCode)) {
+            addPanEdge(upperCode, curCode)
+            cur = hierarchizedTagByCode.get(upperCode)
+          } else {
+            break
+          }
+        }
+      }
+
+      // 自底向上（按 level 降序）重算每个受影响本体父节点及祖先的物理去重 fileCount 并同步覆写 pathCountMap
+      const sortedAffected = Array.from(affectedOntologyAncestors).sort(
+        (a, b) => (b.level || 1) - (a.level || 1)
+      )
+      for (const anc of sortedAffected) {
+        const ancCode = anc.code || anc.tagValue
+        const allSubMembers: DimensionTag[] = [anc]
+        const directOntoChildren = childrenByParentCode.get(ancCode) || []
+        allSubMembers.push(...directOntoChildren)
+        const directAdded = absorbedIntoOntologyMap.get(anc) || []
+        allSubMembers.push(...directAdded)
+        // 若存在经由 _panClusterChildrenMap 穿透的更深层子孙（如 L2 归并成员或子本体吸纳成员），一并汇入
+        const mergedFileSet = new Set<string>()
+        const { fileSet: directSet } = resolveMemberFileSetAndCount(allSubMembers)
+        for (const fp of directSet) mergedFileSet.add(fp)
+        for (const ch of directOntoChildren) {
+          const chFiles =
+            (ch.code ? tagFilesMap?.get(ch.code) : undefined) ||
+            (ch.tagValue ? tagFilesMap?.get(ch.tagValue) : undefined)
+          if (chFiles) {
+            for (const fp of chFiles) mergedFileSet.add(fp)
+          }
+        }
+        if (mergedFileSet.size > 0) {
+          anc.fileCount = mergedFileSet.size
+          if (tagFilesMap) {
+            if (anc.code) tagFilesMap.set(anc.code, mergedFileSet)
+            if (anc.tagValue) tagFilesMap.set(anc.tagValue, mergedFileSet)
+          }
+          if (pathCountMap && anc.codePath) {
+            const normAncPath = normalizeCodePath(anc.codePath)
+            if (normAncPath) pathCountMap[normAncPath] = mergedFileSet.size
+          }
+        }
+      }
+    }
+
+    // 未被聚类的独立标签（包含单标签在所属领域无法成簇且未命中原型者）仍平铺在第一层
     const unassignedFlatTags = unhierarchizedTags.filter(t => !assignedMemberTags.has(t))
 
     // 更新维度组标签列表：已经依靠 code_path / parentCodes 层级化的标签优先展示
     g.tags = [
       ...hierarchizedTags,
+      ...absorbedOntologyMemberTags,
       ...clusterParentTags,
       ...clusteredMemberTags,
       ...unassignedFlatTags
     ]
 
-    // 4. 同步更新独立 _panClusterChildrenMap 邻接边（支持 L1 -> L2 -> leaf 多级递归 BFS 穿透筛选）
+    // 4. 同步更新独立 _panClusterChildrenMap 邻接边与 _panClusterOwnedKeysByRoot 清理索引
     if (!((this as any)._panClusterChildrenMap instanceof Map)) {
       ;(this as any)._panClusterChildrenMap = new Map<string, Set<string>>()
     }
+    if (!((this as any)._panClusterOwnedKeysByRoot instanceof Map)) {
+      ;(this as any)._panClusterOwnedKeysByRoot = new Map<string, Set<string>>()
+    }
     const panClusterMap: Map<string, Set<string>> = (this as any)._panClusterChildrenMap
+    const ownedKeysByRoot: Map<string, Set<string>> = (this as any)._panClusterOwnedKeysByRoot
     clearStalePanClusterEdges()
+    let ownedKeys = ownedKeysByRoot.get(rootGroupCode)
+    if (!ownedKeys) {
+      ownedKeys = new Set<string>()
+      ownedKeysByRoot.set(rootGroupCode, ownedKeys)
+    }
     for (const [parentCode, childSet] of panClusterEdgesToWrite.entries()) {
       panClusterMap.set(parentCode, childSet)
+      ownedKeys.add(parentCode)
     }
   },
 
@@ -4525,6 +5111,7 @@ export const tagTreeQueryDimensionTreeMixin = {
       isMedoidFallback?: boolean
       isPinned?: boolean
       isUserRenamed?: boolean
+      centroidEmbedding?: number[]
       tags: DimensionTag[]
     }>
     unclusteredTags: DimensionTag[]
@@ -4561,6 +5148,7 @@ export const tagTreeQueryDimensionTreeMixin = {
         isMedoidFallback?: boolean
         isPinned?: boolean
         isUserRenamed?: boolean
+        centroidEmbedding?: number[]
         tags: DimensionTag[]
       }>
       unclusteredTags: DimensionTag[]
@@ -4574,6 +5162,7 @@ export const tagTreeQueryDimensionTreeMixin = {
         isMedoidFallback?: boolean
         isPinned?: boolean
         isUserRenamed?: boolean
+        centroidEmbedding?: number[]
         tags: DimensionTag[]
       }> = []
       const assigned = new Set<DimensionTag>()
@@ -4599,6 +5188,7 @@ export const tagTreeQueryDimensionTreeMixin = {
             isMedoidFallback: cc.isMedoidFallback,
             isPinned: cc.isPinned,
             isUserRenamed: cc.isUserRenamed,
+            centroidEmbedding: cc.centroidEmbedding,
             tags: matchedTags
           })
         }
@@ -4614,7 +5204,8 @@ export const tagTreeQueryDimensionTreeMixin = {
     // 0 路：内存指纹缓存（剥离 fileCount，仅依赖工作区、维度根代码、媒体领域、激活向量档位/维度与排序后的标签身份集合）
     // 当 Omni 已成功评估（omniAttempted: true）即使返回 0 簇也命中负缓存，不再穿透打 Omni；
     // 仅当之前处于离线/超时降级（!cached.omniAttempted）且 Omni 就绪且不在失败冷却期时才升级聚类质量
-    const cacheKey = `${wsKey ?? 'default'}::${rootGroupCode}::domain_${domain}::${embeddingProfile}:${embeddingDim}::${domainTags.length}::${domainTags
+    const snapshotProfileKey = resolvePanClusterSnapshotProfileKey(embeddingProfile)
+    const cacheKey = `${wsKey ?? 'default'}::${rootGroupCode}::domain_${domain}::${snapshotProfileKey}:${embeddingDim}::${domainTags.length}::${domainTags
       .map(t => `${t.code || t.tagValue || ''}`)
       .sort()
       .join(';')}`
@@ -4763,6 +5354,48 @@ export const tagTreeQueryDimensionTreeMixin = {
             fileCentroidEmbedding = computeNormalizedCentroid(fileVecs)
           }
         }
+        // Slice 2：从受控标签 codePath + namePath 提取近→远本地化上位链（剔除根维度、叶自身与虚壳词），
+        // 开放词（_ext.*）或无上位路径者保持 undefined（在 Omni 距离空间享受零惩罚平等聚拢）。
+        const extractTagHypernymPaths = (t: DimensionTag): string[][] | undefined => {
+          if (!t.code || t.code.startsWith('_ext.')) return undefined
+          const cp = t.codePath || ''
+          const np = t.namePath || ''
+          if (!cp || !np) return undefined
+          const codeSegs = cp.split('/').filter(Boolean)
+          const nameSegs = np.split('/').filter(Boolean)
+          if (codeSegs.length <= 2 || codeSegs.length !== nameSegs.length) return undefined
+          const SHELL_NOUN_SET = new Set([
+            'omw.00001740.n', // entity
+            'omw.00001930.n', // physical_entity
+            'omw.00002137.n', // abstraction
+            'omw.00002684.n', // object
+            'omw.00003553.n', // whole
+            'omw.00021939.n', // artifact
+            'builtin.category.abstract_entity'
+          ])
+          const chain: string[] = []
+          for (let i = codeSegs.length - 2; i >= 0; i--) {
+            const cSeg = codeSegs[i]
+            const nSeg = nameSegs[i]?.trim()
+            if (
+              !cSeg ||
+              !nSeg ||
+              ROOT_DIMENSION_CODES.has(cSeg) ||
+              cSeg === rootGroupCode ||
+              cSeg.includes('.cluster_') ||
+              SHELL_NOUN_SET.has(cSeg) ||
+              /^(omw|hownet|builtin|_ext)\./.test(nSeg) ||
+              nSeg === t.tagValue?.trim()
+            ) {
+              continue
+            }
+            if (!chain.includes(nSeg)) {
+              chain.push(nSeg)
+            }
+          }
+          return chain.length > 0 ? [chain] : undefined
+        }
+        const hypernymPaths = extractTagHypernymPaths(tag)
         return {
           fingerprint: fp,
           embedding: cachedVec ?? [],
@@ -4770,6 +5403,7 @@ export const tagTreeQueryDimensionTreeMixin = {
           embeddingText: tag.tagValue,
           preferEmbeddingText: !cachedVec,
           fileCategory: domain,
+          ...(hypernymPaths ? { hypernymPaths } : {}),
           ...(sampledFps ? { fileFingerprints: sampledFps } : {}),
           ...(fileCentroidEmbedding ? { fileCentroidEmbedding } : {})
         }
@@ -4846,7 +5480,9 @@ export const tagTreeQueryDimensionTreeMixin = {
                     disableKeywordJaccard: true,
                     allowSingleFallbackCluster: false,
                     enableMeanCentering: true,
-                    namingStrategy: 'ontology_medoid'
+                    namingStrategy: 'ontology_medoid',
+                    enableGuardedAbsorption: true,
+                    guardedAbsorptionMinSimilarity: 0.6
                   },
                   1200,
                   true
@@ -4952,7 +5588,9 @@ export const tagTreeQueryDimensionTreeMixin = {
               disableKeywordJaccard: true,
               allowSingleFallbackCluster: false,
               enableMeanCentering: true,
-              namingStrategy: 'ontology_medoid'
+              namingStrategy: 'ontology_medoid',
+              enableGuardedAbsorption: true,
+              guardedAbsorptionMinSimilarity: 0.6
             },
             600,
             true // skipEnsureRunning: 严禁触发冷启动阻塞或重启守护进程
