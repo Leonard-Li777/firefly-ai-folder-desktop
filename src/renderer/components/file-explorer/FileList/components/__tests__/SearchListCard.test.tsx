@@ -273,7 +273,7 @@ describe('SearchListCard Component', () => {
       const img = container.querySelector('img')
       expect(img).not.toBeNull()
       expect(img?.getAttribute('src')).toBe(
-        `ff-thumb://local?path=${encodeURIComponent('D:\\\\workspace/.VirtualDirectory/.thumbnail/thumb-1.webp')}&w=384`
+        `ff-thumb://local?path=${encodeURIComponent('D:\\\\workspace\\.VirtualDirectory/.thumbnail/thumb-1.webp')}&w=384`
       )
     })
 
@@ -296,7 +296,7 @@ describe('SearchListCard Component', () => {
       const img = container.querySelector('img')
       expect(img).not.toBeNull()
       expect(img?.getAttribute('src')).toBe(
-        `ff-thumb://local?path=${encodeURIComponent('D:\\projects\\repo/.VirtualDirectory/.thumbnail/cat-thumb.webp')}&w=384`
+        `ff-thumb://local?path=${encodeURIComponent('D:\\projects\\repo\\.VirtualDirectory/.thumbnail/cat-thumb.webp')}&w=384`
       )
     })
 

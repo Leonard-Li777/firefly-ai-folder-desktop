@@ -79,7 +79,7 @@ describe('resolveThumbnailUrl', () => {
       'G:\\person\\h\\av'
     )
     expect(result).toBe(
-      toThumbProtocolUrl('G:\\person\\h\\av/.VirtualDirectory/.thumbnail/frame.webp')
+      toThumbProtocolUrl('G:\\person\\h\\av\\.VirtualDirectory/.thumbnail/frame.webp')
     )
   })
 
@@ -92,7 +92,7 @@ describe('resolveThumbnailUrl', () => {
     )
     // 错误工作区被拒绝；从 filePath 自身推导工作区 G:\person\h\av
     expect(result).toBe(
-      toThumbProtocolUrl('G:\\person\\h\\av/.VirtualDirectory/.thumbnail/frame.webp')
+      toThumbProtocolUrl('G:\\person\\h\\av\\.VirtualDirectory/.thumbnail/frame.webp')
     )
     expect(result).not.toContain('wrong')
   })

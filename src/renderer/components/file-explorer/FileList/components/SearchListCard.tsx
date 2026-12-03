@@ -72,7 +72,7 @@ export const VideoChunkFrame: React.FC<{
     framePath?: string
   }
   filePath: string
-  workspaceDirectoryPath?: string
+  workspaceDirectoryPath?: string | null
   category?: any
   frameHeight?: number
   onPreviewSeek: (seekSec: number, startSec: number, endSec: number) => void
