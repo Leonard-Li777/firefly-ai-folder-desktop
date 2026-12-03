@@ -1,3 +1,5 @@
+import { i18nScope } from '@app/languages'
+import { LogCategory, logger } from '@firefly/shared'
 import { useConfigStore, useWelcomeStore } from './config-store'
 import { useSettingsStore } from './settings-store'
 
@@ -7,7 +9,7 @@ declare global {
   }
 }
 
-function registerRendererConfigSync(): void {
+export function registerRendererConfigSync(): void {
   if (typeof window === 'undefined') {
     return
   }
@@ -21,12 +23,23 @@ function registerRendererConfigSync(): void {
   }
 
   window.__fireflyConfigSyncRegistered = true
-  window.electronAPI.onConfigChange(newConfig => {
+  window.electronAPI.onConfigChange(async newConfig => {
     useConfigStore.getState().setConfig(newConfig)
     useSettingsStore.setState({ config: newConfig })
 
     if (typeof newConfig.isFirstRun === 'boolean') {
       useWelcomeStore.setState({ isFirstRun: newConfig.isFirstRun })
+    }
+
+    if (newConfig.language) {
+      try {
+        await i18nScope.change(newConfig.language)
+        if (typeof document !== 'undefined' && document.documentElement) {
+          document.documentElement.lang = newConfig.language
+        }
+      } catch (err) {
+        logger.warn(LogCategory.RENDERER, '[config-sync] 同步语言设置失败:', err)
+      }
     }
 
     // PRD-0044：SELECTED_MODEL_ID 配置键删除，原「selectedModelId → ModelStore.modelName」同步链已摘除；

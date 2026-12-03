@@ -631,25 +631,6 @@ const App: React.FC = () => {
     [forceConfigFlagConsumedRef]
   )
 
-  // 监听云端配置同步更新
-  useEffect(() => {
-    if (typeof window.electronAPI?.onConfigChange === 'function') {
-      const unsubscribe = window.electronAPI!.onConfigChange(
-        async (config: Record<string, any>) => {
-          useSettingsStore.getState().updateConfig(config, { internal: true })
-          // 如果同步的配置包含语言变更，应用语言设置
-          if (config.language) {
-            await i18nScope.change(config.language)
-            document.documentElement.lang = config.language
-          }
-        }
-      )
-      return () => {
-        if (unsubscribe) unsubscribe()
-      }
-    }
-  }, [])
-
   useEffect(() => {
     const initTheme = async () => {
       try {

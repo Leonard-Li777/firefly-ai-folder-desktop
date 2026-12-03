@@ -92,6 +92,9 @@ export class WorkerOrchestratorBridge {
   private restartTimer: ReturnType<typeof setTimeout> | null = null
   /** 已下发至 Worker 但尚未收到终态回执的队列 ID（用于崩溃精确回滚） */
   private inflightQueueIds = new Set<number>()
+  /** 重复 WRITE_ACK 可观测性计数（区分降级双 ACK 与常规重复 ACK） */
+  private duplicateAckCount = 0
+  private degradedDuplicateAckCount = 0
   private lastHeartbeat: {
     queueDepth: number
     activeCount: number
@@ -111,6 +114,14 @@ export class WorkerOrchestratorBridge {
 
   getInflightQueueIds(): number[] {
     return Array.from(this.inflightQueueIds)
+  }
+
+  getDuplicateAckMetrics(): { total: number; degraded: number; regular: number } {
+    return {
+      total: this.duplicateAckCount,
+      degraded: this.degradedDuplicateAckCount,
+      regular: this.duplicateAckCount - this.degradedDuplicateAckCount
+    }
   }
 
   getLastHeartbeat() {
@@ -223,7 +234,22 @@ export class WorkerOrchestratorBridge {
 
   /** 向 Worker 回发写集回执（透传 fileFingerprint 并触发上层 StageNotifier 回调） */
   sendWriteAck(ack: WriteAckItem): void {
-    this.inflightQueueIds.delete(ack.queueId)
+    const wasInflight = this.inflightQueueIds.delete(ack.queueId)
+    if (!wasInflight) {
+      this.duplicateAckCount += 1
+      if (ack.source === 'degraded') {
+        this.degradedDuplicateAckCount += 1
+        logger.warn(
+          LogCategory.ANALYSIS_QUEUE,
+          `[WorkerBridge] 检测到降级期重复 WRITE_ACK (queueId=${ack.queueId}, result=${ack.result}, degradedDuplicates=${this.degradedDuplicateAckCount}, totalDuplicates=${this.duplicateAckCount})`
+        )
+      } else {
+        logger.warn(
+          LogCategory.ANALYSIS_QUEUE,
+          `[WorkerBridge] 检测到常规重复 WRITE_ACK (queueId=${ack.queueId}, result=${ack.result}, totalDuplicates=${this.duplicateAckCount})`
+        )
+      }
+    }
     this.postToWorker({
       type: 'WRITE_ACK',
       queueId: ack.queueId,

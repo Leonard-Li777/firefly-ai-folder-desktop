@@ -7,7 +7,7 @@
 
 import type { AnalysisDbWriterProcess, DegradedWriteEntry } from './db-writer-process'
 import type { WorkerWriteSink } from './worker-bridge'
-import type { WriteSetBatchDispatcher } from './write-set-batch-dispatcher'
+import type { WriteAckItem, WriteSetBatchDispatcher } from './write-set-batch-dispatcher'
 
 export interface WriterProcessStackDeps {
   /** utilityProcess 写进程宿主（已构造，仅负责路由与降级移交） */
@@ -15,12 +15,7 @@ export interface WriterProcessStackDeps {
   /** 主进程本地写集执行器（关态/降级合法路径） */
   localDispatcher: WriteSetBatchDispatcher
   /** 降级移交回调宿主：写集实体转投本地执行器（视频段同步 ACK 闭环） */
-  onDegradedAck: (ack: {
-    queueId: number
-    fileFingerprint?: string
-    result: 'ok' | 'stale' | 'error'
-    reason?: string
-  }) => void
+  onDegradedAck: (ack: WriteAckItem) => void
   /** 特性开关热切换读取（ANALYSIS_USE_DB_WRITER_PROCESS） */
   useDbWriterProcess: () => boolean
 }
@@ -41,10 +36,10 @@ export function createWriterProcessStack(deps: WriterProcessStackDeps): WriterPr
   const handleDegraded = (reason: string, entries: DegradedWriteEntry[]): void => {
     for (const entry of entries) {
       if (entry.kind === 'write_set' && entry.writeSet) {
-        localDispatcher.enqueue(entry.writeSet)
+        localDispatcher.enqueue(entry.writeSet, { source: 'degraded' })
       } else if (entry.kind === 'video_segment' && entry.videoSeg) {
         const ack = localDispatcher.commitVideoSegment(entry.videoSeg)
-        if (ack) deps.onDegradedAck(ack)
+        if (ack) deps.onDegradedAck({ ...ack, source: 'degraded' })
       }
     }
   }
