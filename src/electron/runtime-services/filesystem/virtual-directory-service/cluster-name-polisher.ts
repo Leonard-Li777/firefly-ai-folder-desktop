@@ -184,7 +184,12 @@ function parseJsonRenames(text: string): Record<string, unknown> | null {
   if (!cleaned) return null
   try {
     const parsed = JSON.parse(cleaned)
-    if (parsed && typeof parsed === 'object' && parsed.renames && typeof parsed.renames === 'object') {
+    if (
+      parsed &&
+      typeof parsed === 'object' &&
+      parsed.renames &&
+      typeof parsed.renames === 'object'
+    ) {
       return parsed.renames as Record<string, unknown>
     }
   } catch {
@@ -254,7 +259,7 @@ export async function polishClusterDirectoryNames(
           { role: 'system', content: systemPrompt },
           { role: 'user', content: payloadJson }
         ],
-        responseFormat: { type: 'json_object' },
+        responseFormat: 'json',
         temperature: 0.2,
         maxTokens: 1024
       })

@@ -102,6 +102,8 @@ interface AxisPatternRule {
   axis: ClusterIntentAxis
   /** 按优先级匹配的词组正则（全局匹配以便提取最早出现位置） */
   regex: RegExp
+  /** 仅在整句存在显式维度引导词（按/根据/依据/以/by）时生效的并列连词匹配正则 */
+  chainedRegex?: RegExp
 }
 
 const AXIS_PATTERN_RULES: AxisPatternRule[] = [
@@ -128,22 +130,28 @@ const AXIS_PATTERN_RULES: AxisPatternRule[] = [
     axis: 'author',
     regex: /(?:创作者|摄影师|演讲者|作者|艺人|歌手|authors?|creators?|artists?)/gi
   },
-  // V3 §4.3 防误触门禁：color / language / location 必须带显式维度引导前置词，
+  // V3 §4.3 防误触门禁：color / language / location 必须带显式维度引导前置词
+  // （或在整句已有显式维度引导词时通过并列连词挂载，如「按颜色和语言整理」），
   // 杜绝「Python 语言教程」「黑白照片」「北京旅游」被误判为显式轴
   {
     axis: 'color',
     regex:
-      /(?:(?:按照|根据|依据|按|以)\s*(?:主色调|色调|颜色|色彩)|(?:by|sort\s+by|group\s+by|organize\s+by)\s+(?:main\s+)?(?:color|tone|palette)s?)/gi
+      /(?:(?:按照|根据|依据|按|以)\s*(?:主色调|色调|颜色|色彩)|(?:by|sort\s+by|group\s+by|organize\s+by)\s+(?:main\s+)?(?:color|tone|palette)s?)/gi,
+    chainedRegex:
+      /(?:和|与|及|、|and|,)\s*(?:主色调|色调|颜色|色彩|(?:main\s+)?(?:color|tone|palette)s?)/gi
   },
   {
     axis: 'language',
     regex:
-      /(?:(?:按照|根据|依据|按|以)\s*(?:语言|语种)|(?:by|sort\s+by|group\s+by|organize\s+by)\s+languages?)/gi
+      /(?:(?:按照|根据|依据|按|以)\s*(?:语言|语种)|(?:by|sort\s+by|group\s+by|organize\s+by)\s+languages?)/gi,
+    chainedRegex: /(?:和|与|及|、|and|,)\s*(?:语言|语种|languages?)/gi
   },
   {
     axis: 'location',
     regex:
-      /(?:(?:按照|根据|依据|按|以)\s*(?:地理位置|地点|城市|地区|位置)|(?:by|sort\s+by|group\s+by|organize\s+by)\s+(?:location|city|place|region)s?)/gi
+      /(?:(?:按照|根据|依据|按|以)\s*(?:地理位置|地点|城市|地区|位置)|(?:by|sort\s+by|group\s+by|organize\s+by)\s+(?:location|city|place|region)s?)/gi,
+    chainedRegex:
+      /(?:和|与|及|、|and|,)\s*(?:地理位置|地点|城市|地区|位置|(?:location|city|place|region)s?)/gi
   }
 ]
 
@@ -156,7 +164,9 @@ function extractIntentFilters(raw: string): { filters: ClusterIntentFilters; cle
   let cleaned = raw
 
   // 1. 年份范围过滤：如 "2023-2025年" / "2025年后" / "2024年前" / "after 2025"
-  const rangeMatch = cleaned.match(/(19[7-9]\d|20[0-3]\d)\s*(?:年)?\s*[-~至到]\s*(19[7-9]\d|20[0-3]\d)\s*(?:年)?/)
+  const rangeMatch = cleaned.match(
+    /(19[7-9]\d|20[0-3]\d)\s*(?:年)?\s*[-~至到]\s*(19[7-9]\d|20[0-3]\d)\s*(?:年)?/
+  )
   if (rangeMatch) {
     const a = Number(rangeMatch[1])
     const b = Number(rangeMatch[2])
@@ -225,6 +235,10 @@ export function parseSmartClusterIntent(prompt?: string): ParsedClusterIntent {
     filters.yearMax !== undefined ||
     filters.fileCategory !== undefined
 
+  const hasLeadingDimensionCue =
+    /(?:按照|根据|依据|按|以|\bby\b|\bsort\s+by\b|\bgroup\s+by\b|\borganize\s+by\b)/i.test(
+      afterFilter
+    )
   const hits: Array<{ axis: ClusterIntentAxis; index: number }> = []
   let stripped = afterFilter
 
@@ -234,6 +248,15 @@ export function parseSmartClusterIntent(prompt?: string): ParsedClusterIntent {
     if (firstMatch) {
       hits.push({ axis: rule.axis, index: firstMatch.index })
       stripped = stripped.replace(rule.regex, ' ')
+      continue
+    }
+    if (hasLeadingDimensionCue && rule.chainedRegex) {
+      rule.chainedRegex.lastIndex = 0
+      const chainedMatch = rule.chainedRegex.exec(stripped)
+      if (chainedMatch) {
+        hits.push({ axis: rule.axis, index: chainedMatch.index })
+        stripped = stripped.replace(rule.chainedRegex, ' ')
+      }
     }
   }
 
@@ -296,7 +319,11 @@ function resolveFileYear(file: IntentFileRecord): number | null {
 }
 
 function normalizeFilterCategory(file: IntentFileRecord): ClusterFilterCategory | 'other' {
-  const raw = (file.fileGroup || getFileCategory(file.rawName || file.name || file.path) || '').toLowerCase()
+  const raw = (
+    file.fileGroup ||
+    getFileCategory(file.rawName || file.name || file.path) ||
+    ''
+  ).toLowerCase()
   if (['document', 'text', 'ebook', 'pdf', 'office'].includes(raw)) return 'document'
   if (['image', 'photo', 'picture', 'comic'].includes(raw)) return 'image'
   if (['video', 'movie'].includes(raw)) return 'video'
@@ -305,7 +332,10 @@ function normalizeFilterCategory(file: IntentFileRecord): ClusterFilterCategory 
   return 'other'
 }
 
-export function matchesIntentFilters(file: IntentFileRecord, filters: ClusterIntentFilters): boolean {
+export function matchesIntentFilters(
+  file: IntentFileRecord,
+  filters: ClusterIntentFilters
+): boolean {
   if (filters.yearMin !== undefined || filters.yearMax !== undefined) {
     const y = resolveFileYear(file)
     if (y === null) return false
@@ -497,9 +527,7 @@ function rollupNodeCounts(node: IntentTreeNode): number {
  * - 显式轴耗尽后若仍有剩余深度且存在残余语义主题词（如“按年份与财务类型归类”中的“财务类型”），
  *   在各分支内以纯净主题词调用 Omni HAC 细分下级目录。
  */
-export async function buildIntentAxisDirectoryTree(
-  params: BuildIntentAxisTreeParams
-): Promise<{
+export async function buildIntentAxisDirectoryTree(params: BuildIntentAxisTreeParams): Promise<{
   directories: IntentTreeNode[]
   clusterCount: number
   durationMs: number
@@ -548,9 +576,7 @@ export async function buildIntentAxisDirectoryTree(
 
     for (const cluster of hacRes.clusters) {
       const rawName =
-        (cluster.path && cluster.path.filter(Boolean)[0]) ||
-        cluster.folderName ||
-        t('其他')
+        (cluster.path && cluster.path.filter(Boolean)[0]) || cluster.folderName || t('其他')
       let dirName = rawName
       let ordinal = 2
       while (seenNames.has(dirName)) {
