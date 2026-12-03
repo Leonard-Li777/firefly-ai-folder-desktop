@@ -12,6 +12,8 @@
   "scripts": {
     "codegen:profiles": "node scripts/generate-resource-profiles.js",
     "check:profiles": "node scripts/generate-resource-profiles.js --check",
+    "pnpm:devPreinstall": "node -e \"const fs=require('fs'),p=require('path').resolve(process.cwd(),'../../scripts/guard-worktree-preinstall.js');if(fs.existsSync(p))require(p).guardWorktreePreinstall(process.cwd())\"",
+    "preinstall": "node -e \"const fs=require('fs'),p=require('path').resolve(process.cwd(),'../../scripts/guard-worktree-preinstall.js');if(fs.existsSync(p))require(p).guardWorktreePreinstall(process.cwd())\"",
     "postinstall": "node pro/scripts/run.js copy-viewer-resources.js && node pro/scripts/run.js rebuild-extract-icon.js",
     "download:llama": "node pro/scripts/run.js download-llama-cpp-releases.js",
     "download:llama:update": "cross-env FORCE_UPDATE=true pnpm download:llama",
