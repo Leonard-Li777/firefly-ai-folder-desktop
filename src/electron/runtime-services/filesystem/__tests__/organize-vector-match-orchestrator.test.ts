@@ -5,7 +5,8 @@ import {
   BoundedLruCache,
   OrganizeVectorMatchOrchestrator
 } from '../organize-vector-match-orchestrator'
-import { SENTINEL_NAMES } from '@firefly/shared'
+import { SENTINEL_NAMES, logger } from '@firefly/shared'
+import { PathCosineService } from '@firefly/core-engine'
 
 describe('OrganizeVectorMatchOrchestrator (AC-3 / AC-7 / AC-8)', () => {
   describe('BoundedLruCache', () => {
@@ -174,18 +175,87 @@ describe('OrganizeVectorMatchOrchestrator (AC-3 / AC-7 / AC-8)', () => {
         getOmniClient: () => ({ getVectors }) as any
       })
 
+      const cosineSpy = vi.spyOn(PathCosineService.getInstance(), 'calculateFilePathsCosine')
+
       // 首次 classic_light (384d)
       await orchestrator.execute({ fileIds: [1], paths: ['文档'] })
       expect(getVectors).toHaveBeenCalledTimes(1)
 
-      // 同档位再次调用：命中文件 LRU，不再调 getVectors
+      // 同档位再次调用：命中文件 LRU，不再调 getVectors，且仍完整携带 FileMetaItem (AC-8)
       await orchestrator.execute({ fileIds: [1], paths: ['文档'] })
       expect(getVectors).toHaveBeenCalledTimes(1)
+      const secondCallReq = cosineSpy.mock.calls[1]?.[0]
+      expect(secondCallReq?.injectedFileMeta?.[1]).toMatchObject({
+        rawName: 'a.pdf',
+        smartName: '测试报告',
+        fileGroup: 'document',
+        extension: '.pdf'
+      })
 
       // 切换 gemma_unified (512d)：必须重新拉取 512d 向量，绝不命中 384d 旧缓存
       currentProfile = 'gemma_unified'
       await orchestrator.execute({ fileIds: [1], paths: ['文档'] })
       expect(getVectors).toHaveBeenCalledTimes(2)
+      cosineSpy.mockRestore()
+    })
+
+    it('Ticket 05: 目录嵌入超过 64 条按 64 分批并应用动态超时，失败批次显式 logger.warn 上报', async () => {
+      db.prepare(
+        'INSERT INTO workspace_files (id, file_fingerprint, workspace_id, path, name) VALUES (1, ?, 1, ?, ?)'
+      ).run('fp_batch', '/ws/a.pdf', 'a.pdf')
+      db.prepare(
+        'INSERT INTO files (file_fingerprint, extension, file_group, smart_name) VALUES (?, ?, ?, ?)'
+      ).run('fp_batch', '.pdf', 'document', '批量测试文档')
+
+      const warnSpy = vi.spyOn(logger, 'warn')
+      const batchCalls: Array<{ count: number; timeoutMs: number }> = []
+      const batchEmbedText = vi.fn(async (texts: string[], opts: any) => {
+        batchCalls.push({ count: texts.length, timeoutMs: opts.timeoutMs })
+        if (batchCalls.length === 2) {
+          throw new Error('simulated timeout on second batch')
+        }
+        return {
+          vectors: texts.map(() => new Array(384).fill(1 / Math.sqrt(384))),
+          count: texts.length,
+          dim: 384,
+          profile: 'classic_light',
+          durationMs: 1
+        }
+      })
+      const getVectors = vi.fn(async () => ({
+        vectors: [
+          {
+            fileFingerprint: 'fp_batch',
+            encoderId: 1,
+            vector: new Array(384).fill(1 / Math.sqrt(384))
+          }
+        ]
+      }))
+
+      const orchestrator = new OrganizeVectorMatchOrchestrator({
+        getDb: () => db,
+        getConfig: () =>
+          ({
+            getValue: (k: string) => (k === 'AI_EMBEDDING_PROFILE' ? 'classic_light' : 'zh-CN')
+          }) as any,
+        getOmniService: () => ({ batchEmbedText }) as any,
+        getOmniClient: () => ({ getVectors }) as any
+      })
+
+      const paths = Array.from({ length: 70 }, (_, i) => `分类目录/子目录_${i + 1}`)
+      const res = await orchestrator.execute({ fileIds: [1], paths })
+
+      // 70 条目录按 64 + 6 分两批，动态超时分别为 max(8000, 64*300)=19200 与 max(8000, 6*300)=8000
+      expect(batchCalls).toEqual([
+        { count: 64, timeoutMs: 19200 },
+        { count: 6, timeoutMs: 8000 }
+      ])
+      expect(res.diagnostics?.vectorHitPaths).toBe(64)
+      expect(warnSpy).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.stringContaining('目录路径批量嵌入失败')
+      )
+      warnSpy.mockRestore()
     })
 
     it('P0/P1 回归: buildBilingualMediaDomainKeywords 通过 parentName 收集 6 大介质细分受控概念，且 gemma 256/768 维度不失真', async () => {

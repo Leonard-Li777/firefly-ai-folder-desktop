@@ -349,10 +349,12 @@ export function DoneView({
               nextPreserved[dirPath] = kept
             }
           }
-          if (changed && movedFile && targetNorm) {
-            const destList = nextPreserved[targetNorm] ? [...nextPreserved[targetNorm]] : []
-            destList.push(movedFile)
-            nextPreserved[targetNorm] = destList
+          if (changed && movedFile) {
+            if (targetNorm && !isUnclassifiedNodeName(targetNorm)) {
+              const destList = nextPreserved[targetNorm] ? [...nextPreserved[targetNorm]] : []
+              destList.push(movedFile)
+              nextPreserved[targetNorm] = destList
+            }
             setPreservedExistingFilesByPath(nextPreserved)
           }
         }
