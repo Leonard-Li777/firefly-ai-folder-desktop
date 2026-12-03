@@ -112,6 +112,11 @@ export interface SmartClusteringOptions {
   includeAttributeKeywords?: boolean
   /** V3 §3.1：强制跳过会话缓存（例如用户手动触发全量刷新） */
   bypassSessionCache?: boolean
+  /** V3 §5.2：半监督 Must-Link / Cannot-Link 约束对 */
+  constraints?: {
+    mustLink: Array<[string, string]>
+    cannotLink: Array<[string, string]>
+  }
 }
 
 export interface SmartClusteringOrchestratorDeps {
@@ -259,7 +264,8 @@ export class SmartClusteringOrchestrator {
           maxRootDirectories: options?.maxRootDirectories,
           maxSubdirectories: options?.maxSubdirectories,
           clusteringMode: options?.clusteringMode,
-          includeAttributeKeywords
+          includeAttributeKeywords,
+          constraints: options?.constraints
         })
 
         if (fastRes?.success && fastRes.result) {
@@ -461,7 +467,8 @@ export class SmartClusteringOrchestrator {
         maxRootDirectories: options?.maxRootDirectories,
         maxSubdirectories: options?.maxSubdirectories,
         clusteringMode: options?.clusteringMode,
-        includeAttributeKeywords
+        includeAttributeKeywords,
+        constraints: options?.constraints
       })
 
       if (!clusterRes || !clusterRes.success || !clusterRes.result) {
@@ -716,6 +723,12 @@ export class SmartClusteringOrchestrator {
       }
 
       const leafNode = dirMap.get(leafKey)!
+      if (typeof cluster.cohesion === 'number' && Number.isFinite(cluster.cohesion)) {
+        leafNode.cohesion = cluster.cohesion
+      }
+      if (Array.isArray(cluster.topReasons) && cluster.topReasons.length > 0) {
+        leafNode.topReasons = cluster.topReasons
+      }
       const filesInCluster: any[] = []
 
       for (const fp of cluster.fingerprints) {
@@ -725,6 +738,7 @@ export class SmartClusteringOrchestrator {
             filesInCluster.push({
               id: fInfo.id,
               fileId: fInfo.id,
+              fileFingerprint: fp,
               name: fInfo.name,
               smartName: fInfo.name,
               path: fInfo.path,

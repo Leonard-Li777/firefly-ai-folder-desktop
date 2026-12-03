@@ -1558,6 +1558,11 @@ export class OmniService {
       disableKeywordJaccard?: boolean
       /** Phase 1A：Balanced 模式全部分散时是否允许打包成单个全局兜底巨簇（标签聚类传 false） */
       allowSingleFallbackCluster?: boolean
+      /** V3 §5.2：半监督 Must-Link / Cannot-Link 约束对 */
+      constraints?: {
+        mustLink: Array<[string, string]>
+        cannotLink: Array<[string, string]>
+      }
     },
     timeoutMs: number = 30000,
     skipEnsureRunning: boolean = false
