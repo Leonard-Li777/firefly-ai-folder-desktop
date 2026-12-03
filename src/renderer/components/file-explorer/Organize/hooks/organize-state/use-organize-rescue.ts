@@ -266,6 +266,36 @@ export function useOrganizeRescue({ currentVDir, incrementalVdId }: UseOrganizeR
         }
       )
 
+      // 统一将本轮已应用到内存树的找补批次写入保护层并单事实源落库（含中途停止/失败场景，防止丢失前序批次）
+      const commitAppliedRound = async () => {
+        if (roundAppliedFiles.size === 0) return
+        const s = useOrganizeStore.getState()
+        s.setLastRescueUndoSnapshot(undoSnapshot)
+        s.setRescuePinnedFileMap(prev => {
+          const next = new Map(prev)
+          for (const [fid, dirPath] of roundAppliedFiles.entries()) {
+            next.set(fid, [dirPath])
+          }
+          return next
+        })
+        if (Object.keys(roundReasons).length > 0) {
+          s.setRescueReasonMap(prev => ({ ...prev, ...roundReasons }))
+        }
+        if (roundCreatedDirs.size > 0) {
+          s.setDraftTree(prev => mergeNewDirOutlinesToDraft(prev, Array.from(roundCreatedDirs)))
+        }
+        try {
+          await syncTreeToDb(
+            targetVDirId,
+            useOrganizeStore.getState().finalTree,
+            Boolean(s.options.skipEmptyDirs)
+          )
+        } catch (syncErr) {
+          logger.warn(LogCategory.FILE_ORGANIZATION, '找补结果落库失败:', syncErr)
+          toast.warning(t('找补结果已应用到预览，但保存失败，请点击保存按钮重试'))
+        }
+      }
+
       try {
         const activeTagsTree = latestFinalTree.length > 0 ? latestFinalTree : latestDraftTree
         const result = await window.electronAPI!.virtualDirectory.reorganize(targetVDirId, {
@@ -292,8 +322,8 @@ export function useOrganizeRescue({ currentVDir, incrementalVdId }: UseOrganizeR
             // 不弹红错、不置 hasRescueFailed，静态大白话引导
             toast.info(
               result.status === 'GENERATIVE_CPU_UNSUPPORTED'
-                ? t('当前为轻量 CPU 引擎，暂不支持深度找补，请切换本地显卡引擎或云端引擎后重试')
-                : t('请先在设置中开启生成式引擎，再使用深度找补功能')
+                ? t('当前为轻量快速模式，暂不支持深度找补，请在设置中切换为标准智能模式或云端智能后重试')
+                : t('请先在设置中开启智能整理服务，再使用深度找补功能')
             )
             return {
               rescuedCount: 0,
@@ -302,7 +332,15 @@ export function useOrganizeRescue({ currentVDir, incrementalVdId }: UseOrganizeR
               failed: false
             }
           }
+          await commitAppliedRound()
           if (result.status === 'ABORTED' || abortAutoRescueRef.current) {
+            if (roundAppliedFiles.size > 0) {
+              toast.info(
+                t('已停止找补，已保留前序归类的 {count} 个文件', {
+                  count: roundAppliedFiles.size
+                })
+              )
+            }
             return {
               rescuedCount: roundAppliedFiles.size,
               remainingCount: extractCleanUnclassifiedFiles(useOrganizeStore.getState().finalTree)
@@ -312,7 +350,7 @@ export function useOrganizeRescue({ currentVDir, incrementalVdId }: UseOrganizeR
             }
           }
           logger.warn(LogCategory.FILE_ORGANIZATION, '补救整理被拒绝:', result)
-          toast.error(t('补救整理失败，请重试'))
+          toast.error(t('智能找补失败，请稍后重试'))
           useOrganizeStore.getState().setHasRescueFailed(true)
           return {
             rescuedCount: roundAppliedFiles.size,
@@ -364,31 +402,9 @@ export function useOrganizeRescue({ currentVDir, incrementalVdId }: UseOrganizeR
           postStore.setRescueSuggestedDirs(result.suggestedNewDirs)
         }
 
-        // 将本轮成功迁出的文件写入 rescuePinnedFileMap 与 rescueReasonMap，仅把新目录空骨架合入 draftTree
+        // 将本轮成功迁出的文件写入 rescuePinnedFileMap 与 rescueReasonMap，仅把新目录空骨架合入 draftTree 并单事实源落库
         if (roundAppliedFiles.size > 0) {
-          postStore.setLastRescueUndoSnapshot(undoSnapshot)
-          postStore.setRescuePinnedFileMap(prev => {
-            const next = new Map(prev)
-            for (const [fid, dirPath] of roundAppliedFiles.entries()) {
-              next.set(fid, [dirPath])
-            }
-            return next
-          })
-          if (Object.keys(roundReasons).length > 0) {
-            postStore.setRescueReasonMap(prev => ({ ...prev, ...roundReasons }))
-          }
-          if (roundCreatedDirs.size > 0) {
-            postStore.setDraftTree(prev =>
-              mergeNewDirOutlinesToDraft(prev, Array.from(roundCreatedDirs))
-            )
-          }
-
-          // 单事实源落库：仅调用 syncIncrementalDirectoryTree，严禁后置 replaceFiles
-          await syncTreeToDb(
-            targetVDirId,
-            useOrganizeStore.getState().finalTree,
-            Boolean(postStore.options.skipEmptyDirs)
-          )
+          await commitAppliedRound()
 
           // 汇总 Top-3 迁入目录，便于用户立刻感知去向
           const dirCounts = new Map<string, number>()
@@ -434,14 +450,26 @@ export function useOrganizeRescue({ currentVDir, incrementalVdId }: UseOrganizeR
       } catch (e) {
         unsubProgress()
         logger.error(LogCategory.FILE_ORGANIZATION, '补救整理失败:', e)
-        useOrganizeStore.getState().setHasRescueFailed(true)
+        await commitAppliedRound()
+        if (abortAutoRescueRef.current) {
+          if (roundAppliedFiles.size > 0) {
+            toast.info(
+              t('已停止找补，已保留前序归类的 {count} 个文件', {
+                count: roundAppliedFiles.size
+              })
+            )
+          }
+        } else {
+          useOrganizeStore.getState().setHasRescueFailed(true)
+          toast.error(t('智能找补意外中断，请稍后重试'))
+        }
         useOrganizeStore.getState().setStage('done')
         return {
           rescuedCount: roundAppliedFiles.size,
           remainingCount: extractCleanUnclassifiedFiles(useOrganizeStore.getState().finalTree)
             .length,
           aborted: abortAutoRescueRef.current,
-          failed: true
+          failed: !abortAutoRescueRef.current
         }
       } finally {
         isRescuingRef.current = false

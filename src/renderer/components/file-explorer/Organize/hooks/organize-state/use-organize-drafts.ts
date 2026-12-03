@@ -74,6 +74,17 @@ export function useOrganizeDrafts({
     null
   )
 
+  // 切换草稿、重新加载虚拟目录或进入增量整理时，统一清空跨会话找补保护与撤销快照
+  const clearRescueState = useCallback(() => {
+    setHasRescueFailed(false)
+    const s = useOrganizeStore.getState()
+    s.setRescuePinnedFileMap(new Map())
+    s.setRescueReasonMap({})
+    s.setLastRescueUndoSnapshot(null)
+    s.setRescueSuggestedDirs([])
+    s.setRescueMissingFeatureCount(0)
+  }, [setHasRescueFailed])
+
   // 处理在模式选择卡片点击选择已保存虚拟目录（增量整理）
   const handleSelectIncrementalVd = useCallback(
     async (vdId: number) => {
@@ -82,13 +93,7 @@ export function useOrganizeDrafts({
         setIsLoadingFiles(true)
         setIncrementalVdId(vdId)
         setOrganizeMode('incremental-organize' as OrganizeMode)
-        setHasRescueFailed(false)
-        const s = useOrganizeStore.getState()
-        s.setRescuePinnedFileMap(new Map())
-        s.setRescueReasonMap({})
-        s.setLastRescueUndoSnapshot(null)
-        s.setRescueSuggestedDirs([])
-        s.setRescueMissingFeatureCount(0)
+        clearRescueState()
 
         // 1. 调后端 IPC 提取需要增量整理的文件（排除了之前在归类子目录里的文件）
         const files = await window.electronAPI!.virtualDirectory.getIncrementalFilesToOrganize(
@@ -267,6 +272,7 @@ export function useOrganizeDrafts({
         setDraftTree([])
         setDraft(null)
 
+        clearRescueState()
         if (isIncrementalMode) {
           setStage('structure')
         } else {
@@ -452,6 +458,7 @@ export function useOrganizeDrafts({
   const handleSelectDraftVDir = useCallback(
     async (vdId: number) => {
       try {
+        clearRescueState()
         const targetVDir = await window.electronAPI!.virtualDirectory.get(vdId)
         if (!targetVDir) return
         setCurrentVDir(targetVDir)
