@@ -2752,6 +2752,7 @@ describe('PRD-0058 / Branch Dimension Node Isolation & Count SSOT - 跨分支同
       name: '内容标签',
       code: 'builtin.content_tags',
       level: 0,
+      metadata: { flag: { isPanDimension: true } },
       tags: flatTags
     }
 
