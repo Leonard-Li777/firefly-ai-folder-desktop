@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import Database from 'better-sqlite3'
 import fs from 'node:fs'
 import path from 'node:path'
-import { SENTINEL_NAMES } from '@firefly/shared'
+import { DIMENSION_CODES, SENTINEL_NAMES } from '@firefly/shared'
 import { AISchemeGenerator } from '../AISchemeGenerator'
 import { omniClient } from '../../../../services/omni-client'
 import {
@@ -170,7 +170,7 @@ describe('Smart Clustering V3 P2 (T9 / AC-9 质心固化与增量自动归档闭
       )
       .all() as Array<{ relative_path: string }>
     expect(rows).toHaveLength(1)
-    expect(rows[0].relative_path).toBe('设计')
+    expect(rows[0].relative_path).toBe('设计/file_201')
   })
 
   it('AC-9: 子节点重命名与删除级联更新/清理质心，不再路由至幽灵路径；维度不匹配安全跳过零崩溃', () => {
@@ -359,5 +359,87 @@ describe('Smart Clustering V3 P2 (T9 / AC-9 质心固化与增量自动归档闭
     } finally {
       spyVec.mockRestore()
     }
+  })
+
+  it('V3 §5.3 + §4.3：后台无 fileRecord 时自动回查 color/location 维度标签，且 virtual_directory_files.relative_path 补拼文件名', () => {
+    db.exec(`
+      CREATE TABLE workspace_files (
+        id INTEGER PRIMARY KEY,
+        workspace_id INTEGER NOT NULL,
+        file_fingerprint TEXT NOT NULL,
+        path TEXT NOT NULL,
+        name TEXT NOT NULL,
+        modified_at TEXT
+      );
+      CREATE TABLE files (
+        file_fingerprint TEXT PRIMARY KEY,
+        smart_name TEXT,
+        author TEXT,
+        file_group TEXT,
+        created_at TEXT,
+        language TEXT
+      );
+      CREATE TABLE tag_paths (
+        path_id INTEGER PRIMARY KEY,
+        code_path TEXT NOT NULL
+      );
+      CREATE TABLE file_tag_relations (
+        file_fingerprint TEXT NOT NULL,
+        path_id INTEGER NOT NULL,
+        tag_code TEXT NOT NULL,
+        confidence REAL DEFAULT 1.0
+      );
+      CREATE TABLE file_tags_private (
+        code TEXT PRIMARY KEY,
+        name TEXT NOT NULL
+      );
+
+      INSERT INTO virtual_directories (id, workspace_id, name) VALUES (40, 1, '按地点与色调自动归档');
+      INSERT INTO workspace_files (id, workspace_id, file_fingerprint, path, name)
+        VALUES (601, 1, 'fp_601', '/photos/IMG_001.jpg', 'IMG_001.jpg');
+      INSERT INTO files (file_fingerprint, smart_name)
+        VALUES ('fp_601', '红叶街景.jpg');
+      INSERT INTO tag_paths (path_id, code_path) VALUES
+        (1, '${DIMENSION_CODES.GEOGRAPHICAL_LOCATION}/kyoto'),
+        (2, '${DIMENSION_CODES.MAIN_COLOR}/warm_tone');
+      INSERT INTO file_tags_private (code, name) VALUES
+        ('kyoto', '京都'),
+        ('warm_tone', '暖色调');
+      INSERT INTO file_tag_relations (file_fingerprint, path_id, tag_code, confidence) VALUES
+        ('fp_601', 1, 'kyoto', 0.95),
+        ('fp_601', 2, 'warm_tone', 0.92);
+    `)
+
+    saveCentroidsForVirtualDirectory(db, {
+      workspaceId: 1,
+      virtualDirectoryId: 40,
+      embeddingProfile: 'gemma_unified',
+      embeddingDim: 4,
+      intentConfig: { axes: ['location', 'color'] },
+      autoRouteEnabled: true,
+      leafClusters: [{ relativePath: '京都/暖色调', embeddings: [unitVec(0, 4)] }]
+    })
+
+    // 后台调用不传 fileRecord，自动从 DB 回查 smart_name + location + color 标签
+    const res = routeFileToAutoVirtualDirectories(db, {
+      workspaceId: 1,
+      fileId: 601,
+      fileFingerprint: 'fp_601',
+      canonicalVectorState: 'visual_only',
+      fileEmbedding: unitVec(1, 4),
+      embeddingProfile: 'gemma_unified',
+      embeddingDim: 4
+    })
+
+    expect(res).toHaveLength(1)
+    expect(res[0].matchedBy).toBe('explicit_axis')
+    expect(res[0].routedPath).toBe('京都/暖色调')
+
+    const vdfRow = db
+      .prepare(
+        'SELECT relative_path FROM virtual_directory_files WHERE virtual_directory_id = 40 AND file_id = 601'
+      )
+      .get() as { relative_path: string } | undefined
+    expect(vdfRow?.relative_path).toBe('京都/暖色调/红叶街景.jpg')
   })
 })

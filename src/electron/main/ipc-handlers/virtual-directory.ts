@@ -1419,7 +1419,12 @@ export function registerVirtualDirectoryIPCHandlers() {
 
   // ─── 批量打标签 & 标签全局删除 IPC ───────────────────────────────────────
   ipcMain.handle('batch-tag:apply', async (event, operation: any) => {
-    return await databaseService.batchApplyTags(operation)
+    const res = await databaseService.batchApplyTags(operation)
+    const { notifySmartClusterWorkspaceMutated } = await import(
+      '@pro/smart-clustering/smart-clustering-orchestrator'
+    )
+    notifySmartClusterWorkspaceMutated()
+    return res
   })
 
   ipcMain.handle(
@@ -1443,7 +1448,12 @@ export function registerVirtualDirectoryIPCHandlers() {
         viaParentCode?: string
       }
     ) => {
-      return await databaseService.deleteTagGlobally(dimensionId, tagName, options)
+      const res = await databaseService.deleteTagGlobally(dimensionId, tagName, options)
+      const { notifySmartClusterWorkspaceMutated } = await import(
+        '@pro/smart-clustering/smart-clustering-orchestrator'
+      )
+      notifySmartClusterWorkspaceMutated()
+      return res
     }
   )
 

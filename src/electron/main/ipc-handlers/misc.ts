@@ -194,6 +194,10 @@ export function registerMiscIPCHandlers() {
         targetCode
       )
       databaseService.syncFTSTags(fileRow.file_fingerprint)
+      const { notifySmartClusterWorkspaceMutated } = await import(
+        '@pro/smart-clustering/smart-clustering-orchestrator'
+      )
+      notifySmartClusterWorkspaceMutated()
       return { success: true }
     } catch (error) {
       logger.error(LogCategory.MAIN, '[IPC] 删除标签失败:', error)
@@ -416,12 +420,20 @@ export function registerMiscIPCHandlers() {
     const res = await fileCleanupService.deleteFileAndCleanup(Number(fileId))
     // [Issue 04 Step 1] 删除后防抖触发孤儿指纹两阶段对账（合并连续删除为一次）
     orphanGcScheduler?.scheduleAfterDelete()
+    const { notifySmartClusterWorkspaceMutated } = await import(
+      '@pro/smart-clustering/smart-clustering-orchestrator'
+    )
+    notifySmartClusterWorkspaceMutated()
     return res
   })
   ipcMain.handle('file-cleanup/batch-delete-files', async (event, fileIds: string[]) => {
     if (!fileCleanupService) throw new Error(t('文件清理服务未初始化'))
     const res = await fileCleanupService.batchDeleteFiles(fileIds.map(id => Number(id)))
     orphanGcScheduler?.scheduleAfterDelete()
+    const { notifySmartClusterWorkspaceMutated } = await import(
+      '@pro/smart-clustering/smart-clustering-orchestrator'
+    )
+    notifySmartClusterWorkspaceMutated()
     return res
   })
 
