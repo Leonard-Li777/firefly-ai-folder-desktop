@@ -280,4 +280,75 @@ describe('Ticket 01: Genesis V1 维度树覆盖索引、快照表与内核 Trigg
       db.close()
     }
   })
+
+  it('既有 version=1 旧库的 pan_cluster_snapshots 缺少 cluster_path_json 列时，ensureDimensionTreeSnapshotTable 原子按创世 DDL 重建并保留用户覆盖', () => {
+    const db = createGenesisDb()
+    try {
+      const now = Date.now()
+      db.prepare(
+        `INSERT INTO user_cluster_overrides
+         (workspace_id, root_group_code, override_id, override_type, target_cluster_id, payload_json, updated_at)
+         VALUES ('ws_keep', 'builtin.content_tags', 'ovr_1', 'rename', 'c1', '{"name":"保留名称"}', ?)`
+      ).run(now)
+      db.prepare(
+        `INSERT INTO dimension_tree_snapshots
+         (scope_key, workspace_id, tree_rev, schema_sig, source_quality, payload_blob, updated_at)
+         VALUES ('ws:keep', 'ws_keep', 1, 'v1', 'omni_full', ?, ?)`
+      ).run(Buffer.from('{}'), now)
+
+      // 模拟早于 cluster_path_json 字段加入前创建的旧表结构
+      db.exec(`
+        DROP TABLE IF EXISTS pan_cluster_snapshots;
+        CREATE TABLE pan_cluster_snapshots (
+          workspace_id                TEXT NOT NULL,
+          root_group_code             TEXT NOT NULL,
+          media_domain                TEXT NOT NULL,
+          cluster_id                  TEXT NOT NULL,
+          concept_code                TEXT,
+          display_name                TEXT NOT NULL,
+          naming_tier                 TEXT NOT NULL,
+          centroid_blob               BLOB,
+          member_tag_keys_json        TEXT NOT NULL,
+          embedding_profile           TEXT NOT NULL,
+          updated_at                  INTEGER NOT NULL,
+          PRIMARY KEY (workspace_id, root_group_code, media_domain, cluster_id)
+        );
+      `)
+
+      expect(ensureDimensionTreeSnapshotTable(db)).toBe(true)
+      // 二次调用应保持幂等
+      expect(ensureDimensionTreeSnapshotTable(db)).toBe(false)
+
+      const cols = db.prepare('PRAGMA table_info(pan_cluster_snapshots)').all() as Array<{
+        name: string
+      }>
+      expect(cols.some(c => c.name === 'cluster_path_json')).toBe(true)
+
+      // 确认用户覆盖表完好保留，旧单层树缓存已清空
+      const overrideCnt = (
+        db
+          .prepare('SELECT COUNT(*) AS cnt FROM user_cluster_overrides WHERE override_id = ?')
+          .get('ovr_1') as { cnt: number }
+      ).cnt
+      expect(overrideCnt).toBe(1)
+
+      const staleTreeSnapCnt = (
+        db
+          .prepare('SELECT COUNT(*) AS cnt FROM dimension_tree_snapshots WHERE workspace_id = ?')
+          .get('ws_keep') as { cnt: number }
+      ).cnt
+      expect(staleTreeSnapCnt).toBe(0)
+
+      // 确认重建后的 pan_cluster_snapshots 可写入 cluster_path_json 并触发 dimension_tree_rev 递增
+      const revBefore = getTreeRev(db)
+      db.prepare(
+        `INSERT INTO pan_cluster_snapshots
+         (workspace_id, root_group_code, media_domain, cluster_id, concept_code, display_name, cluster_path_json, naming_tier, centroid_blob, member_tag_keys_json, embedding_profile, updated_at)
+         VALUES ('ws_keep', 'builtin.content_tags', 'image', 'c1', NULL, '风景', '["自然","风景"]', 'llm', NULL, '["k1"]', 'gemma_768', ?)`
+      ).run(now)
+      expect(getTreeRev(db)).toBe(revBefore + 1)
+    } finally {
+      db.close()
+    }
+  })
 })

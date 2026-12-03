@@ -283,7 +283,8 @@ export const GENESIS_DIMENSION_TREE_SNAPSHOT_DDL = `
 `
 
 export function ensureDimensionTreeSnapshotTable(db: Database): boolean {
-  // 校验必需表与哨兵触发器是否全部就位，防止早期半残状态或早于 Phase 2/3 表创建的 version=1 旧库遗漏表与触发器
+  // 校验必需表、哨兵触发器及 pan_cluster_snapshots 关键列是否全部就位，
+  // 防止早于 Phase 2/3 或早于 cluster_path_json 落库前创建的 version=1 旧库遗漏表、触发器或新列
   const existing = db
     .prepare(
       `SELECT name FROM sqlite_master
@@ -291,9 +292,23 @@ export function ensureDimensionTreeSnapshotTable(db: Database): boolean {
           OR (type = 'trigger' AND name = 'trg_dim_rev_ws_delete')`
     )
     .all() as Array<{ name: string }>
-  if (existing.length === 5) return false
+  const pcsCols = db.prepare('PRAGMA table_info(pan_cluster_snapshots)').all() as Array<{
+    name?: string
+  }>
+  const hasStalePanClusterSchema =
+    pcsCols.length > 0 && !pcsCols.some(col => col.name === 'cluster_path_json')
+
+  if (existing.length === 5 && !hasStalePanClusterSchema) return false
 
   db.transaction(() => {
+    if (hasStalePanClusterSchema) {
+      // pan_cluster_snapshots 为纯派生聚类 SWR 缓存表（用户覆盖意图独立存于 user_cluster_overrides）；
+      // 旧库缺 cluster_path_json 列时直接按创世 DDL 原子重建，严禁编写 ALTER TABLE 迁移脚本。
+      db.exec('DROP TABLE IF EXISTS pan_cluster_snapshots;')
+      if (existing.some(row => row.name === 'dimension_tree_snapshots')) {
+        db.exec('DELETE FROM dimension_tree_snapshots;')
+      }
+    }
     db.exec(GENESIS_PAN_CLUSTER_TABLES_DDL)
     db.exec(GENESIS_DIMENSION_TREE_SNAPSHOT_DDL)
   })()
