@@ -68,8 +68,10 @@ interface OrganizeStoreState {
   options: OrganizeOptions
 
   // ─── 身份蓝图 Stage 4 Done 双滑块与重塑状态 ───────────────────────────
-  rawMatches: Record<number | string, Array<{ path: string; score: number }>>
+  rawMatches: Record<number | string, Array<{ path: string; score: number; isLeaf?: boolean }>>
   filesMap: Record<number | string, any>
+  /** 增量整理历史已归类文件快照（规范化目录路径 -> 文件列表），供滑块重塑无损合并 */
+  preservedExistingFilesByPath: Record<string, any[]>
   userPinnedFileMap: Map<number | string, string[]>
   thresholdScore: number
   maxCandidatesPerFile: number
@@ -102,8 +104,15 @@ interface OrganizeStoreState {
   setUnmatchedCount: (count: number) => void
   setHasRescueFailed: (failed: boolean) => void
   setOptions: (options: OrganizeOptions | ((prev: OrganizeOptions) => OrganizeOptions)) => void
-  setRawMatches: (matches: Record<number | string, Array<{ path: string; score: number }>>) => void
+  setRawMatches: (
+    matches: Record<number | string, Array<{ path: string; score: number; isLeaf?: boolean }>>
+  ) => void
   setFilesMap: (map: Record<number | string, any>) => void
+  setPreservedExistingFilesByPath: (map: Record<string, any[]>) => void
+  /** 共享滑块写盘尾沿防抖控制器（300ms）：handleSave/skipEmptyDirs 前 cancel，卸载无条件 flush */
+  scheduleReshapeSync: (task: () => void, delayMs?: number) => void
+  cancelPendingReshapeSync: () => void
+  flushPendingReshapeSync: () => void
   setUserPinnedFileMap: (
     mapOrUpdater:
       | Map<number | string, string[]>
@@ -126,6 +135,10 @@ const initialOptions: OrganizeOptions = {
   flattenToRoot: false
 }
 
+// 共享滑块重塑 SQLite 落盘防抖句柄（与 useOrganizeStore 绑定，防多处竞态覆写）
+let pendingReshapeSyncTimer: ReturnType<typeof setTimeout> | null = null
+let pendingReshapeSyncTask: (() => void) | null = null
+
 export const useOrganizeStore = create<OrganizeStoreState>(set => ({
   stage: 'root-mode-select',
   activeBranch: 'organize',
@@ -147,6 +160,7 @@ export const useOrganizeStore = create<OrganizeStoreState>(set => ({
 
   rawMatches: {},
   filesMap: {},
+  preservedExistingFilesByPath: {},
   userPinnedFileMap: new Map(),
   thresholdScore: 0.4,
   maxCandidatesPerFile: 1,
@@ -243,6 +257,37 @@ export const useOrganizeStore = create<OrganizeStoreState>(set => ({
 
   setRawMatches: rawMatches => set({ rawMatches }),
   setFilesMap: filesMap => set({ filesMap }),
+  setPreservedExistingFilesByPath: preservedExistingFilesByPath =>
+    set({ preservedExistingFilesByPath }),
+  scheduleReshapeSync: (task, delayMs = 300) => {
+    if (pendingReshapeSyncTimer !== null) {
+      clearTimeout(pendingReshapeSyncTimer)
+      pendingReshapeSyncTimer = null
+    }
+    pendingReshapeSyncTask = task
+    pendingReshapeSyncTimer = setTimeout(() => {
+      pendingReshapeSyncTimer = null
+      const fn = pendingReshapeSyncTask
+      pendingReshapeSyncTask = null
+      fn?.()
+    }, delayMs)
+  },
+  cancelPendingReshapeSync: () => {
+    if (pendingReshapeSyncTimer !== null) {
+      clearTimeout(pendingReshapeSyncTimer)
+      pendingReshapeSyncTimer = null
+    }
+    pendingReshapeSyncTask = null
+  },
+  flushPendingReshapeSync: () => {
+    if (pendingReshapeSyncTimer !== null) {
+      clearTimeout(pendingReshapeSyncTimer)
+      pendingReshapeSyncTimer = null
+    }
+    const fn = pendingReshapeSyncTask
+    pendingReshapeSyncTask = null
+    fn?.()
+  },
   setUserPinnedFileMap: mapOrUpdater =>
     set(state => ({
       userPinnedFileMap:
@@ -253,7 +298,12 @@ export const useOrganizeStore = create<OrganizeStoreState>(set => ({
   setThresholdScore: thresholdScore => set({ thresholdScore }),
   setMaxCandidatesPerFile: maxCandidatesPerFile => set({ maxCandidatesPerFile }),
 
-  resetOrganizeState: () =>
+  resetOrganizeState: () => {
+    if (pendingReshapeSyncTimer !== null) {
+      clearTimeout(pendingReshapeSyncTimer)
+      pendingReshapeSyncTimer = null
+    }
+    pendingReshapeSyncTask = null
     set({
       stage: 'root-mode-select',
       activeBranch: 'organize',
@@ -271,10 +321,12 @@ export const useOrganizeStore = create<OrganizeStoreState>(set => ({
       options: initialOptions,
       rawMatches: {},
       filesMap: {},
+      preservedExistingFilesByPath: {},
       userPinnedFileMap: new Map(),
       thresholdScore: 0.4,
       maxCandidatesPerFile: 1,
       organizeFileLimitOverride: null,
       bypassCapacityLimit: false
     })
+  }
 }))

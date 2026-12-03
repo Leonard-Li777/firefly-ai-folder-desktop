@@ -5,6 +5,8 @@ import { isUnclassifiedNodeName } from './helpers'
 export interface FilePathMatchItem {
   path: string
   score: number
+  /** 是否为叶子目录（供前端在实时阈值 y 上执行叶子优先两阶段路由） */
+  isLeaf?: boolean
 }
 
 export interface ReshapeOptions {
@@ -14,7 +16,9 @@ export interface ReshapeOptions {
   y: number // 及格线阈值 [0.05, 0.90]，默认 0.40
   n: number // 多目录归属上限 [1, 5]，默认 1
   userPinnedFileMap?: Map<number | string, string[]> // 用户手动微调指定路径映射（锁定保护）
-  fallbackToTop1IfEmpty?: boolean // 当全量或单文件按 y 过滤不及格时，是否将具备物理底限（>=0.25）的 Top-1 作为保底归类（默认 false）
+  /** 增量整理场景：各规范化目录路径下需无损保留的历史已归类文件 */
+  preservedExistingFilesByPath?: Record<string, any[]>
+  fallbackToTop1IfEmpty?: boolean // 当全量或单文件按 y 过滤不及格时，是否将具备物理底限（>=0.05）的 Top-1 作为保底归类（默认 false）
 }
 
 export interface ReshapeResult {
@@ -22,9 +26,73 @@ export interface ReshapeResult {
   unclassifiedCount: number
 }
 
-/** 路径规范化函数：统一转为斜杠并去除首尾空斜杠 */
-function normalizePathKey(p: string): string {
+/** 路径规范化函数：统一转为斜杠并去除首尾空斜杠（仅用于虚拟目录逻辑路径 relative_path） */
+export function normalizePathKey(p: string): string {
   return p.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '').trim()
+}
+
+/** 提取文件唯一标识（严格包含原生物理路径，防跨目录同名文件蒸发） */
+function getFileDedupKey(file: any): string {
+  if (!file) return ''
+  const rawPath = file.originalPath || file.filePath || file.path || file.relativePath || ''
+  const idPart = file.id != null ? String(file.id) : file.fileId != null ? String(file.fileId) : ''
+  if (idPart && rawPath) return `${idPart}::${rawPath}`
+  if (idPart) return `id::${idPart}`
+  if (rawPath) return `path::${rawPath}`
+  return `name::${file.name || ''}`
+}
+
+/** 从目录树递归抽取所有非未归类节点的历史已归类文件快照（供增量整理无损保留） */
+export function extractExistingFilesByPath(
+  nodes: VirtualDirectoryNode[],
+  parentPath = ''
+): Record<string, any[]> {
+  const result: Record<string, any[]> = {}
+  const walk = (list: VirtualDirectoryNode[], prefix: string) => {
+    if (!Array.isArray(list)) return
+    for (const node of list) {
+      if (!node || isUnclassifiedNodeName(node.name)) continue
+      const currentPath = prefix ? `${prefix}/${node.name}` : node.name
+      const key = normalizePathKey(currentPath)
+      if (Array.isArray(node.files) && node.files.length > 0) {
+        result[key] = [...node.files]
+      }
+      if (Array.isArray(node.subdirectories) && node.subdirectories.length > 0) {
+        walk(node.subdirectories, currentPath)
+      }
+    }
+  }
+  walk(nodes, parentPath)
+  return result
+}
+
+/** 判定两条规范化路径是否互为祖先/子孙关系（严格斜杠边界） */
+function isAncestorOrDescendant(a: string, b: string): boolean {
+  return a === b || a.startsWith(`${b}/`) || b.startsWith(`${a}/`)
+}
+
+/**
+ * 祖先/子孙互斥去重（已按得分降序排列；同分优先更深层路径）
+ */
+function deduplicateAncestorPaths(sortedCandidates: FilePathMatchItem[]): FilePathMatchItem[] {
+  const ordered = sortedCandidates.slice().sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score
+    const depthA = normalizePathKey(a.path).split('/').length
+    const depthB = normalizePathKey(b.path).split('/').length
+    return depthB - depthA
+  })
+  const selected: FilePathMatchItem[] = []
+  const selectedNorms: string[] = []
+  for (const item of ordered) {
+    const norm = normalizePathKey(item.path)
+    if (!norm) continue
+    if (selectedNorms.some(existing => isAncestorOrDescendant(existing, norm))) {
+      continue
+    }
+    selected.push(item)
+    selectedNorms.push(norm)
+  }
+  return selected
 }
 
 /** 纯前端内存重塑算法：毫秒级根据及格线 y 与归属上限 n 重新组织目录树 */
@@ -36,10 +104,11 @@ export function reshapeDirectoryTree(options: ReshapeOptions): ReshapeResult {
     y = 0.4,
     n = 1,
     userPinnedFileMap,
+    preservedExistingFilesByPath,
     fallbackToTop1IfEmpty = false
   } = options
 
-  // 1. 约束 y 与 n 在合法区间 (下限与后端绝对底限 floor=0.25 严格对齐)
+  // 1. 约束 y 与 n 在合法区间
   const clampedY = Math.max(0.05, Math.min(0.9, y))
   const clampedN = Math.max(1, Math.min(5, Math.floor(n)))
 
@@ -62,19 +131,16 @@ export function reshapeDirectoryTree(options: ReshapeOptions): ReshapeResult {
 
   const tree = cloneOutline(baseTreeOutline)
 
-  // 3. 构建路径到节点的快速查找索引表 (Map<normalizedPath, VirtualDirectoryNode>)
+  // 3. 构建规范化全路径到节点的精确查找索引表（严禁单级 node.name 模糊回退，防同名子目录串台）
   const nodePathMap = new Map<string, VirtualDirectoryNode>()
+  const nodeSeenFileKeys = new Map<VirtualDirectoryNode, Set<string>>()
 
   const indexNodes = (nodes: VirtualDirectoryNode[], parentPath = '') => {
     for (const node of nodes) {
       const currentPath = parentPath ? `${parentPath}/${node.name}` : node.name
       const normalizedKey = normalizePathKey(currentPath)
       nodePathMap.set(normalizedKey, node)
-
-      // 同时建立单级叶节点名回退索引（以便匹配扁平路径）
-      if (!nodePathMap.has(node.name)) {
-        nodePathMap.set(node.name, node)
-      }
+      nodeSeenFileKeys.set(node, new Set())
 
       if (node.subdirectories && node.subdirectories.length > 0) {
         indexNodes(node.subdirectories, currentPath)
@@ -82,6 +148,30 @@ export function reshapeDirectoryTree(options: ReshapeOptions): ReshapeResult {
     }
   }
   indexNodes(tree)
+
+  const pushUniqueFile = (targetNode: VirtualDirectoryNode, file: any) => {
+    let seen = nodeSeenFileKeys.get(targetNode)
+    if (!seen) {
+      seen = new Set()
+      nodeSeenFileKeys.set(targetNode, seen)
+    }
+    const key = getFileDedupKey(file)
+    if (key && seen.has(key)) return
+    if (key) seen.add(key)
+    targetNode.files.push(file)
+  }
+
+  // 3.1 增量整理历史文件保护：优先无损恢复 preservedExistingFilesByPath
+  if (preservedExistingFilesByPath) {
+    for (const [rawDirPath, existingFiles] of Object.entries(preservedExistingFilesByPath)) {
+      if (!Array.isArray(existingFiles) || existingFiles.length === 0) continue
+      const targetNode = nodePathMap.get(normalizePathKey(rawDirPath))
+      if (!targetNode) continue
+      for (const ef of existingFiles) {
+        pushUniqueFile(targetNode, ef)
+      }
+    }
+  }
 
   // 4. 初始化未归类节点
   const unclassifiedNode: VirtualDirectoryNode = {
@@ -111,10 +201,9 @@ export function reshapeDirectoryTree(options: ReshapeOptions): ReshapeResult {
 
     if (pinnedPaths && pinnedPaths.length > 0) {
       for (const p of pinnedPaths) {
-        const normalized = normalizePathKey(p)
-        const targetNode = nodePathMap.get(normalized) || nodePathMap.get(p)
+        const targetNode = nodePathMap.get(normalizePathKey(p))
         if (targetNode) {
-          targetNode.files.push(file)
+          pushUniqueFile(targetNode, file)
         } else {
           unclassifiedNode.files.push(file)
         }
@@ -129,11 +218,20 @@ export function reshapeDirectoryTree(options: ReshapeOptions): ReshapeResult {
       rawMatches[fileIdStr] ||
       []
 
-    // 5.3 过滤满足及格线的分支 (score >= y)
-    let passed = matches.filter(m => m.score >= clampedY)
+    // 5.3 在实时滑块阈值 clampedY 上执行叶子优先两阶段路由
+    const hasLeafMetadata = matches.some(m => m.isLeaf !== undefined)
+    let passed: FilePathMatchItem[]
+    if (hasLeafMetadata) {
+      const leafPassed = matches.filter(m => m.isLeaf !== false && m.score >= clampedY)
+      passed =
+        leafPassed.length > 0
+          ? leafPassed
+          : matches.filter(m => m.isLeaf === false && m.score >= clampedY)
+    } else {
+      passed = matches.filter(m => m.score >= clampedY)
+    }
 
-    // 5.3.1 保底防御机制：若按 y 阈值过滤后无入围分支，但该文件拥有通过物理底限（score >= 0.25）的候选，
-    // 且开启了保底逻辑 (fallbackToTop1IfEmpty !== false)，则将 Top-1 最优候选作为保底分配，防止全量文件归入未归类
+    // 5.3.1 保底防御机制
     if (passed.length === 0 && fallbackToTop1IfEmpty && matches.length > 0) {
       const sortedMatches = matches.slice().sort((a, b) => b.score - a.score)
       if (sortedMatches[0] && sortedMatches[0].score >= 0.05) {
@@ -142,29 +240,19 @@ export function reshapeDirectoryTree(options: ReshapeOptions): ReshapeResult {
     }
 
     if (passed.length === 0) {
-      // 不及格：收拢至未归类节点
       unclassifiedNode.files.push(file)
       continue
     }
 
-    // 5.4 截取最多 n 个多归属候选路径
-    // 如果 matches 尚未排序，先按 score 降序排
-    const sortedPassed = passed.slice().sort((a, b) => b.score - a.score)
-    const topCandidates = sortedPassed.slice(0, clampedN)
+    // 5.4 祖先/子孙互斥去重后截取最多 n 个多归属候选路径
+    const dedupedPassed = deduplicateAncestorPaths(passed)
+    const topCandidates = dedupedPassed.slice(0, clampedN)
 
-    // 5.5 挂载到胜出节点 (增加叶子目录名与规范化路径回退匹配)
+    // 5.5 精确规范化全路径挂载（绝不按单级目录名模糊回退）
     for (const cp of topCandidates) {
-      const normalized = normalizePathKey(cp.path)
-      let targetNode = nodePathMap.get(normalized) || nodePathMap.get(cp.path)
-      if (!targetNode) {
-        const leafName = normalized.split('/').pop() || ''
-        if (leafName) {
-          targetNode = nodePathMap.get(leafName)
-        }
-      }
-
+      const targetNode = nodePathMap.get(normalizePathKey(cp.path))
       if (targetNode) {
-        targetNode.files.push(file)
+        pushUniqueFile(targetNode, file)
       } else {
         unclassifiedNode.files.push(file)
       }

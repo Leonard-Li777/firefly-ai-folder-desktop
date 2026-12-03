@@ -243,5 +243,99 @@ describe('reshapeDirectoryTree In-Memory Reshaping Algorithm', () => {
     const unclassifiedNode = res.tree.find(n => n.name === SENTINEL_NAMES.UNCLASSIFIED)
     expect(unclassifiedNode?.files.map(f => f.id)).toEqual(expect.arrayContaining([102, 103]))
   })
+
+  it('AC-4: 前后端协同叶子优先两阶段路由（y=0.25 落叶子，y=0.40 无缝回退父目录，n=3 无父子双挂）', () => {
+    const rawMatches = {
+      101: [
+        { path: '01_需求/PRD文档', score: 0.32, isLeaf: true },
+        { path: '01_需求', score: 0.58, isLeaf: false }
+      ]
+    }
+    const resLow = reshapeDirectoryTree({
+      baseTreeOutline: baseOutline,
+      rawMatches,
+      filesMap: { 101: filesMap[101] },
+      y: 0.25,
+      n: 3
+    })
+    expect(resLow.tree[0].subdirectories[0].files.map(f => f.id)).toEqual([101])
+    expect(resLow.tree[0].files).toHaveLength(0)
+
+    const resMid = reshapeDirectoryTree({
+      baseTreeOutline: baseOutline,
+      rawMatches,
+      filesMap: { 101: filesMap[101] },
+      y: 0.4,
+      n: 1
+    })
+    expect(resMid.unclassifiedCount).toBe(0)
+    expect(resMid.tree[0].files.map(f => f.id)).toEqual([101])
+    expect(resMid.tree[0].subdirectories[0].files).toHaveLength(0)
+  })
+
+  it('AC-7: 增量整理 preservedExistingFilesByPath 多次滑块重塑无损保留历史已归类文件', () => {
+    const existingFile = { id: 901, name: '历史PRD.docx', path: '/ws/历史PRD.docx', size: 500 }
+    const preserved = { '01_需求/PRD文档': [existingFile] }
+    const rawMatches = {
+      101: [{ path: '01_需求/PRD文档', score: 0.5, isLeaf: true }]
+    }
+
+    const res1 = reshapeDirectoryTree({
+      baseTreeOutline: baseOutline,
+      rawMatches,
+      filesMap: { 101: filesMap[101] },
+      preservedExistingFilesByPath: preserved,
+      y: 0.4,
+      n: 1
+    })
+    expect(res1.tree[0].subdirectories[0].files.map(f => f.id)).toEqual([901, 101])
+
+    const res2 = reshapeDirectoryTree({
+      baseTreeOutline: res1.tree,
+      rawMatches,
+      filesMap: { 101: filesMap[101] },
+      preservedExistingFilesByPath: preserved,
+      y: 0.8,
+      n: 1
+    })
+    expect(res2.tree[0].subdirectories[0].files.map(f => f.id)).toEqual([901])
+    expect(res2.unclassifiedCount).toBe(1)
+  })
+
+  it('AC-9: 同名子目录 (项目A/合同 vs 项目B/合同) 100% 精确全路径挂载不串台', () => {
+    const sameNameOutline: VirtualDirectoryNode[] = [
+      {
+        name: '项目A',
+        parent: null,
+        fileCount: 0,
+        totalSize: 0,
+        files: [],
+        subdirectories: [
+          { name: '合同', parent: '项目A', fileCount: 0, totalSize: 0, files: [], subdirectories: [] }
+        ]
+      },
+      {
+        name: '项目B',
+        parent: null,
+        fileCount: 0,
+        totalSize: 0,
+        files: [],
+        subdirectories: [
+          { name: '合同', parent: '项目B', fileCount: 0, totalSize: 0, files: [], subdirectories: [] }
+        ]
+      }
+    ]
+    const res = reshapeDirectoryTree({
+      baseTreeOutline: sameNameOutline,
+      rawMatches: {
+        101: [{ path: '项目B/合同', score: 0.85, isLeaf: true }]
+      },
+      filesMap: { 101: filesMap[101] },
+      y: 0.4,
+      n: 1
+    })
+    expect(res.tree[0].subdirectories[0].files).toHaveLength(0)
+    expect(res.tree[1].subdirectories[0].files.map(f => f.id)).toEqual([101])
+  })
 })
 
