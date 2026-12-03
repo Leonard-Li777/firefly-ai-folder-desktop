@@ -458,6 +458,11 @@ export async function solidifyCanonicalForTerminal(
 ): Promise<void> {
   try {
     await canonicalTextService.solidify(fileFingerprint)
+    // AC-1：文件标签/语义文本完成固化后递增工作区变更版本号，令智能聚类会话缓存立即失效重建
+    const { notifySmartClusterWorkspaceMutated } = await import(
+      '../filesystem/virtual-directory-service/smart-clustering-orchestrator'
+    )
+    notifySmartClusterWorkspaceMutated()
   } catch (err: any) {
     logger.warn(
       LogCategory.ANALYSIS_QUEUE,

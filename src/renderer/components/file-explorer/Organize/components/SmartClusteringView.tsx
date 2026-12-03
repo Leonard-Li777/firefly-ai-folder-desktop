@@ -171,6 +171,36 @@ const SmartClusteringViewInner = (
   const [autoRouteNewFiles, setAutoRouteNewFiles] = useState<boolean>(false)
   const [isPolishing, setIsPolishing] = useState<boolean>(false)
   const [prePolishNames, setPrePolishNames] = useState<Map<string, string> | null>(null)
+  const [isLlmReady, setIsLlmReady] = useState<boolean>(true)
+
+  // V3 §4.2 (T5)：订阅 LLM 网关就绪态，禁用态下置灰「优化目录名」按钮
+  useEffect(() => {
+    const gateway = (window as any).electronAPI?.llmGateway
+    if (!gateway) return
+    let mounted = true
+    if (typeof gateway.getSnapshot === 'function') {
+      gateway
+        .getSnapshot()
+        .then((snap: any) => {
+          if (mounted && snap && typeof snap.effectiveMode === 'string') {
+            setIsLlmReady(snap.effectiveMode !== 'disabled')
+          }
+        })
+        .catch(() => {})
+    }
+    const unsub =
+      typeof gateway.onSnapshotChanged === 'function'
+        ? gateway.onSnapshotChanged((snap: any) => {
+            if (snap && typeof snap.effectiveMode === 'string') {
+              setIsLlmReady(snap.effectiveMode !== 'disabled')
+            }
+          })
+        : undefined
+    return () => {
+      mounted = false
+      if (typeof unsub === 'function') unsub()
+    }
+  }, [])
 
   // 自动融合模式：已移除侵入式弹窗
 
@@ -840,6 +870,7 @@ const SmartClusteringViewInner = (
       parentId: string
       currentName: string
       fileCount: number
+      topKeywords?: string[]
       sampleFileNames: string[]
     }> = []
     const originalNames = new Map<string, string>()
@@ -848,11 +879,15 @@ const SmartClusteringViewInner = (
       for (const node of nodes) {
         const key = String((node as any).id || node.name)
         originalNames.set(key, node.name)
+        const topReasons = Array.isArray((node as any).topReasons)
+          ? (node as any).topReasons.map((r: unknown) => String(r)).filter(Boolean).slice(0, 5)
+          : undefined
         skeleton.push({
           id: key,
           parentId,
           currentName: node.name,
           fileCount: node.fileCount ?? (node.files?.length || 0),
+          topKeywords: topReasons && topReasons.length > 0 ? topReasons : undefined,
           sampleFileNames: (node.files || [])
             .slice(0, 3)
             .map((f: any) => String(f.smartName || f.name || ''))
@@ -1375,7 +1410,12 @@ const SmartClusteringViewInner = (
               size="sm"
               className="h-7 px-2.5 text-xs"
               onClick={handlePolishDirectoryNames}
-              disabled={isGenerating || isPolishing || tree.length === 0}
+              disabled={isGenerating || isPolishing || tree.length === 0 || !isLlmReady}
+              title={
+                !isLlmReady
+                  ? t('请先在设置中启用 AI 文本模型后再优化目录名')
+                  : t('使用 AI 优化目录名称，不改变文件归属')
+              }
             >
               <MaterialIcon
                 icon={isPolishing ? 'sync' : 'auto_fix_high'}

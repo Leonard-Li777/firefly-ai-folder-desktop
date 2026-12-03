@@ -427,11 +427,19 @@ export class AISchemeGenerator {
 
         const uniqueFps = Array.from(new Set(Array.from(leafFpMap.values()).flat()))
         if (uniqueFps.length > 0) {
-          const vecRes = await omniClient.getVectors(uniqueFps, embeddingDim)
           const fpToVec = new Map<string, number[]>()
-          for (const item of vecRes?.vectors || []) {
-            if (item?.fileFingerprint && Array.isArray(item.vector) && item.vector.length === embeddingDim) {
-              fpToVec.set(item.fileFingerprint, item.vector)
+          const VECTOR_CHUNK_SIZE = 200
+          for (let i = 0; i < uniqueFps.length; i += VECTOR_CHUNK_SIZE) {
+            const chunk = uniqueFps.slice(i, i + VECTOR_CHUNK_SIZE)
+            const vecRes = await omniClient.getVectors(chunk, embeddingDim)
+            for (const item of vecRes?.vectors || []) {
+              if (
+                item?.fileFingerprint &&
+                Array.isArray(item.vector) &&
+                item.vector.length === embeddingDim
+              ) {
+                fpToVec.set(item.fileFingerprint, item.vector)
+              }
             }
           }
           const leafClusters = Array.from(leafFpMap.entries()).map(([relativePath, fps]) => ({
@@ -444,6 +452,7 @@ export class AISchemeGenerator {
             leafClusters,
             embeddingProfile,
             embeddingDim,
+            intentConfig: (structure as any).intentConfig ?? null,
             autoRouteEnabled: true
           })
         }
