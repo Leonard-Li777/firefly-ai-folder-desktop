@@ -565,8 +565,12 @@ export function upsertUserClusterOverride(
                 if (typeof k === 'string' && k.trim()) collected.add(k.trim())
               }
             }
-          } catch {
-            // 忽略单行脏 JSON
+          } catch (parseErr) {
+            logger.warn(
+              LogCategory.VIRTUAL_DIRECTORY,
+              `[PanClusterPersistence] 解析 split 目标簇快照 member_tag_keys_json 失败 (clusterId=${override.targetClusterId}):`,
+              parseErr
+            )
           }
         }
         if (collected.size > 0) {
@@ -576,9 +580,9 @@ export function upsertUserClusterOverride(
           }
         }
       } catch (snapErr) {
-        logger.debug(
+        logger.warn(
           LogCategory.VIRTUAL_DIRECTORY,
-          `[PanClusterPersistence] split 回填 releasedMemberKeys 跳过 (clusterId=${override.targetClusterId}):`,
+          `[PanClusterPersistence] split 回填 releasedMemberKeys 失败 (clusterId=${override.targetClusterId}):`,
           snapErr
         )
       }
