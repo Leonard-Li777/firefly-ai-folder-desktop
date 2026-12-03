@@ -1580,6 +1580,8 @@ export class OmniService {
       /** 当前目标向量维度；缺省时由 Omni 端按档位与服务器配置自适应 */
       embeddingDim?: number
       distanceThreshold?: number
+      /** 可选两级分辨率粗聚 L1 距离阈值（标签聚类传 0.55，配合 distanceThreshold=0.38 细切 L2） */
+      coarseDistanceThreshold?: number
       maxLeafSize?: number
       maxDepth?: number
       maxRootDirectories?: number

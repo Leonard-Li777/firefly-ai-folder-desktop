@@ -19,6 +19,8 @@ export interface PanClusterSnapshotRecord {
   clusterId: string
   conceptCode?: string
   displayName: string
+  /** 多级聚类路径（长度 1..=2，缺省兼容回退 [displayName]） */
+  path?: string[]
   namingTier: 'ontology' | 'sememe' | 'medoid' | 'consensus'
   centroidEmbedding?: number[]
   memberTagKeys: string[]
@@ -47,6 +49,8 @@ export interface UserClusterOverrideRecord {
 export interface PersistentClusterPlanItem {
   clusterId?: string
   folderName: string
+  /** 多级聚类路径（长度 1..=2，缺省兼容回退 [folderName]） */
+  path?: string[]
   conceptCode?: string
   namingTier?: 'ontology' | 'sememe' | 'medoid' | 'consensus'
   isMedoidFallback?: boolean
@@ -171,16 +175,62 @@ export function saveTagEmbeddings(
 }
 
 /**
- * 构建确定性 cluster_id（用于快照与用户覆盖跨重聚稳定锚定）
+ * 规范化多级聚类路径（剔除空段并坍缩相邻重名段，长度封顶 2 级）
+ */
+export function normalizeClusterPath(path?: string[], fallbackName?: string): string[] {
+  const raw = Array.isArray(path) ? path : []
+  const cleaned: string[] = []
+  for (const seg of raw) {
+    const trimmed = String(seg || '').trim()
+    if (!trimmed) continue
+    if (cleaned.length > 0 && cleaned[cleaned.length - 1] === trimmed) continue
+    cleaned.push(trimmed)
+    if (cleaned.length >= 2) break
+  }
+  if (cleaned.length > 0) return cleaned
+  const fb = String(fallbackName || '').trim()
+  return fb ? [fb] : []
+}
+
+/**
+ * 构建确定性 cluster_id（用于快照与用户覆盖跨重聚稳定锚定）：
+ * - 单层路径保持 `${rootGroupCode}::${mediaDomain}::${anchor}` 向后兼容；
+ * - 多级路径（path.length >= 2）纳入完整规范化 `path.join('/')`，杜绝跨 L1 同名 L2 主键碰撞覆盖。
  */
 export function buildStableClusterId(
   rootGroupCode: string,
   mediaDomain: string,
   folderName: string,
-  conceptCode?: string
+  conceptCode?: string,
+  path?: string[]
 ): string {
-  const anchor = (conceptCode || folderName || '').trim().toLowerCase()
+  const normPath = normalizeClusterPath(path, folderName)
+  if (normPath.length >= 2) {
+    const normalizedSegments = normPath.map(s => s.toLowerCase())
+    if (conceptCode && conceptCode.trim()) {
+      normalizedSegments[normalizedSegments.length - 1] = conceptCode.trim().toLowerCase()
+    }
+    return `${rootGroupCode}::${mediaDomain}::${normalizedSegments.join('/')}`
+  }
+  const anchor = (conceptCode || normPath[0] || folderName || '').trim().toLowerCase()
   return `${rootGroupCode}::${mediaDomain}::${anchor}`
+}
+
+/** 探测指定表是否包含 cluster_path_json 列（防旧库或轻量内存测试库缺列静默失败） */
+function hasClusterPathColumn(db: any): boolean {
+  try {
+    const cols = db.prepare('PRAGMA table_info(pan_cluster_snapshots)').all() as Array<{
+      name?: string
+    }>
+    return Array.isArray(cols) && cols.some(c => c.name === 'cluster_path_json')
+  } catch (err) {
+    logger.warn(
+      LogCategory.VIRTUAL_DIRECTORY,
+      '[PanClusterPersistence] 探测 pan_cluster_snapshots.cluster_path_json 列失败，按缺列降级:',
+      err
+    )
+    return false
+  }
 }
 
 /**
@@ -195,14 +245,27 @@ export function loadPanClusterSnapshots(
 ): PanClusterSnapshotRecord[] {
   if (!db || typeof db.prepare !== 'function') return []
   try {
-    const rows = db
-      .prepare(
-        `SELECT workspace_id, root_group_code, media_domain, cluster_id, concept_code,
+    const withPathCol = hasClusterPathColumn(db)
+    if (!withPathCol) {
+      logger.warn(
+        LogCategory.VIRTUAL_DIRECTORY,
+        `[PanClusterPersistence] pan_cluster_snapshots 缺少 cluster_path_json 列，降级按单层 [display_name] 读取 (ws=${workspaceId}, root=${rootGroupCode})`
+      )
+    }
+    const sql = withPathCol
+      ? `SELECT workspace_id, root_group_code, media_domain, cluster_id, concept_code,
+                display_name, cluster_path_json, naming_tier, centroid_blob, member_tag_keys_json,
+                embedding_profile, updated_at
+         FROM pan_cluster_snapshots
+         WHERE workspace_id = ? AND root_group_code = ? AND media_domain = ? AND embedding_profile = ?`
+      : `SELECT workspace_id, root_group_code, media_domain, cluster_id, concept_code,
                 display_name, naming_tier, centroid_blob, member_tag_keys_json,
                 embedding_profile, updated_at
          FROM pan_cluster_snapshots
          WHERE workspace_id = ? AND root_group_code = ? AND media_domain = ? AND embedding_profile = ?`
-      )
+
+    const rows = db
+      .prepare(sql)
       .all(workspaceId, rootGroupCode, mediaDomain, embeddingProfile) as Array<Record<string, any>>
 
     if (!Array.isArray(rows) || rows.length === 0) return []
@@ -223,13 +286,32 @@ export function loadPanClusterSnapshots(
         memberTagKeys = []
       }
       if (memberTagKeys.length === 0) continue
+
+      const displayName = String(row.display_name)
+      let parsedPath: string[] | undefined
+      if (withPathCol && row.cluster_path_json) {
+        try {
+          const rawPath = JSON.parse(String(row.cluster_path_json))
+          if (Array.isArray(rawPath)) {
+            const norm = normalizeClusterPath(rawPath.map(String), displayName)
+            if (norm.length > 0) parsedPath = norm
+          }
+        } catch (pathErr) {
+          logger.warn(
+            LogCategory.VIRTUAL_DIRECTORY,
+            `[PanClusterPersistence] 解析 cluster_path_json 失败，回退 [display_name] (clusterId=${row.cluster_id}):`,
+            pathErr
+          )
+        }
+      }
       result.push({
         workspaceId: String(row.workspace_id),
         rootGroupCode: String(row.root_group_code),
         mediaDomain: String(row.media_domain),
         clusterId: String(row.cluster_id),
         conceptCode: row.concept_code ? String(row.concept_code) : undefined,
-        displayName: String(row.display_name),
+        displayName,
+        path: parsedPath ?? [displayName],
         namingTier: (row.naming_tier || 'consensus') as PanClusterSnapshotRecord['namingTier'],
         centroidEmbedding: decodeFloat32Blob(row.centroid_blob),
         memberTagKeys,
@@ -262,37 +344,70 @@ export function savePanClusterSnapshots(
   if (!db || typeof db.prepare !== 'function') return
   try {
     const now = Date.now()
+    const withPathCol = hasClusterPathColumn(db)
+    if (!withPathCol) {
+      logger.warn(
+        LogCategory.VIRTUAL_DIRECTORY,
+        `[PanClusterPersistence] pan_cluster_snapshots 缺少 cluster_path_json 列，降级写入单层快照 (ws=${workspaceId}, root=${rootGroupCode}, domain=${mediaDomain})`
+      )
+    }
     const delStmt = db.prepare(
       `DELETE FROM pan_cluster_snapshots
        WHERE workspace_id = ? AND root_group_code = ? AND media_domain = ?`
     )
-    const insStmt = db.prepare(
-      `INSERT OR REPLACE INTO pan_cluster_snapshots (
-         workspace_id, root_group_code, media_domain, cluster_id, concept_code,
-         display_name, naming_tier, centroid_blob, member_tag_keys_json,
-         embedding_profile, updated_at
-       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-    )
+    const insStmt = withPathCol
+      ? db.prepare(
+          `INSERT OR REPLACE INTO pan_cluster_snapshots (
+             workspace_id, root_group_code, media_domain, cluster_id, concept_code,
+             display_name, cluster_path_json, naming_tier, centroid_blob, member_tag_keys_json,
+             embedding_profile, updated_at
+           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        )
+      : db.prepare(
+          `INSERT OR REPLACE INTO pan_cluster_snapshots (
+             workspace_id, root_group_code, media_domain, cluster_id, concept_code,
+             display_name, naming_tier, centroid_blob, member_tag_keys_json,
+             embedding_profile, updated_at
+           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        )
     const runBatch = () => {
       delStmt.run(workspaceId, rootGroupCode, mediaDomain)
       for (const c of clusters) {
         if (!c.fingerprints || c.fingerprints.length < 2) continue
+        const normPath = normalizeClusterPath(c.path, c.folderName)
         const clusterId =
           c.clusterId ||
-          buildStableClusterId(rootGroupCode, mediaDomain, c.folderName, c.conceptCode)
-        insStmt.run(
-          workspaceId,
-          rootGroupCode,
-          mediaDomain,
-          clusterId,
-          c.conceptCode ?? null,
-          c.folderName,
-          c.namingTier ?? 'consensus',
-          encodeFloat32Blob(c.centroidEmbedding),
-          JSON.stringify(c.fingerprints),
-          embeddingProfile,
-          now
-        )
+          buildStableClusterId(rootGroupCode, mediaDomain, c.folderName, c.conceptCode, normPath)
+        if (withPathCol) {
+          insStmt.run(
+            workspaceId,
+            rootGroupCode,
+            mediaDomain,
+            clusterId,
+            c.conceptCode ?? null,
+            c.folderName,
+            JSON.stringify(normPath),
+            c.namingTier ?? 'consensus',
+            encodeFloat32Blob(c.centroidEmbedding),
+            JSON.stringify(c.fingerprints),
+            embeddingProfile,
+            now
+          )
+        } else {
+          insStmt.run(
+            workspaceId,
+            rootGroupCode,
+            mediaDomain,
+            clusterId,
+            c.conceptCode ?? null,
+            c.folderName,
+            c.namingTier ?? 'consensus',
+            encodeFloat32Blob(c.centroidEmbedding),
+            JSON.stringify(c.fingerprints),
+            embeddingProfile,
+            now
+          )
+        }
       }
     }
     if (typeof db.transaction === 'function') {
@@ -536,6 +651,7 @@ export function tryIncrementalCentroidAbsorb(
     return {
       clusterId: snap.clusterId,
       folderName: snap.displayName,
+      path: normalizeClusterPath(snap.path, snap.displayName),
       conceptCode: snap.conceptCode,
       namingTier: snap.namingTier,
       centroidEmbedding: snap.centroidEmbedding,
@@ -573,8 +689,25 @@ export function tryIncrementalCentroidAbsorb(
     }
   }
 
+  // 若旧快照簇因成员退出（如 OMW 孤儿新增兄弟恢复本体层级）退化至 < 2，
+  // 剩余单成员不再保留在成簇集合中，必须计入 unmatchedNewKeys 以触发后台 SWR 重聚
+  const planClusters: PersistentClusterPlanItem[] = []
+  const unmatchedSet = new Set(unmatchedNewKeys)
+  for (const c of working) {
+    if (c.fingerprints.length >= 2) {
+      planClusters.push(c)
+    } else {
+      for (const orphanKey of c.fingerprints) {
+        if (!unmatchedSet.has(orphanKey)) {
+          unmatchedSet.add(orphanKey)
+          unmatchedNewKeys.push(orphanKey)
+        }
+      }
+    }
+  }
+
   return {
-    planClusters: working.filter(c => c.fingerprints.length >= 2),
+    planClusters,
     absorbedCount,
     unmatchedNewKeys
   }
@@ -611,12 +744,17 @@ export function applyUserClusterOverrides(
   }
 
   // 深拷贝避免污染缓存对象
-  let working: PersistentClusterPlanItem[] = clusters.map(c => ({
-    ...c,
-    clusterId:
-      c.clusterId || buildStableClusterId(rootGroupCode, mediaDomain, c.folderName, c.conceptCode),
-    fingerprints: [...c.fingerprints]
-  }))
+  let working: PersistentClusterPlanItem[] = clusters.map(c => {
+    const normPath = normalizeClusterPath(c.path, c.folderName)
+    return {
+      ...c,
+      path: normPath,
+      clusterId:
+        c.clusterId ||
+        buildStableClusterId(rootGroupCode, mediaDomain, c.folderName, c.conceptCode, normPath),
+      fingerprints: [...c.fingerprints]
+    }
+  })
 
   const matchesTarget = (c: PersistentClusterPlanItem, targetId: string): boolean => {
     if (!targetId) return false
@@ -660,11 +798,21 @@ export function applyUserClusterOverrides(
       existing.isPinned = true
       if (ov.payload.pinnedDisplayName) {
         existing.folderName = ov.payload.pinnedDisplayName
+        if (Array.isArray(existing.path) && existing.path.length > 0) {
+          existing.path = normalizeClusterPath(
+            [...existing.path.slice(0, -1), ov.payload.pinnedDisplayName],
+            ov.payload.pinnedDisplayName
+          )
+        } else {
+          existing.path = [ov.payload.pinnedDisplayName]
+        }
       }
     } else if (validMembers.length >= 2) {
+      const pinnedName = ov.payload.pinnedDisplayName || ov.targetClusterId
       working.push({
         clusterId: ov.targetClusterId,
-        folderName: ov.payload.pinnedDisplayName || ov.targetClusterId,
+        folderName: pinnedName,
+        path: [pinnedName],
         namingTier: 'consensus',
         isPinned: true,
         fingerprints: validMembers
@@ -696,7 +844,7 @@ export function applyUserClusterOverrides(
     }
   }
 
-  // 4. rename：最后应用重命名（覆盖自动名或 pin 默认名）
+  // 4. rename：最后应用重命名（覆盖自动名或 pin 默认名，并同步覆写 path 末段防止名实分裂）
   for (const ov of overrides) {
     if (ov.overrideType !== 'rename') continue
     const newName = ov.payload.newName?.trim()
@@ -704,6 +852,11 @@ export function applyUserClusterOverrides(
     for (const c of working) {
       if (matchesTarget(c, ov.targetClusterId)) {
         c.folderName = newName
+        if (Array.isArray(c.path) && c.path.length > 0) {
+          c.path = normalizeClusterPath([...c.path.slice(0, -1), newName], newName)
+        } else {
+          c.path = [newName]
+        }
         c.isUserRenamed = true
       }
     }

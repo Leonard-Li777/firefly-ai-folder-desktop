@@ -111,6 +111,7 @@ export const GENESIS_PAN_CLUSTER_TABLES_DDL = `
     cluster_id                  TEXT NOT NULL,
     concept_code                TEXT,
     display_name                TEXT NOT NULL,
+    cluster_path_json           TEXT,
     naming_tier                 TEXT NOT NULL,
     centroid_blob               BLOB,
     member_tag_keys_json        TEXT NOT NULL,

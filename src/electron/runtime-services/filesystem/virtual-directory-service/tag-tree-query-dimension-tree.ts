@@ -50,6 +50,7 @@ import {
   computeNormalizedCentroid,
   loadPanClusterSnapshots,
   loadUserClusterOverrides,
+  normalizeClusterPath,
   savePanClusterSnapshots,
   saveTagEmbeddings,
   shouldTriggerFullRecluster,
@@ -287,6 +288,8 @@ function isRootDimensionCodeOrName(g: DimensionGroup, viaParentCode?: string | n
 interface PanClusterPlanCluster {
   clusterId?: string
   folderName: string
+  /** 多级聚类路径（长度 1..=2，缺省兼容回退 [folderName]） */
+  path?: string[]
   conceptCode?: string
   namingTier?: 'ontology' | 'sememe' | 'medoid' | 'consensus'
   isMedoidFallback?: boolean
@@ -3804,12 +3807,21 @@ export const tagTreeQueryDimensionTreeMixin = {
     const tags = g.tags || []
     if (tags.length < 2) return
 
-    // 1. 识别并分离「已通过 code_path / parentCodes 层级化」的标签
-    // 契约：标签树是通过 code_path 建立的，源头来自于 parentCodes
+    // 1. 识别并分离「在当前组内存在真实层级关系」的标签 vs 「展示层平铺/单传孤儿」标签
+    // 放行判据严格对齐 dimension-build.ts 建树口径：
+    // 当前组内无任何子孙（!isParentToOthers），且沿 codePath 中间段 segs[1..segs.length-2]、
+    // viaParentCode 及 parentCodes 查找均无任何节点存在于当前组有效节点集合中，即属展示层平铺孤儿，放行入聚类池。
     const parentCodesInGroup = new Set<string>()
     const parentCodesByCodePath = new Set<string>()
+    const existingNodeIdentities = new Set<string>()
 
     for (const t of tags) {
+      if (t.code && !isRootDimensionCodeOrName(g, t.code)) {
+        existingNodeIdentities.add(t.code)
+      }
+      if (t.tagValue && !isRootDimensionCodeOrName(g, t.tagValue)) {
+        existingNodeIdentities.add(t.tagValue)
+      }
       if (t.viaParentCode && !isRootDimensionCodeOrName(g, t.viaParentCode)) {
         parentCodesInGroup.add(t.viaParentCode)
       }
@@ -3843,23 +3855,38 @@ export const tagTreeQueryDimensionTreeMixin = {
     const unhierarchizedTags: DimensionTag[] = []
 
     for (const t of tags) {
-      const segs = t.codePath ? t.codePath.split('/').filter(Boolean) : []
-      const hasParentByVia = Boolean(
-        t.viaParentCode && !isRootDimensionCodeOrName(g, t.viaParentCode)
-      )
-      const hasParentByParentCodes = Boolean(
-        Array.isArray(t.parentCodes) &&
-        t.parentCodes.some(pc => pc && !isRootDimensionCodeOrName(g, pc))
-      )
-      const isDirectUnderRoot = !hasParentByVia && !hasParentByParentCodes && segs.length <= 2
-
       const isParentToOthers =
         Boolean(t.code && (parentCodesInGroup.has(t.code) || parentCodesByCodePath.has(t.code))) ||
         Boolean(t.tagValue && parentCodesInGroup.has(t.tagValue))
 
-      const isDeep = (t.level ?? 1) > 1 || segs.length > 2
+      const hasExistingViaParent = Boolean(
+        t.viaParentCode &&
+          !isRootDimensionCodeOrName(g, t.viaParentCode) &&
+          existingNodeIdentities.has(t.viaParentCode)
+      )
+      const hasExistingParentCode = Boolean(
+        Array.isArray(t.parentCodes) &&
+          t.parentCodes.some(
+            pc => pc && !isRootDimensionCodeOrName(g, pc) && existingNodeIdentities.has(pc)
+          )
+      )
+      const checkCodePathHasExistingAncestor = (cp?: string): boolean => {
+        if (!cp) return false
+        const segs = cp.split('/').filter(Boolean)
+        if (segs.length <= 2) return false
+        for (let i = 1; i < segs.length - 1; i++) {
+          if (existingNodeIdentities.has(segs[i])) return true
+        }
+        return false
+      }
+      const hasExistingCodePathAncestor =
+        checkCodePathHasExistingAncestor(t.codePath) ||
+        Boolean(t.codePaths?.some(cp => checkCodePathHasExistingAncestor(cp)))
 
-      if (!isDirectUnderRoot || isParentToOthers || isDeep) {
+      const hasExistingAncestorInGroup =
+        hasExistingViaParent || hasExistingParentCode || hasExistingCodePathAncestor
+
+      if (isParentToOthers || hasExistingAncestorInGroup) {
         hierarchizedTags.push(t)
       } else {
         unhierarchizedTags.push(t)
@@ -3963,18 +3990,275 @@ export const tagTreeQueryDimensionTreeMixin = {
     const assignedMemberTags = new Set<DimensionTag>()
     const clusterParentTags: DimensionTag[] = []
     const clusteredMemberTags: DimensionTag[] = []
-    const seenClusterNames = new Set<string>()
+    const seenRootClusterNames = new Set<string>()
     const existingTagValues = new Set(
       tags.map(t => t.tagValue?.trim()).filter((v): v is string => Boolean(v))
     )
     const groupNameTrimmed = g.name?.trim() || ''
+    const rootGroupCode = rootGroupCodeForEdges
+    const panClusterEdgesToWrite = new Map<string, Set<string>>()
 
+    const addPanEdge = (parentCode: string, childKey: string) => {
+      if (!parentCode || !childKey) return
+      let set = panClusterEdgesToWrite.get(parentCode)
+      if (!set) {
+        set = new Set<string>()
+        panClusterEdgesToWrite.set(parentCode, set)
+      }
+      set.add(childKey)
+    }
+
+    const resolveMemberFileSetAndCount = (
+      memberTags: DimensionTag[]
+    ): { fileSet: Set<string>; fileCount: number } => {
+      let fileCount = 0
+      const fileSet = new Set<string>()
+      if (tagFilesMap && tagFilesMap.size > 0) {
+        for (const m of memberTags) {
+          if (m.code && tagFilesMap.has(m.code)) {
+            for (const fp of tagFilesMap.get(m.code)!) {
+              fileSet.add(fp)
+            }
+          }
+          if (m.tagValue && tagFilesMap.has(m.tagValue)) {
+            for (const fp of tagFilesMap.get(m.tagValue)!) {
+              fileSet.add(fp)
+            }
+          }
+        }
+      }
+
+      // 兼容 memberTags 自身携带 files 集合（如 contentCandidates 管道）
+      for (const m of memberTags) {
+        if ((m as any).files instanceof Set) {
+          for (const fp of (m as any).files) {
+            fileSet.add(fp)
+          }
+        } else if (Array.isArray((m as any).files)) {
+          for (const fp of (m as any).files) {
+            fileSet.add(fp)
+          }
+        }
+      }
+
+      if (fileSet.size > 0) {
+        fileCount = fileSet.size
+      } else {
+        const db = (this as any).db
+        const hasWorkspaceScope = Boolean(
+          opts?.virtualDirectoryId !== undefined ||
+            opts?.workspaceDirectoryPath ||
+            opts?.workspaceId
+        )
+        const isRealOrCountDb = Boolean(
+          (db as any)?.name || (db as any)?.filename || (db as any)?.supportsCountDistinct
+        )
+        if (db && typeof db.prepare === 'function' && (hasWorkspaceScope || isRealOrCountDb)) {
+          try {
+            const memberCodes = memberTags.map(m => m.code).filter(Boolean) as string[]
+            if (memberCodes.length > 0) {
+              const buildScopeSql = (placeholders: string, codesChunk: string[]) => {
+                let sql = `
+                  FROM file_tag_relations ftr
+                `
+                const params: any[] = [...codesChunk]
+                if (opts?.virtualDirectoryId !== undefined) {
+                  sql += `
+                    JOIN workspace_files wf ON wf.file_fingerprint = ftr.file_fingerprint
+                    JOIN virtual_directory_files vdf ON vdf.file_id = wf.id
+                    WHERE ftr.tag_code IN (${placeholders})
+                      AND wf.is_analyzed = 1
+                      AND wf.is_ignored = 0
+                      AND vdf.virtual_directory_id = ?
+                  `
+                  params.push(opts.virtualDirectoryId)
+                } else if (opts?.workspaceDirectoryPath) {
+                  const sep = path.sep
+                  const prefix = opts.workspaceDirectoryPath.endsWith(sep)
+                    ? opts.workspaceDirectoryPath
+                    : opts.workspaceDirectoryPath + sep
+                  const escapedPrefix = escapeLikePrefixWindows(prefix)
+                  sql += `
+                    JOIN workspace_files wf ON wf.file_fingerprint = ftr.file_fingerprint
+                    WHERE ftr.tag_code IN (${placeholders})
+                      AND wf.is_analyzed = 1
+                      AND wf.is_ignored = 0
+                      AND (wf.path = ? OR wf.path LIKE ? || '%' ESCAPE '|')
+                  `
+                  params.push(opts.workspaceDirectoryPath, escapedPrefix)
+                } else if (opts?.workspaceId !== undefined && opts?.workspaceId !== null) {
+                  sql += `
+                    JOIN workspace_files wf ON wf.file_fingerprint = ftr.file_fingerprint
+                    WHERE ftr.tag_code IN (${placeholders})
+                      AND wf.is_analyzed = 1
+                      AND wf.is_ignored = 0
+                      AND wf.workspace_id = ?
+                  `
+                  params.push(opts.workspaceId)
+                } else {
+                  sql += ` WHERE ftr.tag_code IN (${placeholders})`
+                }
+                return { sql, params }
+              }
+
+              const CHUNK_SIZE = 200
+              if (memberCodes.length <= CHUNK_SIZE) {
+                const placeholders = memberCodes.map(() => '?').join(',')
+                const { sql: scopeSql, params } = buildScopeSql(placeholders, memberCodes)
+                const stmt = db.prepare(
+                  `SELECT COUNT(DISTINCT ftr.file_fingerprint) AS cnt ${scopeSql}`
+                )
+                const row = typeof stmt?.get === 'function' ? stmt.get(...params) : null
+                if (row && typeof row.cnt === 'number') {
+                  fileCount = row.cnt
+                }
+              } else {
+                const distinctFps = new Set<string>()
+                for (let i = 0; i < memberCodes.length; i += CHUNK_SIZE) {
+                  const chunk = memberCodes.slice(i, i + CHUNK_SIZE)
+                  const placeholders = chunk.map(() => '?').join(',')
+                  const { sql: scopeSql, params } = buildScopeSql(placeholders, chunk)
+                  const stmt = db.prepare(`SELECT DISTINCT ftr.file_fingerprint ${scopeSql}`)
+                  const rows = (
+                    typeof stmt?.all === 'function' ? stmt.all(...params) : []
+                  ) as Array<{ file_fingerprint: string }>
+                  for (const r of rows) {
+                    if (r.file_fingerprint) distinctFps.add(r.file_fingerprint)
+                  }
+                }
+                fileCount = distinctFps.size
+              }
+            }
+          } catch (err) {
+            logger.warn(
+              LogCategory.VIRTUAL_DIRECTORY,
+              '[TagTreeQuery] 数据库去重计算聚类文件数失败，降级累加:',
+              err
+            )
+          }
+        }
+
+        if (fileCount === 0) {
+          fileCount = memberTags.reduce((sum, m) => sum + (m.fileCount || 0), 0)
+        }
+      }
+      return { fileSet, fileCount }
+    }
+
+    /** 仅当所有成员均持有有效非 .cluster_ 路径时才写入父节点 codePaths；否则留空交由 _panClusterChildrenMap BFS 展开防漏召回 */
+    const collectStrictMemberCodePaths = (memberTags: DimensionTag[]): string[] | undefined => {
+      if (memberTags.length === 0) return undefined
+      const collected: string[] = []
+      for (const m of memberTags) {
+        const validPaths =
+          m.codePaths && m.codePaths.length > 0
+            ? m.codePaths.filter(p => p && !p.includes('.cluster_'))
+            : m.codePath && !m.codePath.includes('.cluster_')
+              ? [m.codePath]
+              : []
+        if (validPaths.length === 0) {
+          return undefined
+        }
+        collected.push(...validPaths)
+      }
+      const unique = Array.from(new Set(collected))
+      return unique.length > 0 ? unique : undefined
+    }
+
+    const disambiguateRootClusterName = (rawName: string, domain: MediaDomain): string => {
+      let name = rawName.trim() || '分类'
+      if (name === groupNameTrimmed) {
+        name = `${name}分类`
+      }
+      if (existingTagValues.has(name)) {
+        const baseCollisionName = `${name}分类`
+        let candidate = baseCollisionName
+        let suffixIdx = 2
+        while (
+          existingTagValues.has(candidate) ||
+          candidate === groupNameTrimmed ||
+          seenRootClusterNames.has(candidate)
+        ) {
+          candidate = `${baseCollisionName} (${suffixIdx})`
+          suffixIdx++
+        }
+        name = candidate
+      }
+      if (seenRootClusterNames.has(name)) {
+        const domainName = getMediaDomainCanonicalName(domain)
+        const baseName = name
+        const domainSuffix = domainName && domain !== 'general' ? ` (${domainName})` : ''
+        let candidate = `${baseName}${domainSuffix}`
+        let counter = 2
+        while (
+          seenRootClusterNames.has(candidate) ||
+          existingTagValues.has(candidate) ||
+          candidate === groupNameTrimmed
+        ) {
+          candidate = domainSuffix
+            ? `${baseName} (${domainName} ${counter})`
+            : `${baseName} (${counter})`
+          counter++
+        }
+        name = candidate
+      }
+      seenRootClusterNames.add(name)
+      return name
+    }
+
+    const attachMemberUnderCluster = (
+      m: DimensionTag,
+      parentCode: string,
+      parentCodePath: string,
+      parentNamePath: string,
+      memberLevel: number,
+      domain: MediaDomain
+    ) => {
+      const originalCodePath = m.codePath
+      m.viaParentCode = parentCode
+      m.parentCodes = [parentCode]
+      m.level = memberLevel
+      const memberCodeSeg = m.code || m.tagValue
+      const memberClusterCodePath = `${parentCodePath}/${memberCodeSeg}`
+      const memberClusterNamePath = `${parentNamePath}/${m.tagValue}`
+
+      if (!m.codePaths || m.codePaths.length === 0) {
+        m.codePaths =
+          originalCodePath && !originalCodePath.includes('.cluster_') ? [originalCodePath] : []
+      } else {
+        m.codePaths = m.codePaths.filter(p => p && !p.includes('.cluster_'))
+      }
+      m.codePath = memberClusterCodePath
+      m.namePath = memberClusterNamePath
+      m.meta = { ...m.meta, mediaDomain: domain }
+      if (pathCountMap) {
+        pathCountMap[normalizeCodePath(memberClusterCodePath)] = m.fileCount || 0
+        if (originalCodePath) {
+          const normOrig = normalizeCodePath(originalCodePath)
+          if (normOrig && pathCountMap[normOrig] === undefined) {
+            pathCountMap[normOrig] = m.fileCount || 0
+          }
+        }
+      }
+      if (m.code) addPanEdge(parentCode, m.code)
+      if (m.tagValue) addPanEdge(parentCode, m.tagValue)
+      clusteredMemberTags.push(m)
+    }
+
+    // 同一 MediaDomain 内按 L1 名称归组，严格遵循 ADR-0072 跨媒体域正交隔离
     for (const { domain, clusters } of domainResults) {
+      const domainSlug = domain && domain !== 'general' ? `${domain}_` : ''
+      type PreparedCluster = {
+        cluster: (typeof clusters)[number]
+        memberTags: DimensionTag[]
+        normPath: string[]
+      }
+      const l1Buckets = new Map<string, PreparedCluster[]>()
+
       for (let cIdx = 0; cIdx < clusters.length; cIdx++) {
         const cluster = clusters[cIdx]
         const memberTags = cluster.tags.filter(t => !assignedMemberTags.has(t))
         if (memberTags.length < 2 && !(cluster.isPinned && memberTags.length >= 1)) continue
-
         for (const m of memberTags) assignedMemberTags.add(m)
 
         const localizedConceptName =
@@ -3984,268 +4268,214 @@ export const tagTreeQueryDimensionTreeMixin = {
           conceptAliasMap[cluster.conceptCode] !== cluster.conceptCode
             ? conceptAliasMap[cluster.conceptCode]
             : undefined
-        let clusterName = localizedConceptName || cluster.folderName?.trim() || `分类 ${cIdx + 1}`
-        if (clusterName === groupNameTrimmed) {
-          clusterName = `${clusterName}分类`
+        const leafLabel = localizedConceptName || cluster.folderName?.trim() || `分类 ${cIdx + 1}`
+        const rawPath =
+          Array.isArray(cluster.path) && cluster.path.length > 0 ? [...cluster.path] : [leafLabel]
+        if (rawPath.length > 0) {
+          rawPath[rawPath.length - 1] = leafLabel
         }
-        // 簇名与组内已有标签碰撞时循环消歧，避免加后缀后再次撞名被前端 nestGroupTags 吞并
-        if (existingTagValues.has(clusterName)) {
-          const baseCollisionName = `${clusterName}分类`
-          let candidate = baseCollisionName
-          let suffixIdx = 2
-          while (
-            existingTagValues.has(candidate) ||
-            candidate === groupNameTrimmed ||
-            seenClusterNames.has(candidate)
-          ) {
-            candidate = `${baseCollisionName} (${suffixIdx})`
-            suffixIdx++
-          }
-          clusterName = candidate
+        const normPath = normalizeClusterPath(rawPath, leafLabel)
+        const l1Key = normPath[0] || leafLabel
+        if (!l1Buckets.has(l1Key)) {
+          l1Buckets.set(l1Key, [])
         }
-        if (seenClusterNames.has(clusterName)) {
-          const domainName = getMediaDomainCanonicalName(domain)
-          const baseName = clusterName
-          const domainSuffix = domainName && domain !== 'general' ? ` (${domainName})` : ''
-          let candidate = `${baseName}${domainSuffix}`
-          let counter = 2
-          while (
-            seenClusterNames.has(candidate) ||
-            existingTagValues.has(candidate) ||
-            candidate === groupNameTrimmed
-          ) {
-            candidate = domainSuffix
-              ? `${baseName} (${domainName} ${counter})`
-              : `${baseName} (${counter})`
-            counter++
-          }
-          clusterName = candidate
-        }
-        seenClusterNames.add(clusterName)
+        l1Buckets.get(l1Key)!.push({ cluster, memberTags, normPath })
+      }
 
-        const rootGroupCode = rootGroupCodeForEdges
-        const domainSlug = domain && domain !== 'general' ? `${domain}_` : ''
-        const clusterCode = `${rootGroupCode}.cluster_${domainSlug}${DeterministicCodeGenerator.generate(clusterName, 'zh-CN')}`
-        const clusterCodePath = `/${rootGroupCode}/${clusterCode}`
-        const clusterNamePath = `/${g.name}/${clusterName}`
+      for (const [rawL1Name, bucket] of l1Buckets.entries()) {
+        const hasNestedL2 = bucket.some(item => item.normPath.length >= 2)
+        const l1DisplayName = disambiguateRootClusterName(rawL1Name, domain)
+        const l1Code = `${rootGroupCode}.cluster_${domainSlug}${DeterministicCodeGenerator.generate(l1DisplayName, 'zh-CN')}`
+        const l1CodePath = `/${rootGroupCode}/${l1Code}`
+        const l1NamePath = `/${g.name}/${l1DisplayName}`
 
-        let clusterFileCount = 0
-        const fileSet = new Set<string>()
-        if (tagFilesMap && tagFilesMap.size > 0) {
+        if (!hasNestedL2 && bucket.length === 1) {
+          // 单级末级簇（L1 leaf -> members at level 2）
+          const { cluster, memberTags } = bucket[0]
+          const { fileSet, fileCount } = resolveMemberFileSetAndCount(memberTags)
+          const validMemberCodePaths = collectStrictMemberCodePaths(memberTags)
+
+          const clusterParentTag: DimensionTag = {
+            dimensionId: g.id,
+            dimensionCode: rootGroupCode,
+            dimensionName: g.name,
+            tagValue: l1DisplayName,
+            fileCount,
+            level: 1,
+            code: l1Code,
+            codePath: l1CodePath,
+            codePaths: validMemberCodePaths,
+            namePath: l1NamePath,
+            viaParentCode: rootGroupCode,
+            parentCodes: [rootGroupCode],
+            isMultiSelect: g.isMultiSelect ?? false,
+            order: 9999,
+            meta: {
+              isClusterNode: true,
+              clusterRole: 'leaf',
+              clusterDepth: 1,
+              mediaDomain: domain,
+              clusterMemberCount: memberTags.length,
+              fromControlledTree: true,
+              order: 9999,
+              sort_order: 9999,
+              ...(cluster.clusterId ? { clusterId: cluster.clusterId } : {}),
+              ...(cluster.conceptCode ? { conceptCode: cluster.conceptCode } : {}),
+              ...(cluster.namingTier ? { namingTier: cluster.namingTier } : {}),
+              ...(cluster.isMedoidFallback ? { isMedoidFallback: true } : {}),
+              ...(cluster.isPinned ? { isPinned: true } : {}),
+              ...(cluster.isUserRenamed ? { isUserRenamed: true } : {})
+            }
+          }
+          clusterParentTags.push(clusterParentTag)
+
+          if (tagFilesMap && fileSet.size > 0) {
+            tagFilesMap.set(l1Code, fileSet)
+            tagFilesMap.set(l1DisplayName, fileSet)
+          }
+          if (pathCountMap) {
+            const normClusterPath = normalizeCodePath(l1CodePath)
+            if (normClusterPath) pathCountMap[normClusterPath] = fileCount
+          }
+
           for (const m of memberTags) {
-            if (m.code && tagFilesMap.has(m.code)) {
-              for (const fp of tagFilesMap.get(m.code)!) {
-                fileSet.add(fp)
+            attachMemberUnderCluster(m, l1Code, l1CodePath, l1NamePath, 2, domain)
+          }
+          continue
+        }
+
+        // 多级嵌套簇（L1 group container -> L2 leaf clusters / direct members -> leaf tags at level 3）
+        const l1AllMembers: DimensionTag[] = []
+        const l1FileSet = new Set<string>()
+        const l2ClusterNodes: DimensionTag[] = []
+        const seenL2Names = new Set<string>()
+
+        for (const item of bucket) {
+          l1AllMembers.push(...item.memberTags)
+          if (item.normPath.length >= 2) {
+            let l2Name = item.normPath[1].trim() || item.cluster.folderName || l1DisplayName
+            if (l2Name === l1DisplayName || existingTagValues.has(l2Name) || seenL2Names.has(l2Name)) {
+              const baseL2 = l2Name
+              let idx = 2
+              let cand = `${baseL2} (${idx})`
+              while (
+                seenL2Names.has(cand) ||
+                existingTagValues.has(cand) ||
+                cand === l1DisplayName
+              ) {
+                idx++
+                cand = `${baseL2} (${idx})`
+              }
+              l2Name = cand
+            }
+            seenL2Names.add(l2Name)
+
+            const l2Code = `${rootGroupCode}.cluster_${domainSlug}${DeterministicCodeGenerator.generate(`${l1DisplayName}/${l2Name}`, 'zh-CN')}`
+            const l2CodePath = `${l1CodePath}/${l2Code}`
+            const l2NamePath = `${l1NamePath}/${l2Name}`
+            const { fileSet: l2FileSet, fileCount: l2FileCount } = resolveMemberFileSetAndCount(
+              item.memberTags
+            )
+            for (const fp of l2FileSet) l1FileSet.add(fp)
+            const validL2CodePaths = collectStrictMemberCodePaths(item.memberTags)
+
+            const l2Node: DimensionTag = {
+              dimensionId: g.id,
+              dimensionCode: rootGroupCode,
+              dimensionName: g.name,
+              tagValue: l2Name,
+              fileCount: l2FileCount,
+              level: 2,
+              code: l2Code,
+              codePath: l2CodePath,
+              codePaths: validL2CodePaths,
+              namePath: l2NamePath,
+              viaParentCode: l1Code,
+              parentCodes: [l1Code],
+              isMultiSelect: g.isMultiSelect ?? false,
+              order: 9999,
+              meta: {
+                isClusterNode: true,
+                clusterRole: 'leaf',
+                clusterDepth: 2,
+                mediaDomain: domain,
+                clusterMemberCount: item.memberTags.length,
+                fromControlledTree: true,
+                order: 9999,
+                sort_order: 9999,
+                ...(item.cluster.clusterId ? { clusterId: item.cluster.clusterId } : {}),
+                ...(item.cluster.conceptCode ? { conceptCode: item.cluster.conceptCode } : {}),
+                ...(item.cluster.namingTier ? { namingTier: item.cluster.namingTier } : {}),
+                ...(item.cluster.isMedoidFallback ? { isMedoidFallback: true } : {}),
+                ...(item.cluster.isPinned ? { isPinned: true } : {}),
+                ...(item.cluster.isUserRenamed ? { isUserRenamed: true } : {})
               }
             }
-            if (m.tagValue && tagFilesMap.has(m.tagValue)) {
-              for (const fp of tagFilesMap.get(m.tagValue)!) {
-                fileSet.add(fp)
-              }
+            l2ClusterNodes.push(l2Node)
+            addPanEdge(l1Code, l2Code)
+
+            if (tagFilesMap && l2FileSet.size > 0) {
+              tagFilesMap.set(l2Code, l2FileSet)
+            }
+            if (pathCountMap) {
+              const normL2Path = normalizeCodePath(l2CodePath)
+              if (normL2Path) pathCountMap[normL2Path] = l2FileCount
+            }
+
+            for (const m of item.memberTags) {
+              attachMemberUnderCluster(m, l2Code, l2CodePath, l2NamePath, 3, domain)
+            }
+          } else {
+            // 直挂在 L1 下的残余成员（level: 2）
+            const { fileSet: directSet } = resolveMemberFileSetAndCount(item.memberTags)
+            for (const fp of directSet) l1FileSet.add(fp)
+            for (const m of item.memberTags) {
+              attachMemberUnderCluster(m, l1Code, l1CodePath, l1NamePath, 2, domain)
             }
           }
         }
 
-        // 兼容 memberTags 自身携带 files 集合（如 contentCandidates 管道）
-        for (const m of memberTags) {
-          if ((m as any).files instanceof Set) {
-            for (const fp of (m as any).files) {
-              fileSet.add(fp)
-            }
-          } else if (Array.isArray((m as any).files)) {
-            for (const fp of (m as any).files) {
-              fileSet.add(fp)
-            }
-          }
+        // 自底向上汇总 L1 唯一去重文件数
+        let l1FileCount = l1FileSet.size
+        if (l1FileCount === 0) {
+          l1FileCount = resolveMemberFileSetAndCount(l1AllMembers).fileCount
         }
-
-        if (fileSet.size > 0) {
-          clusterFileCount = fileSet.size
-        } else {
-          // 若 tagFilesMap 未包含或回退，且存在真实 SQLite DB，通过 file_tag_relations 真实去重查询
-          const db = (this as any).db
-          const hasWorkspaceScope = Boolean(
-            opts?.virtualDirectoryId !== undefined ||
-            opts?.workspaceDirectoryPath ||
-            opts?.workspaceId
-          )
-          const isRealOrCountDb = Boolean(
-            (db as any)?.name || (db as any)?.filename || (db as any)?.supportsCountDistinct
-          )
-          if (db && typeof db.prepare === 'function' && (hasWorkspaceScope || isRealOrCountDb)) {
-            try {
-              const memberCodes = memberTags.map(m => m.code).filter(Boolean) as string[]
-              if (memberCodes.length > 0) {
-                const buildScopeSql = (placeholders: string, codesChunk: string[]) => {
-                  let sql = `
-                    FROM file_tag_relations ftr
-                  `
-                  const params: any[] = [...codesChunk]
-                  if (opts?.virtualDirectoryId !== undefined) {
-                    sql += `
-                      JOIN workspace_files wf ON wf.file_fingerprint = ftr.file_fingerprint
-                      JOIN virtual_directory_files vdf ON vdf.file_id = wf.id
-                      WHERE ftr.tag_code IN (${placeholders})
-                        AND wf.is_analyzed = 1
-                        AND wf.is_ignored = 0
-                        AND vdf.virtual_directory_id = ?
-                    `
-                    params.push(opts.virtualDirectoryId)
-                  } else if (opts?.workspaceDirectoryPath) {
-                    const sep = path.sep
-                    const prefix = opts.workspaceDirectoryPath.endsWith(sep)
-                      ? opts.workspaceDirectoryPath
-                      : opts.workspaceDirectoryPath + sep
-                    const escapedPrefix = escapeLikePrefixWindows(prefix)
-                    sql += `
-                      JOIN workspace_files wf ON wf.file_fingerprint = ftr.file_fingerprint
-                      WHERE ftr.tag_code IN (${placeholders})
-                        AND wf.is_analyzed = 1
-                        AND wf.is_ignored = 0
-                        AND (wf.path = ? OR wf.path LIKE ? || '%' ESCAPE '|')
-                    `
-                    params.push(opts.workspaceDirectoryPath, escapedPrefix)
-                  } else if (opts?.workspaceId !== undefined && opts?.workspaceId !== null) {
-                    sql += `
-                      JOIN workspace_files wf ON wf.file_fingerprint = ftr.file_fingerprint
-                      WHERE ftr.tag_code IN (${placeholders})
-                        AND wf.is_analyzed = 1
-                        AND wf.is_ignored = 0
-                        AND wf.workspace_id = ?
-                    `
-                    params.push(opts.workspaceId)
-                  } else {
-                    sql += ` WHERE ftr.tag_code IN (${placeholders})`
-                  }
-                  return { sql, params }
-                }
-
-                const CHUNK_SIZE = 200
-                if (memberCodes.length <= CHUNK_SIZE) {
-                  const placeholders = memberCodes.map(() => '?').join(',')
-                  const { sql: scopeSql, params } = buildScopeSql(placeholders, memberCodes)
-                  const stmt = db.prepare(
-                    `SELECT COUNT(DISTINCT ftr.file_fingerprint) AS cnt ${scopeSql}`
-                  )
-                  const row = typeof stmt?.get === 'function' ? stmt.get(...params) : null
-                  if (row && typeof row.cnt === 'number') {
-                    clusterFileCount = row.cnt
-                  }
-                } else {
-                  const distinctFps = new Set<string>()
-                  for (let i = 0; i < memberCodes.length; i += CHUNK_SIZE) {
-                    const chunk = memberCodes.slice(i, i + CHUNK_SIZE)
-                    const placeholders = chunk.map(() => '?').join(',')
-                    const { sql: scopeSql, params } = buildScopeSql(placeholders, chunk)
-                    const stmt = db.prepare(`SELECT DISTINCT ftr.file_fingerprint ${scopeSql}`)
-                    const rows = (
-                      typeof stmt?.all === 'function' ? stmt.all(...params) : []
-                    ) as Array<{ file_fingerprint: string }>
-                    for (const r of rows) {
-                      if (r.file_fingerprint) distinctFps.add(r.file_fingerprint)
-                    }
-                  }
-                  clusterFileCount = distinctFps.size
-                }
-              }
-            } catch (err) {
-              logger.warn(
-                LogCategory.VIRTUAL_DIRECTORY,
-                '[TagTreeQuery] 数据库去重计算聚类文件数失败，降级累加:',
-                err
-              )
-            }
-          }
-
-          // 最终兜底：如无 DB 且无文件映射（纯脱机单测），才降级累加
-          if (clusterFileCount === 0) {
-            clusterFileCount = memberTags.reduce((sum, m) => sum + (m.fileCount || 0), 0)
-          }
-        }
-
-        const memberCodePaths: string[] = []
-        for (const m of memberTags) {
-          if (m.codePaths && m.codePaths.length > 0) {
-            memberCodePaths.push(...m.codePaths.filter(p => p && !p.includes('.cluster_')))
-          } else if (m.codePath && !m.codePath.includes('.cluster_')) {
-            memberCodePaths.push(m.codePath)
-          }
-        }
-        const validMemberCodePaths = Array.from(new Set(memberCodePaths))
-
-        const clusterParentTag: DimensionTag = {
+        const validL1CodePaths = collectStrictMemberCodePaths(l1AllMembers)
+        const l1GroupNode: DimensionTag = {
           dimensionId: g.id,
           dimensionCode: rootGroupCode,
           dimensionName: g.name,
-          tagValue: clusterName,
-          fileCount: clusterFileCount,
+          tagValue: l1DisplayName,
+          fileCount: l1FileCount,
           level: 1,
-          code: clusterCode,
-          codePath: clusterCodePath,
-          codePaths: validMemberCodePaths.length > 0 ? validMemberCodePaths : undefined,
-          namePath: clusterNamePath,
+          code: l1Code,
+          codePath: l1CodePath,
+          codePaths: validL1CodePaths,
+          namePath: l1NamePath,
           viaParentCode: rootGroupCode,
           parentCodes: [rootGroupCode],
           isMultiSelect: g.isMultiSelect ?? false,
           order: 9999,
           meta: {
             isClusterNode: true,
+            clusterRole: 'group',
+            clusterDepth: 1,
             mediaDomain: domain,
-            clusterMemberCount: memberTags.length,
+            clusterMemberCount: l1AllMembers.length,
             fromControlledTree: true,
             order: 9999,
-            sort_order: 9999,
-            ...(cluster.clusterId ? { clusterId: cluster.clusterId } : {}),
-            ...(cluster.conceptCode ? { conceptCode: cluster.conceptCode } : {}),
-            ...(cluster.namingTier ? { namingTier: cluster.namingTier } : {}),
-            ...(cluster.isMedoidFallback ? { isMedoidFallback: true } : {}),
-            ...(cluster.isPinned ? { isPinned: true } : {}),
-            ...(cluster.isUserRenamed ? { isUserRenamed: true } : {})
+            sort_order: 9999
           }
         }
-        clusterParentTags.push(clusterParentTag)
+        clusterParentTags.push(l1GroupNode, ...l2ClusterNodes)
 
-        if (tagFilesMap && fileSet.size > 0) {
-          tagFilesMap.set(clusterCode, fileSet)
-          tagFilesMap.set(clusterName, fileSet)
+        if (tagFilesMap && l1FileSet.size > 0) {
+          tagFilesMap.set(l1Code, l1FileSet)
+          tagFilesMap.set(l1DisplayName, l1FileSet)
         }
-
         if (pathCountMap) {
-          const normClusterPath = normalizeCodePath(clusterCodePath)
-          if (normClusterPath) {
-            pathCountMap[normClusterPath] = clusterFileCount
-          }
-        }
-
-        for (const m of memberTags) {
-          const originalCodePath = m.codePath
-          m.viaParentCode = clusterCode
-          m.parentCodes = [clusterCode]
-          m.level = 2
-          const memberCodeSeg = m.code || m.tagValue
-          const memberClusterCodePath = `${clusterCodePath}/${memberCodeSeg}`
-          const memberClusterNamePath = `${clusterNamePath}/${m.tagValue}`
-
-          // 保留原有物化路径在 codePaths 中供底层 SQL 检索过滤，主 codePath 更新为当前树形分支路径
-          if (!m.codePaths || m.codePaths.length === 0) {
-            m.codePaths =
-              originalCodePath && !originalCodePath.includes('.cluster_') ? [originalCodePath] : []
-          } else {
-            m.codePaths = m.codePaths.filter(p => p && !p.includes('.cluster_'))
-          }
-          m.codePath = memberClusterCodePath
-          m.namePath = memberClusterNamePath
-          m.meta = { ...m.meta, mediaDomain: domain }
-          if (pathCountMap) {
-            pathCountMap[normalizeCodePath(memberClusterCodePath)] = m.fileCount || 0
-            if (originalCodePath) {
-              const normOrig = normalizeCodePath(originalCodePath)
-              if (normOrig && pathCountMap[normOrig] === undefined) {
-                pathCountMap[normOrig] = m.fileCount || 0
-              }
-            }
-          }
-          clusteredMemberTags.push(m)
+          const normL1Path = normalizeCodePath(l1CodePath)
+          if (normL1Path) pathCountMap[normL1Path] = l1FileCount
         }
       }
     }
@@ -4261,21 +4491,14 @@ export const tagTreeQueryDimensionTreeMixin = {
       ...unassignedFlatTags
     ]
 
-    // 4. 同步更新独立 _panClusterChildrenMap 邻接边（与 60s TTL 的 _omniChildrenMap 隔离，按 rootGroupCode 前缀原子替换旧边）
+    // 4. 同步更新独立 _panClusterChildrenMap 邻接边（支持 L1 -> L2 -> leaf 多级递归 BFS 穿透筛选）
     if (!((this as any)._panClusterChildrenMap instanceof Map)) {
       ;(this as any)._panClusterChildrenMap = new Map<string, Set<string>>()
     }
     const panClusterMap: Map<string, Set<string>> = (this as any)._panClusterChildrenMap
     clearStalePanClusterEdges()
-    for (const clusterParent of clusterParentTags) {
-      const clusterCode = clusterParent.code!
-      const childSet = new Set<string>()
-      const members = clusteredMemberTags.filter(m => m.viaParentCode === clusterCode)
-      for (const m of members) {
-        if (m.code) childSet.add(m.code)
-        if (m.tagValue) childSet.add(m.tagValue)
-      }
-      panClusterMap.set(clusterCode, childSet)
+    for (const [parentCode, childSet] of panClusterEdgesToWrite.entries()) {
+      panClusterMap.set(parentCode, childSet)
     }
   },
 
@@ -4289,6 +4512,7 @@ export const tagTreeQueryDimensionTreeMixin = {
     clusters: Array<{
       clusterId?: string
       folderName: string
+      path?: string[]
       conceptCode?: string
       namingTier?: 'ontology' | 'sememe' | 'medoid' | 'consensus'
       isMedoidFallback?: boolean
@@ -4324,6 +4548,7 @@ export const tagTreeQueryDimensionTreeMixin = {
       clusters: Array<{
         clusterId?: string
         folderName: string
+        path?: string[]
         conceptCode?: string
         namingTier?: 'ontology' | 'sememe' | 'medoid' | 'consensus'
         isMedoidFallback?: boolean
@@ -4336,6 +4561,7 @@ export const tagTreeQueryDimensionTreeMixin = {
       const materialized: Array<{
         clusterId?: string
         folderName: string
+        path?: string[]
         conceptCode?: string
         namingTier?: 'ontology' | 'sememe' | 'medoid' | 'consensus'
         isMedoidFallback?: boolean
@@ -4354,11 +4580,13 @@ export const tagTreeQueryDimensionTreeMixin = {
         }
         if (matchedTags.length >= 2 || (cc.isPinned && matchedTags.length >= 1)) {
           for (const m of matchedTags) assigned.add(m)
+          const normPath = normalizeClusterPath(cc.path, cc.folderName)
           materialized.push({
             clusterId:
               cc.clusterId ||
-              buildStableClusterId(rootGroupCode, domain, cc.folderName, cc.conceptCode),
+              buildStableClusterId(rootGroupCode, domain, cc.folderName, cc.conceptCode, normPath),
             folderName: cc.folderName,
+            path: normPath,
             conceptCode: cc.conceptCode,
             namingTier: cc.namingTier,
             isMedoidFallback: cc.isMedoidFallback,
@@ -4600,10 +4828,12 @@ export const tagTreeQueryDimensionTreeMixin = {
                     documents: docs,
                     embeddingProfile,
                     embeddingDim,
-                    distanceThreshold: 0.45,
+                    coarseDistanceThreshold: 0.55,
+                    distanceThreshold: 0.38,
                     maxLeafSize: 30,
                     maxDepth: 3,
                     maxRootDirectories: 10,
+                    maxSubdirectories: 10,
                     clusteringMode: 'balanced',
                     minClusterSize: 2,
                     disableKeywordJaccard: true,
@@ -4617,20 +4847,26 @@ export const tagTreeQueryDimensionTreeMixin = {
                 if (bgRes?.success && bgRes.result?.clusters) {
                   const freshClusters: PanClusterPlanCluster[] = bgRes.result.clusters
                     .filter(c => (c.fingerprints?.length ?? 0) >= 2)
-                    .map(c => ({
-                      clusterId: buildStableClusterId(
-                        rootGroupCode,
-                        domain,
-                        c.folderName || c.path?.[0] || '',
-                        c.conceptCode
-                      ),
-                      folderName: c.folderName || c.path?.[0] || '',
-                      conceptCode: c.conceptCode,
-                      namingTier: c.namingTier,
-                      isMedoidFallback: c.isMedoidFallback,
-                      centroidEmbedding: c.centroidEmbedding,
-                      fingerprints: c.fingerprints || []
-                    }))
+                    .map(c => {
+                      const normPath = normalizeClusterPath(c.path, c.folderName)
+                      const name = c.folderName || normPath[normPath.length - 1] || ''
+                      return {
+                        clusterId: buildStableClusterId(
+                          rootGroupCode,
+                          domain,
+                          name,
+                          c.conceptCode,
+                          normPath
+                        ),
+                        folderName: name,
+                        path: normPath,
+                        conceptCode: c.conceptCode,
+                        namingTier: c.namingTier,
+                        isMedoidFallback: c.isMedoidFallback,
+                        centroidEmbedding: c.centroidEmbedding,
+                        fingerprints: c.fingerprints || []
+                      }
+                    })
                   const mergedWithOverrides = applyUserClusterOverrides(
                     freshClusters,
                     loadUserClusterOverrides(this.db, wsKey, rootGroupCode),
@@ -4698,10 +4934,12 @@ export const tagTreeQueryDimensionTreeMixin = {
               documents: clusterDocs,
               embeddingProfile,
               embeddingDim,
-              distanceThreshold: 0.45,
+              coarseDistanceThreshold: 0.55,
+              distanceThreshold: 0.38,
               maxLeafSize: 30,
               maxDepth: 3,
               maxRootDirectories: 10,
+              maxSubdirectories: 10,
               clusteringMode: 'balanced',
               minClusterSize: 2,
               disableKeywordJaccard: true,
@@ -4724,10 +4962,18 @@ export const tagTreeQueryDimensionTreeMixin = {
                   }
                 }
                 if (matchedFps.length >= 2) {
-                  const name = c.folderName || c.path?.[0] || ''
+                  const normPath = normalizeClusterPath(c.path, c.folderName)
+                  const name = c.folderName || normPath[normPath.length - 1] || ''
                   planClusters.push({
-                    clusterId: buildStableClusterId(rootGroupCode, domain, name, c.conceptCode),
+                    clusterId: buildStableClusterId(
+                      rootGroupCode,
+                      domain,
+                      name,
+                      c.conceptCode,
+                      normPath
+                    ),
                     folderName: name,
+                    path: normPath,
                     conceptCode: c.conceptCode,
                     namingTier: c.namingTier,
                     isMedoidFallback: c.isMedoidFallback,
