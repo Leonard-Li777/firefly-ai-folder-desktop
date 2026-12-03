@@ -250,7 +250,7 @@ describe('SearchListCard Component', () => {
 
       const img = container.querySelector('img')
       expect(img).toBeDefined()
-      expect(img?.getAttribute('src')).toContain('file:///')
+      expect(img?.getAttribute('src')).toContain('ff-thumb://local?')
       expect(img?.getAttribute('src')).toContain('concept-car.png')
     })
 
@@ -273,7 +273,7 @@ describe('SearchListCard Component', () => {
       const img = container.querySelector('img')
       expect(img).not.toBeNull()
       expect(img?.getAttribute('src')).toBe(
-        'file:///D:/workspace/.VirtualDirectory/.thumbnail/thumb-1.webp'
+        `ff-thumb://local?path=${encodeURIComponent('D:\\\\workspace/.VirtualDirectory/.thumbnail/thumb-1.webp')}&w=384`
       )
     })
 
@@ -296,7 +296,7 @@ describe('SearchListCard Component', () => {
       const img = container.querySelector('img')
       expect(img).not.toBeNull()
       expect(img?.getAttribute('src')).toBe(
-        'file:///D:/projects/repo/.VirtualDirectory/.thumbnail/cat-thumb.webp'
+        `ff-thumb://local?path=${encodeURIComponent('D:\\projects\\repo/.VirtualDirectory/.thumbnail/cat-thumb.webp')}&w=384`
       )
     })
 
@@ -318,7 +318,9 @@ describe('SearchListCard Component', () => {
       )
       const img = container.querySelector('img')
       expect(img).not.toBeNull()
-      expect(img?.getAttribute('src')).toBe('file:///D:/workspace/thumbnails/broken-thumb.webp')
+      expect(img?.getAttribute('src')).toBe(
+        `ff-thumb://local?path=${encodeURIComponent('D:\\workspace\\thumbnails\\broken-thumb.webp')}&w=384`
+      )
 
       // 第一次失败：缩略图损坏，平滑降级渲染原图
       fireEvent.error(img!)
@@ -353,7 +355,7 @@ describe('SearchListCard Component', () => {
       expect(container.querySelector('img')).not.toBeNull()
     })
 
-    it('falls back to SystemFileIcon if single image source fails to load', () => {
+    it('falls back to SystemFileIcon if image sources fail to load', () => {
       const { container } = render(
         <SearchListCard
           item={imageItem}
@@ -367,7 +369,12 @@ describe('SearchListCard Component', () => {
 
       const img = container.querySelector('img')
       expect(img).not.toBeNull()
+      // 首次失败：ff-thumb:// 降级至原图 file:///
       fireEvent.error(img!)
+      const fallbackImg = container.querySelector('img')
+      expect(fallbackImg?.getAttribute('src')).toBe('file:///D:/workspace/gallery/concept-car.png')
+      // 二次失败：原图亦失败，彻底退化为系统图标
+      fireEvent.error(fallbackImg!)
       expect(screen.getByTestId('system-file-icon')).toBeDefined()
     })
 

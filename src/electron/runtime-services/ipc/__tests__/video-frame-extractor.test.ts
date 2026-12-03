@@ -18,9 +18,11 @@ type PendingExec = {
 }
 
 const pendingExecs: PendingExec[] = []
+const flush = () => new Promise<void>(resolve => setTimeout(resolve, 0))
 
-vi.mock('child_process', () => ({
-  execFile: vi.fn((_bin: string, args: string[], _opts: any, cb: any) => {
+vi.mock('child_process', async importOriginal => {
+  const actual = await importOriginal<typeof import('child_process')>()
+  const mockExecFile = vi.fn((_bin: string, args: string[], _opts: any, cb: any) => {
     const iIdx = args.indexOf('-i')
     const ssIdx = args.indexOf('-ss')
     const filePath = iIdx >= 0 ? args[iIdx + 1] : ''
@@ -33,7 +35,12 @@ vi.mock('child_process', () => ({
       }
     })
   })
-}))
+  return {
+    ...actual,
+    default: { ...actual, execFile: mockExecFile },
+    execFile: mockExecFile
+  }
+})
 
 vi.mock('../../system/ffmpeg-service', () => ({
   ffmpegService: {
@@ -61,13 +68,13 @@ describe('video-frame-extractor LIFO 取消队列与 refCount 引用计数 (Tick
     const s1 = extractVideoFrameAsWebp('D:\\v\\slot1.mp4', 1)
     const s2 = extractVideoFrameAsWebp('D:\\v\\slot2.mp4', 2)
     const s3 = extractVideoFrameAsWebp('D:\\v\\slot3.mp4', 3)
-    await Promise.resolve()
+    await flush()
     expect(pendingExecs.length).toBe(3)
 
     // 第 4 个键进入排队队列，两个切片并发请求同一 (filePath, timestampSec)
     const sharedA = extractVideoFrameAsWebp('D:\\v\\shared.mp4', 12.5)
     const sharedB = extractVideoFrameAsWebp('D:\\v\\shared.mp4', 12.5)
-    await Promise.resolve()
+    await flush()
 
     expect(getVideoFrameExtractorStats().queuedCount).toBe(1)
     expect(getVideoFrameExtractorStats().getRefCount('D:\\v\\shared.mp4', 12.5)).toBe(2)
@@ -81,7 +88,7 @@ describe('video-frame-extractor LIFO 取消队列与 refCount 引用计数 (Tick
     // 释放一个活跃槽位，shared.mp4 正常启动并完成
     pendingExecs[0].finish(makeValidWebpBuffer('S1'))
     await s1
-    await Promise.resolve()
+    await flush()
 
     const sharedExec = pendingExecs.find(p => p.filePath === 'D:\\v\\shared.mp4')
     expect(sharedExec).toBeDefined()

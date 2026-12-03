@@ -143,7 +143,8 @@ describe('ff-thumb:// 薄协议适配器与安全门禁 (Ticket 04)', () => {
     )
     expect(optRes.status).toBe(204)
 
-    const guard = EgressGuardService.getInstance()
-    expect(guard.isUrlAllowed('ff-thumb://local?path=D%3A%2Fphotos%2Fa.jpg&w=384')).toBe(true)
+    expect(
+      EgressGuardService.isAllowedUrl('ff-thumb://local?path=D%3A%2Fphotos%2Fa.jpg&w=384')
+    ).toBe(true)
   })
 })
