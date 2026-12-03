@@ -1,6 +1,10 @@
-import type { MutableRefObject } from 'react'
-import { useCallback, useEffect, useState } from 'react'
-import { VirtualDirectory } from '@firefly/types'
+import { useCallback, useRef, useState } from 'react'
+import type {
+  RescueAssignmentDelta,
+  RescueFileCandidateHint,
+  RescueSuggestedDirectory,
+  VirtualDirectory
+} from '@firefly/types'
 import { LogCategory, logger } from '@firefly/shared'
 import i18nScope from '@app/languages'
 import { useVoerkaI18n } from '@voerkai18n/react'
@@ -11,216 +15,563 @@ import { useConfigValue } from '../../../../../stores/settings-store'
 import {
   convertTreeForBackend,
   countUnclassified,
-  extractFilesFromTree,
-  extractUnclassifiedFiles,
+  filterEmptyDirectoryNodes,
   mergeRescueResult,
   sanitizeTree
 } from '../../utils/helpers'
+import {
+  applyRescueDelta,
+  extractCleanUnclassifiedFiles,
+  getDirectoryStructureFingerprint,
+  mergeNewDirOutlinesToDraft,
+  normalizeAndValidateDirPath,
+  RESCUE_MAX_BUSINESS_DIRS,
+  RESCUE_MAX_DIR_DEPTH
+} from '../../utils/rescue-helpers'
 
 interface UseOrganizeRescueParams {
   currentVDir: VirtualDirectory | null
   incrementalVdId: number | null
-  lastRescuedIdsRef: MutableRefObject<Set<string>>
 }
 
+interface SingleRescueOutcome {
+  rescuedCount: number
+  remainingCount: number
+  aborted: boolean
+  failed: boolean
+}
+
+const SINGLE_MODE_CAP = 200
+const CLUSTER_MODE_THRESHOLD = 30
+const CLUSTER_MODE_CAP = 1000
+
 /**
- * 找补（Rescue）域：对未归类文件做定点二次 AI 归类，含 200 条截断守卫与防死循环。
+ * 找补（Rescue）域：
+ * - 单事实源落库（syncIncrementalDirectoryTree + skipEmptyDirs，禁裸调 replaceFiles）；
+ * - Delta-First 并发安全合入 + 三层滑块保护（rescuePinnedFileMap）；
+ * - 互斥锁 + getState() 防陈旧闭包显式自动找补循环 + AbortSignal 实时中断；
+ * - 顽固文件冷却池 + rawMatches 高潜排序 + Top-5 候选重排 + 微簇上限 1,000；
+ * - 一键撤销本次找补 + 建议新目录胶囊 + 特征缺失体检。
  */
-export function useOrganizeRescue({
-  currentVDir,
-  incrementalVdId,
-  lastRescuedIdsRef
-}: UseOrganizeRescueParams) {
+export function useOrganizeRescue({ currentVDir, incrementalVdId }: UseOrganizeRescueParams) {
   const { t } = useVoerkaI18n(i18nScope)
 
   const currentWorkspaceDirectory = useAnalyzedDirectoryStore(
     (s: any) => s.currentWorkspaceDirectory
   )
-  const organizeMode = useOrganizeStore(s => s.organizeMode)
-  const draft = useOrganizeStore(s => s.draft)
-  const draftTree = useOrganizeStore(s => s.draftTree)
-  const setDraftTree = useOrganizeStore(s => s.setDraftTree)
-  const finalTree = useOrganizeStore(s => s.finalTree)
-  const setFinalTree = useOrganizeStore(s => s.setFinalTree)
-  const stage = useOrganizeStore(s => s.stage)
-  const setStage = useOrganizeStore(s => s.setStage)
-  const setProgressInfo = useOrganizeStore(s => s.setProgressInfo)
-  const setUnmatchedCount = useOrganizeStore(s => s.setUnmatchedCount)
-  const hasRescueFailed = useOrganizeStore(s => s.hasRescueFailed)
-  const setHasRescueFailed = useOrganizeStore(s => s.setHasRescueFailed)
-  const options = useOrganizeStore(s => s.options)
-
-  // R-20 双层 getter 硬规则：找补批次大小经 useConfigValue 取活值，禁止 getState().getConfigValue()
+  // R-20 双层 getter 硬规则：找补批次大小经 useConfigValue 取活值
   const queueBatchSize = useConfigValue<number>('QUEUE_BATCH_SIZE') ?? 50
 
   const [isAutoRescuing, setIsAutoRescuing] = useState(false)
   const [isRescuing, setIsRescuing] = useState(false)
 
-  // ─── 再次整理补救批次（找补未归类文件） ───────────────────────────────────
+  const isRescuingRef = useRef(false)
+  const abortAutoRescueRef = useRef(false)
+  const failedRescueIdsRef = useRef<Set<string>>(new Set())
+  const cooldownVersionKeyRef = useRef<string>('')
+
+  const syncTreeToDb = useCallback(async (vdirId: number, tree: any[], skipEmptyDirs: boolean) => {
+    if (!vdirId) return
+    const treeToSync = skipEmptyDirs ? filterEmptyDirectoryNodes(tree) : tree
+    try {
+      await window.electronAPI!.virtualDirectory.syncIncrementalDirectoryTree(vdirId, treeToSync)
+      window.dispatchEvent(new CustomEvent('vdir:updated', { detail: { vdirId } }))
+      window.dispatchEvent(new CustomEvent('vdir:incremental-updated', { detail: { vdirId } }))
+    } catch (e) {
+      logger.warn(LogCategory.FILE_ORGANIZATION, '同步增量找补数据库失败:', e)
+      toast.warning(t('目录已更新，但自动保存失败，请点击保存重试'))
+    }
+  }, [t])
+
+  // ─── 单轮找补执行（全量状态由 getState() 实时读取，彻底杜绝闭包陈旧） ──────
   const handleRescue = useCallback(
-    async (force = false) => {
-      const targetVDirId = currentVDir?.id || incrementalVdId || 0
-      const unclassifiedFiles = extractUnclassifiedFiles(finalTree)
-      if (unclassifiedFiles.length === 0) {
-        setIsAutoRescuing(false)
-        setStage('done')
-        return
+    async (force = false): Promise<SingleRescueOutcome> => {
+      if (isRescuingRef.current) {
+        return { rescuedCount: 0, remainingCount: 0, aborted: false, failed: false }
       }
 
-      // 找补截断守卫：每次最多截取 Top 200 个高潜未归类文件进行 LLM 找补，防止大循环
-      const filesToRescue = unclassifiedFiles.slice(0, 200)
-      if (unclassifiedFiles.length > 200) {
+      const store = useOrganizeStore.getState()
+      const targetVDirId = currentVDir?.id || incrementalVdId || 0
+      const latestFinalTree = store.finalTree
+      const latestDraftTree = store.draftTree
+      const latestOptions = store.options
+      const latestMode = store.organizeMode
+      const latestDraft = store.draft
+      const latestRawMatches = store.rawMatches || {}
+
+      const allUnclassified = extractCleanUnclassifiedFiles(latestFinalTree)
+      if (allUnclassified.length === 0) {
+        store.setStage('done')
+        return { rescuedCount: 0, remainingCount: 0, aborted: false, failed: false }
+      }
+
+      // 冷却池版本键：树结构或 allowCreateNew 变更时自动清空顽固文件冷却集
+      const fingerprint = getDirectoryStructureFingerprint(latestFinalTree, {
+        excludeUnclassified: true
+      })
+      const versionKey = `${fingerprint}::${Boolean(latestOptions.allowCreateNew)}`
+      if (cooldownVersionKeyRef.current !== versionKey) {
+        cooldownVersionKeyRef.current = versionKey
+        failedRescueIdsRef.current.clear()
+      }
+
+      if (force) {
+        store.setHasRescueFailed(false)
+      }
+
+      // 跳过本版本已确认顽固失败的文件；若全量均在冷却池且用户显式点击，则重置再试
+      let eligibleFiles = allUnclassified.filter(
+        f => !failedRescueIdsRef.current.has(String(f.fileId ?? f.id))
+      )
+      if (eligibleFiles.length === 0) {
+        if (force) {
+          failedRescueIdsRef.current.clear()
+          eligibleFiles = allUnclassified
+        } else {
+          store.setHasRescueFailed(true)
+          return {
+            rescuedCount: 0,
+            remainingCount: allUnclassified.length,
+            aborted: false,
+            failed: true
+          }
+        }
+      }
+
+      // 若存在 rawMatches，按最高余弦得分降序排列（真正高潜优先）
+      const hasRawMatches = Object.keys(latestRawMatches).length > 0
+      if (hasRawMatches) {
+        eligibleFiles = eligibleFiles.slice().sort((a, b) => {
+          const aid = String(a.fileId ?? a.id)
+          const bid = String(b.fileId ?? b.id)
+          const sa = latestRawMatches[aid]?.[0]?.score ?? 0
+          const sb = latestRawMatches[bid]?.[0]?.score ?? 0
+          return sb - sa
+        })
+      }
+
+      // 上限统一口径：未冷却文件 > 30 启用微簇上限 1,000；否则逐文件上限 200
+      const enableClusterRescue = eligibleFiles.length > CLUSTER_MODE_THRESHOLD
+      const cap = enableClusterRescue ? CLUSTER_MODE_CAP : SINGLE_MODE_CAP
+      const filesToRescue = eligibleFiles.slice(0, cap)
+      if (eligibleFiles.length > cap) {
         toast.info(
-          t('未归类文件较多（{total} 个），AI 将优先靶向找补前 200 个高潜文件', {
-            total: unclassifiedFiles.length
+          t('未归类文件较多（{total} 个），AI 将优先靶向找补前 {limit} 个高潜文件', {
+            total: eligibleFiles.length,
+            limit: cap
           })
         )
       }
 
-      if (force) {
-        setHasRescueFailed(false)
-        lastRescuedIdsRef.current.clear()
+      const normalizedFiles = filesToRescue
+        .map(f => ({
+          id: Number(f.fileId ?? f.id),
+          name: String(f.smartName || f.name || '')
+        }))
+        .filter(f => Number.isFinite(f.id) && f.id > 0 && f.name.length > 0)
+
+      if (normalizedFiles.length === 0) {
+        return {
+          rescuedCount: 0,
+          remainingCount: allUnclassified.length,
+          aborted: false,
+          failed: false
+        }
       }
 
-      const currentIds = new Set(unclassifiedFiles.map(f => String(f.id)))
-      lastRescuedIdsRef.current = currentIds
-      setIsRescuing(true) // 局部 Loading，不切全局 stage，避免界面来回跳跃与目录树被反复清空
+      // 组装 Top-5 候选路径提示
+      const rescueCandidateHints: Record<string, RescueFileCandidateHint> = {}
+      if (hasRawMatches) {
+        for (const nf of normalizedFiles) {
+          const fid = String(nf.id)
+          const matches = latestRawMatches[fid] || latestRawMatches[nf.id]
+          if (Array.isArray(matches) && matches.length > 0) {
+            rescueCandidateHints[fid] = {
+              fileId: fid,
+              topCandidates: matches.slice(0, 5).map(m => ({ path: m.path, score: m.score }))
+            }
+          }
+        }
+      }
 
-      // 锁定当前全量树基线快照
-      const baseTreeSnapshot = JSON.parse(JSON.stringify(finalTree))
+      // 记录本轮找补前撤销快照（含 draftTree）
+      const undoSnapshot = {
+        finalTree: JSON.parse(JSON.stringify(latestFinalTree)),
+        draftTree: JSON.parse(JSON.stringify(latestDraftTree)),
+        rescuePinnedFileMap: new Map(store.rescuePinnedFileMap),
+        rescueReasonMap: { ...store.rescueReasonMap }
+      }
+
+      isRescuingRef.current = true
+      setIsRescuing(true)
+
+      const roundAppliedFiles = new Map<string, string>()
+      const roundCreatedDirs = new Set<string>()
+      const roundReasons: Record<string, string> = {}
+
+      const applyBatchDeltas = (deltas: RescueAssignmentDelta[]) => {
+        if (!Array.isArray(deltas) || deltas.length === 0) return
+        const currentStore = useOrganizeStore.getState()
+        const { tree: nextTree, appliedFileMap, createdDirPaths } = applyRescueDelta(
+          currentStore.finalTree,
+          deltas,
+          { maxDirs: RESCUE_MAX_BUSINESS_DIRS, maxDepth: RESCUE_MAX_DIR_DEPTH }
+        )
+        if (appliedFileMap.size > 0) {
+          currentStore.setFinalTree(nextTree)
+          currentStore.setUnmatchedCount(countUnclassified(nextTree))
+          for (const [fid, dirPath] of appliedFileMap.entries()) {
+            roundAppliedFiles.set(fid, dirPath)
+          }
+          for (const dp of createdDirPaths) {
+            roundCreatedDirs.add(dp)
+          }
+          for (const d of deltas) {
+            if (appliedFileMap.has(String(d.fileId)) && d.reason) {
+              roundReasons[String(d.fileId)] = d.reason
+            }
+          }
+        }
+      }
 
       const unsubProgress = window.electronAPI!.virtualDirectory.onReorganizeProgress(
         (progress: any) => {
-          setProgressInfo({
+          useOrganizeStore.getState().setProgressInfo({
             current: progress.currentStep || 0,
             total: progress.totalSteps || 1,
             message: progress.message || ''
           })
 
-          // 每批次找补完成时，将增量预览树点对点合并到基线快照中，实时动态刷新目录树与未归类计数
-          if (progress?.currentTreePreview) {
+          // Delta-First 优先：按增量指令合入最新 finalTree，保护用户并发手动编辑
+          if (Array.isArray(progress?.rescueDelta) && progress.rescueDelta.length > 0) {
+            applyBatchDeltas(progress.rescueDelta)
+          } else if (progress?.currentTreePreview) {
+            // 兼容旧版整树预览回调
+            const currentStore = useOrganizeStore.getState()
             const mergedPreview = mergeRescueResult(
-              baseTreeSnapshot,
+              currentStore.finalTree,
               sanitizeTree(progress.currentTreePreview)
             )
-            setFinalTree(mergedPreview)
-            setUnmatchedCount(countUnclassified(mergedPreview))
+            currentStore.setFinalTree(mergedPreview)
+            currentStore.setUnmatchedCount(countUnclassified(mergedPreview))
           }
         }
       )
 
       try {
-        const activeTagsTree = finalTree.length > 0 ? finalTree : draftTree
+        const activeTagsTree = latestFinalTree.length > 0 ? latestFinalTree : latestDraftTree
         const result = await window.electronAPI!.virtualDirectory.reorganize(targetVDirId, {
           workspaceDirectoryPath: currentWorkspaceDirectory?.path,
-          mode: organizeMode,
+          mode: latestMode || 'fine-organize',
           selectedTagsTree: convertTreeForBackend(activeTagsTree),
-          files: filesToRescue,
-          userInstruction: draft?.strategy,
-          allowCreateNew: options.allowCreateNew,
+          files: normalizedFiles,
+          userInstruction: latestDraft?.strategy,
+          allowCreateNew: latestOptions.allowCreateNew,
           batchSize: queueBatchSize,
-          isRescue: true
+          isRescue: true,
+          enableClusterRescue,
+          rescueCandidateHints:
+            Object.keys(rescueCandidateHints).length > 0 ? rescueCandidateHints : undefined
         })
 
         unsubProgress()
 
         if (result?.success === false) {
-          logger.warn(LogCategory.FILE_ORGANIZATION, '补救整理被拒绝:', result)
-          toast.error(result.message || t('补救整理失败，请重试'))
-          setIsAutoRescuing(false)
-          setHasRescueFailed(true)
-          setStage('done')
-          return
-        }
-
-        if (result?.tree) {
-          // 将找补出来的结果点对点追加合并到基线快照中，确保已有归类文件一律不受影响
-          const merged = mergeRescueResult(baseTreeSnapshot, sanitizeTree(result.tree))
-          setFinalTree(merged)
-          setDraftTree(merged)
-          const stillUnmatched = countUnclassified(merged)
-          setUnmatchedCount(stillUnmatched)
-
-          const newUnclassified = extractUnclassifiedFiles(merged)
-          const newIds = new Set(newUnclassified.map(f => String(f.id)))
-
-          // 如果找补后未归类文件数未变少，说明 AI 无法对这批顽固文件进一步分类，立即停止自动找补死循环
-          if (newIds.size >= currentIds.size) {
-            setHasRescueFailed(true)
-            setIsAutoRescuing(false)
-            toast.info(t('AI 无法将剩余的顽固文件分配到现有目录，请创建匹配的目录'))
-          }
-
-          if (targetVDirId) {
-            try {
-              await window.electronAPI!.virtualDirectory.syncIncrementalDirectoryTree(
-                targetVDirId,
-                merged
-              )
-              const rescueFiles = extractFilesFromTree(merged)
-              if (rescueFiles.length > 0) {
-                await window.electronAPI!.virtualDirectory.replaceFiles(targetVDirId, rescueFiles)
-              }
-              window.dispatchEvent(
-                new CustomEvent('vdir:updated', { detail: { vdirId: targetVDirId } })
-              )
-              window.dispatchEvent(
-                new CustomEvent('vdir:incremental-updated', { detail: { vdirId: targetVDirId } })
-              )
-            } catch (e) {
-              logger.warn(LogCategory.FILE_ORGANIZATION, '同步增量找补数据库失败:', e)
+          if (
+            result.status === 'GENERATIVE_DISABLED' ||
+            result.status === 'GENERATIVE_CPU_UNSUPPORTED'
+          ) {
+            // 不弹红错、不置 hasRescueFailed，静态大白话引导
+            toast.info(
+              result.status === 'GENERATIVE_CPU_UNSUPPORTED'
+                ? t('当前为轻量 CPU 引擎，暂不支持深度找补，请切换本地显卡引擎或云端引擎后重试')
+                : t('请先在设置中开启生成式引擎，再使用深度找补功能')
+            )
+            return {
+              rescuedCount: 0,
+              remainingCount: allUnclassified.length,
+              aborted: true,
+              failed: false
             }
           }
+          if (result.status === 'ABORTED' || abortAutoRescueRef.current) {
+            return {
+              rescuedCount: roundAppliedFiles.size,
+              remainingCount: extractCleanUnclassifiedFiles(useOrganizeStore.getState().finalTree)
+                .length,
+              aborted: true,
+              failed: false
+            }
+          }
+          logger.warn(LogCategory.FILE_ORGANIZATION, '补救整理被拒绝:', result)
+          toast.error(t('补救整理失败，请重试'))
+          useOrganizeStore.getState().setHasRescueFailed(true)
+          return {
+            rescuedCount: roundAppliedFiles.size,
+            remainingCount: extractCleanUnclassifiedFiles(useOrganizeStore.getState().finalTree)
+              .length,
+            aborted: false,
+            failed: true
+          }
         }
-        setStage('done')
+
+        // 终态合入（Delta-First 优先，兼容旧版 result.tree）
+        if (Array.isArray(result?.rescueDelta)) {
+          applyBatchDeltas(result.rescueDelta)
+        } else if (Array.isArray(result?.tree) && result.tree.length > 0) {
+          const currentStore = useOrganizeStore.getState()
+          const beforeIds = new Set(
+            extractCleanUnclassifiedFiles(currentStore.finalTree).map(f =>
+              String(f.fileId ?? f.id)
+            )
+          )
+          const merged = mergeRescueResult(currentStore.finalTree, sanitizeTree(result.tree))
+          currentStore.setFinalTree(merged)
+          currentStore.setUnmatchedCount(countUnclassified(merged))
+          const afterIds = new Set(
+            extractCleanUnclassifiedFiles(merged).map(f => String(f.fileId ?? f.id))
+          )
+          // 反推本轮迁出文件写入 roundAppliedFiles
+          const walkMoved = (nodes: any[], parent = '') => {
+            for (const n of nodes || []) {
+              const p = parent ? `${parent}/${n.name}` : n.name
+              for (const f of n.files || []) {
+                const fid = String(f.fileId ?? f.id ?? '')
+                if (fid && beforeIds.has(fid) && !afterIds.has(fid)) {
+                  roundAppliedFiles.set(fid, p)
+                }
+              }
+              if (n.subdirectories) walkMoved(n.subdirectories, p)
+            }
+          }
+          walkMoved(merged)
+        }
+
+        const postStore = useOrganizeStore.getState()
+        if (result?.rescueReasons && typeof result.rescueReasons === 'object') {
+          Object.assign(roundReasons, result.rescueReasons)
+        }
+        if (typeof result?.missingFeatureCount === 'number') {
+          postStore.setRescueMissingFeatureCount(result.missingFeatureCount)
+        }
+        if (Array.isArray(result?.suggestedNewDirs)) {
+          postStore.setRescueSuggestedDirs(result.suggestedNewDirs)
+        }
+
+        // 将本轮成功迁出的文件写入 rescuePinnedFileMap 与 rescueReasonMap，仅把新目录空骨架合入 draftTree
+        if (roundAppliedFiles.size > 0) {
+          postStore.setLastRescueUndoSnapshot(undoSnapshot)
+          postStore.setRescuePinnedFileMap(prev => {
+            const next = new Map(prev)
+            for (const [fid, dirPath] of roundAppliedFiles.entries()) {
+              next.set(fid, [dirPath])
+            }
+            return next
+          })
+          if (Object.keys(roundReasons).length > 0) {
+            postStore.setRescueReasonMap(prev => ({ ...prev, ...roundReasons }))
+          }
+          if (roundCreatedDirs.size > 0) {
+            postStore.setDraftTree(prev =>
+              mergeNewDirOutlinesToDraft(prev, Array.from(roundCreatedDirs))
+            )
+          }
+
+          // 单事实源落库：仅调用 syncIncrementalDirectoryTree，严禁后置 replaceFiles
+          await syncTreeToDb(
+            targetVDirId,
+            useOrganizeStore.getState().finalTree,
+            Boolean(postStore.options.skipEmptyDirs)
+          )
+
+          // 汇总 Top-3 迁入目录，便于用户立刻感知去向
+          const dirCounts = new Map<string, number>()
+          for (const dp of roundAppliedFiles.values()) {
+            dirCounts.set(dp, (dirCounts.get(dp) || 0) + 1)
+          }
+          const topDirs = Array.from(dirCounts.entries())
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 3)
+            .map(([dp]) => dp)
+            .join('、')
+          toast.success(
+            t('已智能找补 {count} 个文件，主要归入：{dirs}', {
+              count: roundAppliedFiles.size,
+              dirs: topDirs
+            })
+          )
+        }
+
+        // 记录本轮未能归类的顽固文件进入冷却池
+        for (const nf of normalizedFiles) {
+          const fid = String(nf.id)
+          if (!roundAppliedFiles.has(fid)) {
+            failedRescueIdsRef.current.add(fid)
+          }
+        }
+
+        const remaining = extractCleanUnclassifiedFiles(useOrganizeStore.getState().finalTree)
+        postStore.setUnmatchedCount(remaining.length)
+
+        if (roundAppliedFiles.size === 0) {
+          postStore.setHasRescueFailed(true)
+          toast.info(t('AI 无法将剩余的顽固文件分配到现有目录，请创建匹配的目录'))
+        }
+
+        postStore.setStage('done')
+        return {
+          rescuedCount: roundAppliedFiles.size,
+          remainingCount: remaining.length,
+          aborted: abortAutoRescueRef.current,
+          failed: roundAppliedFiles.size === 0
+        }
       } catch (e) {
         unsubProgress()
         logger.error(LogCategory.FILE_ORGANIZATION, '补救整理失败:', e)
-        setIsAutoRescuing(false)
-        setHasRescueFailed(true)
-        setStage('done')
+        useOrganizeStore.getState().setHasRescueFailed(true)
+        useOrganizeStore.getState().setStage('done')
+        return {
+          rescuedCount: roundAppliedFiles.size,
+          remainingCount: extractCleanUnclassifiedFiles(useOrganizeStore.getState().finalTree)
+            .length,
+          aborted: abortAutoRescueRef.current,
+          failed: true
+        }
       } finally {
+        isRescuingRef.current = false
         setIsRescuing(false)
       }
     },
-    [
-      currentVDir?.id,
-      incrementalVdId,
-      finalTree,
-      hasRescueFailed,
-      currentWorkspaceDirectory?.path,
-      organizeMode,
-      draftTree,
-      draft?.strategy,
-      options.allowCreateNew,
-      queueBatchSize
-    ]
+    [currentVDir?.id, incrementalVdId, currentWorkspaceDirectory?.path, queueBatchSize, syncTreeToDb, t]
   )
 
-  // ─── 自动找补循环监听 ─────────────────────────────────────────────────────
-  useEffect(() => {
-    if (isAutoRescuing && stage === 'done') {
-      const unclassifiedFiles = extractUnclassifiedFiles(finalTree)
-      if (unclassifiedFiles.length > 0 && !hasRescueFailed) {
-        handleRescue()
-      } else {
-        setIsAutoRescuing(false)
-        if (unclassifiedFiles.length === 0) {
-          toast.success(t('自动找补完成，所有文件均已归类！'))
-        }
-      }
-    }
-  }, [isAutoRescuing, stage, finalTree, hasRescueFailed, handleRescue])
-
+  // ─── 显式串行循环自动找补（替代 useEffect，彻底消除并发重入与陈旧闭包） ────
   const handleAutoRescue = useCallback(async () => {
+    if (isRescuingRef.current) return
+    abortAutoRescueRef.current = false
     setIsAutoRescuing(true)
-    await handleRescue(true)
-  }, [handleRescue])
+    try {
+      let isFirst = true
+      while (!abortAutoRescueRef.current) {
+        const outcome = await handleRescue(isFirst)
+        isFirst = false
+        if (outcome.aborted || outcome.failed) break
+        if (outcome.remainingCount === 0) {
+          toast.success(t('自动找补完成，所有文件均已归类！'))
+          break
+        }
+        if (outcome.rescuedCount === 0) break
+      }
+    } finally {
+      setIsAutoRescuing(false)
+    }
+  }, [handleRescue, t])
+
+  // ─── 实时停止找补（触发主进程 AbortController.abort） ──────────────────────
+  const handleStopRescue = useCallback(async () => {
+    abortAutoRescueRef.current = true
+    setIsAutoRescuing(false)
+    const targetVDirId = currentVDir?.id || incrementalVdId || 0
+    try {
+      await window.electronAPI!.virtualDirectory.endReorganize(targetVDirId)
+    } catch (e) {
+      logger.warn(LogCategory.FILE_ORGANIZATION, '发送停止找补指令失败:', e)
+    }
+  }, [currentVDir?.id, incrementalVdId])
+
+  // ─── 一键撤销本次找补（原子恢复 finalTree / draftTree / pinned / reasons） ─
+  const handleUndoLastRescue = useCallback(async () => {
+    const store = useOrganizeStore.getState()
+    const snap = store.lastRescueUndoSnapshot
+    if (!snap) return
+
+    store.setFinalTree(snap.finalTree)
+    store.setDraftTree(snap.draftTree)
+    store.setRescuePinnedFileMap(new Map(snap.rescuePinnedFileMap))
+    store.setRescueReasonMap({ ...snap.rescueReasonMap })
+    store.setUnmatchedCount(countUnclassified(snap.finalTree))
+    store.setLastRescueUndoSnapshot(null)
+
+    const targetVDirId = currentVDir?.id || incrementalVdId || 0
+    await syncTreeToDb(targetVDirId, snap.finalTree, Boolean(store.options.skipEmptyDirs))
+    toast.success(t('已撤销本次找补结果'))
+  }, [currentVDir?.id, incrementalVdId, syncTreeToDb, t])
+
+  // ─── 采纳 AI 建议新目录胶囊（带 100 目录 / 10 层门禁 + 单次落库） ─────────
+  const handleApplySuggestedDir = useCallback(
+    async (suggestion: RescueSuggestedDirectory) => {
+      const store = useOrganizeStore.getState()
+      const rawPath = suggestion.parentPath
+        ? `${suggestion.parentPath}/${suggestion.name}`
+        : suggestion.name
+      const segments = normalizeAndValidateDirPath(rawPath, RESCUE_MAX_DIR_DEPTH)
+      if (!segments) {
+        toast.warning(t('建议目录名称或层级不合法，无法创建'))
+        return
+      }
+      const canonicalPath = segments.join('/')
+      const deltas: RescueAssignmentDelta[] = (suggestion.matchedFileIds || []).map(fid => ({
+        fileId: String(fid),
+        dirPath: canonicalPath,
+        isNew: true,
+        reason: suggestion.reason || t('按建议新目录归类')
+      }))
+
+      const { tree: nextTree, appliedFileMap, createdDirPaths } = applyRescueDelta(
+        store.finalTree,
+        deltas,
+        { maxDirs: RESCUE_MAX_BUSINESS_DIRS, maxDepth: RESCUE_MAX_DIR_DEPTH }
+      )
+
+      if (appliedFileMap.size === 0) {
+        toast.info(t('目录数量已达上限或对应文件已归类'))
+        return
+      }
+
+      store.setFinalTree(nextTree)
+      store.setUnmatchedCount(countUnclassified(nextTree))
+      if (createdDirPaths.length > 0) {
+        store.setDraftTree(prev => mergeNewDirOutlinesToDraft(prev, createdDirPaths))
+      }
+      store.setRescuePinnedFileMap(prev => {
+        const next = new Map(prev)
+        for (const [fid, dp] of appliedFileMap.entries()) {
+          next.set(fid, [dp])
+        }
+        return next
+      })
+      store.setRescueReasonMap(prev => {
+        const next = { ...prev }
+        for (const fid of appliedFileMap.keys()) {
+          next[fid] = suggestion.reason || t('按建议新目录归类')
+        }
+        return next
+      })
+      store.setRescueSuggestedDirs(
+        store.rescueSuggestedDirs.filter(
+          s => !(s.name === suggestion.name && s.parentPath === suggestion.parentPath)
+        )
+      )
+
+      const targetVDirId = currentVDir?.id || incrementalVdId || 0
+      await syncTreeToDb(targetVDirId, nextTree, Boolean(store.options.skipEmptyDirs))
+      toast.success(
+        t('已创建目录「{name}」并归入 {count} 个文件', {
+          name: canonicalPath,
+          count: appliedFileMap.size
+        })
+      )
+    },
+    [currentVDir?.id, incrementalVdId, syncTreeToDb, t]
+  )
 
   return {
     isAutoRescuing,
     isRescuing,
     handleRescue,
-    handleAutoRescue
+    handleAutoRescue,
+    handleStopRescue,
+    handleUndoLastRescue,
+    handleApplySuggestedDir
   }
 }

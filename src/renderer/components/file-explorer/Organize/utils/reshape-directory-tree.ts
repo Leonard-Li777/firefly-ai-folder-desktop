@@ -15,7 +15,8 @@ export interface ReshapeOptions {
   filesMap: Record<number | string, any>
   y: number // 及格线阈值 [0.05, 0.90]，默认 0.40
   n: number // 多目录归属上限 [1, 5]，默认 1
-  userPinnedFileMap?: Map<number | string, string[]> // 用户手动微调指定路径映射（锁定保护）
+  userPinnedFileMap?: Map<number | string, string[]> // 用户手动微调指定路径映射（锁定保护，最高优）
+  rescuePinnedFileMap?: Map<string, string[]> // AI 找补归类受保护映射（次优，低于用户手拖、高于余弦得分）
   /** 增量整理场景：各规范化目录路径下需无损保留的历史已归类文件 */
   preservedExistingFilesByPath?: Record<string, any[]>
   fallbackToTop1IfEmpty?: boolean // 当全量或单文件按 y 过滤不及格时，是否将具备物理底限（>=0.05）的 Top-1 作为保底归类（默认 false）
@@ -104,6 +105,7 @@ export function reshapeDirectoryTree(options: ReshapeOptions): ReshapeResult {
     y = 0.4,
     n = 1,
     userPinnedFileMap,
+    rescuePinnedFileMap,
     preservedExistingFilesByPath,
     fallbackToTop1IfEmpty = false
   } = options
@@ -209,6 +211,25 @@ export function reshapeDirectoryTree(options: ReshapeOptions): ReshapeResult {
         }
       }
       continue
+    }
+
+    // 5.1.5 检查是否被 AI 找补归类保护（次优；若目标目录已被用户删除，自动回落至 rawMatches）
+    const rescuePaths =
+      rescuePinnedFileMap?.get(fileIdStr) ||
+      (Number.isFinite(fileIdNum) ? rescuePinnedFileMap?.get(String(fileIdNum)) : undefined)
+
+    if (rescuePaths && rescuePaths.length > 0) {
+      let placed = false
+      for (const p of rescuePaths) {
+        const targetNode = nodePathMap.get(normalizePathKey(p))
+        if (targetNode) {
+          pushUniqueFile(targetNode, file)
+          placed = true
+        }
+      }
+      if (placed) {
+        continue
+      }
     }
 
     // 5.2 获取该文件的候选路径余弦匹配得分

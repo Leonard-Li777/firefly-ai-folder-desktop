@@ -1,0 +1,432 @@
+import type { RescueAssignmentDelta, VirtualDirectoryNode } from '@firefly/types'
+import { SENTINEL_NAMES, isValidAIDirectoryName } from '@firefly/shared'
+import {
+  getAllFileKeys,
+  isUnclassifiedNodeName,
+  recalculateNodeFileCounts,
+  sanitizeDirectoryName
+} from './helpers'
+
+const UNCLASSIFIED_NAME = SENTINEL_NAMES.UNCLASSIFIED
+
+export const RESCUE_MAX_BUSINESS_DIRS = 100
+export const RESCUE_MAX_DIR_DEPTH = 10
+
+/**
+ * 目录树结构指纹（忽略内部文件变动，仅编码目录路径组合）。
+ * 由 VDirTree 与找补冷却池共用。
+ */
+export function getDirectoryStructureFingerprint(
+  nodes: VirtualDirectoryNode[],
+  options?: { excludeUnclassified?: boolean }
+): string {
+  const excludeUnclassified = options?.excludeUnclassified ?? false
+  const paths: string[] = []
+  const walk = (list: VirtualDirectoryNode[], parentKey: string) => {
+    for (const node of list || []) {
+      if (!node) continue
+      if (excludeUnclassified && isUnclassifiedNodeName(node.name)) continue
+      const seg = sanitizeDirectoryName(node.name || '')
+      if (!seg) continue
+      const fullKey = parentKey ? `${parentKey}/${seg}` : seg
+      paths.push(fullKey)
+      if (Array.isArray(node.subdirectories) && node.subdirectories.length > 0) {
+        walk(node.subdirectories, fullKey)
+      }
+    }
+  }
+  walk(nodes || [], '')
+  return paths.join('|')
+}
+
+/**
+ * 统计树内业务目录总数（不含未归类哨兵）。
+ */
+export function countBusinessDirectories(nodes: VirtualDirectoryNode[]): number {
+  let count = 0
+  const walk = (list: VirtualDirectoryNode[]) => {
+    for (const node of list || []) {
+      if (!node || isUnclassifiedNodeName(node.name)) continue
+      count++
+      if (Array.isArray(node.subdirectories) && node.subdirectories.length > 0) {
+        walk(node.subdirectories)
+      }
+    }
+  }
+  walk(nodes || [])
+  return count
+}
+
+/**
+ * 统一提取干净的未归类文件列表（DoneView 与 use-organize-rescue 共用）：
+ * 1. 排除已在实体分类目录树中归类的文件；
+ * 2. 基于 getAllFileKeys 全维度去重。
+ */
+export function extractCleanUnclassifiedFiles(tree: VirtualDirectoryNode[]): any[] {
+  if (!Array.isArray(tree) || tree.length === 0) return []
+
+  const classifiedKeys = new Set<string>()
+  const collectClassified = (nodes: VirtualDirectoryNode[]) => {
+    for (const node of nodes || []) {
+      if (!node || isUnclassifiedNodeName(node.name)) continue
+      if (Array.isArray(node.files)) {
+        for (const f of node.files) {
+          if (!f) continue
+          for (const k of getAllFileKeys(f)) {
+            classifiedKeys.add(k)
+          }
+        }
+      }
+      if (Array.isArray(node.subdirectories) && node.subdirectories.length > 0) {
+        collectClassified(node.subdirectories)
+      }
+    }
+  }
+  collectClassified(tree)
+
+  const rawUnclassified: any[] = []
+  const collectUnclassified = (nodes: VirtualDirectoryNode[], inUnclass: boolean) => {
+    for (const node of nodes || []) {
+      if (!node) continue
+      const isUnclassNode = inUnclass || isUnclassifiedNodeName(node.name)
+      if (Array.isArray(node.files)) {
+        for (const f of node.files) {
+          if (!f) continue
+          if (
+            isUnclassNode ||
+            (f as any).isUnclassified ||
+            (f as any).unclassified ||
+            (Boolean((f as any).name) && isUnclassifiedNodeName((f as any).name)) ||
+            (Boolean((f as any).smartName) && isUnclassifiedNodeName((f as any).smartName))
+          ) {
+            rawUnclassified.push(f)
+          }
+        }
+      }
+      if (Array.isArray(node.subdirectories) && node.subdirectories.length > 0) {
+        collectUnclassified(node.subdirectories, isUnclassNode)
+      }
+    }
+  }
+  collectUnclassified(tree, false)
+
+  const seenKeys = new Set<string>()
+  const result: any[] = []
+  for (const f of rawUnclassified) {
+    const fKeys = getAllFileKeys(f)
+    if (fKeys.length === 0) continue
+    if (fKeys.some(k => classifiedKeys.has(k))) continue
+    if (fKeys.some(k => seenKeys.has(k))) continue
+    fKeys.forEach(k => seenKeys.add(k))
+    const rawId = (f as any).fileId ?? (f as any).id ?? 0
+    const fileName =
+      (f as any).name || (f as any).smartName || (f as any).originalPath || String(rawId)
+    result.push({
+      ...f,
+      id: rawId,
+      fileId: rawId,
+      name: fileName
+    })
+  }
+  return result
+}
+
+/**
+ * 规范化并校验目标目录全路径分段（深度 <= 10、名称合法、非哨兵名）。
+ */
+export function normalizeAndValidateDirPath(
+  rawPath: string,
+  maxDepth = RESCUE_MAX_DIR_DEPTH
+): string[] | null {
+  if (!rawPath) return null
+  const segments = rawPath
+    .replace(/\\/g, '/')
+    .split('/')
+    .map(s => sanitizeDirectoryName(s.trim()))
+    .filter(Boolean)
+
+  if (segments.length === 0 || segments.length > maxDepth) return null
+  for (const seg of segments) {
+    if (isUnclassifiedNodeName(seg) || !isValidAIDirectoryName(seg)) {
+      return null
+    }
+  }
+  return segments
+}
+
+export interface ApplyRescueDeltaResult {
+  tree: VirtualDirectoryNode[]
+  appliedFileMap: Map<string, string>
+  createdDirPaths: string[]
+}
+
+/**
+ * Delta-First 并发安全增量合入器：
+ * 1. 基于最新状态树深拷贝，绝不覆盖找补期间用户手动拖拽/重命名/删除；
+ * 2. 仅迁出当前仍在【未归类】节点中的文件（已被用户手动移走则跳过）；
+ * 3. 对 isNew=false 且目标目录已被用户删除的条目自动跳过；
+ * 4. 对 isNew=true 严格执行业务目录总数 <= 100 与深度 <= 10 硬门禁。
+ */
+export function applyRescueDelta(
+  latestTree: VirtualDirectoryNode[],
+  deltas: RescueAssignmentDelta[],
+  limits?: { maxDirs?: number; maxDepth?: number }
+): ApplyRescueDeltaResult {
+  const maxDirs = limits?.maxDirs ?? RESCUE_MAX_BUSINESS_DIRS
+  const maxDepth = limits?.maxDepth ?? RESCUE_MAX_DIR_DEPTH
+  const appliedFileMap = new Map<string, string>()
+  const createdDirPaths: string[] = []
+
+  if (!Array.isArray(deltas) || deltas.length === 0) {
+    return { tree: latestTree, appliedFileMap, createdDirPaths }
+  }
+
+  const cloneNode = (node: VirtualDirectoryNode): VirtualDirectoryNode => ({
+    ...node,
+    files: [...(node.files || [])],
+    subdirectories: (node.subdirectories || []).map(cloneNode)
+  })
+  const nextTree = (latestTree || []).map(cloneNode)
+
+  const unclassNode = nextTree.find(n => isUnclassifiedNodeName(n.name))
+  if (!unclassNode || !Array.isArray(unclassNode.files) || unclassNode.files.length === 0) {
+    return { tree: nextTree, appliedFileMap, createdDirPaths }
+  }
+
+  // 索引当前仍在未归类中的文件（按 String(fileId ?? id) 映射）
+  const unclassFileById = new Map<string, any>()
+  for (const f of unclassNode.files) {
+    const fid = String((f as any).fileId ?? (f as any).id ?? '')
+    if (fid) unclassFileById.set(fid, f)
+  }
+
+  let currentBusinessDirCount = countBusinessDirectories(nextTree)
+
+  const findNodeBySegments = (
+    roots: VirtualDirectoryNode[],
+    segments: string[]
+  ): VirtualDirectoryNode | null => {
+    let level = roots
+    let current: VirtualDirectoryNode | null = null
+    for (const seg of segments) {
+      const found = level.find(
+        n => !isUnclassifiedNodeName(n.name) && sanitizeDirectoryName(n.name) === seg
+      )
+      if (!found) return null
+      current = found
+      level = found.subdirectories || []
+    }
+    return current
+  }
+
+  const findOrCreateNodeBySegments = (
+    roots: VirtualDirectoryNode[],
+    segments: string[]
+  ): { node: VirtualDirectoryNode | null; created: boolean } => {
+    // 先计算需要新增的节点数量，避免超 100 目录硬上限
+    let checkLevel = roots
+    let missingCount = 0
+    for (const seg of segments) {
+      const found = checkLevel.find(
+        n => !isUnclassifiedNodeName(n.name) && sanitizeDirectoryName(n.name) === seg
+      )
+      if (found) {
+        checkLevel = found.subdirectories || []
+      } else {
+        missingCount++
+        checkLevel = []
+      }
+    }
+
+    if (missingCount > 0 && currentBusinessDirCount + missingCount > maxDirs) {
+      return { node: null, created: false }
+    }
+
+    let level = roots
+    let parent: VirtualDirectoryNode | null = null
+    let createdAny = false
+    for (const seg of segments) {
+      let found = level.find(
+        n => !isUnclassifiedNodeName(n.name) && sanitizeDirectoryName(n.name) === seg
+      )
+      if (!found) {
+        found = {
+          name: seg,
+          parent: parent ? parent.name : null,
+          subdirectories: [],
+          files: [],
+          fileCount: 0,
+          totalSize: 0
+        }
+        // 新目录插在未归类节点之前，保持未归类沉底
+        if (level === roots) {
+          const unclassIdx = roots.findIndex(n => isUnclassifiedNodeName(n.name))
+          if (unclassIdx >= 0) {
+            roots.splice(unclassIdx, 0, found)
+          } else {
+            roots.push(found)
+          }
+        } else {
+          level.push(found)
+        }
+        currentBusinessDirCount++
+        createdAny = true
+      }
+      parent = found
+      level = found.subdirectories
+    }
+
+    return { node: parent, created: createdAny }
+  }
+
+  const movedFileIds = new Set<string>()
+
+  for (const delta of deltas) {
+    const fid = String(delta.fileId)
+    if (movedFileIds.has(fid)) continue
+    const fileObj = unclassFileById.get(fid)
+    // 若该文件在找补耗时期间已被用户手动拖走，跳过自动迁出
+    if (!fileObj) continue
+
+    const segments = normalizeAndValidateDirPath(delta.dirPath, maxDepth)
+    if (!segments) continue
+    const canonicalPath = segments.join('/')
+
+    let targetNode: VirtualDirectoryNode | null = null
+    if (!delta.isNew) {
+      targetNode = findNodeBySegments(nextTree, segments)
+      if (!targetNode) continue
+    } else {
+      const res = findOrCreateNodeBySegments(nextTree, segments)
+      targetNode = res.node
+      if (!targetNode) continue
+      if (res.created) {
+        createdDirPaths.push(canonicalPath)
+      }
+    }
+
+    const existsInTarget = (targetNode.files || []).some(
+      (f: any) => String(f.fileId ?? f.id ?? '') === fid
+    )
+    if (!existsInTarget) {
+      targetNode.files.push(fileObj)
+    }
+    movedFileIds.add(fid)
+    appliedFileMap.set(fid, canonicalPath)
+  }
+
+  if (movedFileIds.size > 0) {
+    unclassNode.files = unclassNode.files.filter(
+      (f: any) => !movedFileIds.has(String(f.fileId ?? f.id ?? ''))
+    )
+    unclassNode.fileCount = unclassNode.files.length
+  }
+
+  return {
+    tree: recalculateNodeFileCounts(nextTree),
+    appliedFileMap,
+    createdDirPaths: Array.from(new Set(createdDirPaths))
+  }
+}
+
+/**
+ * 仅将找补新建目录的空骨架（files: []）增量合入 draftTree，绝不向 draftTree 写入文件。
+ */
+export function mergeNewDirOutlinesToDraft(
+  draftTree: VirtualDirectoryNode[],
+  newDirPaths: string[]
+): VirtualDirectoryNode[] {
+  if (!Array.isArray(newDirPaths) || newDirPaths.length === 0) return draftTree
+
+  const cloneOutline = (node: VirtualDirectoryNode): VirtualDirectoryNode => ({
+    name: node.name,
+    parent: node.parent,
+    files: [],
+    fileCount: 0,
+    totalSize: 0,
+    subdirectories: (node.subdirectories || []).map(cloneOutline)
+  })
+  const next = (draftTree || [])
+    .filter(n => !isUnclassifiedNodeName(n.name))
+    .map(cloneOutline)
+
+  for (const dirPath of newDirPaths) {
+    const segments = normalizeAndValidateDirPath(dirPath)
+    if (!segments) continue
+    let level = next
+    let parent: VirtualDirectoryNode | null = null
+    for (const seg of segments) {
+      let found = level.find(n => sanitizeDirectoryName(n.name) === seg)
+      if (!found) {
+        found = {
+          name: seg,
+          parent: parent ? parent.name : null,
+          files: [],
+          fileCount: 0,
+          totalSize: 0,
+          subdirectories: []
+        }
+        level.push(found)
+      }
+      parent = found
+      level = found.subdirectories
+    }
+  }
+  return next
+}
+
+/**
+ * 剥离树中所有文件与未归类哨兵，得到纯空目录大纲（用于维护 draftTree 纯洁性）。
+ */
+export function stripFilesToOutline(nodes: VirtualDirectoryNode[]): VirtualDirectoryNode[] {
+  if (!Array.isArray(nodes)) return []
+  return nodes
+    .filter(n => !isUnclassifiedNodeName(n.name))
+    .map(n => ({
+      name: n.name,
+      parent: n.parent,
+      files: [],
+      fileCount: 0,
+      totalSize: 0,
+      subdirectories: stripFilesToOutline(n.subdirectories || [])
+    }))
+}
+
+/**
+ * 级联更新 Map<string, string[]> 中匹配重命名前缀的目录路径。
+ */
+export function cascadeRenamePinnedPaths(
+  pinnedMap: Map<string, string[]>,
+  oldPrefix: string,
+  newPrefix: string
+): Map<string, string[]> {
+  if (!pinnedMap || pinnedMap.size === 0 || oldPrefix === newPrefix) return pinnedMap
+  const next = new Map<string, string[]>()
+  for (const [fid, paths] of pinnedMap.entries()) {
+    const updated = paths.map(p => {
+      if (p === oldPrefix) return newPrefix
+      if (p.startsWith(`${oldPrefix}/`)) return `${newPrefix}${p.slice(oldPrefix.length)}`
+      return p
+    })
+    next.set(fid, updated)
+  }
+  return next
+}
+
+/**
+ * 级联清理 Map<string, string[]> 中指向被删除目录子树的路径。
+ */
+export function cascadeDeletePinnedPaths(
+  pinnedMap: Map<string, string[]>,
+  deletedPrefix: string
+): Map<string, string[]> {
+  if (!pinnedMap || pinnedMap.size === 0) return pinnedMap
+  const next = new Map<string, string[]>()
+  for (const [fid, paths] of pinnedMap.entries()) {
+    const remaining = paths.filter(p => p !== deletedPrefix && !p.startsWith(`${deletedPrefix}/`))
+    if (remaining.length > 0) {
+      next.set(fid, remaining)
+    }
+  }
+  return next
+}

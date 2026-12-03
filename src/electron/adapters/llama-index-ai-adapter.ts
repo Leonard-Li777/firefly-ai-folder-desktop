@@ -107,6 +107,7 @@ export class LlamaIndexAIAdapter implements IAIAdapter, ILlamaRuntimeAdapter {
     signal?: AbortSignal
     isSpeedy?: boolean
     disableThinking?: boolean
+    skipJsonParse?: boolean
     /**
      * 频率惩罚（对应 llama.cpp 的 `--repeat-penalty`）。
      * 缺省不传时由下层沿用既有缺省值 1.1；2026-10-12 用户裁定：快速命名与其余链路
@@ -453,9 +454,11 @@ export class LlamaIndexAIAdapter implements IAIAdapter, ILlamaRuntimeAdapter {
         }
       }
 
-      // 统一使用 JSONParser 处理 <think> 标签并提取 JSON 字符串
-      // 注意：这里我们只需要清理后的字符串
-      const responseText = JSONParser.parse(rawResponseText) as Record<string, unknown> | undefined
+      // 统一使用 JSONParser 处理 <think> 标签并提取 JSON 字符串；
+      // 若调用方显式指定 skipJsonParse（如找补容错解析），则原样透传原始文本并严格保留 success/error
+      const responseText = request.skipJsonParse
+        ? rawResponseText
+        : (JSONParser.parse(rawResponseText) as Record<string, unknown> | undefined)
 
       // PRD-0049：accelerationMemoryService 已清退（BEST_ACCELERATION 配置键删除）
 

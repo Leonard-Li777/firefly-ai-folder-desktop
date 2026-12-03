@@ -25,6 +25,7 @@ import {
   extractExistingFilesByPath,
   reshapeDirectoryTree
 } from '../../utils/reshape-directory-tree'
+import { stripFilesToOutline } from '../../utils/rescue-helpers'
 
 interface UseOrganizeExecutionParams {
   allWorkspaceFiles: any[]
@@ -302,7 +303,7 @@ export function useOrganizeExecution({
         })
 
         setFinalTree(reshaped.tree)
-        setDraftTree(reshaped.tree)
+        setDraftTree(stripFilesToOutline(reshaped.tree))
         setUnmatchedCount(reshaped.unclassifiedCount)
 
         if (vdirId) {

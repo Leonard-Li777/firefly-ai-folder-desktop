@@ -8,6 +8,7 @@ import { t } from '@app/languages'
 import { useSettingsStore } from '../../../../stores/settings-store'
 import { Button } from '../../../ui/button'
 import { isUnclassifiedNodeName, isNodeRenameable as checkNodeRenameable } from '../utils/helpers'
+import { getDirectoryStructureFingerprint } from '../utils/rescue-helpers'
 
 export function VDirTree({
   nodes,
@@ -21,7 +22,8 @@ export function VDirTree({
   extraHeaderAction,
   organizeMode,
   highFrequencyTags,
-  currentVDirId
+  currentVDirId,
+  rescueReasonMap
 }: {
   nodes: VirtualDirectoryNode[]
   expandMode?: TreeExpandMode
@@ -35,6 +37,7 @@ export function VDirTree({
   organizeMode?: string
   highFrequencyTags?: Set<string>
   currentVDirId?: number
+  rescueReasonMap?: Record<string, string>
 }) {
   // ─── 行内编辑状态 ─────────────────────────────────────────────────────────────
   const [editingNodeKey, setEditingNodeKey] = useState<string | null>(null)
@@ -141,19 +144,7 @@ export function VDirTree({
   useEffect(() => {
     if (!nodes || nodes.length === 0) return
 
-    // 树结构特征指纹（仅取所有目录名称路径组合，忽略内部文件变动）
-    const getStructureFingerprint = (list: any[], p = ''): string => {
-      return (list || [])
-        .filter(n => n && !n.isFile && !n.isAddingPlaceholder)
-        .map(n => {
-          const k = p ? `${p}/${n.name}` : n.name
-          const sub = n.subdirectories ? getStructureFingerprint(n.subdirectories, k) : ''
-          return sub ? `${k}[${sub}]` : k
-        })
-        .join(';')
-    }
-
-    const currentFingerprint = getStructureFingerprint(nodes)
+    const currentFingerprint = getDirectoryStructureFingerprint(nodes)
     const isNewStructure = currentFingerprint !== prevTreeStructureKeyRef.current
     prevTreeStructureKeyRef.current = currentFingerprint
 
@@ -441,12 +432,22 @@ export function VDirTree({
               const displayName = swapFileNameDisplay
                 ? node._rawName || node._rawSmartName || ''
                 : node._rawSmartName || node._rawName || ''
+              const rescueFileId = String(node.fileId ?? node.id ?? '')
+              const rescueReason = rescueFileId ? rescueReasonMap?.[rescueFileId] : undefined
               return (
                 <div
                   className="flex items-center gap-1.5 min-w-0 flex-1"
-                  title={t('支持将其他文件拖放到此文件旁边，共同归入该目录')}
+                  title={rescueReason || t('支持将其他文件拖放到此文件旁边，共同归入该目录')}
                 >
                   <span className="truncate">{displayName}</span>
+                  {rescueReason && (
+                    <span
+                      className="text-[10px] px-1.5 py-0.2 rounded bg-primary/10 text-primary border border-primary/20 shrink-0 select-none"
+                      title={rescueReason}
+                    >
+                      {t('AI 找补')}
+                    </span>
+                  )}
                   {node.isPinned && (
                     <span
                       className="cursor-pointer text-[11px] hover:scale-125 transition-transform text-primary shrink-0 select-none ml-1"

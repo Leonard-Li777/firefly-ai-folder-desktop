@@ -93,7 +93,6 @@ export function useOrganizeState() {
 
   const [viewMode, setViewMode] = useState<'list' | 'grid' | 'waterfall'>('grid')
   const [isLimitPredict, setIsLimitPredict] = useState(false)
-  const lastRescuedIdsRef = useRef<Set<string>>(new Set())
   const [virtualDirectories, setVirtualDirectories] = useState<any[]>([])
   const [isGeneratingTree, setIsGeneratingTree] = useState(false)
 
@@ -129,7 +128,6 @@ export function useOrganizeState() {
   const drafts = useOrganizeDrafts({
     virtualDirectories,
     setVirtualDirectories,
-    lastRescuedIdsRef,
     isSavedRef,
     setCurrentVDir,
     allWorkspaceFiles: files.allWorkspaceFiles,
@@ -167,6 +165,13 @@ export function useOrganizeState() {
       setFinalTree([])
       setUnmatchedCount(0)
       setHasRescueFailed(false)
+      const latestStore = useOrganizeStore.getState()
+      latestStore.setUserPinnedFileMap(new Map())
+      latestStore.setRescuePinnedFileMap(new Map())
+      latestStore.setRescueReasonMap({})
+      latestStore.setLastRescueUndoSnapshot(null)
+      latestStore.setRescueSuggestedDirs([])
+      latestStore.setRescueMissingFeatureCount(0)
       setCurrentVDir(null)
       setOptions({
         allowCreateNew: true,
@@ -222,8 +227,7 @@ export function useOrganizeState() {
 
   const rescue = useOrganizeRescue({
     currentVDir,
-    incrementalVdId: files.incrementalVdId,
-    lastRescuedIdsRef
+    incrementalVdId: files.incrementalVdId
   })
 
   const phase = useOrganizePhase({
@@ -370,6 +374,9 @@ export function useOrganizeState() {
     isAutoRescuing: rescue.isAutoRescuing,
     isRescuing: rescue.isRescuing,
     handleAutoRescue: rescue.handleAutoRescue,
+    handleStopRescue: rescue.handleStopRescue,
+    handleUndoLastRescue: rescue.handleUndoLastRescue,
+    handleApplySuggestedDir: rescue.handleApplySuggestedDir,
     initialVDirInfo: drafts.initialVDirInfo,
     fetchProfile,
     computed_limits,
