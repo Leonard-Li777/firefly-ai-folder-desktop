@@ -129,6 +129,11 @@ export const useAnalyzedDirectoryState = (
   const [machineId, setMachineId] = useState('')
 
   const prevWorkspacePathRef = useRef<string | undefined>(undefined)
+  const lastLoadedMountKeyRef = useRef<string | null>(null)
+  const lastResponseScopeKeyRef = useRef<string | null>(null)
+  const lastTreeRevRef = useRef<number>(0)
+  const lastSourceQualityRef = useRef<'omni_full' | 'sqlite_fallback' | undefined>(undefined)
+  const lastIsRevalidatingRef = useRef<boolean>(false)
   const isPerformanceTrackingStarted = useRef(false)
   const isFirstLoadRef = useRef(true)
   const lastCompletedIds = useRef<Set<number>>(new Set())
@@ -230,6 +235,8 @@ export const useAnalyzedDirectoryState = (
   useEffect(() => {
     if (currentWorkspaceDirectory) {
       const currentLang = config.language || 'zh-CN'
+      const mountKey = `${currentWorkspaceDirectory.path}::${currentLang}`
+      lastLoadedMountKeyRef.current = mountKey
       const cached = getCachedDimensionTreeSnapshot(currentWorkspaceDirectory.path, currentLang)
       if (cached && cached.dimensionGroups.length > 0) {
         // SWR：命中本地快照先秒开展示，后台静默校验是否有更新
@@ -251,6 +258,7 @@ export const useAnalyzedDirectoryState = (
         loadFilteredFiles()
       }
     } else {
+      lastLoadedMountKeyRef.current = null
       setDimensionGroups([])
       setAnalyzedFilesCount(0)
       setFilteredFiles([])
@@ -306,14 +314,78 @@ export const useAnalyzedDirectoryState = (
     }
   }, [currentWorkspaceDirectory])
 
-  // 监听路由切换到已分析页面时自动刷新维度数据与文件列表
+  // 监听路由切换到已分析页面时自动刷新维度数据与文件列表（合并挂载期双触发：刚由上个 effect 加载的同一工作区+语言不重复触发）
   useEffect(() => {
     if (currentPath === '/analyzed-directory' && currentWorkspaceDirectory) {
+      const currentLang = config.language || 'zh-CN'
+      const mountKey = `${currentWorkspaceDirectory.path}::${currentLang}`
+      if (lastLoadedMountKeyRef.current === mountKey && isFirstLoadRef.current) {
+        isFirstLoadRef.current = false
+        return
+      }
       const hasTree = useAnalyzedDirectoryStore.getState().dimensionGroups.length > 0
       void loadDimensionGroups({ background: hasTree })
       loadFilteredFiles()
     }
   }, [currentPath, currentWorkspaceDirectory])
+
+  // 订阅主进程异步推送的维度树局部/全量补丁（两段水合 Stage 2 与持久化 SWR 后台重建统一通道）
+  useEffect(() => {
+    const unsubscribe = window.electronAPI?.analyzedDirectory?.onDimensionGroupsPatched?.(patch => {
+      if (!patch || !patch.scopeKey) return
+      // 严格竞态守卫：仅接受与当前最新响应 scopeKey 一致且 treeRev 不倒退的补丁
+      if (lastResponseScopeKeyRef.current && patch.scopeKey !== lastResponseScopeKeyRef.current) {
+        return
+      }
+      if (patch.treeRev < lastTreeRevRef.current) {
+        return
+      }
+      lastTreeRevRef.current = patch.treeRev
+      lastSourceQualityRef.current = 'omni_full'
+      lastIsRevalidatingRef.current = false
+
+      if (patch.patchMode === 'pan_groups_only') {
+        const currentGroups = useAnalyzedDirectoryStore.getState().dimensionGroups
+        if (currentGroups.length > 0 && Array.isArray(patch.groups) && patch.groups.length > 0) {
+          const patchByCode = new Map<string, any>()
+          const patchById = new Map<number, any>()
+          for (const pg of patch.groups) {
+            if (pg.code) patchByCode.set(pg.code, pg)
+            if (typeof pg.id === 'number') patchById.set(pg.id, pg)
+          }
+          const merged = currentGroups.map(g => {
+            if (g.code && patchByCode.has(g.code)) return patchByCode.get(g.code)
+            if (typeof g.id === 'number' && patchById.has(g.id)) return patchById.get(g.id)
+            return g
+          })
+          setDimensionGroups(merged)
+        } else if (Array.isArray(patch.groups)) {
+          setDimensionGroups(patch.groups)
+        }
+      } else if (Array.isArray(patch.groups)) {
+        setDimensionGroups(patch.groups)
+      }
+
+      if (patch.pathCountMap) {
+        setPathCountMap(patch.pathCountMap)
+      }
+      if (typeof patch.analyzedFilesCount === 'number') {
+        setAnalyzedFilesCount(patch.analyzedFilesCount)
+      }
+      if (currentWorkspaceDirectory?.path) {
+        const currentLang = config.language || 'zh-CN'
+        const latestState = useAnalyzedDirectoryStore.getState()
+        cacheDimensionTreeSnapshot(currentWorkspaceDirectory.path, currentLang, {
+          dimensionGroups: latestState.dimensionGroups,
+          pathCountMap: latestState.pathCountMap,
+          analyzedFilesCount: latestState.analyzedFilesCount ?? undefined
+        })
+      }
+    })
+    return () => {
+      if (unsubscribe) unsubscribe()
+    }
+  }, [currentWorkspaceDirectory, config.language])
 
   // 监听全局标签/智能文件名变更事件（如批量更名、批量打标保存/全局删除标签后自动刷新）；
   // 防抖合并同时派发的 'tags-updated' / 'tags:updated' 等多路广播，避免同一保存动作触发多次全树重建
@@ -350,6 +422,14 @@ export const useAnalyzedDirectoryState = (
       const wasRunning = omniRunningRef.current
       omniRunningRef.current = status.running
       if (wasRunning !== true && status.running && currentWorkspaceDirectory) {
+        // 若冷启动已渲染完整且无需重建的持久化 SWR 快照（omni_full && !isRevalidating），跳过冗余全量重建
+        if (lastSourceQualityRef.current === 'omni_full' && !lastIsRevalidatingRef.current) {
+          logger.debug(
+            LogCategory.RENDERER,
+            '[已分析目录] 当前已渲染最新 omni_full 快照，跳过冗余 Omni 就绪全量重建'
+          )
+          return
+        }
         logger.info(LogCategory.RENDERER, '[已分析目录] Omni 引擎已就绪，重新加载受控分类维度树')
         invalidateDimensionTreeCache(currentWorkspaceDirectory.path)
         void loadDimensionGroups({ background: true, forceRefresh: true })
@@ -447,28 +527,22 @@ export const useAnalyzedDirectoryState = (
         tagValue: tag.tagValue
       }))
 
-      const [response, count] = await withTimeout(
-        Promise.all([
-          (async () => {
-            const start = performance.now()
-            const result = await window.electronAPI!.analyzedDirectory.getDimensionGroups({
-              workspaceDirectoryPath: currentWorkspaceDirectory?.path,
-              language: currentLang,
-              removeEmptyTags: true,
-              forceRefresh: effectiveForceRefresh
-            })
-            performanceTracker.record('IPC: getDimensionGroups', performance.now() - start)
-            return result
-          })(),
-          (async () => {
-            const start = performance.now()
-            const result = await window.electronAPI!.analyzedDirectory.getAnalyzedFilesCount(
-              currentWorkspaceDirectory?.path
-            )
-            performanceTracker.record('IPC: getAnalyzedFilesCount', performance.now() - start)
-            return result
-          })()
-        ]),
+      const wsId =
+        (currentWorkspaceDirectory as any)?.workspace_id ?? (currentWorkspaceDirectory as any)?.id
+
+      const response = await withTimeout(
+        (async () => {
+          const start = performance.now()
+          const result = await window.electronAPI!.analyzedDirectory.getDimensionGroups({
+            workspaceDirectoryPath: currentWorkspaceDirectory?.path,
+            ...(wsId !== undefined ? { workspaceId: wsId } : {}),
+            language: currentLang,
+            removeEmptyTags: true,
+            forceRefresh: effectiveForceRefresh
+          })
+          performanceTracker.record('IPC: getDimensionGroups', performance.now() - start)
+          return result
+        })(),
         DIMENSION_LOAD_TIMEOUT_MS,
         () => {
           timedOut = true
@@ -477,6 +551,28 @@ export const useAnalyzedDirectoryState = (
 
       // 已被更新的一次加载取代：丢弃过期结果，避免旧数据覆盖新状态
       if (seq !== dimensionLoadSeqRef.current) return
+
+      // 若响应已随快照/主路径携带同源 analyzedFilesCount，直接消费（0 额外 IPC 拖尾）；否则兼容回退单查
+      let count: number
+      if (typeof (response as any).analyzedFilesCount === 'number') {
+        count = (response as any).analyzedFilesCount
+      } else {
+        const startCount = performance.now()
+        count = await window.electronAPI!.analyzedDirectory.getAnalyzedFilesCount(
+          currentWorkspaceDirectory?.path
+        )
+        performanceTracker.record('IPC: getAnalyzedFilesCount', performance.now() - startCount)
+        if (seq !== dimensionLoadSeqRef.current) return
+      }
+
+      if ((response as any).scopeKey) {
+        lastResponseScopeKeyRef.current = (response as any).scopeKey
+      }
+      if (typeof (response as any).treeRev === 'number') {
+        lastTreeRevRef.current = (response as any).treeRev
+      }
+      lastSourceQualityRef.current = (response as any).sourceQuality
+      lastIsRevalidatingRef.current = Boolean((response as any).isRevalidating)
 
       const groups = response.groups
       if (response.performance) {

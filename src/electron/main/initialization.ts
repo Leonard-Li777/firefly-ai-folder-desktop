@@ -289,8 +289,10 @@ export async function initDatabaseCore(language: LanguageCode, force = false): P
     )
 
     if (force && databaseService.db) {
-      logger.debug(LogCategory.MAIN, '强制重新初始化：关闭旧数据库连接...')
-      databaseService.close()
+      logger.debug(LogCategory.MAIN, '强制重新初始化：释放 Omni 只读连接并关闭旧数据库连接...')
+      const currentDbPath = (databaseService.db as any)?.name || (databaseService.db as any)?.filename
+      await omniClient.releaseTaxonomyDb(currentDbPath)
+      await databaseService.close()
       virtualDirectoryService.reset()
       databaseService.clearPostMigrationCallbacks()
     }

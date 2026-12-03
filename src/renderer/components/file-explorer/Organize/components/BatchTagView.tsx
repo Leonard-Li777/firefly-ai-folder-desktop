@@ -104,9 +104,12 @@ export const BatchTagView: React.FC<BatchTagViewProps> = ({
   // 拉取全量预设维度与标签数据
   const loadFullDimensions = useCallback(async () => {
     try {
-      const workspacePath = useAnalyzedDirectoryStore.getState().currentWorkspaceDirectory?.path
+      const wsDir = useAnalyzedDirectoryStore.getState().currentWorkspaceDirectory
+      const workspacePath = wsDir?.path
+      const workspaceId = (wsDir as any)?.workspace_id ?? (wsDir as any)?.id
       const res = await window.electronAPI?.analyzedDirectory?.getDimensionGroups({
         ...(workspacePath ? { workspaceDirectoryPath: workspacePath } : {}),
+        ...(workspaceId !== undefined ? { workspaceId } : {}),
         includeAllPresetTags: true,
         excludeExtensionDimension: true
       })
