@@ -3,6 +3,7 @@ import path from 'node:path'
 import {
   LogCategory,
   logger,
+  DIMENSION_CODES,
   buildSemanticText,
   getCanonicalConceptName,
   isCandidateWordAdmissible,
@@ -38,6 +39,8 @@ export interface SemanticEvidence {
   canonicalText: string
   rawCanonicalText?: string | null
   keywords: string[]
+  /** V3 §3.2：从主题词池分离出的视觉/物理属性标签（主色调、画幅、画质、水印、景别等） */
+  attributeKeywords?: string[]
   fileCategory?: string
   vector?: number[]
 }
@@ -85,6 +88,34 @@ export interface FileSemanticRepresentationDeps {
 }
 
 const SEMANTIC_TAG_GROUPS: ReadonlySet<string> = new Set(['fused', 'ai', 'user'])
+
+/**
+ * V3 §3.2：视觉/物理属性维度根码白名单。
+ * 这些维度描述的是像素外观、拍摄构图或文件物理质量（如「白色」「高质量」「无水印」「横屏」），
+ * 默认与主题词池分离，避免在未指定视觉整理意图时绑架默认主题聚类与目录命名。
+ */
+export const ATTRIBUTE_DIMENSION_ROOT_CODES: ReadonlySet<string> = new Set([
+  DIMENSION_CODES.MAIN_COLOR,
+  DIMENSION_CODES.FRAME,
+  DIMENSION_CODES.IMAGE_QUALITY_LEVEL,
+  DIMENSION_CODES.PHOTO_QUALITY,
+  DIMENSION_CODES.DOCUMENT_QUALITY,
+  DIMENSION_CODES.WATERMARK_LEVEL,
+  DIMENSION_CODES.MOSAIC_CENSORSHIP_LEVEL,
+  DIMENSION_CODES.SHOT_SIZE,
+  DIMENSION_CODES.ILLUMINATION,
+  DIMENSION_CODES.PERSPECTIVE,
+  DIMENSION_CODES.LAYOUT,
+  DIMENSION_CODES.TEXT_DENSITY,
+  DIMENSION_CODES.NUMBER_OF_SUBJECTS
+])
+
+function isAttributeDimensionPath(codeSegs: string[], tagCode: string): boolean {
+  if (codeSegs.length > 0 && ATTRIBUTE_DIMENSION_ROOT_CODES.has(codeSegs[0])) {
+    return true
+  }
+  return ATTRIBUTE_DIMENSION_ROOT_CODES.has(tagCode)
+}
 
 function extractContentText(blobOrText: unknown): string {
   if (!blobOrText) return ''
@@ -273,6 +304,7 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
       new Set(rawFileRows.map(r => r.file_fingerprint).filter((fp): fp is string => Boolean(fp)))
     )
     const fpToKeywords = new Map<string, string[]>()
+    const fpToAttributeKeywords = new Map<string, string[]>()
     const fpToStructuredTags = new Map<string, SemanticTagInput[]>()
 
     if (hasTagRelations) {
@@ -406,6 +438,12 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
               fpToKeywords.set(rel.file_fingerprint, kwList)
             }
 
+            let attrKwList = fpToAttributeKeywords.get(rel.file_fingerprint)
+            if (!attrKwList) {
+              attrKwList = []
+              fpToAttributeKeywords.set(rel.file_fingerprint, attrKwList)
+            }
+
             let structuredList = fpToStructuredTags.get(rel.file_fingerprint)
             if (!structuredList) {
               structuredList = []
@@ -415,6 +453,8 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
             // 模型 B：name_path 物化列已删除，按 code_path 拆段实时译名（禁物化）
             // 优先使用 AOT 受控概念名、file_tags_private 展示名与 tag_aliases 规范名，严禁把 8 位哈希段塞入聚类关键词
             const codeSegs = (rel.code_path || '').split('/').filter(Boolean)
+            const isAttributeTag = isAttributeDimensionPath(codeSegs, rel.tag_code)
+            const targetKwList = isAttributeTag ? attrKwList : kwList
             const resolvedSegs = codeSegs.map(resolveSegmentName).filter(Boolean)
             const namePath = resolvedSegs.length ? '/' + resolvedSegs.join('/') : ''
 
@@ -429,9 +469,9 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
               name &&
               !isHashLikeCodeSegment(name) &&
               isCandidateWordAdmissible(name).admissible &&
-              !kwList.includes(name)
+              !targetKwList.includes(name)
             ) {
-              kwList.push(name)
+              targetKwList.push(name)
               structuredList.push({
                 code: rel.tag_code,
                 name,
@@ -446,9 +486,9 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
                 leafSeg &&
                 !isHashLikeCodeSegment(leafSeg) &&
                 isCandidateWordAdmissible(leafSeg).admissible &&
-                !kwList.includes(leafSeg)
+                !targetKwList.includes(leafSeg)
               ) {
-                kwList.push(leafSeg)
+                targetKwList.push(leafSeg)
               }
             }
           }
@@ -526,6 +566,8 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
         })
       }
 
+      const attributeKeywords = fp ? fpToAttributeKeywords.get(fp) || [] : []
+
       evidenceMap.set(row.file_id, {
         fileId: row.file_id,
         fileFingerprint: fp,
@@ -533,6 +575,7 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
         canonicalText,
         rawCanonicalText,
         keywords,
+        attributeKeywords,
         fileCategory: fileCategory || undefined
       })
     }
