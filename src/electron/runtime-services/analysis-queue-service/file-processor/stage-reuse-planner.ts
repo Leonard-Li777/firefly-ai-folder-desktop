@@ -21,6 +21,12 @@ import type { EffectiveWorkspaceAIConfigResult } from '../../system/workspace-an
 const PLAN_CHUNK_SIZE = 256
 const MAX_GET_VECTORS_BATCH = 512
 
+/** 仅允许最小测试夹具缺表错误静默降级，SQLITE_BUSY 等真实数据库错误必须显式上报 */
+function isNoSuchTableError(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : String(err ?? '')
+  return /no such table/i.test(msg)
+}
+
 const OFFICE_COVER_EXTS = new Set([
   '.doc',
   '.docx',
@@ -155,7 +161,14 @@ export function hasAnyWorkspaceFileRef(db: any, fileFingerprint: string): boolea
       .prepare('SELECT EXISTS(SELECT 1 FROM workspace_files WHERE file_fingerprint = ?) AS has_ws')
       .get(fileFingerprint) as { has_ws?: number } | undefined
     return row?.has_ws === 1
-  } catch {
+  } catch (err) {
+    if (!isNoSuchTableError(err)) {
+      logger.warn(
+        LogCategory.ANALYSIS_QUEUE,
+        `[StageReusePlanner] hasAnyWorkspaceFileRef 查询异常: fp=${fileFingerprint}`,
+        err
+      )
+    }
     return false
   }
 }
@@ -185,7 +198,14 @@ export function validateRetagEpochStrict(
       | undefined
     if (!row || row.has_ws !== 1) return false
     return row.cur_epoch === expectedEpoch
-  } catch {
+  } catch (err) {
+    if (!isNoSuchTableError(err)) {
+      logger.warn(
+        LogCategory.ANALYSIS_QUEUE,
+        `[StageReusePlanner] validateRetagEpochStrict 查询异常: fp=${fileFingerprint}`,
+        err
+      )
+    }
     return false
   }
 }
@@ -402,8 +422,15 @@ export class StageReusePlanner {
           list.push(cr)
           videoChunksByFp.set(cr.file_fingerprint, list)
         }
-      } catch {
-        // 兼容最小测试库无表
+      } catch (err) {
+        if (!isNoSuchTableError(err)) {
+          logger.warn(
+            LogCategory.ANALYSIS_QUEUE,
+            '[StageReusePlanner] 批量查询 file_video_chunks 失败，中止本批规划以防误判重跑:',
+            err
+          )
+          throw err
+        }
       }
 
       try {
@@ -418,8 +445,15 @@ export class StageReusePlanner {
         for (const sr of segRows) {
           seg0ByFp.set(sr.file_id, sr)
         }
-      } catch {
-        // 兼容最小测试库无表
+      } catch (err) {
+        if (!isNoSuchTableError(err)) {
+          logger.warn(
+            LogCategory.ANALYSIS_QUEUE,
+            '[StageReusePlanner] 批量查询 file_video_segments 失败，中止本批规划以防误判重跑:',
+            err
+          )
+          throw err
+        }
       }
 
       try {
@@ -434,8 +468,15 @@ export class StageReusePlanner {
         for (const rr of relRows) {
           visualOrFusedFpSet.add(rr.file_fingerprint)
         }
-      } catch {
-        // 兼容最小测试库无表
+      } catch (err) {
+        if (!isNoSuchTableError(err)) {
+          logger.warn(
+            LogCategory.ANALYSIS_QUEUE,
+            '[StageReusePlanner] 批量查询 file_tag_relations 失败，中止本批规划以防误判重跑:',
+            err
+          )
+          throw err
+        }
       }
     }
 
@@ -478,8 +519,9 @@ export class StageReusePlanner {
             if (v?.fileFingerprint) presentVectorKeys.add(v.fileFingerprint)
           }
         }
-      } catch {
+      } catch (err) {
         vectorProbeErrored = true
+        logger.warn(LogCategory.ANALYSIS_QUEUE, '[StageReusePlanner] 批量向量探活异常:', err)
       }
     }
 
@@ -586,14 +628,30 @@ export class StageReusePlanner {
             'SELECT chunk_index, sampling_interval_seconds, start_sec, end_sec FROM file_video_chunks WHERE file_fingerprint = ? ORDER BY chunk_index ASC'
           )
           .all(fingerprint) as any[]
-      } catch {}
+      } catch (err) {
+        if (!isNoSuchTableError(err)) {
+          logger.warn(
+            LogCategory.ANALYSIS_QUEUE,
+            `[StageReusePlanner] 单项查询 file_video_chunks 失败: fp=${fingerprint}`,
+            err
+          )
+        }
+      }
       try {
         seg0 = db
           .prepare(
             'SELECT segment_index, start_pts_sec, end_pts_sec, frame_count, visual_embedded_count, status, params_hash, error_message FROM file_video_segments WHERE file_id = ? AND segment_index = 0'
           )
           .get(fingerprint)
-      } catch {}
+      } catch (err) {
+        if (!isNoSuchTableError(err)) {
+          logger.warn(
+            LogCategory.ANALYSIS_QUEUE,
+            `[StageReusePlanner] 单项查询 file_video_segments 失败: fp=${fingerprint}`,
+            err
+          )
+        }
+      }
     }
 
     try {
@@ -603,7 +661,15 @@ export class StageReusePlanner {
         )
         .get(fingerprint) as { hit?: number } | undefined
       hasVisualOrFusedTagRel = hit?.hit === 1
-    } catch {}
+    } catch (err) {
+      if (!isNoSuchTableError(err)) {
+        logger.warn(
+          LogCategory.ANALYSIS_QUEUE,
+          `[StageReusePlanner] 单项查询 file_tag_relations 失败: fp=${fingerprint}`,
+          err
+        )
+      }
+    }
 
     const probeKeys: string[] = []
     if (category === FileCategory.VIDEO) {
@@ -633,8 +699,13 @@ export class StageReusePlanner {
             if (v?.fileFingerprint) presentVectorKeys.add(v.fileFingerprint)
           }
         }
-      } catch {
+      } catch (err) {
         vectorProbeErrored = true
+        logger.warn(
+          LogCategory.ANALYSIS_QUEUE,
+          `[StageReusePlanner] 单项向量探活异常: fp=${fingerprint}`,
+          err
+        )
       }
     }
 
@@ -781,7 +852,13 @@ function evaluateRowCompleteness(ctx: {
       ) {
         hasContentRatingInExif = true
       }
-    } catch {}
+    } catch (exifErr) {
+      logger.warn(
+        LogCategory.ANALYSIS_QUEUE,
+        `[StageReusePlanner] 解析 exif JSON 失败: fp=${fingerprint}`,
+        exifErr
+      )
+    }
   }
 
   const attemptedEmpty = parsedStats.attemptedEmpty

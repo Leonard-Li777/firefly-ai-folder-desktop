@@ -50,7 +50,7 @@ import {
 } from '../file-processor/stage-reuse-planner'
 import { compressText } from '../../../utils/text-compressor'
 import { GENESIS_FILE_VIDEO_SEGMENTS_DDL } from '../../database/database'
-import { computeVideoVisualParamsHash } from '@firefly/shared'
+import { computeVideoVisualParamsHash, logger } from '@firefly/shared'
 
 function createMemoryDb() {
   const db = new Database(':memory:')
@@ -376,5 +376,28 @@ describe('StageReusePlanner & Monotonic Retag Epoch (Spec §2.2 / §3.2)', () =>
     // 5. 全仓删光 workspace_files 引用后校验失败
     db.prepare(`DELETE FROM workspace_files WHERE file_fingerprint = 'fp-aba'`).run()
     expect(validateRetagEpochStrict(db, 'fp-aba', ep3)).toBe(false)
+  })
+
+  it('planBatch 遭遇真实 DB 异常（如 SQLITE_BUSY）时必须调用 logger.warn 并向上抛出，严禁静默以空集覆写复用判定', async () => {
+    const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+    const busyDb = {
+      prepare: vi.fn(() => ({
+        all: () => {
+          throw new Error('SQLITE_BUSY: database is locked')
+        }
+      }))
+    }
+
+    await expect(
+      StageReusePlanner.planBatch(
+        busyDb,
+        10,
+        [{ id: 301, workspaceId: 10, path: 'D:/ws/busy.md', name: 'busy.md' } as any],
+        makeEffectiveConfig()
+      )
+    ).rejects.toThrow(/SQLITE_BUSY/)
+
+    expect(warnSpy).toHaveBeenCalled()
+    warnSpy.mockRestore()
   })
 })

@@ -46,7 +46,33 @@ export interface ControlledPreResolveOptions {
 /** 回源成功/已尝试的本地记忆窗口：避免同一批次内对同一词形重复整包重传 */
 const ATTEMPT_TTL_OK_MS = 30_000
 const ATTEMPT_TTL_FAIL_MS = 5_000
+export const MAX_ATTEMPT_MEMORY_SIZE = 10_000
 const attemptMemory = new Map<string, { ok: boolean; at: number }>()
+
+/** 惰性淘汰过期项与超容最老项，防止长会话无界内存增长 */
+function pruneAttemptMemory(now: number): void {
+  if (attemptMemory.size < MAX_ATTEMPT_MEMORY_SIZE) return
+  for (const [key, memo] of attemptMemory.entries()) {
+    const ttl = memo.ok ? ATTEMPT_TTL_OK_MS : ATTEMPT_TTL_FAIL_MS
+    if (now - memo.at >= ttl) {
+      attemptMemory.delete(key)
+    }
+  }
+  while (attemptMemory.size >= MAX_ATTEMPT_MEMORY_SIZE) {
+    const oldestKey = attemptMemory.keys().next().value
+    if (oldestKey === undefined) break
+    attemptMemory.delete(oldestKey)
+  }
+}
+
+/** 供单测检查与重置记忆表规模 */
+export function getAttemptMemorySize(): number {
+  return attemptMemory.size
+}
+
+export function clearAttemptMemory(): void {
+  attemptMemory.clear()
+}
 
 /** 从字符串或标签对象中提取词形；空串与非字符串一律丢弃 */
 function extractLemma(entry: TagCandidateLike): string | undefined {
@@ -131,14 +157,20 @@ export async function preResolveControlledCandidatesBeforePersist(
 
   try {
     await preResolveControlledCandidates(fresh, locale, { signal: options?.signal })
+    const writtenAt = Date.now()
+    pruneAttemptMemory(writtenAt)
     for (const lemma of fresh) {
-      attemptMemory.set(`${locale}\u0000${lemma}`, { ok: true, at: Date.now() })
+      attemptMemory.set(`${locale}\u0000${lemma}`, { ok: true, at: writtenAt })
     }
+    pruneAttemptMemory(writtenAt)
     return fresh.length
   } catch (err) {
+    const failedAt = Date.now()
+    pruneAttemptMemory(failedAt)
     for (const lemma of fresh) {
-      attemptMemory.set(`${locale}\u0000${lemma}`, { ok: false, at: Date.now() })
+      attemptMemory.set(`${locale}\u0000${lemma}`, { ok: false, at: failedAt })
     }
+    pruneAttemptMemory(failedAt)
     logger.warn(
       LogCategory.ANALYSIS_QUEUE,
       '[Fix-14] 落库前受控候选回源异常，保留既有降级路径:',
@@ -146,4 +178,51 @@ export async function preResolveControlledCandidatesBeforePersist(
     )
     return 0
   }
+}
+
+/**
+ * 统一受控词回源 + 标签对账入口（ADR-0074）：
+ * 强制 preResolveControlledCandidatesBeforePersist 与 executeProTagReconciliation
+ * 共享同一份 { preflightContext, dimResult, authors, fileGroup, keywords } 入参，
+ * 物理杜绝调用点漏传 authors / fileGroup / keywords 导致受控概念误降级为 `_ext.*`。
+ */
+export async function preResolveAndReconcileTags<
+  TReconcileParams extends {
+    preflightContext?: any
+    dimResult?: any
+    authors?: any
+    fileGroup?: any
+    language?: string | null
+    abortSignal?: AbortSignal
+  },
+  TResult
+>(
+  reconcileParams: TReconcileParams,
+  reconcileFn: (params: TReconcileParams) => TResult,
+  extraCandidates?: {
+    authors?: TagCandidateLike[]
+    keywords?: TagCandidateLike[]
+  }
+): Promise<TResult> {
+  const mergedAuthors: TagCandidateLike[] = [
+    ...(Array.isArray(reconcileParams.authors)
+      ? reconcileParams.authors
+      : reconcileParams.authors
+        ? [reconcileParams.authors]
+        : []),
+    ...(extraCandidates?.authors ?? [])
+  ].filter(Boolean)
+
+  await preResolveControlledCandidatesBeforePersist(
+    {
+      preflightContext: reconcileParams.preflightContext,
+      dimResult: reconcileParams.dimResult,
+      authors: mergedAuthors.length > 0 ? mergedAuthors : undefined,
+      fileGroup: reconcileParams.fileGroup,
+      keywords: extraCandidates?.keywords
+    },
+    reconcileParams.language,
+    { signal: reconcileParams.abortSignal }
+  )
+  return reconcileFn(reconcileParams)
 }

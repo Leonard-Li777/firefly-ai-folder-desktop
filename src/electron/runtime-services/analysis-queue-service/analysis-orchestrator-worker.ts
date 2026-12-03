@@ -55,8 +55,8 @@ export class AnalysisOrchestratorWorker {
   private handoverPendingIds = new Set<number>()
   /** 当前并行批次项的路径索引（供 abortAndDeleteItemsByDirectory 精确匹配目录） */
   private parallelItemPaths = new Map<number, string>()
-  /** 当前并行批次所属工作空间 ID（供 pause() 精确中止并行双通道） */
-  private activeParallelWorkspaceId: number | null = null
+  /** 当前并行批次所属工作空间 ID 集合（供 pause() 精确中止跨工作区并行双通道） */
+  private activeParallelWorkspaceIds = new Set<number>()
 
   constructor(
     private getQueueManager: () => QueueManager | undefined,
@@ -94,7 +94,7 @@ export class AnalysisOrchestratorWorker {
   hasActiveItems(workspaceId?: number): boolean {
     if (this.activeItemCounts.size === 0 && this.handoverPendingIds.size === 0) return false
     if (workspaceId === undefined) return true
-    return this.activeParallelWorkspaceId === workspaceId
+    return this.activeParallelWorkspaceIds.has(workspaceId)
   }
 
   private markActive(itemId: number): void {
@@ -361,7 +361,9 @@ export class AnalysisOrchestratorWorker {
         if (signal.aborted) break
         const qm = this.getQueueManager()
         const liveStatus =
-          qm?.getSnapshot?.()?.items?.find(i => i.id === item.id)?.status ?? item.status
+          qm?.getItemStatus?.(item.id) ??
+          qm?.getSnapshot?.()?.items?.find(i => i.id === item.id)?.status ??
+          item.status
         if (!qm?.hasItem(item.id) || liveStatus !== 'pending') {
           notifier.notify(item.id, { outcome: 'terminal', terminalKind: 'skipped' })
           continue
@@ -581,7 +583,12 @@ export class AnalysisOrchestratorWorker {
     }
 
     moduleHibernationCoordinator.notifyModuleResident('firefly-ai-engine')
-    this.activeParallelWorkspaceId = pendingItems[0]?.workspaceId ?? null
+    this.activeParallelWorkspaceIds.clear()
+    for (const item of pendingItems) {
+      if (item.workspaceId != null) {
+        this.activeParallelWorkspaceIds.add(item.workspaceId)
+      }
+    }
     try {
       await Promise.all([runCPUProducer(), runGPUConsumer()])
     } finally {
@@ -596,7 +603,7 @@ export class AnalysisOrchestratorWorker {
           }
         }
       }
-      this.activeParallelWorkspaceId = null
+      this.activeParallelWorkspaceIds.clear()
       this.handoverPendingIds.clear()
       this.parallelItemPaths.clear()
     }
