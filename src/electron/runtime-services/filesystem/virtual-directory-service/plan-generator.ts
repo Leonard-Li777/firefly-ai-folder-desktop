@@ -88,7 +88,10 @@ export async function generateNameAndStrategyCandidates(
       hasVirtualDirectoryService: !!virtualDirectoryService
     })
     if (workspaceDir && workspaceDir.path && virtualDirectoryService) {
-      const response = await virtualDirectoryService.getDimensionGroups(workspaceDir.path)
+      const response = await virtualDirectoryService.getDimensionGroups({
+        workspaceDirectoryPath: workspaceDir.path,
+        workspaceId: (workspaceDir as any).workspace_id ?? (workspaceDir as any).id ?? workspaceId
+      })
       const groups = response?.groups || []
 
       // 如果限制了文件选择，查询这些文件实际拥有的标签，用于过滤维度标签树

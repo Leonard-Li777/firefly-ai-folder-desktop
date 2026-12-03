@@ -531,6 +531,43 @@ export const createMainWindow = (): BrowserWindow => {
     }
   })
 
+  // Slice 2（Spec §2.2）：应用启动空闲预热——did-finish-load 后延迟 1500ms，
+  // 仅在用户尚未主动触发 getDimensionGroups 时针对当前工作区后台静默预热维度树。
+  mainWindow.webContents.once('did-finish-load', () => {
+    const warmupTimer = setTimeout(async () => {
+      try {
+        if (mainWindow.isDestroyed()) return
+        const { hasDimensionGroupsBeenTriggered } = await import(
+          '../runtime-services/filesystem/virtual-directory-service/tag-tree-query-dimension-tree'
+        )
+        if (hasDimensionGroupsBeenTriggered()) return
+        const { databaseService } = await import('../runtime-services/database/database-service')
+        const { virtualDirectoryService } = await import(
+          '../runtime-services/filesystem/virtual-directory-service'
+        )
+        if (!databaseService.db || typeof (databaseService as any).getCurrentWorkspaceDirectory !== 'function') {
+          return
+        }
+        const currentDir = await (databaseService as any).getCurrentWorkspaceDirectory()
+        if (!currentDir?.path || hasDimensionGroupsBeenTriggered()) return
+        const wsId = currentDir.workspace_id ?? currentDir.id
+        await virtualDirectoryService.getDimensionGroups({
+          workspaceDirectoryPath: currentDir.path,
+          ...(wsId !== undefined ? { workspaceId: wsId } : {}),
+          removeEmptyTags: true,
+          _isIdleWarmup: true
+        } as any)
+      } catch (warmupErr) {
+        logger.warn(
+          LogCategory.MAIN,
+          '[createMainWindow] 启动空闲预热维度树失败（不影响主流程）:',
+          warmupErr
+        )
+      }
+    }, 1500)
+    mainWindow.once('closed', () => clearTimeout(warmupTimer))
+  })
+
   mainWindow.webContents.on('before-input-event', (event, input) => {
     const isShortcutTriggered = __IS_PROD__
       ? input.key === 'F12' && input.control && input.shift && input.type === 'keyDown'

@@ -1249,9 +1249,11 @@ app.on('before-quit', event => {
       stopEventLoopDelayMonitor()
       // 退出关库前优雅关停分析队列、Worker 线程、孤儿 watchdog 并冲刷防抖 FTS 与尾钩子，防止末批漏索引
       await analysisQueueService.dispose()
-      // [R2-8] Omni 已停止（释放只读池）后再对主库做安全 checkpoint，再真正关闭连接
+      // [R2-8] 释放 Omni 只读连接池后再对主库做安全 checkpoint，再真正关闭连接
+      const mainDbPath = (databaseService.db as any)?.name || (databaseService.db as any)?.filename
+      await omniClient.releaseTaxonomyDb(mainDbPath)
       await databaseService.checkpointBeforeClose()
-      databaseService.close()
+      await databaseService.close()
       if (LlamaIndexAIService.hasInstance()) {
         const aiService = LlamaIndexAIService.getInstance()
         if (aiService && aiService.isInitialized()) await aiService.stop()

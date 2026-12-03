@@ -544,7 +544,10 @@ export class AISchemeGenerator {
         workspaceDir.path &&
         typeof this.provider.getDimensionGroups === 'function'
       ) {
-        const response = await this.provider.getDimensionGroups(workspaceDir.path)
+        const response = await this.provider.getDimensionGroups({
+          workspaceDirectoryPath: workspaceDir.path,
+          workspaceId: (workspaceDir as any).workspace_id ?? (workspaceDir as any).id ?? workspaceId
+        })
         const groups = response?.groups || []
 
         // 如果限制了文件选择，查询这些文件实际拥有的标签，用于过滤维度标签树

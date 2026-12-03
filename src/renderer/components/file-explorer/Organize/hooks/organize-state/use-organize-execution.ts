@@ -785,8 +785,12 @@ export function useOrganizeExecution({
             await loadFilesToOrganize()
             if (currentWorkspaceDirectory?.path) {
               try {
+                const wsId =
+                  (currentWorkspaceDirectory as any).workspace_id ??
+                  (currentWorkspaceDirectory as any).id
                 const groupsRes = await window.electronAPI!.analyzedDirectory.getDimensionGroups({
                   workspaceDirectoryPath: currentWorkspaceDirectory.path,
+                  ...(wsId !== undefined ? { workspaceId: wsId } : {}),
                   includeAllPresetTags: true,
                   excludeExtensionDimension: true
                 })
@@ -828,8 +832,12 @@ export function useOrganizeExecution({
             await loadFilesToOrganize()
             if (currentWorkspaceDirectory?.path) {
               try {
+                const wsId =
+                  (currentWorkspaceDirectory as any).workspace_id ??
+                  (currentWorkspaceDirectory as any).id
                 const groupsRes = await window.electronAPI!.analyzedDirectory.getDimensionGroups({
                   workspaceDirectoryPath: currentWorkspaceDirectory.path,
+                  ...(wsId !== undefined ? { workspaceId: wsId } : {}),
                   includeAllPresetTags: true,
                   excludeExtensionDimension: true
                 })

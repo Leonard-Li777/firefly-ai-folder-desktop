@@ -973,6 +973,150 @@ export const GENESIS_V1_SCHEMA = `
     updated_at                  INTEGER NOT NULL,
     PRIMARY KEY (workspace_id, root_group_code, override_id)
   );
+
+  -- 30. 维度树首屏加载极致提速：精准部分覆盖索引 + 本地持久化 SWR 快照表 + 内核 Trigger 版本号
+  -- 详见 L3 Spec: docs/specs/dimension-tree-first-load-perf-and-elevation-spec.md §3.1
+  CREATE INDEX IF NOT EXISTS idx_wf_tree_scope
+    ON workspace_files(workspace_id, status, file_fingerprint, id)
+    WHERE is_analyzed = 1 AND is_ignored = 0;
+
+  -- 纯本地派生缓存表，严禁同步至云端 Supabase，仅允许 omni_full 完整树落盘
+  CREATE TABLE IF NOT EXISTS dimension_tree_snapshots (
+    scope_key       TEXT NOT NULL,
+    workspace_id    TEXT,
+    tree_rev        INTEGER NOT NULL,
+    schema_sig      TEXT NOT NULL,
+    source_quality  TEXT NOT NULL DEFAULT 'omni_full'
+      CHECK (source_quality IN ('omni_full')),
+    payload_blob    BLOB NOT NULL,
+    updated_at      INTEGER NOT NULL,
+    PRIMARY KEY (scope_key)
+  );
+  CREATE INDEX IF NOT EXISTS idx_dim_tree_snap_ws ON dimension_tree_snapshots(workspace_id);
+
+  -- 复用既有 system_config 表预置维度树逻辑版本号初始行
+  INSERT OR IGNORE INTO system_config(key, value) VALUES ('dimension_tree_rev', '1');
+
+  -- 内核 Trigger：不写 CURRENT_TIMESTAMP 以减少批量写入时的函数调用开销
+  -- 1) file_tag_relations
+  DROP TRIGGER IF EXISTS trg_dim_rev_ftr_insert;
+  CREATE TRIGGER trg_dim_rev_ftr_insert AFTER INSERT ON file_tag_relations BEGIN
+    UPDATE system_config SET value = CAST(CAST(value AS INTEGER) + 1 AS TEXT) WHERE key = 'dimension_tree_rev';
+  END;
+  DROP TRIGGER IF EXISTS trg_dim_rev_ftr_delete;
+  CREATE TRIGGER trg_dim_rev_ftr_delete AFTER DELETE ON file_tag_relations BEGIN
+    UPDATE system_config SET value = CAST(CAST(value AS INTEGER) + 1 AS TEXT) WHERE key = 'dimension_tree_rev';
+  END;
+  DROP TRIGGER IF EXISTS trg_dim_rev_ftr_update;
+  CREATE TRIGGER trg_dim_rev_ftr_update
+    AFTER UPDATE OF file_fingerprint, path_id, tag_code, via_parent_code ON file_tag_relations
+    WHEN old.file_fingerprint IS NOT new.file_fingerprint
+      OR old.path_id IS NOT new.path_id
+      OR old.tag_code IS NOT new.tag_code
+      OR old.via_parent_code IS NOT new.via_parent_code
+  BEGIN
+    UPDATE system_config SET value = CAST(CAST(value AS INTEGER) + 1 AS TEXT) WHERE key = 'dimension_tree_rev';
+  END;
+
+  -- 2) file_tags_private
+  DROP TRIGGER IF EXISTS trg_dim_rev_ftp_insert;
+  CREATE TRIGGER trg_dim_rev_ftp_insert AFTER INSERT ON file_tags_private BEGIN
+    UPDATE system_config SET value = CAST(CAST(value AS INTEGER) + 1 AS TEXT) WHERE key = 'dimension_tree_rev';
+  END;
+  DROP TRIGGER IF EXISTS trg_dim_rev_ftp_delete;
+  CREATE TRIGGER trg_dim_rev_ftp_delete AFTER DELETE ON file_tags_private BEGIN
+    UPDATE system_config SET value = CAST(CAST(value AS INTEGER) + 1 AS TEXT) WHERE key = 'dimension_tree_rev';
+  END;
+  DROP TRIGGER IF EXISTS trg_dim_rev_ftp_update;
+  CREATE TRIGGER trg_dim_rev_ftp_update
+    AFTER UPDATE OF name, parent_codes, meta ON file_tags_private
+    WHEN old.name IS NOT new.name
+      OR old.parent_codes IS NOT new.parent_codes
+      OR old.meta IS NOT new.meta
+  BEGIN
+    UPDATE system_config SET value = CAST(CAST(value AS INTEGER) + 1 AS TEXT) WHERE key = 'dimension_tree_rev';
+  END;
+
+  -- 3) workspace_files（行级 WHEN 守卫防初扫 10 万条未分析文件写放大 + 列白名单防无关列假失效）
+  DROP TRIGGER IF EXISTS trg_dim_rev_wf_insert;
+  CREATE TRIGGER trg_dim_rev_wf_insert AFTER INSERT ON workspace_files
+    WHEN new.is_analyzed = 1 AND new.is_ignored = 0
+  BEGIN
+    UPDATE system_config SET value = CAST(CAST(value AS INTEGER) + 1 AS TEXT) WHERE key = 'dimension_tree_rev';
+  END;
+  DROP TRIGGER IF EXISTS trg_dim_rev_wf_delete;
+  CREATE TRIGGER trg_dim_rev_wf_delete AFTER DELETE ON workspace_files
+    WHEN old.is_analyzed = 1 AND old.is_ignored = 0
+  BEGIN
+    UPDATE system_config SET value = CAST(CAST(value AS INTEGER) + 1 AS TEXT) WHERE key = 'dimension_tree_rev';
+  END;
+  DROP TRIGGER IF EXISTS trg_dim_rev_wf_update;
+  CREATE TRIGGER trg_dim_rev_wf_update
+    AFTER UPDATE OF status, is_analyzed, is_ignored, file_fingerprint, path ON workspace_files
+    WHEN old.status IS NOT new.status
+      OR old.is_analyzed IS NOT new.is_analyzed
+      OR old.is_ignored IS NOT new.is_ignored
+      OR old.file_fingerprint IS NOT new.file_fingerprint
+      OR old.path IS NOT new.path
+  BEGIN
+    UPDATE system_config SET value = CAST(CAST(value AS INTEGER) + 1 AS TEXT) WHERE key = 'dimension_tree_rev';
+  END;
+
+  -- 4) virtual_directory_files
+  DROP TRIGGER IF EXISTS trg_dim_rev_vdf_insert;
+  CREATE TRIGGER trg_dim_rev_vdf_insert AFTER INSERT ON virtual_directory_files BEGIN
+    UPDATE system_config SET value = CAST(CAST(value AS INTEGER) + 1 AS TEXT) WHERE key = 'dimension_tree_rev';
+  END;
+  DROP TRIGGER IF EXISTS trg_dim_rev_vdf_delete;
+  CREATE TRIGGER trg_dim_rev_vdf_delete AFTER DELETE ON virtual_directory_files BEGIN
+    UPDATE system_config SET value = CAST(CAST(value AS INTEGER) + 1 AS TEXT) WHERE key = 'dimension_tree_rev';
+  END;
+  DROP TRIGGER IF EXISTS trg_dim_rev_vdf_update;
+  CREATE TRIGGER trg_dim_rev_vdf_update
+    AFTER UPDATE OF virtual_directory_id, file_id, file_fingerprint ON virtual_directory_files
+    WHEN old.virtual_directory_id IS NOT new.virtual_directory_id
+      OR old.file_id IS NOT new.file_id
+      OR old.file_fingerprint IS NOT new.file_fingerprint
+  BEGIN
+    UPDATE system_config SET value = CAST(CAST(value AS INTEGER) + 1 AS TEXT) WHERE key = 'dimension_tree_rev';
+  END;
+
+  -- 5) user_cluster_overrides
+  DROP TRIGGER IF EXISTS trg_dim_rev_uco_insert;
+  CREATE TRIGGER trg_dim_rev_uco_insert AFTER INSERT ON user_cluster_overrides BEGIN
+    UPDATE system_config SET value = CAST(CAST(value AS INTEGER) + 1 AS TEXT) WHERE key = 'dimension_tree_rev';
+  END;
+  DROP TRIGGER IF EXISTS trg_dim_rev_uco_update;
+  CREATE TRIGGER trg_dim_rev_uco_update AFTER UPDATE ON user_cluster_overrides BEGIN
+    UPDATE system_config SET value = CAST(CAST(value AS INTEGER) + 1 AS TEXT) WHERE key = 'dimension_tree_rev';
+  END;
+  DROP TRIGGER IF EXISTS trg_dim_rev_uco_delete;
+  CREATE TRIGGER trg_dim_rev_uco_delete AFTER DELETE ON user_cluster_overrides BEGIN
+    UPDATE system_config SET value = CAST(CAST(value AS INTEGER) + 1 AS TEXT) WHERE key = 'dimension_tree_rev';
+  END;
+
+  -- 6) pan_cluster_snapshots
+  DROP TRIGGER IF EXISTS trg_dim_rev_pcs_insert;
+  CREATE TRIGGER trg_dim_rev_pcs_insert AFTER INSERT ON pan_cluster_snapshots BEGIN
+    UPDATE system_config SET value = CAST(CAST(value AS INTEGER) + 1 AS TEXT) WHERE key = 'dimension_tree_rev';
+  END;
+  DROP TRIGGER IF EXISTS trg_dim_rev_pcs_update;
+  CREATE TRIGGER trg_dim_rev_pcs_update AFTER UPDATE ON pan_cluster_snapshots BEGIN
+    UPDATE system_config SET value = CAST(CAST(value AS INTEGER) + 1 AS TEXT) WHERE key = 'dimension_tree_rev';
+  END;
+  DROP TRIGGER IF EXISTS trg_dim_rev_pcs_delete;
+  CREATE TRIGGER trg_dim_rev_pcs_delete AFTER DELETE ON pan_cluster_snapshots BEGIN
+    UPDATE system_config SET value = CAST(CAST(value AS INTEGER) + 1 AS TEXT) WHERE key = 'dimension_tree_rev';
+  END;
+
+  -- 7) workspaces 删除级联清理（显式 CAST 对齐 INTEGER 与 TEXT 列类型，避免索引失效）
+  DROP TRIGGER IF EXISTS trg_dim_rev_ws_delete;
+  CREATE TRIGGER trg_dim_rev_ws_delete AFTER DELETE ON workspaces BEGIN
+    DELETE FROM dimension_tree_snapshots WHERE workspace_id = CAST(old.workspace_id AS TEXT);
+    DELETE FROM pan_cluster_snapshots WHERE workspace_id = CAST(old.workspace_id AS TEXT);
+    DELETE FROM user_cluster_overrides WHERE workspace_id = CAST(old.workspace_id AS TEXT);
+    UPDATE system_config SET value = CAST(CAST(value AS INTEGER) + 1 AS TEXT) WHERE key = 'dimension_tree_rev';
+  END;
 `
 
 /**
@@ -988,6 +1132,7 @@ export const migrations: IMigrationConfig[] = [
     up: GENESIS_V1_SCHEMA,
     // down 仅供开发期手动回滚参考；创世建库期（ADR-0038）直接删除数据库文件重建，不执行此脚本
     down: `
+      DROP TABLE IF EXISTS dimension_tree_snapshots;
       DROP TABLE IF EXISTS user_cluster_overrides;
       DROP TABLE IF EXISTS pan_cluster_snapshots;
       DROP TABLE IF EXISTS tag_embeddings;
