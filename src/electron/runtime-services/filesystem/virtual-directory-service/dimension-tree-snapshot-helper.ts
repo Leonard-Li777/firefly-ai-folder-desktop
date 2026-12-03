@@ -81,8 +81,8 @@ export function resolveShowMissingFiles(): boolean {
  */
 export function resolveActiveEmbeddingProfileKey(): string {
   try {
-    const profile = ConfigOrchestrator.getInstance().getValue<string>('EMBEDDING_PROFILE')
-    return profile === 'gemma_unified' ? 'gemma_unified' : 'classic_light'
+    const profile = ConfigOrchestrator.getInstance().getValue<string>('AI_EMBEDDING_PROFILE') || ''
+    return profile.includes('gemma') ? 'gemma_unified' : 'classic_light'
   } catch {
     return 'classic_light'
   }

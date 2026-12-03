@@ -378,7 +378,10 @@ export const useAnalyzedDirectoryState = (
         cacheDimensionTreeSnapshot(currentWorkspaceDirectory.path, currentLang, {
           dimensionGroups: latestState.dimensionGroups,
           pathCountMap: latestState.pathCountMap,
-          analyzedFilesCount: latestState.analyzedFilesCount ?? undefined
+          analyzedFilesCount:
+            typeof patch.analyzedFilesCount === 'number'
+              ? patch.analyzedFilesCount
+              : (analyzedFilesCount ?? undefined)
         })
       }
     })

@@ -1124,9 +1124,18 @@ export const tagTreeQueryDimensionTreeMixin = {
     const showMissing = resolveShowMissingFiles()
     const { scopeKey, scope } = hasDb
       ? buildDimensionTreeScopeKey(this.db, opts, showMissing, locale)
-      : { scopeKey: '', scope: { workspaceId: undefined, effectiveSubDirectoryPath: undefined, normalizedDirPath: '' } }
+      : {
+          scopeKey: '',
+          scope: {
+            workspaceId: undefined,
+            effectiveSubDirectoryPath: undefined,
+            normalizedDirPath: ''
+          }
+        }
     const beforeTreeRev = hasDb ? getCurrentDimensionTreeRev(this.db) : 1
-    const analyzedFilesCount = hasDb ? queryAnalyzedFilesCountScoped(this.db, opts, showMissing) : undefined
+    const analyzedFilesCount = hasDb
+      ? queryAnalyzedFilesCountScoped(this.db, opts, showMissing)
+      : undefined
     const deferPanClustering = opts.deferPanClustering !== false
 
     // 辅助函数：构建泛维度 tagFilesMap（统一使用同源 WHERE 作用域 + showMissing）
@@ -1187,11 +1196,13 @@ export const tagTreeQueryDimensionTreeMixin = {
     let hasPersistedPanSnapshots = false
     if (hasDb && wsKey && panDimGroups.length > 0) {
       try {
+        const snapExistsStmt = this.db.prepare(
+          'SELECT 1 FROM pan_cluster_snapshots WHERE workspace_id = ? AND root_group_code = ? AND embedding_profile = ? LIMIT 1'
+        )
         for (const g of panDimGroups) {
           const rootCode = getGroupRootCode(g)
           if (!rootCode) continue
-          const snaps = loadPanClusterSnapshots(this.db, wsKey, rootCode, embProfile)
-          if (snaps.length > 0) {
+          if (snapExistsStmt.get(wsKey, rootCode, embProfile)) {
             hasPersistedPanSnapshots = true
             break
           }
@@ -3638,9 +3649,9 @@ export const tagTreeQueryDimensionTreeMixin = {
       const analyzedFilesCount = queryAnalyzedFilesCountScoped(this.db, opts, showMissing)
       const omniMerged = Boolean(
         typeof omniService?.isReady === 'function' &&
-          omniService.isReady() &&
-          treeRes?.rootNodes &&
-          treeRes.rootNodes.length > 0
+        omniService.isReady() &&
+        treeRes?.rootNodes &&
+        treeRes.rootNodes.length > 0
       )
       return {
         groups: validGroups,
@@ -3904,7 +3915,11 @@ export const tagTreeQueryDimensionTreeMixin = {
         const targetLocale = (opts as any)?.language || 'zh-CN'
         Object.assign(
           conceptAliasMap,
-          databaseService.resolveTagDisplayNames(clusterConceptCodes, targetLocale, (this as any).db)
+          databaseService.resolveTagDisplayNames(
+            clusterConceptCodes,
+            targetLocale,
+            (this as any).db
+          )
         )
       } catch (err) {
         logger.warn(
@@ -4387,14 +4402,9 @@ export const tagTreeQueryDimensionTreeMixin = {
           missingTags.push({ tagKey, text: tag.tagValue.trim() })
         }
       }
-      if (
-        missingTags.length > 0 &&
-        typeof (omniService as any)?.batchEmbedText === 'function'
-      ) {
+      if (missingTags.length > 0 && typeof (omniService as any)?.batchEmbedText === 'function') {
         try {
-          const embedRes = await (omniService as any).batchEmbedText(
-            missingTags.map(m => m.text)
-          )
+          const embedRes = await (omniService as any).batchEmbedText(missingTags.map(m => m.text))
           const vectors: number[][] | undefined = Array.isArray(embedRes)
             ? embedRes
             : Array.isArray(embedRes?.embeddings)
@@ -4441,9 +4451,8 @@ export const tagTreeQueryDimensionTreeMixin = {
       let fileVecMap = new Map<string, number[]>()
       if (allSampledFps.size > 0) {
         try {
-          const { fileSemanticRepresentationService } = await import(
-            '../file-semantic-representation-service'
-          )
+          const { fileSemanticRepresentationService } =
+            await import('../file-semantic-representation-service')
           if (typeof fileSemanticRepresentationService?.resolveCanonicalVectors === 'function') {
             fileVecMap = await fileSemanticRepresentationService.resolveCanonicalVectors(
               Array.from(allSampledFps),
