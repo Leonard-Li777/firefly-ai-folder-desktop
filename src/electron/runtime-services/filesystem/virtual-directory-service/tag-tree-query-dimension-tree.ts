@@ -91,9 +91,16 @@ export interface TagTreeQueryDimensionTree {
   clusterDomainTagSubset(
     g: DimensionGroup,
     domain: MediaDomain,
-    domainTags: DimensionTag[]
+    domainTags: DimensionTag[],
+    tagFilesMap?: Map<string, Set<string>>
   ): Promise<{
-    clusters: Array<{ folderName: string; tags: DimensionTag[] }>
+    clusters: Array<{
+      folderName: string
+      conceptCode?: string
+      namingTier?: 'ontology' | 'sememe' | 'medoid' | 'consensus'
+      isMedoidFallback?: boolean
+      tags: DimensionTag[]
+    }>
     unclusteredTags: DimensionTag[]
   }>
 
@@ -326,16 +333,11 @@ function resolveActiveEmbeddingProfileAndDim(): {
 } {
   try {
     const config = ConfigOrchestrator.getInstance()
-    const configuredProfile =
-      config.getValue<string>('AI_EMBEDDING_PROFILE') || 'classic_light'
+    const configuredProfile = config.getValue<string>('AI_EMBEDDING_PROFILE') || 'classic_light'
     const isGemma = configuredProfile.includes('gemma')
     const embeddingProfile = isGemma ? 'gemma_unified' : 'classic_light'
     const configuredDim = config.getValue<number>('EMBEDDING_MRL_DIMENSION') || 512
-    const embeddingDim = isGemma
-      ? GEMMA_MRL_DIMS.has(configuredDim)
-        ? configuredDim
-        : 512
-      : 384
+    const embeddingDim = isGemma ? (GEMMA_MRL_DIMS.has(configuredDim) ? configuredDim : 512) : 384
     return { embeddingProfile, embeddingDim }
   } catch {
     return { embeddingProfile: 'classic_light', embeddingDim: 384 }
@@ -525,12 +527,7 @@ function fallbackClusterTags(
   const tagsBySubstring = new Map<string, DimensionTag[]>()
   const displayNameByKey = new Map<string, string>()
 
-  const recordToken = (
-    key: string,
-    display: string,
-    tag: DimensionTag,
-    seenInTag: Set<string>
-  ) => {
+  const recordToken = (key: string, display: string, tag: DimensionTag, seenInTag: Set<string>) => {
     if (seenInTag.has(key)) return
     seenInTag.add(key)
     substringCounts.set(key, (substringCounts.get(key) || 0) + 1)
@@ -546,7 +543,9 @@ function fallbackClusterTags(
     const seenGramsInTag = new Set<string>()
 
     // 1. 提取连续 CJK（中/日/韩）片段做 2~6 字 N-gram 词根提取
-    const cjkSegments = val.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]+/gu)
+    const cjkSegments = val.match(
+      /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]+/gu
+    )
     if (cjkSegments) {
       for (const seg of cjkSegments) {
         if (seg.length < 2) continue
@@ -3746,8 +3745,8 @@ export const tagTreeQueryDimensionTreeMixin = {
           const db = (this as any).db
           const hasWorkspaceScope = Boolean(
             opts?.virtualDirectoryId !== undefined ||
-              opts?.workspaceDirectoryPath ||
-              opts?.workspaceId
+            opts?.workspaceDirectoryPath ||
+            opts?.workspaceId
           )
           const isRealOrCountDb = Boolean(
             (db as any)?.name || (db as any)?.filename || (db as any)?.supportsCountDistinct
@@ -3817,9 +3816,7 @@ export const tagTreeQueryDimensionTreeMixin = {
                     const chunk = memberCodes.slice(i, i + CHUNK_SIZE)
                     const placeholders = chunk.map(() => '?').join(',')
                     const { sql: scopeSql, params } = buildScopeSql(placeholders, chunk)
-                    const stmt = db.prepare(
-                      `SELECT DISTINCT ftr.file_fingerprint ${scopeSql}`
-                    )
+                    const stmt = db.prepare(`SELECT DISTINCT ftr.file_fingerprint ${scopeSql}`)
                     const rows = (
                       typeof stmt?.all === 'function' ? stmt.all(...params) : []
                     ) as Array<{ file_fingerprint: string }>
@@ -3980,39 +3977,10 @@ export const tagTreeQueryDimensionTreeMixin = {
     const { embeddingProfile, embeddingDim } = resolveActiveEmbeddingProfileAndDim()
     const tagToFingerprint = new Map<DimensionTag, string>()
     const tagByFingerprint = new Map<string, DimensionTag>()
-    const tagKeysForCache = domainTags.map(t => t.code || t.tagValue || '').filter(Boolean)
-    const cachedTagEmbeddings = loadCachedTagEmbeddings(
-      this.db,
-      tagKeysForCache,
-      embeddingProfile,
-      embeddingDim
-    )
-    const clusterDocs: OmniClusterDocument[] = domainTags.map((tag, idx) => {
+    domainTags.forEach((tag, idx) => {
       const fp = tag.code || `${g.code || g.id}__${domain}__${tag.tagValue || idx}`
       tagByFingerprint.set(fp, tag)
       tagToFingerprint.set(tag, fp)
-      const cachedVec =
-        (tag.code ? cachedTagEmbeddings.get(tag.code) : undefined) ||
-        (tag.tagValue ? cachedTagEmbeddings.get(tag.tagValue) : undefined)
-      // 采样关联文件指纹集（至多 20 个），用于 Omni Phase 2 文件共现 Jaccard 视图
-      let sampledFps: string[] | undefined
-      if (tagFilesMap && tagFilesMap.size > 0) {
-        const filesSet =
-          (tag.code ? tagFilesMap.get(tag.code) : undefined) ||
-          (tag.tagValue ? tagFilesMap.get(tag.tagValue) : undefined)
-        if (filesSet && filesSet.size > 0) {
-          sampledFps = Array.from(filesSet).slice(0, MAX_TAG_COOCCURRENCE_FINGERPRINTS)
-        }
-      }
-      return {
-        fingerprint: fp,
-        embedding: cachedVec ?? [],
-        keywords: [tag.tagValue],
-        embeddingText: tag.tagValue,
-        preferEmbeddingText: !cachedVec,
-        fileCategory: domain,
-        ...(sampledFps ? { fileFingerprints: sampledFps } : {})
-      }
     })
 
     // 将纯不可变聚类计划映射为当前调用方独立的 DimensionTag 视图，根治并发二次变异与重复渲染
@@ -4105,6 +4073,41 @@ export const tagTreeQueryDimensionTreeMixin = {
 
       // A 路：Omni 端侧 HAC 聚类引擎（受并发信号量 <=2 与单键失败冷却保护，严禁打爆 Omni 线程池）
       if (isOmniReady && typeof omniService?.clusterDocuments === 'function') {
+        const tagKeysForCache = domainTags.map(t => t.code || t.tagValue || '').filter(Boolean)
+        const cachedTagEmbeddings = loadCachedTagEmbeddings(
+          this.db,
+          tagKeysForCache,
+          embeddingProfile,
+          embeddingDim
+        )
+        const clusterDocs: OmniClusterDocument[] = domainTags.map((tag, idx) => {
+          const fp =
+            tagToFingerprint.get(tag) ||
+            tag.code ||
+            `${g.code || g.id}__${domain}__${tag.tagValue || idx}`
+          const cachedVec =
+            (tag.code ? cachedTagEmbeddings.get(tag.code) : undefined) ||
+            (tag.tagValue ? cachedTagEmbeddings.get(tag.tagValue) : undefined)
+          // 采样关联文件指纹集（至多 20 个），用于 Omni Phase 2 文件共现 Jaccard 视图
+          let sampledFps: string[] | undefined
+          if (tagFilesMap && tagFilesMap.size > 0) {
+            const filesSet =
+              (tag.code ? tagFilesMap.get(tag.code) : undefined) ||
+              (tag.tagValue ? tagFilesMap.get(tag.tagValue) : undefined)
+            if (filesSet && filesSet.size > 0) {
+              sampledFps = Array.from(filesSet).slice(0, MAX_TAG_COOCCURRENCE_FINGERPRINTS)
+            }
+          }
+          return {
+            fingerprint: fp,
+            embedding: cachedVec ?? [],
+            keywords: [tag.tagValue],
+            embeddingText: tag.tagValue,
+            preferEmbeddingText: !cachedVec,
+            fileCategory: domain,
+            ...(sampledFps ? { fileFingerprints: sampledFps } : {})
+          }
+        })
         await acquireOmniClusterSlot()
         try {
           const res = await omniService.clusterDocuments(
