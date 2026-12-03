@@ -164,6 +164,8 @@ const SmartClusteringViewInner = (
   const [durationMs, setDurationMs] = useState<number>(0)
   const [errorMsg, setErrorMsg] = useState<string>('')
   const [isSaving, setIsSaving] = useState<boolean>(false)
+  const [isPolishing, setIsPolishing] = useState<boolean>(false)
+  const [prePolishNames, setPrePolishNames] = useState<Map<string, string> | null>(null)
 
   // 自动融合模式：已移除侵入式弹窗
 
@@ -812,6 +814,99 @@ const SmartClusteringViewInner = (
     toast.success(t('已解锁文件，下次重新聚类时将交还 AI 自动整理'))
   }, [])
 
+  // V3 §4.2：一键 AI 润色目录名（纯重命名，跳过用户手动重命名目录与未归类，支持一键撤销）
+  const handlePolishDirectoryNames = useCallback(async () => {
+    if (isPolishing || isGenerating || tree.length === 0) return
+    const api = (window as any).electronAPI?.organizeRealDirectory
+    if (!api?.polishClusterNames) return
+
+    const skeleton: Array<{
+      id: string
+      parentId: string
+      currentName: string
+      fileCount: number
+      sampleFileNames: string[]
+    }> = []
+    const originalNames = new Map<string, string>()
+
+    const walk = (nodes: VirtualDirectoryNode[], parentId: string) => {
+      for (const node of nodes) {
+        const key = String((node as any).id || node.name)
+        originalNames.set(key, node.name)
+        skeleton.push({
+          id: key,
+          parentId,
+          currentName: node.name,
+          fileCount: node.fileCount ?? (node.files?.length || 0),
+          sampleFileNames: (node.files || [])
+            .slice(0, 3)
+            .map((f: any) => String(f.smartName || f.name || ''))
+            .filter(Boolean)
+        })
+        if (node.subdirectories && node.subdirectories.length > 0) {
+          walk(node.subdirectories, key)
+        }
+      }
+    }
+    walk(tree, '')
+
+    const excludedDirIds = Array.from(userRenamedDirsRef.current.keys())
+    setIsPolishing(true)
+    try {
+      const res = await api.polishClusterNames({
+        directories: skeleton,
+        prompt: prompt.trim() || undefined,
+        excludedDirIds
+      })
+      if (!res?.success) {
+        toast.error(res?.error || t('目录名优化失败，已保留原目录名'))
+        return
+      }
+      const renames: Record<string, string> = res.renames || {}
+      const renameCount = Object.keys(renames).length
+      if (renameCount === 0) {
+        toast.info(t('当前目录名称已足够清晰，无需调整'))
+        return
+      }
+
+      const applyRenames = (nodes: VirtualDirectoryNode[]): VirtualDirectoryNode[] =>
+        nodes.map(node => {
+          const key = String((node as any).id || node.name)
+          const nextName = renames[key] ?? node.name
+          return {
+            ...node,
+            name: nextName,
+            subdirectories: node.subdirectories ? applyRenames(node.subdirectories) : []
+          }
+        })
+
+      setPrePolishNames(originalNames)
+      setTree(prev => applyRenames(prev))
+      toast.success(t('已优化 {count} 个目录名称', { count: renameCount }))
+    } catch (err: any) {
+      toast.error(err?.message || t('目录名优化失败，已保留原目录名'))
+    } finally {
+      setIsPolishing(false)
+    }
+  }, [isPolishing, isGenerating, tree, prompt])
+
+  const handleUndoPolish = useCallback(() => {
+    if (!prePolishNames) return
+    const restore = (nodes: VirtualDirectoryNode[]): VirtualDirectoryNode[] =>
+      nodes.map(node => {
+        const key = String((node as any).id || node.name)
+        const prevName = prePolishNames.get(key)
+        return {
+          ...node,
+          name: prevName ?? node.name,
+          subdirectories: node.subdirectories ? restore(node.subdirectories) : []
+        }
+      })
+    setTree(prev => restore(prev))
+    setPrePolishNames(null)
+    toast.success(t('已还原优化前的目录名称'))
+  }, [prePolishNames])
+
   // 保存为虚拟目录
   const handleSave = async () => {
     if (tree.length === 0 || isSaving) return
@@ -1138,6 +1233,33 @@ const SmartClusteringViewInner = (
               <span className="text-[11px] text-muted-foreground shrink-0">({durationMs}ms)</span>
             )}
           </div>
+          <div className="flex items-center gap-2 shrink-0">
+            {prePolishNames && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-7 px-2.5 text-xs"
+                onClick={handleUndoPolish}
+                disabled={isGenerating || isPolishing}
+              >
+                <MaterialIcon icon="undo" className="text-sm mr-1" />
+                {t('撤销优化')}
+              </Button>
+            )}
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-7 px-2.5 text-xs"
+              onClick={handlePolishDirectoryNames}
+              disabled={isGenerating || isPolishing || tree.length === 0}
+            >
+              <MaterialIcon
+                icon={isPolishing ? 'sync' : 'auto_fix_high'}
+                className={`text-sm mr-1 ${isPolishing ? 'animate-spin' : ''}`}
+              />
+              {isPolishing ? t('正在优化...') : t('优化目录名')}
+            </Button>
+          </div>
         </div>
 
         {/* 目录树展示与内联微调区 */}
@@ -1145,7 +1267,7 @@ const SmartClusteringViewInner = (
           {isGenerating ? (
             <div className="h-full flex flex-col items-center justify-center space-y-3 py-20 text-muted-foreground">
               <MaterialIcon icon="sync" className="text-3xl animate-spin text-primary" />
-              <p className="text-sm font-medium">{t('端侧 HAC 聚类引擎正在计算...')}</p>
+              <p className="text-sm font-medium">{t('正在智能整理目录...')}</p>
             </div>
           ) : errorMsg ? (
             <div className="h-full flex flex-col items-center justify-center space-y-3 py-20 text-center max-w-sm mx-auto">

@@ -1292,6 +1292,35 @@ export function registerVirtualDirectoryIPCHandlers() {
     }
   )
 
+  // V3 §4.2：两段式可选一键 AI 润色目录名（严格纯重命名，骨架 < 4KB，后置安全清洗）
+  ipcMain.handle(
+    'organize-real-directory/polish-cluster-names',
+    async (
+      _event,
+      params: {
+        directories: Array<{
+          id: string
+          parentId: string
+          currentName: string
+          fileCount: number
+          topKeywords?: string[]
+          sampleFileNames?: string[]
+        }>
+        prompt?: string
+        excludedDirIds?: string[]
+      }
+    ) => {
+      const { polishClusterDirectoryNames } = await import(
+        '../../runtime-services/filesystem/virtual-directory-service/cluster-name-polisher'
+      )
+      return polishClusterDirectoryNames({
+        directories: params?.directories || [],
+        prompt: params?.prompt,
+        excludedDirIds: params?.excludedDirIds || []
+      })
+    }
+  )
+
   ipcMain.handle('analyze-directory-context', async (event, dirPath: string, force?: boolean) => {
     if (globalLlamaIndexService?.isSwitchingService()) {
       logger.debug(LogCategory.MAIN, '[IPC] analyze-directory-context: 模型正在切换中，拒绝请求')
