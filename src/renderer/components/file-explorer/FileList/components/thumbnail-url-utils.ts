@@ -16,6 +16,31 @@ export const NATIVE_IMAGE_EXTENSIONS = new Set([
   'avif'
 ])
 
+export const FF_THUMB_SCHEME = 'ff-thumb'
+export const DEFAULT_THUMB_WIDTH = 384
+
+/**
+ * 将本地绝对路径封装为 `ff-thumb://` 缩略图协议 URL（渲染端纯浏览器实现，不引入 Node 模块）。
+ * 主进程适配器会校验工作区内存白名单：已分析 CAS 缩略图直出，未分析大原图优先命中 OS Shell 缓存，
+ * Linux 或未命中时回落既有 ThumbnailService Sharp 单例内存缩放。
+ */
+export function toThumbProtocolUrl(filePath: string, width = DEFAULT_THUMB_WIDTH): string {
+  if (!filePath) return ''
+  if (
+    filePath.startsWith(`${FF_THUMB_SCHEME}://`) ||
+    filePath.startsWith('data:') ||
+    filePath.startsWith('http://') ||
+    filePath.startsWith('https://')
+  ) {
+    return filePath
+  }
+  const safeW =
+    Number.isFinite(width) && width > 0
+      ? Math.max(64, Math.min(1024, Math.round(width)))
+      : DEFAULT_THUMB_WIDTH
+  return `${FF_THUMB_SCHEME}://local?path=${encodeURIComponent(filePath)}&w=${safeW}`
+}
+
 /**
  * 转换本地路径为安全的 Chromium file:/// 协议 URL
  * 编码非 ASCII 字符以及 #、?、% 等特殊 URL 关键字符，防止被截断或解析错乱
@@ -65,7 +90,8 @@ export function isParentPath(parent: string, child: string): boolean {
 export function resolveThumbnailUrl(
   thumbnailPath?: string | null,
   filePath?: string | null,
-  workspaceDirectoryPath?: string | null
+  workspaceDirectoryPath?: string | null,
+  width = DEFAULT_THUMB_WIDTH
 ): string {
   const thumb = thumbnailPath ? thumbnailPath.trim() : ''
   const cleanFilePath = filePath ? filePath.trim() : ''
@@ -74,10 +100,17 @@ export function resolveThumbnailUrl(
 
   // 1. 如果有缩略图路径
   if (thumb) {
+    if (
+      thumb.startsWith(`${FF_THUMB_SCHEME}://`) ||
+      thumb.startsWith('file://') ||
+      thumb.startsWith('data:')
+    ) {
+      return thumb
+    }
     const isAbs = /^[a-zA-Z]:[\\/]/.test(thumb) || thumb.startsWith('/') || thumb.startsWith('\\\\')
 
     if (isAbs) {
-      return toSafeFileUrl(thumb)
+      return toThumbProtocolUrl(thumb, width)
     }
 
     // 判断 thumb 是否为独立生成的转码/抽帧缩略图（通常存放于 .VirtualDirectory/.thumbnail 下）
@@ -89,7 +122,7 @@ export function resolveThumbnailUrl(
     // 如果是常见原生图片格式，且 thumb 只是图片本身的文件名或相对路径（非独立生成的 .thumbnail），
     // 原文件路径 cleanFilePath 就是最权威的绝对路径，直接使用，彻底避免跨工作区错误拼接导致 404
     if (isImage && cleanFilePath && !isGeneratedThumb) {
-      return toSafeFileUrl(cleanFilePath)
+      return toThumbProtocolUrl(cleanFilePath, width)
     }
 
     // 针对相对路径缩略图（如 .VirtualDirectory/.thumbnail/...），推导所属的合法工作区路径
@@ -134,18 +167,18 @@ export function resolveThumbnailUrl(
     if (wsDir) {
       const cleanWs = wsDir.replace(/[\\/]+$/, '')
       const cleanThumb = thumb.replace(/^[\\/]+/, '')
-      return toSafeFileUrl(`${cleanWs}/${cleanThumb}`)
+      return toThumbProtocolUrl(`${cleanWs}/${cleanThumb}`, width)
     }
 
     // 若无法推导出合法工作区但文件本身是图片，平滑降级使用原图
     if (isImage && cleanFilePath) {
-      return toSafeFileUrl(cleanFilePath)
+      return toThumbProtocolUrl(cleanFilePath, width)
     }
   }
 
-  // 2. 若无独立生成缩略图，但属于常见网页原生支持渲染的图片格式，直接以原文件路径作为缩略图呈现
+  // 2. 若无独立生成缩略图，但属于常见网页原生支持渲染的图片格式，走 ff-thumb:// 降采样协议
   if (isImage && cleanFilePath) {
-    return toSafeFileUrl(cleanFilePath)
+    return toThumbProtocolUrl(cleanFilePath, width)
   }
 
   return ''

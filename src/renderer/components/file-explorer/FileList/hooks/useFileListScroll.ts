@@ -1,6 +1,7 @@
 import { useCallback, useRef } from 'react'
 import { ROW_HEIGHT, GRID_ROW_HEIGHT } from '../constants'
 import { useDragSelectStore } from '../../../../stores/drag-select-store'
+import { floatingVideoPreviewController } from '@pro/perf/floating-video-preview'
 
 interface UseFileListScrollProps {
   items: any[]
@@ -76,6 +77,8 @@ export const useFileListScroll = ({
     }
     if (isNaN(offset)) offset = 0
     scrollOffsetRef.current = offset
+    // 列表滚动时立即关闭悬停视频浮层，防止覆盖错位并即时释放文件句柄
+    floatingVideoPreviewController.hide()
 
     const {
       hasMore: curHasMore,
@@ -125,6 +128,8 @@ export const useFileListScroll = ({
     }
     if (isNaN(offset)) offset = 0
     scrollOffsetRef.current = offset
+    // 列表滚动时立即关闭悬停视频浮层，防止覆盖错位并即时释放文件句柄
+    floatingVideoPreviewController.hide()
 
     const {
       hasMore: curHasMore,

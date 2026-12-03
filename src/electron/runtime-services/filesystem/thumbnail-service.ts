@@ -97,6 +97,34 @@ export class ThumbnailService {
   }
 
   /**
+   * 仅内存缩放图片并返回 WebP Buffer（供 ff-thumb:// 薄协议适配器回落复用，不落盘、不污染 CAS 目录）
+   */
+  public async renderImageThumbnailBuffer(
+    filePath: string,
+    maxSize: number
+  ): Promise<Buffer | null> {
+    try {
+      if (!isCategory(filePath, FileCategory.IMAGE)) {
+        return null
+      }
+      const sharp = await this.getSharp()
+      const safeSize = Math.max(64, Math.min(1024, Math.round(maxSize || 384)))
+      return await sharp(filePath)
+        .rotate()
+        .resize(safeSize, safeSize, { fit: 'inside', withoutEnlargement: true })
+        .webp({ quality: 80 })
+        .toBuffer()
+    } catch (error) {
+      logger.warn(
+        LogCategory.FILE_PROCESSOR,
+        `[缩略图服务] Sharp 内存流式缩放失败: ${filePath}`,
+        error
+      )
+      return null
+    }
+  }
+
+  /**
    * 释放临时解码内存
    */
   public releaseSharpMemory(): void {

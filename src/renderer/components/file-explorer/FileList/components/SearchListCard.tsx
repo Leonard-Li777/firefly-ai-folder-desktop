@@ -29,6 +29,7 @@ import { useSettingsStore } from '../../../../stores/settings-store'
 import { useTierStore } from '../../../../stores/tier-store'
 import { useVirtualDirectoryStore } from '../../../../stores/virtual-directory-store'
 import { useVideoFrame, normalizeSeekSec } from '../../hooks/useVideoFrame'
+import { floatingVideoPreviewController } from '@pro/perf/floating-video-preview'
 
 /**
  * 搜索列表模式专用行高（三行式多模态卡片排版，规格书定高 104px）
@@ -73,43 +74,52 @@ export const VideoChunkFrame: React.FC<{
   onPreviewSeek: (seekSec: number, startSec: number, endSec: number) => void
   onItemSelect?: (e: React.MouseEvent) => void
 }> = ({ chunk, filePath, category, frameHeight = 38, onPreviewSeek, onItemSelect }) => {
-  const [hasError, setHasError] = useState(false)
   /** 坏帧渲染失败标记：避免同一坏 data URL 反复重试，回退占位图标 */
   const [imgBroken, setImgBroken] = useState(false)
-  /**
-   * 解码失败归属身份（文件+切片行）。
-   * 仅当错误确属当前文件与切片行时才允许发起抽帧，杜绝虚拟行复用旧 hasError 触发多余抽帧
-   * （等价于原 errorKeyRef 守卫，但与共享 hook 的 resetKey 身份对齐）。
-   */
-  const [errorIdentity, setErrorIdentity] = useState<string | null>(null)
+  const chunkRef = useRef<HTMLDivElement | null>(null)
 
   // 缩略图封面严格抽取目标最清晰的 repPtsSec 关键帧，彻底消除切镜黑屏。
   // 这里只做非负有限归一，不套用带片长上限的 clampVideoTime，避免 >1h 视频被截到 3599.9s。
   const rawPreviewSec = chunk.repPtsSec ?? chunk.startSec
   const previewSec = normalizeSeekSec(rawPreviewSec)
+  const hoverSeekSec = normalizeSeekSec(chunk.seekSec ?? previewSec)
   const videoUrl = useMemo(() => {
     if (!filePath) return ''
     const base = toSafeFileUrl(filePath)
-    return `${base}#t=${previewSec}`
-  }, [filePath, previewSec])
+    return `${base}#t=${hoverSeekSec}`
+  }, [filePath, hoverSeekSec])
 
-  // 当前切片行的复用身份键（文件+切片行），供错误归属判定与抽帧 resetKey 共用
-  const rowIdentity = `${filePath}|${chunk.repPtsSec}|${chunk.startSec}`
-
-  /** 共享抽帧层：键归一、去重、取消与乱序防护统一收口（工单 03 FrameBroker）。
-   * 仅当解码失败确属当前行时启用，避免行复用旧 hasError 造成多余抽帧。 */
+  /**
+   * 静止态全面改为轻量静态帧 <img>（不再为每个切片挂载 <video>，避免并发解码器耗尽与句柄泄漏）。
+   * 通过 LIFO 视口优先抽帧队列 + refCount 引用计数 + 卸载自动取消通道按需取帧。
+   */
   const { frameUrl: frameDataUrl } = useVideoFrame(filePath, {
     seekSec: previewSec,
-    enabled: hasError && errorIdentity === rowIdentity,
+    enabled: Boolean(filePath),
     resetKey: `${chunk.repPtsSec}|${chunk.startSec}`
   })
 
-  // 切换文件或切片行时重置降级与坏帧标记（抽帧 URL 由共享 hook 随 resetKey 自动重置）
+  // 切换文件或切片行时重置坏帧标记，并在卸载/切换时撤回本节点的悬停视频浮层
   useEffect(() => {
-    setHasError(false)
     setImgBroken(false)
-    setErrorIdentity(null)
+    return () => {
+      floatingVideoPreviewController.cancelHover(chunkRef.current)
+    }
   }, [filePath, chunk.repPtsSec, chunk.startSec])
+
+  const handleMouseEnter = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!filePath || !videoUrl) return
+    floatingVideoPreviewController.scheduleHover({
+      filePath,
+      seekSec: hoverSeekSec,
+      videoSrc: videoUrl,
+      anchorEl: e.currentTarget
+    })
+  }
+
+  const handleMouseLeave = () => {
+    floatingVideoPreviewController.cancelHover(chunkRef.current)
+  }
 
   const chunkPercent =
     typeof chunk.similarity === 'number'
@@ -156,31 +166,23 @@ export const VideoChunkFrame: React.FC<{
   const frameWidth = Math.round(frameHeight * (16 / 9))
   return (
     <div
+      ref={chunkRef}
+      data-preview-sec={previewSec}
       style={{ height: `${frameHeight}px`, width: `${frameWidth}px` }}
       className="relative shrink-0 overflow-hidden bg-black/70 rounded border border-border/60 hover:border-primary/90 hover:ring-1 hover:ring-primary/80 transition-all cursor-pointer group/chunk select-none flex items-center justify-center"
       title={frameTooltip}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
       onClick={handleClick}
       onDoubleClick={handleDoubleClick}
     >
-      {/* 视频指定时间点抽帧缩略图：原生 <video> → ffmpeg 静态帧 → 占位图标 三级平滑回退 */}
-      {!hasError && videoUrl ? (
-        <video
-          src={videoUrl}
-          preload="metadata"
-          muted
-          playsInline
-          className="w-full h-full object-cover pointer-events-none group-hover/chunk:scale-105 transition-transform duration-200"
-          onError={() => {
-            // 标记解码失败后由共享 useVideoFrame 统一发起抽帧（键归一、去重、取消均在 hook 内）。
-            // 记录错误归属身份，杜绝虚拟行复用旧 hasError 触发多余抽帧。
-            setHasError(true)
-            setErrorIdentity(rowIdentity)
-          }}
-        />
-      ) : frameDataUrl && !imgBroken ? (
+      {/* 静止态轻量静态帧 <img>（悬停 >200ms 时由全列表唯一 FloatingVideoPreviewHost 接管预览） */}
+      {frameDataUrl && !imgBroken ? (
         <img
           src={frameDataUrl}
           alt=""
+          loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover pointer-events-none group-hover/chunk:scale-105 transition-transform duration-200"
           onError={() => {
             // WebP 头合法不代表整帧完整；渲染失败时回到 movie 图标且不立即重试同一坏帧

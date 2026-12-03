@@ -37,6 +37,7 @@ import {
   computeSearchListWidth
 } from '@pro/perf/file-list-layout-math'
 import { FloatingSelectionDock } from '@pro/perf/floating-selection-dock'
+import { FloatingVideoPreviewHost } from '@pro/perf/floating-video-preview'
 import { useAnalysisQueueStore } from '../../../stores/analysis-queue-store'
 import { useSearchStore } from '../../../stores/search-store'
 import { useSettingsStore } from '../../../stores/settings-store'
@@ -712,6 +713,7 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
             <EmptyState icon="search" title={t('正在准备搜索列表...')} isLoading={true} />
           )}
         </div>
+        <FloatingVideoPreviewHost containerRef={containerRef} />
         {floatingDockNode}
       </div>
     )

@@ -637,7 +637,8 @@ declare global {
         extractVideoFrame: (
           filePath: string,
           timestampSec: number
-        ) => Promise<{ success: boolean; dataUrl?: string; error?: string }>
+        ) => Promise<{ success: boolean; dataUrl?: string; aborted?: boolean; error?: string }>
+        abortVideoFrame?: (filePath: string, timestampSec: number) => void
         prepareVideoStream: (
           filePath: string,
           startSec?: number
