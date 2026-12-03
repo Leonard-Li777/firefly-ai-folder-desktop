@@ -15,6 +15,8 @@ import { StageReusePlanner, resolveTargetProfileAndDim } from './file-processor/
 
 export const PLAN_CHUNK_SIZE = 256
 export const DISPATCH_WINDOW_SIZE = 64
+/** Wave 2：热态全就绪快照短 TTL（30s），期间同能力同代际窗口跳过冗余 warmup HTTP 往返 */
+export const WARMUP_HOT_TTL_MS = 30_000
 
 const OFFICE_EXTS = new Set([
   '.doc',
@@ -302,6 +304,10 @@ export interface WarmupBarrierDeps {
   acquireAsrLease: () => { release: () => void }
   acquireStage3Capability: (mode: AnalysisMode, signal: AbortSignal) => Promise<boolean>
   getCurrentEmbeddingProfile: () => string
+  /** 可选 Omni 进程代际（重启后递增），变更时立即失效热态 TTL 缓存 */
+  getOmniGeneration?: () => number
+  /** 热态全就绪快照 TTL（默认 30_000ms，设为 0 可禁用节流） */
+  hotTtlMs?: number
   delayedUiThresholdMs?: number
 }
 
@@ -319,6 +325,8 @@ export interface WarmupBarrierResult {
  */
 export class AnalysisWarmupBarrier {
   private lastSnapshot: ServerCapabilitySnapshot | null = null
+  private lastWarmupAt = 0
+  private lastOmniGeneration: number | undefined = undefined
 
   getSnapshot(): ServerCapabilitySnapshot | null {
     return this.lastSnapshot
@@ -326,6 +334,8 @@ export class AnalysisWarmupBarrier {
 
   resetSnapshot(): void {
     this.lastSnapshot = null
+    this.lastWarmupAt = 0
+    this.lastOmniGeneration = undefined
   }
 
   async run(
@@ -339,12 +349,39 @@ export class AnalysisWarmupBarrier {
     }
 
     const embeddingProfile = deps.getCurrentEmbeddingProfile()
+    const omniGen = deps.getOmniGeneration?.()
+    const omniGenChanged =
+      omniGen !== undefined &&
+      this.lastOmniGeneration !== undefined &&
+      omniGen !== this.lastOmniGeneration
+    if (omniGenChanged) {
+      this.lastSnapshot = null
+      this.lastWarmupAt = 0
+    }
+
     const hintCode = resolveWarmupHintCode(plan)
     const needsImmediateWarmupUi = hasUnreadyRequestedCapability(
       plan,
       this.lastSnapshot,
       embeddingProfile
     )
+
+    // Wave 2：热态全就绪 30s 短 TTL 节流——能力全部就绪且 Omni 代际未变时跳过冗余 /api/v1/engine/warmup 往返
+    const hotTtlMs = deps.hotTtlMs ?? WARMUP_HOT_TTL_MS
+    if (
+      !needsImmediateWarmupUi &&
+      hotTtlMs > 0 &&
+      this.lastWarmupAt > 0 &&
+      Date.now() - this.lastWarmupAt < hotTtlMs
+    ) {
+      const asrLease = plan.asrModule ? deps.acquireAsrLease() : null
+      return {
+        asrLease,
+        phaseEnteredWarmingUp: false,
+        hintCode
+      }
+    }
+
     const delayMs = deps.delayedUiThresholdMs ?? 300
 
     let phaseEnteredWarmingUp = false
@@ -460,6 +497,8 @@ export class AnalysisWarmupBarrier {
         asrReady: nextAsrReady,
         cpuStage3Ready: nextCpuStage3Ready
       }
+      this.lastWarmupAt = Date.now()
+      this.lastOmniGeneration = omniGen
 
       return {
         asrLease,

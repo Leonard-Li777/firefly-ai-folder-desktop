@@ -248,6 +248,10 @@ export class AnalysisWriteDispatcher {
       )
     }
 
+    const prevStatus = item.status
+    const prevStage = item.analysisStage
+    const prevError = item.error
+
     item.status = status
     item.progress = progress
     item.updatedAt = Date.now()
@@ -271,10 +275,20 @@ export class AnalysisWriteDispatcher {
       item.stage = finalStage as any
     }
 
-    try {
-      databaseService.updateAnalysisQueue({ id: itemId, status, progress, error: error || null })
-    } catch (e) {
-      logger.warn(LogCategory.MAIN, '[AnalysisQueue] 更新分析队列状态到数据库失败:', e)
+    // Wave 2 写盘降载：同状态（analyzing）且同阶段（analysisStage 未变）且无错误变更的纯进度推进，
+    // 仅更新内存与节流 IPC；状态跃迁、阶段跃迁（1→2→3→4）或错误变更仍落盘 analysis_queue。
+    // OrphanWatchdog 判活基于内存活跃集合（isItemActive/getInflightQueueIds），长视频不被误杀。
+    const errorChanged = error !== undefined && error !== prevError
+    const stageChanged = item.analysisStage !== prevStage
+    const isPureAnalyzingProgress =
+      prevStatus === 'analyzing' && status === 'analyzing' && !stageChanged && !errorChanged
+
+    if (!isPureAnalyzingProgress) {
+      try {
+        databaseService.updateAnalysisQueue({ id: itemId, status, progress, error: error || null })
+      } catch (e) {
+        logger.warn(LogCategory.MAIN, '[AnalysisQueue] 更新分析队列状态到数据库失败:', e)
+      }
     }
 
     if (status === 'completed' || status === 'failed') {

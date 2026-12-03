@@ -31,7 +31,8 @@ function resolveLocalDevRuntime(): boolean {
       | { app?: { isPackaged?: boolean } }
       | string
       | undefined
-    const appLike = electronModule && typeof electronModule === 'object' ? electronModule.app : undefined
+    const appLike =
+      electronModule && typeof electronModule === 'object' ? electronModule.app : undefined
     // R2 盲审建议 1：仅当拿到有效 electron 主 API（app 对象）才采信 isPackaged——
     // require 失败或返回路径字符串（纯 Node/npm electron 形态，如 utilityProcess 子进程）
     // 一律按非开发模式处理（压缩保守生效），兑现本模块头注释口径
@@ -109,9 +110,9 @@ export function compressText(text: string | null | undefined): Buffer | null {
   if (typeof text !== 'string') {
     text = String(text)
   }
-  if (text.length === 0) {
-    // 空字符串：使用 1 字节 RAW 头
-    return Buffer.from([CompressionFormat.RAW_UTF8])
+  if (text.trim().length === 0) {
+    // Wave 2 防空头陷阱归一化：空串或纯空白统一归 NULL，不再写入 1 字节 [0x00] 占位头
+    return null
   }
 
   const rawBuffer = Buffer.from(text, 'utf-8')

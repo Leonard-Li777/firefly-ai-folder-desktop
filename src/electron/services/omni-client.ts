@@ -624,16 +624,22 @@ export class OmniClient {
   async getVectors(
     fileFingerprints: string[],
     dim = 384,
-    timeoutMs = 10000
+    timeoutMs = 10000,
+    options?: { includeVectors?: boolean }
   ): Promise<OmniVectorGetResponse | null> {
     if (!fileFingerprints.length) return { vectors: [], count: 0 }
     try {
+      const includeVectors = options?.includeVectors ?? true
       const res = await this.fetchOmni(`${this.getBaseUrl()}/api/v1/vector/get`, {
         method: 'POST',
         kind: 'call',
         timeoutMs,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ fileFingerprints, dim })
+        body: JSON.stringify(
+          includeVectors
+            ? { fileFingerprints, dim }
+            : { fileFingerprints, dim, includeVectors: false }
+        )
       })
       if (!res.ok) {
         logger.warn(
@@ -650,6 +656,18 @@ export class OmniClient {
       )
       return null
     }
+  }
+
+  /**
+   * 轻量批量向量存在性探活（Wave 2）：传 `includeVectors: false`，
+   * 跳过 Omni 侧 INT8 反量化与大浮点数组传输，同时完整保留 `fileFingerprint` 与 `encoderId`。
+   */
+  async checkVectorsExist(
+    fileFingerprints: string[],
+    dim = 384,
+    timeoutMs = 10000
+  ): Promise<OmniVectorGetResponse | null> {
+    return this.getVectors(fileFingerprints, dim, timeoutMs, { includeVectors: false })
   }
 
   /**
