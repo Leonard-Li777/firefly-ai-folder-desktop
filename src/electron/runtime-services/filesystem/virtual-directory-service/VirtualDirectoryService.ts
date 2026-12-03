@@ -34,7 +34,7 @@ import { AISchemeGenerator } from './AISchemeGenerator'
 import {
   cascadeDeleteCentroidPath,
   cascadeRenameCentroidPath
-} from './virtual-directory-centroid-service'
+} from '@pro/smart-clustering/virtual-directory-centroid-service'
 import { ClusteringMode } from '../../system/omni-service'
 import { ConfigOrchestrator } from '../../../config/config-orchestrator'
 

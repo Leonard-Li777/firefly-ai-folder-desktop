@@ -11,8 +11,8 @@ import { FileSemanticRepresentationService } from '../file-semantic-representati
 import {
   SmartClusteringOrchestrator,
   type SmartClusteringOptions
-} from './smart-clustering-orchestrator'
-import { saveCentroidsForVirtualDirectory } from './virtual-directory-centroid-service'
+} from '@pro/smart-clustering/smart-clustering-orchestrator'
+import { saveCentroidsForVirtualDirectory } from '@pro/smart-clustering/virtual-directory-centroid-service'
 import { omniClient } from '../../../services/omni-client'
 import {
   LogCategory,

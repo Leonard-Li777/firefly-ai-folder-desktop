@@ -7,7 +7,7 @@ import {
   SmartClusteringOrchestrator,
   detectIncludeAttributeKeywords,
   resolveFallbackCategoryLabel
-} from '../smart-clustering-orchestrator'
+} from '@pro/smart-clustering/smart-clustering-orchestrator'
 import { omniService } from '../../../system/omni-service'
 import { ConfigOrchestrator } from '../../../../config/config-orchestrator'
 

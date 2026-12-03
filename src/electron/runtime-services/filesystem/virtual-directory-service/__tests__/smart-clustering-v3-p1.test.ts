@@ -8,7 +8,7 @@ import {
   polishClusterDirectoryNames,
   sanitizePolishedRenames,
   type PolishDirectorySkeletonInput
-} from '../cluster-name-polisher'
+} from '@pro/smart-clustering/cluster-name-polisher'
 import {
   buildIntentAxisDirectoryTree,
   parseSmartClusterIntent,

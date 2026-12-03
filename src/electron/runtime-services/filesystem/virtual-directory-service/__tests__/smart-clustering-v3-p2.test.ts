@@ -7,12 +7,12 @@ import {
   routeFileToAutoVirtualDirectories,
   cascadeRenameCentroidPath,
   cascadeDeleteCentroidPath
-} from '../virtual-directory-centroid-service'
+} from '@pro/smart-clustering/virtual-directory-centroid-service'
 import {
   detectIncludeAttributeKeywords,
   getSmartClusterWorkspaceMutationEpoch,
   notifySmartClusterWorkspaceMutated
-} from '../smart-clustering-orchestrator'
+} from '@pro/smart-clustering/smart-clustering-orchestrator'
 
 function createCentroidTestDb(): Database.Database {
   const db = new Database(':memory:')
