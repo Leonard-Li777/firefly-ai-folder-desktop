@@ -716,11 +716,32 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
   }
 
   // --- Workspace Methods ---
+  private workspaceWhitelistListeners = new Set<() => void>()
+
+  /** 注册工作区白名单变更监听器（供 ff-thumb:// 协议事件驱动刷新，零循环依赖） */
+  onWorkspaceWhitelistChanged(listener: () => void): () => void {
+    this.workspaceWhitelistListeners.add(listener)
+    return () => {
+      this.workspaceWhitelistListeners.delete(listener)
+    }
+  }
+
+  private emitWorkspaceWhitelistChanged(): void {
+    for (const listener of this.workspaceWhitelistListeners) {
+      try {
+        listener()
+      } catch (err) {
+        logger.warn(LogCategory.DATABASE, '[DatabaseService] 工作区白名单监听器回调异常:', err)
+      }
+    }
+  }
+
   async addWorkspaceDirectory(d: WorkspaceDirectory) {
     await this.ensureInitialized()
     if (!this.workspaceDao) return null
     const wsId = await this.workspaceDao.add(d)
     await this.addDirectory(d.path, wsId)
+    this.emitWorkspaceWhitelistChanged()
     return wsId
   }
   async getAllWorkspaceDirectories() {
@@ -751,6 +772,7 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
     if (typeof wsId === 'number' && wsId > 0) {
       bumpJ13WorkspaceGeneration(wsId)
     }
+    this.emitWorkspaceWhitelistChanged()
     return deleted
   }
   async updateWorkspaceDirectoryAutoWatch(id: number, a: boolean) {
@@ -2379,7 +2401,10 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
                WHERE locale = ? AND tag_code IN (SELECT value FROM json_each(?))
                ORDER BY is_canonical DESC, count DESC`
             )
-            .all(targetLocale, JSON.stringify(distinctCodes)) as { tag_code: string; lemma: string }[]
+            .all(targetLocale, JSON.stringify(distinctCodes)) as {
+            tag_code: string
+            lemma: string
+          }[]
           for (const r of aliasRows) {
             if (r.lemma && result[r.tag_code] === r.tag_code) {
               result[r.tag_code] = r.lemma

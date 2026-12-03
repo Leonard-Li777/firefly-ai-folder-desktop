@@ -121,9 +121,17 @@ export function useVideoFrame(
     requestedKeyRef.current = nextKey
 
     let cancelled = false
+    let settled = false
     Promise.resolve(window.electronAPI?.utils?.extractVideoFrame?.(filePath, normalizedSec))
       .then(result => {
+        settled = true
         if (cancelled) return
+        if (result?.aborted) {
+          if (requestedKeyRef.current === nextKey) {
+            requestedKeyRef.current = null
+          }
+          return
+        }
         if (!result?.success || !result.dataUrl) {
           logger.warn(LogCategory.RENDERER, '[视频抽帧] ffmpeg 抽帧失败:', result?.error)
           return
@@ -132,10 +140,17 @@ export function useVideoFrame(
         setFrameUrl(result.dataUrl)
       })
       .catch(err => {
+        settled = true
         if (!cancelled) logger.warn(LogCategory.RENDERER, '[视频抽帧] 抽帧调用异常:', err)
       })
     return () => {
       cancelled = true
+      if (!settled) {
+        if (requestedKeyRef.current === nextKey) {
+          requestedKeyRef.current = null
+        }
+        window.electronAPI?.utils?.abortVideoFrame?.(filePath, normalizedSec)
+      }
     }
     // frameUrl 刻意不入依赖：抽帧成功触发的状态回灌不应重新触发请求；
     // 请求生命周期完全由 requestedKeyRef（按 nextKey）门控。

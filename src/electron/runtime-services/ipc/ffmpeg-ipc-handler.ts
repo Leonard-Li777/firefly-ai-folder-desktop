@@ -6,7 +6,7 @@
 import { ipcMain } from 'electron'
 import { logger, LogCategory } from '@firefly/shared'
 import { ffmpegService } from '../system/ffmpeg-service'
-import { extractVideoFrameAsWebp } from './video-frame-extractor'
+import { abortVideoFrameExtract, extractVideoFrameAsWebp } from './video-frame-extractor'
 
 export function registerFfmpegIpcHandlers() {
   logger.info(LogCategory.MAIN, '正在注册 FFmpeg IPC 处理器...')
@@ -23,6 +23,20 @@ export function registerFfmpegIpcHandlers() {
         // 保证 IPC 永远以结构化结果返回，不把异常直接抛成 renderer 侧 unhandled rejection
         logger.warn(LogCategory.MAIN, '[视频抽帧] IPC 处理异常:', err)
         return { success: false, error: '抽帧服务异常' }
+      }
+    }
+  )
+
+  // 取消排队中的视频抽帧任务（按 refCount 引用计数安全撤销，仅 refCount === 0 时移除）
+  ipcMain.on(
+    'ffmpeg:abort-frame',
+    (_event, payload: { filePath?: unknown; timestampSec?: unknown }) => {
+      try {
+        const filePath = typeof payload?.filePath === 'string' ? payload.filePath : ''
+        const timestampSec = typeof payload?.timestampSec === 'number' ? payload.timestampSec : 0
+        abortVideoFrameExtract(filePath, timestampSec)
+      } catch (err: unknown) {
+        logger.warn(LogCategory.MAIN, '[视频抽帧] 取消通道处理异常:', err)
       }
     }
   )

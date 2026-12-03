@@ -25,6 +25,8 @@ export interface ExtractVideoFrameResult {
   success: boolean
   /** WebP base64 data URL，可直接作为 <img src> */
   dataUrl?: string
+  /** 任务在排队阶段因视口离开且 refCount 归零被主动取消 */
+  aborted?: boolean
   error?: string
 }
 
@@ -32,6 +34,16 @@ export interface ExtractVideoFrameResult {
 const frameCache = new Map<string, string>()
 /** 同键并发去重：首帧返回前共享同一个 Promise，避免重复起 ffmpeg 进程 */
 const inFlightFrames = new Map<string, Promise<ExtractVideoFrameResult>>()
+/** 同键并发引用计数与排队状态（仅 refCount === 0 且未启动时允许撤销排队任务） */
+interface InFlightFrameMeta {
+  refCount: number
+  started: boolean
+  aborted: boolean
+  queueEntry: FrameQueueEntry | null
+}
+const inFlightMeta = new Map<string, InFlightFrameMeta>()
+/** 原始请求键到夹紧后 cacheKey 的别名映射，确保渲染层按原始秒数取消时精准命中 */
+const requestKeyAliases = new Map<string, string>()
 /** 缓存条目上限，超出时淘汰最早插入项，防止长会话内存无界增长 */
 const FRAME_CACHE_MAX = 300
 
@@ -57,8 +69,20 @@ const FRAME_CONCURRENCY_LIMIT = 3
  * 硬超时保证请求一定 settle、闸门许可一定归还，避免局部故障放大为全局排队瘫痪。
  */
 const FRAME_HARD_TIMEOUT_MS = 20_000
+interface FrameQueueEntry {
+  cacheKey: string
+  grant: () => void
+  cancel: () => void
+}
 let activeFrameJobs = 0
-const frameJobQueue: Array<() => void> = []
+/** LIFO 视口优先等待栈：最新进入视口的切片优先获得抽帧槽位 */
+const frameJobQueue: FrameQueueEntry[] = []
+
+/** 构造统一的抽帧键（与渲染层 frameKeyOf 严格对齐） */
+export function buildVideoFrameKey(filePath: string, timestampSec: number): string {
+  const safeSec = Number.isFinite(timestampSec) && timestampSec > 0 ? timestampSec : 0
+  return `${filePath}|${safeSec.toFixed(3)}`
+}
 
 /** 取得一个抽帧槽位；达到上限时进入 FIFO 等待队列 */
 /**
@@ -130,20 +154,101 @@ function probeVideoInfo(filePath: string): Promise<VideoProbeInfo | null> {
   return task
 }
 
-/** 取得一个抽帧槽位；达到上限时进入 FIFO 等待队列 */
-function acquireFrameSlot(): Promise<void> {
+/**
+ * 取得一个抽帧槽位；达到上限时进入 LIFO 视口优先等待栈。
+ * 返回 true 表示拿到槽位；返回 false 表示在排队阶段被 abortVideoFrameExtract 撤销。
+ */
+function acquireFrameSlot(cacheKey: string, meta: InFlightFrameMeta): Promise<boolean> {
+  if (meta.aborted) return Promise.resolve(false)
   if (activeFrameJobs < FRAME_CONCURRENCY_LIMIT) {
     activeFrameJobs += 1
-    return Promise.resolve()
+    meta.started = true
+    return Promise.resolve(true)
   }
-  return new Promise(resolve => frameJobQueue.push(resolve))
+  return new Promise<boolean>(resolve => {
+    const entry: FrameQueueEntry = {
+      cacheKey,
+      grant: () => {
+        meta.queueEntry = null
+        meta.started = true
+        resolve(true)
+      },
+      cancel: () => {
+        meta.queueEntry = null
+        meta.aborted = true
+        resolve(false)
+      }
+    }
+    meta.queueEntry = entry
+    frameJobQueue.push(entry)
+  })
 }
 
-/** 归还抽帧槽位；有等待者时直接交接，不减少活跃计数 */
+/** 归还抽帧槽位；优先唤醒栈顶（LIFO，最新进入视口的切片），不减少活跃计数 */
 function releaseFrameSlot(): void {
-  const next = frameJobQueue.shift()
-  if (next) next()
-  else activeFrameJobs -= 1
+  const next = frameJobQueue.pop()
+  if (next) next.grant()
+  else activeFrameJobs = Math.max(0, activeFrameJobs - 1)
+}
+
+/**
+ * 取消/释放视频抽帧引用（`ffmpeg:abort-frame`）。
+ * 采用同键并发 refCount 引用计数：仅当 refCount 归零且任务仍在等待队列中（尚未 spawn ffmpeg）时，
+ * 才从 LIFO 队列中撤销任务，避免同视频同时间点 2 个切片卸载 1 个时误杀另一个。
+ */
+export function abortVideoFrameExtract(filePath: string, timestampSec: number): boolean {
+  if (typeof filePath !== 'string' || filePath.length === 0) return false
+  const rawKey = buildVideoFrameKey(filePath, timestampSec)
+  const resolvedKey = requestKeyAliases.get(rawKey) ?? rawKey
+  const meta = inFlightMeta.get(resolvedKey)
+  if (!meta) return false
+
+  meta.refCount = Math.max(0, meta.refCount - 1)
+  if (meta.refCount > 0 || meta.started) {
+    return false
+  }
+
+  // refCount 归零且仍在排队：从等待栈剔除并立刻 resolve 为 aborted
+  meta.aborted = true
+  const entry = meta.queueEntry
+  if (entry) {
+    const idx = frameJobQueue.indexOf(entry)
+    if (idx >= 0) {
+      frameJobQueue.splice(idx, 1)
+    }
+    entry.cancel()
+    return true
+  }
+  return true
+}
+
+/** 测试/诊断辅助：重置内存缓存与队列状态 */
+export function resetVideoFrameExtractorForTest(): void {
+  while (frameJobQueue.length > 0) {
+    const entry = frameJobQueue.pop()
+    entry?.cancel()
+  }
+  activeFrameJobs = 0
+  frameCache.clear()
+  inFlightFrames.clear()
+  inFlightMeta.clear()
+  requestKeyAliases.clear()
+  probeCache.clear()
+}
+
+/** 测试/诊断辅助：读取当前排队与并发引用计数快照 */
+export function getVideoFrameExtractorStats() {
+  return {
+    activeFrameJobs,
+    queuedCount: frameJobQueue.length,
+    inFlightCount: inFlightFrames.size,
+    cacheSize: frameCache.size,
+    getRefCount: (filePath: string, timestampSec: number) => {
+      const rawKey = buildVideoFrameKey(filePath, timestampSec)
+      const resolvedKey = requestKeyAliases.get(rawKey) ?? rawKey
+      return inFlightMeta.get(resolvedKey)?.refCount ?? 0
+    }
+  }
 }
 
 /**
@@ -175,6 +280,7 @@ export async function extractVideoFrameAsWebp(
   }
 
   const requestedSec = Number.isFinite(timestampSec) && timestampSec > 0 ? timestampSec : 0
+  const rawKey = buildVideoFrameKey(filePath, requestedSec)
   // 留 50ms 余量：-ss 恰好等于 duration 时多数容器取不到帧
   const maxSeekSec = probe?.durationSec != null ? Math.max(0, probe.durationSec - 0.05) : null
   const safeSec = maxSeekSec != null ? Math.min(requestedSec, maxSeekSec) : requestedSec
@@ -183,8 +289,26 @@ export async function extractVideoFrameAsWebp(
   const cached = frameCache.get(cacheKey)
   if (cached) return { success: true, dataUrl: cached }
 
+  if (rawKey !== cacheKey) {
+    requestKeyAliases.set(rawKey, cacheKey)
+  }
+
   const inFlight = inFlightFrames.get(cacheKey)
-  if (inFlight) return inFlight
+  if (inFlight) {
+    const existingMeta = inFlightMeta.get(cacheKey)
+    if (existingMeta) {
+      existingMeta.refCount += 1
+    }
+    return inFlight
+  }
+
+  const meta: InFlightFrameMeta = {
+    refCount: 1,
+    started: false,
+    aborted: false,
+    queueEntry: null
+  }
+  inFlightMeta.set(cacheKey, meta)
 
   // -ss 置于 -i 前为快速定位（input seeking），对大文件亦为毫秒~百毫秒级；
   // -frames:v 1 只取一帧；-vf scale 限制宽度避免超大帧产生巨型 data URL；
@@ -212,7 +336,10 @@ export async function extractVideoFrameAsWebp(
 
   const queuedAt = Date.now()
   const run = async (): Promise<ExtractVideoFrameResult> => {
-    await acquireFrameSlot()
+    const acquired = await acquireFrameSlot(cacheKey, meta)
+    if (!acquired) {
+      return { success: false, aborted: true, error: '抽帧任务已取消' }
+    }
     const startedAt = Date.now()
     let spawnLogged = false
     /** 每次真实 spawn 仅记一行，路径/data URL 均不落日志，仅取扩展名 */
@@ -322,9 +449,13 @@ export async function extractVideoFrameAsWebp(
     }
   }
 
-  // settle 后无论成功或失败都移除 inFlightFrames，禁止它充当第二缓存层
+  // settle 后无论成功或失败都移除 inFlightFrames 与元数据，禁止它充当第二缓存层
   const task = run().finally(() => {
     inFlightFrames.delete(cacheKey)
+    inFlightMeta.delete(cacheKey)
+    if (rawKey !== cacheKey) {
+      requestKeyAliases.delete(rawKey)
+    }
   })
   inFlightFrames.set(cacheKey, task)
   return task

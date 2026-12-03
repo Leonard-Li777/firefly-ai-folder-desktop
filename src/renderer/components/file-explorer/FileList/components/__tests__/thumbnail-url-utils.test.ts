@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import {
   NATIVE_IMAGE_EXTENSIONS,
   toSafeFileUrl,
+  toThumbProtocolUrl,
   isParentPath,
   resolveThumbnailUrl
 } from '../thumbnail-url-utils'
@@ -52,32 +53,34 @@ describe('resolveThumbnailUrl', () => {
     mockGetState.mockReturnValue({ currentWorkspaceDirectory: null })
   })
 
-  it('原生图片且 thumb 为空时，直接以原图绝对路径直显', () => {
+  it('原生图片且 thumb 为空时，经 ff-thumb:// 协议降采样返回', () => {
     const result = resolveThumbnailUrl('', 'G:\\person\\h\\av\\10.jpg', 'G:\\person\\h\\av')
-    expect(result).toBe('file:///G:/person/h/av/10.jpg')
+    expect(result).toBe(toThumbProtocolUrl('G:\\person\\h\\av\\10.jpg'))
   })
 
-  it('thumb 只是图片自身文件名时，采信 filePath 原文而非错误拼接', () => {
+  it('thumb 只是图片自身文件名时，采信 filePath 原文经 ff-thumb:// 返回而非错误拼接', () => {
     const result = resolveThumbnailUrl('10.jpg', 'G:\\person\\h\\av\\10.jpg', 'G:\\person\\h\\av')
-    expect(result).toBe('file:///G:/person/h/av/10.jpg')
+    expect(result).toBe(toThumbProtocolUrl('G:\\person\\h\\av\\10.jpg'))
   })
 
-  it('绝对缩略图路径直接编码返回', () => {
+  it('绝对缩略图路径经 ff-thumb:// 协议编码返回', () => {
     const result = resolveThumbnailUrl(
       'G:\\person\\h\\av\\.thumbnail\\frame.webp',
       'G:\\person\\h\\av\\video.mp4',
       'G:\\person\\h\\av'
     )
-    expect(result).toBe('file:///G:/person/h/av/.thumbnail/frame.webp')
+    expect(result).toBe(toThumbProtocolUrl('G:\\person\\h\\av\\.thumbnail\\frame.webp'))
   })
 
-  it('相对缩略图路径基于合法工作区拼接', () => {
+  it('相对缩略图路径基于合法工作区拼接后经 ff-thumb:// 返回', () => {
     const result = resolveThumbnailUrl(
       '.VirtualDirectory/.thumbnail/frame.webp',
       'G:\\person\\h\\av\\video.mp4',
       'G:\\person\\h\\av'
     )
-    expect(result).toBe('file:///G:/person/h/av/.VirtualDirectory/.thumbnail/frame.webp')
+    expect(result).toBe(
+      toThumbProtocolUrl('G:\\person\\h\\av/.VirtualDirectory/.thumbnail/frame.webp')
+    )
   })
 
   it('跨工作区串扰：workspaceDirectoryPath 与文件不归属时，绝不使用错误工作区拼接', () => {
@@ -87,15 +90,17 @@ describe('resolveThumbnailUrl', () => {
       'G:\\person\\h\\av\\video.mp4',
       'D:\\wrong\\workspace'
     )
-    // 错误工作区被拒绝；从 filePath 自身推导工作区 G:/person/h/av
-    expect(result).toBe('file:///G:/person/h/av/.VirtualDirectory/.thumbnail/frame.webp')
+    // 错误工作区被拒绝；从 filePath 自身推导工作区 G:\person\h\av
+    expect(result).toBe(
+      toThumbProtocolUrl('G:\\person\\h\\av/.VirtualDirectory/.thumbnail/frame.webp')
+    )
     expect(result).not.toContain('wrong')
   })
 
-  it('无法推导工作区但文件为图片时，平滑降级使用原图', () => {
-    // 纯文件名无任何目录分隔符，推导不出工作区，此时降级为原图直显
+  it('无法推导工作区但文件为图片时，平滑降级经 ff-thumb:// 使用原图', () => {
+    // 纯文件名无任何目录分隔符，推导不出工作区，此时降级为原图走协议
     const result = resolveThumbnailUrl('.thumbnail/frame.webp', '10.jpg', null)
-    expect(result).toBe('file:///10.jpg')
+    expect(result).toBe(toThumbProtocolUrl('10.jpg'))
   })
 
   it('非图片且无任何可用缩略图信息时返回空', () => {

@@ -4,12 +4,13 @@
  */
 
 import { ipcMain } from 'electron'
-import { previewResourceService } from '../../runtime-services/preview'
+import { previewResourceService, thumbProtocolService } from '../../runtime-services/preview'
 import { logger, LogCategory } from '@firefly/shared'
 
 export function registerPreviewIPCHandlers(): void {
-  // 初始化 ff-preview 协议流式处理器
+  // 初始化 ff-preview 协议流式处理器与 ff-thumb 缩略图协议处理器
   previewResourceService.initProtocolHandler()
+  thumbProtocolService.initProtocolHandler()
 
   // 挂载会话
   ipcMain.handle('preview:mount-session', async (_event, sessionId: string, filePath: string) => {

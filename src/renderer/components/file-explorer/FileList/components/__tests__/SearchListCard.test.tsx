@@ -416,13 +416,13 @@ describe('SearchListCard Component', () => {
       )
 
       // 验证渲染了 2 个微缩卡片
-      expect(container.querySelectorAll('.group\\/chunk').length).toBe(2)
+      const chunks = container.querySelectorAll('.group\\/chunk')
+      expect(chunks.length).toBe(2)
 
-      // 验证渲染了带有时间锚点的 video 抽帧缩略图
-      const videos = container.querySelectorAll('video')
-      expect(videos.length).toBe(2)
-      expect(videos[0].getAttribute('src')).toContain('#t=15')
-      expect(videos[1].getAttribute('src')).toContain('#t=80')
+      // Ticket 04: 静止态全面改为轻量静态帧，DOM 中严禁并发挂载 <video> 元素
+      expect(container.querySelectorAll('video').length).toBe(0)
+      expect(chunks[0].getAttribute('data-preview-sec')).toBe('15')
+      expect(chunks[1].getAttribute('data-preview-sec')).toBe('80')
 
       // 验证渲染了完整起止时间戳
       expect(screen.getByText('00:15 - 00:45')).toBeDefined()
@@ -548,17 +548,16 @@ describe('SearchListCard Component', () => {
         />
       )
 
-      // 缩略图封面严格使用 repPtsSec (18) 取帧
-      const video = container.querySelector('video')
-      expect(video).not.toBeNull()
-      expect(video!.getAttribute('src')).toContain('#t=18')
+      // Ticket 04: 静止态不再直接挂载 <video>，封面帧严格以 repPtsSec (18) 锚定
+      expect(container.querySelectorAll('video').length).toBe(0)
+      const chunkEl = container.querySelector('.group\\/chunk')
+      expect(chunkEl).not.toBeNull()
+      expect(chunkEl!.getAttribute('data-preview-sec')).toBe('18')
 
       // 角标显示完整起止时间
       expect(screen.getByText('00:10 - 00:25')).toBeDefined()
 
       // 点击切片
-      const chunkEl = container.querySelector('.group\\/chunk')
-      expect(chunkEl).not.toBeNull()
       fireEvent.click(chunkEl!)
 
       // 验证双轨解耦：currentTime 严格为动作前摇 seekSec (16.5)，highlightRange 严格为完整物理区间 [10, 25] (左翼无吞噬)

@@ -150,15 +150,20 @@ export const filesApi = {
     // FFmpeg检测
     detectFfmpeg: () => ipcRenderer.invoke('ffmpeg:check-installation'),
 
-    // 按时间点抽取视频帧（非原生格式切片预览图）
+    // 按时间点抽取视频帧（切片静态预览图）
     extractVideoFrame: (
       filePath: string,
       timestampSec: number
     ): Promise<{
       success: boolean
       dataUrl?: string
+      aborted?: boolean
       error?: string
     }> => ipcRenderer.invoke('ffmpeg:extract-frame', { filePath, timestampSec }),
+
+    // 取消排队中的视频抽帧请求（虚拟行离屏卸载时释放引用计数）
+    abortVideoFrame: (filePath: string, timestampSec: number): void =>
+      ipcRenderer.send('ffmpeg:abort-frame', { filePath, timestampSec }),
 
     // 本地 HTTP 双路流式播放：准备/定位/释放会话
     prepareVideoStream: (

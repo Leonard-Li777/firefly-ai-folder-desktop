@@ -36,7 +36,8 @@ export class EgressGuardService {
         rawUrl.startsWith('chrome-extension://') ||
         rawUrl.startsWith('data:') ||
         rawUrl.startsWith('file:') ||
-        rawUrl.startsWith('ff-preview:')
+        rawUrl.startsWith('ff-preview:') ||
+        rawUrl.startsWith('ff-thumb:')
       ) {
         return true
       }
