@@ -2833,7 +2833,7 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
     const res = await dbContext.buildResponseFromOmniTree(
       [mockRootNode],
       4,
-      { workspaceDirectoryPath: '/my/workspace' },
+      { workspaceDirectoryPath: '/my/workspace', deferPanClustering: false },
       'zh-CN',
       Date.now()
     )
@@ -3251,7 +3251,7 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
         }
       ],
       522,
-      { workspaceId: 9 },
+      { workspaceId: 9, deferPanClustering: false },
       'zh-CN',
       Date.now()
     )

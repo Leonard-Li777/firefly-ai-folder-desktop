@@ -43,6 +43,7 @@ export interface WriteAckItem {
   result: 'ok' | 'stale' | 'error'
   errorKind?: AnalysisErrorKind
   reason?: string
+  source?: 'degraded'
 }
 
 /**
@@ -82,6 +83,7 @@ export interface WriteSetBatchDispatcherDeps {
 
 export class WriteSetBatchDispatcher {
   private pendingWriteSets: AnalysisWriteSet[] = []
+  private readonly degradedWriteSets = new WeakSet<AnalysisWriteSet>()
   private coalesceTimer: ReturnType<typeof setTimeout> | null = null
   /** R2 盲审建议 3：在途 flush 的唯一 promise（flush 重入早退时返回它，保证退出路径等待真实在途批） */
   private inFlightFlush: Promise<WriteAckItem[]> | null = null
@@ -109,8 +111,11 @@ export class WriteSetBatchDispatcher {
   }
 
   /** 将 Worker 产出的写集加入攒批缓冲 */
-  enqueue(writeSet: AnalysisWriteSet): void {
+  enqueue(writeSet: AnalysisWriteSet, options?: { source?: 'degraded' }): void {
     if (this.disposed) return
+    if (options?.source === 'degraded') {
+      this.degradedWriteSets.add(writeSet)
+    }
     this.pendingWriteSets.push(writeSet)
     if (this.isPausedForUi()) return
     if (this.pendingWriteSets.length >= MAX_WRITE_BATCH_SIZE) {
@@ -214,6 +219,19 @@ export class WriteSetBatchDispatcher {
       // W4/J-13：executeBatch 内在途 stat 恢复后若已让锁，返回 deferredByPause 哨兵——
       // 严禁把未真正落库的批计入 BATCH_METRICS 污染持锁时长验收。
       if ('deferredByPause' in batchAcks) break
+      const degradedQueueIds = new Set<number>()
+      for (const item of batch) {
+        if (this.degradedWriteSets.has(item)) {
+          degradedQueueIds.add(item.queueId)
+        }
+      }
+      if (degradedQueueIds.size > 0) {
+        for (const ack of batchAcks) {
+          if (degradedQueueIds.has(ack.queueId)) {
+            ack.source = 'degraded'
+          }
+        }
+      }
       try {
         this.deps.onBatchExecuted?.(batch.length, performance.now() - batchStartMs)
       } catch (metricErr) {

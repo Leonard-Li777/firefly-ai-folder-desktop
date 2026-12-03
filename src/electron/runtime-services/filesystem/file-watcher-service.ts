@@ -31,7 +31,7 @@ class FileWatcherService {
   private startAllTail: Promise<void> = Promise.resolve()
   private syncingPaths: Set<string> = new Set()
   private notificationTimers: Map<string, NodeJS.Timeout> = new Map()
-  private processingFiles: Set<string> = new Set() // 防止同一文件重复处理
+  private processingFiles: Map<string, symbol> = new Map() // 防止同一文件并发重入（令牌归属锁，防误删他人锁）
   private lastSyncTime: Map<string, number> = new Map() // 记录每个目录的最后同步时间，防止频繁重复同步
 
   private fileEventLogTimers: Map<string, NodeJS.Timeout> = new Map()
@@ -522,6 +522,28 @@ class FileWatcherService {
    * @param filePath 文件完整路径
    * @param autoWatchEnabled 是否开启了自动监听（可选，若不传则从数据库查询或默认为true）
    */
+  /**
+   * 原子获取文件处理令牌锁（KD-1）：必须在 handler 首个 await 之前调用，
+   * 仅当路径未持锁时写入唯一 symbol 令牌并返回；已持锁则返回 null。
+   */
+  private acquireFileLock(filePath: string): symbol | null {
+    if (this.processingFiles.has(filePath)) {
+      return null
+    }
+    const token = Symbol(filePath)
+    this.processingFiles.set(filePath, token)
+    return token
+  }
+
+  /**
+   * 校验令牌归属后释放文件锁，杜绝并发异常路径误删他人持有的锁。
+   */
+  private releaseFileLock(filePath: string, token: symbol): void {
+    if (this.processingFiles.get(filePath) === token) {
+      this.processingFiles.delete(filePath)
+    }
+  }
+
   private async handleFileAdded(
     workspaceId: number,
     directoryPath: string,
@@ -534,10 +556,8 @@ class FileWatcherService {
       return
     }
 
-    // [KD-1 已知缺陷 · 本期不修、下期修] 参见 docs/issues/desktop-sync-io-async-upgrade/31-kd1-handle-file-added-reentrancy.md
-    // 并发同路径事件下 has() 位于 await 之前、add() 位于 await 之后，存在双 add 窗口；
-    // 按 PRD INV-4 保持原位不变，留待 KD-1 专项修复。
-    if (this.processingFiles.has(filePath)) {
+    const lockToken = this.acquireFileLock(filePath)
+    if (!lockToken) {
       logger.debug(LogCategory.FILE_WATCHER, `文件正在处理中，跳过添加: ${filePath}`)
       return
     }
@@ -556,13 +576,10 @@ class FileWatcherService {
         return
       }
 
-      // 【防护3】标记为正在处理
-      this.processingFiles.add(filePath)
-
       this.logFileEvent('新增', filePath)
 
       // P0-2：原 existsSync + statSync 两次磁盘访问合并为单次 statOrNull，消除二者间竞态。
-      // await 位于 processingFiles.add 之后，不插入 has 与 add 之间（INV-4）。
+      // 令牌锁已在首个 await 之前通过 acquireFileLock 原子获取。
       const stats = await statOrNull(filePath)
       if (!stats) {
         logger.warn(LogCategory.FILE_WATCHER, `文件不存在: ${filePath}`)
@@ -668,7 +685,7 @@ class FileWatcherService {
     } catch (error) {
       logger.error(LogCategory.FILE_WATCHER, `处理新增文件失败: ${filePath}`, error)
     } finally {
-      this.processingFiles.delete(filePath)
+      this.releaseFileLock(filePath, lockToken)
     }
   }
 
@@ -684,20 +701,17 @@ class FileWatcherService {
       return
     }
 
-    // [KD-1 已知缺陷 · 本期不修、下期修] 参见 docs/issues/desktop-sync-io-async-upgrade/31-kd1-handle-file-added-reentrancy.md
-    // 并发同路径事件下 has() 位于 await 之前、add() 位于 await 之后，存在双 add 窗口；
-    // 按 PRD INV-4 保持原位不变，留待 KD-1 专项修复。
-    if (this.processingFiles.has(filePath)) {
+    const lockToken = this.acquireFileLock(filePath)
+    if (!lockToken) {
       logger.debug(LogCategory.FILE_WATCHER, `文件正在处理中，跳过修改处理: ${filePath}`)
       return
     }
-    this.processingFiles.add(filePath)
 
     try {
       this.logFileEvent('修改', filePath)
 
       // P0-2：原 existsSync + statSync 两次磁盘访问合并为单次 statOrNull，消除二者间竞态。
-      // processingFiles.add 仍在首个 await 之前，await 不插入 has 与 add 之间（INV-4）。
+      // 令牌锁已在首个 await 之前通过 acquireFileLock 原子获取。
       const stats = await statOrNull(filePath)
       if (!stats) {
         logger.warn(LogCategory.FILE_WATCHER, `文件不存在: ${filePath}`)
@@ -758,7 +772,7 @@ class FileWatcherService {
     } catch (error) {
       logger.error(LogCategory.FILE_WATCHER, `处理文件修改失败: ${filePath}`, error)
     } finally {
-      this.processingFiles.delete(filePath)
+      this.releaseFileLock(filePath, lockToken)
     }
   }
 
@@ -768,14 +782,11 @@ class FileWatcherService {
     filePath: string,
     skipNotify?: boolean
   ): Promise<void> {
-    // [KD-1 已知缺陷 · 本期不修、下期修] 参见 docs/issues/desktop-sync-io-async-upgrade/31-kd1-handle-file-added-reentrancy.md
-    // 并发同路径事件下 has() 位于 await 之前、add() 位于 await 之后，存在双 add 窗口；
-    // 按 PRD INV-4 保持原位不变，留待 KD-1 专项修复。
-    if (this.processingFiles.has(filePath)) {
+    const lockToken = this.acquireFileLock(filePath)
+    if (!lockToken) {
       logger.debug(LogCategory.FILE_WATCHER, `文件正在处理中，跳过删除处理: ${filePath}`)
       return
     }
-    this.processingFiles.add(filePath)
 
     try {
       this.logFileEvent('删除', filePath)
@@ -819,7 +830,7 @@ class FileWatcherService {
     } catch (error) {
       logger.error(LogCategory.FILE_WATCHER, `处理文件删除失败: ${filePath}`, error)
     } finally {
-      this.processingFiles.delete(filePath)
+      this.releaseFileLock(filePath, lockToken)
     }
   }
 

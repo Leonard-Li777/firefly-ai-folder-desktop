@@ -606,6 +606,6 @@ if (typeof window !== 'undefined' && window.electronAPI) {
   window.electronAPI
     .getConfig()
     .then(config => useSettingsStore.getState().updateConfig(config, { internal: true }))
-  // 移除这里的冗余监听器，已经在 App.tsx 中统一处理
+  // 移除这里的冗余监听器，已经在 config-sync.ts 中统一处理
   useSettingsStore.getState().loadIgnoreRules()
 }
