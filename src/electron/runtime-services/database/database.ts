@@ -90,9 +90,19 @@ export const GENESIS_FILE_VIDEO_SEGMENTS_DDL = `
 `
 
 /**
- * 泛维度聚类快照与用户覆盖表创世 DDL（前置单源常量，供 GENESIS_V1_SCHEMA 与旧库自愈复用）
+ * 标签向量缓存与泛维度聚类快照/用户覆盖表创世 DDL（前置单源常量，供 GENESIS_V1_SCHEMA 与旧库自愈复用）
  */
 export const GENESIS_PAN_CLUSTER_TABLES_DDL = `
+  -- 27. 内容标签文本向量本地缓存表 (Phase 2：按档位与维度隔离，严禁上传云端)
+  CREATE TABLE IF NOT EXISTS tag_embeddings (
+    tag_key                     TEXT NOT NULL,
+    embedding_profile           TEXT NOT NULL,
+    embedding_dim               INTEGER NOT NULL,
+    vector_blob                 BLOB NOT NULL,
+    updated_at                  INTEGER NOT NULL,
+    PRIMARY KEY (tag_key, embedding_profile, embedding_dim)
+  );
+
   -- 28. 泛维度聚类快照本地持久化表 (Phase 3：工作区级质心与成员快照，供 <5ms SWR 读路径与 O(K) 增量吸附，严禁上传云端)
   CREATE TABLE IF NOT EXISTS pan_cluster_snapshots (
     workspace_id                TEXT NOT NULL,
@@ -272,15 +282,15 @@ export const GENESIS_DIMENSION_TREE_SNAPSHOT_DDL = `
 `
 
 export function ensureDimensionTreeSnapshotTable(db: Database): boolean {
-  // 校验必需表与哨兵触发器是否全部就位，防止早期半残状态或早于泛维度表创建的 version=1 旧库遗漏触发器
+  // 校验必需表与哨兵触发器是否全部就位，防止早期半残状态或早于 Phase 2/3 表创建的 version=1 旧库遗漏表与触发器
   const existing = db
     .prepare(
       `SELECT name FROM sqlite_master
-       WHERE (type = 'table' AND name IN ('pan_cluster_snapshots', 'user_cluster_overrides', 'dimension_tree_snapshots'))
+       WHERE (type = 'table' AND name IN ('tag_embeddings', 'pan_cluster_snapshots', 'user_cluster_overrides', 'dimension_tree_snapshots'))
           OR (type = 'trigger' AND name = 'trg_dim_rev_ws_delete')`
     )
     .all() as Array<{ name: string }>
-  if (existing.length === 4) return false
+  if (existing.length === 5) return false
 
   db.transaction(() => {
     db.exec(GENESIS_PAN_CLUSTER_TABLES_DDL)
@@ -1137,16 +1147,6 @@ export const GENESIS_V1_SCHEMA = `
     blocked_unload_no_handle    INTEGER NOT NULL DEFAULT 0,
     blocked_unload_identity     TEXT,
     updated_at_ms               INTEGER NOT NULL DEFAULT 0  -- Unix 毫秒时间戳（Date.now()）
-  );
-
-  -- 27. 内容标签文本向量本地缓存表 (Phase 2：按档位与维度隔离，严禁上传云端)
-  CREATE TABLE IF NOT EXISTS tag_embeddings (
-    tag_key                     TEXT NOT NULL,
-    embedding_profile           TEXT NOT NULL,
-    embedding_dim               INTEGER NOT NULL,
-    vector_blob                 BLOB NOT NULL,
-    updated_at                  INTEGER NOT NULL,
-    PRIMARY KEY (tag_key, embedding_profile, embedding_dim)
   );
 
   ${GENESIS_PAN_CLUSTER_TABLES_DDL}

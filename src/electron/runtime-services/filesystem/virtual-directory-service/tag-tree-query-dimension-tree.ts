@@ -4431,12 +4431,22 @@ export const tagTreeQueryDimensionTreeMixin = {
       }
       if (missingTags.length > 0 && typeof (omniService as any)?.batchEmbedText === 'function') {
         try {
-          const embedRes = await (omniService as any).batchEmbedText(missingTags.map(m => m.text))
+          const dynamicTimeoutMs = Math.min(30000, Math.max(15000, missingTags.length * 300))
+          const embedRes = await (omniService as any).batchEmbedText(
+            missingTags.map(m => m.text),
+            {
+              profile: embeddingProfile,
+              dim: embeddingDim,
+              timeoutMs: dynamicTimeoutMs
+            }
+          )
           const vectors: number[][] | undefined = Array.isArray(embedRes)
             ? embedRes
-            : Array.isArray(embedRes?.embeddings)
-              ? embedRes.embeddings
-              : undefined
+            : Array.isArray(embedRes?.vectors)
+              ? embedRes.vectors
+              : Array.isArray(embedRes?.embeddings)
+                ? embedRes.embeddings
+                : undefined
           if (vectors && vectors.length === missingTags.length) {
             const toPersist: Array<{ tagKey: string; vector: number[] }> = []
             for (let i = 0; i < missingTags.length; i++) {
