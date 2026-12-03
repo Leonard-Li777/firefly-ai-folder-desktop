@@ -24,19 +24,30 @@ export function parseSqliteTimestampMs(raw: string): number {
  * 主进程定期扫描 `analysis_queue WHERE status='analyzing' AND claimed_at < now()-阈值`，
  * 将跨进程/重启遗留且非本进程活跃项的任务置回 `failed (error='orphaned_reclaimed')` 并复位待重扫。
  */
+/** Wave 3b：当独立写进程开启时，孤儿回收经写锁让路租约保护，消除跨进程写锁竞争 */
+export interface OrphanWatchdogWriterLease {
+  isWriterActive: () => boolean
+  acquireLease: (leaseId: string, timeoutMs: number) => Promise<boolean>
+  releaseLease: (leaseId: string) => void
+}
+
 export class OrphanWatchdog {
   private timer: NodeJS.Timeout | null = null
+  private reclaimSeq = 0
 
   constructor(
     private isItemActive: (itemId: number) => boolean,
-    private onReclaimed: (orphanedIds: number[]) => void
+    private onReclaimed: (orphanedIds: number[]) => void,
+    private writerLease?: OrphanWatchdogWriterLease
   ) {}
 
   start(): void {
     if (this.timer) return
     this.timer = setInterval(() => {
       // 让路给事件循环，避免与主分析链路争抢
-      setImmediate(() => this.reclaimOrphanedQueueRows())
+      setImmediate(() => {
+        void this.reclaimOrphanedQueueRowsWithLease()
+      })
     }, ORPHAN_SCAN_INTERVAL_MS)
     if (this.timer.unref) this.timer.unref()
   }
@@ -45,6 +56,24 @@ export class OrphanWatchdog {
     if (this.timer) {
       clearInterval(this.timer)
       this.timer = null
+    }
+  }
+
+  /**
+   * 写锁让路租约保护的孤儿回收入口（Wave 3b）：
+   * 若独立写进程处于激活态，先请求让锁租约（YIELD_FOR_UI + wait YIELD_ACK），回收后在 finally 中释放租约。
+   */
+  async reclaimOrphanedQueueRowsWithLease(): Promise<void> {
+    if (!this.writerLease || !this.writerLease.isWriterActive()) {
+      this.reclaimOrphanedQueueRows()
+      return
+    }
+    const leaseId = `orphan-watchdog:${++this.reclaimSeq}`
+    try {
+      await this.writerLease.acquireLease(leaseId, 200)
+      this.reclaimOrphanedQueueRows()
+    } finally {
+      this.writerLease.releaseLease(leaseId)
     }
   }
 

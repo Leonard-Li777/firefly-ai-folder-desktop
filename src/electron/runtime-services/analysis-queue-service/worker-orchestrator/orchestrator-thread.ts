@@ -17,8 +17,10 @@ import * as zlib from 'node:zlib'
 import { isMainThread, parentPort, workerData, type MessagePort } from 'node:worker_threads'
 import { classifyWorkerErrorKind, type AnalysisErrorKind } from './worker-error-classifier'
 import {
+  preparePerceptionRawTransfer,
   prepareWriteSetTransfer,
   type AnalysisWriteSet,
+  type PerceptionRawArtifact,
   type WorkerConfigSnapshot,
   type WorkerInMessage,
   type WorkerOutMessage,
@@ -81,14 +83,46 @@ const PLAIN_TEXT_EXTENSIONS = new Set([
   '.svelte'
 ])
 
+/** 触发压缩的最小字节长度阈值（与 text-compressor.ts COMPRESSION_THRESHOLD_BYTES=64 严格同源） */
+const COMPRESSION_THRESHOLD_BYTES = 64
+/** 1 字节魔数头：0x00 RAW UTF-8 / 0x01 Zlib Deflate（与 text-compressor.ts CompressionFormat 字节级一致） */
+const FORMAT_RAW_UTF8 = 0x00
+const FORMAT_ZLIB_DEFLATE = 0x01
+
 /**
- * 与 apps/desktop/src/electron/runtime-services/utils/text-compressor.ts 同源的同步压缩：
- * 带 zlib 头 `deflateSync(level: 6)`（[VERIFY-03] 锁定，严禁改用 deflateRawSync 或异步 zlib.deflate）。
+ * 与 apps/desktop/src/electron/utils/text-compressor.ts 字节级同源的同步压缩：
+ * - 空串 / 纯空白返回 null（防 1 字节 [0x00] 空头陷阱）
+ * - < 64B 短文本直接前置 0x00 保留明文
+ * - >= 64B 使用 deflateSync(level: 6)；若压缩后体积 >= 原文则回退 0x00 + RAW，否则前置 0x01 + ZLIB
  */
 export function compressFieldSync(text: string | null | undefined): Uint8Array | null {
-  if (!text) return null
-  const buf = zlib.deflateSync(Buffer.from(text, 'utf8'), { level: 6 })
-  return new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength)
+  if (text === null || text === undefined) return null
+  if (text.trim().length === 0) return null
+  const rawBuffer = Buffer.from(text, 'utf8')
+  if (rawBuffer.length < COMPRESSION_THRESHOLD_BYTES) {
+    const out = Buffer.allocUnsafe(1 + rawBuffer.length)
+    out[0] = FORMAT_RAW_UTF8
+    rawBuffer.copy(out, 1)
+    return new Uint8Array(out.buffer, out.byteOffset, out.byteLength)
+  }
+  try {
+    const compressed = zlib.deflateSync(rawBuffer, { level: 6 })
+    if (compressed.length >= rawBuffer.length) {
+      const out = Buffer.allocUnsafe(1 + rawBuffer.length)
+      out[0] = FORMAT_RAW_UTF8
+      rawBuffer.copy(out, 1)
+      return new Uint8Array(out.buffer, out.byteOffset, out.byteLength)
+    }
+    const out = Buffer.allocUnsafe(1 + compressed.length)
+    out[0] = FORMAT_ZLIB_DEFLATE
+    compressed.copy(out, 1)
+    return new Uint8Array(out.buffer, out.byteOffset, out.byteLength)
+  } catch {
+    const out = Buffer.allocUnsafe(1 + rawBuffer.length)
+    out[0] = FORMAT_RAW_UTF8
+    rawBuffer.copy(out, 1)
+    return new Uint8Array(out.buffer, out.byteOffset, out.byteLength)
+  }
 }
 
 /** 流式计算文件 SHA-256 指纹（支持 AbortSignal 中断） */
@@ -368,7 +402,137 @@ export class Stage2OrchestratorRuntime {
       }
       if (signal.aborted) return
 
-      // 3. 外部 Omni HTTP 编排（受 MAX_OMNI_CONCURRENT=1 硬串行水闸约束，Spec §9.1）
+      // 3. Wave 3b 薄 Worker 三段式路径：串行水闸调用 Omni /api/perceive + 5 字段同步压缩 + Transferable 回传 PERCEPTION_RAW
+      if (item.thinMode) {
+        const perceiveStartMs = Date.now()
+        let perceiveResp: Record<string, any> | null = null
+        if (this.config.omniBaseUrl) {
+          perceiveResp = await this.omniGate.run(() =>
+            this.requestOmniPerceive(item, fingerprint, signal)
+          )
+        }
+        if (signal.aborted) return
+
+        const perceivedContent =
+          typeof perceiveResp?.content === 'string' && perceiveResp.content.trim().length > 0
+            ? perceiveResp.content
+            : plainContent
+        const multimodalContent =
+          typeof perceiveResp?.multimodal_content === 'string'
+            ? perceiveResp.multimodal_content
+            : typeof perceiveResp?.multimodalContent === 'string'
+              ? perceiveResp.multimodalContent
+              : undefined
+        const ocrText =
+          typeof perceiveResp?.ocr === 'string'
+            ? perceiveResp.ocr
+            : typeof perceiveResp?.perception?.ocr_text === 'string'
+              ? perceiveResp.perception.ocr_text
+              : undefined
+        const lrcText =
+          typeof perceiveResp?.lrc === 'string'
+            ? perceiveResp.lrc
+            : typeof perceiveResp?.perception?.lrc === 'string'
+              ? perceiveResp.perception.lrc
+              : undefined
+        const asrText =
+          typeof perceiveResp?.asr === 'string'
+            ? perceiveResp.asr
+            : typeof perceiveResp?.perception?.asr_text === 'string'
+              ? perceiveResp.perception.asr_text
+              : undefined
+        const exifJson =
+          perceiveResp?.metadata && typeof perceiveResp.metadata === 'object'
+            ? JSON.stringify(perceiveResp.metadata)
+            : undefined
+
+        this.deps.postMessage({ type: 'PROGRESS', queueId: item.queueId, stage: 2, pct: 70 })
+
+        // 5+1 字段线程内同步压缩（字段间 setImmediate 让出 tick，严禁阻塞心跳与控制面）
+        const contentBlob = compressFieldSync(perceivedContent)
+        await new Promise<void>(resolve => setImmediate(resolve))
+        const multimodalContentBlob = compressFieldSync(multimodalContent)
+        const ocrBlob = compressFieldSync(ocrText)
+        await new Promise<void>(resolve => setImmediate(resolve))
+        const lrcBlob = compressFieldSync(lrcText)
+        const asrBlob = compressFieldSync(asrText)
+        const exifBlob = compressFieldSync(exifJson)
+        if (signal.aborted) return
+
+        const rawArtifact: PerceptionRawArtifact = {
+          queueId: item.queueId,
+          workspaceId: item.workspaceId,
+          workspaceFileId: item.workspaceFileId,
+          physicalPath: item.physicalPath,
+          fileName: item.fileName,
+          extension: item.extension,
+          fileGroup:
+            typeof perceiveResp?.file_group === 'string'
+              ? perceiveResp.file_group
+              : (item.fileGroup ?? null),
+          guard: item.guard,
+          fileFingerprint: fingerprint,
+          analysisMode: item.analysisMode,
+          description:
+            typeof perceiveResp?.description === 'string'
+              ? perceiveResp.description
+              : typeof perceiveResp?.perception?.caption === 'string'
+                ? perceiveResp.perception.caption
+                : null,
+          author: typeof perceiveResp?.author === 'string' ? perceiveResp.author : null,
+          language: typeof perceiveResp?.language === 'string' ? perceiveResp.language : null,
+          metadata:
+            perceiveResp?.metadata && typeof perceiveResp.metadata === 'object'
+              ? (perceiveResp.metadata as Record<string, unknown>)
+              : undefined,
+          perception:
+            perceiveResp?.perception && typeof perceiveResp.perception === 'object'
+              ? (perceiveResp.perception as Record<string, unknown>)
+              : undefined,
+          thumbnailPath:
+            typeof perceiveResp?.thumbnail_path === 'string'
+              ? perceiveResp.thumbnail_path
+              : (item.thumbnailPath ?? null),
+          machineSmartName:
+            perceiveResp?.machine_smart_name &&
+            typeof perceiveResp.machine_smart_name.smartName === 'string'
+              ? {
+                  smartName: perceiveResp.machine_smart_name.smartName,
+                  rawSmartName: perceiveResp.machine_smart_name.rawSmartName ?? null,
+                  source: 'machine'
+                }
+              : undefined,
+          videoSeg0Upsert:
+            perceiveResp?.video_seg0_upsert && typeof perceiveResp.video_seg0_upsert === 'object'
+              ? perceiveResp.video_seg0_upsert
+              : undefined,
+          compressedFields: {
+            contentBlob,
+            multimodalContentBlob,
+            ocrBlob,
+            lrcBlob,
+            asrBlob,
+            exifBlob
+          },
+          plainFields: {
+            content: perceivedContent,
+            multimodalContent,
+            ocr: ocrText,
+            lrc: lrcText,
+            asr: asrText
+          },
+          rawTagCandidates: Array.isArray(perceiveResp?.tag_candidates)
+            ? perceiveResp.tag_candidates
+            : undefined,
+          perceiveDurationMs: Date.now() - perceiveStartMs
+        }
+
+        const { payload, transferList } = preparePerceptionRawTransfer(rawArtifact)
+        this.deps.postMessage({ type: 'PERCEPTION_RAW', payload }, transferList)
+        return
+      }
+
+      // 3b. 兼容旧路径：外部 Omni HTTP 编排（受 MAX_OMNI_CONCURRENT=1 硬串行水闸约束，Spec §9.1）
       let tagRelations: AnalysisWriteSet['tagRelations']
       let description: string | null = null
       if (this.config.omniBaseUrl && plainContent && plainContent.trim().length > 0) {
@@ -437,6 +601,63 @@ export class Stage2OrchestratorRuntime {
         errorMessage,
         retryable
       })
+    }
+  }
+
+  /** Wave 3b 薄 Worker：通过串行水闸调用 Omni /api/perceive（无状态 HTTP，零本地 DB 依赖） */
+  private async requestOmniPerceive(
+    item: WorkerQueueItem,
+    fingerprint: string,
+    signal: AbortSignal
+  ): Promise<Record<string, any> | null> {
+    const baseUrl = this.config.omniBaseUrl?.replace(/\/+$/, '')
+    if (!baseUrl || typeof this.fetchFn !== 'function') return null
+
+    const timeoutMs = this.config.httpTimeoutMs ?? 30_000
+    const reqController = new AbortController()
+    const onParentAbort = () => reqController.abort()
+    signal.addEventListener('abort', onParentAbort, { once: true })
+    const timeoutTimer = setTimeout(() => reqController.abort(), timeoutMs)
+
+    try {
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+      if (this.config.omniToken) {
+        headers['Authorization'] = `Bearer ${this.config.omniToken}`
+      }
+      const resp = await this.fetchFn(`${baseUrl}/api/perceive`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          file_path: item.physicalPath,
+          file_name: item.fileName,
+          extension: item.extension,
+          file_fingerprint: fingerprint,
+          ...(item.perceiveOptions ?? {})
+        }),
+        signal: reqController.signal
+      })
+      if (!resp.ok) {
+        const httpErr = Object.assign(new Error(`Omni /api/perceive HTTP ${resp.status}`), {
+          status: resp.status
+        })
+        throw httpErr
+      }
+      return (await resp.json()) as Record<string, any>
+    } catch (err) {
+      if (signal.aborted) throw err
+      const status = (err as { status?: number })?.status
+      if (status === 404) {
+        this.deps.postMessage({
+          type: 'LOG',
+          level: 'warn',
+          msg: `[OrchestratorWorker] Omni /api/perceive 返回 404，回退为本地预处理 (queueId=${item.queueId})`
+        })
+        return null
+      }
+      throw err
+    } finally {
+      clearTimeout(timeoutTimer)
+      signal.removeEventListener('abort', onParentAbort)
     }
   }
 

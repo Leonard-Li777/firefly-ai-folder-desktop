@@ -39,6 +39,7 @@ export const TAIL_HOOK_DEBOUNCE_MS = 3000
 
 export interface WriteAckItem {
   queueId: number
+  fileFingerprint?: string
   result: 'ok' | 'stale' | 'error'
   errorKind?: AnalysisErrorKind
   reason?: string
@@ -244,6 +245,7 @@ export class WriteSetBatchDispatcher {
     if (!db) {
       return batch.map(item => ({
         queueId: item.queueId,
+        fileFingerprint: item.fileFingerprint,
         result: 'error',
         errorKind: 'SQLITE_BUSY',
         reason: 'database_unavailable'
@@ -278,7 +280,12 @@ export class WriteSetBatchDispatcher {
           `[WriteSetDispatcher] Pre-step stat 失败 (queueId=${item.queueId}, path=${item.physicalPath}):`,
           statRes.reason
         )
-        results.push({ queueId: item.queueId, result: 'stale', reason: 'file_stat_failed' })
+        results.push({
+          queueId: item.queueId,
+          fileFingerprint: item.fileFingerprint,
+          result: 'stale',
+          reason: 'file_stat_failed'
+        })
         stalePreStepItems.push({ queueId: item.queueId, reason: 'file_stat_failed' })
         continue
       }
@@ -287,7 +294,12 @@ export class WriteSetBatchDispatcher {
       const mtimeChanged =
         Math.abs(currentStat.mtimeMs - item.guard.mtimeMs) > FILE_GUARD_MTIME_TOLERANCE_MS
       if (sizeChanged || mtimeChanged) {
-        results.push({ queueId: item.queueId, result: 'stale', reason: 'file_changed' })
+        results.push({
+          queueId: item.queueId,
+          fileFingerprint: item.fileFingerprint,
+          result: 'stale',
+          reason: 'file_changed'
+        })
         stalePreStepItems.push({ queueId: item.queueId, reason: 'file_changed' })
         continue
       }
@@ -341,6 +353,7 @@ export class WriteSetBatchDispatcher {
     const canonicalDao = new CanonicalDao(db)
     const ftsProjection = new FtsProjectionService(db)
     const committedFingerprints: string[] = []
+    const fanOutAnalyzedFingerprints: string[] = []
     const wakeupFingerprints: string[] = []
     const workspaceDeletes: number[] = []
 
@@ -372,14 +385,25 @@ export class WriteSetBatchDispatcher {
             }
           }
 
-          // Step 2: 逻辑层 FileGuard（严格比对入队快照 file.guard，保护 FAT32 2s 容差）
-          const guardRes = db
-            .prepare(
-              `UPDATE workspace_files
-               SET is_analyzed = 1, last_analyzed_at = CURRENT_TIMESTAMP
-               WHERE id = ? AND file_size = ? AND mtime_ms = ?`
-            )
-            .run(file.workspaceFileId, file.guard.size, file.guard.mtimeMs)
+          // Step 2: 逻辑层 FileGuard（对齐 Pre-step FAT32 2s 容差；markAnalyzed=false 时保持 is_analyzed 不变；可选同步 thumbnail_path）
+          const shouldMarkAnalyzed = file.markAnalyzed !== false ? 1 : 0
+          const guardRes = cachedStmt(
+            db,
+            `UPDATE workspace_files
+             SET is_analyzed = CASE WHEN ? = 1 THEN 1 ELSE is_analyzed END,
+                 last_analyzed_at = CASE WHEN ? = 1 THEN CURRENT_TIMESTAMP ELSE last_analyzed_at END,
+                 thumbnail_path = CASE WHEN ? IS NOT NULL THEN ? ELSE thumbnail_path END
+             WHERE id = ? AND file_size = ? AND ABS(mtime_ms - ?) <= ?`
+          ).run(
+            shouldMarkAnalyzed,
+            shouldMarkAnalyzed,
+            file.thumbnailPath ?? null,
+            file.thumbnailPath ?? null,
+            file.workspaceFileId,
+            file.guard.size,
+            file.guard.mtimeMs,
+            FILE_GUARD_MTIME_TOLERANCE_MS
+          )
 
           if (guardRes.changes === 0) {
             db.exec(`ROLLBACK TO ${spName}`)
@@ -390,6 +414,7 @@ export class WriteSetBatchDispatcher {
             if (!rowExists) {
               results.push({
                 queueId: file.queueId,
+                fileFingerprint: file.fileFingerprint,
                 result: 'stale',
                 reason: 'workspace_row_gone'
               })
@@ -403,6 +428,7 @@ export class WriteSetBatchDispatcher {
             } else {
               results.push({
                 queueId: file.queueId,
+                fileFingerprint: file.fileFingerprint,
                 result: 'stale',
                 reason: 'workspace_row_changed'
               })
@@ -416,13 +442,22 @@ export class WriteSetBatchDispatcher {
             continue
           }
 
-          // Step 3: files UPSERT（仅写 §5.3 白名单字段，严禁覆盖 rating_user_override/sync_status/smart_name*/id）
+          // Step 3: files UPSERT（仅写 §5.3 白名单字段；可选支持 simple 模式 machineSmartName 写入白名单，严禁覆盖 user 覆写）
           const fu = file.filesUpdate
+          const machineName =
+            file.machineSmartName?.source === 'machine' &&
+            file.machineSmartName.smartName.trim().length > 0
+              ? file.machineSmartName.smartName.trim()
+              : null
+          const machineRawName = machineName
+            ? (file.machineSmartName?.rawSmartName ?? machineName)
+            : null
           const fileRow = db
             .prepare(
               `INSERT INTO files (
-                 file_fingerprint, description, size, extension, file_group, author, language, meta, modified_at
-               ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+                 file_fingerprint, description, size, extension, file_group, author, language, meta,
+                 smart_name, raw_smart_name, smart_name_source, modified_at
+               ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
                ON CONFLICT(file_fingerprint) DO UPDATE SET
                  description = COALESCE(excluded.description, files.description),
                  size = COALESCE(excluded.size, files.size),
@@ -431,6 +466,24 @@ export class WriteSetBatchDispatcher {
                  author = COALESCE(excluded.author, files.author),
                  language = COALESCE(excluded.language, files.language),
                  meta = COALESCE(excluded.meta, files.meta),
+                 smart_name = CASE
+                   WHEN excluded.smart_name IS NOT NULL
+                        AND (files.smart_name IS NULL OR trim(files.smart_name) = '' OR COALESCE(files.smart_name_source, '') != 'user')
+                     THEN excluded.smart_name
+                   ELSE files.smart_name
+                 END,
+                 raw_smart_name = CASE
+                   WHEN excluded.smart_name IS NOT NULL
+                        AND (files.smart_name IS NULL OR trim(files.smart_name) = '' OR COALESCE(files.smart_name_source, '') != 'user')
+                     THEN excluded.raw_smart_name
+                   ELSE files.raw_smart_name
+                 END,
+                 smart_name_source = CASE
+                   WHEN excluded.smart_name IS NOT NULL
+                        AND (files.smart_name IS NULL OR trim(files.smart_name) = '' OR COALESCE(files.smart_name_source, '') != 'user')
+                     THEN 'machine'
+                   ELSE files.smart_name_source
+                 END,
                  modified_at = CURRENT_TIMESTAMP
                RETURNING id, smart_name, description, author`
             )
@@ -442,7 +495,10 @@ export class WriteSetBatchDispatcher {
               fu.fileGroup ?? null,
               fu.author ?? null,
               fu.language ?? null,
-              fu.meta ?? '{}'
+              fu.meta ?? '{}',
+              machineName,
+              machineRawName,
+              machineName ? 'machine' : null
             ) as {
             id: number
             smart_name: string | null
@@ -554,12 +610,60 @@ export class WriteSetBatchDispatcher {
             )
           }
 
-          // Step 5: file_tag_relations 集合替换（按 source 域清除 + 主键三元组排序写入 path_id）
+          // Step 4b: 可选视频 0 号切片首段 UPSERT（支持首次 INSERT 与重试覆写）
+          if (file.videoSeg0Upsert) {
+            const seg0 = file.videoSeg0Upsert
+            const nowSegMs = Date.now()
+            cachedStmt(
+              db,
+              `INSERT INTO file_video_segments (
+                 id, file_id, segment_index, start_pts_sec, end_pts_sec,
+                 frame_count, visual_embedded_count, asr_transcript_chars,
+                 status, attempt_count, params_hash, error_message, created_at, updated_at
+               ) VALUES (?, ?, 0, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?)
+               ON CONFLICT(file_id, segment_index) DO UPDATE SET
+                 start_pts_sec = excluded.start_pts_sec,
+                 end_pts_sec = excluded.end_pts_sec,
+                 frame_count = excluded.frame_count,
+                 visual_embedded_count = excluded.visual_embedded_count,
+                 asr_transcript_chars = excluded.asr_transcript_chars,
+                 status = excluded.status,
+                 attempt_count = file_video_segments.attempt_count + 1,
+                 params_hash = excluded.params_hash,
+                 error_message = excluded.error_message,
+                 updated_at = excluded.updated_at`
+            ).run(
+              `${file.fileFingerprint}#seg0`,
+              file.fileFingerprint,
+              seg0.startPtsSec,
+              seg0.endPtsSec,
+              seg0.frameCount,
+              seg0.visualEmbeddedCount,
+              seg0.asrTranscriptChars,
+              seg0.status,
+              seg0.paramsHash,
+              seg0.errorMessage ?? null,
+              nowSegMs,
+              nowSegMs
+            )
+          }
+
+          // Step 5: file_tag_relations 集合替换（优先 clearTagGroups + AND source != 'user' 纵深防御，兼容 replaceSource）
           if (file.tagRelations !== undefined) {
-            const replaceSource = file.tagReplaceSource ?? 'ai'
-            db.prepare(
-              `DELETE FROM file_tag_relations WHERE file_fingerprint = ? AND source = ?`
-            ).run(file.fileFingerprint, replaceSource)
+            const clearGroups = file.tagClearPolicy?.clearTagGroups
+            if (clearGroups && clearGroups.length > 0) {
+              const placeholders = clearGroups.map(() => '?').join(', ')
+              db.prepare(
+                `DELETE FROM file_tag_relations
+                 WHERE file_fingerprint = ? AND tag_group IN (${placeholders}) AND source != 'user'`
+              ).run(file.fileFingerprint, ...clearGroups)
+            } else {
+              const replaceSource =
+                file.tagClearPolicy?.replaceSource ?? file.tagReplaceSource ?? 'ai'
+              db.prepare(
+                `DELETE FROM file_tag_relations WHERE file_fingerprint = ? AND source = ?`
+              ).run(file.fileFingerprint, replaceSource)
+            }
 
             const sortedRels = [...file.tagRelations].sort((a, b) => {
               const cmpTag = a.tagCode.localeCompare(b.tagCode)
@@ -629,21 +733,39 @@ export class WriteSetBatchDispatcher {
             file.workspaceFileId
           )
 
-          // Step 8: analysis_queue 状态更新为 completed
-          cachedStmt(
-            db,
-            `UPDATE analysis_queue
-             SET status = 'completed', end_time = CURRENT_TIMESTAMP, claimed_at = NULL,
-                 result = ?, progress = ?, updated_at = CURRENT_TIMESTAMP
-             WHERE id = ? AND status = 'analyzing'`
-          ).run(file.queueUpdate?.result ?? null, file.queueUpdate?.progress ?? 100, file.queueId)
+          // Step 8: analysis_queue 状态更新（仅更新既有列；仅 status === 'completed' 写 end_time，pending 保持 end_time IS NULL）
+          const targetQueueStatus = file.queueUpdate?.status ?? 'completed'
+          if (targetQueueStatus === 'completed') {
+            cachedStmt(
+              db,
+              `UPDATE analysis_queue
+               SET status = 'completed', end_time = CURRENT_TIMESTAMP, claimed_at = NULL,
+                   result = ?, progress = ?, updated_at = CURRENT_TIMESTAMP
+               WHERE id = ? AND status = 'analyzing'`
+            ).run(file.queueUpdate?.result ?? null, file.queueUpdate?.progress ?? 100, file.queueId)
+          } else {
+            cachedStmt(
+              db,
+              `UPDATE analysis_queue
+               SET status = 'pending', end_time = NULL, claimed_at = NULL,
+                   result = ?, progress = ?, updated_at = CURRENT_TIMESTAMP
+               WHERE id = ? AND status = 'analyzing'`
+            ).run(file.queueUpdate?.result ?? null, file.queueUpdate?.progress ?? 50, file.queueId)
+          }
 
           db.exec(`RELEASE ${spName}`)
           committedFingerprints.push(file.fileFingerprint)
+          if (shouldMarkAnalyzed === 1) {
+            fanOutAnalyzedFingerprints.push(file.fileFingerprint)
+          }
           if (file.workspaceDeletes && file.workspaceDeletes.length > 0) {
             workspaceDeletes.push(...file.workspaceDeletes)
           }
-          results.push({ queueId: file.queueId, result: 'ok' })
+          results.push({
+            queueId: file.queueId,
+            fileFingerprint: file.fileFingerprint,
+            result: 'ok'
+          })
         } catch (fileErr) {
           const { kind } = classifyWorkerErrorKind(fileErr)
           // Spec §5.2：仅 SQLITE_FULL / SQLITE_CORRUPT / SQLITE_BUSY 整批回滚，单文件错误只回滚 SAVEPOINT
@@ -675,6 +797,7 @@ export class WriteSetBatchDispatcher {
           )
           results.push({
             queueId: file.queueId,
+            fileFingerprint: file.fileFingerprint,
             result: 'error',
             errorKind: kind,
             reason: errReason
@@ -739,6 +862,7 @@ export class WriteSetBatchDispatcher {
         ...preservedPreStepResults,
         ...validBatch.map(item => ({
           queueId: item.queueId,
+          fileFingerprint: item.fileFingerprint,
           result: 'error' as const,
           errorKind: kind,
           reason: batchReason
@@ -747,8 +871,8 @@ export class WriteSetBatchDispatcher {
     }
 
     // ==================== B5 COMMIT 后非事务尾钩子（Spec §6.3） ====================
-    if (committedFingerprints.length > 0) {
-      this.runPostCommitFanOut(db, committedFingerprints)
+    if (fanOutAnalyzedFingerprints.length > 0) {
+      this.runPostCommitFanOut(db, fanOutAnalyzedFingerprints)
     }
     this.scheduleTailHooks(wakeupFingerprints, workspaceDeletes)
 
@@ -801,7 +925,7 @@ export class WriteSetBatchDispatcher {
          WHERE id = ? AND status = 'processing'`
       ).run(Date.now(), seg.segmentId)
       db.exec('COMMIT')
-      return { queueId: seg.queueId, result: 'ok' }
+      return { queueId: seg.queueId, fileFingerprint: seg.fileFingerprint, result: 'ok' }
     } catch (err) {
       try {
         if (db.inTransaction) db.exec('ROLLBACK')

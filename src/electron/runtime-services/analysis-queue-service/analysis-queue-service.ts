@@ -138,6 +138,8 @@ export class AnalysisQueueService {
   /** Stage2 S-B 数据面路由：按 ANALYSIS_USE_DB_WRITER_PROCESS 特性开关在写进程与本地执行器间分派 */
   private writerSink: WorkerWriteSink
   private workerBridge: WorkerOrchestratorBridge
+  /** Wave 3b：薄 Worker + 独立写进程 WRITE_ACK(fileFingerprint) 触发的 Stage 2→3 交接通知器 */
+  private thinWorkerStageNotifier = new StageNotifier()
   private videoSegmentBackfillWorker: VideoSegmentBackfillWorker
   private currentAbortController: AbortController | null = null
   private abortGeneration = 0
@@ -233,6 +235,15 @@ export class AnalysisQueueService {
     this.workerBridge = new WorkerOrchestratorBridge({
       getDb: () => databaseService.db,
       writeDispatcher: this.writerSink,
+      onWriteAckReceived: ack => {
+        if (ack.result === 'ok' && ack.fileFingerprint) {
+          this.thinWorkerStageNotifier.notify(ack.queueId, {
+            outcome: 'proceed',
+            fingerprint: ack.fileFingerprint,
+            cpuSkipped: false
+          })
+        }
+      },
       onProgress: (queueId, stage, pct) => {
         this.writeDispatcher.updateItemStatus(queueId, 'analyzing', pct, undefined, {
           analysisStage: stage
@@ -464,6 +475,12 @@ export class AnalysisQueueService {
           }
         }
         this.writeDispatcher.emitUpdate()
+      },
+      {
+        isWriterActive: () => useDbWriterProcess() && this.dbWriterProcess.isReady(),
+        acquireLease: (leaseId, timeoutMs) =>
+          this.dbWriterProcess.sendYieldAndWaitAck(leaseId, timeoutMs),
+        releaseLease: leaseId => this.dbWriterProcess.resumeFromUi(leaseId)
       }
     )
 
@@ -1638,6 +1655,11 @@ export class AnalysisQueueService {
   /** 获取 Stage 2 独立 Worker 托管桥（供调度与可观测性检查） */
   public getWorkerBridge(): WorkerOrchestratorBridge {
     return this.workerBridge
+  }
+
+  /** Wave 3b：获取薄 Worker 三段式 Stage 2→3 交接通知器（WRITE_ACK(fileFingerprint) 触发） */
+  public getThinWorkerStageNotifier(): StageNotifier {
+    return this.thinWorkerStageNotifier
   }
 
   /** 获取主进程写微事务执行器（供调度与可观测性检查） */
