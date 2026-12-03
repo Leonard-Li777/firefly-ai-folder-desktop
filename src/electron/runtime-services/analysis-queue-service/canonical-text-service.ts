@@ -351,7 +351,7 @@ export class CanonicalTextService {
       }
 
       const { routeFileToAutoVirtualDirectories } = await import(
-        '../filesystem/virtual-directory-service/virtual-directory-centroid-service'
+        '@pro/smart-clustering/virtual-directory-centroid-service'
       )
       for (const row of wsFiles) {
         routeFileToAutoVirtualDirectories(db, {
@@ -460,7 +460,7 @@ export async function solidifyCanonicalForTerminal(
     await canonicalTextService.solidify(fileFingerprint)
     // AC-1：文件标签/语义文本完成固化后递增工作区变更版本号，令智能聚类会话缓存立即失效重建
     const { notifySmartClusterWorkspaceMutated } = await import(
-      '../filesystem/virtual-directory-service/smart-clustering-orchestrator'
+      '@pro/smart-clustering/smart-clustering-orchestrator'
     )
     notifySmartClusterWorkspaceMutated()
   } catch (err: any) {

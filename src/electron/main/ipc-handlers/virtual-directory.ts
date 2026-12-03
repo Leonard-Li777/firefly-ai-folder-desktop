@@ -1365,7 +1365,7 @@ export function registerVirtualDirectoryIPCHandlers() {
       }
     ) => {
       const { polishClusterDirectoryNames } = await import(
-        '../../runtime-services/filesystem/virtual-directory-service/cluster-name-polisher'
+        '@pro/smart-clustering/cluster-name-polisher'
       )
       return polishClusterDirectoryNames({
         directories: params?.directories || [],
