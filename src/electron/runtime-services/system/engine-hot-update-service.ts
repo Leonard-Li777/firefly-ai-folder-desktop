@@ -265,6 +265,86 @@ function isValidJsonFile(filePath: string): boolean {
 }
 
 /**
+ * 收集 firefly-ai-engine 槽位内所有包含 llama-model-download.exe 的目录（去重）。
+ * 兼容单层布局（slotDir/firefly-ai-engine.exe + slotDir/bin/llama-model-download）
+ * 与二级目录布局（slotDir/bin/firefly-ai-engine.exe + slotDir/bin/llama-model-download）。
+ */
+export function findEngineDownloaderDirsInSlot(slotDir: string, exeDir: string): string[] {
+  const rawRoots = [
+    exeDir,
+    path.join(slotDir, 'bin'),
+    path.join(exeDir, 'bin'),
+    path.join(exeDir, 'build', 'extraResources', 'bin'),
+    path.join(exeDir, 'extraResources', 'bin')
+  ]
+  const seenRoots = new Set<string>()
+  const seenDirs = new Set<string>()
+  const result: string[] = []
+
+  for (const root of rawRoots) {
+    const key = path.resolve(root).toLowerCase()
+    if (seenRoots.has(key) || !fs.existsSync(root)) continue
+    seenRoots.add(key)
+    let entries: fs.Dirent[]
+    try {
+      entries = fs.readdirSync(root, { withFileTypes: true })
+    } catch {
+      continue
+    }
+    for (const ent of entries) {
+      if (!ent.isDirectory()) continue
+      if (ent.name === 'llama-model-download' || ent.name.startsWith('llama-model-download-')) {
+        const dir = path.join(root, ent.name)
+        const dirKey = path.resolve(dir).toLowerCase()
+        if (seenDirs.has(dirKey)) continue
+        if (fs.existsSync(path.join(dir, 'llama-model-download.exe'))) {
+          seenDirs.add(dirKey)
+          result.push(dir)
+        }
+      }
+    }
+  }
+  return result
+}
+
+/**
+ * 只读校验 firefly-ai-engine 槽位内 llama-model-download* 的 App-Local VC++ 14.40+ 全集 CRT 门禁。
+ * 供 reconcileActiveSlotsOnStartup、hotSwapEngine、self-contained 与 existingCheck 四条只读路径复用。
+ */
+export function verifyEngineDownloaderVcrtInSlot(
+  slotDir: string,
+  platform: NodeJS.Platform
+): { ok: boolean; errors: string[] } {
+  if (platform !== 'win32') return { ok: true, errors: [] }
+  const exeDir = path.dirname(resolveExecutableInsideSlot('firefly-ai-engine', slotDir, platform))
+  const downloaderDirs = findEngineDownloaderDirsInSlot(slotDir, exeDir)
+  if (downloaderDirs.length === 0) return { ok: true, errors: [] }
+
+  const errors: string[] = []
+  for (const dlDir of downloaderDirs) {
+    const versions = readVcrtVersionsInDir(dlDir)
+    for (const dll of OMNI_VCRT_CORE_DLLS) {
+      const info = versions[dll]
+      if (!isVcRuntimeVersionSupported(info)) {
+        errors.push(
+          `[llama-model-download] 缺少或版本不合规的 App-Local VC++ CRT: ${dll} (${info ? `${info.text}, machine=0x${info.machine.toString(16)}` : '缺失/不可读'})`
+        )
+      }
+    }
+  }
+  return { ok: errors.length === 0, errors }
+}
+
+/**
+ * 校验目录是否包含全套 4 件 AMD64 且版本 >= 14.40 的合法 VC++ CRT
+ */
+function hasValidCoreVcrtInDir(dir: string): boolean {
+  if (!dir || !fs.existsSync(dir)) return false
+  const versions = readVcrtVersionsInDir(dir)
+  return OMNI_VCRT_CORE_DLLS.every(dll => isVcRuntimeVersionSupported(versions[dll]))
+}
+
+/**
  * 通用无引擎耦合原语：将随包基线 VC++ 14.40+ AMD64 运行库原子落位至目标 exe 同级目录。
  * 严格限定来源为 bundledVcrtSourceDir（禁从 System32 / PATH / 其他槽位借用）。
  * 若目标存在 < 14.40 旧 CRT 或混装，执行整套原子单调升级替换并重跑整套集合门禁。
@@ -1028,38 +1108,34 @@ export class EngineHotUpdateService {
       // Windows 侧对热更槽位内的 llama-model-download* 显式执行 ensureAppLocalVcrt（单调升级 + 全集 CRT 校验），
       // 防止远端热更包自带旧版 <14.40 CRT 或截断 DLL 时穿透至 System32 触发 0xC0000005。
       if (platform === 'win32') {
-        const candidateBinRoots = [
-          path.join(exeDir, 'bin'),
-          path.join(exeDir, 'build', 'extraResources', 'bin'),
-          path.join(exeDir, 'extraResources', 'bin')
-        ].filter(d => fs.existsSync(d))
-        const downloaderDirs: string[] = []
-        for (const binRoot of candidateBinRoots) {
-          for (const ent of fs.readdirSync(binRoot, { withFileTypes: true })) {
-            if (!ent.isDirectory()) continue
-            if (
-              ent.name === 'llama-model-download' ||
-              ent.name.startsWith('llama-model-download-')
-            ) {
-              const dir = path.join(binRoot, ent.name)
-              if (fs.existsSync(path.join(dir, 'llama-model-download.exe'))) {
-                downloaderDirs.push(dir)
-              }
-            }
-          }
-        }
+        const downloaderDirs = findEngineDownloaderDirsInSlot(slotDir, exeDir)
         if (downloaderDirs.length > 0) {
           const bundledVcrtCandidates = [
-            path.join(this.bundledResourcesDir, 'bin', 'omni'),
+            ...(this.bundledResourcesDir
+              ? [path.join(this.bundledResourcesDir, 'bin', 'omni')]
+              : []),
             ...(bundledRoot
-              ? [path.join(bundledRoot, 'build', 'extraResources', 'bin', 'llama-model-download')]
+              ? [
+                  path.join(bundledRoot, 'bin', 'omni'),
+                  path.join(
+                    bundledRoot,
+                    'bin',
+                    'firefly-ai-engine',
+                    'build',
+                    'extraResources',
+                    'bin',
+                    'llama-model-download'
+                  ),
+                  path.join(bundledRoot, 'build', 'extraResources', 'bin', 'llama-model-download'),
+                  path.join(bundledRoot, 'bin', 'llama-model-download')
+                ]
               : [])
-          ].filter(d => fs.existsSync(d))
-          const vcrtSourceDir = bundledVcrtCandidates[0]
+          ]
+          const vcrtSourceDir = bundledVcrtCandidates.find(dir => hasValidCoreVcrtInDir(dir))
           for (const dlDir of downloaderDirs) {
             if (!vcrtSourceDir) {
               errors.push(
-                `llama-model-download 缺少随包 VC++ 14.40+ 运行库来源，无法水合: ${dlDir}`
+                `llama-model-download 缺少合法随包 VC++ 14.40+ 运行库来源，无法水合: ${dlDir}`
               )
               continue
             }
@@ -1143,7 +1219,11 @@ export class EngineHotUpdateService {
             filesInSlot,
             vcrtVersions
           })
-          if (preCheck.ok) return true
+          const dlVcrtCheck =
+            engineId === 'firefly-ai-engine'
+              ? verifyEngineDownloaderVcrtInSlot(active.slotDir, this.platformOverride)
+              : { ok: true, errors: [] }
+          if (preCheck.ok && dlVcrtCheck.ok) return true
 
           // 仅在非运行态（或当前未运行该槽位）允许执行历史旧槽原子修复
           const adapter = this.adapters.get(engineId)
@@ -1302,8 +1382,14 @@ export class EngineHotUpdateService {
         filesInSlot,
         vcrtVersions
       })
-      if (!closure.ok) {
-        throw new Error(`ERR_COMPANION_CLOSURE_FAILED: ${closure.errors.join('; ')}`)
+      const dlVcrtCheck =
+        engineId === 'firefly-ai-engine' && targetSlotExists
+          ? verifyEngineDownloaderVcrtInSlot(targetSlot.slotDir, this.platformOverride)
+          : { ok: true, errors: [] }
+      if (!closure.ok || !dlVcrtCheck.ok) {
+        throw new Error(
+          `ERR_COMPANION_CLOSURE_FAILED: ${closure.errors.concat(dlVcrtCheck.errors).join('; ')}`
+        )
       }
     }
 
@@ -1771,9 +1857,15 @@ export class EngineHotUpdateService {
           filesInSlot,
           vcrtVersions
         })
-        if (!closure.ok) {
+        const dlVcrtCheck =
+          engineId === 'firefly-ai-engine'
+            ? verifyEngineDownloaderVcrtInSlot(stagingDir, this.platformOverride)
+            : { ok: true, errors: [] }
+        if (!closure.ok || !dlVcrtCheck.ok) {
           throw Object.assign(
-            new Error(`ERR_COMPANION_CLOSURE_FAILED: ${closure.errors.join('; ')}`),
+            new Error(
+              `ERR_COMPANION_CLOSURE_FAILED: ${closure.errors.concat(dlVcrtCheck.errors).join('; ')}`
+            ),
             { code: 'ERR_COMPANION_CLOSURE_FAILED' as const }
           )
         }
@@ -1799,7 +1891,11 @@ export class EngineHotUpdateService {
           filesInSlot: existingFiles,
           vcrtVersions: existingVcrt
         })
-        if (existingCheck.ok) {
+        const existingDlCheck =
+          engineId === 'firefly-ai-engine'
+            ? verifyEngineDownloaderVcrtInSlot(slotDir, this.platformOverride)
+            : { ok: true, errors: [] }
+        if (existingCheck.ok && existingDlCheck.ok) {
           this.safeRemoveStagingDir(stagingDir)
           return {
             version: envelope.payload.version,
