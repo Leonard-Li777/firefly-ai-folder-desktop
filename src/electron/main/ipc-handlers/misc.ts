@@ -11,6 +11,7 @@ import { iconExtractorClient } from '../icon-extractor-client'
 import { ConfigOrchestrator } from '../../config/config-orchestrator'
 import { databaseService } from '../../runtime-services/database/database-service'
 import { analysisQueueService } from '../../runtime-services/analysis-queue-service'
+import { shouldLazyRecomputeLegacyMachineResult } from '../../runtime-services/analysis-queue-service/legacy-template-recompute'
 import { omniClient } from '../../services/omni-client'
 import {
   logger,
@@ -203,6 +204,16 @@ export function registerMiscIPCHandlers() {
             }
           }
         }
+      }
+
+      // Ticket 11 / ADR-0081：存量旧模板 machine 结果惰性重算探测（严格豁免 user / ai）
+      if (result && result.isAnalyzed && shouldLazyRecomputeLegacyMachineResult(result)) {
+        result.needsLazyRecompute = true
+        logger.debug(
+          LogCategory.MAIN,
+          '[IPC] 命中旧版机器模板签名，标记惰性重算（豁免 user/ai）:',
+          { filePath, smart_name_source: result.smart_name_source }
+        )
       }
 
       return result
