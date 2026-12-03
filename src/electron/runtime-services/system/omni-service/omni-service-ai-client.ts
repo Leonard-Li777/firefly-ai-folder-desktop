@@ -382,6 +382,10 @@ export async function omniAiClusterDocuments(
     disableKeywordJaccard?: boolean
     /** Phase 1A：Balanced 模式全部分散时是否允许打包成单个全局兜底巨簇（标签聚类传 false） */
     allowSingleFallbackCluster?: boolean
+    /** Phase 2：是否对批次主向量执行 All-but-the-Top 轻量均值中心化 */
+    enableMeanCentering?: boolean
+    /** Phase 2：命名策略（'keyword_consensus' | 'ontology_medoid'） */
+    namingStrategy?: 'keyword_consensus' | 'ontology_medoid'
   },
   timeoutMs: number = 30000,
   skipEnsureRunning: boolean = false

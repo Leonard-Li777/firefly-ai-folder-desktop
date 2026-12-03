@@ -916,6 +916,16 @@ export const GENESIS_V1_SCHEMA = `
     blocked_unload_identity     TEXT,
     updated_at_ms               INTEGER NOT NULL DEFAULT 0  -- Unix 毫秒时间戳（Date.now()）
   );
+
+  -- 27. 内容标签文本向量本地缓存表 (Phase 2：按档位与维度隔离，严禁上传云端)
+  CREATE TABLE IF NOT EXISTS tag_embeddings (
+    tag_key                     TEXT NOT NULL,
+    embedding_profile           TEXT NOT NULL,
+    embedding_dim               INTEGER NOT NULL,
+    vector_blob                 BLOB NOT NULL,
+    updated_at                  INTEGER NOT NULL,
+    PRIMARY KEY (tag_key, embedding_profile, embedding_dim)
+  );
 `
 
 /**
@@ -931,6 +941,7 @@ export const migrations: IMigrationConfig[] = [
     up: GENESIS_V1_SCHEMA,
     // down 仅供开发期手动回滚参考；创世建库期（ADR-0038）直接删除数据库文件重建，不执行此脚本
     down: `
+      DROP TABLE IF EXISTS tag_embeddings;
       DROP TABLE IF EXISTS module_runtime_snapshots;
       DROP TABLE IF EXISTS file_video_chunks;
       DROP TABLE IF EXISTS memory_cache;

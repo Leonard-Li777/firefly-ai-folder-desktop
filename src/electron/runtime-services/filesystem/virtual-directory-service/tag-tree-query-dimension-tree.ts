@@ -238,6 +238,7 @@ function isRootDimensionCodeOrName(g: DimensionGroup, viaParentCode?: string | n
 interface PanClusterPlanCluster {
   folderName: string
   conceptCode?: string
+  namingTier?: 'ontology' | 'sememe' | 'medoid' | 'consensus'
   isMedoidFallback?: boolean
   fingerprints: string[]
 }
@@ -254,6 +255,69 @@ interface PanClusterCacheEntry {
 }
 
 const GEMMA_MRL_DIMS = new Set([256, 512, 768])
+
+/** Phase 2：单标签传入文件共现视图的最大采样指纹数 */
+const MAX_TAG_COOCCURRENCE_FINGERPRINTS = 20
+
+/**
+ * Phase 2：从本地主库 `tag_embeddings` 防御性批量读取标签文本向量缓存
+ * - 按 200 分块避免触发 SQLite 变量上限；
+ * - 若表尚未创建（如轻量测试内存库）或格式不匹配，安全降级返回空 Map 不阻塞聚类链路。
+ */
+function loadCachedTagEmbeddings(
+  db: any,
+  tagKeys: string[],
+  embeddingProfile: string,
+  embeddingDim: number
+): Map<string, number[]> {
+  const result = new Map<string, number[]>()
+  if (!db || typeof db.prepare !== 'function' || tagKeys.length === 0 || embeddingDim <= 0) {
+    return result
+  }
+  const uniqueKeys = Array.from(new Set(tagKeys.filter(k => Boolean(k && k.trim()))))
+  if (uniqueKeys.length === 0) return result
+
+  const CHUNK_SIZE = 200
+  try {
+    for (let i = 0; i < uniqueKeys.length; i += CHUNK_SIZE) {
+      const chunk = uniqueKeys.slice(i, i + CHUNK_SIZE)
+      const placeholders = chunk.map(() => '?').join(',')
+      const rows = db
+        .prepare(
+          `SELECT tag_key, vector_blob FROM tag_embeddings WHERE embedding_profile = ? AND embedding_dim = ? AND tag_key IN (${placeholders})`
+        )
+        .all(embeddingProfile, embeddingDim, ...chunk) as Array<{
+        tag_key: string
+        vector_blob: Buffer | Uint8Array | null
+      }>
+      for (const row of rows) {
+        const blob = row.vector_blob
+        if (!blob || blob.byteLength !== embeddingDim * 4) continue
+        const view = new Float32Array(blob.buffer, blob.byteOffset, embeddingDim)
+        const vec = new Array<number>(embeddingDim)
+        let valid = true
+        for (let d = 0; d < embeddingDim; d++) {
+          const val = view[d]
+          if (!Number.isFinite(val)) {
+            valid = false
+            break
+          }
+          vec[d] = val
+        }
+        if (valid) {
+          result.set(row.tag_key, vec)
+        }
+      }
+    }
+  } catch (err) {
+    logger.debug(
+      LogCategory.VIRTUAL_DIRECTORY,
+      '[TagTreeQuery] 读取 tag_embeddings 本地缓存跳过（表未初始化或查询降级）:',
+      err
+    )
+  }
+  return result
+}
 
 /** 复用 ConfigOrchestrator 解析当前激活的向量档位与目标维度 */
 function resolveActiveEmbeddingProfileAndDim(): {
@@ -3571,7 +3635,7 @@ export const tagTreeQueryDimensionTreeMixin = {
         if (domainTags.length < 2) {
           return { domain, clusters: [], unclusteredTags: domainTags }
         }
-        const res = await this.clusterDomainTagSubset(g, domain, domainTags)
+        const res = await this.clusterDomainTagSubset(g, domain, domainTags, tagFilesMap)
         return { domain, clusters: res.clusters, unclusteredTags: res.unclusteredTags }
       })
     )
@@ -3812,7 +3876,10 @@ export const tagTreeQueryDimensionTreeMixin = {
             clusterMemberCount: memberTags.length,
             fromControlledTree: true,
             order: 9999,
-            sort_order: 9999
+            sort_order: 9999,
+            ...(cluster.conceptCode ? { conceptCode: cluster.conceptCode } : {}),
+            ...(cluster.namingTier ? { namingTier: cluster.namingTier } : {}),
+            ...(cluster.isMedoidFallback ? { isMedoidFallback: true } : {})
           }
         }
         clusterParentTags.push(clusterParentTag)
@@ -3894,9 +3961,16 @@ export const tagTreeQueryDimensionTreeMixin = {
   async clusterDomainTagSubset(
     g: DimensionGroup,
     domain: MediaDomain,
-    domainTags: DimensionTag[]
+    domainTags: DimensionTag[],
+    tagFilesMap?: Map<string, Set<string>>
   ): Promise<{
-    clusters: Array<{ folderName: string; tags: DimensionTag[] }>
+    clusters: Array<{
+      folderName: string
+      conceptCode?: string
+      namingTier?: 'ontology' | 'sememe' | 'medoid' | 'consensus'
+      isMedoidFallback?: boolean
+      tags: DimensionTag[]
+    }>
     unclusteredTags: DimensionTag[]
   }> {
     if (domainTags.length < 2) {
@@ -3906,17 +3980,38 @@ export const tagTreeQueryDimensionTreeMixin = {
     const { embeddingProfile, embeddingDim } = resolveActiveEmbeddingProfileAndDim()
     const tagToFingerprint = new Map<DimensionTag, string>()
     const tagByFingerprint = new Map<string, DimensionTag>()
+    const tagKeysForCache = domainTags.map(t => t.code || t.tagValue || '').filter(Boolean)
+    const cachedTagEmbeddings = loadCachedTagEmbeddings(
+      this.db,
+      tagKeysForCache,
+      embeddingProfile,
+      embeddingDim
+    )
     const clusterDocs: OmniClusterDocument[] = domainTags.map((tag, idx) => {
       const fp = tag.code || `${g.code || g.id}__${domain}__${tag.tagValue || idx}`
       tagByFingerprint.set(fp, tag)
       tagToFingerprint.set(tag, fp)
+      const cachedVec =
+        (tag.code ? cachedTagEmbeddings.get(tag.code) : undefined) ||
+        (tag.tagValue ? cachedTagEmbeddings.get(tag.tagValue) : undefined)
+      // 采样关联文件指纹集（至多 20 个），用于 Omni Phase 2 文件共现 Jaccard 视图
+      let sampledFps: string[] | undefined
+      if (tagFilesMap && tagFilesMap.size > 0) {
+        const filesSet =
+          (tag.code ? tagFilesMap.get(tag.code) : undefined) ||
+          (tag.tagValue ? tagFilesMap.get(tag.tagValue) : undefined)
+        if (filesSet && filesSet.size > 0) {
+          sampledFps = Array.from(filesSet).slice(0, MAX_TAG_COOCCURRENCE_FINGERPRINTS)
+        }
+      }
       return {
         fingerprint: fp,
-        embedding: [],
+        embedding: cachedVec ?? [],
         keywords: [tag.tagValue],
         embeddingText: tag.tagValue,
-        preferEmbeddingText: true,
-        fileCategory: domain
+        preferEmbeddingText: !cachedVec,
+        fileCategory: domain,
+        ...(sampledFps ? { fileFingerprints: sampledFps } : {})
       }
     })
 
@@ -3924,10 +4019,22 @@ export const tagTreeQueryDimensionTreeMixin = {
     const materializePlan = (
       planClusters: PanClusterPlanCluster[]
     ): {
-      clusters: Array<{ folderName: string; tags: DimensionTag[] }>
+      clusters: Array<{
+        folderName: string
+        conceptCode?: string
+        namingTier?: 'ontology' | 'sememe' | 'medoid' | 'consensus'
+        isMedoidFallback?: boolean
+        tags: DimensionTag[]
+      }>
       unclusteredTags: DimensionTag[]
     } => {
-      const materialized: Array<{ folderName: string; tags: DimensionTag[] }> = []
+      const materialized: Array<{
+        folderName: string
+        conceptCode?: string
+        namingTier?: 'ontology' | 'sememe' | 'medoid' | 'consensus'
+        isMedoidFallback?: boolean
+        tags: DimensionTag[]
+      }> = []
       const assigned = new Set<DimensionTag>()
       for (const cc of planClusters) {
         const matchedTags: DimensionTag[] = []
@@ -3941,6 +4048,9 @@ export const tagTreeQueryDimensionTreeMixin = {
           for (const m of matchedTags) assigned.add(m)
           materialized.push({
             folderName: cc.folderName,
+            conceptCode: cc.conceptCode,
+            namingTier: cc.namingTier,
+            isMedoidFallback: cc.isMedoidFallback,
             tags: matchedTags
           })
         }
@@ -4009,7 +4119,9 @@ export const tagTreeQueryDimensionTreeMixin = {
               clusteringMode: 'balanced',
               minClusterSize: 2,
               disableKeywordJaccard: true,
-              allowSingleFallbackCluster: false
+              allowSingleFallbackCluster: false,
+              enableMeanCentering: true,
+              namingStrategy: 'ontology_medoid'
             },
             600,
             true // skipEnsureRunning: 严禁触发冷启动阻塞或重启守护进程
@@ -4028,6 +4140,9 @@ export const tagTreeQueryDimensionTreeMixin = {
                 if (matchedFps.length >= 2) {
                   planClusters.push({
                     folderName: c.folderName || c.path?.[0] || '推荐分类',
+                    conceptCode: c.conceptCode,
+                    namingTier: c.namingTier,
+                    isMedoidFallback: c.isMedoidFallback,
                     fingerprints: matchedFps
                   })
                 }
