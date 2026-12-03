@@ -147,8 +147,14 @@ describe('AnalysisWriteDispatcher Delta IPC 与 BucketDeltaBuffer 三条不变�
   })
 
   it('不变量 #1：同窗口 full 优先覆盖 delta 并清空待发增量', () => {
+    // 先发首沿打开 5000ms 合帧窗口，再清空记录以观察同一合帧窗口内的仲裁行为
+    dispatcher.emitUpdate({ wsId: 7, frameType: 'full' })
+    sentPayloads.length = 0
+
+    // 同一合帧窗口内先后到达 delta、full、delta：full 必须优先覆盖并清空增量
     dispatcher.updateItemStatus(42, 'analyzing', 60)
     dispatcher.emitUpdate({ wsId: 7, frameType: 'full' })
+    dispatcher.updateItemStatus(42, 'analyzing', 75)
     dispatcher.flush(7)
 
     expect(sentPayloads).toHaveLength(1)
