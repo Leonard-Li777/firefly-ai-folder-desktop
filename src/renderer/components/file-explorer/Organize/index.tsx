@@ -1155,6 +1155,7 @@ export const Organize: React.FC = () => {
                               onStopRescue={handleStopRescue}
                               onUndoLastRescue={handleUndoLastRescue}
                               onApplySuggestedDir={handleApplySuggestedDir}
+                              onGoToSettings={() => navigate('/settings')}
                               hasRescueFailed={hasRescueFailed}
                               progressInfo={progressInfo}
                               draft={draft}
