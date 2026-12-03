@@ -324,16 +324,49 @@ export function useOrganizeTree({
         const prevPreserved = storeState.preservedExistingFilesByPath || {}
         let changed = false
         const nextPreserved: Record<string, any[]> = {}
+        const removedPreservedFiles: any[] = []
         for (const [dirPath, files] of Object.entries(prevPreserved)) {
           const normDir = normalizePathKey(dirPath)
           if (normDir === deletedNorm || normDir.startsWith(`${deletedNorm}/`)) {
             changed = true
+            if (Array.isArray(files)) {
+              removedPreservedFiles.push(...files)
+            }
             continue
           }
           nextPreserved[dirPath] = files
         }
         if (changed) {
           storeState.setPreservedExistingFilesByPath(nextPreserved)
+          // 将被删目录的历史保留文件补入 filesMap 并锁定至「未归类」，防后续滑块重塑时蒸发
+          if (removedPreservedFiles.length > 0) {
+            const nextFilesMap = { ...(storeState.filesMap || {}) }
+            let filesMapChanged = false
+            const pinnedKeysToUnclassified: string[] = []
+            for (const rf of removedPreservedFiles) {
+              const rawId = rf?.fileId ?? rf?.id
+              if (rawId != null) {
+                const keyStr = String(rawId)
+                if (!nextFilesMap[keyStr] && !nextFilesMap[Number(keyStr)]) {
+                  nextFilesMap[keyStr] = rf
+                  filesMapChanged = true
+                }
+                pinnedKeysToUnclassified.push(keyStr)
+              }
+            }
+            if (filesMapChanged) {
+              storeState.setFilesMap(nextFilesMap)
+            }
+            if (pinnedKeysToUnclassified.length > 0) {
+              storeState.setUserPinnedFileMap(prev => {
+                const next = new Map(prev)
+                for (const k of pinnedKeysToUnclassified) {
+                  next.set(k, [UNCLASSIFIED_NAME])
+                }
+                return next
+              })
+            }
+          }
         }
       }
 

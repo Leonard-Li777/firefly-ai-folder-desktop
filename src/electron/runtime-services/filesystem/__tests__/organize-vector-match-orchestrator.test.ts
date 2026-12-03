@@ -5,6 +5,7 @@ import {
   BoundedLruCache,
   OrganizeVectorMatchOrchestrator
 } from '../organize-vector-match-orchestrator'
+import { FileSemanticRepresentationService } from '../file-semantic-representation-service'
 import { SENTINEL_NAMES, logger } from '@firefly/shared'
 import { PathCosineService } from '@firefly/core-engine'
 
@@ -254,6 +255,65 @@ describe('OrganizeVectorMatchOrchestrator (AC-3 / AC-7 / AC-8)', () => {
       expect(warnSpy).toHaveBeenCalledWith(
         expect.anything(),
         expect.stringContaining('目录路径批量嵌入失败')
+      )
+      warnSpy.mockRestore()
+    })
+
+    it('Ticket 05: 文件侧批量 JIT 超过 64 条按 64 分批并应用动态超时，失败批次显式 logger.warn 上报', async () => {
+      const insWf = db.prepare(
+        'INSERT INTO workspace_files (id, file_fingerprint, workspace_id, path, name) VALUES (?, ?, 1, ?, ?)'
+      )
+      const insF = db.prepare(
+        'INSERT INTO files (file_fingerprint, extension, file_group, smart_name, canonical_text) VALUES (?, ?, ?, ?, ?)'
+      )
+      const fileIds: number[] = []
+      for (let i = 1; i <= 70; i++) {
+        fileIds.push(i)
+        insWf.run(i, `fp_jit_${i}`, `/ws/doc_${i}.pdf`, `doc_${i}.pdf`)
+        insF.run(`fp_jit_${i}`, '.pdf', 'document', `文档_${i}`, `语义文本_${i}`)
+      }
+
+      const warnSpy = vi.spyOn(logger, 'warn')
+      const batchCalls: Array<{ count: number; timeoutMs: number }> = []
+      const batchEmbedText = vi.fn(async (texts: string[], opts: any) => {
+        batchCalls.push({ count: texts.length, timeoutMs: opts.timeoutMs })
+        if (batchCalls.length === 2) {
+          throw new Error('simulated jit timeout')
+        }
+        return {
+          vectors: texts.map(() => new Array(384).fill(1 / Math.sqrt(384))),
+          count: texts.length,
+          dim: 384,
+          profile: 'classic_light',
+          durationMs: 1
+        }
+      })
+
+      const service = new FileSemanticRepresentationService({
+        db,
+        omniClient: { getVectors: vi.fn(async () => ({ vectors: [] })) } as any,
+        omniService: { batchEmbedText } as any,
+        configOrchestrator: {
+          getValue: (k: string) => (k === 'AI_EMBEDDING_PROFILE' ? 'classic_light' : 'zh-CN')
+        } as any
+      })
+
+      const evidences = await service.getSemanticEvidences(fileIds, {
+        requireVector: true,
+        readOnly: true
+      })
+
+      expect(batchCalls).toEqual([
+        { count: 64, timeoutMs: 19200 },
+        { count: 6, timeoutMs: 8000 }
+      ])
+      const withVecCount = evidences.filter(
+        e => Array.isArray(e.vector) && e.vector.length === 384
+      ).length
+      expect(withVecCount).toBe(64)
+      expect(warnSpy).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.stringContaining('批量内存 JIT 编码失败')
       )
       warnSpy.mockRestore()
     })
