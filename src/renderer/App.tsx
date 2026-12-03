@@ -125,7 +125,7 @@ const KeepAlivePaneBody: React.FC<{ children: React.ReactNode }> = ({ children }
     el.inert = !visible
     if (!visible) {
       const active = document.activeElement
-      if (active instanceof HTMLElement && el.contains(active)) {
+      if ((active instanceof HTMLElement || active instanceof SVGElement) && el.contains(active)) {
         active.blur()
       }
     }

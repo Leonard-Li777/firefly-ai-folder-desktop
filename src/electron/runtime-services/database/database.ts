@@ -90,6 +90,39 @@ export const GENESIS_FILE_VIDEO_SEGMENTS_DDL = `
 `
 
 /**
+ * 泛维度聚类快照与用户覆盖表创世 DDL（前置单源常量，供 GENESIS_V1_SCHEMA 与旧库自愈复用）
+ */
+export const GENESIS_PAN_CLUSTER_TABLES_DDL = `
+  -- 28. 泛维度聚类快照本地持久化表 (Phase 3：工作区级质心与成员快照，供 <5ms SWR 读路径与 O(K) 增量吸附，严禁上传云端)
+  CREATE TABLE IF NOT EXISTS pan_cluster_snapshots (
+    workspace_id                TEXT NOT NULL,
+    root_group_code             TEXT NOT NULL,
+    media_domain                TEXT NOT NULL,
+    cluster_id                  TEXT NOT NULL,
+    concept_code                TEXT,
+    display_name                TEXT NOT NULL,
+    naming_tier                 TEXT NOT NULL,
+    centroid_blob               BLOB,
+    member_tag_keys_json        TEXT NOT NULL,
+    embedding_profile           TEXT NOT NULL,
+    updated_at                  INTEGER NOT NULL,
+    PRIMARY KEY (workspace_id, root_group_code, media_domain, cluster_id)
+  );
+
+  -- 29. 泛维度聚类用户显式覆盖表 (Phase 3：rename / pin / split / move_member，用户意图永不被自动聚类覆写)
+  CREATE TABLE IF NOT EXISTS user_cluster_overrides (
+    workspace_id                TEXT NOT NULL,
+    root_group_code             TEXT NOT NULL,
+    override_id                 TEXT NOT NULL,
+    override_type               TEXT NOT NULL CHECK (override_type IN ('rename', 'pin', 'split', 'move_member')),
+    target_cluster_id           TEXT NOT NULL,
+    payload_json                TEXT NOT NULL,
+    updated_at                  INTEGER NOT NULL,
+    PRIMARY KEY (workspace_id, root_group_code, override_id)
+  );
+`
+
+/**
  * 维度树首屏加载极致提速：精准部分覆盖索引 + 本地持久化 SWR 快照表 + 内核 Trigger 版本号。
  * 单一事实源常量（声明前置于 GENESIS_V1_SCHEMA，防 TDZ），同时供已有 version=1 开发旧库在 ensureCompatibilityTables 中幂等补建。
  * 详见 L3 Spec: docs/specs/dimension-tree-first-load-perf-and-elevation-spec.md §3.1
@@ -239,13 +272,20 @@ export const GENESIS_DIMENSION_TREE_SNAPSHOT_DDL = `
 `
 
 export function ensureDimensionTreeSnapshotTable(db: Database): boolean {
-  const hasSnapshotTable = db
+  // 校验必需表与哨兵触发器是否全部就位，防止早期半残状态或早于泛维度表创建的 version=1 旧库遗漏触发器
+  const existing = db
     .prepare(
-      `SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'dimension_tree_snapshots'`
+      `SELECT name FROM sqlite_master
+       WHERE (type = 'table' AND name IN ('pan_cluster_snapshots', 'user_cluster_overrides', 'dimension_tree_snapshots'))
+          OR (type = 'trigger' AND name = 'trg_dim_rev_ws_delete')`
     )
-    .get()
-  if (hasSnapshotTable) return false
-  db.exec(GENESIS_DIMENSION_TREE_SNAPSHOT_DDL)
+    .all() as Array<{ name: string }>
+  if (existing.length === 4) return false
+
+  db.transaction(() => {
+    db.exec(GENESIS_PAN_CLUSTER_TABLES_DDL)
+    db.exec(GENESIS_DIMENSION_TREE_SNAPSHOT_DDL)
+  })()
   return true
 }
 
@@ -1109,33 +1149,7 @@ export const GENESIS_V1_SCHEMA = `
     PRIMARY KEY (tag_key, embedding_profile, embedding_dim)
   );
 
-  -- 28. 泛维度聚类快照本地持久化表 (Phase 3：工作区级质心与成员快照，供 <5ms SWR 读路径与 O(K) 增量吸附，严禁上传云端)
-  CREATE TABLE IF NOT EXISTS pan_cluster_snapshots (
-    workspace_id                TEXT NOT NULL,
-    root_group_code             TEXT NOT NULL,
-    media_domain                TEXT NOT NULL,
-    cluster_id                  TEXT NOT NULL,
-    concept_code                TEXT,
-    display_name                TEXT NOT NULL,
-    naming_tier                 TEXT NOT NULL,
-    centroid_blob               BLOB,
-    member_tag_keys_json        TEXT NOT NULL,
-    embedding_profile           TEXT NOT NULL,
-    updated_at                  INTEGER NOT NULL,
-    PRIMARY KEY (workspace_id, root_group_code, media_domain, cluster_id)
-  );
-
-  -- 29. 泛维度聚类用户显式覆盖表 (Phase 3：rename / pin / split / move_member，用户意图永不被自动聚类覆写)
-  CREATE TABLE IF NOT EXISTS user_cluster_overrides (
-    workspace_id                TEXT NOT NULL,
-    root_group_code             TEXT NOT NULL,
-    override_id                 TEXT NOT NULL,
-    override_type               TEXT NOT NULL CHECK (override_type IN ('rename', 'pin', 'split', 'move_member')),
-    target_cluster_id           TEXT NOT NULL,
-    payload_json                TEXT NOT NULL,
-    updated_at                  INTEGER NOT NULL,
-    PRIMARY KEY (workspace_id, root_group_code, override_id)
-  );
+  ${GENESIS_PAN_CLUSTER_TABLES_DDL}
 
   -- 30. 维度树首屏加载极致提速：精准部分覆盖索引 + 本地持久化 SWR 快照表 + 内核 Trigger 版本号
   -- 详见 L3 Spec: docs/specs/dimension-tree-first-load-perf-and-elevation-spec.md §3.1
