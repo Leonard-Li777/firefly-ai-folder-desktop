@@ -420,6 +420,7 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
       const nextSeq = ++searchSeqRef.current
       setSettledSearchSeq(nextSeq)
       setWorkspaceSearchResults([])
+      useSearchStore.getState().setSearchTokens([])
       isWaitingPhase3Ref.current = false
       handledPhase2SeqRef.current = -1
       handledPhase3SeqRef.current = -1
@@ -432,6 +433,8 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
     }
 
     const keyword = realDirectoryKeyword.trim()
+    // Spec v1.4 §2.4：发起新搜索前清空旧 searchTokens，消除旧词残留高亮窗口期
+    useSearchStore.getState().setSearchTokens([])
     setIsSearchingAllDirs(true)
     const currentSeq = ++searchSeqRef.current
 
