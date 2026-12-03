@@ -17,8 +17,8 @@ interface VirtualDirectoryFileListProps {
   activeItem: any | null
   handleFileListFileSelect: (newSelection: any[], isFromCheckbox?: boolean) => void
   handleFileListDirectoryChange: (path: string) => void
-  viewMode: 'list' | 'grid' | 'waterfall' | 'table' | 'search-list'
-  setViewMode: (mode: 'list' | 'grid' | 'waterfall' | 'table' | 'search-list') => void
+  viewMode: 'list' | 'grid' | 'waterfall' | 'search-list'
+  setViewMode: (mode: 'list' | 'grid' | 'waterfall' | 'search-list') => void
   currentWorkspaceDirectory: any
   isSplitView: boolean
   loadTree: () => void

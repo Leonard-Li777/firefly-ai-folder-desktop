@@ -20,6 +20,7 @@ import * as os from 'node:os'
 import * as path from 'node:path'
 import { monitorEventLoopDelay } from 'node:perf_hooks'
 import Database from 'better-sqlite3'
+import { ensureTagPath } from '@firefly/shared'
 import {
   compressText,
   decompressText,
@@ -54,14 +55,28 @@ function seedFileAndQueue(
     mtimeMs: number
     fingerprint?: string | null
   }
-): { workspaceFileId: number; queueId: number } {
-  const wsId = opts.workspaceId ?? 1
+): { workspaceId: number; workspaceFileId: number; queueId: number } {
+  const wsPath = path.dirname(opts.filePath)
   db.prepare(
-    `INSERT OR IGNORE INTO workspace_directories (id, path, name, type) VALUES (?, ?, ?, 'SPEEDY')`
-  ).run(wsId, path.dirname(opts.filePath), `ws-${wsId}`)
+    `INSERT OR IGNORE INTO workspaces (name, path, is_active) VALUES ('test-ws', ?, 1)`
+  ).run(wsPath)
+  const wsRow = db.prepare(`SELECT workspace_id FROM workspaces WHERE path = ?`).get(wsPath) as {
+    workspace_id: number
+  }
+  const workspaceId = wsRow.workspace_id
+
   db.prepare(
-    `INSERT OR IGNORE INTO directories (id, workspace_id, path, name) VALUES (?, ?, ?, ?)`
-  ).run(wsId, wsId, path.dirname(opts.filePath), `dir-${wsId}`)
+    `INSERT OR IGNORE INTO workspace_directories (workspace_id, path, name) VALUES (?, ?, 'root')`
+  ).run(workspaceId, wsPath)
+  const dirRow = db
+    .prepare(`SELECT id FROM workspace_directories WHERE workspace_id = ? AND path = ?`)
+    .get(workspaceId, wsPath) as { id: number }
+
+  if (opts.fingerprint) {
+    db.prepare(
+      `INSERT OR IGNORE INTO files (file_fingerprint, size, extension) VALUES (?, ?, ?)`
+    ).run(opts.fingerprint, opts.size, path.extname(opts.filePath) || '.bin')
+  }
 
   const wfRes = db
     .prepare(
@@ -69,18 +84,25 @@ function seedFileAndQueue(
          (file_fingerprint, workspace_id, directory_id, path, name, is_analyzed, file_size, mtime_ms)
        VALUES (?, ?, ?, ?, ?, 0, ?, ?)`
     )
-    .run(opts.fingerprint ?? null, wsId, wsId, opts.filePath, opts.name, opts.size, opts.mtimeMs)
+    .run(
+      opts.fingerprint ?? null,
+      workspaceId,
+      dirRow.id,
+      opts.filePath,
+      opts.name,
+      opts.size,
+      opts.mtimeMs
+    )
   const workspaceFileId = Number(wfRes.lastInsertRowid)
 
   const qRes = db
     .prepare(
-      `INSERT INTO analysis_queue
-         (item_type, item_id, workspace_id, path, name, status, priority, claimed_at)
-       VALUES ('file', ?, ?, ?, ?, 'analyzing', 1, CURRENT_TIMESTAMP)`
+      `INSERT INTO analysis_queue (item_id, item_type, task_type, status, claimed_at)
+       VALUES (?, 'file', 'analysis', 'analyzing', CURRENT_TIMESTAMP)`
     )
-    .run(workspaceFileId, wsId, opts.filePath, opts.name)
+    .run(workspaceFileId)
 
-  return { workspaceFileId, queueId: Number(qRes.lastInsertRowid) }
+  return { workspaceId, workspaceFileId, queueId: Number(qRes.lastInsertRowid) }
 }
 
 function percentile(values: number[], p: number): number {
@@ -169,20 +191,17 @@ describe('Wave 3b Thin Worker & AnalysisWriteSet Cutover (Ticket 04)', () => {
 
     // 预置 1 条 user 手动标签（哪怕异常落入 fact 组，也绝不能被 clearTagGroups 误删）和 1 条旧 rule 标签
     db.prepare(
-      `INSERT INTO files (file_fingerprint, extension, smart_name, smart_name_source)
-       VALUES ('fp-full-video-01', '.mp4', '用户手改名', 'user')`
+      `UPDATE files SET smart_name = '用户手改名', smart_name_source = 'user' WHERE file_fingerprint = 'fp-full-video-01'`
     ).run()
-    db.prepare(
-      `INSERT INTO tag_paths (id, code_path, depth) VALUES (101, '/builtin.file_type/builtin.video', 2)`
-    ).run()
+    const existingPathId = ensureTagPath(db, '/builtin.file_type/builtin.video')
     const now = Date.now()
     db.prepare(
       `INSERT INTO file_tag_relations
          (file_fingerprint, tag_code, via_parent_code, path_id, tag_group, confidence, source, sync_status, created_at, updated_at, meta)
        VALUES
-         ('fp-full-video-01', 'user.keep_me', 'builtin.file_type', 101, 'fact', 1.0, 'user', 0, ?, ?, '{}'),
-         ('fp-full-video-01', 'rule.old_fact', 'builtin.file_type', 101, 'fact', 0.9, 'rule', 0, ?, ?, '{}')`
-    ).run(now, now, now, now)
+         ('fp-full-video-01', 'user.keep_me', 'builtin.file_type', ?, 'fact', 1.0, 'user', 0, ?, ?, '{}'),
+         ('fp-full-video-01', 'rule.old_fact', 'builtin.file_type', ?, 'fact', 0.9, 'rule', 0, ?, ?, '{}')`
+    ).run(existingPathId, now, now, existingPathId, now, now)
 
     const acks: WriteAckItem[] = []
     const dispatcher = new WriteSetBatchDispatcher({

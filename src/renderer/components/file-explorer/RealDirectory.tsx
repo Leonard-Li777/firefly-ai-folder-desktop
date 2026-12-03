@@ -221,8 +221,10 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
   const realDirectoryKeyword = useSearchStore(s => s.realDirectoryKeyword)
   const clearRealDirectorySearch = useSearchStore(s => s.clearRealDirectorySearch)
 
-  const [viewMode, setViewMode] = useState<'list' | 'grid' | 'waterfall' | 'table' | 'search-list'>(
-    configDefaultView || 'list'
+  const [viewMode, setViewMode] = useState<'list' | 'grid' | 'waterfall' | 'search-list'>(
+    (configDefaultView as string) === 'table'
+      ? 'list'
+      : (configDefaultView as 'list' | 'grid' | 'waterfall' | 'search-list') || 'list'
   )
 
   // 搜索关键词非空时自动切换至 search-list 视图，清空后恢复原模式
