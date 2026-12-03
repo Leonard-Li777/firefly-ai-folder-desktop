@@ -445,4 +445,48 @@ describe('WorkflowSemanticMatcherService (Stage B)', () => {
     expect(text).toContain('包含的子目录有：创意封面秒设计、朋友圈图文、工作流、萤核智能文件夹')
     expect(text).toContain('包含的主要文件有：workflow')
   })
+
+  it('回归防冷启动中止: gemma_unified 后台预热 (>=16套官方工作流) 应使用 60s 超时预算而非 15s', async () => {
+    const manyWorkflows: LocalWorkflowRecord[] = Array.from({ length: 16 }, (_, idx) => ({
+      id: `builtin.workflow.prewarm-gemma-${idx}`,
+      name: `预热工作流_${idx}`,
+      summary: `用于验证 gemma 冷启动预热超时_${idx}`,
+      persona: 'general',
+      preset_directory_tree: { name: `目录_${idx}` },
+      workspace_config: { extensionWeights: { '.pdf': 1 } },
+      extensionWeights: { '.pdf': 1 },
+      source: 'official',
+      category: 'office',
+      icon: 'folder',
+      is_active: 1
+    }))
+
+    vi.spyOn(ConfigDbManager, 'getInstance').mockReturnValue({
+      getCurrentLanguage: () => 'zh-CN',
+      getLocalWorkflows: () => manyWorkflows
+    } as any)
+
+    const recordedTimeouts: number[] = []
+    vi.spyOn(OmniService, 'getInstance').mockReturnValue({
+      isReady: () => true,
+      resolveEmbeddingTarget: async () => ({ profile: 'gemma_unified', dim: 512 }),
+      batchEmbedText: async (texts: string[], opts?: { timeoutMs?: number }) => {
+        if (typeof opts?.timeoutMs === 'number') {
+          recordedTimeouts.push(opts.timeoutMs)
+        }
+        return {
+          vectors: texts.map(() => [1, 0]),
+          count: texts.length,
+          dim: 512,
+          profile: 'gemma_unified',
+          durationMs: 5
+        }
+      }
+    } as any)
+
+    await matcher.tryPrewarm()
+
+    expect(recordedTimeouts.length).toBeGreaterThanOrEqual(1)
+    expect(recordedTimeouts[0]).toBe(60000)
+  })
 })

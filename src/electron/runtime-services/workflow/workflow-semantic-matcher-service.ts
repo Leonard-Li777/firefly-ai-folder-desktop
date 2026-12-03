@@ -212,8 +212,12 @@ export class WorkflowSemanticMatcherService {
         target,
         undefined
       )
-    } catch {
-      // 预热静默降级
+    } catch (err: any) {
+      // 预热静默降级并保留调试轨迹，避免掩盖异常原因
+      logger.debug(
+        LogCategory.SYSTEM,
+        `[WorkflowSemanticMatcherService] 后台预热工作流向量未完成（按需或稍后重试）: ${err?.message ?? err}`
+      )
     }
   }
 
@@ -460,15 +464,17 @@ export class WorkflowSemanticMatcherService {
       return existing.vectorsById
     }
 
-    // 生产全量工作流 (>=16套) 采用独立后台 Singleflight 计算与 15s 批超时，
-    // 即使某次前台请求因超时提前降级，后台仍会算完并落盘至 lruCache，彻底根治冷启动反复超时死循环
+    // 生产全量工作流 (>=16套) 采用独立后台 Singleflight 计算，
+    // gemma_unified 档位需预留 60s 覆盖冷启动文本塔解密预热窗口（实测约 38.7s），
+    // 即使某次前台请求因 4.5s 预算提前降级，后台仍会算完并落盘至 lruCache，彻底根治冷启动反复超时死循环
     const isFullOfficialCatalog = workflows.length >= 16
     if (isFullOfficialCatalog) {
       let prewarmTask = this.officialPrewarmInflight.get(cacheKey)
       if (!prewarmTask) {
         const omni = OmniService.getInstance()
         const texts = workflows.map(w => this.buildWorkflowSemanticText(w))
-        prewarmTask = this.embedInBatches(omni, texts, target, undefined, 15000)
+        const prewarmTimeoutMs = target.profile.toLowerCase().includes('gemma') ? 60000 : 15000
+        prewarmTask = this.embedInBatches(omni, texts, target, undefined, prewarmTimeoutMs)
           .then(rawVectors => {
             const vectorsById = new Map<string, number[]>()
             for (let i = 0; i < workflows.length; i++) {
