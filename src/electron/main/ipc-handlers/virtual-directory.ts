@@ -9,6 +9,11 @@ import {
 } from '@firefly/shared'
 import { userTierService } from '../../runtime-services/user-tier/user-tier-service'
 import { databaseService } from '../../runtime-services/database/database-service'
+import {
+  upsertUserClusterOverride,
+  type UserClusterOverrideType
+} from '../../runtime-services/filesystem/virtual-directory-service/pan-cluster-persistence'
+import { clearPanDimensionClusterCache } from '../../runtime-services/filesystem/virtual-directory-service/tag-tree-query-dimension-tree'
 import { analysisQueueService } from '../../runtime-services/analysis-queue-service'
 import { t } from '@app/languages'
 import {
@@ -390,6 +395,49 @@ export function registerVirtualDirectoryIPCHandlers() {
         includeAllPresetTags: opts.includeAllPresetTags,
         forceRefresh: opts.forceRefresh
       })
+    }
+  )
+
+  // Phase 3：泛维度聚类用户显式微调覆盖（重命名 / 固定 / 拆分 / 移动成员）
+  ipcMain.handle(
+    'analyzed-directory/apply-pan-cluster-override',
+    async (
+      _event,
+      params: {
+        workspaceId: string | number
+        rootGroupCode: string
+        overrideType: UserClusterOverrideType
+        targetClusterId: string
+        payload?: {
+          newName?: string
+          pinnedMemberKeys?: string[]
+          pinnedDisplayName?: string
+          pinnedMediaDomain?: string
+          memberKey?: string
+          destinationClusterId?: string
+          destinationDisplayName?: string
+        }
+      }
+    ) => {
+      const db = (databaseService as any)?.getDb?.() ?? (databaseService as any)?.db
+      if (!db || !params?.rootGroupCode || !params?.targetClusterId || !params?.overrideType) {
+        return { success: false }
+      }
+      const wsKey = String(params.workspaceId ?? 'default')
+      const overrideId = `${params.overrideType}::${params.targetClusterId}::${params.payload?.memberKey ?? 'group'}`
+      const ok = upsertUserClusterOverride(db, {
+        workspaceId: wsKey,
+        rootGroupCode: params.rootGroupCode,
+        overrideId,
+        overrideType: params.overrideType,
+        targetClusterId: params.targetClusterId,
+        payload: params.payload || {}
+      })
+      if (ok) {
+        clearPanDimensionClusterCache()
+        ;(virtualDirectoryService as any)?.invalidateDimensionGroupsCache?.()
+      }
+      return { success: ok, overrideId }
     }
   )
 

@@ -96,6 +96,10 @@ export interface DimensionTreeSidebarProps {
   initialUnionMode?: UnionMode
   /** 是否正在执行标签筛选查询（为 true 时，最后一次点击的标签行将用小转圈替代数量） */
   isFiltering?: boolean
+  /** 当前工作区 ID（用于 Phase 3 聚类分组右键微调落库） */
+  workspaceId?: string | number
+  /** Phase 3 聚类分组右键微调完成后的刷新回调 */
+  onClusterOverrideApplied?: () => void
 }
 
 // 单独提取的树节点渲染行组件，使用 React.memo 进行细粒度隔离
@@ -189,12 +193,23 @@ const DimensionTreeRow = React.memo<DimensionTreeRowProps>(
     if (row.type === 'tag' && row.tag) {
       const tag = row.tag
       const depth = row.depth || 0
+      const isClusterNode = Boolean(
+        tag.meta?.isClusterNode === true || tag.code?.includes('.cluster_')
+      )
+      const isClusterPinned = Boolean(tag.meta?.isPinned === true)
+      const clusterMemberCount = Number(tag.meta?.clusterMemberCount || 0)
+      const clusterTooltip = isClusterNode
+        ? isClusterPinned
+          ? t('已固定分组 · 包含 {{count}} 个标签', { count: clusterMemberCount })
+          : t('自动归类 · 包含 {{count}} 个标签', { count: clusterMemberCount })
+        : undefined
       return (
         <div
           data-testid="dimension-tree-node"
           data-node-id={tag.codePath || tag.code || row.tagKey || tag.tagValue}
           data-concept-code={tag.code || ''}
           data-lifted={tag.isLifted ? 'true' : 'false'}
+          data-cluster-node={isClusterNode ? 'true' : 'false'}
           className="flex items-center group min-h-[25px] relative h-[26px]"
           style={
             virtualPosStyle
@@ -381,7 +396,41 @@ const DimensionTreeRow = React.memo<DimensionTreeRowProps>(
               }
             }}
             disabled={row.isDisabled}
+            title={clusterTooltip}
+            onContextMenu={e => {
+              if (!isClusterNode) return
+              e.preventDefault()
+              e.stopPropagation()
+              const api = (window as any)?.electronAPI?.analyzedDirectory?.applyPanClusterOverride
+              if (typeof api !== 'function') return
+              const rootGroupCode = tag.dimensionCode || 'builtin.content_tags'
+              const targetClusterId = tag.meta?.clusterId || tag.tagValue
+              // 轻量交互：支持通过上下文事件派发给上层或弹出快速重命名
+              const evt = new CustomEvent('pan-cluster:context-menu', {
+                bubbles: true,
+                detail: {
+                  x: e.clientX,
+                  y: e.clientY,
+                  rootGroupCode,
+                  targetClusterId,
+                  displayName: tag.tagValue,
+                  mediaDomain: tag.meta?.mediaDomain || 'general',
+                  isPinned: isClusterPinned
+                }
+              })
+              e.currentTarget.dispatchEvent(evt)
+            }}
           >
+            {isClusterNode && (
+              <MaterialIcon
+                icon={isClusterPinned ? 'push_pin' : 'auto_awesome'}
+                data-testid="cluster-node-badge"
+                className={cn(
+                  'text-[12px] shrink-0 mr-0.5',
+                  isClusterPinned ? 'text-primary/80' : 'text-muted-foreground/75'
+                )}
+              />
+            )}
             <span data-testid="node-name" className="flex-1 text-left truncate text-current">
               {tag.tagValue}
             </span>

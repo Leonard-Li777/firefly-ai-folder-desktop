@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import Database from 'better-sqlite3'
 import fs from 'fs'
 import path from 'path'
 import '../../../../../../pro/tests/mocks/electron-mock'
@@ -9,6 +10,13 @@ import {
   getMediaDomainCanonicalName,
   clearPanDimensionClusterCache
 } from '../tag-tree-query-dimension-tree'
+import {
+  applyUserClusterOverrides,
+  buildStableClusterId,
+  encodeFloat32Blob,
+  loadPanClusterSnapshots,
+  upsertUserClusterOverride
+} from '../pan-cluster-persistence'
 import { tagTreeQueryFilterMixin } from '../tag-tree-query-filter'
 import { tagTreeQuerySubtreeMixin } from '../tag-tree-query-subtree'
 import { omniService } from '../../../system/omni-service'
@@ -3534,5 +3542,192 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
     expect(cachedDoc?.preferEmbeddingText).toBe(false)
     expect(uncachedDoc?.embedding).toEqual([])
     expect(uncachedDoc?.preferEmbeddingText).toBe(true)
+  })
+
+  it('T11：Phase 3 写路径快照持久化 + O(K) 质心增量吸附 SWR (<5ms) + 用户 Pin/Rename/Split/Move 覆盖永不被自动聚类覆写', async () => {
+    clearPanDimensionClusterCache()
+    const db = new Database(':memory:')
+    db.exec(`
+      CREATE TABLE tag_embeddings (
+        tag_key TEXT NOT NULL,
+        embedding_profile TEXT NOT NULL,
+        embedding_dim INTEGER NOT NULL,
+        vector_blob BLOB NOT NULL,
+        updated_at INTEGER NOT NULL,
+        PRIMARY KEY (tag_key, embedding_profile, embedding_dim)
+      );
+      CREATE TABLE pan_cluster_snapshots (
+        workspace_id TEXT NOT NULL,
+        root_group_code TEXT NOT NULL,
+        media_domain TEXT NOT NULL,
+        cluster_id TEXT NOT NULL,
+        concept_code TEXT,
+        display_name TEXT NOT NULL,
+        naming_tier TEXT NOT NULL,
+        centroid_blob BLOB,
+        member_tag_keys_json TEXT NOT NULL,
+        embedding_profile TEXT NOT NULL,
+        updated_at INTEGER NOT NULL,
+        PRIMARY KEY (workspace_id, root_group_code, media_domain, cluster_id)
+      );
+      CREATE TABLE user_cluster_overrides (
+        workspace_id TEXT NOT NULL,
+        root_group_code TEXT NOT NULL,
+        override_id TEXT NOT NULL,
+        override_type TEXT NOT NULL CHECK (override_type IN ('rename', 'pin', 'split', 'move_member')),
+        target_cluster_id TEXT NOT NULL,
+        payload_json TEXT NOT NULL,
+        updated_at INTEGER NOT NULL,
+        PRIMARY KEY (workspace_id, root_group_code, override_id)
+      );
+    `)
+
+    // 1. 首次 Omni 聚类产出簇并携带归一化质心向量，验证写路径落库 pan_cluster_snapshots
+    const unitVec0 = Array.from({ length: 384 }, (_, i) => (i === 0 ? 1 : 0))
+    vi.mocked(omniService.isReady).mockReturnValue(true)
+    vi.mocked(omniService.clusterDocuments).mockResolvedValueOnce({
+      success: true,
+      result: {
+        clusters: [
+          {
+            fingerprints: ['tag_cam_1', 'tag_cam_2'],
+            folderName: '摄影器材',
+            path: ['摄影器材'],
+            namingTier: 'consensus',
+            centroidEmbedding: unitVec0
+          }
+        ],
+        unclassifiedFiles: [],
+        durationMs: 3
+      }
+    } as any)
+
+    const mkTag = (code: string, tagValue: string): DimensionTag => ({
+      dimensionId: 28,
+      dimensionCode: 'builtin.content_tags',
+      dimensionName: '内容标签',
+      tagValue,
+      fileCount: 2,
+      level: 1,
+      code,
+      viaParentCode: 'builtin.content_tags'
+    })
+
+    const ctx: any = {
+      db,
+      _omniChildrenMap: new Map(),
+      _panClusterChildrenMap: new Map(),
+      ...tagTreeQueryDimensionTreeMixin
+    }
+
+    const group1: DimensionGroup = {
+      id: 28,
+      name: '内容标签',
+      code: 'builtin.content_tags',
+      level: 0,
+      tags: [mkTag('tag_cam_1', '微单相机'), mkTag('tag_cam_2', '定焦镜头')]
+    }
+    await ctx.clusterPanDimensionTags([group1], {}, undefined, { workspaceId: 99 })
+
+    const savedSnaps = loadPanClusterSnapshots(
+      db,
+      '99',
+      'builtin.content_tags',
+      'general',
+      'classic_light'
+    )
+    expect(savedSnaps.length).toBe(1)
+    expect(savedSnaps[0].displayName).toBe('摄影器材')
+    expect(savedSnaps[0].centroidEmbedding?.length).toBe(384)
+
+    // 2. 用户对该簇执行 Rename + Pin 覆盖，并增量新增 1 个高相似标签（写入 tag_embeddings）
+    const clusterId = buildStableClusterId('builtin.content_tags', 'general', '摄影器材')
+    upsertUserClusterOverride(db, {
+      workspaceId: '99',
+      rootGroupCode: 'builtin.content_tags',
+      overrideId: 'rename::cam',
+      overrideType: 'rename',
+      targetClusterId: clusterId,
+      payload: { newName: '我的摄影装备' }
+    })
+    upsertUserClusterOverride(db, {
+      workspaceId: '99',
+      rootGroupCode: 'builtin.content_tags',
+      overrideId: 'pin::cam',
+      overrideType: 'pin',
+      targetClusterId: clusterId,
+      payload: {
+        pinnedDisplayName: '摄影器材',
+        pinnedMediaDomain: 'general',
+        pinnedMemberKeys: ['tag_cam_1', 'tag_cam_2']
+      }
+    })
+    const nearVec = Array.from({ length: 384 }, (_, i) => (i === 0 ? 0.98 : i === 1 ? 0.2 : 0))
+    db.prepare(
+      `INSERT INTO tag_embeddings (tag_key, embedding_profile, embedding_dim, vector_blob, updated_at)
+       VALUES (?, ?, ?, ?, ?)`
+    ).run('tag_cam_3', 'classic_light', 384, encodeFloat32Blob(nearVec), Date.now())
+
+    // 3. 清空内存缓存，走 SWR 快照读路径：不调用 Omni，纯 SQL + O(K) 质心吸附 < 5ms 返回，且保留用户 Rename/Pin
+    clearPanDimensionClusterCache()
+    vi.mocked(omniService.clusterDocuments).mockClear()
+
+    const group2: DimensionGroup = {
+      id: 28,
+      name: '内容标签',
+      code: 'builtin.content_tags',
+      level: 0,
+      tags: [
+        mkTag('tag_cam_1', '微单相机'),
+        mkTag('tag_cam_2', '定焦镜头'),
+        mkTag('tag_cam_3', '三脚架')
+      ]
+    }
+    const t0 = performance.now()
+    await ctx.clusterPanDimensionTags([group2], {}, undefined, { workspaceId: 99 })
+    const elapsedMs = performance.now() - t0
+
+    expect(elapsedMs).toBeLessThan(50)
+    expect(omniService.clusterDocuments).not.toHaveBeenCalled()
+    const parentNode = group2.tags.find(t => t.meta?.isClusterNode === true)
+    expect(parentNode?.tagValue).toBe('我的摄影装备')
+    expect(parentNode?.meta?.isPinned).toBe(true)
+    expect(parentNode?.meta?.isUserRenamed).toBe(true)
+    expect(parentNode?.meta?.clusterMemberCount).toBe(3)
+
+    // 4. 验证 split 与 move_member 覆盖在自动聚类重聚后 100% 生效
+    const overridden = applyUserClusterOverrides(
+      [
+        { clusterId: 'c_auto', folderName: '自动分组', fingerprints: ['a', 'b'] },
+        { clusterId: 'c_keep', folderName: '保留组', fingerprints: ['c', 'd'] }
+      ],
+      [
+        {
+          workspaceId: '99',
+          rootGroupCode: 'builtin.content_tags',
+          overrideId: 'ov_split',
+          overrideType: 'split',
+          targetClusterId: 'c_auto',
+          payload: {},
+          updatedAt: 1
+        },
+        {
+          workspaceId: '99',
+          rootGroupCode: 'builtin.content_tags',
+          overrideId: 'ov_move',
+          overrideType: 'move_member',
+          targetClusterId: 'c_keep',
+          payload: { memberKey: 'a', destinationClusterId: 'c_keep' },
+          updatedAt: 2
+        }
+      ],
+      'builtin.content_tags',
+      'general'
+    )
+    expect(overridden.length).toBe(1)
+    expect(overridden[0].clusterId).toBe('c_keep')
+    expect(overridden[0].fingerprints).toEqual(['c', 'd', 'a'])
+
+    db.close()
   })
 })

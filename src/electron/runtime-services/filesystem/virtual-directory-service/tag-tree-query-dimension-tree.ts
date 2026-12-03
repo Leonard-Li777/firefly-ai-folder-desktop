@@ -43,6 +43,15 @@ import { ConfigOrchestrator } from '../../../config/config-orchestrator'
 import { ConfigDbManager } from '../../config/config-db-manager'
 import { omniClient } from '../../../services/omni-client'
 import type { OmniTaxonomyNode } from '../../../services/omni-client'
+import {
+  applyUserClusterOverrides,
+  buildStableClusterId,
+  loadPanClusterSnapshots,
+  loadUserClusterOverrides,
+  savePanClusterSnapshots,
+  shouldTriggerFullRecluster,
+  tryIncrementalCentroidAbsorb
+} from './pan-cluster-persistence'
 import { omniService } from '../../system/omni-service'
 import {
   CONTENT_TAGS_CODE,
@@ -92,13 +101,17 @@ export interface TagTreeQueryDimensionTree {
     g: DimensionGroup,
     domain: MediaDomain,
     domainTags: DimensionTag[],
-    tagFilesMap?: Map<string, Set<string>>
+    tagFilesMap?: Map<string, Set<string>>,
+    workspaceId?: string | number
   ): Promise<{
     clusters: Array<{
+      clusterId?: string
       folderName: string
       conceptCode?: string
       namingTier?: 'ontology' | 'sememe' | 'medoid' | 'consensus'
       isMedoidFallback?: boolean
+      isPinned?: boolean
+      isUserRenamed?: boolean
       tags: DimensionTag[]
     }>
     unclusteredTags: DimensionTag[]
@@ -243,10 +256,14 @@ function isRootDimensionCodeOrName(g: DimensionGroup, viaParentCode?: string | n
 
 /** 泛维度聚类纯不可变计划节点（严禁缓存任何可变 DimensionTag 对象引用，根治并发二次变异与重复渲染） */
 interface PanClusterPlanCluster {
+  clusterId?: string
   folderName: string
   conceptCode?: string
   namingTier?: 'ontology' | 'sememe' | 'medoid' | 'consensus'
   isMedoidFallback?: boolean
+  centroidEmbedding?: number[]
+  isPinned?: boolean
+  isUserRenamed?: boolean
   fingerprints: string[]
 }
 
@@ -3634,7 +3651,13 @@ export const tagTreeQueryDimensionTreeMixin = {
         if (domainTags.length < 2) {
           return { domain, clusters: [], unclusteredTags: domainTags }
         }
-        const res = await this.clusterDomainTagSubset(g, domain, domainTags, tagFilesMap)
+        const res = await this.clusterDomainTagSubset(
+          g,
+          domain,
+          domainTags,
+          tagFilesMap,
+          opts?.workspaceId
+        )
         return { domain, clusters: res.clusters, unclusteredTags: res.unclusteredTags }
       })
     )
@@ -3874,9 +3897,12 @@ export const tagTreeQueryDimensionTreeMixin = {
             fromControlledTree: true,
             order: 9999,
             sort_order: 9999,
+            ...(cluster.clusterId ? { clusterId: cluster.clusterId } : {}),
             ...(cluster.conceptCode ? { conceptCode: cluster.conceptCode } : {}),
             ...(cluster.namingTier ? { namingTier: cluster.namingTier } : {}),
-            ...(cluster.isMedoidFallback ? { isMedoidFallback: true } : {})
+            ...(cluster.isMedoidFallback ? { isMedoidFallback: true } : {}),
+            ...(cluster.isPinned ? { isPinned: true } : {}),
+            ...(cluster.isUserRenamed ? { isUserRenamed: true } : {})
           }
         }
         clusterParentTags.push(clusterParentTag)
@@ -3959,13 +3985,17 @@ export const tagTreeQueryDimensionTreeMixin = {
     g: DimensionGroup,
     domain: MediaDomain,
     domainTags: DimensionTag[],
-    tagFilesMap?: Map<string, Set<string>>
+    tagFilesMap?: Map<string, Set<string>>,
+    workspaceId?: string | number
   ): Promise<{
     clusters: Array<{
+      clusterId?: string
       folderName: string
       conceptCode?: string
       namingTier?: 'ontology' | 'sememe' | 'medoid' | 'consensus'
       isMedoidFallback?: boolean
+      isPinned?: boolean
+      isUserRenamed?: boolean
       tags: DimensionTag[]
     }>
     unclusteredTags: DimensionTag[]
@@ -3975,32 +4005,43 @@ export const tagTreeQueryDimensionTreeMixin = {
     }
 
     const { embeddingProfile, embeddingDim } = resolveActiveEmbeddingProfileAndDim()
+    const rootGroupCode = getGroupRootCode(g)
+    const wsKey = workspaceId !== undefined && workspaceId !== null ? String(workspaceId) : undefined
     const tagToFingerprint = new Map<DimensionTag, string>()
     const tagByFingerprint = new Map<string, DimensionTag>()
+    const activeFingerprints: string[] = []
     domainTags.forEach((tag, idx) => {
       const fp = tag.code || `${g.code || g.id}__${domain}__${tag.tagValue || idx}`
       tagByFingerprint.set(fp, tag)
       tagToFingerprint.set(tag, fp)
+      activeFingerprints.push(fp)
     })
+    const activeFpSet = new Set(activeFingerprints)
 
     // 将纯不可变聚类计划映射为当前调用方独立的 DimensionTag 视图，根治并发二次变异与重复渲染
     const materializePlan = (
       planClusters: PanClusterPlanCluster[]
     ): {
       clusters: Array<{
+        clusterId?: string
         folderName: string
         conceptCode?: string
         namingTier?: 'ontology' | 'sememe' | 'medoid' | 'consensus'
         isMedoidFallback?: boolean
+        isPinned?: boolean
+        isUserRenamed?: boolean
         tags: DimensionTag[]
       }>
       unclusteredTags: DimensionTag[]
     } => {
       const materialized: Array<{
+        clusterId?: string
         folderName: string
         conceptCode?: string
         namingTier?: 'ontology' | 'sememe' | 'medoid' | 'consensus'
         isMedoidFallback?: boolean
+        isPinned?: boolean
+        isUserRenamed?: boolean
         tags: DimensionTag[]
       }> = []
       const assigned = new Set<DimensionTag>()
@@ -4012,13 +4053,18 @@ export const tagTreeQueryDimensionTreeMixin = {
             matchedTags.push(member)
           }
         }
-        if (matchedTags.length >= 2) {
+        if (matchedTags.length >= 2 || (cc.isPinned && matchedTags.length >= 1)) {
           for (const m of matchedTags) assigned.add(m)
           materialized.push({
+            clusterId:
+              cc.clusterId ||
+              buildStableClusterId(rootGroupCode, domain, cc.folderName, cc.conceptCode),
             folderName: cc.folderName,
             conceptCode: cc.conceptCode,
             namingTier: cc.namingTier,
             isMedoidFallback: cc.isMedoidFallback,
+            isPinned: cc.isPinned,
+            isUserRenamed: cc.isUserRenamed,
             tags: matchedTags
           })
         }
@@ -4031,10 +4077,10 @@ export const tagTreeQueryDimensionTreeMixin = {
 
     const isOmniReady = typeof omniService?.isReady === 'function' && omniService.isReady()
 
-    // 0 路：内存指纹缓存（剥离 fileCount，仅依赖维度根代码、媒体领域、激活向量档位/维度与排序后的标签身份集合）
+    // 0 路：内存指纹缓存（剥离 fileCount，仅依赖工作区、维度根代码、媒体领域、激活向量档位/维度与排序后的标签身份集合）
     // 当 Omni 已成功评估（omniAttempted: true）即使返回 0 簇也命中负缓存，不再穿透打 Omni；
     // 仅当之前处于离线/超时降级（!cached.omniAttempted）且 Omni 就绪且不在失败冷却期时才升级聚类质量
-    const cacheKey = `${getGroupRootCode(g)}::domain_${domain}::${embeddingProfile}:${embeddingDim}::${domainTags.length}::${domainTags
+    const cacheKey = `${wsKey ?? 'default'}::${rootGroupCode}::domain_${domain}::${embeddingProfile}:${embeddingDim}::${domainTags.length}::${domainTags
       .map(t => `${t.code || t.tagValue || ''}`)
       .sort()
       .join(';')}`
@@ -4055,6 +4101,156 @@ export const tagTreeQueryDimensionTreeMixin = {
       const materialized = materializePlan(cached.clusters)
       if (materialized.clusters.length > 0 || cached.clusters.length === 0) {
         return materialized
+      }
+    }
+
+    // 0.5 路（Phase 3 SWR 读路径 + O(K) 质心增量吸附）：
+    // 若本地主库存在该工作区/媒体域的持久化快照，直接 <5ms 纯 SQL 读取并执行 O(K) 质心增量吸附 + 用户覆盖强约束；
+    // 若未归类新增标签达到重聚阈值（>=10 或 >=20%）且 Omni 就绪，则异步触发后台无感重聚并更新快照。
+    const userOverrides = wsKey ? loadUserClusterOverrides(this.db, wsKey, rootGroupCode) : []
+    if (wsKey) {
+      const persistedSnapshots = loadPanClusterSnapshots(
+        this.db,
+        wsKey,
+        rootGroupCode,
+        domain,
+        embeddingProfile
+      )
+      if (persistedSnapshots.length > 0) {
+        const coveredBySnap = new Set<string>()
+        for (const snap of persistedSnapshots) {
+          for (const k of snap.memberTagKeys) coveredBySnap.add(k)
+        }
+        const newKeys = activeFingerprints.filter(k => !coveredBySnap.has(k))
+        const newKeyEmbeddings =
+          newKeys.length > 0
+            ? loadCachedTagEmbeddings(this.db, newKeys, embeddingProfile, embeddingDim)
+            : new Map<string, number[]>()
+        const { planClusters: absorbedPlan, unmatchedNewKeys } = tryIncrementalCentroidAbsorb(
+          persistedSnapshots,
+          activeFingerprints,
+          newKeyEmbeddings
+        )
+        const finalSwrPlan = applyUserClusterOverrides(
+          absorbedPlan,
+          userOverrides,
+          rootGroupCode,
+          domain,
+          activeFpSet
+        )
+        panDimensionClusterCache.set(cacheKey, {
+          clusters: finalSwrPlan,
+          isOmniClustered: true,
+          omniAttempted: true,
+          timestamp: Date.now()
+        })
+
+        // Stale-While-Revalidate：仅当未归类新增达到阈值且 Omni 就绪时异步后台重聚，不阻塞当前读路径
+        if (
+          isOmniReady &&
+          typeof omniService?.clusterDocuments === 'function' &&
+          shouldTriggerFullRecluster(unmatchedNewKeys.length, activeFingerprints.length) &&
+          !inFlightClusterDomainMap.has(cacheKey)
+        ) {
+          const bgRevalidate = (async () => {
+            try {
+              const cachedVecs = loadCachedTagEmbeddings(
+                this.db,
+                activeFingerprints,
+                embeddingProfile,
+                embeddingDim
+              )
+              const docs: OmniClusterDocument[] = domainTags.map((tag, idx) => {
+                const fp =
+                  tagToFingerprint.get(tag) ||
+                  tag.code ||
+                  `${g.code || g.id}__${domain}__${tag.tagValue || idx}`
+                const cachedVec =
+                  (tag.code ? cachedVecs.get(tag.code) : undefined) ||
+                  (tag.tagValue ? cachedVecs.get(tag.tagValue) : undefined)
+                return {
+                  fingerprint: fp,
+                  embedding: cachedVec ?? [],
+                  keywords: [tag.tagValue],
+                  embeddingText: tag.tagValue,
+                  preferEmbeddingText: !cachedVec,
+                  fileCategory: domain
+                }
+              })
+              await acquireOmniClusterSlot()
+              try {
+                const bgRes = await omniService.clusterDocuments(
+                  {
+                    documents: docs,
+                    embeddingProfile,
+                    embeddingDim,
+                    distanceThreshold: 0.45,
+                    maxLeafSize: 30,
+                    maxDepth: 3,
+                    maxRootDirectories: 10,
+                    clusteringMode: 'balanced',
+                    minClusterSize: 2,
+                    disableKeywordJaccard: true,
+                    allowSingleFallbackCluster: false,
+                    enableMeanCentering: true,
+                    namingStrategy: 'ontology_medoid'
+                  },
+                  1200,
+                  true
+                )
+                if (bgRes?.success && bgRes.result?.clusters) {
+                  const freshClusters: PanClusterPlanCluster[] = bgRes.result.clusters
+                    .filter(c => (c.fingerprints?.length ?? 0) >= 2)
+                    .map(c => ({
+                      clusterId: buildStableClusterId(
+                        rootGroupCode,
+                        domain,
+                        c.folderName || c.path?.[0] || '',
+                        c.conceptCode
+                      ),
+                      folderName: c.folderName || c.path?.[0] || '',
+                      conceptCode: c.conceptCode,
+                      namingTier: c.namingTier,
+                      isMedoidFallback: c.isMedoidFallback,
+                      centroidEmbedding: c.centroidEmbedding,
+                      fingerprints: c.fingerprints || []
+                    }))
+                  const mergedWithOverrides = applyUserClusterOverrides(
+                    freshClusters,
+                    loadUserClusterOverrides(this.db, wsKey, rootGroupCode),
+                    rootGroupCode,
+                    domain,
+                    activeFpSet
+                  )
+                  savePanClusterSnapshots(
+                    this.db,
+                    wsKey,
+                    rootGroupCode,
+                    domain,
+                    embeddingProfile,
+                    mergedWithOverrides
+                  )
+                  panDimensionClusterCache.set(cacheKey, {
+                    clusters: mergedWithOverrides,
+                    isOmniClustered: true,
+                    omniAttempted: true,
+                    timestamp: Date.now()
+                  })
+                }
+              } finally {
+                releaseOmniClusterSlot()
+              }
+            } catch {
+              // 后台 SWR 刷新失败静默忽略，下次读路径继续使用已有快照
+            } finally {
+              inFlightClusterDomainMap.delete(cacheKey)
+            }
+            return finalSwrPlan
+          })()
+          inFlightClusterDomainMap.set(cacheKey, bgRevalidate)
+        }
+
+        return materializePlan(finalSwrPlan)
       }
     }
 
@@ -4117,7 +4313,7 @@ export const tagTreeQueryDimensionTreeMixin = {
               embeddingDim,
               distanceThreshold: 0.45,
               maxLeafSize: 30,
-              maxDepth: 2,
+              maxDepth: 3,
               maxRootDirectories: 10,
               clusteringMode: 'balanced',
               minClusterSize: 2,
@@ -4141,11 +4337,14 @@ export const tagTreeQueryDimensionTreeMixin = {
                   }
                 }
                 if (matchedFps.length >= 2) {
+                  const name = c.folderName || c.path?.[0] || ''
                   planClusters.push({
-                    folderName: c.folderName || c.path?.[0] || '推荐分类',
+                    clusterId: buildStableClusterId(rootGroupCode, domain, name, c.conceptCode),
+                    folderName: name,
                     conceptCode: c.conceptCode,
                     namingTier: c.namingTier,
                     isMedoidFallback: c.isMedoidFallback,
+                    centroidEmbedding: c.centroidEmbedding,
                     fingerprints: matchedFps
                   })
                 }
@@ -4174,6 +4373,7 @@ export const tagTreeQueryDimensionTreeMixin = {
       if (!omniAttempted && planClusters.length === 0) {
         const fallbackClusters = fallbackClusterTags(domainTags, g.name || g.code || '')
         planClusters = fallbackClusters.map(c => ({
+          clusterId: buildStableClusterId(rootGroupCode, domain, c.folderName),
           folderName: c.folderName,
           fingerprints: c.tags
             .map(
@@ -4183,6 +4383,29 @@ export const tagTreeQueryDimensionTreeMixin = {
             .filter(Boolean)
         }))
         isOmniClustered = false
+      }
+
+      // Phase 3：强约束应用用户显式覆盖（rename / pin / split / move_member），用户意图永不被自动聚类覆写
+      if (userOverrides.length > 0) {
+        planClusters = applyUserClusterOverrides(
+          planClusters,
+          userOverrides,
+          rootGroupCode,
+          domain,
+          activeFpSet
+        )
+      }
+
+      // Phase 3：当存在工作区上下文且为 Omni 有效聚类时，持久化簇快照与质心供后续 <5ms SWR 读路径使用
+      if (wsKey && isOmniClustered && planClusters.length > 0) {
+        savePanClusterSnapshots(
+          this.db,
+          wsKey,
+          rootGroupCode,
+          domain,
+          embeddingProfile,
+          planClusters
+        )
       }
 
       // 真 LRU 写入聚类缓存（满 200 条淘汰最旧条目，严禁整表 .clear()）
