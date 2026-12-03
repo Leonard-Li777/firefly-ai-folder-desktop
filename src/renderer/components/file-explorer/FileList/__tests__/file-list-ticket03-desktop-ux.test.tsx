@@ -65,7 +65,10 @@ describe('Ticket 03 — Desktop UX (QuickLook, Keyboard, Native Drag, FloatingSe
 
       usePreviewOverlayStore
         .getState()
-        .toggleQuickLook({ path: 'D:\\ws\\a.pdf', name: 'a.pdf', ext: 'pdf' }, 'real-directory')
+        .toggleQuickLook(
+          { filePath: 'D:\\ws\\a.pdf', fileName: 'a.pdf', extension: 'pdf' },
+          'real-directory'
+        )
 
       let state = usePreviewOverlayStore.getState()
       expect(state.isQuickLookActive).toBe(true)
@@ -77,7 +80,10 @@ describe('Ticket 03 — Desktop UX (QuickLook, Keyboard, Native Drag, FloatingSe
       // 再次按 Space 退出 QuickLook，恢复 closed
       usePreviewOverlayStore
         .getState()
-        .toggleQuickLook({ path: 'D:\\ws\\a.pdf', name: 'a.pdf', ext: 'pdf' }, 'real-directory')
+        .toggleQuickLook(
+          { filePath: 'D:\\ws\\a.pdf', fileName: 'a.pdf', extension: 'pdf' },
+          'real-directory'
+        )
 
       state = usePreviewOverlayStore.getState()
       expect(state.isQuickLookActive).toBe(false)
@@ -94,7 +100,10 @@ describe('Ticket 03 — Desktop UX (QuickLook, Keyboard, Native Drag, FloatingSe
 
       usePreviewOverlayStore
         .getState()
-        .toggleQuickLook({ path: 'D:\\ws\\b.png', name: 'b.png', ext: 'png' }, 'analyzed-directory')
+        .toggleQuickLook(
+          { filePath: 'D:\\ws\\b.png', fileName: 'b.png', extension: 'png' },
+          'analyzed-directory'
+        )
       expect(usePreviewOverlayStore.getState().pageStates['analyzed-directory']?.mode).toBe(
         'fullscreen'
       )
@@ -102,7 +111,10 @@ describe('Ticket 03 — Desktop UX (QuickLook, Keyboard, Native Drag, FloatingSe
 
       usePreviewOverlayStore
         .getState()
-        .toggleQuickLook({ path: 'D:\\ws\\b.png', name: 'b.png', ext: 'png' }, 'analyzed-directory')
+        .toggleQuickLook(
+          { filePath: 'D:\\ws\\b.png', fileName: 'b.png', extension: 'png' },
+          'analyzed-directory'
+        )
       expect(usePreviewOverlayStore.getState().pageStates['analyzed-directory']?.mode).toBe('split')
       expect(usePreviewOverlayStore.getState().isQuickLookActive).toBe(false)
       expect(setItemSpy).not.toHaveBeenCalled()
