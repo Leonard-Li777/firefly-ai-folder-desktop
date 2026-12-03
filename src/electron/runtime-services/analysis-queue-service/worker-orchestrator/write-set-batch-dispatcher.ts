@@ -10,7 +10,7 @@
 
 import * as fs from 'node:fs/promises'
 import * as path from 'node:path'
-import type { Database } from 'better-sqlite3'
+import type { Database, Statement } from 'better-sqlite3'
 import { LogCategory, logger, ensureTagPath } from '@firefly/shared'
 import { getCachedStatement } from '@pro/perf/statement-cache'
 import { CanonicalDao } from '../../database/dao/canonical-dao'
@@ -25,6 +25,10 @@ export const COALESCE_WINDOW_MS = 50
 export function toZeroCopyBuffer(u8: Uint8Array | null | undefined): Buffer | null {
   if (!u8) return null
   return Buffer.from(u8.buffer, u8.byteOffset, u8.byteLength)
+}
+
+function cachedStmt(db: Database, sql: string): Statement<any[]> {
+  return getCachedStatement(db, sql) as unknown as Statement<any[]>
 }
 /** 单批最大文件数（Spec §9.3） */
 export const MAX_WRITE_BATCH_SIZE = 32
@@ -447,7 +451,7 @@ export class WriteSetBatchDispatcher {
           }
 
           // 同步更新 workspace_files.file_fingerprint（若尚未绑定）
-          getCachedStatement(
+          cachedStmt(
             db,
             `UPDATE workspace_files SET file_fingerprint = ? WHERE id = ? AND (file_fingerprint IS NULL OR file_fingerprint = '')`
           ).run(file.fileFingerprint, file.workspaceFileId)
@@ -465,7 +469,7 @@ export class WriteSetBatchDispatcher {
           // Step 4: file_contents UPSERT（BLOB 与 compressText 同源）
           if (file.fileContents) {
             const fc = file.fileContents
-            getCachedStatement(
+            cachedStmt(
               db,
               `INSERT INTO file_contents (
                  file_fingerprint, content, multimodal_content, ocr, lrc, asr, exif,
@@ -621,13 +625,12 @@ export class WriteSetBatchDispatcher {
           }
 
           // Step 7: workspace_files 确认更新（清空历史错误）
-          getCachedStatement(
-            db,
-            `UPDATE workspace_files SET analysis_error = NULL WHERE id = ?`
-          ).run(file.workspaceFileId)
+          cachedStmt(db, `UPDATE workspace_files SET analysis_error = NULL WHERE id = ?`).run(
+            file.workspaceFileId
+          )
 
           // Step 8: analysis_queue 状态更新为 completed
-          getCachedStatement(
+          cachedStmt(
             db,
             `UPDATE analysis_queue
              SET status = 'completed', end_time = CURRENT_TIMESTAMP, claimed_at = NULL,
