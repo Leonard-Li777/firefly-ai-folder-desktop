@@ -184,7 +184,17 @@ describe('Wave 1 Pipeline Hardening (Ticket 01)', () => {
 
   it('源码契约守卫：4 处受控回源全收口、videoCreepTimer 在 finally 清理、无 progress=2 倒退、workerBridge 受环境变量门控', () => {
     const baseDir = path.resolve(__dirname, '..')
-    const fpSource = fs.readFileSync(path.join(baseDir, 'file-processor', 'index.ts'), 'utf8')
+    const fpDir = path.join(baseDir, 'file-processor')
+    const stageFiles = [
+      'index.ts',
+      'stage1-identity-and-cache.ts',
+      'stage2-video-seg0-runner.ts',
+      'stage2-perception-runner.ts',
+      'stage2-tag-and-persist.ts',
+      'stage3-gpu-runner.ts',
+      'stage3-ai-runner.ts'
+    ]
+    const fpSource = stageFiles.map(f => fs.readFileSync(path.join(fpDir, f), 'utf8')).join('\n')
     const aqsSource = fs.readFileSync(path.join(baseDir, 'analysis-queue-service.ts'), 'utf8')
 
     // 1. 全部 4 处均调用 preResolveAndReconcileTags，无残留裸 preResolveControlledCandidatesBeforePersist 调用
