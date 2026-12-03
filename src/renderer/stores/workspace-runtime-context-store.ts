@@ -76,7 +76,7 @@ export const useWorkspaceRuntimeContext = create<
 >((set, get) => ({
   ...initialState,
 
-  initialize: async (workspaceId) => {
+  initialize: async workspaceId => {
     const prevId = get().activeWorkspaceId
     const alreadySubscribed = get().subscribed
     const nextRefCount = get().subscriberRefCount + 1
@@ -108,7 +108,7 @@ export const useWorkspaceRuntimeContext = create<
     })
 
     // 建立订阅（仅接收 contextEpoch 更大的推送）
-    const unsubscribe = subscribeWorkspaceRuntimeContext((incoming) => {
+    const unsubscribe = subscribeWorkspaceRuntimeContext(incoming => {
       const prev = get().snapshot
       if (prev && incoming.contextEpoch <= prev.contextEpoch) return
       set({ snapshot: incoming, fetchError: null })
@@ -150,7 +150,7 @@ export const useWorkspaceRuntimeContext = create<
         const message = err instanceof Error ? err.message : String(err)
         set({ loading: false, fetchError: message })
       } finally {
-        if (_inflightRefresh === task) {
+        if (_refreshSeq === seq) {
           _inflightRefresh = null
         }
       }
@@ -224,10 +224,8 @@ export const selectModuleStates = (
   s.snapshot?.moduleStates ?? EMPTY_MODULE_STATES
 
 /** 派生 selector：是否正在加载首次快照 */
-export const selectRuntimeContextLoading = (s: WorkspaceRuntimeContextStore): boolean =>
-  s.loading
+export const selectRuntimeContextLoading = (s: WorkspaceRuntimeContextStore): boolean => s.loading
 
 /** 派生 selector：拉取失败原因（null 表示无错误） */
-export const selectRuntimeContextError = (
-  s: WorkspaceRuntimeContextStore
-): string | null => s.fetchError
+export const selectRuntimeContextError = (s: WorkspaceRuntimeContextStore): string | null =>
+  s.fetchError
