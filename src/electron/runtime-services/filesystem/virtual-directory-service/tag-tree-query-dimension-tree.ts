@@ -25,6 +25,7 @@ import {
   normalizeForCache,
   getCanonicalConceptName,
   CANONICAL_NAMES,
+  SENTINEL_NAMES,
   concept,
   resolveSubdimensionRoot,
   classifyDimensionMutexScope,
@@ -46,9 +47,11 @@ import type { OmniTaxonomyNode } from '../../../services/omni-client'
 import {
   applyUserClusterOverrides,
   buildStableClusterId,
+  computeNormalizedCentroid,
   loadPanClusterSnapshots,
   loadUserClusterOverrides,
   savePanClusterSnapshots,
+  saveTagEmbeddings,
   shouldTriggerFullRecluster,
   tryIncrementalCentroidAbsorb
 } from './pan-cluster-persistence'
@@ -334,9 +337,9 @@ function loadCachedTagEmbeddings(
       }
     }
   } catch (err) {
-    logger.debug(
+    logger.warn(
       LogCategory.VIRTUAL_DIRECTORY,
-      '[TagTreeQuery] 读取 tag_embeddings 本地缓存跳过（表未初始化或查询降级）:',
+      '[TagTreeQuery] 读取 tag_embeddings 本地缓存失败（降级跳过缓存）:',
       err
     )
   }
@@ -490,6 +493,19 @@ function setCachedDimensionGroups(
   cacheMap.set(cacheKey, entry)
 }
 
+/** 真 LRU 写入泛维度聚类缓存（强制上限 PAN_CLUSTER_CACHE_MAX_ENTRIES，供主链路与 SWR 复用） */
+function setPanClusterCacheEntry(cacheKey: string, entry: PanClusterCacheEntry): void {
+  if (panDimensionClusterCache.has(cacheKey)) {
+    panDimensionClusterCache.delete(cacheKey)
+  } else if (panDimensionClusterCache.size >= PAN_CLUSTER_CACHE_MAX_ENTRIES) {
+    const oldestKey = panDimensionClusterCache.keys().next().value
+    if (oldestKey !== undefined) {
+      panDimensionClusterCache.delete(oldestKey)
+    }
+  }
+  panDimensionClusterCache.set(cacheKey, entry)
+}
+
 async function acquireOmniClusterSlot(): Promise<void> {
   if (omniClusterInFlightCount < OMNI_CLUSTER_MAX_CONCURRENCY) {
     omniClusterInFlightCount++
@@ -507,30 +523,11 @@ function releaseOmniClusterSlot(): void {
   if (next) next()
 }
 
-/** 英文常见功能词过滤集合：避免本地兜底切分产出 "in"/"to"/"the" 等无意义碎片簇 */
-const FALLBACK_ENGLISH_FUNCTION_WORDS = new Set([
-  'in',
-  'of',
-  'to',
-  'the',
-  'a',
-  'an',
-  'on',
-  'at',
-  'by',
-  'for',
-  'is',
-  'or',
-  'as',
-  'be',
-  'it'
-])
-
 /**
  * 确定性本地标签词根/频次聚类兜底算法
  * 当 Omni 端侧微服务未就绪、离线或单测沙箱环境下，按共享词根与主题词频聚类为层级分类：
  * - 中文/日韩连续片段沿用 2~6 字 N-gram 词根提取；
- * - 英文按完整词边界切分并过滤常见功能词，杜绝 "in"/"ti" 等字符碎片。
+ * - 英文按完整词边界切分并采用 >=3 字符结构启发式过滤短词，严禁硬编码多语言停用词表。
  */
 function fallbackClusterTags(
   tags: DimensionTag[],
@@ -576,13 +573,12 @@ function fallbackClusterTags(
       }
     }
 
-    // 2. 提取完整英文词边界 token（严禁在英文单词内部切片产生 "in"/"ti" 等无意义碎片）
+    // 2. 提取完整英文词边界 token（严禁在英文单词内部切片，结构启发式要求长度 >= 3）
     const latinWords = val.match(/[A-Za-z][A-Za-z0-9]*/g)
     if (latinWords) {
       for (const word of latinWords) {
-        if (word.length < 2) continue
+        if (word.length < 3) continue
         const lower = word.toLowerCase()
-        if (FALLBACK_ENGLISH_FUNCTION_WORDS.has(lower)) continue
         recordToken(`en:${lower}`, word, t, seenGramsInTag)
       }
     }
@@ -590,6 +586,7 @@ function fallbackClusterTags(
 
   const groupNameTrimmed = groupName?.trim() || ''
   const groupNameLower = groupNameTrimmed.toLowerCase()
+  const sentinelDisplayValues = new Set<string>(Object.values(SENTINEL_NAMES))
   const candidates: Array<{ key: string; display: string; count: number; score: number }> = []
 
   for (const [key, count] of substringCounts.entries()) {
@@ -605,7 +602,7 @@ function fallbackClusterTags(
       ) {
         continue
       }
-      if (display === '未归类' || display === '未命名' || display === '其他') continue
+      if (sentinelDisplayValues.has(display)) continue
       // 加权分数：出现频次 * 长度权重（长词根更具语义特定性）
       const score = count * (display.length >= 4 ? 2.0 : display.length >= 3 ? 1.5 : 1.0)
       candidates.push({ key, display, count, score })
@@ -3668,7 +3665,33 @@ export const tagTreeQueryDimensionTreeMixin = {
       return
     }
 
-    // 3. 构建聚类父节点并重塑标签层级
+    // 3. 构建聚类父节点并重塑标签层级（Phase 2：优先按 conceptCode 查 10 语本地化展示名）
+    const conceptAliasMap: Record<string, string> = {}
+    const clusterConceptCodes = Array.from(
+      new Set(
+        domainResults
+          .flatMap(r => r.clusters)
+          .map(c => c.conceptCode)
+          .filter((code): code is string => Boolean(code))
+      )
+    )
+    if (clusterConceptCodes.length > 0 && (this as any).db) {
+      try {
+        const { databaseService } = await import('@runtime/database/database-service')
+        const targetLocale = (opts as any)?.language || 'zh-CN'
+        Object.assign(
+          conceptAliasMap,
+          databaseService.resolveTagDisplayNames(clusterConceptCodes, targetLocale, (this as any).db)
+        )
+      } catch (err) {
+        logger.warn(
+          LogCategory.VIRTUAL_DIRECTORY,
+          '[TagTreeQuery] 聚类 conceptCode 10 语本地化解析失败，回退默认簇名:',
+          err
+        )
+      }
+    }
+
     const assignedMemberTags = new Set<DimensionTag>()
     const clusterParentTags: DimensionTag[] = []
     const clusteredMemberTags: DimensionTag[] = []
@@ -3682,11 +3705,18 @@ export const tagTreeQueryDimensionTreeMixin = {
       for (let cIdx = 0; cIdx < clusters.length; cIdx++) {
         const cluster = clusters[cIdx]
         const memberTags = cluster.tags.filter(t => !assignedMemberTags.has(t))
-        if (memberTags.length < 2) continue
+        if (memberTags.length < 2 && !(cluster.isPinned && memberTags.length >= 1)) continue
 
         for (const m of memberTags) assignedMemberTags.add(m)
 
-        let clusterName = cluster.folderName?.trim() || `分类 ${cIdx + 1}`
+        const localizedConceptName =
+          !cluster.isUserRenamed &&
+          cluster.conceptCode &&
+          conceptAliasMap[cluster.conceptCode] &&
+          conceptAliasMap[cluster.conceptCode] !== cluster.conceptCode
+            ? conceptAliasMap[cluster.conceptCode]
+            : undefined
+        let clusterName = localizedConceptName || cluster.folderName?.trim() || `分类 ${cIdx + 1}`
         if (clusterName === groupNameTrimmed) {
           clusterName = `${clusterName}分类`
         }
@@ -4105,6 +4135,140 @@ export const tagTreeQueryDimensionTreeMixin = {
       }
     }
 
+    /**
+     * 统一构建 Omni 三视图聚类输入文档（主链路与 SWR 后台刷新共用，消除重复逻辑）：
+     * 1. 标签文本向量：优先命中本地 tag_embeddings，缺失项经 omniService.batchEmbedText 批量编码并回写；
+     * 2. 文件质心向量：采样关联文件指纹集，经 FileSemanticRepresentationService.resolveCanonicalVectors 计算均值质心；
+     * 3. 文件共现集合：传递至多 20 个 fileFingerprints。
+     */
+    const buildOmniClusterDocuments = async (): Promise<OmniClusterDocument[]> => {
+      const tagKeysForCache = domainTags.map(t => t.code || t.tagValue || '').filter(Boolean)
+      const cachedTagEmbeddings = loadCachedTagEmbeddings(
+        this.db,
+        tagKeysForCache,
+        embeddingProfile,
+        embeddingDim
+      )
+
+      // Phase 2 闭环：对缓存未命中的标签调用 batchEmbedText 并持久化回写至本地 tag_embeddings
+      const missingTags: Array<{ tagKey: string; text: string }> = []
+      const seenMissing = new Set<string>()
+      for (const tag of domainTags) {
+        const tagKey = tag.code || tag.tagValue || ''
+        if (!tagKey || seenMissing.has(tagKey)) continue
+        const hit =
+          (tag.code ? cachedTagEmbeddings.get(tag.code) : undefined) ||
+          (tag.tagValue ? cachedTagEmbeddings.get(tag.tagValue) : undefined)
+        if (!hit && tag.tagValue?.trim()) {
+          seenMissing.add(tagKey)
+          missingTags.push({ tagKey, text: tag.tagValue.trim() })
+        }
+      }
+      if (
+        missingTags.length > 0 &&
+        typeof (omniService as any)?.batchEmbedText === 'function'
+      ) {
+        try {
+          const embedRes = await (omniService as any).batchEmbedText(
+            missingTags.map(m => m.text)
+          )
+          const vectors: number[][] | undefined = Array.isArray(embedRes)
+            ? embedRes
+            : Array.isArray(embedRes?.embeddings)
+              ? embedRes.embeddings
+              : undefined
+          if (vectors && vectors.length === missingTags.length) {
+            const toPersist: Array<{ tagKey: string; vector: number[] }> = []
+            for (let i = 0; i < missingTags.length; i++) {
+              const vec = vectors[i]
+              if (Array.isArray(vec) && vec.length === embeddingDim) {
+                cachedTagEmbeddings.set(missingTags[i].tagKey, vec)
+                toPersist.push({ tagKey: missingTags[i].tagKey, vector: vec })
+              }
+            }
+            if (toPersist.length > 0) {
+              saveTagEmbeddings(this.db, toPersist, embeddingProfile, embeddingDim)
+            }
+          }
+        } catch (err) {
+          logger.warn(
+            LogCategory.VIRTUAL_DIRECTORY,
+            `[TagTreeQuery] 批量生成并回写 tag_embeddings 失败 (${domain})，交由 Omni JIT 兜底:`,
+            err
+          )
+        }
+      }
+
+      // 采样每个标签的关联文件指纹集（至多 20 个）并批量采集 zvec 文件质心向量
+      const sampledFpsByTag = new Map<DimensionTag, string[]>()
+      const allSampledFps = new Set<string>()
+      if (tagFilesMap && tagFilesMap.size > 0) {
+        for (const tag of domainTags) {
+          const filesSet =
+            (tag.code ? tagFilesMap.get(tag.code) : undefined) ||
+            (tag.tagValue ? tagFilesMap.get(tag.tagValue) : undefined)
+          if (filesSet && filesSet.size > 0) {
+            const sampled = Array.from(filesSet).slice(0, MAX_TAG_COOCCURRENCE_FINGERPRINTS)
+            sampledFpsByTag.set(tag, sampled)
+            for (const fp of sampled) allSampledFps.add(fp)
+          }
+        }
+      }
+
+      let fileVecMap = new Map<string, number[]>()
+      if (allSampledFps.size > 0) {
+        try {
+          const { fileSemanticRepresentationService } = await import(
+            '../file-semantic-representation-service'
+          )
+          if (typeof fileSemanticRepresentationService?.resolveCanonicalVectors === 'function') {
+            fileVecMap = await fileSemanticRepresentationService.resolveCanonicalVectors(
+              Array.from(allSampledFps),
+              embeddingDim
+            )
+          }
+        } catch (err) {
+          logger.warn(
+            LogCategory.VIRTUAL_DIRECTORY,
+            `[TagTreeQuery] 读取 zvec 文件向量以计算标签质心失败 (${domain})，降级二视图:`,
+            err
+          )
+        }
+      }
+
+      return domainTags.map((tag, idx) => {
+        const fp =
+          tagToFingerprint.get(tag) ||
+          tag.code ||
+          `${g.code || g.id}__${domain}__${tag.tagValue || idx}`
+        const cachedVec =
+          (tag.code ? cachedTagEmbeddings.get(tag.code) : undefined) ||
+          (tag.tagValue ? cachedTagEmbeddings.get(tag.tagValue) : undefined)
+        const sampledFps = sampledFpsByTag.get(tag)
+        let fileCentroidEmbedding: number[] | undefined
+        if (sampledFps && fileVecMap.size > 0) {
+          const fileVecs: number[][] = []
+          for (const fileFp of sampledFps) {
+            const v = fileVecMap.get(fileFp)
+            if (v && v.length > 0) fileVecs.push(v)
+          }
+          if (fileVecs.length > 0) {
+            fileCentroidEmbedding = computeNormalizedCentroid(fileVecs)
+          }
+        }
+        return {
+          fingerprint: fp,
+          embedding: cachedVec ?? [],
+          keywords: [tag.tagValue],
+          embeddingText: tag.tagValue,
+          preferEmbeddingText: !cachedVec,
+          fileCategory: domain,
+          ...(sampledFps ? { fileFingerprints: sampledFps } : {}),
+          ...(fileCentroidEmbedding ? { fileCentroidEmbedding } : {})
+        }
+      })
+    }
+
     // 0.5 路（Phase 3 SWR 读路径 + O(K) 质心增量吸附）：
     // 若本地主库存在该工作区/媒体域的持久化快照，直接 <5ms 纯 SQL 读取并执行 O(K) 质心增量吸附 + 用户覆盖强约束；
     // 若未归类新增标签达到重聚阈值（>=10 或 >=20%）且 Omni 就绪，则异步触发后台无感重聚并更新快照。
@@ -4139,7 +4303,7 @@ export const tagTreeQueryDimensionTreeMixin = {
           domain,
           activeFpSet
         )
-        panDimensionClusterCache.set(cacheKey, {
+        setPanClusterCacheEntry(cacheKey, {
           clusters: finalSwrPlan,
           isFromOmni: true,
           omniAttempted: true,
@@ -4154,30 +4318,9 @@ export const tagTreeQueryDimensionTreeMixin = {
           !inFlightClusterDomainMap.has(cacheKey)
         ) {
           const bgRevalidate = (async () => {
+            let resolvedPlan = finalSwrPlan
             try {
-              const cachedVecs = loadCachedTagEmbeddings(
-                this.db,
-                activeFingerprints,
-                embeddingProfile,
-                embeddingDim
-              )
-              const docs: OmniClusterDocument[] = domainTags.map((tag, idx) => {
-                const fp =
-                  tagToFingerprint.get(tag) ||
-                  tag.code ||
-                  `${g.code || g.id}__${domain}__${tag.tagValue || idx}`
-                const cachedVec =
-                  (tag.code ? cachedVecs.get(tag.code) : undefined) ||
-                  (tag.tagValue ? cachedVecs.get(tag.tagValue) : undefined)
-                return {
-                  fingerprint: fp,
-                  embedding: cachedVec ?? [],
-                  keywords: [tag.tagValue],
-                  embeddingText: tag.tagValue,
-                  preferEmbeddingText: !cachedVec,
-                  fileCategory: domain
-                }
-              })
+              const docs = await buildOmniClusterDocuments()
               await acquireOmniClusterSlot()
               try {
                 const bgRes = await omniService.clusterDocuments(
@@ -4231,22 +4374,27 @@ export const tagTreeQueryDimensionTreeMixin = {
                     embeddingProfile,
                     mergedWithOverrides
                   )
-                  panDimensionClusterCache.set(cacheKey, {
+                  setPanClusterCacheEntry(cacheKey, {
                     clusters: mergedWithOverrides,
                     isFromOmni: true,
                     omniAttempted: true,
                     timestamp: Date.now()
                   })
+                  resolvedPlan = mergedWithOverrides
                 }
               } finally {
                 releaseOmniClusterSlot()
               }
-            } catch {
-              // 后台 SWR 刷新失败静默忽略，下次读路径继续使用已有快照
+            } catch (err) {
+              logger.warn(
+                LogCategory.VIRTUAL_DIRECTORY,
+                `[TagTreeQuery] 后台 SWR 聚类刷新失败 (${domain})，继续沿用已有快照:`,
+                err
+              )
             } finally {
               inFlightClusterDomainMap.delete(cacheKey)
             }
-            return finalSwrPlan
+            return resolvedPlan
           })()
           inFlightClusterDomainMap.set(cacheKey, bgRevalidate)
         }
@@ -4270,41 +4418,7 @@ export const tagTreeQueryDimensionTreeMixin = {
 
       // A 路：Omni 端侧 HAC 聚类引擎（受并发信号量 <=2 与单键失败冷却保护，严禁打爆 Omni 线程池）
       if (isOmniReady && typeof omniService?.clusterDocuments === 'function') {
-        const tagKeysForCache = domainTags.map(t => t.code || t.tagValue || '').filter(Boolean)
-        const cachedTagEmbeddings = loadCachedTagEmbeddings(
-          this.db,
-          tagKeysForCache,
-          embeddingProfile,
-          embeddingDim
-        )
-        const clusterDocs: OmniClusterDocument[] = domainTags.map((tag, idx) => {
-          const fp =
-            tagToFingerprint.get(tag) ||
-            tag.code ||
-            `${g.code || g.id}__${domain}__${tag.tagValue || idx}`
-          const cachedVec =
-            (tag.code ? cachedTagEmbeddings.get(tag.code) : undefined) ||
-            (tag.tagValue ? cachedTagEmbeddings.get(tag.tagValue) : undefined)
-          // 采样关联文件指纹集（至多 20 个），用于 Omni Phase 2 文件共现 Jaccard 视图
-          let sampledFps: string[] | undefined
-          if (tagFilesMap && tagFilesMap.size > 0) {
-            const filesSet =
-              (tag.code ? tagFilesMap.get(tag.code) : undefined) ||
-              (tag.tagValue ? tagFilesMap.get(tag.tagValue) : undefined)
-            if (filesSet && filesSet.size > 0) {
-              sampledFps = Array.from(filesSet).slice(0, MAX_TAG_COOCCURRENCE_FINGERPRINTS)
-            }
-          }
-          return {
-            fingerprint: fp,
-            embedding: cachedVec ?? [],
-            keywords: [tag.tagValue],
-            embeddingText: tag.tagValue,
-            preferEmbeddingText: !cachedVec,
-            fileCategory: domain,
-            ...(sampledFps ? { fileFingerprints: sampledFps } : {})
-          }
-        })
+        const clusterDocs = await buildOmniClusterDocuments()
         await acquireOmniClusterSlot()
         try {
           const res = await omniService.clusterDocuments(
@@ -4360,7 +4474,7 @@ export const tagTreeQueryDimensionTreeMixin = {
           }
         } catch (err) {
           omniAttemptFailed = true
-          logger.debug(
+          logger.warn(
             LogCategory.VIRTUAL_DIRECTORY,
             `[TagTreeQuery] omniService.clusterDocuments 异常或超时 (${domain})，将使用确定性本地聚类:`,
             err
@@ -4410,15 +4524,7 @@ export const tagTreeQueryDimensionTreeMixin = {
       }
 
       // 真 LRU 写入聚类缓存（满 200 条淘汰最旧条目，严禁整表 .clear()）
-      if (panDimensionClusterCache.has(cacheKey)) {
-        panDimensionClusterCache.delete(cacheKey)
-      } else if (panDimensionClusterCache.size >= PAN_CLUSTER_CACHE_MAX_ENTRIES) {
-        const oldestKey = panDimensionClusterCache.keys().next().value
-        if (oldestKey !== undefined) {
-          panDimensionClusterCache.delete(oldestKey)
-        }
-      }
-      panDimensionClusterCache.set(cacheKey, {
+      setPanClusterCacheEntry(cacheKey, {
         clusters: planClusters,
         timestamp: Date.now(),
         omniAttempted,

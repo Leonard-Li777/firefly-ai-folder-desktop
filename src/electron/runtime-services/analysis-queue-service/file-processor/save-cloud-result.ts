@@ -34,6 +34,8 @@ import { DeterministicCodeGenerator, stripXmlWrapperTags } from '@firefly/core-e
 import { databaseService } from '../../database/database-service'
 import { FtsProjectionService } from '../../database/fts-projection'
 import { ConfigDbManager } from '../../config/config-db-manager'
+import { ConfigOrchestrator } from '../../../config/config-orchestrator'
+import { incrementalAbsorbNewTagsOnWritePath } from '../../filesystem/virtual-directory-service/pan-cluster-persistence'
 import { magikaService } from '../../system/magika-service'
 import { thumbnailService } from '../../filesystem/thumbnail-service'
 import fs from 'node:fs'
@@ -632,6 +634,41 @@ export async function saveCloudResult(
 
     runTransaction()
     queueFtsSync(fileFingerprint)
+    // Phase 3 写路径增量维护：新落库的内容标签按 O(K) 质心相似度尝试吸附入既有持久化快照簇（零阻塞）
+    if (tagsChanged && Array.isArray(cloudResult.tags) && cloudResult.tags.length > 0) {
+      try {
+        const wsRow = db
+          .prepare('SELECT workspace_id FROM workspace_files WHERE file_fingerprint = ? LIMIT 1')
+          .get(fileFingerprint) as { workspace_id?: number | string } | undefined
+        if (wsRow?.workspace_id !== undefined && wsRow?.workspace_id !== null) {
+          const newTagKeys = cloudResult.tags
+            .map((t: any) => String(t?.code || t?.name || '').trim())
+            .filter(Boolean)
+          if (newTagKeys.length > 0) {
+            const cfg = ConfigOrchestrator.getInstance()
+            const rawProf = cfg.getValue<string>('AI_EMBEDDING_PROFILE') || 'classic_light'
+            const isGemma = rawProf.includes('gemma')
+            const profile = isGemma ? 'gemma_unified' : 'classic_light'
+            const dim = isGemma ? cfg.getValue<number>('EMBEDDING_MRL_DIMENSION') || 512 : 384
+            incrementalAbsorbNewTagsOnWritePath(
+              db,
+              String(wsRow.workspace_id),
+              concept('内容标签'),
+              'general',
+              newTagKeys,
+              profile,
+              dim
+            )
+          }
+        }
+      } catch (absorbErr) {
+        logger.warn(
+          LogCategory.FILE_ANALYSIS,
+          '[saveCloudResult] 写路径泛维度增量吸附异常（已忽略不阻断分析）:',
+          absorbErr
+        )
+      }
+    }
     // 工单 05 终态 D（缓存命中）：本地缓存与云端缓存共用本入口，标签落库 + FTS 同步后
     // 固化 canonical 语义文本/向量；canonical 失败不阻断 completed。
     await solidifyCanonicalForTerminal('cache_hit', fileFingerprint)

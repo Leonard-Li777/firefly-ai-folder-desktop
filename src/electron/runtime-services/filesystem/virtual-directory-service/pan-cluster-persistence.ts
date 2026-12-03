@@ -8,6 +8,8 @@
  * - 防御性兼容轻量测试内存库：若目标表不存在或字段不全，安全降级返回空结果，不阻塞读路径。
  */
 
+import { LogCategory, logger } from '@firefly/shared'
+
 export type UserClusterOverrideType = 'rename' | 'pin' | 'split' | 'move_member'
 
 export interface PanClusterSnapshotRecord {
@@ -93,6 +95,82 @@ export function cosineSimilarityDense(a: number[], b: number[]): number {
 }
 
 /**
+ * 计算一组等维向量的 L2 归一化均值质心（用于 Phase 2 关联文件质心视图）
+ */
+export function computeNormalizedCentroid(vectors: number[][]): number[] | undefined {
+  if (!Array.isArray(vectors) || vectors.length === 0) return undefined
+  const dim = vectors[0]?.length ?? 0
+  if (dim === 0) return undefined
+  const acc = new Array<number>(dim).fill(0)
+  let validCount = 0
+  for (const vec of vectors) {
+    if (!Array.isArray(vec) || vec.length !== dim) continue
+    for (let i = 0; i < dim; i++) {
+      acc[i] += vec[i]
+    }
+    validCount += 1
+  }
+  if (validCount === 0) return undefined
+  let normSq = 0
+  for (let i = 0; i < dim; i++) {
+    normSq += acc[i] * acc[i]
+  }
+  if (normSq <= 1e-12) return undefined
+  const inv = 1 / Math.sqrt(normSq)
+  for (let i = 0; i < dim; i++) {
+    acc[i] *= inv
+  }
+  return acc
+}
+
+/**
+ * Phase 2：批量回写标签文本向量到本地主库 `tag_embeddings`（严禁上传云端）
+ */
+export function saveTagEmbeddings(
+  db: any,
+  entries: Array<{ tagKey: string; vector: number[] }>,
+  embeddingProfile: string,
+  embeddingDim: number
+): number {
+  if (!db || typeof db.prepare !== 'function' || entries.length === 0 || embeddingDim <= 0) {
+    return 0
+  }
+  try {
+    const now = Date.now()
+    const stmt = db.prepare(
+      `INSERT OR REPLACE INTO tag_embeddings (
+         tag_key, embedding_profile, embedding_dim, vector_blob, updated_at
+       ) VALUES (?, ?, ?, ?, ?)`
+    )
+    let saved = 0
+    const runBatch = () => {
+      for (const item of entries) {
+        if (!item.tagKey || !Array.isArray(item.vector) || item.vector.length !== embeddingDim) {
+          continue
+        }
+        const blob = encodeFloat32Blob(item.vector)
+        if (!blob) continue
+        stmt.run(item.tagKey, embeddingProfile, embeddingDim, blob, now)
+        saved += 1
+      }
+    }
+    if (typeof db.transaction === 'function') {
+      db.transaction(runBatch)()
+    } else {
+      runBatch()
+    }
+    return saved
+  } catch (err) {
+    logger.warn(
+      LogCategory.VIRTUAL_DIRECTORY,
+      `[PanClusterPersistence] 写入 tag_embeddings 失败 (profile=${embeddingProfile}, dim=${embeddingDim}):`,
+      err
+    )
+    return 0
+  }
+}
+
+/**
  * 构建确定性 cluster_id（用于快照与用户覆盖跨重聚稳定锚定）
  */
 export function buildStableClusterId(
@@ -136,7 +214,12 @@ export function loadPanClusterSnapshots(
         if (Array.isArray(parsed)) {
           memberTagKeys = parsed.map(String).filter(Boolean)
         }
-      } catch {
+      } catch (parseErr) {
+        logger.warn(
+          LogCategory.VIRTUAL_DIRECTORY,
+          `[PanClusterPersistence] 解析快照成员 JSON 失败 (clusterId=${row.cluster_id}):`,
+          parseErr
+        )
         memberTagKeys = []
       }
       if (memberTagKeys.length === 0) continue
@@ -155,7 +238,12 @@ export function loadPanClusterSnapshots(
       })
     }
     return result
-  } catch {
+  } catch (err) {
+    logger.warn(
+      LogCategory.VIRTUAL_DIRECTORY,
+      `[PanClusterPersistence] 读取 pan_cluster_snapshots 失败 (ws=${workspaceId}, root=${rootGroupCode}, domain=${mediaDomain}):`,
+      err
+    )
     return []
   }
 }
@@ -212,8 +300,12 @@ export function savePanClusterSnapshots(
     } else {
       runBatch()
     }
-  } catch {
-    // 忽略轻量测试内存库未建表错误
+  } catch (err) {
+    logger.warn(
+      LogCategory.VIRTUAL_DIRECTORY,
+      `[PanClusterPersistence] 写入 pan_cluster_snapshots 失败 (ws=${workspaceId}, root=${rootGroupCode}, domain=${mediaDomain}):`,
+      err
+    )
   }
 }
 
@@ -242,7 +334,12 @@ export function loadUserClusterOverrides(
       let payload: UserClusterOverrideRecord['payload'] = {}
       try {
         payload = JSON.parse(String(row.payload_json || '{}')) || {}
-      } catch {
+      } catch (parseErr) {
+        logger.warn(
+          LogCategory.VIRTUAL_DIRECTORY,
+          `[PanClusterPersistence] 解析用户覆盖 payload_json 失败 (overrideId=${row.override_id}):`,
+          parseErr
+        )
         payload = {}
       }
       overrides.push({
@@ -256,7 +353,12 @@ export function loadUserClusterOverrides(
       })
     }
     return overrides
-  } catch {
+  } catch (err) {
+    logger.warn(
+      LogCategory.VIRTUAL_DIRECTORY,
+      `[PanClusterPersistence] 读取 user_cluster_overrides 失败 (ws=${workspaceId}, root=${rootGroupCode}):`,
+      err
+    )
     return []
   }
 }
@@ -285,7 +387,12 @@ export function upsertUserClusterOverride(
       override.updatedAt ?? Date.now()
     )
     return true
-  } catch {
+  } catch (err) {
+    logger.warn(
+      LogCategory.VIRTUAL_DIRECTORY,
+      `[PanClusterPersistence] 写入 user_cluster_overrides 失败 (overrideId=${override.overrideId}, type=${override.overrideType}):`,
+      err
+    )
     return false
   }
 }
@@ -306,8 +413,103 @@ export function deleteUserClusterOverride(
        WHERE workspace_id = ? AND root_group_code = ? AND override_id = ?`
     ).run(workspaceId, rootGroupCode, overrideId)
     return true
-  } catch {
+  } catch (err) {
+    logger.warn(
+      LogCategory.VIRTUAL_DIRECTORY,
+      `[PanClusterPersistence] 删除 user_cluster_overrides 失败 (overrideId=${overrideId}):`,
+      err
+    )
     return false
+  }
+}
+
+/**
+ * Phase 3 写路径增量维护入口：
+ * 文件分析产生新标签后，按 O(K) 质心余弦相似度尝试将新标签直接吸附入既有持久化快照簇，
+ * 避免读路径高频全量重聚；若未命中或异常仅记录 warn，绝不阻断文件分析写路径。
+ */
+export function incrementalAbsorbNewTagsOnWritePath(
+  db: any,
+  workspaceId: string,
+  rootGroupCode: string,
+  mediaDomain: string,
+  newTagKeys: string[],
+  embeddingProfile: string,
+  embeddingDim: number,
+  threshold: number = DEFAULT_CENTROID_ABSORB_THRESHOLD
+): { absorbedCount: number; unmatchedCount: number; needsRecluster: boolean } {
+  if (!db || typeof db.prepare !== 'function' || newTagKeys.length === 0) {
+    return { absorbedCount: 0, unmatchedCount: 0, needsRecluster: false }
+  }
+  const snapshots = loadPanClusterSnapshots(
+    db,
+    workspaceId,
+    rootGroupCode,
+    mediaDomain,
+    embeddingProfile
+  )
+  if (snapshots.length === 0) {
+    return { absorbedCount: 0, unmatchedCount: newTagKeys.length, needsRecluster: false }
+  }
+
+  const tagEmbeddings = new Map<string, number[]>()
+  const uniqueKeys = Array.from(new Set(newTagKeys.filter(Boolean)))
+  try {
+    const CHUNK_SIZE = 200
+    for (let i = 0; i < uniqueKeys.length; i += CHUNK_SIZE) {
+      const chunk = uniqueKeys.slice(i, i + CHUNK_SIZE)
+      const placeholders = chunk.map(() => '?').join(',')
+      const rows = db
+        .prepare(
+          `SELECT tag_key, vector_blob FROM tag_embeddings
+           WHERE embedding_profile = ? AND embedding_dim = ? AND tag_key IN (${placeholders})`
+        )
+        .all(embeddingProfile, embeddingDim, ...chunk) as Array<{
+        tag_key: string
+        vector_blob: Buffer | Uint8Array | null
+      }>
+      for (const row of rows) {
+        const vec = decodeFloat32Blob(row.vector_blob)
+        if (vec && vec.length === embeddingDim) {
+          tagEmbeddings.set(row.tag_key, vec)
+        }
+      }
+    }
+  } catch (err) {
+    logger.warn(
+      LogCategory.VIRTUAL_DIRECTORY,
+      `[PanClusterPersistence] 写路径增量吸附读取 tag_embeddings 失败:`,
+      err
+    )
+    return { absorbedCount: 0, unmatchedCount: uniqueKeys.length, needsRecluster: false }
+  }
+
+  const allActiveKeys = new Set<string>()
+  for (const snap of snapshots) {
+    for (const k of snap.memberTagKeys) allActiveKeys.add(k)
+  }
+  for (const k of uniqueKeys) allActiveKeys.add(k)
+
+  const { planClusters, absorbedCount, unmatchedNewKeys } = tryIncrementalCentroidAbsorb(
+    snapshots,
+    Array.from(allActiveKeys),
+    tagEmbeddings,
+    threshold
+  )
+  if (absorbedCount > 0) {
+    savePanClusterSnapshots(
+      db,
+      workspaceId,
+      rootGroupCode,
+      mediaDomain,
+      embeddingProfile,
+      planClusters
+    )
+  }
+  return {
+    absorbedCount,
+    unmatchedCount: unmatchedNewKeys.length,
+    needsRecluster: shouldTriggerFullRecluster(unmatchedNewKeys.length, allActiveKeys.size)
   }
 }
 

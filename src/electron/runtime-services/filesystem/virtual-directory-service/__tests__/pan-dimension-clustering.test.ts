@@ -3730,4 +3730,96 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
 
     db.close()
   })
+
+  it('Phase 2/3 闭环回归：saveTagEmbeddings 回写 + computeNormalizedCentroid + 写路径 O(K) 增量吸附落库', async () => {
+    const Database = (await import('better-sqlite3')).default
+    const {
+      saveTagEmbeddings,
+      computeNormalizedCentroid,
+      incrementalAbsorbNewTagsOnWritePath,
+      savePanClusterSnapshots,
+      loadPanClusterSnapshots
+    } = await import('../pan-cluster-persistence')
+
+    const db = new Database(':memory:')
+    db.exec(`
+      CREATE TABLE tag_embeddings (
+        tag_key TEXT NOT NULL,
+        embedding_profile TEXT NOT NULL,
+        embedding_dim INTEGER NOT NULL,
+        vector_blob BLOB NOT NULL,
+        updated_at INTEGER NOT NULL,
+        PRIMARY KEY (tag_key, embedding_profile, embedding_dim)
+      );
+      CREATE TABLE pan_cluster_snapshots (
+        workspace_id TEXT NOT NULL,
+        root_group_code TEXT NOT NULL,
+        media_domain TEXT NOT NULL,
+        cluster_id TEXT NOT NULL,
+        concept_code TEXT,
+        display_name TEXT NOT NULL,
+        naming_tier TEXT NOT NULL DEFAULT 'medoid',
+        centroid_blob BLOB,
+        member_tag_keys_json TEXT NOT NULL,
+        embedding_profile TEXT NOT NULL,
+        updated_at INTEGER NOT NULL,
+        PRIMARY KEY (workspace_id, root_group_code, media_domain, cluster_id)
+      );
+    `)
+
+    const centroid = computeNormalizedCentroid([
+      [1, 0, 0, 0],
+      [0.9, 0.1, 0, 0]
+    ])
+    expect(centroid).toBeDefined()
+    expect(centroid!.length).toBe(4)
+    const norm = Math.sqrt(centroid!.reduce((s, v) => s + v * v, 0))
+    expect(norm).toBeCloseTo(1.0, 5)
+
+    savePanClusterSnapshots(db, 'ws_write', 'builtin.content_tags', 'general', 'classic_light', [
+      {
+        clusterId: 'c_photo',
+        folderName: '摄影',
+        namingTier: 'ontology',
+        centroidEmbedding: [1, 0, 0, 0],
+        fingerprints: ['tag_1', 'tag_2']
+      }
+    ])
+
+    const written = saveTagEmbeddings(
+      db,
+      [
+        { tagKey: 'tag_3', vector: [0.99, 0.14, 0, 0] },
+        { tagKey: 'tag_far', vector: [0, 0, 0, 1] }
+      ],
+      'classic_light',
+      4
+    )
+    expect(written).toBe(2)
+
+    const absorbRes = incrementalAbsorbNewTagsOnWritePath(
+      db,
+      'ws_write',
+      'builtin.content_tags',
+      'general',
+      ['tag_3', 'tag_far'],
+      'classic_light',
+      4,
+      0.72
+    )
+    expect(absorbRes.absorbedCount).toBe(1)
+    expect(absorbRes.unmatchedCount).toBe(1)
+
+    const reloaded = loadPanClusterSnapshots(
+      db,
+      'ws_write',
+      'builtin.content_tags',
+      'general',
+      'classic_light'
+    )
+    expect(reloaded[0].memberTagKeys).toContain('tag_3')
+    expect(reloaded[0].memberTagKeys).not.toContain('tag_far')
+
+    db.close()
+  })
 })
