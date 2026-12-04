@@ -1338,7 +1338,7 @@ jobs:
                 ref: 'master',
                 inputs: {
                   release_tag: releaseTag,
-                  deploy_channel: 'all'
+                  deploy_channel: 'edgeone-cn'
                 }
               });
               core.info('✅ 成功触发根仓库官网发版工作流！');
