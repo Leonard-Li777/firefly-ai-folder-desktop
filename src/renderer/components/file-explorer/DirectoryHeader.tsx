@@ -636,7 +636,7 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
               {/* Directory Dropdown */}
               <div
                 className={cn(
-                  'absolute top-full left-0 mt-2 w-[620px] max-w-[calc(100vw-32px)] bg-popover dark:bg-zinc-900 border border-border dark:border-zinc-800 rounded-xl surface-elev-3 z-[100] overflow-hidden origin-top transition-all duration-200 ease-out',
+                  'absolute top-full left-0 mt-2 w-[620px] max-w-[calc(100vw-32px)] bg-popover border border-[var(--surface-border)] rounded-xl surface-elev-3 z-[100] overflow-hidden origin-top transition-all duration-200 ease-out',
                   showDirectoryDropdown
                     ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto'
                     : 'opacity-0 -translate-y-2 scale-95 pointer-events-none'
@@ -644,7 +644,7 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
               >
                 <div className="flex flex-col sm:flex-row divide-y sm:divide-y-0 sm:divide-x divide-border/60 dark:divide-border/40">
                   {/* 左侧：切换工作区专区 */}
-                  <div className="w-full sm:w-[250px] flex-shrink-0 flex flex-col bg-muted/50 dark:bg-white/[0.02]">
+                  <div className="w-full sm:w-[250px] flex-shrink-0 flex flex-col bg-[var(--surface-sidebar)]">
                     {/* 左栏标头 */}
                     <div className="flex items-center justify-between px-3 pt-3 pb-2">
                       <div className="flex items-center gap-1.5">
@@ -653,7 +653,7 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
                           {t('切换工作区')}
                         </span>
                       </div>
-                      <span className="text-[10px] text-muted-foreground bg-muted dark:bg-zinc-800 px-1.5 py-0.5 rounded-full font-mono">
+                      <span className="text-[10px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded-full font-mono">
                         {workspaceDirectories.length}
                       </span>
                     </div>
@@ -780,7 +780,7 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
                   </div>
 
                   {/* 右侧：醒目的当前工作区策略配置与保持原样的新建按钮 */}
-                  <div className="w-full sm:w-[370px] flex-1 flex flex-col p-3.5 space-y-3.5 bg-background dark:bg-zinc-900">
+                  <div className="w-full sm:w-[370px] flex-1 flex flex-col p-3.5 space-y-3.5 bg-popover">
                     {/* 醒目的「当前工作区设置」卡片：列表内一个目录都没有时整块隐藏（仅留「添加新工作目录」），有目录但未选中则展示占位卡片 */}
                     {workspaceDirectories.length > 0 && (
                       <div className="rounded-xl border border-primary/25 dark:border-primary/20 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-3 shadow-sm hover:border-primary/45 transition-all">
@@ -1243,7 +1243,7 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
             {/* 轻量搜索历史气泡 */}
             {showHistoryPopover && historySuggestions.length > 0 && (
               <div
-                className="absolute top-full left-0 mt-2 w-full min-w-[280px] bg-popover/95 dark:bg-zinc-900/95 backdrop-blur-md border border-border/70 dark:border-zinc-800 rounded-xl shadow-xl z-[110] overflow-hidden animate-in fade-in slide-in-from-top-1 duration-150"
+                className="absolute top-full left-0 mt-2 w-full min-w-[280px] bg-popover/95 backdrop-blur-md border border-[var(--surface-border)] rounded-xl surface-elev-3 z-[110] overflow-hidden animate-in fade-in slide-in-from-top-1 duration-150"
                 style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
               >
                 <div className="px-3 py-1.5 flex items-center justify-between border-b border-border/40 text-[11px] text-muted-foreground select-none">

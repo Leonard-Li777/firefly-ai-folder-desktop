@@ -7,6 +7,7 @@ import { t } from '@app/languages'
 import { MaterialIcon, cn } from '../../../lib/utils'
 import { useConfigStore } from '../../../stores/config-store'
 import { logger, LogCategory } from '@firefly/shared'
+import './styles.css'
 
 // 定义非常见/专业格式的动态按需 import 映射表（Vite 会自动代码分割为独立异步 Chunk）
 const SPECIALIST_RENDERER_LOADERS: Record<string, () => Promise<any>> = {
@@ -315,7 +316,8 @@ export const FlyfishPreview: React.FC<FlyfishPreviewProps> = ({
       theme,
       locale: viewerLocale,
       styleIsolation: 'shadow' as const,
-      toolbar: { position: 'bottom-right' as const },
+      ui: { density: 'compact' as const },
+      toolbar: { position: 'bottom-right' as const, theme: false },
       preset: standardPreset,
       rendererMode: 'extend' as const,
       renderers: specialistRenderers,
@@ -380,7 +382,13 @@ export const FlyfishPreview: React.FC<FlyfishPreviewProps> = ({
   const isSpecialistReady = !isSpecialistFormat || specialistRenderers.length > 0
 
   return (
-    <div className={cn('relative w-full h-full bg-background', isPrivate && 'ph-no-capture')}>
+    <div
+      tabIndex={-1}
+      className={cn(
+        'flyfish-preview-container relative w-full h-full bg-background outline-none',
+        isPrivate && 'ph-no-capture'
+      )}
+    >
       <ErrorBoundary>
         {((loadMode === 'url' && !fileUrl) ||
           (loadMode === 'buffer' && !fileBuffer) ||
@@ -400,7 +408,8 @@ export const FlyfishPreview: React.FC<FlyfishPreviewProps> = ({
             type={currentExt || undefined}
             options={viewerOptions}
             onEvent={handleEvent}
-            className="w-full h-full"
+            tabIndex={-1}
+            className="flyfish-preview-host w-full h-full outline-none"
           />
         )}
         {loadMode === 'url' && fileUrl && isSpecialistReady && (
@@ -413,7 +422,8 @@ export const FlyfishPreview: React.FC<FlyfishPreviewProps> = ({
             type={currentExt || undefined}
             options={viewerOptions}
             onEvent={handleEvent}
-            className="w-full h-full"
+            tabIndex={-1}
+            className="flyfish-preview-host w-full h-full outline-none"
           />
         )}
       </ErrorBoundary>

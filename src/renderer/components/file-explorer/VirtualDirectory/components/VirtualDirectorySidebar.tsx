@@ -240,10 +240,10 @@ export const VirtualDirectorySidebar: React.FC<VirtualDirectorySidebarProps> = R
                       : node._rawSmartName || node._rawName || displayName
                   }
                   return (
-                    <div className="flex items-center">
+                    <div className="flex items-center text-xs">
                       <span>{displayName}</span>
                       {!node.isFile && node.fileCount > 0 && (
-                        <span className="ml-2 text-[10px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded-full">
+                        <span className="ml-2 text-xs text-muted-foreground bg-muted px-1.5 py-0.5 rounded-full">
                           {node.fileCount}
                         </span>
                       )}

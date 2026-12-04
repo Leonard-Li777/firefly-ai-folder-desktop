@@ -88,7 +88,6 @@ export function TreeView<TNode>({
     const initialKeys = computeExpandKeys(nodes, getChildren, getKey, expandMode)
 
     if (propsExpandedKeys !== undefined) {
-
       // 受控模式：仅在首次挂载且父组件传入空集合时触发初始化通知，绝不强制覆盖父组件已维护的展开状态
       if (!hasInitializedControlledRef.current && propsExpandedKeys.size === 0) {
         hasInitializedControlledRef.current = true
@@ -207,7 +206,7 @@ export function TreeView<TNode>({
           </div>
 
           <div className="flex-1 min-w-0 flex items-center">
-            <span className="truncate min-w-0 text-sm font-medium">{getLabel(node)}</span>
+            <span className="truncate min-w-0 text-xs font-medium">{getLabel(node)}</span>
 
             {renderNodeExtra && (
               <span className="opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0 ml-1">

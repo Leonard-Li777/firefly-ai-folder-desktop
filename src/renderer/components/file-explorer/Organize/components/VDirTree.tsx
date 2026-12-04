@@ -442,7 +442,7 @@ export function VDirTree({
                   <span className="truncate">{displayName}</span>
                   {rescueReason && (
                     <span
-                      className="text-[10px] px-1.5 py-0.2 rounded bg-primary/10 text-primary border border-primary/20 shrink-0 select-none"
+                      className="text-xs px-1.5 py-0.2 rounded bg-primary/10 text-primary border border-primary/20 shrink-0 select-none"
                       title={rescueReason}
                     >
                       {t('AI 找补')}
@@ -450,7 +450,7 @@ export function VDirTree({
                   )}
                   {node.isPinned && (
                     <span
-                      className="cursor-pointer text-[11px] hover:scale-125 transition-transform text-primary shrink-0 select-none ml-1"
+                      className="cursor-pointer text-xs hover:scale-125 transition-transform text-primary shrink-0 select-none ml-1"
                       title={t('用户手动锁定归类，点击可解锁交还 AI 自动整理')}
                       onClick={e => {
                         e.stopPropagation()
@@ -483,7 +483,7 @@ export function VDirTree({
                   {String(node.name || '').trim() || t('其他')}
                 </span>
                 {isUnclassified && (
-                  <span className="text-[10px] px-1.5 py-0.2 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 font-semibold shrink-0 border border-amber-500/25">
+                  <span className="text-xs px-1.5 py-0.2 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 font-semibold shrink-0 border border-amber-500/25">
                     {t('待分类')}
                   </span>
                 )}
@@ -516,7 +516,7 @@ export function VDirTree({
               <span className="inline-flex items-center gap-1.5 min-w-0">
                 <span
                   className={cn(
-                    'text-[10px] shrink-0',
+                    'text-xs shrink-0',
                     isUnclassifiedNode(node)
                       ? 'text-amber-600/90 dark:text-amber-400/90 font-medium'
                       : 'text-muted-foreground'
@@ -528,7 +528,7 @@ export function VDirTree({
                   Array.isArray(node.topReasons) &&
                   node.topReasons.length > 0 && (
                     <span
-                      className="text-[10px] text-muted-foreground/80 truncate max-w-[180px]"
+                      className="text-xs text-muted-foreground/80 truncate max-w-[180px]"
                       title={t('共同特征：{tags}', { tags: node.topReasons.join('、') })}
                     >
                       · {t('共同特征：{tags}', { tags: node.topReasons.slice(0, 3).join('、') })}
@@ -593,11 +593,7 @@ export function VDirTree({
             return allowEdit
           }}
           canDrop={(targetNode: any) => {
-            if (
-              targetNode.isAddingPlaceholder ||
-              isUnclassifiedNode(targetNode)
-            )
-              return false
+            if (targetNode.isAddingPlaceholder || isUnclassifiedNode(targetNode)) return false
             // 支持拖动到同级文件旁边，共同归入该文件所在的父目录
             if (targetNode.isFile) {
               return allowEdit && !!targetNode.parentKey

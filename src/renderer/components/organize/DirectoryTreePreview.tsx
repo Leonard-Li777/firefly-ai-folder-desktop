@@ -135,7 +135,7 @@ const DirectoryNodeItem: React.FC<DirectoryNodeItemProps> = ({
         )}
         {!hasContent && <span className="w-5 mr-1" />}
         <MaterialIcon icon="folder" className="text-blue-500 text-base mr-2" />
-        <span className="text-sm font-medium text-foreground">{node.name}</span>
+        <span className="text-xs font-medium text-foreground">{node.name}</span>
         {isReadOnly && (
           <MaterialIcon
             icon="lock"
@@ -171,7 +171,7 @@ const DirectoryNodeItem: React.FC<DirectoryNodeItemProps> = ({
                 return (
                   <div
                     key={`file-${typeof fileName === 'string' ? fileName : fileName.id || fileName.path || fileName.name || index}`}
-                    className="flex items-center py-1 px-2 text-sm text-muted-foreground"
+                    className="flex items-center py-1 px-2 text-xs text-muted-foreground"
                     style={{ paddingLeft: `${level * 20 + 8}px` }}
                   >
                     <span className="w-5 mr-1" />

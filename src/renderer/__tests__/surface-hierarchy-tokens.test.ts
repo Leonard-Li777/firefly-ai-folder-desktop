@@ -97,12 +97,47 @@ describe('全站 Surface 语义背景层级守卫', () => {
         '--surface-sidebar'
       ],
       ['components/file-explorer/GlobalSearchOverlay/index.tsx', '--surface-toolbar'],
-      ['components/file-explorer/RealDirectory.tsx', '--surface-list']
+      ['components/file-explorer/RealDirectory.tsx', '--surface-list'],
+      ['components/settings/WorkspaceSettingsDialog.tsx', '--surface-inspector'],
+      ['components/settings/workspace/ContentExtractionTab.tsx', 'bg-card'],
+      ['components/settings/workspace/WorkspacePendingBackfillTab.tsx', '--surface-panel-header'],
+      ['components/settings/workspace/WorkspaceConfigAuditTab.tsx', '--surface-panel-header']
     ]
 
     for (const [relPath, token] of expectations) {
       const content = readFileSync(resolve(RENDERER_DIR, relPath), 'utf-8')
       expect(content, `${relPath} 未接入 ${token}`).toContain(token)
+    }
+  })
+
+  it('暗色模式 Surface 令牌与亮色层次 1:1 同构（主列表/输入框对齐 card，底板压沉托起卡片）', () => {
+    const css = readFileSync(resolve(RENDERER_DIR, 'styles.css'), 'utf-8')
+    const darkBlock = css.match(/\.dark\s*\{([\s\S]*?)\n\}/)?.[1] ?? ''
+
+    // 主工作面与输入控件在暗色下与亮色一致，位于最高层级 var(--card)
+    expect(darkBlock).toContain('--surface-list: var(--card);')
+    expect(darkBlock).toContain('--surface-field: var(--card);')
+    // 属性/设置/导出底板压沉在 --background 之下，确保与 bg-card 拉开清晰台阶
+    expect(darkBlock).toMatch(
+      /--surface-inspector:\s*color-mix\(in srgb,\s*var\(--background\)\s*\d+%,\s*black\s*\d+%\);/
+    )
+    // 顶部 Hub 与面板头不再混入 white 盖过卡片，改为介于 --background 与 --card 之间
+    expect(darkBlock).not.toMatch(/--surface-hub:[^\n]*white/)
+    expect(darkBlock).not.toMatch(/--surface-toolbar:[^\n]*white/)
+    expect(darkBlock).not.toMatch(/--surface-panel-header:[^\n]*white/)
+    // 卡片描边恢复足够对比度，不再塌陷为 10%
+    expect(darkBlock).not.toContain(
+      '--surface-border: color-mix(in srgb, var(--border) 10%, transparent);'
+    )
+
+    // 6 套主题的暗色 card 与 background 至少保持 6% 明度差
+    const themeConfig = readFileSync(resolve(RENDERER_DIR, 'lib/theme-config.ts'), 'utf-8')
+    const darkSections = Array.from(themeConfig.matchAll(/dark:\s*\{([\s\S]*?)\}/g)).map(m => m[1])
+    expect(darkSections.length).toBe(6)
+    for (const section of darkSections) {
+      const bgL = Number(section.match(/background:\s*'[\d.]+\s+[\d.]+%\s+([\d.]+)%'/)?.[1])
+      const cardL = Number(section.match(/card:\s*'[\d.]+\s+[\d.]+%\s+([\d.]+)%'/)?.[1])
+      expect(cardL - bgL).toBeGreaterThanOrEqual(6)
     }
   })
 })
