@@ -349,11 +349,13 @@ const QueueRowRenderer = React.memo(
               ✓
             </span>
           ) : item.status === 'completed' &&
-            (item.analysisStats?.performance?.fresh?.durationMs !== undefined ||
-              item.analysisStats?.durationMs !== undefined) ? (
+            (typeof item.analysisStats?.performance?.fresh?.durationMs === 'number' ||
+              typeof item.analysisStats?.durationMs === 'number') ? (
             <span className="text-muted-foreground font-medium">
               {formatDuration(
-                item.analysisStats?.performance?.fresh?.durationMs ?? item.analysisStats?.durationMs
+                typeof item.analysisStats?.performance?.fresh?.durationMs === 'number'
+                  ? item.analysisStats.performance.fresh.durationMs
+                  : item.analysisStats?.durationMs
               )}
             </span>
           ) : (
@@ -438,6 +440,9 @@ const QueueRowRenderer = React.memo(
         (nextItem.analysisStats as any)?.video_completed_slices &&
       (prevItem.analysisStats as any)?.video_total_slices ===
         (nextItem.analysisStats as any)?.video_total_slices &&
+      prevItem.analysisStats?.performance?.fresh?.durationMs ===
+        nextItem.analysisStats?.performance?.fresh?.durationMs &&
+      prevItem.analysisStats?.durationMs === nextItem.analysisStats?.durationMs &&
       prevItem.name === nextItem.name &&
       prevItem.path === nextItem.path
     )

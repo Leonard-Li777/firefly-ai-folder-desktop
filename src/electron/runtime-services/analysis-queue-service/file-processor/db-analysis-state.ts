@@ -8,6 +8,7 @@ import {
   isVideoSegmentReusable,
   INFINITY
 } from '@firefly/shared'
+import type { AnalysisStats } from '@firefly/types'
 import { ConfigOrchestrator } from '../../../config/config-orchestrator'
 import { omniClient } from '../../../services/omni-client'
 import { decompressText } from '../../../utils/text-compressor'
@@ -165,6 +166,41 @@ export function getFileAnalysisStateFromDB(
     logger.warn(LogCategory.ANALYSIS_QUEUE, '[分析队列] 获取文件分析状态失败:', e)
   }
   return { stage: 0, isAnalyzed: false }
+}
+
+/**
+ * 从 file_contents 回捞已持久化的 analysis_stats 对象，带非空普通对象守卫与失败告警。
+ * 解析失败、查询异常或非对象值时显式 warn 并安全回退到 fallback（通常为内存中的 item.analysisStats）。
+ */
+export function getPersistedAnalysisStatsFromDB(
+  db: any,
+  fileFingerprint: string | null | undefined,
+  fallback?: AnalysisStats,
+  logContext?: string
+): AnalysisStats | undefined {
+  if (!fileFingerprint || !db) return fallback
+  try {
+    const dbRow = db
+      .prepare('SELECT analysis_stats FROM file_contents WHERE file_fingerprint = ?')
+      .get(fileFingerprint) as { analysis_stats?: string } | undefined
+    if (dbRow?.analysis_stats) {
+      const parsed: unknown = JSON.parse(dbRow.analysis_stats)
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        return parsed as AnalysisStats
+      }
+      logger.warn(
+        LogCategory.ANALYSIS_QUEUE,
+        `[分析队列] 回捞 analysis_stats 为非对象值，保留内存兜底 (${logContext || fileFingerprint})`
+      )
+    }
+  } catch (statsErr) {
+    logger.warn(
+      LogCategory.ANALYSIS_QUEUE,
+      `[分析队列] 回捞 analysis_stats 失败 (${logContext || fileFingerprint}):`,
+      statsErr
+    )
+  }
+  return fallback
 }
 
 /**

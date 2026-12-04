@@ -77,10 +77,19 @@ export async function buildWriteSetFromPerceptionRaw(
     contentMeta.perception = artifact.perception
   }
 
+  const perceiveDurationMs = artifact.perceiveDurationMs ?? 0
   const analysisStats = JSON.stringify({
+    analysis_stage: 2,
     analysisStage: 2,
     stage2ThinWorker: true,
-    perceiveDurationMs: artifact.perceiveDurationMs ?? 0
+    perceiveDurationMs,
+    performance: {
+      fresh: {
+        accelerator: 'cpu',
+        durationMs: perceiveDurationMs,
+        phases: {}
+      }
+    }
   })
 
   const hasAnyContent = Boolean(
