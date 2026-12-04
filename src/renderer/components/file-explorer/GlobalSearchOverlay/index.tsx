@@ -762,11 +762,8 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
     [isSearchActive, applyCommit]
   )
 
-  const handleFileDoubleClick = useCallback((file: FileItem) => {
-    if (file?.path) {
-      window.electronAPI?.utils?.openFileWithDefaultApp?.(file.path)
-    }
-  }, [])
+  // 全局搜索浮层未传 onFileDoubleClick，交由 FileList/useFileItemActions 统一路由：
+  // 支持预览的文件自动展开预览面板，不支持预览的文件回落系统默认应用打开。
 
   if (!isSearchActive) {
     return null
@@ -842,7 +839,6 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
             selectedFiles={selectedFiles}
             activeItem={activeItem}
             onFileSelect={handleFileSelect}
-            onFileDoubleClick={handleFileDoubleClick}
             viewMode={viewMode}
             onViewModeChange={handleViewModeChange}
             pageId={PAGE_IDS.SEARCH_OVERLAY}
