@@ -211,15 +211,12 @@ export const useAnalyzedDirectoryStore = create<AnalyzedDirectoryStore>((set, ge
         selectedFiles: []
       })
     } else {
-      // 同目录刷新（如 loadWorkspaceDirectories 轮询回调）：仅更新目录对象引用，保留用户当前选中预览
+      // 同目录刷新（如 loadWorkspaceDirectories 轮询回调）：仅更新目录对象引用，保留用户当前选中预览与新分析提示状态
       set({
         currentWorkspaceDirectory: directory,
         selectedTags: [],
         filteredFiles: [],
-        totalFilesCount: 0,
-        hasNewFiles: false,
-        newFilesCount: 0,
-        newAnalyzedPaths: new Set<string>()
+        totalFilesCount: 0
       })
     }
   },

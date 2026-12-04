@@ -1255,29 +1255,39 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
               )}
             />
 
-            {/* 2. 批量分析行动按钮 */}
-            <Button
-              variant={selectedFiles.length ? 'default' : 'ghost'}
-              size="sm"
-              className={cn(
-                'h-full gap-1.5 rounded-none border-0 px-3 transition-all duration-200 text-xs font-medium cursor-pointer',
-                selectedFiles.length > 0
-                  ? 'bg-primary text-primary-foreground hover:bg-primary/90 shadow-2xs'
-                  : 'text-muted-foreground hover:bg-accent hover:text-foreground'
-              )}
-              onClick={handleBatchAnalyzeAction}
-              title={
-                selectedFiles.length === 0
-                  ? t('请先勾选或框选要分析的文件')
-                  : t('批量分析选中的 {count} 个文件', { count: selectedFiles.length })
-              }
+            {/* 2. 批量分析行动按钮（首次进入应用持久引导，仅主动点击「知道了」或「批量分析」后消失） */}
+            <PersistentTooltip
+              id="real_dir_batch_analyze_hint"
+              content={t('点击「批量分析」，让 AI 自动分析并整理你的文件')}
+              visible={Boolean(currentWorkspaceDirectory?.path)}
+              position="bottom"
+              delay={500}
+              duration={Infinity}
+              dismissOnTriggerClick={true}
             >
-              <MaterialIcon
-                icon="auto_awesome"
-                className={cn('text-sm', selectedFiles.length > 0 && 'animate-pulse')}
-              />
-              <span>{t('批量分析')}</span>
-            </Button>
+              <Button
+                variant={selectedFiles.length ? 'default' : 'ghost'}
+                size="sm"
+                className={cn(
+                  'h-full gap-1.5 rounded-none border-0 px-3 transition-all duration-200 text-xs font-medium cursor-pointer',
+                  selectedFiles.length > 0
+                    ? 'bg-primary text-primary-foreground hover:bg-primary/90 shadow-2xs'
+                    : 'text-muted-foreground hover:bg-accent hover:text-foreground'
+                )}
+                onClick={handleBatchAnalyzeAction}
+                title={
+                  selectedFiles.length === 0
+                    ? t('请先勾选或框选要分析的文件')
+                    : t('批量分析选中的 {count} 个文件', { count: selectedFiles.length })
+                }
+              >
+                <MaterialIcon
+                  icon="auto_awesome"
+                  className={cn('text-sm', selectedFiles.length > 0 && 'animate-pulse')}
+                />
+                <span>{t('批量分析')}</span>
+              </Button>
+            </PersistentTooltip>
 
             {/* 3. 分析队列状态（当队列有任务时无缝附加） */}
             {snapshot.items.length > 0 && (
