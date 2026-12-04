@@ -225,7 +225,7 @@
     "de-DE": "AI-Engine-Prüfung abgeschlossen",
     "fr-FR": "Vérification du moteur IA terminée",
     "ko-KR": "AI 엔진 검사 완료",
-    "$files": ["src/electron/main/ipc-handlers/ai-service.ts(4514-4527)"],
+    "$files": ["src/electron/main/ipc-handlers/ai-service.ts(4529-4542)"],
     "$id": 19416,
     "$reviewed": {
       "ar-EG": "488032bf",
@@ -249,7 +249,7 @@
     "de-DE": "Die Initialisierung des AI-Dienstes ist fehlgeschlagen: Instanz kann nicht erstellt werden",
     "fr-FR": "Échec de l'initialisation du service AI : impossible de créer une instance",
     "ko-KR": "AI 서비스 초기화 실패: 인스턴스를 생성할 수 없습니다.",
-    "$files": ["src/electron/main/ipc-handlers/ai-service.ts(4899-4919)"],
+    "$files": ["src/electron/main/ipc-handlers/ai-service.ts(4914-4934)"],
     "$id": 7670,
     "$reviewed": {
       "ar-EG": "6fafbd1b",
@@ -273,7 +273,7 @@
     "de-DE": "Initialisierung des LlamaIndex AI-Dienstes erfolgreich",
     "fr-FR": "Initialisation réussie du service LlamaIndex AI",
     "ko-KR": "LlamaIndex AI 서비스 초기화 성공",
-    "$files": ["src/electron/main/ipc-handlers/ai-service.ts(6396-6420)"],
+    "$files": ["src/electron/main/ipc-handlers/ai-service.ts(6411-6435)"],
     "$id": 10173,
     "$reviewed": {
       "ar-EG": "262e8355",
@@ -297,7 +297,7 @@
     "de-DE": "AI-Dienst nicht erstellt",
     "fr-FR": "Service IA non créé",
     "ko-KR": "AI 서비스가 생성되지 않았습니다.",
-    "$files": ["src/electron/main/ipc-handlers/ai-service.ts(8952-8963)"],
+    "$files": ["src/electron/main/ipc-handlers/ai-service.ts(8967-8978)"],
     "$id": 10175,
     "$reviewed": {
       "ar-EG": "f74d2f15",
@@ -321,7 +321,7 @@
     "de-DE": "Modellwechselbenachrichtigung verarbeitet",
     "fr-FR": "Notification de changement de modèle traitée",
     "ko-KR": "모델 전환 알림 처리됨",
-    "$files": ["src/electron/main/ipc-handlers/ai-service.ts(9954-9967)"],
+    "$files": ["src/electron/main/ipc-handlers/ai-service.ts(9969-9982)"],
     "$id": 10176,
     "$reviewed": {
       "ar-EG": "aa6638d7",
@@ -345,7 +345,7 @@
     "de-DE": "Die Verarbeitung ist fehlgeschlagen",
     "fr-FR": "Échec du traitement",
     "ko-KR": "처리 실패",
-    "$files": ["src/electron/main/ipc-handlers/ai-service.ts(10096-10104)"],
+    "$files": ["src/electron/main/ipc-handlers/ai-service.ts(10111-10119)"],
     "$id": 10177,
     "$reviewed": {
       "ar-EG": "f158d0f1",
@@ -369,7 +369,7 @@
     "de-DE": "Initialisierung des KI-Dienstes erfolgreich",
     "fr-FR": "Initialisation du service IA réussie",
     "ko-KR": "AI 서비스 초기화 성공",
-    "$files": ["src/electron/main/ipc-handlers/ai-service.ts(15553-15566)"],
+    "$files": ["src/electron/main/ipc-handlers/ai-service.ts(15639-15652)"],
     "$id": 10178,
     "$reviewed": {
       "ar-EG": "7a7d748a",
@@ -394,8 +394,8 @@
     "fr-FR": "Le modèle est en cours de commutation, veuillez patienter",
     "ko-KR": "모델이 전환 중입니다. 기다려 주세요",
     "$files": [
-      "src/electron/main/ipc-handlers/ai-service.ts(16332-16347)",
-      "src/electron/main/ipc-handlers/ai-service.ts(18170-18185)",
+      "src/electron/main/ipc-handlers/ai-service.ts(16418-16433)",
+      "src/electron/main/ipc-handlers/ai-service.ts(18256-18271)",
       "src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(2327-2342)",
       "src/electron/main/ipc-handlers/virtual-directory.ts(20615-20630)",
       "src/electron/main/ipc-handlers/virtual-directory.ts(43108-43123)"
@@ -423,7 +423,7 @@
     "de-DE": "Die KI arbeitet derzeit, etwa an der Analyse der Warteschlange. Bitte stoppen Sie und fordern Sie dann erneut an.",
     "fr-FR": "L'IA travaille actuellement, comme l'analyse de la file d'attente. Veuillez arrêter, puis demander à nouveau.",
     "ko-KR": "현재 대기열 분석 등 AI가 작동하고 있다. 중지한 후 다시 요청하세요.",
-    "$files": ["src/electron/main/ipc-handlers/ai-service.ts(18530-18559)"],
+    "$files": ["src/electron/main/ipc-handlers/ai-service.ts(18616-18645)"],
     "$id": 11303,
     "$reviewed": {
       "ar-EG": "3a11abb7",
@@ -448,7 +448,7 @@
     "fr-FR": "Le service AI est en cours d'initialisation, veuillez réessayer plus tard.",
     "ko-KR": "AI 서비스를 초기화 중입니다. 나중에 다시 시도해 주세요.",
     "$files": [
-      "src/electron/main/ipc-handlers/ai-service.ts(18895-18916)",
+      "src/electron/main/ipc-handlers/ai-service.ts(18981-19002)",
       "src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(2744-2765)",
       "src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(3089-3110)",
       "src/electron/main/ipc-handlers/virtual-directory.ts(43514-43535)"
