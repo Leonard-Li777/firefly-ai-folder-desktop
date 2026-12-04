@@ -704,7 +704,11 @@ const config: ForgeConfig = {
           ].filter(dir => fs.existsSync(dir))
 
           const rebuildModuleForHostNode = (moduleName: string, releaseFile: string) => {
-            const allMatchedDirs: string[] = []
+            const allMatchedDirs: string[] = [
+              path.join(__dirname, 'node_modules', moduleName),
+              path.join(__dirname, '..', '..', 'node_modules', moduleName),
+              path.join(process.cwd(), 'node_modules', moduleName)
+            ].filter(dir => fs.existsSync(dir))
             for (const pnpmDir of candidatePnpmDirs) {
               try {
                 const matched = fs
