@@ -75,7 +75,7 @@ describe('Ticket 05: Retire Table View, Virtual Masonry Engine & useFileItemActi
     expect(proQueryRect(proLayout, { x1: 50, y1: 100, x2: 500, y2: 600 }).length).toBeGreaterThan(0)
     expect(stubQueryRect(stubLayout, { x1: 50, y1: 100, x2: 500, y2: 600 })).toEqual([])
     expect(stubCalibrate(stubLayout, 0, 1000, 2000)).toBeNull()
-    expect(stubCalibrateExact()).toBeNull()
+    expect(stubCalibrateExact(stubLayout, [{ index: 0, height: 300 }], 1)).toBeNull()
   })
 
   it('eliminates card overlap and restores staggered masonry heights via calibrateMasonryExactHeights', () => {
@@ -116,6 +116,123 @@ describe('Ticket 05: Retire Table View, Virtual Masonry Engine & useFileItemActi
     expect(tallRes!.layout.itemsByIndex[0].height).toBe(1200)
     expect(tallRes!.layout.itemsByIndex[0].bottom).toBe(1200)
     expect(tallRes!.layout.itemsByIndex[2].top).toBe(1216)
+
+    // 同 index 连续多次测量按末值归并（回落至原高度返回 null，两次不同新值仅保留末值）
+    expect(
+      proCalibrateExact(tallRes!.layout, [
+        { index: 0, height: 900 },
+        { index: 0, height: 1200 }
+      ])
+    ).toBeNull()
+    const dedupRes = proCalibrateExact(tallRes!.layout, [
+      { index: 0, height: 900 },
+      { index: 0, height: 1050 }
+    ])
+    expect(dedupRes).not.toBeNull()
+    expect(dedupRes!.applied).toEqual([{ index: 0, height: 1050 }])
+    expect(dedupRes!.layout.itemsByIndex[2].top).toBe(1066)
+  })
+
+  it('clamps scrollTop when switching to a smaller list and cancels stale ResizeObserver rAF on items change', () => {
+    const bigItems = Array.from({ length: 200 }, (_, i) => ({
+      id: `b-${i}`,
+      path: `D:/big/img_${i}.jpg`,
+      name: `img_${i}.jpg`,
+      extension: 'jpg',
+      size: 1024,
+      isDirectory: false
+    }))
+    const smallItems = Array.from({ length: 3 }, (_, i) => ({
+      id: `s-${i}`,
+      path: `D:/small/doc_${i}.jpg`,
+      name: `doc_${i}.jpg`,
+      extension: 'jpg',
+      size: 512,
+      isDirectory: false
+    }))
+
+    let roCallback: ResizeObserverCallback | null = null
+    const OrigRO = globalThis.ResizeObserver
+    const OrigRAF = globalThis.requestAnimationFrame
+    const OrigCancelRAF = globalThis.cancelAnimationFrame
+    const rafQueue = new Map<number, FrameRequestCallback>()
+    let nextRafId = 1
+
+    globalThis.ResizeObserver = class MockRO {
+      constructor(cb: ResizeObserverCallback) {
+        roCallback = cb
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    } as any
+    globalThis.requestAnimationFrame = vi.fn(cb => {
+      const id = nextRafId++
+      rafQueue.set(id, cb)
+      return id
+    })
+    globalThis.cancelAnimationFrame = vi.fn(id => {
+      rafQueue.delete(id)
+    })
+
+    try {
+      const masonryLayoutRef = { current: null as any }
+      const baseProps = {
+        containerSize: { width: 800, height: 600 },
+        gridCardWidth: 200,
+        gridShowFullFileName: false,
+        selectedPathsSet: new Set<string>(),
+        activeItem: null,
+        showsmartName: false,
+        swapFileNameDisplay: false,
+        refreshKey: 0,
+        workspaceDirectoryPath: 'D:/big',
+        isImageFile: () => false,
+        getFileIcon: () => <span />,
+        formatFileSize: () => '1 KB',
+        normalizeForCache,
+        isPathEqual,
+        onItemClick: vi.fn(),
+        onContextMenu: vi.fn(),
+        onDirectoryChange: vi.fn(),
+        onFileSelect: vi.fn(),
+        getAllFilesInDirectory: () => [],
+        selectedFiles: [],
+        selectionEnabled: true,
+        onScroll: vi.fn(),
+        masonryLayoutRef,
+        renderEmptyState: () => null
+      }
+
+      const { container, rerender } = render(
+        <VirtualMasonryView {...baseProps} items={bigItems as any} />
+      )
+
+      // 滚动到大目录深处，同时触发一次旧目录的 ResizeObserver 测量（尚未 flush rAF）
+      const scroller = container.querySelector('[data-scroll-container="virtual-masonry"]')!
+      Object.defineProperty(scroller, 'scrollTop', { value: 12000, writable: true })
+      fireEvent.scroll(scroller)
+
+      const fakeCard = document.createElement('div')
+      fakeCard.setAttribute('data-masonry-index', '0')
+      act(() => {
+        roCallback?.(
+          [{ target: fakeCard, contentRect: { height: 999 } as DOMRectReadOnly } as any],
+          {} as ResizeObserver
+        )
+      })
+      expect(rafQueue.size).toBe(1)
+
+      // 立即切换为仅 3 项的小目录：应取消旧 rAF（不污染新目录高度）且自动夹紧 scrollTop 不出现空白帧
+      rerender(<VirtualMasonryView {...baseProps} items={smallItems as any} />)
+      expect(rafQueue.size).toBe(0)
+      expect(container.querySelectorAll('[data-masonry-index]').length).toBe(3)
+      expect(masonryLayoutRef.current.itemsByIndex[0].height).not.toBe(999)
+    } finally {
+      globalThis.ResizeObserver = OrigRO
+      globalThis.requestAnimationFrame = OrigRAF
+      globalThis.cancelAnimationFrame = OrigCancelRAF
+    }
   })
 
   it('mounts < 80 card DOM nodes for 5,000 items in VirtualMasonryView and updates window on scroll', () => {
