@@ -154,7 +154,21 @@ import { OrphanGcScheduler } from './orphan-gc-scheduler'
 import { recoverPendingFsJournals } from '../runtime-services/filesystem/fs-journal-recovery'
 import { enrichAIStatus, clearEnrichCache } from './utils'
 import { t, changeLanguage } from '@app/languages'
-import { mark } from '@pro/perf/startup-timeline'
+import { mark, getMarks } from '@pro/perf/startup-timeline'
+
+/** 判定当前 AI 运行模式是否禁用或无需启动外置 Tier 2 引擎（与 engine-bridge.shouldEngineRun 同源） */
+function isExternalEngineDisabledMode(mode?: unknown): boolean {
+  return mode === 'cloud' || mode === 'disabled' || mode === 'cpu'
+}
+
+/** 仅当尚未记录 engine:ready / engine:failed 时打点 engine:skipped，防止串联初始化覆盖既定状态 */
+function markEngineSkippedIfUnset(): void {
+  const existing = getMarks().marks
+  if (existing.some(m => m.name === 'engine:ready' || m.name === 'engine:failed')) {
+    return
+  }
+  mark('engine:skipped')
+}
 import { settleGateOk, settleGateFailed } from './startup-gates'
 import { getPerfFlagsSnapshot } from './perf-flags'
 
@@ -638,11 +652,11 @@ export function runDeferredStartupChain(): Promise<void> {
       const { engineBridgeService } = await import('../runtime-services/engine-bridge')
       moduleHibernationCoordinator.setEngineBridgeService(engineBridgeService)
       const initMode = ConfigOrchestrator.getInstance().getValue<string>('AI_SERVICE_MODE')
-      if (initMode !== 'cloud' && initMode !== 'disabled') {
+      if (!isExternalEngineDisabledMode(initMode)) {
         const tier2Online = await engineBridgeService.ensureRunning().catch(() => false)
         mark(tier2Online ? 'engine:ready' : 'engine:failed')
       } else {
-        mark('engine:skipped')
+        markEngineSkippedIfUnset()
       }
     } catch (err) {
       mark('engine:failed')
@@ -795,11 +809,11 @@ export async function initializeMinimalServices(options?: {
       const { engineBridgeService } = await import('../runtime-services/engine-bridge')
       moduleHibernationCoordinator.setEngineBridgeService(engineBridgeService)
       const initMode = ConfigOrchestrator.getInstance().getValue<string>('AI_SERVICE_MODE')
-      if (initMode !== 'cloud' && initMode !== 'disabled') {
+      if (!isExternalEngineDisabledMode(initMode)) {
         const tier2Online = await engineBridgeService.ensureRunning().catch(() => false)
         mark(tier2Online ? 'engine:ready' : 'engine:failed')
       } else {
-        mark('engine:skipped')
+        markEngineSkippedIfUnset()
       }
     } catch (bridgeError) {
       mark('engine:failed')
@@ -878,21 +892,20 @@ export async function initializeFullServices(): Promise<void> {
 
     const fullInitMode = ConfigOrchestrator.getInstance().getValue<string>('AI_SERVICE_MODE')
 
-    if (fullInitMode === 'cloud') {
-      mark('engine:skipped')
-      logger.debug(LogCategory.MAIN, '当前为云端模式，跳过本地 AI 引擎初始化')
-    } else if (fullInitMode === 'disabled') {
-      mark('engine:skipped')
-      logger.debug(LogCategory.MAIN, '当前为禁用模式，跳过本地 AI 引擎初始化')
+    if (isExternalEngineDisabledMode(fullInitMode)) {
+      markEngineSkippedIfUnset()
+      logger.debug(LogCategory.MAIN, `当前为 ${fullInitMode} 模式，跳过本地 AI 引擎初始化`)
     } else {
       logger.debug(LogCategory.MAIN, '本地模式：启动阶段自适应拉起 Tier 2 引擎模型推理服务')
       // 启动阶段在初始化 AI 服务前，确保外部 Tier 2 引擎与模型推理服务就绪（避免 waitForModelReady 超时）
-      if (!shouldSkipAIServiceInTest()) {
+      if (shouldSkipAIServiceInTest()) {
+        markEngineSkippedIfUnset()
+      } else {
         try {
           const { engineBridgeService } = await import('../runtime-services/engine-bridge')
           const targetMode = analysisQueueService.determineIntentMode()
           if (!targetMode) {
-            mark('engine:skipped')
+            markEngineSkippedIfUnset()
             logger.debug(
               LogCategory.MAIN,
               '[EngineBridge] 启动阶段判定当前无需拉起引擎模型（分析模式为标准分析且无高维修正需求）'
@@ -1031,7 +1044,7 @@ export async function initializeFullServices(): Promise<void> {
       ) {
         ;(service as any).setEnsureLocalServerHandler(async () => {
           const mode = ConfigOrchestrator.getInstance().getValue<string>('AI_SERVICE_MODE')
-          if (mode === 'disabled' || mode === 'cloud' || mode === 'cpu') {
+          if (isExternalEngineDisabledMode(mode)) {
             return false
           }
           const { engineBridgeService } = await import('../runtime-services/engine-bridge')
@@ -1066,7 +1079,7 @@ export async function initializeFullServices(): Promise<void> {
         // onConfigChange 回调的 changes 值即为该 key 的新值
         if ('AI_SERVICE_MODE' in changes) {
           const newMode = changes['AI_SERVICE_MODE']
-          if (newMode === 'disabled' || newMode === 'cloud' || newMode === 'cpu') {
+          if (isExternalEngineDisabledMode(newMode)) {
             logger.info(
               LogCategory.MAIN,
               `[initialization] 生效引擎切换为 ${newMode}，请求萤核AI引擎完全退出`
