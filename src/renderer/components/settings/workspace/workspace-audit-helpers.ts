@@ -238,6 +238,8 @@ export function getShortInactiveBadge(reason?: InactiveReasonCode): string {
       return t('插件未就绪')
     case 'ocr_disabled_cascade':
       return t('随上级关闭')
+    case 'analysis_mode_cascade':
+      return t('当前模式未启用')
     case 'plugin_downloading':
       return t('下载中')
     default:

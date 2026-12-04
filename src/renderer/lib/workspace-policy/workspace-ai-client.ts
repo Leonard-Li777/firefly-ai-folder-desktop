@@ -66,12 +66,7 @@ export type ConfigOriginSource = 'workflow_default' | 'system_default' | 'user_c
  * - unavailable_soon: 即将上线（预告区，不计降级）
  */
 export type ConfigApplicability =
-  | 'active'
-  | 'degraded'
-  | 'cascaded_off'
-  | 'frozen_by_engine'
-  | 'pending'
-  | 'unavailable_soon'
+  'active' | 'degraded' | 'cascaded_off' | 'frozen_by_engine' | 'pending' | 'unavailable_soon'
 
 /** 环境降级根因码（严格剔除 workspace_plugin_disabled，由目录级开关承载） */
 export type DegradationReasonCode =
@@ -90,6 +85,7 @@ export type InactiveReasonCode =
   | 'parent_plugin_unavailable'
   | 'parent_plugin_off_by_user'
   | 'ocr_disabled_cascade'
+  | 'analysis_mode_cascade'
   | 'gemma_engine_required'
   | 'classic_engine_only'
   | 'plugin_downloading'

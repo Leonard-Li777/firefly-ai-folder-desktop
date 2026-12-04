@@ -51,13 +51,20 @@ export interface AdvancedAIPromptsSettingsProps {
   onOpenGenerativeEngine?: () => void
 }
 
+/** 依据当前生效生成式引擎底座计算推荐单条提示词软字数上限 */
+function getRecommendedSoftLimit(aiServiceMode: string): number {
+  if (aiServiceMode === 'cpu') return 100
+  if (aiServiceMode === 'local') return 300
+  return MAX_CUSTOM_PROMPT_LENGTH
+}
+
 /**
  * 工作目录级自定义提示词设置组件（对齐三态与工作流绑定契约）
  *
  * - 每个工作目录独立持久化 `qualityScorePrompt` / `tagGenerationPrompt`（写入 `overrides` / `restoreOverrideFields`）
  * - 绑定工作流时默认继承工作流预设提示词，用户修改后自动进入「用户自定义」态，支持一键「恢复工作流默认」
  * - 等值回退：当输入内容与当前基线完全一致时自动走 `restoreOverrideFields`，还原为默认态
- * - 底座感知：根据当前生成式引擎模式（轻量 CPU / 本地模型 / 云端模型）动态给出字数建议
+ * - 底座感知：根据当前生成式引擎模式（轻量本地 / 本地大模型 / 云端模型）动态给出字数建议
  */
 export const AdvancedAIPromptsSettings: React.FC<AdvancedAIPromptsSettingsProps> = ({
   workspace,
@@ -79,15 +86,13 @@ export const AdvancedAIPromptsSettings: React.FC<AdvancedAIPromptsSettingsProps>
 
   useAuditFieldHighlight(containerRef, highlightedFieldKey, highlightSeq, isActive)
 
+  const hasWorkspaceContext = workspace?.id != null
+
   // 生成式引擎状态与底座模式
   const aiServiceMode = getConfigValue<string>('AI_SERVICE_MODE') ?? 'disabled'
   const isAdvancedAiEnabled = aiServiceMode !== 'disabled'
   const isLightweightCpuMode = aiServiceMode === 'cpu'
-  const recommendedSoftLimit = isLightweightCpuMode
-    ? 100
-    : aiServiceMode === 'local'
-      ? 300
-      : MAX_CUSTOM_PROMPT_LENGTH
+  const recommendedSoftLimit = getRecommendedSoftLimit(aiServiceMode)
 
   // 从工作目录配置解析基线与当前期望值
   const parsedConfig = useMemo(
@@ -126,6 +131,16 @@ export const AdvancedAIPromptsSettings: React.FC<AdvancedAIPromptsSettingsProps>
   const lastSyncedTagRef = useRef(persistedTagPrompt)
   const qualityTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const tagTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const pendingDraftRef = useRef<
+    Record<PromptFieldKey, { value: string; baseline: string } | null>
+  >({
+    qualityScorePrompt: null,
+    tagGenerationPrompt: null
+  })
+  const reqSeqRef = useRef<Record<PromptFieldKey, number>>({
+    qualityScorePrompt: 0,
+    tagGenerationPrompt: 0
+  })
 
   // 当工作目录配置从外部刷新（如切换工作流、恢复默认、跨 Tab 审计页恢复）时同步本地输入态
   useEffect(() => {
@@ -142,19 +157,15 @@ export const AdvancedAIPromptsSettings: React.FC<AdvancedAIPromptsSettingsProps>
     }
   }, [persistedTagPrompt])
 
-  // 组件卸载时清理未触发的防抖定时器
-  useEffect(() => {
-    return () => {
-      if (qualityTimerRef.current) clearTimeout(qualityTimerRef.current)
-      if (tagTimerRef.current) clearTimeout(tagTimerRef.current)
-    }
-  }, [])
-
   const persistPromptField = useCallback(
     async (fieldKey: PromptFieldKey, rawValue: string, baselineValue: string) => {
       if (workspace?.id == null) return
       const trimmed = rawValue.trim().slice(0, MAX_CUSTOM_PROMPT_LENGTH)
       const normalizedBaseline = baselineValue.trim()
+
+      // 递增请求序号，拦截乱序回写的过期响应
+      const seq = reqSeqRef.current[fieldKey] + 1
+      reqSeqRef.current[fieldKey] = seq
 
       // 等值回退：与基线一致时走 restoreOverrideFields，保证 origin 准确回到工作流默认/系统默认
       const mutation =
@@ -170,10 +181,12 @@ export const AdvancedAIPromptsSettings: React.FC<AdvancedAIPromptsSettingsProps>
           toast.error(getMutationErrorText(res, t('保存自定义提示词失败')))
           return
         }
-        if (fieldKey === 'qualityScorePrompt') {
-          lastSyncedQualityRef.current = trimmed
-        } else {
-          lastSyncedTagRef.current = trimmed
+        if (seq === reqSeqRef.current[fieldKey]) {
+          if (fieldKey === 'qualityScorePrompt') {
+            lastSyncedQualityRef.current = trimmed
+          } else {
+            lastSyncedTagRef.current = trimmed
+          }
         }
         captureEvent('更新自定义提示词', {
           prompt_type: fieldKey,
@@ -186,25 +199,73 @@ export const AdvancedAIPromptsSettings: React.FC<AdvancedAIPromptsSettingsProps>
         console.warn(`[AdvancedAIPromptsSettings] 保存 ${fieldKey} 异常:`, err)
         toast.error(t('保存自定义提示词失败'))
       } finally {
-        setSavingField(prev => (prev === fieldKey ? null : prev))
+        if (seq === reqSeqRef.current[fieldKey]) {
+          setSavingField(prev => (prev === fieldKey ? null : prev))
+        }
       }
     },
     [workspace?.id, onConfigSaved, t]
   )
 
+  const persistPromptFieldRef = useRef(persistPromptField)
+  persistPromptFieldRef.current = persistPromptField
+
+  const flushAllPendingDrafts = useCallback(() => {
+    const entries: Array<
+      [PromptFieldKey, React.MutableRefObject<ReturnType<typeof setTimeout> | null>]
+    > = [
+      ['qualityScorePrompt', qualityTimerRef],
+      ['tagGenerationPrompt', tagTimerRef]
+    ]
+    for (const [fieldKey, timerRef] of entries) {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current)
+        timerRef.current = null
+      }
+      const pending = pendingDraftRef.current[fieldKey]
+      if (pending) {
+        pendingDraftRef.current[fieldKey] = null
+        void persistPromptFieldRef.current(fieldKey, pending.value, pending.baseline)
+      }
+    }
+  }, [])
+
+  // 切换 Tab 失活时立即 flush 挂起草稿，避免等待计时器导致修改未及时落盘
+  useEffect(() => {
+    if (!isActive) {
+      flushAllPendingDrafts()
+    }
+  }, [isActive, flushAllPendingDrafts])
+
+  // 组件卸载（如按 Esc 关弹窗或切换工作目录）时立即 flush 挂起草稿，杜绝静默丢稿
+  useEffect(() => {
+    return () => {
+      flushAllPendingDrafts()
+    }
+  }, [flushAllPendingDrafts])
+
   const scheduleSave = useCallback(
     (fieldKey: PromptFieldKey, nextValue: string, baselineValue: string) => {
       const timerRef = fieldKey === 'qualityScorePrompt' ? qualityTimerRef : tagTimerRef
-      if (timerRef.current) clearTimeout(timerRef.current)
+      if (timerRef.current) {
+        clearTimeout(timerRef.current)
+        timerRef.current = null
+      }
+      pendingDraftRef.current[fieldKey] = { value: nextValue, baseline: baselineValue }
       timerRef.current = setTimeout(() => {
-        void persistPromptField(fieldKey, nextValue, baselineValue)
+        timerRef.current = null
+        const pending = pendingDraftRef.current[fieldKey]
+        pendingDraftRef.current[fieldKey] = null
+        if (pending) {
+          void persistPromptField(fieldKey, pending.value, pending.baseline)
+        }
       }, 500)
     },
     [persistPromptField]
   )
 
   const handlePromptChange = (fieldKey: PromptFieldKey, value: string) => {
-    if (value.length > MAX_CUSTOM_PROMPT_LENGTH) return
+    if (!hasWorkspaceContext || value.length > MAX_CUSTOM_PROMPT_LENGTH) return
     if (fieldKey === 'qualityScorePrompt') {
       setQualityPrompt(value)
       scheduleSave('qualityScorePrompt', value, baselineQualityPrompt)
@@ -219,13 +280,19 @@ export const AdvancedAIPromptsSettings: React.FC<AdvancedAIPromptsSettingsProps>
     if (timerRef.current) {
       clearTimeout(timerRef.current)
       timerRef.current = null
+      pendingDraftRef.current[fieldKey] = null
       void persistPromptField(fieldKey, value, baselineValue)
     }
   }
 
   const handleClearPrompt = (fieldKey: PromptFieldKey) => {
+    if (!hasWorkspaceContext) return
     const timerRef = fieldKey === 'qualityScorePrompt' ? qualityTimerRef : tagTimerRef
-    if (timerRef.current) clearTimeout(timerRef.current)
+    if (timerRef.current) {
+      clearTimeout(timerRef.current)
+      timerRef.current = null
+    }
+    pendingDraftRef.current[fieldKey] = null
     if (fieldKey === 'qualityScorePrompt') {
       setQualityPrompt('')
       void persistPromptField('qualityScorePrompt', '', baselineQualityPrompt)
@@ -236,8 +303,13 @@ export const AdvancedAIPromptsSettings: React.FC<AdvancedAIPromptsSettingsProps>
   }
 
   const handleRestoreDefault = (fieldKey: PromptFieldKey) => {
+    if (!hasWorkspaceContext) return
     const timerRef = fieldKey === 'qualityScorePrompt' ? qualityTimerRef : tagTimerRef
-    if (timerRef.current) clearTimeout(timerRef.current)
+    if (timerRef.current) {
+      clearTimeout(timerRef.current)
+      timerRef.current = null
+    }
+    pendingDraftRef.current[fieldKey] = null
     if (fieldKey === 'qualityScorePrompt') {
       setQualityPrompt(baselineQualityPrompt)
       void persistPromptField('qualityScorePrompt', baselineQualityPrompt, baselineQualityPrompt)
@@ -301,6 +373,21 @@ export const AdvancedAIPromptsSettings: React.FC<AdvancedAIPromptsSettingsProps>
     return null
   }
 
+  const getPromptStatusText = (
+    fieldKey: PromptFieldKey,
+    promptValue: string,
+    isCustom: boolean,
+    field?: ResolvedTriStateField
+  ): string => {
+    if (savingField === fieldKey) return t('正在保存...')
+    if (field?.applicability === 'cascaded_off') {
+      return t('当前目录分析模式未启用该步骤，切换为对应分析模式后自动生效')
+    }
+    if (!promptValue.trim()) return t('留空则使用默认提示词模板')
+    if (isCustom) return t('已配置当前目录自定义提示词')
+    return t('当前沿用工作流默认提示词')
+  }
+
   const isQualityCustom =
     qualityField?.origin === 'user_custom' || qualityPrompt.trim() !== baselineQualityPrompt.trim()
   const isTagCustom =
@@ -311,7 +398,7 @@ export const AdvancedAIPromptsSettings: React.FC<AdvancedAIPromptsSettingsProps>
       <div className="flex items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <h3 className="text-lg font-semibold">{t('高级AI提示词')}</h3>
+            <h3 className="text-lg font-semibold">{t('生成式提示词')}</h3>
             <Badge
               className={`font-semibold px-2 py-0.5 text-[11px] rounded-full border ${
                 isAdvancedAiEnabled
@@ -327,6 +414,13 @@ export const AdvancedAIPromptsSettings: React.FC<AdvancedAIPromptsSettingsProps>
           </p>
         </div>
       </div>
+
+      {!hasWorkspaceContext && (
+        <div className="p-4 rounded-xl border border-amber-500/30 bg-amber-500/[0.08] flex items-center gap-3 text-xs text-amber-700 dark:text-amber-300">
+          <AlertTriangle className="h-4 w-4 shrink-0" />
+          <span>{t('请先选择一个工作目录，再为其配置独立生效的自定义提示词。')}</span>
+        </div>
+      )}
 
       {/* 未开启高级AI引擎时呈现锁定说明与直达按钮 */}
       {!isAdvancedAiEnabled && (
@@ -404,6 +498,7 @@ export const AdvancedAIPromptsSettings: React.FC<AdvancedAIPromptsSettingsProps>
                 <Button
                   variant="ghost"
                   size="sm"
+                  disabled={!hasWorkspaceContext}
                   className="h-7 text-xs text-purple-600 dark:text-purple-400 hover:text-purple-700 gap-1"
                   onClick={() => handleRestoreDefault('qualityScorePrompt')}
                 >
@@ -415,6 +510,7 @@ export const AdvancedAIPromptsSettings: React.FC<AdvancedAIPromptsSettingsProps>
                 <Button
                   variant="ghost"
                   size="sm"
+                  disabled={!hasWorkspaceContext}
                   className="h-7 text-xs text-muted-foreground hover:text-foreground gap-1"
                   onClick={() => handleClearPrompt('qualityScorePrompt')}
                 >
@@ -426,6 +522,7 @@ export const AdvancedAIPromptsSettings: React.FC<AdvancedAIPromptsSettingsProps>
 
           <Textarea
             id="quality-prompt"
+            disabled={!hasWorkspaceContext}
             placeholder={defaultPrompts.qualityScore}
             value={qualityPrompt}
             onChange={e => handlePromptChange('qualityScorePrompt', e.target.value)}
@@ -452,13 +549,12 @@ export const AdvancedAIPromptsSettings: React.FC<AdvancedAIPromptsSettingsProps>
               </span>
             ) : (
               <span className="text-[11px] italic">
-                {savingField === 'qualityScorePrompt'
-                  ? t('正在保存...')
-                  : qualityPrompt.trim()
-                    ? isQualityCustom
-                      ? t('已配置当前目录自定义提示词')
-                      : t('当前沿用工作流默认提示词')
-                    : t('留空则使用默认提示词模板')}
+                {getPromptStatusText(
+                  'qualityScorePrompt',
+                  qualityPrompt,
+                  isQualityCustom,
+                  qualityField
+                )}
               </span>
             )}
             <span
@@ -501,6 +597,7 @@ export const AdvancedAIPromptsSettings: React.FC<AdvancedAIPromptsSettingsProps>
                 <Button
                   variant="ghost"
                   size="sm"
+                  disabled={!hasWorkspaceContext}
                   className="h-7 text-xs text-purple-600 dark:text-purple-400 hover:text-purple-700 gap-1"
                   onClick={() => handleRestoreDefault('tagGenerationPrompt')}
                 >
@@ -512,6 +609,7 @@ export const AdvancedAIPromptsSettings: React.FC<AdvancedAIPromptsSettingsProps>
                 <Button
                   variant="ghost"
                   size="sm"
+                  disabled={!hasWorkspaceContext}
                   className="h-7 text-xs text-muted-foreground hover:text-foreground gap-1"
                   onClick={() => handleClearPrompt('tagGenerationPrompt')}
                 >
@@ -523,6 +621,7 @@ export const AdvancedAIPromptsSettings: React.FC<AdvancedAIPromptsSettingsProps>
 
           <Textarea
             id="tag-prompt"
+            disabled={!hasWorkspaceContext}
             placeholder={defaultPrompts.tagGeneration}
             value={tagPrompt}
             onChange={e => handlePromptChange('tagGenerationPrompt', e.target.value)}
@@ -547,13 +646,7 @@ export const AdvancedAIPromptsSettings: React.FC<AdvancedAIPromptsSettingsProps>
               </span>
             ) : (
               <span className="text-[11px] italic">
-                {savingField === 'tagGenerationPrompt'
-                  ? t('正在保存...')
-                  : tagPrompt.trim()
-                    ? isTagCustom
-                      ? t('已配置当前目录自定义提示词')
-                      : t('当前沿用工作流默认提示词')
-                    : t('留空则使用默认提示词模板')}
+                {getPromptStatusText('tagGenerationPrompt', tagPrompt, isTagCustom, tagField)}
               </span>
             )}
             <span
@@ -572,7 +665,7 @@ export const AdvancedAIPromptsSettings: React.FC<AdvancedAIPromptsSettingsProps>
         <Info className="h-4 w-4 mt-0.5 shrink-0 text-blue-500" />
         <p>
           {isAdvancedAiEnabled
-            ? t('提示词修改后将实时防抖保存至当前工作目录，并应用于后续新增或重新分析的文件任务。')
+            ? t('提示词修改后会自动保存至当前工作目录，并应用于后续新增或重新分析的文件任务。')
             : t('提示词依赖生成式引擎的大语言模型能力。开启生成式引擎后，此处配置将自动参与分析。')}
         </p>
       </div>

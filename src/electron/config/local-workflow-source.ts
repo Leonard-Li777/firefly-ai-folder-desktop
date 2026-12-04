@@ -135,180 +135,183 @@ interface WorkflowAIPreset {
 
 /**
  * 7 大业务主题画像簇全量基准 (§3.1)：
- * §3.3 总表未单独覆写的字段一律继承所属画像簇基准
+ * §3.3 总表未单独覆写的字段一律继承所属画像簇基准；
+ * 使用函数动态返回，确保切换语言后预置提示词 t('...') 实时刷新（AGENTS.md §2）。
  */
-export const WORKFLOW_AI_PRESETS: Record<WorkflowAIPresetKey, WorkflowAIPreset> = {
-  PHOTO_GALLERY: {
-    baseAIConfig: {
-      analysisMode: 'full',
-      videoQuotaMax: 16,
-      videoCutSensitivity: 'low',
-      videoSoftTokenBudget: 48,
-      videoAsrDurationSec: 0,
-      videoAnalyzeDurationSec: 300,
-      audioAnalysisDurationSec: 0,
-      enableImageOcr: false,
-      ocrModelSize: 'tiny',
-      maxContentSizeKb: 2048,
-      extractPages: 2,
-      maxDocumentOcrItems: 0,
-      enableOfficeCover: false,
-      reuseBasicAnalysisData: true,
-      clipTextEnabled: true,
-      qualityScorePrompt: t('侧重画面清晰度、构图与光影层次，忽略截图类低质感杂图'),
-      tagGenerationPrompt: t('优先提炼拍摄场景、主体人物/物体、光线氛围与画面风格标签')
+export function getWorkflowAiPresets(): Record<WorkflowAIPresetKey, WorkflowAIPreset> {
+  return {
+    PHOTO_GALLERY: {
+      baseAIConfig: {
+        analysisMode: 'full',
+        videoQuotaMax: 16,
+        videoCutSensitivity: 'low',
+        videoSoftTokenBudget: 48,
+        videoAsrDurationSec: 0,
+        videoAnalyzeDurationSec: 300,
+        audioAnalysisDurationSec: 0,
+        enableImageOcr: false,
+        ocrModelSize: 'tiny',
+        maxContentSizeKb: 2048,
+        extractPages: 2,
+        maxDocumentOcrItems: 0,
+        enableOfficeCover: false,
+        reuseBasicAnalysisData: true,
+        clipTextEnabled: true,
+        qualityScorePrompt: t('侧重画面清晰度、构图与光影层次，忽略截图类低质感杂图'),
+        tagGenerationPrompt: t('优先提炼拍摄场景、主体人物/物体、光线氛围与画面风格标签')
+      },
+      workflowPluginDefaults: ['perception_nsfw', 'face_recognition_tool', 'object_detection_pro'],
+      defaultLayout: 'tri'
     },
-    workflowPluginDefaults: ['perception_nsfw', 'face_recognition_tool', 'object_detection_pro'],
-    defaultLayout: 'tri'
-  },
-  SCAN_DOSSIER_OCR: {
-    baseAIConfig: {
-      analysisMode: 'full',
-      videoQuotaMax: 16,
-      videoCutSensitivity: 'medium',
-      videoSoftTokenBudget: 48,
-      videoAsrDurationSec: 0,
-      videoAnalyzeDurationSec: 300,
-      audioAnalysisDurationSec: 0,
-      enableImageOcr: true,
-      ocrModelSize: 'small',
-      maxContentSizeKb: 8192,
-      extractPages: 10,
-      maxDocumentOcrItems: 15,
-      enableOfficeCover: true,
-      reuseBasicAnalysisData: true,
-      clipTextEnabled: true,
-      qualityScorePrompt: t('侧重文档清晰度、关键印章/签字与票据字段完整度，模糊残缺页降分'),
-      tagGenerationPrompt: t('优先提取单据类型、签署主体、日期年份、项目或案件名称')
+    SCAN_DOSSIER_OCR: {
+      baseAIConfig: {
+        analysisMode: 'full',
+        videoQuotaMax: 16,
+        videoCutSensitivity: 'medium',
+        videoSoftTokenBudget: 48,
+        videoAsrDurationSec: 0,
+        videoAnalyzeDurationSec: 300,
+        audioAnalysisDurationSec: 0,
+        enableImageOcr: true,
+        ocrModelSize: 'small',
+        maxContentSizeKb: 8192,
+        extractPages: 10,
+        maxDocumentOcrItems: 15,
+        enableOfficeCover: true,
+        reuseBasicAnalysisData: true,
+        clipTextEnabled: true,
+        qualityScorePrompt: t('侧重文档清晰度、关键印章/签字与票据字段完整度，模糊残缺页降分'),
+        tagGenerationPrompt: t('优先提取单据类型、签署主体、日期年份、项目或案件名称')
+      },
+      workflowPluginDefaults: ['archive_vfs_parser'],
+      defaultLayout: 'all-row'
     },
-    workflowPluginDefaults: ['archive_vfs_parser'],
-    defaultLayout: 'all-row'
-  },
-  OFFICE_RESEARCH_DOC: {
-    baseAIConfig: {
-      analysisMode: 'full',
-      videoQuotaMax: 16,
-      videoCutSensitivity: 'low',
-      videoSoftTokenBudget: 48,
-      videoAsrDurationSec: 0,
-      videoAnalyzeDurationSec: 300,
-      audioAnalysisDurationSec: 0,
-      enableImageOcr: true,
-      ocrModelSize: 'tiny',
-      maxContentSizeKb: 4096,
-      extractPages: 5,
-      maxDocumentOcrItems: 5,
-      enableOfficeCover: true,
-      reuseBasicAnalysisData: true,
-      clipTextEnabled: true,
-      qualityScorePrompt: t('侧重正文结构完整度、信息密度与核心结论清晰度'),
-      tagGenerationPrompt: t('优先提炼文档主题、所属项目/业务模块、文档类型与版本阶段')
+    OFFICE_RESEARCH_DOC: {
+      baseAIConfig: {
+        analysisMode: 'full',
+        videoQuotaMax: 16,
+        videoCutSensitivity: 'low',
+        videoSoftTokenBudget: 48,
+        videoAsrDurationSec: 0,
+        videoAnalyzeDurationSec: 300,
+        audioAnalysisDurationSec: 0,
+        enableImageOcr: true,
+        ocrModelSize: 'tiny',
+        maxContentSizeKb: 4096,
+        extractPages: 5,
+        maxDocumentOcrItems: 5,
+        enableOfficeCover: true,
+        reuseBasicAnalysisData: true,
+        clipTextEnabled: true,
+        qualityScorePrompt: t('侧重正文结构完整度、信息密度与核心结论清晰度'),
+        tagGenerationPrompt: t('优先提炼文档主题、所属项目/业务模块、文档类型与版本阶段')
+      },
+      workflowPluginDefaults: ['archive_vfs_parser'],
+      defaultLayout: 'all-row'
     },
-    workflowPluginDefaults: ['archive_vfs_parser'],
-    defaultLayout: 'all-row'
-  },
-  VIDEO_CREATOR: {
-    baseAIConfig: {
-      analysisMode: 'full',
-      // 升维 B：对齐 balanced_search 预设，根治「深参数基准 + 个别工作流降 quota」错配
-      videoQuotaMax: 60,
-      videoCutSensitivity: 'medium',
-      videoSoftTokenBudget: 48,
-      videoAsrDurationSec: 60,
-      videoAnalyzeDurationSec: 10800,
-      audioAnalysisDurationSec: 90,
-      enableImageOcr: false,
-      ocrModelSize: 'tiny',
-      maxContentSizeKb: 2048,
-      extractPages: 2,
-      maxDocumentOcrItems: 0,
-      enableOfficeCover: false,
-      reuseBasicAnalysisData: true,
-      clipTextEnabled: true,
-      qualityScorePrompt: t('侧重画面稳定性、清晰度与叙事完整性，黑屏或严重抖动片段降分'),
-      tagGenerationPrompt: t('优先提炼拍摄场景、景别机位、人物动作、画面情绪与素材用途')
+    VIDEO_CREATOR: {
+      baseAIConfig: {
+        analysisMode: 'full',
+        // 升维 B：对齐 balanced_search 预设，根治「深参数基准 + 个别工作流降 quota」错配
+        videoQuotaMax: 60,
+        videoCutSensitivity: 'medium',
+        videoSoftTokenBudget: 48,
+        videoAsrDurationSec: 60,
+        videoAnalyzeDurationSec: 10800,
+        audioAnalysisDurationSec: 90,
+        enableImageOcr: false,
+        ocrModelSize: 'tiny',
+        maxContentSizeKb: 2048,
+        extractPages: 2,
+        maxDocumentOcrItems: 0,
+        enableOfficeCover: false,
+        reuseBasicAnalysisData: true,
+        clipTextEnabled: true,
+        qualityScorePrompt: t('侧重画面稳定性、清晰度与叙事完整性，黑屏或严重抖动片段降分'),
+        tagGenerationPrompt: t('优先提炼拍摄场景、景别机位、人物动作、画面情绪与素材用途')
+      },
+      workflowPluginDefaults: [
+        'asr_sensevoice_onnx',
+        'perception_nsfw',
+        'face_recognition_tool',
+        'object_detection_pro'
+      ],
+      defaultLayout: 'tri'
     },
-    workflowPluginDefaults: [
-      'asr_sensevoice_onnx',
-      'perception_nsfw',
-      'face_recognition_tool',
-      'object_detection_pro'
-    ],
-    defaultLayout: 'tri'
-  },
-  AUDIO_VOICE_RECORD: {
-    baseAIConfig: {
-      analysisMode: 'full',
-      videoQuotaMax: 16,
-      videoCutSensitivity: 'low',
-      videoSoftTokenBudget: 48,
-      videoAsrDurationSec: 60,
-      videoAnalyzeDurationSec: 300,
-      audioAnalysisDurationSec: 180,
-      enableImageOcr: false,
-      ocrModelSize: 'tiny',
-      maxContentSizeKb: 2048,
-      extractPages: 2,
-      maxDocumentOcrItems: 0,
-      enableOfficeCover: false,
-      reuseBasicAnalysisData: true,
-      clipTextEnabled: true,
-      qualityScorePrompt: t('侧重人声清晰度、有效内容密度与低底噪表现'),
-      tagGenerationPrompt: t('优先提炼讨论主题、发言场景、课程/会议名称与关键结论')
+    AUDIO_VOICE_RECORD: {
+      baseAIConfig: {
+        analysisMode: 'full',
+        videoQuotaMax: 16,
+        videoCutSensitivity: 'low',
+        videoSoftTokenBudget: 48,
+        videoAsrDurationSec: 60,
+        videoAnalyzeDurationSec: 300,
+        audioAnalysisDurationSec: 180,
+        enableImageOcr: false,
+        ocrModelSize: 'tiny',
+        maxContentSizeKb: 2048,
+        extractPages: 2,
+        maxDocumentOcrItems: 0,
+        enableOfficeCover: false,
+        reuseBasicAnalysisData: true,
+        clipTextEnabled: true,
+        qualityScorePrompt: t('侧重人声清晰度、有效内容密度与低底噪表现'),
+        tagGenerationPrompt: t('优先提炼讨论主题、发言场景、课程/会议名称与关键结论')
+      },
+      workflowPluginDefaults: ['asr_sensevoice_onnx', 'archive_vfs_parser'],
+      defaultLayout: 'all-row'
     },
-    workflowPluginDefaults: ['asr_sensevoice_onnx', 'archive_vfs_parser'],
-    defaultLayout: 'all-row'
-  },
-  CODE_DEVOPS: {
-    baseAIConfig: {
-      analysisMode: 'full',
-      videoQuotaMax: 8,
-      videoCutSensitivity: 'low',
-      videoSoftTokenBudget: 48,
-      videoAsrDurationSec: 0,
-      videoAnalyzeDurationSec: 300,
-      audioAnalysisDurationSec: 0,
-      enableImageOcr: false,
-      ocrModelSize: 'tiny',
-      maxContentSizeKb: 4096,
-      extractPages: 2,
-      maxDocumentOcrItems: 0,
-      enableOfficeCover: false,
-      reuseBasicAnalysisData: true,
-      clipTextEnabled: true,
-      qualityScorePrompt: t('侧重技术文档与配置说明的可读性、结构清晰度与参考价值'),
-      tagGenerationPrompt: t('优先提炼所属项目、技术栈、模块用途与环境类型')
+    CODE_DEVOPS: {
+      baseAIConfig: {
+        analysisMode: 'full',
+        videoQuotaMax: 8,
+        videoCutSensitivity: 'low',
+        videoSoftTokenBudget: 48,
+        videoAsrDurationSec: 0,
+        videoAnalyzeDurationSec: 300,
+        audioAnalysisDurationSec: 0,
+        enableImageOcr: false,
+        ocrModelSize: 'tiny',
+        maxContentSizeKb: 4096,
+        extractPages: 2,
+        maxDocumentOcrItems: 0,
+        enableOfficeCover: false,
+        reuseBasicAnalysisData: true,
+        clipTextEnabled: true,
+        qualityScorePrompt: t('侧重技术文档与配置说明的可读性、结构清晰度与参考价值'),
+        tagGenerationPrompt: t('优先提炼所属项目、技术栈、模块用途与环境类型')
+      },
+      workflowPluginDefaults: ['archive_vfs_parser'],
+      defaultLayout: 'all-row'
     },
-    workflowPluginDefaults: ['archive_vfs_parser'],
-    defaultLayout: 'all-row'
-  },
-  MIXED_INBOX: {
-    baseAIConfig: {
-      analysisMode: 'full',
-      videoQuotaMax: 24,
-      videoCutSensitivity: 'medium',
-      videoSoftTokenBudget: 48,
-      videoAsrDurationSec: 30,
-      videoAnalyzeDurationSec: 10800,
-      audioAnalysisDurationSec: 60,
-      enableImageOcr: true,
-      ocrModelSize: 'tiny',
-      maxContentSizeKb: 4096,
-      extractPages: 3,
-      maxDocumentOcrItems: 3,
-      enableOfficeCover: false,
-      reuseBasicAnalysisData: true,
-      clipTextEnabled: true,
-      qualityScorePrompt: '',
-      tagGenerationPrompt: ''
-    },
-    workflowPluginDefaults: [
-      'asr_sensevoice_onnx',
-      'perception_nsfw',
-      'archive_vfs_parser',
-      'password_vault_cracker'
-    ],
-    defaultLayout: 'all-row'
+    MIXED_INBOX: {
+      baseAIConfig: {
+        analysisMode: 'full',
+        videoQuotaMax: 24,
+        videoCutSensitivity: 'medium',
+        videoSoftTokenBudget: 48,
+        videoAsrDurationSec: 30,
+        videoAnalyzeDurationSec: 10800,
+        audioAnalysisDurationSec: 60,
+        enableImageOcr: true,
+        ocrModelSize: 'tiny',
+        maxContentSizeKb: 4096,
+        extractPages: 3,
+        maxDocumentOcrItems: 3,
+        enableOfficeCover: false,
+        reuseBasicAnalysisData: true,
+        clipTextEnabled: true,
+        qualityScorePrompt: '',
+        tagGenerationPrompt: ''
+      },
+      workflowPluginDefaults: [
+        'asr_sensevoice_onnx',
+        'perception_nsfw',
+        'archive_vfs_parser',
+        'password_vault_cracker'
+      ],
+      defaultLayout: 'all-row'
+    }
   }
 }
 
@@ -20778,12 +20781,12 @@ export const CURRENT_WORKFLOW_PRESET_VERSION = 2
 
 /**
  * 组装单套工作流就绪配置：
- * 继承链 = WORKFLOW_AI_PRESETS[def.aiPresetKey] ➔ def.aiOverrides ➔ applyExtensionWeightsMediaGate
+ * 继承链 = getWorkflowAiPresets()[def.aiPresetKey] ➔ def.aiOverrides ➔ applyExtensionWeightsMediaGate
  * ➔ validateWorkflowMediaConsistency ➔ 烘焙携带 presetVersion: 2 的 WorkspaceConfigReady
  * namingPattern / namingTemplate 由顶层字段权威承载，derivedSnapshot 已彻底删除。
  */
 const buildWorkspaceConfig = (def: LocalWorkflowDefinition): WorkspaceConfigReady => {
-  const preset = WORKFLOW_AI_PRESETS[def.aiPresetKey]
+  const preset = getWorkflowAiPresets()[def.aiPresetKey]
   const baseAi: LocalWorkspaceAIConfig = { ...preset.baseAIConfig, ...(def.aiOverrides || {}) }
   const workflowPluginDefaults: WorkspacePluginId[] = [
     ...(def.enabledWorkspacePlugins ?? preset.workflowPluginDefaults)

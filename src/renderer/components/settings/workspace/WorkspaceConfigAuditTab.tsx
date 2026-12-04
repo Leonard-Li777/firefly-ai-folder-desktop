@@ -345,7 +345,9 @@ export const WorkspaceConfigAuditTab: React.FC<WorkspaceConfigAuditTabProps> = (
         shortStatusBadge:
           field.applicability === 'degraded'
             ? getShortDegradationBadge(field.degradationReason)
-            : undefined,
+            : field.applicability === 'cascaded_off'
+              ? getShortInactiveBadge(field.inactiveReason)
+              : undefined,
         fixAction: field.fixAction,
         relatedPluginId: field.relatedPluginId,
         restoreKind: isCustom ? 'ai_field' : undefined
