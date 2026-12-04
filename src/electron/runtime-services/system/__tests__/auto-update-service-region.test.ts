@@ -53,12 +53,12 @@ vi.mock('@firefly/shared', () => ({
   isTestEnvironment: () => true
 }))
 
-vi.mock('../../main/worktree-env', () => ({
+vi.mock('../../../main/worktree-env', () => ({
   resolveAppRegion: vi.fn(() => 'cn')
 }))
 
 import { AutoUpdateService, autoUpdateService } from '../auto-update-service'
-import { resolveAppRegion } from '../../main/worktree-env'
+import { resolveAppRegion } from '../../../main/worktree-env'
 import { logger } from '@firefly/shared'
 
 const mockRegion = resolveAppRegion as unknown as ReturnType<typeof vi.fn>
@@ -234,6 +234,40 @@ describe('AutoUpdateService · Ticket 07 路线 B 单对象指针动态寻址', 
     expect(setFeedURLCalls[setFeedURLCalls.length - 1].url).toBe(
       'https://download.iocn.cn/firefly-ai-folder/4.3.0'
     )
+    expect(checkForUpdatesMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('CN 降级至 github 后，手动点击检查更新会自动复位回首选源 r2 并重新探针', async () => {
+    mockRegion.mockReturnValue('cn')
+    // 模拟此前首检超时已降级到 github
+    ;(autoUpdateService as any).state.currentTrack = 'github'
+    ;(autoUpdateService as any).hasTriedFailover = true
+
+    mockPointerResponse(
+      200,
+      JSON.stringify({ version: '4.0.1', feedBasePath: 'candidates/4.0.1/run-47273977702' })
+    )
+    const state = await autoUpdateService.checkForUpdates(true)
+    expect(state.currentTrack).toBe('r2')
+    expect(mockHttpsRequest.mock.calls[0][0]).toMatch(
+      /^https:\/\/download\.iocn\.cn\/firefly-ai-folder\/latest\.json\?t=\d+$/
+    )
+    expect(setFeedURLCalls[setFeedURLCalls.length - 1].url).toBe(
+      'https://download.iocn.cn/firefly-ai-folder/candidates/4.0.1/run-47273977702'
+    )
+    expect(checkForUpdatesMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('INTL 降级至 r2 后，手动点击检查更新会自动复位回 github 并重置 setFeedURL', async () => {
+    mockRegion.mockReturnValue('intl')
+    // 模拟此前首检失败已降级到 r2
+    ;(autoUpdateService as any).state.currentTrack = 'r2'
+    ;(autoUpdateService as any).hasTriedFailover = true
+
+    mockPointerResponse(200, '')
+    const state = await autoUpdateService.checkForUpdates(true)
+    expect(state.currentTrack).toBe('github')
+    expect(setFeedURLCalls[setFeedURLCalls.length - 1].provider).toBe('github')
     expect(checkForUpdatesMock).toHaveBeenCalledTimes(1)
   })
 })
