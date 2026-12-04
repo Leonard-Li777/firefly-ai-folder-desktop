@@ -298,7 +298,7 @@ export const InterfaceSettings: React.FC = () => {
                   'focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2',
                   colorScheme === scheme.value
                     ? 'border-primary bg-primary/10 dark:bg-primary/20'
-                    : 'border-border bg-background dark:bg-card hover:border-muted-foreground/50'
+                    : 'border-border bg-background hover:border-muted-foreground/50'
                 )}
               >
                 <div className="flex flex-col items-center gap-2">

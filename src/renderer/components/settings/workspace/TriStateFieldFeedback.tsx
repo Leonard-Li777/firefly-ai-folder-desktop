@@ -164,7 +164,7 @@ function renderInactiveReason(reason: InactiveReasonCode): string | null {
   }
 }
 
-/** 降级提示条（DegradationCallout）：大白话原因 + 可选一键修复按钮 */
+/** 降级提示内容区（内嵌于统一降级卡片下半部）：大白话原因 + 可选一键修复按钮 */
 function DegradationCallout(props: {
   message: string
   primaryActionLabel?: string
@@ -175,35 +175,32 @@ function DegradationCallout(props: {
   const { message, primaryActionLabel, secondaryActionLabel, onPrimary, onSecondary } = props
   return (
     <div
-      className="mt-1 flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 px-2 py-1.5 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200"
+      className="pt-2 border-t border-amber-500/20 dark:border-amber-800/40 text-xs text-amber-900 dark:text-amber-200 leading-relaxed flex flex-wrap items-center gap-x-2 gap-y-1"
       role="status"
     >
-      <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-      <div className="flex-1 leading-relaxed">
-        <span>{message}</span>
-        {(primaryActionLabel || secondaryActionLabel) && (
-          <span className="ml-2 inline-flex gap-2">
-            {primaryActionLabel && (
-              <button
-                type="button"
-                onClick={onPrimary}
-                className="font-medium text-amber-700 underline underline-offset-2 hover:text-amber-900 dark:text-amber-300 dark:hover:text-amber-100"
-              >
-                {primaryActionLabel}
-              </button>
-            )}
-            {secondaryActionLabel && (
-              <button
-                type="button"
-                onClick={onSecondary}
-                className="text-muted-foreground underline underline-offset-2 hover:text-foreground"
-              >
-                {secondaryActionLabel}
-              </button>
-            )}
-          </span>
-        )}
-      </div>
+      <span>{message}</span>
+      {(primaryActionLabel || secondaryActionLabel) && (
+        <span className="inline-flex items-center gap-2.5 shrink-0">
+          {primaryActionLabel && (
+            <button
+              type="button"
+              onClick={onPrimary}
+              className="font-semibold text-amber-700 underline underline-offset-2 hover:text-amber-900 dark:text-amber-300 dark:hover:text-amber-100 cursor-pointer"
+            >
+              {primaryActionLabel}
+            </button>
+          )}
+          {secondaryActionLabel && (
+            <button
+              type="button"
+              onClick={onSecondary}
+              className="text-muted-foreground underline underline-offset-2 hover:text-foreground cursor-pointer"
+            >
+              {secondaryActionLabel}
+            </button>
+          )}
+        </span>
+      )}
     </div>
   )
 }
@@ -274,44 +271,50 @@ export function TriStateFieldFeedback<T = unknown>(
     )
   }
 
-  // 环境自动降级：🟠 实际生效 + 来源回退 + 大白话原因 + 一键修复
+  // 环境自动降级：统一收口于单张琥珀色卡片（实际生效 + 来源回退 + 大白话原因 + 一键修复）
   if (applicability === 'degraded') {
-    return (
-      <div className={className}>
-        <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-          <span className="inline-flex items-center gap-1 rounded bg-amber-100 px-1.5 py-0.5 font-medium text-amber-800 dark:bg-amber-950/50 dark:text-amber-300">
-            <AlertTriangle className="h-3 w-3" aria-hidden="true" />
-            {t('实际生效：{value}', { value: effectiveText })}
-          </span>
-          {origin === 'user_custom' ? (
-            <span>{t('（用户自定义：{value}）', { value: desiredText })}</span>
-          ) : (
-            <span>
-              {hasBoundWorkflow
-                ? t('（工作流默认：{value}）', { value: desiredText })
-                : t('（默认配置：{value}）', { value: desiredText })}
-            </span>
-          )}
-          {origin === 'user_custom' && onRestore && (
-            <button
-              type="button"
-              onClick={onRestore}
-              className="inline-flex items-center gap-1 text-purple-700 underline underline-offset-2 hover:text-purple-900 dark:text-purple-300 dark:hover:text-purple-100"
-            >
-              <RotateCcw className="h-3 w-3" aria-hidden="true" />
-              {hasBoundWorkflow ? t('恢复工作流默认') : t('跟随全局设置')}
-            </button>
-          )}
-        </div>
-        {degradationReason &&
-          !calloutDismissed &&
-          renderDegradationReason(
+    const calloutNode =
+      degradationReason && !calloutDismissed
+        ? renderDegradationReason(
             degradationReason,
             onFixAction,
             fixAction,
             () => setCalloutDismissed(true),
             field.relatedPluginId
-          )}
+          )
+        : null
+    return (
+      <div className={className}>
+        <div className="rounded-lg border border-amber-500/30 bg-amber-50/80 dark:border-amber-800/60 dark:bg-amber-950/35 px-3 py-2.5 space-y-2 text-xs">
+          <div className="flex flex-wrap items-center gap-1.5 text-muted-foreground">
+            <span className="inline-flex items-center gap-1 rounded bg-amber-500/15 px-1.5 py-0.5 font-semibold text-amber-800 dark:bg-amber-500/20 dark:text-amber-200">
+              <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden="true" />
+              {t('实际生效：{value}', { value: effectiveText })}
+            </span>
+            {origin === 'user_custom' ? (
+              <span className="text-amber-900/75 dark:text-amber-200/75">
+                {t('（用户自定义：{value}）', { value: desiredText })}
+              </span>
+            ) : (
+              <span className="text-amber-900/75 dark:text-amber-200/75">
+                {hasBoundWorkflow
+                  ? t('（工作流默认：{value}）', { value: desiredText })
+                  : t('（默认配置：{value}）', { value: desiredText })}
+              </span>
+            )}
+            {origin === 'user_custom' && onRestore && (
+              <button
+                type="button"
+                onClick={onRestore}
+                className="inline-flex items-center gap-1 text-purple-700 underline underline-offset-2 hover:text-purple-900 dark:text-purple-300 dark:hover:text-purple-100 cursor-pointer"
+              >
+                <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                {hasBoundWorkflow ? t('恢复工作流默认') : t('跟随全局设置')}
+              </button>
+            )}
+          </div>
+          {calloutNode}
+        </div>
       </div>
     )
   }

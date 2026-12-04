@@ -316,7 +316,7 @@ export const WorkflowSelectionStep = ({
         </div>
 
         {/* 右侧：纯函数单点原型目录树预览 (响应式宽度，小屏不挤占左侧列表) */}
-        <div className="w-[260px] md:w-[300px] lg:w-[340px] xl:w-[370px] shrink-0 h-full min-h-0 flex flex-col rounded-lg border border-border/80 bg-muted/20 dark:bg-muted/10 p-2.5 overflow-hidden shadow-2xs space-y-2">
+        <div className="w-[260px] md:w-[300px] lg:w-[340px] xl:w-[370px] shrink-0 h-full min-h-0 flex flex-col rounded-lg border border-[var(--surface-band-border)] bg-[var(--surface-sidebar)] p-2.5 overflow-hidden shadow-2xs space-y-2">
           <div className="space-y-0.5 pb-1.5 border-b border-border/60 shrink-0">
             <div className="flex items-center justify-between gap-1.5">
               <div className="flex items-center gap-1.5 text-xs font-bold text-foreground truncate">
@@ -335,7 +335,7 @@ export const WorkflowSelectionStep = ({
           </div>
 
           {/* 树状目录预览 (带命名原型) */}
-          <div className="flex-1 overflow-y-auto pr-1 min-h-0 bg-card/60 rounded-md border border-border/60 p-2 shadow-2xs">
+          <div className="flex-1 overflow-y-auto pr-1 min-h-0 bg-card rounded-md border border-[var(--surface-band-border)] p-2 shadow-2xs">
             {previewTreeNodes.length > 0 ? (
               <div className="space-y-0.5">
                 {previewTreeNodes.map((rootNode, idx) => (

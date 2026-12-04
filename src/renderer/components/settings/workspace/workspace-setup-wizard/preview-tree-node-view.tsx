@@ -27,7 +27,7 @@ export const PreviewTreeNodeView: React.FC<{
         )}
       >
         <div
-          className="flex items-center gap-1.5 py-1 px-1.5 rounded-md bg-primary/10 border border-primary/30 text-primary font-mono text-[11px] shadow-2xs group"
+          className="flex items-center gap-1.5 py-1 px-1.5 rounded-md bg-primary/10 border border-primary/30 text-primary font-mono text-xs shadow-2xs group"
           title={node.name}
         >
           <FileTypeIcon
@@ -36,12 +36,12 @@ export const PreviewTreeNodeView: React.FC<{
             fallbackClassName="text-[16px] text-primary shrink-0 leading-none"
           />
           <span className="truncate font-semibold">{node.name}</span>
-          <span className="ml-auto text-[9px] px-1.5 py-0.2 rounded bg-primary text-primary-foreground font-sans font-bold shrink-0">
+          <span className="ml-auto text-xs px-1.5 py-0.2 rounded bg-primary text-primary-foreground font-sans font-bold shrink-0">
             {t('命名样例')}
           </span>
         </div>
         {namingTemplate && (
-          <div className="flex items-center gap-1.5 px-1 text-[10px] text-muted-foreground">
+          <div className="flex items-center gap-1.5 px-1 text-xs text-muted-foreground">
             <span className="px-1 py-0.2 rounded bg-muted text-foreground/80 font-sans font-medium shrink-0">
               {t('命名模板')}
             </span>
