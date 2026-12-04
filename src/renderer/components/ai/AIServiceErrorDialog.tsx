@@ -152,10 +152,11 @@ export const AIServiceErrorDialog: React.FC<IAIServiceErrorDialogProps> = ({
         )
       }
       // storeError 仅为无具体详情的通用兜底错误时，优先补全引擎侧真实错误信息（严禁使用 t() 做等值判定）
+      const storeContext = storeError.context as Record<string, unknown> | undefined
       if (
         normalizedEngineLastError &&
         storeError.code === AIErrorType.UNKNOWN_ERROR &&
-        (!storeError.details || Boolean((storeError.context as any)?.isGenericFallback))
+        (!storeError.details || storeContext?.isGenericFallback === true)
       ) {
         const normalized = ErrorNormalizer.normalize(normalizedEngineLastError, undefined, 'engine')
         return { ...normalized, context: { ...(normalized.context || {}), source: 'engine' } }

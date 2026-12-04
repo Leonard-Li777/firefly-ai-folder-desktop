@@ -231,9 +231,15 @@ export function Footer() {
           normalized.code || (normalized as any).type
         )
         const isKnownType = Boolean(normalized.code) && normalized.code !== 'UNKNOWN_ERROR'
+        const rawDetails = typeof normalized.details === 'string' ? normalized.details.trim() : ''
+        // 未归类错误仅放行面向用户的中文说明，避免将底层英文/堆栈技术串透传到 Footer
+        const hasReadableChineseMessage =
+          rawDetails.length > 0 &&
+          /[\u4e00-\u9fa5]/.test(rawDetails) &&
+          !/\b(?:Error|Exception|Errno|ECONN|ETIMEDOUT|panic|stack backtrace)\b/i.test(rawDetails)
         const msg =
           (isKnownType ? completeInfo.userMessage : null) ||
-          normalized.details ||
+          (hasReadableChineseMessage ? rawDetails : null) ||
           completeInfo.userMessage ||
           t('AI服务异常')
         if (typeof msg === 'string' && msg.trim()) return msg.trim()
