@@ -114,12 +114,7 @@ export function detectNonAudioVideoWorkflow(
   }
   if (parsedConfig.status === 'ready' && Array.isArray(parsedConfig.customIncludeRules)) {
     for (const rule of parsedConfig.customIncludeRules) {
-      if (
-        rule &&
-        rule.isActive !== false &&
-        typeof rule.value === 'string' &&
-        rule.value.trim()
-      ) {
+      if (rule && rule.isActive !== false && typeof rule.value === 'string' && rule.value.trim()) {
         candidates.push(rule.value.trim())
       }
     }
@@ -727,7 +722,7 @@ export const BasicAIEngineTab: React.FC<BasicAIEngineTabProps> = ({
       </Card>
 
       {/* 2. 基础语义检索引擎 */}
-      <Card className="p-5 border-border/80 bg-card/60 shadow-xs">
+      <Card className="p-5 border-border/80 bg-card shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">

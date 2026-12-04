@@ -684,7 +684,7 @@ export const WorkspaceConfigAuditTab: React.FC<WorkspaceConfigAuditTabProps> = (
       {/* 状态 3：筛选结果为空的正向空态 */}
       {groupedRows.length === 0 ? (
         <div
-          className="rounded-xl border border-border/70 bg-muted/20 px-6 py-10 text-center"
+          className="rounded-xl border border-border/70 bg-card px-6 py-10 text-center"
           data-testid="config-audit-empty-filter"
         >
           <div className="mx-auto mb-2.5 flex h-10 w-10 items-center justify-center rounded-full bg-green-500/15 text-green-600 dark:text-green-400">
@@ -716,7 +716,7 @@ export const WorkspaceConfigAuditTab: React.FC<WorkspaceConfigAuditTabProps> = (
               className="overflow-hidden rounded-xl border border-border/70 bg-card shadow-2xs"
               data-testid={`audit-group-${group}`}
             >
-              <div className="flex items-center justify-between border-b border-border/60 bg-muted/35 px-3.5 py-2">
+              <div className="flex items-center justify-between border-b border-[var(--surface-band-border)] bg-[var(--surface-panel-header)] px-3.5 py-2">
                 <div className="flex items-center gap-2">
                   <GroupIcon group={group} />
                   <h3 className="text-xs font-semibold text-foreground">{getGroupTitle(group)}</h3>

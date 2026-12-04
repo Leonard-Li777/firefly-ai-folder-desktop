@@ -493,7 +493,7 @@ export const WorkspaceAdmissionRulesTab = forwardRef<
       </div>
 
       {/* 实时影响测算与大白话预览 */}
-      <Card className="p-4 bg-muted/20 border-border/60 space-y-3">
+      <Card className="p-4 bg-card border-border/70 space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-primary" />
@@ -607,7 +607,7 @@ export const WorkspaceAdmissionRulesTab = forwardRef<
       {/* 包含规则标签化管理区 (常驻可编辑，与排除规则同时设置) */}
       <Card
         data-audit-field={AUDIT_ADMISSION_INCLUDE_KEY}
-        className="p-4 bg-muted/10 border-border/70 space-y-4"
+        className="p-4 bg-card border-border/70 space-y-4"
       >
         <div className="flex items-center justify-between">
           <Label className="text-sm font-semibold flex items-center gap-2">
@@ -734,7 +734,7 @@ export const WorkspaceAdmissionRulesTab = forwardRef<
       {/* 目录专属黑名单规则 (跳过名单) */}
       <Card
         data-audit-field={AUDIT_ADMISSION_EXCLUDE_KEY}
-        className="p-4 bg-muted/10 border-border/70 space-y-4"
+        className="p-4 bg-card border-border/70 space-y-4"
       >
         <div className="space-y-3 pt-2 border-t border-border/60">
           <div className="flex items-center justify-between">
@@ -770,7 +770,7 @@ export const WorkspaceAdmissionRulesTab = forwardRef<
 
           {/* 添加新黑名单规则表单 */}
           {showAddForm && (
-            <Card className="p-4 bg-muted/20 border-primary/40 space-y-3">
+            <Card className="p-4 bg-card border-primary/40 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-primary">{t('新增目录排除规则')}</span>
                 <button
@@ -921,7 +921,7 @@ export const WorkspaceAdmissionRulesTab = forwardRef<
         </div>
       </Card>
       {/* 继承自系统的全局排除规则 */}
-      <Card className="p-4 bg-muted/20 border-border/60 space-y-3">
+      <Card className="p-4 bg-card border-border/70 space-y-3">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-muted-foreground" />

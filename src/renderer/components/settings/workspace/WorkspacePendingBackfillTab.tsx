@@ -176,11 +176,11 @@ const VideoBackfillVirtualRow = memo(function VideoBackfillVirtualRow({
   const totalMins = Math.round(totalSec / 60)
 
   return (
-    <div style={style} className="pb-2.5 pr-1">
+    <div style={style}>
       <div
         className={cn(
-          'h-full rounded-xl border p-3.5 flex flex-col justify-between bg-card/60 transition-colors overflow-hidden',
-          isCurrent ? 'border-cyan-500/50 bg-cyan-500/5' : 'border-border/60 hover:border-border'
+          'h-full px-4 py-3 border-b border-[var(--surface-band-border)]/70 flex flex-col justify-between transition-colors overflow-hidden',
+          isCurrent ? 'bg-cyan-500/8' : 'hover:bg-muted/35'
         )}
       >
         <div className="flex items-center justify-between gap-3">
@@ -300,8 +300,8 @@ const EnvRecoveryVirtualRow = memo(function EnvRecoveryVirtualRow({
   const visibleChips = chips.slice(0, MAX_INLINE_CHIPS)
   const overflowChips = chips.slice(MAX_INLINE_CHIPS)
   return (
-    <div style={style} className="pb-2 pr-1">
-      <div className="h-full rounded-lg border border-border/60 bg-card/50 px-3.5 py-2 flex items-center justify-between gap-2 hover:border-border transition-colors overflow-hidden">
+    <div style={style}>
+      <div className="h-full px-4 py-2 border-b border-[var(--surface-band-border)]/70 flex items-center justify-between gap-2 hover:bg-muted/35 transition-colors overflow-hidden">
         <div className="min-w-0 flex-1">
           <div className="text-xs font-semibold text-foreground truncate">{item.name}</div>
           <div className="text-xs text-muted-foreground truncate">{item.path}</div>
@@ -586,7 +586,7 @@ export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabPr
   return (
     <div className="flex-1 min-h-0 flex flex-col overflow-hidden p-5 gap-4">
       {/* 顶部全局运行状态通知条 */}
-      <div className="shrink-0 flex items-center justify-between gap-3 text-xs bg-muted/40 rounded-lg px-3.5 py-2 border border-border/50">
+      <div className="shrink-0 flex items-center justify-between gap-3 text-xs bg-[var(--surface-panel-header)] rounded-lg px-3.5 py-2 border border-[var(--surface-band-border)]">
         <div className="flex items-center gap-2">
           <span className="font-medium text-foreground">{t('空闲自动补全工作台')}</span>
           <span className="text-muted-foreground">·</span>
@@ -624,7 +624,7 @@ export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabPr
               value="videos"
               className={cn(
                 'h-auto p-4 rounded-xl border flex flex-col items-start gap-2.5 text-left transition-all cursor-pointer',
-                'border-border/70 hover:border-border/90 bg-card/60',
+                'border-border/70 hover:border-border/90 bg-card surface-elev-1',
                 'data-[state=active]:border-primary data-[state=active]:bg-primary/5 data-[state=active]:ring-2 data-[state=active]:ring-primary/20 data-[state=active]:shadow-xs'
               )}
               onClick={() => handleTabChange('videos')}
@@ -664,7 +664,7 @@ export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabPr
               value="env"
               className={cn(
                 'h-auto p-4 rounded-xl border flex flex-col items-start gap-2.5 text-left transition-all cursor-pointer',
-                'border-border/70 hover:border-border/90 bg-card/60',
+                'border-border/70 hover:border-border/90 bg-card surface-elev-1',
                 'data-[state=active]:border-primary data-[state=active]:bg-primary/5 data-[state=active]:ring-2 data-[state=active]:ring-primary/20 data-[state=active]:shadow-xs'
               )}
               onClick={() => handleTabChange('env')}
@@ -714,7 +714,7 @@ export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabPr
                 data-testid="pending-backfill-video-section"
               >
                 {/* 视频操作控制栏 */}
-                <div className="shrink-0 flex flex-wrap items-center justify-between gap-3 bg-card/40 p-3 rounded-lg border border-border/50">
+                <div className="shrink-0 flex flex-wrap items-center justify-between gap-3 bg-[var(--surface-panel-header)] p-3 rounded-lg border border-[var(--surface-band-border)]">
                   <div>
                     <div className="text-xs font-semibold text-foreground">
                       {t('待补全长视频清单')}
@@ -805,22 +805,24 @@ export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabPr
                   </div>
                 )}
 
-                {/* 视频卡片虚拟滚动列表（复用 FileList 的 VirtualList 虚拟滚动逻辑） */}
-                <VirtualList
-                  data-testid="pending-backfill-video-virtual-list"
-                  className="flex-1 min-h-0"
-                  defaultHeight={DEFAULT_VIRTUAL_LIST_HEIGHT}
-                  rowCount={videoItems.length}
-                  rowHeight={VIDEO_ROW_HEIGHT}
-                  overscanCount={5}
-                  rowData={videoRowData}
-                  rowComponent={VideoBackfillVirtualRow}
-                />
+                {/* 视频待补全连续列表容器（单卡收口，消除逐行卡片割裂感） */}
+                <div className="flex-1 min-h-0 flex flex-col rounded-xl border border-[var(--surface-band-border)] bg-card surface-elev-1 overflow-hidden">
+                  <VirtualList
+                    data-testid="pending-backfill-video-virtual-list"
+                    className="flex-1 min-h-0"
+                    defaultHeight={DEFAULT_VIRTUAL_LIST_HEIGHT}
+                    rowCount={videoItems.length}
+                    rowHeight={VIDEO_ROW_HEIGHT}
+                    overscanCount={5}
+                    rowData={videoRowData}
+                    rowComponent={VideoBackfillVirtualRow}
+                  />
+                </div>
               </div>
             ) : (
               <div
                 data-testid="pending-backfill-video-empty"
-                className="rounded-xl border border-dashed border-border/80 p-8 text-center space-y-1 bg-card/20"
+                className="rounded-xl border border-dashed border-border/80 p-8 text-center space-y-1 bg-card"
               >
                 <div className="text-xs font-semibold text-foreground">
                   {t('当前目录暂无待续跑的长视频片段。')}
@@ -847,7 +849,7 @@ export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabPr
                 className="flex-1 min-h-0 flex flex-col gap-3"
                 data-testid="pending-backfill-env-section"
               >
-                <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 bg-card/40 p-3 rounded-lg border border-border/50">
+                <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 bg-[var(--surface-panel-header)] p-3 rounded-lg border border-[var(--surface-band-border)]">
                   <div>
                     <div className="text-xs font-semibold text-foreground">
                       {t('其它待补全文件（能力恢复）')}
@@ -880,22 +882,24 @@ export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabPr
                   </div>
                 </div>
 
-                {/* 其它文件待补全虚拟滚动列表（复用 FileList 的 VirtualList 虚拟滚动逻辑） */}
-                <VirtualList
-                  data-testid="pending-backfill-env-virtual-list"
-                  className="flex-1 min-h-0"
-                  defaultHeight={DEFAULT_VIRTUAL_LIST_HEIGHT}
-                  rowCount={envItems.length}
-                  rowHeight={ENV_ROW_HEIGHT}
-                  overscanCount={5}
-                  rowData={envRowData}
-                  rowComponent={EnvRecoveryVirtualRow}
-                />
+                {/* 其它文件待补全连续列表容器（单卡收口，消除逐行卡片割裂感） */}
+                <div className="flex-1 min-h-0 flex flex-col rounded-xl border border-[var(--surface-band-border)] bg-card surface-elev-1 overflow-hidden">
+                  <VirtualList
+                    data-testid="pending-backfill-env-virtual-list"
+                    className="flex-1 min-h-0"
+                    defaultHeight={DEFAULT_VIRTUAL_LIST_HEIGHT}
+                    rowCount={envItems.length}
+                    rowHeight={ENV_ROW_HEIGHT}
+                    overscanCount={5}
+                    rowData={envRowData}
+                    rowComponent={EnvRecoveryVirtualRow}
+                  />
+                </div>
               </div>
             ) : (
               <div
                 data-testid="pending-backfill-env-empty"
-                className="rounded-xl border border-dashed border-border/80 p-8 text-center space-y-1 bg-card/20"
+                className="rounded-xl border border-dashed border-border/80 p-8 text-center space-y-1 bg-card"
               >
                 <div className="text-xs font-semibold text-foreground">
                   {t('当前目录暂无其它环境恢复或缺失正文/OCR/转录的待补文件。')}

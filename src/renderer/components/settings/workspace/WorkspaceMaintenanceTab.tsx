@@ -422,7 +422,7 @@ export const WorkspaceMaintenanceTab: React.FC<WorkspaceMaintenanceTabProps> = (
       </div>
 
       {/* 1. 目录物理概览信息卡片 */}
-      <Card className="p-4 bg-muted/20 border-border/70 space-y-3">
+      <Card className="p-4 bg-card border-border/70 space-y-3">
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
