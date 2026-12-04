@@ -419,14 +419,24 @@ export async function saveCloudResult(
           if (!tagName && tagCode) {
             const displayMap = databaseService.resolveTagDisplayNames([tagCode])
             tagName = displayMap[tagCode] || ''
-            // 若仍无法反查出有意义的名称，以 code 尾部 slug 兜底
+            // 若仍无法反查出有意义的名称：仅允许对 builtin.<slug> 或三段式 _ext.<slug>.<hash> 提取人类可读 slug；
+            // 严禁对 _ext.{hash8} / omw.* / hownet.* 取末段（末段为哈希或词性后缀），无可读名时跳过防污染。
             if (!tagName || tagName === tagCode) {
-              const parts = tagCode.split('.')
-              tagName = parts[parts.length - 1] || tagCode
+              if (tagCode.startsWith('_ext.')) {
+                const parts = tagCode.split('.')
+                const slug = parts.length >= 3 ? parts[1] : ''
+                const isPureHex = slug.length >= 8 && /^[0-9a-f]+$/i.test(slug)
+                tagName = slug && !isPureHex ? slug.replace(/_/g, ' ') : ''
+              } else if (tagCode.startsWith('omw.') || tagCode.startsWith('hownet.')) {
+                tagName = ''
+              } else {
+                const parts = tagCode.split('.')
+                tagName = parts[parts.length - 1] || ''
+              }
             }
           }
 
-          if (!tagName && !tagCode) continue
+          if (!tagName) continue
 
           // 清洗顺序不能错：必须先拦截内部受控代码泄露（防去点整容绕过），再清洗（去引号等非法字符），最后校验维度名
           if (tagName && isControlledCodeLeak(tagName)) continue
@@ -477,7 +487,7 @@ export async function saveCloudResult(
               const materialized = resolveRuntimeMaterializedPath({
                 db,
                 tagCode,
-                viaParentCode: viaParent,
+                viaParentCode: localDimCode || viaParent,
                 tagName: cleanName,
                 existingCodePath: typeof tag.code_path === 'string' ? tag.code_path : undefined,
                 existingNamePath: typeof tag.name_path === 'string' ? tag.name_path : undefined,
@@ -487,7 +497,7 @@ export async function saveCloudResult(
               if (!materialized.codePath) {
                 logger.warn(
                   LogCategory.FILE_ANALYSIS,
-                  `[saveCloudResult] 受控标签不符合媒体领域门控，已拦截丢弃: tag=${tagCode}, via=${viaParent}, file=${filePath}`
+                  `[saveCloudResult] 受控标签不符合媒体领域门控，已拦截丢弃: tag=${tagCode}, via=${localDimCode || viaParent}, file=${filePath}`
                 )
                 continue
               }
@@ -495,10 +505,10 @@ export async function saveCloudResult(
               const codePath = materialized.codePath
               const confidence = typeof tag.confidence === 'number' ? tag.confidence : 1.0
 
-              // 模型 B：先经唯一收口 ensureTagPath 取 path_id；非法 code_path 按契约 warn + 记 CONSTRAINT 后跳过
+              // 模型 B：先经唯一收口 ensureTagPath 取 path_id（带末段一致校验）；非法 code_path 按契约 warn + 记 CONSTRAINT 后跳过
               let pathId: number
               try {
-                pathId = ensureTagPath(db, codePath)
+                pathId = ensureTagPath(db, codePath, tagCode)
               } catch (err) {
                 logger.warn(
                   LogCategory.FILE_ANALYSIS,
@@ -559,7 +569,7 @@ export async function saveCloudResult(
                 const materialized = resolveRuntimeMaterializedPath({
                   db,
                   tagCode: finalTagCode,
-                  viaParentCode: viaParent,
+                  viaParentCode: localDimCode || viaParent,
                   tagName: cleanName,
                   existingCodePath: typeof tag.code_path === 'string' ? tag.code_path : undefined,
                   existingNamePath: typeof tag.name_path === 'string' ? tag.name_path : undefined,
@@ -569,7 +579,7 @@ export async function saveCloudResult(
                 if (!materialized.codePath) {
                   logger.warn(
                     LogCategory.FILE_ANALYSIS,
-                    `[saveCloudResult] 私有标签不符合媒体领域门控，已拦截丢弃: tag=${finalTagCode}, via=${viaParent}, file=${filePath}`
+                    `[saveCloudResult] 私有标签不符合媒体领域门控，已拦截丢弃: tag=${finalTagCode}, via=${localDimCode || viaParent}, file=${filePath}`
                   )
                   continue
                 }
@@ -591,10 +601,10 @@ export async function saveCloudResult(
                     syncStatus: 0
                   })
                 )
-                // 模型 B：先经唯一收口 ensureTagPath 取 path_id；非法 code_path 按契约 warn + 记 CONSTRAINT 后跳过
+                // 模型 B：先经唯一收口 ensureTagPath 取 path_id（带末段一致校验）；非法 code_path 按契约 warn + 记 CONSTRAINT 后跳过
                 let pathId: number
                 try {
-                  pathId = ensureTagPath(db, codePath)
+                  pathId = ensureTagPath(db, codePath, finalTagCode)
                 } catch (err) {
                   logger.warn(
                     LogCategory.FILE_ANALYSIS,
