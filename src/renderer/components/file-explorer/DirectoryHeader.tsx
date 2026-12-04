@@ -937,27 +937,31 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
                       </div>
                     )}
 
-                    {/* 原汁原味的新建目录双卡片（保持样式、动效、角标不变） */}
-                    <div className="space-y-1.5">
+                    {/* 添加新工作目录双卡片：顶部视觉分隔 + 虚线边框 + 显式「+ 添加」动作表达，避免与上方当前工作区设置混淆 */}
+                    <div className="pt-2 border-t border-border/50 space-y-2">
                       {/* 区块小标题 */}
                       <div className="px-0.5 flex items-center gap-1.5">
-                        <div className="flex items-center justify-center w-3.5 h-3.5 rounded-full bg-primary/15 dark:bg-primary/20">
-                          <MaterialIcon icon="add" className="text-[10px] text-primary" />
+                        <div className="flex items-center justify-center w-4 h-4 rounded-md bg-primary/15 dark:bg-primary/20">
+                          <MaterialIcon
+                            icon="create_new_folder"
+                            className="text-[11px] text-primary"
+                          />
                         </div>
-                        <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+                        <span className="text-[11px] font-bold text-foreground/80 tracking-wide">
                           {t('添加新工作目录')}
                         </span>
                       </div>
 
-                      {/* 卡片 Grid (完全保持原样) */}
+                      {/* 添加工作目录双卡片 Grid */}
                       <div className="grid grid-cols-2 gap-2">
-                        {/* 极速目录卡片 */}
+                        {/* 添加极速目录卡片 */}
                         <button
+                          type="button"
                           className={cn(
-                            'group relative flex flex-col items-center justify-center p-3.5 rounded-xl border transition-all duration-300 overflow-hidden',
+                            'group relative flex flex-col items-center justify-center p-3 rounded-xl border border-dashed transition-all duration-300 overflow-hidden',
                             isEnterprise
-                              ? 'border-muted-foreground/10 text-muted-foreground/40 cursor-not-allowed opacity-40 bg-muted/20'
-                              : 'border-primary/25 dark:border-primary/20 text-primary cursor-pointer hover:border-primary/60 dark:hover:border-primary/50 hover:shadow-md hover:shadow-primary/10 dark:hover:shadow-primary/5 hover:-translate-y-0.5 active:translate-y-0 bg-gradient-to-br from-primary/8 to-primary/3 dark:from-primary/10 dark:to-primary/5 hover:from-primary/12 hover:to-primary/6 dark:hover:from-primary/15 dark:hover:to-primary/8'
+                              ? 'border-muted-foreground/20 text-muted-foreground/40 cursor-not-allowed opacity-40 bg-muted/20'
+                              : 'border-primary/40 dark:border-primary/35 text-primary cursor-pointer hover:border-primary/75 dark:hover:border-primary/60 hover:shadow-md hover:shadow-primary/10 dark:hover:shadow-primary/5 hover:-translate-y-0.5 active:translate-y-0 bg-gradient-to-br from-primary/8 to-primary/3 dark:from-primary/10 dark:to-primary/5 hover:from-primary/14 hover:to-primary/6 dark:hover:from-primary/15 dark:hover:to-primary/8'
                           )}
                           onClick={() => {
                             if (isEnterprise) return
@@ -978,26 +982,32 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
                               ⭐
                             </div>
                           )}
-                          {/* 图标 */}
-                          <div className="relative z-10 flex items-center justify-center w-9 h-9 rounded-full bg-primary/10 dark:bg-primary/15 group-hover:bg-primary/20 dark:group-hover:bg-primary/25 transition-all duration-300 mb-2 group-hover:scale-110">
+                          {/* 图标 + 右下角「+」新建徽标 */}
+                          <div className="relative z-10 flex items-center justify-center w-9 h-9 rounded-full bg-primary/10 dark:bg-primary/15 group-hover:bg-primary/20 dark:group-hover:bg-primary/25 transition-all duration-300 mb-2 group-hover:scale-105">
                             <MaterialIcon
                               icon="rocket_launch"
                               className="text-lg text-primary group-hover:-rotate-12 transition-transform duration-500"
                             />
+                            <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-xs ring-2 ring-background">
+                              <MaterialIcon icon="add" className="text-[11px] font-bold" />
+                            </span>
                           </div>
-                          <span className="text-xs font-bold relative z-10 text-primary dark:text-primary">
-                            {t('极速目录')}
+                          <span className="inline-flex items-center justify-center gap-0.5 text-xs font-bold relative z-10 text-primary dark:text-primary">
+                            <MaterialIcon icon="add" className="text-[13px]" />
+                            <span>{t('添加')}</span>
+                            <span>{t('极速目录')}</span>
                           </span>
                           <p
-                            className="text-[9px] opacity-55 dark:opacity-50 text-center mt-1 leading-tight relative z-10 text-primary/80 dark:text-primary/70 w-full truncate"
+                            className="text-[10px] opacity-75 dark:opacity-70 text-center mt-1 leading-tight relative z-10 text-primary/85 dark:text-primary/80 w-full truncate"
                             title={t('共享分析数据，极速分析')}
                           >
                             {t('共享分析数据，极速分析')}
                           </p>
                         </button>
-                        {/* 私有目录卡片 */}
+                        {/* 添加私有目录卡片 */}
                         <button
-                          className="group relative flex flex-col items-center justify-center p-3.5 rounded-xl border border-border/60 dark:border-border/40 cursor-pointer overflow-hidden transition-all duration-300 bg-gradient-to-br from-muted/40 to-muted/20 dark:from-muted/20 dark:to-muted/10 hover:border-violet-400/40 dark:hover:border-violet-500/30 hover:shadow-md hover:shadow-violet-500/8 dark:hover:shadow-violet-500/5 hover:-translate-y-0.5 active:translate-y-0 hover:from-violet-50/60 hover:to-violet-50/20 dark:hover:from-violet-900/15 dark:hover:to-violet-900/8"
+                          type="button"
+                          className="group relative flex flex-col items-center justify-center p-3 rounded-xl border border-dashed border-border/80 dark:border-border/60 cursor-pointer overflow-hidden transition-all duration-300 bg-gradient-to-br from-muted/40 to-muted/20 dark:from-muted/20 dark:to-muted/10 hover:border-violet-400/60 dark:hover:border-violet-500/50 hover:shadow-md hover:shadow-violet-500/8 dark:hover:shadow-violet-500/5 hover:-translate-y-0.5 active:translate-y-0 hover:from-violet-50/60 hover:to-violet-50/20 dark:hover:from-violet-900/15 dark:hover:to-violet-900/8"
                           onClick={() => {
                             onAddWorkspaceDirectory('PRIVATE')
                           }}
@@ -1005,18 +1015,23 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
                         >
                           {/* 光晕背景 */}
                           <div className="absolute inset-0 bg-radial from-violet-500/8 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                          {/* 图标 */}
-                          <div className="relative z-10 flex items-center justify-center w-9 h-9 rounded-full bg-muted/60 dark:bg-muted/30 group-hover:bg-violet-100/70 dark:group-hover:bg-violet-900/25 transition-all duration-300 mb-2 group-hover:scale-110">
+                          {/* 图标 + 右下角「+」新建徽标 */}
+                          <div className="relative z-10 flex items-center justify-center w-9 h-9 rounded-full bg-muted/60 dark:bg-muted/30 group-hover:bg-violet-100/70 dark:group-hover:bg-violet-900/25 transition-all duration-300 mb-2 group-hover:scale-105">
                             <MaterialIcon
                               icon="lock"
                               className="text-lg text-muted-foreground group-hover:text-violet-500 dark:group-hover:text-violet-400 transition-colors duration-300"
                             />
+                            <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-foreground/80 group-hover:bg-violet-600 text-background flex items-center justify-center shadow-xs ring-2 ring-background transition-colors">
+                              <MaterialIcon icon="add" className="text-[11px] font-bold" />
+                            </span>
                           </div>
-                          <span className="text-xs font-bold relative z-10 text-muted-foreground group-hover:text-foreground dark:group-hover:text-foreground transition-colors duration-300">
-                            {t('私有目录')}
+                          <span className="inline-flex items-center justify-center gap-0.5 text-xs font-bold relative z-10 text-foreground/85 group-hover:text-foreground transition-colors duration-300">
+                            <MaterialIcon icon="add" className="text-[13px]" />
+                            <span>{t('添加')}</span>
+                            <span>{t('私有目录')}</span>
                           </span>
                           <p
-                            className="text-[9px] opacity-50 text-center mt-1 leading-tight relative z-10 text-muted-foreground group-hover:opacity-65 transition-opacity duration-300 w-full truncate"
+                            className="text-[10px] opacity-70 text-center mt-1 leading-tight relative z-10 text-muted-foreground group-hover:opacity-85 transition-opacity duration-300 w-full truncate"
                             title={t('分析数据不上云，数据私密')}
                           >
                             {t('分析数据不上云，数据私密')}
