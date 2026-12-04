@@ -391,4 +391,51 @@ describe('analysis-queue-store 增量 Delta IPC 合并与自动重同步（Wave 
     expect(mapsNew.idMap.get(2)?.progress).toBe(45)
     expect(mapsNew.pathMap.get('d:\\ws\\new.txt')?.progress).toBe(45)
   })
+
+  it('delta 帧通过 addedItems 追加文件时，应维持文件排最前、目录排最后顺序', () => {
+    // 1. 建立含既有目录项的 full 基线
+    enqueueAnalysisQueueUpdate({
+      channel: 'analysis-queue-updated',
+      frameType: 'full',
+      wsId: '1',
+      seq: 1,
+      snapshotSeq: 1,
+      snapshot: {
+        items: [
+          makeItem(1, {
+            itemType: 'directory',
+            name: 'dirA',
+            path: 'D:\\ws\\dirA',
+            type: ''
+          })
+        ],
+        running: true
+      },
+      terminalDeltas: []
+    })
+    flushAnalysisQueueUpdates()
+
+    // 2. 通过 delta 帧 addedItems 追加一个新文件与一个新目录
+    enqueueAnalysisQueueUpdate({
+      channel: 'analysis-queue-updated',
+      frameType: 'delta',
+      wsId: '1',
+      seq: 2,
+      snapshotSeq: 2,
+      metaPatch: { running: true, activeRunningWorkspaceId: 1, runningWorkspaceStack: [1] },
+      addedItems: [
+        makeItem(2, { itemType: 'directory', name: 'dirB', path: 'D:\\ws\\dirB', type: '' }),
+        makeItem(3, { itemType: 'file', name: 'later.txt', path: 'D:\\ws\\later.txt' })
+      ],
+      terminalDeltas: []
+    })
+    flushAnalysisQueueUpdates()
+
+    const items = useAnalysisQueueStore.getState().snapshot.items
+    expect(items.map(i => `${i.itemType}:${i.name}`)).toEqual([
+      'file:later.txt',
+      'directory:dirA',
+      'directory:dirB'
+    ])
+  })
 })

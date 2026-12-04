@@ -984,9 +984,26 @@ function flushBucket(key: string): void {
       }
 
       const nextMeta = applyMetaPatchToSnapshot(rawSnapshotState, metaPatch)
+      const nextItems = Array.from(rawItemsById.values())
+      if (addedList.length > 0) {
+        // 增量帧新增项时维持与主进程同源顺序：文件排最前、目录排最后，同类型按 priority 降序、id 升序
+        nextItems.sort((a, b) => {
+          const aIsDir = a.itemType === 'directory' ? 1 : 0
+          const bIsDir = b.itemType === 'directory' ? 1 : 0
+          if (aIsDir !== bIsDir) return aIsDir - bIsDir
+          const aPriority = Number((a as AnalysisQueueItem & { priority?: number }).priority ?? 0)
+          const bPriority = Number((b as AnalysisQueueItem & { priority?: number }).priority ?? 0)
+          if (aPriority !== bPriority) return bPriority - aPriority
+          return a.id - b.id
+        })
+        rawItemsById.clear()
+        for (const item of nextItems) {
+          rawItemsById.set(item.id, item)
+        }
+      }
       rawSnapshotState = {
         ...nextMeta,
-        items: Array.from(rawItemsById.values())
+        items: nextItems
       }
       appliedDeltaIncremental = canPatchCachedMaps
     }

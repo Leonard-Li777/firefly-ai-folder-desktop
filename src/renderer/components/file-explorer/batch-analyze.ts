@@ -8,13 +8,13 @@ import { notifyEnqueueResult } from '../../utils/enqueue-notifier'
  * 批量分析入参。
  *
  * `currentPath` 是「当前所在目录」的语义，仅真实目录工具栏按钮这类有目录上下文的入口能提供：
- * 该目录若尚未分析，会被作为首项前置入队，优先完成目录画像分析。
- * 右键菜单等无目录上下文的入口（尤其全域搜索浮层）传空即可，此时跳过画像前置。
+ * 该目录若尚未分析，会追加到队列末尾（遵循文件排最前、目录排最后原则）完成目录画像分析。
+ * 右键菜单等无目录上下文的入口（尤其全域搜索浮层）传空即可，此时跳过目录画像追加。
  */
 interface RunBatchAnalyzeOptions {
   /** 本次要分析的条目（文件或目录），允许含重复项，内部按 path 去重 */
   files: any[]
-  /** 当前所在目录路径；为空则不做目录画像前置 */
+  /** 当前所在目录路径；为空则跳过目录画像追加 */
   currentPath?: string | null
 }
 
@@ -61,7 +61,7 @@ export async function runBatchAnalyze({
       }))
       .filter(i => !!i.path)
 
-    // 检查当前所在目录是否已分析；若尚未分析，自动将当前目录作为首项前置加入队列，优先完成目录画像分析
+    // 检查当前所在目录是否已分析；若尚未分析，将其追加到队列末尾（文件排最前、目录排最后）完成目录画像分析
     const targetDir = currentPath || undefined
     if (targetDir && typeof window.electronAPI?.getDirectoryAnalysisResult === 'function') {
       try {
@@ -76,7 +76,7 @@ export async function runBatchAnalyze({
           }
           const hasDirAlready = filesToAdd.some(f => isPathEqual(f.path, targetDir))
           if (!hasDirAlready) {
-            filesToAdd.unshift({
+            filesToAdd.push({
               path: targetDir,
               name: dirName,
               size: 0,
