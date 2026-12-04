@@ -1,5 +1,5 @@
 import path from 'node:path'
-import type { AnalysisQueueItem } from '@firefly/types'
+import type { AnalysisQueueItem, AnalysisStats } from '@firefly/types'
 import {
   LogCategory,
   logger,
@@ -25,6 +25,7 @@ import { saveLocalAnalysisResult } from './save-local-cache-result'
 import { shouldPersistStage2TagsBeforePhaseReturn } from './stage2-tag-persistence-policy'
 import { preResolveAndReconcileTags } from './pre-resolve-candidates'
 import { getFallbackLyrics } from './fallback-lyrics'
+import { getPersistedAnalysisStatsFromDB } from './db-analysis-state'
 import { getMimeType } from '@firefly/core-engine'
 import {
   type CpuPhaseOutcome,
@@ -255,6 +256,7 @@ export async function runStage2TagAndPersist(
   if (phase === 'cpu') {
     // 登记 CPU 阶段耗时，供后续 GPU 阶段的 AI 超时按「单文件总预算 − 已用」收紧
     cpuPhaseElapsedMs.set(item.id, timer.getTotalDuration())
+    let cpuStatsToPush: AnalysisStats | null = null
     try {
       const cpuTimerStats = await host.collectAnalysisStats(timer, effectiveParams.analysisMode)
       const cpuStatsWithBenchmark = applyMarkitdownBenchmark(
@@ -291,6 +293,7 @@ export async function runStage2TagAndPersist(
         ocrEmpty: effectiveParams.enableImageOcr && !hadOcrText,
         asrEmpty: capabilities.asrEffectivelyEnabled && !hadAsrText
       }
+      cpuStatsToPush = cpuStatsWithBenchmark
 
       // 确保 workspace_files 记录存在并绑定最新指纹
       const dirPath = path.dirname(filePath)
@@ -342,7 +345,8 @@ export async function runStage2TagAndPersist(
     // 若 GPU 消费者已完成本任务（或已在分析中），严禁覆盖已完成状态引发重析死循环
     if (item.status !== 'completed') {
       host.updateItemStatus(item.id, 'pending', 50, undefined, {
-        analysisStage: cpuCompletionStage
+        analysisStage: cpuCompletionStage,
+        ...(cpuStatsToPush ? { analysisStats: cpuStatsToPush } : {})
       })
     }
     return {
@@ -470,7 +474,12 @@ export async function runStage2TagAndPersist(
 
     // 最终统计收集（串行 simple 分支同样落盘 appliedCapabilities 与 attempted_empty，防降级重扫死循环）
     const analysisStats = await host.collectAnalysisStats(timer, effectiveParams.analysisMode)
-    const analysisStatsWithBenchmark = applyMarkitdownBenchmark(analysisStats, markitdownBenchmark)
+    const analysisStatsWithBenchmark = applyMarkitdownBenchmark(
+      analysisStats,
+      markitdownBenchmark,
+      stage1Benchmark
+    )
+    analysisStatsWithBenchmark.analysis_stage = cpuCompletionStage
     const hadOcrTextSimple = Boolean((anydocResult as any)?.ocrText)
     const hadAsrTextSimple = Boolean((anydocResult as any)?.audioTranscript)
     ;(analysisStatsWithBenchmark as any).analysisMode = effectiveParams.analysisMode
@@ -500,7 +509,7 @@ export async function runStage2TagAndPersist(
 
     timer.printSummary()
     host.updateItemStatus(item.id, 'completed', 100, undefined, {
-      analysisStats,
+      analysisStats: analysisStatsWithBenchmark,
       analysisStage: cpuCompletionStage
     })
     return { kind: 'terminal' }
@@ -592,15 +601,26 @@ export async function completeAsCpuOnlyImpl(params: {
     return 'already_terminal'
   }
 
-  // 5. FTS 同步 + 置 completed(100, analysisStage: 2) + 防抖触发云同步
+  // 5. FTS 同步 + 回捞 CPU 阶段 analysis_stats + 置 completed(100, analysisStage: 2) + 防抖触发云同步
   if (fingerprint) {
     queueFtsSync(fingerprint)
   }
+  // 从数据库回捞 CPU 阶段已落库的 analysis_stats（包含 performance.fresh.durationMs），
+  // 确保标准分析模式（无 GPU 阶段）及 GPU 降级收口时，分析队列同样推送并展示分析耗时。
+  const cpuAnalysisStats = getPersistedAnalysisStatsFromDB(
+    databaseService.db,
+    fingerprint,
+    item.analysisStats,
+    `completeAsCpuOnly reason=${reason}: ${item.name}`
+  )
   logger.debug(
     LogCategory.ANALYSIS_QUEUE,
     `[分析队列] CPU 基线终态收口完成 (terminalKind=${terminalKind}, reason=${reason}): ${item.name}`
   )
-  updateItemStatus(item.id, 'completed', 100, undefined, { analysisStage: 2 })
+  updateItemStatus(item.id, 'completed', 100, undefined, {
+    analysisStage: 2,
+    ...(cpuAnalysisStats ? { analysisStats: cpuAnalysisStats } : {})
+  })
   cloudSyncWorker.triggerSync(2000)
   return 'completed'
 }

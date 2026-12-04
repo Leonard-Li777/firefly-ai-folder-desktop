@@ -84,6 +84,7 @@ vi.mock('../../hibernation/module-hibernation-coordinator', () => ({
 }))
 
 import type { AnalysisQueueItem } from '@firefly/types'
+import type { AnalysisItemStatusExtra } from '../analysis-write-dispatcher'
 import { AnalysisOrchestratorWorker } from '../analysis-orchestrator-worker'
 import { FileProcessor, type CpuPhaseOutcome } from '../file-processor'
 import { StageNotifier } from '../stage-notifier'
@@ -95,8 +96,7 @@ import { ConfigOrchestrator } from '../../../config/config-orchestrator'
 
 function readCurrentEngineGateContext(): EngineGateContext | undefined {
   const storage = (globalThis as Record<string, unknown>).__fireflyEngineGateContextStorage as
-    | AsyncLocalStorage<EngineGateContext>
-    | undefined
+    AsyncLocalStorage<EngineGateContext> | undefined
   return storage?.getStore()
 }
 
@@ -440,6 +440,136 @@ describe('AnalysisOrchestratorWorker 全通道统一门控与 FileProcessor 收�
       expect(mockCloudSyncTrigger).toHaveBeenCalledWith(2000)
       expect(item4.status).toBe('completed')
       expect(item4.progress).toBe(100)
+    })
+
+    it('FileProcessor.completeAsCpuOnly 在标准分析模式下回捞 file_contents.analysis_stats 并透传耗时给队列（含异常与空值回退）', async () => {
+      const capturedExtras: Array<{
+        id: number
+        status: AnalysisQueueItem['status']
+        progress: number
+        extra?: AnalysisItemStatusExtra
+      }> = []
+      const spyUpdate = (
+        id: number,
+        status: AnalysisQueueItem['status'],
+        progress: number,
+        error?: string,
+        extra?: AnalysisItemStatusExtra
+      ) => {
+        capturedExtras.push({ id, status, progress, extra })
+        updateItemStatus(id, status, progress, error, extra)
+      }
+
+      const realFp = new FileProcessor(
+        () => ({
+          fileProcessor: undefined,
+          dimensionAnalyzer: undefined,
+          errorRecoveryConfig: {} as any
+        }),
+        spyUpdate,
+        vi.fn(),
+        vi.fn(async () => ({})),
+        vi.fn(() => 'mock'),
+        vi.fn(async () => null)
+      )
+
+      const persistedStats = {
+        analysis_stage: 2,
+        performance: {
+          fresh: {
+            accelerator: 'cpu',
+            durationMs: 1450,
+            phases: { contentExtraction: 1200 }
+          }
+        }
+      }
+
+      const prevDb = mockDatabaseService.db
+      try {
+        // 1. 正常路径：回捞 DB 持久化 analysis_stats 并透传 durationMs
+        mockDatabaseService.db = {
+          prepare: vi.fn(() => ({
+            get: vi.fn(() => ({ analysis_stats: JSON.stringify(persistedStats) }))
+          }))
+        }
+        const item = createItem(205, { status: 'analyzing' })
+        itemMap.set(item.id, item)
+        const res = await realFp.completeAsCpuOnly(
+          item,
+          'simple_mode',
+          'simple',
+          undefined,
+          'fp-205'
+        )
+        expect(res).toBe('completed')
+        const completedCall = capturedExtras.find(c => c.id === 205 && c.status === 'completed')
+        expect(completedCall?.extra?.analysisStage).toBe(2)
+        expect(completedCall?.extra?.analysisStats?.performance?.fresh?.durationMs).toBe(1450)
+
+        // 2. DB 返回非对象 JSON（如 "null" / "[]"）时，保留内存中的 item.analysisStats 兜底
+        const memFallbackStats = {
+          analysis_stage: 2,
+          performance: { fresh: { accelerator: 'cpu', durationMs: 880, phases: {} } }
+        }
+        mockDatabaseService.db = {
+          prepare: vi.fn(() => ({
+            get: vi.fn(() => ({ analysis_stats: 'null' }))
+          }))
+        }
+        const item2 = createItem(206, { status: 'analyzing', analysisStats: memFallbackStats })
+        itemMap.set(item2.id, item2)
+        const res2 = await realFp.completeAsCpuOnly(
+          item2,
+          'simple_mode',
+          'simple',
+          undefined,
+          'fp-206'
+        )
+        expect(res2).toBe('completed')
+        const completedCall2 = capturedExtras.find(c => c.id === 206 && c.status === 'completed')
+        expect(completedCall2?.extra?.analysisStats?.performance?.fresh?.durationMs).toBe(880)
+
+        // 3. DB 查询抛错时，不阻断完成并回退内存 item.analysisStats
+        mockDatabaseService.db = {
+          prepare: vi.fn(() => {
+            throw new Error('SQLITE_BUSY')
+          })
+        }
+        const item3 = createItem(207, { status: 'analyzing', analysisStats: memFallbackStats })
+        itemMap.set(item3.id, item3)
+        const res3 = await realFp.completeAsCpuOnly(
+          item3,
+          'simple_mode',
+          'simple',
+          undefined,
+          'fp-207'
+        )
+        expect(res3).toBe('completed')
+        const completedCall3 = capturedExtras.find(c => c.id === 207 && c.status === 'completed')
+        expect(completedCall3?.extra?.analysisStats?.performance?.fresh?.durationMs).toBe(880)
+
+        // 4. 无持久化 stats 且内存亦无 analysisStats 时，不携带脏 analysisStats 字段
+        mockDatabaseService.db = {
+          prepare: vi.fn(() => ({
+            get: vi.fn(() => undefined)
+          }))
+        }
+        const item4 = createItem(208, { status: 'analyzing' })
+        itemMap.set(item4.id, item4)
+        const res4 = await realFp.completeAsCpuOnly(
+          item4,
+          'simple_mode',
+          'simple',
+          undefined,
+          'fp-208'
+        )
+        expect(res4).toBe('completed')
+        const completedCall4 = capturedExtras.find(c => c.id === 208 && c.status === 'completed')
+        expect(completedCall4?.extra?.analysisStage).toBe(2)
+        expect('analysisStats' in (completedCall4?.extra ?? {})).toBe(false)
+      } finally {
+        mockDatabaseService.db = prevDb
+      }
     })
   })
 

@@ -21,7 +21,11 @@ import { databaseService } from '../../database/database-service'
 import { quotaChecker } from '../../user-tier/quota-checker-proxy'
 import { cloudAnalysisService } from '@firefly/server'
 import { createTimeoutError } from './analysis-error-classifier'
-import { getFileStageFromDB, checkBasicDataCompleteness } from './db-analysis-state'
+import {
+  getFileStageFromDB,
+  checkBasicDataCompleteness,
+  getPersistedAnalysisStatsFromDB
+} from './db-analysis-state'
 import {
   type CpuPhaseOutcome,
   type FileProcessorHost,
@@ -185,8 +189,7 @@ export async function runStage1IdentityAndCache(params: {
           `SELECT is_analyzed, file_fingerprint FROM workspace_files WHERE workspace_id = ? AND path = ?`
         )
         .get(currentWorkspaceId, filePath) as
-        | { is_analyzed?: number; file_fingerprint?: string }
-        | undefined
+        { is_analyzed?: number; file_fingerprint?: string } | undefined
       alreadyAnalyzed = wfRow?.is_analyzed === 1
       existingFp = wfRow?.file_fingerprint
     } catch {
@@ -255,7 +258,16 @@ export async function runStage1IdentityAndCache(params: {
       if (!alreadyAnalyzed) {
         await databaseService.markFileAnalyzed(currentWorkspaceId, filePath)
       }
-      host.updateItemStatus(item.id, 'completed', 100)
+      const persistedStats = getPersistedAnalysisStatsFromDB(
+        databaseService.db,
+        existingFp,
+        item.analysisStats,
+        `stage1_simple_skip: ${item.name}`
+      )
+      host.updateItemStatus(item.id, 'completed', 100, undefined, {
+        analysisStage: initialStage,
+        ...(persistedStats ? { analysisStats: persistedStats } : {})
+      })
       return {
         kind: 'terminal',
         cpuOutcome: phase === 'cpu' ? { outcome: 'terminal', terminalKind: 'simple' } : undefined
