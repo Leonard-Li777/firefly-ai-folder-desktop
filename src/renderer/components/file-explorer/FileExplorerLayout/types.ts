@@ -90,6 +90,12 @@ export interface FileExplorerLayoutProps {
   renderEmptyState?: (context: FileExplorerLayoutContext) => React.ReactNode
   /** 是否正在加载 */
   isLoading?: boolean
+  /**
+   * 列表非空时的加载态交互模式：
+   * - 'blocking'（默认）：保留半透明轻遮罩拦截误点（适用于标签/目录切换刷新旧列表）
+   * - 'non-blocking'：非空列表不渲染遮罩，允许用户立即点击/预览/拖拽（适用于多阶段流式搜索 Phase 1 上屏后）
+   */
+  loadingMode?: 'blocking' | 'non-blocking'
   /** 是否有更多数据 (无限滚动) */
   hasMore?: boolean
   /** 加载更多数据回调 */

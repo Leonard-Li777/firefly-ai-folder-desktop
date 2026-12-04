@@ -546,9 +546,22 @@ export const tagTreeQuerySearchEnrichMixin = {
     const unanalyzed: Array<Extract<HybridPageRef, { kind: 'unanalyzed' }>> = []
     try {
       const { sortBy = 'name', sortOrder = 'asc' } = params
-      const { whereClauses, queryParams } = this.buildFilterQuery(params)
+      const trimmedKeyword = (params.searchKeyword || '').trim()
+      // >=3 字符且 FTS 就绪时仅剥离已在 HybridSearchArbiter 独立执行的重复 FTS/Pinyin 子查询，
+      // 完整保留 wf.path/wf.name/smart_name/description/extension/author/language/file_group、
+      // tag_aliases/file_tags_private 与 is_analyzed=0 未分析行兜底
+      const canSkipRedundantFts = trimmedKeyword.length >= 3 && this.isFtsAvailable()
+      const { whereClauses, queryParams } = this.buildFilterQuery(params, {
+        skipFts: canSkipRedundantFts,
+        skipPinyin: canSkipRedundantFts && this.isPinyinAvailable()
+      })
       const sortColumn = FILE_FILTER_SORT_MAP[sortBy] || 'wf.name'
       const safeSortOrder = sortOrder.toLowerCase() === 'desc' ? 'DESC' : 'ASC'
+      // 单一谓词按需 JOIN file_contents fc：仅 qualityScore 排序依赖 fc.quality_score
+      const needsFileContentsJoin = sortBy === 'qualityScore'
+      const fcJoinSql = needsFileContentsJoin
+        ? 'LEFT JOIN file_contents fc ON f.file_fingerprint = fc.file_fingerprint'
+        : ''
 
       const sql = `
         SELECT
@@ -558,7 +571,7 @@ export const tagTreeQuerySearchEnrichMixin = {
           wf.is_analyzed AS is_analyzed
         FROM workspace_files wf
         LEFT JOIN files f ON wf.file_fingerprint = f.file_fingerprint
-        LEFT JOIN file_contents fc ON f.file_fingerprint = fc.file_fingerprint
+        ${fcJoinSql}
         WHERE ${whereClauses.join(' AND ')}
         ORDER BY ${sortColumn} ${safeSortOrder}
         LIMIT ?

@@ -1255,22 +1255,63 @@ export class OmniClient {
     }
   }
 
+  /** tokenizeText 冷态边沿降噪状态（避免未就绪时逐键刷屏） */
+  private lastTokenizeReadyState: boolean | undefined
+
   /**
    * 纯文本分词：POST /api/v1/text/tokenize
-   * 返回由 Omni 结巴搜索切词提取的 tokens 列表（失败时安全降级返回空数组）
+   * 返回由 Omni 结巴搜索切词提取的 tokens 列表（失败时安全降级返回空数组）。
+   * - `!omniService.isReady()` 时边沿记录 1 条 info 并立即返回 []，严禁触发 ensureRunning() 冷启动阻塞；
+   * - 热态默认 timeoutMs=800、retries=0、bypassEnsureRunning=true，超时/异常在内部显式 logger.warn。
    */
-  async tokenizeText(text: string, signal?: AbortSignal): Promise<string[]> {
+  async tokenizeText(
+    text: string,
+    signal?: AbortSignal,
+    options?: { timeoutMs?: number; retries?: number; bypassEnsureRunning?: boolean }
+  ): Promise<string[]> {
     if (!text || !text.trim()) return []
+    const ready = Boolean(omniService.isReady())
+    if (!ready) {
+      if (this.lastTokenizeReadyState !== false) {
+        this.lastTokenizeReadyState = false
+        logger.info(
+          LogCategory.MAIN,
+          '[OmniClient] Omni 未就绪，跳过 tokenizeText 并回退本地 SearchQueryAnalyzer'
+        )
+      }
+      return []
+    }
+    this.lastTokenizeReadyState = true
+
+    const timeoutMs = options?.timeoutMs ?? 800
+    const retries = options?.retries ?? 0
+    const bypassEnsureRunning = options?.bypassEnsureRunning ?? true
     try {
-      await omniService.ensureRunning()
-      const data = await this.request<{ tokens: string[] }>('/api/v1/text/tokenize', {
-        method: 'POST',
-        body: JSON.stringify({ text }),
-        signal
-      })
-      return data?.tokens ?? []
+      const data = await this.request<{ tokens: string[] }>(
+        '/api/v1/text/tokenize',
+        {
+          method: 'POST',
+          body: JSON.stringify({ text }),
+          signal
+        },
+        timeoutMs,
+        retries,
+        { bypassEnsureRunning }
+      )
+      if (!data) {
+        if (signal?.aborted) {
+          logger.debug(LogCategory.MAIN, '[OmniClient] tokenizeText 已被主动取消，回退本地分词')
+          return []
+        }
+        logger.warn(
+          LogCategory.MAIN,
+          `[OmniClient] tokenizeText 超时或无响应 (timeoutMs=${timeoutMs})，降级使用本地 SearchQueryAnalyzer`
+        )
+        return []
+      }
+      return data.tokens ?? []
     } catch (err: unknown) {
-      logger.debug(LogCategory.MAIN, '[OmniClient] 文本分词降级:', err)
+      logger.warn(LogCategory.MAIN, '[OmniClient] tokenizeText 请求异常，降级使用本地分词:', err)
       return []
     }
   }

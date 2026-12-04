@@ -305,6 +305,8 @@ export interface HybridSearchContext {
   exactMinScore?: boolean
   /** 外部 Skill API 独立视频切片门限（默认 0.45） */
   videoMinScore?: number
+  /** 可选取消信号：Phase 1 结束后若已 aborted 则同时跳过 onPhase1 与 Phase 2 起跑 */
+  signal?: AbortSignal
 }
 
 /**
@@ -913,37 +915,60 @@ export class HybridSearchArbiter {
     this.reconcilePinyinIndexTick()
     const plan = PinyinQueryPlanner.getInstance().plan(keyword)
 
-    // 1. 并发启动快速字面三路与慢速向量路
-    const fsPromise = attemptedFs
-      ? this.queryFastFs(workspaceDirectoryPath!, keyword, poolSize)
-      : Promise.resolve(null)
+    // 1. Phase 1 纯本地 SQLite 三路（零 Omni 网络请求）：Exact + FTS5/Tag/ShortHan + Pinyin
     const identifiers = IdentifierProbe.extractIdentifiers(keyword)
     const exactPromise =
       identifiers.length > 0
-        ? Promise.resolve(
+        ? Promise.resolve().then(() =>
             this.queryExactPhraseCandidates(identifiers, whereClauses, queryParams, poolSize)
           )
-        : Promise.resolve([])
-    const ftsPromise = this.queryFtsCandidates(
-      keyword,
-      whereClauses,
-      queryParams,
-      poolSize,
-      shortHanWorkspaceId
+        : Promise.resolve<string[]>([])
+    const ftsPromise = Promise.resolve().then(() =>
+      this.queryFtsCandidates(keyword, whereClauses, queryParams, poolSize, shortHanWorkspaceId)
     )
     // 拼音第 6 路：纯字母查询直接 MATCH files_pinyin_fts（设计文档 §5.2）。
     // 同步点查 <3ms，归入 Phase 1 快路——向量路的启动决策依赖它的命中结果。
     const pinyinPromise = plan.isPinyin
-      ? Promise.resolve(queryPinyinCandidates(this.db, plan, whereClauses, queryParams, poolSize))
-      : Promise.resolve([])
+      ? Promise.resolve().then(() =>
+          queryPinyinCandidates(this.db, plan, whereClauses, queryParams, poolSize)
+        )
+      : Promise.resolve<string[]>([])
 
-    // Phase 1: 等待快速字面三路 + 拼音路完成 (通常 10~25ms)
-    const [ftsResult, fsResult, exactResult, pinyinResult] = await Promise.all([
+    // Phase 1: 容错屏障（Promise.allSettled），单路异常记 warn 降级为空，绝不阻断首屏
+    const [ftsSettled, exactSettled, pinyinSettled] = await Promise.allSettled([
       ftsPromise,
-      fsPromise,
       exactPromise,
       pinyinPromise
     ])
+
+    let ftsResult: string[] | null = null
+    if (ftsSettled.status === 'fulfilled') {
+      ftsResult = ftsSettled.value
+    } else {
+      logger.warn(
+        LogCategory.VIRTUAL_DIRECTORY,
+        '[HybridSearchArbiter] Phase 1 FTS 路异常降级:',
+        ftsSettled.reason
+      )
+    }
+    const exactResult =
+      exactSettled.status === 'fulfilled'
+        ? exactSettled.value
+        : (logger.warn(
+            LogCategory.VIRTUAL_DIRECTORY,
+            '[HybridSearchArbiter] Phase 1 Exact 路异常降级:',
+            exactSettled.reason
+          ),
+          [])
+    const pinyinResult =
+      pinyinSettled.status === 'fulfilled'
+        ? pinyinSettled.value
+        : (logger.warn(
+            LogCategory.VIRTUAL_DIRECTORY,
+            '[HybridSearchArbiter] Phase 1 Pinyin 路异常降级:',
+            pinyinSettled.reason
+          ),
+          [])
 
     if (ftsResult === null) failures.fts = true
     const ftsRankMap = new Map<string, number>()
@@ -955,14 +980,50 @@ export class HybridSearchArbiter {
     const pinyinRankMap = new Map<string, number>()
     for (const [idx, fp] of (pinyinResult ?? []).entries()) pinyinRankMap.set(fp, idx + 1)
 
-    if (attemptedFs && fsResult === null) failures.fs = true
+    // 拼音路校验回填（设计文档 §5.3；Top-30 限量，主线程阻塞压在 10ms 内）
+    let pinyinVerifyMap: Map<string, string> | undefined
+    if (pinyinRankMap.size > 0) {
+      try {
+        pinyinVerifyMap = verifyPinyinCandidates(
+          () => this.getFileDao(),
+          plan,
+          Array.from(pinyinRankMap.keys())
+        )
+      } catch (err: unknown) {
+        logger.warn(
+          LogCategory.VIRTUAL_DIRECTORY,
+          '[HybridSearchArbiter] 拼音校验回填异常，按空拼音继续:',
+          err
+        )
+      }
+    }
 
-    // 设计文档 §5.4：**拼音索引确有命中**才跳过向量路——拼音串送入中文 CLIP 无语义，
-    // 由拼音 FTS 路 + 原生路承载。纯字母但拼音零命中的查询（如英文单词 budget）
-    // 保持原行为走向量路（planner 无词库，无法凭输入形态区分拼音与英文单词，
-    // 以索引命中为判据是唯一可靠信号）。
+    // 若调用方在 Phase 1 结束前已取消，同时跳过 onPhase1 与 Phase 2 起跑，直接返回空结果
+    if (context.signal?.aborted) {
+      return {
+        candidates: [],
+        unanalyzedHits: [],
+        failures: { ...failures },
+        total: 0
+      }
+    }
+
+    // 2. Step A（零 await 并发起跑 Phase 2 全部 Omni 异步任务，就地 .catch 防止 unhandledRejection）
+    //    - searchFastFs 正式迁入 Phase 2，彻底实现 Phase 1 零 Omni 依赖；
+    //    - getEmbeddingProfile() + CLIP 门禁封装进异步任务，绝不在 onPhase1 前 await Omni。
     const pinyinHit = pinyinRankMap.size > 0
-    const vectorPromise = pinyinHit
+    const fsPromise: Promise<OmniSearchFsItem[] | null> = attemptedFs
+      ? this.queryFastFs(workspaceDirectoryPath!, keyword, poolSize).catch((err: unknown) => {
+          logger.warn(
+            LogCategory.VIRTUAL_DIRECTORY,
+            '[HybridSearchArbiter] Phase 2 FastFS 路异常降级:',
+            err
+          )
+          return null
+        })
+      : Promise.resolve(null)
+
+    const vectorPromise: Promise<VectorMatch[] | null> = pinyinHit
       ? Promise.resolve(null)
       : this.queryVectorCandidates(
           keyword,
@@ -972,55 +1033,69 @@ export class HybridSearchArbiter {
           poolSize,
           thresholds,
           shortHanWorkspaceId
-        )
+        ).catch((err: unknown) => {
+          logger.warn(
+            LogCategory.VIRTUAL_DIRECTORY,
+            '[HybridSearchArbiter] Phase 2 向量路异常降级:',
+            err
+          )
+          return null
+        })
 
-    // 工单 12：CLIP 第 5 路前置预检。**必须满足真实开启且非熔断条件**才发起；
-    // 不满足前置条件（如 profile 档位不符、开关关闭、非中文或拼音命中）时严禁产生假 pendingClip。
-    const orchestrator = ConfigOrchestrator.getInstance()
-    const currentEmbeddingProfile = await omniService.getEmbeddingProfile()
-    const globalClipEnabled = orchestrator.getValue<boolean>('AI_CLIP_TEXT_SEARCH_ENABLED') ?? true
-    // [SLICE-04] 工作区级 clipTextEnabled 仲裁，杜绝全局 ConfigOrchestrator 旁路：
-    // 单工作区取该工作区有效值；全域搜索遍历所有已就绪工作区（全关才跳过，任一开启即执行）。
-    const isGlobalSearch = !context.workspaceId && !workspaceDirectoryPath
-    const clipEnabled = isGlobalSearch
-      ? this.resolveGlobalClipTextEnabled(globalClipEnabled)
-      : shortHanWorkspaceId != null
-        ? this.resolveWorkspaceClipTextEnabled(shortHanWorkspaceId, globalClipEnabled)
-        : globalClipEnabled
-    const currentLang = orchestrator.getValue<string>('DEFAULT_LANGUAGE') || 'zh-CN'
-    const clipPre = evaluateClipChannelPrecondition({
-      profile: currentEmbeddingProfile,
-      enabled: clipEnabled,
-      lang: currentLang
-    })
-    const shouldRunClip =
-      !pinyinHit && !this.clipBreaker.isOpen && Boolean(this.networkSignals) && clipPre.run
+    interface ClipTaskLaunch {
+      shouldRunClip: boolean
+      clipWarmAtStart: boolean
+      clipPromise: Promise<Array<{
+        fileFingerprint: string
+        rank: number
+        score: number
+      }> | null> | null
+    }
+    const clipLaunchPromise: Promise<ClipTaskLaunch> = pinyinHit
+      ? Promise.resolve({ shouldRunClip: false, clipWarmAtStart: false, clipPromise: null })
+      : (async (): Promise<ClipTaskLaunch> => {
+          const orchestrator = ConfigOrchestrator.getInstance()
+          const currentEmbeddingProfile = await omniService.getEmbeddingProfile()
+          const globalClipEnabled =
+            orchestrator.getValue<boolean>('AI_CLIP_TEXT_SEARCH_ENABLED') ?? true
+          const isGlobalSearch = !context.workspaceId && !workspaceDirectoryPath
+          const clipEnabled = isGlobalSearch
+            ? this.resolveGlobalClipTextEnabled(globalClipEnabled)
+            : shortHanWorkspaceId != null
+              ? this.resolveWorkspaceClipTextEnabled(shortHanWorkspaceId, globalClipEnabled)
+              : globalClipEnabled
+          const currentLang = orchestrator.getValue<string>('DEFAULT_LANGUAGE') || 'zh-CN'
+          const clipPre = evaluateClipChannelPrecondition({
+            profile: currentEmbeddingProfile,
+            enabled: clipEnabled,
+            lang: currentLang
+          })
+          const shouldRunClip =
+            !this.clipBreaker.isOpen && Boolean(this.networkSignals) && clipPre.run
+          const clipWarmAtStart = shouldRunClip ? this.isClipWarm() : false
+          const clipPromise = shouldRunClip
+            ? this.queryClipVectorCandidates(
+                keyword,
+                whereClauses,
+                queryParams,
+                poolSize,
+                clipEnabled,
+                thresholds,
+                shortHanWorkspaceId
+              )
+            : null
+          return { shouldRunClip, clipWarmAtStart, clipPromise }
+        })().catch((err: unknown) => {
+          logger.warn(
+            LogCategory.VIRTUAL_DIRECTORY,
+            '[HybridSearchArbiter] Phase 2 CLIP 前置预检异常降级:',
+            err
+          )
+          return { shouldRunClip: false, clipWarmAtStart: false, clipPromise: null }
+        })
 
-    // 工单 12：CLIP 第 5 路。**热态才并入 phase2**；冷态照常发起但不等待，
-    // 避免 6000ms 冷启动预算把首屏拖垮（phase3 由工单 13 消费该结果）。
-    const clipWarmAtStart = shouldRunClip ? this.isClipWarm() : false
-    const clipPromise = shouldRunClip
-      ? this.queryClipVectorCandidates(
-          keyword,
-          whereClauses,
-          queryParams,
-          poolSize,
-          clipEnabled,
-          thresholds,
-          shortHanWorkspaceId
-        )
-      : null
-
-    // 拼音路校验回填（设计文档 §5.3；二轮 review 红线：Top-30 限量，主线程阻塞压在 10ms 内）。
-    // 跨音节假阳性（anxiao 对 kehuanxiaoshuo）在此按音节边界硬约束判负，其拼音贡献在
-    // buildRankedCandidates 中被剥离（R1 盲审 B-M1：不得加权、不计 literal、不进首屏）。
-    // 提前到 Phase 1 之前执行：拼音命中是字面等价命中，首屏融合池必须带权重与回填词。
-    const pinyinVerifyMap =
-      pinyinRankMap.size > 0
-        ? verifyPinyinCandidates(() => this.getFileDao(), plan, Array.from(pinyinRankMap.keys()))
-        : undefined
-
-    // 若注册了 Phase 1 回调，立即基于字面三路构建 Phase 1 融合池并向上回调
+    // 3. Step B（严格 happens-before 有序推流屏障）：先 await onPhase1 序列化发射 phase1，再收敛 Phase 2
+    //    p1Pool 为独立不可变快照，p1Pool.unanalyzedHits 固定为 []（已入库未分析文件由 fieldCoverageRefs 覆盖）
     let p1NameMap: Map<string, { name?: string; smartName?: string; path?: string }> | undefined
     if (onPhase1) {
       const p1 = this.buildRankedCandidates({
@@ -1032,36 +1107,56 @@ export class HybridSearchArbiter {
         pinyinVerifyMap
       })
       p1NameMap = p1.nameMap
-      const p1Unanalyzed = this.buildUnanalyzedHits({
-        fsResult,
-        candidates: p1.candidates,
-        nameMap: p1.nameMap,
-        poolSize
-      })
-      await onPhase1({
-        candidates: p1.candidates,
-        unanalyzedHits: p1Unanalyzed,
-        failures: { ...failures },
-        total: p1.candidates.length + p1Unanalyzed.length
-      })
+      try {
+        await onPhase1({
+          candidates: [...p1.candidates],
+          unanalyzedHits: [],
+          failures: { ...failures },
+          total: p1.candidates.length
+        })
+      } catch (err) {
+        // 消费已起跑的 Phase 2 任务防 unhandledRejection，再上抛给调用方统一处置
+        void Promise.allSettled([
+          fsPromise,
+          vectorPromise,
+          clipLaunchPromise.then(r => r.clipPromise?.catch(() => null))
+        ])
+        throw err
+      }
     }
 
-    // Phase 2: 等待慢速向量计算完成
-    // 工单 12：热态时把 CLIP 第 5 路与 Bekko 向量路同池等待（两者都是网络+模型路径，
-    // 并行等待不会增加延迟）；冷态时只等 Bekko，CLIP 结果本轮丢弃。
+    // 4. Step C（Phase 2 结算）：等待 FastFS + 向量 + 热态 CLIP 并发收口
+    const [fsSettled, vectorSettled, clipLaunchSettled] = await Promise.allSettled([
+      fsPromise,
+      vectorPromise,
+      clipLaunchPromise
+    ])
+    const fsResult = fsSettled.status === 'fulfilled' ? fsSettled.value : null
+    if (attemptedFs && fsResult === null) failures.fs = true
+
+    const vectorResult = vectorSettled.status === 'fulfilled' ? vectorSettled.value : null
+    const { shouldRunClip, clipWarmAtStart, clipPromise } =
+      clipLaunchSettled.status === 'fulfilled'
+        ? clipLaunchSettled.value
+        : { shouldRunClip: false, clipWarmAtStart: false, clipPromise: null }
+
     let clipResult: Array<{ fileFingerprint: string; rank: number; score: number }> | null = null
     /** 本轮是否真正等待并采纳了 CLIP 结果——只有采纳过才谈得上「失败」 */
     let clipJoined = false
-    let vectorResult: VectorMatch[] | null
-    if (pinyinHit) {
-      // 拼音索引命中：向量/CLIP 两路本轮未启动（策略性跳过，非故障）——不计 failures
-      vectorResult = null
-    } else if (shouldRunClip && clipWarmAtStart && clipPromise) {
-      const [v, c] = await Promise.all([vectorPromise, clipPromise])
-      vectorResult = v
-      clipResult = c
-      clipJoined = true
-    } else if (shouldRunClip && clipPromise) {
+    if (!pinyinHit && shouldRunClip && clipWarmAtStart && clipPromise) {
+      try {
+        clipResult = await clipPromise
+        clipJoined = true
+      } catch (err: unknown) {
+        logger.warn(
+          LogCategory.VIRTUAL_DIRECTORY,
+          '[HybridSearchArbiter] CLIP 热态融合异常降级:',
+          err
+        )
+        clipResult = null
+        clipJoined = true
+      }
+    } else if (!pinyinHit && shouldRunClip && clipPromise) {
       void clipPromise.catch((err: unknown) => {
         const msg = err instanceof Error ? err.message : String(err)
         logger.warn(
@@ -1070,9 +1165,6 @@ export class HybridSearchArbiter {
           msg
         )
       })
-      vectorResult = await vectorPromise
-    } else {
-      vectorResult = await vectorPromise
     }
     if (vectorResult === null && !pinyinHit) failures.vector = true
     const vecRankMap = new Map<
