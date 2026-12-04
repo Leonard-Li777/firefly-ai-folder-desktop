@@ -1,3 +1,5 @@
+import React from 'react'
+import { CheckCircle2, ExternalLink, Heart, RefreshCw, ShieldCheck, Sparkles } from 'lucide-react'
 import {
   Dialog,
   DialogContent,
@@ -6,13 +8,12 @@ import {
   DialogHeader,
   DialogTitle
 } from '../ui/dialog'
-
 import { Button } from '../ui/button'
 import { MaterialIcon } from '../../lib/utils'
-import React from 'react'
 import { openExternalLink } from '../../lib/external-link'
 import { getOfficialSiteDomain } from '../../lib/marketing-link'
 import { t } from '@app/languages'
+const appLogo = new URL('../../assets/logo_128.png', import.meta.url).href
 
 interface AboutDialogProps {
   open: boolean
@@ -56,16 +57,43 @@ const getOpenSourceNotices = () => [
 export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) => {
   const [omniVersion, setOmniVersion] = React.useState<string>('')
   const [isCheckingUpdate, setIsCheckingUpdate] = React.useState(false)
-  const [updateFeedback, setUpdateFeedback] = React.useState<string | null>(null)
+  const [isStartingDownload, setIsStartingDownload] = React.useState(false)
+  const [updateFeedback, setUpdateFeedback] = React.useState<{
+    type: 'latest' | 'available' | 'error'
+    text: string
+  } | null>(null)
+  const [updateState, setUpdateState] = React.useState<{
+    status: string
+    latestVersion: string | null
+    progress: { percent: number } | null
+  } | null>(null)
 
   React.useEffect(() => {
-    if (open && window.electronAPI?.getOmniVersion) {
+    if (!open) return
+    if (window.electronAPI?.getOmniVersion) {
       window.electronAPI
         .getOmniVersion()
         .then(v => {
           if (v) setOmniVersion(v)
         })
         .catch(() => {})
+    }
+    if (!window.electronAPI?.update) return
+    let active = true
+    window.electronAPI.update
+      .getState()
+      .then(state => {
+        if (active && state) setUpdateState(state)
+      })
+      .catch(err => {
+        console.warn('[AboutDialog] 获取自动更新状态失败:', err)
+      })
+    const unsubscribe = window.electronAPI.update.onStatusChanged(state => {
+      if (active) setUpdateState(state)
+    })
+    return () => {
+      active = false
+      unsubscribe?.()
     }
   }, [open])
 
@@ -75,122 +103,262 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
     setUpdateFeedback(null)
     try {
       const state = await window.electronAPI.update.check(true)
+      setUpdateState(state)
       if (state.status === 'not-available') {
-        setUpdateFeedback(t('当前已是最新版本'))
+        setUpdateFeedback({ type: 'latest', text: t('当前已是最新版本') })
       } else if (
         state.status === 'available' ||
         state.status === 'downloading' ||
         state.status === 'downloaded'
       ) {
-        setUpdateFeedback(t('发现新版本 v{version}', { version: state.latestVersion || '' }))
+        setUpdateFeedback({
+          type: 'available',
+          text: t('发现新版本 v{version}', { version: state.latestVersion || '' })
+        })
       } else if (state.status === 'error') {
-        setUpdateFeedback(t('检查更新失败，请稍后重试'))
+        setUpdateFeedback({ type: 'error', text: t('检查更新失败，请稍后重试') })
       }
     } catch {
-      setUpdateFeedback(t('检查更新失败，请稍后重试'))
+      setUpdateFeedback({ type: 'error', text: t('检查更新失败，请稍后重试') })
     } finally {
       setIsCheckingUpdate(false)
     }
   }
 
+  const handleStartDownload = async () => {
+    if (isStartingDownload || !window.electronAPI?.update) return
+    setIsStartingDownload(true)
+    try {
+      await window.electronAPI.update.download()
+    } catch (err) {
+      console.warn('[AboutDialog] 启动更新下载失败:', err)
+      setUpdateFeedback({ type: 'error', text: t('下载更新失败，请稍后重试') })
+    } finally {
+      setIsStartingDownload(false)
+    }
+  }
+
+  const openSourceNotices = getOpenSourceNotices()
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
-        <DialogHeader>
+      <DialogContent className="max-w-xl max-h-[85vh] p-0 gap-0 overflow-hidden flex flex-col rounded-2xl border border-border/80 shadow-2xl">
+        <DialogHeader className="sr-only">
           <DialogTitle>{t('关于萤核智能文件夹')}</DialogTitle>
-          <DialogDescription className="sr-only">
-            {t('查看萤核智能文件夹版本、引擎状态、开源致谢与更新信息')}
+          <DialogDescription>
+            {t('查看萤核智能文件夹版本、引擎状态、隐私承诺、开源致谢与更新信息')}
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-8 py-4">
-          {/* 应用信息 */}
-          <div className="text-center">
-            <h2 className="text-2xl font-bold">{t('萤核智能文件夹')}</h2>
-            <p className="text-muted-foreground mt-1">
-              {t('版本 {version}', { version: __APP_VERSION__ || '1.0.0' })}
-            </p>
-            <p className="text-muted-foreground/50 mt-1 text-xs">
-              Firefly Omni {t('引擎')} v{omniVersion}
-            </p>
-            <p className="text-muted-foreground text-sm mt-1">
-              {t('本地 AI 优先的智能虚拟文件管理系统')}
+        {/* 顶部品牌 Hero 区块 */}
+        <div className="relative px-6 pt-7 pb-5 border-b border-border/60 bg-gradient-to-b from-primary/[0.08] via-primary/[0.03] to-transparent shrink-0">
+          <div className="flex flex-col items-center text-center">
+            <div className="w-16 h-16 rounded-2xl bg-card border border-border/70 shadow-md p-2 flex items-center justify-center mb-3">
+              <img
+                src={appLogo}
+                alt={t('萤核智能文件夹')}
+                className="w-full h-full object-contain rounded-xl"
+              />
+            </div>
+
+            <h2 className="text-xl font-bold tracking-tight text-foreground">
+              {t('萤核智能文件夹')}
+            </h2>
+            <p className="text-xs sm:text-sm text-muted-foreground mt-1 max-w-md leading-relaxed">
+              {t('本地优先的 AI 智能文件整理与检索助手，让杂乱资料自动井井有条')}
             </p>
 
-            {/* 检查更新按钮与状态 */}
-            <div className="mt-3 flex flex-col items-center justify-center space-y-1.5">
+            {/* 版本与引擎信息胶囊 */}
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20">
+                {t('版本 {version}', { version: __APP_VERSION__ || '1.0.0' })}
+              </span>
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-muted/70 text-muted-foreground border border-border/60">
+                <Sparkles className="w-3 h-3 text-primary/70" />
+                <span>
+                  {omniVersion ? `Firefly Omni v${omniVersion}` : `Firefly Omni ${t('引擎')}`}
+                </span>
+              </span>
+            </div>
+
+            {/* 快捷操作栏：检查更新 + 官网 + GitHub */}
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
               <Button
-                variant="outline"
+                type="button"
+                variant="default"
                 size="sm"
-                className="h-8 text-xs px-3"
+                className="h-8 text-xs px-3.5 shadow-xs"
                 disabled={isCheckingUpdate}
                 onClick={handleCheckUpdate}
               >
-                <MaterialIcon
-                  icon={isCheckingUpdate ? 'sync' : 'system_update_alt'}
-                  className={`mr-1.5 text-sm ${isCheckingUpdate ? 'animate-spin' : ''}`}
+                <RefreshCw
+                  className={`w-3.5 h-3.5 mr-1.5 ${isCheckingUpdate ? 'animate-spin' : ''}`}
                 />
                 {isCheckingUpdate ? t('正在检查更新...') : t('检查更新')}
               </Button>
-              {updateFeedback && (
-                <p className="text-xs text-muted-foreground animate-in fade-in duration-200">
-                  {updateFeedback}
-                </p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-8 text-xs px-3 bg-card/80 hover:bg-card"
+                onClick={() => openExternalLink(getOfficialSiteDomain())}
+              >
+                <MaterialIcon icon="language" className="mr-1.5 text-sm" />
+                {t('访问官网')}
+                <ExternalLink className="w-3 h-3 ml-1 opacity-60" />
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-8 text-xs px-3 bg-card/80 hover:bg-card"
+                onClick={() =>
+                  openExternalLink('https://github.com/Leonard-Li777/firefly-ai-folder-desktop')
+                }
+              >
+                <MaterialIcon icon="code" className="mr-1.5 text-sm" />
+                {t('GitHub')}
+                <ExternalLink className="w-3 h-3 ml-1 opacity-60" />
+              </Button>
+            </div>
+
+            {(updateFeedback ||
+              updateState?.status === 'available' ||
+              updateState?.status === 'downloading' ||
+              updateState?.status === 'downloaded' ||
+              updateState?.status === 'installing') && (
+              <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2 animate-in fade-in duration-200">
+                {updateFeedback && (
+                  <p
+                    className={`text-xs font-medium ${
+                      updateFeedback.type === 'latest'
+                        ? 'text-emerald-600 dark:text-emerald-400'
+                        : updateFeedback.type === 'available'
+                          ? 'text-primary'
+                          : 'text-destructive'
+                    }`}
+                  >
+                    {updateFeedback.text}
+                  </p>
+                )}
+                {updateState?.status === 'available' && (
+                  <Button
+                    type="button"
+                    variant="default"
+                    size="sm"
+                    className="h-7 text-xs px-2.5"
+                    disabled={isStartingDownload}
+                    onClick={handleStartDownload}
+                  >
+                    <MaterialIcon icon="download" className="mr-1 text-sm" />
+                    {t('立即下载更新')}
+                  </Button>
+                )}
+                {updateState?.status === 'downloading' && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    className="h-7 text-xs px-2.5"
+                    disabled
+                  >
+                    <MaterialIcon icon="downloading" className="mr-1 text-sm animate-pulse" />
+                    {t('下载更新中{percent}%', {
+                      percent: Math.round(updateState.progress?.percent ?? 0)
+                    })}
+                  </Button>
+                )}
+                {(updateState?.status === 'downloaded' || updateState?.status === 'installing') && (
+                  <Button
+                    type="button"
+                    variant="default"
+                    size="sm"
+                    className="h-7 text-xs px-2.5"
+                    disabled={updateState.status === 'installing'}
+                    onClick={() => {
+                      if (updateState.status === 'downloaded') {
+                        void window.electronAPI?.update?.quitAndInstall().catch(err => {
+                          console.warn('[AboutDialog] 触发重启安装失败:', err)
+                          setUpdateFeedback({ type: 'error', text: t('重启安装失败，请稍后重试') })
+                        })
+                      }
+                    }}
+                  >
+                    <MaterialIcon
+                      icon={updateState.status === 'installing' ? 'sync' : 'restart_alt'}
+                      className={`mr-1 text-sm ${updateState.status === 'installing' ? 'animate-spin' : ''}`}
+                    />
+                    {updateState.status === 'installing' ? t('正在准备安装...') : t('立即重启更新')}
+                  </Button>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* 主体内容滚动区 */}
+        <div className="flex-1 min-h-0 overflow-y-auto px-6 py-4 space-y-3.5">
+          {/* 关于作品与开源许可 */}
+          <div className="rounded-xl border border-border/60 bg-card p-4 shadow-2xs space-y-2.5">
+            <p className="text-xs sm:text-[13px] leading-relaxed text-foreground/90">
+              {t(
+                '萤核智能文件夹由海眼（seaeye）历时两年全职独立打磨，仍在持续进化中，欢迎随时交流与反馈。'
               )}
+            </p>
+            <div className="pt-2 border-t border-border/40 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
+              <span>{t('桌面端核心业务逻辑基于 CC BY-NC-SA 4.0 协议开源发布')}</span>
+              <span className="font-mono opacity-80">
+                {t('© 2026 萤核智能文件夹. All rights reserved.')}
+              </span>
             </div>
           </div>
 
-          {/* 链接 */}
-          <div className="flex flex-wrap justify-center gap-4">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() =>
-                openExternalLink('https://github.com/Leonard-Li777/firefly-ai-folder-desktop')
-              }
-            >
-              <MaterialIcon icon="code" className="mr-2" />
-              {t('GitHub')}
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => openExternalLink(getOfficialSiteDomain())}
-            >
-              <MaterialIcon icon="language" className="mr-2" />
-              {t('官网')}
-            </Button>
-          </div>
-
-          {/* 版权声明 */}
-          <div className="bg-muted/30 rounded-lg p-4 text-sm text-muted-foreground space-y-2">
-            <p>{t('萤核是海眼（seaeye）历时两年全职开发的个人作品，还在不断进化中，欢迎交流。')}</p>
-            <p>{t('Copyright © 2026 萤核智能文件. All rights reserved.')}</p>
-            <p>{t('本软件桌面端核心业务逻辑基于 CC BY-NC-SA 4.0 许可证开源发布。')}</p>
-          </div>
-
-          {/* 用户隐私保护 */}
-          <div className="bg-muted/30 rounded-lg p-4">
-            <h3 className="text-sm font-semibold mb-2">{t('用户隐私保护')}</h3>
-            <ul className="text-sm text-muted-foreground space-y-1 list-disc list-inside">
-              <li>{t('所有 AI 分析在本地执行，私有目录不上传任何分析信息')}</li>
-              <li>{t('应用仅收集必要的脱敏错误日志，以修复bug改进用户体验')}</li>
-              <li>{t('企业版支持完全离线运行，保证最高级别的隐私保护')}</li>
-              <li>{t('不会将任何数据共享给第三方')}</li>
-              <li>{t('核心业务逻辑开源可审查')}</li>
+          {/* 隐私与安全承诺 */}
+          <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.04] dark:bg-emerald-500/[0.06] p-4 space-y-2.5">
+            <div className="flex items-center gap-2">
+              <span className="w-6 h-6 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-3.5 h-3.5" />
+              </span>
+              <h3 className="text-xs sm:text-sm font-semibold text-foreground">
+                {t('隐私与安全承诺')}
+              </h3>
+            </div>
+            <ul className="space-y-1.5 text-xs text-muted-foreground">
+              {[
+                t('本地优先分析：私有目录所有分析均在本地完成，不上传任何文件内容与分析记录'),
+                t('原始文件零破坏：通过虚拟目录树智能归档，绝不擅自移动或篡改磁盘原文件'),
+                t('最小化诊断日志：仅收集必要的脱敏异常信息，用于排查故障与持续优化体验'),
+                t('数据绝不外泄：绝不向任何第三方共享用户数据，核心业务逻辑开源可审查'),
+                t('支持离线运行：企业版支持纯内网完全离线部署，满足高安全合规场景')
+              ].map((item, idx) => (
+                <li key={idx} className="flex items-start gap-2 leading-relaxed">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                  <span>{item}</span>
+                </li>
+              ))}
             </ul>
           </div>
 
-          {/* 开源第三方致谢（极简清单，覆盖系统核心开源依赖） */}
-          <div className="bg-muted/30 rounded-lg p-4">
-            <h3 className="text-sm font-semibold mb-2">
-              {t('开源第三方致谢 (Open Source Notices)')}
-            </h3>
-            <p className="text-xs text-muted-foreground mb-3">
-              {t('本软件集成了众多优秀的开源项目，在此向其开发者与社区致谢（节选核心依赖）：')}
+          {/* 开源第三方致谢 */}
+          <div className="rounded-xl border border-border/60 bg-card p-4 shadow-2xs space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="w-6 h-6 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                  <Heart className="w-3.5 h-3.5" />
+                </span>
+                <h3 className="text-xs sm:text-sm font-semibold text-foreground">
+                  {t('开源致谢')}
+                </h3>
+              </div>
+              <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
+                {t('Open Source Notices')}
+              </span>
+            </div>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              {t('感谢以下优秀开源项目与社区的持续贡献（节选部分核心依赖）：')}
             </p>
-            <div className="flex flex-wrap gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
-              {getOpenSourceNotices().map(n => (
+            <div className="flex flex-wrap gap-1.5">
+              {openSourceNotices.map(n => (
                 <a
                   key={n.name}
                   href={n.url}
@@ -200,20 +368,26 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
                     e.preventDefault()
                     openExternalLink(n.url)
                   }}
-                  className="text-primary/90 hover:underline"
+                  className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium border border-border/60 bg-muted/40 text-foreground/80 hover:bg-primary/10 hover:border-primary/30 hover:text-primary transition-colors"
                 >
                   {n.name}
                 </a>
               ))}
             </div>
-            <p className="text-xs text-muted-foreground/60 mt-3">
-              {t('以上仅为部分核心依赖，完整清单以 package.json 与各开源项目许可为准。')}
+            <p className="text-[11px] text-muted-foreground/70 pt-0.5">
+              {t('完整依赖清单与许可声明以源码仓库 package.json 及各项目许可证为准。')}
             </p>
           </div>
         </div>
 
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+        <DialogFooter className="px-6 py-3 border-t border-border/60 bg-muted/20 shrink-0">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="h-8 px-4 text-xs"
+            onClick={() => onOpenChange(false)}
+          >
             {t('关闭')}
           </Button>
         </DialogFooter>
