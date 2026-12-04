@@ -488,6 +488,24 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
           semanticTimeoutRef.current = null
         }
 
+        // 若 phase2 先于 phase1 到达（当前仍处于 idle），先补齐 lexical 跃迁以满足单向状态机前置条件
+        if (searchCommitRef.current.phase === 'idle') {
+          const synthLexical: SearchCommit = {
+            requestEpoch: payload.requestEpoch ?? activeCtx.epoch,
+            requestId: payload.seq,
+            rev: searchCommitRef.current.rev + 1,
+            query: globalSearchKeyword.trim(),
+            phase: 'lexical',
+            lexicalCount: 0,
+            vectorCount: 0,
+            fusedCount: 0,
+            vectorSkipped: false
+          }
+          if (shouldApplySearchCommit(activeCtx, searchCommitRef.current, synthLexical)) {
+            applyCommit(synthLexical)
+          }
+        }
+
         // 防死锁确定性映射：热态无 clipPending 时直接跃迁至 fusion 终态！
         const targetPhase: SearchPhase = hasPendingClip ? 'vector' : 'fusion'
         const incoming: SearchCommit = {
@@ -584,6 +602,18 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
             appendPhase3Items(payload.items)
           }
           applyCommit(incoming)
+          setIsLoading(false)
+          setSettledSeq(payload.seq)
+        } else if (
+          searchCommitRef.current.phase === 'fusion' &&
+          searchCommitRef.current.vectorSkipped &&
+          searchCommitRef.current.requestId === payload.seq &&
+          payload.items &&
+          payload.items.length > 0
+        ) {
+          // 6000ms 安全熔断仅作用于 phase2：phase3 迟到仍允许追加结果
+          displayedSeqRef.current = payload.seq
+          appendPhase3Items(payload.items)
           setIsLoading(false)
           setSettledSeq(payload.seq)
         }
@@ -693,11 +723,7 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
             semanticTimeoutRef.current = null
           }
 
-          if (
-            handledPhase2SeqRef.current < currentSeq &&
-            frozenSeqRef.current !== currentSeq &&
-            searchCommitRef.current.phase !== 'cancelled'
-          ) {
+          if (handledPhase2SeqRef.current < currentSeq && frozenSeqRef.current !== currentSeq) {
             handledPhase2SeqRef.current = currentSeq
             const resolvedItems = results || []
             if (resolvedItems.length > 0) {
@@ -705,6 +731,23 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
             }
             searchResultsRef.current = resolvedItems
             handlePhase2Replace(resolvedItems)
+          }
+
+          if (searchCommitRef.current.phase === 'idle') {
+            const synthLexical: SearchCommit = {
+              requestEpoch: (results as any)?.requestEpoch ?? activeCtx.epoch,
+              requestId: currentSeq,
+              rev: searchCommitRef.current.rev + 1,
+              query: keyword,
+              phase: 'lexical',
+              lexicalCount: 0,
+              vectorCount: 0,
+              fusedCount: 0,
+              vectorSkipped: false
+            }
+            if (shouldApplySearchCommit(activeCtx, searchCommitRef.current, synthLexical)) {
+              applyCommit(synthLexical)
+            }
           }
 
           const targetPhase: SearchPhase = hasPendingClip ? 'vector' : 'fusion'

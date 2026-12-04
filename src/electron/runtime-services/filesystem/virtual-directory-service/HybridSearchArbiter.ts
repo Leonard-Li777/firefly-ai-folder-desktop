@@ -981,7 +981,7 @@ export class HybridSearchArbiter {
     for (const [idx, fp] of (pinyinResult ?? []).entries()) pinyinRankMap.set(fp, idx + 1)
 
     // 拼音路校验回填（设计文档 §5.3；Top-30 限量，主线程阻塞压在 10ms 内）
-    let pinyinVerifyMap: Map<string, string> | undefined
+    let pinyinVerifyMap: Map<string, PinyinVerifyHit> | undefined
     if (pinyinRankMap.size > 0) {
       try {
         pinyinVerifyMap = verifyPinyinCandidates(
