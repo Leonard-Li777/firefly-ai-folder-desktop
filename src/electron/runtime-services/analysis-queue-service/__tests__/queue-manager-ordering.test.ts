@@ -43,6 +43,16 @@ vi.mock('../../analysis/analysis-ignore-service', () => ({
   shouldIgnoreFile: vi.fn(() => false)
 }))
 
+const { mockResolveWorkspaceEffectiveConfig } = vi.hoisted(() => ({
+  mockResolveWorkspaceEffectiveConfig: vi.fn(async () => ({
+    effectiveParams: { analysisMode: 'full' as const }
+  }))
+}))
+
+vi.mock('../../system/workspace-analysis-context', () => ({
+  resolveWorkspaceEffectiveConfig: (...args: any[]) => mockResolveWorkspaceEffectiveConfig(...args)
+}))
+
 import { databaseService } from '../../database/database-service'
 import { QueueDao } from '../../database/dao/queue-dao'
 import { QueueManager, compareQueueItems, pickNextPending } from '../queue-manager'
@@ -321,6 +331,102 @@ describe('文件分析列表进入排序：文件排最前，目录排最后', (
         'directory:dirA',
         'directory:dirB'
       ])
+    })
+
+    it('模式升级补全：已完成【标准分析】的文件在【全面分析】模式下非强制入队（不在队列中 / 已在队列中 completed）均允许入队或重置为 pending', async () => {
+      mockResolveWorkspaceEffectiveConfig.mockResolvedValue({
+        effectiveParams: { analysisMode: 'full' }
+      })
+
+      // f1: 仅完成标准分析 (stage=2, completed_mode='simple')，不在队列中
+      memDb
+        .prepare(
+          `UPDATE workspace_files SET is_analyzed = 1, file_fingerprint = 'fp-simple-1' WHERE path = 'D:\\ws\\f1.txt'`
+        )
+        .run()
+      memDb
+        .prepare(`INSERT INTO file_contents (file_fingerprint, analysis_stats) VALUES (?, ?)`)
+        .run('fp-simple-1', JSON.stringify({ analysis_stage: 2, completed_mode: 'simple' }))
+
+      // f2: 已完成全面分析 (stage=4, completed_mode='full')，不在队列中，应被跳过
+      memDb
+        .prepare(
+          `UPDATE workspace_files SET is_analyzed = 1, file_fingerprint = 'fp-full-2' WHERE path = 'D:\\ws\\f2.txt'`
+        )
+        .run()
+      memDb
+        .prepare(`INSERT INTO file_contents (file_fingerprint, analysis_stats) VALUES (?, ?)`)
+        .run('fp-full-2', JSON.stringify({ analysis_stage: 4, completed_mode: 'full' }))
+
+      // 1. 不在队列中：f1 (simple) 应被加入队列且 forceReanalyze=false，f2 (full) 跳过
+      const res1 = await qm.addItems(
+        [
+          { path: 'D:\\ws\\f1.txt', name: 'f1.txt', size: 10, type: '.txt' },
+          { path: 'D:\\ws\\f2.txt', name: 'f2.txt', size: 20, type: '.txt' }
+        ],
+        false
+      )
+      expect(res1.addedCount).toBe(1)
+      expect(res1.updatedCount).toBe(0)
+      const f1Item = qm.getSnapshot().items.find(i => i.path === 'D:\\ws\\f1.txt')
+      expect(f1Item?.status).toBe('pending')
+      expect(f1Item?.forceReanalyze).toBe(false)
+
+      // 2. 已在队列中且状态为 completed（含残留 fromCache/analysisStats 及非对象 meta="null"）：
+      //    再次在 full 模式下非强制入队，应重置为 pending、清理终态字段且不因 meta="null" 回滚整批事务
+      memDb
+        .prepare(
+          `INSERT INTO workspace_files (workspace_id, path, name, is_analyzed) VALUES (1, ?, ?, 0)`
+        )
+        .run('D:\\ws\\f3-untouched.txt', 'f3-untouched.txt')
+      f1Item!.status = 'completed'
+      f1Item!.fromCache = true
+      f1Item!.analysisStats = { analysis_stage: 2, durationMs: 300 }
+      dao.updateAnalysisQueue({ id: f1Item!.id, status: 'completed', progress: 100 })
+      memDb.prepare('UPDATE analysis_queue SET meta = ? WHERE id = ?').run('null', f1Item!.id)
+
+      const res2 = await qm.addItems(
+        [
+          { path: 'D:\\ws\\f1.txt', name: 'f1.txt', size: 10, type: '.txt' },
+          { path: 'D:\\ws\\f3-untouched.txt', name: 'f3-untouched.txt', size: 30, type: '.txt' }
+        ],
+        false
+      )
+      expect(res2.addedCount).toBe(1)
+      expect(res2.updatedCount).toBe(1)
+      const f1After = qm.getSnapshot().items.find(i => i.path === 'D:\\ws\\f1.txt')
+      expect(f1After?.status).toBe('pending')
+      expect(f1After?.progress).toBe(0)
+      expect(f1After?.forceReanalyze).toBe(false)
+      expect(f1After?.fromCache).toBeUndefined()
+      expect(f1After?.analysisStats).toBeUndefined()
+      expect(f1After?.analysisStage).toBe(2)
+
+      // 3. quick_name (stage=4, completed_mode='quick_name') 在 full 模式下允许补全；
+      //    而 full (stage=4, completed_mode='full') 切回 simple 模式时向下兼容直接跳过
+      memDb
+        .prepare(
+          `INSERT INTO workspace_files (workspace_id, path, name, is_analyzed, file_fingerprint) VALUES (1, ?, ?, 1, 'fp-qn-4')`
+        )
+        .run('D:\\ws\\f4-qn.txt', 'f4-qn.txt')
+      memDb
+        .prepare(`INSERT INTO file_contents (file_fingerprint, analysis_stats) VALUES (?, ?)`)
+        .run('fp-qn-4', JSON.stringify({ analysis_stage: 4, completed_mode: 'quick_name' }))
+      const res3 = await qm.addItems(
+        [{ path: 'D:\\ws\\f4-qn.txt', name: 'f4-qn.txt', size: 40, type: '.txt' }],
+        false
+      )
+      expect(res3.addedCount).toBe(1)
+
+      mockResolveWorkspaceEffectiveConfig.mockResolvedValue({
+        effectiveParams: { analysisMode: 'simple' }
+      })
+      const res4 = await qm.addItems(
+        [{ path: 'D:\\ws\\f2.txt', name: 'f2.txt', size: 20, type: '.txt' }],
+        false
+      )
+      expect(res4.addedCount).toBe(0)
+      expect(res4.updatedCount).toBe(0)
     })
   })
 })

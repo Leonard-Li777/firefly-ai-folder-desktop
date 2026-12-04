@@ -27,6 +27,13 @@ import type { EnqueueInput } from './types'
 import { databaseService } from '../database/database-service'
 import { shouldIgnoreFile } from '../analysis/analysis-ignore-service'
 import { workspaceAdmissionService } from '../workspace/workspace-admission-service'
+import {
+  isAnalyzedForMode,
+  normalizeAnalysisMode,
+  resolveAnalysisMode,
+  type AnalysisMode
+} from '../../config/analysis-mode'
+import { resolveWorkspaceEffectiveConfig } from '../system/workspace-analysis-context'
 import path from 'node:path'
 import fs from 'node:fs'
 
@@ -40,6 +47,48 @@ export interface EnqueueResult {
 export type { QueueUpdateHint } from '@firefly/types'
 
 type QueueItemWithPriority = AnalysisQueueItem & { priority?: number }
+
+interface FileAnalyzedRow {
+  id?: number
+  is_analyzed?: number
+  analysis_stats?: string | null
+}
+
+/**
+ * 判定单个文件是否已满足目标分析模式（与 checkAlreadyAnalyzedFilesByPaths 同源口径）：
+ * 仅当 is_analyzed === 1 且 analysis_stage / completed_mode 满足目标模式时视为已完成；
+ * 仅完成低阶模式（如【标准分析】切到【全面分析】）时返回 satisfied=false，允许不带 forceReanalyze 入队补全。
+ */
+function evaluateFileModeSatisfaction(
+  row: FileAnalyzedRow | undefined,
+  mode: AnalysisMode,
+  filePath: string
+): { satisfied: boolean; stageValue: number } {
+  if (!row) return { satisfied: false, stageValue: 0 }
+  let stageValue = 0
+  let completedMode: AnalysisMode | undefined
+  if (row.analysis_stats) {
+    try {
+      const parsed: unknown = JSON.parse(row.analysis_stats)
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        const stats = parsed as Record<string, unknown>
+        stageValue = Number(stats.analysis_stage ?? 0) || 0
+        completedMode = normalizeAnalysisMode(
+          typeof stats.completed_mode === 'string' ? stats.completed_mode : undefined
+        )
+      }
+    } catch (e) {
+      logger.warn(
+        LogCategory.ANALYSIS_QUEUE,
+        `[分析队列] 入队校验解析 analysis_stats 失败 (${filePath}):`,
+        e
+      )
+    }
+  }
+  const satisfied =
+    row.is_analyzed === 1 && isAnalyzedForMode({ stage: stageValue, completedMode, mode })
+  return { satisfied, stageValue }
+}
 
 /**
  * 队列项统一排序比较器（与 QueueDao PREEMPTIVE_ORDER_BY 同源）：
@@ -356,7 +405,10 @@ export class QueueManager {
       `SELECT id, is_analyzed FROM workspace_directories WHERE path = ? AND workspace_id = ?`
     )
     const selectFileAnalyzedStmt = db?.prepare(
-      `SELECT id, is_analyzed FROM workspace_files WHERE path = ? AND workspace_id = ?`
+      `SELECT wf.id, wf.is_analyzed, fc.analysis_stats
+       FROM workspace_files wf
+       LEFT JOIN file_contents fc ON wf.file_fingerprint = fc.file_fingerprint
+       WHERE wf.path = ? AND wf.workspace_id = ?`
     )
 
     for (const file of sortedInputs) {
@@ -429,6 +481,26 @@ export class QueueManager {
       })
     }
 
+    // 按工作区解析当前有效分析模式（批次内缓存，口径与 checkAlreadyAnalyzedFilesByPaths 对齐），
+    // 确保「仅完成低阶模式（如标准分析）的文件」在切换到高阶模式（如全面分析）时允许非强制入队补全。
+    const globalFallbackMode = resolveAnalysisMode()
+    const workspaceModeMap = new Map<number, AnalysisMode>()
+    for (const file of resolvedInputs) {
+      const wsId = file.workspaceId as number
+      if (workspaceModeMap.has(wsId)) continue
+      try {
+        const eff = await resolveWorkspaceEffectiveConfig(wsId)
+        workspaceModeMap.set(wsId, eff.effectiveParams.analysisMode)
+      } catch (modeErr) {
+        logger.warn(
+          LogCategory.ANALYSIS_QUEUE,
+          `[分析队列] 解析工作区 ${wsId} 有效分析模式失败，回退全局 (${globalFallbackMode}):`,
+          modeErr
+        )
+        workspaceModeMap.set(wsId, globalFallbackMode)
+      }
+    }
+
     // 预先按目录聚合当前批次与队列中的同级文件名，供伴生文件准入判定使用
     const dirSiblingsMap = new Map<string, string[]>()
     for (const file of resolvedInputs) {
@@ -486,24 +558,49 @@ export class QueueManager {
 
         const key = `${file.nativePath}|${file.workspaceId}`
         const exists = existingByPathAndWorkspace.get(key)
+        const workspaceMode = workspaceModeMap.get(file.workspaceId) ?? globalFallbackMode
         if (exists) {
-          // 关键逻辑：仅当用户显式请求强制重新分析时，才重置已完成项；若为失败状态且再次添加，也允许重试
+          // 关键逻辑：以下三种场景需重置队列项为 pending：
+          // 1) 用户显式强制重新分析；2) 失败重试；
+          // 3) 已在队列中标记为 completed 的文件仅完成了低阶模式，尚未满足当前分析模式（如标准分析 → 全面分析）。
           const isExplicitForce = Boolean(forceReanalyze || file.forceReanalyze)
           const shouldRetryFailed = exists.status === 'failed'
-          const shouldResetToPending = isExplicitForce || shouldRetryFailed
+          let shouldUpgradeMode = false
+          let existingStageValue = 0
+          if (!isExplicitForce && !shouldRetryFailed && exists.status === 'completed' && file.type !== 'folder') {
+            const wf = selectFileAnalyzedStmt?.get(file.nativePath, file.workspaceId) as
+              | FileAnalyzedRow
+              | undefined
+            const evalRes = evaluateFileModeSatisfaction(wf, workspaceMode, file.nativePath)
+            existingStageValue = evalRes.stageValue
+            if (!evalRes.satisfied) {
+              shouldUpgradeMode = true
+            }
+          }
+          const shouldResetToPending = isExplicitForce || shouldRetryFailed || shouldUpgradeMode
 
           if (shouldResetToPending) {
             const oldStatus = exists.status
             exists.status = 'pending'
             exists.taskType = 'analysis'
-            exists.stage = 1
+            exists.stage = shouldUpgradeMode && existingStageValue > 0 ? existingStageValue : 1
+            exists.analysisStage =
+              shouldUpgradeMode && existingStageValue > 0 ? existingStageValue : undefined
+            exists.fromCache = undefined
+            exists.analysisStats = undefined
+            ;(exists as any).analysisStatus = undefined
+            ;(exists as any).degradedMetadata = undefined
             exists.error = undefined
             exists.updatedAt = now
             exists.progress = 0
             exists.forceReanalyze = isExplicitForce
             updatedCount++
 
-            const reason = isExplicitForce ? '用户强制重新分析' : '失败重试'
+            const reason = isExplicitForce
+              ? '用户强制重新分析'
+              : shouldUpgradeMode
+                ? `模式升级补全(${workspaceMode})`
+                : '失败重试'
             logger.debug(
               LogCategory.ANALYSIS_QUEUE,
               `[分析队列] 文件已在队列中 (原状态: ${oldStatus})，${reason}，重置为 pending: ${file.nativePath}`
@@ -515,10 +612,13 @@ export class QueueManager {
             if (existingDbRow) {
               let existingMeta: Record<string, any> = {}
               try {
-                existingMeta =
+                const rawMeta: unknown =
                   typeof existingDbRow.meta === 'string'
                     ? JSON.parse(existingDbRow.meta)
-                    : existingDbRow.meta || {}
+                    : existingDbRow.meta
+                if (rawMeta && typeof rawMeta === 'object' && !Array.isArray(rawMeta)) {
+                  existingMeta = rawMeta as Record<string, any>
+                }
               } catch (e) {
                 logger.warn(
                   LogCategory.ANALYSIS_QUEUE,
@@ -528,6 +628,8 @@ export class QueueManager {
               }
               if (isExplicitForce) {
                 existingMeta.force_reanalyze = true
+              } else if (shouldUpgradeMode) {
+                delete existingMeta.force_reanalyze
               }
               databaseService.updateAnalysisQueue({
                 id: exists.id,
@@ -571,15 +673,24 @@ export class QueueManager {
         const itemType = file.type === 'folder' ? 'directory' : 'file'
         let itemId: number | null = null
         let isAlreadyAnalyzed = false
+        let isAlreadySatisfiedForMode = false
 
         if (itemType === 'directory') {
           const dir = selectDirAnalyzedStmt?.get(file.nativePath, file.workspaceId) as any
           itemId = dir?.id
           isAlreadyAnalyzed = dir?.is_analyzed === 1
+          isAlreadySatisfiedForMode = isAlreadyAnalyzed
         } else {
-          const wf = selectFileAnalyzedStmt?.get(file.nativePath, file.workspaceId) as any
-          itemId = wf?.id
+          const wf = selectFileAnalyzedStmt?.get(file.nativePath, file.workspaceId) as
+            | FileAnalyzedRow
+            | undefined
+          itemId = wf?.id ?? null
           isAlreadyAnalyzed = wf?.is_analyzed === 1
+          isAlreadySatisfiedForMode = evaluateFileModeSatisfaction(
+            wf,
+            workspaceMode,
+            file.nativePath
+          ).satisfied
         }
 
         if (!itemId) {
@@ -591,10 +702,10 @@ export class QueueManager {
         }
 
         const isExplicitForce = Boolean(forceReanalyze || file.forceReanalyze)
-        if (isAlreadyAnalyzed && !isExplicitForce) {
+        if (isAlreadySatisfiedForMode && !isExplicitForce) {
           logger.debug(
             LogCategory.ANALYSIS_QUEUE,
-            `[分析队列] 文件已被分析过且未指定强制重新分析，跳过入队: ${file.nativePath}`
+            `[分析队列] 文件已满足当前分析模式 (${workspaceMode}) 且未指定强制重新分析，跳过入队: ${file.nativePath}`
           )
           continue
         }

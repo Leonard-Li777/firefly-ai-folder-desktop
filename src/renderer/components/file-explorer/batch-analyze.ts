@@ -93,6 +93,10 @@ export async function runBatchAnalyze({
     if (filesToAdd.length > 0) {
       const { addItems, start } = useAnalysisQueueStore.getState()
       const res = await addItems(filesToAdd)
+      if ((res as any)?.pendingConfirm) {
+        // 已弹出「确认分析范围」弹窗，交由弹窗确认回调负责入队、start() 与展开队列面板
+        return
+      }
       if (res?.blockedCount > 0 && res?.addedCount === 0 && res?.updatedCount === 0) {
         notifyEnqueueResult(res)
         return
