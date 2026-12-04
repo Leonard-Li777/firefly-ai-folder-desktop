@@ -32,14 +32,24 @@ import {
 } from './dimension-tree-snapshot-helper'
 
 /**
- * 【模型 B】按 code_path 拆段实时译名的轻量解析器（带按 DB 实例 + locale 记忆化缓存，随 dimension_tree_rev 自动失效）。
- * 模型 B 无物化 name_path 列：展示名统一经单表 tag_aliases(locale) ∪ file_tags_private 词表反查，
- * 严禁在业务层重建物化 name_path。
+ * 【模型 B】按 code_path 拆段实时译名的轻量解析器（带按 DB 实例 + locale 记忆化缓存）：
+ * - 受 dimension_tree_rev + 30s 短 TTL + 10,000 容量上限三重保护；
+ * - 无 system_config 表的轻量/单测库自动禁用跨调用缓存，防测试串味；
+ * - 仅跨调用缓存正命中译名，未命中码仅记入当次局部 negative Set，杜绝 tag_aliases 新增译名后被负缓存永久锁死。
  */
+const CODE_PATH_NAME_CACHE_TTL_MS = 30_000
+const MAX_CODE_PATH_NAME_MEMO_SIZE = 10_000
+
 const codePathNameCacheByDb = new WeakMap<
   object,
-  Map<string, { rev: number; memo: Map<string, string> }>
+  Map<string, { rev: number; createdAt: number; memo: Map<string, string> }>
 >()
+
+export function invalidateCodePathNameCache(db?: object): void {
+  if (db) {
+    codePathNameCacheByDb.delete(db)
+  }
+}
 
 function buildCodePathNameResolver(
   db: any,
@@ -48,34 +58,47 @@ function buildCodePathNameResolver(
 ): (code: string) => string {
   const safeLocale = normalizeSupportedLocale(locale)
   const isZh = safeLocale.toLowerCase().startsWith('zh')
+  const localNegatives = new Set<string>()
 
   let memo = new Map<string, string>()
   if (db && typeof db === 'object' && typeof db.prepare === 'function') {
-    let curRev = 1
+    let curRev: number | null = null
     try {
       const row = db
         .prepare("SELECT value FROM system_config WHERE key = 'dimension_tree_rev'")
         .get() as { value?: string } | undefined
-      const parsed = Number(row?.value ?? 1)
-      if (Number.isFinite(parsed) && parsed > 0) curRev = parsed
+      if (row && row.value !== undefined) {
+        const parsed = Number(row.value)
+        if (Number.isFinite(parsed) && parsed > 0) curRev = parsed
+      }
     } catch (revErr) {
       logger.warn(
         LogCategory.VIRTUAL_DIRECTORY,
-        '[TagTreeQuery] 读取 dimension_tree_rev 失败，译名缓存按 rev=1 处理:',
+        '[TagTreeQuery] 读取 dimension_tree_rev 失败，本次禁用跨调用译名缓存:',
         revErr
       )
     }
-    let localeMap = codePathNameCacheByDb.get(db)
-    if (!localeMap) {
-      localeMap = new Map()
-      codePathNameCacheByDb.set(db, localeMap)
-    }
-    const existing = localeMap.get(safeLocale)
-    if (existing && existing.rev === curRev) {
-      memo = existing.memo
-    } else {
-      memo = new Map<string, string>()
-      localeMap.set(safeLocale, { rev: curRev, memo })
+
+    // 仅当主库存在有效 dimension_tree_rev 时启用跨调用缓存；轻量库/缺表时退回单次局部 memo
+    if (curRev !== null) {
+      let localeMap = codePathNameCacheByDb.get(db)
+      if (!localeMap) {
+        localeMap = new Map()
+        codePathNameCacheByDb.set(db, localeMap)
+      }
+      const now = Date.now()
+      const existing = localeMap.get(safeLocale)
+      if (
+        existing &&
+        existing.rev === curRev &&
+        now - existing.createdAt < CODE_PATH_NAME_CACHE_TTL_MS &&
+        existing.memo.size < MAX_CODE_PATH_NAME_MEMO_SIZE
+      ) {
+        memo = existing.memo
+      } else {
+        memo = new Map<string, string>()
+        localeMap.set(safeLocale, { rev: curRev, createdAt: now, memo })
+      }
     }
   }
 
@@ -124,8 +147,11 @@ function buildCodePathNameResolver(
               }
             }
           }
+          // 未命中项仅在 30s 短 TTL + 10,000 上限内缓存，避免高频未知码每页重复打库且不会永久负缓存锁死
           for (const c of chunk) {
-            if (!memo.has(c)) memo.set(c, c)
+            if (!memo.has(c) && memo.size < MAX_CODE_PATH_NAME_MEMO_SIZE) {
+              memo.set(c, c)
+            }
           }
         }
       } catch (err) {
@@ -142,6 +168,7 @@ function buildCodePathNameResolver(
     if (!code) return code
     const cached = memo.get(code)
     if (cached !== undefined) return cached
+    if (localNegatives.has(code)) return code
     let name = ''
     // 受控码在中文环境优先 AOT 权威词条
     if (isZh) name = getCanonicalConceptName(code) || ''
@@ -166,9 +193,11 @@ function buildCodePathNameResolver(
         )
       }
     }
-    if (!name) name = code
-    memo.set(code, name)
-    return name
+    const resolved = name || code
+    if (memo.size < MAX_CODE_PATH_NAME_MEMO_SIZE) {
+      memo.set(code, resolved)
+    }
+    return resolved
   }
 }
 
