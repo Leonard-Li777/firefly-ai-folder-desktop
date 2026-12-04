@@ -182,8 +182,8 @@ describe('AutoUpdateService · Ticket 07 路线 B 单对象指针动态寻址', 
     mockPointerResponse(200, JSON.stringify({ version: '4.2.0', feedBasePath: '4.2.0' }))
     const res1 = await autoUpdateService.probeEndpoint('r2')
     expect(res1).toBe('alive')
-    expect(mockHttpsRequest.mock.calls[0][0]).toBe(
-      'https://download.iocn.cn/firefly-ai-folder/latest.json'
+    expect(mockHttpsRequest.mock.calls[0][0]).toMatch(
+      /^https:\/\/download\.iocn\.cn\/firefly-ai-folder\/latest\.json\?t=\d+$/
     )
     expect(setFeedURLCalls[setFeedURLCalls.length - 1].url).toBe(
       'https://download.iocn.cn/firefly-ai-folder/4.2.0'
@@ -196,8 +196,8 @@ describe('AutoUpdateService · Ticket 07 路线 B 单对象指针动态寻址', 
     )
     const res2 = await autoUpdateService.probeEndpoint('r2')
     expect(res2).toBe('alive')
-    expect(mockHttpsRequest.mock.calls[1][0]).toBe(
-      'https://download.iocn.cn/firefly-ai-folder/staging.json'
+    expect(mockHttpsRequest.mock.calls[1][0]).toMatch(
+      /^https:\/\/download\.iocn\.cn\/firefly-ai-folder\/staging\.json\?t=\d+$/
     )
     expect(setFeedURLCalls[setFeedURLCalls.length - 1].url).toBe(
       'https://download.iocn.cn/firefly-ai-folder/candidates/4.2.0/run-9988'

@@ -1890,6 +1890,8 @@ const config: ForgeConfig = {
           guid: 'eb9b7d8c-2f8a-4d9f-9c8b-3e5f1a2b3c4d', // 固定 GUID 防止版本冲突
           perMachine: true,
           allowElevation: true,
+          createDesktopShortcut: false, // 统一交由 installer.nsh 按区域创建，避免中英文快捷方式并存
+          createStartMenuShortcut: false,
           shortcutName: SHORTCUT_NAME,
           installerIcon: path.join(absAssetsDir, 'icon.ico'),
           uninstallerIcon: path.join(absAssetsDir, 'icon.ico'),
@@ -1910,6 +1912,8 @@ const config: ForgeConfig = {
             guid: 'eb9b7d8c-2f8a-4d9f-9c8b-3e5f1a2b3c4d',
             perMachine: true,
             allowElevation: true,
+            createDesktopShortcut: false,
+            createStartMenuShortcut: false,
             shortcutName: SHORTCUT_NAME,
             installerIcon: path.join(absAssetsDir, 'icon.ico'),
             uninstallerIcon: path.join(absAssetsDir, 'icon.ico'),

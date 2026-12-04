@@ -143,4 +143,79 @@ describe('buildIntentAxisDirectoryTree 显式轴 + 簇内 HAC 混合编排', () 
     expect(res.directories.map(d => d.name).sort()).toEqual(['2019年', '2026年'])
     expect(res.directories[0].subdirectories.length).toBe(2)
   })
+
+  it('子目录数上限为 0 或 1（仅一级）时强制压平为单级目录，不被默认值覆盖', async () => {
+    for (const maxSub of [0, 1]) {
+      const res = await buildIntentAxisDirectoryTree({
+        intent: parseSmartClusterIntent('按年份与文件类型归档'),
+        files: flatFiles,
+        maxDepth: 5,
+        maxRootDirectories: 10,
+        maxSubdirectories: maxSub,
+        runHacOnFingerprints: vi.fn()
+      })
+      expect(res.directories.length).toBe(2)
+      for (const root of res.directories) {
+        expect(root.subdirectories.length).toBe(0)
+        expect(root.files.length).toBe(2)
+      }
+    }
+  })
+
+  it('根目录数上限为 1 时严格收敛为 1 个根目录且文件 100% 守恒', async () => {
+    const res = await buildIntentAxisDirectoryTree({
+      intent: parseSmartClusterIntent('按年份与文件类型归档'),
+      files: flatFiles,
+      maxDepth: 3,
+      maxRootDirectories: 1,
+      maxSubdirectories: 10,
+      runHacOnFingerprints: vi.fn()
+    })
+    expect(res.directories.length).toBe(1)
+    expect(res.directories[0].fileCount).toBe(4)
+  })
+
+  it('残余主题 HAC 保留多级目录深度并严格受子目录数上限约束', async () => {
+    const yearFiles: IntentFileRecord[] = [
+      { id: 1, fileFingerprint: 'f1', name: 'a.pdf', rawName: 'a.pdf', path: 'C:\\w\\a.pdf', createdAt: '2026-01-01' },
+      { id: 2, fileFingerprint: 'f2', name: 'b.pdf', rawName: 'b.pdf', path: 'C:\\w\\b.pdf', createdAt: '2026-01-02' },
+      { id: 3, fileFingerprint: 'f3', name: 'c.pdf', rawName: 'c.pdf', path: 'C:\\w\\c.pdf', createdAt: '2026-01-03' },
+      { id: 4, fileFingerprint: 'f4', name: 'd.pdf', rawName: 'd.pdf', path: 'C:\\w\\d.pdf', createdAt: '2026-01-04' },
+      { id: 5, fileFingerprint: 'f5', name: 'e.pdf', rawName: 'e.pdf', path: 'C:\\w\\e.pdf', createdAt: '2026-01-05' },
+      { id: 6, fileFingerprint: 'f6', name: 'f.pdf', rawName: 'f.pdf', path: 'C:\\w\\f.pdf', createdAt: '2026-01-06' }
+    ]
+    const mockRunHac = vi.fn(async () => ({
+      clusters: [
+        { fingerprints: ['f1', 'f2'], folderName: '增值税', path: ['发票', '增值税'] },
+        { fingerprints: ['f3', 'f4'], folderName: '差旅', path: ['报销', '差旅'] },
+        { fingerprints: ['f5', 'f6'], folderName: '工资', path: ['薪酬', '工资'] }
+      ],
+      unclassifiedFiles: []
+    }))
+
+    // maxDepth=3 时保留 [2026年 -> 发票 -> 增值税] 三级结构
+    const deepRes = await buildIntentAxisDirectoryTree({
+      intent: parseSmartClusterIntent('按年份与财务类型归类'),
+      files: yearFiles,
+      maxDepth: 3,
+      maxRootDirectories: 10,
+      maxSubdirectories: 10,
+      runHacOnFingerprints: mockRunHac
+    })
+    expect(deepRes.directories.length).toBe(1)
+    expect(deepRes.directories[0].subdirectories.length).toBe(3)
+    expect(deepRes.directories[0].subdirectories[0].subdirectories.length).toBe(1)
+
+    // maxSubdirectories=2 时把 3 个子目录收敛至 ≤2 个
+    const cappedRes = await buildIntentAxisDirectoryTree({
+      intent: parseSmartClusterIntent('按年份与财务类型归类'),
+      files: yearFiles,
+      maxDepth: 3,
+      maxRootDirectories: 10,
+      maxSubdirectories: 2,
+      runHacOnFingerprints: mockRunHac
+    })
+    expect(cappedRes.directories[0].subdirectories.length).toBe(2)
+    expect(cappedRes.directories[0].fileCount).toBe(6)
+  })
 })

@@ -33,6 +33,13 @@
     ; 恢复 all 上下文：下面的公共快捷方式（$SMPROGRAMS/$DESKTOP）与 ProgramData 副本清理依赖 all
     StrCmp $installMode "all" 0 +2
         SetShellVarContext all
+    ; 覆盖升级（isUpdated）时先备份区域标记文件，避免引导器写入的 .region_cn / app_env.json 被卸载流程清空
+    ${if} ${isUpdated}
+        IfFileExists "$INSTDIR\.region_cn" 0 +2
+            CopyFiles /SILENT "$INSTDIR\.region_cn" "$PLUGINSDIR\.region_cn"
+        IfFileExists "$INSTDIR\app_env.json" 0 +2
+            CopyFiles /SILENT "$INSTDIR\app_env.json" "$PLUGINSDIR\app_env.json"
+    ${endif}
     Delete "$INSTDIR\.region_cn"
     Delete "$INSTDIR\app_env.json"
     ; 清理用户根目录下的 llamafile GPU 驱动
@@ -86,6 +93,15 @@
 
     ; 尝试删除整个安装目录（递归删除所有剩余内容）
     RMDir /r "$INSTDIR"
+
+    ; 覆盖升级（isUpdated）时恢复区域标记文件，供随后的 customInstall 准确识别区域
+    ${if} ${isUpdated}
+        CreateDirectory "$INSTDIR"
+        IfFileExists "$PLUGINSDIR\.region_cn" 0 +2
+            CopyFiles /SILENT "$PLUGINSDIR\.region_cn" "$INSTDIR\.region_cn"
+        IfFileExists "$PLUGINSDIR\app_env.json" 0 +2
+            CopyFiles /SILENT "$PLUGINSDIR\app_env.json" "$INSTDIR\app_env.json"
+    ${endif}
 
     ; ── 卸载时清理 ProgramData 共享副本（P0-2 · A1 B 路径）───────────────
     ; 仅清本产品目录，不动用户级 installer.exe（由各用户自行管理）
@@ -210,16 +226,33 @@
         ClearErrors
     SetOutPath "$INSTDIR"
 
-    ; 判定快捷方式显示名称
-    IfFileExists "$INSTDIR\.region_cn" createCNTitle checkLegacyTitle
+    ; 判定快捷方式显示名称：
+    ; 1) 存在 .region_cn 哨兵 -> 中文「萤核智能文件夹」
+    ; 2) 仅存在 app_env.json（无 .region_cn，即海外引导器写入）-> 英文「Firefly AI folder」
+    ; 3) 两者均不存在（直接运行完整母包）-> 回退母包编译期 SHORTCUT_NAME
+    IfFileExists "$INSTDIR\.region_cn" createCNTitle checkAppEnvTitle
     createCNTitle:
         StrCpy $R0 "萤核智能文件夹"
+        StrCpy $R1 "Firefly AI folder"
         Goto doCreateShortcut
-    checkLegacyTitle:
-        StrCmp "${PRODUCT_NAME}" "firefly-ai-folder-cn" createCNTitle 0
+    checkAppEnvTitle:
+        IfFileExists "$INSTDIR\app_env.json" createIntlTitle useBuildDefaultTitle
+    createIntlTitle:
         StrCpy $R0 "Firefly AI folder"
+        StrCpy $R1 "萤核智能文件夹"
+        Goto doCreateShortcut
+    useBuildDefaultTitle:
+        StrCpy $R0 "${SHORTCUT_NAME}"
+        ${if} $R0 == "萤核智能文件夹"
+            StrCpy $R1 "Firefly AI folder"
+        ${else}
+            StrCpy $R1 "萤核智能文件夹"
+        ${endif}
 
     doCreateShortcut:
+        ; 清理另一语言残留的旧快捷方式，防止中英文快捷方式并存
+        Delete "$SMPROGRAMS\$R1.lnk"
+        Delete "$DESKTOP\$R1.lnk"
         ; 优先创建指向统一母包 firefly-ai-folder.exe 的快捷方式，若不存在则回退兼容旧版可执行文件名
         IfFileExists "$INSTDIR\firefly-ai-folder.exe" 0 checkLegacyExe
         CreateShortCut "$SMPROGRAMS\$R0.lnk" "$INSTDIR\firefly-ai-folder.exe"

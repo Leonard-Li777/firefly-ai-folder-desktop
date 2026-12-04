@@ -86,7 +86,9 @@
         "maxDocumentOcrItems": 3,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "텍스트 구조의 완전성, 정보 밀도 및 핵심 결론의 명확성에 중점을 둡니다.",
+        "tagGenerationPrompt": "문서 주제, 프로젝트/비즈니스 모듈, 문서 유형 및 버전 단계의 우선순위를 정합니다."
       },
       "workflowPluginDefaults": ["perception_nsfw"],
       "extensionWeights": {
@@ -269,7 +271,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "기술 문서 및 구성 지침의 가독성, 구조적 명확성 및 참조 가치에 중점을 둡니다.",
+        "tagGenerationPrompt": "프로젝트, 기술 스택, 모듈 사용 및 환경 유형의 우선순위를 정하세요."
       },
       "workflowPluginDefaults": [],
       "extensionWeights": {
@@ -469,7 +473,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "기술 문서 및 구성 지침의 가독성, 구조적 명확성 및 참조 가치에 중점을 둡니다.",
+        "tagGenerationPrompt": "프로젝트, 기술 스택, 모듈 사용 및 환경 유형의 우선순위를 정하세요."
       },
       "workflowPluginDefaults": [],
       "extensionWeights": {
@@ -646,7 +652,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "텍스트 구조의 완전성, 정보 밀도 및 핵심 결론의 명확성에 중점을 둡니다.",
+        "tagGenerationPrompt": "문서 주제, 프로젝트/비즈니스 모듈, 문서 유형 및 버전 단계의 우선순위를 정합니다."
       },
       "workflowPluginDefaults": [],
       "extensionWeights": {
@@ -815,7 +823,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "텍스트 구조의 완전성, 정보 밀도 및 핵심 결론의 명확성에 중점을 둡니다.",
+        "tagGenerationPrompt": "문서 주제, 프로젝트/비즈니스 모듈, 문서 유형 및 버전 단계의 우선순위를 정합니다."
       },
       "workflowPluginDefaults": ["archive_vfs_parser"],
       "extensionWeights": {
@@ -1003,7 +1013,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "이미지 선명도, 구성, 빛과 그림자 수준에 초점을 맞추고 스크린샷과 같은 품질이 낮은 이미지는 무시합니다.",
+        "tagGenerationPrompt": "촬영 장면, 주인공/오브젝트, 조명 분위기, 사진 스타일 태그의 다듬기를 우선시합니다."
       },
       "workflowPluginDefaults": [
         "perception_nsfw",
@@ -1216,7 +1228,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "그림 안정성, 명확성 및 서술적 무결성에 중점을 둡니다. 화면이 검은색이거나 흔들림이 심한 클립은 점수가 감소합니다.",
+        "tagGenerationPrompt": "촬영 장면, 카메라 위치, 캐릭터 움직임, 화면 감정, 소재 활용 등의 정교함을 최우선으로 생각합니다."
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -1417,7 +1431,9 @@
         "maxDocumentOcrItems": 10,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "텍스트 구조의 완전성, 정보 밀도 및 핵심 결론의 명확성에 중점을 둡니다.",
+        "tagGenerationPrompt": "문서 주제, 프로젝트/비즈니스 모듈, 문서 유형 및 버전 단계의 우선순위를 정합니다."
       },
       "workflowPluginDefaults": [],
       "extensionWeights": {
@@ -1616,7 +1632,9 @@
         "maxDocumentOcrItems": 15,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "문서의 명확성, 주요 인감/서명, 청구서 필드의 완전성에 중점을 두고 흐릿하고 불완전한 페이지에 대한 점수를 줄입니다.",
+        "tagGenerationPrompt": "문서 유형, 서명 당사자, 날짜 및 연도, 프로젝트 또는 사건 이름을 우선적으로 추출합니다."
       },
       "workflowPluginDefaults": ["password_vault_cracker"],
       "extensionWeights": {
@@ -1794,7 +1812,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "",
+        "tagGenerationPrompt": ""
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -1988,7 +2008,9 @@
         "maxDocumentOcrItems": 3,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "그림 안정성, 명확성 및 서술적 무결성에 중점을 둡니다. 화면이 검은색이거나 흔들림이 심한 클립은 점수가 감소합니다.",
+        "tagGenerationPrompt": "촬영 장면, 카메라 위치, 캐릭터 움직임, 화면 감정, 소재 활용 등의 정교함을 최우선으로 생각합니다."
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -2172,7 +2194,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "텍스트 구조의 완전성, 정보 밀도 및 핵심 결론의 명확성에 중점을 둡니다.",
+        "tagGenerationPrompt": "문서 주제, 프로젝트/비즈니스 모듈, 문서 유형 및 버전 단계의 우선순위를 정합니다."
       },
       "workflowPluginDefaults": ["object_detection_pro"],
       "extensionWeights": {
@@ -2371,7 +2395,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "이미지 선명도, 구성, 빛과 그림자 수준에 초점을 맞추고 스크린샷과 같은 품질이 낮은 이미지는 무시합니다.",
+        "tagGenerationPrompt": "촬영 장면, 주인공/오브젝트, 조명 분위기, 사진 스타일 태그의 다듬기를 우선시합니다."
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "object_detection_pro"],
       "extensionWeights": {
@@ -2550,7 +2576,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "텍스트 구조의 완전성, 정보 밀도 및 핵심 결론의 명확성에 중점을 둡니다.",
+        "tagGenerationPrompt": "문서 주제, 프로젝트/비즈니스 모듈, 문서 유형 및 버전 단계의 우선순위를 정합니다."
       },
       "workflowPluginDefaults": ["object_detection_pro"],
       "extensionWeights": {
@@ -2931,7 +2959,9 @@
         "maxDocumentOcrItems": 20,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "문서의 명확성, 주요 인감/서명, 청구서 필드의 완전성에 중점을 두고 흐릿하고 불완전한 페이지에 대한 점수를 줄입니다.",
+        "tagGenerationPrompt": "문서 유형, 서명 당사자, 날짜 및 연도, 프로젝트 또는 사건 이름을 우선적으로 추출합니다."
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -3311,7 +3341,9 @@
         "maxDocumentOcrItems": 15,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "문서의 명확성, 주요 인감/서명, 청구서 필드의 완전성에 중점을 두고 흐릿하고 불완전한 페이지에 대한 점수를 줄입니다.",
+        "tagGenerationPrompt": "문서 유형, 서명 당사자, 날짜 및 연도, 프로젝트 또는 사건 이름을 우선적으로 추출합니다."
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "archive_vfs_parser"],
       "extensionWeights": {
@@ -3676,7 +3708,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "텍스트 구조의 완전성, 정보 밀도 및 핵심 결론의 명확성에 중점을 둡니다.",
+        "tagGenerationPrompt": "문서 주제, 프로젝트/비즈니스 모듈, 문서 유형 및 버전 단계의 우선순위를 정합니다."
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "archive_vfs_parser"],
       "extensionWeights": {
@@ -4052,7 +4086,9 @@
         "maxDocumentOcrItems": 10,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "텍스트 구조의 완전성, 정보 밀도 및 핵심 결론의 명확성에 중점을 둡니다.",
+        "tagGenerationPrompt": "문서 주제, 프로젝트/비즈니스 모듈, 문서 유형 및 버전 단계의 우선순위를 정합니다."
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -4512,7 +4548,9 @@
         "maxDocumentOcrItems": 3,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "이미지 선명도, 구성, 빛과 그림자 수준에 초점을 맞추고 스크린샷과 같은 품질이 낮은 이미지는 무시합니다.",
+        "tagGenerationPrompt": "촬영 장면, 주인공/오브젝트, 조명 분위기, 사진 스타일 태그의 다듬기를 우선시합니다."
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "archive_vfs_parser"],
       "extensionWeights": {
@@ -4855,7 +4893,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "텍스트 구조의 완전성, 정보 밀도 및 핵심 결론의 명확성에 중점을 둡니다.",
+        "tagGenerationPrompt": "문서 주제, 프로젝트/비즈니스 모듈, 문서 유형 및 버전 단계의 우선순위를 정합니다."
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw", "archive_vfs_parser"],
       "extensionWeights": {
@@ -5185,7 +5225,9 @@
         "maxDocumentOcrItems": 10,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "문서의 명확성, 주요 인감/서명, 청구서 필드의 완전성에 중점을 두고 흐릿하고 불완전한 페이지에 대한 점수를 줄입니다.",
+        "tagGenerationPrompt": "문서 유형, 서명 당사자, 날짜 및 연도, 프로젝트 또는 사건 이름을 우선적으로 추출합니다."
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "archive_vfs_parser"],
       "extensionWeights": {
@@ -5523,7 +5565,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "텍스트 구조의 완전성, 정보 밀도 및 핵심 결론의 명확성에 중점을 둡니다.",
+        "tagGenerationPrompt": "문서 주제, 프로젝트/비즈니스 모듈, 문서 유형 및 버전 단계의 우선순위를 정합니다."
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "archive_vfs_parser"],
       "extensionWeights": {
@@ -6031,7 +6075,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "기술 문서 및 구성 지침의 가독성, 구조적 명확성 및 참조 가치에 중점을 둡니다.",
+        "tagGenerationPrompt": "프로젝트, 기술 스택, 모듈 사용 및 환경 유형의 우선순위를 정하세요."
       },
       "workflowPluginDefaults": ["archive_vfs_parser"],
       "extensionWeights": {
@@ -6517,7 +6563,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "텍스트 구조의 완전성, 정보 밀도 및 핵심 결론의 명확성에 중점을 둡니다.",
+        "tagGenerationPrompt": "문서 주제, 프로젝트/비즈니스 모듈, 문서 유형 및 버전 단계의 우선순위를 정합니다."
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "archive_vfs_parser"],
       "extensionWeights": {
@@ -6892,7 +6940,9 @@
         "maxDocumentOcrItems": 10,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "문서의 명확성, 주요 인감/서명, 청구서 필드의 완전성에 중점을 두고 흐릿하고 불완전한 페이지에 대한 점수를 줄입니다.",
+        "tagGenerationPrompt": "문서 유형, 서명 당사자, 날짜 및 연도, 프로젝트 또는 사건 이름을 우선적으로 추출합니다."
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -7251,7 +7301,9 @@
         "maxDocumentOcrItems": 10,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "문서의 명확성, 주요 인감/서명, 청구서 필드의 완전성에 중점을 두고 흐릿하고 불완전한 페이지에 대한 점수를 줄입니다.",
+        "tagGenerationPrompt": "문서 유형, 서명 당사자, 날짜 및 연도, 프로젝트 또는 사건 이름을 우선적으로 추출합니다."
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -7686,7 +7738,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "텍스트 구조의 완전성, 정보 밀도 및 핵심 결론의 명확성에 중점을 둡니다.",
+        "tagGenerationPrompt": "문서 주제, 프로젝트/비즈니스 모듈, 문서 유형 및 버전 단계의 우선순위를 정합니다."
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -8083,7 +8137,9 @@
         "maxDocumentOcrItems": 20,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "문서의 명확성, 주요 인감/서명, 청구서 필드의 완전성에 중점을 두고 흐릿하고 불완전한 페이지에 대한 점수를 줄입니다.",
+        "tagGenerationPrompt": "문서 유형, 서명 당사자, 날짜 및 연도, 프로젝트 또는 사건 이름을 우선적으로 추출합니다."
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -8494,7 +8550,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "기술 문서 및 구성 지침의 가독성, 구조적 명확성 및 참조 가치에 중점을 둡니다.",
+        "tagGenerationPrompt": "프로젝트, 기술 스택, 모듈 사용 및 환경 유형의 우선순위를 정하세요."
       },
       "workflowPluginDefaults": ["archive_vfs_parser"],
       "extensionWeights": {
@@ -8888,7 +8946,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "이미지 선명도, 구성, 빛과 그림자 수준에 초점을 맞추고 스크린샷과 같은 품질이 낮은 이미지는 무시합니다.",
+        "tagGenerationPrompt": "촬영 장면, 주인공/오브젝트, 조명 분위기, 사진 스타일 태그의 다듬기를 우선시합니다."
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -9224,7 +9284,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "텍스트 구조의 완전성, 정보 밀도 및 핵심 결론의 명확성에 중점을 둡니다.",
+        "tagGenerationPrompt": "문서 주제, 프로젝트/비즈니스 모듈, 문서 유형 및 버전 단계의 우선순위를 정합니다."
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -9468,7 +9530,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "텍스트 구조의 완전성, 정보 밀도 및 핵심 결론의 명확성에 중점을 둡니다.",
+        "tagGenerationPrompt": "문서 주제, 프로젝트/비즈니스 모듈, 문서 유형 및 버전 단계의 우선순위를 정합니다."
       },
       "workflowPluginDefaults": [],
       "extensionWeights": {
@@ -9840,7 +9904,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "이미지 선명도, 구성, 빛과 그림자 수준에 초점을 맞추고 스크린샷과 같은 품질이 낮은 이미지는 무시합니다.",
+        "tagGenerationPrompt": "촬영 장면, 주인공/오브젝트, 조명 분위기, 사진 스타일 태그의 다듬기를 우선시합니다."
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw", "archive_vfs_parser"],
       "extensionWeights": {
@@ -10113,7 +10179,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "텍스트 구조의 완전성, 정보 밀도 및 핵심 결론의 명확성에 중점을 둡니다.",
+        "tagGenerationPrompt": "문서 주제, 프로젝트/비즈니스 모듈, 문서 유형 및 버전 단계의 우선순위를 정합니다."
       },
       "workflowPluginDefaults": ["perception_nsfw", "archive_vfs_parser"],
       "extensionWeights": {
@@ -10483,7 +10551,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "그림 안정성, 명확성 및 서술적 무결성에 중점을 둡니다. 화면이 검은색이거나 흔들림이 심한 클립은 점수가 감소합니다.",
+        "tagGenerationPrompt": "촬영 장면, 카메라 위치, 캐릭터 움직임, 화면 감정, 소재 활용 등의 정교함을 최우선으로 생각합니다."
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -10802,7 +10872,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "이미지 선명도, 구성, 빛과 그림자 수준에 초점을 맞추고 스크린샷과 같은 품질이 낮은 이미지는 무시합니다.",
+        "tagGenerationPrompt": "촬영 장면, 주인공/오브젝트, 조명 분위기, 사진 스타일 태그의 다듬기를 우선시합니다."
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw", "archive_vfs_parser"],
       "extensionWeights": {
@@ -11089,7 +11161,9 @@
         "maxDocumentOcrItems": 3,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "",
+        "tagGenerationPrompt": ""
       },
       "workflowPluginDefaults": ["archive_vfs_parser"],
       "extensionWeights": {
@@ -11332,7 +11406,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "텍스트 구조의 완전성, 정보 밀도 및 핵심 결론의 명확성에 중점을 둡니다.",
+        "tagGenerationPrompt": "문서 주제, 프로젝트/비즈니스 모듈, 문서 유형 및 버전 단계의 우선순위를 정합니다."
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "object_detection_pro"],
       "extensionWeights": {
@@ -11556,7 +11632,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "이미지 선명도, 구성, 빛과 그림자 수준에 초점을 맞추고 스크린샷과 같은 품질이 낮은 이미지는 무시합니다.",
+        "tagGenerationPrompt": "촬영 장면, 주인공/오브젝트, 조명 분위기, 사진 스타일 태그의 다듬기를 우선시합니다."
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "object_detection_pro"],
       "extensionWeights": {
@@ -11880,7 +11958,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "이미지 선명도, 구성, 빛과 그림자 수준에 초점을 맞추고 스크린샷과 같은 품질이 낮은 이미지는 무시합니다.",
+        "tagGenerationPrompt": "촬영 장면, 주인공/오브젝트, 조명 분위기, 사진 스타일 태그의 다듬기를 우선시합니다."
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -12256,7 +12336,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "보컬 선명도, 효과적인 콘텐츠 밀도 및 낮은 노이즈 플로어 성능에 중점을 둡니다.",
+        "tagGenerationPrompt": "토론 주제, 연설 시나리오, 코스/회의 제목 및 주요 결론을 다듬는 데 우선순위를 둡니다."
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "archive_vfs_parser"],
       "extensionWeights": {
@@ -12566,7 +12648,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "텍스트 구조의 완전성, 정보 밀도 및 핵심 결론의 명확성에 중점을 둡니다.",
+        "tagGenerationPrompt": "문서 주제, 프로젝트/비즈니스 모듈, 문서 유형 및 버전 단계의 우선순위를 정합니다."
       },
       "workflowPluginDefaults": ["archive_vfs_parser", "object_detection_pro"],
       "extensionWeights": {
@@ -12892,7 +12976,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "이미지 선명도, 구성, 빛과 그림자 수준에 초점을 맞추고 스크린샷과 같은 품질이 낮은 이미지는 무시합니다.",
+        "tagGenerationPrompt": "촬영 장면, 주인공/오브젝트, 조명 분위기, 사진 스타일 태그의 다듬기를 우선시합니다."
       },
       "workflowPluginDefaults": ["perception_nsfw", "archive_vfs_parser"],
       "extensionWeights": {
@@ -13340,7 +13426,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "기술 문서 및 구성 지침의 가독성, 구조적 명확성 및 참조 가치에 중점을 둡니다.",
+        "tagGenerationPrompt": "프로젝트, 기술 스택, 모듈 사용 및 환경 유형의 우선순위를 정하세요."
       },
       "workflowPluginDefaults": ["archive_vfs_parser"],
       "extensionWeights": {
@@ -13731,7 +13819,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "기술 문서 및 구성 지침의 가독성, 구조적 명확성 및 참조 가치에 중점을 둡니다.",
+        "tagGenerationPrompt": "프로젝트, 기술 스택, 모듈 사용 및 환경 유형의 우선순위를 정하세요."
       },
       "workflowPluginDefaults": ["archive_vfs_parser"],
       "extensionWeights": {
@@ -14016,7 +14106,9 @@
         "maxDocumentOcrItems": 15,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "문서의 명확성, 주요 인감/서명, 청구서 필드의 완전성에 중점을 두고 흐릿하고 불완전한 페이지에 대한 점수를 줄입니다.",
+        "tagGenerationPrompt": "문서 유형, 서명 당사자, 날짜 및 연도, 프로젝트 또는 사건 이름을 우선적으로 추출합니다."
       },
       "workflowPluginDefaults": ["archive_vfs_parser"],
       "extensionWeights": {
@@ -14247,7 +14339,9 @@
         "maxDocumentOcrItems": 15,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "문서의 명확성, 주요 인감/서명, 청구서 필드의 완전성에 중점을 두고 흐릿하고 불완전한 페이지에 대한 점수를 줄입니다.",
+        "tagGenerationPrompt": "문서 유형, 서명 당사자, 날짜 및 연도, 프로젝트 또는 사건 이름을 우선적으로 추출합니다."
       },
       "workflowPluginDefaults": ["archive_vfs_parser", "password_vault_cracker"],
       "extensionWeights": {
@@ -14577,7 +14671,9 @@
         "maxDocumentOcrItems": 3,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "",
+        "tagGenerationPrompt": ""
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw", "archive_vfs_parser"],
       "extensionWeights": {
@@ -15110,7 +15206,9 @@
         "maxDocumentOcrItems": 3,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "",
+        "tagGenerationPrompt": ""
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -15450,7 +15548,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "",
+        "tagGenerationPrompt": ""
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw", "archive_vfs_parser"],
       "extensionWeights": {
@@ -15762,7 +15862,9 @@
         "maxDocumentOcrItems": 3,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "",
+        "tagGenerationPrompt": ""
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw", "archive_vfs_parser"],
       "extensionWeights": {
@@ -16125,7 +16227,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "텍스트 구조의 완전성, 정보 밀도 및 핵심 결론의 명확성에 중점을 둡니다.",
+        "tagGenerationPrompt": "문서 주제, 프로젝트/비즈니스 모듈, 문서 유형 및 버전 단계의 우선순위를 정합니다."
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "archive_vfs_parser"],
       "extensionWeights": {
@@ -16451,7 +16555,9 @@
         "maxDocumentOcrItems": 10,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "텍스트 구조의 완전성, 정보 밀도 및 핵심 결론의 명확성에 중점을 둡니다.",
+        "tagGenerationPrompt": "문서 주제, 프로젝트/비즈니스 모듈, 문서 유형 및 버전 단계의 우선순위를 정합니다."
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "archive_vfs_parser"],
       "extensionWeights": {
@@ -16692,7 +16798,9 @@
         "maxDocumentOcrItems": 10,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "텍스트 구조의 완전성, 정보 밀도 및 핵심 결론의 명확성에 중점을 둡니다.",
+        "tagGenerationPrompt": "문서 주제, 프로젝트/비즈니스 모듈, 문서 유형 및 버전 단계의 우선순위를 정합니다."
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "archive_vfs_parser"],
       "extensionWeights": {
@@ -16992,7 +17100,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "이미지 선명도, 구성, 빛과 그림자 수준에 초점을 맞추고 스크린샷과 같은 품질이 낮은 이미지는 무시합니다.",
+        "tagGenerationPrompt": "촬영 장면, 주인공/오브젝트, 조명 분위기, 사진 스타일 태그의 다듬기를 우선시합니다."
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -17229,7 +17339,9 @@
         "maxDocumentOcrItems": 15,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "문서의 명확성, 주요 인감/서명, 청구서 필드의 완전성에 중점을 두고 흐릿하고 불완전한 페이지에 대한 점수를 줄입니다.",
+        "tagGenerationPrompt": "문서 유형, 서명 당사자, 날짜 및 연도, 프로젝트 또는 사건 이름을 우선적으로 추출합니다."
       },
       "workflowPluginDefaults": ["archive_vfs_parser"],
       "extensionWeights": {
@@ -17472,7 +17584,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "텍스트 구조의 완전성, 정보 밀도 및 핵심 결론의 명확성에 중점을 둡니다.",
+        "tagGenerationPrompt": "문서 주제, 프로젝트/비즈니스 모듈, 문서 유형 및 버전 단계의 우선순위를 정합니다."
       },
       "workflowPluginDefaults": [],
       "extensionWeights": {
@@ -17710,7 +17824,9 @@
         "maxDocumentOcrItems": 15,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "문서의 명확성, 주요 인감/서명, 청구서 필드의 완전성에 중점을 두고 흐릿하고 불완전한 페이지에 대한 점수를 줄입니다.",
+        "tagGenerationPrompt": "문서 유형, 서명 당사자, 날짜 및 연도, 프로젝트 또는 사건 이름을 우선적으로 추출합니다."
       },
       "workflowPluginDefaults": [],
       "extensionWeights": {
@@ -17931,7 +18047,9 @@
         "maxDocumentOcrItems": 15,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "문서의 명확성, 주요 인감/서명, 청구서 필드의 완전성에 중점을 두고 흐릿하고 불완전한 페이지에 대한 점수를 줄입니다.",
+        "tagGenerationPrompt": "문서 유형, 서명 당사자, 날짜 및 연도, 프로젝트 또는 사건 이름을 우선적으로 추출합니다."
       },
       "workflowPluginDefaults": ["password_vault_cracker"],
       "extensionWeights": {
@@ -18329,7 +18447,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "그림 안정성, 명확성 및 서술적 무결성에 중점을 둡니다. 화면이 검은색이거나 흔들림이 심한 클립은 점수가 감소합니다.",
+        "tagGenerationPrompt": "촬영 장면, 카메라 위치, 캐릭터 움직임, 화면 감정, 소재 활용 등의 정교함을 최우선으로 생각합니다."
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -18769,7 +18889,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "기술 문서 및 구성 지침의 가독성, 구조적 명확성 및 참조 가치에 중점을 둡니다.",
+        "tagGenerationPrompt": "프로젝트, 기술 스택, 모듈 사용 및 환경 유형의 우선순위를 정하세요."
       },
       "workflowPluginDefaults": [],
       "extensionWeights": {
@@ -19029,7 +19151,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "기술 문서 및 구성 지침의 가독성, 구조적 명확성 및 참조 가치에 중점을 둡니다.",
+        "tagGenerationPrompt": "프로젝트, 기술 스택, 모듈 사용 및 환경 유형의 우선순위를 정하세요."
       },
       "workflowPluginDefaults": [],
       "extensionWeights": {
@@ -19347,7 +19471,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "",
+        "tagGenerationPrompt": ""
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -19662,7 +19788,9 @@
         "maxDocumentOcrItems": 3,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "",
+        "tagGenerationPrompt": ""
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw", "archive_vfs_parser"],
       "extensionWeights": {
@@ -19867,7 +19995,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "문서의 명확성, 주요 인감/서명, 청구서 필드의 완전성에 중점을 두고 흐릿하고 불완전한 페이지에 대한 점수를 줄입니다.",
+        "tagGenerationPrompt": "문서 유형, 서명 당사자, 날짜 및 연도, 프로젝트 또는 사건 이름을 우선적으로 추출합니다."
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw"],
       "extensionWeights": {
@@ -20030,7 +20160,9 @@
         "maxDocumentOcrItems": 3,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "텍스트 구조의 완전성, 정보 밀도 및 핵심 결론의 명확성에 중점을 둡니다.",
+        "tagGenerationPrompt": "문서 주제, 프로젝트/비즈니스 모듈, 문서 유형 및 버전 단계의 우선순위를 정합니다."
       },
       "workflowPluginDefaults": [],
       "extensionWeights": {
@@ -20390,7 +20522,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "",
+        "tagGenerationPrompt": ""
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -20589,7 +20723,9 @@
         "maxDocumentOcrItems": 20,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "문서의 명확성, 주요 인감/서명, 청구서 필드의 완전성에 중점을 두고 흐릿하고 불완전한 페이지에 대한 점수를 줄입니다.",
+        "tagGenerationPrompt": "문서 유형, 서명 당사자, 날짜 및 연도, 프로젝트 또는 사건 이름을 우선적으로 추출합니다."
       },
       "workflowPluginDefaults": [],
       "extensionWeights": {
@@ -20784,7 +20920,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "텍스트 구조의 완전성, 정보 밀도 및 핵심 결론의 명확성에 중점을 둡니다.",
+        "tagGenerationPrompt": "문서 주제, 프로젝트/비즈니스 모듈, 문서 유형 및 버전 단계의 우선순위를 정합니다."
       },
       "workflowPluginDefaults": [],
       "extensionWeights": {
@@ -21061,7 +21199,9 @@
         "maxDocumentOcrItems": 10,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "텍스트 구조의 완전성, 정보 밀도 및 핵심 결론의 명확성에 중점을 둡니다.",
+        "tagGenerationPrompt": "문서 주제, 프로젝트/비즈니스 모듈, 문서 유형 및 버전 단계의 우선순위를 정합니다."
       },
       "workflowPluginDefaults": [],
       "extensionWeights": {
@@ -21282,7 +21422,9 @@
         "maxDocumentOcrItems": 15,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "문서의 명확성, 주요 인감/서명, 청구서 필드의 완전성에 중점을 두고 흐릿하고 불완전한 페이지에 대한 점수를 줄입니다.",
+        "tagGenerationPrompt": "문서 유형, 서명 당사자, 날짜 및 연도, 프로젝트 또는 사건 이름을 우선적으로 추출합니다."
       },
       "workflowPluginDefaults": [
         "perception_nsfw",
@@ -21581,7 +21723,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "이미지 선명도, 구성, 빛과 그림자 수준에 초점을 맞추고 스크린샷과 같은 품질이 낮은 이미지는 무시합니다.",
+        "tagGenerationPrompt": "촬영 장면, 주인공/오브젝트, 조명 분위기, 사진 스타일 태그의 다듬기를 우선시합니다."
       },
       "workflowPluginDefaults": ["perception_nsfw", "object_detection_pro"],
       "extensionWeights": {
@@ -21800,7 +21944,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "텍스트 구조의 완전성, 정보 밀도 및 핵심 결론의 명확성에 중점을 둡니다.",
+        "tagGenerationPrompt": "문서 주제, 프로젝트/비즈니스 모듈, 문서 유형 및 버전 단계의 우선순위를 정합니다."
       },
       "workflowPluginDefaults": ["perception_nsfw"],
       "extensionWeights": {
@@ -22051,7 +22197,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "그림 안정성, 명확성 및 서술적 무결성에 중점을 둡니다. 화면이 검은색이거나 흔들림이 심한 클립은 점수가 감소합니다.",
+        "tagGenerationPrompt": "촬영 장면, 카메라 위치, 캐릭터 움직임, 화면 감정, 소재 활용 등의 정교함을 최우선으로 생각합니다."
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw"],
       "extensionWeights": {
@@ -22291,7 +22439,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "그림 안정성, 명확성 및 서술적 무결성에 중점을 둡니다. 화면이 검은색이거나 흔들림이 심한 클립은 점수가 감소합니다.",
+        "tagGenerationPrompt": "촬영 장면, 카메라 위치, 캐릭터 움직임, 화면 감정, 소재 활용 등의 정교함을 최우선으로 생각합니다."
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw"],
       "extensionWeights": {
@@ -22529,7 +22679,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "이미지 선명도, 구성, 빛과 그림자 수준에 초점을 맞추고 스크린샷과 같은 품질이 낮은 이미지는 무시합니다.",
+        "tagGenerationPrompt": "촬영 장면, 주인공/오브젝트, 조명 분위기, 사진 스타일 태그의 다듬기를 우선시합니다."
       },
       "workflowPluginDefaults": ["perception_nsfw", "object_detection_pro", "asr_sensevoice_onnx"],
       "extensionWeights": {
@@ -22788,7 +22940,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "이미지 선명도, 구성, 빛과 그림자 수준에 초점을 맞추고 스크린샷과 같은 품질이 낮은 이미지는 무시합니다.",
+        "tagGenerationPrompt": "촬영 장면, 주인공/오브젝트, 조명 분위기, 사진 스타일 태그의 다듬기를 우선시합니다."
       },
       "workflowPluginDefaults": ["perception_nsfw", "object_detection_pro", "asr_sensevoice_onnx"],
       "extensionWeights": {
@@ -23022,7 +23176,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "텍스트 구조의 완전성, 정보 밀도 및 핵심 결론의 명확성에 중점을 둡니다.",
+        "tagGenerationPrompt": "문서 주제, 프로젝트/비즈니스 모듈, 문서 유형 및 버전 단계의 우선순위를 정합니다."
       },
       "workflowPluginDefaults": ["perception_nsfw", "object_detection_pro", "asr_sensevoice_onnx"],
       "extensionWeights": {
@@ -23322,7 +23478,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "이미지 선명도, 구성, 빛과 그림자 수준에 초점을 맞추고 스크린샷과 같은 품질이 낮은 이미지는 무시합니다.",
+        "tagGenerationPrompt": "촬영 장면, 주인공/오브젝트, 조명 분위기, 사진 스타일 태그의 다듬기를 우선시합니다."
       },
       "workflowPluginDefaults": ["perception_nsfw", "object_detection_pro", "asr_sensevoice_onnx"],
       "extensionWeights": {
@@ -23598,7 +23756,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "텍스트 구조의 완전성, 정보 밀도 및 핵심 결론의 명확성에 중점을 둡니다.",
+        "tagGenerationPrompt": "문서 주제, 프로젝트/비즈니스 모듈, 문서 유형 및 버전 단계의 우선순위를 정합니다."
       },
       "workflowPluginDefaults": ["perception_nsfw", "object_detection_pro", "asr_sensevoice_onnx"],
       "extensionWeights": {
@@ -23857,7 +24017,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "이미지 선명도, 구성, 빛과 그림자 수준에 초점을 맞추고 스크린샷과 같은 품질이 낮은 이미지는 무시합니다.",
+        "tagGenerationPrompt": "촬영 장면, 주인공/오브젝트, 조명 분위기, 사진 스타일 태그의 다듬기를 우선시합니다."
       },
       "workflowPluginDefaults": ["perception_nsfw", "object_detection_pro", "asr_sensevoice_onnx"],
       "extensionWeights": {
@@ -24142,7 +24304,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "텍스트 구조의 완전성, 정보 밀도 및 핵심 결론의 명확성에 중점을 둡니다.",
+        "tagGenerationPrompt": "문서 주제, 프로젝트/비즈니스 모듈, 문서 유형 및 버전 단계의 우선순위를 정합니다."
       },
       "workflowPluginDefaults": ["perception_nsfw", "object_detection_pro"],
       "extensionWeights": {
@@ -24419,7 +24583,9 @@
         "maxDocumentOcrItems": 15,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "문서의 명확성, 주요 인감/서명, 청구서 필드의 완전성에 중점을 두고 흐릿하고 불완전한 페이지에 대한 점수를 줄입니다.",
+        "tagGenerationPrompt": "문서 유형, 서명 당사자, 날짜 및 연도, 프로젝트 또는 사건 이름을 우선적으로 추출합니다."
       },
       "workflowPluginDefaults": ["perception_nsfw"],
       "extensionWeights": {
@@ -24711,7 +24877,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "보컬 선명도, 효과적인 콘텐츠 밀도 및 낮은 노이즈 플로어 성능에 중점을 둡니다.",
+        "tagGenerationPrompt": "토론 주제, 연설 시나리오, 코스/회의 제목 및 주요 결론을 다듬는 데 우선순위를 둡니다."
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw"],
       "extensionWeights": {
@@ -25007,7 +25175,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "기술 문서 및 구성 지침의 가독성, 구조적 명확성 및 참조 가치에 중점을 둡니다.",
+        "tagGenerationPrompt": "프로젝트, 기술 스택, 모듈 사용 및 환경 유형의 우선순위를 정하세요."
       },
       "workflowPluginDefaults": ["perception_nsfw", "object_detection_pro", "asr_sensevoice_onnx"],
       "extensionWeights": {
@@ -25272,7 +25442,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "이미지 선명도, 구성, 빛과 그림자 수준에 초점을 맞추고 스크린샷과 같은 품질이 낮은 이미지는 무시합니다.",
+        "tagGenerationPrompt": "촬영 장면, 주인공/오브젝트, 조명 분위기, 사진 스타일 태그의 다듬기를 우선시합니다."
       },
       "workflowPluginDefaults": ["perception_nsfw", "object_detection_pro", "asr_sensevoice_onnx"],
       "extensionWeights": {
@@ -25570,7 +25742,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "이미지 선명도, 구성, 빛과 그림자 수준에 초점을 맞추고 스크린샷과 같은 품질이 낮은 이미지는 무시합니다.",
+        "tagGenerationPrompt": "촬영 장면, 주인공/오브젝트, 조명 분위기, 사진 스타일 태그의 다듬기를 우선시합니다."
       },
       "workflowPluginDefaults": ["perception_nsfw", "object_detection_pro", "asr_sensevoice_onnx"],
       "extensionWeights": {
