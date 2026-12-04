@@ -943,7 +943,7 @@
     "fr-FR": "Analyse vidéo : {done}/{total} clips terminés",
     "ko-KR": "비디오 분석: {done}/{total} 클립 완료",
     "$files": [
-      "src/renderer/components/analysis/AnalysisQueueContent.tsx(35254-35285)",
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(35353-35384)",
       "src/renderer/components/analysis/AnalysisQueueContent.tsx(5800-5831)"
     ],
     "$id": 38312,
@@ -1401,7 +1401,7 @@
     "de-DE": "Ergebnis unzureichend? Wechseln Sie zu [Erweiterte Analyse] oder [Umfassende Analyse]",
     "fr-FR": "Résultats insatisfaisants ? Basculez vers [Analyse renforcée] ou [Analyse complète]",
     "ko-KR": "결과가 부실한가요? [강화 분석] 또는 [전체 분석]으로 전환하세요",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(29461-29485)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(29569-29593)"],
     "$id": 19422,
     "$reviewed": {
       "ar-EG": "42119d09",
@@ -1425,7 +1425,7 @@
     "de-DE": "Benötigen Sie eine Bewertungsbeschreibung? Schnitt zu 【Umfassende Analyse】",
     "fr-FR": "Besoin d'une description de la note ? Passer à 【Analyse complète】",
     "ko-KR": "등급 설명이 필요하십니까? 【종합분석】으로 이동",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(29561-29580)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(29669-29688)"],
     "$id": 9419,
     "$reviewed": {
       "ar-EG": "e054d311",
@@ -1439,29 +1439,18 @@
       "ru-RU": "d6d982ff"
     }
   },
-  "分析太慢？切为【增强分析】或【标准分析】": {
-    "en-US": "Analysis too slow? Switch to [Enhanced Analysis] or [Standard Analysis]",
-    "es-ES": "¿Análisis lento? Cambiar a 【Análisis reforzado】 o 【Análisis estándar】",
-    "ar-EG": "التحليل بطيء جداً؟ تَبَدَّل إلى [تحليل مُحسّن] أو [تحليل قياسي]",
-    "pt-PT": "Análise lenta? Alterar para [Análise avançada] ou [Análise padrão]",
-    "ru-RU": "Анализ слишком медленный? Переключитесь на [Улучшенный анализ] или [Стандартный анализ]",
-    "ja-JP": "分析が遅い？【強化分析】または【標準分析】に切り替え",
-    "de-DE": "Analyse zu langsam? Wechseln Sie zu [Erweiterte Analyse] oder [Standardanalyse]",
-    "fr-FR": "Analyse trop lente ? Basculez vers [Analyse renforcée] ou [Analyse standard]",
-    "ko-KR": "분석이 너무 느리나요? [강화 분석] 또는 [표준 분석]으로 전환하세요",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(29600-29624)"],
-    "$id": 19423,
-    "$reviewed": {
-      "ar-EG": "996e1dab",
-      "de-DE": "54d7e51f",
-      "en-US": "1c426e32",
-      "es-ES": "21cdaed8",
-      "fr-FR": "673e5866",
-      "ja-JP": "a5eddf69",
-      "ko-KR": "9217832c",
-      "pt-PT": "19cceb66",
-      "ru-RU": "6e1bb1ca"
-    }
+  "分析太慢？切换引擎设置": {
+    "en-US": "分析太慢？切换引擎设置",
+    "es-ES": "分析太慢？切换引擎设置",
+    "ar-EG": "分析太慢？切换引擎设置",
+    "pt-PT": "分析太慢？切换引擎设置",
+    "ru-RU": "分析太慢？切换引擎设置",
+    "ja-JP": "分析太慢？切换引擎设置",
+    "de-DE": "分析太慢？切换引擎设置",
+    "fr-FR": "分析太慢？切换引擎设置",
+    "ko-KR": "分析太慢？切换引擎设置",
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(29708-29723)"],
+    "$id": 35080
   },
   "切为独立窗口": {
     "en-US": "Make it a separate window",
@@ -1473,7 +1462,7 @@
     "de-DE": "Machen Sie daraus ein separates Fenster",
     "fr-FR": "Faites-en une fenêtre séparée",
     "ko-KR": "별도의 창으로 만들어주세요",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(29929-29939)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(30028-30038)"],
     "$id": 7797,
     "$reviewed": {
       "ar-EG": "2bbada19",
@@ -1497,7 +1486,7 @@
     "de-DE": "Auf die unterste Spalte schneiden",
     "fr-FR": "Couper à la colonne du bas",
     "ko-KR": "아래쪽 기둥까지 자르기",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(29943-29953)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(30042-30052)"],
     "$id": 7798,
     "$reviewed": {
       "ar-EG": "0df2e26a",
@@ -1521,7 +1510,7 @@
     "de-DE": "Unabhängiges Fenster",
     "fr-FR": "Fenêtre indépendante",
     "ko-KR": "독립창",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(30132-30140)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(30231-30239)"],
     "$id": 7799,
     "$reviewed": {
       "ar-EG": "00f46708",
@@ -1545,7 +1534,7 @@
     "de-DE": "Untere Spalte",
     "fr-FR": "Colonne du bas",
     "ko-KR": "하단 열",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(30311-30319)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(30410-30418)"],
     "$id": 7800,
     "$reviewed": {
       "ar-EG": "71534136",
@@ -1570,8 +1559,8 @@
     "fr-FR": "Minimiser",
     "ko-KR": "최소화하다",
     "$files": [
-      "src/renderer/components/analysis/AnalysisQueueContent.tsx(30729-30736)",
-      "src/renderer/components/analysis/AnalysisQueueContent.tsx(31499-31506)"
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(30828-30835)",
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(31598-31605)"
     ],
     "$id": 7801,
     "$reviewed": {
@@ -1596,7 +1585,7 @@
     "de-DE": "Maximieren",
     "fr-FR": "Maximiser",
     "ko-KR": "최대화하다",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(31058-31065)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(31157-31164)"],
     "$id": 7802,
     "$reviewed": {
       "ar-EG": "82e243f0",
@@ -1620,7 +1609,7 @@
     "de-DE": "Expandieren",
     "fr-FR": "Développer",
     "ko-KR": "확장하다",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(31489-31495)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(31588-31594)"],
     "$id": 7803,
     "$reviewed": {
       "ar-EG": "fe673fc6",
@@ -1644,7 +1633,7 @@
     "de-DE": "Schließen",
     "fr-FR": "Fermer",
     "ko-KR": "닫기",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(31953-31959)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(32052-32058)"],
     "$id": 7804,
     "$reviewed": {
       "ar-EG": "5bf826c5",
@@ -1669,8 +1658,8 @@
     "fr-FR": "Le CPU continuera à être occupé pendant l'analyse des fichiers. S'il y a des retards dans la recherche, la synthèse vocale, le tri des fichiers et le nettoyage des fichiers, vous pouvez suspendre la file d'attente d'analyse et abandonner la puissance de calcul pour l'opération en cours.",
     "ko-KR": "파일을 분석하는 동안 CPU는 계속해서 점유됩니다. 검색, 음성 합성, 파일 정렬, 파일 정리에 지연이 있는 경우 분석 대기열을 일시 중지하고 현재 작업에 컴퓨팅 성능을 포기할 수 있습니다.",
     "$files": [
-      "src/renderer/components/analysis/AnalysisQueueContent.tsx(32462-32540)",
-      "src/renderer/components/analysis/AnalysisQueueContent.tsx(32837-32915)"
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(32561-32639)",
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(32936-33014)"
     ],
     "$id": 32268,
     "$reviewed": {
@@ -1695,7 +1684,7 @@
     "de-DE": "Verstanden",
     "fr-FR": "Compris",
     "ko-KR": "확인",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(32710-32717)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(32809-32816)"],
     "$id": 22300,
     "$reviewed": {
       "ar-EG": "659d0fe5",
@@ -1719,7 +1708,7 @@
     "de-DE": "Beim Laden des Erkennungsmodells ist die erste Vorbereitung etwas langsamer…",
     "fr-FR": "Chargement du modèle de reconnaissance, la première préparation est légèrement plus lente…",
     "ko-KR": "인식 모델을로드하면 첫 번째 준비가 약간 느립니다…",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(33548-33568)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(33647-33667)"],
     "$id": 32704,
     "$reviewed": {
       "ar-EG": "3034c209",
@@ -1743,7 +1732,7 @@
     "de-DE": "Wenn Sie die Analyse-Engine vorbereiten, wird sie nach Abschluss automatisch gestartet",
     "fr-FR": "Préparation du moteur d'analyse, il démarrera automatiquement une fois terminé",
     "ko-KR": "분석 엔진을 준비,그것은 완료 후에 자동적으로 시작할 것입니다",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(33590-33610)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(33689-33709)"],
     "$id": 32705,
     "$reviewed": {
       "ar-EG": "6d0d0382",
@@ -1767,7 +1756,7 @@
     "de-DE": "Die Fertigstellung des Hintergrundvideos wartet",
     "fr-FR": "L'achèvement de la vidéo d'arrière-plan est en attente",
     "ko-KR": "배경 비디오 완성이 기다리고 있습니다",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(34492-34505)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(34591-34604)"],
     "$id": 39819,
     "$reviewed": {
       "ar-EG": "4fea5729",
@@ -1791,7 +1780,7 @@
     "de-DE": "{videos} lange Videos, die erstellt werden sollen (verbleibende {slices} Segmente)",
     "fr-FR": "{videos} longues vidéos à composer (segments {slices} restants)",
     "ko-KR": "{videos}구성해야 할 긴 동영상(나머지{slices}세그먼트)",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(34633-34668)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(34732-34767)"],
     "$id": 39820,
     "$reviewed": {
       "ar-EG": "a5d13326",
@@ -1815,7 +1804,7 @@
     "de-DE": "Videovervollständigung",
     "fr-FR": "Achèvement de la vidéo",
     "ko-KR": "비디오 완성",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(36095-36103)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(36194-36202)"],
     "$id": 39821,
     "$reviewed": {
       "ar-EG": "0f2e64fb",
@@ -1839,7 +1828,7 @@
     "de-DE": "Ausstehende Dokumente verwalten",
     "fr-FR": "Gérer les documents en attente",
     "ko-KR": "보류 중인 문서 관리",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(36860-36870)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(36959-36969)"],
     "$id": 39822,
     "$reviewed": {
       "ar-EG": "d4c95250",
@@ -1863,7 +1852,7 @@
     "de-DE": "Dateiname",
     "fr-FR": "Nom du fichier",
     "ko-KR": "파일명",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(38003-38010)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(38102-38109)"],
     "$id": 3877,
     "$reviewed": {
       "ar-EG": "1a2b479a",
@@ -1887,7 +1876,7 @@
     "de-DE": "Aktuelle Stufe",
     "fr-FR": "Stade actuel",
     "ko-KR": "현재 단계",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(38340-38348)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(38439-38447)"],
     "$id": 38314,
     "$reviewed": {
       "ar-EG": "5257ff23",
@@ -1911,7 +1900,7 @@
     "de-DE": "Status",
     "fr-FR": "Statut",
     "ko-KR": "상태",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(38697-38703)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(38796-38802)"],
     "$id": 3879,
     "$reviewed": {
       "ar-EG": "d6370401",
@@ -1935,7 +1924,7 @@
     "de-DE": "Fehler-/Übersprungsgrund",
     "fr-FR": "Raison de l'échec/du saut",
     "ko-KR": "실패/건너뛰기 이유",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(39048-39059)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(39147-39158)"],
     "$id": 7805,
     "$reviewed": {
       "ar-EG": "e5cc7f83",
@@ -1959,7 +1948,7 @@
     "de-DE": "Cache / Laufzeit",
     "fr-FR": "Cache / Temps écoulé",
     "ko-KR": "캐시/소요 시간",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(39420-39429)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(39519-39528)"],
     "$id": 3416,
     "$reviewed": {
       "ar-EG": "008cb204",
@@ -1983,7 +1972,7 @@
     "de-DE": "Mindesteinheit",
     "fr-FR": "Unité minimale",
     "ko-KR": "최소 단위",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(39761-39769)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(39860-39868)"],
     "$id": 6232,
     "$reviewed": {
       "ar-EG": "efe4f1e3",
@@ -2007,7 +1996,7 @@
     "de-DE": "Aktionen",
     "fr-FR": "Opérations",
     "ko-KR": "작업",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(40127-40133)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(40226-40232)"],
     "$id": 3881,
     "$reviewed": {
       "ar-EG": "3b0975be",

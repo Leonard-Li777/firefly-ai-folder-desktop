@@ -1862,7 +1862,7 @@
     "de-DE": "Exklusiv für die Unternehmensversion",
     "fr-FR": "Exclusivité à la version Entreprise",
     "ko-KR": "기업용 전용",
-    "$files": ["src/renderer/components/tier/ActivationCodeDialog.tsx(1828-1837)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeDialog.tsx(1859-1868)"],
     "$id": 11531,
     "$reviewed": {
       "ar-EG": "736d540b",
@@ -1886,7 +1886,7 @@
     "de-DE": "Aktivierungscode einlösen",
     "fr-FR": "Échanger un code d'activation",
     "ko-KR": "인증 코드 교환",
-    "$files": ["src/renderer/components/tier/ActivationCodeDialog.tsx(2003-2014)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeDialog.tsx(2038-2049)"],
     "$id": 11532,
     "$reviewed": {
       "ar-EG": "0aa7d1a2",
@@ -1910,7 +1910,7 @@
     "de-DE": "Nachdem Sie auf der offiziellen Website eine Offline-Unternehmenslizenz erworben haben, geben Sie hier den individuellen Lizenzcode ein, um die Aktivierung sofort lokal offline zu überprüfen.",
     "fr-FR": "Après avoir acheté une licence d'entreprise hors ligne sur le site officiel, saisissez ici votre code d'autorisation unique pour procéder immédiatement à la validation et à l'activation hors ligne sur votre ordinateur.",
     "ko-KR": "공식 웹사이트에서 오프라인 기업용 라이선스를 구매한 후, 여기에 전용 라이선스 코드를 입력하면 즉시 로컬에서 오프라인 검증을 통해 활성화됩니다.",
-    "$files": ["src/renderer/components/tier/ActivationCodeDialog.tsx(2186-2224)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeDialog.tsx(2224-2262)"],
     "$id": 11533,
     "$reviewed": {
       "ar-EG": "0acfe859",
@@ -1934,7 +1934,7 @@
     "de-DE": "Identifikationscode in die Zwischenablage kopiert",
     "fr-FR": "Code d'identification copié dans le presse-papiers",
     "ko-KR": "식별 코드가 클립보드에 복사되었습니다.",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(1672-1686)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(1731-1745)"],
     "$id": 10873,
     "$reviewed": {
       "ar-EG": "ef029ef5",
@@ -1958,7 +1958,7 @@
     "de-DE": "Meine Gerätekennung",
     "fr-FR": "Identifiant de mon appareil",
     "ko-KR": "내 기기 식별 번호",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(2359-2370)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(2431-2442)"],
     "$id": 11534,
     "$reviewed": {
       "ar-EG": "8285a434",
@@ -1982,7 +1982,7 @@
     "de-DE": "Zur offiziellen Website, um auf die Pro-Version zu aktualisieren",
     "fr-FR": "Rendez-vous sur le site officiel pour passer à la version Pro",
     "ko-KR": "공식 웹사이트에서 Pro 버전으로 업그레이드하기",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(2831-2847)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(2913-2929)"],
     "$id": 11535,
     "$reviewed": {
       "ar-EG": "2261964f",
@@ -2006,7 +2006,7 @@
     "de-DE": "Kopiert",
     "fr-FR": "Copié",
     "ko-KR": "복사됨",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(3688-3695)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(3789-3796)"],
     "$id": 10942,
     "$reviewed": {
       "ar-EG": "3208784f",
@@ -2030,7 +2030,7 @@
     "de-DE": "Kopieren",
     "fr-FR": "Copier",
     "ko-KR": "복사",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(3826-3832)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(3932-3938)"],
     "$id": 10876,
     "$reviewed": {
       "ar-EG": "358b66b4",
@@ -2054,7 +2054,7 @@
     "de-DE": "Sie können die Pro-Version im Preiscenter auf der offiziellen Website erwerben. Das System wird das aktuelle Gerät anhand dieser Kennung automatisch zuweisen, sodass die Aktivierung sofort in Kraft tritt.",
     "fr-FR": "Vous pouvez acheter la version Pro sur la page « Tarifs » du site officiel ; le système associera automatiquement cet identifiant à votre appareil actuel et l'activation prendra effet immédiatement.",
     "ko-KR": "공식 웹사이트의 가격 정책 센터에서 Pro 버전을 구매하시면, 시스템이 해당 식별 코드를 기반으로 현재 기기에 자동으로 연동하여 즉시 활성화됩니다.",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(4163-4226)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(4278-4342)"],
     "$id": 11536,
     "$reviewed": {
       "ar-EG": "247e4542",
@@ -2079,7 +2079,7 @@
     "fr-FR": "Expiré",
     "ko-KR": "만료됨",
     "$files": [
-      "src/renderer/components/tier/ActivationCodeSection.tsx(6743-6750)",
+      "src/renderer/components/tier/ActivationCodeSection.tsx(6945-6952)",
       "src/renderer/components/tier/UserAvatarMenu.tsx(16263-16270)"
     ],
     "$id": 10878,
@@ -2105,7 +2105,7 @@
     "de-DE": "{years}Jahr-{months}Monat-{days}Tag {hours}:{minutes}:{seconds}",
     "fr-FR": "{years}année-{months}mois-{days}jour {hours} :{minutes} :{seconds}",
     "ko-KR": "{years}년-{months}월-{days}일 {hours}:{minutes}:{seconds}",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(7196-7254)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(7411-7469)"],
     "$id": 8205,
     "$reviewed": {
       "ar-EG": "789910f1",
@@ -2129,7 +2129,7 @@
     "de-DE": "Die Gerätekennung wurde in die Zwischenablage kopiert.",
     "fr-FR": "Le code d'identification de l'appareil a été copié dans le presse-papiers",
     "ko-KR": "기기 식별 코드가 클립보드에 복사되었습니다.",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(10137-10153)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(10462-10478)"],
     "$id": 11537,
     "$reviewed": {
       "ar-EG": "c01f110e",
@@ -2153,7 +2153,7 @@
     "de-DE": "Der Link zum Offline-Kauf wurde in die Zwischenablage kopiert",
     "fr-FR": "Le lien d'achat hors ligne a été copié dans le presse-papiers",
     "ko-KR": "오프라인 구매 링크가 클립보드에 복사되었습니다.",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(10460-10477)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(10795-10812)"],
     "$id": 11538,
     "$reviewed": {
       "ar-EG": "03299341",
@@ -2177,7 +2177,7 @@
     "de-DE": "Aktivierung der Enterprise-Versionslizenz erfolgreich!",
     "fr-FR": "Activation de la licence de la version Entreprise réussie !",
     "ko-KR": "Enterprise 버전 라이선스 활성화에 성공했습니다!",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(11162-11176)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(11521-11535)"],
     "$id": 10879,
     "$reviewed": {
       "ar-EG": "f1a2986c",
@@ -2201,7 +2201,7 @@
     "de-DE": "Die Aktivierung ist fehlgeschlagen. Bitte überprüfen Sie, ob der Autorisierungscode mit dem aktuellen Gerät übereinstimmt.",
     "fr-FR": "Échec de l'activation. Veuillez vérifier que le code d'autorisation correspond bien à l'appareil actuel.",
     "ko-KR": "활성화에 실패했습니다. 인증 코드와 현재 기기가 일치하는지 확인해 주세요.",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(11313-11337)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(11678-11702)"],
     "$id": 11539,
     "$reviewed": {
       "ar-EG": "bcf20a6b",
@@ -2225,7 +2225,7 @@
     "de-DE": "Bei der Aktivierung ist ein Fehler aufgetreten. Bitte versuchen Sie es später erneut.",
     "fr-FR": "Une erreur s'est produite lors de l'activation. Veuillez réessayer plus tard.",
     "ko-KR": "활성화 과정에서 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(11381-11400)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(11749-11768)"],
     "$id": 11540,
     "$reviewed": {
       "ar-EG": "eb96dd74",
@@ -2249,7 +2249,7 @@
     "de-DE": "Der lokale Offline-Autorisierungsstatus wird gerade synchronisiert...",
     "fr-FR": "Synchronisation en cours de l'état de l'autorisation hors ligne locale...",
     "ko-KR": "로컬 오프라인 인증 상태를 동기화 중입니다...",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(11758-11777)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(12137-12156)"],
     "$id": 11541,
     "$reviewed": {
       "ar-EG": "360a4857",
@@ -2273,7 +2273,7 @@
     "de-DE": "Willkommen bei der Enterprise Edition",
     "fr-FR": "Bienvenue dans l'édition Entreprise",
     "ko-KR": "엔터프라이즈 에디션에 오신 것을 환영합니다",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(12996-13007)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(13397-13408)"],
     "$id": 10883,
     "$reviewed": {
       "ar-EG": "b4c8ec05",
@@ -2297,7 +2297,7 @@
     "de-DE": "Die Autorisierung wurde erfolgreich überprüft. Alle erweiterten Offline-Funktionen für Unternehmen sind nun vollständig freigeschaltet.",
     "fr-FR": "La vérification de l'autorisation a réussi. Toutes les fonctionnalités avancées hors ligne destinées aux entreprises sont désormais entièrement débloquées.",
     "ko-KR": "인증에 성공했습니다. 모든 오프라인 엔터프라이즈급 고급 기능이 완전히 해제되었습니다.",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(13107-13134)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(13511-13538)"],
     "$id": 11542,
     "$reviewed": {
       "ar-EG": "e5f41f2e",
@@ -2321,7 +2321,7 @@
     "de-DE": "Die Autorisierung ist gültig bis: {date}",
     "fr-FR": "L'autorisation est valable jusqu'au : {date}",
     "ko-KR": "승인은 다음 날짜까지 유효합니다: {date}",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(13467-13484)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(13878-13895)"],
     "$id": 10885,
     "$reviewed": {
       "ar-EG": "bcbf43c6",
@@ -2345,7 +2345,7 @@
     "de-DE": "Übrige Zeit:{time}",
     "fr-FR": "Temps restant:{time}",
     "ko-KR": "남은 시간:{time}",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(13922-13937)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(14340-14355)"],
     "$id": 10886,
     "$reviewed": {
       "ar-EG": "a130b278",
@@ -2369,7 +2369,7 @@
     "de-DE": "Das Fenster wird in wenigen Sekunden automatisch den Aktivierungszyklus abschließen.",
     "fr-FR": "La fenêtre achèvera automatiquement la boucle fermée d'activation dans quelques secondes.",
     "ko-KR": "창은 몇 초 후에 자동으로 활성화 루프를 완료할 것입니다.",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(14221-14240)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(14647-14666)"],
     "$id": 11543,
     "$reviewed": {
       "ar-EG": "850466df",
@@ -2393,7 +2393,7 @@
     "de-DE": "Schritt 1: Kaufen Sie auf der offiziellen Website eine Offline-Unternehmenslizenz und erhalten Sie den Lizenzschlüssel.",
     "fr-FR": "Première étape : acheter une licence d'entreprise hors ligne sur le site officiel et obtenir le code d'activation",
     "ko-KR": "1단계: 공식 웹사이트에서 오프라인 기업용 라이선스를 구매하고 라이선스 코드를 받기",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(15319-15344)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(15773-15798)"],
     "$id": 11544,
     "$reviewed": {
       "ar-EG": "53fdf9a8",
@@ -2417,7 +2417,7 @@
     "de-DE": "Besuchen Sie die offizielle Website, um eine Offline-Unternehmenslizenz zu erwerben",
     "fr-FR": "Rendez-vous sur le site officiel pour acheter une licence d'entreprise hors ligne",
     "ko-KR": "공식 웹사이트에서 오프라인 기업용 라이선스를 구매하세요",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(15954-15970)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(16421-16437)"],
     "$id": 11545,
     "$reviewed": {
       "ar-EG": "8009eb55",
@@ -2441,7 +2441,7 @@
     "de-DE": "Link wurde kopiert",
     "fr-FR": "Le lien a été copié",
     "ko-KR": "링크를 복사했습니다.",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(17180-17189)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(17670-17679)"],
     "$id": 11546,
     "$reviewed": {
       "ar-EG": "12601ae1",
@@ -2465,7 +2465,7 @@
     "de-DE": "Link mit einem Klick kopieren",
     "fr-FR": "Copier le lien en un clic",
     "ko-KR": "한 번의 클릭으로 링크 복사하기",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(17344-17354)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(17839-17849)"],
     "$id": 11547,
     "$reviewed": {
       "ar-EG": "bbe1e012",
@@ -2489,7 +2489,7 @@
     "de-DE": "Das Gerät ist derzeit offline.",
     "fr-FR": "L'appareil est actuellement hors ligne.",
     "ko-KR": "현재 장치가 오프라인 상태입니다.",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(17890-17904)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(18395-18409)"],
     "$id": 11548,
     "$reviewed": {
       "ar-EG": "aa8b2e36",
@@ -2513,7 +2513,7 @@
     "de-DE": "Die Webseite lässt sich nicht direkt öffnen.",
     "fr-FR": "Impossible d'ouvrir directement la page Web",
     "ko-KR": "웹페이지를 직접 열 수 없습니다",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(18038-18050)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(18545-18557)"],
     "$id": 11549,
     "$reviewed": {
       "ar-EG": "8b54fd4a",
@@ -2537,7 +2537,7 @@
     "de-DE": "Bitte klicken Sie auf die Schaltfläche oben, um den Kauf-Link mit einem Klick zu kopieren, und senden Sie ihn an einen Computer oder einen mobilen Browser mit Internetverbindung, um den Kauf abzuschließen. Der Link enthält bereits die Geräte-ID Ihres Geräts; nach der Zahlung wird der entsprechende individuelle Autorisierungscode generiert.",
     "fr-FR": "Cliquez sur le bouton ci-dessus pour copier le lien d'achat en un seul clic, puis envoyez-le vers un ordinateur ou un navigateur mobile connecté à Internet pour l'ouvrir et effectuer l'achat. Ce lien contient l'identifiant de votre appareil ; une fois le paiement effectué, un code d'autorisation unique sera généré.",
     "ko-KR": "상단의 버튼을 클릭하여 구매 링크를 한 번에 복사한 후, 인터넷에 연결된 컴퓨터나 휴대폰 브라우저로 전송하여 열어 구매해 주세요. 이 링크에는 기기 식별 정보가 내장되어 있어, 결제 후 해당 기기에 대한 전용 인증 코드가 생성됩니다.",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(18140-18229)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(18651-18741)"],
     "$id": 11550,
     "$reviewed": {
       "ar-EG": "9dc6dfb3",
@@ -2561,7 +2561,7 @@
     "de-DE": "Schritt 2: Offline-Autorisierungscode eingeben",
     "fr-FR": "Deuxième étape : saisir le code d'autorisation hors ligne",
     "ko-KR": "2단계: 오프라인 인증 코드 입력",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(19018-19033)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(19549-19564)"],
     "$id": 11551,
     "$reviewed": {
       "ar-EG": "e2b9a866",
@@ -2585,7 +2585,7 @@
     "de-DE": "Eingabe löschen",
     "fr-FR": "Effacer le contenu du champ de saisie",
     "ko-KR": "입력 내용 지우기",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(19408-19416)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(19951-19959)"],
     "$id": 11552,
     "$reviewed": {
       "ar-EG": "92798a41",
@@ -2609,7 +2609,7 @@
     "de-DE": "Fügen Sie hier den Offline-Autorisierungscode ein...",
     "fr-FR": "Collez le code d'autorisation hors ligne ici...",
     "ko-KR": "여기에 오프라인 인증 코드를 붙여넣으세요...",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(19621-19637)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(20173-20189)"],
     "$id": 11553,
     "$reviewed": {
       "ar-EG": "b17f2597",
@@ -2633,7 +2633,7 @@
     "de-DE": "Es wurden {count} Zeichen eingegeben",
     "fr-FR": "{count} caractères ont été saisis",
     "ko-KR": "{count} 자를 입력했습니다.",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(20704-20723)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(21277-21296)"],
     "$id": 11554,
     "$reviewed": {
       "ar-EG": "24347c27",
@@ -2657,7 +2657,7 @@
     "de-DE": "Der Offline-Autorisierungscode ist ein sicherer, verschlüsselter Text im Langformat.",
     "fr-FR": "Le code d'autorisation hors ligne est un texte chiffré sécurisé au format long",
     "ko-KR": "오프라인 인증 코드는 긴 형식의 보안 암호문입니다.",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(20868-20885)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(21444-21461)"],
     "$id": 11555,
     "$reviewed": {
       "ar-EG": "37bbda99",
@@ -2681,7 +2681,7 @@
     "de-DE": "Wird überprüft...",
     "fr-FR": "Vérification en cours...",
     "ko-KR": "확인 중...",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(21217-21227)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(21801-21811)"],
     "$id": 11556,
     "$reviewed": {
       "ar-EG": "a786bc53",
@@ -2705,7 +2705,7 @@
     "de-DE": "Jetzt aktivieren",
     "fr-FR": "Activer maintenant",
     "ko-KR": "지금 활성화",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(21654-21662)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(22247-22255)"],
     "$id": 11557,
     "$reviewed": {
       "ar-EG": "c98273f2",
@@ -2729,7 +2729,7 @@
     "de-DE": "Die Autorisierungsprüfung ist fehlgeschlagen",
     "fr-FR": "La vérification de l'autorisation a échoué",
     "ko-KR": "인증에 실패했습니다.",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(22307-22318)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(22917-22928)"],
     "$id": 11558,
     "$reviewed": {
       "ar-EG": "50209600",
@@ -2753,7 +2753,7 @@
     "de-DE": "Rein lokale Offline-Signaturprüfung",
     "fr-FR": "Vérification des signatures hors ligne, entièrement locale",
     "ko-KR": "완전한 로컬 오프라인 서명 검증",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(22941-22952)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(23566-23577)"],
     "$id": 11559,
     "$reviewed": {
       "ar-EG": "0d2c87fa",
@@ -2777,7 +2777,7 @@
     "de-DE": "Hardware-Geräte-Fingerabdruck-Zuordnung",
     "fr-FR": "Liaison d'empreintes digitales aux périphériques matériels",
     "ko-KR": "하드웨어 기기 지문 등록",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(23166-23178)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(23795-23807)"],
     "$id": 11560,
     "$reviewed": {
       "ar-EG": "c788dac3",
@@ -2801,7 +2801,7 @@
     "de-DE": "Dauerhafte oder zeitlich flexible Lizenzierung",
     "fr-FR": "Licence permanente ou à durée flexible",
     "ko-KR": "영구 또는 주기별 유연한 라이선스",
-    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(23390-23403)"],
+    "$files": ["src/renderer/components/tier/ActivationCodeSection.tsx(24023-24036)"],
     "$id": 11561,
     "$reviewed": {
       "ar-EG": "47a3cb33",
