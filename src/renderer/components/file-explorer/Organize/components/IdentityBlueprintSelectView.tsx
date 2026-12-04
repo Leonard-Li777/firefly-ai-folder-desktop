@@ -77,9 +77,7 @@ export function ReadonlyDirectoryTree({
               />
               <span className="font-medium text-foreground/90 truncate">{node.name}</span>
             </div>
-            {hasChildren && (
-              <ReadonlyDirectoryTree nodes={node.subdirectories} depth={depth + 1} />
-            )}
+            {hasChildren && <ReadonlyDirectoryTree nodes={node.subdirectories} depth={depth + 1} />}
           </div>
         )
       })}
@@ -104,7 +102,10 @@ const StructureCard: React.FC<{
         {/* 目录结构名（虚拟目录名） */}
         <div className="flex items-center gap-2 min-w-0">
           <MaterialIcon icon="folder_special" className="text-primary text-base shrink-0" />
-          <h4 className="text-sm font-bold text-foreground truncate flex-1 min-w-0" title={struct.name}>
+          <h4
+            className="text-sm font-bold text-foreground truncate flex-1 min-w-0"
+            title={struct.name}
+          >
             {struct.name}
           </h4>
           <Badge
@@ -177,6 +178,9 @@ export const IdentityBlueprintSelectView: React.FC<IdentityBlueprintSelectViewPr
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null)
   const isFirstRenderRef = useRef<boolean>(true)
   const hasInitializedTreeRef = useRef<boolean>(false)
+  // 持有最新 fileIds 引用，避免后台分析队列逐个完成文件触发 fileIds 变动时重跑匹配并刷新目录列表区
+  const fileIdsRef = useRef<number[] | undefined>(fileIds)
+  fileIdsRef.current = fileIds
 
   // 执行身份与结构协同推荐
   const executeMatching = useCallback(
@@ -186,7 +190,7 @@ export const IdentityBlueprintSelectView: React.FC<IdentityBlueprintSelectViewPr
       try {
         const res = await window.electronAPI.organizeRealDirectory.matchPerspectivesAndStructures({
           workspaceId,
-          fileIds: fileIds || [],
+          fileIds: fileIdsRef.current || [],
           naturalLanguagePrompt: userPrompt.trim(),
           language: (activeLanguage as any) || 'zh-CN'
         })
@@ -224,7 +228,7 @@ export const IdentityBlueprintSelectView: React.FC<IdentityBlueprintSelectViewPr
         }
       }
     },
-    [workspaceId, fileIds, activeLanguage]
+    [workspaceId, activeLanguage]
   )
 
   // 首启与防抖触发匹配
@@ -260,7 +264,9 @@ export const IdentityBlueprintSelectView: React.FC<IdentityBlueprintSelectViewPr
       const nameMatch = (item.name || '').toLowerCase().includes(searchKeyword)
       const descMatch = (item.description || '').toLowerCase().includes(searchKeyword)
       const tagMatch = (item.taskTags || []).some(t => t.toLowerCase().includes(searchKeyword))
-      const breadcrumbMatch = (item.breadcrumbs || []).some(b => b.toLowerCase().includes(searchKeyword))
+      const breadcrumbMatch = (item.breadcrumbs || []).some(b =>
+        b.toLowerCase().includes(searchKeyword)
+      )
       const idMatch = (item.identityId || '').toLowerCase().includes(searchKeyword)
       const aliasMatch = (item.aliases || []).some(a => a.toLowerCase().includes(searchKeyword))
       return nameMatch || descMatch || tagMatch || breadcrumbMatch || idMatch || aliasMatch
@@ -326,9 +332,7 @@ export const IdentityBlueprintSelectView: React.FC<IdentityBlueprintSelectViewPr
 
   // 切换勾选身份
   const handleToggleIdentity = (id: string) => {
-    setSelectedIdentityIds(prev =>
-      prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]
-    )
+    setSelectedIdentityIds(prev => (prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]))
   }
 
   // 展开/收起 Domain
@@ -559,10 +563,14 @@ export const IdentityBlueprintSelectView: React.FC<IdentityBlueprintSelectViewPr
                 {searchKeyword ? (
                   <>
                     <MaterialIcon icon="filter_list" className="text-xs text-primary" />
-                    <span>{t('搜索结果 ({count} 个身份)', { count: filteredIdentities.length })}</span>
+                    <span>
+                      {t('搜索结果 ({count} 个身份)', { count: filteredIdentities.length })}
+                    </span>
                   </>
                 ) : (
-                  <span>{t('全量身份库 ({count} 个身份)', { count: recommendedIdentities.length })}</span>
+                  <span>
+                    {t('全量身份库 ({count} 个身份)', { count: recommendedIdentities.length })}
+                  </span>
                 )}
               </span>
               {filteredIdentities.length > 0 && (
@@ -580,7 +588,10 @@ export const IdentityBlueprintSelectView: React.FC<IdentityBlueprintSelectViewPr
               {domainGroups.map(d => {
                 const isDomainOpen = expandedDomains.has(d.domainId)
                 return (
-                  <div key={d.domainId} className="rounded-xl border border-border/60 bg-card overflow-hidden">
+                  <div
+                    key={d.domainId}
+                    className="rounded-xl border border-border/60 bg-card overflow-hidden"
+                  >
                     {/* Domain L1 */}
                     <button
                       type="button"
@@ -642,7 +653,9 @@ export const IdentityBlueprintSelectView: React.FC<IdentityBlueprintSelectViewPr
                                         <div className="flex items-center gap-2 min-w-0 pr-1">
                                           <Checkbox
                                             checked={isChecked}
-                                            onCheckedChange={() => handleToggleIdentity(item.identityId)}
+                                            onCheckedChange={() =>
+                                              handleToggleIdentity(item.identityId)
+                                            }
                                             className="h-3.5 w-3.5"
                                           />
                                           <span className="truncate">{item.name}</span>
@@ -674,7 +687,10 @@ export const IdentityBlueprintSelectView: React.FC<IdentityBlueprintSelectViewPr
               })}
               {domainGroups.length === 0 && searchKeyword && (
                 <div className="py-8 px-4 text-center rounded-xl border border-dashed border-border/80 bg-muted/10 space-y-2">
-                  <MaterialIcon icon="search_off" className="text-3xl text-muted-foreground/60 mx-auto" />
+                  <MaterialIcon
+                    icon="search_off"
+                    className="text-3xl text-muted-foreground/60 mx-auto"
+                  />
                   <p className="text-xs font-semibold text-foreground/80">
                     {t('未找到匹配“{keyword}”的身份', { keyword: prompt.trim() })}
                   </p>
@@ -703,9 +719,7 @@ export const IdentityBlueprintSelectView: React.FC<IdentityBlueprintSelectViewPr
           <div className="flex items-center justify-between">
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-sm font-bold text-foreground">
-                  {t('推荐候选目录结构')}
-                </h3>
+                <h3 className="text-sm font-bold text-foreground">{t('推荐候选目录结构')}</h3>
                 {displayStructures.length > 0 && (
                   <Badge variant="outline" className="text-xs">
                     {t('{count} 个匹配方案', { count: displayStructures.length })}
