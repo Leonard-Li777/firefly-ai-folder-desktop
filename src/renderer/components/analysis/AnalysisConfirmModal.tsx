@@ -274,7 +274,13 @@ export function AnalysisConfirmModal() {
                 {t('{count} 个', { count: analyzedCount })}
               </span>
             </div>
-            <div className="flex-1 h-[300px] min-h-[240px] border border-border/80 rounded-lg overflow-auto relative bg-muted/20">
+            {/* 必须锁定确定高度 + overflow-hidden（禁写 flex-1 + overflow-auto）：
+                DialogContent 仅设 max-h-[85vh] 无定高，若外层允许被子内容撑开，
+                FileList 的 ResizeObserver(containerHeight) → VirtualList(height) 会形成无限增高死循环 */}
+            <div
+              data-testid="confirm-modal-file-list-container"
+              className="h-[300px] min-h-[240px] max-h-[42vh] shrink-0 border border-border/80 rounded-lg overflow-hidden relative bg-muted/20"
+            >
               <FileList
                 files={mappedFiles}
                 directories={[]}

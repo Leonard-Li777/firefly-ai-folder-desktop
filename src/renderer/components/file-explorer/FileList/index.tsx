@@ -945,7 +945,7 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
       />
 
       <div
-        className="flex-1 overflow-hidden"
+        className="flex-1 min-h-0 overflow-hidden"
         ref={listWrapperRef}
         data-scroll-container="virtual-file-list"
         style={{
