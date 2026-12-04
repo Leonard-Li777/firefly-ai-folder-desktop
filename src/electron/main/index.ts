@@ -818,9 +818,10 @@ ConfigOrchestrator.getInstance().onValueChange<string>(
         userTierService.syncToCache(machineId).catch(err => {
           logger.error(LogCategory.MAIN, '语言切换后同步失败:', err)
         })
-        // 重新同步云端对应语言的配置
+        // 重新同步云端对应语言的配置（forceFull=true：单主库 system_config 为多语种共享表，
+        // 切回历史曾同步过的语言时必须忽略旧水位全量重拉，避免 LATEST_NEWS 等停留在上一语种）
         ConfigDbManager.getInstance()
-          .syncFromCloud()
+          .syncFromCloud({ forceFull: true })
           .catch(err => {
             logger.error(LogCategory.MAIN, '语言切换后同步云端配置失败:', err)
           })
