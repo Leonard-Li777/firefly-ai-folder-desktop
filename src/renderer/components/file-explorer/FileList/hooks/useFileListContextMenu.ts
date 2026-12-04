@@ -4,7 +4,7 @@ import { FileType } from '../types'
 import { DirectoryItem } from '@firefly/types'
 import { ContextMenuItem } from '../../../common/ContextMenu'
 import { t } from '@app/languages'
-import { LogCategory, logger } from '@firefly/shared'
+import { FileCategory, isCategory, LogCategory, logger } from '@firefly/shared'
 import { toast } from '../../../common/Toast'
 import { useAnalysisQueueStore } from '../../../../stores/analysis-queue-store'
 import { usePreviewOverlayStore } from '../../../../stores/preview-overlay-store'
@@ -245,31 +245,46 @@ export const useFileListContextMenu = ({
           }
         }
       },
-      ...(!isDirectory
-        ? [
-            {
-              label: t('在外部应用中精准定位打开'),
-              icon: 'launch',
-              onClick: async () => {
-                try {
-                  const rawCat = (item as any).category
-                  const cat = typeof rawCat === 'object' && rawCat !== null ? rawCat.label : rawCat
-                  const outcome = await window.electronAPI!.utils.launchExternalDeepLink({
-                    filePath: item.path,
-                    category: cat || '',
-                    seekSeconds: (item as any).matchedChunk?.startSec
-                  })
-                  if (outcome.fallbackToDefault) {
-                    toast.info(t('未检测到支持精准定位的外部应用，已按默认方式打开'))
-                  }
-                } catch (error: any) {
-                  logger.error(LogCategory.RENDERER, '外部深链定位打开失败:', error)
-                  toast.error(t('打开文件失败'))
+      ...(() => {
+        if (isDirectory || pageId !== PAGE_IDS.SEARCH_OVERLAY) return []
+        const videoSliceStartSec =
+          (item as any).matchedChunk?.startSec ?? (item as any).matchedChunks?.[0]?.startSec
+        const isVideoFile = Boolean(
+          ((item as any).extension && isCategory((item as any).extension, FileCategory.VIDEO)) ||
+          (item.path && isCategory(item.path, FileCategory.VIDEO)) ||
+          (item.name && isCategory(item.name, FileCategory.VIDEO))
+        )
+        if (
+          !isVideoFile ||
+          typeof videoSliceStartSec !== 'number' ||
+          !Number.isFinite(videoSliceStartSec)
+        ) {
+          return []
+        }
+        return [
+          {
+            label: t('在外部播放器打开此片段'),
+            icon: 'launch',
+            onClick: async () => {
+              try {
+                const rawCat = (item as any).category
+                const cat = typeof rawCat === 'object' && rawCat !== null ? rawCat.label : rawCat
+                const outcome = await window.electronAPI!.utils.launchExternalDeepLink({
+                  filePath: item.path,
+                  category: cat || '',
+                  seekSeconds: videoSliceStartSec
+                })
+                if (outcome.fallbackToDefault) {
+                  toast.info(t('未检测到支持精准定位的外部应用，已按默认方式打开'))
                 }
+              } catch (error: any) {
+                logger.error(LogCategory.RENDERER, '外部深链定位打开失败:', error)
+                toast.error(t('打开文件失败'))
               }
-            } as ContextMenuItem
-          ]
-        : []),
+            }
+          } as ContextMenuItem
+        ]
+      })(),
       {
         label: t('复制文件路径'),
         icon: 'content_copy',
