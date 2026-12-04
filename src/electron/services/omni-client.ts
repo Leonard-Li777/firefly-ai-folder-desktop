@@ -970,22 +970,40 @@ export class OmniClient {
    * `profile`/`dim` 必须随当前嵌入档位传入：gemma_unified 下由 Omni 端 EmbeddingGemma
    * 文本塔编码（与库内 gemma 槽位同空间）；缺省按 classic_light（bekko-a8m 384d）处理。
    * 严禁在 gemma 档位下省略 profile——那会让 Omni 端回退加载 bekko-a8m。
+   *
+   * 防重试雪崩契约：段落对齐属于非关键摘要富化路径（失败直接降级首段摘要），
+   * 默认 fail-fast（timeoutMs=3000ms、retries=0），严禁沿用 8s×3 次重试阻塞 Phase 2 25 秒。
    */
   async matchPassages(
     query: string,
     items: OmniMatchPassagesItem[],
-    options?: { profile?: string; dim?: number }
+    options?: {
+      profile?: string
+      dim?: number
+      timeoutMs?: number
+      retries?: number
+      budgetMs?: number
+    }
   ): Promise<OmniMatchPassagesResponse | null> {
     if (!items.length) return { matches: [], durationMs: 0 }
-    return this.request<OmniMatchPassagesResponse>('/api/v1/vector/match-passages', {
-      method: 'POST',
-      body: JSON.stringify({
-        query,
-        items,
-        profile: options?.profile,
-        dim: options?.dim
-      })
-    })
+    const timeoutMs = options?.timeoutMs ?? 3000
+    const retries = options?.retries ?? 0
+    const budgetMs = Math.max(100, Math.floor(options?.budgetMs ?? Math.max(500, timeoutMs - 500)))
+    return this.request<OmniMatchPassagesResponse>(
+      '/api/v1/vector/match-passages',
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          query,
+          items,
+          profile: options?.profile,
+          dim: options?.dim,
+          budgetMs
+        })
+      },
+      timeoutMs,
+      retries
+    )
   }
 
   /**
