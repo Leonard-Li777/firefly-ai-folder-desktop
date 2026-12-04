@@ -1,0 +1,80 @@
+// @vitest-environment jsdom
+import React from 'react'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { render, waitFor } from '@testing-library/react'
+import fs from 'node:fs'
+import path from 'node:path'
+
+const mockFileViewerProps = vi.fn()
+
+vi.mock('@file-viewer/react', () => ({
+  default: React.forwardRef((props: any, _ref) => {
+    mockFileViewerProps(props)
+    return (
+      <div data-testid="mock-file-viewer" className={props.className} tabIndex={props.tabIndex} />
+    )
+  })
+}))
+
+vi.mock('@file-viewer/preset-standard', () => ({
+  default: {}
+}))
+
+vi.mock('@file-viewer/core/assets', () => ({
+  setDefaultFileViewerAssetBaseUrl: vi.fn()
+}))
+
+vi.mock('../../../stores/config-store', () => ({
+  useConfigStore: (selector: (s: { config: { language: string } }) => unknown) =>
+    selector({ config: { language: 'zh-CN' } })
+}))
+
+import { FlyfishPreview } from '../FlyfishPreview'
+
+describe('FlyfishPreview 底部工具栏自动隐藏与紧凑配置', () => {
+  beforeEach(() => {
+    mockFileViewerProps.mockClear()
+    ;(window as any).electronAPI = undefined
+  })
+
+  it('为预览容器与 FileViewer 宿主配置可聚焦属性和自动隐藏样式类，并启用 compact 紧凑工具栏', async () => {
+    const { container, findByTestId } = render(
+      <FlyfishPreview filePath="D:\\docs\\sample.pdf" fileName="sample.pdf" theme="light" />
+    )
+
+    const viewerEl = await findByTestId('mock-file-viewer')
+    const wrapper = container.firstElementChild as HTMLElement
+
+    expect(wrapper.className).toContain('flyfish-preview-container')
+    expect(wrapper.getAttribute('tabindex')).toBe('-1')
+    expect(viewerEl.className).toContain('flyfish-preview-host')
+    expect(viewerEl.getAttribute('tabindex')).toBe('-1')
+
+    await waitFor(() => {
+      expect(mockFileViewerProps).toHaveBeenCalled()
+    })
+
+    const lastCallProps = mockFileViewerProps.mock.calls.at(-1)?.[0]
+    expect(lastCallProps.options.styleIsolation).toBe('shadow')
+    expect(lastCallProps.options.ui).toEqual({ density: 'compact' })
+    expect(lastCallProps.options.toolbar).toEqual({
+      position: 'bottom-right',
+      theme: false
+    })
+  })
+
+  it('styles.css 通过 ::part(toolbar) 默认隐藏悬浮条并在 focus-within / hover 时显示', () => {
+    const cssPath = path.resolve(__dirname, '../FlyfishPreview/styles.css')
+    const css = fs.readFileSync(cssPath, 'utf-8')
+
+    expect(css).toContain('.flyfish-preview-host::part(toolbar)')
+    expect(css).toContain('opacity: 0')
+    expect(css).toContain('pointer-events: none')
+    expect(css).toContain(
+      '.flyfish-preview-container:focus-within .flyfish-preview-host::part(toolbar)'
+    )
+    expect(css).toContain('.flyfish-preview-container:hover .flyfish-preview-host::part(toolbar)')
+    expect(css).toContain('opacity: 1')
+    expect(css).toContain('pointer-events: auto')
+  })
+})

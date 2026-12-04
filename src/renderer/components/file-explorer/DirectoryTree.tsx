@@ -91,7 +91,7 @@ const TreeNode: React.FC<TreeNodeProps> = ({
       <div className="tree-node">
         <div
           className={cn(
-            'tree-node-content',
+            'tree-node-content text-xs',
             'flex items-center px-2 py-1 hover:bg-gray-100 cursor-pointer transition-colors',
             level > 0 && 'pl-' + (level * 4 + 2)
           )}
@@ -125,7 +125,7 @@ const TreeNode: React.FC<TreeNodeProps> = ({
     <div className="tree-node">
       <div
         className={cn(
-          'tree-node-content',
+          'tree-node-content text-xs',
           'flex items-center px-2 py-1 hover:bg-gray-100 cursor-pointer transition-colors',
           isSelected && 'bg-blue-100 hover:bg-blue-200'
         )}

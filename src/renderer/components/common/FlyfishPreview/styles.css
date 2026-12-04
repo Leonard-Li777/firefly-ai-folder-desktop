@@ -1,0 +1,25 @@
+/* Flyfish 预览底部悬浮工具栏自动隐藏：未聚焦且未悬停时淡出，聚焦（含搜索框输入）或鼠标移入预览区时平滑显示 */
+.flyfish-preview-host::part(toolbar) {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(6px);
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease;
+}
+
+.flyfish-preview-container:focus-within .flyfish-preview-host::part(toolbar),
+.flyfish-preview-container:hover .flyfish-preview-host::part(toolbar),
+.flyfish-preview-host:focus-within::part(toolbar),
+.flyfish-preview-host:hover::part(toolbar) {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flyfish-preview-host::part(toolbar) {
+    transition: none;
+    transform: none;
+  }
+}

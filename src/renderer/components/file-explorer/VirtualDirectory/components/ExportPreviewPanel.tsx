@@ -26,7 +26,9 @@ const TreeNode: React.FC<{
   expandAll?: boolean | null
 }> = ({ node, level, expandAll }) => {
   // 默认展开前 3 级节点或包含文件的节点，深层目录也可通过 expandAll 一键展开，避免一次性在 DOM 树中渲染上万个文件节点
-  const [isExpanded, setIsExpanded] = useState(() => level < 3 || (node.files && node.files.length > 0))
+  const [isExpanded, setIsExpanded] = useState(
+    () => level < 3 || (node.files && node.files.length > 0)
+  )
   const hasChildren = node.subdirectories && node.subdirectories.length > 0
   const hasFiles = node.files && node.files.length > 0
 
@@ -53,7 +55,12 @@ const TreeNode: React.FC<{
       <div>
         {hasChildren &&
           node.subdirectories.map((child, idx) => (
-            <TreeNode key={`${child.name}-${idx}`} node={child} level={level + 1} expandAll={expandAll} />
+            <TreeNode
+              key={`${child.name}-${idx}`}
+              node={child}
+              level={level + 1}
+              expandAll={expandAll}
+            />
           ))}
       </div>
     )
@@ -109,7 +116,12 @@ const TreeNode: React.FC<{
         <div className="relative">
           {hasChildren &&
             node.subdirectories.map((child, idx) => (
-              <TreeNode key={`${child.name}-${idx}`} node={child} level={level + 1} expandAll={expandAll} />
+              <TreeNode
+                key={`${child.name}-${idx}`}
+                node={child}
+                level={level + 1}
+                expandAll={expandAll}
+              />
             ))}
           {hasFiles && (
             <>
@@ -123,7 +135,7 @@ const TreeNode: React.FC<{
                     icon="description"
                     className="text-xs text-muted-foreground/50 mr-2 shrink-0"
                   />
-                  <span className="text-[11px] text-muted-foreground/80 truncate flex-1 min-w-0">
+                  <span className="text-xs text-muted-foreground/80 truncate flex-1 min-w-0">
                     {swapFileNameDisplay
                       ? file.name || file.smartName || file.originalPath || ''
                       : file.smartName || file.name || file.originalPath}
@@ -132,7 +144,7 @@ const TreeNode: React.FC<{
               ))}
               {remainingFilesCount > 0 && (
                 <div
-                  className="py-1 px-2 text-[10px] text-muted-foreground/60 italic"
+                  className="py-1 px-2 text-xs text-muted-foreground/60 italic"
                   style={{ paddingLeft: `${(level + 1) * 16 + 18}px` }}
                 >
                   ... {t('等 {{count}} 个文件', { count: remainingFilesCount })}
@@ -235,10 +247,7 @@ export const ExportPreviewPanel: React.FC<ExportPreviewPanelProps> = ({
             onClick={() => setExpandAll(prev => (prev === true ? false : true))}
             title={expandAll ? t('全部折叠') : t('全部展开')}
           >
-            <MaterialIcon
-              icon={expandAll ? 'unfold_less' : 'unfold_more'}
-              className="text-xs"
-            />
+            <MaterialIcon icon={expandAll ? 'unfold_less' : 'unfold_more'} className="text-xs" />
             {expandAll ? t('全部折叠') : t('全部展开')}
           </button>
           <span className="text-[10px] font-bold text-muted-foreground bg-muted px-2 py-0.5 rounded-full font-mono">
