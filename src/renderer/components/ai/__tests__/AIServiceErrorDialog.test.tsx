@@ -108,4 +108,49 @@ describe('AIServiceErrorDialog 点击查看原因弹窗渲染锁', () => {
 
     expect(screen.queryByRole('dialog')).toBeNull()
   })
+
+  it('非云端模式下 snapshot.lastError 为空但 raw.last_error 有值时，同步展示引擎真实错误并提供「在引擎中查看」', () => {
+    useEngineStore.setState({
+      snapshot: {
+        connected: true,
+        lastError: null,
+        raw: {
+          status: 'error',
+          last_error: '未检测到已安装或硬件兼容的计算引擎，请先在引擎管理中下载适配引擎包'
+        }
+      },
+      loading: false
+    })
+
+    render(<AIServiceErrorDialog open={true} onClose={vi.fn()} />)
+
+    expect(
+      screen.getByText(/未检测到已安装或硬件兼容的计算引擎，请先在引擎管理中下载适配引擎包/)
+    ).toBeTruthy()
+    expect(screen.getByRole('button', { name: /在引擎中查看/ })).toBeTruthy()
+  })
+
+  it('非云端模式下点击「重试启动」会先强制调用 engineBridge.start() 再触发初始化', async () => {
+    const startMock = vi.fn().mockResolvedValue(true)
+    const initMock = vi.fn().mockResolvedValue({ success: true })
+    ;(window as any).electronAPI = {
+      engineBridge: { start: startMock },
+      aiService: {
+        initialize: initMock,
+        getStatus: vi.fn().mockResolvedValue(AIServiceStatus.IDLE),
+        getCurrentPhase: vi.fn().mockResolvedValue('runtime'),
+        getCapabilities: vi.fn().mockResolvedValue(null)
+      }
+    }
+
+    render(<AIServiceErrorDialog open={true} onClose={vi.fn()} />)
+
+    const retryBtn = screen.getByRole('button', { name: /重试启动/ })
+    fireEvent.click(retryBtn)
+
+    await vi.waitFor(() => {
+      expect(startMock).toHaveBeenCalledTimes(1)
+      expect(initMock).toHaveBeenCalledTimes(1)
+    })
+  })
 })

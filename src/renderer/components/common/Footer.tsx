@@ -222,8 +222,15 @@ export function Footer() {
         return candidate.trim()
       }
     }
+    if (currentAiServiceMode !== 'cloud') {
+      const engineErr =
+        engineSnapshot?.lastError || engineSnapshot?.raw?.last_error || engineSnapshot?.raw?.error
+      if (typeof engineErr === 'string' && engineErr.trim()) {
+        return engineErr.trim()
+      }
+    }
     return t('AI服务异常')
-  }, [error, lastError, activeLanguage])
+  }, [error, lastError, currentAiServiceMode, engineSnapshot, activeLanguage])
 
   // CPU 模式下的专用错误文案映射
   const cpuErrorMessage = useMemo(() => {
