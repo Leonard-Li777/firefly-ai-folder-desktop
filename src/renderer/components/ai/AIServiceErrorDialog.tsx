@@ -123,9 +123,16 @@ export const AIServiceErrorDialog: React.FC<IAIServiceErrorDialogProps> = ({
   const { error: storeError } = useAIServiceError()
   const lastError = useModelStore(s => s.lastError)
   const modelMode = useModelStore(s => s.modelMode)
-  const engineLastError = useEngineStore(s => s.snapshot?.lastError)
+  const engineLastError = useEngineStore(
+    s => s.snapshot?.lastError || s.snapshot?.raw?.last_error || s.snapshot?.raw?.error || null
+  )
 
   const error = useMemo(() => {
+    const normalizedEngineLastError =
+      modelMode !== 'cloud' && typeof engineLastError === 'string' && engineLastError.trim()
+        ? engineLastError.trim()
+        : null
+
     // 融合 storeError 与 lastError，优先展示包含 details 的最丰富错误信息
     if (storeError) {
       if (
@@ -144,6 +151,15 @@ export const AIServiceErrorDialog: React.FC<IAIServiceErrorDialogProps> = ({
           'AIServiceErrorDialog'
         )
       }
+      // storeError 仅为无具体详情的通用未知错误时，优先补全引擎侧真实错误信息
+      if (
+        normalizedEngineLastError &&
+        storeError.code === AIErrorType.UNKNOWN_ERROR &&
+        (!storeError.details || storeError.details === t('AI服务异常'))
+      ) {
+        const normalized = ErrorNormalizer.normalize(normalizedEngineLastError, undefined, 'engine')
+        return { ...normalized, context: { ...(normalized.context || {}), source: 'engine' } }
+      }
       return storeError
     }
     if (lastError) {
@@ -157,8 +173,9 @@ export const AIServiceErrorDialog: React.FC<IAIServiceErrorDialogProps> = ({
       return ErrorNormalizer.normalize(lastError, undefined, 'AIServiceErrorDialog')
     }
     // 非云端模式下回退到引擎桥接快照中的最近错误，避免仅有 ERROR 状态时丢失具体原因
-    if (modelMode !== 'cloud' && engineLastError && engineLastError.trim()) {
-      return ErrorNormalizer.normalize(engineLastError.trim(), undefined, 'AIServiceErrorDialog')
+    if (normalizedEngineLastError) {
+      const normalized = ErrorNormalizer.normalize(normalizedEngineLastError, undefined, 'engine')
+      return { ...normalized, context: { ...(normalized.context || {}), source: 'engine' } }
     }
     // 弹窗已由用户主动打开但所有错误字段均为空（例如 serviceStatus === ERROR 但未附带 error 载荷）：
     // 构造规范化兜底错误对象，避免组件返回 null 导致点击「AI服务异常，点击查看原因」无响应
@@ -175,17 +192,20 @@ export const AIServiceErrorDialog: React.FC<IAIServiceErrorDialogProps> = ({
   // PRD-0049：原「以 CPU 模式启动」入口已清退（引擎切换归萤核AI引擎 engineBridge.switchBackend）
 
   /**
-   * 处理重试
+   * 处理重试：非云端模式下先强制唤醒/拉起外部引擎（重置熔断器与节流窗口），再触发 AI 服务初始化
    */
   const handleRetry = useCallback(async () => {
     try {
+      if (modelMode !== 'cloud') {
+        await window.electronAPI?.engineBridge?.start?.()
+      }
       await initializeAIService()
       onClose()
     } catch (error) {
       // 错误会被store自动处理
       logger.error(LogCategory.AI_SERVICE, '重试初始化失败:', error)
     }
-  }, [initializeAIService, onClose])
+  }, [initializeAIService, modelMode, onClose])
 
   /**
    * 处理重新部署
@@ -222,10 +242,11 @@ export const AIServiceErrorDialog: React.FC<IAIServiceErrorDialogProps> = ({
   const getErrorInfo = useCallback(
     (inputError: any): IErrorInfo => {
       // 1. 规范化错误：处理 inputError 可能是 AIServiceError 对象、Error 对象或字符串的情况
+      // 保留原始来源（如 'engine'），避免被 'AIServiceErrorDialog' 覆盖导致 isEngineSourcedError 误判
       const aiError = ErrorNormalizer.normalize(
         inputError,
         (inputError?.code || inputError?.type) as AIErrorType,
-        'AIServiceErrorDialog'
+        inputError?.context?.source || 'AIServiceErrorDialog'
       )
 
       // 2. 获取完整的错误详情（从共享的 ErrorNormalizer 获取）
@@ -340,7 +361,7 @@ export const AIServiceErrorDialog: React.FC<IAIServiceErrorDialogProps> = ({
       }
 
       // engine 错误：跳转到引擎应用查看专业分析与建议（职责分离）
-      if (isEngineSourcedError(aiError)) {
+      if (isEngineSourcedError(inputError) || isEngineSourcedError(aiError)) {
         actions.unshift({
           label: t('在引擎中查看'),
           action: async () => {

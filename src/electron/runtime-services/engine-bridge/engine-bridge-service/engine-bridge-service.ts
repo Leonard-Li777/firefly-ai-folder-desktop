@@ -1178,12 +1178,30 @@ export class EngineBridgeService {
     if (currentModel) {
       this.lastKnownModel = currentModel
     }
-    // 探活成功即代表引擎在线：清掉历史启动超时等陈旧错误，避免「已就绪却仍显示超时」
-    const hadError = this.lastError !== null
-    this.lastError = null
-    // 状态变化（错误清除、模型切换、激活槽位切换、运行状态 ready/processing 切换、从离线恢复）时立即广播，无需等待后续异步操作
+    // 同步引擎侧真实错误信息：严禁在引擎上报 status=error 或携带 last_error 时无条件清空，
+    // 否则桌面端错误弹窗永远退回「发生未知错误 / 详细信息: AI服务异常」
+    const incomingEngineError =
+      (typeof data.last_error === 'string' && data.last_error.trim()) ||
+      (typeof data.error === 'string' && data.error.trim()) ||
+      null
+    const prevLastError = this.lastError
+    if (data.status === 'error' || incomingEngineError) {
+      this.lastError = incomingEngineError ?? this.lastError
+    } else if (
+      data.status === 'ready' ||
+      data.status === 'processing' ||
+      data.status === 'starting'
+    ) {
+      // 推理服务已进入启动/就绪/处理态：清掉历史启动超时等陈旧错误，避免「已就绪却仍显示超时」
+      this.lastError = null
+    } else if (this.hasInstalledEngines !== false) {
+      // stopped 且非未安装待命态：清掉历史启动超时等陈旧桥接错误
+      this.lastError = null
+    }
+    const errorChanged = this.lastError !== prevLastError
+    // 状态变化（错误变更、模型切换、激活槽位切换、运行状态 ready/processing 切换、从离线恢复）时立即广播，无需等待后续异步操作
     if (
-      hadError ||
+      errorChanged ||
       modelChanged ||
       langSlotChanged ||
       embSlotChanged ||
@@ -1934,8 +1952,23 @@ export class EngineBridgeService {
           matchType?: 'best' | 'compatible' | 'fallback'
         }>
         if (Array.isArray(list) && list.length > 0) {
+          const prevHasInstalled = this.hasInstalledEngines
           const hasAnyInstalled = list.some(e => e?.isInstalled === true || e?.installed === true)
           this.hasInstalledEngines = hasAnyInstalled
+          // 引擎从未安装（false）变为已安装（true）：清除旧的未安装错误并自动拉起推理服务，
+          // 解决「初始未安装 llama.cpp 导致失败、后续自动下载安装完成后仍停在 stopped 不拉起」问题
+          if (prevHasInstalled === false && hasAnyInstalled) {
+            this.lastError = null
+            this.lastImplicitStartAt = 0
+            this.broadcastStatus()
+            if (this.lastRawStatus?.status === 'stopped' && (await this.shouldEngineRun())) {
+              logger.info(
+                LogCategory.SYSTEM,
+                '[EngineBridge] 检测到计算引擎已安装就绪，自动拉起推理服务'
+              )
+              this.triggerServiceStartIfNeeded(false, this.lastRawStatus)
+            }
+          }
         }
         const activeBackend = this.lastRawStatus.active_backend || this.lastRawStatus.backend
         if (Array.isArray(list) && activeBackend) {
@@ -2814,6 +2847,9 @@ export class EngineBridgeService {
       if (!ok) {
         if (res.status === 422 || body.code === 'no_engine_installed') {
           this.hasInstalledEngines = false
+          const errMsg = body.error || '未安装本地推理引擎，将由基础引擎保底'
+          this.lastError = errMsg
+          this.broadcastStatus()
           logger.info(
             LogCategory.SYSTEM,
             `[EngineBridge] 引擎未安装或无兼容硬件引擎包，切换至未安装降级待命态: ${body.error || 'no_engine_installed'}`
@@ -2822,17 +2858,22 @@ export class EngineBridgeService {
             ok: false,
             code: 'no_engine_installed',
             canDegrade: true,
-            error: body.error || '未安装本地推理引擎，将由基础引擎保底'
+            error: errMsg
           }
         }
+        const errMsg = body.error || `引擎返回 ${res.status}`
+        this.lastError = errMsg
+        this.broadcastStatus()
         logger.warn(
           LogCategory.SYSTEM,
           `[EngineBridge] 启动 AI 服务失败: ${body.error || res.status}`
         )
+        return { ok: false, error: errMsg }
       } else {
         this.hasInstalledEngines = true
+        this.lastError = null
       }
-      return { ok, error: ok ? undefined : body.error || `引擎返回 ${res.status}` }
+      return { ok: true }
     } catch (err) {
       const error = err instanceof Error ? err.message : String(err)
       logger.warn(LogCategory.SYSTEM, `[EngineBridge] 启动 AI 服务请求失败: ${error}`)

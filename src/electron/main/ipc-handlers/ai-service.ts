@@ -76,7 +76,7 @@ export function registerAIServiceIPCHandlers() {
           const { engineBridgeService } = await import('../../runtime-services/engine-bridge')
           const tier2Online = options?.onlyDeploy
             ? await engineBridgeService.healthCheck().then(s => s !== null)
-            : await engineBridgeService.ensureRunning().catch(() => false)
+            : await engineBridgeService.ensureRunning({ force: true }).catch(() => false)
           logger.debug(
             LogCategory.MAIN,
             `[IPC] Tier 2 引擎探活结果: ${tier2Online ? '在线' : '不可用（将由 Tier 1 保底）'}`
