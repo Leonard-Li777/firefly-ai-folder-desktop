@@ -5282,7 +5282,8 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
       ['自然景观', '山脉'],
       expect.objectContaining({
         profile: 'classic_light',
-        dim: 384
+        dim: 384,
+        skipAutoStart: true
       })
     )
 
@@ -5327,6 +5328,50 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
     })
     expect(pCooldown).toBeUndefined()
     expect(failingEmbed).toHaveBeenCalledTimes(1)
+
+    // 验证分片真落库：第 2 片过程中即使 db.prepare 抛错导致 saveTagEmbeddings 返回 0，第 1 片仍安全持久化，且第 2 片写库失败进入冷却防轰炸
+    clearOntologyTagBackfillState()
+    const { embedAndCacheMissingTags } = await import('../pan-cluster-persistence')
+    const dbChunked = new Database(':memory:')
+    dbChunked.exec(`
+      CREATE TABLE tag_embeddings (
+        tag_key TEXT NOT NULL,
+        embedding_profile TEXT NOT NULL,
+        embedding_dim INTEGER NOT NULL,
+        vector_blob BLOB NOT NULL,
+        updated_at INTEGER NOT NULL,
+        PRIMARY KEY (tag_key, embedding_profile, embedding_dim)
+      );
+    `)
+    const cacheMap = new Map<string, number[]>()
+    let chunkCall = 0
+    const origPrepare = dbChunked.prepare.bind(dbChunked)
+    vi.spyOn(dbChunked, 'prepare').mockImplementation(((sql: string) => {
+      if (chunkCall >= 2 && sql.includes('INSERT OR REPLACE INTO tag_embeddings')) {
+        throw new Error('simulated sqlite write error on chunk 2')
+      }
+      return origPrepare(sql)
+    }) as any)
+    const chunkRes = await embedAndCacheMissingTags({
+      db: dbChunked,
+      candidates: [
+        { tagKey: 'k_chunk_1', text: '分片一' },
+        { tagKey: 'k_chunk_2', text: '分片二' }
+      ],
+      existingCache: cacheMap,
+      embeddingProfile: 'classic_light',
+      embeddingDim: 384,
+      chunkSize: 1,
+      embedFn: async () => {
+        chunkCall += 1
+        return { vectors: [makeVec384(chunkCall + 10)] }
+      }
+    })
+    expect(chunkRes.saved).toBe(1)
+    expect(chunkRes.failedKeys).toEqual(['k_chunk_2'])
+    expect(cacheMap.has('k_chunk_1')).toBe(true)
+    expect(cacheMap.has('k_chunk_2')).toBe(false)
+    dbChunked.close()
 
     db.close()
   })

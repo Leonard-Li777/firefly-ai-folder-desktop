@@ -275,11 +275,12 @@ export async function embedAndCacheMissingTags(params: {
   embedFn:
     | ((
         texts: string[],
-        options: { profile: string; dim: number; timeoutMs: number }
+        options: { profile: string; dim: number; timeoutMs: number; skipAutoStart?: boolean }
       ) => Promise<unknown>)
     | undefined
   logLabel?: string
   chunkSize?: number
+  skipAutoStart?: boolean
 }): Promise<EmbedMissingTagsResult> {
   const {
     db,
@@ -289,7 +290,8 @@ export async function embedAndCacheMissingTags(params: {
     embeddingDim,
     embedFn,
     logLabel = 'TagTreeQuery',
-    chunkSize = DEFAULT_TAG_EMBED_CHUNK_SIZE
+    chunkSize = DEFAULT_TAG_EMBED_CHUNK_SIZE,
+    skipAutoStart
   } = params
 
   const vectors = existingCache ?? new Map<string, number[]>()
@@ -321,7 +323,6 @@ export async function embedAndCacheMissingTags(params: {
   if (deduped.length === 0) return result
 
   const safeChunkSize = Math.max(1, chunkSize)
-  const toPersist: Array<{ tagKey: string; vector: number[] }> = []
 
   for (let start = 0; start < deduped.length; start += safeChunkSize) {
     if (db && !isDatabaseOpenForWrite(db)) {
@@ -335,7 +336,8 @@ export async function embedAndCacheMissingTags(params: {
         {
           profile: embeddingProfile,
           dim: embeddingDim,
-          timeoutMs: resolveBatchTagEmbedTimeoutMs(embeddingProfile, chunk.length)
+          timeoutMs: resolveBatchTagEmbedTimeoutMs(embeddingProfile, chunk.length),
+          ...(skipAutoStart !== undefined ? { skipAutoStart } : {})
         }
       )
       if (embedRes === undefined) {
@@ -355,13 +357,45 @@ export async function embedAndCacheMissingTags(params: {
         for (const item of chunk) result.failedKeys.push(item.tagKey)
         continue
       }
+
+      const chunkToPersist: Array<{ tagKey: string; vector: number[] }> = []
+      let invalidDimCount = 0
       for (let i = 0; i < chunk.length; i++) {
         const vec = parsedVectors[i]
         if (Array.isArray(vec) && vec.length === embeddingDim) {
-          vectors.set(chunk[i].tagKey, vec)
-          toPersist.push({ tagKey: chunk[i].tagKey, vector: vec })
+          chunkToPersist.push({ tagKey: chunk[i].tagKey, vector: vec })
         } else {
+          invalidDimCount += 1
           result.failedKeys.push(chunk[i].tagKey)
+        }
+      }
+      if (invalidDimCount > 0) {
+        logger.warn(
+          LogCategory.VIRTUAL_DIRECTORY,
+          `[${logLabel}] batchEmbedText 返回存在 ${invalidDimCount} 条异常维度向量 (expectedDim=${embeddingDim})，已过滤并记入重试冷却`
+        )
+      }
+
+      if (chunkToPersist.length > 0) {
+        if (!db) {
+          for (const item of chunkToPersist) {
+            vectors.set(item.tagKey, item.vector)
+          }
+        } else if (!isDatabaseOpenForWrite(db)) {
+          result.skippedClosedDb = true
+          break
+        } else {
+          const chunkSaved = saveTagEmbeddings(db, chunkToPersist, embeddingProfile, embeddingDim)
+          if (chunkSaved > 0) {
+            result.saved += chunkSaved
+            for (const item of chunkToPersist) {
+              vectors.set(item.tagKey, item.vector)
+            }
+          } else {
+            for (const item of chunkToPersist) {
+              result.failedKeys.push(item.tagKey)
+            }
+          }
         }
       }
     } catch (err) {
@@ -371,14 +405,6 @@ export async function embedAndCacheMissingTags(params: {
         err
       )
       for (const item of chunk) result.failedKeys.push(item.tagKey)
-    }
-  }
-
-  if (toPersist.length > 0 && db) {
-    if (!isDatabaseOpenForWrite(db)) {
-      result.skippedClosedDb = true
-    } else {
-      result.saved = saveTagEmbeddings(db, toPersist, embeddingProfile, embeddingDim)
     }
   }
 

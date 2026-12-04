@@ -215,7 +215,7 @@ export function scheduleOntologyTagEmbeddingBackfill(params: {
   embedFn:
     | ((
         texts: string[],
-        options: { profile: string; dim: number; timeoutMs: number }
+        options: { profile: string; dim: number; timeoutMs: number; skipAutoStart?: boolean }
       ) => Promise<unknown>)
     | undefined
 }): Promise<number> | undefined {
@@ -264,7 +264,8 @@ export function scheduleOntologyTagEmbeddingBackfill(params: {
     embeddingProfile,
     embeddingDim,
     embedFn,
-    logLabel: 'OntologyBackfill'
+    logLabel: 'OntologyBackfill',
+    skipAutoStart: true
   })
     .then(res => {
       if (res.failedKeys.length > 0 && !res.skippedClosedDb) {
