@@ -871,14 +871,17 @@ export function AnalysisQueueContent({
           <span
             className="text-xs text-primary/80 hover:text-primary cursor-pointer transition-colors hidden md:inline-block ml-1"
             onClick={() =>
-              useSettingsStore.getState().openSettings(SettingsCategory.WORKSPACE_CONFIG)
+              useSettingsStore.getState().openSettings(SettingsCategory.WORKSPACE_CONFIG, {
+                workspaceId: currentWs?.id,
+                targetTab: 'basic_ai_engine'
+              })
             }
           >
             {configuredAnalysisMode === 'simple' || configuredAnalysisMode === 'document'
               ? t('结果简陋？切为【增强分析】或【全面分析】')
               : configuredAnalysisMode === 'quick_name'
                 ? t('需要评分描述？切为【全面分析】')
-                : t('分析太慢？切为【增强分析】或【标准分析】')}
+                : t('分析太慢？切换引擎设置')}
           </span>
 
           {/* 模式切换按钮 (窗口模式 <-> 分栏模式) */}
