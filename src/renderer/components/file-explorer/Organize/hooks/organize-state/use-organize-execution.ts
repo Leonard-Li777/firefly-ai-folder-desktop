@@ -266,6 +266,7 @@ export function useOrganizeExecution({
           identityName,
           floorThreshold: 0.05, // 支持用户将及格线降低至 5%，后端绝对底限与前端 slider min 同步
           toleranceDelta: 1.0, // 后端保留 Top-K 候选，及格线与多归属截断权收归前端 reshapeDirectoryTree
+          maxCandidates: Math.max(8, candidatePaths.length <= 32 ? candidatePaths.length : 10),
           includeParentFallback: true, // 同时返回带 isLeaf 标记的叶/父候选供前端滑块实时两阶段路由
           force: useOrganizeStore.getState().bypassCapacityLimit
         })
