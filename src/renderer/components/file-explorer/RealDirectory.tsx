@@ -1417,7 +1417,7 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
           />
           <CleanRecommendationBanner />
           <div className="flex-1 flex overflow-hidden relative">
-            <main className="flex-1 min-w-0 bg-card overflow-hidden flex flex-col">
+            <main className="flex-1 min-w-0 bg-[var(--surface-list)] overflow-hidden flex flex-col">
               <FileExplorerLayout
                 files={filteredData.files}
                 directories={filteredData.directories}
@@ -1443,7 +1443,7 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
                 onFileUpdated={refreshDirectoryContents}
                 renderToolbar={renderToolbar}
                 renderFooter={layoutContext => (
-                  <div className="px-4 py-1.5 flex items-center text-xs text-muted-foreground shrink-0 border-t border-border/40 min-h-[32px]">
+                  <div className="px-4 py-1.5 flex items-center text-xs text-muted-foreground shrink-0 border-t border-[var(--surface-band-border)] bg-[var(--surface-panel-header)] min-h-[32px]">
                     {/* 文件夹数量 */}
                     <MaterialIcon icon="folder" className="mr-1.5 text-sm" />
                     <span>

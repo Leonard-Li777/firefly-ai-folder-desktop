@@ -109,7 +109,7 @@ export const VirtualDirectoryFileList: React.FC<VirtualDirectoryFileListProps> =
         onUp={handleUp}
         navigationTrigger={navigationTrigger}
         renderToolbar={layoutContext => (
-          <div className="flex-shrink-0 border-b border-border px-3 py-1.5 flex flex-wrap items-center justify-between bg-card gap-y-2 gap-x-4">
+          <div className="flex-shrink-0 border-b border-[var(--surface-band-border)] px-3 py-1.5 flex flex-wrap items-center justify-between bg-[var(--surface-toolbar)] surface-elev-1 dark:shadow-none gap-y-2 gap-x-4 min-h-[44px]">
             <div className="flex items-center space-x-2 flex-1 min-w-0">
               <Button
                 variant="ghost"
@@ -207,7 +207,7 @@ export const VirtualDirectoryFileList: React.FC<VirtualDirectoryFileListProps> =
         renderFooter={() => (
           <div
             data-testid="virtual-file-count-footer"
-            className="px-3 py-1.5 flex items-center text-xs text-muted-foreground"
+            className="px-3 py-1.5 flex items-center text-xs text-muted-foreground border-t border-[var(--surface-band-border)] bg-[var(--surface-panel-header)] min-h-[32px]"
           >
             <MaterialIcon icon="insert_drive_file" className="mr-1.5 text-sm" />
             <span data-testid="virtual-file-count-text">

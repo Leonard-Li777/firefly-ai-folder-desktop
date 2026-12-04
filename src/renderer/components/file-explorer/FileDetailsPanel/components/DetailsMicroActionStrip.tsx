@@ -32,7 +32,7 @@ export const DetailsMicroActionStrip: React.FC<DetailsMicroActionStripProps> = (
   return (
     <div
       data-testid="details-micro-action-strip"
-      className="min-h-[34px] px-3.5 py-1.5 flex items-center justify-between shrink-0 select-none text-xs text-muted-foreground border-b border-border/30 bg-muted/20"
+      className="min-h-[34px] px-3.5 py-1.5 flex items-center justify-between shrink-0 select-none text-xs text-muted-foreground border-b border-[var(--surface-band-border)] bg-[var(--surface-panel-header)]"
     >
       {/* 左侧：已关闭卡片的复原胶囊区 */}
       <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 my-0.5">

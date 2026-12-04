@@ -476,7 +476,7 @@ export const Organize: React.FC = () => {
           }}
         />
 
-        <div className="flex items-center justify-between px-4 py-2 bg-muted/20 border-b gap-2 flex-nowrap min-w-0 overflow-hidden min-h-12">
+        <div className="flex items-center justify-between px-4 py-2 bg-[var(--surface-toolbar)] border-b border-[var(--surface-band-border)] surface-elev-1 dark:shadow-none gap-2 flex-nowrap min-w-0 overflow-hidden min-h-12">
           <div className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
             <div className="flex items-center -space-x-px shrink-0">
               <Button

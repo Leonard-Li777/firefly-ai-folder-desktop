@@ -57,14 +57,13 @@ export const DetailsBottomActions: React.FC<DetailsBottomActionsProps> = ({
 
   const showClearButton = Boolean(
     analysisResult &&
-      ((isFileAnalysis(analysisResult) && analysisResult.isAnalyzed) ||
-        isDirAnalysis(analysisResult))
+    ((isFileAnalysis(analysisResult) && analysisResult.isAnalyzed) || isDirAnalysis(analysisResult))
   )
 
   return (
     <div
       data-testid="details-bottom-actions"
-      className="border-t border-border/40 px-3.5 py-2.5 bg-card shrink-0 mt-auto flex items-center justify-between gap-3 overflow-hidden select-none"
+      className="border-t border-[var(--surface-band-border)] px-3.5 py-2.5 bg-[var(--surface-panel-header)] shrink-0 mt-auto flex items-center justify-between gap-3 overflow-hidden select-none"
     >
       {/* 左侧：轻量状态与统计指示槽（宽屏展示，窄屏截断折叠） */}
       <div className="flex-1 min-w-0 text-xs text-muted-foreground/80 truncate hidden @[540px]/details:block">
@@ -103,7 +102,9 @@ export const DetailsBottomActions: React.FC<DetailsBottomActionsProps> = ({
             >
               <MaterialIcon icon="refresh" className="text-sm mr-1.5 shrink-0" />
               <span className="truncate">
-                {analysisResult && isDirAnalysis(analysisResult) && analysisResult.analyzedFileCount > 0
+                {analysisResult &&
+                isDirAnalysis(analysisResult) &&
+                analysisResult.analyzedFileCount > 0
                   ? t('重新分析')
                   : t('分析子文件')}
               </span>

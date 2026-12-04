@@ -529,7 +529,7 @@ export const DimensionFileListPanel: React.FC<DimensionFileListPanelProps> = ({
   ])
 
   return (
-    <div className="flex-1 h-full relative overflow-hidden flex flex-col bg-background">
+    <div className="flex-1 h-full relative overflow-hidden flex flex-col bg-[var(--surface-list)]">
       <FileExplorerLayout
         files={filteredFiles}
         directories={[]}
@@ -566,7 +566,7 @@ export const DimensionFileListPanel: React.FC<DimensionFileListPanelProps> = ({
         isDetailsUnavailable={isDetailsUnavailable}
         refreshKey={refreshKey}
         renderToolbar={layoutContext => (
-          <div className="px-3 py-1.5 border-b border-border bg-card flex items-center flex-wrap gap-y-1.5 flex-shrink-0 min-h-[44px]">
+          <div className="px-3 py-1.5 border-b border-[var(--surface-band-border)] bg-[var(--surface-toolbar)] surface-elev-1 dark:shadow-none flex items-center flex-wrap gap-y-1.5 flex-shrink-0 min-h-[44px]">
             <div className="flex items-center space-x-2 text-foreground font-semibold text-sm flex-1 min-w-0 overflow-hidden mr-2">
               <div
                 className={cn(

@@ -1560,10 +1560,10 @@ const DimensionTreeSidebarInner: React.FC<DimensionTreeSidebarProps> = ({
     <div
       data-testid="dimension-tree-sidebar"
       data-render-rev={renderRevRef.current}
-      className={cn('flex flex-col h-full', className)}
+      className={cn('flex flex-col h-full bg-[var(--surface-sidebar)]', className)}
     >
       {/* 标签树层级深度刻度滑块 (2~10 刻度与穿透提升，ADR-0034 §4) */}
-      <div className="flex items-center justify-between px-3 py-1.5 border-b border-border/50 bg-muted/15 shrink-0 text-xs text-muted-foreground select-none">
+      <div className="flex items-center justify-between px-3 py-1.5 border-b border-[var(--surface-band-border)] bg-[var(--surface-panel-header)] shrink-0 text-xs text-muted-foreground select-none">
         <div className="flex items-center gap-1 min-w-0">
           <MaterialIcon icon="tune" className="text-xs text-primary" />
           <span className="text-[11px] font-medium text-foreground/80">{t('层级深度')}</span>
@@ -1590,7 +1590,7 @@ const DimensionTreeSidebarInner: React.FC<DimensionTreeSidebarProps> = ({
       </div>
 
       {showSelectAll && (
-        <div className="flex items-center justify-between px-3 py-2 border-b border-border bg-muted/20 shrink-0">
+        <div className="flex items-center justify-between px-3 py-2 border-b border-[var(--surface-band-border)] bg-[var(--surface-panel-header)] shrink-0">
           <div className="flex items-center gap-1">
             <button
               onClick={() => {

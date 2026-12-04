@@ -316,7 +316,7 @@ const FileDetailsPanelComponent: React.FC<FileDetailsPanelProps> = ({
   const isOnlyOneVisible = effectiveCards.length <= 1
 
   return (
-    <aside className="w-full flex-1 min-w-0 border-l border-border flex flex-col h-full overflow-hidden select-text @container/details bg-card">
+    <aside className="w-full flex-1 min-w-0 border-l border-[var(--surface-band-border)] flex flex-col h-full overflow-hidden select-text @container/details bg-[var(--surface-inspector)]">
       {/* 升维范式 1：极简微型动作槽（左侧复原胶囊，右侧面板全局折叠 X） */}
       <DetailsMicroActionStrip
         pageId={pageId}
@@ -334,7 +334,7 @@ const FileDetailsPanelComponent: React.FC<FileDetailsPanelProps> = ({
           注意：多列布局必须落在高度自适应的内层 div 上，若直接挂在定高滚动容器上会横向溢出增列而非纵向滚动 */}
       <div
         data-testid="file-details-scroll"
-        className="flex-1 min-h-0 w-full overflow-y-auto bg-card"
+        className="flex-1 min-h-0 w-full overflow-y-auto bg-[var(--surface-inspector)]"
       >
         <div
           data-testid="file-details-container"
@@ -355,7 +355,7 @@ const FileDetailsPanelComponent: React.FC<FileDetailsPanelProps> = ({
                 className={cn(
                   spanClass,
                   // 瀑布流自适应高度：单卡态同样紧贴内容，不设最小高度制造底部空档
-                  'border-b border-border/40'
+                  'border-b border-[var(--surface-band-border)]'
                 )}
               >
                 {renderCardContent(cardId)}

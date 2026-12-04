@@ -854,7 +854,7 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
             workspaceDirectoryPath={workspaceDirectory?.path}
             workspaceDirectoryType={workspaceDirectory?.type}
             renderToolbar={layoutContext => (
-              <div className="flex-shrink-0 border-b border-border px-3 py-1.5 flex items-center justify-between bg-card gap-2 min-h-[44px]">
+              <div className="flex-shrink-0 border-b border-[var(--surface-band-border)] px-3 py-1.5 flex items-center justify-between bg-[var(--surface-toolbar)] surface-elev-1 dark:shadow-none gap-2 min-h-[44px]">
                 {/* 左侧：全域搜索状态与关键词 */}
                 <div className="flex items-center gap-2 min-w-0 flex-1">
                   <MaterialIcon
@@ -953,7 +953,7 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
               </div>
             )}
             renderFooter={layoutContext => (
-              <div className="px-4 py-1.5 flex items-center text-xs text-muted-foreground shrink-0 border-t border-border/40 min-h-[32px]">
+              <div className="px-4 py-1.5 flex items-center text-xs text-muted-foreground shrink-0 border-t border-[var(--surface-band-border)] bg-[var(--surface-panel-header)] min-h-[32px]">
                 <MaterialIcon icon="insert_drive_file" className="mr-1.5 text-sm" />
                 <span>{t('匹配文件: {count} 个', { count: layoutContext.files.length })}</span>
                 <span className="ml-1.5 text-muted-foreground/70 text-[11px] whitespace-nowrap">

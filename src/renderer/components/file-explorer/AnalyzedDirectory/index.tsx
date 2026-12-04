@@ -551,11 +551,11 @@ export const AnalyzedDirectory: React.FC<AnalyzedDirectoryProps> = () => {
                 content: (
                   <aside
                     className={
-                      'flex-shrink-0 border-r border-border flex flex-col h-full relative overflow-hidden'
+                      'flex-shrink-0 border-r border-[var(--surface-band-border)] bg-[var(--surface-sidebar)] flex flex-col h-full relative overflow-hidden'
                     }
                   >
                     {/* 侧边栏头部 - 始终固定显示 */}
-                    <div className="px-3 border-b border-border/80 flex items-center justify-between flex-shrink-0 h-[44px] gap-1.5">
+                    <div className="px-3 border-b border-[var(--surface-band-border)] bg-[var(--surface-panel-header)] flex items-center justify-between flex-shrink-0 h-[44px] gap-1.5">
                       {!isMultiSelectMode ? (
                         <span className="font-semibold text-sm text-foreground flex items-center gap-1.5 truncate">
                           <MaterialIcon icon="category" className="text-primary text-sm shrink-0" />

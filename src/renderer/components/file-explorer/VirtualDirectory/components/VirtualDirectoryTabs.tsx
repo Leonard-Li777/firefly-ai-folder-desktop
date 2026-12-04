@@ -37,12 +37,12 @@ export const VirtualDirectoryTabs: React.FC<VirtualDirectoryTabsProps> = ({
   const [tabMenuPosition, setTabMenuPosition] = useState<{ top: number; left: number } | null>(null)
 
   return (
-    <div className="flex flex-col h-full border-r bg-muted/10 overflow-y-auto no-scrollbar">
+    <div className="flex flex-col h-full border-r border-[var(--surface-band-border)] bg-[var(--surface-rail)] overflow-y-auto no-scrollbar">
       {/* 展开/收起切换按钮 */}
       <button
         onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
         className={cn(
-          'flex items-center justify-center w-full h-[44px] text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-all border-b border-border/50 shrink-0',
+          'flex items-center justify-center w-full h-[44px] text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-all border-b border-[var(--surface-band-border)] bg-[var(--surface-panel-header)] shrink-0',
           sidebarCollapsed ? 'px-0' : 'px-4 justify-end'
         )}
         title={sidebarCollapsed ? t('展开侧边栏') : t('收起侧边栏')}
