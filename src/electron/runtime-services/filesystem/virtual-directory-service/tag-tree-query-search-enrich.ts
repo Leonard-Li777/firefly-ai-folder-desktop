@@ -290,15 +290,21 @@ export const tagTreeQuerySearchEnrichMixin = {
       }
     }
 
-    // 无字面命中 → 段落级语义对齐
+    // 无字面命中 → 段落级语义对齐（Top-N 文件 + 每文件最多 6 段封顶，防 gemma_unified 串行推理超时）
     if (semanticBatch.length > 0) {
+      const MAX_SEMANTIC_ALIGN_FILES = 10
+      const MAX_SEMANTIC_ALIGN_PASSAGES_PER_FILE = 6
+      const alignTargets = semanticBatch.slice(0, MAX_SEMANTIC_ALIGN_FILES)
       const alignItems: Array<{ fileFingerprint: string; passages: string[] }> = []
-      for (const b of semanticBatch) {
-        alignItems.push({ fileFingerprint: b.fileFingerprint, passages: splitPassages(b.text) })
+      for (const b of alignTargets) {
+        alignItems.push({
+          fileFingerprint: b.fileFingerprint,
+          passages: splitPassages(b.text, { maxPassages: MAX_SEMANTIC_ALIGN_PASSAGES_PER_FILE })
+        })
       }
-      // 语义对齐查询：优先用拼音校验回填的中文词（如 khxs → 科幻小说）——
+      // 语义对齐查询：优先用拼音校验回填的中文词（如 khxs → 科幻小说），与 alignTargets 严格同源——
       // 纯拼音串本身无语义，直接送对齐会被分词器切成碎片 token
-      const firstPinyinText = semanticBatch
+      const firstPinyinText = alignTargets
         .map(b => candidateByFp.get(b.fileFingerprint)?.matchedPinyinText)
         .find((v): v is string => !!v)
       const alignQuery = firstPinyinText ?? keyword
@@ -721,7 +727,9 @@ export const tagTreeQuerySearchEnrichMixin = {
                   // 模型 B：按 code_path 拆段译名回填 name_path，保持下游消费字段契约不变
                   if (item.code_path && !item.name_path) {
                     const segs = item.code_path.split('/').filter(Boolean)
-                    item.name_path = segs.length ? '/' + segs.map((s: string) => resolveName(s)).join('/') : ''
+                    item.name_path = segs.length
+                      ? '/' + segs.map((s: string) => resolveName(s)).join('/')
+                      : ''
                   }
                   let displayName = item.name
                   // 【模型 B】无物化 name_path：解析 code_path 末段经词表反查展示名
@@ -774,7 +782,9 @@ export const tagTreeQuerySearchEnrichMixin = {
                   // 模型 B：按 code_path 拆段译名回填 name_path，保持下游消费字段契约不变
                   if (item.code_path && !item.name_path) {
                     const segs = item.code_path.split('/').filter(Boolean)
-                    item.name_path = segs.length ? '/' + segs.map((s: string) => resolveName(s)).join('/') : ''
+                    item.name_path = segs.length
+                      ? '/' + segs.map((s: string) => resolveName(s)).join('/')
+                      : ''
                   }
                   let displayName = item.name
                   // 【模型 B】解析 code_path 末段经词表反查展示名

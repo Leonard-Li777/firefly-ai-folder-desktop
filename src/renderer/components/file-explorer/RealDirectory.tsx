@@ -219,6 +219,7 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
   const updateConfigValue = useSettingsStore(s => s.updateConfigValue)
   const setRealDirectoryKeyword = useSearchStore(s => s.setRealDirectoryKeyword)
   const realDirectoryKeyword = useSearchStore(s => s.realDirectoryKeyword)
+  const isSearchOverlayOpen = useSearchStore(s => s.isSearchOverlayOpen)
   const clearRealDirectorySearch = useSearchStore(s => s.clearRealDirectorySearch)
 
   const [viewMode, setViewMode] = useState<'list' | 'grid' | 'waterfall' | 'search-list'>(
@@ -420,7 +421,23 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
       const nextSeq = ++searchSeqRef.current
       setSettledSearchSeq(nextSeq)
       setWorkspaceSearchResults([])
-      useSearchStore.getState().setSearchTokens([])
+      if (!isSearchOverlayOpen) useSearchStore.getState().setSearchTokens([])
+      isWaitingPhase3Ref.current = false
+      handledPhase2SeqRef.current = -1
+      handledPhase3SeqRef.current = -1
+      if (clipTimeoutRef.current) {
+        clearTimeout(clipTimeoutRef.current)
+        clipTimeoutRef.current = null
+      }
+      setIsSearchingAllDirs(false)
+      return
+    }
+
+    // 全域搜索浮层活跃时由 GlobalSearchOverlay 主导搜索，避免底层 RealDirectory 同步双发搜索与 match-passages；
+    // 同步推进序号结算并清理残留定时器，防止切换浮层时 effectiveIsSearchingAllDirs 卡在 loading 态
+    if (isSearchOverlayOpen) {
+      const nextSeq = ++searchSeqRef.current
+      setSettledSearchSeq(nextSeq)
       isWaitingPhase3Ref.current = false
       handledPhase2SeqRef.current = -1
       handledPhase3SeqRef.current = -1
@@ -498,7 +515,7 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
         clearTimeout(searchDebounceRef.current)
       }
     }
-  }, [realDirectoryKeyword, currentWorkspaceDirectory?.path])
+  }, [realDirectoryKeyword, currentWorkspaceDirectory?.path, isSearchOverlayOpen])
 
   // 过滤文件和目录（根据搜索关键词）
   const filteredData = useMemo(() => {

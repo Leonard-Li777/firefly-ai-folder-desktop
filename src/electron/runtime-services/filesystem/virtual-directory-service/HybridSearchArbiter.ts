@@ -1162,17 +1162,37 @@ export class HybridSearchArbiter {
   ): Promise<Record<string, OmniPassageMatch>> {
     if (!items.length) return {}
     if (!this.networkSignals) return {}
+    if (this.vectorBreaker.isOpen) {
+      logger.warn(
+        LogCategory.VIRTUAL_DIRECTORY,
+        `[HybridSearchArbiter] 向量通道熔断中，跳过段落语义对齐 (items=${items.length})，降级为语义首段摘要`
+      )
+      return {}
+    }
     try {
       // 段落对齐编码器必须跟随当前嵌入档位：gemma_unified 下由 Omni 端 EmbeddingGemma
       // 文本塔编码（与库内 gemma 槽位同空间），严禁沿用 bekko-a8m——否则每次检索都会
       // 额外加载 384d 旧模型，且余弦相似度跨空间无意义。
+      // fail-fast：不重试（retries=0），3s 超时预算 + 2.5s 服务端预算，超时直接降级首段摘要；
+      // 故意不触发 vectorBreaker.recordFailure()，避免非关键摘要对齐超时连带熔断核心向量召回。
       const { profile, dim } = await this.resolveEmbeddingTarget()
-      const resp = await omniClient.matchPassages(keyword, items, { profile, dim })
+      const resp = await omniClient.matchPassages(keyword, items, {
+        profile,
+        dim,
+        timeoutMs: 3000,
+        retries: 0,
+        budgetMs: 2500
+      })
+      if (!resp || resp.error || !Array.isArray(resp.matches)) {
+        logger.warn(
+          LogCategory.VIRTUAL_DIRECTORY,
+          `[HybridSearchArbiter] 段落语义对齐超时或响应异常 (items=${items.length}, profile=${profile}, error=${resp?.error ?? 'null'})，降级为语义首段摘要`
+        )
+        return {}
+      }
       const map: Record<string, OmniPassageMatch> = {}
-      if (resp && Array.isArray(resp.matches)) {
-        for (const m of resp.matches) {
-          if (m && m.fileFingerprint) map[m.fileFingerprint] = m
-        }
+      for (const m of resp.matches) {
+        if (m && m.fileFingerprint) map[m.fileFingerprint] = m
       }
       return map
     } catch (err: unknown) {
