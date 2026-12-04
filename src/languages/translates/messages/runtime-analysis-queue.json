@@ -488,8 +488,8 @@
     "fr-FR": "Le service IA n'est pas prêt",
     "ko-KR": "AI 서비스가 준비되지 않았습니다",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/file-processor/process-local-analysis.ts(6929-6941)",
-      "src/electron/runtime-services/analysis-queue-service/file-processor/process-quick-name-analysis.ts(1441-1453)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/process-local-analysis.ts(7082-7094)",
+      "src/electron/runtime-services/analysis-queue-service/file-processor/process-quick-name-analysis.ts(1509-1521)"
     ],
     "$id": 8131,
     "$reviewed": {
@@ -515,7 +515,7 @@
     "fr-FR": "Résumé",
     "ko-KR": "요약",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/file-processor/process-local-analysis.ts(7499-7505)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/process-local-analysis.ts(7652-7658)"
     ],
     "$id": 20481,
     "$reviewed": {
@@ -541,7 +541,7 @@
     "fr-FR": "Corps",
     "ko-KR": "본문",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/file-processor/process-local-analysis.ts(7613-7619)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/process-local-analysis.ts(7766-7772)"
     ],
     "$id": 20482,
     "$reviewed": {

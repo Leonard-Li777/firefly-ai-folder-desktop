@@ -787,7 +787,7 @@
     "de-DE": "Firefly Offiziell",
     "fr-FR": "Firefly Officiel",
     "ko-KR": "Firefly 공식",
-    "$files": ["src/electron/runtime-services/database/database.ts(41171-41185)"],
+    "$files": ["src/electron/runtime-services/database/database.ts(41425-41439)"],
     "$id": 22920,
     "$reviewed": {
       "ar-EG": "4fdebf47",
