@@ -124,15 +124,15 @@
     }
   },
   "加入分析队列失败": {
-    "en-US": "加入分析队列失败",
-    "es-ES": "加入分析队列失败",
-    "ar-EG": "加入分析队列失败",
-    "pt-PT": "加入分析队列失败",
-    "ru-RU": "加入分析队列失败",
-    "ja-JP": "加入分析队列失败",
-    "de-DE": "加入分析队列失败",
-    "fr-FR": "加入分析队列失败",
-    "ko-KR": "加入分析队列失败",
+    "en-US": "Failed to join analysis queue",
+    "es-ES": "No se pudo unir a la cola de análisis",
+    "ar-EG": "فشل الانضمام إلى قائمة انتظار التحليل",
+    "pt-PT": "Falha ao entrar na fila de análise",
+    "ru-RU": "Не удалось присоединиться к очереди анализа.",
+    "ja-JP": "分析キューに参加できませんでした",
+    "de-DE": "Der Beitritt zur Analysewarteschlange ist fehlgeschlagen",
+    "fr-FR": "Échec de la connexion à la file d'attente d'analyse",
+    "ko-KR": "분석 대기열에 참여하지 못했습니다.",
     "$files": [
       "src/renderer/stores/analysis-queue-store.ts(14863-14875)",
       "src/renderer/stores/analysis-queue-store.ts(16208-16220)"

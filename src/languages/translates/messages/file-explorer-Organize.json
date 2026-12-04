@@ -16599,6 +16599,2029 @@
       "ru-RU": "bc5431b5"
     }
   },
+  "以设计师视角，按以下目录结构整理素材文件：": {
+    "en-US": "From a designer's perspective, organize material files according to the following directory structure:",
+    "es-ES": "Desde la perspectiva de un diseñador, organice los archivos de materiales según la siguiente estructura de directorios:",
+    "ar-EG": "من وجهة نظر المصمم، قم بتنظيم ملفات المواد وفقًا لبنية الدليل التالية:",
+    "pt-PT": "Do ponto de vista do designer, organize os arquivos de materiais de acordo com a seguinte estrutura de diretórios:",
+    "ru-RU": "С точки зрения дизайнера организуйте файлы материалов в соответствии со следующей структурой каталогов:",
+    "ja-JP": "デザイナーの観点から見ると、次のディレクトリ構造に従ってマテリアル ファイルを整理します。",
+    "de-DE": "Organisieren Sie Materialdateien aus der Sicht eines Designers gemäß der folgenden Verzeichnisstruktur:",
+    "fr-FR": "Du point de vue du concepteur, organisez les fichiers de matériaux selon la structure de répertoires suivante :",
+    "ko-KR": "디자이너의 관점에서 다음 디렉터리 구조에 따라 재료 파일을 구성합니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(169-194)"
+    ],
+    "$id": 38583,
+    "$reviewed": {
+      "ar-EG": "c1369235",
+      "de-DE": "ed42b909",
+      "en-US": "d67f6802",
+      "es-ES": "0c416788",
+      "fr-FR": "77cb40b3",
+      "ja-JP": "7da68220",
+      "ko-KR": "3590435c",
+      "pt-PT": "a96a50e1",
+      "ru-RU": "9836a350"
+    }
+  },
+  "设计素材库": {
+    "en-US": "Design material library",
+    "es-ES": "Biblioteca de materiales de diseño",
+    "ar-EG": "مكتبة مواد التصميم",
+    "pt-PT": "Biblioteca de materiais de design",
+    "ru-RU": "Библиотека материалов для дизайна",
+    "ja-JP": "デザイン素材ライブラリ",
+    "de-DE": "Design-Materialbibliothek",
+    "fr-FR": "Bibliothèque de matériaux de conception",
+    "ko-KR": "디자인 소재 라이브러리",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(214-223)"
+    ],
+    "$id": 38584,
+    "$reviewed": {
+      "ar-EG": "5decf10c",
+      "de-DE": "abfe8680",
+      "en-US": "fd586bb9",
+      "es-ES": "ebcbca85",
+      "fr-FR": "12af3b13",
+      "ja-JP": "cc2f5bd7",
+      "ko-KR": "4c7f7432",
+      "pt-PT": "b64259e6",
+      "ru-RU": "6120b93c"
+    }
+  },
+  "UI设计": {
+    "en-US": "UI design",
+    "es-ES": "Diseño de interfaz de usuario",
+    "ar-EG": "تصميم واجهة المستخدم",
+    "pt-PT": "Design de interface do usuário",
+    "ru-RU": "Дизайн пользовательского интерфейса",
+    "ja-JP": "UIデザイン",
+    "de-DE": "UI-Design",
+    "fr-FR": "Conception de l'interface utilisateur",
+    "ko-KR": "UI 디자인",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(239-247)"
+    ],
+    "$id": 38585,
+    "$reviewed": {
+      "ar-EG": "0f59ccfc",
+      "de-DE": "0a6220e4",
+      "en-US": "c3758585",
+      "es-ES": "60a4c891",
+      "fr-FR": "595c8696",
+      "ja-JP": "49d4f9be",
+      "ko-KR": "ac145fa3",
+      "pt-PT": "11ed1d36",
+      "ru-RU": "b5601a8e"
+    }
+  },
+  "组件库": {
+    "en-US": "Component library",
+    "es-ES": "Biblioteca de componentes",
+    "ar-EG": "مكتبة المكونات",
+    "pt-PT": "Biblioteca de componentes",
+    "ru-RU": "Библиотека компонентов",
+    "ja-JP": "コンポーネントライブラリ",
+    "de-DE": "Komponentenbibliothek",
+    "fr-FR": "Bibliothèque de composants",
+    "ko-KR": "구성 요소 라이브러리",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(265-272)"
+    ],
+    "$id": 38586,
+    "$reviewed": {
+      "ar-EG": "a0a598aa",
+      "de-DE": "36c6f63e",
+      "en-US": "39d36a74",
+      "es-ES": "d5cce400",
+      "fr-FR": "d894830f",
+      "ja-JP": "f89c119c",
+      "ko-KR": "058380d6",
+      "pt-PT": "d5cce400",
+      "ru-RU": "453e376c"
+    }
+  },
+  "页面模板": {
+    "en-US": "Page template",
+    "es-ES": "Plantilla de página",
+    "ar-EG": "قالب الصفحة",
+    "pt-PT": "Modelo de página",
+    "ru-RU": "Шаблон страницы",
+    "ja-JP": "ページテンプレート",
+    "de-DE": "Seitenvorlage",
+    "fr-FR": "Modèle de page",
+    "ko-KR": "페이지 템플릿",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(290-298)"
+    ],
+    "$id": 38587,
+    "$reviewed": {
+      "ar-EG": "d4c741ce",
+      "de-DE": "63780bbd",
+      "en-US": "e29d4a20",
+      "es-ES": "e2e11bf8",
+      "fr-FR": "0b91a0a6",
+      "ja-JP": "cc9b829e",
+      "ko-KR": "19555ffb",
+      "pt-PT": "46e157a2",
+      "ru-RU": "bb1e6489"
+    }
+  },
+  "图标素材": {
+    "en-US": "Icon material",
+    "es-ES": "Material de icono",
+    "ar-EG": "مادة الأيقونة",
+    "pt-PT": "Material do ícone",
+    "ru-RU": "Материал значка",
+    "ja-JP": "アイコン素材",
+    "de-DE": "Symbolmaterial",
+    "fr-FR": "Matériel d'icône",
+    "ko-KR": "아이콘 소재",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(316-324)"
+    ],
+    "$id": 38588,
+    "$reviewed": {
+      "ar-EG": "fcbc170b",
+      "de-DE": "107794a1",
+      "en-US": "5b82e80c",
+      "es-ES": "b24fb33f",
+      "fr-FR": "3fde0c23",
+      "ja-JP": "d1fab909",
+      "ko-KR": "11251885",
+      "pt-PT": "7a21a6a9",
+      "ru-RU": "e4e1fc70"
+    }
+  },
+  "插画素材": {
+    "en-US": "Illustration material",
+    "es-ES": "Material de ilustración",
+    "ar-EG": "المواد التوضيحية",
+    "pt-PT": "Material de ilustração",
+    "ru-RU": "иллюстративный материал",
+    "ja-JP": "イラスト素材",
+    "de-DE": "Illustrationsmaterial",
+    "fr-FR": "Matériel d'illustration",
+    "ko-KR": "일러스트 소재",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(340-348)"
+    ],
+    "$id": 38589,
+    "$reviewed": {
+      "ar-EG": "da389de0",
+      "de-DE": "580ba251",
+      "en-US": "e1dbcd4a",
+      "es-ES": "82b6e1e3",
+      "fr-FR": "49820fec",
+      "ja-JP": "78f309d4",
+      "ko-KR": "2cf6d59d",
+      "pt-PT": "e726d927",
+      "ru-RU": "108ef1f2"
+    }
+  },
+  "扁平插画": {
+    "en-US": "Flat illustration",
+    "es-ES": "Ilustración plana",
+    "ar-EG": "رسم توضيحي مسطح",
+    "pt-PT": "Ilustração plana",
+    "ru-RU": "плоская иллюстрация",
+    "ja-JP": "フラットイラスト",
+    "de-DE": "Flache Illustration",
+    "fr-FR": "Illustration plate",
+    "ko-KR": "평면 그림",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(366-374)"
+    ],
+    "$id": 38590,
+    "$reviewed": {
+      "ar-EG": "a753fce4",
+      "de-DE": "15566f25",
+      "en-US": "38136bd4",
+      "es-ES": "9e978d9b",
+      "fr-FR": "86f07c31",
+      "ja-JP": "b8f2e974",
+      "ko-KR": "40a1a914",
+      "pt-PT": "af310146",
+      "ru-RU": "f6d8afce"
+    }
+  },
+  "3D插画": {
+    "en-US": "3D illustration",
+    "es-ES": "Ilustración 3D",
+    "ar-EG": "رسم توضيحي ثلاثي الأبعاد",
+    "pt-PT": "Ilustração 3D",
+    "ru-RU": "3D иллюстрация",
+    "ja-JP": "3Dイラスト",
+    "de-DE": "3D-Illustration",
+    "fr-FR": "Illustration 3D",
+    "ko-KR": "3D 일러스트레이션",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(392-400)"
+    ],
+    "$id": 38615,
+    "$reviewed": {
+      "ar-EG": "e35dffec",
+      "de-DE": "40c07ae9",
+      "en-US": "7766e817",
+      "es-ES": "e2961655",
+      "fr-FR": "e7e9d273",
+      "ja-JP": "fde1e12a",
+      "ko-KR": "46919e3e",
+      "pt-PT": "82e2f325",
+      "ru-RU": "c52c368b"
+    }
+  },
+  "手绘风格": {
+    "en-US": "Hand drawn style",
+    "es-ES": "Estilo dibujado a mano",
+    "ar-EG": "أسلوب مرسومة باليد",
+    "pt-PT": "Estilo desenhado à mão",
+    "ru-RU": "рисованный стиль",
+    "ja-JP": "手描きスタイル",
+    "de-DE": "Handgezeichneter Stil",
+    "fr-FR": "Style dessiné à la main",
+    "ko-KR": "손으로 그린 스타일",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(418-426)"
+    ],
+    "$id": 38616,
+    "$reviewed": {
+      "ar-EG": "24530f97",
+      "de-DE": "3ba3f2f3",
+      "en-US": "c2657f54",
+      "es-ES": "6ac81461",
+      "fr-FR": "7ee0916e",
+      "ja-JP": "a3e3abf7",
+      "ko-KR": "5dd551af",
+      "pt-PT": "930057aa",
+      "ru-RU": "ec44eb74"
+    }
+  },
+  "字体资源": {
+    "en-US": "Font resources",
+    "es-ES": "Recursos de fuentes",
+    "ar-EG": "موارد الخطوط",
+    "pt-PT": "Recursos de fontes",
+    "ru-RU": "Ресурсы шрифтов",
+    "ja-JP": "フォントリソース",
+    "de-DE": "Schriftartressourcen",
+    "fr-FR": "Ressources de polices",
+    "ko-KR": "글꼴 리소스",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(442-450)"
+    ],
+    "$id": 38617,
+    "$reviewed": {
+      "ar-EG": "9628e4a8",
+      "de-DE": "81f044ab",
+      "en-US": "fefcb903",
+      "es-ES": "79721317",
+      "fr-FR": "4f9d7cde",
+      "ja-JP": "80fb3730",
+      "ko-KR": "c2482241",
+      "pt-PT": "975bee2c",
+      "ru-RU": "7dbe5cd4"
+    }
+  },
+  "中文字体": {
+    "en-US": "Chinese font",
+    "es-ES": "Fuente china",
+    "ar-EG": "الخط الصيني",
+    "pt-PT": "Fonte chinesa",
+    "ru-RU": "Китайский шрифт",
+    "ja-JP": "中国語フォント",
+    "de-DE": "Chinesische Schriftart",
+    "fr-FR": "Police chinoise",
+    "ko-KR": "중국어 글꼴",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(468-476)"
+    ],
+    "$id": 38618,
+    "$reviewed": {
+      "ar-EG": "76a08519",
+      "de-DE": "523c30d4",
+      "en-US": "cba1609c",
+      "es-ES": "89aec708",
+      "fr-FR": "4505c9bb",
+      "ja-JP": "33b7420d",
+      "ko-KR": "a8cc25bc",
+      "pt-PT": "363de762",
+      "ru-RU": "7d9365dd"
+    }
+  },
+  "英文字体": {
+    "en-US": "English font",
+    "es-ES": "Fuente inglesa",
+    "ar-EG": "الخط الإنجليزي",
+    "pt-PT": "Fonte em inglês",
+    "ru-RU": "Английский шрифт",
+    "ja-JP": "英語フォント",
+    "de-DE": "Englische Schriftart",
+    "fr-FR": "Police anglaise",
+    "ko-KR": "영문폰트",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(494-502)"
+    ],
+    "$id": 38619,
+    "$reviewed": {
+      "ar-EG": "091d9755",
+      "de-DE": "140d9f72",
+      "en-US": "0e1398a9",
+      "es-ES": "80086b8e",
+      "fr-FR": "6cb70c7a",
+      "ja-JP": "beb14e75",
+      "ko-KR": "f9b2c4d8",
+      "pt-PT": "fdef69c9",
+      "ru-RU": "fd723fc6"
+    }
+  },
+  "特殊字体": {
+    "en-US": "Special font",
+    "es-ES": "Fuente especial",
+    "ar-EG": "الخط الخاص",
+    "pt-PT": "Fonte especial",
+    "ru-RU": "специальный шрифт",
+    "ja-JP": "特殊なフォント",
+    "de-DE": "Spezielle Schriftart",
+    "fr-FR": "Police spéciale",
+    "ko-KR": "특수 글꼴",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(520-528)"
+    ],
+    "$id": 38620,
+    "$reviewed": {
+      "ar-EG": "f7421526",
+      "de-DE": "845f5e28",
+      "en-US": "c39dffdd",
+      "es-ES": "ca97740a",
+      "fr-FR": "3e41bd23",
+      "ja-JP": "c3b2cccb",
+      "ko-KR": "8323b2ae",
+      "pt-PT": "9a51ca5a",
+      "ru-RU": "2d5b666b"
+    }
+  },
+  "图片素材": {
+    "en-US": "Picture material",
+    "es-ES": "Material de imagen",
+    "ar-EG": "مادة الصورة",
+    "pt-PT": "Material fotográfico",
+    "ru-RU": "Фотоматериал",
+    "ja-JP": "写真素材",
+    "de-DE": "Bildmaterial",
+    "fr-FR": "Matériel photo",
+    "ko-KR": "그림자료",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(544-552)"
+    ],
+    "$id": 38621,
+    "$reviewed": {
+      "ar-EG": "70685205",
+      "de-DE": "73622b41",
+      "en-US": "279dfa7f",
+      "es-ES": "72edce8f",
+      "fr-FR": "b46ad657",
+      "ja-JP": "3485e93c",
+      "ko-KR": "8840fa19",
+      "pt-PT": "66b79756",
+      "ru-RU": "430554d3"
+    }
+  },
+  "背景图片": {
+    "en-US": "Background image",
+    "es-ES": "Imagen de fondo",
+    "ar-EG": "صورة الخلفية",
+    "pt-PT": "Imagem de fundo",
+    "ru-RU": "фоновое изображение",
+    "ja-JP": "背景画像",
+    "de-DE": "Hintergrundbild",
+    "fr-FR": "Image de fond",
+    "ko-KR": "배경 이미지",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(570-578)"
+    ],
+    "$id": 38622,
+    "$reviewed": {
+      "ar-EG": "4e081930",
+      "de-DE": "d4d0733d",
+      "en-US": "5eb0ff1a",
+      "es-ES": "9c56e841",
+      "fr-FR": "8abc53e3",
+      "ja-JP": "36ca2522",
+      "ko-KR": "68732310",
+      "pt-PT": "167b6f8f",
+      "ru-RU": "65b1d95f"
+    }
+  },
+  "照片素材": {
+    "en-US": "Photo material",
+    "es-ES": "Material fotográfico",
+    "ar-EG": "مادة الصورة",
+    "pt-PT": "Material fotográfico",
+    "ru-RU": "фотоматериал",
+    "ja-JP": "写真素材",
+    "de-DE": "Fotomaterial",
+    "fr-FR": "Matériel photographique",
+    "ko-KR": "사진 자료",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(596-604)"
+    ],
+    "$id": 38623,
+    "$reviewed": {
+      "ar-EG": "70685205",
+      "de-DE": "5f75ee73",
+      "en-US": "f37d844e",
+      "es-ES": "66b79756",
+      "fr-FR": "76d38970",
+      "ja-JP": "3485e93c",
+      "ko-KR": "7f163295",
+      "pt-PT": "66b79756",
+      "ru-RU": "9936a969"
+    }
+  },
+  "纹理贴图": {
+    "en-US": "Texture map",
+    "es-ES": "Mapa de textura",
+    "ar-EG": "خريطة الملمس",
+    "pt-PT": "Mapa de textura",
+    "ru-RU": "текстурная карта",
+    "ja-JP": "テクスチャマップ",
+    "de-DE": "Texturkarte",
+    "fr-FR": "Carte de texture",
+    "ko-KR": "텍스처 맵",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(622-630)"
+    ],
+    "$id": 38624,
+    "$reviewed": {
+      "ar-EG": "cb1de0b1",
+      "de-DE": "94a25c87",
+      "en-US": "631b8fdc",
+      "es-ES": "8ead98af",
+      "fr-FR": "ae939cc1",
+      "ja-JP": "adaf8c7c",
+      "ko-KR": "b7b60b8f",
+      "pt-PT": "8ead98af",
+      "ru-RU": "0d40b370"
+    }
+  },
+  "动效资源": {
+    "en-US": "Animation resources",
+    "es-ES": "Recursos de animación",
+    "ar-EG": "موارد الرسوم المتحركة",
+    "pt-PT": "Recursos de animação",
+    "ru-RU": "Анимационные ресурсы",
+    "ja-JP": "アニメーションリソース",
+    "de-DE": "Animationsressourcen",
+    "fr-FR": "Ressources d'animation",
+    "ko-KR": "애니메이션 리소스",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(646-654)"
+    ],
+    "$id": 38625,
+    "$reviewed": {
+      "ar-EG": "a29e6af6",
+      "de-DE": "61a1fc92",
+      "en-US": "ad916628",
+      "es-ES": "6461b748",
+      "fr-FR": "1d3ba063",
+      "ja-JP": "b3efd5e5",
+      "ko-KR": "fa8d0783",
+      "pt-PT": "c5e92649",
+      "ru-RU": "3bbd3ef2"
+    }
+  },
+  "Lottie动画": {
+    "en-US": "LottieAnimation",
+    "es-ES": "LottieAnimación",
+    "ar-EG": "LottieAnimation",
+    "pt-PT": "LottieAnimação",
+    "ru-RU": "ЛоттиАнимация",
+    "ja-JP": "Lottieアニメーション",
+    "de-DE": "LottieAnimation",
+    "fr-FR": "LottieAnimation",
+    "ko-KR": "Lottie애니메이션",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(672-684)"
+    ],
+    "$id": 38626,
+    "$reviewed": {
+      "ar-EG": "9c92c430",
+      "de-DE": "9c92c430",
+      "en-US": "9c92c430",
+      "es-ES": "f75cb840",
+      "fr-FR": "9c92c430",
+      "ja-JP": "342cb06f",
+      "ko-KR": "08f5fc68",
+      "pt-PT": "d6fad65f",
+      "ru-RU": "edc7d3a4"
+    }
+  },
+  "GIF动图": {
+    "en-US": "GIF animation",
+    "es-ES": "Animación GIF",
+    "ar-EG": "الرسوم المتحركة جيف",
+    "pt-PT": "Animação GIF",
+    "ru-RU": "GIF-анимация",
+    "ja-JP": "GIFアニメーション",
+    "de-DE": "GIF-Animation",
+    "fr-FR": "Animations GIF",
+    "ko-KR": "GIF 애니메이션",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(702-711)"
+    ],
+    "$id": 38627,
+    "$reviewed": {
+      "ar-EG": "9f5d58af",
+      "de-DE": "9cd2c8da",
+      "en-US": "d4a2166b",
+      "es-ES": "e3bf00dc",
+      "fr-FR": "bcf30191",
+      "ja-JP": "34718294",
+      "ko-KR": "53191c74",
+      "pt-PT": "eec8bf64",
+      "ru-RU": "d9539bcb"
+    }
+  },
+  "视频素材": {
+    "en-US": "Video material",
+    "es-ES": "Material de vídeo",
+    "ar-EG": "مواد الفيديو",
+    "pt-PT": "Material de vídeo",
+    "ru-RU": "Видео материал",
+    "ja-JP": "ビデオ素材",
+    "de-DE": "Videomaterial",
+    "fr-FR": "Matériel vidéo",
+    "ko-KR": "영상자료",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(729-737)"
+    ],
+    "$id": 38628,
+    "$reviewed": {
+      "ar-EG": "b768538a",
+      "de-DE": "1cc20bd5",
+      "en-US": "4f0c62e3",
+      "es-ES": "b13e2346",
+      "fr-FR": "17b6f049",
+      "ja-JP": "8798e07f",
+      "ko-KR": "9f8cf75f",
+      "pt-PT": "b13e2346",
+      "ru-RU": "e34c92b0"
+    }
+  },
+  "模型正在切换中，请等待": {
+    "en-US": "The model is switching, please wait",
+    "es-ES": "El modelo se está cambiando, por favor espere",
+    "ar-EG": "نموذج التبديل قيد التشغيل، يرجى الانتظار",
+    "pt-PT": "A modelo está a ser alterada, por favor aguarde",
+    "ru-RU": "Модель переключается, пожалуйста, подождите",
+    "ja-JP": "モデルの切替中です。お待ちください",
+    "de-DE": "Das Modell wird gerade umgeschaltet, bitte warten",
+    "fr-FR": "Le modèle est en cours de basculement, veuillez patienter",
+    "ko-KR": "모델 전환 중입니다. 기다려 주세요",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-candidates.ts(3459-3474)",
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-candidates.ts(5549-5564)"
+    ],
+    "$id": 8707,
+    "$reviewed": {
+      "ar-EG": "f40d95d5",
+      "de-DE": "adb446d8",
+      "en-US": "3d13fc64",
+      "es-ES": "67bad8cd",
+      "fr-FR": "53950f9e",
+      "ja-JP": "fe3f53a8",
+      "ko-KR": "21a9af6d",
+      "pt-PT": "58684017",
+      "ru-RU": "5cfaf16e"
+    }
+  },
+  "生成候选方案失败，请重试": {
+    "en-US": "Failed to generate candidate solutions, please try again",
+    "es-ES": "No se pudieron generar soluciones candidatas, inténtelo de nuevo",
+    "ar-EG": "فشل إنشاء الحلول المرشحة، يرجى المحاولة مرة أخرى",
+    "pt-PT": "Falha ao gerar soluções candidatas. Tente novamente",
+    "ru-RU": "Не удалось создать возможные решения. Повторите попытку.",
+    "ja-JP": "候補ソリューションの生成に失敗しました。もう一度お試しください。",
+    "de-DE": "Kandidatenlösungen konnten nicht generiert werden. Bitte versuchen Sie es erneut",
+    "fr-FR": "Échec de la génération de solutions candidates, veuillez réessayer",
+    "ko-KR": "후보 솔루션을 생성하지 못했습니다. 다시 시도해 주세요.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-candidates.ts(3545-3561)",
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-candidates.ts(3844-3860)"
+    ],
+    "$id": 8708,
+    "$reviewed": {
+      "ar-EG": "50e60e9f",
+      "de-DE": "c797ab89",
+      "en-US": "544cc788",
+      "es-ES": "01415dbe",
+      "fr-FR": "b2a80a9a",
+      "ja-JP": "2dec776e",
+      "ko-KR": "d0204a16",
+      "pt-PT": "fe7e967b",
+      "ru-RU": "d6d15a88"
+    }
+  },
+  "生成失败，请重试": {
+    "en-US": "Generation failed, please try again",
+    "es-ES": "La generación falló, por favor inténtalo de nuevo",
+    "ar-EG": "فشل الإنشاء، يرجى المحاولة مرة أخرى",
+    "pt-PT": "Falha na geração, tente novamente",
+    "ru-RU": "Генерация не удалась, попробуйте еще раз",
+    "ja-JP": "生成に失敗しました。もう一度お試しください。",
+    "de-DE": "Die Generierung ist fehlgeschlagen. Bitte versuchen Sie es erneut",
+    "fr-FR": "La génération a échoué, veuillez réessayer",
+    "ko-KR": "생성에 실패했습니다. 다시 시도해 주세요.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-candidates.ts(5635-5647)",
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-candidates.ts(5930-5942)"
+    ],
+    "$id": 8709,
+    "$reviewed": {
+      "ar-EG": "ee7b1232",
+      "de-DE": "d063b443",
+      "en-US": "2eecb4ec",
+      "es-ES": "10434b64",
+      "fr-FR": "6119ba58",
+      "ja-JP": "137ff7c8",
+      "ko-KR": "5ee96278",
+      "pt-PT": "28787751",
+      "ru-RU": "b0bdf324"
+    }
+  },
+  "新虚拟目录": {
+    "en-US": "New virtual directory",
+    "es-ES": "Nuevo directorio virtual",
+    "ar-EG": "الدليل الظاهري الجديد",
+    "pt-PT": "Novo diretório virtual",
+    "ru-RU": "новый виртуальный каталог",
+    "ja-JP": "新しい仮想ディレクトリ",
+    "de-DE": "Neues virtuelles Verzeichnis",
+    "fr-FR": "Nouveau répertoire virtuel",
+    "ko-KR": "새 가상 디렉터리",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-candidates.ts(6541-6550)"
+    ],
+    "$id": 8710,
+    "$reviewed": {
+      "ar-EG": "454a1a5b",
+      "de-DE": "b8aede71",
+      "en-US": "44d8f6d0",
+      "es-ES": "33c7e5c9",
+      "fr-FR": "a3e7221f",
+      "ja-JP": "91915fcd",
+      "ko-KR": "f8734683",
+      "pt-PT": "c8483b27",
+      "ru-RU": "36d3f626"
+    }
+  },
+  "AI生成目录树预览失败: {message}": {
+    "en-US": "Failed to generate a directory tree preview using AI: {message}",
+    "es-ES": "Error al generar la vista previa del árbol de directorios mediante IA: {message}",
+    "ar-EG": "فشل معاينة شجرة المجلدات التي أنشأتها الذكاء الاصطناعي: {message}",
+    "pt-PT": "Falha na pré-visualização da árvore de diretórios gerada pela IA: {message}",
+    "ru-RU": "Ошибка при предварительном просмотре дерева каталогов, сгенерированного ИИ: {message}",
+    "ja-JP": "AIによるディレクトリツリーのプレビュー生成に失敗しました: {message}",
+    "de-DE": "Fehler bei der KI-generierten Vorschau der Verzeichnisstruktur: {message}",
+    "fr-FR": "Échec de la prévisualisation de l'arborescence générée par l'IA : {message}",
+    "ko-KR": "AI에 의한 디렉터리 트리 미리보기 실패: {message}",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-candidates.ts(10977-11003)"
+    ],
+    "$id": 11275,
+    "$reviewed": {
+      "ar-EG": "8b048c52",
+      "de-DE": "21331e35",
+      "en-US": "5cb0ee2f",
+      "es-ES": "51445ea3",
+      "fr-FR": "f95465a7",
+      "ja-JP": "2a1c2274",
+      "ko-KR": "67b1e274",
+      "pt-PT": "c4f97694",
+      "ru-RU": "2d6b94ac"
+    }
+  },
+  "目录树解析出错，已使用默认骨架树": {
+    "en-US": "Directory tree parsing error, default skeleton tree has been used",
+    "es-ES": "Error en el análisis del árbol de directorios; se ha utilizado el árbol predeterminado",
+    "ar-EG": "حدث خطأ في تحليل شجرة الأدلة، تم استخدام الهيكل العظمي الافتراضي لشجرة الأدلة",
+    "pt-PT": "Erro na análise da árvore de diretórios; foi utilizada uma árvore esqueleto padrão",
+    "ru-RU": "Ошибка при парсинге дерева каталогов, использовано дерево по умолчанию",
+    "ja-JP": "ディレクトリツリーの解析エラーが発生したため、デフォルトのスケルトントリーを使用しました",
+    "de-DE": "Fehler bei der Analyse des Verzeichnisbaums, Standard-Skelettbaum wird verwendet",
+    "fr-FR": "Erreur lors de l'analyse de l'arborescence des répertoires, utilisation de la structure squelette par défaut",
+    "ko-KR": "디렉토리 트리 분석 오류 발생. 기본 골격 트리를 사용했습니다",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-candidates.ts(13105-13125)"
+    ],
+    "$id": 8711,
+    "$reviewed": {
+      "ar-EG": "ea525130",
+      "de-DE": "133e1ab2",
+      "en-US": "7b40f54e",
+      "es-ES": "f1dd20a1",
+      "fr-FR": "94053d97",
+      "ja-JP": "49d8f28b",
+      "ko-KR": "f069b6a4",
+      "pt-PT": "0f25f9f2",
+      "ru-RU": "5502490b"
+    }
+  },
+  "已载入前 {count} 个文件，其余文件保留原样待后续整理": {
+    "en-US": "The first {count} files have been loaded, leaving the remaining files as they are for subsequent sorting.",
+    "es-ES": "Se han cargado los primeros {count} archivos, dejando los archivos restantes como están para su posterior clasificación.",
+    "ar-EG": "تم تحميل الملفات {count} الأولى، مع ترك الملفات المتبقية كما هي للفرز اللاحق.",
+    "pt-PT": "Os primeiros arquivos {count} foram carregados, deixando os arquivos restantes como estão para classificação posterior.",
+    "ru-RU": "Первые файлы {count} были загружены, а остальные файлы остались без изменений для последующей сортировки.",
+    "ja-JP": "最初の {count} ファイルはロードされており、残りのファイルは後続の並べ替えのためにそのまま残されています。",
+    "de-DE": "Die ersten {count} Dateien wurden geladen, die restlichen Dateien bleiben für die nachfolgende Sortierung unverändert.",
+    "fr-FR": "Les {count} premiers fichiers ont été chargés, laissant les fichiers restants tels quels pour un tri ultérieur.",
+    "ko-KR": "첫 번째 {count} 파일이 로드되었으며 나머지 파일은 후속 정렬을 위해 그대로 남겨두었습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-capacity.ts(4273-4307)"
+    ],
+    "$id": 22227,
+    "$reviewed": {
+      "ar-EG": "06c9496e",
+      "de-DE": "0baf859d",
+      "en-US": "764c5545",
+      "es-ES": "a2463dcf",
+      "fr-FR": "3abc6e74",
+      "ja-JP": "01f3b262",
+      "ko-KR": "8e08ce00",
+      "pt-PT": "051ded06",
+      "ru-RU": "02a9e0c6"
+    }
+  },
+  "已解除容量限制，本次将整理全部 {count} 个文件": {
+    "en-US": "The capacity limit has been lifted. All {count} files will be sorted this time",
+    "es-ES": "Se ha eliminado el límite de capacidad. Todos los {count} archivos se ordenarán esta vez",
+    "ar-EG": "تم رفع الحد الأقصى للسعة. سيتم فرز كافة الملفات {count} هذه المرة",
+    "pt-PT": "O limite de capacidade foi levantado. Todos os arquivos {count} serão classificados desta vez",
+    "ru-RU": "Ограничение мощности снято. На этот раз все файлы {count} будут отсортированы.",
+    "ja-JP": "容量制限が解除されました。今回はすべての {count} ファイルが並べ替えられます",
+    "de-DE": "Die Kapazitätsgrenze wurde aufgehoben. Diesmal werden alle {count} Dateien sortiert",
+    "fr-FR": "La limite de capacité a été levée. Tous les {count} fichiers seront triés cette fois",
+    "ko-KR": "용량 제한이 해제되었습니다. 이번에는 모든 {count} 파일이 정렬됩니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-capacity.ts(4811-4842)"
+    ],
+    "$id": 22277,
+    "$reviewed": {
+      "ar-EG": "1dbeef9b",
+      "de-DE": "e8f93275",
+      "en-US": "fcf83c23",
+      "es-ES": "8285d157",
+      "fr-FR": "55ed2ec3",
+      "ja-JP": "bf6ec737",
+      "ko-KR": "9959e674",
+      "pt-PT": "9be13588",
+      "ru-RU": "a6bbd2d3"
+    }
+  },
+  "已加载已有虚拟目录完整文件结构": {
+    "en-US": "The complete file structure of the existing virtual directory has been loaded.",
+    "es-ES": "Se ha cargado la estructura de archivos completa del directorio virtual existente.",
+    "ar-EG": "تم تحميل بنية الملف الكاملة للدليل الظاهري الموجود.",
+    "pt-PT": "A estrutura completa de arquivos do diretório virtual existente foi carregada.",
+    "ru-RU": "Загружена полная файловая структура существующего виртуального каталога.",
+    "ja-JP": "既存の仮想ディレクトリの完全なファイル構造がロードされました。",
+    "de-DE": "Die komplette Dateistruktur des bestehenden virtuellen Verzeichnisses wurde geladen.",
+    "fr-FR": "La structure complète des fichiers du répertoire virtuel existant a été chargée.",
+    "ko-KR": "기존 가상 디렉터리의 전체 파일 구조가 로드되었습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-drafts.ts(7000-7019)"
+    ],
+    "$id": 8701,
+    "$reviewed": {
+      "ar-EG": "7ba94351",
+      "de-DE": "996586bc",
+      "en-US": "51aba6c9",
+      "es-ES": "16001d75",
+      "fr-FR": "cc749b39",
+      "ja-JP": "e57fd992",
+      "ko-KR": "82c33012",
+      "pt-PT": "2de4f93d",
+      "ru-RU": "c6f93183"
+    }
+  },
+  "已加载增量整理待处理文件与现有分类结构": {
+    "en-US": "Loaded incremental sorting files to be processed and existing classification structure",
+    "es-ES": "Archivos de clasificación incrementales cargados para procesar y estructura de clasificación existente",
+    "ar-EG": "تحميل ملفات الفرز المتزايدة لتتم معالجتها وهيكل التصنيف الحالي",
+    "pt-PT": "Arquivos de classificação incrementais carregados a serem processados e estrutura de classificação existente",
+    "ru-RU": "Загруженные файлы инкрементной сортировки для обработки и существующая структура классификации.",
+    "ja-JP": "ロードされた処理対象の増分並べ替えファイルと既存の分類構造",
+    "de-DE": "Zu verarbeitende inkrementelle Sortierdateien und vorhandene Klassifizierungsstruktur werden geladen",
+    "fr-FR": "Fichiers de tri incrémentiel chargés à traiter et structure de classification existante",
+    "ko-KR": "처리할 증분 정렬 파일과 기존 분류 구조를 로드했습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-drafts.ts(7095-7118)"
+    ],
+    "$id": 8702,
+    "$reviewed": {
+      "ar-EG": "f2b78dcc",
+      "de-DE": "ab1cd0dc",
+      "en-US": "8274bfff",
+      "es-ES": "58de7910",
+      "fr-FR": "019c3bc3",
+      "ja-JP": "198ce2e9",
+      "ko-KR": "f0275cde",
+      "pt-PT": "f6237191",
+      "ru-RU": "82b414b2"
+    }
+  },
+  "加载增量整理文件失败": {
+    "en-US": "Failed to load incremental grooming file",
+    "es-ES": "No se pudo cargar el archivo de limpieza incremental",
+    "ar-EG": "فشل تحميل ملف الاستمالة المتزايد",
+    "pt-PT": "Falha ao carregar o arquivo de preparação incremental",
+    "ru-RU": "Не удалось загрузить файл добавочной обработки.",
+    "ja-JP": "インクリメンタル グルーミング ファイルのロードに失敗しました",
+    "de-DE": "Das Laden der inkrementellen Grooming-Datei ist fehlgeschlagen",
+    "fr-FR": "Échec du chargement du fichier de nettoyage incrémentiel",
+    "ko-KR": "증분 정리 파일을 로드하지 못했습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-drafts.ts(7243-7257)"
+    ],
+    "$id": 8703,
+    "$reviewed": {
+      "ar-EG": "11d57ee2",
+      "de-DE": "e7f8980e",
+      "en-US": "6aae505c",
+      "es-ES": "526e7d4b",
+      "fr-FR": "f1782f58",
+      "ja-JP": "f3cf9231",
+      "ko-KR": "ebed0830",
+      "pt-PT": "59987a63",
+      "ru-RU": "9e80a3ff"
+    }
+  },
+  "加载草稿失败，请重试": {
+    "en-US": "Failed to load draft, please try again",
+    "es-ES": "No se pudo cargar el borrador. Inténtelo de nuevo.",
+    "ar-EG": "فشل تحميل المسودة، يرجى المحاولة مرة أخرى",
+    "pt-PT": "Falha ao carregar o rascunho. Tente novamente",
+    "ru-RU": "Не удалось загрузить черновик. Повторите попытку.",
+    "ja-JP": "下書きをロードできませんでした。もう一度お試しください。",
+    "de-DE": "Der Entwurf konnte nicht geladen werden. Bitte versuchen Sie es erneut",
+    "fr-FR": "Échec du chargement du brouillon, veuillez réessayer",
+    "ko-KR": "초안을 로드하지 못했습니다. 다시 시도해 주세요.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-drafts.ts(19354-19368)"
+    ],
+    "$id": 8704,
+    "$reviewed": {
+      "ar-EG": "d5626e56",
+      "de-DE": "8c48d2a1",
+      "en-US": "0b6b5131",
+      "es-ES": "8deb6805",
+      "fr-FR": "3e6466ae",
+      "ja-JP": "a60cfc7f",
+      "ko-KR": "fbfdc91d",
+      "pt-PT": "158c160d",
+      "ru-RU": "582a281e"
+    }
+  },
+  "已删除未保存的草稿": {
+    "en-US": "Unsaved draft deleted",
+    "es-ES": "Borrador no guardado eliminado",
+    "ar-EG": "تم حذف المسودة غير المحفوظة",
+    "pt-PT": "Rascunho não salvo excluído",
+    "ru-RU": "Несохраненный черновик удален.",
+    "ja-JP": "保存されていない下書きが削除されました",
+    "de-DE": "Nicht gespeicherter Entwurf gelöscht",
+    "fr-FR": "Brouillon non enregistré supprimé",
+    "ko-KR": "저장되지 않은 초안이 삭제되었습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-drafts.ts(19705-19718)"
+    ],
+    "$id": 8705,
+    "$reviewed": {
+      "ar-EG": "d38be367",
+      "de-DE": "4df21464",
+      "en-US": "8b15c4a7",
+      "es-ES": "0d7f3a4d",
+      "fr-FR": "d2fe100d",
+      "ja-JP": "d7e93cdb",
+      "ko-KR": "02a67fce",
+      "pt-PT": "0d284e45",
+      "ru-RU": "cc9057c6"
+    }
+  },
+  "删除草稿失败": {
+    "en-US": "Delete draft failed",
+    "es-ES": "Error al eliminar el borrador",
+    "ar-EG": "فشل حذف المسودة",
+    "pt-PT": "Falha ao excluir rascunho",
+    "ru-RU": "Удалить черновик не удалось",
+    "ja-JP": "下書きの削除に失敗しました",
+    "de-DE": "Entwurf konnte nicht gelöscht werden",
+    "fr-FR": "Échec de la suppression du brouillon",
+    "ko-KR": "초안 삭제 실패",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-drafts.ts(19871-19881)"
+    ],
+    "$id": 8706,
+    "$reviewed": {
+      "ar-EG": "5cf39e7c",
+      "de-DE": "4e608ca3",
+      "en-US": "5f08f098",
+      "es-ES": "2d1ae750",
+      "fr-FR": "5d0c8eba",
+      "ja-JP": "7d8187d3",
+      "ko-KR": "89788253",
+      "pt-PT": "9ab61a12",
+      "ru-RU": "531f8253"
+    }
+  },
+  "未选择工作区文件夹，无法开始整理": {
+    "en-US": "No workspace folder selected, cannot start organizing",
+    "es-ES": "No se seleccionó ninguna carpeta del espacio de trabajo, no se puede comenzar a organizar",
+    "ar-EG": "لم يتم تحديد مجلد مساحة عمل، لا يمكن بدء التنظيم",
+    "pt-PT": "Nenhuma pasta do espaço de trabalho selecionada, não é possível iniciar a organização",
+    "ru-RU": "Папка рабочей области не выбрана, невозможно начать организацию",
+    "ja-JP": "ワークスペースフォルダーが選択されていないため、整理を開始できません",
+    "de-DE": "Kein Arbeitsbereichsordner ausgewählt, Organisation kann nicht gestartet werden",
+    "fr-FR": "Aucun dossier d'espace de travail sélectionné, impossible de démarrer l'organisation",
+    "ko-KR": "작업공간 폴더가 선택되지 않아 정리를 시작할 수 없습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(5829-5849)",
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(6384-6404)"
+    ],
+    "$id": 8712,
+    "$reviewed": {
+      "ar-EG": "81884df4",
+      "de-DE": "6337ee21",
+      "en-US": "6eae35d3",
+      "es-ES": "0dc016c7",
+      "fr-FR": "6e26c592",
+      "ja-JP": "1d579120",
+      "ko-KR": "87d765e0",
+      "pt-PT": "937342d7",
+      "ru-RU": "a3c24ef3"
+    }
+  },
+  "正在极速归类文件...": {
+    "en-US": "Calculating the path cosine score...",
+    "es-ES": "Cálculo de la puntuación del coseno de la trayectoria...",
+    "ar-EG": "حساب درجة جيب التمام المسار...",
+    "pt-PT": "Calculando a pontuação do cosseno do caminho...",
+    "ru-RU": "Вычисление показателя косинуса траектории...",
+    "ja-JP": "パスコサインスコアの計算。..",
+    "de-DE": "Berechnung des Pfadkosinuswerts...",
+    "fr-FR": "Calcul du score du cosinus du chemin...",
+    "ko-KR": "경로 코사인 점수 계산...",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(9059-9074)"
+    ],
+    "$id": 21550,
+    "$reviewed": {
+      "ar-EG": "f73b7c60",
+      "de-DE": "07638f3d",
+      "en-US": "33369120",
+      "es-ES": "85458b74",
+      "fr-FR": "46a74695",
+      "ja-JP": "f9f6ffc8",
+      "ko-KR": "c29f90ca",
+      "pt-PT": "a7a082bd",
+      "ru-RU": "5ec3a08a"
+    }
+  },
+  "正在生成重塑目录树...": {
+    "en-US": "The reshaping directory tree is being generated...",
+    "es-ES": "Se está generando el árbol de directorios de remodelación...",
+    "ar-EG": "يتم إنشاء شجرة دليل إعادة التشكيل...",
+    "pt-PT": "A árvore de directórios de reformulação está a ser gerada...",
+    "ru-RU": "Создается изменяющееся дерево каталогов...",
+    "ja-JP": "リシェーピングディレクトリツリーが生成されています。..",
+    "de-DE": "Der Verzeichnisbaum zum Umformen wird generiert...",
+    "fr-FR": "L'arborescence de répertoires de remodelage est en cours de génération...",
+    "ko-KR": "재구성 디렉토리 트리가 생성되고 있습니다...",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(10741-10757)"
+    ],
+    "$id": 21551,
+    "$reviewed": {
+      "ar-EG": "2da3c6fc",
+      "de-DE": "28dae1d1",
+      "en-US": "793bdd0f",
+      "es-ES": "8bbac317",
+      "fr-FR": "601abaef",
+      "ja-JP": "aca02b63",
+      "ko-KR": "8e7c0483",
+      "pt-PT": "8b2154ec",
+      "ru-RU": "159b1859"
+    }
+  },
+  "整理失败，请重试": {
+    "en-US": "Organizing failed, please try again",
+    "es-ES": "Error al organizar, inténtelo de nuevo",
+    "ar-EG": "فشل التنظيم، يرجى المحاولة مرة أخرى",
+    "pt-PT": "Falha na organização, por favor tente novamente",
+    "ru-RU": "Ошибка упорядочивания, повторите попытку",
+    "ja-JP": "整理に失敗しました。再試行してください",
+    "de-DE": "Sortieren fehlgeschlagen, bitte erneut versuchen",
+    "fr-FR": "Échec du rangement, veuillez réessayer",
+    "ko-KR": "정리하지 못했습니다. 다시 시도해 주세요.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(13170-13182)"
+    ],
+    "$id": 8713,
+    "$reviewed": {
+      "ar-EG": "61f0ead8",
+      "de-DE": "75739e60",
+      "en-US": "6dd6088c",
+      "es-ES": "a5b84d74",
+      "fr-FR": "1bcfb076",
+      "ja-JP": "5d94dfd0",
+      "ko-KR": "e599dd9e",
+      "pt-PT": "5026225b",
+      "ru-RU": "e274e50a"
+    }
+  },
+  "整理过程出错: {message}": {
+    "en-US": "An error occurred during the sorting process: {message}",
+    "es-ES": "Se produjo un error durante el proceso de clasificación: {message}",
+    "ar-EG": "حدث خطأ أثناء عملية الفرز: {message}",
+    "pt-PT": "Ocorreu um erro durante o processo de classificação: {message}",
+    "ru-RU": "В процессе сортировки произошла ошибка: {message}",
+    "ja-JP": "並べ替え処理中にエラーが発生しました: {message}",
+    "de-DE": "Beim Sortiervorgang ist ein Fehler aufgetreten: {message}",
+    "fr-FR": "Une erreur s'est produite lors du processus de tri : {message}",
+    "ko-KR": "정렬 프로세스 중에 오류가 발생했습니다: {message}",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(15092-15113)"
+    ],
+    "$id": 8714,
+    "$reviewed": {
+      "ar-EG": "b804da09",
+      "de-DE": "cc736400",
+      "en-US": "d9110b91",
+      "es-ES": "f45d8444",
+      "fr-FR": "31a55578",
+      "ja-JP": "0dd43e39",
+      "ko-KR": "c1c45ed1",
+      "pt-PT": "2ca9183a",
+      "ru-RU": "0e78e369"
+    }
+  },
+  "目录树预览正在生成中，请稍候...": {
+    "en-US": "Directory tree preview is being generated, please wait...",
+    "es-ES": "Se está generando una vista previa del árbol de directorios. Espere...",
+    "ar-EG": "يتم الآن إنشاء معاينة شجرة الدليل، يرجى الانتظار...",
+    "pt-PT": "A visualização da árvore de diretórios está sendo gerada. Aguarde...",
+    "ru-RU": "Создается предварительный просмотр дерева каталогов, подождите...",
+    "ja-JP": "ディレクトリ ツリーのプレビューを生成中です。お待ちください...",
+    "de-DE": "Die Vorschau des Verzeichnisbaums wird erstellt. Bitte warten ...",
+    "fr-FR": "L'aperçu de l'arborescence des répertoires est en cours de génération, veuillez patienter...",
+    "ko-KR": "디렉터리 트리 미리보기를 생성하는 중입니다. 잠시 기다려 주십시오...",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(15660-15681)"
+    ],
+    "$id": 8715,
+    "$reviewed": {
+      "ar-EG": "f412e719",
+      "de-DE": "9cb55aa5",
+      "en-US": "a9917266",
+      "es-ES": "eab2eee8",
+      "fr-FR": "ddfc89bd",
+      "ja-JP": "34c825f3",
+      "ko-KR": "83a33aee",
+      "pt-PT": "308a8e6d",
+      "ru-RU": "82a0731e"
+    }
+  },
+  "目录树预览还没生成，无法开始整理": {
+    "en-US": "The directory tree preview has not been generated yet and cannot be organized.",
+    "es-ES": "La vista previa del árbol de directorios aún no se ha generado y no se puede organizar.",
+    "ar-EG": "لم يتم إنشاء معاينة شجرة الدليل بعد ولا يمكن تنظيمها.",
+    "pt-PT": "A visualização da árvore de diretórios ainda não foi gerada e não pode ser organizada.",
+    "ru-RU": "Предварительный просмотр дерева каталогов еще не создан и не может быть организован.",
+    "ja-JP": "ディレクトリ ツリーのプレビューはまだ生成されていないため、整理できません。",
+    "de-DE": "Die Verzeichnisbaumvorschau wurde noch nicht generiert und kann nicht organisiert werden.",
+    "fr-FR": "L'aperçu de l'arborescence des répertoires n'a pas encore été généré et ne peut pas être organisé.",
+    "ko-KR": "디렉터리 트리 미리보기가 아직 생성되지 않았으며 구성할 수 없습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(15757-15777)"
+    ],
+    "$id": 8716,
+    "$reviewed": {
+      "ar-EG": "1531c3b8",
+      "de-DE": "ce43942b",
+      "en-US": "723aaffe",
+      "es-ES": "daed211d",
+      "fr-FR": "2c6aa493",
+      "ja-JP": "ba9973b5",
+      "ko-KR": "547bc759",
+      "pt-PT": "b99e2e98",
+      "ru-RU": "67dafd7f"
+    }
+  },
+  "请先完成整理后再保存": {
+    "en-US": "Please finish organizing before saving",
+    "es-ES": "Por favor termine de organizar antes de guardar",
+    "ar-EG": "يرجى الانتهاء من التنظيم قبل الحفظ",
+    "pt-PT": "Termine de organizar antes de salvar",
+    "ru-RU": "Пожалуйста, завершите организацию перед сохранением",
+    "ja-JP": "保存する前に整理を完了してください",
+    "de-DE": "Bitte schließen Sie die Organisation ab, bevor Sie speichern",
+    "fr-FR": "Veuillez terminer l'organisation avant d'enregistrer",
+    "ko-KR": "저장하기 전에 정리를 완료하세요.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(20780-20794)"
+    ],
+    "$id": 8717,
+    "$reviewed": {
+      "ar-EG": "b6722319",
+      "de-DE": "fd4d7425",
+      "en-US": "f68091d7",
+      "es-ES": "4c2ea376",
+      "fr-FR": "28c23130",
+      "ja-JP": "3abdf9a2",
+      "ko-KR": "687e6fe4",
+      "pt-PT": "b5bd751b",
+      "ru-RU": "2bd95585"
+    }
+  },
+  "虚拟目录保存成功": {
+    "en-US": "Virtual directory saved successfully",
+    "es-ES": "Directorio virtual guardado exitosamente",
+    "ar-EG": "تم حفظ الدليل الظاهري بنجاح",
+    "pt-PT": "Diretório virtual salvo com sucesso",
+    "ru-RU": "Виртуальный каталог успешно сохранен.",
+    "ja-JP": "仮想ディレクトリが正常に保存されました",
+    "de-DE": "Virtuelles Verzeichnis erfolgreich gespeichert",
+    "fr-FR": "Répertoire virtuel enregistré avec succès",
+    "ko-KR": "가상 디렉터리가 성공적으로 저장되었습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(21915-21927)",
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(23605-23617)"
+    ],
+    "$id": 8718,
+    "$reviewed": {
+      "ar-EG": "843ebd21",
+      "de-DE": "819d8db2",
+      "en-US": "ffb9cdf4",
+      "es-ES": "f73bf3fa",
+      "fr-FR": "97eb5c7b",
+      "ja-JP": "72871b4f",
+      "ko-KR": "7f9b1f47",
+      "pt-PT": "c6fdac19",
+      "ru-RU": "70bb3fed"
+    }
+  },
+  "保存失败：": {
+    "en-US": "Save failed:",
+    "es-ES": "Error al guardar:",
+    "ar-EG": "فشل الحفظ:",
+    "pt-PT": "Falha ao salvar:",
+    "ru-RU": "Сохранить не удалось:",
+    "ja-JP": "保存に失敗しました:",
+    "de-DE": "Speichern fehlgeschlagen:",
+    "fr-FR": "Échec de l'enregistrement :",
+    "ko-KR": "저장 실패:",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(22159-22168)",
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(23849-23858)"
+    ],
+    "$id": 8719,
+    "$reviewed": {
+      "ar-EG": "6983a7d8",
+      "de-DE": "cb861c79",
+      "en-US": "28d7d2df",
+      "es-ES": "70f91805",
+      "fr-FR": "5f5e5f5c",
+      "ja-JP": "18f6301f",
+      "ko-KR": "71a07ae4",
+      "pt-PT": "2b6a2ed2",
+      "ru-RU": "2ef836ff"
+    }
+  },
+  "暂无待重命名文件": {
+    "en-US": "There are no files to be renamed yet",
+    "es-ES": "Aún no hay archivos cuyo nombre cambiar",
+    "ar-EG": "لا توجد ملفات لإعادة تسميتها بعد",
+    "pt-PT": "Ainda não há arquivos a serem renomeados",
+    "ru-RU": "Пока нет файлов для переименования",
+    "ja-JP": "名前を変更するファイルはまだありません",
+    "de-DE": "Es sind noch keine Dateien vorhanden, die umbenannt werden müssen",
+    "fr-FR": "Il n'y a pas encore de fichiers à renommer",
+    "ko-KR": "아직 이름을 바꿀 파일이 없습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(24941-24953)"
+    ],
+    "$id": 9991,
+    "$reviewed": {
+      "ar-EG": "b68e82c3",
+      "de-DE": "6c180571",
+      "en-US": "3569b374",
+      "es-ES": "b6fc5f47",
+      "fr-FR": "468f2758",
+      "ja-JP": "a7525c14",
+      "ko-KR": "c46b4108",
+      "pt-PT": "7fef2242",
+      "ru-RU": "f6f7eb43"
+    }
+  },
+  "成功更新 {count} 个文件智能名称": {
+    "en-US": "Successfully updated {count} file smart names",
+    "es-ES": "{count} nombres inteligentes de archivos actualizados correctamente",
+    "ar-EG": "تم تحديث الأسماء الذكية للملفات {count} بنجاح",
+    "pt-PT": "Nomes inteligentes de arquivos {count} atualizados com êxito",
+    "ru-RU": "Успешно обновлено смарт-имена файлов {count}.",
+    "ja-JP": "{count} ファイルのスマート名が正常に更新されました",
+    "de-DE": "{count}-Datei-Smart-Namen erfolgreich aktualisiert",
+    "fr-FR": "La mise à jour réussie de {count} noms intelligents de fichiers",
+    "ko-KR": "{count} 파일 스마트 이름을 성공적으로 업데이트했습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(25297-25321)"
+    ],
+    "$id": 11117,
+    "$reviewed": {
+      "ar-EG": "88153ee4",
+      "de-DE": "2c268d71",
+      "en-US": "dbfc5c30",
+      "es-ES": "103e2acb",
+      "fr-FR": "972f1c89",
+      "ja-JP": "c953212b",
+      "ko-KR": "ce45ef27",
+      "pt-PT": "55b13b88",
+      "ru-RU": "63c49220"
+    }
+  },
+  "{count} 个文件更新失败": {
+    "en-US": "{count} files failed to update",
+    "es-ES": "{count} archivos no se pudieron actualizar",
+    "ar-EG": "{count} فشل تحديث الملفات",
+    "pt-PT": "{count} arquivos não foram atualizados",
+    "ru-RU": "{count} файлов не удалось обновить.",
+    "ja-JP": "{count} ファイルを更新できませんでした",
+    "de-DE": "{count} Dateien konnten nicht aktualisiert werden",
+    "fr-FR": "{count} fichiers n'ont pas pu être mis à jour",
+    "ko-KR": "{count} 파일을 업데이트하지 못했습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(25420-25439)"
+    ],
+    "$id": 11118,
+    "$reviewed": {
+      "ar-EG": "bc0f0b80",
+      "de-DE": "604b169e",
+      "en-US": "61e784a5",
+      "es-ES": "8b6607fd",
+      "fr-FR": "6c151479",
+      "ja-JP": "8310a53e",
+      "ko-KR": "9f7d9ab4",
+      "pt-PT": "42f4b84d",
+      "ru-RU": "fcf51633"
+    }
+  },
+  "重命名失败": {
+    "en-US": "Rename failed",
+    "es-ES": "Error al cambiar el nombre",
+    "ar-EG": "فشلت إعادة التسمية",
+    "pt-PT": "Falha ao renomear",
+    "ru-RU": "Переименование не удалось",
+    "ja-JP": "名前変更に失敗しました",
+    "de-DE": "Umbenennen fehlgeschlagen",
+    "fr-FR": "Échec du changement de nom",
+    "ko-KR": "이름 바꾸기 실패",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(25908-25917)"
+    ],
+    "$id": 10043,
+    "$reviewed": {
+      "ar-EG": "390485c9",
+      "de-DE": "7550d3c3",
+      "en-US": "85aa47dd",
+      "es-ES": "88d71fb1",
+      "fr-FR": "73abf83b",
+      "ja-JP": "a9fc019e",
+      "ko-KR": "ff64284d",
+      "pt-PT": "9aecf729",
+      "ru-RU": "ca31a258"
+    }
+  },
+  "执行重命名异常": {
+    "en-US": "Execute rename exception",
+    "es-ES": "Ejecutar excepción de cambio de nombre",
+    "ar-EG": "تنفيذ استثناء إعادة التسمية",
+    "pt-PT": "Executar exceção de renomeação",
+    "ru-RU": "Выполнить исключение переименования",
+    "ja-JP": "名前変更例外の実行",
+    "de-DE": "Umbenennungsausnahme ausführen",
+    "fr-FR": "Exécuter l'exception de renommage",
+    "ko-KR": "이름 바꾸기 예외 실행",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(26005-26016)"
+    ],
+    "$id": 10044,
+    "$reviewed": {
+      "ar-EG": "2408d856",
+      "de-DE": "d1570956",
+      "en-US": "c737f1e8",
+      "es-ES": "348e7bef",
+      "fr-FR": "d6d9dbb0",
+      "ja-JP": "09125ca4",
+      "ko-KR": "7f8fa38b",
+      "pt-PT": "c811a649",
+      "ru-RU": "71fd9146"
+    }
+  },
+  "暂无目标文件": {
+    "en-US": "No target file yet",
+    "es-ES": "Aún no hay archivo de destino",
+    "ar-EG": "لا يوجد ملف هدف حتى الآن",
+    "pt-PT": "Nenhum arquivo de destino ainda",
+    "ru-RU": "Целевого файла еще нет",
+    "ja-JP": "対象ファイルがまだありません",
+    "de-DE": "Noch keine Zieldatei",
+    "fr-FR": "Pas encore de fichier cible",
+    "ko-KR": "아직 대상 파일이 없습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(26641-26651)"
+    ],
+    "$id": 10045,
+    "$reviewed": {
+      "ar-EG": "e0aec2f7",
+      "de-DE": "352d8896",
+      "en-US": "89d3dbc7",
+      "es-ES": "9b649797",
+      "fr-FR": "502abec2",
+      "ja-JP": "ddb891b3",
+      "ko-KR": "21c21985",
+      "pt-PT": "90f57447",
+      "ru-RU": "844b67e9"
+    }
+  },
+  "成功为 {count} 个文件更新标签": {
+    "en-US": "Successfully updated tags for {count} files",
+    "es-ES": "Etiquetas actualizadas correctamente para {count} archivos",
+    "ar-EG": "تم تحديث العلامات بنجاح لملفات {count}.",
+    "pt-PT": "Tags atualizadas com sucesso para arquivos {count}",
+    "ru-RU": "Теги для {count} файлов успешно обновлены.",
+    "ja-JP": "{count} ファイルのタグが正常に更新されました",
+    "de-DE": "Tags für {count}-Dateien erfolgreich aktualisiert",
+    "fr-FR": "Balises mises à jour avec succès pour {count} fichiers",
+    "ko-KR": "{count} 파일의 태그를 성공적으로 업데이트했습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(28635-28658)"
+    ],
+    "$id": 10046,
+    "$reviewed": {
+      "ar-EG": "efed3e23",
+      "de-DE": "cafff57c",
+      "en-US": "b24a330c",
+      "es-ES": "880f5245",
+      "fr-FR": "9dcd9e42",
+      "ja-JP": "fc668e33",
+      "ko-KR": "3d5b879e",
+      "pt-PT": "2db928c4",
+      "ru-RU": "eab7a835"
+    }
+  },
+  "批量打标失败": {
+    "en-US": "Batch marking failed",
+    "es-ES": "Error al marcar el lote",
+    "ar-EG": "فشل وضع علامة على الدفعة",
+    "pt-PT": "Falha na marcação do lote",
+    "ru-RU": "Маркировка партии не удалась",
+    "ja-JP": "バッチのマーキングに失敗しました",
+    "de-DE": "Die Chargenkennzeichnung ist fehlgeschlagen",
+    "fr-FR": "Échec du marquage du lot",
+    "ko-KR": "일괄 표시 실패",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(29965-29975)"
+    ],
+    "$id": 10047,
+    "$reviewed": {
+      "ar-EG": "3a504fa5",
+      "de-DE": "2d2987a2",
+      "en-US": "11e2932a",
+      "es-ES": "9280b249",
+      "fr-FR": "61799f56",
+      "ja-JP": "965a94ce",
+      "ko-KR": "bc8831cc",
+      "pt-PT": "0ef41ec1",
+      "ru-RU": "e17d024f"
+    }
+  },
+  "删除标签失败": {
+    "en-US": "Failed to delete tag",
+    "es-ES": "No se pudo eliminar la etiqueta",
+    "ar-EG": "فشل حذف العلامة",
+    "pt-PT": "Falha ao excluir tag",
+    "ru-RU": "Не удалось удалить тег",
+    "ja-JP": "タグの削除に失敗しました",
+    "de-DE": "Tag konnte nicht gelöscht werden",
+    "fr-FR": "Échec de la suppression de la balise",
+    "ko-KR": "태그를 삭제하지 못했습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(31833-31843)"
+    ],
+    "$id": 10048,
+    "$reviewed": {
+      "ar-EG": "ffa7bc8c",
+      "de-DE": "d38c7890",
+      "en-US": "5d35f1e8",
+      "es-ES": "0c844903",
+      "fr-FR": "13a4170d",
+      "ja-JP": "3c9f3909",
+      "ko-KR": "aa0a48d9",
+      "pt-PT": "ac2d167b",
+      "ru-RU": "500208f9"
+    }
+  },
+  "未选择要清理的冗余文件": {
+    "en-US": "No redundant files selected for cleaning",
+    "es-ES": "No se han seleccionado archivos redundantes para limpieza",
+    "ar-EG": "لم يتم تحديد أي ملفات زائدة عن الحاجة للتنظيف",
+    "pt-PT": "Nenhum arquivo redundante selecionado para limpeza",
+    "ru-RU": "Лишние файлы для очистки не выбраны.",
+    "ja-JP": "クリーニング対象として冗長なファイルが選択されていません",
+    "de-DE": "Es wurden keine redundanten Dateien zum Bereinigen ausgewählt",
+    "fr-FR": "Aucun fichier redondant sélectionné pour le nettoyage",
+    "ko-KR": "정리할 중복 파일이 선택되지 않았습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(32227-32242)"
+    ],
+    "$id": 10049,
+    "$reviewed": {
+      "ar-EG": "afaaf632",
+      "de-DE": "c863479a",
+      "en-US": "ff3f4386",
+      "es-ES": "e9ad66f0",
+      "fr-FR": "22d84cee",
+      "ja-JP": "5f96f702",
+      "ko-KR": "bf8aaaaf",
+      "pt-PT": "8238857b",
+      "ru-RU": "a74c342e"
+    }
+  },
+  "已安全移入系统回收站 {count} 个文件": {
+    "en-US": "{count} files have been safely moved to the system recycle bin",
+    "es-ES": "{count} archivos se han movido de forma segura a la papelera de reciclaje del sistema",
+    "ar-EG": "{count} تم نقل الملفات بأمان إلى سلة محذوفات النظام",
+    "pt-PT": "{count} arquivos foram movidos com segurança para a lixeira do sistema",
+    "ru-RU": "{count} файлов благополучно перемещены в системную корзину.",
+    "ja-JP": "{count} ファイルはシステムのごみ箱に安全に移動されました",
+    "de-DE": "{count} Dateien wurden sicher in den Systempapierkorb verschoben",
+    "fr-FR": "{count} fichiers ont été déplacés en toute sécurité vers la corbeille du système",
+    "ko-KR": "{count} 파일이 시스템 휴지통으로 안전하게 이동되었습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(32501-32527)"
+    ],
+    "$id": 10050,
+    "$reviewed": {
+      "ar-EG": "9fe94392",
+      "de-DE": "4bb78870",
+      "en-US": "440d3db2",
+      "es-ES": "883dca96",
+      "fr-FR": "739c0a00",
+      "ja-JP": "5c5a4f55",
+      "ko-KR": "a8c983db",
+      "pt-PT": "40b86d5f",
+      "ru-RU": "595705f9"
+    }
+  },
+  "清理冗余文件失败": {
+    "en-US": "Cleaning up redundant files failed",
+    "es-ES": "Error al limpiar archivos redundantes",
+    "ar-EG": "فشل تنظيف الملفات الزائدة",
+    "pt-PT": "Falha na limpeza de arquivos redundantes",
+    "ru-RU": "Очистка ненужных файлов не удалась.",
+    "ja-JP": "冗長ファイルのクリーンアップに失敗しました",
+    "de-DE": "Das Bereinigen redundanter Dateien ist fehlgeschlagen",
+    "fr-FR": "Échec du nettoyage des fichiers redondants",
+    "ko-KR": "중복 파일을 정리하지 못했습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(32674-32686)"
+    ],
+    "$id": 10051,
+    "$reviewed": {
+      "ar-EG": "f89d5f6f",
+      "de-DE": "e0ca277c",
+      "en-US": "b1819042",
+      "es-ES": "14aaa03b",
+      "fr-FR": "27d714f1",
+      "ja-JP": "a31d6a4e",
+      "ko-KR": "c5ceeb78",
+      "pt-PT": "a88f536c",
+      "ru-RU": "b8090bef"
+    }
+  },
+  "获取待整理文件列表失败，请查看日志确认": {
+    "en-US": "Failed to obtain the list of files to be sorted, please check the log for confirmation.",
+    "es-ES": "No se pudo obtener la lista de archivos para ordenar; consulte el registro para confirmarlo.",
+    "ar-EG": "فشل الحصول على قائمة الملفات التي سيتم فرزها، يرجى التحقق من السجل للتأكيد.",
+    "pt-PT": "Falha ao obter a lista de arquivos a serem classificados. Verifique o log para confirmação.",
+    "ru-RU": "Не удалось получить список файлов для сортировки. Проверьте журнал для подтверждения.",
+    "ja-JP": "ソート対象のファイルのリストを取得できませんでした。ログを確認してください。",
+    "de-DE": "Die Liste der zu sortierenden Dateien konnte nicht abgerufen werden. Bitte überprüfen Sie das Protokoll zur Bestätigung.",
+    "fr-FR": "Impossible d'obtenir la liste des fichiers à trier, veuillez vérifier le journal pour confirmation.",
+    "ko-KR": "정렬할 파일 목록을 가져오지 못했습니다. 확인하려면 로그를 확인하세요.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-files.ts(4028-4051)"
+    ],
+    "$id": 8700,
+    "$reviewed": {
+      "ar-EG": "bfc3ed9f",
+      "de-DE": "404a8421",
+      "en-US": "248ebd25",
+      "es-ES": "362949c4",
+      "fr-FR": "0b539a37",
+      "ja-JP": "f648d733",
+      "ko-KR": "cd9e43c9",
+      "pt-PT": "fca41b95",
+      "ru-RU": "87f74c06"
+    }
+  },
+  "目录已更新，但自动保存失败，请点击保存重试": {
+    "en-US": "The catalog has been updated, but the automatic save failed. Please click Save to try again.",
+    "es-ES": "El catálogo se actualizó, pero el guardado automático falló. Haga clic en Guardar para intentarlo de nuevo.",
+    "ar-EG": "تم تحديث الكتالوج، لكن فشل الحفظ التلقائي. الرجاء الضغط على \"حفظ\" للمحاولة مرة أخرى.",
+    "pt-PT": "O catálogo foi atualizado, mas o salvamento automático falhou. Clique em Salvar para tentar novamente.",
+    "ru-RU": "Каталог обновился, но автоматическое сохранение не удалось. Пожалуйста, нажмите «Сохранить», чтобы повторить попытку.",
+    "ja-JP": "カタログは更新されましたが、自動保存に失敗しました。 「保存」をクリックして再試行してください。",
+    "de-DE": "Der Katalog wurde aktualisiert, aber das automatische Speichern ist fehlgeschlagen. Bitte klicken Sie auf Speichern, um es erneut zu versuchen.",
+    "fr-FR": "Le catalogue a été mis à jour, mais la sauvegarde automatique a échoué. Veuillez cliquer sur Enregistrer pour réessayer.",
+    "ko-KR": "카탈로그가 업데이트되었지만 자동 저장에 실패했습니다. 다시 시도하려면 저장을 클릭하세요.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-rescue.ts(3048-3073)"
+    ],
+    "$id": 33571
+  },
+  "未归类文件较多（{total} 个），AI 将优先靶向找补前 {limit} 个高潜文件": {
+    "en-US": "If there are many unclassified files ({total}), AI will give priority to finding the first {limit} high-potential files.",
+    "es-ES": "Si hay muchos archivos sin clasificar ({total}), la IA dará prioridad a encontrar los primeros {limit} archivos de alto potencial.",
+    "ar-EG": "إذا كان هناك العديد من الملفات غير المصنفة ({total})، فسيعطي الذكاء الاصطناعي الأولوية للعثور على أول {limit} من الملفات ذات الإمكانات العالية.",
+    "pt-PT": "Se houver muitos arquivos não classificados ({total}), a IA dará prioridade para encontrar os primeiros {limit} arquivos de alto potencial.",
+    "ru-RU": "Если имеется много неклассифицированных файлов ({total}), ИИ отдаст приоритет поиску первых {limit} файлов с высоким потенциалом.",
+    "ja-JP": "未分類のファイル ({total}) が多数ある場合、AI は最初の {limit} 可能性の高いファイルを優先的に見つけます。",
+    "de-DE": "Wenn es viele nicht klassifizierte Dateien ({total}) gibt, gibt die KI der Suche nach den ersten {limit} Dateien mit hohem Potenzial Priorität.",
+    "fr-FR": "S'il existe de nombreux fichiers non classés ({total}), l'IA donnera la priorité à la recherche des {limit} premiers fichiers à fort potentiel.",
+    "ko-KR": "분류되지 않은 파일({total})이 많은 경우 AI는 잠재력이 높은 첫 번째 {limit} 파일을 찾는 데 우선순위를 부여합니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-rescue.ts(5861-5909)"
+    ],
+    "$id": 33572
+  },
+  "当前为轻量快速模式，暂不支持深度找补，请在设置中切换为标准智能模式或云端智能后重试": {
+    "en-US": "It is currently in lightweight fast mode and does not support deep compensation. Please switch to standard smart mode or cloud smart mode in the settings and try again.",
+    "es-ES": "Actualmente se encuentra en modo rápido liviano y no admite compensación profunda. Cambie al modo inteligente estándar o al modo inteligente en la nube en la configuración y vuelva a intentarlo.",
+    "ar-EG": "إنه حاليًا في الوضع السريع خفيف الوزن ولا يدعم التعويض العميق. يرجى التبديل إلى الوضع الذكي القياسي أو الوضع الذكي السحابي في الإعدادات والمحاولة مرة أخرى.",
+    "pt-PT": "Atualmente está no modo leve e rápido e não suporta compensação profunda. Mude para o modo inteligente padrão ou modo inteligente de nuvem nas configurações e tente novamente.",
+    "ru-RU": "В настоящее время он находится в облегченном быстром режиме и не поддерживает глубокую компенсацию. Пожалуйста, переключитесь в стандартный смарт-режим или облачный смарт-режим в настройках и повторите попытку.",
+    "ja-JP": "現在は軽量高速モードであり、詳細な補正はサポートされていません。設定で標準スマートモードまたはクラウドスマートモードに切り替えて、もう一度お試しください。",
+    "de-DE": "Es befindet sich derzeit im leichten Schnellmodus und unterstützt keine Tiefenkompensation. Bitte wechseln Sie in den Einstellungen in den Standard-Smart-Modus oder den Cloud-Smart-Modus und versuchen Sie es erneut.",
+    "fr-FR": "Il est actuellement en mode rapide léger et ne prend pas en charge la compensation profonde. Veuillez passer au mode intelligent standard ou au mode intelligent cloud dans les paramètres et réessayer.",
+    "ko-KR": "현재는 경량 고속 모드이며 심층 보정을 지원하지 않습니다. 설정에서 표준 스마트 모드 또는 클라우드 스마트 모드로 전환한 후 다시 시도해 주세요.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-rescue.ts(11686-11731)"
+    ],
+    "$id": 33573
+  },
+  "请先在设置中开启智能整理服务，再使用深度找补功能": {
+    "en-US": "Please enable the intelligent sorting service in the settings first, and then use the in-depth search function.",
+    "es-ES": "Primero habilite el servicio de clasificación inteligente en la configuración y luego utilice la función de búsqueda en profundidad.",
+    "ar-EG": "يرجى تمكين خدمة الفرز الذكي في الإعدادات أولاً، ثم استخدم وظيفة البحث المتعمق.",
+    "pt-PT": "Ative primeiro o serviço de classificação inteligente nas configurações e, em seguida, use a função de pesquisa aprofundada.",
+    "ru-RU": "Пожалуйста, сначала включите службу интеллектуальной сортировки в настройках, а затем используйте функцию углубленного поиска.",
+    "ja-JP": "まず設定でインテリジェント並べ替えサービスを有効にしてから、詳細検索機能を使用してください。",
+    "de-DE": "Bitte aktivieren Sie zunächst den intelligenten Sortierdienst in den Einstellungen und nutzen Sie dann die Tiefensuche.",
+    "fr-FR": "Veuillez d'abord activer le service de tri intelligent dans les paramètres, puis utiliser la fonction de recherche approfondie.",
+    "ko-KR": "먼저 설정에서 지능형 정렬 서비스를 활성화한 후 심층 검색 기능을 사용해 보세요.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-rescue.ts(11751-11779)"
+    ],
+    "$id": 33574
+  },
+  "已停止找补，已保留前序归类的 {count} 个文件": {
+    "en-US": "The search has been stopped and {count} files classified by previous order have been retained.",
+    "es-ES": "Se ha detenido la búsqueda y se han conservado {count} archivos clasificados por orden anterior.",
+    "ar-EG": "تم إيقاف البحث وتم الاحتفاظ بالملفات {count} المصنفة حسب الطلب السابق.",
+    "pt-PT": "A pesquisa foi interrompida e {count} arquivos classificados pela ordem anterior foram retidos.",
+    "ru-RU": "Поиск остановлен, а {count} файлов, классифицированных по предыдущему порядку, сохранены.",
+    "ja-JP": "検索は停止され、以前の順序で分類された {count} ファイルが保持されています。",
+    "de-DE": "Die Suche wurde gestoppt und {count} nach vorheriger Reihenfolge klassifizierte Dateien wurden beibehalten.",
+    "fr-FR": "La recherche a été arrêtée et {count} fichiers classés par ordre précédent ont été conservés.",
+    "ko-KR": "검색이 중지되었으며 이전 순서로 분류된 {count} 파일은 유지되었습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-rescue.ts(12184-12214)",
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-rescue.ts(16702-16732)"
+    ],
+    "$id": 33575
+  },
+  "智能找补失败，请稍后重试": {
+    "en-US": "Smart replacement failed, please try again later.",
+    "es-ES": "Error en el reemplazo inteligente. Vuelva a intentarlo más tarde.",
+    "ar-EG": "فشل الاستبدال الذكي، يرجى المحاولة مرة أخرى لاحقًا.",
+    "pt-PT": "A substituição inteligente falhou. Tente novamente mais tarde.",
+    "ru-RU": "Умная замена не удалась. Повторите попытку позже.",
+    "ja-JP": "スマート交換に失敗しました。後でもう一度試してください。",
+    "de-DE": "Smart Replacement ist fehlgeschlagen. Bitte versuchen Sie es später noch einmal.",
+    "fr-FR": "Échec du remplacement intelligent, veuillez réessayer plus tard.",
+    "ko-KR": "스마트 교체에 실패했습니다. 나중에 다시 시도해 주세요.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-rescue.ts(12690-12706)"
+    ],
+    "$id": 33576
+  },
+  "已智能找补 {count} 个文件，主要归入：{dirs}": {
+    "en-US": "{count} files have been intelligently found, mainly classified into: {dirs}",
+    "es-ES": "Se han encontrado {count} archivos de forma inteligente, clasificados principalmente en: {dirs}",
+    "ar-EG": "تم العثور على ملفات {count} بشكل ذكي، وتم تصنيفها بشكل أساسي إلى: {dirs}",
+    "pt-PT": "Os arquivos {count} foram encontrados de forma inteligente, classificados principalmente em: {dirs}",
+    "ru-RU": "Было найдено {count} файлов, которые в основном классифицируются по следующим категориям: {dirs}",
+    "ja-JP": "{count} ファイルはインテリジェントに検出され、主に次のように分類されています: {dirs}",
+    "de-DE": "{count} Dateien wurden intelligent gefunden, hauptsächlich klassifiziert in: {dirs}",
+    "fr-FR": "{count} fichiers ont été intelligemment trouvés, principalement classés en : {dirs}",
+    "ko-KR": "{count} 파일은 지능적으로 발견되었으며 주로 다음과 같이 분류됩니다. {dirs}",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-rescue.ts(15504-15537)"
+    ],
+    "$id": 33577
+  },
+  "AI 无法将剩余的顽固文件分配到现有目录，请创建匹配的目录": {
+    "en-US": "AI cannot allocate remaining stubborn files to an existing directory, please create a matching directory",
+    "es-ES": "AI no puede asignar los archivos rebeldes restantes a un directorio existente; cree un directorio coincidente",
+    "ar-EG": "لا يمكن لمنظمة العفو الدولية تخصيص الملفات العنيدة المتبقية إلى دليل موجود، يرجى إنشاء دليل مطابق",
+    "pt-PT": "AI não pode alocar arquivos teimosos restantes para um diretório existente, crie um diretório correspondente",
+    "ru-RU": "ИИ не может разместить оставшиеся неподатливые файлы в существующем каталоге, создайте соответствующий каталог.",
+    "ja-JP": "AI は残りの頑固なファイルを既存のディレクトリに割り当てることができません。一致するディレクトリを作成してください。",
+    "de-DE": "AI kann verbleibende hartnäckige Dateien nicht einem vorhandenen Verzeichnis zuordnen, bitte erstellen Sie ein passendes Verzeichnis",
+    "fr-FR": "L'IA ne peut pas allouer les fichiers persistants restants à un répertoire existant, veuillez créer un répertoire correspondant",
+    "ko-KR": "AI는 나머지 완고한 파일을 기존 디렉터리에 할당할 수 없습니다. 일치하는 디렉터리를 생성하십시오.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-rescue.ts(16138-16171)"
+    ],
+    "$id": 8730,
+    "$reviewed": {
+      "ar-EG": "9c5126c3",
+      "de-DE": "0e9e4a76",
+      "en-US": "23579d99",
+      "es-ES": "14253481",
+      "fr-FR": "5d2a0698",
+      "ja-JP": "c4b1b1bf",
+      "ko-KR": "27898189",
+      "pt-PT": "68ff2b1e",
+      "ru-RU": "184f6eec"
+    }
+  },
+  "智能找补意外中断，请稍后重试": {
+    "en-US": "Smart patching was unexpectedly interrupted, please try again later.",
+    "es-ES": "La aplicación de parches inteligentes se interrumpió inesperadamente. Vuelva a intentarlo más tarde.",
+    "ar-EG": "تمت مقاطعة عملية التصحيح الذكي بشكل غير متوقع، يرجى المحاولة مرة أخرى لاحقًا.",
+    "pt-PT": "O patch inteligente foi interrompido inesperadamente. Tente novamente mais tarde.",
+    "ru-RU": "Установка интеллектуальных исправлений была неожиданно прервана. Повторите попытку позже.",
+    "ja-JP": "スマート パッチが予期せず中断されました。後でもう一度試してください。",
+    "de-DE": "Smart Patching wurde unerwartet unterbrochen. Bitte versuchen Sie es später erneut.",
+    "fr-FR": "L'application des correctifs intelligents a été interrompue de manière inattendue. Veuillez réessayer plus tard.",
+    "ko-KR": "스마트 패치가 예기치 않게 중단되었습니다. 나중에 다시 시도해 주세요.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-rescue.ts(16927-16945)"
+    ],
+    "$id": 33578
+  },
+  "自动找补完成，所有文件均已归类！": {
+    "en-US": "Automatic retrieval is completed and all files have been classified!",
+    "es-ES": "¡Se completa la recuperación automática y se han clasificado todos los archivos!",
+    "ar-EG": "اكتمل الاسترداد التلقائي وتم تصنيف جميع الملفات!",
+    "pt-PT": "A recuperação automática foi concluída e todos os arquivos foram classificados!",
+    "ru-RU": "Автоматический поиск завершен, все файлы засекречены!",
+    "ja-JP": "自動検索が完了し、すべてのファイルが分類されました。",
+    "de-DE": "Der automatische Abruf ist abgeschlossen und alle Dateien wurden klassifiziert!",
+    "fr-FR": "La récupération automatique est terminée et tous les fichiers ont été classés !",
+    "ko-KR": "자동 검색이 완료되고 모든 파일이 분류되었습니다!",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-rescue.ts(18034-18054)"
+    ],
+    "$id": 8731,
+    "$reviewed": {
+      "ar-EG": "da27cf6c",
+      "de-DE": "6062772d",
+      "en-US": "9ca3d449",
+      "es-ES": "779285d8",
+      "fr-FR": "22b8fb11",
+      "ja-JP": "b5aadd81",
+      "ko-KR": "70a968b6",
+      "pt-PT": "4b80def1",
+      "ru-RU": "fc0f19ad"
+    }
+  },
+  "已撤销本次找补结果": {
+    "en-US": "This search result has been cancelled.",
+    "es-ES": "Este resultado de búsqueda ha sido cancelado.",
+    "ar-EG": "تم إلغاء نتيجة البحث هذه.",
+    "pt-PT": "Este resultado da pesquisa foi cancelado.",
+    "ru-RU": "Этот результат поиска был отменен.",
+    "ja-JP": "この検索結果はキャンセルされました。",
+    "de-DE": "Dieses Suchergebnis wurde gelöscht.",
+    "fr-FR": "Ce résultat de recherche a été annulé.",
+    "ko-KR": "이 검색결과는 취소되었습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-rescue.ts(19411-19424)"
+    ],
+    "$id": 33579
+  },
+  "建议目录名称或层级不合法，无法创建": {
+    "en-US": "It is suggested that the directory name or level is illegal and cannot be created.",
+    "es-ES": "Se sugiere que el nombre o nivel del directorio es ilegal y no se puede crear.",
+    "ar-EG": "يُقترح أن اسم الدليل أو مستواه غير قانوني ولا يمكن إنشاؤه.",
+    "pt-PT": "Sugere-se que o nome ou nível do diretório seja ilegal e não possa ser criado.",
+    "ru-RU": "Предполагается, что имя или уровень каталога недопустимы и не могут быть созданы.",
+    "ja-JP": "ディレクトリ名またはレベルが不正であるため、作成できないことが示唆されます。",
+    "de-DE": "Es wird vermutet, dass der Verzeichnisname oder die Verzeichnisebene illegal ist und nicht erstellt werden kann.",
+    "fr-FR": "Il est suggéré que le nom ou le niveau du répertoire est illégal et ne peut pas être créé.",
+    "ko-KR": "디렉터리 이름이나 수준이 잘못되어 생성될 수 없는 것으로 제안됩니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-rescue.ts(19947-19968)"
+    ],
+    "$id": 33580
+  },
+  "按建议新目录归类": {
+    "en-US": "Sort by suggested new categories",
+    "es-ES": "Ordenar por nuevas categorías sugeridas",
+    "ar-EG": "فرز حسب الفئات الجديدة المقترحة",
+    "pt-PT": "Classifique por novas categorias sugeridas",
+    "ru-RU": "Сортировать по предложенным новым категориям",
+    "ja-JP": "提案された新しいカテゴリで並べ替える",
+    "de-DE": "Sortieren Sie nach vorgeschlagenen neuen Kategorien",
+    "fr-FR": "Trier par nouvelles catégories suggérées",
+    "ko-KR": "제안된 새 카테고리를 기준으로 정렬",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-rescue.ts(20254-20266)",
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-rescue.ts(21221-21233)"
+    ],
+    "$id": 33581
+  },
+  "目录数量已达上限或对应文件已归类": {
+    "en-US": "The number of directories has reached the upper limit or the corresponding files have been classified",
+    "es-ES": "El número de directorios ha alcanzado el límite superior o los archivos correspondientes han sido clasificados",
+    "ar-EG": "وصل عدد الدلائل إلى الحد الأعلى أو تم تصنيف الملفات المقابلة لها",
+    "pt-PT": "O número de diretórios atingiu o limite máximo ou os arquivos correspondentes foram classificados",
+    "ru-RU": "Количество каталогов достигло верхнего предела или соответствующие файлы засекречены.",
+    "ja-JP": "ディレクトリ数が上限に達しているか、対応するファイルが分類されています",
+    "de-DE": "Die Anzahl der Verzeichnisse hat die Obergrenze erreicht oder die entsprechenden Dateien wurden klassifiziert",
+    "fr-FR": "Le nombre de répertoires a atteint la limite supérieure ou les fichiers correspondants ont été classés",
+    "ko-KR": "디렉터리 수가 상한에 도달했거나 해당 파일이 분류되었습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-rescue.ts(20569-20589)"
+    ],
+    "$id": 33582
+  },
+  "已创建目录「{name}」并归入 {count} 个文件": {
+    "en-US": "Directory \"{name}\" has been created and classified into {count} files",
+    "es-ES": "El directorio \"{name}\" ha sido creado y clasificado en {count} archivos",
+    "ar-EG": "تم إنشاء الدليل \"{name}\" وتصنيفه إلى {count} ملفات",
+    "pt-PT": "O diretório \"{name}\" foi criado e classificado em arquivos {count}",
+    "ru-RU": "Каталог \"{name}\" создан и разделен на {count} файлов.",
+    "ja-JP": "ディレクトリ「{name}」が作成され、{count} ファイルに分類されました",
+    "de-DE": "Das Verzeichnis „{name}“ wurde erstellt und in {count}-Dateien klassifiziert",
+    "fr-FR": "Le répertoire \"{name}\" a été créé et classé en {count} fichiers",
+    "ko-KR": "\"{name}\" 디렉터리가 생성되어 {count} 파일로 분류되었습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-rescue.ts(21641-21673)"
+    ],
+    "$id": 33583
+  },
+  "重命名目录成功": {
+    "en-US": "Directory renamed successfully",
+    "es-ES": "Directorio renombrado exitosamente",
+    "ar-EG": "تمت إعادة تسمية الدليل بنجاح",
+    "pt-PT": "Diretório renomeado com sucesso",
+    "ru-RU": "Каталог успешно переименован",
+    "ja-JP": "ディレクトリの名前が正常に変更されました",
+    "de-DE": "Verzeichnis erfolgreich umbenannt",
+    "fr-FR": "Répertoire renommé avec succès",
+    "ko-KR": "디렉터리 이름이 성공적으로 변경되었습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-tree.ts(4639-4650)"
+    ],
+    "$id": 8720,
+    "$reviewed": {
+      "ar-EG": "73ef0720",
+      "de-DE": "3c24ff77",
+      "en-US": "a6504f8e",
+      "es-ES": "555b3da7",
+      "fr-FR": "25286aea",
+      "ja-JP": "9b6b4f46",
+      "ko-KR": "421ced59",
+      "pt-PT": "20cbf6dc",
+      "ru-RU": "3033a6a9"
+    }
+  },
+  "创建根目录成功": {
+    "en-US": "Root directory created successfully",
+    "es-ES": "Directorio raíz creado exitosamente",
+    "ar-EG": "تم إنشاء الدليل الجذر بنجاح",
+    "pt-PT": "Diretório raiz criado com sucesso",
+    "ru-RU": "Корневой каталог успешно создан",
+    "ja-JP": "ルートディレクトリが正常に作成されました",
+    "de-DE": "Stammverzeichnis erfolgreich erstellt",
+    "fr-FR": "Répertoire racine créé avec succès",
+    "ko-KR": "루트 디렉터리가 성공적으로 생성되었습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-tree.ts(5284-5295)"
+    ],
+    "$id": 8721,
+    "$reviewed": {
+      "ar-EG": "9fdbe168",
+      "de-DE": "319864c3",
+      "en-US": "97eaa84e",
+      "es-ES": "40b3e777",
+      "fr-FR": "963fc2b9",
+      "ja-JP": "586ce523",
+      "ko-KR": "80157bc4",
+      "pt-PT": "00e2b78d",
+      "ru-RU": "d01e0939"
+    }
+  },
+  "子目录名称已存在": {
+    "en-US": "Subdirectory name already exists",
+    "es-ES": "El nombre del subdirectorio ya existe",
+    "ar-EG": "اسم الدليل الفرعي موجود بالفعل",
+    "pt-PT": "O nome do subdiretório já existe",
+    "ru-RU": "Имя подкаталога уже существует",
+    "ja-JP": "サブディレクトリ名はすでに存在します",
+    "de-DE": "Der Name des Unterverzeichnisses existiert bereits",
+    "fr-FR": "Le nom du sous-répertoire existe déjà",
+    "ko-KR": "하위 디렉터리 이름이 이미 존재합니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-tree.ts(5937-5949)"
+    ],
+    "$id": 8722,
+    "$reviewed": {
+      "ar-EG": "2f4ada3f",
+      "de-DE": "fc34bc4f",
+      "en-US": "4c86acbb",
+      "es-ES": "9da6c6d4",
+      "fr-FR": "78b33ed6",
+      "ja-JP": "cf8f0e70",
+      "ko-KR": "c2821129",
+      "pt-PT": "337c9948",
+      "ru-RU": "743d85e2"
+    }
+  },
+  "新增子目录成功": {
+    "en-US": "Added subdirectory successfully",
+    "es-ES": "Subdirectorio agregado exitosamente",
+    "ar-EG": "تمت إضافة الدليل الفرعي بنجاح",
+    "pt-PT": "Subdiretório adicionado com sucesso",
+    "ru-RU": "Подкаталог успешно добавлен",
+    "ja-JP": "サブディレクトリが正常に追加されました",
+    "de-DE": "Unterverzeichnis erfolgreich hinzugefügt",
+    "fr-FR": "Sous-répertoire ajouté avec succès",
+    "ko-KR": "하위 디렉터리를 성공적으로 추가했습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-tree.ts(6370-6381)"
+    ],
+    "$id": 8723,
+    "$reviewed": {
+      "ar-EG": "60c1a750",
+      "de-DE": "b01a9bbf",
+      "en-US": "444ff0a2",
+      "es-ES": "eeacc39a",
+      "fr-FR": "ed68cc0a",
+      "ja-JP": "c7a4c9f6",
+      "ko-KR": "0fc5ee0e",
+      "pt-PT": "f8b4f19d",
+      "ru-RU": "88cd36b8"
+    }
+  },
+  "已删除目录「{name}」，包含的文件已移至未归类": {
+    "en-US": "Directory '{name}' has been deleted and the files it contained have been moved to Uncategorized",
+    "es-ES": "El directorio '{name}' se ha eliminado y los archivos que contenía se han movido a Sin categoría",
+    "ar-EG": "تم حذف الدليل '{name}' وتم نقل الملفات التي يحتوي عليها إلى غير مصنف",
+    "pt-PT": "O diretório '{name}' foi excluído e os arquivos contidos nele foram movidos para Sem categoria",
+    "ru-RU": "Каталог «{name}» был удален, а содержащиеся в нем файлы были перемещены в категорию «Без категории».",
+    "ja-JP": "ディレクトリ「{name}」は削除され、ディレクトリに含まれるファイルは未分類に移動されました",
+    "de-DE": "Das Verzeichnis „{name}“ wurde gelöscht und die darin enthaltenen Dateien wurden nach „Nicht kategorisiert“ verschoben",
+    "fr-FR": "Le répertoire '{name}' a été supprimé et les fichiers qu'il contenait ont été déplacés vers Non classé",
+    "ko-KR": "'{name}' 디렉터리가 삭제되었으며 여기에 포함된 파일이 Uncategorized로 이동되었습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-tree.ts(15590-15619)"
+    ],
+    "$id": 8724,
+    "$reviewed": {
+      "ar-EG": "cd5c7960",
+      "de-DE": "f7a46e92",
+      "en-US": "bcb6627e",
+      "es-ES": "476e3227",
+      "fr-FR": "413e1c8e",
+      "ja-JP": "bf0d25dd",
+      "ko-KR": "efb577c1",
+      "pt-PT": "3bf3edc5",
+      "ru-RU": "bb5879c5"
+    }
+  },
+  "已删除空目录「{name}」": {
+    "en-US": "Empty directory '{name}' deleted",
+    "es-ES": "Directorio vacío '{name}' eliminado",
+    "ar-EG": "تم حذف الدليل الفارغ '{name}'",
+    "pt-PT": "Diretório vazio '{name}' excluído",
+    "ru-RU": "Пустой каталог '{name}' удален.",
+    "ja-JP": "空のディレクトリ「{name}」が削除されました",
+    "de-DE": "Leeres Verzeichnis „{name}“ gelöscht",
+    "fr-FR": "Répertoire vide '{name}' supprimé",
+    "ko-KR": "빈 디렉터리 '{name}'이(가) 삭제되었습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-tree.ts(16599-16617)"
+    ],
+    "$id": 8725,
+    "$reviewed": {
+      "ar-EG": "5b051ae7",
+      "de-DE": "2f93347d",
+      "en-US": "d69dcb01",
+      "es-ES": "f155905c",
+      "fr-FR": "20e0d5f8",
+      "ja-JP": "c18560d5",
+      "ko-KR": "09f46a40",
+      "pt-PT": "ed2426bf",
+      "ru-RU": "6e4938e4"
+    }
+  },
+  "已移动文件至「{target}」": {
+    "en-US": "File moved to '{target}'",
+    "es-ES": "Archivo movido a '{target}'",
+    "ar-EG": "تم نقل الملف إلى \"{target}\"",
+    "pt-PT": "Arquivo movido para '{target}'",
+    "ru-RU": "Файл перемещен в '{target}'",
+    "ja-JP": "ファイルは「{target}」に移動されました",
+    "de-DE": "Datei nach „{target}“ verschoben",
+    "fr-FR": "Fichier déplacé vers '{target}'",
+    "ko-KR": "파일이 '{target}'로 이동되었습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-tree.ts(22249-22269)"
+    ],
+    "$id": 8726,
+    "$reviewed": {
+      "ar-EG": "3ba5e08c",
+      "de-DE": "cae20f82",
+      "en-US": "199b97c9",
+      "es-ES": "d2e9e1aa",
+      "fr-FR": "39b9cb55",
+      "ja-JP": "961e6dba",
+      "ko-KR": "b37062c8",
+      "pt-PT": "d9543417",
+      "ru-RU": "7e2790ea"
+    }
+  },
+  "不能将父目录拖放到其子目录中": {
+    "en-US": "Cannot drag and drop a parent directory into its subdirectories",
+    "es-ES": "No se puede arrastrar y soltar un directorio principal en sus subdirectorios",
+    "ar-EG": "لا يمكن سحب وإفلات الدليل الأصلي في الدلائل الفرعية الخاصة به",
+    "pt-PT": "Não é possível arrastar e soltar um diretório pai em seus subdiretórios",
+    "ru-RU": "Невозможно перетащить родительский каталог в его подкаталоги.",
+    "ja-JP": "親ディレクトリをそのサブディレクトリにドラッグ アンド ドロップできません",
+    "de-DE": "Ein übergeordnetes Verzeichnis kann nicht per Drag & Drop in seine Unterverzeichnisse gezogen werden",
+    "fr-FR": "Impossible de glisser-déposer un répertoire parent dans ses sous-répertoires",
+    "ko-KR": "상위 디렉터리를 해당 하위 디렉터리로 끌어서 놓을 수 없습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-tree.ts(22667-22685)"
+    ],
+    "$id": 8727,
+    "$reviewed": {
+      "ar-EG": "6798b964",
+      "de-DE": "b474f7e0",
+      "en-US": "83923f58",
+      "es-ES": "ec4ee367",
+      "fr-FR": "48be9cd9",
+      "ja-JP": "3e6fef7b",
+      "ko-KR": "6b49f501",
+      "pt-PT": "99a1e54b",
+      "ru-RU": "b69214b3"
+    }
+  },
+  "已将目录「{source}」放入「{target}」": {
+    "en-US": "Directory \"{source}\" has been placed into \"{target}\"",
+    "es-ES": "El directorio \"{source}\" se ha colocado en \"{target}\"",
+    "ar-EG": "تم وضع الدليل \"{source}\" في \"{target}\"",
+    "pt-PT": "O diretório \"{source}\" foi colocado em \"{target}\"",
+    "ru-RU": "Каталог \"{source}\" помещен в \"{target}\"",
+    "ja-JP": "ディレクトリ「{source}」は「{target}」に配置されました",
+    "de-DE": "Das Verzeichnis „{source}“ wurde in „{target}“ abgelegt.",
+    "fr-FR": "Le répertoire \"{source}\" a été placé dans \"{target}\"",
+    "ko-KR": "\"{source}\" 디렉터리가 \"{target}\"에 배치되었습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-tree.ts(26056-26086)"
+    ],
+    "$id": 8728,
+    "$reviewed": {
+      "ar-EG": "1b24e72c",
+      "de-DE": "c8f8a21b",
+      "en-US": "a2a3f0d7",
+      "es-ES": "3282e15f",
+      "fr-FR": "ca038e1a",
+      "ja-JP": "c51cef2f",
+      "ko-KR": "af6a488b",
+      "pt-PT": "2e718540",
+      "ru-RU": "e9330052"
+    }
+  },
   "待处理项目明细：": {
     "en-US": "Pending project details:",
     "es-ES": "Detalles del proyecto pendiente:",
@@ -20099,2029 +22122,6 @@
       "ko-KR": "10d838a6",
       "pt-PT": "b2419d0c",
       "ru-RU": "12e63fff"
-    }
-  },
-  "以设计师视角，按以下目录结构整理素材文件：": {
-    "en-US": "From a designer's perspective, organize material files according to the following directory structure:",
-    "es-ES": "Desde la perspectiva de un diseñador, organice los archivos de materiales según la siguiente estructura de directorios:",
-    "ar-EG": "من وجهة نظر المصمم، قم بتنظيم ملفات المواد وفقًا لبنية الدليل التالية:",
-    "pt-PT": "Do ponto de vista do designer, organize os arquivos de materiais de acordo com a seguinte estrutura de diretórios:",
-    "ru-RU": "С точки зрения дизайнера организуйте файлы материалов в соответствии со следующей структурой каталогов:",
-    "ja-JP": "デザイナーの観点から見ると、次のディレクトリ構造に従ってマテリアル ファイルを整理します。",
-    "de-DE": "Organisieren Sie Materialdateien aus der Sicht eines Designers gemäß der folgenden Verzeichnisstruktur:",
-    "fr-FR": "Du point de vue du concepteur, organisez les fichiers de matériaux selon la structure de répertoires suivante :",
-    "ko-KR": "디자이너의 관점에서 다음 디렉터리 구조에 따라 재료 파일을 구성합니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(169-194)"
-    ],
-    "$id": 38583,
-    "$reviewed": {
-      "ar-EG": "c1369235",
-      "de-DE": "ed42b909",
-      "en-US": "d67f6802",
-      "es-ES": "0c416788",
-      "fr-FR": "77cb40b3",
-      "ja-JP": "7da68220",
-      "ko-KR": "3590435c",
-      "pt-PT": "a96a50e1",
-      "ru-RU": "9836a350"
-    }
-  },
-  "设计素材库": {
-    "en-US": "Design material library",
-    "es-ES": "Biblioteca de materiales de diseño",
-    "ar-EG": "مكتبة مواد التصميم",
-    "pt-PT": "Biblioteca de materiais de design",
-    "ru-RU": "Библиотека материалов для дизайна",
-    "ja-JP": "デザイン素材ライブラリ",
-    "de-DE": "Design-Materialbibliothek",
-    "fr-FR": "Bibliothèque de matériaux de conception",
-    "ko-KR": "디자인 소재 라이브러리",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(214-223)"
-    ],
-    "$id": 38584,
-    "$reviewed": {
-      "ar-EG": "5decf10c",
-      "de-DE": "abfe8680",
-      "en-US": "fd586bb9",
-      "es-ES": "ebcbca85",
-      "fr-FR": "12af3b13",
-      "ja-JP": "cc2f5bd7",
-      "ko-KR": "4c7f7432",
-      "pt-PT": "b64259e6",
-      "ru-RU": "6120b93c"
-    }
-  },
-  "UI设计": {
-    "en-US": "UI design",
-    "es-ES": "Diseño de interfaz de usuario",
-    "ar-EG": "تصميم واجهة المستخدم",
-    "pt-PT": "Design de interface do usuário",
-    "ru-RU": "Дизайн пользовательского интерфейса",
-    "ja-JP": "UIデザイン",
-    "de-DE": "UI-Design",
-    "fr-FR": "Conception de l'interface utilisateur",
-    "ko-KR": "UI 디자인",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(239-247)"
-    ],
-    "$id": 38585,
-    "$reviewed": {
-      "ar-EG": "0f59ccfc",
-      "de-DE": "0a6220e4",
-      "en-US": "c3758585",
-      "es-ES": "60a4c891",
-      "fr-FR": "595c8696",
-      "ja-JP": "49d4f9be",
-      "ko-KR": "ac145fa3",
-      "pt-PT": "11ed1d36",
-      "ru-RU": "b5601a8e"
-    }
-  },
-  "组件库": {
-    "en-US": "Component library",
-    "es-ES": "Biblioteca de componentes",
-    "ar-EG": "مكتبة المكونات",
-    "pt-PT": "Biblioteca de componentes",
-    "ru-RU": "Библиотека компонентов",
-    "ja-JP": "コンポーネントライブラリ",
-    "de-DE": "Komponentenbibliothek",
-    "fr-FR": "Bibliothèque de composants",
-    "ko-KR": "구성 요소 라이브러리",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(265-272)"
-    ],
-    "$id": 38586,
-    "$reviewed": {
-      "ar-EG": "a0a598aa",
-      "de-DE": "36c6f63e",
-      "en-US": "39d36a74",
-      "es-ES": "d5cce400",
-      "fr-FR": "d894830f",
-      "ja-JP": "f89c119c",
-      "ko-KR": "058380d6",
-      "pt-PT": "d5cce400",
-      "ru-RU": "453e376c"
-    }
-  },
-  "页面模板": {
-    "en-US": "Page template",
-    "es-ES": "Plantilla de página",
-    "ar-EG": "قالب الصفحة",
-    "pt-PT": "Modelo de página",
-    "ru-RU": "Шаблон страницы",
-    "ja-JP": "ページテンプレート",
-    "de-DE": "Seitenvorlage",
-    "fr-FR": "Modèle de page",
-    "ko-KR": "페이지 템플릿",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(290-298)"
-    ],
-    "$id": 38587,
-    "$reviewed": {
-      "ar-EG": "d4c741ce",
-      "de-DE": "63780bbd",
-      "en-US": "e29d4a20",
-      "es-ES": "e2e11bf8",
-      "fr-FR": "0b91a0a6",
-      "ja-JP": "cc9b829e",
-      "ko-KR": "19555ffb",
-      "pt-PT": "46e157a2",
-      "ru-RU": "bb1e6489"
-    }
-  },
-  "图标素材": {
-    "en-US": "Icon material",
-    "es-ES": "Material de icono",
-    "ar-EG": "مادة الأيقونة",
-    "pt-PT": "Material do ícone",
-    "ru-RU": "Материал значка",
-    "ja-JP": "アイコン素材",
-    "de-DE": "Symbolmaterial",
-    "fr-FR": "Matériel d'icône",
-    "ko-KR": "아이콘 소재",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(316-324)"
-    ],
-    "$id": 38588,
-    "$reviewed": {
-      "ar-EG": "fcbc170b",
-      "de-DE": "107794a1",
-      "en-US": "5b82e80c",
-      "es-ES": "b24fb33f",
-      "fr-FR": "3fde0c23",
-      "ja-JP": "d1fab909",
-      "ko-KR": "11251885",
-      "pt-PT": "7a21a6a9",
-      "ru-RU": "e4e1fc70"
-    }
-  },
-  "插画素材": {
-    "en-US": "Illustration material",
-    "es-ES": "Material de ilustración",
-    "ar-EG": "المواد التوضيحية",
-    "pt-PT": "Material de ilustração",
-    "ru-RU": "иллюстративный материал",
-    "ja-JP": "イラスト素材",
-    "de-DE": "Illustrationsmaterial",
-    "fr-FR": "Matériel d'illustration",
-    "ko-KR": "일러스트 소재",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(340-348)"
-    ],
-    "$id": 38589,
-    "$reviewed": {
-      "ar-EG": "da389de0",
-      "de-DE": "580ba251",
-      "en-US": "e1dbcd4a",
-      "es-ES": "82b6e1e3",
-      "fr-FR": "49820fec",
-      "ja-JP": "78f309d4",
-      "ko-KR": "2cf6d59d",
-      "pt-PT": "e726d927",
-      "ru-RU": "108ef1f2"
-    }
-  },
-  "扁平插画": {
-    "en-US": "Flat illustration",
-    "es-ES": "Ilustración plana",
-    "ar-EG": "رسم توضيحي مسطح",
-    "pt-PT": "Ilustração plana",
-    "ru-RU": "плоская иллюстрация",
-    "ja-JP": "フラットイラスト",
-    "de-DE": "Flache Illustration",
-    "fr-FR": "Illustration plate",
-    "ko-KR": "평면 그림",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(366-374)"
-    ],
-    "$id": 38590,
-    "$reviewed": {
-      "ar-EG": "a753fce4",
-      "de-DE": "15566f25",
-      "en-US": "38136bd4",
-      "es-ES": "9e978d9b",
-      "fr-FR": "86f07c31",
-      "ja-JP": "b8f2e974",
-      "ko-KR": "40a1a914",
-      "pt-PT": "af310146",
-      "ru-RU": "f6d8afce"
-    }
-  },
-  "3D插画": {
-    "en-US": "3D illustration",
-    "es-ES": "Ilustración 3D",
-    "ar-EG": "رسم توضيحي ثلاثي الأبعاد",
-    "pt-PT": "Ilustração 3D",
-    "ru-RU": "3D иллюстрация",
-    "ja-JP": "3Dイラスト",
-    "de-DE": "3D-Illustration",
-    "fr-FR": "Illustration 3D",
-    "ko-KR": "3D 일러스트레이션",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(392-400)"
-    ],
-    "$id": 38615,
-    "$reviewed": {
-      "ar-EG": "e35dffec",
-      "de-DE": "40c07ae9",
-      "en-US": "7766e817",
-      "es-ES": "e2961655",
-      "fr-FR": "e7e9d273",
-      "ja-JP": "fde1e12a",
-      "ko-KR": "46919e3e",
-      "pt-PT": "82e2f325",
-      "ru-RU": "c52c368b"
-    }
-  },
-  "手绘风格": {
-    "en-US": "Hand drawn style",
-    "es-ES": "Estilo dibujado a mano",
-    "ar-EG": "أسلوب مرسومة باليد",
-    "pt-PT": "Estilo desenhado à mão",
-    "ru-RU": "рисованный стиль",
-    "ja-JP": "手描きスタイル",
-    "de-DE": "Handgezeichneter Stil",
-    "fr-FR": "Style dessiné à la main",
-    "ko-KR": "손으로 그린 스타일",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(418-426)"
-    ],
-    "$id": 38616,
-    "$reviewed": {
-      "ar-EG": "24530f97",
-      "de-DE": "3ba3f2f3",
-      "en-US": "c2657f54",
-      "es-ES": "6ac81461",
-      "fr-FR": "7ee0916e",
-      "ja-JP": "a3e3abf7",
-      "ko-KR": "5dd551af",
-      "pt-PT": "930057aa",
-      "ru-RU": "ec44eb74"
-    }
-  },
-  "字体资源": {
-    "en-US": "Font resources",
-    "es-ES": "Recursos de fuentes",
-    "ar-EG": "موارد الخطوط",
-    "pt-PT": "Recursos de fontes",
-    "ru-RU": "Ресурсы шрифтов",
-    "ja-JP": "フォントリソース",
-    "de-DE": "Schriftartressourcen",
-    "fr-FR": "Ressources de polices",
-    "ko-KR": "글꼴 리소스",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(442-450)"
-    ],
-    "$id": 38617,
-    "$reviewed": {
-      "ar-EG": "9628e4a8",
-      "de-DE": "81f044ab",
-      "en-US": "fefcb903",
-      "es-ES": "79721317",
-      "fr-FR": "4f9d7cde",
-      "ja-JP": "80fb3730",
-      "ko-KR": "c2482241",
-      "pt-PT": "975bee2c",
-      "ru-RU": "7dbe5cd4"
-    }
-  },
-  "中文字体": {
-    "en-US": "Chinese font",
-    "es-ES": "Fuente china",
-    "ar-EG": "الخط الصيني",
-    "pt-PT": "Fonte chinesa",
-    "ru-RU": "Китайский шрифт",
-    "ja-JP": "中国語フォント",
-    "de-DE": "Chinesische Schriftart",
-    "fr-FR": "Police chinoise",
-    "ko-KR": "중국어 글꼴",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(468-476)"
-    ],
-    "$id": 38618,
-    "$reviewed": {
-      "ar-EG": "76a08519",
-      "de-DE": "523c30d4",
-      "en-US": "cba1609c",
-      "es-ES": "89aec708",
-      "fr-FR": "4505c9bb",
-      "ja-JP": "33b7420d",
-      "ko-KR": "a8cc25bc",
-      "pt-PT": "363de762",
-      "ru-RU": "7d9365dd"
-    }
-  },
-  "英文字体": {
-    "en-US": "English font",
-    "es-ES": "Fuente inglesa",
-    "ar-EG": "الخط الإنجليزي",
-    "pt-PT": "Fonte em inglês",
-    "ru-RU": "Английский шрифт",
-    "ja-JP": "英語フォント",
-    "de-DE": "Englische Schriftart",
-    "fr-FR": "Police anglaise",
-    "ko-KR": "영문폰트",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(494-502)"
-    ],
-    "$id": 38619,
-    "$reviewed": {
-      "ar-EG": "091d9755",
-      "de-DE": "140d9f72",
-      "en-US": "0e1398a9",
-      "es-ES": "80086b8e",
-      "fr-FR": "6cb70c7a",
-      "ja-JP": "beb14e75",
-      "ko-KR": "f9b2c4d8",
-      "pt-PT": "fdef69c9",
-      "ru-RU": "fd723fc6"
-    }
-  },
-  "特殊字体": {
-    "en-US": "Special font",
-    "es-ES": "Fuente especial",
-    "ar-EG": "الخط الخاص",
-    "pt-PT": "Fonte especial",
-    "ru-RU": "специальный шрифт",
-    "ja-JP": "特殊なフォント",
-    "de-DE": "Spezielle Schriftart",
-    "fr-FR": "Police spéciale",
-    "ko-KR": "특수 글꼴",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(520-528)"
-    ],
-    "$id": 38620,
-    "$reviewed": {
-      "ar-EG": "f7421526",
-      "de-DE": "845f5e28",
-      "en-US": "c39dffdd",
-      "es-ES": "ca97740a",
-      "fr-FR": "3e41bd23",
-      "ja-JP": "c3b2cccb",
-      "ko-KR": "8323b2ae",
-      "pt-PT": "9a51ca5a",
-      "ru-RU": "2d5b666b"
-    }
-  },
-  "图片素材": {
-    "en-US": "Picture material",
-    "es-ES": "Material de imagen",
-    "ar-EG": "مادة الصورة",
-    "pt-PT": "Material fotográfico",
-    "ru-RU": "Фотоматериал",
-    "ja-JP": "写真素材",
-    "de-DE": "Bildmaterial",
-    "fr-FR": "Matériel photo",
-    "ko-KR": "그림자료",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(544-552)"
-    ],
-    "$id": 38621,
-    "$reviewed": {
-      "ar-EG": "70685205",
-      "de-DE": "73622b41",
-      "en-US": "279dfa7f",
-      "es-ES": "72edce8f",
-      "fr-FR": "b46ad657",
-      "ja-JP": "3485e93c",
-      "ko-KR": "8840fa19",
-      "pt-PT": "66b79756",
-      "ru-RU": "430554d3"
-    }
-  },
-  "背景图片": {
-    "en-US": "Background image",
-    "es-ES": "Imagen de fondo",
-    "ar-EG": "صورة الخلفية",
-    "pt-PT": "Imagem de fundo",
-    "ru-RU": "фоновое изображение",
-    "ja-JP": "背景画像",
-    "de-DE": "Hintergrundbild",
-    "fr-FR": "Image de fond",
-    "ko-KR": "배경 이미지",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(570-578)"
-    ],
-    "$id": 38622,
-    "$reviewed": {
-      "ar-EG": "4e081930",
-      "de-DE": "d4d0733d",
-      "en-US": "5eb0ff1a",
-      "es-ES": "9c56e841",
-      "fr-FR": "8abc53e3",
-      "ja-JP": "36ca2522",
-      "ko-KR": "68732310",
-      "pt-PT": "167b6f8f",
-      "ru-RU": "65b1d95f"
-    }
-  },
-  "照片素材": {
-    "en-US": "Photo material",
-    "es-ES": "Material fotográfico",
-    "ar-EG": "مادة الصورة",
-    "pt-PT": "Material fotográfico",
-    "ru-RU": "фотоматериал",
-    "ja-JP": "写真素材",
-    "de-DE": "Fotomaterial",
-    "fr-FR": "Matériel photographique",
-    "ko-KR": "사진 자료",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(596-604)"
-    ],
-    "$id": 38623,
-    "$reviewed": {
-      "ar-EG": "70685205",
-      "de-DE": "5f75ee73",
-      "en-US": "f37d844e",
-      "es-ES": "66b79756",
-      "fr-FR": "76d38970",
-      "ja-JP": "3485e93c",
-      "ko-KR": "7f163295",
-      "pt-PT": "66b79756",
-      "ru-RU": "9936a969"
-    }
-  },
-  "纹理贴图": {
-    "en-US": "Texture map",
-    "es-ES": "Mapa de textura",
-    "ar-EG": "خريطة الملمس",
-    "pt-PT": "Mapa de textura",
-    "ru-RU": "текстурная карта",
-    "ja-JP": "テクスチャマップ",
-    "de-DE": "Texturkarte",
-    "fr-FR": "Carte de texture",
-    "ko-KR": "텍스처 맵",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(622-630)"
-    ],
-    "$id": 38624,
-    "$reviewed": {
-      "ar-EG": "cb1de0b1",
-      "de-DE": "94a25c87",
-      "en-US": "631b8fdc",
-      "es-ES": "8ead98af",
-      "fr-FR": "ae939cc1",
-      "ja-JP": "adaf8c7c",
-      "ko-KR": "b7b60b8f",
-      "pt-PT": "8ead98af",
-      "ru-RU": "0d40b370"
-    }
-  },
-  "动效资源": {
-    "en-US": "Animation resources",
-    "es-ES": "Recursos de animación",
-    "ar-EG": "موارد الرسوم المتحركة",
-    "pt-PT": "Recursos de animação",
-    "ru-RU": "Анимационные ресурсы",
-    "ja-JP": "アニメーションリソース",
-    "de-DE": "Animationsressourcen",
-    "fr-FR": "Ressources d'animation",
-    "ko-KR": "애니메이션 리소스",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(646-654)"
-    ],
-    "$id": 38625,
-    "$reviewed": {
-      "ar-EG": "a29e6af6",
-      "de-DE": "61a1fc92",
-      "en-US": "ad916628",
-      "es-ES": "6461b748",
-      "fr-FR": "1d3ba063",
-      "ja-JP": "b3efd5e5",
-      "ko-KR": "fa8d0783",
-      "pt-PT": "c5e92649",
-      "ru-RU": "3bbd3ef2"
-    }
-  },
-  "Lottie动画": {
-    "en-US": "LottieAnimation",
-    "es-ES": "LottieAnimación",
-    "ar-EG": "LottieAnimation",
-    "pt-PT": "LottieAnimação",
-    "ru-RU": "ЛоттиАнимация",
-    "ja-JP": "Lottieアニメーション",
-    "de-DE": "LottieAnimation",
-    "fr-FR": "LottieAnimation",
-    "ko-KR": "Lottie애니메이션",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(672-684)"
-    ],
-    "$id": 38626,
-    "$reviewed": {
-      "ar-EG": "9c92c430",
-      "de-DE": "9c92c430",
-      "en-US": "9c92c430",
-      "es-ES": "f75cb840",
-      "fr-FR": "9c92c430",
-      "ja-JP": "342cb06f",
-      "ko-KR": "08f5fc68",
-      "pt-PT": "d6fad65f",
-      "ru-RU": "edc7d3a4"
-    }
-  },
-  "GIF动图": {
-    "en-US": "GIF animation",
-    "es-ES": "Animación GIF",
-    "ar-EG": "الرسوم المتحركة جيف",
-    "pt-PT": "Animação GIF",
-    "ru-RU": "GIF-анимация",
-    "ja-JP": "GIFアニメーション",
-    "de-DE": "GIF-Animation",
-    "fr-FR": "Animations GIF",
-    "ko-KR": "GIF 애니메이션",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(702-711)"
-    ],
-    "$id": 38627,
-    "$reviewed": {
-      "ar-EG": "9f5d58af",
-      "de-DE": "9cd2c8da",
-      "en-US": "d4a2166b",
-      "es-ES": "e3bf00dc",
-      "fr-FR": "bcf30191",
-      "ja-JP": "34718294",
-      "ko-KR": "53191c74",
-      "pt-PT": "eec8bf64",
-      "ru-RU": "d9539bcb"
-    }
-  },
-  "视频素材": {
-    "en-US": "Video material",
-    "es-ES": "Material de vídeo",
-    "ar-EG": "مواد الفيديو",
-    "pt-PT": "Material de vídeo",
-    "ru-RU": "Видео материал",
-    "ja-JP": "ビデオ素材",
-    "de-DE": "Videomaterial",
-    "fr-FR": "Matériel vidéo",
-    "ko-KR": "영상자료",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(729-737)"
-    ],
-    "$id": 38628,
-    "$reviewed": {
-      "ar-EG": "b768538a",
-      "de-DE": "1cc20bd5",
-      "en-US": "4f0c62e3",
-      "es-ES": "b13e2346",
-      "fr-FR": "17b6f049",
-      "ja-JP": "8798e07f",
-      "ko-KR": "9f8cf75f",
-      "pt-PT": "b13e2346",
-      "ru-RU": "e34c92b0"
-    }
-  },
-  "模型正在切换中，请等待": {
-    "en-US": "The model is switching, please wait",
-    "es-ES": "El modelo se está cambiando, por favor espere",
-    "ar-EG": "نموذج التبديل قيد التشغيل، يرجى الانتظار",
-    "pt-PT": "A modelo está a ser alterada, por favor aguarde",
-    "ru-RU": "Модель переключается, пожалуйста, подождите",
-    "ja-JP": "モデルの切替中です。お待ちください",
-    "de-DE": "Das Modell wird gerade umgeschaltet, bitte warten",
-    "fr-FR": "Le modèle est en cours de basculement, veuillez patienter",
-    "ko-KR": "모델 전환 중입니다. 기다려 주세요",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-candidates.ts(3459-3474)",
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-candidates.ts(5549-5564)"
-    ],
-    "$id": 8707,
-    "$reviewed": {
-      "ar-EG": "f40d95d5",
-      "de-DE": "adb446d8",
-      "en-US": "3d13fc64",
-      "es-ES": "67bad8cd",
-      "fr-FR": "53950f9e",
-      "ja-JP": "fe3f53a8",
-      "ko-KR": "21a9af6d",
-      "pt-PT": "58684017",
-      "ru-RU": "5cfaf16e"
-    }
-  },
-  "生成候选方案失败，请重试": {
-    "en-US": "Failed to generate candidate solutions, please try again",
-    "es-ES": "No se pudieron generar soluciones candidatas, inténtelo de nuevo",
-    "ar-EG": "فشل إنشاء الحلول المرشحة، يرجى المحاولة مرة أخرى",
-    "pt-PT": "Falha ao gerar soluções candidatas. Tente novamente",
-    "ru-RU": "Не удалось создать возможные решения. Повторите попытку.",
-    "ja-JP": "候補ソリューションの生成に失敗しました。もう一度お試しください。",
-    "de-DE": "Kandidatenlösungen konnten nicht generiert werden. Bitte versuchen Sie es erneut",
-    "fr-FR": "Échec de la génération de solutions candidates, veuillez réessayer",
-    "ko-KR": "후보 솔루션을 생성하지 못했습니다. 다시 시도해 주세요.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-candidates.ts(3545-3561)",
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-candidates.ts(3844-3860)"
-    ],
-    "$id": 8708,
-    "$reviewed": {
-      "ar-EG": "50e60e9f",
-      "de-DE": "c797ab89",
-      "en-US": "544cc788",
-      "es-ES": "01415dbe",
-      "fr-FR": "b2a80a9a",
-      "ja-JP": "2dec776e",
-      "ko-KR": "d0204a16",
-      "pt-PT": "fe7e967b",
-      "ru-RU": "d6d15a88"
-    }
-  },
-  "生成失败，请重试": {
-    "en-US": "Generation failed, please try again",
-    "es-ES": "La generación falló, por favor inténtalo de nuevo",
-    "ar-EG": "فشل الإنشاء، يرجى المحاولة مرة أخرى",
-    "pt-PT": "Falha na geração, tente novamente",
-    "ru-RU": "Генерация не удалась, попробуйте еще раз",
-    "ja-JP": "生成に失敗しました。もう一度お試しください。",
-    "de-DE": "Die Generierung ist fehlgeschlagen. Bitte versuchen Sie es erneut",
-    "fr-FR": "La génération a échoué, veuillez réessayer",
-    "ko-KR": "생성에 실패했습니다. 다시 시도해 주세요.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-candidates.ts(5635-5647)",
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-candidates.ts(5930-5942)"
-    ],
-    "$id": 8709,
-    "$reviewed": {
-      "ar-EG": "ee7b1232",
-      "de-DE": "d063b443",
-      "en-US": "2eecb4ec",
-      "es-ES": "10434b64",
-      "fr-FR": "6119ba58",
-      "ja-JP": "137ff7c8",
-      "ko-KR": "5ee96278",
-      "pt-PT": "28787751",
-      "ru-RU": "b0bdf324"
-    }
-  },
-  "新虚拟目录": {
-    "en-US": "New virtual directory",
-    "es-ES": "Nuevo directorio virtual",
-    "ar-EG": "الدليل الظاهري الجديد",
-    "pt-PT": "Novo diretório virtual",
-    "ru-RU": "новый виртуальный каталог",
-    "ja-JP": "新しい仮想ディレクトリ",
-    "de-DE": "Neues virtuelles Verzeichnis",
-    "fr-FR": "Nouveau répertoire virtuel",
-    "ko-KR": "새 가상 디렉터리",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-candidates.ts(6541-6550)"
-    ],
-    "$id": 8710,
-    "$reviewed": {
-      "ar-EG": "454a1a5b",
-      "de-DE": "b8aede71",
-      "en-US": "44d8f6d0",
-      "es-ES": "33c7e5c9",
-      "fr-FR": "a3e7221f",
-      "ja-JP": "91915fcd",
-      "ko-KR": "f8734683",
-      "pt-PT": "c8483b27",
-      "ru-RU": "36d3f626"
-    }
-  },
-  "AI生成目录树预览失败: {message}": {
-    "en-US": "Failed to generate a directory tree preview using AI: {message}",
-    "es-ES": "Error al generar la vista previa del árbol de directorios mediante IA: {message}",
-    "ar-EG": "فشل معاينة شجرة المجلدات التي أنشأتها الذكاء الاصطناعي: {message}",
-    "pt-PT": "Falha na pré-visualização da árvore de diretórios gerada pela IA: {message}",
-    "ru-RU": "Ошибка при предварительном просмотре дерева каталогов, сгенерированного ИИ: {message}",
-    "ja-JP": "AIによるディレクトリツリーのプレビュー生成に失敗しました: {message}",
-    "de-DE": "Fehler bei der KI-generierten Vorschau der Verzeichnisstruktur: {message}",
-    "fr-FR": "Échec de la prévisualisation de l'arborescence générée par l'IA : {message}",
-    "ko-KR": "AI에 의한 디렉터리 트리 미리보기 실패: {message}",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-candidates.ts(10977-11003)"
-    ],
-    "$id": 11275,
-    "$reviewed": {
-      "ar-EG": "8b048c52",
-      "de-DE": "21331e35",
-      "en-US": "5cb0ee2f",
-      "es-ES": "51445ea3",
-      "fr-FR": "f95465a7",
-      "ja-JP": "2a1c2274",
-      "ko-KR": "67b1e274",
-      "pt-PT": "c4f97694",
-      "ru-RU": "2d6b94ac"
-    }
-  },
-  "目录树解析出错，已使用默认骨架树": {
-    "en-US": "Directory tree parsing error, default skeleton tree has been used",
-    "es-ES": "Error en el análisis del árbol de directorios; se ha utilizado el árbol predeterminado",
-    "ar-EG": "حدث خطأ في تحليل شجرة الأدلة، تم استخدام الهيكل العظمي الافتراضي لشجرة الأدلة",
-    "pt-PT": "Erro na análise da árvore de diretórios; foi utilizada uma árvore esqueleto padrão",
-    "ru-RU": "Ошибка при парсинге дерева каталогов, использовано дерево по умолчанию",
-    "ja-JP": "ディレクトリツリーの解析エラーが発生したため、デフォルトのスケルトントリーを使用しました",
-    "de-DE": "Fehler bei der Analyse des Verzeichnisbaums, Standard-Skelettbaum wird verwendet",
-    "fr-FR": "Erreur lors de l'analyse de l'arborescence des répertoires, utilisation de la structure squelette par défaut",
-    "ko-KR": "디렉토리 트리 분석 오류 발생. 기본 골격 트리를 사용했습니다",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-candidates.ts(13105-13125)"
-    ],
-    "$id": 8711,
-    "$reviewed": {
-      "ar-EG": "ea525130",
-      "de-DE": "133e1ab2",
-      "en-US": "7b40f54e",
-      "es-ES": "f1dd20a1",
-      "fr-FR": "94053d97",
-      "ja-JP": "49d8f28b",
-      "ko-KR": "f069b6a4",
-      "pt-PT": "0f25f9f2",
-      "ru-RU": "5502490b"
-    }
-  },
-  "已载入前 {count} 个文件，其余文件保留原样待后续整理": {
-    "en-US": "The first {count} files have been loaded, leaving the remaining files as they are for subsequent sorting.",
-    "es-ES": "Se han cargado los primeros {count} archivos, dejando los archivos restantes como están para su posterior clasificación.",
-    "ar-EG": "تم تحميل الملفات {count} الأولى، مع ترك الملفات المتبقية كما هي للفرز اللاحق.",
-    "pt-PT": "Os primeiros arquivos {count} foram carregados, deixando os arquivos restantes como estão para classificação posterior.",
-    "ru-RU": "Первые файлы {count} были загружены, а остальные файлы остались без изменений для последующей сортировки.",
-    "ja-JP": "最初の {count} ファイルはロードされており、残りのファイルは後続の並べ替えのためにそのまま残されています。",
-    "de-DE": "Die ersten {count} Dateien wurden geladen, die restlichen Dateien bleiben für die nachfolgende Sortierung unverändert.",
-    "fr-FR": "Les {count} premiers fichiers ont été chargés, laissant les fichiers restants tels quels pour un tri ultérieur.",
-    "ko-KR": "첫 번째 {count} 파일이 로드되었으며 나머지 파일은 후속 정렬을 위해 그대로 남겨두었습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-capacity.ts(4273-4307)"
-    ],
-    "$id": 22227,
-    "$reviewed": {
-      "ar-EG": "06c9496e",
-      "de-DE": "0baf859d",
-      "en-US": "764c5545",
-      "es-ES": "a2463dcf",
-      "fr-FR": "3abc6e74",
-      "ja-JP": "01f3b262",
-      "ko-KR": "8e08ce00",
-      "pt-PT": "051ded06",
-      "ru-RU": "02a9e0c6"
-    }
-  },
-  "已解除容量限制，本次将整理全部 {count} 个文件": {
-    "en-US": "The capacity limit has been lifted. All {count} files will be sorted this time",
-    "es-ES": "Se ha eliminado el límite de capacidad. Todos los {count} archivos se ordenarán esta vez",
-    "ar-EG": "تم رفع الحد الأقصى للسعة. سيتم فرز كافة الملفات {count} هذه المرة",
-    "pt-PT": "O limite de capacidade foi levantado. Todos os arquivos {count} serão classificados desta vez",
-    "ru-RU": "Ограничение мощности снято. На этот раз все файлы {count} будут отсортированы.",
-    "ja-JP": "容量制限が解除されました。今回はすべての {count} ファイルが並べ替えられます",
-    "de-DE": "Die Kapazitätsgrenze wurde aufgehoben. Diesmal werden alle {count} Dateien sortiert",
-    "fr-FR": "La limite de capacité a été levée. Tous les {count} fichiers seront triés cette fois",
-    "ko-KR": "용량 제한이 해제되었습니다. 이번에는 모든 {count} 파일이 정렬됩니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-capacity.ts(4811-4842)"
-    ],
-    "$id": 22277,
-    "$reviewed": {
-      "ar-EG": "1dbeef9b",
-      "de-DE": "e8f93275",
-      "en-US": "fcf83c23",
-      "es-ES": "8285d157",
-      "fr-FR": "55ed2ec3",
-      "ja-JP": "bf6ec737",
-      "ko-KR": "9959e674",
-      "pt-PT": "9be13588",
-      "ru-RU": "a6bbd2d3"
-    }
-  },
-  "已加载已有虚拟目录完整文件结构": {
-    "en-US": "The complete file structure of the existing virtual directory has been loaded.",
-    "es-ES": "Se ha cargado la estructura de archivos completa del directorio virtual existente.",
-    "ar-EG": "تم تحميل بنية الملف الكاملة للدليل الظاهري الموجود.",
-    "pt-PT": "A estrutura completa de arquivos do diretório virtual existente foi carregada.",
-    "ru-RU": "Загружена полная файловая структура существующего виртуального каталога.",
-    "ja-JP": "既存の仮想ディレクトリの完全なファイル構造がロードされました。",
-    "de-DE": "Die komplette Dateistruktur des bestehenden virtuellen Verzeichnisses wurde geladen.",
-    "fr-FR": "La structure complète des fichiers du répertoire virtuel existant a été chargée.",
-    "ko-KR": "기존 가상 디렉터리의 전체 파일 구조가 로드되었습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-drafts.ts(7000-7019)"
-    ],
-    "$id": 8701,
-    "$reviewed": {
-      "ar-EG": "7ba94351",
-      "de-DE": "996586bc",
-      "en-US": "51aba6c9",
-      "es-ES": "16001d75",
-      "fr-FR": "cc749b39",
-      "ja-JP": "e57fd992",
-      "ko-KR": "82c33012",
-      "pt-PT": "2de4f93d",
-      "ru-RU": "c6f93183"
-    }
-  },
-  "已加载增量整理待处理文件与现有分类结构": {
-    "en-US": "Loaded incremental sorting files to be processed and existing classification structure",
-    "es-ES": "Archivos de clasificación incrementales cargados para procesar y estructura de clasificación existente",
-    "ar-EG": "تحميل ملفات الفرز المتزايدة لتتم معالجتها وهيكل التصنيف الحالي",
-    "pt-PT": "Arquivos de classificação incrementais carregados a serem processados e estrutura de classificação existente",
-    "ru-RU": "Загруженные файлы инкрементной сортировки для обработки и существующая структура классификации.",
-    "ja-JP": "ロードされた処理対象の増分並べ替えファイルと既存の分類構造",
-    "de-DE": "Zu verarbeitende inkrementelle Sortierdateien und vorhandene Klassifizierungsstruktur werden geladen",
-    "fr-FR": "Fichiers de tri incrémentiel chargés à traiter et structure de classification existante",
-    "ko-KR": "처리할 증분 정렬 파일과 기존 분류 구조를 로드했습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-drafts.ts(7095-7118)"
-    ],
-    "$id": 8702,
-    "$reviewed": {
-      "ar-EG": "f2b78dcc",
-      "de-DE": "ab1cd0dc",
-      "en-US": "8274bfff",
-      "es-ES": "58de7910",
-      "fr-FR": "019c3bc3",
-      "ja-JP": "198ce2e9",
-      "ko-KR": "f0275cde",
-      "pt-PT": "f6237191",
-      "ru-RU": "82b414b2"
-    }
-  },
-  "加载增量整理文件失败": {
-    "en-US": "Failed to load incremental grooming file",
-    "es-ES": "No se pudo cargar el archivo de limpieza incremental",
-    "ar-EG": "فشل تحميل ملف الاستمالة المتزايد",
-    "pt-PT": "Falha ao carregar o arquivo de preparação incremental",
-    "ru-RU": "Не удалось загрузить файл добавочной обработки.",
-    "ja-JP": "インクリメンタル グルーミング ファイルのロードに失敗しました",
-    "de-DE": "Das Laden der inkrementellen Grooming-Datei ist fehlgeschlagen",
-    "fr-FR": "Échec du chargement du fichier de nettoyage incrémentiel",
-    "ko-KR": "증분 정리 파일을 로드하지 못했습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-drafts.ts(7243-7257)"
-    ],
-    "$id": 8703,
-    "$reviewed": {
-      "ar-EG": "11d57ee2",
-      "de-DE": "e7f8980e",
-      "en-US": "6aae505c",
-      "es-ES": "526e7d4b",
-      "fr-FR": "f1782f58",
-      "ja-JP": "f3cf9231",
-      "ko-KR": "ebed0830",
-      "pt-PT": "59987a63",
-      "ru-RU": "9e80a3ff"
-    }
-  },
-  "加载草稿失败，请重试": {
-    "en-US": "Failed to load draft, please try again",
-    "es-ES": "No se pudo cargar el borrador. Inténtelo de nuevo.",
-    "ar-EG": "فشل تحميل المسودة، يرجى المحاولة مرة أخرى",
-    "pt-PT": "Falha ao carregar o rascunho. Tente novamente",
-    "ru-RU": "Не удалось загрузить черновик. Повторите попытку.",
-    "ja-JP": "下書きをロードできませんでした。もう一度お試しください。",
-    "de-DE": "Der Entwurf konnte nicht geladen werden. Bitte versuchen Sie es erneut",
-    "fr-FR": "Échec du chargement du brouillon, veuillez réessayer",
-    "ko-KR": "초안을 로드하지 못했습니다. 다시 시도해 주세요.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-drafts.ts(19354-19368)"
-    ],
-    "$id": 8704,
-    "$reviewed": {
-      "ar-EG": "d5626e56",
-      "de-DE": "8c48d2a1",
-      "en-US": "0b6b5131",
-      "es-ES": "8deb6805",
-      "fr-FR": "3e6466ae",
-      "ja-JP": "a60cfc7f",
-      "ko-KR": "fbfdc91d",
-      "pt-PT": "158c160d",
-      "ru-RU": "582a281e"
-    }
-  },
-  "已删除未保存的草稿": {
-    "en-US": "Unsaved draft deleted",
-    "es-ES": "Borrador no guardado eliminado",
-    "ar-EG": "تم حذف المسودة غير المحفوظة",
-    "pt-PT": "Rascunho não salvo excluído",
-    "ru-RU": "Несохраненный черновик удален.",
-    "ja-JP": "保存されていない下書きが削除されました",
-    "de-DE": "Nicht gespeicherter Entwurf gelöscht",
-    "fr-FR": "Brouillon non enregistré supprimé",
-    "ko-KR": "저장되지 않은 초안이 삭제되었습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-drafts.ts(19705-19718)"
-    ],
-    "$id": 8705,
-    "$reviewed": {
-      "ar-EG": "d38be367",
-      "de-DE": "4df21464",
-      "en-US": "8b15c4a7",
-      "es-ES": "0d7f3a4d",
-      "fr-FR": "d2fe100d",
-      "ja-JP": "d7e93cdb",
-      "ko-KR": "02a67fce",
-      "pt-PT": "0d284e45",
-      "ru-RU": "cc9057c6"
-    }
-  },
-  "删除草稿失败": {
-    "en-US": "Delete draft failed",
-    "es-ES": "Error al eliminar el borrador",
-    "ar-EG": "فشل حذف المسودة",
-    "pt-PT": "Falha ao excluir rascunho",
-    "ru-RU": "Удалить черновик не удалось",
-    "ja-JP": "下書きの削除に失敗しました",
-    "de-DE": "Entwurf konnte nicht gelöscht werden",
-    "fr-FR": "Échec de la suppression du brouillon",
-    "ko-KR": "초안 삭제 실패",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-drafts.ts(19871-19881)"
-    ],
-    "$id": 8706,
-    "$reviewed": {
-      "ar-EG": "5cf39e7c",
-      "de-DE": "4e608ca3",
-      "en-US": "5f08f098",
-      "es-ES": "2d1ae750",
-      "fr-FR": "5d0c8eba",
-      "ja-JP": "7d8187d3",
-      "ko-KR": "89788253",
-      "pt-PT": "9ab61a12",
-      "ru-RU": "531f8253"
-    }
-  },
-  "未选择工作区文件夹，无法开始整理": {
-    "en-US": "No workspace folder selected, cannot start organizing",
-    "es-ES": "No se seleccionó ninguna carpeta del espacio de trabajo, no se puede comenzar a organizar",
-    "ar-EG": "لم يتم تحديد مجلد مساحة عمل، لا يمكن بدء التنظيم",
-    "pt-PT": "Nenhuma pasta do espaço de trabalho selecionada, não é possível iniciar a organização",
-    "ru-RU": "Папка рабочей области не выбрана, невозможно начать организацию",
-    "ja-JP": "ワークスペースフォルダーが選択されていないため、整理を開始できません",
-    "de-DE": "Kein Arbeitsbereichsordner ausgewählt, Organisation kann nicht gestartet werden",
-    "fr-FR": "Aucun dossier d'espace de travail sélectionné, impossible de démarrer l'organisation",
-    "ko-KR": "작업공간 폴더가 선택되지 않아 정리를 시작할 수 없습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(5829-5849)",
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(6384-6404)"
-    ],
-    "$id": 8712,
-    "$reviewed": {
-      "ar-EG": "81884df4",
-      "de-DE": "6337ee21",
-      "en-US": "6eae35d3",
-      "es-ES": "0dc016c7",
-      "fr-FR": "6e26c592",
-      "ja-JP": "1d579120",
-      "ko-KR": "87d765e0",
-      "pt-PT": "937342d7",
-      "ru-RU": "a3c24ef3"
-    }
-  },
-  "正在极速归类文件...": {
-    "en-US": "Calculating the path cosine score...",
-    "es-ES": "Cálculo de la puntuación del coseno de la trayectoria...",
-    "ar-EG": "حساب درجة جيب التمام المسار...",
-    "pt-PT": "Calculando a pontuação do cosseno do caminho...",
-    "ru-RU": "Вычисление показателя косинуса траектории...",
-    "ja-JP": "パスコサインスコアの計算。..",
-    "de-DE": "Berechnung des Pfadkosinuswerts...",
-    "fr-FR": "Calcul du score du cosinus du chemin...",
-    "ko-KR": "경로 코사인 점수 계산...",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(9059-9074)"
-    ],
-    "$id": 21550,
-    "$reviewed": {
-      "ar-EG": "f73b7c60",
-      "de-DE": "07638f3d",
-      "en-US": "33369120",
-      "es-ES": "85458b74",
-      "fr-FR": "46a74695",
-      "ja-JP": "f9f6ffc8",
-      "ko-KR": "c29f90ca",
-      "pt-PT": "a7a082bd",
-      "ru-RU": "5ec3a08a"
-    }
-  },
-  "正在生成重塑目录树...": {
-    "en-US": "The reshaping directory tree is being generated...",
-    "es-ES": "Se está generando el árbol de directorios de remodelación...",
-    "ar-EG": "يتم إنشاء شجرة دليل إعادة التشكيل...",
-    "pt-PT": "A árvore de directórios de reformulação está a ser gerada...",
-    "ru-RU": "Создается изменяющееся дерево каталогов...",
-    "ja-JP": "リシェーピングディレクトリツリーが生成されています。..",
-    "de-DE": "Der Verzeichnisbaum zum Umformen wird generiert...",
-    "fr-FR": "L'arborescence de répertoires de remodelage est en cours de génération...",
-    "ko-KR": "재구성 디렉토리 트리가 생성되고 있습니다...",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(10741-10757)"
-    ],
-    "$id": 21551,
-    "$reviewed": {
-      "ar-EG": "2da3c6fc",
-      "de-DE": "28dae1d1",
-      "en-US": "793bdd0f",
-      "es-ES": "8bbac317",
-      "fr-FR": "601abaef",
-      "ja-JP": "aca02b63",
-      "ko-KR": "8e7c0483",
-      "pt-PT": "8b2154ec",
-      "ru-RU": "159b1859"
-    }
-  },
-  "整理失败，请重试": {
-    "en-US": "Organizing failed, please try again",
-    "es-ES": "Error al organizar, inténtelo de nuevo",
-    "ar-EG": "فشل التنظيم، يرجى المحاولة مرة أخرى",
-    "pt-PT": "Falha na organização, por favor tente novamente",
-    "ru-RU": "Ошибка упорядочивания, повторите попытку",
-    "ja-JP": "整理に失敗しました。再試行してください",
-    "de-DE": "Sortieren fehlgeschlagen, bitte erneut versuchen",
-    "fr-FR": "Échec du rangement, veuillez réessayer",
-    "ko-KR": "정리하지 못했습니다. 다시 시도해 주세요.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(13170-13182)"
-    ],
-    "$id": 8713,
-    "$reviewed": {
-      "ar-EG": "61f0ead8",
-      "de-DE": "75739e60",
-      "en-US": "6dd6088c",
-      "es-ES": "a5b84d74",
-      "fr-FR": "1bcfb076",
-      "ja-JP": "5d94dfd0",
-      "ko-KR": "e599dd9e",
-      "pt-PT": "5026225b",
-      "ru-RU": "e274e50a"
-    }
-  },
-  "整理过程出错: {message}": {
-    "en-US": "An error occurred during the sorting process: {message}",
-    "es-ES": "Se produjo un error durante el proceso de clasificación: {message}",
-    "ar-EG": "حدث خطأ أثناء عملية الفرز: {message}",
-    "pt-PT": "Ocorreu um erro durante o processo de classificação: {message}",
-    "ru-RU": "В процессе сортировки произошла ошибка: {message}",
-    "ja-JP": "並べ替え処理中にエラーが発生しました: {message}",
-    "de-DE": "Beim Sortiervorgang ist ein Fehler aufgetreten: {message}",
-    "fr-FR": "Une erreur s'est produite lors du processus de tri : {message}",
-    "ko-KR": "정렬 프로세스 중에 오류가 발생했습니다: {message}",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(15092-15113)"
-    ],
-    "$id": 8714,
-    "$reviewed": {
-      "ar-EG": "b804da09",
-      "de-DE": "cc736400",
-      "en-US": "d9110b91",
-      "es-ES": "f45d8444",
-      "fr-FR": "31a55578",
-      "ja-JP": "0dd43e39",
-      "ko-KR": "c1c45ed1",
-      "pt-PT": "2ca9183a",
-      "ru-RU": "0e78e369"
-    }
-  },
-  "目录树预览正在生成中，请稍候...": {
-    "en-US": "Directory tree preview is being generated, please wait...",
-    "es-ES": "Se está generando una vista previa del árbol de directorios. Espere...",
-    "ar-EG": "يتم الآن إنشاء معاينة شجرة الدليل، يرجى الانتظار...",
-    "pt-PT": "A visualização da árvore de diretórios está sendo gerada. Aguarde...",
-    "ru-RU": "Создается предварительный просмотр дерева каталогов, подождите...",
-    "ja-JP": "ディレクトリ ツリーのプレビューを生成中です。お待ちください...",
-    "de-DE": "Die Vorschau des Verzeichnisbaums wird erstellt. Bitte warten ...",
-    "fr-FR": "L'aperçu de l'arborescence des répertoires est en cours de génération, veuillez patienter...",
-    "ko-KR": "디렉터리 트리 미리보기를 생성하는 중입니다. 잠시 기다려 주십시오...",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(15660-15681)"
-    ],
-    "$id": 8715,
-    "$reviewed": {
-      "ar-EG": "f412e719",
-      "de-DE": "9cb55aa5",
-      "en-US": "a9917266",
-      "es-ES": "eab2eee8",
-      "fr-FR": "ddfc89bd",
-      "ja-JP": "34c825f3",
-      "ko-KR": "83a33aee",
-      "pt-PT": "308a8e6d",
-      "ru-RU": "82a0731e"
-    }
-  },
-  "目录树预览还没生成，无法开始整理": {
-    "en-US": "The directory tree preview has not been generated yet and cannot be organized.",
-    "es-ES": "La vista previa del árbol de directorios aún no se ha generado y no se puede organizar.",
-    "ar-EG": "لم يتم إنشاء معاينة شجرة الدليل بعد ولا يمكن تنظيمها.",
-    "pt-PT": "A visualização da árvore de diretórios ainda não foi gerada e não pode ser organizada.",
-    "ru-RU": "Предварительный просмотр дерева каталогов еще не создан и не может быть организован.",
-    "ja-JP": "ディレクトリ ツリーのプレビューはまだ生成されていないため、整理できません。",
-    "de-DE": "Die Verzeichnisbaumvorschau wurde noch nicht generiert und kann nicht organisiert werden.",
-    "fr-FR": "L'aperçu de l'arborescence des répertoires n'a pas encore été généré et ne peut pas être organisé.",
-    "ko-KR": "디렉터리 트리 미리보기가 아직 생성되지 않았으며 구성할 수 없습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(15757-15777)"
-    ],
-    "$id": 8716,
-    "$reviewed": {
-      "ar-EG": "1531c3b8",
-      "de-DE": "ce43942b",
-      "en-US": "723aaffe",
-      "es-ES": "daed211d",
-      "fr-FR": "2c6aa493",
-      "ja-JP": "ba9973b5",
-      "ko-KR": "547bc759",
-      "pt-PT": "b99e2e98",
-      "ru-RU": "67dafd7f"
-    }
-  },
-  "请先完成整理后再保存": {
-    "en-US": "Please finish organizing before saving",
-    "es-ES": "Por favor termine de organizar antes de guardar",
-    "ar-EG": "يرجى الانتهاء من التنظيم قبل الحفظ",
-    "pt-PT": "Termine de organizar antes de salvar",
-    "ru-RU": "Пожалуйста, завершите организацию перед сохранением",
-    "ja-JP": "保存する前に整理を完了してください",
-    "de-DE": "Bitte schließen Sie die Organisation ab, bevor Sie speichern",
-    "fr-FR": "Veuillez terminer l'organisation avant d'enregistrer",
-    "ko-KR": "저장하기 전에 정리를 완료하세요.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(20780-20794)"
-    ],
-    "$id": 8717,
-    "$reviewed": {
-      "ar-EG": "b6722319",
-      "de-DE": "fd4d7425",
-      "en-US": "f68091d7",
-      "es-ES": "4c2ea376",
-      "fr-FR": "28c23130",
-      "ja-JP": "3abdf9a2",
-      "ko-KR": "687e6fe4",
-      "pt-PT": "b5bd751b",
-      "ru-RU": "2bd95585"
-    }
-  },
-  "虚拟目录保存成功": {
-    "en-US": "Virtual directory saved successfully",
-    "es-ES": "Directorio virtual guardado exitosamente",
-    "ar-EG": "تم حفظ الدليل الظاهري بنجاح",
-    "pt-PT": "Diretório virtual salvo com sucesso",
-    "ru-RU": "Виртуальный каталог успешно сохранен.",
-    "ja-JP": "仮想ディレクトリが正常に保存されました",
-    "de-DE": "Virtuelles Verzeichnis erfolgreich gespeichert",
-    "fr-FR": "Répertoire virtuel enregistré avec succès",
-    "ko-KR": "가상 디렉터리가 성공적으로 저장되었습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(21915-21927)",
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(23605-23617)"
-    ],
-    "$id": 8718,
-    "$reviewed": {
-      "ar-EG": "843ebd21",
-      "de-DE": "819d8db2",
-      "en-US": "ffb9cdf4",
-      "es-ES": "f73bf3fa",
-      "fr-FR": "97eb5c7b",
-      "ja-JP": "72871b4f",
-      "ko-KR": "7f9b1f47",
-      "pt-PT": "c6fdac19",
-      "ru-RU": "70bb3fed"
-    }
-  },
-  "保存失败：": {
-    "en-US": "Save failed:",
-    "es-ES": "Error al guardar:",
-    "ar-EG": "فشل الحفظ:",
-    "pt-PT": "Falha ao salvar:",
-    "ru-RU": "Сохранить не удалось:",
-    "ja-JP": "保存に失敗しました:",
-    "de-DE": "Speichern fehlgeschlagen:",
-    "fr-FR": "Échec de l'enregistrement :",
-    "ko-KR": "저장 실패:",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(22159-22168)",
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(23849-23858)"
-    ],
-    "$id": 8719,
-    "$reviewed": {
-      "ar-EG": "6983a7d8",
-      "de-DE": "cb861c79",
-      "en-US": "28d7d2df",
-      "es-ES": "70f91805",
-      "fr-FR": "5f5e5f5c",
-      "ja-JP": "18f6301f",
-      "ko-KR": "71a07ae4",
-      "pt-PT": "2b6a2ed2",
-      "ru-RU": "2ef836ff"
-    }
-  },
-  "暂无待重命名文件": {
-    "en-US": "There are no files to be renamed yet",
-    "es-ES": "Aún no hay archivos cuyo nombre cambiar",
-    "ar-EG": "لا توجد ملفات لإعادة تسميتها بعد",
-    "pt-PT": "Ainda não há arquivos a serem renomeados",
-    "ru-RU": "Пока нет файлов для переименования",
-    "ja-JP": "名前を変更するファイルはまだありません",
-    "de-DE": "Es sind noch keine Dateien vorhanden, die umbenannt werden müssen",
-    "fr-FR": "Il n'y a pas encore de fichiers à renommer",
-    "ko-KR": "아직 이름을 바꿀 파일이 없습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(24941-24953)"
-    ],
-    "$id": 9991,
-    "$reviewed": {
-      "ar-EG": "b68e82c3",
-      "de-DE": "6c180571",
-      "en-US": "3569b374",
-      "es-ES": "b6fc5f47",
-      "fr-FR": "468f2758",
-      "ja-JP": "a7525c14",
-      "ko-KR": "c46b4108",
-      "pt-PT": "7fef2242",
-      "ru-RU": "f6f7eb43"
-    }
-  },
-  "成功更新 {count} 个文件智能名称": {
-    "en-US": "Successfully updated {count} file smart names",
-    "es-ES": "{count} nombres inteligentes de archivos actualizados correctamente",
-    "ar-EG": "تم تحديث الأسماء الذكية للملفات {count} بنجاح",
-    "pt-PT": "Nomes inteligentes de arquivos {count} atualizados com êxito",
-    "ru-RU": "Успешно обновлено смарт-имена файлов {count}.",
-    "ja-JP": "{count} ファイルのスマート名が正常に更新されました",
-    "de-DE": "{count}-Datei-Smart-Namen erfolgreich aktualisiert",
-    "fr-FR": "La mise à jour réussie de {count} noms intelligents de fichiers",
-    "ko-KR": "{count} 파일 스마트 이름을 성공적으로 업데이트했습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(25297-25321)"
-    ],
-    "$id": 11117,
-    "$reviewed": {
-      "ar-EG": "88153ee4",
-      "de-DE": "2c268d71",
-      "en-US": "dbfc5c30",
-      "es-ES": "103e2acb",
-      "fr-FR": "972f1c89",
-      "ja-JP": "c953212b",
-      "ko-KR": "ce45ef27",
-      "pt-PT": "55b13b88",
-      "ru-RU": "63c49220"
-    }
-  },
-  "{count} 个文件更新失败": {
-    "en-US": "{count} files failed to update",
-    "es-ES": "{count} archivos no se pudieron actualizar",
-    "ar-EG": "{count} فشل تحديث الملفات",
-    "pt-PT": "{count} arquivos não foram atualizados",
-    "ru-RU": "{count} файлов не удалось обновить.",
-    "ja-JP": "{count} ファイルを更新できませんでした",
-    "de-DE": "{count} Dateien konnten nicht aktualisiert werden",
-    "fr-FR": "{count} fichiers n'ont pas pu être mis à jour",
-    "ko-KR": "{count} 파일을 업데이트하지 못했습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(25420-25439)"
-    ],
-    "$id": 11118,
-    "$reviewed": {
-      "ar-EG": "bc0f0b80",
-      "de-DE": "604b169e",
-      "en-US": "61e784a5",
-      "es-ES": "8b6607fd",
-      "fr-FR": "6c151479",
-      "ja-JP": "8310a53e",
-      "ko-KR": "9f7d9ab4",
-      "pt-PT": "42f4b84d",
-      "ru-RU": "fcf51633"
-    }
-  },
-  "重命名失败": {
-    "en-US": "Rename failed",
-    "es-ES": "Error al cambiar el nombre",
-    "ar-EG": "فشلت إعادة التسمية",
-    "pt-PT": "Falha ao renomear",
-    "ru-RU": "Переименование не удалось",
-    "ja-JP": "名前変更に失敗しました",
-    "de-DE": "Umbenennen fehlgeschlagen",
-    "fr-FR": "Échec du changement de nom",
-    "ko-KR": "이름 바꾸기 실패",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(25908-25917)"
-    ],
-    "$id": 10043,
-    "$reviewed": {
-      "ar-EG": "390485c9",
-      "de-DE": "7550d3c3",
-      "en-US": "85aa47dd",
-      "es-ES": "88d71fb1",
-      "fr-FR": "73abf83b",
-      "ja-JP": "a9fc019e",
-      "ko-KR": "ff64284d",
-      "pt-PT": "9aecf729",
-      "ru-RU": "ca31a258"
-    }
-  },
-  "执行重命名异常": {
-    "en-US": "Execute rename exception",
-    "es-ES": "Ejecutar excepción de cambio de nombre",
-    "ar-EG": "تنفيذ استثناء إعادة التسمية",
-    "pt-PT": "Executar exceção de renomeação",
-    "ru-RU": "Выполнить исключение переименования",
-    "ja-JP": "名前変更例外の実行",
-    "de-DE": "Umbenennungsausnahme ausführen",
-    "fr-FR": "Exécuter l'exception de renommage",
-    "ko-KR": "이름 바꾸기 예외 실행",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(26005-26016)"
-    ],
-    "$id": 10044,
-    "$reviewed": {
-      "ar-EG": "2408d856",
-      "de-DE": "d1570956",
-      "en-US": "c737f1e8",
-      "es-ES": "348e7bef",
-      "fr-FR": "d6d9dbb0",
-      "ja-JP": "09125ca4",
-      "ko-KR": "7f8fa38b",
-      "pt-PT": "c811a649",
-      "ru-RU": "71fd9146"
-    }
-  },
-  "暂无目标文件": {
-    "en-US": "No target file yet",
-    "es-ES": "Aún no hay archivo de destino",
-    "ar-EG": "لا يوجد ملف هدف حتى الآن",
-    "pt-PT": "Nenhum arquivo de destino ainda",
-    "ru-RU": "Целевого файла еще нет",
-    "ja-JP": "対象ファイルがまだありません",
-    "de-DE": "Noch keine Zieldatei",
-    "fr-FR": "Pas encore de fichier cible",
-    "ko-KR": "아직 대상 파일이 없습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(26641-26651)"
-    ],
-    "$id": 10045,
-    "$reviewed": {
-      "ar-EG": "e0aec2f7",
-      "de-DE": "352d8896",
-      "en-US": "89d3dbc7",
-      "es-ES": "9b649797",
-      "fr-FR": "502abec2",
-      "ja-JP": "ddb891b3",
-      "ko-KR": "21c21985",
-      "pt-PT": "90f57447",
-      "ru-RU": "844b67e9"
-    }
-  },
-  "成功为 {count} 个文件更新标签": {
-    "en-US": "Successfully updated tags for {count} files",
-    "es-ES": "Etiquetas actualizadas correctamente para {count} archivos",
-    "ar-EG": "تم تحديث العلامات بنجاح لملفات {count}.",
-    "pt-PT": "Tags atualizadas com sucesso para arquivos {count}",
-    "ru-RU": "Теги для {count} файлов успешно обновлены.",
-    "ja-JP": "{count} ファイルのタグが正常に更新されました",
-    "de-DE": "Tags für {count}-Dateien erfolgreich aktualisiert",
-    "fr-FR": "Balises mises à jour avec succès pour {count} fichiers",
-    "ko-KR": "{count} 파일의 태그를 성공적으로 업데이트했습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(28635-28658)"
-    ],
-    "$id": 10046,
-    "$reviewed": {
-      "ar-EG": "efed3e23",
-      "de-DE": "cafff57c",
-      "en-US": "b24a330c",
-      "es-ES": "880f5245",
-      "fr-FR": "9dcd9e42",
-      "ja-JP": "fc668e33",
-      "ko-KR": "3d5b879e",
-      "pt-PT": "2db928c4",
-      "ru-RU": "eab7a835"
-    }
-  },
-  "批量打标失败": {
-    "en-US": "Batch marking failed",
-    "es-ES": "Error al marcar el lote",
-    "ar-EG": "فشل وضع علامة على الدفعة",
-    "pt-PT": "Falha na marcação do lote",
-    "ru-RU": "Маркировка партии не удалась",
-    "ja-JP": "バッチのマーキングに失敗しました",
-    "de-DE": "Die Chargenkennzeichnung ist fehlgeschlagen",
-    "fr-FR": "Échec du marquage du lot",
-    "ko-KR": "일괄 표시 실패",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(29965-29975)"
-    ],
-    "$id": 10047,
-    "$reviewed": {
-      "ar-EG": "3a504fa5",
-      "de-DE": "2d2987a2",
-      "en-US": "11e2932a",
-      "es-ES": "9280b249",
-      "fr-FR": "61799f56",
-      "ja-JP": "965a94ce",
-      "ko-KR": "bc8831cc",
-      "pt-PT": "0ef41ec1",
-      "ru-RU": "e17d024f"
-    }
-  },
-  "删除标签失败": {
-    "en-US": "Failed to delete tag",
-    "es-ES": "No se pudo eliminar la etiqueta",
-    "ar-EG": "فشل حذف العلامة",
-    "pt-PT": "Falha ao excluir tag",
-    "ru-RU": "Не удалось удалить тег",
-    "ja-JP": "タグの削除に失敗しました",
-    "de-DE": "Tag konnte nicht gelöscht werden",
-    "fr-FR": "Échec de la suppression de la balise",
-    "ko-KR": "태그를 삭제하지 못했습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(31833-31843)"
-    ],
-    "$id": 10048,
-    "$reviewed": {
-      "ar-EG": "ffa7bc8c",
-      "de-DE": "d38c7890",
-      "en-US": "5d35f1e8",
-      "es-ES": "0c844903",
-      "fr-FR": "13a4170d",
-      "ja-JP": "3c9f3909",
-      "ko-KR": "aa0a48d9",
-      "pt-PT": "ac2d167b",
-      "ru-RU": "500208f9"
-    }
-  },
-  "未选择要清理的冗余文件": {
-    "en-US": "No redundant files selected for cleaning",
-    "es-ES": "No se han seleccionado archivos redundantes para limpieza",
-    "ar-EG": "لم يتم تحديد أي ملفات زائدة عن الحاجة للتنظيف",
-    "pt-PT": "Nenhum arquivo redundante selecionado para limpeza",
-    "ru-RU": "Лишние файлы для очистки не выбраны.",
-    "ja-JP": "クリーニング対象として冗長なファイルが選択されていません",
-    "de-DE": "Es wurden keine redundanten Dateien zum Bereinigen ausgewählt",
-    "fr-FR": "Aucun fichier redondant sélectionné pour le nettoyage",
-    "ko-KR": "정리할 중복 파일이 선택되지 않았습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(32227-32242)"
-    ],
-    "$id": 10049,
-    "$reviewed": {
-      "ar-EG": "afaaf632",
-      "de-DE": "c863479a",
-      "en-US": "ff3f4386",
-      "es-ES": "e9ad66f0",
-      "fr-FR": "22d84cee",
-      "ja-JP": "5f96f702",
-      "ko-KR": "bf8aaaaf",
-      "pt-PT": "8238857b",
-      "ru-RU": "a74c342e"
-    }
-  },
-  "已安全移入系统回收站 {count} 个文件": {
-    "en-US": "{count} files have been safely moved to the system recycle bin",
-    "es-ES": "{count} archivos se han movido de forma segura a la papelera de reciclaje del sistema",
-    "ar-EG": "{count} تم نقل الملفات بأمان إلى سلة محذوفات النظام",
-    "pt-PT": "{count} arquivos foram movidos com segurança para a lixeira do sistema",
-    "ru-RU": "{count} файлов благополучно перемещены в системную корзину.",
-    "ja-JP": "{count} ファイルはシステムのごみ箱に安全に移動されました",
-    "de-DE": "{count} Dateien wurden sicher in den Systempapierkorb verschoben",
-    "fr-FR": "{count} fichiers ont été déplacés en toute sécurité vers la corbeille du système",
-    "ko-KR": "{count} 파일이 시스템 휴지통으로 안전하게 이동되었습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(32501-32527)"
-    ],
-    "$id": 10050,
-    "$reviewed": {
-      "ar-EG": "9fe94392",
-      "de-DE": "4bb78870",
-      "en-US": "440d3db2",
-      "es-ES": "883dca96",
-      "fr-FR": "739c0a00",
-      "ja-JP": "5c5a4f55",
-      "ko-KR": "a8c983db",
-      "pt-PT": "40b86d5f",
-      "ru-RU": "595705f9"
-    }
-  },
-  "清理冗余文件失败": {
-    "en-US": "Cleaning up redundant files failed",
-    "es-ES": "Error al limpiar archivos redundantes",
-    "ar-EG": "فشل تنظيف الملفات الزائدة",
-    "pt-PT": "Falha na limpeza de arquivos redundantes",
-    "ru-RU": "Очистка ненужных файлов не удалась.",
-    "ja-JP": "冗長ファイルのクリーンアップに失敗しました",
-    "de-DE": "Das Bereinigen redundanter Dateien ist fehlgeschlagen",
-    "fr-FR": "Échec du nettoyage des fichiers redondants",
-    "ko-KR": "중복 파일을 정리하지 못했습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-execution.ts(32674-32686)"
-    ],
-    "$id": 10051,
-    "$reviewed": {
-      "ar-EG": "f89d5f6f",
-      "de-DE": "e0ca277c",
-      "en-US": "b1819042",
-      "es-ES": "14aaa03b",
-      "fr-FR": "27d714f1",
-      "ja-JP": "a31d6a4e",
-      "ko-KR": "c5ceeb78",
-      "pt-PT": "a88f536c",
-      "ru-RU": "b8090bef"
-    }
-  },
-  "获取待整理文件列表失败，请查看日志确认": {
-    "en-US": "Failed to obtain the list of files to be sorted, please check the log for confirmation.",
-    "es-ES": "No se pudo obtener la lista de archivos para ordenar; consulte el registro para confirmarlo.",
-    "ar-EG": "فشل الحصول على قائمة الملفات التي سيتم فرزها، يرجى التحقق من السجل للتأكيد.",
-    "pt-PT": "Falha ao obter a lista de arquivos a serem classificados. Verifique o log para confirmação.",
-    "ru-RU": "Не удалось получить список файлов для сортировки. Проверьте журнал для подтверждения.",
-    "ja-JP": "ソート対象のファイルのリストを取得できませんでした。ログを確認してください。",
-    "de-DE": "Die Liste der zu sortierenden Dateien konnte nicht abgerufen werden. Bitte überprüfen Sie das Protokoll zur Bestätigung.",
-    "fr-FR": "Impossible d'obtenir la liste des fichiers à trier, veuillez vérifier le journal pour confirmation.",
-    "ko-KR": "정렬할 파일 목록을 가져오지 못했습니다. 확인하려면 로그를 확인하세요.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-files.ts(4028-4051)"
-    ],
-    "$id": 8700,
-    "$reviewed": {
-      "ar-EG": "bfc3ed9f",
-      "de-DE": "404a8421",
-      "en-US": "248ebd25",
-      "es-ES": "362949c4",
-      "fr-FR": "0b539a37",
-      "ja-JP": "f648d733",
-      "ko-KR": "cd9e43c9",
-      "pt-PT": "fca41b95",
-      "ru-RU": "87f74c06"
-    }
-  },
-  "目录已更新，但自动保存失败，请点击保存重试": {
-    "en-US": "The catalog has been updated, but the automatic save failed. Please click Save to try again.",
-    "es-ES": "El catálogo se actualizó, pero el guardado automático falló. Haga clic en Guardar para intentarlo de nuevo.",
-    "ar-EG": "تم تحديث الكتالوج، لكن فشل الحفظ التلقائي. الرجاء الضغط على \"حفظ\" للمحاولة مرة أخرى.",
-    "pt-PT": "O catálogo foi atualizado, mas o salvamento automático falhou. Clique em Salvar para tentar novamente.",
-    "ru-RU": "Каталог обновился, но автоматическое сохранение не удалось. Пожалуйста, нажмите «Сохранить», чтобы повторить попытку.",
-    "ja-JP": "カタログは更新されましたが、自動保存に失敗しました。 「保存」をクリックして再試行してください。",
-    "de-DE": "Der Katalog wurde aktualisiert, aber das automatische Speichern ist fehlgeschlagen. Bitte klicken Sie auf Speichern, um es erneut zu versuchen.",
-    "fr-FR": "Le catalogue a été mis à jour, mais la sauvegarde automatique a échoué. Veuillez cliquer sur Enregistrer pour réessayer.",
-    "ko-KR": "카탈로그가 업데이트되었지만 자동 저장에 실패했습니다. 다시 시도하려면 저장을 클릭하세요.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-rescue.ts(3048-3073)"
-    ],
-    "$id": 33571
-  },
-  "未归类文件较多（{total} 个），AI 将优先靶向找补前 {limit} 个高潜文件": {
-    "en-US": "If there are many unclassified files ({total}), AI will give priority to finding the first {limit} high-potential files.",
-    "es-ES": "Si hay muchos archivos sin clasificar ({total}), la IA dará prioridad a encontrar los primeros {limit} archivos de alto potencial.",
-    "ar-EG": "إذا كان هناك العديد من الملفات غير المصنفة ({total})، فسيعطي الذكاء الاصطناعي الأولوية للعثور على أول {limit} من الملفات ذات الإمكانات العالية.",
-    "pt-PT": "Se houver muitos arquivos não classificados ({total}), a IA dará prioridade para encontrar os primeiros {limit} arquivos de alto potencial.",
-    "ru-RU": "Если имеется много неклассифицированных файлов ({total}), ИИ отдаст приоритет поиску первых {limit} файлов с высоким потенциалом.",
-    "ja-JP": "未分類のファイル ({total}) が多数ある場合、AI は最初の {limit} 可能性の高いファイルを優先的に見つけます。",
-    "de-DE": "Wenn es viele nicht klassifizierte Dateien ({total}) gibt, gibt die KI der Suche nach den ersten {limit} Dateien mit hohem Potenzial Priorität.",
-    "fr-FR": "S'il existe de nombreux fichiers non classés ({total}), l'IA donnera la priorité à la recherche des {limit} premiers fichiers à fort potentiel.",
-    "ko-KR": "분류되지 않은 파일({total})이 많은 경우 AI는 잠재력이 높은 첫 번째 {limit} 파일을 찾는 데 우선순위를 부여합니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-rescue.ts(5861-5909)"
-    ],
-    "$id": 33572
-  },
-  "当前为轻量快速模式，暂不支持深度找补，请在设置中切换为标准智能模式或云端智能后重试": {
-    "en-US": "It is currently in lightweight fast mode and does not support deep compensation. Please switch to standard smart mode or cloud smart mode in the settings and try again.",
-    "es-ES": "Actualmente se encuentra en modo rápido liviano y no admite compensación profunda. Cambie al modo inteligente estándar o al modo inteligente en la nube en la configuración y vuelva a intentarlo.",
-    "ar-EG": "إنه حاليًا في الوضع السريع خفيف الوزن ولا يدعم التعويض العميق. يرجى التبديل إلى الوضع الذكي القياسي أو الوضع الذكي السحابي في الإعدادات والمحاولة مرة أخرى.",
-    "pt-PT": "Atualmente está no modo leve e rápido e não suporta compensação profunda. Mude para o modo inteligente padrão ou modo inteligente de nuvem nas configurações e tente novamente.",
-    "ru-RU": "В настоящее время он находится в облегченном быстром режиме и не поддерживает глубокую компенсацию. Пожалуйста, переключитесь в стандартный смарт-режим или облачный смарт-режим в настройках и повторите попытку.",
-    "ja-JP": "現在は軽量高速モードであり、詳細な補正はサポートされていません。設定で標準スマートモードまたはクラウドスマートモードに切り替えて、もう一度お試しください。",
-    "de-DE": "Es befindet sich derzeit im leichten Schnellmodus und unterstützt keine Tiefenkompensation. Bitte wechseln Sie in den Einstellungen in den Standard-Smart-Modus oder den Cloud-Smart-Modus und versuchen Sie es erneut.",
-    "fr-FR": "Il est actuellement en mode rapide léger et ne prend pas en charge la compensation profonde. Veuillez passer au mode intelligent standard ou au mode intelligent cloud dans les paramètres et réessayer.",
-    "ko-KR": "현재는 경량 고속 모드이며 심층 보정을 지원하지 않습니다. 설정에서 표준 스마트 모드 또는 클라우드 스마트 모드로 전환한 후 다시 시도해 주세요.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-rescue.ts(11686-11731)"
-    ],
-    "$id": 33573
-  },
-  "请先在设置中开启智能整理服务，再使用深度找补功能": {
-    "en-US": "Please enable the intelligent sorting service in the settings first, and then use the in-depth search function.",
-    "es-ES": "Primero habilite el servicio de clasificación inteligente en la configuración y luego utilice la función de búsqueda en profundidad.",
-    "ar-EG": "يرجى تمكين خدمة الفرز الذكي في الإعدادات أولاً، ثم استخدم وظيفة البحث المتعمق.",
-    "pt-PT": "Ative primeiro o serviço de classificação inteligente nas configurações e, em seguida, use a função de pesquisa aprofundada.",
-    "ru-RU": "Пожалуйста, сначала включите службу интеллектуальной сортировки в настройках, а затем используйте функцию углубленного поиска.",
-    "ja-JP": "まず設定でインテリジェント並べ替えサービスを有効にしてから、詳細検索機能を使用してください。",
-    "de-DE": "Bitte aktivieren Sie zunächst den intelligenten Sortierdienst in den Einstellungen und nutzen Sie dann die Tiefensuche.",
-    "fr-FR": "Veuillez d'abord activer le service de tri intelligent dans les paramètres, puis utiliser la fonction de recherche approfondie.",
-    "ko-KR": "먼저 설정에서 지능형 정렬 서비스를 활성화한 후 심층 검색 기능을 사용해 보세요.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-rescue.ts(11751-11779)"
-    ],
-    "$id": 33574
-  },
-  "已停止找补，已保留前序归类的 {count} 个文件": {
-    "en-US": "The search has been stopped and {count} files classified by previous order have been retained.",
-    "es-ES": "Se ha detenido la búsqueda y se han conservado {count} archivos clasificados por orden anterior.",
-    "ar-EG": "تم إيقاف البحث وتم الاحتفاظ بالملفات {count} المصنفة حسب الطلب السابق.",
-    "pt-PT": "A pesquisa foi interrompida e {count} arquivos classificados pela ordem anterior foram retidos.",
-    "ru-RU": "Поиск остановлен, а {count} файлов, классифицированных по предыдущему порядку, сохранены.",
-    "ja-JP": "検索は停止され、以前の順序で分類された {count} ファイルが保持されています。",
-    "de-DE": "Die Suche wurde gestoppt und {count} nach vorheriger Reihenfolge klassifizierte Dateien wurden beibehalten.",
-    "fr-FR": "La recherche a été arrêtée et {count} fichiers classés par ordre précédent ont été conservés.",
-    "ko-KR": "검색이 중지되었으며 이전 순서로 분류된 {count} 파일은 유지되었습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-rescue.ts(12184-12214)",
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-rescue.ts(16702-16732)"
-    ],
-    "$id": 33575
-  },
-  "智能找补失败，请稍后重试": {
-    "en-US": "Smart replacement failed, please try again later.",
-    "es-ES": "Error en el reemplazo inteligente. Vuelva a intentarlo más tarde.",
-    "ar-EG": "فشل الاستبدال الذكي، يرجى المحاولة مرة أخرى لاحقًا.",
-    "pt-PT": "A substituição inteligente falhou. Tente novamente mais tarde.",
-    "ru-RU": "Умная замена не удалась. Повторите попытку позже.",
-    "ja-JP": "スマート交換に失敗しました。後でもう一度試してください。",
-    "de-DE": "Smart Replacement ist fehlgeschlagen. Bitte versuchen Sie es später noch einmal.",
-    "fr-FR": "Échec du remplacement intelligent, veuillez réessayer plus tard.",
-    "ko-KR": "스마트 교체에 실패했습니다. 나중에 다시 시도해 주세요.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-rescue.ts(12690-12706)"
-    ],
-    "$id": 33576
-  },
-  "已智能找补 {count} 个文件，主要归入：{dirs}": {
-    "en-US": "{count} files have been intelligently found, mainly classified into: {dirs}",
-    "es-ES": "Se han encontrado {count} archivos de forma inteligente, clasificados principalmente en: {dirs}",
-    "ar-EG": "تم العثور على ملفات {count} بشكل ذكي، وتم تصنيفها بشكل أساسي إلى: {dirs}",
-    "pt-PT": "Os arquivos {count} foram encontrados de forma inteligente, classificados principalmente em: {dirs}",
-    "ru-RU": "Было найдено {count} файлов, которые в основном классифицируются по следующим категориям: {dirs}",
-    "ja-JP": "{count} ファイルはインテリジェントに検出され、主に次のように分類されています: {dirs}",
-    "de-DE": "{count} Dateien wurden intelligent gefunden, hauptsächlich klassifiziert in: {dirs}",
-    "fr-FR": "{count} fichiers ont été intelligemment trouvés, principalement classés en : {dirs}",
-    "ko-KR": "{count} 파일은 지능적으로 발견되었으며 주로 다음과 같이 분류됩니다. {dirs}",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-rescue.ts(15504-15537)"
-    ],
-    "$id": 33577
-  },
-  "AI 无法将剩余的顽固文件分配到现有目录，请创建匹配的目录": {
-    "en-US": "AI cannot allocate remaining stubborn files to an existing directory, please create a matching directory",
-    "es-ES": "AI no puede asignar los archivos rebeldes restantes a un directorio existente; cree un directorio coincidente",
-    "ar-EG": "لا يمكن لمنظمة العفو الدولية تخصيص الملفات العنيدة المتبقية إلى دليل موجود، يرجى إنشاء دليل مطابق",
-    "pt-PT": "AI não pode alocar arquivos teimosos restantes para um diretório existente, crie um diretório correspondente",
-    "ru-RU": "ИИ не может разместить оставшиеся неподатливые файлы в существующем каталоге, создайте соответствующий каталог.",
-    "ja-JP": "AI は残りの頑固なファイルを既存のディレクトリに割り当てることができません。一致するディレクトリを作成してください。",
-    "de-DE": "AI kann verbleibende hartnäckige Dateien nicht einem vorhandenen Verzeichnis zuordnen, bitte erstellen Sie ein passendes Verzeichnis",
-    "fr-FR": "L'IA ne peut pas allouer les fichiers persistants restants à un répertoire existant, veuillez créer un répertoire correspondant",
-    "ko-KR": "AI는 나머지 완고한 파일을 기존 디렉터리에 할당할 수 없습니다. 일치하는 디렉터리를 생성하십시오.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-rescue.ts(16138-16171)"
-    ],
-    "$id": 8730,
-    "$reviewed": {
-      "ar-EG": "9c5126c3",
-      "de-DE": "0e9e4a76",
-      "en-US": "23579d99",
-      "es-ES": "14253481",
-      "fr-FR": "5d2a0698",
-      "ja-JP": "c4b1b1bf",
-      "ko-KR": "27898189",
-      "pt-PT": "68ff2b1e",
-      "ru-RU": "184f6eec"
-    }
-  },
-  "智能找补意外中断，请稍后重试": {
-    "en-US": "Smart patching was unexpectedly interrupted, please try again later.",
-    "es-ES": "La aplicación de parches inteligentes se interrumpió inesperadamente. Vuelva a intentarlo más tarde.",
-    "ar-EG": "تمت مقاطعة عملية التصحيح الذكي بشكل غير متوقع، يرجى المحاولة مرة أخرى لاحقًا.",
-    "pt-PT": "O patch inteligente foi interrompido inesperadamente. Tente novamente mais tarde.",
-    "ru-RU": "Установка интеллектуальных исправлений была неожиданно прервана. Повторите попытку позже.",
-    "ja-JP": "スマート パッチが予期せず中断されました。後でもう一度試してください。",
-    "de-DE": "Smart Patching wurde unerwartet unterbrochen. Bitte versuchen Sie es später erneut.",
-    "fr-FR": "L'application des correctifs intelligents a été interrompue de manière inattendue. Veuillez réessayer plus tard.",
-    "ko-KR": "스마트 패치가 예기치 않게 중단되었습니다. 나중에 다시 시도해 주세요.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-rescue.ts(16927-16945)"
-    ],
-    "$id": 33578
-  },
-  "自动找补完成，所有文件均已归类！": {
-    "en-US": "Automatic retrieval is completed and all files have been classified!",
-    "es-ES": "¡Se completa la recuperación automática y se han clasificado todos los archivos!",
-    "ar-EG": "اكتمل الاسترداد التلقائي وتم تصنيف جميع الملفات!",
-    "pt-PT": "A recuperação automática foi concluída e todos os arquivos foram classificados!",
-    "ru-RU": "Автоматический поиск завершен, все файлы засекречены!",
-    "ja-JP": "自動検索が完了し、すべてのファイルが分類されました。",
-    "de-DE": "Der automatische Abruf ist abgeschlossen und alle Dateien wurden klassifiziert!",
-    "fr-FR": "La récupération automatique est terminée et tous les fichiers ont été classés !",
-    "ko-KR": "자동 검색이 완료되고 모든 파일이 분류되었습니다!",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-rescue.ts(18034-18054)"
-    ],
-    "$id": 8731,
-    "$reviewed": {
-      "ar-EG": "da27cf6c",
-      "de-DE": "6062772d",
-      "en-US": "9ca3d449",
-      "es-ES": "779285d8",
-      "fr-FR": "22b8fb11",
-      "ja-JP": "b5aadd81",
-      "ko-KR": "70a968b6",
-      "pt-PT": "4b80def1",
-      "ru-RU": "fc0f19ad"
-    }
-  },
-  "已撤销本次找补结果": {
-    "en-US": "This search result has been cancelled.",
-    "es-ES": "Este resultado de búsqueda ha sido cancelado.",
-    "ar-EG": "تم إلغاء نتيجة البحث هذه.",
-    "pt-PT": "Este resultado da pesquisa foi cancelado.",
-    "ru-RU": "Этот результат поиска был отменен.",
-    "ja-JP": "この検索結果はキャンセルされました。",
-    "de-DE": "Dieses Suchergebnis wurde gelöscht.",
-    "fr-FR": "Ce résultat de recherche a été annulé.",
-    "ko-KR": "이 검색결과는 취소되었습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-rescue.ts(19411-19424)"
-    ],
-    "$id": 33579
-  },
-  "建议目录名称或层级不合法，无法创建": {
-    "en-US": "It is suggested that the directory name or level is illegal and cannot be created.",
-    "es-ES": "Se sugiere que el nombre o nivel del directorio es ilegal y no se puede crear.",
-    "ar-EG": "يُقترح أن اسم الدليل أو مستواه غير قانوني ولا يمكن إنشاؤه.",
-    "pt-PT": "Sugere-se que o nome ou nível do diretório seja ilegal e não possa ser criado.",
-    "ru-RU": "Предполагается, что имя или уровень каталога недопустимы и не могут быть созданы.",
-    "ja-JP": "ディレクトリ名またはレベルが不正であるため、作成できないことが示唆されます。",
-    "de-DE": "Es wird vermutet, dass der Verzeichnisname oder die Verzeichnisebene illegal ist und nicht erstellt werden kann.",
-    "fr-FR": "Il est suggéré que le nom ou le niveau du répertoire est illégal et ne peut pas être créé.",
-    "ko-KR": "디렉터리 이름이나 수준이 잘못되어 생성될 수 없는 것으로 제안됩니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-rescue.ts(19947-19968)"
-    ],
-    "$id": 33580
-  },
-  "按建议新目录归类": {
-    "en-US": "Sort by suggested new categories",
-    "es-ES": "Ordenar por nuevas categorías sugeridas",
-    "ar-EG": "فرز حسب الفئات الجديدة المقترحة",
-    "pt-PT": "Classifique por novas categorias sugeridas",
-    "ru-RU": "Сортировать по предложенным новым категориям",
-    "ja-JP": "提案された新しいカテゴリで並べ替える",
-    "de-DE": "Sortieren Sie nach vorgeschlagenen neuen Kategorien",
-    "fr-FR": "Trier par nouvelles catégories suggérées",
-    "ko-KR": "제안된 새 카테고리를 기준으로 정렬",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-rescue.ts(20254-20266)",
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-rescue.ts(21221-21233)"
-    ],
-    "$id": 33581
-  },
-  "目录数量已达上限或对应文件已归类": {
-    "en-US": "The number of directories has reached the upper limit or the corresponding files have been classified",
-    "es-ES": "El número de directorios ha alcanzado el límite superior o los archivos correspondientes han sido clasificados",
-    "ar-EG": "وصل عدد الدلائل إلى الحد الأعلى أو تم تصنيف الملفات المقابلة لها",
-    "pt-PT": "O número de diretórios atingiu o limite máximo ou os arquivos correspondentes foram classificados",
-    "ru-RU": "Количество каталогов достигло верхнего предела или соответствующие файлы засекречены.",
-    "ja-JP": "ディレクトリ数が上限に達しているか、対応するファイルが分類されています",
-    "de-DE": "Die Anzahl der Verzeichnisse hat die Obergrenze erreicht oder die entsprechenden Dateien wurden klassifiziert",
-    "fr-FR": "Le nombre de répertoires a atteint la limite supérieure ou les fichiers correspondants ont été classés",
-    "ko-KR": "디렉터리 수가 상한에 도달했거나 해당 파일이 분류되었습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-rescue.ts(20569-20589)"
-    ],
-    "$id": 33582
-  },
-  "已创建目录「{name}」并归入 {count} 个文件": {
-    "en-US": "Directory \"{name}\" has been created and classified into {count} files",
-    "es-ES": "El directorio \"{name}\" ha sido creado y clasificado en {count} archivos",
-    "ar-EG": "تم إنشاء الدليل \"{name}\" وتصنيفه إلى {count} ملفات",
-    "pt-PT": "O diretório \"{name}\" foi criado e classificado em arquivos {count}",
-    "ru-RU": "Каталог \"{name}\" создан и разделен на {count} файлов.",
-    "ja-JP": "ディレクトリ「{name}」が作成され、{count} ファイルに分類されました",
-    "de-DE": "Das Verzeichnis „{name}“ wurde erstellt und in {count}-Dateien klassifiziert",
-    "fr-FR": "Le répertoire \"{name}\" a été créé et classé en {count} fichiers",
-    "ko-KR": "\"{name}\" 디렉터리가 생성되어 {count} 파일로 분류되었습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-rescue.ts(21641-21673)"
-    ],
-    "$id": 33583
-  },
-  "重命名目录成功": {
-    "en-US": "Directory renamed successfully",
-    "es-ES": "Directorio renombrado exitosamente",
-    "ar-EG": "تمت إعادة تسمية الدليل بنجاح",
-    "pt-PT": "Diretório renomeado com sucesso",
-    "ru-RU": "Каталог успешно переименован",
-    "ja-JP": "ディレクトリの名前が正常に変更されました",
-    "de-DE": "Verzeichnis erfolgreich umbenannt",
-    "fr-FR": "Répertoire renommé avec succès",
-    "ko-KR": "디렉터리 이름이 성공적으로 변경되었습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-tree.ts(4639-4650)"
-    ],
-    "$id": 8720,
-    "$reviewed": {
-      "ar-EG": "73ef0720",
-      "de-DE": "3c24ff77",
-      "en-US": "a6504f8e",
-      "es-ES": "555b3da7",
-      "fr-FR": "25286aea",
-      "ja-JP": "9b6b4f46",
-      "ko-KR": "421ced59",
-      "pt-PT": "20cbf6dc",
-      "ru-RU": "3033a6a9"
-    }
-  },
-  "创建根目录成功": {
-    "en-US": "Root directory created successfully",
-    "es-ES": "Directorio raíz creado exitosamente",
-    "ar-EG": "تم إنشاء الدليل الجذر بنجاح",
-    "pt-PT": "Diretório raiz criado com sucesso",
-    "ru-RU": "Корневой каталог успешно создан",
-    "ja-JP": "ルートディレクトリが正常に作成されました",
-    "de-DE": "Stammverzeichnis erfolgreich erstellt",
-    "fr-FR": "Répertoire racine créé avec succès",
-    "ko-KR": "루트 디렉터리가 성공적으로 생성되었습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-tree.ts(5284-5295)"
-    ],
-    "$id": 8721,
-    "$reviewed": {
-      "ar-EG": "9fdbe168",
-      "de-DE": "319864c3",
-      "en-US": "97eaa84e",
-      "es-ES": "40b3e777",
-      "fr-FR": "963fc2b9",
-      "ja-JP": "586ce523",
-      "ko-KR": "80157bc4",
-      "pt-PT": "00e2b78d",
-      "ru-RU": "d01e0939"
-    }
-  },
-  "子目录名称已存在": {
-    "en-US": "Subdirectory name already exists",
-    "es-ES": "El nombre del subdirectorio ya existe",
-    "ar-EG": "اسم الدليل الفرعي موجود بالفعل",
-    "pt-PT": "O nome do subdiretório já existe",
-    "ru-RU": "Имя подкаталога уже существует",
-    "ja-JP": "サブディレクトリ名はすでに存在します",
-    "de-DE": "Der Name des Unterverzeichnisses existiert bereits",
-    "fr-FR": "Le nom du sous-répertoire existe déjà",
-    "ko-KR": "하위 디렉터리 이름이 이미 존재합니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-tree.ts(5937-5949)"
-    ],
-    "$id": 8722,
-    "$reviewed": {
-      "ar-EG": "2f4ada3f",
-      "de-DE": "fc34bc4f",
-      "en-US": "4c86acbb",
-      "es-ES": "9da6c6d4",
-      "fr-FR": "78b33ed6",
-      "ja-JP": "cf8f0e70",
-      "ko-KR": "c2821129",
-      "pt-PT": "337c9948",
-      "ru-RU": "743d85e2"
-    }
-  },
-  "新增子目录成功": {
-    "en-US": "Added subdirectory successfully",
-    "es-ES": "Subdirectorio agregado exitosamente",
-    "ar-EG": "تمت إضافة الدليل الفرعي بنجاح",
-    "pt-PT": "Subdiretório adicionado com sucesso",
-    "ru-RU": "Подкаталог успешно добавлен",
-    "ja-JP": "サブディレクトリが正常に追加されました",
-    "de-DE": "Unterverzeichnis erfolgreich hinzugefügt",
-    "fr-FR": "Sous-répertoire ajouté avec succès",
-    "ko-KR": "하위 디렉터리를 성공적으로 추가했습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-tree.ts(6370-6381)"
-    ],
-    "$id": 8723,
-    "$reviewed": {
-      "ar-EG": "60c1a750",
-      "de-DE": "b01a9bbf",
-      "en-US": "444ff0a2",
-      "es-ES": "eeacc39a",
-      "fr-FR": "ed68cc0a",
-      "ja-JP": "c7a4c9f6",
-      "ko-KR": "0fc5ee0e",
-      "pt-PT": "f8b4f19d",
-      "ru-RU": "88cd36b8"
-    }
-  },
-  "已删除目录「{name}」，包含的文件已移至未归类": {
-    "en-US": "Directory '{name}' has been deleted and the files it contained have been moved to Uncategorized",
-    "es-ES": "El directorio '{name}' se ha eliminado y los archivos que contenía se han movido a Sin categoría",
-    "ar-EG": "تم حذف الدليل '{name}' وتم نقل الملفات التي يحتوي عليها إلى غير مصنف",
-    "pt-PT": "O diretório '{name}' foi excluído e os arquivos contidos nele foram movidos para Sem categoria",
-    "ru-RU": "Каталог «{name}» был удален, а содержащиеся в нем файлы были перемещены в категорию «Без категории».",
-    "ja-JP": "ディレクトリ「{name}」は削除され、ディレクトリに含まれるファイルは未分類に移動されました",
-    "de-DE": "Das Verzeichnis „{name}“ wurde gelöscht und die darin enthaltenen Dateien wurden nach „Nicht kategorisiert“ verschoben",
-    "fr-FR": "Le répertoire '{name}' a été supprimé et les fichiers qu'il contenait ont été déplacés vers Non classé",
-    "ko-KR": "'{name}' 디렉터리가 삭제되었으며 여기에 포함된 파일이 Uncategorized로 이동되었습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-tree.ts(15590-15619)"
-    ],
-    "$id": 8724,
-    "$reviewed": {
-      "ar-EG": "cd5c7960",
-      "de-DE": "f7a46e92",
-      "en-US": "bcb6627e",
-      "es-ES": "476e3227",
-      "fr-FR": "413e1c8e",
-      "ja-JP": "bf0d25dd",
-      "ko-KR": "efb577c1",
-      "pt-PT": "3bf3edc5",
-      "ru-RU": "bb5879c5"
-    }
-  },
-  "已删除空目录「{name}」": {
-    "en-US": "Empty directory '{name}' deleted",
-    "es-ES": "Directorio vacío '{name}' eliminado",
-    "ar-EG": "تم حذف الدليل الفارغ '{name}'",
-    "pt-PT": "Diretório vazio '{name}' excluído",
-    "ru-RU": "Пустой каталог '{name}' удален.",
-    "ja-JP": "空のディレクトリ「{name}」が削除されました",
-    "de-DE": "Leeres Verzeichnis „{name}“ gelöscht",
-    "fr-FR": "Répertoire vide '{name}' supprimé",
-    "ko-KR": "빈 디렉터리 '{name}'이(가) 삭제되었습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-tree.ts(16599-16617)"
-    ],
-    "$id": 8725,
-    "$reviewed": {
-      "ar-EG": "5b051ae7",
-      "de-DE": "2f93347d",
-      "en-US": "d69dcb01",
-      "es-ES": "f155905c",
-      "fr-FR": "20e0d5f8",
-      "ja-JP": "c18560d5",
-      "ko-KR": "09f46a40",
-      "pt-PT": "ed2426bf",
-      "ru-RU": "6e4938e4"
-    }
-  },
-  "已移动文件至「{target}」": {
-    "en-US": "File moved to '{target}'",
-    "es-ES": "Archivo movido a '{target}'",
-    "ar-EG": "تم نقل الملف إلى \"{target}\"",
-    "pt-PT": "Arquivo movido para '{target}'",
-    "ru-RU": "Файл перемещен в '{target}'",
-    "ja-JP": "ファイルは「{target}」に移動されました",
-    "de-DE": "Datei nach „{target}“ verschoben",
-    "fr-FR": "Fichier déplacé vers '{target}'",
-    "ko-KR": "파일이 '{target}'로 이동되었습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-tree.ts(22249-22269)"
-    ],
-    "$id": 8726,
-    "$reviewed": {
-      "ar-EG": "3ba5e08c",
-      "de-DE": "cae20f82",
-      "en-US": "199b97c9",
-      "es-ES": "d2e9e1aa",
-      "fr-FR": "39b9cb55",
-      "ja-JP": "961e6dba",
-      "ko-KR": "b37062c8",
-      "pt-PT": "d9543417",
-      "ru-RU": "7e2790ea"
-    }
-  },
-  "不能将父目录拖放到其子目录中": {
-    "en-US": "Cannot drag and drop a parent directory into its subdirectories",
-    "es-ES": "No se puede arrastrar y soltar un directorio principal en sus subdirectorios",
-    "ar-EG": "لا يمكن سحب وإفلات الدليل الأصلي في الدلائل الفرعية الخاصة به",
-    "pt-PT": "Não é possível arrastar e soltar um diretório pai em seus subdiretórios",
-    "ru-RU": "Невозможно перетащить родительский каталог в его подкаталоги.",
-    "ja-JP": "親ディレクトリをそのサブディレクトリにドラッグ アンド ドロップできません",
-    "de-DE": "Ein übergeordnetes Verzeichnis kann nicht per Drag & Drop in seine Unterverzeichnisse gezogen werden",
-    "fr-FR": "Impossible de glisser-déposer un répertoire parent dans ses sous-répertoires",
-    "ko-KR": "상위 디렉터리를 해당 하위 디렉터리로 끌어서 놓을 수 없습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-tree.ts(22667-22685)"
-    ],
-    "$id": 8727,
-    "$reviewed": {
-      "ar-EG": "6798b964",
-      "de-DE": "b474f7e0",
-      "en-US": "83923f58",
-      "es-ES": "ec4ee367",
-      "fr-FR": "48be9cd9",
-      "ja-JP": "3e6fef7b",
-      "ko-KR": "6b49f501",
-      "pt-PT": "99a1e54b",
-      "ru-RU": "b69214b3"
-    }
-  },
-  "已将目录「{source}」放入「{target}」": {
-    "en-US": "Directory \"{source}\" has been placed into \"{target}\"",
-    "es-ES": "El directorio \"{source}\" se ha colocado en \"{target}\"",
-    "ar-EG": "تم وضع الدليل \"{source}\" في \"{target}\"",
-    "pt-PT": "O diretório \"{source}\" foi colocado em \"{target}\"",
-    "ru-RU": "Каталог \"{source}\" помещен в \"{target}\"",
-    "ja-JP": "ディレクトリ「{source}」は「{target}」に配置されました",
-    "de-DE": "Das Verzeichnis „{source}“ wurde in „{target}“ abgelegt.",
-    "fr-FR": "Le répertoire \"{source}\" a été placé dans \"{target}\"",
-    "ko-KR": "\"{source}\" 디렉터리가 \"{target}\"에 배치되었습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/use-organize-tree.ts(26056-26086)"
-    ],
-    "$id": 8728,
-    "$reviewed": {
-      "ar-EG": "1b24e72c",
-      "de-DE": "c8f8a21b",
-      "en-US": "a2a3f0d7",
-      "es-ES": "3282e15f",
-      "fr-FR": "ca038e1a",
-      "ja-JP": "c51cef2f",
-      "ko-KR": "af6a488b",
-      "pt-PT": "2e718540",
-      "ru-RU": "e9330052"
     }
   }
 }

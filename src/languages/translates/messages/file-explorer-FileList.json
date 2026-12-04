@@ -119,7 +119,7 @@
     "fr-FR": "Réanalyse par lots",
     "ko-KR": "배치 재분석",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(5380-5390)",
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(5406-5416)",
       "src/renderer/components/file-explorer/FileList/index.tsx(14686-14696)"
     ],
     "$id": 22250,
@@ -146,7 +146,7 @@
     "fr-FR": "Changement de nom de lot",
     "ko-KR": "배치 이름 변경",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(5665-5673)",
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(5691-5699)",
       "src/renderer/components/file-explorer/FileList/index.tsx(14718-14726)"
     ],
     "$id": 22251,
@@ -173,7 +173,7 @@
     "fr-FR": "Étiquette en vrac",
     "ko-KR": "대량 라벨",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(5859-5867)",
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(5885-5893)",
       "src/renderer/components/file-explorer/FileList/index.tsx(14745-14753)"
     ],
     "$id": 22252,
@@ -200,7 +200,7 @@
     "fr-FR": "Tri par lots",
     "ko-KR": "일괄 정렬",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(6030-6038)",
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(6056-6064)",
       "src/renderer/components/file-explorer/FileList/index.tsx(14777-14785)"
     ],
     "$id": 22253,
@@ -441,8 +441,8 @@
     "fr-FR": "Préparation de la liste...",
     "ko-KR": "목록 준비 중...",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/index.tsx(31904-31917)",
-      "src/renderer/components/file-explorer/FileList/index.tsx(32425-32438)"
+      "src/renderer/components/file-explorer/FileList/index.tsx(31912-31925)",
+      "src/renderer/components/file-explorer/FileList/index.tsx(32433-32446)"
     ],
     "$id": 8510,
     "$reviewed": {
@@ -1486,7 +1486,7 @@
     "$files": [
       "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(10513-10541)",
       "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(6076-6104)",
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(9081-9109)"
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(9723-9751)"
     ],
     "$id": 21986,
     "$reviewed": {
@@ -1514,8 +1514,8 @@
     "$files": [
       "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(10662-10672)",
       "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(6223-6233)",
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(8357-8367)",
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(9276-9286)"
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(8383-8393)",
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(9910-9920)"
     ],
     "$id": 8537,
     "$reviewed": {
@@ -1882,7 +1882,7 @@
     "ko-KR": "즉시 분석",
     "$files": [
       "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(35718-35726)",
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(10693-10701)"
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(11316-11324)"
     ],
     "$id": 8544,
     "$reviewed": {
@@ -2038,7 +2038,7 @@
     "fr-FR": "Impossible de déterminer les fichiers à trier, veuillez les sélectionner à nouveau et réessayer.",
     "ko-KR": "정렬할 파일을 결정할 수 없습니다. 다시 선택하고 다시 시도하십시오.",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(3646-3668)"
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(3672-3694)"
     ],
     "$id": 22248,
     "$reviewed": {
@@ -2064,7 +2064,7 @@
     "fr-FR": "{count} sélections non organisées (non analysées, expirées ou répertoires) exclues",
     "ko-KR": "{count} 정리되지 않은 선택 항목(분석되지 않음, 만료됨 또는 디렉터리) 제외",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(3756-3793)"
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(3782-3819)"
     ],
     "$id": 22249,
     "$reviewed": {
@@ -2090,7 +2090,7 @@
     "fr-FR": "Aperçu",
     "ko-KR": "시사",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(7209-7215)"
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(7235-7241)"
     ],
     "$id": 8535,
     "$reviewed": {
@@ -2116,7 +2116,7 @@
     "fr-FR": "Ouvrir avec le programme par défaut",
     "ko-KR": "기본 프로그램으로 열기",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(8067-8078)"
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(8093-8104)"
     ],
     "$id": 8536,
     "$reviewed": {
@@ -2131,31 +2131,20 @@
       "ru-RU": "b5198069"
     }
   },
-  "在外部应用中精准定位打开": {
-    "en-US": "Accurately locate and open in external applications",
-    "es-ES": "Localizar y abrir con precisión en aplicaciones externas",
-    "ar-EG": "تحديد بدقة وفتح في التطبيقات الخارجية",
-    "pt-PT": "Localizar e Abrir com precisão em aplicações externas",
-    "ru-RU": "Точное определение местоположения и открытие во внешних приложениях",
-    "ja-JP": "外部アプリケーションで正確に検索して開く",
-    "de-DE": "Genaues Auffinden und Öffnen in externen Anwendungen",
-    "fr-FR": "Localiser et ouvrir avec précision dans des applications externes",
-    "ko-KR": "외부 응용 프로그램에서 정확하게 찾아 열기",
+  "在外部播放器打开此片段": {
+    "en-US": "Open this clip in an external player",
+    "es-ES": "Abrir este clip en un reproductor externo",
+    "ar-EG": "افتح هذا المقطع في مشغل خارجي",
+    "pt-PT": "Abra este clipe em um player externo",
+    "ru-RU": "Откройте этот клип во внешнем проигрывателе",
+    "ja-JP": "このクリップを外部プレーヤーで開きます",
+    "de-DE": "Öffnen Sie diesen Clip in einem externen Player",
+    "fr-FR": "Ouvrir ce clip dans un lecteur externe",
+    "ko-KR": "외부 플레이어에서 이 클립을 엽니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(8471-8487)"
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(9156-9171)"
     ],
-    "$id": 21985,
-    "$reviewed": {
-      "ar-EG": "11c3bd27",
-      "de-DE": "129d1526",
-      "en-US": "b4a3f8ed",
-      "es-ES": "2502e2c7",
-      "fr-FR": "1df19e32",
-      "ja-JP": "34e6ffcd",
-      "ko-KR": "ca6aee1f",
-      "pt-PT": "16a1adfc",
-      "ru-RU": "aa14ed05"
-    }
+    "$id": 35079
   },
   "复制文件路径": {
     "en-US": "Copy file path",
@@ -2168,7 +2157,7 @@
     "fr-FR": "Copier le chemin du fichier",
     "ko-KR": "파일 경로 복사",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(9406-9416)"
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(10029-10039)"
     ],
     "$id": 8538,
     "$reviewed": {
@@ -2194,7 +2183,7 @@
     "fr-FR": "Copié dans le presse-papiers",
     "ko-KR": "클립보드에 복사됨",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(9978-9989)"
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(10601-10612)"
     ],
     "$id": 8539,
     "$reviewed": {
@@ -2220,7 +2209,7 @@
     "fr-FR": "Échec de la copie",
     "ko-KR": "복사 실패",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(10114-10122)"
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(10737-10745)"
     ],
     "$id": 8540,
     "$reviewed": {
@@ -2246,7 +2235,7 @@
     "fr-FR": "Réanalyser",
     "ko-KR": "재분석",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(10204-10212)"
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(10827-10835)"
     ],
     "$id": 8541,
     "$reviewed": {
@@ -2272,9 +2261,9 @@
     "fr-FR": "L'opération a échoué",
     "ko-KR": "작업 실패",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(10609-10617)",
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(11101-11109)",
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(12714-12722)"
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(11232-11240)",
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(11724-11732)",
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(13337-13345)"
     ],
     "$id": 8543,
     "$reviewed": {
@@ -2300,7 +2289,7 @@
     "fr-FR": "Changer le nom du fichier intelligent à partir du modèle",
     "ko-KR": "템플릿에서 스마트 파일 이름 변경",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(11277-11290)"
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(11900-11913)"
     ],
     "$id": 22254,
     "$reviewed": {
@@ -2326,7 +2315,7 @@
     "fr-FR": "Changer l'étiquette",
     "ko-KR": "라벨 변경",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(11555-11563)"
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(12178-12186)"
     ],
     "$id": 22255,
     "$reviewed": {
@@ -2352,7 +2341,7 @@
     "fr-FR": "Localiser dans un répertoire réel",
     "ko-KR": "실제 디렉토리에서 찾기",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(11790-11802)"
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(12413-12425)"
     ],
     "$id": 8545,
     "$reviewed": {
@@ -2378,7 +2367,7 @@
     "fr-FR": "Échec de l'ouverture du répertoire",
     "ko-KR": "디렉터리를 열지 못했습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(12098-12108)"
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(12721-12731)"
     ],
     "$id": 8546,
     "$reviewed": {
@@ -2404,7 +2393,7 @@
     "fr-FR": "Localiser dans le répertoire virtuel",
     "ko-KR": "가상 디렉터리에서 찾기",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(12165-12177)"
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(12788-12800)"
     ],
     "$id": 8547,
     "$reviewed": {
@@ -2430,7 +2419,7 @@
     "fr-FR": "Veuillez d'abord exporter le répertoire virtuel (le répertoire virtuel n'occupe pas d'espace sur le disque dur)",
     "ko-KR": "먼저 가상 디렉터리를 내보내십시오. (가상 디렉터리는 하드 디스크 공간을 차지하지 않습니다.)",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(12546-12570)"
+      "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(13169-13193)"
     ],
     "$id": 8548,
     "$reviewed": {

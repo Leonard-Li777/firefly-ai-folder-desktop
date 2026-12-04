@@ -4228,7 +4228,6 @@ export default {
   '21982': 'Neon-Typografie',
   '21983': 'Biomorphe Form',
   '21984': 'Dynamische Partikel',
-  '21985': 'Genaues Auffinden und Öffnen in externen Anwendungen',
   '22002':
     'Klicken Sie zum Zuhören auf die Sprungachse und doppelklicken Sie auf den externen Player, um ihn zu öffnen',
   '22003': 'KI-Beschreibung',
@@ -11661,32 +11660,45 @@ export default {
     '{shown} / {total}-Tags wurden angezeigt (Sie können die verbleibenden Tags direkt suchen und finden)',
   '34998': 'Mehr erweitern (+{count})',
   '34999': 'Alles erweitern ({count})',
-  '35043': '加入分析队列失败',
-  '35045': '正在后台下载新版本 v{version}',
-  '35050': '下载更新失败，请稍后重试',
-  '35051': '查看萤核智能文件夹版本、引擎状态、隐私承诺、开源致谢与更新信息',
-  '35052': '本地优先的 AI 智能文件整理与检索助手，让杂乱资料自动井井有条',
-  '35053': '访问官网',
-  '35054': '立即下载更新',
-  '35055': '下载更新中{percent}%',
-  '35056': '重启安装失败，请稍后重试',
-  '35057': '正在准备安装...',
+  '35043': 'Der Beitritt zur Analysewarteschlange ist fehlgeschlagen',
+  '35045': 'Neue Version v{version} wird im Hintergrund heruntergeladen',
+  '35050':
+    'Das Update konnte nicht heruntergeladen werden. Bitte versuchen Sie es später noch einmal',
+  '35051':
+    'Sehen Sie sich die Firefly-Smart-Folder-Version, den Engine-Status, die Datenschutzverpflichtung, Open-Source-Bestätigungen und Update-Informationen an',
+  '35052':
+    'Der intelligente Assistent zum Sortieren und Abrufen von Dateien mit lokaler KI sorgt automatisch für die Organisation unordentlicher Daten',
+  '35053': 'Besuchen Sie die offizielle Website',
+  '35054': 'Jetzt Updates herunterladen',
+  '35055': 'Updates werden heruntergeladen{percent}%',
+  '35056':
+    'Der Neustart der Installation ist fehlgeschlagen. Bitte versuchen Sie es später noch einmal.',
+  '35057': 'Installation wird vorbereitet...',
   '35058': 'Sofort neu starten',
   '35059':
-    '萤核智能文件夹由海眼（seaeye）历时两年全职独立打磨，仍在持续进化中，欢迎随时交流与反馈。',
-  '35060': '桌面端核心业务逻辑基于 CC BY-NC-SA 4.0 协议开源发布',
-  '35061': '© 2026 萤核智能文件夹. All rights reserved.',
-  '35062': '隐私与安全承诺',
-  '35063': '本地优先分析：私有目录所有分析均在本地完成，不上传任何文件内容与分析记录',
-  '35064': '原始文件零破坏：通过虚拟目录树智能归档，绝不擅自移动或篡改磁盘原文件',
-  '35065': '最小化诊断日志：仅收集必要的脱敏异常信息，用于排查故障与持续优化体验',
-  '35066': '数据绝不外泄：绝不向任何第三方共享用户数据，核心业务逻辑开源可审查',
-  '35067': '支持离线运行：企业版支持纯内网完全离线部署，满足高安全合规场景',
-  '35068': '开源致谢',
+    'Firefly AI Folder wurde von seaeye in zwei Jahren Vollzeitarbeit unabhängig verfeinert. Es entwickelt sich immer noch weiter. Wir freuen uns jederzeit über Kommunikation und Feedback.',
+  '35060':
+    'Die Kerngeschäftslogik des Desktops wird als Open Source basierend auf der CC BY-NC-SA 4.0-Vereinbarung veröffentlicht.',
+  '35061': '© 2026 Firefly AI Folder. Alle Rechte vorbehalten.',
+  '35062': 'Datenschutz- und Sicherheitsverpflichtung',
+  '35063':
+    'Lokale Prioritätsanalyse: Alle Analysen privater Verzeichnisse werden lokal durchgeführt und es werden keine Dateiinhalte oder Analysedatensätze hochgeladen.',
+  '35064':
+    'Kein Schaden an Originaldateien: Intelligente Archivierung durch virtuelle Verzeichnisbäume, niemals unbefugtes Verschieben oder Manipulieren von Originaldateien auf der Festplatte',
+  '35065':
+    'Minimieren Sie Diagnoseprotokolle: Sammeln Sie nur die erforderlichen desensibilisierten Ausnahmeinformationen zur Fehlerbehebung und kontinuierlichen Optimierung des Erlebnisses',
+  '35066':
+    'Daten werden niemals verloren gehen: Benutzerdaten werden niemals an Dritte weitergegeben, und die Kerngeschäftslogik ist Open Source und kann überprüft werden.',
+  '35067':
+    'Unterstützung des Offline-Betriebs: Die Unternehmensversion unterstützt die vollständige Offline-Bereitstellung im reinen Intranet, um hohe Sicherheits-Compliance-Szenarien zu erfüllen',
+  '35068': 'Danksagungen für Open Source',
   '35069': 'Open Source Notices',
-  '35070': '感谢以下优秀开源项目与社区的持续贡献（节选部分核心依赖）：',
-  '35071': '完整依赖清单与许可声明以源码仓库 package.json 及各项目许可证为准。',
-  '35080': '分析太慢？切换引擎设置',
+  '35070':
+    'Vielen Dank an die folgenden herausragenden Open-Source-Projekte und Communities für ihre kontinuierlichen Beiträge (Auszüge einiger Kernabhängigkeiten):',
+  '35071':
+    'Die vollständige Abhängigkeitsliste und die Lizenzerklärung unterliegen dem Quellcode-Warehouse package.json und jeder Projektlizenz.',
+  '35079': 'Öffnen Sie diesen Clip in einem externen Player',
+  '35080': 'Analyse zu langsam? Motoreinstellungen wechseln',
   '36052': 'UI/UX-Designbibliothek',
   '36059': '03-Design-Token und Variablen',
   '36063': '03-Illustrationen und Aufklebermaterialien',
