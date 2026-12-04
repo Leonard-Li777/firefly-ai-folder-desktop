@@ -379,11 +379,19 @@ jobs:
       - name: Rebuild build-time macos-alias for Node.js
         shell: bash
         run: |
-          MACOS_ALIAS_DIR=$(node -e "console.log(require('path').dirname(require.resolve('macos-alias/package.json')))" 2>/dev/null || true)
-          if [ -n "$MACOS_ALIAS_DIR" ] && [ -d "$MACOS_ALIAS_DIR" ]; then
-            echo "🔧 Rebuilding macos-alias for host Node.js ($(node -v))..."
-            npm --prefix "$MACOS_ALIAS_DIR" rebuild
-          fi
+          for pkg in macos-alias fs-xattr; do
+            PKG_DIR=""
+            if [ -d "node_modules/$pkg" ]; then
+              PKG_DIR="node_modules/$pkg"
+            else
+              PKG_DIR=$(node -e "try{console.log(require('path').dirname(require.resolve('$pkg/package.json')))}catch{}" 2>/dev/null || true)
+            fi
+            if [ -n "$PKG_DIR" ] && [ -f "$PKG_DIR/binding.gyp" ]; then
+              echo "🔧 Rebuilding $pkg at $PKG_DIR for host Node.js ($(node -v))..."
+              (cd "$PKG_DIR" && npx --yes node-gyp rebuild)
+            fi
+          done
+          node -e "require('appdmg'); console.log('✅ appdmg & macos-alias verified under Node.js', process.version)"
 
       - name: Install Sharp cross-platform dependencies
         run: pnpm run install-sharp-cross-platform
