@@ -83,7 +83,9 @@ export const DEFAULT_UNBOUND_AI_CONFIG: LocalWorkspaceAIConfig = {
   maxDocumentOcrItems: 3,
   enableOfficeCover: false,
   reuseBasicAnalysisData: true,
-  clipTextEnabled: true
+  clipTextEnabled: true,
+  qualityScorePrompt: '',
+  tagGenerationPrompt: ''
 }
 
 /** 单套预置工作流的声明模型 (文案经 t() 包裹) */
@@ -20758,12 +20760,9 @@ export function validateWorkflowMediaConsistency(
         `[WorkflowMediaGate] 工作流 ${def.id} 含音视频扩展但未启用 asr_sensevoice_onnx 插件`
       )
     }
-    if (
-      !(
-        final.baseAIConfig.videoAsrDurationSec > 0 ||
-        final.baseAIConfig.audioAnalysisDurationSec > 0
-      )
-    ) {
+    if (!(
+      final.baseAIConfig.videoAsrDurationSec > 0 || final.baseAIConfig.audioAnalysisDurationSec > 0
+    )) {
       throw new Error(`[WorkflowMediaGate] 工作流 ${def.id} 含音视频扩展但视频/音频 ASR 时长均为 0`)
     }
   }
