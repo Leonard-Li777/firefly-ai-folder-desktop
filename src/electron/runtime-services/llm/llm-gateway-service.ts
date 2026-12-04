@@ -668,8 +668,7 @@ export class LlmGatewayService implements ILlmGatewayService {
   public getSnapshot(): GenerativeEngineSnapshot {
     // 始终以 ConfigOrchestrator 为单一事实源同步 desiredMode（避免运行时动态切配置后失步）
     const orchestratorMode = ConfigOrchestrator?.getInstance?.()?.getValue?.('AI_SERVICE_MODE') as
-      | GenerativeEngineMode
-      | undefined
+      GenerativeEngineMode | undefined
     if (orchestratorMode && ['local', 'cpu', 'cloud', 'disabled'].includes(orchestratorMode)) {
       this.desiredMode = orchestratorMode
     }
@@ -809,8 +808,7 @@ export class LlmGatewayService implements ILlmGatewayService {
 
   private async preheatInternal(options?: { wait?: boolean }): Promise<void> {
     const configMode = ConfigOrchestrator?.getInstance?.()?.getValue?.('AI_SERVICE_MODE') as
-      | GenerativeEngineMode
-      | undefined
+      GenerativeEngineMode | undefined
     if (configMode && ['local', 'cpu', 'cloud', 'disabled'].includes(configMode)) {
       this.desiredMode = configMode
     }
@@ -1329,39 +1327,114 @@ export class LlmGatewayService implements ILlmGatewayService {
     }
   }
 
+  /**
+   * 主动就绪门控：本地高级引擎处于 stopped/stopping/starting 或断联态时，
+   * 经由 engineBridgeService.ensureReady({ mode: 'language' }) 主动拉起并等待就绪，
+   * 避免宿主在线但 llama-server 未启动时直发 /v1/chat/completions 触发 503。
+   */
+  private async ensureLocalEngineReady(signal?: AbortSignal, force = false): Promise<string> {
+    const snap = engineBridgeService.getSnapshot()
+    const rawStatus = snap?.raw?.status
+    const alreadyReady =
+      !force && snap?.connected === true && (rawStatus === 'ready' || rawStatus === 'processing')
+
+    if (!alreadyReady && typeof engineBridgeService.ensureReady === 'function') {
+      logger.info(
+        LogCategory.SYSTEM,
+        `[LlmGateway] 本地高级引擎未就绪 (connected=${snap?.connected}, status=${rawStatus ?? 'unknown'}, force=${force})，主动拉起并等待 language 模式就绪`
+      )
+      let readyRes
+      try {
+        readyRes = await engineBridgeService.ensureReady({
+          mode: 'language',
+          force,
+          signal
+        })
+      } catch (err: any) {
+        if (signal?.aborted) {
+          if (signal.reason instanceof LlmGatewayError) {
+            throw signal.reason
+          }
+          throw new LlmGatewayError('CANCELLED', '请求已被取消')
+        }
+        throw new LlmGatewayError(
+          'ENGINE_CRASHED',
+          `本地高级引擎拉起异常: ${err?.message || String(err)}`
+        )
+      }
+      if (!readyRes?.ok) {
+        throw new LlmGatewayError(
+          'ENGINE_CRASHED',
+          readyRes?.error || `本地高级引擎未就绪 (${readyRes?.code || 'unknown'})`
+        )
+      }
+    }
+
+    const latestPort = engineBridgeService.getSnapshot()?.port || 38400
+    return `http://127.0.0.1:${latestPort}`
+  }
+
+  /**
+   * 向本地高级引擎发送 /v1/chat/completions；若因快照短暂陈旧遇 503，
+   * 自动触发一次强制拉起 (force=true) 后重试一次。
+   */
+  private async postLocalChatCompletion(
+    body: Record<string, unknown>,
+    signal?: AbortSignal
+  ): Promise<any> {
+    let localUrl = await this.ensureLocalEngineReady(signal, false)
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      let res: Response
+      try {
+        res = await fetch(`${localUrl}/v1/chat/completions`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+          signal
+        })
+      } catch (err: any) {
+        if (signal?.aborted) {
+          if (signal.reason instanceof LlmGatewayError) {
+            throw signal.reason
+          }
+          throw new LlmGatewayError('CANCELLED', '请求已被取消')
+        }
+        throw new LlmGatewayError('ENGINE_CRASHED', `本地高级引擎连接失败: ${err.message}`)
+      }
+
+      if (res.status === 503 && attempt === 0) {
+        logger.warn(
+          LogCategory.SYSTEM,
+          '[LlmGateway] 本地高级引擎返回 503（可能刚休眠或重启），触发一次主动拉起后重试'
+        )
+        localUrl = await this.ensureLocalEngineReady(signal, true)
+        continue
+      }
+
+      if (!res.ok) {
+        throw new LlmGatewayError('ENGINE_CRASHED', `本地高级引擎推理失败 (status=${res.status})`)
+      }
+
+      return await res.json()
+    }
+
+    throw new LlmGatewayError('ENGINE_CRASHED', '本地高级引擎推理失败 (status=503)')
+  }
+
   private async executeRawLocalChat(
     options: ChatCompletionOptions,
     signal?: AbortSignal
   ): Promise<ChatCompletionResult> {
-    const localUrl = 'http://127.0.0.1:38400'
+    const data = await this.postLocalChatCompletion(
+      {
+        messages: options.messages,
+        temperature: options.temperature ?? 0.2,
+        max_tokens: options.maxTokens
+      },
+      signal
+    )
 
-    let res: Response
-    try {
-      res = await fetch(`${localUrl}/v1/chat/completions`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          messages: options.messages,
-          temperature: options.temperature ?? 0.2,
-          max_tokens: options.maxTokens
-        }),
-        signal
-      })
-    } catch (err: any) {
-      if (signal?.aborted) {
-        if (signal.reason instanceof LlmGatewayError) {
-          throw signal.reason
-        }
-        throw new LlmGatewayError('CANCELLED', '请求已被取消')
-      }
-      throw new LlmGatewayError('ENGINE_CRASHED', `本地高级引擎连接失败: ${err.message}`)
-    }
-
-    if (!res.ok) {
-      throw new LlmGatewayError('ENGINE_CRASHED', `本地高级引擎推理失败 (status=${res.status})`)
-    }
-
-    const data = await res.json()
     const rawText = data?.choices?.[0]?.message?.content || ''
     const finishReason = (data?.choices?.[0]?.finish_reason as FinishReason) || 'stop'
 
@@ -1386,37 +1459,17 @@ export class LlmGatewayService implements ILlmGatewayService {
   ): Promise<O> {
     const systemPrompt = taskSpec.systemPrompt('local', input)
     const userPrompt = taskSpec.userPrompt('local', input)
-    const localUrl = 'http://127.0.0.1:38400'
+    const data = await this.postLocalChatCompletion(
+      {
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt }
+        ],
+        temperature: options?.temperature ?? 0.2
+      },
+      signal
+    )
 
-    let res: Response
-    try {
-      res = await fetch(`${localUrl}/v1/chat/completions`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          messages: [
-            { role: 'system', content: systemPrompt },
-            { role: 'user', content: userPrompt }
-          ],
-          temperature: options?.temperature ?? 0.2
-        }),
-        signal
-      })
-    } catch (err: any) {
-      if (signal?.aborted) {
-        if (signal.reason instanceof LlmGatewayError) {
-          throw signal.reason
-        }
-        throw new LlmGatewayError('CANCELLED', '请求已被取消')
-      }
-      throw new LlmGatewayError('ENGINE_CRASHED', `本地高级引擎连接失败: ${err.message}`)
-    }
-
-    if (!res.ok) {
-      throw new LlmGatewayError('ENGINE_CRASHED', `本地高级引擎推理失败 (status=${res.status})`)
-    }
-
-    const data = await res.json()
     const rawText = data?.choices?.[0]?.message?.content || ''
     const finishReason = (data?.choices?.[0]?.finish_reason as FinishReason) || 'stop'
 
