@@ -376,6 +376,15 @@ jobs:
         env:
           BUILD_ARCH: ${{ matrix.arch }}
 
+      - name: Rebuild build-time macos-alias for Node.js
+        shell: bash
+        run: |
+          MACOS_ALIAS_DIR=$(node -e "console.log(require('path').dirname(require.resolve('macos-alias/package.json')))" 2>/dev/null || true)
+          if [ -n "$MACOS_ALIAS_DIR" ] && [ -d "$MACOS_ALIAS_DIR" ]; then
+            echo "🔧 Rebuilding macos-alias for host Node.js ($(node -v))..."
+            npm --prefix "$MACOS_ALIAS_DIR" rebuild
+          fi
+
       - name: Install Sharp cross-platform dependencies
         run: pnpm run install-sharp-cross-platform
 
