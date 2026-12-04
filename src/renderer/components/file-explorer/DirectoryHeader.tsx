@@ -250,7 +250,8 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
         icon: 'auto_awesome',
         badgeCount: hasNewFiles ? newFilesCount : 0,
         tooltipId: 'header_analyzed_badge_hint',
-        tooltipContent: t('有新分析完成的文件，点击「已分析」查看')
+        tooltipContent: t('有新分析完成的文件，点击「已分析」查看'),
+        tooltipDismissOnTriggerClick: true
       },
       { key: 'organize', label: t('整理'), path: '/organize', icon: 'auto_fix_high' },
       {
@@ -1060,7 +1061,12 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
                 steps={STEPS}
                 currentPath={currentStepPath}
                 onStepClick={path => {
-                  if (path === '/analyzed-directory') setHasNewFiles(false)
+                  if (path === '/analyzed-directory') {
+                    if (hasNewFiles) {
+                      localStorage.setItem('tooltip_dismissed_header_analyzed_badge_hint', 'true')
+                    }
+                    setHasNewFiles(false)
+                  }
                   clearGlobalSearch()
                   if (usePluginCenterStore.getState().isOverlayOpen) {
                     usePluginCenterStore.getState().closeOverlay()

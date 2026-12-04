@@ -66,8 +66,9 @@ describe('analyzed-directory-store / setCurrentWorkspaceDirectory 切换目录�
     expect(after.selectedFiles).toEqual([])
   })
 
-  it('同一工作目录刷新时，保留用户当前选中的预览与多选项（防轮询误清）', () => {
+  it('同一工作目录刷新时，保留用户当前选中的预览、多选项与新分析提示状态（防轮询误清）', () => {
     seedStaleState()
+    useAnalyzedDirectoryStore.getState().setHasNewFiles(true, 3)
     const before = useAnalyzedDirectoryStore.getState()
 
     // loadWorkspaceDirectories 轮询用同路径的新对象回调
@@ -75,10 +76,12 @@ describe('analyzed-directory-store / setCurrentWorkspaceDirectory 切换目录�
 
     const after = useAnalyzedDirectoryStore.getState()
     expect(after.currentWorkspaceDirectory?.name).toBe(DIR_A_REFRESHED.name)
-    // 同目录刷新不得清空用户正在看的预览
+    // 同目录刷新不得清空用户正在看的预览与「已分析」新文件角标/持久提示状态
     expect(after.selectedItem).toEqual(before.selectedItem)
     expect(after.selectedFiles).toEqual(before.selectedFiles)
     expect(after.dimensionGroups).toEqual(before.dimensionGroups)
+    expect(after.hasNewFiles).toBe(true)
+    expect(after.newFilesCount).toBe(3)
   })
 
   it('初始无目录时首次设置目录（null -> 有值）视为切换，派生态从零开始', () => {

@@ -18,6 +18,8 @@ export interface Step {
   tooltipVisible?: boolean
   /** 可选：指示气泡的位置，支持 top / bottom / left / right，默认 bottom */
   tooltipPosition?: 'top' | 'bottom' | 'left' | 'right'
+  /** 可选：点击步骤胶囊本身时是否同步持久化关闭提示 */
+  tooltipDismissOnTriggerClick?: boolean
 }
 
 export interface StepperProps {
@@ -185,6 +187,7 @@ export const Stepper: React.FC<StepperProps> = ({ steps, currentPath, onStepClic
                 position={step.tooltipPosition || 'bottom'}
                 delay={1000}
                 duration={Infinity}
+                dismissOnTriggerClick={step.tooltipDismissOnTriggerClick}
               >
                 {renderCapsule(step, index)}
               </PersistentTooltip>
