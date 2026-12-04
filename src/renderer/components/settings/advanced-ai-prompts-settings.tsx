@@ -1,81 +1,263 @@
+import { AlertTriangle, Info, Lock, RotateCcw, Sparkles, UserCheck } from 'lucide-react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+
 import {
-  AlertTriangle,
-  Info,
-  Lock,
-  RotateCcw,
-  Sparkles
-} from 'lucide-react'
-import React, { useEffect, useMemo, useState } from 'react'
+  DEFAULT_UNBOUND_AI_CONFIG,
+  MAX_CUSTOM_PROMPT_LENGTH,
+  parseWorkspaceConfig,
+  SettingsCategory,
+  type WorkspaceDirectory
+} from '@firefly/types'
+import { SUPPORTED_LANGUAGES } from '@firefly/shared'
+import i18nScope from '@app/languages'
+import { useVoerkaI18n } from '@voerkai18n/react'
 
 import { Badge } from '../ui/badge'
 import { Button } from '../ui/button'
 import { Card } from '../ui/card'
 import { Label } from '../ui/label'
-import { SettingsCategory } from '@firefly/types'
-import { SUPPORTED_LANGUAGES } from '@firefly/shared'
 import { Textarea } from '../ui/textarea'
+import { toast } from '../common/Toast'
 import { captureEvent } from '../../lib/posthog'
-import i18nScope from '@app/languages'
 import { useSettingsConfig, useSettingsStore } from '../../stores/settings-store'
-import { useVoerkaI18n } from '@voerkai18n/react'
+import {
+  getMutationErrorText,
+  submitWorkspacePolicyMutation,
+  type DegradationFixAction,
+  type ResolvedTriStateField
+} from '../../lib/workspace-policy/workspace-ai-client'
+import { useAuditFieldHighlight } from './workspace/workspace-audit-helpers'
 
-/**
- * 防抖更新自定义提示词 Hook
- */
-function useDebouncedPromptUpdater(
-  promptValue: string,
-  configKey: 'UNIT_RECOGNITION_PROMPT' | 'QUALITY_SCORE_PROMPT' | 'TAG_GENERATION_PROMPT',
-  getConfigValue: (key: any) => any,
-  updateConfigValue: (key: any, value: any) => Promise<any>
-) {
-  useEffect(() => {
-    const handler = setTimeout(() => {
-      if (promptValue !== (getConfigValue(configKey) || '')) {
-        updateConfigValue(configKey, promptValue)
-        captureEvent('更新自定义提示词', {
-          prompt_type: configKey,
-          content: promptValue,
-          content_length: promptValue.length
-        })
-      }
-    }, 500)
+type PromptFieldKey = 'qualityScorePrompt' | 'tagGenerationPrompt'
 
-    return () => {
-      clearTimeout(handler)
-    }
-  }, [promptValue, configKey, getConfigValue, updateConfigValue])
+export interface AdvancedAIPromptsSettingsProps {
+  /** 当前编辑的工作目录实体（工作目录独立生效核心上下文） */
+  workspace?: WorkspaceDirectory | null
+  /** 三态仲裁字段映射（由 WorkspaceSettingsDialog 下发） */
+  resolvedFields?: Record<string, ResolvedTriStateField>
+  /** 当前工作目录是否绑定了工作流 */
+  hasBoundWorkflow?: boolean
+  /** 当前 Tab 是否处于可见激活态 */
+  isActive?: boolean
+  /** 从「配置审计」跳转定位的高亮字段键 */
+  highlightedFieldKey?: string | null
+  /** 高亮递增序号 */
+  highlightSeq?: number
+  /** 保存成功后的刷新回调（同步刷新工作区快照与运行时上下文） */
+  onConfigSaved?: () => void | Promise<void>
+  /** 降级一键修复动作回调 */
+  onFixAction?: (action: DegradationFixAction, pluginId?: string) => void
+  /** 兼容直达生成式引擎设置的回调 */
+  onOpenGenerativeEngine?: () => void
 }
 
 /**
- * 高级AI提示词设置组件
+ * 工作目录级自定义提示词设置组件（对齐三态与工作流绑定契约）
+ *
+ * - 每个工作目录独立持久化 `qualityScorePrompt` / `tagGenerationPrompt`（写入 `overrides` / `restoreOverrideFields`）
+ * - 绑定工作流时默认继承工作流预设提示词，用户修改后自动进入「用户自定义」态，支持一键「恢复工作流默认」
+ * - 等值回退：当输入内容与当前基线完全一致时自动走 `restoreOverrideFields`，还原为默认态
+ * - 底座感知：根据当前生成式引擎模式（轻量 CPU / 本地模型 / 云端模型）动态给出字数建议
  */
-export const AdvancedAIPromptsSettings: React.FC = () => {
-  // 订阅配置对象：本组件在 render 阶段用 getConfigValue() 读值，缺少订阅会导致
-  // 开关/提示词等修改后不重渲染，UI 不回显
+export const AdvancedAIPromptsSettings: React.FC<AdvancedAIPromptsSettingsProps> = ({
+  workspace,
+  resolvedFields,
+  hasBoundWorkflow = false,
+  isActive = true,
+  highlightedFieldKey,
+  highlightSeq,
+  onConfigSaved,
+  onFixAction,
+  onOpenGenerativeEngine
+}) => {
+  // 订阅全局配置对象，用于感知生成式引擎开启状态与当前引擎底座（cpu / local / cloud）
   useSettingsConfig()
   const getConfigValue = useSettingsStore(s => s.getConfigValue)
-  const updateConfigValue = useSettingsStore(s => s.updateConfigValue)
   const openSettings = useSettingsStore(s => s.openSettings)
   const { t, activeLanguage } = useVoerkaI18n(i18nScope)
+  const containerRef = useRef<HTMLDivElement | null>(null)
 
-  // 是否开启了高级AI引擎
+  useAuditFieldHighlight(containerRef, highlightedFieldKey, highlightSeq, isActive)
+
+  // 生成式引擎状态与底座模式
   const aiServiceMode = getConfigValue<string>('AI_SERVICE_MODE') ?? 'disabled'
   const isAdvancedAiEnabled = aiServiceMode !== 'disabled'
+  const isLightweightCpuMode = aiServiceMode === 'cpu'
+  const recommendedSoftLimit = isLightweightCpuMode
+    ? 100
+    : aiServiceMode === 'local'
+      ? 300
+      : MAX_CUSTOM_PROMPT_LENGTH
 
-  const [qualityPrompt, setQualityPrompt] = useState(
-    getConfigValue<string>('QUALITY_SCORE_PROMPT') || ''
+  // 从工作目录配置解析基线与当前期望值
+  const parsedConfig = useMemo(
+    () => parseWorkspaceConfig(workspace?.workspace_config),
+    [workspace?.workspace_config]
   )
-  const [tagPrompt, setTagPrompt] = useState(
-    getConfigValue<string>('TAG_GENERATION_PROMPT') || ''
+
+  const baselineQualityPrompt =
+    parsedConfig.status === 'ready'
+      ? (parsedConfig.baseAIConfig.qualityScorePrompt ??
+        DEFAULT_UNBOUND_AI_CONFIG.qualityScorePrompt)
+      : DEFAULT_UNBOUND_AI_CONFIG.qualityScorePrompt
+  const baselineTagPrompt =
+    parsedConfig.status === 'ready'
+      ? (parsedConfig.baseAIConfig.tagGenerationPrompt ??
+        DEFAULT_UNBOUND_AI_CONFIG.tagGenerationPrompt)
+      : DEFAULT_UNBOUND_AI_CONFIG.tagGenerationPrompt
+
+  const persistedQualityPrompt =
+    parsedConfig.status === 'ready' && parsedConfig.overrides?.qualityScorePrompt !== undefined
+      ? parsedConfig.overrides.qualityScorePrompt
+      : baselineQualityPrompt
+  const persistedTagPrompt =
+    parsedConfig.status === 'ready' && parsedConfig.overrides?.tagGenerationPrompt !== undefined
+      ? parsedConfig.overrides.tagGenerationPrompt
+      : baselineTagPrompt
+
+  const qualityField = resolvedFields?.qualityScorePrompt
+  const tagField = resolvedFields?.tagGenerationPrompt
+
+  const [qualityPrompt, setQualityPrompt] = useState(persistedQualityPrompt)
+  const [tagPrompt, setTagPrompt] = useState(persistedTagPrompt)
+  const [savingField, setSavingField] = useState<PromptFieldKey | null>(null)
+
+  const lastSyncedQualityRef = useRef(persistedQualityPrompt)
+  const lastSyncedTagRef = useRef(persistedTagPrompt)
+  const qualityTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const tagTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  // 当工作目录配置从外部刷新（如切换工作流、恢复默认、跨 Tab 审计页恢复）时同步本地输入态
+  useEffect(() => {
+    if (persistedQualityPrompt !== lastSyncedQualityRef.current) {
+      lastSyncedQualityRef.current = persistedQualityPrompt
+      setQualityPrompt(persistedQualityPrompt)
+    }
+  }, [persistedQualityPrompt])
+
+  useEffect(() => {
+    if (persistedTagPrompt !== lastSyncedTagRef.current) {
+      lastSyncedTagRef.current = persistedTagPrompt
+      setTagPrompt(persistedTagPrompt)
+    }
+  }, [persistedTagPrompt])
+
+  // 组件卸载时清理未触发的防抖定时器
+  useEffect(() => {
+    return () => {
+      if (qualityTimerRef.current) clearTimeout(qualityTimerRef.current)
+      if (tagTimerRef.current) clearTimeout(tagTimerRef.current)
+    }
+  }, [])
+
+  const persistPromptField = useCallback(
+    async (fieldKey: PromptFieldKey, rawValue: string, baselineValue: string) => {
+      if (workspace?.id == null) return
+      const trimmed = rawValue.trim().slice(0, MAX_CUSTOM_PROMPT_LENGTH)
+      const normalizedBaseline = baselineValue.trim()
+
+      // 等值回退：与基线一致时走 restoreOverrideFields，保证 origin 准确回到工作流默认/系统默认
+      const mutation =
+        trimmed === normalizedBaseline
+          ? { restoreOverrideFields: [fieldKey] }
+          : { overridePatch: { [fieldKey]: trimmed } }
+
+      setSavingField(fieldKey)
+      try {
+        const res = await submitWorkspacePolicyMutation(workspace.id, mutation)
+        if (!res.success) {
+          console.warn(`[AdvancedAIPromptsSettings] 保存 ${fieldKey} 失败:`, res.error)
+          toast.error(getMutationErrorText(res, t('保存自定义提示词失败')))
+          return
+        }
+        if (fieldKey === 'qualityScorePrompt') {
+          lastSyncedQualityRef.current = trimmed
+        } else {
+          lastSyncedTagRef.current = trimmed
+        }
+        captureEvent('更新自定义提示词', {
+          prompt_type: fieldKey,
+          workspace_id: workspace.id,
+          is_restored_default: trimmed === normalizedBaseline,
+          content_length: trimmed.length
+        })
+        await onConfigSaved?.()
+      } catch (err) {
+        console.warn(`[AdvancedAIPromptsSettings] 保存 ${fieldKey} 异常:`, err)
+        toast.error(t('保存自定义提示词失败'))
+      } finally {
+        setSavingField(prev => (prev === fieldKey ? null : prev))
+      }
+    },
+    [workspace?.id, onConfigSaved, t]
   )
 
-  // 为每个提示词设置独立的防抖更新
-  useDebouncedPromptUpdater(qualityPrompt, 'QUALITY_SCORE_PROMPT', getConfigValue, updateConfigValue)
-  useDebouncedPromptUpdater(tagPrompt, 'TAG_GENERATION_PROMPT', getConfigValue, updateConfigValue)
+  const scheduleSave = useCallback(
+    (fieldKey: PromptFieldKey, nextValue: string, baselineValue: string) => {
+      const timerRef = fieldKey === 'qualityScorePrompt' ? qualityTimerRef : tagTimerRef
+      if (timerRef.current) clearTimeout(timerRef.current)
+      timerRef.current = setTimeout(() => {
+        void persistPromptField(fieldKey, nextValue, baselineValue)
+      }, 500)
+    },
+    [persistPromptField]
+  )
 
-  /**
-   * 默认提示词示例
-   */
+  const handlePromptChange = (fieldKey: PromptFieldKey, value: string) => {
+    if (value.length > MAX_CUSTOM_PROMPT_LENGTH) return
+    if (fieldKey === 'qualityScorePrompt') {
+      setQualityPrompt(value)
+      scheduleSave('qualityScorePrompt', value, baselineQualityPrompt)
+    } else {
+      setTagPrompt(value)
+      scheduleSave('tagGenerationPrompt', value, baselineTagPrompt)
+    }
+  }
+
+  const flushPromptOnBlur = (fieldKey: PromptFieldKey, value: string, baselineValue: string) => {
+    const timerRef = fieldKey === 'qualityScorePrompt' ? qualityTimerRef : tagTimerRef
+    if (timerRef.current) {
+      clearTimeout(timerRef.current)
+      timerRef.current = null
+      void persistPromptField(fieldKey, value, baselineValue)
+    }
+  }
+
+  const handleClearPrompt = (fieldKey: PromptFieldKey) => {
+    const timerRef = fieldKey === 'qualityScorePrompt' ? qualityTimerRef : tagTimerRef
+    if (timerRef.current) clearTimeout(timerRef.current)
+    if (fieldKey === 'qualityScorePrompt') {
+      setQualityPrompt('')
+      void persistPromptField('qualityScorePrompt', '', baselineQualityPrompt)
+    } else {
+      setTagPrompt('')
+      void persistPromptField('tagGenerationPrompt', '', baselineTagPrompt)
+    }
+  }
+
+  const handleRestoreDefault = (fieldKey: PromptFieldKey) => {
+    const timerRef = fieldKey === 'qualityScorePrompt' ? qualityTimerRef : tagTimerRef
+    if (timerRef.current) clearTimeout(timerRef.current)
+    if (fieldKey === 'qualityScorePrompt') {
+      setQualityPrompt(baselineQualityPrompt)
+      void persistPromptField('qualityScorePrompt', baselineQualityPrompt, baselineQualityPrompt)
+    } else {
+      setTagPrompt(baselineTagPrompt)
+      void persistPromptField('tagGenerationPrompt', baselineTagPrompt, baselineTagPrompt)
+    }
+  }
+
+  const handleJumpToGenerativeEngine = () => {
+    if (onFixAction) {
+      onFixAction('open_generative_engine')
+    } else if (onOpenGenerativeEngine) {
+      onOpenGenerativeEngine()
+    } else {
+      openSettings(SettingsCategory.AI_ENGINE_CONFIG)
+    }
+  }
+
+  /** 默认提示词示例 */
   const defaultPrompts = useMemo(
     () => ({
       qualityScore: t(
@@ -94,8 +276,38 @@ export const AdvancedAIPromptsSettings: React.FC = () => {
     [activeLanguage, t]
   )
 
+  const renderOriginBadge = (
+    field: ResolvedTriStateField | undefined,
+    localValue: string,
+    baselineValue: string
+  ) => {
+    const isCustom = field?.origin === 'user_custom' || localValue.trim() !== baselineValue.trim()
+    if (isCustom) {
+      return (
+        <span className="inline-flex items-center gap-1 rounded-full bg-purple-500/10 px-2 py-0.5 text-[11px] font-medium text-purple-600 dark:text-purple-400">
+          <UserCheck className="h-3 w-3 shrink-0" />
+          {t('用户自定义')}
+        </span>
+      )
+    }
+    if (hasBoundWorkflow && baselineValue.trim().length > 0) {
+      return (
+        <span className="inline-flex items-center gap-1 rounded-full bg-blue-500/10 px-2 py-0.5 text-[11px] font-medium text-blue-600 dark:text-blue-400">
+          <Sparkles className="h-3 w-3 shrink-0" />
+          {t('工作流默认')}
+        </span>
+      )
+    }
+    return null
+  }
+
+  const isQualityCustom =
+    qualityField?.origin === 'user_custom' || qualityPrompt.trim() !== baselineQualityPrompt.trim()
+  const isTagCustom =
+    tagField?.origin === 'user_custom' || tagPrompt.trim() !== baselineTagPrompt.trim()
+
   return (
-    <div className="p-6 space-y-6">
+    <div ref={containerRef} className="p-6 space-y-6">
       <div className="flex items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5">
@@ -128,7 +340,9 @@ export const AdvancedAIPromptsSettings: React.FC = () => {
                 {t('生成式引擎当前未开启，提示词暂不生效')}
               </p>
               <p className="text-xs text-muted-foreground leading-relaxed">
-                {t('自定义质量评分和标签生成提示词依赖生成式引擎的语言模型理解能力。开启生成式引擎后方可生效。')}
+                {t(
+                  '自定义质量评分和标签生成提示词依赖生成式引擎的语言模型理解能力。开启生成式引擎后方可生效。'
+                )}
               </p>
             </div>
           </div>
@@ -136,22 +350,26 @@ export const AdvancedAIPromptsSettings: React.FC = () => {
             size="sm"
             variant="outline"
             className="shrink-0 border-amber-500/30 text-amber-700 dark:text-amber-300 hover:bg-amber-500/10"
-            onClick={() => openSettings(SettingsCategory.AI_ENGINE_CONFIG)}
+            onClick={handleJumpToGenerativeEngine}
           >
             {t('前往开启生成式引擎')}
           </Button>
         </div>
       )}
 
-      {/* 提示与建议卡片 */}
+      {/* 提示与底座感知建议卡片 */}
       <div className="p-4 rounded-xl border border-blue-500/20 bg-blue-500/5 dark:bg-blue-500/10 flex items-start gap-3">
         <Info className="h-4 w-4 text-blue-600 dark:text-blue-400 mt-0.5 shrink-0" />
         <div className="text-xs space-y-1 text-foreground/80 leading-relaxed">
-          <p className="font-semibold text-blue-700 dark:text-blue-300">
-            {t('提示词调优说明')}
-          </p>
+          <p className="font-semibold text-blue-700 dark:text-blue-300">{t('提示词调优说明')}</p>
           <p>
-            {t('推荐使用遵循度较好的云端模型或高参数量模型；若因提示词字数过多导致 AI 分析失败，请适当精简内容。对于本地轻量小模型，建议精简至 100 字以内。')}
+            {isLightweightCpuMode
+              ? t(
+                  '当前使用轻量本地引擎，建议单条提示词精简至 100 字以内，只写最核心的命名或评分偏好，避免规则过长导致偏离。'
+                )
+              : t(
+                  '当前配置仅针对所选工作目录独立生效；绑定工作流时自动继承工作流默认提示词，修改后可随时一键恢复默认。'
+                )}
           </p>
         </div>
       </div>
@@ -159,13 +377,17 @@ export const AdvancedAIPromptsSettings: React.FC = () => {
       {/* 提示词列表 */}
       <div className="space-y-5">
         {/* 1. 质量评分提示词 */}
-        <Card className={`p-5 space-y-3 transition-opacity ${!isAdvancedAiEnabled ? 'opacity-80 bg-muted/10' : ''}`}>
-          <div className="flex items-center justify-between">
+        <Card
+          data-audit-field="qualityScorePrompt"
+          className={`p-5 space-y-3 transition-opacity ${!isAdvancedAiEnabled ? 'opacity-80 bg-muted/10' : ''}`}
+        >
+          <div className="flex items-center justify-between gap-2">
             <div className="space-y-0.5">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <Label htmlFor="quality-prompt" className="text-sm font-semibold">
                   {t('质量评分提示词')}
                 </Label>
+                {renderOriginBadge(qualityField, qualityPrompt, baselineQualityPrompt)}
                 {!isAdvancedAiEnabled && (
                   <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-600 dark:text-amber-400">
                     <Lock className="h-3 w-3" />
@@ -177,57 +399,92 @@ export const AdvancedAIPromptsSettings: React.FC = () => {
                 {t('调整多模态内容评分侧重点与权重逻辑')}
               </p>
             </div>
-            {qualityPrompt && (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-7 text-xs text-muted-foreground hover:text-foreground gap-1"
-                onClick={() => setQualityPrompt('')}
-              >
-                <RotateCcw className="h-3 w-3" />
-                {t('清空')}
-              </Button>
-            )}
+            <div className="flex items-center gap-1 shrink-0">
+              {isQualityCustom && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 text-xs text-purple-600 dark:text-purple-400 hover:text-purple-700 gap-1"
+                  onClick={() => handleRestoreDefault('qualityScorePrompt')}
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  {hasBoundWorkflow ? t('恢复工作流默认') : t('恢复默认')}
+                </Button>
+              )}
+              {qualityPrompt && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 text-xs text-muted-foreground hover:text-foreground gap-1"
+                  onClick={() => handleClearPrompt('qualityScorePrompt')}
+                >
+                  {t('清空')}
+                </Button>
+              )}
+            </div>
           </div>
+
           <Textarea
             id="quality-prompt"
             placeholder={defaultPrompts.qualityScore}
             value={qualityPrompt}
-            onChange={e => {
-              const value = e.target.value
-              if (value.length <= 1000) {
-                setQualityPrompt(value)
-              }
-            }}
+            onChange={e => handlePromptChange('qualityScorePrompt', e.target.value)}
+            onBlur={() =>
+              flushPromptOnBlur('qualityScorePrompt', qualityPrompt, baselineQualityPrompt)
+            }
             rows={4}
             className="font-mono text-xs"
-            maxLength={1000}
+            maxLength={MAX_CUSTOM_PROMPT_LENGTH}
           />
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
+
+          <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
             {!isAdvancedAiEnabled ? (
               <span className="text-[11px] text-amber-600 dark:text-amber-400 flex items-center gap-1 font-medium">
                 <Lock className="h-3 w-3" />
                 {t('生成式引擎未开启，提示词暂不生效')}
               </span>
+            ) : qualityPrompt.length > recommendedSoftLimit ? (
+              <span className="text-[11px] text-amber-600 dark:text-amber-400 flex items-center gap-1 font-medium">
+                <AlertTriangle className="h-3 w-3 shrink-0" />
+                {t('当前引擎建议精简至 {limit} 字以内以获得更稳定效果', {
+                  limit: recommendedSoftLimit
+                })}
+              </span>
             ) : (
               <span className="text-[11px] italic">
-                {qualityPrompt ? t('已配置自定义提示词') : t('留空则使用默认提示词模板')}
+                {savingField === 'qualityScorePrompt'
+                  ? t('正在保存...')
+                  : qualityPrompt.trim()
+                    ? isQualityCustom
+                      ? t('已配置当前目录自定义提示词')
+                      : t('当前沿用工作流默认提示词')
+                    : t('留空则使用默认提示词模板')}
               </span>
             )}
-            <span className={qualityPrompt.length >= 1000 ? 'text-destructive font-medium' : ''}>
-              {qualityPrompt.length} / 1000 {t('字符')}
+            <span
+              className={
+                qualityPrompt.length >= MAX_CUSTOM_PROMPT_LENGTH
+                  ? 'text-destructive font-medium'
+                  : ''
+              }
+            >
+              {qualityPrompt.length} / {MAX_CUSTOM_PROMPT_LENGTH} {t('字符')}
             </span>
           </div>
         </Card>
 
         {/* 2. AI标签与智能文件名生成提示词 */}
-        <Card className={`p-5 space-y-3 transition-opacity ${!isAdvancedAiEnabled ? 'opacity-80 bg-muted/10' : ''}`}>
-          <div className="flex items-center justify-between">
+        <Card
+          data-audit-field="tagGenerationPrompt"
+          className={`p-5 space-y-3 transition-opacity ${!isAdvancedAiEnabled ? 'opacity-80 bg-muted/10' : ''}`}
+        >
+          <div className="flex items-center justify-between gap-2">
             <div className="space-y-0.5">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <Label htmlFor="tag-prompt" className="text-sm font-semibold">
                   {t('标签与智能文件名生成提示词')}
                 </Label>
+                {renderOriginBadge(tagField, tagPrompt, baselineTagPrompt)}
                 {!isAdvancedAiEnabled && (
                   <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-600 dark:text-amber-400">
                     <Lock className="h-3 w-3" />
@@ -239,45 +496,72 @@ export const AdvancedAIPromptsSettings: React.FC = () => {
                 {t('指导模型如何提炼关键词、格式化文件名与挑选分类标签')}
               </p>
             </div>
-            {tagPrompt && (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-7 text-xs text-muted-foreground hover:text-foreground gap-1"
-                onClick={() => setTagPrompt('')}
-              >
-                <RotateCcw className="h-3 w-3" />
-                {t('清空')}
-              </Button>
-            )}
+            <div className="flex items-center gap-1 shrink-0">
+              {isTagCustom && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 text-xs text-purple-600 dark:text-purple-400 hover:text-purple-700 gap-1"
+                  onClick={() => handleRestoreDefault('tagGenerationPrompt')}
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  {hasBoundWorkflow ? t('恢复工作流默认') : t('恢复默认')}
+                </Button>
+              )}
+              {tagPrompt && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 text-xs text-muted-foreground hover:text-foreground gap-1"
+                  onClick={() => handleClearPrompt('tagGenerationPrompt')}
+                >
+                  {t('清空')}
+                </Button>
+              )}
+            </div>
           </div>
+
           <Textarea
             id="tag-prompt"
             placeholder={defaultPrompts.tagGeneration}
             value={tagPrompt}
-            onChange={e => {
-              const value = e.target.value
-              if (value.length <= 1000) {
-                setTagPrompt(value)
-              }
-            }}
+            onChange={e => handlePromptChange('tagGenerationPrompt', e.target.value)}
+            onBlur={() => flushPromptOnBlur('tagGenerationPrompt', tagPrompt, baselineTagPrompt)}
             rows={4}
             className="font-mono text-xs"
-            maxLength={1000}
+            maxLength={MAX_CUSTOM_PROMPT_LENGTH}
           />
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
+
+          <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
             {!isAdvancedAiEnabled ? (
               <span className="text-[11px] text-amber-600 dark:text-amber-400 flex items-center gap-1 font-medium">
                 <Lock className="h-3 w-3" />
                 {t('生成式引擎未开启，提示词暂不生效')}
               </span>
+            ) : tagPrompt.length > recommendedSoftLimit ? (
+              <span className="text-[11px] text-amber-600 dark:text-amber-400 flex items-center gap-1 font-medium">
+                <AlertTriangle className="h-3 w-3 shrink-0" />
+                {t('当前引擎建议精简至 {limit} 字以内以获得更稳定效果', {
+                  limit: recommendedSoftLimit
+                })}
+              </span>
             ) : (
               <span className="text-[11px] italic">
-                {tagPrompt ? t('已配置自定义提示词') : t('留空则使用默认提示词模板')}
+                {savingField === 'tagGenerationPrompt'
+                  ? t('正在保存...')
+                  : tagPrompt.trim()
+                    ? isTagCustom
+                      ? t('已配置当前目录自定义提示词')
+                      : t('当前沿用工作流默认提示词')
+                    : t('留空则使用默认提示词模板')}
               </span>
             )}
-            <span className={tagPrompt.length >= 1000 ? 'text-destructive font-medium' : ''}>
-              {tagPrompt.length} / 1000 {t('字符')}
+            <span
+              className={
+                tagPrompt.length >= MAX_CUSTOM_PROMPT_LENGTH ? 'text-destructive font-medium' : ''
+              }
+            >
+              {tagPrompt.length} / {MAX_CUSTOM_PROMPT_LENGTH} {t('字符')}
             </span>
           </div>
         </Card>
@@ -288,7 +572,7 @@ export const AdvancedAIPromptsSettings: React.FC = () => {
         <Info className="h-4 w-4 mt-0.5 shrink-0 text-blue-500" />
         <p>
           {isAdvancedAiEnabled
-            ? t('提示词修改后将实时防抖保存，并应用于后续触发的全部文件分析任务。')
+            ? t('提示词修改后将实时防抖保存至当前工作目录，并应用于后续新增或重新分析的文件任务。')
             : t('提示词依赖生成式引擎的大语言模型能力。开启生成式引擎后，此处配置将自动参与分析。')}
         </p>
       </div>

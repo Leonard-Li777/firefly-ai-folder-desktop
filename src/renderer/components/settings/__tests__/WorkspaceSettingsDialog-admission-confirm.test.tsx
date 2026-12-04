@@ -9,6 +9,14 @@ import { usePluginCenterStore } from '../../../stores/plugin-center-store'
 import { WorkspaceDirectory } from '@firefly/types'
 
 // Mock 语言包
+vi.mock('@voerkai18n/react', () => ({
+  useVoerkaI18n: () => ({
+    t: (key: string) => key,
+    activeLanguage: 'zh-CN',
+    changeLanguage: vi.fn()
+  })
+}))
+
 vi.mock('@app/languages', () => ({
   t: (key: string, params?: any) => {
     if (params && typeof params === 'object') {
@@ -291,6 +299,81 @@ describe('WorkspaceSettingsDialog 美化确认对话框拦截测试 (无原生co
     await waitFor(() => {
       expect(screen.getAllByText('检索式引擎').length).toBeGreaterThan(0)
       expect(screen.getByText('文件准入与包含排除')).toBeDefined()
+    })
+  })
+
+  it('工作目录设置展示「生成式提示词」Tab，按工作目录独立读取并支持恢复工作流默认', async () => {
+    const mockApplyMutation = vi.fn().mockResolvedValue({ success: true })
+    ;(window as any).electronAPI = {
+      ...(window as any).electronAPI,
+      applyWorkspacePolicyMutation: mockApplyMutation
+    }
+
+    const wfWorkspace: WorkspaceDirectory = {
+      ...mockWorkspace,
+      id: 10,
+      name: 'photo-ws',
+      workspace_config: JSON.stringify({
+        schemaVersion: 1,
+        status: 'ready',
+        policyVersion: 1,
+        workflowId: 'builtin.workflow.photo',
+        customExcludeRules: [],
+        customIncludeRules: [],
+        baseAIConfig: {
+          analysisMode: 'full',
+          videoQuotaMax: 16,
+          videoCutSensitivity: 'low',
+          videoSoftTokenBudget: 48,
+          videoAsrDurationSec: 0,
+          videoAnalyzeDurationSec: 300,
+          audioAnalysisDurationSec: 0,
+          enableImageOcr: false,
+          ocrModelSize: 'tiny',
+          maxContentSizeKb: 2048,
+          extractPages: 2,
+          maxDocumentOcrItems: 0,
+          enableOfficeCover: false,
+          reuseBasicAnalysisData: true,
+          clipTextEnabled: true,
+          qualityScorePrompt: '工作流默认评分提示词',
+          tagGenerationPrompt: '工作流默认标签提示词'
+        },
+        overrides: {
+          qualityScorePrompt: '用户自定义评分提示词'
+        },
+        configuredAt: Date.now()
+      })
+    }
+
+    useVirtualDirectoryStore.setState({
+      workspaceDirectories: [wfWorkspace],
+      currentWorkspaceDirectory: wfWorkspace
+    })
+    useSettingsStore.setState({
+      isWorkspaceSettingsOpen: true,
+      targetWorkspaceId: 10,
+      targetWorkspaceTab: null
+    })
+
+    render(<WorkspaceSettingsDialog />)
+
+    const promptsTabBtn = await screen.findByText('生成式提示词')
+    fireEvent.click(promptsTabBtn)
+
+    const qualityInput = (await screen.findByLabelText('质量评分提示词')) as HTMLTextAreaElement
+    const tagInput = screen.getByLabelText('标签与智能文件名生成提示词') as HTMLTextAreaElement
+    expect(qualityInput.value).toBe('用户自定义评分提示词')
+    expect(tagInput.value).toBe('工作流默认标签提示词')
+
+    // 点击单项恢复工作流默认：应通过 restoreOverrideFields 清除覆盖
+    const restoreBtn = screen.getAllByRole('button', { name: /恢复工作流默认/ }).pop()!
+    fireEvent.click(restoreBtn)
+
+    await waitFor(() => {
+      expect(mockApplyMutation).toHaveBeenCalledWith(10, {
+        restoreOverrideFields: ['qualityScorePrompt']
+      })
     })
   })
 })

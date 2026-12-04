@@ -53,6 +53,7 @@ import {
   AUDIT_ADMISSION_INCLUDE_KEY,
   AUDIT_BASIC_AI_KEYS,
   AUDIT_CONTENT_EXTRACTION_KEYS,
+  AUDIT_CUSTOM_PROMPTS_KEYS,
   formatAuditCellValue,
   formatGlobalPluginStateLabel,
   getAuditFieldLabel,
@@ -100,6 +101,8 @@ function getGroupTitle(group: AuditTargetTab): string {
       return t('检索式引擎')
     case 'content_extraction':
       return t('文件内容萃取')
+    case 'advanced_ai_prompts':
+      return t('生成式提示词')
     case 'workspace_plugins':
       return t('目录插件配置')
     case 'ignore_rules':
@@ -113,6 +116,8 @@ function GroupIcon({ group }: { group: AuditTargetTab }): React.ReactNode {
       return <Sliders className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
     case 'content_extraction':
       return <FileSearch className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+    case 'advanced_ai_prompts':
+      return <Sparkles className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
     case 'workspace_plugins':
       return <Puzzle className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
     case 'ignore_rules':
@@ -123,6 +128,7 @@ function GroupIcon({ group }: { group: AuditTargetTab }): React.ReactNode {
 const GROUP_ORDER: readonly AuditTargetTab[] = [
   'basic_ai_engine',
   'content_extraction',
+  'advanced_ai_prompts',
   'workspace_plugins',
   'ignore_rules'
 ]
@@ -307,6 +313,39 @@ export const WorkspaceConfigAuditTab: React.FC<WorkspaceConfigAuditTabProps> = (
             : field.applicability === 'cascaded_off' || field.applicability === 'pending'
               ? getShortInactiveBadge(field.inactiveReason)
               : undefined,
+        fixAction: field.fixAction,
+        relatedPluginId: field.relatedPluginId,
+        restoreKind: isCustom ? 'ai_field' : undefined
+      })
+    }
+
+    // 2.5 生成式提示词（工作目录独立生效，支持工作流默认与用户自定义覆盖）
+    for (const fieldKey of AUDIT_CUSTOM_PROMPTS_KEYS) {
+      const field = fields[fieldKey]
+      if (!field || !field.visible) continue
+      const isCustom = field.origin === 'user_custom'
+      const effectiveStr =
+        typeof field.effectiveValue === 'string' ? field.effectiveValue.trim() : ''
+      rows.push({
+        key: String(fieldKey),
+        group: 'advanced_ai_prompts',
+        label: getAuditFieldLabel(String(fieldKey)),
+        globalSettingText: formatAuditCellValue(
+          String(fieldKey),
+          DEFAULT_UNBOUND_AI_CONFIG[fieldKey]
+        ),
+        workflowDefaultText: hasBoundWorkflow
+          ? formatAuditCellValue(String(fieldKey), baseDerived[fieldKey])
+          : undefined,
+        customText: isCustom ? formatAuditCellValue(String(fieldKey), field.desiredValue) : null,
+        finalText: formatAuditCellValue(String(fieldKey), field.effectiveValue),
+        finalTooltip: effectiveStr || undefined,
+        origin: field.origin,
+        applicability: field.applicability,
+        shortStatusBadge:
+          field.applicability === 'degraded'
+            ? getShortDegradationBadge(field.degradationReason)
+            : undefined,
         fixAction: field.fixAction,
         relatedPluginId: field.relatedPluginId,
         restoreKind: isCustom ? 'ai_field' : undefined

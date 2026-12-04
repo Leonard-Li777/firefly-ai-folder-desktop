@@ -256,7 +256,9 @@ export const useSettingsStore = create<ISettingsState>()(
         try {
           if (window.electronAPI?.getConfig) {
             const currentConfig = get().config
-            const hasExistingConfig = Boolean(currentConfig && Object.keys(currentConfig).length > 0)
+            const hasExistingConfig = Boolean(
+              currentConfig && Object.keys(currentConfig).length > 0
+            )
 
             if (!hasExistingConfig) {
               const latestConfig = await window.electronAPI.getConfig()
@@ -267,18 +269,21 @@ export const useSettingsStore = create<ISettingsState>()(
               })
             } else {
               // 后台静默校验：仅当关键内容不一致时才做增量更新，避免弹窗弹出瞬间遭遇 Long Task 掉帧
-              void window.electronAPI.getConfig().then(latestConfig => {
-                const current = get().config
-                if (latestConfig && JSON.stringify(latestConfig) !== JSON.stringify(current)) {
-                  set({
-                    config: latestConfig,
-                    originalConfig: { ...latestConfig },
-                    hasUnsavedChanges: false
-                  })
-                }
-              }).catch(err => {
-                console.warn('[settings-store] 后台静默校验配置失败:', err)
-              })
+              void window.electronAPI
+                .getConfig()
+                .then(latestConfig => {
+                  const current = get().config
+                  if (latestConfig && JSON.stringify(latestConfig) !== JSON.stringify(current)) {
+                    set({
+                      config: latestConfig,
+                      originalConfig: { ...latestConfig },
+                      hasUnsavedChanges: false
+                    })
+                  }
+                })
+                .catch(err => {
+                  console.warn('[settings-store] 后台静默校验配置失败:', err)
+                })
             }
           }
         } catch (error) {
@@ -351,6 +356,12 @@ export const useSettingsStore = create<ISettingsState>()(
         category = SettingsCategory.INTERFACE,
         options?: { workspaceId?: number; targetTab?: string }
       ) => {
+        if (category === SettingsCategory.ADVANCED_AI_PROMPTS) {
+          return get().openWorkspaceSettings({
+            ...options,
+            targetTab: options?.targetTab ?? 'advanced_ai_prompts'
+          })
+        }
         if (
           category === SettingsCategory.WORKSPACE_CONFIG ||
           category === SettingsCategory.BASIC_AI_ENGINE_CONFIG ||

@@ -205,7 +205,8 @@ export async function runStage3SerialAiPhase(params: {
         isSpeedy,
         initialStage,
         forceReanalyze: item.forceReanalyze === true,
-        lrc: activeLrc
+        lrc: activeLrc,
+        tagGenerationPrompt: effectiveParams.tagGenerationPrompt
       },
       host.updateItemStatus
     ).catch(err => {
@@ -236,7 +237,9 @@ export async function runStage3SerialAiPhase(params: {
           videoFrameQuotaMax: effectiveParams.videoFrameQuotaMax,
           videoSoftTokenBudget: effectiveParams.videoSoftTokenBudget,
           videoAsrDurationSec: effectiveParams.videoAsrDurationSec
-        }
+        },
+        qualityScorePrompt: effectiveParams.qualityScorePrompt,
+        tagGenerationPrompt: effectiveParams.tagGenerationPrompt
       },
       host.updateItemStatus
     ).catch(err => {

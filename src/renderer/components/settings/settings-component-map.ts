@@ -31,6 +31,11 @@ const LazyWorkspacePendingBackfillTab = lazy(() =>
     default: m.WorkspacePendingBackfillTab
   }))
 )
+const LazyAdvancedAIPromptsSettings = lazy(() =>
+  import('./advanced-ai-prompts-settings').then(m => ({
+    default: m.AdvancedAIPromptsSettings
+  }))
+)
 
 /**
  * TTS 统一自适应动态分派容器
@@ -69,5 +74,6 @@ export const SETTINGS_COMPONENT_MAP: Record<string, React.ComponentType<any>> = 
   content_extraction: LazyContentExtractionTab,
   workspace_admission_rules: LazyWorkspaceAdmissionRulesTab,
   workspace_maintenance: LazyWorkspaceMaintenanceTab,
-  pending_backfill: LazyWorkspacePendingBackfillTab
+  pending_backfill: LazyWorkspacePendingBackfillTab,
+  advanced_ai_prompts: LazyAdvancedAIPromptsSettings
 }

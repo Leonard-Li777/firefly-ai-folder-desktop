@@ -152,7 +152,9 @@ export const WORKFLOW_AI_PRESETS: Record<WorkflowAIPresetKey, WorkflowAIPreset> 
       maxDocumentOcrItems: 0,
       enableOfficeCover: false,
       reuseBasicAnalysisData: true,
-      clipTextEnabled: true
+      clipTextEnabled: true,
+      qualityScorePrompt: t('侧重画面清晰度、构图与光影层次，忽略截图类低质感杂图'),
+      tagGenerationPrompt: t('优先提炼拍摄场景、主体人物/物体、光线氛围与画面风格标签')
     },
     workflowPluginDefaults: ['perception_nsfw', 'face_recognition_tool', 'object_detection_pro'],
     defaultLayout: 'tri'
@@ -173,7 +175,9 @@ export const WORKFLOW_AI_PRESETS: Record<WorkflowAIPresetKey, WorkflowAIPreset> 
       maxDocumentOcrItems: 15,
       enableOfficeCover: true,
       reuseBasicAnalysisData: true,
-      clipTextEnabled: true
+      clipTextEnabled: true,
+      qualityScorePrompt: t('侧重文档清晰度、关键印章/签字与票据字段完整度，模糊残缺页降分'),
+      tagGenerationPrompt: t('优先提取单据类型、签署主体、日期年份、项目或案件名称')
     },
     workflowPluginDefaults: ['archive_vfs_parser'],
     defaultLayout: 'all-row'
@@ -194,7 +198,9 @@ export const WORKFLOW_AI_PRESETS: Record<WorkflowAIPresetKey, WorkflowAIPreset> 
       maxDocumentOcrItems: 5,
       enableOfficeCover: true,
       reuseBasicAnalysisData: true,
-      clipTextEnabled: true
+      clipTextEnabled: true,
+      qualityScorePrompt: t('侧重正文结构完整度、信息密度与核心结论清晰度'),
+      tagGenerationPrompt: t('优先提炼文档主题、所属项目/业务模块、文档类型与版本阶段')
     },
     workflowPluginDefaults: ['archive_vfs_parser'],
     defaultLayout: 'all-row'
@@ -216,7 +222,9 @@ export const WORKFLOW_AI_PRESETS: Record<WorkflowAIPresetKey, WorkflowAIPreset> 
       maxDocumentOcrItems: 0,
       enableOfficeCover: false,
       reuseBasicAnalysisData: true,
-      clipTextEnabled: true
+      clipTextEnabled: true,
+      qualityScorePrompt: t('侧重画面稳定性、清晰度与叙事完整性，黑屏或严重抖动片段降分'),
+      tagGenerationPrompt: t('优先提炼拍摄场景、景别机位、人物动作、画面情绪与素材用途')
     },
     workflowPluginDefaults: [
       'asr_sensevoice_onnx',
@@ -242,7 +250,9 @@ export const WORKFLOW_AI_PRESETS: Record<WorkflowAIPresetKey, WorkflowAIPreset> 
       maxDocumentOcrItems: 0,
       enableOfficeCover: false,
       reuseBasicAnalysisData: true,
-      clipTextEnabled: true
+      clipTextEnabled: true,
+      qualityScorePrompt: t('侧重人声清晰度、有效内容密度与低底噪表现'),
+      tagGenerationPrompt: t('优先提炼讨论主题、发言场景、课程/会议名称与关键结论')
     },
     workflowPluginDefaults: ['asr_sensevoice_onnx', 'archive_vfs_parser'],
     defaultLayout: 'all-row'
@@ -263,7 +273,9 @@ export const WORKFLOW_AI_PRESETS: Record<WorkflowAIPresetKey, WorkflowAIPreset> 
       maxDocumentOcrItems: 0,
       enableOfficeCover: false,
       reuseBasicAnalysisData: true,
-      clipTextEnabled: true
+      clipTextEnabled: true,
+      qualityScorePrompt: t('侧重技术文档与配置说明的可读性、结构清晰度与参考价值'),
+      tagGenerationPrompt: t('优先提炼所属项目、技术栈、模块用途与环境类型')
     },
     workflowPluginDefaults: ['archive_vfs_parser'],
     defaultLayout: 'all-row'
@@ -284,7 +296,9 @@ export const WORKFLOW_AI_PRESETS: Record<WorkflowAIPresetKey, WorkflowAIPreset> 
       maxDocumentOcrItems: 3,
       enableOfficeCover: false,
       reuseBasicAnalysisData: true,
-      clipTextEnabled: true
+      clipTextEnabled: true,
+      qualityScorePrompt: '',
+      tagGenerationPrompt: ''
     },
     workflowPluginDefaults: [
       'asr_sensevoice_onnx',
