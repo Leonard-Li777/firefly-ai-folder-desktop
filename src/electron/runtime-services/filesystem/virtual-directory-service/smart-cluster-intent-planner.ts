@@ -15,14 +15,7 @@ import { parseCreatedYear } from '../../database/dao/canonical-dao'
  * - `language`：按语言/语种分组（需显式引导前置词）
  */
 export type ClusterIntentAxis =
-  | 'file_type'
-  | 'year'
-  | 'year_month'
-  | 'project'
-  | 'author'
-  | 'location'
-  | 'color'
-  | 'language'
+  'file_type' | 'year' | 'year_month' | 'project' | 'author' | 'location' | 'color' | 'language'
 
 export type ClusterFilterCategory = 'document' | 'image' | 'video' | 'audio' | 'code'
 
@@ -434,8 +427,15 @@ export function enforceAxisBucketQuota<T>(
   const entries = Array.from(buckets.entries()).sort(
     (a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])
   )
-  if (maxBuckets < 2 || entries.length <= maxBuckets) {
+  if (maxBuckets <= 0 || entries.length <= maxBuckets) {
     return entries
+  }
+  if (maxBuckets === 1) {
+    const merged: T[] = []
+    for (const [, items] of entries) {
+      merged.push(...items)
+    }
+    return [[entries[0][0], merged]]
   }
   const keepCount = Math.max(1, maxBuckets - 1)
   const kept = entries.slice(0, keepCount)
@@ -536,9 +536,23 @@ export async function buildIntentAxisDirectoryTree(params: BuildIntentAxisTreePa
 }> {
   const startMs = Date.now()
   const { intent, files, runHacOnFingerprints } = params
-  const effectiveMaxDepth = Math.max(1, Math.min(params.maxDepth || 3, 6))
-  const maxRoots = Math.max(2, params.maxRootDirectories || 20)
-  const maxSubdirs = Math.max(2, params.maxSubdirectories || 12)
+  // 子目录数上限 <= 1（含 0）代表「仅一级」平铺，必须与 Rust 引擎一致将有效深度压平至 1，
+  // 禁止使用 `|| 12` 把合法的 0 误判为缺省值。
+  const rawMaxSubdirs =
+    typeof params.maxSubdirectories === 'number' && Number.isFinite(params.maxSubdirectories)
+      ? Math.max(0, Math.floor(params.maxSubdirectories))
+      : 12
+  const isFlatBySubdir = rawMaxSubdirs <= 1
+  const rawMaxDepth =
+    typeof params.maxDepth === 'number' && Number.isFinite(params.maxDepth)
+      ? Math.max(1, Math.min(Math.floor(params.maxDepth), 10))
+      : 3
+  const effectiveMaxDepth = isFlatBySubdir ? 1 : rawMaxDepth
+  const maxRoots =
+    typeof params.maxRootDirectories === 'number' && Number.isFinite(params.maxRootDirectories)
+      ? Math.max(1, Math.floor(params.maxRootDirectories))
+      : 20
+  const maxSubdirs = isFlatBySubdir ? 0 : rawMaxSubdirs
 
   let leafDirectoryCount = 0
 
@@ -571,35 +585,20 @@ export async function buildIntentAxisDirectoryTree(params: BuildIntentAxisTreePa
     }
 
     const usedFps = new Set<string>()
-    const subdirs: IntentTreeNode[] = []
-    const seenNames = new Set<string>()
+    const rootChildrenMap = new Map<string, IntentTreeNode>()
+
+    const cleanSeg = (v: unknown) =>
+      typeof v === 'string'
+        ? v
+            .replace(/[\u0000-\u001F\u007F\u200B-\u200D\uFEFF]/g, '')
+            .replace(/[\\/]+/g, ' ')
+            .trim()
+        : ''
+
+    const normalizeSeg = (raw: string) =>
+      !raw || raw === '__UNCLASSIFIED__' || raw.startsWith('__fallback_') ? t('其他') : raw
 
     for (const cluster of hacRes.clusters) {
-      const cleanSeg = (v: unknown) =>
-        typeof v === 'string'
-          ? v
-              .replace(/[\u0000-\u001F\u007F\u200B-\u200D\uFEFF]/g, '')
-              .replace(/[\\/]+/g, ' ')
-              .trim()
-          : ''
-      const rawCandidate =
-        (cluster.path && cluster.path.map(cleanSeg).filter(Boolean)[0]) ||
-        cleanSeg(cluster.folderName) ||
-        ''
-      const rawName =
-        !rawCandidate ||
-        rawCandidate === '__UNCLASSIFIED__' ||
-        rawCandidate.startsWith('__fallback_')
-          ? t('其他')
-          : rawCandidate
-      let dirName = rawName
-      let ordinal = 2
-      while (seenNames.has(dirName)) {
-        dirName = `${rawName} (${ordinal})`
-        ordinal += 1
-      }
-      seenNames.add(dirName)
-
       const matchedFiles: IntentFileRecord[] = []
       for (const fp of cluster.fingerprints) {
         if (usedFps.has(fp)) continue
@@ -609,29 +608,147 @@ export async function buildIntentAxisDirectoryTree(params: BuildIntentAxisTreePa
       }
       if (matchedFiles.length === 0) continue
 
-      const nodeId = parentId ? `${parentId}/${dirName}` : dirName
-      leafDirectoryCount += 1
-      subdirs.push({
-        id: nodeId,
-        name: dirName,
-        parent: parentId,
-        subdirectories: [],
-        files: toNodeFiles(matchedFiles),
-        fileCount: matchedFiles.length
-      })
+      // 保留 Omni 返回的多级路径（截断至 remainingDepth），避免把 3+ 级结果强行压平为单级
+      const rawSegs = (cluster.path || [])
+        .map(cleanSeg)
+        .filter(Boolean)
+        .map(normalizeSeg)
+        .slice(0, Math.max(1, remainingDepth))
+      const segs = rawSegs.length > 0 ? rawSegs : [normalizeSeg(cleanSeg(cluster.folderName) || '')]
+
+      let currentMap = rootChildrenMap
+      let currentParentId = parentId
+      let targetNode: IntentTreeNode | null = null
+
+      for (let i = 0; i < segs.length; i++) {
+        const segName = segs[i]
+        const nodeId = currentParentId ? `${currentParentId}/${segName}` : segName
+        let node = currentMap.get(segName)
+        if (!node) {
+          node = {
+            id: nodeId,
+            name: segName,
+            parent: currentParentId,
+            subdirectories: [],
+            files: [],
+            fileCount: 0
+          }
+          currentMap.set(segName, node)
+        }
+        targetNode = node
+        currentParentId = nodeId
+        if (i < segs.length - 1) {
+          // 为下一层建立临时查找表
+          const nextMap = new Map<string, IntentTreeNode>()
+          for (const child of node.subdirectories) {
+            nextMap.set(child.name, child)
+          }
+          // 若新建子节点需同步回 node.subdirectories
+          const nextSeg = segs[i + 1]
+          if (!nextMap.has(nextSeg)) {
+            const childNode: IntentTreeNode = {
+              id: `${nodeId}/${nextSeg}`,
+              name: nextSeg,
+              parent: nodeId,
+              subdirectories: [],
+              files: [],
+              fileCount: 0
+            }
+            node.subdirectories.push(childNode)
+            nextMap.set(nextSeg, childNode)
+          }
+          currentMap = nextMap
+        }
+      }
+
+      if (targetNode) {
+        targetNode.files.push(...toNodeFiles(matchedFiles))
+      }
     }
 
-    // 剩余未归入任何簇的文件收拢至本层“未归类”或直接挂回
+    const collectAllFiles = (node: IntentTreeNode): IntentTreeNode['files'] => {
+      const acc = [...node.files]
+      for (const child of node.subdirectories) {
+        acc.push(...collectAllFiles(child))
+      }
+      return acc
+    }
+
+    const enforceTreeSubdirQuota = (
+      nodes: IntentTreeNode[],
+      limit: number,
+      pId: string
+    ): IntentTreeNode[] => {
+      for (const n of nodes) {
+        if (n.subdirectories.length > 0) {
+          n.subdirectories = enforceTreeSubdirQuota(n.subdirectories, maxSubdirs, n.id)
+        }
+        rollupNodeCounts(n)
+      }
+      if (limit <= 0 || nodes.length <= limit) {
+        return nodes
+      }
+      const sorted = [...nodes].sort(
+        (a, b) => b.fileCount - a.fileCount || a.name.localeCompare(b.name)
+      )
+      if (limit === 1) {
+        const mergedFiles = sorted.flatMap(collectAllFiles)
+        const primary = sorted[0]
+        return [
+          {
+            id: primary.id,
+            name: primary.name,
+            parent: pId,
+            subdirectories: [],
+            files: mergedFiles,
+            fileCount: mergedFiles.length
+          }
+        ]
+      }
+      const kept = sorted.slice(0, limit - 1)
+      const overflowFiles = sorted.slice(limit - 1).flatMap(collectAllFiles)
+      if (overflowFiles.length > 0) {
+        const otherLabel = t('其他')
+        const existingOther = kept.find(n => n.name === otherLabel)
+        if (existingOther) {
+          existingOther.files.push(...overflowFiles)
+          rollupNodeCounts(existingOther)
+        } else {
+          kept.push({
+            id: pId ? `${pId}/${otherLabel}` : otherLabel,
+            name: otherLabel,
+            parent: pId,
+            subdirectories: [],
+            files: overflowFiles,
+            fileCount: overflowFiles.length
+          })
+        }
+      }
+      return kept
+    }
+
+    const subdirs = enforceTreeSubdirQuota(Array.from(rootChildrenMap.values()), quota, parentId)
+    const countLeaves = (nodes: IntentTreeNode[]): number => {
+      let c = 0
+      for (const n of nodes) {
+        if (n.subdirectories.length === 0) c += 1
+        else c += countLeaves(n.subdirectories)
+      }
+      return c
+    }
+    leafDirectoryCount += countLeaves(subdirs)
+
+    // 剩余未归入任何簇的文件：非根层级直接挂在当前父目录下（严禁派生嵌套「未归类」子目录）；仅根目录允许生成唯一「未归类」
     const leftoverFiles = bucketFiles.filter(f => !usedFps.has(f.fileFingerprint))
     if (leftoverFiles.length > 0) {
       if (subdirs.length > 0) {
-        const unclassId = parentId
-          ? `${parentId}/${SENTINEL_NAMES.UNCLASSIFIED}`
-          : '__unclassified__'
+        if (parentId) {
+          return { subdirs, directFiles: toNodeFiles(leftoverFiles) }
+        }
         subdirs.push({
-          id: unclassId,
+          id: '__unclassified__',
           name: SENTINEL_NAMES.UNCLASSIFIED,
-          parent: parentId,
+          parent: '',
           subdirectories: [],
           files: toNodeFiles(leftoverFiles),
           fileCount: leftoverFiles.length
