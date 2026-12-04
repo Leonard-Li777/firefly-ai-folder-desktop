@@ -7,7 +7,6 @@ import {
   VirtualMasonryLayout,
   buildVirtualMasonryLayout,
   calibrateMasonryExactHeights,
-  calibrateMasonryItemHeight,
   getMasonryItemKey,
   queryVisibleMasonryItems
 } from '@pro/perf/virtual-masonry-engine'
@@ -240,27 +239,6 @@ export const VirtualMasonryView: React.FC<VirtualMasonryViewProps> = React.memo(
       }
     }, [masonryLayoutRef])
 
-    const handleImageMeasured = useCallback(
-      (index: number, naturalWidth: number, naturalHeight: number) => {
-        setCalibratedLayout(prev => {
-          const current = prev ?? baseLayout
-          const result = calibrateMasonryItemHeight(
-            current,
-            index,
-            naturalWidth,
-            naturalHeight,
-            gridShowFullFileName
-          )
-          if (!result) return prev
-          const itemKey = getMasonryItemKey(items[index], index)
-          measuredHeightsRef.current.set(itemKey, result.calibratedHeight)
-          masonryLayoutRef.current = result.layout
-          return result.layout
-        })
-      },
-      [baseLayout, gridShowFullFileName, items, masonryLayoutRef]
-    )
-
     const handleContainerScroll = useCallback(
       (e: React.UIEvent<HTMLDivElement>) => {
         const nextTop = e.currentTarget.scrollTop
@@ -353,7 +331,6 @@ export const VirtualMasonryView: React.FC<VirtualMasonryViewProps> = React.memo(
                     selectionEnabled={selectionEnabled}
                     pageId={pageId}
                     columnWidth={entry.width}
-                    onImageMeasured={handleImageMeasured}
                   />
                 </div>
               )
