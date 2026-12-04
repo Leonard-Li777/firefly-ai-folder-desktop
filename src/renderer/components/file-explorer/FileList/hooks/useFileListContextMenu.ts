@@ -9,20 +9,25 @@ import { toast } from '../../../common/Toast'
 import { useAnalysisQueueStore } from '../../../../stores/analysis-queue-store'
 import { usePreviewOverlayStore } from '../../../../stores/preview-overlay-store'
 import { useSearchStore } from '../../../../stores/search-store'
+import { PageId, PAGE_IDS } from '../../../../constants/page-ids'
 import { runBatchAnalyze } from '../../batch-analyze'
 import { notifyEnqueueResult } from '../../../../utils/enqueue-notifier'
+import { ensurePreviewPanelOpen } from './useFileItemActions'
 
 interface UseFileListContextMenuProps {
   selectedFiles: FileType[]
   onFileSelect: (files: (FileType | DirectoryItem | string)[], isFromCheckbox?: boolean) => void
   /** 当前所在目录路径，供「批量重新分析」的目录画像前置使用（右键菜单无目录上下文时为空） */
   currentPath?: string
+  /** 当前页面 ID，供右键「预览」定位并自动展开预览面板 */
+  pageId?: PageId
 }
 
 export const useFileListContextMenu = ({
   selectedFiles,
   onFileSelect,
-  currentPath
+  currentPath,
+  pageId
 }: UseFileListContextMenuProps) => {
   const [contextMenu, setContextMenu] = useState<{
     x: number
@@ -212,13 +217,18 @@ export const useFileListContextMenu = ({
               icon: 'visibility',
               onClick: () => {
                 const ext = ('extension' in item ? (item as any).extension : '') || ''
-                usePreviewOverlayStore
-                  .getState()
-                  .openPreview(
-                    item.path,
-                    ('smartName' in item ? (item as any).smartName : undefined) || item.name || '',
-                    ext
-                  )
+                const previewState = usePreviewOverlayStore.getState()
+                const effectivePageId =
+                  pageId || previewState.activePageId || PAGE_IDS.REAL_DIRECTORY
+                previewState.openPreview(
+                  item.path,
+                  ('smartName' in item ? (item as any).smartName : undefined) || item.name || '',
+                  ext,
+                  effectivePageId
+                )
+                if (usePreviewOverlayStore.getState().previewMode !== 'fullscreen') {
+                  ensurePreviewPanelOpen(effectivePageId)
+                }
               }
             } as ContextMenuItem
           ]

@@ -5,6 +5,14 @@ import { toast } from '../../../common/Toast'
 import { PageId, PAGE_IDS } from '../../../../constants/page-ids'
 import { getPreviewRouteType, resolvePreviewExtension } from '../../../../lib/preview-utils'
 import { usePreviewOverlayStore } from '../../../../stores/preview-overlay-store'
+import { useLayoutSwitcherStore } from '../../../../stores/layout-switcher-store'
+import { useVirtualDirectoryStore } from '../../../../stores/virtual-directory-store'
+import {
+  getLayoutDefinition,
+  getPageLayouts,
+  isLayoutSwitcherEnabled
+} from '../../layout-switcher/layout-presets'
+import { PANEL_IDS } from '../../layout-switcher/types'
 import { FileType } from '../types'
 import {
   UnitTypeTheme,
@@ -75,6 +83,32 @@ export function resolveFilePreviewTarget(fileItem: FileType) {
     currentTime,
     highlightRange
   }
+}
+
+/**
+ * 在支持预览面板的页面中，自动确保预览面板处于打开状态（若用户此前关闭或切到无预览布局，
+ * 经由 layout-switcher-store 的确定性状态升级表自动展开预览面板）。
+ * 仅由双击、回车、右键预览、媒体跳轴等显式预览意图调用；单击同步不调用，避免强弹已关闭的面板。
+ */
+export function ensurePreviewPanelOpen(pageId?: string): void {
+  if (!pageId || !isLayoutSwitcherEnabled(pageId)) return
+  const pageAllowsPreview = getPageLayouts(pageId).some(k =>
+    getLayoutDefinition(k).panels.includes(PANEL_IDS.PREVIEW)
+  )
+  if (!pageAllowsPreview) return
+
+  const isSearchOverlay = pageId === PAGE_IDS.SEARCH_OVERLAY
+  const currentWorkspaceDirectory = useVirtualDirectoryStore.getState().currentWorkspaceDirectory
+  const effectiveWorkspaceId = isSearchOverlay
+    ? null
+    : (currentWorkspaceDirectory?.workspace_id ?? currentWorkspaceDirectory?.id)
+  const effectiveWorkspaceConfig = isSearchOverlay
+    ? null
+    : currentWorkspaceDirectory?.workspace_config
+
+  useLayoutSwitcherStore
+    .getState()
+    .openPanel(pageId, PANEL_IDS.PREVIEW, effectiveWorkspaceId, effectiveWorkspaceConfig)
 }
 
 /**
@@ -233,6 +267,9 @@ export function useFileItemActions({
           currentTime,
           highlightRange
         })
+        if (usePreviewOverlayStore.getState().previewMode !== 'fullscreen') {
+          ensurePreviewPanelOpen(effectivePageId)
+        }
       } else {
         await openFileExternally(fileItem.path)
       }
@@ -253,6 +290,9 @@ export function useFileItemActions({
         currentTime: seekSec,
         highlightRange: [startSec, endSec]
       })
+      if (usePreviewOverlayStore.getState().previewMode !== 'fullscreen') {
+        ensurePreviewPanelOpen(effectivePageId)
+      }
     },
     [fileItem, pageId]
   )

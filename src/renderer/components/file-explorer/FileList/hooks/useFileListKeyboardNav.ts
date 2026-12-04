@@ -12,7 +12,11 @@ import { usePreviewOverlayStore } from '../../../../stores/preview-overlay-store
 import { GRID_MIN_COLUMN_WIDTH } from '../constants'
 import { SEARCH_LIST_ROW_HEIGHT } from '../components/SearchListCard'
 import { FileType } from '../types'
-import { openFileExternally, resolveFilePreviewTarget } from './useFileItemActions'
+import {
+  ensurePreviewPanelOpen,
+  openFileExternally,
+  resolveFilePreviewTarget
+} from './useFileItemActions'
 
 /** Type-ahead 键盘连打缓冲区超时（ms） */
 const TYPE_AHEAD_RESET_MS = 500
@@ -249,6 +253,9 @@ export function useFileListKeyboardNav({
             currentTime,
             highlightRange
           })
+          if (usePreviewOverlayStore.getState().previewMode !== 'fullscreen') {
+            ensurePreviewPanelOpen(effectivePageId)
+          }
         } else {
           void openFileExternally(targetItem.path)
         }

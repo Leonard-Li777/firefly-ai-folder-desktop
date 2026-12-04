@@ -23,6 +23,9 @@ import { useFileItemActions, resolveFileItemMeta } from '../hooks/useFileItemAct
 import { resolvePersistedViewMode } from '../../FileExplorerLayout'
 import { useDragSelectStore } from '../../../../stores/drag-select-store'
 import { usePreviewOverlayStore } from '../../../../stores/preview-overlay-store'
+import { useLayoutSwitcherStore } from '../../../../stores/layout-switcher-store'
+import { LAYOUT_KEYS, PANEL_IDS } from '../../layout-switcher/types'
+import { PAGE_IDS } from '../../../../constants/page-ids'
 
 describe('Ticket 05: Retire Table View, Virtual Masonry Engine & useFileItemActions', () => {
   const isPathEqual = (a?: string | null, b?: string | null) =>
@@ -375,6 +378,59 @@ describe('Ticket 05: Retire Table View, Virtual Masonry Engine & useFileItemActi
     expect(fileItem.highlightRange).toEqual([10, 15])
     expect(openPreviewSpy).toHaveBeenCalled()
     openPreviewSpy.mockRestore()
+  })
+
+  it('双击支持预览的文件时，若预览面板处于关闭状态则自动打开预览面板，单击不强弹', async () => {
+    const layoutStore = useLayoutSwitcherStore.getState()
+    layoutStore.resetAll()
+    layoutStore.setPageLayout(PAGE_IDS.REAL_DIRECTORY, LAYOUT_KEYS.LIST_ONLY)
+    expect(
+      useLayoutSwitcherStore
+        .getState()
+        .getVisiblePanels(PAGE_IDS.REAL_DIRECTORY)
+        .includes(PANEL_IDS.PREVIEW)
+    ).toBe(false)
+
+    const previewableFile: any = {
+      path: 'D:/docs/demo.png',
+      name: 'demo.png',
+      extension: 'png',
+      status: 1
+    }
+
+    const { result } = renderHook(() =>
+      useFileItemActions({
+        item: previewableFile,
+        fileItem: previewableFile,
+        isDirectory: false,
+        itemPath: previewableFile.path,
+        pageId: PAGE_IDS.REAL_DIRECTORY,
+        isPathEqual
+      })
+    )
+
+    // 单击不应强弹已关闭的预览面板
+    act(() => {
+      result.current.handleSingleClickPreview()
+    })
+    expect(
+      useLayoutSwitcherStore
+        .getState()
+        .getVisiblePanels(PAGE_IDS.REAL_DIRECTORY)
+        .includes(PANEL_IDS.PREVIEW)
+    ).toBe(false)
+
+    // 双击支持预览的文件应自动展开预览面板并载入该文件
+    await act(async () => {
+      await result.current.handleDoubleClickItem()
+    })
+    expect(
+      useLayoutSwitcherStore
+        .getState()
+        .getVisiblePanels(PAGE_IDS.REAL_DIRECTORY)
+        .includes(PANEL_IDS.PREVIEW)
+    ).toBe(true)
+    expect(usePreviewOverlayStore.getState().filePath).toBe(previewableFile.path)
   })
 
   it('removes FileListTableView.tsx and RowRenderer.tsx and cleans residual table mode types', () => {
