@@ -176,6 +176,45 @@ export function computeNormalizedCentroid(vectors: number[][]): number[] | undef
   return acc
 }
 
+export interface TagEmbeddingCandidate {
+  tagKey: string
+  text: string
+}
+
+export interface EmbedMissingTagsResult {
+  saved: number
+  vectors: Map<string, number[]>
+  failedKeys: string[]
+  skippedClosedDb: boolean
+}
+
+const DEFAULT_TAG_EMBED_CHUNK_SIZE = 64
+
+function isDatabaseOpenForWrite(db: any): boolean {
+  if (!db || typeof db.prepare !== 'function') return false
+  if ('open' in db && db.open === false) return false
+  return true
+}
+
+/**
+ * 统一从 omniService.batchEmbedText 响应提取二维浮点向量矩阵，
+ * 兼容数组直出、{ vectors } 及 { embeddings } 三种响应形态。
+ */
+export function extractBatchEmbedVectors(embedRes: unknown): number[][] | undefined {
+  if (Array.isArray(embedRes)) return embedRes as number[][]
+  if (embedRes && typeof embedRes === 'object') {
+    const obj = embedRes as { vectors?: unknown; embeddings?: unknown }
+    if (Array.isArray(obj.vectors)) return obj.vectors as number[][]
+    if (Array.isArray(obj.embeddings)) return obj.embeddings as number[][]
+  }
+  return undefined
+}
+
+function resolveBatchTagEmbedTimeoutMs(profile: string, count: number): number {
+  const scaled = Math.min(30000, Math.max(15000, count * 300))
+  return profile.toLowerCase().includes('gemma') ? Math.max(45000, scaled) : scaled
+}
+
 /**
  * Phase 2：批量回写标签文本向量到本地主库 `tag_embeddings`（严禁上传云端）
  */
@@ -185,7 +224,7 @@ export function saveTagEmbeddings(
   embeddingProfile: string,
   embeddingDim: number
 ): number {
-  if (!db || typeof db.prepare !== 'function' || entries.length === 0 || embeddingDim <= 0) {
+  if (!isDatabaseOpenForWrite(db) || entries.length === 0 || embeddingDim <= 0) {
     return 0
   }
   try {
@@ -221,6 +260,129 @@ export function saveTagEmbeddings(
     )
     return 0
   }
+}
+
+/**
+ * 批量对缺失缓存的标签调用文本嵌入并回写至本地 `tag_embeddings`（严禁上传云端）。
+ * 供孤儿聚类编码与本体父节点后台补算共用，消除重复编码解析与写库逻辑。
+ */
+export async function embedAndCacheMissingTags(params: {
+  db: any
+  candidates: TagEmbeddingCandidate[]
+  existingCache?: Map<string, number[]>
+  embeddingProfile: string
+  embeddingDim: number
+  embedFn:
+    | ((
+        texts: string[],
+        options: { profile: string; dim: number; timeoutMs: number }
+      ) => Promise<unknown>)
+    | undefined
+  logLabel?: string
+  chunkSize?: number
+}): Promise<EmbedMissingTagsResult> {
+  const {
+    db,
+    candidates,
+    existingCache,
+    embeddingProfile,
+    embeddingDim,
+    embedFn,
+    logLabel = 'TagTreeQuery',
+    chunkSize = DEFAULT_TAG_EMBED_CHUNK_SIZE
+  } = params
+
+  const vectors = existingCache ?? new Map<string, number[]>()
+  const result: EmbedMissingTagsResult = {
+    saved: 0,
+    vectors,
+    failedKeys: [],
+    skippedClosedDb: false
+  }
+
+  if (
+    typeof embedFn !== 'function' ||
+    candidates.length === 0 ||
+    !embeddingProfile ||
+    embeddingDim <= 0
+  ) {
+    return result
+  }
+
+  const deduped: TagEmbeddingCandidate[] = []
+  const seenKeys = new Set<string>()
+  for (const item of candidates) {
+    const key = item.tagKey?.trim()
+    const text = item.text?.trim()
+    if (!key || !text || seenKeys.has(key) || vectors.has(key)) continue
+    seenKeys.add(key)
+    deduped.push({ tagKey: key, text })
+  }
+  if (deduped.length === 0) return result
+
+  const safeChunkSize = Math.max(1, chunkSize)
+  const toPersist: Array<{ tagKey: string; vector: number[] }> = []
+
+  for (let start = 0; start < deduped.length; start += safeChunkSize) {
+    if (db && !isDatabaseOpenForWrite(db)) {
+      result.skippedClosedDb = true
+      break
+    }
+    const chunk = deduped.slice(start, start + safeChunkSize)
+    try {
+      const embedRes = await embedFn(
+        chunk.map(c => c.text),
+        {
+          profile: embeddingProfile,
+          dim: embeddingDim,
+          timeoutMs: resolveBatchTagEmbedTimeoutMs(embeddingProfile, chunk.length)
+        }
+      )
+      if (embedRes === undefined) {
+        logger.debug(
+          LogCategory.VIRTUAL_DIRECTORY,
+          `[${logLabel}] batchEmbedText 返回空响应，本批暂缓缓存回写 (count=${chunk.length})`
+        )
+        for (const item of chunk) result.failedKeys.push(item.tagKey)
+        continue
+      }
+      const parsedVectors = extractBatchEmbedVectors(embedRes)
+      if (!parsedVectors || parsedVectors.length !== chunk.length) {
+        logger.warn(
+          LogCategory.VIRTUAL_DIRECTORY,
+          `[${logLabel}] batchEmbedText 返回向量数与请求不一致 (expected=${chunk.length}, actual=${parsedVectors?.length ?? 0})`
+        )
+        for (const item of chunk) result.failedKeys.push(item.tagKey)
+        continue
+      }
+      for (let i = 0; i < chunk.length; i++) {
+        const vec = parsedVectors[i]
+        if (Array.isArray(vec) && vec.length === embeddingDim) {
+          vectors.set(chunk[i].tagKey, vec)
+          toPersist.push({ tagKey: chunk[i].tagKey, vector: vec })
+        } else {
+          result.failedKeys.push(chunk[i].tagKey)
+        }
+      }
+    } catch (err) {
+      logger.warn(
+        LogCategory.VIRTUAL_DIRECTORY,
+        `[${logLabel}] 批量生成并回写 tag_embeddings 失败:`,
+        err
+      )
+      for (const item of chunk) result.failedKeys.push(item.tagKey)
+    }
+  }
+
+  if (toPersist.length > 0 && db) {
+    if (!isDatabaseOpenForWrite(db)) {
+      result.skippedClosedDb = true
+    } else {
+      result.saved = saveTagEmbeddings(db, toPersist, embeddingProfile, embeddingDim)
+    }
+  }
+
+  return result
 }
 
 /**

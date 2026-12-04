@@ -4,9 +4,11 @@ import { normalizeCodePath } from './tag-tree-query-path-utils'
 import {
   computeOntologyPrototypeEmbedding,
   cosineSimilarityDense,
+  embedAndCacheMissingTags,
   loadPanClusterSnapshots,
   loadUserClusterOverrides,
-  savePanClusterSnapshots
+  savePanClusterSnapshots,
+  type TagEmbeddingCandidate
 } from './pan-cluster-persistence'
 
 /** 聚类末级簇容量上限（Omni `maxLeafSize` 与 Desktop Step 6 竞争吸附共享单一事实源） */
@@ -158,9 +160,155 @@ export function buildOverrideLockSets(
   return { lockedMemberKeys, lockedClusterIds }
 }
 
+/** 本体向量后台补算失败冷却窗口（毫秒，避免引擎异常时连续轰炸） */
+const ONTOLOGY_BACKFILL_COOLDOWN_MS = 120_000
+/** 冷却表最大容量上限，防长驻进程无界膨胀 */
+const MAX_ONTOLOGY_BACKFILL_COOLDOWN_ENTRIES = 4096
+/** 示例汇总日志最多展示的缺失本体节点数 */
+const MAX_MISSING_ONTOLOGY_LOG_SAMPLES = 3
+/** 未翻译的裸受控码正则（严禁将机器码直接送入自然语言文本塔编码） */
+const RAW_CONTROLLED_CODE_TEXT_RE = /^(omw|hownet|builtin|_ext)\./i
+
+const inFlightOntologyBackfillKeys = new Set<string>()
+const cooldownOntologyBackfillKeys = new Map<string, number>()
+
+/** 清空本体父节点向量后台补算状态（供单元测试及缓存重置使用） */
+export function clearOntologyTagBackfillState(): void {
+  inFlightOntologyBackfillKeys.clear()
+  cooldownOntologyBackfillKeys.clear()
+}
+
+function buildOntologyBackfillStateKey(profile: string, dim: number, tagKey: string): string {
+  return `${profile}::${dim}::${tagKey}`
+}
+
+function recordOntologyBackfillCooldown(stateKey: string, now: number): void {
+  if (cooldownOntologyBackfillKeys.size >= MAX_ONTOLOGY_BACKFILL_COOLDOWN_ENTRIES) {
+    for (const [k, expireAt] of cooldownOntologyBackfillKeys.entries()) {
+      if (expireAt <= now) {
+        cooldownOntologyBackfillKeys.delete(k)
+      }
+    }
+    while (cooldownOntologyBackfillKeys.size >= MAX_ONTOLOGY_BACKFILL_COOLDOWN_ENTRIES) {
+      const oldestKey = cooldownOntologyBackfillKeys.keys().next().value
+      if (!oldestKey) break
+      cooldownOntologyBackfillKeys.delete(oldestKey)
+    }
+  }
+  cooldownOntologyBackfillKeys.set(stateKey, now + ONTOLOGY_BACKFILL_COOLDOWN_MS)
+}
+
+/**
+ * 方案二核心调度器：异步不阻塞后台补算暂缺缓存的受控本体父节点及其直连子节点向量，
+ * 回写本地 `tag_embeddings`（严禁上传云端），供下次构建维度树时直接命中原型吸附。
+ *
+ * - 主读路径 fire-and-forget 触发，严禁 `await` 阻塞首屏或违背 600ms 硬预算；
+ * - 具备 in-flight 单飞去重与失败冷却保护，防止并发请求重复推理；
+ * - 若调用方或单测需要等待回填落库，可显式 await 返回的 Promise（无待补项时返回 undefined）。
+ */
+export function scheduleOntologyTagEmbeddingBackfill(params: {
+  db: any
+  candidates: TagEmbeddingCandidate[]
+  embeddingProfile: string
+  embeddingDim: number
+  isOmniReady: boolean
+  embedFn:
+    | ((
+        texts: string[],
+        options: { profile: string; dim: number; timeoutMs: number }
+      ) => Promise<unknown>)
+    | undefined
+}): Promise<number> | undefined {
+  const { db, candidates, embeddingProfile, embeddingDim, isOmniReady, embedFn } = params
+  if (
+    !isOmniReady ||
+    typeof embedFn !== 'function' ||
+    !db ||
+    typeof db.prepare !== 'function' ||
+    ('open' in db && db.open === false) ||
+    candidates.length === 0 ||
+    !embeddingProfile ||
+    embeddingDim <= 0
+  ) {
+    return undefined
+  }
+
+  const now = Date.now()
+  const activeBatch: TagEmbeddingCandidate[] = []
+  const batchStateKeys: string[] = []
+  const seenKeys = new Set<string>()
+
+  for (const cand of candidates) {
+    const tagKey = cand.tagKey?.trim()
+    const text = cand.text?.trim()
+    if (!tagKey || !text || seenKeys.has(tagKey)) continue
+    seenKeys.add(tagKey)
+
+    const stateKey = buildOntologyBackfillStateKey(embeddingProfile, embeddingDim, tagKey)
+    if (inFlightOntologyBackfillKeys.has(stateKey)) continue
+    const cooldownUntil = cooldownOntologyBackfillKeys.get(stateKey)
+    if (cooldownUntil !== undefined) {
+      if (cooldownUntil > now) continue
+      cooldownOntologyBackfillKeys.delete(stateKey)
+    }
+    inFlightOntologyBackfillKeys.add(stateKey)
+    activeBatch.push({ tagKey, text })
+    batchStateKeys.push(stateKey)
+  }
+
+  if (activeBatch.length === 0) return undefined
+
+  const taskPromise = embedAndCacheMissingTags({
+    db,
+    candidates: activeBatch,
+    embeddingProfile,
+    embeddingDim,
+    embedFn,
+    logLabel: 'OntologyBackfill'
+  })
+    .then(res => {
+      if (res.failedKeys.length > 0 && !res.skippedClosedDb) {
+        const expireAtNow = Date.now()
+        for (const failedKey of res.failedKeys) {
+          recordOntologyBackfillCooldown(
+            buildOntologyBackfillStateKey(embeddingProfile, embeddingDim, failedKey),
+            expireAtNow
+          )
+        }
+      }
+      if (res.saved > 0) {
+        logger.debug(
+          LogCategory.VIRTUAL_DIRECTORY,
+          `[TagTreeQuery] 后台已补算并回写 ${res.saved} 条本体父/子节点向量缓存 (${embeddingProfile}:${embeddingDim})`
+        )
+      }
+      return res.saved
+    })
+    .catch(err => {
+      logger.warn(
+        LogCategory.VIRTUAL_DIRECTORY,
+        '[TagTreeQuery] 本体父节点后台向量补算调度异常:',
+        err
+      )
+      const expireAtNow = Date.now()
+      for (const sk of batchStateKeys) {
+        recordOntologyBackfillCooldown(sk, expireAtNow)
+      }
+      return 0
+    })
+    .finally(() => {
+      for (const sk of batchStateKeys) {
+        inFlightOntologyBackfillKeys.delete(sk)
+      }
+    })
+
+  return taskPromise
+}
+
 /**
  * Step 2：识别纯单媒体域（主域占比 >= 80%，遵循 ADR-0072）的既有本体父节点，
- * 仅从 `tag_embeddings` 本地只读缓存组装原型向量（零同步 `batchEmbedText` 推理增量）。
+ * 仅从 `tag_embeddings` 本地只读缓存组装原型向量（零同步 `batchEmbedText` 推理增量），
+ * 并收集暂缺缓存的本体父/子节点清单供调用方异步不阻塞补算。
  */
 export function buildOntologyParentPrototypes(params: {
   db: any
@@ -181,6 +329,7 @@ export function buildOntologyParentPrototypes(params: {
   ontologyParentByCode: Map<string, OntologyParentEntry>
   hierarchizedTagByCode: Map<string, DimensionTag>
   childrenByParentCode: Map<string, DimensionTag[]>
+  missingVectorCandidates: TagEmbeddingCandidate[]
 } {
   const {
     db,
@@ -261,6 +410,17 @@ export function buildOntologyParentPrototypes(params: {
     domList.push(entry)
   }
 
+  const missingVectorCandidates: TagEmbeddingCandidate[] = []
+  const seenMissingCandidateKeys = new Set<string>()
+  const collectMissingCandidate = (tag: DimensionTag) => {
+    const tagKey = (tag.code || tag.tagValue || '').trim()
+    const text = (tag.tagValue || '').trim()
+    if (!tagKey || !text || RAW_CONTROLLED_CODE_TEXT_RE.test(text)) return
+    if (seenMissingCandidateKeys.has(tagKey)) return
+    seenMissingCandidateKeys.add(tagKey)
+    missingVectorCandidates.push({ tagKey, text })
+  }
+
   if (candidateOntologyEntries.length > 0 && db) {
     const ontoKeys: string[] = []
     for (const entry of candidateOntologyEntries) {
@@ -272,6 +432,9 @@ export function buildOntologyParentPrototypes(params: {
       }
     }
     const ontoEmbCache = loadCachedTagEmbeddings(db, ontoKeys, embeddingProfile, embeddingDim)
+    let missingPrototypeCount = 0
+    const missingPrototypeSamples: string[] = []
+
     for (const entry of candidateOntologyEntries) {
       const parentVec =
         (entry.tag.code ? ontoEmbCache.get(entry.tag.code) : undefined) ||
@@ -285,11 +448,24 @@ export function buildOntologyParentPrototypes(params: {
       }
       entry.prototypeEmbedding = computeOntologyPrototypeEmbedding(parentVec, childVecs)
       if (!entry.prototypeEmbedding) {
-        logger.debug(
-          LogCategory.VIRTUAL_DIRECTORY,
-          `[TagTreeQuery] 本体父节点 ${entry.tag.tagValue}(${entry.tag.code}) 暂缺缓存向量，本次仅参与血缘与同名归并`
-        )
+        missingPrototypeCount += 1
+        if (missingPrototypeSamples.length < MAX_MISSING_ONTOLOGY_LOG_SAMPLES) {
+          const label = entry.tag.tagValue || entry.tag.code || ''
+          const idSuffix = entry.tag.code ? `(${entry.tag.code})` : ''
+          missingPrototypeSamples.push(`${label}${idSuffix}`)
+        }
+        collectMissingCandidate(entry.tag)
+        for (const ch of entry.children) {
+          collectMissingCandidate(ch)
+        }
       }
+    }
+
+    if (missingPrototypeCount > 0) {
+      logger.debug(
+        LogCategory.VIRTUAL_DIRECTORY,
+        `[TagTreeQuery] 共 ${missingPrototypeCount} 个本体父节点暂缺缓存向量，本次仅参与血缘与同名归并 (示例: ${missingPrototypeSamples.join('、')})`
+      )
     }
   }
 
@@ -297,7 +473,8 @@ export function buildOntologyParentPrototypes(params: {
     ontologyParentsByDomain,
     ontologyParentByCode,
     hierarchizedTagByCode,
-    childrenByParentCode
+    childrenByParentCode,
+    missingVectorCandidates
   }
 }
 

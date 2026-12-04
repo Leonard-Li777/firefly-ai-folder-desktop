@@ -4994,4 +4994,340 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
     expect(splitSunset.meta?.isClusterAbsorbed).toBeUndefined()
     db.close()
   })
+
+  it('方案一：多个本体父节点暂缺缓存向量时，debug 日志仅汇总输出一条且收集去重补算候选', async () => {
+    const { logger } = await import('@firefly/shared')
+    const { buildOntologyParentPrototypes } = await import('../ontology-cluster-fusion')
+
+    const db = new Database(':memory:')
+    db.exec(`
+      CREATE TABLE tag_embeddings (
+        tag_key TEXT NOT NULL,
+        embedding_profile TEXT NOT NULL,
+        embedding_dim INTEGER NOT NULL,
+        vector_blob BLOB NOT NULL,
+        updated_at INTEGER NOT NULL,
+        PRIMARY KEY (tag_key, embedding_profile, embedding_dim)
+      );
+    `)
+
+    const debugSpy = vi.spyOn(logger, 'debug')
+    try {
+      const group: DimensionGroup = {
+        id: 28,
+        name: '内容标签',
+        code: 'builtin.content_tags',
+        level: 0,
+        tags: [
+          {
+            dimensionId: 28,
+            dimensionCode: 'builtin.content_tags',
+            dimensionName: '内容标签',
+            tagValue: '清晰',
+            fileCount: 2,
+            level: 1,
+            code: 'omw.02073970.s',
+            viaParentCode: 'builtin.content_tags'
+          },
+          {
+            dimensionId: 28,
+            dimensionCode: 'builtin.content_tags',
+            dimensionName: '内容标签',
+            tagValue: '高清',
+            fileCount: 1,
+            level: 2,
+            code: 'omw.02073971.s',
+            viaParentCode: 'omw.02073970.s'
+          },
+          {
+            dimensionId: 28,
+            dimensionCode: 'builtin.content_tags',
+            dimensionName: '内容标签',
+            tagValue: '逃跑',
+            fileCount: 2,
+            level: 1,
+            code: 'omw.02075462.v',
+            viaParentCode: 'builtin.content_tags'
+          },
+          {
+            dimensionId: 28,
+            dimensionCode: 'builtin.content_tags',
+            dimensionName: '内容标签',
+            tagValue: '奔逃',
+            fileCount: 1,
+            level: 2,
+            code: 'omw.02075463.v',
+            viaParentCode: 'omw.02075462.v'
+          },
+          {
+            dimensionId: 28,
+            dimensionCode: 'builtin.content_tags',
+            dimensionName: '内容标签',
+            tagValue: '导致',
+            fileCount: 2,
+            level: 1,
+            code: 'omw.02090679.v',
+            viaParentCode: 'builtin.content_tags'
+          },
+          {
+            dimensionId: 28,
+            dimensionCode: 'builtin.content_tags',
+            dimensionName: '内容标签',
+            tagValue: 'omw.02090680.v',
+            fileCount: 1,
+            level: 2,
+            code: 'omw.02090680.v',
+            viaParentCode: 'omw.02090679.v'
+          }
+        ]
+      }
+
+      const tagDomainMap = new Map<string, any>([
+        ['omw.02073970.s', 'image'],
+        ['omw.02073971.s', 'image'],
+        ['omw.02075462.v', 'image'],
+        ['omw.02075463.v', 'image'],
+        ['omw.02090679.v', 'image'],
+        ['omw.02090680.v', 'image']
+      ])
+
+      const { missingVectorCandidates } = buildOntologyParentPrototypes({
+        db,
+        group,
+        hierarchizedTags: group.tags,
+        tagDomainMap,
+        embeddingProfile: 'classic_light',
+        embeddingDim: 384,
+        isRootDimensionCodeOrName: (g, code) => code === g.code,
+        loadCachedTagEmbeddings: () => new Map()
+      })
+
+      const summaryCalls = debugSpy.mock.calls.filter(
+        c => typeof c[1] === 'string' && c[1].includes('暂缺缓存向量')
+      )
+      expect(summaryCalls).toHaveLength(1)
+      expect(summaryCalls[0][1]).toContain('共 3 个本体父节点暂缺缓存向量')
+
+      // 未翻译裸码 omw.02090680.v 被过滤，其余 5 个有效节点均被收录
+      const candidateKeys = missingVectorCandidates.map(c => c.tagKey).sort()
+      expect(candidateKeys).toEqual([
+        'omw.02073970.s',
+        'omw.02073971.s',
+        'omw.02075462.v',
+        'omw.02075463.v',
+        'omw.02090679.v'
+      ])
+    } finally {
+      debugSpy.mockRestore()
+      db.close()
+    }
+  })
+
+  it('方案二：缺失本体向量异步后台补算写库后，下轮构建直接命中原型吸附，且单飞与失败冷却防重复轰炸', async () => {
+    clearPanDimensionClusterCache()
+    const { clearOntologyTagBackfillState, scheduleOntologyTagEmbeddingBackfill } =
+      await import('../ontology-cluster-fusion')
+
+    const db = new Database(':memory:')
+    db.exec(`
+      CREATE TABLE tag_embeddings (
+        tag_key TEXT NOT NULL,
+        embedding_profile TEXT NOT NULL,
+        embedding_dim INTEGER NOT NULL,
+        vector_blob BLOB NOT NULL,
+        updated_at INTEGER NOT NULL,
+        PRIMARY KEY (tag_key, embedding_profile, embedding_dim)
+      );
+      CREATE TABLE pan_cluster_snapshots (
+        workspace_id TEXT NOT NULL,
+        root_group_code TEXT NOT NULL,
+        media_domain TEXT NOT NULL,
+        cluster_id TEXT NOT NULL,
+        concept_code TEXT,
+        display_name TEXT NOT NULL,
+        cluster_path_json TEXT,
+        naming_tier TEXT NOT NULL,
+        centroid_blob BLOB,
+        member_tag_keys_json TEXT NOT NULL,
+        embedding_profile TEXT NOT NULL,
+        updated_at INTEGER NOT NULL,
+        PRIMARY KEY (workspace_id, root_group_code, media_domain, cluster_id)
+      );
+      CREATE TABLE user_cluster_overrides (
+        workspace_id TEXT NOT NULL,
+        root_group_code TEXT NOT NULL,
+        override_id TEXT NOT NULL,
+        override_type TEXT NOT NULL,
+        target_cluster_id TEXT NOT NULL,
+        payload_json TEXT NOT NULL,
+        updated_at INTEGER NOT NULL,
+        PRIMARY KEY (workspace_id, root_group_code, override_id)
+      );
+    `)
+
+    const makeVec384 = (axis: number, secAxis?: number, secWeight = 0): number[] => {
+      const v = new Array<number>(384).fill(0)
+      v[axis] = 1
+      if (secAxis !== undefined) v[secAxis] = secWeight
+      const norm = Math.sqrt(v.reduce((s, x) => s + x * x, 0))
+      return v.map(x => x / norm)
+    }
+
+    // 只先预置待竞争吸附的孤儿词向量，本体父节点(omw.09334396.n)及其直连子标签(omw.09359803.n)均暂缺缓存
+    saveTagEmbeddings(
+      db,
+      [{ tagKey: '_ext.sunset_backfill', vector: makeVec384(5, 6, 0.2) }],
+      'classic_light',
+      384
+    )
+
+    vi.mocked(omniService.isReady).mockReturnValue(true)
+    vi.mocked(omniService.clusterDocuments).mockResolvedValue({
+      success: true,
+      result: { clusters: [], unclassifiedFiles: [], durationMs: 1 }
+    } as any)
+    vi.mocked(omniService.batchEmbedText).mockResolvedValueOnce({
+      vectors: [makeVec384(5), makeVec384(5, 7, 0.1)],
+      count: 2,
+      dim: 384,
+      profile: 'classic_light',
+      durationMs: 3
+    } as any)
+
+    const createGroup = (): DimensionGroup => ({
+      id: 28,
+      name: '内容标签',
+      code: 'builtin.content_tags',
+      level: 0,
+      metadata: { flag: { isPanDimension: true } },
+      tags: [
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '自然景观',
+          fileCount: 2,
+          level: 1,
+          code: 'omw.09334396.n',
+          codePath: '/builtin.content_tags/omw.09334396.n',
+          namePath: '/内容标签/自然景观',
+          viaParentCode: 'builtin.content_tags',
+          meta: { mediaDomain: 'image' }
+        },
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '山脉',
+          fileCount: 2,
+          level: 2,
+          code: 'omw.09359803.n',
+          codePath: '/builtin.content_tags/omw.09334396.n/omw.09359803.n',
+          namePath: '/内容标签/自然景观/山脉',
+          viaParentCode: 'omw.09334396.n',
+          parentCodes: ['omw.09334396.n'],
+          meta: { mediaDomain: 'image' }
+        },
+        {
+          dimensionId: 28,
+          dimensionCode: 'builtin.content_tags',
+          dimensionName: '内容标签',
+          tagValue: '金色晚霞',
+          fileCount: 1,
+          level: 1,
+          code: '_ext.sunset_backfill',
+          codePath: '/builtin.content_tags/_ext.sunset_backfill',
+          namePath: '/内容标签/金色晚霞',
+          viaParentCode: 'builtin.content_tags',
+          meta: { mediaDomain: 'image' }
+        }
+      ]
+    })
+
+    const tagFilesMap = new Map<string, Set<string>>([
+      ['omw.09334396.n', new Set(['img_1.jpg'])],
+      ['omw.09359803.n', new Set(['img_1.jpg'])],
+      ['_ext.sunset_backfill', new Set(['img_2.jpg'])]
+    ])
+
+    const ctx: any = {
+      db,
+      _omniChildrenMap: new Map<string, Set<string>>(),
+      _panClusterChildrenMap: new Map<string, Set<string>>(),
+      _panClusterOwnedKeysByRoot: new Map<string, Set<string>>(),
+      ...tagTreeQueryDimensionTreeMixin
+    }
+
+    // 首轮：本体父节点无缓存向量，不阻塞返回，孤儿留在根目录；但已异步排队补算
+    const group1 = createGroup()
+    await ctx.clusterSinglePanDimensionGroup(group1, {}, tagFilesMap, { workspaceId: 'ws_bf' })
+    expect(group1.tags.find(t => t.code === '_ext.sunset_backfill')!.viaParentCode).toBe(
+      'builtin.content_tags'
+    )
+
+    // 等待异步后台补算完成落库
+    await vi.waitFor(() => {
+      const cnt = (
+        db
+          .prepare(
+            `SELECT COUNT(*) AS cnt FROM tag_embeddings WHERE tag_key IN ('omw.09334396.n', 'omw.09359803.n')`
+          )
+          .get() as { cnt: number }
+      ).cnt
+      expect(cnt).toBe(2)
+    })
+
+    expect(omniService.batchEmbedText).toHaveBeenCalledTimes(1)
+    expect(omniService.batchEmbedText).toHaveBeenCalledWith(
+      ['自然景观', '山脉'],
+      expect.objectContaining({
+        profile: 'classic_light',
+        dim: 384
+      })
+    )
+
+    // 次轮：命中刚补算入库的 tag_embeddings，孤儿 _ext.sunset_backfill 成功吸附进 自然景观
+    clearPanDimensionClusterCache()
+    const group2 = createGroup()
+    await ctx.clusterSinglePanDimensionGroup(group2, {}, tagFilesMap, { workspaceId: 'ws_bf' })
+    const absorbedSunset = group2.tags.find(t => t.code === '_ext.sunset_backfill')!
+    expect(absorbedSunset.viaParentCode).toBe('omw.09334396.n')
+    expect(absorbedSunset.meta?.isClusterAbsorbed).toBe(true)
+
+    // 验证单飞并发防重 + 失败冷却拦截重复调用
+    clearOntologyTagBackfillState()
+    const failingEmbed = vi.fn().mockRejectedValue(new Error('omni offline'))
+    const p1 = scheduleOntologyTagEmbeddingBackfill({
+      db,
+      candidates: [{ tagKey: 'omw.fail_key', text: '失败测试词' }],
+      embeddingProfile: 'classic_light',
+      embeddingDim: 384,
+      isOmniReady: true,
+      embedFn: failingEmbed
+    })
+    // in-flight 并发重复触发立即短路返回 undefined
+    const pDup = scheduleOntologyTagEmbeddingBackfill({
+      db,
+      candidates: [{ tagKey: 'omw.fail_key', text: '失败测试词' }],
+      embeddingProfile: 'classic_light',
+      embeddingDim: 384,
+      isOmniReady: true,
+      embedFn: failingEmbed
+    })
+    expect(pDup).toBeUndefined()
+    await expect(p1).resolves.toBe(0)
+    // 冷却期内再次请求同样被拦截
+    const pCooldown = scheduleOntologyTagEmbeddingBackfill({
+      db,
+      candidates: [{ tagKey: 'omw.fail_key', text: '失败测试词' }],
+      embeddingProfile: 'classic_light',
+      embeddingDim: 384,
+      isOmniReady: true,
+      embedFn: failingEmbed
+    })
+    expect(pCooldown).toBeUndefined()
+    expect(failingEmbed).toHaveBeenCalledTimes(1)
+
+    db.close()
+  })
 })

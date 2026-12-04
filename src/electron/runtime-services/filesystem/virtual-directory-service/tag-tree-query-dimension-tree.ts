@@ -49,12 +49,12 @@ import {
   applyUserClusterOverrides,
   buildStableClusterId,
   computeNormalizedCentroid,
+  embedAndCacheMissingTags,
   loadPanClusterSnapshots,
   loadUserClusterOverrides,
   normalizeClusterPath,
   resolvePanClusterSnapshotProfileKey,
   savePanClusterSnapshots,
-  saveTagEmbeddings,
   shouldTriggerFullRecluster,
   tryIncrementalCentroidAbsorb
 } from './pan-cluster-persistence'
@@ -62,8 +62,10 @@ import {
   MAX_CLUSTER_LEAF_CAPACITY,
   buildOntologyParentPrototypes,
   buildOverrideLockSets,
+  clearOntologyTagBackfillState,
   extractTagHypernymPaths,
   runPostClusterPrototypeCompetition,
+  scheduleOntologyTagEmbeddingBackfill,
   syncAbsorbedOntologyAncestors,
   type ActiveLeafClusterTarget,
   type OntologyParentEntry
@@ -681,6 +683,7 @@ function fallbackClusterTags(
 export function clearPanDimensionClusterCache(): void {
   panDimensionClusterCache.clear()
   inFlightClusterDomainMap.clear()
+  clearOntologyTagBackfillState()
 }
 
 /**
@@ -3966,17 +3969,38 @@ export const tagTreeQueryDimensionTreeMixin = {
         (t.code && lockedMemberKeys.has(t.code)) || (t.tagValue && lockedMemberKeys.has(t.tagValue))
       )
 
-    const { ontologyParentsByDomain, hierarchizedTagByCode, childrenByParentCode } =
-      buildOntologyParentPrototypes({
+    const {
+      ontologyParentsByDomain,
+      hierarchizedTagByCode,
+      childrenByParentCode,
+      missingVectorCandidates
+    } = buildOntologyParentPrototypes({
+      db: (this as any).db,
+      group: g,
+      hierarchizedTags,
+      tagDomainMap,
+      embeddingProfile: activeEmbProfile,
+      embeddingDim: activeEmbDim,
+      isRootDimensionCodeOrName,
+      loadCachedTagEmbeddings
+    })
+
+    // 方案二闭环：异步不阻塞后台补算暂缺缓存的本体父/子节点向量（不 await，严格守住首屏 0ms 增量红线）
+    if (
+      missingVectorCandidates.length > 0 &&
+      typeof omniService?.isReady === 'function' &&
+      omniService.isReady() &&
+      typeof (omniService as any)?.batchEmbedText === 'function'
+    ) {
+      void scheduleOntologyTagEmbeddingBackfill({
         db: (this as any).db,
-        group: g,
-        hierarchizedTags,
-        tagDomainMap,
+        candidates: missingVectorCandidates,
         embeddingProfile: activeEmbProfile,
         embeddingDim: activeEmbDim,
-        isRootDimensionCodeOrName,
-        loadCachedTagEmbeddings
+        isOmniReady: true,
+        embedFn: (texts, embedOpts) => (omniService as any).batchEmbedText(texts, embedOpts)
       })
+    }
 
     // Step 3：直连受控血缘快速归并（仅血缘直连，不做贪心向量吸附）+ 按媒体域拆分待聚类池
     const assignedMemberTags = new Set<DimensionTag>()
@@ -5047,43 +5071,15 @@ export const tagTreeQueryDimensionTreeMixin = {
         }
       }
       if (missingTags.length > 0 && typeof (omniService as any)?.batchEmbedText === 'function') {
-        try {
-          const dynamicTimeoutMs = Math.min(30000, Math.max(15000, missingTags.length * 300))
-          const embedRes = await (omniService as any).batchEmbedText(
-            missingTags.map(m => m.text),
-            {
-              profile: embeddingProfile,
-              dim: embeddingDim,
-              timeoutMs: dynamicTimeoutMs
-            }
-          )
-          const vectors: number[][] | undefined = Array.isArray(embedRes)
-            ? embedRes
-            : Array.isArray(embedRes?.vectors)
-              ? embedRes.vectors
-              : Array.isArray(embedRes?.embeddings)
-                ? embedRes.embeddings
-                : undefined
-          if (vectors && vectors.length === missingTags.length) {
-            const toPersist: Array<{ tagKey: string; vector: number[] }> = []
-            for (let i = 0; i < missingTags.length; i++) {
-              const vec = vectors[i]
-              if (Array.isArray(vec) && vec.length === embeddingDim) {
-                cachedTagEmbeddings.set(missingTags[i].tagKey, vec)
-                toPersist.push({ tagKey: missingTags[i].tagKey, vector: vec })
-              }
-            }
-            if (toPersist.length > 0) {
-              saveTagEmbeddings(this.db, toPersist, embeddingProfile, embeddingDim)
-            }
-          }
-        } catch (err) {
-          logger.warn(
-            LogCategory.VIRTUAL_DIRECTORY,
-            `[TagTreeQuery] 批量生成并回写 tag_embeddings 失败 (${domain})，交由 Omni JIT 兜底:`,
-            err
-          )
-        }
+        await embedAndCacheMissingTags({
+          db: this.db,
+          candidates: missingTags,
+          existingCache: cachedTagEmbeddings,
+          embeddingProfile,
+          embeddingDim,
+          embedFn: (texts, embedOpts) => (omniService as any).batchEmbedText(texts, embedOpts),
+          logLabel: `TagTreeQuery:${domain}`
+        })
       }
 
       // 采样每个标签的关联文件指纹集（至多 20 个）并批量采集 zvec 文件质心向量
