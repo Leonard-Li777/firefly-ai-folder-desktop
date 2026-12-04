@@ -93,6 +93,8 @@ jobs:
             ls -lh apps/desktop/build/presetResources/taxonomy/
           fi
       - name: 重跑受控概念生成器并断言零漂移
+        env:
+          FFP_MASTER_KEY_HEX: ${{ secrets.FFP_MASTER_KEY_HEX }}
         run: node scripts/taxonomy/verify-derived-assets.js
       - name: 重跑 C 轨生成器并断言零漂移（模板/维度配置/10 语/语言规则）
         run: node scripts/verify-c-track-derivation.js
