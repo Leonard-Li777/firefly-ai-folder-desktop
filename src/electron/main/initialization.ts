@@ -641,6 +641,8 @@ export function runDeferredStartupChain(): Promise<void> {
       if (initMode !== 'cloud' && initMode !== 'disabled') {
         const tier2Online = await engineBridgeService.ensureRunning().catch(() => false)
         mark(tier2Online ? 'engine:ready' : 'engine:failed')
+      } else {
+        mark('engine:skipped')
       }
     } catch (err) {
       mark('engine:failed')
@@ -796,6 +798,8 @@ export async function initializeMinimalServices(options?: {
       if (initMode !== 'cloud' && initMode !== 'disabled') {
         const tier2Online = await engineBridgeService.ensureRunning().catch(() => false)
         mark(tier2Online ? 'engine:ready' : 'engine:failed')
+      } else {
+        mark('engine:skipped')
       }
     } catch (bridgeError) {
       mark('engine:failed')
@@ -875,8 +879,10 @@ export async function initializeFullServices(): Promise<void> {
     const fullInitMode = ConfigOrchestrator.getInstance().getValue<string>('AI_SERVICE_MODE')
 
     if (fullInitMode === 'cloud') {
+      mark('engine:skipped')
       logger.debug(LogCategory.MAIN, '当前为云端模式，跳过本地 AI 引擎初始化')
     } else if (fullInitMode === 'disabled') {
+      mark('engine:skipped')
       logger.debug(LogCategory.MAIN, '当前为禁用模式，跳过本地 AI 引擎初始化')
     } else {
       logger.debug(LogCategory.MAIN, '本地模式：启动阶段自适应拉起 Tier 2 引擎模型推理服务')
@@ -886,6 +892,7 @@ export async function initializeFullServices(): Promise<void> {
           const { engineBridgeService } = await import('../runtime-services/engine-bridge')
           const targetMode = analysisQueueService.determineIntentMode()
           if (!targetMode) {
+            mark('engine:skipped')
             logger.debug(
               LogCategory.MAIN,
               '[EngineBridge] 启动阶段判定当前无需拉起引擎模型（分析模式为标准分析且无高维修正需求）'

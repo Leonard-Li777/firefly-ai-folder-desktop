@@ -381,7 +381,8 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
   } = useFileListContextMenu({
     selectedFiles,
     onFileSelect: stableOnFileSelect,
-    currentPath
+    currentPath,
+    pageId
   })
 
   const showAnalysisConfirmModal = useAnalysisQueueStore(s => s.showConfirmModal)
