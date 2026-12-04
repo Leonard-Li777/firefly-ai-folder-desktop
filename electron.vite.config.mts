@@ -1189,6 +1189,9 @@ export default defineConfig(({ command, mode }) => {
         format: 'es'
       },
       optimizeDeps: {
+        // jieba-wasm 浏览器版通过 new URL('jieba_rs_wasm_bg.wasm', import.meta.url) 定位 wasm，
+        // 若被 Vite 预构建进 .vite/deps/ 会丢失相对 wasm 文件导致初始化失败
+        exclude: ['jieba-wasm'],
         include: [
           'jszip',
           'jszip > jszip/dist/jszip.min.js',

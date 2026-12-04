@@ -109,6 +109,13 @@ describe('Ticket 05: Retire Table View, Virtual Masonry Engine & useFileItemActi
     expect(next.itemsByIndex[1].height).toBe(180)
     expect(next.itemsByIndex[3].top).toBe(196)
     expect(next.itemsByIndex[2].top).not.toBe(next.itemsByIndex[3].top)
+
+    // 超高长图（如 1200px，远超 2.85x 估算上限）必须保留完整实测高度，绝不被截断或被下方卡片覆盖
+    const tallRes = proCalibrateExact(next, [{ index: 0, height: 1200 }])
+    expect(tallRes).not.toBeNull()
+    expect(tallRes!.layout.itemsByIndex[0].height).toBe(1200)
+    expect(tallRes!.layout.itemsByIndex[0].bottom).toBe(1200)
+    expect(tallRes!.layout.itemsByIndex[2].top).toBe(1216)
   })
 
   it('mounts < 80 card DOM nodes for 5,000 items in VirtualMasonryView and updates window on scroll', () => {
