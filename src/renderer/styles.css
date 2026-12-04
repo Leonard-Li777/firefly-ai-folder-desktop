@@ -104,8 +104,8 @@
   --sidebar-border: oklch(0.22 0.05 250);
   --sidebar-ring: oklch(0.62 0.16 230);
 
-  /* 暗色层次主要来自亮度台阶；描边与阴影沿用原有强度，确保本次改动不影响暗色观感 */
-  --surface-border: color-mix(in oklch, var(--border) 10%, transparent);
+  /* 暗色层次主要来自亮度台阶；描边与阴影沿用原有强度，统一用 in srgb 避免低色度偏色 */
+  --surface-border: color-mix(in srgb, var(--border) 10%, transparent);
   --elevation-1: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
   --elevation-2: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
   --elevation-3: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
