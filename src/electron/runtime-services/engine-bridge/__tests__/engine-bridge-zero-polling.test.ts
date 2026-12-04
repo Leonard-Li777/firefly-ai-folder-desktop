@@ -731,7 +731,9 @@ describe('EngineBridgeService 零轮询单循环状态机与双阶看门狗 (AC-
     globalThis.fetch = vi.fn().mockImplementation((url: string) => {
       if (String(url).includes('/api/engine/events')) {
         sseCount++
-        return Promise.resolve(new Response(sseCount === 1 ? sse1.stream : sse2.stream, { status: 200 }))
+        return Promise.resolve(
+          new Response(sseCount === 1 ? sse1.stream : sse2.stream, { status: 200 })
+        )
       }
       return Promise.resolve(new Response('{}', { status: 404 }))
     }) as any
@@ -769,6 +771,57 @@ describe('EngineBridgeService 零轮询单循环状态机与双阶看门狗 (AC-
     expect(service.getStreamState()).toBe('streaming')
   })
 
+  it('AC-11: applyOffline 后同实例同 revision 探活与 ensureRunning 复用可恢复在线并唤醒 Dormant SSE', async () => {
+    let sseConnectCount = 0
+    const statusPayload = {
+      status: 'ready',
+      pid: process.pid,
+      instance_id: 'same-inst-idle',
+      revision: 11,
+      current_model: 'MNN-Pocket-0.3B-Instruct-Q4_1.gguf',
+      user_data_dir: tempUserDataDir
+    }
+
+    globalThis.fetch = vi.fn().mockImplementation((url: string) => {
+      if (String(url).includes('/api/engine/status')) {
+        return Promise.resolve(new Response(JSON.stringify(statusPayload), { status: 200 }))
+      }
+      if (String(url).includes('/api/engine/events')) {
+        sseConnectCount++
+        const sse = createControllableSseStream()
+        return Promise.resolve(new Response(sse.stream, { status: 200 }))
+      }
+      return Promise.resolve(new Response('[]', { status: 200 }))
+    }) as any
+
+    service = EngineBridgeService.createForTest({
+      userDataPath: tempUserDataDir,
+      disableAutoBootstrap: true
+    })
+
+    // 1. 初始在线，revision=11
+    service.applyStatus(statusPayload)
+    await flushMicrotasks()
+    expect(service.getSnapshot().connected).toBe(true)
+
+    // 2. 瞬断触发离线（模拟 SSE 断连/Dormant 场景），引擎本体保持存活且 revision 仍为 11
+    service.applyOffline()
+    await flushMicrotasks()
+    expect(service.getSnapshot().connected).toBe(false)
+    expect(service.getStreamState()).toBe('dormant')
+    const sseBeforeReuse = sseConnectCount
+
+    // 3. 用户点击「打开萤核AI引擎」触发 ensureRunning({ force: true })，复用同实例同 revision=11
+    const ok = await service.ensureRunning({ force: true })
+    await flushMicrotasks()
+
+    expect(ok).toBe(true)
+    expect(service.getSnapshot().connected).toBe(true)
+    expect(service.getEngineStatus()?.status).toBe('ready')
+    expect(service.getEngineStatus()?.revision).toBe(11)
+    expect(sseConnectCount).toBe(sseBeforeReuse + 1)
+  })
+
   it('AC-10: 源码契约确认零周期轮询、真实接入 SSE 与 ServiceDiscoveryFile', () => {
     const sourcePath = path.resolve(
       __dirname,
@@ -783,5 +836,44 @@ describe('EngineBridgeService 零轮询单循环状态机与双阶看门狗 (AC-
     expect(source).toContain('ServiceDiscoveryFile')
     expect(source).toContain('readWithWatchdog')
     expect(source).toContain('sleepCancellable')
+  })
+
+  it('AC-11: applyStatus 在 error 态同步 last_error，在 stopped 态不误清 lastError，仅在 starting/ready 时清空', () => {
+    service = EngineBridgeService.createForTest({
+      userDataPath: tempUserDataDir,
+      disableAutoBootstrap: true
+    })
+
+    // 1. 引擎推送 error 状态附带 last_error
+    service.applyStatus({
+      status: 'error',
+      pid: process.pid,
+      instance_id: 'inst-ac11',
+      revision: 1,
+      last_error: '未检测到已安装或硬件兼容的计算引擎，请先在引擎管理中下载适配引擎包'
+    })
+    expect(service.getSnapshot().lastError).toBe(
+      '未检测到已安装或硬件兼容的计算引擎，请先在引擎管理中下载适配引擎包'
+    )
+
+    // 2. 引擎切到 stopped（无 last_error）时不得覆盖/清空已记录的启动失败原因
+    service.applyStatus({
+      status: 'stopped',
+      pid: process.pid,
+      instance_id: 'inst-ac11',
+      revision: 2
+    })
+    expect(service.getSnapshot().lastError).toBe(
+      '未检测到已安装或硬件兼容的计算引擎，请先在引擎管理中下载适配引擎包'
+    )
+
+    // 3. 引擎进入 starting 或 ready 时清空 lastError
+    service.applyStatus({
+      status: 'starting',
+      pid: process.pid,
+      instance_id: 'inst-ac11',
+      revision: 3
+    })
+    expect(service.getSnapshot().lastError).toBeNull()
   })
 })

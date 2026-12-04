@@ -153,4 +153,48 @@ describe('AIServiceErrorDialog 点击查看原因弹窗渲染锁', () => {
       expect(initMock).toHaveBeenCalledTimes(1)
     })
   })
+
+  it('点击「重试启动」但 engineBridge.start() 返回 false 时不关闭弹窗，避免静默吞掉启动失败', async () => {
+    const startMock = vi.fn().mockResolvedValue(false)
+    const initMock = vi.fn().mockResolvedValue({ success: true })
+    const onClose = vi.fn()
+    ;(window as any).electronAPI = {
+      engineBridge: { start: startMock },
+      aiService: {
+        initialize: initMock,
+        getStatus: vi.fn().mockResolvedValue(AIServiceStatus.ERROR),
+        getCurrentPhase: vi.fn().mockResolvedValue('runtime'),
+        getCapabilities: vi.fn().mockResolvedValue(null)
+      }
+    }
+
+    render(<AIServiceErrorDialog open={true} onClose={onClose} />)
+
+    const retryBtn = screen.getByRole('button', { name: /重试启动/ })
+    fireEvent.click(retryBtn)
+
+    await vi.waitFor(() => {
+      expect(startMock).toHaveBeenCalledTimes(1)
+    })
+    expect(initMock).not.toHaveBeenCalled()
+    expect(onClose).not.toHaveBeenCalled()
+  })
+
+  it('已有其他操作按钮的可重试错误（如模型加载失败）仍提供「重试启动」按钮', () => {
+    useAIServiceStore.setState({
+      error: {
+        code: 'MODEL_LOAD_FAILED',
+        message: '模型加载失败',
+        details: 'GGUF 文件损坏或显存不足',
+        recoverable: true,
+        timestamp: Date.now()
+      } as any,
+      status: AIServiceStatus.ERROR,
+      isErrorDialogOpen: true
+    })
+
+    render(<AIServiceErrorDialog open={true} onClose={vi.fn()} onOpenSettings={vi.fn()} />)
+
+    expect(screen.getByRole('button', { name: /重试启动/ })).toBeTruthy()
+  })
 })

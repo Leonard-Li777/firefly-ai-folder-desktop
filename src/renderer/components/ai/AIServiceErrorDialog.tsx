@@ -15,7 +15,7 @@ import {
   XCircle,
   Zap
 } from 'lucide-react'
-import { AIErrorType, AIServiceError, SettingsCategory } from '@firefly/types'
+import { AIErrorType, AIServiceError, AIServiceStatus, SettingsCategory } from '@firefly/types'
 import {
   Dialog,
   DialogContent,
@@ -151,11 +151,11 @@ export const AIServiceErrorDialog: React.FC<IAIServiceErrorDialogProps> = ({
           'AIServiceErrorDialog'
         )
       }
-      // storeError 仅为无具体详情的通用未知错误时，优先补全引擎侧真实错误信息
+      // storeError 仅为无具体详情的通用兜底错误时，优先补全引擎侧真实错误信息（严禁使用 t() 做等值判定）
       if (
         normalizedEngineLastError &&
         storeError.code === AIErrorType.UNKNOWN_ERROR &&
-        (!storeError.details || storeError.details === t('AI服务异常'))
+        (!storeError.details || Boolean((storeError.context as any)?.isGenericFallback))
       ) {
         const normalized = ErrorNormalizer.normalize(normalizedEngineLastError, undefined, 'engine')
         return { ...normalized, context: { ...(normalized.context || {}), source: 'engine' } }
@@ -180,11 +180,12 @@ export const AIServiceErrorDialog: React.FC<IAIServiceErrorDialogProps> = ({
     // 弹窗已由用户主动打开但所有错误字段均为空（例如 serviceStatus === ERROR 但未附带 error 载荷）：
     // 构造规范化兜底错误对象，避免组件返回 null 导致点击「AI服务异常，点击查看原因」无响应
     if (open) {
-      return ErrorNormalizer.normalize(
+      const fallback = ErrorNormalizer.normalize(
         t('AI服务异常'),
         AIErrorType.UNKNOWN_ERROR,
         'AIServiceErrorDialog'
       )
+      return { ...fallback, context: { ...(fallback.context || {}), isGenericFallback: true } }
     }
     return null
   }, [storeError, lastError, modelMode, engineLastError, open])
@@ -192,15 +193,22 @@ export const AIServiceErrorDialog: React.FC<IAIServiceErrorDialogProps> = ({
   // PRD-0049：原「以 CPU 模式启动」入口已清退（引擎切换归萤核AI引擎 engineBridge.switchBackend）
 
   /**
-   * 处理重试：非云端模式下先强制唤醒/拉起外部引擎（重置熔断器与节流窗口），再触发 AI 服务初始化
+   * 处理重试：非云端模式下先强制唤醒/拉起外部引擎（重置熔断器与节流窗口），
+   * 仅在拉起与初始化均成功后才关闭弹窗，避免失败时「弹窗消失但服务仍异常」
    */
   const handleRetry = useCallback(async () => {
     try {
-      if (modelMode !== 'cloud') {
-        await window.electronAPI?.engineBridge?.start?.()
+      if (modelMode !== 'cloud' && window.electronAPI?.engineBridge?.start) {
+        const started = await window.electronAPI.engineBridge.start()
+        if (!started) {
+          logger.warn(LogCategory.AI_SERVICE, '重试拉起外部引擎失败，保留错误弹窗')
+          return
+        }
       }
       await initializeAIService()
-      onClose()
+      if (useAIServiceStore.getState().status !== AIServiceStatus.ERROR) {
+        onClose()
+      }
     } catch (error) {
       // 错误会被store自动处理
       logger.error(LogCategory.AI_SERVICE, '重试初始化失败:', error)
@@ -343,16 +351,17 @@ export const AIServiceErrorDialog: React.FC<IAIServiceErrorDialogProps> = ({
         })
       }
 
-      // 兜底按钮：如果没有其他按钮，显示查看设置
-      if (actions.length === 0) {
-        // 如果可以重试，提供重试按钮
-        if (aiError.canRetry) {
-          actions.push({
-            label: t('重试启动'),
-            action: handleRetry,
-            variant: actions.length === 0 ? 'default' : 'secondary'
-          })
-        }
+      // 只要错误允许重试，就提供重试启动入口（不与 actions.length === 0 绑定，确保模型加载/显存类错误也可一键重试）
+      if (aiError.canRetry) {
+        actions.push({
+          label: t('重试启动'),
+          action: handleRetry,
+          variant: actions.length === 0 ? 'default' : 'secondary'
+        })
+      }
+
+      // 兜底按钮：如果没有其他设置类按钮，显示查看设置
+      if (actions.length === 0 || (actions.length === 1 && aiError.canRetry)) {
         actions.push({
           label: t('查看设置'),
           action: () => onOpenSettings?.(),
@@ -398,7 +407,14 @@ export const AIServiceErrorDialog: React.FC<IAIServiceErrorDialogProps> = ({
         actions
       }
     },
-    [handleRetry, onOpenSettings, handleSwitchToCloud]
+    [
+      handleRetry,
+      handleRedeploy,
+      handleSwitchToCloud,
+      handleSwitchToSimple,
+      onOpenSettings,
+      onClose
+    ]
   )
 
   // 使用 useMemo 缓存错误信息

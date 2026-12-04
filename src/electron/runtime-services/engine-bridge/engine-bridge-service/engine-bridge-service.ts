@@ -188,6 +188,8 @@ export class EngineBridgeService {
   private lastBackendMatchType: 'best' | 'compatible' | 'fallback' | null = null
   /** 引擎列表拉取防抖标志（与模型计数同策略，避免并发重复拉取） */
   private engineListFetching = false
+  /** 引擎列表请求在途期间若再次收到状态变更通知，记录脏标记并在当前请求结束后补拉一次，避免吞掉刚安装完成事件 */
+  private pendingEngineListRefresh = false
   /** 操作系统原生进程树与 JobObject 管理中心 (Ticket 02) */
   private readonly processTreeManager: ProcessTreeManager = processTreeManager
   /** 引擎思考模式同步 in-flight Promise（并发调用共享同一次同步，均可 await 到完成） */
@@ -1151,7 +1153,9 @@ export class EngineBridgeService {
       this.lastAppliedInstanceId = data.instance_id
     }
     if (typeof data.revision === 'number' && Number.isFinite(data.revision) && data.revision > 0) {
-      if (data.revision <= this.lastAppliedRevision) {
+      // 仅在当前已在线（lastRawStatus 非空）时按 revision 丢弃乱序/重复帧；
+      // 离线恢复期间必须放行同实例同 revision 快照，否则引擎空闲无状态变更时 Desktop 会永久卡在「未连接」
+      if (this.lastRawStatus !== null && data.revision <= this.lastAppliedRevision) {
         return
       }
       this.lastAppliedRevision = data.revision
@@ -1179,7 +1183,8 @@ export class EngineBridgeService {
       this.lastKnownModel = currentModel
     }
     // 同步引擎侧真实错误信息：严禁在引擎上报 status=error 或携带 last_error 时无条件清空，
-    // 否则桌面端错误弹窗永远退回「发生未知错误 / 详细信息: AI服务异常」
+    // 否则桌面端错误弹窗永远退回「发生未知错误 / 详细信息: AI服务异常」；
+    // stopped 态亦保留 startService() 刚记录的失败原因，仅在服务真正进入启动/就绪/处理态时清错。
     const incomingEngineError =
       (typeof data.last_error === 'string' && data.last_error.trim()) ||
       (typeof data.error === 'string' && data.error.trim()) ||
@@ -1193,9 +1198,6 @@ export class EngineBridgeService {
       data.status === 'starting'
     ) {
       // 推理服务已进入启动/就绪/处理态：清掉历史启动超时等陈旧错误，避免「已就绪却仍显示超时」
-      this.lastError = null
-    } else if (this.hasInstalledEngines !== false) {
-      // stopped 且非未安装待命态：清掉历史启动超时等陈旧桥接错误
       this.lastError = null
     }
     const errorChanged = this.lastError !== prevLastError
@@ -1300,6 +1302,10 @@ export class EngineBridgeService {
     this.connectedTarget = null
     const wasOnline = this.lastRawStatus !== null
     this.lastRawStatus = null
+    // 离线时同步清空 revision 水位与实例 ID：防止同一引擎实例在空闲（revision 未递增）状态下
+    // 被 healthCheck / SSE 重新采纳时命中 `revision <= lastAppliedRevision` 导致永久无法恢复在线
+    this.lastAppliedRevision = 0
+    this.lastAppliedInstanceId = null
     if (wasOnline && !this.isStopping) {
       this.broadcastStatus()
     }
@@ -1937,7 +1943,12 @@ export class EngineBridgeService {
    * Footer 仅在 matchType === 'compatible' 时展示「兼容模式」，与引擎管理列表标记保持一致。
    */
   private async refreshBackendMatchType(): Promise<void> {
-    if (!this.lastRawStatus || this.engineListFetching) return
+    if (!this.lastRawStatus) return
+    if (this.engineListFetching) {
+      // 并发请求在途时登记补刷标记，避免吞掉引擎下载完成后推送的 SSE 状态变更
+      this.pendingEngineListRefresh = true
+      return
+    }
     this.engineListFetching = true
     try {
       const res = await fetch(`${this.baseUrl}${ENGINE_LIST_PATH}`, {
@@ -1956,17 +1967,21 @@ export class EngineBridgeService {
           const hasAnyInstalled = list.some(e => e?.isInstalled === true || e?.installed === true)
           this.hasInstalledEngines = hasAnyInstalled
           // 引擎从未安装（false）变为已安装（true）：清除旧的未安装错误并自动拉起推理服务，
-          // 解决「初始未安装 llama.cpp 导致失败、后续自动下载安装完成后仍停在 stopped 不拉起」问题
+          // 同时覆盖 stopped 与 error 两种前态，并以 explicit=true 穿透 error 保护门禁
           if (prevHasInstalled === false && hasAnyInstalled) {
             this.lastError = null
             this.lastImplicitStartAt = 0
             this.broadcastStatus()
-            if (this.lastRawStatus?.status === 'stopped' && (await this.shouldEngineRun())) {
+            const curStatus = this.lastRawStatus?.status
+            if (
+              (curStatus === 'stopped' || curStatus === 'error') &&
+              (await this.shouldEngineRun())
+            ) {
               logger.info(
                 LogCategory.SYSTEM,
-                '[EngineBridge] 检测到计算引擎已安装就绪，自动拉起推理服务'
+                `[EngineBridge] 检测到计算引擎已安装就绪（前态=${curStatus}），自动拉起推理服务`
               )
-              this.triggerServiceStartIfNeeded(false, this.lastRawStatus)
+              this.triggerServiceStartIfNeeded(true, this.lastRawStatus)
             }
           }
         }
@@ -1987,6 +2002,10 @@ export class EngineBridgeService {
       logger.debug(LogCategory.SYSTEM, '[EngineBridge] 拉取引擎列表失败（适配类型缺省）:', err)
     } finally {
       this.engineListFetching = false
+      if (this.pendingEngineListRefresh && this.lastRawStatus) {
+        this.pendingEngineListRefresh = false
+        void this.refreshBackendMatchType()
+      }
     }
   }
 
@@ -2075,6 +2094,10 @@ export class EngineBridgeService {
       // 同时清零隐式启动节流窗口：否则隐式启动失败后 30s 内用户点「启动」会被节流挡住，
       // 且因返回 true 而表现为「点了没反应」
       this.lastImplicitStartAt = 0
+      // 若此前因 stop() 中止了 stopController，显式启动时重建以便后续复用分支可唤醒 SSE 流
+      if (this.stopController.signal.aborted) {
+        this.stopController = new AbortController()
+      }
     } else {
       if (this.circuitBreaker.getState() === 'open') {
         logger.warn(
@@ -2099,6 +2122,8 @@ export class EngineBridgeService {
         if (this.isDevMode()) {
           this.startDevBinaryWatch()
         }
+        // 复用已运行引擎时，若 SSE 事件流处于 Dormant 静默态则同步唤醒，保持后续状态实时推送
+        this.ensureEventStream()
         // 「HTTP 可响应」≠「推理服务可用」：必须按 status 分层判定
         if (this.isServiceUsable(status)) {
           logger.debug(
@@ -2145,6 +2170,7 @@ export class EngineBridgeService {
     if (this.process && !this.process.killed) {
       const status = await this.healthCheck()
       if (status) {
+        this.ensureEventStream()
         // 宿主在线 ≠ 推理服务可用：此处不得直接 return true，否则「有进程但模型没起」
         // 会被当作启动成功，调用方继续发请求即撞 503（2026-10-30 事故形态）
         if (!this.isServiceUsable(status)) {
@@ -2861,7 +2887,7 @@ export class EngineBridgeService {
             error: errMsg
           }
         }
-        const errMsg = body.error || `引擎返回 ${res.status}`
+        const errMsg = body.error || 'AI 引擎服务启动失败，请检查引擎状态后重试'
         this.lastError = errMsg
         this.broadcastStatus()
         logger.warn(
@@ -2876,6 +2902,8 @@ export class EngineBridgeService {
       return { ok: true }
     } catch (err) {
       const error = err instanceof Error ? err.message : String(err)
+      this.lastError = '无法连接到本地 AI 引擎服务，请检查引擎是否正常运行'
+      this.broadcastStatus()
       logger.warn(LogCategory.SYSTEM, `[EngineBridge] 启动 AI 服务请求失败: ${error}`)
       return { ok: false, error }
     }
