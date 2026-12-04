@@ -413,7 +413,7 @@ describe('reshapeDirectoryTree In-Memory Reshaping Algorithm', () => {
     expect(resMulti.tree[0].subdirectories[0].files.map(f => f.id)).toEqual([501])
     expect(resMulti.tree[0].subdirectories[1].files.map(f => f.id)).toEqual([501])
 
-    // 3. y=0.30 平滑有效间隔为 0.015，分差 0.02 >= 0.015 放行；y=0.20 归零放行
+    // 3. y=0.30 平滑有效间隔为 0.015，分差 0.02 >= 0.015 放行；y=0.20 归零放行（即使分差仅 0.005）
     const resMidRamp = reshapeDirectoryTree({
       baseTreeOutline: softwareOutline,
       rawMatches,
@@ -423,6 +423,31 @@ describe('reshapeDirectoryTree In-Memory Reshaping Algorithm', () => {
     })
     expect(resMidRamp.unclassifiedCount).toBe(0)
     expect(resMidRamp.tree[0].subdirectories[0].files.map(f => f.id)).toEqual([501])
+
+    const resZeroRamp = reshapeDirectoryTree({
+      baseTreeOutline: softwareOutline,
+      rawMatches: {
+        501: [
+          { path: '01-常用软件快捷方式/上网与下载工具', score: 0.25, isLeaf: true },
+          { path: '01-常用软件快捷方式/系统小工具', score: 0.245, isLeaf: true }
+        ]
+      },
+      filesMap: { 501: devFile },
+      y: 0.2,
+      n: 1
+    })
+    expect(resZeroRamp.unclassifiedCount).toBe(0)
+
+    // 3.1 ambiguityMargin: 0 显式关闭门禁
+    const resDisabledMargin = reshapeDirectoryTree({
+      baseTreeOutline: softwareOutline,
+      rawMatches,
+      filesMap: { 501: devFile },
+      y: 0.45,
+      n: 1,
+      ambiguityMargin: 0
+    })
+    expect(resDisabledMargin.unclassifiedCount).toBe(0)
 
     // 4. IEEE-754 浮点边界: 0.47 - 0.44 === 0.02999999999999997 应视为 >= 0.03 放行
     const resFloatBoundary = reshapeDirectoryTree({
@@ -471,7 +496,7 @@ describe('reshapeDirectoryTree In-Memory Reshaping Algorithm', () => {
     expect(resDeletedGhost.unclassifiedCount).toBe(0)
     expect(resDeletedGhost.tree[0].subdirectories[1].files.map(f => f.id)).toEqual([501])
 
-    // 7. hasLeafMetadata=false 下父子路径不互杀
+    // 7. hasLeafMetadata=false 下父子路径不互杀；但父子同分时深路径优先破平，仍检出子A与子B间歧义
     const resNoLeafMeta = reshapeDirectoryTree({
       baseTreeOutline: baseOutline,
       rawMatches: {
@@ -486,5 +511,20 @@ describe('reshapeDirectoryTree In-Memory Reshaping Algorithm', () => {
     })
     expect(resNoLeafMeta.unclassifiedCount).toBe(0)
     expect(resNoLeafMeta.tree[0].subdirectories[0].files.map(f => f.id)).toEqual([101])
+
+    const resSameScoreParentChildTie = reshapeDirectoryTree({
+      baseTreeOutline: softwareOutline,
+      rawMatches: {
+        501: [
+          { path: '01-常用软件快捷方式', score: 0.5 },
+          { path: '01-常用软件快捷方式/上网与下载工具', score: 0.5 },
+          { path: '01-常用软件快捷方式/系统小工具', score: 0.48 }
+        ]
+      },
+      filesMap: { 501: devFile },
+      y: 0.45,
+      n: 1
+    })
+    expect(resSameScoreParentChildTie.unclassifiedCount).toBe(1)
   })
 })

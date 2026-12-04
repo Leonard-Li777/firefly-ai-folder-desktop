@@ -263,14 +263,18 @@ export function reshapeDirectoryTree(options: ReshapeOptions): ReshapeResult {
      */
     const isLowConfidenceAmbiguous = (
       passedInStage: FilePathMatchItem[],
-      stageCompetitors: FilePathMatchItem[]
+      stageAliveCompetitors: FilePathMatchItem[]
     ): boolean => {
       if (clampedN !== 1 || fallbackToTop1IfEmpty || effectiveMargin <= 0) return false
       if (passedInStage.length === 0) return false
-      const sortedCompetitors = stageCompetitors
-        .filter(isAliveCandidate)
-        .sort((a, b) => b.score - a.score)
-      if (sortedCompetitors.length < 2) return false
+      if (stageAliveCompetitors.length < 2) return false
+      // 与 deduplicateAncestorPaths 同口径排序：高分优先，同分时更深路径优先（防父节点抢占 top1 掩盖子目录间歧义）
+      const sortedCompetitors = stageAliveCompetitors.slice().sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score
+        const depthA = normalizePathKey(a.path).split('/').length
+        const depthB = normalizePathKey(b.path).split('/').length
+        return depthB - depthA
+      })
       const top1 = sortedCompetitors[0]
       if (top1.score >= ambiguityConfidenceCeiling) return false
       const norm1 = normalizePathKey(top1.path)
