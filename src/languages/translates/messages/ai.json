@@ -216,7 +216,7 @@
     "de-DE": "AI-Dienstanomalie",
     "fr-FR": "Anomalie du service AI",
     "ko-KR": "AI 서비스 이상",
-    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(5306-5316)"],
+    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(5376-5386)"],
     "$id": 35044,
     "$reviewed": {
       "ar-EG": "c14cad33",
@@ -239,7 +239,7 @@
     "de-DE": "Engine wechseln",
     "fr-FR": "Changer de moteur",
     "ko-KR": "엔진 전환",
-    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(8163-8171)"],
+    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(8233-8241)"],
     "$id": 7979,
     "$reviewed": {
       "ar-EG": "91b2af7c",
@@ -263,7 +263,7 @@
     "de-DE": "Cloud-Modell konfigurieren",
     "fr-FR": "Configurer le modèle cloud",
     "ko-KR": "클라우드 모델 구성",
-    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(8440-8450)"],
+    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(8510-8520)"],
     "$id": 10189,
     "$reviewed": {
       "ar-EG": "07fd3c79",
@@ -287,7 +287,7 @@
     "de-DE": "Aktualisieren Sie den Grafikkartentreiber",
     "fr-FR": "Mettre à niveau le pilote de la carte graphique",
     "ko-KR": "그래픽 카드 드라이버 업그레이드",
-    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(8859-8869)"],
+    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(8929-8939)"],
     "$id": 4652,
     "$reviewed": {
       "ar-EG": "e0937480",
@@ -311,7 +311,7 @@
     "de-DE": "Zum CPU-Engine wechseln",
     "fr-FR": "Passer au moteur CPU",
     "ko-KR": "CPU 엔진으로 전환",
-    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(9101-9115)"],
+    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(9171-9185)"],
     "$id": 19378,
     "$reviewed": {
       "ar-EG": "d805bb77",
@@ -335,7 +335,7 @@
     "de-DE": "Stellen Sie die KI-Engine erneut bereit",
     "fr-FR": "Redéployer le moteur IA",
     "ko-KR": "AI 엔진 재배치",
-    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(9940-9954)"],
+    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(10010-10024)"],
     "$id": 4629,
     "$reviewed": {
       "ar-EG": "55889d56",
@@ -359,7 +359,7 @@
     "de-DE": "Einstellungen verwalten",
     "fr-FR": "Paramètres de gestion",
     "ko-KR": "관리 설정",
-    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(10432-10440)"],
+    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(10502-10510)"],
     "$id": 3837,
     "$reviewed": {
       "ar-EG": "c73718f0",
@@ -383,7 +383,7 @@
     "de-DE": "API-Schlüssel konfigurieren",
     "fr-FR": "Aller configurer la clé API",
     "ko-KR": "API 키를 구성하러 가기",
-    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(10520-10534)"],
+    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(10590-10604)"],
     "$id": 4357,
     "$reviewed": {
       "ar-EG": "4d87f655",
@@ -407,7 +407,7 @@
     "de-DE": "Modelle verwalten",
     "fr-FR": "Gérer les modèles",
     "ko-KR": "모델 관리",
-    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(10602-10610)"],
+    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(10672-10680)"],
     "$id": 3841,
     "$reviewed": {
       "ar-EG": "0c6f7f49",
@@ -431,7 +431,7 @@
     "de-DE": "Versuchen Sie den Start erneut",
     "fr-FR": "Réessayez le démarrage",
     "ko-KR": "시동 재시도",
-    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(10937-10945)"],
+    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(11007-11015)"],
     "$id": 4470,
     "$reviewed": {
       "ar-EG": "5bbd79a0",
@@ -455,7 +455,7 @@
     "de-DE": "Einstellungen anzeigen",
     "fr-FR": "Afficher les paramètres",
     "ko-KR": "설정 보기",
-    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(11218-11226)"],
+    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(11288-11296)"],
     "$id": 4471,
     "$reviewed": {
       "ar-EG": "1bf7ad43",
@@ -479,7 +479,7 @@
     "de-DE": "In der Engine anzeigen",
     "fr-FR": "Afficher dans le moteur",
     "ko-KR": "엔진에서 보기",
-    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(11488-11498)"],
+    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(11558-11568)"],
     "$id": 19419,
     "$reviewed": {
       "ar-EG": "a3f400ae",
@@ -503,7 +503,7 @@
     "de-DE": "Zur Standardanalyse wechseln",
     "fr-FR": "Passer à l'analyse standard",
     "ko-KR": "표준 분석으로 전환",
-    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(11889-11899)"],
+    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(11959-11969)"],
     "$id": 19420,
     "$reviewed": {
       "ar-EG": "34976d2e",
@@ -527,7 +527,7 @@
     "de-DE": "Es wird empfohlen, den Analysemodus auf den \"Standardanalysemodus\" einzustellen (wird von der Retrieval-Engine verarbeitet, um die Dateibezeichnung, den intelligenten Dateinamen und die Zusammenfassung effizient zu vervollständigen)",
     "fr-FR": "Il est recommandé d'ajuster le mode d'analyse au \"mode d'analyse standard \"(traité par le moteur de récupération pour compléter efficacement l'étiquette du fichier, le nom de fichier intelligent et le résumé)",
     "ko-KR": "분석 모드를\"표준 분석 모드\"로 조정하는 것이 좋습니다(검색 엔진에서 처리하여 파일 레이블,스마트 파일 이름 및 요약을 효율적으로 완료)",
-    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(12328-12390)"],
+    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(12398-12460)"],
     "$id": 36079,
     "$reviewed": {
       "ar-EG": "fafad88a",
@@ -551,7 +551,7 @@
     "de-DE": "Sehen Sie sich Details zu den Ursachen von AI-Dienstausnahmen und Vorschläge zur Fehlerbehebung an",
     "fr-FR": "Afficher les détails des causes des exceptions du service AI et des suggestions de dépannage",
     "ko-KR": "AI 서비스 예외 발생 원인 및 문제 해결 제안에 대한 자세한 내용을 확인하세요.",
-    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(13633-13658)"],
+    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(13703-13728)"],
     "$id": 33647
   },
   "错误详情": {
@@ -564,7 +564,7 @@
     "de-DE": "Fehlerdetails",
     "fr-FR": "Détails de l'erreur",
     "ko-KR": "오류 세부정보",
-    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(14155-14163)"],
+    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(14225-14233)"],
     "$id": 4472,
     "$reviewed": {
       "ar-EG": "9cedc7b9",
@@ -588,7 +588,7 @@
     "de-DE": "Details:",
     "fr-FR": "Détails :",
     "ko-KR": "자세한 정보:",
-    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(15129-15139)"],
+    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(15199-15209)"],
     "$id": 3851,
     "$reviewed": {
       "ar-EG": "74e45a51",
@@ -612,7 +612,7 @@
     "de-DE": "Informationen zur Systemdiagnose",
     "fr-FR": "Informations de diagnostic du système",
     "ko-KR": "시스템 진단 정보",
-    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(15671-15681)"],
+    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(15741-15751)"],
     "$id": 4473,
     "$reviewed": {
       "ar-EG": "cee9384d",
@@ -636,7 +636,7 @@
     "de-DE": "Systemspeicher",
     "fr-FR": "Mémoire système",
     "ko-KR": "시스템 메모리",
-    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(15977-15985)"],
+    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(16047-16055)"],
     "$id": 4474,
     "$reviewed": {
       "ar-EG": "bcf985c8",
@@ -660,7 +660,7 @@
     "de-DE": "Verfügbarer Videospeicher",
     "fr-FR": "Mémoire vidéo disponible",
     "ko-KR": "사용 가능한 비디오 메모리",
-    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(16370-16378)"],
+    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(16440-16448)"],
     "$id": 4475,
     "$reviewed": {
       "ar-EG": "89840386",
@@ -684,7 +684,7 @@
     "de-DE": "Modelldatei",
     "fr-FR": "Fichier modèle",
     "ko-KR": "모델 파일",
-    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(16766-16774)"],
+    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(16836-16844)"],
     "$id": 4476,
     "$reviewed": {
       "ar-EG": "47be794d",
@@ -708,7 +708,7 @@
     "de-DE": "Vorhanden",
     "fr-FR": "Existant",
     "ko-KR": "존재함",
-    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(17143-17149)"],
+    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(17213-17219)"],
     "$id": 3856,
     "$reviewed": {
       "ar-EG": "5ad7cf17",
@@ -732,7 +732,7 @@
     "de-DE": "Fehlt",
     "fr-FR": "Manquant",
     "ko-KR": "누락됨",
-    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(17153-17159)"],
+    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(17223-17229)"],
     "$id": 3857,
     "$reviewed": {
       "ar-EG": "c38d14ba",
@@ -756,7 +756,7 @@
     "de-DE": "Portstatus",
     "fr-FR": "Statut du port",
     "ko-KR": "포트 상태",
-    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(17415-17423)"],
+    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(17485-17493)"],
     "$id": 4477,
     "$reviewed": {
       "ar-EG": "1a9e62b0",
@@ -780,7 +780,7 @@
     "de-DE": "Verfügbar",
     "fr-FR": "Disponible",
     "ko-KR": "사용 가능",
-    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(17788-17794)"],
+    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(17858-17864)"],
     "$id": 3859,
     "$reviewed": {
       "ar-EG": "39338ec0",
@@ -804,7 +804,7 @@
     "de-DE": "Belegt",
     "fr-FR": "Occupé",
     "ko-KR": "사용 중",
-    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(17798-17805)"],
+    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(17868-17875)"],
     "$id": 3860,
     "$reviewed": {
       "ar-EG": "d5511274",
@@ -828,7 +828,7 @@
     "de-DE": "Netzwerkverbindung",
     "fr-FR": "Connexion réseau",
     "ko-KR": "네트워크 연결",
-    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(18067-18075)"],
+    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(18137-18145)"],
     "$id": 4478,
     "$reviewed": {
       "ar-EG": "32f6c7d4",
@@ -852,7 +852,7 @@
     "de-DE": "Normal",
     "fr-FR": "Normale",
     "ko-KR": "정상",
-    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(18452-18458)"],
+    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(18522-18528)"],
     "$id": 3862,
     "$reviewed": {
       "ar-EG": "39feb47b",
@@ -876,7 +876,7 @@
     "de-DE": "Fehlerhaft",
     "fr-FR": "Anormale",
     "ko-KR": "비정상",
-    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(18462-18468)"],
+    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(18532-18538)"],
     "$id": 3863,
     "$reviewed": {
       "ar-EG": "434d4aeb",
@@ -900,7 +900,7 @@
     "de-DE": "Empfohlene Lösung",
     "fr-FR": "Solution recommandée",
     "ko-KR": "권장 해결 방안",
-    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(18869-18879)"],
+    "$files": ["src/renderer/components/ai/AIServiceErrorDialog.tsx(18939-18949)"],
     "$id": 3864,
     "$reviewed": {
       "ar-EG": "90a33676",
