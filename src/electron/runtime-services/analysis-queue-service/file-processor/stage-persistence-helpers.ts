@@ -557,10 +557,10 @@ export async function applyMockResultImpl(
 
           const finalCodePath = materialized.codePath
 
-          // 模型 B：先经唯一收口 ensureTagPath 取 path_id；非法 code_path 按契约 warn + 记 CONSTRAINT 后跳过
+          // 模型 B：先经唯一收口 ensureTagPath 取 path_id（带末段一致校验）；非法 code_path 按契约 warn + 记 CONSTRAINT 后跳过
           let pathId: number
           try {
-            pathId = ensureTagPath(db, finalCodePath)
+            pathId = ensureTagPath(db, finalCodePath, tagCode)
           } catch (err) {
             logger.warn(
               LogCategory.ANALYSIS_QUEUE,

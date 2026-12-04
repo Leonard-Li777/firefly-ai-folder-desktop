@@ -384,19 +384,20 @@ export class WriteSetBatchDispatcher {
         db.exec(`SAVEPOINT ${spName}`)
 
         try {
-          // Step 1: tag_paths 前置（按完整 codePath 去重幂等 ensureTagPath 回填 pathIdMap）
+          // Step 1: tag_paths 前置（按 (tagCode, codePath) 去重幂等 ensureTagPath 校验末段一致并回填 pathIdMap）
           const pathIdMap = new Map<string, number>()
           if (file.tagRelations && file.tagRelations.length > 0) {
-            const distinctPaths = Array.from(new Set(file.tagRelations.map(r => r.codePath)))
-            for (const codePath of distinctPaths) {
+            for (const rel of file.tagRelations) {
+              const pairKey = `${rel.tagCode}::${rel.codePath}`
+              if (pathIdMap.has(pairKey)) continue
               try {
-                const pathId = ensureTagPath(db, codePath)
-                pathIdMap.set(codePath, pathId)
+                const pathId = ensureTagPath(db, rel.codePath, rel.tagCode)
+                pathIdMap.set(pairKey, pathId)
               } catch (tagPathErr) {
-                // Spec §5.5：非法标签路径丢弃并警告，不阻断整批
+                // Spec §5.5：非法或末段错位的标签路径丢弃并警告，不阻断整批
                 logger.warn(
                   LogCategory.ANALYSIS_QUEUE,
-                  `[WriteSetDispatcher] Step 1 ensureTagPath 跳过非法路径 (${codePath}):`,
+                  `[WriteSetDispatcher][CONSTRAINT] Step 1 ensureTagPath 跳过非法/错位路径 (${rel.tagCode} @ ${rel.codePath}):`,
                   tagPathErr
                 )
               }
@@ -695,7 +696,7 @@ export class WriteSetBatchDispatcher {
                VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?)`
             )
             for (const rel of sortedRels) {
-              const pathId = pathIdMap.get(rel.codePath)
+              const pathId = pathIdMap.get(`${rel.tagCode}::${rel.codePath}`)
               if (pathId === undefined) {
                 logger.warn(
                   LogCategory.ANALYSIS_QUEUE,
