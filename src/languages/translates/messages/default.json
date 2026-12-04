@@ -475,7 +475,7 @@
     "de-DE": "Universelles Dokumentenspeicher- und Klassifizierungssystem",
     "fr-FR": "Système universel de stockage et de classification de documents",
     "ko-KR": "범용 문서 저장 및 분류 시스템",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(37311-37326)"],
+    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(37803-37818)"],
     "$id": 31881,
     "$reviewed": {
       "ar-EG": "9a36d7ea",
@@ -499,7 +499,7 @@
     "de-DE": "Es handelt sich um ein umfassendes Organisationssystem, das sich für alltägliche Dokumente, allgemeine Informationen und unbeliebte, nicht klassifizierte Dokumente eignet. Es gibt keine Einschränkungen für die Veröffentlichung aller Formate.",
     "fr-FR": "Il s'agit d'un système d'organisation complet adapté aux documents divers quotidiens, aux informations générales et aux documents non classifiés impopulaires. Il n'y a aucune restriction sur la sortie de tous les formats.",
     "ko-KR": "일상 잡다한 문서, 일반 정보, 인기 없는 미분류 문서에 적합한 종합 정리 시스템입니다. 모든 형식의 출시에는 제한이 없습니다.",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(37420-37462)"],
+    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(37912-37954)"],
     "$id": 31882,
     "$reviewed": {
       "ar-EG": "32ce32aa",
@@ -523,7 +523,7 @@
     "de-DE": "[Erstellungsdatum]_[Unternehmensklassifizierung]_[Dateiname]",
     "fr-FR": "[Date de création]_[Classification d'entreprise]_[Nom du fichier]",
     "ko-KR": "[생성일]_[업종분류]_[파일명]",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(37540-37564)"],
+    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38032-38056)"],
     "$id": 31883,
     "$reviewed": {
       "ar-EG": "fe9e0b6f",
@@ -547,7 +547,7 @@
     "de-DE": "01-Posteingang & Sortierung",
     "fr-FR": "01-Réception et tri",
     "ko-KR": "01-수신 및 분류",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(37703-37714)"],
+    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38195-38206)"],
     "$id": 31884,
     "$reviewed": {
       "ar-EG": "95c6b7ee",
@@ -571,7 +571,7 @@
     "de-DE": "Ausstehende und vorübergehende Übertragung",
     "fr-FR": "Transfert en attente et temporaire",
     "ko-KR": "보류 중 및 임시 이전",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(37746-37758)"],
+    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38238-38250)"],
     "$id": 31885,
     "$reviewed": {
       "ar-EG": "ae2e928b",
@@ -595,7 +595,7 @@
     "de-DE": "Kürzlich verwendet",
     "fr-FR": "Récemment utilisé",
     "ko-KR": "최근에 사용됨",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(37771-37779)"],
+    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38263-38271)"],
     "$id": 31886,
     "$reviewed": {
       "ar-EG": "a6000b70",
@@ -619,7 +619,7 @@
     "de-DE": "02-Kategorisierte Ablage",
     "fr-FR": "02-Stockage par catégorie",
     "ko-KR": "02-카테고리별 보관",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(37821-37832)"],
+    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38313-38324)"],
     "$id": 31887,
     "$reviewed": {
       "ar-EG": "f176e62e",
@@ -643,7 +643,7 @@
     "de-DE": "Dokumente und Informationen",
     "fr-FR": "Documents et informations",
     "ko-KR": "문서 및 정보",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(37877-37886)"],
+    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38369-38378)"],
     "$id": 31888,
     "$reviewed": {
       "ar-EG": "95ffe5f8",
@@ -667,7 +667,7 @@
     "de-DE": "Medien & Bilder",
     "fr-FR": "Médias et images",
     "ko-KR": "미디어 및 사진",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(37911-37920)"],
+    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38403-38412)"],
     "$id": 31889,
     "$reviewed": {
       "ar-EG": "24fdf54c",
@@ -691,7 +691,7 @@
     "de-DE": "Anwendungen und Software",
     "fr-FR": "Applications et logiciels",
     "ko-KR": "애플리케이션 및 소프트웨어",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(37945-37954)"],
+    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38437-38446)"],
     "$id": 31890,
     "$reviewed": {
       "ar-EG": "e6f4e073",
@@ -715,7 +715,7 @@
     "de-DE": "03-Langzeitarchivierung",
     "fr-FR": "03-Archivage longue durée",
     "ko-KR": "03-장기 아카이빙",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38007-38018)"],
+    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38499-38510)"],
     "$id": 31891,
     "$reviewed": {
       "ar-EG": "36b95269",
@@ -739,7 +739,7 @@
     "de-DE": "Archiv abgeschlossen",
     "fr-FR": "Archive terminée",
     "ko-KR": "아카이브 완료",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38050-38059)"],
+    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38542-38551)"],
     "$id": 31892,
     "$reviewed": {
       "ar-EG": "e9d3fb4e",
@@ -763,7 +763,7 @@
     "de-DE": "Wichtiges Backup",
     "fr-FR": "Sauvegarde importante",
     "ko-KR": "중요한 백업",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38072-38080)"],
+    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38564-38572)"],
     "$id": 31893,
     "$reviewed": {
       "ar-EG": "00772f85",

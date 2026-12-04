@@ -408,7 +408,7 @@
     "de-DE": "Überspringen: Schließen Sie diese {skipped} abgeschlossenen Dateien aus und analysieren Sie nur die verbleibenden {rest} Dateien, die keine Rechenleistung mehr verbrauchen.",
     "fr-FR": "Ignorer: Exclure ces {skipped}fichiers terminés et analyser uniquement les {rest} fichiers restants, ne consommant plus de puissance de calcul.",
     "ko-KR": "건너 뛰기:이{skipped}완료된 파일을 제외하고 나머지{rest}파일 만 분석하여 더 이상 컴퓨팅 성능을 소비하지 않습니다.",
-    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(11286-11360)"],
+    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(11622-11696)"],
     "$id": 11433,
     "$reviewed": {
       "ar-EG": "2cf689f6",
@@ -432,7 +432,7 @@
     "de-DE": "Fortfahren: Vervollständigen Sie diese {rest} -Dateien gemäß dem aktuellen Analysemodus, und die fertigen Teile werden nicht wiederholt extrahiert.",
     "fr-FR": "Continuer: Complétez ces fichiers {rest} selon le mode d'analyse actuel, et les parties terminées ne seront pas extraites à plusieurs reprises.",
     "ko-KR": "계속:현재 분석 모드에 따라 이러한{rest}파일을 완료하면 완료된 부분이 반복적으로 추출되지 않습니다.",
-    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(11536-11578)"],
+    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(11872-11914)"],
     "$id": 11434,
     "$reviewed": {
       "ar-EG": "9d04786b",
@@ -456,7 +456,7 @@
     "de-DE": "Erneute Analyse: Alle {total} -Dateien müssen erneut analysiert werden (z. B. müssen Sie nach dem Ändern des Modells gemäß dem neuen Modell erneut ausgeführt werden).",
     "fr-FR": "Réanalyse: Tous les fichiers {total} sont forcés d'être réanalysés (par exemple, après avoir changé le modèle, vous devez réexécuter en fonction du nouveau modèle).",
     "ko-KR": "재 분석:모든{total}파일은 강제로 다시 분석됩니다(예:모델을 변경 한 후 새 모델에 따라 다시 실행해야 함).",
-    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(11913-11960)"],
+    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(12249-12296)"],
     "$id": 11435,
     "$reviewed": {
       "ar-EG": "e3a78c56",
@@ -481,7 +481,7 @@
     "fr-FR": "Annuler",
     "ko-KR": "취소",
     "$files": [
-      "src/renderer/components/analysis/AnalysisConfirmModal.tsx(12320-12326)",
+      "src/renderer/components/analysis/AnalysisConfirmModal.tsx(12656-12662)",
       "src/renderer/components/analysis/ExtensionReconciliationDialog.tsx(7274-7280)"
     ],
     "$id": 10239,
@@ -507,7 +507,7 @@
     "de-DE": "Alle neu analysieren ({count})",
     "fr-FR": "Réanalysez tout ({count})",
     "ko-KR": "모두 다시 분석({count})",
-    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(12663-12683)"],
+    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(12999-13019)"],
     "$id": 11436,
     "$reviewed": {
       "ar-EG": "01695030",
@@ -531,7 +531,7 @@
     "de-DE": "Alles neu analysieren",
     "fr-FR": "Réanalysez tout",
     "ko-KR": "모두 다시 분석",
-    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(12724-12734)"],
+    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(13060-13070)"],
     "$id": 11441,
     "$reviewed": {
       "ar-EG": "910bdb9b",
@@ -555,7 +555,7 @@
     "de-DE": "Überspringen abgeschlossen",
     "fr-FR": "Saut terminé",
     "ko-KR": "건너뛰기 완료",
-    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(13235-13244)"],
+    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(13571-13580)"],
     "$id": 11442,
     "$reviewed": {
       "ar-EG": "cc553da8",
@@ -579,7 +579,7 @@
     "de-DE": "Überspringen abgeschlossen, analysieren Sie die verbleibenden {count}",
     "fr-FR": "Passer terminé, analyser les {count}restants",
     "ko-KR": "건너 뛰기 완료,나머지{count}분석",
-    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(13298-13322)"],
+    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(13634-13658)"],
     "$id": 11443,
     "$reviewed": {
       "ar-EG": "10f163d8",
@@ -603,7 +603,7 @@
     "de-DE": "Fahren Sie mit der Analyse von {count} -Dateien fort (behalten Sie den fertigen Teil)",
     "fr-FR": "Continuer à analyser les fichiers {count} (conserver la partie terminée)",
     "ko-KR": "{count}파일을 계속 분석(완료된 부분 유지)",
-    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(13372-13401)"],
+    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(13708-13737)"],
     "$id": 11444,
     "$reviewed": {
       "ar-EG": "b6627f50",
@@ -1440,15 +1440,15 @@
     }
   },
   "分析太慢？切换引擎设置": {
-    "en-US": "分析太慢？切换引擎设置",
-    "es-ES": "分析太慢？切换引擎设置",
-    "ar-EG": "分析太慢？切换引擎设置",
-    "pt-PT": "分析太慢？切换引擎设置",
-    "ru-RU": "分析太慢？切换引擎设置",
-    "ja-JP": "分析太慢？切换引擎设置",
-    "de-DE": "分析太慢？切换引擎设置",
-    "fr-FR": "分析太慢？切换引擎设置",
-    "ko-KR": "分析太慢？切换引擎设置",
+    "en-US": "Analysis too slow? Switch engine settings",
+    "es-ES": "¿El análisis es demasiado lento? Cambiar la configuración del motor",
+    "ar-EG": "التحليل بطيء جدا؟ تبديل إعدادات المحرك",
+    "pt-PT": "Análise muito lenta? Alterar configurações do motor",
+    "ru-RU": "Анализ слишком медленный? Переключить настройки двигателя",
+    "ja-JP": "分析が遅すぎますか？エンジン設定を切り替える",
+    "de-DE": "Analyse zu langsam? Motoreinstellungen wechseln",
+    "fr-FR": "Analyse trop lente ? Changer les paramètres du moteur",
+    "ko-KR": "분석이 너무 느리나요? 엔진 설정 전환",
     "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(29708-29723)"],
     "$id": 35080
   },
