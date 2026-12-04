@@ -555,12 +555,104 @@ export function Footer() {
   // 同时检查小写和大写，以防同步映射逻辑由于某种原因没能正确应用
   const nextVersion = config?.nextVersion || (config as any)?.NEXT_VERSION
 
+  // 订阅主进程自动更新状态，在 Footer 右下角常驻展示下载进度与「立即重启更新」入口
+  const [appUpdateState, setAppUpdateState] = useState<{
+    status: string
+    latestVersion: string | null
+    progress: { percent: number } | null
+  } | null>(null)
+
+  useEffect(() => {
+    if (!window.electronAPI?.update) return
+    let active = true
+    window.electronAPI.update
+      .getState()
+      .then(state => {
+        if (active && state) setAppUpdateState(state)
+      })
+      .catch(err => {
+        console.warn('[Footer] 获取自动更新状态失败:', err)
+      })
+    const unsubscribe = window.electronAPI.update.onStatusChanged(state => {
+      if (active) setAppUpdateState(state)
+    })
+    return () => {
+      active = false
+      unsubscribe?.()
+    }
+  }, [])
+
   // 检查是否有新版本 (nextVersion > currentVersion)
   const hasUpdate = !!(
     nextVersion &&
     nextVersion.version &&
     compareVersions(nextVersion.version, currentVersion) === 1
   )
+
+  // 渲染右下角常驻更新状态（避免 JSX 嵌套三元表达式）
+  const renderUpdateStatus = () => {
+    if (appUpdateState?.status === 'downloading') {
+      return (
+        <span
+          className="flex items-center gap-1.5 px-2.5 py-0.5 bg-blue-500/10 text-blue-600 dark:text-blue-400 rounded-full border border-blue-500/20 text-xs font-medium"
+          title={
+            appUpdateState.latestVersion
+              ? t('正在后台下载新版本 v{version}', { version: appUpdateState.latestVersion })
+              : t('正在后台下载新版本')
+          }
+        >
+          <MaterialIcon icon="downloading" className="text-sm animate-pulse" />
+          <span>
+            {t('下载更新中{percent}%', {
+              percent: Math.round(appUpdateState.progress?.percent ?? 0)
+            })}
+          </span>
+        </span>
+      )
+    }
+
+    if (appUpdateState?.status === 'downloaded' || appUpdateState?.status === 'installing') {
+      const isInstalling = appUpdateState.status === 'installing'
+      return (
+        <button
+          onClick={() => {
+            if (!isInstalling) {
+              void window.electronAPI?.update?.quitAndInstall().catch(err => {
+                console.warn('[Footer] 触发重启安装失败:', err)
+              })
+            }
+          }}
+          disabled={isInstalling}
+          className="flex items-center gap-1.5 px-2.5 py-0.5 bg-primary/15 hover:bg-primary/25 text-primary rounded-full transition-colors border border-primary/30 text-xs font-medium cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+        >
+          <MaterialIcon
+            icon={isInstalling ? 'sync' : 'restart_alt'}
+            className={`text-sm ${isInstalling ? 'animate-spin' : ''}`}
+          />
+          <span>{isInstalling ? t('正在准备安装...') : t('立即重启更新')}</span>
+        </button>
+      )
+    }
+
+    if (hasUpdate) {
+      return (
+        <button
+          onClick={() => setShowUpdateModal(true)}
+          className="flex items-center gap-1.5 px-3 py-1 bg-blue-500/10 hover:bg-blue-500/20 text-blue-500 rounded-full transition-all duration-300 animate-pulse border border-blue-500/20 group cursor-pointer"
+        >
+          <span className="relative flex h-2 w-2">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
+          </span>
+          <span className="font-medium">
+            ⚡️ {t('发现新版本 v{version}', { version: nextVersion.version })}
+          </span>
+        </button>
+      )
+    }
+
+    return null
+  }
 
   function getFooterDisplay(status: AIServiceStatus) {
     if (isCpuMode) {
@@ -1339,20 +1431,7 @@ export function Footer() {
               </span>
             </>
           )}
-          {hasUpdate && (
-            <button
-              onClick={() => setShowUpdateModal(true)}
-              className="flex items-center gap-1.5 px-3 py-1 bg-blue-500/10 hover:bg-blue-500/20 text-blue-500 rounded-full transition-all duration-300 animate-pulse border border-blue-500/20 group cursor-pointer"
-            >
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
-              </span>
-              <span className="font-medium">
-                ⚡️ {t('发现新版本 v{version}', { version: nextVersion.version })}
-              </span>
-            </button>
-          )}
+          {renderUpdateStatus()}
         </div>
       </footer>
     </>
