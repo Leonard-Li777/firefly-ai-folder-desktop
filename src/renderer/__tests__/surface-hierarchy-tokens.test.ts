@@ -51,16 +51,13 @@ describe('全站 Surface 语义背景层级守卫', () => {
       ['components/common/SplitPane/SplitPaneHandle.tsx', '--surface-divider'],
       ['components/file-explorer/SplitPreviewPanel.tsx', '--surface-preview'],
       ['components/file-explorer/PreviewToolbar.tsx', '--surface-panel-header'],
-      ['components/file-explorer/FileDetailsPanel/index.tsx', '--surface-inspector'],
+      ['components/file-explorer/FileDetailsPanel/index.tsx', 'bg-card'],
       ['components/file-explorer/FileDetailsPanel/cards/DetailsCardWrapper.tsx', 'bg-card'],
       [
         'components/file-explorer/FileDetailsPanel/components/DetailsMicroActionStrip.tsx',
-        '--surface-panel-header'
+        'bg-card'
       ],
-      [
-        'components/file-explorer/FileDetailsPanel/components/DetailsBottomActions.tsx',
-        '--surface-panel-header'
-      ],
+      ['components/file-explorer/FileDetailsPanel/components/DetailsBottomActions.tsx', 'bg-card'],
       ['components/file-explorer/AnalyzedDirectory/index.tsx', '--surface-sidebar'],
       ['components/file-explorer/DimensionTreeSidebar.tsx', '--surface-sidebar'],
       ['components/file-explorer/DimensionFileListPanel.tsx', '--surface-toolbar'],
