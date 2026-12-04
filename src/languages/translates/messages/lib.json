@@ -367,7 +367,7 @@
     "de-DE": "Mintgrün",
     "fr-FR": "Vert menthe",
     "ko-KR": "민트 그린",
-    "$files": ["src/renderer/lib/theme-config.ts(4091-4098)"],
+    "$files": ["src/renderer/lib/theme-config.ts(4093-4100)"],
     "$id": 4622,
     "$reviewed": {
       "ar-EG": "42279af9",
@@ -391,7 +391,7 @@
     "de-DE": "Bernsteingold",
     "fr-FR": "Ambre or",
     "ko-KR": "앰버 골드",
-    "$files": ["src/renderer/lib/theme-config.ts(5721-5728)"],
+    "$files": ["src/renderer/lib/theme-config.ts(5725-5732)"],
     "$id": 4623,
     "$reviewed": {
       "ar-EG": "fd47fe12",
@@ -415,7 +415,7 @@
     "de-DE": "Korallenrot",
     "fr-FR": "Rouge corail",
     "ko-KR": "산호 레드",
-    "$files": ["src/renderer/lib/theme-config.ts(7317-7324)"],
+    "$files": ["src/renderer/lib/theme-config.ts(7323-7330)"],
     "$id": 4624,
     "$reviewed": {
       "ar-EG": "48bc51bc",
@@ -439,7 +439,7 @@
     "de-DE": "Geek-Grau",
     "fr-FR": "Gris Geek",
     "ko-KR": "기크 그레이",
-    "$files": ["src/renderer/lib/theme-config.ts(8960-8967)"],
+    "$files": ["src/renderer/lib/theme-config.ts(8968-8975)"],
     "$id": 4625,
     "$reviewed": {
       "ar-EG": "f33504a2",

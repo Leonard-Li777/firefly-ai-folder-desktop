@@ -10,7 +10,7 @@
     "fr-FR": "La langue change... veuillez patienter",
     "ko-KR": "언어를 전환하는 중입니다...잠시 기다려 주십시오",
     "$files": [
-      "src/renderer/components/settings/interface-settings.tsx(20231-20248)",
+      "src/renderer/components/settings/interface-settings.tsx(20218-20235)",
       "src/renderer/components/settings/interface-settings.tsx(2871-2888)"
     ],
     "$id": 7814,
@@ -420,7 +420,7 @@
     "de-DE": "Oberflächensprache",
     "fr-FR": "Langue de l'interface",
     "ko-KR": "인터페이스 언어",
-    "$files": ["src/renderer/components/settings/interface-settings.tsx(15554-15562)"],
+    "$files": ["src/renderer/components/settings/interface-settings.tsx(15541-15549)"],
     "$id": 3134,
     "$reviewed": {
       "ar-EG": "7cdac228",
@@ -444,7 +444,7 @@
     "de-DE": "Die Sprache für die Anzeige der Benutzeroberfläche auswählen",
     "fr-FR": "Choisir la langue d'affichage de l'interface de l'application",
     "ko-KR": "앱 인터페이스에 표시될 언어 선택",
-    "$files": ["src/renderer/components/settings/interface-settings.tsx(15649-15664)"],
+    "$files": ["src/renderer/components/settings/interface-settings.tsx(15636-15651)"],
     "$id": 3135,
     "$reviewed": {
       "ar-EG": "1fbff8d6",
@@ -468,7 +468,7 @@
     "de-DE": "Sprache auswählen",
     "fr-FR": "Sélectionner la langue",
     "ko-KR": "언어 선택",
-    "$files": ["src/renderer/components/settings/interface-settings.tsx(15973-15981)"],
+    "$files": ["src/renderer/components/settings/interface-settings.tsx(15960-15968)"],
     "$id": 3137,
     "$reviewed": {
       "ar-EG": "bf193eb5",
@@ -492,7 +492,7 @@
     "de-DE": "Etikettenanzeige",
     "fr-FR": "Affichage des étiquettes",
     "ko-KR": "태그 표시",
-    "$files": ["src/renderer/components/settings/interface-settings.tsx(16811-16819)"],
+    "$files": ["src/renderer/components/settings/interface-settings.tsx(16798-16806)"],
     "$id": 3140,
     "$reviewed": {
       "ar-EG": "664bae25",
@@ -516,7 +516,7 @@
     "de-DE": "Das Anzeigeverhalten von Etiketten im virtuellen Verzeichnis steuern",
     "fr-FR": "Contrôler le comportement d’affichage des étiquettes dans les répertoires virtuels",
     "ko-KR": "가상 디렉터리에서 태그의 표시 방식 제어",
-    "$files": ["src/renderer/components/settings/interface-settings.tsx(16912-16930)"],
+    "$files": ["src/renderer/components/settings/interface-settings.tsx(16899-16917)"],
     "$id": 3141,
     "$reviewed": {
       "ar-EG": "4ae7420a",
@@ -540,7 +540,7 @@
     "de-DE": "Leere Etiketten anzeigen",
     "fr-FR": "Afficher les étiquettes vides",
     "ko-KR": "빈 태그 표시",
-    "$files": ["src/renderer/components/settings/interface-settings.tsx(17575-17584)"],
+    "$files": ["src/renderer/components/settings/interface-settings.tsx(17562-17571)"],
     "$id": 3142,
     "$reviewed": {
       "ar-EG": "28d80505",
@@ -564,7 +564,7 @@
     "de-DE": "Etiketten mit einer Dateianzahl von 0 im Dimensions-Etikettenbaum anzeigen",
     "fr-FR": "Afficher dans l’arborescence des étiquettes dimensionnelles les étiquettes dont le nombre de fichiers est égal à 0",
     "ko-KR": "차원 태그 트리에서 파일 수가 0인 태그 표시",
-    "$files": ["src/renderer/components/settings/interface-settings.tsx(17715-17736)"],
+    "$files": ["src/renderer/components/settings/interface-settings.tsx(17702-17723)"],
     "$id": 3143,
     "$reviewed": {
       "ar-EG": "c8871cda",
@@ -588,7 +588,7 @@
     "de-DE": "Warnung bei Sprachwechsel",
     "fr-FR": "Avertissement concernant le changement de langue",
     "ko-KR": "언어 변경 경고",
-    "$files": ["src/renderer/components/settings/interface-settings.tsx(18329-18339)"],
+    "$files": ["src/renderer/components/settings/interface-settings.tsx(18316-18326)"],
     "$id": 3148,
     "$reviewed": {
       "ar-EG": "e07972b4",
@@ -612,7 +612,7 @@
     "de-DE": "Das erstellte Arbeitsverzeichnis unterstützt keinen Sprachwechsel, da die Sprache der analysierten Dateien nicht mit der neuen Sprachumgebung übereinstimmt. Sie können jederzeit zurück zur ursprünglichen Sprache wechseln, um den Zustand wiederherzustellen",
     "fr-FR": "Le répertoire de travail créé ne prend pas en charge le changement de langue, car la langue des fichiers analysés ne correspond pas au nouveau paramètre régional. Vous pouvez à tout moment revenir à la langue précédente pour restaurer le fonctionnement.",
     "ko-KR": "생성된 작업 디렉토리는 언어 전환을 지원하지 않습니다. 분석된 파일의 언어가 새로운 언어 환경과 일치하지 않기 때문입니다. 언제든지 언어를 다시 전환하여 복구할 수 있습니다",
-    "$files": ["src/renderer/components/settings/interface-settings.tsx(18495-18566)"],
+    "$files": ["src/renderer/components/settings/interface-settings.tsx(18482-18553)"],
     "$id": 3068,
     "$reviewed": {
       "ar-EG": "f532ffcb",
@@ -636,7 +636,7 @@
     "de-DE": "Abbrechen",
     "fr-FR": "Annuler",
     "ko-KR": "취소",
-    "$files": ["src/renderer/components/settings/interface-settings.tsx(18930-18936)"],
+    "$files": ["src/renderer/components/settings/interface-settings.tsx(18917-18923)"],
     "$id": 3152,
     "$reviewed": {
       "ar-EG": "e776b020",
@@ -660,7 +660,7 @@
     "de-DE": "Fortfahren",
     "fr-FR": "Continuer",
     "ko-KR": "계속",
-    "$files": ["src/renderer/components/settings/interface-settings.tsx(19370-19376)"],
+    "$files": ["src/renderer/components/settings/interface-settings.tsx(19357-19363)"],
     "$id": 3153,
     "$reviewed": {
       "ar-EG": "b1f6bc26",
@@ -684,7 +684,7 @@
     "de-DE": "Initialisieren von Datenbank- und Konfigurationsdateien",
     "fr-FR": "Initialisation de la base de données et des fichiers de configuration",
     "ko-KR": "데이터베이스 및 구성 파일 초기화",
-    "$files": ["src/renderer/components/settings/interface-settings.tsx(20331-20348)"],
+    "$files": ["src/renderer/components/settings/interface-settings.tsx(20318-20335)"],
     "$id": 8972,
     "$reviewed": {
       "ar-EG": "5a97f714",
