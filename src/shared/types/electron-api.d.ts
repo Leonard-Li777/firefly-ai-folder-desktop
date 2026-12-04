@@ -309,20 +309,23 @@ interface ReadDirectoryResult {
 
 // 虚拟目录过滤参数接口
 interface VirtualDirectoryFilterParams {
-  selectedTags: SelectedTag[]
-  sortBy: string
-  sortOrder: string
+  selectedTags?: SelectedTag[]
+  sortBy?: string
+  sortOrder?: string
   workspaceId?: number | string
   workspaceDirectoryPath?: string
   searchKeyword?: string
   virtualDirectoryId?: number
   unionMode?: 'union' | 'intersection'
+  includeUnanalyzed?: boolean
   includeMultimodalContent?: boolean
 }
 
 interface VirtualDirectoryFilterPagedParams extends VirtualDirectoryFilterParams {
-  limit: number
-  offset: number
+  page?: number
+  pageSize?: number
+  limit?: number
+  offset?: number
 }
 
 interface VirtualDirectoryPagedResult {
@@ -1224,13 +1227,7 @@ declare global {
           success: boolean
           requestId?: string
           status?:
-            | 'bound'
-            | 'need_evict'
-            | 'cancelled'
-            | 'superseded'
-            | 'timeout'
-            | 'unknown'
-            | 'error'
+            'bound' | 'need_evict' | 'cancelled' | 'superseded' | 'timeout' | 'unknown' | 'error'
           user?: {
             id: string
             ref_code?: string
@@ -1255,13 +1252,7 @@ declare global {
           success: boolean
           requestId?: string
           status?:
-            | 'bound'
-            | 'need_evict'
-            | 'cancelled'
-            | 'superseded'
-            | 'timeout'
-            | 'unknown'
-            | 'error'
+            'bound' | 'need_evict' | 'cancelled' | 'superseded' | 'timeout' | 'unknown' | 'error'
           user?: {
             id: string
             ref_code?: string

@@ -10,15 +10,12 @@
  * 类型通过 TagTreeQueryAdjacency 接口并入 TagTreeQuery，外部导入路径与调用签名零变化。
  */
 import { LogCategory, logger } from '@firefly/shared'
-import { omniClient } from '../../../services/omni-client'
 import type { OmniTaxonomyNode } from '../../../services/omni-client'
 import { CONTENT_TAGS_CODE, OMNI_MAP_TTL } from './tag-tree-query-shared'
 import { loadIgnoreRules, shouldIgnoreFile } from '../../analysis/analysis-ignore-service'
 import type { TagTreeQuery } from './TagTreeQuery'
 
 export interface TagTreeQueryAdjacency {
-  ensureFullChildrenMap(locale?: string): Promise<Map<string, Set<string>>>
-
   yieldToEventLoop(): Promise<void>
 
   ensureLocalChildrenMap(): Map<string, Set<string>>
@@ -37,83 +34,6 @@ export interface TagTreeQueryAdjacency {
 }
 
 export const tagTreeQueryAdjacencyMixin = {
-  async ensureFullChildrenMap(locale = 'zh-CN'): Promise<Map<string, Set<string>>> {
-    const now = Date.now()
-    if (
-      this._omniChildrenMap &&
-      this._omniEdgesInjected &&
-      now - this._omniMapLoadedAt < OMNI_MAP_TTL
-    ) {
-      return this._omniChildrenMap
-    }
-
-    const map = new Map<string, Set<string>>()
-    const addEdge = (parent: string, child: string) => {
-      if (!parent || !child || parent === child) return
-      if (!map.has(parent)) map.set(parent, new Set())
-      map.get(parent)!.add(child)
-    }
-
-    // 1. 本地 file_tags_private 的 parent_codes 关系
-    try {
-      const rows = this.db
-        .prepare('SELECT code, parent_codes FROM file_tags_private')
-        .all() as Array<{
-        code: string
-        parent_codes: string
-      }>
-      for (const row of rows) {
-        let parents: string[] = []
-        try {
-          parents = JSON.parse(row.parent_codes || '[]')
-        } catch {
-          parents = []
-        }
-        if (parents.length === 0) {
-          addEdge(CONTENT_TAGS_CODE, row.code)
-        } else {
-          for (const p of parents) {
-            addEdge(p, row.code)
-          }
-        }
-      }
-    } catch (err) {
-      logger.warn(
-        LogCategory.VIRTUAL_DIRECTORY,
-        '[TagTreeQuery] ensureFullChildrenMap: file_tags_private parent_codes 加载失败:',
-        err
-      )
-    }
-
-    // 2. Omni 受控树父子边（异步 HTTP，内置缓存保护）
-    try {
-      const treeRes = await omniClient.getTaxonomyTree(locale)
-      if (treeRes?.rootNodes) {
-        const visitNode = (node: OmniTaxonomyNode) => {
-          for (const child of node.children || []) {
-            addEdge(node.code, child.code)
-            if (node.name) addEdge(node.name, child.code)
-            visitNode(child)
-          }
-        }
-        for (const root of treeRes.rootNodes) {
-          visitNode(root)
-        }
-        this._omniEdgesInjected = true
-      }
-    } catch (err) {
-      logger.warn(
-        LogCategory.VIRTUAL_DIRECTORY,
-        '[TagTreeQuery] ensureFullChildrenMap: Omni 树边加载失败:',
-        err
-      )
-    }
-
-    this._omniChildrenMap = map
-    this._omniMapLoadedAt = now
-    return map
-  },
-
   yieldToEventLoop(): Promise<void> {
     return new Promise(resolve => setImmediate(resolve))
   },

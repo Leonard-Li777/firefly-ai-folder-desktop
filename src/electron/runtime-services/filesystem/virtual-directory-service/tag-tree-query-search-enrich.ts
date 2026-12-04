@@ -1,16 +1,13 @@
 /**
  * TagTreeQuery · 混合检索编排与行映射器（partial-class 混入）
  *
- * 拆分自原 TagTreeQuery.ts（只搬不改，逐字节保真）。承载职责：
+ * 承载职责：
  * 1. 检索结果页丰富（enrichSearchPage：字面高亮 + 段落级语义对齐）；
  * 2. 指纹行加载 / 正文解压 / FS 未分析命中合成（fetchRowsByFingerprints /
  *    fetchContentsForSearch / synthesizeUnanalyzedItem / fetchFieldCoverageRefs）；
  * 3. 文件筛选非分页入口与已分析计数（getFilteredFiles / getAnalyzedFilesCount /
  *    getPrivateAnalyzedFilesCount）；
- * 4. DB 行 -> 统一 FileItem 映射（mapFilesToItems）。
- *
- * 运行时经 Object.assign(TagTreeQuery.prototype, tagTreeQuerySearchEnrichMixin) 挂回主类；
- * 类型通过 TagTreeQuerySearchEnrich 接口并入 TagTreeQuery，外部导入路径与调用签名零变化。
+ * 4. 批量预热译名解析器（buildCodePathNameResolver）与 DB 行 -> 统一 FileItem 映射（mapFilesToItems）。
  */
 import path from 'node:path'
 import fs from 'node:fs'
@@ -35,25 +32,59 @@ import {
 } from './dimension-tree-snapshot-helper'
 
 /**
- * 【模型 B】按 code_path 拆段实时译名的轻量解析器。
+ * 【模型 B】按 code_path 拆段实时译名的轻量解析器（带按 DB 实例 + locale 记忆化缓存，随 dimension_tree_rev 自动失效）。
  * 模型 B 无物化 name_path 列：展示名统一经单表 tag_aliases(locale) ∪ file_tags_private 词表反查，
- * 严禁在业务层重建物化 name_path。单条查询带记忆化，避免逐段重复打库。
+ * 严禁在业务层重建物化 name_path。
  */
+const codePathNameCacheByDb = new WeakMap<
+  object,
+  Map<string, { rev: number; memo: Map<string, string> }>
+>()
+
 function buildCodePathNameResolver(
   db: any,
   locale: string,
   preloadCodes?: Iterable<string>
 ): (code: string) => string {
-  const memo = new Map<string, string>()
   const safeLocale = normalizeSupportedLocale(locale)
   const isZh = safeLocale.toLowerCase().startsWith('zh')
 
-  // 批量预热：将本页所有未命中 AOT 的唯一 code 用单次 IN 批量反查 tag_aliases / file_tags_private，消灭 N+1 点查
+  let memo = new Map<string, string>()
+  if (db && typeof db === 'object' && typeof db.prepare === 'function') {
+    let curRev = 1
+    try {
+      const row = db
+        .prepare("SELECT value FROM system_config WHERE key = 'dimension_tree_rev'")
+        .get() as { value?: string } | undefined
+      const parsed = Number(row?.value ?? 1)
+      if (Number.isFinite(parsed) && parsed > 0) curRev = parsed
+    } catch (revErr) {
+      logger.warn(
+        LogCategory.VIRTUAL_DIRECTORY,
+        '[TagTreeQuery] 读取 dimension_tree_rev 失败，译名缓存按 rev=1 处理:',
+        revErr
+      )
+    }
+    let localeMap = codePathNameCacheByDb.get(db)
+    if (!localeMap) {
+      localeMap = new Map()
+      codePathNameCacheByDb.set(db, localeMap)
+    }
+    const existing = localeMap.get(safeLocale)
+    if (existing && existing.rev === curRev) {
+      memo = existing.memo
+    } else {
+      memo = new Map<string, string>()
+      localeMap.set(safeLocale, { rev: curRev, memo })
+    }
+  }
+
+  // 批量预热：将本页所有未命中缓存与 AOT 的唯一 code 用单次 IN 批量反查 tag_aliases / file_tags_private，消灭 N+1 点查
   if (preloadCodes && db && typeof db.prepare === 'function') {
     const pending: string[] = []
     const seen = new Set<string>()
     for (const raw of preloadCodes) {
-      if (!raw || seen.has(raw)) continue
+      if (!raw || seen.has(raw) || memo.has(raw)) continue
       seen.add(raw)
       if (isZh) {
         const aot = getCanonicalConceptName(raw)
@@ -98,7 +129,7 @@ function buildCodePathNameResolver(
           }
         }
       } catch (err) {
-        logger.debug(
+        logger.warn(
           LogCategory.VIRTUAL_DIRECTORY,
           '[TagTreeQuery] 批量预热 tag_aliases 展示名失败，回退逐条解析:',
           err
@@ -538,11 +569,19 @@ export const tagTreeQuerySearchEnrichMixin = {
 
   async getFilteredFiles(params: FilterFilesParams): Promise<FileItem[]> {
     try {
-      const { sortBy = 'name', sortOrder = 'asc', workspaceDirectoryPath } = params
+      const {
+        sortBy = 'name',
+        sortOrder = 'asc',
+        workspaceDirectoryPath,
+        includeMultimodalContent = false
+      } = params
       const { whereClauses, queryParams, showMissing } = this.buildFilterQuery(params)
 
       const sortColumn = FILE_FILTER_SORT_MAP[sortBy] || 'wf.name'
       const safeSortOrder = sortOrder.toLowerCase() === 'desc' ? 'DESC' : 'ASC'
+      const multimodalCol = includeMultimodalContent
+        ? 'fc.multimodal_content,'
+        : 'NULL AS multimodal_content,'
 
       const selectQuery = `
         SELECT 
@@ -564,7 +603,7 @@ export const tagTreeQuerySearchEnrichMixin = {
           f.modified_at,
           fc.quality_score,
           f.description as description,
-          fc.multimodal_content,
+          ${multimodalCol}
           (
             SELECT json_group_array(
               json_object(
@@ -659,30 +698,49 @@ export const tagTreeQuerySearchEnrichMixin = {
     } catch {
       // 配置中心未就绪按默认中文，normalizeSupportedLocale 内含白名单校验杜绝注入
     }
-    // 预收集本页全部 code_path 段与 tag code，单次 IN 批量预热译名缓存（消灭每页 N+1 点查）
+    // 预收集本页 dimension_tags 与 fused_tags 的全部 code 与 code_path 段，单次 IN 批量预热译名缓存（消灭每页 N+1 点查）
     const preloadCodes = new Set<string>()
-    for (const file of files) {
-      const rawDim = file?.dimension_tags
-      if (!rawDim) continue
+    const collectCodesFromTagList = (
+      rawTagField: unknown,
+      fieldName: string,
+      fileName?: string
+    ) => {
+      if (!rawTagField) return
       let list: any[] | null = null
-      if (Array.isArray(rawDim)) {
-        list = rawDim
-      } else if (typeof rawDim === 'string') {
+      if (Array.isArray(rawTagField)) {
+        list = rawTagField
+      } else if (typeof rawTagField === 'string') {
         try {
-          const parsed = JSON.parse(rawDim)
+          const parsed = JSON.parse(rawTagField)
           if (Array.isArray(parsed)) list = parsed
-        } catch {
+        } catch (parseErr) {
+          logger.warn(
+            LogCategory.VIRTUAL_DIRECTORY,
+            `[TagTreeQuery] 预收集 ${fieldName} JSON 解析失败（${fileName || 'unknown'}）:`,
+            parseErr
+          )
           list = null
         }
       }
-      if (!list) continue
+      if (!list) return
       for (const item of list) {
-        if (!item || typeof item === 'string') continue
+        if (!item) continue
+        if (typeof item === 'string') {
+          preloadCodes.add(item)
+          continue
+        }
+        if (item.code && typeof item.code === 'string') {
+          preloadCodes.add(item.code)
+        }
         if (item.code_path && typeof item.code_path === 'string') {
           const segs = item.code_path.split('/').filter(Boolean)
           for (const s of segs) preloadCodes.add(s)
         }
       }
+    }
+    for (const file of files) {
+      collectCodesFromTagList(file?.dimension_tags, 'dimension_tags', file?.name)
+      collectCodesFromTagList(file?.fused_tags, 'fused_tags', file?.name)
     }
     const resolveName = buildCodePathNameResolver(this.db, tagNameLocale, preloadCodes)
     return files
@@ -720,8 +778,7 @@ export const tagTreeQuerySearchEnrichMixin = {
                 if (!item) continue
                 if (typeof item === 'string') {
                   tagCodes.push(item)
-                  const canon = getCanonicalConceptName(item)
-                  tags.push(canon || item)
+                  tags.push(resolveName(item) || item)
                 } else {
                   if (item.code) tagCodes.push(item.code)
                   // 模型 B：按 code_path 拆段译名回填 name_path，保持下游消费字段契约不变
@@ -739,7 +796,7 @@ export const tagTreeQuerySearchEnrichMixin = {
                     displayName = leafCode ? resolveName(leafCode) : ''
                   }
                   if (!displayName && item.code) {
-                    displayName = getCanonicalConceptName(item.code) || item.code
+                    displayName = resolveName(item.code) || item.code
                   }
                   if (displayName) tags.push(displayName)
                   // 沿物化路径注入全链路祖先层级名（如 "/文件类型/图片/摄影照片" 注入 "图片"），
@@ -776,8 +833,7 @@ export const tagTreeQuerySearchEnrichMixin = {
               for (const item of rawFused) {
                 if (!item) continue
                 if (typeof item === 'string') {
-                  const canon = getCanonicalConceptName(item)
-                  fusedTags.push(canon || item)
+                  fusedTags.push(resolveName(item) || item)
                 } else {
                   // 模型 B：按 code_path 拆段译名回填 name_path，保持下游消费字段契约不变
                   if (item.code_path && !item.name_path) {
@@ -794,13 +850,18 @@ export const tagTreeQuerySearchEnrichMixin = {
                     displayName = leafCode ? resolveName(leafCode) : ''
                   }
                   if (!displayName && item.code) {
-                    displayName = getCanonicalConceptName(item.code) || item.code
+                    displayName = resolveName(item.code) || item.code
                   }
                   if (displayName) fusedTags.push(displayName)
                 }
               }
             }
-          } catch {
+          } catch (err) {
+            logger.warn(
+              LogCategory.VIRTUAL_DIRECTORY,
+              `[TagTreeQuery] 解析 fused_tags 失败（${file.name}），按空标签处理:`,
+              err
+            )
             fusedTags = []
           }
         }
