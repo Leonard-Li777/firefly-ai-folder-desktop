@@ -32,6 +32,7 @@ import {
   useAIServiceStore
 } from '../../stores/ai-service-store'
 import { useModelStore } from '../../stores/model-store'
+import { useEngineStore } from '../../stores/engine-store'
 
 import { Button } from '../ui/button'
 import { openExternalLink } from '../../lib/external-link'
@@ -121,6 +122,8 @@ export const AIServiceErrorDialog: React.FC<IAIServiceErrorDialogProps> = ({
   const { initializeAIService } = useAIServiceStatus()
   const { error: storeError } = useAIServiceError()
   const lastError = useModelStore(s => s.lastError)
+  const modelMode = useModelStore(s => s.modelMode)
+  const engineLastError = useEngineStore(s => s.snapshot?.lastError)
 
   const error = useMemo(() => {
     // 融合 storeError 与 lastError，优先展示包含 details 的最丰富错误信息
@@ -153,8 +156,21 @@ export const AIServiceErrorDialog: React.FC<IAIServiceErrorDialogProps> = ({
       }
       return ErrorNormalizer.normalize(lastError, undefined, 'AIServiceErrorDialog')
     }
+    // 非云端模式下回退到引擎桥接快照中的最近错误，避免仅有 ERROR 状态时丢失具体原因
+    if (modelMode !== 'cloud' && engineLastError && engineLastError.trim()) {
+      return ErrorNormalizer.normalize(engineLastError.trim(), undefined, 'AIServiceErrorDialog')
+    }
+    // 弹窗已由用户主动打开但所有错误字段均为空（例如 serviceStatus === ERROR 但未附带 error 载荷）：
+    // 构造规范化兜底错误对象，避免组件返回 null 导致点击「AI服务异常，点击查看原因」无响应
+    if (open) {
+      return ErrorNormalizer.normalize(
+        t('AI服务异常'),
+        AIErrorType.UNKNOWN_ERROR,
+        'AIServiceErrorDialog'
+      )
+    }
     return null
-  }, [storeError, lastError])
+  }, [storeError, lastError, modelMode, engineLastError, open])
 
   // PRD-0049：原「以 CPU 模式启动」入口已清退（引擎切换归萤核AI引擎 engineBridge.switchBackend）
 
@@ -375,7 +391,12 @@ export const AIServiceErrorDialog: React.FC<IAIServiceErrorDialogProps> = ({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onClose}>
+    <Dialog
+      open={open}
+      onOpenChange={nextOpen => {
+        if (!nextOpen) onClose()
+      }}
+    >
       <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-hidden flex flex-col bg-background border-border shadow-2xl p-0">
         <DialogHeader className="p-6 pb-2 text-left">
           <DialogTitle className="flex items-center gap-3 text-xl font-bold text-foreground">
