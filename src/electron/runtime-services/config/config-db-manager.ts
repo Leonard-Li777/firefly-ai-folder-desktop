@@ -156,7 +156,7 @@ export class ConfigDbManager {
     })
 
     try {
-      this.loadFromJson(db, language)
+      this.loadFromJson(db, language, force)
 
       // PRD-0059: 启动期异步预载维度数据源并物化到内存缓存
       await this.preloadFileDimensions(language)
@@ -198,8 +198,7 @@ export class ConfigDbManager {
     const existingCnt =
       (
         db.prepare(`SELECT COUNT(*) AS cnt FROM tag_aliases WHERE locale = ?`).get(safeLocale) as
-          | { cnt: number }
-          | undefined
+          { cnt: number } | undefined
       )?.cnt ?? 0
     if (existingCnt > 0) return
     await this.seedTagAliasesWithBoundedRetry(db, this.currentLanguage)
@@ -625,7 +624,11 @@ export class ConfigDbManager {
    * 注意：app_config 不再从本地 JSON 落库（云端 SSOT，由 syncFromCloud 下行覆盖）；
    * file_constants / system_config 保留种子导入语义，详见各方法注释。
    */
-  loadFromJson = (db: Database.Database, language?: string): void => {
+  loadFromJson = (
+    db: Database.Database,
+    language?: string,
+    forceLocalizedRefresh: boolean = false
+  ): void => {
     try {
       const resolvedLanguage = language || this.currentLanguage || 'zh-CN'
       this.bumpTaxonomySeedEpochOnLocaleChange(resolvedLanguage)
@@ -639,7 +642,7 @@ export class ConfigDbManager {
       this.loadInitialFileConstantsToDb(db)
 
       // 3. 增量导入 system_config（含模型配置）（种子导入：本地模型预置/Ollama/服务商/维度策略）
-      this.loadInitialSystemConfigToDb(db, resolvedLanguage)
+      this.loadInitialSystemConfigToDb(db, resolvedLanguage, forceLocalizedRefresh)
       this.loadInitialLocalWorkflowsToDb(db, resolvedLanguage)
 
       // 4. ADR-0038 / Issue #682：创世主库不再灌入 builtin 与 omw 受控标签
@@ -664,10 +667,17 @@ export class ConfigDbManager {
    * 【种子导入，非客户端配置变更写库】仅首次启动无云端托管数据时落本地基础配置（模型/Ollama/服务商/维度策略），
    * 统一使用 INSERT OR IGNORE 幂等落库；DIMENSION_POLICIES 走 INSERT OR REPLACE 以便预置策略升级时刷新。
    */
-  private loadInitialSystemConfigToDb(db: Database.Database, language: string): void {
+  private loadInitialSystemConfigToDb(
+    db: Database.Database,
+    language: string,
+    forceLocalizedRefresh: boolean = false
+  ): void {
     try {
       const insertStmt = db.prepare(
         `INSERT OR IGNORE INTO system_config (key, value, updated_at) VALUES (?, ?, ?)`
+      )
+      const replaceStmt = db.prepare(
+        `INSERT OR REPLACE INTO system_config (key, value, updated_at) VALUES (?, ?, ?)`
       )
 
       // 1. 加载 system-config_[lang].json
@@ -686,7 +696,11 @@ export class ConfigDbManager {
           db.transaction(() => {
             Object.entries(parsed).forEach(([key, value]) => {
               const upperKey = mappings[key] || key.toUpperCase()
-              insertStmt.run(upperKey, JSON.stringify(value), new Date().toISOString())
+              // 语言切换强制刷新时，LATEST_NEWS 等多语言展示项必须覆写单主库中的旧语种残留，
+              // 避免「中文 → 英文 → 中文」切换后顶部最新消息仍滞留英文。
+              const stmt =
+                forceLocalizedRefresh && upperKey === 'LATEST_NEWS' ? replaceStmt : insertStmt
+              stmt.run(upperKey, JSON.stringify(value), new Date().toISOString())
             })
           })()
 
@@ -1587,7 +1601,7 @@ export class ConfigDbManager {
    * 【云端 SSOT 下行，非客户端配置变更写库】调用方 = 云端权威返回（cloud → local 单向），
    * 客户端不本地写库再"要求云端迎合"；本方法严格遵从"先云端 RPC 成功、后采纳返回更新本地缓存"原则。
    */
-  async syncFromCloud(): Promise<void> {
+  async syncFromCloud(options?: { forceFull?: boolean }): Promise<void> {
     // 集成测试环境下禁止远程配置同步，避免干扰测试结果
     if (isTestEnvironment()) {
       logger.debug(LogCategory.CONFIG, 'ConfigDbManager: 检测到测试环境，跳过同步')
@@ -1630,16 +1644,18 @@ export class ConfigDbManager {
     const syncVersionKey = `_CLOUD_APP_CONFIGS_SYNC_VERSION_${this.currentLanguage}`
 
     let lastSyncVersion = 0
-    try {
-      const verRow = db
-        .prepare('SELECT value FROM system_config WHERE key = ?')
-        .get(syncVersionKey) as { value: string } | undefined
-      if (verRow?.value !== undefined) {
-        const parsed = Number(JSON.parse(verRow.value))
-        if (Number.isFinite(parsed) && parsed > 0) lastSyncVersion = parsed
+    if (!options?.forceFull) {
+      try {
+        const verRow = db
+          .prepare('SELECT value FROM system_config WHERE key = ?')
+          .get(syncVersionKey) as { value: string } | undefined
+        if (verRow?.value !== undefined) {
+          const parsed = Number(JSON.parse(verRow.value))
+          if (Number.isFinite(parsed) && parsed > 0) lastSyncVersion = parsed
+        }
+      } catch {
+        lastSyncVersion = 0
       }
-    } catch {
-      lastSyncVersion = 0
     }
 
     logger.debug(
