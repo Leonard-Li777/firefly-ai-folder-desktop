@@ -1650,7 +1650,7 @@
     "fr-FR": "{year}Année",
     "ko-KR": "{year}년도",
     "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(10981-10992)"
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(10965-10976)"
     ],
     "$id": 33499
   },
@@ -1665,7 +1665,7 @@
     "fr-FR": "Année inconnue",
     "ko-KR": "연도를 알 수 없음",
     "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(11006-11014)"
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(10990-10998)"
     ],
     "$id": 33500
   },
@@ -1680,7 +1680,7 @@
     "fr-FR": "Mois inconnu",
     "ko-KR": "알 수 없는 달",
     "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(11088-11096)"
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(11072-11080)"
     ],
     "$id": 33501
   },
@@ -1695,7 +1695,7 @@
     "fr-FR": "Auteur inconnu",
     "ko-KR": "알 수 없는 저자",
     "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(11196-11204)"
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(11180-11188)"
     ],
     "$id": 33502
   },
@@ -1710,7 +1710,7 @@
     "fr-FR": "Emplacement inconnu",
     "ko-KR": "알 수 없는 위치",
     "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(11302-11310)"
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(11286-11294)"
     ],
     "$id": 33503
   },
@@ -1725,7 +1725,7 @@
     "fr-FR": "Teinte inconnue",
     "ko-KR": "알 수 없는 색조",
     "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(11406-11414)"
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(11390-11398)"
     ],
     "$id": 33504
   },
@@ -1740,7 +1740,7 @@
     "fr-FR": "Langue inconnue",
     "ko-KR": "알 수 없는 언어",
     "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(11514-11522)"
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(11498-11506)"
     ],
     "$id": 33505
   },
@@ -1755,8 +1755,8 @@
     "fr-FR": "Autres articles",
     "ko-KR": "기타 품목",
     "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(12441-12449)",
-      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(20333-20341)"
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(12425-12433)",
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(24433-24441)"
     ],
     "$id": 33506
   },
@@ -1771,8 +1771,9 @@
     "fr-FR": "Autre",
     "ko-KR": "기타",
     "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(12755-12761)",
-      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(17338-17344)"
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(12739-12745)",
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(17814-17820)",
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(21350-21356)"
     ],
     "$id": 33507,
     "$reviewed": {
@@ -1797,7 +1798,7 @@
     "fr-FR": "Projet par défaut",
     "ko-KR": "기본 프로젝트",
     "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(21063-21071)"
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(25163-25171)"
     ],
     "$id": 33508
   },
@@ -1812,7 +1813,7 @@
     "fr-FR": "Tous les fichiers",
     "ko-KR": "모든 파일",
     "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(23156-23164)"
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(27256-27264)"
     ],
     "$id": 33509,
     "$reviewed": {
@@ -1838,7 +1839,7 @@
     "fr-FR": "Aucun fichier correspondant trouvé, tous les {count} fichiers réservés à l'affichage",
     "ko-KR": "일치하는 파일을 찾을 수 없습니다. 모든 {count} 파일은 보기용으로 예약되어 있습니다.",
     "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(23458-23493)"
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(27558-27593)"
     ],
     "$id": 33510
   },
@@ -1853,7 +1854,7 @@
     "fr-FR": "Filtrer les résultats",
     "ko-KR": "결과 필터링",
     "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(24017-24025)"
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(28117-28125)"
     ],
     "$id": 33511
   },
@@ -1868,7 +1869,7 @@
     "fr-FR": "Fichiers restants",
     "ko-KR": "남은 파일",
     "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(24318-24326)"
+      "src/electron/runtime-services/filesystem/virtual-directory-service/smart-cluster-intent-planner.ts(28418-28426)"
     ],
     "$id": 33512
   },

@@ -174,7 +174,7 @@
     "de-DE": "Analyseergebnisse wirklich löschen?",
     "fr-FR": "Confirmer l'effacement des résultats d'analyse ?",
     "ko-KR": "분석 결과를 초기화하시겠습니까?",
-    "$files": ["src/renderer/components/file-explorer/FileDetailsPanel/index.tsx(13829-13842)"],
+    "$files": ["src/renderer/components/file-explorer/FileDetailsPanel/index.tsx(13785-13798)"],
     "$id": 8399,
     "$reviewed": {
       "ar-EG": "4c3628d5",
@@ -198,7 +198,7 @@
     "de-DE": "Diese Aktion entfernt alle KI-Analyse-Daten für {category}{sentens}, aber {category} selbst wird nicht gelöscht.",
     "fr-FR": "Cette opération supprimera toutes les données d'analyse AI de ce {category}{sentens}, mais ne supprimera pas le {category} lui-même.",
     "ko-KR": "이 작업은 {category}의 모든 AI 분석 데이터{sentens}를 삭제하지만, {category} 자체는 삭제하지 않습니다.",
-    "$files": ["src/renderer/components/file-explorer/FileDetailsPanel/index.tsx(13916-13974)"],
+    "$files": ["src/renderer/components/file-explorer/FileDetailsPanel/index.tsx(13872-13930)"],
     "$id": 8400,
     "$reviewed": {
       "ar-EG": "1ca5a730",
@@ -224,7 +224,7 @@
     "ko-KR": "디렉토리",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardSummary.tsx(11216-11222)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/index.tsx(14012-14018)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/index.tsx(13968-13974)"
     ],
     "$id": 8401,
     "$reviewed": {
@@ -249,7 +249,7 @@
     "de-DE": "Datei",
     "fr-FR": "Fichier",
     "ko-KR": "파일",
-    "$files": ["src/renderer/components/file-explorer/FileDetailsPanel/index.tsx(14022-14028)"],
+    "$files": ["src/renderer/components/file-explorer/FileDetailsPanel/index.tsx(13978-13984)"],
     "$id": 8402,
     "$reviewed": {
       "ar-EG": "1529edde",
@@ -273,7 +273,7 @@
     "de-DE": "(nicht einschließlich der Analyse-Daten in den Verzeichnisdateien)",
     "fr-FR": "(ne comprend pas les données d'analyse des fichiers dans les répertoires)",
     "ko-KR": "(디렉토리 내 파일의 분석 데이터 제외)",
-    "$files": ["src/renderer/components/file-explorer/FileDetailsPanel/index.tsx(14082-14101)"],
+    "$files": ["src/renderer/components/file-explorer/FileDetailsPanel/index.tsx(14038-14057)"],
     "$id": 8403,
     "$reviewed": {
       "ar-EG": "d0be51c2",
@@ -297,7 +297,7 @@
     "de-DE": "(einschließlich Zusammenfassung, Tags, Vektorindex usw.)",
     "fr-FR": "(y compris le résumé, les étiquettes, l'indexation vectorielle, etc.)",
     "ko-KR": "(요약, 태그, 벡터 인덱스 등 포함)",
-    "$files": ["src/renderer/components/file-explorer/FileDetailsPanel/index.tsx(14123-14142)"],
+    "$files": ["src/renderer/components/file-explorer/FileDetailsPanel/index.tsx(14079-14098)"],
     "$id": 8404,
     "$reviewed": {
       "ar-EG": "c3ddc23d",
@@ -321,7 +321,7 @@
     "de-DE": "Nach dem Löschen können Sie eine erneute Analyse durchführen.",
     "fr-FR": "Après l'effacement, vous pourrez relancer une analyse.",
     "ko-KR": "초기화 후 다시 분석할 수 있습니다.",
-    "$files": ["src/renderer/components/file-explorer/FileDetailsPanel/index.tsx(14219-14237)"],
+    "$files": ["src/renderer/components/file-explorer/FileDetailsPanel/index.tsx(14175-14193)"],
     "$id": 8405,
     "$reviewed": {
       "ar-EG": "9f3dcce3",
@@ -352,7 +352,7 @@
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(44787-44793)",
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(52443-52449)",
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(58070-58076)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/index.tsx(14438-14444)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/index.tsx(14394-14400)"
     ],
     "$id": 8406,
     "$reviewed": {
@@ -377,7 +377,7 @@
     "de-DE": "Löschen bestätigen",
     "fr-FR": "Confirmer l'effacement",
     "ko-KR": "초기화 확인",
-    "$files": ["src/renderer/components/file-explorer/FileDetailsPanel/index.tsx(14738-14746)"],
+    "$files": ["src/renderer/components/file-explorer/FileDetailsPanel/index.tsx(14694-14702)"],
     "$id": 8407,
     "$reviewed": {
       "ar-EG": "6fd4be35",
@@ -1057,7 +1057,7 @@
     "fr-FR": "Analyser les caractéristiques du répertoire pour guider l'analyse ultérieure des fichiers dans le répertoire",
     "ko-KR": "디렉터리 특성을 분석하여 디렉터리에 있는 파일의 후속 분석을 안내합니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DetailsBottomActions.tsx(2884-2908)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DetailsBottomActions.tsx(2859-2883)"
     ],
     "$id": 8391,
     "$reviewed": {
@@ -1083,7 +1083,7 @@
     "fr-FR": "Portrait de catalogue",
     "ko-KR": "카탈로그 초상화",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DetailsBottomActions.tsx(3247-3255)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DetailsBottomActions.tsx(3222-3230)"
     ],
     "$id": 8393,
     "$reviewed": {
@@ -1109,7 +1109,7 @@
     "fr-FR": "Analyser les fichiers dans tout le répertoire",
     "ko-KR": "전체 디렉터리의 파일 분석",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DetailsBottomActions.tsx(3629-3643)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DetailsBottomActions.tsx(3604-3618)"
     ],
     "$id": 8394,
     "$reviewed": {
@@ -1135,8 +1135,8 @@
     "fr-FR": "Réanalyser",
     "ko-KR": "재분석",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DetailsBottomActions.tsx(3941-3949)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DetailsBottomActions.tsx(4780-4788)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DetailsBottomActions.tsx(3916-3924)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DetailsBottomActions.tsx(4755-4763)"
     ],
     "$id": 8395,
     "$reviewed": {
@@ -1162,7 +1162,7 @@
     "fr-FR": "Analyser les sous-fichiers",
     "ko-KR": "하위 파일 분석",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DetailsBottomActions.tsx(3971-3980)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DetailsBottomActions.tsx(3946-3955)"
     ],
     "$id": 41095,
     "$reviewed": {
@@ -1188,7 +1188,7 @@
     "fr-FR": "Analyser immédiatement",
     "ko-KR": "즉시 분석",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DetailsBottomActions.tsx(4808-4816)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DetailsBottomActions.tsx(4783-4791)"
     ],
     "$id": 8396,
     "$reviewed": {
@@ -1214,7 +1214,7 @@
     "fr-FR": "Effacer les résultats d'analyse",
     "ko-KR": "분석 결과 초기화",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DetailsBottomActions.tsx(5226-5236)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DetailsBottomActions.tsx(5201-5211)"
     ],
     "$id": 8398,
     "$reviewed": {
@@ -1240,7 +1240,7 @@
     "fr-FR": "Cliquez pour restaurer la carte",
     "ko-KR": "카드를 복원하려면 클릭합니다",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DetailsMicroActionStrip.tsx(1775-1785)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DetailsMicroActionStrip.tsx(1750-1760)"
     ],
     "$id": 41096,
     "$reviewed": {
@@ -1266,7 +1266,7 @@
     "fr-FR": "Indicateurs de catalogue",
     "ko-KR": "카탈로그 표시기",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DetailsMicroActionStrip.tsx(2169-2177)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DetailsMicroActionStrip.tsx(2144-2152)"
     ],
     "$id": 41097,
     "$reviewed": {
@@ -1292,7 +1292,7 @@
     "fr-FR": "Propriétés du fichier",
     "ko-KR": "파일 속성",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DetailsMicroActionStrip.tsx(2181-2189)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DetailsMicroActionStrip.tsx(2156-2164)"
     ],
     "$id": 40906,
     "$reviewed": {
@@ -1318,7 +1318,7 @@
     "fr-FR": "Fermez le panneau Propriétés",
     "ko-KR": "속성 패널을 닫습니다",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DetailsMicroActionStrip.tsx(2453-2463)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DetailsMicroActionStrip.tsx(2428-2438)"
     ],
     "$id": 40907,
     "$reviewed": {

@@ -222,7 +222,7 @@
     "fr-FR": "Retour",
     "ko-KR": "뒤로",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(14884-14890)",
+      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(15049-15055)",
       "src/renderer/components/file-explorer/Organize/components/OrganizeToolbar.tsx(3128-3134)",
       "src/renderer/components/file-explorer/Organize/components/OrganizeToolbar.tsx(3360-3366)",
       "src/renderer/components/file-explorer/Organize/index.tsx(17066-17072)",
@@ -1887,105 +1887,6 @@
       "ko-KR": "684305e3",
       "pt-PT": "c8d905ec",
       "ru-RU": "6856aeaa"
-    }
-  },
-  "未归类": {
-    "en-US": "Uncategorized",
-    "es-ES": "Sin categoría",
-    "ar-EG": "غير مصنف",
-    "pt-PT": "Sem categoria",
-    "ru-RU": "Без категории",
-    "ja-JP": "未分類",
-    "de-DE": "Nicht kategorisiert",
-    "fr-FR": "Non classé",
-    "ko-KR": "분류되지 않음",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/ModeSelectView.tsx(20905-20912)",
-      "src/renderer/components/file-explorer/Organize/utils/helpers.ts(3967-3974)"
-    ],
-    "$id": 8605,
-    "$reviewed": {
-      "ar-EG": "3c6aa52e",
-      "de-DE": "c86f3b28",
-      "en-US": "4ef7d73c",
-      "es-ES": "0849d01e",
-      "fr-FR": "2ae22fc1",
-      "ja-JP": "f4d78103",
-      "ko-KR": "f40bb88f",
-      "pt-PT": "de2bff85",
-      "ru-RU": "5aaa8a16"
-    }
-  },
-  "未知": {
-    "en-US": "Unknown",
-    "es-ES": "Desconocido",
-    "ar-EG": "غير معروف",
-    "pt-PT": "Desconhecido",
-    "ru-RU": "Неизвестно",
-    "ja-JP": "不明",
-    "de-DE": "Unbekannt",
-    "fr-FR": "Inconnu",
-    "ko-KR": "알 수 없음",
-    "$files": ["src/renderer/components/file-explorer/Organize/utils/helpers.ts(12482-12488)"],
-    "$id": 20733,
-    "$reviewed": {
-      "ar-EG": "b9a54dd3",
-      "de-DE": "d0b00a9f",
-      "en-US": "bc7819b3",
-      "es-ES": "452c8a12",
-      "fr-FR": "f3cfc645",
-      "ja-JP": "75e9dd8f",
-      "ko-KR": "8916b639",
-      "pt-PT": "11ab623f",
-      "ru-RU": "43b44f1e"
-    }
-  },
-  "目录": {
-    "en-US": "Directory",
-    "es-ES": "Directorio",
-    "ar-EG": "دليل",
-    "pt-PT": "Diretório",
-    "ru-RU": "Каталог",
-    "ja-JP": "ディレクトリ",
-    "de-DE": "Verzeichnis",
-    "fr-FR": "Répertoire",
-    "ko-KR": "디렉터리",
-    "$files": ["src/renderer/components/file-explorer/Organize/utils/helpers.ts(22294-22300)"],
-    "$id": 21841,
-    "$reviewed": {
-      "ar-EG": "61c32211",
-      "de-DE": "fc15c350",
-      "en-US": "4b892fe0",
-      "es-ES": "bb4ea434",
-      "fr-FR": "c71dc3cf",
-      "ja-JP": "6b80034e",
-      "ko-KR": "8cdb1330",
-      "pt-PT": "dfa4f7c2",
-      "ru-RU": "46e27e2f"
-    }
-  },
-  "文件夹": {
-    "en-US": "Folder",
-    "es-ES": "Carpeta",
-    "ar-EG": "مجلد",
-    "pt-PT": "Pasta",
-    "ru-RU": "Папка",
-    "ja-JP": "フォルダ",
-    "de-DE": "Ordner",
-    "fr-FR": "Dossier",
-    "ko-KR": "폴더",
-    "$files": ["src/renderer/components/file-explorer/Organize/utils/helpers.ts(22411-22418)"],
-    "$id": 21842,
-    "$reviewed": {
-      "ar-EG": "fa63513d",
-      "de-DE": "adfefd71",
-      "en-US": "30baa249",
-      "es-ES": "26085753",
-      "fr-FR": "8ed65788",
-      "ja-JP": "b589f17c",
-      "ko-KR": "aa8bd1a3",
-      "pt-PT": "ea67522e",
-      "ru-RU": "bc5431b5"
     }
   },
   "核心与作者": {
@@ -5713,7 +5614,7 @@
     "ko-KR": "모두 펼치기",
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/BatchTagView.tsx(46099-46107)",
-      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(20900-20908)",
+      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(21149-21157)",
       "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(9430-9438)",
       "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(9514-9522)"
     ],
@@ -5768,7 +5669,7 @@
     "ko-KR": "모두 접기",
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/BatchTagView.tsx(46769-46777)",
-      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(20888-20896)",
+      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(21137-21145)",
       "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(9418-9426)",
       "src/renderer/components/file-explorer/Organize/components/VDirTree.tsx(9502-9510)"
     ],
@@ -7290,7 +7191,7 @@
     "ko-KR": "지우기",
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(14455-14461)",
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(38789-38795)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(39276-39282)"
     ],
     "$id": 21532,
     "$reviewed": {
@@ -9411,7 +9312,7 @@
     "fr-FR": "Classification des actifs",
     "ko-KR": "자산 분류",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(4044-4052)"
+      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(4049-4057)"
     ],
     "$id": 22005,
     "$reviewed": {
@@ -9437,7 +9338,7 @@
     "fr-FR": "Flux de travail",
     "ko-KR": "작업 흐름",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(4056-4063)"
+      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(4061-4068)"
     ],
     "$id": 22006,
     "$reviewed": {
@@ -9463,7 +9364,7 @@
     "fr-FR": "Pas encore de structure de répertoires",
     "ko-KR": "아직 디렉터리 구조가 없습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(4508-4518)",
+      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(4513-4523)",
       "src/renderer/components/file-explorer/Organize/components/StructureView.tsx(4842-4852)"
     ],
     "$id": 8684,
@@ -9490,7 +9391,7 @@
     "fr-FR": "Utilisez cette structure",
     "ko-KR": "이 구조를 사용하십시오",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(5247-5256)"
+      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(5252-5261)"
     ],
     "$id": 21508,
     "$reviewed": {
@@ -9516,7 +9417,7 @@
     "fr-FR": "Plan d'identité * Recommandation de structure",
     "ko-KR": "신원 청사진*구조 추천",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(15065-15080)"
+      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(15230-15245)"
     ],
     "$id": 21490,
     "$reviewed": {
@@ -9542,7 +9443,7 @@
     "fr-FR": "Mode recommandé",
     "ko-KR": "권장 모드",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(15304-15312)"
+      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(15469-15477)"
     ],
     "$id": 21491,
     "$reviewed": {
@@ -9568,7 +9469,7 @@
     "fr-FR": "Sélectionnez votre profession numérique ou votre identité de vie sur la gauche, et collaborez instantanément sur la droite pour générer la structure de répertoires standard la plus correspondante.",
     "ko-KR": "왼쪽에서 디지털 직업 또는 생활 정체성을 선택하고 오른쪽에서 즉시 협업하여 가장 일치하는 표준 디렉토리 구조를 생성합니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(15437-15476)"
+      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(15602-15641)"
     ],
     "$id": 21492,
     "$reviewed": {
@@ -9594,7 +9495,7 @@
     "fr-FR": "Recherchez une identité ou entrez des exigences (telles que concepteur d'interface utilisateur, développeur)...",
     "ko-KR": "신원 검색 또는 요구 사항 입력(예:사용자 인터페이스 디자이너,개발자)...",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(16467-16497)"
+      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(16632-16662)"
     ],
     "$id": 21493,
     "$reviewed": {
@@ -9620,7 +9521,7 @@
     "fr-FR": "Calculateur...",
     "ko-KR": "계산 중...",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(17597-17607)",
+      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(17762-17772)",
       "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(3802-3812)"
     ],
     "$id": 9990,
@@ -9647,7 +9548,7 @@
     "fr-FR": "Match",
     "ko-KR": "일치",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(17611-17617)"
+      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(17776-17782)"
     ],
     "$id": 21494,
     "$reviewed": {
@@ -9673,7 +9574,7 @@
     "fr-FR": "Identité sélectionnée ({count})",
     "ko-KR": "선택한 신원({count})",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(18323-18341)"
+      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(18488-18506)"
     ],
     "$id": 21495,
     "$reviewed": {
@@ -9699,7 +9600,7 @@
     "fr-FR": "Effacer la sélection",
     "ko-KR": "선택 취소",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(18722-18730)"
+      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(18887-18895)"
     ],
     "$id": 21496,
     "$reviewed": {
@@ -9725,7 +9626,7 @@
     "fr-FR": "Pas encore cochée, la valeur par défaut est une recommandation intelligente basée sur les caractéristiques des fichiers à organiser",
     "ko-KR": "아직 선택되지 않은 기본값은 구성 할 파일의 특성에 따라 지능형 권장 사항입니다",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(19797-19821)"
+      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(19962-19986)"
     ],
     "$id": 21497,
     "$reviewed": {
@@ -9751,7 +9652,7 @@
     "fr-FR": "Résultats de la recherche ({count} identité)",
     "ko-KR": "검색 결과({count}신원)",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(20312-20334)"
+      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(20500-20522)"
     ],
     "$id": 21908,
     "$reviewed": {
@@ -9777,7 +9678,7 @@
     "fr-FR": "Bibliothèque de copies complète ({count} identité)",
     "ko-KR": "전체 복사 라이브러리({count}신원)",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(20451-20474)"
+      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(20681-20704)"
     ],
     "$id": 22107,
     "$reviewed": {
@@ -9803,7 +9704,7 @@
     "fr-FR": "Aucune correspondance d'identité “{keyword}\" n'a été trouvée",
     "ko-KR": "\"{keyword}\"와 일치하는 신원을 찾을 수 없습니다",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(26924-26947)"
+      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(27381-27404)"
     ],
     "$id": 21909,
     "$reviewed": {
@@ -9829,7 +9730,7 @@
     "fr-FR": "Vous pouvez essayer de rechercher des mots clés tels que \"jeu\", \"musique\", \"roman\" ou cliquer sur \"Match\" pour comprendre l'intention.",
     "ko-KR": "\"게임\",\"음악\",\"소설\"과 같은 키워드를 검색하거나\"일치\"를 클릭하여 의도를 이해할 수 있습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(27090-27131)"
+      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(27547-27588)"
     ],
     "$id": 21910,
     "$reviewed": {
@@ -9855,7 +9756,7 @@
     "fr-FR": "Effacer la recherche",
     "ko-KR": "검색 지우기",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(27479-27487)"
+      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(27936-27944)"
     ],
     "$id": 21911,
     "$reviewed": {
@@ -9881,7 +9782,7 @@
     "fr-FR": "Structure de répertoire des candidats recommandée",
     "ko-KR": "추천 후보 디렉토리 구조",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(27962-27974)"
+      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(28400-28412)"
     ],
     "$id": 22108,
     "$reviewed": {
@@ -9907,7 +9808,7 @@
     "fr-FR": "{count} Schéma de correspondance",
     "ko-KR": "{count}일치하는 구성표",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(28135-28152)"
+      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(28556-28573)"
     ],
     "$id": 22109,
     "$reviewed": {
@@ -9933,7 +9834,7 @@
     "fr-FR": "Identité liée: {names}, cliquez sur \"Utiliser cette structure\" pour entrer dans le répertoire.",
     "ko-KR": "바운드 신원:{names},\"이 구조 사용\"을 클릭하여 디렉토리를 입력하십시오.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(28396-28430)"
+      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(28817-28851)"
     ],
     "$id": 21500,
     "$reviewed": {
@@ -9959,7 +9860,7 @@
     "fr-FR": "Sur la base de la recommandation de correspondance complète du contenu du fichier et de la sémantique de l'identité, cliquez sur “Utiliser cette structure” pour accéder au répertoire.",
     "ko-KR": "파일 내용 및 신원 의미의 전체 일치 권장 사항에 따라\"이 구조 사용\"을 클릭하여 디렉토리를 입력하십시오.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(28540-28577)"
+      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(28961-28998)"
     ],
     "$id": 22110,
     "$reviewed": {
@@ -9985,7 +9886,7 @@
     "fr-FR": "Le modèle d'annuaire le plus approprié est calculé en collaboration...",
     "ko-KR": "가장 적합한 디렉토리 템플릿은 공동으로 계산됩니다...",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(28898-28919)"
+      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(29319-29340)"
     ],
     "$id": 21502,
     "$reviewed": {
@@ -10011,7 +9912,7 @@
     "fr-FR": "Aucun modèle de répertoire correspondant n'a été récupéré, essayez de changer votre identité ou entrez un mot d'invite",
     "ko-KR": "일치하는 디렉토리 템플릿이 검색되지 않았습니다,당신의 신원을 변경하거나 프롬프트 단어를 입력 해보십시오",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(29690-29719)"
+      "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(30111-30140)"
     ],
     "$id": 21509,
     "$reviewed": {
@@ -10351,7 +10252,7 @@
     "ko-KR": "지능형 클러스터링",
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/ModeSelectView.tsx(10215-10223)",
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(38205-38213)",
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(38692-38700)",
       "src/renderer/components/file-explorer/Organize/components/StageBreadcrumb.tsx(2678-2686)"
     ],
     "$id": 21511,
@@ -10677,6 +10578,33 @@
       "ko-KR": "2d103275",
       "pt-PT": "cb49e1bc",
       "ru-RU": "c261f5b9"
+    }
+  },
+  "未归类": {
+    "en-US": "Uncategorized",
+    "es-ES": "Sin categoría",
+    "ar-EG": "غير مصنف",
+    "pt-PT": "Sem categoria",
+    "ru-RU": "Без категории",
+    "ja-JP": "未分類",
+    "de-DE": "Nicht kategorisiert",
+    "fr-FR": "Non classé",
+    "ko-KR": "분류되지 않음",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/ModeSelectView.tsx(20905-20912)",
+      "src/renderer/components/file-explorer/Organize/utils/helpers.ts(3967-3974)"
+    ],
+    "$id": 8605,
+    "$reviewed": {
+      "ar-EG": "3c6aa52e",
+      "de-DE": "c86f3b28",
+      "en-US": "4ef7d73c",
+      "es-ES": "0849d01e",
+      "fr-FR": "2ae22fc1",
+      "ja-JP": "f4d78103",
+      "ko-KR": "f40bb88f",
+      "pt-PT": "de2bff85",
+      "ru-RU": "5aaa8a16"
     }
   },
   "个": {
@@ -12506,7 +12434,7 @@
     "ko-KR": "레벨 1만",
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(2643-2650)",
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(48322-48329)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(48985-48992)"
     ],
     "$id": 22015,
     "$reviewed": {
@@ -12663,7 +12591,7 @@
     "fr-FR": "Le réglage manuel a été effacé",
     "ko-KR": "수동 미세 조정이 지워졌습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(17361-17372)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(17723-17734)"
     ],
     "$id": 22267,
     "$reviewed": {
@@ -12689,8 +12617,8 @@
     "fr-FR": "Les noms de répertoire ne peuvent pas contenir de barres obliques",
     "ko-KR": "디렉터리 이름에는 슬래시 문자를 포함할 수 없습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(17671-17687)",
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(22803-22819)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(18033-18049)",
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(23165-23181)"
     ],
     "$id": 22268,
     "$reviewed": {
@@ -12716,8 +12644,8 @@
     "fr-FR": "Le nombre maximum de répertoires a été atteint",
     "ko-KR": "최대 디렉터리 수에 도달했습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(23225-23240)",
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(24916-24931)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(23587-23602)",
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(25278-25293)"
     ],
     "$id": 22269,
     "$reviewed": {
@@ -12743,8 +12671,8 @@
     "fr-FR": "Le nombre de répertoires de curseurs a été automatiquement ajusté pour s'adapter aux répertoires nouvellement ajoutés",
     "ko-KR": "새로 추가된 디렉토리를 수용하도록 슬라이더 디렉토리 수가 자동으로 조정되었습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(24103-24127)",
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(26514-26538)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(24465-24489)",
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(26876-26900)"
     ],
     "$id": 22270,
     "$reviewed": {
@@ -12770,7 +12698,7 @@
     "fr-FR": "Limite maximale du niveau de répertoire atteinte",
     "ko-KR": "최대 디렉터리 수준 제한에 도달했습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(24817-24832)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(25179-25194)"
     ],
     "$id": 22271,
     "$reviewed": {
@@ -12796,7 +12724,7 @@
     "fr-FR": "Les fichiers déverrouillés seront renvoyés au tri automatique de l'IA la prochaine fois qu'ils seront regroupés",
     "ko-KR": "잠금 해제된 파일은 다음에 다시 클러스터링될 때 AI 자동 정렬로 반환됩니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(29876-29904)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(30318-30346)"
     ],
     "$id": 22272,
     "$reviewed": {
@@ -12822,8 +12750,8 @@
     "fr-FR": "L'optimisation du nom de répertoire a échoué, le nom de répertoire d'origine a été conservé",
     "ko-KR": "디렉터리 이름 최적화에 실패했습니다. 원래 디렉터리 이름이 유지되었습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(31747-31766)",
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(32623-32642)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(32234-32253)",
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(33110-33129)"
     ],
     "$id": 33555
   },
@@ -12838,7 +12766,7 @@
     "fr-FR": "Le nom du répertoire actuel est suffisamment clair et aucun ajustement n'est nécessaire",
     "ko-KR": "현재 디렉토리 이름은 충분히 명확하며 조정이 필요하지 않습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(31960-31980)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(32447-32467)"
     ],
     "$id": 33556
   },
@@ -12853,7 +12781,7 @@
     "fr-FR": "{count} noms de répertoires optimisés",
     "ko-KR": "{count} 디렉터리 이름이 최적화되었습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(32516-32537)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(33003-33024)"
     ],
     "$id": 33557
   },
@@ -12868,7 +12796,7 @@
     "fr-FR": "Le nom du répertoire avant l'optimisation a été restauré",
     "ko-KR": "최적화 전 디렉터리 이름이 복원되었습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(33292-33307)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(33779-33794)"
     ],
     "$id": 33558
   },
@@ -12883,7 +12811,7 @@
     "fr-FR": "Les caractéristiques de certains fichiers sont dispersées et la similarité peut être réduite de manière appropriée ou l'intention de tri peut être saisie pour les regrouper.",
     "ko-KR": "일부 파일의 특성은 분산되어 있어 유사도를 적절하게 낮추거나 정렬 의도를 입력하여 재그룹화할 수 있습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(37457-37490)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(37944-37977)"
     ],
     "$id": 33559
   },
@@ -12898,7 +12826,7 @@
     "fr-FR": "La plupart des fichiers sont placés dans le même répertoire. Vous pouvez augmenter la similarité ou augmenter le niveau du répertoire pour le subdiviser davantage.",
     "ko-KR": "대부분의 파일은 동일한 디렉토리에 배치됩니다. 유사성을 높이거나 디렉터리 수준을 높여 더 세분화할 수 있습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(37585-37619)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(38072-38106)"
     ],
     "$id": 33560
   },
@@ -12913,7 +12841,7 @@
     "fr-FR": "Organiser l'intention ou le thème (facultatif)",
     "ko-KR": "의도 또는 테마 구성(선택 사항)",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(38421-38437)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(38908-38924)"
     ],
     "$id": 21531,
     "$reviewed": {
@@ -12939,7 +12867,7 @@
     "fr-FR": "Tels que : classement par année et par finance, archivage des documents de projet...",
     "ko-KR": "예: 연도 및 재정별 분류, 프로젝트 문서 보관...",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(39180-39205)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(39667-39692)"
     ],
     "$id": 22316,
     "$reviewed": {
@@ -12965,7 +12893,7 @@
     "fr-FR": "L'analyse de regroupement est en cours...",
     "ko-KR": "클러스터링 분석이 진행 중입니다...",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(39856-39869)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(40519-40532)"
     ],
     "$id": 21534,
     "$reviewed": {
@@ -12991,7 +12919,7 @@
     "fr-FR": "Régénérer les clusters",
     "ko-KR": "클러스터 재생성",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(39873-39883)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(40536-40546)"
     ],
     "$id": 21535,
     "$reviewed": {
@@ -13017,7 +12945,7 @@
     "fr-FR": "Exemples présentés (cliquez sur un bouton pour remplir)",
     "ko-KR": "주요 예(채우기 위해 하나의 버튼을 클릭)",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(40174-40191)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(40837-40854)"
     ],
     "$id": 21536,
     "$reviewed": {
@@ -13043,7 +12971,7 @@
     "fr-FR": "Ajustement des paramètres structurels et de clustering",
     "ko-KR": "구조 및 클러스터링 매개변수 미세 조정",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(41283-41296)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(41946-41959)"
     ],
     "$id": 22021,
     "$reviewed": {
@@ -13069,8 +12997,8 @@
     "fr-FR": "Stratégie de regroupement",
     "ko-KR": "클러스터링 전략",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(41558-41566)",
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(41962-41970)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(42221-42229)",
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(42625-42633)"
     ],
     "$id": 22173,
     "$reviewed": {
@@ -13096,7 +13024,7 @@
     "fr-FR": "Un seul tour, un seul seuil, pas de déclassement",
     "ko-KR": "단일 라운드, 단일 임계값, 다운그레이드 없음",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(41695-41708)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(42358-42371)"
     ],
     "$id": 22174,
     "$reviewed": {
@@ -13122,7 +13050,7 @@
     "fr-FR": "La portière de la voiture déclassée est soudée et nous ne pouvons maintenir qu'un groupe.",
     "ko-KR": "다운그레이드된 차량의 문은 용접으로 닫혀 있고, 우리는 한 무리만 함께 붙잡을 수 있습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(41761-41775)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(42424-42438)"
     ],
     "$id": 22175,
     "$reviewed": {
@@ -13148,7 +13076,7 @@
     "fr-FR": "Absorption déclassée + regroupement, stockage complet",
     "ko-KR": "다운그레이드 흡수 + 그룹화, 전체 저장",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(41828-41843)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(42491-42506)"
     ],
     "$id": 22176,
     "$reviewed": {
@@ -13174,7 +13102,7 @@
     "fr-FR": "🎯 Précis et rigoureux : Un seul tour de clustering est strictement basé sur le benchmark de similarité, sans déclencher de downgrade. Tous les fichiers qui n'atteignent pas le seuil sont classés comme \"non classés\".",
     "ko-KR": "🎯 정확하고 엄격함: 단일 클러스터링은 다운그레이드를 유발하지 않고 엄격하게 유사성 벤치마크를 기반으로 합니다. 임계값에 도달하지 못한 모든 파일은 \"분류되지 않음\"으로 분류됩니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(42726-42795)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(43389-43458)"
     ],
     "$id": 22177,
     "$reviewed": {
@@ -13200,7 +13128,7 @@
     "fr-FR": "Précis et rigoureux",
     "ko-KR": "정확하고 엄격함",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(42886-42894)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(43549-43557)"
     ],
     "$id": 22178,
     "$reviewed": {
@@ -13226,7 +13154,7 @@
     "fr-FR": "⭐ Recommandation équilibrée : une fois que plusieurs étapes ont été rétrogradées et que la porte est soudée, les fichiers déclassés ne seront jamais mélangés dans les répertoires existants, mais uniquement regroupés par eux-mêmes ; le même nom et le même chemin seront naturellement importés",
     "ko-KR": "⭐ 균형 잡힌 권장 사항: 여러 단계를 다운그레이드하고 문을 닫은 후에는 다운그레이드된 파일이 기존 디렉터리에 혼합되지 않고 단독으로 그룹화됩니다. 동일한 이름, 동일한 경로가 자연스럽게 가져옵니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(43568-43638)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(44231-44301)"
     ],
     "$id": 22179,
     "$reviewed": {
@@ -13252,7 +13180,7 @@
     "fr-FR": "Recommandation équilibrée",
     "ko-KR": "균형잡힌 추천",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(43728-43736)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(44391-44399)"
     ],
     "$id": 22180,
     "$reviewed": {
@@ -13278,7 +13206,7 @@
     "fr-FR": "📦 Stockage complet : double moteur de déclassement d'échelle (absorption vers l'intérieur des graines + agglomération restante), maximisant la convergence et éliminant les fichiers non classifiés",
     "ko-KR": "📦 전체 저장 공간: 사다리 다운그레이드(시드 내부 흡수 + 뭉침 남음) 듀얼 엔진, 수렴 극대화 및 분류되지 않은 파일 제거",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(44410-44476)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(45073-45139)"
     ],
     "$id": 22181,
     "$reviewed": {
@@ -13304,7 +13232,7 @@
     "fr-FR": "Stockage complet",
     "ko-KR": "전체 저장용량",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(44567-44575)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(45230-45238)"
     ],
     "$id": 22182,
     "$reviewed": {
@@ -13330,7 +13258,7 @@
     "fr-FR": "Test de similarité",
     "ko-KR": "유사성 벤치마크",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(44850-44859)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(45513-45522)"
     ],
     "$id": 22183,
     "$reviewed": {
@@ -13356,7 +13284,7 @@
     "fr-FR": "Lâche",
     "ko-KR": "헐렁한",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(45496-45502)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(46159-46165)"
     ],
     "$id": 22014,
     "$reviewed": {
@@ -13382,7 +13310,7 @@
     "fr-FR": "Standard",
     "ko-KR": "기준",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(45539-45545)",
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(46202-46208)",
       "src/renderer/components/file-explorer/Organize/components/batch-duplicate-view/DuplicateSidebarPane.tsx(5532-5538)"
     ],
     "$id": 11189,
@@ -13409,7 +13337,7 @@
     "fr-FR": "Bien",
     "ko-KR": "괜찮은",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(45583-45589)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(46246-46252)"
     ],
     "$id": 22184,
     "$reviewed": {
@@ -13435,7 +13363,7 @@
     "fr-FR": "Profondeur de la hiérarchie des répertoires",
     "ko-KR": "디렉터리 계층 구조 깊이",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(45839-45849)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(46502-46512)"
     ],
     "$id": 22022,
     "$reviewed": {
@@ -13461,9 +13389,9 @@
     "fr-FR": "Défaut",
     "ko-KR": "기본",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(46436-46442)",
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(47397-47403)",
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(48363-48369)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(47099-47105)",
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(48060-48066)",
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(49026-49032)"
     ],
     "$id": 22023,
     "$reviewed": {
@@ -13489,7 +13417,7 @@
     "fr-FR": "Nombre maximum de répertoires racine",
     "ko-KR": "최대 루트 디렉터리 수",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(46723-46733)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(47386-47396)"
     ],
     "$id": 22024,
     "$reviewed": {
@@ -13515,7 +13443,7 @@
     "fr-FR": "Nombre maximum de sous-répertoires",
     "ko-KR": "최대 하위 디렉터리 수",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(47685-47695)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(48348-48358)"
     ],
     "$id": 22025,
     "$reviewed": {
@@ -13541,7 +13469,7 @@
     "fr-FR": "Les nouveaux fichiers sont automatiquement classés selon cette structure",
     "ko-KR": "새 파일은 이 구조에 따라 자동으로 분류됩니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(48914-48929)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(49577-49592)"
     ],
     "$id": 33561
   },
@@ -13556,7 +13484,7 @@
     "fr-FR": "L'arborescence des répertoires a été affinée manuellement et le reclustering intégrera automatiquement les modifications conservées.",
     "ko-KR": "디렉터리 트리는 수동으로 미세 조정되었으며 리클러스터링에는 유지된 수정 사항이 자동으로 통합됩니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(49399-49426)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(50062-50089)"
     ],
     "$id": 22273,
     "$reviewed": {
@@ -13582,7 +13510,7 @@
     "fr-FR": "Effacer la roulette",
     "ko-KR": "스피너 지우기",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(49688-49696)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(50351-50359)"
     ],
     "$id": 22274,
     "$reviewed": {
@@ -13608,7 +13536,7 @@
     "fr-FR": "Générer l'arborescence des répertoires de résultats",
     "ko-KR": "결과 디렉토리 트리 생성",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(50210-50221)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(50873-50884)"
     ],
     "$id": 21538,
     "$reviewed": {
@@ -13634,7 +13562,7 @@
     "fr-FR": "Réorganiser par préférence",
     "ko-KR": "선호도에 따라 재배열",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(51054-51063)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(51717-51726)"
     ],
     "$id": 33562
   },
@@ -13649,7 +13577,7 @@
     "fr-FR": "Annuler l'optimisation",
     "ko-KR": "최적화 취소",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(51466-51474)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(52129-52137)"
     ],
     "$id": 33563
   },
@@ -13664,7 +13592,7 @@
     "fr-FR": "Veuillez activer le modèle de texte AI dans les paramètres avant d'optimiser le nom du répertoire.",
     "ko-KR": "디렉터리 이름을 최적화하기 전에 설정에서 AI 텍스트 모델을 활성화하십시오.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(51847-51874)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(52510-52537)"
     ],
     "$id": 33564
   },
@@ -13679,7 +13607,7 @@
     "fr-FR": "Utilisez l'IA pour optimiser les noms de répertoires sans modifier la propriété des fichiers",
     "ko-KR": "AI를 사용하여 파일 소유권을 변경하지 않고 디렉터리 이름을 최적화합니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(51896-51920)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(52559-52583)"
     ],
     "$id": 33565
   },
@@ -13694,7 +13622,7 @@
     "fr-FR": "Optimisation...",
     "ko-KR": "최적화 중...",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(52168-52179)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(52831-52842)"
     ],
     "$id": 33566
   },
@@ -13709,7 +13637,7 @@
     "fr-FR": "Optimiser les noms de répertoires",
     "ko-KR": "디렉터리 이름 최적화",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(52183-52192)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(52846-52855)"
     ],
     "$id": 33567
   },
@@ -13724,7 +13652,7 @@
     "fr-FR": "Organiser intelligemment l'annuaire...",
     "ko-KR": "디렉토리를 지능적으로 정리합니다...",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(52632-52647)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(53295-53310)"
     ],
     "$id": 33568
   },
@@ -13739,7 +13667,7 @@
     "fr-FR": "Aucun cluster valide n'a été généré",
     "ko-KR": "유효한 클러스터가 생성되지 않았습니다",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(53111-53122)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(53774-53785)"
     ],
     "$id": 21541,
     "$reviewed": {
@@ -13765,7 +13693,7 @@
     "fr-FR": "Réessayer le clustering",
     "ko-KR": "클러스터링 재시도",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(53429-53437)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(54092-54100)"
     ],
     "$id": 21542,
     "$reviewed": {
@@ -13791,7 +13719,7 @@
     "fr-FR": "Il n'y a pas de données de catalogue, veuillez cliquer sur la gauche pour régénérer le cluster",
     "ko-KR": "카탈로그 데이터가 없으므로 클러스터를 다시 생성하려면 왼쪽을 클릭하십시오",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(54578-54600)"
+      "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(55241-55263)"
     ],
     "$id": 21543,
     "$reviewed": {
@@ -16599,6 +16527,78 @@
       "ru-RU": "f0969171"
     }
   },
+  "未知": {
+    "en-US": "Unknown",
+    "es-ES": "Desconocido",
+    "ar-EG": "غير معروف",
+    "pt-PT": "Desconhecido",
+    "ru-RU": "Неизвестно",
+    "ja-JP": "不明",
+    "de-DE": "Unbekannt",
+    "fr-FR": "Inconnu",
+    "ko-KR": "알 수 없음",
+    "$files": ["src/renderer/components/file-explorer/Organize/utils/helpers.ts(12482-12488)"],
+    "$id": 20733,
+    "$reviewed": {
+      "ar-EG": "b9a54dd3",
+      "de-DE": "d0b00a9f",
+      "en-US": "bc7819b3",
+      "es-ES": "452c8a12",
+      "fr-FR": "f3cfc645",
+      "ja-JP": "75e9dd8f",
+      "ko-KR": "8916b639",
+      "pt-PT": "11ab623f",
+      "ru-RU": "43b44f1e"
+    }
+  },
+  "目录": {
+    "en-US": "Directory",
+    "es-ES": "Directorio",
+    "ar-EG": "دليل",
+    "pt-PT": "Diretório",
+    "ru-RU": "Каталог",
+    "ja-JP": "ディレクトリ",
+    "de-DE": "Verzeichnis",
+    "fr-FR": "Répertoire",
+    "ko-KR": "디렉터리",
+    "$files": ["src/renderer/components/file-explorer/Organize/utils/helpers.ts(22294-22300)"],
+    "$id": 21841,
+    "$reviewed": {
+      "ar-EG": "61c32211",
+      "de-DE": "fc15c350",
+      "en-US": "4b892fe0",
+      "es-ES": "bb4ea434",
+      "fr-FR": "c71dc3cf",
+      "ja-JP": "6b80034e",
+      "ko-KR": "8cdb1330",
+      "pt-PT": "dfa4f7c2",
+      "ru-RU": "46e27e2f"
+    }
+  },
+  "文件夹": {
+    "en-US": "Folder",
+    "es-ES": "Carpeta",
+    "ar-EG": "مجلد",
+    "pt-PT": "Pasta",
+    "ru-RU": "Папка",
+    "ja-JP": "フォルダ",
+    "de-DE": "Ordner",
+    "fr-FR": "Dossier",
+    "ko-KR": "폴더",
+    "$files": ["src/renderer/components/file-explorer/Organize/utils/helpers.ts(22411-22418)"],
+    "$id": 21842,
+    "$reviewed": {
+      "ar-EG": "fa63513d",
+      "de-DE": "adfefd71",
+      "en-US": "30baa249",
+      "es-ES": "26085753",
+      "fr-FR": "8ed65788",
+      "ja-JP": "b589f17c",
+      "ko-KR": "aa8bd1a3",
+      "pt-PT": "ea67522e",
+      "ru-RU": "bc5431b5"
+    }
+  },
   "待处理项目明细：": {
     "en-US": "Pending project details:",
     "es-ES": "Detalles del proyecto pendiente:",
@@ -18902,6 +18902,1205 @@
       "ru-RU": "72c7ebec"
     }
   },
+  "更名效果实时对照": {
+    "en-US": "Real-time comparison of name change effects",
+    "es-ES": "Comparación en tiempo real de los efectos del cambio de nombre",
+    "ar-EG": "مقارنة في الوقت الحقيقي لآثار تغيير الاسم",
+    "pt-PT": "Comparação em tempo real dos efeitos da mudança de nome",
+    "ru-RU": "Сравнение эффектов изменения имени в реальном времени",
+    "ja-JP": "名前変更効果のリアルタイム比較",
+    "de-DE": "Echtzeitvergleich der Auswirkungen von Namensänderungen",
+    "fr-FR": "Comparaison en temps réel des effets du changement de nom",
+    "ko-KR": "이름 변경 효과 실시간 비교",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(2732-2744)"
+    ],
+    "$id": 11085,
+    "$reviewed": {
+      "ar-EG": "100544b4",
+      "de-DE": "0530b982",
+      "en-US": "b811af61",
+      "es-ES": "3019729d",
+      "fr-FR": "6e3d231e",
+      "ja-JP": "22b6023c",
+      "ko-KR": "f1ceeb42",
+      "pt-PT": "e550b8eb",
+      "ru-RU": "75c4fb77"
+    }
+  },
+  "为保证性能，实时对照列表仅展示前 {max} 个文件（共 {total} 个）": {
+    "en-US": "To ensure performance, the real-time comparison list only displays the first {max} files ({total} in total)",
+    "es-ES": "Para garantizar el rendimiento, la lista de comparación en tiempo real solo muestra los primeros {max} archivos ({total} en total)",
+    "ar-EG": "لضمان الأداء، تعرض قائمة المقارنة في الوقت الفعلي فقط أول {max} ملف ({total} إجمالاً)",
+    "pt-PT": "Para garantir o desempenho, a lista de comparação em tempo real exibe apenas os primeiros arquivos {max} ({total} no total)",
+    "ru-RU": "Для обеспечения производительности в списке сравнения в реальном времени отображаются только первые {max} файлов (всего {total}).",
+    "ja-JP": "パフォーマンスを確保するため、リアルタイム比較リストには最初の {max} ファイル（合計 {total}）のみが表示されます。",
+    "de-DE": "Um die Leistung sicherzustellen, zeigt die Echtzeit-Vergleichsliste nur die ersten {max} Dateien an (insgesamt {total}).",
+    "fr-FR": "Pour garantir les performances, la liste de comparaison en temps réel affiche uniquement les {max} premiers fichiers ({total} au total)",
+    "ko-KR": "성능을 보장하기 위해 실시간 비교 목록에는 첫 번째 {max} 파일(총 {total}개)만 표시됩니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(11181-11224)",
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(14382-14425)",
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(3030-3073)"
+    ],
+    "$id": 11086,
+    "$reviewed": {
+      "ar-EG": "60549481",
+      "de-DE": "ec2c40e8",
+      "en-US": "d7f3e110",
+      "es-ES": "dc9d66d6",
+      "fr-FR": "cd3bfc12",
+      "ja-JP": "3b77cc5a",
+      "ko-KR": "a5cd9048",
+      "pt-PT": "bdb04e61",
+      "ru-RU": "55c78de4"
+    }
+  },
+  "仅展示前 {max} 项": {
+    "en-US": "Show only first {max} items",
+    "es-ES": "Mostrar solo los primeros {max} elementos",
+    "ar-EG": "إظهار أول {max} عنصر فقط",
+    "pt-PT": "Mostrar apenas os primeiros {max} itens",
+    "ru-RU": "Показать только первые {max} элементы",
+    "ja-JP": "最初の {max} 項目のみを表示",
+    "de-DE": "Nur die ersten {max} Elemente anzeigen",
+    "fr-FR": "Afficher uniquement les {max} premiers éléments",
+    "ko-KR": "처음 {max}개 항목만 표시",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(3224-3240)"
+    ],
+    "$id": 11087,
+    "$reviewed": {
+      "ar-EG": "4ee66e59",
+      "de-DE": "ccb6ec54",
+      "en-US": "b41b2fd4",
+      "es-ES": "1c4a0987",
+      "fr-FR": "9359c9d7",
+      "ja-JP": "0c3e6a44",
+      "ko-KR": "9ac1ec6f",
+      "pt-PT": "857b7e69",
+      "ru-RU": "b000b66e"
+    }
+  },
+  "变更率: {rate}%": {
+    "en-US": "Change rate: {rate}%",
+    "es-ES": "Tasa de cambio: {rate}%",
+    "ar-EG": "معدل التغيير: {rate}%",
+    "pt-PT": "Taxa de alteração: {rate}%",
+    "ru-RU": "Коэффициент изменения: {rate}%",
+    "ja-JP": "変化率: {rate}%",
+    "de-DE": "Änderungsrate: {rate} %",
+    "fr-FR": "Taux de modification : {rate} %",
+    "ko-KR": "변경률: {rate}%",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(3482-3498)"
+    ],
+    "$id": 11088,
+    "$reviewed": {
+      "ar-EG": "648c6523",
+      "de-DE": "9a45f87d",
+      "en-US": "c2e27232",
+      "es-ES": "19a7efe9",
+      "fr-FR": "cc455d75",
+      "ja-JP": "f9e76b79",
+      "ko-KR": "68526f0a",
+      "pt-PT": "78da2190",
+      "ru-RU": "2c12486c"
+    }
+  },
+  "卡片对照视图": {
+    "en-US": "Card comparison view",
+    "es-ES": "Vista comparativa de tarjetas",
+    "ar-EG": "عرض مقارنة البطاقة",
+    "pt-PT": "Visualização de comparação de cartões",
+    "ru-RU": "Просмотр сравнения карточек",
+    "ja-JP": "カード比較ビュー",
+    "de-DE": "Kartenvergleichsansicht",
+    "fr-FR": "Vue de comparaison des cartes",
+    "ko-KR": "카드 비교 보기",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(4168-4178)"
+    ],
+    "$id": 11089,
+    "$reviewed": {
+      "ar-EG": "ac48ecf1",
+      "de-DE": "64b6cf77",
+      "en-US": "74f13087",
+      "es-ES": "f99d24ea",
+      "fr-FR": "b115838f",
+      "ja-JP": "84fcd8be",
+      "ko-KR": "fedddab0",
+      "pt-PT": "4e0be926",
+      "ru-RU": "5b8204fd"
+    }
+  },
+  "表格视图": {
+    "en-US": "Table view",
+    "es-ES": "Vista de tabla",
+    "ar-EG": "عرض الجدول",
+    "pt-PT": "Visualização de tabela",
+    "ru-RU": "вид таблицы",
+    "ja-JP": "テーブルビュー",
+    "de-DE": "Tabellenansicht",
+    "fr-FR": "Vue du tableau",
+    "ko-KR": "테이블 보기",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(4558-4566)"
+    ],
+    "$id": 11090,
+    "$reviewed": {
+      "ar-EG": "f38dd439",
+      "de-DE": "f9a5261e",
+      "en-US": "135aeb7c",
+      "es-ES": "375eed30",
+      "fr-FR": "b3a60bc3",
+      "ja-JP": "79a7971a",
+      "ko-KR": "3aff6e3e",
+      "pt-PT": "03a7ed88",
+      "ru-RU": "cebf69ef"
+    }
+  },
+  "全部 ({count})": {
+    "en-US": "All ({count})",
+    "es-ES": "Todo ({count})",
+    "ar-EG": "الجميع ({count})",
+    "pt-PT": "Todos ({count})",
+    "ru-RU": "все ({count})",
+    "ja-JP": "全て （{count}）",
+    "de-DE": "Alle ({count})",
+    "fr-FR": "Tous ({count})",
+    "ko-KR": "모두 ({count})",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(5395-5411)"
+    ],
+    "$id": 11091,
+    "$reviewed": {
+      "ar-EG": "45b367df",
+      "de-DE": "d7c01419",
+      "en-US": "0dd5c8d8",
+      "es-ES": "83571b22",
+      "fr-FR": "55768d95",
+      "ja-JP": "d3de7a49",
+      "ko-KR": "b03f6ccd",
+      "pt-PT": "e6ee7b4e",
+      "ru-RU": "822ed7ab"
+    }
+  },
+  "已变动": {
+    "en-US": "Changed",
+    "es-ES": "Cambió",
+    "ar-EG": "تغير",
+    "pt-PT": "Mudado",
+    "ru-RU": "измененный",
+    "ja-JP": "変わった",
+    "de-DE": "Geändert",
+    "fr-FR": "Modifié",
+    "ko-KR": "변경됨",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(5975-5982)"
+    ],
+    "$id": 11092,
+    "$reviewed": {
+      "ar-EG": "742972d5",
+      "de-DE": "01de835d",
+      "en-US": "cb5424f6",
+      "es-ES": "ea39321b",
+      "fr-FR": "6ea4efa0",
+      "ja-JP": "7cbb3609",
+      "ko-KR": "72b57f60",
+      "pt-PT": "992e45d2",
+      "ru-RU": "dfbcef1a"
+    }
+  },
+  "未改变": {
+    "en-US": "Unchanged",
+    "es-ES": "Sin alterar",
+    "ar-EG": "دون تغيير",
+    "pt-PT": "Inalterado",
+    "ru-RU": "неизменный",
+    "ja-JP": "変わらない",
+    "de-DE": "Unverändert",
+    "fr-FR": "Inchangé",
+    "ko-KR": "변하지 않은",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(6595-6602)"
+    ],
+    "$id": 11093,
+    "$reviewed": {
+      "ar-EG": "2abdead9",
+      "de-DE": "cfb6a830",
+      "en-US": "51ed6511",
+      "es-ES": "a309dbbe",
+      "fr-FR": "22a0c078",
+      "ja-JP": "7f93c878",
+      "ko-KR": "1b7c6a11",
+      "pt-PT": "22cfaf42",
+      "ru-RU": "ff79dabc"
+    }
+  },
+  "搜索文件名...": {
+    "en-US": "Search file name...",
+    "es-ES": "Buscar nombre de archivo...",
+    "ar-EG": "اسم ملف البحث...",
+    "pt-PT": "Pesquisar nome do arquivo...",
+    "ru-RU": "Поиск по имени файла...",
+    "ja-JP": "ファイル名を検索...",
+    "de-DE": "Dateinamen suchen...",
+    "fr-FR": "Rechercher le nom du fichier...",
+    "ko-KR": "파일 이름 검색...",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(6932-6944)"
+    ],
+    "$id": 11094,
+    "$reviewed": {
+      "ar-EG": "f7b23b01",
+      "de-DE": "971283ae",
+      "en-US": "8c6e1962",
+      "es-ES": "2fd0c318",
+      "fr-FR": "af6e5978",
+      "ja-JP": "5e009acf",
+      "ko-KR": "265a225c",
+      "pt-PT": "a692d861",
+      "ru-RU": "e7f92c38"
+    }
+  },
+  "没有符合筛选条件的待重命名文件": {
+    "en-US": "There are no files to be renamed that match the filter criteria",
+    "es-ES": "No hay archivos a cambiar de nombre que coincidan con los criterios de filtro",
+    "ar-EG": "لا توجد ملفات لإعادة تسميتها تتوافق مع معايير التصفية",
+    "pt-PT": "Não há arquivos a serem renomeados que correspondam aos critérios do filtro",
+    "ru-RU": "Нет файлов для переименования, соответствующих критериям фильтра.",
+    "ja-JP": "フィルタ条件に一致する名前を変更するファイルはありません",
+    "de-DE": "Es gibt keine umzubenennenden Dateien, die den Filterkriterien entsprechen",
+    "fr-FR": "Il n'y a aucun fichier à renommer qui correspond aux critères de filtre",
+    "ko-KR": "필터 기준과 일치하는 이름을 바꿀 파일이 없습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(7637-7656)"
+    ],
+    "$id": 11095,
+    "$reviewed": {
+      "ar-EG": "2734dbec",
+      "de-DE": "41b47f0a",
+      "en-US": "8f7a730e",
+      "es-ES": "c0710d53",
+      "fr-FR": "d1006038",
+      "ja-JP": "c746a231",
+      "ko-KR": "df09873a",
+      "pt-PT": "370e637d",
+      "ru-RU": "a6282355"
+    }
+  },
+  "异常": {
+    "en-US": "Abnormal",
+    "es-ES": "Anómalo",
+    "ar-EG": "غير طبيعي",
+    "pt-PT": "Anormal",
+    "ru-RU": "Аномальное",
+    "ja-JP": "異常",
+    "de-DE": "Fehlerhaft",
+    "fr-FR": "Anormale",
+    "ko-KR": "비정상",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(13557-13563)",
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(9065-9071)"
+    ],
+    "$id": 11096,
+    "$reviewed": {
+      "ar-EG": "434d4aeb",
+      "de-DE": "a47149cd",
+      "en-US": "218b3182",
+      "es-ES": "14034a1c",
+      "fr-FR": "3b276d5c",
+      "ja-JP": "09e85e11",
+      "ko-KR": "0c32367a",
+      "pt-PT": "9938631f",
+      "ru-RU": "09ab2a67"
+    }
+  },
+  "原始智能文件名": {
+    "en-US": "Original smart file name",
+    "es-ES": "Nombre de archivo inteligente original",
+    "ar-EG": "اسم الملف الذكي الأصلي",
+    "pt-PT": "Nome do arquivo inteligente original",
+    "ru-RU": "Исходное смарт-имя файла",
+    "ja-JP": "元のスマートファイル名",
+    "de-DE": "Ursprünglicher Smart-Dateiname",
+    "fr-FR": "Nom de fichier intelligent d'origine",
+    "ko-KR": "원본 스마트 파일 이름",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(11809-11820)"
+    ],
+    "$id": 11097,
+    "$reviewed": {
+      "ar-EG": "fed80b8c",
+      "de-DE": "4a7f5db6",
+      "en-US": "b0713e3e",
+      "es-ES": "f147dd7b",
+      "fr-FR": "9c44443b",
+      "ja-JP": "e0bb9b9c",
+      "ko-KR": "060caee8",
+      "pt-PT": "47081697",
+      "ru-RU": "6fbb9c01"
+    }
+  },
+  "拟更名新名称": {
+    "en-US": "Proposed name change to new name",
+    "es-ES": "Cambio de nombre propuesto a un nuevo nombre",
+    "ar-EG": "تغيير الاسم المقترح إلى الاسم الجديد",
+    "pt-PT": "Mudança de nome proposta para novo nome",
+    "ru-RU": "Предлагаемое изменение имени на новое имя",
+    "ja-JP": "新しい名前への名前変更案",
+    "de-DE": "Vorgeschlagene Namensänderung in neuen Namen",
+    "fr-FR": "Changement de nom proposé en nouveau nom",
+    "ko-KR": "새 이름으로 이름 변경 제안",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(11881-11891)"
+    ],
+    "$id": 11098,
+    "$reviewed": {
+      "ar-EG": "fc71f398",
+      "de-DE": "d2913e83",
+      "en-US": "3463fc2f",
+      "es-ES": "718cf02d",
+      "fr-FR": "6790d8a7",
+      "ja-JP": "61186379",
+      "ko-KR": "f4417a9e",
+      "pt-PT": "2fc283b6",
+      "ru-RU": "58ec2e4e"
+    }
+  },
+  "状态": {
+    "en-US": "Status",
+    "es-ES": "Estado",
+    "ar-EG": "الحالة",
+    "pt-PT": "Estado",
+    "ru-RU": "Статус",
+    "ja-JP": "状態",
+    "de-DE": "Status",
+    "fr-FR": "Statut",
+    "ko-KR": "상태",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(11968-11974)"
+    ],
+    "$id": 11099,
+    "$reviewed": {
+      "ar-EG": "d6370401",
+      "de-DE": "bae7d5be",
+      "en-US": "bae7d5be",
+      "es-ES": "87cf2a84",
+      "fr-FR": "659499f3",
+      "ja-JP": "74785537",
+      "ko-KR": "2926977b",
+      "pt-PT": "87cf2a84",
+      "ru-RU": "f7f293b5"
+    }
+  },
+  "变更": {
+    "en-US": "Change",
+    "es-ES": "Cambiar",
+    "ar-EG": "يتغير",
+    "pt-PT": "Mudar",
+    "ru-RU": "изменять",
+    "ja-JP": "変化",
+    "de-DE": "ändern",
+    "fr-FR": "Changement",
+    "ko-KR": "변화",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(13687-13693)"
+    ],
+    "$id": 11100,
+    "$reviewed": {
+      "ar-EG": "c9cbe318",
+      "de-DE": "35c5322f",
+      "en-US": "64fbd995",
+      "es-ES": "82d4e43d",
+      "fr-FR": "2a736a1a",
+      "ja-JP": "0a920496",
+      "ko-KR": "5ba0495f",
+      "pt-PT": "75508004",
+      "ru-RU": "e7ab8899"
+    }
+  },
+  "同名": {
+    "en-US": "Same name",
+    "es-ES": "Mismo nombre",
+    "ar-EG": "نفس الاسم",
+    "pt-PT": "Mesmo nome",
+    "ru-RU": "То же имя",
+    "ja-JP": "同じ名前",
+    "de-DE": "Gleicher Name",
+    "fr-FR": "Même nom",
+    "ko-KR": "같은 이름",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(13803-13809)"
+    ],
+    "$id": 11101,
+    "$reviewed": {
+      "ar-EG": "6898f80c",
+      "de-DE": "2ad9e6b2",
+      "en-US": "f4796515",
+      "es-ES": "faeb53b3",
+      "fr-FR": "7ada0994",
+      "ja-JP": "b9d1a216",
+      "ko-KR": "cc2e2782",
+      "pt-PT": "4edcb2dc",
+      "ru-RU": "d58d8675"
+    }
+  },
+  "已选入命名模板: {desc}": {
+    "en-US": "Selected naming template: {desc}",
+    "es-ES": "Plantilla de nomenclatura seleccionada: {desc}",
+    "ar-EG": "قالب التسمية المحدد: {desc}",
+    "pt-PT": "Modelo de nomeação seleccionado: {desc}",
+    "ru-RU": "Добавлено в шаблон именования: {desc}",
+    "ja-JP": "選択された命名テンプレート:{desc}",
+    "de-DE": "Ausgewählte Namensvorlage: {desc}",
+    "fr-FR": "Modèle de nommage sélectionné: {desc}",
+    "ko-KR": "선택한 이름 지정 템플릿:{desc}",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(2573-2592)"
+    ],
+    "$id": 22082,
+    "$reviewed": {
+      "ar-EG": "45f582d8",
+      "de-DE": "2b06a381",
+      "en-US": "a246f779",
+      "es-ES": "b92a1054",
+      "fr-FR": "7baec47e",
+      "ja-JP": "2e432d3c",
+      "ko-KR": "b7957f28",
+      "pt-PT": "e5751a2f",
+      "ru-RU": "a1878c75"
+    }
+  },
+  "所属「{parent}」维度: {desc}": {
+    "en-US": "Belongs to the \"{parent}\" dimension: {desc}",
+    "es-ES": "Pertenece a la dimensión\" {parent}\": {desc}",
+    "ar-EG": "ينتمي إلى البعد\" {parent}\": {desc}",
+    "pt-PT": "Pertence à dimensão\" {parent}\": {desc}",
+    "ru-RU": "Принадлежит измерению «{parent}»: {desc}",
+    "ja-JP": "\"{parent}\"次元に属します:{desc}",
+    "de-DE": "Gehört zur Dimension \"{parent}\": {desc}",
+    "fr-FR": "Appartient à la dimension\" {parent}\": {desc}",
+    "ko-KR": "\"{parent}\"차원에 속합니다:{desc}",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(2655-2681)",
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(2890-2916)"
+    ],
+    "$id": 22083,
+    "$reviewed": {
+      "ar-EG": "0eaaaf7a",
+      "de-DE": "22e52f41",
+      "en-US": "370dd3cd",
+      "es-ES": "8d3a02a0",
+      "fr-FR": "e06ff444",
+      "ja-JP": "b59fc90b",
+      "ko-KR": "5173cefd",
+      "pt-PT": "4ed061e0",
+      "ru-RU": "025fcd67"
+    }
+  },
+  "属性标签资源池": {
+    "en-US": "Property tag resource pool",
+    "es-ES": "Grupo de recursos de etiquetas de propiedad",
+    "ar-EG": "تجمع موارد علامة الخاصية",
+    "pt-PT": "Pool de recursos de tags de propriedade",
+    "ru-RU": "Пул ресурсов тега свойства",
+    "ja-JP": "プロパティタグリソースプール",
+    "de-DE": "Ressourcenpool für Eigenschafts-Tags",
+    "fr-FR": "Pool de ressources de balise de propriété",
+    "ko-KR": "속성 태그 리소스 풀",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(4368-4379)"
+    ],
+    "$id": 11078,
+    "$reviewed": {
+      "ar-EG": "2a55688d",
+      "de-DE": "8590f1b0",
+      "en-US": "8407dfb7",
+      "es-ES": "d05009eb",
+      "fr-FR": "8a5efdf1",
+      "ja-JP": "062ad736",
+      "ko-KR": "0b5696ac",
+      "pt-PT": "99bdbf09",
+      "ru-RU": "840ffa0f"
+    }
+  },
+  "过滤属性...": {
+    "en-US": "Filter properties...",
+    "es-ES": "Propiedades del filtro...",
+    "ar-EG": "خصائص التصفية...",
+    "pt-PT": "Filtrar propriedades...",
+    "ru-RU": "Фильтровать свойства...",
+    "ja-JP": "フィルターのプロパティ...",
+    "de-DE": "Eigenschaften filtern...",
+    "fr-FR": "Propriétés du filtre...",
+    "ko-KR": "속성 필터링...",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(4594-4605)"
+    ],
+    "$id": 11079,
+    "$reviewed": {
+      "ar-EG": "949d95e3",
+      "de-DE": "a4d22168",
+      "en-US": "e4a3831a",
+      "es-ES": "2c15a284",
+      "fr-FR": "29df40a0",
+      "ja-JP": "a36e7414",
+      "ko-KR": "23ef58b6",
+      "pt-PT": "0f72e93a",
+      "ru-RU": "d8857568"
+    }
+  },
+  "全部": {
+    "en-US": "All",
+    "es-ES": "Todo",
+    "ar-EG": "الجميع",
+    "pt-PT": "Todos",
+    "ru-RU": "все",
+    "ja-JP": "全て",
+    "de-DE": "Alle",
+    "fr-FR": "Tous",
+    "ko-KR": "모두",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(5142-5148)"
+    ],
+    "$id": 11080,
+    "$reviewed": {
+      "ar-EG": "a87fc684",
+      "de-DE": "4c7a986f",
+      "en-US": "6a720856",
+      "es-ES": "fdebf667",
+      "fr-FR": "b97ae3b4",
+      "ja-JP": "35e9fb44",
+      "ko-KR": "3efcb4f1",
+      "pt-PT": "a4114a83",
+      "ru-RU": "ef8ff207"
+    }
+  },
+  "没有找到匹配的属性": {
+    "en-US": "No matching attribute found",
+    "es-ES": "No se encontró ningún atributo coincidente",
+    "ar-EG": "لم يتم العثور على سمة مطابقة",
+    "pt-PT": "Nenhum atributo correspondente encontrado",
+    "ru-RU": "Соответствующий атрибут не найден",
+    "ja-JP": "一致する属性が見つかりません",
+    "de-DE": "Kein passendes Attribut gefunden",
+    "fr-FR": "Aucun attribut correspondant trouvé",
+    "ko-KR": "일치하는 속성이 없습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(6794-6807)"
+    ],
+    "$id": 11082,
+    "$reviewed": {
+      "ar-EG": "3db2ff96",
+      "de-DE": "4df1a9aa",
+      "en-US": "2d9c0803",
+      "es-ES": "dad69e89",
+      "fr-FR": "c372e5dd",
+      "ja-JP": "6c0527b7",
+      "ko-KR": "43142226",
+      "pt-PT": "5bd566bd",
+      "ru-RU": "6c4ae85d"
+    }
+  },
+  "所有属性标签均已添加至上方模板": {
+    "en-US": "All attribute tags have been added to the template above",
+    "es-ES": "Todas las etiquetas de atributos se han agregado a la plantilla anterior.",
+    "ar-EG": "تمت إضافة جميع علامات السمات إلى القالب أعلاه",
+    "pt-PT": "Todas as tags de atributos foram adicionadas ao modelo acima",
+    "ru-RU": "Все теги атрибутов были добавлены в шаблон выше.",
+    "ja-JP": "すべての属性タグが上記のテンプレートに追加されました",
+    "de-DE": "Alle Attribut-Tags wurden der obigen Vorlage hinzugefügt",
+    "fr-FR": "Toutes les balises d'attribut ont été ajoutées au modèle ci-dessus",
+    "ko-KR": "모든 속성 태그가 위 템플릿에 추가되었습니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(6811-6830)"
+    ],
+    "$id": 11083,
+    "$reviewed": {
+      "ar-EG": "e149e5ee",
+      "de-DE": "9b920889",
+      "en-US": "f834f91b",
+      "es-ES": "63ffbf50",
+      "fr-FR": "6c5d4c00",
+      "ja-JP": "c7dafac8",
+      "ko-KR": "bc3f26ca",
+      "pt-PT": "b0404982",
+      "ru-RU": "ab889578"
+    }
+  },
+  "{count} 个可用": {
+    "en-US": "{count} available",
+    "es-ES": "{count} disponible",
+    "ar-EG": "{count} متاح",
+    "pt-PT": "{count} disponível",
+    "ru-RU": "{count} доступный",
+    "ja-JP": "{count} 利用可能",
+    "de-DE": "{count} verfügbar",
+    "fr-FR": "{count} disponible",
+    "ko-KR": "{count} 사용 가능",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(12441-12456)",
+      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(8808-8823)"
+    ],
+    "$id": 11084,
+    "$reviewed": {
+      "ar-EG": "2cdf2de7",
+      "de-DE": "df7ec198",
+      "en-US": "8b3330cc",
+      "es-ES": "8465fa48",
+      "fr-FR": "8465fa48",
+      "ja-JP": "faa1392a",
+      "ko-KR": "d8f37d89",
+      "pt-PT": "f542b6ff",
+      "ru-RU": "f2f8546c"
+    }
+  },
+  "{count} 个标签": {
+    "en-US": "{count} tags",
+    "es-ES": "{count} etiquetas",
+    "ar-EG": "{count} العلامات",
+    "pt-PT": "{count} tags",
+    "ru-RU": "{count} теги",
+    "ja-JP": "{count} タグ",
+    "de-DE": "{count}-Tags",
+    "fr-FR": "{count} balises",
+    "ko-KR": "{count} 태그",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/DimensionGroupCard.tsx(3974-3989)"
+    ],
+    "$id": 10012,
+    "$reviewed": {
+      "ar-EG": "18230f29",
+      "de-DE": "dff1ebce",
+      "en-US": "6cabb6f2",
+      "es-ES": "d1c4f078",
+      "fr-FR": "3bc8c159",
+      "ja-JP": "0b7f3996",
+      "ko-KR": "be73b398",
+      "pt-PT": "6cabb6f2",
+      "ru-RU": "cd9fe8b6"
+    }
+  },
+  "泛维度": {
+    "en-US": "Pan dimension",
+    "es-ES": "Dimensión del plato",
+    "ar-EG": "البعد عموم",
+    "pt-PT": "Dimensão da panela",
+    "ru-RU": "размер кастрюли",
+    "ja-JP": "パン寸法",
+    "de-DE": "Pfannenmaß",
+    "fr-FR": "Dimension du panoramique",
+    "ko-KR": "팬 차원",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/DimensionGroupCard.tsx(4325-4332)"
+    ],
+    "$id": 10013,
+    "$reviewed": {
+      "ar-EG": "a7bd7fd8",
+      "de-DE": "370f8457",
+      "en-US": "ea46ce70",
+      "es-ES": "339f02a9",
+      "fr-FR": "9133be1c",
+      "ja-JP": "128fac3b",
+      "ko-KR": "2773591a",
+      "pt-PT": "b6ee91fa",
+      "ru-RU": "e29f9c2b"
+    }
+  },
+  "选一个": {
+    "en-US": "Choose one",
+    "es-ES": "Elige uno",
+    "ar-EG": "اختيار واحد",
+    "pt-PT": "Escolha um",
+    "ru-RU": "Выбери что-нибудь одно",
+    "ja-JP": "いずれかを選択してください",
+    "de-DE": "Wählen Sie eine",
+    "fr-FR": "Choisissez-en un",
+    "ko-KR": "하나를 선택",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/DimensionGroupCard.tsx(4925-4932)",
+      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/HierarchicalDimensionCard.tsx(10873-10880)",
+      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/HierarchicalDimensionCard.tsx(4933-4940)"
+    ],
+    "$id": 21868,
+    "$reviewed": {
+      "ar-EG": "aca546a2",
+      "de-DE": "d96b33d9",
+      "en-US": "4238dc41",
+      "es-ES": "d708c2ea",
+      "fr-FR": "0d795144",
+      "ja-JP": "8216314b",
+      "ko-KR": "dc1440f3",
+      "pt-PT": "32897f99",
+      "ru-RU": "191b7c97"
+    }
+  },
+  "全部附加该维度下的所有标签": {
+    "en-US": "Append all tags under this dimension",
+    "es-ES": "Agregar todas las etiquetas bajo esta dimensión",
+    "ar-EG": "قم بإلحاق كافة العلامات ضمن هذا البعد",
+    "pt-PT": "Anexar todas as tags nesta dimensão",
+    "ru-RU": "Добавить все теги в этом измерении",
+    "ja-JP": "このディメンションの下にすべてのタグを追加します",
+    "de-DE": "Hängen Sie alle Tags unter dieser Dimension an",
+    "fr-FR": "Ajouter toutes les balises sous cette dimension",
+    "ko-KR": "이 차원 아래에 모든 태그를 추가합니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/DimensionGroupCard.tsx(5324-5341)"
+    ],
+    "$id": 10014,
+    "$reviewed": {
+      "ar-EG": "da46cd2d",
+      "de-DE": "8d2f1723",
+      "en-US": "a36d50be",
+      "es-ES": "8d4c4949",
+      "fr-FR": "fc8a3d63",
+      "ja-JP": "f8b08176",
+      "ko-KR": "9ee2d283",
+      "pt-PT": "817ea61e",
+      "ru-RU": "3f2618dd"
+    }
+  },
+  "全附": {
+    "en-US": "All attached",
+    "es-ES": "Todo adjunto",
+    "ar-EG": "جميع المرفقة",
+    "pt-PT": "Todos anexados",
+    "ru-RU": "Все прикреплено",
+    "ja-JP": "すべて付属",
+    "de-DE": "Alles beigefügt",
+    "fr-FR": "Tous attachés",
+    "ko-KR": "모두 첨부",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/DimensionGroupCard.tsx(5381-5387)",
+      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/HierarchicalDimensionCard.tsx(11468-11474)",
+      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/HierarchicalDimensionCard.tsx(5404-5410)"
+    ],
+    "$id": 10015,
+    "$reviewed": {
+      "ar-EG": "45316ace",
+      "de-DE": "4850ca80",
+      "en-US": "974e5ada",
+      "es-ES": "9fef17b5",
+      "fr-FR": "4a96d461",
+      "ja-JP": "4a3b3760",
+      "ko-KR": "6c374bf0",
+      "pt-PT": "3bc5c50f",
+      "ru-RU": "009b0e7d"
+    }
+  },
+  "恢复该维度默认状态": {
+    "en-US": "Restore the default state of this dimension",
+    "es-ES": "Restaurar el estado predeterminado de esta dimensión",
+    "ar-EG": "استعادة الحالة الافتراضية لهذا البعد",
+    "pt-PT": "Restaurar o estado padrão desta dimensão",
+    "ru-RU": "Восстановить состояние по умолчанию для этого измерения",
+    "ja-JP": "このディメンションのデフォルト状態を復元します",
+    "de-DE": "Stellen Sie den Standardstatus dieser Dimension wieder her",
+    "fr-FR": "Restaurer l'état par défaut de cette dimension",
+    "ko-KR": "이 차원의 기본 상태를 복원합니다.",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/DimensionGroupCard.tsx(5804-5817)",
+      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/HierarchicalDimensionCard.tsx(5842-5855)"
+    ],
+    "$id": 10016,
+    "$reviewed": {
+      "ar-EG": "7ae7d5c5",
+      "de-DE": "c952853f",
+      "en-US": "035b5049",
+      "es-ES": "36ff0c3d",
+      "fr-FR": "198487e8",
+      "ja-JP": "a1825e22",
+      "ko-KR": "b05d4eea",
+      "pt-PT": "dcc46337",
+      "ru-RU": "9ba2b36e"
+    }
+  },
+  "输入新标签名...": {
+    "en-US": "Enter new tag name...",
+    "es-ES": "Ingrese el nuevo nombre de la etiqueta...",
+    "ar-EG": "أدخل اسم العلامة الجديد...",
+    "pt-PT": "Insira o novo nome da tag...",
+    "ru-RU": "Введите новое имя тега...",
+    "ja-JP": "新しいタグ名を入力してください...",
+    "de-DE": "Geben Sie einen neuen Tag-Namen ein...",
+    "fr-FR": "Entrez le nouveau nom de la balise...",
+    "ko-KR": "새 태그 이름을 입력하세요...",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/DimensionGroupCard.tsx(6951-6964)"
+    ],
+    "$id": 11104,
+    "$reviewed": {
+      "ar-EG": "ea138fa7",
+      "de-DE": "77b963fc",
+      "en-US": "6b7ea9f0",
+      "es-ES": "c79ab1de",
+      "fr-FR": "406d7016",
+      "ja-JP": "0911effe",
+      "ko-KR": "7c7c6bca",
+      "pt-PT": "4590b3be",
+      "ru-RU": "62719ff6"
+    }
+  },
+  "新建标签": {
+    "en-US": "New label",
+    "es-ES": "Nueva etiqueta",
+    "ar-EG": "تسمية جديدة",
+    "pt-PT": "Novo rótulo",
+    "ru-RU": "Новый лейбл",
+    "ja-JP": "新しいラベル",
+    "de-DE": "Neues Etikett",
+    "fr-FR": "Nouvelle étiquette",
+    "ko-KR": "새 라벨",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/DimensionGroupCard.tsx(8678-8686)"
+    ],
+    "$id": 10018,
+    "$reviewed": {
+      "ar-EG": "9f005497",
+      "de-DE": "51cc1ed5",
+      "en-US": "8a881f87",
+      "es-ES": "cfaf36a6",
+      "fr-FR": "b5c5802a",
+      "ja-JP": "739765de",
+      "ko-KR": "41e24961",
+      "pt-PT": "26ec175d",
+      "ru-RU": "7206831a"
+    }
+  },
+  "待附加": {
+    "en-US": "To be attached",
+    "es-ES": "Para adjuntar",
+    "ar-EG": "أن تعلق",
+    "pt-PT": "A anexar",
+    "ru-RU": "Быть прикрепленным",
+    "ja-JP": "付すため",
+    "de-DE": "Zu befestigen",
+    "fr-FR": "À joindre",
+    "ko-KR": "첨부 할",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/DimensionGroupCard.tsx(9418-9425)"
+    ],
+    "$id": 22085,
+    "$reviewed": {
+      "ar-EG": "93e97716",
+      "de-DE": "f76ac7ae",
+      "en-US": "c32803c3",
+      "es-ES": "6fa93e9f",
+      "fr-FR": "9d1a48f5",
+      "ja-JP": "a6c957e1",
+      "ko-KR": "73a4c964",
+      "pt-PT": "6ae23ca0",
+      "ru-RU": "a5eb8d54"
+    }
+  },
+  "已显示 {shown} / {total} 个标签（可直接搜索定位其余标签）": {
+    "en-US": "{shown} / {total} tags have been displayed (you can directly search and locate the remaining tags)",
+    "es-ES": "Se han mostrado {shown} / {total} etiquetas (puede buscar y localizar directamente las etiquetas restantes)",
+    "ar-EG": "تم عرض العلامات {shown} / {total} (يمكنك البحث مباشرة وتحديد العلامات المتبقية)",
+    "pt-PT": "As tags {shown} / {total} foram exibidas (você pode pesquisar e localizar diretamente as tags restantes)",
+    "ru-RU": "Отображаются теги {shown} / {total} (вы можете напрямую выполнить поиск и найти оставшиеся теги)",
+    "ja-JP": "{shown} / {total} タグが表示されました（残りのタグは直接検索して見つけることができます）",
+    "de-DE": "{shown} / {total}-Tags wurden angezeigt (Sie können die verbleibenden Tags direkt suchen und finden)",
+    "fr-FR": "Les balises {shown} / {total} ont été affichées (vous pouvez directement rechercher et localiser les balises restantes)",
+    "ko-KR": "{shown} / {total} 태그가 표시되었습니다(나머지 태그를 직접 검색하고 찾을 수 있음)",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/DimensionGroupCard.tsx(11201-11243)"
+    ],
+    "$id": 34997
+  },
+  "展开更多 (+{count})": {
+    "en-US": "Expand more (+{count})",
+    "es-ES": "Ampliar más (+{count})",
+    "ar-EG": "توسيع المزيد (+{count})",
+    "pt-PT": "Expanda mais (+{count})",
+    "ru-RU": "Развернуть больше (+{count})",
+    "ja-JP": "さらに展開 (+{count})",
+    "de-DE": "Mehr erweitern (+{count})",
+    "fr-FR": "Développer davantage (+{count})",
+    "ko-KR": "더 확장(+{count})",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/DimensionGroupCard.tsx(11919-11938)"
+    ],
+    "$id": 34998
+  },
+  "展开全部 ({count})": {
+    "en-US": "Expand all ({count})",
+    "es-ES": "Expandir todo ({count})",
+    "ar-EG": "توسيع الكل ({count})",
+    "pt-PT": "Expandir tudo ({count})",
+    "ru-RU": "Развернуть все ({count})",
+    "ja-JP": "すべて展開 ({count})",
+    "de-DE": "Alles erweitern ({count})",
+    "fr-FR": "Développer tout ({count})",
+    "ko-KR": "모두 확장({count})",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/DimensionGroupCard.tsx(12501-12519)"
+    ],
+    "$id": 34999
+  },
+  "{count} 个直属标签": {
+    "en-US": "{count} A direct label",
+    "es-ES": "{count} Una etiqueta directa",
+    "ar-EG": "{count} تسمية مباشرة",
+    "pt-PT": "{count} Um rótulo directo",
+    "ru-RU": "{count} Прямая метка",
+    "ja-JP": "{count}直接ラベル",
+    "de-DE": "{count} Ein direktes Label",
+    "fr-FR": "{count} Une étiquette directe",
+    "ko-KR": "{count}직접 레이블",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/HierarchicalDimensionCard.tsx(3511-3528)"
+    ],
+    "$id": 22086,
+    "$reviewed": {
+      "ar-EG": "3f546985",
+      "de-DE": "4374f042",
+      "en-US": "8d3920b5",
+      "es-ES": "31239265",
+      "fr-FR": "e809b546",
+      "ja-JP": "f09ac01a",
+      "ko-KR": "1138fbcd",
+      "pt-PT": "46ac13dc",
+      "ru-RU": "43578903"
+    }
+  },
+  "{count} 个子维度": {
+    "en-US": "{count} Sub-dimension",
+    "es-ES": "{count} Subdimensión",
+    "ar-EG": "{count} البعد الفرعي",
+    "pt-PT": "{count} Subdimensão",
+    "ru-RU": "{count} Подразмерность",
+    "ja-JP": "{count}サブディメンション",
+    "de-DE": "{count} Unterdimension",
+    "fr-FR": "{count} Sous-dimension",
+    "ko-KR": "{count}하위 차원",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/HierarchicalDimensionCard.tsx(3880-3896)"
+    ],
+    "$id": 22087,
+    "$reviewed": {
+      "ar-EG": "6500e6c1",
+      "de-DE": "8d342a52",
+      "en-US": "0d533919",
+      "es-ES": "790bfc7e",
+      "fr-FR": "3146ec7a",
+      "ja-JP": "d3cd981a",
+      "ko-KR": "ed92879d",
+      "pt-PT": "ee9b8387",
+      "ru-RU": "c10eb190"
+    }
+  },
+  "已命中": {
+    "en-US": "Hit",
+    "es-ES": "Golpe",
+    "ar-EG": "ضرب",
+    "pt-PT": "Hit",
+    "ru-RU": "Удар",
+    "ja-JP": "ヒット",
+    "de-DE": "Treffen",
+    "fr-FR": "Touché",
+    "ko-KR": "히트",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/HierarchicalDimensionCard.tsx(4276-4283)"
+    ],
+    "$id": 22088,
+    "$reviewed": {
+      "ar-EG": "c3af406c",
+      "de-DE": "c680bcc3",
+      "en-US": "ea490aaa",
+      "es-ES": "ef9ec53f",
+      "fr-FR": "2a72894a",
+      "ja-JP": "f5c94c17",
+      "ko-KR": "9e523d1a",
+      "pt-PT": "ea490aaa",
+      "ru-RU": "8d338ced"
+    }
+  },
+  "全部附加该维度直属标签": {
+    "en-US": "Attach all labels directly under the dimension",
+    "es-ES": "Adjunte todas las etiquetas directamente debajo de la dimensión",
+    "ar-EG": "إرفاق جميع التسميات مباشرة تحت البعد",
+    "pt-PT": "Anexar todas as etiquetas directamente por baixo da dimensão",
+    "ru-RU": "Прикрепите все этикетки непосредственно под размером",
+    "ja-JP": "すべてのラベルを寸法の下に直接貼り付けます",
+    "de-DE": "Bringen Sie alle Etiketten direkt unter der Bemaßung an",
+    "fr-FR": "Attachez toutes les étiquettes directement sous la cote",
+    "ko-KR": "모든 라벨을 치수 바로 아래에 부착합니다",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/HierarchicalDimensionCard.tsx(5345-5360)"
+    ],
+    "$id": 22089,
+    "$reviewed": {
+      "ar-EG": "7e4c2280",
+      "de-DE": "2abe9cac",
+      "en-US": "807d0435",
+      "es-ES": "0c34e7ae",
+      "fr-FR": "dfd70141",
+      "ja-JP": "85285965",
+      "ko-KR": "f6368cbe",
+      "pt-PT": "c5bfeab6",
+      "ru-RU": "453bc6db"
+    }
+  },
+  "折叠": {
+    "en-US": "Fold",
+    "es-ES": "Pliegue",
+    "ar-EG": "أضعاف",
+    "pt-PT": "Fold",
+    "ru-RU": "складной",
+    "ja-JP": "フォールド",
+    "de-DE": "Falten",
+    "fr-FR": "Plier",
+    "ko-KR": "접어",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/HierarchicalDimensionCard.tsx(6243-6249)"
+    ],
+    "$id": 22090,
+    "$reviewed": {
+      "ar-EG": "117635f6",
+      "de-DE": "2567a029",
+      "en-US": "b6ba0db1",
+      "es-ES": "a16a68aa",
+      "fr-FR": "bdc394d7",
+      "ja-JP": "58edf584",
+      "ko-KR": "c3f4db0f",
+      "pt-PT": "b6ba0db1",
+      "ru-RU": "a4d54194"
+    }
+  },
+  "直属标签": {
+    "en-US": "Direct label",
+    "es-ES": "Etiqueta directa",
+    "ar-EG": "التسمية المباشرة",
+    "pt-PT": "Rótulo directo",
+    "ru-RU": "Прямая этикетка",
+    "ja-JP": "ダイレクトラベル",
+    "de-DE": "Direktetiketten",
+    "fr-FR": "Étiquette directe",
+    "ko-KR": "직접 라벨",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/HierarchicalDimensionCard.tsx(6922-6930)"
+    ],
+    "$id": 22092,
+    "$reviewed": {
+      "ar-EG": "6b86b462",
+      "de-DE": "d78a97d4",
+      "en-US": "500cae7f",
+      "es-ES": "dc0924a5",
+      "fr-FR": "d8eaf8a6",
+      "ja-JP": "8bed154f",
+      "ko-KR": "8ac2742e",
+      "pt-PT": "0e05c081",
+      "ru-RU": "8d04ed0f"
+    }
+  },
+  "子维度 ({count})": {
+    "en-US": "Sub-dimension ({count})",
+    "es-ES": "Subdimensión ({count})",
+    "ar-EG": "البعد الفرعي ({count})",
+    "pt-PT": "Subdimensão ({count})",
+    "ru-RU": "Подразмерность ({count})",
+    "ja-JP": "サブディメンション({count})",
+    "de-DE": "Unterdimension ({count})",
+    "fr-FR": "Sous-dimension ({count})",
+    "ko-KR": "하위 차원({count})",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/HierarchicalDimensionCard.tsx(8984-9001)"
+    ],
+    "$id": 22093,
+    "$reviewed": {
+      "ar-EG": "dccfbf55",
+      "de-DE": "ff8764e9",
+      "en-US": "35587e9c",
+      "es-ES": "2eeeb705",
+      "fr-FR": "299b95e0",
+      "ja-JP": "abc3f2da",
+      "ko-KR": "5c5984ba",
+      "pt-PT": "a0ba1721",
+      "ru-RU": "e04294ab"
+    }
+  },
+  "全部附加该子维度标签": {
+    "en-US": "Attach all the sub-dimension labels",
+    "es-ES": "Adjunte todas las etiquetas de subdimensiones",
+    "ar-EG": "إرفاق جميع تسميات الأبعاد الفرعية",
+    "pt-PT": "Anexar todas as etiquetas de subdimensão",
+    "ru-RU": "Прикрепите все метки подразмеров",
+    "ja-JP": "すべてのサブディメンションラベルを添付します",
+    "de-DE": "Bringen Sie alle Untermaßbeschriftungen an",
+    "fr-FR": "Attachez toutes les étiquettes de sous-dimension",
+    "ko-KR": "모든 하위 차원 레이블 부착",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/HierarchicalDimensionCard.tsx(11382-11396)"
+    ],
+    "$id": 22094,
+    "$reviewed": {
+      "ar-EG": "c981e0b6",
+      "de-DE": "4950d3b4",
+      "en-US": "bc77b5ad",
+      "es-ES": "2e90a8ed",
+      "fr-FR": "dd0fcea5",
+      "ja-JP": "57078be5",
+      "ko-KR": "9bdd7464",
+      "pt-PT": "5976594c",
+      "ru-RU": "8ea173f8"
+    }
+  },
+  "恢复该子维度默认状态": {
+    "en-US": "Restore the default state of the child dimension",
+    "es-ES": "Restaurar el estado predeterminado de la dimensión secundaria",
+    "ar-EG": "استعادة الحالة الافتراضية للبعد التابع",
+    "pt-PT": "Restaurar o estado padrão da dimensão filha",
+    "ru-RU": "Восстановите состояние дочернего измерения по умолчанию",
+    "ja-JP": "子ディメンションの既定の状態を復元します",
+    "de-DE": "Wiederherstellen des Standardstatus der untergeordneten Dimension",
+    "fr-FR": "Restaurer l'état par défaut de la dimension enfant",
+    "ko-KR": "자식 차원의 기본 상태 복원",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/HierarchicalDimensionCard.tsx(12017-12031)"
+    ],
+    "$id": 22095,
+    "$reviewed": {
+      "ar-EG": "226a5e38",
+      "de-DE": "49e9d0fb",
+      "en-US": "8c12adaa",
+      "es-ES": "6e5076f3",
+      "fr-FR": "1efe9ef1",
+      "ja-JP": "f75220d0",
+      "ko-KR": "1b347911",
+      "pt-PT": "f90be095",
+      "ru-RU": "ea2b9a6a"
+    }
+  },
+  "移除该标签": {
+    "en-US": "Remove the label",
+    "es-ES": "Retire la etiqueta",
+    "ar-EG": "قم بإزالة الملصق",
+    "pt-PT": "Remover o rótulo",
+    "ru-RU": "Снимите этикетку",
+    "ja-JP": "ラベルを削除する",
+    "de-DE": "Entfernen Sie das Etikett",
+    "fr-FR": "Retirez l'étiquette",
+    "ko-KR": "라벨 제거",
+    "$files": [
+      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/TagPill.tsx(4129-4138)"
+    ],
+    "$id": 22084,
+    "$reviewed": {
+      "ar-EG": "35b5b42b",
+      "de-DE": "1a3d82a2",
+      "en-US": "8d26129f",
+      "es-ES": "c414b979",
+      "fr-FR": "3ca7b882",
+      "ja-JP": "8ed9db58",
+      "ko-KR": "10d838a6",
+      "pt-PT": "b2419d0c",
+      "ru-RU": "12e63fff"
+    }
+  },
   "以设计师视角，按以下目录结构整理素材文件：": {
     "en-US": "From a designer's perspective, organize material files according to the following directory structure:",
     "es-ES": "Desde la perspectiva de un diseñador, organice los archivos de materiales según la siguiente estructura de directorios:",
@@ -20923,1205 +22122,6 @@
       "ko-KR": "af6a488b",
       "pt-PT": "2e718540",
       "ru-RU": "e9330052"
-    }
-  },
-  "更名效果实时对照": {
-    "en-US": "Real-time comparison of name change effects",
-    "es-ES": "Comparación en tiempo real de los efectos del cambio de nombre",
-    "ar-EG": "مقارنة في الوقت الحقيقي لآثار تغيير الاسم",
-    "pt-PT": "Comparação em tempo real dos efeitos da mudança de nome",
-    "ru-RU": "Сравнение эффектов изменения имени в реальном времени",
-    "ja-JP": "名前変更効果のリアルタイム比較",
-    "de-DE": "Echtzeitvergleich der Auswirkungen von Namensänderungen",
-    "fr-FR": "Comparaison en temps réel des effets du changement de nom",
-    "ko-KR": "이름 변경 효과 실시간 비교",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(2732-2744)"
-    ],
-    "$id": 11085,
-    "$reviewed": {
-      "ar-EG": "100544b4",
-      "de-DE": "0530b982",
-      "en-US": "b811af61",
-      "es-ES": "3019729d",
-      "fr-FR": "6e3d231e",
-      "ja-JP": "22b6023c",
-      "ko-KR": "f1ceeb42",
-      "pt-PT": "e550b8eb",
-      "ru-RU": "75c4fb77"
-    }
-  },
-  "为保证性能，实时对照列表仅展示前 {max} 个文件（共 {total} 个）": {
-    "en-US": "To ensure performance, the real-time comparison list only displays the first {max} files ({total} in total)",
-    "es-ES": "Para garantizar el rendimiento, la lista de comparación en tiempo real solo muestra los primeros {max} archivos ({total} en total)",
-    "ar-EG": "لضمان الأداء، تعرض قائمة المقارنة في الوقت الفعلي فقط أول {max} ملف ({total} إجمالاً)",
-    "pt-PT": "Para garantir o desempenho, a lista de comparação em tempo real exibe apenas os primeiros arquivos {max} ({total} no total)",
-    "ru-RU": "Для обеспечения производительности в списке сравнения в реальном времени отображаются только первые {max} файлов (всего {total}).",
-    "ja-JP": "パフォーマンスを確保するため、リアルタイム比較リストには最初の {max} ファイル（合計 {total}）のみが表示されます。",
-    "de-DE": "Um die Leistung sicherzustellen, zeigt die Echtzeit-Vergleichsliste nur die ersten {max} Dateien an (insgesamt {total}).",
-    "fr-FR": "Pour garantir les performances, la liste de comparaison en temps réel affiche uniquement les {max} premiers fichiers ({total} au total)",
-    "ko-KR": "성능을 보장하기 위해 실시간 비교 목록에는 첫 번째 {max} 파일(총 {total}개)만 표시됩니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(11181-11224)",
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(14382-14425)",
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(3030-3073)"
-    ],
-    "$id": 11086,
-    "$reviewed": {
-      "ar-EG": "60549481",
-      "de-DE": "ec2c40e8",
-      "en-US": "d7f3e110",
-      "es-ES": "dc9d66d6",
-      "fr-FR": "cd3bfc12",
-      "ja-JP": "3b77cc5a",
-      "ko-KR": "a5cd9048",
-      "pt-PT": "bdb04e61",
-      "ru-RU": "55c78de4"
-    }
-  },
-  "仅展示前 {max} 项": {
-    "en-US": "Show only first {max} items",
-    "es-ES": "Mostrar solo los primeros {max} elementos",
-    "ar-EG": "إظهار أول {max} عنصر فقط",
-    "pt-PT": "Mostrar apenas os primeiros {max} itens",
-    "ru-RU": "Показать только первые {max} элементы",
-    "ja-JP": "最初の {max} 項目のみを表示",
-    "de-DE": "Nur die ersten {max} Elemente anzeigen",
-    "fr-FR": "Afficher uniquement les {max} premiers éléments",
-    "ko-KR": "처음 {max}개 항목만 표시",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(3224-3240)"
-    ],
-    "$id": 11087,
-    "$reviewed": {
-      "ar-EG": "4ee66e59",
-      "de-DE": "ccb6ec54",
-      "en-US": "b41b2fd4",
-      "es-ES": "1c4a0987",
-      "fr-FR": "9359c9d7",
-      "ja-JP": "0c3e6a44",
-      "ko-KR": "9ac1ec6f",
-      "pt-PT": "857b7e69",
-      "ru-RU": "b000b66e"
-    }
-  },
-  "变更率: {rate}%": {
-    "en-US": "Change rate: {rate}%",
-    "es-ES": "Tasa de cambio: {rate}%",
-    "ar-EG": "معدل التغيير: {rate}%",
-    "pt-PT": "Taxa de alteração: {rate}%",
-    "ru-RU": "Коэффициент изменения: {rate}%",
-    "ja-JP": "変化率: {rate}%",
-    "de-DE": "Änderungsrate: {rate} %",
-    "fr-FR": "Taux de modification : {rate} %",
-    "ko-KR": "변경률: {rate}%",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(3482-3498)"
-    ],
-    "$id": 11088,
-    "$reviewed": {
-      "ar-EG": "648c6523",
-      "de-DE": "9a45f87d",
-      "en-US": "c2e27232",
-      "es-ES": "19a7efe9",
-      "fr-FR": "cc455d75",
-      "ja-JP": "f9e76b79",
-      "ko-KR": "68526f0a",
-      "pt-PT": "78da2190",
-      "ru-RU": "2c12486c"
-    }
-  },
-  "卡片对照视图": {
-    "en-US": "Card comparison view",
-    "es-ES": "Vista comparativa de tarjetas",
-    "ar-EG": "عرض مقارنة البطاقة",
-    "pt-PT": "Visualização de comparação de cartões",
-    "ru-RU": "Просмотр сравнения карточек",
-    "ja-JP": "カード比較ビュー",
-    "de-DE": "Kartenvergleichsansicht",
-    "fr-FR": "Vue de comparaison des cartes",
-    "ko-KR": "카드 비교 보기",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(4168-4178)"
-    ],
-    "$id": 11089,
-    "$reviewed": {
-      "ar-EG": "ac48ecf1",
-      "de-DE": "64b6cf77",
-      "en-US": "74f13087",
-      "es-ES": "f99d24ea",
-      "fr-FR": "b115838f",
-      "ja-JP": "84fcd8be",
-      "ko-KR": "fedddab0",
-      "pt-PT": "4e0be926",
-      "ru-RU": "5b8204fd"
-    }
-  },
-  "表格视图": {
-    "en-US": "Table view",
-    "es-ES": "Vista de tabla",
-    "ar-EG": "عرض الجدول",
-    "pt-PT": "Visualização de tabela",
-    "ru-RU": "вид таблицы",
-    "ja-JP": "テーブルビュー",
-    "de-DE": "Tabellenansicht",
-    "fr-FR": "Vue du tableau",
-    "ko-KR": "테이블 보기",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(4558-4566)"
-    ],
-    "$id": 11090,
-    "$reviewed": {
-      "ar-EG": "f38dd439",
-      "de-DE": "f9a5261e",
-      "en-US": "135aeb7c",
-      "es-ES": "375eed30",
-      "fr-FR": "b3a60bc3",
-      "ja-JP": "79a7971a",
-      "ko-KR": "3aff6e3e",
-      "pt-PT": "03a7ed88",
-      "ru-RU": "cebf69ef"
-    }
-  },
-  "全部 ({count})": {
-    "en-US": "All ({count})",
-    "es-ES": "Todo ({count})",
-    "ar-EG": "الجميع ({count})",
-    "pt-PT": "Todos ({count})",
-    "ru-RU": "все ({count})",
-    "ja-JP": "全て （{count}）",
-    "de-DE": "Alle ({count})",
-    "fr-FR": "Tous ({count})",
-    "ko-KR": "모두 ({count})",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(5395-5411)"
-    ],
-    "$id": 11091,
-    "$reviewed": {
-      "ar-EG": "45b367df",
-      "de-DE": "d7c01419",
-      "en-US": "0dd5c8d8",
-      "es-ES": "83571b22",
-      "fr-FR": "55768d95",
-      "ja-JP": "d3de7a49",
-      "ko-KR": "b03f6ccd",
-      "pt-PT": "e6ee7b4e",
-      "ru-RU": "822ed7ab"
-    }
-  },
-  "已变动": {
-    "en-US": "Changed",
-    "es-ES": "Cambió",
-    "ar-EG": "تغير",
-    "pt-PT": "Mudado",
-    "ru-RU": "измененный",
-    "ja-JP": "変わった",
-    "de-DE": "Geändert",
-    "fr-FR": "Modifié",
-    "ko-KR": "변경됨",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(5975-5982)"
-    ],
-    "$id": 11092,
-    "$reviewed": {
-      "ar-EG": "742972d5",
-      "de-DE": "01de835d",
-      "en-US": "cb5424f6",
-      "es-ES": "ea39321b",
-      "fr-FR": "6ea4efa0",
-      "ja-JP": "7cbb3609",
-      "ko-KR": "72b57f60",
-      "pt-PT": "992e45d2",
-      "ru-RU": "dfbcef1a"
-    }
-  },
-  "未改变": {
-    "en-US": "Unchanged",
-    "es-ES": "Sin alterar",
-    "ar-EG": "دون تغيير",
-    "pt-PT": "Inalterado",
-    "ru-RU": "неизменный",
-    "ja-JP": "変わらない",
-    "de-DE": "Unverändert",
-    "fr-FR": "Inchangé",
-    "ko-KR": "변하지 않은",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(6595-6602)"
-    ],
-    "$id": 11093,
-    "$reviewed": {
-      "ar-EG": "2abdead9",
-      "de-DE": "cfb6a830",
-      "en-US": "51ed6511",
-      "es-ES": "a309dbbe",
-      "fr-FR": "22a0c078",
-      "ja-JP": "7f93c878",
-      "ko-KR": "1b7c6a11",
-      "pt-PT": "22cfaf42",
-      "ru-RU": "ff79dabc"
-    }
-  },
-  "搜索文件名...": {
-    "en-US": "Search file name...",
-    "es-ES": "Buscar nombre de archivo...",
-    "ar-EG": "اسم ملف البحث...",
-    "pt-PT": "Pesquisar nome do arquivo...",
-    "ru-RU": "Поиск по имени файла...",
-    "ja-JP": "ファイル名を検索...",
-    "de-DE": "Dateinamen suchen...",
-    "fr-FR": "Rechercher le nom du fichier...",
-    "ko-KR": "파일 이름 검색...",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(6932-6944)"
-    ],
-    "$id": 11094,
-    "$reviewed": {
-      "ar-EG": "f7b23b01",
-      "de-DE": "971283ae",
-      "en-US": "8c6e1962",
-      "es-ES": "2fd0c318",
-      "fr-FR": "af6e5978",
-      "ja-JP": "5e009acf",
-      "ko-KR": "265a225c",
-      "pt-PT": "a692d861",
-      "ru-RU": "e7f92c38"
-    }
-  },
-  "没有符合筛选条件的待重命名文件": {
-    "en-US": "There are no files to be renamed that match the filter criteria",
-    "es-ES": "No hay archivos a cambiar de nombre que coincidan con los criterios de filtro",
-    "ar-EG": "لا توجد ملفات لإعادة تسميتها تتوافق مع معايير التصفية",
-    "pt-PT": "Não há arquivos a serem renomeados que correspondam aos critérios do filtro",
-    "ru-RU": "Нет файлов для переименования, соответствующих критериям фильтра.",
-    "ja-JP": "フィルタ条件に一致する名前を変更するファイルはありません",
-    "de-DE": "Es gibt keine umzubenennenden Dateien, die den Filterkriterien entsprechen",
-    "fr-FR": "Il n'y a aucun fichier à renommer qui correspond aux critères de filtre",
-    "ko-KR": "필터 기준과 일치하는 이름을 바꿀 파일이 없습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(7637-7656)"
-    ],
-    "$id": 11095,
-    "$reviewed": {
-      "ar-EG": "2734dbec",
-      "de-DE": "41b47f0a",
-      "en-US": "8f7a730e",
-      "es-ES": "c0710d53",
-      "fr-FR": "d1006038",
-      "ja-JP": "c746a231",
-      "ko-KR": "df09873a",
-      "pt-PT": "370e637d",
-      "ru-RU": "a6282355"
-    }
-  },
-  "异常": {
-    "en-US": "Abnormal",
-    "es-ES": "Anómalo",
-    "ar-EG": "غير طبيعي",
-    "pt-PT": "Anormal",
-    "ru-RU": "Аномальное",
-    "ja-JP": "異常",
-    "de-DE": "Fehlerhaft",
-    "fr-FR": "Anormale",
-    "ko-KR": "비정상",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(13557-13563)",
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(9065-9071)"
-    ],
-    "$id": 11096,
-    "$reviewed": {
-      "ar-EG": "434d4aeb",
-      "de-DE": "a47149cd",
-      "en-US": "218b3182",
-      "es-ES": "14034a1c",
-      "fr-FR": "3b276d5c",
-      "ja-JP": "09e85e11",
-      "ko-KR": "0c32367a",
-      "pt-PT": "9938631f",
-      "ru-RU": "09ab2a67"
-    }
-  },
-  "原始智能文件名": {
-    "en-US": "Original smart file name",
-    "es-ES": "Nombre de archivo inteligente original",
-    "ar-EG": "اسم الملف الذكي الأصلي",
-    "pt-PT": "Nome do arquivo inteligente original",
-    "ru-RU": "Исходное смарт-имя файла",
-    "ja-JP": "元のスマートファイル名",
-    "de-DE": "Ursprünglicher Smart-Dateiname",
-    "fr-FR": "Nom de fichier intelligent d'origine",
-    "ko-KR": "원본 스마트 파일 이름",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(11809-11820)"
-    ],
-    "$id": 11097,
-    "$reviewed": {
-      "ar-EG": "fed80b8c",
-      "de-DE": "4a7f5db6",
-      "en-US": "b0713e3e",
-      "es-ES": "f147dd7b",
-      "fr-FR": "9c44443b",
-      "ja-JP": "e0bb9b9c",
-      "ko-KR": "060caee8",
-      "pt-PT": "47081697",
-      "ru-RU": "6fbb9c01"
-    }
-  },
-  "拟更名新名称": {
-    "en-US": "Proposed name change to new name",
-    "es-ES": "Cambio de nombre propuesto a un nuevo nombre",
-    "ar-EG": "تغيير الاسم المقترح إلى الاسم الجديد",
-    "pt-PT": "Mudança de nome proposta para novo nome",
-    "ru-RU": "Предлагаемое изменение имени на новое имя",
-    "ja-JP": "新しい名前への名前変更案",
-    "de-DE": "Vorgeschlagene Namensänderung in neuen Namen",
-    "fr-FR": "Changement de nom proposé en nouveau nom",
-    "ko-KR": "새 이름으로 이름 변경 제안",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(11881-11891)"
-    ],
-    "$id": 11098,
-    "$reviewed": {
-      "ar-EG": "fc71f398",
-      "de-DE": "d2913e83",
-      "en-US": "3463fc2f",
-      "es-ES": "718cf02d",
-      "fr-FR": "6790d8a7",
-      "ja-JP": "61186379",
-      "ko-KR": "f4417a9e",
-      "pt-PT": "2fc283b6",
-      "ru-RU": "58ec2e4e"
-    }
-  },
-  "状态": {
-    "en-US": "Status",
-    "es-ES": "Estado",
-    "ar-EG": "الحالة",
-    "pt-PT": "Estado",
-    "ru-RU": "Статус",
-    "ja-JP": "状態",
-    "de-DE": "Status",
-    "fr-FR": "Statut",
-    "ko-KR": "상태",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(11968-11974)"
-    ],
-    "$id": 11099,
-    "$reviewed": {
-      "ar-EG": "d6370401",
-      "de-DE": "bae7d5be",
-      "en-US": "bae7d5be",
-      "es-ES": "87cf2a84",
-      "fr-FR": "659499f3",
-      "ja-JP": "74785537",
-      "ko-KR": "2926977b",
-      "pt-PT": "87cf2a84",
-      "ru-RU": "f7f293b5"
-    }
-  },
-  "变更": {
-    "en-US": "Change",
-    "es-ES": "Cambiar",
-    "ar-EG": "يتغير",
-    "pt-PT": "Mudar",
-    "ru-RU": "изменять",
-    "ja-JP": "変化",
-    "de-DE": "ändern",
-    "fr-FR": "Changement",
-    "ko-KR": "변화",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(13687-13693)"
-    ],
-    "$id": 11100,
-    "$reviewed": {
-      "ar-EG": "c9cbe318",
-      "de-DE": "35c5322f",
-      "en-US": "64fbd995",
-      "es-ES": "82d4e43d",
-      "fr-FR": "2a736a1a",
-      "ja-JP": "0a920496",
-      "ko-KR": "5ba0495f",
-      "pt-PT": "75508004",
-      "ru-RU": "e7ab8899"
-    }
-  },
-  "同名": {
-    "en-US": "Same name",
-    "es-ES": "Mismo nombre",
-    "ar-EG": "نفس الاسم",
-    "pt-PT": "Mesmo nome",
-    "ru-RU": "То же имя",
-    "ja-JP": "同じ名前",
-    "de-DE": "Gleicher Name",
-    "fr-FR": "Même nom",
-    "ko-KR": "같은 이름",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx(13803-13809)"
-    ],
-    "$id": 11101,
-    "$reviewed": {
-      "ar-EG": "6898f80c",
-      "de-DE": "2ad9e6b2",
-      "en-US": "f4796515",
-      "es-ES": "faeb53b3",
-      "fr-FR": "7ada0994",
-      "ja-JP": "b9d1a216",
-      "ko-KR": "cc2e2782",
-      "pt-PT": "4edcb2dc",
-      "ru-RU": "d58d8675"
-    }
-  },
-  "已选入命名模板: {desc}": {
-    "en-US": "Selected naming template: {desc}",
-    "es-ES": "Plantilla de nomenclatura seleccionada: {desc}",
-    "ar-EG": "قالب التسمية المحدد: {desc}",
-    "pt-PT": "Modelo de nomeação seleccionado: {desc}",
-    "ru-RU": "Добавлено в шаблон именования: {desc}",
-    "ja-JP": "選択された命名テンプレート:{desc}",
-    "de-DE": "Ausgewählte Namensvorlage: {desc}",
-    "fr-FR": "Modèle de nommage sélectionné: {desc}",
-    "ko-KR": "선택한 이름 지정 템플릿:{desc}",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(2573-2592)"
-    ],
-    "$id": 22082,
-    "$reviewed": {
-      "ar-EG": "45f582d8",
-      "de-DE": "2b06a381",
-      "en-US": "a246f779",
-      "es-ES": "b92a1054",
-      "fr-FR": "7baec47e",
-      "ja-JP": "2e432d3c",
-      "ko-KR": "b7957f28",
-      "pt-PT": "e5751a2f",
-      "ru-RU": "a1878c75"
-    }
-  },
-  "所属「{parent}」维度: {desc}": {
-    "en-US": "Belongs to the \"{parent}\" dimension: {desc}",
-    "es-ES": "Pertenece a la dimensión\" {parent}\": {desc}",
-    "ar-EG": "ينتمي إلى البعد\" {parent}\": {desc}",
-    "pt-PT": "Pertence à dimensão\" {parent}\": {desc}",
-    "ru-RU": "Принадлежит измерению «{parent}»: {desc}",
-    "ja-JP": "\"{parent}\"次元に属します:{desc}",
-    "de-DE": "Gehört zur Dimension \"{parent}\": {desc}",
-    "fr-FR": "Appartient à la dimension\" {parent}\": {desc}",
-    "ko-KR": "\"{parent}\"차원에 속합니다:{desc}",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(2655-2681)",
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(2890-2916)"
-    ],
-    "$id": 22083,
-    "$reviewed": {
-      "ar-EG": "0eaaaf7a",
-      "de-DE": "22e52f41",
-      "en-US": "370dd3cd",
-      "es-ES": "8d3a02a0",
-      "fr-FR": "e06ff444",
-      "ja-JP": "b59fc90b",
-      "ko-KR": "5173cefd",
-      "pt-PT": "4ed061e0",
-      "ru-RU": "025fcd67"
-    }
-  },
-  "属性标签资源池": {
-    "en-US": "Property tag resource pool",
-    "es-ES": "Grupo de recursos de etiquetas de propiedad",
-    "ar-EG": "تجمع موارد علامة الخاصية",
-    "pt-PT": "Pool de recursos de tags de propriedade",
-    "ru-RU": "Пул ресурсов тега свойства",
-    "ja-JP": "プロパティタグリソースプール",
-    "de-DE": "Ressourcenpool für Eigenschafts-Tags",
-    "fr-FR": "Pool de ressources de balise de propriété",
-    "ko-KR": "속성 태그 리소스 풀",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(4368-4379)"
-    ],
-    "$id": 11078,
-    "$reviewed": {
-      "ar-EG": "2a55688d",
-      "de-DE": "8590f1b0",
-      "en-US": "8407dfb7",
-      "es-ES": "d05009eb",
-      "fr-FR": "8a5efdf1",
-      "ja-JP": "062ad736",
-      "ko-KR": "0b5696ac",
-      "pt-PT": "99bdbf09",
-      "ru-RU": "840ffa0f"
-    }
-  },
-  "过滤属性...": {
-    "en-US": "Filter properties...",
-    "es-ES": "Propiedades del filtro...",
-    "ar-EG": "خصائص التصفية...",
-    "pt-PT": "Filtrar propriedades...",
-    "ru-RU": "Фильтровать свойства...",
-    "ja-JP": "フィルターのプロパティ...",
-    "de-DE": "Eigenschaften filtern...",
-    "fr-FR": "Propriétés du filtre...",
-    "ko-KR": "속성 필터링...",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(4594-4605)"
-    ],
-    "$id": 11079,
-    "$reviewed": {
-      "ar-EG": "949d95e3",
-      "de-DE": "a4d22168",
-      "en-US": "e4a3831a",
-      "es-ES": "2c15a284",
-      "fr-FR": "29df40a0",
-      "ja-JP": "a36e7414",
-      "ko-KR": "23ef58b6",
-      "pt-PT": "0f72e93a",
-      "ru-RU": "d8857568"
-    }
-  },
-  "全部": {
-    "en-US": "All",
-    "es-ES": "Todo",
-    "ar-EG": "الجميع",
-    "pt-PT": "Todos",
-    "ru-RU": "все",
-    "ja-JP": "全て",
-    "de-DE": "Alle",
-    "fr-FR": "Tous",
-    "ko-KR": "모두",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(5142-5148)"
-    ],
-    "$id": 11080,
-    "$reviewed": {
-      "ar-EG": "a87fc684",
-      "de-DE": "4c7a986f",
-      "en-US": "6a720856",
-      "es-ES": "fdebf667",
-      "fr-FR": "b97ae3b4",
-      "ja-JP": "35e9fb44",
-      "ko-KR": "3efcb4f1",
-      "pt-PT": "a4114a83",
-      "ru-RU": "ef8ff207"
-    }
-  },
-  "没有找到匹配的属性": {
-    "en-US": "No matching attribute found",
-    "es-ES": "No se encontró ningún atributo coincidente",
-    "ar-EG": "لم يتم العثور على سمة مطابقة",
-    "pt-PT": "Nenhum atributo correspondente encontrado",
-    "ru-RU": "Соответствующий атрибут не найден",
-    "ja-JP": "一致する属性が見つかりません",
-    "de-DE": "Kein passendes Attribut gefunden",
-    "fr-FR": "Aucun attribut correspondant trouvé",
-    "ko-KR": "일치하는 속성이 없습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(6794-6807)"
-    ],
-    "$id": 11082,
-    "$reviewed": {
-      "ar-EG": "3db2ff96",
-      "de-DE": "4df1a9aa",
-      "en-US": "2d9c0803",
-      "es-ES": "dad69e89",
-      "fr-FR": "c372e5dd",
-      "ja-JP": "6c0527b7",
-      "ko-KR": "43142226",
-      "pt-PT": "5bd566bd",
-      "ru-RU": "6c4ae85d"
-    }
-  },
-  "所有属性标签均已添加至上方模板": {
-    "en-US": "All attribute tags have been added to the template above",
-    "es-ES": "Todas las etiquetas de atributos se han agregado a la plantilla anterior.",
-    "ar-EG": "تمت إضافة جميع علامات السمات إلى القالب أعلاه",
-    "pt-PT": "Todas as tags de atributos foram adicionadas ao modelo acima",
-    "ru-RU": "Все теги атрибутов были добавлены в шаблон выше.",
-    "ja-JP": "すべての属性タグが上記のテンプレートに追加されました",
-    "de-DE": "Alle Attribut-Tags wurden der obigen Vorlage hinzugefügt",
-    "fr-FR": "Toutes les balises d'attribut ont été ajoutées au modèle ci-dessus",
-    "ko-KR": "모든 속성 태그가 위 템플릿에 추가되었습니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(6811-6830)"
-    ],
-    "$id": 11083,
-    "$reviewed": {
-      "ar-EG": "e149e5ee",
-      "de-DE": "9b920889",
-      "en-US": "f834f91b",
-      "es-ES": "63ffbf50",
-      "fr-FR": "6c5d4c00",
-      "ja-JP": "c7dafac8",
-      "ko-KR": "bc3f26ca",
-      "pt-PT": "b0404982",
-      "ru-RU": "ab889578"
-    }
-  },
-  "{count} 个可用": {
-    "en-US": "{count} available",
-    "es-ES": "{count} disponible",
-    "ar-EG": "{count} متاح",
-    "pt-PT": "{count} disponível",
-    "ru-RU": "{count} доступный",
-    "ja-JP": "{count} 利用可能",
-    "de-DE": "{count} verfügbar",
-    "fr-FR": "{count} disponible",
-    "ko-KR": "{count} 사용 가능",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(12441-12456)",
-      "src/renderer/components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx(8808-8823)"
-    ],
-    "$id": 11084,
-    "$reviewed": {
-      "ar-EG": "2cdf2de7",
-      "de-DE": "df7ec198",
-      "en-US": "8b3330cc",
-      "es-ES": "8465fa48",
-      "fr-FR": "8465fa48",
-      "ja-JP": "faa1392a",
-      "ko-KR": "d8f37d89",
-      "pt-PT": "f542b6ff",
-      "ru-RU": "f2f8546c"
-    }
-  },
-  "{count} 个标签": {
-    "en-US": "{count} tags",
-    "es-ES": "{count} etiquetas",
-    "ar-EG": "{count} العلامات",
-    "pt-PT": "{count} tags",
-    "ru-RU": "{count} теги",
-    "ja-JP": "{count} タグ",
-    "de-DE": "{count}-Tags",
-    "fr-FR": "{count} balises",
-    "ko-KR": "{count} 태그",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/DimensionGroupCard.tsx(3974-3989)"
-    ],
-    "$id": 10012,
-    "$reviewed": {
-      "ar-EG": "18230f29",
-      "de-DE": "dff1ebce",
-      "en-US": "6cabb6f2",
-      "es-ES": "d1c4f078",
-      "fr-FR": "3bc8c159",
-      "ja-JP": "0b7f3996",
-      "ko-KR": "be73b398",
-      "pt-PT": "6cabb6f2",
-      "ru-RU": "cd9fe8b6"
-    }
-  },
-  "泛维度": {
-    "en-US": "Pan dimension",
-    "es-ES": "Dimensión del plato",
-    "ar-EG": "البعد عموم",
-    "pt-PT": "Dimensão da panela",
-    "ru-RU": "размер кастрюли",
-    "ja-JP": "パン寸法",
-    "de-DE": "Pfannenmaß",
-    "fr-FR": "Dimension du panoramique",
-    "ko-KR": "팬 차원",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/DimensionGroupCard.tsx(4325-4332)"
-    ],
-    "$id": 10013,
-    "$reviewed": {
-      "ar-EG": "a7bd7fd8",
-      "de-DE": "370f8457",
-      "en-US": "ea46ce70",
-      "es-ES": "339f02a9",
-      "fr-FR": "9133be1c",
-      "ja-JP": "128fac3b",
-      "ko-KR": "2773591a",
-      "pt-PT": "b6ee91fa",
-      "ru-RU": "e29f9c2b"
-    }
-  },
-  "选一个": {
-    "en-US": "Choose one",
-    "es-ES": "Elige uno",
-    "ar-EG": "اختيار واحد",
-    "pt-PT": "Escolha um",
-    "ru-RU": "Выбери что-нибудь одно",
-    "ja-JP": "いずれかを選択してください",
-    "de-DE": "Wählen Sie eine",
-    "fr-FR": "Choisissez-en un",
-    "ko-KR": "하나를 선택",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/DimensionGroupCard.tsx(4925-4932)",
-      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/HierarchicalDimensionCard.tsx(10873-10880)",
-      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/HierarchicalDimensionCard.tsx(4933-4940)"
-    ],
-    "$id": 21868,
-    "$reviewed": {
-      "ar-EG": "aca546a2",
-      "de-DE": "d96b33d9",
-      "en-US": "4238dc41",
-      "es-ES": "d708c2ea",
-      "fr-FR": "0d795144",
-      "ja-JP": "8216314b",
-      "ko-KR": "dc1440f3",
-      "pt-PT": "32897f99",
-      "ru-RU": "191b7c97"
-    }
-  },
-  "全部附加该维度下的所有标签": {
-    "en-US": "Append all tags under this dimension",
-    "es-ES": "Agregar todas las etiquetas bajo esta dimensión",
-    "ar-EG": "قم بإلحاق كافة العلامات ضمن هذا البعد",
-    "pt-PT": "Anexar todas as tags nesta dimensão",
-    "ru-RU": "Добавить все теги в этом измерении",
-    "ja-JP": "このディメンションの下にすべてのタグを追加します",
-    "de-DE": "Hängen Sie alle Tags unter dieser Dimension an",
-    "fr-FR": "Ajouter toutes les balises sous cette dimension",
-    "ko-KR": "이 차원 아래에 모든 태그를 추가합니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/DimensionGroupCard.tsx(5324-5341)"
-    ],
-    "$id": 10014,
-    "$reviewed": {
-      "ar-EG": "da46cd2d",
-      "de-DE": "8d2f1723",
-      "en-US": "a36d50be",
-      "es-ES": "8d4c4949",
-      "fr-FR": "fc8a3d63",
-      "ja-JP": "f8b08176",
-      "ko-KR": "9ee2d283",
-      "pt-PT": "817ea61e",
-      "ru-RU": "3f2618dd"
-    }
-  },
-  "全附": {
-    "en-US": "All attached",
-    "es-ES": "Todo adjunto",
-    "ar-EG": "جميع المرفقة",
-    "pt-PT": "Todos anexados",
-    "ru-RU": "Все прикреплено",
-    "ja-JP": "すべて付属",
-    "de-DE": "Alles beigefügt",
-    "fr-FR": "Tous attachés",
-    "ko-KR": "모두 첨부",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/DimensionGroupCard.tsx(5381-5387)",
-      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/HierarchicalDimensionCard.tsx(11468-11474)",
-      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/HierarchicalDimensionCard.tsx(5404-5410)"
-    ],
-    "$id": 10015,
-    "$reviewed": {
-      "ar-EG": "45316ace",
-      "de-DE": "4850ca80",
-      "en-US": "974e5ada",
-      "es-ES": "9fef17b5",
-      "fr-FR": "4a96d461",
-      "ja-JP": "4a3b3760",
-      "ko-KR": "6c374bf0",
-      "pt-PT": "3bc5c50f",
-      "ru-RU": "009b0e7d"
-    }
-  },
-  "恢复该维度默认状态": {
-    "en-US": "Restore the default state of this dimension",
-    "es-ES": "Restaurar el estado predeterminado de esta dimensión",
-    "ar-EG": "استعادة الحالة الافتراضية لهذا البعد",
-    "pt-PT": "Restaurar o estado padrão desta dimensão",
-    "ru-RU": "Восстановить состояние по умолчанию для этого измерения",
-    "ja-JP": "このディメンションのデフォルト状態を復元します",
-    "de-DE": "Stellen Sie den Standardstatus dieser Dimension wieder her",
-    "fr-FR": "Restaurer l'état par défaut de cette dimension",
-    "ko-KR": "이 차원의 기본 상태를 복원합니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/DimensionGroupCard.tsx(5804-5817)",
-      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/HierarchicalDimensionCard.tsx(5842-5855)"
-    ],
-    "$id": 10016,
-    "$reviewed": {
-      "ar-EG": "7ae7d5c5",
-      "de-DE": "c952853f",
-      "en-US": "035b5049",
-      "es-ES": "36ff0c3d",
-      "fr-FR": "198487e8",
-      "ja-JP": "a1825e22",
-      "ko-KR": "b05d4eea",
-      "pt-PT": "dcc46337",
-      "ru-RU": "9ba2b36e"
-    }
-  },
-  "输入新标签名...": {
-    "en-US": "Enter new tag name...",
-    "es-ES": "Ingrese el nuevo nombre de la etiqueta...",
-    "ar-EG": "أدخل اسم العلامة الجديد...",
-    "pt-PT": "Insira o novo nome da tag...",
-    "ru-RU": "Введите новое имя тега...",
-    "ja-JP": "新しいタグ名を入力してください...",
-    "de-DE": "Geben Sie einen neuen Tag-Namen ein...",
-    "fr-FR": "Entrez le nouveau nom de la balise...",
-    "ko-KR": "새 태그 이름을 입력하세요...",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/DimensionGroupCard.tsx(6951-6964)"
-    ],
-    "$id": 11104,
-    "$reviewed": {
-      "ar-EG": "ea138fa7",
-      "de-DE": "77b963fc",
-      "en-US": "6b7ea9f0",
-      "es-ES": "c79ab1de",
-      "fr-FR": "406d7016",
-      "ja-JP": "0911effe",
-      "ko-KR": "7c7c6bca",
-      "pt-PT": "4590b3be",
-      "ru-RU": "62719ff6"
-    }
-  },
-  "新建标签": {
-    "en-US": "New label",
-    "es-ES": "Nueva etiqueta",
-    "ar-EG": "تسمية جديدة",
-    "pt-PT": "Novo rótulo",
-    "ru-RU": "Новый лейбл",
-    "ja-JP": "新しいラベル",
-    "de-DE": "Neues Etikett",
-    "fr-FR": "Nouvelle étiquette",
-    "ko-KR": "새 라벨",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/DimensionGroupCard.tsx(8678-8686)"
-    ],
-    "$id": 10018,
-    "$reviewed": {
-      "ar-EG": "9f005497",
-      "de-DE": "51cc1ed5",
-      "en-US": "8a881f87",
-      "es-ES": "cfaf36a6",
-      "fr-FR": "b5c5802a",
-      "ja-JP": "739765de",
-      "ko-KR": "41e24961",
-      "pt-PT": "26ec175d",
-      "ru-RU": "7206831a"
-    }
-  },
-  "待附加": {
-    "en-US": "To be attached",
-    "es-ES": "Para adjuntar",
-    "ar-EG": "أن تعلق",
-    "pt-PT": "A anexar",
-    "ru-RU": "Быть прикрепленным",
-    "ja-JP": "付すため",
-    "de-DE": "Zu befestigen",
-    "fr-FR": "À joindre",
-    "ko-KR": "첨부 할",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/DimensionGroupCard.tsx(9418-9425)"
-    ],
-    "$id": 22085,
-    "$reviewed": {
-      "ar-EG": "93e97716",
-      "de-DE": "f76ac7ae",
-      "en-US": "c32803c3",
-      "es-ES": "6fa93e9f",
-      "fr-FR": "9d1a48f5",
-      "ja-JP": "a6c957e1",
-      "ko-KR": "73a4c964",
-      "pt-PT": "6ae23ca0",
-      "ru-RU": "a5eb8d54"
-    }
-  },
-  "已显示 {shown} / {total} 个标签（可直接搜索定位其余标签）": {
-    "en-US": "{shown} / {total} tags have been displayed (you can directly search and locate the remaining tags)",
-    "es-ES": "Se han mostrado {shown} / {total} etiquetas (puede buscar y localizar directamente las etiquetas restantes)",
-    "ar-EG": "تم عرض العلامات {shown} / {total} (يمكنك البحث مباشرة وتحديد العلامات المتبقية)",
-    "pt-PT": "As tags {shown} / {total} foram exibidas (você pode pesquisar e localizar diretamente as tags restantes)",
-    "ru-RU": "Отображаются теги {shown} / {total} (вы можете напрямую выполнить поиск и найти оставшиеся теги)",
-    "ja-JP": "{shown} / {total} タグが表示されました（残りのタグは直接検索して見つけることができます）",
-    "de-DE": "{shown} / {total}-Tags wurden angezeigt (Sie können die verbleibenden Tags direkt suchen und finden)",
-    "fr-FR": "Les balises {shown} / {total} ont été affichées (vous pouvez directement rechercher et localiser les balises restantes)",
-    "ko-KR": "{shown} / {total} 태그가 표시되었습니다(나머지 태그를 직접 검색하고 찾을 수 있음)",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/DimensionGroupCard.tsx(11201-11243)"
-    ],
-    "$id": 34997
-  },
-  "展开更多 (+{count})": {
-    "en-US": "Expand more (+{count})",
-    "es-ES": "Ampliar más (+{count})",
-    "ar-EG": "توسيع المزيد (+{count})",
-    "pt-PT": "Expanda mais (+{count})",
-    "ru-RU": "Развернуть больше (+{count})",
-    "ja-JP": "さらに展開 (+{count})",
-    "de-DE": "Mehr erweitern (+{count})",
-    "fr-FR": "Développer davantage (+{count})",
-    "ko-KR": "더 확장(+{count})",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/DimensionGroupCard.tsx(11919-11938)"
-    ],
-    "$id": 34998
-  },
-  "展开全部 ({count})": {
-    "en-US": "Expand all ({count})",
-    "es-ES": "Expandir todo ({count})",
-    "ar-EG": "توسيع الكل ({count})",
-    "pt-PT": "Expandir tudo ({count})",
-    "ru-RU": "Развернуть все ({count})",
-    "ja-JP": "すべて展開 ({count})",
-    "de-DE": "Alles erweitern ({count})",
-    "fr-FR": "Développer tout ({count})",
-    "ko-KR": "모두 확장({count})",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/DimensionGroupCard.tsx(12501-12519)"
-    ],
-    "$id": 34999
-  },
-  "{count} 个直属标签": {
-    "en-US": "{count} A direct label",
-    "es-ES": "{count} Una etiqueta directa",
-    "ar-EG": "{count} تسمية مباشرة",
-    "pt-PT": "{count} Um rótulo directo",
-    "ru-RU": "{count} Прямая метка",
-    "ja-JP": "{count}直接ラベル",
-    "de-DE": "{count} Ein direktes Label",
-    "fr-FR": "{count} Une étiquette directe",
-    "ko-KR": "{count}직접 레이블",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/HierarchicalDimensionCard.tsx(3511-3528)"
-    ],
-    "$id": 22086,
-    "$reviewed": {
-      "ar-EG": "3f546985",
-      "de-DE": "4374f042",
-      "en-US": "8d3920b5",
-      "es-ES": "31239265",
-      "fr-FR": "e809b546",
-      "ja-JP": "f09ac01a",
-      "ko-KR": "1138fbcd",
-      "pt-PT": "46ac13dc",
-      "ru-RU": "43578903"
-    }
-  },
-  "{count} 个子维度": {
-    "en-US": "{count} Sub-dimension",
-    "es-ES": "{count} Subdimensión",
-    "ar-EG": "{count} البعد الفرعي",
-    "pt-PT": "{count} Subdimensão",
-    "ru-RU": "{count} Подразмерность",
-    "ja-JP": "{count}サブディメンション",
-    "de-DE": "{count} Unterdimension",
-    "fr-FR": "{count} Sous-dimension",
-    "ko-KR": "{count}하위 차원",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/HierarchicalDimensionCard.tsx(3880-3896)"
-    ],
-    "$id": 22087,
-    "$reviewed": {
-      "ar-EG": "6500e6c1",
-      "de-DE": "8d342a52",
-      "en-US": "0d533919",
-      "es-ES": "790bfc7e",
-      "fr-FR": "3146ec7a",
-      "ja-JP": "d3cd981a",
-      "ko-KR": "ed92879d",
-      "pt-PT": "ee9b8387",
-      "ru-RU": "c10eb190"
-    }
-  },
-  "已命中": {
-    "en-US": "Hit",
-    "es-ES": "Golpe",
-    "ar-EG": "ضرب",
-    "pt-PT": "Hit",
-    "ru-RU": "Удар",
-    "ja-JP": "ヒット",
-    "de-DE": "Treffen",
-    "fr-FR": "Touché",
-    "ko-KR": "히트",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/HierarchicalDimensionCard.tsx(4276-4283)"
-    ],
-    "$id": 22088,
-    "$reviewed": {
-      "ar-EG": "c3af406c",
-      "de-DE": "c680bcc3",
-      "en-US": "ea490aaa",
-      "es-ES": "ef9ec53f",
-      "fr-FR": "2a72894a",
-      "ja-JP": "f5c94c17",
-      "ko-KR": "9e523d1a",
-      "pt-PT": "ea490aaa",
-      "ru-RU": "8d338ced"
-    }
-  },
-  "全部附加该维度直属标签": {
-    "en-US": "Attach all labels directly under the dimension",
-    "es-ES": "Adjunte todas las etiquetas directamente debajo de la dimensión",
-    "ar-EG": "إرفاق جميع التسميات مباشرة تحت البعد",
-    "pt-PT": "Anexar todas as etiquetas directamente por baixo da dimensão",
-    "ru-RU": "Прикрепите все этикетки непосредственно под размером",
-    "ja-JP": "すべてのラベルを寸法の下に直接貼り付けます",
-    "de-DE": "Bringen Sie alle Etiketten direkt unter der Bemaßung an",
-    "fr-FR": "Attachez toutes les étiquettes directement sous la cote",
-    "ko-KR": "모든 라벨을 치수 바로 아래에 부착합니다",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/HierarchicalDimensionCard.tsx(5345-5360)"
-    ],
-    "$id": 22089,
-    "$reviewed": {
-      "ar-EG": "7e4c2280",
-      "de-DE": "2abe9cac",
-      "en-US": "807d0435",
-      "es-ES": "0c34e7ae",
-      "fr-FR": "dfd70141",
-      "ja-JP": "85285965",
-      "ko-KR": "f6368cbe",
-      "pt-PT": "c5bfeab6",
-      "ru-RU": "453bc6db"
-    }
-  },
-  "折叠": {
-    "en-US": "Fold",
-    "es-ES": "Pliegue",
-    "ar-EG": "أضعاف",
-    "pt-PT": "Fold",
-    "ru-RU": "складной",
-    "ja-JP": "フォールド",
-    "de-DE": "Falten",
-    "fr-FR": "Plier",
-    "ko-KR": "접어",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/HierarchicalDimensionCard.tsx(6243-6249)"
-    ],
-    "$id": 22090,
-    "$reviewed": {
-      "ar-EG": "117635f6",
-      "de-DE": "2567a029",
-      "en-US": "b6ba0db1",
-      "es-ES": "a16a68aa",
-      "fr-FR": "bdc394d7",
-      "ja-JP": "58edf584",
-      "ko-KR": "c3f4db0f",
-      "pt-PT": "b6ba0db1",
-      "ru-RU": "a4d54194"
-    }
-  },
-  "直属标签": {
-    "en-US": "Direct label",
-    "es-ES": "Etiqueta directa",
-    "ar-EG": "التسمية المباشرة",
-    "pt-PT": "Rótulo directo",
-    "ru-RU": "Прямая этикетка",
-    "ja-JP": "ダイレクトラベル",
-    "de-DE": "Direktetiketten",
-    "fr-FR": "Étiquette directe",
-    "ko-KR": "직접 라벨",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/HierarchicalDimensionCard.tsx(6922-6930)"
-    ],
-    "$id": 22092,
-    "$reviewed": {
-      "ar-EG": "6b86b462",
-      "de-DE": "d78a97d4",
-      "en-US": "500cae7f",
-      "es-ES": "dc0924a5",
-      "fr-FR": "d8eaf8a6",
-      "ja-JP": "8bed154f",
-      "ko-KR": "8ac2742e",
-      "pt-PT": "0e05c081",
-      "ru-RU": "8d04ed0f"
-    }
-  },
-  "子维度 ({count})": {
-    "en-US": "Sub-dimension ({count})",
-    "es-ES": "Subdimensión ({count})",
-    "ar-EG": "البعد الفرعي ({count})",
-    "pt-PT": "Subdimensão ({count})",
-    "ru-RU": "Подразмерность ({count})",
-    "ja-JP": "サブディメンション({count})",
-    "de-DE": "Unterdimension ({count})",
-    "fr-FR": "Sous-dimension ({count})",
-    "ko-KR": "하위 차원({count})",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/HierarchicalDimensionCard.tsx(8984-9001)"
-    ],
-    "$id": 22093,
-    "$reviewed": {
-      "ar-EG": "dccfbf55",
-      "de-DE": "ff8764e9",
-      "en-US": "35587e9c",
-      "es-ES": "2eeeb705",
-      "fr-FR": "299b95e0",
-      "ja-JP": "abc3f2da",
-      "ko-KR": "5c5984ba",
-      "pt-PT": "a0ba1721",
-      "ru-RU": "e04294ab"
-    }
-  },
-  "全部附加该子维度标签": {
-    "en-US": "Attach all the sub-dimension labels",
-    "es-ES": "Adjunte todas las etiquetas de subdimensiones",
-    "ar-EG": "إرفاق جميع تسميات الأبعاد الفرعية",
-    "pt-PT": "Anexar todas as etiquetas de subdimensão",
-    "ru-RU": "Прикрепите все метки подразмеров",
-    "ja-JP": "すべてのサブディメンションラベルを添付します",
-    "de-DE": "Bringen Sie alle Untermaßbeschriftungen an",
-    "fr-FR": "Attachez toutes les étiquettes de sous-dimension",
-    "ko-KR": "모든 하위 차원 레이블 부착",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/HierarchicalDimensionCard.tsx(11382-11396)"
-    ],
-    "$id": 22094,
-    "$reviewed": {
-      "ar-EG": "c981e0b6",
-      "de-DE": "4950d3b4",
-      "en-US": "bc77b5ad",
-      "es-ES": "2e90a8ed",
-      "fr-FR": "dd0fcea5",
-      "ja-JP": "57078be5",
-      "ko-KR": "9bdd7464",
-      "pt-PT": "5976594c",
-      "ru-RU": "8ea173f8"
-    }
-  },
-  "恢复该子维度默认状态": {
-    "en-US": "Restore the default state of the child dimension",
-    "es-ES": "Restaurar el estado predeterminado de la dimensión secundaria",
-    "ar-EG": "استعادة الحالة الافتراضية للبعد التابع",
-    "pt-PT": "Restaurar o estado padrão da dimensão filha",
-    "ru-RU": "Восстановите состояние дочернего измерения по умолчанию",
-    "ja-JP": "子ディメンションの既定の状態を復元します",
-    "de-DE": "Wiederherstellen des Standardstatus der untergeordneten Dimension",
-    "fr-FR": "Restaurer l'état par défaut de la dimension enfant",
-    "ko-KR": "자식 차원의 기본 상태 복원",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/HierarchicalDimensionCard.tsx(12017-12031)"
-    ],
-    "$id": 22095,
-    "$reviewed": {
-      "ar-EG": "226a5e38",
-      "de-DE": "49e9d0fb",
-      "en-US": "8c12adaa",
-      "es-ES": "6e5076f3",
-      "fr-FR": "1efe9ef1",
-      "ja-JP": "f75220d0",
-      "ko-KR": "1b347911",
-      "pt-PT": "f90be095",
-      "ru-RU": "ea2b9a6a"
-    }
-  },
-  "移除该标签": {
-    "en-US": "Remove the label",
-    "es-ES": "Retire la etiqueta",
-    "ar-EG": "قم بإزالة الملصق",
-    "pt-PT": "Remover o rótulo",
-    "ru-RU": "Снимите этикетку",
-    "ja-JP": "ラベルを削除する",
-    "de-DE": "Entfernen Sie das Etikett",
-    "fr-FR": "Retirez l'étiquette",
-    "ko-KR": "라벨 제거",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/batch-tag-view/TagPill.tsx(4129-4138)"
-    ],
-    "$id": 22084,
-    "$reviewed": {
-      "ar-EG": "35b5b42b",
-      "de-DE": "1a3d82a2",
-      "en-US": "8d26129f",
-      "es-ES": "c414b979",
-      "fr-FR": "3ca7b882",
-      "ja-JP": "8ed9db58",
-      "ko-KR": "10d838a6",
-      "pt-PT": "b2419d0c",
-      "ru-RU": "12e63fff"
     }
   }
 }
