@@ -28,6 +28,8 @@ export async function processQuickNameAnalysis(
     initialStage?: number
     forceReanalyze?: boolean
     lrc?: string | null
+    /** 当前工作目录生效的标签与智能文件名自定义提示词 */
+    tagGenerationPrompt?: string
   },
   updateItemStatus: (
     itemId: number,
@@ -75,7 +77,9 @@ export async function processQuickNameAnalysis(
     existingDimensions,
     directoryContext,
     magikaCategory,
-    isSpeedy
+    isSpeedy,
+    undefined,
+    options.tagGenerationPrompt
   )
 
   // 标签持久化统一由外层 executeProTagReconciliation / TagReconciliationArbiter 权威仲裁并单事务原子持久化

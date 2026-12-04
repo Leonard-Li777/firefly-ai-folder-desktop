@@ -72,7 +72,19 @@ export class LocalWorkflowService {
           ? manifest.id.trim()
           : `wf_usr_${Math.random().toString(36).substring(2, 10)}${Date.now().toString(36).slice(-4)}`
 
-      const baseAi = (unifiedConfig as any)?.baseAIConfig || manifest.engineParameters || {}
+      const rawBaseAi = (unifiedConfig as any)?.baseAIConfig || manifest.engineParameters || {}
+      const legacyPrompts = (unifiedConfig as any)?.advancedAIPrompts
+      const baseAi = {
+        ...rawBaseAi,
+        ...(rawBaseAi.qualityScorePrompt === undefined &&
+        typeof legacyPrompts?.qualityPrompt === 'string'
+          ? { qualityScorePrompt: legacyPrompts.qualityPrompt }
+          : {}),
+        ...(rawBaseAi.tagGenerationPrompt === undefined &&
+        typeof legacyPrompts?.tagPrompt === 'string'
+          ? { tagGenerationPrompt: legacyPrompts.tagPrompt }
+          : {})
+      }
       // .ffw 导入强制清洗 [SLICE-07]：剥离底座字段、校准枚举与数值区间、白名单过滤插件清单
       const sanitized = sanitizeWorkspaceAIConfig({
         baseAIConfig: baseAi,

@@ -54,6 +54,7 @@ type WorkspaceTabId =
   | 'config_audit'
   | 'basic_ai_engine'
   | 'content_extraction'
+  | 'advanced_ai_prompts'
   | 'workspace_plugins'
   | 'pending_backfill'
   | 'ignore_rules'
@@ -101,6 +102,11 @@ const MemoizedWorkspaceConfigAuditTab = lazy(() =>
     default: memo(m.WorkspaceConfigAuditTab)
   }))
 )
+const MemoizedAdvancedAIPromptsSettings = lazy(() =>
+  import('./advanced-ai-prompts-settings').then(m => ({
+    default: memo(m.AdvancedAIPromptsSettings)
+  }))
+)
 
 const WorkspaceTabSkeleton: React.FC = () => (
   <div className="flex-1 p-6 space-y-4 animate-pulse" aria-busy="true">
@@ -135,7 +141,9 @@ function resolveWorkspaceTabRoute(targetWorkspaceTab: string | null | undefined)
       ? 'ignore_rules'
       : targetWorkspaceTab === 'recovery_queue'
         ? 'pending_backfill'
-        : targetWorkspaceTab
+        : targetWorkspaceTab === 'custom_prompts' || targetWorkspaceTab === 'prompts'
+          ? 'advanced_ai_prompts'
+          : targetWorkspaceTab
   return { tab: tabKey as WorkspaceTabId, auditFilterMode: 'all', isWizard: false }
 }
 
@@ -472,6 +480,12 @@ export const WorkspaceSettingsDialog: React.FC = () => {
         name: t('文件内容萃取'),
         icon: 'document_scanner',
         description: t('文字提取清晰度与首页封面图')
+      },
+      {
+        id: 'advanced_ai_prompts',
+        name: t('生成式提示词'),
+        icon: 'auto_awesome',
+        description: t('质量评分与标签智能生成提示词')
       },
       {
         id: 'workspace_plugins',
@@ -998,6 +1012,32 @@ export const WorkspaceSettingsDialog: React.FC = () => {
                           onFixAction={handleDegradationFixAction}
                           highlightedFieldKey={highlightedFieldKey}
                           highlightSeq={highlightSeq}
+                        />
+                      </Suspense>
+                    </div>
+                  )}
+
+                  {effectiveVisitedTabs.has('advanced_ai_prompts') && (
+                    <div
+                      className={cn(
+                        'flex-1 flex flex-col overflow-y-auto',
+                        activeTab !== 'advanced_ai_prompts' && 'hidden'
+                      )}
+                    >
+                      <Suspense fallback={<WorkspaceTabSkeleton />}>
+                        <MemoizedAdvancedAIPromptsSettings
+                          key={activeWorkspace.id}
+                          workspace={activeWorkspace}
+                          resolvedFields={resolvedEffectiveConfig?.fields}
+                          hasBoundWorkflow={hasBoundWorkflow}
+                          isActive={activeTab === 'advanced_ai_prompts'}
+                          highlightedFieldKey={highlightedFieldKey}
+                          highlightSeq={highlightSeq}
+                          onConfigSaved={() => {
+                            void refreshWorkspaceData()
+                            void refreshRuntime()
+                          }}
+                          onFixAction={handleDegradationFixAction}
                         />
                       </Suspense>
                     </div>

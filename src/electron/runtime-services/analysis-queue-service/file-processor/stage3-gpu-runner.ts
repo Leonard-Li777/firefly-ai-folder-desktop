@@ -425,7 +425,8 @@ export async function runStage3GpuPhase(
         magikaCategory: existingBasicData.category || null,
         isSpeedy,
         initialStage,
-        forceReanalyze: item.forceReanalyze === true
+        forceReanalyze: item.forceReanalyze === true,
+        tagGenerationPrompt: effectiveParams.tagGenerationPrompt
       },
       host.updateItemStatus
     ).catch(err => {
@@ -457,7 +458,9 @@ export async function runStage3GpuPhase(
           videoFrameQuotaMax: effectiveParams.videoFrameQuotaMax,
           videoSoftTokenBudget: effectiveParams.videoSoftTokenBudget,
           videoAsrDurationSec: effectiveParams.videoAsrDurationSec
-        }
+        },
+        qualityScorePrompt: effectiveParams.qualityScorePrompt,
+        tagGenerationPrompt: effectiveParams.tagGenerationPrompt
       },
       host.updateItemStatus
     ).catch(err => {

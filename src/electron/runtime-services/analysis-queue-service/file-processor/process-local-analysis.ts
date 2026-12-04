@@ -48,6 +48,10 @@ export async function processLocalAnalysis(
       videoSoftTokenBudget?: number
       videoAsrDurationSec?: number
     }
+    /** 当前工作目录生效的质量评分自定义提示词 */
+    qualityScorePrompt?: string
+    /** 当前工作目录生效的标签与智能文件名自定义提示词 */
+    tagGenerationPrompt?: string
   },
   updateItemStatus: (
     itemId: number,
@@ -136,9 +140,7 @@ export async function processLocalAnalysis(
       multimodalContent: existingQuality.multimodal_content
         ? decompressText(existingQuality.multimodal_content) || undefined
         : undefined,
-      lrc: existingQuality.lrc
-        ? decompressText(existingQuality.lrc) || undefined
-        : undefined
+      lrc: existingQuality.lrc ? decompressText(existingQuality.lrc) || undefined : undefined
     }
   } else {
     processResult = deps.fileProcessor
@@ -149,7 +151,8 @@ export async function processLocalAnalysis(
             ? path.join(rootWorkspaceDirPath, thumbnailRelativePath)
             : undefined,
           aiStageTimeoutMs,
-          isSpeedy
+          isSpeedy,
+          options.qualityScorePrompt
         )
       : {
           content: fileInfo.content,
@@ -229,7 +232,8 @@ export async function processLocalAnalysis(
     // 全面分析额外携带质量评分：既是「全面 vs 增强」的判别位（传入即全面），也驱动「文件质量」
     // 维度的确定性映射。沿用历史 `|| 3` 兜底：Stage 3 正常/降级均会给出 1~10 分，此处兜底仅防
     // 极端缺值——若传 undefined 会被下游误判为「增强分析」而整体跳过质量分与 GPS 找补。
-    processResult.qualityScore ?? 3
+    processResult.qualityScore ?? 3,
+    options.tagGenerationPrompt
   )
 
   if (dimResult) {

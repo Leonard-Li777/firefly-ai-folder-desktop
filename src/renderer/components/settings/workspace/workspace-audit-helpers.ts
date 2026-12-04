@@ -18,6 +18,7 @@ import type {
 export type AuditTargetTab =
   | 'basic_ai_engine'
   | 'content_extraction'
+  | 'advanced_ai_prompts'
   | 'workspace_plugins'
   | 'ignore_rules'
 
@@ -44,6 +45,12 @@ export const AUDIT_CONTENT_EXTRACTION_KEYS: readonly (keyof TechnicalEngineParam
   'reuseBasicAnalysisData',
   'enableImageOcr',
   'ocrModelSize'
+]
+
+/** 生成式提示词 Tab 纳入审计的参数键 */
+export const AUDIT_CUSTOM_PROMPTS_KEYS: readonly (keyof BaseAIConfig)[] = [
+  'qualityScorePrompt',
+  'tagGenerationPrompt'
 ]
 
 /** 准入规则摘要行键 */
@@ -85,6 +92,11 @@ export function getAuditFieldLabel(key: string): string {
       return t('开启图片文字识别')
     case 'ocrModelSize':
       return t('文字识别清晰度')
+    // 生成式提示词
+    case 'qualityScorePrompt':
+      return t('质量评分提示词')
+    case 'tagGenerationPrompt':
+      return t('标签与智能文件名生成提示词')
     // 准入规则
     case AUDIT_ADMISSION_INCLUDE_KEY:
       return t('文件包含规则')
@@ -166,6 +178,12 @@ export function formatAuditCellValue(key: string, v: unknown): string {
       if (n === -1) return t('不限')
       if (n === 0) return t('关闭')
       return `${n} ${t('张')}`
+    }
+    case 'qualityScorePrompt':
+    case 'tagGenerationPrompt': {
+      const text = typeof v === 'string' ? v.trim() : ''
+      if (!text) return t('默认模板')
+      return text.length > 24 ? `${text.slice(0, 24)}…` : text
     }
     default:
       return String(v ?? '')
