@@ -36,6 +36,7 @@ import { useSettingsStore } from '../../../stores/settings-store'
 import { useOrganizeState } from './hooks/useOrganizeState'
 import { StageBreadcrumb } from './components/StageBreadcrumb'
 import { OrganizeSidebar } from './components/OrganizeSidebar'
+import { OrganizeLeftFilePane } from './components/OrganizeLeftFilePane'
 import { RootModeSelectView } from './components/RootModeSelectView'
 import { BatchRenameView } from './components/BatchRenameView'
 import { BatchTagView } from './components/BatchTagView'
@@ -231,13 +232,6 @@ export const Organize: React.FC = () => {
   const customTreeRef = useRef<CustomTreeViewHandle>(null)
   const [customTreeCanSubmit, setCustomTreeCanSubmit] = useState<boolean>(false)
 
-  // 始终持有最新 inspectedFile 的引用，用于“点击已选中文件则取消选中”的可靠判断，
-  // 避免依赖 FileExplorerLayout 受控 selectedIds 同步的竞态延迟
-  const inspectedFileRef = useRef<any | null>(null)
-  useEffect(() => {
-    inspectedFileRef.current = inspectedFile
-  }, [inspectedFile])
-
   const handleClearInspectedFile = useCallback(() => {
     setInspectedFile(null)
   }, [])
@@ -276,6 +270,10 @@ export const Organize: React.FC = () => {
     }
     return checkNode(tree)
   }, [finalTree, draftTree])
+
+  const showFilteredBadge = Boolean(
+    (incrementalVdId || currentVDir?.id || draft?.source === 'draft') && hasClassifiedInTree
+  )
 
   const handleSaveSmartClusteringVDir = useCallback(
     async (
@@ -784,7 +782,7 @@ export const Organize: React.FC = () => {
               <Button
                 size="sm"
                 onClick={handleSave}
-                className="group relative overflow-hidden rounded-xl text-xs gap-1.5 bg-primary hover:bg-primary/95 text-primary-foreground font-bold px-6 py-2 transition-all duration-300 shrink min-w-0 max-w-[180px] sm:max-w-[220px]"
+                className="group relative overflow-hidden rounded-md text-xs gap-1.5 bg-primary hover:bg-primary/95 text-primary-foreground font-bold px-6 py-2 transition-all duration-300 shrink min-w-0 max-w-[180px] sm:max-w-[220px]"
                 title={t('保存虚拟目录，支持后续继续整理和增量整理')}
               >
                 {/* 划过光线动画层 */}
@@ -878,7 +876,7 @@ export const Organize: React.FC = () => {
           {/* 左侧常驻批量功能导航侧边栏 */}
           <OrganizeSidebar currentStage={stage} onSelectStage={handleSidebarSelectStage} />
 
-          {isStandaloneStage ? (
+          {isStandaloneStage && (
             <div className="flex-1 flex flex-col overflow-hidden bg-background">
               {stage === 'batch-rename' && (
                 <BatchRenameView
@@ -900,302 +898,221 @@ export const Organize: React.FC = () => {
                 />
               )}
             </div>
-          ) : (
-            <SplitPane
-              direction="horizontal"
-              storageKey="organize-main"
-              className="flex-1"
-              sections={[
-                {
-                  id: 'file-list',
-                  type: 'flex' as const,
-                  defaultSize: 1,
-                  minSize: 150,
-                  content: (
-                    <FileExplorerLayout
-                      pageId={PAGE_IDS.ORGANIZE}
-                      files={toOrganizeFiles}
-                      selectionEnabled={false}
-                      activeItem={inspectedFile}
-                      selectedFileIds={
-                        inspectedFile ? [inspectedFile.path || inspectedFile.id] : []
-                      }
-                      onFileSelect={item => {
-                        const single = Array.isArray(item) ? item[0] : item
-                        // 以最新 inspectedFile（ref，点击前的真实选中状态）作为权威判断：
-                        // 再次点击当前已选中的文件 → 取消选择；否则选中该文件
-                        const cur = Array.isArray(inspectedFileRef.current)
-                          ? inspectedFileRef.current[0]
-                          : inspectedFileRef.current
-                        const prevId = cur?.id ?? cur?.fileId ?? cur?.path
-                        const nextId =
-                          (single as any)?.id ?? (single as any)?.fileId ?? (single as any)?.path
-                        if (prevId && nextId && prevId === nextId) {
-                          setInspectedFile(null)
-                        } else {
-                          setInspectedFile(single ?? null)
-                        }
-                      }}
-                      onSelectionChange={items => {
-                        const single = Array.isArray(items) && items.length > 0 ? items[0] : null
-                        setInspectedFile((prev: any) => {
-                          const prevId = prev?.id || prev?.fileId || prev?.path
-                          const nextId =
-                            (single as any)?.id || (single as any)?.fileId || (single as any)?.path
-                          if (prevId && nextId && prevId === nextId) return prev
-                          return single ? (single as any) : null
-                        })
-                      }}
-                      showDetailsPanel={false}
-                      showPreviewPanel={false}
-                      viewMode={viewMode}
-                      showsmartName={true}
-                      onViewModeChange={m => setViewMode(m as any)}
-                      renderToolbar={ctx => (
-                        <div className="p-3 border-b flex flex-col gap-2 bg-[var(--surface-toolbar)] dark:bg-muted/10 surface-elev-1 dark:shadow-none overflow-hidden">
-                          <div className="flex items-center justify-between gap-2 flex-nowrap min-w-0 overflow-hidden">
-                            <div className="flex items-center gap-1.5 min-w-0 flex-1 overflow-hidden">
-                              <span
-                                className="font-bold text-sm text-foreground shrink-0 truncate"
-                                title={t('待整理文件')}
-                              >
-                                {t('待整理文件')}
-                              </span>
-                              {Boolean(
-                                (incrementalVdId || currentVDir?.id || draft?.source === 'draft') &&
-                                hasClassifiedInTree
-                              ) && (
-                                <span
-                                  className="text-amber-600 dark:text-amber-400 flex items-center gap-1 text-xs font-medium shrink min-w-0 truncate"
-                                  title={t('已过滤前次已整理文件')}
-                                >
-                                  <MaterialIcon icon="filter_alt" className="text-sm shrink-0" />
-                                  <span className="truncate">{t('已过滤前次已整理文件')}</span>
-                                </span>
-                              )}
-                            </div>
-                            {/* 视图模式与显示设置 Mini 下拉弹窗 */}
-                            <div className="shrink-0">
-                              <MiniViewDisplaySettingsPopover
-                                viewMode={ctx.viewMode}
-                                onViewModeChange={ctx.setViewMode}
-                                gridCardWidth={ctx.gridCardWidth}
-                                onGridCardWidthChange={ctx.setGridCardWidth}
-                              />
-                            </div>
-                          </div>
-                        </div>
-                      )}
-                      renderFooter={() => (
-                        <div className="px-3 py-1 flex items-center justify-between flex-nowrap min-w-0 overflow-hidden gap-2">
-                          <span
-                            className="text-xs text-muted-foreground truncate shrink min-w-0"
-                            title={t('待整理文件')}
-                          >
-                            {t('待整理文件')}
-                          </span>
-                          <span className="text-xs font-medium tabular-nums shrink-0">
-                            {t('{count} 个文件', { count: toOrganizeFiles.length })}
-                          </span>
-                        </div>
-                      )}
-                    />
-                  )
-                },
-                {
-                  id: 'main-content',
-                  type: 'flex' as const,
-                  defaultSize: 2,
-                  minSize: 200,
-                  content: (
-                    <div className="h-full overflow-hidden flex flex-col">
-                      {toOrganizeFiles.length === 0 &&
+          )}
+          <SplitPane
+            direction="horizontal"
+            storageKey="organize-main"
+            className={cn('flex-1', isStandaloneStage && 'hidden')}
+            sections={[
+              {
+                id: 'file-list',
+                type: 'flex' as const,
+                defaultSize: 1,
+                minSize: 150,
+                content: (
+                  <OrganizeLeftFilePane
+                    files={toOrganizeFiles}
+                    inspectedFile={inspectedFile}
+                    onInspectedFileChange={setInspectedFile}
+                    viewMode={viewMode}
+                    onViewModeChange={setViewMode}
+                    showFilteredBadge={showFilteredBadge}
+                  />
+                )
+              },
+              {
+                id: 'main-content',
+                type: 'flex' as const,
+                defaultSize: 2,
+                minSize: 200,
+                content: (
+                  <div className="h-full overflow-hidden flex flex-col">
+                    {isStandaloneStage ? null : toOrganizeFiles.length === 0 &&
                       stage === 'mode-select' &&
                       !isSavedVDirOrganize &&
                       !incrementalVdId &&
                       !currentVDir?.id &&
                       displayTree.length === 0 &&
                       virtualDirectories.length === 0 ? (
-                        <EmptyState
-                          icon="folder_off"
-                          title={t('暂无待整理文件')}
-                          description={t('请先前往真实目录选择文件进行分析')}
+                      <EmptyState
+                        icon="folder_off"
+                        title={t('暂无待整理文件')}
+                        description={t('请先前往真实目录选择文件进行分析')}
+                      >
+                        <Button
+                          variant="outline"
+                          className="rounded-xl mt-2 font-bold shadow-xs"
+                          onClick={() => navigate('/real-directory')}
                         >
-                          <Button
-                            variant="outline"
-                            className="rounded-xl mt-2 font-bold shadow-xs"
-                            onClick={() => navigate('/real-directory')}
-                          >
-                            <MaterialIcon icon="folder_open" className="mr-2 text-sm" />
-                            {t('返回真实目录')}
-                          </Button>
-                        </EmptyState>
-                      ) : (
-                        <>
-                          {stage === 'root-mode-select' && (
-                            <RootModeSelectView
-                              onSelectStage={handleAttemptEnterModeSelect}
-                              totalFilesCount={rawToOrganizeCount}
-                            />
-                          )}
+                          <MaterialIcon icon="folder_open" className="mr-2 text-sm" />
+                          {t('返回真实目录')}
+                        </Button>
+                      </EmptyState>
+                    ) : (
+                      <>
+                        {stage === 'root-mode-select' && (
+                          <RootModeSelectView
+                            onSelectStage={handleAttemptEnterModeSelect}
+                            totalFilesCount={rawToOrganizeCount}
+                          />
+                        )}
 
-                          {stage === 'batch-tag' && (
-                            <BatchTagView
-                              files={toOrganizeFiles}
-                              dimensionGroups={dimensionGroups}
-                              onSaveTags={saveBatchTags}
-                              onDeleteTagGlobally={deleteTagGlobally}
-                              isSaving={isSavingTags}
-                              inspectedFile={inspectedFile}
-                              onClearInspectedFile={handleClearInspectedFile}
-                            />
-                          )}
+                        {stage === 'batch-tag' && (
+                          <BatchTagView
+                            files={toOrganizeFiles}
+                            dimensionGroups={dimensionGroups}
+                            onSaveTags={saveBatchTags}
+                            onDeleteTagGlobally={deleteTagGlobally}
+                            isSaving={isSavingTags}
+                            inspectedFile={inspectedFile}
+                            onClearInspectedFile={handleClearInspectedFile}
+                          />
+                        )}
 
-                          {stage === 'mode-select' && (
-                            <ModeSelectView
-                              organizeMode={organizeMode}
-                              onSelectMode={handleOrganizeModeSelect}
-                              hasVirtualDirectories={virtualDirectories.length > 0}
-                              virtualDirectories={virtualDirectories}
-                              boundWorkflow={boundWorkflow}
-                              onSelectIncrementalVd={handleSelectIncrementalVd}
-                              onSelectDraftVDir={handleSelectDraftVDir}
-                              onDeleteDraftVDir={handleDeleteDraftVDir}
-                            />
-                          )}
+                        {stage === 'mode-select' && (
+                          <ModeSelectView
+                            organizeMode={organizeMode}
+                            onSelectMode={handleOrganizeModeSelect}
+                            hasVirtualDirectories={virtualDirectories.length > 0}
+                            virtualDirectories={virtualDirectories}
+                            boundWorkflow={boundWorkflow}
+                            onSelectIncrementalVd={handleSelectIncrementalVd}
+                            onSelectDraftVDir={handleSelectDraftVDir}
+                            onDeleteDraftVDir={handleDeleteDraftVDir}
+                          />
+                        )}
 
-                          {stage === 'smart-clustering' && (
-                            <SmartClusteringView
-                              ref={smartClusteringRef}
+                        {stage === 'smart-clustering' && (
+                          <SmartClusteringView
+                            ref={smartClusteringRef}
+                            workspaceId={currentWorkspaceDirectory?.id}
+                            workspaceDirectoryPath={currentWorkspaceDirectory?.path || ''}
+                            fileIds={toOrganizeFileIds}
+                            onSaveVirtualDirectory={handleSaveSmartClusteringVDir}
+                            onSaveStateChange={setSmartClusterSaveState}
+                            onBack={() => setStage('mode-select')}
+                          />
+                        )}
+
+                        {stage === 'external-ai' && (
+                          <ExternalAiGuideView
+                            files={toOrganizeFiles}
+                            highFrequencyTags={highFrequencyTags}
+                            workspaceDirectoryPath={currentWorkspaceDirectory?.path || ''}
+                            onBack={() => setStage('mode-select')}
+                          />
+                        )}
+
+                        {stage === 'custom-tree' && (
+                          <CustomTreeView
+                            ref={customTreeRef}
+                            initialName={initialVDirInfo?.name || draft?.name}
+                            initialStrategy={initialVDirInfo?.strategy || draft?.strategy}
+                            workspaceDirectoryPath={currentWorkspaceDirectory?.path || ''}
+                            isExternalAi={
+                              draft?.source === 'external-ai' || organizeMode === 'external-ai'
+                            }
+                            onBack={handleBack}
+                            onCanSubmitChange={setCustomTreeCanSubmit}
+                            onSubmit={(name, strategy, tree) => {
+                              handleCustomSubmit(name, strategy, tree)
+                            }}
+                          />
+                        )}
+
+                        {stage === 'candidates' &&
+                          (organizeMode === 'identity-blueprint' ? (
+                            <IdentityBlueprintSelectView
                               workspaceId={currentWorkspaceDirectory?.id}
                               workspaceDirectoryPath={currentWorkspaceDirectory?.path || ''}
                               fileIds={toOrganizeFileIds}
-                              onSaveVirtualDirectory={handleSaveSmartClusteringVDir}
-                              onSaveStateChange={setSmartClusterSaveState}
+                              onSelectStructure={handleSelectIdentityStructure}
                               onBack={() => setStage('mode-select')}
                             />
-                          )}
-
-                          {stage === 'external-ai' && (
-                            <ExternalAiGuideView
-                              files={toOrganizeFiles}
-                              highFrequencyTags={highFrequencyTags}
-                              workspaceDirectoryPath={currentWorkspaceDirectory?.path || ''}
-                              onBack={() => setStage('mode-select')}
-                            />
-                          )}
-
-                          {stage === 'custom-tree' && (
-                            <CustomTreeView
-                              ref={customTreeRef}
-                              initialName={initialVDirInfo?.name || draft?.name}
-                              initialStrategy={initialVDirInfo?.strategy || draft?.strategy}
-                              workspaceDirectoryPath={currentWorkspaceDirectory?.path || ''}
-                              isExternalAi={
-                                draft?.source === 'external-ai' || organizeMode === 'external-ai'
-                              }
-                              onBack={handleBack}
-                              onCanSubmitChange={setCustomTreeCanSubmit}
-                              onSubmit={(name, strategy, tree) => {
-                                handleCustomSubmit(name, strategy, tree)
-                              }}
-                            />
-                          )}
-
-                          {stage === 'candidates' &&
-                            (organizeMode === 'identity-blueprint' ? (
-                              <IdentityBlueprintSelectView
-                                workspaceId={currentWorkspaceDirectory?.id}
-                                workspaceDirectoryPath={currentWorkspaceDirectory?.path || ''}
-                                fileIds={toOrganizeFileIds}
-                                onSelectStructure={handleSelectIdentityStructure}
-                                onBack={() => setStage('mode-select')}
-                              />
-                            ) : (
-                              <CandidatesView
-                                candidates={candidates}
-                                isLoading={isGeneratingCandidates}
-                                organizeMode={organizeMode}
-                                onSelectCandidate={handleSelectCandidate}
-                                isLimitPredict={isLimitPredict}
-                                onRegenerate={generateCandidates}
-                                onSwitchToExternalAi={handleSwitchToExternalAi}
-                              />
-                            ))}
-
-                          {stage === 'structure' && (
-                            <StructureView
-                              tree={displayTree}
-                              isReadOnly={isReadOnly}
+                          ) : (
+                            <CandidatesView
+                              candidates={candidates}
+                              isLoading={isGeneratingCandidates}
                               organizeMode={organizeMode}
-                              draft={draft}
-                              candidate={selectedCandidate}
-                              isGenerating={isGeneratingTree}
-                              onReorganize={() =>
-                                selectedCandidate && handleSelectCandidate(selectedCandidate)
-                              }
-                              onDeleteNode={handleDeleteTreeNode}
-                              onRenameNode={handleRenameTreeNode}
-                              onAddSubdir={handleAddSubdirTreeNode}
-                              onMoveNodeOrFile={handleMoveNodeOrFile}
-                              highFrequencyTags={highFrequencyTags}
-                              currentVDir={currentVDir}
+                              onSelectCandidate={handleSelectCandidate}
+                              isLimitPredict={isLimitPredict}
+                              onRegenerate={generateCandidates}
+                              onSwitchToExternalAi={handleSwitchToExternalAi}
                             />
-                          )}
+                          ))}
 
-                          {stage === 'organizing' && (
-                            <OrganizingView
-                              tree={displayTree}
-                              progressInfo={progressInfo}
-                              isPaused={isPaused}
-                              organizeMode={organizeMode}
-                              draft={draft}
-                              candidate={selectedCandidate}
-                              toOrganizeFiles={toOrganizeFiles}
-                              highFrequencyTags={highFrequencyTags}
-                            />
-                          )}
+                        {stage === 'structure' && (
+                          <StructureView
+                            tree={displayTree}
+                            isReadOnly={isReadOnly}
+                            organizeMode={organizeMode}
+                            draft={draft}
+                            candidate={selectedCandidate}
+                            isGenerating={isGeneratingTree}
+                            onReorganize={() =>
+                              selectedCandidate && handleSelectCandidate(selectedCandidate)
+                            }
+                            onDeleteNode={handleDeleteTreeNode}
+                            onRenameNode={handleRenameTreeNode}
+                            onAddSubdir={handleAddSubdirTreeNode}
+                            onMoveNodeOrFile={handleMoveNodeOrFile}
+                            highFrequencyTags={highFrequencyTags}
+                            currentVDir={currentVDir}
+                          />
+                        )}
 
-                          {stage === 'done' && (
-                            <DoneView
-                              tree={displayTree}
-                              organizeMode={organizeMode}
-                              onReorganize={handleReorganize}
-                              onRescue={() => handleRescue(true)}
-                              isRescuing={isRescuing}
-                              isAutoRescuing={isAutoRescuing}
-                              onAutoRescue={handleAutoRescue}
-                              onStopRescue={handleStopRescue}
-                              onUndoLastRescue={handleUndoLastRescue}
-                              onApplySuggestedDir={handleApplySuggestedDir}
-                              onGoToSettings={() =>
-                                useSettingsStore
-                                  .getState()
-                                  .openSettings(SettingsCategory.AI_ENGINE_CONFIG)
-                              }
-                              hasRescueFailed={hasRescueFailed}
-                              progressInfo={progressInfo}
-                              draft={draft}
-                              candidate={selectedCandidate}
-                              currentVDir={currentVDir}
-                              options={options}
-                              setOptions={setOptions}
-                              onDeleteNode={handleDeleteTreeNode}
-                              onRenameNode={handleRenameTreeNode}
-                              onAddSubdir={handleAddSubdirTreeNode}
-                              onMoveNodeOrFile={handleMoveNodeOrFile}
-                              toOrganizeFiles={toOrganizeFiles}
-                              highFrequencyTags={highFrequencyTags}
-                            />
-                          )}
-                        </>
-                      )}
-                    </div>
-                  )
-                }
-              ]}
-            />
-          )}
+                        {stage === 'organizing' && (
+                          <OrganizingView
+                            tree={displayTree}
+                            progressInfo={progressInfo}
+                            isPaused={isPaused}
+                            organizeMode={organizeMode}
+                            draft={draft}
+                            candidate={selectedCandidate}
+                            toOrganizeFiles={toOrganizeFiles}
+                            highFrequencyTags={highFrequencyTags}
+                          />
+                        )}
+
+                        {stage === 'done' && (
+                          <DoneView
+                            tree={displayTree}
+                            organizeMode={organizeMode}
+                            onReorganize={handleReorganize}
+                            onRescue={() => handleRescue(true)}
+                            isRescuing={isRescuing}
+                            isAutoRescuing={isAutoRescuing}
+                            onAutoRescue={handleAutoRescue}
+                            onStopRescue={handleStopRescue}
+                            onUndoLastRescue={handleUndoLastRescue}
+                            onApplySuggestedDir={handleApplySuggestedDir}
+                            onGoToSettings={() =>
+                              useSettingsStore
+                                .getState()
+                                .openSettings(SettingsCategory.AI_ENGINE_CONFIG)
+                            }
+                            hasRescueFailed={hasRescueFailed}
+                            progressInfo={progressInfo}
+                            draft={draft}
+                            candidate={selectedCandidate}
+                            currentVDir={currentVDir}
+                            options={options}
+                            setOptions={setOptions}
+                            onDeleteNode={handleDeleteTreeNode}
+                            onRenameNode={handleRenameTreeNode}
+                            onAddSubdir={handleAddSubdirTreeNode}
+                            onMoveNodeOrFile={handleMoveNodeOrFile}
+                            toOrganizeFiles={toOrganizeFiles}
+                            highFrequencyTags={highFrequencyTags}
+                          />
+                        )}
+                      </>
+                    )}
+                  </div>
+                )
+              }
+            ]}
+          />
           {!isWorkspaceActive && currentWorkspaceDirectory && (
             <RestrictedFeatureOverlay
               type={currentWorkspaceDirectory.type || 'SPEEDY'}

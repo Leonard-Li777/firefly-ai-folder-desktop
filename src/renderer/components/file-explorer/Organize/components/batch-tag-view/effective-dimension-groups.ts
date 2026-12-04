@@ -72,22 +72,35 @@ export function buildEffectiveDimensionGroups({
   }
 
   const dimMap = new Map<number, DimensionGroup>()
+  const dimByCode = new Map<string, DimensionGroup>()
+  const dimByName = new Map<string, DimensionGroup>()
 
-  // 归一化查找已存在的维度组（按 ID、Code、Name 精准匹配，杜绝同一维度分裂出两个卡片）
+  const registerGroup = (group: DimensionGroup) => {
+    dimMap.set(group.id, group)
+    const gCode = resolveDimensionGroupCode(group) || group.code
+    if (gCode && !dimByCode.has(gCode)) {
+      dimByCode.set(gCode, group)
+    }
+    if (group.name) {
+      const trimmedName = group.name.trim()
+      if (trimmedName && !dimByName.has(trimmedName)) {
+        dimByName.set(trimmedName, group)
+      }
+    }
+  }
+
+  // 归一化查找已存在的维度组（按 ID、Code、Name O(1) 精准匹配，杜绝同一维度分裂出两个卡片）
   const findExistingGroup = (candidate: DimensionGroup): DimensionGroup | undefined => {
     if (candidate.id !== undefined && dimMap.has(candidate.id)) {
       return dimMap.get(candidate.id)
     }
     if (candidate.code) {
-      for (const g of dimMap.values()) {
-        if (g.code && g.code === candidate.code) return g
-      }
+      const byCode = dimByCode.get(candidate.code)
+      if (byCode) return byCode
     }
     if (candidate.name) {
-      const cName = candidate.name.trim()
-      for (const g of dimMap.values()) {
-        if (g.name && g.name.trim() === cName) return g
-      }
+      const byName = dimByName.get(candidate.name.trim())
+      if (byName) return byName
     }
     return undefined
   }
@@ -101,7 +114,7 @@ export function buildEffectiveDimensionGroups({
         : {}
     const prevFlag =
       typeof prevMeta.flag === 'object' && prevMeta.flag !== null ? prevMeta.flag : {}
-    dimMap.set(g.id, {
+    registerGroup({
       ...g,
       code: resolveDimensionGroupCode(g) || g.code,
       metadata: {
@@ -116,24 +129,27 @@ export function buildEffectiveDimensionGroups({
   for (const g of dimensionGroups) {
     const existing = findExistingGroup(g)
     if (existing) {
-      const existingTagValues = new Set((existing.tags || []).map(t => t.tagValue.toLowerCase()))
+      const targetTags = existing.tags ? existing.tags : (existing.tags = [])
+      const existingTagValues = new Set(targetTags.map(t => t.tagValue.toLowerCase()))
       for (const t of g.tags || []) {
-        if (
-          !isDeletedTag(existing.id, t.tagValue) &&
-          !existingTagValues.has(t.tagValue.toLowerCase())
-        ) {
-          existing.tags = [
-            ...(existing.tags || []),
-            {
-              ...t,
-              dimensionId: existing.id,
-              dimensionName: existing.name
-            }
-          ]
-          existingTagValues.add(t.tagValue.toLowerCase())
+        const lowerVal = t.tagValue.toLowerCase()
+        if (!isDeletedTag(existing.id, t.tagValue) && !existingTagValues.has(lowerVal)) {
+          // 性能优化：原地 push 替代循环内 [...existing.tags, item]，消除 O(T²) 数组拷贝
+          targetTags.push({
+            ...t,
+            dimensionId: existing.id,
+            dimensionName: existing.name
+          })
+          existingTagValues.add(lowerVal)
         }
       }
-      if (!existing.code) existing.code = resolveDimensionGroupCode(g) || g.code
+      if (!existing.code) {
+        const resolvedCode = resolveDimensionGroupCode(g) || g.code
+        existing.code = resolvedCode
+        if (resolvedCode && !dimByCode.has(resolvedCode)) {
+          dimByCode.set(resolvedCode, existing)
+        }
+      }
       if (isPanDimensionGroup(g, fullPresetGroups)) {
         const prevMeta =
           typeof existing.metadata === 'object' && existing.metadata !== null
@@ -157,7 +173,7 @@ export function buildEffectiveDimensionGroups({
           : {}
       const prevFlag =
         typeof prevMeta.flag === 'object' && prevMeta.flag !== null ? prevMeta.flag : {}
-      dimMap.set(g.id, {
+      registerGroup({
         ...g,
         code: resolveDimensionGroupCode(g) || g.code,
         metadata: {
@@ -176,61 +192,43 @@ export function buildEffectiveDimensionGroups({
     const numDimId = Number(dimIdentifier)
     if (!Number.isNaN(numDimId)) {
       g = dimMap.get(numDimId)
-      if (!g) {
-        for (const group of dimMap.values()) {
-          if (group.id === numDimId) {
-            g = group
-            break
-          }
-        }
-      }
     }
-    // 2. 若未匹配，按受控维度 Code 匹配（例如 builtin.geographical_location）
+    // 2. 若未匹配，按受控维度 Code O(1) 匹配（例如 builtin.geographical_location）
     if (!g) {
-      for (const group of dimMap.values()) {
-        const gCode = resolveDimensionGroupCode(group) || group.code
-        if (gCode && gCode === dimIdentifier) {
-          g = group
-          break
-        }
-      }
+      g = dimByCode.get(dimIdentifier)
     }
     // 3. 若仍未匹配，按权威常量 ROOT_DIMENSION_META 映射数字 ID
     if (!g && ROOT_DIMENSION_META[dimIdentifier]?.id !== undefined) {
       const canonicalId = ROOT_DIMENSION_META[dimIdentifier].id
       g = dimMap.get(canonicalId)
     }
-    // 4. 保底：按维度展示名称匹配
+    // 4. 保底：按维度展示名称 O(1) 匹配
     if (!g) {
-      for (const group of dimMap.values()) {
-        if (group.name && group.name.trim() === dimIdentifier.trim()) {
-          g = group
-          break
-        }
-      }
+      g = dimByName.get(dimIdentifier.trim())
     }
 
     if (g) {
-      const existingTagValues = new Set((g.tags || []).map(t => t.tagValue.toLowerCase()))
+      const targetTags = g.tags ? g.tags : (g.tags = [])
+      const existingTagValues = new Set(targetTags.map(t => t.tagValue.toLowerCase()))
+      const groupNameTrimmed = g.name.trim()
       tagSet.forEach(strVal => {
         const trimmed = strVal.trim()
         if (!trimmed) return
         // 铁律：维度名称绝不能作为自身区块下的标签，且顶层元分类根名不能作为标签
-        if (trimmed === g.name.trim() || rootCategoryNamesSet.has(trimmed)) {
+        if (trimmed === groupNameTrimmed || rootCategoryNamesSet.has(trimmed)) {
           return
         }
-        if (!isDeletedTag(g.id, strVal) && !existingTagValues.has(trimmed.toLowerCase())) {
-          g.tags = [
-            ...(g.tags || []),
-            {
-              dimensionId: g.id,
-              dimensionName: g.name,
-              tagValue: trimmed,
-              fileCount: tagFileCounts[trimmed] || 1,
-              level: g.level || 2
-            }
-          ]
-          existingTagValues.add(trimmed.toLowerCase())
+        const lowerTrimmed = trimmed.toLowerCase()
+        if (!isDeletedTag(g!.id, strVal) && !existingTagValues.has(lowerTrimmed)) {
+          // 性能优化：原地 push 替代循环内 [...g.tags, item]，消除 O(T²) 数组拷贝
+          targetTags.push({
+            dimensionId: g!.id,
+            dimensionName: g!.name,
+            tagValue: trimmed,
+            fileCount: tagFileCounts[trimmed] || 1,
+            level: g!.level || 2
+          })
+          existingTagValues.add(lowerTrimmed)
         }
       })
     }

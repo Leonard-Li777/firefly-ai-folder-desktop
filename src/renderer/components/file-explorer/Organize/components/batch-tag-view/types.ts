@@ -53,6 +53,7 @@ export interface TagPillProps {
 export interface DimensionGroupCardProps {
   group: DimensionGroup
   isPan: boolean
+  isSearching?: boolean
   groupNewTags: string[]
   isInputActive: boolean
   isInspecting?: boolean
