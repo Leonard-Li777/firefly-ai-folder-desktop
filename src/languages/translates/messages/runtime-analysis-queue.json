@@ -301,7 +301,7 @@
     "ko-KR": "할당량 소진: 프라이빗 디렉토리 파일 {count} 개를 분석했으며, 현재 할당량은 {quota} 개 파일입니다. 친구 초대로 더 많은 한도를 해제할 수 있습니다.",
     "$files": [
       "src/electron/runtime-services/analysis-queue-service/directory-processor.ts(3808-3888)",
-      "src/electron/runtime-services/analysis-queue-service/file-processor/stage1-identity-and-cache.ts(10709-10785)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/stage1-identity-and-cache.ts(11055-11131)"
     ],
     "$id": 11053,
     "$reviewed": {
@@ -354,7 +354,7 @@
     "fr-FR": "La base de données n'est pas connectée et les éléments en attente ne peuvent pas être effacés.",
     "ko-KR": "데이터베이스 연결이 없어 처리 대기 항목을 비울 수 없습니다",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/queue-manager.ts(21508-21528)"
+      "src/electron/runtime-services/analysis-queue-service/queue-manager.ts(26913-26933)"
     ],
     "$id": 8129,
     "$reviewed": {
