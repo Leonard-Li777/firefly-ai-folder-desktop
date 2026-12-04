@@ -16,6 +16,19 @@ vi.mock('electron', () => {
   }
 })
 
+vi.mock('electron-conf', () => ({
+  Conf: class MockConf {
+    private _store: Record<string, any> = {}
+    get(key: string, def?: any) {
+      return this._store[key] ?? def
+    }
+    set(key: string, val: any) {
+      this._store[key] = val
+    }
+    onDidChange() {}
+  }
+}))
+
 vi.mock('@app/languages', () => ({
   t: (s: string) => s
 }))
@@ -103,17 +116,41 @@ function createInMemoryQueueDb(): Database.Database {
       meta TEXT
     );
   `)
-  db.prepare(`INSERT INTO workspaces (workspace_id, is_active, workspace_config) VALUES (1, 1, '{"status":"ready"}')`).run()
+  db.prepare(
+    `INSERT INTO workspaces (workspace_id, is_active, workspace_config) VALUES (1, 1, '{"status":"ready"}')`
+  ).run()
   return db
 }
 
 describe('文件分析列表进入排序：文件排最前，目录排最后', () => {
   describe('compareQueueItems 与 pickNextPending', () => {
     it('目录 id 更小时，文件仍应排在目录前面', () => {
-      const dirEarly = makeQueueItem({ id: 1, itemType: 'directory', path: 'D:\\ws\\sub', name: 'sub', type: '' })
-      const fileLate = makeQueueItem({ id: 10, itemType: 'file', path: 'D:\\ws\\a.txt', name: 'a.txt' })
-      const fileLater = makeQueueItem({ id: 12, itemType: 'file', path: 'D:\\ws\\b.txt', name: 'b.txt' })
-      const dirLate = makeQueueItem({ id: 2, itemType: 'directory', path: 'D:\\ws\\sub2', name: 'sub2', type: '' })
+      const dirEarly = makeQueueItem({
+        id: 1,
+        itemType: 'directory',
+        path: 'D:\\ws\\sub',
+        name: 'sub',
+        type: ''
+      })
+      const fileLate = makeQueueItem({
+        id: 10,
+        itemType: 'file',
+        path: 'D:\\ws\\a.txt',
+        name: 'a.txt'
+      })
+      const fileLater = makeQueueItem({
+        id: 12,
+        itemType: 'file',
+        path: 'D:\\ws\\b.txt',
+        name: 'b.txt'
+      })
+      const dirLate = makeQueueItem({
+        id: 2,
+        itemType: 'directory',
+        path: 'D:\\ws\\sub2',
+        name: 'sub2',
+        type: ''
+      })
 
       const sorted = [dirLate, fileLater, dirEarly, fileLate].sort(compareQueueItems)
       expect(sorted.map(i => i.id)).toEqual([10, 12, 1, 2])
@@ -160,16 +197,24 @@ describe('文件分析列表进入排序：文件排最前，目录排最后', (
       memDb = createInMemoryQueueDb()
       dao = new QueueDao(memDb)
       memDb
-        .prepare(`INSERT INTO workspace_directories (workspace_id, path, name, is_analyzed) VALUES (1, ?, ?, 0)`)
+        .prepare(
+          `INSERT INTO workspace_directories (workspace_id, path, name, is_analyzed) VALUES (1, ?, ?, 0)`
+        )
         .run('D:\\ws\\dirA', 'dirA')
       memDb
-        .prepare(`INSERT INTO workspace_directories (workspace_id, path, name, is_analyzed) VALUES (1, ?, ?, 0)`)
+        .prepare(
+          `INSERT INTO workspace_directories (workspace_id, path, name, is_analyzed) VALUES (1, ?, ?, 0)`
+        )
         .run('D:\\ws\\dirB', 'dirB')
       memDb
-        .prepare(`INSERT INTO workspace_files (workspace_id, path, name, is_analyzed) VALUES (1, ?, ?, 0)`)
+        .prepare(
+          `INSERT INTO workspace_files (workspace_id, path, name, is_analyzed) VALUES (1, ?, ?, 0)`
+        )
         .run('D:\\ws\\f1.txt', 'f1.txt')
       memDb
-        .prepare(`INSERT INTO workspace_files (workspace_id, path, name, is_analyzed) VALUES (1, ?, ?, 0)`)
+        .prepare(
+          `INSERT INTO workspace_files (workspace_id, path, name, is_analyzed) VALUES (1, ?, ?, 0)`
+        )
         .run('D:\\ws\\f2.txt', 'f2.txt')
 
       vi.spyOn(databaseService, 'db', 'get').mockReturnValue(memDb as any)
@@ -263,7 +308,9 @@ describe('文件分析列表进入排序：文件排最前，目录排最后', (
 
       // 模拟库中新增普通文件后 validateQueueConsistency() 同步，仍保持文件排在目录前
       memDb
-        .prepare(`INSERT INTO workspace_files (workspace_id, path, name, is_analyzed) VALUES (1, ?, ?, 0)`)
+        .prepare(
+          `INSERT INTO workspace_files (workspace_id, path, name, is_analyzed) VALUES (1, ?, ?, 0)`
+        )
         .run('D:\\ws\\f3.txt', 'f3.txt')
       dao.enqueueAnalysis({ item_id: 3, item_type: 'file', status: 'pending' })
       await restartedQm.validateQueueConsistency()
