@@ -170,18 +170,16 @@ begin
     WizardForm.ProgressGauge.Style := npbstNormal;
     WizardForm.ProgressGauge.Max := 1000;
     WizardForm.ProgressGauge.Position := Integer(Progress * 1000 div ProgressMax);
-    WizardForm.StatusLabel.Caption := Format(
-      MsgText('正在下载安装程序… %d%% (%s / %s)', 'Downloading installer... %d%% (%s / %s)'),
-      [Percent, FormatSizeMB(Progress), FormatSizeMB(ProgressMax)]
-    );
+    WizardForm.StatusLabel.Caption :=
+      MsgText('正在下载安装程序… ', 'Downloading installer... ') +
+      IntToStr(Percent) + '% (' + FormatSizeMB(Progress) + ' / ' + FormatSizeMB(ProgressMax) + ')';
   end
   else
   begin
     WizardForm.ProgressGauge.Style := npbstMarquee;
-    WizardForm.StatusLabel.Caption := Format(
-      MsgText('正在下载安装程序… 已下载 %s', 'Downloading installer... %s downloaded'),
-      [FormatSizeMB(Progress)]
-    );
+    WizardForm.StatusLabel.Caption :=
+      MsgText('正在下载安装程序… 已下载 ', 'Downloading installer... ') +
+      FormatSizeMB(Progress) + MsgText('', ' downloaded');
   end;
 end;
 
