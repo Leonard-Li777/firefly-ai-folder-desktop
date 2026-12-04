@@ -85,12 +85,15 @@ import {
   buildWorkspaceFilesScopeWhere,
   canUsePersistentSnapshot,
   computeBusinessDataBaseline,
+  extractPanClusterEdgesFromGroups,
   getCurrentDimensionTreeRev,
+  mergePanClusterEdgesIntoMap,
   queryAnalyzedFilesCountScoped,
   readDimensionTreeSnapshot,
   resolveActiveEmbeddingProfileKey,
   resolveEffectiveWorkspaceScope,
   resolveShowMissingFiles,
+  serializePanClusterEdges,
   writeDimensionTreeSnapshotAsync
 } from './dimension-tree-snapshot-helper'
 import type { TagTreeQuery } from './TagTreeQuery'
@@ -1228,7 +1231,7 @@ export const tagTreeQueryDimensionTreeMixin = {
       const rawPathCountForBg: Record<string, number> = { ...pathCountMap }
       const readOnlyScopeSql = buildWorkspaceFilesScopeWhere(this.db, opts, showMissing)
 
-      const { needsBackgroundRefresh } = applyPersistedPanSnapshotsReadOnly(
+      const { needsBackgroundRefresh, clusterChildrenEdges } = applyPersistedPanSnapshotsReadOnly(
         this.db,
         panDimGroups,
         pathCountMap,
@@ -1237,6 +1240,9 @@ export const tagTreeQueryDimensionTreeMixin = {
         getGroupRootCode,
         readOnlyScopeSql
       )
+      if (clusterChildrenEdges.size > 0 && (this as any)._panClusterChildrenMap instanceof Map) {
+        mergePanClusterEdgesIntoMap((this as any)._panClusterChildrenMap, clusterChildrenEdges)
+      }
 
       if (!needsBackgroundRefresh) {
         return {
@@ -1298,7 +1304,8 @@ export const tagTreeQueryDimensionTreeMixin = {
                 payload: {
                   groups: rawGroupsForBg,
                   pathCountMap: rawPathCountForBg,
-                  analyzedFilesCount
+                  analyzedFilesCount,
+                  panClusterEdges: serializePanClusterEdges((this as any)._panClusterChildrenMap)
                 }
               })
             }
@@ -1437,6 +1444,13 @@ export const tagTreeQueryDimensionTreeMixin = {
       if (allowSnapshot) {
         const snapshot = await readDimensionTreeSnapshot(db, scopeKey)
         if (snapshot) {
+          // Unified Topology Hydration：冷启动命中持久化 SWR 快照时，原地将聚簇/本体吸附有向边水合进 _panClusterChildrenMap
+          if ((this as any)._panClusterChildrenMap instanceof Map) {
+            const edges =
+              snapshot.payload.panClusterEdges ??
+              extractPanClusterEdgesFromGroups(snapshot.payload.groups)
+            mergePanClusterEdgesIntoMap((this as any)._panClusterChildrenMap, edges)
+          }
           const isStale = snapshot.treeRev < beforeTreeRev
           const snapResponse: DimensionGroupsResponse = {
             groups: snapshot.payload.groups,
@@ -1488,7 +1502,10 @@ export const tagTreeQueryDimensionTreeMixin = {
                       payload: {
                         groups: freshRes.groups,
                         pathCountMap: freshRes.pathCountMap,
-                        analyzedFilesCount: freshRes.analyzedFilesCount
+                        analyzedFilesCount: freshRes.analyzedFilesCount,
+                        panClusterEdges: serializePanClusterEdges(
+                          (this as any)._panClusterChildrenMap
+                        )
                       }
                     })
                     broadcastDimensionGroupsPatch({
@@ -1572,7 +1589,8 @@ export const tagTreeQueryDimensionTreeMixin = {
           payload: {
             groups: res.groups,
             pathCountMap: res.pathCountMap,
-            analyzedFilesCount: res.analyzedFilesCount
+            analyzedFilesCount: res.analyzedFilesCount,
+            panClusterEdges: serializePanClusterEdges((this as any)._panClusterChildrenMap)
           }
         })
       }

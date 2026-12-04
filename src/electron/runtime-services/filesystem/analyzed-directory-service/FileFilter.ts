@@ -52,11 +52,13 @@ export class FileFilter {
     sortOrder: 'asc' | 'desc'
     page: number
     pageSize: number
+    workspaceId?: number | string
     workspaceDirectoryPath?: string
     searchKeyword?: string
     virtualDirectoryId?: number
     unionMode?: 'union' | 'intersection'
     includeUnanalyzed?: boolean
+    includeMultimodalContent?: boolean
   }): Promise<FilteredFilesResponse> {
     return this._tagTreeQuery.getFilteredFilesPaged(params)
   }
@@ -68,11 +70,13 @@ export class FileFilter {
     selectedTags: SelectedTag[]
     sortBy: VirtualDirectoryFilter['sortBy']
     sortOrder: 'asc' | 'desc'
+    workspaceId?: number | string
     workspaceDirectoryPath?: string
     searchKeyword?: string
     virtualDirectoryId?: number
     unionMode?: 'union' | 'intersection'
     includeUnanalyzed?: boolean
+    includeMultimodalContent?: boolean
   }): Promise<FileItem[]> {
     return this._tagTreeQuery.getFilteredFiles(params)
   }

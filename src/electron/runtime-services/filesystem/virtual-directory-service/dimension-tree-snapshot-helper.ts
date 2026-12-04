@@ -58,6 +58,191 @@ export interface SnapshotPayloadData {
   groups: DimensionGroup[]
   pathCountMap?: Record<string, number>
   analyzedFilesCount?: number
+  /** 随快照一体化持久化的泛维度聚类与本体原型吸附有向边（parentCode -> memberCodes），用于冷启动 SWR 秒开后原地水合 _panClusterChildrenMap */
+  panClusterEdges?: Record<string, string[]>
+}
+
+/**
+ * 将内存 _panClusterChildrenMap 序列化为可落盘 JSON 对象
+ */
+export function serializePanClusterEdges(
+  map?: Map<string, Set<string>> | null
+): Record<string, string[]> | undefined {
+  if (!(map instanceof Map) || map.size === 0) return undefined
+  const out: Record<string, string[]> = {}
+  for (const [parentKey, children] of map.entries()) {
+    if (!parentKey || !(children instanceof Set) || children.size === 0) continue
+    out[parentKey] = Array.from(children)
+  }
+  return Object.keys(out).length > 0 ? out : undefined
+}
+
+/**
+ * 将持久化或重建的聚类有向边合并水合进目标 Map（_panClusterChildrenMap）
+ */
+export function mergePanClusterEdgesIntoMap(
+  target: Map<string, Set<string>>,
+  edges?: Record<string, string[]> | Map<string, Set<string>> | null
+): void {
+  if (!edges) return
+  if (edges instanceof Map) {
+    for (const [parentKey, children] of edges.entries()) {
+      if (!parentKey || !(children instanceof Set) || children.size === 0) continue
+      let set = target.get(parentKey)
+      if (!set) {
+        set = new Set<string>()
+        target.set(parentKey, set)
+      }
+      for (const c of children) {
+        if (c) set.add(c)
+      }
+    }
+    return
+  }
+  for (const [parentKey, children] of Object.entries(edges)) {
+    if (!parentKey || !Array.isArray(children) || children.length === 0) continue
+    let set = target.get(parentKey)
+    if (!set) {
+      set = new Set<string>()
+      target.set(parentKey, set)
+    }
+    for (const c of children) {
+      if (c) set.add(c)
+    }
+  }
+}
+
+/**
+ * 兼容旧版无 panClusterEdges 字段的持久化快照：
+ * 线性扫描 groups 中带 isClusterNode / isPanCluster / isClusterAbsorbed 或 .cluster_ 标记的节点与 viaParentCode 重建边表。
+ */
+export function extractPanClusterEdgesFromGroups(
+  groups: DimensionGroup[]
+): Record<string, string[]> {
+  const edgeMap = new Map<string, Set<string>>()
+  const addEdge = (parentKey: string | undefined, childKey: string | undefined) => {
+    if (!parentKey || !childKey || parentKey === childKey) return
+    let set = edgeMap.get(parentKey)
+    if (!set) {
+      set = new Set<string>()
+      edgeMap.set(parentKey, set)
+    }
+    set.add(childKey)
+  }
+
+  for (const g of groups || []) {
+    if (!Array.isArray(g.tags) || g.tags.length === 0) continue
+    const clusterParentCodes = new Set<string>()
+    for (const t of g.tags) {
+      const meta = (t as any).meta
+      const code = t.code || ''
+      const isCluster =
+        Boolean(meta?.isClusterNode || meta?.isPanCluster) ||
+        code.includes('.cluster_') ||
+        Boolean(t.codePath && t.codePath.includes('.cluster_'))
+      if (isCluster && code) {
+        clusterParentCodes.add(code)
+      }
+    }
+    for (const t of g.tags) {
+      const meta = (t as any).meta
+      const parentCode = t.viaParentCode
+      const childCode = t.code || t.tagValue
+      if (!parentCode || !childCode) continue
+      const isAbsorbed = Boolean(meta?.isClusterAbsorbed)
+      if (clusterParentCodes.has(parentCode) || parentCode.includes('.cluster_') || isAbsorbed) {
+        addEdge(parentCode, childCode)
+      }
+    }
+  }
+
+  return serializePanClusterEdges(edgeMap) || {}
+}
+
+/**
+ * 冷路径纯 SQL 兜底（仅当进程重启后未拉取维度树即直接调用标签筛选且内存 _panClusterChildrenMap 未命中时触发）：
+ * 从 pan_cluster_snapshots + user_cluster_overrides 按 cluster_id / cluster_path_json 前缀还原成员 tag_code。
+ */
+export function resolvePanClusterMemberCodesFromDb(
+  db: Database.Database,
+  tag: {
+    code?: string
+    tagValue?: string
+    codePath?: string
+    meta?: { clusterId?: string; isClusterNode?: boolean; isPanCluster?: boolean }
+  },
+  workspaceId?: number | string,
+  embeddingProfile?: string
+): string[] {
+  const targetClusterId = tag.meta?.clusterId || tag.code || ''
+  const targetName = tag.tagValue || ''
+  if (!targetClusterId && !targetName) return []
+
+  const emb = embeddingProfile || resolveActiveEmbeddingProfileKey()
+  const memberSet = new Set<string>()
+  try {
+    const wsStr =
+      workspaceId !== undefined && workspaceId !== null && `${workspaceId}` !== ''
+        ? String(workspaceId)
+        : undefined
+    const rows = (
+      wsStr
+        ? db
+            .prepare(
+              `SELECT workspace_id, root_group_code, media_domain, cluster_id, display_name,
+                      member_tag_keys_json, cluster_path_json
+               FROM pan_cluster_snapshots
+               WHERE workspace_id = ? AND embedding_profile = ?`
+            )
+            .all(wsStr, emb)
+        : db
+            .prepare(
+              `SELECT workspace_id, root_group_code, media_domain, cluster_id, display_name,
+                      member_tag_keys_json, cluster_path_json
+               FROM pan_cluster_snapshots
+               WHERE embedding_profile = ?`
+            )
+            .all(emb)
+    ) as Array<Record<string, any>>
+
+    for (const r of rows) {
+      const rowClusterId = String(r.cluster_id || '')
+      const rowDisplayName = String(r.display_name || '')
+      let pathArr: string[] = []
+      try {
+        const parsedPath = JSON.parse(String(r.cluster_path_json || '[]'))
+        if (Array.isArray(parsedPath)) pathArr = parsedPath.map(String)
+      } catch {
+        pathArr = []
+      }
+
+      const matched =
+        (targetClusterId && rowClusterId === targetClusterId) ||
+        (targetName && rowDisplayName === targetName) ||
+        (targetName && pathArr.includes(targetName)) ||
+        (targetClusterId && pathArr.includes(targetClusterId))
+
+      if (!matched) continue
+      try {
+        const members = JSON.parse(String(r.member_tag_keys_json || '[]'))
+        if (Array.isArray(members)) {
+          for (const m of members) {
+            if (typeof m === 'string' && m) memberSet.add(m)
+          }
+        }
+      } catch {
+        // ignore invalid json
+      }
+    }
+  } catch (err) {
+    logger.warn(
+      LogCategory.VIRTUAL_DIRECTORY,
+      '[DimensionTreeSnapshot] resolvePanClusterMemberCodesFromDb 查询失败:',
+      err
+    )
+  }
+
+  return Array.from(memberSet)
 }
 
 export interface LoadedDimensionTreeSnapshot {
@@ -217,9 +402,18 @@ export function applyPersistedPanSnapshotsReadOnly(
   embeddingProfile: string,
   getGroupRootCodeFn: (g: DimensionGroup) => string,
   scopeFilter?: { joinSql: string; whereSql: string; params: any[] }
-): { needsBackgroundRefresh: boolean; foldedGroupCount: number } {
+): {
+  needsBackgroundRefresh: boolean
+  foldedGroupCount: number
+  clusterChildrenEdges: Map<string, Set<string>>
+} {
+  const clusterChildrenEdges = new Map<string, Set<string>>()
   if (!wsKey || panDimGroups.length === 0) {
-    return { needsBackgroundRefresh: panDimGroups.length > 0, foldedGroupCount: 0 }
+    return {
+      needsBackgroundRefresh: panDimGroups.length > 0,
+      foldedGroupCount: 0,
+      clusterChildrenEdges
+    }
   }
 
   let needsBackgroundRefresh = false
@@ -368,6 +562,7 @@ export function applyPersistedPanSnapshotsReadOnly(
           isMultiSelect: g.isMultiSelect ?? true,
           order: 9000,
           meta: {
+            isClusterNode: true,
             isPanCluster: true,
             clusterId: clusterCode,
             namingTier: plan.namingTier,
@@ -376,7 +571,14 @@ export function applyPersistedPanSnapshotsReadOnly(
           } as any
         })
 
+        let edgeSet = clusterChildrenEdges.get(clusterCode)
+        if (!edgeSet) {
+          edgeSet = new Set<string>()
+          clusterChildrenEdges.set(clusterCode, edgeSet)
+        }
         for (const mt of matchedTags) {
+          if (mt.code) edgeSet.add(mt.code)
+          else if (mt.tagValue) edgeSet.add(mt.tagValue)
           mt.viaParentCode = clusterCode
           mt.level = Math.max(2, (mt.level || 1) + 1)
           mt.codePath = `${clusterCodePath}/${mt.code || mt.tagValue}`
@@ -406,7 +608,7 @@ export function applyPersistedPanSnapshotsReadOnly(
     needsBackgroundRefresh = true
   }
 
-  return { needsBackgroundRefresh, foldedGroupCount }
+  return { needsBackgroundRefresh, foldedGroupCount, clusterChildrenEdges }
 }
 
 /**

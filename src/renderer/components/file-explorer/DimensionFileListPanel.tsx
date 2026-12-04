@@ -17,6 +17,7 @@ import { makeTagKey } from './dimension-tree-utils'
 
 interface DimensionFileListPanelProps {
   // Data source config
+  workspaceId?: number | string
   workspaceDirectoryPath?: string
   virtualDirectoryId?: number
 
@@ -83,6 +84,7 @@ interface FilterCacheEntry {
 }
 
 function buildFilterCacheKey(params: {
+  workspaceId?: number | string
   workspaceDirectoryPath?: string
   virtualDirectoryId?: number
   sortBy: string
@@ -96,10 +98,11 @@ function buildFilterCacheKey(params: {
         `${t.dimensionId}|${t.code || ''}|${t.codePath || ''}|${t.tagValue}|${t.isLifted ? '1' : '0'}`
     )
     .join(',')
-  return `${params.workspaceDirectoryPath || ''}|${params.virtualDirectoryId ?? ''}|${params.sortBy}|${params.sortOrder}|${params.unionMode}|${tagPart}`
+  return `${params.workspaceId ?? ''}|${params.workspaceDirectoryPath || ''}|${params.virtualDirectoryId ?? ''}|${params.sortBy}|${params.sortOrder}|${params.unionMode}|${tagPart}`
 }
 
 export const DimensionFileListPanel: React.FC<DimensionFileListPanelProps> = ({
+  workspaceId,
   workspaceDirectoryPath,
   virtualDirectoryId,
   selectedTags,
@@ -185,6 +188,7 @@ export const DimensionFileListPanel: React.FC<DimensionFileListPanelProps> = ({
 
       const seq = ++requestSeqRef.current
       const cacheKey = buildFilterCacheKey({
+        workspaceId,
         workspaceDirectoryPath,
         virtualDirectoryId,
         sortBy,
@@ -235,6 +239,7 @@ export const DimensionFileListPanel: React.FC<DimensionFileListPanelProps> = ({
           selectedTags,
           sortBy: sortBy === 'modified' ? 'modifiedAt' : sortBy,
           sortOrder,
+          workspaceId,
           workspaceDirectoryPath,
           virtualDirectoryId,
           limit: PAGE_SIZE,
@@ -284,6 +289,7 @@ export const DimensionFileListPanel: React.FC<DimensionFileListPanelProps> = ({
       selectedTags,
       sortBy,
       sortOrder,
+      workspaceId,
       workspaceDirectoryPath,
       virtualDirectoryId,
       unionMode,

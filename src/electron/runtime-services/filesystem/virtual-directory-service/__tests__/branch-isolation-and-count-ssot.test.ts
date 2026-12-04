@@ -59,9 +59,9 @@ describe('TagTreeQuery - 路径归一化与排他前缀查询测试 (SSOT)', () 
     expect(clause).toBeDefined()
     // 关键断言：绝对严禁出现 LIKE ('%/' || ?) 后缀模糊通配（消除跨介质误召回）
     expect(clause).not.toContain('%/')
-    // 关键断言：必须且仅包含排他左前缀匹配
+    // 关键断言：必须且仅包含排他左前缀匹配（非相关 IN 子查询，直击 idx_ftr_path_fp）
     expect(clause).toBe(
-      "(EXISTS (\n            SELECT 1 FROM tag_paths tp\n            WHERE tp.path_id = ftr.path_id\n              AND (tp.code_path = ? OR tp.code_path LIKE (? || '/%') ESCAPE '\\')\n          ))"
+      "(ftr.path_id IN (SELECT tp.path_id FROM tag_paths tp WHERE (tp.code_path = ? OR tp.code_path LIKE (? || '/%') ESCAPE '\\')))"
     )
     expect(params.length).toBe(2)
     expect(params[0]).toBe('/builtin.file_type/builtin.document/builtin.language_segmentation/omw.06912865.n')

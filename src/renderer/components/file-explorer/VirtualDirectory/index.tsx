@@ -337,6 +337,10 @@ export const VirtualDirectory: React.FC = () => {
                           content:
                             vdirSidebarTab === 'dimensions' ? (
                               <DimensionFileListPanel
+                                workspaceId={
+                                  (currentWorkspaceDirectory as any)?.workspace_id ??
+                                  currentWorkspaceDirectory?.id
+                                }
                                 workspaceDirectoryPath={currentWorkspaceDirectory?.path}
                                 virtualDirectoryId={selectedId || undefined}
                                 selectedTags={selectedTags}

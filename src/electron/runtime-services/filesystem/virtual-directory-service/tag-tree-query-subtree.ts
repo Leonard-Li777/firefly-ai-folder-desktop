@@ -11,12 +11,22 @@
  */
 import { escapeLike } from './tag-tree-query-shared'
 import { LogCategory, logger } from '@firefly/shared'
+import { resolvePanClusterMemberCodesFromDb } from './dimension-tree-snapshot-helper'
 import type { TagTreeQuery } from './TagTreeQuery'
 
 export interface TagTreeQuerySubtree {
   collectSubtreeCodes(tagCode: string): string[]
 
-  resolveFilterTagCodes(tag: { code?: string; tagValue?: string; viaParentCode?: string }): string[]
+  resolveFilterTagCodes(
+    tag: {
+      code?: string
+      tagValue?: string
+      viaParentCode?: string
+      codePath?: string
+      meta?: { clusterId?: string; isClusterNode?: boolean; isPanCluster?: boolean }
+    },
+    workspaceId?: number | string
+  ): string[]
 }
 
 export const tagTreeQuerySubtreeMixin = {
@@ -132,11 +142,16 @@ export const tagTreeQuerySubtreeMixin = {
     return [...codeSet]
   },
 
-  resolveFilterTagCodes(tag: {
-    code?: string
-    tagValue?: string
-    viaParentCode?: string
-  }): string[] {
+  resolveFilterTagCodes(
+    tag: {
+      code?: string
+      tagValue?: string
+      viaParentCode?: string
+      codePath?: string
+      meta?: { clusterId?: string; isClusterNode?: boolean; isPanCluster?: boolean }
+    },
+    workspaceId?: number | string
+  ): string[] {
     const codeSet = new Set<string>()
     if (tag.code) codeSet.add(tag.code)
 
@@ -200,10 +215,29 @@ export const tagTreeQuerySubtreeMixin = {
       )
     }
 
-    // 3. 跨源 BFS：合并查询已预热的 Omni 邻接图与独立泛维度聚类邻接图（_panClusterChildrenMap）展开子孙，
-    //    确保即使 _omniChildrenMap 60s TTL 过期重建，点击无 codePath 的 .cluster_ 虚拟父节点仍精准展开成员
-    const omniMap = this._omniChildrenMap
+    // 3. 本地优先跨源 BFS：复用已有 _omniChildrenMap（绝不触发同步 HTTP），未就绪时调用 TTL 缓存的 ensureLocalChildrenMap()，
+    //    并联合独立泛维度聚类邻接图（_panClusterChildrenMap）展开子孙
+    const omniMap = this._omniChildrenMap || this.ensureLocalChildrenMap()
     const panClusterMap = this._panClusterChildrenMap
+    const isClusterTag =
+      Boolean(tag.meta?.isClusterNode || tag.meta?.isPanCluster || tag.meta?.clusterId) ||
+      Boolean(tag.code && tag.code.includes('.cluster_')) ||
+      Boolean(tag.codePath && tag.codePath.includes('.cluster_'))
+
+    // 冷路径兜底：进程重启后未拉取维度树即直接筛选聚类父节点时，从本地 SQLite pan_cluster_snapshots 还原成员
+    if (
+      isClusterTag &&
+      (!panClusterMap ||
+        (!panClusterMap.has(tag.code || '') &&
+          !panClusterMap.has(tag.meta?.clusterId || '') &&
+          !panClusterMap.has(tag.tagValue || '')))
+    ) {
+      const dbMembers = resolvePanClusterMemberCodesFromDb(this.db, tag, workspaceId)
+      for (const m of dbMembers) {
+        codeSet.add(m)
+      }
+    }
+
     if (omniMap || (panClusterMap && panClusterMap.size > 0)) {
       const bfsQueue: string[] = []
       const bfsVisited = new Set<string>()
