@@ -398,7 +398,8 @@ export function registerAIServiceIPCHandlers() {
         modelMode: null,
         provider: null,
         loading: false,
-        status: AIServiceStatus.ERROR
+        status: AIServiceStatus.ERROR,
+        error: error instanceof Error ? error.message : String(error)
       }
     }
   })
