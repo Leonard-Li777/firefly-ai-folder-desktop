@@ -86,7 +86,9 @@
         "maxDocumentOcrItems": 3,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na integridade da estrutura do texto, na densidade da informação e na clareza das conclusões principais",
+        "tagGenerationPrompt": "Priorize o tópico do documento, módulo de projeto/negócio, tipo de documento e estágio de versão"
       },
       "workflowPluginDefaults": ["perception_nsfw"],
       "extensionWeights": {
@@ -269,7 +271,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na legibilidade, clareza estrutural e valor de referência de documentos técnicos e instruções de configuração",
+        "tagGenerationPrompt": "Priorize o projeto, a pilha de tecnologia, o uso do módulo e o tipo de ambiente"
       },
       "workflowPluginDefaults": [],
       "extensionWeights": {
@@ -469,7 +473,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na legibilidade, clareza estrutural e valor de referência de documentos técnicos e instruções de configuração",
+        "tagGenerationPrompt": "Priorize o projeto, a pilha de tecnologia, o uso do módulo e o tipo de ambiente"
       },
       "workflowPluginDefaults": [],
       "extensionWeights": {
@@ -646,7 +652,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na integridade da estrutura do texto, na densidade da informação e na clareza das conclusões principais",
+        "tagGenerationPrompt": "Priorize o tópico do documento, módulo de projeto/negócio, tipo de documento e estágio de versão"
       },
       "workflowPluginDefaults": [],
       "extensionWeights": {
@@ -815,7 +823,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na integridade da estrutura do texto, na densidade da informação e na clareza das conclusões principais",
+        "tagGenerationPrompt": "Priorize o tópico do documento, módulo de projeto/negócio, tipo de documento e estágio de versão"
       },
       "workflowPluginDefaults": ["archive_vfs_parser"],
       "extensionWeights": {
@@ -1003,7 +1013,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na clareza da imagem, na composição e nos níveis de luz e sombra e ignore imagens de baixa qualidade, como capturas de tela.",
+        "tagGenerationPrompt": "Priorize o refinamento das cenas de filmagem, personagens/objetos principais, atmosfera de iluminação e tags de estilo de imagem"
       },
       "workflowPluginDefaults": [
         "perception_nsfw",
@@ -1216,7 +1228,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na estabilidade da imagem, clareza e integridade narrativa. As pontuações serão reduzidas para clipes com telas pretas ou tremores intensos.",
+        "tagGenerationPrompt": "Priorize o refinamento das cenas de filmagem, posições de câmera, movimentos dos personagens, emoções na tela e uso de materiais."
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -1417,7 +1431,9 @@
         "maxDocumentOcrItems": 10,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na integridade da estrutura do texto, na densidade da informação e na clareza das conclusões principais",
+        "tagGenerationPrompt": "Priorize o tópico do documento, módulo de projeto/negócio, tipo de documento e estágio de versão"
       },
       "workflowPluginDefaults": [],
       "extensionWeights": {
@@ -1616,7 +1632,9 @@
         "maxDocumentOcrItems": 15,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na clareza do documento, nos principais selos/assinaturas e na integridade dos campos da fatura, e reduza os pontos por páginas confusas e incompletas.",
+        "tagGenerationPrompt": "Priorize a extração do tipo de documento, signatário, data e ano, nome do projeto ou caso"
       },
       "workflowPluginDefaults": ["password_vault_cracker"],
       "extensionWeights": {
@@ -1794,7 +1812,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "",
+        "tagGenerationPrompt": ""
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -1988,7 +2008,9 @@
         "maxDocumentOcrItems": 3,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na estabilidade da imagem, clareza e integridade narrativa. As pontuações serão reduzidas para clipes com telas pretas ou tremores intensos.",
+        "tagGenerationPrompt": "Priorize o refinamento das cenas de filmagem, posições de câmera, movimentos dos personagens, emoções na tela e uso de materiais."
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -2172,7 +2194,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na integridade da estrutura do texto, na densidade da informação e na clareza das conclusões principais",
+        "tagGenerationPrompt": "Priorize o tópico do documento, módulo de projeto/negócio, tipo de documento e estágio de versão"
       },
       "workflowPluginDefaults": ["object_detection_pro"],
       "extensionWeights": {
@@ -2371,7 +2395,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na clareza da imagem, na composição e nos níveis de luz e sombra e ignore imagens de baixa qualidade, como capturas de tela.",
+        "tagGenerationPrompt": "Priorize o refinamento das cenas de filmagem, personagens/objetos principais, atmosfera de iluminação e tags de estilo de imagem"
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "object_detection_pro"],
       "extensionWeights": {
@@ -2550,7 +2576,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na integridade da estrutura do texto, na densidade da informação e na clareza das conclusões principais",
+        "tagGenerationPrompt": "Priorize o tópico do documento, módulo de projeto/negócio, tipo de documento e estágio de versão"
       },
       "workflowPluginDefaults": ["object_detection_pro"],
       "extensionWeights": {
@@ -2931,7 +2959,9 @@
         "maxDocumentOcrItems": 20,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na clareza do documento, nos principais selos/assinaturas e na integridade dos campos da fatura, e reduza os pontos por páginas confusas e incompletas.",
+        "tagGenerationPrompt": "Priorize a extração do tipo de documento, signatário, data e ano, nome do projeto ou caso"
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -3311,7 +3341,9 @@
         "maxDocumentOcrItems": 15,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na clareza do documento, nos principais selos/assinaturas e na integridade dos campos da fatura, e reduza os pontos por páginas confusas e incompletas.",
+        "tagGenerationPrompt": "Priorize a extração do tipo de documento, signatário, data e ano, nome do projeto ou caso"
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "archive_vfs_parser"],
       "extensionWeights": {
@@ -3676,7 +3708,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na integridade da estrutura do texto, na densidade da informação e na clareza das conclusões principais",
+        "tagGenerationPrompt": "Priorize o tópico do documento, módulo de projeto/negócio, tipo de documento e estágio de versão"
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "archive_vfs_parser"],
       "extensionWeights": {
@@ -4052,7 +4086,9 @@
         "maxDocumentOcrItems": 10,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na integridade da estrutura do texto, na densidade da informação e na clareza das conclusões principais",
+        "tagGenerationPrompt": "Priorize o tópico do documento, módulo de projeto/negócio, tipo de documento e estágio de versão"
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -4512,7 +4548,9 @@
         "maxDocumentOcrItems": 3,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na clareza da imagem, na composição e nos níveis de luz e sombra e ignore imagens de baixa qualidade, como capturas de tela.",
+        "tagGenerationPrompt": "Priorize o refinamento das cenas de filmagem, personagens/objetos principais, atmosfera de iluminação e tags de estilo de imagem"
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "archive_vfs_parser"],
       "extensionWeights": {
@@ -4855,7 +4893,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na integridade da estrutura do texto, na densidade da informação e na clareza das conclusões principais",
+        "tagGenerationPrompt": "Priorize o tópico do documento, módulo de projeto/negócio, tipo de documento e estágio de versão"
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw", "archive_vfs_parser"],
       "extensionWeights": {
@@ -5185,7 +5225,9 @@
         "maxDocumentOcrItems": 10,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na clareza do documento, nos principais selos/assinaturas e na integridade dos campos da fatura, e reduza os pontos por páginas confusas e incompletas.",
+        "tagGenerationPrompt": "Priorize a extração do tipo de documento, signatário, data e ano, nome do projeto ou caso"
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "archive_vfs_parser"],
       "extensionWeights": {
@@ -5523,7 +5565,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na integridade da estrutura do texto, na densidade da informação e na clareza das conclusões principais",
+        "tagGenerationPrompt": "Priorize o tópico do documento, módulo de projeto/negócio, tipo de documento e estágio de versão"
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "archive_vfs_parser"],
       "extensionWeights": {
@@ -6031,7 +6075,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na legibilidade, clareza estrutural e valor de referência de documentos técnicos e instruções de configuração",
+        "tagGenerationPrompt": "Priorize o projeto, a pilha de tecnologia, o uso do módulo e o tipo de ambiente"
       },
       "workflowPluginDefaults": ["archive_vfs_parser"],
       "extensionWeights": {
@@ -6517,7 +6563,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na integridade da estrutura do texto, na densidade da informação e na clareza das conclusões principais",
+        "tagGenerationPrompt": "Priorize o tópico do documento, módulo de projeto/negócio, tipo de documento e estágio de versão"
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "archive_vfs_parser"],
       "extensionWeights": {
@@ -6892,7 +6940,9 @@
         "maxDocumentOcrItems": 10,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na clareza do documento, nos principais selos/assinaturas e na integridade dos campos da fatura, e reduza os pontos por páginas confusas e incompletas.",
+        "tagGenerationPrompt": "Priorize a extração do tipo de documento, signatário, data e ano, nome do projeto ou caso"
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -7251,7 +7301,9 @@
         "maxDocumentOcrItems": 10,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na clareza do documento, nos principais selos/assinaturas e na integridade dos campos da fatura, e reduza os pontos por páginas confusas e incompletas.",
+        "tagGenerationPrompt": "Priorize a extração do tipo de documento, signatário, data e ano, nome do projeto ou caso"
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -7686,7 +7738,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na integridade da estrutura do texto, na densidade da informação e na clareza das conclusões principais",
+        "tagGenerationPrompt": "Priorize o tópico do documento, módulo de projeto/negócio, tipo de documento e estágio de versão"
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -8083,7 +8137,9 @@
         "maxDocumentOcrItems": 20,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na clareza do documento, nos principais selos/assinaturas e na integridade dos campos da fatura, e reduza os pontos por páginas confusas e incompletas.",
+        "tagGenerationPrompt": "Priorize a extração do tipo de documento, signatário, data e ano, nome do projeto ou caso"
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -8494,7 +8550,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na legibilidade, clareza estrutural e valor de referência de documentos técnicos e instruções de configuração",
+        "tagGenerationPrompt": "Priorize o projeto, a pilha de tecnologia, o uso do módulo e o tipo de ambiente"
       },
       "workflowPluginDefaults": ["archive_vfs_parser"],
       "extensionWeights": {
@@ -8888,7 +8946,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na clareza da imagem, na composição e nos níveis de luz e sombra e ignore imagens de baixa qualidade, como capturas de tela.",
+        "tagGenerationPrompt": "Priorize o refinamento das cenas de filmagem, personagens/objetos principais, atmosfera de iluminação e tags de estilo de imagem"
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -9224,7 +9284,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na integridade da estrutura do texto, na densidade da informação e na clareza das conclusões principais",
+        "tagGenerationPrompt": "Priorize o tópico do documento, módulo de projeto/negócio, tipo de documento e estágio de versão"
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -9468,7 +9530,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na integridade da estrutura do texto, na densidade da informação e na clareza das conclusões principais",
+        "tagGenerationPrompt": "Priorize o tópico do documento, módulo de projeto/negócio, tipo de documento e estágio de versão"
       },
       "workflowPluginDefaults": [],
       "extensionWeights": {
@@ -9840,7 +9904,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na clareza da imagem, na composição e nos níveis de luz e sombra e ignore imagens de baixa qualidade, como capturas de tela.",
+        "tagGenerationPrompt": "Priorize o refinamento das cenas de filmagem, personagens/objetos principais, atmosfera de iluminação e tags de estilo de imagem"
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw", "archive_vfs_parser"],
       "extensionWeights": {
@@ -10113,7 +10179,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na integridade da estrutura do texto, na densidade da informação e na clareza das conclusões principais",
+        "tagGenerationPrompt": "Priorize o tópico do documento, módulo de projeto/negócio, tipo de documento e estágio de versão"
       },
       "workflowPluginDefaults": ["perception_nsfw", "archive_vfs_parser"],
       "extensionWeights": {
@@ -10483,7 +10551,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na estabilidade da imagem, clareza e integridade narrativa. As pontuações serão reduzidas para clipes com telas pretas ou tremores intensos.",
+        "tagGenerationPrompt": "Priorize o refinamento das cenas de filmagem, posições de câmera, movimentos dos personagens, emoções na tela e uso de materiais."
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -10802,7 +10872,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na clareza da imagem, na composição e nos níveis de luz e sombra e ignore imagens de baixa qualidade, como capturas de tela.",
+        "tagGenerationPrompt": "Priorize o refinamento das cenas de filmagem, personagens/objetos principais, atmosfera de iluminação e tags de estilo de imagem"
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw", "archive_vfs_parser"],
       "extensionWeights": {
@@ -11089,7 +11161,9 @@
         "maxDocumentOcrItems": 3,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "",
+        "tagGenerationPrompt": ""
       },
       "workflowPluginDefaults": ["archive_vfs_parser"],
       "extensionWeights": {
@@ -11332,7 +11406,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na integridade da estrutura do texto, na densidade da informação e na clareza das conclusões principais",
+        "tagGenerationPrompt": "Priorize o tópico do documento, módulo de projeto/negócio, tipo de documento e estágio de versão"
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "object_detection_pro"],
       "extensionWeights": {
@@ -11556,7 +11632,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na clareza da imagem, na composição e nos níveis de luz e sombra e ignore imagens de baixa qualidade, como capturas de tela.",
+        "tagGenerationPrompt": "Priorize o refinamento das cenas de filmagem, personagens/objetos principais, atmosfera de iluminação e tags de estilo de imagem"
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "object_detection_pro"],
       "extensionWeights": {
@@ -11880,7 +11958,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na clareza da imagem, na composição e nos níveis de luz e sombra e ignore imagens de baixa qualidade, como capturas de tela.",
+        "tagGenerationPrompt": "Priorize o refinamento das cenas de filmagem, personagens/objetos principais, atmosfera de iluminação e tags de estilo de imagem"
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -12256,7 +12336,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na clareza vocal, densidade de conteúdo eficaz e desempenho de baixo ruído",
+        "tagGenerationPrompt": "Priorize o refinamento dos tópicos de discussão, cenários de discurso, títulos de cursos/reuniões e principais conclusões."
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "archive_vfs_parser"],
       "extensionWeights": {
@@ -12566,7 +12648,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na integridade da estrutura do texto, na densidade da informação e na clareza das conclusões principais",
+        "tagGenerationPrompt": "Priorize o tópico do documento, módulo de projeto/negócio, tipo de documento e estágio de versão"
       },
       "workflowPluginDefaults": ["archive_vfs_parser", "object_detection_pro"],
       "extensionWeights": {
@@ -12892,7 +12976,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na clareza da imagem, na composição e nos níveis de luz e sombra e ignore imagens de baixa qualidade, como capturas de tela.",
+        "tagGenerationPrompt": "Priorize o refinamento das cenas de filmagem, personagens/objetos principais, atmosfera de iluminação e tags de estilo de imagem"
       },
       "workflowPluginDefaults": ["perception_nsfw", "archive_vfs_parser"],
       "extensionWeights": {
@@ -13340,7 +13426,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na legibilidade, clareza estrutural e valor de referência de documentos técnicos e instruções de configuração",
+        "tagGenerationPrompt": "Priorize o projeto, a pilha de tecnologia, o uso do módulo e o tipo de ambiente"
       },
       "workflowPluginDefaults": ["archive_vfs_parser"],
       "extensionWeights": {
@@ -13731,7 +13819,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na legibilidade, clareza estrutural e valor de referência de documentos técnicos e instruções de configuração",
+        "tagGenerationPrompt": "Priorize o projeto, a pilha de tecnologia, o uso do módulo e o tipo de ambiente"
       },
       "workflowPluginDefaults": ["archive_vfs_parser"],
       "extensionWeights": {
@@ -14016,7 +14106,9 @@
         "maxDocumentOcrItems": 15,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na clareza do documento, nos principais selos/assinaturas e na integridade dos campos da fatura, e reduza os pontos por páginas confusas e incompletas.",
+        "tagGenerationPrompt": "Priorize a extração do tipo de documento, signatário, data e ano, nome do projeto ou caso"
       },
       "workflowPluginDefaults": ["archive_vfs_parser"],
       "extensionWeights": {
@@ -14247,7 +14339,9 @@
         "maxDocumentOcrItems": 15,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na clareza do documento, nos principais selos/assinaturas e na integridade dos campos da fatura, e reduza os pontos por páginas confusas e incompletas.",
+        "tagGenerationPrompt": "Priorize a extração do tipo de documento, signatário, data e ano, nome do projeto ou caso"
       },
       "workflowPluginDefaults": ["archive_vfs_parser", "password_vault_cracker"],
       "extensionWeights": {
@@ -14577,7 +14671,9 @@
         "maxDocumentOcrItems": 3,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "",
+        "tagGenerationPrompt": ""
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw", "archive_vfs_parser"],
       "extensionWeights": {
@@ -15110,7 +15206,9 @@
         "maxDocumentOcrItems": 3,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "",
+        "tagGenerationPrompt": ""
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -15450,7 +15548,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "",
+        "tagGenerationPrompt": ""
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw", "archive_vfs_parser"],
       "extensionWeights": {
@@ -15762,7 +15862,9 @@
         "maxDocumentOcrItems": 3,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "",
+        "tagGenerationPrompt": ""
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw", "archive_vfs_parser"],
       "extensionWeights": {
@@ -16125,7 +16227,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na integridade da estrutura do texto, na densidade da informação e na clareza das conclusões principais",
+        "tagGenerationPrompt": "Priorize o tópico do documento, módulo de projeto/negócio, tipo de documento e estágio de versão"
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "archive_vfs_parser"],
       "extensionWeights": {
@@ -16451,7 +16555,9 @@
         "maxDocumentOcrItems": 10,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na integridade da estrutura do texto, na densidade da informação e na clareza das conclusões principais",
+        "tagGenerationPrompt": "Priorize o tópico do documento, módulo de projeto/negócio, tipo de documento e estágio de versão"
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "archive_vfs_parser"],
       "extensionWeights": {
@@ -16692,7 +16798,9 @@
         "maxDocumentOcrItems": 10,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na integridade da estrutura do texto, na densidade da informação e na clareza das conclusões principais",
+        "tagGenerationPrompt": "Priorize o tópico do documento, módulo de projeto/negócio, tipo de documento e estágio de versão"
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "archive_vfs_parser"],
       "extensionWeights": {
@@ -16992,7 +17100,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na clareza da imagem, na composição e nos níveis de luz e sombra e ignore imagens de baixa qualidade, como capturas de tela.",
+        "tagGenerationPrompt": "Priorize o refinamento das cenas de filmagem, personagens/objetos principais, atmosfera de iluminação e tags de estilo de imagem"
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -17229,7 +17339,9 @@
         "maxDocumentOcrItems": 15,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na clareza do documento, nos principais selos/assinaturas e na integridade dos campos da fatura, e reduza os pontos por páginas confusas e incompletas.",
+        "tagGenerationPrompt": "Priorize a extração do tipo de documento, signatário, data e ano, nome do projeto ou caso"
       },
       "workflowPluginDefaults": ["archive_vfs_parser"],
       "extensionWeights": {
@@ -17472,7 +17584,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na integridade da estrutura do texto, na densidade da informação e na clareza das conclusões principais",
+        "tagGenerationPrompt": "Priorize o tópico do documento, módulo de projeto/negócio, tipo de documento e estágio de versão"
       },
       "workflowPluginDefaults": [],
       "extensionWeights": {
@@ -17710,7 +17824,9 @@
         "maxDocumentOcrItems": 15,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na clareza do documento, nos principais selos/assinaturas e na integridade dos campos da fatura, e reduza os pontos por páginas confusas e incompletas.",
+        "tagGenerationPrompt": "Priorize a extração do tipo de documento, signatário, data e ano, nome do projeto ou caso"
       },
       "workflowPluginDefaults": [],
       "extensionWeights": {
@@ -17931,7 +18047,9 @@
         "maxDocumentOcrItems": 15,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na clareza do documento, nos principais selos/assinaturas e na integridade dos campos da fatura, e reduza os pontos por páginas confusas e incompletas.",
+        "tagGenerationPrompt": "Priorize a extração do tipo de documento, signatário, data e ano, nome do projeto ou caso"
       },
       "workflowPluginDefaults": ["password_vault_cracker"],
       "extensionWeights": {
@@ -18329,7 +18447,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na estabilidade da imagem, clareza e integridade narrativa. As pontuações serão reduzidas para clipes com telas pretas ou tremores intensos.",
+        "tagGenerationPrompt": "Priorize o refinamento das cenas de filmagem, posições de câmera, movimentos dos personagens, emoções na tela e uso de materiais."
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -18769,7 +18889,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na legibilidade, clareza estrutural e valor de referência de documentos técnicos e instruções de configuração",
+        "tagGenerationPrompt": "Priorize o projeto, a pilha de tecnologia, o uso do módulo e o tipo de ambiente"
       },
       "workflowPluginDefaults": [],
       "extensionWeights": {
@@ -19029,7 +19151,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na legibilidade, clareza estrutural e valor de referência de documentos técnicos e instruções de configuração",
+        "tagGenerationPrompt": "Priorize o projeto, a pilha de tecnologia, o uso do módulo e o tipo de ambiente"
       },
       "workflowPluginDefaults": [],
       "extensionWeights": {
@@ -19347,7 +19471,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "",
+        "tagGenerationPrompt": ""
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -19662,7 +19788,9 @@
         "maxDocumentOcrItems": 3,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "",
+        "tagGenerationPrompt": ""
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw", "archive_vfs_parser"],
       "extensionWeights": {
@@ -19867,7 +19995,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na clareza do documento, nos principais selos/assinaturas e na integridade dos campos da fatura, e reduza os pontos por páginas confusas e incompletas.",
+        "tagGenerationPrompt": "Priorize a extração do tipo de documento, signatário, data e ano, nome do projeto ou caso"
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw"],
       "extensionWeights": {
@@ -20030,7 +20160,9 @@
         "maxDocumentOcrItems": 3,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na integridade da estrutura do texto, na densidade da informação e na clareza das conclusões principais",
+        "tagGenerationPrompt": "Priorize o tópico do documento, módulo de projeto/negócio, tipo de documento e estágio de versão"
       },
       "workflowPluginDefaults": [],
       "extensionWeights": {
@@ -20390,7 +20522,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "",
+        "tagGenerationPrompt": ""
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -20589,7 +20723,9 @@
         "maxDocumentOcrItems": 20,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na clareza do documento, nos principais selos/assinaturas e na integridade dos campos da fatura, e reduza os pontos por páginas confusas e incompletas.",
+        "tagGenerationPrompt": "Priorize a extração do tipo de documento, signatário, data e ano, nome do projeto ou caso"
       },
       "workflowPluginDefaults": [],
       "extensionWeights": {
@@ -20784,7 +20920,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na integridade da estrutura do texto, na densidade da informação e na clareza das conclusões principais",
+        "tagGenerationPrompt": "Priorize o tópico do documento, módulo de projeto/negócio, tipo de documento e estágio de versão"
       },
       "workflowPluginDefaults": [],
       "extensionWeights": {
@@ -21061,7 +21199,9 @@
         "maxDocumentOcrItems": 10,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na integridade da estrutura do texto, na densidade da informação e na clareza das conclusões principais",
+        "tagGenerationPrompt": "Priorize o tópico do documento, módulo de projeto/negócio, tipo de documento e estágio de versão"
       },
       "workflowPluginDefaults": [],
       "extensionWeights": {
@@ -21282,7 +21422,9 @@
         "maxDocumentOcrItems": 15,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na clareza do documento, nos principais selos/assinaturas e na integridade dos campos da fatura, e reduza os pontos por páginas confusas e incompletas.",
+        "tagGenerationPrompt": "Priorize a extração do tipo de documento, signatário, data e ano, nome do projeto ou caso"
       },
       "workflowPluginDefaults": [
         "perception_nsfw",
@@ -21581,7 +21723,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na clareza da imagem, na composição e nos níveis de luz e sombra e ignore imagens de baixa qualidade, como capturas de tela.",
+        "tagGenerationPrompt": "Priorize o refinamento das cenas de filmagem, personagens/objetos principais, atmosfera de iluminação e tags de estilo de imagem"
       },
       "workflowPluginDefaults": ["perception_nsfw", "object_detection_pro"],
       "extensionWeights": {
@@ -21800,7 +21944,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na integridade da estrutura do texto, na densidade da informação e na clareza das conclusões principais",
+        "tagGenerationPrompt": "Priorize o tópico do documento, módulo de projeto/negócio, tipo de documento e estágio de versão"
       },
       "workflowPluginDefaults": ["perception_nsfw"],
       "extensionWeights": {
@@ -22051,7 +22197,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na estabilidade da imagem, clareza e integridade narrativa. As pontuações serão reduzidas para clipes com telas pretas ou tremores intensos.",
+        "tagGenerationPrompt": "Priorize o refinamento das cenas de filmagem, posições de câmera, movimentos dos personagens, emoções na tela e uso de materiais."
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw"],
       "extensionWeights": {
@@ -22291,7 +22439,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na estabilidade da imagem, clareza e integridade narrativa. As pontuações serão reduzidas para clipes com telas pretas ou tremores intensos.",
+        "tagGenerationPrompt": "Priorize o refinamento das cenas de filmagem, posições de câmera, movimentos dos personagens, emoções na tela e uso de materiais."
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw"],
       "extensionWeights": {
@@ -22529,7 +22679,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na clareza da imagem, na composição e nos níveis de luz e sombra e ignore imagens de baixa qualidade, como capturas de tela.",
+        "tagGenerationPrompt": "Priorize o refinamento das cenas de filmagem, personagens/objetos principais, atmosfera de iluminação e tags de estilo de imagem"
       },
       "workflowPluginDefaults": ["perception_nsfw", "object_detection_pro", "asr_sensevoice_onnx"],
       "extensionWeights": {
@@ -22788,7 +22940,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na clareza da imagem, na composição e nos níveis de luz e sombra e ignore imagens de baixa qualidade, como capturas de tela.",
+        "tagGenerationPrompt": "Priorize o refinamento das cenas de filmagem, personagens/objetos principais, atmosfera de iluminação e tags de estilo de imagem"
       },
       "workflowPluginDefaults": ["perception_nsfw", "object_detection_pro", "asr_sensevoice_onnx"],
       "extensionWeights": {
@@ -23022,7 +23176,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na integridade da estrutura do texto, na densidade da informação e na clareza das conclusões principais",
+        "tagGenerationPrompt": "Priorize o tópico do documento, módulo de projeto/negócio, tipo de documento e estágio de versão"
       },
       "workflowPluginDefaults": ["perception_nsfw", "object_detection_pro", "asr_sensevoice_onnx"],
       "extensionWeights": {
@@ -23322,7 +23478,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na clareza da imagem, na composição e nos níveis de luz e sombra e ignore imagens de baixa qualidade, como capturas de tela.",
+        "tagGenerationPrompt": "Priorize o refinamento das cenas de filmagem, personagens/objetos principais, atmosfera de iluminação e tags de estilo de imagem"
       },
       "workflowPluginDefaults": ["perception_nsfw", "object_detection_pro", "asr_sensevoice_onnx"],
       "extensionWeights": {
@@ -23598,7 +23756,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na integridade da estrutura do texto, na densidade da informação e na clareza das conclusões principais",
+        "tagGenerationPrompt": "Priorize o tópico do documento, módulo de projeto/negócio, tipo de documento e estágio de versão"
       },
       "workflowPluginDefaults": ["perception_nsfw", "object_detection_pro", "asr_sensevoice_onnx"],
       "extensionWeights": {
@@ -23857,7 +24017,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na clareza da imagem, na composição e nos níveis de luz e sombra e ignore imagens de baixa qualidade, como capturas de tela.",
+        "tagGenerationPrompt": "Priorize o refinamento das cenas de filmagem, personagens/objetos principais, atmosfera de iluminação e tags de estilo de imagem"
       },
       "workflowPluginDefaults": ["perception_nsfw", "object_detection_pro", "asr_sensevoice_onnx"],
       "extensionWeights": {
@@ -24142,7 +24304,9 @@
         "maxDocumentOcrItems": 5,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na integridade da estrutura do texto, na densidade da informação e na clareza das conclusões principais",
+        "tagGenerationPrompt": "Priorize o tópico do documento, módulo de projeto/negócio, tipo de documento e estágio de versão"
       },
       "workflowPluginDefaults": ["perception_nsfw", "object_detection_pro"],
       "extensionWeights": {
@@ -24419,7 +24583,9 @@
         "maxDocumentOcrItems": 15,
         "enableOfficeCover": true,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na clareza do documento, nos principais selos/assinaturas e na integridade dos campos da fatura, e reduza os pontos por páginas confusas e incompletas.",
+        "tagGenerationPrompt": "Priorize a extração do tipo de documento, signatário, data e ano, nome do projeto ou caso"
       },
       "workflowPluginDefaults": ["perception_nsfw"],
       "extensionWeights": {
@@ -24711,7 +24877,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na clareza vocal, densidade de conteúdo eficaz e desempenho de baixo ruído",
+        "tagGenerationPrompt": "Priorize o refinamento dos tópicos de discussão, cenários de discurso, títulos de cursos/reuniões e principais conclusões."
       },
       "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw"],
       "extensionWeights": {
@@ -25007,7 +25175,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na legibilidade, clareza estrutural e valor de referência de documentos técnicos e instruções de configuração",
+        "tagGenerationPrompt": "Priorize o projeto, a pilha de tecnologia, o uso do módulo e o tipo de ambiente"
       },
       "workflowPluginDefaults": ["perception_nsfw", "object_detection_pro", "asr_sensevoice_onnx"],
       "extensionWeights": {
@@ -25272,7 +25442,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na clareza da imagem, na composição e nos níveis de luz e sombra e ignore imagens de baixa qualidade, como capturas de tela.",
+        "tagGenerationPrompt": "Priorize o refinamento das cenas de filmagem, personagens/objetos principais, atmosfera de iluminação e tags de estilo de imagem"
       },
       "workflowPluginDefaults": ["perception_nsfw", "object_detection_pro", "asr_sensevoice_onnx"],
       "extensionWeights": {
@@ -25570,7 +25742,9 @@
         "maxDocumentOcrItems": 0,
         "enableOfficeCover": false,
         "reuseBasicAnalysisData": true,
-        "clipTextEnabled": true
+        "clipTextEnabled": true,
+        "qualityScorePrompt": "Concentre-se na clareza da imagem, na composição e nos níveis de luz e sombra e ignore imagens de baixa qualidade, como capturas de tela.",
+        "tagGenerationPrompt": "Priorize o refinamento das cenas de filmagem, personagens/objetos principais, atmosfera de iluminação e tags de estilo de imagem"
       },
       "workflowPluginDefaults": ["perception_nsfw", "object_detection_pro", "asr_sensevoice_onnx"],
       "extensionWeights": {

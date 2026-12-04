@@ -402,4 +402,46 @@ describe('IdentityBlueprintSelectView Component', () => {
       expect(searchInput).toHaveValue('')
     })
   })
-});
+
+  it('后台分析队列新增文件导致 fileIds 变化时，不应自动重新触发匹配刷新目录列表区', async () => {
+    const { rerender } = render(
+      <IdentityBlueprintSelectView
+        workspaceId={1}
+        workspaceDirectoryPath="/test/workspace"
+        fileIds={[101, 102]}
+        onSelectStructure={mockSelectStructure}
+      />
+    )
+
+    await waitFor(() => {
+      expect(screen.getByText('UI/UX 设计全生命周期模板')).toBeInTheDocument()
+    })
+    expect(mockMatchPerspectives).toHaveBeenCalledTimes(1)
+
+    // 模拟后台分析队列每完成一个文件，父组件传入新的 fileIds 数组
+    rerender(
+      <IdentityBlueprintSelectView
+        workspaceId={1}
+        workspaceDirectoryPath="/test/workspace"
+        fileIds={[101, 102, 103]}
+        onSelectStructure={mockSelectStructure}
+      />
+    )
+
+    // 等待超过 300ms 防抖窗口，确认不会自动重新请求刷新
+    await new Promise(resolve => setTimeout(resolve, 400))
+    expect(mockMatchPerspectives).toHaveBeenCalledTimes(1)
+
+    // 用户主动点击“匹配”按钮时，应携带最新的 fileIds
+    fireEvent.click(screen.getByRole('button', { name: /匹配/ }))
+    await waitFor(() => {
+      expect(mockMatchPerspectives).toHaveBeenCalledTimes(2)
+      expect(mockMatchPerspectives).toHaveBeenLastCalledWith({
+        workspaceId: 1,
+        fileIds: [101, 102, 103],
+        naturalLanguagePrompt: '',
+        language: 'zh-CN'
+      })
+    })
+  })
+})

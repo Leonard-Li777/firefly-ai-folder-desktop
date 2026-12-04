@@ -371,15 +371,21 @@ const SmartClusteringViewInner = (
     []
   )
 
-  // 首启自动生成基准聚类（通过 workspaceKey 守卫，仅工作区或待整理集合实质变动时初始化一次，杜绝重复渲染死循环）
-  const fileIdsKey = Array.isArray(fileIds) ? fileIds.join(',') : ''
-  const workspaceKey = `${workspaceId ?? ''}::${workspaceDirectoryPath ?? ''}::${fileIdsKey}`
+  // 首启自动生成基准聚类（仅按工作区维度守卫；后台分析队列逐个完成文件导致的 fileIds 增量变化不自动触发整树重聚类，
+  // 仅当首启时 fileIds 为空数组且首次变为非空时补跑一次初始化；用户手动调参或重生成时经 paramsRef 自动读取最新 fileIds）
+  const workspaceKey = `${workspaceId ?? ''}::${workspaceDirectoryPath ?? ''}`
   const lastInitializedKeyRef = React.useRef<string | null>(null)
+  const hadFilesOnInitRef = React.useRef<boolean>(false)
+  const hasFileIds = !Array.isArray(fileIds) || fileIds.length > 0
 
   useEffect(() => {
-    if (lastInitializedKeyRef.current !== workspaceKey) {
+    const isWorkspaceChanged = lastInitializedKeyRef.current !== workspaceKey
+    const isFirstFilesArrival = !isWorkspaceChanged && !hadFilesOnInitRef.current && hasFileIds
+
+    if (isWorkspaceChanged || isFirstFilesArrival) {
       lastInitializedKeyRef.current = workspaceKey
-      const initialCount = fileIds?.length || 0
+      hadFilesOnInitRef.current = hasFileIds
+      const initialCount = paramsRef.current.fileIds?.length || 0
       const adaptive =
         !hasUserModifiedSlidersRef.current && initialCount > 0
           ? computeAdaptiveClusteringParams(initialCount)
@@ -411,7 +417,7 @@ const SmartClusteringViewInner = (
         clusteringMode: 'balanced'
       })
     }
-  }, [workspaceKey, executeClustering])
+  }, [workspaceKey, hasFileIds, executeClustering])
 
   // 聚类参数防抖联动 (400ms)（全自动静默融合模式：无需拦截 isTreeDirty）
   useEffect(() => {
@@ -797,7 +803,12 @@ const SmartClusteringViewInner = (
             if (found) {
               targetFile = found
               const srcKey = getNodeKey(node)
-              if (movedFileId && srcKey && srcKey !== targetNodeKey && !userMovedSourceRef.current.has(movedFileId)) {
+              if (
+                movedFileId &&
+                srcKey &&
+                srcKey !== targetNodeKey &&
+                !userMovedSourceRef.current.has(movedFileId)
+              ) {
                 userMovedSourceRef.current.set(movedFileId, srcKey)
               }
               files = files.filter(f => (f.id ?? f.name) !== (source.file?.id ?? source.file?.name))
@@ -885,7 +896,10 @@ const SmartClusteringViewInner = (
         const key = String((node as any).id || node.name)
         originalNames.set(key, node.name)
         const topReasons = Array.isArray((node as any).topReasons)
-          ? (node as any).topReasons.map((r: unknown) => String(r)).filter(Boolean).slice(0, 5)
+          ? (node as any).topReasons
+              .map((r: unknown) => String(r))
+              .filter(Boolean)
+              .slice(0, 5)
           : undefined
         skeleton.push({
           id: key,
@@ -1120,7 +1134,7 @@ const SmartClusteringViewInner = (
               }
             }}
             placeholder={t('如：按年份和财务归类、项目文档归档... ')}
-            className="min-h-[40px] text-xs resize-none bg-background border-border shadow-xs focus-visible:ring-1"
+            className="min-h-[40px] text-xs resize-none bg-card dark:bg-card text-foreground border-border/90 dark:border-white/15 hover:border-primary/50 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:ring-offset-0 shadow-sm transition-colors"
           />
           <Button
             onClick={() => handleRequestClustering(prompt)}

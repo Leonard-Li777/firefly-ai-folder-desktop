@@ -369,9 +369,10 @@ export class AutoUpdateService {
     })
     const pointerFile =
       process.env.FIREFLY_UPDATE_CHANNEL === 'staging' ? 'staging.json' : 'latest.json'
+    // 附加时间戳防缓存参数，规避 CDN/边缘节点忽略 Cache-Control 返回陈旧指针（如 staging.json 滞留旧版本）
     const probeUrl =
       track === 'r2'
-        ? `${this.R2_BASE_URL}/${pointerFile}`
+        ? `${this.R2_BASE_URL}/${pointerFile}?t=${Date.now()}`
         : `https://github.com/${this.GITHUB_OWNER}/${this.GITHUB_REPO}/releases`
 
     return new Promise<'alive' | 'missing' | 'down'>(resolve => {
@@ -921,7 +922,7 @@ export class AutoUpdateService {
   private async fetchGithubLatestPointer(): Promise<Partial<LatestJsonExtension> | null> {
     const pointerFile =
       process.env.FIREFLY_UPDATE_CHANNEL === 'staging' ? 'staging.json' : 'latest.json'
-    const url = `https://github.com/${this.GITHUB_OWNER}/${this.GITHUB_REPO}/releases/latest/download/${pointerFile}`
+    const url = `https://github.com/${this.GITHUB_OWNER}/${this.GITHUB_REPO}/releases/latest/download/${pointerFile}?t=${Date.now()}`
     try {
       const controller = new AbortController()
       const timer = setTimeout(() => controller.abort(), this.PROBE_TIMEOUT_MS)
