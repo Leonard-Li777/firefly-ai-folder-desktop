@@ -9,30 +9,82 @@
         StrCpy ${outVar} "$WINDIR\..\ProgramData"
 !macroend
 
+; ── 结束所有可能占用安装目录或用户数据目录的应用/引擎进程 ──
+!macro ffKillAppProcesses
+    ${nsProcess::KillProcess} "firefly-ai-engine.exe" $R0
+    ${nsProcess::KillProcess} "firefly-ai-folder_v4_cn.exe" $R0
+    ${nsProcess::KillProcess} "firefly-ai-folder_v4_intl.exe" $R0
+    ${nsProcess::KillProcess} "firefly-ai-folder-cn.exe" $R0
+    ${nsProcess::KillProcess} "firefly-ai-folder-intl.exe" $R0
+    ${nsProcess::KillProcess} "firefly-ai-folder.exe" $R0
+    ${nsProcess::KillProcess} "Firefly-AI-Folder-CN.exe" $R0
+    ${nsProcess::KillProcess} "Firefly-AI-Folder-INTL.exe" $R0
+    ${nsProcess::KillProcess} "firefly-omni.exe" $R1
+    ${nsProcess::KillProcess} "llama-server.exe" $R2
+    ${nsProcess::KillProcess} "llamafile.exe" $R3
+    ${nsProcess::KillProcess} "fastfetch.exe" $R4
+    ${nsProcess::KillProcess} "ffmpeg.exe" $R5
+    ${nsProcess::KillProcess} "llama-model-download.exe" $R6
+    Sleep 500
+!macroend
+
+; ── 三态区域解析（对齐 worktree-env.ts 与快捷方式命名判定）──
+; 1) 存在 .region_cn 哨兵 -> "cn"
+; 2) 仅存在 app_env.json（无 .region_cn，海外引导器写入）-> "intl"
+; 3) 两者均不存在（直接运行完整母包）-> 回退编译期 SHORTCUT_NAME / PRODUCT_NAME
+!macro ffResolveRegion outVar
+    ${if} ${FileExists} "$INSTDIR\.region_cn"
+        StrCpy ${outVar} "cn"
+    ${elseif} ${FileExists} "$INSTDIR\app_env.json"
+        StrCpy ${outVar} "intl"
+    ${elseif} "${SHORTCUT_NAME}" == "萤核智能文件夹"
+        StrCpy ${outVar} "cn"
+    ${elseif} "${PRODUCT_NAME}" == "firefly-ai-folder-cn"
+        StrCpy ${outVar} "cn"
+    ${elseif} "${PRODUCT_NAME}" == "firefly-ai-folder_v4_cn"
+        StrCpy ${outVar} "cn"
+    ${else}
+        StrCpy ${outVar} "intl"
+    ${endif}
+!macroend
+
 ; 卸载时清理数据目录
 !macro customRemoveFiles
-    ; 用户级数据目录位于 %APPDATA%\Roaming 下；perMachine 安装时本宏运行在 all 上下文，
-    ; $APPDATA 会解析成 C:\ProgramData，必须先切回 current，否则用户数据永远删不到。
-    StrCmp $installMode "all" 0 +2
-        SetShellVarContext current
-    ; 优先根据 .region_cn 哨兵或 PRODUCT_NAME 判断区域清理
-    IfFileExists "$INSTDIR\.region_cn" cleanCNUserData checkLegacyUserData
-    cleanCNUserData:
-        RMDir /r "$APPDATA\firefly-ai-folder_v4_cn"
-        RMDir /r "$APPDATA\firefly-ai-folder-cn"
-        Goto doneUserData
-    checkLegacyUserData:
-        StrCmp "${PRODUCT_NAME}" "firefly-ai-folder-cn" 0 checkIntlUninstall
+    ; 卸载前先结束主程序与托管引擎/子进程，避免文件句柄占用导致 RMDir /r 静默失败
+    !insertmacro ffKillAppProcesses
+
+    ; 仅在真正卸载（非覆盖升级 isUpdated）时清理用户数据目录，防止自动更新/覆盖安装误清用户数据
+    ${ifNot} ${isUpdated}
+        ; 用户级数据目录位于 %APPDATA% / %LOCALAPPDATA% 下；perMachine 安装时本宏运行在 all 上下文，
+        ; $APPDATA 会解析成 C:\ProgramData，必须先切回 current，否则用户数据永远删不到。
+        ${if} $installMode == "all"
+            SetShellVarContext current
+        ${endif}
+
+        ; 三态判定当前安装区域，避免直接安装完整母包（无 .region_cn 且 PRODUCT_NAME 为 firefly-ai-folder）
+        ; 时误走 intl 分支而漏删 firefly-ai-folder_v4_cn
+        !insertmacro ffResolveRegion $R9
+        ${if} $R9 == "cn"
             RMDir /r "$APPDATA\firefly-ai-folder_v4_cn"
             RMDir /r "$APPDATA\firefly-ai-folder-cn"
-            Goto doneUserData
-        checkIntlUninstall:
+            RMDir /r "$LOCALAPPDATA\firefly-ai-folder_v4_cn-updater"
+        ${else}
             RMDir /r "$APPDATA\firefly-ai-folder_v4_intl"
             RMDir /r "$APPDATA\firefly-ai-folder-intl"
-    doneUserData:
-    ; 恢复 all 上下文：下面的公共快捷方式（$SMPROGRAMS/$DESKTOP）与 ProgramData 副本清理依赖 all
-    StrCmp $installMode "all" 0 +2
-        SetShellVarContext all
+            RMDir /r "$LOCALAPPDATA\firefly-ai-folder_v4_intl-updater"
+        ${endif}
+
+        ; 同步清理随包托管的萤核 AI 引擎用户数据目录与 WebView 本地缓存
+        ; （与 apps/firefly-ai-engine/scripts/clear-user-data.cjs 保持一致）
+        RMDir /r "$APPDATA\com.firefly.ai-engine"
+        RMDir /r "$LOCALAPPDATA\com.firefly.ai-engine"
+        ClearErrors
+
+        ; 恢复 all 上下文：下面的公共快捷方式（$SMPROGRAMS/$DESKTOP）与 ProgramData 副本清理依赖 all
+        ${if} $installMode == "all"
+            SetShellVarContext all
+        ${endif}
+    ${endif}
     ; 覆盖升级（isUpdated）时先备份区域标记文件，避免引导器写入的 .region_cn / app_env.json 被卸载流程清空
     ${if} ${isUpdated}
         IfFileExists "$INSTDIR\.region_cn" 0 +2
@@ -114,21 +166,7 @@
 
 ; 安装前检测 VC++ Redistributable 并关闭正在运行的应用
 !macro customInit
-    ${nsProcess::KillProcess} "firefly-ai-engine.exe" $R0
-    ${nsProcess::KillProcess} "firefly-ai-folder_v4_cn.exe" $R0
-    ${nsProcess::KillProcess} "firefly-ai-folder_v4_intl.exe" $R0
-    ${nsProcess::KillProcess} "firefly-ai-folder-cn.exe" $R0
-    ${nsProcess::KillProcess} "firefly-ai-folder-intl.exe" $R0
-    ${nsProcess::KillProcess} "firefly-ai-folder.exe" $R0
-    ${nsProcess::KillProcess} "Firefly-AI-Folder-CN.exe" $R0
-    ${nsProcess::KillProcess} "Firefly-AI-Folder-INTL.exe" $R0
-    ${nsProcess::KillProcess} "firefly-omni.exe" $R1
-    ${nsProcess::KillProcess} "llama-server.exe" $R2
-    ${nsProcess::KillProcess} "llamafile.exe" $R3
-    ${nsProcess::KillProcess} "fastfetch.exe" $R4
-    ${nsProcess::KillProcess} "ffmpeg.exe" $R5
-    ${nsProcess::KillProcess} "llama-model-download.exe" $R6
-    Sleep 500
+    !insertmacro ffKillAppProcesses
 
     ; 如果是静默更新安装模式 (/S)，直接跳过交互式 VC++ 弹窗，防止安装挂死
     IfSilent done 0
@@ -173,29 +211,27 @@
 
 ; 安装后写入语言选择记录
 !macro customInstall
-    ; 优先根据 .region_cn 哨兵或 PRODUCT_NAME 判断区域，写入对应的数据目录
-    IfFileExists "$INSTDIR\.region_cn" writeCNLang checkLegacyLang
-    writeCNLang:
+    ; perMachine 安装默认处于 all 上下文，写用户级 %APPDATA% 前先切回 current
+    ${if} $installMode == "all"
+        SetShellVarContext current
+    ${endif}
+    ; 三态判定当前安装区域，写入对应 V4 用户数据目录（不再额外创建已废弃的旧名目录）
+    !insertmacro ffResolveRegion $R9
+    ${if} $R9 == "cn"
         CreateDirectory "$APPDATA\firefly-ai-folder_v4_cn"
-        CreateDirectory "$APPDATA\firefly-ai-folder-cn"
         FileOpen $0 "$APPDATA\firefly-ai-folder_v4_cn\installer_language.txt" w
         FileWrite $0 "$LANGUAGE"
         FileClose $0
-        FileOpen $0 "$APPDATA\firefly-ai-folder-cn\installer_language.txt" w
-        FileWrite $0 "$LANGUAGE"
-        FileClose $0
-        Goto doneLang
-    checkLegacyLang:
-        StrCmp "${PRODUCT_NAME}" "firefly-ai-folder-cn" writeCNLang 0
+    ${else}
         CreateDirectory "$APPDATA\firefly-ai-folder_v4_intl"
-        CreateDirectory "$APPDATA\firefly-ai-folder-intl"
         FileOpen $0 "$APPDATA\firefly-ai-folder_v4_intl\installer_language.txt" w
         FileWrite $0 "$LANGUAGE"
         FileClose $0
-        FileOpen $0 "$APPDATA\firefly-ai-folder-intl\installer_language.txt" w
-        FileWrite $0 "$LANGUAGE"
-        FileClose $0
-    doneLang:
+    ${endif}
+    ClearErrors
+    ${if} $installMode == "all"
+        SetShellVarContext all
+    ${endif}
 
     ; ── 差分基线播种（P0-2 · A1 裁决 B 路径）─────────────────────────────
     ; perMachine:true 提权上下文下，electron-builder 模板把 $EXEPATH 播种到提权账户的
@@ -226,31 +262,17 @@
         ClearErrors
     SetOutPath "$INSTDIR"
 
-    ; 判定快捷方式显示名称：
-    ; 1) 存在 .region_cn 哨兵 -> 中文「萤核智能文件夹」
-    ; 2) 仅存在 app_env.json（无 .region_cn，即海外引导器写入）-> 英文「Firefly AI folder」
-    ; 3) 两者均不存在（直接运行完整母包）-> 回退母包编译期 SHORTCUT_NAME
-    IfFileExists "$INSTDIR\.region_cn" createCNTitle checkAppEnvTitle
-    createCNTitle:
+    ; 复用三态区域解析宏判定快捷方式显示名称，避免与用户数据目录区域判定漂移
+    !insertmacro ffResolveRegion $R9
+    ${if} $R9 == "cn"
         StrCpy $R0 "萤核智能文件夹"
         StrCpy $R1 "Firefly AI folder"
-        Goto doCreateShortcut
-    checkAppEnvTitle:
-        IfFileExists "$INSTDIR\app_env.json" createIntlTitle useBuildDefaultTitle
-    createIntlTitle:
+    ${else}
         StrCpy $R0 "Firefly AI folder"
         StrCpy $R1 "萤核智能文件夹"
-        Goto doCreateShortcut
-    useBuildDefaultTitle:
-        StrCpy $R0 "${SHORTCUT_NAME}"
-        ${if} $R0 == "萤核智能文件夹"
-            StrCpy $R1 "Firefly AI folder"
-        ${else}
-            StrCpy $R1 "萤核智能文件夹"
-        ${endif}
+    ${endif}
 
-    doCreateShortcut:
-        ; 清理另一语言残留的旧快捷方式，防止中英文快捷方式并存
+    ; 清理另一语言残留的旧快捷方式，防止中英文快捷方式并存
         Delete "$SMPROGRAMS\$R1.lnk"
         Delete "$DESKTOP\$R1.lnk"
         ; 优先创建指向统一母包 firefly-ai-folder.exe 的快捷方式，若不存在则回退兼容旧版可执行文件名
