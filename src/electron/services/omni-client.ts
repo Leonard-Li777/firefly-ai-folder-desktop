@@ -204,6 +204,7 @@ export interface OmniPassageMatch {
 export interface OmniMatchPassagesResponse {
   matches: OmniPassageMatch[]
   durationMs: number
+  error?: string
 }
 
 /**
