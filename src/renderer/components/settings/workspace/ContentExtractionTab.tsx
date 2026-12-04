@@ -324,14 +324,12 @@ export const ContentExtractionTab: React.FC<ContentExtractionTabProps> = ({
         </div>
       )}
 
-      {/* 主卡片 */}
-      <Card className="p-5 space-y-6">
-        {/* 小节 1：文档与正文提取 */}
-        <div className="space-y-4">
-          <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-            <FileText className="h-4 w-4 text-primary shrink-0" />
-            <span>{t('文档与正文内容提取')}</span>
-          </div>
+      {/* 卡片 1：文档与正文内容提取 */}
+      <Card className="p-5 bg-card border-border/70 space-y-4">
+        <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+          <FileText className="h-4 w-4 text-primary shrink-0" />
+          <span>{t('文档与正文内容提取')}</span>
+        </div>
 
           {/* 正文提取大小上限 */}
           {(() => {
@@ -397,7 +395,7 @@ export const ContentExtractionTab: React.FC<ContentExtractionTabProps> = ({
             return (
               <div
                 data-audit-field="maxContentSizeKb"
-                className="p-3.5 rounded-xl bg-muted/20 border border-border/60 space-y-3"
+                className="p-3.5 rounded-xl bg-card border border-border/60 space-y-3"
               >
                 <PolicySliderRow
                   testIdPrefix="max-content-size"
@@ -463,7 +461,7 @@ export const ContentExtractionTab: React.FC<ContentExtractionTabProps> = ({
             return (
               <div
                 data-audit-field="extractPages"
-                className="p-3.5 rounded-xl bg-muted/20 border border-border/60 space-y-3"
+                className="p-3.5 rounded-xl bg-card border border-border/60 space-y-3"
               >
                 <PolicySliderRow
                   testIdPrefix="pdf-extract-pages"
@@ -486,7 +484,7 @@ export const ContentExtractionTab: React.FC<ContentExtractionTabProps> = ({
           {/* 开启 Office 文档封面截图与 LibreOffice 联动 */}
           <div
             data-audit-field="enableOfficeCover"
-            className="p-3.5 rounded-xl bg-muted/20 border border-border/60 space-y-3"
+            className="p-3.5 rounded-xl bg-card border border-border/60 space-y-3"
           >
             <div className="flex items-center justify-between">
               <div className="space-y-1 pr-4">
@@ -603,19 +601,19 @@ export const ContentExtractionTab: React.FC<ContentExtractionTabProps> = ({
               </div>
             )}
           </div>
-        </div>
+      </Card>
 
-        {/* 小节 2：OCR 识别与处理 */}
-        <div className="space-y-4 pt-3 border-t border-border/60">
-          <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-            <ScanText className="h-4 w-4 text-primary shrink-0" />
-            <span>{t('图片与文档文字识别')}</span>
-          </div>
+      {/* 卡片 2：图片与文档文字识别 */}
+      <Card className="p-5 bg-card border-border/70 space-y-4">
+        <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+          <ScanText className="h-4 w-4 text-primary shrink-0" />
+          <span>{t('图片与文档文字识别')}</span>
+        </div>
 
           {/* 开启图片 OCR 识别 */}
           <div
             data-audit-field="enableImageOcr"
-            className="flex items-center justify-between p-3.5 rounded-xl bg-muted/20 border border-border/60"
+            className="flex items-center justify-between p-3.5 rounded-xl bg-card border border-border/60"
           >
             <div className="space-y-1 pr-4">
               <div className="flex items-center gap-1.5">
@@ -638,7 +636,7 @@ export const ContentExtractionTab: React.FC<ContentExtractionTabProps> = ({
           {/* 文档 OCR 识别数量上限 */}
           <div
             data-audit-field="maxDocumentOcrItems"
-            className="p-3.5 rounded-xl bg-muted/20 border border-border/60 space-y-3"
+            className="p-3.5 rounded-xl bg-card border border-border/60 space-y-3"
           >
             {(() => {
               const OCR_STOPS: ReadonlyArray<number> = [
@@ -711,7 +709,7 @@ export const ContentExtractionTab: React.FC<ContentExtractionTabProps> = ({
           {/* OCR 识别精度卡片 */}
           <div
             data-audit-field="ocrModelSize"
-            className="p-3.5 rounded-xl bg-muted/20 border border-border/60 space-y-3"
+            className="p-3.5 rounded-xl bg-card border border-border/60 space-y-3"
           >
             <div className="flex items-center gap-1.5">
               <Label className="text-sm font-medium">{t('文字识别清晰度')}</Label>
@@ -816,36 +814,33 @@ export const ContentExtractionTab: React.FC<ContentExtractionTabProps> = ({
               </div>
             </div>
           </div>
-        </div>
+      </Card>
 
-        {/* 小节 3：重新分析复用数据开关 */}
-        <div className="pt-3 border-t border-border/60">
-          <div
-            data-audit-field="reuseBasicAnalysisData"
-            className="flex items-center justify-between p-3.5 rounded-xl bg-muted/20 border border-border/60"
-          >
-            <div className="space-y-1 pr-4">
-              <div className="flex items-center gap-1.5">
-                <Label htmlFor="reuse-basic-data-switch" className="text-sm font-medium">
-                  {t('重新分析时复用数据')}
-                </Label>
-                <HelpTooltip
-                  content={t(
-                    '如果文件已更新，请关闭此项；否则已存在的基础信息（文件类型、缩略图、元数据、正文）将直接复用，加速分析。'
-                  )}
-                />
-              </div>
-              <p className="text-xs text-muted-foreground">
-                {t('分析大幅提速，跳过已存在的基础客观信息提取阶段')}
-              </p>
-            </div>
-            <Switch
-              id="reuse-basic-data-switch"
-              checked={currentReuseBasicData}
-              onCheckedChange={checked => handleParamChange('reuseBasicAnalysisData', checked)}
+      {/* 卡片 3：重新分析时复用数据 */}
+      <Card
+        data-audit-field="reuseBasicAnalysisData"
+        className="p-5 bg-card border-border/70 flex items-center justify-between gap-4"
+      >
+        <div className="space-y-1 pr-4">
+          <div className="flex items-center gap-1.5">
+            <Label htmlFor="reuse-basic-data-switch" className="text-sm font-medium">
+              {t('重新分析时复用数据')}
+            </Label>
+            <HelpTooltip
+              content={t(
+                '如果文件已更新，请关闭此项；否则已存在的基础信息（文件类型、缩略图、元数据、正文）将直接复用，加速分析。'
+              )}
             />
           </div>
+          <p className="text-xs text-muted-foreground">
+            {t('分析大幅提速，跳过已存在的基础客观信息提取阶段')}
+          </p>
         </div>
+        <Switch
+          id="reuse-basic-data-switch"
+          checked={currentReuseBasicData}
+          onCheckedChange={checked => handleParamChange('reuseBasicAnalysisData', checked)}
+        />
       </Card>
     </div>
   )
