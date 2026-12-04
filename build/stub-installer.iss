@@ -344,6 +344,17 @@ begin
       Abort();
     end;
 
+    // 覆盖旧版（如 4.0.0）时旧卸载程序可能清空 .region_cn / app_env.json，安装完成后补写兜底
+    if not SaveStringToFile(EnvFile, '{"region": "' + LowerCase('{#APP_REGION}') + '"}', False) then
+      Log('安装后补写 app_env.json 失败: ' + EnvFile);
+    if IsCN() then
+    begin
+      if not SaveStringToFile(TargetDir + '\.region_cn', '1', False) then
+        Log('安装后补写 .region_cn 失败: ' + TargetDir + '\.region_cn');
+    end
+    else
+      DeleteFile(TargetDir + '\.region_cn');
+
     // 5. 清理临时安装母包，防止占用 700MB+ 临时磁盘，并将进度条平滑置满
     DeleteFile(DownloadedFile);
     WizardForm.ProgressGauge.Style := npbstNormal;
