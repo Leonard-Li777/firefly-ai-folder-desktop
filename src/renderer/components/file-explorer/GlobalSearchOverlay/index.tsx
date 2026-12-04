@@ -37,7 +37,7 @@ const CLIP_COLD_HINT_TIMEOUT_MS = 6000
 /**
  * 语义分析（Phase 2）安全超时熔断阈值。
  */
-export const SEMANTIC_SEARCH_TIMEOUT_MS = 6000
+const SEMANTIC_SEARCH_TIMEOUT_MS = 6000
 
 // 匹配度滑块分区色带：20%~27% 宽泛(琥珀) -> 28%~42% 推荐最优(绿) -> 43%~60% 精准(蓝)。
 // 经项目级 Slider 原语（ui/slider.tsx 单一事实源）的 gradient 填充形态消费。
@@ -137,11 +137,55 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
   // 记录搜索经历的历史相位（用于 DOM 属性与测试断言回溯）
   const [searchHistory, setSearchHistory] = useState<string[]>(['idle'])
   const applyCommit = useCallback((commit: SearchCommit) => {
+    searchCommitRef.current = commit
     setSearchCommit(commit)
     setSearchHistory(prev =>
       prev[prev.length - 1] === commit.phase ? prev : [...prev, commit.phase]
     )
   }, [])
+
+  /**
+   * 同步冻结当前已上屏搜索结果：
+   * - 仅绑定已上屏序号 displayedSeqRef.current（防止新键入递增 seq 瞬间误冻新搜索）
+   * - 先写同步 ref（frozenSeqRef / handledPhase2SeqRef / commit.phase='cancelled'）再更新 UI state
+   * - 严禁调用 preventDefault / stopPropagation，保障点击与拖拽无损
+   */
+  const freezeDisplayedResults = useCallback(() => {
+    const displayedSeq = displayedSeqRef.current
+    if (
+      !isSearchActive ||
+      displayedSeq <= 0 ||
+      searchCommitRef.current.requestId !== displayedSeq ||
+      (searchCommitRef.current.phase !== 'lexical' && searchCommitRef.current.phase !== 'vector')
+    ) {
+      return
+    }
+    const activeCtx: ActiveSearchContext = {
+      requestId: displayedSeq,
+      epoch: searchCommitRef.current.requestEpoch
+    }
+    const cancelledCommit: SearchCommit = {
+      ...searchCommitRef.current,
+      rev: searchCommitRef.current.rev + 1,
+      phase: 'cancelled'
+    }
+    if (shouldApplySearchCommit(activeCtx, searchCommitRef.current, cancelledCommit)) {
+      frozenSeqRef.current = displayedSeq
+      handledPhase2SeqRef.current = Math.max(handledPhase2SeqRef.current, displayedSeq)
+      if (semanticTimeoutRef.current) {
+        clearTimeout(semanticTimeoutRef.current)
+        semanticTimeoutRef.current = null
+      }
+      if (clipHintTimeoutRef.current) {
+        clearTimeout(clipHintTimeoutRef.current)
+        clipHintTimeoutRef.current = null
+      }
+      setIsClipColdLoading(false)
+      applyCommit(cancelledCommit)
+      setIsLoading(false)
+      setSettledSeq(displayedSeq)
+    }
+  }, [isSearchActive, applyCommit])
 
   /**
    * pointerdown 捕获阶段立即中断流并锁定 cancelled 终态 (Spec §3.3 / TEST-UI-SEARCH-04)
@@ -150,30 +194,30 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
   const handlePointerDownCapture = useCallback(
     (e: React.PointerEvent) => {
       const target = e.target as HTMLElement | null
-      const card = target?.closest('[data-path]')
-      if (
-        card &&
-        isSearchActive &&
-        searchCommitRef.current.phase !== 'fusion' &&
-        searchCommitRef.current.phase !== 'failed' &&
-        searchCommitRef.current.phase !== 'cancelled'
-      ) {
-        const activeCtx: ActiveSearchContext = {
-          requestId: searchSeqRef.current,
-          epoch: searchCommitRef.current.requestEpoch
-        }
-        const cancelledCommit: SearchCommit = {
-          ...searchCommitRef.current,
-          rev: searchCommitRef.current.rev + 1,
-          phase: 'cancelled'
-        }
-        if (shouldApplySearchCommit(activeCtx, searchCommitRef.current, cancelledCommit)) {
-          applyCommit(cancelledCommit)
-          setIsLoading(false)
-        }
+      if (target?.closest('[data-path]')) {
+        freezeDisplayedResults()
       }
     },
-    [isSearchActive, applyCommit]
+    [freezeDisplayedResults]
+  )
+
+  const handleKeyDownCapture = useCallback(
+    (e: React.KeyboardEvent) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ') {
+        freezeDisplayedResults()
+      }
+    },
+    [freezeDisplayedResults]
+  )
+
+  const handleContextMenuCapture = useCallback(
+    (e: React.MouseEvent) => {
+      const target = e.target as HTMLElement | null
+      if (target?.closest('[data-path]')) {
+        freezeDisplayedResults()
+      }
+    },
+    [freezeDisplayedResults]
   )
 
   /**
@@ -184,6 +228,11 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
   const [isClipColdLoading, setIsClipColdLoading] = useState(false)
 
   const searchSeqRef = useRef(0)
+  /** 已上屏结果所属序号（在 setSearchResults 之前同步写入，供点击冻结精准绑定） */
+  const displayedSeqRef = useRef<number>(-1)
+  /** 用户交互冻结的序号（同步 ref 单一判定源；新搜索递增 seq 时重置为 -1） */
+  const frozenSeqRef = useRef<number>(-1)
+  const searchResultsRef = useRef<FileItem[]>([])
   const handledPhase2SeqRef = useRef<number>(-1)
   /** phase3 独立序号守卫 —— 不得复用 handledPhase2SeqRef */
   const handledPhase3SeqRef = useRef<number>(-1)
@@ -233,6 +282,9 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
           highlightRange: prevPageFile?.highlightRange
         })
       }
+      displayedSeqRef.current = -1
+      frozenSeqRef.current = -1
+      searchResultsRef.current = []
       setSearchResults([])
       setActiveItem(null)
       setSelectedFiles([])
@@ -318,7 +370,9 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
       const existingPaths = new Set(prev.map(item => item.path))
       const fresh = appendedItems.filter(item => item && item.path && !existingPaths.has(item.path))
       if (!fresh.length) return prev
-      return [...prev, ...fresh]
+      const next = [...prev, ...fresh]
+      searchResultsRef.current = next
+      return next
     })
   }, [])
 
@@ -344,9 +398,9 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
           rev: searchCommitRef.current.rev + 1,
           query: globalSearchKeyword.trim(),
           phase: 'failed',
-          lexicalCount: searchResults.length,
+          lexicalCount: searchResultsRef.current.length,
           vectorCount: 0,
-          fusedCount: searchResults.length,
+          fusedCount: searchResultsRef.current.length,
           vectorSkipped: false,
           errorCode: payload.errorCode,
           errorMessage: payload.errorMessage
@@ -377,8 +431,14 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
         }
 
         if (shouldApplySearchCommit(activeCtx, searchCommitRef.current, incoming)) {
+          const phase1Items = payload.items || []
+          // 先写同步 ref 再触发 setState，消除 1 帧微任务竞态窗口
+          if (hasItems) {
+            displayedSeqRef.current = payload.seq
+          }
+          searchResultsRef.current = phase1Items
           applyCommit(incoming)
-          setSearchResults(payload.items || [])
+          setSearchResults(phase1Items)
           setIsLoading(!hasItems)
 
           if (payload.tokens && payload.tokens.length > 0) {
@@ -387,6 +447,7 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
 
           if (semanticTimeoutRef.current) {
             clearTimeout(semanticTimeoutRef.current)
+            semanticTimeoutRef.current = null
           }
           semanticTimeoutRef.current = setTimeout(() => {
             if (
@@ -412,6 +473,13 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
           }, SEMANTIC_SEARCH_TIMEOUT_MS)
         }
       } else if (payload.phase === 'phase2') {
+        if (
+          frozenSeqRef.current === payload.seq ||
+          handledPhase2SeqRef.current >= payload.seq ||
+          searchCommitRef.current.phase === 'cancelled'
+        ) {
+          return
+        }
         const incomingItemsCount = (payload.items || []).length
         const hasPendingClip = Boolean(payload.clipPending)
 
@@ -436,6 +504,12 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
         }
 
         if (shouldApplySearchCommit(activeCtx, searchCommitRef.current, incoming)) {
+          const phase2Items = payload.items || []
+          handledPhase2SeqRef.current = payload.seq
+          if (incomingItemsCount > 0) {
+            displayedSeqRef.current = payload.seq
+          }
+          searchResultsRef.current = phase2Items
           applyCommit(incoming)
 
           if (clipHintTimeoutRef.current) {
@@ -469,17 +543,20 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
             setSettledSeq(payload.seq)
           }
 
-          if (handledPhase2SeqRef.current !== payload.seq) {
-            handledPhase2SeqRef.current = payload.seq
-            handlePhase2Replace(payload.items || [])
-          }
+          handlePhase2Replace(phase2Items)
 
           if (payload.tokens && payload.tokens.length > 0) {
             useSearchStore.getState().setSearchTokens(payload.tokens)
           }
         }
       } else if (payload.phase === 'phase3') {
-        if (handledPhase3SeqRef.current === payload.seq) return
+        if (
+          handledPhase3SeqRef.current >= payload.seq ||
+          frozenSeqRef.current === payload.seq ||
+          searchCommitRef.current.phase === 'cancelled'
+        ) {
+          return
+        }
         handledPhase3SeqRef.current = payload.seq
 
         if (clipHintTimeoutRef.current) {
@@ -496,16 +573,17 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
           phase: 'fusion',
           lexicalCount: searchCommitRef.current.lexicalCount,
           vectorCount: searchCommitRef.current.vectorCount,
-          fusedCount: searchResults.length + (payload.items?.length || 0),
+          fusedCount: searchResultsRef.current.length + (payload.items?.length || 0),
           vectorSkipped: false,
           clipPending: false
         }
 
         if (shouldApplySearchCommit(activeCtx, searchCommitRef.current, incoming)) {
-          applyCommit(incoming)
           if (payload.items && payload.items.length > 0) {
+            displayedSeqRef.current = payload.seq
             appendPhase3Items(payload.items)
           }
+          applyCommit(incoming)
           setIsLoading(false)
           setSettledSeq(payload.seq)
         }
@@ -523,7 +601,7 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
         clipHintTimeoutRef.current = null
       }
     }
-  }, [handlePhase2Replace, appendPhase3Items, searchResults.length, globalSearchKeyword])
+  }, [handlePhase2Replace, appendPhase3Items, globalSearchKeyword])
 
   // 3. 搜索逻辑：防抖 + 竞态序号锁 + 双阶段全域跨目录检索
   useEffect(() => {
@@ -535,6 +613,9 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
     const keyword = globalSearchKeyword.trim()
     if (!keyword) {
       const nextSeq = ++searchSeqRef.current
+      displayedSeqRef.current = -1
+      frozenSeqRef.current = -1
+      searchResultsRef.current = []
       setSettledSeq(nextSeq)
       setSearchResults([])
       handledPhase2SeqRef.current = -1
@@ -542,6 +623,10 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
       setIsLoading(false)
       setSearchCommit(createInitialSearchCommit(searchCommitRef.current.requestEpoch, nextSeq, ''))
       setSearchHistory(['idle'])
+      if (semanticTimeoutRef.current) {
+        clearTimeout(semanticTimeoutRef.current)
+        semanticTimeoutRef.current = null
+      }
       if (clipHintTimeoutRef.current) {
         clearTimeout(clipHintTimeoutRef.current)
         clipHintTimeoutRef.current = null
@@ -552,6 +637,9 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
 
     if (!workspaceDirectory?.path) {
       const nextSeq = ++searchSeqRef.current
+      displayedSeqRef.current = -1
+      frozenSeqRef.current = -1
+      searchResultsRef.current = []
       setSettledSeq(nextSeq)
       setSearchResults([])
       setIsLoading(false)
@@ -569,6 +657,7 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
 
     setIsLoading(true)
     const currentSeq = ++searchSeqRef.current
+    frozenSeqRef.current = -1
     const activeCtx: ActiveSearchContext = {
       requestId: currentSeq,
       epoch: searchCommitRef.current.requestEpoch
@@ -590,6 +679,12 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
 
         // 仅最新一次请求允许写回 State，防止慢响应覆盖快响应
         if (currentSeq === searchSeqRef.current) {
+          if (
+            frozenSeqRef.current === currentSeq ||
+            searchCommitRef.current.phase === 'cancelled'
+          ) {
+            return
+          }
           const hasPendingClip = Boolean((results as any)?.clipPending)
           const itemsCount = results?.length || 0
 
@@ -598,9 +693,18 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
             semanticTimeoutRef.current = null
           }
 
-          if (handledPhase2SeqRef.current !== currentSeq) {
+          if (
+            handledPhase2SeqRef.current < currentSeq &&
+            frozenSeqRef.current !== currentSeq &&
+            searchCommitRef.current.phase !== 'cancelled'
+          ) {
             handledPhase2SeqRef.current = currentSeq
-            handlePhase2Replace(results || [])
+            const resolvedItems = results || []
+            if (resolvedItems.length > 0) {
+              displayedSeqRef.current = currentSeq
+            }
+            searchResultsRef.current = resolvedItems
+            handlePhase2Replace(resolvedItems)
           }
 
           const targetPhase: SearchPhase = hasPendingClip ? 'vector' : 'fusion'
@@ -672,9 +776,9 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
             rev: searchCommitRef.current.rev + 1,
             query: keyword,
             phase: 'failed',
-            lexicalCount: searchResults.length,
+            lexicalCount: searchResultsRef.current.length,
             vectorCount: 0,
-            fusedCount: searchResults.length,
+            fusedCount: searchResultsRef.current.length,
             vectorSkipped: false,
             errorCode: (error as any)?.code || 'E_SEARCH_FAILED',
             errorMessage: (error as any)?.message || String(error)
@@ -693,7 +797,7 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
           }
         }
       }
-    }, 250)
+    }, 150)
 
     return () => {
       searchSeqRef.current++
@@ -727,26 +831,7 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
   // 用户交互选中/点击项：中断流并锁定 cancelled 终态 (TEST-UI-SEARCH-04)
   const handleFileSelect = useCallback(
     (filesOrItem: FileItem[] | FileItem | null) => {
-      if (
-        isSearchActive &&
-        searchCommitRef.current.phase !== 'fusion' &&
-        searchCommitRef.current.phase !== 'failed' &&
-        searchCommitRef.current.phase !== 'cancelled'
-      ) {
-        const activeCtx: ActiveSearchContext = {
-          requestId: searchSeqRef.current,
-          epoch: searchCommitRef.current.requestEpoch
-        }
-        const cancelledCommit: SearchCommit = {
-          ...searchCommitRef.current,
-          rev: searchCommitRef.current.rev + 1,
-          phase: 'cancelled'
-        }
-        if (shouldApplySearchCommit(activeCtx, searchCommitRef.current, cancelledCommit)) {
-          applyCommit(cancelledCommit)
-          setIsLoading(false)
-        }
-      }
+      freezeDisplayedResults()
 
       if (Array.isArray(filesOrItem)) {
         setSelectedFiles(filesOrItem)
@@ -759,7 +844,7 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
         setActiveItem(null)
       }
     },
-    [isSearchActive, applyCommit]
+    [freezeDisplayedResults]
   )
 
   // 全局搜索浮层未传 onFileDoubleClick，交由 FileList/useFileItemActions 统一路由：
@@ -779,6 +864,8 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
       data-search-rev={searchCommit.rev}
       data-search-history={searchHistory.join(',')}
       onPointerDownCapture={handlePointerDownCapture}
+      onKeyDownCapture={handleKeyDownCapture}
+      onContextMenuCapture={handleContextMenuCapture}
       className={cn(
         'absolute inset-x-0 bottom-0 z-30 bg-background flex flex-col overflow-hidden',
         'animate-in fade-in duration-200'
@@ -847,6 +934,7 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
             showsmartName={true}
             showAnalysisStatus={true}
             isLoading={effectiveIsLoading}
+            loadingMode="non-blocking"
             workspaceDirectoryPath={workspaceDirectory?.path}
             workspaceDirectoryType={workspaceDirectory?.type}
             renderToolbar={layoutContext => (
@@ -866,9 +954,7 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
                   {(searchCommit.phase === 'lexical' || searchCommit.phase === 'vector') && (
                     <span className="text-[10px] px-1.5 py-0.5 rounded bg-violet-500/10 text-violet-600 dark:text-violet-400 border border-violet-500/20 whitespace-nowrap shrink-0 animate-pulse flex items-center gap-1">
                       <span className="inline-block w-1.5 h-1.5 rounded-full bg-violet-500 animate-ping" />
-                      {searchCommit.phase === 'lexical'
-                        ? t('字面检索中...')
-                        : t('深度语义对齐中...')}
+                      {t('深度语义对齐中...')}
                     </span>
                   )}
                   {searchResults.length >= 500 && (

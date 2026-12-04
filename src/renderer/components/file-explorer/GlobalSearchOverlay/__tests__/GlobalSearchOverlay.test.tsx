@@ -420,4 +420,180 @@ describe('GlobalSearchOverlay (Issue 03 / 双阶段流式上屏与呼吸微条)'
       expect.objectContaining({ similarityThreshold: 0.42 })
     )
   })
+
+  it('AC-7: 150ms 防抖触发，点击卡片或键盘 ArrowDown 冻结后同步拦截 phase2、phase3 与 invoke 返回，且 6000ms 定时器无泄漏', async () => {
+    let resolveInvoke!: (v: any) => void
+    ;(window as any).electronAPI.searchWorkspaceFiles = vi.fn(
+      () =>
+        new Promise(res => {
+          resolveInvoke = res
+        })
+    )
+
+    render(<GlobalSearchOverlay workspaceDirectory={mockWorkspace} />)
+
+    act(() => {
+      useSearchStore.setState({ globalSearchKeyword: '季度财报' })
+    })
+
+    // 149ms 尚未触发，150ms 准时触发
+    await act(async () => {
+      vi.advanceTimersByTime(149)
+    })
+    expect(window.electronAPI!.searchWorkspaceFiles).not.toHaveBeenCalled()
+    await act(async () => {
+      vi.advanceTimersByTime(1)
+    })
+    expect(window.electronAPI!.searchWorkspaceFiles).toHaveBeenCalledTimes(1)
+
+    const seq = (window.electronAPI!.searchWorkspaceFiles as any).mock.calls[0][2].seq
+
+    // Phase 1 上屏
+    act(() => {
+      progressCallback?.({
+        phase: 'phase1',
+        seq,
+        items: [{ id: '1', path: 'C:\\Work\\q1-report.pdf', name: 'q1-report.pdf' } as any],
+        total: 1
+      })
+    })
+    expect(screen.getByText('q1-report.pdf')).toBeInTheDocument()
+    expect(screen.getByText('深度语义对齐中...')).toBeInTheDocument()
+
+    // 用户点击 [data-path] 卡片触发冻结
+    fireEvent.pointerDown(screen.getByText('q1-report.pdf'))
+    expect(screen.queryByText('深度语义对齐中...')).toBeNull()
+
+    // 随后推送 phase2、phase3 与 invoke 返回 —— 全部被拦截，列表不被覆盖
+    act(() => {
+      progressCallback?.({
+        phase: 'phase2',
+        seq,
+        items: [{ id: '2', path: 'C:\\Work\\replaced.pdf', name: 'replaced.pdf' } as any],
+        total: 1
+      })
+      progressCallback?.({
+        phase: 'phase3',
+        seq,
+        items: [{ id: '3', path: 'C:\\Work\\clip.jpg', name: 'clip.jpg' } as any],
+        total: 1
+      })
+    })
+    await act(async () => {
+      resolveInvoke([{ id: '4', path: 'C:\\Work\\invoke.pdf', name: 'invoke.pdf' }])
+      await Promise.resolve()
+    })
+
+    expect(screen.getByTestId('file-count')).toHaveTextContent('1')
+    expect(screen.getByText('q1-report.pdf')).toBeInTheDocument()
+    expect(screen.queryByText('replaced.pdf')).toBeNull()
+    expect(screen.queryByText('clip.jpg')).toBeNull()
+    expect(screen.queryByText('invoke.pdf')).toBeNull()
+  })
+
+  it('AC-7(键盘冻结): 键盘 ArrowDown 冻结后同步拦截 phase2、phase3 与 invoke 返回', async () => {
+    let resolveInvoke!: (v: any) => void
+    ;(window as any).electronAPI.searchWorkspaceFiles = vi.fn(
+      () =>
+        new Promise(res => {
+          resolveInvoke = res
+        })
+    )
+
+    render(<GlobalSearchOverlay workspaceDirectory={mockWorkspace} />)
+
+    act(() => {
+      useSearchStore.setState({ globalSearchKeyword: '年度预算' })
+    })
+    await act(async () => {
+      vi.advanceTimersByTime(150)
+    })
+    expect(window.electronAPI!.searchWorkspaceFiles).toHaveBeenCalledTimes(1)
+
+    const seq = (window.electronAPI!.searchWorkspaceFiles as any).mock.calls[0][2].seq
+
+    act(() => {
+      progressCallback?.({
+        phase: 'phase1',
+        seq,
+        items: [{ id: '1', path: 'C:\\Work\\budget-2025.xlsx', name: 'budget-2025.xlsx' } as any],
+        total: 1
+      })
+    })
+    expect(screen.getByText('budget-2025.xlsx')).toBeInTheDocument()
+    expect(screen.getByText('深度语义对齐中...')).toBeInTheDocument()
+
+    // 键盘 ArrowDown 触发捕获阶段冻结
+    fireEvent.keyDown(screen.getByTestId('global-search-overlay'), { key: 'ArrowDown' })
+    expect(screen.queryByText('深度语义对齐中...')).toBeNull()
+    expect(screen.getByTestId('global-search-overlay')).toHaveAttribute(
+      'data-search-phase',
+      'cancelled'
+    )
+
+    // 随后推送 phase2、phase3 与 invoke 返回 —— 全部被拦截
+    act(() => {
+      progressCallback?.({
+        phase: 'phase2',
+        seq,
+        items: [{ id: '2', path: 'C:\\Work\\p2-overwrite.xlsx', name: 'p2-overwrite.xlsx' } as any],
+        total: 1
+      })
+      progressCallback?.({
+        phase: 'phase3',
+        seq,
+        items: [{ id: '3', path: 'C:\\Work\\p3-clip.png', name: 'p3-clip.png' } as any],
+        total: 1
+      })
+    })
+    await act(async () => {
+      resolveInvoke([{ id: '4', path: 'C:\\Work\\invoke-late.xlsx', name: 'invoke-late.xlsx' }])
+      await Promise.resolve()
+    })
+
+    expect(screen.getByTestId('file-count')).toHaveTextContent('1')
+    expect(screen.getByText('budget-2025.xlsx')).toBeInTheDocument()
+    expect(screen.queryByText('p2-overwrite.xlsx')).toBeNull()
+    expect(screen.queryByText('p3-clip.png')).toBeNull()
+    expect(screen.queryByText('invoke-late.xlsx')).toBeNull()
+  })
+
+  it('AC-7(定时器无泄漏): 连续搜索 3 次并挂起 Omni 6000ms，活跃定时器数量 <= 1 且 6100ms 后收敛', async () => {
+    render(<GlobalSearchOverlay workspaceDirectory={mockWorkspace} />)
+
+    for (const kw of ['连续词一', '连续词二', '连续词三']) {
+      act(() => {
+        useSearchStore.setState({ globalSearchKeyword: kw })
+      })
+      await act(async () => {
+        vi.advanceTimersByTime(150)
+      })
+      const calls = (window.electronAPI!.searchWorkspaceFiles as any).mock.calls
+      const seq = calls[calls.length - 1][2].seq
+      act(() => {
+        progressCallback?.({
+          phase: 'phase1',
+          seq,
+          items: [{ id: `id-${seq}`, path: `C:\\Work\\${kw}.txt`, name: `${kw}.txt` } as any],
+          total: 1
+        })
+      })
+    }
+
+    expect(window.electronAPI!.searchWorkspaceFiles).toHaveBeenCalledTimes(3)
+    expect(screen.getByText('连续词三.txt')).toBeInTheDocument()
+    expect(screen.getByText('深度语义对齐中...')).toBeInTheDocument()
+    expect(vi.getTimerCount()).toBeLessThanOrEqual(1)
+
+    await act(async () => {
+      vi.advanceTimersByTime(6100)
+    })
+
+    expect(screen.queryByText('深度语义对齐中...')).toBeNull()
+    expect(screen.getByTestId('global-search-overlay')).toHaveAttribute(
+      'data-search-phase',
+      'fusion'
+    )
+    expect(vi.getTimerCount()).toBe(0)
+  })
 })

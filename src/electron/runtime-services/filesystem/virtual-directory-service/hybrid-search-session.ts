@@ -145,7 +145,8 @@ export class HybridSearchSession {
     if (params.exactMinScore) {
       filterByEligibility = true
       minScore =
-        typeof params.similarityThreshold === 'number' && Number.isFinite(params.similarityThreshold)
+        typeof params.similarityThreshold === 'number' &&
+        Number.isFinite(params.similarityThreshold)
           ? params.similarityThreshold
           : 0.55
       videoMinScore =
@@ -172,7 +173,8 @@ export class HybridSearchSession {
         textCandidates.length > 0 ? Math.max(...textCandidates.map(c => c.vecScore!)) : undefined
 
       const videoCandidatesWithChunks = pool.candidates.filter(
-        c => c.matchedChunk?.similarity !== undefined || c.matchedChunks?.[0]?.similarity !== undefined
+        c =>
+          c.matchedChunk?.similarity !== undefined || c.matchedChunks?.[0]?.similarity !== undefined
       )
       const topVideoChunkScore =
         videoCandidatesWithChunks.length > 0
@@ -211,7 +213,8 @@ export class HybridSearchSession {
         const hasSemanticMatch = typeof c.vecScore === 'number' && c.vecScore >= minScore
         // 通道 4: video_chunk 视频切片物理余弦分 >= effectiveChunkThreshold
         const chunkSim = c.matchedChunk?.similarity ?? c.matchedChunks?.[0]?.similarity
-        const hasVideoChunkMatch = typeof chunkSim === 'number' && chunkSim >= effectiveChunkThreshold
+        const hasVideoChunkMatch =
+          typeof chunkSim === 'number' && chunkSim >= effectiveChunkThreshold
 
         if (!hasLiteralOrFts && !hasClipMatch && !hasSemanticMatch && !hasVideoChunkMatch) {
           continue
@@ -303,22 +306,6 @@ export class HybridSearchSession {
       )
       dbQueryTime += performance.now() - contentStart
     }
-
-    // 批量预查当前页视频覆盖度统计 (FIN-05 / FIN-06)
-    const videoFingerprints = analyzedRefs
-      .filter(ref => {
-        const base = baseItems.get(ref.fileFingerprint)
-        if (!base) return false
-        const ext = (base.extension || '').toLowerCase()
-        return (
-          ['mp4', 'mkv', 'mov', 'avi', 'flv', 'webm', 'wmv'].includes(ext) ||
-          (base as any).category === 'video'
-        )
-      })
-      .map(ref => ref.fileFingerprint)
-    const coverageMap = this.collaborators.fetchVideoCoverageBatch
-      ? this.collaborators.fetchVideoCoverageBatch(videoFingerprints)
-      : new Map<string, import('@firefly/types').VideoCoverageStats>()
 
     const items: FileItem[] = []
     for (const ref of pageRefs) {
@@ -480,7 +467,8 @@ export class HybridSearchSession {
           poolSize: HYBRID_SEARCH_POOL_SIZE,
           similarityThreshold: params.similarityThreshold,
           exactMinScore: params.exactMinScore,
-          videoMinScore: params.videoMinScore
+          videoMinScore: params.videoMinScore,
+          signal: params.signal
         },
         onPhase1
       )

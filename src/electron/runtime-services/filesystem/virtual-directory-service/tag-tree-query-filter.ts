@@ -17,8 +17,18 @@ import { escapeLike, FILE_FILTER_SORT_MAP } from './tag-tree-query-shared'
 import { resolveEffectiveWorkspaceScope } from './dimension-tree-snapshot-helper'
 import type { TagTreeQuery, FilterFilesParams } from './TagTreeQuery'
 
+export interface BuildFilterQueryOptions {
+  /** 跳过重复的 files_meta_fts / files_body_fts 子查询（由 HybridSearchArbiter 独立执行时） */
+  skipFts?: boolean
+  /** 跳过重复的 files_pinyin_fts 子查询（由 HybridSearchArbiter 独立执行时） */
+  skipPinyin?: boolean
+}
+
 export interface TagTreeQueryFilter {
-  buildFilterQuery(params: FilterFilesParams): {
+  buildFilterQuery(
+    params: FilterFilesParams,
+    options?: BuildFilterQueryOptions
+  ): {
     whereClauses: string[]
     queryParams: any[]
     showMissing: boolean
@@ -38,7 +48,10 @@ export interface TagTreeQueryFilter {
 }
 
 export const tagTreeQueryFilterMixin = {
-  buildFilterQuery(params: FilterFilesParams): {
+  buildFilterQuery(
+    params: FilterFilesParams,
+    options?: BuildFilterQueryOptions
+  ): {
     whereClauses: string[]
     queryParams: any[]
     showMissing: boolean
@@ -119,7 +132,7 @@ export const tagTreeQueryFilterMixin = {
 
       let ftsClause = ''
       let sanitizedQuery = ''
-      if (ftsAvailable) {
+      if (ftsAvailable && !options?.skipFts) {
         const safeTerms = [trimmed]
           .map(w => {
             const cleaned = w.replace(/[*^()"\\-]/g, ' ').trim()
@@ -142,7 +155,7 @@ export const tagTreeQueryFilterMixin = {
       // 表不可用（旧库/局部 schema）时跳过，与 ftsClause 同样降级到 LIKE 路
       let pinyinClause = ''
       let pinyinMatchExpr = ''
-      if (plan.isPinyin && this.isPinyinAvailable()) {
+      if (plan.isPinyin && !options?.skipPinyin && this.isPinyinAvailable()) {
         pinyinMatchExpr = plan.pinyinTokens
           .map(t => (t.length >= 3 ? `"${t}"` : `" ${t} "`))
           .join(' OR ')
@@ -474,8 +487,6 @@ export const tagTreeQueryFilterMixin = {
         includeMultimodalContent = false
       } = params
 
-      const { whereClauses, queryParams, showMissing } = this.buildFilterQuery(params)
-
       const sortColumn = FILE_FILTER_SORT_MAP[sortBy] || 'wf.name'
       const safeSortOrder = sortOrder.toLowerCase() === 'desc' ? 'DESC' : 'ASC'
       const limit = params.limit !== undefined ? Math.max(0, params.limit) : Math.max(1, pageSize)
@@ -483,7 +494,7 @@ export const tagTreeQueryFilterMixin = {
         params.offset !== undefined ? Math.max(0, params.offset) : Math.max(0, (page - 1) * limit)
 
       // 混合检索分支：存在非空搜索词时启用（ADR-0039 Hybrid Search Everything）
-      // 编排委托 HybridSearchSession 公开收口：融合排序/去重/分页/回退策略在 Session 单点定义
+      // 先判断搜索词再构建 baseFilter，消除无用的第 1 次含 searchKeyword 的 buildFilterQuery 重复调用
       const searchKeyword = (params.searchKeyword || '').trim()
       if (searchKeyword) {
         return this.hybridSession.runPaged(
@@ -492,6 +503,8 @@ export const tagTreeQueryFilterMixin = {
           this.buildFilterQuery({ ...params, searchKeyword: undefined })
         )
       }
+
+      const { whereClauses, queryParams, showMissing } = this.buildFilterQuery(params)
 
       const whereSql = whereClauses.join(' AND ')
       const needFileContentsJoin = sortBy === 'qualityScore' || includeMultimodalContent

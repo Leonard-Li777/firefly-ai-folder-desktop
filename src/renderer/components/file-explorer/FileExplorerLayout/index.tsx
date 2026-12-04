@@ -97,6 +97,7 @@ export const FileExplorerLayout: React.FC<FileExplorerLayoutProps> = ({
   renderFooter,
   renderEmptyState,
   isLoading = false,
+  loadingMode = 'blocking',
   hasMore,
   onLoadMore,
   sortBy,
@@ -522,7 +523,13 @@ export const FileExplorerLayout: React.FC<FileExplorerLayoutProps> = ({
                       <FileList
                         files={displayFiles}
                         directories={directories}
-                        loading={isLoading}
+                        loading={
+                          isLoading &&
+                          (loadingMode !== 'non-blocking' ||
+                            (currentViewMode === 'search-list'
+                              ? displayFiles.length === 0
+                              : displayFiles.length === 0 && directories.length === 0))
+                        }
                         selectionEnabled={selectionEnabled}
                         selectedFiles={selectedFiles}
                         activeItem={activeItem}
@@ -552,8 +559,8 @@ export const FileExplorerLayout: React.FC<FileExplorerLayoutProps> = ({
                         gridShowFullFileName={gridShowFullFileName}
                         showAnalysisStatus={showAnalysisStatus}
                       />
-                      {/* 已有列表数据但正在切换筛选/刷新时的轻遮罩：保留旧列表防跳动，同时拦截误点击 */}
-                      {isLoading && (
+                      {/* 已有列表数据但正在切换筛选/刷新时的轻遮罩：保留旧列表防跳动，同时拦截误点击；流式搜索 non-blocking 模式严禁渲染 */}
+                      {isLoading && loadingMode !== 'non-blocking' && (
                         <div
                           data-testid="file-list-loading-overlay"
                           aria-busy="true"

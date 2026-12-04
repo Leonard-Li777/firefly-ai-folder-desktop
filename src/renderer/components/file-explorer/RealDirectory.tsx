@@ -10,6 +10,7 @@ import { FileList } from './FileList'
 import { runBatchAnalyze } from './batch-analyze'
 import { useSearchViewAutoSwitch } from './FileList/hooks/useSearchViewAutoSwitch'
 import { FileExplorerLayout } from './FileExplorerLayout'
+import { useRealDirectorySearch } from './hooks/useRealDirectorySearch'
 import { Breadcrumbs } from './Breadcrumbs'
 import { MaterialIcon, cn } from '../../lib/utils'
 import { NoWorkspaceDirectoryMessage } from '../common/NoWorkspaceDirectoryMessage'
@@ -246,113 +247,19 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
   const [navigationTrigger, setNavigationTrigger] = useState<'push' | 'pop'>('push')
   const dropdownRef = useRef<HTMLDivElement>(null)
 
-  // 跨目录搜索状态
-  const [workspaceSearchResults, setWorkspaceSearchResults] = useState<FileType[]>([])
-  const [isSearchingAllDirs, setIsSearchingAllDirs] = useState(false)
-  /** 已完成终态结算的跨目录搜索序号 */
-  const [settledSearchSeq, setSettledSearchSeq] = useState<number>(-1)
-  const searchDebounceRef = useRef<NodeJS.Timeout | null>(null)
-  const searchSeqRef = useRef<number>(0)
-  const isWaitingPhase3Ref = useRef(false)
-  const handledPhase2SeqRef = useRef<number>(-1)
-  const handledPhase3SeqRef = useRef<number>(-1)
-  const clipTimeoutRef = useRef<NodeJS.Timeout | null>(null)
-  /** 冷态视觉模型首次加载兜底超时阈值（与 desktop 侧 CLIP_TEXT_TIMEOUT_COLD_MS 6000ms 对齐） */
-  const CLIP_COLD_TIMEOUT_MS = 6000
-
-  const isRealSearchActive = Boolean(realDirectoryKeyword.trim())
-  const isRealSearchSettled = settledSearchSeq === searchSeqRef.current
-  const effectiveIsSearchingAllDirs = isRealSearchActive
-    ? !isRealSearchSettled || isSearchingAllDirs
-    : false
-
-  // 监听后端两阶段渐进式搜索推流：Phase 1 毫秒级字面命中秒级上屏，Phase 2 语义向量平滑更新，Phase 3 冷态追加
-  useEffect(() => {
-    if (!window.electronAPI?.onSearchProgress) return
-
-    const unsubscribe = window.electronAPI.onSearchProgress(payload => {
-      // 通道守卫：仅消费本真实目录通道或未指定通道的推流，隔离全域搜索浮层推流
-      if (payload.channel && payload.channel !== 'real-directory') return
-      // 丢弃旧序号过时推流，杜绝乱序竞态
-      if (payload.seq !== searchSeqRef.current) return
-
-      if (payload.phase === 'phase1') {
-        if (handledPhase2SeqRef.current === payload.seq) return
-        if (Array.isArray(payload.tokens) && payload.tokens.length > 0) {
-          useSearchStore.getState().setSearchTokens(payload.tokens)
-        }
-        setWorkspaceSearchResults(payload.items as any)
-      } else if (payload.phase === 'phase2') {
-        const incomingItemsCount = (payload.items || []).length
-        const hasPendingClip = Boolean(payload.clipPending)
-
-        if (incomingItemsCount === 0 && hasPendingClip) {
-          isWaitingPhase3Ref.current = true
-          setIsSearchingAllDirs(true)
-          if (clipTimeoutRef.current) clearTimeout(clipTimeoutRef.current)
-          clipTimeoutRef.current = setTimeout(() => {
-            if (searchSeqRef.current === payload.seq) {
-              if (isWaitingPhase3Ref.current) {
-                isWaitingPhase3Ref.current = false
-                setIsSearchingAllDirs(false)
-                setSettledSearchSeq(payload.seq)
-              }
-            }
-          }, CLIP_COLD_TIMEOUT_MS)
-        } else if (!hasPendingClip) {
-          isWaitingPhase3Ref.current = false
-          if (clipTimeoutRef.current) {
-            clearTimeout(clipTimeoutRef.current)
-            clipTimeoutRef.current = null
-          }
-        }
-
-        if (handledPhase2SeqRef.current === payload.seq) return
-        handledPhase2SeqRef.current = payload.seq
-
-        if (Array.isArray(payload.tokens) && payload.tokens.length > 0) {
-          useSearchStore.getState().setSearchTokens(payload.tokens)
-        }
-        setWorkspaceSearchResults(payload.items as any)
-        if (!hasPendingClip || incomingItemsCount > 0) {
-          setIsSearchingAllDirs(false)
-          setSettledSearchSeq(payload.seq)
-        }
-      } else if (payload.phase === 'phase3') {
-        if (handledPhase3SeqRef.current === payload.seq) return
-        handledPhase3SeqRef.current = payload.seq
-        if (clipTimeoutRef.current) {
-          clearTimeout(clipTimeoutRef.current)
-          clipTimeoutRef.current = null
-        }
-        isWaitingPhase3Ref.current = false
-
-        // 工单 13：冷态 CLIP 追加 —— 只把列表里没有的 path 补到尾部。
-        // 先把数据追加到列表，确保数据已上屏，再收回 Loading 态，杜绝空态闪烁
-        if (payload.items && payload.items.length > 0) {
-          setWorkspaceSearchResults(prev => {
-            const incoming = (payload.items || []) as any[]
-            if (!incoming.length) return prev
-            const existingPaths = new Set(prev.map(item => item?.path).filter(Boolean))
-            const fresh = incoming.filter(item => item?.path && !existingPaths.has(item.path))
-            return fresh.length ? ([...prev, ...fresh] as any) : prev
-          })
-        }
-        setIsSearchingAllDirs(false)
-        setSettledSearchSeq(payload.seq)
-      }
-    })
-
-    return () => {
-      if (typeof unsubscribe === 'function') {
-        unsubscribe()
-      }
-      if (clipTimeoutRef.current) {
-        clearTimeout(clipTimeoutRef.current)
-        clipTimeoutRef.current = null
-      }
-    }
-  }, [])
+  // 跨目录渐进式搜索与交互冻结（Spec v1.3 §2.4 抽离自 RealDirectory）
+  const {
+    workspaceSearchResults,
+    isRealSearchActive,
+    effectiveIsSearchingAllDirs,
+    onResultPointerDownCapture,
+    onResultKeyDownCapture,
+    onResultContextMenuCapture
+  } = useRealDirectorySearch({
+    keyword: realDirectoryKeyword,
+    workspacePath: currentWorkspaceDirectory?.path,
+    isSearchOverlayOpen
+  })
 
   const toggleQueue = useAnalysisQueueStore(s => s.toggleQueue)
 
@@ -409,113 +316,6 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
     },
     [setRealDirectoryKeyword]
   )
-
-  // 跨目录搜索：关键词变化时，搜索当前工作空间所有子目录
-  useEffect(() => {
-    if (searchDebounceRef.current) {
-      clearTimeout(searchDebounceRef.current)
-      searchDebounceRef.current = null
-    }
-
-    if (!realDirectoryKeyword.trim() || !currentWorkspaceDirectory?.path) {
-      const nextSeq = ++searchSeqRef.current
-      setSettledSearchSeq(nextSeq)
-      setWorkspaceSearchResults([])
-      if (!isSearchOverlayOpen) useSearchStore.getState().setSearchTokens([])
-      isWaitingPhase3Ref.current = false
-      handledPhase2SeqRef.current = -1
-      handledPhase3SeqRef.current = -1
-      if (clipTimeoutRef.current) {
-        clearTimeout(clipTimeoutRef.current)
-        clipTimeoutRef.current = null
-      }
-      setIsSearchingAllDirs(false)
-      return
-    }
-
-    // 全域搜索浮层活跃时由 GlobalSearchOverlay 主导搜索，避免底层 RealDirectory 同步双发搜索与 match-passages；
-    // 同步推进序号结算并清理残留定时器，防止切换浮层时 effectiveIsSearchingAllDirs 卡在 loading 态
-    if (isSearchOverlayOpen) {
-      const nextSeq = ++searchSeqRef.current
-      setSettledSearchSeq(nextSeq)
-      isWaitingPhase3Ref.current = false
-      handledPhase2SeqRef.current = -1
-      handledPhase3SeqRef.current = -1
-      if (clipTimeoutRef.current) {
-        clearTimeout(clipTimeoutRef.current)
-        clipTimeoutRef.current = null
-      }
-      setIsSearchingAllDirs(false)
-      return
-    }
-
-    const keyword = realDirectoryKeyword.trim()
-    // Spec v1.4 §2.4：发起新搜索前清空旧 searchTokens，消除旧词残留高亮窗口期
-    useSearchStore.getState().setSearchTokens([])
-    setIsSearchingAllDirs(true)
-    const currentSeq = ++searchSeqRef.current
-
-    searchDebounceRef.current = setTimeout(async () => {
-      let results: any = null
-      try {
-        results = await window.electronAPI!.searchWorkspaceFiles(
-          keyword,
-          currentWorkspaceDirectory.path,
-          { stream: true, seq: currentSeq, channel: 'real-directory' }
-        )
-        // 校验序号，防止过时请求覆盖
-        if (currentSeq === searchSeqRef.current) {
-          const hasPendingClip = Boolean((results as any)?.clipPending)
-          const itemsCount = results?.length || 0
-
-          if (handledPhase2SeqRef.current !== currentSeq) {
-            handledPhase2SeqRef.current = currentSeq
-            setWorkspaceSearchResults(results as any)
-          }
-
-          if (hasPendingClip && itemsCount === 0) {
-            isWaitingPhase3Ref.current = true
-            setIsSearchingAllDirs(true)
-            if (clipTimeoutRef.current) clearTimeout(clipTimeoutRef.current)
-            clipTimeoutRef.current = setTimeout(() => {
-              if (searchSeqRef.current === currentSeq) {
-                if (isWaitingPhase3Ref.current) {
-                  isWaitingPhase3Ref.current = false
-                  setIsSearchingAllDirs(false)
-                  setSettledSearchSeq(currentSeq)
-                }
-              }
-            }, CLIP_COLD_TIMEOUT_MS)
-          } else if (!isWaitingPhase3Ref.current) {
-            setIsSearchingAllDirs(false)
-            setSettledSearchSeq(currentSeq)
-          }
-        }
-      } catch (error) {
-        if (currentSeq === searchSeqRef.current) {
-          logger.error(LogCategory.RENDERER, '跨目录搜索失败:', error)
-          setWorkspaceSearchResults([])
-          isWaitingPhase3Ref.current = false
-          setIsSearchingAllDirs(false)
-          setSettledSearchSeq(currentSeq)
-        }
-      } finally {
-        if (currentSeq === searchSeqRef.current) {
-          if (!isWaitingPhase3Ref.current && !(results as any)?.clipPending) {
-            setIsSearchingAllDirs(false)
-            setSettledSearchSeq(currentSeq)
-          }
-        }
-      }
-    }, 300)
-
-    return () => {
-      searchSeqRef.current++
-      if (searchDebounceRef.current) {
-        clearTimeout(searchDebounceRef.current)
-      }
-    }
-  }, [realDirectoryKeyword, currentWorkspaceDirectory?.path, isSearchOverlayOpen])
 
   // 过滤文件和目录（根据搜索关键词）
   const filteredData = useMemo(() => {
@@ -1434,11 +1234,17 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
           />
           <CleanRecommendationBanner />
           <div className="flex-1 flex overflow-hidden relative">
-            <main className="flex-1 min-w-0 bg-[var(--surface-list)] overflow-hidden flex flex-col">
+            <main
+              className="flex-1 min-w-0 bg-[var(--surface-list)] overflow-hidden flex flex-col"
+              onPointerDownCapture={onResultPointerDownCapture}
+              onKeyDownCapture={onResultKeyDownCapture}
+              onContextMenuCapture={onResultContextMenuCapture}
+            >
               <FileExplorerLayout
                 files={filteredData.files}
                 directories={filteredData.directories}
                 isLoading={effectiveIsSearchingAllDirs}
+                loadingMode={isRealSearchActive ? 'non-blocking' : 'blocking'}
                 selectedFiles={selectedFiles}
                 activeItem={selectedItem}
                 onFileSelect={handleFileSelect}
@@ -1484,7 +1290,7 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
                       <>
                         <span className="mx-2 text-border">|</span>
                         <span className="text-primary/80">
-                          {isSearchingAllDirs ? t('搜索中...') : t('已按关键词跨目录搜索')}
+                          {effectiveIsSearchingAllDirs ? t('搜索中...') : t('已按关键词跨目录搜索')}
                         </span>
                       </>
                     )}
