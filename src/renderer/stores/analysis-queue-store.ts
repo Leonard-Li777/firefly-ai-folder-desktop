@@ -6,6 +6,7 @@ import { captureEvent } from '../lib/posthog'
 import { useVirtualDirectoryStore } from './virtual-directory-store'
 import { useSettingsStore } from './settings-store'
 import { notifyCloudAnalyzeSuccess, notifyCloudAnalyzeFailure } from '../lib/cloud-engine-probe'
+import { notifyEnqueueResult } from '../utils/enqueue-notifier'
 import { toast } from '../components/common/Toast'
 import { t } from '@app/languages'
 import {
@@ -397,8 +398,11 @@ export const useAnalysisQueueStore: AnalysisQueueStoreInstance =
      */
     handleConfirmSkip: async () => {
       const { pendingAddItems, confirmModalFiles } = get()
-      const analyzedPaths = new Set(confirmModalFiles.map(f => f.path))
-      const itemsToAdd = pendingAddItems.filter(i => !analyzedPaths.has(i.path))
+      const isPathEqual =
+        window.electronAPI?.utils?.isPathEqual || ((a: string, b: string) => a === b)
+      const itemsToAdd = pendingAddItems.filter(
+        i => !confirmModalFiles.some(f => f?.path && isPathEqual(f.path, i.path))
+      )
 
       // 重置状态并隐藏弹窗
       set({
@@ -411,17 +415,29 @@ export const useAnalysisQueueStore: AnalysisQueueStoreInstance =
       })
 
       if (itemsToAdd.length > 0) {
-        await window.electronAPI!.addToAnalysisQueue(itemsToAdd, false)
-        await get().refresh()
-        await get().start()
-        // 强制以 split 面板形式打开队列，确保用户可见进度
-        useAnalysisQueueStore.setState({
-          viewMode: 'split',
-          isSplitOpen: true,
-          showModal: false,
-          isSplitMinimized: false
-        })
-        window.electronAPI?.setQueueViewMode?.({ mode: 'split', isSplitOpen: true })
+        try {
+          const res = await window.electronAPI!.addToAnalysisQueue(itemsToAdd, false)
+          await get().refresh()
+          if (res && res.addedCount === 0 && res.updatedCount === 0) {
+            notifyEnqueueResult(res)
+            return
+          }
+          await get().start()
+          // 强制以 split 面板形式打开队列，确保用户可见进度
+          useAnalysisQueueStore.setState({
+            viewMode: 'split',
+            isSplitOpen: true,
+            showModal: false,
+            isSplitMinimized: false
+          })
+          window.electronAPI?.setQueueViewMode?.({ mode: 'split', isSplitOpen: true })
+          if (res?.blockedCount > 0) {
+            notifyEnqueueResult(res)
+          }
+        } catch (err: any) {
+          console.error('🖥️ 确认跳过并加入分析队列失败:', err)
+          toast.error(err?.message || t('加入分析队列失败'))
+        }
       } else {
         await get().refresh()
       }
@@ -443,17 +459,29 @@ export const useAnalysisQueueStore: AnalysisQueueStoreInstance =
       })
 
       if (pendingAddItems.length > 0) {
-        await window.electronAPI!.addToAnalysisQueue(pendingAddItems, true)
-        await get().refresh()
-        await get().start()
-        // 强制以 split 面板形式打开队列，确保用户可见进度
-        useAnalysisQueueStore.setState({
-          viewMode: 'split',
-          isSplitOpen: true,
-          showModal: false,
-          isSplitMinimized: false
-        })
-        window.electronAPI?.setQueueViewMode?.({ mode: 'split', isSplitOpen: true })
+        try {
+          const res = await window.electronAPI!.addToAnalysisQueue(pendingAddItems, true)
+          await get().refresh()
+          if (res && res.addedCount === 0 && res.updatedCount === 0) {
+            notifyEnqueueResult(res)
+            return
+          }
+          await get().start()
+          // 强制以 split 面板形式打开队列，确保用户可见进度
+          useAnalysisQueueStore.setState({
+            viewMode: 'split',
+            isSplitOpen: true,
+            showModal: false,
+            isSplitMinimized: false
+          })
+          window.electronAPI?.setQueueViewMode?.({ mode: 'split', isSplitOpen: true })
+          if (res?.blockedCount > 0) {
+            notifyEnqueueResult(res)
+          }
+        } catch (err: any) {
+          console.error('🖥️ 确认全部重新分析失败:', err)
+          toast.error(err?.message || t('加入分析队列失败'))
+        }
       }
     },
 
@@ -575,7 +603,13 @@ export const useAnalysisQueueStore: AnalysisQueueStoreInstance =
                 pendingForceReanalyze: !!forceReanalyze,
                 showConfirmModal: true
               })
-              return { addedCount: 0, updatedCount: 0, blockedCount: 0, blockedWorkspaces: [] }
+              return {
+                addedCount: 0,
+                updatedCount: 0,
+                blockedCount: 0,
+                blockedWorkspaces: [],
+                pendingConfirm: true
+              }
             }
           }
         } catch (err) {
