@@ -251,13 +251,24 @@ export function useOrganizeFiles({ currentVDir }: UseOrganizeFilesParams) {
   }, [rawToOrganizeFiles, stage, organizeFileLimitOverride, bypassCapacityLimit])
 
   // 监听全域智能文件名与文件列表更新事件，实时同步刷新待整理文件列表
+  // 对同批连续触发的 smartname-updated / files-updated 做 300ms 防抖合并，避免单文件分析完成双事件重复拉库
   useEffect(() => {
+    let refreshTimer: ReturnType<typeof setTimeout> | null = null
     const handleFilesRefresh = () => {
-      loadFilesToOrganize()
+      if (refreshTimer) {
+        clearTimeout(refreshTimer)
+      }
+      refreshTimer = setTimeout(() => {
+        refreshTimer = null
+        loadFilesToOrganize()
+      }, 300)
     }
     window.addEventListener('smartname-updated', handleFilesRefresh)
     window.addEventListener('files-updated', handleFilesRefresh)
     return () => {
+      if (refreshTimer) {
+        clearTimeout(refreshTimer)
+      }
       window.removeEventListener('smartname-updated', handleFilesRefresh)
       window.removeEventListener('files-updated', handleFilesRefresh)
     }

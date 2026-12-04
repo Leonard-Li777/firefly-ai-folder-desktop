@@ -791,4 +791,63 @@ describe('SmartClusteringView Component', () => {
     expect(textarea.className).toContain('border-border')
     expect(textarea.className).toContain('shadow-xs')
   })
+
+  it('后台分析队列新增文件导致 fileIds 递增时，不应自动重新聚类刷新目录树', async () => {
+    const { rerender } = render(
+      <SmartClusteringView
+        workspaceId={1}
+        workspaceDirectoryPath="/test/workspace"
+        fileIds={[1, 2]}
+        onSaveVirtualDirectory={mockSaveVirtualDirectory}
+      />
+    )
+
+    await waitFor(() => {
+      expect(screen.getByText('2026年度财务')).toBeInTheDocument()
+    })
+    expect(mockSmartClusterHac).toHaveBeenCalledTimes(1)
+
+    // 模拟后台分析队列逐个完成新文件，fileIds 连续递增
+    rerender(
+      <SmartClusteringView
+        workspaceId={1}
+        workspaceDirectoryPath="/test/workspace"
+        fileIds={[1, 2, 3]}
+        onSaveVirtualDirectory={mockSaveVirtualDirectory}
+      />
+    )
+    rerender(
+      <SmartClusteringView
+        workspaceId={1}
+        workspaceDirectoryPath="/test/workspace"
+        fileIds={[1, 2, 3, 4]}
+        onSaveVirtualDirectory={mockSaveVirtualDirectory}
+      />
+    )
+
+    await new Promise(resolve => setTimeout(resolve, 450))
+    // 仍只触发了首次初始化的 1 次聚类，目录树不被打断刷新
+    expect(mockSmartClusterHac).toHaveBeenCalledTimes(1)
+
+    // 切换工作区时仍应正常重新初始化聚类
+    rerender(
+      <SmartClusteringView
+        workspaceId={2}
+        workspaceDirectoryPath="/test/workspace-2"
+        fileIds={[10, 11]}
+        onSaveVirtualDirectory={mockSaveVirtualDirectory}
+      />
+    )
+
+    await waitFor(() => {
+      expect(mockSmartClusterHac).toHaveBeenCalledTimes(2)
+    })
+    expect(mockSmartClusterHac).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        workspaceId: 2,
+        workspaceDirectoryPath: '/test/workspace-2',
+        fileIds: [10, 11]
+      })
+    )
+  })
 })
