@@ -1,0 +1,88 @@
+name: resource-pipeline
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        {
+          description: 'Target branch',
+          required: true,
+          type: choice,
+          default: 'master',
+          options: ['master', 'release']
+        }
+      mode:
+        {
+          description: 'Run mode',
+          required: true,
+          type: choice,
+          default: 'dry-run',
+          options: ['dry-run', 'proprietary-only', 'full-release']
+        }
+      stages:
+        { description: 'Stages (auto | all | csv)', required: false, default: 'auto', type: string }
+      force: { description: 'Force rebuild', required: false, default: false, type: boolean }
+      repack: { description: 'Force repack', required: false, default: false, type: boolean }
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resource-pipeline-global
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 210
+    steps:
+      - uses: jlumbroso/free-disk-space@main
+        with:
+          { android: true, dotnet: true, haskell: true, large-packages: true, swap-storage: false }
+      - uses: actions/checkout@v4
+        with:
+          {
+            repository: Leonard-Li777/firefly-ai-folder,
+            ref: '${{ inputs.ref }}',
+            token: '${{ secrets.PRO_SUBMODULE_TOKEN }}',
+            submodules: false,
+            fetch-depth: 0,
+            persist-credentials: false
+          }
+      - shell: bash
+        env: { PAT: '${{ secrets.PRO_SUBMODULE_TOKEN }}' }
+        run: git -c "url.https://x-access-token:${PAT}@github.com/.insteadOf=https://github.com/" submodule update --init --recursive 2>>"${RUNNER_TEMP}/private-init.log"
+      - uses: actions/checkout@v4
+        with:
+          {
+            repository: Leonard-Li777/firefly-resources-private,
+            ref: '${{ inputs.ref }}',
+            path: '${{ runner.temp }}/private-res',
+            token: '${{ secrets.PRO_RESOURCES_READ }}',
+            persist-credentials: false
+          }
+      - uses: pnpm/action-setup@v4
+        with: { version: 11.26.0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: '24.15.0', cache: 'pnpm' }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11', cache: 'pip' }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq zstd && pnpm install --frozen-lockfile
+      - name: Run pipeline
+        env:
+          PIPELINE_REF: '${{ inputs.ref }}'
+          PIPELINE_MODE: '${{ inputs.mode }}'
+          PIPELINE_STAGES: '${{ inputs.stages }}'
+          PIPELINE_FORCE: '${{ inputs.force }}'
+          PIPELINE_REPACK: '${{ inputs.repack }}'
+          FIREFLY_PRIVATE_RESOURCES_DIR: '${{ runner.temp }}/private-res'
+          PRO_SUBMODULE_TOKEN: '${{ secrets.PRO_SUBMODULE_TOKEN }}'
+          PRO_RESOURCES_READ: '${{ secrets.PRO_RESOURCES_READ }}'
+          RELEASE_PROMOTE_TOKEN: "${{ inputs.mode != 'dry-run' && secrets.RELEASE_PROMOTE_TOKEN || '' }}"
+          SEMANTIC_PACK_KEY: '${{ secrets.SEMANTIC_PACK_KEY }}'
+          FFP_MASTER_KEY_HEX: '${{ secrets.FFP_MASTER_KEY_HEX }}'
+          OFFLINE_BUNDLE_PRIVATE_KEY: '${{ secrets.OFFLINE_BUNDLE_PRIVATE_KEY }}'
+          R2_ACCOUNT_ID: '${{ secrets.R2_ACCOUNT_ID }}'
+          R2_ACCESS_KEY_ID: '${{ secrets.R2_ACCESS_KEY_ID }}'
+          R2_SECRET_ACCESS_KEY: '${{ secrets.R2_SECRET_ACCESS_KEY }}'
+          R2_BUCKET_NAME: '${{ secrets.R2_BUCKET_NAME }}'
+        run: node apps/desktop/pro/scripts/ci/run-resource-pipeline.js
