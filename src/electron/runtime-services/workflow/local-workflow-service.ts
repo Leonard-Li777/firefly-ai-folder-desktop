@@ -3,11 +3,12 @@
  * 遵循 Spec v1.1 §5、§6 与 Issue 12d 规范：
  * 负责 .ffw 声明式归档包的流式安全导入导出、插件依赖审查、以及工作流持久化调度
  */
-import type {
-  WorkflowTemplateManifest,
-  WorkflowArchivePackage,
-  WorkflowImportResult,
-  LocalWorkflowRecord
+import {
+  sanitizeWorkspaceAIConfig,
+  type WorkflowTemplateManifest,
+  type WorkflowArchivePackage,
+  type WorkflowImportResult,
+  type LocalWorkflowRecord
 } from '@firefly/types'
 import {
   readWorkflowArchive,
@@ -16,9 +17,8 @@ import {
   logger,
   LogCategory
 } from '@firefly/shared'
-// .ffw 导入清洗依赖（SLICE-07）：消毒清洗、插件白名单字典与官方预设版本号
+// .ffw 导入清洗依赖（SLICE-07）：插件白名单字典与官方预设版本号（消毒清洗统一使用 @firefly/types 权威实现）
 import {
-  sanitizeWorkspaceAIConfig,
   WORKSPACE_CONFIGURABLE_PLUGIN_IDS,
   CURRENT_WORKFLOW_PRESET_VERSION
 } from '../../config/local-workflow-source'

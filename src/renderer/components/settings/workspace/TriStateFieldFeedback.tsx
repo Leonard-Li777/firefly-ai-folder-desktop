@@ -159,6 +159,8 @@ function renderInactiveReason(reason: InactiveReasonCode): string | null {
       return t('即将上线 · 已按当前主题为您预先关联，发布后自动就绪')
     case 'ocr_disabled_cascade':
       return t('已关闭图片与文档文字提取，清晰度选项已暂停')
+    case 'analysis_mode_cascade':
+      return t('当前智能分析模式未启用该生成项，已暂停生效')
     default:
       return null
   }

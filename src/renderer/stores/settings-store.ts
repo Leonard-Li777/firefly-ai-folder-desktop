@@ -377,6 +377,10 @@ export const useSettingsStore = create<ISettingsState>()(
       },
 
       setCurrentCategory: category => {
+        if (category === SettingsCategory.ADVANCED_AI_PROMPTS) {
+          void get().openWorkspaceSettings({ targetTab: 'advanced_ai_prompts' })
+          return
+        }
         let targetCategory =
           category === SettingsCategory.ANALYSIS ? SettingsCategory.CONTENT_EXTRACTION : category
         set({
