@@ -1312,7 +1312,7 @@
     "de-DE": "Die ursprüngliche Datei ging auf der Festplatte verloren oder wurde verschoben",
     "fr-FR": "Le fichier original a été perdu ou déplacé sur le disque",
     "ko-KR": "원본 파일이 디스크에서 손실되거나 이동되었습니다",
-    "$files": ["src/renderer/components/file-explorer/FileList/components/GridCell.tsx(6581-6599)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/components/GridCell.tsx(6666-6684)"],
     "$id": 8525,
     "$reviewed": {
       "ar-EG": "2dc18e8e",
@@ -1337,7 +1337,7 @@
     "fr-FR": "Perdu",
     "ko-KR": "손실됨",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/GridCell.tsx(8038-8045)",
+      "src/renderer/components/file-explorer/FileList/components/GridCell.tsx(8123-8130)",
       "src/renderer/components/file-explorer/FileList/components/VirtualRowRenderer.tsx(13138-13145)"
     ],
     "$id": 8527,
@@ -1363,7 +1363,7 @@
     "de-DE": "Vektorähnlichkeit",
     "fr-FR": "Similarité vectorielle",
     "ko-KR": "벡터 유사성",
-    "$files": ["src/renderer/components/file-explorer/FileList/components/GridCell.tsx(8549-8558)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/components/GridCell.tsx(8634-8643)"],
     "$id": 21047,
     "$reviewed": {
       "ar-EG": "50b5c5fd",
@@ -1388,8 +1388,8 @@
     "fr-FR": "Fichier inconnu",
     "ko-KR": "알 수 없는 파일",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/GridCell.tsx(24106-24114)",
-      "src/renderer/components/file-explorer/FileList/components/VirtualMasonryView.tsx(10152-10160)",
+      "src/renderer/components/file-explorer/FileList/components/GridCell.tsx(23659-23667)",
+      "src/renderer/components/file-explorer/FileList/components/VirtualMasonryView.tsx(11518-11526)",
       "src/renderer/components/file-explorer/FileList/components/VirtualRowRenderer.tsx(26839-26847)"
     ],
     "$id": 8511,
@@ -1934,7 +1934,7 @@
     "fr-FR": "Préparation à l'écoulement en cascade...",
     "ko-KR": "폭포수 흐름 준비 중...",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/VirtualMasonryView.tsx(9049-9063)"
+      "src/renderer/components/file-explorer/FileList/components/VirtualMasonryView.tsx(10415-10429)"
     ],
     "$id": 31899,
     "$reviewed": {
