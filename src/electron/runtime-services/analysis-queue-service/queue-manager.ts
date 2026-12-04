@@ -39,11 +39,29 @@ export interface EnqueueResult {
 
 export type { QueueUpdateHint } from '@firefly/types'
 
+type QueueItemWithPriority = AnalysisQueueItem & { priority?: number }
+
+/**
+ * 队列项统一排序比较器（与 QueueDao PREEMPTIVE_ORDER_BY 同源）：
+ * 1. 文件排最前，目录排最后；
+ * 2. 同类型按 priority 降序；
+ * 3. 再按 id 升序。
+ */
+export function compareQueueItems(a: AnalysisQueueItem, b: AnalysisQueueItem): number {
+  const aIsDir = a.itemType === 'directory' ? 1 : 0
+  const bIsDir = b.itemType === 'directory' ? 1 : 0
+  if (aIsDir !== bIsDir) return aIsDir - bIsDir
+  const aPriority = Number((a as QueueItemWithPriority).priority ?? 0)
+  const bPriority = Number((b as QueueItemWithPriority).priority ?? 0)
+  if (aPriority !== bPriority) return bPriority - aPriority
+  return a.id - b.id
+}
+
 export function pickNextPending(items: AnalysisQueueItem[]): AnalysisQueueItem | undefined {
   let best: AnalysisQueueItem | undefined
   for (const item of items) {
     if (item.status !== 'pending') continue
-    if (!best || item.id < best.id) {
+    if (!best || compareQueueItems(item, best) < 0) {
       best = item
     }
   }
@@ -168,8 +186,9 @@ export class QueueManager {
             id: r.id,
             workspaceId: r.workspace_id,
             path: filePath,
-            name: r.file_name,
+            name: r.file_name || r.dir_name,
             size: r.size ?? 0,
+            priority: Number(r.priority ?? 0),
             type: fileExtension, // 文件扩展名，目录时为空
             itemType: itemType, // 'file' 或 'directory'
             taskType,
@@ -216,7 +235,8 @@ export class QueueManager {
         }
       }
 
-      // 重置所有 analyzing 状态的项目为 pending
+      // 重置所有 analyzing 状态的项目为 pending，并保持文件排最前、目录排最后
+      this.queue.sort(compareQueueItems)
       this.rebuildItemIndex()
       this.resetAnalyzingToPending()
 
@@ -296,11 +316,11 @@ export class QueueManager {
       return { addedCount: 0, updatedCount: 0, blockedCount: 0, blockedWorkspaces: [] }
     }
 
-    // 优先处理目录画像，使其先被分析，为后续子文件的分析提供上下文指导与规则约束
-    inputs.sort((a, b) => {
-      if (a.type === 'folder' && b.type !== 'folder') return -1
-      if (a.type !== 'folder' && b.type === 'folder') return 1
-      return 0
+    // 文件分析列表进入排序：文件排最前，目录排最后（同类型保持原相对顺序，不篡改调用方数组）
+    const sortedInputs = [...inputs].sort((a, b) => {
+      const aIsDir = a.type === 'folder' ? 1 : 0
+      const bIsDir = b.type === 'folder' ? 1 : 0
+      return aIsDir - bIsDir
     })
 
     logger.debug(
@@ -339,7 +359,7 @@ export class QueueManager {
       `SELECT id, is_analyzed FROM workspace_files WHERE path = ? AND workspace_id = ?`
     )
 
-    for (const file of inputs) {
+    for (const file of sortedInputs) {
       if (!file.path) continue
       // 统一使用原生路径
       const nativePath = file.path
@@ -588,12 +608,13 @@ export class QueueManager {
               : path.extname(file.nativePath).toLowerCase() || ''
             : ''
 
-        const item: AnalysisQueueItem = {
+        const item: QueueItemWithPriority = {
           id: 0, // 占位，稍后用 dbId 填充
           workspaceId: file.workspaceId,
           path: file.nativePath,
           name: file.name,
           size: file.size,
+          priority: 0,
           type: fileExtension,
           itemType: itemType,
           taskType: 'analysis',
@@ -624,6 +645,12 @@ export class QueueManager {
 
     try {
       transaction?.()
+      if (addedCount > 0 || updatedCount > 0) {
+        this.queue.sort(compareQueueItems)
+        if (updatedCount > 0) {
+          this.rebuildItemIndex()
+        }
+      }
       logger.debug(
         LogCategory.ANALYSIS_QUEUE,
         '[分析队列] 批量操作完成，新增:',
@@ -1050,6 +1077,7 @@ export class QueueManager {
           memoryItem.status = dbItem.status as any
           memoryItem.progress = dbItem.progress || 0
         }
+        ;(memoryItem as QueueItemWithPriority).priority = Number(dbItem.priority ?? 0)
         return true
       })
 
@@ -1058,9 +1086,11 @@ export class QueueManager {
         if (!memoryIds.has(dbItem.id) && dbItem.status !== 'completed') {
           this.queue.push({
             id: dbItem.id,
+            workspaceId: dbItem.workspace_id,
             path: dbItem.file_path || dbItem.dir_path,
             name: dbItem.file_name || dbItem.dir_name,
             size: dbItem.size ?? 0,
+            priority: Number(dbItem.priority ?? 0),
             type: dbItem.file_type || '',
             itemType: dbItem.item_type as 'file' | 'directory',
             taskType: 'analysis',
@@ -1071,9 +1101,10 @@ export class QueueManager {
             updatedAt: dbItem.updated_at ? new Date(dbItem.updated_at).getTime() : Date.now(),
             progress: dbItem.progress || 0,
             isAnalyzed: (dbItem as any).is_analyzed === 1
-          })
+          } as AnalysisQueueItem)
         }
       }
+      this.queue.sort(compareQueueItems)
       this.rebuildItemIndex()
     } catch (e) {
       logger.warn(LogCategory.MAIN, '[QueueManager] 从数据库同步队列项目失败:', e)

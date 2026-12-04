@@ -4,7 +4,8 @@ import { LogCategory, logger } from '@firefly/shared'
 /** 队列任务类型（单一队列表复用） */
 export type AnalysisTaskType = 'analysis'
 
-const PREEMPTIVE_ORDER_BY = `q.priority DESC, q.id ASC`
+// 队列统一排序：文件排最前、目录排最后，同类型按 priority 降序、入队 id 升序
+const PREEMPTIVE_ORDER_BY = `CASE WHEN q.item_type = 'directory' THEN 1 ELSE 0 END ASC, q.priority DESC, q.id ASC`
 
 export class QueueDao {
   constructor(private db: Database) {}
@@ -214,7 +215,7 @@ export class QueueDao {
    * 把失败项重置为 `pending`（可选限定任务类型）。
    *
    * **无需按任务类型拆成多条 UPDATE**：抢占优先序由 `getAnalysisQueue` / `fetchNextQueueItem`
-   * 的 `ORDER BY (CASE WHEN task_type = 'analysis' THEN 0 ELSE 1 END), priority DESC, id ASC`
+   * 的 `ORDER BY CASE WHEN q.item_type = 'directory' THEN 1 ELSE 0 END ASC, q.priority DESC, q.id ASC`
    * 统一保证，与重置语句的先后无关（CONTEXT.md 抢占式单队列调度：硬优先序只有一处定义）。
    */
   retryFailedAnalysis(taskType?: AnalysisTaskType): void {
