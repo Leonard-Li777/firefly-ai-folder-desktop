@@ -17,12 +17,21 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": ["TEXT"],
+      "capabilities": [
+        "TEXT"
+      ],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": ["制限解除", "制限解除", "NSFW", "テキストのみ", "軽量", "CPU動作をサポート"],
+      "tags": [
+        "制限解除",
+        "制限解除",
+        "NSFW",
+        "テキストのみ",
+        "軽量",
+        "CPU動作をサポート"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -42,12 +51,21 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": ["TEXT"],
+      "capabilities": [
+        "TEXT"
+      ],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": ["制限解除", "制限解除", "NSFW", "テキストのみ", "軽量", "CPU動作をサポート"],
+      "tags": [
+        "制限解除",
+        "制限解除",
+        "NSFW",
+        "テキストのみ",
+        "軽量",
+        "CPU動作をサポート"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -67,12 +85,19 @@
       "quantization": "Q4_1",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": ["TEXT"],
+      "capabilities": [
+        "TEXT"
+      ],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
-      "tags": ["軽量", "CPU動作をサポート", "超高速", "テキストのみ"],
+      "tags": [
+        "軽量",
+        "CPU動作をサポート",
+        "超高速",
+        "テキストのみ"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -92,12 +117,19 @@
       "quantization": "Q4_1",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": ["TEXT"],
+      "capabilities": [
+        "TEXT"
+      ],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
-      "tags": ["軽量", "CPU動作をサポート", "超高速", "テキストのみ"],
+      "tags": [
+        "軽量",
+        "CPU動作をサポート",
+        "超高速",
+        "テキストのみ"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -119,12 +151,20 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": ["TEXT", "IMAGE"],
+      "capabilities": [
+        "TEXT",
+        "IMAGE"
+      ],
       "performance": {
         "speed": "very_fast",
         "quality": "high"
       },
-      "tags": ["軽量", "マルチモーダル", "制限解除", "高いコストパフォーマンス"],
+      "tags": [
+        "軽量",
+        "マルチモーダル",
+        "制限解除",
+        "高いコストパフォーマンス"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -143,12 +183,19 @@
       "quantization": "Q4_K_XL",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": ["TEXT"],
+      "capabilities": [
+        "TEXT"
+      ],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
-      "tags": ["軽量", "CPU動作をサポート", "超高速", "テキストのみ"],
+      "tags": [
+        "軽量",
+        "CPU動作をサポート",
+        "超高速",
+        "テキストのみ"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -167,12 +214,20 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": ["TEXT"],
+      "capabilities": [
+        "TEXT"
+      ],
       "performance": {
         "speed": "very_fast",
         "quality": "high"
       },
-      "tags": ["軽量", "CPU動作をサポート", "テキストのみ", "中国語のほうが上手い", "DSpark"],
+      "tags": [
+        "軽量",
+        "CPU動作をサポート",
+        "テキストのみ",
+        "中国語のほうが上手い",
+        "DSpark"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -191,12 +246,20 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": ["TEXT"],
+      "capabilities": [
+        "TEXT"
+      ],
       "performance": {
         "speed": "very_fast",
         "quality": "high"
       },
-      "tags": ["制限解除", "制限解除", "NSFW", "テキストのみ", "中国語のほうが上手い"],
+      "tags": [
+        "制限解除",
+        "制限解除",
+        "NSFW",
+        "テキストのみ",
+        "中国語のほうが上手い"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -215,7 +278,9 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": ["TEXT"],
+      "capabilities": [
+        "TEXT"
+      ],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
@@ -247,12 +312,21 @@
       "quantization": "Q4KM",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": ["TEXT"],
+      "capabilities": [
+        "TEXT"
+      ],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
-      "tags": ["制限解除", "制限解除", "NSFW", "テキストのみ", "軽量", "CPU動作をサポート"],
+      "tags": [
+        "制限解除",
+        "制限解除",
+        "NSFW",
+        "テキストのみ",
+        "軽量",
+        "CPU動作をサポート"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -274,12 +348,21 @@
       "quantization": "Q4_K_S",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
+      "capabilities": [
+        "TEXT",
+        "IMAGE",
+        "AUDIO"
+      ],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": ["マルチモーダル", "疾い", "オーディオ", "英語の方が良い"],
+      "tags": [
+        "マルチモーダル",
+        "疾い",
+        "オーディオ",
+        "英語の方が良い"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 3072
@@ -303,7 +386,10 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 262144,
-      "capabilities": ["TEXT", "IMAGE"],
+      "capabilities": [
+        "TEXT",
+        "IMAGE"
+      ],
       "performance": {
         "speed": "fast",
         "quality": "high"
@@ -340,7 +426,10 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 262144,
-      "capabilities": ["TEXT", "IMAGE"],
+      "capabilities": [
+        "TEXT",
+        "IMAGE"
+      ],
       "performance": {
         "speed": "fast",
         "quality": "high"
@@ -375,12 +464,21 @@
       "quantization": "UD-Q4_K_XL",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
+      "capabilities": [
+        "TEXT",
+        "IMAGE",
+        "AUDIO"
+      ],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": ["マルチモーダル", "疾い", "オーディオ", "英語の方が良い"],
+      "tags": [
+        "マルチモーダル",
+        "疾い",
+        "オーディオ",
+        "英語の方が良い"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 3072
@@ -402,12 +500,21 @@
       "quantization": "I-Mini",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
+      "capabilities": [
+        "TEXT",
+        "IMAGE",
+        "AUDIO"
+      ],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": ["制限解除", "NSFW", "制限解除", "英語の方が良い"],
+      "tags": [
+        "制限解除",
+        "NSFW",
+        "制限解除",
+        "英語の方が良い"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 3072
@@ -429,7 +536,11 @@
       "quantization": "UD-Q4_K_XL",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
+      "capabilities": [
+        "TEXT",
+        "IMAGE",
+        "AUDIO"
+      ],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
@@ -466,7 +577,11 @@
       "quantization": "UD-Q4_K_XL",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
+      "capabilities": [
+        "TEXT",
+        "IMAGE",
+        "AUDIO"
+      ],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
@@ -500,12 +615,20 @@
       "quantization": "UD-Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": ["TEXT", "IMAGE"],
+      "capabilities": [
+        "TEXT",
+        "IMAGE"
+      ],
       "performance": {
         "speed": "slow",
         "quality": "very_high"
       },
-      "tags": ["マルチモーダル", "大きなパラメータ", "高精密", "最強"],
+      "tags": [
+        "マルチモーダル",
+        "大きなパラメータ",
+        "高精密",
+        "最強"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -527,12 +650,22 @@
       "quantization": "Q4_K_P",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": ["TEXT", "IMAGE"],
+      "capabilities": [
+        "TEXT",
+        "IMAGE"
+      ],
       "performance": {
         "speed": "slow",
         "quality": "very_high"
       },
-      "tags": ["制限解除", "制限解除", "NSFW", "マルチモーダル", "大きなパラメータ", "MTP"],
+      "tags": [
+        "制限解除",
+        "制限解除",
+        "NSFW",
+        "マルチモーダル",
+        "大きなパラメータ",
+        "MTP"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -554,12 +687,19 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": ["TEXT", "IMAGE"],
+      "capabilities": [
+        "TEXT",
+        "IMAGE"
+      ],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": ["マルチモーダル", "画像認識", "英語の方が良い"],
+      "tags": [
+        "マルチモーダル",
+        "画像認識",
+        "英語の方が良い"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -581,12 +721,19 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": ["TEXT", "IMAGE"],
+      "capabilities": [
+        "TEXT",
+        "IMAGE"
+      ],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": ["マルチモーダル", "画像認識", "英語の方が良い"],
+      "tags": [
+        "マルチモーダル",
+        "画像認識",
+        "英語の方が良い"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -606,12 +753,19 @@
       "isEmbedding": true,
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": ["TEXT"],
+      "capabilities": [
+        "TEXT"
+      ],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": ["埋め込み", "高精密", "テキストの埋め込み", "4096次元"],
+      "tags": [
+        "埋め込み",
+        "高精密",
+        "テキストの埋め込み",
+        "4096次元"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 512
@@ -631,12 +785,19 @@
       "isEmbedding": true,
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": ["TEXT"],
+      "capabilities": [
+        "TEXT"
+      ],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": ["埋め込み", "高精密", "テキストの埋め込み", "4096次元"],
+      "tags": [
+        "埋め込み",
+        "高精密",
+        "テキストの埋め込み",
+        "4096次元"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 512
