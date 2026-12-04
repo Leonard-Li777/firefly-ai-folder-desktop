@@ -277,6 +277,26 @@ export class ModelCapabilityAdapter extends EventEmitter implements IModelCapabi
     }
   }
 
+  /**
+   * 判断当前生效模型是否属于 MNN-Pocket 系列（单一事实源）
+   * 仅基于模型身份判定，与 AI_SERVICE_MODE 无关，且严格匹配 mnn-pocket（严禁放宽为模糊 pocket）。
+   */
+  async isMnnPocketModel(): Promise<boolean> {
+    const aiServiceMode = ConfigOrchestrator.getInstance().getValue<string>('AI_SERVICE_MODE')
+    const caps = await this.getCapabilities()
+    const parts: string[] = [
+      caps?.modelName || '',
+      (caps as any)?.modelId || '',
+      (caps as any)?.modelPath || ''
+    ]
+    if (aiServiceMode !== 'cloud' && caps?.provider !== 'cloud') {
+      const snapshot = engineBridgeService.getSnapshot()
+      if (snapshot?.model) parts.push(snapshot.model)
+      if (snapshot?.modelName) parts.push(snapshot.modelName)
+    }
+    return parts.join(' ').toLowerCase().includes('mnn-pocket')
+  }
+
   async checkFileTypeSupport(fileType: string, filePath?: string): Promise<boolean> {
     try {
       const filename = filePath || fileType

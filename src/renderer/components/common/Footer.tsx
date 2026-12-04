@@ -226,7 +226,17 @@ export function Footer() {
       const engineErr =
         engineSnapshot?.lastError || engineSnapshot?.raw?.last_error || engineSnapshot?.raw?.error
       if (typeof engineErr === 'string' && engineErr.trim()) {
-        return engineErr.trim()
+        const normalized = ErrorNormalizer.normalize(engineErr.trim(), undefined, 'engine')
+        const completeInfo = ErrorNormalizer.getCompleteErrorInfo(
+          normalized.code || (normalized as any).type
+        )
+        const isKnownType = Boolean(normalized.code) && normalized.code !== 'UNKNOWN_ERROR'
+        const msg =
+          (isKnownType ? completeInfo.userMessage : null) ||
+          normalized.details ||
+          completeInfo.userMessage ||
+          t('AI服务异常')
+        if (typeof msg === 'string' && msg.trim()) return msg.trim()
       }
     }
     return t('AI服务异常')
