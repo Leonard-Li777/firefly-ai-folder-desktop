@@ -87,7 +87,7 @@ export class AutoUpdateService {
   private readonly R2_BASE_URL = 'https://download.iocn.cn/firefly-ai-folder'
   private readonly GITHUB_OWNER = 'Leonard-Li777'
   private readonly GITHUB_REPO = 'firefly-ai-folder-desktop'
-  private readonly PROBE_TIMEOUT_MS = 2500
+  private readonly PROBE_TIMEOUT_MS = 5000
 
   private pollTimer: NodeJS.Timeout | null = null
   private readonly POLL_INTERVAL_MS = 4 * 60 * 60 * 1000 // 4 小时轮询一次
@@ -544,12 +544,28 @@ export class AutoUpdateService {
         await this.initPromise
       }
       const updater = await this.getAutoUpdater()
-      // 手动触发视为显式重试意愿：复位降级旗标，允许重新评估首选源与差分下载，
-      // 避免一次网络抖动将客户端永久钉在全量+备用源（修复 P0-5）。
+      // 每次检查前清空上次缓存的远端指针元数据，避免复用过期版本信息
+      this.lastRemotePointer = null
+
+      // 手动触发视为显式重试意愿：复位降级旗标并切回当前区域默认首选源，
+      // 避免一次网络抖动/回源超时将客户端永久钉在全量+备用源（修复 P0-5）。
       if (manual) {
+        const preferredTrack: UpdateTrack = resolveAppRegion() === 'intl' ? 'github' : 'r2'
         this.hasTriedFailover = false
         this.isFullDownloadFallback = false
         updater.disableDifferentialDownload = false
+        if (this.state.currentTrack !== preferredTrack) {
+          logger.info(
+            LogCategory.SYSTEM,
+            `[AutoUpdater] 手动检查重置更新源: ${this.state.currentTrack} -> ${preferredTrack}`
+          )
+          if (preferredTrack === 'github') {
+            // INTL 轨道 probeEndpoint('github') 仅做 HEAD 探活不改 FeedURL，必须显式切回 github
+            this.configureFeedUrl('github')
+          } else {
+            this.state.currentTrack = preferredTrack
+          }
+        }
       }
 
       // 探针健康预检：仅当首选源「真不可达」且本轮尚未探查时，静默平滑降级。
