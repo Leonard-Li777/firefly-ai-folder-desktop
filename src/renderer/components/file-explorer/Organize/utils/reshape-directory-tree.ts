@@ -20,6 +20,10 @@ export interface ReshapeOptions {
   /** 增量整理场景：各规范化目录路径下需无损保留的历史已归类文件 */
   preservedExistingFilesByPath?: Record<string, any[]>
   fallbackToTop1IfEmpty?: boolean // 当全量或单文件按 y 过滤不及格时，是否将具备物理底限（>=0.05）的 Top-1 作为保底归类（默认 false）
+  /** 低置信区歧义拒识上限（默认 0.58；仅 clampedN === 1 且 top1 < 上限时生效） */
+  ambiguityConfidenceCeiling?: number
+  /** 低置信区 Top1 与同阶段有效 Top2 的最小领先差值（默认 0.03；设为 0 可关闭） */
+  ambiguityMargin?: number
 }
 
 export interface ReshapeResult {
@@ -29,7 +33,10 @@ export interface ReshapeResult {
 
 /** 路径规范化函数：统一转为斜杠并去除首尾空斜杠（仅用于虚拟目录逻辑路径 relative_path） */
 export function normalizePathKey(p: string): string {
-  return p.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '').trim()
+  return p
+    .replace(/\\/g, '/')
+    .replace(/^\/+|\/+$/g, '')
+    .trim()
 }
 
 /** 提取文件唯一标识（严格包含原生物理路径，防跨目录同名文件蒸发） */
@@ -107,12 +114,17 @@ export function reshapeDirectoryTree(options: ReshapeOptions): ReshapeResult {
     userPinnedFileMap,
     rescuePinnedFileMap,
     preservedExistingFilesByPath,
-    fallbackToTop1IfEmpty = false
+    fallbackToTop1IfEmpty = false,
+    ambiguityConfidenceCeiling = 0.58,
+    ambiguityMargin = 0.03
   } = options
 
-  // 1. 约束 y 与 n 在合法区间
+  // 1. 约束 y 与 n 在合法区间，并计算低置信平滑 Margin 门禁间隔
   const clampedY = Math.max(0.05, Math.min(0.9, y))
   const clampedN = Math.max(1, Math.min(5, Math.floor(n)))
+  const marginRamp = Math.max(0, Math.min(1, (clampedY - 0.2) / 0.2))
+  const effectiveMargin = ambiguityMargin > 0 ? ambiguityMargin * marginRamp : 0
+  const MARGIN_EPSILON = 1e-9
 
   // 2. 深拷贝结构树（排除原有的未归类节点，清空所有 files）
   const cloneOutline = (nodes: VirtualDirectoryNode[], parentKey = ''): VirtualDirectoryNode[] => {
@@ -239,21 +251,78 @@ export function reshapeDirectoryTree(options: ReshapeOptions): ReshapeResult {
       rawMatches[fileIdStr] ||
       []
 
-    // 5.3 在实时滑块阈值 clampedY 上执行叶子优先两阶段路由
+    // 5.3 在实时滑块阈值 clampedY 上执行叶子优先两阶段路由 + Smooth Margin Guard
     const hasLeafMetadata = matches.some(m => m.isLeaf !== undefined)
+    const isAliveCandidate = (m: FilePathMatchItem): boolean =>
+      m.score > 0 && nodePathMap.has(normalizePathKey(m.path))
+
+    /**
+     * 低置信单归属平滑歧义判定：
+     * - 仅在 clampedN === 1 && !fallbackToTop1IfEmpty && effectiveMargin > 0 时生效；
+     * - 竞争集限定于同阶段存活目录（防已删目录作幽灵 top2），并排除与 top1 互为祖先/子孙的项。
+     */
+    const isLowConfidenceAmbiguous = (
+      passedInStage: FilePathMatchItem[],
+      stageCompetitors: FilePathMatchItem[]
+    ): boolean => {
+      if (clampedN !== 1 || fallbackToTop1IfEmpty || effectiveMargin <= 0) return false
+      if (passedInStage.length === 0) return false
+      const sortedCompetitors = stageCompetitors
+        .filter(isAliveCandidate)
+        .sort((a, b) => b.score - a.score)
+      if (sortedCompetitors.length < 2) return false
+      const top1 = sortedCompetitors[0]
+      if (top1.score >= ambiguityConfidenceCeiling) return false
+      const norm1 = normalizePathKey(top1.path)
+      const top2 = sortedCompetitors.find(item => {
+        const norm2 = normalizePathKey(item.path)
+        return norm2 !== '' && !isAncestorOrDescendant(norm1, norm2)
+      })
+      if (!top2) return false
+      return top1.score - top2.score < effectiveMargin - MARGIN_EPSILON
+    }
+
     let passed: FilePathMatchItem[]
+    let blockedByMarginGuard = false
     if (hasLeafMetadata) {
-      const leafPassed = matches.filter(m => m.isLeaf !== false && m.score >= clampedY)
-      passed =
-        leafPassed.length > 0
-          ? leafPassed
-          : matches.filter(m => m.isLeaf === false && m.score >= clampedY)
+      const aliveLeaves = matches.filter(m => m.isLeaf !== false && isAliveCandidate(m))
+      const leafPassed = aliveLeaves.filter(m => m.score >= clampedY)
+      if (leafPassed.length > 0) {
+        if (isLowConfidenceAmbiguous(leafPassed, aliveLeaves)) {
+          // Phase A 触发歧义拒识：直接短路落入未归类，严禁回退至 Phase B 父目录
+          passed = []
+          blockedByMarginGuard = true
+        } else {
+          passed = leafPassed
+        }
+      } else {
+        const aliveParents = matches.filter(m => m.isLeaf === false && isAliveCandidate(m))
+        const parentPassed = aliveParents.filter(m => m.score >= clampedY)
+        if (parentPassed.length > 0 && isLowConfidenceAmbiguous(parentPassed, aliveParents)) {
+          passed = []
+          blockedByMarginGuard = true
+        } else {
+          passed = parentPassed
+        }
+      }
     } else {
-      passed = matches.filter(m => m.score >= clampedY)
+      const aliveAll = matches.filter(isAliveCandidate)
+      const allPassed = aliveAll.filter(m => m.score >= clampedY)
+      if (allPassed.length > 0 && isLowConfidenceAmbiguous(allPassed, aliveAll)) {
+        passed = []
+        blockedByMarginGuard = true
+      } else {
+        passed = allPassed
+      }
     }
 
     // 5.3.1 保底防御机制
-    if (passed.length === 0 && fallbackToTop1IfEmpty && matches.length > 0) {
+    if (
+      !blockedByMarginGuard &&
+      passed.length === 0 &&
+      fallbackToTop1IfEmpty &&
+      matches.length > 0
+    ) {
       const sortedMatches = matches.slice().sort((a, b) => b.score - a.score)
       if (sortedMatches[0] && sortedMatches[0].score >= 0.05) {
         passed = [sortedMatches[0]]

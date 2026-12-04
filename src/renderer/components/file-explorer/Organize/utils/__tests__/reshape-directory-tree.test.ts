@@ -200,7 +200,7 @@ describe('reshapeDirectoryTree In-Memory Reshaping Algorithm', () => {
   it('默认情况下（未开启 fallbackToTop1IfEmpty），低于及格线 (score < y) 的文件必须归入未归类节点，不能被错误保底到首个目录', () => {
     const rawMatches = {
       101: [{ path: '01_需求/PRD文档', score: 0.38 }],
-      102: [{ path: '02_设计/原型稿', score: 0.20 }],
+      102: [{ path: '02_设计/原型稿', score: 0.2 }],
       103: []
     }
 
@@ -208,7 +208,7 @@ describe('reshapeDirectoryTree In-Memory Reshaping Algorithm', () => {
       baseTreeOutline: baseOutline,
       rawMatches,
       filesMap,
-      y: 0.50,
+      y: 0.5,
       n: 1
     })
 
@@ -229,7 +229,7 @@ describe('reshapeDirectoryTree In-Memory Reshaping Algorithm', () => {
       baseTreeOutline: baseOutline,
       rawMatches,
       filesMap,
-      y: 0.50,
+      y: 0.5,
       n: 1,
       fallbackToTop1IfEmpty: true
     })
@@ -311,7 +311,14 @@ describe('reshapeDirectoryTree In-Memory Reshaping Algorithm', () => {
         totalSize: 0,
         files: [],
         subdirectories: [
-          { name: '合同', parent: '项目A', fileCount: 0, totalSize: 0, files: [], subdirectories: [] }
+          {
+            name: '合同',
+            parent: '项目A',
+            fileCount: 0,
+            totalSize: 0,
+            files: [],
+            subdirectories: []
+          }
         ]
       },
       {
@@ -321,7 +328,14 @@ describe('reshapeDirectoryTree In-Memory Reshaping Algorithm', () => {
         totalSize: 0,
         files: [],
         subdirectories: [
-          { name: '合同', parent: '项目B', fileCount: 0, totalSize: 0, files: [], subdirectories: [] }
+          {
+            name: '合同',
+            parent: '项目B',
+            fileCount: 0,
+            totalSize: 0,
+            files: [],
+            subdirectories: []
+          }
         ]
       }
     ]
@@ -337,5 +351,140 @@ describe('reshapeDirectoryTree In-Memory Reshaping Algorithm', () => {
     expect(res.tree[0].subdirectories[0].files).toHaveLength(0)
     expect(res.tree[1].subdirectories[0].files.map(f => f.id)).toEqual([101])
   })
-})
 
+  it('Discriminative AC-5: Smooth Margin Guard 低置信歧义短路进未归类且严禁回退父目录', () => {
+    const softwareOutline: VirtualDirectoryNode[] = [
+      {
+        name: '01-常用软件快捷方式',
+        parent: null,
+        fileCount: 0,
+        totalSize: 0,
+        files: [],
+        subdirectories: [
+          {
+            name: '上网与下载工具',
+            parent: '01-常用软件快捷方式',
+            fileCount: 0,
+            totalSize: 0,
+            files: [],
+            subdirectories: []
+          },
+          {
+            name: '系统小工具',
+            parent: '01-常用软件快捷方式',
+            fileCount: 0,
+            totalSize: 0,
+            files: [],
+            subdirectories: []
+          }
+        ]
+      }
+    ]
+    const devFile = { id: 501, name: '[软件]程序开发工具_20260223.lnk', size: 1024 }
+    const rawMatches = {
+      501: [
+        { path: '01-常用软件快捷方式/上网与下载工具', score: 0.48, isLeaf: true },
+        { path: '01-常用软件快捷方式/系统小工具', score: 0.46, isLeaf: true },
+        { path: '01-常用软件快捷方式', score: 0.5, isLeaf: false }
+      ]
+    }
+
+    // 1. y=0.45, n=1: 低置信(0.48 < 0.58)且分差 0.02 < 0.03 -> Phase A 短路落入未归类，严禁回退父目录
+    const resAmbiguous = reshapeDirectoryTree({
+      baseTreeOutline: softwareOutline,
+      rawMatches,
+      filesMap: { 501: devFile },
+      y: 0.45,
+      n: 1
+    })
+    expect(resAmbiguous.unclassifiedCount).toBe(1)
+    expect(resAmbiguous.tree[0].files).toHaveLength(0)
+    expect(resAmbiguous.tree[0].subdirectories[0].files).toHaveLength(0)
+
+    // 2. n=2 多归属模式不触发 Margin Guard
+    const resMulti = reshapeDirectoryTree({
+      baseTreeOutline: softwareOutline,
+      rawMatches,
+      filesMap: { 501: devFile },
+      y: 0.45,
+      n: 2
+    })
+    expect(resMulti.unclassifiedCount).toBe(0)
+    expect(resMulti.tree[0].subdirectories[0].files.map(f => f.id)).toEqual([501])
+    expect(resMulti.tree[0].subdirectories[1].files.map(f => f.id)).toEqual([501])
+
+    // 3. y=0.30 平滑有效间隔为 0.015，分差 0.02 >= 0.015 放行；y=0.20 归零放行
+    const resMidRamp = reshapeDirectoryTree({
+      baseTreeOutline: softwareOutline,
+      rawMatches,
+      filesMap: { 501: devFile },
+      y: 0.3,
+      n: 1
+    })
+    expect(resMidRamp.unclassifiedCount).toBe(0)
+    expect(resMidRamp.tree[0].subdirectories[0].files.map(f => f.id)).toEqual([501])
+
+    // 4. IEEE-754 浮点边界: 0.47 - 0.44 === 0.02999999999999997 应视为 >= 0.03 放行
+    const resFloatBoundary = reshapeDirectoryTree({
+      baseTreeOutline: softwareOutline,
+      rawMatches: {
+        501: [
+          { path: '01-常用软件快捷方式/上网与下载工具', score: 0.47, isLeaf: true },
+          { path: '01-常用软件快捷方式/系统小工具', score: 0.44, isLeaf: true }
+        ]
+      },
+      filesMap: { 501: devFile },
+      y: 0.45,
+      n: 1
+    })
+    expect(resFloatBoundary.unclassifiedCount).toBe(0)
+    expect(resFloatBoundary.tree[0].subdirectories[0].files.map(f => f.id)).toEqual([501])
+
+    // 5. 高置信 (0.72 vs 0.70) 放行不误杀
+    const resHighConf = reshapeDirectoryTree({
+      baseTreeOutline: softwareOutline,
+      rawMatches: {
+        501: [
+          { path: '01-常用软件快捷方式/上网与下载工具', score: 0.72, isLeaf: true },
+          { path: '01-常用软件快捷方式/系统小工具', score: 0.7, isLeaf: true }
+        ]
+      },
+      filesMap: { 501: devFile },
+      y: 0.45,
+      n: 1
+    })
+    expect(resHighConf.unclassifiedCount).toBe(0)
+
+    // 6. 已删除目录不作为幽灵 top2 误杀存活 top1
+    const resDeletedGhost = reshapeDirectoryTree({
+      baseTreeOutline: softwareOutline,
+      rawMatches: {
+        501: [
+          { path: '01-常用软件快捷方式/系统小工具', score: 0.48, isLeaf: true },
+          { path: '01-常用软件快捷方式/已被删除的目录', score: 0.47, isLeaf: true }
+        ]
+      },
+      filesMap: { 501: devFile },
+      y: 0.45,
+      n: 1
+    })
+    expect(resDeletedGhost.unclassifiedCount).toBe(0)
+    expect(resDeletedGhost.tree[0].subdirectories[1].files.map(f => f.id)).toEqual([501])
+
+    // 7. hasLeafMetadata=false 下父子路径不互杀
+    const resNoLeafMeta = reshapeDirectoryTree({
+      baseTreeOutline: baseOutline,
+      rawMatches: {
+        101: [
+          { path: '01_需求/PRD文档', score: 0.5 },
+          { path: '01_需求', score: 0.49 }
+        ]
+      },
+      filesMap: { 101: filesMap[101] },
+      y: 0.45,
+      n: 1
+    })
+    expect(resNoLeafMeta.unclassifiedCount).toBe(0)
+    expect(resNoLeafMeta.tree[0].subdirectories[0].files.map(f => f.id)).toEqual([101])
+  })
+})
