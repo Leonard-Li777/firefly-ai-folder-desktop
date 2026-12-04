@@ -20785,8 +20785,11 @@ export const CURRENT_WORKFLOW_PRESET_VERSION = 2
  * ➔ validateWorkflowMediaConsistency ➔ 烘焙携带 presetVersion: 2 的 WorkspaceConfigReady
  * namingPattern / namingTemplate 由顶层字段权威承载，derivedSnapshot 已彻底删除。
  */
-const buildWorkspaceConfig = (def: LocalWorkflowDefinition): WorkspaceConfigReady => {
-  const preset = getWorkflowAiPresets()[def.aiPresetKey]
+const buildWorkspaceConfig = (
+  def: LocalWorkflowDefinition,
+  presets: Record<WorkflowAIPresetKey, WorkflowAIPreset>
+): WorkspaceConfigReady => {
+  const preset = presets[def.aiPresetKey]
   const baseAi: LocalWorkspaceAIConfig = { ...preset.baseAIConfig, ...(def.aiOverrides || {}) }
   const workflowPluginDefaults: WorkspacePluginId[] = [
     ...(def.enabledWorkspacePlugins ?? preset.workflowPluginDefaults)
@@ -20838,6 +20841,7 @@ export const LOCAL_WORKFLOW_SOURCE = (): Array<{
   /** 目标身份 ID（烘焙期物化为模板 target_identities） */
   targetIdentityIds?: string[]
 }> => {
+  const presets = getWorkflowAiPresets()
   return WORKFLOW_DEFINITIONS.map(def => ({
     id: def.id,
     templateId: def.templateId,
@@ -20852,7 +20856,7 @@ export const LOCAL_WORKFLOW_SOURCE = (): Array<{
     summary: def.summary,
     source: 'official',
     status: 'published',
-    workspace_config: buildWorkspaceConfig(def),
+    workspace_config: buildWorkspaceConfig(def, presets),
     naming_pattern: def.naming_pattern,
     naming_template: def.naming_template,
     preset_directory_tree: def.preset_directory_tree,
@@ -20863,90 +20867,3 @@ export const LOCAL_WORKFLOW_SOURCE = (): Array<{
 
 /** 兼容别名：与旧事实源工厂签名对齐 */
 export const LOCAL_WORKFLOW_CONFIG_SOURCE = LOCAL_WORKFLOW_SOURCE
-
-/** 消毒清洗候选形状（baseAIConfig 本体 + overrides + pluginOverrides 三处） */
-interface SanitizeCandidate {
-  baseAIConfig?: unknown
-  overrides?: unknown
-  pluginOverrides?: unknown
-  [key: string]: unknown
-}
-
-/**
- * 双入口消毒清洗纯函数 (§2.1)：
- * 读入口 parseWorkspaceConfig 产物与写入口 applyPolicyMutation 合并结果统一调用。
- * 1. 从 baseAIConfig 本体与 overrides 两处彻底删除 embeddingProfile、mrlDimension 与历史错误混入的 enabledWorkspacePlugins；
- * 2. 枚举与数值字段统一区间/枚举校准（medium→tiny、70→48、videoQuotaMax [8,240]、ASR 时长 [0,180]）；
- * 3. pluginOverrides 仅保留封闭插件字典内的合法键；空键集收敛为 undefined。
- * 【窄边界局部适配】Group A 合流后切换引用 @firefly/shared 的同名实现并删除本函数。
- */
-export function sanitizeWorkspaceAIConfig<T extends SanitizeCandidate>(candidate: T): T {
-  // 浅拷贝 baseAIConfig 后再清洗，隔离共享常量（如 DEFAULT_UNBOUND_AI_CONFIG）免受原地突变污染
-  const result = candidate as Record<string, unknown>
-  if (result.baseAIConfig && typeof result.baseAIConfig === 'object') {
-    result.baseAIConfig = { ...(result.baseAIConfig as Record<string, unknown>) }
-  }
-
-  // 1. 底座字段与历史双写通道清理
-  const cleanBaseKeys = (obj: unknown): void => {
-    if (obj && typeof obj === 'object') {
-      delete (obj as Record<string, unknown>).embeddingProfile
-      delete (obj as Record<string, unknown>).mrlDimension
-      delete (obj as Record<string, unknown>).enabledWorkspacePlugins
-    }
-  }
-  cleanBaseKeys(result.baseAIConfig)
-  cleanBaseKeys(result.overrides)
-
-  // 2. 枚举与数值字段统一校准（仅 baseAIConfig 本体；overrides 由读取侧 resolveEffectiveAIConfig 兜底）
-  const base = result.baseAIConfig as Record<string, unknown> | undefined
-  if (base && typeof base === 'object') {
-    if (base.ocrModelSize !== 'tiny' && base.ocrModelSize !== 'small') {
-      base.ocrModelSize = 'tiny'
-    }
-    if (base.videoSoftTokenBudget !== 140) {
-      base.videoSoftTokenBudget = 48
-    }
-    if (typeof base.videoQuotaMax !== 'number' || !Number.isFinite(base.videoQuotaMax)) {
-      base.videoQuotaMax = DEFAULT_UNBOUND_AI_CONFIG.videoQuotaMax
-    } else {
-      base.videoQuotaMax = Math.min(240, Math.max(8, Math.round(base.videoQuotaMax as number)))
-    }
-    const rawAnalyzeSec = base.videoAnalyzeDurationSec
-    base.videoAnalyzeDurationSec =
-      typeof rawAnalyzeSec !== 'number' || !Number.isFinite(rawAnalyzeSec)
-        ? 300
-        : Math.min(10800, Math.max(300, Math.round((rawAnalyzeSec as number) / 300) * 300))
-    for (const key of ['videoAsrDurationSec', 'audioAnalysisDurationSec'] as const) {
-      const raw = base[key]
-      if (typeof raw !== 'number' || !Number.isFinite(raw)) {
-        base[key] = 0
-      } else {
-        base[key] = Math.min(180, Math.max(0, Math.round(raw as number)))
-      }
-    }
-  }
-
-  // 3. pluginOverrides 白名单过滤与空键集收敛
-  if (result.pluginOverrides && typeof result.pluginOverrides === 'object') {
-    const cleaned: Record<string, boolean> = {}
-    for (const [key, value] of Object.entries(result.pluginOverrides as Record<string, unknown>)) {
-      if (
-        (WORKSPACE_CONFIGURABLE_PLUGIN_IDS as readonly string[]).includes(key) &&
-        typeof value === 'boolean'
-      ) {
-        cleaned[key] = value
-      }
-    }
-    result.pluginOverrides = Object.keys(cleaned).length > 0 ? cleaned : undefined
-  }
-
-  // overrides 空键集收敛
-  if (result.overrides && typeof result.overrides === 'object') {
-    if (Object.keys(result.overrides as Record<string, unknown>).length === 0) {
-      result.overrides = undefined
-    }
-  }
-
-  return candidate
-}

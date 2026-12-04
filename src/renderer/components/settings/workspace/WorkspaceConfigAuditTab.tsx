@@ -326,6 +326,12 @@ export const WorkspaceConfigAuditTab: React.FC<WorkspaceConfigAuditTabProps> = (
       const isCustom = field.origin === 'user_custom'
       const effectiveStr =
         typeof field.effectiveValue === 'string' ? field.effectiveValue.trim() : ''
+      let shortStatusBadge: string | undefined
+      if (field.applicability === 'degraded') {
+        shortStatusBadge = getShortDegradationBadge(field.degradationReason)
+      } else if (field.applicability === 'cascaded_off') {
+        shortStatusBadge = getShortInactiveBadge(field.inactiveReason)
+      }
       rows.push({
         key: String(fieldKey),
         group: 'advanced_ai_prompts',
@@ -342,12 +348,7 @@ export const WorkspaceConfigAuditTab: React.FC<WorkspaceConfigAuditTabProps> = (
         finalTooltip: effectiveStr || undefined,
         origin: field.origin,
         applicability: field.applicability,
-        shortStatusBadge:
-          field.applicability === 'degraded'
-            ? getShortDegradationBadge(field.degradationReason)
-            : field.applicability === 'cascaded_off'
-              ? getShortInactiveBadge(field.inactiveReason)
-              : undefined,
+        shortStatusBadge,
         fixAction: field.fixAction,
         relatedPluginId: field.relatedPluginId,
         restoreKind: isCustom ? 'ai_field' : undefined

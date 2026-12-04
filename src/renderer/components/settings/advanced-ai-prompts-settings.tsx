@@ -176,17 +176,21 @@ export const AdvancedAIPromptsSettings: React.FC<AdvancedAIPromptsSettingsProps>
       setSavingField(fieldKey)
       try {
         const res = await submitWorkspacePolicyMutation(workspace.id, mutation)
+        const isLatest = seq === reqSeqRef.current[fieldKey]
         if (!res.success) {
           console.warn(`[AdvancedAIPromptsSettings] 保存 ${fieldKey} 失败:`, res.error)
-          toast.error(getMutationErrorText(res, t('保存自定义提示词失败')))
+          if (isLatest) {
+            toast.error(getMutationErrorText(res, t('保存自定义提示词失败')))
+          }
           return
         }
-        if (seq === reqSeqRef.current[fieldKey]) {
-          if (fieldKey === 'qualityScorePrompt') {
-            lastSyncedQualityRef.current = trimmed
-          } else {
-            lastSyncedTagRef.current = trimmed
-          }
+        if (!isLatest) {
+          return
+        }
+        if (fieldKey === 'qualityScorePrompt') {
+          lastSyncedQualityRef.current = trimmed
+        } else {
+          lastSyncedTagRef.current = trimmed
         }
         captureEvent('更新自定义提示词', {
           prompt_type: fieldKey,
@@ -197,7 +201,9 @@ export const AdvancedAIPromptsSettings: React.FC<AdvancedAIPromptsSettingsProps>
         await onConfigSaved?.()
       } catch (err) {
         console.warn(`[AdvancedAIPromptsSettings] 保存 ${fieldKey} 异常:`, err)
-        toast.error(t('保存自定义提示词失败'))
+        if (seq === reqSeqRef.current[fieldKey]) {
+          toast.error(t('保存自定义提示词失败'))
+        }
       } finally {
         if (seq === reqSeqRef.current[fieldKey]) {
           setSavingField(prev => (prev === fieldKey ? null : prev))
