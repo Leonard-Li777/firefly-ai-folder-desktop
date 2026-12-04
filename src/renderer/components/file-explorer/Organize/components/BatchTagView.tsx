@@ -1206,7 +1206,7 @@ export const BatchTagView: React.FC<BatchTagViewProps> = ({
       )}
 
       {/* 2. 顶部工具栏与全局状态卡片 */}
-      <div className="p-4 border-b border-border/50 bg-muted/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shrink-0">
+      <div className="p-4 border-b border-[var(--surface-band-border)] bg-[var(--surface-toolbar)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shrink-0">
         <div className="space-y-1 min-w-0">
           <div className="text-xs font-bold text-foreground flex items-center gap-2">
             <div className="w-5 h-5 rounded-md bg-primary/15 text-primary flex items-center justify-center">
@@ -1310,9 +1310,9 @@ export const BatchTagView: React.FC<BatchTagViewProps> = ({
                 defaultSize: 1,
                 minSize: 260,
                 content: (
-                  <div className="flex flex-col h-full w-full overflow-hidden bg-background">
+                  <div className="flex flex-col h-full w-full overflow-hidden bg-[var(--surface-sidebar)]">
                     {/* 左列固定置顶标题栏 */}
-                    <div className="px-4 py-2.5 border-b border-border/60 bg-muted/25 shrink-0 flex items-center justify-between gap-2 select-none">
+                    <div className="px-4 py-2.5 border-b border-[var(--surface-band-border)] bg-[var(--surface-panel-header)] shrink-0 flex items-center justify-between gap-2 select-none">
                       <div className="flex items-center gap-2">
                         <MaterialIcon icon="category" className="text-sm text-primary" />
                         <span className="text-xs font-bold text-foreground">{t('分类维度')}</span>
@@ -1385,9 +1385,9 @@ export const BatchTagView: React.FC<BatchTagViewProps> = ({
                 defaultSize: 1,
                 minSize: 260,
                 content: (
-                  <div className="flex flex-col h-full w-full overflow-hidden bg-background">
+                  <div className="flex flex-col h-full w-full overflow-hidden bg-[var(--surface-list)]">
                     {/* 右列固定置顶标题栏 */}
-                    <div className="px-4 py-2.5 border-b border-border/60 bg-muted/25 shrink-0 flex items-center justify-between gap-2 select-none">
+                    <div className="px-4 py-2.5 border-b border-[var(--surface-band-border)] bg-[var(--surface-panel-header)] shrink-0 flex items-center justify-between gap-2 select-none">
                       <div className="flex items-center gap-2">
                         <MaterialIcon icon="label" className="text-sm text-primary" />
                         <span className="text-xs font-bold text-foreground">{t('泛维度标签')}</span>

@@ -315,8 +315,8 @@ export const BatchDuplicateView: React.FC<BatchDuplicateViewProps> = ({
             defaultSize: 2,
             minSize: 420,
             content: (
-              <div className="h-full flex flex-col overflow-hidden bg-background">
-                <div className="p-3 border-b border-border/50 bg-card/40 backdrop-blur-xs flex items-center justify-between flex-wrap gap-2.5 shrink-0">
+              <div className="h-full flex flex-col overflow-hidden bg-[var(--surface-list)]">
+                <div className="p-3 border-b border-[var(--surface-band-border)] bg-[var(--surface-toolbar)] flex items-center justify-between flex-wrap gap-2.5 shrink-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
                       <MaterialIcon icon="auto_fix_high" className="text-sm text-primary" />
@@ -613,7 +613,7 @@ export const BatchDuplicateView: React.FC<BatchDuplicateViewProps> = ({
             defaultSize: 360,
             minSize: 260,
             content: (
-              <div className="h-full flex flex-col overflow-hidden bg-card/40 border-l border-border/60">
+              <div className="h-full flex flex-col overflow-hidden bg-[var(--surface-preview)] border-l border-[var(--surface-band-border)]">
                 <SplitPreviewPanel pageId={PAGE_IDS.ORGANIZE} />
               </div>
             )

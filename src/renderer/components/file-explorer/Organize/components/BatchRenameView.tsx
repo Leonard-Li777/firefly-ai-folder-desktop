@@ -243,8 +243,8 @@ export const BatchRenameView: React.FC<BatchRenameViewProps> = ({
             defaultSize: 245,
             minSize: 200,
             content: (
-              <div className="h-full flex flex-col bg-background border-r border-border/40 overflow-hidden select-none">
-                <div className="p-3 border-b border-border/40 space-y-2 shrink-0 bg-background">
+              <div className="h-full flex flex-col bg-[var(--surface-sidebar)] border-r border-[var(--surface-band-border)] overflow-hidden select-none">
+                <div className="p-3 border-b border-[var(--surface-band-border)] space-y-2 shrink-0 bg-[var(--surface-panel-header)]">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
                       <MaterialIcon icon="bookmarks" className="text-sm text-primary" />
@@ -259,7 +259,7 @@ export const BatchRenameView: React.FC<BatchRenameViewProps> = ({
                       value={templateSearch}
                       onChange={e => setTemplateSearch(e.target.value)}
                       placeholder={t('搜索模板...')}
-                      className="h-7 text-xs pl-7 bg-background shadow-2xs border-border/40"
+                      className="h-7 text-xs pl-7 bg-[var(--surface-field)] shadow-2xs border-[var(--surface-field-border)]"
                     />
                     <MaterialIcon
                       icon="search"
@@ -330,8 +330,8 @@ export const BatchRenameView: React.FC<BatchRenameViewProps> = ({
             defaultSize: 1.2,
             minSize: 320,
             content: (
-              <div className="h-full flex flex-col bg-background border-r border-border/40 overflow-hidden">
-                <div className="p-3.5 border-b border-border/50 space-y-3 shrink-0 bg-muted/40 dark:bg-muted/25">
+              <div className="h-full flex flex-col bg-[var(--surface-list)] border-r border-[var(--surface-band-border)] overflow-hidden">
+                <div className="p-3.5 border-b border-[var(--surface-band-border)] space-y-3 shrink-0 bg-[var(--surface-toolbar)]">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
@@ -387,7 +387,7 @@ export const BatchRenameView: React.FC<BatchRenameViewProps> = ({
                   <div
                     onDragOver={e => e.preventDefault()}
                     onDrop={handleDrop}
-                    className="p-3.5 rounded-xl border border-border/60 bg-background min-h-[58px] flex flex-wrap items-center gap-2.5 relative shadow-xs"
+                    className="p-3.5 rounded-xl border border-[var(--surface-field-border)] bg-[var(--surface-field)] min-h-[58px] flex flex-wrap items-center gap-2.5 relative shadow-xs"
                   >
                     {parsedChips.length === 0 ? (
                       <div className="flex items-center gap-2 text-sm text-muted-foreground/60 italic pl-1">

@@ -1,5 +1,5 @@
 import React from 'react'
-import { RescueSuggestedDirectory, VirtualDirectoryNode } from '@firefly/types'
+import { RescueSuggestedDirectory, SettingsCategory, VirtualDirectoryNode } from '@firefly/types'
 import { OrganizeMode, OrganizeOptions } from '../types'
 import { SplitPane } from '../../../common/SplitPane'
 import { MaterialIcon } from '../../../../lib/utils'
@@ -624,7 +624,9 @@ export function DoneView({
                           <MaterialIcon icon="info" className="text-sm shrink-0" />
                           <span>
                             {isCpuMode
-                              ? t('当前为轻量快速模式，暂不支持深度找补，切换为标准智能模式或云端智能后可用')
+                              ? t(
+                                  '当前为轻量快速模式，暂不支持深度找补，切换为标准智能模式或云端智能后可用'
+                                )
                               : t('开启智能整理服务后，可自动将未归类文件归入合适目录')}
                           </span>
                           <Button
@@ -634,7 +636,9 @@ export function DoneView({
                               if (onGoToSettings) {
                                 onGoToSettings()
                               } else {
-                                window.location.hash = '#/settings'
+                                useSettingsStore
+                                  .getState()
+                                  .openSettings(SettingsCategory.AI_ENGINE_CONFIG)
                               }
                             }}
                             className="h-6 px-2 text-[11px] shrink-0"

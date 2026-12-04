@@ -113,8 +113,8 @@ export const BatchRenameTokenPool: React.FC<BatchRenameTokenPoolProps> = ({
   }
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 bg-background overflow-hidden">
-      <div className="p-3 pb-2.5 border-b border-border/40 space-y-2.5 shrink-0 bg-background">
+    <div className="flex-1 flex flex-col min-h-0 bg-[var(--surface-list)] overflow-hidden">
+      <div className="p-3 pb-2.5 border-b border-[var(--surface-band-border)] space-y-2.5 shrink-0 bg-[var(--surface-panel-header)]">
         <div className="flex items-center justify-between gap-2">
           <div className="text-xs font-semibold text-foreground flex items-center gap-1.5">
             <MaterialIcon icon="touch_app" className="text-xs text-primary" />

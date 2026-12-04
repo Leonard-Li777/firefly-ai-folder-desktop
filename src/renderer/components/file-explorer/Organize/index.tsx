@@ -8,7 +8,7 @@ import {
 } from '../../ui/dialog'
 import { MaterialIcon, cn } from '../../../lib/utils'
 import React, { useRef, useMemo, useState, useCallback, useEffect } from 'react'
-import { WorkspaceDirectory } from '@firefly/types'
+import { SettingsCategory, WorkspaceDirectory } from '@firefly/types'
 import { useNavigate, useLocation } from 'react-router-dom'
 
 import { Button } from '../../ui/button'
@@ -1168,7 +1168,11 @@ export const Organize: React.FC = () => {
                               onStopRescue={handleStopRescue}
                               onUndoLastRescue={handleUndoLastRescue}
                               onApplySuggestedDir={handleApplySuggestedDir}
-                              onGoToSettings={() => navigate('/settings')}
+                              onGoToSettings={() =>
+                                useSettingsStore
+                                  .getState()
+                                  .openSettings(SettingsCategory.AI_ENGINE_CONFIG)
+                              }
                               hasRescueFailed={hasRescueFailed}
                               progressInfo={progressInfo}
                               draft={draft}

@@ -47,7 +47,7 @@ export const DuplicateSidebarPane: React.FC<DuplicateSidebarPaneProps> = ({
   onToggleStrategy
 }) => {
   return (
-    <div className="h-full flex flex-col bg-card/60 backdrop-blur-xs border-r border-border/60 overflow-hidden">
+    <div className="h-full flex flex-col bg-[var(--surface-sidebar)] border-r border-[var(--surface-band-border)] overflow-hidden">
       <div className="p-4 border-b border-border/50 space-y-3.5 shrink-0">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">

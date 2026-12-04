@@ -54,7 +54,8 @@
      Chromium 把结果色相判为 none（等价于 0°/红方向），导致低饱和主题统一染成浅粉。 */
   --surface-titlebar: color-mix(in srgb, var(--background) 88%, var(--foreground) 12%);
   --surface-hub: color-mix(in srgb, var(--background) 95%, var(--foreground) 5%);
-  --surface-footer: color-mix(in srgb, var(--background) 91%, var(--foreground) 9%);
+  /* 亮色 Footer 采用高净度浅底（约 98.5% 亮），显著拉开与深色/彩色前景文字的对比度，并以顶边分隔线收口 */
+  --surface-footer: color-mix(in srgb, var(--card) 72%, var(--background) 28%);
   --surface-rail: color-mix(in srgb, var(--background) 92%, var(--foreground) 8%);
   --surface-sidebar: color-mix(in srgb, var(--background) 96%, var(--foreground) 4%);
   --surface-toolbar: color-mix(in srgb, var(--card) 30%, var(--background) 70%);
@@ -64,10 +65,10 @@
   --surface-field-border: var(--input);
   --surface-band-border: var(--border);
   --surface-divider: color-mix(in srgb, var(--border) 92%, var(--foreground) 8%);
-  /* 主内容与伴随面板三栏分层：列表最净亮、预览微灰托起画面、属性区微沉托起信息卡片 */
+  /* 主内容与伴随面板三栏分层：列表最净亮、预览微灰托起画面、属性区清晰浅灰底板托起高对比纯白卡片 */
   --surface-list: var(--card);
   --surface-preview: color-mix(in srgb, var(--background) 93%, var(--foreground) 7%);
-  --surface-inspector: color-mix(in srgb, var(--background) 96%, var(--foreground) 4%);
+  --surface-inspector: color-mix(in srgb, var(--background) 92%, var(--foreground) 8%);
 }
 
 .dark {
@@ -110,21 +111,24 @@
   --elevation-2: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
   --elevation-3: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
 
-  /* 暗色全站语义表面层级台阶：通过明确明度差拉开顶栏/侧栏/主列表/影院预览台/属性面板层次 */
-  --surface-titlebar: color-mix(in srgb, var(--background) 84%, black 16%);
-  --surface-hub: color-mix(in srgb, var(--background) 93%, white 7%);
-  --surface-footer: color-mix(in srgb, var(--background) 88%, black 12%);
-  --surface-rail: color-mix(in srgb, var(--background) 86%, black 14%);
-  --surface-sidebar: color-mix(in srgb, var(--background) 92%, black 8%);
-  --surface-toolbar: color-mix(in srgb, var(--card) 88%, white 12%);
-  --surface-panel-header: color-mix(in srgb, var(--card) 94%, white 6%);
-  --surface-field: color-mix(in srgb, var(--background) 65%, black 35%);
-  --surface-field-border: color-mix(in srgb, var(--border) 70%, transparent);
-  --surface-band-border: color-mix(in srgb, var(--border) 78%, transparent);
-  --surface-divider: color-mix(in srgb, var(--border) 88%, white 12%);
+  /* 暗色全站语义表面层级台阶（配合 theme-config 暗色 background 8% / card 13%）：
+     深底压沉（preview 4.5% / titlebar 5.2% / rail 5.6% / footer 5.8% / sidebar 6.6%）
+     ➔ 主列表（list 8%）➔ 属性深底（inspector 11.5%，确保与 96% 前景高对比）➔ 顶带/工具栏（hub 15% / toolbar 17%） */
+  --surface-titlebar: color-mix(in srgb, var(--background) 65%, black 35%);
+  --surface-hub: color-mix(in srgb, var(--background) 92%, white 8%);
+  /* 暗色 Footer 进一步压深（约 4.4%），拉大与亮白/彩色前景文字的对比度 */
+  --surface-footer: color-mix(in srgb, var(--background) 55%, black 45%);
+  --surface-rail: color-mix(in srgb, var(--background) 70%, black 30%);
+  --surface-sidebar: color-mix(in srgb, var(--background) 82%, black 18%);
+  --surface-toolbar: color-mix(in srgb, var(--background) 90%, white 10%);
+  --surface-panel-header: color-mix(in srgb, var(--background) 92%, white 8%);
+  --surface-field: color-mix(in srgb, var(--background) 68%, black 32%);
+  --surface-field-border: color-mix(in srgb, var(--border) 85%, transparent);
+  --surface-band-border: color-mix(in srgb, var(--border) 88%, transparent);
+  --surface-divider: color-mix(in srgb, var(--border) 82%, white 18%);
   --surface-list: var(--background);
-  --surface-preview: color-mix(in srgb, var(--background) 82%, black 18%);
-  --surface-inspector: color-mix(in srgb, var(--background) 94%, white 6%);
+  --surface-preview: color-mix(in srgb, var(--background) 55%, black 45%);
+  --surface-inspector: color-mix(in srgb, var(--background) 96%, white 4%);
 }
 
 @theme inline {
