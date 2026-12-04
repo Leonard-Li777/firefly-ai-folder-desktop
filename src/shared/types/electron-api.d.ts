@@ -312,8 +312,12 @@ interface VirtualDirectoryFilterParams {
   selectedTags: SelectedTag[]
   sortBy: string
   sortOrder: string
+  workspaceId?: number | string
   workspaceDirectoryPath?: string
   searchKeyword?: string
+  virtualDirectoryId?: number
+  unionMode?: 'union' | 'intersection'
+  includeMultimodalContent?: boolean
 }
 
 interface VirtualDirectoryFilterPagedParams extends VirtualDirectoryFilterParams {

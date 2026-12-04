@@ -295,12 +295,14 @@ export const organizeApi = {
       selectedTags: any[]
       sortBy: string
       sortOrder: string
+      workspaceId?: number | string
       workspaceDirectoryPath?: string
       searchKeyword?: string
       virtualDirectoryId?: number
       limit: number
       offset: number
       unionMode?: 'union' | 'intersection'
+      includeMultimodalContent?: boolean
     }) => ipcRenderer.invoke('analyzed-directory/get-filtered-files-paged', params),
     saveDirectory: (directory: any, workspaceDirectoryPath?: string): Promise<string | undefined> =>
       ipcRenderer.invoke('analyzed-directory/save-directory', directory, workspaceDirectoryPath),

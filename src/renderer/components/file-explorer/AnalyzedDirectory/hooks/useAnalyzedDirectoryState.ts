@@ -640,6 +640,8 @@ export const useAnalyzedDirectoryState = (
         selectedTags,
         sortBy,
         sortOrder,
+        workspaceId:
+          (currentWorkspaceDirectory as any)?.workspace_id ?? currentWorkspaceDirectory?.id,
         workspaceDirectoryPath: currentWorkspaceDirectory?.path,
         searchKeyword: analyzedDirectoryKeyword,
         limit: 100,

@@ -27,6 +27,7 @@ import { normalizeSupportedLocale } from '@runtime/database/database'
 import { decompressText } from '../../../utils/text-compressor'
 import { splitPassages, HYBRID_SEARCH_POOL_SIZE } from './HybridSearchArbiter'
 import type { HybridRankedCandidate } from './HybridSearchArbiter'
+import { FILE_FILTER_SORT_MAP } from './tag-tree-query-shared'
 import type { TagTreeQuery, FilterFilesParams, HybridPageRef } from './TagTreeQuery'
 import {
   queryAnalyzedFilesCountScoped,
@@ -38,10 +39,74 @@ import {
  * 模型 B 无物化 name_path 列：展示名统一经单表 tag_aliases(locale) ∪ file_tags_private 词表反查，
  * 严禁在业务层重建物化 name_path。单条查询带记忆化，避免逐段重复打库。
  */
-function buildCodePathNameResolver(db: any, locale: string): (code: string) => string {
+function buildCodePathNameResolver(
+  db: any,
+  locale: string,
+  preloadCodes?: Iterable<string>
+): (code: string) => string {
   const memo = new Map<string, string>()
   const safeLocale = normalizeSupportedLocale(locale)
   const isZh = safeLocale.toLowerCase().startsWith('zh')
+
+  // 批量预热：将本页所有未命中 AOT 的唯一 code 用单次 IN 批量反查 tag_aliases / file_tags_private，消灭 N+1 点查
+  if (preloadCodes && db && typeof db.prepare === 'function') {
+    const pending: string[] = []
+    const seen = new Set<string>()
+    for (const raw of preloadCodes) {
+      if (!raw || seen.has(raw)) continue
+      seen.add(raw)
+      if (isZh) {
+        const aot = getCanonicalConceptName(raw)
+        if (aot) {
+          memo.set(raw, aot)
+          continue
+        }
+      }
+      pending.push(raw)
+    }
+    if (pending.length > 0) {
+      const CHUNK_SIZE = 200
+      try {
+        for (let i = 0; i < pending.length; i += CHUNK_SIZE) {
+          const chunk = pending.slice(i, i + CHUNK_SIZE)
+          const placeholders = chunk.map(() => '?').join(',')
+          const aliasRows = db
+            .prepare(
+              `SELECT tag_code, lemma FROM tag_aliases
+               WHERE locale = ? AND is_canonical = 1 AND tag_code IN (${placeholders})`
+            )
+            .all(safeLocale, ...chunk) as Array<{ tag_code: string; lemma: string }>
+          for (const r of aliasRows) {
+            if (r.tag_code && r.lemma && !memo.has(r.tag_code)) {
+              memo.set(r.tag_code, r.lemma)
+            }
+          }
+          const unresolved = chunk.filter(c => !memo.has(c))
+          if (unresolved.length > 0) {
+            const pHolders = unresolved.map(() => '?').join(',')
+            const privRows = db
+              .prepare(`SELECT code, name FROM file_tags_private WHERE code IN (${pHolders})`)
+              .all(...unresolved) as Array<{ code: string; name: string }>
+            for (const r of privRows) {
+              if (r.code && r.name && !memo.has(r.code)) {
+                memo.set(r.code, r.name)
+              }
+            }
+          }
+          for (const c of chunk) {
+            if (!memo.has(c)) memo.set(c, c)
+          }
+        }
+      } catch (err) {
+        logger.debug(
+          LogCategory.VIRTUAL_DIRECTORY,
+          '[TagTreeQuery] 批量预热 tag_aliases 展示名失败，回退逐条解析:',
+          err
+        )
+      }
+    }
+  }
+
   return (code: string): string => {
     if (!code) return code
     const cached = memo.get(code)
@@ -416,19 +481,7 @@ export const tagTreeQuerySearchEnrichMixin = {
     try {
       const { sortBy = 'name', sortOrder = 'asc' } = params
       const { whereClauses, queryParams } = this.buildFilterQuery(params)
-      // 与常规分页一致的排序规则
-      const sortMap: Record<string, string> = {
-        name: 'wf.name',
-        date: 'COALESCE(f.modified_at, wf.modified_at)',
-        size: 'COALESCE(f.size, 0)',
-        type: 'COALESCE(f.extension, "")',
-        smartName: 'COALESCE(f.smart_name, wf.name)',
-        analysisStatus: 'wf.is_analyzed',
-        qualityScore: 'COALESCE(fc.quality_score, 0)',
-        author: 'COALESCE(f.author, "")',
-        language: 'COALESCE(f.language, "")'
-      }
-      const sortColumn = sortMap[sortBy] || 'wf.name'
+      const sortColumn = FILE_FILTER_SORT_MAP[sortBy] || 'wf.name'
       const safeSortOrder = sortOrder.toLowerCase() === 'desc' ? 'DESC' : 'ASC'
 
       const sql = `
@@ -482,19 +535,7 @@ export const tagTreeQuerySearchEnrichMixin = {
       const { sortBy = 'name', sortOrder = 'asc', workspaceDirectoryPath } = params
       const { whereClauses, queryParams, showMissing } = this.buildFilterQuery(params)
 
-      const sortMap: Record<string, string> = {
-        name: 'wf.name',
-        date: 'COALESCE(f.modified_at, wf.modified_at)',
-        size: 'COALESCE(f.size, 0)',
-        type: 'COALESCE(f.extension, "")',
-        smartName: 'COALESCE(f.smart_name, wf.name)',
-        analysisStatus: 'wf.is_analyzed',
-        qualityScore: 'COALESCE(fc.quality_score, 0)',
-        author: 'COALESCE(f.author, "")',
-        language: 'COALESCE(f.language, "")'
-      }
-
-      const sortColumn = sortMap[sortBy] || 'wf.name'
+      const sortColumn = FILE_FILTER_SORT_MAP[sortBy] || 'wf.name'
       const safeSortOrder = sortOrder.toLowerCase() === 'desc' ? 'DESC' : 'ASC'
 
       const selectQuery = `
@@ -612,7 +653,32 @@ export const tagTreeQuerySearchEnrichMixin = {
     } catch {
       // 配置中心未就绪按默认中文，normalizeSupportedLocale 内含白名单校验杜绝注入
     }
-    const resolveName = buildCodePathNameResolver(this.db, tagNameLocale)
+    // 预收集本页全部 code_path 段与 tag code，单次 IN 批量预热译名缓存（消灭每页 N+1 点查）
+    const preloadCodes = new Set<string>()
+    for (const file of files) {
+      const rawDim = file?.dimension_tags
+      if (!rawDim) continue
+      let list: any[] | null = null
+      if (Array.isArray(rawDim)) {
+        list = rawDim
+      } else if (typeof rawDim === 'string') {
+        try {
+          const parsed = JSON.parse(rawDim)
+          if (Array.isArray(parsed)) list = parsed
+        } catch {
+          list = null
+        }
+      }
+      if (!list) continue
+      for (const item of list) {
+        if (!item || typeof item === 'string') continue
+        if (item.code_path && typeof item.code_path === 'string') {
+          const segs = item.code_path.split('/').filter(Boolean)
+          for (const s of segs) preloadCodes.add(s)
+        }
+      }
+    }
+    const resolveName = buildCodePathNameResolver(this.db, tagNameLocale, preloadCodes)
     return files
       .map(file => {
         const currentStatus = file.status ?? 1

@@ -34,3 +34,21 @@ export const ROOT_DIMENSION_CODES = TOP_ROOT_CODES
  */
 export const deriveTagMultiSelect = (dimensionCode?: string | null): boolean =>
   dimensionCode ? classifyDimensionMutexScope(dimensionCode) === 'multi' : false
+
+/**
+ * 文件列表筛选排序字段单一事实源（供 tag-tree-query-filter 与 tag-tree-query-search-enrich 三处共用）：
+ * 统一支持 'modifiedAt' / 'modified' / 'date' 映射到修改时间，修复前端传 modifiedAt 静默回退 wf.name 的问题。
+ */
+export const FILE_FILTER_SORT_MAP: Record<string, string> = {
+  name: 'wf.name',
+  date: 'COALESCE(f.modified_at, wf.modified_at)',
+  modified: 'COALESCE(f.modified_at, wf.modified_at)',
+  modifiedAt: 'COALESCE(f.modified_at, wf.modified_at)',
+  size: 'COALESCE(f.size, 0)',
+  type: 'COALESCE(f.extension, "")',
+  smartName: 'COALESCE(f.smart_name, wf.name)',
+  analysisStatus: 'wf.is_analyzed',
+  qualityScore: 'COALESCE(fc.quality_score, 0)',
+  author: 'COALESCE(f.author, "")',
+  language: 'COALESCE(f.language, "")'
+}

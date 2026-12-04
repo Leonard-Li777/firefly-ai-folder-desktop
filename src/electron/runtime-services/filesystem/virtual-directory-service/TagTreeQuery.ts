@@ -45,11 +45,14 @@ export interface FilterFilesParams {
   pageSize?: number
   limit?: number
   offset?: number
+  workspaceId?: number | string
   workspaceDirectoryPath?: string
   searchKeyword?: string
   virtualDirectoryId?: number
   unionMode?: 'union' | 'intersection'
   includeUnanalyzed?: boolean
+  /** 是否在无搜索词列表查询中拉取并解压 fc.multimodal_content（默认 false，仅搜索链路或显式需求开启） */
+  includeMultimodalContent?: boolean
   /** 用户可调语义匹配度阈值（0.25 ~ 0.60，默认 0.35） */
   similarityThreshold?: number
   /** 外部 Skill API 精确等值下推开关（开启后跳过分通道偏移与 [0.25, 0.60] 钳制） */

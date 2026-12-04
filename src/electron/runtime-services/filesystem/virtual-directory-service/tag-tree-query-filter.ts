@@ -17,7 +17,8 @@ import { ConfigOrchestrator } from '../../../config/config-orchestrator'
 import { normalizeSupportedLocale } from '@runtime/database/database'
 import { PinyinQueryPlanner } from './pinyin-query-expander'
 import { escapeLikePrefixWindows, normalizeCodePath } from './tag-tree-query-path-utils'
-import { escapeLike } from './tag-tree-query-shared'
+import { escapeLike, FILE_FILTER_SORT_MAP } from './tag-tree-query-shared'
+import { resolveEffectiveWorkspaceScope } from './dimension-tree-snapshot-helper'
 import type { TagTreeQuery, FilterFilesParams } from './TagTreeQuery'
 
 export interface TagTreeQueryFilter {
@@ -29,7 +30,7 @@ export interface TagTreeQueryFilter {
 
   resolveTagCodePaths(tag: SelectedTag): string[]
 
-  buildTagFilterSubClause(tag: SelectedTag, params: any[]): string | null
+  buildTagFilterSubClause(tag: SelectedTag, params: any[], workspaceId?: number | string): string | null
 
   buildUnionFingerprintsCondition(clauses: string[]): string
 
@@ -44,6 +45,7 @@ export const tagTreeQueryFilterMixin = {
   } {
     const {
       selectedTags = [],
+      workspaceId,
       workspaceDirectoryPath,
       searchKeyword,
       virtualDirectoryId,
@@ -76,18 +78,33 @@ export const tagTreeQueryFilterMixin = {
       whereClauses.push('wf.status = 1')
     }
 
+    // 保持 whereClauses 严格单表（wf）自包含，兼容 HybridSearchArbiter / fetchFieldCoverageRefs / getFilteredFiles
+    const effectiveScope =
+      virtualDirectoryId === undefined
+        ? resolveEffectiveWorkspaceScope(this.db, { workspaceId, workspaceDirectoryPath })
+        : undefined
+    const resolvedWsId = effectiveScope?.workspaceId ?? workspaceId
+
     if (virtualDirectoryId !== undefined) {
       whereClauses.push(
         'wf.id IN (SELECT file_id FROM virtual_directory_files WHERE virtual_directory_id = ?)'
       )
       queryParams.push(virtualDirectoryId)
-    } else if (workspaceDirectoryPath) {
-      const sep = path.sep
-      const prefix = workspaceDirectoryPath.endsWith(sep)
-        ? workspaceDirectoryPath
-        : workspaceDirectoryPath + sep
-      whereClauses.push('(wf.path LIKE ? OR wf.path = ?)')
-      queryParams.push(`${prefix}%`, workspaceDirectoryPath)
+    } else if (effectiveScope) {
+      if (effectiveScope.workspaceId !== undefined) {
+        whereClauses.push('wf.workspace_id = ?')
+        queryParams.push(effectiveScope.workspaceId)
+      }
+      if (effectiveScope.effectiveSubDirectoryPath) {
+        const sep = path.sep
+        const base = effectiveScope.effectiveSubDirectoryPath.endsWith(sep)
+          ? effectiveScope.effectiveSubDirectoryPath.slice(0, -sep.length)
+          : effectiveScope.effectiveSubDirectoryPath
+        const prefix = base + sep
+        const escapedPrefix = escapeLikePrefixWindows(prefix)
+        whereClauses.push("(wf.path = ? COLLATE NOCASE OR wf.path LIKE ? || '%' ESCAPE '|')")
+        queryParams.push(base, escapedPrefix)
+      }
     }
 
     if (searchKeyword && searchKeyword.trim()) {
@@ -196,7 +213,7 @@ export const tagTreeQueryFilterMixin = {
       if (unionMode === 'union') {
         const clauses: string[] = []
         for (const tag of selectedTags) {
-          const clause = this.buildTagFilterSubClause(tag, queryParams)
+          const clause = this.buildTagFilterSubClause(tag, queryParams, resolvedWsId)
           if (clause) clauses.push(clause)
         }
         if (clauses.length > 0) {
@@ -205,7 +222,7 @@ export const tagTreeQueryFilterMixin = {
       } else {
         // intersection
         for (const tag of selectedTags) {
-          const clause = this.buildTagFilterSubClause(tag, queryParams)
+          const clause = this.buildTagFilterSubClause(tag, queryParams, resolvedWsId)
           if (clause) {
             whereClauses.push(`wf.file_fingerprint IN (
               SELECT ftr.file_fingerprint
@@ -241,29 +258,79 @@ export const tagTreeQueryFilterMixin = {
     return paths
   },
 
-  buildTagFilterSubClause(tag: SelectedTag, params: any[]): string | null {
+  buildTagFilterSubClause(
+    tag: SelectedTag,
+    params: any[],
+    workspaceId?: number | string
+  ): string | null {
     const rawPaths = this.resolveTagCodePaths(tag)
     if (rawPaths.length > 0) {
-      // 排他性物化路径穿透：严格左前缀排他命中（消除跨介质 tail 后缀误召回与全表扫描）
-      const pathClauses = rawPaths
-        .map(path => {
-          const normPath = normalizeCodePath(path)
-          params.push(normPath, escapeLike(normPath))
-          // 模型 B：ftr 无 code_path 列，前缀判定下沉到微型字典 tag_paths（数百~数千行），
-          // 命中 path_id 后由外层 file_tag_relations 走 idx_ftr_path_fp 探测，消灭 ftr 全表 LIKE 扫。
-          return `EXISTS (
-            SELECT 1 FROM tag_paths tp
-            WHERE tp.path_id = ftr.path_id
-              AND (tp.code_path = ? OR tp.code_path LIKE (? || '/%') ESCAPE '\\')
-          )`
-        })
-        .join(' OR ')
+      // 排他性物化路径穿透（分级阈值，免疫 SQLITE_MAX_VARIABLE_NUMBER 并 100% 命中 idx_ftr_path_fp）：
+      // 先在微型字典 tag_paths 收集精确 path_id（<=500 直接安全整数内联 0 变量消耗；>500 降级非相关 IN 子查询）
+      const INLINE_PATH_ID_LIMIT = 500
+      const collectedPathIds = new Set<number>()
+      let exceededInlineLimit = false
+      const normPaths = rawPaths.map(p => normalizeCodePath(p)).filter(Boolean)
+
+      if (this.db && typeof this.db.prepare === 'function' && normPaths.length > 0) {
+        try {
+          const lookupStmt = this.db.prepare(
+            `SELECT path_id FROM tag_paths
+             WHERE code_path = ? OR code_path LIKE (? || '/%') ESCAPE '\\'
+             LIMIT ?`
+          )
+          for (const normPath of normPaths) {
+            const remaining = INLINE_PATH_ID_LIMIT + 1 - collectedPathIds.size
+            if (remaining <= 0) {
+              exceededInlineLimit = true
+              break
+            }
+            const rows = lookupStmt.all(normPath, escapeLike(normPath), remaining) as Array<{
+              path_id: number
+            }>
+            for (const r of rows) {
+              if (Number.isSafeInteger(r.path_id)) {
+                collectedPathIds.add(r.path_id)
+              }
+            }
+            if (collectedPathIds.size > INLINE_PATH_ID_LIMIT) {
+              exceededInlineLimit = true
+              break
+            }
+          }
+        } catch (err) {
+          logger.warn(
+            LogCategory.VIRTUAL_DIRECTORY,
+            '[TagTreeQuery] buildTagFilterSubClause 预查 tag_paths 失败，回退非相关子查询:',
+            err
+          )
+          exceededInlineLimit = true
+        }
+      } else {
+        exceededInlineLimit = true
+      }
+
+      let pathClause: string | null = null
+      if (exceededInlineLimit) {
+        const subClauses = normPaths
+          .map(normPath => {
+            params.push(normPath, escapeLike(normPath))
+            return `(tp.code_path = ? OR tp.code_path LIKE (? || '/%') ESCAPE '\\')`
+          })
+          .join(' OR ')
+        pathClause = subClauses
+          ? `ftr.path_id IN (SELECT tp.path_id FROM tag_paths tp WHERE ${subClauses})`
+          : null
+      } else if (collectedPathIds.size > 0) {
+        pathClause = `ftr.path_id IN (${Array.from(collectedPathIds).join(',')})`
+      }
 
       // Slice 3 本体原型吸附/同名簇归并穿透联合召回：
       // 既有本体父节点 P 恒持有物理 rawPaths，若其通过 _panClusterChildrenMap 挂载了
       // 向量吸附成员或归并 L2 子簇，须同步 BFS 展开额外穿透码，确保左侧徽标与右侧文件列表 100% 一致。
       const panClusterMap: Map<string, Set<string>> | undefined = (this as any)
         ._panClusterChildrenMap
+      let extraClause: string | null = null
       if (panClusterMap instanceof Map && panClusterMap.size > 0) {
         const extraCodes = new Set<string>()
         const bfsVisited = new Set<string>()
@@ -294,11 +361,21 @@ export const tagTreeQueryFilterMixin = {
           const extraList = Array.from(extraCodes)
           const extraPlaceholders = extraList.map(() => '?').join(',')
           params.push(...extraList)
-          return `(${pathClauses} OR ftr.tag_code IN (${extraPlaceholders}))`
+          extraClause = `ftr.tag_code IN (${extraPlaceholders})`
         }
       }
 
-      return `(${pathClauses})`
+      if (pathClause && extraClause) {
+        return `(${pathClause} OR ${extraClause})`
+      }
+      if (pathClause) {
+        return `(${pathClause})`
+      }
+      if (extraClause) {
+        return `(${extraClause})`
+      }
+      // 0 命中且无吸附成员：直接短路，避免无意义扫描 file_tag_relations
+      return '1 = 0'
     }
 
     // 过滤虚拟聚类节点误传的 .cluster_ 宿主码，避免 tag_path_ancestors 查无此码导致返回空列表
@@ -321,8 +398,8 @@ export const tagTreeQueryFilterMixin = {
       }
     }
 
-    // 降级分支：物化路径缺失时，回退受控 code 精确匹配（含本地/Omni 子孙展开）
-    const codes = this.resolveFilterTagCodes(tag)
+    // 降级分支：物化路径缺失时，回退受控 code 精确匹配（100% 本地 SQLite 闭包 + 本地/内存邻接展开，0 Omni 通讯）
+    const codes = this.resolveFilterTagCodes(tag as any, workspaceId)
     if (codes.length === 0) return null
     const placeholders = codes.map(() => '?').join(',')
     params.push(...codes)
@@ -374,35 +451,22 @@ export const tagTreeQueryFilterMixin = {
     let dbQueryTime = 0
 
     try {
-      // 仅当包含已选标签且需要递归展开父子邻接关系时，才异步确保邻接图加载，
-      // 避免纯关键词全域搜索或无标签筛选时无脑请求 Omni taxonomy/tree 导致首屏阻塞 2.5s！
-      if (params.selectedTags && params.selectedTags.length > 0) {
-        await this.ensureFullChildrenMap()
-      }
+      // 零 Omni 通讯铁律（tag-click-file-list-local-sqlite-perf-spec.md G1）：
+      // 标签筛选 100% 直查本地 SQLite（tag_paths / tag_path_ancestors / file_tags_private / 已水合 _panClusterChildrenMap），
+      // 严禁在热路径调用 await this.ensureFullChildrenMap() 触发全量 Omni HTTP 请求。
 
       const {
         sortBy = 'name',
         sortOrder = 'asc',
         page = 1,
         pageSize = 100,
-        workspaceDirectoryPath
+        workspaceDirectoryPath,
+        includeMultimodalContent = false
       } = params
 
       const { whereClauses, queryParams, showMissing } = this.buildFilterQuery(params)
 
-      const sortMap: Record<string, string> = {
-        name: 'wf.name',
-        date: 'COALESCE(f.modified_at, wf.modified_at)',
-        size: 'COALESCE(f.size, 0)',
-        type: 'COALESCE(f.extension, "")',
-        smartName: 'COALESCE(f.smart_name, wf.name)',
-        analysisStatus: 'wf.is_analyzed',
-        qualityScore: 'COALESCE(fc.quality_score, 0)',
-        author: 'COALESCE(f.author, "")',
-        language: 'COALESCE(f.language, "")'
-      }
-
-      const sortColumn = sortMap[sortBy] || 'wf.name'
+      const sortColumn = FILE_FILTER_SORT_MAP[sortBy] || 'wf.name'
       const safeSortOrder = sortOrder.toLowerCase() === 'desc' ? 'DESC' : 'ASC'
       const limit = params.limit !== undefined ? Math.max(0, params.limit) : Math.max(1, pageSize)
       const offset =
@@ -419,33 +483,21 @@ export const tagTreeQueryFilterMixin = {
         )
       }
 
-      // 1. 查询符合条件的总数
-      const countQuery = `
-        SELECT COUNT(DISTINCT wf.id) as total
-        FROM workspace_files wf
-        LEFT JOIN files f ON wf.file_fingerprint = f.file_fingerprint
-        LEFT JOIN file_contents fc ON f.file_fingerprint = fc.file_fingerprint
-        WHERE ${whereClauses.join(' AND ')}
-      `
-      const countStart = performance.now()
-      const countResult = this.db.prepare(countQuery).get(...queryParams) as any
-      dbQueryTime += performance.now() - countStart
-      const total = countResult?.total || 0
+      const whereSql = whereClauses.join(' AND ')
+      const needFileContentsJoin = sortBy === 'qualityScore' || includeMultimodalContent
+      const fcJoinSql = needFileContentsJoin
+        ? 'LEFT JOIN file_contents fc ON f.file_fingerprint = fc.file_fingerprint'
+        : ''
+      const fcSelectCols = needFileContentsJoin
+        ? includeMultimodalContent
+          ? 'fc.quality_score, fc.multimodal_content,'
+          : 'fc.quality_score, NULL AS multimodal_content,'
+        : 'NULL AS quality_score, NULL AS multimodal_content,'
 
-      if (total === 0) {
-        return {
-          items: [],
-          total: 0,
-          performance: {
-            dbQueryTime: Math.round(dbQueryTime * 100) / 100,
-            totalTime: Math.round((performance.now() - startTime) * 100) / 100
-          }
-        }
-      }
-
-      // 2. 分页查询详细文件记录
+      // Stage 1：极简分页主查询（剥离每页 200 次相关标量子查询，按需裁剪 file_contents 大表 JOIN；
+      // 不使用窗口函数以保留 SQLite Top-N 堆排序优化，仅在内存中维持 LIMIT 100 行宽列）
       const selectQuery = `
-        SELECT 
+        SELECT
           wf.id,
           wf.status,
           wf.file_fingerprint,
@@ -462,45 +514,118 @@ export const tagTreeQueryFilterMixin = {
           f.language,
           f.created_at,
           f.modified_at,
-          fc.quality_score,
-          f.description as description,
-          fc.multimodal_content,
-          (
-            SELECT json_group_array(
-              json_object(
-                'code', ftr.tag_code,
-                'name', ft.name,
-                'code_path', tp.code_path
-              )
-            )
-            FROM file_tag_relations ftr
-            LEFT JOIN file_tags_private ft ON ft.code = ftr.tag_code
-            JOIN tag_paths tp ON tp.path_id = ftr.path_id
-            WHERE ftr.file_fingerprint = wf.file_fingerprint
-          ) as dimension_tags,
-          (
-            SELECT json_group_array(
-              json_object(
-                'code', ftr.tag_code,
-                'name', ft.name,
-                'code_path', tp.code_path
-              )
-            )
-            FROM file_tag_relations ftr
-            LEFT JOIN file_tags_private ft ON ft.code = ftr.tag_code
-            JOIN tag_paths tp ON tp.path_id = ftr.path_id
-            WHERE ftr.file_fingerprint = wf.file_fingerprint AND ftr.tag_group = 'fused'
-          ) as fused_tags
+          ${fcSelectCols}
+          f.description as description
         FROM workspace_files wf
         LEFT JOIN files f ON wf.file_fingerprint = f.file_fingerprint
-        LEFT JOIN file_contents fc ON f.file_fingerprint = fc.file_fingerprint
-        WHERE ${whereClauses.join(' AND ')}
+        ${fcJoinSql}
+        WHERE ${whereSql}
         ORDER BY ${sortColumn} ${safeSortOrder}
         LIMIT ? OFFSET ?
       `
       const selectStart = performance.now()
-      const files = this.db.prepare(selectQuery).all(...queryParams, limit, offset) as any[]
+      const files =
+        limit > 0
+          ? (this.db.prepare(selectQuery).all(...queryParams, limit, offset) as any[])
+          : []
       dbQueryTime += performance.now() - selectStart
+
+      // Stage 2：首页零 COUNT 短路（offset === 0 且返回行数 < limit 时直接省去一次 COUNT 查询）；
+      // 否则执行零冗余大表 JOIN 的轻量 countQuery（工作区根路径直击 idx_wf_tree_scope 覆盖索引）
+      let total: number
+      if (offset === 0 && limit > 0 && files.length < limit) {
+        total = files.length
+      } else {
+        const countQuery = `
+          SELECT COUNT(DISTINCT wf.id) as total
+          FROM workspace_files wf
+          WHERE ${whereSql}
+        `
+        const countStart = performance.now()
+        const countResult = this.db.prepare(countQuery).get(...queryParams) as any
+        dbQueryTime += performance.now() - countStart
+        total = countResult?.total || 0
+      }
+
+      if (files.length === 0) {
+        return {
+          items: [],
+          total,
+          performance: {
+            dbQueryTime: Math.round(dbQueryTime * 100) / 100,
+            totalTime: Math.round((performance.now() - startTime) * 100) / 100
+          }
+        }
+      }
+
+      // Stage 3：单次 IN (...) 批量水合本页 <=100 个文件的 dimension_tags 与 fused_tags（消灭 200 次相关子查询）
+      const uniqueFps = Array.from(
+        new Set(
+          files
+            .map(f => f.file_fingerprint)
+            .filter((fp): fp is string => typeof fp === 'string' && fp.length > 0)
+        )
+      )
+      const dimTagsByFp = new Map<
+        string,
+        Array<{ code: string; name: string | null; code_path: string }>
+      >()
+      const fusedTagsByFp = new Map<
+        string,
+        Array<{ code: string; name: string | null; code_path: string }>
+      >()
+
+      if (uniqueFps.length > 0) {
+        const tagStart = performance.now()
+        const CHUNK_SIZE = 200
+        for (let i = 0; i < uniqueFps.length; i += CHUNK_SIZE) {
+          const chunk = uniqueFps.slice(i, i + CHUNK_SIZE)
+          const placeholders = chunk.map(() => '?').join(',')
+          const tagRows = this.db
+            .prepare(
+              `SELECT ftr.file_fingerprint, ftr.tag_code, ftr.tag_group, ft.name, tp.code_path
+               FROM file_tag_relations ftr
+               LEFT JOIN file_tags_private ft ON ft.code = ftr.tag_code
+               JOIN tag_paths tp ON tp.path_id = ftr.path_id
+               WHERE ftr.file_fingerprint IN (${placeholders})`
+            )
+            .all(...chunk) as Array<{
+            file_fingerprint: string
+            tag_code: string
+            tag_group: string | null
+            name: string | null
+            code_path: string
+          }>
+          for (const tr of tagRows) {
+            const entry = {
+              code: tr.tag_code,
+              name: tr.name,
+              code_path: tr.code_path
+            }
+            let dimArr = dimTagsByFp.get(tr.file_fingerprint)
+            if (!dimArr) {
+              dimArr = []
+              dimTagsByFp.set(tr.file_fingerprint, dimArr)
+            }
+            dimArr.push(entry)
+            if (tr.tag_group === 'fused') {
+              let fusedArr = fusedTagsByFp.get(tr.file_fingerprint)
+              if (!fusedArr) {
+                fusedArr = []
+                fusedTagsByFp.set(tr.file_fingerprint, fusedArr)
+              }
+              fusedArr.push(entry)
+            }
+          }
+        }
+        dbQueryTime += performance.now() - tagStart
+      }
+
+      for (const f of files) {
+        const fp = f.file_fingerprint
+        f.dimension_tags = fp ? dimTagsByFp.get(fp) || [] : []
+        f.fused_tags = fp ? fusedTagsByFp.get(fp) || [] : []
+      }
 
       const items = this.mapFilesToItems(files, workspaceDirectoryPath, showMissing)
 
