@@ -52,10 +52,7 @@ describe('全站 Surface 语义背景层级守卫', () => {
       ['components/file-explorer/SplitPreviewPanel.tsx', '--surface-preview'],
       ['components/file-explorer/PreviewToolbar.tsx', '--surface-panel-header'],
       ['components/file-explorer/FileDetailsPanel/index.tsx', '--surface-inspector'],
-      [
-        'components/file-explorer/FileDetailsPanel/cards/DetailsCardWrapper.tsx',
-        '--surface-inspector'
-      ],
+      ['components/file-explorer/FileDetailsPanel/cards/DetailsCardWrapper.tsx', 'bg-card'],
       [
         'components/file-explorer/FileDetailsPanel/components/DetailsMicroActionStrip.tsx',
         '--surface-panel-header'
@@ -79,7 +76,26 @@ describe('全站 Surface 语义背景层级守卫', () => {
         'components/file-explorer/VirtualDirectory/components/VirtualDirectoryFileList.tsx',
         '--surface-toolbar'
       ],
+      [
+        'components/file-explorer/VirtualDirectory/components/ExportSelector.tsx',
+        '--surface-inspector'
+      ],
       ['components/file-explorer/Organize/index.tsx', '--surface-toolbar'],
+      ['components/file-explorer/Organize/components/BatchRenameView.tsx', '--surface-sidebar'],
+      [
+        'components/file-explorer/Organize/components/batch-rename-view/BatchRenameTokenPool.tsx',
+        '--surface-list'
+      ],
+      [
+        'components/file-explorer/Organize/components/batch-rename-view/BatchRenamePreviewPane.tsx',
+        '--surface-inspector'
+      ],
+      ['components/file-explorer/Organize/components/BatchTagView.tsx', '--surface-sidebar'],
+      ['components/file-explorer/Organize/components/BatchDuplicateView.tsx', '--surface-preview'],
+      [
+        'components/file-explorer/Organize/components/batch-duplicate-view/DuplicateSidebarPane.tsx',
+        '--surface-sidebar'
+      ],
       ['components/file-explorer/GlobalSearchOverlay/index.tsx', '--surface-toolbar'],
       ['components/file-explorer/RealDirectory.tsx', '--surface-list']
     ]

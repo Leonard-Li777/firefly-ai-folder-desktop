@@ -20,7 +20,7 @@ export const ExportSelector: React.FC<ExportSelectorProps> = React.memo(
     handleExportReal
   }) => {
     return (
-      <div className="flex-1 h-full w-full flex flex-col overflow-auto">
+      <div className="flex-1 h-full w-full flex flex-col overflow-auto bg-[var(--surface-inspector)]">
         <EmptyState
           icon="share"
           title={t('预览并导出')}
@@ -42,7 +42,7 @@ export const ExportSelector: React.FC<ExportSelectorProps> = React.memo(
             <div
               data-testid="export-vdir-card"
               onClick={handleExportVdir}
-              className="group relative flex flex-col p-8 rounded-3xl border-2 border-border/50 bg-background hover:border-green-500/50 hover:shadow-2xl hover:shadow-green-500/10 transition-all duration-300 cursor-pointer overflow-hidden"
+              className="group relative flex flex-col p-8 rounded-3xl border-2 border-[var(--surface-border)] bg-card surface-elev-2 hover:border-green-500/60 hover:shadow-2xl hover:shadow-green-500/15 hover:-translate-y-0.5 transition-all duration-300 cursor-pointer overflow-hidden"
             >
               <div className="absolute -top-12 -right-12 w-32 h-32 bg-green-500/5 rounded-full blur-3xl group-hover:bg-green-500/10 transition-colors" />
               <h3 className="text-2xl font-bold mb-5">{t('导出虚拟目录')}</h3>
@@ -97,7 +97,7 @@ export const ExportSelector: React.FC<ExportSelectorProps> = React.memo(
             <div
               data-testid="export-real-card"
               onClick={handleExportReal}
-              className="group relative flex flex-col p-8 rounded-3xl border-2 border-border/50 bg-background hover:border-orange-500/50 hover:shadow-2xl hover:shadow-orange-500/10 transition-all duration-300 cursor-pointer overflow-hidden"
+              className="group relative flex flex-col p-8 rounded-3xl border-2 border-[var(--surface-border)] bg-card surface-elev-2 hover:border-orange-500/60 hover:shadow-2xl hover:shadow-orange-500/15 hover:-translate-y-0.5 transition-all duration-300 cursor-pointer overflow-hidden"
             >
               <div className="absolute -top-12 -right-12 w-32 h-32 bg-orange-500/5 rounded-full blur-3xl group-hover:bg-orange-500/10 transition-colors" />
               <h3 className="text-2xl font-bold mb-5">{t('导出真实目录')}</h3>

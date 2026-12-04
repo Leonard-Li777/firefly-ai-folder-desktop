@@ -83,9 +83,9 @@ export const BatchRenamePreviewPane: React.FC<BatchRenamePreviewPaneProps> = ({
   onExecuteRename
 }) => {
   return (
-    <div className="h-full flex flex-col bg-background overflow-hidden">
+    <div className="h-full flex flex-col bg-[var(--surface-inspector)] overflow-hidden">
       {/* 右栏顶部看板与搜索 */}
-      <div className="p-3 border-b border-border/40 space-y-2.5 shrink-0 bg-background">
+      <div className="p-3 border-b border-[var(--surface-band-border)] space-y-2.5 shrink-0 bg-[var(--surface-panel-header)]">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">

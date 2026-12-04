@@ -27,8 +27,9 @@ export const DetailsCardWrapper: React.FC<DetailsCardWrapperProps> = ({
     <div
       data-testid={`details-card-${id}`}
       className={cn(
-        // break-inside-avoid：瀑布流多列布局下卡片作为整体不被跨列截断
-        'relative group rounded-none bg-[var(--surface-inspector)] p-3 flex flex-col min-w-0 transition-all break-inside-avoid',
+        // break-inside-avoid：瀑布流多列布局下卡片作为整体不被跨列截断；
+        // 卡片正文采用高对比 bg-card（亮色纯白 / 暗色深灰蓝），与面板底板 --surface-inspector 及前景文字保持清晰对比
+        'relative group rounded-none bg-card p-3 flex flex-col min-w-0 transition-all break-inside-avoid',
         className
       )}
     >
