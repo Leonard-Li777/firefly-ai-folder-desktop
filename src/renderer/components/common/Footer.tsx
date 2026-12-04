@@ -905,6 +905,30 @@ export function Footer() {
   }
 
   const isQueueAnalyzing = analyzing !== null
+  const prevQueueAnalyzingRef = useRef(isQueueAnalyzing)
+
+  // 当分析队列从「分析中」落回「空闲」时，若本地引擎快照仍停在 processing，立即拉取一次实时快照，
+  // 防止 SSE 尾帧延迟或丢帧导致 Footer 长时间停留在「AI 分析进行中...」
+  useEffect(() => {
+    const wasAnalyzing = prevQueueAnalyzingRef.current
+    prevQueueAnalyzingRef.current = isQueueAnalyzing
+    if (
+      wasAnalyzing &&
+      !isQueueAnalyzing &&
+      !isCpuMode &&
+      isAdvancedAiEnabled &&
+      currentAiServiceMode === 'local' &&
+      engineSnapshot?.raw?.status === 'processing'
+    ) {
+      void useEngineStore.getState().load({ recordFailure: false })
+    }
+  }, [
+    isQueueAnalyzing,
+    isCpuMode,
+    isAdvancedAiEnabled,
+    currentAiServiceMode,
+    engineSnapshot?.raw?.status
+  ])
 
   // 本地模式下以 Tier 2 引擎真实运行态（engineSnapshot）为准驱动 Footer 状态
   // 注意：高级AI引擎未开启（isAdvancedAiEnabled 已在上方计算）时，Tier 2 引擎探活离线属预期，
@@ -923,15 +947,14 @@ export function Footer() {
       return AIServiceStatus.STOPPED
     }
 
-    // 非 CPU 模式 (本地萤核 / 云端引擎)：原逻辑已完成
-    if (
-      isQueueAnalyzing ||
-      lifecyclePhase === 'warming_up' ||
-      serviceStatus === AIServiceStatus.PROCESSING
-    ) {
+    // 队列正在分析或预热中：优先展示进行中
+    if (isQueueAnalyzing || lifecyclePhase === 'warming_up') {
       return AIServiceStatus.PROCESSING
     }
-    if (modelMode === 'local' && isAdvancedAiEnabled) {
+
+    // 本地萤核引擎模式：以引擎真实快照为准（队列已空闲且引擎已 ready 时立即恢复就绪，
+    // 不被 modelStore 中滞留的陈旧 serviceStatus === PROCESSING 拖住）
+    if (currentAiServiceMode === 'local' && isAdvancedAiEnabled) {
       if (engineOnline === false) {
         return AIServiceStatus.STOPPED
       }
@@ -952,12 +975,17 @@ export function Footer() {
         return AIServiceStatus.STOPPED
       }
     }
+
+    if (serviceStatus === AIServiceStatus.PROCESSING) {
+      return AIServiceStatus.PROCESSING
+    }
     return serviceStatus
   }, [
     isQueueAnalyzing,
+    lifecyclePhase,
     isCpuMode,
     llmSnapshot,
-    modelMode,
+    currentAiServiceMode,
     engineOnline,
     engineSnapshot,
     serviceStatus,

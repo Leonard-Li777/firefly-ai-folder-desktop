@@ -78,25 +78,35 @@ interface EngineStoreState {
 }
 
 /**
- * 辅助：当底层推理引擎进入就绪态时，自愈清除陈旧的历史错误并恢复就绪。
- * 「就绪」含推理中（processing）——引擎处理请求时 status 由 ready 变为 processing，
- * 若只认 ready，分析期间陈旧错误会滞留不清。
+ * 辅助：当底层推理引擎进入就绪态时，自愈清除陈旧的历史错误并恢复就绪；
+ * 当引擎从 processing 回到 ready 时，同步将 model-store / ai-service-store 中滞留的 PROCESSING 复位为 IDLE，
+ * 避免 Footer 在分析结束后长时间停留在「AI 分析进行中...」。
  */
 function healStaleAiServiceErrors(snap: EngineBridgeSnapshotUI | null | undefined): void {
   // 显式判空保留 TS 对 snap 的收窄（函数调用无法穿透可选链收窄）
   if (snap && isEngineServiceReady(snap.raw?.status)) {
+    const isIdleReady = snap.raw?.status === 'ready'
     const aiStore = useAIServiceStore.getState()
     if (aiStore.status === AIServiceStatus.ERROR) {
       aiStore.clearError()
       aiStore.updateStatus(AIServiceStatus.IDLE)
+    } else if (isIdleReady && aiStore.status === AIServiceStatus.PROCESSING) {
+      aiStore.updateStatus(AIServiceStatus.IDLE)
     }
     const modelStore = useModelStore.getState()
-    if (modelStore.serviceStatus === AIServiceStatus.ERROR && modelStore.modelMode !== 'cloud') {
-      useModelStore.setState({
-        serviceStatus: AIServiceStatus.IDLE,
-        lastError: null,
-        modelName: snap.modelName || modelStore.modelName
-      })
+    if (modelStore.modelMode !== 'cloud') {
+      if (modelStore.serviceStatus === AIServiceStatus.ERROR) {
+        useModelStore.setState({
+          serviceStatus: AIServiceStatus.IDLE,
+          lastError: null,
+          modelName: snap.modelName || modelStore.modelName
+        })
+      } else if (isIdleReady && modelStore.serviceStatus === AIServiceStatus.PROCESSING) {
+        useModelStore.setState({
+          serviceStatus: AIServiceStatus.IDLE,
+          modelName: snap.modelName || modelStore.modelName
+        })
+      }
     }
   }
 }
