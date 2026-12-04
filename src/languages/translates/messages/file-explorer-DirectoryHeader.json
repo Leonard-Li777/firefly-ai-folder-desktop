@@ -10,7 +10,7 @@
     "fr-FR": "Aucun répertoire de travail sélectionné",
     "ko-KR": "선택한 작업 디렉터리 없음",
     "$files": [
-      "src/renderer/components/file-explorer/DirectoryHeader.tsx(36673-36684)",
+      "src/renderer/components/file-explorer/DirectoryHeader.tsx(36654-36665)",
       "src/renderer/components/file-explorer/DirectoryHeader.tsx(8762-8773)"
     ],
     "$id": 22944,
@@ -252,7 +252,7 @@
     "de-DE": "Organisieren",
     "fr-FR": "Organiser",
     "ko-KR": "정리",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(10859-10865)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(10903-10909)"],
     "$id": 8284,
     "$reviewed": {
       "ar-EG": "dc8e5dc0",
@@ -275,7 +275,7 @@
     "de-DE": "Virtuelles Verzeichnis",
     "fr-FR": "Répertoire virtuel",
     "ko-KR": "가상 디렉터리",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(10959-10967)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(11003-11011)"],
     "$id": 8289,
     "$reviewed": {
       "ar-EG": "ba5f0fc1",
@@ -299,7 +299,7 @@
     "de-DE": "Export",
     "fr-FR": "Exporter",
     "ko-KR": "내보내다",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(11092-11098)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(11136-11142)"],
     "$id": 8290,
     "$reviewed": {
       "ar-EG": "148208f1",
@@ -323,7 +323,7 @@
     "de-DE": "Wenn Sie mit dem virtuellen Verzeichnis zufrieden sind, können Sie es exportieren",
     "fr-FR": "Lorsque vous êtes satisfait du répertoire virtuel, vous pouvez choisir de l'exporter",
     "ko-KR": "가상 디렉터리에 만족하면 내보내도록 선택할 수 있습니다.",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(11305-11323)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(11349-11367)"],
     "$id": 8292,
     "$reviewed": {
       "ar-EG": "4c73fd4d",
@@ -347,7 +347,7 @@
     "de-DE": "Suche nach Dateien in natürlicher Sprache...",
     "fr-FR": "Recherchez des fichiers en langage naturel...",
     "ko-KR": "자연 언어로 파일을 검색합니다...",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(13741-13756)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(13785-13800)"],
     "$id": 21233,
     "$reviewed": {
       "ar-EG": "01205bdb",
@@ -371,7 +371,7 @@
     "de-DE": "Unterstützt die Suche nach Text, Bildern, Audio und Video...",
     "fr-FR": "Prise en charge de la recherche de texte, d'images, d'audio et de vidéo...",
     "ko-KR": "텍스트,사진,오디오 및 비디오 검색을 지원합니다...",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(13767-13789)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(13811-13833)"],
     "$id": 21234,
     "$reviewed": {
       "ar-EG": "9a4ef4d6",
@@ -395,7 +395,7 @@
     "de-DE": "Unterstützt die Suche nach Pinyin und Pinyin-Anfangsbuchstaben ...",
     "fr-FR": "Prise en charge de la recherche de première lettre pinyin et pinyin...",
     "ko-KR": "병음 및 병음 첫 글자 검색 지원...",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(13800-13819)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(13844-13863)"],
     "$id": 22200,
     "$reviewed": {
       "ar-EG": "78076b07",
@@ -419,7 +419,7 @@
     "de-DE": "Unterstützt die Suche nach nicht analysierten und analysierten Dateien...",
     "fr-FR": "Prise en charge de la recherche de fichiers non analysés et analysés...",
     "ko-KR": "분석되지 않은 분석 된 파일에 대한 검색을 지원합니다...",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(13830-13850)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(13874-13894)"],
     "$id": 21235,
     "$reviewed": {
       "ar-EG": "e71430fd",
@@ -443,7 +443,7 @@
     "de-DE": "Beispiele: roter Sportwagen, Hongsepaoche, HSPC",
     "fr-FR": "Exemples : voiture de sport rouge, hongsepaoche, hspc",
     "ko-KR": "예: 빨간색 스포츠카, 홍세파오체, hspc",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(13861-13890)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(13905-13934)"],
     "$id": 22201,
     "$reviewed": {
       "ar-EG": "ea249e6f",
@@ -467,7 +467,7 @@
     "de-DE": "Beispiel: Der im letzten Monat unterzeichnete Kaufvertrag pdf",
     "fr-FR": "Exemple: Le contrat d'achat signé le mois dernier pdf",
     "ko-KR": "예:지난 달에 체결 된 구매 계약",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(13901-13922)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(13945-13966)"],
     "$id": 21236,
     "$reviewed": {
       "ar-EG": "91a01db1",
@@ -491,7 +491,7 @@
     "de-DE": "Beispiel: Rechnungsbild mit rotem Siegel",
     "fr-FR": "Exemple: Photo de facture avec sceau rouge",
     "ko-KR": "예:빨간색 인감이있는 송장 사진",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(13933-13950)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(13977-13994)"],
     "$id": 21237,
     "$reviewed": {
       "ar-EG": "1ff7d8fc",
@@ -515,7 +515,7 @@
     "de-DE": "Beispiel: Wöchentliche Besprechungsaufzeichnung oder Besprechungsprotokolle zur Produktnachfrage",
     "fr-FR": "Exemple: Enregistrement d'une réunion hebdomadaire ou compte rendu d'une réunion sur la demande de produits",
     "ko-KR": "예:주간 회의 기록 또는 제품 수요 회의록",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(13961-13981)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(14005-14025)"],
     "$id": 21238,
     "$reviewed": {
       "ar-EG": "a42283da",
@@ -539,7 +539,7 @@
     "de-DE": "Beispiel: Finanzbudgetabrechnung xlsx für das vierte Quartal des letzten Jahres",
     "fr-FR": "Exemple: État financier du budget xlsx pour le quatrième trimestre de l'année dernière",
     "ko-KR": "예:작년 4 분기 재무 예산 제표",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(13992-14015)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(14036-14059)"],
     "$id": 21239,
     "$reviewed": {
       "ar-EG": "88854f22",
@@ -563,7 +563,7 @@
     "de-DE": "Firefly AI Folder",
     "fr-FR": "Firefly AI Folder",
     "ko-KR": "Firefly AI Folder",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(17042-17053)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(17086-17097)"],
     "$id": 8294,
     "$reviewed": {
       "ar-EG": "b33198ce",
@@ -588,8 +588,8 @@
     "fr-FR": "Fermer le centre de plugins",
     "ko-KR": "플러그인 센터 닫기",
     "$files": [
-      "src/renderer/components/file-explorer/DirectoryHeader.tsx(19145-19155)",
-      "src/renderer/components/file-explorer/DirectoryHeader.tsx(19617-19627)"
+      "src/renderer/components/file-explorer/DirectoryHeader.tsx(19189-19199)",
+      "src/renderer/components/file-explorer/DirectoryHeader.tsx(19661-19671)"
     ],
     "$id": 22959,
     "$reviewed": {
@@ -615,8 +615,8 @@
     "fr-FR": "Centre de plug-ins",
     "ko-KR": "플러그인 센터",
     "$files": [
-      "src/renderer/components/file-explorer/DirectoryHeader.tsx(19159-19167)",
-      "src/renderer/components/file-explorer/DirectoryHeader.tsx(19631-19639)"
+      "src/renderer/components/file-explorer/DirectoryHeader.tsx(19203-19211)",
+      "src/renderer/components/file-explorer/DirectoryHeader.tsx(19675-19683)"
     ],
     "$id": 22960,
     "$reviewed": {
@@ -642,8 +642,8 @@
     "fr-FR": "Paramètres",
     "ko-KR": "설정",
     "$files": [
-      "src/renderer/components/file-explorer/DirectoryHeader.tsx(20293-20299)",
-      "src/renderer/components/file-explorer/DirectoryHeader.tsx(20543-20549)"
+      "src/renderer/components/file-explorer/DirectoryHeader.tsx(20337-20343)",
+      "src/renderer/components/file-explorer/DirectoryHeader.tsx(20587-20593)"
     ],
     "$id": 41011,
     "$reviewed": {
@@ -668,7 +668,7 @@
     "de-DE": "Minimieren",
     "fr-FR": "Réduire",
     "ko-KR": "최소화",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(21116-21123)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(21160-21167)"],
     "$id": 8313,
     "$reviewed": {
       "ar-EG": "646bf901",
@@ -691,7 +691,7 @@
     "de-DE": "Wiederherstellen",
     "fr-FR": "Restaurer",
     "ko-KR": "복원",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(21602-21608)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(21646-21652)"],
     "$id": 8314,
     "$reviewed": {
       "ar-EG": "b4051a9b",
@@ -715,7 +715,7 @@
     "de-DE": "Maximieren",
     "fr-FR": "Agrandir",
     "ko-KR": "최대화",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(21612-21619)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(21656-21663)"],
     "$id": 8315,
     "$reviewed": {
       "ar-EG": "c5b7cb20",
@@ -738,7 +738,7 @@
     "de-DE": "Schließen",
     "fr-FR": "Fermer",
     "ko-KR": "닫기",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(22129-22135)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(22173-22179)"],
     "$id": 8316,
     "$reviewed": {
       "ar-EG": "5bf826c5",
@@ -762,7 +762,7 @@
     "de-DE": "Aktuelles Arbeitsverzeichnis: {name}, klicken Sie zum Wechseln",
     "fr-FR": "Répertoire de travail actuel : {name}, cliquez pour basculer",
     "ko-KR": "현재 작업 디렉터리: {name}, 클릭하여 전환",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(25036-25059)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(25080-25103)"],
     "$id": 8295,
     "$reviewed": {
       "ar-EG": "47eef6ba",
@@ -787,8 +787,8 @@
     "fr-FR": "Non sélectionné",
     "ko-KR": "선택되지 않음",
     "$files": [
-      "src/renderer/components/file-explorer/DirectoryHeader.tsx(25122-25129)",
-      "src/renderer/components/file-explorer/DirectoryHeader.tsx(25950-25957)"
+      "src/renderer/components/file-explorer/DirectoryHeader.tsx(25166-25173)",
+      "src/renderer/components/file-explorer/DirectoryHeader.tsx(25994-26001)"
     ],
     "$id": 8296,
     "$reviewed": {
@@ -813,7 +813,7 @@
     "de-DE": "Arbeitsbereich wechseln",
     "fr-FR": "Changer d'espace de travail",
     "ko-KR": "작업공간 전환",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(27531-27540)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(27549-27558)"],
     "$id": 22961,
     "$reviewed": {
       "ar-EG": "a770cded",
@@ -837,7 +837,7 @@
     "de-DE": "Kein Arbeitsverzeichnis vorhanden",
     "fr-FR": "Aucun répertoire de travail pour le moment",
     "ko-KR": "작업 디렉터리 없음",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(28157-28167)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(28158-28168)"],
     "$id": 8297,
     "$reviewed": {
       "ar-EG": "ef89f63d",
@@ -861,7 +861,7 @@
     "de-DE": "Das Verzeichnis-Slot-Limit wurde überschritten. Zum Aktivieren klicken",
     "fr-FR": "Limite d'emplacement de répertoire dépassée, cliquez pour activer",
     "ko-KR": "디렉터리 슬롯 한도를 초과했습니다. 활성화하려면 클릭하세요.",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(30976-30995)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(30977-30996)"],
     "$id": 8298,
     "$reviewed": {
       "ar-EG": "92d8ec4b",
@@ -885,7 +885,7 @@
     "de-DE": "Zu Arbeitsverzeichnis wechseln: {path}",
     "fr-FR": "Basculer vers le répertoire de travail : {path}",
     "ko-KR": "작업 디렉터리로 전환: {path}",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(31035-31054)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(31036-31055)"],
     "$id": 8299,
     "$reviewed": {
       "ar-EG": "6fa2693a",
@@ -909,7 +909,7 @@
     "de-DE": "（Extrem schnell）",
     "fr-FR": "(ultra-rapide)",
     "ko-KR": "(초고속)",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(32472-32480)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(32473-32481)"],
     "$id": 8300,
     "$reviewed": {
       "ar-EG": "e6f83d9e",
@@ -933,7 +933,7 @@
     "de-DE": "（Privat）",
     "fr-FR": "(privé)",
     "ko-KR": "(비공개)",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(32785-32793)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(32786-32794)"],
     "$id": 8301,
     "$reviewed": {
       "ar-EG": "835e17dd",
@@ -957,7 +957,7 @@
     "de-DE": "Insgesamt {count} Arbeitsverzeichnisse",
     "fr-FR": "Total de {count} répertoires de travail",
     "ko-KR": "총 {count}개의 작업 디렉터리",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(34185-34204)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(34186-34205)"],
     "$id": 22962,
     "$reviewed": {
       "ar-EG": "9a9132e6",
@@ -981,7 +981,7 @@
     "de-DE": "Aktuelle Arbeitsbereichseinstellungen",
     "fr-FR": "Paramètres actuels de l'espace de travail",
     "ko-KR": "현재 작업공간 설정",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(35306-35317)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(35287-35298)"],
     "$id": 22963,
     "$reviewed": {
       "ar-EG": "cb1785b7",
@@ -1005,7 +1005,7 @@
     "de-DE": "Extreme Geschwindigkeit",
     "fr-FR": "Vitesse extrême",
     "ko-KR": "극한의 속도",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(36968-36974)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(36949-36955)"],
     "$id": 22966,
     "$reviewed": {
       "ar-EG": "0c4924b1",
@@ -1029,7 +1029,7 @@
     "de-DE": "Privat",
     "fr-FR": "Privé",
     "ko-KR": "사적인",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(37321-37327)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(37302-37308)"],
     "$id": 22967,
     "$reviewed": {
       "ar-EG": "df73aa3c",
@@ -1053,7 +1053,7 @@
     "de-DE": "Klicken Sie auf die Liste links, um das Arbeitsverzeichnis auszuwählen",
     "fr-FR": "Cliquez sur la liste de gauche pour sélectionner le répertoire de travail",
     "ko-KR": "작업 디렉터리를 선택하려면 왼쪽 목록을 클릭하세요.",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(37731-37747)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(37712-37728)"],
     "$id": 22968,
     "$reviewed": {
       "ar-EG": "62d7768b",
@@ -1077,7 +1077,7 @@
     "de-DE": "{count} weitere benutzerdefinierte Einstellungen",
     "fr-FR": "{count} paramètres personnalisés en plus",
     "ko-KR": "사용자 지정 설정 {count}개 더 있음",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(40024-40045)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(40005-40026)"],
     "$id": 38611,
     "$reviewed": {
       "ar-EG": "bfa9f2a6",
@@ -1101,7 +1101,7 @@
     "de-DE": "Neuen Workflow wählen und den aktuellen Plan ersetzen",
     "fr-FR": "Choisir un nouveau flux de travail et remplacer le plan actuel",
     "ko-KR": "새 워크플로를 선택하고 현재 계획을 교체",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(41991-42009)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(41972-41990)"],
     "$id": 38612,
     "$reviewed": {
       "ar-EG": "a1c8b806",
@@ -1125,7 +1125,7 @@
     "de-DE": "Assistent öffnen, um einen passenden Sortierplan für diesen Ordner zu wählen",
     "fr-FR": "Ouvrir l’assistant pour choisir un plan d’organisation adapté à ce dossier",
     "ko-KR": "마법사를 열어 이 폴더에 적합한 정리 계획을 선택",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(42047-42070)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(42028-42051)"],
     "$id": 38613,
     "$reviewed": {
       "ar-EG": "5d2e4eea",
@@ -1149,7 +1149,7 @@
     "de-DE": "Workflow erneut binden",
     "fr-FR": "Relier à nouveau le flux de travail",
     "ko-KR": "워크플로 다시 바인딩",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(42312-42323)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(42293-42304)"],
     "$id": 38614,
     "$reviewed": {
       "ar-EG": "495906c3",
@@ -1173,7 +1173,7 @@
     "de-DE": "Workflow-Assistent",
     "fr-FR": "Assistant de flux de travail",
     "ko-KR": "워크플로우 마법사",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(42327-42336)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(42308-42317)"],
     "$id": 31638,
     "$reviewed": {
       "ar-EG": "06d2d3d6",
@@ -1197,7 +1197,7 @@
     "de-DE": "Ändern Sie die Analyseoptionen, Filterregeln und Verzeichnisverwaltung des aktuellen Ordners",
     "fr-FR": "Modifier les options d'analyse, les règles de filtrage et la maintenance du répertoire du dossier courant",
     "ko-KR": "현재 폴더의 분석 옵션, 필터링 규칙 및 디렉터리 유지 관리 수정",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(43274-43300)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(43255-43281)"],
     "$id": 31639,
     "$reviewed": {
       "ar-EG": "e136f19e",
@@ -1222,8 +1222,8 @@
     "fr-FR": "Paramètres du répertoire de travail",
     "ko-KR": "작업 디렉터리 설정",
     "$files": [
-      "src/renderer/components/file-explorer/DirectoryHeader.tsx(43449-43459)",
-      "src/renderer/components/file-explorer/DirectoryHeader.tsx(51203-51213)"
+      "src/renderer/components/file-explorer/DirectoryHeader.tsx(43430-43440)",
+      "src/renderer/components/file-explorer/DirectoryHeader.tsx(52499-52509)"
     ],
     "$id": 31640,
     "$reviewed": {
@@ -1248,7 +1248,7 @@
     "de-DE": "Neues Arbeitsverzeichnis hinzufügen",
     "fr-FR": "Ajouter un nouveau répertoire de travail",
     "ko-KR": "새 작업 디렉터리 추가",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(44228-44239)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(44342-44353)"],
     "$id": 8302,
     "$reviewed": {
       "ar-EG": "bea1a4b4",
@@ -1272,7 +1272,7 @@
     "de-DE": "Die Enterprise-Version unterstützt derzeit keine Speed-Verzeichnisse.",
     "fr-FR": "La version entreprise ne prend actuellement pas en charge les répertoires rapides.",
     "ko-KR": "엔터프라이즈 버전은 현재 속도 디렉터리를 지원하지 않습니다.",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(45589-45604)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(45755-45770)"],
     "$id": 8303,
     "$reviewed": {
       "ar-EG": "470c2096",
@@ -1296,7 +1296,7 @@
     "de-DE": "Erstellen Sie ein Schnellverzeichnis (empfohlen)",
     "fr-FR": "Créez un répertoire rapide (recommandé)",
     "ko-KR": "빠른 디렉터리 생성(권장)",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(45608-45622)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(45774-45788)"],
     "$id": 8304,
     "$reviewed": {
       "ar-EG": "1bb157cc",
@@ -1310,6 +1310,32 @@
       "ru-RU": "fe476c6f"
     }
   },
+  "添加": {
+    "en-US": "add",
+    "es-ES": "adicionar",
+    "ar-EG": "أضاف",
+    "pt-PT": "acrescentar",
+    "ru-RU": "добавлять",
+    "ja-JP": "に追加",
+    "de-DE": "hinzufügen",
+    "fr-FR": "ajouter",
+    "ko-KR": "더하다",
+    "$files": [
+      "src/renderer/components/file-explorer/DirectoryHeader.tsx(47844-47850)",
+      "src/renderer/components/file-explorer/DirectoryHeader.tsx(50791-50797)"
+    ],
+    "$id": 34982,
+    "$reviewed": {
+      "ar-EG": "cbdc790c",
+      "de-DE": "dd8573fe",
+      "en-US": "58d1bbce",
+      "es-ES": "314398b0",
+      "fr-FR": "037b7179",
+      "ko-KR": "273ab337",
+      "pt-PT": "c8e33e05",
+      "ru-RU": "0733429d"
+    }
+  },
   "极速目录": {
     "en-US": "Speed directory",
     "es-ES": "Directorio de velocidad",
@@ -1320,7 +1346,7 @@
     "de-DE": "Geschwindigkeitsverzeichnis",
     "fr-FR": "Annuaire de vitesse",
     "ko-KR": "속도 디렉토리",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(47202-47210)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(47895-47903)"],
     "$id": 8305,
     "$reviewed": {
       "ar-EG": "15480810",
@@ -1345,8 +1371,8 @@
     "fr-FR": "Partagez des données d’analyse pour une analyse extrêmement rapide",
     "ko-KR": "매우 빠른 분석을 위해 분석 데이터 공유",
     "$files": [
-      "src/renderer/components/file-explorer/DirectoryHeader.tsx(47487-47502)",
-      "src/renderer/components/file-explorer/DirectoryHeader.tsx(47562-47577)"
+      "src/renderer/components/file-explorer/DirectoryHeader.tsx(48188-48203)",
+      "src/renderer/components/file-explorer/DirectoryHeader.tsx(48263-48278)"
     ],
     "$id": 8306,
     "$reviewed": {
@@ -1371,7 +1397,7 @@
     "de-DE": "Privates Verzeichnis erstellen",
     "fr-FR": "Créer un répertoire privé",
     "ko-KR": "개인 디렉토리 생성",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(48460-48470)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(49215-49225)"],
     "$id": 8307,
     "$reviewed": {
       "ar-EG": "c4bdce77",
@@ -1395,7 +1421,7 @@
     "de-DE": "Privates Verzeichnis",
     "fr-FR": "Répertoire privé",
     "ko-KR": "개인 디렉토리",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(49554-49562)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(50842-50850)"],
     "$id": 8308,
     "$reviewed": {
       "ar-EG": "87e3af18",
@@ -1420,8 +1446,8 @@
     "fr-FR": "Les données d'analyse ne vont pas vers le cloud et les données sont privées",
     "ko-KR": "분석 데이터는 클라우드로 이동하지 않으며 데이터는 비공개입니다.",
     "$files": [
-      "src/renderer/components/file-explorer/DirectoryHeader.tsx(49863-49879)",
-      "src/renderer/components/file-explorer/DirectoryHeader.tsx(49939-49955)"
+      "src/renderer/components/file-explorer/DirectoryHeader.tsx(51159-51175)",
+      "src/renderer/components/file-explorer/DirectoryHeader.tsx(51235-51251)"
     ],
     "$id": 8309,
     "$reviewed": {
@@ -1446,7 +1472,7 @@
     "de-DE": "Konfigurieren des aktuellen Arbeitsverzeichnisses",
     "fr-FR": "Configurer le répertoire de travail actuel",
     "ko-KR": "현재 작업 디렉터리 구성",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(51242-51254)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(52538-52550)"],
     "$id": 41012,
     "$reviewed": {
       "ar-EG": "354945ab",
@@ -1470,7 +1496,7 @@
     "de-DE": "Globale Hybridsuche (Unterstützung für nicht analysierte und analysierte Dateien)",
     "fr-FR": "Recherche hybride globale (prise en charge des fichiers non analysés et analysés)",
     "ko-KR": "글로벌 하이브리드 검색(분석되지 않은 파일 및 분석된 파일 지원)",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(58284-58307)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(59782-59805)"],
     "$id": 21041,
     "$reviewed": {
       "ar-EG": "8d15645d",
@@ -1494,7 +1520,7 @@
     "de-DE": "Suche beenden (ESC)",
     "fr-FR": "Quitter la recherche (ESC)",
     "ko-KR": "검색 종료(ESC)",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(59068-59082)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(60566-60580)"],
     "$id": 21926,
     "$reviewed": {
       "ar-EG": "bc75c385",
@@ -1518,7 +1544,7 @@
     "de-DE": "Suche beenden",
     "fr-FR": "Quitter la recherche",
     "ko-KR": "종료 검색",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(59286-59294)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(60784-60792)"],
     "$id": 21927,
     "$reviewed": {
       "ar-EG": "8a418bc4",
@@ -1542,7 +1568,7 @@
     "de-DE": "Passender Suchverlauf",
     "fr-FR": "Historique de recherche correspondant",
     "ko-KR": "검색 기록 일치",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(60694-60704)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(62170-62180)"],
     "$id": 21043,
     "$reviewed": {
       "ar-EG": "ad26b737",
@@ -1566,7 +1592,7 @@
     "de-DE": "Letzte Suchen",
     "fr-FR": "Recherches récentes",
     "ko-KR": "최근 검색",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(60708-60716)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(62184-62192)"],
     "$id": 21044,
     "$reviewed": {
       "ar-EG": "e635d2cf",
@@ -1590,7 +1616,7 @@
     "de-DE": "Leeren",
     "fr-FR": "Effacer",
     "ko-KR": "지우기",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(61174-61180)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(62650-62656)"],
     "$id": 21045,
     "$reviewed": {
       "ar-EG": "0d97fd6e",
@@ -1614,7 +1640,7 @@
     "de-DE": "Diesen Verlauf löschen",
     "fr-FR": "Supprimer cet historique",
     "ko-KR": "이 기록 삭제",
-    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(63225-63235)"],
+    "$files": ["src/renderer/components/file-explorer/DirectoryHeader.tsx(64701-64711)"],
     "$id": 21046,
     "$reviewed": {
       "ar-EG": "68acae32",
