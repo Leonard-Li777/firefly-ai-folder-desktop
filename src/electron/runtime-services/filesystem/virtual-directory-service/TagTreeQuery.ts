@@ -39,7 +39,7 @@ export { escapeLikePrefixWindows, normalizeCodePath }
 
 export interface FilterFilesParams {
   selectedTags?: SelectedTag[]
-  sortBy?: VirtualDirectoryFilter['sortBy']
+  sortBy?: VirtualDirectoryFilter['sortBy'] | 'modifiedAt' | 'modified'
   sortOrder?: 'asc' | 'desc'
   page?: number
   pageSize?: number

@@ -114,7 +114,8 @@ export function mergePanClusterEdgesIntoMap(
 
 /**
  * 兼容旧版无 panClusterEdges 字段的持久化快照：
- * 线性扫描 groups 中带 isClusterNode / isPanCluster / isClusterAbsorbed 或 .cluster_ 标记的节点与 viaParentCode 重建边表。
+ * 线性扫描 groups 中带 isClusterNode / isPanCluster / clusterId / isClusterAbsorbed 或 .cluster_ 标记的节点与 viaParentCode 重建边表，
+ * 并沿本体祖先 viaParentCode 向上回溯补齐本体原型吸附传递边（对齐 ontology-cluster-fusion.ts:760-791）。
  */
 export function extractPanClusterEdgesFromGroups(
   groups: DimensionGroup[]
@@ -132,26 +133,46 @@ export function extractPanClusterEdgesFromGroups(
 
   for (const g of groups || []) {
     if (!Array.isArray(g.tags) || g.tags.length === 0) continue
+    const rootCode = g.code || ''
     const clusterParentCodes = new Set<string>()
+    const tagByCode = new Map<string, DimensionTag>()
+
     for (const t of g.tags) {
       const meta = (t as any).meta
       const code = t.code || ''
+      if (code) tagByCode.set(code, t)
       const isCluster =
-        Boolean(meta?.isClusterNode || meta?.isPanCluster) ||
+        Boolean(meta?.isClusterNode || meta?.isPanCluster || meta?.clusterId) ||
         code.includes('.cluster_') ||
         Boolean(t.codePath && t.codePath.includes('.cluster_'))
       if (isCluster && code) {
         clusterParentCodes.add(code)
       }
     }
+
+    const propagateAncestors = (startParentCode: string) => {
+      let curCode = startParentCode
+      const visited = new Set<string>([curCode])
+      while (curCode && curCode !== rootCode) {
+        const curNode = tagByCode.get(curCode)
+        const upper = curNode?.viaParentCode
+        if (!upper || upper === rootCode || visited.has(upper)) break
+        visited.add(upper)
+        addEdge(upper, curCode)
+        curCode = upper
+      }
+    }
+
     for (const t of g.tags) {
       const meta = (t as any).meta
       const parentCode = t.viaParentCode
-      const childCode = t.code || t.tagValue
-      if (!parentCode || !childCode) continue
+      if (!parentCode) continue
       const isAbsorbed = Boolean(meta?.isClusterAbsorbed)
       if (clusterParentCodes.has(parentCode) || parentCode.includes('.cluster_') || isAbsorbed) {
-        addEdge(parentCode, childCode)
+        if (t.code) addEdge(parentCode, t.code)
+        if (t.tagValue && t.tagValue !== t.code) addEdge(parentCode, t.tagValue)
+        // 沿 viaParentCode 向上补齐 L1/L2 多级簇及本体原型吸附祖先传递边
+        propagateAncestors(parentCode)
       }
     }
   }
@@ -161,7 +182,8 @@ export function extractPanClusterEdgesFromGroups(
 
 /**
  * 冷路径纯 SQL 兜底（仅当进程重启后未拉取维度树即直接调用标签筛选且内存 _panClusterChildrenMap 未命中时触发）：
- * 从 pan_cluster_snapshots + user_cluster_overrides 按 cluster_id / cluster_path_json 前缀还原成员 tag_code。
+ * 从 pan_cluster_snapshots 加载快照并叠加 user_cluster_overrides（rename / move_member / split / pin），
+ * 按 cluster_id / display_name / cluster_path_json 前缀还原最新有效成员 tag_code。
  */
 export function resolvePanClusterMemberCodesFromDb(
   db: Database.Database,
@@ -189,49 +211,97 @@ export function resolvePanClusterMemberCodesFromDb(
       wsStr
         ? db
             .prepare(
-              `SELECT workspace_id, root_group_code, media_domain, cluster_id, display_name,
-                      member_tag_keys_json, cluster_path_json
+              `SELECT workspace_id, root_group_code, media_domain, cluster_id, concept_code,
+                      display_name, naming_tier, member_tag_keys_json, cluster_path_json
                FROM pan_cluster_snapshots
                WHERE workspace_id = ? AND embedding_profile = ?`
             )
             .all(wsStr, emb)
         : db
             .prepare(
-              `SELECT workspace_id, root_group_code, media_domain, cluster_id, display_name,
-                      member_tag_keys_json, cluster_path_json
+              `SELECT workspace_id, root_group_code, media_domain, cluster_id, concept_code,
+                      display_name, naming_tier, member_tag_keys_json, cluster_path_json
                FROM pan_cluster_snapshots
                WHERE embedding_profile = ?`
             )
             .all(emb)
     ) as Array<Record<string, any>>
 
+    // 按 (workspace_id, root_group_code) 分组并叠加 user_cluster_overrides（用户显式意图优先）
+    const rowsByScope = new Map<string, Array<Record<string, any>>>()
     for (const r of rows) {
-      const rowClusterId = String(r.cluster_id || '')
-      const rowDisplayName = String(r.display_name || '')
-      let pathArr: string[] = []
-      try {
-        const parsedPath = JSON.parse(String(r.cluster_path_json || '[]'))
-        if (Array.isArray(parsedPath)) pathArr = parsedPath.map(String)
-      } catch {
-        pathArr = []
+      const scopeBucketKey = `${String(r.workspace_id || '')}::${String(r.root_group_code || '')}`
+      let list = rowsByScope.get(scopeBucketKey)
+      if (!list) {
+        list = []
+        rowsByScope.set(scopeBucketKey, list)
       }
+      list.push(r)
+    }
 
-      const matched =
-        (targetClusterId && rowClusterId === targetClusterId) ||
-        (targetName && rowDisplayName === targetName) ||
-        (targetName && pathArr.includes(targetName)) ||
-        (targetClusterId && pathArr.includes(targetClusterId))
+    for (const scopedRows of rowsByScope.values()) {
+      const rWsId = String(scopedRows[0].workspace_id || '')
+      const rRootCode = String(scopedRows[0].root_group_code || '')
+      const rDomain = String(scopedRows[0].media_domain || 'general')
 
-      if (!matched) continue
-      try {
-        const members = JSON.parse(String(r.member_tag_keys_json || '[]'))
-        if (Array.isArray(members)) {
-          for (const m of members) {
-            if (typeof m === 'string' && m) memberSet.add(m)
-          }
+      const pathByClusterId = new Map<string, string[]>()
+      const planItems: PersistentClusterPlanItem[] = scopedRows.map(r => {
+        const cid = String(r.cluster_id || '')
+        let pathArr: string[] = []
+        try {
+          const parsedPath = JSON.parse(String(r.cluster_path_json || '[]'))
+          if (Array.isArray(parsedPath)) pathArr = parsedPath.map(String)
+        } catch (parseErr) {
+          logger.warn(
+            LogCategory.VIRTUAL_DIRECTORY,
+            `[DimensionTreeSnapshot] resolvePanClusterMemberCodesFromDb 解析 cluster_path_json 失败 (clusterId=${cid}):`,
+            parseErr
+          )
         }
-      } catch {
-        // ignore invalid json
+        pathByClusterId.set(cid, pathArr)
+
+        let members: string[] = []
+        try {
+          const parsedMembers = JSON.parse(String(r.member_tag_keys_json || '[]'))
+          if (Array.isArray(parsedMembers)) {
+            members = parsedMembers.filter((m): m is string => typeof m === 'string' && Boolean(m))
+          }
+        } catch (parseErr) {
+          logger.warn(
+            LogCategory.VIRTUAL_DIRECTORY,
+            `[DimensionTreeSnapshot] resolvePanClusterMemberCodesFromDb 解析 member_tag_keys_json 失败 (clusterId=${cid}):`,
+            parseErr
+          )
+        }
+
+        return {
+          clusterId: cid,
+          folderName: String(r.display_name || ''),
+          conceptCode: r.concept_code ? String(r.concept_code) : undefined,
+          namingTier: (r.naming_tier || 'medoid') as PanClusterSnapshotRecord['namingTier'],
+          fingerprints: members
+        }
+      })
+
+      const overrides = rWsId && rRootCode ? loadUserClusterOverrides(db, rWsId, rRootCode) : []
+      const effectivePlans =
+        overrides.length > 0
+          ? applyUserClusterOverrides(planItems, overrides, rRootCode, rDomain)
+          : planItems
+
+      for (const plan of effectivePlans) {
+        const cid = plan.clusterId || ''
+        const pathArr = pathByClusterId.get(cid) || []
+        const matched =
+          (targetClusterId && cid === targetClusterId) ||
+          (targetName && plan.folderName === targetName) ||
+          (targetName && pathArr.includes(targetName)) ||
+          (targetClusterId && pathArr.includes(targetClusterId))
+
+        if (!matched) continue
+        for (const m of plan.fingerprints || []) {
+          if (m) memberSet.add(m)
+        }
       }
     }
   } catch (err) {
@@ -351,8 +421,7 @@ function queryClusterDistinctFileCount(
           AND ${scopeSql.whereSql}
       `
       const row = db.prepare(sql).get(...memberCodes, ...scopeSql.params) as
-        | { cnt?: number }
-        | undefined
+        { cnt?: number } | undefined
       return Number(row?.cnt ?? 0)
     }
 

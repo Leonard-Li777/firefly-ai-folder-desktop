@@ -292,18 +292,22 @@ export const organizeApi = {
       unionMode?: 'union' | 'intersection'
     }) => ipcRenderer.invoke('analyzed-directory/get-filtered-files', params),
     getFilteredFilesPaged: (params: {
-      selectedTags: any[]
-      sortBy: string
-      sortOrder: string
+      selectedTags?: import('@firefly/types').SelectedTag[]
+      sortBy?: string
+      sortOrder?: 'asc' | 'desc' | string
       workspaceId?: number | string
       workspaceDirectoryPath?: string
       searchKeyword?: string
       virtualDirectoryId?: number
-      limit: number
-      offset: number
+      page?: number
+      pageSize?: number
+      limit?: number
+      offset?: number
       unionMode?: 'union' | 'intersection'
+      includeUnanalyzed?: boolean
       includeMultimodalContent?: boolean
-    }) => ipcRenderer.invoke('analyzed-directory/get-filtered-files-paged', params),
+    }): Promise<import('@firefly/types').FilteredFilesResponse> =>
+      ipcRenderer.invoke('analyzed-directory/get-filtered-files-paged', params),
     saveDirectory: (directory: any, workspaceDirectoryPath?: string): Promise<string | undefined> =>
       ipcRenderer.invoke('analyzed-directory/save-directory', directory, workspaceDirectoryPath),
     batchSaveDirectories: (

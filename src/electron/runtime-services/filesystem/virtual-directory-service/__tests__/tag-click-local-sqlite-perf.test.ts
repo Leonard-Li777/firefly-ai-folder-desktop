@@ -1,11 +1,12 @@
 import Database from 'better-sqlite3'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+let mockShowMissing = true
 vi.mock('../../../../config/config-orchestrator', () => ({
   ConfigOrchestrator: {
     getInstance: () => ({
       getValue: (key: string) => {
-        if (key === 'SHOW_MISSING_FILES') return true
+        if (key === 'SHOW_MISSING_FILES') return mockShowMissing
         if (key === 'DEFAULT_LANGUAGE') return 'zh-CN'
         if (key === 'AI_EMBEDDING_PROFILE') return 'classic_light'
         return undefined
@@ -30,14 +31,15 @@ function createGenesisDb(): Database.Database {
   return db
 }
 
-function calcP95(samples: number[]): number {
+function calcPercentile(samples: number[], ratio: number): number {
   const sorted = [...samples].sort((a, b) => a - b)
-  const idx = Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))
+  const idx = Math.min(sorted.length - 1, Math.floor(sorted.length * ratio))
   return sorted[idx] ?? 0
 }
 
 describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直查验收套件', () => {
   afterEach(() => {
+    mockShowMissing = true
     vi.restoreAllMocks()
   })
 
@@ -92,20 +94,58 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
          VALUES (?, ?, ?, ?, ?, ?, ?)`
       )
 
-      // 故意让名字顺序与修改时间顺序相反，验证 modifiedAt 排序不再静默回退 wf.name
+      // 故意让名字顺序与修改时间顺序相反，验证 modifiedAt 排序不再静默回退 wf.name；并插入 quality_score 与 multimodal_content 验证按需裁剪
       insFile.run('fp_a', 'a_old.jpg', '2025-01-01T00:00:00.000Z')
-      insWf.run('fp_a', wsId, dirId, 'D:\\WsFast\\a_old.jpg', 'a_old.jpg', '2025-01-01T00:00:00.000Z')
+      insWf.run(
+        'fp_a',
+        wsId,
+        dirId,
+        'D:\\WsFast\\a_old.jpg',
+        'a_old.jpg',
+        '2025-01-01T00:00:00.000Z'
+      )
       insFtr.run('fp_a', 'omw.photo', 'omw.image', p1, 'fact', now, now)
       insFtr.run('fp_a', 'user.fav', 'builtin.content_tags', pFav, 'fused', now, now)
+      db.prepare(
+        `INSERT INTO file_contents (file_fingerprint, quality_score, multimodal_content) VALUES ('fp_a', 92, 'sunset beach')`
+      ).run()
 
       insFile.run('fp_z', 'z_new.jpg', '2026-12-01T00:00:00.000Z')
-      insWf.run('fp_z', wsId, dirId, 'D:\\WsFast\\z_new.jpg', 'z_new.jpg', '2026-12-01T00:00:00.000Z')
+      insWf.run(
+        'fp_z',
+        wsId,
+        dirId,
+        'D:\\WsFast\\z_new.jpg',
+        'z_new.jpg',
+        '2026-12-01T00:00:00.000Z'
+      )
       insFtr.run('fp_z', 'omw.photo', 'omw.image', p1, 'fact', now, now)
+
+      // 额外插入 1 条缺失文件 (status=0)、1 条已忽略文件 (is_ignored=1)、1 条未分析文件 (is_analyzed=0)
+      insFile.run('fp_miss', 'miss.jpg', '2025-06-01T00:00:00.000Z')
+      db.prepare(
+        `INSERT INTO workspace_files (file_fingerprint, workspace_id, directory_id, path, name, is_analyzed, is_ignored, status, modified_at)
+         VALUES ('fp_miss', ?, ?, 'D:\\WsFast\\miss.jpg', 'miss.jpg', 1, 0, 0, '2025-06-01T00:00:00.000Z')`
+      ).run(wsId, dirId)
+      insFtr.run('fp_miss', 'omw.photo', 'omw.image', p1, 'fact', now, now)
+
+      insFile.run('fp_ign', 'ign.jpg', '2025-07-01T00:00:00.000Z')
+      db.prepare(
+        `INSERT INTO workspace_files (file_fingerprint, workspace_id, directory_id, path, name, is_analyzed, is_ignored, status, modified_at)
+         VALUES ('fp_ign', ?, ?, 'D:\\WsFast\\ign.jpg', 'ign.jpg', 1, 1, 1, '2025-07-01T00:00:00.000Z')`
+      ).run(wsId, dirId)
+      insFtr.run('fp_ign', 'omw.photo', 'omw.image', p1, 'fact', now, now)
+
+      db.prepare(
+        `INSERT INTO workspace_files (file_fingerprint, workspace_id, directory_id, path, name, is_analyzed, is_ignored, status, modified_at)
+         VALUES (NULL, ?, ?, 'D:\\WsFast\\unana.jpg', 'unana.jpg', 0, 0, 1, '2025-08-01T00:00:00.000Z')`
+      ).run(wsId, dirId)
 
       const omniSpy = vi.spyOn(omniClient, 'getTaxonomyTree')
       const prepareSpy = vi.spyOn(db, 'prepare')
 
       const query = new TagTreeQuery(db)
+      mockShowMissing = false
       const res = await query.getFilteredFilesPaged({
         workspaceId: wsId,
         workspaceDirectoryPath: 'D:\\WsFast',
@@ -118,7 +158,7 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
             codePath: '/builtin.file_type/omw.image'
           }
         ],
-        sortBy: 'modifiedAt' as any,
+        sortBy: 'modifiedAt',
         sortOrder: 'desc',
         limit: 100,
         offset: 0
@@ -127,7 +167,7 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
       // AC-1: 0 次 Omni HTTP 通讯
       expect(omniSpy).not.toHaveBeenCalled()
 
-      // AC-4: modifiedAt DESC 生效（z_new 在前，a_old 在后）
+      // AC-4: modifiedAt DESC 生效（z_new 在前，a_old 在后），且过滤 is_ignored=1 与 status=0 (showMissing=false)
       expect(res.total).toBe(2)
       expect(res.items.map(i => i.name)).toEqual(['z_new.jpg', 'a_old.jpg'])
 
@@ -137,14 +177,17 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
       )
       expect(countSqlCalls).toHaveLength(0)
 
-      // AC-4: 批量标签水合完整回填 tags / tagCodes
+      // AC-4: 批量标签水合完整回填 tags / tagCodes / fusedTags / qualityScore，默认不拉取 multimodalContent
       const oldItem = res.items.find(i => i.name === 'a_old.jpg') as any
       expect(oldItem?.tagCodes).toContain('omw.photo')
       expect(oldItem?.tagCodes).toContain('user.fav')
       expect(oldItem?.tags).toContain('精选')
+      expect(oldItem?.fusedTags).toContain('精选')
+      expect(oldItem?.qualityScore).toBe(92)
+      expect(oldItem?.multimodalContent).toBeUndefined()
 
-      // 无 codePath 的降级标签同样 0 次 Omni HTTP 通讯
-      const fallbackRes = await query.getFilteredFilesPaged({
+      // includeMultimodalContent: true 时正常拉取 multimodalContent
+      const withMmRes = await query.getFilteredFilesPaged({
         workspaceId: wsId,
         selectedTags: [
           {
@@ -154,12 +197,54 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
             code: 'user.fav'
           }
         ],
+        includeMultimodalContent: true,
         limit: 100,
         offset: 0
       })
+      expect((withMmRes.items[0] as any)?.multimodalContent).toBe('sunset beach')
+
+      // showMissing = true 时召回缺失文件；includeUnanalyzed = true 时召回未分析文件
+      mockShowMissing = true
+      const withMissRes = await query.getFilteredFilesPaged({
+        workspaceId: wsId,
+        selectedTags: [
+          {
+            dimensionId: 1,
+            dimensionName: '文件类型',
+            tagValue: '图片',
+            code: 'omw.image',
+            codePath: '/builtin.file_type/omw.image'
+          }
+        ],
+        limit: 100,
+        offset: 0
+      })
+      expect(withMissRes.total).toBe(3)
+
+      const withUnanaRes = await query.getFilteredFilesPaged({
+        workspaceId: wsId,
+        includeUnanalyzed: true,
+        limit: 100,
+        offset: 0
+      })
+      expect(withUnanaRes.items.some(i => i.name === 'unana.jpg')).toBe(true)
+
+      // 多宿主维度 Fail-Closed 门禁：无 codePath 且无 hostScopeCode 强制返回 0 条
+      const failClosedRes = await query.getFilteredFilesPaged({
+        workspaceId: wsId,
+        selectedTags: [
+          {
+            dimensionId: 12,
+            dimensionName: '题材',
+            tagValue: '科幻',
+            code: 'omw.scifi'
+          }
+        ],
+        limit: 100,
+        offset: 0
+      })
+      expect(failClosedRes.total).toBe(0)
       expect(omniSpy).not.toHaveBeenCalled()
-      expect(fallbackRes.total).toBe(1)
-      expect(fallbackRes.items[0].name).toBe('a_old.jpg')
     } finally {
       db.close()
     }
@@ -201,9 +286,7 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
       const seedTx = db.transaction(() => {
         for (let i = 0; i < 600; i++) {
           const code = `_ext.t_${i}`
-          const pid = Number(
-            insPath.run(`/builtin.content_tags/${code}`, code).lastInsertRowid
-          )
+          const pid = Number(insPath.run(`/builtin.content_tags/${code}`, code).lastInsertRowid)
           if (i < 5) {
             const fp = `fp_${i}`
             insFile.run(fp, `${fp}.txt`)
@@ -288,7 +371,11 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
 
       const vdFilter = query.buildFilterQuery({ virtualDirectoryId: vdId })
       expect(vdFilter.whereClauses.join(' ')).not.toContain('vdf.')
-      const vdRes = await query.getFilteredFilesPaged({ virtualDirectoryId: vdId, limit: 100, offset: 0 })
+      const vdRes = await query.getFilteredFilesPaged({
+        virtualDirectoryId: vdId,
+        limit: 100,
+        offset: 0
+      })
       expect(vdRes.total).toBe(1)
       expect(vdRes.items[0].name).toBe('fp_0.txt')
     } finally {
@@ -333,8 +420,12 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
       }
       const pA = Number(insPath.run('/builtin.content_tags/_ext.a', '_ext.a').lastInsertRowid)
       const pB = Number(insPath.run('/builtin.content_tags/_ext.b', '_ext.b').lastInsertRowid)
-      const pOnt = Number(insPath.run('/builtin.content_tags/omw.nature', 'omw.nature').lastInsertRowid)
-      const pAbs = Number(insPath.run('/builtin.content_tags/_ext.sunset', '_ext.sunset').lastInsertRowid)
+      const pOnt = Number(
+        insPath.run('/builtin.content_tags/omw.nature', 'omw.nature').lastInsertRowid
+      )
+      const pAbs = Number(
+        insPath.run('/builtin.content_tags/_ext.sunset', '_ext.sunset').lastInsertRowid
+      )
 
       insFtr.run('fp1', '_ext.a', pA, now, now)
       insFtr.run('fp2', '_ext.b', pB, now, now)
@@ -374,11 +465,12 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
       })
 
       // 模拟冷启动：全新 TagTreeQuery 实例，内存 _panClusterChildrenMap 初始为空
+      const omniSpy = vi.spyOn(omniClient, 'getTaxonomyTree')
       const coldQuery = new TagTreeQuery(db)
       const treeRes = await coldQuery.getDimensionGroups({ workspaceId: wsId }, 'zh-CN')
       expect(treeRes.fromSnapshot).toBe(true)
 
-      // 1. 点击 L1 多级聚类父簇：必须通过 BFS 展开 L2 -> _ext.a, _ext.b，召回 2 个文件
+      // 1. 点击 L1 多级聚类父簇：必须通过 BFS 展开 L2 -> _ext.a, _ext.b，召回 2 个文件且 0 次 Omni 调用
       const l1Res = await coldQuery.getFilteredFilesPaged({
         workspaceId: wsId,
         selectedTags: [
@@ -394,6 +486,7 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
         offset: 0
       })
       expect(l1Res.total).toBe(2)
+      expect(omniSpy).not.toHaveBeenCalled()
 
       // 2. 点击普通本体原型吸附父节点（无 .cluster_ 前缀）：必须同时召回自身 fp3 + 吸附成员 fp4 = 2
       const absorbedRes = await coldQuery.getFilteredFilesPaged({
@@ -412,7 +505,7 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
       })
       expect(absorbedRes.total).toBe(2)
 
-      // 3. 兼容无 panClusterEdges 字段的旧快照：从 groups 的 viaParentCode 线性重建
+      // 3. 兼容无 panClusterEdges 字段的旧快照：覆盖 L1/L2 多级簇与本体原型吸附祖先链传递边
       await writeDimensionTreeSnapshotAsync(db, {
         scopeKey,
         workspaceId: wsId,
@@ -428,28 +521,67 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
               tags: [
                 {
                   dimensionId: 28,
-                  tagValue: '旧聚簇',
-                  code: 'builtin.content_tags.cluster_legacy',
-                  codePath: '/builtin.content_tags/builtin.content_tags.cluster_legacy',
+                  tagValue: '旧L1',
+                  code: 'builtin.content_tags.cluster_legacy_l1',
+                  codePath: '/builtin.content_tags/builtin.content_tags.cluster_legacy_l1',
+                  viaParentCode: 'builtin.content_tags',
                   fileCount: 2,
                   level: 1,
                   meta: { isClusterNode: true } as any
                 },
                 {
                   dimensionId: 28,
+                  tagValue: '旧L2',
+                  code: 'builtin.content_tags.cluster_legacy_l2',
+                  codePath:
+                    '/builtin.content_tags/builtin.content_tags.cluster_legacy_l1/builtin.content_tags.cluster_legacy_l2',
+                  viaParentCode: 'builtin.content_tags.cluster_legacy_l1',
+                  fileCount: 2,
+                  level: 2,
+                  meta: { isClusterNode: true } as any
+                },
+                {
+                  dimensionId: 28,
                   tagValue: 'a',
                   code: '_ext.a',
-                  viaParentCode: 'builtin.content_tags.cluster_legacy',
+                  viaParentCode: 'builtin.content_tags.cluster_legacy_l2',
                   fileCount: 1,
-                  level: 2
+                  level: 3
                 },
                 {
                   dimensionId: 28,
                   tagValue: 'b',
                   code: '_ext.b',
-                  viaParentCode: 'builtin.content_tags.cluster_legacy',
+                  viaParentCode: 'builtin.content_tags.cluster_legacy_l2',
                   fileCount: 1,
+                  level: 3
+                },
+                {
+                  dimensionId: 28,
+                  tagValue: '自然总类',
+                  code: 'omw.world',
+                  codePath: '/builtin.content_tags/omw.world',
+                  viaParentCode: 'builtin.content_tags',
+                  fileCount: 2,
+                  level: 1
+                },
+                {
+                  dimensionId: 28,
+                  tagValue: '自然',
+                  code: 'omw.nature',
+                  codePath: '/builtin.content_tags/omw.world/omw.nature',
+                  viaParentCode: 'omw.world',
+                  fileCount: 2,
                   level: 2
+                },
+                {
+                  dimensionId: 28,
+                  tagValue: '夕阳',
+                  code: '_ext.sunset',
+                  viaParentCode: 'omw.nature',
+                  fileCount: 1,
+                  level: 3,
+                  meta: { isClusterAbsorbed: true } as any
                 }
               ]
             }
@@ -460,21 +592,68 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
 
       const legacyColdQuery = new TagTreeQuery(db)
       await legacyColdQuery.getDimensionGroups({ workspaceId: wsId }, 'zh-CN')
-      const legacyRes = await legacyColdQuery.getFilteredFilesPaged({
+      const legacyL1Res = await legacyColdQuery.getFilteredFilesPaged({
         workspaceId: wsId,
         selectedTags: [
           {
             dimensionId: 28,
             dimensionName: '内容标签',
-            tagValue: '旧聚簇',
-            code: 'builtin.content_tags.cluster_legacy',
-            codePath: '/builtin.content_tags/builtin.content_tags.cluster_legacy'
+            tagValue: '旧L1',
+            code: 'builtin.content_tags.cluster_legacy_l1',
+            codePath: '/builtin.content_tags/builtin.content_tags.cluster_legacy_l1'
           }
         ],
         limit: 100,
         offset: 0
       })
-      expect(legacyRes.total).toBe(2)
+      expect(legacyL1Res.total).toBe(2)
+
+      // 点击吸附父节点之上的本体祖先 omw.world，亦应通过向上回溯传递边召回 _ext.sunset
+      const legacyAncestorRes = await legacyColdQuery.getFilteredFilesPaged({
+        workspaceId: wsId,
+        selectedTags: [
+          {
+            dimensionId: 28,
+            dimensionName: '内容标签',
+            tagValue: '自然总类',
+            code: 'omw.world',
+            codePath: '/builtin.content_tags/omw.world'
+          }
+        ],
+        limit: 100,
+        offset: 0
+      })
+      expect(legacyAncestorRes.items.map(i => i.name)).toContain('fp4.jpg')
+
+      // 4. 冷路径（未拉维度树直接调筛选）验证 resolvePanClusterMemberCodesFromDb 叠加 user_cluster_overrides（rename）
+      db.prepare(
+        `INSERT INTO pan_cluster_snapshots
+         (workspace_id, root_group_code, media_domain, cluster_id, display_name, naming_tier, member_tag_keys_json, embedding_profile, updated_at)
+         VALUES (?, 'builtin.content_tags', 'image', 'c_cold', '原簇名', 'medoid', '["_ext.a","_ext.b"]', 'classic_light', ?)`
+      ).run(String(wsId), now)
+      db.prepare(
+        `INSERT INTO user_cluster_overrides
+         (override_id, workspace_id, root_group_code, override_type, target_cluster_id, payload_json, updated_at)
+         VALUES ('ov_rename_1', ?, 'builtin.content_tags', 'rename', 'c_cold', '{"newName":"用户重命名簇"}', ?)`
+      ).run(String(wsId), now)
+
+      const rawColdQuery = new TagTreeQuery(db)
+      const coldOverrideRes = await rawColdQuery.getFilteredFilesPaged({
+        workspaceId: wsId,
+        selectedTags: [
+          {
+            dimensionId: 28,
+            dimensionName: '内容标签',
+            tagValue: '用户重命名簇',
+            code: 'builtin.content_tags.cluster_renamed',
+            codePath: '/builtin.content_tags/builtin.content_tags.cluster_renamed'
+          }
+        ],
+        limit: 100,
+        offset: 0
+      })
+      expect(coldOverrideRes.total).toBe(2)
+      expect(omniSpy).not.toHaveBeenCalled()
     } finally {
       db.close()
     }
@@ -562,10 +741,12 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
         }
       })
       seedTx()
+      db.exec('ANALYZE')
 
       const query = new TagTreeQuery(db)
-      const runBench = async (fn: () => Promise<any>, rounds = 10) => {
-        // 1 次热身 + N 次采样
+      const runBench = async (fn: () => Promise<any>, rounds = 20) => {
+        // 2 次热身（完成 V8 JIT 优化）+ 20 次采样取真实 P95（排除单次 GC 峰值干扰）
+        const warmupRes = await fn()
         await fn()
         const times: number[] = []
         for (let r = 0; r < rounds; r++) {
@@ -573,13 +754,18 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
           await fn()
           times.push(performance.now() - t0)
         }
-        return calcP95(times)
+        return {
+          p50: calcPercentile(times, 0.5),
+          p95: calcPercentile(times, 0.95),
+          res: warmupRes
+        }
       }
 
       // 1. 细分小标签（50 行，首页零 COUNT 短路）
-      const smallP95 = await runBench(() =>
+      const small = await runBench(() =>
         query.getFilteredFilesPaged({
           workspaceId: wsId,
+          workspaceDirectoryPath: 'D:\\WsBench',
           selectedTags: [
             {
               dimensionId: 1,
@@ -589,17 +775,19 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
               codePath: '/builtin.file_type/omw.image/omw.rare_tag'
             }
           ],
-          sortBy: 'modifiedAt' as any,
+          sortBy: 'modifiedAt',
           sortOrder: 'desc',
           limit: 100,
           offset: 0
         })
       )
+      expect(small.res.total).toBe(50)
 
-      // 2. 高基数大标签（>500 pathIds，命中 ~10,000 行）
-      const bigP95 = await runBench(() =>
+      // 2. 高基数大标签（>500 pathIds，命中 5,000 行）
+      const big = await runBench(() =>
         query.getFilteredFilesPaged({
           workspaceId: wsId,
+          workspaceDirectoryPath: 'D:\\WsBench',
           selectedTags: [
             {
               dimensionId: 28,
@@ -609,17 +797,19 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
               codePath: '/builtin.content_tags/omw.big'
             }
           ],
-          sortBy: 'modifiedAt' as any,
+          sortBy: 'modifiedAt',
           sortOrder: 'desc',
           limit: 100,
           offset: 0
         })
       )
+      expect(big.res.total).toBe(5000)
 
-      // 3. 双标签交集
-      const intersectP95 = await runBench(() =>
+      // 3. 双标签交集（i < 5000 且 i % 4 === 0 => 1,250 行）
+      const intersect = await runBench(() =>
         query.getFilteredFilesPaged({
           workspaceId: wsId,
+          workspaceDirectoryPath: 'D:\\WsBench',
           selectedTags: [
             {
               dimensionId: 28,
@@ -637,17 +827,20 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
             }
           ],
           unionMode: 'intersection',
-          sortBy: 'modifiedAt' as any,
+          sortBy: 'modifiedAt',
           sortOrder: 'desc',
           limit: 100,
           offset: 0
         })
       )
+      expect(intersect.res.total).toBe(1250)
+      expect(intersect.res.items).toHaveLength(100)
 
-      // 4. 双标签并集
-      const unionP95 = await runBench(() =>
+      // 4. 双标签并集（50 + 2500 - 重叠 13 => 2,537 行）
+      const union = await runBench(() =>
         query.getFilteredFilesPaged({
           workspaceId: wsId,
+          workspaceDirectoryPath: 'D:\\WsBench',
           selectedTags: [
             {
               dimensionId: 1,
@@ -665,22 +858,29 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
             }
           ],
           unionMode: 'union',
-          sortBy: 'modifiedAt' as any,
+          sortBy: 'modifiedAt',
           sortOrder: 'desc',
           limit: 100,
           offset: 0
         })
       )
+      expect(union.res.total).toBe(2537)
+      expect(union.res.items).toHaveLength(100)
 
       // eslint-disable-next-line no-console
       console.log(
-        `[AC-5 Bench 10k/50k] smallP95=${smallP95.toFixed(2)}ms, bigP95=${bigP95.toFixed(2)}ms, intersectP95=${intersectP95.toFixed(2)}ms, unionP95=${unionP95.toFixed(2)}ms`
+        `[AC-5 Bench 10k/50k] small(p50=${small.p50.toFixed(2)}ms,p95=${small.p95.toFixed(2)}ms), big(p50=${big.p50.toFixed(2)}ms,p95=${big.p95.toFixed(2)}ms), intersect(p50=${intersect.p50.toFixed(2)}ms,p95=${intersect.p95.toFixed(2)}ms), union(p50=${union.p50.toFixed(2)}ms,p95=${union.p95.toFixed(2)}ms)`
       )
 
-      expect(smallP95).toBeLessThanOrEqual(20)
-      expect(bigP95).toBeLessThanOrEqual(80)
-      expect(intersectP95).toBeLessThanOrEqual(80)
-      expect(unionP95).toBeLessThanOrEqual(80)
+      // 严格对齐 Spec v1.1 AC-5 门禁（小标签 P50<=8ms / P95<=15ms；高基数/交/并集 P50<=25ms / P95<=40ms，全部远低于 120ms 遮罩阈值）
+      expect(small.p50).toBeLessThanOrEqual(8)
+      expect(small.p95).toBeLessThanOrEqual(15)
+      expect(big.p50).toBeLessThanOrEqual(25)
+      expect(big.p95).toBeLessThanOrEqual(40)
+      expect(intersect.p50).toBeLessThanOrEqual(25)
+      expect(intersect.p95).toBeLessThanOrEqual(40)
+      expect(union.p50).toBeLessThanOrEqual(25)
+      expect(union.p95).toBeLessThanOrEqual(40)
     } finally {
       db.close()
     }

@@ -9,7 +9,7 @@ import type {
 
 /**
  * FileFilter 薄封装服务
- * 
+ *
  * 架构重构演进：
  * 1. 彻底消除双轨过滤实现，统一委托至 TagTreeQuery 单一事实源；
  * 2. 依托 SQLite Recursive CTE 下推与高效的索引结构完成多维标签过滤；
@@ -47,11 +47,13 @@ export class FileFilter {
    * 分页获取过滤后的文件列表
    */
   async getFilteredFilesPaged(params: {
-    selectedTags: SelectedTag[]
-    sortBy: VirtualDirectoryFilter['sortBy']
-    sortOrder: 'asc' | 'desc'
-    page: number
-    pageSize: number
+    selectedTags?: SelectedTag[]
+    sortBy?: VirtualDirectoryFilter['sortBy'] | 'modifiedAt' | 'modified'
+    sortOrder?: 'asc' | 'desc'
+    page?: number
+    pageSize?: number
+    limit?: number
+    offset?: number
     workspaceId?: number | string
     workspaceDirectoryPath?: string
     searchKeyword?: string
@@ -67,9 +69,9 @@ export class FileFilter {
    * 全量获取过滤后的文件列表
    */
   async getFilteredFiles(params: {
-    selectedTags: SelectedTag[]
-    sortBy: VirtualDirectoryFilter['sortBy']
-    sortOrder: 'asc' | 'desc'
+    selectedTags?: SelectedTag[]
+    sortBy?: VirtualDirectoryFilter['sortBy'] | 'modifiedAt' | 'modified'
+    sortOrder?: 'asc' | 'desc'
     workspaceId?: number | string
     workspaceDirectoryPath?: string
     searchKeyword?: string

@@ -1,18 +1,14 @@
 /**
  * TagTreeQuery · 文件筛选查询器（partial-class 混入）
  *
- * 拆分自原 TagTreeQuery.ts（只搬不改，逐字节保真）。承载职责：
- * 1. 文件过滤 SQL 条件与参数构建（buildFilterQuery）；
- * 2. 选中标签的物化代码路径归一化（resolveTagCodePaths）与排他性穿透子句构造
- *    （buildTagFilterSubClause / buildUnionFingerprintsCondition，与维度树徽标口径同源）；
- * 3. 分页文件筛选主入口（getFilteredFilesPaged，含拼音/全文检索编排）。
- *
- * 运行时经 Object.assign(TagTreeQuery.prototype, tagTreeQueryFilterMixin) 挂回主类；
- * 类型通过 TagTreeQueryFilter 接口并入 TagTreeQuery，外部导入路径与调用签名零变化。
+ * 承载职责（对应 tag-click-file-list-local-sqlite-perf-spec.md v1.1）：
+ * 1. 单表自包含文件过滤 SQL 条件与参数构建（buildFilterQuery，复用 resolveEffectiveWorkspaceScope）；
+ * 2. 选中标签的分级阈值 path_id 穿透（buildTagFilterSubClause，0 短路 / <=500 安全整数内联 / >500 非相关子查询）；
+ * 3. 分页文件筛选主入口（getFilteredFilesPaged：0 Omni 通讯、Page-First、首页零 COUNT 短路与单次批量水合）。
  */
 import path from 'path'
 import { FilteredFilesResponse, SelectedTag } from '@firefly/types'
-import { LogCategory, logger, isMultiHostDimension } from '@firefly/shared'
+import { LogCategory, logger, isMultiHostDimension, stripTrailingSlash } from '@firefly/shared'
 import { ConfigOrchestrator } from '../../../config/config-orchestrator'
 import { normalizeSupportedLocale } from '@runtime/database/database'
 import { PinyinQueryPlanner } from './pinyin-query-expander'
@@ -30,7 +26,11 @@ export interface TagTreeQueryFilter {
 
   resolveTagCodePaths(tag: SelectedTag): string[]
 
-  buildTagFilterSubClause(tag: SelectedTag, params: any[], workspaceId?: number | string): string | null
+  buildTagFilterSubClause(
+    tag: SelectedTag,
+    params: any[],
+    workspaceId?: number | string
+  ): string | null
 
   buildUnionFingerprintsCondition(clauses: string[]): string
 
@@ -96,11 +96,8 @@ export const tagTreeQueryFilterMixin = {
         queryParams.push(effectiveScope.workspaceId)
       }
       if (effectiveScope.effectiveSubDirectoryPath) {
-        const sep = path.sep
-        const base = effectiveScope.effectiveSubDirectoryPath.endsWith(sep)
-          ? effectiveScope.effectiveSubDirectoryPath.slice(0, -sep.length)
-          : effectiveScope.effectiveSubDirectoryPath
-        const prefix = base + sep
+        const base = stripTrailingSlash(effectiveScope.effectiveSubDirectoryPath)
+        const prefix = base + path.sep
         const escapedPrefix = escapeLikePrefixWindows(prefix)
         whereClauses.push("(wf.path = ? COLLATE NOCASE OR wf.path LIKE ? || '%' ESCAPE '|')")
         queryParams.push(base, escapedPrefix)
@@ -358,7 +355,8 @@ export const tagTreeQueryFilterMixin = {
           }
         }
         if (extraCodes.size > 0) {
-          const extraList = Array.from(extraCodes)
+          // 限制单子句最大展开数，避免多选大聚簇突破 SQLite 999 变量上限
+          const extraList = Array.from(extraCodes).slice(0, 400)
           const extraPlaceholders = extraList.map(() => '?').join(',')
           params.push(...extraList)
           extraClause = `ftr.tag_code IN (${extraPlaceholders})`
@@ -399,8 +397,10 @@ export const tagTreeQueryFilterMixin = {
     }
 
     // 降级分支：物化路径缺失时，回退受控 code 精确匹配（100% 本地 SQLite 闭包 + 本地/内存邻接展开，0 Omni 通讯）
-    const codes = this.resolveFilterTagCodes(tag as any, workspaceId)
-    if (codes.length === 0) return null
+    const rawCodes = this.resolveFilterTagCodes(tag, workspaceId)
+    if (rawCodes.length === 0) return null
+    // 限制单子句最大绑定数，防止多选深层降级标签突破 SQLite 999 变量上限
+    const codes = rawCodes.length > 400 ? rawCodes.slice(0, 400) : rawCodes
     const placeholders = codes.map(() => '?').join(',')
     params.push(...codes)
     const baseTagClause = `ftr.tag_code IN (${placeholders})`
@@ -525,9 +525,7 @@ export const tagTreeQueryFilterMixin = {
       `
       const selectStart = performance.now()
       const files =
-        limit > 0
-          ? (this.db.prepare(selectQuery).all(...queryParams, limit, offset) as any[])
-          : []
+        limit > 0 ? (this.db.prepare(selectQuery).all(...queryParams, limit, offset) as any[]) : []
       dbQueryTime += performance.now() - selectStart
 
       // Stage 2：首页零 COUNT 短路（offset === 0 且返回行数 < limit 时直接省去一次 COUNT 查询）；
@@ -558,7 +556,7 @@ export const tagTreeQueryFilterMixin = {
         }
       }
 
-      // Stage 3：单次 IN (...) 批量水合本页 <=100 个文件的 dimension_tags 与 fused_tags（消灭 200 次相关子查询）
+      // Stage 3：单次 IN (...) 批量水合本页 <=100 个文件的 dimension_tags / fused_tags 与 quality_score（消灭 200 次相关子查询，保留列表/网格星级展示且不碰 multimodal_content 大文本）
       const uniqueFps = Array.from(
         new Set(
           files
@@ -574,6 +572,7 @@ export const tagTreeQueryFilterMixin = {
         string,
         Array<{ code: string; name: string | null; code_path: string }>
       >()
+      const qualityScoreByFp = new Map<string, number>()
 
       if (uniqueFps.length > 0) {
         const tagStart = performance.now()
@@ -617,6 +616,19 @@ export const tagTreeQueryFilterMixin = {
               fusedArr.push(entry)
             }
           }
+
+          if (!needFileContentsJoin) {
+            const scoreRows = this.db
+              .prepare(
+                `SELECT file_fingerprint, quality_score
+                 FROM file_contents
+                 WHERE file_fingerprint IN (${placeholders}) AND quality_score IS NOT NULL`
+              )
+              .all(...chunk) as Array<{ file_fingerprint: string; quality_score: number }>
+            for (const sr of scoreRows) {
+              qualityScoreByFp.set(sr.file_fingerprint, sr.quality_score)
+            }
+          }
         }
         dbQueryTime += performance.now() - tagStart
       }
@@ -625,6 +637,9 @@ export const tagTreeQueryFilterMixin = {
         const fp = f.file_fingerprint
         f.dimension_tags = fp ? dimTagsByFp.get(fp) || [] : []
         f.fused_tags = fp ? fusedTagsByFp.get(fp) || [] : []
+        if (!needFileContentsJoin && fp && qualityScoreByFp.has(fp)) {
+          f.quality_score = qualityScoreByFp.get(fp)
+        }
       }
 
       const items = this.mapFilesToItems(files, workspaceDirectoryPath, showMissing)
