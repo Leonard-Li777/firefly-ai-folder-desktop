@@ -3344,6 +3344,22 @@ export const tagTreeQueryDimensionTreeMixin = {
           if (g.code) groupByCode.set(g.code, g)
         }
 
+        // 性能优化：预建 O(1) 反向索引表，替代内层每个预置标签反复 Object.entries 全表线性扫描
+        const canonicalLowerToCode = new Map<string, string>()
+        for (const [c, canon] of Object.entries(CONTROLLED_CODE_TO_CANONICAL_NAME)) {
+          const lower = canon.toLowerCase()
+          if (!canonicalLowerToCode.has(lower)) {
+            canonicalLowerToCode.set(lower, c)
+          }
+        }
+        const aliasLowerToCode = new Map<string, string>()
+        for (const [c, disp] of Object.entries(aliasMap)) {
+          const lower = disp.toLowerCase()
+          if (!aliasLowerToCode.has(lower)) {
+            aliasLowerToCode.set(lower, c)
+          }
+        }
+
         for (const authDim of allAuthorityDims) {
           const dimCode = authDim.code
           const dimId = authDim.id
@@ -3499,20 +3515,9 @@ export const tagTreeQueryDimensionTreeMixin = {
               if (isControlledConcept(trimmed)) {
                 tagCode = concept(trimmed)
               } else {
-                for (const [c, canon] of Object.entries(CONTROLLED_CODE_TO_CANONICAL_NAME)) {
-                  if (canon.toLowerCase() === trimmed.toLowerCase()) {
-                    tagCode = c
-                    break
-                  }
-                }
-                if (!tagCode) {
-                  for (const [c, disp] of Object.entries(aliasMap)) {
-                    if (disp.toLowerCase() === trimmed.toLowerCase()) {
-                      tagCode = c
-                      break
-                    }
-                  }
-                }
+                const lowerTrimmed = trimmed.toLowerCase()
+                tagCode =
+                  canonicalLowerToCode.get(lowerTrimmed) || aliasLowerToCode.get(lowerTrimmed)
                 if (!tagCode) {
                   tagCode = DeterministicCodeGenerator.generate(trimmed, locale || 'zh-CN')
                 }
@@ -3543,8 +3548,12 @@ export const tagTreeQueryDimensionTreeMixin = {
         }
       }
 
-      // 泛维度轴标签智能聚类层级化（作者、地理位置、内容标签等泛维度）
-      await this.clusterPanDimensionTags(finalGroups, pathCountMap, tagFilesMap, opts)
+      // 泛维度轴标签智能聚类层级化（作者、地理位置、内容标签等泛维度）：
+      // includeAllPresetTags === true 为批量标签/维度管理等平铺展示场景，不消费虚拟聚类父节点，
+      // 跳过聚类可避免主进程大规模同步计算与 Omni 请求超时。
+      if (!includeAllPresetTags) {
+        await this.clusterPanDimensionTags(finalGroups, pathCountMap, tagFilesMap, opts)
+      }
 
       // 同步将所有维度组（含受控树、动态扩展标签与内容标签组）内的多级父子关系注入邻接图，
       // 确保点击任意父标签时右侧 FileList 均能递归穿透展开

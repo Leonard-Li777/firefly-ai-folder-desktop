@@ -1,5 +1,5 @@
 import type { DimensionTag } from '@firefly/types'
-import React from 'react'
+import React, { useMemo, useState, useEffect } from 'react'
 import { t } from '@app/languages'
 import { MaterialIcon, cn } from '../../../../../lib/utils'
 import { Button } from '../../../../ui/button'
@@ -10,6 +10,14 @@ import { getTagPillKey, isMutexSingleGroup } from './dimension-utils'
 import type { DimensionGroupCardProps } from './types'
 
 /**
+ * 大规模泛维度（如内容标签、作者）首屏默认渲染上限与单次展开步长，
+ * 避免一次性挂载/卸载数千~上万个 TagPill DOM 节点导致进入工作台及返回首页卡死。
+ */
+const INITIAL_VISIBLE_TAGS = 80
+const SEARCH_VISIBLE_TAGS = 200
+const LOAD_MORE_STEP = 200
+
+/**
  * 单个维度分组卡片组件 (React.memo)
  * 仅在其自身标签、三态状态或被聚焦文件命中的标签变化时重绘，避免全量维度树重绘
  */
@@ -17,6 +25,7 @@ export const DimensionGroupCard: React.FC<DimensionGroupCardProps> = React.memo(
   ({
     group,
     isPan,
+    isSearching = false,
     groupNewTags,
     isInputActive,
     isInspecting,
@@ -37,9 +46,69 @@ export const DimensionGroupCard: React.FC<DimensionGroupCardProps> = React.memo(
   }) => {
     const groupTags = group.tags || []
     const groupNameLower = group.name.trim().toLowerCase()
+    const defaultLimit = isSearching ? SEARCH_VISIBLE_TAGS : INITIAL_VISIBLE_TAGS
+    const [visibleLimit, setVisibleLimit] = useState<number>(defaultLimit)
+
+    // 搜索状态切换或维度切换时重置展示窗口，防止上次展开全量残留
+    useEffect(() => {
+      setVisibleLimit(defaultLimit)
+    }, [group.id, defaultLimit])
+
+    // 渐进渲染切片：始终保留已操作（add_all/remove_all）及当前聚焦文件命中的标签，
+    // 其余按已排好序的命中数优先级截取前 visibleLimit 个，保证交互零丢态且 DOM 可控
+    const { visibleTags, hiddenCount } = useMemo(() => {
+      if (groupTags.length <= visibleLimit) {
+        return {
+          visibleTags: groupTags.map((tag, idx) => ({ tag, idx })),
+          hiddenCount: 0
+        }
+      }
+
+      const selected: Array<{ tag: DimensionTag; idx: number }> = []
+      const priority: Array<{ tag: DimensionTag; idx: number }> = []
+      let regularCount = 0
+
+      for (let i = 0; i < groupTags.length; i++) {
+        const tag = groupTags[i]
+        const tagKey = `${group.id}::${tag.tagValue}`
+        const isActiveState = Boolean(tagStates[tagKey] && tagStates[tagKey] !== 'initial')
+        const tagLower = hasInspected ? tag.tagValue.trim().toLowerCase() : ''
+        const isOwned = hasInspected
+          ? inspectedTagSet.has(tagLower) ||
+            inspectedTagSet.has(`${group.id}::${tagLower}`) ||
+            inspectedTagSet.has(`${groupNameLower}::${tagLower}`)
+          : false
+
+        if (isActiveState || isOwned) {
+          priority.push({ tag, idx: i })
+        } else if (regularCount < visibleLimit) {
+          selected.push({ tag, idx: i })
+          regularCount++
+        }
+      }
+
+      // 将优先标签与常规切片合并（按原始顺序保持稳定排布）
+      const merged = priority.length > 0 ? [...priority, ...selected] : selected
+      if (priority.length > 0) {
+        merged.sort((a, b) => a.idx - b.idx)
+      }
+
+      return {
+        visibleTags: merged,
+        hiddenCount: Math.max(0, groupTags.length - merged.length)
+      }
+    }, [
+      groupTags,
+      visibleLimit,
+      group.id,
+      groupNameLower,
+      tagStates,
+      hasInspected,
+      inspectedTagSet
+    ])
 
     return (
-      <div className="space-y-3 p-4 rounded-2xl bg-card/60 border border-border/50 shadow-2xs hover:border-border/80 transition-colors">
+      <div className="space-y-3 p-4 rounded-2xl bg-card/60 border border-border/50 shadow-2xs hover:border-border/80 transition-colors [content-visibility:auto] [contain-intrinsic-size:auto_140px]">
         {/* 维度头部与快捷全选 */}
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
@@ -182,8 +251,8 @@ export const DimensionGroupCard: React.FC<DimensionGroupCardProps> = React.memo(
             </span>
           ))}
 
-          {/* 已有标签列表 - 使用 React.memo 的 TagPill 极大提升交互性能 */}
-          {groupTags.map((tag: DimensionTag, tagIndex: number) => {
+          {/* 已有标签列表 - 渐进切片 + React.memo 的 TagPill 杜绝海量 DOM 挂载/卸载卡顿 */}
+          {visibleTags.map(({ tag, idx: tagIndex }) => {
             const tagKey = `${group.id}::${tag.tagValue}`
             const count = tagFileCounts[tag.tagValue] || 0
             const state = tagStates[tagKey] || 'initial'
@@ -210,6 +279,41 @@ export const DimensionGroupCard: React.FC<DimensionGroupCardProps> = React.memo(
               />
             )
           })}
+
+          {/* 超出首屏上限时的分批展开控制（仍支持顶栏搜索直接命中全部标签） */}
+          {hiddenCount > 0 && (
+            <div className="w-full pt-2 mt-1 border-t border-border/30 flex items-center justify-between gap-2 flex-wrap">
+              <span className="text-[11px] text-muted-foreground tabular-nums">
+                {t('已显示 {shown} / {total} 个标签（可直接搜索定位其余标签）', {
+                  shown: visibleTags.length,
+                  total: groupTags.length
+                })}
+              </span>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setVisibleLimit(prev => prev + LOAD_MORE_STEP)}
+                  className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:text-primary/80 px-2.5 py-1 rounded-lg bg-primary/10 hover:bg-primary/15 transition-colors cursor-pointer"
+                >
+                  <MaterialIcon icon="expand_more" className="text-xs" />
+                  <span>
+                    {t('展开更多 (+{count})', {
+                      count: Math.min(LOAD_MORE_STEP, hiddenCount)
+                    })}
+                  </span>
+                </button>
+                {hiddenCount > LOAD_MORE_STEP && (
+                  <button
+                    type="button"
+                    onClick={() => setVisibleLimit(groupTags.length)}
+                    className="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground px-2 py-1 rounded-lg hover:bg-muted transition-colors cursor-pointer"
+                  >
+                    <span>{t('展开全部 ({count})', { count: hiddenCount })}</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     )

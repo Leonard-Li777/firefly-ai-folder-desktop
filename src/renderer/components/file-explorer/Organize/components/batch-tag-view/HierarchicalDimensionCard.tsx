@@ -46,7 +46,7 @@ export const HierarchicalDimensionCard: React.FC<HierarchicalDimensionCardProps>
     }
 
     return (
-      <div className="rounded-2xl border border-border/60 bg-card/70 overflow-hidden shadow-2xs hover:border-border/90 transition-all duration-150">
+      <div className="rounded-2xl border border-border/60 bg-card/70 overflow-hidden shadow-2xs hover:border-border/90 transition-colors duration-150 [content-visibility:auto] [contain-intrinsic-size:auto_120px]">
         {/* 根维度卡片头部：点击整栏切换展开/折叠 */}
         <div
           onClick={() => onToggleExpand(rootKey)}

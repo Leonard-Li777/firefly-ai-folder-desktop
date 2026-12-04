@@ -84,6 +84,97 @@ export const resolveDimensionGroupCode = (group?: DimensionGroup | null): string
 }
 
 /**
+ * 预设维度池 O(1) 索引缓存（按数组引用弱引用缓存，零内存泄漏）
+ * 避免在 buildEffectiveDimensionGroups / hierarchicalGroups 循环中反复对 presetGroups 做 O(D) 线性扫描
+ */
+interface PresetGroupIndex {
+  byId: Map<number, DimensionGroup>
+  byCode: Map<string, DimensionGroup>
+  byName: Map<string, DimensionGroup>
+}
+
+const presetGroupIndexCache = new WeakMap<DimensionGroup[], PresetGroupIndex>()
+
+function getPresetGroupIndex(presetGroups: DimensionGroup[]): PresetGroupIndex {
+  let index = presetGroupIndexCache.get(presetGroups)
+  if (index) return index
+
+  const byId = new Map<number, DimensionGroup>()
+  const byCode = new Map<string, DimensionGroup>()
+  const byName = new Map<string, DimensionGroup>()
+
+  for (let i = 0; i < presetGroups.length; i++) {
+    const p = presetGroups[i]
+    if (p.id !== undefined && p.id !== null) {
+      const numId = Number(p.id)
+      if (!Number.isNaN(numId) && !byId.has(numId)) {
+        byId.set(numId, p)
+      }
+    }
+    const pCode = p.code || resolveDimensionGroupCode(p)
+    if (pCode && !byCode.has(pCode)) {
+      byCode.set(pCode, p)
+    }
+    if (p.name) {
+      const trimmed = p.name.trim()
+      if (trimmed && !byName.has(trimmed)) {
+        byName.set(trimmed, p)
+      }
+    }
+  }
+
+  index = { byId, byCode, byName }
+  presetGroupIndexCache.set(presetGroups, index)
+  return index
+}
+
+export const findPresetDimensionGroup = (
+  group: Pick<DimensionGroup, 'id' | 'code' | 'name'>,
+  presetGroups?: DimensionGroup[]
+): DimensionGroup | undefined => {
+  if (!presetGroups || presetGroups.length === 0) return undefined
+  const index = getPresetGroupIndex(presetGroups)
+
+  if (group.id !== undefined && group.id !== null) {
+    const numId = Number(group.id)
+    if (!Number.isNaN(numId)) {
+      const byIdHit = index.byId.get(numId)
+      if (byIdHit) return byIdHit
+    }
+  }
+
+  const gCode = resolveDimensionGroupCode(group as DimensionGroup)
+  if (gCode) {
+    const byCodeHit = index.byCode.get(gCode)
+    if (byCodeHit) return byCodeHit
+  }
+
+  if (group.name) {
+    const byNameHit = index.byName.get(group.name.trim())
+    if (byNameHit) return byNameHit
+  }
+
+  return undefined
+}
+
+export const findPresetDimensionGroupByKey = (
+  key: string,
+  presetGroups?: DimensionGroup[]
+): DimensionGroup | undefined => {
+  if (!key || !presetGroups || presetGroups.length === 0) return undefined
+  const index = getPresetGroupIndex(presetGroups)
+  const byCodeHit = index.byCode.get(key)
+  if (byCodeHit) return byCodeHit
+  if (key.startsWith('dim_')) {
+    const numId = Number(key.slice(4))
+    if (!Number.isNaN(numId)) {
+      return index.byId.get(numId)
+    }
+  }
+  return undefined
+}
+
+/**
  * 依据 triggerConditions 与 AOT 单亲受控拓扑动态提取维度的直接父维度受控代码列表
  * 严格遵守 SSOT：只考虑 triggerConditions 与 AOT 父子关系，绝不考虑 tagImplications 延伸的关系！
  */
@@ -123,18 +214,9 @@ export const getTriggerConditionParentCodes = (
     return pCodes.filter(Boolean)
   }
 
-  // 2. 从预设维度池 presetGroups 中动态读取其预置 triggerConditions / parentCodes
+  // 2. 从预设维度池 presetGroups 中 O(1) 动态读取其预置 triggerConditions / parentCodes
   if (presetGroups && presetGroups.length > 0) {
-    const gCode = resolveDimensionGroupCode(group)
-    const gId = group.id !== undefined ? Number(group.id) : undefined
-    const gName = group.name ? group.name.trim() : undefined
-
-    const matched = presetGroups.find(p => {
-      if (gId !== undefined && p.id !== undefined && Number(p.id) === gId) return true
-      if (gCode && p.code && p.code === gCode) return true
-      if (gName && p.name && p.name.trim() === gName) return true
-      return false
-    })
+    const matched = findPresetDimensionGroup(group, presetGroups)
 
     if (matched) {
       const matchTcs =
@@ -282,18 +364,9 @@ export const isPanDimensionGroup = (
   if ((group.meta as any)?.isPanDimension === true) return true
   if ((group as any).isPanDimension === true) return true
 
-  // 3. 动态对照：若传入的 group 缺失 metadata，尝试从由 ConfigDbManager 预加载的全量维度池中获取其策略
+  // 3. 动态对照：若传入的 group 缺失 metadata，尝试从由 ConfigDbManager 预加载的全量维度池中 O(1) 获取其策略
   if (presetGroups && presetGroups.length > 0) {
-    const gCode = resolveDimensionGroupCode(group)
-    const gId = group.id !== undefined ? Number(group.id) : undefined
-    const gName = group.name ? group.name.trim() : undefined
-
-    const matched = presetGroups.find(p => {
-      if (gId !== undefined && p.id !== undefined && Number(p.id) === gId) return true
-      if (gCode && p.code && p.code === gCode) return true
-      if (gName && p.name && p.name.trim() === gName) return true
-      return false
-    })
+    const matched = findPresetDimensionGroup(group, presetGroups)
 
     if (matched) {
       if (checkIsPanDimension(matched)) return true

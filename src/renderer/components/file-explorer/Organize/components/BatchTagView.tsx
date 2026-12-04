@@ -21,10 +21,10 @@ import {
 } from '@firefly/shared'
 import { toast } from '../../../common/Toast'
 import { SplitPane } from '../../../common/SplitPane'
-import { useAnalyzedDirectoryStore } from '@/renderer/stores/analyzed-directory-store'
 
 import { DimensionGroupCard } from './batch-tag-view/DimensionGroupCard'
 import { HierarchicalDimensionCard } from './batch-tag-view/HierarchicalDimensionCard'
+import { usePresetDimensions } from './batch-tag-view/usePresetDimensions'
 import {
   FILE_PURPOSE_CODE,
   CONTENT_TAGS_CODE,
@@ -57,51 +57,7 @@ export {
   isPanDimensionGroup
 } from './batch-tag-view/dimension-utils'
 
-// 模块级全量预设维度 SWR 缓存（按工作区 + 语言隔离）：
-// 首屏命中缓存 0ms 直出并后台静默校验（SWR），避免离开再进入时白屏/双次重算，
-// 同时在组件卸载期间监听全局标签/文件变更事件主动失效，杜绝数据陈旧。
-const fullPresetGroupsCache = new Map<string, { groups: DimensionGroup[]; hash: number }>()
-
-function computePresetGroupsHash(groups: DimensionGroup[]): number {
-  let hash = 2166136261
-  const mix = (str: string) => {
-    for (let i = 0; i < str.length; i++) {
-      hash ^= str.charCodeAt(i)
-      hash = Math.imul(hash, 16777619)
-    }
-  }
-  for (let i = 0; i < groups.length; i++) {
-    const g = groups[i]
-    mix(`${g.id}|${g.code || ''}|${g.name}|`)
-    const tags = g.tags || []
-    for (let j = 0; j < tags.length; j++) {
-      const t = tags[j]
-      mix(`${t.tagValue}:${t.fileCount ?? 0},`)
-    }
-  }
-  return hash >>> 0
-}
-
-function getPresetGroupsCacheKey(wsDir: any, lang?: string): string | null {
-  const workspaceId = wsDir?.workspace_id ?? wsDir?.id
-  const workspacePath = wsDir?.path
-  if (workspaceId === undefined && !workspacePath) return null
-  return `${workspaceId ?? workspacePath}::${lang || 'zh-CN'}`
-}
-
-export function clearBatchTagPresetCache(): void {
-  fullPresetGroupsCache.clear()
-}
-
-// 模块级常驻失效监听：即使 BatchTagView 已卸载，后台 AI 分析或其它页面增删改标签后也能立即清理陈旧缓存
-if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-  const invalidatePresetCache = () => {
-    fullPresetGroupsCache.clear()
-  }
-  window.addEventListener('tags-updated', invalidatePresetCache)
-  window.addEventListener('tags:updated', invalidatePresetCache)
-  window.addEventListener('files-updated', invalidatePresetCache)
-}
+export { clearBatchTagPresetCache } from './batch-tag-view/usePresetDimensions'
 
 export const BatchTagView: React.FC<BatchTagViewProps> = ({
   files,
@@ -112,9 +68,6 @@ export const BatchTagView: React.FC<BatchTagViewProps> = ({
   onClearInspectedFile
 }) => {
   const { t, activeLanguage } = useVoerkaI18n(i18nScope)
-  const currentWorkspaceDirectory = useAnalyzedDirectoryStore(
-    (s: any) => s.currentWorkspaceDirectory
-  )
   const totalFilesCount = files.length
 
   // 每个已有标签的状态映射: `${dimensionId}::${tagValue}` -> TagActionState
@@ -146,89 +99,9 @@ export const BatchTagView: React.FC<BatchTagViewProps> = ({
   const [isInspectingTag, setIsInspectingTag] = useState(false)
   // 搜索关键字
   const [searchQuery, setSearchQuery] = useState('')
-  const presetCacheKey = useMemo(
-    () => getPresetGroupsCacheKey(currentWorkspaceDirectory, activeLanguage),
-    [currentWorkspaceDirectory, activeLanguage]
-  )
-  // 异步获取的全量预设维度定义（优先命中模块级 SWR 缓存，二次进入 0ms 首屏直出）
-  const initialCachedPresets = presetCacheKey
-    ? fullPresetGroupsCache.get(presetCacheKey)?.groups
-    : undefined
-  const [fullPresetGroups, setFullPresetGroups] = useState<DimensionGroup[]>(
-    () => initialCachedPresets ?? []
-  )
-  // 是否正在加载预设维度数据（防首屏空态误闪烁）
-  const [isLoadingPresets, setIsLoadingPresets] = useState<boolean>(
-    () => !initialCachedPresets || initialCachedPresets.length === 0
-  )
-
-  // 工作区或语言切换时立即同步切换缓存视图，避免短暂残留上一工作区/语言数据
-  useEffect(() => {
-    const cached = presetCacheKey ? fullPresetGroupsCache.get(presetCacheKey) : undefined
-    if (cached && cached.groups.length > 0) {
-      setFullPresetGroups(cached.groups)
-      setIsLoadingPresets(false)
-    }
-  }, [presetCacheKey])
-
-  // 拉取全量预设维度与标签数据（SWR：命中缓存时仍后台静默校验，仅数据确有变动时触发更新）
-  const loadFullDimensions = useCallback(
-    async (forceRefresh = false) => {
-      try {
-        const wsDir = currentWorkspaceDirectory
-        const cacheKey = presetCacheKey
-        const cachedEntry = cacheKey ? fullPresetGroupsCache.get(cacheKey) : undefined
-        const workspacePath = wsDir?.path
-        const workspaceId = (wsDir as any)?.workspace_id ?? (wsDir as any)?.id
-        const res = await window.electronAPI?.analyzedDirectory?.getDimensionGroups({
-          ...(workspacePath ? { workspaceDirectoryPath: workspacePath } : {}),
-          ...(workspaceId !== undefined ? { workspaceId } : {}),
-          includeAllPresetTags: true,
-          excludeExtensionDimension: true
-        })
-        if (res?.groups && res.groups.length > 0) {
-          const nextHash = computePresetGroupsHash(res.groups)
-          if (cacheKey) {
-            fullPresetGroupsCache.set(cacheKey, { groups: res.groups, hash: nextHash })
-          }
-          // 静默校验若内容指纹与当前缓存一致，跳过 setState 避免无效重渲染
-          if (forceRefresh || !cachedEntry || cachedEntry.hash !== nextHash) {
-            setFullPresetGroups(res.groups)
-          }
-        }
-      } catch (err) {
-        console.warn('[BatchTagView] 加载全量预设维度失败，使用传入的维度数据:', err)
-      } finally {
-        setIsLoadingPresets(false)
-      }
-    },
-    [currentWorkspaceDirectory, presetCacheKey]
-  )
-
-  // 挂载或工作区/语言切换时拉取全量预设维度与标签数据（SWR 静默校验）
-  useEffect(() => {
-    loadFullDimensions(false)
-  }, [loadFullDimensions])
-
-  // 监听全局标签更新广播（如删除标签或保存变更后自动同步）；
-  // 防抖合并同时派发的 'tags-updated' 与 'tags:updated' 双事件，避免重复拉取全量维度树
-  useEffect(() => {
-    let timer: ReturnType<typeof setTimeout> | null = null
-    const handleTagsChanged = () => {
-      if (timer) clearTimeout(timer)
-      timer = setTimeout(() => {
-        timer = null
-        loadFullDimensions(true)
-      }, 150)
-    }
-    window.addEventListener('tags-updated', handleTagsChanged)
-    window.addEventListener('tags:updated', handleTagsChanged)
-    return () => {
-      if (timer) clearTimeout(timer)
-      window.removeEventListener('tags-updated', handleTagsChanged)
-      window.removeEventListener('tags:updated', handleTagsChanged)
-    }
-  }, [loadFullDimensions])
+  // 全量预设维度 SWR 缓存加载与竞态保护（抽离自本组件以控制单文件体量）
+  const { fullPresetGroups, isLoadingPresets, loadFullDimensions } =
+    usePresetDimensions(activeLanguage)
 
   // 1. 单次快速循环：统计待整理文件中各标签的覆盖计数，并汇总各维度的自定义标签（避免重复多重扫描）
   const { tagFileCounts, fileCustomTags } = useMemo(() => {
