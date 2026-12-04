@@ -69,12 +69,12 @@ export const SplitPreviewPanel: React.FC<SplitPreviewPanelProps> = ({ pageId, on
 
   // 全屏展开时分栏挂起，避免重复渲染多媒体抢占硬件解码器与产生双重背景音
   if (pageMode === 'fullscreen' || (isFullscreenOpen && activePageId === pageId)) {
-    return <div className="h-full w-full bg-background" />
+    return <div className="h-full w-full bg-[var(--surface-preview)]" />
   }
 
   if (!previewFilePath) {
     return (
-      <div className="h-full flex flex-col items-center justify-start text-muted-foreground p-6 overflow-y-auto pt-8 select-none relative">
+      <div className="h-full flex flex-col items-center justify-start bg-[var(--surface-preview)] text-muted-foreground p-6 overflow-y-auto pt-8 select-none relative">
         {onClose && (
           <button
             type="button"
@@ -99,7 +99,7 @@ export const SplitPreviewPanel: React.FC<SplitPreviewPanelProps> = ({ pageId, on
   }
 
   return (
-    <div className="h-full w-full flex flex-col overflow-hidden preview-scrollbar min-w-0">
+    <div className="h-full w-full flex flex-col overflow-hidden bg-[var(--surface-preview)] preview-scrollbar min-w-0">
       <PreviewToolbar
         pageId={pageId}
         filePath={previewFilePath}

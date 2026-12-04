@@ -47,22 +47,27 @@
   --elevation-2: 0 4px 12px rgba(15, 23, 42, 0.1), 0 2px 4px rgba(15, 23, 42, 0.06);
   --elevation-3: 0 18px 44px rgba(15, 23, 42, 0.18), 0 4px 12px rgba(15, 23, 42, 0.1);
 
-  /* 顶部条带四级亮度台阶：标题区最沉 → Hub 带 → Toolbar → 内容区最亮，
-     与暗色「深顶栏 → 亮卡片」的层次同构，避免顶部两排塌成同一个平面。
+  /* 全站语义表面层级台阶（明暗双主题同构，全部基于 in srgb 混合以兼容六套配色方案）：
+     纵向：titlebar（最沉）→ hub → toolbar → list（主工作面最净亮）→ footer（底部收口）
+     横向：rail（最沉窄轨）→ sidebar（左导航）→ list（主工作面）→ preview（预览舞台）→ inspector（属性底板 + 浮起 card）
      必须用 in srgb 混合：运行时变量是极低色度的 hsl()，在 in oklch 下混合会让
-     Chromium 把结果色相判为 none（等价于 0°/红方向），三层统一染成浅粉；
-     in srgb 按通道线性加权，既保留六套配色方案的色相，又不会凭空偏暖。 */
+     Chromium 把结果色相判为 none（等价于 0°/红方向），导致低饱和主题统一染成浅粉。 */
   --surface-titlebar: color-mix(in srgb, var(--background) 88%, var(--foreground) 12%);
-  --surface-hub: color-mix(in srgb, var(--background) 96%, var(--foreground) 4%);
-  --surface-toolbar: color-mix(in srgb, var(--card) 25%, var(--background) 75%);
-  /* 输入/控件表面：纯白 + 实色描边，从 Hub 灰带上浮起，解决「搜索几乎看不见」 */
+  --surface-hub: color-mix(in srgb, var(--background) 95%, var(--foreground) 5%);
+  --surface-footer: color-mix(in srgb, var(--background) 91%, var(--foreground) 9%);
+  --surface-rail: color-mix(in srgb, var(--background) 92%, var(--foreground) 8%);
+  --surface-sidebar: color-mix(in srgb, var(--background) 96%, var(--foreground) 4%);
+  --surface-toolbar: color-mix(in srgb, var(--card) 30%, var(--background) 70%);
+  --surface-panel-header: color-mix(in srgb, var(--background) 95%, var(--foreground) 5%);
+  /* 输入/控件表面：纯白 + 实色描边，从灰带上浮起 */
   --surface-field: var(--card);
   --surface-field-border: var(--input);
   --surface-band-border: var(--border);
-  /* 文件列表内容区：亮色取纯白卡片面，作为「标题区 → Hub → Toolbar → 内容区」四级台阶的最亮层；
-     与灰面 Toolbar 拉开层次，同时避免列表区继承 95% 浅灰 --background 显得发闷。
-     暗色在下方 .dark 中沿用 --background，确保本次只调亮浅色、暗色零回归。 */
+  --surface-divider: color-mix(in srgb, var(--border) 92%, var(--foreground) 8%);
+  /* 主内容与伴随面板三栏分层：列表最净亮、预览微灰托起画面、属性区微沉托起信息卡片 */
   --surface-list: var(--card);
+  --surface-preview: color-mix(in srgb, var(--background) 93%, var(--foreground) 7%);
+  --surface-inspector: color-mix(in srgb, var(--background) 96%, var(--foreground) 4%);
 }
 
 .dark {
@@ -105,14 +110,21 @@
   --elevation-2: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
   --elevation-3: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
 
-  /* 暗色同名令牌沿用改动前的取值，确保本次局部层次治理不改变暗色观感 */
-  --surface-titlebar: var(--background);
-  --surface-hub: color-mix(in srgb, var(--background) 97%, white 3%);
-  --surface-toolbar: var(--card);
-  --surface-field: color-mix(in srgb, var(--background) 60%, transparent);
-  --surface-field-border: transparent;
-  --surface-band-border: color-mix(in srgb, var(--border) 50%, transparent);
+  /* 暗色全站语义表面层级台阶：通过明确明度差拉开顶栏/侧栏/主列表/影院预览台/属性面板层次 */
+  --surface-titlebar: color-mix(in srgb, var(--background) 84%, black 16%);
+  --surface-hub: color-mix(in srgb, var(--background) 93%, white 7%);
+  --surface-footer: color-mix(in srgb, var(--background) 88%, black 12%);
+  --surface-rail: color-mix(in srgb, var(--background) 86%, black 14%);
+  --surface-sidebar: color-mix(in srgb, var(--background) 92%, black 8%);
+  --surface-toolbar: color-mix(in srgb, var(--card) 88%, white 12%);
+  --surface-panel-header: color-mix(in srgb, var(--card) 94%, white 6%);
+  --surface-field: color-mix(in srgb, var(--background) 65%, black 35%);
+  --surface-field-border: color-mix(in srgb, var(--border) 70%, transparent);
+  --surface-band-border: color-mix(in srgb, var(--border) 78%, transparent);
+  --surface-divider: color-mix(in srgb, var(--border) 88%, white 12%);
   --surface-list: var(--background);
+  --surface-preview: color-mix(in srgb, var(--background) 82%, black 18%);
+  --surface-inspector: color-mix(in srgb, var(--background) 94%, white 6%);
 }
 
 @theme inline {

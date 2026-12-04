@@ -361,12 +361,12 @@ export const SplitPaneHandle: React.FC<SplitPaneHandleProps> = ({
           isHorizontal ? 'top-0 bottom-0' : 'left-0 right-0',
           isHorizontal
             ? cn(
-                'w-[1px] bg-border',
+                'w-[1px] bg-[var(--surface-divider)]',
                 'group-hover:w-[3px] group-hover:bg-primary group-hover:shadow-[0_0_8px_rgba(var(--primary),0.5)]',
                 isResizing && 'w-[3px] bg-primary shadow-[0_0_8px_rgba(var(--primary),0.5)]'
               )
             : cn(
-                'h-[1px] bg-border',
+                'h-[1px] bg-[var(--surface-divider)]',
                 'group-hover:h-[3px] group-hover:bg-primary group-hover:shadow-[0_0_8px_rgba(var(--primary),0.5)]',
                 isResizing && 'h-[3px] bg-primary shadow-[0_0_8px_rgba(var(--primary),0.5)]'
               )

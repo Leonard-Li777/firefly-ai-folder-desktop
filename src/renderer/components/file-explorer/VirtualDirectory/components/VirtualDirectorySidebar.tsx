@@ -141,9 +141,9 @@ export const VirtualDirectorySidebar: React.FC<VirtualDirectorySidebarProps> = R
     }, [])
 
     return (
-      <div className="flex flex-col h-full border-r bg-card/40">
+      <div className="flex flex-col h-full border-r border-[var(--surface-band-border)] bg-[var(--surface-sidebar)]">
         {/* Tab 选项卡 */}
-        <div className="flex border-b border-border bg-card/60 px-2 flex-shrink-0 h-[44px]">
+        <div className="flex border-b border-[var(--surface-band-border)] bg-[var(--surface-panel-header)] px-2 flex-shrink-0 h-[44px]">
           <button
             data-testid="vdir-tab-directory"
             onClick={() => {
@@ -324,7 +324,8 @@ export const VirtualDirectorySidebar: React.FC<VirtualDirectorySidebarProps> = R
                     // 与 FileList / 键盘导航入口保持一致：分栏模式下一次点击直接驱动预览，
                     // 不再依赖 FileExplorerLayout 的同步效应（该效应受 showPreviewPanel 门控）。
                     const splitState = usePreviewOverlayStore.getState()
-                    const pageMode = splitState.pageStates[PAGE_IDS.VIRTUAL_DIRECTORY]?.mode ?? 'split'
+                    const pageMode =
+                      splitState.pageStates[PAGE_IDS.VIRTUAL_DIRECTORY]?.mode ?? 'split'
                     const targetPath = normalizedFile.path
                     if (pageMode === 'split' && targetPath) {
                       splitState.openPreview(

@@ -124,7 +124,8 @@ export function Footer() {
         stage: item.analysisStage ?? (item.analysisStats as any)?.analysis_stage ?? 0,
         // 暴露切片进度明细，供 Footer 在 stage2 内部随切片平滑推进
         videoCompletedSlices: (item.analysisStats as any)?.video_completed_slices as
-          number | undefined,
+          | number
+          | undefined,
         videoTotalSlices: (item.analysisStats as any)?.video_total_slices as number | undefined
       }
     })
@@ -997,7 +998,7 @@ export function Footer() {
           className="border-t-0"
         />
       )}
-      <footer className="relative z-30 bg-card border-t border-border px-6 py-3 flex justify-between items-center text-xs text-foreground gap-2">
+      <footer className="relative z-30 bg-[var(--surface-footer)] border-t border-[var(--surface-band-border)] px-6 py-3 flex justify-between items-center text-xs text-foreground gap-2">
         {/* 左侧AI状态区：min-w-0+shrink 允许在空间不足时收缩，防止撑破footer布局 */}
         <div className="flex items-center gap-4 min-w-0 shrink">
           <div className="flex items-center space-x-6 min-w-0">

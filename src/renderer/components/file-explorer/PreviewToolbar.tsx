@@ -127,7 +127,7 @@ export const PreviewToolbar: React.FC<PreviewToolbarProps> = ({
   }, [togglePreviewMode, pageId])
 
   return (
-    <div className="flex items-center px-3 py-1 border-b border-border bg-muted/20 shrink-0 gap-2 min-w-0 min-h-[34px] h-[34px]">
+    <div className="flex items-center px-3 py-1 border-b border-[var(--surface-band-border)] bg-[var(--surface-panel-header)] shrink-0 gap-2 min-w-0 min-h-[34px] h-[34px]">
       {/* 文件名 - 采用微宫格小号字体 text-xs font-semibold */}
       <span className="text-xs font-semibold text-foreground/90 truncate min-w-0" title={fileName}>
         {fileName}
