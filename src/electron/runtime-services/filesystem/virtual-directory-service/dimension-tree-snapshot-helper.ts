@@ -227,10 +227,10 @@ export function resolvePanClusterMemberCodesFromDb(
             .all(emb)
     ) as Array<Record<string, any>>
 
-    // 按 (workspace_id, root_group_code) 分组并叠加 user_cluster_overrides（用户显式意图优先）
+    // 按 (workspace_id, root_group_code, media_domain) 三元组分桶并叠加 user_cluster_overrides（避免多 media_domain 同桶混用丢 pin）
     const rowsByScope = new Map<string, Array<Record<string, any>>>()
     for (const r of rows) {
-      const scopeBucketKey = `${String(r.workspace_id || '')}::${String(r.root_group_code || '')}`
+      const scopeBucketKey = `${String(r.workspace_id || '')}::${String(r.root_group_code || '')}::${String(r.media_domain || 'general')}`
       let list = rowsByScope.get(scopeBucketKey)
       if (!list) {
         list = []
@@ -244,7 +244,6 @@ export function resolvePanClusterMemberCodesFromDb(
       const rRootCode = String(scopedRows[0].root_group_code || '')
       const rDomain = String(scopedRows[0].media_domain || 'general')
 
-      const pathByClusterId = new Map<string, string[]>()
       const planItems: PersistentClusterPlanItem[] = scopedRows.map(r => {
         const cid = String(r.cluster_id || '')
         let pathArr: string[] = []
@@ -258,7 +257,6 @@ export function resolvePanClusterMemberCodesFromDb(
             parseErr
           )
         }
-        pathByClusterId.set(cid, pathArr)
 
         let members: string[] = []
         try {
@@ -277,6 +275,7 @@ export function resolvePanClusterMemberCodesFromDb(
         return {
           clusterId: cid,
           folderName: String(r.display_name || ''),
+          path: pathArr.length > 0 ? pathArr : undefined,
           conceptCode: r.concept_code ? String(r.concept_code) : undefined,
           namingTier: (r.naming_tier || 'medoid') as PanClusterSnapshotRecord['namingTier'],
           fingerprints: members
@@ -291,7 +290,8 @@ export function resolvePanClusterMemberCodesFromDb(
 
       for (const plan of effectivePlans) {
         const cid = plan.clusterId || ''
-        const pathArr = pathByClusterId.get(cid) || []
+        // 严格基于覆盖后的 plan.path 匹配（rename 后旧名不再假阳性命中，pin/move_member 新建簇可正常命中）
+        const pathArr = Array.isArray(plan.path) ? plan.path : []
         const matched =
           (targetClusterId && cid === targetClusterId) ||
           (targetName && plan.folderName === targetName) ||

@@ -355,11 +355,16 @@ export const tagTreeQueryFilterMixin = {
           }
         }
         if (extraCodes.size > 0) {
-          // 限制单子句最大展开数，避免多选大聚簇突破 SQLite 999 变量上限
-          const extraList = Array.from(extraCodes).slice(0, 400)
-          const extraPlaceholders = extraList.map(() => '?').join(',')
-          params.push(...extraList)
-          extraClause = `ftr.tag_code IN (${extraPlaceholders})`
+          const extraList = Array.from(extraCodes)
+          if (extraList.length <= 100) {
+            const extraPlaceholders = extraList.map(() => '?').join(',')
+            params.push(...extraList)
+            extraClause = `ftr.tag_code IN (${extraPlaceholders})`
+          } else {
+            // 超过 100 项改用 json_each(?)（仅消耗 1 个绑定变量，0 截断、100% 召回任意规模聚簇成员，免疫 SQLite 999 变量上限）
+            params.push(JSON.stringify(extraList))
+            extraClause = `ftr.tag_code IN (SELECT value FROM json_each(?))`
+          }
         }
       }
 
@@ -397,13 +402,18 @@ export const tagTreeQueryFilterMixin = {
     }
 
     // 降级分支：物化路径缺失时，回退受控 code 精确匹配（100% 本地 SQLite 闭包 + 本地/内存邻接展开，0 Omni 通讯）
-    const rawCodes = this.resolveFilterTagCodes(tag, workspaceId)
-    if (rawCodes.length === 0) return null
-    // 限制单子句最大绑定数，防止多选深层降级标签突破 SQLite 999 变量上限
-    const codes = rawCodes.length > 400 ? rawCodes.slice(0, 400) : rawCodes
-    const placeholders = codes.map(() => '?').join(',')
-    params.push(...codes)
-    const baseTagClause = `ftr.tag_code IN (${placeholders})`
+    const codes = this.resolveFilterTagCodes(tag, workspaceId)
+    if (codes.length === 0) return null
+    let baseTagClause: string
+    if (codes.length <= 100) {
+      const placeholders = codes.map(() => '?').join(',')
+      params.push(...codes)
+      baseTagClause = `ftr.tag_code IN (${placeholders})`
+    } else {
+      // 超过 100 项改用 json_each(?)（仅消耗 1 个绑定变量，0 截断、免疫 SQLite 999 变量上限）
+      params.push(JSON.stringify(codes))
+      baseTagClause = `ftr.tag_code IN (SELECT value FROM json_each(?))`
+    }
 
     // 当标签携带宿主父级受控作用域（如外部细分维度挂载于文档/电子书）时，
     // 追加宿主共现约束，杜绝跨父类同名同Code叶子跨介质误召回（彻底保障 AC-4 树徽标与列表一致性）
@@ -618,15 +628,23 @@ export const tagTreeQueryFilterMixin = {
           }
 
           if (!needFileContentsJoin) {
-            const scoreRows = this.db
-              .prepare(
-                `SELECT file_fingerprint, quality_score
-                 FROM file_contents
-                 WHERE file_fingerprint IN (${placeholders}) AND quality_score IS NOT NULL`
+            try {
+              const scoreRows = this.db
+                .prepare(
+                  `SELECT file_fingerprint, quality_score
+                   FROM file_contents
+                   WHERE file_fingerprint IN (${placeholders}) AND quality_score IS NOT NULL`
+                )
+                .all(...chunk) as Array<{ file_fingerprint: string; quality_score: number }>
+              for (const sr of scoreRows) {
+                qualityScoreByFp.set(sr.file_fingerprint, sr.quality_score)
+              }
+            } catch (scoreErr) {
+              logger.warn(
+                LogCategory.VIRTUAL_DIRECTORY,
+                '[TagTreeQuery] Stage 3 批量查询 quality_score 失败，跳过质量分回填:',
+                scoreErr
               )
-              .all(...chunk) as Array<{ file_fingerprint: string; quality_score: number }>
-            for (const sr of scoreRows) {
-              qualityScoreByFp.set(sr.file_fingerprint, sr.quality_score)
             }
           }
         }

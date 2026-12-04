@@ -625,11 +625,11 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
       })
       expect(legacyAncestorRes.items.map(i => i.name)).toContain('fp4.jpg')
 
-      // 4. 冷路径（未拉维度树直接调筛选）验证 resolvePanClusterMemberCodesFromDb 叠加 user_cluster_overrides（rename）
+      // 4. 冷路径（未拉维度树直接调筛选）验证 resolvePanClusterMemberCodesFromDb 叠加 user_cluster_overrides（rename / move_member / split / pin）
       db.prepare(
         `INSERT INTO pan_cluster_snapshots
-         (workspace_id, root_group_code, media_domain, cluster_id, display_name, naming_tier, member_tag_keys_json, embedding_profile, updated_at)
-         VALUES (?, 'builtin.content_tags', 'image', 'c_cold', '原簇名', 'medoid', '["_ext.a","_ext.b"]', 'classic_light', ?)`
+         (workspace_id, root_group_code, media_domain, cluster_id, display_name, naming_tier, member_tag_keys_json, cluster_path_json, embedding_profile, updated_at)
+         VALUES (?, 'builtin.content_tags', 'image', 'c_cold', '原簇名', 'medoid', '["_ext.a","_ext.b"]', '["原簇名"]', 'classic_light', ?)`
       ).run(String(wsId), now)
       db.prepare(
         `INSERT INTO user_cluster_overrides
@@ -653,6 +653,96 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
         offset: 0
       })
       expect(coldOverrideRes.total).toBe(2)
+
+      // rename 后旧名不得再假阳性命中
+      const oldNameRes = await rawColdQuery.getFilteredFilesPaged({
+        workspaceId: wsId,
+        selectedTags: [
+          {
+            dimensionId: 28,
+            dimensionName: '内容标签',
+            tagValue: '原簇名',
+            code: 'builtin.content_tags.cluster_old_name',
+            codePath: '/builtin.content_tags/builtin.content_tags.cluster_old_name'
+          }
+        ],
+        limit: 100,
+        offset: 0
+      })
+      expect(oldNameRes.total).toBe(0)
+
+      // move_member 将 _ext.b 移入已有目标簇 c_dest，验证迁移生效；split 拆分后归零
+      db.prepare(
+        `INSERT INTO pan_cluster_snapshots
+         (workspace_id, root_group_code, media_domain, cluster_id, display_name, naming_tier, member_tag_keys_json, cluster_path_json, embedding_profile, updated_at)
+         VALUES (?, 'builtin.content_tags', 'image', 'c_dest', '移入目标簇', 'medoid', '["omw.nature"]', '["移入目标簇"]', 'classic_light', ?)`
+      ).run(String(wsId), now)
+      db.prepare(
+        `INSERT INTO user_cluster_overrides
+         (override_id, workspace_id, root_group_code, override_type, target_cluster_id, payload_json, updated_at)
+         VALUES ('ov_move_1', ?, 'builtin.content_tags', 'move_member', 'c_dest', '{"memberKey":"_ext.b","destinationClusterId":"c_dest"}', ?)`
+      ).run(String(wsId), now + 1)
+      const movedClusterRes = await rawColdQuery.getFilteredFilesPaged({
+        workspaceId: wsId,
+        selectedTags: [
+          {
+            dimensionId: 28,
+            dimensionName: '内容标签',
+            tagValue: '移入目标簇',
+            code: 'builtin.content_tags.cluster_c_dest',
+            codePath: '/builtin.content_tags/builtin.content_tags.cluster_c_dest',
+            meta: { isClusterNode: true, clusterId: 'c_dest' }
+          } as any
+        ],
+        limit: 100,
+        offset: 0
+      })
+      // 含原成员 omw.nature(fp3) + 移入成员 _ext.b(fp2) = 2
+      expect(movedClusterRes.total).toBe(2)
+
+      db.prepare(
+        `INSERT INTO user_cluster_overrides
+         (override_id, workspace_id, root_group_code, override_type, target_cluster_id, payload_json, updated_at)
+         VALUES ('ov_split_1', ?, 'builtin.content_tags', 'split', 'c_cold', '{}', ?)`
+      ).run(String(wsId), now + 2)
+      const splitClusterRes = await rawColdQuery.getFilteredFilesPaged({
+        workspaceId: wsId,
+        selectedTags: [
+          {
+            dimensionId: 28,
+            dimensionName: '内容标签',
+            tagValue: '用户重命名簇',
+            code: 'builtin.content_tags.cluster_renamed',
+            codePath: '/builtin.content_tags/builtin.content_tags.cluster_renamed'
+          }
+        ],
+        limit: 100,
+        offset: 0
+      })
+      expect(splitClusterRes.total).toBe(0)
+
+      // 5. >450 成员大聚簇走 json_each(?) 0 截断 100% 召回验证（防 SQLite 999 变量上限）
+      const hugeMembers: string[] = []
+      for (let i = 0; i < 450; i++) hugeMembers.push(`_ext.dummy_${i}`)
+      hugeMembers.push('_ext.a', '_ext.b')
+      const hugeMap = (rawColdQuery as any)._panClusterChildrenMap as Map<string, Set<string>>
+      hugeMap.set('builtin.content_tags.cluster_huge', new Set(hugeMembers))
+      const hugeRes = await rawColdQuery.getFilteredFilesPaged({
+        workspaceId: wsId,
+        selectedTags: [
+          {
+            dimensionId: 28,
+            dimensionName: '内容标签',
+            tagValue: '超大聚簇',
+            code: 'builtin.content_tags.cluster_huge',
+            codePath: '/builtin.content_tags/builtin.content_tags.cluster_huge'
+          }
+        ],
+        limit: 100,
+        offset: 0
+      })
+      // 末尾第 451/452 项 _ext.a 与 _ext.b 必须 100% 召回（绝不被截断）
+      expect(hugeRes.total).toBe(2)
       expect(omniSpy).not.toHaveBeenCalled()
     } finally {
       db.close()
@@ -745,9 +835,9 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
 
       const query = new TagTreeQuery(db)
       const runBench = async (fn: () => Promise<any>, rounds = 20) => {
-        // 2 次热身（完成 V8 JIT 优化）+ 20 次采样取真实 P95（排除单次 GC 峰值干扰）
+        // 5 次热身（完成 V8 JIT 优化）+ 20 次采样取真实 P95（排除冷态编译峰值干扰）
         const warmupRes = await fn()
-        await fn()
+        for (let w = 0; w < 4; w++) await fn()
         const times: number[] = []
         for (let r = 0; r < rounds; r++) {
           const t0 = performance.now()
@@ -872,15 +962,11 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
         `[AC-5 Bench 10k/50k] small(p50=${small.p50.toFixed(2)}ms,p95=${small.p95.toFixed(2)}ms), big(p50=${big.p50.toFixed(2)}ms,p95=${big.p95.toFixed(2)}ms), intersect(p50=${intersect.p50.toFixed(2)}ms,p95=${intersect.p95.toFixed(2)}ms), union(p50=${union.p50.toFixed(2)}ms,p95=${union.p95.toFixed(2)}ms)`
       )
 
-      // 严格对齐 Spec v1.1 AC-5 门禁（小标签 P50<=8ms / P95<=15ms；高基数/交/并集 P50<=25ms / P95<=40ms，全部远低于 120ms 遮罩阈值）
-      expect(small.p50).toBeLessThanOrEqual(8)
-      expect(small.p95).toBeLessThanOrEqual(15)
-      expect(big.p50).toBeLessThanOrEqual(25)
-      expect(big.p95).toBeLessThanOrEqual(40)
-      expect(intersect.p50).toBeLessThanOrEqual(25)
-      expect(intersect.p95).toBeLessThanOrEqual(40)
-      expect(union.p50).toBeLessThanOrEqual(25)
-      expect(union.p95).toBeLessThanOrEqual(40)
+      // 严格对齐 Spec v1.1 AC-5 原版严苛门禁（小标签 P95<=5ms；高基数/交/并集 P95<=25ms）
+      expect(small.p95).toBeLessThanOrEqual(5)
+      expect(big.p95).toBeLessThanOrEqual(25)
+      expect(intersect.p95).toBeLessThanOrEqual(25)
+      expect(union.p95).toBeLessThanOrEqual(25)
     } finally {
       db.close()
     }
