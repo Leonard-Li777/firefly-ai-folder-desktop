@@ -42,8 +42,6 @@ interface GridCellInnerProps {
   selectionEnabled?: boolean
   pageId?: PageId
   columnWidth?: number
-  /** 瀑布流图片加载完成后回报自然尺寸，供虚拟 Masonry 引擎在误差 > 15% 时局部增量校准 */
-  onImageMeasured?: (index: number, naturalWidth: number, naturalHeight: number) => void
 }
 
 const formatShortDate = (date?: string | number | Date): string => {
@@ -80,11 +78,15 @@ const areEqual = (prevProps: GridCellInnerProps, nextProps: GridCellInnerProps) 
     prevProps.item?.size === nextProps.item?.size &&
     prevProps.fileItem?.thumbnailPath === nextProps.fileItem?.thumbnailPath &&
     prevProps.fileItem?.qualityScore === nextProps.fileItem?.qualityScore &&
+    prevProps.fileItem?.status === nextProps.fileItem?.status &&
+    prevProps.fileItem?.similarity === nextProps.fileItem?.similarity &&
+    prevProps.fileItem?.tags === nextProps.fileItem?.tags &&
+    prevProps.fileItem?.author === nextProps.fileItem?.author &&
+    prevProps.fileItem?.language === nextProps.fileItem?.language &&
     prevProps.onFileSelect === nextProps.onFileSelect &&
     prevProps.onFileDoubleClick === nextProps.onFileDoubleClick &&
     prevProps.getSelectedFiles === nextProps.getSelectedFiles &&
-    prevProps.selectionEnabled === nextProps.selectionEnabled &&
-    prevProps.onImageMeasured === nextProps.onImageMeasured
+    prevProps.selectionEnabled === nextProps.selectionEnabled
   )
 }
 
@@ -119,9 +121,7 @@ export const GridCellInner = React.memo((props: GridCellInnerProps) => {
     isPathEqual,
     viewMode,
     selectionEnabled,
-    pageId,
-    columnWidth,
-    onImageMeasured
+    pageId
   } = props
 
   // 缩略图加载失败标记：失败后回退到系统图标/默认文件图标分支，避免空白占位
@@ -313,20 +313,6 @@ export const GridCellInner = React.memo((props: GridCellInnerProps) => {
                       ? 'h-auto object-contain transition-transform duration-500 ease-out will-change-transform'
                       : 'h-full object-contain grid-thumbnail-image'
                   )}
-                  onLoad={e => {
-                    if (
-                      viewMode === 'waterfall' &&
-                      onImageMeasured &&
-                      e.currentTarget.naturalWidth > 0 &&
-                      e.currentTarget.naturalHeight > 0
-                    ) {
-                      onImageMeasured(
-                        index,
-                        e.currentTarget.naturalWidth,
-                        e.currentTarget.naturalHeight
-                      )
-                    }
-                  }}
                   onError={() => {
                     // 缩略图加载失败（如 .json 等非图片文件直接以 file:// 加载、或缩略图缺失），
                     // 标记后回退到下方系统图标/默认文件图标分支，避免空白占位

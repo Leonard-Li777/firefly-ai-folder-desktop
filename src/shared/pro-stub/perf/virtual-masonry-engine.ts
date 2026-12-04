@@ -52,12 +52,16 @@ export interface MasonryRect {
 export const extractItemAspectRatio = (_item: any): number | null => null
 export const getMasonryCardChromeHeight = (gridShowFullFileName = false): number =>
   gridShowFullFileName ? 84 : 56
-export const estimateMasonryCardHeight = (_item: any, columnWidth: number): number =>
-  Math.max(120, Math.round(columnWidth + 56))
+export const estimateMasonryCardHeight = (
+  _item: any,
+  columnWidth: number,
+  _gridShowFullFileName = false
+): number => Math.max(120, Math.round(columnWidth + 56))
 export const computeCalibratedCardHeight = (
   _naturalWidth: number,
   _naturalHeight: number,
-  columnWidth: number
+  columnWidth: number,
+  _gridShowFullFileName = false
 ): number => Math.max(120, Math.round(columnWidth + 56))
 export const getMasonryItemKey = (item: any, index: number): string =>
   (item && typeof item.path === 'string' && item.path) || `masonry-item-${index}`
@@ -112,12 +116,23 @@ export interface MasonryHeightMeasurement {
   height: number
 }
 
-export const calibrateMasonryItemHeight = (): {
+export const calibrateMasonryItemHeight = (
+  _layout: VirtualMasonryLayout,
+  _index: number,
+  _naturalWidth: number,
+  _naturalHeight: number,
+  _gridShowFullFileName = false,
+  _threshold = DEFAULT_MASONRY_CALIBRATION_THRESHOLD
+): {
   layout: VirtualMasonryLayout
   calibratedHeight: number
 } | null => null
 
-export const calibrateMasonryExactHeights = (): {
+export const calibrateMasonryExactHeights = (
+  _layout: VirtualMasonryLayout,
+  _measurements: readonly MasonryHeightMeasurement[],
+  _minDeltaPx = 1
+): {
   layout: VirtualMasonryLayout
   applied: MasonryHeightMeasurement[]
 } | null => null
@@ -133,4 +148,7 @@ export const queryVisibleMasonryItems = (
   return layout.itemsByIndex.filter(it => it.bottom >= top && it.top <= bottom)
 }
 
-export const queryMasonryItemsInRect = (): number[] => []
+export const queryMasonryItemsInRect = (
+  _layout: VirtualMasonryLayout,
+  _rect: MasonryRect
+): number[] => []

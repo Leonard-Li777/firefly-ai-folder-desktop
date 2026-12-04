@@ -15,6 +15,9 @@ import { PageId } from '../../../../constants/page-ids'
 import { FileType } from '../types'
 import { GridCellInner } from './GridCell'
 
+/** 实测高度缓存上限（FIFO 淘汰，防止长会话浏览多个万级目录无界增长） */
+const MEASURED_HEIGHT_CACHE_MAX = 5000
+
 export interface VirtualMasonryViewProps {
   items: (DirectoryItem | FileType)[]
   containerSize: { width: number; height: number }
@@ -82,25 +85,23 @@ export const VirtualMasonryView: React.FC<VirtualMasonryViewProps> = React.memo(
     renderEmptyState
   }) => {
     const [scrollTop, setScrollTop] = useState(0)
-    const measuredHeightsRef = useRef<Map<string, number>>(new Map())
-    const prevMeasureScopeRef = useRef({ width: 0, showFull: gridShowFullFileName })
 
     const wfMetrics = useMemo(
       () => computeWaterfallLayout(containerSize.width, gridCardWidth),
       [containerSize.width, gridCardWidth]
     )
 
-    // 列宽或文件名展示模式变更时清空旧实测高度缓存
-    if (
-      prevMeasureScopeRef.current.width !== wfMetrics.calcColumnWidth ||
-      prevMeasureScopeRef.current.showFull !== gridShowFullFileName
-    ) {
-      measuredHeightsRef.current = new Map()
-      prevMeasureScopeRef.current = {
-        width: wfMetrics.calcColumnWidth,
-        showFull: gridShowFullFileName
-      }
-    }
+    // 按影响卡片真实高度的全部显示维度作用域隔离实测缓存（纯 useMemo 派生，避免 render 阶段改写共享 ref）
+    const measuredHeightsMap = useMemo(
+      () => new Map<string, number>(),
+      [
+        wfMetrics.calcColumnWidth,
+        gridShowFullFileName,
+        refreshKey,
+        swapFileNameDisplay,
+        showsmartName
+      ]
+    )
 
     const baseLayout = useMemo<VirtualMasonryLayout>(
       () =>
@@ -112,7 +113,7 @@ export const VirtualMasonryView: React.FC<VirtualMasonryViewProps> = React.memo(
           gap: wfMetrics.gap,
           padding: Math.round(wfMetrics.padding / 2),
           gridShowFullFileName,
-          measuredHeights: measuredHeightsRef.current
+          measuredHeights: measuredHeightsMap
         }),
       [
         items,
@@ -121,53 +122,84 @@ export const VirtualMasonryView: React.FC<VirtualMasonryViewProps> = React.memo(
         wfMetrics.calcColumnWidth,
         wfMetrics.gap,
         wfMetrics.padding,
-        gridShowFullFileName
+        gridShowFullFileName,
+        measuredHeightsMap
       ]
     )
 
-    const [calibratedLayout, setCalibratedLayout] = useState<VirtualMasonryLayout | null>(null)
+    // 绑定来源基线：baseLayout 变更时渲染期即时回落新基线，彻底消除 1 帧过期布局错配
+    const [calibratedState, setCalibratedState] = useState<{
+      base: VirtualMasonryLayout
+      layout: VirtualMasonryLayout
+    } | null>(null)
 
-    useEffect(() => {
-      setCalibratedLayout(null)
-    }, [baseLayout])
-
-    const activeLayout = calibratedLayout ?? baseLayout
+    const activeLayout = calibratedState?.base === baseLayout ? calibratedState.layout : baseLayout
     masonryLayoutRef.current = activeLayout
 
     const latestItemsRef = useRef(items)
     latestItemsRef.current = items
     const latestBaseLayoutRef = useRef(baseLayout)
     latestBaseLayoutRef.current = baseLayout
+    const latestMeasuredMapRef = useRef(measuredHeightsMap)
+    latestMeasuredMapRef.current = measuredHeightsMap
 
     // 共享单实例 ResizeObserver：以零 Reflow 实测每张已挂载卡片的真实 DOM 高度，
     // 并在单帧 rAF 内批量精准校准同列纵向坐标，彻底消除卡片重叠与假等高布局。
     const resizeObserverRef = useRef<ResizeObserver | null>(null)
     const pendingMeasurementsRef = useRef<Map<number, number>>(new Map())
+    const pendingBaseRef = useRef<VirtualMasonryLayout | null>(null)
     const flushRafRef = useRef<number | null>(null)
     const observedNodesRef = useRef<Map<number, HTMLDivElement>>(new Map())
+
+    // baseLayout 切换时立即取消挂起 rAF 并清空旧测量队列，杜绝跨目录/跨列宽高度污染
+    useEffect(() => {
+      if (flushRafRef.current !== null) {
+        cancelAnimationFrame(flushRafRef.current)
+        flushRafRef.current = null
+      }
+      pendingMeasurementsRef.current.clear()
+      pendingBaseRef.current = null
+    }, [baseLayout])
 
     const flushPendingMeasurements = useCallback(() => {
       flushRafRef.current = null
       const pending = pendingMeasurementsRef.current
+      const capturedBase = pendingBaseRef.current
+      pendingBaseRef.current = null
       if (pending.size === 0) return
+
+      const currentBase = latestBaseLayoutRef.current
+      if (capturedBase && capturedBase !== currentBase) {
+        pending.clear()
+        return
+      }
+
       const batch: MasonryHeightMeasurement[] = []
       pending.forEach((height, index) => {
         batch.push({ index, height })
       })
       pending.clear()
 
-      setCalibratedLayout(prev => {
-        const current = prev ?? latestBaseLayoutRef.current
+      setCalibratedState(prev => {
+        const current = prev?.base === currentBase ? prev.layout : currentBase
         const result = calibrateMasonryExactHeights(current, batch, 1)
         if (!result) return prev
         const curItems = latestItemsRef.current
+        const map = latestMeasuredMapRef.current
         for (let i = 0; i < result.applied.length; i++) {
           const { index, height } = result.applied[i]
+          if (index < 0 || index >= curItems.length) continue
           const itemKey = getMasonryItemKey(curItems[index], index)
-          measuredHeightsRef.current.set(itemKey, height)
+          if (!map.has(itemKey) && map.size >= MEASURED_HEIGHT_CACHE_MAX) {
+            const oldestKey = map.keys().next().value
+            if (oldestKey !== undefined) {
+              map.delete(oldestKey)
+            }
+          }
+          map.set(itemKey, height)
         }
         masonryLayoutRef.current = result.layout
-        return result.layout
+        return { base: currentBase, layout: result.layout }
       })
     }, [masonryLayoutRef])
 
@@ -189,6 +221,7 @@ export const VirtualMasonryView: React.FC<VirtualMasonryViewProps> = React.memo(
           const nextHeight = Math.ceil(borderHeight)
           if (nextHeight > 0) {
             pendingMeasurementsRef.current.set(idx, nextHeight)
+            pendingBaseRef.current = latestBaseLayoutRef.current
             hasUpdate = true
           }
         }
@@ -249,9 +282,15 @@ export const VirtualMasonryView: React.FC<VirtualMasonryViewProps> = React.memo(
     )
 
     const effectiveViewportHeight = containerSize.height > 0 ? containerSize.height : 600
+    const maxScrollTop = Math.max(
+      0,
+      activeLayout.totalHeight + activeLayout.paddingTop * 2 - effectiveViewportHeight
+    )
+    const clampedScrollTop = Math.min(scrollTop, maxScrollTop)
     const visibleEntries = useMemo(
-      () => queryVisibleMasonryItems(activeLayout, scrollTop, effectiveViewportHeight, overscan),
-      [activeLayout, scrollTop, effectiveViewportHeight, overscan]
+      () =>
+        queryVisibleMasonryItems(activeLayout, clampedScrollTop, effectiveViewportHeight, overscan),
+      [activeLayout, clampedScrollTop, effectiveViewportHeight, overscan]
     )
 
     return (
