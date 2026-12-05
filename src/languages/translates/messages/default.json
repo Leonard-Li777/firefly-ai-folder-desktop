@@ -1,4 +1,205 @@
 {
+  "重试启动失败，请稍后再试": {
+    "en-US": "Retry startup failed, please try again later",
+    "es-ES": "Error al reintentar el inicio, inténtelo de nuevo más tarde",
+    "ar-EG": "فشلت إعادة محاولة بدء التشغيل، يرجى المحاولة مرة أخرى لاحقًا",
+    "pt-PT": "Falha na nova tentativa de inicialização, tente novamente mais tarde",
+    "ru-RU": "Повторная попытка запуска не удалась, повторите попытку позже.",
+    "ja-JP": "起動の再試行に失敗しました。後でもう一度試してください",
+    "de-DE": "Der erneute Start ist fehlgeschlagen. Bitte versuchen Sie es später noch einmal",
+    "fr-FR": "Échec de la nouvelle tentative de démarrage, veuillez réessayer plus tard",
+    "ko-KR": "다시 시작하지 못했습니다. 나중에 다시 시도해 주세요.",
+    "$files": ["src/renderer/App.tsx(13412-13428)", "src/renderer/App.tsx(13543-13559)"],
+    "$id": 35247
+  },
+  "购买道具需要先登录账号": {
+    "en-US": "To purchase props, you need to log in to your account first",
+    "es-ES": "Para comprar accesorios, primero debe iniciar sesión en su cuenta.",
+    "ar-EG": "لشراء الدعائم، تحتاج إلى تسجيل الدخول إلى حسابك أولا",
+    "pt-PT": "Para comprar adereços, você precisa primeiro fazer login na sua conta",
+    "ru-RU": "Чтобы приобрести реквизит, вам необходимо сначала войти в свой аккаунт",
+    "ja-JP": "小道具を購入するには、まずアカウントにログインする必要があります",
+    "de-DE": "Um Requisiten zu kaufen, müssen Sie sich zunächst bei Ihrem Konto anmelden",
+    "fr-FR": "Pour acheter des accessoires, vous devez d'abord vous connecter à votre compte",
+    "ko-KR": "소품을 구매하려면 먼저 계정에 로그인해야 합니다.",
+    "$files": ["src/renderer/App.tsx(14012-14027)"],
+    "$id": 35248
+  },
+  "部分基础服务启动受阻，您可以点击重试以恢复完整功能。": {
+    "en-US": "Some basic services are blocked from starting. You can click Retry to restore full functionality.",
+    "es-ES": "Algunos servicios básicos no pueden iniciarse. Puede hacer clic en Reintentar para restaurar la funcionalidad completa.",
+    "ar-EG": "تم حظر بعض الخدمات الأساسية من البدء. يمكنك النقر فوق \"إعادة المحاولة\" لاستعادة الوظائف الكاملة.",
+    "pt-PT": "Alguns serviços básicos estão bloqueados para serem iniciados. Você pode clicar em Tentar novamente para restaurar a funcionalidade completa.",
+    "ru-RU": "Запуск некоторых базовых служб заблокирован. Вы можете нажать «Повторить», чтобы восстановить полную функциональность.",
+    "ja-JP": "一部の基本サービスの開始がブロックされます。 [再試行] をクリックすると、すべての機能が復元されます。",
+    "de-DE": "Der Start einiger Basisdienste ist blockiert. Sie können auf „Wiederholen“ klicken, um die volle Funktionalität wiederherzustellen.",
+    "fr-FR": "Certains services de base ne peuvent pas démarrer. Vous pouvez cliquer sur Réessayer pour restaurer toutes les fonctionnalités.",
+    "ko-KR": "일부 기본 서비스 시작이 차단되었습니다. 재시도를 클릭하면 전체 기능을 복원할 수 있습니다.",
+    "$files": ["src/renderer/App.tsx(42452-42482)"],
+    "$id": 35249
+  },
+  "正在重试...": {
+    "en-US": "Trying again...",
+    "es-ES": "Intentando de nuevo...",
+    "ar-EG": "حاول مرة أخرى...",
+    "pt-PT": "Tentando novamente...",
+    "ru-RU": "Пробую еще раз...",
+    "ja-JP": "もう一度試してみます...",
+    "de-DE": "Versuche es noch einmal...",
+    "fr-FR": "J'essaye à nouveau...",
+    "ko-KR": "다시 시도 중...",
+    "$files": ["src/renderer/App.tsx(42900-42911)"],
+    "$id": 35250,
+    "$reviewed": {
+      "ar-EG": "451eecba",
+      "de-DE": "d38fa5ab",
+      "en-US": "f42d9966",
+      "es-ES": "2b4c3848",
+      "fr-FR": "526eccbd",
+      "ko-KR": "334b5381",
+      "pt-PT": "dcfc324f",
+      "ru-RU": "dd60bd14"
+    }
+  },
+  "立即重试": {
+    "en-US": "Try again now",
+    "es-ES": "Inténtalo de nuevo ahora",
+    "ar-EG": "حاول مرة أخرى الآن",
+    "pt-PT": "Tente novamente agora",
+    "ru-RU": "Попробуйте еще раз сейчас",
+    "ja-JP": "今すぐもう一度試してください",
+    "de-DE": "Versuchen Sie es jetzt noch einmal",
+    "fr-FR": "Réessayez maintenant",
+    "ko-KR": "지금 다시 시도해 보세요",
+    "$files": ["src/renderer/App.tsx(42915-42923)"],
+    "$id": 35251
+  },
+  "已加入分析队列": {
+    "en-US": "Already added to analysis queue",
+    "es-ES": "Ya agregado a la cola de análisis",
+    "ar-EG": "تمت إضافته بالفعل إلى قائمة انتظار التحليل",
+    "pt-PT": "Já adicionado à fila de análise",
+    "ru-RU": "Уже добавлено в очередь анализа",
+    "ja-JP": "すでに分析キューに追加されています",
+    "de-DE": "Bereits zur Analysewarteschlange hinzugefügt",
+    "fr-FR": "Déjà ajouté à la file d'attente d'analyse",
+    "ko-KR": "분석 대기열에 이미 추가됨",
+    "$files": [
+      "src/renderer/utils/enqueue-notifier.ts(1607-1618)",
+      "src/renderer/utils/enqueue-notifier.ts(406-417)"
+    ],
+    "$id": 22915,
+    "$reviewed": {
+      "ar-EG": "471cd276",
+      "de-DE": "3ae24c5c",
+      "en-US": "4f5b7555",
+      "es-ES": "14ac3e49",
+      "fr-FR": "7a28ff89",
+      "ja-JP": "79fc68a8",
+      "ko-KR": "6b27647b",
+      "pt-PT": "323a373e",
+      "ru-RU": "280506cd"
+    }
+  },
+  "当前工作区尚未配置 AI 策略，已拦截入队。请先完成工作区配置。": {
+    "en-US": "The AI policy has not been configured in the current workspace and entry into the queue has been blocked. Please complete the workspace configuration first.",
+    "es-ES": "La política de IA no se configuró en el espacio de trabajo actual y se bloqueó la entrada a la cola. Primero complete la configuración del espacio de trabajo.",
+    "ar-EG": "لم يتم تكوين سياسة الذكاء الاصطناعي في مساحة العمل الحالية وتم حظر الدخول إلى قائمة الانتظار. الرجاء إكمال تكوين مساحة العمل أولاً.",
+    "pt-PT": "A política de IA não foi configurada no espaço de trabalho atual e a entrada na fila foi bloqueada. Conclua primeiro a configuração do espaço de trabalho.",
+    "ru-RU": "Политика AI не настроена в текущей рабочей области и вход в очередь заблокирован. Пожалуйста, сначала завершите настройку рабочей области.",
+    "ja-JP": "現在のワークスペースでは AI ポリシーが構成されていないため、キューへのエントリがブロックされています。まずワークスペースの構成を完了してください。",
+    "de-DE": "Die KI-Richtlinie wurde im aktuellen Arbeitsbereich nicht konfiguriert und der Eintritt in die Warteschlange wurde blockiert. Bitte schließen Sie zunächst die Arbeitsbereichskonfiguration ab.",
+    "fr-FR": "La politique d'IA n'a pas été configurée dans l'espace de travail actuel et l'entrée dans la file d'attente a été bloquée. Veuillez d'abord terminer la configuration de l'espace de travail.",
+    "ko-KR": "현재 워크스페이스에는 AI 정책이 구성되지 않아 대기열 진입이 차단되었습니다. 먼저 작업공간 구성을 완료하세요.",
+    "$files": ["src/renderer/utils/enqueue-notifier.ts(627-663)"],
+    "$id": 22916,
+    "$reviewed": {
+      "ar-EG": "7cee5432",
+      "de-DE": "3305ac77",
+      "en-US": "6242c2ec",
+      "es-ES": "10552281",
+      "fr-FR": "9230cafb",
+      "ja-JP": "b0f13a17",
+      "ko-KR": "ed2c395a",
+      "pt-PT": "1fdbd845",
+      "ru-RU": "9e5b93b4"
+    }
+  },
+  "前往配置": {
+    "en-US": "Go to configuration",
+    "es-ES": "Ir a configuración",
+    "ar-EG": "انتقل إلى التكوين",
+    "pt-PT": "Vá para configuração",
+    "ru-RU": "Перейти к настройке",
+    "ja-JP": "設定に移動",
+    "de-DE": "Gehen Sie zur Konfiguration",
+    "fr-FR": "Aller à la configuration",
+    "ko-KR": "구성으로 이동",
+    "$files": [
+      "src/renderer/utils/enqueue-notifier.ts(1308-1316)",
+      "src/renderer/utils/enqueue-notifier.ts(718-726)"
+    ],
+    "$id": 22917,
+    "$reviewed": {
+      "ar-EG": "4ba56005",
+      "de-DE": "23cb01d4",
+      "en-US": "2c1044ad",
+      "es-ES": "203e6ef6",
+      "fr-FR": "e75236da",
+      "ja-JP": "5cb43dcb",
+      "ko-KR": "37bbe068",
+      "pt-PT": "c223f648",
+      "ru-RU": "80b407e7"
+    }
+  },
+  "已添加 {count} 项，另有 {blocked} 项因工作区尚未配置策略被跳过": {
+    "en-US": "{count} items have been added, and {blocked} items have been skipped because the workspace has not yet configured policies.",
+    "es-ES": "Se agregaron {count} elementos y se omitieron {blocked} elementos porque el espacio de trabajo aún no ha configurado políticas.",
+    "ar-EG": "تمت إضافة {count} عنصر، وتم تخطي {blocked} عنصر لأن مساحة العمل لم تقم بتكوين السياسات بعد.",
+    "pt-PT": "{count} itens foram adicionados e {blocked} itens foram ignorados porque o espaço de trabalho ainda não configurou políticas.",
+    "ru-RU": "Элементов: {count} добавлено, а элементов: {blocked} пропущено, поскольку в рабочей области еще не настроены политики.",
+    "ja-JP": "{count} 個の項目が追加されましたが、ワークスペースにポリシーがまだ構成されていないため、{blocked} 個の項目はスキップされました。",
+    "de-DE": "{count} Elemente wurden hinzugefügt und {blocked} Elemente wurden übersprungen, da der Arbeitsbereich noch keine Richtlinien konfiguriert hat.",
+    "fr-FR": "{count} éléments ont été ajoutés et {blocked} éléments ont été ignorés car l'espace de travail n'a pas encore configuré de stratégies.",
+    "ko-KR": "{count} 항목이 추가되었으며, 작업공간이 아직 정책을 구성하지 않았기 때문에 {blocked} 항목을 건너뛰었습니다.",
+    "$files": ["src/renderer/utils/enqueue-notifier.ts(1104-1149)"],
+    "$id": 22918,
+    "$reviewed": {
+      "ar-EG": "432e628a",
+      "de-DE": "f928a572",
+      "en-US": "010573a8",
+      "es-ES": "3c36038f",
+      "fr-FR": "924720e8",
+      "ja-JP": "fdb9b91c",
+      "ko-KR": "b2a21afe",
+      "pt-PT": "ab83cefa",
+      "ru-RU": "adf178fd"
+    }
+  },
+  "未添加新文件（文件可能已在队列中或已分析）": {
+    "en-US": "No new file added (the file may already be in the queue or analyzed)",
+    "es-ES": "No se agregó ningún archivo nuevo (es posible que el archivo ya esté en la cola o analizado)",
+    "ar-EG": "لم تتم إضافة ملف جديد (قد يكون الملف موجودًا بالفعل في قائمة الانتظار أو تم تحليله)",
+    "pt-PT": "Nenhum novo arquivo adicionado (o arquivo pode já estar na fila ou analisado)",
+    "ru-RU": "Новый файл не добавлен (возможно, файл уже находится в очереди или проанализирован)",
+    "ja-JP": "新しいファイルは追加されません (ファイルはすでにキューにあるか、分析されている可能性があります)",
+    "de-DE": "Keine neue Datei hinzugefügt (die Datei befindet sich möglicherweise bereits in der Warteschlange oder wurde analysiert)",
+    "fr-FR": "Aucun nouveau fichier ajouté (le fichier est peut-être déjà dans la file d'attente ou analysé)",
+    "ko-KR": "새 파일이 추가되지 않았습니다(파일이 이미 대기열에 있거나 분석되었을 수 있음).",
+    "$files": ["src/renderer/utils/enqueue-notifier.ts(1668-1693)"],
+    "$id": 22919,
+    "$reviewed": {
+      "ar-EG": "351adeb5",
+      "de-DE": "4629ec9a",
+      "en-US": "6a459386",
+      "es-ES": "3d10814d",
+      "fr-FR": "9f47739d",
+      "ja-JP": "4464927f",
+      "ko-KR": "2fdf1ee4",
+      "pt-PT": "66b3fde4",
+      "ru-RU": "8a80b445"
+    }
+  },
   "萤核智能文件夹需要访问您的“下载”文件夹以整理和检索文件。": {
     "en-US": "Firefly AI Folder needs access to your \"Downloads\" folder to organize and search files.",
     "es-ES": "Firefly AI Folder necesita acceso a su carpeta \"Descargas\" para organizar y buscar archivos.",
@@ -337,132 +538,6 @@
       "ko-KR": "bec67fbb",
       "pt-PT": "645070bf",
       "ru-RU": "94e79873"
-    }
-  },
-  "已加入分析队列": {
-    "en-US": "Already added to analysis queue",
-    "es-ES": "Ya agregado a la cola de análisis",
-    "ar-EG": "تمت إضافته بالفعل إلى قائمة انتظار التحليل",
-    "pt-PT": "Já adicionado à fila de análise",
-    "ru-RU": "Уже добавлено в очередь анализа",
-    "ja-JP": "すでに分析キューに追加されています",
-    "de-DE": "Bereits zur Analysewarteschlange hinzugefügt",
-    "fr-FR": "Déjà ajouté à la file d'attente d'analyse",
-    "ko-KR": "분석 대기열에 이미 추가됨",
-    "$files": [
-      "src/renderer/utils/enqueue-notifier.ts(1607-1618)",
-      "src/renderer/utils/enqueue-notifier.ts(406-417)"
-    ],
-    "$id": 22915,
-    "$reviewed": {
-      "ar-EG": "471cd276",
-      "de-DE": "3ae24c5c",
-      "en-US": "4f5b7555",
-      "es-ES": "14ac3e49",
-      "fr-FR": "7a28ff89",
-      "ja-JP": "79fc68a8",
-      "ko-KR": "6b27647b",
-      "pt-PT": "323a373e",
-      "ru-RU": "280506cd"
-    }
-  },
-  "当前工作区尚未配置 AI 策略，已拦截入队。请先完成工作区配置。": {
-    "en-US": "The AI policy has not been configured in the current workspace and entry into the queue has been blocked. Please complete the workspace configuration first.",
-    "es-ES": "La política de IA no se configuró en el espacio de trabajo actual y se bloqueó la entrada a la cola. Primero complete la configuración del espacio de trabajo.",
-    "ar-EG": "لم يتم تكوين سياسة الذكاء الاصطناعي في مساحة العمل الحالية وتم حظر الدخول إلى قائمة الانتظار. الرجاء إكمال تكوين مساحة العمل أولاً.",
-    "pt-PT": "A política de IA não foi configurada no espaço de trabalho atual e a entrada na fila foi bloqueada. Conclua primeiro a configuração do espaço de trabalho.",
-    "ru-RU": "Политика AI не настроена в текущей рабочей области и вход в очередь заблокирован. Пожалуйста, сначала завершите настройку рабочей области.",
-    "ja-JP": "現在のワークスペースでは AI ポリシーが構成されていないため、キューへのエントリがブロックされています。まずワークスペースの構成を完了してください。",
-    "de-DE": "Die KI-Richtlinie wurde im aktuellen Arbeitsbereich nicht konfiguriert und der Eintritt in die Warteschlange wurde blockiert. Bitte schließen Sie zunächst die Arbeitsbereichskonfiguration ab.",
-    "fr-FR": "La politique d'IA n'a pas été configurée dans l'espace de travail actuel et l'entrée dans la file d'attente a été bloquée. Veuillez d'abord terminer la configuration de l'espace de travail.",
-    "ko-KR": "현재 워크스페이스에는 AI 정책이 구성되지 않아 대기열 진입이 차단되었습니다. 먼저 작업공간 구성을 완료하세요.",
-    "$files": ["src/renderer/utils/enqueue-notifier.ts(627-663)"],
-    "$id": 22916,
-    "$reviewed": {
-      "ar-EG": "7cee5432",
-      "de-DE": "3305ac77",
-      "en-US": "6242c2ec",
-      "es-ES": "10552281",
-      "fr-FR": "9230cafb",
-      "ja-JP": "b0f13a17",
-      "ko-KR": "ed2c395a",
-      "pt-PT": "1fdbd845",
-      "ru-RU": "9e5b93b4"
-    }
-  },
-  "前往配置": {
-    "en-US": "Go to configuration",
-    "es-ES": "Ir a configuración",
-    "ar-EG": "انتقل إلى التكوين",
-    "pt-PT": "Vá para configuração",
-    "ru-RU": "Перейти к настройке",
-    "ja-JP": "設定に移動",
-    "de-DE": "Gehen Sie zur Konfiguration",
-    "fr-FR": "Aller à la configuration",
-    "ko-KR": "구성으로 이동",
-    "$files": [
-      "src/renderer/utils/enqueue-notifier.ts(1308-1316)",
-      "src/renderer/utils/enqueue-notifier.ts(718-726)"
-    ],
-    "$id": 22917,
-    "$reviewed": {
-      "ar-EG": "4ba56005",
-      "de-DE": "23cb01d4",
-      "en-US": "2c1044ad",
-      "es-ES": "203e6ef6",
-      "fr-FR": "e75236da",
-      "ja-JP": "5cb43dcb",
-      "ko-KR": "37bbe068",
-      "pt-PT": "c223f648",
-      "ru-RU": "80b407e7"
-    }
-  },
-  "已添加 {count} 项，另有 {blocked} 项因工作区尚未配置策略被跳过": {
-    "en-US": "{count} items have been added, and {blocked} items have been skipped because the workspace has not yet configured policies.",
-    "es-ES": "Se agregaron {count} elementos y se omitieron {blocked} elementos porque el espacio de trabajo aún no ha configurado políticas.",
-    "ar-EG": "تمت إضافة {count} عنصر، وتم تخطي {blocked} عنصر لأن مساحة العمل لم تقم بتكوين السياسات بعد.",
-    "pt-PT": "{count} itens foram adicionados e {blocked} itens foram ignorados porque o espaço de trabalho ainda não configurou políticas.",
-    "ru-RU": "Элементов: {count} добавлено, а элементов: {blocked} пропущено, поскольку в рабочей области еще не настроены политики.",
-    "ja-JP": "{count} 個の項目が追加されましたが、ワークスペースにポリシーがまだ構成されていないため、{blocked} 個の項目はスキップされました。",
-    "de-DE": "{count} Elemente wurden hinzugefügt und {blocked} Elemente wurden übersprungen, da der Arbeitsbereich noch keine Richtlinien konfiguriert hat.",
-    "fr-FR": "{count} éléments ont été ajoutés et {blocked} éléments ont été ignorés car l'espace de travail n'a pas encore configuré de stratégies.",
-    "ko-KR": "{count} 항목이 추가되었으며, 작업공간이 아직 정책을 구성하지 않았기 때문에 {blocked} 항목을 건너뛰었습니다.",
-    "$files": ["src/renderer/utils/enqueue-notifier.ts(1104-1149)"],
-    "$id": 22918,
-    "$reviewed": {
-      "ar-EG": "432e628a",
-      "de-DE": "f928a572",
-      "en-US": "010573a8",
-      "es-ES": "3c36038f",
-      "fr-FR": "924720e8",
-      "ja-JP": "fdb9b91c",
-      "ko-KR": "b2a21afe",
-      "pt-PT": "ab83cefa",
-      "ru-RU": "adf178fd"
-    }
-  },
-  "未添加新文件（文件可能已在队列中或已分析）": {
-    "en-US": "No new file added (the file may already be in the queue or analyzed)",
-    "es-ES": "No se agregó ningún archivo nuevo (es posible que el archivo ya esté en la cola o analizado)",
-    "ar-EG": "لم تتم إضافة ملف جديد (قد يكون الملف موجودًا بالفعل في قائمة الانتظار أو تم تحليله)",
-    "pt-PT": "Nenhum novo arquivo adicionado (o arquivo pode já estar na fila ou analisado)",
-    "ru-RU": "Новый файл не добавлен (возможно, файл уже находится в очереди или проанализирован)",
-    "ja-JP": "新しいファイルは追加されません (ファイルはすでにキューにあるか、分析されている可能性があります)",
-    "de-DE": "Keine neue Datei hinzugefügt (die Datei befindet sich möglicherweise bereits in der Warteschlange oder wurde analysiert)",
-    "fr-FR": "Aucun nouveau fichier ajouté (le fichier est peut-être déjà dans la file d'attente ou analysé)",
-    "ko-KR": "새 파일이 추가되지 않았습니다(파일이 이미 대기열에 있거나 분석되었을 수 있음).",
-    "$files": ["src/renderer/utils/enqueue-notifier.ts(1668-1693)"],
-    "$id": 22919,
-    "$reviewed": {
-      "ar-EG": "351adeb5",
-      "de-DE": "4629ec9a",
-      "en-US": "6a459386",
-      "es-ES": "3d10814d",
-      "fr-FR": "9f47739d",
-      "ja-JP": "4464927f",
-      "ko-KR": "2fdf1ee4",
-      "pt-PT": "66b3fde4",
-      "ru-RU": "8a80b445"
     }
   },
   "Firefly 官方": {

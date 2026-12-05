@@ -41,7 +41,8 @@ vi.mock('../../../main/window', () => ({
 }))
 
 vi.mock('../../../main/worktree-env', () => ({
-  resolveAppRegion: () => 'intl'
+  resolveAppRegion: () => 'intl',
+  resolveAuthTargetRegion: () => 'intl'
 }))
 
 vi.mock('../../../config/config-orchestrator', () => ({

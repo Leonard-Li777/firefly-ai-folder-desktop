@@ -67,6 +67,11 @@ vi.mock('../../../main/window', () => ({
   getMainWindow: () => null
 }))
 
+vi.mock('../../../main/worktree-env', () => ({
+  resolveAppRegion: () => 'cn',
+  resolveAuthTargetRegion: () => 'cn'
+}))
+
 import { DeviceBindService } from '../device-bind-service'
 
 describe('DeviceBindService Stage 2 (公众号口令 & 邮箱绑定共用闭环)', () => {

@@ -2318,6 +2318,33 @@
       "ru-RU": "4c0057aa"
     }
   },
+  "新虚拟目录": {
+    "en-US": "New virtual directory",
+    "es-ES": "Nuevo directorio virtual",
+    "ar-EG": "الدليل الظاهري الجديد",
+    "pt-PT": "Novo diretório virtual",
+    "ru-RU": "новый виртуальный каталог",
+    "ja-JP": "新しい仮想ディレクトリ",
+    "de-DE": "Neues virtuelles Verzeichnis",
+    "fr-FR": "Nouveau répertoire virtuel",
+    "ko-KR": "새 가상 디렉터리",
+    "$files": [
+      "src/renderer/components/file-explorer/VirtualDirectory/utils/vdir-naming-utils.ts(289-298)",
+      "src/renderer/components/file-explorer/VirtualDirectory/utils/vdir-naming-utils.ts(688-697)"
+    ],
+    "$id": 8856,
+    "$reviewed": {
+      "ar-EG": "454a1a5b",
+      "de-DE": "b8aede71",
+      "en-US": "44d8f6d0",
+      "es-ES": "33c7e5c9",
+      "fr-FR": "a3e7221f",
+      "ja-JP": "91915fcd",
+      "ko-KR": "f8734683",
+      "pt-PT": "c8483b27",
+      "ru-RU": "36d3f626"
+    }
+  },
   "正在通过拷贝模式重试...": {
     "en-US": "Retrying via copy mode...",
     "es-ES": "Reintentando a través del modo copia...",
@@ -2681,33 +2708,6 @@
       "ko-KR": "11c57e37",
       "pt-PT": "b4f1bf84",
       "ru-RU": "03940f35"
-    }
-  },
-  "新虚拟目录": {
-    "en-US": "New virtual directory",
-    "es-ES": "Nuevo directorio virtual",
-    "ar-EG": "الدليل الظاهري الجديد",
-    "pt-PT": "Novo diretório virtual",
-    "ru-RU": "новый виртуальный каталог",
-    "ja-JP": "新しい仮想ディレクトリ",
-    "de-DE": "Neues virtuelles Verzeichnis",
-    "fr-FR": "Nouveau répertoire virtuel",
-    "ko-KR": "새 가상 디렉터리",
-    "$files": [
-      "src/renderer/components/file-explorer/VirtualDirectory/utils/vdir-naming-utils.ts(289-298)",
-      "src/renderer/components/file-explorer/VirtualDirectory/utils/vdir-naming-utils.ts(688-697)"
-    ],
-    "$id": 8856,
-    "$reviewed": {
-      "ar-EG": "454a1a5b",
-      "de-DE": "b8aede71",
-      "en-US": "44d8f6d0",
-      "es-ES": "33c7e5c9",
-      "fr-FR": "a3e7221f",
-      "ja-JP": "91915fcd",
-      "ko-KR": "f8734683",
-      "pt-PT": "c8483b27",
-      "ru-RU": "36d3f626"
     }
   }
 }

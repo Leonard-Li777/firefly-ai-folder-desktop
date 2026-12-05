@@ -5,6 +5,7 @@ describe('V4 云端单 RTT 文件缓存同步协议 (Issue 08 & Issue 10)', () =
   beforeEach(() => {
     vi.restoreAllMocks()
     delete process.env.IS_INTEGRATION_TEST
+    process.env.APP_REGION = 'cn'
   })
 
   it('checkCloudCacheBatch 应调用 rpc_get_files_batch、解开双重 JSON exif、保留 asr 并入队热度上报', async () => {
