@@ -142,8 +142,8 @@ describe('VramArbiterMeterCard (本地 AI 引擎显存与调度状态大白话�
     expect(screen.getByText('本地生图')).toBeDefined()
     expect(screen.getByText('图像生成与画面修复')).toBeDefined()
 
-    // 栏 4：离线语音合成（灰度占位）
-    expect(screen.getByText('离线语音合成')).toBeDefined()
+    // 栏 4：高质量语音合成（占位）
+    expect(screen.getByText('高质量语音合成')).toBeDefined()
     expect(screen.getByText('文字朗读与伴音生成')).toBeDefined()
 
     // 生图与语音均显示即将推出

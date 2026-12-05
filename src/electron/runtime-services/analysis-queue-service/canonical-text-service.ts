@@ -427,15 +427,15 @@ export const CANONICAL_TERMINAL_WIRING: Readonly<
   Record<CanonicalTerminal, { file: string; anchor: string }>
 > = {
   gpu_reuse: {
-    file: 'file-processor/index.ts',
+    file: 'file-processor/stage3-gpu-runner.ts',
     anchor: "solidifyCanonicalForTerminal('gpu_reuse'"
   },
   simple: {
-    file: 'file-processor/index.ts',
+    file: 'file-processor/stage2-tag-and-persist.ts',
     anchor: "solidifyCanonicalForTerminal('simple'"
   },
   main_flow: {
-    file: 'file-processor/index.ts',
+    file: 'file-processor/stage3-ai-runner.ts',
     anchor: "solidifyCanonicalForTerminal('main_flow'"
   },
   cache_hit: {
@@ -443,7 +443,7 @@ export const CANONICAL_TERMINAL_WIRING: Readonly<
     anchor: "solidifyCanonicalForTerminal('cache_hit'"
   },
   tier1_fallback: {
-    file: 'file-processor/index.ts',
+    file: 'file-processor/stage-error-handler.ts',
     anchor: "solidifyCanonicalForTerminal('tier1_fallback'"
   }
 }

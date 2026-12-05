@@ -39,12 +39,16 @@ vi.mock('@stores/config-store', () => ({
   }
 }))
 
-vi.mock('@stores/settings-store', () => ({
-  useSettingsStore: () => ({
+vi.mock('@stores/settings-store', () => {
+  const settingsState = {
     getConfigValue: vi.fn(() => 'zh-CN'),
     updateConfigValue: vi.fn().mockResolvedValue(true)
-  })
-}))
+  }
+  const useSettingsStore: any = (selector?: any) =>
+    selector ? selector(settingsState) : settingsState
+  useSettingsStore.getState = () => settingsState
+  return { useSettingsStore }
+})
 
 vi.mock('../common/Header', () => ({
   Header: () => <div data-testid="mock-header">Header</div>
@@ -219,7 +223,9 @@ describe('WelcomeWizard 五步流转测试 (能力 -> 目录 -> 安装方式 -> 
     expect(screen.getByTestId('welcome-step4-offline-hint')).toBeDefined()
 
     fireEvent.click(screen.getByTestId('welcome-step4-next-btn'))
-    await waitFor(() => expect(screen.getByTestId('welcome-step5-select-package-card')).toBeDefined())
+    await waitFor(() =>
+      expect(screen.getByTestId('welcome-step5-select-package-card')).toBeDefined()
+    )
     expect(screen.getByTestId('welcome-step5-select-package-btn')).toBeDefined()
     expect(modular.importOfflinePackage).not.toHaveBeenCalled()
     expect(modular.install).not.toHaveBeenCalled()
@@ -291,9 +297,7 @@ describe('WelcomeWizard 五步流转测试 (能力 -> 目录 -> 安装方式 -> 
 
   it('硬件探测自适应看板：展示内存与显卡，且不再展示多余的生成式条目', async () => {
     const { unmount } = render(<WelcomeWizard initialStep={2} onComplete={vi.fn()} />)
-    await waitFor(() =>
-      expect(screen.getByText('16 GB')).toBeDefined()
-    )
+    await waitFor(() => expect(screen.getByText('16 GB')).toBeDefined())
     expect(screen.queryByText('智能起名与总结')).toBeNull()
     expect(screen.queryByText('轻巧办公版（无需独立显卡，低内存占用）')).toBeNull()
     unmount()
@@ -307,9 +311,7 @@ describe('WelcomeWizard 五步流转测试 (能力 -> 目录 -> 安装方式 -> 
       storageFreeGB: 120
     })
     render(<WelcomeWizard initialStep={2} onComplete={vi.fn()} />)
-    await waitFor(() =>
-      expect(screen.getByText('32 GB')).toBeDefined()
-    )
+    await waitFor(() => expect(screen.getByText('32 GB')).toBeDefined())
     expect(screen.queryByText('专业深度版（需独立显卡，深度整理）')).toBeNull()
   })
 
@@ -401,7 +403,9 @@ describe('WelcomeWizard 选配插件选择保留契约 (语音识别与字幕提
 
     // 低配机器：探针结论是「不推荐语音识别」，用户仍手动勾选
     fireEvent.click(screen.getByTestId('welcome-asr-sensevoice-card'))
-    expect(screen.getByTestId('welcome-asr-sensevoice-card').className).toContain('border-emerald-500')
+    expect(screen.getByTestId('welcome-asr-sensevoice-card').className).toContain(
+      'border-emerald-500'
+    )
 
     // 硬件探测此刻才返回：绝不能把用户已勾选的项改回未勾选
     await act(async () => {
@@ -415,7 +419,9 @@ describe('WelcomeWizard 选配插件选择保留契约 (语音识别与字幕提
       })
       await probePromise
     })
-    expect(screen.getByTestId('welcome-asr-sensevoice-card').className).toContain('border-emerald-500')
+    expect(screen.getByTestId('welcome-asr-sensevoice-card').className).toContain(
+      'border-emerald-500'
+    )
 
     await goToStep3()
     await goToStep4()
@@ -444,7 +450,9 @@ describe('WelcomeWizard 选配插件选择保留契约 (语音识别与字幕提
 
     // 用户先勾选再取消：最终意图是「不装」
     fireEvent.click(screen.getByTestId('welcome-asr-sensevoice-card'))
-    expect(screen.getByTestId('welcome-asr-sensevoice-card').className).toContain('border-emerald-500')
+    expect(screen.getByTestId('welcome-asr-sensevoice-card').className).toContain(
+      'border-emerald-500'
+    )
     fireEvent.click(screen.getByTestId('welcome-asr-sensevoice-card'))
     expect(screen.getByTestId('welcome-asr-sensevoice-card').className).not.toContain(
       'border-emerald-500'

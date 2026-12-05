@@ -5,13 +5,15 @@ import React, { act } from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { UserTier } from '@firefly/shared'
 
-const mockLogout = vi.fn().mockResolvedValue(undefined)
-const mockFetchProfile = vi.fn().mockResolvedValue(undefined)
-const mockOpenRulesDialog = vi.fn()
-const mockOpenSettings = vi.fn()
+const { mockLogout, mockFetchProfile, mockOpenRulesDialog, mockOpenSettings } = vi.hoisted(() => ({
+  mockLogout: vi.fn().mockResolvedValue(undefined),
+  mockFetchProfile: vi.fn().mockResolvedValue(undefined),
+  mockOpenRulesDialog: vi.fn(),
+  mockOpenSettings: vi.fn()
+}))
 
-vi.mock('../../../stores/tier-store', () => ({
-  useTierStore: () => ({
+vi.mock('../../../stores/tier-store', () => {
+  const tierState = {
     tier: UserTier.PRO,
     firecores: 1000,
     subscription: {
@@ -21,14 +23,19 @@ vi.mock('../../../stores/tier-store', () => ({
     fetchProfile: mockFetchProfile,
     openRulesDialog: mockOpenRulesDialog,
     logout: mockLogout
-  })
-}))
+  }
+  const useTierStore: any = (selector?: any) => (selector ? selector(tierState) : tierState)
+  useTierStore.getState = () => tierState
+  return { useTierStore }
+})
 
-vi.mock('../../../stores/settings-store', () => ({
-  useSettingsStore: () => ({
-    openSettings: mockOpenSettings
-  })
-}))
+vi.mock('../../../stores/settings-store', () => {
+  const settingsState = { openSettings: mockOpenSettings }
+  const useSettingsStore: any = (selector?: any) =>
+    selector ? selector(settingsState) : settingsState
+  useSettingsStore.getState = () => settingsState
+  return { useSettingsStore }
+})
 
 vi.mock('../../../stores/config-store', () => ({
   useConfigStore: (selector: any) => selector({ config: {} })

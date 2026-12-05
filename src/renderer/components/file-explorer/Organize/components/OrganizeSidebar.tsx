@@ -99,17 +99,18 @@ export const OrganizeSidebar: React.FC<OrganizeSidebarProps> = ({
   return (
     <aside
       className={cn(
-        'flex flex-col h-full border-r bg-muted/10 shrink-0 transition-all duration-200 z-10 select-none overflow-y-auto no-scrollbar',
+        'flex flex-col h-full border-r bg-muted/10 shrink-0 transition-all duration-200 z-10 select-none overflow-x-hidden overflow-y-auto no-scrollbar',
         collapsed ? 'w-[52px]' : 'w-[164px]'
       )}
       aria-label={t('批量功能导航')}
     >
       {/* 顶部折叠/展开切换按钮 */}
       <button
+        type="button"
         onClick={toggleCollapsed}
         className={cn(
-          'flex items-center justify-center w-full h-[44px] text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-all border-b border-border/40 shrink-0 cursor-pointer',
-          collapsed ? 'px-0' : 'px-3 justify-between'
+          'flex items-center justify-center w-full min-w-0 h-[44px] text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-all border-b border-border/40 shrink-0 cursor-pointer',
+          collapsed ? 'p-0' : 'px-3 justify-between'
         )}
         title={collapsed ? t('展开功能侧边栏') : t('收起功能侧边栏')}
       >
@@ -128,7 +129,8 @@ export const OrganizeSidebar: React.FC<OrganizeSidebarProps> = ({
       <div className={cn('flex flex-col flex-1 py-1', collapsed ? 'items-center' : '')}>
         {navItems.map((item, index) => {
           const active = item.isActive(currentStage, activeBranch)
-          const isNextSatellite = item.category === 'satellite' && navItems[index - 1]?.category !== 'satellite'
+          const isNextSatellite =
+            item.category === 'satellite' && navItems[index - 1]?.category !== 'satellite'
           const isNextMain = item.category === 'main' && navItems[index - 1]?.category === 'home'
 
           return (
@@ -162,16 +164,12 @@ export const OrganizeSidebar: React.FC<OrganizeSidebarProps> = ({
                   onClick={() => onSelectStage(item.targetStage)}
                   className={cn(
                     'flex items-center min-w-0 text-left transition-all cursor-pointer border-b border-border/20 h-[44px] relative',
-                    collapsed ? 'justify-center px-0 w-full' : 'w-full gap-2.5 px-3 pr-2',
+                    collapsed ? 'justify-center p-0 w-full' : 'w-full gap-2.5 px-3 pr-2',
                     active
                       ? 'bg-primary/15 text-primary font-bold shadow-xs'
                       : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground'
                   )}
-                  title={
-                    collapsed
-                      ? `${item.label} · ${item.description}`
-                      : item.description
-                  }
+                  title={collapsed ? `${item.label} · ${item.description}` : item.description}
                 >
                   {/* 图标与微光 */}
                   <div className="relative shrink-0 flex items-center justify-center">
@@ -194,9 +192,7 @@ export const OrganizeSidebar: React.FC<OrganizeSidebarProps> = ({
                   {/* 展开时的文本与徽章 */}
                   {!collapsed && (
                     <div className="flex items-center justify-between min-w-0 flex-1 gap-1">
-                      <span className="text-xs truncate font-medium">
-                        {item.label}
-                      </span>
+                      <span className="text-xs truncate font-medium">{item.label}</span>
                       {item.isHero && (
                         <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-primary/15 text-primary shrink-0 border border-primary/20">
                           {t('核心')}
