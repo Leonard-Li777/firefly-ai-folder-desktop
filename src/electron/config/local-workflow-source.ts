@@ -317,7 +317,7 @@ export function getWorkflowAiPresets(): Record<WorkflowAIPresetKey, WorkflowAIPr
 
 /** 78 套官方预置工作流的声明数据 (仅用户可见文案经 t() 包裹) */
 
-const WORKFLOW_DEFINITIONS: LocalWorkflowDefinition[] = [
+const getWorkflowDefinitions = (): LocalWorkflowDefinition[] => [
   {
     id: 'builtin.workflow.design-dev',
     templateId: 'tpl_ui_ux_standard',
@@ -20760,18 +20760,18 @@ export function validateWorkflowMediaConsistency(
   if (media.hasVideo || media.hasAudio) {
     if (!final.workflowPluginDefaults.includes('asr_sensevoice_onnx')) {
       throw new Error(
-        `[WorkflowMediaGate] 工作流 ${def.id} 含音视频扩展但未启用 asr_sensevoice_onnx 插件`
+        `[WorkflowMediaGate] 工作流 ${def.id} 含音视频扩展但未启用 asr_sensevoice_onnx 插件` // i18n-disable-line: 构建期内部断言，非用户 UI 文案
       )
     }
     if (!(
       final.baseAIConfig.videoAsrDurationSec > 0 || final.baseAIConfig.audioAnalysisDurationSec > 0
     )) {
-      throw new Error(`[WorkflowMediaGate] 工作流 ${def.id} 含音视频扩展但视频/音频 ASR 时长均为 0`)
+      throw new Error(`[WorkflowMediaGate] 工作流 ${def.id} 含音视频扩展但视频/音频 ASR 时长均为 0`) // i18n-disable-line: 构建期内部断言，非用户 UI 文案
     }
   }
   if (!media.hasOffice && final.baseAIConfig.enableOfficeCover) {
     throw new Error(
-      `[WorkflowMediaGate] 工作流 ${def.id} 无 Office 扩展却开启封面渲染（防 LibreOffice 废算）`
+      `[WorkflowMediaGate] 工作流 ${def.id} 无 Office 扩展却开启封面渲染（防 LibreOffice 废算）` // i18n-disable-line: 构建期内部断言，非用户 UI 文案
     )
   }
 }
@@ -20842,7 +20842,7 @@ export const LOCAL_WORKFLOW_SOURCE = (): Array<{
   targetIdentityIds?: string[]
 }> => {
   const presets = getWorkflowAiPresets()
-  return WORKFLOW_DEFINITIONS.map(def => ({
+  return getWorkflowDefinitions().map(def => ({
     id: def.id,
     templateId: def.templateId,
     templateType: def.templateType,

@@ -4293,7 +4293,7 @@ export default {
   '22105': 'Alle Klassifizierungsdimensionen reduzieren',
   '22107': 'Vollständige Kopierbibliothek ({count} Identität)',
   '22108': 'Empfohlene Verzeichnisstruktur für Kandidaten',
-  '22109': '{count} Übereinstimmendes Schema',
+  '22109': '{count} Treffer',
   '22110':
     'Klicken Sie basierend auf der vollständigen Übereinstimmungsempfehlung des Dateiinhalts und der Identitätssemantik auf "Diese Struktur verwenden", um das Verzeichnis aufzurufen.',
   '22152': 'Reibungslos und extrem schnell',

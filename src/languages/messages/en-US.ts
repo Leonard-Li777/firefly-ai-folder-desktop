@@ -4188,7 +4188,7 @@ export default {
   '22105': 'Collapse all classification dimensions',
   '22107': 'Full copy library ({count} identity)',
   '22108': 'Recommended candidate directory structure',
-  '22109': '{count} Matching scheme',
+  '22109': '{count} matches',
   '22110':
     'Based on the full matching recommendation of the file content and identity semantics, click “Use this structure” to enter the directory.',
   '22152': 'Smooth and extremely fast',

@@ -60,6 +60,7 @@ const ts = loadTypeScript()
 
 const MONOREPO_RENDERER_DIRS = [
   'apps/desktop/src/renderer',
+  'apps/desktop/src/electron/config/local-workflow-source.ts',
   'apps/desktop/src/electron/runtime-services/system/catalog-seeds.ts',
   'apps/desktop/src/electron/runtime-services/system/tray-service.ts',
   'apps/desktop/src/electron/main/window.ts',
@@ -132,6 +133,7 @@ function resolveScanTargets() {
   } else if (isDesktopStandalone) {
     tsDirs = [
       'src/renderer',
+      'src/electron/config/local-workflow-source.ts',
       'src/electron/runtime-services/system/catalog-seeds.ts',
       'src/electron/runtime-services/system/tray-service.ts',
       'src/electron/main/window.ts'

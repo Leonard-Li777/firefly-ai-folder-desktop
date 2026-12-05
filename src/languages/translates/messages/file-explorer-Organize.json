@@ -9798,29 +9798,29 @@
     }
   },
   "{count} 个匹配方案": {
-    "en-US": "{count} Matching scheme",
-    "es-ES": "{count} Esquema de correspondencia",
-    "ar-EG": "{count} مخطط المطابقة",
-    "pt-PT": "{count} Esquema de correspondência",
-    "ru-RU": "{count} Схема сопоставления",
-    "ja-JP": "{count}マッチングスキーム",
-    "de-DE": "{count} Übereinstimmendes Schema",
-    "fr-FR": "{count} Schéma de correspondance",
-    "ko-KR": "{count}일치하는 구성표",
+    "en-US": "{count} matches",
+    "es-ES": "{count} coincidencias",
+    "ar-EG": "{count} مطابقة",
+    "pt-PT": "{count} correspondências",
+    "ru-RU": "{count} совпадений",
+    "ja-JP": "{count} 件の候補",
+    "de-DE": "{count} Treffer",
+    "fr-FR": "{count} correspondances",
+    "ko-KR": "{count}개 일치",
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/IdentityBlueprintSelectView.tsx(28556-28573)"
     ],
     "$id": 22109,
     "$reviewed": {
-      "ar-EG": "07d8d017",
-      "de-DE": "b8d89835",
-      "en-US": "39c7b858",
-      "es-ES": "e4d0ba91",
-      "fr-FR": "b2f6a617",
-      "ja-JP": "d5d90a1c",
-      "ko-KR": "4d4fcda1",
-      "pt-PT": "55110cc3",
-      "ru-RU": "5a394bb5"
+      "ar-EG": "a025bf44",
+      "de-DE": "ef7d9412",
+      "en-US": "b58a6571",
+      "es-ES": "412f2169",
+      "fr-FR": "8781b061",
+      "ja-JP": "2855c7ce",
+      "ko-KR": "ea74261f",
+      "pt-PT": "755fc6fb",
+      "ru-RU": "1a273f1c"
     }
   },
   "已绑定身份: {names}，点击“使用此结构”进入目录微调": {

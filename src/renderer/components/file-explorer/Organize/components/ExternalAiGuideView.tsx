@@ -123,18 +123,28 @@ export const ExternalAiGuideView: React.FC<ExternalAiGuideViewProps> = ({
   return (
     <div className="flex-1 flex flex-col h-full overflow-hidden p-6 md:p-8 bg-background">
       {/* 头部标题 */}
-      <div className="mb-5 shrink-0">
+      <div className="mb-4 shrink-0">
         <div className="min-w-0">
-          <h2 className="text-xl md:text-2xl font-black tracking-tight flex flex-wrap items-center gap-2.5">
+          <h2 className="text-xl md:text-2xl font-black tracking-tight flex items-center gap-2.5 flex-nowrap min-w-0 overflow-hidden">
             <span className="p-2 rounded-xl bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 shrink-0">
               <MaterialIcon icon="travel_explore" className="text-xl" />
             </span>
-            <span>{t('外部 AI 生成目录结构')}</span>
-            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 whitespace-nowrap i18n-expand-fit">
+            <span className="truncate min-w-0 i18n-truncate" title={t('外部 AI 生成目录结构')}>
+              {t('外部 AI 生成目录结构')}
+            </span>
+            <span
+              className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 shrink-0 max-w-[40%] truncate i18n-truncate"
+              title={t('借力外部大模型')}
+            >
               {t('借力外部大模型')}
             </span>
           </h2>
-          <p className="text-xs text-muted-foreground mt-1">
+          <p
+            className="text-xs text-muted-foreground mt-1 truncate i18n-truncate"
+            title={t(
+              '无需消耗本地硬件算力，将当前文件特征提示词发送给外部大模型规划，生成后一键导入'
+            )}
+          >
             {t('无需消耗本地硬件算力，将当前文件特征提示词发送给外部大模型规划，生成后一键导入')}
           </p>
         </div>

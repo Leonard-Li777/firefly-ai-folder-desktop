@@ -4283,7 +4283,7 @@ export default {
   '22105': 'Contraer todas las dimensiones de clasificación',
   '22107': 'Biblioteca de copia completa ({count} identidad)',
   '22108': 'Estructura recomendada del directorio de candidatos',
-  '22109': '{count} Esquema de correspondencia',
+  '22109': '{count} coincidencias',
   '22110':
     'En función de la recomendación de coincidencia completa del contenido del archivo y la semántica de la identidad, haga clic en "Usar esta estructura" para ingresar al directorio.',
   '22152': 'Suave y extremadamente rápido',

@@ -80,7 +80,7 @@ function CandidateCard({
   return (
     <div
       className={cn(
-        'group relative p-4 md:p-5 rounded-2xl border border-border/80 dark:border-primary/15 bg-card hover:border-primary/50 dark:hover:border-primary/50 hover:shadow-xl dark:hover:bg-primary/[0.01] transition-all duration-300 flex flex-col overflow-hidden shadow-xs h-full min-w-0',
+        'group relative p-3.5 md:p-4 rounded-2xl border border-border/80 dark:border-primary/15 bg-card hover:border-primary/50 dark:hover:border-primary/50 hover:shadow-xl dark:hover:bg-primary/[0.01] transition-all duration-300 flex flex-col overflow-hidden shadow-xs h-full min-h-[360px] min-w-0',
         displayCount === 1 ? 'max-w-xl w-full' : 'w-full'
       )}
     >
@@ -89,48 +89,51 @@ function CandidateCard({
       </div>
 
       {/* 头部方案视角与虚拟目录名 */}
-      <div className="flex items-start gap-3 mb-3 shrink-0 relative z-10 min-w-0">
-        <div className="p-2 rounded-xl bg-primary/10 text-primary shrink-0">
-          <MaterialIcon icon={iconName} className="text-lg" />
-        </div>
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center justify-between gap-1.5 mb-0.5 min-w-0">
-            <span
-              className="text-[10px] font-bold text-primary/80 dark:text-primary/70 uppercase tracking-wider truncate min-w-0 i18n-truncate select-none"
-              title={c.perspective}
-            >
-              {c.perspective}
-            </span>
-            {i === 0 && (
-              <span className="bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary border border-primary/20 text-[9px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider shrink-0 whitespace-nowrap i18n-expand-fit select-none">
-                {t('AI 推荐')}
-              </span>
-            )}
+      <div className="mb-3 shrink-0 relative z-10 min-w-0 space-y-1.5">
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="p-1.5 rounded-lg bg-primary/10 text-primary shrink-0 flex items-center justify-center">
+            <MaterialIcon icon={iconName} className="text-base" />
           </div>
-          <h3
-            className="text-sm md:text-base font-bold text-foreground leading-snug line-clamp-2 break-words"
-            title={c.name}
+          <span
+            className="text-[10px] font-bold text-primary/80 dark:text-primary/70 uppercase tracking-wider truncate min-w-0 flex-1 i18n-truncate select-none"
+            title={c.perspective}
           >
-            {c.name}
-          </h3>
+            {c.perspective}
+          </span>
         </div>
+        {i === 0 && (
+          <div className="flex items-center min-w-0 select-none">
+            <span className="bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary border border-primary/20 text-[9px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider max-w-full truncate i18n-truncate">
+              {t('AI 推荐')}
+            </span>
+          </div>
+        )}
+        <h3
+          className="text-sm md:text-base font-bold text-foreground leading-snug line-clamp-2 min-w-0"
+          title={c.name}
+        >
+          {c.name}
+        </h3>
       </div>
 
       {/* 目录结构树预览区域 */}
-      <div className="flex-1 overflow-hidden min-h-0 mb-3 bg-muted/20 dark:bg-muted/10 p-3 rounded-xl border border-border/30 relative group-hover:border-border/50 transition-colors flex flex-col">
-        <div className="flex items-center justify-between pb-2 mb-2 border-b border-border/20 text-[11px] text-muted-foreground shrink-0 select-none">
-          <span className="font-semibold flex items-center gap-1">
-            <MaterialIcon icon="account_tree" className="text-xs text-primary" />
-            {t('完整目录结构树')}
+      <div className="flex-1 min-h-[150px] overflow-hidden mb-3 bg-muted/20 dark:bg-muted/10 p-2.5 rounded-xl border border-border/30 group-hover:border-border/50 transition-colors flex flex-col">
+        <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-border/20 text-[11px] text-muted-foreground shrink-0 select-none min-w-0">
+          <span
+            className="font-semibold flex items-center gap-1 min-w-0 truncate"
+            title={t('完整目录结构树')}
+          >
+            <MaterialIcon icon="account_tree" className="text-xs text-primary shrink-0" />
+            <span className="truncate min-w-0 i18n-truncate">{t('完整目录结构树')}</span>
           </span>
           {totalDirs > 0 && (
-            <span className="bg-primary/10 text-primary px-1.5 py-0.2 rounded text-[10px] font-bold">
+            <span className="bg-primary/10 text-primary px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 whitespace-nowrap i18n-expand-fit">
               {totalDirs} {t('个目录')}
             </span>
           )}
         </div>
 
-        <div className="flex-1 overflow-y-auto pr-1 custom-scrollbar">
+        <div className="flex-1 min-h-0 overflow-y-auto pr-1 custom-scrollbar">
           {parsedTree && parsedTree.length > 0 ? (
             <ReadonlyDirectoryTree nodes={parsedTree} />
           ) : c.strategy && c.strategy.trim() ? (
@@ -144,7 +147,7 @@ function CandidateCard({
           )}
         </div>
 
-        <div className="absolute bottom-1 right-2 flex items-center gap-1.5">
+        <div className="pt-2 mt-1.5 border-t border-border/20 flex items-center justify-end gap-1.5 shrink-0">
           {c.strategy && c.strategy.trim() && (
             <button
               onClick={async e => {
@@ -152,18 +155,18 @@ function CandidateCard({
                 await navigator.clipboard.writeText(c.strategy.trim())
                 toast.success(t('目录树策略已复制到剪贴板'))
               }}
-              className="text-[10px] font-bold text-muted-foreground hover:text-foreground bg-background dark:bg-zinc-900 px-2 py-0.5 rounded border border-border/30 shadow-xs hover:border-primary/40 transition-all cursor-pointer flex items-center gap-0.5"
+              className="text-[10px] font-bold text-muted-foreground hover:text-foreground bg-background dark:bg-zinc-900 px-2 py-0.5 rounded border border-border/30 shadow-xs hover:border-primary/40 transition-all cursor-pointer flex items-center gap-0.5 whitespace-nowrap i18n-expand-fit"
               title={t('复制目录树文本')}
             >
-              <MaterialIcon icon="content_copy" className="text-[9px]" />
+              <MaterialIcon icon="content_copy" className="text-[9px] shrink-0" />
               {t('复制')}
             </button>
           )}
           <button
             onClick={() => onOpenDetail(c)}
-            className="text-[10px] font-bold text-primary/95 bg-background dark:bg-zinc-900 px-2 py-0.5 rounded border border-border/30 shadow-xs hover:border-primary/40 transition-all cursor-pointer flex items-center gap-0.5"
+            className="text-[10px] font-bold text-primary/95 bg-background dark:bg-zinc-900 px-2 py-0.5 rounded border border-border/30 shadow-xs hover:border-primary/40 transition-all cursor-pointer flex items-center gap-0.5 whitespace-nowrap i18n-expand-fit"
           >
-            <MaterialIcon icon="open_in_new" className="text-[9px]" />
+            <MaterialIcon icon="open_in_new" className="text-[9px] shrink-0" />
             {t('展开')}
           </button>
         </div>
@@ -171,7 +174,7 @@ function CandidateCard({
 
       {/* 理由/理念 */}
       {c.rationale && (
-        <div className="shrink-0 pl-2.5 py-0.5 border-l-2 border-primary/30 mb-4 select-none">
+        <div className="shrink-0 pl-2.5 py-0.5 border-l-2 border-primary/30 mb-3 select-none">
           <p
             className="text-[11px] text-muted-foreground/80 line-clamp-2 leading-relaxed italic whitespace-pre-line"
             title={c.rationale}
@@ -184,10 +187,11 @@ function CandidateCard({
       {/* 采用按钮 */}
       <Button
         onClick={() => onSelect(c)}
-        className="w-full rounded-xl py-4.5 font-bold shadow-md shadow-primary/10 transition-all hover:scale-[1.01] active:scale-[0.98] cursor-pointer shrink-0"
+        title={t('采用此目录结构')}
+        className="w-full h-9 px-3 rounded-xl text-xs font-bold shadow-md shadow-primary/10 transition-all hover:scale-[1.01] active:scale-[0.98] cursor-pointer shrink-0 min-w-0 overflow-hidden gap-1.5"
       >
-        <MaterialIcon icon="check_circle" className="text-sm mr-1" />
-        {t('采用此目录结构')}
+        <MaterialIcon icon="check_circle" className="text-sm shrink-0" />
+        <span className="truncate min-w-0 i18n-truncate">{t('采用此目录结构')}</span>
       </Button>
     </div>
   )
@@ -232,7 +236,7 @@ export function CandidatesView({
   const displayCount = candidates.length > 0 ? candidates.length : isLimitPredict ? 2 : 3
 
   return (
-    <div className="flex-1 flex flex-col px-4 md:px-8 lg:px-12 py-5 md:py-7 overflow-hidden">
+    <div className="flex-1 flex flex-col px-4 md:px-8 lg:px-12 py-5 md:py-7 overflow-y-auto">
       <div className="text-center mb-5 shrink-0">
         <h2 className="text-xl md:text-2xl font-black mb-2 tracking-tight flex flex-wrap items-center justify-center gap-2">
           <MaterialIcon icon="auto_awesome" className="text-primary animate-pulse shrink-0" />
@@ -270,12 +274,12 @@ export function CandidatesView({
 
       <div
         className={cn(
-          'flex-1 min-h-0 w-full overflow-hidden',
+          'flex-1 min-h-fit w-full',
           displayCount === 1
             ? 'flex justify-center items-start'
             : displayCount === 2
-              ? 'grid grid-cols-1 md:grid-cols-2 grid-rows-[minmax(0,1fr)] gap-4'
-              : 'grid grid-cols-1 md:grid-cols-3 grid-rows-[minmax(0,1fr)] gap-4'
+              ? 'grid grid-cols-1 md:grid-cols-2 auto-rows-[minmax(360px,1fr)] gap-4'
+              : 'grid grid-cols-[repeat(auto-fit,minmax(230px,1fr))] auto-rows-[minmax(360px,1fr)] gap-4'
         )}
       >
         {isLoading ? (
