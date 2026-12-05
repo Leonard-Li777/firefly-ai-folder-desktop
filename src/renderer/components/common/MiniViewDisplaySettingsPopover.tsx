@@ -354,14 +354,14 @@ export const MiniViewDisplaySettingsPopover: React.FC<MiniViewDisplaySettingsPop
                     <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
                       {sizeTitle}
                     </span>
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-[10px] font-mono font-semibold px-1 py-0.5 rounded bg-muted text-foreground/80 border border-border/40">
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <span className="text-[10px] font-mono font-semibold px-1 py-0.5 rounded bg-muted text-foreground/80 border border-border/40 i18n-expand-fit">
                         {gridCardWidth}px
                       </span>
                       <button
                         type="button"
                         onClick={() => onGridCardWidthChange(effectiveDefault)}
-                        className="text-[11px] text-primary hover:underline cursor-pointer disabled:opacity-40"
+                        className="text-[11px] text-primary hover:underline cursor-pointer disabled:opacity-40 i18n-expand-fit"
                         disabled={gridCardWidth === effectiveDefault}
                       >
                         {t('重置')}
@@ -435,11 +435,11 @@ export const MiniViewDisplaySettingsPopover: React.FC<MiniViewDisplaySettingsPop
 
                 {/* 3. 主要文件名显示 (智能文件名 vs 真实文件名 主副互换) */}
                 <div className="space-y-1.5 pt-1 border-t border-border/50">
-                  <div className="flex items-center justify-between px-0.5">
-                    <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                  <div className="flex flex-wrap items-center justify-between gap-1 px-0.5">
+                    <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider i18n-wrap-text">
                       {t('主副文件名显示')}
                     </span>
-                    <span className="text-[10px] text-muted-foreground/70">
+                    <span className="text-[10px] text-muted-foreground/70 i18n-wrap-text">
                       {t('互换主次位置')}
                     </span>
                   </div>

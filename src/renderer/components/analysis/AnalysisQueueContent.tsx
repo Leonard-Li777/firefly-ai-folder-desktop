@@ -805,22 +805,22 @@ export function AnalysisQueueContent({
         onMouseDown={onHeaderMouseDown}
       >
         {/* 左侧标题与统计信息 (允许拖拽)，min-w-0 允许在空间不足时收缩 */}
-        <div className="flex items-center gap-2 min-w-0 shrink">
-          <h2 className="text-sm font-semibold flex items-center gap-2 min-w-0">
+        <div className="flex flex-wrap items-center gap-2 min-w-0 shrink">
+          <h2 className="text-sm font-semibold flex flex-wrap items-center gap-2 min-w-0 overflow-hidden">
             <span className="whitespace-nowrap">{t('文件分析队列')}</span>
             {!isCurrentWsRunning && (
-              <span className="text-xs font-normal text-muted-foreground bg-muted px-2 py-0.5 rounded-full whitespace-nowrap">
+              <span className="text-xs font-normal text-muted-foreground bg-muted px-2 py-0.5 rounded-full i18n-expand-fit">
                 {snapshot.activeRunningWorkspaceId ? t('【排队中】') : t('【已暂停】')}
               </span>
             )}
             {/* 统一进度上下文：蓝色=普通文件分析 */}
             {isCurrentWsRunning && (
-              <span className="text-xs font-normal px-2 py-0.5 rounded-full whitespace-nowrap bg-blue-500/10 text-blue-600 dark:text-blue-400">
+              <span className="text-xs font-normal px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 i18n-expand-fit">
                 {t('【正在文件分析】')} {processedCount} / {items.length}
               </span>
             )}
           </h2>
-          <span className="text-xs text-muted-foreground ml-2 whitespace-nowrap hidden sm:inline">
+          <span className="text-xs text-muted-foreground ml-2 whitespace-nowrap shrink-0 hidden sm:inline">
             {t('{count1} 项 · {count2} 单元', {
               count1: items.length,
               count2: unitCount

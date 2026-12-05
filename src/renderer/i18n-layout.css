@@ -1,0 +1,68 @@
+/* ============================================================
+ * 全局多语言布局适配工具类
+ * 仅在 :root[data-lang-family] 存在时生效，不影响中文/英文/日韩默认布局。
+ * ============================================================ */
+
+/* --- 分类 A：按钮/一行短文案控件 —— 默认允许随内容自然变宽 --- */
+.i18n-expand-fit {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+:root[data-lang-family^='latin-expand'] .i18n-expand-fit {
+  width: auto;
+  min-width: fit-content;
+  padding-inline: 0.75em; /* 相对单位，随字号缩放，而非固定 px */
+}
+:root[data-lang-family='latin-expand-cyrillic'] .i18n-expand-fit {
+  padding-inline: 0.9em; /* 俄语短文案额外 +10~20% 安全边际 */
+}
+
+/* --- 分类 B：展示性长文本 —— 默认允许自然换行 --- */
+.i18n-wrap-text {
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+:root[data-lang-family^='latin-expand'] .i18n-wrap-text {
+  max-width: 100%;
+}
+/* 固定高度容器（卡片/弹窗）包裹长文本时，叠加这个类改为弹性高度或预留滚动 */
+.i18n-wrap-text--flexible-height {
+  height: auto;
+  min-height: 0;
+}
+
+/* --- 分类 C：明确要求单行的场景 —— 省略号截断，而不是硬裁切 --- */
+.i18n-truncate {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  min-width: 0; /* flex/grid 子项必须显式置 0 才能让 truncate 生效 */
+}
+
+/* --- 德语等复合长词：段落级换行之外，单词级也要能断 --- */
+:root[data-lang-family^='latin-expand'] .i18n-wrap-text {
+  word-break: break-word;
+  hyphens: auto;
+}
+
+/* ============================================================
+ * 容器宽度 token（按 05 号调研的 ch 系数区间取中位值）
+ * 用法：width/min-width: calc(var(--i18n-chars) * var(--i18n-short-ch));
+ * --i18n-chars 由调用处设置为该控件中文原文的字符数。
+ * ============================================================ */
+:root {
+  --i18n-short-ch: 1ch; /* 默认中文基准，不放宽 */
+  --i18n-mid-ch: 1ch;
+  --i18n-long-ch: 1ch;
+}
+:root[data-lang-family='latin-expand'] {
+  --i18n-short-ch: 2ch; /* 短文案（≤10字）：+50%~+100%，取中位 2.0x */
+  --i18n-mid-ch: 1.45ch; /* 中等长度（10~30字）：+30%~+60%，取中位 1.45x */
+  --i18n-long-ch: 1.3ch; /* 长文本（30+字）：+15%~+50%，取中位 1.3x */
+}
+:root[data-lang-family='latin-expand-cyrillic'] {
+  --i18n-short-ch: 2.3ch; /* 俄语短文案在拉丁语系基础上再加 10%~20% 安全边际 */
+  --i18n-mid-ch: 1.45ch; /* 中等/长文本与拉丁语系同区间，不单独设断点 */
+  --i18n-long-ch: 1.3ch;
+}

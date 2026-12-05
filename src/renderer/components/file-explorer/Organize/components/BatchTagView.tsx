@@ -1205,7 +1205,7 @@ export const BatchTagView: React.FC<BatchTagViewProps> = ({
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               placeholder={t('搜索标签或维度...')}
-              className="h-7.5 pl-7 pr-7 text-xs bg-background/80 rounded-xl border-border/60 focus-visible:ring-1"
+              className="h-7.5 pl-7 pr-7 text-xs bg-background/80 rounded-xl border-border/60 focus-visible:ring-1 i18n-truncate"
             />
             {searchQuery && (
               <button

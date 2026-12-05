@@ -379,12 +379,12 @@ export const CustomTreeView = forwardRef<CustomTreeViewHandle, CustomTreeViewPro
             <div className="space-y-4 flex-1 flex flex-col min-h-0">
               {/* 虚拟目录名 */}
               <div className="space-y-1.5 shrink-0">
-                <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center justify-between">
-                  <span className="flex items-center gap-1">
+                <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex flex-wrap items-center justify-between gap-1">
+                  <span className="flex items-center gap-1 i18n-wrap-text">
                     <span>{t('虚拟目录名')}</span>
                     <span className="text-destructive font-bold">*</span>
                   </span>
-                  <span className="text-[11px] text-muted-foreground/60 font-normal">
+                  <span className="text-[11px] text-muted-foreground/60 font-normal i18n-wrap-text">
                     {t('将作为最终物理文件夹的名字')}
                   </span>
                 </label>
@@ -392,14 +392,14 @@ export const CustomTreeView = forwardRef<CustomTreeViewHandle, CustomTreeViewPro
                   value={name}
                   onChange={e => handleNameChange(e.target.value)}
                   placeholder={t('例：办公文员视角、行政综合、研发项目')}
-                  className="h-10 rounded-xl border-border/60 bg-background/50 focus-visible:ring-primary focus-visible:border-primary placeholder:text-muted-foreground/50 transition-all font-medium text-xs"
+                  className="h-10 rounded-xl border-border/60 bg-background/50 focus-visible:ring-primary focus-visible:border-primary placeholder:text-muted-foreground/50 transition-all font-medium text-xs i18n-truncate"
                 />
               </div>
 
               {/* 目录树文本输入 */}
               <div className="space-y-1.5 flex-1 flex flex-col min-h-0">
-                <div className="flex items-center justify-between shrink-0">
-                  <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-1 shrink-0">
+                  <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5 i18n-wrap-text">
                     <MaterialIcon icon="edit_note" className="text-sm text-primary" />
                     <span>{t('整理策略与 Markdown 目录树')}</span>
                   </label>
@@ -454,20 +454,20 @@ export const CustomTreeView = forwardRef<CustomTreeViewHandle, CustomTreeViewPro
 
           {/* 右栏：实时解析树结构预览 (50%) */}
           <div className="flex-1 lg:max-w-[50%] flex flex-col h-full bg-card rounded-2xl border border-border/60 p-5 shadow-xs overflow-hidden">
-            <div className="flex items-center justify-between pb-3 mb-3 border-b border-border/40 shrink-0">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-border/40 shrink-0">
               <div className="flex items-center gap-2 min-w-0">
                 <MaterialIcon icon="account_tree" className="text-primary text-base shrink-0" />
-                <h3 className="text-sm font-bold text-foreground truncate">
+                <h3 className="text-sm font-bold text-foreground i18n-wrap-text">
                   {t('实时目录树预览')}
                 </h3>
                 {dirCount > 0 && (
-                  <span className="text-[10px] text-primary font-mono bg-primary/10 border border-primary/20 px-2 py-0.5 rounded-full font-bold shrink-0">
+                  <span className="text-[10px] text-primary font-mono bg-primary/10 border border-primary/20 px-2 py-0.5 rounded-full font-bold i18n-expand-fit">
                     {t('共 {count} 个目录', { count: dirCount })}
                   </span>
                 )}
               </div>
 
-              <span className="text-[11px] text-muted-foreground/70">
+              <span className="text-[11px] text-muted-foreground/70 i18n-wrap-text">
                 {parsedTree.length > 0 ? t('解析就绪，可随时进入微调') : t('等待输入有效目录格式')}
               </span>
             </div>

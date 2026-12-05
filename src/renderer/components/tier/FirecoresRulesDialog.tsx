@@ -404,10 +404,10 @@ export const FirecoresRulesDialog: React.FC<FirecoresRulesDialogProps> = ({
                       )}
                     >
                       <div>
-                        <div className="flex items-center justify-between gap-2 mb-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                           <span
                             className={cn(
-                              'text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md flex items-center gap-1',
+                              'text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md flex items-center gap-1 i18n-expand-fit',
                               firecores >= 100
                                 ? 'bg-primary text-primary-foreground'
                                 : 'bg-muted text-muted-foreground'
@@ -418,8 +418,8 @@ export const FirecoresRulesDialog: React.FC<FirecoresRulesDialogProps> = ({
                             <span>{t('第1位好友')}</span>
                           </span>
                           {firecores >= 100 && (
-                            <span className="flex items-center gap-1 text-[11px] font-bold text-primary">
-                              <CheckCircle2 className="w-3.5 h-3.5" />
+                            <span className="flex items-center gap-1 text-[11px] font-bold text-primary i18n-expand-fit">
+                              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                               {t('达成')}
                             </span>
                           )}
@@ -454,10 +454,10 @@ export const FirecoresRulesDialog: React.FC<FirecoresRulesDialogProps> = ({
                       )}
                     >
                       <div>
-                        <div className="flex items-center justify-between gap-2 mb-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                           <span
                             className={cn(
-                              'text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md flex items-center gap-1',
+                              'text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md flex items-center gap-1 i18n-expand-fit',
                               firecores >= 200
                                 ? 'bg-amber-500 text-white'
                                 : 'bg-muted text-muted-foreground'
@@ -468,8 +468,8 @@ export const FirecoresRulesDialog: React.FC<FirecoresRulesDialogProps> = ({
                             <span>{t('第2位好友')}</span>
                           </span>
                           {firecores >= 200 && (
-                            <span className="flex items-center gap-1 text-[11px] font-bold text-amber-600 dark:text-amber-400">
-                              <CheckCircle2 className="w-3.5 h-3.5" />
+                            <span className="flex items-center gap-1 text-[11px] font-bold text-amber-600 dark:text-amber-400 i18n-expand-fit">
+                              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                               {t('达成')}
                             </span>
                           )}
@@ -504,10 +504,10 @@ export const FirecoresRulesDialog: React.FC<FirecoresRulesDialogProps> = ({
                       )}
                     >
                       <div>
-                        <div className="flex items-center justify-between gap-2 mb-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                           <span
                             className={cn(
-                              'text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md flex items-center gap-1',
+                              'text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md flex items-center gap-1 i18n-expand-fit',
                               firecores >= 300
                                 ? 'bg-amber-500 text-white'
                                 : 'bg-muted text-muted-foreground'
@@ -518,8 +518,8 @@ export const FirecoresRulesDialog: React.FC<FirecoresRulesDialogProps> = ({
                             <span>{t('第3位好友')}</span>
                           </span>
                           {firecores >= 300 && (
-                            <span className="flex items-center gap-1 text-[11px] font-bold text-amber-600 dark:text-amber-400">
-                              <CheckCircle2 className="w-3.5 h-3.5" />
+                            <span className="flex items-center gap-1 text-[11px] font-bold text-amber-600 dark:text-amber-400 i18n-expand-fit">
+                              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                               {t('达成')}
                             </span>
                           )}
@@ -555,10 +555,10 @@ export const FirecoresRulesDialog: React.FC<FirecoresRulesDialogProps> = ({
                       <div className="absolute top-0 right-0 w-20 h-20 bg-amber-500/15 rounded-full blur-xl pointer-events-none" />
 
                       <div>
-                        <div className="flex items-center justify-between gap-2 mb-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                           <span
                             className={cn(
-                              'text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md flex items-center gap-1 shadow-sm',
+                              'text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md flex items-center gap-1 shadow-sm i18n-expand-fit',
                               firecores >= unlockThreshold || isUnlockedUnlimited
                                 ? 'bg-emerald-600 text-white'
                                 : 'bg-gradient-to-r from-amber-500 to-amber-600 text-white'
@@ -569,8 +569,8 @@ export const FirecoresRulesDialog: React.FC<FirecoresRulesDialogProps> = ({
                             <span>{t('第4位好友')}</span>
                           </span>
                           {(firecores >= unlockThreshold || isUnlockedUnlimited) && (
-                            <span className="flex items-center gap-1 text-xs font-black text-emerald-600 dark:text-emerald-400">
-                              <Unlock className="w-3.5 h-3.5" />
+                            <span className="flex items-center gap-1 text-xs font-black text-emerald-600 dark:text-emerald-400 i18n-expand-fit">
+                              <Unlock className="w-3.5 h-3.5 shrink-0" />
                               {t('终极大奖')}
                             </span>
                           )}

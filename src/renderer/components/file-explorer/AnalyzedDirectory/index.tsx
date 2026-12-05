@@ -557,9 +557,9 @@ export const AnalyzedDirectory: React.FC<AnalyzedDirectoryProps> = () => {
                     }
                   >
                     {/* 侧边栏头部 - 始终固定显示 */}
-                    <div className="px-3 border-b border-[var(--surface-band-border)] bg-[var(--surface-panel-header)] flex items-center justify-between flex-shrink-0 h-[44px] gap-1.5">
+                    <div className="px-3 py-1 border-b border-[var(--surface-band-border)] bg-[var(--surface-panel-header)] flex flex-wrap items-center justify-between flex-shrink-0 min-h-[44px] gap-1.5">
                       {!isMultiSelectMode ? (
-                        <span className="font-semibold text-sm text-foreground flex items-center gap-1.5 truncate">
+                        <span className="font-semibold text-sm text-foreground flex items-center gap-1.5 i18n-truncate">
                           <MaterialIcon icon="category" className="text-primary text-sm shrink-0" />
                           {t('分类维度')}
                         </span>
@@ -569,7 +569,7 @@ export const AnalyzedDirectory: React.FC<AnalyzedDirectoryProps> = () => {
                           size="sm"
                           disabled={selectedTags.length === 0 || isDeletingBatchTags}
                           onClick={() => setShowBatchDeleteDialog(true)}
-                          className="h-7 px-2 text-xs font-semibold flex items-center gap-1 shrink-0 animate-in fade-in duration-150"
+                          className="h-7 px-2 text-xs font-semibold flex items-center gap-1 i18n-truncate max-w-full animate-in fade-in duration-150"
                         >
                           <MaterialIcon icon="delete" className="text-xs shrink-0" />
                           <span>{t('批量删除标签')}</span>

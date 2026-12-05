@@ -762,16 +762,16 @@ const DirectoryProfileSectionComponent: React.FC<{
                   <button
                     type="button"
                     onClick={() => setShowAdvancedConfig(!showAdvancedConfig)}
-                    className="w-full flex items-center justify-between py-1 px-1 rounded hover:bg-primary/5 text-xs text-muted-foreground hover:text-foreground transition-colors cursor-pointer select-none"
+                    className="w-full flex items-center justify-between gap-2 py-1 px-1 rounded hover:bg-primary/5 text-xs text-muted-foreground hover:text-foreground transition-colors cursor-pointer select-none"
                   >
-                    <div className="flex items-center gap-1.5 font-medium">
-                      <MaterialIcon icon="tune" className="text-sm text-primary" />
-                      <span>{t('高级配置')}</span>
-                      <span className="text-[11px] text-muted-foreground/60 font-normal">
+                    <div className="flex items-center gap-1.5 font-medium min-w-0 overflow-hidden">
+                      <MaterialIcon icon="tune" className="text-sm text-primary shrink-0" />
+                      <span className="shrink-0">{t('高级配置')}</span>
+                      <span className="text-[11px] text-muted-foreground/60 font-normal i18n-truncate">
                         ({t('附加属性、AI分析策略')})
                       </span>
                     </div>
-                    <div className="flex items-center gap-1 text-[11px]">
+                    <div className="flex items-center gap-1 text-[11px] shrink-0">
                       <span>{showAdvancedConfig ? t('收起') : t('展开')}</span>
                       <MaterialIcon
                         icon={showAdvancedConfig ? 'expand_less' : 'expand_more'}

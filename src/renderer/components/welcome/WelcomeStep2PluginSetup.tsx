@@ -244,10 +244,10 @@ export function WelcomeStep2PluginSetup({
               <div className="flex items-start gap-2.5">
                 <Layers className="w-5 h-5 text-primary mt-0.5 shrink-0" />
                 <div>
-                  <div className="font-semibold text-sm text-foreground flex items-center gap-2">
-                    <span>{t('高智能全能引擎（理解更准）')}</span>
+                  <div className="font-semibold text-sm text-foreground flex flex-wrap items-start gap-2">
+                    <span className="i18n-wrap-text">{t('高智能全能引擎（理解更准）')}</span>
                     {hardware.totalMemGB >= 8 && (
-                      <Badge className="bg-emerald-600 hover:bg-emerald-700 text-white border-none px-2 py-0.5 text-xs">
+                      <Badge className="bg-emerald-600 hover:bg-emerald-700 text-white border-none px-2 py-0.5 text-xs i18n-expand-fit">
                         {t('推荐')}
                       </Badge>
                     )}
@@ -398,9 +398,7 @@ export function WelcomeStep2PluginSetup({
             <div className="mt-3 flex justify-between items-center text-[11px]">
               <span
                 className={
-                  asrRecommended
-                    ? 'text-emerald-600 font-medium'
-                    : 'text-muted-foreground'
+                  asrRecommended ? 'text-emerald-600 font-medium' : 'text-muted-foreground'
                 }
               >
                 {asrRecommended ? t('推荐勾选') : t('可选功能')}

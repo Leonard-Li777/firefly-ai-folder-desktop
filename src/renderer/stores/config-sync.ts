@@ -2,6 +2,7 @@ import { i18nScope } from '@app/languages'
 import { LogCategory, logger } from '@firefly/shared'
 import { useConfigStore, useWelcomeStore } from './config-store'
 import { useSettingsStore } from './settings-store'
+import { applyLangFamilyAttribute } from '../lib/lang-family'
 
 declare global {
   interface Window {
@@ -36,6 +37,7 @@ export function registerRendererConfigSync(): void {
         await i18nScope.change(newConfig.language)
         if (typeof document !== 'undefined' && document.documentElement) {
           document.documentElement.lang = newConfig.language
+          applyLangFamilyAttribute(newConfig.language)
         }
       } catch (err) {
         logger.warn(LogCategory.RENDERER, '[config-sync] 同步语言设置失败:', err)

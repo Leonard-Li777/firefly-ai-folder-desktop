@@ -45,9 +45,7 @@ export function StageBreadcrumb({
   const isDirectDone = Boolean(
     stage === 'done' &&
     ((vdIdParam && actionParam !== 'regenerate' && modeParam !== 'incremental-organize') ||
-      (currentVDir &&
-        currentVDir.source !== 'draft' &&
-        organizeMode !== 'fine-organize'))
+      (currentVDir && currentVDir.source !== 'draft' && organizeMode !== 'fine-organize'))
   )
 
   // 根整理首页项
@@ -56,7 +54,10 @@ export function StageBreadcrumb({
   let steps: Array<{ key: Stage; label: string; icon: string }> = []
 
   if (activeBranch === 'batch-rename') {
-    steps = [homeStep, { key: 'batch-rename', label: t('批量更名'), icon: 'drive_file_rename_outline' }]
+    steps = [
+      homeStep,
+      { key: 'batch-rename', label: t('批量更名'), icon: 'drive_file_rename_outline' }
+    ]
   } else if (activeBranch === 'batch-tag') {
     steps = [homeStep, { key: 'batch-tag', label: t('批量标签'), icon: 'label' }]
   } else if (activeBranch === 'batch-duplicate') {
@@ -71,8 +72,13 @@ export function StageBreadcrumb({
     ]
   } else {
     // 默认整理主流程分支
-    const isCustomTree = organizeMode === 'custom-tree' || stage === 'custom-tree' || draft?.source === 'custom-tree' || draft?.source === 'user-defined'
-    const isExternalAi = stage === 'external-ai' || draft?.source === 'external-ai' || organizeMode === 'external-ai'
+    const isCustomTree =
+      organizeMode === 'custom-tree' ||
+      stage === 'custom-tree' ||
+      draft?.source === 'custom-tree' ||
+      draft?.source === 'user-defined'
+    const isExternalAi =
+      stage === 'external-ai' || draft?.source === 'external-ai' || organizeMode === 'external-ai'
     const isIdentityMode = organizeMode === 'identity-blueprint'
 
     const intermediateSteps: Array<{ key: Stage; label: string; icon: string }> = []
@@ -124,7 +130,9 @@ export function StageBreadcrumb({
       organizeMode === 'workflow-preset' ||
       draft?.source === 'workflow-preset' ||
       currentVDir?.source === 'draft'
-        ? organizeSteps.filter(s => s.key !== 'candidates' && s.key !== 'custom-tree' && s.key !== 'external-ai')
+        ? organizeSteps.filter(
+            s => s.key !== 'candidates' && s.key !== 'custom-tree' && s.key !== 'external-ai'
+          )
         : organizeSteps
   }
 
@@ -145,11 +153,19 @@ export function StageBreadcrumb({
     }
     // 外部 AI 步骤点亮
     if (key === 'external-ai') {
-      return stage === 'external-ai' || visitedStages.includes('external-ai') || Boolean(draft?.source === 'external-ai')
+      return (
+        stage === 'external-ai' ||
+        visitedStages.includes('external-ai') ||
+        Boolean(draft?.source === 'external-ai')
+      )
     }
     // 自定义目录树步骤点亮
     if (key === 'custom-tree') {
-      return stage === 'custom-tree' || visitedStages.includes('custom-tree') || Boolean(draftTree?.length > 0)
+      return (
+        stage === 'custom-tree' ||
+        visitedStages.includes('custom-tree') ||
+        Boolean(draftTree?.length > 0)
+      )
     }
     // 具备前置生成数据的步骤点亮
     if (key === 'candidates') {
@@ -168,7 +184,7 @@ export function StageBreadcrumb({
   }
 
   return (
-    <div className="flex items-center gap-1 text-xs shrink min-w-0 overflow-x-auto no-scrollbar py-0.5">
+    <div className="flex flex-wrap items-center gap-1 text-xs shrink min-w-0 py-0.5">
       {steps.map((step, idx) => {
         const isActive = step.key === stage
         const isLit = isStepLit(step.key)
@@ -179,11 +195,7 @@ export function StageBreadcrumb({
         return (
           <React.Fragment key={step.key}>
             <span
-              title={
-                isHome
-                  ? t('返回整理首页，查看功能概览并切换其他路径')
-                  : step.label
-              }
+              title={isHome ? t('返回整理首页，查看功能概览并切换其他路径') : step.label}
               onClick={() => {
                 if (isClickable) {
                   handleStageClick(step.key)
@@ -205,7 +217,7 @@ export function StageBreadcrumb({
                 icon={isLit && !isActive && step.key !== 'root-mode-select' ? 'check' : step.icon}
                 className="text-[13px] shrink-0"
               />
-              <span className="truncate min-w-0 whitespace-nowrap">{step.label}</span>
+              <span className="i18n-truncate">{step.label}</span>
             </span>
             {idx < steps.length - 1 && (
               <MaterialIcon
