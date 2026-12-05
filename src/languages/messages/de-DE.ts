@@ -4307,19 +4307,18 @@ export default {
   '22171': 'Lockeres Spiel',
   '22172': 'Standardübereinstimmung',
   '22173': 'Clustering-Strategie',
-  '22174': 'Einzelne Runde, einziger Schwellenwert, kein Downgrade',
-  '22175':
-    'Die Tür des heruntergekommenen Autos ist zugeschweißt und wir können nur eine Gruppe zusammenhalten.',
-  '22176': 'Downgrade-Absorption + Gruppierung, voller Speicher',
+  '22174': 'Strenger Schwellenwert, keine Lockerung',
+  '22175': 'Hauptordner rein halten; Rest separat gruppieren',
+  '22176': 'Alle Dateien zuordnen & gruppieren, kaum Unsortierte',
   '22177':
-    '🎯 Präzise und streng: Eine einzelne Clustering-Runde basiert ausschließlich auf dem Ähnlichkeits-Benchmark, ohne dass eine Herabstufung ausgelöst wird. Alle Dateien, die den Schwellenwert nicht erreichen, werden als „nicht klassifiziert“ klassifiziert.',
-  '22178': 'Präzise und streng',
+    '🎯 Präzise: Clustert streng nach dem Ähnlichkeitsschwellenwert in einem Durchgang ohne Lockerung. Dateien unterhalb des Werts landen in „Unklassifiziert“.',
+  '22178': 'Präzise',
   '22179':
-    '⭐ Ausgewogene Empfehlung: Nachdem mehrere Schritte herabgestuft und die Tür verschweißt wurde, werden die herabgestuften Dateien niemals in bestehende Verzeichnisse gemischt, sondern nur einzeln gruppiert. Der gleiche Name und der gleiche Pfad werden natürlich importiert',
-  '22180': 'Ausgewogene Empfehlung',
+    '⭐ Ausgewogen: Lockert die Ähnlichkeit schrittweise, hält bestehende Ordner aber isoliert — übrige Dateien werden nicht in Hauptordner gemischt, sondern nur separat gruppiert.',
+  '22180': 'Ausgewogen',
   '22181':
-    '📦 Vollständige Einordnung: abgestufte Dual-Engine (Seed-Absorption + Rest-Clustering) zur maximalen Konvergenz ohne unklassifizierte Dateien',
-  '22182': 'Voller Speicher',
+    '📦 Vollständig: Nutzt schrittweise Schwellenwert-Lockerung, um Dateien in bestehende Ordner aufzunehmen und den Rest zu gruppieren — für minimale unklassifizierte Dateien.',
+  '22182': 'Vollständig',
   '22183': 'Ähnlichkeitsmaßstab',
   '22184': 'Bußgeld',
   '22189': 'Große Einführung, KI-Video- und Audiosuche, Sprachsynthese, stärkere KI-Engine usw.',

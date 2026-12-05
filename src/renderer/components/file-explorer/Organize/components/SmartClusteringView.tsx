@@ -1183,9 +1183,11 @@ const SmartClusteringViewInner = (
 
           {/* 聚类策略模式三选一胶囊单选控件 (Segmented Control) */}
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-muted-foreground">{t('聚类策略')}</span>
-              <span className="text-[11px] text-muted-foreground/70">
+            <div className="flex items-start justify-between gap-2 text-xs">
+              <span className="text-muted-foreground shrink-0 whitespace-nowrap">
+                {t('聚类策略')}
+              </span>
+              <span className="text-[11px] text-muted-foreground/70 text-right leading-snug min-w-0">
                 {clusteringMode === 'precise' && t('单轮单阈值，不降级')}
                 {clusteringMode === 'balanced' && t('降级车门焊死，仅抱团')}
                 {clusteringMode === 'complete' && t('降级吸收+抱团，全收纳')}
@@ -1194,7 +1196,7 @@ const SmartClusteringViewInner = (
             <div
               role="radiogroup"
               aria-label={t('聚类策略')}
-              className="grid grid-cols-3 p-1 bg-muted/60 rounded-xl border border-border/50 text-xs"
+              className="grid grid-cols-3 gap-1 p-1 bg-muted/60 rounded-xl border border-border/50 text-xs"
             >
               <button
                 type="button"
@@ -1203,7 +1205,7 @@ const SmartClusteringViewInner = (
                 aria-checked={clusteringMode === 'precise'}
                 onClick={() => handleModeChange('precise')}
                 className={cn(
-                  'py-1.5 px-2 rounded-lg text-center transition-all flex items-center justify-center gap-1 text-xs select-none',
+                  'min-w-0 overflow-hidden py-1.5 px-1.5 rounded-lg text-center transition-all flex items-center justify-center gap-1 text-xs leading-tight select-none',
                   clusteringMode === 'precise'
                     ? 'bg-background text-foreground shadow-xs font-semibold'
                     : 'text-muted-foreground hover:text-foreground'
@@ -1212,8 +1214,8 @@ const SmartClusteringViewInner = (
                   '🎯 精准严谨：单轮严格按相似度基准聚类，不触发任何降级，未达到阈值的文件全量归入「未归类」'
                 )}
               >
-                <span>🎯</span>
-                <span>{t('精准严谨')}</span>
+                <span className="shrink-0">🎯</span>
+                <span className="truncate">{t('精准严谨')}</span>
               </button>
               <button
                 type="button"
@@ -1222,7 +1224,7 @@ const SmartClusteringViewInner = (
                 aria-checked={clusteringMode === 'balanced'}
                 onClick={() => handleModeChange('balanced')}
                 className={cn(
-                  'py-1.5 px-2 rounded-lg text-center transition-all flex items-center justify-center gap-1 text-xs select-none',
+                  'min-w-0 overflow-hidden py-1.5 px-1.5 rounded-lg text-center transition-all flex items-center justify-center gap-1 text-xs leading-tight select-none',
                   clusteringMode === 'balanced'
                     ? 'bg-background text-foreground shadow-xs font-semibold'
                     : 'text-muted-foreground hover:text-foreground'
@@ -1231,8 +1233,8 @@ const SmartClusteringViewInner = (
                   '⭐ 平衡推荐：多轮阶梯降级且车门焊死，降级文件绝不掺入已有目录，仅自行抱团；同名同路径自然汇入'
                 )}
               >
-                <span>⭐</span>
-                <span>{t('平衡推荐')}</span>
+                <span className="shrink-0">⭐</span>
+                <span className="truncate">{t('平衡推荐')}</span>
               </button>
               <button
                 type="button"
@@ -1241,7 +1243,7 @@ const SmartClusteringViewInner = (
                 aria-checked={clusteringMode === 'complete'}
                 onClick={() => handleModeChange('complete')}
                 className={cn(
-                  'py-1.5 px-2 rounded-lg text-center transition-all flex items-center justify-center gap-1 text-xs select-none',
+                  'min-w-0 overflow-hidden py-1.5 px-1.5 rounded-lg text-center transition-all flex items-center justify-center gap-1 text-xs leading-tight select-none',
                   clusteringMode === 'complete'
                     ? 'bg-background text-foreground shadow-xs font-semibold'
                     : 'text-muted-foreground hover:text-foreground'
@@ -1250,8 +1252,8 @@ const SmartClusteringViewInner = (
                   '📦 全量收纳：阶梯降级双引擎（种子内向吸收 + 剩余抱团），最大化收敛消灭未归类文件'
                 )}
               >
-                <span>📦</span>
-                <span>{t('全量收纳')}</span>
+                <span className="shrink-0">📦</span>
+                <span className="truncate">{t('全量收纳')}</span>
               </button>
             </div>
           </div>

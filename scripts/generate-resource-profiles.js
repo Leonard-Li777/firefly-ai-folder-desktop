@@ -87,16 +87,19 @@ function generateCode() {
     'export const BUILTIN_RESOURCE_PROFILES: Readonly<Record<string, ResourceProfile>> = {'
   ]
 
-  for (const [resId, p] of Object.entries(profiles)) {
+  const profileEntries = Object.entries(profiles)
+  profileEntries.forEach(([resId, p], idx) => {
+    const rolesLiteral = `[${p.requiredRoles.map(role => `'${role}'`).join(', ')}]`
+    const trailingComma = idx < profileEntries.length - 1 ? ',' : ''
     lines.push(`  '${resId}': {`)
     lines.push(`    resourceIdHash8: '${p.resourceIdHash8}',`)
     lines.push(`    slot: '${p.slot}',`)
     lines.push(`    version: '${p.version}',`)
     lines.push(`    keyEpoch: ${p.keyEpoch},`)
     lines.push(`    cipherSuite: '${p.cipherSuite}',`)
-    lines.push(`    requiredRoles: ${JSON.stringify(p.requiredRoles)},`)
-    lines.push('  },')
-  }
+    lines.push(`    requiredRoles: ${rolesLiteral}`)
+    lines.push(`  }${trailingComma}`)
+  })
 
   lines.push('} as const', '')
   lines.push(
@@ -122,8 +125,8 @@ function main() {
       console.error(`❌ [TC-31] ${OUTPUT_FILE} 不存在，必须运行 generate-resource-profiles.js 生成`)
       process.exit(1)
     }
-    const currentCode = fs.readFileSync(OUTPUT_FILE, 'utf8')
-    if (currentCode !== newCode) {
+    const currentCode = fs.readFileSync(OUTPUT_FILE, 'utf8').replace(/\r\n/g, '\n')
+    if (currentCode.trimEnd() !== newCode.trimEnd()) {
       console.error(`❌ [TC-31] ${OUTPUT_FILE} 与 Codegen 预期内容不符，存在手动漂移！`)
       process.exit(1)
     }

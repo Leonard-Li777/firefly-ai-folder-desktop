@@ -4297,19 +4297,18 @@ export default {
   '22171': 'Partido suelto',
   '22172': 'Partido estándar',
   '22173': 'Estrategia de agrupamiento',
-  '22174': 'Ronda única, umbral único, sin degradación',
-  '22175':
-    'La puerta del auto degradado está cerrada con soldadura y solo podemos mantener unido a un grupo.',
-  '22176': 'Absorción de degradación + agrupación, almacenamiento completo',
+  '22174': 'Umbral estricto, sin relajación',
+  '22175': 'Carpetas principales puras; agrupar el resto aparte',
+  '22176': 'Absorber y agrupar todo para minimizar sin clasificar',
   '22177':
-    '🎯 Preciso y riguroso: una única ronda de agrupación se basa estrictamente en el punto de referencia de similitud, sin provocar ninguna degradación. Todos los archivos que no alcanzan el umbral se clasifican como "sin clasificar".',
-  '22178': 'Preciso y riguroso',
+    '🎯 Estricto: agrupa estrictamente según el umbral de similitud en una sola pasada, sin relajación. Los archivos por debajo del umbral pasan a «Sin clasificar».',
+  '22178': 'Estricto',
   '22179':
-    '⭐ Recomendación equilibrada: después de degradar varios pasos y soldar la puerta, los archivos degradados nunca se mezclarán en los directorios existentes, solo se agruparán por sí mismos; el mismo nombre y la misma ruta se importarán naturalmente',
-  '22180': 'Recomendación equilibrada',
+    '⭐ Equilibrado: relaja la similitud por etapas manteniendo aisladas las carpetas existentes; los archivos restantes no se mezclan en carpetas principales y solo se agrupan entre sí.',
+  '22180': 'Equilibrado',
   '22181':
-    '📦 Almacenamiento completo: motores duales de degradación en escalera (absorción interna de semillas + aglomeración restante), maximizando la convergencia y eliminando archivos no clasificados',
-  '22182': 'Almacenamiento completo',
+    '📦 Completo: aplica relajación por etapas para absorber archivos en carpetas existentes y agrupar el resto, maximizando la cobertura y reduciendo los archivos sin clasificar.',
+  '22182': 'Completo',
   '22183': 'Punto de referencia de similitud',
   '22184': 'Bien',
   '22189':

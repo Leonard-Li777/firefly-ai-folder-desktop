@@ -961,7 +961,7 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
           </div>
 
           <div
-            className="flex items-center text-sm font-medium text-foreground dark:text-foreground ml-1 min-w-0 overflow-x-auto custom-scrollbar-hide"
+            className="flex items-center text-xs font-medium text-foreground dark:text-foreground ml-1 min-w-0 overflow-x-auto custom-scrollbar-hide"
             data-breadcrumbs-container
           >
             <Breadcrumbs

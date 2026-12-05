@@ -4259,18 +4259,18 @@ export default {
   '22171': 'Fósforo solto',
   '22172': 'Correspondência padrão',
   '22173': 'Estratégia de agrupamento',
-  '22174': 'Rodada única, limite único, sem rebaixamento',
-  '22175': 'A porta do carro rebaixado está fechada e só podemos manter um grupo unido.',
-  '22176': 'Absorção de downgrade + agrupamento, armazenamento completo',
+  '22174': 'Limite rigoroso, sem relaxamento',
+  '22175': 'Pastas principais puras; agrupar o resto à parte',
+  '22176': 'Absorver e agrupar tudo para minimizar não classificados',
   '22177':
-    '🎯 Preciso e rigoroso: uma única rodada de agrupamento é estritamente baseada no benchmark de similaridade, sem desencadear qualquer rebaixamento. Todos os arquivos que não atingem o limite são classificados como "não classificados"',
-  '22178': 'Preciso e rigoroso',
+    '🎯 Rigoroso: agrupa estritamente pelo limite de similaridade numa única passagem, sem relaxamento. Ficheiros abaixo do limite vão para «Não classificados».',
+  '22178': 'Rigoroso',
   '22179':
-    '⭐ Recomendação equilibrada: após o downgrade de várias etapas e a porta ser soldada, os arquivos downgrade nunca serão misturados em diretórios existentes, apenas agrupados por si mesmos; o mesmo nome e o mesmo caminho serão importados naturalmente',
-  '22180': 'Recomendação equilibrada',
+    '⭐ Equilibrado: relaxa a similaridade por etapas mantendo as pastas existentes isoladas; os ficheiros restantes não se misturam nas pastas principais e apenas se agrupam entre si.',
+  '22180': 'Equilibrado',
   '22181':
-    '📦 Armazenamento completo: mecanismos duplos de rebaixamento em escada (absorção interna de sementes + aglomeração restante), maximizando a convergência e eliminando arquivos não classificados',
-  '22182': 'Armazenamento completo',
+    '📦 Completo: usa relaxamento por etapas para absorver ficheiros em pastas existentes e agrupar os restantes, maximizando a cobertura e reduzindo os não classificados.',
+  '22182': 'Completo',
   '22183': 'Referência de similaridade',
   '22184': 'Multar',
   '22189':

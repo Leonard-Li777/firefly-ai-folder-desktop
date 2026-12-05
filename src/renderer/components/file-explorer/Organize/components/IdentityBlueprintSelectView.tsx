@@ -423,19 +423,8 @@ export const IdentityBlueprintSelectView: React.FC<IdentityBlueprintSelectViewPr
     <div className="flex-1 flex flex-col h-full w-full overflow-hidden bg-background">
       {/* ─── 顶部意图搜索与导航栏 ─── */}
       <div className="border-b border-border/60 bg-muted/15 p-4 md:px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shrink-0">
-        <div className="flex items-center gap-3">
-          {onBack && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={onBack}
-              className="h-8 text-xs text-muted-foreground hover:text-foreground"
-            >
-              <MaterialIcon icon="arrow_back" className="text-sm mr-1" />
-              {t('返回')}
-            </Button>
-          )}
-          <div>
+        <div className="flex items-center gap-3 min-w-0 flex-1">
+          <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-base font-bold text-foreground">{t('身份蓝图 · 结构推荐')}</h2>
               <Badge className="text-[11px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30 i18n-expand-fit">
@@ -450,7 +439,7 @@ export const IdentityBlueprintSelectView: React.FC<IdentityBlueprintSelectViewPr
         </div>
 
         {/* 意图输入框 */}
-        <div className="flex items-center gap-2 w-full md:w-96">
+        <div className="flex items-center gap-2 w-full md:w-96 shrink-0">
           <div className="relative flex-1">
             <MaterialIcon
               icon="search"

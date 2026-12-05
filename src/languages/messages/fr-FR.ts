@@ -4317,19 +4317,18 @@ export default {
   '22171': 'Match lâche',
   '22172': 'Correspondance standard',
   '22173': 'Stratégie de regroupement',
-  '22174': 'Un seul tour, un seul seuil, pas de déclassement',
-  '22175':
-    "La portière de la voiture déclassée est soudée et nous ne pouvons maintenir qu'un groupe.",
-  '22176': 'Absorption déclassée + regroupement, stockage complet',
+  '22174': 'Seuil strict, sans assouplissement',
+  '22175': 'Dossiers principaux purs ; regrouper le reste à part',
+  '22176': 'Tout intégrer et regrouper pour minimiser les non classés',
   '22177':
-    '🎯 Précis et rigoureux : Un seul tour de clustering est strictement basé sur le benchmark de similarité, sans déclencher de downgrade. Tous les fichiers qui n\'atteignent pas le seuil sont classés comme "non classés".',
-  '22178': 'Précis et rigoureux',
+    '🎯 Précis : regroupe strictement selon le seuil de similarité en une seule passe, sans assouplissement. Les fichiers sous le seuil vont dans « Non classés ».',
+  '22178': 'Précis',
   '22179':
-    '⭐ Recommandation équilibrée : une fois que plusieurs étapes ont été rétrogradées et que la porte est soudée, les fichiers déclassés ne seront jamais mélangés dans les répertoires existants, mais uniquement regroupés par eux-mêmes ; le même nom et le même chemin seront naturellement importés',
-  '22180': 'Recommandation équilibrée',
+    '⭐ Équilibré : assouplit la similarité par étapes tout en isolant les dossiers existants — les fichiers restants ne se mélangent pas aux dossiers principaux et se regroupent entre eux.',
+  '22180': 'Équilibré',
   '22181':
-    "📦 Stockage complet : double moteur de déclassement d'échelle (absorption vers l'intérieur des graines + agglomération restante), maximisant la convergence et éliminant les fichiers non classifiés",
-  '22182': 'Stockage complet',
+    '📦 Complet : utilise un assouplissement par étapes pour intégrer les fichiers aux dossiers existants et regrouper le reste, afin de minimiser les fichiers non classés.',
+  '22182': 'Complet',
   '22183': 'Test de similarité',
   '22184': 'Bien',
   '22189':

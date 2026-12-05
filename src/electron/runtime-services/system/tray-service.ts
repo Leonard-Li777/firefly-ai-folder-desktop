@@ -1,6 +1,7 @@
 import { app, Menu, nativeImage, Tray, BrowserWindow, MenuItemConstructorOptions } from 'electron'
 import * as path from 'node:path'
 import { logger, LogCategory, ResourceLocator } from '@firefly/shared'
+import { t } from '@app/languages'
 import { databaseService } from '../database/database-service'
 import { markUserInitiatedQuit } from '../../main/region-lifecycle'
 
@@ -94,7 +95,7 @@ export class TrayService {
 
     const menuItems: MenuItemConstructorOptions[] = [
       {
-        label: '打开主窗口',
+        label: t('打开主窗口'),
         click: () => {
           this.showMainWindow()
         }
@@ -104,7 +105,7 @@ export class TrayService {
 
     if (workspaces.length === 0) {
       menuItems.push({
-        label: '未添加工作目录',
+        label: t('未添加工作目录'),
         enabled: false
       })
     } else {
@@ -132,7 +133,7 @@ export class TrayService {
     menuItems.push(
       { type: 'separator' },
       {
-        label: '设置',
+        label: t('设置'),
         click: () => {
           this.showMainWindow()
           if (this.mainWindow && !this.mainWindow.isDestroyed()) {
@@ -142,7 +143,7 @@ export class TrayService {
       },
       { type: 'separator' },
       {
-        label: '退出',
+        label: t('退出'),
         click: () => {
           this.isQuitting = true
           markUserInitiatedQuit()

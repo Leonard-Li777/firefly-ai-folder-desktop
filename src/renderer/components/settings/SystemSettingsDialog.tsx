@@ -143,7 +143,7 @@ export const SystemSettingsDialog: React.FC = () => {
     <Dialog open={isOpen} onOpenChange={open => !open && closeSettings()}>
       <DialogContent
         data-testid="system-settings-dialog"
-        className="max-w-5xl w-[88vw] h-[82vh] flex flex-col p-0 bg-card text-foreground border-4 border-border rounded-2xl surface-elev-3 transform-gpu [contain:content]"
+        className="max-w-5xl w-[88vw] h-[82vh] flex flex-col gap-0 p-0 bg-card text-foreground border-4 border-border rounded-2xl surface-elev-3 transform-gpu [contain:content]"
       >
         <DialogHeader className="px-6 py-4 border-b flex-shrink-0 flex flex-row items-center justify-between">
           <div>
