@@ -302,7 +302,7 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ open, onOpenChange }) 
           <div className="rounded-xl border border-border/60 bg-card p-4 shadow-2xs space-y-2.5">
             <p className="text-xs sm:text-[13px] leading-relaxed text-foreground/90">
               {t(
-                '萤核智能文件夹由海眼（seaeye）历时两年全职独立打磨，仍在持续进化中，欢迎随时交流与反馈。'
+                '萤核智能文件夹由（seaeye）历时两年全职独立打磨，仍在持续进化中，欢迎随时交流与反馈。'
               )}
             </p>
             <div className="pt-2 border-t border-border/40 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
