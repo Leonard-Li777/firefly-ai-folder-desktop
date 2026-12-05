@@ -134,7 +134,6 @@ import { ConfigDbManager } from '../runtime-services/config/config-db-manager'
 import { createModelCapabilityAdapter } from '../adapters/model-capability-adapter'
 import * as path from 'path'
 import * as fs from 'fs'
-import { resolveAppRegion } from './worktree-env'
 import {
   globalLlamaIndexService,
   setGlobalLlamaIndexService,
@@ -1455,8 +1454,7 @@ export async function initializeFullServices(): Promise<void> {
                 await import('../runtime-services/system/installer-baseline-seeder')
               const localAppData =
                 process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local')
-              const region = resolveAppRegion() // 'cn' | 'intl'
-              const updaterCacheDir = computeUpdaterCacheDir(localAppData, region)
+              const updaterCacheDir = computeUpdaterCacheDir(localAppData)
 
               if (
                 await fs.promises.access(updaterCacheDir).then(
@@ -1489,8 +1487,7 @@ export async function initializeFullServices(): Promise<void> {
                   currentVersion: app.getVersion(),
                   localAppDataDir: localAppData,
                   programDataDir: process.env.PROGRAMDATA || path.join(localAppData, '..'),
-                  installDir: path.dirname(app.getPath('exe')),
-                  region
+                  installDir: path.dirname(app.getPath('exe'))
                 })
               } else {
                 logger.debug(LogCategory.MAIN, '[BaselineSeeder] 非打包开发环境，跳过差分基线播种')

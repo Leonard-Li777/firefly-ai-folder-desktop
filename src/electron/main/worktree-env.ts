@@ -1,18 +1,90 @@
 import * as fs from 'node:fs'
 import * as path from 'node:path'
+import { AsyncLocalStorage } from 'node:async_hooks'
 import { app } from 'electron'
+
+export type AppRegion = 'cn' | 'intl'
+export type RegionSource = 'app_env_file' | 'user_preference' | 'env_override' | 'unconfirmed'
+export type RegionConfirmedBy = 'login' | 'offline_license'
+export type DeferredStartupPhase = 'idle' | 'running' | 'ready' | 'degraded'
+export type PeerDataStatus = 'present' | 'absent' | 'unknown'
+
+export const ERR_REGION_UNRESOLVED = 'ERR_REGION_UNRESOLVED'
+
+export interface PersistedRegionPreference {
+  version: 1
+  region: AppRegion
+  confirmedAt: string
+  confirmedBy: RegionConfirmedBy
+  accountLinked?: boolean
+}
+
+export interface AppRegionState {
+  activeRegion: AppRegion
+  pendingAuthRegion: AppRegion | null
+  confirmed: boolean
+  source: RegionSource
+  confirmedBy: RegionConfirmedBy | null
+  accountLinked: boolean
+  canSwitchInAuth: boolean
+  mountedDbRegion: AppRegion | null
+  startupPhase: DeferredStartupPhase
+  peerDataStatus: PeerDataStatus
+}
+
+export interface AuthAttemptSnapshot {
+  attemptId: number
+  targetRegion: AppRegion
+  startedWhileSwitchAllowed: boolean
+  pendingDeviceToken: string | null
+}
 
 export interface WorktreeEnvInfo {
   worktreeName: string
-  region: string
+  region: AppRegion
   isProd: boolean
   appName: string
   userDataDir: string
   hasPeerData?: boolean
-  peerRegion?: 'cn' | 'intl'
+  peerRegion?: AppRegion
 }
 
+interface RegionTestHooks {
+  getTimeZone?: () => string
+  getLocale?: () => string
+  getResourcesDir?: () => string
+  rename?: typeof fs.promises.rename
+  retryDelayMs?: number
+}
+
+const MAINLAND_CHINA_TIMEZONES = new Set([
+  'Asia/Shanghai',
+  'Asia/Chongqing',
+  'Asia/Harbin',
+  'Asia/Urumqi',
+  'Asia/Kashgar'
+])
+
 let cachedInfo: WorktreeEnvInfo | null = null
+let regionConfirmed = false
+let confirmedRegion: AppRegion | null = null
+let regionSource: RegionSource = 'unconfirmed'
+let regionConfirmedBy: RegionConfirmedBy | null = null
+let regionAccountLinked = false
+let regionSuggested: AppRegion | null = null
+let pendingAuthRegion: AppRegion | null = null
+let mountedDbRegion: AppRegion | null = null
+let deferredStartupPhase: DeferredStartupPhase = 'idle'
+let peerDataStatus: PeerDataStatus = 'unknown'
+let regionSwitchQuitting = false
+let regionConfirmInProgress = false
+let currentAttemptId = 0
+let authAbortController = new AbortController()
+let currentAuthAttempt: AuthAttemptSnapshot | null = null
+let regionPreferenceWriteLock: Promise<void> = Promise.resolve()
+const regionPreferenceWriteLockContext = new AsyncLocalStorage<boolean>()
+let tmpFileSeq = 0
+let testHooks: RegionTestHooks = {}
 
 /**
  * 推导当前运行环境所属的 Worktree 名称
@@ -231,46 +303,615 @@ function getAppMajorVersion(): string {
   return 'v4'
 }
 
-/**
-/**
- * 统一解析当前客户端所属的区域（'cn' | 'intl'）
- * 1. 优先读取主程序安装目录下的 app_env.json (由在线引导安装器写入)
- * 2. 其次读取系统环境变量 APP_REGION 或 BUILD_REGION
- * 3. 终极兜底：直接从 GitHub Release 下载母包裸跑或缺少配置时，严格默认国际版 ('intl')
- */
-export function resolveAppRegion(): 'cn' | 'intl' {
-  // 1. 优先读取编译期注入的常量 (打包在 asar 内，物理免误删、免杀软清理)
-  if (typeof __BUILD_REGION__ !== 'undefined' && __BUILD_REGION__) {
-    const r = String(__BUILD_REGION__).trim().toLowerCase()
-    if (r === 'cn') return 'cn'
-    if (r === 'intl' || r === 'global') return 'intl'
-  }
+function createRegionUnresolvedError(detail?: string): Error & { code: string } {
+  const err = new Error(
+    detail
+      ? `${ERR_REGION_UNRESOLVED}: ${detail}`
+      : `${ERR_REGION_UNRESOLVED}: 应用区域尚未确认`
+  ) as Error & { code: string }
+  err.code = ERR_REGION_UNRESOLVED
+  return err
+}
 
-  // 2. 兼容存量引导安装器写入的 app_env.json
+function parseAppRegion(raw: unknown): AppRegion | null {
+  if (typeof raw !== 'string') return null
+  const normalized = raw.trim().toLowerCase()
+  if (normalized === 'cn') return 'cn'
+  if (normalized === 'intl' || normalized === 'global') return 'intl'
+  return null
+}
+
+/**
+ * 按系统时区与系统语言仲裁默认建议区域（Spec §3.2）：
+ * - 仅中国大陆时区白名单归为 'cn'；
+ * - 当 timeZone === 'Asia/Shanghai' 但 locale 为 zh-HK / zh-MO / zh-TW 时修正为 'intl'；
+ * - 其余（港澳台及海外、UTC）均归为 'intl'。
+ */
+export function detectTimezoneRegion(): AppRegion {
   try {
-    const resourcesDir = process.resourcesPath || (app ? app.getAppPath() : '')
-    if (resourcesDir) {
-      const configPath = path.join(resourcesDir, '..', 'app_env.json')
-      if (fs.existsSync(configPath)) {
-        const content = JSON.parse(fs.readFileSync(configPath, 'utf8'))
-        if (content?.region) {
-          const r = String(content.region).trim().toLowerCase()
-          if (r === 'cn') return 'cn'
-          if (r === 'intl' || r === 'global') return 'intl'
+    const timeZone =
+      testHooks.getTimeZone?.() ?? Intl.DateTimeFormat().resolvedOptions().timeZone ?? ''
+    if (!MAINLAND_CHINA_TIMEZONES.has(timeZone)) {
+      return 'intl'
+    }
+    if (timeZone === 'Asia/Shanghai') {
+      const locale = (
+        testHooks.getLocale?.() ??
+        (typeof app !== 'undefined' && typeof app?.getLocale === 'function' ? app.getLocale() : '')
+      )
+        .trim()
+        .toLowerCase()
+      if (locale.startsWith('zh-hk') || locale.startsWith('zh-mo') || locale.startsWith('zh-tw')) {
+        return 'intl'
+      }
+    }
+    return 'cn'
+  } catch {
+    return 'intl'
+  }
+}
+
+function resolveUserDataDirForRegionFile(explicitDir?: string): string {
+  if (explicitDir) return explicitDir
+  if (cachedInfo?.userDataDir) return cachedInfo.userDataDir
+  if (typeof app !== 'undefined' && typeof app?.getPath === 'function') {
+    try {
+      return app.getPath('userData')
+    } catch {}
+  }
+  return ''
+}
+
+export function getRegionPreferenceFilePath(userDataDir?: string): string {
+  return path.join(resolveUserDataDirForRegionFile(userDataDir), 'region.json')
+}
+
+function readAppEnvRegion(): AppRegion | null {
+  try {
+    const resourcesDir =
+      testHooks.getResourcesDir?.() ??
+      process.resourcesPath ??
+      (typeof app !== 'undefined' && typeof app?.getAppPath === 'function' ? app.getAppPath() : '')
+    if (!resourcesDir) return null
+    const configPath = path.join(resourcesDir, '..', 'app_env.json')
+    if (!fs.existsSync(configPath)) return null
+    const content = JSON.parse(fs.readFileSync(configPath, 'utf8'))
+    const parsed = parseAppRegion(content?.region)
+    if (!parsed) {
+      console.warn('[WorktreeEnv] app_env.json 中 region 字段非法，已忽略:', content?.region)
+      return null
+    }
+    return parsed
+  } catch (err) {
+    console.warn('[WorktreeEnv] 读取 app_env.json 失败，已忽略:', err)
+    return null
+  }
+}
+
+/**
+ * 读取统一 userData 目录下的 region.json（version === 1，忽略未知字段以保持向后兼容）。
+ * 损坏、版本不匹配或字段非法时记 warn 并返回 null（进入未确认态），严禁崩溃或静默回落 CN。
+ */
+export function readPersistedRegionPreference(
+  userDataDir?: string
+): PersistedRegionPreference | null {
+  try {
+    const filePath = getRegionPreferenceFilePath(userDataDir)
+    if (!filePath || !fs.existsSync(filePath)) return null
+    const raw = JSON.parse(fs.readFileSync(filePath, 'utf8'))
+    if (!raw || typeof raw !== 'object') {
+      console.warn('[WorktreeEnv] region.json 内容格式非法，已忽略')
+      return null
+    }
+    if (raw.version !== 1) {
+      console.warn('[WorktreeEnv] region.json 版本不匹配，已忽略:', raw.version)
+      return null
+    }
+    const region = parseAppRegion(raw.region)
+    if (!region) {
+      console.warn('[WorktreeEnv] region.json region 字段非法，已忽略:', raw.region)
+      return null
+    }
+    if (raw.confirmedBy !== 'login' && raw.confirmedBy !== 'offline_license') {
+      console.warn('[WorktreeEnv] region.json confirmedBy 字段非法，已忽略:', raw.confirmedBy)
+      return null
+    }
+    if (typeof raw.confirmedAt !== 'string' || !raw.confirmedAt.trim()) {
+      console.warn('[WorktreeEnv] region.json confirmedAt 字段缺失，已忽略')
+      return null
+    }
+    return {
+      version: 1,
+      region,
+      confirmedAt: raw.confirmedAt,
+      confirmedBy: raw.confirmedBy,
+      ...(typeof raw.accountLinked === 'boolean' ? { accountLinked: raw.accountLinked } : {})
+    }
+  } catch (err) {
+    console.warn('[WorktreeEnv] 解析 region.json 失败，视同未确认态:', err)
+    return null
+  }
+}
+
+/**
+ * 启动期清理 userData 目录下因异常退出遗留的孤儿 `.region.*.tmp` 文件
+ */
+export function cleanupOrphanRegionTempFiles(userDataDir?: string): void {
+  const dir = resolveUserDataDirForRegionFile(userDataDir)
+  if (!dir || !fs.existsSync(dir)) return
+  try {
+    const entries = fs.readdirSync(dir)
+    for (const name of entries) {
+      if (/^\.region\..*\.tmp$/.test(name)) {
+        try {
+          fs.unlinkSync(path.join(dir, name))
+        } catch (err) {
+          console.warn('[WorktreeEnv] 清理孤儿区域临时文件失败:', name, err)
         }
       }
     }
   } catch (err) {
-    console.warn('[WorktreeEnv] 读取 app_env.json 失败，进入后续判定:', err)
+    console.warn('[WorktreeEnv] 扫描孤儿区域临时文件失败:', err)
+  }
+}
+
+/**
+ * 唯一串行写锁：保护 region.json 及其复合读改写操作，防止并发覆盖与 Windows 句柄竞争。
+ * 通过 AsyncLocalStorage 支持同异步上下文可重入，避免在锁内调用 persistRegionJsonAtomic 时自死锁。
+ */
+export function withRegionPreferenceWriteLock<T>(task: () => Promise<T>): Promise<T> {
+  if (regionPreferenceWriteLockContext.getStore() === true) {
+    return Promise.resolve().then(task)
+  }
+  const run = regionPreferenceWriteLock.then(
+    () => regionPreferenceWriteLockContext.run(true, task),
+    () => regionPreferenceWriteLockContext.run(true, task)
+  )
+  regionPreferenceWriteLock = run.then(
+    () => undefined,
+    () => undefined
+  )
+  return run
+}
+
+async function writeRegionJsonAtomicUnlocked(
+  preference: PersistedRegionPreference,
+  userDataDir?: string
+): Promise<void> {
+  const dir = resolveUserDataDirForRegionFile(userDataDir)
+  if (!dir) {
+    throw new Error('无法解析 region.json 目标 userData 目录')
+  }
+  await fs.promises.mkdir(dir, { recursive: true })
+  const destPath = path.join(dir, 'region.json')
+  const tmpPath = path.join(dir, `.region.${process.pid}.${Date.now()}.${++tmpFileSeq}.tmp`)
+  const payload = JSON.stringify(
+    {
+      version: 1,
+      region: preference.region,
+      confirmedAt: preference.confirmedAt,
+      confirmedBy: preference.confirmedBy,
+      ...(preference.accountLinked !== undefined ? { accountLinked: preference.accountLinked } : {})
+    },
+    null,
+    2
+  )
+
+  let handle: fs.promises.FileHandle | null = null
+  try {
+    handle = await fs.promises.open(tmpPath, 'w')
+    await handle.writeFile(payload, 'utf8')
+    await handle.sync()
+    await handle.close()
+    handle = null
+
+    const renameFn = testHooks.rename ?? fs.promises.rename
+    const baseDelay = testHooks.retryDelayMs ?? 30
+    const maxAttempts = 5
+    let lastErr: unknown = null
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        await renameFn(tmpPath, destPath)
+        lastErr = null
+        break
+      } catch (err: any) {
+        lastErr = err
+        const code = err?.code
+        if ((code === 'EPERM' || code === 'EBUSY') && attempt < maxAttempts) {
+          await new Promise(resolve => setTimeout(resolve, baseDelay * attempt))
+          continue
+        }
+        throw err
+      }
+    }
+    if (lastErr) {
+      throw lastErr
+    }
+
+    // POSIX 下追加父目录 fsync，保证 rename 目录项落盘
+    if (process.platform !== 'win32') {
+      try {
+        const dirHandle = await fs.promises.open(dir, 'r')
+        try {
+          await dirHandle.sync()
+        } finally {
+          await dirHandle.close()
+        }
+      } catch {}
+    }
+  } catch (err) {
+    if (handle) {
+      try {
+        await handle.close()
+      } catch {}
+    }
+    try {
+      await fs.promises.unlink(tmpPath)
+    } catch {}
+    throw err
+  }
+}
+
+/**
+ * 原子持久化 region.json（自动经由 regionPreferenceWriteLock 串行化，同上下文可重入）
+ */
+export function persistRegionJsonAtomic(
+  preference: PersistedRegionPreference,
+  userDataDir?: string
+): Promise<void> {
+  return withRegionPreferenceWriteLock(() => writeRegionJsonAtomicUnlocked(preference, userDataDir))
+}
+
+/**
+ * 在唯一串行写锁内执行「读 region.json -> 变更 -> 原子写回」复合操作（例如幂等补写 accountLinked）
+ */
+export function updateRegionPreferenceAtomic(
+  updater: (current: PersistedRegionPreference | null) => PersistedRegionPreference | null,
+  userDataDir?: string
+): Promise<PersistedRegionPreference | null> {
+  return withRegionPreferenceWriteLock(async () => {
+    const current = readPersistedRegionPreference(userDataDir)
+    const next = updater(current)
+    if (!next) return current
+    await writeRegionJsonAtomicUnlocked(next, userDataDir)
+    return next
+  })
+}
+
+/**
+ * 按决议优先级刷新主进程区域状态机（Spec §2.2）：
+ *   1. 安装根目录 app_env.json -> confirmed (app_env_file)
+ *   2. 仅非打包态环境变量 APP_REGION / BUILD_REGION -> confirmed (env_override)
+ *   3. 统一 userData/region.json -> confirmed (user_preference)
+ *   4. 均不存在或无效 -> unconfirmed（suggestedRegion 同步初始化为 timezoneRegion）
+ */
+export function refreshRegionResolution(userDataDir?: string): void {
+  const isPackaged = typeof app !== 'undefined' && Boolean(app?.isPackaged)
+  regionSuggested = detectTimezoneRegion()
+
+  // 1. 优先级 1：安装目录 app_env.json（最高锁定源，高于一切）
+  const appEnvRegion = readAppEnvRegion()
+  if (appEnvRegion) {
+    regionConfirmed = true
+    confirmedRegion = appEnvRegion
+    regionSource = 'app_env_file'
+    regionConfirmedBy = null
+    regionAccountLinked = false
+    return
   }
 
-  // 2. 检查环境变量 (调试或 CLI 显式指定)
-  const envRegion = (process.env.APP_REGION || process.env.BUILD_REGION || '').trim().toLowerCase()
-  if (envRegion === 'cn') return 'cn'
-  if (envRegion === 'intl' || envRegion === 'global') return 'intl'
+  // 2. 优先级 2：非打包开发/测试态环境变量覆盖
+  if (!isPackaged) {
+    const envRegion = parseAppRegion(process.env.APP_REGION || process.env.BUILD_REGION)
+    if (envRegion) {
+      regionConfirmed = true
+      confirmedRegion = envRegion
+      regionSource = 'env_override'
+      regionConfirmedBy = null
+      regionAccountLinked = false
+      return
+    }
+  }
 
-  // 3. 终极兜底：未经过安装器注入，默认按国际版运行
-  return 'intl'
+  // 3. 优先级 3：userData/region.json 用户记忆源
+  const persisted = readPersistedRegionPreference(userDataDir)
+  if (persisted) {
+    regionConfirmed = true
+    confirmedRegion = persisted.region
+    regionSource = 'user_preference'
+    regionConfirmedBy = persisted.confirmedBy
+    regionAccountLinked = Boolean(persisted.accountLinked)
+    return
+  }
+
+  // 4. 未确认态
+  regionConfirmed = false
+  confirmedRegion = null
+  regionSource = 'unconfirmed'
+  regionConfirmedBy = null
+  regionAccountLinked = false
+}
+
+export function isRegionConfirmed(): boolean {
+  return regionConfirmed && confirmedRegion !== null
+}
+
+/**
+ * 只读区域提示（Spec §2.2）：
+ * 返回已确认区域或 pendingAuthRegion ?? suggestedRegion ?? timezoneRegion，
+ * 仅供欢迎向导插件源、启动图、官网下载域名等只读 UX 路由使用，严禁用于云端 Schema 或建库。
+ */
+export function getRegionHint(): AppRegion {
+  if (regionConfirmed && confirmedRegion) {
+    return confirmedRegion
+  }
+  if (pendingAuthRegion) {
+    return pendingAuthRegion
+  }
+  if (!regionSuggested) {
+    regionSuggested = detectTimezoneRegion()
+  }
+  return regionSuggested
+}
+
+/**
+ * 强约束已确认区域读取（Spec §2.2）：
+ * 仅供云端 Schema、扣费 RPC 与正式建库路径使用；未确认态直接抛 ERR_REGION_UNRESOLVED。
+ */
+export function requireConfirmedRegion(): AppRegion {
+  if (regionConfirmed && confirmedRegion) {
+    return confirmedRegion
+  }
+  throw createRegionUnresolvedError('当前尚未完成区域确认，禁止访问区域敏感能力')
+}
+
+/**
+ * 存量只读区域解析入口（与 getRegionHint 语义对齐并逐步收敛）
+ */
+export function resolveAppRegion(): AppRegion {
+  // 若尚未调用 initWorktreeEnvironment（如单测直接调用），按最新环境同步刷新一次决议态
+  if (!cachedInfo) {
+    refreshRegionResolution()
+  }
+  return getRegionHint()
+}
+
+/**
+ * 主进程唯一切区许可谓词（Spec §3.2）：
+ * - app_env_file / env_override -> false
+ * - isAccountBound === true -> false
+ * - confirmedBy === 'offline_license' && !accountLinked -> false
+ * - 其余 -> true
+ */
+export function computeCanSwitchInAuth(params: {
+  source: RegionSource
+  confirmedBy: RegionConfirmedBy | null
+  accountLinked: boolean
+  isAccountBound: boolean
+}): boolean {
+  if (params.source === 'app_env_file' || params.source === 'env_override') {
+    return false
+  }
+  if (params.isAccountBound) {
+    return false
+  }
+  if (params.confirmedBy === 'offline_license' && !params.accountLinked) {
+    return false
+  }
+  return true
+}
+
+/**
+ * 获取主进程完整区域状态快照（SSOT）
+ */
+export function resolveAppRegionState(options?: { isAccountBound?: boolean }): AppRegionState {
+  if (!cachedInfo && regionSuggested === null) {
+    refreshRegionResolution()
+  }
+  const isAccountBound = Boolean(options?.isAccountBound)
+  const canSwitchInAuth = computeCanSwitchInAuth({
+    source: regionSource,
+    confirmedBy: regionConfirmedBy,
+    accountLinked: regionAccountLinked,
+    isAccountBound
+  })
+  return {
+    activeRegion: getRegionHint(),
+    pendingAuthRegion,
+    confirmed: isRegionConfirmed(),
+    source: regionSource,
+    confirmedBy: regionConfirmedBy,
+    accountLinked: regionAccountLinked,
+    canSwitchInAuth,
+    mountedDbRegion,
+    startupPhase: deferredStartupPhase,
+    peerDataStatus
+  }
+}
+
+export function setSuggestedRegion(region: AppRegion): void {
+  regionSuggested = region
+}
+
+export function setMountedDbRegion(region: AppRegion | null): void {
+  mountedDbRegion = region
+}
+
+export function getMountedDbRegion(): AppRegion | null {
+  return mountedDbRegion
+}
+
+export function setDeferredStartupPhase(phase: DeferredStartupPhase): void {
+  deferredStartupPhase = phase
+}
+
+export function setPeerDataStatus(status: PeerDataStatus): void {
+  peerDataStatus = status
+}
+
+export function setRegionSwitchQuitting(quitting: boolean): void {
+  regionSwitchQuitting = quitting
+}
+
+export function isQuittingForRegionSwitch(): boolean {
+  return regionSwitchQuitting
+}
+
+export function setRegionConfirmInProgress(inProgress: boolean): void {
+  regionConfirmInProgress = inProgress
+}
+
+/**
+ * 在 region.json 原子落盘成功后刷新内存已确认态与 process.env.APP_REGION。
+ * 若当前处于锁定源（app_env_file / env_override），禁止降级 regionSource，且目标区域必须一致。
+ */
+export function applyConfirmedRegionState(preference: PersistedRegionPreference): void {
+  if (regionSource === 'app_env_file' || regionSource === 'env_override') {
+    if (confirmedRegion && preference.region !== confirmedRegion) {
+      const err = new Error(
+        `ERR_REGION_LOCKED: 当前区域由 ${regionSource} 锁定为 ${confirmedRegion}，禁止切换至 ${preference.region}`
+      ) as Error & { code: string }
+      err.code = 'ERR_REGION_LOCKED'
+      throw err
+    }
+    regionConfirmedBy = preference.confirmedBy
+    regionAccountLinked = Boolean(preference.accountLinked)
+    pendingAuthRegion = null
+    return
+  }
+
+  regionConfirmed = true
+  confirmedRegion = preference.region
+  regionSource = 'user_preference'
+  regionConfirmedBy = preference.confirmedBy
+  regionAccountLinked = Boolean(preference.accountLinked)
+  pendingAuthRegion = null
+  process.env.APP_REGION = preference.region
+  if (cachedInfo) {
+    cachedInfo = {
+      ...cachedInfo,
+      region: preference.region,
+      peerRegion: preference.region === 'cn' ? 'intl' : 'cn'
+    }
+  }
+}
+
+/**
+ * 更新登录/离线授权弹窗内未提交的目标区域，并同步中止旧认证请求、递增 attemptId
+ */
+export function setPendingAuthRegion(
+  region: AppRegion | null,
+  options?: { isAccountBound?: boolean }
+): { ok: true } | { ok: false; code: 'ERR_IN_PROGRESS' | 'ERR_QUITTING' | 'ERR_REGION_LOCKED' } {
+  if (regionSwitchQuitting) {
+    return { ok: false, code: 'ERR_QUITTING' }
+  }
+  if (regionConfirmInProgress) {
+    return { ok: false, code: 'ERR_IN_PROGRESS' }
+  }
+  const state = resolveAppRegionState(options)
+  if (region !== null && !state.canSwitchInAuth) {
+    return { ok: false, code: 'ERR_REGION_LOCKED' }
+  }
+  if (pendingAuthRegion !== region) {
+    abortCurrentAuthAttempt()
+    pendingAuthRegion = region
+  }
+  return { ok: true }
+}
+
+/**
+ * 单点决议当前认证目标区域（Spec §3.3）：
+ * 当 !canSwitchInAuth 时强制忽略 pendingAuthRegion，返回 activeRegion。
+ */
+export function resolveAuthTargetRegion(options?: { isAccountBound?: boolean }): AppRegion {
+  const state = resolveAppRegionState(options)
+  if (!state.canSwitchInAuth) {
+    return state.activeRegion
+  }
+  return pendingAuthRegion ?? state.activeRegion
+}
+
+export function abortCurrentAuthAttempt(): void {
+  authAbortController.abort()
+  authAbortController = new AbortController()
+  currentAttemptId += 1
+  currentAuthAttempt = null
+}
+
+/**
+ * 发起一次新的认证尝试并冻结 AuthAttemptSnapshot（Spec §3.2）：
+ * 防止认证成功后动态 canSwitchInAuth 变化反向锁死合法跨区切换，并为凭据提供主进程内存暂存槽。
+ */
+export function beginAuthAttempt(options?: {
+  targetRegion?: AppRegion
+  isAccountBound?: boolean
+}): Readonly<AuthAttemptSnapshot> {
+  if (regionSwitchQuitting) {
+    const err = new Error('ERR_QUITTING: 正在跨区切换重启，禁止发起新的认证尝试') as Error & {
+      code: string
+    }
+    err.code = 'ERR_QUITTING'
+    throw err
+  }
+  if (regionConfirmInProgress) {
+    const err = new Error('ERR_IN_PROGRESS: 区域确认激活正在进行中，禁止覆写当前认证快照') as Error & {
+      code: string
+    }
+    err.code = 'ERR_IN_PROGRESS'
+    throw err
+  }
+  authAbortController.abort()
+  authAbortController = new AbortController()
+  currentAttemptId += 1
+  const state = resolveAppRegionState({ isAccountBound: options?.isAccountBound })
+  const targetRegion =
+    options?.targetRegion && state.canSwitchInAuth
+      ? options.targetRegion
+      : resolveAuthTargetRegion({ isAccountBound: options?.isAccountBound })
+  const snapshot: AuthAttemptSnapshot = {
+    attemptId: currentAttemptId,
+    targetRegion,
+    startedWhileSwitchAllowed: state.canSwitchInAuth,
+    pendingDeviceToken: null
+  }
+  currentAuthAttempt = snapshot
+  return Object.freeze({ ...snapshot })
+}
+
+export function getCurrentAuthAttempt(): Readonly<AuthAttemptSnapshot> | null {
+  return currentAuthAttempt ? Object.freeze({ ...currentAuthAttempt }) : null
+}
+
+export function isCurrentAttempt(attemptId: number): boolean {
+  return currentAuthAttempt !== null && currentAuthAttempt.attemptId === attemptId
+}
+
+export function getAuthAbortSignal(): AbortSignal {
+  return authAbortController.signal
+}
+
+/**
+ * 在未确认态或跨区登录成功时，将设备 Token 暂存到当前 AuthAttemptSnapshot 内存槽（不下发渲染层）
+ */
+export function setPendingDeviceToken(attemptId: number, token: string | null): boolean {
+  if (!isCurrentAttempt(attemptId) || !currentAuthAttempt) {
+    return false
+  }
+  currentAuthAttempt.pendingDeviceToken = token
+  return true
+}
+
+/**
+ * 取出并清空当前 AuthAttemptSnapshot 的待落盘设备 Token
+ */
+export function consumePendingDeviceToken(attemptId: number): string | null {
+  if (!isCurrentAttempt(attemptId) || !currentAuthAttempt) {
+    return null
+  }
+  const token = currentAuthAttempt.pendingDeviceToken
+  currentAuthAttempt.pendingDeviceToken = null
+  return token
 }
 
 /**
@@ -280,9 +921,14 @@ export function resolveAppRegion(): 'cn' | 'intl' {
 export function initWorktreeEnvironment(): WorktreeEnvInfo {
   if (cachedInfo) return cachedInfo
 
-  let isProd = app.isPackaged || process.env.NODE_ENV === 'production'
-  // region 统一通过 resolveAppRegion() 动态解析（支持 app_env.json 注入与缺省 intl 兜底）
-  const region = resolveAppRegion()
+  const isPackaged = Boolean(app.isPackaged)
+  process.env.FF_IS_PACKAGED = isPackaged ? '1' : '0'
+  // 生产打包态启动先清除操作系统继承的 APP_REGION，禁止外部环境变量污染未确认态（Spec §2.1）
+  if (isPackaged) {
+    delete process.env.APP_REGION
+  }
+
+  let isProd = isPackaged || process.env.NODE_ENV === 'production'
 
   // 检查深链接中是否指明了环境
   try {
@@ -310,27 +956,22 @@ export function initWorktreeEnvironment(): WorktreeEnvInfo {
   const majorVersion = getAppMajorVersion()
   const isMainWorktree = !worktreeName || worktreeName === 'main' || worktreeName === 'master'
 
-  // 打包模式默认使用正式目录名（不带分支后缀），保证已发布用户的数据目录不受影响；
-  // 但若显式设置了 WORKTREE_NAME 环境变量（多 Worktree 并发测试打包产物时由启动脚本注入），
-  // 则打包模式也追加分支后缀，隔离 userData，避免污染正式环境数据
+  // 打包模式默认使用统一目录名 firefly-ai-folder_v4（Spec §2.3 / ADR-0083），共享插件/模型/日志；
+  // 显式 WORKTREE_NAME 时追加分支后缀隔离测试数据；
+  // 非打包开发/测试模式保留 _[env]_[worktree] 隔离后缀，且主分支（main/master）严禁追加 _main/_master 后缀。
   const explicitWorktree = process.env.WORKTREE_NAME && process.env.WORKTREE_NAME.trim()
-
-  // 目录命名仅在「打包模式」下省略环境段；生产但非打包（NODE_ENV=production / 深链接 env=prod）
-  // 必须带 _production 环境段，与开发/灰度同构：firefly-ai-folder_v4_[cn|intl]_[env]_[worktree]
-  // 打包模式: firefly-ai-folder_v4_[cn|intl]（显式 WORKTREE_NAME 时仅追加分支后缀，不带环境段）
-  // 全局统一铁律：如果是主分支（main / master），坚决不追加 _main / _master 后缀！
-  const useBareName = app.isPackaged
+  const useBareName = isPackaged
   const hasIsolatedWorktree = !isMainWorktree
   const appName =
     useBareName && (!explicitWorktree || isMainWorktree)
-      ? `firefly-ai-folder_${majorVersion}_${region}`
+      ? `firefly-ai-folder_${majorVersion}`
       : useBareName
         ? hasIsolatedWorktree
-          ? `firefly-ai-folder_${majorVersion}_${region}_${worktreeName}`
-          : `firefly-ai-folder_${majorVersion}_${region}`
+          ? `firefly-ai-folder_${majorVersion}_${worktreeName}`
+          : `firefly-ai-folder_${majorVersion}`
         : hasIsolatedWorktree
-          ? `firefly-ai-folder_${majorVersion}_${region}_${appEnv}_${worktreeName}`
-          : `firefly-ai-folder_${majorVersion}_${region}_${appEnv}`
+          ? `firefly-ai-folder_${majorVersion}_${appEnv}_${worktreeName}`
+          : `firefly-ai-folder_${majorVersion}_${appEnv}`
 
   app.setName(appName)
 
@@ -357,6 +998,20 @@ export function initWorktreeEnvironment(): WorktreeEnvInfo {
     } catch {}
   }
 
+  // 启动期清理上次异常退出残留的孤儿 .region.*.tmp 文件
+  cleanupOrphanRegionTempFiles(userDataDir)
+
+  // 完成 userData 隔离后再执行区域状态机决议，确保 region.json 从正确 userData 目录读取
+  refreshRegionResolution(userDataDir)
+  const hintRegion = getRegionHint()
+
+  // 仅在区域已确认时写入 process.env.APP_REGION；未确认态严格保持 undefined（Spec §2.1）
+  if (isRegionConfirmed()) {
+    process.env.APP_REGION = requireConfirmedRegion()
+  } else {
+    delete process.env.APP_REGION
+  }
+
   process.env.APP_NAME = appName
   if (!isMainWorktree) {
     process.env.WORKTREE_NAME = worktreeName
@@ -364,16 +1019,15 @@ export function initWorktreeEnvironment(): WorktreeEnvInfo {
     delete process.env.WORKTREE_NAME
   }
 
-  const peerCheck = checkPeerRegionDataPresence(region, appDataDir)
-
+  // Spec §2.3：跨区数据检测已剥离同步启动热路径，由后续异步查询负责
   cachedInfo = {
     worktreeName,
-    region,
+    region: hintRegion,
     isProd,
     appName,
     userDataDir,
-    hasPeerData: peerCheck.hasPeerData,
-    peerRegion: peerCheck.peerRegion
+    hasPeerData: false,
+    peerRegion: hintRegion === 'cn' ? 'intl' : 'cn'
   }
 
   return cachedInfo
@@ -433,6 +1087,28 @@ export function isLocalDevRuntime(): boolean {
   return true
 }
 
+export function _setRegionTestHooksForTesting(hooks?: RegionTestHooks): void {
+  testHooks = hooks ? { ...hooks } : {}
+}
+
 export function _resetCachedInfoForTesting(): void {
   cachedInfo = null
+  regionConfirmed = false
+  confirmedRegion = null
+  regionSource = 'unconfirmed'
+  regionConfirmedBy = null
+  regionAccountLinked = false
+  regionSuggested = null
+  pendingAuthRegion = null
+  mountedDbRegion = null
+  deferredStartupPhase = 'idle'
+  peerDataStatus = 'unknown'
+  regionSwitchQuitting = false
+  regionConfirmInProgress = false
+  currentAttemptId = 0
+  authAbortController = new AbortController()
+  currentAuthAttempt = null
+  regionPreferenceWriteLock = Promise.resolve()
+  tmpFileSeq = 0
+  testHooks = {}
 }
