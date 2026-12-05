@@ -8,7 +8,6 @@ import {
   _resetAppRegionStoreForTesting,
   type AppRegionStateSnapshot
 } from '../../../lib/app-region'
-
 ;(globalThis as any).__APP_VERSION__ = '1.0.0'
 ;(globalThis as any).__BUILD_LABEL__ = ''
 
@@ -67,6 +66,7 @@ vi.mock('@/renderer/lib/marketing-link', () => ({
 }))
 
 import { Footer } from '@/renderer/components/common/Footer'
+import { openExternalLink } from '@/renderer/lib/external-link'
 import { useAIServiceStore } from '@/renderer/stores/ai-service-store'
 import { useModelStore } from '@/renderer/stores/model-store'
 import { useEngineStore } from '@/renderer/stores/engine-store'
@@ -97,8 +97,7 @@ describe('Footer 首次使用生成式引擎引导与单槽位互斥渲染', () 
   })
 
   it('生产首次态（offline + 含 GGUF 报错的 SERVER_START_FAILED）仅渲染 1 条温和引导，不暴露 GGUF 与红字报错', () => {
-    const rawGgufError =
-      '当前模型存储目录下未检测到任何 GGUF 模型文件，请先在模型管理中下载模型'
+    const rawGgufError = '当前模型存储目录下未检测到任何 GGUF 模型文件，请先在模型管理中下载模型'
 
     useAIServiceStore.setState({
       status: AIServiceStatus.ERROR,
@@ -209,9 +208,17 @@ describe('Footer 首次使用生成式引擎引导与单槽位互斥渲染', () 
     expect(container.textContent).toContain('点击查看原因')
   })
 
-  it('官网下载链接随 useAppRegion() 实时刷新域名（CN -> INTL）', () => {
+  it('官网下载链接随 useAppRegion() 实时刷新域名（CN -> INTL）', async () => {
     _resetAppRegionStoreForTesting()
     mockGetOfficialSiteOrigin.mockClear()
+    ;(openExternalLink as any).mockClear()
+    useConfigStore.setState({
+      config: {
+        AI_SERVICE_MODE: 'local',
+        analysisMode: 'quick_name',
+        NEXT_VERSION: { version: '9.9.9', changelog: ['新版本优化'] }
+      } as any
+    })
     let listener: ((state: AppRegionStateSnapshot) => void) | null = null
     ;(window as any).electronAPI = {
       ...(window as any).electronAPI,
@@ -242,7 +249,12 @@ describe('Footer 首次使用生成式引擎引导与单槽位互斥渲染', () 
 
     render(<Footer />)
 
-    // 切换为 INTL 后，Footer 订阅的 useAppRegion() 立刻触发重渲染并用 'intl' 重新计算官网下载域名
+    // 先等待初始 region.getState() 拉取完成，再模拟主进程推送切换至 INTL
+    await act(async () => {
+      await Promise.resolve()
+    })
+
+    // 切换为 INTL 后打开更新弹窗并点击「去官网下载新版」，校验实时刷新为国际版官网域名
     act(() => {
       listener?.({
         activeRegion: 'intl',
@@ -258,9 +270,16 @@ describe('Footer 首次使用生成式引擎引导与单槽位互斥渲染', () 
       })
     })
 
-    // 校验 Footer 真实以 'intl' 调用了 getOfficialSiteOrigin（而非静态兜底或固定 'cn'）
+    const updateBtn = screen.getByText(/发现新版本/)
+    fireEvent.click(updateBtn)
+    const downloadBtn = await screen.findByText('去官网下载新版')
+    fireEvent.click(downloadBtn)
+
     expect(mockGetOfficialSiteOrigin).toHaveBeenCalledWith('intl')
-    expect(mockGetOfficialSiteOrigin.mock.results.at(-1)?.value).toBe('https://www.aifolder.net')
+    expect(openExternalLink).toHaveBeenCalledWith(
+      'https://www.aifolder.net/download',
+      expect.any(Object)
+    )
     _resetAppRegionStoreForTesting()
   })
 })

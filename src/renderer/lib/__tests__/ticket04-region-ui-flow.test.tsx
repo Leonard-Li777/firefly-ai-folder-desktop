@@ -6,10 +6,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, waitFor, act, cleanup } from '@testing-library/react'
 import { logger } from '@firefly/shared'
 
-import {
-  _resetAppRegionStoreForTesting,
-  type AppRegionStateSnapshot
-} from '../app-region'
+import { _resetAppRegionStoreForTesting, type AppRegionStateSnapshot } from '../app-region'
 import {
   probeRegionWithTimeout,
   resolveGateRoutingDecision,
@@ -26,10 +23,7 @@ import { DeviceBindModal } from '../../components/tier/DeviceBindModal'
 import { LicenseGateway } from '../../components/license/LicenseGateway'
 import { ActivationCodeDialog } from '../../components/tier/ActivationCodeDialog'
 import { WelcomeStep5InstallReady } from '../../components/welcome/WelcomeStep5InstallReady'
-import {
-  DEFAULT_HARDWARE,
-  DEFAULT_WELCOME_SELECTION
-} from '../../components/welcome/welcome-types'
+import { DEFAULT_HARDWARE, DEFAULT_WELCOME_SELECTION } from '../../components/welcome/welcome-types'
 import { toast } from '../../components/common/Toast'
 
 // 轻量 mock 外部依赖，保留真实组件渲染链路
@@ -143,9 +137,7 @@ function installRegionBridge(initialState: AppRegionStateSnapshot) {
   }
 
   const licenseMock = {
-    getIdentCode: vi
-      .fn()
-      .mockResolvedValue('AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='),
+    getIdentCode: vi.fn().mockResolvedValue('AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='),
     activate: vi.fn().mockResolvedValue({ success: true }),
     getStatus: vi.fn().mockResolvedValue({ status: 'AUTHORIZED', source: 'offline_file' }),
     checkOnline: vi.fn().mockResolvedValue({ status: 'UNAUTHORIZED', error: 'offline' })
@@ -359,12 +351,8 @@ describe('Ticket 04: 双区登录 Tab、离线授权后置锁区闭环与动态�
         expect(regionMock.acknowledgeRestart).toHaveBeenCalledTimes(1)
       })
       expect(await screen.findByTestId('region-switching-notice')).toBeTruthy()
-      expect(
-        screen.getByText('正在为您切换至目标区域版本，应用即将自动重启...')
-      ).toBeTruthy()
-      expect(
-        screen.getByText('如果长时间未自动重启，请手动关闭并重新打开应用。')
-      ).toBeTruthy()
+      expect(screen.getByText('正在为您切换至目标区域版本，应用即将自动重启...')).toBeTruthy()
+      expect(screen.getByText('如果长时间未自动重启，请手动关闭并重新打开应用。')).toBeTruthy()
     })
 
     it('confirmAndActivate 返回失败信封时不进入成功态、不关闭弹窗并展示报错', async () => {
@@ -407,7 +395,9 @@ describe('Ticket 04: 双区登录 Tab、离线授权后置锁区闭环与动态�
       const onOpenChange = vi.fn()
 
       render(<DeviceBindModal open={true} onOpenChange={onOpenChange} allowClose={true} />)
-      expect(screen.queryByTestId('region-tabs')).toBeNull()
+      await waitFor(() => {
+        expect(screen.queryByTestId('region-tabs')).toBeNull()
+      })
       fireEvent.click(await screen.findByTestId('cancel-purchase-login-btn'))
       expect(onOpenChange).toHaveBeenCalledWith(false)
     })
