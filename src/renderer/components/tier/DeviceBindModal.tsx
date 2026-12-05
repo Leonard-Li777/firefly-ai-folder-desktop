@@ -207,7 +207,7 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
 
       try {
         if (!window.electronAPI?.deviceBind?.createCode) {
-          throw new Error('设备绑定接口未就绪')
+          throw new Error(t('设备绑定接口未就绪'))
         }
 
         // 先查询本机是否已参与过好友邀请活动
@@ -228,7 +228,7 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
         }
 
         if (!res.imageDataUrl || !res.imageDataUrl.startsWith('data:image/')) {
-          throw new Error('微信二维码生成未完成，请点击刷新重试')
+          throw new Error(t('微信二维码生成未完成，请点击刷新重试'))
         }
 
         setBindData({
@@ -969,10 +969,7 @@ export const DeviceBindModal: React.FC<DeviceBindModalProps> = props => {
     logPrefix: 'DeviceBindModal'
   })
 
-  const handleAuthCompleted = useCallback(
-    () => confirmRegion('login'),
-    [confirmRegion]
-  )
+  const handleAuthCompleted = useCallback(() => confirmRegion('login'), [confirmRegion])
 
   if (!hasRegionBridge) {
     if (getAppRegion() === 'intl') {

@@ -174,7 +174,7 @@ jobs:
   # Stage A.5: 独立安全门禁 (security-gate) — 按 target_sha + pro_sha 消除 TOCTOU
   # ==============================================================================
   security-gate:
-    name: 安全审计门禁 (Gitleaks + 生产依赖审计)
+    name: 安全与国际化审计门禁 (Gitleaks + 生产依赖 + i18n)
     needs: [plan]
     runs-on: ubuntu-latest
     steps:
@@ -239,6 +239,12 @@ jobs:
         run: |
           pnpm install --lockfile-only --no-frozen-lockfile
           node pro/scripts/audit-desktop-deps.js --prod
+
+      - name: 执行国际化合规发版门禁 (TS AST 扫描)
+        shell: bash
+        run: |
+          npm --prefix /tmp/i18n-audit-deps install --no-save --no-audit --no-fund typescript@5.9.3
+          NODE_PATH=/tmp/i18n-audit-deps/node_modules node scripts/audit-i18n-t.cjs
 
   build-macos:
     name: Build macOS (${{ matrix.name }})

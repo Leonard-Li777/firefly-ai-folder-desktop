@@ -81,6 +81,7 @@
     "bla:verify": "bla-agents verify out_build",
     "lint": "eslint . --ext .ts,.tsx,.js,.jsx",
     "typecheck": "tsc --noEmit",
+    "audit:i18n": "node scripts/audit-i18n-t.cjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "cross-env AI_ENGINE=llama.cpp pnpm build:prebuild && cross-env AI_ENGINE=llama.cpp node ../../scripts/test-electron.js run pro/tests/unit",

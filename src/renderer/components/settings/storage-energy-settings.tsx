@@ -215,7 +215,9 @@ export const StorageEnergySettings: React.FC = () => {
     try {
       const res = await cleanupOldDir()
       if (res.success) {
-        toast.success(t(`旧插件目录清理完成，已释放 ${formatBytes(res.freedBytes)} 空间`))
+        toast.success(
+          t('旧插件目录清理完成，已释放 {size} 空间', { size: formatBytes(res.freedBytes) })
+        )
       } else {
         toast.error(formatPluginErrorMessage({ code: res.errorCode || 'UNKNOWN_ERROR' }))
       }

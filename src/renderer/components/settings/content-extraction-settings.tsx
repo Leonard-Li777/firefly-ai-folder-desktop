@@ -25,7 +25,6 @@ import { useVoerkaI18n } from '@voerkai18n/react'
  */
 const HelpTooltip: React.FC<{ content: string }> = ({ content }) => {
   const [visible, setVisible] = useState(false)
-  const { t } = useVoerkaI18n(i18nScope)
   return (
     <span
       className="relative inline-flex items-center ml-1 cursor-pointer text-muted-foreground hover:text-foreground"
@@ -35,7 +34,7 @@ const HelpTooltip: React.FC<{ content: string }> = ({ content }) => {
       <HelpCircle className="h-3.5 w-3.5" />
       {visible && (
         <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 p-2 text-xs bg-popover text-popover-foreground border rounded-lg shadow-md z-50 pointer-events-none whitespace-normal normal-case leading-normal font-normal">
-          {t(content)}
+          {content}
         </span>
       )}
     </span>
@@ -118,8 +117,6 @@ export const ContentExtractionSettings: React.FC = () => {
 
     return () => clearTimeout(handler)
   }, [localMaxDocOcrItems])
-
-
 
   /**
    * 监听外部配置变更更新本地显示
@@ -408,7 +405,6 @@ export const ContentExtractionSettings: React.FC = () => {
                 </div>
               )}
             </div>
-
           </div>
 
           {/* 小节 2：OCR 识别与处理 */}
@@ -425,9 +421,7 @@ export const ContentExtractionSettings: React.FC = () => {
                   <Label htmlFor="image-ocr-switch" className="text-sm font-medium">
                     {t('开启图片OCR智能识别')}
                   </Label>
-                  <HelpTooltip
-                    content={t('毫秒级智能感知图片中是否有文本，有则进行OCR识别')}
-                  />
+                  <HelpTooltip content={t('毫秒级智能感知图片中是否有文本，有则进行OCR识别')} />
                 </div>
                 <p className="text-xs text-muted-foreground">
                   {t('毫秒级智能感知图片中是否有文本，有则进行OCR识别')}
@@ -459,8 +453,8 @@ export const ContentExtractionSettings: React.FC = () => {
                     {localMaxDocOcrItems === -1
                       ? t('不限')
                       : localMaxDocOcrItems === 0
-                      ? t('关闭 (0)')
-                      : `${localMaxDocOcrItems} ${t('项/页')}`}
+                        ? t('关闭 (0)')
+                        : `${localMaxDocOcrItems} ${t('项/页')}`}
                   </span>
                 </div>
               </div>
@@ -468,9 +462,7 @@ export const ContentExtractionSettings: React.FC = () => {
               {(() => {
                 const ticks = Array.from({ length: 31 }, (_, i) => i).concat([-1])
                 const currentIndex =
-                  ticks.indexOf(localMaxDocOcrItems) !== -1
-                    ? ticks.indexOf(localMaxDocOcrItems)
-                    : 0
+                  ticks.indexOf(localMaxDocOcrItems) !== -1 ? ticks.indexOf(localMaxDocOcrItems) : 0
 
                 return (
                   <div className="space-y-2 pt-1 pb-1 px-1">

@@ -1,4 +1,4 @@
-import { t } from '@app/languages'
+import { t as defaultT } from '@app/languages'
 
 export interface PluginAuthorInfo {
   author_code: 'official' | 'community' | 'third_party'
@@ -20,17 +20,12 @@ export function formatPluginAuthor(
   module?: PluginAuthorInfo | null,
   translate?: (key: string) => string
 ): string {
+  const t = translate ?? defaultT
   if (!module?.author_code || module.author_code === 'official') {
-    return translate ? translate('Firefly 官方') : t('Firefly 官方')
+    return t('Firefly 官方')
   }
   if (module.author_code === 'community') {
-    return (
-      module.author_name?.trim() ||
-      (translate ? translate('社区贡献（作者未提供）') : t('社区贡献（作者未提供）'))
-    )
+    return module.author_name?.trim() || t('社区贡献（作者未提供）')
   }
-  return (
-    module.author_name?.trim() ||
-    (translate ? translate('第三方插件（作者未提供）') : t('第三方插件（作者未提供）'))
-  )
+  return module.author_name?.trim() || t('第三方插件（作者未提供）')
 }
