@@ -1,0 +1,26 @@
+{
+  "version": "2.1.0",
+  "testedAt": "2026-12-05T12:08:13.570Z",
+  "targetVideo": "D:\\workspace\\firefly-ai-folder\\apps\\desktop\\tests\\work-folder\\video-samples\\non-existent-video.mp4",
+  "status": "SKIPPED",
+  "reason": "TIER3_EXTERNAL_ASSET_NOT_FOUND",
+  "exitCode": 0,
+  "probes": {
+    "TEST-E2E-09": {
+      "status": "SKIPPED",
+      "name": "教学视频低动态抽帧去重与 OCR 密集识别"
+    },
+    "TEST-E2E-10": {
+      "status": "SKIPPED",
+      "name": "长视频 50 分钟 ASR 转录与时间对齐"
+    },
+    "TEST-E2E-11": {
+      "status": "SKIPPED",
+      "name": "向量化入库吞吐基线监测 (Throughput SLA)"
+    },
+    "TEST-E2E-12": {
+      "status": "SKIPPED",
+      "name": "教学视频混合语义检索召回验证"
+    }
+  }
+}

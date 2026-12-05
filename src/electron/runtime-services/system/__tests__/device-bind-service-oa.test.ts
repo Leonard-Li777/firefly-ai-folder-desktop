@@ -6,6 +6,17 @@ const configMap = new Map<string, string>()
 const mockRpc = vi.fn()
 const mockFunctionsInvoke = vi.fn()
 
+vi.mock('electron', () => ({
+  app: {
+    getPath: () => ''
+  },
+  safeStorage: {
+    isEncryptionAvailable: () => false,
+    encryptString: (s: string) => Buffer.from(s),
+    decryptString: (b: Buffer) => b.toString('utf-8')
+  }
+}))
+
 vi.mock('@firefly/server', () => ({
   WORKSPACE_CONSTANTS: {
     SUPABASE_URL: 'https://mock.supabase.co',
@@ -67,10 +78,16 @@ vi.mock('../../../main/window', () => ({
   getMainWindow: () => null
 }))
 
-vi.mock('../../../main/worktree-env', () => ({
-  resolveAppRegion: () => 'cn',
-  resolveAuthTargetRegion: () => 'cn'
-}))
+vi.mock('../../../main/worktree-env', async importOriginal => {
+  const actual = await importOriginal<any>()
+  return {
+    ...actual,
+    resolveAppRegion: () => 'cn',
+    resolveAuthTargetRegion: () => 'cn',
+    isRegionConfirmed: () => true,
+    getCurrentAuthAttempt: () => null
+  }
+})
 
 import { DeviceBindService } from '../device-bind-service'
 
