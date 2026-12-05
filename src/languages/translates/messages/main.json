@@ -397,8 +397,8 @@
       "src/electron/main/ipc-handlers/ai-service.ts(16418-16433)",
       "src/electron/main/ipc-handlers/ai-service.ts(18256-18271)",
       "src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(2327-2342)",
-      "src/electron/main/ipc-handlers/virtual-directory.ts(20615-20630)",
-      "src/electron/main/ipc-handlers/virtual-directory.ts(43108-43123)"
+      "src/electron/main/ipc-handlers/virtual-directory.ts(20650-20665)",
+      "src/electron/main/ipc-handlers/virtual-directory.ts(43226-43241)"
     ],
     "$id": 7900,
     "$reviewed": {
@@ -451,7 +451,7 @@
       "src/electron/main/ipc-handlers/ai-service.ts(18981-19002)",
       "src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(2744-2765)",
       "src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(3089-3110)",
-      "src/electron/main/ipc-handlers/virtual-directory.ts(43514-43535)"
+      "src/electron/main/ipc-handlers/virtual-directory.ts(43632-43653)"
     ],
     "$id": 10179,
     "$reviewed": {
@@ -854,25 +854,25 @@
     "ko-KR": "가상 디렉터리 서비스가 초기화되지 않았습니다.",
     "$files": [
       "src/electron/main/ipc-handlers/virtual-directory-reorganize-ipc.ts(794-808)",
-      "src/electron/main/ipc-handlers/virtual-directory.ts(11938-11952)",
-      "src/electron/main/ipc-handlers/virtual-directory.ts(22774-22788)",
-      "src/electron/main/ipc-handlers/virtual-directory.ts(23361-23375)",
-      "src/electron/main/ipc-handlers/virtual-directory.ts(23996-24010)",
-      "src/electron/main/ipc-handlers/virtual-directory.ts(24792-24806)",
-      "src/electron/main/ipc-handlers/virtual-directory.ts(25147-25161)",
-      "src/electron/main/ipc-handlers/virtual-directory.ts(25414-25428)",
-      "src/electron/main/ipc-handlers/virtual-directory.ts(25649-25663)",
-      "src/electron/main/ipc-handlers/virtual-directory.ts(25925-25939)",
-      "src/electron/main/ipc-handlers/virtual-directory.ts(26238-26252)",
-      "src/electron/main/ipc-handlers/virtual-directory.ts(26540-26554)",
-      "src/electron/main/ipc-handlers/virtual-directory.ts(26842-26856)",
-      "src/electron/main/ipc-handlers/virtual-directory.ts(27097-27111)",
-      "src/electron/main/ipc-handlers/virtual-directory.ts(27346-27360)",
-      "src/electron/main/ipc-handlers/virtual-directory.ts(27611-27625)",
-      "src/electron/main/ipc-handlers/virtual-directory.ts(27899-27913)",
-      "src/electron/main/ipc-handlers/virtual-directory.ts(28151-28165)",
-      "src/electron/main/ipc-handlers/virtual-directory.ts(28384-28398)",
-      "src/electron/main/ipc-handlers/virtual-directory.ts(39864-39878)"
+      "src/electron/main/ipc-handlers/virtual-directory.ts(11973-11987)",
+      "src/electron/main/ipc-handlers/virtual-directory.ts(22809-22823)",
+      "src/electron/main/ipc-handlers/virtual-directory.ts(23431-23445)",
+      "src/electron/main/ipc-handlers/virtual-directory.ts(24066-24080)",
+      "src/electron/main/ipc-handlers/virtual-directory.ts(24862-24876)",
+      "src/electron/main/ipc-handlers/virtual-directory.ts(25217-25231)",
+      "src/electron/main/ipc-handlers/virtual-directory.ts(25484-25498)",
+      "src/electron/main/ipc-handlers/virtual-directory.ts(25719-25733)",
+      "src/electron/main/ipc-handlers/virtual-directory.ts(25995-26009)",
+      "src/electron/main/ipc-handlers/virtual-directory.ts(26308-26322)",
+      "src/electron/main/ipc-handlers/virtual-directory.ts(26610-26624)",
+      "src/electron/main/ipc-handlers/virtual-directory.ts(26912-26926)",
+      "src/electron/main/ipc-handlers/virtual-directory.ts(27167-27181)",
+      "src/electron/main/ipc-handlers/virtual-directory.ts(27416-27430)",
+      "src/electron/main/ipc-handlers/virtual-directory.ts(27681-27695)",
+      "src/electron/main/ipc-handlers/virtual-directory.ts(27969-27983)",
+      "src/electron/main/ipc-handlers/virtual-directory.ts(28221-28235)",
+      "src/electron/main/ipc-handlers/virtual-directory.ts(28454-28468)",
+      "src/electron/main/ipc-handlers/virtual-directory.ts(39956-39970)"
     ],
     "$id": 7678,
     "$reviewed": {
@@ -923,7 +923,7 @@
     "de-DE": "Virtuelles Verzeichnis existiert nicht",
     "fr-FR": "Le répertoire virtuel n'existe pas",
     "ko-KR": "가상 디렉터리가 존재하지 않습니다.",
-    "$files": ["src/electron/main/ipc-handlers/virtual-directory.ts(17517-17528)"],
+    "$files": ["src/electron/main/ipc-handlers/virtual-directory.ts(17552-17563)"],
     "$id": 7508,
     "$reviewed": {
       "ar-EG": "986031d1",
@@ -947,7 +947,7 @@
     "de-DE": "Arbeitsverzeichnis existiert nicht",
     "fr-FR": "Le répertoire de travail n'existe pas",
     "ko-KR": "작업 디렉토리가 존재하지 않습니다",
-    "$files": ["src/electron/main/ipc-handlers/virtual-directory.ts(17684-17695)"],
+    "$files": ["src/electron/main/ipc-handlers/virtual-directory.ts(17719-17730)"],
     "$id": 7509,
     "$reviewed": {
       "ar-EG": "317fa93b",
@@ -971,7 +971,7 @@
     "de-DE": "Echter Verzeichnisdienst nicht initialisiert",
     "fr-FR": "Service d'annuaire réel non initialisé",
     "ko-KR": "실제 디렉터리 서비스가 초기화되지 않았습니다.",
-    "$files": ["src/electron/main/ipc-handlers/virtual-directory.ts(18924-18938)"],
+    "$files": ["src/electron/main/ipc-handlers/virtual-directory.ts(18959-18973)"],
     "$id": 7510,
     "$reviewed": {
       "ar-EG": "f7d77793",
@@ -995,7 +995,7 @@
     "de-DE": "Kein Arbeitsverzeichnis festgelegt",
     "fr-FR": "Aucun répertoire de travail défini",
     "ko-KR": "작업 디렉터리가 설정되지 않았습니다.",
-    "$files": ["src/electron/main/ipc-handlers/virtual-directory.ts(28564-28575)"],
+    "$files": ["src/electron/main/ipc-handlers/virtual-directory.ts(28634-28645)"],
     "$id": 7679,
     "$reviewed": {
       "ar-EG": "41c8940c",
@@ -1020,15 +1020,15 @@
     "fr-FR": "Assembler un service d'annuaire réel non initialisé",
     "ko-KR": "실제 디렉터리 서비스 대조가 초기화되지 않았습니다.",
     "$files": [
-      "src/electron/main/ipc-handlers/virtual-directory.ts(28975-28991)",
-      "src/electron/main/ipc-handlers/virtual-directory.ts(30237-30253)",
-      "src/electron/main/ipc-handlers/virtual-directory.ts(31453-31469)",
-      "src/electron/main/ipc-handlers/virtual-directory.ts(31772-31788)",
-      "src/electron/main/ipc-handlers/virtual-directory.ts(32072-32088)",
-      "src/electron/main/ipc-handlers/virtual-directory.ts(32392-32408)",
-      "src/electron/main/ipc-handlers/virtual-directory.ts(32728-32744)",
-      "src/electron/main/ipc-handlers/virtual-directory.ts(33127-33143)",
-      "src/electron/main/ipc-handlers/virtual-directory.ts(33494-33510)"
+      "src/electron/main/ipc-handlers/virtual-directory.ts(29045-29061)",
+      "src/electron/main/ipc-handlers/virtual-directory.ts(30307-30323)",
+      "src/electron/main/ipc-handlers/virtual-directory.ts(31523-31539)",
+      "src/electron/main/ipc-handlers/virtual-directory.ts(31842-31858)",
+      "src/electron/main/ipc-handlers/virtual-directory.ts(32142-32158)",
+      "src/electron/main/ipc-handlers/virtual-directory.ts(32462-32478)",
+      "src/electron/main/ipc-handlers/virtual-directory.ts(32798-32814)",
+      "src/electron/main/ipc-handlers/virtual-directory.ts(33197-33213)",
+      "src/electron/main/ipc-handlers/virtual-directory.ts(33564-33580)"
     ],
     "$id": 10186,
     "$reviewed": {
@@ -1054,8 +1054,8 @@
     "fr-FR": "Pas assez de grains de feu",
     "ko-KR": "Firecores이 부족해요",
     "$files": [
-      "src/electron/main/ipc-handlers/virtual-directory.ts(29666-29674)",
-      "src/electron/main/ipc-handlers/virtual-directory.ts(31107-31115)"
+      "src/electron/main/ipc-handlers/virtual-directory.ts(29736-29744)",
+      "src/electron/main/ipc-handlers/virtual-directory.ts(31177-31185)"
     ],
     "$id": 10184,
     "$reviewed": {
@@ -1080,7 +1080,7 @@
     "de-DE": "Fehlende Arbeitsbereich-ID",
     "fr-FR": "ID d'espace de travail manquant",
     "ko-KR": "누락 된 작업 공간 아이디",
-    "$files": ["src/electron/main/ipc-handlers/virtual-directory.ts(40188-40200)"],
+    "$files": ["src/electron/main/ipc-handlers/virtual-directory.ts(40280-40292)"],
     "$id": 21563,
     "$reviewed": {
       "ar-EG": "435deec7",
@@ -1104,7 +1104,7 @@
     "de-DE": "Die Ausführung des intelligenten Clusters ist fehlgeschlagen oder die Anzahl der gültigen Vektordateien ist unzureichend",
     "fr-FR": "L'exécution du clustering intelligent a échoué ou le nombre de fichiers vectoriels valides est insuffisant",
     "ko-KR": "지능형 클러스터링 실행 실패 또는 유효한 벡터 파일 수가 부족합니다",
-    "$files": ["src/electron/main/ipc-handlers/virtual-directory.ts(41640-41662)"],
+    "$files": ["src/electron/main/ipc-handlers/virtual-directory.ts(41766-41788)"],
     "$id": 21564,
     "$reviewed": {
       "ar-EG": "d8d7b378",
@@ -1129,10 +1129,10 @@
     "fr-FR": "Service de contexte d'annuaire non initialisé",
     "ko-KR": "디렉터리 컨텍스트 서비스가 초기화되지 않았습니다.",
     "$files": [
-      "src/electron/main/ipc-handlers/virtual-directory.ts(44125-44140)",
-      "src/electron/main/ipc-handlers/virtual-directory.ts(47444-47459)",
-      "src/electron/main/ipc-handlers/virtual-directory.ts(48525-48540)",
-      "src/electron/main/ipc-handlers/virtual-directory.ts(49906-49921)"
+      "src/electron/main/ipc-handlers/virtual-directory.ts(44243-44258)",
+      "src/electron/main/ipc-handlers/virtual-directory.ts(47562-47577)",
+      "src/electron/main/ipc-handlers/virtual-directory.ts(48643-48658)",
+      "src/electron/main/ipc-handlers/virtual-directory.ts(50024-50039)"
     ],
     "$id": 7680,
     "$reviewed": {

@@ -3826,6 +3826,468 @@
       "ru-RU": "848c0590"
     }
   },
+  "系统图标与元数据": {
+    "en-US": "System icons and metadata",
+    "es-ES": "Iconos y metadatos del sistema",
+    "ar-EG": "أيقونات النظام وبيانات التعريف",
+    "pt-PT": "Ícones e metadados do sistema",
+    "ru-RU": "Системные значки и метаданные",
+    "ja-JP": "システムアイコンとメタデータ",
+    "de-DE": "Systemsymbole und Metadaten",
+    "fr-FR": "Icônes système et métadonnées",
+    "ko-KR": "시스템 아이콘 및 메타데이터",
+    "$files": ["src/renderer/components/file-explorer/hooks/usePreviewSession.ts(1403-1415)"],
+    "$id": 38323,
+    "$reviewed": {
+      "ar-EG": "1e58e501",
+      "de-DE": "5adf410d",
+      "en-US": "de199ed5",
+      "es-ES": "783f5734",
+      "fr-FR": "b841bdf8",
+      "ja-JP": "e2515977",
+      "ko-KR": "f85043b7",
+      "pt-PT": "e2a5db57",
+      "ru-RU": "5dc820e3"
+    }
+  },
+  "无法打开链接": {
+    "en-US": "Unable to open link",
+    "es-ES": "No se puede abrir el enlace",
+    "ar-EG": "غير قادر على فتح الرابط",
+    "pt-PT": "Não foi possível abrir o link",
+    "ru-RU": "Невозможно открыть ссылку",
+    "ja-JP": "リンクを開けません",
+    "de-DE": "Link kann nicht geöffnet werden",
+    "fr-FR": "Impossible d'ouvrir le lien",
+    "ko-KR": "링크를 열 수 없습니다",
+    "$files": ["src/renderer/components/file-explorer/header/NewsTicker.tsx(2723-2733)"],
+    "$id": 32789,
+    "$reviewed": {
+      "ar-EG": "10ae3810",
+      "de-DE": "14a1432e",
+      "en-US": "4d9a2e1c",
+      "es-ES": "211f3a8d",
+      "fr-FR": "76e9511d",
+      "ja-JP": "d8e500a1",
+      "ko-KR": "ac8d1fa6",
+      "pt-PT": "fb5eafe7",
+      "ru-RU": "0852e4d7"
+    }
+  },
+  "最新动态": {
+    "en-US": "Latest news",
+    "es-ES": "Últimas noticias",
+    "ar-EG": "آخر الأخبار",
+    "pt-PT": "Últimas notícias",
+    "ru-RU": "Последние новости",
+    "ja-JP": "最新ニュース",
+    "de-DE": "Neueste Nachrichten",
+    "fr-FR": "Dernières nouvelles",
+    "ko-KR": "최신 뉴스",
+    "$files": ["src/renderer/components/file-explorer/header/NewsTicker.tsx(4548-4556)"],
+    "$id": 32790,
+    "$reviewed": {
+      "ar-EG": "17c515bc",
+      "de-DE": "a280005f",
+      "en-US": "d1339861",
+      "es-ES": "f5bda4ee",
+      "fr-FR": "f5a7cb56",
+      "ja-JP": "18b3fc19",
+      "ko-KR": "9e68992d",
+      "pt-PT": "f2e12cef",
+      "ru-RU": "725944d5"
+    }
+  },
+  "AI 摘要功能已上线!": {
+    "en-US": "AI summary function is now online!",
+    "es-ES": "¡La función de resumen de IA ya está en línea!",
+    "ar-EG": "وظيفة ملخص الذكاء الاصطناعي متاحة الآن على الإنترنت!",
+    "pt-PT": "A função de resumo de IA agora está online!",
+    "ru-RU": "Функция сводки AI теперь онлайн!",
+    "ja-JP": "AI要約機能はオンラインです！",
+    "de-DE": "Die KI-Zusammenfassungsfunktion ist jetzt online!",
+    "fr-FR": "La fonction de résumé de l'IA est maintenant en ligne !",
+    "ko-KR": "AI 요약 기능이 온라인에 공개되었습니다!",
+    "$files": ["src/renderer/components/file-explorer/header/NewsTicker.tsx(6833-6848)"],
+    "$id": 32791,
+    "$reviewed": {
+      "ar-EG": "f9ab666c",
+      "de-DE": "7d9958e7",
+      "en-US": "72376af4",
+      "es-ES": "fb9066d9",
+      "fr-FR": "32849ae4",
+      "ja-JP": "53c114be",
+      "ko-KR": "1f77045b",
+      "pt-PT": "83807fcb",
+      "ru-RU": "ca6e7e05"
+    }
+  },
+  "仅列表": {
+    "en-US": "List only",
+    "es-ES": "Solo lista",
+    "ar-EG": "قائمة فقط",
+    "pt-PT": "Apenas lista",
+    "ru-RU": "Только список",
+    "ja-JP": "リストのみ",
+    "de-DE": "Nur Liste",
+    "fr-FR": "Liste uniquement",
+    "ko-KR": "목록 만",
+    "$files": [
+      "src/renderer/components/file-explorer/layout-switcher/layout-presets.ts(4387-4394)"
+    ],
+    "$id": 40886,
+    "$reviewed": {
+      "ar-EG": "d84f9bc6",
+      "de-DE": "002aa778",
+      "en-US": "6fe3e8d3",
+      "es-ES": "b6f78530",
+      "fr-FR": "6ee2a4a3",
+      "ja-JP": "8d4fd689",
+      "ko-KR": "f844f637",
+      "pt-PT": "5119d313",
+      "ru-RU": "62793673"
+    }
+  },
+  "列表+预览": {
+    "en-US": "List + preview",
+    "es-ES": "Lista + vista previa",
+    "ar-EG": "قائمة + معاينة",
+    "pt-PT": "Lista + pré-visualização",
+    "ru-RU": "Список + предварительный просмотр",
+    "ja-JP": "リスト+プレビュー",
+    "de-DE": "Liste + Vorschau",
+    "fr-FR": "Liste + aperçu",
+    "ko-KR": "목록+미리보기",
+    "$files": [
+      "src/renderer/components/file-explorer/layout-switcher/layout-presets.ts(4444-4453)"
+    ],
+    "$id": 40887,
+    "$reviewed": {
+      "ar-EG": "ef77ba3b",
+      "de-DE": "a02f5133",
+      "en-US": "c6882c21",
+      "es-ES": "290a2dc6",
+      "fr-FR": "e7504dbd",
+      "ja-JP": "0f4f209d",
+      "ko-KR": "5c46d336",
+      "pt-PT": "e2f79e85",
+      "ru-RU": "1d274cb7"
+    }
+  },
+  "列表+属性": {
+    "en-US": "List + attributes",
+    "es-ES": "Lista + atributos",
+    "ar-EG": "قائمة + سمات",
+    "pt-PT": "Lista + Atributos",
+    "ru-RU": "Список + атрибуты",
+    "ja-JP": "リスト+属性",
+    "de-DE": "Liste + Attribute",
+    "fr-FR": "Liste + attributs",
+    "ko-KR": "목록+속성",
+    "$files": [
+      "src/renderer/components/file-explorer/layout-switcher/layout-presets.ts(4503-4512)"
+    ],
+    "$id": 40888,
+    "$reviewed": {
+      "ar-EG": "ca88c264",
+      "de-DE": "2633d866",
+      "en-US": "31711b81",
+      "es-ES": "e464b886",
+      "fr-FR": "8c727345",
+      "ja-JP": "284547d9",
+      "ko-KR": "8e6bb9a4",
+      "pt-PT": "3a1d9c86",
+      "ru-RU": "f0565dac"
+    }
+  },
+  "品字布局": {
+    "en-US": "Character layout",
+    "es-ES": "Diseño de personajes",
+    "ar-EG": "تخطيط الشخصية",
+    "pt-PT": "Disposição dos caracteres",
+    "ru-RU": "Расположение символов",
+    "ja-JP": "キャラクターレイアウト",
+    "de-DE": "Zeichenlayout",
+    "fr-FR": "Disposition des personnages",
+    "ko-KR": "문자 레이아웃",
+    "$files": [
+      "src/renderer/components/file-explorer/layout-switcher/layout-presets.ts(4562-4570)"
+    ],
+    "$id": 40889,
+    "$reviewed": {
+      "ar-EG": "cfce1bde",
+      "de-DE": "b72eedca",
+      "en-US": "2d9e7f7a",
+      "es-ES": "776bb040",
+      "fr-FR": "11f3e6e8",
+      "ja-JP": "e2dfdf81",
+      "ko-KR": "7b898bc7",
+      "pt-PT": "cf03e775",
+      "ru-RU": "f38c8da7"
+    }
+  },
+  "全横排": {
+    "en-US": "Full horizontal row",
+    "es-ES": "Fila horizontal completa",
+    "ar-EG": "صف أفقي كامل",
+    "pt-PT": "Linha horizontal completa",
+    "ru-RU": "Полный горизонтальный ряд",
+    "ja-JP": "完全な横の列",
+    "de-DE": "Volle horizontale Reihe",
+    "fr-FR": "Rangée horizontale complète",
+    "ko-KR": "전체 수평 행",
+    "$files": [
+      "src/renderer/components/file-explorer/layout-switcher/layout-presets.ts(4615-4622)"
+    ],
+    "$id": 40890,
+    "$reviewed": {
+      "ar-EG": "d44b588a",
+      "de-DE": "6e5f54ce",
+      "en-US": "98b9d3bb",
+      "es-ES": "94604a22",
+      "fr-FR": "326484fe",
+      "ja-JP": "67d0498d",
+      "ko-KR": "6e6180ba",
+      "pt-PT": "4f419595",
+      "ru-RU": "ef469d33"
+    }
+  },
+  "三宫格": {
+    "en-US": "Sannomiya Grid",
+    "es-ES": "Rejilla de Sannomiya",
+    "ar-EG": "شبكة سانوميا",
+    "pt-PT": "Sannomiya Grid",
+    "ru-RU": "Сетка Санномии",
+    "ja-JP": "三ノ宮グリッド",
+    "de-DE": "Sannomiya-Gitter",
+    "fr-FR": "Grille de Sannomiya",
+    "ko-KR": "산노미야 그리드",
+    "$files": [
+      "src/renderer/components/file-explorer/layout-switcher/layout-presets.ts(4663-4670)"
+    ],
+    "$id": 40891,
+    "$reviewed": {
+      "ar-EG": "9d8e03c2",
+      "de-DE": "a1fd66e6",
+      "en-US": "29a6e6e5",
+      "es-ES": "18860f61",
+      "fr-FR": "967405cc",
+      "ja-JP": "19a07927",
+      "ko-KR": "bc2a8416",
+      "pt-PT": "29a6e6e5",
+      "ru-RU": "81ee91be"
+    }
+  },
+  "全竖排": {
+    "en-US": "Full vertical row",
+    "es-ES": "Fila vertical completa",
+    "ar-EG": "صف عمودي كامل",
+    "pt-PT": "Linha vertical completa",
+    "ru-RU": "Полный вертикальный ряд",
+    "ja-JP": "完全な縦の列",
+    "de-DE": "Volle vertikale Reihe",
+    "fr-FR": "Rangée verticale complète",
+    "ko-KR": "전체 수직 행",
+    "$files": [
+      "src/renderer/components/file-explorer/layout-switcher/layout-presets.ts(4718-4725)"
+    ],
+    "$id": 40892,
+    "$reviewed": {
+      "ar-EG": "7b6b7a61",
+      "de-DE": "45d4da2e",
+      "en-US": "02657dcf",
+      "es-ES": "049eb95d",
+      "fr-FR": "996a7f98",
+      "ja-JP": "949437dc",
+      "ko-KR": "3432f085",
+      "pt-PT": "10c0804a",
+      "ru-RU": "276671c7"
+    }
+  },
+  "默认布局": {
+    "en-US": "Default layout",
+    "es-ES": "Diseño predeterminado",
+    "ar-EG": "التخطيط الافتراضي",
+    "pt-PT": "Disposição predefinida",
+    "ru-RU": "Макет по умолчанию",
+    "ja-JP": "デフォルトレイアウト",
+    "de-DE": "Standard-Layout",
+    "fr-FR": "Disposition par défaut",
+    "ko-KR": "기본 레이아웃",
+    "$files": [
+      "src/renderer/components/file-explorer/layout-switcher/layout-presets.ts(4753-4761)"
+    ],
+    "$id": 40893,
+    "$reviewed": {
+      "ar-EG": "99781496",
+      "de-DE": "4b8d451a",
+      "en-US": "2ae3a928",
+      "es-ES": "6f02af45",
+      "fr-FR": "15e9463a",
+      "ja-JP": "2d866b79",
+      "ko-KR": "bbc71ff4",
+      "pt-PT": "525a0989",
+      "ru-RU": "b056dff1"
+    }
+  },
+  "布局切换": {
+    "en-US": "Layout switching",
+    "es-ES": "Cambio de diseño",
+    "ar-EG": "تبديل التخطيط",
+    "pt-PT": "Comutação da disposição",
+    "ru-RU": "Переключение макета",
+    "ja-JP": "レイアウトの切り替え",
+    "de-DE": "Layout-Umschaltung",
+    "fr-FR": "Commutation de mise en page",
+    "ko-KR": "레이아웃 전환",
+    "$files": [
+      "src/renderer/components/file-explorer/layout-switcher/LayoutSwitcherButtons.tsx(3890-3898)"
+    ],
+    "$id": 40894,
+    "$reviewed": {
+      "ar-EG": "55d35bc7",
+      "de-DE": "55cd968a",
+      "en-US": "ea9eacc4",
+      "es-ES": "8fe28dbb",
+      "fr-FR": "b2cbb93b",
+      "ja-JP": "2b1ab881",
+      "ko-KR": "9b828dce",
+      "pt-PT": "6a507f6d",
+      "ru-RU": "d4a1abb6"
+    }
+  },
+  "更多布局": {
+    "en-US": "More layout",
+    "es-ES": "Más diseño",
+    "ar-EG": "المزيد من التخطيط",
+    "pt-PT": "Mais layout",
+    "ru-RU": "Больше макета",
+    "ja-JP": "より多くのレイアウト",
+    "de-DE": "Mehr Layout",
+    "fr-FR": "Plus de mise en page",
+    "ko-KR": "더 많은 레이아웃",
+    "$files": [
+      "src/renderer/components/file-explorer/layout-switcher/LayoutSwitcherButtons.tsx(5707-5715)",
+      "src/renderer/components/file-explorer/layout-switcher/LayoutSwitcherButtons.tsx(5776-5784)"
+    ],
+    "$id": 40895,
+    "$reviewed": {
+      "ar-EG": "2767f295",
+      "de-DE": "99ddaa54",
+      "en-US": "6f220b27",
+      "es-ES": "810e0d57",
+      "fr-FR": "8309ab75",
+      "ja-JP": "ee77e109",
+      "ko-KR": "406b07e1",
+      "pt-PT": "3591c5e3",
+      "ru-RU": "129d81b5"
+    }
+  },
+  "选择页面布局": {
+    "en-US": "Select page layout",
+    "es-ES": "Seleccionar diseño de página",
+    "ar-EG": "حدد تخطيط الصفحة",
+    "pt-PT": "Selecionar layout da página",
+    "ru-RU": "Выберите макет страницы",
+    "ja-JP": "ページレイアウトの選択",
+    "de-DE": "Seitenlayout auswählen",
+    "fr-FR": "Sélectionner la mise en page",
+    "ko-KR": "페이지 레이아웃 선택",
+    "$files": [
+      "src/renderer/components/file-explorer/layout-switcher/LayoutSwitcherButtons.tsx(6690-6700)",
+      "src/renderer/components/file-explorer/layout-switcher/LayoutSwitcherButtons.tsx(7366-7376)"
+    ],
+    "$id": 40896,
+    "$reviewed": {
+      "ar-EG": "54691f24",
+      "de-DE": "b561ec97",
+      "en-US": "e3ae2583",
+      "es-ES": "5d6ba637",
+      "fr-FR": "52cba19b",
+      "ja-JP": "81a4fa6a",
+      "ko-KR": "14a7ed25",
+      "pt-PT": "a9acec03",
+      "ru-RU": "62e19b53"
+    }
+  },
+  "快捷工具": {
+    "en-US": "Quick tools",
+    "es-ES": "Herramientas rápidas",
+    "ar-EG": "أدوات سريعة",
+    "pt-PT": "Ferramentas rápidas",
+    "ru-RU": "Быстрые инструменты",
+    "ja-JP": "クイックツール",
+    "de-DE": "Schnelle Werkzeuge",
+    "fr-FR": "Outils rapides",
+    "ko-KR": "빠른 도구",
+    "$files": [
+      "src/renderer/components/file-explorer/layout-switcher/LayoutSwitcherButtons.tsx(9531-9539)"
+    ],
+    "$id": 41008,
+    "$reviewed": {
+      "ar-EG": "0df068ae",
+      "de-DE": "ec385891",
+      "en-US": "c4ad7e8e",
+      "es-ES": "4b1c90dc",
+      "fr-FR": "e4aadf46",
+      "ja-JP": "83b95233",
+      "ko-KR": "ae89c7b8",
+      "pt-PT": "2d0d103c",
+      "ru-RU": "fca5b86f"
+    }
+  },
+  "分析队列": {
+    "en-US": "Analysis queue",
+    "es-ES": "Cola de análisis",
+    "ar-EG": "صف التحليل",
+    "pt-PT": "Fila de análise",
+    "ru-RU": "Очередь анализа",
+    "ja-JP": "キューの分析",
+    "de-DE": "Analysewarteschlange",
+    "fr-FR": "File d'attente d'analyse",
+    "ko-KR": "분석 대기열",
+    "$files": [
+      "src/renderer/components/file-explorer/layout-switcher/LayoutSwitcherButtons.tsx(10445-10453)"
+    ],
+    "$id": 41009,
+    "$reviewed": {
+      "ar-EG": "09ff2eaa",
+      "de-DE": "76c527b7",
+      "en-US": "fe704100",
+      "es-ES": "24cd8462",
+      "fr-FR": "0a002856",
+      "ja-JP": "529e0d6e",
+      "ko-KR": "1666cf58",
+      "pt-PT": "d0553b0f",
+      "ru-RU": "78f97b35"
+    }
+  },
+  "重置布局": {
+    "en-US": "Reset layout",
+    "es-ES": "Restablecer diseño",
+    "ar-EG": "إعادة تعيين التخطيط",
+    "pt-PT": "Redefinir layout",
+    "ru-RU": "сбросить макет",
+    "ja-JP": "レイアウトをリセットする",
+    "de-DE": "Layout zurücksetzen",
+    "fr-FR": "Réinitialiser la mise en page",
+    "ko-KR": "레이아웃 재설정",
+    "$files": [
+      "src/renderer/components/file-explorer/layout-switcher/LayoutSwitcherButtons.tsx(11325-11333)"
+    ],
+    "$id": 41010,
+    "$reviewed": {
+      "ar-EG": "79ae1eb2",
+      "de-DE": "c6e86f54",
+      "en-US": "5179087c",
+      "es-ES": "b3e09cf1",
+      "fr-FR": "b97ff5b9",
+      "ja-JP": "c7047f45",
+      "ko-KR": "e0b4deab",
+      "pt-PT": "28f04150",
+      "ru-RU": "4dbee8d8"
+    }
+  },
   "推荐": {
     "en-US": "Recommend",
     "es-ES": "Recomendar",
@@ -4262,468 +4724,6 @@
       "ko-KR": "84a997a9",
       "pt-PT": "3af180ad",
       "ru-RU": "d4611f98"
-    }
-  },
-  "无法打开链接": {
-    "en-US": "Unable to open link",
-    "es-ES": "No se puede abrir el enlace",
-    "ar-EG": "غير قادر على فتح الرابط",
-    "pt-PT": "Não foi possível abrir o link",
-    "ru-RU": "Невозможно открыть ссылку",
-    "ja-JP": "リンクを開けません",
-    "de-DE": "Link kann nicht geöffnet werden",
-    "fr-FR": "Impossible d'ouvrir le lien",
-    "ko-KR": "링크를 열 수 없습니다",
-    "$files": ["src/renderer/components/file-explorer/header/NewsTicker.tsx(2723-2733)"],
-    "$id": 32789,
-    "$reviewed": {
-      "ar-EG": "10ae3810",
-      "de-DE": "14a1432e",
-      "en-US": "4d9a2e1c",
-      "es-ES": "211f3a8d",
-      "fr-FR": "76e9511d",
-      "ja-JP": "d8e500a1",
-      "ko-KR": "ac8d1fa6",
-      "pt-PT": "fb5eafe7",
-      "ru-RU": "0852e4d7"
-    }
-  },
-  "最新动态": {
-    "en-US": "Latest news",
-    "es-ES": "Últimas noticias",
-    "ar-EG": "آخر الأخبار",
-    "pt-PT": "Últimas notícias",
-    "ru-RU": "Последние новости",
-    "ja-JP": "最新ニュース",
-    "de-DE": "Neueste Nachrichten",
-    "fr-FR": "Dernières nouvelles",
-    "ko-KR": "최신 뉴스",
-    "$files": ["src/renderer/components/file-explorer/header/NewsTicker.tsx(4548-4556)"],
-    "$id": 32790,
-    "$reviewed": {
-      "ar-EG": "17c515bc",
-      "de-DE": "a280005f",
-      "en-US": "d1339861",
-      "es-ES": "f5bda4ee",
-      "fr-FR": "f5a7cb56",
-      "ja-JP": "18b3fc19",
-      "ko-KR": "9e68992d",
-      "pt-PT": "f2e12cef",
-      "ru-RU": "725944d5"
-    }
-  },
-  "AI 摘要功能已上线!": {
-    "en-US": "AI summary function is now online!",
-    "es-ES": "¡La función de resumen de IA ya está en línea!",
-    "ar-EG": "وظيفة ملخص الذكاء الاصطناعي متاحة الآن على الإنترنت!",
-    "pt-PT": "A função de resumo de IA agora está online!",
-    "ru-RU": "Функция сводки AI теперь онлайн!",
-    "ja-JP": "AI要約機能はオンラインです！",
-    "de-DE": "Die KI-Zusammenfassungsfunktion ist jetzt online!",
-    "fr-FR": "La fonction de résumé de l'IA est maintenant en ligne !",
-    "ko-KR": "AI 요약 기능이 온라인에 공개되었습니다!",
-    "$files": ["src/renderer/components/file-explorer/header/NewsTicker.tsx(6833-6848)"],
-    "$id": 32791,
-    "$reviewed": {
-      "ar-EG": "f9ab666c",
-      "de-DE": "7d9958e7",
-      "en-US": "72376af4",
-      "es-ES": "fb9066d9",
-      "fr-FR": "32849ae4",
-      "ja-JP": "53c114be",
-      "ko-KR": "1f77045b",
-      "pt-PT": "83807fcb",
-      "ru-RU": "ca6e7e05"
-    }
-  },
-  "系统图标与元数据": {
-    "en-US": "System icons and metadata",
-    "es-ES": "Iconos y metadatos del sistema",
-    "ar-EG": "أيقونات النظام وبيانات التعريف",
-    "pt-PT": "Ícones e metadados do sistema",
-    "ru-RU": "Системные значки и метаданные",
-    "ja-JP": "システムアイコンとメタデータ",
-    "de-DE": "Systemsymbole und Metadaten",
-    "fr-FR": "Icônes système et métadonnées",
-    "ko-KR": "시스템 아이콘 및 메타데이터",
-    "$files": ["src/renderer/components/file-explorer/hooks/usePreviewSession.ts(1403-1415)"],
-    "$id": 38323,
-    "$reviewed": {
-      "ar-EG": "1e58e501",
-      "de-DE": "5adf410d",
-      "en-US": "de199ed5",
-      "es-ES": "783f5734",
-      "fr-FR": "b841bdf8",
-      "ja-JP": "e2515977",
-      "ko-KR": "f85043b7",
-      "pt-PT": "e2a5db57",
-      "ru-RU": "5dc820e3"
-    }
-  },
-  "仅列表": {
-    "en-US": "List only",
-    "es-ES": "Solo lista",
-    "ar-EG": "قائمة فقط",
-    "pt-PT": "Apenas lista",
-    "ru-RU": "Только список",
-    "ja-JP": "リストのみ",
-    "de-DE": "Nur Liste",
-    "fr-FR": "Liste uniquement",
-    "ko-KR": "목록 만",
-    "$files": [
-      "src/renderer/components/file-explorer/layout-switcher/layout-presets.ts(4387-4394)"
-    ],
-    "$id": 40886,
-    "$reviewed": {
-      "ar-EG": "d84f9bc6",
-      "de-DE": "002aa778",
-      "en-US": "6fe3e8d3",
-      "es-ES": "b6f78530",
-      "fr-FR": "6ee2a4a3",
-      "ja-JP": "8d4fd689",
-      "ko-KR": "f844f637",
-      "pt-PT": "5119d313",
-      "ru-RU": "62793673"
-    }
-  },
-  "列表+预览": {
-    "en-US": "List + preview",
-    "es-ES": "Lista + vista previa",
-    "ar-EG": "قائمة + معاينة",
-    "pt-PT": "Lista + pré-visualização",
-    "ru-RU": "Список + предварительный просмотр",
-    "ja-JP": "リスト+プレビュー",
-    "de-DE": "Liste + Vorschau",
-    "fr-FR": "Liste + aperçu",
-    "ko-KR": "목록+미리보기",
-    "$files": [
-      "src/renderer/components/file-explorer/layout-switcher/layout-presets.ts(4444-4453)"
-    ],
-    "$id": 40887,
-    "$reviewed": {
-      "ar-EG": "ef77ba3b",
-      "de-DE": "a02f5133",
-      "en-US": "c6882c21",
-      "es-ES": "290a2dc6",
-      "fr-FR": "e7504dbd",
-      "ja-JP": "0f4f209d",
-      "ko-KR": "5c46d336",
-      "pt-PT": "e2f79e85",
-      "ru-RU": "1d274cb7"
-    }
-  },
-  "列表+属性": {
-    "en-US": "List + attributes",
-    "es-ES": "Lista + atributos",
-    "ar-EG": "قائمة + سمات",
-    "pt-PT": "Lista + Atributos",
-    "ru-RU": "Список + атрибуты",
-    "ja-JP": "リスト+属性",
-    "de-DE": "Liste + Attribute",
-    "fr-FR": "Liste + attributs",
-    "ko-KR": "목록+속성",
-    "$files": [
-      "src/renderer/components/file-explorer/layout-switcher/layout-presets.ts(4503-4512)"
-    ],
-    "$id": 40888,
-    "$reviewed": {
-      "ar-EG": "ca88c264",
-      "de-DE": "2633d866",
-      "en-US": "31711b81",
-      "es-ES": "e464b886",
-      "fr-FR": "8c727345",
-      "ja-JP": "284547d9",
-      "ko-KR": "8e6bb9a4",
-      "pt-PT": "3a1d9c86",
-      "ru-RU": "f0565dac"
-    }
-  },
-  "品字布局": {
-    "en-US": "Character layout",
-    "es-ES": "Diseño de personajes",
-    "ar-EG": "تخطيط الشخصية",
-    "pt-PT": "Disposição dos caracteres",
-    "ru-RU": "Расположение символов",
-    "ja-JP": "キャラクターレイアウト",
-    "de-DE": "Zeichenlayout",
-    "fr-FR": "Disposition des personnages",
-    "ko-KR": "문자 레이아웃",
-    "$files": [
-      "src/renderer/components/file-explorer/layout-switcher/layout-presets.ts(4562-4570)"
-    ],
-    "$id": 40889,
-    "$reviewed": {
-      "ar-EG": "cfce1bde",
-      "de-DE": "b72eedca",
-      "en-US": "2d9e7f7a",
-      "es-ES": "776bb040",
-      "fr-FR": "11f3e6e8",
-      "ja-JP": "e2dfdf81",
-      "ko-KR": "7b898bc7",
-      "pt-PT": "cf03e775",
-      "ru-RU": "f38c8da7"
-    }
-  },
-  "全横排": {
-    "en-US": "Full horizontal row",
-    "es-ES": "Fila horizontal completa",
-    "ar-EG": "صف أفقي كامل",
-    "pt-PT": "Linha horizontal completa",
-    "ru-RU": "Полный горизонтальный ряд",
-    "ja-JP": "完全な横の列",
-    "de-DE": "Volle horizontale Reihe",
-    "fr-FR": "Rangée horizontale complète",
-    "ko-KR": "전체 수평 행",
-    "$files": [
-      "src/renderer/components/file-explorer/layout-switcher/layout-presets.ts(4615-4622)"
-    ],
-    "$id": 40890,
-    "$reviewed": {
-      "ar-EG": "d44b588a",
-      "de-DE": "6e5f54ce",
-      "en-US": "98b9d3bb",
-      "es-ES": "94604a22",
-      "fr-FR": "326484fe",
-      "ja-JP": "67d0498d",
-      "ko-KR": "6e6180ba",
-      "pt-PT": "4f419595",
-      "ru-RU": "ef469d33"
-    }
-  },
-  "三宫格": {
-    "en-US": "Sannomiya Grid",
-    "es-ES": "Rejilla de Sannomiya",
-    "ar-EG": "شبكة سانوميا",
-    "pt-PT": "Sannomiya Grid",
-    "ru-RU": "Сетка Санномии",
-    "ja-JP": "三ノ宮グリッド",
-    "de-DE": "Sannomiya-Gitter",
-    "fr-FR": "Grille de Sannomiya",
-    "ko-KR": "산노미야 그리드",
-    "$files": [
-      "src/renderer/components/file-explorer/layout-switcher/layout-presets.ts(4663-4670)"
-    ],
-    "$id": 40891,
-    "$reviewed": {
-      "ar-EG": "9d8e03c2",
-      "de-DE": "a1fd66e6",
-      "en-US": "29a6e6e5",
-      "es-ES": "18860f61",
-      "fr-FR": "967405cc",
-      "ja-JP": "19a07927",
-      "ko-KR": "bc2a8416",
-      "pt-PT": "29a6e6e5",
-      "ru-RU": "81ee91be"
-    }
-  },
-  "全竖排": {
-    "en-US": "Full vertical row",
-    "es-ES": "Fila vertical completa",
-    "ar-EG": "صف عمودي كامل",
-    "pt-PT": "Linha vertical completa",
-    "ru-RU": "Полный вертикальный ряд",
-    "ja-JP": "完全な縦の列",
-    "de-DE": "Volle vertikale Reihe",
-    "fr-FR": "Rangée verticale complète",
-    "ko-KR": "전체 수직 행",
-    "$files": [
-      "src/renderer/components/file-explorer/layout-switcher/layout-presets.ts(4718-4725)"
-    ],
-    "$id": 40892,
-    "$reviewed": {
-      "ar-EG": "7b6b7a61",
-      "de-DE": "45d4da2e",
-      "en-US": "02657dcf",
-      "es-ES": "049eb95d",
-      "fr-FR": "996a7f98",
-      "ja-JP": "949437dc",
-      "ko-KR": "3432f085",
-      "pt-PT": "10c0804a",
-      "ru-RU": "276671c7"
-    }
-  },
-  "默认布局": {
-    "en-US": "Default layout",
-    "es-ES": "Diseño predeterminado",
-    "ar-EG": "التخطيط الافتراضي",
-    "pt-PT": "Disposição predefinida",
-    "ru-RU": "Макет по умолчанию",
-    "ja-JP": "デフォルトレイアウト",
-    "de-DE": "Standard-Layout",
-    "fr-FR": "Disposition par défaut",
-    "ko-KR": "기본 레이아웃",
-    "$files": [
-      "src/renderer/components/file-explorer/layout-switcher/layout-presets.ts(4753-4761)"
-    ],
-    "$id": 40893,
-    "$reviewed": {
-      "ar-EG": "99781496",
-      "de-DE": "4b8d451a",
-      "en-US": "2ae3a928",
-      "es-ES": "6f02af45",
-      "fr-FR": "15e9463a",
-      "ja-JP": "2d866b79",
-      "ko-KR": "bbc71ff4",
-      "pt-PT": "525a0989",
-      "ru-RU": "b056dff1"
-    }
-  },
-  "布局切换": {
-    "en-US": "Layout switching",
-    "es-ES": "Cambio de diseño",
-    "ar-EG": "تبديل التخطيط",
-    "pt-PT": "Comutação da disposição",
-    "ru-RU": "Переключение макета",
-    "ja-JP": "レイアウトの切り替え",
-    "de-DE": "Layout-Umschaltung",
-    "fr-FR": "Commutation de mise en page",
-    "ko-KR": "레이아웃 전환",
-    "$files": [
-      "src/renderer/components/file-explorer/layout-switcher/LayoutSwitcherButtons.tsx(3890-3898)"
-    ],
-    "$id": 40894,
-    "$reviewed": {
-      "ar-EG": "55d35bc7",
-      "de-DE": "55cd968a",
-      "en-US": "ea9eacc4",
-      "es-ES": "8fe28dbb",
-      "fr-FR": "b2cbb93b",
-      "ja-JP": "2b1ab881",
-      "ko-KR": "9b828dce",
-      "pt-PT": "6a507f6d",
-      "ru-RU": "d4a1abb6"
-    }
-  },
-  "更多布局": {
-    "en-US": "More layout",
-    "es-ES": "Más diseño",
-    "ar-EG": "المزيد من التخطيط",
-    "pt-PT": "Mais layout",
-    "ru-RU": "Больше макета",
-    "ja-JP": "より多くのレイアウト",
-    "de-DE": "Mehr Layout",
-    "fr-FR": "Plus de mise en page",
-    "ko-KR": "더 많은 레이아웃",
-    "$files": [
-      "src/renderer/components/file-explorer/layout-switcher/LayoutSwitcherButtons.tsx(5707-5715)",
-      "src/renderer/components/file-explorer/layout-switcher/LayoutSwitcherButtons.tsx(5776-5784)"
-    ],
-    "$id": 40895,
-    "$reviewed": {
-      "ar-EG": "2767f295",
-      "de-DE": "99ddaa54",
-      "en-US": "6f220b27",
-      "es-ES": "810e0d57",
-      "fr-FR": "8309ab75",
-      "ja-JP": "ee77e109",
-      "ko-KR": "406b07e1",
-      "pt-PT": "3591c5e3",
-      "ru-RU": "129d81b5"
-    }
-  },
-  "选择页面布局": {
-    "en-US": "Select page layout",
-    "es-ES": "Seleccionar diseño de página",
-    "ar-EG": "حدد تخطيط الصفحة",
-    "pt-PT": "Selecionar layout da página",
-    "ru-RU": "Выберите макет страницы",
-    "ja-JP": "ページレイアウトの選択",
-    "de-DE": "Seitenlayout auswählen",
-    "fr-FR": "Sélectionner la mise en page",
-    "ko-KR": "페이지 레이아웃 선택",
-    "$files": [
-      "src/renderer/components/file-explorer/layout-switcher/LayoutSwitcherButtons.tsx(6690-6700)",
-      "src/renderer/components/file-explorer/layout-switcher/LayoutSwitcherButtons.tsx(7366-7376)"
-    ],
-    "$id": 40896,
-    "$reviewed": {
-      "ar-EG": "54691f24",
-      "de-DE": "b561ec97",
-      "en-US": "e3ae2583",
-      "es-ES": "5d6ba637",
-      "fr-FR": "52cba19b",
-      "ja-JP": "81a4fa6a",
-      "ko-KR": "14a7ed25",
-      "pt-PT": "a9acec03",
-      "ru-RU": "62e19b53"
-    }
-  },
-  "快捷工具": {
-    "en-US": "Quick tools",
-    "es-ES": "Herramientas rápidas",
-    "ar-EG": "أدوات سريعة",
-    "pt-PT": "Ferramentas rápidas",
-    "ru-RU": "Быстрые инструменты",
-    "ja-JP": "クイックツール",
-    "de-DE": "Schnelle Werkzeuge",
-    "fr-FR": "Outils rapides",
-    "ko-KR": "빠른 도구",
-    "$files": [
-      "src/renderer/components/file-explorer/layout-switcher/LayoutSwitcherButtons.tsx(9531-9539)"
-    ],
-    "$id": 41008,
-    "$reviewed": {
-      "ar-EG": "0df068ae",
-      "de-DE": "ec385891",
-      "en-US": "c4ad7e8e",
-      "es-ES": "4b1c90dc",
-      "fr-FR": "e4aadf46",
-      "ja-JP": "83b95233",
-      "ko-KR": "ae89c7b8",
-      "pt-PT": "2d0d103c",
-      "ru-RU": "fca5b86f"
-    }
-  },
-  "分析队列": {
-    "en-US": "Analysis queue",
-    "es-ES": "Cola de análisis",
-    "ar-EG": "صف التحليل",
-    "pt-PT": "Fila de análise",
-    "ru-RU": "Очередь анализа",
-    "ja-JP": "キューの分析",
-    "de-DE": "Analysewarteschlange",
-    "fr-FR": "File d'attente d'analyse",
-    "ko-KR": "분석 대기열",
-    "$files": [
-      "src/renderer/components/file-explorer/layout-switcher/LayoutSwitcherButtons.tsx(10445-10453)"
-    ],
-    "$id": 41009,
-    "$reviewed": {
-      "ar-EG": "09ff2eaa",
-      "de-DE": "76c527b7",
-      "en-US": "fe704100",
-      "es-ES": "24cd8462",
-      "fr-FR": "0a002856",
-      "ja-JP": "529e0d6e",
-      "ko-KR": "1666cf58",
-      "pt-PT": "d0553b0f",
-      "ru-RU": "78f97b35"
-    }
-  },
-  "重置布局": {
-    "en-US": "Reset layout",
-    "es-ES": "Restablecer diseño",
-    "ar-EG": "إعادة تعيين التخطيط",
-    "pt-PT": "Redefinir layout",
-    "ru-RU": "сбросить макет",
-    "ja-JP": "レイアウトをリセットする",
-    "de-DE": "Layout zurücksetzen",
-    "fr-FR": "Réinitialiser la mise en page",
-    "ko-KR": "레이아웃 재설정",
-    "$files": [
-      "src/renderer/components/file-explorer/layout-switcher/LayoutSwitcherButtons.tsx(11325-11333)"
-    ],
-    "$id": 41010,
-    "$reviewed": {
-      "ar-EG": "79ae1eb2",
-      "de-DE": "c6e86f54",
-      "en-US": "5179087c",
-      "es-ES": "b3e09cf1",
-      "fr-FR": "b97ff5b9",
-      "ja-JP": "c7047f45",
-      "ko-KR": "e0b4deab",
-      "pt-PT": "28f04150",
-      "ru-RU": "4dbee8d8"
     }
   }
 }

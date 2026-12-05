@@ -9169,13 +9169,8 @@ export default {
   '28302': 'Configuration du moteur de recherche',
   '28303': 'Moteur génératif',
   '28304': "Mots d'invite génératifs",
-  '28306': "Le moteur génératif ne fonctionne pas et le service AI n'est pas prêt",
   '28307': '[Moteur de recherche] Prêt pour le service Omni',
   '28308': '[Moteur de recherche] Le service Omni ne fonctionne pas',
-  '28309':
-    "Actuellement, il s'agit d'un moteur de récupération intégré. Il est recommandé de configurer un moteur génératif. Après configuration, les résultats de l'analyse peuvent être améliorés. Cliquez pour entrer dans la configuration.",
-  '28310':
-    "Actuellement, il s'agit d'un moteur de récupération intégré. Il est recommandé de configurer un moteur génératif. Après configuration, les résultats de l'analyse peuvent être améliorés.",
   '28311': 'Moteur de recherche sémantique de base',
   '28312': "Singleton requis · Les deux choix s'excluent mutuellement",
   '28315': 'Sélection radio en option · Effet mutuellement exclusif',
@@ -11505,7 +11500,6 @@ export default {
   '33510': "Aucun fichier correspondant trouvé, tous les {count} fichiers réservés à l'affichage",
   '33511': 'Filtrer les résultats',
   '33512': 'Fichiers restants',
-  '33513': 'Le moteur d’IA générative ne démarre pas et est passivement dégradé !',
   '33514':
     "Facultatif : après l'avoir activé, vous pouvez obtenir une compréhension plus précise du contenu et une expérience d'organisation intelligente.",
   '33515': 'Activer maintenant',
@@ -11722,6 +11716,20 @@ export default {
     'La liste complète des dépendances et la déclaration de licence sont soumises au code source Warehouse package.json et à chaque licence de projet.',
   '35079': 'Ouvrir ce clip dans un lecteur externe',
   '35080': 'Analyse trop lente ? Changer les paramètres du moteur',
+  '35089': 'MiniCPM5-15B-A2.5B-Modèle open source non censuré.',
+  '35090': 'Modèle open source MiniCPM5-15B-A2.5B.',
+  '35091': 'Moteur générateur non installé',
+  '35092': 'Moteur génératif à configurer',
+  '35093': 'Moteur générateur non démarré',
+  '35094':
+    "Actuellement, un tri intelligent de base est intégré, et l'installation d'un moteur génératif peut encore améliorer l'effet de reconnaissance et de tri.",
+  '35095':
+    "Améliorations facultatives : après avoir téléchargé le modèle, vous pouvez obtenir une compréhension plus précise du contenu et une expérience d'organisation intelligente.",
+  '35096':
+    "En utilisant actuellement le moteur de base intégré, l'activation du moteur génératif peut encore améliorer l'effet d'analyse",
+  '35097':
+    "Après avoir installé le moteur génératif, vous pouvez obtenir une compréhension plus précise du contenu et une expérience d'organisation intelligente.",
+  '35098': 'Installer maintenant',
   '36052': 'Bibliothèque de conception UI/UX',
   '36059': '03-Jeton de conception et variables',
   '36063': "03-Illustrations et matériel d'autocollants",
