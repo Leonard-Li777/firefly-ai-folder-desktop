@@ -237,7 +237,7 @@ html:lang(fr) :where(body) {
 /* 4. 英文环境下交互按钮 of 最小宽度安全 Fallback（特异性为 0）
    注意：
    - 排除 role="checkbox" 的复选框按钮。
-   - 排除带有 w-8/p-0/rounded-full 类名特征的纯图标按钮，以防破坏窗口控制和导航等小控件的排版尺寸。
+   - 排除带有 w-8/p-0/px-0/min-w-0/rounded-full 类名特征的纯图标或窄轨按钮，以防破坏窗口控制和侧边栏折叠导航等小控件的排版尺寸（否则在 w-[52px] 侧栏内会被撑宽至 120px 并将居中图标挤出可视区）。
    - 排除 text-xs 小字号按钮（如分析队列头部工具栏按钮 Pause/Retry/Clear 等），
      这类按钮已是紧凑型设计，不应被强制 120px，否则多个按钮叠加会导致容器横向溢出。
    - 排除 h-7 高度按钮（shadcn size="sm" 覆写场景，同为紧凑工具栏按钮）。
@@ -246,41 +246,41 @@ html:lang(en)
   :where(
     button:not([role='checkbox']):not([role='switch']):not([class*='w-8']):not([class*='w-9']):not(
         [class*='w-10']
-      ):not([class*='size-']):not([class*='p-0']):not([class*='p-1']):not([class*='p-2']):not(
-        [class*='rounded-full']
-      ):not(:has(.sr-only)):not([class*='material-icons']):not([class*='text-xs']):not(
-        [class*='h-7']
-      )
+      ):not([class*='size-']):not([class*='p-0']):not([class*='px-0']):not([class*='p-1']):not(
+        [class*='p-2']
+      ):not([class*='min-w-0']):not([class*='rounded-full']):not(:has(.sr-only)):not(
+        [class*='material-icons']
+      ):not([class*='text-xs']):not([class*='h-7'])
   ),
 html:lang(de)
   :where(
     button:not([role='checkbox']):not([role='switch']):not([class*='w-8']):not([class*='w-9']):not(
         [class*='w-10']
-      ):not([class*='size-']):not([class*='p-0']):not([class*='p-1']):not([class*='p-2']):not(
-        [class*='rounded-full']
-      ):not(:has(.sr-only)):not([class*='material-icons']):not([class*='text-xs']):not(
-        [class*='h-7']
-      )
+      ):not([class*='size-']):not([class*='p-0']):not([class*='px-0']):not([class*='p-1']):not(
+        [class*='p-2']
+      ):not([class*='min-w-0']):not([class*='rounded-full']):not(:has(.sr-only)):not(
+        [class*='material-icons']
+      ):not([class*='text-xs']):not([class*='h-7'])
   ),
 html:lang(es)
   :where(
     button:not([role='checkbox']):not([role='switch']):not([class*='w-8']):not([class*='w-9']):not(
         [class*='w-10']
-      ):not([class*='size-']):not([class*='p-0']):not([class*='p-1']):not([class*='p-2']):not(
-        [class*='rounded-full']
-      ):not(:has(.sr-only)):not([class*='material-icons']):not([class*='text-xs']):not(
-        [class*='h-7']
-      )
+      ):not([class*='size-']):not([class*='p-0']):not([class*='px-0']):not([class*='p-1']):not(
+        [class*='p-2']
+      ):not([class*='min-w-0']):not([class*='rounded-full']):not(:has(.sr-only)):not(
+        [class*='material-icons']
+      ):not([class*='text-xs']):not([class*='h-7'])
   ),
 html:lang(fr)
   :where(
     button:not([role='checkbox']):not([role='switch']):not([class*='w-8']):not([class*='w-9']):not(
         [class*='w-10']
-      ):not([class*='size-']):not([class*='p-0']):not([class*='p-1']):not([class*='p-2']):not(
-        [class*='rounded-full']
-      ):not(:has(.sr-only)):not([class*='material-icons']):not([class*='text-xs']):not(
-        [class*='h-7']
-      )
+      ):not([class*='size-']):not([class*='p-0']):not([class*='px-0']):not([class*='p-1']):not(
+        [class*='p-2']
+      ):not([class*='min-w-0']):not([class*='rounded-full']):not(:has(.sr-only)):not(
+        [class*='material-icons']
+      ):not([class*='text-xs']):not([class*='h-7'])
   ),
 html:lang(en) :where(.btn),
 html:lang(de) :where(.btn),
