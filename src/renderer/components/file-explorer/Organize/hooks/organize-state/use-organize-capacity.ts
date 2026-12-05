@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { LogCategory, logger } from '@firefly/shared'
+import { DEFAULT_ORGANIZE_CAPACITY_LIMIT, LogCategory, logger } from '@firefly/shared'
 import i18nScope from '@app/languages'
 import { useVoerkaI18n } from '@voerkai18n/react'
 import { toast } from '../../../../common/Toast'
@@ -30,7 +30,8 @@ export function useOrganizeCapacity({ rawToOrganizeCount }: UseOrganizeCapacityP
 
   // ─── 配置中心：单次整理容量上限（默认 3,000）与切片/穿透控制 ──────────────────
   // R-20 双层 getter 硬规则：渲染层禁止 getState().getConfigValue()，统一经 useConfigValue 取活值
-  const organizeCapacityLimit = useConfigValue<number>('ORGANIZE_CAPACITY_LIMIT') ?? 20000
+  const organizeCapacityLimit =
+    useConfigValue<number>('ORGANIZE_CAPACITY_LIMIT') ?? DEFAULT_ORGANIZE_CAPACITY_LIMIT
   const organizeFileLimitOverride = useOrganizeStore(s => s.organizeFileLimitOverride)
   const setOrganizeFileLimitOverride = useOrganizeStore(s => s.setOrganizeFileLimitOverride)
   const bypassCapacityLimit = useOrganizeStore(s => s.bypassCapacityLimit)
