@@ -26,7 +26,15 @@ import { resolveWelcomeGateState, type WelcomeGateModuleLike } from './lib/welco
 // PRD-0044（S5）：InitialSetupOverlay / GpuDriverOverlay / ModelDownloadProgress / use-model-download
 // 等模型下载与本地切换残留 UI 已随「模型激活归萤核AI引擎独占」整体清退
 import { LicenseGateway } from './components/license/LicenseGateway'
-import { i18nScope } from '@app/languages'
+import { i18nScope, t } from '@app/languages'
+import { useAppRegion } from './lib/app-region'
+import {
+  probeRegionWithTimeout,
+  resolveGateRoutingDecision,
+  RENDERER_PROBE_TIMEOUT_MS,
+  type RendererProbeOutcome
+} from './lib/region-startup-gate'
+import { openMarketingPricingUrl } from './lib/marketing-link'
 import { useAIModelStore } from './stores/app-store'
 import { useModelStore } from './stores/model-store'
 import {
@@ -180,7 +188,25 @@ const App: React.FC = () => {
     status: string
     error?: string
     canOffline?: boolean
+    source?: string
   } | null>(null)
+
+  const regionState = useAppRegion()
+  const [probeOutcome, setProbeOutcome] = useState<RendererProbeOutcome | null>(null)
+  const [userForcedOfflineGateway, setUserForcedOfflineGateway] = useState(false)
+  const [userForcedOnlineLogin, setUserForcedOnlineLogin] = useState(false)
+  const [isRetryingStartup, setIsRetryingStartup] = useState(false)
+  const [isLoginForPurchase, setIsLoginForPurchase] = useState(false)
+  const loginOpenedForPurchaseRef = useRef(false)
+  const hasStartedProbeRef = useRef(false)
+  const isAppMountedRef = useRef(true)
+
+  useEffect(() => {
+    isAppMountedRef.current = true
+    return () => {
+      isAppMountedRef.current = false
+    }
+  }, [])
 
   const tierCanOffline = useTierStore(s => s.computed_limits?.can_offline === true)
 
@@ -210,11 +236,12 @@ const App: React.FC = () => {
     }
   }, [])
 
-  // 首次启动时检测当前设备是否已绑定微信小程序账号（未登录强制扫码绑定，不可跳过）
-  // 离线/未授权检测优先：保证如果离线的话，弹出的是离线弹层，而不是登录；
-  // 仅在授权状态确认且为 AUTHORIZED 时才检测设备绑定
+  // 首次启动时检测当前设备是否已绑定账号（离线授权文件显式放行免登录直入主界面）
   useEffect(() => {
     let isMounted = true
+    if (licenseInfo?.source === 'offline_file') {
+      return
+    }
     if (licenseInfo?.status !== 'AUTHORIZED') {
       return
     }
@@ -258,7 +285,62 @@ const App: React.FC = () => {
       isMounted = false
       window.removeEventListener('firefly:device-unbound', handleDeviceUnbound)
     }
-  }, [licenseInfo?.status])
+  }, [licenseInfo?.source, licenseInfo?.status])
+
+  // 离线授权后置交易登录唤起与 purchase:resume 自动续跳
+  useEffect(() => {
+    const handleOpenRegionLogin = (event: Event) => {
+      const detail = (event as CustomEvent<{ forPurchase?: boolean }>).detail
+      const forPurchase = Boolean(detail?.forPurchase)
+      loginOpenedForPurchaseRef.current = forPurchase
+      setIsLoginForPurchase(forPurchase)
+      setUserForcedOfflineGateway(false)
+      setUserForcedOnlineLogin(true)
+      setIsDeviceBindOpen(true)
+    }
+    window.addEventListener('firefly:open-region-login', handleOpenRegionLogin)
+    const unsubscribeResume = window.electronAPI?.purchase?.onResume?.(intent => {
+      if (!intent?.action) return
+      loginOpenedForPurchaseRef.current = false
+      setIsLoginForPurchase(false)
+      void openMarketingPricingUrl(intent.action as any, { skipPurchaseGuard: true })
+    })
+    return () => {
+      window.removeEventListener('firefly:open-region-login', handleOpenRegionLogin)
+      unsubscribeResume?.()
+    }
+  }, [setIsDeviceBindOpen])
+
+  const handleRetryDeferredStartup = useCallback(async () => {
+    if (isRetryingStartup || !window.electronAPI?.region?.retryDeferredStartup) return
+    setIsRetryingStartup(true)
+    try {
+      const res = await window.electronAPI.region.retryDeferredStartup()
+      if (res && res.ok === false) {
+        toast.error(t('重试启动失败，请稍后再试'))
+      }
+    } catch (err) {
+      logger.warn(LogCategory.RENDERER, '[App] 重试后台服务启动失败:', err)
+      toast.error(t('重试启动失败，请稍后再试'))
+    } finally {
+      setIsRetryingStartup(false)
+    }
+  }, [isRetryingStartup])
+
+  const handleDeviceBindOpenChange = useCallback(
+    (nextOpen: boolean) => {
+      setIsDeviceBindOpen(nextOpen)
+      if (!nextOpen) {
+        setUserForcedOnlineLogin(false)
+        setIsLoginForPurchase(false)
+        if (loginOpenedForPurchaseRef.current && !regionState.accountLinked) {
+          loginOpenedForPurchaseRef.current = false
+          toast.info(t('购买道具需要先登录账号'))
+        }
+      }
+    },
+    [regionState.accountLinked, setIsDeviceBindOpen]
+  )
 
   useEffect(() => {
     if (currentPath === '/' || currentPath === '/real-directory') {
@@ -425,6 +507,31 @@ const App: React.FC = () => {
   useEffect(() => {
     startupPhaseRef.current = startupPhase
   }, [startupPhase])
+
+  // Spec §2.4 / Ticket 04：欢迎向导完成且区域未确认时执行一次性带 2000ms 超时兜底的网络探测分流
+  // 放在 startupPhase 声明之后避免 TDZ，并用 hasStartedProbeRef 保证只触发一次，绝不因阶段切换覆盖超时结果
+  useEffect(() => {
+    if (regionState.confirmed) {
+      setUserForcedOfflineGateway(false)
+      setUserForcedOnlineLogin(false)
+      return
+    }
+    if (startupPhase === 'config' || hasStartedProbeRef.current) {
+      return
+    }
+    const probeApi = window.electronAPI?.region?.probe
+    if (!probeApi) {
+      return
+    }
+    hasStartedProbeRef.current = true
+    void probeRegionWithTimeout(() => probeApi(), {
+      timeoutMs: RENDERER_PROBE_TIMEOUT_MS
+    }).then(outcome => {
+      if (isAppMountedRef.current) {
+        setProbeOutcome(outcome)
+      }
+    })
+  }, [regionState.confirmed, startupPhase])
   // R-11：startupMessage 死状态与 renderStartupScreen 已删除（从未渲染，消除启动期整树重渲染）
   const forceConfigFlagConsumedRef = useRef(false)
   // PRD-0044（S5 提前摘除）：模型下载完成"立即激活"确认弹窗链删除，模型激活归萤核AI引擎独占
@@ -1046,26 +1153,61 @@ const App: React.FC = () => {
     )
   }
 
-  // 进入主界面后，如果授权未通过则显示弹层（能到达此处已通过 startupPhase === 'config' 早返回；
-  // 再叠加 hasDeterminedPhaseRef 防止冷启动判定完成前闪现授权弹层）
-  const showLicenseOverlay =
-    hasDeterminedPhaseRef.current &&
-    licenseInfo?.status != null &&
-    licenseInfo.status !== 'AUTHORIZED' &&
-    licenseInfo.status !== 'LOCAL_GRACE_PENDING'
+  // 进入主界面后，按区域启动分流与防门禁死锁规则决定授权弹层与登录弹层（Spec §2.4 / Ticket 04）
+  const gateDecision = resolveGateRoutingDecision({
+    hasDeterminedPhase: hasDeterminedPhaseRef.current,
+    regionConfirmed: regionState.confirmed,
+    probeOutcome,
+    licenseStatus: licenseInfo?.status,
+    licenseSource: licenseInfo?.source,
+    userForcedOfflineGateway,
+    userForcedOnlineLogin
+  })
+  const showLicenseOverlay = gateDecision.showLicenseOverlay
 
   return (
     <ErrorBoundary>
       <div className="app h-screen flex flex-col overflow-hidden">
         <CrossRegionNoticeBanner />
+        {regionState.startupPhase === 'degraded' && (
+          <div
+            data-testid="region-degraded-banner"
+            className="relative z-[10050] w-full px-4 py-2 bg-amber-500/15 border-b border-amber-500/30 text-xs text-foreground flex items-center justify-between gap-3 shrink-0"
+          >
+            <span>{t('部分基础服务启动受阻，您可以点击重试以恢复完整功能。')}</span>
+            <button
+              type="button"
+              data-testid="region-degraded-retry-btn"
+              disabled={isRetryingStartup}
+              onClick={() => void handleRetryDeferredStartup()}
+              className="px-2.5 py-1 rounded-md bg-amber-600 text-white font-semibold hover:bg-amber-700 disabled:opacity-60 cursor-pointer shrink-0"
+            >
+              {isRetryingStartup ? t('正在重试...') : t('立即重试')}
+            </button>
+          </div>
+        )}
         {showLicenseOverlay && (
           <LicenseGateway
-            status={licenseInfo?.status as any}
+            status={(licenseInfo?.status as any) || 'UNAUTHORIZED'}
             error={licenseInfo?.error}
             canOffline={licenseInfo?.canOffline}
-            onActivated={() => {
-              logger.info(LogCategory.RENDERER, '授权成功，正在刷新页面...')
-              window.location.reload()
+            suggestedRegion={probeOutcome?.suggestedRegion}
+            onSwitchToOnlineLogin={() => {
+              setUserForcedOfflineGateway(false)
+              setUserForcedOnlineLogin(true)
+              setIsDeviceBindOpen(true)
+            }}
+            onActivated={async () => {
+              logger.info(LogCategory.RENDERER, '授权成功，正在刷新授权状态...')
+              setUserForcedOfflineGateway(false)
+              try {
+                const refreshed = await window.electronAPI?.license?.getStatus?.()
+                if (refreshed) {
+                  setLicenseInfo(refreshed)
+                }
+              } catch (err) {
+                logger.warn(LogCategory.RENDERER, '[App] 授权激活后刷新状态失败:', err)
+              }
             }}
           />
         )}
@@ -1155,8 +1297,19 @@ const App: React.FC = () => {
         />
         <UpdateNotification />
         <DeviceBindModal
-          open={isDeviceBindOpen && !showLicenseOverlay && licenseInfo?.status === 'AUTHORIZED'}
-          onOpenChange={setIsDeviceBindOpen}
+          open={
+            (isDeviceBindOpen || gateDecision.shouldAutoOpenBindModal) &&
+            !showLicenseOverlay &&
+            (licenseInfo?.status === 'AUTHORIZED' || gateDecision.exemptBindAuthorizedGuard)
+          }
+          onOpenChange={handleDeviceBindOpenChange}
+          allowClose={isLoginForPurchase}
+          suggestedRegion={probeOutcome?.suggestedRegion}
+          onSwitchToOfflineLicense={() => {
+            setUserForcedOnlineLogin(false)
+            setUserForcedOfflineGateway(true)
+            setIsDeviceBindOpen(false)
+          }}
         />
 
         {/* AI服务错误对话框（R-05 LazyMount；回调经 getState 取稳定 action） */}

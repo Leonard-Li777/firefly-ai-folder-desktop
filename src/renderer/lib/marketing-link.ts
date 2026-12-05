@@ -2,12 +2,15 @@ import {
   encodeMachineIdToRef,
   encodeMachineIdToBase64,
   getSiteDomain,
-  getSiteHosts
+  getSiteHosts,
+  logger,
+  LogCategory
 } from '@firefly/shared'
 import { openExternalLink } from './external-link'
-import i18nScope from '@src/languages'
+import i18nScope, { t } from '@src/languages'
 import { useConfigStore } from '../stores/config-store'
-import { getAppRegion, type AppRegion } from './app-region'
+import { getAppRegion, getAppRegionStateSnapshot, type AppRegion } from './app-region'
+import { toast } from '../components/common/Toast'
 
 export type MarketingAction = 'upgrade_pro' | 'buy_firecores' | 'enterprise'
 
@@ -127,15 +130,147 @@ export function resolveDevCreemUrl(urlStr: string): string {
  *
  * 区域判定见 `lib/app-region.ts`，域名表见 `@firefly/shared` 的 `SITE_DOMAINS`（双端唯一事实源）。
  */
-export function getOfficialSiteDomain(): string {
-  return getSiteDomain(getAppRegion())
+export function getOfficialSiteDomain(region?: AppRegion): string {
+  return getSiteDomain(region ?? getAppRegion())
 }
 
 /**
  * 获取当前区域官网根地址（无尾斜杠），供拼接 /pricing、/download 等子路径使用
  */
-export function getOfficialSiteOrigin(): string {
-  return getOfficialSiteDomain().replace(/\/+$/, '')
+export function getOfficialSiteOrigin(region?: AppRegion): string {
+  return getOfficialSiteDomain(region).replace(/\/+$/, '')
+}
+
+const OFFLINE_DOWNLOAD_LANG_MAP: Record<string, string> = {
+  'zh-cn': 'zh-CN',
+  zh: 'zh-CN',
+  'zh-tw': 'zh-TW',
+  'zh-hk': 'zh-TW',
+  'zh-mo': 'zh-TW',
+  'en-us': 'en',
+  'en-gb': 'en',
+  en: 'en',
+  'ja-jp': 'ja',
+  ja: 'ja',
+  'ko-kr': 'ko',
+  ko: 'ko',
+  'fr-fr': 'fr',
+  fr: 'fr',
+  'de-de': 'de',
+  de: 'de',
+  'es-es': 'es',
+  es: 'es',
+  'ru-ru': 'ru',
+  ru: 'ru',
+  'pt-pt': 'pt',
+  'pt-br': 'pt',
+  pt: 'pt',
+  'ar-eg': 'ar',
+  ar: 'ar'
+}
+
+/**
+ * 规范化拼接离线总包官网直链（Spec §2.5 / Ticket 04）：
+ * `${origin}/${lang}/download/offline#offline-bundle`，未命中语言表时按区域显式回退默认语言（cn -> zh-CN, intl -> en）。
+ */
+export function buildOfflineBundleDownloadUrl(
+  region: AppRegion,
+  activeLanguage?: string | null
+): string {
+  const origin = getOfficialSiteOrigin(region)
+  const key = (activeLanguage ?? '').trim().toLowerCase()
+  const mappedLang = OFFLINE_DOWNLOAD_LANG_MAP[key] ?? (region === 'cn' ? 'zh-CN' : 'en')
+  return `${origin}/${mappedLang}/download/offline#offline-bundle`
+}
+
+const KNOWN_BLOCKED_PURCHASE_ACTIONS = new Set<string>([
+  'buy_firecores',
+  'upgrade_pro',
+  'buy_item',
+  'checkout',
+  'purchase'
+])
+
+/**
+ * 离线授权后置交易拦截放行白名单（Spec §2.5 / Ticket 04）：
+ * - 仅放行：无 action 的纯定价浏览 与 enterprise 说明浏览；
+ * - 已知交易动作（buy_firecores / upgrade_pro / 道具购买 / 应用内结算）一律拦截；
+ * - 一切未知 action 均记录 logger.warn 并默认拦截（fail-closed）。
+ */
+export function shouldBlockPurchaseAction(action?: string | null): boolean {
+  const normalized = (action ?? '').trim()
+  if (!normalized || normalized === 'enterprise') {
+    return false
+  }
+  if (KNOWN_BLOCKED_PURCHASE_ACTIONS.has(normalized)) {
+    return true
+  }
+  logger.warn(
+    LogCategory.RENDERER,
+    `[MarketingLink] 未知的购买 action="${normalized}"，按安全默认策略拦截并要求登录`
+  )
+  return true
+}
+
+export interface PurchaseGuardOptions {
+  isBound?: boolean
+  skipActionCheck?: boolean
+  probeOnline?: () => Promise<boolean>
+  setPendingIntent?: (intent: { action: string }) => Promise<unknown>
+  openLoginModal?: () => void
+  openExternal?: (url: string) => Promise<void>
+}
+
+/**
+ * 统一交易入口前置守卫（Spec §2.5 / Ticket 04）：
+ * 离线轻提示“购买道具需要先联网”；在线未绑定账号则登记 10 分钟 TTL 待续跳意图并唤起锁区登录弹窗。
+ */
+export async function guardAndOpenPurchaseAction(
+  action?: string,
+  options: PurchaseGuardOptions = {}
+): Promise<'allowed' | 'blocked_offline' | 'blocked_login_required'> {
+  const shouldBlock = options.skipActionCheck ? true : shouldBlockPurchaseAction(action)
+  if (!shouldBlock || options.isBound === true) {
+    const urlStr = await getMarketingPricingUrl(action as MarketingAction | undefined)
+    if (options.openExternal) {
+      await options.openExternal(urlStr)
+    } else {
+      await openExternalLink(urlStr)
+    }
+    return 'allowed'
+  }
+
+  let online = true
+  if (options.probeOnline) {
+    online = await options.probeOnline()
+  } else if (typeof window !== 'undefined' && window.electronAPI?.region?.probe) {
+    try {
+      const probeRes = await window.electronAPI.region.probe()
+      online = Boolean(probeRes?.ok && probeRes.result?.online)
+    } catch {
+      online = false
+    }
+  }
+
+  if (!online) {
+    toast.info(t('购买道具需要先联网'))
+    return 'blocked_offline'
+  }
+
+  const intentPayload = { action: String(action || 'upgrade_pro') }
+  if (options.setPendingIntent) {
+    await options.setPendingIntent(intentPayload)
+  } else if (typeof window !== 'undefined' && window.electronAPI?.purchase?.setPendingIntent) {
+    await window.electronAPI.purchase.setPendingIntent(intentPayload)
+  }
+
+  if (options.openLoginModal) {
+    options.openLoginModal()
+  } else if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('firefly:open-region-login', { detail: { forPurchase: true } }))
+  }
+
+  return 'blocked_login_required'
 }
 
 /**
@@ -311,8 +446,27 @@ export async function getMarketingPricingUrl(
  *
  * @param action 可选的行为参数 (upgrade_pro | buy_firecores | enterprise)
  */
-export async function openMarketingPricingUrl(action?: MarketingAction) {
+export async function openMarketingPricingUrl(
+  action?: MarketingAction,
+  options?: { skipPurchaseGuard?: boolean }
+) {
   try {
+    const hasRegionBridge =
+      typeof window !== 'undefined' && Boolean(window.electronAPI?.region?.probe)
+    if (!options?.skipPurchaseGuard && hasRegionBridge && shouldBlockPurchaseAction(action)) {
+      const regionSnap = getAppRegionStateSnapshot()
+      let isBound = !(regionSnap.confirmedBy === 'offline_license' && !regionSnap.accountLinked)
+      try {
+        const statusRes = await window.electronAPI?.deviceBind?.getStatus?.()
+        if (statusRes && statusRes.success) {
+          isBound = Boolean(statusRes.bound)
+        }
+      } catch {}
+      if (!isBound) {
+        await guardAndOpenPurchaseAction(action, { isBound: false, skipActionCheck: true })
+        return
+      }
+    }
     const urlStr = await getMarketingPricingUrl(action)
     console.log('[MarketingLink] Opening marketing pricing page:', urlStr)
     await openExternalLink(urlStr)

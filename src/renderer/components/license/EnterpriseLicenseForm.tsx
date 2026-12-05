@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react'
+import React, { useState, useEffect, useMemo, useRef } from 'react'
 import { intervalToDuration } from 'date-fns'
 import { formatDateTime } from '@firefly/shared'
 import QRCode from 'qrcode'
@@ -44,6 +44,8 @@ export interface EnterpriseLicenseFormProps {
   onDraftChange: (draft: string) => void
   onBack: () => void
   onActivated?: () => void
+  onConfirmRegion?: () => Promise<'ok' | 'switching' | 'error'>
+  isRegionSubmitting?: boolean
   tier?: 'pro' | 'enterprise'
 }
 
@@ -60,6 +62,8 @@ export const EnterpriseLicenseForm: React.FC<EnterpriseLicenseFormProps> = ({
   onDraftChange,
   onBack,
   onActivated,
+  onConfirmRegion,
+  isRegionSubmitting = false,
   tier = 'enterprise'
 }) => {
   const [isActivating, setIsActivating] = useState(false)
@@ -67,6 +71,16 @@ export const EnterpriseLicenseForm: React.FC<EnterpriseLicenseFormProps> = ({
   const [isSuccess, setIsSuccess] = useState(false)
   const [expiryDate, setExpiryDate] = useState<string | null>(null)
   const [timeLeft, setTimeLeft] = useState<string>('')
+  const activatedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (activatedTimerRef.current) {
+        clearTimeout(activatedTimerRef.current)
+        activatedTimerRef.current = null
+      }
+    }
+  }, [])
 
   // 国内版二维码 Tab 切换（纯同步状态，零异步竞态）
   const [qrTab, setQrTab] = useState<DomesticQrTab>('miniprogram_pay')
@@ -251,6 +265,14 @@ export const EnterpriseLicenseForm: React.FC<EnterpriseLicenseFormProps> = ({
     try {
       const result = await window.electronAPI!.license.activate(cleanCode)
       if (result.success) {
+        const regionOutcome = await onConfirmRegion?.()
+        if (regionOutcome === 'switching') {
+          return
+        }
+        if (regionOutcome === 'error') {
+          setError(t('区域确认失败，请稍后重试'))
+          return
+        }
         setIsSuccess(true)
         const statusResult = await window.electronAPI!.license.getStatus()
         if (statusResult.expiry) {
@@ -260,7 +282,7 @@ export const EnterpriseLicenseForm: React.FC<EnterpriseLicenseFormProps> = ({
         await useTierStore.getState().fetchProfile()
         fireCelebration()
         toast.success(tier === 'pro' ? t('Pro 版授权激活成功！') : t('企业版授权激活成功！'))
-        setTimeout(() => {
+        activatedTimerRef.current = setTimeout(() => {
           if (onActivated) onActivated()
         }, 5000)
       } else {
@@ -594,8 +616,9 @@ export const EnterpriseLicenseForm: React.FC<EnterpriseLicenseFormProps> = ({
           />
           <Button
             type="button"
+            data-testid="enterprise-license-activate-btn"
             onClick={handleActivate}
-            disabled={isActivating || licenseDraft.length < LICENSE_MIN_LENGTH}
+            disabled={isActivating || isRegionSubmitting || licenseDraft.length < LICENSE_MIN_LENGTH}
             className="shrink-0 h-9 px-5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-xs rounded-xl shadow-md shadow-emerald-600/20 active:scale-95 transition cursor-pointer"
           >
             {isActivating ? (

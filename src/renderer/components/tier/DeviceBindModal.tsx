@@ -16,9 +16,9 @@ import {
 import { useTierStore } from '../../stores/tier-store'
 import { toast } from '../common/Toast'
 import { DeviceEvictDialog } from './DeviceEvictDialog'
-import { IntlDeviceBindModal } from './IntlDeviceBindModal'
+import { IntlDeviceBindModal, type RegionConfirmOutcome } from './IntlDeviceBindModal'
 import { extractInvitationCodeInput } from '../../lib/marketing-link'
-import { getAppRegion } from '../../lib/app-region'
+import { getAppRegion, useAppRegion, type AppRegion } from '../../lib/app-region'
 import { t } from '@app/languages'
 
 const oaQrImageUrl = new URL('../../assets/official-account-qr.jpg', import.meta.url).href
@@ -27,9 +27,20 @@ const OA_FOLLOW_PASSCODE = '7394'
 // Phase 1 国内版聚焦公众号口令单一流；邮箱验证码保留在代码中供 Phase 2 阿里云 DirectMail 就绪后开启
 const ENABLE_EMAIL_BINDING = false
 
-interface DeviceBindModalProps {
+export interface DeviceBindModalProps {
   open: boolean
   onOpenChange: (open: boolean) => void
+  allowClose?: boolean
+  onSwitchToOfflineLicense?: () => void
+  suggestedRegion?: AppRegion | null
+}
+
+interface CnDeviceBindModalProps extends DeviceBindModalProps {
+  regionTabHeader?: React.ReactNode
+  footerExtra?: React.ReactNode
+  switchingNotice?: React.ReactNode
+  isRegionSubmitting?: boolean
+  onAuthCompleted?: () => Promise<RegionConfirmOutcome> | RegionConfirmOutcome
 }
 
 interface BindCodeData {
@@ -87,7 +98,16 @@ function formatErrorMessage(err?: string, fallbackMessage?: string): string {
   return fallbackMessage || err || t('网络开小差了，请点击重试')
 }
 
-const CnDeviceBindModal: React.FC<DeviceBindModalProps> = ({ open, onOpenChange }) => {
+const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
+  open,
+  onOpenChange,
+  allowClose = false,
+  regionTabHeader,
+  footerExtra,
+  switchingNotice,
+  isRegionSubmitting = false,
+  onAuthCompleted
+}) => {
   // R-20：整店订阅改稳定细粒度 selector（action 引用稳定）
   const syncFromCloud = useTierStore(s => s.syncFromCloud)
   const [step, setStep] = useState<BindStep>('qr_loading')
@@ -109,12 +129,22 @@ const CnDeviceBindModal: React.FC<DeviceBindModalProps> = ({ open, onOpenChange 
 
   const pollTimerRef = useRef<NodeJS.Timeout | null>(null)
   const cooldownTimerRef = useRef<NodeJS.Timeout | null>(null)
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const loadRequestIdRef = useRef<number>(0)
 
   const stopPolling = useCallback(() => {
     if (pollTimerRef.current) {
       clearInterval(pollTimerRef.current)
       pollTimerRef.current = null
+    }
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current) {
+        clearTimeout(closeTimerRef.current)
+        closeTimerRef.current = null
+      }
     }
   }, [])
 
@@ -227,6 +257,18 @@ const CnDeviceBindModal: React.FC<DeviceBindModalProps> = ({ open, onOpenChange 
             if (pollRes?.success) {
               if (pollRes.status === 'bound' && pollRes.seated !== false) {
                 stopPolling()
+                if (onAuthCompleted) {
+                  const outcome = await onAuthCompleted()
+                  if (outcome === 'switching') {
+                    return
+                  }
+                  if (outcome === 'error') {
+                    const errMsg = t('区域确认失败，请稍后重试')
+                    setError(errMsg)
+                    toast.error(errMsg)
+                    return
+                  }
+                }
                 setStep('success')
                 toast.success(t('微信设备绑定成功！'))
                 if (pollRes.user?.ref_code) {
@@ -235,7 +277,7 @@ const CnDeviceBindModal: React.FC<DeviceBindModalProps> = ({ open, onOpenChange 
                 await syncFromCloud().catch(syncErr => {
                   console.warn('[DeviceBindModal] 绑定成功后同步云端权益失败:', syncErr)
                 })
-                setTimeout(() => {
+                closeTimerRef.current = setTimeout(() => {
                   onOpenChange(false)
                 }, 1200)
               } else if (pollRes.status === 'need_evict') {
@@ -264,7 +306,7 @@ const CnDeviceBindModal: React.FC<DeviceBindModalProps> = ({ open, onOpenChange 
         }
       }
     },
-    [open, onOpenChange, stopPolling, syncFromCloud]
+    [onAuthCompleted, open, onOpenChange, stopPolling, syncFromCloud]
   )
 
   useEffect(() => {
@@ -351,6 +393,20 @@ const CnDeviceBindModal: React.FC<DeviceBindModalProps> = ({ open, onOpenChange 
     }
 
     if (res?.success && res.status === 'active') {
+      if (onAuthCompleted) {
+        const outcome = await onAuthCompleted()
+        if (outcome === 'switching') {
+          return
+        }
+        if (outcome === 'error') {
+          const errMsg = t('区域确认失败，请稍后重试')
+          setError(errMsg)
+          setStep('contact_input')
+          toast.error(errMsg)
+          return
+        }
+      }
+
       if (cleanInvite && res.invitation_result) {
         if (res.invitation_result.success) {
           toast.success(t('账号激活成功！好友邀请奖励已发放至您的账户'))
@@ -369,7 +425,7 @@ const CnDeviceBindModal: React.FC<DeviceBindModalProps> = ({ open, onOpenChange 
       await syncFromCloud().catch(syncErr => {
         console.warn('[DeviceBindModal] 激活后同步云端权益失败:', syncErr)
       })
-      setTimeout(() => {
+      closeTimerRef.current = setTimeout(() => {
         onOpenChange(false)
       }, 1200)
       return
@@ -465,18 +521,25 @@ const CnDeviceBindModal: React.FC<DeviceBindModalProps> = ({ open, onOpenChange 
     <Dialog
       open={open}
       onOpenChange={nextOpen => {
-        // 严格硬门控守则：未绑定成功前严禁通过任何外部途径关闭
-        if (step === 'success' && !nextOpen) {
+        // 严格硬门控守则：未绑定成功前严禁通过任何外部途径关闭（离线后置购买登录 allowClose 除外）
+        if (!nextOpen && (step === 'success' || (allowClose && !switchingNotice))) {
           onOpenChange(false)
         }
       }}
     >
       <DialogContent
         data-testid="device-bind-modal"
-        className="sm:max-w-md p-6 bg-card text-card-foreground border-border/80 shadow-2xl [&>button:last-child]:hidden select-none"
-        onPointerDownOutside={e => e.preventDefault()}
-        onEscapeKeyDown={e => e.preventDefault()}
+        className={`sm:max-w-md p-6 bg-card text-card-foreground border-border/80 shadow-2xl select-none ${
+          allowClose && !switchingNotice ? '' : '[&>button:last-child]:hidden'
+        }`}
+        onPointerDownOutside={e => {
+          if (!allowClose || switchingNotice) e.preventDefault()
+        }}
+        onEscapeKeyDown={e => {
+          if (!allowClose || switchingNotice) e.preventDefault()
+        }}
       >
+        {regionTabHeader}
         <DialogHeader className="text-center sm:text-center space-y-1">
           <div className="mx-auto w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-1">
             {step === 'contact_input' || step === 'submitting' ? (
@@ -502,7 +565,7 @@ const CnDeviceBindModal: React.FC<DeviceBindModalProps> = ({ open, onOpenChange 
         </DialogHeader>
 
         {/* 阶段一：微信小程序扫码 */}
-        {(step === 'qr_loading' || step === 'qr_polling') && (
+        {!switchingNotice && (step === 'qr_loading' || step === 'qr_polling') && (
           <div className="flex flex-col items-center justify-center py-2 space-y-4">
             <div className="relative w-64 h-64 rounded-2xl border border-border/60 bg-white flex items-center justify-center overflow-hidden shadow-inner p-2">
               {step === 'qr_loading' && (
@@ -777,6 +840,7 @@ const CnDeviceBindModal: React.FC<DeviceBindModalProps> = ({ open, onOpenChange 
               }
               disabled={
                 step === 'submitting' ||
+                isRegionSubmitting ||
                 (!ENABLE_EMAIL_BINDING || contactTab === 'wechat_oa'
                   ? !oaPasscode.trim()
                   : !email.trim() || !otpCode.trim())
@@ -811,8 +875,10 @@ const CnDeviceBindModal: React.FC<DeviceBindModalProps> = ({ open, onOpenChange 
           </div>
         )}
 
+        {switchingNotice}
+
         {/* 阶段三：激活成功过渡 */}
-        {step === 'success' && (
+        {step === 'success' && !switchingNotice && (
           <div
             data-testid="bind-success-badge"
             className="flex flex-col items-center justify-center py-8 space-y-3 animate-in fade-in zoom-in-95"
@@ -824,6 +890,8 @@ const CnDeviceBindModal: React.FC<DeviceBindModalProps> = ({ open, onOpenChange 
             </span>
           </div>
         )}
+
+        {step !== 'success' && !switchingNotice && footerExtra}
       </DialogContent>
 
       {/* 席位已满换绑弹窗 */}
@@ -837,6 +905,18 @@ const CnDeviceBindModal: React.FC<DeviceBindModalProps> = ({ open, onOpenChange 
         }}
         sessionToken={pendingSessionToken}
         onEvictedSuccess={async () => {
+          if (onAuthCompleted) {
+            const outcome = await onAuthCompleted()
+            if (outcome === 'switching') {
+              return
+            }
+            if (outcome === 'error') {
+              const errMsg = t('区域确认失败，请稍后重试')
+              setError(errMsg)
+              toast.error(errMsg)
+              return
+            }
+          }
           setStep('success')
           toast.success(t('设备替换成功，已完成登录！'))
           const codeCandidate = extractInvitationCodeInput(invitationCode)
@@ -864,7 +944,7 @@ const CnDeviceBindModal: React.FC<DeviceBindModalProps> = ({ open, onOpenChange 
           await syncFromCloud().catch(syncErr => {
             console.warn('[DeviceBindModal] 设备替换后同步云端权益失败:', syncErr)
           })
-          setTimeout(() => {
+          closeTimerRef.current = setTimeout(() => {
             onOpenChange(false)
           }, 1200)
         }}
@@ -874,8 +954,221 @@ const CnDeviceBindModal: React.FC<DeviceBindModalProps> = ({ open, onOpenChange 
 }
 
 export const DeviceBindModal: React.FC<DeviceBindModalProps> = props => {
-  if (getAppRegion() === 'intl') {
-    return <IntlDeviceBindModal {...props} />
+  const regionState = useAppRegion()
+  const hasRegionBridge =
+    typeof window !== 'undefined' && Boolean((window as any).electronAPI?.region)
+
+  const canShowRegionTabs =
+    hasRegionBridge &&
+    regionState.canSwitchInAuth === true &&
+    regionState.source !== 'app_env_file' &&
+    regionState.source !== 'env_override'
+
+  const userPickedRegionRef = useRef<AppRegion | null>(null)
+  const submittingRef = useRef(false)
+  const [selectedRegion, setSelectedRegion] = useState<AppRegion>(() => {
+    if (!hasRegionBridge) return getAppRegion()
+    if (canShowRegionTabs) {
+      return regionState.pendingAuthRegion ?? props.suggestedRegion ?? regionState.activeRegion
+    }
+    return regionState.activeRegion
+  })
+  const [isRegionSubmitting, setIsRegionSubmitting] = useState(false)
+  const [isSwitching, setIsSwitching] = useState(false)
+
+  // ADR-0062：用户手动切 Tab 后严禁探针建议或后台状态回填覆盖用户意图
+  useEffect(() => {
+    if (!hasRegionBridge) {
+      setSelectedRegion(getAppRegion())
+      return
+    }
+    if (!canShowRegionTabs) {
+      userPickedRegionRef.current = null
+      setSelectedRegion(regionState.activeRegion)
+      return
+    }
+    if (userPickedRegionRef.current) {
+      return
+    }
+    const nextRegion =
+      regionState.pendingAuthRegion ?? props.suggestedRegion ?? regionState.activeRegion
+    setSelectedRegion(nextRegion)
+  }, [
+    canShowRegionTabs,
+    hasRegionBridge,
+    props.suggestedRegion,
+    regionState.activeRegion,
+    regionState.pendingAuthRegion
+  ])
+
+  // 关闭或卸载时清理主进程 pendingAuthRegion
+  useEffect(() => {
+    if (!hasRegionBridge) return
+    if (!props.open) {
+      userPickedRegionRef.current = null
+      submittingRef.current = false
+      setIsRegionSubmitting(false)
+      setIsSwitching(false)
+      void window.electronAPI?.region?.setPendingAuthRegion?.(null)
+    }
+    return () => {
+      void window.electronAPI?.region?.setPendingAuthRegion?.(null)
+    }
+  }, [hasRegionBridge, props.open])
+
+  const handleSelectRegionTab = useCallback(
+    (nextRegion: AppRegion) => {
+      if (submittingRef.current || isRegionSubmitting || isSwitching) return
+      userPickedRegionRef.current = nextRegion
+      setSelectedRegion(nextRegion)
+      void window.electronAPI?.region?.setPendingAuthRegion?.(nextRegion)
+    },
+    [isRegionSubmitting, isSwitching]
+  )
+
+  const handleAuthCompleted = useCallback(async (): Promise<RegionConfirmOutcome> => {
+    const regionApi = window.electronAPI?.region
+    if (!regionApi?.confirmAndActivate) {
+      return 'ok'
+    }
+    if (submittingRef.current || isSwitching) {
+      return isSwitching ? 'switching' : 'error'
+    }
+    submittingRef.current = true
+    setIsRegionSubmitting(true)
+    try {
+      const res = await regionApi.confirmAndActivate({
+        region: selectedRegion,
+        confirmedBy: 'login'
+      })
+      if (!res?.ok) {
+        submittingRef.current = false
+        setIsRegionSubmitting(false)
+        return 'error'
+      }
+      if (res.status === 'switching') {
+        setIsSwitching(true)
+        await regionApi.acknowledgeRestart?.()
+        return 'switching'
+      }
+      submittingRef.current = false
+      setIsRegionSubmitting(false)
+      return 'ok'
+    } catch (err) {
+      console.warn('[DeviceBindModal] 区域确认提交失败:', err)
+      submittingRef.current = false
+      setIsRegionSubmitting(false)
+      return 'error'
+    }
+  }, [isSwitching, selectedRegion])
+
+  if (!hasRegionBridge) {
+    if (getAppRegion() === 'intl') {
+      return <IntlDeviceBindModal open={props.open} onOpenChange={props.onOpenChange} />
+    }
+    return <CnDeviceBindModal open={props.open} onOpenChange={props.onOpenChange} />
   }
-  return <CnDeviceBindModal {...props} />
+
+  const regionTabHeader = canShowRegionTabs ? (
+    <div
+      data-testid="region-tabs"
+      className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-muted/60 border border-border/60 mb-2"
+    >
+      <Button
+        type="button"
+        size="sm"
+        variant={selectedRegion === 'cn' ? 'default' : 'ghost'}
+        data-testid="region-tab-cn"
+        disabled={isRegionSubmitting || isSwitching}
+        className="h-8 text-xs font-semibold rounded-lg"
+        onClick={() => handleSelectRegionTab('cn')}
+      >
+        {t('中国大陆版')}
+      </Button>
+      <Button
+        type="button"
+        size="sm"
+        variant={selectedRegion === 'intl' ? 'default' : 'ghost'}
+        data-testid="region-tab-intl"
+        disabled={isRegionSubmitting || isSwitching}
+        className="h-8 text-xs font-semibold rounded-lg"
+        onClick={() => handleSelectRegionTab('intl')}
+      >
+        {t('国际版')}
+      </Button>
+    </div>
+  ) : null
+
+  const switchingNotice = isSwitching ? (
+    <div
+      data-testid="region-switching-notice"
+      className="flex flex-col items-center justify-center py-6 space-y-2.5 text-center rounded-xl bg-primary/5 border border-primary/20 px-4"
+    >
+      <RefreshCw className="w-7 h-7 animate-spin text-primary" />
+      <p className="text-sm font-semibold text-foreground">
+        {t('正在为您切换至目标区域版本，应用即将自动重启...')}
+      </p>
+      <p className="text-xs text-muted-foreground">
+        {t('如果长时间未自动重启，请手动关闭并重新打开应用。')}
+      </p>
+    </div>
+  ) : null
+
+  const footerExtra =
+    props.onSwitchToOfflineLicense || props.allowClose ? (
+      <div className="pt-2 border-t border-border/50 flex items-center justify-center gap-3">
+        {props.allowClose && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="cancel-purchase-login-btn"
+            disabled={isRegionSubmitting || isSwitching}
+            className="text-xs text-muted-foreground hover:text-foreground h-8"
+            onClick={() => props.onOpenChange(false)}
+          >
+            {t('暂不登录')}
+          </Button>
+        )}
+        {props.onSwitchToOfflineLicense && !props.allowClose && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="switch-to-offline-license-btn"
+            disabled={isRegionSubmitting || isSwitching}
+            className="text-xs text-muted-foreground hover:text-foreground h-8"
+            onClick={() => props.onSwitchToOfflineLicense?.()}
+          >
+            {t('使用企业离线授权码激活')}
+          </Button>
+        )}
+      </div>
+    ) : null
+
+  if (selectedRegion === 'intl') {
+    return (
+      <IntlDeviceBindModal
+        open={props.open}
+        onOpenChange={props.onOpenChange}
+        allowClose={props.allowClose}
+        regionTabHeader={regionTabHeader}
+        footerExtra={footerExtra}
+        switchingNotice={switchingNotice}
+        isRegionSubmitting={isRegionSubmitting || isSwitching}
+        onAuthCompleted={handleAuthCompleted}
+      />
+    )
+  }
+
+  return (
+    <CnDeviceBindModal
+      {...props}
+      regionTabHeader={regionTabHeader}
+      footerExtra={footerExtra}
+      switchingNotice={switchingNotice}
+      isRegionSubmitting={isRegionSubmitting || isSwitching}
+      onAuthCompleted={handleAuthCompleted}
+    />
+  )
 }

@@ -20,6 +20,7 @@ import i18nScope, { t } from '@app/languages'
 import { useVoerkaI18n } from '@voerkai18n/react'
 import { openExternalLink } from '@/renderer/lib/external-link'
 import { getOfficialSiteOrigin } from '@/renderer/lib/marketing-link'
+import { useAppRegion } from '@/renderer/lib/app-region'
 import { useAIServiceError, useAIServiceStatus } from '@/renderer/stores/ai-service-store'
 import { useAnalysisQueueStore } from '@/renderer/stores/analysis-queue-store'
 import { useConfigStore } from '@/renderer/stores/config-store'
@@ -117,6 +118,7 @@ function pickFriendlyErrorText(
  * 应用底部状态栏组件
  */
 export function Footer() {
+  const regionState = useAppRegion()
   const { t, activeLanguage } = useVoerkaI18n(i18nScope)
   // R-20：整店订阅改稳定细粒度 selector，无关 store 字段更新不再触发状态栏重渲染
   const modelName = useModelStore(s => s.modelName)
@@ -1386,7 +1388,7 @@ export function Footer() {
               <Button
                 className="bg-blue-600 hover:bg-blue-700 text-white"
                 onClick={() => {
-                  openExternalLink(`${getOfficialSiteOrigin()}/download`, {
+                  openExternalLink(`${getOfficialSiteOrigin(regionState.activeRegion)}/download`, {
                     errorTitle: t('无法打开下载页面')
                   })
                   setShowUpdateModal(false)

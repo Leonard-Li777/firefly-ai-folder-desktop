@@ -1,0 +1,691 @@
+/**
+ * @vitest-environment jsdom
+ */
+import React from 'react'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { render, screen, fireEvent, waitFor, act, cleanup } from '@testing-library/react'
+import { logger } from '@firefly/shared'
+
+import {
+  _resetAppRegionStoreForTesting,
+  type AppRegionStateSnapshot
+} from '../app-region'
+import {
+  probeRegionWithTimeout,
+  resolveGateRoutingDecision,
+  RENDERER_PROBE_TIMEOUT_MS
+} from '../region-startup-gate'
+import {
+  buildOfflineBundleDownloadUrl,
+  shouldBlockPurchaseAction,
+  guardAndOpenPurchaseAction,
+  openMarketingPricingUrl
+} from '../marketing-link'
+import { CrossRegionNoticeBanner } from '../../components/common/CrossRegionNoticeBanner'
+import { DeviceBindModal } from '../../components/tier/DeviceBindModal'
+import { LicenseGateway } from '../../components/license/LicenseGateway'
+import { ActivationCodeDialog } from '../../components/tier/ActivationCodeDialog'
+import { WelcomeStep5InstallReady } from '../../components/welcome/WelcomeStep5InstallReady'
+import {
+  DEFAULT_HARDWARE,
+  DEFAULT_WELCOME_SELECTION
+} from '../../components/welcome/welcome-types'
+import { toast } from '../../components/common/Toast'
+
+// 轻量 mock 外部依赖，保留真实组件渲染链路
+vi.mock('@voerkai18n/react', async importOriginal => {
+  const actual = await importOriginal<any>()
+  return {
+    ...actual,
+    useVoerkaI18n: () => ({
+      activeLanguage: 'zh-CN',
+      t: (str: string, vars?: any) => {
+        if (!vars) return str
+        return Object.entries(vars).reduce(
+          (acc, [key, val]) => acc.replace(new RegExp(`\\{${key}\\}`, 'g'), String(val)),
+          str
+        )
+      }
+    })
+  }
+})
+
+vi.mock('@app/languages', () => ({
+  t: (k: string, params?: Record<string, any>) => {
+    if (!params) return k
+    return Object.entries(params).reduce(
+      (acc, [key, val]) => acc.replace(new RegExp(`\\{${key}\\}`, 'g'), String(val)),
+      k
+    )
+  },
+  default: { activeLanguage: 'zh-CN' },
+  i18nScope: { activeLanguage: 'zh-CN' }
+}))
+
+vi.mock('@src/languages', () => ({
+  t: (k: string) => k,
+  default: { activeLanguage: 'zh-CN' }
+}))
+
+vi.mock('canvas-confetti', () => ({
+  default: vi.fn()
+}))
+
+vi.mock('qrcode', () => ({
+  default: {
+    toDataURL: vi.fn().mockResolvedValue('data:image/png;base64,MOCKQR')
+  }
+}))
+
+vi.mock('../../lib/external-link', () => ({
+  openExternalLink: vi.fn().mockResolvedValue(undefined)
+}))
+
+import { openExternalLink } from '../../lib/external-link'
+
+function createRegionState(
+  overrides: Partial<AppRegionStateSnapshot> = {}
+): AppRegionStateSnapshot {
+  return {
+    activeRegion: 'cn',
+    pendingAuthRegion: null,
+    confirmed: false,
+    source: 'unconfirmed',
+    confirmedBy: null,
+    accountLinked: false,
+    canSwitchInAuth: true,
+    mountedDbRegion: null,
+    startupPhase: 'idle',
+    peerDataStatus: 'unknown',
+    ...overrides
+  }
+}
+
+function installRegionBridge(initialState: AppRegionStateSnapshot) {
+  let stateListener: ((state: AppRegionStateSnapshot) => void) | null = null
+  const regionMock = {
+    getState: vi.fn().mockResolvedValue({ ok: true, state: initialState }),
+    probe: vi.fn().mockResolvedValue({ ok: true, result: { online: true, suggestedRegion: 'cn' } }),
+    setPendingAuthRegion: vi.fn().mockResolvedValue({ ok: true }),
+    confirmAndActivate: vi
+      .fn()
+      .mockResolvedValue({ ok: true, status: 'activated', region: initialState.activeRegion }),
+    acknowledgeRestart: vi.fn().mockResolvedValue({ ok: true }),
+    retryDeferredStartup: vi.fn().mockResolvedValue({ ok: true, startupPhase: 'ready' }),
+    onStateChanged: vi.fn((cb: (state: AppRegionStateSnapshot) => void) => {
+      stateListener = cb
+      return () => {
+        stateListener = null
+      }
+    })
+  }
+
+  const purchaseMock = {
+    setPendingIntent: vi.fn().mockResolvedValue({ ok: true }),
+    onResume: vi.fn(() => () => {})
+  }
+
+  const deviceBindMock = {
+    getStatus: vi.fn().mockResolvedValue({ success: true, bound: false }),
+    hasActiveBindSession: vi.fn().mockResolvedValue(false),
+    getUnseatedSession: vi.fn().mockResolvedValue({ unseated: false }),
+    createCode: vi.fn().mockResolvedValue({
+      success: true,
+      code: 'MOCK-CODE-1234',
+      pollSecret: 'secret-1',
+      imageDataUrl: 'data:image/png;base64,CNQR'
+    }),
+    pollResult: vi.fn().mockResolvedValue({ success: true, status: 'pending' }),
+    startIntlOAuth: vi.fn().mockResolvedValue({ success: true, status: 'bound' }),
+    cancelIntlOAuth: vi.fn().mockResolvedValue({ success: true }),
+    onIntlAuthEvent: vi.fn(() => () => {}),
+    resetToQr: vi.fn().mockResolvedValue({ success: true })
+  }
+
+  const licenseMock = {
+    getIdentCode: vi
+      .fn()
+      .mockResolvedValue('AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='),
+    activate: vi.fn().mockResolvedValue({ success: true }),
+    getStatus: vi.fn().mockResolvedValue({ status: 'AUTHORIZED', source: 'offline_file' }),
+    checkOnline: vi.fn().mockResolvedValue({ status: 'UNAUTHORIZED', error: 'offline' })
+  }
+
+  ;(window as any).electronAPI = {
+    isPackaged: true,
+    getAppRegion: () => initialState.activeRegion,
+    region: regionMock,
+    purchase: purchaseMock,
+    deviceBind: deviceBindMock,
+    license: licenseMock,
+    openExternal: vi.fn().mockResolvedValue({ success: true }),
+    tier: {
+      fetchProfile: vi.fn().mockResolvedValue({ success: true, tier: 'free' })
+    }
+  }
+
+  return {
+    regionMock,
+    purchaseMock,
+    deviceBindMock,
+    licenseMock,
+    emitState: (next: AppRegionStateSnapshot) => {
+      act(() => {
+        stateListener?.(next)
+      })
+    }
+  }
+}
+
+describe('Ticket 04: 双区登录 Tab、离线授权后置锁区闭环与动态官网直链', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    _resetAppRegionStoreForTesting()
+    ;(window as any).__APP_REGION__ = 'cn'
+    delete (window as any).electronAPI
+  })
+
+  afterEach(() => {
+    cleanup()
+    vi.useRealTimers()
+    _resetAppRegionStoreForTesting()
+  })
+
+  // ============================================================================
+  // AC 1: 探针超时、门禁防死锁、双区 Tab、CN→登出→INTL 切换、离线授权弹窗、降级横幅
+  // ============================================================================
+  describe('AC 1: 启动探针超时、门禁分流与双区 UI 闭环', () => {
+    it('probeRegionWithTimeout 在 2000ms 超时后进入离线并永久丢弃迟到探针结果', async () => {
+      vi.useFakeTimers()
+      let lateResolve: ((val: any) => void) | null = null
+      const onSettled = vi.fn()
+
+      const promise = probeRegionWithTimeout(
+        () =>
+          new Promise(resolve => {
+            lateResolve = resolve
+          }),
+        { timeoutMs: RENDERER_PROBE_TIMEOUT_MS, onSettled }
+      )
+
+      vi.advanceTimersByTime(RENDERER_PROBE_TIMEOUT_MS)
+      const outcome = await promise
+      expect(outcome).toEqual({ online: false, timedOut: true })
+      expect(onSettled).toHaveBeenCalledTimes(1)
+
+      // 迟到探针在 3 秒后才返回：必须被彻底丢弃，不能二次触发 onSettled
+      lateResolve?.({ ok: true, result: { online: true, suggestedRegion: 'intl' } })
+      await Promise.resolve()
+      expect(onSettled).toHaveBeenCalledTimes(1)
+    })
+
+    it('resolveGateRoutingDecision 防止未确认态探针在途抢跑、防门禁死锁并放行 offline_file', () => {
+      // 未确认 + 探针在途（probeOutcome === null）：绝不抢跑闪现 LicenseGateway
+      const pendingProbe = resolveGateRoutingDecision({
+        hasDeterminedPhase: true,
+        regionConfirmed: false,
+        probeOutcome: null,
+        licenseStatus: 'UNAUTHORIZED'
+      })
+      expect(pendingProbe).toEqual({
+        showLicenseOverlay: false,
+        exemptBindAuthorizedGuard: false,
+        shouldAutoOpenBindModal: false
+      })
+
+      // 未确认 + 在线：抑制 LicenseGateway，豁免 DeviceBindModal 的 AUTHORIZED 守卫
+      const onlineUnconfirmed = resolveGateRoutingDecision({
+        hasDeterminedPhase: true,
+        regionConfirmed: false,
+        probeOutcome: { online: true, suggestedRegion: 'cn', timedOut: false },
+        licenseStatus: 'UNAUTHORIZED'
+      })
+      expect(onlineUnconfirmed).toEqual({
+        showLicenseOverlay: false,
+        exemptBindAuthorizedGuard: true,
+        shouldAutoOpenBindModal: true
+      })
+
+      // 未确认 + 离线（或超时）：直接打开 LicenseGateway
+      const offlineUnconfirmed = resolveGateRoutingDecision({
+        hasDeterminedPhase: true,
+        regionConfirmed: false,
+        probeOutcome: { online: false, timedOut: true },
+        licenseStatus: 'UNAUTHORIZED'
+      })
+      expect(offlineUnconfirmed.showLicenseOverlay).toBe(true)
+      expect(offlineUnconfirmed.exemptBindAuthorizedGuard).toBe(false)
+
+      // 离线授权文件激活后：显式放行直入主界面
+      const offlineFileAuthorized = resolveGateRoutingDecision({
+        hasDeterminedPhase: true,
+        regionConfirmed: true,
+        probeOutcome: { online: false, timedOut: false },
+        licenseStatus: 'AUTHORIZED',
+        licenseSource: 'offline_file'
+      })
+      expect(offlineFileAuthorized).toEqual({
+        showLicenseOverlay: false,
+        exemptBindAuthorizedGuard: false,
+        shouldAutoOpenBindModal: false
+      })
+    })
+
+    it('DeviceBindModal 在线双区 Tab（CN 仅微信 / INTL 仅 OAuth+邮箱）、ADR-0062 手动选区不被覆盖，以及双向切换离线授权', async () => {
+      const { regionMock } = installRegionBridge(
+        createRegionState({ activeRegion: 'cn', canSwitchInAuth: true, confirmed: false })
+      )
+      const onSwitchToOffline = vi.fn()
+      const onOpenChange = vi.fn()
+
+      const { rerender, unmount } = render(
+        <DeviceBindModal
+          open={true}
+          onOpenChange={onOpenChange}
+          suggestedRegion="cn"
+          onSwitchToOfflineLicense={onSwitchToOffline}
+        />
+      )
+
+      // CN Tab 下展示双区 Tab、真实微信扫码二维码，不出现 Google/GitHub 按钮
+      expect(await screen.findByTestId('region-tabs')).toBeTruthy()
+      expect(await screen.findByTestId('bind-qr-image')).toBeTruthy()
+      expect(screen.queryByTestId('intl-oauth-google-btn')).toBeNull()
+
+      // 点击国际版 Tab：调用 setPendingAuthRegion('intl')，切换为 Google/GitHub/邮箱，绝不出现微信扫码
+      fireEvent.click(screen.getByTestId('region-tab-intl'))
+      expect(regionMock.setPendingAuthRegion).toHaveBeenCalledWith('intl')
+      expect(await screen.findByTestId('intl-oauth-google-btn')).toBeTruthy()
+      expect(screen.getByTestId('intl-oauth-github-btn')).toBeTruthy()
+      expect(screen.getByTestId('intl-email-input')).toBeTruthy()
+
+      // ADR-0062：后续探针建议回填为 cn 时，绝不覆盖用户已手动选择的 intl
+      rerender(
+        <DeviceBindModal
+          open={true}
+          onOpenChange={onOpenChange}
+          suggestedRegion="cn"
+          onSwitchToOfflineLicense={onSwitchToOffline}
+        />
+      )
+      expect(screen.getByTestId('intl-oauth-google-btn')).toBeTruthy()
+
+      // 点击底部「使用企业离线授权码激活」触发双向切换
+      fireEvent.click(screen.getByTestId('switch-to-offline-license-btn'))
+      expect(onSwitchToOffline).toHaveBeenCalledTimes(1)
+
+      // 卸载清理调用 setPendingAuthRegion(null)
+      unmount()
+      expect(regionMock.setPendingAuthRegion).toHaveBeenCalledWith(null)
+    })
+
+    it('CN 登录 → 主动登出 → INTL 登录 → 成功切换 INTL（switching 回执 acknowledgeRestart + 过渡提示）', async () => {
+      const initialCnConfirmed = createRegionState({
+        activeRegion: 'cn',
+        confirmed: true,
+        source: 'user_preference',
+        confirmedBy: 'login',
+        accountLinked: true,
+        // 登出后主进程置回 canSwitchInAuth: true（Spec §2.3 / Ticket 03）
+        canSwitchInAuth: true,
+        mountedDbRegion: 'cn'
+      })
+      const { regionMock, deviceBindMock } = installRegionBridge(initialCnConfirmed)
+
+      regionMock.confirmAndActivate.mockResolvedValueOnce({
+        ok: true,
+        status: 'switching',
+        region: 'intl'
+      })
+      deviceBindMock.startIntlOAuth.mockResolvedValueOnce({
+        success: true,
+        status: 'bound',
+        user: { id: 'intl-u1', display_name: 'Intl User' }
+      })
+
+      render(<DeviceBindModal open={true} onOpenChange={vi.fn()} />)
+
+      // 从 CN 切到 INTL Tab 并发起 Google 登录
+      fireEvent.click(await screen.findByTestId('region-tab-intl'))
+      fireEvent.click(await screen.findByTestId('intl-oauth-google-btn'))
+
+      await waitFor(() => {
+        expect(regionMock.confirmAndActivate).toHaveBeenCalledWith({
+          region: 'intl',
+          confirmedBy: 'login'
+        })
+      })
+      await waitFor(() => {
+        expect(regionMock.acknowledgeRestart).toHaveBeenCalledTimes(1)
+      })
+      expect(await screen.findByTestId('region-switching-notice')).toBeTruthy()
+      expect(
+        screen.getByText('正在为您切换至目标区域版本，应用即将自动重启...')
+      ).toBeTruthy()
+      expect(
+        screen.getByText('如果长时间未自动重启，请手动关闭并重新打开应用。')
+      ).toBeTruthy()
+    })
+
+    it('confirmAndActivate 返回失败信封时不进入成功态、不关闭弹窗并展示报错', async () => {
+      const { regionMock, deviceBindMock } = installRegionBridge(
+        createRegionState({ activeRegion: 'intl', canSwitchInAuth: true, confirmed: false })
+      )
+      regionMock.confirmAndActivate.mockResolvedValueOnce({
+        ok: false,
+        code: 'ERR_AUTH_PERSIST_FAILED'
+      })
+      deviceBindMock.startIntlOAuth.mockResolvedValueOnce({
+        success: true,
+        status: 'bound',
+        user: { id: 'intl-u2' }
+      })
+      const onOpenChange = vi.fn()
+      const toastErrSpy = vi.spyOn(toast, 'error').mockImplementation(() => '')
+
+      render(<DeviceBindModal open={true} onOpenChange={onOpenChange} />)
+      fireEvent.click(await screen.findByTestId('intl-oauth-google-btn'))
+
+      await waitFor(() => {
+        expect(toastErrSpy).toHaveBeenCalledWith('区域确认失败，请稍后重试')
+      })
+      expect(screen.queryByTestId('bind-success-badge')).toBeNull()
+      expect(onOpenChange).not.toHaveBeenCalledWith(false)
+      toastErrSpy.mockRestore()
+    })
+
+    it('forPurchase 场景允许点击「暂不登录」关闭锁区登录弹窗', async () => {
+      installRegionBridge(
+        createRegionState({
+          activeRegion: 'intl',
+          confirmed: true,
+          confirmedBy: 'offline_license',
+          accountLinked: false,
+          canSwitchInAuth: false
+        })
+      )
+      const onOpenChange = vi.fn()
+
+      render(<DeviceBindModal open={true} onOpenChange={onOpenChange} allowClose={true} />)
+      expect(screen.queryByTestId('region-tabs')).toBeNull()
+      fireEvent.click(await screen.findByTestId('cancel-purchase-login-btn'))
+      expect(onOpenChange).toHaveBeenCalledWith(false)
+    })
+
+    it('app_env.json 锁定模式下隐藏登录弹窗与离线授权弹窗的双区 Tab', async () => {
+      installRegionBridge(
+        createRegionState({
+          activeRegion: 'cn',
+          confirmed: true,
+          source: 'app_env_file',
+          canSwitchInAuth: false
+        })
+      )
+
+      const { unmount } = render(<DeviceBindModal open={true} onOpenChange={vi.fn()} />)
+      await waitFor(() => {
+        expect(screen.queryByTestId('region-tabs')).toBeNull()
+      })
+      unmount()
+
+      render(<LicenseGateway status="UNAUTHORIZED" onActivated={vi.fn()} />)
+      await waitFor(() => {
+        expect(screen.queryByTestId('license-region-tabs')).toBeNull()
+      })
+    })
+
+    it('离线首选 LicenseGateway & ActivationCodeDialog 内嵌双区选区、大白话提示、双向切换与 switching 回执', async () => {
+      const { regionMock } = installRegionBridge(
+        createRegionState({ activeRegion: 'cn', canSwitchInAuth: true, confirmed: false })
+      )
+      regionMock.confirmAndActivate.mockResolvedValueOnce({
+        ok: true,
+        status: 'switching',
+        region: 'intl'
+      })
+
+      const onSwitchToOnline = vi.fn()
+      const { unmount } = render(
+        <LicenseGateway
+          status="UNAUTHORIZED"
+          onActivated={vi.fn()}
+          onSwitchToOnlineLogin={onSwitchToOnline}
+        />
+      )
+
+      // 内嵌 Tab 与固定大白话提示
+      expect(await screen.findByTestId('license-region-tabs')).toBeTruthy()
+      expect(screen.getByTestId('license-region-hint').textContent).toBe(
+        '激活后将使用该版本的账号体系'
+      )
+
+      // 切换国际版 Tab
+      fireEvent.click(screen.getByTestId('license-region-tab-intl'))
+      expect(regionMock.setPendingAuthRegion).toHaveBeenCalledWith('intl')
+
+      // 双向切换回在线登录
+      fireEvent.click(screen.getByTestId('switch-to-online-login-btn'))
+      expect(onSwitchToOnline).toHaveBeenCalledTimes(1)
+
+      // 进入企业离线授权表单并激活，触发 confirmAndActivate + switching + acknowledgeRestart
+      fireEvent.click(screen.getByText('企业，离线授权使用'))
+      const licenseInput = await screen.findByPlaceholderText('收到授权码后，直接粘贴在这里...')
+      fireEvent.change(licenseInput, { target: { value: 'A'.repeat(64) } })
+      fireEvent.click(screen.getByTestId('enterprise-license-activate-btn'))
+
+      await waitFor(() => {
+        expect(regionMock.confirmAndActivate).toHaveBeenCalledWith({
+          region: 'intl',
+          confirmedBy: 'offline_license'
+        })
+      })
+      await waitFor(() => {
+        expect(regionMock.acknowledgeRestart).toHaveBeenCalledTimes(1)
+      })
+      expect(await screen.findByTestId('license-switching-notice')).toBeTruthy()
+
+      unmount()
+      expect(regionMock.setPendingAuthRegion).toHaveBeenCalledWith(null)
+
+      // ActivationCodeDialog 同样展示内嵌选区与提示
+      render(<ActivationCodeDialog open={true} onOpenChange={vi.fn()} />)
+      expect(await screen.findByTestId('activation-region-tabs')).toBeTruthy()
+      expect(screen.getByTestId('activation-region-hint').textContent).toBe(
+        '激活后将使用该版本的账号体系'
+      )
+    })
+
+    it('CrossRegionNoticeBanner 仅在 peerDataStatus === present 时显示，absent/unknown 静默', async () => {
+      const { emitState } = installRegionBridge(
+        createRegionState({ activeRegion: 'cn', peerDataStatus: 'unknown' })
+      )
+
+      const { container } = render(<CrossRegionNoticeBanner />)
+      expect(container.firstChild).toBeNull()
+
+      emitState(createRegionState({ activeRegion: 'cn', peerDataStatus: 'absent' }))
+      expect(container.firstChild).toBeNull()
+
+      emitState(createRegionState({ activeRegion: 'cn', peerDataStatus: 'present' }))
+      await waitFor(() => {
+        expect(container.textContent).toContain('检测到')
+      })
+    })
+  })
+
+  // ============================================================================
+  // AC 2: shouldBlockPurchaseAction 白名单穷举 + 离线轻提示 + 离线授权后置锁区登录续跳闭环
+  // ============================================================================
+  describe('AC 2: 离线授权后置交易拦截白名单与续跳闭环', () => {
+    it('shouldBlockPurchaseAction 放行无 action / enterprise，拦截已知购买动作与一切未知 action（含 logger.warn）', () => {
+      const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+
+      expect(shouldBlockPurchaseAction(undefined)).toBe(false)
+      expect(shouldBlockPurchaseAction('')).toBe(false)
+      expect(shouldBlockPurchaseAction('   ')).toBe(false)
+      expect(shouldBlockPurchaseAction('enterprise')).toBe(false)
+      expect(warnSpy).not.toHaveBeenCalled()
+
+      expect(shouldBlockPurchaseAction('buy_firecores')).toBe(true)
+      expect(shouldBlockPurchaseAction('upgrade_pro')).toBe(true)
+      expect(shouldBlockPurchaseAction('buy_item')).toBe(true)
+      expect(shouldBlockPurchaseAction('checkout')).toBe(true)
+      expect(shouldBlockPurchaseAction('purchase')).toBe(true)
+      expect(warnSpy).not.toHaveBeenCalled()
+
+      // 未知 action 一律拦截并打 logger.warn
+      expect(shouldBlockPurchaseAction('mystery_future_bundle')).toBe(true)
+      expect(warnSpy).toHaveBeenCalledTimes(1)
+      warnSpy.mockRestore()
+    })
+
+    it('离线点击交易入口轻提示「购买道具需要先联网」（不弹登录窗、不消费意图）', async () => {
+      const toastInfoSpy = vi.spyOn(toast, 'info').mockImplementation(() => '')
+      const setPendingIntent = vi.fn()
+      const openLoginModal = vi.fn()
+
+      const result = await guardAndOpenPurchaseAction('buy_firecores', {
+        isBound: false,
+        probeOnline: async () => false,
+        setPendingIntent,
+        openLoginModal
+      })
+
+      expect(result).toBe('blocked_offline')
+      expect(toastInfoSpy).toHaveBeenCalledWith('购买道具需要先联网')
+      expect(setPendingIntent).not.toHaveBeenCalled()
+      expect(openLoginModal).not.toHaveBeenCalled()
+      toastInfoSpy.mockRestore()
+    })
+
+    it('离线授权 → 联网购买 → 写入待续跳意图 + 弹锁区无 Tab 登录 → 登录绑定后 purchase:resume 自动续跳', async () => {
+      const offlineState = createRegionState({
+        activeRegion: 'intl',
+        confirmed: true,
+        source: 'user_preference',
+        confirmedBy: 'offline_license',
+        accountLinked: false,
+        canSwitchInAuth: false
+      })
+      const { regionMock, purchaseMock, deviceBindMock, emitState } =
+        installRegionBridge(offlineState)
+
+      // 同步初始快照
+      emitState(offlineState)
+
+      let resumeHandler: ((intent: { action: string }) => void) | null = null
+      purchaseMock.onResume.mockImplementation((cb: (intent: { action: string }) => void) => {
+        resumeHandler = cb
+        return () => {
+          resumeHandler = null
+        }
+      })
+
+      const loginEvents: Array<CustomEvent> = []
+      const onLoginEvent = (e: Event) => loginEvents.push(e as CustomEvent)
+      window.addEventListener('firefly:open-region-login', onLoginEvent)
+
+      // 模拟 App 订阅 purchase:resume
+      const unsubscribeResume = purchaseMock.onResume((intent: { action: string }) => {
+        void openMarketingPricingUrl(intent.action as any, { skipPurchaseGuard: true })
+      })
+
+      // 1. 离线授权未绑账号态联网点击购买萤火
+      regionMock.probe.mockResolvedValueOnce({
+        ok: true,
+        result: { online: true, suggestedRegion: 'intl' }
+      })
+      deviceBindMock.getStatus.mockResolvedValueOnce({ success: true, bound: false })
+
+      await openMarketingPricingUrl('buy_firecores')
+
+      expect(purchaseMock.setPendingIntent).toHaveBeenCalledWith({ action: 'buy_firecores' })
+      expect(loginEvents.length).toBe(1)
+      expect(loginEvents[0].detail).toEqual({ forPurchase: true })
+
+      // 2. 弹出锁区无 Tab 登录弹窗并完成 INTL 登录
+      render(<DeviceBindModal open={true} onOpenChange={vi.fn()} />)
+      expect(screen.queryByTestId('region-tabs')).toBeNull()
+      fireEvent.click(await screen.findByTestId('intl-oauth-google-btn'))
+
+      await waitFor(() => {
+        expect(regionMock.confirmAndActivate).toHaveBeenCalledWith({
+          region: 'intl',
+          confirmedBy: 'login'
+        })
+      })
+
+      // 3. 主进程补写 accountLinked: true 并下发 purchase:resume，自动续跳购买页
+      emitState({ ...offlineState, accountLinked: true })
+      await act(async () => {
+        resumeHandler?.({ action: 'buy_firecores' })
+        await Promise.resolve()
+      })
+
+      await waitFor(() => {
+        expect(openExternalLink).toHaveBeenCalled()
+      })
+      const openedUrl = String((openExternalLink as any).mock.calls.at(-1)?.[0] || '')
+      expect(openedUrl).toContain('www.aifolder.net')
+      expect(openedUrl).toContain('action=buy_firecores')
+
+      unsubscribeResume()
+      window.removeEventListener('firefly:open-region-login', onLoginEvent)
+    })
+  })
+
+  // ============================================================================
+  // AC 3: WelcomeStep5InstallReady 与动态官网直链随 useAppRegion() 实时刷新
+  // ============================================================================
+  describe('AC 3: 离线包官网直链映射、回退与响应式域名刷新', () => {
+    it('buildOfflineBundleDownloadUrl 正确拼接 ${origin}/${lang}/download/offline#offline-bundle 及未命中回退', () => {
+      expect(buildOfflineBundleDownloadUrl('cn', 'zh-CN')).toBe(
+        'https://aifolder.iocn.cn/zh-CN/download/offline#offline-bundle'
+      )
+      expect(buildOfflineBundleDownloadUrl('intl', 'ja-JP')).toBe(
+        'https://www.aifolder.net/ja/download/offline#offline-bundle'
+      )
+      // 未命中语言映射表时按区域回退默认语言
+      expect(buildOfflineBundleDownloadUrl('cn', 'xx-YY')).toBe(
+        'https://aifolder.iocn.cn/zh-CN/download/offline#offline-bundle'
+      )
+      expect(buildOfflineBundleDownloadUrl('intl', 'xx-YY')).toBe(
+        'https://www.aifolder.net/en/download/offline#offline-bundle'
+      )
+    })
+
+    it('WelcomeStep5InstallReady 离线包直链随 useAppRegion() 动态切换域名', async () => {
+      const { emitState } = installRegionBridge(createRegionState({ activeRegion: 'cn' }))
+      ;(window as any).electronAPI.modularResource = {
+        list: vi.fn().mockResolvedValue([]),
+        onProgress: vi.fn(() => () => undefined),
+        onOfflineImportProgress: vi.fn(() => () => undefined)
+      }
+
+      render(
+        <WelcomeStep5InstallReady
+          selection={{ ...DEFAULT_WELCOME_SELECTION, installMethod: 'offline' }}
+          hardware={{ ...DEFAULT_HARDWARE }}
+          pluginDir="C:\\Firefly"
+          onFinish={vi.fn()}
+          onBack={vi.fn()}
+        />
+      )
+
+      const linkBtn = await screen.findByTestId('welcome-offline-bundle-link')
+      fireEvent.click(linkBtn)
+      expect(openExternalLink).toHaveBeenLastCalledWith(
+        'https://aifolder.iocn.cn/zh-CN/download/offline#offline-bundle',
+        expect.any(Object)
+      )
+
+      // 动态切换为国际版，再次点击立刻刷新为国际版域名
+      emitState(createRegionState({ activeRegion: 'intl' }))
+      fireEvent.click(linkBtn)
+      expect(openExternalLink).toHaveBeenLastCalledWith(
+        'https://www.aifolder.net/zh-CN/download/offline#offline-bundle',
+        expect.any(Object)
+      )
+    })
+  })
+})
