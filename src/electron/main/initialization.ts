@@ -135,6 +135,12 @@ import { createModelCapabilityAdapter } from '../adapters/model-capability-adapt
 import * as path from 'path'
 import * as fs from 'fs'
 import {
+  requireConfirmedRegion,
+  setDeferredStartupPhase,
+  type AppRegion
+} from './worktree-env'
+import { isDatabaseGateReady, bootRegion } from './region-lifecycle'
+import {
   globalLlamaIndexService,
   setGlobalLlamaIndexService,
   coreEngine,
@@ -294,11 +300,15 @@ export async function initializeLlamaServer(): Promise<void> {
  * 含 databaseService.initialize + ConfigDbManager + recoverPendingFsJournals + reloadDatabase。
  * 任何致命失败均原样上浮并 settle dbReady 失败，绝不伪兜底。
  */
-export async function initDatabaseCore(language: LanguageCode, force = false): Promise<void> {
+export async function initDatabaseCore(
+  language: LanguageCode,
+  force = false,
+  region?: AppRegion
+): Promise<void> {
   try {
     logger.debug(
       LogCategory.MAIN,
-      `正在初始化数据库核心服务 (语言: ${language}${force ? ', 强制重新初始化' : ''})...`
+      `正在初始化数据库核心服务 (语言: ${language}${region ? `, 区域: ${region}` : ''}${force ? ', 强制重新初始化' : ''})...`
     )
 
     if (force && databaseService.db) {
@@ -325,7 +335,7 @@ export async function initDatabaseCore(language: LanguageCode, force = false): P
       }
     }
 
-    await databaseService.initialize(language)
+    await databaseService.initialize(language, region)
     await ConfigDbManager.getInstance().initialize(language, force)
 
     workspaceAdmissionService.configureRuntimeDependencies({
@@ -461,9 +471,10 @@ export async function startDatabaseRuntimeWatchers(): Promise<void> {
 
 export async function initDatabaseAndDependentServices(
   language: LanguageCode,
-  force = false
+  force = false,
+  region?: AppRegion
 ): Promise<void> {
-  await initDatabaseCore(language, force)
+  await initDatabaseCore(language, force, region)
   await startDatabaseRuntimeWatchers()
   logger.debug(LogCategory.MAIN, '依赖数据库的业务服务初始化完成')
 }
@@ -588,95 +599,24 @@ export function registerServiceHealthChecks(): void {
 }
 
 /**
- * 初始化配置阶段所需的最小服务集合
+ * 共享单飞延后启动 Promise（Spec §2.3 / Ticket 02）：
+ * 并发调用复用同一 Promise；失败后清空以便 region:retryDeferredStartup 幂等重入。
  */
-let deferredChainPromise: Promise<void> | null = null
+let deferredStartupPromise: Promise<void> | null = null
 
 /**
- * Deferred 启动链（ST-P0-2 / ST-P1-2 / ST-P1-3 / ST-P1-6）：
- * 在主窗口 ready-to-show 之后单飞触发，不阻塞首屏渲染。
- * 欢迎向导期间（LANGUAGE_CONFIRMED=false）绝不抢跑。
+ * Deferred 启动链壳层（Spec §2.3 / Ticket 02）：
+ * 明确 initializeFullServices() 为延后启动链唯一编排器；本函数仅作为壳层按门控委派。
  */
 export function runDeferredStartupChain(): Promise<void> {
-  if (deferredChainPromise) {
-    return deferredChainPromise
+  if (!isDatabaseGateReady()) {
+    logger.debug(
+      LogCategory.MAIN,
+      '[Deferred] 数据库门控未就绪 (LANGUAGE_CONFIRMED && REGION_CONFIRMED)，跳过延后启动链'
+    )
+    return Promise.resolve()
   }
-
-  deferredChainPromise = (async () => {
-    logger.debug(LogCategory.MAIN, '[Deferred] 启动后台延迟初始化链...')
-
-    // 1. 数据库就绪后的监听器、对账与云端配置同步
-    await startDatabaseRuntimeWatchers().catch(err => {
-      logger.warn(LogCategory.MAIN, '[Deferred] 数据库后台监听器启动异常:', err)
-    })
-
-    // 2. Supabase 设备注册（cloudReady 门闸，失败时 settle { ok: false } 不永挂）
-    try {
-      const machineId = SystemIdentityService.getInstance().getMachineId()
-      const supabaseClient = createSupabaseClient(
-        WORKSPACE_CONSTANTS.SUPABASE_URL,
-        WORKSPACE_CONSTANTS.SUPABASE_ANON_KEY,
-        machineId
-      )
-      cloudAnalysisService.setSupabaseClient(supabaseClient)
-      cloudAnalysisService.setIdentityProvider(SystemIdentityService.getInstance())
-      await cloudAnalysisService.initialize()
-      mark('cloud:registered')
-      settleGateOk('cloudReady')
-    } catch (err) {
-      settleGateFailed('cloudReady', err)
-      logger.warn(LogCategory.MAIN, '[Deferred] 系统身份 Supabase 注册未完成 (可能离线):', err)
-    }
-
-    // 3. 在线授权校验（穿透 5s 节流，远端结果无条件覆盖本地 LOCAL_GRACE_PENDING）
-    try {
-      const licenseResult = await LicenseService.getInstance().checkLicenseStatus(true)
-      mark('license:online')
-      if (licenseResult.status === LicenseStatus.AUTHORIZED) {
-        await ConfigOrchestrator.getInstance().updateValue('MACHINE_REGISTERED', true)
-        void initializeLlamaServer().catch(err => {
-          logger.warn(LogCategory.MAIN, '[LlamaServer] 延迟健康检查异常:', err)
-        })
-      }
-    } catch (err) {
-      logger.warn(LogCategory.MAIN, '[Deferred] 后台授权校验异常:', err)
-    }
-
-    // 4. 外部服务与引擎桥接（FFmpeg + Tier 2 引擎 + 全量后台服务）
-    await ffmpegService.initialize().catch(err => {
-      logger.warn(LogCategory.MAIN, '[Deferred] FFmpeg 服务初始化异常:', err)
-    })
-
-    try {
-      const { engineBridgeService } = await import('../runtime-services/engine-bridge')
-      moduleHibernationCoordinator.setEngineBridgeService(engineBridgeService)
-      const initMode = ConfigOrchestrator.getInstance().getValue<string>('AI_SERVICE_MODE')
-      if (!isExternalEngineDisabledMode(initMode)) {
-        const tier2Online = await engineBridgeService.ensureRunning().catch(() => false)
-        mark(tier2Online ? 'engine:ready' : 'engine:failed')
-      } else {
-        markEngineSkippedIfUnset()
-      }
-    } catch (err) {
-      mark('engine:failed')
-      logger.warn(LogCategory.MAIN, '[Deferred] Tier 2 引擎桥接异常:', err)
-    }
-
-    if (ConfigOrchestrator.getInstance().getValue<boolean>('LANGUAGE_CONFIRMED')) {
-      await initializeFullServices().catch(err => {
-        logger.warn(LogCategory.MAIN, '[Deferred] initializeFullServices 异常:', err)
-      })
-    }
-
-    // 非首启路径补跑异步硬件探测，不阻塞主流程
-    if (!ConfigOrchestrator.getInstance().getValue<boolean>('IS_FIRST_RUN')) {
-      void initializeHardwareDetection(false)
-    }
-
-    logger.debug(LogCategory.MAIN, '[Deferred] 后台延迟初始化链完成')
-  })()
-
-  return deferredChainPromise
+  return initializeFullServices()
 }
 
 export async function initializeMinimalServices(options?: {
@@ -741,13 +681,14 @@ export async function initializeMinimalServices(options?: {
         await initializeHardwareDetection(true)
       }
 
-      const isLanguageConfirmed =
-        ConfigOrchestrator.getInstance().getValue<boolean>('LANGUAGE_CONFIRMED')
-      if (isLanguageConfirmed) {
+      if (isDatabaseGateReady()) {
         const language = ConfigOrchestrator.getInstance().getValue<string>(
           'DEFAULT_LANGUAGE'
         ) as LanguageCode
-        await initDatabaseCore(language)
+        await bootRegion(requireConfirmedRegion(), {
+          language,
+          cause: 'confirmed_cold_start'
+        })
         await dataMigrationService.migrate()
       } else {
         settleGateOk('dbReady')
@@ -777,6 +718,15 @@ export async function initializeMinimalServices(options?: {
         logger.error(LogCategory.SYSTEM, '网络拦截服务初始化失败:', err)
       })
 
+      // Spec §2.1：未确认态亦允许非阻断全量更新检查（allowDifferentialCache: false，禁止写入区域差分缓存）
+      void import('../runtime-services/system/auto-update-service')
+        .then(({ autoUpdateService }) => {
+          void autoUpdateService.scheduleInitialCheck({ allowDifferentialCache: false })
+        })
+        .catch(err => {
+          logger.warn(LogCategory.MAIN, '[AutoUpdate] 最小阶段触发非阻断更新检查失败:', err)
+        })
+
       logger.debug(LogCategory.MAIN, 'Critical 阶段最小服务初始化完成')
       return
     }
@@ -784,25 +734,32 @@ export async function initializeMinimalServices(options?: {
     // 回退或测试全量串行路径（earlyWindow=0 或 NODE_ENV=test）
     await initializeHardwareDetection(true)
 
-    const machineId = SystemIdentityService.getInstance().getMachineId()
-    const supabaseClient = createSupabaseClient(
-      WORKSPACE_CONSTANTS.SUPABASE_URL,
-      WORKSPACE_CONSTANTS.SUPABASE_ANON_KEY,
-      machineId
-    )
-    cloudAnalysisService.setSupabaseClient(supabaseClient)
-    cloudAnalysisService.setIdentityProvider(SystemIdentityService.getInstance())
-    logger.debug(LogCategory.MAIN, '系统身份服务初始化成功')
+    if (isDatabaseGateReady()) {
+      const machineId = SystemIdentityService.getInstance().getMachineId()
+      const supabaseClient = createSupabaseClient(
+        WORKSPACE_CONSTANTS.SUPABASE_URL,
+        WORKSPACE_CONSTANTS.SUPABASE_ANON_KEY,
+        machineId
+      )
+      cloudAnalysisService.setSupabaseClient(supabaseClient)
+      cloudAnalysisService.setIdentityProvider(SystemIdentityService.getInstance())
+      logger.debug(LogCategory.MAIN, '系统身份服务初始化成功')
 
-    try {
-      await cloudAnalysisService.initialize()
-      settleGateOk('cloudReady')
-      logger.debug(LogCategory.MAIN, '系统身份 Supabase 注册完成')
-    } catch (err) {
-      settleGateFailed('cloudReady', err)
-      logger.warn(LogCategory.MAIN, '系统身份 Supabase 注册未完成 (可能离线):', err)
+      try {
+        await cloudAnalysisService.initialize()
+        settleGateOk('cloudReady')
+        logger.debug(LogCategory.MAIN, '系统身份 Supabase 注册完成')
+      } catch (err) {
+        settleGateFailed('cloudReady', err)
+        logger.warn(LogCategory.MAIN, '系统身份 Supabase 注册未完成 (可能离线):', err)
+      }
+      mark('cloud:registered')
+    } else {
+      logger.debug(
+        LogCategory.MAIN,
+        '[Initialization] 非 Split 路径数据库/区域门控未就绪，跳过提前绑定 Supabase 单例'
+      )
     }
-    mark('cloud:registered')
 
     try {
       const { engineBridgeService } = await import('../runtime-services/engine-bridge')
@@ -826,20 +783,23 @@ export async function initializeMinimalServices(options?: {
     await ffmpegService.initialize()
     logger.debug(LogCategory.MAIN, 'FFmpeg 服务初始化完成')
 
-    const isLanguageConfirmed =
-      ConfigOrchestrator.getInstance().getValue<boolean>('LANGUAGE_CONFIRMED')
-    if (isLanguageConfirmed) {
+    if (isDatabaseGateReady()) {
       const language = ConfigOrchestrator.getInstance().getValue<string>(
         'DEFAULT_LANGUAGE'
       ) as LanguageCode
-      await initDatabaseAndDependentServices(language)
+      const activeRegion = requireConfirmedRegion()
+      await bootRegion(activeRegion, {
+        language,
+        cause: 'confirmed_cold_start'
+      })
+      await startDatabaseRuntimeWatchers()
       await dataMigrationService.migrate()
       logger.debug(LogCategory.MAIN, '数据库服务初始化成功')
     } else {
       settleGateOk('dbReady')
       logger.debug(
         LogCategory.MAIN,
-        '[Initialization] 语言尚未确认 (LANGUAGE_CONFIRMED = false)，延迟初始化数据库，等待用户选择语言...'
+        '[Initialization] 数据库门控未就绪 (LANGUAGE_CONFIRMED && REGION_CONFIRMED)，延迟初始化数据库...'
       )
     }
 
@@ -876,18 +836,81 @@ export async function initializeMinimalServices(options?: {
 }
 
 /**
- * 初始化服务（应在用户完成配置阶段后调用）
+ * 延后启动链唯一编排器（Spec §2.3 / Ticket 02）：
+ * - 门控 `isDatabaseGateReady()` 严格置于 `setInitializationPhaseStarted(true)` 之前早退；
+ * - 共享单飞 `deferredStartupPromise` + 四态 `DeferredStartupPhase`，失败清空以便重试重入。
  */
 export async function initializeFullServices(): Promise<void> {
+  if (!isDatabaseGateReady()) {
+    logger.debug(
+      LogCategory.MAIN,
+      '[Initialization] 数据库门控未就绪 (LANGUAGE_CONFIRMED && REGION_CONFIRMED)，延后 initializeFullServices'
+    )
+    return
+  }
+  if (deferredStartupPromise) {
+    return deferredStartupPromise
+  }
   if (initializationPhaseStarted) {
     logger.warn(LogCategory.MAIN, '完整初始化已启动，忽略重复调用')
     return
   }
   setInitializationPhaseStarted(true)
+  setDeferredStartupPhase('running')
 
-  try {
-    logger.debug(LogCategory.MAIN, '进入初始化阶段，开始完整服务初始化...')
+  deferredStartupPromise = (async () => {
+    try {
+      // 1. 数据库后台监听器、云端设备注册与在线授权校验（原 runDeferredStartupChain 合并收口）
+      await startDatabaseRuntimeWatchers().catch(err => {
+        logger.warn(LogCategory.MAIN, '[Deferred] 数据库后台监听器启动异常:', err)
+      })
+
+      try {
+        const machineId = SystemIdentityService.getInstance().getMachineId()
+        const supabaseClient = createSupabaseClient(
+          WORKSPACE_CONSTANTS.SUPABASE_URL,
+          WORKSPACE_CONSTANTS.SUPABASE_ANON_KEY,
+          machineId
+        )
+        cloudAnalysisService.setSupabaseClient(supabaseClient)
+        cloudAnalysisService.setIdentityProvider(SystemIdentityService.getInstance())
+        await cloudAnalysisService.initialize()
+        mark('cloud:registered')
+        settleGateOk('cloudReady')
+      } catch (err) {
+        settleGateFailed('cloudReady', err)
+        logger.warn(LogCategory.MAIN, '[Deferred] 系统身份 Supabase 注册未完成 (可能离线):', err)
+      }
+
+      try {
+        const licenseResult = await LicenseService.getInstance().checkLicenseStatus(true)
+        mark('license:online')
+        if (licenseResult.status === LicenseStatus.AUTHORIZED) {
+          await ConfigOrchestrator.getInstance().updateValue('MACHINE_REGISTERED', true)
+          void initializeLlamaServer().catch(err => {
+            logger.warn(LogCategory.MAIN, '[LlamaServer] 延迟健康检查异常:', err)
+          })
+        }
+      } catch (err) {
+        logger.warn(LogCategory.MAIN, '[Deferred] 后台授权校验异常:', err)
+      }
+
+      await ffmpegService.initialize().catch(err => {
+        logger.warn(LogCategory.MAIN, '[Deferred] FFmpeg 服务初始化异常:', err)
+      })
+
+      if (!ConfigOrchestrator.getInstance().getValue<boolean>('IS_FIRST_RUN')) {
+        void initializeHardwareDetection(false)
+      }
+
+      logger.debug(LogCategory.MAIN, '进入初始化阶段，开始完整服务初始化...')
     logger.debug(LogCategory.MAIN, '正在初始化统一AI服务...')
+
+    // 无条件绑定引擎桥接至休眠协调器，确保云端启动后运行期切回本地模式时仍具备休眠控制能力
+    try {
+      const { engineBridgeService } = await import('../runtime-services/engine-bridge')
+      moduleHibernationCoordinator.setEngineBridgeService(engineBridgeService)
+    } catch {}
 
     const fullInitMode = ConfigOrchestrator.getInstance().getValue<string>('AI_SERVICE_MODE')
 
@@ -1434,10 +1457,11 @@ export async function initializeFullServices(): Promise<void> {
     logger.info(LogCategory.MAIN, '初始化阶段完成，所有服务已初始化')
     logger.debug(LogCategory.MAIN, '开始同步云端配置...')
 
-    // 挂载自动更新服务 (支持双轨寻路与探针快速故障转移)
+    // 挂载自动更新服务 (支持双轨寻路与探针快速故障转移，与最小阶段共享单飞锁)
     try {
       const { autoUpdateService } = await import('../runtime-services/system/auto-update-service')
       autoUpdateService.initialize()
+      void autoUpdateService.scheduleInitialCheck({ allowDifferentialCache: true })
       logger.debug(LogCategory.MAIN, '[AutoUpdate] 自动更新服务初始化成功')
     } catch (updateErr: any) {
       logger.warn(LogCategory.MAIN, '[AutoUpdate] 自动更新服务初始化失败:', updateErr.message)
@@ -1507,10 +1531,18 @@ export async function initializeFullServices(): Promise<void> {
         logger.warn(LogCategory.MAIN, '[Initialization] 调度空闲期基线播种失败:', err)
       })
 
-    logger.info(LogCategory.MAIN, '完整服务初始化完成')
-    mark('full:done')
-  } catch (error) {
-    logger.error(LogCategory.MAIN, '服务初始化失败:', error)
-    mark('full:done')
-  }
+      logger.info(LogCategory.MAIN, '完整服务初始化完成')
+      setDeferredStartupPhase('ready')
+      mark('full:done')
+    } catch (error) {
+      deferredStartupPromise = null
+      setInitializationPhaseStarted(false)
+      setDeferredStartupPhase('degraded')
+      logger.error(LogCategory.MAIN, '服务初始化失败:', error)
+      mark('full:done')
+      throw error
+    }
+  })()
+
+  return deferredStartupPromise
 }

@@ -5,6 +5,7 @@ import * as fs from 'fs'
 import * as os from 'os'
 import { pathToFileURL } from 'url'
 import { ConfigOrchestrator } from '../config/config-orchestrator'
+import { markUserInitiatedQuit } from './region-lifecycle'
 import { trayService } from '../runtime-services/system/tray-service'
 import { dirMigrationCoordinator } from '../runtime-services/system/dir-migration-coordinator'
 import { resolveAppRegion, getWorktreeInfo } from './worktree-env'
@@ -493,7 +494,6 @@ export const createMainWindow = (): BrowserWindow => {
       additionalArguments: [
         `--is-packaged=${app.isPackaged}`,
         `--app-region=${appRegion}`,
-        `--has-peer-data=${getWorktreeInfo()?.hasPeerData ? 'true' : 'false'}`,
         `--peer-region=${getWorktreeInfo()?.peerRegion || (appRegion === 'cn' ? 'intl' : 'cn')}`,
         ...(isStartupTimelineEnabled() ? ['--ff-startup-timeline=1'] : []),
         // bootstrap 期配置库不可读时经 perf-flags.json 镜像同步注入启动开关（TM-W2 / B8）
@@ -661,6 +661,7 @@ export const createMainWindow = (): BrowserWindow => {
       })
       if (choice === 0) {
         trayService.setQuitting(true)
+        markUserInitiatedQuit()
         try {
           await dirMigrationCoordinator.cancelMigration(app.getPath('userData'))
         } catch {}
@@ -674,6 +675,8 @@ export const createMainWindow = (): BrowserWindow => {
     if (closeToTray) {
       event.preventDefault()
       mainWindow.hide()
+    } else if (!trayService.getIsQuitting()) {
+      markUserInitiatedQuit()
     }
   })
 

@@ -1,0 +1,397 @@
+import { app } from 'electron'
+import type { LanguageCode } from '@firefly/types'
+import { logger, LogCategory, createRegionUnresolvedError } from '@firefly/shared'
+import { ConfigOrchestrator } from '../config/config-orchestrator'
+import {
+  isRegionConfirmed,
+  requireConfirmedRegion,
+  setMountedDbRegion,
+  setRegionSwitchQuitting,
+  type AppRegion
+} from './worktree-env'
+
+export type BootRegionCause = 'confirmed_cold_start' | 'first_activation'
+
+/**
+ * B7 before-quit 各步超时预算表（ms），硬性约束：sum(B7_STEP_BUDGETS_MS) < B7_WATCHDOG_TIMEOUT_MS (20_000ms)
+ */
+export const B7_STEP_BUDGETS_MS = {
+  rendererStorageCleanup: 500,
+  omniStop: 3_000,
+  engineBridgeStop: 3_000,
+  videoStreamShutdown: 2_500,
+  fileWatcherCleanup: 1_500,
+  analysisQueueDispose: 3_000,
+  releaseTaxonomyDb: 1_500,
+  checkpointAndCloseDb: 2_500,
+  posthogAndRevoke: 1_500
+} as const
+
+export const B7_WATCHDOG_TIMEOUT_MS = 20_000
+
+/**
+ * 唯一数据库建库门控（Spec §2.3 / Ticket 02）：
+ * 严格要求 LANGUAGE_CONFIRMED === true && isRegionConfirmed() === true。
+ */
+export function isDatabaseGateReady(): boolean {
+  const isLanguageConfirmed =
+    ConfigOrchestrator.getInstance().getValue<boolean>('LANGUAGE_CONFIRMED') === true
+  return isLanguageConfirmed && isRegionConfirmed()
+}
+
+let bootRegionMutex: Promise<void> = Promise.resolve()
+
+/**
+ * 冷启动与首次激活共用的唯一区域主库引导入口（Spec §2.3 / Ticket 02）：
+ * - 入口强断言 `cause` 合法且 `requireConfirmedRegion() === region`，否则抛 ERR_REGION_UNRESOLVED；
+ * - 跨 `cause` 共用单一互斥锁，防止并发重复建库；
+ * - 仅在建库成功且 `Boolean(databaseService.db)` 为真后写入 `mountedDbRegion`。
+ */
+export async function bootRegion(
+  region: AppRegion,
+  options: {
+    language: LanguageCode
+    cause: BootRegionCause
+    force?: boolean
+    timeoutMs?: number
+    initCoreFn?: (language: LanguageCode, force: boolean, region: AppRegion) => Promise<void>
+    hasDbFn?: () => boolean
+  }
+): Promise<void> {
+  if (options.cause !== 'confirmed_cold_start' && options.cause !== 'first_activation') {
+    throw createRegionUnresolvedError(`非法 bootRegion cause: ${String(options.cause)}`)
+  }
+  const confirmed = requireConfirmedRegion()
+  if (confirmed !== region) {
+    throw createRegionUnresolvedError(
+      `bootRegion 区域不一致: expected=${confirmed}, actual=${region}`
+    )
+  }
+
+  let taskSettlement: Promise<void> = Promise.resolve()
+  const run = bootRegionMutex.then(
+    () => {
+      const { callerPromise, underlyingTask } = executeBootRegionUnlocked(region, options)
+      taskSettlement = underlyingTask.then(
+        () => undefined,
+        () => undefined
+      )
+      return callerPromise
+    },
+    () => {
+      const { callerPromise, underlyingTask } = executeBootRegionUnlocked(region, options)
+      taskSettlement = underlyingTask.then(
+        () => undefined,
+        () => undefined
+      )
+      return callerPromise
+    }
+  )
+  // 互斥锁必须等待底层建库任务真正落定，防止 Promise.race 超时后立刻释放锁引发并发建库窗口
+  bootRegionMutex = run.then(
+    () => taskSettlement,
+    () => taskSettlement
+  )
+  return run
+}
+
+function executeBootRegionUnlocked(
+  region: AppRegion,
+  options: {
+    language: LanguageCode
+    cause: BootRegionCause
+    force?: boolean
+    timeoutMs?: number
+    initCoreFn?: (language: LanguageCode, force: boolean, region: AppRegion) => Promise<void>
+    hasDbFn?: () => boolean
+  }
+): { callerPromise: Promise<void>; underlyingTask: Promise<void> } {
+  const timeoutMs = options.timeoutMs ?? (options.cause === 'first_activation' ? 15_000 : 0)
+
+  const underlyingTask = (async () => {
+    // 再次复验已确认区域（防排队等待期间状态变更）
+    const confirmed = requireConfirmedRegion()
+    if (confirmed !== region) {
+      throw createRegionUnresolvedError(
+        `bootRegion 执行期区域不一致: expected=${confirmed}, actual=${region}`
+      )
+    }
+
+    process.env.APP_REGION = region
+    if (options.initCoreFn) {
+      await options.initCoreFn(options.language, options.force ?? false, region)
+    } else {
+      const { initDatabaseCore } = await import('./initialization')
+      await initDatabaseCore(options.language, options.force ?? false, region)
+    }
+    const hasDb = options.hasDbFn
+      ? options.hasDbFn()
+      : Boolean((await import('../runtime-services/database')).databaseService.db)
+    if (hasDb) {
+      setMountedDbRegion(region)
+    }
+  })()
+
+  if (timeoutMs > 0) {
+    // 防止超时后底层任务再 reject 触发 unhandledRejection
+    underlyingTask.catch(() => undefined)
+    let timer: NodeJS.Timeout | null = null
+    const callerPromise = Promise.race([
+      underlyingTask,
+      new Promise<never>((_resolve, reject) => {
+        timer = setTimeout(() => {
+          const err = new Error(`ERR_STARTUP_DEFERRED: bootRegion 超时 (${timeoutMs}ms)`) as Error & {
+            code: string
+          }
+          err.code = 'ERR_STARTUP_DEFERRED'
+          reject(err)
+        }, timeoutMs)
+        timer.unref?.()
+      })
+    ]).finally(() => {
+      if (timer) clearTimeout(timer)
+    })
+    return { callerPromise, underlyingTask }
+  }
+
+  return { callerPromise: underlyingTask, underlyingTask }
+}
+
+// ── B7 跨区两阶段优雅重启状态协调器 ────────────────────────────────────────────
+
+let relaunchScheduled = false
+let userInitiatedQuit = false
+let systemShutdown = false
+let relaunchExecuted = false
+let relaunchQuitTriggered = false
+let relaunchFallbackTimer: NodeJS.Timeout | null = null
+
+export function markUserInitiatedQuit(): void {
+  userInitiatedQuit = true
+  relaunchScheduled = false
+  if (relaunchFallbackTimer) {
+    clearTimeout(relaunchFallbackTimer)
+    relaunchFallbackTimer = null
+  }
+}
+
+export function markSystemShutdown(): void {
+  systemShutdown = true
+  relaunchScheduled = false
+  if (relaunchFallbackTimer) {
+    clearTimeout(relaunchFallbackTimer)
+    relaunchFallbackTimer = null
+  }
+}
+
+/**
+ * 标记进入跨区重启等待态（阶段一响应先行时调用，并启动 500ms 兜底定时器）
+ */
+export function prepareRegionSwitchRelaunch(options?: {
+  fallbackDelayMs?: number
+  quitFn?: () => void
+}): void {
+  setRegionSwitchQuitting(true)
+  relaunchScheduled = true
+  if (relaunchFallbackTimer) {
+    clearTimeout(relaunchFallbackTimer)
+  }
+  const delay = options?.fallbackDelayMs ?? 500
+  relaunchFallbackTimer = setTimeout(() => {
+    relaunchFallbackTimer = null
+    scheduleRegionSwitchRelaunch(options?.quitFn)
+  }, delay)
+  relaunchFallbackTimer.unref?.()
+}
+
+/**
+ * 单飞触发跨区重启 `app.quit()`（由 `region:acknowledgeRestart` 或 500ms 兜底定时器共同抢占）
+ */
+export function scheduleRegionSwitchRelaunch(quitFn: () => void = () => app.quit()): boolean {
+  if (relaunchFallbackTimer) {
+    clearTimeout(relaunchFallbackTimer)
+    relaunchFallbackTimer = null
+  }
+  if (!relaunchScheduled || userInitiatedQuit || systemShutdown) {
+    return false
+  }
+  if (relaunchQuitTriggered) {
+    return false
+  }
+  relaunchQuitTriggered = true
+  quitFn()
+  return true
+}
+
+/**
+ * B7 before-quit 入口仲裁：显式用户退出/系统关机优先于跨区重启
+ */
+export function shouldPerformRegionRelaunch(): boolean {
+  if (userInitiatedQuit || systemShutdown) {
+    relaunchScheduled = false
+    return false
+  }
+  return relaunchScheduled
+}
+
+/**
+ * 清洗跨区重启一次性启动参数（--squirrel* / --updated / firefly:// 深链接）
+ */
+export function cleanRelaunchArgs(argv: string[]): string[] {
+  return argv.slice(1).filter(arg => {
+    if (!arg) return false
+    const lower = arg.toLowerCase()
+    if (lower.startsWith('--squirrel')) return false
+    if (lower === '--updated') return false
+    if (lower.startsWith('firefly://')) return false
+    return true
+  })
+}
+
+export interface RelaunchAppLike {
+  releaseSingleInstanceLock(): void
+  relaunch(options?: { args?: string[]; execPath?: string }): void
+  exit(exitCode?: number): void
+}
+
+/**
+ * 统一单飞 relaunch 执行器（用于 B7 finally 与 20_000ms 看门狗超时强退分支）：
+ * releaseSingleInstanceLock() -> relaunch({ args, execPath }) -> exit(0)
+ */
+export function executeSingleFlightRelaunch(deps?: {
+  appLike?: RelaunchAppLike
+  argv?: string[]
+  appImagePath?: string
+}): boolean {
+  if (relaunchExecuted) {
+    return false
+  }
+  relaunchExecuted = true
+  const appLike = deps?.appLike ?? app
+  const argv = deps?.argv ?? process.argv
+  const appImagePath = deps?.appImagePath ?? process.env.APPIMAGE
+  const cleanedArgs = cleanRelaunchArgs(argv)
+  try {
+    appLike.releaseSingleInstanceLock()
+  } catch (err) {
+    logger.warn(LogCategory.MAIN, '[RegionSwitch] releaseSingleInstanceLock 异常（继续 relaunch）:', err)
+  }
+  appLike.relaunch({
+    args: cleanedArgs,
+    execPath: appImagePath || undefined
+  })
+  appLike.exit(0)
+  return true
+}
+
+/**
+ * 新进程单实例锁抢占重试（Spec §2.3）：
+ * 跨区重启新进程若首次 requestSingleInstanceLock() 失败，按 100ms 步进最多重试 5s，
+ * 吸收 Windows 句柄释放尾延迟；耗尽后输出可诊断日志。
+ */
+export function acquireSingleInstanceLockWithRetry(
+  appLike: { requestSingleInstanceLock(): boolean } = app,
+  options?: { maxWaitMs?: number; stepMs?: number; sleepSync?: (ms: number) => void }
+): boolean {
+  if (appLike.requestSingleInstanceLock()) {
+    return true
+  }
+  const maxWaitMs = options?.maxWaitMs ?? 5_000
+  const stepMs = options?.stepMs ?? 100
+  const sleepSync =
+    options?.sleepSync ??
+    ((ms: number) => {
+      try {
+        const sab = new SharedArrayBuffer(4)
+        const view = new Int32Array(sab)
+        Atomics.wait(view, 0, 0, ms)
+      } catch {
+        const deadline = Date.now() + ms
+        while (Date.now() < deadline) {
+          // fallback spin
+        }
+      }
+    })
+
+  let waited = 0
+  let attempts = 1
+  while (waited < maxWaitMs) {
+    sleepSync(stepMs)
+    waited += stepMs
+    attempts += 1
+    if (appLike.requestSingleInstanceLock()) {
+      logger.info(
+        LogCategory.STARTUP,
+        `[SingleInstance] 跨区重启抢锁重试成功 (attempts=${attempts}, waitedMs=${waited})`
+      )
+      return true
+    }
+  }
+
+  logger.warn(
+    LogCategory.STARTUP,
+    `[SingleInstance] 单实例锁抢占重试耗尽 (attempts=${attempts}, waitedMs=${waited})，判定已有活跃实例`
+  )
+  return false
+}
+
+/** 渲染层跨区重启白名单存储清理前缀（绝不误删 language、welcome:* 与 UI 偏好） */
+export const REGION_SWITCH_STORAGE_CLEAR_PREFIXES = ['region:', 'auth:', 'sb-'] as const
+
+/**
+ * 对给定 Web Storage 对象执行跨区白名单清理（可在单测与渲染层直接复用）
+ */
+export function clearRendererStorageForRegionSwitch(storage: {
+  sessionStorage?: { clear(): void }
+  localStorage?: { length: number; key(index: number): string | null; removeItem(key: string): void }
+}): string[] {
+  storage.sessionStorage?.clear()
+  const removed: string[] = []
+  const ls = storage.localStorage
+  if (!ls) return removed
+  const keysToRemove: string[] = []
+  for (let i = 0; i < ls.length; i++) {
+    const k = ls.key(i)
+    if (k && REGION_SWITCH_STORAGE_CLEAR_PREFIXES.some(prefix => k.startsWith(prefix))) {
+      keysToRemove.push(k)
+    }
+  }
+  for (const k of keysToRemove) {
+    ls.removeItem(k)
+    removed.push(k)
+  }
+  return removed
+}
+
+/**
+ * 生成供 webContents.executeJavaScript 注入的白名单存储清理脚本
+ */
+export function buildRendererStorageWhitelistCleanupScript(): string {
+  const prefixes = JSON.stringify(REGION_SWITCH_STORAGE_CLEAR_PREFIXES)
+  return `(() => {
+    try { window.sessionStorage?.clear(); } catch {}
+    try {
+      const prefixes = ${prefixes};
+      const keys = [];
+      for (let i = 0; i < window.localStorage.length; i++) {
+        const k = window.localStorage.key(i);
+        if (k && prefixes.some(p => k.startsWith(p))) keys.push(k);
+      }
+      for (const k of keys) window.localStorage.removeItem(k);
+    } catch {}
+  })();`
+}
+
+export function _resetRegionLifecycleForTesting(): void {
+  bootRegionMutex = Promise.resolve()
+  relaunchScheduled = false
+  userInitiatedQuit = false
+  systemShutdown = false
+  relaunchExecuted = false
+  relaunchQuitTriggered = false
+  if (relaunchFallbackTimer) {
+    clearTimeout(relaunchFallbackTimer)
+    relaunchFallbackTimer = null
+  }
+  setRegionSwitchQuitting(false)
+}

@@ -8,7 +8,7 @@ import * as http from 'http'
 import semver from 'semver'
 import type { AppUpdater, UpdateInfo } from 'electron-updater'
 import { logger, LogCategory, isTestEnvironment } from '@firefly/shared'
-import { resolveAppRegion } from '../../main/worktree-env'
+import { resolveAppRegion, isQuittingForRegionSwitch } from '../../main/worktree-env'
 import {
   runShutdownSequence,
   runShutdownSequenceWithOverallTimeout,
@@ -79,6 +79,9 @@ export class AutoUpdateService {
   private isChecking = false
   // A6 · 并发复用锁：在飞的更新检查 Promise，三路并发（5s 首检/4h 轮询/手动）复用同一任务
   private inFlightCheck: Promise<UpdateState> | null = null
+  // Spec §2.1：未确认态（allowDifferentialCache: false）与确认后（true）共用首检单飞锁，防双下载/双提示
+  private initialCheckPromise: Promise<UpdateState> | null = null
+  private allowDifferentialCache = true
   private hasTriedFailover = false
   private isFullDownloadFallback = false
   private activeUpdateInfo: (UpdateInfo & { minVersion?: string }) | null = null
@@ -198,15 +201,15 @@ export class AutoUpdateService {
     }
     this.isInitialized = true
 
-    this.initPromise = this.initializeUpdaterAsync().catch(err => {
-      logger.warn(LogCategory.SYSTEM, '[AutoUpdater] 异步初始化失败:', err)
-    })
+    this.ensureUpdaterInitialized()
 
-    // 延迟 5 秒后静默触发首次更新检查，避免与应用冷启动抢占网络和 CPU
+    // 延迟 5 秒后通过单飞 scheduleInitialCheck 触发首次更新检查，避免与最小阶段重复检查或抢占冷启动资源
     setTimeout(() => {
-      this.checkForUpdates(false).catch(err => {
-        logger.warn(LogCategory.SYSTEM, '[AutoUpdater] 启动时静默检查更新失败:', err)
-      })
+      this.scheduleInitialCheck({ allowDifferentialCache: this.allowDifferentialCache }).catch(
+        err => {
+          logger.warn(LogCategory.SYSTEM, '[AutoUpdater] 启动时静默检查更新失败:', err)
+        }
+      )
     }, 5000)
 
     // 启动双引擎独立热更新后台调度（45s 延迟首检 + 6h 周期轮询）并执行桌面升版槽位对账
@@ -247,12 +250,22 @@ export class AutoUpdateService {
     })
   }
 
+  private ensureUpdaterInitialized(): Promise<void> {
+    if (!this.initPromise) {
+      this.initPromise = this.initializeUpdaterAsync().catch(err => {
+        logger.warn(LogCategory.SYSTEM, '[AutoUpdater] 异步初始化失败:', err)
+      })
+    }
+    return this.initPromise
+  }
+
   private async initializeUpdaterAsync(): Promise<void> {
     const updater = await this.getAutoUpdater()
     // 配置 electron-updater 基础选项
     updater.autoDownload = false // 静默发现后由状态机控制下载
     updater.autoInstallOnAppQuit = true // 默认允许用户退出应用时自动应用更新
     updater.disableWebInstaller = true
+    ;(updater as any).disableDifferentialDownload = !this.allowDifferentialCache
     updater.allowPrerelease = false // 路线 B 硬门禁：严禁正式/测试客户端跨通道消费 -dev 预发布包
     updater.logger = {
       info: (msg: any) => logger.debug(LogCategory.SYSTEM, `[AutoUpdater] ${msg}`),
@@ -544,6 +557,7 @@ export class AutoUpdateService {
         await this.initPromise
       }
       const updater = await this.getAutoUpdater()
+      ;(updater as any).disableDifferentialDownload = !this.allowDifferentialCache
       // 每次检查前清空上次缓存的远端指针元数据，避免复用过期版本信息
       this.lastRemotePointer = null
 
@@ -553,7 +567,7 @@ export class AutoUpdateService {
         const preferredTrack: UpdateTrack = resolveAppRegion() === 'intl' ? 'github' : 'r2'
         this.hasTriedFailover = false
         this.isFullDownloadFallback = false
-        updater.disableDifferentialDownload = false
+        ;(updater as any).disableDifferentialDownload = !this.allowDifferentialCache
         if (this.state.currentTrack !== preferredTrack) {
           logger.info(
             LogCategory.SYSTEM,
@@ -722,9 +736,58 @@ export class AutoUpdateService {
   }
 
   /**
+   * 单飞首次更新检查（Spec §2.1 / Ticket 02）：
+   * - 未确认态由 initializeMinimalServices() 触发 `{ allowDifferentialCache: false }`，禁止写入区域差分缓存；
+   * - 确认后由 initializeFullServices() 触发 `{ allowDifferentialCache: true }`，与前者共享同一单飞锁防双下载/双提示。
+   */
+  public scheduleInitialCheck(options: { allowDifferentialCache: boolean }): Promise<UpdateState> {
+    this.allowDifferentialCache = Boolean(options.allowDifferentialCache)
+    if (this.cachedAutoUpdater) {
+      ;(this.cachedAutoUpdater as any).disableDifferentialDownload = !this.allowDifferentialCache
+    }
+    if (this.initialCheckPromise) {
+      return this.initialCheckPromise
+    }
+    this.ensureUpdaterInitialized()
+    this.initialCheckPromise = this.checkForUpdates(false).catch(err => {
+      this.initialCheckPromise = null
+      logger.warn(LogCategory.SYSTEM, '[AutoUpdater] scheduleInitialCheck 执行异常:', err)
+      return this.getState()
+    })
+    return this.initialCheckPromise
+  }
+
+  public isDifferentialCacheAllowed(): boolean {
+    return this.allowDifferentialCache
+  }
+
+  /**
+   * 仅在 B7 before-quit 且 isRegionRelaunch === true 时临时置 autoInstallOnAppQuit = false，
+   * 并返回还原闭包供 finally 恢复原值，绝不影响普通退出自动安装行为（Spec §2.1 / §2.3）。
+   */
+  public temporarilyDisableAutoInstallOnAppQuit(): () => void {
+    const updater = this.cachedAutoUpdater
+    if (!updater) {
+      return () => undefined
+    }
+    const prev = updater.autoInstallOnAppQuit
+    updater.autoInstallOnAppQuit = false
+    return () => {
+      updater.autoInstallOnAppQuit = prev
+    }
+  }
+
+  /**
    * 退出应用并安装更新（包含四步优雅关停与释放锁机制）
    */
   public async quitAndInstall(): Promise<void> {
+    if (isQuittingForRegionSwitch()) {
+      logger.info(
+        LogCategory.SYSTEM,
+        '[AutoUpdater] 当前正处于跨区重启退出流程，推迟 quitAndInstall 执行'
+      )
+      return
+    }
     logger.debug(LogCategory.SYSTEM, '[AutoUpdater] 用户触发立即重启安装，启动四步优雅关停握手...')
     this.updateState({ status: 'installing' })
 

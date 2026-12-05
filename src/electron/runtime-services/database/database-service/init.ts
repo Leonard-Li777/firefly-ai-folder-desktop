@@ -38,8 +38,16 @@ import {
   getDatabaseConfig,
   migrations,
   rebuildDebugTagViews,
-  registerDatabaseFunctions
+  registerDatabaseFunctions,
+  DatabaseNotReadyError,
+  prepareRegionDatabaseBeforeOpen
 } from '.././database'
+import {
+  isRegionConfirmed,
+  requireConfirmedRegion,
+  setMountedDbRegion,
+  type AppRegion
+} from '../../../main/worktree-env'
 import { omniClient } from '../../../services/omni-client'
 
 import Database from 'better-sqlite3'
@@ -136,6 +144,14 @@ export function scheduleJ10PinyinBackfill(
  * 全部代码自 database-service.ts 原样搬移，仅将跨 mixin 可见成员改为 protected。
  */
 export class DatabaseInitMixin extends DatabaseMigrationMixin {
+  /**
+   * 门控早退用只读就绪检查（Spec §2.3）：
+   * 未就绪直接返回 false，零文件副作用（严禁触发建库）。
+   */
+  tryEnsureInitialized(): boolean {
+    return Boolean(this._db)
+  }
+
   async ensureInitialized(): Promise<void> {
     if (this._db) return
     if (this.initPromise) {
@@ -143,19 +159,21 @@ export class DatabaseInitMixin extends DatabaseMigrationMixin {
       return
     }
     const isLanguageConfirmed =
-      ConfigOrchestrator.getInstance().getValue<boolean>('LANGUAGE_CONFIRMED')
-    if (!isLanguageConfirmed) {
+      ConfigOrchestrator.getInstance().getValue<boolean>('LANGUAGE_CONFIRMED') === true
+    if (!isLanguageConfirmed || !isRegionConfirmed()) {
       logger.debug(
         LogCategory.DATABASE_SERVICE,
-        '语言尚未确认 (LANGUAGE_CONFIRMED = false)，跳过 ensureInitialized 数据库自动创建'
+        `数据库门控未就绪 (LANGUAGE_CONFIRMED=${isLanguageConfirmed}, REGION_CONFIRMED=${isRegionConfirmed()})，拒绝建库并抛 DatabaseNotReadyError`
       )
-      return
+      throw new DatabaseNotReadyError(
+        `数据库尚未就绪 (LANGUAGE_CONFIRMED=${isLanguageConfirmed}, REGION_CONFIRMED=${isRegionConfirmed()})`
+      )
     }
     const currentLang = ConfigOrchestrator.getInstance().getValue<LanguageCode>('DEFAULT_LANGUAGE')
     if (!currentLang) {
-      throw new Error(t('无法自动初始化数据库：尚未指定语言'))
+      throw new DatabaseNotReadyError(t('无法自动初始化数据库：尚未指定语言'))
     }
-    await this.initialize(currentLang)
+    await this.initialize(currentLang, requireConfirmedRegion())
   }
 
   /**
@@ -172,7 +190,7 @@ export class DatabaseInitMixin extends DatabaseMigrationMixin {
     this.postMigrationCallbacks = []
   }
 
-  async initialize(language: LanguageCode): Promise<void> {
+  async initialize(language: LanguageCode, region?: AppRegion): Promise<void> {
     if (!language) {
       throw new Error(t('数据库初始化必须指定语言代码'))
     }
@@ -181,16 +199,27 @@ export class DatabaseInitMixin extends DatabaseMigrationMixin {
 
     const previousLanguage = this.currentLanguage
     this.currentLanguage = language
+    const isE2E = process.env.FF_E2E_MODE === '1'
+    const targetRegion: AppRegion | undefined = isE2E ? region : (region ?? requireConfirmedRegion())
 
     this.initPromise = (async () => {
       try {
         if (this._db) return
 
-        const config = getDatabaseConfig(language)
+        const config = getDatabaseConfig(language, targetRegion)
         this.dbPath = config.path
 
         const dir = path.dirname(this.dbPath)
         if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true })
+
+        // Spec §2.3：复用前经只读 SQLite 连接校验 genesis_complete 与按需损坏隔离（E2E / 内存库除外）
+        let quarantinedCorrupt = false
+        if (!isE2E && this.dbPath !== ':memory:') {
+          const probeRes = await prepareRegionDatabaseBeforeOpen(this.dbPath)
+          if (probeRes.action === 'quarantined_corrupt') {
+            quarantinedCorrupt = true
+          }
+        }
 
         // 检查是否存在迁移失败的备份文件，如果是则先恢复
         const backupPath = this.getBackupPath()
@@ -318,6 +347,16 @@ export class DatabaseInitMixin extends DatabaseMigrationMixin {
               error: viewError
             })
           }
+        }
+        if (targetRegion && this._db) {
+          setMountedDbRegion(targetRegion)
+        }
+        if (quarantinedCorrupt) {
+          void this.notifyFrontend(
+            'warning',
+            t('本地数据异常已备份，部分数据可能需重新同步'),
+            false
+          )
         }
       } catch (error) {
         logger.error(

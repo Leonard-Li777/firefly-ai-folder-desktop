@@ -8,6 +8,8 @@ import { EventEmitter } from 'events'
 const registeredHandlers = new Map<string, (info: any) => void>()
 const setFeedURLCalls: any[] = []
 const checkForUpdatesMock = vi.fn().mockResolvedValue(null)
+const quitAndInstallMock = vi.fn()
+const mockQuittingForRegionSwitch = vi.fn(() => false)
 
 vi.mock('https', () => ({
   request: vi.fn()
@@ -37,7 +39,9 @@ vi.mock('electron-updater', () => ({
       setFeedURLCalls.push(cfg)
     }),
     checkForUpdates: (...args: any[]) => checkForUpdatesMock(...args),
-    downloadUpdate: vi.fn().mockResolvedValue(null)
+    downloadUpdate: vi.fn().mockResolvedValue(null),
+    quitAndInstall: (...args: any[]) => quitAndInstallMock(...args),
+    disableDifferentialDownload: false
   },
   UpdateInfo: class {}
 }))
@@ -54,7 +58,8 @@ vi.mock('@firefly/shared', () => ({
 }))
 
 vi.mock('../../../main/worktree-env', () => ({
-  resolveAppRegion: vi.fn(() => 'cn')
+  resolveAppRegion: vi.fn(() => 'cn'),
+  isQuittingForRegionSwitch: () => mockQuittingForRegionSwitch()
 }))
 
 import { AutoUpdateService, autoUpdateService } from '../auto-update-service'
@@ -269,5 +274,70 @@ describe('AutoUpdateService · Ticket 07 路线 B 单对象指针动态寻址', 
     expect(state.currentTrack).toBe('github')
     expect(setFeedURLCalls[setFeedURLCalls.length - 1].provider).toBe('github')
     expect(checkForUpdatesMock).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('AutoUpdateService · Ticket 02 scheduleInitialCheck 单飞与 B7 autoInstallOnAppQuit 保护', () => {
+  beforeEach(async () => {
+    vi.clearAllMocks()
+    setFeedURLCalls.length = 0
+    mockRegion.mockReturnValue('cn')
+    mockQuittingForRegionSwitch.mockReturnValue(false)
+    ;(autoUpdateService as any).initialCheckPromise = null
+    ;(autoUpdateService as any).initPromise = null
+    ;(autoUpdateService as any).cachedAutoUpdater = null
+    ;(autoUpdateService as any).allowDifferentialCache = false
+    ;(autoUpdateService as any).hasTriedFailover = false
+    ;(autoUpdateService as any).state.currentTrack = 'r2'
+  })
+
+  it('AC 5: 冷启动 cachedAutoUpdater=null 时 allowDifferentialCache=false 不写差分缓存，与确认后 allowDifferentialCache=true 共享单飞', async () => {
+    mockPointerResponse(200, JSON.stringify({ version: '4.2.0', feedBasePath: '4.2.0' }))
+    let releaseCheck!: () => void
+    checkForUpdatesMock.mockImplementationOnce(
+      () =>
+        new Promise(resolve => {
+          releaseCheck = () => resolve(null)
+        })
+    )
+
+    // 真实冷启动路径：调用前 cachedAutoUpdater 为 null
+    expect((autoUpdateService as any).cachedAutoUpdater).toBeNull()
+    const p1 = autoUpdateService.scheduleInitialCheck({ allowDifferentialCache: false })
+    expect(autoUpdateService.isDifferentialCacheAllowed()).toBe(false)
+
+    // 等待异步 initializeUpdaterAsync 与 probeEndpoint 完成，核实真实加载后的 updater 已禁用差分下载
+    await new Promise(resolve => setTimeout(resolve, 15))
+    const updater = (autoUpdateService as any).cachedAutoUpdater
+    expect(updater).not.toBeNull()
+    expect(updater.disableDifferentialDownload).toBe(true)
+    expect(checkForUpdatesMock).toHaveBeenCalledTimes(1)
+
+    // 确认区域后再次调用 scheduleInitialCheck({ allowDifferentialCache: true }) 必须共享同一单飞 Promise
+    const p2 = autoUpdateService.scheduleInitialCheck({ allowDifferentialCache: true })
+    expect(p2).toBe(p1)
+    expect(autoUpdateService.isDifferentialCacheAllowed()).toBe(true)
+    expect(updater.disableDifferentialDownload).toBe(false)
+
+    releaseCheck()
+    await Promise.all([p1, p2])
+    expect(checkForUpdatesMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('AC 4: temporarilyDisableAutoInstallOnAppQuit 临时置 false 并在 finally 恢复原值', async () => {
+    const updater = await (autoUpdateService as any).getAutoUpdater()
+    updater.autoInstallOnAppQuit = true
+
+    const restore = autoUpdateService.temporarilyDisableAutoInstallOnAppQuit()
+    expect(updater.autoInstallOnAppQuit).toBe(false)
+
+    restore()
+    expect(updater.autoInstallOnAppQuit).toBe(true)
+  })
+
+  it('AC 4: 跨区重启退出态下 quitAndInstall 推迟执行，不调用底层 autoUpdater.quitAndInstall', async () => {
+    mockQuittingForRegionSwitch.mockReturnValue(true)
+    await autoUpdateService.quitAndInstall()
+    expect(quitAndInstallMock).not.toHaveBeenCalled()
   })
 })

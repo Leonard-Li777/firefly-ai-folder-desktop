@@ -3,6 +3,7 @@ import { ConfigOrchestrator } from '../../config/config-orchestrator'
 import { engineBridgeService } from '../../runtime-services/engine-bridge'
 import { logger, LogCategory, isTestEnvironment } from '@firefly/shared'
 import { initializeFullServices } from '../initialization'
+import { registerSafeIpcHandler } from './safe-ipc-handler'
 import { StartupPhase } from '@firefly/types'
 import { globalLlamaIndexService } from '../state'
 import type { AppConfig, ConfigKey } from '@firefly/types'
@@ -64,7 +65,7 @@ export function registerConfigIPCHandlers() {
     }
   })
 
-  ipcMain.handle('startup/initialize-phase', async () => {
+  registerSafeIpcHandler('startup/initialize-phase', async () => {
     await initializeFullServices()
   })
 

@@ -2,6 +2,7 @@ import { app, Menu, nativeImage, Tray, BrowserWindow, MenuItemConstructorOptions
 import * as path from 'node:path'
 import { logger, LogCategory, ResourceLocator } from '@firefly/shared'
 import { databaseService } from '../database/database-service'
+import { markUserInitiatedQuit } from '../../main/region-lifecycle'
 
 /**
  * 系统托盘服务
@@ -144,6 +145,7 @@ export class TrayService {
         label: '退出',
         click: () => {
           this.isQuitting = true
+          markUserInitiatedQuit()
           app.quit()
         }
       }

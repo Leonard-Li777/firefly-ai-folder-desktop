@@ -1041,8 +1041,8 @@ export function getWorktreeInfo(): WorktreeEnvInfo | null {
 }
 
 /**
- * 检查是否存在对侧区域的历史本地数据目录 (P1 / ISS-04 跨区域覆盖安装感知)
- * 例如当前是 cn，检测是否存在 intl 目录且包含主数据库 firefly-ai-folder.db
+ * @deprecated 历史双目录同步检测（仅保留兼容）；Ticket 02 起请统一使用 `region-db-probe.ts::checkPeerRegionDataPresenceAsync`
+ * 经只读 SQLite 查同目录 `firefly-ai-folder_v4_{cn|intl}.db` 的 `genesis_complete` 三态结果。
  */
 export function checkPeerRegionDataPresence(
   currentRegion: 'cn' | 'intl',
