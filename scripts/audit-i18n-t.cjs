@@ -60,6 +60,8 @@ const ts = loadTypeScript()
 
 const MONOREPO_RENDERER_DIRS = [
   'apps/desktop/src/renderer',
+  'apps/desktop/src/electron/main/ipc-handlers',
+  'apps/desktop/src/electron/runtime-services/ipc',
   'apps/desktop/src/electron/config/local-workflow-source.ts',
   'apps/desktop/src/electron/runtime-services/system/catalog-seeds.ts',
   'apps/desktop/src/electron/runtime-services/system/tray-service.ts',
@@ -133,6 +135,8 @@ function resolveScanTargets() {
   } else if (isDesktopStandalone) {
     tsDirs = [
       'src/renderer',
+      'src/electron/main/ipc-handlers',
+      'src/electron/runtime-services/ipc',
       'src/electron/config/local-workflow-source.ts',
       'src/electron/runtime-services/system/catalog-seeds.ts',
       'src/electron/runtime-services/system/tray-service.ts',
@@ -205,7 +209,8 @@ const NON_UI_LINE_PATTERNS = [
 const NON_UI_CALLEE_REGEX = new RegExp(
   [
     // 日志与控制台
-    '^(?:logger|console|log)\\??\\.(?:info|warn|error|debug|trace|log|dir|table|time|timeEnd|group|groupCollapsed|groupEnd|assert)$',
+    '^(?:logger|console|log|loggingService|logManager|this\\.log(?:ger)?)\\??\\.(?:info|warn|error|debug|trace|log|dir|table|time|timeEnd|group|groupCollapsed|groupEnd|assert)$',
+    '^this\\.log$',
     // 埋点与监控
     '^(?:captureEvent|captureException|captureMessage|logAppError|reportError|trackEvent|sendAnalytics|assert|invariant|concept)$',
     '^posthog\\??\\.(?:capture|identify|people|register)$',

@@ -94,7 +94,7 @@ function createDefaultDeps(): CanonicalTextServiceDeps {
   return {
     resolveDao: () => {
       const db = databaseService.db
-      if (!db) throw new Error('数据库尚未初始化，无法解析 canonical DAO')
+      if (!db) throw new Error('Database not initialized: cannot resolve canonical DAO')
       return new CanonicalDao(db)
     },
     resolveProfile: () => omniService.getEmbeddingProfile(),
