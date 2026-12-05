@@ -105,7 +105,7 @@
     "de-DE": "Geschätzter belegter Platz:",
     "fr-FR": "Espace occupé estimé :",
     "ko-KR": "예상 점유 공간:",
-    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(3595-3606)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(3471-3482)"],
     "$id": 31618,
     "$reviewed": {
       "ar-EG": "0c952ff6",
@@ -129,7 +129,7 @@
     "de-DE": "Wählen Sie zuerst das Plugin aus und entscheiden Sie später, wie Sie es installieren. · Die Datei wird noch nicht heruntergeladen",
     "fr-FR": "Choisissez d'abord le plugin, décidez comment l'installer plus tard · Le fichier ne sera pas encore téléchargé",
     "ko-KR": "플러그인을 먼저 선택하고 설치 방법은 나중에 결정하세요. · 파일이 아직 다운로드되지 않습니다.",
-    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(3889-3918)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(3758-3787)"],
     "$id": 31787,
     "$reviewed": {
       "ar-EG": "2725e9bf",
@@ -154,9 +154,9 @@
     "fr-FR": "Retour",
     "ko-KR": "뒤로",
     "$files": [
-      "src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(4281-4287)",
+      "src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(4138-4144)",
       "src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(4516-4522)",
-      "src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(2413-2419)",
+      "src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(2366-2372)",
       "src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(20886-20892)"
     ],
     "$id": 28471,
@@ -183,9 +183,9 @@
     "fr-FR": "Étape suivante",
     "ko-KR": "다음 단계",
     "$files": [
-      "src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(4598-4605)",
+      "src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(4446-4453)",
       "src/renderer/components/welcome/WelcomeStep3PluginDir.tsx(4792-4799)",
-      "src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(2666-2673)"
+      "src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(2612-2619)"
     ],
     "$id": 31723,
     "$reviewed": {
@@ -210,7 +210,7 @@
     "de-DE": "KI-Engine und intelligente Funktionsassemblierung",
     "fr-FR": "Moteur IA et assemblage de capacités intelligentes",
     "ko-KR": "AI 엔진 및 지능형 기능 조립",
-    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(4793-4809)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(4631-4647)"],
     "$id": 31788,
     "$reviewed": {
       "ar-EG": "01b9983a",
@@ -234,7 +234,7 @@
     "de-DE": "Ihre Computer-Hardware wurde getestet und Ihnen werden die reibungsloseste Suche, Gehirn- und praktische Organisationsfähigkeiten empfohlen.",
     "fr-FR": "Votre matériel informatique a été testé et les compétences de recherche les plus fluides et d'organisation pratique vous sont recommandées.",
     "ko-KR": "귀하의 컴퓨터 하드웨어는 테스트되었으며 가장 원활한 검색 두뇌와 실용적인 구성 기술이 귀하에게 권장됩니다.",
-    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(4829-4862)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(4666-4699)"],
     "$id": 31789,
     "$reviewed": {
       "ar-EG": "31dcde1c",
@@ -258,7 +258,7 @@
     "de-DE": "Computerspeicher (RAM)",
     "fr-FR": "Mémoire de l'ordinateur (RAM)",
     "ko-KR": "컴퓨터 메모리(RAM)",
-    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(5472-5486)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(5296-5310)"],
     "$id": 31517,
     "$reviewed": {
       "ar-EG": "fccb43aa",
@@ -282,7 +282,7 @@
     "de-DE": "Grafikkarte (GPU)",
     "fr-FR": "Carte graphique (GPU)",
     "ko-KR": "그래픽 카드(GPU)",
-    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(6012-6026)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(5825-5839)"],
     "$id": 31518,
     "$reviewed": {
       "ar-EG": "e41734af",
@@ -306,7 +306,7 @@
     "de-DE": "Wird erkannt …",
     "fr-FR": "Détection en cours...",
     "ko-KR": "감지 중...",
-    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(6234-6244)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(6042-6052)"],
     "$id": 31725,
     "$reviewed": {
       "ar-EG": "63e6e07a",
@@ -330,7 +330,7 @@
     "de-DE": "Integrierte Grafikkarte / allgemeines Büro",
     "fr-FR": "Carte graphique intégrée / bureautique générale",
     "ko-KR": "통합 그래픽 카드 / 일반 사무실",
-    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(6268-6283)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(6076-6091)"],
     "$id": 31519,
     "$reviewed": {
       "ar-EG": "68b937c4",
@@ -354,7 +354,7 @@
     "de-DE": "Verbleibender Speicherplatz auf der Festplatte",
     "fr-FR": "Espace disque restant",
     "ko-KR": "디스크 남은 공간",
-    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(6682-6692)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(6481-6491)"],
     "$id": 31520,
     "$reviewed": {
       "ar-EG": "015d5e95",
@@ -379,7 +379,7 @@
     "fr-FR": "Espace disque restant insuffisant, veuillez réserver au moins 2 Go pour le téléchargement et l'installation",
     "ko-KR": "남은 디스크 공간이 부족합니다. 다운로드 및 설치를 위해 최소 2GB를 예약하세요.",
     "$files": [
-      "src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(7247-7279)",
+      "src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(7032-7064)",
       "src/renderer/components/welcome/WelcomeStep5InstallReady.tsx(39562-39594)"
     ],
     "$id": 31528,
@@ -405,7 +405,7 @@
     "de-DE": "Suchmaschinen-Kernhirn (wählen Sie eines von zwei · erforderlich)",
     "fr-FR": "Cerveau central du moteur de recherche (choisissez l'un des deux · obligatoire)",
     "ko-KR": "검색엔진 코어브레인(2가지 중 택1·필수)",
-    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(7641-7663)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(7417-7439)"],
     "$id": 31790,
     "$reviewed": {
       "ar-EG": "d20e3a90",
@@ -429,7 +429,7 @@
     "de-DE": "Die Hauptmotivation, Dateien in Ihrer eigenen Sprache zu finden und Verzeichnisse zu organisieren",
     "fr-FR": "La principale motivation pour rechercher des fichiers et organiser des répertoires dans votre propre langue",
     "ko-KR": "자신의 언어로 파일을 찾고 디렉토리를 구성하려는 핵심 동기",
-    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(7757-7782)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(7530-7555)"],
     "$id": 31530,
     "$reviewed": {
       "ar-EG": "a61ac664",
@@ -453,7 +453,7 @@
     "de-DE": "Hochintelligente Allround-Engine (präziseres Verständnis)",
     "fr-FR": "Moteur polyvalent hautement intelligent (compréhension plus précise)",
     "ko-KR": "고도로 지능화된 만능 엔진(보다 정확한 이해)",
-    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(8752-8769)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(8541-8558)"],
     "$id": 31531,
     "$reviewed": {
       "ar-EG": "cb9a6edc",
@@ -478,9 +478,9 @@
     "fr-FR": "Recommander",
     "ko-KR": "추천하다",
     "$files": [
-      "src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(11172-11178)",
-      "src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(8979-8985)",
-      "src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(1427-1433)"
+      "src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(10927-10933)",
+      "src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(8781-8787)",
+      "src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(1388-1394)"
     ],
     "$id": 31791,
     "$reviewed": {
@@ -505,7 +505,7 @@
     "de-DE": "Finden Sie Text, Bilder, Videos und Aufzeichnungen genauer; Mindestspeicher 8 GB, 16 GB empfohlen",
     "fr-FR": "Trouvez du texte, des images, des vidéos et des enregistrements avec plus de précision ; mémoire minimale 8 Go, 16 Go recommandés",
     "ko-KR": "텍스트, 사진, 비디오 및 녹음을 더 정확하게 찾으십시오. minimum memory 8GB, 16G recommended",
-    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(9180-9215)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(8977-9012)"],
     "$id": 31792,
     "$reviewed": {
       "ar-EG": "60a79369",
@@ -529,7 +529,7 @@
     "de-DE": "Unterstützt Audio und Video",
     "fr-FR": "Prise en charge audio et vidéo",
     "ko-KR": "오디오 및 비디오 지원",
-    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(9607-9616)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(9396-9405)"],
     "$id": 31727,
     "$reviewed": {
       "ar-EG": "edbf5e42",
@@ -553,7 +553,7 @@
     "de-DE": "Extrem schnelle und leichte Engine (erste Wahl für alte Computer und NAS)",
     "fr-FR": "Moteur extrêmement rapide et léger (premier choix pour les anciens ordinateurs et NAS)",
     "ko-KR": "매우 빠르고 가벼운 엔진(오래된 컴퓨터 및 NAS에 우선 선택)",
-    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(10934-10955)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(10692-10713)"],
     "$id": 31830,
     "$reviewed": {
       "ar-EG": "dcb2f601",
@@ -577,7 +577,7 @@
     "de-DE": "Es beansprucht sehr wenig Speicher und reagiert sehr schnell; es verarbeitet nur Dokumente und Bilder; Es läuft auch auf alten Computern und preisgünstigen, dünnen und leichten Notebooks reibungslos und ohne Verzögerungen.",
     "fr-FR": "Il prend très peu de mémoire et répond très rapidement ; il ne traite que des documents et des images ; il peut également fonctionner sans problème sur les vieux ordinateurs et les ordinateurs portables fins et légers bas de gamme, sans décalage.",
     "ko-KR": "메모리를 거의 차지하지 않고 매우 빠르게 반응합니다. 문서와 사진만 처리합니다. 또한 오래된 컴퓨터와 얇고 가벼운 저가형 노트북에서도 지연 없이 원활하게 실행될 수 있습니다.",
-    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(11373-11440)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(11123-11189)"],
     "$id": 31793,
     "$reviewed": {
       "ar-EG": "1f28f388",
@@ -601,7 +601,7 @@
     "de-DE": "Unterstützt kein Audio und Video",
     "fr-FR": "Ne prend pas en charge l'audio et la vidéo",
     "ko-KR": "오디오 및 비디오를 지원하지 않습니다",
-    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(11885-11895)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(11625-11635)"],
     "$id": 31730,
     "$reviewed": {
       "ar-EG": "274f2b81",
@@ -625,7 +625,7 @@
     "de-DE": "Praktische intelligente Skill-Erweiterung (optional · jederzeit nachträglich anpassbar)",
     "fr-FR": "Extension des compétences intelligentes et pratiques (facultatif · peut être ajusté à tout moment ultérieurement)",
     "ko-KR": "실용적인 지능형 스킬 확장(선택사항 · 추후 언제든지 조정 가능)",
-    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(12695-12721)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(12412-12438)"],
     "$id": 31831,
     "$reviewed": {
       "ar-EG": "e34234a3",
@@ -649,7 +649,7 @@
     "de-DE": "Sie entscheiden selbst, wie Sie es später erhalten und können es sofort und ohne Verzögerung nutzen.",
     "fr-FR": "C'est à vous de décider comment l'obtenir ultérieurement, et vous pourrez l'utiliser immédiatement, sans délai.",
     "ko-KR": "어떻게 구하실지는 추후에 결정하시고, 지체 없이 바로 이용하시면 됩니다.",
-    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(12815-12838)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(12529-12552)"],
     "$id": 31794,
     "$reviewed": {
       "ar-EG": "907ee2dc",
@@ -673,7 +673,7 @@
     "de-DE": "Private und sensible Bild- und Texterkennung (NSFW)",
     "fr-FR": "Reconnaissance d'images et de textes privés et sensibles (NSFW)",
     "ko-KR": "비공개적이고 민감한 이미지 및 텍스트 인식(NSFW)",
-    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(13725-13744)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(13419-13438)"],
     "$id": 31610,
     "$reviewed": {
       "ar-EG": "8ecdb015",
@@ -697,7 +697,7 @@
     "de-DE": "Identifizieren Sie Boudoir-Fotos und sensible Inhalte automatisch und kennzeichnen Sie sie sicher, um Peinlichkeiten beim Streamen oder Teilen zu vermeiden.",
     "fr-FR": "Identifiez automatiquement les photos privées et le contenu sensible et étiquetez-les en toute sécurité pour éviter tout embarras lors de la diffusion ou du partage.",
     "ko-KR": "프라이빗 사진과 민감한 콘텐츠를 자동으로 식별하고 안전하게 라벨을 지정해 전송하거나 공유할 때 당황하지 마세요.",
-    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(14000-14035)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(13688-13723)"],
     "$id": 31540,
     "$reviewed": {
       "ar-EG": "db2f31c1",
@@ -722,9 +722,9 @@
     "fr-FR": "Il est recommandé de vérifier",
     "ko-KR": "확인하는 것이 좋습니다",
     "$files": [
-      "src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(14225-14233)",
-      "src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(15835-15843)",
-      "src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(17403-17411)"
+      "src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(13909-13917)",
+      "src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(15442-15450)",
+      "src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(16974-16982)"
     ],
     "$id": 31541,
     "$reviewed": {
@@ -749,7 +749,7 @@
     "de-DE": "Audio und Video zu Untertiteltext (ASR)",
     "fr-FR": "Audio et vidéo pour sous-titrer le texte (ASR)",
     "ko-KR": "오디오 및 비디오를 자막 텍스트로 변환(ASR)",
-    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(15141-15158)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(14805-14822)"],
     "$id": 31611,
     "$reviewed": {
       "ar-EG": "32988386",
@@ -773,7 +773,7 @@
     "de-DE": "Verstehen Sie den Dialog in Videos und Aufnahmen und extrahieren Sie Untertitel. Über die Zeilen können Sie direkt zum entsprechenden Video gelangen.",
     "fr-FR": "Comprenez le dialogue dans les vidéos et les enregistrements et extrayez les sous-titres. Vous pouvez retrouver directement la vidéo correspondante par les lignes.",
     "ko-KR": "영상과 녹음 속 대화를 이해하고 자막을 추출합니다. 해당 영상을 라인별로 바로 찾아보실 수 있습니다.",
-    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(15418-15452)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(15076-15110)"],
     "$id": 31543,
     "$reviewed": {
       "ar-EG": "2c564c9e",
@@ -797,7 +797,7 @@
     "de-DE": "Optionale Funktionen",
     "fr-FR": "Fonctionnalités optionnelles",
     "ko-KR": "선택적 기능",
-    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(15847-15855)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(15454-15462)"],
     "$id": 28461,
     "$reviewed": {
       "ar-EG": "c82a555a",
@@ -821,7 +821,7 @@
     "de-DE": "Offline-Sprachlesen (TTS)",
     "fr-FR": "Lecture vocale hors ligne (TTS)",
     "ko-KR": "오프라인 음성 읽기(TTS)",
-    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(16763-16778)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(16349-16364)"],
     "$id": 31612,
     "$reviewed": {
       "ar-EG": "7bdafb22",
@@ -845,7 +845,7 @@
     "de-DE": "Das Dokument wird Ihnen mit natürlicher menschlicher Stimme vorgelesen. Langtextlesen in Echtzeit, mehr als 50 Töne, gemischtes Lesen in Chinesisch und Englisch und direktes Anhören der Ergebnisse der Dateianalyse",
     "fr-FR": "Le document vous est lu d’une voix humaine naturelle. Lecture de textes longs en temps réel, plus de 50 tonalités, lecture mixte en chinois et en anglais et écoute directe des résultats d'analyse de fichiers",
     "ko-KR": "문서는 자연스러운 사람의 목소리로 읽어집니다. 실시간 장문 읽기, 50개 이상의 톤, 중국어와 영어 혼합 읽기, 파일 분석 결과 직접 듣기",
-    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(17127-17195)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep2PluginSetup.tsx(16704-16771)"],
     "$id": 31795,
     "$reviewed": {
       "ar-EG": "66aa3932",
@@ -1247,7 +1247,7 @@
     "de-DE": "Installieren Sie das Plug-In online",
     "fr-FR": "Installez le plug-in en ligne",
     "ko-KR": "플러그인 온라인 설치",
-    "$files": ["src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(1264-1274)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(1221-1231)"],
     "$id": 38532,
     "$reviewed": {
       "ar-EG": "35c98b48",
@@ -1271,7 +1271,7 @@
     "de-DE": "Das Netzwerk wird automatisch installiert, was am störungsfreiesten ist",
     "fr-FR": "Le réseau est automatiquement installé, ce qui est le plus sans problème",
     "ko-KR": "가장 문제가 없는 네트워크가 자동으로 설치됩니다",
-    "$files": ["src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(1294-1308)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(1250-1264)"],
     "$id": 38533,
     "$reviewed": {
       "ar-EG": "3cae570a",
@@ -1295,7 +1295,7 @@
     "de-DE": "Die Plug-Ins und Speicherordner wurden vor ihnen ausgewählt. Solange der Computer auf das Internet zugreifen kann, lädt und installiert die Software im nächsten Schritt die erforderlichen Dinge von selbst. Sie müssen sich nicht um den gesamten Prozess kümmern.Die zum ersten Mal verbrachte Zeit hängt hauptsächlich von der Internetgeschwindigkeit ab.",
     "fr-FR": "Les plug-ins et les dossiers de stockage ont été sélectionnés devant eux. Tant que l'ordinateur peut accéder à Internet, le logiciel téléchargera et installera les éléments requis par lui-même à l'étape suivante. Vous n'avez pas à vous soucier de l'ensemble du processus.Le temps passé pour la première fois dépend principalement de la vitesse d'Internet.",
     "ko-KR": "플러그인 및 저장소 폴더가 앞에서 선택되었습니다. 컴퓨터가 인터넷에 접속할 수 있는 한,소프트웨어는 다음 단계에서 필요한 것을 다운로드하고 설치합니다. 전체 과정에 대해 걱정할 필요가 없습니다.처음으로 보낸 시간은 주로 인터넷 속도에 달려 있습니다.",
-    "$files": ["src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(1340-1410)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(1286-1365)"],
     "$id": 38534,
     "$reviewed": {
       "ar-EG": "b64baccc",
@@ -1319,7 +1319,7 @@
     "de-DE": "Offline Gesamtpaket importieren",
     "fr-FR": "Importer le package total hors ligne",
     "ko-KR": "오프라인 총 패키지 가져오기",
-    "$files": ["src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(1564-1574)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(1519-1529)"],
     "$id": 38535,
     "$reviewed": {
       "ar-EG": "6c754e87",
@@ -1343,7 +1343,7 @@
     "de-DE": "Kann ohne Netzwerk auf einmal installiert werden",
     "fr-FR": "Peut être installé en une seule fois sans réseau",
     "ko-KR": "네트워킹 없이 한 번에 모두 설치할 수 있습니다",
-    "$files": ["src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(1594-1607)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(1548-1561)"],
     "$id": 38536,
     "$reviewed": {
       "ar-EG": "682faa28",
@@ -1367,7 +1367,7 @@
     "de-DE": "Wählen Sie diese Option, wenn der Computer nicht zum Surfen im Internet geeignet ist oder Sie bereits ein vollständiges Installationspaket in der Hand haben.Der Speicherordner wurde im vorherigen Schritt ausgewählt. Im nächsten Schritt werden Sie aufgefordert, eine Installationspaketdatei auszuwählen. Sie können die Plug-Ins installieren, sobald Sie sie importiert haben. Während des gesamten Vorgangs besteht keine Internetverbindung oder das Hochladen von Dateien.",
     "fr-FR": "Choisissez cette option lorsque l'ordinateur n'est pas pratique pour surfer sur Internet ou que vous avez déjà un package d'installation complet en main.Le dossier de stockage a été sélectionné à l'étape précédente. À l'étape suivante, il vous sera demandé de choisir un fichier de package d'installation. Vous pouvez installer les plug-ins une fois que vous les avez importés. Il n'y a pas de connexion Internet ni de téléchargement de fichiers tout au long du processus.",
     "ko-KR": "컴퓨터가 인터넷 서핑에 편리하지 않거나 이미 완전한 설치 패키지를 손에 들고 있을 때 이 옵션을 선택합니다.이전 단계에서 저장소 폴더가 선택되었습니다. 다음 단계에서는 설치 패키지 파일을 선택하라는 메시지가 표시됩니다. 당신이 그들을 가져 일단 플러그인을 설치할 수 있습니다. 인터넷 연결 또는 프로세스 전반에 걸쳐 모든 파일의 업로드가 없습니다.",
-    "$files": ["src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(1639-1724)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(1583-1677)"],
     "$id": 38537,
     "$reviewed": {
       "ar-EG": "22f2f03e",
@@ -1391,7 +1391,7 @@
     "de-DE": "Kein Internet verfügbar",
     "fr-FR": "Pas d'Internet disponible",
     "ko-KR": "인터넷 없음",
-    "$files": ["src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(1741-1749)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(1700-1708)"],
     "$id": 38538,
     "$reviewed": {
       "ar-EG": "97fd641e",
@@ -1415,7 +1415,7 @@
     "de-DE": "Wie installiere ich das Plug-in?",
     "fr-FR": "Comment installer le plugin ?",
     "ko-KR": "플러그인을 설치하는 방법은 무엇입니까?",
-    "$files": ["src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(2003-2013)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(1952-1962)"],
     "$id": 31718,
     "$reviewed": {
       "ar-EG": "7ff65e84",
@@ -1439,7 +1439,7 @@
     "de-DE": "Die Fertigkeiten und der Speicherordner wurden festgelegt. Wählen Sie schließlich einen Weg, um das Plug-In zu erhalten. Klicken Sie auf „Weiter“, um die Installation zu starten. Ihre Festplatte wird noch nicht belegt.",
     "fr-FR": "Les compétences et le dossier de stockage ont été déterminés, et enfin choisi un moyen d'obtenir le plug-in ; cliquez sur Suivant pour démarrer l'installation, et elle n'occupera pas encore votre disque.",
     "ko-KR": "스킬과 저장 폴더가 결정되었으며, 마지막으로 플러그인을 얻을 수 있는 방법을 선택합니다. 다음을 클릭하여 설치를 시작하면 아직 디스크를 차지하지 않습니다.",
-    "$files": ["src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(2033-2083)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(1981-2040)"],
     "$id": 31620,
     "$reviewed": {
       "ar-EG": "88a837a2",
@@ -1463,7 +1463,7 @@
     "de-DE": "Ausgewählt, fahren Sie mit dem nächsten Schritt fort",
     "fr-FR": "Sélectionné, passez à l'étape suivante",
     "ko-KR": "선택되었습니다. 다음 단계로 진행하세요.",
-    "$files": ["src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(5673-5686)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(5331-5344)"],
     "$id": 31720,
     "$reviewed": {
       "ar-EG": "88fa3ca3",
@@ -1487,7 +1487,7 @@
     "de-DE": "Klicken Sie auf diese Karte, um sie auszuwählen",
     "fr-FR": "Cliquez sur cette carte pour la sélectionner",
     "ko-KR": "이 카드를 클릭하여 선택하세요.",
-    "$files": ["src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(5690-5701)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(5348-5359)"],
     "$id": 31721,
     "$reviewed": {
       "ar-EG": "781c88e9",
@@ -1511,7 +1511,7 @@
     "de-DE": "Bei den beiden Methoden handelt es sich lediglich um unterschiedliche Möglichkeiten, das Plug-in zu erhalten. Nach der Installation sind die Funktionen genau gleich; Sie können sie in Zukunft jederzeit im Plug-in-Center hinzufügen oder entfernen, sodass Sie sich jetzt keine Sorgen machen müssen, dass Sie das falsche auswählen.",
     "fr-FR": "Les deux méthodes ne sont que des manières différentes d’obtenir le plug-in. Après l'installation, les fonctions sont exactement les mêmes ; vous pouvez les ajouter ou les soustraire à tout moment dans le centre de plug-ins à l'avenir, vous n'avez donc pas à vous soucier de sélectionner le mauvais maintenant.",
     "ko-KR": "두 가지 방법은 플러그인을 얻는 방법이 다릅니다. 설치 후 기능은 정확히 동일합니다. 나중에 플러그인 센터에서 언제든지 추가하거나 뺄 수 있으므로 지금은 잘못된 것을 선택하는 것에 대해 걱정할 필요가 없습니다.",
-    "$files": ["src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(6145-6215)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(5763-5830)"],
     "$id": 31722,
     "$reviewed": {
       "ar-EG": "b2d3a7af",
@@ -1535,7 +1535,7 @@
     "de-DE": "Alle Funktionen sind im Offline-Gesamtpaket enthalten; Die zuvor ausgewählten Engines und Plug-Ins werden als Referenz verwendet und nach Abschluss des Imports als erstes aktiviert.",
     "fr-FR": "Toutes les fonctionnalités ont été incluses dans le package total hors ligne ; les moteurs et plug-ins sélectionnés précédemment seront utilisés comme référence pour lesquels on sera activé en premier une fois l'importation terminée.",
     "ko-KR": "모든 기능이 오프라인 전체 패키지에 포함되었습니다. 이전에 선택한 엔진과 플러그인은 가져오기가 완료된 후 먼저 활성화되는 참조로 사용됩니다.",
-    "$files": ["src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(6747-6813)"],
+    "$files": ["src/renderer/components/welcome/WelcomeStep4InstallMethod.tsx(6325-6388)"],
     "$id": 31621,
     "$reviewed": {
       "ar-EG": "0fc0ce8b",

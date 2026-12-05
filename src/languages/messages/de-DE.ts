@@ -1836,7 +1836,6 @@ export default {
   '9508': 'Optional',
   '9521': 'Schnittstelle existiert nicht',
   '9533': 'Datenschutzrichtlinie',
-  '9544': 'Offizieller Telegram-Kanal',
   '9545': 'Noch keine OCR-Erkennungsergebnisse',
   '9607': 'Leicht',
   '9608': 'Unterstützt den CPU-Betrieb',
@@ -4056,7 +4055,6 @@ export default {
     'Fügen Sie den vom externen großen Modell generierten Markdown-Verzeichnisbaum ein. Die rechte Seite wird in Echtzeit analysiert. Die erste Zeile unterstützt die automatische Erkennung mit [Name des virtuellen Verzeichnisses: xxxx]',
   '21815':
     'Schreiben oder fügen Sie den Verzeichnisbaum frei im Markdown-Format ein. Die rechte Seite wird in Echtzeit analysiert und in der Vorschau angezeigt. Sobald Sie zufrieden sind, beginnen Sie mit der Feinabstimmung.',
-  '21816': 'Kehren Sie zur externen KI-Anleitung zurück',
   '21817': 'Wird als Name des endgültigen physischen Ordners verwendet',
   '21818': 'Organisationsstrategie und Markdown-Verzeichnisbaum',
   '21819':
@@ -4136,7 +4134,6 @@ export default {
   '21886': 'Nutzen Sie das externe große Modell',
   '21887':
     'Keine Notwendigkeit, lokale Hardware-Rechenleistung zu verbrauchen, senden Sie das aktuelle Datei-Feature-Aufforderungswort an eine externe große Modellplanung, und importieren Sie es mit einem Klick nach der Generierung.',
-  '21888': 'Auswahl des Rückkehrmodus',
   '21889': 'Word für aktuelles Dateiporträt auffordern',
   '21890': 'Auszusortierende Dateien',
   '21892': 'Kopieren Sie Aufforderungswörter mit einem Klick',
@@ -10799,8 +10796,6 @@ export default {
   '31775':
     'Die {count} ausgewählten Dateien werden in den Papierkorb verschoben. Bei diesem Vorgang handelt es sich um eine destruktive Dateibereinigung. Bitte überprüfen und bestätigen Sie.',
   '31776': 'Bestätigen Sie die Verschiebung in den Papierkorb',
-  '31777': 'Kachelmodus (alle hierarchischen Dateien anzeigen)',
-  '31778': 'Fliese',
   '31779':
     'Sie haben das Installationspaket noch nicht ausgewählt. Klicken Sie einfach auf die Schaltfläche unten, um es erneut auszuwählen.',
   '31780': 'Warten auf Auswahl des Offline-Installationspakets',
@@ -11149,7 +11144,6 @@ export default {
   '32693':
     'Der visuelle Erkennungsdienst hat einen Fehler gemeldet, bitte versuchen Sie es später erneut',
   '32694': 'Visuelle Erkennung vorübergehend fehlgeschlagen, bitte versuchen Sie es später erneut',
-  '32695': '...',
   '32696':
     'Die Vorverarbeitung dieses Videos dauerte zu lange, weshalb die visuelle Erkennung pausiert wurde. Versuchen Sie es später erneut.',
   '32697':
@@ -11831,6 +11825,18 @@ export default {
   '35499': 'Die Gerätebindungsschnittstelle ist nicht bereit',
   '35500':
     'Die Generierung des WeChat QR-Codes ist nicht abgeschlossen. Klicken Sie bitte auf „Aktualisieren“, um es erneut zu versuchen.',
+  '35586': 'Fahren Sie mit dem Beenden fort und brechen Sie die Migration ab',
+  '35587': 'Lauf weiter',
+  '35588': 'Plugin-Verzeichnis wird migriert',
+  '35589':
+    'Die Verzeichnismigration wird ausgeführt. Durch das Schließen der Software wird die Migration abgebrochen und die kopierten Daten werden automatisch zurückgesetzt. Sind Sie sicher, dass Sie mit dem Verlassen fortfahren möchten?',
+  '35590': 'Perspektivischer und Tiefenparser des Entwurfsentwurfs',
+  '35591':
+    '[Designentwürfe suchen, ohne Designsoftware zu installieren] Verstehen Sie direkt die Ebenen, Zeichenflächen und Textinhalte in Designentwürfen wie PSD und AI und durchsuchen Sie Dateien sofort nach Ebenenname oder Text im Entwurf, ohne zusätzliche Computerbelastung.',
+  '35592': '...',
+  '35593': 'Hauptfenster öffnen',
+  '35594': 'Kein Arbeitsverzeichnis hinzugefügt',
+  '35596': 'Aufhören',
   '36052': 'UI/UX-Designbibliothek',
   '36059': '03-Design-Token und Variablen',
   '36063': '03-Illustrationen und Aufklebermaterialien',
@@ -13377,7 +13383,6 @@ export default {
     'Das Aktivieren bedeutet nur, dass es beim Entschlüsseln gängiger Kennwortbücher oder Detailseiten in diesem Verzeichnis zum manuellen Entschlüsseln behilflich sein darf und Ihre vertraulichen Dateien nicht automatisch mit Brute-Force geknackt werden.',
   '38498': 'Sprachdiktat',
   '38499': 'Identifizierung der Inhaltssicherheit',
-  '38501': 'Perspektivischer und Tiefenparser des Entwurfsentwurfs',
   '38502': 'Fotozeichenerkennung',
   '38503': 'Bildobjektmarke',
   '38504': 'Assistent zum Entschlüsseln verschlüsselter Dateien',

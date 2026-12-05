@@ -1827,7 +1827,6 @@ export default {
   '9508': 'Facultatif',
   '9521': "L'interface n'existe pas",
   '9533': 'Politique de confidentialité',
-  '9544': 'Chaîne officielle de Telegram',
   '9545': "Aucun résultat de reconnaissance OCR pour l'instant",
   '9607': 'Léger',
   '9608': 'Prise en charge du fonctionnement du processeur',
@@ -4065,7 +4064,6 @@ export default {
     "Collez l'arborescence de répertoires Markdown générée par le grand modèle externe, et le côté droit sera analysé en temps réel ; la première ligne prend en charge la reconnaissance automatique avec [nom du répertoire virtuel : xxxx]",
   '21815':
     'Écrivez ou collez librement l’arborescence des répertoires au format Markdown. Le côté droit sera analysé et prévisualisé en temps réel. Une fois satisfait, passez au réglage fin.',
-  '21816': "Revenir aux conseils externes sur l'IA",
   '21817': 'Sera utilisé comme nom du dossier physique final',
   '21818': "Stratégie d'organisation et arborescence de répertoires Markdown",
   '21819':
@@ -4145,7 +4143,6 @@ export default {
   '21886': 'Tirez parti du grand modèle externe',
   '21887':
     "Pas besoin de consommer de la puissance de calcul matérielle locale, envoyez le mot d'invite de fonctionnalité de fichier actuel à une planification de modèle externe de grande taille et importez-le en un clic après la génération.",
-  '21888': 'Sélection du mode de retour',
   '21889': "Mot d'invite pour le portrait du fichier actuel",
   '21890': 'Fichiers à trier',
   '21892': "Copiez les mots d'invite en un clic",
@@ -10826,8 +10823,6 @@ export default {
   '31775':
     'Les {count} fichiers sélectionnés seront déplacés vers la corbeille. Cette opération est un nettoyage de fichiers destructeur, veuillez vérifier et confirmer.',
   '31776': 'Confirmer le déplacement vers la corbeille',
-  '31777': 'Mode mosaïque (afficher tous les fichiers hiérarchiques)',
-  '31778': 'Tuile',
   '31779':
     "Vous n'avez pas encore sélectionné le package d'installation, cliquez simplement sur le bouton ci-dessous pour le sélectionner à nouveau.",
   '31780': "En attente de la sélection du package d'installation hors ligne",
@@ -11171,7 +11166,6 @@ export default {
   '32693':
     'Le service de reconnaissance visuelle a renvoyé une erreur, veuillez réessayer plus tard',
   '32694': 'La reconnaissance visuelle a temporairement échoué, veuillez réessayer plus tard',
-  '32695': '...',
   '32696':
     'Le prétraitement de cette vidéo a pris trop de temps ; la reconnaissance visuelle a été mise en pause. Vous pourrez réessayer plus tard.',
   '32697':
@@ -11853,6 +11847,18 @@ export default {
   '35499': "L'interface de liaison de périphérique n'est pas prête",
   '35500':
     "La génération du code QR WeChat n'est pas terminée, veuillez cliquer sur Actualiser pour réessayer.",
+  '35586': 'Procéder à la sortie et annuler la migration',
+  '35587': 'Continuer à courir',
+  '35588': 'Migration du répertoire des plugins',
+  '35589':
+    "La migration de l'annuaire est en cours. La fermeture du logiciel annulera la migration et restaurera automatiquement les données copiées. Êtes-vous sûr de vouloir continuer à quitter ?",
+  '35590': 'Analyseur de perspective et de profondeur du brouillon de conception',
+  '35591':
+    '[Rechercher des brouillons de conception sans installer de logiciel de conception] Comprenez directement les calques, les plans de travail et le contenu du texte dans les brouillons de conception tels que PSD et AI, et recherchez instantanément les fichiers par nom de calque ou par texte dans le brouillon, sans aucune charge informatique supplémentaire.',
+  '35592': '...',
+  '35593': 'Ouvrir la fenêtre principale',
+  '35594': 'Aucun répertoire de travail ajouté',
+  '35596': 'Quitter',
   '36052': 'Bibliothèque de conception UI/UX',
   '36059': '03-Jeton de conception et variables',
   '36063': "03-Illustrations et matériel d'autocollants",
@@ -13404,7 +13410,6 @@ export default {
     "L'activation signifie uniquement qu'il est autorisé à aider à déchiffrer les livres de mots de passe courants ou les pages de détails de ce répertoire à déchiffrer manuellement, et vos fichiers sensibles ne seront pas automatiquement déchiffrés par force brute.",
   '38498': 'Dictée vocale',
   '38499': 'Identification de la sécurité du contenu',
-  '38501': 'Analyseur de perspective et de profondeur du brouillon de conception',
   '38502': 'Reconnaissance de caractères photo',
   '38503': "Marque d'objet d'image",
   '38504': 'Assistant de décryptage de fichiers cryptés',

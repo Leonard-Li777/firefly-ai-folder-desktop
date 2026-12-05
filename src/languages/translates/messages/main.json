@@ -215,6 +215,58 @@
       "ru-RU": "ca946457"
     }
   },
+  "继续退出并取消迁移": {
+    "en-US": "Proceed to exit and cancel migration",
+    "es-ES": "Proceder a salir y cancelar la migración.",
+    "ar-EG": "تابع الخروج وإلغاء الترحيل",
+    "pt-PT": "Prossiga para sair e cancelar a migração",
+    "ru-RU": "继续退出并取消迁移",
+    "ja-JP": "終了に進み、移行をキャンセルします",
+    "de-DE": "Fahren Sie mit dem Beenden fort und brechen Sie die Migration ab",
+    "fr-FR": "Procéder à la sortie et annuler la migration",
+    "ko-KR": "종료 및 마이그레이션 취소를 진행하세요.",
+    "$files": ["src/electron/main/window.ts(21158-21171)"],
+    "$id": 35586
+  },
+  "保持运行": {
+    "en-US": "Keep running",
+    "es-ES": "Sigue corriendo",
+    "ar-EG": "استمر في الجري",
+    "pt-PT": "Continue correndo",
+    "ru-RU": "продолжай бежать",
+    "ja-JP": "走り続ける",
+    "de-DE": "Lauf weiter",
+    "fr-FR": "Continuer à courir",
+    "ko-KR": "계속 달려",
+    "$files": ["src/electron/main/window.ts(21174-21182)"],
+    "$id": 35587
+  },
+  "正在迁移插件目录": {
+    "en-US": "Migrating plugin directory",
+    "es-ES": "Migrar directorio de complementos",
+    "ar-EG": "ترحيل دليل البرنامج المساعد",
+    "pt-PT": "Migrando diretório de plugins",
+    "ru-RU": "Перенос каталога плагинов",
+    "ja-JP": "プラグインディレクトリの移行",
+    "de-DE": "Plugin-Verzeichnis wird migriert",
+    "fr-FR": "Migration du répertoire des plugins",
+    "ko-KR": "플러그인 디렉토리 마이그레이션",
+    "$files": ["src/electron/main/window.ts(21244-21256)"],
+    "$id": 35588
+  },
+  "目录迁移正在进行中，关闭软件将中止迁移并自动回滚已复制数据，确定继续退出吗？": {
+    "en-US": "Directory migration is in progress. Closing the software will abort the migration and automatically roll back the copied data. Are you sure you want to continue exiting?",
+    "es-ES": "La migración del directorio está en curso. Cerrar el software cancelará la migración y revertirá automáticamente los datos copiados. ¿Está seguro de que desea continuar saliendo?",
+    "ar-EG": "ترحيل الدليل قيد التقدم. سيؤدي إغلاق البرنامج إلى إحباط عملية الترحيل واستعادة البيانات المنسوخة تلقائيًا. هل أنت متأكد أنك تريد الاستمرار في الخروج؟",
+    "pt-PT": "A migração de diretório está em andamento. Fechar o software abortará a migração e reverterá automaticamente os dados copiados. Tem certeza de que deseja continuar saindo?",
+    "ru-RU": "Выполняется миграция каталога. Закрытие программного обеспечения прервет миграцию и автоматически откатит скопированные данные. Вы уверены, что хотите продолжить выход?",
+    "ja-JP": "ディレクトリの移行が進行中です。ソフトウェアを閉じると移行が中止され、コピーされたデータが自動的にロールバックされます。終了を続けてもよろしいですか?",
+    "de-DE": "Die Verzeichnismigration wird ausgeführt. Durch das Schließen der Software wird die Migration abgebrochen und die kopierten Daten werden automatisch zurückgesetzt. Sind Sie sicher, dass Sie mit dem Verlassen fortfahren möchten?",
+    "fr-FR": "La migration de l'annuaire est en cours. La fermeture du logiciel annulera la migration et restaurera automatiquement les données copiées. Êtes-vous sûr de vouloir continuer à quitter ?",
+    "ko-KR": "디렉터리 마이그레이션이 진행 중입니다. 소프트웨어를 닫으면 마이그레이션이 중단되고 복사된 데이터가 자동으로 롤백됩니다. 계속 종료하시겠습니까?",
+    "$files": ["src/electron/main/window.ts(21276-21318)"],
+    "$id": 35589
+  },
   "AI 引擎检查完成": {
     "en-US": "AI engine check completed",
     "es-ES": "Comprobación del motor de IA completada",

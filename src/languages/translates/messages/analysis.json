@@ -192,7 +192,7 @@
     "de-DE": "Bestätigen Sie den Umfang der Analyse",
     "fr-FR": "Confirmer la portée de l'analyse",
     "ko-KR": "분석 범위 확인",
-    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(7056-7066)"],
+    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(7085-7095)"],
     "$id": 11401,
     "$reviewed": {
       "ar-EG": "9a72c95c",
@@ -216,7 +216,7 @@
     "de-DE": "{total} Dateien wurden ausgewählt.",
     "fr-FR": "{total} les fichiers ont été sélectionnés.",
     "ko-KR": "{total}파일이 선택되었습니다.",
-    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(7313-7333)"],
+    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(7335-7355)"],
     "$id": 11424,
     "$reviewed": {
       "ar-EG": "d020f06b",
@@ -240,7 +240,7 @@
     "de-DE": "{count} von ihnen werden überhaupt nicht analysiert und direkt zur Analyseliste hinzugefügt.",
     "fr-FR": "{count} d'entre eux ne sont pas du tout analysés et seront directement ajoutés à la liste d'analyse.",
     "ko-KR": "{count}는 전혀 분석되지 않으며 분석 목록에 직접 추가됩니다.",
-    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(7454-7486)"],
+    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(7476-7508)"],
     "$id": 11425,
     "$reviewed": {
       "ar-EG": "d8c251bc",
@@ -264,7 +264,7 @@
     "de-DE": "{count} Die [{mode}]-Analyse wurde abgeschlossen und es ist nicht erforderlich, die Analyse zu wiederholen.",
     "fr-FR": "{count} L'analyse [{mode}] est terminée et il n'est pas nécessaire de répéter l'analyse.",
     "ko-KR": "{count}[{mode}]분석이 완료되었으며 분석을 반복할 필요가 없습니다.",
-    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(8133-8167)"],
+    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(8155-8189)"],
     "$id": 11426,
     "$reviewed": {
       "ar-EG": "8b389ecc",
@@ -288,7 +288,7 @@
     "de-DE": "{count} Die Analyse wurde abgeschlossen (die historischen Daten werden im Modus nicht aufgezeichnet) und es ist nicht erforderlich, die Analyse zu wiederholen.",
     "fr-FR": "{count} L'analyse est terminée (les données historiques ne sont pas enregistrées dans le mode) et il n'est pas nécessaire de répéter l'analyse.",
     "ko-KR": "{count}분석이 완료되었으며(이력 데이터가 모드에 기록되지 않음)분석을 반복할 필요가 없습니다.",
-    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(8324-8361)"],
+    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(8346-8383)"],
     "$id": 11427,
     "$reviewed": {
       "ar-EG": "7ca21da8",
@@ -312,7 +312,7 @@
     "de-DE": "{count} Nur abgeschlossenes [{done}], das die Anforderungen des aktuellen [{current}] Modus noch nicht erfüllt hat, wird der Analyseliste hinzugefügt.",
     "fr-FR": "{count} Seulement terminé [{done}], et n'a pas encore satisfait aux exigences du mode [{current}] actuel, sera ajouté à la liste d'analyse.",
     "ko-KR": "{count}만 완료[{done}],아직 현재[{current}]모드의 요구 사항을 충족하지 않은,분석 목록에 추가됩니다.",
-    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(8827-8908)"],
+    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(8849-8930)"],
     "$id": 11428,
     "$reviewed": {
       "ar-EG": "d4a2b9f7",
@@ -336,7 +336,7 @@
     "de-DE": "Dateien, die die [{mode}]-Analyse abgeschlossen haben, werden diesmal übersprungen",
     "fr-FR": "Les fichiers qui ont terminé l'analyse [{mode}] seront ignorés cette fois",
     "ko-KR": "[{mode}]분석을 완료한 파일은 이번에는 건너뜁니다",
-    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(9814-9840)"],
+    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(9847-9873)"],
     "$id": 11429,
     "$reviewed": {
       "ar-EG": "e61e95d6",
@@ -360,7 +360,7 @@
     "de-DE": "Die Dateien, die die Analyse abgeschlossen haben (die alle die Anforderungen des aktuellen Modus erfüllt haben), werden diesmal übersprungen",
     "fr-FR": "Les fichiers qui ont terminé l'analyse (qui ont tous satisfait aux exigences du mode actuel) seront ignorés cette fois",
     "ko-KR": "분석을 완료한 파일(모두 현재 모드의 요구 사항을 충족한 파일)은 이번에는 건너뜁니다",
-    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(9955-9985)"],
+    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(9988-10018)"],
     "$id": 11430,
     "$reviewed": {
       "ar-EG": "a8ee2a83",
@@ -384,7 +384,7 @@
     "de-DE": "{count} PC",
     "fr-FR": "{count} pièces",
     "ko-KR": "{count}개",
-    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(10082-10095)"],
+    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(10124-10137)"],
     "$id": 11431,
     "$reviewed": {
       "ar-EG": "bc9f89c9",
@@ -408,7 +408,7 @@
     "de-DE": "Überspringen: Schließen Sie diese {skipped} abgeschlossenen Dateien aus und analysieren Sie nur die verbleibenden {rest} Dateien, die keine Rechenleistung mehr verbrauchen.",
     "fr-FR": "Ignorer: Exclure ces {skipped}fichiers terminés et analyser uniquement les {rest} fichiers restants, ne consommant plus de puissance de calcul.",
     "ko-KR": "건너 뛰기:이{skipped}완료된 파일을 제외하고 나머지{rest}파일 만 분석하여 더 이상 컴퓨팅 성능을 소비하지 않습니다.",
-    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(11622-11696)"],
+    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(11668-11742)"],
     "$id": 11433,
     "$reviewed": {
       "ar-EG": "2cf689f6",
@@ -432,7 +432,7 @@
     "de-DE": "Fortfahren: Vervollständigen Sie diese {rest} -Dateien gemäß dem aktuellen Analysemodus, und die fertigen Teile werden nicht wiederholt extrahiert.",
     "fr-FR": "Continuer: Complétez ces fichiers {rest} selon le mode d'analyse actuel, et les parties terminées ne seront pas extraites à plusieurs reprises.",
     "ko-KR": "계속:현재 분석 모드에 따라 이러한{rest}파일을 완료하면 완료된 부분이 반복적으로 추출되지 않습니다.",
-    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(11872-11914)"],
+    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(11918-11960)"],
     "$id": 11434,
     "$reviewed": {
       "ar-EG": "9d04786b",
@@ -456,7 +456,7 @@
     "de-DE": "Erneute Analyse: Alle {total} -Dateien müssen erneut analysiert werden (z. B. müssen Sie nach dem Ändern des Modells gemäß dem neuen Modell erneut ausgeführt werden).",
     "fr-FR": "Réanalyse: Tous les fichiers {total} sont forcés d'être réanalysés (par exemple, après avoir changé le modèle, vous devez réexécuter en fonction du nouveau modèle).",
     "ko-KR": "재 분석:모든{total}파일은 강제로 다시 분석됩니다(예:모델을 변경 한 후 새 모델에 따라 다시 실행해야 함).",
-    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(12249-12296)"],
+    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(12358-12405)"],
     "$id": 11435,
     "$reviewed": {
       "ar-EG": "e3a78c56",
@@ -481,7 +481,7 @@
     "fr-FR": "Annuler",
     "ko-KR": "취소",
     "$files": [
-      "src/renderer/components/analysis/AnalysisConfirmModal.tsx(12656-12662)",
+      "src/renderer/components/analysis/AnalysisConfirmModal.tsx(12804-12810)",
       "src/renderer/components/analysis/ExtensionReconciliationDialog.tsx(7274-7280)"
     ],
     "$id": 10239,
@@ -507,7 +507,7 @@
     "de-DE": "Alle neu analysieren ({count})",
     "fr-FR": "Réanalysez tout ({count})",
     "ko-KR": "모두 다시 분석({count})",
-    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(12999-13019)"],
+    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(13177-13197)"],
     "$id": 11436,
     "$reviewed": {
       "ar-EG": "01695030",
@@ -531,7 +531,7 @@
     "de-DE": "Alles neu analysieren",
     "fr-FR": "Réanalysez tout",
     "ko-KR": "모두 다시 분석",
-    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(13060-13070)"],
+    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(13238-13248)"],
     "$id": 11441,
     "$reviewed": {
       "ar-EG": "910bdb9b",
@@ -555,7 +555,7 @@
     "de-DE": "Überspringen abgeschlossen",
     "fr-FR": "Saut terminé",
     "ko-KR": "건너뛰기 완료",
-    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(13571-13580)"],
+    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(13779-13788)"],
     "$id": 11442,
     "$reviewed": {
       "ar-EG": "cc553da8",
@@ -579,7 +579,7 @@
     "de-DE": "Überspringen abgeschlossen, analysieren Sie die verbleibenden {count}",
     "fr-FR": "Passer terminé, analyser les {count}restants",
     "ko-KR": "건너 뛰기 완료,나머지{count}분석",
-    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(13634-13658)"],
+    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(13842-13866)"],
     "$id": 11443,
     "$reviewed": {
       "ar-EG": "10f163d8",
@@ -603,7 +603,7 @@
     "de-DE": "Fahren Sie mit der Analyse von {count} -Dateien fort (behalten Sie den fertigen Teil)",
     "fr-FR": "Continuer à analyser les fichiers {count} (conserver la partie terminée)",
     "ko-KR": "{count}파일을 계속 분석(완료된 부분 유지)",
-    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(13708-13737)"],
+    "$files": ["src/renderer/components/analysis/AnalysisConfirmModal.tsx(13916-13945)"],
     "$id": 11444,
     "$reviewed": {
       "ar-EG": "b6627f50",
@@ -943,7 +943,7 @@
     "fr-FR": "Analyse vidéo : {done}/{total} clips terminés",
     "ko-KR": "비디오 분석: {done}/{total} 클립 완료",
     "$files": [
-      "src/renderer/components/analysis/AnalysisQueueContent.tsx(35353-35384)",
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(36079-36110)",
       "src/renderer/components/analysis/AnalysisQueueContent.tsx(5800-5831)"
     ],
     "$id": 38312,
@@ -1151,246 +1151,6 @@
       "ru-RU": "bb19bacc"
     }
   },
-  "文件分析队列": {
-    "en-US": "File analysis queue",
-    "es-ES": "Cola de análisis de archivos",
-    "ar-EG": "قائمة انتظار تحليل الملف",
-    "pt-PT": "Fila de análise de arquivo",
-    "ru-RU": "очередь анализа файлов",
-    "ja-JP": "ファイル分析キュー",
-    "de-DE": "Dateianalysewarteschlange",
-    "fr-FR": "File d'attente d'analyse de fichiers",
-    "ko-KR": "파일 분석 대기열",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(26717-26727)"],
-    "$id": 10228,
-    "$reviewed": {
-      "ar-EG": "2b8b73bd",
-      "de-DE": "ae2f97c3",
-      "en-US": "2757d8ed",
-      "es-ES": "c5a92827",
-      "fr-FR": "86f9ea9a",
-      "ja-JP": "8016af12",
-      "ko-KR": "ea567153",
-      "pt-PT": "7dad4857",
-      "ru-RU": "634d6264"
-    }
-  },
-  "【排队中】": {
-    "en-US": "【In queue】",
-    "es-ES": "【En cola】",
-    "ar-EG": "[في قائمة الانتظار]",
-    "pt-PT": "【Na fila】",
-    "ru-RU": "【В очереди】",
-    "ja-JP": "【待機中】",
-    "de-DE": "【In der Warteschlange】",
-    "fr-FR": "【Dans la file d'attente】",
-    "ko-KR": "【대기중】",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(26955-26964)"],
-    "$id": 7792,
-    "$reviewed": {
-      "ar-EG": "758cb5e4",
-      "de-DE": "5b30e9b1",
-      "en-US": "f34ff505",
-      "es-ES": "ed1babc4",
-      "fr-FR": "511135e8",
-      "ja-JP": "21c6b655",
-      "ko-KR": "14c4de95",
-      "pt-PT": "33de7914",
-      "ru-RU": "caffc6f8"
-    }
-  },
-  "【已暂停】": {
-    "en-US": "[Paused]",
-    "es-ES": "[En pausa]",
-    "ar-EG": "[معلق]",
-    "pt-PT": "【Em pausa】",
-    "ru-RU": "[Приостановлено]",
-    "ja-JP": "【一時停止中】",
-    "de-DE": "【Pausiert】",
-    "fr-FR": "[En pause]",
-    "ko-KR": "[일시 중지됨]",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(26968-26977)"],
-    "$id": 3876,
-    "$reviewed": {
-      "ar-EG": "75d1910e",
-      "de-DE": "b8681384",
-      "en-US": "d7aca584",
-      "es-ES": "32545468",
-      "fr-FR": "03e5a9b3",
-      "ja-JP": "3873eb6f",
-      "ko-KR": "5d5708c6",
-      "pt-PT": "ce01a744",
-      "ru-RU": "104886fd"
-    }
-  },
-  "【正在文件分析】": {
-    "en-US": "【File Analysis in Progress】",
-    "es-ES": "【Analizando archivo】",
-    "ar-EG": "[جارٍ تحليل الملف]",
-    "pt-PT": "[A analisar ficheiros]",
-    "ru-RU": "[Выполняется анализ файла]",
-    "ja-JP": "【ファイルを分析中】",
-    "de-DE": "[Dateianalyse läuft]",
-    "fr-FR": "[Analyse de fichiers en cours]",
-    "ko-KR": "[파일 분석 중]",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(27253-27265)"],
-    "$id": 19553,
-    "$reviewed": {
-      "ar-EG": "c15e20da",
-      "de-DE": "0c0f5809",
-      "en-US": "97aecb8c",
-      "es-ES": "f5bbb030",
-      "fr-FR": "6ba8d327",
-      "ja-JP": "ee51ce12",
-      "ko-KR": "ef3043be",
-      "pt-PT": "ee3f2836",
-      "ru-RU": "bb5e8d60"
-    }
-  },
-  "{count1} 项 · {count2} 单元": {
-    "en-US": "{count1} items · {count2} units",
-    "es-ES": "{count1} artículos · {count2} unidades",
-    "ar-EG": "{count1} عناصر · {count2} وحدة",
-    "pt-PT": "{count1} itens · {count2} unidades",
-    "ru-RU": "{count1} шт. · {count2} шт.",
-    "ja-JP": "{count1} 個のアイテム · {count2} 個のユニット",
-    "de-DE": "{count1} Artikel · {count2} Einheiten",
-    "fr-FR": "{count1} articles · {count2} unités",
-    "ko-KR": "{count1}개 항목 · {count2}개 단위",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(27467-27495)"],
-    "$id": 7793,
-    "$reviewed": {
-      "ar-EG": "8887bf1f",
-      "de-DE": "ccad3e73",
-      "en-US": "867cd236",
-      "es-ES": "874bb7dd",
-      "fr-FR": "f36ba814",
-      "ja-JP": "9ea79fcc",
-      "ko-KR": "1cbd6c2e",
-      "pt-PT": "bcd8d1a8",
-      "ru-RU": "e1167b27"
-    }
-  },
-  "暂停文件分析": {
-    "en-US": "Pause File Analysis",
-    "es-ES": "Pausar análisis de archivo",
-    "ar-EG": "إيقاف تحليل الملف مؤقتاً",
-    "pt-PT": "Pausar análise de ficheiros",
-    "ru-RU": "Приостановить анализ файла",
-    "ja-JP": "ファイルの分析を一時停止",
-    "de-DE": "Dateianalyse pausieren",
-    "fr-FR": "Mettre en pause l'analyse de fichiers",
-    "ko-KR": "파일 분석 일시정지",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(28169-28179)"],
-    "$id": 19555,
-    "$reviewed": {
-      "ar-EG": "f201345e",
-      "de-DE": "2c9d97cc",
-      "en-US": "b8e63b0d",
-      "es-ES": "da9bd8d6",
-      "fr-FR": "d56e4bc8",
-      "ja-JP": "062407c2",
-      "ko-KR": "f25379b8",
-      "pt-PT": "9b999776",
-      "ru-RU": "820581dd"
-    }
-  },
-  "开始": {
-    "en-US": "Start",
-    "es-ES": "Iniciar",
-    "ar-EG": "بدء",
-    "pt-PT": "Iniciar",
-    "ru-RU": "Запуск",
-    "ja-JP": "始める",
-    "de-DE": "Starten",
-    "fr-FR": "Démarrer",
-    "ko-KR": "시작",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(28472-28478)"],
-    "$id": 3887,
-    "$reviewed": {
-      "ar-EG": "014dc1b8",
-      "de-DE": "2beb7350",
-      "en-US": "952f3754",
-      "es-ES": "04525912",
-      "fr-FR": "f40d1642",
-      "ja-JP": "66901a63",
-      "ko-KR": "e89cc866",
-      "pt-PT": "04525912",
-      "ru-RU": "c001fc77"
-    }
-  },
-  "重试失败": {
-    "en-US": "Retry failed",
-    "es-ES": "Reintentar falló",
-    "ar-EG": "فشلت إعادة المحاولة",
-    "pt-PT": "Falha na nova tentativa",
-    "ru-RU": "Повторная попытка не удалась",
-    "ja-JP": "再試行に失敗しました",
-    "de-DE": "Wiederholungsversuch fehlgeschlagen",
-    "fr-FR": "La nouvelle tentative a échoué",
-    "ko-KR": "재시도 실패",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(28678-28686)"],
-    "$id": 7794,
-    "$reviewed": {
-      "ar-EG": "0686ba14",
-      "de-DE": "b54b84c3",
-      "en-US": "7b6ca4df",
-      "es-ES": "6458118a",
-      "fr-FR": "2b3628c8",
-      "ja-JP": "52eb049a",
-      "ko-KR": "be503214",
-      "pt-PT": "6659e43c",
-      "ru-RU": "e91ff29e"
-    }
-  },
-  "清空队列": {
-    "en-US": "Clear queue",
-    "es-ES": "Vaciar cola",
-    "ar-EG": "مسح قائمة الانتظار",
-    "pt-PT": "Limpar fila",
-    "ru-RU": "Очистить очередь",
-    "ja-JP": "キューをクリア",
-    "de-DE": "Warteschlange löschen",
-    "fr-FR": "Vider la file d'attente",
-    "ko-KR": "대기열 비우기",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(28817-28825)"],
-    "$id": 3886,
-    "$reviewed": {
-      "ar-EG": "d3f73ab3",
-      "de-DE": "99ebfdca",
-      "en-US": "98430109",
-      "es-ES": "dbdea81a",
-      "fr-FR": "33a2147a",
-      "ja-JP": "3c30555f",
-      "ko-KR": "05eb2a79",
-      "pt-PT": "c71aa7e7",
-      "ru-RU": "f1260cf5"
-    }
-  },
-  "清空待处理": {
-    "en-US": "Clear pending",
-    "es-ES": "Vaciar pendientes",
-    "ar-EG": "مسح العناصر المعلقة",
-    "pt-PT": "Limpar pendentes",
-    "ru-RU": "Очистить в ожидании",
-    "ja-JP": "クリア保留中",
-    "de-DE": "Ausstehende löschen",
-    "fr-FR": "Vider les éléments en attente",
-    "ko-KR": "처리 대기 중 전체 삭제",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(29008-29017)"],
-    "$id": 3884,
-    "$reviewed": {
-      "ar-EG": "9459b460",
-      "de-DE": "c233d7f8",
-      "en-US": "a8ce8a09",
-      "es-ES": "3864f289",
-      "fr-FR": "9d56b514",
-      "ja-JP": "875e2217",
-      "ko-KR": "2116e21e",
-      "pt-PT": "5f27c321",
-      "ru-RU": "76fb77a4"
-    }
-  },
   "结果简陋？切为【增强分析】或【全面分析】": {
     "en-US": "Subpar results? Switch to [Enhanced Analysis] or [Comprehensive Analysis]",
     "es-ES": "¿Resultado sencillo? Cambiar a 【Análisis reforzado】 o 【Análisis completo】",
@@ -1401,7 +1161,7 @@
     "de-DE": "Ergebnis unzureichend? Wechseln Sie zu [Erweiterte Analyse] oder [Umfassende Analyse]",
     "fr-FR": "Résultats insatisfaisants ? Basculez vers [Analyse renforcée] ou [Analyse complète]",
     "ko-KR": "결과가 부실한가요? [강화 분석] 또는 [전체 분석]으로 전환하세요",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(29569-29593)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(26157-26181)"],
     "$id": 19422,
     "$reviewed": {
       "ar-EG": "42119d09",
@@ -1425,7 +1185,7 @@
     "de-DE": "Benötigen Sie eine Bewertungsbeschreibung? Schnitt zu 【Umfassende Analyse】",
     "fr-FR": "Besoin d'une description de la note ? Passer à 【Analyse complète】",
     "ko-KR": "등급 설명이 필요하십니까? 【종합분석】으로 이동",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(29669-29688)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(26241-26260)"],
     "$id": 9419,
     "$reviewed": {
       "ar-EG": "e054d311",
@@ -1449,8 +1209,251 @@
     "de-DE": "Analyse zu langsam? Motoreinstellungen wechseln",
     "fr-FR": "Analyse trop lente ? Changer les paramètres du moteur",
     "ko-KR": "분석이 너무 느리나요? 엔진 설정 전환",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(29708-29723)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(26272-26287)"],
     "$id": 35080
+  },
+  "{count1} 项 · {count2} 单元": {
+    "en-US": "{count1} items · {count2} units",
+    "es-ES": "{count1} artículos · {count2} unidades",
+    "ar-EG": "{count1} عناصر · {count2} وحدة",
+    "pt-PT": "{count1} itens · {count2} unidades",
+    "ru-RU": "{count1} шт. · {count2} шт.",
+    "ja-JP": "{count1} 個のアイテム · {count2} 個のユニット",
+    "de-DE": "{count1} Artikel · {count2} Einheiten",
+    "fr-FR": "{count1} articles · {count2} unités",
+    "ko-KR": "{count1}개 항목 · {count2}개 단위",
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(26317-26345)"],
+    "$id": 7793,
+    "$reviewed": {
+      "ar-EG": "8887bf1f",
+      "de-DE": "ccad3e73",
+      "en-US": "867cd236",
+      "es-ES": "874bb7dd",
+      "fr-FR": "f36ba814",
+      "ja-JP": "9ea79fcc",
+      "ko-KR": "1cbd6c2e",
+      "pt-PT": "bcd8d1a8",
+      "ru-RU": "e1167b27"
+    }
+  },
+  "文件分析队列": {
+    "en-US": "File analysis queue",
+    "es-ES": "Cola de análisis de archivos",
+    "ar-EG": "قائمة انتظار تحليل الملف",
+    "pt-PT": "Fila de análise de arquivo",
+    "ru-RU": "очередь анализа файлов",
+    "ja-JP": "ファイル分析キュー",
+    "de-DE": "Dateianalysewarteschlange",
+    "fr-FR": "File d'attente d'analyse de fichiers",
+    "ko-KR": "파일 분석 대기열",
+    "$files": [
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(27195-27205)",
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(27224-27234)"
+    ],
+    "$id": 10228,
+    "$reviewed": {
+      "ar-EG": "2b8b73bd",
+      "de-DE": "ae2f97c3",
+      "en-US": "2757d8ed",
+      "es-ES": "c5a92827",
+      "fr-FR": "86f9ea9a",
+      "ja-JP": "8016af12",
+      "ko-KR": "ea567153",
+      "pt-PT": "7dad4857",
+      "ru-RU": "634d6264"
+    }
+  },
+  "【排队中】": {
+    "en-US": "【In queue】",
+    "es-ES": "【En cola】",
+    "ar-EG": "[في قائمة الانتظار]",
+    "pt-PT": "【Na fila】",
+    "ru-RU": "【В очереди】",
+    "ja-JP": "【待機中】",
+    "de-DE": "【In der Warteschlange】",
+    "fr-FR": "【Dans la file d'attente】",
+    "ko-KR": "【대기중】",
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(27473-27482)"],
+    "$id": 7792,
+    "$reviewed": {
+      "ar-EG": "758cb5e4",
+      "de-DE": "5b30e9b1",
+      "en-US": "f34ff505",
+      "es-ES": "ed1babc4",
+      "fr-FR": "511135e8",
+      "ja-JP": "21c6b655",
+      "ko-KR": "14c4de95",
+      "pt-PT": "33de7914",
+      "ru-RU": "caffc6f8"
+    }
+  },
+  "【已暂停】": {
+    "en-US": "[Paused]",
+    "es-ES": "[En pausa]",
+    "ar-EG": "[معلق]",
+    "pt-PT": "【Em pausa】",
+    "ru-RU": "[Приостановлено]",
+    "ja-JP": "【一時停止中】",
+    "de-DE": "【Pausiert】",
+    "fr-FR": "[En pause]",
+    "ko-KR": "[일시 중지됨]",
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(27486-27495)"],
+    "$id": 3876,
+    "$reviewed": {
+      "ar-EG": "75d1910e",
+      "de-DE": "b8681384",
+      "en-US": "d7aca584",
+      "es-ES": "32545468",
+      "fr-FR": "03e5a9b3",
+      "ja-JP": "3873eb6f",
+      "ko-KR": "5d5708c6",
+      "pt-PT": "ce01a744",
+      "ru-RU": "104886fd"
+    }
+  },
+  "【正在文件分析】": {
+    "en-US": "【File Analysis in Progress】",
+    "es-ES": "【Analizando archivo】",
+    "ar-EG": "[جارٍ تحليل الملف]",
+    "pt-PT": "[A analisar ficheiros]",
+    "ru-RU": "[Выполняется анализ файла]",
+    "ja-JP": "【ファイルを分析中】",
+    "de-DE": "[Dateianalyse läuft]",
+    "fr-FR": "[Analyse de fichiers en cours]",
+    "ko-KR": "[파일 분석 중]",
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(27769-27781)"],
+    "$id": 19553,
+    "$reviewed": {
+      "ar-EG": "c15e20da",
+      "de-DE": "0c0f5809",
+      "en-US": "97aecb8c",
+      "es-ES": "f5bbb030",
+      "fr-FR": "6ba8d327",
+      "ja-JP": "ee51ce12",
+      "ko-KR": "ef3043be",
+      "pt-PT": "ee3f2836",
+      "ru-RU": "bb5e8d60"
+    }
+  },
+  "暂停文件分析": {
+    "en-US": "Pause File Analysis",
+    "es-ES": "Pausar análisis de archivo",
+    "ar-EG": "إيقاف تحليل الملف مؤقتاً",
+    "pt-PT": "Pausar análise de ficheiros",
+    "ru-RU": "Приостановить анализ файла",
+    "ja-JP": "ファイルの分析を一時停止",
+    "de-DE": "Dateianalyse pausieren",
+    "fr-FR": "Mettre en pause l'analyse de fichiers",
+    "ko-KR": "파일 분석 일시정지",
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(28687-28697)"],
+    "$id": 19555,
+    "$reviewed": {
+      "ar-EG": "f201345e",
+      "de-DE": "2c9d97cc",
+      "en-US": "b8e63b0d",
+      "es-ES": "da9bd8d6",
+      "fr-FR": "d56e4bc8",
+      "ja-JP": "062407c2",
+      "ko-KR": "f25379b8",
+      "pt-PT": "9b999776",
+      "ru-RU": "820581dd"
+    }
+  },
+  "开始": {
+    "en-US": "Start",
+    "es-ES": "Iniciar",
+    "ar-EG": "بدء",
+    "pt-PT": "Iniciar",
+    "ru-RU": "Запуск",
+    "ja-JP": "始める",
+    "de-DE": "Starten",
+    "fr-FR": "Démarrer",
+    "ko-KR": "시작",
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(29026-29032)"],
+    "$id": 3887,
+    "$reviewed": {
+      "ar-EG": "014dc1b8",
+      "de-DE": "2beb7350",
+      "en-US": "952f3754",
+      "es-ES": "04525912",
+      "fr-FR": "f40d1642",
+      "ja-JP": "66901a63",
+      "ko-KR": "e89cc866",
+      "pt-PT": "04525912",
+      "ru-RU": "c001fc77"
+    }
+  },
+  "重试失败": {
+    "en-US": "Retry failed",
+    "es-ES": "Reintentar falló",
+    "ar-EG": "فشلت إعادة المحاولة",
+    "pt-PT": "Falha na nova tentativa",
+    "ru-RU": "Повторная попытка не удалась",
+    "ja-JP": "再試行に失敗しました",
+    "de-DE": "Wiederholungsversuch fehlgeschlagen",
+    "fr-FR": "La nouvelle tentative a échoué",
+    "ko-KR": "재시도 실패",
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(29327-29335)"],
+    "$id": 7794,
+    "$reviewed": {
+      "ar-EG": "0686ba14",
+      "de-DE": "b54b84c3",
+      "en-US": "7b6ca4df",
+      "es-ES": "6458118a",
+      "fr-FR": "2b3628c8",
+      "ja-JP": "52eb049a",
+      "ko-KR": "be503214",
+      "pt-PT": "6659e43c",
+      "ru-RU": "e91ff29e"
+    }
+  },
+  "清空队列": {
+    "en-US": "Clear queue",
+    "es-ES": "Vaciar cola",
+    "ar-EG": "مسح قائمة الانتظار",
+    "pt-PT": "Limpar fila",
+    "ru-RU": "Очистить очередь",
+    "ja-JP": "キューをクリア",
+    "de-DE": "Warteschlange löschen",
+    "fr-FR": "Vider la file d'attente",
+    "ko-KR": "대기열 비우기",
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(29552-29560)"],
+    "$id": 3886,
+    "$reviewed": {
+      "ar-EG": "d3f73ab3",
+      "de-DE": "99ebfdca",
+      "en-US": "98430109",
+      "es-ES": "dbdea81a",
+      "fr-FR": "33a2147a",
+      "ja-JP": "3c30555f",
+      "ko-KR": "05eb2a79",
+      "pt-PT": "c71aa7e7",
+      "ru-RU": "f1260cf5"
+    }
+  },
+  "清空待处理": {
+    "en-US": "Clear pending",
+    "es-ES": "Vaciar pendientes",
+    "ar-EG": "مسح العناصر المعلقة",
+    "pt-PT": "Limpar pendentes",
+    "ru-RU": "Очистить в ожидании",
+    "ja-JP": "クリア保留中",
+    "de-DE": "Ausstehende löschen",
+    "fr-FR": "Vider les éléments en attente",
+    "ko-KR": "처리 대기 중 전체 삭제",
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(29838-29847)"],
+    "$id": 3884,
+    "$reviewed": {
+      "ar-EG": "9459b460",
+      "de-DE": "c233d7f8",
+      "en-US": "a8ce8a09",
+      "es-ES": "3864f289",
+      "fr-FR": "9d56b514",
+      "ja-JP": "875e2217",
+      "ko-KR": "2116e21e",
+      "pt-PT": "5f27c321",
+      "ru-RU": "76fb77a4"
+    }
   },
   "切为独立窗口": {
     "en-US": "Make it a separate window",
@@ -1462,7 +1465,7 @@
     "de-DE": "Machen Sie daraus ein separates Fenster",
     "fr-FR": "Faites-en une fenêtre séparée",
     "ko-KR": "별도의 창으로 만들어주세요",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(30028-30038)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(30709-30719)"],
     "$id": 7797,
     "$reviewed": {
       "ar-EG": "2bbada19",
@@ -1486,7 +1489,7 @@
     "de-DE": "Auf die unterste Spalte schneiden",
     "fr-FR": "Couper à la colonne du bas",
     "ko-KR": "아래쪽 기둥까지 자르기",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(30042-30052)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(30723-30733)"],
     "$id": 7798,
     "$reviewed": {
       "ar-EG": "0df2e26a",
@@ -1510,7 +1513,7 @@
     "de-DE": "Unabhängiges Fenster",
     "fr-FR": "Fenêtre indépendante",
     "ko-KR": "독립창",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(30231-30239)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(30921-30929)"],
     "$id": 7799,
     "$reviewed": {
       "ar-EG": "00f46708",
@@ -1534,7 +1537,7 @@
     "de-DE": "Untere Spalte",
     "fr-FR": "Colonne du bas",
     "ko-KR": "하단 열",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(30410-30418)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(31109-31117)"],
     "$id": 7800,
     "$reviewed": {
       "ar-EG": "71534136",
@@ -1559,8 +1562,8 @@
     "fr-FR": "Minimiser",
     "ko-KR": "최소화하다",
     "$files": [
-      "src/renderer/components/analysis/AnalysisQueueContent.tsx(30828-30835)",
-      "src/renderer/components/analysis/AnalysisQueueContent.tsx(31598-31605)"
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(31536-31543)",
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(32315-32322)"
     ],
     "$id": 7801,
     "$reviewed": {
@@ -1585,7 +1588,7 @@
     "de-DE": "Maximieren",
     "fr-FR": "Maximiser",
     "ko-KR": "최대화하다",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(31157-31164)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(31865-31872)"],
     "$id": 7802,
     "$reviewed": {
       "ar-EG": "82e243f0",
@@ -1609,7 +1612,7 @@
     "de-DE": "Expandieren",
     "fr-FR": "Développer",
     "ko-KR": "확장하다",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(31588-31594)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(32305-32311)"],
     "$id": 7803,
     "$reviewed": {
       "ar-EG": "fe673fc6",
@@ -1633,7 +1636,7 @@
     "de-DE": "Schließen",
     "fr-FR": "Fermer",
     "ko-KR": "닫기",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(32052-32058)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(32778-32784)"],
     "$id": 7804,
     "$reviewed": {
       "ar-EG": "5bf826c5",
@@ -1658,8 +1661,8 @@
     "fr-FR": "Le CPU continuera à être occupé pendant l'analyse des fichiers. S'il y a des retards dans la recherche, la synthèse vocale, le tri des fichiers et le nettoyage des fichiers, vous pouvez suspendre la file d'attente d'analyse et abandonner la puissance de calcul pour l'opération en cours.",
     "ko-KR": "파일을 분석하는 동안 CPU는 계속해서 점유됩니다. 검색, 음성 합성, 파일 정렬, 파일 정리에 지연이 있는 경우 분석 대기열을 일시 중지하고 현재 작업에 컴퓨팅 성능을 포기할 수 있습니다.",
     "$files": [
-      "src/renderer/components/analysis/AnalysisQueueContent.tsx(32561-32639)",
-      "src/renderer/components/analysis/AnalysisQueueContent.tsx(32936-33014)"
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(33287-33365)",
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(33662-33740)"
     ],
     "$id": 32268,
     "$reviewed": {
@@ -1684,7 +1687,7 @@
     "de-DE": "Verstanden",
     "fr-FR": "Compris",
     "ko-KR": "확인",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(32809-32816)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(33535-33542)"],
     "$id": 22300,
     "$reviewed": {
       "ar-EG": "659d0fe5",
@@ -1708,7 +1711,7 @@
     "de-DE": "Beim Laden des Erkennungsmodells ist die erste Vorbereitung etwas langsamer…",
     "fr-FR": "Chargement du modèle de reconnaissance, la première préparation est légèrement plus lente…",
     "ko-KR": "인식 모델을로드하면 첫 번째 준비가 약간 느립니다…",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(33647-33667)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(34373-34393)"],
     "$id": 32704,
     "$reviewed": {
       "ar-EG": "3034c209",
@@ -1732,7 +1735,7 @@
     "de-DE": "Wenn Sie die Analyse-Engine vorbereiten, wird sie nach Abschluss automatisch gestartet",
     "fr-FR": "Préparation du moteur d'analyse, il démarrera automatiquement une fois terminé",
     "ko-KR": "분석 엔진을 준비,그것은 완료 후에 자동적으로 시작할 것입니다",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(33689-33709)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(34415-34435)"],
     "$id": 32705,
     "$reviewed": {
       "ar-EG": "6d0d0382",
@@ -1756,7 +1759,7 @@
     "de-DE": "Die Fertigstellung des Hintergrundvideos wartet",
     "fr-FR": "L'achèvement de la vidéo d'arrière-plan est en attente",
     "ko-KR": "배경 비디오 완성이 기다리고 있습니다",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(34591-34604)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(35317-35330)"],
     "$id": 39819,
     "$reviewed": {
       "ar-EG": "4fea5729",
@@ -1780,7 +1783,7 @@
     "de-DE": "{videos} lange Videos, die erstellt werden sollen (verbleibende {slices} Segmente)",
     "fr-FR": "{videos} longues vidéos à composer (segments {slices} restants)",
     "ko-KR": "{videos}구성해야 할 긴 동영상(나머지{slices}세그먼트)",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(34732-34767)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(35458-35493)"],
     "$id": 39820,
     "$reviewed": {
       "ar-EG": "a5d13326",
@@ -1804,7 +1807,7 @@
     "de-DE": "Videovervollständigung",
     "fr-FR": "Achèvement de la vidéo",
     "ko-KR": "비디오 완성",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(36194-36202)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(36920-36928)"],
     "$id": 39821,
     "$reviewed": {
       "ar-EG": "0f2e64fb",
@@ -1828,7 +1831,7 @@
     "de-DE": "Ausstehende Dokumente verwalten",
     "fr-FR": "Gérer les documents en attente",
     "ko-KR": "보류 중인 문서 관리",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(36959-36969)"],
+    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(37685-37695)"],
     "$id": 39822,
     "$reviewed": {
       "ar-EG": "d4c95250",
@@ -1852,7 +1855,10 @@
     "de-DE": "Dateiname",
     "fr-FR": "Nom du fichier",
     "ko-KR": "파일명",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(38102-38109)"],
+    "$files": [
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(38893-38900)",
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(38925-38932)"
+    ],
     "$id": 3877,
     "$reviewed": {
       "ar-EG": "1a2b479a",
@@ -1876,7 +1882,10 @@
     "de-DE": "Aktuelle Stufe",
     "fr-FR": "Stade actuel",
     "ko-KR": "현재 단계",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(38439-38447)"],
+    "$files": [
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(39321-39329)",
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(39354-39362)"
+    ],
     "$id": 38314,
     "$reviewed": {
       "ar-EG": "5257ff23",
@@ -1900,7 +1909,10 @@
     "de-DE": "Status",
     "fr-FR": "Statut",
     "ko-KR": "상태",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(38796-38802)"],
+    "$files": [
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(39770-39776)",
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(39801-39807)"
+    ],
     "$id": 3879,
     "$reviewed": {
       "ar-EG": "d6370401",
@@ -1924,7 +1936,10 @@
     "de-DE": "Fehler-/Übersprungsgrund",
     "fr-FR": "Raison de l'échec/du saut",
     "ko-KR": "실패/건너뛰기 이유",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(39147-39158)"],
+    "$files": [
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(40202-40213)",
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(40238-40249)"
+    ],
     "$id": 7805,
     "$reviewed": {
       "ar-EG": "e5cc7f83",
@@ -1948,7 +1963,10 @@
     "de-DE": "Cache / Laufzeit",
     "fr-FR": "Cache / Temps écoulé",
     "ko-KR": "캐시/소요 시간",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(39519-39528)"],
+    "$files": [
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(40669-40678)",
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(40703-40712)"
+    ],
     "$id": 3416,
     "$reviewed": {
       "ar-EG": "008cb204",
@@ -1972,7 +1990,10 @@
     "de-DE": "Mindesteinheit",
     "fr-FR": "Unité minimale",
     "ko-KR": "최소 단위",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(39860-39868)"],
+    "$files": [
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(41103-41111)",
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(41136-41144)"
+    ],
     "$id": 6232,
     "$reviewed": {
       "ar-EG": "efe4f1e3",
@@ -1996,7 +2017,10 @@
     "de-DE": "Aktionen",
     "fr-FR": "Opérations",
     "ko-KR": "작업",
-    "$files": ["src/renderer/components/analysis/AnalysisQueueContent.tsx(40226-40232)"],
+    "$files": [
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(41561-41567)",
+      "src/renderer/components/analysis/AnalysisQueueContent.tsx(41592-41598)"
+    ],
     "$id": 3881,
     "$reviewed": {
       "ar-EG": "3b0975be",

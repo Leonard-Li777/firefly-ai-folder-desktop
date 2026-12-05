@@ -11,10 +11,10 @@
     "ko-KR": "엔터프라이즈 에디션",
     "$files": [
       "src/renderer/components/tier/AccountManagementDialog.tsx(5978-5985)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(39422-39429)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(47930-47937)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(39626-39633)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(48134-48141)",
       "src/renderer/components/tier/UpgradeAccountDialog.tsx(3317-3324)",
-      "src/renderer/components/tier/UserAvatarMenu.tsx(3216-3223)",
+      "src/renderer/components/tier/UserAvatarMenu.tsx(3357-3364)",
       "src/renderer/components/tier/UserTierBadge.tsx(1126-1133)"
     ],
     "$id": 10959,
@@ -178,7 +178,7 @@
     "ko-KR": "에이전트 버전",
     "$files": [
       "src/renderer/components/tier/AccountManagementDialog.tsx(6747-6754)",
-      "src/renderer/components/tier/UserAvatarMenu.tsx(3701-3708)"
+      "src/renderer/components/tier/UserAvatarMenu.tsx(3842-3849)"
     ],
     "$id": 11040,
     "$reviewed": {
@@ -305,9 +305,9 @@
     "ko-KR": "프로 프로페셔널 에디션",
     "$files": [
       "src/renderer/components/tier/AccountManagementDialog.tsx(7530-7541)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(47877-47888)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(48081-48092)",
       "src/renderer/components/tier/UpgradeAccountDialog.tsx(2645-2656)",
-      "src/renderer/components/tier/UserAvatarMenu.tsx(4192-4203)"
+      "src/renderer/components/tier/UserAvatarMenu.tsx(4333-4344)"
     ],
     "$id": 11022,
     "$reviewed": {
@@ -525,9 +525,9 @@
     "ko-KR": "무료 버전",
     "$files": [
       "src/renderer/components/tier/AccountManagementDialog.tsx(8370-8377)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(39259-39266)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(47835-47842)",
-      "src/renderer/components/tier/UserAvatarMenu.tsx(4659-4666)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(39463-39470)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(48039-48046)",
+      "src/renderer/components/tier/UserAvatarMenu.tsx(4800-4807)",
       "src/renderer/components/tier/UserTierBadge.tsx(1459-1466)"
     ],
     "$id": 10957,
@@ -997,7 +997,7 @@
     "ko-KR": "환불 완료됨",
     "$files": [
       "src/renderer/components/tier/AccountManagementDialog.tsx(20796-20803)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(58550-58557)"
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(58754-58761)"
     ],
     "$id": 11505,
     "$reviewed": {
@@ -1957,7 +1957,7 @@
     "ko-KR": "중국 본토 버전",
     "$files": [
       "src/renderer/components/tier/ActivationCodeDialog.tsx(4553-4562)",
-      "src/renderer/components/tier/DeviceBindModal.tsx(36335-36344)"
+      "src/renderer/components/tier/DeviceBindModal.tsx(36323-36332)"
     ],
     "$id": 35363
   },
@@ -1973,7 +1973,7 @@
     "ko-KR": "국제 버전",
     "$files": [
       "src/renderer/components/tier/ActivationCodeDialog.tsx(5041-5048)",
-      "src/renderer/components/tier/DeviceBindModal.tsx(36696-36703)"
+      "src/renderer/components/tier/DeviceBindModal.tsx(36684-36691)"
     ],
     "$id": 35364,
     "$reviewed": {
@@ -2012,7 +2012,7 @@
     "ko-KR": "대상 지역 버전으로 전환하면 애플리케이션이 자동으로 다시 시작됩니다...",
     "$files": [
       "src/renderer/components/tier/ActivationCodeDialog.tsx(5768-5797)",
-      "src/renderer/components/tier/DeviceBindModal.tsx(37124-37153)"
+      "src/renderer/components/tier/DeviceBindModal.tsx(37112-37141)"
     ],
     "$id": 35366
   },
@@ -2028,7 +2028,7 @@
     "ko-KR": "오랫동안 자동으로 다시 시작되지 않으면 앱을 수동으로 닫았다가 다시 열어주세요.",
     "$files": [
       "src/renderer/components/tier/ActivationCodeDialog.tsx(5896-5924)",
-      "src/renderer/components/tier/DeviceBindModal.tsx(37228-37256)"
+      "src/renderer/components/tier/DeviceBindModal.tsx(37216-37244)"
     ],
     "$id": 35367
   },
@@ -2201,7 +2201,7 @@
     "ko-KR": "만료됨",
     "$files": [
       "src/renderer/components/tier/ActivationCodeSection.tsx(7353-7360)",
-      "src/renderer/components/tier/UserAvatarMenu.tsx(16263-16270)"
+      "src/renderer/components/tier/UserAvatarMenu.tsx(15540-15547)"
     ],
     "$id": 10878,
     "$reviewed": {
@@ -4907,7 +4907,7 @@
     "de-DE": "Noch nicht eingeloggt",
     "fr-FR": "Pas encore connecté",
     "ko-KR": "아직 로그인하지 않았습니다.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(37861-37869)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(37849-37857)"],
     "$id": 35369
   },
   "使用企业离线授权码激活": {
@@ -4920,7 +4920,7 @@
     "de-DE": "Aktivieren Sie die Aktivierung mithilfe des Offline-Autorisierungscodes für Unternehmen",
     "fr-FR": "Activer à l'aide du code d'autorisation hors ligne de l'entreprise",
     "ko-KR": "기업 오프라인 인증 코드를 사용하여 활성화",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(38344-38359)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(38332-38347)"],
     "$id": 35370
   },
   "当前登录已过期，请重新登录": {
@@ -5832,7 +5832,8 @@
       "src/renderer/components/tier/FirecoresRulesDialog.tsx(7817-7825)",
       "src/renderer/components/tier/PaymentFlowDialog.tsx(6699-6707)",
       "src/renderer/components/tier/PaymentFlowDialog.tsx(8440-8448)",
-      "src/renderer/components/tier/UserAvatarMenu.tsx(21536-21544)"
+      "src/renderer/components/tier/UserAvatarMenu.tsx(21658-21666)",
+      "src/renderer/components/tier/UserAvatarMenu.tsx(22288-22296)"
     ],
     "$id": 10928,
     "$reviewed": {
@@ -5860,7 +5861,7 @@
     "$files": [
       "src/renderer/components/tier/FirecoresRulesDialog.tsx(7967-7975)",
       "src/renderer/components/tier/FirecoresRulesDialog.tsx(8549-8557)",
-      "src/renderer/components/tier/UserAvatarMenu.tsx(19507-19515)"
+      "src/renderer/components/tier/UserAvatarMenu.tsx(20032-20040)"
     ],
     "$id": 10930,
     "$reviewed": {
@@ -5938,7 +5939,7 @@
     "ko-KR": "무제한 한도 잠금 해제됨",
     "$files": [
       "src/renderer/components/tier/FirecoresRulesDialog.tsx(11039-11050)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(27604-27615)"
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(27808-27819)"
     ],
     "$id": 11564,
     "$reviewed": {
@@ -6037,14 +6038,14 @@
     "ko-KR": "Firecores",
     "$files": [
       "src/renderer/components/tier/FirecoresRulesDialog.tsx(12891-12897)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(31834-31840)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(40395-40401)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(40861-40867)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(41491-41497)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(64443-64449)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(67330-67336)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(70039-70045)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(70760-70766)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(32038-32044)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(40599-40605)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(41065-41071)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(41695-41701)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(64647-64653)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(67534-67540)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(70243-70249)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(70964-70970)",
       "src/renderer/components/tier/PaymentFlowDialog.tsx(4389-4395)"
     ],
     "$id": 10961,
@@ -6094,7 +6095,7 @@
     "de-DE": "Bester Freund Nr. 1",
     "fr-FR": "1er ami",
     "ko-KR": "1번째 친구",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(18447-18456)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(18473-18482)"],
     "$id": 11569,
     "$reviewed": {
       "ar-EG": "b46dca6a",
@@ -6119,9 +6120,9 @@
     "fr-FR": "Atteindre",
     "ko-KR": "성취하다",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(18757-18763)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(21360-21366)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(23991-23997)"
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(18808-18814)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(21462-21468)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(24144-24150)"
     ],
     "$id": 31715,
     "$reviewed": {
@@ -6147,9 +6148,9 @@
     "fr-FR": "Vous obtenez des Firecores",
     "ko-KR": "당신은 Firecores을 얻습니다",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(19201-19209)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(21818-21826)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(24449-24457)"
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(19252-19260)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(21920-21928)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(24602-24610)"
     ],
     "$id": 10945,
     "$reviewed": {
@@ -6175,9 +6176,9 @@
     "fr-FR": "Chacune des deux parties a obtenu un quota",
     "ko-KR": "양측이 각각 할당량을 배정받았다",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(19567-19577)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(22198-22208)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(24829-24839)"
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(19618-19628)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(22300-22310)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(24982-24992)"
     ],
     "$id": 11572,
     "$reviewed": {
@@ -6202,7 +6203,7 @@
     "de-DE": "Der zweite beste Freund",
     "fr-FR": "2e ami",
     "ko-KR": "두 번째 친구",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(21028-21037)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(21105-21114)"],
     "$id": 11573,
     "$reviewed": {
       "ar-EG": "e2571a3c",
@@ -6227,10 +6228,10 @@
     "fr-FR": "Cumulé",
     "ko-KR": "누적",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(21780-21786)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(22164-22170)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(24411-24417)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(24795-24801)"
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(21882-21888)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(22266-22272)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(24564-24570)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(24948-24954)"
     ],
     "$id": 11575,
     "$reviewed": {
@@ -6255,7 +6256,7 @@
     "de-DE": "Der dritte Freund",
     "fr-FR": "3e ami",
     "ko-KR": "3번째 친구",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(23659-23668)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(23787-23796)"],
     "$id": 11576,
     "$reviewed": {
       "ar-EG": "1c85765a",
@@ -6279,7 +6280,7 @@
     "de-DE": "4. Freund",
     "fr-FR": "4ème ami",
     "ko-KR": "네 번째 친구",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(26586-26595)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(26765-26774)"],
     "$id": 22357,
     "$reviewed": {
       "ar-EG": "a9a094ef",
@@ -6303,7 +6304,7 @@
     "de-DE": "Der Hauptpreis",
     "fr-FR": "Le gros lot",
     "ko-KR": "최종 대박",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(26950-26958)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(27154-27162)"],
     "$id": 11577,
     "$reviewed": {
       "ar-EG": "8b4dc0b2",
@@ -6327,7 +6328,7 @@
     "de-DE": "Verbrauchen {cost} Firefly, schalte das unbegrenzte Analysekontingent des privaten Verzeichnisses dauerhaft frei",
     "fr-FR": "Consommez {cost} Firefly, débloquez définitivement le quota d'analyse illimité du répertoire privé",
     "ko-KR": "{cost} Firecores를 사용하여 개인 디렉터리 무제한 분석 할당량을 영구 잠금 해제",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(28138-28169)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(28342-28373)"],
     "$id": 11462,
     "$reviewed": {
       "ar-EG": "0da2adcf",
@@ -6352,8 +6353,8 @@
     "fr-FR": "Vous pouvez acheter le plus petit pack de lucioles pour le compléter",
     "ko-KR": "최소 Firecores 팩을 구매하여 부족분을 채울 수 있습니다.",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(28308-28322)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(30093-30107)"
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(28512-28526)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(30297-30311)"
     ],
     "$id": 31716,
     "$reviewed": {
@@ -6379,7 +6380,7 @@
     "fr-FR": "Traitement...",
     "ko-KR": "처리 중...",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(29209-29219)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(29413-29423)",
       "src/renderer/components/tier/PaymentFlowDialog.tsx(6358-6368)"
     ],
     "$id": 10916,
@@ -6405,7 +6406,7 @@
     "de-DE": "Unbegrenzter Betrag einlösen ({cost} Firefly)",
     "fr-FR": "Échangez un montant illimité ({cost} Firefly)",
     "ko-KR": "무제한 할당량 교환 ({cost} Firecores)",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(29311-29332)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(29515-29536)"],
     "$id": 11470,
     "$reviewed": {
       "ar-EG": "99168181",
@@ -6429,7 +6430,7 @@
     "de-DE": "Brauche auch {needed} Firefly kann ausgetauscht werden",
     "fr-FR": "Aussi besoin de {needed} Firefly peut être échangé",
     "ko-KR": "교환까지 {needed} Firecores가 더 필요합니다",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(29399-29420)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(29603-29624)"],
     "$id": 11471,
     "$reviewed": {
       "ar-EG": "cab50ecd",
@@ -6453,7 +6454,7 @@
     "de-DE": "Auch Freunde profitieren von exklusiven Vorteilen",
     "fr-FR": "Vos amis bénéficient également d'avantages exclusifs",
     "ko-KR": "친구도 전용 혜택을 누리세요",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(31260-31272)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(31464-31476)"],
     "$id": 11580,
     "$reviewed": {
       "ar-EG": "3ffe8b4d",
@@ -6477,7 +6478,7 @@
     "de-DE": "Beide Seiten erhalten einen Preis",
     "fr-FR": "Des récompenses pour les deux parties",
     "ko-KR": "양측 모두에게 상이 주어집니다",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(31472-31481)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(31676-31685)"],
     "$id": 11581,
     "$reviewed": {
       "ar-EG": "0d0b44a7",
@@ -6501,7 +6502,7 @@
     "de-DE": "Wenn ein Freund Ihren Einladungscode oder Link nutzt, erhält dieser sofort",
     "fr-FR": "Lorsqu'un ami utilise votre code d'invitation ou votre lien, il reçoit immédiatement",
     "ko-KR": "친구가 귀하의 초대 코드나 링크를 사용하면, 친구는 즉시",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(31646-31668)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(31850-31872)"],
     "$id": 11582,
     "$reviewed": {
       "ar-EG": "3e1eee0b",
@@ -6525,7 +6526,7 @@
     "de-DE": ", und beide Seiten erhielten sofort jeweils",
     "fr-FR": ", et les deux parties ont immédiatement reçu chacune",
     "ko-KR": ", 또한 양측은 즉시 각각",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(31904-31917)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(32108-32121)"],
     "$id": 11583,
     "$reviewed": {
       "ar-EG": "ac8559ca",
@@ -6549,7 +6550,7 @@
     "de-DE": "Kontingent für die Analyse von Dateien in privaten Verzeichnissen",
     "fr-FR": "Quota d'analyse des fichiers des répertoires privés",
     "ko-KR": "비공개 디렉터리 파일 분석 할당량",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(32048-32062)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(32252-32266)"],
     "$id": 11584,
     "$reviewed": {
       "ar-EG": "191e0d16",
@@ -6573,7 +6574,7 @@
     "de-DE": "Nach Abschluss der Kontoanmeldung und Gerätebindung kann Ihr exklusiver Einladungslink generiert werden.",
     "fr-FR": "Après avoir terminé la connexion au compte et la liaison de l'appareil, votre lien d'invitation exclusif peut être généré.",
     "ko-KR": "계정 로그인 및 장치 바인딩을 완료하면 전용 초대 링크가 생성될 수 있습니다.",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(32869-32898)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(33073-33102)"],
     "$id": 31560,
     "$reviewed": {
       "ar-EG": "3a9156b3",
@@ -6597,7 +6598,7 @@
     "de-DE": "Teilen Sie Ihren exklusiven Einladungslink",
     "fr-FR": "Partagez votre lien d'invitation exclusif",
     "ko-KR": "독점 초대 링크를 공유하세요",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(33393-33407)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(33597-33611)"],
     "$id": 10948,
     "$reviewed": {
       "ar-EG": "36623030",
@@ -6621,7 +6622,7 @@
     "de-DE": "Sie können den obigen Text direkt kopieren und an Ihre Freunde senden.",
     "fr-FR": "Vous pouvez copier directement le texte ci-dessus et l'envoyer à vos amis.",
     "ko-KR": "위의 문구를 그대로 복사하여 친구에게 보낼 수 있습니다.",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(33556-33574)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(33760-33778)"],
     "$id": 11585,
     "$reviewed": {
       "ar-EG": "9ed64ea6",
@@ -6645,7 +6646,7 @@
     "de-DE": "Der gesamte Text wurde kopiert",
     "fr-FR": "Le texte a été copié dans son intégralité",
     "ko-KR": "전체 내용을 복사했습니다.",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(34136-34145)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(34340-34349)"],
     "$id": 11586,
     "$reviewed": {
       "ar-EG": "7fd2b7f8",
@@ -6669,7 +6670,7 @@
     "de-DE": "Empfehlungstext und Link kopieren",
     "fr-FR": "Copier le texte de présentation et le lien",
     "ko-KR": "추천 문구와 링크 복사하기",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(34326-34338)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(34530-34542)"],
     "$id": 11587,
     "$reviewed": {
       "ar-EG": "12430dae",
@@ -6693,7 +6694,7 @@
     "de-DE": "Ich habe einen Einladungscode/Einladungslink",
     "fr-FR": "J'ai un code d'invitation/un lien d'invitation",
     "ko-KR": "초대 코드/초대 링크가 있습니다",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(35005-35021)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(35209-35225)"],
     "$id": 10952,
     "$reviewed": {
       "ar-EG": "1974869a",
@@ -6717,7 +6718,7 @@
     "de-DE": "8-stelliger oder 16-stelliger Einladungscode oder Einladungslink",
     "fr-FR": "Code d'invitation à 8 ou 16 chiffres ou lien d'invitation",
     "ko-KR": "8자리 또는 16자리 초대코드 또는 초대링크",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(35194-35212)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(35398-35416)"],
     "$id": 31717,
     "$reviewed": {
       "ar-EG": "54d1aa16",
@@ -6741,7 +6742,7 @@
     "de-DE": "Sofort abrufen",
     "fr-FR": "Réclamer maintenant",
     "ko-KR": "즉시 받기",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(35928-35936)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(36132-36140)"],
     "$id": 10954,
     "$reviewed": {
       "ar-EG": "5968e3ed",
@@ -6765,7 +6766,7 @@
     "de-DE": "Wenn Sie den Einladungscode oder Link einer anderen Person kennen, können beide Parteien nach der Eingabe sofort {bonus} Analyseguthabenprämien erhalten, und Sie können auch {firecores} Glühwürmchen erhalten.",
     "fr-FR": "Si vous connaissez le code d'invitation ou le lien de quelqu'un d'autre, après l'avoir saisi, les deux parties peuvent immédiatement obtenir {bonus} récompenses en crédits d'analyse, et vous pouvez également obtenir {firecores} lucioles.",
     "ko-KR": "다른 사람의 초대 코드나 링크를 입력하면 양측 모두 즉시 {bonus}개 분석 할당량 보상을 받으며, 추가로 {firecores} Firecores를 획득할 수 있습니다.",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(36103-36196)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(36307-36400)"],
     "$id": 8251,
     "$reviewed": {
       "ar-EG": "e4b03fcf",
@@ -6789,7 +6790,7 @@
     "de-DE": "Brauchst du mehr „Glühwürmchen“? Lade dein Guthaben ganz nach Bedarf auf.",
     "fr-FR": "Besoin de plus de « lucioles » ? Rechargez à la demande, quand vous le souhaitez",
     "ko-KR": "더 많은 Firecores가 필요하신가요? 필요에 따라 자유롭게 충전할 수 있습니다.",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(37501-37520)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(37705-37724)"],
     "$id": 11588,
     "$reviewed": {
       "ar-EG": "24bf9d18",
@@ -6813,7 +6814,7 @@
     "de-DE": "Unbegrenzt gültig · Sofort einsatzbereit",
     "fr-FR": "Valable à vie · Prêt à l'emploi dès l'achat",
     "ko-KR": "영구적으로 유효 · 구매 즉시 사용 가능",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(37756-37771)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(37960-37975)"],
     "$id": 11589,
     "$reviewed": {
       "ar-EG": "72c808a6",
@@ -6837,7 +6838,7 @@
     "de-DE": "Sie können „Firefly“-Punkte-Aufladepakete ohne Abonnement nach Bedarf erwerben, um jederzeit Speicherplätze einzulösen und weitere erweiterte Funktionen zu nutzen.",
     "fr-FR": "Achetez des packs de points Firefly à la demande, sans abonnement, pour débloquer des emplacements de stockage et accéder à davantage de fonctionnalités avancées à tout moment.",
     "ko-KR": "구독 없이 필요에 따라 Firecores 충전 팩을 구매하여 언제든 슬롯과 고급 기능으로 교환할 수 있습니다.",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(37952-38019)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(38156-38223)"],
     "$id": 11590,
     "$reviewed": {
       "ar-EG": "1168058f",
@@ -6861,7 +6862,7 @@
     "de-DE": "Zum Kauf von „Glühwürmchen“",
     "fr-FR": "Acheter « Luciole »",
     "ko-KR": "Firecores 구매하기",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(38569-38579)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(38773-38783)"],
     "$id": 11591,
     "$reviewed": {
       "ar-EG": "d128361b",
@@ -6885,7 +6886,7 @@
     "de-DE": "Operationstyp",
     "fr-FR": "Type d'opération",
     "ko-KR": "작업 유형",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(39192-39200)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(39396-39404)"],
     "$id": 10956,
     "$reviewed": {
       "ar-EG": "f564c796",
@@ -6910,7 +6911,7 @@
     "fr-FR": "Version professionnelle",
     "ko-KR": "프로페셔널 버전",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(39340-39347)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(39544-39551)",
       "src/renderer/components/tier/UserTierBadge.tsx(1298-1305)"
     ],
     "$id": 10958,
@@ -6936,7 +6937,7 @@
     "de-DE": "Dauerhaft",
     "fr-FR": "Permanent",
     "ko-KR": "영구적인",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(40041-40047)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(40245-40251)"],
     "$id": 10960,
     "$reviewed": {
       "ar-EG": "8c05f2fb",
@@ -6961,9 +6962,9 @@
     "fr-FR": "Gratuit",
     "ko-KR": "무료",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(40552-40558)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(41130-41136)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(41760-41766)"
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(40756-40762)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(41334-41340)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(41964-41970)"
     ],
     "$id": 10962,
     "$reviewed": {
@@ -6988,7 +6989,7 @@
     "de-DE": "Der Konsum von Yingdu folgt dem Prinzip „Zuerst abziehen, später verwenden“. Einige Funktionen sind nach der Freischaltung dauerhaft gültig",
     "fr-FR": "La consommation de Yingdu suit le principe « déduire d'abord, utiliser plus tard ». Certaines fonctions sont valables en permanence après avoir été déverrouillées",
     "ko-KR": "잉두(Yingdu)의 소비는 \"선 공제 후 사용\" 원칙을 따릅니다. 일부 기능은 잠금 해제 후에도 영구적으로 유효합니다.",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(42227-42261)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(42431-42465)"],
     "$id": 10963,
     "$reviewed": {
       "ar-EG": "9208142f",
@@ -7012,7 +7013,7 @@
     "de-DE": "Vollendet",
     "fr-FR": "Complété",
     "ko-KR": "완전한",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(44456-44463)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(44660-44667)"],
     "$id": 10964,
     "$reviewed": {
       "ar-EG": "bf5148ef",
@@ -7036,7 +7037,7 @@
     "de-DE": "Zu synchronisieren",
     "fr-FR": "A synchroniser",
     "ko-KR": "동기화 예정",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(44502-44509)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(44706-44713)"],
     "$id": 10965,
     "$reviewed": {
       "ar-EG": "7c63953d",
@@ -7060,7 +7061,7 @@
     "de-DE": "Scheitern",
     "fr-FR": "Échouer",
     "ko-KR": "실패하다",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(44547-44553)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(44751-44757)"],
     "$id": 10966,
     "$reviewed": {
       "ar-EG": "e66fd2f1",
@@ -7084,7 +7085,7 @@
     "de-DE": "Synchronisieren",
     "fr-FR": "Synchronisation",
     "ko-KR": "동기화 중",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(44592-44599)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(44796-44803)"],
     "$id": 10967,
     "$reviewed": {
       "ar-EG": "5ad06a96",
@@ -7108,7 +7109,7 @@
     "de-DE": "Mitgliedschaft abschließen/verlängern",
     "fr-FR": "Souscrire/Renouveler un abonnement",
     "ko-KR": "회원 가입/갱신",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(45006-45017)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(45210-45221)"],
     "$id": 11592,
     "$reviewed": {
       "ar-EG": "5d2ddb25",
@@ -7132,7 +7133,7 @@
     "de-DE": "Glühwürmchen-Punkte aufladen",
     "fr-FR": "Recharger des points « Luciole »",
     "ko-KR": "Firecores 충전",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(45090-45100)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(45294-45304)"],
     "$id": 11593,
     "$reviewed": {
       "ar-EG": "efeea6cb",
@@ -7156,7 +7157,7 @@
     "de-DE": "Online kaufen",
     "fr-FR": "Acheter en ligne",
     "ko-KR": "온라인 구매",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(45146-45154)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(45350-45358)"],
     "$id": 11594,
     "$reviewed": {
       "ar-EG": "ffd7dc51",
@@ -7180,7 +7181,7 @@
     "de-DE": "Zahlung verbucht",
     "fr-FR": "Crédit du paiement",
     "ko-KR": "결제 입금",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(45200-45208)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(45404-45412)"],
     "$id": 11595,
     "$reviewed": {
       "ar-EG": "0ce27004",
@@ -7204,7 +7205,7 @@
     "de-DE": "Bei der ersten Verwendung können Sie gerne Münzen erhalten",
     "fr-FR": "Première utilisation, bienvenue pour recevoir des pièces",
     "ko-KR": "처음 사용하시면 코인을 받으실 수 있습니다.",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(45253-45266)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(45457-45470)"],
     "$id": 10968,
     "$reviewed": {
       "ar-EG": "55b861f9",
@@ -7228,7 +7229,7 @@
     "de-DE": "Einladungsbelohnungen",
     "fr-FR": "Récompenses d'invitation",
     "ko-KR": "초대 보상",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(45341-45349)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(45545-45553)"],
     "$id": 10969,
     "$reviewed": {
       "ar-EG": "1f267ee6",
@@ -7252,7 +7253,7 @@
     "de-DE": "Belohnungen für die Einladung",
     "fr-FR": "Récompenses pour avoir été invité",
     "ko-KR": "초대에 대한 보상",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(45399-45408)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(45603-45612)"],
     "$id": 10970,
     "$reviewed": {
       "ar-EG": "4250bec8",
@@ -7276,7 +7277,7 @@
     "de-DE": "Schalten Sie unbegrenzte Analysekontingente für private Verzeichnisse frei",
     "fr-FR": "Débloquez un quota d'analyse illimité pour les répertoires privés",
     "ko-KR": "개인 디렉터리에 대한 무제한 분석 할당량 잠금 해제",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(45461-45477)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(45665-45681)"],
     "$id": 10971,
     "$reviewed": {
       "ar-EG": "74efe2b9",
@@ -7300,7 +7301,7 @@
     "de-DE": "Kaufen Sie ein privates Verzeichnis",
     "fr-FR": "Acheter un annuaire privé",
     "ko-KR": "개인 디렉토리 구매",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(45537-45547)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(45741-45751)"],
     "$id": 10972,
     "$reviewed": {
       "ar-EG": "d6a418ae",
@@ -7324,7 +7325,7 @@
     "de-DE": "Speed-Katalog kaufen",
     "fr-FR": "Acheter le catalogue Speed",
     "ko-KR": "속도 카탈로그 구매",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(45606-45616)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(45810-45820)"],
     "$id": 10973,
     "$reviewed": {
       "ar-EG": "a95e486a",
@@ -7348,7 +7349,7 @@
     "de-DE": "Kaufen Sie einen virtuellen Katalog",
     "fr-FR": "Acheter un catalogue virtuel",
     "ko-KR": "가상 카탈로그 구매",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(45669-45679)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(45873-45883)"],
     "$id": 10974,
     "$reviewed": {
       "ar-EG": "8c8044d4",
@@ -7372,7 +7373,7 @@
     "de-DE": "Aktivieren Sie Zugriffsberechtigungen für virtuelle Verzeichnisse",
     "fr-FR": "Activer les autorisations d'accès au répertoire virtuel",
     "ko-KR": "가상 디렉터리 액세스 권한 활성화",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(45728-45742)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(45932-45946)"],
     "$id": 10975,
     "$reviewed": {
       "ar-EG": "c71a4a77",
@@ -7396,7 +7397,7 @@
     "de-DE": "Virtuelles Verzeichnis exportieren",
     "fr-FR": "Exporter le répertoire virtuel",
     "ko-KR": "가상 디렉터리 내보내기",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(45791-45801)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(45995-46005)"],
     "$id": 10976,
     "$reviewed": {
       "ar-EG": "cea36397",
@@ -7420,7 +7421,7 @@
     "de-DE": "Echtes Verzeichnis exportieren",
     "fr-FR": "Exporter le répertoire réel",
     "ko-KR": "실제 디렉터리 내보내기",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(45850-45860)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(46054-46064)"],
     "$id": 10977,
     "$reviewed": {
       "ar-EG": "c5e8e652",
@@ -7444,7 +7445,7 @@
     "de-DE": "Datei herunterladen",
     "fr-FR": "Télécharger le fichier",
     "ko-KR": "파일 다운로드",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(45911-45919)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(46115-46123)"],
     "$id": 10978,
     "$reviewed": {
       "ar-EG": "6d671084",
@@ -7468,7 +7469,7 @@
     "de-DE": "Wolkendekomprimierung",
     "fr-FR": "Décompression des nuages",
     "ko-KR": "클라우드 감압",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(45973-45980)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(46177-46184)"],
     "$id": 10979,
     "$reviewed": {
       "ar-EG": "57774ce9",
@@ -7492,7 +7493,7 @@
     "de-DE": "Passwort erhalten",
     "fr-FR": "Obtenir le mot de passe",
     "ko-KR": "비밀번호 얻기",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(46030-46038)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(46234-46242)"],
     "$id": 10980,
     "$reviewed": {
       "ar-EG": "68c45188",
@@ -7516,7 +7517,7 @@
     "de-DE": "Virtuelles Verzeichnis neu generieren",
     "fr-FR": "Régénérer le répertoire virtuel",
     "ko-KR": "가상 디렉터리 재생성",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(46091-46103)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(46295-46307)"],
     "$id": 10981,
     "$reviewed": {
       "ar-EG": "c5d4f33a",
@@ -7540,7 +7541,7 @@
     "de-DE": "Anschaffung von zusätzlichem Equipment Kontingent",
     "fr-FR": "Quota d'achat d'équipement supplémentaire",
     "ko-KR": "추가 장비 할당량 구매",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(46158-46170)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(46362-46374)"],
     "$id": 38330,
     "$reviewed": {
       "ar-EG": "4c5d2ad7",
@@ -7564,7 +7565,7 @@
     "de-DE": "Intelligente Analyse von Dateien",
     "fr-FR": "Analyse intelligente des fichiers",
     "ko-KR": "파일의 지능형 분석",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(46280-46290)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(46484-46494)"],
     "$id": 38331,
     "$reviewed": {
       "ar-EG": "1d39fbcd",
@@ -7588,7 +7589,7 @@
     "de-DE": "Intelligenter Abruf und Analyse",
     "fr-FR": "Récupération et analyse intelligentes",
     "ko-KR": "지능형 검색 및 분석",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(46335-46345)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(46539-46549)"],
     "$id": 38332,
     "$reviewed": {
       "ar-EG": "a1b1b725",
@@ -7612,7 +7613,7 @@
     "de-DE": "Glühwürmchenverbrauch",
     "fr-FR": "Consommation de lucioles",
     "ko-KR": "Firecores 사용",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(46384-46392)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(46588-46596)"],
     "$id": 38333,
     "$reviewed": {
       "ar-EG": "00caad74",
@@ -7636,7 +7637,7 @@
     "de-DE": "Aktienbörse",
     "fr-FR": "Échange d'actions",
     "ko-KR": "주식 교환",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(46432-46440)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(46636-46644)"],
     "$id": 38334,
     "$reviewed": {
       "ar-EG": "17cb73f5",
@@ -7660,7 +7661,7 @@
     "de-DE": "Einnahmen hochladen",
     "fr-FR": "Revenus importés",
     "ko-KR": "수익 업로드",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(46483-46491)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(46687-46695)"],
     "$id": 10982,
     "$reviewed": {
       "ar-EG": "11b395fa",
@@ -7684,7 +7685,7 @@
     "de-DE": "Förderungskommission",
     "fr-FR": "Commission de promotion",
     "ko-KR": "홍보 위원회",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(46533-46541)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(46737-46745)"],
     "$id": 38335,
     "$reviewed": {
       "ar-EG": "1221e512",
@@ -7708,7 +7709,7 @@
     "de-DE": "Rückerstattung der Transaktion",
     "fr-FR": "Remboursement de transaction",
     "ko-KR": "거래 환불",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(46579-46587)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(46783-46791)"],
     "$id": 38336,
     "$reviewed": {
       "ar-EG": "764a8508",
@@ -7733,8 +7734,8 @@
     "fr-FR": "Recharge et remboursement sur Yinghuo",
     "ko-KR": "Yinghuo 충전 환불",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(46635-46645)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(56888-56898)"
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(46839-46849)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(57092-57102)"
     ],
     "$id": 11596,
     "$reviewed": {
@@ -7760,8 +7761,8 @@
     "fr-FR": "Remboursement d'un abonnement",
     "ko-KR": "회원 구독 환불",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(46696-46706)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(56991-57001)"
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(46900-46910)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(57195-57205)"
     ],
     "$id": 11597,
     "$reviewed": {
@@ -7787,8 +7788,8 @@
     "fr-FR": "Ajustements de l'administrateur",
     "ko-KR": "관리자 조정",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(46750-46759)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(53549-53558)"
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(46954-46963)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(53753-53762)"
     ],
     "$id": 10983,
     "$reviewed": {
@@ -7813,7 +7814,7 @@
     "de-DE": "Historischer Saldo Migration",
     "fr-FR": "Migration d'équilibre historique",
     "ko-KR": "역사적 균형 이동",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(46803-46813)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(47007-47017)"],
     "$id": 38337,
     "$reviewed": {
       "ar-EG": "3ba9427b",
@@ -7837,7 +7838,7 @@
     "de-DE": "Kalibrierung historischer Waagen",
     "fr-FR": "Étalonnage historique de la balance",
     "ko-KR": "역사적인 균형 구경측정",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(46873-46883)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(47077-47087)"],
     "$id": 38338,
     "$reviewed": {
       "ar-EG": "5e077fc9",
@@ -7862,8 +7863,8 @@
     "fr-FR": "Durée de vie",
     "ko-KR": "일생",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(47083-47089)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(60078-60084)"
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(47287-47293)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(60282-60288)"
     ],
     "$id": 32805,
     "$reviewed": {
@@ -7888,7 +7889,7 @@
     "de-DE": "Jährliche Zahlung",
     "fr-FR": "Paiement annuel",
     "ko-KR": "연간 지불",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(47161-47167)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(47365-47371)"],
     "$id": 11598,
     "$reviewed": {
       "ar-EG": "ddbe2e00",
@@ -7912,7 +7913,7 @@
     "de-DE": "Jahr",
     "fr-FR": "Année",
     "ko-KR": "년도",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(47187-47192)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(47391-47396)"],
     "$id": 11004,
     "$reviewed": {
       "ar-EG": "f91a7c98",
@@ -7936,7 +7937,7 @@
     "de-DE": "Vierteljährliche Zahlung",
     "fr-FR": "Paiement trimestriel",
     "ko-KR": "분기별 지불",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(47273-47279)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(47477-47483)"],
     "$id": 11599,
     "$reviewed": {
       "ar-EG": "82fdb781",
@@ -7961,9 +7962,9 @@
     "fr-FR": "Mois",
     "ko-KR": "개월",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(47303-47309)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(47425-47431)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(47700-47706)"
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(47507-47513)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(47629-47635)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(47904-47910)"
     ],
     "$id": 8210,
     "$reviewed": {
@@ -7988,7 +7989,7 @@
     "de-DE": "Wird halbjährlich bezahlt",
     "fr-FR": "Payé semestriellement",
     "ko-KR": "반년마다 지급",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(47394-47401)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(47598-47605)"],
     "$id": 11600,
     "$reviewed": {
       "ar-EG": "ed9b76b3",
@@ -8012,7 +8013,7 @@
     "de-DE": "Woche",
     "fr-FR": "Semaine",
     "ko-KR": "주",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(47499-47504)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(47703-47708)"],
     "$id": 32806,
     "$reviewed": {
       "ar-EG": "551b434c",
@@ -8036,7 +8037,7 @@
     "de-DE": "Tag",
     "fr-FR": "Jour",
     "ko-KR": "일",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(47570-47575)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(47774-47779)"],
     "$id": 32807,
     "$reviewed": {
       "ar-EG": "b76444a3",
@@ -8060,7 +8061,7 @@
     "de-DE": "Minute",
     "fr-FR": "Minute",
     "ko-KR": "분",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(47644-47650)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(47848-47854)"],
     "$id": 32808,
     "$reviewed": {
       "ar-EG": "b030187c",
@@ -8084,7 +8085,7 @@
     "de-DE": "Monatliche Zahlung",
     "fr-FR": "Paiement mensuel",
     "ko-KR": "월별 결제",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(47674-47680)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(47878-47884)"],
     "$id": 11601,
     "$reviewed": {
       "ar-EG": "75c96c82",
@@ -8108,7 +8109,7 @@
     "de-DE": "Agenten-Version",
     "fr-FR": "Version de l'agent",
     "ko-KR": "에이전트 버전",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(47974-47982)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(48178-48186)"],
     "$id": 32809,
     "$reviewed": {
       "ar-EG": "e41f97d4",
@@ -8132,7 +8133,7 @@
     "de-DE": "Zusätzliches Kontingent für private Verzeichnisse",
     "fr-FR": "Quota d'annuaire privé supplémentaire",
     "ko-KR": "추가 개인 디렉터리 할당량",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(48186-48198)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(48390-48402)"],
     "$id": 32810,
     "$reviewed": {
       "ar-EG": "c3154ec3",
@@ -8156,7 +8157,7 @@
     "de-DE": "Zusätzliches Geschwindigkeitskatalogkontingent",
     "fr-FR": "Quota de catalogue de vitesse supplémentaire",
     "ko-KR": "추가 속도 카탈로그 할당량",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(48251-48263)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(48455-48467)"],
     "$id": 32811,
     "$reviewed": {
       "ar-EG": "85e13037",
@@ -8180,7 +8181,7 @@
     "de-DE": "Zusätzliches Kontingent für virtuelle Verzeichnisse",
     "fr-FR": "Quota d'annuaire virtuel supplémentaire",
     "ko-KR": "추가 가상 디렉터리 할당량",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(48310-48322)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(48514-48526)"],
     "$id": 32812,
     "$reviewed": {
       "ar-EG": "dbe4d3e4",
@@ -8204,7 +8205,7 @@
     "de-DE": "Unbegrenztes Analysekontingent für private Verzeichnisse",
     "fr-FR": "Quota d'analyse illimité pour les répertoires privés",
     "ko-KR": "개인 디렉토리에 대한 무제한 분석 할당량",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(48414-48428)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(48618-48632)"],
     "$id": 32813,
     "$reviewed": {
       "ar-EG": "c73f8dba",
@@ -8228,7 +8229,7 @@
     "de-DE": "Zugriffsrechte für virtuelle Verzeichnisse",
     "fr-FR": "Droits d'accès au répertoire virtuel",
     "ko-KR": "가상 디렉터리 액세스 권한",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(48471-48483)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(48675-48687)"],
     "$id": 32814,
     "$reviewed": {
       "ar-EG": "626ddb62",
@@ -8252,7 +8253,7 @@
     "de-DE": "Kontingent für zusätzliche Ausrüstung",
     "fr-FR": "Quota d'équipement supplémentaire",
     "ko-KR": "추가 장비 할당량",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(48532-48542)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(48736-48746)"],
     "$id": 32815,
     "$reviewed": {
       "ar-EG": "e3c54167",
@@ -8276,7 +8277,7 @@
     "de-DE": "Autorisierung von Unternehmensgeräten",
     "fr-FR": "Autorisation des appareils d'entreprise",
     "ko-KR": "엔터프라이즈 장치 권한 부여",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(48599-48610)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(48803-48814)"],
     "$id": 32816,
     "$reviewed": {
       "ar-EG": "a4a08341",
@@ -8300,7 +8301,7 @@
     "de-DE": "Anpassung des Eigenkapitals des Hintergrundkontos",
     "fr-FR": "Ajustement des fonds propres du compte de base",
     "ko-KR": "배경 계정 자본 조정",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(48878-48890)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(49082-49094)"],
     "$id": 32817,
     "$reviewed": {
       "ar-EG": "3c56f244",
@@ -8324,7 +8325,7 @@
     "de-DE": "Manuelle Eingabeanpassung im Hintergrund",
     "fr-FR": "Réglage manuel de la saisie en arrière-plan",
     "ko-KR": "백그라운드에서 수동 입력 조정",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(48939-48951)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(49143-49155)"],
     "$id": 32818,
     "$reviewed": {
       "ar-EG": "8a33d089",
@@ -8348,7 +8349,7 @@
     "de-DE": "Berechtigungsanpassung für die Enterprise Edition im Hintergrund",
     "fr-FR": "Ajustement de l'autorisation de l'édition Enterprise en arrière-plan",
     "ko-KR": "백그라운드 엔터프라이즈 에디션 권한 부여 조정",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(49048-49061)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(49252-49265)"],
     "$id": 32819,
     "$reviewed": {
       "ar-EG": "4f4c31d0",
@@ -8372,7 +8373,7 @@
     "de-DE": "Exklusive Rechte im Hintergrund hinzufügen",
     "fr-FR": "Ajouter des droits exclusifs en arrière-plan",
     "ko-KR": "백그라운드에서 독점 권한 추가",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(49108-49120)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(49312-49324)"],
     "$id": 32820,
     "$reviewed": {
       "ar-EG": "2d9ab1cc",
@@ -8396,7 +8397,7 @@
     "de-DE": "Exklusivrechte im Hintergrund entfernen",
     "fr-FR": "Supprimer les droits exclusifs en arrière-plan",
     "ko-KR": "백그라운드에서 독점 권한 제거",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(49170-49182)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(49374-49386)"],
     "$id": 32821,
     "$reviewed": {
       "ar-EG": "e467a7b4",
@@ -8420,7 +8421,7 @@
     "de-DE": "Erneuerung von Backoffice-Agenten",
     "fr-FR": "Renouvellement des agents de back-office",
     "ko-KR": "백 오피스 에이전트 갱신",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(49227-49238)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(49431-49442)"],
     "$id": 32822,
     "$reviewed": {
       "ar-EG": "d4e703d8",
@@ -8444,7 +8445,7 @@
     "de-DE": "Offline-Autorisierungssynchronisation",
     "fr-FR": "Synchronisation des autorisations hors ligne",
     "ko-KR": "오프라인 권한 부여 동기화",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(49290-49300)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(49494-49504)"],
     "$id": 32823,
     "$reviewed": {
       "ar-EG": "63ac7263",
@@ -8468,7 +8469,7 @@
     "de-DE": "Einnahmen- und Ausgabenrechnung wird geladen...",
     "fr-FR": "Chargement de l'état des revenus et dépenses...",
     "ko-KR": "수입 및 지출 명세서 로드 중...",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(50281-50296)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(50485-50500)"],
     "$id": 10984,
     "$reviewed": {
       "ar-EG": "a0324666",
@@ -8492,7 +8493,7 @@
     "de-DE": "Der Administrator passt das Paket mit Firefly an",
     "fr-FR": "L'administrateur ajuste le package avec Firefly",
     "ko-KR": "관리자가 플랜 및 Firecores를 조정함",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(52926-52940)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(53130-53144)"],
     "$id": 32824,
     "$reviewed": {
       "ar-EG": "e2b318c8",
@@ -8516,7 +8517,7 @@
     "de-DE": "Der Administrator passt das Paket an die kostenlose Version an",
     "fr-FR": "L'administrateur ajuste le package à la version gratuite",
     "ko-KR": "관리자는 패키지를 무료 버전으로 조정합니다",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(53075-53090)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(53279-53294)"],
     "$id": 32825,
     "$reviewed": {
       "ar-EG": "4de8c399",
@@ -8540,7 +8541,7 @@
     "de-DE": "Änderung der Agenturqualifikation",
     "fr-FR": "Changement de qualification d'agence",
     "ko-KR": "기관 자격 변경",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(53192-53202)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(53396-53406)"],
     "$id": 32826,
     "$reviewed": {
       "ar-EG": "aae0c065",
@@ -8564,7 +8565,7 @@
     "de-DE": "Administrator-Anpassungspaket",
     "fr-FR": "Package d'ajustement de l'administrateur",
     "ko-KR": "관리자 조정 패키지",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(53230-53241)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(53434-53445)"],
     "$id": 32827,
     "$reviewed": {
       "ar-EG": "50c24774",
@@ -8588,7 +8589,7 @@
     "de-DE": "Administratoren fügen Vorteile hinzu",
     "fr-FR": "Les administrateurs ajoutent des avantages",
     "ko-KR": "관리자는 혜택 추가",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(53384-53395)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(53588-53599)"],
     "$id": 32828,
     "$reviewed": {
       "ar-EG": "7da722e5",
@@ -8612,7 +8613,7 @@
     "de-DE": "Administrator entfernt Vorteile",
     "fr-FR": "L'administrateur supprime des avantages",
     "ko-KR": "관리자가 혜택 제거",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(53423-53434)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(53627-53638)"],
     "$id": 32829,
     "$reviewed": {
       "ar-EG": "856c4637",
@@ -8636,7 +8637,7 @@
     "de-DE": "Der Administrator passt den Firefly an",
     "fr-FR": "L'administrateur ajuste la luciole",
     "ko-KR": "관리자가 Firecores를 조정함",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(53510-53521)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(53714-53725)"],
     "$id": 32830,
     "$reviewed": {
       "ar-EG": "3fdb00b4",
@@ -8660,7 +8661,7 @@
     "de-DE": "Aktivieren Sie die Enterprise Edition",
     "fr-FR": "Activer l'édition Entreprise",
     "ko-KR": "엔터프라이즈 에디션 활성화",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(56743-56752)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(56947-56956)"],
     "$id": 10899,
     "$reviewed": {
       "ar-EG": "606af2af",
@@ -8684,7 +8685,7 @@
     "de-DE": "Aktivieren Sie die Pro Professional Edition",
     "fr-FR": "Activer l'édition Pro Professional",
     "ko-KR": "Pro Professional Edition 활성화",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(56788-56802)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(56992-57006)"],
     "$id": 11006,
     "$reviewed": {
       "ar-EG": "5e4bb651",
@@ -8709,9 +8710,9 @@
     "fr-FR": "Valable jusqu'au : {date}",
     "ko-KR": "유효 기간: {date}",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(60346-60362)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(63869-63885)",
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(66717-66733)"
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(60550-60566)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(64073-64089)",
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(66921-66937)"
     ],
     "$id": 11602,
     "$reviewed": {
@@ -8736,7 +8737,7 @@
     "de-DE": "Anzahl der autorisierten Geräte",
     "fr-FR": "Nombre d'appareils autorisés",
     "ko-KR": "허가된 장치의 수",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(61352-61361)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(61556-61565)"],
     "$id": 32831,
     "$reviewed": {
       "ar-EG": "a991ef45",
@@ -8760,7 +8761,7 @@
     "de-DE": "Neue Vorteile",
     "fr-FR": "Nouveaux avantages",
     "ko-KR": "새로운 혜택",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(61824-61832)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(62028-62036)"],
     "$id": 32832,
     "$reviewed": {
       "ar-EG": "4224598d",
@@ -8784,7 +8785,7 @@
     "de-DE": "Eigenkapital entfernen",
     "fr-FR": "Supprimer les capitaux propres",
     "ko-KR": "자본 제거",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(61872-61880)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(62076-62084)"],
     "$id": 32833,
     "$reviewed": {
       "ar-EG": "28b6fca3",
@@ -8808,7 +8809,7 @@
     "de-DE": "Punkte gutschreiben",
     "fr-FR": "Crédit des points",
     "ko-KR": "포인트 적립",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(64274-64282)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(64478-64486)"],
     "$id": 11603,
     "$reviewed": {
       "ar-EG": "b0e831e0",
@@ -8832,7 +8833,7 @@
     "de-DE": "Rückerstattungsbetrag",
     "fr-FR": "Montant du remboursement",
     "ko-KR": "환불 금액",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(65350-65358)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(65554-65562)"],
     "$id": 11604,
     "$reviewed": {
       "ar-EG": "cd6524bf",
@@ -8856,7 +8857,7 @@
     "de-DE": "Abzugsdauer",
     "fr-FR": "Durée déduite",
     "ko-KR": "공제 기간",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(66202-66210)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(66406-66414)"],
     "$id": 11605,
     "$reviewed": {
       "ar-EG": "c2e8a184",
@@ -8880,7 +8881,7 @@
     "de-DE": "Abzugspunkte",
     "fr-FR": "Points de pénalité",
     "ko-KR": "감점",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(67300-67308)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(67504-67512)"],
     "$id": 11606,
     "$reviewed": {
       "ar-EG": "ab47b772",
@@ -8904,7 +8905,7 @@
     "de-DE": "Die Bestellnummer wurde kopiert",
     "fr-FR": "Le numéro de commande a été copié",
     "ko-KR": "주문 번호가 복사되었습니다.",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(67763-67773)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(67967-67977)"],
     "$id": 11607,
     "$reviewed": {
       "ar-EG": "1abc4367",
@@ -8928,7 +8929,7 @@
     "de-DE": "Zum Kopieren der Bestellnummer hier klicken: {orderId}",
     "fr-FR": "Cliquez ici pour copier le numéro de commande : {orderId}",
     "ko-KR": "주문 번호를 클릭하여 복사하세요: {orderId}",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(67846-67868)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(68050-68072)"],
     "$id": 11608,
     "$reviewed": {
       "ar-EG": "9a626116",
@@ -8952,7 +8953,7 @@
     "de-DE": "Bestellung",
     "fr-FR": "Commande",
     "ko-KR": "주문",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(68170-68176)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(68374-68380)"],
     "$id": 11609,
     "$reviewed": {
       "ar-EG": "3c5b1993",
@@ -8977,8 +8978,8 @@
     "fr-FR": "Balance Firecores",
     "ko-KR": "잉도우 균형",
     "$files": [
-      "src/renderer/components/tier/FirecoresRulesDialog.tsx(68796-68804)",
-      "src/renderer/components/tier/UserAvatarMenu.tsx(18587-18595)"
+      "src/renderer/components/tier/FirecoresRulesDialog.tsx(69000-69008)",
+      "src/renderer/components/tier/UserAvatarMenu.tsx(19103-19111)"
     ],
     "$id": 11042,
     "$reviewed": {
@@ -9003,7 +9004,7 @@
     "de-DE": "Gang- / Eigenkapitalwechsel",
     "fr-FR": "Changement de vitesse/équité",
     "ko-KR": "기어/주식 변경",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(69502-69513)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(69706-69717)"],
     "$id": 32834,
     "$reviewed": {
       "ar-EG": "2c508567",
@@ -9027,7 +9028,7 @@
     "de-DE": "Inkrafttreten der Mitgliedervorteile",
     "fr-FR": "Entrée en vigueur des avantages réservés aux membres",
     "ko-KR": "회원 혜택 적용",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(69860-69870)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(70064-70074)"],
     "$id": 11610,
     "$reviewed": {
       "ar-EG": "17140cef",
@@ -9051,7 +9052,7 @@
     "de-DE": "Es liegen noch keine Einnahmen- und Ausgabennachweise vor",
     "fr-FR": "Aucun relevé de revenus et de dépenses pour l'instant",
     "ko-KR": "아직 수입, 지출 내역이 없습니다.",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(71534-71544)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(71738-71748)"],
     "$id": 10988,
     "$reviewed": {
       "ar-EG": "3d1ab0e8",
@@ -9075,7 +9076,7 @@
     "de-DE": "Sie haben keine Einnahmen- oder Ausgabenunterlagen im Zusammenhang mit Firecores",
     "fr-FR": "Vous n'avez aucun enregistrement de revenus ou de dépenses liés à Firecores",
     "ko-KR": "잉두와 관련된 수입, 지출 기록이 없습니다.",
-    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(71572-71592)"],
+    "$files": ["src/renderer/components/tier/FirecoresRulesDialog.tsx(71776-71796)"],
     "$id": 10989,
     "$reviewed": {
       "ar-EG": "fdbdcd48",
@@ -9859,7 +9860,7 @@
     "$files": [
       "src/renderer/components/tier/PaymentFlowDialog.tsx(6927-6935)",
       "src/renderer/components/tier/PaymentFlowDialog.tsx(8626-8634)",
-      "src/renderer/components/tier/UserAvatarMenu.tsx(8278-8286)"
+      "src/renderer/components/tier/UserAvatarMenu.tsx(8419-8427)"
     ],
     "$id": 10991,
     "$reviewed": {
@@ -9995,6 +9996,33 @@
       "ko-KR": "b5111606",
       "pt-PT": "3d4da1f3",
       "ru-RU": "ddafa31d"
+    }
+  },
+  "严禁广告或发邀请码": {
+    "en-US": "Advertising or sending invitation codes is strictly prohibited",
+    "es-ES": "Está estrictamente prohibido hacer publicidad o enviar códigos de invitación.",
+    "ar-EG": "يمنع منعا باتا الإعلان أو إرسال رموز الدعوة",
+    "pt-PT": "Publicidade ou envio de códigos de convite é estritamente proibido",
+    "ru-RU": "Реклама или отправка пригласительных кодов строго запрещены.",
+    "ja-JP": "宣伝や招待コードの送信は固く禁止されています",
+    "de-DE": "Werbung oder das Versenden von Einladungscodes ist strengstens untersagt",
+    "fr-FR": "La publicité ou l'envoi de codes d'invitation sont strictement interdits",
+    "ko-KR": "광고 또는 초대 코드 전송은 엄격히 금지됩니다.",
+    "$files": [
+      "src/renderer/components/tier/TelegramQRDialog.tsx(2181-2194)",
+      "src/renderer/components/tier/WechatQRDialog.tsx(1672-1685)"
+    ],
+    "$id": 11050,
+    "$reviewed": {
+      "ar-EG": "17213d5e",
+      "de-DE": "9e2b1aa2",
+      "en-US": "8d2c27b9",
+      "es-ES": "30f711f4",
+      "fr-FR": "c7b4a477",
+      "ja-JP": "202bc2f3",
+      "ko-KR": "e3a75e7e",
+      "pt-PT": "8bcd7945",
+      "ru-RU": "875edcab"
     }
   },
   "基础版": {
@@ -10375,8 +10403,8 @@
     "fr-FR": "Recharger des Firecœurs",
     "ko-KR": "firefly cores 충전",
     "$files": [
-      "src/renderer/components/tier/UserAvatarMenu.tsx(7176-7184)",
-      "src/renderer/components/tier/UserAvatarMenu.tsx(7546-7554)"
+      "src/renderer/components/tier/UserAvatarMenu.tsx(7317-7325)",
+      "src/renderer/components/tier/UserAvatarMenu.tsx(7687-7695)"
     ],
     "$id": 10985,
     "$reviewed": {
@@ -10401,7 +10429,7 @@
     "de-DE": "Auf die Enterprise-Version upgraden",
     "fr-FR": "Passer à la version Entreprise",
     "ko-KR": "엔터프라이즈 버전으로 업그레이드",
-    "$files": ["src/renderer/components/tier/UserAvatarMenu.tsx(7918-7927)"],
+    "$files": ["src/renderer/components/tier/UserAvatarMenu.tsx(8059-8068)"],
     "$id": 11611,
     "$reviewed": {
       "ar-EG": "0d74c964",
@@ -10415,54 +10443,6 @@
       "ru-RU": "61e25b2c"
     }
   },
-  "管理订阅与权益": {
-    "en-US": "Manage Subscriptions and Benefits",
-    "es-ES": "Gestión de suscripciones y derechos",
-    "ar-EG": "إدارة الاشتراكات والمزايا",
-    "pt-PT": "Gerir subscrições e benefícios",
-    "ru-RU": "Управление подписками и привилегиями",
-    "ja-JP": "サブスクリプションと特典の管理",
-    "de-DE": "Abonnements und Berechtigungen verwalten",
-    "fr-FR": "Gérer les abonnements et les avantages",
-    "ko-KR": "구독 및 혜택 관리",
-    "$files": ["src/renderer/components/tier/UserAvatarMenu.tsx(13512-13523)"],
-    "$id": 11612,
-    "$reviewed": {
-      "ar-EG": "b69db07c",
-      "de-DE": "f75fc0dd",
-      "en-US": "af5895cf",
-      "es-ES": "4b60fee2",
-      "fr-FR": "7bf99165",
-      "ja-JP": "1b482be8",
-      "ko-KR": "ac7fb85e",
-      "pt-PT": "2e717a75",
-      "ru-RU": "360949f4"
-    }
-  },
-  "管理订阅": {
-    "en-US": "Manage Subscriptions",
-    "es-ES": "Gestionar suscripciones",
-    "ar-EG": "إدارة الاشتراكات",
-    "pt-PT": "Gerir subscrições",
-    "ru-RU": "Управление подписками",
-    "ja-JP": "購読の管理",
-    "de-DE": "Abonnements verwalten",
-    "fr-FR": "Gérer les abonnements",
-    "ko-KR": "구독 관리",
-    "$files": ["src/renderer/components/tier/UserAvatarMenu.tsx(13585-13593)"],
-    "$id": 11613,
-    "$reviewed": {
-      "ar-EG": "20ea462f",
-      "de-DE": "a11f9342",
-      "en-US": "0a837c38",
-      "es-ES": "950e8ad9",
-      "fr-FR": "4828801d",
-      "ja-JP": "df368653",
-      "ko-KR": "0679f434",
-      "pt-PT": "1a8075b3",
-      "ru-RU": "9aef7557"
-    }
-  },
   "退出登录": {
     "en-US": "Log out",
     "es-ES": "Finalizar la sesión",
@@ -10474,8 +10454,8 @@
     "fr-FR": "Se déconnecter",
     "ko-KR": "로그아웃",
     "$files": [
-      "src/renderer/components/tier/UserAvatarMenu.tsx(14874-14882)",
-      "src/renderer/components/tier/UserAvatarMenu.tsx(15105-15113)"
+      "src/renderer/components/tier/UserAvatarMenu.tsx(13799-13807)",
+      "src/renderer/components/tier/UserAvatarMenu.tsx(14024-14032)"
     ],
     "$id": 31561,
     "$reviewed": {
@@ -10500,7 +10480,7 @@
     "de-DE": "Verlassen...",
     "fr-FR": "Sortir...",
     "ko-KR": "종료 중...",
-    "$files": ["src/renderer/components/tier/UserAvatarMenu.tsx(15091-15101)"],
+    "$files": ["src/renderer/components/tier/UserAvatarMenu.tsx(14010-14020)"],
     "$id": 31562,
     "$reviewed": {
       "ar-EG": "82927a47",
@@ -10524,7 +10504,7 @@
     "de-DE": "Gültig bis",
     "fr-FR": "Valable jusqu'au",
     "ko-KR": "유효기간",
-    "$files": ["src/renderer/components/tier/UserAvatarMenu.tsx(15753-15761)"],
+    "$files": ["src/renderer/components/tier/UserAvatarMenu.tsx(14782-14790)"],
     "$id": 11043,
     "$reviewed": {
       "ar-EG": "9a5a4395",
@@ -10548,7 +10528,7 @@
     "de-DE": "Läuft bald ab",
     "fr-FR": "Expiration prochaine",
     "ko-KR": "만료 예정",
-    "$files": ["src/renderer/components/tier/UserAvatarMenu.tsx(16567-16575)"],
+    "$files": ["src/renderer/components/tier/UserAvatarMenu.tsx(15854-15862)"],
     "$id": 11614,
     "$reviewed": {
       "ar-EG": "2e12517a",
@@ -10572,7 +10552,7 @@
     "de-DE": "Nach Ablauf der Enterprise-Version wird automatisch auf die Pro-Version umgestellt",
     "fr-FR": "À l'expiration de la version Entreprise, la version Pro prendra automatiquement le relais",
     "ko-KR": "기업용 버전의 유효기간이 만료되면 자동으로 Pro 버전으로 갱신됩니다.",
-    "$files": ["src/renderer/components/tier/UserAvatarMenu.tsx(16909-16929)"],
+    "$files": ["src/renderer/components/tier/UserAvatarMenu.tsx(16208-16228)"],
     "$id": 11615,
     "$reviewed": {
       "ar-EG": "da1ad713",
@@ -10596,7 +10576,7 @@
     "de-DE": "Fortsetzung Pro",
     "fr-FR": "Suite de Pro",
     "ko-KR": "Pro 이어서",
-    "$files": ["src/renderer/components/tier/UserAvatarMenu.tsx(16993-17003)"],
+    "$files": ["src/renderer/components/tier/UserAvatarMenu.tsx(16296-16306)"],
     "$id": 11616,
     "$reviewed": {
       "ar-EG": "ec24821d",
@@ -10620,7 +10600,7 @@
     "de-DE": "Aktiviert und dauerhaft gültig",
     "fr-FR": "Activé, valable à vie",
     "ko-KR": "활성화됨, 영구적으로 유효함",
-    "$files": ["src/renderer/components/tier/UserAvatarMenu.tsx(17249-17260)"],
+    "$files": ["src/renderer/components/tier/UserAvatarMenu.tsx(16573-16584)"],
     "$id": 11617,
     "$reviewed": {
       "ar-EG": "b34393cc",
@@ -10634,6 +10614,54 @@
       "ru-RU": "66ba9b91"
     }
   },
+  "管理订阅与权益": {
+    "en-US": "Manage Subscriptions and Benefits",
+    "es-ES": "Gestión de suscripciones y derechos",
+    "ar-EG": "إدارة الاشتراكات والمزايا",
+    "pt-PT": "Gerir subscrições e benefícios",
+    "ru-RU": "Управление подписками и привилегиями",
+    "ja-JP": "サブスクリプションと特典の管理",
+    "de-DE": "Abonnements und Berechtigungen verwalten",
+    "fr-FR": "Gérer les abonnements et les avantages",
+    "ko-KR": "구독 및 혜택 관리",
+    "$files": ["src/renderer/components/tier/UserAvatarMenu.tsx(17493-17504)"],
+    "$id": 11612,
+    "$reviewed": {
+      "ar-EG": "b69db07c",
+      "de-DE": "f75fc0dd",
+      "en-US": "af5895cf",
+      "es-ES": "4b60fee2",
+      "fr-FR": "7bf99165",
+      "ja-JP": "1b482be8",
+      "ko-KR": "ac7fb85e",
+      "pt-PT": "2e717a75",
+      "ru-RU": "360949f4"
+    }
+  },
+  "管理订阅": {
+    "en-US": "Manage Subscriptions",
+    "es-ES": "Gestionar suscripciones",
+    "ar-EG": "إدارة الاشتراكات",
+    "pt-PT": "Gerir subscrições",
+    "ru-RU": "Управление подписками",
+    "ja-JP": "購読の管理",
+    "de-DE": "Abonnements verwalten",
+    "fr-FR": "Gérer les abonnements",
+    "ko-KR": "구독 관리",
+    "$files": ["src/renderer/components/tier/UserAvatarMenu.tsx(17583-17591)"],
+    "$id": 11613,
+    "$reviewed": {
+      "ar-EG": "20ea462f",
+      "de-DE": "a11f9342",
+      "en-US": "0a837c38",
+      "es-ES": "950e8ad9",
+      "fr-FR": "4828801d",
+      "ja-JP": "df368653",
+      "ko-KR": "0679f434",
+      "pt-PT": "1a8075b3",
+      "ru-RU": "9aef7557"
+    }
+  },
   "点击查看收支流水": {
     "en-US": "Click to view the income and expenditure statement",
     "es-ES": "Haga clic para ver el estado de ingresos y gastos",
@@ -10644,7 +10672,7 @@
     "de-DE": "Klicken Sie hier, um die Einnahmen- und Ausgabenrechnung anzuzeigen",
     "fr-FR": "Cliquez pour consulter l'état des revenus et dépenses",
     "ko-KR": "클릭하시면 수입지출내역서를 보실 수 있습니다",
-    "$files": ["src/renderer/components/tier/UserAvatarMenu.tsx(17953-17965)"],
+    "$files": ["src/renderer/components/tier/UserAvatarMenu.tsx(18448-18460)"],
     "$id": 11041,
     "$reviewed": {
       "ar-EG": "f35535f6",
@@ -10668,7 +10696,10 @@
     "de-DE": "Aktivierungscode einlösen",
     "fr-FR": "Échanger un code d'activation",
     "ko-KR": "활성화 코드 교환",
-    "$files": ["src/renderer/components/tier/UserAvatarMenu.tsx(22242-22251)"],
+    "$files": [
+      "src/renderer/components/tier/UserAvatarMenu.tsx(22434-22443)",
+      "src/renderer/components/tier/UserAvatarMenu.tsx(23068-23077)"
+    ],
     "$id": 11618,
     "$reviewed": {
       "ar-EG": "23c769cc",
@@ -10692,7 +10723,7 @@
     "de-DE": "Analysewarteschlange",
     "fr-FR": "File d'attente d'analyse",
     "ko-KR": "분석 대기열",
-    "$files": ["src/renderer/components/tier/UserAvatarMenu.tsx(23346-23354)"],
+    "$files": ["src/renderer/components/tier/UserAvatarMenu.tsx(24172-24180)"],
     "$id": 7874,
     "$reviewed": {
       "ar-EG": "09ff2eaa",
@@ -10716,7 +10747,7 @@
     "de-DE": "Die generative Engine ist nicht aktiviert. Bitte aktivieren Sie zuerst die generative Engine.",
     "fr-FR": "Le moteur génératif n'est pas activé. Veuillez d'abord activer le moteur génératif.",
     "ko-KR": "생성 엔진이 활성화되지 않았습니다. 먼저 생성 엔진을 활성화하십시오.",
-    "$files": ["src/renderer/components/tier/UserAvatarMenu.tsx(24126-24148)"],
+    "$files": ["src/renderer/components/tier/UserAvatarMenu.tsx(24952-24974)"],
     "$id": 28352,
     "$reviewed": {
       "ar-EG": "c9a15f39",
@@ -10741,8 +10772,8 @@
     "fr-FR": "Allez dans les paramètres",
     "ko-KR": "설정으로 이동",
     "$files": [
-      "src/renderer/components/tier/UserAvatarMenu.tsx(24203-24211)",
-      "src/renderer/components/tier/UserAvatarMenu.tsx(24918-24926)"
+      "src/renderer/components/tier/UserAvatarMenu.tsx(25029-25037)",
+      "src/renderer/components/tier/UserAvatarMenu.tsx(25744-25752)"
     ],
     "$id": 23454,
     "$reviewed": {
@@ -10767,7 +10798,7 @@
     "de-DE": "Die generative Engine wird gestartet. Bitte versuchen Sie es später erneut",
     "fr-FR": "Le moteur générateur démarre, veuillez réessayer plus tard",
     "ko-KR": "생성 엔진을 시작하는 중입니다. 나중에 다시 시도해 주세요.",
-    "$files": ["src/renderer/components/tier/UserAvatarMenu.tsx(24666-24686)"],
+    "$files": ["src/renderer/components/tier/UserAvatarMenu.tsx(25492-25512)"],
     "$id": 28353,
     "$reviewed": {
       "ar-EG": "d43eefd8",
@@ -10791,7 +10822,7 @@
     "de-DE": "Die generative Engine ist nicht gestartet. Bitte starten Sie zuerst die generative Engine",
     "fr-FR": "Le moteur génératif n'est pas démarré, veuillez d'abord démarrer le moteur génératif",
     "ko-KR": "생성 엔진이 시작되지 않았습니다. 먼저 생성 엔진을 시작하십시오.",
-    "$files": ["src/renderer/components/tier/UserAvatarMenu.tsx(24841-24863)"],
+    "$files": ["src/renderer/components/tier/UserAvatarMenu.tsx(25667-25689)"],
     "$id": 28354,
     "$reviewed": {
       "ar-EG": "5e87466f",
@@ -10815,7 +10846,7 @@
     "de-DE": "Chatten Sie privat mit lokaler KI",
     "fr-FR": "Discutez en privé avec l'IA locale",
     "ko-KR": "로컬 AI와 비공개 채팅",
-    "$files": ["src/renderer/components/tier/UserAvatarMenu.tsx(25972-25985)"],
+    "$files": ["src/renderer/components/tier/UserAvatarMenu.tsx(26798-26811)"],
     "$id": 7987,
     "$reviewed": {
       "ar-EG": "c5671a29",
@@ -10839,7 +10870,7 @@
     "de-DE": "Layout zurücksetzen",
     "fr-FR": "Réinitialiser la mise en page",
     "ko-KR": "레이아웃 재설정",
-    "$files": ["src/renderer/components/tier/UserAvatarMenu.tsx(26922-26930)"],
+    "$files": ["src/renderer/components/tier/UserAvatarMenu.tsx(27748-27756)"],
     "$id": 11045,
     "$reviewed": {
       "ar-EG": "79ae1eb2",
@@ -10853,30 +10884,6 @@
       "ru-RU": "4dbee8d8"
     }
   },
-  "Telegram 官方频道": {
-    "en-US": "Telegram official channel",
-    "es-ES": "Canal oficial de telegram",
-    "ar-EG": "قناة التليجرام الرسمية",
-    "pt-PT": "Canal oficial do Telegram",
-    "ru-RU": "Официальный канал Telegram",
-    "ja-JP": "テレグラム公式チャンネル",
-    "de-DE": "Offizieller Telegram-Kanal",
-    "fr-FR": "Chaîne officielle de Telegram",
-    "ko-KR": "텔레그램 공식 채널",
-    "$files": ["src/renderer/components/tier/UserAvatarMenu.tsx(28050-28067)"],
-    "$id": 9544,
-    "$reviewed": {
-      "ar-EG": "e9b885cc",
-      "de-DE": "a017b65d",
-      "en-US": "0085864f",
-      "es-ES": "348863e2",
-      "fr-FR": "dc5f21a1",
-      "ja-JP": "b6b8cafd",
-      "ko-KR": "384b8056",
-      "pt-PT": "4f97e6c8",
-      "ru-RU": "204f865e"
-    }
-  },
   "知乎萤核圈子": {
     "en-US": "Zhihu firefly circle",
     "es-ES": "Círculo central de fuego de Zhihu",
@@ -10887,7 +10894,7 @@
     "de-DE": "Zhihu Feuerkernkreis",
     "fr-FR": "Cercle de noyau de feu de Zhihu",
     "ko-KR": "Zhihu 파이어 코어 서클",
-    "$files": ["src/renderer/components/tier/UserAvatarMenu.tsx(29235-29245)"],
+    "$files": ["src/renderer/components/tier/UserAvatarMenu.tsx(29949-29959)"],
     "$id": 11046,
     "$reviewed": {
       "ar-EG": "0b16e35a",
@@ -10912,7 +10919,7 @@
     "fr-FR": "Scannez le code QR pour rejoindre le groupe WeChat",
     "ko-KR": "WeChat 그룹에 가입하려면 QR 코드를 스캔하세요.",
     "$files": [
-      "src/renderer/components/tier/UserAvatarMenu.tsx(30332-30342)",
+      "src/renderer/components/tier/UserAvatarMenu.tsx(31046-31056)",
       "src/renderer/components/tier/WechatQRDialog.tsx(1074-1084)"
     ],
     "$id": 11047,
@@ -10938,7 +10945,7 @@
     "de-DE": "Über Firefly",
     "fr-FR": "À propos de Firefly",
     "ko-KR": "‘잉허’에 대하여",
-    "$files": ["src/renderer/components/tier/UserAvatarMenu.tsx(31219-31227)"],
+    "$files": ["src/renderer/components/tier/UserAvatarMenu.tsx(31933-31941)"],
     "$id": 11619,
     "$reviewed": {
       "ar-EG": "34e7c7df",
@@ -10998,30 +11005,6 @@
       "ko-KR": "06613895",
       "pt-PT": "71209f98",
       "ru-RU": "85dfbac9"
-    }
-  },
-  "严禁广告或发邀请码": {
-    "en-US": "Advertising or sending invitation codes is strictly prohibited",
-    "es-ES": "Está estrictamente prohibido hacer publicidad o enviar códigos de invitación.",
-    "ar-EG": "يمنع منعا باتا الإعلان أو إرسال رموز الدعوة",
-    "pt-PT": "Publicidade ou envio de códigos de convite é estritamente proibido",
-    "ru-RU": "Реклама или отправка пригласительных кодов строго запрещены.",
-    "ja-JP": "宣伝や招待コードの送信は固く禁止されています",
-    "de-DE": "Werbung oder das Versenden von Einladungscodes ist strengstens untersagt",
-    "fr-FR": "La publicité ou l'envoi de codes d'invitation sont strictement interdits",
-    "ko-KR": "광고 또는 초대 코드 전송은 엄격히 금지됩니다.",
-    "$files": ["src/renderer/components/tier/WechatQRDialog.tsx(1672-1685)"],
-    "$id": 11050,
-    "$reviewed": {
-      "ar-EG": "17213d5e",
-      "de-DE": "9e2b1aa2",
-      "en-US": "8d2c27b9",
-      "es-ES": "30f711f4",
-      "fr-FR": "c7b4a477",
-      "ja-JP": "202bc2f3",
-      "ko-KR": "e3a75e7e",
-      "pt-PT": "8bcd7945",
-      "ru-RU": "875edcab"
     }
   }
 }
