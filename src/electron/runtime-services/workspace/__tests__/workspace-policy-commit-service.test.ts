@@ -90,6 +90,12 @@ describe('WorkspacePolicyCommitService (Spec v1.1 §2.2 & Ticket 03)', () => {
         bound_workflow_id TEXT,
         created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
       );
+      CREATE TABLE IF NOT EXISTS workspace_files (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        workspace_id INTEGER NOT NULL,
+        path TEXT,
+        name TEXT
+      );
     `)
 
     // 插入一条基线测试工作区数据

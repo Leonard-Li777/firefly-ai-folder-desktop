@@ -335,7 +335,7 @@ export const MiniViewDisplaySettingsPopover: React.FC<MiniViewDisplaySettingsPop
                           onClick={() => onViewModeChange(option.value)}
                           title={option.label}
                           className={cn(
-                            'group flex flex-col items-center justify-center h-10.5 rounded-lg transition-all cursor-pointer relative',
+                            'group flex flex-col items-center justify-center h-10.5 min-w-0 rounded-lg transition-all cursor-pointer relative',
                             isSelected
                               ? 'bg-background text-primary shadow-xs border border-border/60 ring-2 ring-primary/25'
                               : 'hover:bg-background/60 text-muted-foreground hover:text-foreground'
@@ -354,14 +354,14 @@ export const MiniViewDisplaySettingsPopover: React.FC<MiniViewDisplaySettingsPop
                     <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
                       {sizeTitle}
                     </span>
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-[10px] font-mono font-semibold px-1 py-0.5 rounded bg-muted text-foreground/80 border border-border/40">
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <span className="text-[10px] font-mono font-semibold px-1 py-0.5 rounded bg-muted text-foreground/80 border border-border/40 whitespace-nowrap shrink-0">
                         {gridCardWidth}px
                       </span>
                       <button
                         type="button"
                         onClick={() => onGridCardWidthChange(effectiveDefault)}
-                        className="text-[11px] text-primary hover:underline cursor-pointer disabled:opacity-40"
+                        className="text-[11px] text-primary hover:underline cursor-pointer disabled:opacity-40 min-w-0 whitespace-nowrap shrink-0"
                         disabled={gridCardWidth === effectiveDefault}
                       >
                         {t('重置')}
