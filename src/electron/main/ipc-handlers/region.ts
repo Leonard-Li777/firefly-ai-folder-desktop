@@ -27,7 +27,6 @@ import {
   getCurrentAuthAttempt,
   isCurrentAttempt,
   consumePendingDeviceToken,
-  withRegionPreferenceWriteLock,
   persistRegionJsonAtomic,
   updateRegionPreferenceAtomic,
   applyConfirmedRegionState,
@@ -232,15 +231,13 @@ export class RegionIpcController {
     }
     const userDataDir = this.getUserDataDir()
     if (!userDataDir) return
-    await withRegionPreferenceWriteLock(async () => {
-      const updated = await updateRegionPreferenceAtomic(current => {
-        if (!current || current.accountLinked === true) return null
-        return { ...current, accountLinked: true }
-      }, userDataDir)
-      if (updated) {
-        applyConfirmedRegionState(updated)
-      }
-    })
+    const updated = await updateRegionPreferenceAtomic(current => {
+      if (!current || current.accountLinked === true) return null
+      return { ...current, accountLinked: true }
+    }, userDataDir)
+    if (updated) {
+      applyConfirmedRegionState(updated)
+    }
     this.consumeAndEmitPurchaseIntentIfValid()
   }
 
@@ -250,7 +247,9 @@ export class RegionIpcController {
     return { ok: true, state }
   }
 
-  public async probe(options?: { force?: boolean }): Promise<{ ok: true; result: RegionProbeResult }> {
+  public async probe(options?: {
+    force?: boolean
+  }): Promise<{ ok: true; result: RegionProbeResult }> {
     const probeFn = this.deps.probeRegion ?? (opts => regionDetectionService.probe(opts))
     const result = await probeFn(options)
     return { ok: true, result }
@@ -376,16 +375,14 @@ export class RegionIpcController {
         !currentState.accountLinked &&
         (confirmedBy === 'login' || this.isAccountBound())
       ) {
-        await withRegionPreferenceWriteLock(async () => {
-          const updated = await updateRegionPreferenceAtomic(current => {
-            if (!current || current.accountLinked === true) return null
-            return { ...current, accountLinked: true }
-          }, userDataDir)
-          if (updated) {
-            applyConfirmedRegionState(updated)
-            accountLinkedUpgraded = true
-          }
-        })
+        const updated = await updateRegionPreferenceAtomic(current => {
+          if (!current || current.accountLinked === true) return null
+          return { ...current, accountLinked: true }
+        }, userDataDir)
+        if (updated) {
+          applyConfirmedRegionState(updated)
+          accountLinkedUpgraded = true
+        }
       }
 
       const existingDeferred = (this.deps.getInFlightDeferredPromise ?? getDeferredStartupPromise)()
@@ -419,11 +416,9 @@ export class RegionIpcController {
     }
 
     try {
-      await withRegionPreferenceWriteLock(async () => {
-        if (!isLockedByEnv) {
-          await persistRegionJsonAtomic(newPref, userDataDir)
-        }
-      })
+      if (!isLockedByEnv) {
+        await persistRegionJsonAtomic(newPref, userDataDir)
+      }
     } catch (err) {
       logger.error(LogCategory.MAIN, '[RegionIPC] 原子落盘 region.json 失败:', err)
       return { ok: false, code: 'ERR_AUTH_PERSIST_FAILED' }
@@ -473,7 +468,8 @@ export class RegionIpcController {
       await bootFn(region, { language, cause: 'first_activation' })
     } catch (err: any) {
       const code: 'ERR_DB_PROBE_FAILED' | 'ERR_STARTUP_DEFERRED' =
-        err?.code === ERR_DB_PROBE_FAILED || String(err?.message || '').includes(ERR_DB_PROBE_FAILED)
+        err?.code === ERR_DB_PROBE_FAILED ||
+        String(err?.message || '').includes(ERR_DB_PROBE_FAILED)
           ? 'ERR_DB_PROBE_FAILED'
           : 'ERR_STARTUP_DEFERRED'
       setDeferredStartupPhase('degraded')
@@ -558,9 +554,10 @@ export class RegionIpcController {
     return run
   }
 
-  public setPendingPurchaseIntent(
-    intent: PendingPurchaseIntentInput | null
-  ): { ok: true; expiresAt?: number } {
+  public setPendingPurchaseIntent(intent: PendingPurchaseIntentInput | null): {
+    ok: true
+    expiresAt?: number
+  } {
     if (!intent) {
       this.pendingPurchaseIntent = null
       return { ok: true }
