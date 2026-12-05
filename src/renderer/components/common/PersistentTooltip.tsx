@@ -8,6 +8,7 @@ interface PersistentTooltipProps {
   id: string // 用于 localStorage 的 key
   content: string
   className?: string
+  triggerClassName?: string
   visible?: boolean // 外部控制显示
   onClose?: () => void
   position?: 'top' | 'bottom' | 'left' | 'right'
@@ -26,6 +27,7 @@ export const PersistentTooltip: React.FC<PersistentTooltipProps> = ({
   id,
   content,
   className,
+  triggerClassName,
   visible = true,
   onClose,
   position = 'bottom',
@@ -176,7 +178,7 @@ export const PersistentTooltip: React.FC<PersistentTooltipProps> = ({
 
   if (!isClient || isDismissed || !visible) {
     return (
-      <div ref={triggerRef} className="inline-flex">
+      <div ref={triggerRef} className={cn('inline-flex', triggerClassName)}>
         {children}
       </div>
     )
@@ -187,7 +189,11 @@ export const PersistentTooltip: React.FC<PersistentTooltipProps> = ({
   // 如果坐标还没准备好，先不渲染，防止漂移到左上角
   if (width === 0 && height === 0) {
     return (
-      <div ref={triggerRef} className="inline-flex" onClickCapture={handleTriggerClickCapture}>
+      <div
+        ref={triggerRef}
+        className={cn('inline-flex', triggerClassName)}
+        onClickCapture={handleTriggerClickCapture}
+      >
         {children}
       </div>
     )
@@ -217,7 +223,11 @@ export const PersistentTooltip: React.FC<PersistentTooltipProps> = ({
   }
 
   return (
-    <div ref={triggerRef} className="inline-flex" onClickCapture={handleTriggerClickCapture}>
+    <div
+      ref={triggerRef}
+      className={cn('inline-flex', triggerClassName)}
+      onClickCapture={handleTriggerClickCapture}
+    >
       {children}
       {show &&
         createPortal(
