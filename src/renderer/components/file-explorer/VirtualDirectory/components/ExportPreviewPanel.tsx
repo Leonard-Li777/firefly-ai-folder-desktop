@@ -235,22 +235,25 @@ export const ExportPreviewPanel: React.FC<ExportPreviewPanelProps> = ({
 
   return (
     <div className="h-full flex flex-col bg-background border-l border-border/50 overflow-hidden">
-      <div className="flex items-center justify-between px-4 py-3 border-b border-border/80 bg-muted/10 shrink-0">
-        <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
-          <MaterialIcon icon="folder_zip" className="text-sm text-primary" />
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-border/80 bg-muted/10 shrink-0">
+        <span className="text-xs font-bold text-foreground flex items-center gap-1.5 i18n-expand-fit">
+          <MaterialIcon icon="folder_zip" className="text-sm text-primary shrink-0" />
           {t('导出预览')}
         </span>
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
-            className="text-[10px] text-muted-foreground hover:text-foreground hover:bg-muted/60 px-1.5 py-0.5 rounded transition-colors flex items-center gap-0.5"
+            className="text-[10px] text-muted-foreground hover:text-foreground hover:bg-muted/60 px-1.5 py-0.5 rounded transition-colors flex items-center gap-0.5 i18n-expand-fit"
             onClick={() => setExpandAll(prev => (prev === true ? false : true))}
             title={expandAll ? t('全部折叠') : t('全部展开')}
           >
-            <MaterialIcon icon={expandAll ? 'unfold_less' : 'unfold_more'} className="text-xs" />
+            <MaterialIcon
+              icon={expandAll ? 'unfold_less' : 'unfold_more'}
+              className="text-xs shrink-0"
+            />
             {expandAll ? t('全部折叠') : t('全部展开')}
           </button>
-          <span className="text-[10px] font-bold text-muted-foreground bg-muted px-2 py-0.5 rounded-full font-mono">
+          <span className="text-[10px] font-bold text-muted-foreground bg-muted px-2 py-0.5 rounded-full font-mono i18n-expand-fit">
             {t('{count} 个文件', { count: totalFileCount })}
           </span>
         </div>
@@ -367,7 +370,7 @@ const ToggleRow: React.FC<ToggleRowProps> = ({ checked, onChange, label, disable
       />
       <label
         htmlFor={`toggle-${label}`}
-        className="text-xs font-medium text-foreground/80 hover:text-foreground cursor-pointer select-none flex-1 truncate transition-colors"
+        className="text-xs font-medium text-foreground/80 hover:text-foreground cursor-pointer select-none flex-1 i18n-wrap-text transition-colors"
       >
         {label}
       </label>

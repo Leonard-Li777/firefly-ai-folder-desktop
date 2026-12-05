@@ -357,7 +357,7 @@ export const EnergyTransparencyBadge: React.FC<{ className?: string }> = ({ clas
                                 kind: kindLabel
                               })}
                             </span>
-                            <span className="text-[10px] px-1.5 py-0.2 rounded bg-blue-500/10 text-blue-600 dark:text-sky-400 font-medium border border-blue-500/20">
+                            <span className="text-[10px] px-1.5 py-0.2 rounded bg-blue-500/10 text-blue-600 dark:text-sky-400 font-medium border border-blue-500/20 i18n-expand-fit">
                               {t('运行中')}
                             </span>
                           </span>
@@ -397,7 +397,7 @@ export const EnergyTransparencyBadge: React.FC<{ className?: string }> = ({ clas
                                 kind: kindLabel
                               })}
                             </span>
-                            <span className="text-[10px] px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                            <span className="text-[10px] px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 i18n-expand-fit">
                               {t('已释放')}
                             </span>
                           </span>

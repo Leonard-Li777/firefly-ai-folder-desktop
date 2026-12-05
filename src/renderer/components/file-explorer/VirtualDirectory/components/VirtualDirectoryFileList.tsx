@@ -187,7 +187,7 @@ export const VirtualDirectoryFileList: React.FC<VirtualDirectoryFileListProps> =
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-8 rounded-lg border-primary/40 hover:bg-primary/10 text-primary flex items-center gap-1.5 font-bold cursor-pointer shrink-0"
+                  className="h-8 rounded-lg border-primary/40 hover:bg-primary/10 text-primary flex items-center gap-1.5 font-bold cursor-pointer i18n-expand-fit"
                   onClick={() => {
                     localStorage.setItem(
                       'tooltip_dismissed_header_export_satisfaction_hint',

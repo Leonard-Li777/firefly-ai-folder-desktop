@@ -762,7 +762,7 @@ export const SearchListCardPure = React.memo(
                 >
                   {item.modifiedAt ? formatDateTimeShort(item.modifiedAt) : '-'}
                 </span>
-                <span className="w-[50px] text-right text-foreground/80 font-medium shrink-0">
+                <span className="min-w-[50px] text-right text-foreground/80 font-medium i18n-expand-fit">
                   {formatFileSize(item.size)}
                 </span>
               </div>
@@ -785,7 +785,7 @@ export const SearchListCardPure = React.memo(
             {/* 标签微胶囊序列（三级梯队排序：关键词命中 > 融合标签 > 其它随机；过滤全年龄/已归档） */}
             {organizedTags.length > 0 && (
               <div
-                className="flex items-center gap-1 overflow-hidden shrink min-w-0"
+                className="flex items-center gap-1 shrink i18n-truncate"
                 title={organizedTags.map(t => `#${t.name}`).join(' ')}
               >
                 {organizedTags.map((tagItem, tIdx) => {

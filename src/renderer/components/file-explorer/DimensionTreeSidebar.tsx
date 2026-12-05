@@ -1590,17 +1590,17 @@ const DimensionTreeSidebarInner: React.FC<DimensionTreeSidebarProps> = ({
       </div>
 
       {showSelectAll && (
-        <div className="flex items-center justify-between px-3 py-2 border-b border-[var(--surface-band-border)] bg-[var(--surface-panel-header)] shrink-0">
-          <div className="flex items-center gap-1">
+        <div className="flex flex-wrap items-center justify-between gap-1.5 px-3 py-2 border-b border-[var(--surface-band-border)] bg-[var(--surface-panel-header)] shrink-0">
+          <div className="flex flex-wrap items-center gap-1">
             <button
               onClick={() => {
                 requestAnimationFrame(() => {
                   handleSelectAll()
                 })
               }}
-              className="text-[10px] font-bold px-2 py-1 rounded-md bg-primary/10 text-primary hover:bg-primary/20 transition-all duration-200 cursor-pointer active:scale-95 flex items-center gap-0.5"
+              className="text-[10px] font-bold px-2 py-1 rounded-md bg-primary/10 text-primary hover:bg-primary/20 transition-all duration-200 cursor-pointer active:scale-95 flex items-center gap-0.5 i18n-expand-fit"
             >
-              <MaterialIcon icon="select_all" className="text-xs" />
+              <MaterialIcon icon="select_all" className="text-xs shrink-0" />
               {t('全选')}
             </button>
             <button
@@ -1609,17 +1609,17 @@ const DimensionTreeSidebarInner: React.FC<DimensionTreeSidebarProps> = ({
                   handleInvertSelection()
                 })
               }}
-              className="text-[10px] font-bold px-2 py-1 rounded-md bg-muted-foreground/10 text-muted-foreground hover:bg-muted-foreground/20 transition-all duration-200 cursor-pointer active:scale-95 flex items-center gap-0.5"
+              className="text-[10px] font-bold px-2 py-1 rounded-md bg-muted-foreground/10 text-muted-foreground hover:bg-muted-foreground/20 transition-all duration-200 cursor-pointer active:scale-95 flex items-center gap-0.5 i18n-expand-fit"
             >
-              <MaterialIcon icon="swap_horiz" className="text-xs" />
+              <MaterialIcon icon="swap_horiz" className="text-xs shrink-0" />
               {t('反选')}
             </button>
           </div>
-          <div className="flex items-center border border-border/50 rounded-md overflow-hidden">
+          <div className="flex items-center border border-border/50 rounded-md overflow-hidden shrink-0">
             <button
               onClick={() => handleModeChangeInternal('union')}
               className={cn(
-                'text-[9px] font-bold px-1.5 py-1 transition-all duration-200 cursor-pointer',
+                'text-[9px] font-bold px-1.5 py-1 transition-all duration-200 cursor-pointer i18n-expand-fit',
                 unionMode === 'union'
                   ? 'bg-primary/20 text-primary'
                   : 'bg-transparent text-muted-foreground hover:bg-muted/50'
@@ -1630,7 +1630,7 @@ const DimensionTreeSidebarInner: React.FC<DimensionTreeSidebarProps> = ({
             <button
               onClick={() => handleModeChangeInternal('intersection')}
               className={cn(
-                'text-[9px] font-bold px-1.5 py-1 transition-all duration-200 cursor-pointer',
+                'text-[9px] font-bold px-1.5 py-1 transition-all duration-200 cursor-pointer i18n-expand-fit',
                 unionMode === 'intersection'
                   ? 'bg-primary/20 text-primary'
                   : 'bg-transparent text-muted-foreground hover:bg-muted/50'

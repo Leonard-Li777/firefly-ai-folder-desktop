@@ -75,18 +75,20 @@ export const FileAdmissionNoticeBar: React.FC<FileAdmissionNoticeBarProps> = ({
       className={cn(
         'absolute bottom-0 left-0 right-0 z-20 w-full',
         'border-t border-border/70 bg-background/95 dark:bg-muted/90 backdrop-blur-md',
-        'px-4 py-1.5 flex items-center justify-between text-xs select-none shadow-xs transition-colors',
+        'px-4 py-1.5 flex flex-wrap items-center justify-between gap-y-1 text-xs select-none shadow-xs transition-colors',
         className
       )}
     >
-      <div className="flex items-center gap-2 min-w-0 mr-3">
+      <div className="flex flex-wrap items-center gap-2 min-w-0 mr-3">
         <HelpCircle className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-        <span className="text-muted-foreground truncate">{t('我的文件不在列表中？试试修改')}</span>
+        <span className="text-muted-foreground i18n-wrap-text">
+          {t('我的文件不在列表中？试试修改')}
+        </span>
         <Button
           variant="outline"
           size="sm"
           onClick={onOpenAdmissionRules}
-          className="h-6 px-2 text-xs font-medium rounded gap-1 border-primary/30 text-primary hover:bg-primary/10 hover:border-primary/50 cursor-pointer shadow-2xs shrink-0"
+          className="h-6 px-2 text-xs font-medium rounded gap-1 border-primary/30 text-primary hover:bg-primary/10 hover:border-primary/50 cursor-pointer shadow-2xs i18n-expand-fit"
         >
           <Sliders className="w-3 h-3 text-primary" />
           <span>{t('文件准入与包含规则')}</span>
@@ -97,7 +99,7 @@ export const FileAdmissionNoticeBar: React.FC<FileAdmissionNoticeBarProps> = ({
         <button
           type="button"
           onClick={handleDismiss}
-          className="text-xs text-muted-foreground hover:text-foreground hover:bg-muted/60 px-1.5 py-0.5 rounded transition-colors cursor-pointer font-medium"
+          className="text-xs text-muted-foreground hover:text-foreground hover:bg-muted/60 px-1.5 py-0.5 rounded transition-colors cursor-pointer font-medium i18n-expand-fit"
         >
           {t('知道了')}
         </button>

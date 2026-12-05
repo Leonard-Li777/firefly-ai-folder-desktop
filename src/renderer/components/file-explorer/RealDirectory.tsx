@@ -1140,7 +1140,7 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
                     {snapshot.running && (
                       <MaterialIcon icon="sync" className="animate-spin text-xs text-primary" />
                     )}
-                    <span className="font-semibold text-xs">
+                    <span className="font-semibold text-xs i18n-expand-fit">
                       {!snapshot.running
                         ? t('队列已暂停 ({length}/{snapshotLength})', {
                             length: snapshot.items.filter(i => i.status === 'completed').length,
@@ -1164,7 +1164,7 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
           <Button
             variant="outline"
             size="sm"
-            className="h-8 gap-1.5 shadow-2xs hover:bg-accent border-border/80 text-xs font-medium rounded-lg px-2.5 transition-all hover:border-primary/40 cursor-pointer"
+            className="h-8 gap-1.5 shadow-2xs hover:bg-accent border-border/80 text-xs font-medium rounded-lg px-2.5 transition-all hover:border-primary/40 cursor-pointer i18n-expand-fit"
             onClick={() => {
               const store = useOrganizeStore.getState()
               store.setActiveBranch('batch-duplicate')

@@ -1232,7 +1232,7 @@ export const Organize: React.FC = () => {
               <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-500 shrink-0 mt-0.5">
                 <MaterialIcon icon="dataset" className="text-2xl" />
               </div>
-              <div className="flex-1">
+              <div className="flex-1 min-w-0">
                 <DialogTitle className="text-base font-semibold text-foreground flex items-center gap-2 flex-wrap">
                   {t('待整理文件规模较大')}
                   <span className="text-xs font-normal px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
@@ -1266,8 +1266,8 @@ export const Organize: React.FC = () => {
                 <div className="w-8 h-8 rounded-lg bg-primary/20 text-primary flex items-center justify-center shrink-0 mt-0.5">
                   <MaterialIcon icon="filter_3" className="text-lg" />
                 </div>
-                <div className="flex-1 pr-14">
-                  <div className="text-sm font-semibold text-foreground flex items-center gap-1.5">
+                <div className="flex-1 min-w-0 pr-14">
+                  <div className="text-sm font-semibold text-foreground flex flex-wrap items-center gap-1.5">
                     {t('仅整理前 {limit} 个文件', {
                       limit: organizeCapacityLimit.toLocaleString()
                     })}
@@ -1275,7 +1275,7 @@ export const Organize: React.FC = () => {
                       ({t('不阻塞流程')})
                     </span>
                   </div>
-                  <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+                  <p className="text-xs text-muted-foreground mt-1 leading-relaxed i18n-wrap-text">
                     {t(
                       '优先载入前 {limit} 个文件进行 AI 聚类与分类推导。其余 {rest} 个文件安全保留原样，后续可继续分批整理。',
                       {
@@ -1304,11 +1304,11 @@ export const Organize: React.FC = () => {
                 <div className="w-8 h-8 rounded-lg bg-accent text-muted-foreground group-hover:text-foreground flex items-center justify-center shrink-0 mt-0.5 transition-colors">
                   <MaterialIcon icon="checklist" className="text-lg" />
                 </div>
-                <div className="flex-1">
-                  <div className="text-sm font-semibold text-foreground">
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm font-semibold text-foreground i18n-wrap-text">
                     {t('前往「已分析」页面手动筛选')}
                   </div>
-                  <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+                  <p className="text-xs text-muted-foreground mt-1 leading-relaxed i18n-wrap-text">
                     {t(
                       '按维度标签、文件大类（如仅图片/文档）或指定子目录自由组合勾选想要整理的目标文件集合。'
                     )}
@@ -1323,12 +1323,12 @@ export const Organize: React.FC = () => {
           </div>
 
           {/* 底栏：次要操作与全量整理链接 */}
-          <DialogFooter className="px-6 py-3.5 border-t border-border bg-muted/20 flex flex-col sm:flex-row items-center justify-between gap-2">
+          <DialogFooter className="px-6 py-3.5 border-t border-border bg-muted/20 flex flex-wrap flex-col sm:flex-row items-center justify-between gap-2">
             <Button
               variant="link"
               size="sm"
               onClick={handleBypassLimitAndOrganizeAll}
-              className="text-xs text-muted-foreground hover:text-amber-600 dark:hover:text-amber-400 p-0 h-auto underline-offset-4 hover:underline"
+              className="text-xs text-muted-foreground hover:text-amber-600 dark:hover:text-amber-400 p-0 h-auto underline-offset-4 hover:underline i18n-wrap-text text-left"
               title={t(
                 '单次超大规模计算将显著增加内存占用与 AI 响应耗时（O(N²) 复杂度），且目录聚类颗粒度可能变宽'
               )}
@@ -1341,7 +1341,7 @@ export const Organize: React.FC = () => {
               variant="ghost"
               size="sm"
               onClick={() => setShowCapacityLimitDialog(false)}
-              className="text-xs text-muted-foreground hover:text-foreground"
+              className="text-xs text-muted-foreground hover:text-foreground i18n-expand-fit"
             >
               {t('暂不整理，留在当前页')}
             </Button>

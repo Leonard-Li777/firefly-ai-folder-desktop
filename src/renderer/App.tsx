@@ -27,6 +27,7 @@ import { resolveWelcomeGateState, type WelcomeGateModuleLike } from './lib/welco
 // 等模型下载与本地切换残留 UI 已随「模型激活归萤核AI引擎独占」整体清退
 import { LicenseGateway } from './components/license/LicenseGateway'
 import { i18nScope, t } from '@app/languages'
+import { applyLangFamilyAttribute } from './lib/lang-family'
 import { useAppRegion } from './lib/app-region'
 import {
   probeRegionWithTimeout,
@@ -745,6 +746,7 @@ const App: React.FC = () => {
           const config = await window.electronAPI.getConfig()
           await i18nScope.change(config.language)
           document.documentElement.lang = config.language
+          applyLangFamilyAttribute(config.language)
           if (config.theme) {
             setTheme(config.theme)
           }

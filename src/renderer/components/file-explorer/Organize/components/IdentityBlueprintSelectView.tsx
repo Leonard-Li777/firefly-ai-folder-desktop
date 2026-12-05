@@ -436,9 +436,9 @@ export const IdentityBlueprintSelectView: React.FC<IdentityBlueprintSelectViewPr
             </Button>
           )}
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-base font-bold text-foreground">{t('身份蓝图 · 结构推荐')}</h2>
-              <Badge className="text-[11px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30">
+              <Badge className="text-[11px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30 i18n-expand-fit">
                 <MaterialIcon icon="star" className="text-xs mr-0.5" />
                 {t('推荐模式')}
               </Badge>
@@ -475,7 +475,7 @@ export const IdentityBlueprintSelectView: React.FC<IdentityBlueprintSelectViewPr
                 }
               }}
               placeholder={t('搜索身份或输入诉求 (如 UI设计师、开发者)...')}
-              className="h-8 pl-8 pr-7 text-xs bg-background"
+              className="h-8 pl-8 pr-7 text-xs bg-background i18n-truncate"
             />
             {prompt && (
               <button

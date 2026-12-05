@@ -135,7 +135,7 @@ export const BatchRenameTokenPool: React.FC<BatchRenameTokenPoolProps> = ({
         </div>
 
         {/* 属性分类快捷 Tab 过滤栏 */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
           {[
             { id: 'common', label: t('常用'), icon: 'star' },
             { id: 'all', label: t('全部'), icon: 'apps' },
@@ -152,7 +152,7 @@ export const BatchRenameTokenPool: React.FC<BatchRenameTokenPoolProps> = ({
                 type="button"
                 onClick={() => onSelectTokenCategory(tab.id)}
                 className={cn(
-                  'inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium shrink-0 transition-all cursor-pointer border',
+                  'inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium i18n-expand-fit transition-all cursor-pointer border',
                   isSelected
                     ? 'bg-primary text-primary-foreground border-primary shadow-2xs font-semibold'
                     : 'bg-muted/25 text-muted-foreground hover:text-foreground hover:bg-muted/50 border-border/30'

@@ -139,12 +139,12 @@ export const PreviewToolbar: React.FC<PreviewToolbarProps> = ({
         </span>
       )}
       {/* 右侧按钮组 - flex-shrink 允许收缩，采用微宫格紧凑尺寸与小号字体 */}
-      <div className="flex items-center gap-1 ml-auto shrink min-w-0">
+      <div className="flex flex-wrap items-center justify-end gap-1 ml-auto shrink min-w-0">
         {showSwitch && (
           <div className="flex items-center gap-1 mr-1 border-r border-border pr-1 shrink-0">
             <Label
               htmlFor="preview-raw-toggle"
-              className="text-[11px] cursor-pointer text-muted-foreground select-none hidden sm:inline"
+              className="text-[11px] cursor-pointer text-muted-foreground select-none hidden sm:inline i18n-expand-fit"
             >
               {t('原文')}
             </Label>
@@ -156,7 +156,7 @@ export const PreviewToolbar: React.FC<PreviewToolbarProps> = ({
             />
             <Label
               htmlFor="preview-raw-toggle"
-              className="text-[11px] cursor-pointer text-muted-foreground select-none hidden sm:inline"
+              className="text-[11px] cursor-pointer text-muted-foreground select-none hidden sm:inline i18n-expand-fit"
             >
               {t('预览')}
             </Label>
