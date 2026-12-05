@@ -11491,6 +11491,8 @@ export default {
   '35097':
     'After installing the generative engine, you can get a more accurate content understanding and intelligent organization experience.',
   '35098': 'Install now',
+  '35102':
+    'Local data has been backed up due to abnormality, and some data may need to be resynchronized.',
   '36052': 'UI/UX design library',
   '36059': '03-Design Token and Variables',
   '36063': '03-Illustrations and sticker materials',

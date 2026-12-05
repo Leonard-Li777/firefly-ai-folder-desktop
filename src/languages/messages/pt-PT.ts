@@ -11616,6 +11616,8 @@ export default {
   '35097':
     'Depois de instalar o mecanismo generativo, você pode obter uma compreensão mais precisa do conteúdo e uma experiência de organização inteligente.',
   '35098': 'Instale agora',
+  '35102':
+    'Foi feito backup dos dados locais devido a uma anormalidade e alguns dados podem precisar ser ressincronizados.',
   '36052': 'Biblioteca de design UI/UX',
   '36059': '03-Token de Design e Variáveis',
   '36063': '03-Ilustrações e materiais adesivos',
