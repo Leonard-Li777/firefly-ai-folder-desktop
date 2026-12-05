@@ -108,13 +108,13 @@ describe('analysis-queue-store 增量 Delta IPC 合并与自动重同步（Wave 
       const item = makeItem(
         i,
         i <= 20
-          ? {
+          ? ({
               status: 'failed',
               progress: 100,
               error: `err-${i}`,
-              analysisStatus: 'analysis_degraded' as any,
-              degradedMetadata: { degraded_reason: 'pre_elapsed' } as any
-            }
+              analysisStatus: 'analysis_degraded',
+              degradedMetadata: { degraded_reason: 'pre_elapsed' }
+            } as Partial<AnalysisQueueItem>)
           : {}
       )
       baselineItems.push(item)

@@ -7,7 +7,7 @@ import '@testing-library/jest-dom'
 const FORBIDDEN_JARGON_RE =
   /\b(ASR|OCR|CLIP|ONNX|gemma_unified|classic_light|LibreOffice|300s|Token)\b/
 
-const mockI18nChange = vi.fn(async () => {})
+const mockI18nChange = vi.fn(async (..._args: any[]) => {})
 const mockLoggerWarn = vi.fn()
 
 vi.mock('@app/languages', () => ({

@@ -127,7 +127,7 @@ export const PreviewToolbar: React.FC<PreviewToolbarProps> = ({
   }, [togglePreviewMode, pageId])
 
   return (
-    <div className="flex items-center px-3 py-1 border-b border-[var(--surface-band-border)] bg-[var(--surface-panel-header)] shrink-0 gap-2 min-w-0 min-h-[34px] h-[34px]">
+    <div className="flex items-center px-3 py-1 border-b border-[var(--surface-band-border)] bg-[var(--surface-panel-header)] shrink-0 gap-2 min-w-0 min-h-[34px] h-[34px] overflow-hidden">
       {/* 文件名 - 采用微宫格小号字体 text-xs font-semibold */}
       <span className="text-xs font-semibold text-foreground/90 truncate min-w-0" title={fileName}>
         {fileName}
@@ -139,7 +139,7 @@ export const PreviewToolbar: React.FC<PreviewToolbarProps> = ({
         </span>
       )}
       {/* 右侧按钮组 - flex-shrink 允许收缩，采用微宫格紧凑尺寸与小号字体 */}
-      <div className="flex flex-wrap items-center justify-end gap-1 ml-auto shrink min-w-0">
+      <div className="flex items-center justify-end gap-1 ml-auto shrink min-w-0 overflow-hidden">
         {showSwitch && (
           <div className="flex items-center gap-1 mr-1 border-r border-border pr-1 shrink-0">
             <Label
@@ -213,12 +213,12 @@ export const PreviewToolbar: React.FC<PreviewToolbarProps> = ({
                 aria-pressed={mediaFitMode !== 'fit-width'}
                 title={currentMeta.title}
                 className={cn(
-                  'h-7 px-2 text-xs font-normal shrink min-w-0 group/btn transition-colors gap-1',
+                  'h-7 px-2 text-xs font-normal shrink min-w-0 overflow-hidden group/btn transition-colors gap-1',
                   currentMeta.className
                 )}
               >
                 <MaterialIcon icon={currentMeta.icon} className="text-sm shrink-0" />
-                <span className="truncate min-w-0 hidden md:inline ml-0.5">
+                <span className="truncate min-w-0 hidden md:inline ml-0.5 i18n-truncate">
                   {currentMeta.label}
                 </span>
               </Button>
@@ -230,32 +230,39 @@ export const PreviewToolbar: React.FC<PreviewToolbarProps> = ({
           variant="ghost"
           onClick={handleOpenNewWindow}
           size="sm"
-          className="h-7 px-2 text-xs font-normal shrink min-w-0 group/btn gap-1"
+          title={t('在新窗口打开')}
+          className="h-7 px-2 text-xs font-normal shrink min-w-0 overflow-hidden group/btn gap-1"
         >
           <MaterialIcon icon="open_in_new" className="text-sm shrink-0" />
-          <span className="truncate min-w-0 hidden md:inline ml-0.5">{t('在新窗口打开')}</span>
+          <span className="truncate min-w-0 hidden md:inline ml-0.5 i18n-truncate">
+            {t('在新窗口打开')}
+          </span>
         </Button>
         <Button
           variant="ghost"
           onClick={handleLaunch}
           size="sm"
-          className="h-7 px-2 text-xs font-normal shrink min-w-0 group/btn gap-1"
+          title={t('默认程序打开')}
+          className="h-7 px-2 text-xs font-normal shrink min-w-0 overflow-hidden group/btn gap-1"
         >
           <MaterialIcon icon="open_in_browser" className="text-sm shrink-0" />
-          <span className="truncate min-w-0 hidden md:inline ml-0.5">{t('默认程序打开')}</span>
+          <span className="truncate min-w-0 hidden md:inline ml-0.5 i18n-truncate">
+            {t('默认程序打开')}
+          </span>
         </Button>
         {showModeToggle && (
           <Button
             variant="ghost"
             onClick={handleToggleMode}
             size="sm"
-            className="h-7 px-2 text-xs font-normal shrink min-w-0 group/btn gap-1"
+            title={pageMode === 'split' ? t('全屏模式') : t('分栏模式')}
+            className="h-7 px-2 text-xs font-normal shrink min-w-0 overflow-hidden group/btn gap-1"
           >
             <MaterialIcon
               icon={pageMode === 'split' ? 'fullscreen' : 'view_column'}
               className="text-sm shrink-0"
             />
-            <span className="truncate min-w-0 hidden lg:inline ml-0.5">
+            <span className="truncate min-w-0 hidden lg:inline ml-0.5 i18n-truncate">
               {pageMode === 'split' ? t('全屏模式') : t('分栏模式')}
             </span>
           </Button>

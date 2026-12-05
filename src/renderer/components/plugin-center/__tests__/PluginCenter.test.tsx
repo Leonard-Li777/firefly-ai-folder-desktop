@@ -63,7 +63,7 @@ describe('PluginCard (插件卡片精简与状态呈现)', () => {
     category: 'media',
     author_code: 'official',
     author_name: null,
-    availability: 'available',
+    availability: 'approved',
     total_bytes: 216426086,
     install_state: 'active',
     description: '高质量离线自然语音朗读与伴音生成',
@@ -240,8 +240,8 @@ describe('PluginCenterOverlay (弹层交互、失焦保护与配置挂载)', () 
     const searchInput = screen.getByPlaceholderText('搜索插件名称或描述...')
     fireEvent.change(searchInput, { target: { value: '朗读' } })
 
-    // 应该只展示语音朗读相关插件卡片，不展示压缩包透视
-    expect(screen.getByText('个性化声音克隆与朗读')).toBeInTheDocument()
+    // 应该只展示已核准的语音朗读相关插件卡片（tts_moss_onnx 为 draft 不展示），不展示压缩包透视
+    expect(screen.queryByText('个性化声音克隆与朗读')).not.toBeInTheDocument()
     expect(screen.getByText('极速语音合成与朗读')).toBeInTheDocument()
     expect(screen.queryByText(/压缩包透视/)).not.toBeInTheDocument()
 
@@ -459,7 +459,7 @@ describe('PluginCenterOverlay (弹层交互、失焦保护与配置挂载)', () 
       category: 'perception',
       author_code: 'community',
       author_name: '社区开发者',
-      availability: 'available',
+      availability: 'approved',
       total_bytes: 104857600, // 100 MB
       install_state: 'not_installed',
       description: '这是测试插件的详细功能说明'
@@ -704,7 +704,7 @@ describe('方案 A: 能力槽位聚类分组与互斥语义 (Slot Grouping & Mut
             slot_policy: 'exclusive_optional',
             author_code: 'official',
             author_name: null,
-            availability: 'available',
+            availability: 'approved',
             total_bytes: 200000000,
             install_state: 'active',
             description: 'MossTTS 离线模型',
@@ -719,7 +719,7 @@ describe('方案 A: 能力槽位聚类分组与互斥语义 (Slot Grouping & Mut
             slot_policy: 'exclusive_optional',
             author_code: 'community',
             author_name: 'TTS Community',
-            availability: 'available',
+            availability: 'approved',
             total_bytes: 300000000,
             install_state: 'installed_inactive',
             description: 'ChatTTS 离线模型',
@@ -995,16 +995,16 @@ describe('Ticket 05: 开发者模式双视图、4态徽标与安装事实门禁'
     expect(screen.getByText(/对复杂句子和图片.*的理解更深入精准/)).toBeInTheDocument()
     expect(screen.getByText('推荐配置 · 电脑内存 8GB 或以上')).toBeInTheDocument()
 
-    // 验证语音合成 Moss-TTS 与 M5-TTS 的大白话描述
+    // 验证语音合成 M5-TTS 的大白话描述（MOSS-TTS 为 draft 状态暂不展示）
     expect(
-      screen.getByText(/内置声音提取器，上传一段录音即可克隆专属声音朗读文章/)
-    ).toBeInTheDocument()
-    expect(screen.getByText('配置要求低 · 普通电脑流畅发音')).toBeInTheDocument()
+      screen.queryByText(/内置声音提取器，上传一段录音即可克隆专属声音朗读文章/)
+    ).not.toBeInTheDocument()
+    expect(screen.queryByText('配置要求低 · 普通电脑流畅发音')).not.toBeInTheDocument()
     expect(screen.getByText(/按下播放毫秒级即刻发声/)).toBeInTheDocument()
     expect(screen.getByText('配置要求极低 · 普通轻薄本流畅发音')).toBeInTheDocument()
 
-    // 验证轻量 CPU 引擎硬件徽标
-    expect(screen.getByText('配置要求极低 · 纯CPU运行')).toBeInTheDocument()
+    // 验证轻量 CPU 引擎硬件徽标（pocket-cpu-int8-onnx 当前为 draft 不展示）
+    expect(screen.queryByText('配置要求极低 · 纯CPU运行')).not.toBeInTheDocument()
   })
 
   it('TC-01: 彻底移除单插件导出按钮，仅开发者模式渲染顶部导出离线总包且全环境常驻导入离线包', async () => {
@@ -1083,7 +1083,7 @@ describe('Ticket 05: 开发者模式双视图、4态徽标与安装事实门禁'
       version: '1.0.0',
       category: 'perception',
       author_code: 'official',
-      availability: 'available',
+      availability: 'approved',
       total_bytes: 1048576,
       install_state: 'not_installed',
       description: longDesc

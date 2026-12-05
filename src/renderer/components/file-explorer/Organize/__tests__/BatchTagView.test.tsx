@@ -77,50 +77,65 @@ describe('BatchTagView 批量打标视图回归测试', () => {
       id: 2,
       name: '文件用途',
       code: concept('文件用途'),
+      level: 0,
       metadata: { flag: { isPanDimension: false } },
       tags: [
-        { dimensionId: 2, tagValue: '文件用途', fileCount: 0 }, // 应该被门禁过滤（自身维度名）
-        { dimensionId: 2, tagValue: '办公', fileCount: 0 }
+        { dimensionId: 2, dimensionName: '文件用途', level: 0, tagValue: '文件用途', fileCount: 0 }, // 应该被门禁过滤（自身维度名）
+        { dimensionId: 2, dimensionName: '文件用途', level: 0, tagValue: '办公', fileCount: 0 }
       ]
     },
     {
       id: 17,
       name: '安全等级',
       code: concept('安全等级'),
+      level: 0,
       metadata: {
         flag: { isPanDimension: false },
         triggerConditions: [{ parentDimension: concept('文件用途') }]
       },
       tags: [
-        { dimensionId: 17, tagValue: '安全等级', fileCount: 0 }, // 应该被门禁过滤（自身维度名）
-        { dimensionId: 17, tagValue: '公开', fileCount: 1 },
-        { dimensionId: 17, tagValue: '内部', fileCount: 0 }
+        {
+          dimensionId: 17,
+          dimensionName: '安全等级',
+          level: 0,
+          tagValue: '安全等级',
+          fileCount: 0
+        }, // 应该被门禁过滤（自身维度名）
+        { dimensionId: 17, dimensionName: '安全等级', level: 0, tagValue: '公开', fileCount: 1 },
+        { dimensionId: 17, dimensionName: '安全等级', level: 0, tagValue: '内部', fileCount: 0 }
       ]
     },
     {
       id: 4,
       name: '作者',
       code: concept('作者'),
+      level: 0,
       metadata: { flag: { isPanDimension: true } },
       tags: [
-        { dimensionId: 4, tagValue: '作者', fileCount: 0 }, // 应该被门禁过滤（自身维度名）
-        { dimensionId: 4, tagValue: '老舍', fileCount: 1 },
-        { dimensionId: 4, tagValue: '鲁迅', fileCount: 1 }
+        { dimensionId: 4, dimensionName: '作者', level: 0, tagValue: '作者', fileCount: 0 }, // 应该被门禁过滤（自身维度名）
+        { dimensionId: 4, dimensionName: '作者', level: 0, tagValue: '老舍', fileCount: 1 },
+        { dimensionId: 4, dimensionName: '作者', level: 0, tagValue: '鲁迅', fileCount: 1 }
       ]
     },
     {
       id: 16,
       name: '地理位置',
       code: concept('地理位置'),
+      level: 0,
       metadata: { flag: { isPanDimension: true, isRuleSubdivision: true } },
-      tags: [{ dimensionId: 16, tagValue: '地理位置', fileCount: 0 }]
+      tags: [
+        { dimensionId: 16, dimensionName: '地理位置', level: 0, tagValue: '地理位置', fileCount: 0 }
+      ]
     },
     {
       id: 28,
       name: '内容标签',
       code: concept('内容标签'),
+      level: 0,
       metadata: { flag: { isPanDimension: true } },
-      tags: [{ dimensionId: 28, tagValue: '塔防', fileCount: 0 }]
+      tags: [
+        { dimensionId: 28, dimensionName: '内容标签', level: 0, tagValue: '塔防', fileCount: 0 }
+      ]
     }
   ]
 
@@ -322,7 +337,7 @@ describe('BatchTagView 批量打标视图回归测试', () => {
     // 点击作者维度的“+ 新建”按钮进入输入态
     const authorCard = screen.getByText('作者').closest('.space-y-3')
     expect(authorCard).toBeInTheDocument()
-    const addBtn = within(authorCard!).getByText('新建标签')
+    const addBtn = within(authorCard as HTMLElement).getByText('新建标签')
     fireEvent.click(addBtn)
 
     const input = await waitFor(() => screen.getByPlaceholderText('输入新标签名...'))
@@ -360,7 +375,7 @@ describe('BatchTagView 批量打标视图回归测试', () => {
 
     const authorCard = screen.getByText('作者').closest('.space-y-3')
     expect(authorCard).toBeInTheDocument()
-    const addBtn = within(authorCard!).getByText('新建标签')
+    const addBtn = within(authorCard as HTMLElement).getByText('新建标签')
     fireEvent.click(addBtn)
 
     const input = await waitFor(() => screen.getByPlaceholderText('输入新标签名...'))
@@ -386,7 +401,7 @@ describe('BatchTagView 批量打标视图回归测试', () => {
 
     const authorCard = screen.getByText('作者').closest('.space-y-3')
     expect(authorCard).toBeInTheDocument()
-    const addBtn = within(authorCard!).getByText('新建标签')
+    const addBtn = within(authorCard as HTMLElement).getByText('新建标签')
     fireEvent.click(addBtn)
 
     const input = await waitFor(() => screen.getByPlaceholderText('输入新标签名...'))
@@ -432,7 +447,7 @@ describe('BatchTagView 批量打标视图回归测试', () => {
     // 新建标签「东京」
     const geoCard = screen.getByText('地理位置').closest('.space-y-3')
     expect(geoCard).toBeInTheDocument()
-    const addBtn = within(geoCard!).getByText('新建标签')
+    const addBtn = within(geoCard as HTMLElement).getByText('新建标签')
     fireEvent.click(addBtn)
 
     const input = await waitFor(() => screen.getByPlaceholderText('输入新标签名...'))

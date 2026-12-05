@@ -118,7 +118,7 @@ export const DuplicateSidebarPane: React.FC<DuplicateSidebarPaneProps> = ({
             onChange={e => onMinSimilarityChange(Number(e.target.value))}
             onMouseUp={() => onTriggerScan(minSimilarity)}
             onTouchEnd={() => onTriggerScan(minSimilarity)}
-            className="w-full h-1.5 bg-muted rounded-lg appearance-none cursor-pointer accent-primary hover:accent-primary/80 transition-colors"
+            className="w-full h-1.5 bg-muted-foreground/25 dark:bg-muted-foreground/30 rounded-lg appearance-none cursor-pointer accent-primary hover:accent-primary/80 transition-colors"
           />
           <div className="flex flex-wrap gap-1">
             {[
@@ -236,7 +236,7 @@ export const DuplicateSidebarPane: React.FC<DuplicateSidebarPaneProps> = ({
                       <div
                         key={strat.key}
                         className={cn(
-                          'w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-semibold transition-all duration-150 group border',
+                          'w-full flex flex-col gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold transition-all duration-150 group border overflow-hidden',
                           isActive
                             ? 'bg-primary/10 text-primary border-primary/40 font-bold shadow-2xs'
                             : 'text-foreground hover:bg-accent/60 hover:text-foreground border-transparent bg-background/50',
@@ -244,67 +244,73 @@ export const DuplicateSidebarPane: React.FC<DuplicateSidebarPaneProps> = ({
                             'opacity-40 cursor-not-allowed hover:bg-transparent hover:text-muted-foreground'
                         )}
                       >
-                        <div
-                          className="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0"
-                          onClick={() => !isDisabled && onSelectStrategyFilter(strat.key)}
-                        >
-                          <Checkbox
-                            checked={isEnabled}
-                            disabled={isDisabled}
-                            onCheckedChange={() => onToggleStrategy(strat.key)}
-                            onClick={e => e.stopPropagation()}
-                            className="h-4 w-4 rounded-md data-[state=checked]:bg-primary data-[state=checked]:border-primary"
-                          />
-                          <MaterialIcon
-                            icon={strat.icon}
-                            className="text-base text-primary/80 flex-shrink-0"
-                          />
-                          <span
-                            className="truncate text-xs md:text-sm tracking-tight"
-                            title={strat.description}
+                        <div className="w-full flex items-center justify-between gap-2 min-w-0">
+                          <div
+                            className="flex items-center gap-2 cursor-pointer flex-1 min-w-0"
+                            onClick={() => !isDisabled && onSelectStrategyFilter(strat.key)}
                           >
-                            {strat.label}
-                          </span>
-                          {strat.description && (
-                            <MaterialIcon
-                              icon="help_outline"
-                              className="text-base text-muted-foreground/50 group-hover:text-primary/70 flex-shrink-0 cursor-help"
-                              title={strat.description}
+                            <Checkbox
+                              checked={isEnabled}
+                              disabled={isDisabled}
+                              onCheckedChange={() => onToggleStrategy(strat.key)}
+                              onClick={e => e.stopPropagation()}
+                              className="h-4 w-4 shrink-0 rounded-md data-[state=checked]:bg-primary data-[state=checked]:border-primary"
                             />
-                          )}
+                            <MaterialIcon
+                              icon={strat.icon}
+                              className="text-base text-primary/80 flex-shrink-0"
+                            />
+                            <span
+                              className="truncate text-xs md:text-sm tracking-tight"
+                              title={strat.description || strat.label}
+                            >
+                              {strat.label}
+                            </span>
+                            {strat.description && (
+                              <MaterialIcon
+                                icon="help_outline"
+                                className="text-base text-muted-foreground/50 group-hover:text-primary/70 flex-shrink-0 cursor-help"
+                                title={strat.description}
+                              />
+                            )}
+                          </div>
+
+                          <div className="flex items-center gap-1.5 flex-shrink-0">
+                            {isDisabled && (
+                              <Badge
+                                variant="outline"
+                                className="text-[11px] px-1.5 py-0 h-4 text-muted-foreground border-border/40 whitespace-nowrap"
+                              >
+                                {t('即将推出')}
+                              </Badge>
+                            )}
+                            {count > 0 && (
+                              <Badge
+                                variant={isActive ? 'default' : 'secondary'}
+                                className={cn(
+                                  'text-xs px-2 py-0.5 h-4.5 font-mono font-bold',
+                                  isActive
+                                    ? 'bg-primary text-primary-foreground'
+                                    : 'bg-muted text-foreground'
+                                )}
+                              >
+                                {count}
+                              </Badge>
+                            )}
+                          </div>
                         </div>
 
-                        <div className="flex items-center gap-1.5 flex-shrink-0">
-                          {strat.warning && (
+                        {strat.warning && (
+                          <div className="pl-6 min-w-0">
                             <Badge
                               variant="outline"
-                              className="text-[11px] px-1.5 py-0 h-4 font-medium text-amber-600 border-amber-600/30 bg-amber-500/5"
+                              title={strat.warning}
+                              className="text-[10px] px-2 py-0.5 h-auto font-medium text-amber-600 dark:text-amber-400 border-amber-600/30 bg-amber-500/5 max-w-full"
                             >
-                              {strat.warning}
+                              <span className="truncate">{strat.warning}</span>
                             </Badge>
-                          )}
-                          {isDisabled && (
-                            <Badge
-                              variant="outline"
-                              className="text-[11px] px-1.5 py-0 h-4 text-muted-foreground border-border/40"
-                            >
-                              {t('即将推出')}
-                            </Badge>
-                          )}
-                          {count > 0 && (
-                            <Badge
-                              variant={isActive ? 'default' : 'secondary'}
-                              className={cn(
-                                'text-xs px-2 py-0.5 h-4.5 font-mono font-bold',
-                                isActive
-                                  ? 'bg-primary text-primary-foreground'
-                                  : 'bg-muted text-foreground'
-                              )}
-                            >
-                              {count}
-                            </Badge>
-                          )}
-                        </div>
+                          </div>
+                        )}
                       </div>
                     )
                   })}

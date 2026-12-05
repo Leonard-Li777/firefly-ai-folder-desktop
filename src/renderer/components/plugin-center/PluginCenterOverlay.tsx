@@ -34,6 +34,7 @@ import {
   formatPluginErrorMessage,
   type PluginModuleItem
 } from '../../stores/plugin-center-store'
+import { resolveLocalizedPluginDisplay } from '../../stores/plugin-center-store.support'
 import { normalizeCapabilitySlot } from '@firefly/shared'
 import { useSettingsStore } from '../../stores/settings-store'
 import { SettingsCategory } from '@firefly/types'
@@ -349,10 +350,11 @@ export const PluginCenterOverlay: React.FC<PluginCenterOverlayProps> = ({ classN
       // 关键字搜索
       if (searchKeyword.trim()) {
         const kw = searchKeyword.trim().toLowerCase()
+        const localized = resolveLocalizedPluginDisplay(m)
         const nameMatch = m.name.toLowerCase().includes(kw)
-        const translatedNameMatch = t(m.name).toLowerCase().includes(kw) // i18n-dynamic-ok: 插件清单外部配置源动态词条
+        const translatedNameMatch = localized.name.toLowerCase().includes(kw)
         const descMatch = m.description.toLowerCase().includes(kw)
-        const translatedDescMatch = t(m.description).toLowerCase().includes(kw) // i18n-dynamic-ok: 插件清单外部配置源动态词条
+        const translatedDescMatch = localized.description.toLowerCase().includes(kw)
         const idMatch = m.id.toLowerCase().includes(kw)
         if (!nameMatch && !translatedNameMatch && !descMatch && !translatedDescMatch && !idMatch) {
           return false
@@ -388,8 +390,8 @@ export const PluginCenterOverlay: React.FC<PluginCenterOverlayProps> = ({ classN
     async (target: PluginModuleItem, active: boolean, hadSiblingActive: boolean) => {
       try {
         await togglePluginActive(target.id, active)
+        const localizedName = resolveLocalizedPluginDisplay(target).name
         if (active) {
-          const localizedName = t(target.name) // i18n-dynamic-ok: 插件清单外部配置源动态词条
           toast.success(
             hadSiblingActive
               ? t('已切换为 {name}，原同分类插件已自动停用', { name: localizedName })
@@ -398,7 +400,7 @@ export const PluginCenterOverlay: React.FC<PluginCenterOverlayProps> = ({ classN
         } else {
           toast.success(
             t('已停用 {name}', {
-              name: t(target.name) // i18n-dynamic-ok: 插件清单外部配置源动态词条
+              name: localizedName
             })
           )
         }
@@ -588,7 +590,7 @@ export const PluginCenterOverlay: React.FC<PluginCenterOverlayProps> = ({ classN
                 <>
                   <span className="text-muted-foreground font-normal">/</span>
                   <span className="text-primary text-sm font-semibold truncate max-w-[200px] sm:max-w-[320px]">
-                    {t(configuringModule.name) /* i18n-dynamic-ok: 插件清单外部配置源动态词条 */}
+                    {resolveLocalizedPluginDisplay(configuringModule).name}
                   </span>
                 </>
               )}

@@ -58,7 +58,11 @@ function loadTypeScript() {
 
 const ts = loadTypeScript()
 
-const MONOREPO_RENDERER_DIRS = ['apps/desktop/src/renderer', 'apps/firefly-ai-engine/src']
+const MONOREPO_RENDERER_DIRS = [
+  'apps/desktop/src/renderer',
+  'apps/desktop/src/electron/runtime-services/system/catalog-seeds.ts',
+  'apps/firefly-ai-engine/src'
+]
 
 const MONOREPO_ALL_DIRS = [
   'apps/desktop/pro/packages/core-engine/src',
@@ -124,7 +128,7 @@ function resolveScanTargets() {
   } else if (isEngineStandalone) {
     tsDirs = ['src']
   } else if (isDesktopStandalone) {
-    tsDirs = ['src/renderer']
+    tsDirs = ['src/renderer', 'src/electron/runtime-services/system/catalog-seeds.ts']
   } else {
     tsDirs = []
   }

@@ -33,17 +33,33 @@ vi.mock('electron', () => {
 vi.mock('electron-conf', () => {
   return {
     default: class MockConf {
-      get() { return null }
+      get() {
+        return null
+      }
       set() {}
-      onDidChange() { return () => {} }
+      onDidChange() {
+        return () => {}
+      }
     },
     Conf: class MockConf {
-      get() { return null }
+      get() {
+        return null
+      }
       set() {}
-      onDidChange() { return () => {} }
+      onDidChange() {
+        return () => {}
+      }
     }
   }
 })
+
+vi.mock('../../engine-bridge/engine-bridge-service', () => ({
+  engineBridgeService: {
+    shutdown: vi.fn().mockResolvedValue(undefined),
+    subscribe: vi.fn(() => () => {}),
+    getSnapshot: vi.fn().mockReturnValue({ connected: false, status: 'stopped' })
+  }
+}))
 
 import { modularResourceService } from '../../system/modular-resource-service'
 import { GENESIS_V1_SCHEMA } from '../../database/database'
@@ -250,10 +266,12 @@ describe('LlmGatewayService.probeCpuInstallation 安装态口径 (TC-SSOT-21~23)
 
     const originalFetch = global.fetch
     let callCount = 0
-    global.fetch = vi.fn().mockImplementation(async () => {
-      callCount++
-      if (callCount === 1) {
-        throw new TypeError('fetch failed')
+    global.fetch = vi.fn().mockImplementation(async (url: any) => {
+      if (String(url).includes('/v1/engines/cpu/session')) {
+        callCount++
+        if (callCount === 1) {
+          throw new TypeError('fetch failed')
+        }
       }
       return {
         ok: true,
@@ -275,16 +293,24 @@ describe('LlmGatewayService.probeCpuInstallation 安装态口径 (TC-SSOT-21~23)
   })
 
   it('TC-DESIRED-MODE-01: setDesiredMode("cpu") 当物理资产已就绪但模块状态未激活时，自动激活模块', async () => {
-    // 先切到 local 确保 desiredMode 改变
-    await LlmGatewayService.getInstance().setDesiredMode('local')
-    // 模块在 DB 中为 not_installed（或 installed_inactive）
-    seedCpuModule(testDb, 'installed_inactive')
-    const updateSpy = vi.spyOn(modularResourceService, 'updateModuleState')
+    const drainSpy = vi.spyOn(LlmGatewayService.getInstance(), 'drain').mockResolvedValue(undefined)
+    const updateSpy = vi
+      .spyOn(modularResourceService, 'updateModuleState')
+      .mockResolvedValue({ success: true } as any)
+    try {
+      // 先切到 local 确保 desiredMode 改变
+      await LlmGatewayService.getInstance().setDesiredMode('local')
+      updateSpy.mockClear()
+      // 模块在 DB 中为 not_installed（或 installed_inactive）
+      seedCpuModule(testDb, 'installed_inactive')
 
-    await LlmGatewayService.getInstance().setDesiredMode('cpu')
+      await LlmGatewayService.getInstance().setDesiredMode('cpu')
 
-    expect(updateSpy).toHaveBeenCalledWith('pocket-cpu-int8-onnx', { active: true })
-    updateSpy.mockRestore()
+      expect(updateSpy).toHaveBeenCalledWith('pocket-cpu-int8-onnx', { active: true })
+    } finally {
+      updateSpy.mockRestore()
+      drainSpy.mockRestore()
+    }
   })
 
   it('TC-UNICODE-01: executeCpuChat 自动清洗 prompt 中的孤立代理对与 NUL 字符', async () => {

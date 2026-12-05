@@ -27,6 +27,7 @@
  */
 
 import './index.css'
+import './i18n-layout.css'
 // import './i18n' // 导入i18n配置
 import './stores/config-sync'
 import React from 'react'

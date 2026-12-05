@@ -66,11 +66,15 @@ describe('DoneView 平铺到根目录：取消目录嵌套层级，将嵌套子�
   const multiLevelTree: VirtualDirectoryNode[] = [
     {
       name: '技术资料',
+      parent: null,
+      totalSize: 0,
       fileCount: 2,
       files: [],
       subdirectories: [
         {
           name: '后端文档',
+          parent: null,
+          totalSize: 0,
           fileCount: 2,
           files: [
             {
@@ -85,6 +89,8 @@ describe('DoneView 平铺到根目录：取消目录嵌套层级，将嵌套子�
           subdirectories: [
             {
               name: '数据库',
+              parent: null,
+              totalSize: 0,
               fileCount: 1,
               files: [
                 {
@@ -104,6 +110,8 @@ describe('DoneView 平铺到根目录：取消目录嵌套层级，将嵌套子�
     },
     {
       name: '项目归档',
+      parent: null,
+      totalSize: 0,
       fileCount: 1,
       files: [
         {
@@ -203,11 +211,15 @@ describe('DoneView 平铺到根目录：取消目录嵌套层级，将嵌套子�
     const dupSubTree: VirtualDirectoryNode[] = [
       {
         name: '2025',
+        parent: null,
+        totalSize: 0,
         files: [],
         fileCount: 1,
         subdirectories: [
           {
             name: '周报',
+            parent: null,
+            totalSize: 0,
             files: [{ id: 10, name: 'W1.md' } as any],
             fileCount: 1,
             subdirectories: []
@@ -216,11 +228,15 @@ describe('DoneView 平铺到根目录：取消目录嵌套层级，将嵌套子�
       },
       {
         name: '2026',
+        parent: null,
+        totalSize: 0,
         files: [],
         fileCount: 2,
         subdirectories: [
           {
             name: '周报',
+            parent: null,
+            totalSize: 0,
             files: [{ id: 10, name: 'W1.md' } as any, { id: 11, name: 'W2.md' } as any],
             fileCount: 2,
             subdirectories: []
@@ -243,11 +259,15 @@ describe('DoneView 平铺到根目录：取消目录嵌套层级，将嵌套子�
     const dupBranchTree: VirtualDirectoryNode[] = [
       {
         name: '2025',
+        parent: null,
+        totalSize: 0,
         files: [],
         fileCount: 1,
         subdirectories: [
           {
             name: '周报',
+            parent: null,
+            totalSize: 0,
             files: [
               {
                 id: 10,
@@ -265,11 +285,15 @@ describe('DoneView 平铺到根目录：取消目录嵌套层级，将嵌套子�
       },
       {
         name: '2026',
+        parent: null,
+        totalSize: 0,
         files: [],
         fileCount: 1,
         subdirectories: [
           {
             name: '周报',
+            parent: null,
+            totalSize: 0,
             files: [
               {
                 id: 11,
@@ -331,6 +355,8 @@ describe('DoneView 平铺到根目录：取消目录嵌套层级，将嵌套子�
     const originalTree: VirtualDirectoryNode[] = [
       {
         name: '技术资料',
+        parent: null,
+        totalSize: 0,
         fileCount: 1,
         files: [
           {
@@ -346,6 +372,8 @@ describe('DoneView 平铺到根目录：取消目录嵌套层级，将嵌套子�
       },
       {
         name: SENTINEL_NAMES.UNCLASSIFIED,
+        parent: null,
+        totalSize: 0,
         fileCount: 2,
         files: [
           {
@@ -375,12 +403,16 @@ describe('DoneView 平铺到根目录：取消目录嵌套层级，将嵌套子�
     const backendPreviewTree: VirtualDirectoryNode[] = [
       {
         name: '技术资料',
+        parent: null,
+        totalSize: 0,
         fileCount: 1,
         files: [{ fileId: 2, smartName: '找补成功文档.pdf' } as any],
         subdirectories: []
       },
       {
         name: SENTINEL_NAMES.UNCLASSIFIED,
+        parent: null,
+        totalSize: 0,
         fileCount: 1,
         files: [{ fileId: 3, smartName: '仍未归类.pdf' } as any],
         subdirectories: []

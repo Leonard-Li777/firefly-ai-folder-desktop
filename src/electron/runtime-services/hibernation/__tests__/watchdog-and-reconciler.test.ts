@@ -73,8 +73,8 @@ describe('Ticket 05: 看门狗、对账器与崩溃熔断器', () => {
     mockEngineBridge = {
       isProcessTreeExited: vi.fn(() => true),
       stopProcessTree: vi.fn(async () => {}),
-      forceKillOldGeneration: vi.fn(async () => 'killed'),
-      awaitProcessTreeExit: vi.fn(async () => 'exited')
+      forceKillOldGeneration: vi.fn(async () => 'killed' as const),
+      awaitProcessTreeExit: vi.fn(async () => 'exited' as const)
     }
 
     const mockLeaseRegistry = {
@@ -148,7 +148,7 @@ describe('Ticket 05: 看门狗、对账器与崩溃熔断器', () => {
       expect(mockEngineBridge.forceKillOldGeneration).not.toHaveBeenCalled()
 
       // 达到 180s：触发硬超时强杀
-      op120s.createdAt = now - 185_000
+      ;(op120s as { createdAt: number }).createdAt = now - 185_000
       await coordinator.reapStaleLifecycleOwners()
       expect(coordinator.getInFlightOp('op_slow')).toBeUndefined()
       expect(mockEngineBridge.forceKillOldGeneration).toHaveBeenCalled()

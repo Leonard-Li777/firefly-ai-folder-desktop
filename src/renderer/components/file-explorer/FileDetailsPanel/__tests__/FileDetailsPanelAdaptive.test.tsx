@@ -49,10 +49,11 @@ describe('FileDetailsPanel (微宫格四卡片架构与自适应布局)', () => 
     id: 'f-details-1',
     name: 'test-document.pdf',
     path: 'D:/test/test-document.pdf',
+    parentPath: 'D:/test',
     extension: 'pdf',
     size: 2048,
     createdAt: new Date(),
-    updatedAt: new Date(),
+    modifiedAt: new Date(),
     isDirectory: false
   }
 
@@ -60,9 +61,10 @@ describe('FileDetailsPanel (微宫格四卡片架构与自适应布局)', () => 
     id: 'd-details-1',
     name: 'photos',
     path: 'D:/test/photos',
+    parentPath: 'D:/test',
     size: 0,
     createdAt: new Date(),
-    updatedAt: new Date(),
+    modifiedAt: new Date(),
     isDirectory: true
   }
 
@@ -222,10 +224,11 @@ describe('FileDetailsPanel (微宫格四卡片架构与自适应布局)', () => 
     const bottomActions = screen.getByTestId('details-bottom-actions')
     expect(bottomActions).toBeDefined()
 
-    // 主操作按钮包含 max-w-[140px]
+    // 主操作按钮包含自适应限宽与多语言防截断契约
     const analyzeBtn = screen.getByText('立即分析').closest('button')
     expect(analyzeBtn).toBeDefined()
-    expect(analyzeBtn?.className).toContain('max-w-[140px]')
+    expect(analyzeBtn?.className).toContain('min-w-[96px]')
+    expect(analyzeBtn?.className).toContain('i18n-expand-fit')
     expect(analyzeBtn?.className).toContain('h-8')
 
     // 按钮集群靠右收敛
@@ -246,7 +249,8 @@ describe('FileDetailsPanel (微宫格四卡片架构与自适应布局)', () => 
 
     // 目录画像按钮限宽契约
     const dirProfileBtn = screen.getByText('目录画像').closest('button')
-    expect(dirProfileBtn?.className).toContain('max-w-[130px]')
+    expect(dirProfileBtn?.className).toContain('min-w-[88px]')
+    expect(dirProfileBtn?.className).toContain('i18n-expand-fit')
     expect(dirProfileBtn?.className).toContain('h-8')
   })
 

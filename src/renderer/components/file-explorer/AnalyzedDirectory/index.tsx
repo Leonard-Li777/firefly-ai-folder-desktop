@@ -527,15 +527,15 @@ export const AnalyzedDirectory: React.FC<AnalyzedDirectoryProps> = () => {
           />
           {/* 整理模式提示条 */}
           {isOrganizeMode && (
-            <div className="bg-primary/10 border-b border-primary/30 px-4 py-2 flex items-center">
-              <span className="text-sm text-primary font-medium">
+            <div className="bg-primary/10 border-b border-primary/30 px-4 py-1.5 flex items-center justify-between gap-3">
+              <span className="text-xs text-primary font-medium i18n-wrap-text">
                 {t(
                   '当前为整理模式，请勾选或框选文件加入待整理文件列表（点选文件支持 Ctrl 和 Shift ）'
                 )}
               </span>
               <button
                 onClick={() => setIsOrganizeMode(false)}
-                className="text-sm text-primary hover:text-primary/80 underline font-medium"
+                className="text-xs text-primary hover:text-primary/80 underline font-medium cursor-pointer i18n-expand-fit"
               >
                 {t('退出整理模式')}
               </button>
@@ -557,11 +557,14 @@ export const AnalyzedDirectory: React.FC<AnalyzedDirectoryProps> = () => {
                     }
                   >
                     {/* 侧边栏头部 - 始终固定显示 */}
-                    <div className="px-3 py-1 border-b border-[var(--surface-band-border)] bg-[var(--surface-panel-header)] flex flex-wrap items-center justify-between flex-shrink-0 min-h-[44px] gap-1.5">
+                    <div className="px-3 border-b border-[var(--surface-band-border)] bg-[var(--surface-panel-header)] flex items-center justify-between flex-shrink-0 h-[44px] gap-1.5">
                       {!isMultiSelectMode ? (
-                        <span className="font-semibold text-sm text-foreground flex items-center gap-1.5 i18n-truncate">
+                        <span
+                          className="font-semibold text-sm text-foreground flex items-center gap-1.5 min-w-0 flex-1"
+                          title={t('分类维度')}
+                        >
                           <MaterialIcon icon="category" className="text-primary text-sm shrink-0" />
-                          {t('分类维度')}
+                          <span className="truncate i18n-truncate">{t('分类维度')}</span>
                         </span>
                       ) : (
                         <Button
@@ -569,10 +572,11 @@ export const AnalyzedDirectory: React.FC<AnalyzedDirectoryProps> = () => {
                           size="sm"
                           disabled={selectedTags.length === 0 || isDeletingBatchTags}
                           onClick={() => setShowBatchDeleteDialog(true)}
-                          className="h-7 px-2 text-xs font-semibold flex items-center gap-1 i18n-truncate max-w-full animate-in fade-in duration-150"
+                          title={t('批量删除标签')}
+                          className="h-7 px-2 text-xs font-semibold flex items-center gap-1 min-w-0 flex-1 overflow-hidden animate-in fade-in duration-150"
                         >
                           <MaterialIcon icon="delete" className="text-xs shrink-0" />
-                          <span>{t('批量删除标签')}</span>
+                          <span className="truncate i18n-truncate">{t('批量删除标签')}</span>
                           {selectedTags.length > 0 && (
                             <span className="bg-black/20 text-destructive-foreground px-1.5 py-0.2 rounded-full text-[10px] font-bold shrink-0">
                               {selectedTags.length}

@@ -112,10 +112,12 @@ global.ResizeObserver = class {
 describe('GlobalSearchOverlay (Issue 03 / 双阶段流式上屏与呼吸微条)', () => {
   let progressCallback: ((payload: any) => void) | null = null
   const mockWorkspace: WorkspaceDirectory = {
-    id: 'ws-1',
+    id: 1,
     name: 'Work',
     path: 'C:\\Work',
-    type: 'workspace'
+    type: 'SPEEDY',
+    recursive: true,
+    isActive: true
   }
 
   beforeEach(() => {

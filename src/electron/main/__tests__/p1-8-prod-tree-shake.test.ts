@@ -56,6 +56,7 @@ describe('P1-8: worktree-env / dev-runtime-cdp 生产产物与运行时跳过断
           isDevRuntime: () => false,
           appendSwitch,
           relaunch,
+          exit: vi.fn(),
           argv: []
         }
       })

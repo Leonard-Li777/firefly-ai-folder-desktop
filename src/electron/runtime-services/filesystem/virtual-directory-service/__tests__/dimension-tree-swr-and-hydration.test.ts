@@ -158,7 +158,7 @@ describe('Tickets 03/04/05: 维度树作用域对齐、8 维 scope_key 与持久
       expect(canUsePersistentSnapshot({ includeAllPresetTags: true })).toBe(false)
       expect(
         canUsePersistentSnapshot({
-          selectedTags: [{ dimensionId: 1, dimensionName: '类型', tagValue: '图片' }]
+          selectedTags: [{ dimensionId: 1, dimensionName: '类型', tagValue: '图片', level: 1 }]
         })
       ).toBe(false)
       expect(canUsePersistentSnapshot({ workspaceId: wsId, removeEmptyTags: true })).toBe(true)

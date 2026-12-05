@@ -31,7 +31,8 @@ describe('HybridSearchSession 候选层物理资格过滤与分页恒等式 (TC-
     const fullPool: HybridRankPool = {
       candidates: pool.candidates || [],
       unanalyzedHits: pool.unanalyzedHits || [],
-      failures: pool.failures || {}
+      total: pool.total ?? (pool.candidates?.length || 0),
+      failures: pool.failures || ({} as any)
     }
     return {
       searchHybrid: vi.fn().mockResolvedValue(fullPool),

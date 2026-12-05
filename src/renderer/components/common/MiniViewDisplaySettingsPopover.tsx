@@ -467,16 +467,16 @@ export const MiniViewDisplaySettingsPopover: React.FC<MiniViewDisplaySettingsPop
                           onClick={() => updateConfigValue('SWAP_FILE_NAME_DISPLAY', opt.value)}
                           title={`${opt.label}，${opt.hint}`}
                           className={cn(
-                            'flex flex-col items-start px-2 py-1.5 rounded-lg border text-xs font-medium cursor-pointer transition-all relative text-left',
+                            'flex flex-col items-start px-2 py-1.5 rounded-lg border text-xs font-medium cursor-pointer transition-all relative text-left min-w-0 overflow-hidden',
                             isSelected
                               ? 'border-primary/60 bg-primary/10 text-primary font-semibold shadow-2xs'
                               : 'border-border/60 bg-background/50 hover:bg-accent/40 text-muted-foreground'
                           )}
                         >
-                          <div className="flex items-center justify-between w-full">
-                            <div className="flex items-center gap-1.5 min-w-0">
+                          <div className="flex items-center justify-between gap-1 w-full min-w-0">
+                            <div className="flex items-center gap-1.5 min-w-0 flex-1">
                               <Icon className="w-3.5 h-3.5 shrink-0 opacity-80" />
-                              <span className="truncate">{opt.label}</span>
+                              <span className="truncate i18n-truncate">{opt.label}</span>
                             </div>
                             {isSelected && (
                               <Check className="w-3 h-3 text-primary stroke-[3] shrink-0" />
@@ -484,7 +484,7 @@ export const MiniViewDisplaySettingsPopover: React.FC<MiniViewDisplaySettingsPop
                           </div>
                           <span
                             className={cn(
-                              'text-[10px] mt-0.5 font-normal pl-5',
+                              'text-[10px] mt-0.5 font-normal pl-5 w-full leading-tight i18n-wrap-text',
                               isSelected ? 'text-primary/70' : 'text-muted-foreground/60'
                             )}
                           >

@@ -72,9 +72,12 @@ describe('BatchTagView 性能优化回归测试', () => {
       id: 28,
       name: '内容标签',
       code: concept('内容标签'),
+      level: 0,
       metadata: { flag: { isPanDimension: true } },
       tags: Array.from({ length: 1500 }, (_, i) => ({
         dimensionId: 28,
+        dimensionName: '内容标签',
+        level: 0,
         tagValue: `preset_tag_${i}`,
         fileCount: 1500 - i
       }))
@@ -111,9 +114,12 @@ describe('BatchTagView 性能优化回归测试', () => {
       id: 28,
       name: '内容标签',
       code: concept('内容标签'),
+      level: 0,
       metadata: { flag: { isPanDimension: true } },
       tags: Array.from({ length: totalTags }, (_, i) => ({
         dimensionId: 28,
+        dimensionName: '内容标签',
+        level: 0,
         tagValue: `语义标签_${String(i).padStart(3, '0')}`,
         fileCount: totalTags - i
       }))
@@ -169,17 +175,19 @@ describe('BatchTagView 性能优化回归测试', () => {
       id: 4,
       name: '作者',
       code: concept('作者'),
+      level: 0,
       metadata: { flag: { isPanDimension: true } },
-      tags: [{ dimensionId: 4, tagValue: '老舍', fileCount: 1 }]
+      tags: [{ dimensionId: 4, dimensionName: '作者', level: 0, tagValue: '老舍', fileCount: 1 }]
     }
     const panGroupV2: DimensionGroup = {
       id: 4,
       name: '作者',
       code: concept('作者'),
+      level: 0,
       metadata: { flag: { isPanDimension: true } },
       tags: [
-        { dimensionId: 4, tagValue: '老舍', fileCount: 1 },
-        { dimensionId: 4, tagValue: '巴金', fileCount: 2 }
+        { dimensionId: 4, dimensionName: '作者', level: 0, tagValue: '老舍', fileCount: 1 },
+        { dimensionId: 4, dimensionName: '作者', level: 0, tagValue: '巴金', fileCount: 2 }
       ]
     }
 
@@ -252,15 +260,33 @@ describe('BatchTagView 性能优化回归测试', () => {
       id: 4,
       name: '作者',
       code: concept('作者'),
+      level: 0,
       metadata: { flag: { isPanDimension: true } },
-      tags: [{ dimensionId: 4, tagValue: '工作区A专属作者', fileCount: 1 }]
+      tags: [
+        {
+          dimensionId: 4,
+          dimensionName: '作者',
+          level: 0,
+          tagValue: '工作区A专属作者',
+          fileCount: 1
+        }
+      ]
     }
     const wsBGroup: DimensionGroup = {
       id: 4,
       name: '作者',
       code: concept('作者'),
+      level: 0,
       metadata: { flag: { isPanDimension: true } },
-      tags: [{ dimensionId: 4, tagValue: '工作区B专属作者', fileCount: 2 }]
+      tags: [
+        {
+          dimensionId: 4,
+          dimensionName: '作者',
+          level: 0,
+          tagValue: '工作区B专属作者',
+          fileCount: 2
+        }
+      ]
     }
 
     let resolveWsASlow!: (val: { groups: DimensionGroup[] }) => void

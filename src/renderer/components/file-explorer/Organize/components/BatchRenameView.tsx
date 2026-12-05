@@ -332,17 +332,20 @@ export const BatchRenameView: React.FC<BatchRenameViewProps> = ({
             content: (
               <div className="h-full flex flex-col bg-[var(--surface-list)] border-r border-[var(--surface-band-border)] overflow-hidden">
                 <div className="p-3.5 border-b border-[var(--surface-band-border)] space-y-3 shrink-0 bg-[var(--surface-toolbar)]">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-                        <MaterialIcon icon="tune" className="text-sm text-primary" />
-                        {t('模板可视化编排')}
+                  <div className="flex items-center justify-between gap-2 min-w-0">
+                    <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                      <span
+                        className="text-xs font-semibold text-foreground flex items-center gap-1.5 min-w-0"
+                        title={t('模板可视化编排')}
+                      >
+                        <MaterialIcon icon="tune" className="text-sm text-primary shrink-0" />
+                        <span className="truncate">{t('模板可视化编排')}</span>
                       </span>
-                      <span className="text-[10px] text-muted-foreground bg-background/80 px-1.5 py-0.2 rounded font-mono border border-border/40 shadow-2xs">
+                      <span className="text-[10px] text-muted-foreground bg-background/80 px-1.5 py-0.2 rounded font-mono border border-border/40 shadow-2xs shrink-0 whitespace-nowrap">
                         DSL
                       </span>
                     </div>
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-1 shrink-0">
                       <Button
                         variant="outline"
                         size="sm"

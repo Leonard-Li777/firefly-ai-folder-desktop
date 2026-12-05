@@ -44,8 +44,8 @@ vi.mock('../../analysis/analysis-ignore-service', () => ({
 }))
 
 const { mockResolveWorkspaceEffectiveConfig } = vi.hoisted(() => ({
-  mockResolveWorkspaceEffectiveConfig: vi.fn(async () => ({
-    effectiveParams: { analysisMode: 'full' as const }
+  mockResolveWorkspaceEffectiveConfig: vi.fn(async (..._args: any[]) => ({
+    effectiveParams: { analysisMode: 'full' as 'full' | 'simple' | 'quick_name' }
   }))
 }))
 

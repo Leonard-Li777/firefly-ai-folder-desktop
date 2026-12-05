@@ -218,7 +218,7 @@ describe('SearchListCard Component', () => {
       )
 
       expect(container.querySelector('.w-\\[70px\\]')).not.toBeNull()
-      expect(container.querySelector('.w-\\[50px\\]')).not.toBeNull()
+      expect(container.querySelector('.min-w-\\[50px\\]')).not.toBeNull()
     })
   })
 
@@ -338,6 +338,7 @@ describe('SearchListCard Component', () => {
         id: 'img-virtual',
         name: 'abstract-art',
         path: 'virtual-id-12345',
+        parentPath: '',
         extension: 'png',
         size: 2048,
         modifiedAt: new Date('2026-10-20T08:00:00Z')
@@ -584,7 +585,13 @@ describe('SearchListCard Component', () => {
       extension: 'mp3',
       modifiedAt: new Date('2026-10-15T09:00:00Z'),
       matchedChunks: [
-        { chunkIndex: 0, startSec: 65, endSec: 95, similarity: 0.91, text: '海外研发预算分配规划' }
+        {
+          chunkIndex: 0,
+          startSec: 65,
+          endSec: 95,
+          similarity: 0.91,
+          text: '海外研发预算分配规划'
+        } as any
       ]
     }
 
@@ -737,7 +744,8 @@ describe('SearchListCard Component', () => {
         (_, el) => el?.tagName === 'SPAN' && el.textContent === `#${archived}`
       )
       expect(matchedArchivedTag).toBeDefined()
-      expect(matchedArchivedTag.querySelector('mark')?.textContent).toBe(archived)
+      // SearchQueryAnalyzer 会将“已归档”分词并过滤单字停用词“已”，高亮核心词“归档”
+      expect(matchedArchivedTag.querySelector('mark')?.textContent).toBe('归档')
       expect(screen.getByText('#财务报表')).toBeDefined()
     })
 
@@ -952,10 +960,13 @@ describe('SearchListCard Component', () => {
   describe('Thumbnail rendering for non-image files with thumbnailPath', () => {
     it('renders img thumbnail for video file when thumbnailPath is present', () => {
       const videoItem: FileType = {
+        id: 'video-thumb-1',
         path: 'F:/videos/test-video.mp4',
+        parentPath: 'F:/videos',
         name: 'test-video.mp4',
         extension: 'mp4',
         size: 1024 * 1024 * 50,
+        modifiedAt: new Date('2026-10-20T08:00:00Z'),
         thumbnailPath: 'F:/workspaces/.VirtualDirectory/.thumbnail/thumb-video.webp'
       }
 
@@ -977,10 +988,13 @@ describe('SearchListCard Component', () => {
 
     it('renders img thumbnail for PDF file when thumbnailPath is relative and workspace is provided', () => {
       const pdfItem: FileType = {
+        id: 'pdf-thumb-1',
         path: 'F:/docs/manual.pdf',
+        parentPath: 'F:/docs',
         name: 'manual.pdf',
         extension: 'pdf',
         size: 1024 * 1024,
+        modifiedAt: new Date('2026-10-20T08:00:00Z'),
         thumbnailPath: '.VirtualDirectory/.thumbnail/thumb-pdf.webp'
       }
 
@@ -1003,10 +1017,13 @@ describe('SearchListCard Component', () => {
 
     it('falls back to SystemFileIcon when non-image file has no thumbnailPath', () => {
       const videoItemWithoutThumb: FileType = {
+        id: 'video-no-thumb-1',
         path: 'F:/videos/no-thumb.mp4',
+        parentPath: 'F:/videos',
         name: 'no-thumb.mp4',
         extension: 'mp4',
-        size: 1024 * 1024 * 20
+        size: 1024 * 1024 * 20,
+        modifiedAt: new Date('2026-10-20T08:00:00Z')
       }
 
       const { container } = render(

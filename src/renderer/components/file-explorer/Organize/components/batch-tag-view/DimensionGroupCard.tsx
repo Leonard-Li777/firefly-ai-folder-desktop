@@ -110,14 +110,14 @@ export const DimensionGroupCard: React.FC<DimensionGroupCardProps> = React.memo(
     return (
       <div className="space-y-3 p-4 rounded-2xl bg-card/60 border border-border/50 shadow-2xs hover:border-border/80 transition-colors [content-visibility:auto] [contain-intrinsic-size:auto_140px]">
         {/* 维度头部与快捷全选 */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2 min-w-0">
-            <span className="text-xs font-bold text-foreground/90 i18n-expand-fit">
+        <div className="flex flex-nowrap items-center justify-between gap-2 min-w-0">
+          <div className="flex flex-nowrap items-center gap-2 min-w-0 flex-1">
+            <span className="text-xs font-bold text-foreground/90 truncate" title={group.name}>
               {group.name}
             </span>
             <Badge
               variant="outline"
-              className="text-[10px] h-4.5 px-1.5 font-normal bg-background/80 i18n-expand-fit"
+              className="text-[10px] h-4.5 px-1.5 font-normal bg-background/80 shrink-0 whitespace-nowrap"
             >
               {t('{count} 个标签', {
                 count: groupTags.length + groupNewTags.length
@@ -126,7 +126,7 @@ export const DimensionGroupCard: React.FC<DimensionGroupCardProps> = React.memo(
             {isPan && (
               <Badge
                 variant="secondary"
-                className="text-[9px] px-1 py-0 h-4 bg-primary/10 text-primary border border-primary/20 font-medium i18n-expand-fit"
+                className="text-[9px] px-1 py-0 h-4 bg-primary/10 text-primary border border-primary/20 font-medium shrink-0 whitespace-nowrap"
               >
                 {t('泛维度')}
               </Badge>
@@ -135,12 +135,12 @@ export const DimensionGroupCard: React.FC<DimensionGroupCardProps> = React.memo(
 
           {/* 维度快捷操作 */}
           {groupTags.length > 0 && (
-            <div className="flex items-center gap-1 opacity-80 hover:opacity-100 transition-opacity shrink-0">
+            <div className="flex flex-nowrap items-center gap-1 opacity-80 hover:opacity-100 transition-opacity shrink-0">
               {/* D-02：单选/unknown 维度不渲染「全附」按钮，改为不可点纯文本提示。
                   不用 disabled 按钮——它仍是可聚焦的死控件，读屏会念成「按不动的按钮」。 */}
               {isMutexSingleGroup(group) ? (
                 <span
-                  className="text-[11px] text-muted-foreground/70 px-1.5 py-0.5 select-none"
+                  className="text-[11px] text-muted-foreground/70 px-1.5 py-0.5 select-none whitespace-nowrap shrink-0"
                   title={t('该维度为单选维度，一次只能附加一个标签')}
                 >
                   {t('选一个')}
@@ -149,17 +149,17 @@ export const DimensionGroupCard: React.FC<DimensionGroupCardProps> = React.memo(
                 <button
                   type="button"
                   onClick={() => onBatchSetTags(group, 'add_all')}
-                  className="text-[11px] text-muted-foreground hover:text-emerald-600 dark:hover:text-emerald-400 px-1.5 py-0.5 rounded-md hover:bg-emerald-500/10 transition-colors cursor-pointer"
+                  className="text-[11px] text-muted-foreground hover:text-emerald-600 dark:hover:text-emerald-400 px-1.5 py-0.5 rounded-md hover:bg-emerald-500/10 transition-colors cursor-pointer whitespace-nowrap shrink-0"
                   title={t('全部附加该维度下的所有标签')}
                 >
                   {t('全附')}
                 </button>
               )}
-              <span className="text-muted-foreground/30 text-xs">|</span>
+              <span className="text-muted-foreground/30 text-xs shrink-0">|</span>
               <button
                 type="button"
                 onClick={() => onBatchSetTags(group, 'initial')}
-                className="text-[11px] text-muted-foreground hover:text-foreground px-1.5 py-0.5 rounded-md hover:bg-muted transition-colors cursor-pointer"
+                className="text-[11px] text-muted-foreground hover:text-foreground px-1.5 py-0.5 rounded-md hover:bg-muted transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 title={t('恢复该维度默认状态')}
               >
                 {t('恢复')}

@@ -19,6 +19,7 @@ import * as fs from 'fs'
 import * as path from 'path'
 import * as os from 'os'
 import * as crypto from 'crypto'
+// @ts-expect-error -- archiver has no bundled type declarations
 import archiver from 'archiver'
 import BetterSqlite3 from 'better-sqlite3'
 import { OfflinePackageDao } from '../offline-package-dao'
@@ -56,7 +57,7 @@ async function createMockFfpBundle(
     const archive = archiver('zip', { zlib: { level: 0 } })
 
     output.on('close', () => resolve())
-    archive.on('error', err => reject(err))
+    archive.on('error', (err: any) => reject(err))
 
     archive.pipe(output)
     archive.append(manifestStr, { name: 'bundle.manifest.json' })
@@ -247,8 +248,7 @@ describe('StartupReconciler (Ticket 07)', () => {
 
       // 核心断言：builtin_modules 业务表被真实写入持久化！
       const modRecord = db.prepare('SELECT * FROM builtin_modules WHERE id = ?').get(moduleId) as
-        | Record<string, unknown>
-        | undefined
+        Record<string, unknown> | undefined
       expect(modRecord).toBeDefined()
       expect(modRecord?.version).toBe(version)
       expect(modRecord?.install_state).toBe('installed_inactive')

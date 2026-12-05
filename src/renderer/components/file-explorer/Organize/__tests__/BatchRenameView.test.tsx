@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { BatchRenameView } from '../components/BatchRenameView'
-import { FILE_DIMENSION_DATA } from '../../../../electron/config/file-dimension-source'
+import { FILE_DIMENSION_DATA } from '@app/electron/config/file-dimension-source'
 
 const { mockT } = vi.hoisted(() => {
   const tFn = (key: string, params?: any) => {
@@ -70,22 +70,18 @@ describe('BatchRenameView - 属性标签资源池诊断与回归测试', () => {
       id: 1,
       name: '文件类型',
       level: 1,
-      tags: [
-        { dimensionId: 1, tagValue: '图片', fileCount: 1, level: 1 }
-      ]
+      tags: [{ dimensionId: 1, tagValue: '图片', fileCount: 1, level: 1 }]
     },
     {
       id: 2,
       name: '文件用途',
       level: 1,
-      tags: [
-        { dimensionId: 2, tagValue: '工作文档', fileCount: 1, level: 1 }
-      ]
+      tags: [{ dimensionId: 2, tagValue: '工作文档', fileCount: 1, level: 1 }]
     }
   ] as any
 
   beforeEach(() => {
-    (window as any).electronAPI = {
+    ;(window as any).electronAPI = {
       organizeBatch: {
         previewRename: vi.fn().mockResolvedValue([])
       }
@@ -304,10 +300,14 @@ describe('BatchRenameView - 属性标签资源池诊断与回归测试', () => {
     fireEvent.click(dimTab)
 
     // 必须包含二级维度「作品来源」
-    expect(screen.getAllByRole('button', { name: /\{TAG:作品来源\}/ }).length).toBeGreaterThanOrEqual(1)
+    expect(
+      screen.getAllByRole('button', { name: /\{TAG:作品来源\}/ }).length
+    ).toBeGreaterThanOrEqual(1)
 
     // 必须包含三级维度「证照细分」
-    expect(screen.getAllByRole('button', { name: /\{TAG:证照细分\}/ }).length).toBeGreaterThanOrEqual(1)
+    expect(
+      screen.getAllByRole('button', { name: /\{TAG:证照细分\}/ }).length
+    ).toBeGreaterThanOrEqual(1)
 
     // 敏感内容本身作为二级维度必须存在
     expect(screen.getByRole('button', { name: /\{TAG:敏感内容\}/ })).toBeDefined()

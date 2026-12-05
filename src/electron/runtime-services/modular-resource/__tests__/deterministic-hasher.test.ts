@@ -293,8 +293,8 @@ describe('Deterministic Hasher & Resource Partitioning', () => {
             isDirectory: () => false,
             isFile: () => false,
             isSymbolicLink: () => true
-          } as fs.Dirent
-        ])
+          }
+        ] as any)
         vi.spyOn(fs.promises, 'lstat')
           .mockResolvedValueOnce({
             isSymbolicLink: () => false,

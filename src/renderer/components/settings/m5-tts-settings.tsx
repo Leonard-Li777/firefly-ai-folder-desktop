@@ -28,6 +28,7 @@ import {
   VoiceMeta,
   AUDITION_LANGUAGE_OPTIONS,
   DEFAULT_AUDITION_TEXT,
+  getAuditionPresetForLanguage,
   DEFAULT_VOICE_ID,
   DEFAULT_FAVORITE_VOICE_IDS
 } from '../../constants/tts-voices'
@@ -133,9 +134,16 @@ export const M5TTSSettings: React.FC = () => {
     [t]
   )
 
-  // 试听语言与例句文本
-  const [auditionLangCode, setAuditionLangCode] = useState<string>('zh')
-  const [auditionText, setAuditionText] = useState<string>(DEFAULT_AUDITION_TEXT)
+  // 试听语言与例句文本：按当前界面语言自动匹配默认试听语言与例句
+  const initialAuditionPreset = useMemo(
+    () =>
+      getAuditionPresetForLanguage(
+        typeof document !== 'undefined' ? document.documentElement.lang : undefined
+      ),
+    []
+  )
+  const [auditionLangCode, setAuditionLangCode] = useState<string>(initialAuditionPreset.code)
+  const [auditionText, setAuditionText] = useState<string>(initialAuditionPreset.defaultText)
   const [auditionVoiceId, setAuditionVoiceId] = useState<string | null>(null)
 
   const handleAuditionLangChange = useCallback((code: string) => {
@@ -237,7 +245,8 @@ export const M5TTSSettings: React.FC = () => {
   // 试听播放/暂停/恢复切换
   const handleToggleAudition = useCallback(
     async (voice: VoiceMeta) => {
-      const textToSpeak = auditionText.trim() || DEFAULT_AUDITION_TEXT
+      const textToSpeak =
+        auditionText.trim() || initialAuditionPreset.defaultText || DEFAULT_AUDITION_TEXT
       const isTarget =
         auditionVoiceId === voice.id &&
         ttsAudioStore.playingTextId === `audition-${voice.id}` &&
@@ -291,22 +300,23 @@ export const M5TTSSettings: React.FC = () => {
 
   return (
     <div className="p-6 max-w-4xl space-y-6">
-      {/* 顶部标题与轻量引擎特性横幅 */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/60 pb-4">
-        <div>
-          <h2 className="text-xl font-bold flex items-center gap-2">
-            <Zap className="w-5 h-5 text-amber-500" />
+      {/* 顶部标题与轻量引擎特性横幅：标题与胶囊同排自适应折行，说明文本通栏展示避免互相挤压 */}
+      <div className="space-y-2 border-b border-border/60 pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-xl font-bold flex items-center gap-2 min-w-0">
+            <Zap className="w-5 h-5 text-amber-500 shrink-0" />
             <span>{t('极速语音合成与朗读')}</span>
           </h2>
-          <p className="text-xs text-muted-foreground mt-1">
-            {t('【超轻量极速发音】首字毫秒级发音，内存仅需 ~350MB，普通轻薄本丝滑流畅。')}
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="text-xs bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 px-2.5 py-1 rounded-full font-medium">
+          <span
+            className="text-xs bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 px-2.5 py-0.5 rounded-full font-medium i18n-truncate max-w-full"
+            title={t('51 款精选好声音 · 开箱即用')}
+          >
             {t('51 款精选好声音 · 开箱即用')}
           </span>
         </div>
+        <p className="text-xs text-muted-foreground leading-relaxed">
+          {t('【超轻量极速发音】首字毫秒级发音，内存仅需 ~350MB，普通轻薄本丝滑流畅。')}
+        </p>
       </div>
 
       {/* 1. 默认语速配置 */}
@@ -473,7 +483,7 @@ export const M5TTSSettings: React.FC = () => {
               {t('浏览 51 个精选音色，试听并将喜欢的音色加入快捷收藏。')}
             </p>
           </div>
-          <span className="text-xs text-muted-foreground font-mono">
+          <span className="text-xs text-muted-foreground font-mono i18n-expand-fit">
             {filteredVoices.length} / {allVoices.length} {t('个音色')}
           </span>
         </div>
@@ -492,7 +502,7 @@ export const M5TTSSettings: React.FC = () => {
               <Input
                 value={auditionText}
                 onChange={e => setAuditionText(e.target.value)}
-                placeholder={DEFAULT_AUDITION_TEXT}
+                placeholder={initialAuditionPreset.defaultText || DEFAULT_AUDITION_TEXT}
                 className="text-xs pr-8 h-9"
               />
               {auditionText && (

@@ -20,7 +20,9 @@ import { useNavigationHistory } from './useNavigationHistory'
 import { useExportPreview } from './useExportPreview'
 import { usePreviewOverlayStore } from '../../../../stores/preview-overlay-store'
 import { PAGE_IDS } from '../../../../constants/page-ids'
-import { t } from '@app/languages'
+import i18nScope, { t } from '@app/languages'
+import { useVoerkaI18n } from '@voerkai18n/react'
+import { useSettingsStore } from '../../../../stores/settings-store'
 import { getUniqueVirtualDirectoryName } from '../utils/vdir-naming-utils'
 import { normalizeVirtualDirectoryFile } from '../utils/vdir-file-normalize'
 import { useVirtualNavigation } from './useVirtualNavigation'
@@ -38,6 +40,10 @@ export const useVirtualDirectory = () => {
   const [pathCountMap, setPathCountMap] = useState<Record<string, number> | undefined>(undefined)
   const [selectedTags, setSelectedTags] = useState<SelectedTag[]>([])
   const [isDimensionLoading, setIsDimensionLoading] = useState(false)
+  const dimensionLoadSeqRef = useRef(0)
+  const configLanguage = useSettingsStore(s => s.config.language)
+  const { activeLanguage } = useVoerkaI18n(i18nScope)
+  const currentLanguage = configLanguage || activeLanguage || 'zh-CN'
   const [filteredFilesByTags, setFilteredFilesByTags] = useState<any[]>([])
   const [isFilteredFilesLoading, setIsFilteredFilesLoading] = useState(false)
   const [vdirMultiSelectMode, setVdirMultiSelectMode] = useState(false)
@@ -215,6 +221,7 @@ export const useVirtualDirectory = () => {
 
   const loadVdirDimensions = useCallback(async () => {
     if (!selectedId && !currentWorkspaceDirectory?.path) return
+    const seq = ++dimensionLoadSeqRef.current
     setIsDimensionLoading(true)
     try {
       const wsId =
@@ -223,16 +230,21 @@ export const useVirtualDirectory = () => {
         virtualDirectoryId: selectedId || undefined,
         workspaceDirectoryPath: !selectedId ? currentWorkspaceDirectory?.path : undefined,
         ...(wsId !== undefined ? { workspaceId: wsId } : {}),
+        language: currentLanguage,
         removeEmptyTags: false
       })
+      if (seq !== dimensionLoadSeqRef.current) return
       setDimensionGroups(res.groups)
       setPathCountMap(res.pathCountMap)
     } catch (e) {
+      if (seq !== dimensionLoadSeqRef.current) return
       logger.error(LogCategory.VIRTUAL_DIRECTORY, '获取虚拟目录维度组失败:', e)
     } finally {
-      setIsDimensionLoading(false)
+      if (seq === dimensionLoadSeqRef.current) {
+        setIsDimensionLoading(false)
+      }
     }
-  }, [selectedId, currentWorkspaceDirectory?.path])
+  }, [selectedId, currentWorkspaceDirectory?.path, currentLanguage])
 
   useEffect(() => {
     if ((selectedId || currentWorkspaceDirectory?.path) && vdirSidebarTab === 'dimensions') {

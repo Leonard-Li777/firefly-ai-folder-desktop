@@ -774,7 +774,7 @@ describe('EngineBridgeService 零轮询单循环状态机与双阶看门狗 (AC-
   it('AC-11: applyOffline 后同实例同 revision 探活与 ensureRunning 复用可恢复在线并唤醒 Dormant SSE', async () => {
     let sseConnectCount = 0
     const statusPayload = {
-      status: 'ready',
+      status: 'ready' as const,
       pid: process.pid,
       instance_id: 'same-inst-idle',
       revision: 11,

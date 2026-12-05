@@ -28,15 +28,16 @@ import { SettingsCategory } from '@firefly/types'
 import { toast } from '../common/Toast'
 import { isEngineServiceReady } from '../../lib/engine-status-badge'
 import { WechatQRDialog } from './WechatQRDialog'
+import { TelegramQRDialog } from './TelegramQRDialog'
 import { cn } from '../../lib/utils'
 import { createPortal } from 'react-dom'
 import { openExternalLink } from '../../lib/external-link'
 import { openMarketingPricingUrl } from '../../lib/marketing-link'
+import { useAppRegion } from '../../lib/app-region'
 import { t } from '@app/languages'
 import { useLocation } from 'react-router-dom'
 import { useSettingsStore } from '../../stores/settings-store'
 import { useTierStore } from '../../stores/tier-store'
-import { useConfigStore } from '../../stores/config-store'
 import { useAnalysisQueueStore } from '../../stores/analysis-queue-store'
 import { resetCurrentPageLayout } from '../file-explorer/layout-switcher/reset-layout'
 import { Button } from '../ui/button'
@@ -54,7 +55,8 @@ export const UserAvatarMenu: React.FC<UserAvatarMenuProps> = ({ onOpenChange }) 
   const openRulesDialog = useTierStore(s => s.openRulesDialog)
   const logout = useTierStore(s => s.logout)
   const openSettings = useSettingsStore(s => s.openSettings)
-  const config = useConfigStore(state => state.config)
+  const { activeRegion } = useAppRegion()
+  const isIntl = activeRegion === 'intl'
   const location = useLocation()
 
   const [isOpen, setIsOpenState] = useState(false)
@@ -72,6 +74,7 @@ export const UserAvatarMenu: React.FC<UserAvatarMenuProps> = ({ onOpenChange }) 
   const [isActivationCodeOpen, setIsActivationCodeOpen] = useState(false)
   const [isAboutOpen, setIsAboutOpen] = useState(false)
   const [isWechatQROpen, setIsWechatQROpen] = useState(false)
+  const [isTelegramQROpen, setIsTelegramQROpen] = useState(false)
 
   const menuRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -284,7 +287,7 @@ export const UserAvatarMenu: React.FC<UserAvatarMenuProps> = ({ onOpenChange }) 
               ref={menuRef}
               data-no-drag
               className={cn(
-                'fixed z-[100] w-[352px] max-w-[calc(100vw-24px)] bg-card/98 text-card-foreground border border-border/80 rounded-2xl shadow-2xl overflow-hidden animate-in fade-in-0 zoom-in-95 duration-200 no-drag ring-1 ring-black/5 dark:ring-white/10'
+                'fixed z-[100] w-[368px] max-w-[calc(100vw-24px)] bg-card/98 text-card-foreground border border-border/80 rounded-2xl shadow-2xl overflow-hidden animate-in fade-in-0 zoom-in-95 duration-200 no-drag ring-1 ring-black/5 dark:ring-white/10'
               )}
               style={
                 {
@@ -324,102 +327,106 @@ export const UserAvatarMenu: React.FC<UserAvatarMenuProps> = ({ onOpenChange }) 
                     )}
                   />
 
-                  {/* 1. 顶部身份首行：等级徽章 与 退出登录 / 管理订阅入口 */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 relative z-10">
+                  {/* 1. 顶部身份首行：左侧等级徽章 + 右侧退出登录，单行左右平衡对齐 */}
+                  <div className="flex items-center justify-between gap-2 relative z-10 min-w-0">
                     <span
                       className={cn(
-                        'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold tracking-wide shadow-sm select-none i18n-expand-fit',
+                        'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold tracking-wide shadow-sm select-none shrink-0 whitespace-nowrap',
                         tierConfig.badgeClass
                       )}
                     >
                       {tierConfig.name}
                     </span>
 
-                    <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-                      {tier !== UserTier.FREE && (
-                        <button
-                          type="button"
-                          data-no-drag
-                          style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
-                          onClick={e => {
-                            e.stopPropagation()
-                            handleMenuClick(() => {
-                              setIsAccountManagementOpen(true)
-                            })
-                          }}
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-accent/80 transition-all px-2 py-1 rounded-lg cursor-pointer no-drag select-none group border border-border/40 hover:border-border/80 bg-background/50 shadow-xs i18n-expand-fit"
-                          title={t('管理订阅与权益')}
-                        >
-                          <span>{t('管理订阅')}</span>
-                          <ChevronRight className="w-3 h-3 text-muted-foreground/70 group-hover:text-foreground group-hover:translate-x-0.5 transition-all" />
-                        </button>
-                      )}
+                    <button
+                      type="button"
+                      data-no-drag
+                      data-testid="user-avatar-logout-btn"
+                      style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
+                      disabled={isLoggingOut}
+                      onClick={async e => {
+                        e.stopPropagation()
+                        setIsLoggingOut(true)
+                        try {
+                          updateIsOpen(false)
+                          await logout()
+                        } finally {
+                          setIsLoggingOut(false)
+                        }
+                      }}
+                      className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-all px-2 py-1 rounded-lg cursor-pointer no-drag select-none group border border-border/40 hover:border-destructive/30 bg-background/50 shadow-2xs shrink-0 whitespace-nowrap"
+                      title={t('退出登录')}
+                    >
+                      <LogOut className="w-3 h-3 text-muted-foreground/70 group-hover:text-destructive transition-colors shrink-0" />
+                      <span>{isLoggingOut ? t('退出中...') : t('退出登录')}</span>
+                    </button>
+                  </div>
+
+                  {/* 2. 订阅有效期与管理入口同行展示：仅付费会员展示，语义成对且左右均衡 */}
+                  {tier !== UserTier.FREE && (
+                    <div className="flex items-center justify-between gap-2 mt-2.5 text-xs relative z-10 select-none min-w-0">
+                      <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                        <CalendarClock className="w-3.5 h-3.5 text-muted-foreground/70 shrink-0" />
+                        {subscription?.expires_at ? (
+                          <div className="flex items-center gap-1 text-[11px] leading-none min-w-0">
+                            <span className="text-muted-foreground/80 shrink-0">
+                              {t('有效期至')}
+                            </span>
+                            <span
+                              className={cn('tabular-nums font-semibold truncate', expiryTextClass)}
+                              title={formatSubscriptionExpiry(
+                                subscription.expires_at,
+                                subscription.plan
+                              )}
+                            >
+                              {formatSubscriptionExpiry(subscription.expires_at, subscription.plan)}
+                            </span>
+                            {isExpired && (
+                              <span className="text-[10px] px-1.5 py-0.2 rounded bg-red-500/10 text-red-500 font-bold shrink-0">
+                                {t('已过期')}
+                              </span>
+                            )}
+                            {isExpiringSoon && (
+                              <span className="text-[10px] px-1.5 py-0.2 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 font-bold shrink-0">
+                                {t('即将到期')}
+                              </span>
+                            )}
+                            {hasProReserve && (
+                              <span
+                                className="text-[10px] px-1.5 py-0.2 rounded bg-purple-500/10 text-purple-600 dark:text-purple-400 font-bold shrink-0"
+                                title={t('企业版到期后自动接续 Pro 版')}
+                              >
+                                {t('接续 Pro')}
+                              </span>
+                            )}
+                          </div>
+                        ) : (
+                          <span className="text-[11px] text-muted-foreground/80 font-medium truncate">
+                            {t('已激活永久有效')}
+                          </span>
+                        )}
+                      </div>
 
                       <button
                         type="button"
                         data-no-drag
-                        data-testid="user-avatar-logout-btn"
                         style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
-                        disabled={isLoggingOut}
-                        onClick={async e => {
+                        onClick={e => {
                           e.stopPropagation()
-                          setIsLoggingOut(true)
-                          try {
-                            updateIsOpen(false)
-                            await logout()
-                          } finally {
-                            setIsLoggingOut(false)
-                          }
+                          handleMenuClick(() => {
+                            setIsAccountManagementOpen(true)
+                          })
                         }}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-all px-2 py-1 rounded-lg cursor-pointer no-drag select-none group border border-border/40 hover:border-destructive/30 bg-background/50 shadow-xs i18n-expand-fit"
-                        title={t('退出登录')}
+                        className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-muted-foreground hover:text-foreground hover:bg-accent/80 transition-all px-2 py-0.5 rounded-md cursor-pointer no-drag select-none group border border-border/40 hover:border-border/80 bg-background/50 shrink-0 whitespace-nowrap max-w-[48%]"
+                        title={t('管理订阅与权益')}
                       >
-                        <LogOut className="w-3 h-3 text-muted-foreground/70 group-hover:text-destructive transition-colors shrink-0" />
-                        <span>{isLoggingOut ? t('退出中...') : t('退出登录')}</span>
+                        <span className="truncate">{t('管理订阅')}</span>
+                        <ChevronRight className="w-3 h-3 text-muted-foreground/70 group-hover:text-foreground group-hover:translate-x-0.5 transition-all shrink-0" />
                       </button>
-                    </div>
-                  </div>
-
-                  {/* 2. 独立有效期展示行：仅付费会员展示，从容容纳中英文长格式日期，不挤压首行 */}
-                  {tier !== UserTier.FREE && (
-                    <div className="flex items-center gap-1.5 mt-2.5 text-xs relative z-10 select-none">
-                      <CalendarClock className="w-3.5 h-3.5 text-muted-foreground/70 shrink-0" />
-                      {subscription?.expires_at ? (
-                        <div className="flex items-center gap-1 text-[11px] leading-none min-w-0">
-                          <span className="text-muted-foreground/80 shrink-0">{t('有效期至')}</span>
-                          <span
-                            className={cn('tabular-nums font-semibold truncate', expiryTextClass)}
-                          >
-                            {formatSubscriptionExpiry(subscription.expires_at, subscription.plan)}
-                          </span>
-                          {isExpired && (
-                            <span className="text-[10px] px-1.5 py-0.2 rounded bg-red-500/10 text-red-500 font-bold shrink-0">
-                              {t('已过期')}
-                            </span>
-                          )}
-                          {isExpiringSoon && (
-                            <span className="text-[10px] px-1.5 py-0.2 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 font-bold shrink-0">
-                              {t('即将到期')}
-                            </span>
-                          )}
-                          {hasProReserve && (
-                            <span
-                              className="text-[10px] px-1.5 py-0.2 rounded bg-purple-500/10 text-purple-600 dark:text-purple-400 font-bold shrink-0"
-                              title={t('企业版到期后自动接续 Pro 版')}
-                            >
-                              {t('接续 Pro')}
-                            </span>
-                          )}
-                        </div>
-                      ) : (
-                        <span className="text-[11px] text-muted-foreground/80 font-medium">
-                          {t('已激活永久有效')}
-                        </span>
-                      )}
                     </div>
                   )}
 
-                  {/* 3. 萤火资产大卡：大数值余额与收支流水 */}
+                  {/* 3. 萤火资产大卡：大数值余额与收支流水同行左右对齐 */}
                   <div className="mt-3 pt-3 border-t border-border/40 relative z-10">
                     <button
                       type="button"
@@ -428,29 +435,27 @@ export const UserAvatarMenu: React.FC<UserAvatarMenuProps> = ({ onOpenChange }) 
                           openRulesDialog('consumption')
                         })
                       }
-                      className="w-full flex items-center justify-between gap-3 text-left group cursor-pointer transition-transform duration-200 hover:scale-[1.01]"
+                      className="w-full flex items-center justify-between gap-2.5 text-left group cursor-pointer transition-transform duration-200 hover:scale-[1.01] min-w-0"
                       title={t('点击查看收支流水')}
                     >
-                      <div className="flex items-center gap-3 min-w-0">
+                      <div className="flex items-center gap-2.5 shrink-0">
                         <div className="p-2.5 bg-amber-500/10 rounded-xl ring-1 ring-amber-500/20 shrink-0 transition-all duration-200 group-hover:ring-amber-500/40 group-hover:bg-amber-500/15">
                           <Firecores className="w-5 h-5 text-amber-500 animate-pulse" />
                         </div>
                         <div className="min-w-0">
-                          <div className="text-[11px] text-muted-foreground font-semibold uppercase tracking-wider leading-tight">
+                          <div className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider leading-tight whitespace-nowrap">
                             {t('萤火余额')}
                           </div>
-                          <div className="text-2xl font-black tabular-nums leading-tight tracking-tight mt-0.5 text-foreground truncate">
+                          <div className="text-2xl font-black tabular-nums leading-tight tracking-tight mt-0.5 text-foreground whitespace-nowrap">
                             {firecores.toLocaleString()}
                           </div>
                         </div>
                       </div>
 
-                      {/* 显式流水明细入口：右侧胶囊，空间充裕且自然展开 */}
-                      <div className="inline-flex shrink-0 items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-muted-foreground group-hover:text-foreground bg-background/60 group-hover:bg-accent/80 border border-border/50 group-hover:border-border transition-all select-none shadow-2xs i18n-expand-fit">
+                      {/* 显式流水明细入口：右侧紧凑胶囊，空间不足时单行省略不掉行 */}
+                      <div className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-muted-foreground group-hover:text-foreground bg-background/60 group-hover:bg-accent/80 border border-border/50 group-hover:border-border transition-all select-none shadow-2xs min-w-0 max-w-[52%]">
                         <ReceiptText className="w-3.5 h-3.5 text-amber-500/80 group-hover:text-amber-500 transition-colors shrink-0" />
-                        <span className="text-[11px] font-medium i18n-expand-fit">
-                          {t('收支流水')}
-                        </span>
+                        <span className="text-[11px] font-medium truncate">{t('收支流水')}</span>
                         <ChevronRight className="w-3 h-3 text-muted-foreground/60 group-hover:text-foreground group-hover:translate-x-0.5 transition-all shrink-0" />
                       </div>
                     </button>
@@ -460,43 +465,48 @@ export const UserAvatarMenu: React.FC<UserAvatarMenuProps> = ({ onOpenChange }) 
                   <div className="relative z-10 pt-3 mt-3 border-t border-border/40">
                     <Button
                       onClick={() => handleMenuClick(primaryActionConfig.action)}
+                      title={primaryActionConfig.label}
                       className={cn(
-                        'w-full h-9 px-3 rounded-xl text-xs font-bold transition-all duration-200 shadow-sm hover:shadow-md border border-transparent cursor-pointer flex items-center justify-center gap-2 select-none hover:scale-[1.01] active:scale-98',
+                        'w-full min-w-0 overflow-hidden h-9 px-3 rounded-xl text-xs font-bold transition-all duration-200 shadow-sm hover:shadow-md border border-transparent cursor-pointer flex items-center justify-center gap-2 select-none hover:scale-[1.01] active:scale-98',
                         primaryActionConfig.className
                       )}
                     >
                       {primaryActionConfig.icon}
-                      <span className="font-bold tracking-wide">{primaryActionConfig.label}</span>
-                      <ChevronRight className="w-3.5 h-3.5 opacity-80" />
+                      <span className="font-bold tracking-wide truncate">
+                        {primaryActionConfig.label}
+                      </span>
+                      <ChevronRight className="w-3.5 h-3.5 opacity-80 shrink-0" />
                     </Button>
                   </div>
 
-                  {/* 5. 平衡双联副操作区：收集萤火 与 兑换激活码 对等分布 */}
-                  <div className="flex flex-wrap gap-2 relative z-10 pt-2.5 mt-2.5 border-t border-border/40">
+                  {/* 5. 平衡双联副操作区：收集萤火 与 兑换激活码 50/50 严格对等分布 */}
+                  <div className="grid grid-cols-2 gap-2 relative z-10 pt-2.5 mt-2.5 border-t border-border/40">
                     <Button
                       variant="outline"
+                      title={t('收集萤火')}
                       onClick={() =>
                         handleMenuClick(() => {
                           openRulesDialog('earn')
                         })
                       }
-                      className="flex-1 h-8 py-1 px-2 rounded-lg text-xs font-medium border-border/60 bg-background/60 hover:bg-accent/80 text-foreground transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer select-none i18n-expand-fit"
+                      className="w-full min-w-0 overflow-hidden h-8 py-1 px-2.5 rounded-lg text-xs font-medium border-border/60 bg-background/60 hover:bg-accent/80 text-foreground transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer select-none"
                     >
                       <Firecores className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                      <span>{t('收集萤火')}</span>
+                      <span className="truncate">{t('收集萤火')}</span>
                     </Button>
 
                     <Button
                       variant="outline"
+                      title={t('兑换激活码')}
                       onClick={() =>
                         handleMenuClick(() => {
                           setIsActivationCodeOpen(true)
                         })
                       }
-                      className="flex-1 h-8 py-1 px-2 rounded-lg text-xs font-medium border-border/60 bg-background/60 hover:bg-accent/80 text-foreground transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer select-none i18n-expand-fit"
+                      className="w-full min-w-0 overflow-hidden h-8 py-1 px-2.5 rounded-lg text-xs font-medium border-border/60 bg-background/60 hover:bg-accent/80 text-foreground transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer select-none"
                     >
                       <KeyRound className="w-3.5 h-3.5 text-sky-500 shrink-0" />
-                      <span>{t('兑换激活码')}</span>
+                      <span className="truncate">{t('兑换激活码')}</span>
                     </Button>
                   </div>
                 </div>
@@ -583,22 +593,22 @@ export const UserAvatarMenu: React.FC<UserAvatarMenuProps> = ({ onOpenChange }) 
 
                 <div className="my-1 border-t border-border/30 mx-2" />
 
-                {(config as any)?.PAYMENT_INFO?.method === 'creem' ? (
+                {isIntl ? (
                   <button
+                    data-testid="user-avatar-telegram-btn"
                     className="w-full flex items-center gap-3 px-3 py-2 text-sm rounded-xl text-muted-foreground hover:text-foreground hover:bg-accent/60 transition-all duration-200 group active:scale-[0.98] cursor-pointer"
                     onClick={() =>
                       handleMenuClick(() => {
-                        openExternalLink('https://t.me/firefly_ai_folder')
+                        setIsTelegramQROpen(true)
                       })
                     }
                   >
                     <div className="w-7 h-7 rounded-lg bg-muted/60 flex items-center justify-center shrink-0 group-hover:bg-sky-500/10 transition-colors">
-                      <MessageCircle className="w-4 h-4 opacity-70 group-hover:opacity-100 text-sky-400 transition-all" />
+                      <QrCode className="w-4 h-4 opacity-70 group-hover:opacity-100 text-sky-400 transition-all" />
                     </div>
                     <span className="flex-1 font-medium whitespace-normal break-words min-w-0 text-left leading-snug">
-                      {t('Telegram 官方频道')}
+                      Telegram: @firefly_ai_folder
                     </span>
-                    <ExternalLink className="w-3.5 h-3.5 opacity-40 group-hover:opacity-70 shrink-0" />
                   </button>
                 ) : (
                   <>
@@ -667,7 +677,11 @@ export const UserAvatarMenu: React.FC<UserAvatarMenuProps> = ({ onOpenChange }) 
         }}
       />
       <AboutDialog open={isAboutOpen} onOpenChange={setIsAboutOpen} />
-      <WechatQRDialog open={isWechatQROpen} onOpenChange={setIsWechatQROpen} />
+      {isIntl ? (
+        <TelegramQRDialog open={isTelegramQROpen} onOpenChange={setIsTelegramQROpen} />
+      ) : (
+        <WechatQRDialog open={isWechatQROpen} onOpenChange={setIsWechatQROpen} />
+      )}
     </div>
   )
 }

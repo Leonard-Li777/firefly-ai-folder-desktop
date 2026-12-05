@@ -12,21 +12,11 @@ import {
 } from '@firefly/shared'
 
 export type PluginCategory =
-  | 'ai-engine'
-  | 'perception'
-  | 'media'
-  | 'media_enhance'
-  | 'tool'
-  | 'parser'
-  | 'vfs-archive'
+  'ai-engine' | 'perception' | 'media' | 'media_enhance' | 'tool' | 'parser' | 'vfs-archive'
 export type PluginAuthorCode = 'official' | 'community' | 'third_party'
 export type PluginAvailability = 'coming_soon' | 'draft' | 'approved' | 'delisted'
 export type PluginInstallState =
-  | 'not_installed'
-  | 'downloading'
-  | 'installed_inactive'
-  | 'active'
-  | 'error'
+  'not_installed' | 'downloading' | 'installed_inactive' | 'active' | 'error'
 
 export interface DownloadProgress {
   percentage: number
@@ -736,6 +726,28 @@ export function getInitialPlugins(): PluginModuleItem[] {
       icon: 'Archive'
     },
     {
+      id: 'design_file_parser',
+      name: t('设计稿透视与深度解析器'),
+      version: '1.0.0',
+      category: 'parser',
+      capability_slot: 'parser',
+      slot_policy: 'multi_active',
+      author_code: 'official',
+      author_name: null,
+      availability: 'coming_soon',
+      delist_reason: null,
+      total_bytes: 0,
+      install_state: 'not_installed',
+      description: t(
+        '【不用装设计软件也能搜设计稿】直接看懂 PSD、AI 等设计稿里的图层、画板与文字内容，按图层名或稿内文字秒搜文件，无额外电脑负担。'
+      ),
+      hardware_requirement: {
+        level: 'minimal',
+        text: t('配置要求极低 · 无额外负担')
+      },
+      icon: 'Palette'
+    },
+    {
       id: 'face_recognition_tool',
       name: t('人脸识别与相册人物聚类'),
       version: '0.1.0',
@@ -916,11 +928,50 @@ export function getModularResourceBridge(): IModularResourceBridge | null {
   return null
 }
 
+/**
+ * 按当前渲染层语言实时解析插件展示文案：
+ * - 官方内置插件优先使用 getInitialPlugins() 的构建期静态 t('...') 文案（支持热切语言，不被后端种子/旧库中文覆盖）；
+ * - 非内置第三方插件直接回退展示其自身字段。
+ */
+export function resolveLocalizedPluginDisplay(
+  module: Pick<PluginModuleItem, 'id' | 'name' | 'description' | 'hardware_requirement'>
+): {
+  name: string
+  description: string
+  hardware_requirement?: PluginModuleItem['hardware_requirement']
+} {
+  const seed = getInitialPlugins().find(s => s.id === module.id)
+  if (seed) {
+    return {
+      name: seed.name,
+      description: seed.description,
+      hardware_requirement: seed.hardware_requirement ?? module.hardware_requirement
+    }
+  }
+  return {
+    name: module.name || module.id,
+    description: module.description || '',
+    hardware_requirement: module.hardware_requirement
+  }
+}
+
 export function normalizeRemoteModuleItem(raw: any): PluginModuleItem {
   const seed = getInitialPlugins().find(s => s.id === raw.id)
+  const mergedContributes =
+    raw.contributes && seed?.contributes?.settings?.tabTitle
+      ? {
+          ...raw.contributes,
+          settings: raw.contributes.settings
+            ? {
+                ...raw.contributes.settings,
+                tabTitle: seed.contributes.settings.tabTitle
+              }
+            : raw.contributes.settings
+        }
+      : (raw.contributes ?? seed?.contributes)
   return {
     id: raw.id,
-    name: raw.name || seed?.name || raw.id,
+    name: seed?.name || raw.name || raw.id,
     version: raw.version || seed?.version || '1.0.0',
     catalog_version: raw.catalog_version ?? 1,
     category: raw.category === 'vfs-archive' ? 'parser' : raw.category || seed?.category || 'tool',
@@ -934,8 +985,8 @@ export function normalizeRemoteModuleItem(raw: any): PluginModuleItem {
     total_bytes: raw.total_bytes ?? seed?.total_bytes ?? 0,
     install_state: raw.install_state || 'not_installed',
     selected_variant: raw.selected_variant ?? null,
-    description: raw.description || seed?.description || '',
-    hardware_requirement: raw.hardware_requirement || seed?.hardware_requirement,
+    description: seed?.description || raw.description || '',
+    hardware_requirement: seed?.hardware_requirement || raw.hardware_requirement,
     icon: raw.icon || seed?.icon,
     config_schema: raw.config_schema ?? null,
     user_config: raw.user_config ?? null,
@@ -950,7 +1001,7 @@ export function normalizeRemoteModuleItem(raw: any): PluginModuleItem {
     validation_message: raw.validation_message,
     // 关键：透传设置贡献（contributes），否则 handleOpenConfig 拿不到 componentId，
     // 生成式 CPU 引擎等插件会误落入 INTERFACE 兜底，跳到「界面与显示偏好」而非目标 tab。
-    contributes: raw.contributes ?? seed?.contributes,
+    contributes: mergedContributes,
     ...(raw.download_progress ? { download_progress: raw.download_progress } : {})
   }
 }

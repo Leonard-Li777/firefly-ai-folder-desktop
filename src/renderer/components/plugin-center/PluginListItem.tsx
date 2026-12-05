@@ -38,6 +38,7 @@ import { cn } from '../../lib/utils'
 import i18nScope from '@app/languages'
 import { useVoerkaI18n } from '@voerkai18n/react'
 import { formatPluginAuthor } from './format-plugin-author'
+import { resolveLocalizedPluginDisplay } from '../../stores/plugin-center-store.support'
 import {
   usePluginCenterStore,
   formatPluginErrorMessage,
@@ -196,13 +197,15 @@ export const PluginListItem: React.FC<PluginListItemProps> = ({
     return `${t('安装包总体积')}: ${formatBytes(module.total_bytes)}`
   }, [module.total_bytes, t])
 
+  // 按当前语言实时解析内置插件名称、描述与硬件门槛（严禁对变量调用 t()）
+  const localizedDisplay = useMemo(() => {
+    return resolveLocalizedPluginDisplay(module)
+  }, [module, t])
+
   // 小白硬件门槛解读：能不能运行得起
   const hwReq = useMemo(() => {
-    if (module.hardware_requirement) {
-      return {
-        ...module.hardware_requirement,
-        text: t(module.hardware_requirement.text) // i18n-dynamic-ok: 插件清单外部配置源动态词条
-      }
+    if (localizedDisplay.hardware_requirement) {
+      return localizedDisplay.hardware_requirement
     }
     switch (module.id) {
       case 'engine_classic_light':
@@ -286,11 +289,11 @@ export const PluginListItem: React.FC<PluginListItemProps> = ({
           </div>
 
           {/* 核心信息 */}
-          <div className="min-w-0 flex-1 space-y-1">
+          <div className="min-w-0 flex-1 space-y-1.5">
             {/* 标题、版本、分类、作者 */}
-            <div className="flex items-center gap-2 flex-wrap">
+            <div className="flex items-center gap-x-2 gap-y-1 flex-wrap">
               <h3 className="text-sm font-semibold text-foreground tracking-tight">
-                {t(module.name) /* i18n-dynamic-ok: 插件清单外部配置源动态词条 */}
+                {localizedDisplay.name}
               </h3>
               <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-muted/80 text-muted-foreground border border-border/40 shrink-0">
                 v{module.version}
@@ -378,17 +381,17 @@ export const PluginListItem: React.FC<PluginListItemProps> = ({
 
             {/* 描述文案：通俗大白话功能说明，一行显示不完时多行换行完整展示 */}
             <p className="text-xs text-muted-foreground leading-relaxed break-words">
-              {t(module.description) /* i18n-dynamic-ok: 插件清单外部配置源动态词条 */}
+              {localizedDisplay.description}
             </p>
 
             {/* 核心字段：运行门槛（能不能跑得起）+ 安装包总体积 + 已安装视图槽位归属 */}
-            <div className="flex items-center gap-2.5 text-[11px] text-muted-foreground/80 pt-0.5 flex-wrap">
+            <div className="flex items-center gap-x-3 gap-y-1.5 text-[11px] text-muted-foreground/80 pt-1 flex-wrap">
               {slotOwnershipLabel && (
                 <Badge
                   variant="secondary"
                   data-testid="slot-ownership-badge"
                   data-plugin-id={module.id}
-                  className="text-[10px] px-1.5 py-0.2 bg-muted/80 text-muted-foreground border border-border/50 font-medium shrink-0"
+                  className="text-[10px] px-1.5 py-0.2 bg-muted/80 text-muted-foreground border border-border/50 font-medium i18n-expand-fit"
                 >
                   {slotOwnershipLabel}
                 </Badge>
@@ -398,7 +401,7 @@ export const PluginListItem: React.FC<PluginListItemProps> = ({
                 <div
                   data-testid="hw-requirement-badge"
                   className={cn(
-                    'inline-flex items-center gap-1 font-medium px-1.5 py-0.2 rounded text-[10px] select-none',
+                    'inline-flex items-center gap-1 font-medium px-1.5 py-0.5 rounded text-[10px] select-none i18n-wrap-text',
                     hwReq.level === 'minimal' &&
                       'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20',
                     hwReq.level === 'recommended' &&
@@ -414,7 +417,7 @@ export const PluginListItem: React.FC<PluginListItemProps> = ({
                 </div>
               )}
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1.5 i18n-expand-fit">
                 <HardDrive className="w-3.5 h-3.5 shrink-0 text-muted-foreground/60" />
                 <span className="font-medium">{sizeDisplay}</span>
               </div>
@@ -423,7 +426,7 @@ export const PluginListItem: React.FC<PluginListItemProps> = ({
         </div>
 
         {/* 右侧：操作控制区（随安装状态与插槽排他策略流转） */}
-        <div className="shrink-0 md:min-w-[220px] flex items-center justify-start md:justify-end pt-2 md:pt-0 border-t md:border-t-0 border-border/40">
+        <div className="shrink-0 md:w-[270px] flex flex-wrap items-center justify-start md:justify-end gap-2 pt-2 md:pt-0 border-t md:border-t-0 border-border/40">
           {isComingSoon ? (
             <div className="flex items-center gap-3">
               <span className="text-xs text-muted-foreground/70 italic hidden lg:inline">
@@ -506,7 +509,7 @@ export const PluginListItem: React.FC<PluginListItemProps> = ({
             </div>
           ) : isInstalled ? (
             /* 已安装：精细化生命周期操作区 (必选底座激活保护、选配项停用、通用卸载) */
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap items-center justify-end gap-2">
               {module.delist_reason === 'security_violation' ? (
                 <span className="text-xs text-destructive font-medium flex items-center gap-1">
                   <span>🛡️</span>
@@ -517,7 +520,7 @@ export const PluginListItem: React.FC<PluginListItemProps> = ({
                 <div
                   data-testid="active-in-use-badge"
                   data-plugin-id={module.id}
-                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-xs font-semibold select-none"
+                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-xs font-semibold select-none i18n-expand-fit"
                 >
                   <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0 animate-pulse" />
                   <span>{t('使用中')}</span>
@@ -532,9 +535,9 @@ export const PluginListItem: React.FC<PluginListItemProps> = ({
                   disabled={isDirBlocked || isSlotToggling}
                   title={blockedTooltip}
                   onClick={() => onToggleActive?.(module.id, false)}
-                  className="h-8 px-3 text-xs text-muted-foreground hover:text-foreground cursor-pointer flex items-center gap-1.5"
+                  className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground cursor-pointer flex items-center gap-1 i18n-expand-fit"
                 >
-                  <Power className="w-3.5 h-3.5" />
+                  <Power className="w-3.5 h-3.5 shrink-0" />
                   <span>{t('停用')}</span>
                 </Button>
               ) : (
@@ -547,9 +550,9 @@ export const PluginListItem: React.FC<PluginListItemProps> = ({
                   disabled={isDirBlocked || isSlotToggling || module.can_activate === false}
                   title={blockedTooltip}
                   onClick={() => onToggleActive?.(module.id, true)}
-                  className="h-8 px-3.5 text-xs bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer font-medium flex items-center gap-1.5"
+                  className="h-8 px-3 text-xs bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer font-medium flex items-center gap-1 i18n-expand-fit"
                 >
-                  <Power className="w-3.5 h-3.5" />
+                  <Power className="w-3.5 h-3.5 shrink-0" />
                   <span>{t('启用')}</span>
                 </Button>
               )}
@@ -563,9 +566,9 @@ export const PluginListItem: React.FC<PluginListItemProps> = ({
                 disabled={isDirBlocked}
                 title={blockedTooltip}
                 onClick={() => onConfigure?.(module.id)}
-                className="h-8 px-2.5 text-xs flex items-center gap-1 hover:bg-accent cursor-pointer disabled:cursor-not-allowed"
+                className="h-8 px-2.5 text-xs flex items-center gap-1 hover:bg-accent cursor-pointer disabled:cursor-not-allowed i18n-expand-fit"
               >
-                <Sliders className="w-3.5 h-3.5" />
+                <Sliders className="w-3.5 h-3.5 shrink-0" />
                 <span className="hidden sm:inline">{t('配置')}</span>
               </Button>
 
@@ -578,7 +581,7 @@ export const PluginListItem: React.FC<PluginListItemProps> = ({
                   data-plugin-id={module.id}
                   disabled={isDirBlocked}
                   onClick={() => setIsUninstallConfirmOpen(true)}
-                  className="h-8 px-2 text-xs text-muted-foreground hover:text-destructive cursor-pointer flex items-center gap-1"
+                  className="h-8 px-2 text-xs text-muted-foreground hover:text-destructive cursor-pointer flex items-center gap-1 i18n-expand-fit"
                   title={
                     isActive && isRequiredSlot
                       ? t('将自动切换至其他已安装的引擎并卸载当前引擎')
@@ -623,14 +626,14 @@ export const PluginListItem: React.FC<PluginListItemProps> = ({
             </div>
           ) : (
             /* 未安装：展示「下载安装」按钮或下架禁装提示 */
-            <div className="flex items-center gap-3">
+            <div className="flex flex-col items-start md:items-end gap-1.5">
               {module.availability === 'delisted' ? (
                 <span className="text-xs text-muted-foreground italic">
                   {t('该模块已下架，不可安装')}
                 </span>
               ) : (
                 <>
-                  <span className="text-xs text-muted-foreground hidden sm:inline">
+                  <span className="text-[11px] text-muted-foreground/80 hidden sm:inline">
                     {t('未安装扩展模块')}
                   </span>
                   <Button

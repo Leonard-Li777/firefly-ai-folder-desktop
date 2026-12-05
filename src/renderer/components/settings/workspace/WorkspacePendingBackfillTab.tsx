@@ -586,27 +586,32 @@ export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabPr
   return (
     <div className="flex-1 min-h-0 flex flex-col overflow-hidden p-5 gap-4">
       {/* 顶部全局运行状态通知条 */}
-      <div className="shrink-0 flex items-center justify-between gap-3 text-xs bg-[var(--surface-panel-header)] rounded-lg px-3.5 py-2 border border-[var(--surface-band-border)]">
-        <div className="flex items-center gap-2">
-          <span className="font-medium text-foreground">{t('空闲自动补全工作台')}</span>
-          <span className="text-muted-foreground">·</span>
+      <div className="shrink-0 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-xs bg-[var(--surface-panel-header)] rounded-lg px-4 py-2.5 border border-[var(--surface-band-border)] min-w-0">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
+          <span className="font-medium text-foreground whitespace-nowrap">
+            {t('空闲自动补全工作台')}
+          </span>
+          <span className="text-muted-foreground shrink-0">·</span>
           {mainQueueRunning ? (
-            <span className="text-amber-600 dark:text-amber-400 font-medium">
+            <span className="text-amber-600 dark:text-amber-400 font-medium whitespace-nowrap">
               {t('主队列忙碌，自动让路中')}
             </span>
           ) : videoBackfill?.userPaused ? (
-            <span className="text-muted-foreground">{t('后台补全已暂停')}</span>
+            <span className="text-muted-foreground whitespace-nowrap">{t('后台补全已暂停')}</span>
           ) : videoBackfill?.running ? (
-            <span className="text-cyan-600 dark:text-cyan-400 font-medium animate-pulse">
+            <span className="text-cyan-600 dark:text-cyan-400 font-medium animate-pulse whitespace-nowrap">
               {t('正在后台补全')}
             </span>
           ) : (
-            <span className="text-muted-foreground">
+            <span className="text-muted-foreground whitespace-nowrap">
               {hasVideos ? t('等待空闲补全') : t('暂无待补视频')}
             </span>
           )}
         </div>
-        <div className="text-muted-foreground text-[11px]">
+        <div
+          className="text-muted-foreground text-[11px] leading-relaxed min-w-0"
+          title={t('空闲时自动逐段补全；导入新文件时自动暂停让路')}
+        >
           {t('空闲时自动逐段补全；导入新文件时自动暂停让路')}
         </div>
       </div>
@@ -618,43 +623,49 @@ export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabPr
           onValueChange={handleTabChange}
           className="w-full flex-1 min-h-0 flex flex-col gap-4"
         >
-          <TabsList className="shrink-0 grid grid-cols-2 gap-4 h-auto bg-transparent p-0 border-0">
+          <TabsList className="shrink-0 grid grid-cols-1 md:grid-cols-2 gap-4 h-auto w-full bg-transparent p-0 border-0">
             {/* 左卡：长视频深度分析 */}
             <TabsTrigger
               value="videos"
               className={cn(
-                'h-auto p-4 rounded-xl border flex flex-col items-start gap-2.5 text-left transition-all cursor-pointer',
+                'h-auto w-full min-w-0 overflow-hidden whitespace-normal p-4 rounded-xl border flex flex-col items-start justify-start gap-3 text-left transition-all cursor-pointer',
                 'border-border/70 hover:border-border/90 bg-card surface-elev-1',
                 'data-[state=active]:border-primary data-[state=active]:bg-primary/5 data-[state=active]:ring-2 data-[state=active]:ring-primary/20 data-[state=active]:shadow-xs'
               )}
               onClick={() => handleTabChange('videos')}
             >
-              <div className="w-full flex items-center justify-between gap-2">
-                <span className="text-sm font-bold text-foreground flex items-center gap-2">
-                  <span className="text-base leading-none">🎬</span>
-                  {t('长视频深度分析')}
+              <div className="w-full flex items-center justify-between gap-3 min-w-0">
+                <span
+                  className="text-sm font-bold text-foreground flex items-center gap-2 min-w-0"
+                  title={t('长视频深度分析')}
+                >
+                  <span className="text-base leading-none shrink-0">🎬</span>
+                  <span className="truncate">{t('长视频深度分析')}</span>
                 </span>
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 shrink-0 whitespace-nowrap">
                   {PRO_BADGE_TEXT}
                 </span>
               </div>
-              <div className="w-full flex items-baseline gap-4 mt-0.5">
-                <div>
-                  <span className="text-2xl font-bold font-mono text-foreground">
+              <div className="w-full flex flex-wrap items-baseline gap-x-5 gap-y-1.5 mt-0.5">
+                <div className="flex items-baseline gap-1.5 min-w-0">
+                  <span className="text-2xl font-bold font-mono text-foreground shrink-0">
                     {videoItems.length}
                   </span>
-                  <span className="text-xs text-muted-foreground ml-1.5">{t('部视频')}</span>
+                  <span className="text-xs text-muted-foreground">{t('部视频')}</span>
                 </div>
-                <div>
-                  <span className="text-2xl font-bold font-mono text-foreground">
+                <div className="flex items-baseline gap-1.5 min-w-0">
+                  <span className="text-2xl font-bold font-mono text-foreground shrink-0">
                     {useSecondsForRemaining ? remainingRoundedSec : remainingMinutes}
                   </span>
-                  <span className="text-xs text-muted-foreground ml-1.5">
+                  <span className="text-xs text-muted-foreground">
                     {useSecondsForRemaining ? t('秒待补') : t('分钟待补')}
                   </span>
                 </div>
               </div>
-              <div className="text-[11px] text-muted-foreground">
+              <div
+                className="w-full text-[11px] text-muted-foreground leading-relaxed line-clamp-2"
+                title={t('自动逐段切片建立全文台词与画面索引')}
+              >
                 {t('自动逐段切片建立全文台词与画面索引')}
               </div>
             </TabsTrigger>
@@ -663,36 +674,45 @@ export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabPr
             <TabsTrigger
               value="env"
               className={cn(
-                'h-auto p-4 rounded-xl border flex flex-col items-start gap-2.5 text-left transition-all cursor-pointer',
+                'h-auto w-full min-w-0 overflow-hidden whitespace-normal p-4 rounded-xl border flex flex-col items-start justify-start gap-3 text-left transition-all cursor-pointer',
                 'border-border/70 hover:border-border/90 bg-card surface-elev-1',
                 'data-[state=active]:border-primary data-[state=active]:bg-primary/5 data-[state=active]:ring-2 data-[state=active]:ring-primary/20 data-[state=active]:shadow-xs'
               )}
               onClick={() => handleTabChange('env')}
             >
-              <div className="w-full flex items-center justify-between gap-2">
-                <span className="text-sm font-bold text-foreground flex items-center gap-2">
-                  <span className="text-base leading-none">📑</span>
-                  {t('其它文件待补全')}
+              <div className="w-full flex items-center justify-between gap-3 min-w-0">
+                <span
+                  className="text-sm font-bold text-foreground flex items-center gap-2 min-w-0"
+                  title={t('其它文件待补全')}
+                >
+                  <span className="text-base leading-none shrink-0">📑</span>
+                  <span className="truncate">{t('其它文件待补全')}</span>
                 </span>
-                <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
+                <span
+                  title={t('能力恢复')}
+                  className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30 shrink-0 whitespace-nowrap max-w-[42%] truncate"
+                >
                   {t('能力恢复')}
                 </span>
               </div>
-              <div className="w-full flex items-baseline gap-4 mt-0.5">
-                <div>
-                  <span className="text-2xl font-bold font-mono text-foreground">
+              <div className="w-full flex flex-wrap items-baseline gap-x-5 gap-y-1.5 mt-0.5">
+                <div className="flex items-baseline gap-1.5 min-w-0">
+                  <span className="text-2xl font-bold font-mono text-foreground shrink-0">
                     {envItems.length}
                   </span>
-                  <span className="text-xs text-muted-foreground ml-1.5">{t('个文件')}</span>
+                  <span className="text-xs text-muted-foreground">{t('个文件')}</span>
                 </div>
-                <div>
-                  <span className="text-2xl font-bold font-mono text-foreground">
+                <div className="flex items-baseline gap-1.5 min-w-0">
+                  <span className="text-2xl font-bold font-mono text-foreground shrink-0">
                     {totalMissingCapabilities}
                   </span>
-                  <span className="text-xs text-muted-foreground ml-1.5">{t('项能力缺口')}</span>
+                  <span className="text-xs text-muted-foreground">{t('项能力缺口')}</span>
                 </div>
               </div>
-              <div className="text-[11px] text-muted-foreground">
+              <div
+                className="w-full text-[11px] text-muted-foreground leading-relaxed line-clamp-2"
+                title={t('文档正文、OCR文字或语音转录缺口')}
+              >
                 {t('文档正文、OCR文字或语音转录缺口')}
               </div>
             </TabsTrigger>
@@ -849,16 +869,16 @@ export const WorkspacePendingBackfillTab: React.FC<WorkspacePendingBackfillTabPr
                 className="flex-1 min-h-0 flex flex-col gap-3"
                 data-testid="pending-backfill-env-section"
               >
-                <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 bg-[var(--surface-panel-header)] p-3 rounded-lg border border-[var(--surface-band-border)]">
-                  <div>
+                <div className="shrink-0 flex flex-wrap items-center justify-between gap-3 bg-[var(--surface-panel-header)] p-3 rounded-lg border border-[var(--surface-band-border)]">
+                  <div className="min-w-0">
                     <div className="text-xs font-semibold text-foreground">
                       {t('其它待补全文件（能力恢复）')}
                     </div>
-                    <p className="text-[11px] text-muted-foreground mt-0.5">
+                    <p className="text-[11px] text-muted-foreground mt-0.5 leading-relaxed">
                       {t('补齐图片文字识别、文档封面或语音转文字后，将自动重新整理标签与描述。')}
                     </p>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 flex-wrap shrink-0">
                     <Button
                       type="button"
                       size="sm"

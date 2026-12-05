@@ -38,9 +38,12 @@ export const DuplicateGroupHeaderRow = memo(function DuplicateGroupHeaderRow({
   const isTrashingThisGroup = trashingGroupId === (group.groupId || String(groupIndex))
 
   return (
-    <div className="flex items-center justify-between flex-wrap gap-2 pb-2.5 border-b border-border/40">
-      <div className="flex items-center gap-2 flex-wrap">
-        <Badge variant="secondary" className="font-bold text-xs gap-1.5 px-2.5 py-1 rounded-lg">
+    <div className="flex items-center justify-between flex-nowrap gap-2 pb-2.5 border-b border-border/40 min-w-0">
+      <div className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
+        <Badge
+          variant="secondary"
+          className="font-bold text-xs gap-1.5 px-2.5 py-1 rounded-lg min-w-0 max-w-full overflow-hidden whitespace-nowrap flex items-center"
+        >
           <MaterialIcon
             icon={
               group.strategy === 'invalid_symlinks' ||
@@ -51,7 +54,7 @@ export const DuplicateGroupHeaderRow = memo(function DuplicateGroupHeaderRow({
                 : 'hub'
             }
             className={cn(
-              'text-xs',
+              'text-xs shrink-0',
               group.strategy === 'invalid_symlinks' ||
                 group.strategy === 'broken_files' ||
                 group.strategy === 'bad_extensions' ||
@@ -60,37 +63,39 @@ export const DuplicateGroupHeaderRow = memo(function DuplicateGroupHeaderRow({
                 : 'text-primary'
             )}
           />
-          {group.strategy === 'exact_hash'
-            ? t('100% 精确一致')
-            : group.strategy === 'image_phash'
-              ? t('视觉相似图片')
-              : group.strategy === 'audio_hash' || group.strategy === 'audio_match'
-                ? t('相似音乐')
-                : group.strategy === 'video_phash' || group.strategy === 'video_keyframes'
-                  ? t('相似视频')
-                  : group.strategy === 'empty_folders'
-                    ? t('空文件夹')
-                    : group.strategy === 'big_files'
-                      ? t('超大文件')
-                      : group.strategy === 'empty_files'
-                        ? t('空文件')
-                        : group.strategy === 'temporary_files'
-                          ? t('临时缓存')
-                          : group.strategy === 'invalid_symlinks'
-                            ? t('断裂软链接')
-                            : group.strategy === 'broken_files'
-                              ? t('损坏文件')
-                              : group.strategy === 'bad_extensions'
-                                ? t('错误扩展名')
-                                : group.strategy === 'bad_names'
-                                  ? t('异常文件名')
-                                  : group.strategy === 'exif_remover'
-                                    ? t('Exif隐私清理')
-                                    : group.strategy === 'video_optimizer'
-                                      ? t('视频优化')
-                                      : group.strategy === 'text_simhash'
-                                        ? t('文档语义相似')
-                                        : t('副本衍生文件')}
+          <span className="truncate min-w-0">
+            {group.strategy === 'exact_hash'
+              ? t('100% 精确一致')
+              : group.strategy === 'image_phash'
+                ? t('视觉相似图片')
+                : group.strategy === 'audio_hash' || group.strategy === 'audio_match'
+                  ? t('相似音乐')
+                  : group.strategy === 'video_phash' || group.strategy === 'video_keyframes'
+                    ? t('相似视频')
+                    : group.strategy === 'empty_folders'
+                      ? t('空文件夹')
+                      : group.strategy === 'big_files'
+                        ? t('超大文件')
+                        : group.strategy === 'empty_files'
+                          ? t('空文件')
+                          : group.strategy === 'temporary_files'
+                            ? t('临时缓存')
+                            : group.strategy === 'invalid_symlinks'
+                              ? t('断裂软链接')
+                              : group.strategy === 'broken_files'
+                                ? t('损坏文件')
+                                : group.strategy === 'bad_extensions'
+                                  ? t('错误扩展名')
+                                  : group.strategy === 'bad_names'
+                                    ? t('异常文件名')
+                                    : group.strategy === 'exif_remover'
+                                      ? t('Exif隐私清理')
+                                      : group.strategy === 'video_optimizer'
+                                        ? t('视频优化')
+                                        : group.strategy === 'text_simhash'
+                                          ? t('文档语义相似')
+                                          : t('副本衍生文件')}
+          </span>
           {/* 专属指标徽章 (根据策略动态呈现贴切文案：相似度、置信度、可优化度等) */}
           {(() => {
             const strat = group.strategy
@@ -184,14 +189,14 @@ export const DuplicateGroupHeaderRow = memo(function DuplicateGroupHeaderRow({
         </Badge>
       </div>
 
-      <div className="flex items-center gap-2 flex-wrap ml-auto justify-end">
+      <div className="flex items-center gap-1.5 shrink-0 ml-auto justify-end">
         {/* 组快捷操作按钮 */}
-        <div className="flex items-center gap-1 bg-muted/40 p-0.5 rounded-lg border border-border/40">
+        <div className="flex items-center gap-1 bg-muted/40 p-0.5 rounded-lg border border-border/40 shrink-0">
           <Button
             variant="ghost"
             size="sm"
             onClick={() => onToggleGroupAction(group, 'keep_all')}
-            className="h-6 px-2 text-[11px] text-muted-foreground hover:text-emerald-600 rounded-md cursor-pointer font-medium"
+            className="h-6 px-2 text-[11px] text-muted-foreground hover:text-emerald-600 rounded-md cursor-pointer font-medium i18n-expand-fit"
             title={t('本组全部保留')}
           >
             {t('全保留')}
@@ -201,7 +206,7 @@ export const DuplicateGroupHeaderRow = memo(function DuplicateGroupHeaderRow({
             variant="ghost"
             size="sm"
             onClick={() => onToggleGroupAction(group, 'invert')}
-            className="h-6 px-2 text-[11px] text-muted-foreground hover:text-primary rounded-md cursor-pointer font-medium"
+            className="h-6 px-2 text-[11px] text-muted-foreground hover:text-primary rounded-md cursor-pointer font-medium i18n-expand-fit"
             title={t('反选本组状态')}
           >
             {t('反选')}
@@ -252,7 +257,7 @@ export const DuplicateGroupHeaderRow = memo(function DuplicateGroupHeaderRow({
               onClick={() => onExecuteGroupAction(group, groupIndex)}
               disabled={isTrashingThisGroup || isTrashing || groupSelectedCount === 0}
               className={cn(
-                'h-6.5 px-2.5 text-xs font-bold gap-1 rounded-lg transition-all cursor-pointer shadow-2xs',
+                'h-6.5 px-2.5 text-xs font-bold gap-1 rounded-lg transition-all cursor-pointer shadow-2xs i18n-expand-fit',
                 actionVariantClass
               )}
               title={t('对本组选中的文件执行{action}', {

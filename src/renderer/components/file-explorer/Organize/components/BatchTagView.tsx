@@ -264,50 +264,87 @@ export const BatchTagView: React.FC<BatchTagViewProps> = ({
 
   const inspectedFileItem = Array.isArray(inspectedFile) ? inspectedFile[0] : inspectedFile
 
-  // 建立维度 ID 与维度名称字典（基于 effectiveDimensionGroups 缓存，避免每次切换选中文件时重复全量遍历）
-  const { dimIdToName, tagToDimName } = useMemo(() => {
+  // 建立维度 ID、维度 Code 与维度名称字典（基于 effectiveDimensionGroups 缓存，避免每次切换选中文件时重复全量遍历）
+  const { dimIdToName, dimCodeToName, tagToDimName } = useMemo(() => {
     const idMap = new Map<number, string>()
-    const tagMap = new Map<string, { dimId: number; name: string }>()
+    const codeMap = new Map<string, string>()
+    const tagMap = new Map<string, { dimId: number; dimCode?: string; name: string }>()
 
     effectiveDimensionGroups.forEach(g => {
       idMap.set(g.id, g.name)
+      const gCode = resolveDimensionGroupCode(g)
+      if (gCode) {
+        codeMap.set(gCode, g.name)
+      }
       if (Array.isArray(g.tags)) {
         g.tags.forEach(t => {
           if (t?.tagValue) {
-            tagMap.set(t.tagValue.trim().toLowerCase(), { dimId: g.id, name: g.name })
+            tagMap.set(t.tagValue.trim().toLowerCase(), {
+              dimId: g.id,
+              dimCode: gCode,
+              name: g.name
+            })
           }
         })
       }
     })
 
-    return { dimIdToName: idMap, tagToDimName: tagMap }
+    return { dimIdToName: idMap, dimCodeToName: codeMap, tagToDimName: tagMap }
   }, [effectiveDimensionGroups])
 
   // 提取选中聚焦文件所拥有的结构化标签列表（包含归属维度名称），供顶部状态条集中展示
   const inspectedFileTagsWithDimension = useMemo(() => {
     if (!inspectedFileItem) return []
 
-    const result: Array<{ dimensionId?: number; dimensionName: string; tagValue: string }> = []
+    const isZh = (activeLanguage || 'zh-CN').toLowerCase().startsWith('zh')
+    const result: Array<{
+      dimensionId?: number
+      dimensionCode?: string
+      dimensionName: string
+      tagValue: string
+    }> = []
     const seen = new Set<string>()
 
-    const addTag = (dimId: number | undefined, dimName: string | undefined, tagVal: any) => {
+    const addTag = (
+      dimId: number | undefined,
+      dimCode: string | undefined,
+      dimName: string | undefined,
+      tagVal: any
+    ) => {
       if (!tagVal) return
       const valStr = String(tagVal).trim()
       if (!valStr || isExtensionTag(valStr) || rootCategoryNamesSet.has(valStr)) return
 
       let resolvedDimId = dimId
-      let resolvedDimName = dimName
-      if (!resolvedDimName && resolvedDimId !== undefined) {
-        resolvedDimName = dimIdToName.get(Number(resolvedDimId))
-      }
+      let resolvedDimCode = dimCode
+      // 优先从当前语言已本地化的维度字典反查（兼容切换语言后旧缓存对象仍携带中文 dimensionName）
+      let resolvedDimName =
+        (resolvedDimId !== undefined ? dimIdToName.get(Number(resolvedDimId)) : undefined) ||
+        (resolvedDimCode ? dimCodeToName.get(resolvedDimCode) : undefined) ||
+        dimName
+
       if (!resolvedDimName) {
         const matched = tagToDimName.get(valStr.toLowerCase())
         if (matched) {
           resolvedDimId = matched.dimId
+          resolvedDimCode = resolvedDimCode || matched.dimCode
           resolvedDimName = matched.name
         } else {
           resolvedDimId = undefined
-          resolvedDimName = CANONICAL_NAMES.CONTENT_TAGS
+          resolvedDimCode = CONTENT_TAGS_CODE
+          resolvedDimName = t('内容标签')
+        }
+      } else if (!isZh) {
+        // 非中文环境下若仍落回中文规范维度名，优先通过受控码查本地化维度表，再走 i18n 词典兜底
+        const inferredCode =
+          resolvedDimCode ||
+          (isControlledConcept(resolvedDimName) ? concept(resolvedDimName as any) : undefined)
+        if (inferredCode && dimCodeToName.has(inferredCode)) {
+          resolvedDimCode = inferredCode
+          resolvedDimName = dimCodeToName.get(inferredCode)!
+        } else {
+          const translated = t(resolvedDimName) // i18n-dynamic-ok: 运行时维度展示名本地化兜底
+          if (translated) resolvedDimName = translated
         }
       }
 
@@ -317,6 +354,7 @@ export const BatchTagView: React.FC<BatchTagViewProps> = ({
         seen.add(key)
         result.push({
           dimensionId: resolvedDimId,
+          dimensionCode: resolvedDimCode,
           dimensionName: finalDimName,
           tagValue: valStr
         })
@@ -327,6 +365,12 @@ export const BatchTagView: React.FC<BatchTagViewProps> = ({
     if (Array.isArray(inspectedFileItem.dimensionTags)) {
       for (const dt of inspectedFileItem.dimensionTags) {
         const dimId = dt?.dimensionId ?? dt?.dimension
+        const dimCode =
+          typeof dt?.dimensionCode === 'string' && dt.dimensionCode
+            ? dt.dimensionCode
+            : typeof dt?.rootDimensionCode === 'string' && dt.rootDimensionCode
+              ? dt.rootDimensionCode
+              : undefined
         const dimName =
           dt?.dimensionName ??
           (typeof dt?.dimension === 'string' && isNaN(Number(dt.dimension))
@@ -334,7 +378,10 @@ export const BatchTagView: React.FC<BatchTagViewProps> = ({
             : undefined)
         const val = dt?.tagValue ?? dt?.tag ?? dt?.name ?? dt?.value
         addTag(
-          dimId !== undefined && !isNaN(Number(dimId)) ? Number(dimId) : undefined,
+          dimId !== undefined && dimId !== null && !isNaN(Number(dimId))
+            ? Number(dimId)
+            : undefined,
+          dimCode,
           dimName,
           val
         )
@@ -345,9 +392,15 @@ export const BatchTagView: React.FC<BatchTagViewProps> = ({
     if (Array.isArray(inspectedFileItem.tags)) {
       for (const t of inspectedFileItem.tags) {
         if (typeof t === 'string') {
-          addTag(undefined, undefined, t)
+          addTag(undefined, undefined, undefined, t)
         } else if (t && typeof t === 'object') {
           const dimId = t.dimensionId ?? t.dimension
+          const dimCode =
+            typeof t.dimensionCode === 'string' && t.dimensionCode
+              ? t.dimensionCode
+              : typeof t.rootDimensionCode === 'string' && t.rootDimensionCode
+                ? t.rootDimensionCode
+                : undefined
           const dimName =
             t.dimensionName ??
             (typeof t.dimension === 'string' && isNaN(Number(t.dimension))
@@ -355,7 +408,10 @@ export const BatchTagView: React.FC<BatchTagViewProps> = ({
               : undefined)
           const val = t.tagValue ?? t.tagName ?? t.name ?? t.value ?? t.tag
           addTag(
-            dimId !== undefined && !isNaN(Number(dimId)) ? Number(dimId) : undefined,
+            dimId !== undefined && dimId !== null && !isNaN(Number(dimId))
+              ? Number(dimId)
+              : undefined,
+            dimCode,
             dimName,
             val
           )
@@ -364,26 +420,36 @@ export const BatchTagView: React.FC<BatchTagViewProps> = ({
     }
 
     // 3. 排序：按维度名称归类，同维度按标签名称排序
+    const sortLocale = activeLanguage || 'zh-CN'
     result.sort((a, b) => {
       if (a.dimensionName !== b.dimensionName) {
         // 让“内容标签”排在最后
         const dimCodeA =
+          a.dimensionCode ||
           (a.dimensionId ? CONTROLLED_DIMENSION_ROOT_CODES[a.dimensionId] : undefined) ||
           (isControlledConcept(a.dimensionName) ? concept(a.dimensionName as any) : undefined)
         const dimCodeB =
+          b.dimensionCode ||
           (b.dimensionId ? CONTROLLED_DIMENSION_ROOT_CODES[b.dimensionId] : undefined) ||
           (isControlledConcept(b.dimensionName) ? concept(b.dimensionName as any) : undefined)
         const isAContent = dimCodeA === CONTENT_TAGS_CODE
         const isBContent = dimCodeB === CONTENT_TAGS_CODE
         if (isAContent && !isBContent) return 1
         if (!isAContent && isBContent) return -1
-        return a.dimensionName.localeCompare(b.dimensionName, 'zh-CN')
+        return a.dimensionName.localeCompare(b.dimensionName, sortLocale)
       }
-      return a.tagValue.localeCompare(b.tagValue, 'zh-CN')
+      return a.tagValue.localeCompare(b.tagValue, sortLocale)
     })
 
     return result
-  }, [inspectedFileItem, dimIdToName, tagToDimName, activeLanguage, rootCategoryNamesSet])
+  }, [
+    inspectedFileItem,
+    dimIdToName,
+    dimCodeToName,
+    tagToDimName,
+    activeLanguage,
+    rootCategoryNamesSet
+  ])
 
   // 统计已添加和已移除的变更数量
   const changeStats = useMemo(() => {
@@ -1262,13 +1328,15 @@ export const BatchTagView: React.FC<BatchTagViewProps> = ({
                 content: (
                   <div className="flex flex-col h-full w-full overflow-hidden bg-[var(--surface-sidebar)]">
                     {/* 左列固定置顶标题栏 */}
-                    <div className="px-4 py-2.5 border-b border-[var(--surface-band-border)] bg-[var(--surface-panel-header)] shrink-0 flex items-center justify-between gap-2 select-none">
-                      <div className="flex items-center gap-2">
-                        <MaterialIcon icon="category" className="text-sm text-primary" />
-                        <span className="text-xs font-bold text-foreground">{t('分类维度')}</span>
+                    <div className="px-4 py-2.5 border-b border-[var(--surface-band-border)] bg-[var(--surface-panel-header)] shrink-0 flex flex-wrap items-center justify-between gap-2 select-none">
+                      <div className="flex flex-wrap items-center gap-2 min-w-0">
+                        <MaterialIcon icon="category" className="text-sm text-primary shrink-0" />
+                        <span className="text-xs font-bold text-foreground i18n-expand-fit">
+                          {t('分类维度')}
+                        </span>
                         <Badge
                           variant="outline"
-                          className="text-[10px] h-4.5 px-1.5 font-normal text-muted-foreground bg-background"
+                          className="text-[10px] h-4.5 px-1.5 font-normal text-muted-foreground bg-background i18n-expand-fit"
                         >
                           {t('{count} 个根分类', { count: hierarchicalGroups.length })}
                         </Badge>
@@ -1276,24 +1344,24 @@ export const BatchTagView: React.FC<BatchTagViewProps> = ({
 
                       {/* 快捷展开/折叠全部 */}
                       {hierarchicalGroups.length > 0 && (
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex items-center gap-1.5 shrink-0">
                           <button
                             type="button"
                             onClick={handleExpandAll}
-                            className="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground px-2 py-0.5 rounded-lg hover:bg-muted/80 transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground px-2 py-0.5 rounded-lg hover:bg-muted/80 transition-colors cursor-pointer i18n-expand-fit"
                             title={t('展开所有分类维度')}
                           >
-                            <MaterialIcon icon="unfold_more" className="text-xs" />
+                            <MaterialIcon icon="unfold_more" className="text-xs shrink-0" />
                             <span>{t('全部展开')}</span>
                           </button>
                           <span className="text-muted-foreground/30 text-xs">|</span>
                           <button
                             type="button"
                             onClick={handleCollapseAll}
-                            className="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground px-2 py-0.5 rounded-lg hover:bg-muted/80 transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground px-2 py-0.5 rounded-lg hover:bg-muted/80 transition-colors cursor-pointer i18n-expand-fit"
                             title={t('折叠所有分类维度')}
                           >
-                            <MaterialIcon icon="unfold_less" className="text-xs" />
+                            <MaterialIcon icon="unfold_less" className="text-xs shrink-0" />
                             <span>{t('全部折叠')}</span>
                           </button>
                         </div>

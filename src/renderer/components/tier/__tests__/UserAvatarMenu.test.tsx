@@ -5,12 +5,34 @@ import React, { act } from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { UserTier } from '@firefly/shared'
 
-const { mockLogout, mockFetchProfile, mockOpenRulesDialog, mockOpenSettings } = vi.hoisted(() => ({
-  mockLogout: vi.fn().mockResolvedValue(undefined),
-  mockFetchProfile: vi.fn().mockResolvedValue(undefined),
-  mockOpenRulesDialog: vi.fn(),
-  mockOpenSettings: vi.fn()
-}))
+const { mockLogout, mockFetchProfile, mockOpenRulesDialog, mockOpenSettings, regionState } =
+  vi.hoisted(() => ({
+    mockLogout: vi.fn().mockResolvedValue(undefined),
+    mockFetchProfile: vi.fn().mockResolvedValue(undefined),
+    mockOpenRulesDialog: vi.fn(),
+    mockOpenSettings: vi.fn(),
+    regionState: { activeRegion: 'cn' as 'cn' | 'intl' }
+  }))
+
+vi.mock('../../../lib/app-region', () => {
+  const buildSnapshot = () => ({
+    activeRegion: regionState.activeRegion,
+    pendingAuthRegion: null,
+    confirmed: true,
+    source: 'app_env_file',
+    confirmedBy: 'login',
+    accountLinked: true,
+    canSwitchInAuth: false,
+    mountedDbRegion: regionState.activeRegion,
+    startupPhase: 'ready',
+    peerDataStatus: 'absent'
+  })
+  return {
+    useAppRegion: buildSnapshot,
+    getAppRegion: () => regionState.activeRegion,
+    getAppRegionStateSnapshot: buildSnapshot
+  }
+})
 
 vi.mock('../../../stores/tier-store', () => {
   const tierState = {
@@ -62,6 +84,7 @@ import { UserAvatarMenu } from '../UserAvatarMenu'
 describe('UserAvatarMenu - 退出登录功能', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    regionState.activeRegion = 'cn'
   })
 
   it('点击头像展开菜单后，能在右上角看到退出登录按钮', () => {
@@ -94,5 +117,27 @@ describe('UserAvatarMenu - 退出登录功能', () => {
     // 无二次弹窗，直接触发 logout
     expect(confirmSpy).not.toHaveBeenCalled()
     expect(mockLogout).toHaveBeenCalledTimes(1)
+  })
+
+  it('国际版下隐藏微信群与知乎圈子，仅显示 Telegram: @firefly_ai_folder', () => {
+    regionState.activeRegion = 'intl'
+    render(<UserAvatarMenu />)
+
+    fireEvent.click(screen.getByRole('button'))
+
+    expect(screen.getByText('Telegram: @firefly_ai_folder')).toBeDefined()
+    expect(screen.queryByText('扫码加微信群')).toBeNull()
+    expect(screen.queryByText('知乎萤核圈子')).toBeNull()
+  })
+
+  it('国内版下展示知乎萤核圈子与扫码加微信群，不显示 Telegram 入口', () => {
+    regionState.activeRegion = 'cn'
+    render(<UserAvatarMenu />)
+
+    fireEvent.click(screen.getByRole('button'))
+
+    expect(screen.getByText('扫码加微信群')).toBeDefined()
+    expect(screen.getByText('知乎萤核圈子')).toBeDefined()
+    expect(screen.queryByText('Telegram: @firefly_ai_folder')).toBeNull()
   })
 })

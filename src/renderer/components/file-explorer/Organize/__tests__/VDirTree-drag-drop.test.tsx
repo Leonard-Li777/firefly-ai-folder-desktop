@@ -53,6 +53,7 @@ describe('VDirTree Drag & Drop to file and directory', () => {
           {
             id: 10,
             fileId: 10,
+            fileFingerprint: 'fp-10',
             name: '主KV视觉.psd',
             smartName: '主KV视觉.psd',
             relativePath: '主KV视觉.psd'
@@ -64,11 +65,7 @@ describe('VDirTree Drag & Drop to file and directory', () => {
     const onMoveNodeOrFile = vi.fn()
 
     const { getByText } = render(
-      <VDirTree
-        nodes={mockNodes}
-        allowEdit={true}
-        onMoveNodeOrFile={onMoveNodeOrFile}
-      />
+      <VDirTree nodes={mockNodes} allowEdit={true} onMoveNodeOrFile={onMoveNodeOrFile} />
     )
 
     // 目录与文件均应渲染
@@ -128,6 +125,7 @@ describe('VDirTree Drag & Drop to file and directory', () => {
               {
                 id: 101,
                 fileId: 101,
+                fileFingerprint: 'fp-101',
                 name: '第1周.md',
                 smartName: '第1周.md',
                 relativePath: '工作/周报/第1周.md'
@@ -142,11 +140,7 @@ describe('VDirTree Drag & Drop to file and directory', () => {
     const onMoveNodeOrFile = vi.fn()
 
     const { getByText, rerender } = render(
-      <VDirTree
-        nodes={initialNodes}
-        allowEdit={true}
-        onMoveNodeOrFile={onMoveNodeOrFile}
-      />
+      <VDirTree nodes={initialNodes} allowEdit={true} onMoveNodeOrFile={onMoveNodeOrFile} />
     )
 
     // 默认 expand-all 模式下，根目录“工作”、嵌套子目录“周报”及其内部文件“第1周.md”均自动展开可见
@@ -205,6 +199,7 @@ describe('VDirTree Drag & Drop to file and directory', () => {
               {
                 id: 101,
                 fileId: 101,
+                fileFingerprint: 'fp-101',
                 name: '第1周.md',
                 smartName: '第1周.md',
                 relativePath: '工作/周报/第1周.md'
@@ -212,6 +207,7 @@ describe('VDirTree Drag & Drop to file and directory', () => {
               {
                 id: 102,
                 fileId: 102,
+                fileFingerprint: 'fp-102',
                 name: '第2周.md',
                 smartName: '第2周.md',
                 relativePath: '工作/周报/第2周.md'
@@ -223,13 +219,7 @@ describe('VDirTree Drag & Drop to file and directory', () => {
       }
     ]
 
-    rerender(
-      <VDirTree
-        nodes={updatedNodes}
-        allowEdit={true}
-        onMoveNodeOrFile={onMoveNodeOrFile}
-      />
-    )
+    rerender(<VDirTree nodes={updatedNodes} allowEdit={true} onMoveNodeOrFile={onMoveNodeOrFile} />)
 
     // 重点验证：更新后“工作”和“周报”依然保持展开状态，新旧两个文件均在 DOM 中可见（未被折叠隐藏）
     expect(getByText('工作')).toBeInTheDocument()

@@ -29,6 +29,22 @@ vi.mock('../lib/utils', () => ({
   cn: (...args: any[]) => args.filter(Boolean).join(' ')
 }))
 
+vi.mock('../lib/app-region', () => ({
+  getAppRegion: () => 'cn',
+  useAppRegion: () => ({
+    activeRegion: 'cn',
+    pendingAuthRegion: null,
+    confirmed: true,
+    source: 'env_override',
+    confirmedBy: 'offline_license',
+    accountLinked: false,
+    canSwitchInAuth: false,
+    mountedDbRegion: 'cn',
+    startupPhase: 'ready',
+    peerDataStatus: 'absent'
+  })
+}))
+
 vi.mock('../components/welcome/WelcomeWizard', () => ({
   WelcomeWizard: ({ initialStep = 1, onComplete }: any) => (
     <div data-testid="welcome-wizard" data-initial-step={String(initialStep)}>
@@ -149,13 +165,24 @@ vi.mock('../stores/preview-overlay-store', () => ({
   usePreviewOverlayStore: () => ({ filePath: null })
 }))
 vi.mock('../stores/settings-store', () => ({
-  useSettingsStore: Object.assign(() => ({}), {
-    getState: () => ({
-      updateConfig: vi.fn(),
-      updateConfigValue: vi.fn().mockResolvedValue(true),
-      openSettings: vi.fn()
-    })
-  })
+  useSettingsStore: Object.assign(
+    (selector?: (s: any) => any) => {
+      const state = {
+        isSystemSettingsOpen: false,
+        isWorkspaceSettingsOpen: false,
+        openSettings: vi.fn(),
+        closeSettings: vi.fn()
+      }
+      return typeof selector === 'function' ? selector(state) : state
+    },
+    {
+      getState: () => ({
+        updateConfig: vi.fn(),
+        updateConfigValue: vi.fn().mockResolvedValue(true),
+        openSettings: vi.fn()
+      })
+    }
+  )
 }))
 vi.mock('../stores/ai-service-store', () => ({
   useAIServiceStore: Object.assign(

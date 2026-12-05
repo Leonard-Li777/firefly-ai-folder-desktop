@@ -91,7 +91,9 @@ describe('S3：saveBatchTags 返回值透传与错误重抛（规格 §5.5）', 
       await expect(
         result.current.saveBatchTags({
           fileIds: [1],
-          addTags: [{ dimensionId: 140, dimensionName: '视角', viaParentCode: 'builtin.perspective', tagName: '俯视' }]
+          addTags: [
+            { dimensionName: '视角', viaParentCode: 'builtin.perspective', tagName: '俯视' }
+          ]
         })
       ).rejects.toThrow('批量打标失败: disk I/O error')
     })
@@ -117,9 +119,7 @@ describe('S3：saveBatchTags 返回值透传与错误重抛（规格 §5.5）', 
     await act(async () => {
       returned = await result.current.saveBatchTags({
         fileIds: [1, 2],
-        addTags: [
-          { dimensionId: 140, dimensionName: '视角', viaParentCode: 'builtin.perspective', tagName: '俯视' }
-        ]
+        addTags: [{ dimensionName: '视角', viaParentCode: 'builtin.perspective', tagName: '俯视' }]
       })
     })
 

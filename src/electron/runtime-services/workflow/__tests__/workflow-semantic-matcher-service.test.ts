@@ -92,7 +92,7 @@ describe('WorkflowSemanticMatcherService (Stage B)', () => {
         icon: 'dollar',
         is_active: 1
       }
-    ]
+    ] as unknown as LocalWorkflowRecord[]
 
     vi.spyOn(ConfigDbManager, 'getInstance').mockReturnValue({
       getCurrentLanguage: () => 'zh-CN',
@@ -347,7 +347,8 @@ describe('WorkflowSemanticMatcherService (Stage B)', () => {
     // 2. 根盘符安全兜底
     const reqRoot: WorkflowSemanticsScoreRequest = {
       probeSeq: 11,
-      dirPath: 'C:\\'
+      dirPath: 'C:\\',
+      countsByExt: {}
     }
     const textRoot = m.buildDirectorySemanticText(reqRoot)
     expect(textRoot).toContain('工作目录：C:')
@@ -459,7 +460,7 @@ describe('WorkflowSemanticMatcherService (Stage B)', () => {
       category: 'office',
       icon: 'folder',
       is_active: 1
-    }))
+    })) as unknown as LocalWorkflowRecord[]
 
     vi.spyOn(ConfigDbManager, 'getInstance').mockReturnValue({
       getCurrentLanguage: () => 'zh-CN',
@@ -505,7 +506,7 @@ describe('WorkflowSemanticMatcherService (Stage B)', () => {
         category: 'office',
         icon: 'folder',
         is_active: 1
-      }))
+      })) as unknown as LocalWorkflowRecord[]
 
       vi.spyOn(ConfigDbManager, 'getInstance').mockReturnValue({
         getCurrentLanguage: () => 'zh-CN',

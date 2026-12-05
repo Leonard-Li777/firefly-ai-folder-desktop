@@ -154,7 +154,7 @@ describe('aggregateVideoSegmentSafetyAfterCompletion', () => {
         sensitive_types: ['色情'],
         mosaic_level: 2,
         nsfw_completeness: 'partial'
-      },
+      } as any,
       queueFtsSync
     })
 
@@ -190,7 +190,7 @@ describe('aggregateVideoSegmentSafetyAfterCompletion', () => {
     if (resolveControlledTagCode('保密')) {
       expect(securityRows[0].tag_code).toBe(resolveControlledTagCode('保密'))
     }
-    expect(codes).toContain(concept(CANONICAL_NAMES.HAS_MOSAIC))
+    expect(codes).toContain(concept(CANONICAL_NAMES.HAS_MOSAIC as Parameters<typeof concept>[0]))
     expect(codes).toContain(concept('色情'))
     expect(codes).not.toContain(concept('全年龄'))
   })
@@ -223,7 +223,7 @@ describe('aggregateVideoSegmentSafetyAfterCompletion', () => {
         sensitive_types: ['血腥'],
         mosaic_level: 1,
         nsfw_completeness: 'partial'
-      }
+      } as any
     })
 
     expect(res.escalatedRating).toBeUndefined()
@@ -242,7 +242,7 @@ describe('aggregateVideoSegmentSafetyAfterCompletion', () => {
       )
       .all(fp, DIMENSION_CODES.SECURITY_LEVEL) as Array<{ tag_code: string }>
     expect(securityRows.length).toBe(0)
-    expect(codes).toContain(concept(CANONICAL_NAMES.THIN_MOSAIC))
+    expect(codes).toContain(concept(CANONICAL_NAMES.THIN_MOSAIC as Parameters<typeof concept>[0]))
   })
 
   it('严格「全年龄」延迟补标门控：仅在全部切片完成、音轨未截断且插件未禁用时补标', async () => {
@@ -268,7 +268,7 @@ describe('aggregateVideoSegmentSafetyAfterCompletion', () => {
       db,
       fileFingerprint: fpTruncAudio,
       enableNsfwPerception: true,
-      perception: { nsfw_completeness: 'partial' }
+      perception: { nsfw_completeness: 'partial' } as any
     })
     expect(resA.backfilledAllAges).toBe(false)
     expect(readPerception(db, fpTruncAudio).content_rating).toBeUndefined()
@@ -296,7 +296,7 @@ describe('aggregateVideoSegmentSafetyAfterCompletion', () => {
       db,
       fileFingerprint: fpDisabled,
       enableNsfwPerception: true,
-      perception: { nsfw_completeness: 'partial' }
+      perception: { nsfw_completeness: 'partial' } as any
     })
     expect(resB.backfilledAllAges).toBe(false)
     expect(readTagCodes(db, fpDisabled)).not.toContain(concept('全年龄'))
@@ -323,7 +323,7 @@ describe('aggregateVideoSegmentSafetyAfterCompletion', () => {
       db,
       fileFingerprint: fpComplete,
       enableNsfwPerception: true,
-      perception: { nsfw_completeness: 'partial' }
+      perception: { nsfw_completeness: 'partial' } as any
     })
     expect(resC.backfilledAllAges).toBe(true)
     const perceptionC = readPerception(db, fpComplete)
@@ -347,7 +347,7 @@ describe('aggregateVideoSegmentSafetyAfterCompletion', () => {
       db,
       fileFingerprint: fpUnknownDur,
       enableNsfwPerception: true,
-      perception: { nsfw_completeness: 'partial' }
+      perception: { nsfw_completeness: 'partial' } as any
     })
     expect(resD.backfilledAllAges).toBe(false)
     expect(readTagCodes(db, fpUnknownDur)).not.toContain(concept('全年龄'))
@@ -373,7 +373,7 @@ describe('aggregateVideoSegmentSafetyAfterCompletion', () => {
       db,
       fileFingerprint: fpTruncVisual,
       enableNsfwPerception: true,
-      perception: { nsfw_completeness: 'partial', video_truncated: true }
+      perception: { nsfw_completeness: 'partial', video_truncated: true } as any
     })
     expect(resE.backfilledAllAges).toBe(false)
     expect(readPerception(db, fpTruncVisual).video_truncated).toBe(true)
@@ -410,7 +410,7 @@ describe('aggregateVideoSegmentSafetyAfterCompletion', () => {
         sensitive_types: ['色情', '血腥'],
         nsfw_tags: ['露骨性行为', '血腥暴力', 'R-18G'],
         nsfw_completeness: 'partial'
-      },
+      } as any,
       resolveControlledCode: lemma => (lemma === '血腥暴力' ? 'hownet.99990001.v' : undefined)
     })
 

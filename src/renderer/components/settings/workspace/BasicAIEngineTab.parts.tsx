@@ -366,9 +366,9 @@ export const VideoCostLegend: React.FC<VideoCostLegendProps> = ({
 }) => (
   <div
     data-testid={testId}
-    className="flex items-center justify-between text-[11px] text-muted-foreground pt-0.5 flex-wrap gap-2"
+    className="flex items-center justify-between text-[11px] text-muted-foreground pt-1 flex-wrap gap-x-4 gap-y-1.5"
   >
-    <div className="flex items-center gap-3 flex-wrap">
+    <div className="flex items-center gap-x-4 gap-y-1 flex-wrap">
       <span>
         🖼️ {t('画面 AI 理解')}:{' '}
         <strong className="text-foreground">{t('约 {sec} 秒', { sec: visualSec })}</strong> (
@@ -472,17 +472,19 @@ export const VideoAnalysisEstimateCard: React.FC<VideoAnalysisEstimateCardProps>
           : t('涵盖整部电影与超长录屏')
 
     return (
-      <div className="p-4 rounded-xl bg-card border border-border shadow-xs space-y-4">
+      <div className="p-4 rounded-xl bg-card border border-border shadow-xs space-y-5">
         {/* 第 1 项（控制源）：每个视频分析时长上限 */}
-        <div className="space-y-2">
-          <div className="flex items-center justify-between flex-wrap gap-2">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-foreground">{t('每个视频分析时长上限')}</span>
-              <span className="text-[10px] px-2 py-0.5 rounded-full font-medium bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between flex-wrap gap-x-3 gap-y-1.5">
+            <div className="flex flex-wrap items-center gap-2 min-w-0">
+              <span className="text-xs font-bold text-foreground i18n-wrap-text">
+                {t('每个视频分析时长上限')}
+              </span>
+              <span className="text-[10px] px-2 py-0.5 rounded-md font-medium bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 i18n-truncate max-w-full">
                 {t('5 分钟一档 · 最长 3 小时')}
               </span>
             </div>
-            <div className="flex items-baseline gap-1">
+            <div className="flex items-baseline gap-1 shrink-0">
               <span className="text-sm font-extrabold font-mono text-primary">
                 {fullVideoMins} {t('分钟')}
               </span>
@@ -548,17 +550,20 @@ export const VideoAnalysisEstimateCard: React.FC<VideoAnalysisEstimateCardProps>
         </div>
 
         {/* 第 2 项（对比项 A）：单视频首次整理耗时预估 */}
-        <div className="space-y-2 pt-3 border-t border-border/30">
-          <div className="flex items-center justify-between flex-wrap gap-2">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-foreground">
+        <div className="space-y-2.5 pt-3.5 border-t border-border/30">
+          <div className="flex items-center justify-between flex-wrap gap-x-3 gap-y-1.5">
+            <div className="flex flex-wrap items-center gap-2 min-w-0">
+              <span className="text-xs font-bold text-foreground i18n-wrap-text">
                 {t('单视频首次整理耗时预估')}
               </span>
-              <span className="text-[10px] px-2 py-0.5 rounded-full font-medium bg-primary/10 text-primary border border-primary/20">
+              <span
+                title={t('以每 5 分钟视频分析基准测算')}
+                className="text-[10px] px-2 py-0.5 rounded-md font-medium bg-primary/10 text-primary border border-primary/20 i18n-truncate max-w-full"
+              >
                 {t('以每 5 分钟视频分析基准测算')}
               </span>
             </div>
-            <div className="flex items-baseline gap-1">
+            <div className="flex items-baseline gap-1 shrink-0">
               <span className="text-sm font-extrabold font-mono text-primary">
                 {est.minSec} ~ {est.maxSec} {t('秒')}
               </span>
@@ -598,15 +603,17 @@ export const VideoAnalysisEstimateCard: React.FC<VideoAnalysisEstimateCardProps>
         </div>
 
         {/* 第 3 项（对比项 B）：按整片时长测算 */}
-        <div className="space-y-2 pt-3 border-t border-border/30">
-          <div className="flex items-center justify-between flex-wrap gap-2">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-foreground">{t('按整片时长测算')}</span>
-              <span className="text-[10px] px-2 py-0.5 rounded-full font-medium bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
+        <div className="space-y-2.5 pt-3.5 border-t border-border/30">
+          <div className="flex items-center justify-between flex-wrap gap-x-3 gap-y-1.5">
+            <div className="flex flex-wrap items-center gap-2 min-w-0">
+              <span className="text-xs font-bold text-foreground i18n-wrap-text">
+                {t('按整片时长测算')}
+              </span>
+              <span className="text-[10px] px-2 py-0.5 rounded-md font-medium bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20 i18n-expand-fit">
                 {t('上限 {mins} 分钟', { mins: fullVideoMins })}
               </span>
             </div>
-            <div className="flex items-baseline gap-1">
+            <div className="flex items-baseline gap-1 shrink-0">
               <span className="text-sm font-extrabold font-mono text-primary">
                 {fullEst.minSec} ~ {fullEst.maxSec} {t('秒')}
               </span>
@@ -660,9 +667,9 @@ export const VideoAnalysisEstimateCard: React.FC<VideoAnalysisEstimateCardProps>
         {safeDurationSec > 300 && (
           <div
             data-testid="video-fast-first-slice-guide"
-            className="p-2.5 rounded-lg bg-sky-500/10 border border-sky-500/20 text-[11px] text-sky-700 dark:text-sky-300 flex items-start justify-between gap-3"
+            className="p-3 rounded-lg bg-sky-500/10 border border-sky-500/20 text-[11px] text-sky-700 dark:text-sky-300 flex flex-wrap items-start justify-between gap-2.5"
           >
-            <p className="leading-relaxed">
+            <p className="leading-relaxed min-w-[220px] flex-1 i18n-wrap-text">
               {t(
                 '为避免长视频卡住其它文件，超过 5 分钟的视频首次会先分析开头 5 分钟并快速出结果；剩余部分（至您设定的 {mins} 分钟上限）会在电脑空闲时自动补全，导入新文件时会自动让路。',
                 { mins: fullVideoMins }
@@ -672,7 +679,7 @@ export const VideoAnalysisEstimateCard: React.FC<VideoAnalysisEstimateCardProps>
               type="button"
               size="sm"
               variant="ghost"
-              className="h-6 px-2 text-[11px] text-sky-700 dark:text-sky-300 hover:bg-sky-500/15 shrink-0 font-semibold"
+              className="h-6 px-2 text-[11px] text-sky-700 dark:text-sky-300 hover:bg-sky-500/15 ml-auto font-semibold i18n-expand-fit"
               onClick={() => onNavigateTab?.('pending_backfill')}
             >
               {t('查看待补分析文件')} →

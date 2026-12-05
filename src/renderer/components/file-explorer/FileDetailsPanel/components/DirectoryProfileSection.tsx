@@ -1054,7 +1054,7 @@ const DirectoryProfileSectionComponent: React.FC<{
                               type="button"
                               onClick={handleApplyTemplateToFiles}
                               disabled={applyingTemplate}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-primary/40 bg-primary/10 hover:bg-primary/20 text-primary text-xs font-medium transition-all duration-200 disabled:opacity-50 cursor-pointer"
+                              className="inline-flex items-center gap-1.5 max-w-full text-left px-2.5 py-1 rounded-md border border-primary/40 bg-primary/10 hover:bg-primary/20 text-primary text-xs font-medium transition-all duration-200 disabled:opacity-50 cursor-pointer"
                               title={
                                 getEffectiveInheritMode('namingTemplate') === 'current_only'
                                   ? t('仅为当前目录直属的已分析文件重新应用该命名模板')
@@ -1063,9 +1063,12 @@ const DirectoryProfileSectionComponent: React.FC<{
                             >
                               <MaterialIcon
                                 icon={applyingTemplate ? 'sync' : 'auto_fix_high'}
-                                className={cn('text-sm', applyingTemplate && 'animate-spin')}
+                                className={cn(
+                                  'text-sm shrink-0',
+                                  applyingTemplate && 'animate-spin'
+                                )}
                               />
-                              <span>
+                              <span className="min-w-0 i18n-wrap-text">
                                 {applyingTemplate
                                   ? t('应用中...')
                                   : getEffectiveInheritMode('namingTemplate') === 'current_only'

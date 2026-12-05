@@ -437,6 +437,7 @@ describe('dimension-tree-utils - buildDimensionTree', () => {
           dimensionName: '文件格式',
           tagValue: 'PNG',
           fileCount: 5,
+          level: 0,
           isMultiSelect: false
         }
       ],
@@ -456,6 +457,7 @@ describe('dimension-tree-utils - buildDimensionTree', () => {
           dimensionName: '子格式',
           tagValue: 'APNG',
           fileCount: 2,
+          level: 1,
           isMultiSelect: false
         }
       ],
@@ -499,6 +501,7 @@ describe('dimension-tree-utils - getVisibleAndHiddenTags', () => {
         dimensionName: '测试维度',
         tagValue: '有文件',
         fileCount: 8,
+        level: 0,
         isMultiSelect: false
       },
       {
@@ -507,6 +510,7 @@ describe('dimension-tree-utils - getVisibleAndHiddenTags', () => {
         dimensionName: '测试维度',
         tagValue: '无文件',
         fileCount: 0,
+        level: 0,
         isMultiSelect: false
       }
     ],
@@ -543,6 +547,7 @@ describe('dimension-tree-utils - getSelectedTagsFromSet', () => {
           tagValue: '图片',
           code: 'builtin.image',
           fileCount: 10,
+          level: 0,
           isMultiSelect: false
         }
       ],
@@ -1225,6 +1230,7 @@ describe('migrateTagKeysAcrossScale 跨刻度自愈与全覆盖不变式测试',
             tagValue: '文档',
             code: 'omw.document',
             fileCount: 15,
+            level: 0,
             isMultiSelect: false
           }
         ],
@@ -1245,6 +1251,7 @@ describe('migrateTagKeysAcrossScale 跨刻度自愈与全覆盖不变式测试',
             tagValue: '中文',
             code: 'omw.chinese',
             fileCount: 10,
+            level: 1,
             isMultiSelect: false
           }
         ],
@@ -1370,6 +1377,7 @@ describe('migrateTagKeysAcrossScale 跨刻度自愈与全覆盖不变式测试',
       tagValue: '漫画',
       code: 'omw.06780678.n',
       fileCount: 10,
+      level: 0,
       isMultiSelect: false
     }
     const mangaTagEbook = {
@@ -1379,6 +1387,7 @@ describe('migrateTagKeysAcrossScale 跨刻度自愈与全覆盖不变式测试',
       tagValue: '漫画',
       code: 'omw.06780678.n',
       fileCount: 5,
+      level: 0,
       isMultiSelect: false
     }
 
@@ -1414,6 +1423,7 @@ describe('migrateTagKeysAcrossScale 跨刻度自愈与全覆盖不变式测试',
             tagValue: '黑白',
             code: 'omw.monochrome',
             fileCount: 10,
+            level: 1,
             isMultiSelect: false
           }
         ],
@@ -1434,6 +1444,7 @@ describe('migrateTagKeysAcrossScale 跨刻度自愈与全覆盖不变式测试',
             tagValue: '热血',
             code: 'omw.action',
             fileCount: 5,
+            level: 1,
             isMultiSelect: false
           }
         ],
@@ -1509,6 +1520,7 @@ describe('migrateTagKeysAcrossScale 跨刻度自愈与全覆盖不变式测试',
             tagValue: '文档',
             code: 'omw.document',
             fileCount: 15,
+            level: 0,
             isMultiSelect: false
           },
           {
@@ -1518,6 +1530,7 @@ describe('migrateTagKeysAcrossScale 跨刻度自愈与全覆盖不变式测试',
             tagValue: '电子书',
             code: 'omw.ebook',
             fileCount: 12,
+            level: 0,
             isMultiSelect: false
           }
         ],
@@ -1538,6 +1551,7 @@ describe('migrateTagKeysAcrossScale 跨刻度自愈与全覆盖不变式测试',
             tagValue: '德语',
             code: 'omw.german',
             fileCount: 5,
+            level: 1,
             viaParentCode: 'builtin.language_segmentation',
             isMultiSelect: false
           }
@@ -1547,17 +1561,17 @@ describe('migrateTagKeysAcrossScale 跨刻度自愈与全覆盖不变式测试',
     ]
 
     const tree = buildDimensionTree(fileTypeGroups, null, null, 0, 3)
-    const docLangDim = tree[0].childTags.get('文档')[0]
-    const ebookLangDim = tree[0].childTags.get('电子书')[0]
+    const docLangDim = tree[0].childTags!.get('文档')![0]
+    const ebookLangDim = tree[0].childTags!.get('电子书')![0]
 
-    const docGerman = docLangDim.tags.find(t => t.tagValue === '德语')
-    const ebookGerman = ebookLangDim.tags.find(t => t.tagValue === '德语')
+    const docGerman = docLangDim.tags.find(t => t.tagValue === '德语')!
+    const ebookGerman = ebookLangDim.tags.find(t => t.tagValue === '德语')!
 
     const docKey = makeTagKey(
       docGerman.dimensionId,
       docGerman.tagValue,
       '文档',
-      docGerman.viaParentCode,
+      docGerman.viaParentCode ?? undefined,
       docGerman.isLifted === true,
       docGerman.codePath
     )
@@ -1566,7 +1580,7 @@ describe('migrateTagKeysAcrossScale 跨刻度自愈与全覆盖不变式测试',
       ebookGerman.dimensionId,
       ebookGerman.tagValue,
       '电子书',
-      ebookGerman.viaParentCode,
+      ebookGerman.viaParentCode ?? undefined,
       ebookGerman.isLifted === true,
       ebookGerman.codePath
     )
@@ -1614,6 +1628,8 @@ describe('migrateTagKeysAcrossScale 跨刻度自愈与全覆盖不变式测试',
         tags: [
           {
             dimensionId: 11,
+            dimensionName: '语言细分',
+            level: 1,
             tagValue: '德语',
             code: 'omw.german',
             viaParentCode: 'builtin.language_segmentation',
@@ -2878,7 +2894,7 @@ describe('PRD-0058 / Branch Dimension Node Isolation & Count SSOT - 跨分支同
       28,
       absorbedChild!.tagValue,
       '自然景观',
-      absorbedChild!.viaParentCode,
+      absorbedChild!.viaParentCode ?? undefined,
       false,
       absorbedChild!.codePath
     )

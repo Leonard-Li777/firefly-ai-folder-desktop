@@ -135,7 +135,7 @@ describe('FileDao Video Segments 读时派生与原子状态机测试 (FIN-01 / 
     seg = fileDao.getVideoSegments('file_video_1')[0]
     expect(seg.status).toBe('failed')
     expect(seg.attempt_count).toBe(3)
-    expect(seg.error_message).toBe('decode_err_3')
+    expect((seg as any).error_message).toBe('decode_err_3')
 
     // 熔断后无法再被认领
     expect(fileDao.markVideoSegmentProcessing('file_video_1', 1)).toBe(false)

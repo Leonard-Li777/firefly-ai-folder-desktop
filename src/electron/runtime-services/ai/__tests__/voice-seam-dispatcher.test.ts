@@ -197,11 +197,11 @@ describe('VoiceSeamDispatcher (Ticket 04) 语音中继调度与 PCM 流式测试
 
   describe('synthesizeStream 与 synthesizeToWav (流式与整段合成)', () => {
     it('未激活 TTS 插件时抛出强类型 VoiceSeamError(NO_ACTIVE_PLUGIN)', async () => {
-      const generator = voiceSeamDispatcher.synthesizeStream('测试文本')
+      const generator = voiceSeamDispatcher.synthesizeStream('测试文本')[Symbol.asyncIterator]()
       await expect(generator.next()).rejects.toThrow(VoiceSeamError)
 
       try {
-        const gen2 = voiceSeamDispatcher.synthesizeStream('测试文本')
+        const gen2 = voiceSeamDispatcher.synthesizeStream('测试文本')[Symbol.asyncIterator]()
         await gen2.next()
       } catch (err: any) {
         expect(err.code).toBe('NO_ACTIVE_PLUGIN')
@@ -281,11 +281,11 @@ describe('VoiceSeamDispatcher (Ticket 04) 语音中继调度与 PCM 流式测试
         backend_type: 'omni_onnx'
       }
 
-      const emptyGen = voiceSeamDispatcher.synthesizeStream('   ')
+      const emptyGen = voiceSeamDispatcher.synthesizeStream('   ')[Symbol.asyncIterator]()
       await expect(emptyGen.next()).rejects.toThrow(VoiceSeamError)
 
       try {
-        const g2 = voiceSeamDispatcher.synthesizeStream('')
+        const g2 = voiceSeamDispatcher.synthesizeStream('')[Symbol.asyncIterator]()
         await g2.next()
       } catch (err: any) {
         expect(err.code).toBe('EMPTY_TEXT')
@@ -331,15 +331,19 @@ describe('VoiceSeamDispatcher (Ticket 04) 语音中继调度与 PCM 流式测试
       const controller = new AbortController()
       controller.abort()
 
-      const gen = voiceSeamDispatcher.synthesizeStream('测试即刻中止', {
-        signal: controller.signal
-      })
+      const gen = voiceSeamDispatcher
+        .synthesizeStream('测试即刻中止', {
+          signal: controller.signal
+        })
+        [Symbol.asyncIterator]()
       await expect(gen.next()).rejects.toThrow(VoiceSeamError)
 
       try {
-        const g2 = voiceSeamDispatcher.synthesizeStream('测试即刻中止', {
-          signal: controller.signal
-        })
+        const g2 = voiceSeamDispatcher
+          .synthesizeStream('测试即刻中止', {
+            signal: controller.signal
+          })
+          [Symbol.asyncIterator]()
         await g2.next()
       } catch (err: any) {
         expect(err.code).toBe('ABORTED')

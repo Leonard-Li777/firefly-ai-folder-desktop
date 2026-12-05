@@ -90,6 +90,7 @@ describe('useOrganizeRescue 深度找补：保留既有文件与每批次动态�
   const existingFile = {
     id: 1,
     fileId: 1,
+    fileFingerprint: 'fp-1',
     name: '已归类文档.pdf',
     smartName: '已归类文档.pdf',
     path: '/workspace/已归类文档.pdf',
@@ -100,6 +101,7 @@ describe('useOrganizeRescue 深度找补：保留既有文件与每批次动态�
   const rescueFile1 = {
     id: 2,
     fileId: 2,
+    fileFingerprint: 'fp-2',
     name: '待找补1.pdf',
     smartName: '待找补1.pdf',
     path: '/workspace/待找补1.pdf',
@@ -110,6 +112,7 @@ describe('useOrganizeRescue 深度找补：保留既有文件与每批次动态�
   const rescueFile2 = {
     id: 3,
     fileId: 3,
+    fileFingerprint: 'fp-3',
     name: '待找补2.pdf',
     smartName: '待找补2.pdf',
     path: '/workspace/待找补2.pdf',
@@ -120,6 +123,8 @@ describe('useOrganizeRescue 深度找补：保留既有文件与每批次动态�
   const outlineTree: VirtualDirectoryNode[] = [
     {
       name: '技术资料',
+      parent: null,
+      totalSize: 0,
       files: [],
       subdirectories: [],
       fileCount: 0
@@ -232,7 +237,7 @@ describe('useOrganizeRescue 深度找补：保留既有文件与每批次动态�
     expect(getUnclassifiedFiles()).toEqual(['待找补1.pdf', '待找补2.pdf'])
 
     // 2. 点击「生成式 AI 深度找补」
-    let rescuePromise: Promise<void>
+    let rescuePromise: Promise<any>
     act(() => {
       rescuePromise = result.current.handleRescue(true)
     })
@@ -342,12 +347,16 @@ describe('useOrganizeRescue 深度找补：保留既有文件与每批次动态�
       finalTree: [
         {
           name: '技术资料',
+          parent: null,
+          totalSize: 0,
           files: [{ ...existingFile }],
           subdirectories: [],
           fileCount: 1
         },
         {
           name: SENTINEL_NAMES.UNCLASSIFIED,
+          parent: null,
+          totalSize: 0,
           files: [{ ...rescueFile1 }, { ...rescueFile2 }],
           subdirectories: [],
           fileCount: 2
@@ -356,6 +365,8 @@ describe('useOrganizeRescue 深度找补：保留既有文件与每批次动态�
       draftTree: [
         {
           name: '技术资料',
+          parent: null,
+          totalSize: 0,
           files: [{ ...existingFile }],
           subdirectories: [],
           fileCount: 1
@@ -370,7 +381,7 @@ describe('useOrganizeRescue 深度找补：保留既有文件与每批次动态�
 
     const { result } = renderHook(() => useOrganizeState(), { wrapper })
 
-    let rescuePromise: Promise<void>
+    let rescuePromise: Promise<any>
     act(() => {
       rescuePromise = result.current.handleRescue(true)
     })
@@ -443,12 +454,16 @@ describe('useOrganizeRescue 深度找补：保留既有文件与每批次动态�
       finalTree: [
         {
           name: '技术资料',
+          parent: null,
+          totalSize: 0,
           files: [{ ...existingFile }],
           subdirectories: [],
           fileCount: 1
         },
         {
           name: SENTINEL_NAMES.UNCLASSIFIED,
+          parent: null,
+          totalSize: 0,
           files: [{ ...rescueFile1 }, { ...rescueFile2 }],
           subdirectories: [],
           fileCount: 2
@@ -457,6 +472,8 @@ describe('useOrganizeRescue 深度找补：保留既有文件与每批次动态�
       draftTree: [
         {
           name: '技术资料',
+          parent: null,
+          totalSize: 0,
           files: [{ ...existingFile }],
           subdirectories: [],
           fileCount: 1
@@ -478,27 +495,31 @@ describe('useOrganizeRescue 深度找补：保留既有文件与每批次动态�
 
     // 模拟第 1 批次进度回调更新 finalTree（此时仍在找补中）
     act(() => {
-      mockIpcRenderer.emit('virtual-directory/reorganize-progress', {}, {
-        stage: 'ai-calling',
-        currentStep: 1,
-        totalSteps: 2,
-        isRescue: true,
-        message: '正在处理批次 1/2...',
-        currentTreePreview: [
-          {
-            name: '技术资料',
-            files: [{ fileId: 2, smartName: '待找补1.pdf' }],
-            subdirectories: [],
-            fileCount: 1
-          },
-          {
-            name: SENTINEL_NAMES.UNCLASSIFIED,
-            files: [{ fileId: 3, smartName: '待找补2.pdf' }],
-            subdirectories: [],
-            fileCount: 1
-          }
-        ]
-      })
+      mockIpcRenderer.emit(
+        'virtual-directory/reorganize-progress',
+        {},
+        {
+          stage: 'ai-calling',
+          currentStep: 1,
+          totalSteps: 2,
+          isRescue: true,
+          message: '正在处理批次 1/2...',
+          currentTreePreview: [
+            {
+              name: '技术资料',
+              files: [{ fileId: 2, smartName: '待找补1.pdf' }],
+              subdirectories: [],
+              fileCount: 1
+            },
+            {
+              name: SENTINEL_NAMES.UNCLASSIFIED,
+              files: [{ fileId: 3, smartName: '待找补2.pdf' }],
+              subdirectories: [],
+              fileCount: 1
+            }
+          ]
+        }
+      )
     })
 
     // 关键断言 2：批次进度刷新 finalTree 期间，仍不得并发触发新的 reorganize

@@ -70,8 +70,8 @@ describe('Ticket 06: 有界停机原语与全局停机抑制映射', () => {
     mockEngineBridge = {
       isProcessTreeExited: vi.fn(() => false),
       stopProcessTree: vi.fn(async () => {}),
-      forceKillOldGeneration: vi.fn(async () => 'killed'),
-      awaitProcessTreeExit: vi.fn(async () => 'exited'),
+      forceKillOldGeneration: vi.fn(async () => 'killed' as const),
+      awaitProcessTreeExit: vi.fn(async () => 'exited' as const),
       onProcessTreeExit: vi.fn((identity: ProcessTreeIdentity, cb: () => void) => {
         const key = `${identity.pid}_${identity.startTimeMs}`
         exitCallbackMap.set(key, cb)

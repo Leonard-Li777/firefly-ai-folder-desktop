@@ -251,7 +251,9 @@ html:lang(en)
         [class*='p-2']
       ):not([class*='min-w-0']):not([class*='rounded-full']):not(:has(.sr-only)):not(
         [class*='material-icons']
-      ):not([class*='text-xs']):not([class*='h-7']):not([class*='truncate'])
+      ):not([class*='text-xs']):not([class*='text-[9px]']):not([class*='text-[10px]']):not(
+        [class*='text-[11px]']
+      ):not([class*='h-7']):not([class*='truncate']):not([class*='i18n-expand-fit'])
   ),
 html:lang(de)
   :where(
@@ -261,7 +263,9 @@ html:lang(de)
         [class*='p-2']
       ):not([class*='min-w-0']):not([class*='rounded-full']):not(:has(.sr-only)):not(
         [class*='material-icons']
-      ):not([class*='text-xs']):not([class*='h-7']):not([class*='truncate'])
+      ):not([class*='text-xs']):not([class*='text-[9px]']):not([class*='text-[10px]']):not(
+        [class*='text-[11px]']
+      ):not([class*='h-7']):not([class*='truncate']):not([class*='i18n-expand-fit'])
   ),
 html:lang(es)
   :where(
@@ -271,7 +275,9 @@ html:lang(es)
         [class*='p-2']
       ):not([class*='min-w-0']):not([class*='rounded-full']):not(:has(.sr-only)):not(
         [class*='material-icons']
-      ):not([class*='text-xs']):not([class*='h-7']):not([class*='truncate'])
+      ):not([class*='text-xs']):not([class*='text-[9px]']):not([class*='text-[10px]']):not(
+        [class*='text-[11px]']
+      ):not([class*='h-7']):not([class*='truncate']):not([class*='i18n-expand-fit'])
   ),
 html:lang(fr)
   :where(
@@ -281,7 +287,9 @@ html:lang(fr)
         [class*='p-2']
       ):not([class*='min-w-0']):not([class*='rounded-full']):not(:has(.sr-only)):not(
         [class*='material-icons']
-      ):not([class*='text-xs']):not([class*='h-7']):not([class*='truncate'])
+      ):not([class*='text-xs']):not([class*='text-[9px]']):not([class*='text-[10px]']):not(
+        [class*='text-[11px]']
+      ):not([class*='h-7']):not([class*='truncate']):not([class*='i18n-expand-fit'])
   ),
 html:lang(en) :where(.btn:not([class*='min-w-0']):not([class*='text-xs']):not([class*='truncate'])),
 html:lang(de) :where(.btn:not([class*='min-w-0']):not([class*='text-xs']):not([class*='truncate'])),

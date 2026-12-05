@@ -83,6 +83,7 @@ describe('FileList search-list 模式滚动条内缩防抢 hover', () => {
       <FileList
         files={mockFiles as any}
         directories={[]}
+        currentPath="D:/"
         selectedFiles={[]}
         activeItem={null}
         onFileSelect={vi.fn()}

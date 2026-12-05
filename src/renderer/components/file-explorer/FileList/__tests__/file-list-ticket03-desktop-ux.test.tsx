@@ -12,11 +12,13 @@ import { toast } from '../../../common/Toast'
 import type { FileType } from '../types'
 
 const makeFile = (name: string, idx: number, extra: Partial<FileType> = {}): FileType => ({
-  id: idx + 1,
+  id: String(idx + 1),
   name,
   path: `D:\\ws\\${name}`,
+  parentPath: 'D:\\ws',
   size: 1024 * (idx + 1),
   extension: name.includes('.') ? name.split('.').pop() || '' : '',
+  modifiedAt: new Date(),
   isDirectory: false,
   status: 1,
   isAnalyzed: true,
@@ -40,12 +42,12 @@ describe('Ticket 03 — Desktop UX (QuickLook, Keyboard, Native Drag, FloatingSe
     }
     usePreviewOverlayStore.setState({
       isOpen: false,
-      filePath: null,
+      filePath: '',
       fileName: '',
-      fileExt: '',
+      extension: '',
       currentTime: undefined,
       highlightRange: undefined,
-      activePageId: null,
+      activePageId: '',
       isQuickLookActive: false,
       quickLookRestoreMode: null,
       pageStates: {}
@@ -60,7 +62,7 @@ describe('Ticket 03 — Desktop UX (QuickLook, Keyboard, Native Drag, FloatingSe
     it('closed ↔ fullscreen 切换不污染持久化 preview_mode', () => {
       const setItemSpy = vi.spyOn(Storage.prototype, 'setItem')
       usePreviewOverlayStore.setState({
-        pageStates: { 'real-directory': { mode: 'closed', splitWidth: 480 } }
+        pageStates: { 'real-directory': { mode: 'closed' } }
       })
 
       usePreviewOverlayStore
@@ -95,7 +97,7 @@ describe('Ticket 03 — Desktop UX (QuickLook, Keyboard, Native Drag, FloatingSe
     it('split ↔ fullscreen 切换后恢复 split 且不写入 localStorage', () => {
       const setItemSpy = vi.spyOn(Storage.prototype, 'setItem')
       usePreviewOverlayStore.setState({
-        pageStates: { 'analyzed-directory': { mode: 'split', splitWidth: 500 } }
+        pageStates: { 'analyzed-directory': { mode: 'split' } }
       })
 
       usePreviewOverlayStore

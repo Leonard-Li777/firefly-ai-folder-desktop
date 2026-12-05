@@ -35,7 +35,11 @@ import {
   createBenchSandbox
 } from '../../../scripts/bench/fixtures'
 import { evaluateRelativeRegressionReport } from '../../../scripts/bench/ci-regression-gate.mjs'
-import type { BenchReport, BenchScenarioId, BenchScenarioResult } from '../../../scripts/bench/types'
+import type {
+  BenchReport,
+  BenchScenarioId,
+  BenchScenarioResult
+} from '../../../scripts/bench/types'
 
 const DESKTOP_ROOT = path.resolve(__dirname, '..', '..', '..')
 const createdDirs: string[] = []
@@ -95,7 +99,9 @@ beforeAll(async () => {
     { cwd: DESKTOP_ROOT, timeoutMs: 60_000 }
   )
   if (compileRes.status !== 0) {
-    throw new Error(`[beforeAll] 编译 bench harness 失败: ${compileRes.stderr || compileRes.stdout}`)
+    throw new Error(
+      `[beforeAll] 编译 bench harness 失败: ${compileRes.stderr || compileRes.stdout}`
+    )
   }
 }, 60_000)
 
@@ -128,13 +134,20 @@ function makeMockScenario(
           byModule: { fs: { count: syncIoCount, totalMs: syncIoMs, totalCallMs: 1, maxMs: 6 } },
           topCallSites: [
             {
-              callSite: 'apps/desktop/src/electron/runtime-services/filesystem/file-watcher-service.ts:369',
+              callSite:
+                'apps/desktop/src/electron/runtime-services/filesystem/file-watcher-service.ts:369',
               count: syncIoCount,
               totalMs: syncIoMs,
               totalCallMs: 1,
               maxMs: 6,
               methods: [
-                { module: 'fs', method: 'statSync', count: syncIoCount, totalMs: syncIoMs, maxMs: 6 }
+                {
+                  module: 'fs',
+                  method: 'statSync',
+                  count: syncIoCount,
+                  totalMs: syncIoMs,
+                  maxMs: 6
+                }
               ]
             }
           ]
@@ -154,7 +167,8 @@ function makeMockScenario(
       byModule: { fs: { count: syncIoCount, totalMs: syncIoMs, totalCallMs: 1, maxMs: 6 } },
       topCallSites: [
         {
-          callSite: 'apps/desktop/src/electron/runtime-services/filesystem/file-watcher-service.ts:369',
+          callSite:
+            'apps/desktop/src/electron/runtime-services/filesystem/file-watcher-service.ts:369',
           count: syncIoCount,
           totalMs: syncIoMs,
           totalCallMs: 1,
@@ -168,7 +182,10 @@ function makeMockScenario(
   }
 }
 
-function makeMockReport(mode: BenchReport['mode'], overrides: Partial<Record<BenchScenarioId, BenchScenarioResult>>): BenchReport {
+function makeMockReport(
+  mode: BenchReport['mode'],
+  overrides: Partial<Record<BenchScenarioId, BenchScenarioResult>>
+): BenchReport {
   return {
     version: 1,
     generatedAt: '2026-11-28T00:00:00.000Z',
@@ -394,7 +411,9 @@ describe('延迟注入对照与夹具生命周期', () => {
     db.exec(GENESIS_V1_SCHEMA)
     const dupFix = buildDup50kFixture(db, path.join(sandbox.workspacesDir, 'dup'), 20, rawFs)
     expect(dupFix.fileCount).toBe(20)
-    const countRow = db.prepare('SELECT COUNT(*) AS cnt FROM workspace_files').get() as { cnt: number }
+    const countRow = db.prepare('SELECT COUNT(*) AS cnt FROM workspace_files').get() as {
+      cnt: number
+    }
     expect(countRow.cnt).toBe(20)
     db.close()
 
@@ -412,7 +431,12 @@ describe('延迟注入对照与夹具生命周期', () => {
   it('ABI 门禁：如果强行在 ELECTRON_RUN_AS_NODE=1 下运行自举入口必须直接失败', async () => {
     const esmRequire = createRequire(import.meta.url)
     const electronBin = esmRequire('electron') as string
-    const compiledBootstrap = path.join(DESKTOP_ROOT, 'out_build_dev', 'bench', 'bench-bootstrap.cjs')
+    const compiledBootstrap = path.join(
+      DESKTOP_ROOT,
+      'out_build_dev',
+      'bench',
+      'bench-bootstrap.cjs'
+    )
     expect(fs.existsSync(compiledBootstrap)).toBe(true)
 
     const res = await spawnAsync(electronBin, [compiledBootstrap, '--dry-run'], {
@@ -467,9 +491,8 @@ describe('延迟注入对照与夹具生命周期', () => {
     const syncScenario = report.scenarios['sync-10k']
     expect(syncScenario).toBeDefined()
     if (!syncScenario) return
-    expect(syncScenario.syncIo.totalCount).toBeGreaterThan(0)
-    expect(syncScenario.syncIo.topCallSites.length).toBeGreaterThan(0)
-    expect(syncScenario.syncIo.topCallSites[0].callSite).toContain('file-watcher-service')
+    // P0-2 / P0-3 异步化改造已将 file-watcher-service 同步 I/O 清零（8000 → 0）
+    expect(syncScenario.syncIo.totalCount).toBe(0)
     expect(report.delayComparison?.passed).toBe(true)
     expect(report.delayComparison?.scenarios['sync-10k'].deltaDurationMs).toBeGreaterThan(0)
   }, 60_000)
@@ -502,10 +525,15 @@ describe('延迟注入对照与夹具生命周期', () => {
     expect(ingestScenario).toBeDefined()
     if (!ingestScenario || !ingestScenario.dbIngestComparison) return
     expect(ingestScenario.runs.length).toBe(1)
-    expect(ingestScenario.dbIngestComparison.singlePath.writeLockWaitMs.sampleCount).toBeGreaterThan(0)
-    expect(ingestScenario.dbIngestComparison.writerBatchMetricsDurationMs?.sampleCount).toBeGreaterThan(0)
+    expect(
+      ingestScenario.dbIngestComparison.singlePath.writeLockWaitMs.sampleCount
+    ).toBeGreaterThan(0)
+    expect(
+      ingestScenario.dbIngestComparison.writerBatchMetricsDurationMs?.sampleCount
+    ).toBeGreaterThan(0)
 
     const batchScenario = report.scenarios['batch-1k']
-    expect(batchScenario?.syncIo.p03CompanionCallCount).toBe(120)
+    // P0-3 目标：伴生文件同步 existsSync 已清零（§7 目标：8000 → 0）
+    expect(batchScenario?.syncIo.p03CompanionCallCount).toBe(0)
   }, 90_000)
 })

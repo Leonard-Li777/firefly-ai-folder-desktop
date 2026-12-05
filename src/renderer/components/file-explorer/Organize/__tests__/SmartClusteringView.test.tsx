@@ -50,8 +50,10 @@ describe('SmartClusteringView Component', () => {
       files: [
         {
           id: 1,
+          fileId: 1,
+          fileFingerprint: 'fp-1',
           name: 'Q1报表.xlsx',
-          extension: 'xlsx',
+          relativePath: 'Q1报表.xlsx',
           size: 512,
           originalPath: '/data/Q1报表.xlsx'
         }
@@ -168,7 +170,11 @@ describe('SmartClusteringView Component', () => {
     })
 
     await waitFor(() => {
-      expect(mockSaveVirtualDirectory).toHaveBeenCalledWith('2026年度财务 整理', sampleNodes)
+      expect(mockSaveVirtualDirectory).toHaveBeenCalledWith(
+        '2026年度财务 整理',
+        sampleNodes,
+        expect.objectContaining({ autoRouteEnabled: expect.any(Boolean) })
+      )
     })
   })
 
@@ -210,7 +216,8 @@ describe('SmartClusteringView Component', () => {
     await waitFor(() => {
       expect(mockSaveVirtualDirectory).toHaveBeenCalledWith(
         expect.stringMatching(/^智能聚类整理_\d{8}$/),
-        expect.any(Array)
+        expect.any(Array),
+        expect.objectContaining({ autoRouteEnabled: expect.any(Boolean) })
       )
     })
   })
@@ -223,8 +230,24 @@ describe('SmartClusteringView Component', () => {
         fileCount: 2,
         totalSize: 0,
         files: [
-          { id: 10, name: 'a.txt', extension: 'txt', size: 1, originalPath: '/data/a.txt' },
-          { id: 11, name: 'b.txt', extension: 'txt', size: 1, originalPath: '/data/b.txt' }
+          {
+            id: 10,
+            fileId: 10,
+            fileFingerprint: 'fp-10',
+            name: 'a.txt',
+            relativePath: 'a.txt',
+            size: 1,
+            originalPath: '/data/a.txt'
+          },
+          {
+            id: 11,
+            fileId: 11,
+            fileFingerprint: 'fp-11',
+            name: 'b.txt',
+            relativePath: 'b.txt',
+            size: 1,
+            originalPath: '/data/b.txt'
+          }
         ],
         subdirectories: []
       },
@@ -309,7 +332,11 @@ describe('SmartClusteringView Component', () => {
     })
 
     await waitFor(() => {
-      expect(mockSaveVirtualDirectory).toHaveBeenCalledWith('2026年Q1财务专项目录', sampleNodes)
+      expect(mockSaveVirtualDirectory).toHaveBeenCalledWith(
+        '2026年Q1财务专项目录',
+        sampleNodes,
+        expect.objectContaining({ autoRouteEnabled: expect.any(Boolean) })
+      )
     })
   })
 
@@ -789,7 +816,7 @@ describe('SmartClusteringView Component', () => {
     // 4. 意图输入框必须有清晰边框与微阴影，与浅灰面板底色拉开辨识度
     const textarea = screen.getByPlaceholderText(/按年份和财务归类/)
     expect(textarea.className).toContain('border-border')
-    expect(textarea.className).toContain('shadow-xs')
+    expect(textarea.className).toContain('shadow-sm')
   })
 
   it('后台分析队列新增文件导致 fileIds 递增时，不应自动重新聚类刷新目录树', async () => {

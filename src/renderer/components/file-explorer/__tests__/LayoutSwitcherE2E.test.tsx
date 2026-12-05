@@ -75,7 +75,8 @@ import {
   resolveLayoutProjection,
   resolveEffectiveCollapse,
   areSetsEqual,
-  getLayoutLabel
+  getLayoutLabel,
+  type PanelId
 } from '../layout-switcher'
 import {
   useLayoutSwitcherStore,
@@ -92,7 +93,9 @@ describe('LayoutSwitcher 综合验收测试套件 (AC-1 ~ AC-14)', () => {
     id: 1,
     name: '测试工作目录',
     path: 'D:/test-workspace',
-    type: 'SPEEDY'
+    type: 'SPEEDY',
+    recursive: true,
+    isActive: true
   }
 
   const mockHeaderProps = {
@@ -114,10 +117,11 @@ describe('LayoutSwitcher 综合验收测试套件 (AC-1 ~ AC-14)', () => {
       id: 'f-e2e-1',
       name: 'presentation.key',
       path: 'D:/test/presentation.key',
+      parentPath: 'D:/test',
       extension: 'key',
       size: 4096,
       createdAt: new Date(),
-      updatedAt: new Date(),
+      modifiedAt: new Date(),
       isDirectory: false
     }
   ]
@@ -249,7 +253,7 @@ describe('LayoutSwitcher 综合验收测试套件 (AC-1 ~ AC-14)', () => {
             pageId={pageId}
             files={mockFiles}
             directories={[]}
-            selectedItem={mockFiles[0]}
+            activeItem={mockFiles[0]}
           />
         </MemoryRouter>
       )
@@ -297,7 +301,7 @@ describe('LayoutSwitcher 综合验收测试套件 (AC-1 ~ AC-14)', () => {
             pageId={pageId}
             files={mockFiles}
             directories={[]}
-            selectedItem={mockFiles[0]}
+            activeItem={mockFiles[0]}
           />
         </MemoryRouter>
       )
@@ -315,7 +319,7 @@ describe('LayoutSwitcher 综合验收测试套件 (AC-1 ~ AC-14)', () => {
             pageId={pageId}
             files={mockFiles}
             directories={[]}
-            selectedItem={mockFiles[0]}
+            activeItem={mockFiles[0]}
           />
         </MemoryRouter>
       )
@@ -333,7 +337,7 @@ describe('LayoutSwitcher 综合验收测试套件 (AC-1 ~ AC-14)', () => {
   describe('AC-6: 极小窗口消赤破局与滞回纯函数验证', () => {
     it('tri 布局等 min 宽度短缺时，优先折叠 details 破局消赤', () => {
       const layout = LAYOUT_PRESETS['tri']
-      const visible = new Set(['list', 'preview', 'details'])
+      const visible = new Set<PanelId>(['list', 'preview', 'details'])
       const collapse = resolveEffectiveCollapse(500, 800, layout, visible)
       // details 应当被折叠
       expect(collapse.has('details')).toBe(true)
@@ -341,7 +345,7 @@ describe('LayoutSwitcher 综合验收测试套件 (AC-1 ~ AC-14)', () => {
 
     it('视口极小（如 300px）时，伴随面板全部折叠，list 恒在且不写盘', () => {
       const layout = LAYOUT_PRESETS['tri']
-      const visible = new Set(['list', 'preview', 'details'])
+      const visible = new Set<PanelId>(['list', 'preview', 'details'])
       const collapse = resolveEffectiveCollapse(300, 300, layout, visible)
       expect(collapse.has('details')).toBe(true)
       expect(collapse.has('preview')).toBe(true)
@@ -352,8 +356,8 @@ describe('LayoutSwitcher 综合验收测试套件 (AC-1 ~ AC-14)', () => {
 
     it('滞回与逆序回展：窄视口瞬态放大至 1400px 时，单次回调连续完全回展（返回空 Set）', () => {
       const layout = LAYOUT_PRESETS['tri']
-      const visible = new Set(['list', 'preview', 'details'])
-      const prevCollapsed = new Set(['details', 'preview'])
+      const visible = new Set<PanelId>(['list', 'preview', 'details'])
+      const prevCollapsed = new Set<PanelId>(['details', 'preview'])
 
       const result = resolveEffectiveCollapse(1400, 1000, layout, visible, prevCollapsed)
       expect(result.size).toBe(0)
@@ -361,7 +365,7 @@ describe('LayoutSwitcher 综合验收测试套件 (AC-1 ~ AC-14)', () => {
 
     it('16px 滞回门禁：临界抖动时不来回翻转', () => {
       const layout = LAYOUT_PRESETS['list-preview'] // list(360) + handle(16) + preview(280) = 656px
-      const visible = new Set(['list', 'preview'])
+      const visible = new Set<PanelId>(['list', 'preview'])
       const prevCollapsed = resolveEffectiveCollapse(650, 500, layout, visible, new Set())
       expect(prevCollapsed.has('preview')).toBe(true)
 
@@ -386,7 +390,7 @@ describe('LayoutSwitcher 综合验收测试套件 (AC-1 ~ AC-14)', () => {
             pageId={pageId}
             files={mockFiles}
             directories={[]}
-            selectedItem={mockFiles[0]}
+            activeItem={mockFiles[0]}
           />
         </MemoryRouter>
       )

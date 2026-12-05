@@ -297,12 +297,13 @@ export function useFileDetails(
       const isDualTrack = Boolean(
         rawPayload &&
         typeof rawPayload === 'object' &&
-        'snapshot' in rawPayload &&
-        rawPayload.snapshot
+        ('snapshot' in rawPayload || 'terminalDeltas' in rawPayload || 'kind' in rawPayload)
       )
       const snapshot = isDualTrack ? rawPayload.snapshot : rawPayload
       const terminalDeltas: any[] =
-        isDualTrack && Array.isArray(rawPayload.terminalDeltas) ? rawPayload.terminalDeltas : []
+        rawPayload && typeof rawPayload === 'object' && Array.isArray(rawPayload.terminalDeltas)
+          ? rawPayload.terminalDeltas
+          : []
 
       let terminalDeltaHit = false
       for (const delta of terminalDeltas) {
