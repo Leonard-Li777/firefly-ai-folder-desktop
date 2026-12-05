@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React from 'react'
 import { ExternalLink } from 'lucide-react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '../ui/dialog'
 import { Button } from '../ui/button'
@@ -7,6 +7,7 @@ import { t } from '@app/languages'
 
 const TELEGRAM_CHANNEL_URL = 'https://t.me/firefly_ai_folder'
 const TELEGRAM_HANDLE = '@firefly_ai_folder'
+const telegramQrImageUrl = new URL('../../../../assets/telegram-qr.webp', import.meta.url).href
 
 interface TelegramQRDialogProps {
   open: boolean
@@ -14,23 +15,6 @@ interface TelegramQRDialogProps {
 }
 
 export const TelegramQRDialog: React.FC<TelegramQRDialogProps> = ({ open, onOpenChange }) => {
-  const [imageSrc, setImageSrc] = useState<string>('')
-
-  useEffect(() => {
-    if (open) {
-      const loadImage = async () => {
-        try {
-          const resourcesPath = await window.electronAPI.utils.getResourcesPath()
-          const imagePath = `${resourcesPath}\\assets\\telegram-qr.webp`
-          setImageSrc(`file:///${imagePath.replace(/\\/g, '/')}`)
-        } catch (error) {
-          console.error('加载 Telegram 二维码失败:', error)
-        }
-      }
-      void loadImage()
-    }
-  }, [open])
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-sm p-6">
@@ -38,13 +22,11 @@ export const TelegramQRDialog: React.FC<TelegramQRDialogProps> = ({ open, onOpen
           <DialogTitle className="text-center">Telegram: {TELEGRAM_HANDLE}</DialogTitle>
         </DialogHeader>
         <div className="flex flex-col items-center gap-5 mt-3">
-          {imageSrc && (
-            <img
-              src={imageSrc}
-              alt={`Telegram ${TELEGRAM_HANDLE}`}
-              className="w-64 h-72 object-contain rounded-xl shadow-sm"
-            />
-          )}
+          <img
+            src={telegramQrImageUrl}
+            alt={`Telegram ${TELEGRAM_HANDLE}`}
+            className="w-64 h-72 object-contain rounded-xl shadow-sm"
+          />
           <DialogDescription className="text-center text-xs text-muted-foreground space-y-3">
             <Button
               type="button"

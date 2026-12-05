@@ -33,7 +33,7 @@
     "de-DE": "Klicken Sie, um den Kundendienst per E-Mail zu kontaktieren",
     "fr-FR": "Cliquez pour contacter le support client par e-mail",
     "ko-KR": "클릭하여 고객 지원 이메일로 문의하기",
-    "$files": ["src/renderer/components/ui/EmailSvg.tsx(1381-1393)"],
+    "$files": ["src/renderer/components/ui/EmailSvg.tsx(1423-1435)"],
     "$id": 32193,
     "$reviewed": {
       "ar-EG": "34a48438",
@@ -58,8 +58,8 @@
     "fr-FR": "Fermer l'avis",
     "ko-KR": "알림 닫기",
     "$files": [
-      "src/renderer/components/ui/hint-banner.tsx(1869-1877)",
-      "src/renderer/components/ui/hint-banner.tsx(1916-1924)"
+      "src/renderer/components/ui/hint-banner.tsx(1939-1947)",
+      "src/renderer/components/ui/hint-banner.tsx(1987-1995)"
     ],
     "$id": 22315,
     "$reviewed": {

@@ -381,15 +381,20 @@ export class WorkspaceRuntimeContextService {
 
     // 3. 会员等级（UserTierService.getCachedData / getProfile）
     try {
-      const cached = userTierService.getCachedData()
-      if (cached) {
-        userTier = cached.tier
-        tierReady = true
+      if (!databaseService.db) {
+        // 延迟建库期尚未确认区域与账户权益，保持 tierReady = false 避免提前触发 DatabaseNotReadyError
+        tierReady = false
       } else {
-        const profile = await userTierService.getProfile()
-        if (profile?.tier) {
-          userTier = profile.tier
+        const cached = userTierService.getCachedData()
+        if (cached) {
+          userTier = cached.tier
           tierReady = true
+        } else {
+          const profile = await userTierService.getProfile()
+          if (profile?.tier) {
+            userTier = profile.tier
+            tierReady = true
+          }
         }
       }
     } catch (error) {

@@ -317,7 +317,7 @@ describe('DeviceBindModal (intl 国际版 OAuth 与邮箱验证码登录)', () =
 
     expect(screen.getByText('登录以同步您的权益与多台设备')).toBeDefined()
     expect(screen.getByText('使用 Google 账号继续')).toBeDefined()
-    expect(screen.getByText('使用 Microsoft 账号继续')).toBeDefined()
+    expect(screen.queryByTestId('intl-oauth-azure-btn')).toBeNull()
     expect(screen.getByText('使用 GitHub 账号继续')).toBeDefined()
     expect(screen.getByTestId('intl-email-otp-section')).toBeDefined()
     expect(screen.queryByPlaceholderText(/邀请码/)).toBeNull()
@@ -353,9 +353,9 @@ describe('DeviceBindModal (intl 国际版 OAuth 与邮箱验证码登录)', () =
     mockStartIntlOAuth.mockImplementation(() => new Promise(() => {}))
     render(<DeviceBindModal open={true} onOpenChange={vi.fn()} />)
 
-    fireEvent.click(screen.getByTestId('intl-oauth-azure-btn'))
+    fireEvent.click(screen.getByTestId('intl-oauth-google-btn'))
     expect(await screen.findByTestId('intl-oauth-waiting-panel')).toBeDefined()
-    expect(mockStartIntlOAuth).toHaveBeenCalledWith({ provider: 'azure' })
+    expect(mockStartIntlOAuth).toHaveBeenCalledWith({ provider: 'google' })
 
     fireEvent.click(screen.getByTestId('intl-reopen-browser-btn'))
     await waitFor(() => {
@@ -465,7 +465,7 @@ describe('DeviceBindModal (intl 国际版 OAuth 与邮箱验证码登录)', () =
 
     await waitFor(() => {
       expect(screen.getByTestId('intl-auth-error').textContent).toBe(
-        '验证码发送服务暂时繁忙，建议直接使用 Google、Microsoft 或 GitHub 登录'
+        '验证码发送服务暂时繁忙，建议直接使用 Google 或 GitHub 登录'
       )
     })
 
@@ -526,7 +526,7 @@ describe('DeviceBindModal (intl 国际版 OAuth 与邮箱验证码登录)', () =
     fireEvent.click(screen.getByTestId('intl-send-otp-btn'))
     await waitFor(() => {
       expect(screen.getByTestId('intl-auth-error').textContent).toBe(
-        '验证码发送服务暂时繁忙，建议直接使用 Google、Microsoft 或 GitHub 登录'
+        '验证码发送服务暂时繁忙，建议直接使用 Google 或 GitHub 登录'
       )
     })
 
@@ -535,7 +535,7 @@ describe('DeviceBindModal (intl 国际版 OAuth 与邮箱验证码登录)', () =
     fireEvent.click(screen.getByTestId('intl-send-otp-btn'))
     await waitFor(() => {
       expect(screen.getByTestId('intl-auth-error').textContent).toBe(
-        '验证码发送服务暂时繁忙，建议直接使用 Google、Microsoft 或 GitHub 登录'
+        '验证码发送服务暂时繁忙，建议直接使用 Google 或 GitHub 登录'
       )
     })
 
@@ -558,7 +558,7 @@ describe('DeviceBindModal (intl 国际版 OAuth 与邮箱验证码登录)', () =
       status: 'error',
       error: 'LOGIN_TIMEOUT'
     })
-    fireEvent.click(screen.getByTestId('intl-oauth-azure-btn'))
+    fireEvent.click(screen.getByTestId('intl-oauth-google-btn'))
     await waitFor(() => {
       expect(screen.getByTestId('intl-auth-error').textContent).toBe(
         '登录未完成，请重试或换一种方式登录'

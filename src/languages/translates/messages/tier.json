@@ -1868,8 +1868,8 @@
       "src/renderer/components/tier/DeviceBindModal.tsx(14012-14028)",
       "src/renderer/components/tier/DeviceBindModal.tsx(33582-33598)",
       "src/renderer/components/tier/DeviceBindModal.tsx(9721-9737)",
-      "src/renderer/components/tier/IntlDeviceBindModal.tsx(10145-10161)",
-      "src/renderer/components/tier/IntlDeviceBindModal.tsx(27107-27123)"
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(10237-10253)",
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(30035-30051)"
     ],
     "$id": 35362
   },
@@ -3215,7 +3215,7 @@
     "ko-KR": "인증 코드 오류가 너무 많습니다. 나중에 다시 시도해 주세요.",
     "$files": [
       "src/renderer/components/tier/DeviceBindModal.tsx(2920-2939)",
-      "src/renderer/components/tier/IntlDeviceBindModal.tsx(4661-4680)"
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(4753-4772)"
     ],
     "$id": 32100,
     "$reviewed": {
@@ -3482,7 +3482,7 @@
     "ko-KR": "이번 달 셀프 서비스 교체 횟수가 소진되었습니다. 90일 이상 사용하지 않은 기존 컴퓨터를 교체하거나 고객 서비스에 문의하세요.",
     "$files": [
       "src/renderer/components/tier/DeviceBindModal.tsx(3905-3942)",
-      "src/renderer/components/tier/IntlDeviceBindModal.tsx(4846-4883)"
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(4938-4975)"
     ],
     "$id": 32111,
     "$reviewed": {
@@ -3583,9 +3583,9 @@
     "ko-KR": "올바른 형식의 이메일 주소를 입력하세요.",
     "$files": [
       "src/renderer/components/tier/DeviceBindModal.tsx(12151-12167)",
-      "src/renderer/components/tier/IntlDeviceBindModal.tsx(13711-13727)",
-      "src/renderer/components/tier/IntlDeviceBindModal.tsx(15024-15040)",
-      "src/renderer/components/tier/IntlDeviceBindModal.tsx(2726-2742)"
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(13803-13819)",
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(15116-15132)",
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(2828-2844)"
     ],
     "$id": 32114,
     "$reviewed": {
@@ -3612,7 +3612,7 @@
     "ko-KR": "인증번호가 귀하의 이메일로 전송되었습니다. 잘 확인해주세요.",
     "$files": [
       "src/renderer/components/tier/DeviceBindModal.tsx(12381-12402)",
-      "src/renderer/components/tier/IntlDeviceBindModal.tsx(14092-14113)"
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(14184-14205)"
     ],
     "$id": 32115,
     "$reviewed": {
@@ -4248,7 +4248,7 @@
     "$files": [
       "src/renderer/components/tier/DeviceBindModal.tsx(24806-24815)",
       "src/renderer/components/tier/DeviceBindModal.tsx(28059-28068)",
-      "src/renderer/components/tier/IntlDeviceBindModal.tsx(21534-21543)"
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(24462-24471)"
     ],
     "$id": 32141,
     "$reviewed": {
@@ -4491,7 +4491,7 @@
     "ko-KR": "{count}초 후에 다시 보내기",
     "$files": [
       "src/renderer/components/tier/DeviceBindModal.tsx(29064-29080)",
-      "src/renderer/components/tier/IntlDeviceBindModal.tsx(22777-22793)"
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(25705-25721)"
     ],
     "$id": 32151,
     "$reviewed": {
@@ -4518,7 +4518,7 @@
     "ko-KR": "인증 코드 받기",
     "$files": [
       "src/renderer/components/tier/DeviceBindModal.tsx(29155-29164)",
-      "src/renderer/components/tier/IntlDeviceBindModal.tsx(22872-22881)"
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(25800-25809)"
     ],
     "$id": 32152,
     "$reviewed": {
@@ -4810,7 +4810,7 @@
     "$files": [
       "src/renderer/components/tier/DeviceBindModal.tsx(33765-33782)",
       "src/renderer/components/tier/DeviceEvictDialog.tsx(6091-6108)",
-      "src/renderer/components/tier/IntlDeviceBindModal.tsx(27356-27373)"
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(30284-30301)"
     ],
     "$id": 32164,
     "$reviewed": {
@@ -5453,7 +5453,7 @@
     "ko-KR": "취소",
     "$files": [
       "src/renderer/components/tier/DeviceEvictDialog.tsx(15076-15082)",
-      "src/renderer/components/tier/IntlDeviceBindModal.tsx(25208-25214)"
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(28136-28142)"
     ],
     "$id": 32190,
     "$reviewed": {
@@ -9101,8 +9101,8 @@
     "fr-FR": "Le réseau est hors service, veuillez réessayer plus tard.",
     "ko-KR": "네트워크 서비스가 중단되었습니다. 나중에 다시 시도해 주세요.",
     "$files": [
-      "src/renderer/components/tier/IntlDeviceBindModal.tsx(2669-2685)",
-      "src/renderer/components/tier/IntlDeviceBindModal.tsx(4917-4933)"
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(2771-2787)",
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(5009-5025)"
     ],
     "$id": 33331
   },
@@ -9116,7 +9116,7 @@
     "de-DE": "Bitte verwenden Sie Ihre reguläre private oder geschäftliche E-Mail-Adresse. Temporäre E-Mail-Adressen werden derzeit nicht unterstützt.",
     "fr-FR": "Veuillez utiliser votre adresse e-mail personnelle ou professionnelle habituelle. Les adresses e-mail temporaires ne sont pas prises en charge pour le moment.",
     "ko-KR": "일반 개인 또는 직장 이메일 주소를 사용하세요. 현재 임시 이메일 주소는 지원되지 않습니다.",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(2833-2858)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(2935-2960)"],
     "$id": 33332
   },
   "该邮箱当前不可用，请更换其他邮箱或登录方式": {
@@ -9129,7 +9129,7 @@
     "de-DE": "Diese E-Mail-Adresse ist derzeit nicht verfügbar. Bitte wechseln Sie zu einer anderen E-Mail-Adresse oder Anmeldemethode",
     "fr-FR": "Cet e-mail est actuellement indisponible, veuillez passer à un autre e-mail ou méthode de connexion",
     "ko-KR": "이 이메일은 현재 사용할 수 없습니다. 다른 이메일이나 로그인 방법으로 변경하세요.",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(2907-2932)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(3009-3034)"],
     "$id": 33333
   },
   "该账号已注销，无法继续登录": {
@@ -9142,7 +9142,7 @@
     "de-DE": "Dieses Konto wurde abgemeldet und kann nicht mehr angemeldet werden",
     "fr-FR": "Ce compte a été déconnecté et ne peut plus être connecté",
     "ko-KR": "이 계정은 로그아웃되어 더 이상 로그인할 수 없습니다.",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(2972-2989)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(3074-3091)"],
     "$id": 33334
   },
   "该账号已被停用，如有疑问请联系客服协助": {
@@ -9155,7 +9155,7 @@
     "de-DE": "Dieses Konto wurde deaktiviert. Bei Fragen wenden Sie sich bitte an den Kundendienst.",
     "fr-FR": "Ce compte a été désactivé. Si vous avez des questions, veuillez contacter le service client pour obtenir de l'aide.",
     "ko-KR": "이 계정은 비활성화되었습니다. 질문이 있는 경우 고객 서비스에 문의하여 도움을 받으십시오.",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(3031-3054)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(3133-3156)"],
     "$id": 33335
   },
   "该邮箱已被其他账号使用，请使用原登录方式或联系客服协助": {
@@ -9168,7 +9168,7 @@
     "de-DE": "Diese E-Mail-Adresse wurde von einem anderen Konto verwendet. Bitte verwenden Sie die ursprüngliche Anmeldemethode oder wenden Sie sich an den Kundendienst, um Hilfe zu erhalten.",
     "fr-FR": "Cette adresse e-mail a été utilisée par un autre compte. Veuillez utiliser la méthode de connexion d'origine ou contacter le service client pour obtenir de l'aide.",
     "ko-KR": "이 이메일 주소는 다른 계정에서 사용되었습니다. 원래 로그인 방법을 사용하거나 고객 서비스에 문의하여 도움을 받으십시오.",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(3136-3167)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(3238-3269)"],
     "$id": 33336
   },
   "该登录方式与现有账号存在冲突，请使用原登录方式或联系客服协助": {
@@ -9181,7 +9181,7 @@
     "de-DE": "Diese Anmeldemethode steht im Konflikt mit dem vorhandenen Konto. Bitte verwenden Sie die ursprüngliche Anmeldemethode oder wenden Sie sich an den Kundendienst, um Hilfe zu erhalten.",
     "fr-FR": "Cette méthode de connexion est en conflit avec le compte existant. Veuillez utiliser la méthode de connexion d'origine ou contacter le service client pour obtenir de l'aide.",
     "ko-KR": "이 로그인 방법은 기존 계정과 충돌합니다. 원래 로그인 방법을 사용하거나 고객 서비스에 문의하여 도움을 받으십시오.",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(3222-3256)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(3324-3358)"],
     "$id": 33337
   },
   "未获取到账号邮箱，请使用邮箱验证码或更换其他登录方式": {
@@ -9194,7 +9194,7 @@
     "de-DE": "Die E-Mail-Adresse des Kontos wurde nicht abgerufen. Bitte verwenden Sie den E-Mail-Bestätigungscode oder ändern Sie andere Anmeldemethoden.",
     "fr-FR": "L'email du compte n'est pas obtenu. Veuillez utiliser le code de vérification de l'e-mail ou modifier d'autres méthodes de connexion.",
     "ko-KR": "계정 이메일을 받지 못했습니다. 이메일 인증번호를 이용하시거나 다른 로그인 방법을 변경해주세요.",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(3308-3338)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(3410-3440)"],
     "$id": 33338
   },
   "登录已失效，请重新登录": {
@@ -9207,7 +9207,7 @@
     "de-DE": "Die Anmeldung ist abgelaufen. Bitte melden Sie sich erneut an",
     "fr-FR": "La connexion a expiré, veuillez vous reconnecter",
     "ko-KR": "로그인이 만료되었습니다. 다시 로그인해 주세요.",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(3427-3442)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(3529-3544)"],
     "$id": 33339
   },
   "登录处理中，请稍候": {
@@ -9221,8 +9221,8 @@
     "fr-FR": "La connexion est en cours de traitement, veuillez patienter.",
     "ko-KR": "로그인을 처리 중입니다. 잠시 기다려 주세요.",
     "$files": [
-      "src/renderer/components/tier/IntlDeviceBindModal.tsx(24422-24435)",
-      "src/renderer/components/tier/IntlDeviceBindModal.tsx(3514-3527)"
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(27350-27363)",
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(3616-3629)"
     ],
     "$id": 33340
   },
@@ -9236,21 +9236,21 @@
     "de-DE": "Bestätigungscodes werden zu häufig gesendet. Bitte versuchen Sie es später erneut.",
     "fr-FR": "Les codes de vérification sont envoyés trop fréquemment, veuillez réessayer plus tard.",
     "ko-KR": "인증 코드가 너무 자주 전송됩니다. 나중에 다시 시도해 주세요.",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(3567-3586)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(3669-3688)"],
     "$id": 33341
   },
-  "验证码发送服务暂时繁忙，建议直接使用 Google、Microsoft 或 GitHub 登录": {
-    "en-US": "The verification code sending service is temporarily busy. It is recommended to log in directly using Google, Microsoft or GitHub.",
-    "es-ES": "El servicio de envío de códigos de verificación está temporalmente ocupado. Se recomienda iniciar sesión directamente utilizando Google, Microsoft o GitHub.",
-    "ar-EG": "خدمة إرسال رمز التحقق مشغولة مؤقتًا. يوصى بتسجيل الدخول مباشرة باستخدام Google أو Microsoft أو GitHub.",
-    "pt-PT": "O serviço de envio do código de verificação está temporariamente ocupado. Recomenda-se fazer login diretamente usando Google, Microsoft ou GitHub.",
-    "ru-RU": "Служба отправки кода подтверждения временно занята. Рекомендуется войти в систему напрямую с помощью Google, Microsoft или GitHub.",
-    "ja-JP": "認証コード送信サービスが一時的に混雑しています。 Google、Microsoft、または GitHub を使用して直接ログインすることをお勧めします。",
-    "de-DE": "Der Dienst zum Senden des Bestätigungscodes ist vorübergehend ausgelastet. Es wird empfohlen, sich direkt über Google, Microsoft oder GitHub anzumelden.",
-    "fr-FR": "Le service d'envoi du code de vérification est temporairement occupé. Il est recommandé de se connecter directement via Google, Microsoft ou GitHub.",
-    "ko-KR": "인증번호 전송 서비스가 일시적으로 사용 중입니다. Google, Microsoft 또는 GitHub를 사용하여 직접 로그인하는 것이 좋습니다.",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(3900-3951)"],
-    "$id": 33342
+  "验证码发送服务暂时繁忙，建议直接使用 Google 或 GitHub 登录": {
+    "en-US": "The verification code sending service is temporarily busy. It is recommended to log in directly using Google or GitHub.",
+    "es-ES": "El servicio de envío de códigos de verificación está temporalmente ocupado. Se recomienda iniciar sesión directamente utilizando Google o GitHub.",
+    "ar-EG": "خدمة إرسال رمز التحقق مشغولة مؤقتًا. يوصى بتسجيل الدخول مباشرة باستخدام Google أو GitHub.",
+    "pt-PT": "O serviço de envio do código de verificação está temporariamente ocupado. Recomenda-se fazer login diretamente usando Google ou GitHub.",
+    "ru-RU": "Служба отправки кода подтверждения временно занята. Рекомендуется войти в систему напрямую с помощью Google или GitHub.",
+    "ja-JP": "認証コード送信サービスが一時的に混雑しています。 Google または GitHub を使用して直接ログインすることをお勧めします。",
+    "de-DE": "Der Dienst zum Senden des Bestätigungscodes ist vorübergehend ausgelastet. Es wird empfohlen, sich direkt über Google oder GitHub anzumelden.",
+    "fr-FR": "Le service d'envoi du code de vérification est temporairement occupé. Il est recommandé de se connecter directement via Google ou GitHub.",
+    "ko-KR": "인증번호 전송 서비스가 일시적으로 사용 중입니다. Google 또는 GitHub를 사용하여 직접 로그인하는 것이 좋습니다.",
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(4002-4043)"],
+    "$id": 35626
   },
   "登录未完成，请重试或换一种方式登录": {
     "en-US": "Login not completed, please try again or log in in another way",
@@ -9262,7 +9262,7 @@
     "de-DE": "Anmeldung nicht abgeschlossen, bitte versuchen Sie es erneut oder melden Sie sich auf andere Weise an",
     "fr-FR": "Connexion non terminée, veuillez réessayer ou vous connecter d'une autre manière",
     "ko-KR": "로그인이 완료되지 않았습니다. 다시 시도하거나 다른 방법으로 로그인하십시오.",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(4102-4123)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(4194-4215)"],
     "$id": 33343
   },
   "当前设备已被其他账号锁定，请更换设备或联系管理员协助": {
@@ -9275,7 +9275,7 @@
     "de-DE": "Das aktuelle Gerät wurde durch ein anderes Konto gesperrt. Bitte wechseln Sie das Gerät oder wenden Sie sich an den Administrator, um Hilfe zu erhalten.",
     "fr-FR": "L'appareil actuel a été verrouillé par un autre compte. Veuillez changer d'appareil ou contacter l'administrateur pour obtenir de l'aide.",
     "ko-KR": "현재 기기가 다른 계정에 의해 잠겼습니다. 기기를 변경하거나 관리자에게 도움을 요청하세요.",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(4183-4213)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(4275-4305)"],
     "$id": 33344
   },
   "浏览器快捷登录受当前系统环境限制，请改用下方邮箱验证码登录": {
@@ -9288,7 +9288,7 @@
     "de-DE": "Die Browser-Schnellanmeldung ist durch die aktuelle Systemumgebung eingeschränkt. Bitte verwenden Sie stattdessen den E-Mail-Bestätigungscode unten, um sich anzumelden.",
     "fr-FR": "La connexion rapide du navigateur est limitée par l'environnement système actuel. Veuillez plutôt utiliser le code de vérification de l'e-mail ci-dessous pour vous connecter.",
     "ko-KR": "브라우저 빠른 로그인은 현재 시스템 환경에 따라 제한됩니다. 대신 아래 이메일 인증 코드를 사용하여 로그인하세요.",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(4324-4357)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(4416-4449)"],
     "$id": 33345
   },
   "验证码不正确或已过期，请重新获取": {
@@ -9301,7 +9301,7 @@
     "de-DE": "Der Bestätigungscode ist falsch oder abgelaufen. Bitte besorgen Sie ihn erneut",
     "fr-FR": "Le code de vérification est incorrect ou expiré, veuillez l'obtenir à nouveau",
     "ko-KR": "인증번호가 올바르지 않거나 만료되었습니다. 다시 받으세요.",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(4506-4526)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(4598-4618)"],
     "$id": 33346
   },
   "当前输入的邮箱与获取验证码的邮箱不一致，请核对后重试": {
@@ -9314,7 +9314,7 @@
     "de-DE": "Die aktuell eingegebene E-Mail-Adresse stimmt nicht mit der E-Mail-Adresse überein, die zum Erhalten des Bestätigungscodes verwendet wurde. Bitte überprüfen Sie es und versuchen Sie es erneut.",
     "fr-FR": "L'adresse e-mail actuellement saisie n'est pas cohérente avec l'adresse e-mail utilisée pour obtenir le code de vérification. Veuillez vérifier et réessayer.",
     "ko-KR": "현재 입력한 이메일 주소가 인증코드를 받을 때 사용한 이메일 주소와 일치하지 않습니다. 확인하신 후 다시 시도해 주세요.",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(4578-4608)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(4670-4700)"],
     "$id": 33347
   },
   "当前账号下的登录设备已达上限，请先移除一台不常用的旧设备": {
@@ -9327,7 +9327,7 @@
     "de-DE": "Die Anzahl der Anmeldegeräte unter dem aktuellen Konto hat die Obergrenze erreicht. Bitte entfernen Sie zuerst ein altes Gerät, das nicht häufig verwendet wird.",
     "fr-FR": "Le nombre d'appareils de connexion sous le compte actuel a atteint la limite supérieure. Veuillez d'abord supprimer un ancien appareil qui n'est pas couramment utilisé.",
     "ko-KR": "현재 계정의 로그인 장치 수가 상한에 도달했습니다. 일반적으로 사용하지 않는 오래된 장치를 먼저 제거하십시오.",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(4756-4788)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(4848-4880)"],
     "$id": 33348
   },
   "登录成功！": {
@@ -9340,7 +9340,7 @@
     "de-DE": "Anmeldung erfolgreich!",
     "fr-FR": "Connexion réussie !",
     "ko-KR": "로그인 성공!",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(10358-10367)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(10450-10459)"],
     "$id": 33349
   },
   "登录服务暂未就绪，请稍后重试": {
@@ -9354,9 +9354,9 @@
     "fr-FR": "Le service de connexion n'est pas encore prêt, veuillez réessayer plus tard.",
     "ko-KR": "로그인 서비스가 아직 준비되지 않았습니다. 나중에 다시 시도해 주세요.",
     "$files": [
-      "src/renderer/components/tier/IntlDeviceBindModal.tsx(10903-10921)",
-      "src/renderer/components/tier/IntlDeviceBindModal.tsx(13879-13897)",
-      "src/renderer/components/tier/IntlDeviceBindModal.tsx(15336-15354)"
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(10995-11013)",
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(13971-13989)",
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(15428-15446)"
     ],
     "$id": 33350
   },
@@ -9370,7 +9370,7 @@
     "de-DE": "Bitte geben Sie den 6-stelligen Bestätigungscode ein",
     "fr-FR": "Veuillez saisir le code de vérification à 6 chiffres",
     "ko-KR": "인증번호 6자리를 입력해주세요",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(15166-15182)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(15258-15274)"],
     "$id": 33351
   },
   "登录账号": {
@@ -9383,7 +9383,7 @@
     "de-DE": "Login-Konto",
     "fr-FR": "Compte de connexion",
     "ko-KR": "로그인 계정",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(17707-17715)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(17799-17807)"],
     "$id": 33352
   },
   "登录以同步您的权益与多台设备": {
@@ -9396,7 +9396,7 @@
     "de-DE": "Melden Sie sich an, um Ihre Vorteile auf mehreren Geräten zu synchronisieren",
     "fr-FR": "Connectez-vous pour synchroniser vos avantages sur plusieurs appareils",
     "ko-KR": "여러 장치에서 혜택을 동기화하려면 로그인하세요.",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(17817-17835)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(17909-17927)"],
     "$id": 33353
   },
   "使用 Google 账号继续": {
@@ -9409,7 +9409,7 @@
     "de-DE": "Fahren Sie mit einem Google-Konto fort",
     "fr-FR": "Continuer avec un compte Google",
     "ko-KR": "Google 계정으로 계속하기",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(18835-18853)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(20045-20063)"],
     "$id": 33354
   },
   "使用 Microsoft 账号继续": {
@@ -9422,7 +9422,7 @@
     "de-DE": "Fahren Sie mit einem Microsoft-Konto fort",
     "fr-FR": "Continuer avec un compte Microsoft",
     "ko-KR": "Microsoft 계정으로 계속하기",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(19251-19272)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(21042-21063)"],
     "$id": 33355
   },
   "使用 GitHub 账号继续": {
@@ -9435,7 +9435,7 @@
     "de-DE": "Verwenden Sie weiterhin Ihr GitHub-Konto",
     "fr-FR": "Continuez à utiliser votre compte GitHub",
     "ko-KR": "GitHub 계정을 계속 사용하세요",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(19732-19750)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(22660-22678)"],
     "$id": 33356
   },
   "如仍进入原账号，请先在浏览器退出该账号或换一个浏览器": {
@@ -9448,7 +9448,7 @@
     "de-DE": "Wenn Sie immer noch das ursprüngliche Konto eingeben, melden Sie sich bitte im Browser vom Konto ab oder wechseln Sie einen Browser.",
     "fr-FR": "Si vous entrez toujours le compte d'origine, veuillez vous déconnecter du compte dans le navigateur ou changer de navigateur.",
     "ko-KR": "여전히 원래 계정으로 로그인되어 있는 경우, 브라우저에서 계정을 로그아웃하거나 브라우저를 변경하시기 바랍니다.",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(20023-20053)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(22951-22981)"],
     "$id": 33357
   },
   "使用邮箱验证码登录": {
@@ -9461,7 +9461,7 @@
     "de-DE": "Melden Sie sich mit dem E-Mail-Bestätigungscode an",
     "fr-FR": "Connectez-vous en utilisant le code de vérification de l'e-mail",
     "ko-KR": "이메일 인증코드를 사용하여 로그인하세요.",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(20505-20518)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(23433-23446)"],
     "$id": 33358
   },
   "邮箱地址": {
@@ -9474,7 +9474,7 @@
     "de-DE": "E-Mail-Adresse",
     "fr-FR": "Adresse email",
     "ko-KR": "이메일 주소",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(20941-20949)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(23869-23877)"],
     "$id": 33359
   },
   "请输入常用邮箱地址": {
@@ -9487,7 +9487,7 @@
     "de-DE": "Bitte geben Sie Ihre gewohnte E-Mail-Adresse ein",
     "fr-FR": "Veuillez saisir votre adresse email habituelle",
     "ko-KR": "평소 이메일 주소를 입력해주세요",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(21131-21144)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(24059-24072)"],
     "$id": 33360
   },
   "6 位数字验证码": {
@@ -9500,7 +9500,7 @@
     "de-DE": "6-stelliger Bestätigungscode",
     "fr-FR": "Code de vérification à 6 chiffres",
     "ko-KR": "6자리 인증코드",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(21861-21873)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(24789-24801)"],
     "$id": 33361
   },
   "网络较慢，正在确认登录结果": {
@@ -9514,8 +9514,8 @@
     "fr-FR": "Le réseau est lent et le résultat de la connexion est en cours de confirmation.",
     "ko-KR": "네트워크 속도가 느려 로그인 결과를 확인하는 중입니다.",
     "$files": [
-      "src/renderer/components/tier/IntlDeviceBindModal.tsx(23588-23605)",
-      "src/renderer/components/tier/IntlDeviceBindModal.tsx(24338-24355)"
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(26516-26533)",
+      "src/renderer/components/tier/IntlDeviceBindModal.tsx(27266-27283)"
     ],
     "$id": 33362
   },
@@ -9529,7 +9529,7 @@
     "de-DE": "Login...",
     "fr-FR": "Se connecter...",
     "ko-KR": "로그인...",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(23609-23620)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(26537-26548)"],
     "$id": 33363
   },
   "登录": {
@@ -9542,7 +9542,7 @@
     "de-DE": "Einloggen",
     "fr-FR": "Se connecter",
     "ko-KR": "로그인",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(23697-23703)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(26625-26631)"],
     "$id": 33364
   },
   "正在等待浏览器完成登录...": {
@@ -9555,7 +9555,7 @@
     "de-DE": "Warten, bis der Browser die Anmeldung abgeschlossen hat ...",
     "fr-FR": "En attente de la fin de la connexion du navigateur...",
     "ko-KR": "브라우저에서 로그인이 완료되기를 기다리는 중...",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(24459-24477)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(27387-27405)"],
     "$id": 33365
   },
   "请稍候，正在自动确认您的登录状态...": {
@@ -9568,7 +9568,7 @@
     "de-DE": "Bitte warten Sie, Ihr Anmeldestatus wird automatisch bestätigt...",
     "fr-FR": "Veuillez patienter, votre statut de connexion est automatiquement confirmé...",
     "ko-KR": "잠시 기다려 주십시오. 로그인 상태가 자동으로 확인 중입니다...",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(24618-24641)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(27546-27569)"],
     "$id": 33366
   },
   "已收到浏览器授权，正在完成账号登录...": {
@@ -9581,7 +9581,7 @@
     "de-DE": "Die Browserautorisierung wurde empfangen und die Kontoanmeldung wird abgeschlossen...",
     "fr-FR": "L'autorisation du navigateur a été reçue et la connexion au compte est en cours...",
     "ko-KR": "브라우저 승인이 접수되어 계정 로그인이 완료되는 중입니다...",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(24708-24732)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(27636-27660)"],
     "$id": 33367
   },
   "请在已打开的浏览器窗口中完成授权，完成后将自动返回应用": {
@@ -9594,7 +9594,7 @@
     "de-DE": "Bitte schließen Sie die Autorisierung im geöffneten Browserfenster ab. Nach Abschluss kehren Sie automatisch zur Anwendung zurück.",
     "fr-FR": "Veuillez compléter l'autorisation dans la fenêtre du navigateur ouverte. Vous reviendrez automatiquement à l'application une fois terminée.",
     "ko-KR": "열린 브라우저 창에서 인증을 완료해주세요. 완료 후 자동으로 응용 프로그램으로 돌아갑니다.",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(24756-24787)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(27684-27715)"],
     "$id": 33368
   },
   "重新打开浏览器": {
@@ -9607,7 +9607,7 @@
     "de-DE": "Browser erneut öffnen",
     "fr-FR": "Rouvrir le navigateur",
     "ko-KR": "브라우저 다시 열기",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(25622-25633)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(28550-28561)"],
     "$id": 33369
   },
   "登录成功": {
@@ -9620,7 +9620,7 @@
     "de-DE": "Anmeldung erfolgreich",
     "fr-FR": "Connexion réussie",
     "ko-KR": "로그인 성공",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(26106-26114)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(29034-29042)"],
     "$id": 33370
   },
   "正在同步您的权益并进入软件...": {
@@ -9633,7 +9633,7 @@
     "de-DE": "Rechte synchronisieren und in die Software einsteigen...",
     "fr-FR": "Synchronisation de vos droits et saisie du logiciel...",
     "ko-KR": "귀하의 권리를 동기화하고 소프트웨어를 입력하는 중...",
-    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(26200-26220)"],
+    "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(29128-29148)"],
     "$id": 33371
   },
   "兑换成功": {

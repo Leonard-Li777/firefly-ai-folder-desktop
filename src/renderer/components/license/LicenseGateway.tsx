@@ -197,32 +197,32 @@ export const LicenseGateway: React.FC<LicenseGatewayProps> = ({
                   <AlertDescription>{error}</AlertDescription>
                 </Alert>
               )}
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Button
                   size="lg"
-                  className="h-16 text-lg gap-2 cursor-pointer"
+                  className="min-h-14 h-auto py-3 px-4 text-sm font-semibold gap-2 cursor-pointer whitespace-normal leading-snug text-center"
                   onClick={handleRetryOnline}
                   disabled={isActivating || isRegionSubmitting}
                 >
                   {isActivating ? (
-                    <Loader2 className="w-5 h-5 animate-spin" />
+                    <Loader2 className="w-4 h-4 animate-spin shrink-0" />
                   ) : (
-                    <Wifi className="w-5 h-5" />
+                    <Wifi className="w-4 h-4 shrink-0" />
                   )}
-                  {t('个人，我已打开网络')}
+                  <span className="min-w-0 i18n-wrap-text">{t('个人，我已打开网络')}</span>
                 </Button>
                 <Button
                   size="lg"
                   variant="outline"
-                  className="h-16 text-lg gap-2 cursor-pointer"
+                  className="min-h-14 h-auto py-3 px-4 text-sm font-semibold gap-2 cursor-pointer whitespace-normal leading-snug text-center"
                   onClick={() => {
                     setCurrentView('enterprise')
                     setError(null)
                   }}
                   disabled={isActivating || isRegionSubmitting}
                 >
-                  <ShieldAlert className="w-5 h-5" />
-                  {t('企业，离线授权使用')}
+                  <ShieldAlert className="w-4 h-4 shrink-0" />
+                  <span className="min-w-0 i18n-wrap-text">{t('企业，离线授权使用')}</span>
                 </Button>
               </div>
               {onSwitchToOnlineLogin && (
