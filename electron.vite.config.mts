@@ -490,7 +490,7 @@ export default defineConfig(({ command, mode }) => {
     return 'main'
   }
   const buildEnvLabel = ['development', 'canary', 'production'].includes(mode) ? mode : env.APP_ENV
-  const regionLabel = (process.env.BUILD_REGION || 'CN').toUpperCase()
+  const regionLabel = (process.env.BUILD_REGION || 'UNIVERSAL').toUpperCase()
   const __BUILD_LABEL__ = `${regionLabel} - ${buildEnvLabel} - ${detectWorktreeBranch()}`
 
   const rawCliPort = process.env.PORT?.trim()
@@ -839,11 +839,9 @@ export default defineConfig(({ command, mode }) => {
         ),
         __AI_ENGINE__: JSON.stringify(process.env.AI_ENGINE || env.AI_ENGINE || 'llama.cpp'),
         __APP_VERSION__: JSON.stringify(pkg.version),
-        // P0 (ISS-03): 仅在 main 进程注入 __BUILD_REGION__，未定义时注入 undefined 标识符避免 ReferenceError
-        __BUILD_REGION__: (() => {
-          const raw = (process.env.BUILD_REGION || env.BUILD_REGION || '').trim().toUpperCase()
-          return raw === 'CN' || raw === 'INTL' ? JSON.stringify(raw) : 'undefined'
-        })(),
+        // 单一通用母包构建（Spec §2.1 / ADR-0083）：默认不注入 __BUILD_REGION__（保持 undefined），
+        // 由主进程区域状态机在运行时决议区域，严禁在构建期写死 CN/INTL
+        __BUILD_REGION__: 'undefined',
         __BUILD_LABEL__: JSON.stringify(__BUILD_LABEL__),
         // E2E DCE 门控（Spec §4.5 build:e2e-packaged=true / build:prod=false）
         __FF_E2E__: JSON.stringify(process.env.FF_E2E_MODE === '1'),
@@ -864,8 +862,7 @@ export default defineConfig(({ command, mode }) => {
         'process.env.ENABLE_POSTHOG': JSON.stringify(
           env.ENABLE_POSTHOG || process.env.ENABLE_POSTHOG || 'false'
         ),
-        'process.env.LICENSE_PUBLIC_KEY': JSON.stringify(env.LICENSE_PUBLIC_KEY || ''),
-        'process.env.BUILD_REGION': JSON.stringify(process.env.BUILD_REGION || 'CN')
+        'process.env.LICENSE_PUBLIC_KEY': JSON.stringify(env.LICENSE_PUBLIC_KEY || '')
       },
       resolve: {
         extensions: SOURCE_EXTENSIONS,

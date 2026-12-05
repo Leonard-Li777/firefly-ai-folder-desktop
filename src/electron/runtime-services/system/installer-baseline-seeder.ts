@@ -41,30 +41,25 @@ const INSTALLER_SUBDIR = 'installer'
 
 /**
  * 解析 electron-updater 的 updaterCacheDirName（单一事实源：app-update.yml 的 updaterCacheDirName）。
- * 生成侧：generate-channel-manifest.js / forge.config.ts 均为 `${APP_NAME}-updater`，
- * 其中 APP_NAME = `firefly-ai-folder_${MAJOR_VERSION}_${BUILD_REGION}`（如 firefly-ai-folder_v4_cn）。
+ * 单一通用母包统一应用名（Spec §2.1 / ADR-0083）：APP_NAME = `firefly-ai-folder_v4`，
+ * 生成侧 generate-channel-manifest.js / forge.config.ts 均为 `firefly-ai-folder_v4-updater`。
  *
  * 运行时无法直接读 app-update.yml 的该字段（electron-updater 未暴露 getter），故按同一规则在客户端重建，
  * 并在模块注释中锁定与生成侧的一致性契约。严禁在此私造第二套命名。
  */
-export function resolveUpdaterCacheDirName(
-  region: 'cn' | 'intl' = process.env.BUILD_REGION?.trim().toLowerCase() === 'intl' ? 'intl' : 'cn'
-): string {
-  // 与 generate-channel-manifest.js:209 保持同源：firefly-ai-folder_v4_<channel>
-  const majorVersion = 'v4' // 与 forge.config.ts MAJOR_VERSION 首数字一致
-  const appName = `firefly-ai-folder_${majorVersion}_${region}`
+export function resolveUpdaterCacheDirName(): string {
+  // 与 generate-channel-manifest.js / forge.config.ts 保持同源：firefly-ai-folder_v4-updater
+  const majorVersion = 'v4'
+  const appName = `firefly-ai-folder_${majorVersion}`
   return `${appName}-updater`
 }
 
 /**
- * 计算 electron-updater 真实差分缓存根目录（Windows = %LOCALAPPDATA%\<updaterCacheDirName>）。
+ * 计算 electron-updater 真实差分缓存根目录（Windows = %LOCALAPPDATA%\firefly-ai-folder_v4-updater）。
  * 这是差分引擎读取 installer.exe 基线的目录，也是播种的目标父目录。
  */
-export function computeUpdaterCacheDir(
-  localAppDataDir: string,
-  region: 'cn' | 'intl' = 'cn'
-): string {
-  return path.join(localAppDataDir, resolveUpdaterCacheDirName(region))
+export function computeUpdaterCacheDir(localAppDataDir: string): string {
+  return path.join(localAppDataDir, resolveUpdaterCacheDirName())
 }
 
 /** 计算 ProgramData 共享只读副本目录 */
@@ -92,8 +87,6 @@ export interface SeedBaselineOptions {
   programDataDir: string
   /** 安装目录（$INSTDIR，回退来源） */
   installDir: string
-  /** 区域，决定 cacheDir 目录名 */
-  region?: 'cn' | 'intl'
   /** 期望的基线 sha512(base64)，可选；提供时播种后校验，不匹配则拒绝播种 */
   expectedSha512?: string
 }
@@ -116,8 +109,7 @@ export async function seedBaselineInstaller(
   opts: SeedBaselineOptions
 ): Promise<SeedBaselineResult> {
   const { currentVersion, localAppDataDir, programDataDir, installDir } = opts
-  const region = opts.region ?? 'cn'
-  const cacheDir = computeUpdaterCacheDir(localAppDataDir, region)
+  const cacheDir = computeUpdaterCacheDir(localAppDataDir)
   const targetPath = path.join(cacheDir, DIFF_BASELINE_FILE_NAME)
 
   // 候选来源（优先 ProgramData 共享副本，回退安装目录副本）

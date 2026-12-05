@@ -53,16 +53,20 @@ if (fs.existsSync(envPath)) {
   dotenv.config({ path: envPath, override: true })
 }
 
-const rawRegion = (process.env.BUILD_REGION || 'CN').trim().toLowerCase()
-const BUILD_REGION = rawRegion === 'cn' ? 'cn' : 'intl'
+// 单一通用母包身份（Spec §2.1 / ADR-0083）：不再按 BUILD_REGION 分裂应用名或产品身份；
+// 若显式传入 BUILD_REGION 仅用于渠道更新清单生成（大小写统一归一化），通用母包默认不绑定区域。
+const rawRegion = (process.env.BUILD_REGION || '').trim().toLowerCase()
+const BUILD_REGION: 'cn' | 'intl' | undefined =
+  rawRegion === 'cn' ? 'cn' : rawRegion === 'intl' || rawRegion === 'global' ? 'intl' : undefined
 const MAJOR_VERSION =
   'v' +
   (String(packageJson.version || '4.0.0').match(/\d+/)
     ? String(packageJson.version).match(/\d+/)![0]
     : '4')
-const APP_NAME = `firefly-ai-folder_${MAJOR_VERSION}_${BUILD_REGION}`
+const APP_NAME = `firefly-ai-folder_${MAJOR_VERSION}`
 const EXECUTABLE_NAME = process.platform === 'win32' ? 'firefly-ai-folder' : APP_NAME
-const SHORTCUT_NAME = BUILD_REGION === 'cn' ? '萤核智能文件夹' : 'Firefly AI folder'
+// Windows 快捷方式由 installer.nsh 按 app_env.json 或系统语言动态创建；macOS/Linux 统一使用 Firefly AI Folder
+const SHORTCUT_NAME = 'Firefly AI Folder'
 
 import { MAC_EXTEND_INFO } from './src/electron/constants/mac-permissions'
 export { MAC_EXTEND_INFO }
@@ -1256,12 +1260,12 @@ const config: ForgeConfig = {
             })
             console.log(`[postPackage] ✅ 已生成 app-update.yml: ${appUpdatePath}`)
           } else {
-            const channel = BUILD_REGION === 'INTL' ? 'intl' : 'cn'
+            const isIntl = BUILD_REGION === 'intl'
+            const channel = isIntl ? 'intl' : 'cn'
             const updaterCacheDirName = `${APP_NAME}-updater`
-            const content =
-              BUILD_REGION === 'INTL'
-                ? `provider: github\nowner: Leonard-Li777\nrepo: firefly-ai-folder-desktop\nchannel: ${channel}\nupdaterCacheDirName: ${updaterCacheDirName}\n`
-                : `provider: generic\nurl: https://download.iocn.cn/firefly-ai-folder\nchannel: ${channel}\nupdaterCacheDirName: ${updaterCacheDirName}\n`
+            const content = isIntl
+              ? `provider: github\nowner: Leonard-Li777\nrepo: firefly-ai-folder-desktop\nchannel: ${channel}\nupdaterCacheDirName: ${updaterCacheDirName}\n`
+              : `provider: generic\nurl: https://download.iocn.cn/firefly-ai-folder\nchannel: ${channel}\nupdaterCacheDirName: ${updaterCacheDirName}\n`
             fs.mkdirSync(resourcesDir, { recursive: true })
             fs.writeFileSync(path.join(resourcesDir, 'app-update.yml'), content, 'utf8')
             console.log(`[postPackage] ✅ 已使用内置模板生成 app-update.yml`)
@@ -1458,7 +1462,7 @@ const config: ForgeConfig = {
             version: packageJson.version,
             minVersion:
               process.env.MIN_UPDATE_VERSION || (packageJson as any).minUpdateVersion || '4.0.0',
-            region: BUILD_REGION
+            ...(BUILD_REGION ? { region: BUILD_REGION } : {})
           })
           if (result) {
             console.log(

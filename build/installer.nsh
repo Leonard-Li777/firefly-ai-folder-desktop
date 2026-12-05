@@ -12,6 +12,7 @@
 ; ── 结束所有可能占用安装目录或用户数据目录的应用/引擎进程 ──
 !macro ffKillAppProcesses
     ${nsProcess::KillProcess} "firefly-ai-engine.exe" $R0
+    ${nsProcess::KillProcess} "firefly-ai-folder_v4.exe" $R0
     ${nsProcess::KillProcess} "firefly-ai-folder_v4_cn.exe" $R0
     ${nsProcess::KillProcess} "firefly-ai-folder_v4_intl.exe" $R0
     ${nsProcess::KillProcess} "firefly-ai-folder-cn.exe" $R0
@@ -30,18 +31,40 @@
 
 ; ── 三态区域解析（对齐 worktree-env.ts 与快捷方式命名判定）──
 ; 1) 存在 .region_cn 哨兵 -> "cn"
-; 2) 仅存在 app_env.json（无 .region_cn，海外引导器写入）-> "intl"
-; 3) 两者均不存在（直接运行完整母包）-> 回退编译期 SHORTCUT_NAME / PRODUCT_NAME
+; 2) 存在 app_env.json -> 读取首行内容，含 "cn" 判 "cn"，否则判 "intl"
+; 3) 两者均不存在（直接运行完整通用母包）-> 按安装程序系统语言判定（2052 简体中文 -> "cn"，其余 -> "intl"）
 !macro ffResolveRegion outVar
     ${if} ${FileExists} "$INSTDIR\.region_cn"
         StrCpy ${outVar} "cn"
     ${elseif} ${FileExists} "$INSTDIR\app_env.json"
         StrCpy ${outVar} "intl"
-    ${elseif} "${SHORTCUT_NAME}" == "萤核智能文件夹"
-        StrCpy ${outVar} "cn"
-    ${elseif} "${PRODUCT_NAME}" == "firefly-ai-folder-cn"
-        StrCpy ${outVar} "cn"
-    ${elseif} "${PRODUCT_NAME}" == "firefly-ai-folder_v4_cn"
+        ClearErrors
+        FileOpen $R7 "$INSTDIR\app_env.json" r
+        ${unless} ${Errors}
+            ${do}
+                ClearErrors
+                FileRead $R7 $R8
+                ${if} ${Errors}
+                    ${exitdo}
+                ${endif}
+                StrLen $R6 $R8
+                StrCpy $R5 0
+                ${while} $R5 < $R6
+                    StrCpy $R4 $R8 4 $R5
+                    ${if} $R4 == '"cn"'
+                        StrCpy ${outVar} "cn"
+                        ${break}
+                    ${endif}
+                    IntOp $R5 $R5 + 1
+                ${endwhile}
+                ${if} ${outVar} == "cn"
+                    ${exitdo}
+                ${endif}
+            ${loop}
+            FileClose $R7
+        ${endunless}
+        ClearErrors
+    ${elseif} $LANGUAGE == 2052
         StrCpy ${outVar} "cn"
     ${else}
         StrCpy ${outVar} "intl"
@@ -61,8 +84,11 @@
             SetShellVarContext current
         ${endif}
 
-        ; 三态判定当前安装区域，避免直接安装完整母包（无 .region_cn 且 PRODUCT_NAME 为 firefly-ai-folder）
-        ; 时误走 intl 分支而漏删 firefly-ai-folder_v4_cn
+        ; 单一通用母包统一用户数据与更新缓存目录（Spec §2.1 / ADR-0083，严格位于 ${ifNot} ${isUpdated} 守卫内）
+        RMDir /r "$APPDATA\firefly-ai-folder_v4"
+        RMDir /r "$LOCALAPPDATA\firefly-ai-folder_v4-updater"
+
+        ; dev-only: 内部旧双目录兼容清理（历史分包开发/测试残留）
         !insertmacro ffResolveRegion $R9
         ${if} $R9 == "cn"
             RMDir /r "$APPDATA\firefly-ai-folder_v4_cn"
@@ -125,10 +151,13 @@
     ; 删除可能创建的快捷方式
     Delete "$SMPROGRAMS\萤核智能文件夹.lnk"
     Delete "$DESKTOP\萤核智能文件夹.lnk"
+    Delete "$SMPROGRAMS\Firefly AI Folder.lnk"
+    Delete "$DESKTOP\Firefly AI Folder.lnk"
     Delete "$SMPROGRAMS\Firefly AI folder.lnk"
     Delete "$DESKTOP\Firefly AI folder.lnk"
 
     ; 删除主程序可执行文件（兼容多种命名格式）
+    Delete "$INSTDIR\firefly-ai-folder_v4.exe"
     Delete "$INSTDIR\firefly-ai-folder-cn.exe"
     Delete "$INSTDIR\firefly-ai-folder-intl.exe"
     Delete "$INSTDIR\firefly-ai-folder.exe"
@@ -215,19 +244,11 @@
     ${if} $installMode == "all"
         SetShellVarContext current
     ${endif}
-    ; 三态判定当前安装区域，写入对应 V4 用户数据目录（不再额外创建已废弃的旧名目录）
-    !insertmacro ffResolveRegion $R9
-    ${if} $R9 == "cn"
-        CreateDirectory "$APPDATA\firefly-ai-folder_v4_cn"
-        FileOpen $0 "$APPDATA\firefly-ai-folder_v4_cn\installer_language.txt" w
-        FileWrite $0 "$LANGUAGE"
-        FileClose $0
-    ${else}
-        CreateDirectory "$APPDATA\firefly-ai-folder_v4_intl"
-        FileOpen $0 "$APPDATA\firefly-ai-folder_v4_intl\installer_language.txt" w
-        FileWrite $0 "$LANGUAGE"
-        FileClose $0
-    ${endif}
+    ; 单一通用母包统一写入 %APPDATA%\firefly-ai-folder_v4\installer_language.txt
+    CreateDirectory "$APPDATA\firefly-ai-folder_v4"
+    FileOpen $0 "$APPDATA\firefly-ai-folder_v4\installer_language.txt" w
+    FileWrite $0 "$LANGUAGE"
+    FileClose $0
     ClearErrors
     ${if} $installMode == "all"
         SetShellVarContext all
@@ -266,15 +287,17 @@
     !insertmacro ffResolveRegion $R9
     ${if} $R9 == "cn"
         StrCpy $R0 "萤核智能文件夹"
-        StrCpy $R1 "Firefly AI folder"
+        StrCpy $R1 "Firefly AI Folder"
     ${else}
-        StrCpy $R0 "Firefly AI folder"
+        StrCpy $R0 "Firefly AI Folder"
         StrCpy $R1 "萤核智能文件夹"
     ${endif}
 
-    ; 清理另一语言残留的旧快捷方式，防止中英文快捷方式并存
+    ; 清理另一语言及旧大小写残留快捷方式，防止中英文快捷方式并存
         Delete "$SMPROGRAMS\$R1.lnk"
         Delete "$DESKTOP\$R1.lnk"
+        Delete "$SMPROGRAMS\Firefly AI folder.lnk"
+        Delete "$DESKTOP\Firefly AI folder.lnk"
         ; 优先创建指向统一母包 firefly-ai-folder.exe 的快捷方式，若不存在则回退兼容旧版可执行文件名
         IfFileExists "$INSTDIR\firefly-ai-folder.exe" 0 checkLegacyExe
         CreateShortCut "$SMPROGRAMS\$R0.lnk" "$INSTDIR\firefly-ai-folder.exe"

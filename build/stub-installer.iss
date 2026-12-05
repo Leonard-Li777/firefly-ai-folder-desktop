@@ -220,6 +220,51 @@ begin
   DeleteFile(ManifestFile);
 end;
 
+const
+  MOVEFILE_REPLACE_EXISTING = $00000001;
+  MOVEFILE_WRITE_THROUGH = $00000008;
+
+function MoveFileExW(lpExistingFileName, lpNewFileName: string; dwFlags: DWORD): BOOL;
+  external 'MoveFileExW@kernel32.dll stdcall';
+
+function NormalizedRegion(): String;
+begin
+  if IsCN() then
+    Result := 'cn'
+  else
+    Result := 'intl';
+end;
+
+// 原子写入 app_env.json：先写同目录 .tmp 临时文件再经 Win32 MoveFileExW 原子替换（MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH），
+// 绝不先删原文件，并附带 5 次短退避重试抵御杀软短暂句柄扫描。
+function WriteAppEnvAtomic(const TargetDir: String): Boolean;
+var
+  EnvFile, TmpFile, Payload: String;
+  Attempt: Integer;
+begin
+  Result := False;
+  EnvFile := AddBackslash(TargetDir) + 'app_env.json';
+  TmpFile := AddBackslash(TargetDir) + 'app_env.json.tmp';
+  Payload := '{"region": "' + NormalizedRegion() + '"}';
+  DeleteFile(TmpFile);
+  if not SaveStringToFile(TmpFile, Payload, False) then
+  begin
+    Log('写入临时文件 app_env.json.tmp 失败: ' + TmpFile);
+    exit;
+  end;
+  for Attempt := 1 to 5 do
+  begin
+    if MoveFileExW(TmpFile, EnvFile, MOVEFILE_REPLACE_EXISTING or MOVEFILE_WRITE_THROUGH) then
+    begin
+      Result := True;
+      exit;
+    end;
+    Sleep(50 * Attempt);
+  end;
+  Log('原子替换 app_env.json 失败（5 次重试耗尽）: ' + TmpFile + ' -> ' + EnvFile);
+  DeleteFile(TmpFile);
+end;
+
 procedure CurStepChanged(CurStep: TSetupStep);
 var
   ResultCode: Integer;
@@ -309,11 +354,11 @@ begin
     if not ForceDirectories(TargetDir) then
       Log('创建目标安装目录失败: ' + TargetDir);
 
-    // ⭐ 核心死锁破除：必须在调起母包 Exec 之前写入环境标记与哨兵文件！
+    // ⭐ 核心死锁破除：必须在调起母包 Exec 之前原子写入环境标记与哨兵文件！
     // 跨区域覆装（CN -> Global）时必须清除旧 .region_cn 哨兵，避免 installer.nsh 误判为国内版。
     EnvFile := TargetDir + '\app_env.json';
-    if not SaveStringToFile(EnvFile, '{"region": "' + LowerCase('{#APP_REGION}') + '"}', False) then
-      Log('写入 app_env.json 失败: ' + EnvFile);
+    if not WriteAppEnvAtomic(TargetDir) then
+      Log('原子写入 app_env.json 失败: ' + EnvFile);
     if IsCN() then
     begin
       if not SaveStringToFile(TargetDir + '\.region_cn', '1', False) then
@@ -344,9 +389,9 @@ begin
       Abort();
     end;
 
-    // 覆盖旧版（如 4.0.0）时旧卸载程序可能清空 .region_cn / app_env.json，安装完成后补写兜底
-    if not SaveStringToFile(EnvFile, '{"region": "' + LowerCase('{#APP_REGION}') + '"}', False) then
-      Log('安装后补写 app_env.json 失败: ' + EnvFile);
+    // 覆盖旧版（如 4.0.0）时旧卸载程序可能清空 .region_cn / app_env.json，安装完成后原子补写兜底
+    if not WriteAppEnvAtomic(TargetDir) then
+      Log('安装后原子补写 app_env.json 失败: ' + EnvFile);
     if IsCN() then
     begin
       if not SaveStringToFile(TargetDir + '\.region_cn', '1', False) then

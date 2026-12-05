@@ -106,11 +106,20 @@ import { logger, LogCategory, ErrorNormalizer, PluginPathResolver } from '@firef
 import { loggingService } from '../runtime-services/system/logging-service'
 // 逆地理编码适配器注册：将 omniService 能力注入 core-engine（模块求值即注册，须早于任何维度分析）
 import '../runtime-services/system/geo-adapter'
-import { touchActiveWorktree, resolveAppRegion } from './worktree-env'
+import {
+  touchActiveWorktree,
+  isRegionConfirmed,
+  requireConfirmedRegion
+} from './worktree-env'
 import { DesktopDevRuntimeController, extractDevServerPort } from './dev-runtime-cdp'
 
-// 注入客户端全局应用级区域常量单例 (Spec §2.2 / §4.4)
-process.env.APP_REGION = resolveAppRegion()
+// 仅在区域已确认时写入 process.env.APP_REGION；生产打包启动先清除 OS 继承值，严禁未确认态写入（Spec §2.1）
+if (app.isPackaged) {
+  delete process.env.APP_REGION
+}
+if (isRegionConfirmed()) {
+  process.env.APP_REGION = requireConfirmedRegion()
+}
 import { processReaper } from './process-reaper'
 import { iconExtractorClient } from './icon-extractor-client'
 import {
@@ -242,6 +251,11 @@ app.on('open-url', (event, url) => {
 // 执行双应用数据目录隔离与迁移（用于改名 yonuc-ai-folder -> firefly-ai-folder 的无缝升级）
 // 须保持具名函数 migrateLegacyUserDataSync：与 infra/fs/sync-allowlist.ts 精确登记键一致（J-05 / IO-23）
 function migrateLegacyUserDataSync(): void {
+  // Spec §2.1：区域未确认前严禁拷贝旧版 .db 到统一 userData 目录
+  if (!isRegionConfirmed()) {
+    loggingService.info(LogCategory.DATABASE, '[Migration] 区域尚未确认，跳过旧版用户数据目录迁移')
+    return
+  }
   try {
     const appDataDir = app.getPath('appData')
     const oldDir = path.join(appDataDir, 'yonuc-ai-folder')
@@ -477,7 +491,6 @@ import { fileWatcherService } from '../runtime-services/filesystem/file-watcher-
 import { analysisQueueService } from '../runtime-services/analysis-queue-service'
 import { SystemIdentityService } from '../runtime-services/system/system-identity-service'
 import { LicenseService, LicenseStatus } from '../runtime-services/system/license-service'
-import { regionDetectionService } from '../runtime-services/system/region-detection-service'
 import { postHogMain } from '../services/posthog-service'
 
 // PRD-0044（S4）：llamaModelManager 导入随 MODEL_STORAGE_PATH 订阅点删除后已无使用，清退
@@ -1051,9 +1064,7 @@ app.on('ready', async () => {
     logger.debug(LogCategory.MAIN, '[App] 身份系统与追踪服务初始化已就绪')
   })()
 
-  const regionDetectPromise = regionDetectionService.detectAndSetMirror().catch(err => {
-    logger.error(LogCategory.SYSTEM, '地域探测失败:', err)
-  })
+  // Spec §2.1：移除 app.whenReady() 无条件 detectAndSetMirror()，统一收口至 LANGUAGE_CONFIRMED 后后台异步探针
 
   // 本地推理引擎已外置为 Tier 2 独立应用（firefly-ai-engine），
   // desktop 不再按构建期常量注入 AI_ENGINE，引擎状态由 engine-bridge 探活驱动。
@@ -1117,13 +1128,8 @@ app.on('ready', async () => {
       }
     }
 
-    const isSplitMode = perfFlags.startup.earlyWindow && process.env.NODE_ENV !== 'test'
-    if (!isSplitMode) {
-      await regionDetectPromise
-      mark('region:done')
-    } else {
-      void regionDetectPromise.then(() => mark('region:done'))
-    }
+    // Spec §2.1：区域网络探针已从 app.whenReady() 剥离，启动阶段不再阻塞等待 regionDetectPromise
+    mark('region:done')
   } catch (error) {
     handleFatalStartupError(t('应用核心服务初始化失败，请检查本地数据目录后重启应用。'), error)
   }

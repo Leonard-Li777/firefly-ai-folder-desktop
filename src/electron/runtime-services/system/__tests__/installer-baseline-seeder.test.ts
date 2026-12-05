@@ -43,14 +43,13 @@ describe('installer-baseline-seeder · 工单 06 P0-2 A1(B)', () => {
     fs.rmSync(tmpRoot, { recursive: true, force: true })
   })
 
-  it('resolveUpdaterCacheDirName 与生成侧单一事实源一致（firefly-ai-folder_v4_<region>-updater）', () => {
-    expect(resolveUpdaterCacheDirName('cn')).toBe('firefly-ai-folder_v4_cn-updater')
-    expect(resolveUpdaterCacheDirName('intl')).toBe('firefly-ai-folder_v4_intl-updater')
+  it('resolveUpdaterCacheDirName 与生成侧单一事实源一致（firefly-ai-folder_v4-updater）', () => {
+    expect(resolveUpdaterCacheDirName()).toBe('firefly-ai-folder_v4-updater')
   })
 
   it('computeUpdaterCacheDir 根目录位于 %LOCALAPPDATA%（F-3 盘符修正：非 %APPDATA%/Roaming）', () => {
-    const dir = computeUpdaterCacheDir('C:\\Users\\u\\AppData\\Local', 'cn')
-    expect(dir).toBe('C:\\Users\\u\\AppData\\Local\\firefly-ai-folder_v4_cn-updater')
+    const dir = computeUpdaterCacheDir('C:\\Users\\u\\AppData\\Local')
+    expect(dir).toBe('C:\\Users\\u\\AppData\\Local\\firefly-ai-folder_v4-updater')
   })
 
   it('computeProgramDataInstallerDir 指向共享只读副本目录', () => {
@@ -70,14 +69,13 @@ describe('installer-baseline-seeder · 工单 06 P0-2 A1(B)', () => {
       currentVersion: version,
       localAppDataDir: localAppData,
       programDataDir: programData,
-      installDir,
-      region: 'cn'
+      installDir
     })
 
     expect(result.seeded).toBe(true)
     expect(result.sourcePath).toBe(src)
     expect(result.targetPath).toBe(
-      path.join(computeUpdaterCacheDir(localAppData, 'cn'), 'installer.exe')
+      path.join(computeUpdaterCacheDir(localAppData), 'installer.exe')
     )
     expect(fs.existsSync(result.targetPath)).toBe(true)
   })
@@ -93,8 +91,7 @@ describe('installer-baseline-seeder · 工单 06 P0-2 A1(B)', () => {
       currentVersion: version,
       localAppDataDir: localAppData,
       programDataDir: programData,
-      installDir,
-      region: 'intl'
+      installDir
     })
 
     expect(result.seeded).toBe(true)
@@ -113,7 +110,6 @@ describe('installer-baseline-seeder · 工单 06 P0-2 A1(B)', () => {
       localAppDataDir: localAppData,
       programDataDir: programData,
       installDir,
-      region: 'cn',
       expectedSha512: createHash('sha512').update('expected-different').digest('base64')
     })
 
@@ -135,7 +131,6 @@ describe('installer-baseline-seeder · 工单 06 P0-2 A1(B)', () => {
       localAppDataDir: localAppData,
       programDataDir: programData,
       installDir,
-      region: 'cn',
       expectedSha512: createHash('sha512').update(payload).digest('base64')
     })
 
@@ -148,8 +143,7 @@ describe('installer-baseline-seeder · 工单 06 P0-2 A1(B)', () => {
       currentVersion: '9.9.9',
       localAppDataDir: localAppData,
       programDataDir: programData,
-      installDir,
-      region: 'cn'
+      installDir
     })
 
     expect(result.seeded).toBe(false)
@@ -168,8 +162,7 @@ describe('installer-baseline-seeder · 工单 06 P0-2 A1(B)', () => {
       currentVersion: version,
       localAppDataDir: localAppData,
       programDataDir: programData,
-      installDir,
-      region: 'cn'
+      installDir
     })
     expect(first.seeded).toBe(true)
 
@@ -177,8 +170,7 @@ describe('installer-baseline-seeder · 工单 06 P0-2 A1(B)', () => {
       currentVersion: version,
       localAppDataDir: localAppData,
       programDataDir: programData,
-      installDir,
-      region: 'cn'
+      installDir
     })
     expect(second.seeded).toBe(true)
     expect(second.reason).toBe('already-seeded')
@@ -194,8 +186,7 @@ describe('installer-baseline-seeder · 工单 06 P0-2 A1(B)', () => {
       currentVersion: version,
       localAppDataDir: localAppData,
       programDataDir: programData,
-      installDir,
-      region: 'cn'
+      installDir
     })
 
     expect(path.basename(result.targetPath)).toBe('installer.exe')
