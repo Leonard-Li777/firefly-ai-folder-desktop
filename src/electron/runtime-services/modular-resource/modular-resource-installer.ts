@@ -209,6 +209,7 @@ export async function mrInstallerInstallModule(
       }
       host.liveProgress.delete(moduleId)
       host.invalidateUsedBytesCache(moduleId)
+      host.persistOnboardingStateIfStaging?.()
       return host.buildModuleView(dao.modules.findByIdSync(moduleId)!)
     }
 
@@ -407,6 +408,7 @@ export async function mrInstallerInstallModule(
 
       host.liveProgress.delete(moduleId)
       host.invalidateUsedBytesCache(moduleId)
+      host.persistOnboardingStateIfStaging?.()
       return host.buildModuleView(dao.modules.findByIdSync(moduleId)!)
     } catch (err: any) {
       const errorMsg = err?.message || String(err)
@@ -423,6 +425,7 @@ export async function mrInstallerInstallModule(
         errorMsg
       )
       host.liveProgress.delete(moduleId)
+      host.persistOnboardingStateIfStaging?.()
       throw err
     }
   })
@@ -1268,6 +1271,7 @@ export async function mrInstallerUninstallModule(
     }
 
     host.invalidateUsedBytesCache(moduleId)
+    host.persistOnboardingStateIfStaging?.()
     return host.buildModuleView(dao.modules.findByIdSync(moduleId)!)
   })
 }

@@ -210,6 +210,7 @@ import {
   parseExclusiveSlotsFromIndexSql,
   mapTaskStatesToModuleState
 } from '../system/modular-resource-service-core'
+import { removeOnboardingStagingSnapshot } from './modular-resource-onboarding-staging'
 
 /**
  * 校验候选插件存储目录合法性
@@ -416,6 +417,12 @@ export async function mrDirApplyInitialPluginDirectory(
   host.invalidateUsedBytesCache()
   host.fastReadySnapshot.clear()
   host.repairPendingResources.clear()
+
+  // 若旧目录存在无库首装暂存快照或当前正处于首装暂存态，同步清理旧目录快照并落盘至新目录
+  if (!isPathEqual(currentDir, resolvedTarget)) {
+    removeOnboardingStagingSnapshot(currentDir)
+    host.persistOnboardingStateIfStaging?.()
+  }
 
   return { success: true, appliedPath: resolvedTarget }
 }

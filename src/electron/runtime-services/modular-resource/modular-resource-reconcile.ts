@@ -300,6 +300,10 @@ export async function mrReconcileReconcileOnStartup(host: any): Promise<{
     host.getCommittedPluginsRootDir()
   )
 
+  // 若存在无库首装期暂存的插件安装/激活状态（内存或跨进程 _onboarding_state.json），
+  // 在对账前先同步回灌到正式区域主库，防止对账误将首装已就绪模块当作未安装
+  host.syncPendingOnboardingStateToRealDb?.()
+
   const dao: ModularResourceDao = host.getDao()
   const resetDownloads: string[] = []
   const resetModules: string[] = []
@@ -504,6 +508,10 @@ export async function mrReconcileReconcileOnStartup(host: any): Promise<{
 
   // 4. 确保当前激活底座与 ConfigOrchestrator 的 AI_EMBEDDING_PROFILE 强一致
   await host.syncEmbeddingProfileToConfig()
+
+  if (resetModules.length > 0 || resetDownloads.length > 0) {
+    host.persistOnboardingStateIfStaging?.()
+  }
 
   return {
     cleanedTombstones,

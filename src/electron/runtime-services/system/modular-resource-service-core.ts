@@ -288,6 +288,12 @@ import {
   mrOfflineHasPendingTombstones,
   mrOfflineGetPendingTombstones
 } from '../modular-resource/modular-resource-offline'
+import {
+  mrStagingIsUsingStagingDb,
+  mrStagingPersistIfActive,
+  mrStagingResolveDb,
+  mrStagingSyncPendingToRealDb
+} from '../modular-resource/modular-resource-onboarding-staging'
 export type { IModularResourceService } from '../modular-resource/modular-resource-types'
 
 export interface ModularResourceServiceOptions {
@@ -343,6 +349,12 @@ export class ModularResourceService implements IModularResourceService {
     { bytes: number; state: DownloadState; errorMessage?: string }
   >()
   private seeded = false
+  /** 按具体 Database 实例追踪是否已补灌默认种子，避免内存暂存库置位后跳过正式区域主库 */
+  private seededDbs = new WeakSet<Database>()
+  /** 无库首装态（REGION_CONFIRMED=false）按需创建的纯内存 SQLite 暂存库（零 .db 落盘） */
+  private stagingDb: Database | null = null
+  /** 防止 stagingDb 初始化或向正式库迁移期间发生重入递归 */
+  private isHydratingStagingDb = false
   private corruptedPresetCache = new Map<string, boolean>()
   private resourceBomOverrides = new Map<
     string,
@@ -724,24 +736,40 @@ export class ModularResourceService implements IModularResourceService {
     return ModularResourceService.instance
   }
 
+  /** 当前是否正运行于无库首装内存暂存态（正式区域主库尚未就绪） */
+  public isUsingStagingDb(): boolean {
+    return mrStagingIsUsingStagingDb(this)
+  }
+
+  /** 在无库首装态下将内存暂存库快照原子落盘到 `<pluginsRootDir>/_onboarding_state.json` */
+  public persistOnboardingStateIfStaging(): void {
+    mrStagingPersistIfActive(this)
+  }
+
+  /**
+   * 正式区域主库就绪后，将内存暂存库或跨进程遗留的 `_onboarding_state.json` 同步回灌至正式主库。
+   * 幂等安全：无暂存态时返回 `{ synced: false }`。
+   */
+  public syncPendingOnboardingStateToRealDb(): { synced: boolean; error?: unknown } {
+    return mrStagingSyncPendingToRealDb(this)
+  }
+
   public getDb(): Database {
-    if (this.customDb) return this.customDb
-    if (this.customDbGetter) {
-      const db = this.customDbGetter()
-      if (db) return db
-    }
-    try {
-      // 容错在未通过 configureRuntimeDependencies 显式注入时的动态加载
-      const { databaseService } = require('../database/database-service')
-      if (databaseService?.db) {
-        return databaseService.db
-      }
-    } catch {}
-    throw new Error('ModularResourceService: 数据库尚未初始化')
+    return mrStagingResolveDb(this)
   }
 
   public getDao(): ModularResourceDao {
-    return new ModularResourceDao(this.getDb())
+    const self = this
+    // 动态代理至当前活跃 DB，确保后台下载等跨 await 长链路在 bootRegion 建库交接后无缝切入正式主库
+    return new Proxy({} as ModularResourceDao, {
+      get(_target, prop) {
+        const dao = new ModularResourceDao(self.getDb())
+        return Reflect.get(dao, prop, dao)
+      },
+      getPrototypeOf() {
+        return ModularResourceDao.prototype
+      }
+    })
   }
 
   /**
@@ -803,6 +831,7 @@ export class ModularResourceService implements IModularResourceService {
       // 下次下载开始时显式 flushProgress('downloading') 会自然解除该哨兵。
       this.lastPersistedBytes.delete(resourceId)
       this.lastLivePercentage.delete(resourceId)
+      this.persistOnboardingStateIfStaging()
     }
   }
 
@@ -1292,6 +1321,12 @@ export class ModularResourceService implements IModularResourceService {
       clearTimeout(this.bgVerificationTimer)
       this.bgVerificationTimer = null
     }
+    if (this.stagingDb) {
+      try {
+        this.stagingDb.close()
+      } catch {}
+      this.stagingDb = null
+    }
   }
 
   private async processBackgroundVerification(resourceIds: string[]): Promise<void> {
@@ -1511,7 +1546,9 @@ export class ModularResourceService implements IModularResourceService {
     },
     existing: BuiltinModuleRecord
   ): Promise<BuiltinModuleView> {
-    return mrStateExecuteUpdateModuleState(this, moduleId, patch, existing)
+    const view = await mrStateExecuteUpdateModuleState(this, moduleId, patch, existing)
+    this.persistOnboardingStateIfStaging()
+    return view
   }
 
   /**
@@ -1606,7 +1643,9 @@ export class ModularResourceService implements IModularResourceService {
     }
   ): Promise<BuiltinModuleView> {
     this.ensureDefaultSeeds()
-    return this.offlinePackageService.importOfflinePackage(archivePath, options)
+    const result = await this.offlinePackageService.importOfflinePackage(archivePath, options)
+    this.persistOnboardingStateIfStaging()
+    return result
   }
 }
 

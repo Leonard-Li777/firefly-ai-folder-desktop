@@ -312,12 +312,12 @@ export async function mrOfflineExportOfflineBundle(
   options?: { rootPublicKey?: string; producerAppVersion?: string }
 ): Promise<string> {
   host.ensureDefaultSeeds()
-  const db: Database = host.getDb()
-  const dao: ModularResourceDao = host.getDao()
   const pluginsRootDir = host.getPluginsRootDir()
 
   const { OfflinePackageDao } = await import('../modular-resource/offline-package-dao')
   const { OfflineBundleExporter } = await import('../modular-resource/offline-bundle-exporter')
+  const db: Database = host.getDb()
+  const dao: ModularResourceDao = host.getDao()
   const offlineDao = new OfflinePackageDao(db)
 
   const exporter = new OfflineBundleExporter({

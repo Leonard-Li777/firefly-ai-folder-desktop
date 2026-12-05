@@ -34,6 +34,7 @@ import {
 } from '../system/visual-vocab-txn'
 import { omniService } from '../system/omni-service'
 import type { ModularResourceService, BuiltinModuleView } from '../system/modular-resource-service'
+import { ModularResourceDao } from '../database/dao/modular-resource-dao'
 import {
   fileDownloadService,
   safeResolveZipEntry,
@@ -1063,8 +1064,6 @@ export class OfflinePackageService {
 
       // 阶段 3 & 4：全包暂存校验 -> 原子切换与清单写入 -> 数据库单事务提交（任一步失败全批逆序回滚）
       emitProgress('committing', 75)
-      const db = service.getDb()
-      const dao = service.getDao()
       let autoActivatedSlotModuleId: string | null = null
       let primaryBaseEngineId: string | null = null
 
@@ -1085,91 +1084,98 @@ export class OfflinePackageService {
         }
       }
 
-      const tx = db.transaction(() => {
-        const upsertedResources = new Set<string>()
-        for (const { meta } of verifiedModules) {
-          for (const res of meta.resources) {
-            if (upsertedResources.has(res.resource_id)) continue
-            upsertedResources.add(res.resource_id)
-            const bytes = precomputedResourceBytes.get(res.resource_id) ?? res.size ?? 0
-            dao.resources.createOrGetTaskSync({
-              resource_id: res.resource_id,
-              asset_name: res.asset_name,
-              target_local_path: res.target_local_path,
-              active_source_key: 'auto',
-              download_state: 'completed',
-              expected_bytes: bytes,
-              expected_sha256: res.expected_sha256 ?? ''
-            })
-            dao.resources.markVerifiedSync(res.resource_id, true, res.expected_sha256)
-          }
-        }
-
-        // 检查当前是否已有激活的基础语义引擎（统一归一化别名槽位防止击穿 ux_exclusive_active_slot）
-        const activeBaseEmbedding = dao.modules.findActiveBySlotSync('base_embedding')
-
-        // 预先选出本次导入中应激活的基础检索引擎（避免同槽位双活触发 ux_exclusive_active_slot）
-        const baseCandidates = verifiedModules.filter(({ meta }) => {
-          const existingMod = dao.modules.findByIdSync(meta.moduleId)
-          const slot = normalizeCapabilitySlot(
-            meta.capability_slot ?? existingMod?.capability_slot ?? 'general'
-          )
-          return slot === 'base_embedding'
-        })
-
-        let chosenAutoActivateId: string | null = null
-        if (baseCandidates.length > 0) {
-          const preferred = options?.preferredEngineId
-            ? baseCandidates.find(c => c.meta.moduleId === options.preferredEngineId)
-            : undefined
-          const fallbackDefault =
-            baseCandidates.find(c => c.meta.moduleId === 'engine_gemma_unified') ??
-            baseCandidates[0]
-          primaryBaseEngineId = (preferred ?? fallbackDefault).meta.moduleId
-
-          if (!activeBaseEmbedding) {
-            chosenAutoActivateId = primaryBaseEngineId
-          } else {
-            primaryBaseEngineId = activeBaseEmbedding.id
-          }
-        }
-
-        for (const { meta } of verifiedModules) {
-          const existingMod = dao.modules.findByIdSync(meta.moduleId)
-          const slot = normalizeCapabilitySlot(
-            meta.capability_slot ?? existingMod?.capability_slot ?? 'general'
-          )
-          const policy = meta.slot_policy ?? existingMod?.slot_policy ?? 'multi_active'
-          const backend = (meta.backend_type ?? existingMod?.backend_type ?? 'builtin') as any
-
-          let targetInstallState =
-            existingMod?.install_state === 'active' ? 'active' : 'installed_inactive'
-          const shouldAutoActivate =
-            chosenAutoActivateId === meta.moduleId ||
-            Boolean(options?.autoActivateModuleIds?.includes(meta.moduleId))
-          if (shouldAutoActivate) {
-            targetInstallState = 'active'
-            if (chosenAutoActivateId === meta.moduleId) {
-              autoActivatedSlotModuleId = meta.moduleId
+      // 在实际提交回调执行时同步解析 db 并绑定同库 DAO，彻底消除跨 await 遭遇无库暂存库交接关闭的竞态
+      const commitDbTx = () => {
+        const db = service.getDb()
+        const dao =
+          typeof (db as any)?.prepare === 'function' ? new ModularResourceDao(db) : service.getDao()
+        const tx = db.transaction(() => {
+          const upsertedResources = new Set<string>()
+          for (const { meta } of verifiedModules) {
+            for (const res of meta.resources) {
+              if (upsertedResources.has(res.resource_id)) continue
+              upsertedResources.add(res.resource_id)
+              const bytes = precomputedResourceBytes.get(res.resource_id) ?? res.size ?? 0
+              dao.resources.createOrGetTaskSync({
+                resource_id: res.resource_id,
+                asset_name: res.asset_name,
+                target_local_path: res.target_local_path,
+                active_source_key: 'auto',
+                download_state: 'completed',
+                expected_bytes: bytes,
+                expected_sha256: res.expected_sha256 ?? ''
+              })
+              dao.resources.markVerifiedSync(res.resource_id, true, res.expected_sha256)
             }
           }
 
-          dao.modules.upsertModuleSync({
-            id: meta.moduleId,
-            version: meta.version,
-            capability_slot: slot as any,
-            slot_policy: policy as any,
-            backend_type: backend,
-            install_state: targetInstallState as any,
-            user_config: existingMod?.user_config ?? null,
-            user_consent: existingMod?.user_consent ?? 0
+          // 检查当前是否已有激活的基础语义引擎（统一归一化别名槽位防止击穿 ux_exclusive_active_slot）
+          const activeBaseEmbedding = dao.modules.findActiveBySlotSync('base_embedding')
+
+          // 预先选出本次导入中应激活的基础检索引擎（避免同槽位双活触发 ux_exclusive_active_slot）
+          const baseCandidates = verifiedModules.filter(({ meta }) => {
+            const existingMod = dao.modules.findByIdSync(meta.moduleId)
+            const slot = normalizeCapabilitySlot(
+              meta.capability_slot ?? existingMod?.capability_slot ?? 'general'
+            )
+            return slot === 'base_embedding'
           })
 
-          for (const res of meta.resources) {
-            dao.resources.bindResourceToModuleSync(meta.moduleId, res.resource_id)
+          let chosenAutoActivateId: string | null = null
+          if (baseCandidates.length > 0) {
+            const preferred = options?.preferredEngineId
+              ? baseCandidates.find(c => c.meta.moduleId === options.preferredEngineId)
+              : undefined
+            const fallbackDefault =
+              baseCandidates.find(c => c.meta.moduleId === 'engine_gemma_unified') ??
+              baseCandidates[0]
+            primaryBaseEngineId = (preferred ?? fallbackDefault).meta.moduleId
+
+            if (!activeBaseEmbedding) {
+              chosenAutoActivateId = primaryBaseEngineId
+            } else {
+              primaryBaseEngineId = activeBaseEmbedding.id
+            }
           }
-        }
-      })
+
+          for (const { meta } of verifiedModules) {
+            const existingMod = dao.modules.findByIdSync(meta.moduleId)
+            const slot = normalizeCapabilitySlot(
+              meta.capability_slot ?? existingMod?.capability_slot ?? 'general'
+            )
+            const policy = meta.slot_policy ?? existingMod?.slot_policy ?? 'multi_active'
+            const backend = (meta.backend_type ?? existingMod?.backend_type ?? 'builtin') as any
+
+            let targetInstallState =
+              existingMod?.install_state === 'active' ? 'active' : 'installed_inactive'
+            const shouldAutoActivate =
+              chosenAutoActivateId === meta.moduleId ||
+              Boolean(options?.autoActivateModuleIds?.includes(meta.moduleId))
+            if (shouldAutoActivate) {
+              targetInstallState = 'active'
+              if (chosenAutoActivateId === meta.moduleId) {
+                autoActivatedSlotModuleId = meta.moduleId
+              }
+            }
+
+            dao.modules.upsertModuleSync({
+              id: meta.moduleId,
+              version: meta.version,
+              capability_slot: slot as any,
+              slot_policy: policy as any,
+              backend_type: backend,
+              install_state: targetInstallState as any,
+              user_config: existingMod?.user_config ?? null,
+              user_consent: existingMod?.user_consent ?? 0
+            })
+
+            for (const res of meta.resources) {
+              dao.resources.bindResourceToModuleSync(meta.moduleId, res.resource_id)
+            }
+          }
+        })
+        tx()
+      }
 
       await this.materializeAndCommitBatch(
         service,
@@ -1180,7 +1186,7 @@ export class OfflinePackageService {
           sigHex,
           resources: meta.resources
         })),
-        () => tx()
+        commitDbTx
       )
 
       if (autoActivatedSlotModuleId) {
@@ -1345,8 +1351,6 @@ export class OfflinePackageService {
 
       // 阶段 4, 5 & 6：暂存校验 -> 原子切换与清单写入 -> 数据库单事务持久化（任一步失败逆序回滚）
       emitProgress('committing', 75)
-      const db = service.getDb()
-      const dao = service.getDao()
       let autoActivatedSlotModuleId: string | null = null
 
       const precomputedSingleBytes = new Map<string, number>()
@@ -1363,58 +1367,67 @@ export class OfflinePackageService {
         }
       }
 
-      const tx = db.transaction(() => {
-        // 1. 写入/更新 resource_downloads
-        for (const res of manifestMeta.resources) {
-          const bytes = precomputedSingleBytes.get(res.resource_id) ?? res.size ?? 0
-          dao.resources.createOrGetTaskSync({
-            resource_id: res.resource_id,
-            asset_name: res.asset_name,
-            target_local_path: res.target_local_path,
-            active_source_key: 'auto',
-            download_state: 'completed',
-            expected_bytes: bytes,
-            expected_sha256: res.expected_sha256 ?? ''
-          })
-          dao.resources.markVerifiedSync(res.resource_id, true, res.expected_sha256)
-        }
-
-        // 2. 写入/更新 builtin_modules（入口强制归一化能力槽位，防止别名击穿 ux_exclusive_active_slot）
-        const existingMod = dao.modules.findByIdSync(moduleId)
-        const slot = normalizeCapabilitySlot(
-          manifestMeta.capability_slot ?? existingMod?.capability_slot ?? 'general'
-        )
-        const policy = manifestMeta.slot_policy ?? existingMod?.slot_policy ?? 'multi_active'
-        const backend = (manifestMeta.backend_type ?? existingMod?.backend_type ?? 'builtin') as any
-
-        // 决定初始安装状态：
-        // 若为 base_embedding 且当前系统没有任何已激活的基础引擎，则自动激活
-        let targetInstallState =
-          existingMod?.install_state === 'active' ? 'active' : 'installed_inactive'
-        if (slot === 'base_embedding') {
-          const activeEngine = dao.modules.findActiveBySlotSync('base_embedding')
-          if (!activeEngine) {
-            targetInstallState = 'active'
-            autoActivatedSlotModuleId = moduleId
+      // 在实际提交回调执行时同步解析 db 并绑定同库 DAO，彻底消除跨 await 遭遇无库暂存库交接关闭的竞态
+      const commitDbTx = () => {
+        const db = service.getDb()
+        const dao =
+          typeof (db as any)?.prepare === 'function' ? new ModularResourceDao(db) : service.getDao()
+        const tx = db.transaction(() => {
+          // 1. 写入/更新 resource_downloads
+          for (const res of manifestMeta.resources) {
+            const bytes = precomputedSingleBytes.get(res.resource_id) ?? res.size ?? 0
+            dao.resources.createOrGetTaskSync({
+              resource_id: res.resource_id,
+              asset_name: res.asset_name,
+              target_local_path: res.target_local_path,
+              active_source_key: 'auto',
+              download_state: 'completed',
+              expected_bytes: bytes,
+              expected_sha256: res.expected_sha256 ?? ''
+            })
+            dao.resources.markVerifiedSync(res.resource_id, true, res.expected_sha256)
           }
-        }
 
-        dao.modules.upsertModuleSync({
-          id: moduleId,
-          version: manifestMeta.version,
-          capability_slot: slot as any,
-          slot_policy: policy as any,
-          backend_type: backend,
-          install_state: targetInstallState as any,
-          user_config: existingMod?.user_config ?? null,
-          user_consent: existingMod?.user_consent ?? 0
+          // 2. 写入/更新 builtin_modules（入口强制归一化能力槽位，防止别名击穿 ux_exclusive_active_slot）
+          const existingMod = dao.modules.findByIdSync(moduleId)
+          const slot = normalizeCapabilitySlot(
+            manifestMeta.capability_slot ?? existingMod?.capability_slot ?? 'general'
+          )
+          const policy = manifestMeta.slot_policy ?? existingMod?.slot_policy ?? 'multi_active'
+          const backend = (manifestMeta.backend_type ??
+            existingMod?.backend_type ??
+            'builtin') as any
+
+          // 决定初始安装状态：
+          // 若为 base_embedding 且当前系统没有任何已激活的基础引擎，则自动激活
+          let targetInstallState =
+            existingMod?.install_state === 'active' ? 'active' : 'installed_inactive'
+          if (slot === 'base_embedding') {
+            const activeEngine = dao.modules.findActiveBySlotSync('base_embedding')
+            if (!activeEngine) {
+              targetInstallState = 'active'
+              autoActivatedSlotModuleId = moduleId
+            }
+          }
+
+          dao.modules.upsertModuleSync({
+            id: moduleId,
+            version: manifestMeta.version,
+            capability_slot: slot as any,
+            slot_policy: policy as any,
+            backend_type: backend,
+            install_state: targetInstallState as any,
+            user_config: existingMod?.user_config ?? null,
+            user_consent: existingMod?.user_consent ?? 0
+          })
+
+          // 3. 关联 module_resource_downloads (两表记录均已就绪，满足外键约束)
+          for (const res of manifestMeta.resources) {
+            dao.resources.bindResourceToModuleSync(moduleId, res.resource_id)
+          }
         })
-
-        // 3. 关联 module_resource_downloads (两表记录均已就绪，满足外键约束)
-        for (const res of manifestMeta.resources) {
-          dao.resources.bindResourceToModuleSync(moduleId, res.resource_id)
-        }
-      })
+        tx()
+      }
 
       await this.materializeAndCommitBatch(
         service,
@@ -1427,7 +1440,7 @@ export class OfflinePackageService {
             resources: manifestMeta.resources
           }
         ],
-        () => tx()
+        commitDbTx
       )
 
       if (autoActivatedSlotModuleId) {

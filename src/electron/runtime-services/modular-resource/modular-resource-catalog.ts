@@ -178,10 +178,13 @@ import {
  * install_state/user_config/config_json），无条件执行安全；服务生命周期内单次执行。
  */
 export function mrCatalogEnsureDefaultSeeds(host: any): void {
-  if (!host.seeded) {
+  const currentDb: Database = host.getDb()
+  const alreadySeeded = host.seededDbs ? host.seededDbs.has(currentDb) : Boolean(host.seeded)
+  if (!alreadySeeded) {
     try {
       let { failedRows } = host.syncCatalogSync(DEFAULT_CATALOG_SEEDS)
       host.seeded = true
+      host.seededDbs?.add(currentDb)
       if (failedRows.length > 0) {
         // 存量库 builtin_modules 表级 CHECK 于建表时固化，创世基线扩充白名单（如
         // media_enhance）后老库单行插入被拒且无法 ALTER —— 先尝试表级自愈重建
@@ -320,6 +323,9 @@ export function mrCatalogReconcileBuiltinModuleBindingsSync(host: any): {
   backfilledBindings: Array<{ moduleId: string; resourceId: string }>
   schemaIndexDriftDetected: boolean
 } {
+  // 启动期绑定对账前先消费无库首装暂存态，防止在未回灌的空库上跑完绑定对账
+  host.syncPendingOnboardingStateToRealDb?.()
+
   const db: Database = host.getDb()
   const dao: ModularResourceDao = host.getDao()
   const pluginsRootDir = host.getPluginsRootDir()
@@ -587,6 +593,8 @@ export function mrCatalogReconcileBuiltinModuleBindingsSync(host: any): {
   } catch (err) {
     logger.warn(LogCategory.SYSTEM, '[ModularResource] 校验唯一索引白名单失败:', err)
   }
+
+  host.persistOnboardingStateIfStaging?.()
 
   return {
     repairedPaths,
