@@ -241,6 +241,7 @@ html:lang(fr) :where(body) {
    - 排除 text-xs 小字号按钮（如分析队列头部工具栏按钮 Pause/Retry/Clear 等），
      这类按钮已是紧凑型设计，不应被强制 120px，否则多个按钮叠加会导致容器横向溢出。
    - 排除 h-7 高度按钮（shadcn size="sm" 覆写场景，同为紧凑工具栏按钮）。
+   - 排除带有 truncate / i18n-truncate 的单行省略按钮，避免 html:lang(en) (0,1,1) 优先级覆盖 .i18n-truncate 的 min-width: 0 导致窄容器溢出裁切。
 */
 html:lang(en)
   :where(
@@ -250,7 +251,7 @@ html:lang(en)
         [class*='p-2']
       ):not([class*='min-w-0']):not([class*='rounded-full']):not(:has(.sr-only)):not(
         [class*='material-icons']
-      ):not([class*='text-xs']):not([class*='h-7'])
+      ):not([class*='text-xs']):not([class*='h-7']):not([class*='truncate'])
   ),
 html:lang(de)
   :where(
@@ -260,7 +261,7 @@ html:lang(de)
         [class*='p-2']
       ):not([class*='min-w-0']):not([class*='rounded-full']):not(:has(.sr-only)):not(
         [class*='material-icons']
-      ):not([class*='text-xs']):not([class*='h-7'])
+      ):not([class*='text-xs']):not([class*='h-7']):not([class*='truncate'])
   ),
 html:lang(es)
   :where(
@@ -270,7 +271,7 @@ html:lang(es)
         [class*='p-2']
       ):not([class*='min-w-0']):not([class*='rounded-full']):not(:has(.sr-only)):not(
         [class*='material-icons']
-      ):not([class*='text-xs']):not([class*='h-7'])
+      ):not([class*='text-xs']):not([class*='h-7']):not([class*='truncate'])
   ),
 html:lang(fr)
   :where(
@@ -280,12 +281,13 @@ html:lang(fr)
         [class*='p-2']
       ):not([class*='min-w-0']):not([class*='rounded-full']):not(:has(.sr-only)):not(
         [class*='material-icons']
-      ):not([class*='text-xs']):not([class*='h-7'])
+      ):not([class*='text-xs']):not([class*='h-7']):not([class*='truncate'])
   ),
-html:lang(en) :where(.btn),
-html:lang(de) :where(.btn),
-html:lang(es) :where(.btn),
-html:lang(fr) :where(.btn) {
+html:lang(en) :where(.btn:not([class*='min-w-0']):not([class*='text-xs']):not([class*='truncate'])),
+html:lang(de) :where(.btn:not([class*='min-w-0']):not([class*='text-xs']):not([class*='truncate'])),
+html:lang(es) :where(.btn:not([class*='min-w-0']):not([class*='text-xs']):not([class*='truncate'])),
+html:lang(fr)
+  :where(.btn:not([class*='min-w-0']):not([class*='text-xs']):not([class*='truncate'])) {
   min-width: 120px; /* 仅作为防挤压 fallback，不影响图标、滑动开关和复选框按钮 */
 }
 

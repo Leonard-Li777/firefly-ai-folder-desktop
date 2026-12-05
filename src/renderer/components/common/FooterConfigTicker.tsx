@@ -254,18 +254,20 @@ export const FooterConfigTicker: React.FC<FooterConfigTickerProps> = ({
       onBlur={() => setIsPaused(false)}
       onClick={() => onOpenConfigAudit(currentItem.targetTab)}
       title={tooltipText}
-      className="group inline-flex items-center gap-1.5 text-xs opacity-85 hover:opacity-100 cursor-pointer transition-opacity"
+      className="group inline-flex items-center gap-1.5 text-xs opacity-85 hover:opacity-100 cursor-pointer transition-opacity min-w-0 max-w-[260px] overflow-hidden"
     >
       <span
         key={currentItem.id}
         className={cn(
-          'inline-flex items-center gap-1 font-semibold px-2 py-0.5 rounded min-w-[96px] justify-center whitespace-nowrap transition-all duration-300 animate-in fade-in slide-in-from-bottom-1',
+          'inline-flex flex-1 min-w-0 items-center gap-1 font-semibold px-2 py-0.5 rounded overflow-hidden justify-center whitespace-nowrap transition-all duration-300 animate-in fade-in slide-in-from-bottom-1',
           currentItem.toneClass
         )}
       >
-        <span className="opacity-75 font-medium">{currentItem.label}</span>
-        <span className="opacity-45">·</span>
-        <span>{currentItem.value}</span>
+        <span className="opacity-75 font-medium shrink-0 max-w-[110px] truncate">
+          {currentItem.label}
+        </span>
+        <span className="opacity-45 shrink-0">·</span>
+        <span className="min-w-0 truncate">{currentItem.value}</span>
       </span>
       {degradedCount > 0 && (
         <span

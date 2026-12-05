@@ -151,8 +151,7 @@ export function Footer() {
         stage: item.analysisStage ?? (item.analysisStats as any)?.analysis_stage ?? 0,
         // 暴露切片进度明细，供 Footer 在 stage2 内部随切片平滑推进
         videoCompletedSlices: (item.analysisStats as any)?.video_completed_slices as
-          | number
-          | undefined,
+          number | undefined,
         videoTotalSlices: (item.analysisStats as any)?.video_total_slices as number | undefined
       }
     })
@@ -1107,22 +1106,23 @@ export function Footer() {
     switch (secondaryBanner) {
       case 'error':
         return (
-          <div className="mt-0.5 truncate max-w-[480px] block">
+          <div className="mt-0.5 min-w-0 max-w-[min(480px,100%)] block">
             <PersistentTooltip
               id={`ai_footer_error_${isCpuMode ? 'cpu' : error?.code || (error as any)?.type || 'general'}`}
               content={t('AI服务出现异常，点击查看详情与修复方案')}
               position="top"
               visible={true}
+              triggerClassName="max-w-full min-w-0"
             >
               <button
-                className="text-xs leading-tight text-red-500 font-medium transition-all duration-200 hover:underline cursor-pointer flex items-center gap-1 text-left"
+                className="text-xs leading-tight text-red-500 font-medium transition-all duration-200 hover:underline cursor-pointer flex items-center gap-1 text-left min-w-0 max-w-full"
                 onClick={() =>
                   isCpuMode ? openSettings(SettingsCategory.AI_ENGINE_CONFIG) : openErrorDialog()
                 }
                 title={t('点击查看AI服务错误详情')}
               >
                 <MaterialIcon icon="error_outline" className="text-xs shrink-0 animate-pulse" />
-                <span className="">
+                <span className="min-w-0 truncate">
                   {finalErrorMessage}，{t('点击查看原因')}
                 </span>
               </button>
@@ -1132,7 +1132,7 @@ export function Footer() {
       case 'recommendation':
         return (
           <button
-            className="text-xs leading-tight text-red-500/90 font-medium transition-all duration-200 hover:underline cursor-pointer block truncate max-w-[480px]"
+            className="text-xs leading-tight text-red-500/90 font-medium transition-all duration-200 hover:underline cursor-pointer text-left block min-w-0 truncate max-w-[min(480px,100%)]"
             onClick={() => openSettings(SettingsCategory.AI_ENGINE_CONFIG)}
             title={t('检测到您有高性能显卡，请切换更聪明的AI模型，立即设置')}
           >
@@ -1144,7 +1144,7 @@ export function Footer() {
           return (
             <button
               data-testid="engine-initial-setup-bar"
-              className="text-[11px] leading-tight text-muted-foreground/80 hover:text-foreground hover:underline transition-colors cursor-pointer text-left block truncate max-w-[480px]"
+              className="text-[11px] leading-tight text-muted-foreground/80 hover:text-foreground hover:underline transition-colors cursor-pointer text-left block min-w-0 truncate max-w-[min(480px,100%)]"
               onClick={() => openSettings(SettingsCategory.AI_ENGINE_CONFIG)}
               title={t('当前已内置基础智能整理，安装生成式引擎可进一步提升识别与整理效果')}
             >
@@ -1156,7 +1156,7 @@ export function Footer() {
           return (
             <button
               data-testid="engine-initial-setup-bar"
-              className="text-[11px] leading-tight text-muted-foreground/80 hover:text-foreground hover:underline transition-colors cursor-pointer text-left block truncate max-w-[480px]"
+              className="text-[11px] leading-tight text-muted-foreground/80 hover:text-foreground hover:underline transition-colors cursor-pointer text-left block min-w-0 truncate max-w-[min(480px,100%)]"
               onClick={() => openSettings(SettingsCategory.AI_ENGINE_CONFIG)}
               title={t('可选增强功能：下载模型后可获得更精准的内容理解与智能整理体验')}
             >
@@ -1167,7 +1167,7 @@ export function Footer() {
         return (
           <button
             data-testid="engine-guide-bar"
-            className="text-[11px] leading-tight text-muted-foreground/80 hover:text-foreground hover:underline transition-colors cursor-pointer text-left block truncate max-w-[480px]"
+            className="text-[11px] leading-tight text-muted-foreground/80 hover:text-foreground hover:underline transition-colors cursor-pointer text-left block min-w-0 truncate max-w-[min(480px,100%)]"
             onClick={handleEngineGuideClick}
             title={t('当前使用内置基础引擎，启用生成式引擎可进一步增强分析效果')}
           >
@@ -1293,26 +1293,25 @@ export function Footer() {
           className="border-t-0"
         />
       )}
-      <footer className="relative z-30 bg-[var(--surface-footer)] border-t border-[var(--surface-divider)] px-6 py-3 flex justify-between items-center text-xs text-foreground gap-2">
-        {/* 左侧AI状态区：min-w-0+shrink 允许在空间不足时收缩，防止撑破footer布局 */}
-        <div className="flex items-center gap-4 min-w-0 shrink overflow-hidden">
+      <footer className="relative z-30 bg-[var(--surface-footer)] border-t border-[var(--surface-divider)] px-6 py-3 flex justify-between items-center text-xs text-foreground gap-2 overflow-x-clip">
+        {/* 左侧AI状态区：flex-1+min-w-0 允许在空间不足时单行省略收缩，防止撑破footer布局 */}
+        <div className="flex-1 flex items-center gap-4 min-w-0 overflow-hidden">
           <div className="flex items-center space-x-6 min-w-0 overflow-hidden">
             <div className="flex items-center space-x-2 group min-w-0 overflow-hidden">
               <MaterialIcon
                 icon={finalAiServiceInfo.icon}
                 className={`${finalAiServiceInfo.color} ${finalAiServiceInfo.animate || ''} text-sm shrink-0`}
               />
-              {/* min-w-0 允许内部文字截断 */}
+              {/* min-w-0 允许内部文字单行省略截断 */}
               <div className="min-w-0 overflow-hidden">
                 <div className="flex items-center gap-2 min-w-0 overflow-hidden">
                   <button
                     className={`${
                       finalAiServiceInfo.color
-                    } transition-all duration-200 hover:underline cursor-pointer i18n-truncate max-w-[480px] block`}
+                    } transition-all duration-200 hover:underline cursor-pointer text-xs text-left min-w-0 max-w-[min(480px,100%)] truncate i18n-truncate block`}
                     onClick={() => openSettings(SettingsCategory.AI_ENGINE_CONFIG)}
                     title={finalAiServiceInfo.text}
                   >
-                    {' '}
                     {finalAiServiceInfo.text}
                   </button>
                   {showEnableEngineCta && (
@@ -1335,7 +1334,7 @@ export function Footer() {
                       </button>
                       <button
                         data-testid="footer-dismiss-engine-guide"
-                        className="i18n-expand-fit text-[11px] text-muted-foreground/70 hover:text-foreground transition-colors cursor-pointer"
+                        className="i18n-expand-fit shrink-0 whitespace-nowrap min-w-0 text-[11px] text-muted-foreground/70 hover:text-foreground transition-colors cursor-pointer"
                         onClick={handleDismissEngineGuide}
                         title={t('收起提示，仅保留精简状态')}
                       >
@@ -1345,7 +1344,7 @@ export function Footer() {
                   )}
                 </div>
                 {/* min-w-0 保护：次级提示行在西文语种下可能很长，需允许截断而非撑破footer */}
-                <div className="min-w-0 i18n-truncate" data-testid="footer-secondary-banner-slot">
+                <div className="min-w-0 max-w-full" data-testid="footer-secondary-banner-slot">
                   {renderSecondaryBanner()}
                 </div>
               </div>
@@ -1567,18 +1566,22 @@ export function Footer() {
           <EnergyTransparencyBadge />
           <span className="text-xs text-muted-foreground/30 mx-1.5">|</span>
           <span className="text-xs text-muted-foreground opacity-50 pr-2">v{__APP_VERSION__}</span>
-          {__IS_DEV__ && (
-            <>
-              <span className="text-xs text-muted-foreground/30 mx-1.5">|</span>
-              {/* 开发模式标识：区域 - 环境 - Worktree/分支名，便于区分多 Worktree 并发实例 */}
-              <span
-                className="text-xs px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 font-medium pr-2"
-                title={t('开发模式标识：区域 - 环境 - 分支')}
-              >
-                {getDevBuildLabel(t)}
-              </span>
-            </>
-          )}
+          {__IS_DEV__ &&
+            (() => {
+              const devBuildLabel = getDevBuildLabel(t)
+              return (
+                <>
+                  <span className="text-xs text-muted-foreground/30 mx-1.5">|</span>
+                  {/* 开发模式标识：区域 - 环境 - Worktree/分支名，便于区分多 Worktree 并发实例 */}
+                  <span
+                    className="text-xs px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 font-medium whitespace-nowrap max-w-[200px] truncate inline-block align-middle"
+                    title={`${t('开发模式标识：区域 - 环境 - 分支')} (${devBuildLabel})`}
+                  >
+                    {devBuildLabel}
+                  </span>
+                </>
+              )
+            })()}
           {renderUpdateStatus()}
         </div>
       </footer>
