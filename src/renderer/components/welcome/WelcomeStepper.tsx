@@ -33,12 +33,6 @@ export function WelcomeStepper({ currentStep }: WelcomeStepperProps) {
       className="shrink-0 w-full border-b border-border bg-card px-4 py-2.5"
     >
       <div className="max-w-3xl mx-auto">
-        <div
-          data-testid="welcome-stepper-caption"
-          className="text-center text-xs font-medium text-muted-foreground mb-1.5"
-        >
-          {t('第 {step} 步 / 共 5 步', { step: currentStep })}
-        </div>
         <div className="flex items-center justify-between">
           {stepLabels.map((label, index) => {
             const step = (index + 1) as WelcomeStepNumber

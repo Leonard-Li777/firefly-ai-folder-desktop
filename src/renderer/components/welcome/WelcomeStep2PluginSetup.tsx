@@ -119,7 +119,7 @@ export function WelcomeStep2PluginSetup({
   }
 
   const footer = (
-    <>
+    <div className="w-full space-y-2.5">
       <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 text-xs text-muted-foreground">
         <div className="flex items-center gap-1.5 font-medium text-foreground">
           <span>{t('预计占用空间:')}</span>
@@ -132,13 +132,13 @@ export function WelcomeStep2PluginSetup({
           {t('先挑插件，稍后决定安装方式 · 现在还不会下载文件')}
         </div>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="w-full flex items-center justify-between gap-2">
         <Button
           type="button"
           variant="outline"
           data-testid="welcome-step2-back-btn"
           onClick={onBack}
-          className="gap-1 text-sm border-border hover:bg-muted"
+          className="gap-1 text-sm border-border hover:bg-muted shrink-0"
         >
           <ArrowLeft className="w-4 h-4" />
           {t('返回')}
@@ -148,13 +148,13 @@ export function WelcomeStep2PluginSetup({
           data-testid="welcome-step2-next-btn"
           disabled={isDiskSpaceInsufficient}
           onClick={onNext}
-          className="gap-1 text-sm bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm"
+          className="gap-1 text-sm bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm shrink-0"
         >
           {t('下一步')}
           <ArrowRight className="w-4 h-4" />
         </Button>
       </div>
-    </>
+    </div>
   )
 
   return (
