@@ -151,6 +151,10 @@ export function useOrganizePhase({
       setStage('mode-select')
       return
     }
+    if (stage === 'smart-clustering') {
+      setStage('mode-select')
+      return
+    }
     if (stage === 'external-ai') {
       setStage('mode-select')
       return

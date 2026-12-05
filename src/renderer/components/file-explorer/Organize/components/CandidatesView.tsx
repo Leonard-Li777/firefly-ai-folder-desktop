@@ -80,32 +80,35 @@ function CandidateCard({
   return (
     <div
       className={cn(
-        'group relative p-6 md:p-7 rounded-2xl border border-border/80 dark:border-primary/15 bg-card hover:border-primary/50 dark:hover:border-primary/50 hover:shadow-xl dark:hover:bg-primary/[0.01] transition-all duration-300 flex flex-col overflow-hidden shadow-xs h-full',
+        'group relative p-4 md:p-5 rounded-2xl border border-border/80 dark:border-primary/15 bg-card hover:border-primary/50 dark:hover:border-primary/50 hover:shadow-xl dark:hover:bg-primary/[0.01] transition-all duration-300 flex flex-col overflow-hidden shadow-xs h-full min-w-0',
         displayCount === 1 ? 'max-w-xl w-full' : 'w-full'
       )}
     >
-      {i === 0 && (
-        <div className="absolute top-3 right-3 z-10 select-none">
-          <span className="bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary border border-primary/20 text-[9px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">
-            {t('AI 推荐')}
-          </span>
-        </div>
-      )}
       <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity pointer-events-none select-none">
         <MaterialIcon icon="auto_awesome" className="text-7xl text-primary" />
       </div>
 
       {/* 头部方案视角与虚拟目录名 */}
-      <div className="flex items-center mb-4 shrink-0">
-        <div className="p-2.5 rounded-xl bg-primary/10 text-primary mr-3.5 shrink-0">
-          <MaterialIcon icon={iconName} className="text-xl" />
+      <div className="flex items-start gap-3 mb-3 shrink-0 relative z-10 min-w-0">
+        <div className="p-2 rounded-xl bg-primary/10 text-primary shrink-0">
+          <MaterialIcon icon={iconName} className="text-lg" />
         </div>
-        <div className="min-w-0 pr-10">
-          <span className="text-[10px] font-bold text-primary/80 dark:text-primary/70 uppercase tracking-widest mb-0.5 block select-none">
-            {c.perspective}
-          </span>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center justify-between gap-1.5 mb-0.5 min-w-0">
+            <span
+              className="text-[10px] font-bold text-primary/80 dark:text-primary/70 uppercase tracking-wider truncate min-w-0 i18n-truncate select-none"
+              title={c.perspective}
+            >
+              {c.perspective}
+            </span>
+            {i === 0 && (
+              <span className="bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary border border-primary/20 text-[9px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider shrink-0 whitespace-nowrap i18n-expand-fit select-none">
+                {t('AI 推荐')}
+              </span>
+            )}
+          </div>
           <h3
-            className="text-base md:text-lg font-bold text-foreground leading-snug line-clamp-1"
+            className="text-sm md:text-base font-bold text-foreground leading-snug line-clamp-2 break-words"
             title={c.name}
           >
             {c.name}
@@ -229,12 +232,12 @@ export function CandidatesView({
   const displayCount = candidates.length > 0 ? candidates.length : isLimitPredict ? 2 : 3
 
   return (
-    <div className="flex-1 flex flex-col px-6 md:px-12 lg:px-20 py-8 md:py-12 overflow-hidden">
-      <div className="text-center mb-6 shrink-0">
-        <h2 className="text-2xl md:text-3xl font-black mb-2 tracking-tight flex items-center justify-center gap-2.5">
-          <MaterialIcon icon="auto_awesome" className="text-primary animate-pulse" />
+    <div className="flex-1 flex flex-col px-4 md:px-8 lg:px-12 py-5 md:py-7 overflow-hidden">
+      <div className="text-center mb-5 shrink-0">
+        <h2 className="text-xl md:text-2xl font-black mb-2 tracking-tight flex flex-wrap items-center justify-center gap-2">
+          <MaterialIcon icon="auto_awesome" className="text-primary animate-pulse shrink-0" />
           <span>{t('AI 精细规划目录结构直选')}</span>{' '}
-          <span className="ml-1 text-xs px-2.5 py-0.5 rounded-full bg-purple-500/15 text-purple-600 dark:text-purple-400 font-bold border border-purple-500/30">
+          <span className="text-xs px-2.5 py-0.5 rounded-full bg-purple-500/15 text-purple-600 dark:text-purple-400 font-bold border border-purple-500/30 whitespace-nowrap i18n-expand-fit">
             {t('由文件推导目录树')}
           </span>
         </h2>
@@ -271,8 +274,8 @@ export function CandidatesView({
           displayCount === 1
             ? 'flex justify-center items-start'
             : displayCount === 2
-              ? 'grid grid-cols-1 md:grid-cols-2 grid-rows-[minmax(0,1fr)] gap-6'
-              : 'grid grid-cols-1 md:grid-cols-3 grid-rows-[minmax(0,1fr)] gap-6'
+              ? 'grid grid-cols-1 md:grid-cols-2 grid-rows-[minmax(0,1fr)] gap-4'
+              : 'grid grid-cols-1 md:grid-cols-3 grid-rows-[minmax(0,1fr)] gap-4'
         )}
       >
         {isLoading ? (
