@@ -62,6 +62,18 @@ vi.mock('../../../main/worktree-env', () => ({
   isQuittingForRegionSwitch: () => mockQuittingForRegionSwitch()
 }))
 
+vi.mock('../engine-hot-update-service', () => ({
+  engineHotUpdateService: {
+    reconcileAfterDesktopUpgrade: vi.fn(),
+    startBackgroundPolling: vi.fn(),
+    stopBackgroundPolling: vi.fn()
+  }
+}))
+
+vi.mock('../file-download-service', () => ({
+  checkDiskSpace: vi.fn().mockResolvedValue({ hasEnoughSpace: true, freeBytes: 10e9 })
+}))
+
 import { AutoUpdateService, autoUpdateService } from '../auto-update-service'
 import { resolveAppRegion } from '../../../main/worktree-env'
 import { logger } from '@firefly/shared'
@@ -286,6 +298,7 @@ describe('AutoUpdateService · Ticket 02 scheduleInitialCheck 单飞与 B7 autoI
     ;(autoUpdateService as any).initialCheckPromise = null
     ;(autoUpdateService as any).initPromise = null
     ;(autoUpdateService as any).cachedAutoUpdater = null
+    ;(autoUpdateService as any).autoUpdaterPromise = null
     ;(autoUpdateService as any).allowDifferentialCache = false
     ;(autoUpdateService as any).hasTriedFailover = false
     ;(autoUpdateService as any).state.currentTrack = 'r2'
