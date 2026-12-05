@@ -11730,6 +11730,8 @@ export default {
   '35097':
     "Après avoir installé le moteur génératif, vous pouvez obtenir une compréhension plus précise du contenu et une expérience d'organisation intelligente.",
   '35098': 'Installer maintenant',
+  '35102':
+    "Les données locales ont été sauvegardées en raison d'une anomalie et certaines données devront peut-être être resynchronisées.",
   '36052': 'Bibliothèque de conception UI/UX',
   '36059': '03-Jeton de conception et variables',
   '36063': "03-Illustrations et matériel d'autocollants",

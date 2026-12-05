@@ -465,6 +465,30 @@
       "ru-RU": "8a80b445"
     }
   },
+  "Firefly 官方": {
+    "en-US": "Firefly Official",
+    "es-ES": "Firefly Oficial",
+    "ar-EG": "Firefly الرسمي",
+    "pt-PT": "Firefly Oficial",
+    "ru-RU": "Firefly Официальный",
+    "ja-JP": "Firefly 公式",
+    "de-DE": "Firefly Offiziell",
+    "fr-FR": "Firefly Officiel",
+    "ko-KR": "Firefly 공식",
+    "$files": ["src/electron/runtime-services/database/database.ts(41769-41783)"],
+    "$id": 22920,
+    "$reviewed": {
+      "ar-EG": "4fdebf47",
+      "de-DE": "5647be9f",
+      "en-US": "5a6b18d0",
+      "es-ES": "f0f47c04",
+      "fr-FR": "acfce483",
+      "ja-JP": "dbd127b0",
+      "ko-KR": "38b0b6fb",
+      "pt-PT": "f0f47c04",
+      "ru-RU": "2fa6a640"
+    }
+  },
   "通用文件收纳与分类体系": {
     "en-US": "Universal document storage and classification system",
     "es-ES": "Sistema universal de almacenamiento y clasificación de documentos.",
@@ -777,30 +801,6 @@
       "ru-RU": "26362a58"
     }
   },
-  "Firefly 官方": {
-    "en-US": "Firefly Official",
-    "es-ES": "Firefly Oficial",
-    "ar-EG": "Firefly الرسمي",
-    "pt-PT": "Firefly Oficial",
-    "ru-RU": "Firefly Официальный",
-    "ja-JP": "Firefly 公式",
-    "de-DE": "Firefly Offiziell",
-    "fr-FR": "Firefly Officiel",
-    "ko-KR": "Firefly 공식",
-    "$files": ["src/electron/runtime-services/database/database.ts(41425-41439)"],
-    "$id": 22920,
-    "$reviewed": {
-      "ar-EG": "4fdebf47",
-      "de-DE": "5647be9f",
-      "en-US": "5a6b18d0",
-      "es-ES": "f0f47c04",
-      "fr-FR": "acfce483",
-      "ja-JP": "dbd127b0",
-      "ko-KR": "38b0b6fb",
-      "pt-PT": "f0f47c04",
-      "ru-RU": "2fa6a640"
-    }
-  },
   "正在处理中，请等待当前任务完成": {
     "en-US": "Processing, please wait for the current task to be completed",
     "es-ES": "Procesando, espere a que se complete la tarea actual",
@@ -1014,7 +1014,7 @@
     "de-DE": "Datenbank kann nicht automatisch initialisiert werden: Es wurde keine Sprache angegeben",
     "fr-FR": "Impossible d'initialiser automatiquement la base de données : aucune langue n'a été spécifiée",
     "ko-KR": "데이터베이스를 자동 초기화할 수 없습니다. 언어가 지정되지 않았습니다.",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(4619-4640)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(5200-5221)"],
     "$id": 7771,
     "$reviewed": {
       "ar-EG": "1f2617cb",
@@ -1038,7 +1038,7 @@
     "de-DE": "Bei der Datenbankinitialisierung muss der Sprachcode angegeben werden",
     "fr-FR": "L'initialisation de la base de données doit spécifier le code de langue",
     "ko-KR": "데이터베이스 초기화에서는 언어 코드를 지정해야 합니다.",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(5128-5146)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(5755-5773)"],
     "$id": 7772,
     "$reviewed": {
       "ar-EG": "0ab0cb70",
@@ -1062,7 +1062,7 @@
     "de-DE": "Migrationssicherungsdatei erkannt, wird wiederhergestellt...",
     "fr-FR": "Fichier de sauvegarde de migration détecté, restauration...",
     "ko-KR": "마이그레이션 백업 파일이 감지되었습니다. 복원 중...",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(5755-5776)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(6915-6936)"],
     "$id": 7633,
     "$reviewed": {
       "ar-EG": "001362dc",
@@ -1086,7 +1086,7 @@
     "de-DE": "Datenbank aus Sicherung wiederhergestellt",
     "fr-FR": "Base de données restaurée à partir d'une sauvegarde",
     "ko-KR": "백업에서 복원된 데이터베이스",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(6694-6707)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(7854-7867)"],
     "$id": 7634,
     "$reviewed": {
       "ar-EG": "4e4a5c28",
@@ -1110,7 +1110,7 @@
     "de-DE": "Das Wiederherstellen des Backups ist fehlgeschlagen",
     "fr-FR": "La restauration de la sauvegarde a échoué",
     "ko-KR": "백업 복원 실패",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(6800-6810)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(7960-7970)"],
     "$id": 7635,
     "$reviewed": {
       "ar-EG": "429b25eb",
@@ -1124,6 +1124,19 @@
       "ru-RU": "8612d762"
     }
   },
+  "本地数据异常已备份，部分数据可能需重新同步": {
+    "en-US": "Local data has been backed up due to abnormality, and some data may need to be resynchronized.",
+    "es-ES": "Se ha realizado una copia de seguridad de los datos locales debido a una anomalía y es posible que sea necesario volver a sincronizar algunos datos.",
+    "ar-EG": "تم عمل نسخة احتياطية من البيانات المحلية بسبب وجود خلل، وقد تحتاج بعض البيانات إلى إعادة المزامنة.",
+    "pt-PT": "Foi feito backup dos dados locais devido a uma anormalidade e alguns dados podem precisar ser ressincronizados.",
+    "ru-RU": "Резервное копирование локальных данных было выполнено из-за неисправности, и некоторые данные, возможно, потребуется повторно синхронизировать.",
+    "ja-JP": "ローカルデータは異常によりバックアップされており、一部のデータは再同期が必要になる可能性があります。",
+    "de-DE": "Lokale Daten wurden aufgrund einer Anomalie gesichert und einige Daten müssen möglicherweise neu synchronisiert werden.",
+    "fr-FR": "Les données locales ont été sauvegardées en raison d'une anomalie et certaines données devront peut-être être resynchronisées.",
+    "ko-KR": "로컬 데이터가 이상으로 인해 백업되었으며 일부 데이터를 다시 동기화해야 할 수 있습니다.",
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(12405-12430)"],
+    "$id": 35102
+  },
   "数据库初始化失败": {
     "en-US": "Database initialization failed",
     "es-ES": "La inicialización de la base de datos falló",
@@ -1134,7 +1147,7 @@
     "de-DE": "Die Datenbankinitialisierung ist fehlgeschlagen",
     "fr-FR": "L'initialisation de la base de données a échoué",
     "ko-KR": "데이터베이스 초기화 실패",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(11168-11180)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(12594-12606)"],
     "$id": 7636,
     "$reviewed": {
       "ar-EG": "ee103169",
@@ -1158,7 +1171,7 @@
     "de-DE": "Das Bereinigen verwaister Elemente in der Analysewarteschlange ist fehlgeschlagen",
     "fr-FR": "Échec du nettoyage des éléments orphelins de la file d'attente d'analyse",
     "ko-KR": "분석 대기열 고아 항목을 정리하지 못했습니다.",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(12181-12196)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(13607-13622)"],
     "$id": 7653,
     "$reviewed": {
       "ar-EG": "ff29ab73",
@@ -1182,7 +1195,7 @@
     "de-DE": "Brandneue Installation, bereit für die Architekturinitialisierung (Genesis Baseline V1)...",
     "fr-FR": "Nouvelle installation, prête à effectuer l'initialisation de l'architecture (Genesis Baseline V1)...",
     "ko-KR": "새로운 설치,아키텍처 초기화를 수행 할 준비가되었습니다...",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(12559-12602)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(13985-14028)"],
     "$id": 19637,
     "$reviewed": {
       "ar-EG": "3ef49030",
@@ -1206,7 +1219,7 @@
     "de-DE": "Datentabelle konnte nicht erstellt werden",
     "fr-FR": "Échec de la création de la table de données",
     "ko-KR": "데이터 테이블을 생성하지 못했습니다.",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(12693-12704)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(14119-14130)"],
     "$id": 7657,
     "$reviewed": {
       "ar-EG": "53b849e8",
@@ -1230,7 +1243,7 @@
     "de-DE": "Das Senden der Frontend-Benachrichtigung ist fehlgeschlagen",
     "fr-FR": "Échec de l'envoi de la notification frontale",
     "ko-KR": "프런트엔드 알림을 보내지 못했습니다.",
-    "$files": ["src/electron/runtime-services/database/database-service/init.ts(16131-16143)"],
+    "$files": ["src/electron/runtime-services/database/database-service/init.ts(17557-17569)"],
     "$id": 7658,
     "$reviewed": {
       "ar-EG": "e097b0a7",
@@ -1645,7 +1658,7 @@
     "fr-FR": "Toutes les données d'analyse de l'IA ont été réinitialisées",
     "ko-KR": "모든 AI 분석 데이터가 재설정되었습니다.",
     "$files": [
-      "src/electron/runtime-services/database/database-service/query-proxy.ts(41765-41780)"
+      "src/electron/runtime-services/database/database-service/query-proxy.ts(41901-41916)"
     ],
     "$id": 7659,
     "$reviewed": {
@@ -1671,7 +1684,7 @@
     "fr-FR": "Échec de la réinitialisation de toutes les données d'analyse IA",
     "ko-KR": "모든 AI 분석 데이터를 재설정하지 못했습니다.",
     "$files": [
-      "src/electron/runtime-services/database/database-service/query-proxy.ts(41854-41870)"
+      "src/electron/runtime-services/database/database-service/query-proxy.ts(41990-42006)"
     ],
     "$id": 7660,
     "$reviewed": {
