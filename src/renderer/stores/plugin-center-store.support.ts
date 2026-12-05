@@ -12,11 +12,21 @@ import {
 } from '@firefly/shared'
 
 export type PluginCategory =
-  'ai-engine' | 'perception' | 'media' | 'media_enhance' | 'tool' | 'parser' | 'vfs-archive'
+  | 'ai-engine'
+  | 'perception'
+  | 'media'
+  | 'media_enhance'
+  | 'tool'
+  | 'parser'
+  | 'vfs-archive'
 export type PluginAuthorCode = 'official' | 'community' | 'third_party'
 export type PluginAvailability = 'coming_soon' | 'draft' | 'approved' | 'delisted'
 export type PluginInstallState =
-  'not_installed' | 'downloading' | 'installed_inactive' | 'active' | 'error'
+  | 'not_installed'
+  | 'downloading'
+  | 'installed_inactive'
+  | 'active'
+  | 'error'
 
 export interface DownloadProgress {
   percentage: number
@@ -270,6 +280,9 @@ export function formatPluginErrorMessage(error: unknown): string {
   }
   if (rawMessage.includes('启动探活超时')) {
     return t('基础智能引擎启动超时，请稍等片刻后点击重试，或重启软件再试')
+  }
+  if (rawMessage.includes('数据库尚未初始化') || rawMessage.includes('DatabaseNotReadyError')) {
+    return t('本地存储正在初始化，请稍等片刻后点击重试')
   }
   if (
     rawMessage.includes('单轨挂载清单') ||
