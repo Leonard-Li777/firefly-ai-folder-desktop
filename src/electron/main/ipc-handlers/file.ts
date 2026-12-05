@@ -365,15 +365,21 @@ export function registerFileIPCHandlers() {
     return wsId
   })
   ipcMain.handle('get-all-workspace-directories', async () => {
+    if (!databaseService.tryEnsureInitialized()) {
+      return []
+    }
     try {
       return await databaseService.getAllWorkspaceDirectories()
     } catch (e) {
       return []
     }
   })
-  ipcMain.handle('get-current-workspace-directory', async () =>
-    databaseService.getCurrentWorkspaceDirectory()
-  )
+  ipcMain.handle('get-current-workspace-directory', async () => {
+    if (!databaseService.tryEnsureInitialized()) {
+      return null
+    }
+    return databaseService.getCurrentWorkspaceDirectory()
+  })
   ipcMain.handle('set-current-workspace-directory', async (event, path: string) => {
     await databaseService.setCurrentWorkspaceDirectory(path)
     trayService

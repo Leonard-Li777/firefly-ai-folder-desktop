@@ -426,6 +426,7 @@ export async function startDatabaseRuntimeWatchers(): Promise<void> {
     const { workspaceRuntimeContextService } =
       await import('../runtime-services/system/workspace-runtime-context-service')
     workspaceRuntimeContextService.initialize()
+    workspaceRuntimeContextService.notifyChanged('database_ready')
   } catch (err) {
     logger.warn(
       LogCategory.MAIN,

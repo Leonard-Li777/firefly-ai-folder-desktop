@@ -1380,7 +1380,7 @@
     "de-DE": "Persönlich habe ich das Internet eingeschaltet",
     "fr-FR": "Personnellement, j'ai activé Internet",
     "ko-KR": "개인적으로 인터넷을 켰는데",
-    "$files": ["src/renderer/components/license/LicenseGateway.tsx(7825-7838)"],
+    "$files": ["src/renderer/components/license/LicenseGateway.tsx(7977-7990)"],
     "$id": 10525,
     "$reviewed": {
       "ar-EG": "9a08a96e",
@@ -1404,7 +1404,7 @@
     "de-DE": "Enterprise, autorisierte Offline-Nutzung",
     "fr-FR": "Entreprise, utilisation autorisée hors ligne",
     "ko-KR": "기업, 오프라인 승인 사용",
-    "$files": ["src/renderer/components/license/LicenseGateway.tsx(8314-8327)"],
+    "$files": ["src/renderer/components/license/LicenseGateway.tsx(8601-8614)"],
     "$id": 10526,
     "$reviewed": {
       "ar-EG": "f5a221c2",
@@ -1428,7 +1428,7 @@
     "de-DE": "Wechseln Sie zur Online-Kontoanmeldung",
     "fr-FR": "Passer à la connexion au compte en ligne",
     "ko-KR": "온라인 계정 로그인으로 전환",
-    "$files": ["src/renderer/components/license/LicenseGateway.tsx(8908-8921)"],
+    "$files": ["src/renderer/components/license/LicenseGateway.tsx(9202-9215)"],
     "$id": 35361
   },
   "本软件受版权保护，合法授权后方可解锁。": {
@@ -1441,7 +1441,7 @@
     "de-DE": "Diese Software ist urheberrechtlich geschützt und kann nur nach Erhalt einer gültigen Lizenz freigeschaltet werden.",
     "fr-FR": "Ce logiciel est protégé par le droit d'auteur et doit être débloqué après obtention d'une autorisation légale.",
     "ko-KR": "이 소프트웨어는 저작권의 보호를 받으며, 합법적인 권한 부여 후에만 잠금이 해제됩니다.",
-    "$files": ["src/renderer/components/license/LicenseGateway.tsx(9762-9785)"],
+    "$files": ["src/renderer/components/license/LicenseGateway.tsx(10056-10079)"],
     "$id": 10528,
     "$reviewed": {
       "ar-EG": "564f71c1",

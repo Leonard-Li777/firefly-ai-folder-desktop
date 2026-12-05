@@ -84,7 +84,7 @@
     "de-DE": "Firefly AI Folder benötigt Zugriff auf Ihren Ordner „Downloads“, um Dateien zu organisieren und zu durchsuchen.",
     "fr-FR": "Firefly AI Folder a besoin d’accéder à votre dossier « Téléchargements » pour organiser et rechercher des fichiers.",
     "ko-KR": "Firefly AI Folder가 파일을 정리하고 검색하려면 \"다운로드\" 폴더에 대한 접근 권한이 필요합니다.",
-    "$files": ["src/electron/constants/mac-permissions.ts(434-467)"],
+    "$files": ["src/electron/constants/mac-permissions.ts(447-480)"],
     "$id": 21849,
     "$reviewed": {
       "ar-EG": "4fe55dd2",
@@ -108,7 +108,7 @@
     "de-DE": "Firefly AI Folder benötigt Zugriff auf Ihren Ordner „Schreibtisch“, um Dateien zu organisieren und zu durchsuchen.",
     "fr-FR": "Firefly AI Folder a besoin d’accéder à votre dossier « Bureau » pour organiser et rechercher des fichiers.",
     "ko-KR": "Firefly AI Folder가 파일을 정리하고 검색하려면 \"바탕 화면\" 폴더에 대한 접근 권한이 필요합니다.",
-    "$files": ["src/electron/constants/mac-permissions.ts(507-540)"],
+    "$files": ["src/electron/constants/mac-permissions.ts(521-554)"],
     "$id": 21850,
     "$reviewed": {
       "ar-EG": "29800a2d",
@@ -132,7 +132,7 @@
     "de-DE": "Firefly AI Folder benötigt Zugriff auf Ihren Ordner „Dokumente“, um Dateien zu organisieren und zu durchsuchen.",
     "fr-FR": "Firefly AI Folder a besoin d’accéder à votre dossier « Documents » pour organiser et rechercher des fichiers.",
     "ko-KR": "Firefly AI Folder가 파일을 정리하고 검색하려면 \"문서\" 폴더에 대한 접근 권한이 필요합니다.",
-    "$files": ["src/electron/constants/mac-permissions.ts(582-615)"],
+    "$files": ["src/electron/constants/mac-permissions.ts(597-630)"],
     "$id": 21851,
     "$reviewed": {
       "ar-EG": "59cd71f1",
@@ -156,7 +156,7 @@
     "de-DE": "Firefly AI Folder benötigt Zugriff auf externe Speichergeräte, um Dateien zu organisieren und zu durchsuchen.",
     "fr-FR": "Firefly AI Folder a besoin d’accéder aux périphériques de stockage externes pour organiser et rechercher des fichiers.",
     "ko-KR": "Firefly AI Folder가 파일을 정리하고 검색하려면 외장 저장 장치에 대한 접근 권한이 필요합니다.",
-    "$files": ["src/electron/constants/mac-permissions.ts(658-688)"],
+    "$files": ["src/electron/constants/mac-permissions.ts(674-704)"],
     "$id": 21852,
     "$reviewed": {
       "ar-EG": "0dbfba14",
@@ -180,7 +180,7 @@
     "de-DE": "Firefly AI Folder benötigt Zugriff auf freigegebene Netzwerkvolumes, um Dateien zu organisieren und zu durchsuchen.",
     "fr-FR": "Firefly AI Folder a besoin d’accéder aux volumes partagés en réseau pour organiser et rechercher des fichiers.",
     "ko-KR": "Firefly AI Folder가 파일을 정리하고 검색하려면 네트워크 공유 볼륨에 대한 접근 권한이 필요합니다.",
-    "$files": ["src/electron/constants/mac-permissions.ts(729-758)"],
+    "$files": ["src/electron/constants/mac-permissions.ts(746-775)"],
     "$id": 21853,
     "$reviewed": {
       "ar-EG": "5d705f21",
@@ -935,8 +935,8 @@
     "fr-FR": "L'exécution du cloud a échoué",
     "ko-KR": "클라우드 실행 실패",
     "$files": [
-      "src/electron/runtime-services/user-tier/user-tier-service.ts(11448-11458)",
-      "src/electron/runtime-services/user-tier/user-tier-service.ts(18307-18317)"
+      "src/electron/runtime-services/user-tier/user-tier-service.ts(11558-11568)",
+      "src/electron/runtime-services/user-tier/user-tier-service.ts(18417-18427)"
     ],
     "$id": 7663,
     "$reviewed": {
@@ -1065,7 +1065,7 @@
     "de-DE": "Dieses Verzeichnis wurde als {typeName} erstellt",
     "fr-FR": "Ce répertoire a été créé en tant que {typeName}",
     "ko-KR": "해당 디렉토리가 {typeName}(으)로 생성되었습니다",
-    "$files": ["src/electron/runtime-services/database/dao/workspace-dao.ts(7916-7937)"],
+    "$files": ["src/electron/runtime-services/database/dao/workspace-dao.ts(8131-8152)"],
     "$id": 8124,
     "$reviewed": {
       "ar-EG": "a31cf35a",

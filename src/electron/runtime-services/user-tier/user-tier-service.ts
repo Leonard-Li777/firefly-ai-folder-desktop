@@ -163,6 +163,9 @@ export class UserTierService {
   }
 
   async getProfile(): Promise<UserTierProfile> {
+    if (!databaseService.tryEnsureInitialized()) {
+      return this.getUnconfirmedProfilePlaceholder()
+    }
     await databaseService.ensureInitialized()
     if (!this.encryptionKey || !this.hmacKey || !this.getTierConstants()?.tierLimits) {
       return this.getUnconfirmedProfilePlaceholder()
