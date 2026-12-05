@@ -145,7 +145,7 @@ describe('WelcomeWizard 五步流转测试 (能力 -> 目录 -> 安装方式 -> 
     expect(screen.getByText('欢迎使用 - 初始设置')).toBeDefined()
     const stepper = screen.getByTestId('welcome-stepper')
     expect(stepper).toBeDefined()
-    expect(screen.getByTestId('welcome-stepper-caption').textContent).toContain('第 1 步 / 共 5 步')
+    expect(screen.queryByTestId('welcome-stepper-caption')).toBeNull()
     for (let step = 1; step <= 5; step++) {
       expect(screen.getByTestId(`welcome-stepper-item-${step}`)).toBeDefined()
     }
@@ -165,7 +165,7 @@ describe('WelcomeWizard 五步流转测试 (能力 -> 目录 -> 安装方式 -> 
     expect(screen.getByTestId('welcome-step2-later-method-hint').textContent).toContain(
       '现在还不会下载文件'
     )
-    expect(screen.getByTestId('welcome-stepper-caption').textContent).toContain('第 2 步 / 共 5 步')
+    expect(screen.getByTestId('welcome-stepper-item-2').getAttribute('aria-current')).toBe('step')
 
     fireEvent.click(screen.getByTestId('welcome-step2-back-btn'))
     expect(screen.getByText('欢迎使用 - 初始设置')).toBeDefined()
@@ -326,8 +326,8 @@ describe('WelcomeWizard 五步流转测试 (能力 -> 目录 -> 安装方式 -> 
     for (const [step, title] of cases) {
       const { unmount } = render(<WelcomeWizard initialStep={step} onComplete={vi.fn()} />)
       expect(screen.getByText(title)).toBeDefined()
-      expect(screen.getByTestId('welcome-stepper-caption').textContent).toContain(
-        `第 ${step} 步 / 共 5 步`
+      expect(screen.getByTestId(`welcome-stepper-item-${step}`).getAttribute('aria-current')).toBe(
+        'step'
       )
       unmount()
     }

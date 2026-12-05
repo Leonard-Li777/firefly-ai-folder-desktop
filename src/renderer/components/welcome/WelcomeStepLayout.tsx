@@ -34,9 +34,16 @@ export function WelcomeStepLayout({
       <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
         <div className={`mx-auto w-full ${maxWidthClass} px-4 sm:px-6 py-4 sm:py-6`}>
           <header className="text-center mb-4 sm:mb-6">
-            <h1 className="text-lg sm:text-2xl font-bold tracking-tight text-foreground">{title}</h1>
+            <h1 className="text-lg sm:text-2xl font-bold tracking-tight text-foreground">
+              {title}
+            </h1>
             {subtitle && (
-              <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">{subtitle}</p>
+              <p
+                className="mt-1.5 text-sm text-muted-foreground leading-relaxed truncate"
+                title={typeof subtitle === 'string' ? subtitle : undefined}
+              >
+                {subtitle}
+              </p>
             )}
           </header>
           <div className="space-y-4">{children}</div>
