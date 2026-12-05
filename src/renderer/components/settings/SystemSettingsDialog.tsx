@@ -163,7 +163,7 @@ export const SystemSettingsDialog: React.FC = () => {
 
         <div className="flex flex-1 overflow-hidden">
           {/* 左侧系统设置导航 */}
-          <div className="w-56 border-r flex flex-col flex-shrink-0 bg-muted/40">
+          <div className="min-w-56 w-[max(14rem,calc(14*var(--i18n-mid-ch)))] border-r flex flex-col flex-shrink-0 bg-muted/40">
             <nav className="p-3 space-y-1.5 overflow-y-auto">
               {validCategories.map(category => {
                 const isActive = activeCategory === category.id
@@ -185,14 +185,14 @@ export const SystemSettingsDialog: React.FC = () => {
                       </span>
                       <div className="flex-1 min-w-0">
                         <div
-                          className="font-semibold text-xs leading-snug"
+                          className="font-semibold text-xs leading-snug i18n-wrap-text"
                           data-i18n-key={category.id}
                         >
                           {category.name}
                         </div>
                         <div
                           className={cn(
-                            'text-[11px] mt-0.5 line-clamp-1 opacity-80',
+                            'text-[11px] mt-0.5 line-clamp-2 opacity-80 i18n-wrap-text',
                             isActive ? 'text-primary-foreground' : 'text-muted-foreground'
                           )}
                         >

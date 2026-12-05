@@ -151,7 +151,7 @@ export const VirtualDirectorySidebar: React.FC<VirtualDirectorySidebarProps> = R
               setActiveItem(selectedNode)
             }}
             className={cn(
-              'flex-1 text-xs px-3 font-medium transition-colors text-center cursor-pointer relative flex items-center justify-center h-full',
+              'flex-1 text-xs px-2 font-medium transition-colors text-center cursor-pointer relative flex items-center justify-center h-full i18n-truncate',
               vdirSidebarTab === 'directory'
                 ? 'text-primary font-semibold border-b-2 border-primary -mb-px'
                 : 'text-muted-foreground hover:text-foreground'
@@ -166,7 +166,7 @@ export const VirtualDirectorySidebar: React.FC<VirtualDirectorySidebarProps> = R
               setActiveItem(null)
             }}
             className={cn(
-              'flex-1 text-xs px-3 font-medium transition-colors text-center cursor-pointer relative flex items-center justify-center h-full',
+              'flex-1 text-xs px-2 font-medium transition-colors text-center cursor-pointer relative flex items-center justify-center h-full i18n-truncate',
               vdirSidebarTab === 'dimensions'
                 ? 'text-primary font-semibold border-b-2 border-primary -mb-px'
                 : 'text-muted-foreground hover:text-foreground'
@@ -240,10 +240,10 @@ export const VirtualDirectorySidebar: React.FC<VirtualDirectorySidebarProps> = R
                       : node._rawSmartName || node._rawName || displayName
                   }
                   return (
-                    <div className="flex items-center text-xs">
-                      <span>{displayName}</span>
+                    <div className="flex items-center text-xs min-w-0">
+                      <span className="i18n-truncate">{displayName}</span>
                       {!node.isFile && node.fileCount > 0 && (
-                        <span className="ml-2 text-xs text-muted-foreground bg-muted px-1.5 py-0.5 rounded-full">
+                        <span className="ml-2 text-xs text-muted-foreground bg-muted px-1.5 py-0.5 rounded-full shrink-0">
                           {node.fileCount}
                         </span>
                       )}

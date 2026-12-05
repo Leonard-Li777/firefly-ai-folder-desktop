@@ -154,13 +154,13 @@ export const ExternalAiGuideView: React.FC<ExternalAiGuideViewProps> = ({
       <div className="flex-1 min-h-0 flex flex-col lg:flex-row gap-5 overflow-hidden">
         {/* 左侧：文件画像提示词与一键复制 (55%) */}
         <div className="flex-1 lg:max-w-[55%] flex flex-col h-full bg-card rounded-2xl border border-border/60 p-5 shadow-xs overflow-hidden">
-          <div className="flex items-center justify-between pb-3 mb-3 border-b border-border/40 shrink-0">
-            <div className="flex items-center gap-2 min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-border/40 shrink-0">
+            <div className="flex flex-wrap items-center gap-2 min-w-0">
               <MaterialIcon icon="description" className="text-primary text-base shrink-0" />
-              <h3 className="text-sm font-bold text-foreground truncate">
+              <h3 className="text-sm font-bold text-foreground i18n-truncate">
                 {t('当前文件画像提示词')}
               </h3>
-              <span className="text-[10px] text-muted-foreground font-mono bg-muted/50 px-2 py-0.5 rounded shrink-0">
+              <span className="text-[10px] text-muted-foreground font-mono bg-muted/50 px-2 py-0.5 rounded i18n-expand-fit">
                 {files.length} {t('个待整理文件')}
               </span>
             </div>
@@ -170,7 +170,7 @@ export const ExternalAiGuideView: React.FC<ExternalAiGuideViewProps> = ({
               onClick={handleCopy}
               disabled={isLoadingPrompt || !promptText}
               className={cn(
-                'rounded-xl text-xs gap-1.5 h-8 font-bold shadow-xs transition-all',
+                'rounded-xl text-xs gap-1.5 h-8 font-bold shadow-xs transition-all i18n-expand-fit',
                 copied
                   ? 'bg-emerald-600 text-white hover:bg-emerald-700'
                   : 'bg-primary text-primary-foreground hover:bg-primary/95'

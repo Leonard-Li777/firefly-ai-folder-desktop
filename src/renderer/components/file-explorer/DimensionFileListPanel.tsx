@@ -679,7 +679,7 @@ export const DimensionFileListPanel: React.FC<DimensionFileListPanelProps> = ({
                   <Button
                     variant="default"
                     size="sm"
-                    className="ml-2 cursor-pointer text-xs h-8 gap-1 font-bold shadow-xs"
+                    className="ml-2 cursor-pointer text-xs h-8 gap-1 font-bold shadow-xs i18n-expand-fit"
                     onClick={onOrganizeSelected}
                   >
                     <MaterialIcon icon="auto_fix_normal" className="text-sm" />
@@ -696,7 +696,7 @@ export const DimensionFileListPanel: React.FC<DimensionFileListPanelProps> = ({
                   <Button
                     variant="default"
                     size="sm"
-                    className="ml-2 cursor-pointer gap-1"
+                    className="ml-2 cursor-pointer gap-1 i18n-expand-fit"
                     onClick={onStartOrganize}
                   >
                     <MaterialIcon icon="auto_fix_high" className="text-sm mr-0.5" />

@@ -297,15 +297,15 @@ export const BatchRenameView: React.FC<BatchRenameViewProps> = ({
                             : 'border-transparent hover:border-border/40 hover:bg-muted/40 text-foreground'
                         )}
                       >
-                        <div className="flex items-center justify-between gap-1">
+                        <div className="flex flex-wrap items-center justify-between gap-1">
                           <div className="flex items-center gap-1 min-w-0">
                             <MaterialIcon
                               icon={item.icon || 'label'}
                               className="text-xs text-primary/70 shrink-0"
                             />
-                            <span className="font-medium text-xs truncate">{item.name}</span>
+                            <span className="font-medium text-xs i18n-wrap-text">{item.name}</span>
                           </div>
-                          <span className="text-[9px] px-1.5 py-0.2 rounded bg-muted/60 text-muted-foreground font-mono shrink-0">
+                          <span className="text-[9px] px-1.5 py-0.2 rounded bg-muted/60 text-muted-foreground font-mono i18n-expand-fit">
                             {item.category}
                           </span>
                         </div>
@@ -477,13 +477,13 @@ export const BatchRenameView: React.FC<BatchRenameViewProps> = ({
                       placeholder={t('自由编辑或输入 DSL 模板表达式')}
                       className="font-mono text-xs h-8 bg-background focus-visible:ring-primary w-full shadow-2xs border-border/50"
                     />
-                    <div className="flex items-center justify-between gap-2 px-0.5 pt-0.5">
-                      <div className="text-[11px] text-muted-foreground flex items-center gap-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 px-0.5 pt-0.5">
+                      <div className="text-[11px] text-muted-foreground flex items-center gap-1.5 min-w-0">
                         <MaterialIcon
                           icon="auto_fix_high"
                           className="text-xs text-primary/70 shrink-0"
                         />
-                        <span className="truncate">
+                        <span className="i18n-wrap-text">
                           {t('连接符已根据语义智能生成，缺少变量时自动折叠')}
                         </span>
                       </div>

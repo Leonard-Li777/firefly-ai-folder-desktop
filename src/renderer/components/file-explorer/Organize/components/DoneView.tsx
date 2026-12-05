@@ -647,13 +647,13 @@ export function DoneView({
                           </Button>
                         </div>
                       ) : (
-                        <div className="flex items-center gap-2 shrink-0">
+                        <div className="flex flex-wrap items-center gap-2 shrink-0">
                           <Button
                             variant="default"
                             size="sm"
                             onClick={() => onRescue(true)}
                             disabled={isRescuing || isAutoRescuing}
-                            className="h-7 px-3 text-xs gap-1 font-semibold whitespace-nowrap shrink-0 shadow-sm"
+                            className="h-7 px-3 text-xs gap-1 font-semibold i18n-expand-fit shadow-sm"
                           >
                             <MaterialIcon
                               icon={isRescuing && !isAutoRescuing ? 'sync' : 'auto_fix_high'}
@@ -676,7 +676,7 @@ export function DoneView({
                             size="sm"
                             onClick={onAutoRescue}
                             disabled={isRescuing || isAutoRescuing}
-                            className="h-7 px-3 text-xs gap-1 font-semibold whitespace-nowrap shrink-0 border-primary/30 text-primary hover:bg-primary/5"
+                            className="h-7 px-3 text-xs gap-1 font-semibold i18n-expand-fit border-primary/30 text-primary hover:bg-primary/5"
                           >
                             <MaterialIcon
                               icon={isAutoRescuing ? 'sync' : 'autorenew'}

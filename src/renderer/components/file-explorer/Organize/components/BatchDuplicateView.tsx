@@ -338,7 +338,7 @@ export const BatchDuplicateView: React.FC<BatchDuplicateViewProps> = ({
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <div className="relative w-44 md:w-56">
+                    <div className="relative min-w-44 md:min-w-56 flex-1 max-w-xs">
                       <MaterialIcon
                         icon="search"
                         className="absolute left-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground"
@@ -347,7 +347,7 @@ export const BatchDuplicateView: React.FC<BatchDuplicateViewProps> = ({
                         value={searchKeyword}
                         onChange={e => setSearchKeyword(e.target.value)}
                         placeholder={t('搜索组名或文件名...')}
-                        className="h-7.5 text-xs pl-7 pr-6 rounded-lg bg-background"
+                        className="h-7.5 text-xs pl-7 pr-6 rounded-lg bg-background i18n-truncate"
                       />
                       {searchKeyword && (
                         <button
@@ -514,7 +514,7 @@ export const BatchDuplicateView: React.FC<BatchDuplicateViewProps> = ({
                           <Button
                             size="lg"
                             onClick={() => handleScan()}
-                            className="w-full max-w-xs h-11 text-sm font-bold gap-2.5 rounded-xl bg-gradient-to-r from-primary to-primary/90 text-primary-foreground hover:brightness-105 active:scale-[0.98] shadow-md shadow-primary/20 transition-all duration-200 cursor-pointer"
+                            className="min-w-[200px] px-5 h-11 text-sm font-bold gap-2.5 rounded-xl bg-gradient-to-r from-primary to-primary/90 text-primary-foreground hover:brightness-105 active:scale-[0.98] shadow-md shadow-primary/20 transition-all duration-200 cursor-pointer i18n-expand-fit"
                           >
                             <span>{t('开始清理分析与查重')}</span>
                           </Button>

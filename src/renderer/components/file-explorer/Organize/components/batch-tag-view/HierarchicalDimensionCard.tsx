@@ -51,12 +51,12 @@ export const HierarchicalDimensionCard: React.FC<HierarchicalDimensionCardProps>
         <div
           onClick={() => onToggleExpand(rootKey)}
           className={cn(
-            'flex items-center justify-between gap-2 px-4 py-3 cursor-pointer select-none',
+            'flex flex-wrap items-center justify-between gap-2 px-4 py-3 cursor-pointer select-none',
             'hover:bg-muted/30 transition-colors',
             isExpanded ? 'bg-muted/15 border-b border-border/40' : ''
           )}
         >
-          <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
             {/* 展开/折叠箭头 */}
             <MaterialIcon
               icon="expand_more"
@@ -78,7 +78,7 @@ export const HierarchicalDimensionCard: React.FC<HierarchicalDimensionCardProps>
             {rootTags.length > 0 && (
               <Badge
                 variant="outline"
-                className="text-[10px] h-4.5 px-1.5 font-normal bg-background/80 shrink-0"
+                className="text-[10px] h-4.5 px-1.5 font-normal bg-background/80 i18n-expand-fit"
               >
                 {t('{count} 个直属标签', { count: rootTags.length })}
               </Badge>
@@ -88,7 +88,7 @@ export const HierarchicalDimensionCard: React.FC<HierarchicalDimensionCardProps>
             {children.length > 0 && (
               <Badge
                 variant="secondary"
-                className="text-[10px] h-4.5 px-1.5 font-medium bg-primary/10 text-primary border border-primary/20 shrink-0"
+                className="text-[10px] h-4.5 px-1.5 font-medium bg-primary/10 text-primary border border-primary/20 i18n-expand-fit"
               >
                 {t('{count} 个子维度', { count: children.length })}
               </Badge>
@@ -96,7 +96,7 @@ export const HierarchicalDimensionCard: React.FC<HierarchicalDimensionCardProps>
 
             {/* 待整理文件命中提示 */}
             {hasActiveFileHits && (
-              <span className="inline-flex items-center gap-1 text-[10px] text-emerald-600 dark:text-emerald-400 font-medium shrink-0">
+              <span className="inline-flex items-center gap-1 text-[10px] text-emerald-600 dark:text-emerald-400 font-medium i18n-expand-fit">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                 {t('已命中')}
               </span>
@@ -119,7 +119,7 @@ export const HierarchicalDimensionCard: React.FC<HierarchicalDimensionCardProps>
                   <button
                     type="button"
                     onClick={() => onBatchSetTags(root, 'add_all')}
-                    className="text-[11px] text-muted-foreground hover:text-emerald-600 dark:hover:text-emerald-400 px-1.5 py-0.5 rounded-md hover:bg-emerald-500/10 transition-colors cursor-pointer"
+                    className="text-[11px] text-muted-foreground hover:text-emerald-600 dark:hover:text-emerald-400 px-1.5 py-0.5 rounded-md hover:bg-emerald-500/10 transition-colors cursor-pointer i18n-expand-fit"
                     title={t('全部附加该维度直属标签')}
                   >
                     {t('全附')}
@@ -129,7 +129,7 @@ export const HierarchicalDimensionCard: React.FC<HierarchicalDimensionCardProps>
                 <button
                   type="button"
                   onClick={() => onBatchSetTags(root, 'initial')}
-                  className="text-[11px] text-muted-foreground hover:text-foreground px-1.5 py-0.5 rounded-md hover:bg-muted transition-colors cursor-pointer"
+                  className="text-[11px] text-muted-foreground hover:text-foreground px-1.5 py-0.5 rounded-md hover:bg-muted transition-colors cursor-pointer i18n-expand-fit"
                   title={t('恢复该维度默认状态')}
                 >
                   {t('恢复')}

@@ -120,7 +120,7 @@ export const DuplicateSidebarPane: React.FC<DuplicateSidebarPaneProps> = ({
             onTouchEnd={() => onTriggerScan(minSimilarity)}
             className="w-full h-1.5 bg-muted rounded-lg appearance-none cursor-pointer accent-primary hover:accent-primary/80 transition-colors"
           />
-          <div className="grid grid-cols-5 gap-1">
+          <div className="flex flex-wrap gap-1">
             {[
               { label: t('容差'), val: 0.0, tip: t('最大容差') },
               { label: t('连拍'), val: 5.0, tip: t('连拍微移') },
@@ -139,7 +139,7 @@ export const DuplicateSidebarPane: React.FC<DuplicateSidebarPaneProps> = ({
                     onTriggerScan(preset.val)
                   }}
                   className={cn(
-                    'py-1 rounded-md text-[10px] font-semibold border transition-all duration-150 active:scale-95 cursor-pointer',
+                    'flex-1 px-1.5 py-1 rounded-md text-[10px] font-semibold border transition-all duration-150 active:scale-95 cursor-pointer i18n-expand-fit',
                     isSelected
                       ? 'bg-primary text-primary-foreground border-primary shadow-xs'
                       : 'bg-background text-muted-foreground border-border/70 hover:bg-accent hover:text-foreground'

@@ -1214,7 +1214,7 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
                 placeholder={SEARCH_PLACEHOLDERS[0]}
                 className={cn(
                   'w-full h-9 rounded-full pl-8.5 text-xs transition-all duration-200 ease-out select-text',
-                  localSearchInput ? 'pr-26' : 'pr-8',
+                  localSearchInput ? 'pr-26' : 'pr-16',
                   // 亮色用纯白表面 + 实色描边 + 分层阴影，从 Hub 灰带上浮起；
                   // 暗色令牌沿用原有的半透明底与透明边，不改变暗色观感
                   'bg-[var(--surface-field)] border border-[var(--surface-field-border)] surface-elev-1',
