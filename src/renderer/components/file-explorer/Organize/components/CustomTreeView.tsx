@@ -324,12 +324,12 @@ export const CustomTreeView = forwardRef<CustomTreeViewHandle, CustomTreeViewPro
     return (
       <div className="flex-1 flex flex-col h-full overflow-hidden p-6 md:p-8 bg-background">
         {/* 头部区域 */}
-        <div className="mb-4 shrink-0 flex items-center justify-between">
-          <div>
-            <h2 className="text-xl md:text-2xl font-black tracking-tight flex items-center gap-2.5">
+        <div className="mb-4 shrink-0">
+          <div className="min-w-0">
+            <h2 className="text-xl md:text-2xl font-black tracking-tight flex flex-wrap items-center gap-2.5">
               <span
                 className={cn(
-                  'p-2 rounded-xl',
+                  'p-2 rounded-xl shrink-0',
                   isExternalAi
                     ? 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400'
                     : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
@@ -343,7 +343,7 @@ export const CustomTreeView = forwardRef<CustomTreeViewHandle, CustomTreeViewPro
               <span>{isExternalAi ? t('导入外部 AI 生成的目录结构') : t('自定义目录树')}</span>
               <span
                 className={cn(
-                  'text-xs font-bold px-2.5 py-0.5 rounded-full border',
+                  'text-xs font-bold px-2.5 py-0.5 rounded-full border whitespace-nowrap i18n-expand-fit',
                   isExternalAi
                     ? 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border-cyan-500/20'
                     : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
@@ -360,16 +360,6 @@ export const CustomTreeView = forwardRef<CustomTreeViewHandle, CustomTreeViewPro
                 : t('自由书写或粘贴 Markdown 格式目录树，右侧将实时解析预览，满意后进入微调')}
             </p>
           </div>
-
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={onBack}
-            className="rounded-xl text-xs gap-1 h-9 px-3 shrink-0"
-          >
-            <MaterialIcon icon="arrow_back" className="text-sm" />
-            <span>{isExternalAi ? t('返回外部AI引导') : t('返回模式选择')}</span>
-          </Button>
         </div>
 
         {/* 主体左右双栏（自适应） */}
