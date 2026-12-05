@@ -1,6 +1,7 @@
 import { ipcMain } from 'electron'
 import { ConfigOrchestrator } from '../../config/config-orchestrator'
 import {
+  DEFAULT_ORGANIZE_CAPACITY_LIMIT,
   logger,
   LogCategory,
   sanitizeDirectoryName,
@@ -697,7 +698,12 @@ export function registerVirtualDirectoryIPCHandlers() {
       _event,
       workspaceId: number,
       name: string,
-      structure: { summary: string; directories: any[]; autoRouteEnabled?: boolean; intentConfig?: Record<string, unknown> | null }
+      structure: {
+        summary: string
+        directories: any[]
+        autoRouteEnabled?: boolean
+        intentConfig?: Record<string, unknown> | null
+      }
     ) => {
       if (!virtualDirectoryService) throw new Error(t('虚拟目录服务未初始化'))
       return await virtualDirectoryService.saveFromPlan(workspaceId, name, {
@@ -971,8 +977,7 @@ export function registerVirtualDirectoryIPCHandlers() {
 
       let fileTags: Record<number, Array<{ code: string; weight: number }>> | undefined =
         request.injectedFileTags as
-          | Record<number, Array<{ code: string; weight: number }>>
-          | undefined
+          Record<number, Array<{ code: string; weight: number }>> | undefined
       // 缓存键必须覆盖全量 fileId：旧键只取「数量 + 首 + 尾」，用户在中段替换文件时
       // 键完全不变，会直接命中上一批的标签，表现为「推荐批次与当前待整理文件不匹配」。
       let fileIdFingerprint = ''
@@ -1072,7 +1077,8 @@ export function registerVirtualDirectoryIPCHandlers() {
         )
       }
       const capacityLimit =
-        ConfigOrchestrator.getInstance().getValue<number>('ORGANIZE_CAPACITY_LIMIT') ?? 20000
+        ConfigOrchestrator.getInstance().getValue<number>('ORGANIZE_CAPACITY_LIMIT') ??
+        DEFAULT_ORGANIZE_CAPACITY_LIMIT
       if (candidateCount !== undefined && candidateCount > capacityLimit) {
         logger.warn(
           LogCategory.FILE_ORGANIZATION,
@@ -1149,7 +1155,8 @@ export function registerVirtualDirectoryIPCHandlers() {
         fileCount = organizeRealDirectoryService.getWorkspaceAnalyzedFileCount(wsId)
       }
       const capacityLimit =
-        ConfigOrchestrator.getInstance().getValue<number>('ORGANIZE_CAPACITY_LIMIT') ?? 20000
+        ConfigOrchestrator.getInstance().getValue<number>('ORGANIZE_CAPACITY_LIMIT') ??
+        DEFAULT_ORGANIZE_CAPACITY_LIMIT
       if (fileCount !== undefined && fileCount > capacityLimit) {
         logger.warn(
           LogCategory.FILE_ORGANIZATION,
@@ -1216,9 +1223,8 @@ export function registerVirtualDirectoryIPCHandlers() {
         excludedDirIds?: string[]
       }
     ) => {
-      const { polishClusterDirectoryNames } = await import(
-        '@pro/smart-clustering/cluster-name-polisher'
-      )
+      const { polishClusterDirectoryNames } =
+        await import('@pro/smart-clustering/cluster-name-polisher')
       return polishClusterDirectoryNames({
         directories: params?.directories || [],
         prompt: params?.prompt,
@@ -1424,9 +1430,8 @@ export function registerVirtualDirectoryIPCHandlers() {
   // ─── 批量打标签 & 标签全局删除 IPC ───────────────────────────────────────
   ipcMain.handle('batch-tag:apply', async (event, operation: any) => {
     const res = await databaseService.batchApplyTags(operation)
-    const { notifySmartClusterWorkspaceMutated } = await import(
-      '@pro/smart-clustering/smart-clustering-orchestrator'
-    )
+    const { notifySmartClusterWorkspaceMutated } =
+      await import('@pro/smart-clustering/smart-clustering-orchestrator')
     notifySmartClusterWorkspaceMutated()
     return res
   })
@@ -1453,9 +1458,8 @@ export function registerVirtualDirectoryIPCHandlers() {
       }
     ) => {
       const res = await databaseService.deleteTagGlobally(dimensionId, tagName, options)
-      const { notifySmartClusterWorkspaceMutated } = await import(
-        '@pro/smart-clustering/smart-clustering-orchestrator'
-      )
+      const { notifySmartClusterWorkspaceMutated } =
+        await import('@pro/smart-clustering/smart-clustering-orchestrator')
       notifySmartClusterWorkspaceMutated()
       return res
     }
