@@ -42,7 +42,8 @@
     "build:semantic-pack": "node pro/scripts/run.js build-semantic-pack.ts",
     "start:config": "cross-env FORCE_CONFIG_STAGE=1 BUILD_REGION=CN electron-vite dev",
     "start:quiet": "cross-env LOG_LEVEL=error BUILD_REGION=CN electron-vite dev -- --log-categories=ERROR,WARNING",
-    "start:debug": "cross-env AI_ENGINE=llama.cpp SKIP_RESOURCE_CONSUME=1 pnpm setup-resources && cross-env DEVTOOLS=true LOG_LEVEL=debug,info,warn,error BUILD_REGION=CN electron-vite dev -- --log-categories=ALL,-LLAMA_SERVER",
+    "start:debug": "cross-env AI_ENGINE=llama.cpp SKIP_RESOURCE_CONSUME=1 pnpm setup-resources && cross-env DEVTOOLS=true LOG_LEVEL=debug,info,warn,error electron-vite dev -- --log-categories=ALL,-LLAMA_SERVER",
+    "start:debug:cn": "cross-env AI_ENGINE=llama.cpp SKIP_RESOURCE_CONSUME=1 pnpm setup-resources && cross-env DEVTOOLS=true LOG_LEVEL=debug,info,warn,error BUILD_REGION=CN electron-vite dev -- --log-categories=ALL,-LLAMA_SERVER",
     "start:debug:intl": "cross-env AI_ENGINE=llama.cpp SKIP_RESOURCE_CONSUME=1 pnpm setup-resources && cross-env DEVTOOLS=true LOG_LEVEL=debug,info,warn,error BUILD_REGION=INTL electron-vite dev -- --log-categories=ALL,-LLAMA_SERVER",
     "start:debug:window": "pnpm start:debug",
     "start:debug:linux": "pnpm start:debug",
@@ -118,7 +119,7 @@
     "restartApp:linux": "node pro/scripts/run.js restart-app.js linux",
     "restartApp:mac": "node pro/scripts/run.js restart-app.js mac",
     "clear:user-data": "node pro/scripts/run.js clear-user-data.js",
-    "clear:user-data:intl": "cross-env BUILD_REGION=INTL node pro/scripts/run.js clear-user-data.js"
+    "clear:user-data:intl": "node pro/scripts/run.js clear-user-data.js"
   },
   "keywords": [],
   "author": {

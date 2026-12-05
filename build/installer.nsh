@@ -88,17 +88,13 @@
         RMDir /r "$APPDATA\firefly-ai-folder_v4"
         RMDir /r "$LOCALAPPDATA\firefly-ai-folder_v4-updater"
 
-        ; dev-only: 内部旧双目录兼容清理（历史分包开发/测试残留）
-        !insertmacro ffResolveRegion $R9
-        ${if} $R9 == "cn"
-            RMDir /r "$APPDATA\firefly-ai-folder_v4_cn"
-            RMDir /r "$APPDATA\firefly-ai-folder-cn"
-            RMDir /r "$LOCALAPPDATA\firefly-ai-folder_v4_cn-updater"
-        ${else}
-            RMDir /r "$APPDATA\firefly-ai-folder_v4_intl"
-            RMDir /r "$APPDATA\firefly-ai-folder-intl"
-            RMDir /r "$LOCALAPPDATA\firefly-ai-folder_v4_intl-updater"
-        ${endif}
+        ; 历史分包双目录兼容清理：真卸载时一并清理旧版 CN/INTL 残留，避免单边漏清
+        RMDir /r "$APPDATA\firefly-ai-folder_v4_cn"
+        RMDir /r "$APPDATA\firefly-ai-folder-cn"
+        RMDir /r "$LOCALAPPDATA\firefly-ai-folder_v4_cn-updater"
+        RMDir /r "$APPDATA\firefly-ai-folder_v4_intl"
+        RMDir /r "$APPDATA\firefly-ai-folder-intl"
+        RMDir /r "$LOCALAPPDATA\firefly-ai-folder_v4_intl-updater"
 
         ; 同步清理随包托管的萤核 AI 引擎用户数据目录与 WebView 本地缓存
         ; （与 apps/firefly-ai-engine/scripts/clear-user-data.cjs 保持一致）
