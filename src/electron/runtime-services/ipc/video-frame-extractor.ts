@@ -19,6 +19,7 @@
 
 import { execFile } from 'child_process'
 import { logger, LogCategory, ResourceLocator } from '@firefly/shared'
+import { t } from '@app/languages'
 import { ffmpegService } from '../system/ffmpeg-service'
 
 export interface ExtractVideoFrameResult {
@@ -262,13 +263,13 @@ export async function extractVideoFrameAsWebp(
 ): Promise<ExtractVideoFrameResult> {
   if (typeof filePath !== 'string' || filePath.length === 0) {
     logger.warn(LogCategory.MAIN, '[视频抽帧] 文件路径为空或非字符串，跳过抽帧')
-    return { success: false, error: '文件路径为空或非字符串' }
+    return { success: false, error: t('文件路径为空或非字符串') }
   }
 
   const ffmpegPath = ffmpegService.getFfmpegPath()
   if (!ffmpegPath) {
     logger.warn(LogCategory.MAIN, '[视频抽帧] 未检测到 FFmpeg，无法为非原生格式抽帧')
-    return { success: false, error: 'FFmpeg 未就绪' }
+    return { success: false, error: t('FFmpeg 未就绪') }
   }
 
   const requestedSec = Number.isFinite(timestampSec) && timestampSec > 0 ? timestampSec : 0
@@ -313,13 +314,13 @@ export async function extractVideoFrameAsWebp(
     if (inFlightMeta.get(rawKey) === probeMeta && !inFlightFrames.has(rawKey)) {
       inFlightMeta.delete(rawKey)
     }
-    return { success: false, aborted: true, error: '抽帧任务已取消' }
+    return { success: false, aborted: true, error: t('抽帧任务已取消') }
   }
 
   if (probe && !probe.hasVideoStream) {
     releaseProbeMeta()
     logger.warn(LogCategory.MAIN, `[视频抽帧] 文件不含视频流，跳过抽帧: ${filePath}`)
-    return { success: false, error: '文件不含视频流' }
+    return { success: false, error: t('文件不含视频流') }
   }
 
   // 留 50ms 余量：-ss 恰好等于 duration 时多数容器取不到帧
@@ -394,7 +395,7 @@ export async function extractVideoFrameAsWebp(
   const run = async (): Promise<ExtractVideoFrameResult> => {
     const acquired = await acquireFrameSlot(cacheKey, meta)
     if (!acquired) {
-      return { success: false, aborted: true, error: '抽帧任务已取消' }
+      return { success: false, aborted: true, error: t('抽帧任务已取消') }
     }
     const startedAt = Date.now()
     let spawnLogged = false
@@ -429,7 +430,7 @@ export async function extractVideoFrameAsWebp(
         hardTimer = setTimeout(() => {
           logger.warn(LogCategory.MAIN, `[视频抽帧] 硬超时强制结束: ${filePath} @ ${safeSec}s`)
           logSpawn(false, 0)
-          finish({ success: false, error: '抽帧硬超时' })
+          finish({ success: false, error: t('抽帧硬超时') })
         }, FRAME_HARD_TIMEOUT_MS)
 
         execFile(
@@ -456,8 +457,8 @@ export async function extractVideoFrameAsWebp(
               const detail = (stderr?.toString() || error.message || '').trim().slice(0, 400)
               const reason =
                 (error as NodeJS.ErrnoException)?.code === 'ETIMEDOUT'
-                  ? '抽帧超时'
-                  : `抽帧失败: ${detail || error.message}`
+                  ? t('抽帧超时')
+                  : t('抽帧失败: {reason}', { reason: detail || error.message })
               logger.warn(LogCategory.MAIN, `[视频抽帧] ${reason}`)
               logSpawn(false, 0)
               finish({ success: false, error: reason })
@@ -468,7 +469,7 @@ export async function extractVideoFrameAsWebp(
             if (bytes.length === 0) {
               logger.warn(LogCategory.MAIN, `[视频抽帧] ffmpeg 返回空帧: ${filePath} @ ${safeSec}s`)
               logSpawn(false, 0)
-              finish({ success: false, error: '抽帧结果为空' })
+              finish({ success: false, error: t('抽帧结果为空') })
               return
             }
 
@@ -484,7 +485,7 @@ export async function extractVideoFrameAsWebp(
                 `[视频抽帧] ffmpeg 返回非完整 WebP: ${filePath} @ ${safeSec}s`
               )
               logSpawn(false, bytes.length)
-              finish({ success: false, error: '抽帧结果不是有效 WebP' })
+              finish({ success: false, error: t('抽帧结果不是有效 WebP') })
               return
             }
 
