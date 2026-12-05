@@ -22,7 +22,7 @@ import { systemApi } from './preload/system-api'
 import { regionApi } from './preload/region'
 
 // argv/region 派生量（exposeInMainWorld 区段直接使用）
-import { appRegion, hasPeerData } from './preload/shared-context'
+import { appRegion } from './preload/shared-context'
 
 // 模块化资源与插件中心生命周期桥
 import { modularResourcePreloadBridge, hibernationPreloadBridge } from '../preload'
@@ -54,7 +54,6 @@ if (typeof __FF_E2E__ !== 'undefined' && __FF_E2E__) {
 
 // 暴露API到渲染进程
 contextBridge.exposeInMainWorld('__APP_REGION__', appRegion)
-contextBridge.exposeInMainWorld('__HAS_CROSS_REGION_DATA__', hasPeerData)
 contextBridge.exposeInMainWorld('electronAPI', electronAPI)
 contextBridge.exposeInMainWorld('modularResource', modularResourcePreloadBridge)
 contextBridge.exposeInMainWorld('hibernation', hibernationPreloadBridge)

@@ -31,12 +31,6 @@ export const resolveAppRegionFromEnvAndArgv = (): 'cn' | 'intl' => {
   return candidate === 'cn' ? 'cn' : 'intl'
 }
 export const appRegion: 'cn' | 'intl' = resolveAppRegionFromEnvAndArgv()
-/**
- * @deprecated Ticket 02 已移除主进程同步 `--has-peer-data` 注入，恒为 false；
- * 对侧区域三态感知将在 Ticket 03 切换至异步 IPC `checkPeerRegionDataPresenceAsync`。
- */
-export const hasPeerData: boolean =
-  process.argv.find(arg => arg.startsWith('--has-peer-data='))?.split('=')[1] === 'true'
 const peerRegionArg = process.argv.find(arg => arg.startsWith('--peer-region='))
 const rawPeerRegion = peerRegionArg
   ? peerRegionArg.split('=')[1]

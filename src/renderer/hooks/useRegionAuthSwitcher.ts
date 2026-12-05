@@ -1,0 +1,167 @@
+/**
+ * 认证/离线授权弹窗共享区域切换状态机 Hook（Ticket 04 跨切片收口）
+ *
+ * 统一服务 DeviceBindModal、LicenseGateway 与 ActivationCodeDialog，消除三处重复状态机：
+ * 1. 仅当 canSwitchInAuth === true 且非 app_env_file / env_override 时允许展示双区 Tab；
+ * 2. 遵循 ADR-0062：用户手动切 Tab 后锁定 userPickedRegionRef，禁止探针或后台回填覆盖；
+ * 3. 默认采纳 suggestedRegion 且与 activeRegion 不同时，自动同步 region:setPendingAuthRegion(selectedRegion)，
+ *    避免「CN 登出 + 探针建议 INTL + 不点 Tab 直登 INTL」导致主进程落回旧区 Schema 与 ERR_REGION_MISMATCH；
+ * 4. 关闭或卸载时清理 pendingAuthRegion(null)；
+ * 5. 提供同步 useRef 防重入锁、错误信封拦截与 switching 自动回执 acknowledgeRestart()。
+ */
+
+import { useState, useEffect, useRef, useCallback } from 'react'
+import { getAppRegion, useAppRegion, type AppRegion } from '../lib/app-region'
+
+export type RegionConfirmOutcome = 'ok' | 'switching' | 'error'
+
+export interface UseRegionAuthSwitcherOptions {
+  open: boolean
+  suggestedRegion?: AppRegion | null
+  logPrefix: string
+}
+
+export function useRegionAuthSwitcher({
+  open,
+  suggestedRegion,
+  logPrefix
+}: UseRegionAuthSwitcherOptions) {
+  const regionState = useAppRegion()
+  const hasRegionBridge =
+    typeof window !== 'undefined' && Boolean((window as any).electronAPI?.region)
+
+  const canShowRegionTabs =
+    hasRegionBridge &&
+    regionState.canSwitchInAuth === true &&
+    regionState.source !== 'app_env_file' &&
+    regionState.source !== 'env_override'
+
+  const userPickedRegionRef = useRef<AppRegion | null>(null)
+  const submittingRef = useRef(false)
+  const lastSyncedPendingRef = useRef<AppRegion | null>(null)
+
+  const [selectedRegion, setSelectedRegion] = useState<AppRegion>(() => {
+    if (!hasRegionBridge) return getAppRegion()
+    if (canShowRegionTabs) {
+      return regionState.pendingAuthRegion ?? suggestedRegion ?? regionState.activeRegion
+    }
+    return regionState.activeRegion
+  })
+  const [isRegionSubmitting, setIsRegionSubmitting] = useState(false)
+  const [isSwitching, setIsSwitching] = useState(false)
+
+  // ADR-0062：用户手动切 Tab 后严禁探针建议或后台状态回填覆盖用户意图
+  useEffect(() => {
+    if (!hasRegionBridge) {
+      setSelectedRegion(getAppRegion())
+      return
+    }
+    if (!canShowRegionTabs) {
+      userPickedRegionRef.current = null
+      setSelectedRegion(regionState.activeRegion)
+      return
+    }
+    if (userPickedRegionRef.current) {
+      return
+    }
+    const nextRegion =
+      regionState.pendingAuthRegion ?? suggestedRegion ?? regionState.activeRegion
+    setSelectedRegion(nextRegion)
+  }, [
+    canShowRegionTabs,
+    hasRegionBridge,
+    suggestedRegion,
+    regionState.activeRegion,
+    regionState.pendingAuthRegion
+  ])
+
+  // Spec §3.3 跨切片接缝修复：默认采纳 suggestedRegion !== activeRegion 时立即同步主进程 pendingAuthRegion，
+  // 确保用户不点 Tab 直接发起登录/激活时，主进程认证服务路由至与 UI 一致的目标区域 Schema
+  useEffect(() => {
+    if (!hasRegionBridge || !open || !canShowRegionTabs || isSwitching || submittingRef.current) {
+      return
+    }
+    if (selectedRegion !== regionState.activeRegion && lastSyncedPendingRef.current !== selectedRegion) {
+      lastSyncedPendingRef.current = selectedRegion
+      void window.electronAPI?.region?.setPendingAuthRegion?.(selectedRegion)
+    }
+  }, [canShowRegionTabs, hasRegionBridge, isSwitching, open, regionState.activeRegion, selectedRegion])
+
+  // 关闭或卸载时清理主进程 pendingAuthRegion
+  useEffect(() => {
+    if (!hasRegionBridge) return
+    if (!open) {
+      userPickedRegionRef.current = null
+      submittingRef.current = false
+      lastSyncedPendingRef.current = null
+      setIsRegionSubmitting(false)
+      setIsSwitching(false)
+      void window.electronAPI?.region?.setPendingAuthRegion?.(null)
+    }
+    return () => {
+      lastSyncedPendingRef.current = null
+      void window.electronAPI?.region?.setPendingAuthRegion?.(null)
+    }
+  }, [hasRegionBridge, open])
+
+  const selectRegionTab = useCallback(
+    (nextRegion: AppRegion) => {
+      if (submittingRef.current || isRegionSubmitting || isSwitching) return
+      userPickedRegionRef.current = nextRegion
+      lastSyncedPendingRef.current = nextRegion
+      setSelectedRegion(nextRegion)
+      void window.electronAPI?.region?.setPendingAuthRegion?.(nextRegion)
+    },
+    [isRegionSubmitting, isSwitching]
+  )
+
+  const confirmRegion = useCallback(
+    async (confirmedBy: 'login' | 'offline_license'): Promise<RegionConfirmOutcome> => {
+      const regionApi = window.electronAPI?.region
+      if (!regionApi?.confirmAndActivate) {
+        return 'ok'
+      }
+      if (submittingRef.current || isSwitching) {
+        return isSwitching ? 'switching' : 'error'
+      }
+      submittingRef.current = true
+      setIsRegionSubmitting(true)
+      try {
+        const res = await regionApi.confirmAndActivate({
+          region: selectedRegion,
+          confirmedBy
+        })
+        if (!res?.ok) {
+          submittingRef.current = false
+          setIsRegionSubmitting(false)
+          return 'error'
+        }
+        if (res.status === 'switching') {
+          setIsSwitching(true)
+          await regionApi.acknowledgeRestart?.()
+          return 'switching'
+        }
+        submittingRef.current = false
+        setIsRegionSubmitting(false)
+        return 'ok'
+      } catch (err) {
+        console.warn(`[${logPrefix}] 区域确认提交失败:`, err)
+        submittingRef.current = false
+        setIsRegionSubmitting(false)
+        return 'error'
+      }
+    },
+    [isSwitching, logPrefix, selectedRegion]
+  )
+
+  return {
+    regionState,
+    hasRegionBridge,
+    canShowRegionTabs,
+    selectedRegion,
+    isRegionSubmitting,
+    isSwitching,
+    selectRegionTab,
+    confirmRegion
+  }
+}

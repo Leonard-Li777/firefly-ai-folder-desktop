@@ -18,6 +18,7 @@ import { ConfigOrchestrator } from '../../config/config-orchestrator'
 import {
   isRegionConfirmed,
   resolveAppRegionState,
+  clearPendingAuthRegionInternal,
   setPendingAuthRegion,
   setRegionConfirmInProgress,
   setDeferredStartupPhase,
@@ -214,7 +215,8 @@ export class RegionIpcController {
         setPeerDataStatus(res.status)
         this.broadcastState()
       })
-      .catch(() => {
+      .catch(err => {
+        logger.warn(LogCategory.MAIN, '[RegionIPC] 异步探测对侧区域数据失败，降级为 unknown:', err)
         setPeerDataStatus('unknown')
       })
   }
@@ -363,10 +365,8 @@ export class RegionIpcController {
         }
       }
 
-      // 释放 pendingAuthRegion
-      setRegionConfirmInProgress(false)
-      setPendingAuthRegion(null, { isAccountBound: this.isAccountBound() })
-      setRegionConfirmInProgress(true)
+      // 释放 pendingAuthRegion（持有确认锁期间通过内部方法清理，无需临时翻转锁标志）
+      clearPendingAuthRegionInternal()
 
       // 离线授权后置登录补写 accountLinked: true（不改写 confirmedBy / confirmedAt）
       let accountLinkedUpgraded = false
@@ -389,7 +389,9 @@ export class RegionIpcController {
       if (currentState.startupPhase === 'running' && existingDeferred) {
         try {
           await existingDeferred
-        } catch {}
+        } catch (err) {
+          logger.warn(LogCategory.MAIN, '[RegionIPC] 等待在途延迟启动链异常（将按最新状态回报）:', err)
+        }
       }
 
       const latestState = this.broadcastState()
@@ -443,10 +445,8 @@ export class RegionIpcController {
       applyConfirmedRegionState(newPref)
     }
 
-    // 清理 pendingAuthRegion
-    setRegionConfirmInProgress(false)
-    setPendingAuthRegion(null, { isAccountBound: this.isAccountBound() })
-    setRegionConfirmInProgress(true)
+    // 清理 pendingAuthRegion（持有确认锁期间通过内部方法清理）
+    clearPendingAuthRegionInternal()
 
     // 3a. 分支 C：跨区两阶段优雅重启（不广播 region:stateChanged，跨区重启不携带 pendingPurchaseIntent）
     if (isCrossRegionSwitch) {
