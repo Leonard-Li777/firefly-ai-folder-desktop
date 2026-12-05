@@ -98,7 +98,9 @@ function updateSnapshotIfChanged(next: Partial<AppRegionStateSnapshot> | null | 
   listeners.forEach(listener => {
     try {
       listener()
-    } catch {}
+    } catch (err) {
+      console.warn('[AppRegion] 订阅监听器执行异常:', err)
+    }
   })
 }
 
@@ -121,7 +123,9 @@ function ensureBridgeAttached(): void {
           updateSnapshotIfChanged(res.state)
         }
       })
-      .catch(() => undefined)
+      .catch(err => {
+        console.warn('[AppRegion] 首次拉取主进程区域状态失败，沿用初始快照:', err)
+      })
   }
 }
 

@@ -14,6 +14,7 @@ import {
 } from '../region-startup-gate'
 import {
   buildOfflineBundleDownloadUrl,
+  OFFLINE_DOWNLOAD_SUPPORTED_LANGUAGES,
   shouldBlockPurchaseAction,
   guardAndOpenPurchaseAction,
   openMarketingPricingUrl
@@ -355,6 +356,48 @@ describe('Ticket 04: 双区登录 Tab、离线授权后置锁区闭环与动态�
       expect(screen.getByText('如果长时间未自动重启，请手动关闭并重新打开应用。')).toBeTruthy()
     })
 
+    it('CN 登出 + 探针建议 INTL + 不点 Tab 直接登录 INTL 时自动同步 pendingAuthRegion 避免错区 Schema', async () => {
+      const cnLoggedOutState = createRegionState({
+        activeRegion: 'cn',
+        confirmed: true,
+        source: 'user_preference',
+        confirmedBy: 'login',
+        accountLinked: false,
+        canSwitchInAuth: true,
+        mountedDbRegion: 'cn'
+      })
+      const { regionMock, deviceBindMock } = installRegionBridge(cnLoggedOutState)
+      regionMock.confirmAndActivate.mockResolvedValueOnce({
+        ok: true,
+        status: 'switching',
+        region: 'intl'
+      })
+      deviceBindMock.startIntlOAuth.mockResolvedValueOnce({
+        success: true,
+        status: 'bound',
+        user: { id: 'intl-direct-1' }
+      })
+
+      // 探针建议 'intl'，用户不点击任何 Tab 直接点 Google 登录
+      render(<DeviceBindModal open={true} onOpenChange={vi.fn()} suggestedRegion="intl" />)
+
+      await waitFor(() => {
+        expect(regionMock.setPendingAuthRegion).toHaveBeenCalledWith('intl')
+      })
+
+      fireEvent.click(await screen.findByTestId('intl-oauth-google-btn'))
+
+      await waitFor(() => {
+        expect(regionMock.confirmAndActivate).toHaveBeenCalledWith({
+          region: 'intl',
+          confirmedBy: 'login'
+        })
+      })
+      await waitFor(() => {
+        expect(regionMock.acknowledgeRestart).toHaveBeenCalledTimes(1)
+      })
+    })
+
     it('confirmAndActivate 返回失败信封时不进入成功态、不关闭弹窗并展示报错', async () => {
       const { regionMock, deviceBindMock } = installRegionBridge(
         createRegionState({ activeRegion: 'intl', canSwitchInAuth: true, confirmed: false })
@@ -628,19 +671,37 @@ describe('Ticket 04: 双区登录 Tab、离线授权后置锁区闭环与动态�
   // AC 3: WelcomeStep5InstallReady 与动态官网直链随 useAppRegion() 实时刷新
   // ============================================================================
   describe('AC 3: 离线包官网直链映射、回退与响应式域名刷新', () => {
-    it('buildOfflineBundleDownloadUrl 正确拼接 ${origin}/${lang}/download/offline#offline-bundle 及未命中回退', () => {
+    it('buildOfflineBundleDownloadUrl 严格对齐官网 10 个 SSG 完整区域语言码与回退（zh-CN / en-US）', () => {
+      expect(OFFLINE_DOWNLOAD_SUPPORTED_LANGUAGES).toEqual([
+        'zh-CN',
+        'en-US',
+        'ja-JP',
+        'ko-KR',
+        'fr-FR',
+        'de-DE',
+        'es-ES',
+        'ru-RU',
+        'pt-PT',
+        'ar-EG'
+      ])
       expect(buildOfflineBundleDownloadUrl('cn', 'zh-CN')).toBe(
         'https://aifolder.iocn.cn/zh-CN/download/offline#offline-bundle'
       )
       expect(buildOfflineBundleDownloadUrl('intl', 'ja-JP')).toBe(
-        'https://www.aifolder.net/ja/download/offline#offline-bundle'
+        'https://www.aifolder.net/ja-JP/download/offline#offline-bundle'
       )
-      // 未命中语言映射表时按区域回退默认语言
+      expect(buildOfflineBundleDownloadUrl('intl', 'en')).toBe(
+        'https://www.aifolder.net/en-US/download/offline#offline-bundle'
+      )
+      expect(buildOfflineBundleDownloadUrl('intl', 'zh-TW')).toBe(
+        'https://www.aifolder.net/zh-CN/download/offline#offline-bundle'
+      )
+      // 未命中语言映射表时按区域回退官网存在的默认完整区域语言码（zh-CN / en-US）
       expect(buildOfflineBundleDownloadUrl('cn', 'xx-YY')).toBe(
         'https://aifolder.iocn.cn/zh-CN/download/offline#offline-bundle'
       )
       expect(buildOfflineBundleDownloadUrl('intl', 'xx-YY')).toBe(
-        'https://www.aifolder.net/en/download/offline#offline-bundle'
+        'https://www.aifolder.net/en-US/download/offline#offline-bundle'
       )
     })
 

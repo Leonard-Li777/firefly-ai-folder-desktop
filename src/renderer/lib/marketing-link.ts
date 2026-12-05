@@ -141,37 +141,55 @@ export function getOfficialSiteOrigin(region?: AppRegion): string {
   return getOfficialSiteDomain(region).replace(/\/+$/, '')
 }
 
-const OFFLINE_DOWNLOAD_LANG_MAP: Record<string, string> = {
-  'zh-cn': 'zh-CN',
-  zh: 'zh-CN',
-  'zh-tw': 'zh-TW',
-  'zh-hk': 'zh-TW',
-  'zh-mo': 'zh-TW',
-  'en-us': 'en',
-  'en-gb': 'en',
-  en: 'en',
-  'ja-jp': 'ja',
-  ja: 'ja',
-  'ko-kr': 'ko',
-  ko: 'ko',
-  'fr-fr': 'fr',
-  fr: 'fr',
-  'de-de': 'de',
-  de: 'de',
-  'es-es': 'es',
-  es: 'es',
-  'ru-ru': 'ru',
-  ru: 'ru',
-  'pt-pt': 'pt',
-  'pt-br': 'pt',
-  pt: 'pt',
-  'ar-eg': 'ar',
-  ar: 'ar'
-}
+/**
+ * 官网静态导出支持语言集合（与 apps/marketing-home/src/utils/lang.ts 的 SUPPORTED_LANGUAGES 严格一致）
+ */
+export const OFFLINE_DOWNLOAD_SUPPORTED_LANGUAGES = [
+  'zh-CN',
+  'en-US',
+  'ja-JP',
+  'ko-KR',
+  'fr-FR',
+  'de-DE',
+  'es-ES',
+  'ru-RU',
+  'pt-PT',
+  'ar-EG'
+] as const
+
+const OFFLINE_DOWNLOAD_LANG_MAP: Record<string, (typeof OFFLINE_DOWNLOAD_SUPPORTED_LANGUAGES)[number]> =
+  {
+    'zh-cn': 'zh-CN',
+    zh: 'zh-CN',
+    'zh-tw': 'zh-CN',
+    'zh-hk': 'zh-CN',
+    'zh-mo': 'zh-CN',
+    'en-us': 'en-US',
+    'en-gb': 'en-US',
+    en: 'en-US',
+    'ja-jp': 'ja-JP',
+    ja: 'ja-JP',
+    'ko-kr': 'ko-KR',
+    ko: 'ko-KR',
+    'fr-fr': 'fr-FR',
+    fr: 'fr-FR',
+    'de-de': 'de-DE',
+    de: 'de-DE',
+    'es-es': 'es-ES',
+    es: 'es-ES',
+    'ru-ru': 'ru-RU',
+    ru: 'ru-RU',
+    'pt-pt': 'pt-PT',
+    'pt-br': 'pt-PT',
+    pt: 'pt-PT',
+    'ar-eg': 'ar-EG',
+    ar: 'ar-EG'
+  }
 
 /**
  * 规范化拼接离线总包官网直链（Spec §2.5 / Ticket 04）：
- * `${origin}/${lang}/download/offline#offline-bundle`，未命中语言表时按区域显式回退默认语言（cn -> zh-CN, intl -> en）。
+ * `${origin}/${lang}/download/offline#offline-bundle`，严格对齐官网 SSG 10 个完整区域语言码，
+ * 未命中语言表时按区域显式回退默认语言（cn -> zh-CN, intl -> en-US）。
  */
 export function buildOfflineBundleDownloadUrl(
   region: AppRegion,
@@ -179,7 +197,7 @@ export function buildOfflineBundleDownloadUrl(
 ): string {
   const origin = getOfficialSiteOrigin(region)
   const key = (activeLanguage ?? '').trim().toLowerCase()
-  const mappedLang = OFFLINE_DOWNLOAD_LANG_MAP[key] ?? (region === 'cn' ? 'zh-CN' : 'en')
+  const mappedLang = OFFLINE_DOWNLOAD_LANG_MAP[key] ?? (region === 'cn' ? 'zh-CN' : 'en-US')
   return `${origin}/${mappedLang}/download/offline#offline-bundle`
 }
 
@@ -247,7 +265,8 @@ export async function guardAndOpenPurchaseAction(
     try {
       const probeRes = await window.electronAPI.region.probe()
       online = Boolean(probeRes?.ok && probeRes.result?.online)
-    } catch {
+    } catch (err) {
+      logger.warn(LogCategory.RENDERER, '[MarketingLink] 购买前置网络探测失败，按离线处理:', err)
       online = false
     }
   }
@@ -461,7 +480,9 @@ export async function openMarketingPricingUrl(
         if (statusRes && statusRes.success) {
           isBound = Boolean(statusRes.bound)
         }
-      } catch {}
+      } catch (err) {
+        logger.warn(LogCategory.RENDERER, '[MarketingLink] 查询设备绑定状态失败，沿用区域快照判定:', err)
+      }
       if (!isBound) {
         await guardAndOpenPurchaseAction(action, { isBound: false, skipActionCheck: true })
         return

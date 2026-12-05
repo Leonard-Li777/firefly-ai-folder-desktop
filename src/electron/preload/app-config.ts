@@ -8,8 +8,6 @@ import {
   logger,
   isPackaged,
   appRegion,
-  hasPeerData,
-  peerRegion,
   startupTimelineEnabled
 } from './shared-context'
 
@@ -21,16 +19,7 @@ export const appConfigApi = {
   isStartupTimelineEnabled: startupTimelineEnabled,
 
   // 获取当前区域 ('cn' | 'intl')
-  getAppRegion: (): 'cn' | 'intl' => appRegion, // 跨区域历史数据检测状态 (P1 / ISS-04)
-  getCrossRegionStatus: (): {
-    hasPeerData: boolean
-    peerRegion: 'cn' | 'intl'
-    currentRegion: 'cn' | 'intl'
-  } => ({
-    hasPeerData,
-    peerRegion,
-    currentRegion: appRegion
-  }),
+  getAppRegion: (): 'cn' | 'intl' => appRegion,
 
   // 系统日志
   onLogForwarded: (

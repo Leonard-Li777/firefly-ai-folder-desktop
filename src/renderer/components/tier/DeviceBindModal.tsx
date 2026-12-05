@@ -18,7 +18,8 @@ import { toast } from '../common/Toast'
 import { DeviceEvictDialog } from './DeviceEvictDialog'
 import { IntlDeviceBindModal, type RegionConfirmOutcome } from './IntlDeviceBindModal'
 import { extractInvitationCodeInput } from '../../lib/marketing-link'
-import { getAppRegion, useAppRegion, type AppRegion } from '../../lib/app-region'
+import { getAppRegion, type AppRegion } from '../../lib/app-region'
+import { useRegionAuthSwitcher } from '../../hooks/useRegionAuthSwitcher'
 import { t } from '@app/languages'
 
 const oaQrImageUrl = new URL('../../assets/official-account-qr.jpg', import.meta.url).href
@@ -954,113 +955,24 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
 }
 
 export const DeviceBindModal: React.FC<DeviceBindModalProps> = props => {
-  const regionState = useAppRegion()
-  const hasRegionBridge =
-    typeof window !== 'undefined' && Boolean((window as any).electronAPI?.region)
-
-  const canShowRegionTabs =
-    hasRegionBridge &&
-    regionState.canSwitchInAuth === true &&
-    regionState.source !== 'app_env_file' &&
-    regionState.source !== 'env_override'
-
-  const userPickedRegionRef = useRef<AppRegion | null>(null)
-  const submittingRef = useRef(false)
-  const [selectedRegion, setSelectedRegion] = useState<AppRegion>(() => {
-    if (!hasRegionBridge) return getAppRegion()
-    if (canShowRegionTabs) {
-      return regionState.pendingAuthRegion ?? props.suggestedRegion ?? regionState.activeRegion
-    }
-    return regionState.activeRegion
-  })
-  const [isRegionSubmitting, setIsRegionSubmitting] = useState(false)
-  const [isSwitching, setIsSwitching] = useState(false)
-
-  // ADR-0062：用户手动切 Tab 后严禁探针建议或后台状态回填覆盖用户意图
-  useEffect(() => {
-    if (!hasRegionBridge) {
-      setSelectedRegion(getAppRegion())
-      return
-    }
-    if (!canShowRegionTabs) {
-      userPickedRegionRef.current = null
-      setSelectedRegion(regionState.activeRegion)
-      return
-    }
-    if (userPickedRegionRef.current) {
-      return
-    }
-    const nextRegion =
-      regionState.pendingAuthRegion ?? props.suggestedRegion ?? regionState.activeRegion
-    setSelectedRegion(nextRegion)
-  }, [
-    canShowRegionTabs,
+  const {
     hasRegionBridge,
-    props.suggestedRegion,
-    regionState.activeRegion,
-    regionState.pendingAuthRegion
-  ])
+    canShowRegionTabs,
+    selectedRegion,
+    isRegionSubmitting,
+    isSwitching,
+    selectRegionTab,
+    confirmRegion
+  } = useRegionAuthSwitcher({
+    open: props.open,
+    suggestedRegion: props.suggestedRegion,
+    logPrefix: 'DeviceBindModal'
+  })
 
-  // 关闭或卸载时清理主进程 pendingAuthRegion
-  useEffect(() => {
-    if (!hasRegionBridge) return
-    if (!props.open) {
-      userPickedRegionRef.current = null
-      submittingRef.current = false
-      setIsRegionSubmitting(false)
-      setIsSwitching(false)
-      void window.electronAPI?.region?.setPendingAuthRegion?.(null)
-    }
-    return () => {
-      void window.electronAPI?.region?.setPendingAuthRegion?.(null)
-    }
-  }, [hasRegionBridge, props.open])
-
-  const handleSelectRegionTab = useCallback(
-    (nextRegion: AppRegion) => {
-      if (submittingRef.current || isRegionSubmitting || isSwitching) return
-      userPickedRegionRef.current = nextRegion
-      setSelectedRegion(nextRegion)
-      void window.electronAPI?.region?.setPendingAuthRegion?.(nextRegion)
-    },
-    [isRegionSubmitting, isSwitching]
+  const handleAuthCompleted = useCallback(
+    () => confirmRegion('login'),
+    [confirmRegion]
   )
-
-  const handleAuthCompleted = useCallback(async (): Promise<RegionConfirmOutcome> => {
-    const regionApi = window.electronAPI?.region
-    if (!regionApi?.confirmAndActivate) {
-      return 'ok'
-    }
-    if (submittingRef.current || isSwitching) {
-      return isSwitching ? 'switching' : 'error'
-    }
-    submittingRef.current = true
-    setIsRegionSubmitting(true)
-    try {
-      const res = await regionApi.confirmAndActivate({
-        region: selectedRegion,
-        confirmedBy: 'login'
-      })
-      if (!res?.ok) {
-        submittingRef.current = false
-        setIsRegionSubmitting(false)
-        return 'error'
-      }
-      if (res.status === 'switching') {
-        setIsSwitching(true)
-        await regionApi.acknowledgeRestart?.()
-        return 'switching'
-      }
-      submittingRef.current = false
-      setIsRegionSubmitting(false)
-      return 'ok'
-    } catch (err) {
-      console.warn('[DeviceBindModal] 区域确认提交失败:', err)
-      submittingRef.current = false
-      setIsRegionSubmitting(false)
-      return 'error'
-    }
-  }, [isSwitching, selectedRegion])
 
   if (!hasRegionBridge) {
     if (getAppRegion() === 'intl') {
@@ -1081,7 +993,7 @@ export const DeviceBindModal: React.FC<DeviceBindModalProps> = props => {
         data-testid="region-tab-cn"
         disabled={isRegionSubmitting || isSwitching}
         className="h-8 text-xs font-semibold rounded-lg"
-        onClick={() => handleSelectRegionTab('cn')}
+        onClick={() => selectRegionTab('cn')}
       >
         {t('中国大陆版')}
       </Button>
@@ -1092,7 +1004,7 @@ export const DeviceBindModal: React.FC<DeviceBindModalProps> = props => {
         data-testid="region-tab-intl"
         disabled={isRegionSubmitting || isSwitching}
         className="h-8 text-xs font-semibold rounded-lg"
-        onClick={() => handleSelectRegionTab('intl')}
+        onClick={() => selectRegionTab('intl')}
       >
         {t('国际版')}
       </Button>

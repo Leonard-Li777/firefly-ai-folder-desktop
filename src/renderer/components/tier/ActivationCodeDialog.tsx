@@ -1,10 +1,10 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react'
+import React, { useEffect, useRef, useCallback } from 'react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '../ui/dialog'
 import { Button } from '../ui/button'
 import { t } from '@app/languages'
 import { KeyRound, RefreshCw } from 'lucide-react'
 import { ActivationCodeSection } from './ActivationCodeSection'
-import { useAppRegion, type AppRegion } from '../../lib/app-region'
+import { useRegionAuthSwitcher } from '../../hooks/useRegionAuthSwitcher'
 import { toast } from '../common/Toast'
 
 interface ActivationCodeDialogProps {
@@ -20,99 +20,35 @@ export const ActivationCodeDialog: React.FC<ActivationCodeDialogProps> = ({
   onActivated,
   onSwitchToOnlineLogin
 }) => {
-  const regionState = useAppRegion()
-  const hasRegionBridge =
-    typeof window !== 'undefined' && Boolean((window as any).electronAPI?.region)
-  const canShowRegionTabs =
-    hasRegionBridge &&
-    regionState.canSwitchInAuth === true &&
-    regionState.source !== 'app_env_file' &&
-    regionState.source !== 'env_override'
-
-  const userPickedRegionRef = useRef<AppRegion | null>(null)
-  const submittingRef = useRef(false)
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const [selectedRegion, setSelectedRegion] = useState<AppRegion>(
-    () => regionState.pendingAuthRegion ?? regionState.activeRegion
-  )
-  const [isRegionSubmitting, setIsRegionSubmitting] = useState(false)
-  const [isSwitching, setIsSwitching] = useState(false)
+  const {
+    canShowRegionTabs,
+    selectedRegion,
+    isRegionSubmitting,
+    isSwitching,
+    selectRegionTab: handleSelectRegionTab,
+    confirmRegion
+  } = useRegionAuthSwitcher({
+    open,
+    logPrefix: 'ActivationCodeDialog'
+  })
 
   useEffect(() => {
-    if (!canShowRegionTabs) {
-      userPickedRegionRef.current = null
-      setSelectedRegion(regionState.activeRegion)
-      return
-    }
-    if (userPickedRegionRef.current) return
-    setSelectedRegion(regionState.pendingAuthRegion ?? regionState.activeRegion)
-  }, [canShowRegionTabs, regionState.activeRegion, regionState.pendingAuthRegion])
-
-  useEffect(() => {
-    if (!hasRegionBridge) return
-    if (!open) {
-      userPickedRegionRef.current = null
-      submittingRef.current = false
-      setIsRegionSubmitting(false)
-      setIsSwitching(false)
-      void window.electronAPI?.region?.setPendingAuthRegion?.(null)
-    }
     return () => {
       if (closeTimerRef.current) {
         clearTimeout(closeTimerRef.current)
         closeTimerRef.current = null
       }
-      void window.electronAPI?.region?.setPendingAuthRegion?.(null)
     }
-  }, [hasRegionBridge, open])
+  }, [])
 
-  const handleSelectRegionTab = useCallback(
-    (nextRegion: AppRegion) => {
-      if (submittingRef.current || isRegionSubmitting || isSwitching) return
-      userPickedRegionRef.current = nextRegion
-      setSelectedRegion(nextRegion)
-      void window.electronAPI?.region?.setPendingAuthRegion?.(nextRegion)
-    },
-    [isRegionSubmitting, isSwitching]
-  )
-
-  const handleConfirmRegion = useCallback(async (): Promise<'ok' | 'switching' | 'error'> => {
-    const regionApi = window.electronAPI?.region
-    if (!regionApi?.confirmAndActivate) {
-      return 'ok'
-    }
-    if (submittingRef.current || isSwitching) {
-      return isSwitching ? 'switching' : 'error'
-    }
-    submittingRef.current = true
-    setIsRegionSubmitting(true)
-    try {
-      const res = await regionApi.confirmAndActivate({
-        region: selectedRegion,
-        confirmedBy: 'offline_license'
-      })
-      if (!res?.ok) {
-        submittingRef.current = false
-        setIsRegionSubmitting(false)
-        toast.error(t('区域确认失败，请稍后重试'))
-        return 'error'
-      }
-      if (res.status === 'switching') {
-        setIsSwitching(true)
-        await regionApi.acknowledgeRestart?.()
-        return 'switching'
-      }
-      submittingRef.current = false
-      setIsRegionSubmitting(false)
-      return 'ok'
-    } catch (err) {
-      console.warn('[ActivationCodeDialog] 离线授权区域确认失败:', err)
-      submittingRef.current = false
-      setIsRegionSubmitting(false)
+  const handleConfirmRegion = useCallback(async () => {
+    const outcome = await confirmRegion('offline_license')
+    if (outcome === 'error') {
       toast.error(t('区域确认失败，请稍后重试'))
-      return 'error'
     }
-  }, [isSwitching, selectedRegion])
+    return outcome
+  }, [confirmRegion])
 
   const handleActivated = useCallback(() => {
     onActivated?.()

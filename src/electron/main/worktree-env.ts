@@ -45,7 +45,6 @@ export interface WorktreeEnvInfo {
   isProd: boolean
   appName: string
   userDataDir: string
-  hasPeerData?: boolean
   peerRegion?: AppRegion
 }
 
@@ -818,6 +817,17 @@ export function setPendingAuthRegion(
 }
 
 /**
+ * 内部专用清理 pendingAuthRegion（供 confirmAndActivate 在持有 regionConfirmInProgress 锁期间调用，
+ * 避免临时翻转全局锁标志位）
+ */
+export function clearPendingAuthRegionInternal(): void {
+  if (pendingAuthRegion !== null) {
+    abortCurrentAuthAttempt()
+    pendingAuthRegion = null
+  }
+}
+
+/**
  * 单点决议当前认证目标区域（Spec §3.3）：
  * 当 !canSwitchInAuth 时强制忽略 pendingAuthRegion，返回 activeRegion。
  */
@@ -1025,7 +1035,6 @@ export function initWorktreeEnvironment(): WorktreeEnvInfo {
     isProd,
     appName,
     userDataDir,
-    hasPeerData: false,
     peerRegion: hintRegion === 'cn' ? 'intl' : 'cn'
   }
 
@@ -1037,29 +1046,6 @@ export function initWorktreeEnvironment(): WorktreeEnvInfo {
  */
 export function getWorktreeInfo(): WorktreeEnvInfo | null {
   return cachedInfo
-}
-
-/**
- * @deprecated 历史双目录同步检测（仅保留兼容）；Ticket 02 起请统一使用 `region-db-probe.ts::checkPeerRegionDataPresenceAsync`
- * 经只读 SQLite 查同目录 `firefly-ai-folder_v4_{cn|intl}.db` 的 `genesis_complete` 三态结果。
- */
-export function checkPeerRegionDataPresence(
-  currentRegion: 'cn' | 'intl',
-  appDataDir?: string
-): { hasPeerData: boolean; peerRegion: 'cn' | 'intl' } {
-  const peerRegion: 'cn' | 'intl' = currentRegion === 'cn' ? 'intl' : 'cn'
-  const baseDir =
-    appDataDir ||
-    (typeof app !== 'undefined' && typeof app.getPath === 'function' ? app.getPath('appData') : '')
-  if (!baseDir) {
-    return { hasPeerData: false, peerRegion }
-  }
-  const majorVersion = getAppMajorVersion()
-  const peerAppName = `firefly-ai-folder_${majorVersion}_${peerRegion}`
-  const peerDir = path.join(baseDir, peerAppName)
-  const peerDbPath = path.join(peerDir, 'firefly-ai-folder.db')
-  const hasPeerData = fs.existsSync(peerDbPath)
-  return { hasPeerData, peerRegion }
 }
 
 /**

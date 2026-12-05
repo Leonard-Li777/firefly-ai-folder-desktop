@@ -59,7 +59,6 @@ import {
   setRegionSwitchQuitting,
   setRegionConfirmInProgress,
   applyConfirmedRegionState,
-  checkPeerRegionDataPresence,
   ERR_REGION_UNRESOLVED,
   _setRegionTestHooksForTesting,
   _resetCachedInfoForTesting
@@ -585,17 +584,5 @@ describe('worktree-env: 主进程区域决议状态机与优先级', () => {
     })
     expect(resolveAppRegionState().source).toBe('app_env_file')
     expect(resolveAppRegionState().canSwitchInAuth).toBe(false)
-  })
-})
-
-describe('worktree-env: checkPeerRegionDataPresence (P1 / ISS-04)', () => {
-  it('正确识别对侧区域并根据主库存在性返回感知状态', () => {
-    const res1 = checkPeerRegionDataPresence('cn', 'C:\\non-existent-dir')
-    expect(res1.peerRegion).toBe('intl')
-    expect(res1.hasPeerData).toBe(false)
-
-    const res2 = checkPeerRegionDataPresence('intl', 'C:\\non-existent-dir')
-    expect(res2.peerRegion).toBe('cn')
-    expect(res2.hasPeerData).toBe(false)
   })
 })

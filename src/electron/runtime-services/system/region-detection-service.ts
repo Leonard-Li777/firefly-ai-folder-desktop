@@ -354,14 +354,6 @@ export class RegionDetectionService {
     return runPromise
   }
 
-  /**
-   * 向后兼容入口：仅基于并发探针返回建议镜像，不再静默写 DOWNLOAD_MIRROR 覆盖用户配置
-   */
-  public async detectAndSetMirror(force = false): Promise<'cn' | 'global'> {
-    const result = await this.probe({ force })
-    return result.suggestedRegion === 'cn' ? 'cn' : 'global'
-  }
-
   private async executeRealProbe(): Promise<RegionProbeResult> {
     const nowFn = this.deps.now ?? Date.now
     const timeoutMs = this.deps.timeoutMs ?? DEFAULT_PROBE_TIMEOUT_MS

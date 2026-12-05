@@ -736,6 +736,15 @@ export async function initializeMinimalServices(options?: {
     }
 
     // 回退或测试全量串行路径（earlyWindow=0 或 NODE_ENV=test）
+    // Spec §2.1：非 Split 路径同样允许非阻断全量更新检查（allowDifferentialCache: false）
+    void import('../runtime-services/system/auto-update-service')
+      .then(({ autoUpdateService }) => {
+        void autoUpdateService.scheduleInitialCheck({ allowDifferentialCache: false })
+      })
+      .catch(err => {
+        logger.warn(LogCategory.MAIN, '[AutoUpdate] 串行路径触发非阻断更新检查失败:', err)
+      })
+
     await initializeHardwareDetection(true)
 
     if (isDatabaseGateReady()) {

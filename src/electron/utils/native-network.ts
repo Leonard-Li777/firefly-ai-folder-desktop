@@ -163,10 +163,15 @@ export async function nativeFetch<T = any>(
       }
 
       let settled = false
+      let cleanupAbortListener: (() => void) | null = null
       const cleanupTimer = () => {
         if (timeoutTimer) {
           clearTimeout(timeoutTimer)
           timeoutTimer = null
+        }
+        if (cleanupAbortListener) {
+          cleanupAbortListener()
+          cleanupAbortListener = null
         }
       }
 
@@ -185,6 +190,11 @@ export async function nativeFetch<T = any>(
         }
         if (typeof signal.addEventListener === 'function') {
           signal.addEventListener('abort', onAbort, { once: true })
+          cleanupAbortListener = () => {
+            if (typeof signal.removeEventListener === 'function') {
+              signal.removeEventListener('abort', onAbort)
+            }
+          }
         } else if (signal.onabort) {
           // 兼容不支持 addEventListener 的 AbortSignal 实现
           const originalOnAbort = signal.onabort
