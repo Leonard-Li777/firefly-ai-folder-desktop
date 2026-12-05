@@ -306,7 +306,7 @@ describe('DeviceBindModal (intl 国际版 OAuth 与邮箱验证码登录)', () =
     cleanup()
   })
 
-  it('国际版打开时仅查 getUnseatedSession，绝不调用 hasActiveBindSession 或 createCode，展示三按钮与邮箱验证码且无邀请码框', async () => {
+  it('国际版打开时仅查 getUnseatedSession，绝不调用 hasActiveBindSession 或 createCode，展示登录按钮、邮箱验证码与选填邀请码框', async () => {
     render(<DeviceBindModal open={true} onOpenChange={vi.fn()} />)
 
     await waitFor(() => {
@@ -320,8 +320,48 @@ describe('DeviceBindModal (intl 国际版 OAuth 与邮箱验证码登录)', () =
     expect(screen.queryByTestId('intl-oauth-azure-btn')).toBeNull()
     expect(screen.getByText('使用 GitHub 账号继续')).toBeDefined()
     expect(screen.getByTestId('intl-email-otp-section')).toBeDefined()
-    expect(screen.queryByPlaceholderText(/邀请码/)).toBeNull()
+    expect(screen.getByTestId('intl-invitation-code-input')).toBeDefined()
     expect(screen.queryByTestId('panel-wechat-oa')).toBeNull()
+  })
+
+  it('国际版填写好友邀请码后 OAuth 登录成功时自动调用 invitation.redeem 兑换奖励', async () => {
+    const mockRedeem = vi.fn().mockResolvedValue({ success: true })
+    ;(window as any).electronAPI.invitation = { redeem: mockRedeem }
+    mockStartIntlOAuth.mockResolvedValueOnce({
+      success: true,
+      status: 'bound',
+      user: { id: 'intl-u-inv', ref_code: 'MYREF123' }
+    })
+
+    render(<DeviceBindModal open={true} onOpenChange={vi.fn()} />)
+    fireEvent.change(screen.getByTestId('intl-invitation-code-input'), {
+      target: { value: 'AB3K7MPQ' }
+    })
+    fireEvent.click(screen.getByTestId('intl-oauth-google-btn'))
+
+    await waitFor(() => {
+      expect(mockRedeem).toHaveBeenCalledWith('AB3K7MPQ')
+    })
+    expect(await screen.findByTestId('bind-success-badge')).toBeDefined()
+  })
+
+  it('国际版填写格式无效的邀请码时不阻断登录成功，仅温和提示', async () => {
+    const mockRedeem = vi.fn()
+    ;(window as any).electronAPI.invitation = { redeem: mockRedeem }
+    mockStartIntlOAuth.mockResolvedValueOnce({
+      success: true,
+      status: 'bound',
+      user: { id: 'intl-u-badinv' }
+    })
+
+    render(<DeviceBindModal open={true} onOpenChange={vi.fn()} />)
+    fireEvent.change(screen.getByTestId('intl-invitation-code-input'), {
+      target: { value: 'bad' }
+    })
+    fireEvent.click(screen.getByTestId('intl-oauth-google-btn'))
+
+    expect(await screen.findByTestId('bind-success-badge')).toBeDefined()
+    expect(mockRedeem).not.toHaveBeenCalled()
   })
 
   it('RemoteConfig INTL_EMAIL_OTP_ENABLED 为 false 时隐藏邮箱验证码表单，缺失时默认开启', () => {

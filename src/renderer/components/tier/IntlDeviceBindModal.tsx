@@ -2,11 +2,12 @@ import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '../ui/dialog'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
-import { RefreshCw, CheckCircle2, AlertCircle, Mail, ExternalLink, Globe } from 'lucide-react'
+import { RefreshCw, CheckCircle2, AlertCircle, Mail, ExternalLink, Globe, Gift } from 'lucide-react'
 import { useTierStore } from '../../stores/tier-store'
 import { useConfigStore } from '../../stores/config-store'
 import { toast } from '../common/Toast'
 import { DeviceEvictDialog } from './DeviceEvictDialog'
+import { extractInvitationCodeInput } from '../../lib/marketing-link'
 import { t } from '@app/languages'
 
 export type RegionConfirmOutcome = 'ok' | 'switching' | 'error'
@@ -135,6 +136,17 @@ export function formatIntlErrorMessage(err?: string, fallbackMessage?: string): 
   if (code === 'EVICT_QUOTA_EXCEEDED') {
     return t('本月自助换绑次数已用完，请替换闲置超过 90 天的旧电脑或联系客服')
   }
+  if (code === 'INVALID_INVITATION_CODE') return t('这个邀请码无效，请核对后再试')
+  if (code === 'SELF_INVITATION_FORBIDDEN') return t('不能使用自己的邀请码哦')
+  if (code === 'MUTUAL_INVITATION_FORBIDDEN') return t('你和该好友已经互相邀请过，不能重复兑换')
+  if (code === 'ALREADY_INVITED') return t('这个账号已经使用过邀请资格了')
+  if (code === 'DEVICE_GRAPH_OVERLAP_FORBIDDEN' || code === 'DEVICE_ALREADY_CONSUMED') {
+    return t('当前设备已使用过邀请奖励或与对方设备存在关联，暂不支持此次兑换')
+  }
+  if (code === 'INVITATION_CAP_REACHED') return t('该好友的邀请名额已用完')
+  if (code === 'INVITER_INACTIVE' || code === 'INVITEE_INACTIVE') {
+    return t('账号状态异常，暂不支持此次兑换')
+  }
   return fallbackMessage || t('网络开小差了，请稍后重试')
 }
 
@@ -165,9 +177,10 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({
   const [evictOpen, setEvictOpen] = useState<boolean>(false)
   const [forceAccountPicker, setForceAccountPicker] = useState<boolean>(false)
 
-  // 邮箱验证码状态
+  // 邮箱验证码与选填好友邀请码状态
   const [email, setEmail] = useState<string>('')
   const [otpCode, setOtpCode] = useState<string>('')
+  const [invitationCode, setInvitationCode] = useState<string>('')
   const [sendingOtp, setSendingOtp] = useState<boolean>(false)
   const [verifyingOtp, setVerifyingOtp] = useState<boolean>(false)
   const [cooldown, setCooldown] = useState<number>(0)
@@ -244,6 +257,7 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({
       setPhase('idle')
       setError(null)
       setOtpCode('')
+      setInvitationCode('')
       setSendingOtp(false)
       setVerifyingOtp(false)
     }
@@ -298,6 +312,33 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({
     }
   }, [open])
 
+  const redeemPendingInvitationCode = useCallback(async () => {
+    const rawInvite = invitationCode.trim()
+    if (!rawInvite) return
+    const codeCandidate = extractInvitationCodeInput(rawInvite)
+    if (!codeCandidate) {
+      toast.warning(t('登录成功，但邀请码格式无效，您可以在萤火规则中重新输入'))
+      return
+    }
+    try {
+      const redeemRes =
+        (await (window.electronAPI as any)?.invitation?.redeem?.(codeCandidate)) ??
+        (await (window.electronAPI as any)?.tier?.redeemInvitationCode?.(codeCandidate)) ??
+        (await (window.electronAPI as any)?.userTier?.redeemInvitationCode?.(codeCandidate))
+      if (redeemRes?.success) {
+        toast.success(t('好友邀请奖励兑换成功！'))
+      } else if (redeemRes && redeemRes.success === false) {
+        const warnMsg = formatIntlErrorMessage(
+          redeemRes.error || (redeemRes as any).code,
+          redeemRes.message || t('邀请码未生效')
+        )
+        toast.warning(t('登录成功，但{msg}', { msg: warnMsg }))
+      }
+    } catch (redeemErr) {
+      console.warn('[IntlDeviceBindModal] 登录后自动兑换邀请码异常:', redeemErr)
+    }
+  }, [invitationCode])
+
   const completeIntlLogin = useCallback(
     async (user?: IntlAuthResult['user']) => {
       if (onAuthCompleted) {
@@ -323,6 +364,7 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({
       if (user?.ref_code) {
         useTierStore.setState({ refCode: user.ref_code })
       }
+      await redeemPendingInvitationCode()
       await syncFromCloud().catch(syncErr => {
         console.warn('[IntlDeviceBindModal] 国际版登录后同步云端权益失败:', syncErr)
       })
@@ -330,7 +372,7 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({
         onOpenChange(false)
       }, 1200)
     },
-    [onAuthCompleted, onOpenChange, syncFromCloud]
+    [onAuthCompleted, onOpenChange, redeemPendingInvitationCode, syncFromCloud]
   )
 
   const handleStartIntlOAuth = async (provider: IntlOAuthProvider) => {
@@ -762,6 +804,26 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({
                 </div>
               </div>
             )}
+
+            {/* 好友邀请码（选填，对齐国内版体验；登录成功后自动兑换，失败不阻断登录） */}
+            <div className="space-y-1.5 pt-2 border-t border-border/40">
+              <label className="text-xs font-semibold text-foreground flex items-center gap-1">
+                <Gift className="w-3.5 h-3.5 text-primary" />
+                {t('好友邀请码 (选填)')}
+              </label>
+              <Input
+                data-testid="intl-invitation-code-input"
+                type="text"
+                placeholder={t('选填：输入好友的 8 位或 16 位邀请码或邀请链接')}
+                value={invitationCode}
+                onChange={e => setInvitationCode(e.target.value)}
+                disabled={verifyingOtp || isRegionSubmitting}
+                className="text-xs h-9 font-mono"
+              />
+              <p className="text-[11px] text-muted-foreground leading-relaxed">
+                {t('填写好友邀请码，双方均可额外获赠萤火奖励')}
+              </p>
+            </div>
           </div>
         )}
 
@@ -865,6 +927,7 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({
           setStep('success')
           setPhase('idle')
           toast.success(t('设备替换成功，已完成登录！'))
+          await redeemPendingInvitationCode()
           await syncFromCloud().catch(syncErr => {
             console.warn('[IntlDeviceBindModal] 设备替换后同步云端权益失败:', syncErr)
           })
