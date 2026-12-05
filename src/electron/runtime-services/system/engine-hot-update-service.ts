@@ -13,8 +13,26 @@
 import * as fs from 'node:fs'
 import * as path from 'node:path'
 import * as crypto from 'node:crypto'
-import { execFileSync } from 'node:child_process'
+import { execFile } from 'node:child_process'
+import { promisify } from 'node:util'
 import { app } from 'electron'
+
+const execFileAsync = promisify(execFile)
+
+async function pathExists(filePath: string): Promise<boolean> {
+  if (!filePath) return false
+  try {
+    await fs.promises.access(filePath)
+    return true
+  } catch {
+    return false
+  }
+}
+
+function sleepMs(ms: number): Promise<void> {
+  if (ms <= 0) return Promise.resolve()
+  return new Promise(resolve => setTimeout(resolve, ms))
+}
 import {
   logger,
   LogCategory,
@@ -130,11 +148,11 @@ function getPlatformName(): 'win32' | 'darwin' | 'linux' {
   return process.platform === 'win32' ? 'win32' : process.platform === 'darwin' ? 'darwin' : 'linux'
 }
 
-function resolveExecutableInsideSlot(
+async function resolveExecutableInsideSlot(
   engineId: HotEngineId,
   slotDir: string,
   platform: 'win32' | 'darwin' | 'linux' = getPlatformName()
-): string {
+): Promise<string> {
   const isWin = platform === 'win32'
   const exeName =
     engineId === 'firefly-omni'
@@ -145,32 +163,20 @@ function resolveExecutableInsideSlot(
         ? 'firefly-ai-engine.exe'
         : 'firefly-ai-engine'
   const direct = path.join(slotDir, exeName)
-  if (fs.existsSync(direct)) return direct
+  if (await pathExists(direct)) return direct
   return path.join(slotDir, 'bin', exeName)
 }
 
-function sleepSyncMs(ms: number): void {
-  if (ms <= 0) return
-  try {
-    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms)
-  } catch {
-    const end = Date.now() + ms
-    while (Date.now() < end) {
-      // fallback busy wait
-    }
-  }
-}
-
-export function renameWithAvRetry(
+export async function renameWithAvRetry(
   src: string,
   dst: string,
-  renameFn: (a: string, b: string) => void = fs.renameSync,
+  renameFn: (a: string, b: string) => void | Promise<void> = (a, b) => fs.promises.rename(a, b),
   backoffMs: readonly number[] = AV_RENAME_BACKOFF_MS
-): void {
+): Promise<void> {
   let lastErr: any = null
   for (let i = 0; i <= backoffMs.length; i++) {
     try {
-      renameFn(src, dst)
+      await renameFn(src, dst)
       return
     } catch (err: any) {
       lastErr = err
@@ -178,37 +184,44 @@ export function renameWithAvRetry(
       if (!AV_TRANSIENT_CODES.has(code) || i === backoffMs.length) {
         throw err
       }
-      sleepSyncMs(backoffMs[i])
+      await sleepMs(backoffMs[i])
     }
   }
   throw lastErr
 }
 
-function readPeFileInfoSafe(filePath: string): PeFileInfo | null {
+async function readPeFileInfoSafe(filePath: string): Promise<PeFileInfo | null> {
   try {
-    if (!fs.existsSync(filePath)) return null
-    const buf = fs.readFileSync(filePath)
+    const buf = await fs.promises.readFile(filePath)
     return readPeFileVersionFromBuffer(buf)
   } catch {
     return null
   }
 }
 
-function readVcrtVersionsInDir(dir: string): Record<string, PeFileInfo | null> {
+async function readVcrtVersionsInDir(dir: string): Promise<Record<string, PeFileInfo | null>> {
   const out: Record<string, PeFileInfo | null> = {}
   for (const dll of OMNI_VCRT_CORE_DLLS) {
     const p = path.join(dir, dll)
-    if (fs.existsSync(p)) {
-      out[dll] = readPeFileInfoSafe(p)
+    if (await pathExists(p)) {
+      out[dll] = await readPeFileInfoSafe(p)
     }
   }
   return out
 }
 
-function collectRelativeFilesInDir(rootDir: string, currentDir: string = rootDir): string[] {
+async function collectRelativeFilesInDir(
+  rootDir: string,
+  currentDir: string = rootDir
+): Promise<string[]> {
   const out: string[] = []
-  if (!fs.existsSync(currentDir)) return out
-  for (const ent of fs.readdirSync(currentDir, { withFileTypes: true })) {
+  let entries: fs.Dirent[]
+  try {
+    entries = await fs.promises.readdir(currentDir, { withFileTypes: true })
+  } catch {
+    return out
+  }
+  for (const ent of entries) {
     if (
       ent.name.startsWith('.s-') ||
       ent.name.startsWith('.trash-') ||
@@ -219,7 +232,7 @@ function collectRelativeFilesInDir(rootDir: string, currentDir: string = rootDir
     }
     const full = path.join(currentDir, ent.name)
     if (ent.isDirectory()) {
-      out.push(...collectRelativeFilesInDir(rootDir, full))
+      out.push(...(await collectRelativeFilesInDir(rootDir, full)))
     } else {
       out.push(path.relative(rootDir, full).replace(/\\/g, '/'))
     }
@@ -227,36 +240,35 @@ function collectRelativeFilesInDir(rootDir: string, currentDir: string = rootDir
   return out
 }
 
-function atomicCopyFileVerified(
+async function atomicCopyFileVerified(
   srcPath: string,
   dstPath: string,
-  verifyFn: (tmpPath: string) => boolean,
-  renameFn: (a: string, b: string) => void = fs.renameSync,
+  verifyFn: (tmpPath: string) => boolean | Promise<boolean>,
+  renameFn: (a: string, b: string) => void | Promise<void> = (a, b) => fs.promises.rename(a, b),
   backoffMs: readonly number[] = AV_RENAME_BACKOFF_MS
-): void {
-  fs.mkdirSync(path.dirname(dstPath), { recursive: true })
+): Promise<void> {
+  await fs.promises.mkdir(path.dirname(dstPath), { recursive: true })
   const rand = crypto.randomBytes(4).toString('hex')
   const tmpPath = `${dstPath}.fftmp-${process.pid}-${rand}`
   try {
-    fs.copyFileSync(srcPath, tmpPath)
-    const srcStat = fs.statSync(srcPath)
-    const tmpStat = fs.statSync(tmpPath)
-    if (srcStat.size !== tmpStat.size || tmpStat.size === 0 || !verifyFn(tmpPath)) {
+    await fs.promises.copyFile(srcPath, tmpPath)
+    const srcStat = await fs.promises.stat(srcPath)
+    const tmpStat = await fs.promises.stat(tmpPath)
+    if (srcStat.size !== tmpStat.size || tmpStat.size === 0 || !(await verifyFn(tmpPath))) {
       throw new Error(`ERR_ATOMIC_COPY_VERIFY_FAILED: ${path.basename(dstPath)}`)
     }
-    renameWithAvRetry(tmpPath, dstPath, renameFn, backoffMs)
+    await renameWithAvRetry(tmpPath, dstPath, renameFn, backoffMs)
   } catch (err) {
     try {
-      if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath)
+      await fs.promises.unlink(tmpPath)
     } catch {}
     throw err
   }
 }
 
-function isValidJsonFile(filePath: string): boolean {
+async function isValidJsonFile(filePath: string): Promise<boolean> {
   try {
-    if (!fs.existsSync(filePath)) return false
-    const raw = fs.readFileSync(filePath, 'utf8')
+    const raw = await fs.promises.readFile(filePath, 'utf8')
     const parsed = JSON.parse(raw)
     return parsed !== null && typeof parsed === 'object'
   } catch {
@@ -269,7 +281,10 @@ function isValidJsonFile(filePath: string): boolean {
  * 兼容单层布局（slotDir/firefly-ai-engine.exe + slotDir/bin/llama-model-download）
  * 与二级目录布局（slotDir/bin/firefly-ai-engine.exe + slotDir/bin/llama-model-download）。
  */
-export function findEngineDownloaderDirsInSlot(slotDir: string, exeDir: string): string[] {
+export async function findEngineDownloaderDirsInSlot(
+  slotDir: string,
+  exeDir: string
+): Promise<string[]> {
   const rawRoots = [
     exeDir,
     path.join(slotDir, 'bin'),
@@ -285,11 +300,11 @@ export function findEngineDownloaderDirsInSlot(slotDir: string, exeDir: string):
 
   for (const root of rawRoots) {
     const key = path.resolve(root).toLowerCase()
-    if (seenRoots.has(key) || !fs.existsSync(root)) continue
+    if (seenRoots.has(key) || !(await pathExists(root))) continue
     seenRoots.add(key)
     let entries: fs.Dirent[]
     try {
-      entries = fs.readdirSync(root, { withFileTypes: true })
+      entries = await fs.promises.readdir(root, { withFileTypes: true })
     } catch {
       continue
     }
@@ -299,7 +314,7 @@ export function findEngineDownloaderDirsInSlot(slotDir: string, exeDir: string):
         const dir = path.join(root, ent.name)
         const dirKey = path.resolve(dir).toLowerCase()
         if (seenDirs.has(dirKey)) continue
-        if (fs.existsSync(path.join(dir, 'llama-model-download.exe'))) {
+        if (await pathExists(path.join(dir, 'llama-model-download.exe'))) {
           seenDirs.add(dirKey)
           result.push(dir)
         }
@@ -313,18 +328,20 @@ export function findEngineDownloaderDirsInSlot(slotDir: string, exeDir: string):
  * 只读校验 firefly-ai-engine 槽位内 llama-model-download* 的 App-Local VC++ 14.40+ 全集 CRT 门禁。
  * 供 reconcileActiveSlotsOnStartup、hotSwapEngine、self-contained 与 existingCheck 四条只读路径复用。
  */
-export function verifyEngineDownloaderVcrtInSlot(
+export async function verifyEngineDownloaderVcrtInSlot(
   slotDir: string,
   platform: NodeJS.Platform
-): { ok: boolean; errors: string[] } {
+): Promise<{ ok: boolean; errors: string[] }> {
   if (platform !== 'win32') return { ok: true, errors: [] }
-  const exeDir = path.dirname(resolveExecutableInsideSlot('firefly-ai-engine', slotDir, platform))
-  const downloaderDirs = findEngineDownloaderDirsInSlot(slotDir, exeDir)
+  const exeDir = path.dirname(
+    await resolveExecutableInsideSlot('firefly-ai-engine', slotDir, platform)
+  )
+  const downloaderDirs = await findEngineDownloaderDirsInSlot(slotDir, exeDir)
   if (downloaderDirs.length === 0) return { ok: true, errors: [] }
 
   const errors: string[] = []
   for (const dlDir of downloaderDirs) {
-    const versions = readVcrtVersionsInDir(dlDir)
+    const versions = await readVcrtVersionsInDir(dlDir)
     for (const dll of OMNI_VCRT_CORE_DLLS) {
       const info = versions[dll]
       if (!isVcRuntimeVersionSupported(info)) {
@@ -340,9 +357,9 @@ export function verifyEngineDownloaderVcrtInSlot(
 /**
  * 校验目录是否包含全套 4 件 AMD64 且版本 >= 14.40 的合法 VC++ CRT
  */
-function hasValidCoreVcrtInDir(dir: string): boolean {
-  if (!dir || !fs.existsSync(dir)) return false
-  const versions = readVcrtVersionsInDir(dir)
+async function hasValidCoreVcrtInDir(dir: string): Promise<boolean> {
+  if (!dir || !(await pathExists(dir))) return false
+  const versions = await readVcrtVersionsInDir(dir)
   return OMNI_VCRT_CORE_DLLS.every(dll => isVcRuntimeVersionSupported(versions[dll]))
 }
 
@@ -351,20 +368,20 @@ function hasValidCoreVcrtInDir(dir: string): boolean {
  * 严格限定来源为 bundledVcrtSourceDir（禁从 System32 / PATH / 其他槽位借用）。
  * 若目标存在 < 14.40 旧 CRT 或混装，执行整套原子单调升级替换并重跑整套集合门禁。
  */
-export function ensureAppLocalVcrt(
+export async function ensureAppLocalVcrt(
   targetExeDir: string,
   bundledVcrtSourceDir: string,
   opts?: {
-    renameFn?: (a: string, b: string) => void
+    renameFn?: (a: string, b: string) => void | Promise<void>
     backoffMs?: readonly number[]
   }
-): CompanionHydrationResult {
+): Promise<CompanionHydrationResult> {
   const errors: string[] = []
   const repairedFiles: string[] = []
-  const renameFn = opts?.renameFn ?? fs.renameSync
+  const renameFn = opts?.renameFn ?? ((a, b) => fs.promises.rename(a, b))
   const backoffMs = opts?.backoffMs ?? AV_RENAME_BACKOFF_MS
 
-  if (!bundledVcrtSourceDir || !fs.existsSync(bundledVcrtSourceDir)) {
+  if (!bundledVcrtSourceDir || !(await pathExists(bundledVcrtSourceDir))) {
     return {
       ok: false,
       errors: [`随包 VC++ 运行库基线目录不存在: ${bundledVcrtSourceDir}`],
@@ -375,7 +392,7 @@ export function ensureAppLocalVcrt(
   // 1. 先校验基线 4 件核心 CRT 全集满足 AMD64 >= 14.40
   for (const dll of OMNI_VCRT_CORE_DLLS) {
     const srcPath = path.join(bundledVcrtSourceDir, dll)
-    const ver = readPeFileInfoSafe(srcPath)
+    const ver = await readPeFileInfoSafe(srcPath)
     if (!isVcRuntimeVersionSupported(ver, MIN_VCRT_VERSION)) {
       errors.push(
         `随包基线 ${dll} 不满足 AMD64 >= ${MIN_VCRT_VERSION.major}.${MIN_VCRT_VERSION.minor}（实得 ${ver ? `${ver.text} machine=0x${ver.machine.toString(16)}` : 'null'}）`
@@ -391,10 +408,10 @@ export function ensureAppLocalVcrt(
   let upgradingOldCrt = false
   for (const dll of OMNI_VCRT_CORE_DLLS) {
     const dstPath = path.join(targetExeDir, dll)
-    if (!fs.existsSync(dstPath)) {
+    if (!(await pathExists(dstPath))) {
       needsFullSetReplace = true
     } else {
-      const ver = readPeFileInfoSafe(dstPath)
+      const ver = await readPeFileInfoSafe(dstPath)
       if (!isVcRuntimeVersionSupported(ver, MIN_VCRT_VERSION)) {
         needsFullSetReplace = true
         upgradingOldCrt = true
@@ -411,18 +428,18 @@ export function ensureAppLocalVcrt(
     }
     const allDlls: string[] = [...OMNI_VCRT_CORE_DLLS]
     for (const optDll of OMNI_VCRT_OPTIONAL_DLLS) {
-      if (fs.existsSync(path.join(bundledVcrtSourceDir, optDll))) {
+      if (await pathExists(path.join(bundledVcrtSourceDir, optDll))) {
         allDlls.push(optDll)
       }
     }
     for (const dll of allDlls) {
       const srcPath = path.join(bundledVcrtSourceDir, dll)
       const dstPath = path.join(targetExeDir, dll)
-      atomicCopyFileVerified(
+      await atomicCopyFileVerified(
         srcPath,
         dstPath,
-        tmpPath => {
-          const info = readPeFileInfoSafe(tmpPath)
+        async tmpPath => {
+          const info = await readPeFileInfoSafe(tmpPath)
           if (OMNI_VCRT_CORE_DLLS.includes(dll as any)) {
             return isVcRuntimeVersionSupported(info, MIN_VCRT_VERSION)
           }
@@ -437,7 +454,7 @@ export function ensureAppLocalVcrt(
 
   // 3. 落位后重跑整套 4 件核心 CRT 集合门禁
   for (const dll of OMNI_VCRT_CORE_DLLS) {
-    const ver = readPeFileInfoSafe(path.join(targetExeDir, dll))
+    const ver = await readPeFileInfoSafe(path.join(targetExeDir, dll))
     if (!isVcRuntimeVersionSupported(ver, MIN_VCRT_VERSION)) {
       errors.push(
         `落位后复检失败: ${dll} 不满足 AMD64 >= ${MIN_VCRT_VERSION.major}.${MIN_VCRT_VERSION.minor}`
@@ -456,12 +473,12 @@ export function ensureAppLocalVcrt(
 /**
  * 随包基线只读自检（<10ms，绝不写入安装目录）
  */
-export function verifyBaselineCompanions(
+export async function verifyBaselineCompanions(
   engineId: HotEngineId,
   baselineExePath: string,
   platform: 'win32' | 'darwin' | 'linux' = getPlatformName()
-): BaselineVerifyResult {
-  if (!baselineExePath || !fs.existsSync(baselineExePath)) {
+): Promise<BaselineVerifyResult> {
+  if (!baselineExePath || !(await pathExists(baselineExePath))) {
     return {
       ok: false,
       errors: [`随包基线可执行文件不存在: ${baselineExePath}`],
@@ -471,8 +488,8 @@ export function verifyBaselineCompanions(
 
   const exeDir = path.dirname(baselineExePath)
   if (engineId === 'firefly-omni') {
-    const filesInSlot = collectRelativeFilesInDir(exeDir)
-    const vcrtVersions = platform === 'win32' ? readVcrtVersionsInDir(exeDir) : undefined
+    const filesInSlot = await collectRelativeFilesInDir(exeDir)
+    const vcrtVersions = platform === 'win32' ? await readVcrtVersionsInDir(exeDir) : undefined
     const res = verifyCompanionClosure({
       engineId,
       platform,
@@ -482,7 +499,7 @@ export function verifyBaselineCompanions(
     return { ok: res.ok, errors: res.errors, baselineExePath }
   }
 
-  const fileSet = new Set<string>(collectRelativeFilesInDir(exeDir))
+  const fileSet = new Set<string>(await collectRelativeFilesInDir(exeDir))
   const exeBase = path.basename(exeDir).toLowerCase()
   const parentBase = path.basename(path.dirname(exeDir)).toLowerCase()
   const hostRoot =
@@ -494,8 +511,8 @@ export function verifyBaselineCompanions(
   if (hostRoot) {
     for (const sub of ['bin', 'model']) {
       const subDir = path.join(hostRoot, sub)
-      if (fs.existsSync(subDir)) {
-        for (const rel of collectRelativeFilesInDir(subDir)) {
+      if (await pathExists(subDir)) {
+        for (const rel of await collectRelativeFilesInDir(subDir)) {
           fileSet.add(`${sub}/${rel}`)
         }
       }
@@ -547,11 +564,16 @@ export class EngineHotUpdateService {
   private readonly negativeCache = new Map<HotEngineId, NegativeCacheEntry>()
   private readonly fetchEnvelopeFn: (engineId: HotEngineId) => Promise<HotEngineEnvelope>
   private readonly downloadArchiveFn: (assetName: string, destPath: string) => Promise<void>
-  private readonly extractArchiveFn: (archivePath: string, targetDir: string) => void
-  private readonly renameFn: (src: string, dst: string) => void
+  private readonly extractArchiveFn: (archivePath: string, targetDir: string) => void | Promise<void>
+  private readonly renameFn: (src: string, dst: string) => void | Promise<void>
   private readonly avBackoffMs: readonly number[]
-  private readonly baselineExeResolver: (engineId: HotEngineId) => string | null
+  private readonly baselineExeResolver: (engineId: HotEngineId) => string | null | Promise<string | null>
   private readonly platformOverride: 'win32' | 'darwin' | 'linux'
+  private readonly initialDesktopVersion: string
+  private readonly skipStartupReconcileGate: boolean
+  private stateLoaded = false
+  private stateLoadPromise: Promise<void> | null = null
+  private persistChain: Promise<void> = Promise.resolve()
   private reconcileReady = false
   private startupReconcilePromise: Promise<void> | null = null
   private startupTimer: ReturnType<typeof setTimeout> | null = null
@@ -567,42 +589,37 @@ export class EngineHotUpdateService {
     platform?: 'win32' | 'darwin' | 'linux'
     fetchEnvelope?: (engineId: HotEngineId) => Promise<HotEngineEnvelope>
     downloadArchive?: (assetName: string, destPath: string) => Promise<void>
-    extractArchive?: (archivePath: string, targetDir: string) => void
-    renameFn?: (src: string, dst: string) => void
+    extractArchive?: (archivePath: string, targetDir: string) => void | Promise<void>
+    renameFn?: (src: string, dst: string) => void | Promise<void>
     avBackoffMs?: readonly number[]
-    resolveBaselineExe?: (engineId: HotEngineId) => string | null
+    resolveBaselineExe?: (engineId: HotEngineId) => string | null | Promise<string | null>
     /** 仅在明确传入 stateFilePath 构造且尚无持久 activeSlot 时自动就绪；有历史 activeSlot 必须经 reconcileActiveSlotsOnStartup 放行 */
     skipStartupReconcileGate?: boolean
   }) {
     const desktopVersion = opts?.desktopVersion || this.resolveDesktopVersion()
+    this.initialDesktopVersion = desktopVersion
+    this.skipStartupReconcileGate = opts?.skipStartupReconcileGate === true
     this.platformOverride = opts?.platform ?? getPlatformName()
     this.stateFilePath = opts?.stateFilePath ?? this.resolveDefaultStatePath()
     this.serviceDisabled = this.stateFilePath === null
     this.slotsRootDir =
       opts?.slotsRootDir ||
       (this.stateFilePath ? path.join(path.dirname(this.stateFilePath), 'slots') : '')
-    this.bundledResourcesDir = opts?.bundledResourcesDir ?? this.resolveDefaultBundledResourcesDir()
-    this.buildIdentityPath = opts?.buildIdentityPath ?? this.resolveDefaultBuildIdentityPath()
+    this.bundledResourcesDir = opts?.bundledResourcesDir ?? this.resolveDefaultBundledResourcesDirPath()
+    this.buildIdentityPath = opts?.buildIdentityPath ?? null
     this.fetchEnvelopeFn = opts?.fetchEnvelope || (id => this.defaultFetchEnvelope(id))
     this.downloadArchiveFn =
       opts?.downloadArchive || ((assetName, dest) => this.defaultDownloadArchive(assetName, dest))
     this.extractArchiveFn = opts?.extractArchive || ((a, d) => this.extractArchive(a, d))
-    this.renameFn = opts?.renameFn || fs.renameSync
+    this.renameFn = opts?.renameFn || ((a, b) => fs.promises.rename(a, b))
     this.avBackoffMs = opts?.avBackoffMs ?? AV_RENAME_BACKOFF_MS
     this.baselineExeResolver =
       opts?.resolveBaselineExe || (id => this.defaultResolveBaselineExe(id))
 
-    this.state = this.serviceDisabled
-      ? this.createDefaultRootState(desktopVersion)
-      : this.loadState(desktopVersion)
-
-    // 复检门控：存在历史 activeSlot 时启动期必须等待 reconcileActiveSlotsOnStartup()，完成前 override 恒为 null
-    const hasPersistedActiveSlot =
-      Boolean(this.state.engines['firefly-omni'].activeSlot) ||
-      Boolean(this.state.engines['firefly-ai-engine'].activeSlot)
-    this.reconcileReady = opts?.skipStartupReconcileGate === true || !hasPersistedActiveSlot
-    if (this.reconcileReady) {
-      this.syncOverridesFromState()
+    this.state = this.createDefaultRootState(desktopVersion)
+    this.reconcileReady = this.skipStartupReconcileGate || this.serviceDisabled
+    if (this.serviceDisabled) {
+      this.stateLoaded = true
     }
   }
 
@@ -657,15 +674,16 @@ export class EngineHotUpdateService {
     return null
   }
 
-  private resolveDefaultBundledResourcesDir(): string | null {
+  private resolveDefaultBundledResourcesDirPath(): string | null {
     try {
       const base = ResourceLocator?.getBaseResourceDir?.()
-      if (base && fs.existsSync(base)) return base
+      if (base) return base
     } catch {}
     return null
   }
 
-  private resolveDefaultBuildIdentityPath(): string | null {
+  private async resolveBuildIdentityPathAsync(): Promise<string | null> {
+    if (this.buildIdentityPath) return this.buildIdentityPath
     const candidates: string[] = []
     if (this.bundledResourcesDir) {
       candidates.push(path.join(this.bundledResourcesDir, 'configs', 'build-identity.json'))
@@ -674,43 +692,44 @@ export class EngineHotUpdateService {
       candidates.push(path.join(process.resourcesPath, 'configs', 'build-identity.json'))
     }
     for (const c of candidates) {
-      if (fs.existsSync(c)) return c
+      if (await pathExists(c)) return c
     }
     return candidates[0] || null
   }
 
-  private defaultResolveBaselineExe(engineId: HotEngineId): string | null {
+  private async defaultResolveBaselineExe(engineId: HotEngineId): Promise<string | null> {
     if (!this.bundledResourcesDir) return null
     const isWin = this.platformOverride === 'win32'
     if (engineId === 'firefly-omni') {
       const exeName = isWin ? 'firefly-omni.exe' : 'firefly-omni'
       const p = path.join(this.bundledResourcesDir, 'bin', 'omni', exeName)
-      return fs.existsSync(p) ? p : null
+      return (await pathExists(p)) ? p : null
     }
     const exeName = isWin ? 'firefly-ai-engine.exe' : 'firefly-ai-engine'
     const p0 = path.join(this.bundledResourcesDir, 'bin', 'firefly-ai-engine', exeName)
-    if (fs.existsSync(p0)) return p0
+    if (await pathExists(p0)) return p0
     const p1 = path.join(this.bundledResourcesDir, 'bin', exeName)
-    if (fs.existsSync(p1)) return p1
+    if (await pathExists(p1)) return p1
     const p2 = path.join(this.bundledResourcesDir, exeName)
-    return fs.existsSync(p2) ? p2 : null
+    return (await pathExists(p2)) ? p2 : null
   }
 
   /**
    * 权威读取随包 build-identity.json 中的 bundledEngines[engineId]，缺失或非法返回 null（严禁回退 '0.0.0'）
    */
-  public resolveBundledEngineVersion(engineId: HotEngineId): string | null {
-    if (!this.buildIdentityPath || !fs.existsSync(this.buildIdentityPath)) {
+  public async resolveBundledEngineVersion(engineId: HotEngineId): Promise<string | null> {
+    const idPath = await this.resolveBuildIdentityPathAsync()
+    if (!idPath || !(await pathExists(idPath))) {
       return null
     }
     try {
-      const raw = JSON.parse(fs.readFileSync(this.buildIdentityPath, 'utf8'))
+      const raw = JSON.parse(await fs.promises.readFile(idPath, 'utf8'))
       const ver = raw?.bundledEngines?.[engineId]
       return normalizeEngineVersion(ver)
     } catch (err) {
       logger.warn(
         LogCategory.SYSTEM,
-        `[EngineHotUpdate] 读取 build-identity.json 失败 (${this.buildIdentityPath}):`,
+        `[EngineHotUpdate] 读取 build-identity.json 失败 (${idPath}):`,
         err
       )
       return null
@@ -745,12 +764,34 @@ export class EngineHotUpdateService {
     }
   }
 
-  private loadState(desktopAppVersion: string): HotUpdateRootState {
-    if (!this.stateFilePath || !fs.existsSync(this.stateFilePath)) {
+  private async ensureStateLoaded(): Promise<void> {
+    if (this.stateLoaded || this.serviceDisabled) return
+    if (this.stateLoadPromise) return this.stateLoadPromise
+    this.stateLoadPromise = (async () => {
+      const loaded = await this.loadState(this.initialDesktopVersion)
+      this.state = loaded
+      this.stateLoaded = true
+      const hasPersistedActiveSlot =
+        Boolean(this.state.engines['firefly-omni'].activeSlot) ||
+        Boolean(this.state.engines['firefly-ai-engine'].activeSlot)
+      if (!this.reconcileReady && (this.skipStartupReconcileGate || !hasPersistedActiveSlot)) {
+        this.reconcileReady = true
+      }
+      if (this.reconcileReady) {
+        await this.syncOverridesFromState()
+      }
+    })()
+    return this.stateLoadPromise
+  }
+
+  private async loadState(desktopAppVersion: string): Promise<HotUpdateRootState> {
+    if (!this.stateFilePath || !(await pathExists(this.stateFilePath))) {
       return this.createDefaultRootState(desktopAppVersion)
     }
     try {
-      const parsed = JSON.parse(fs.readFileSync(this.stateFilePath, 'utf8')) as HotUpdateRootState
+      const parsed = JSON.parse(
+        await fs.promises.readFile(this.stateFilePath, 'utf8')
+      ) as HotUpdateRootState
       if (parsed?.schemaVersion === 1 && parsed.engines) {
         return {
           schemaVersion: 1,
@@ -771,30 +812,33 @@ export class EngineHotUpdateService {
     return this.createDefaultRootState(desktopAppVersion)
   }
 
-  private persistState(): void {
-    if (this.serviceDisabled || !this.stateFilePath) return
-    const rand = crypto.randomBytes(4).toString('hex')
-    const tmpPath = `${this.stateFilePath}.fftmp-${process.pid}-${rand}`
-    try {
-      const dir = path.dirname(this.stateFilePath)
-      if (!fs.existsSync(dir)) {
-        fs.mkdirSync(dir, { recursive: true })
-      }
-      fs.writeFileSync(tmpPath, JSON.stringify(this.state, null, 2), 'utf8')
-      renameWithAvRetry(tmpPath, this.stateFilePath, this.renameFn, this.avBackoffMs)
-    } catch (err) {
+  private persistState(): Promise<void> {
+    if (this.serviceDisabled || !this.stateFilePath) return Promise.resolve()
+    const snapshot = JSON.stringify(this.state, null, 2)
+    const targetPath = this.stateFilePath
+    const task = this.persistChain.then(async () => {
+      const rand = crypto.randomBytes(4).toString('hex')
+      const tmpPath = `${targetPath}.fftmp-${process.pid}-${rand}`
       try {
-        if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath)
-      } catch {}
-      logger.warn(
-        LogCategory.SYSTEM,
-        `[EngineHotUpdate] 持久化热更状态失败 (${this.stateFilePath}):`,
-        err
-      )
-    }
+        await fs.promises.mkdir(path.dirname(targetPath), { recursive: true })
+        await fs.promises.writeFile(tmpPath, snapshot, 'utf8')
+        await renameWithAvRetry(tmpPath, targetPath, this.renameFn, this.avBackoffMs)
+      } catch (err) {
+        try {
+          await fs.promises.unlink(tmpPath)
+        } catch {}
+        logger.warn(
+          LogCategory.SYSTEM,
+          `[EngineHotUpdate] 持久化热更状态失败 (${targetPath}):`,
+          err
+        )
+      }
+    })
+    this.persistChain = task.catch(() => {})
+    return task
   }
 
-  private syncOverridesFromState(): void {
+  private async syncOverridesFromState(): Promise<void> {
     this.activeExecutableOverrides.clear()
     if (!this.reconcileReady) return
     for (const engineId of ['firefly-omni', 'firefly-ai-engine'] as HotEngineId[]) {
@@ -806,12 +850,12 @@ export class EngineHotUpdateService {
         st.terminalState !== 'DEGRADED_BASELINE' &&
         st.terminalState !== 'USING_BUNDLED'
       ) {
-        const exe = resolveExecutableInsideSlot(
+        const exe = await resolveExecutableInsideSlot(
           engineId,
           st.activeSlot.slotDir,
           this.platformOverride
         )
-        if (fs.existsSync(exe)) {
+        if (await pathExists(exe)) {
           this.activeExecutableOverrides.set(engineId, exe)
         }
       }
@@ -824,17 +868,7 @@ export class EngineHotUpdateService {
 
   public getActiveExecutableOverride(engineId: HotEngineId): string | null {
     if (this.serviceDisabled || !this.reconcileReady) return null
-    const exe = this.activeExecutableOverrides.get(engineId)
-    if (!exe) return null
-    if (!fs.existsSync(exe)) {
-      logger.warn(
-        LogCategory.SYSTEM,
-        `[EngineHotUpdate] 激活槽位可执行文件已丢失，自动回落随包基线: ${exe}`
-      )
-      this.activeExecutableOverrides.delete(engineId)
-      return null
-    }
-    return exe
+    return this.activeExecutableOverrides.get(engineId) ?? null
   }
 
   public getShellUpgradeFlags(): { needsShellUpgrade: boolean; hasBrokenEngine: boolean } {
@@ -874,11 +908,11 @@ export class EngineHotUpdateService {
     return this.state.engines[engineId].terminalState === 'DEGRADED_BASELINE'
   }
 
-  public verifyBaseline(
+  public async verifyBaseline(
     engineId: HotEngineId,
     baselineExePath?: string | null
-  ): BaselineVerifyResult {
-    const exe = baselineExePath ?? this.baselineExeResolver(engineId)
+  ): Promise<BaselineVerifyResult> {
+    const exe = baselineExePath ?? (await this.baselineExeResolver(engineId))
     if (!exe) {
       return {
         ok: false,
@@ -892,8 +926,8 @@ export class EngineHotUpdateService {
   /**
    * 启动期清扫早于 30 分钟的孤儿 .s-* / .trash-* / *.fftmp-*（永不删除 activeSlot / previousSlot）
    */
-  public cleanupOrphanStagingDirs(nowMs: number = Date.now()): void {
-    if (this.serviceDisabled || !this.slotsRootDir || !fs.existsSync(this.slotsRootDir)) return
+  public async cleanupOrphanStagingDirs(nowMs: number = Date.now()): Promise<void> {
+    if (this.serviceDisabled || !this.slotsRootDir || !(await pathExists(this.slotsRootDir))) return
     const protectedDirs = new Set<string>()
     for (const id of ['firefly-omni', 'firefly-ai-engine'] as HotEngineId[]) {
       const st = this.state.engines[id]
@@ -905,9 +939,9 @@ export class EngineHotUpdateService {
 
     for (const engineId of ['firefly-omni', 'firefly-ai-engine'] as HotEngineId[]) {
       const engineRoot = path.join(this.slotsRootDir, engineId)
-      if (!fs.existsSync(engineRoot)) continue
+      if (!(await pathExists(engineRoot))) continue
       try {
-        for (const ent of fs.readdirSync(engineRoot, { withFileTypes: true })) {
+        for (const ent of await fs.promises.readdir(engineRoot, { withFileTypes: true })) {
           const isOrphanCandidate =
             ent.name.startsWith('.s-') ||
             ent.name.startsWith('.trash-') ||
@@ -917,10 +951,10 @@ export class EngineHotUpdateService {
           const full = path.join(engineRoot, ent.name)
           if (protectedDirs.has(path.resolve(full).toLowerCase())) continue
           try {
-            const st = fs.lstatSync(full)
+            const st = await fs.promises.lstat(full)
             if (st.isSymbolicLink()) continue
             if (nowMs - st.mtimeMs >= ORPHAN_STAGING_TTL_MS) {
-              fs.rmSync(full, { recursive: true, force: true })
+              await fs.promises.rm(full, { recursive: true, force: true })
             }
           } catch {}
         }
@@ -933,21 +967,21 @@ export class EngineHotUpdateService {
    * - Omni (win32): VC++ CRT 由 ensureAppLocalVcrt 补齐/单调替换；四件套仅当归档 CPU ORT 与基线 CPU ORT 的 AMD64 major.minor 相等才借用，且 DML+DirectML 不可拆
    * - Engine (跨平台): 文件级补缺 exeDir/{bin,model}，绝不覆盖已有有效文件，过滤点文件/.gitkeep，model_*.json 校验可解析
    */
-  public ensureSlotCompanionsReady(
+  public async ensureSlotCompanionsReady(
     engineId: HotEngineId,
     slotDir: string,
     opts?: {
       bundledResourcesDir?: string
       platform?: 'win32' | 'darwin' | 'linux'
     }
-  ): CompanionHydrationResult {
+  ): Promise<CompanionHydrationResult> {
     const platform = opts?.platform ?? this.platformOverride
     const bundledRoot = opts?.bundledResourcesDir ?? this.bundledResourcesDir
     const repairedFiles: string[] = []
     const errors: string[] = []
 
-    const exePath = resolveExecutableInsideSlot(engineId, slotDir, platform)
-    if (!fs.existsSync(exePath)) {
+    const exePath = await resolveExecutableInsideSlot(engineId, slotDir, platform)
+    if (!(await pathExists(exePath))) {
       return {
         ok: false,
         errors: [`槽位缺少主可执行文件: ${exePath}`],
@@ -959,7 +993,7 @@ export class EngineHotUpdateService {
 
     if (engineId === 'firefly-omni' && platform === 'win32') {
       const bundledOmniDir = bundledRoot ? path.join(bundledRoot, 'bin', 'omni') : ''
-      if (!bundledOmniDir || !fs.existsSync(bundledOmniDir)) {
+      if (!bundledOmniDir || !(await pathExists(bundledOmniDir))) {
         return {
           ok: false,
           errors: [`随包 Omni 基线目录不存在: ${bundledOmniDir}`],
@@ -969,7 +1003,7 @@ export class EngineHotUpdateService {
       }
 
       // 1. 稳定运行库：VC++ CRT 4+2 件
-      const vcrtRes = ensureAppLocalVcrt(exeDir, bundledOmniDir, {
+      const vcrtRes = await ensureAppLocalVcrt(exeDir, bundledOmniDir, {
         renameFn: this.renameFn,
         backoffMs: this.avBackoffMs
       })
@@ -984,16 +1018,22 @@ export class EngineHotUpdateService {
       }
 
       // 2. ABI 敏感四件套检查与有条件借用（截断/损坏的 PE 视为缺失触发自愈或阻断）
-      const missingQuartet = OMNI_NATIVE_RUNTIME_QUARTET.filter(dll => {
+      const missingQuartet: string[] = []
+      for (const dll of OMNI_NATIVE_RUNTIME_QUARTET) {
         const dllPath = path.join(exeDir, dll)
-        if (!fs.existsSync(dllPath)) return true
-        const info = readPeFileInfoSafe(dllPath)
-        return !info || info.machine !== PE_MACHINE_AMD64
-      })
+        if (!(await pathExists(dllPath))) {
+          missingQuartet.push(dll)
+          continue
+        }
+        const info = await readPeFileInfoSafe(dllPath)
+        if (!info || info.machine !== PE_MACHINE_AMD64) {
+          missingQuartet.push(dll)
+        }
+      }
       if (missingQuartet.length > 0) {
         // 唯一合法锚点：归档 CPU onnxruntime.dll vs 基线 CPU onnxruntime.dll
-        const slotCpuOrt = readPeFileInfoSafe(path.join(exeDir, 'onnxruntime.dll'))
-        const baseCpuOrt = readPeFileInfoSafe(path.join(bundledOmniDir, 'onnxruntime.dll'))
+        const slotCpuOrt = await readPeFileInfoSafe(path.join(exeDir, 'onnxruntime.dll'))
+        const baseCpuOrt = await readPeFileInfoSafe(path.join(bundledOmniDir, 'onnxruntime.dll'))
         if (
           !slotCpuOrt ||
           !baseCpuOrt ||
@@ -1020,7 +1060,7 @@ export class EngineHotUpdateService {
 
         for (const dll of toCopy) {
           const srcPath = path.join(bundledOmniDir, dll)
-          if (!fs.existsSync(srcPath)) {
+          if (!(await pathExists(srcPath))) {
             return {
               ok: false,
               errors: [`随包基线缺少 ABI 四件套成员: ${dll}`],
@@ -1029,11 +1069,11 @@ export class EngineHotUpdateService {
             }
           }
           const dstPath = path.join(exeDir, dll)
-          atomicCopyFileVerified(
+          await atomicCopyFileVerified(
             srcPath,
             dstPath,
-            tmpPath => {
-              const info = readPeFileInfoSafe(tmpPath)
+            async tmpPath => {
+              const info = await readPeFileInfoSafe(tmpPath)
               return info !== null && info.machine === PE_MACHINE_AMD64
             },
             this.renameFn,
@@ -1044,8 +1084,8 @@ export class EngineHotUpdateService {
       }
 
       // 3. 终验全集闭包
-      const filesInSlot = collectRelativeFilesInDir(slotDir)
-      const vcrtVersions = readVcrtVersionsInDir(exeDir)
+      const filesInSlot = await collectRelativeFilesInDir(slotDir)
+      const vcrtVersions = await readVcrtVersionsInDir(exeDir)
       const closure = verifyCompanionClosure({
         engineId,
         platform,
@@ -1062,40 +1102,48 @@ export class EngineHotUpdateService {
 
     if (engineId === 'firefly-ai-engine') {
       // 文件级补缺 exeDir/{bin,model}，来源遍历 build/extraResources/{bin,model} -> {bin,model}
-      if (bundledRoot && fs.existsSync(bundledRoot)) {
+      if (bundledRoot && (await pathExists(bundledRoot))) {
         const subDirs: Array<'bin' | 'model'> = ['bin', 'model']
         for (const sub of subDirs) {
-          const candidateSrcDirs = [
+          let srcSubDir: string | undefined
+          for (const candidate of [
             path.join(bundledRoot, 'build', 'extraResources', sub),
             path.join(bundledRoot, sub)
-          ].filter(d => fs.existsSync(d))
-          const srcSubDir = candidateSrcDirs[0]
+          ]) {
+            if (await pathExists(candidate)) {
+              srcSubDir = candidate
+              break
+            }
+          }
           if (!srcSubDir) continue
 
           const dstSubDir = path.join(exeDir, sub)
-          const copyTreeMissingOnly = (curSrc: string, curDst: string) => {
-            for (const ent of fs.readdirSync(curSrc, { withFileTypes: true })) {
+          const copyTreeMissingOnly = async (curSrc: string, curDst: string) => {
+            for (const ent of await fs.promises.readdir(curSrc, { withFileTypes: true })) {
               if (ent.name.startsWith('.')) continue
               const sPath = path.join(curSrc, ent.name)
               const dPath = path.join(curDst, ent.name)
               if (ent.isDirectory()) {
-                copyTreeMissingOnly(sPath, dPath)
+                await copyTreeMissingOnly(sPath, dPath)
                 continue
               }
               const isModelJson = sub === 'model' && /^model_.*\.json$/i.test(ent.name)
-              if (isModelJson && !isValidJsonFile(sPath)) {
+              if (isModelJson && !(await isValidJsonFile(sPath))) {
                 continue
               }
-              const alreadyExists = fs.existsSync(dPath)
+              const alreadyExists = await pathExists(dPath)
               const existingCorrupted =
                 alreadyExists &&
-                (fs.statSync(dPath).size === 0 || (isModelJson && !isValidJsonFile(dPath)))
+                ((await fs.promises.stat(dPath)).size === 0 ||
+                  (isModelJson && !(await isValidJsonFile(dPath))))
               if (!alreadyExists || existingCorrupted) {
-                atomicCopyFileVerified(
+                await atomicCopyFileVerified(
                   sPath,
                   dPath,
-                  tmpPath =>
-                    isModelJson ? isValidJsonFile(tmpPath) : fs.statSync(tmpPath).size > 0,
+                  async tmpPath =>
+                    isModelJson
+                      ? await isValidJsonFile(tmpPath)
+                      : (await fs.promises.stat(tmpPath)).size > 0,
                   this.renameFn,
                   this.avBackoffMs
                 )
@@ -1103,14 +1151,14 @@ export class EngineHotUpdateService {
               }
             }
           }
-          copyTreeMissingOnly(srcSubDir, dstSubDir)
+          await copyTreeMissingOnly(srcSubDir, dstSubDir)
         }
       }
 
       // Windows 侧对热更槽位内的 llama-model-download* 显式执行 ensureAppLocalVcrt（单调升级 + 全集 CRT 校验），
       // 防止远端热更包自带旧版 <14.40 CRT 或截断 DLL 时穿透至 System32 触发 0xC0000005。
       if (platform === 'win32') {
-        const downloaderDirs = findEngineDownloaderDirsInSlot(slotDir, exeDir)
+        const downloaderDirs = await findEngineDownloaderDirsInSlot(slotDir, exeDir)
         if (downloaderDirs.length > 0) {
           const bundledVcrtCandidates = [
             ...(this.bundledResourcesDir
@@ -1133,7 +1181,13 @@ export class EngineHotUpdateService {
                 ]
               : [])
           ]
-          const vcrtSourceDir = bundledVcrtCandidates.find(dir => hasValidCoreVcrtInDir(dir))
+          let vcrtSourceDir: string | undefined
+          for (const dir of bundledVcrtCandidates) {
+            if (await hasValidCoreVcrtInDir(dir)) {
+              vcrtSourceDir = dir
+              break
+            }
+          }
           for (const dlDir of downloaderDirs) {
             if (!vcrtSourceDir) {
               errors.push(
@@ -1141,7 +1195,7 @@ export class EngineHotUpdateService {
               )
               continue
             }
-            const vcrtRes = ensureAppLocalVcrt(dlDir, vcrtSourceDir, {
+            const vcrtRes = await ensureAppLocalVcrt(dlDir, vcrtSourceDir, {
               renameFn: this.renameFn,
               backoffMs: this.avBackoffMs
             })
@@ -1155,7 +1209,7 @@ export class EngineHotUpdateService {
         }
       }
 
-      const filesInSlot = collectRelativeFilesInDir(slotDir)
+      const filesInSlot = await collectRelativeFilesInDir(slotDir)
       const closure = verifyCompanionClosure({ engineId, platform, filesInSlot })
       const allErrors = closure.errors.concat(errors)
       return {
@@ -1168,7 +1222,7 @@ export class EngineHotUpdateService {
       }
     }
 
-    const filesInSlot = collectRelativeFilesInDir(slotDir)
+    const filesInSlot = await collectRelativeFilesInDir(slotDir)
     const closure = verifyCompanionClosure({ engineId, platform, filesInSlot })
     return {
       ok: closure.ok,
@@ -1193,7 +1247,8 @@ export class EngineHotUpdateService {
         this.reconcileReady = true
         return
       }
-      this.cleanupOrphanStagingDirs()
+      await this.ensureStateLoaded()
+      await this.cleanupOrphanStagingDirs()
 
       const slotsToAlign: Array<{ engineId: HotEngineId; slot: SlotRecord }> = []
       let stateMutated = false
@@ -1204,16 +1259,16 @@ export class EngineHotUpdateService {
         if (!active) continue
 
         const runOne = async (): Promise<boolean> => {
-          if (!fs.existsSync(active.slotDir)) return false
-          const exePath = resolveExecutableInsideSlot(
+          if (!(await pathExists(active.slotDir))) return false
+          const exePath = await resolveExecutableInsideSlot(
             engineId,
             active.slotDir,
             this.platformOverride
           )
-          const filesInSlot = collectRelativeFilesInDir(active.slotDir)
+          const filesInSlot = await collectRelativeFilesInDir(active.slotDir)
           const vcrtVersions =
             engineId === 'firefly-omni' && this.platformOverride === 'win32'
-              ? readVcrtVersionsInDir(path.dirname(exePath))
+              ? await readVcrtVersionsInDir(path.dirname(exePath))
               : undefined
           const preCheck = verifyCompanionClosure({
             engineId,
@@ -1223,7 +1278,7 @@ export class EngineHotUpdateService {
           })
           const dlVcrtCheck =
             engineId === 'firefly-ai-engine'
-              ? verifyEngineDownloaderVcrtInSlot(active.slotDir, this.platformOverride)
+              ? await verifyEngineDownloaderVcrtInSlot(active.slotDir, this.platformOverride)
               : { ok: true, errors: [] }
           if (preCheck.ok && dlVcrtCheck.ok) return true
 
@@ -1236,7 +1291,7 @@ export class EngineHotUpdateService {
             path.resolve(runningExe!).toLowerCase() === path.resolve(exePath).toLowerCase()
           if (isSlotRunning) return false
 
-          const heal = this.ensureSlotCompanionsReady(engineId, active.slotDir)
+          const heal = await this.ensureSlotCompanionsReady(engineId, active.slotDir)
           return heal.ok
         }
 
@@ -1264,16 +1319,16 @@ export class EngineHotUpdateService {
       }
 
       this.reconcileReady = true
-      this.syncOverridesFromState()
+      await this.syncOverridesFromState()
       if (stateMutated) {
-        this.persistState()
+        await this.persistState()
       }
 
       // 复检成功后运行态对齐不变量：若引擎已按基线 spawn，经 hotSwapEngine 对齐至已验证 activeSlot
       for (const { engineId, slot } of slotsToAlign) {
         const adapter = this.adapters.get(engineId)
         if (!adapter || !adapter.isRunning?.()) continue
-        const expectedExe = resolveExecutableInsideSlot(
+        const expectedExe = await resolveExecutableInsideSlot(
           engineId,
           slot.slotDir,
           this.platformOverride
@@ -1303,12 +1358,13 @@ export class EngineHotUpdateService {
     return this.startupReconcilePromise
   }
 
-  public reconcileAfterDesktopUpgrade(params: {
+  public async reconcileAfterDesktopUpgrade(params: {
     newDesktopVersion: string
     bundledVersions: Partial<Record<HotEngineId, string | null>>
     isContractCompatible?: Partial<Record<HotEngineId, boolean>>
-  }): void {
+  }): Promise<void> {
     if (this.serviceDisabled) return
+    await this.ensureStateLoaded()
     if (this.state.desktopAppVersion === params.newDesktopVersion) return
     let anyReconciled = false
     for (const engineId of ['firefly-omni', 'firefly-ai-engine'] as HotEngineId[]) {
@@ -1331,9 +1387,9 @@ export class EngineHotUpdateService {
     if (anyReconciled) {
       this.state.desktopAppVersion = params.newDesktopVersion
       if (this.reconcileReady) {
-        this.syncOverridesFromState()
+        await this.syncOverridesFromState()
       }
-      this.persistState()
+      await this.persistState()
     }
   }
 
@@ -1367,16 +1423,17 @@ export class EngineHotUpdateService {
       throw new Error(`ERR_HOTSWAP_ADAPTER_MISSING: 未注册 ${engineId} 运行时适配器`)
     }
 
-    const targetSlotExists = Boolean(targetSlot.slotDir && fs.existsSync(targetSlot.slotDir))
+    await this.ensureStateLoaded()
+    const targetSlotExists = Boolean(targetSlot.slotDir && (await pathExists(targetSlot.slotDir)))
     if (opts?.filesInSlot || targetSlotExists) {
       const exeDir = path.dirname(
-        resolveExecutableInsideSlot(engineId, targetSlot.slotDir, this.platformOverride)
+        await resolveExecutableInsideSlot(engineId, targetSlot.slotDir, this.platformOverride)
       )
-      const filesInSlot = opts?.filesInSlot ?? collectRelativeFilesInDir(targetSlot.slotDir)
+      const filesInSlot = opts?.filesInSlot ?? (await collectRelativeFilesInDir(targetSlot.slotDir))
       const vcrtVersions =
         opts?.vcrtVersions ??
         (engineId === 'firefly-omni' && this.platformOverride === 'win32'
-          ? readVcrtVersionsInDir(exeDir)
+          ? await readVcrtVersionsInDir(exeDir)
           : undefined)
       const closure = verifyCompanionClosure({
         engineId,
@@ -1386,7 +1443,7 @@ export class EngineHotUpdateService {
       })
       const dlVcrtCheck =
         engineId === 'firefly-ai-engine' && targetSlotExists
-          ? verifyEngineDownloaderVcrtInSlot(targetSlot.slotDir, this.platformOverride)
+          ? await verifyEngineDownloaderVcrtInSlot(targetSlot.slotDir, this.platformOverride)
           : { ok: true, errors: [] }
       if (!closure.ok || !dlVcrtCheck.ok) {
         throw new Error(
@@ -1404,8 +1461,8 @@ export class EngineHotUpdateService {
       engineState.consecutiveFailures = 0
       engineState.terminalState = 'idle'
       this.reconcileReady = true
-      this.syncOverridesFromState()
-      this.persistState()
+      await this.syncOverridesFromState()
+      await this.persistState()
       return { swapped: true, terminalState: 'idle' }
     }
 
@@ -1433,7 +1490,11 @@ export class EngineHotUpdateService {
           await adapter.stop()
         },
         switchSlot: async slot => {
-          const exe = resolveExecutableInsideSlot(engineId, slot.slotDir, this.platformOverride)
+          const exe = await resolveExecutableInsideSlot(
+            engineId,
+            slot.slotDir,
+            this.platformOverride
+          )
           this.reconcileReady = true
           this.activeExecutableOverrides.set(engineId, exe)
         },
@@ -1461,9 +1522,9 @@ export class EngineHotUpdateService {
         rollbackToBaseline: async () => {
           this.activeExecutableOverrides.delete(engineId)
           // 回滚基线前执行只读基线自检：若随包基线亦损坏，直接置 DEGRADED_BASELINE 终态且不调用 adapter.start()
-          const baselineExe = this.baselineExeResolver(engineId)
+          const baselineExe = await this.baselineExeResolver(engineId)
           if (baselineExe) {
-            const baselineCheck = verifyBaselineCompanions(
+            const baselineCheck = await verifyBaselineCompanions(
               engineId,
               baselineExe,
               this.platformOverride
@@ -1489,8 +1550,8 @@ export class EngineHotUpdateService {
     })
 
     this.reconcileReady = true
-    this.syncOverridesFromState()
-    this.persistState()
+    await this.syncOverridesFromState()
+    await this.persistState()
     if (result.swapped && !isTestEnvironment()) {
       this.scheduleHealthySurvivalReset(engineId, targetSlot)
     }
@@ -1597,13 +1658,14 @@ export class EngineHotUpdateService {
       prepareSlot?: (envelope: HotEngineEnvelope) => Promise<SlotRecord>
     }
   ): Promise<HotUpdateCheckOutcome> {
+    await this.ensureStateLoaded()
     const nowMs = options?.nowMs ?? Date.now()
 
     // 权威 bundledVersion：缺失或非法直接跳过热更，严禁回退 '0.0.0'
     const rawBundled =
       options?.bundledVersion !== undefined
         ? options.bundledVersion
-        : this.resolveBundledEngineVersion(engineId)
+        : await this.resolveBundledEngineVersion(engineId)
     const bundledVersion = normalizeEngineVersion(rawBundled)
     if (!bundledVersion) {
       logger.warn(
@@ -1748,8 +1810,8 @@ export class EngineHotUpdateService {
           throw new Error(`HTTP ${res.status} downloading ${url}`)
         }
         const buf = Buffer.from(await res.arrayBuffer())
-        fs.mkdirSync(path.dirname(destPath), { recursive: true })
-        fs.writeFileSync(destPath, buf)
+        await fs.promises.mkdir(path.dirname(destPath), { recursive: true })
+        await fs.promises.writeFile(destPath, buf)
         return
       } catch (err: any) {
         lastErr = err instanceof Error ? err : new Error(String(err))
@@ -1758,36 +1820,32 @@ export class EngineHotUpdateService {
     throw lastErr || new Error(`ERR_HOT_ARCHIVE_DOWNLOAD_FAILED: ${assetName}`)
   }
 
-  private extractArchive(archivePath: string, targetDir: string): void {
-    fs.rmSync(targetDir, { recursive: true, force: true })
-    fs.mkdirSync(targetDir, { recursive: true })
+  private async extractArchive(archivePath: string, targetDir: string): Promise<void> {
+    await fs.promises.rm(targetDir, { recursive: true, force: true })
+    await fs.promises.mkdir(targetDir, { recursive: true })
     if (archivePath.endsWith('.zip')) {
       if (process.platform === 'win32') {
-        execFileSync(
-          'powershell',
-          [
-            '-NoProfile',
-            '-Command',
-            `Expand-Archive -Path '${archivePath.replace(/'/g, "''")}' -DestinationPath '${targetDir.replace(/'/g, "''")}' -Force`
-          ],
-          { stdio: 'pipe' }
-        )
+        await execFileAsync('powershell', [
+          '-NoProfile',
+          '-Command',
+          `Expand-Archive -Path '${archivePath.replace(/'/g, "''")}' -DestinationPath '${targetDir.replace(/'/g, "''")}' -Force`
+        ])
       } else {
-        execFileSync('unzip', ['-qo', archivePath, '-d', targetDir], { stdio: 'pipe' })
+        await execFileAsync('unzip', ['-qo', archivePath, '-d', targetDir])
       }
     } else {
-      execFileSync('tar', ['-xzf', archivePath, '-C', targetDir], { stdio: 'pipe' })
+      await execFileAsync('tar', ['-xzf', archivePath, '-C', targetDir])
     }
   }
 
-  private safeRemoveStagingDir(stagingDir: string): void {
+  private async safeRemoveStagingDir(stagingDir: string): Promise<void> {
     try {
-      if (!this.slotsRootDir || !fs.existsSync(stagingDir)) return
+      if (!this.slotsRootDir || !(await pathExists(stagingDir))) return
       const resolvedRoot = path.resolve(this.slotsRootDir).toLowerCase()
       const resolvedStaging = path.resolve(stagingDir).toLowerCase()
       if (!resolvedStaging.startsWith(resolvedRoot + path.sep)) return
-      if (fs.lstatSync(stagingDir).isSymbolicLink()) return
-      fs.rmSync(stagingDir, { recursive: true, force: true })
+      if ((await fs.promises.lstat(stagingDir)).isSymbolicLink()) return
+      await fs.promises.rm(stagingDir, { recursive: true, force: true })
     } catch {}
   }
 
@@ -1798,6 +1856,7 @@ export class EngineHotUpdateService {
     engineId: HotEngineId,
     envelope: HotEngineEnvelope
   ): Promise<SlotRecord> {
+    await this.ensureStateLoaded()
     const platformKey = getCurrentPlatformKey(this.platformOverride)
     const asset = envelope.payload.platforms[platformKey]
     if (!asset || !asset.name || !asset.sha256) {
@@ -1817,17 +1876,17 @@ export class EngineHotUpdateService {
     }
 
     const tmpDir = path.join(this.slotsRootDir, '.tmp')
-    fs.mkdirSync(tmpDir, { recursive: true })
+    await fs.promises.mkdir(tmpDir, { recursive: true })
     const archivePath = path.join(tmpDir, `${Date.now()}-${asset.name}`)
     const engineSlotsDir = path.join(this.slotsRootDir, engineId)
-    fs.mkdirSync(engineSlotsDir, { recursive: true })
+    await fs.promises.mkdir(engineSlotsDir, { recursive: true })
     const stagingDir = path.join(engineSlotsDir, `.s-${crypto.randomBytes(3).toString('hex')}`)
 
     try {
       await this.downloadArchiveFn(asset.name, archivePath)
       const actualSha = crypto
         .createHash('sha256')
-        .update(fs.readFileSync(archivePath))
+        .update(await fs.promises.readFile(archivePath))
         .digest('hex')
         .toLowerCase()
       if (actualSha !== asset.sha256.toLowerCase()) {
@@ -1842,16 +1901,20 @@ export class EngineHotUpdateService {
       )
 
       // 1. 解压至同卷短名 Staging 目录
-      this.extractArchiveFn(archivePath, stagingDir)
+      await this.extractArchiveFn(archivePath, stagingDir)
 
       // 2. Phase 2 门控：若 payload.closure === 'self-contained'，仅 verify 不 heal
       const isSelfContained = envelope.payload.closure === 'self-contained'
       if (isSelfContained) {
-        const filesInSlot = collectRelativeFilesInDir(stagingDir)
-        const exePath = resolveExecutableInsideSlot(engineId, stagingDir, this.platformOverride)
+        const filesInSlot = await collectRelativeFilesInDir(stagingDir)
+        const exePath = await resolveExecutableInsideSlot(
+          engineId,
+          stagingDir,
+          this.platformOverride
+        )
         const vcrtVersions =
           engineId === 'firefly-omni' && this.platformOverride === 'win32'
-            ? readVcrtVersionsInDir(path.dirname(exePath))
+            ? await readVcrtVersionsInDir(path.dirname(exePath))
             : undefined
         const closure = verifyCompanionClosure({
           engineId,
@@ -1861,7 +1924,7 @@ export class EngineHotUpdateService {
         })
         const dlVcrtCheck =
           engineId === 'firefly-ai-engine'
-            ? verifyEngineDownloaderVcrtInSlot(stagingDir, this.platformOverride)
+            ? await verifyEngineDownloaderVcrtInSlot(stagingDir, this.platformOverride)
             : { ok: true, errors: [] }
         if (!closure.ok || !dlVcrtCheck.ok) {
           throw Object.assign(
@@ -1872,7 +1935,7 @@ export class EngineHotUpdateService {
           )
         }
       } else {
-        const heal = this.ensureSlotCompanionsReady(engineId, stagingDir)
+        const heal = await this.ensureSlotCompanionsReady(engineId, stagingDir)
         if (!heal.ok) {
           const code = heal.errorCode || 'ERR_COMPANION_CLOSURE_FAILED'
           throw Object.assign(new Error(`${code}: ${heal.errors.join('; ')}`), { code })
@@ -1880,12 +1943,16 @@ export class EngineHotUpdateService {
       }
 
       // 3. 原子提交：目标已存在时先只读验合法性（合格直接收养复用；不合格且非活动/回滚槽先改名 .trash-*）
-      if (fs.existsSync(slotDir)) {
-        const existingFiles = collectRelativeFilesInDir(slotDir)
-        const existingExe = resolveExecutableInsideSlot(engineId, slotDir, this.platformOverride)
+      if (await pathExists(slotDir)) {
+        const existingFiles = await collectRelativeFilesInDir(slotDir)
+        const existingExe = await resolveExecutableInsideSlot(
+          engineId,
+          slotDir,
+          this.platformOverride
+        )
         const existingVcrt =
           engineId === 'firefly-omni' && this.platformOverride === 'win32'
-            ? readVcrtVersionsInDir(path.dirname(existingExe))
+            ? await readVcrtVersionsInDir(path.dirname(existingExe))
             : undefined
         const existingCheck = verifyCompanionClosure({
           engineId,
@@ -1895,10 +1962,10 @@ export class EngineHotUpdateService {
         })
         const existingDlCheck =
           engineId === 'firefly-ai-engine'
-            ? verifyEngineDownloaderVcrtInSlot(slotDir, this.platformOverride)
+            ? await verifyEngineDownloaderVcrtInSlot(slotDir, this.platformOverride)
             : { ok: true, errors: [] }
         if (existingCheck.ok && existingDlCheck.ok) {
-          this.safeRemoveStagingDir(stagingDir)
+          await this.safeRemoveStagingDir(stagingDir)
           return {
             version: envelope.payload.version,
             sha256: actualSha,
@@ -1923,10 +1990,10 @@ export class EngineHotUpdateService {
           engineSlotsDir,
           `.trash-${Date.now()}-${crypto.randomBytes(2).toString('hex')}`
         )
-        renameWithAvRetry(slotDir, trashDir, this.renameFn, this.avBackoffMs)
+        await renameWithAvRetry(slotDir, trashDir, this.renameFn, this.avBackoffMs)
       }
 
-      renameWithAvRetry(stagingDir, slotDir, this.renameFn, this.avBackoffMs)
+      await renameWithAvRetry(stagingDir, slotDir, this.renameFn, this.avBackoffMs)
 
       return {
         version: envelope.payload.version,
@@ -1935,11 +2002,11 @@ export class EngineHotUpdateService {
         installedAt: new Date().toISOString()
       }
     } catch (err) {
-      this.safeRemoveStagingDir(stagingDir)
+      await this.safeRemoveStagingDir(stagingDir)
       throw err
     } finally {
       try {
-        if (fs.existsSync(archivePath)) fs.unlinkSync(archivePath)
+        await fs.promises.unlink(archivePath)
       } catch {}
     }
   }

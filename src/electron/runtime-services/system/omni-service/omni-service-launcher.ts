@@ -930,7 +930,7 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
     }
 
     try {
-      fs.mkdirSync(runDir, { recursive: true })
+      await fs.promises.mkdir(runDir, { recursive: true })
       const manifestFileName = `active-mounts-${process.pid}-${Date.now()}-${crypto.randomUUID().slice(0, 8)}.json`
       const manifestAbsPath = path.join(runDir, manifestFileName)
       const tmpManifestPath = `${manifestAbsPath}.tmp`
@@ -942,8 +942,8 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
         strict: true,
         mounts: mountsRecord
       }
-      fs.writeFileSync(tmpManifestPath, JSON.stringify(manifestPayload, null, 2), 'utf-8')
-      fs.renameSync(tmpManifestPath, manifestAbsPath)
+      await fs.promises.writeFile(tmpManifestPath, JSON.stringify(manifestPayload, null, 2), 'utf-8')
+      await fs.promises.rename(tmpManifestPath, manifestAbsPath)
 
       mountManifestPath = manifestAbsPath
       host.currentMountManifestPath = manifestAbsPath
@@ -997,7 +997,7 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
     }
 
     // 写入唯一跨进程启动引导信封 runDir/omni-bootstrap.json 并通过 `--bootstrap <file>` 启动
-    fs.mkdirSync(runDir, { recursive: true })
+    await fs.promises.mkdir(runDir, { recursive: true })
     const bootstrapPath = path.join(runDir, 'omni-bootstrap.json')
     const tmpBootstrapPath = `${bootstrapPath}.tmp`
     const resolvedVectorsDir = dbPath
@@ -1024,8 +1024,8 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
       },
       pluginMountsFile: mountManifestPath
     }
-    fs.writeFileSync(tmpBootstrapPath, JSON.stringify(bootstrapConfig, null, 2), 'utf-8')
-    fs.renameSync(tmpBootstrapPath, bootstrapPath)
+    await fs.promises.writeFile(tmpBootstrapPath, JSON.stringify(bootstrapConfig, null, 2), 'utf-8')
+    await fs.promises.rename(tmpBootstrapPath, bootstrapPath)
     const spawnArgs = ['serve', '--bootstrap', bootstrapPath]
     logger.debug(
       LogCategory.SYSTEM,
@@ -1069,7 +1069,7 @@ export async function omniLauncherDoStart(host: any): Promise<boolean> {
           !hotOverride ||
           path.resolve(hotOverride).toLowerCase() !== path.resolve(exePath).toLowerCase()
         if (isUsingBaseline) {
-          const check = verifyBaselineCompanions('firefly-omni', exePath)
+          const check = await verifyBaselineCompanions('firefly-omni', exePath)
           if (!check.ok) {
             const detail = check.errors.join('; ')
             engineHotUpdateService.markBaselineDegraded('firefly-omni', detail)

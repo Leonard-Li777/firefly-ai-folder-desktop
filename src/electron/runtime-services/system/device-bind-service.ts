@@ -270,8 +270,10 @@ export class DeviceBindService {
 
     try {
       if (!this.unseatedDeviceToken) {
-        if (filePath && fs.existsSync(filePath)) {
-          fs.unlinkSync(filePath)
+        if (filePath) {
+          await fs.promises.unlink(filePath).catch((err: any) => {
+            if (err?.code !== 'ENOENT') throw err
+          })
         }
         return
       }
@@ -281,16 +283,18 @@ export class DeviceBindService {
         safeStorage.isEncryptionAvailable()
       ) {
         if (!filePath) return
-        fs.mkdirSync(path.dirname(filePath), { recursive: true })
+        await fs.promises.mkdir(path.dirname(filePath), { recursive: true })
         const encrypted = safeStorage.encryptString(this.unseatedDeviceToken)
-        fs.writeFileSync(filePath, encrypted)
+        await fs.promises.writeFile(filePath, encrypted)
       } else {
         logger.warn(
           LogCategory.SYSTEM,
           '[DeviceBindService] safeStorage 不可用，unseated 凭据仅驻留内存，不落明文盘'
         )
-        if (filePath && fs.existsSync(filePath)) {
-          fs.unlinkSync(filePath)
+        if (filePath) {
+          await fs.promises.unlink(filePath).catch((err: any) => {
+            if (err?.code !== 'ENOENT') throw err
+          })
         }
       }
     } catch (err) {
@@ -299,31 +303,43 @@ export class DeviceBindService {
   }
 
   /**
-   * 读取独立 unseated 凭据槽（仅主进程内部使用，绝不下发渲染进程）
+   * 异步懒加载独立 unseated 凭据槽（仅主进程内部使用，绝不下发渲染进程）
    */
-  public getUnseatedDeviceToken(): string | null {
+  private async ensureUnseatedDeviceTokenLoaded(): Promise<string | null> {
     if (!this.unseatedTokenLoaded) {
       this.unseatedTokenLoaded = true
       const filePath = this.getUnseatedTokenFilePath()
       if (
         filePath &&
-        fs.existsSync(filePath) &&
         typeof safeStorage !== 'undefined' &&
         typeof safeStorage?.isEncryptionAvailable === 'function' &&
         safeStorage.isEncryptionAvailable()
       ) {
         try {
-          const raw = fs.readFileSync(filePath)
+          const raw = await fs.promises.readFile(filePath)
           if (raw.length > 0) {
             const decrypted = safeStorage.decryptString(raw)
             this.unseatedDeviceToken = decrypted.trim() || null
           }
-        } catch (err) {
-          logger.warn(LogCategory.SYSTEM, '[DeviceBindService] 读取独立 unseated 凭据槽异常:', err)
+        } catch (err: any) {
+          if (err?.code !== 'ENOENT') {
+            logger.warn(
+              LogCategory.SYSTEM,
+              '[DeviceBindService] 读取独立 unseated 凭据槽异常:',
+              err
+            )
+          }
           this.unseatedDeviceToken = null
         }
       }
     }
+    return this.unseatedDeviceToken
+  }
+
+  /**
+   * 读取内存中的独立 unseated 凭据槽（仅主进程内部使用，绝不下发渲染进程）
+   */
+  public getUnseatedDeviceToken(): string | null {
     return this.unseatedDeviceToken
   }
 
@@ -336,9 +352,9 @@ export class DeviceBindService {
     const filePath = this.getUnseatedTokenFilePath()
     if (!filePath) return
     try {
-      if (fs.existsSync(filePath)) {
-        fs.unlinkSync(filePath)
-      }
+      await fs.promises.unlink(filePath).catch((err: any) => {
+        if (err?.code !== 'ENOENT') throw err
+      })
     } catch (err) {
       logger.warn(LogCategory.SYSTEM, '[DeviceBindService] 清理独立 unseated 凭据槽异常:', err)
     }
@@ -496,7 +512,7 @@ export class DeviceBindService {
    * 3. 统一透传 schema 与 region；国际版场景绝不向渲染进程回传 token 明文。
    */
   public async getUnseatedSession(): Promise<UnseatedSessionStatus> {
-    const unseatedToken = this.getUnseatedDeviceToken()
+    const unseatedToken = await this.ensureUnseatedDeviceTokenLoaded()
     const isFromUnseatedSlot = !!unseatedToken
     const token = unseatedToken || this.getDeviceToken()
     if (!token) {
@@ -935,7 +951,7 @@ export class DeviceBindService {
     const attemptId = this.ensureActiveAttemptId(targetRegion)
     const authSignal = getAuthAbortSignal()
     try {
-      const unseatedToken = this.getUnseatedDeviceToken()
+      const unseatedToken = await this.ensureUnseatedDeviceTokenLoaded()
       const token = sessionToken || unseatedToken || this.getDeviceToken()
       if (!token) {
         return { success: false, error: 'NO_SESSION_TOKEN', message: '缺少有效会话凭据' }
@@ -1024,7 +1040,8 @@ export class DeviceBindService {
    */
   public async listSeatedDevices(sessionToken?: string): Promise<ListSeatedDevicesResponse> {
     try {
-      const token = sessionToken || this.getUnseatedDeviceToken() || this.getDeviceToken()
+      const token =
+        sessionToken || (await this.ensureUnseatedDeviceTokenLoaded()) || this.getDeviceToken()
       if (!token) {
         return { success: false, error: 'NO_SESSION_TOKEN' }
       }

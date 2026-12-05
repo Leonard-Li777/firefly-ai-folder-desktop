@@ -600,19 +600,18 @@ export class EngineBridgeService {
     }
     try {
       const configPath = ResourceLocator.resolveModelConfig('model_zh-CN.json')
-      if (fs.existsSync(configPath)) {
-        const raw = JSON.parse(fs.readFileSync(configPath, 'utf8'))
-        const models = Array.isArray(raw?.models) ? raw.models : []
-        if (models.length > 0) {
-          this.builtinModelCatalog = models.map((m: any) => ({
-            id: String(m.id || ''),
-            name: String(m.name || ''),
-            isEmbedding: Boolean(m.isEmbedding)
-          }))
-          return this.builtinModelCatalog || []
-        }
+      const raw = JSON.parse(fs.readFileSync(configPath, 'utf8'))
+      const models = Array.isArray(raw?.models) ? raw.models : []
+      if (models.length > 0) {
+        this.builtinModelCatalog = models.map((m: any) => ({
+          id: String(m.id || ''),
+          name: String(m.name || ''),
+          isEmbedding: Boolean(m.isEmbedding)
+        }))
+        return this.builtinModelCatalog || []
       }
-    } catch (err) {
+    } catch (err: any) {
+      if (err?.code === 'ENOENT') return []
       logger.debug(
         LogCategory.SYSTEM,
         '[EngineBridge] 从本地 model_zh-CN.json 加载 catalog 失败:',
@@ -2280,7 +2279,7 @@ export class EngineBridgeService {
             !hotOverride ||
             path.resolve(hotOverride).toLowerCase() !== path.resolve(exePath).toLowerCase()
           if (isUsingBaseline) {
-            const check = verifyBaselineCompanions('firefly-ai-engine', exePath)
+            const check = await verifyBaselineCompanions('firefly-ai-engine', exePath)
             if (!check.ok) {
               const detail = check.errors.join('; ')
               engineHotUpdateService.markBaselineDegraded('firefly-ai-engine', detail)

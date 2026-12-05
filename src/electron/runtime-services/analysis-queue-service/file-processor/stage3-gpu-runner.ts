@@ -147,7 +147,7 @@ export async function runStage3GpuPhase(
     )
     try {
       fileFingerprint = await calculateFileFingerprint(filePath)
-      const stats = currentStats || fs.statSync(filePath)
+      const stats = currentStats || (await fs.promises.stat(filePath))
       const { fileType: initialFileType, smartName: initialSmartName } = getEnhancedFileInfo(
         path.basename(filePath),
         item.type,

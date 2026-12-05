@@ -448,8 +448,11 @@ export async function runStage2Perception(
       thumbnailRelativePath = thumbPath
     } else if (
       generatedThumbnailOutPath &&
-      fs.existsSync(generatedThumbnailOutPath) &&
-      rootWorkspaceDir
+      rootWorkspaceDir &&
+      (await fs.promises
+        .access(generatedThumbnailOutPath)
+        .then(() => true)
+        .catch(() => false))
     ) {
       thumbnailRelativePath = path.relative(rootWorkspaceDir.path, generatedThumbnailOutPath)
     }
@@ -457,7 +460,7 @@ export async function runStage2Perception(
 
   // 封面降级：当无 markitdownserver 封面时正确降级为 anydoc 最大图片（根据 width * height 选出尺寸最大者）
   if (!thumbnailRelativePath && rootWorkspaceDir) {
-    thumbnailRelativePath = resolveAnydocFallbackCover({
+    thumbnailRelativePath = await resolveAnydocFallbackCover({
       assets: anydocResult?.assets,
       filePath,
       rootWorkspacePath: rootWorkspaceDir.path
@@ -468,7 +471,7 @@ export async function runStage2Perception(
   // 记录标准 contentExtraction 阶段耗时 (取 Omni 并行最大耗时或实际耗时)
   timer.record('contentExtraction', markitdownBenchmark?.totalMs || anydocDurationMs)
 
-  const stats = currentStats || fs.statSync(filePath)
+  const stats = currentStats || (await fs.promises.stat(filePath))
 
   const effectiveMimeType = magikaCategory?.mime_type || getMimeType(enhancedFileType)
 
