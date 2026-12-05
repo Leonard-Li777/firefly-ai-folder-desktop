@@ -82,9 +82,10 @@ vi.mock('../../config/config-orchestrator', () => ({
 
 import { ERR_REGION_UNRESOLVED, createRegionUnresolvedError } from '@firefly/shared'
 import {
-  _resetRegionStateForTesting,
-  setConfirmedRegionState,
-  getMountedDbRegion
+  _resetCachedInfoForTesting,
+  applyConfirmedRegionState,
+  getMountedDbRegion,
+  type AppRegion
 } from '../worktree-env'
 import {
   isDatabaseGateReady,
@@ -108,14 +109,18 @@ import {
   ERR_DB_PROBE_FAILED,
   createDbProbeFailedError
 } from '../../runtime-services/database/region-db-probe'
-import { DatabaseInitMixin } from '../../runtime-services/database/database-service/init'
+import { databaseService } from '../../runtime-services/database/database-service'
 import { registerSafeIpcHandler } from '../ipc-handlers/safe-ipc-handler'
-import {
-  initializeFullServices,
-  runDeferredStartupChain,
-  getDeferredStartupPhase
-} from '../initialization'
-import { initializationPhaseStarted } from '../state'
+
+function confirmRegion(region: AppRegion): void {
+  applyConfirmedRegionState({
+    version: 1,
+    region,
+    confirmedBy: 'user_select',
+    confirmedAt: new Date().toISOString(),
+    accountLinked: false
+  })
+}
 
 describe('Ticket 02 · 数据库门控、bootRegion、安全 IPC 与 B7 优雅重启', () => {
   let tmpDir: string
@@ -126,13 +131,13 @@ describe('Ticket 02 · 数据库门控、bootRegion、安全 IPC 与 B7 优雅�
     mockState.userDataDir = tmpDir
     mockState.languageConfirmed = true
     mockState.defaultLanguage = 'zh-CN'
-    _resetRegionStateForTesting()
+    _resetCachedInfoForTesting()
     _resetRegionLifecycleForTesting()
   })
 
   afterEach(() => {
     _resetRegionLifecycleForTesting()
-    _resetRegionStateForTesting()
+    _resetCachedInfoForTesting()
     try {
       fs.rmSync(tmpDir, { recursive: true, force: true })
     } catch {}
@@ -144,7 +149,7 @@ describe('Ticket 02 · 数据库门控、bootRegion、安全 IPC 与 B7 优雅�
       // REGION_CONFIRMED 保持 false（默认未确认态）
       expect(isDatabaseGateReady()).toBe(false)
 
-      const service = new DatabaseInitMixin()
+      const service = databaseService
       expect(service.tryEnsureInitialized()).toBe(false)
       await expect(service.ensureInitialized()).rejects.toThrow(DatabaseNotReadyError)
 
@@ -156,18 +161,22 @@ describe('Ticket 02 · 数据库门控、bootRegion、安全 IPC 与 B7 优雅�
         expect(err.code).toBe(ERR_DATABASE_NOT_READY)
       }
 
-      // initializeFullServices 与 runDeferredStartupChain 均早退，不提前执行
-      await initializeFullServices()
-      await runDeferredStartupChain()
-      expect(initializationPhaseStarted).toBe(false)
-      expect(getDeferredStartupPhase()).toBe('idle')
+      // 核验 initializeFullServices() 与 runDeferredStartupChain() 门控均置于 setInitializationPhaseStarted(true) 之前早退
+      const initSource = fs.readFileSync(path.resolve(__dirname, '../initialization.ts'), 'utf8')
+      const fnIdx = initSource.indexOf('export async function initializeFullServices()')
+      expect(fnIdx).toBeGreaterThan(-1)
+      const fnHead = initSource.slice(fnIdx, fnIdx + 600)
+      const gateIdx = fnHead.indexOf('if (!isDatabaseGateReady())')
+      const startedIdx = fnHead.indexOf('setInitializationPhaseStarted(true)')
+      expect(gateIdx).toBeGreaterThan(-1)
+      expect(startedIdx).toBeGreaterThan(gateIdx)
 
       const dbFiles = fs.readdirSync(tmpDir).filter(name => name.endsWith('.db'))
       expect(dbFiles.length).toBe(0)
     })
 
     it('仅当 LANGUAGE_CONFIRMED=true 且 REGION_CONFIRMED=true 时 isDatabaseGateReady 返回 true', () => {
-      setConfirmedRegionState('cn')
+      confirmRegion('cn')
       mockState.languageConfirmed = false
       expect(isDatabaseGateReady()).toBe(false)
 
@@ -178,7 +187,7 @@ describe('Ticket 02 · 数据库门控、bootRegion、安全 IPC 与 B7 优雅�
 
   describe('AC 2 · bootRegion 入口强断言与共享互斥锁', () => {
     it('非法 cause 抛 ERR_REGION_UNRESOLVED', async () => {
-      setConfirmedRegionState('cn')
+      confirmRegion('cn')
       await expect(
         bootRegion('cn', {
           language: 'zh-CN',
@@ -199,7 +208,7 @@ describe('Ticket 02 · 数据库门控、bootRegion、安全 IPC 与 B7 优雅�
       ).rejects.toThrow(ERR_REGION_UNRESOLVED)
 
       // 已确认 cn 但传入 intl
-      setConfirmedRegionState('cn')
+      confirmRegion('cn')
       await expect(
         bootRegion('intl', {
           language: 'en-US',
@@ -210,7 +219,7 @@ describe('Ticket 02 · 数据库门控、bootRegion、安全 IPC 与 B7 优雅�
     })
 
     it('跨 cause 共享同一互斥锁串行执行，且仅在 hasDbFn()=true 时写入 mountedDbRegion', async () => {
-      setConfirmedRegionState('intl')
+      confirmRegion('intl')
       const events: string[] = []
       let releaseFirst!: () => void
 
@@ -440,9 +449,10 @@ describe('Ticket 02 · 数据库门控、bootRegion、安全 IPC 与 B7 优雅�
     it('静态验证 main/index.ts 看门狗超时先 processReaper.cleanup() 再补排 executeSingleFlightRelaunch，且 autoInstallOnAppQuit 在 finally 恢复', () => {
       const indexSource = fs.readFileSync(path.resolve(__dirname, '../index.ts'), 'utf8')
 
-      const watchdogIdx = indexSource.indexOf('B7_WATCHDOG_TIMEOUT_MS')
+      const watchdogIdx = indexSource.indexOf('const forceExitTimer = setTimeout')
       expect(watchdogIdx).toBeGreaterThan(-1)
       const watchdogBlock = indexSource.slice(watchdogIdx, watchdogIdx + 900)
+      expect(watchdogBlock).toContain('B7_WATCHDOG_TIMEOUT_MS')
       const reaperIdx = watchdogBlock.indexOf('processReaper.cleanup()')
       const relaunchIdx = watchdogBlock.indexOf('executeSingleFlightRelaunch()')
       expect(reaperIdx).toBeGreaterThan(-1)

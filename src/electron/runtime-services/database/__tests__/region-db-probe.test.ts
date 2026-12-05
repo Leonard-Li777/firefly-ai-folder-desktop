@@ -36,7 +36,21 @@ import {
   checkPeerRegionDataPresenceAsync
 } from '../region-db-probe'
 import { resolveAndMigrateDatabasePath } from '../database'
-import { _resetRegionStateForTesting, setConfirmedRegionState } from '../../../main/worktree-env'
+import {
+  _resetCachedInfoForTesting,
+  applyConfirmedRegionState,
+  type AppRegion
+} from '../../../main/worktree-env'
+
+function confirmRegion(region: AppRegion): void {
+  applyConfirmedRegionState({
+    version: 1,
+    region,
+    confirmedBy: 'user_select',
+    confirmedAt: new Date().toISOString(),
+    accountLinked: false
+  })
+}
 
 function createTempDir(prefix: string): string {
   return fs.mkdtempSync(path.join(os.tmpdir(), prefix))
@@ -64,7 +78,7 @@ describe('Ticket 02 · 分区数据库路径与只读探库/隔离/对侧三态�
 
   beforeEach(() => {
     vi.clearAllMocks()
-    _resetRegionStateForTesting()
+    _resetCachedInfoForTesting()
     tmpDir = createTempDir('firefly-region-db-probe-')
   })
 
@@ -89,7 +103,7 @@ describe('Ticket 02 · 分区数据库路径与只读探库/隔离/对侧三态�
     })
 
     it('未传 region 但已确认区域时返回对应区域主库路径', () => {
-      setConfirmedRegionState('intl')
+      confirmRegion('intl')
       expect(resolveAndMigrateDatabasePath(tmpDir)).toBe(
         path.join(tmpDir, 'firefly-ai-folder_v4_intl.db')
       )
@@ -144,7 +158,9 @@ describe('Ticket 02 · 分区数据库路径与只读探库/隔离/对侧三态�
       expect(fs.existsSync(dbPath)).toBe(true)
       expect(fs.existsSync(`${dbPath}-wal`)).toBe(true)
       expect(fs.existsSync(`${dbPath}-shm`)).toBe(true)
-      expect(fs.readdirSync(tmpDir).filter(f => f.includes('.incomplete-') || f.includes('.corrupt-'))).toEqual([])
+      expect(
+        fs.readdirSync(tmpDir).filter(f => f.includes('.incomplete-') || f.includes('.corrupt-'))
+      ).toEqual([])
     })
 
     it('缺 genesis_complete 标记时返回 incomplete 并隔离为 *.incomplete-<ts>', async () => {
