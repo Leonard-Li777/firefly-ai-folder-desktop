@@ -1822,7 +1822,6 @@ export default {
   '9508': 'Opcional',
   '9521': 'La interfaz no existe',
   '9533': 'Política de privacidad',
-  '9544': 'Canal oficial de telegram',
   '9545': 'Aún no hay resultados de reconocimiento OCR',
   '9607': 'Ligero',
   '9608': 'Soporta operación de CPU',
@@ -4044,7 +4043,6 @@ export default {
     'Pegue el árbol de directorio Markdown generado por el modelo grande externo y el lado derecho se analizará en tiempo real; la primera línea admite el reconocimiento automático con [nombre del directorio virtual: xxxx]',
   '21815':
     'Escriba o pegue libremente el árbol de directorios en formato Markdown. El lado derecho se analizará y obtendrá una vista previa en tiempo real. Una vez satisfecho, ingrese al ajuste fino.',
-  '21816': 'Volver a la guía externa de IA',
   '21817': 'Se utilizará como nombre de la carpeta física final',
   '21818': 'Organización de estrategia y árbol de directorios de Markdown',
   '21819':
@@ -4124,7 +4122,6 @@ export default {
   '21886': 'Aproveche el modelo externo grande',
   '21887':
     'No es necesario consumir energía informática de hardware local, enviar la palabra de solicitud de función de archivo actual a una planificación de modelo grande externa e importarla con un clic después de la generación.',
-  '21888': 'Selección del modo de retorno',
   '21889': 'Solicitar palabra para el retrato del archivo actual',
   '21890': 'Archivos a clasificar',
   '21892': 'Copie las palabras de solicitud con un solo clic',
@@ -10789,8 +10786,6 @@ export default {
   '31775':
     'Los {count} archivos seleccionados se moverán a la papelera. Esta operación es una limpieza de archivos destructiva, verifique y confirme.',
   '31776': 'Confirmar mover a la papelera de reciclaje',
-  '31777': 'Modo mosaico (muestra todos los archivos jerárquicos)',
-  '31778': 'Teja',
   '31779':
     'Aún no ha seleccionado el paquete de instalación, simplemente haga clic en el botón a continuación para seleccionarlo nuevamente.',
   '31780': 'Esperando la selección del paquete de instalación sin conexión',
@@ -11135,7 +11130,6 @@ export default {
   '32692': 'Debe actualizar la aplicación para continuar usando la etiqueta AI',
   '32693': 'El servicio de reconocimiento visual devolvió un error; inténtelo de nuevo más tarde',
   '32694': 'El reconocimiento visual falló temporalmente; inténtelo de nuevo más tarde',
-  '32695': '...',
   '32696':
     'El preprocesamiento de este vídeo tardó demasiado y el reconocimiento visual se pausó. Puedes reintentarlo más tarde.',
   '32697':
@@ -11813,6 +11807,18 @@ export default {
   '35499': 'La interfaz de enlace del dispositivo no está lista',
   '35500':
     'La generación del código QR de WeChat no se completa; haga clic en Actualizar para intentarlo nuevamente.',
+  '35586': 'Proceder a salir y cancelar la migración.',
+  '35587': 'Sigue corriendo',
+  '35588': 'Migrar directorio de complementos',
+  '35589':
+    'La migración del directorio está en curso. Cerrar el software cancelará la migración y revertirá automáticamente los datos copiados. ¿Está seguro de que desea continuar saliendo?',
+  '35590': 'Analizador de perspectiva y profundidad del borrador de diseño',
+  '35591':
+    '[Buscar borradores de diseño sin instalar software de diseño] Comprenda directamente las capas, mesas de trabajo y contenido de texto en borradores de diseño como PSD e AI, y busque archivos instantáneamente por nombre de capa o texto dentro del borrador, sin ninguna carga informática adicional.',
+  '35592': '...',
+  '35593': 'Abrir ventana principal',
+  '35594': 'No se agregó ningún directorio de trabajo',
+  '35596': 'Abandonar',
   '36052': 'Biblioteca de diseño UI/UX',
   '36059': '03-Token de diseño y variables',
   '36063': '03-Ilustraciones y materiales de pegatinas.',
@@ -13360,7 +13366,6 @@ export default {
     'Habilitar solo significa que está permitido ayudar a descifrar libros de contraseñas comunes o páginas de detalles en este directorio para descifrarlos manualmente, y sus archivos confidenciales no se descifrarán automáticamente por fuerza bruta.',
   '38498': 'Dictado de voz',
   '38499': 'Identificación de seguridad de contenido',
-  '38501': 'Analizador de perspectiva y profundidad del borrador de diseño',
   '38502': 'Reconocimiento de caracteres fotográficos',
   '38503': 'Marca de objeto de imagen',
   '38504': 'Asistente de descifrado de archivos cifrados',

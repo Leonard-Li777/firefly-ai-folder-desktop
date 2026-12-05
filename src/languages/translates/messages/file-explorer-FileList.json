@@ -885,7 +885,7 @@
     "fr-FR": "Mon fichier n'est pas dans la liste ? Essayez de modifier",
     "ko-KR": "내 파일이 목록에 없나요? 수정해 보세요",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/FileAdmissionNoticeBar.tsx(2622-2640)"
+      "src/renderer/components/file-explorer/FileList/components/FileAdmissionNoticeBar.tsx(2667-2685)"
     ],
     "$id": 32292,
     "$reviewed": {
@@ -911,7 +911,7 @@
     "fr-FR": "Règles d'accès et d'inclusion aux fichiers",
     "ko-KR": "파일 액세스 및 포함 규칙",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/FileAdmissionNoticeBar.tsx(3012-3025)"
+      "src/renderer/components/file-explorer/FileList/components/FileAdmissionNoticeBar.tsx(3073-3086)"
     ],
     "$id": 32293,
     "$reviewed": {
@@ -937,7 +937,7 @@
     "fr-FR": "Compris",
     "ko-KR": "확인",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/FileAdmissionNoticeBar.tsx(3386-3393)"
+      "src/renderer/components/file-explorer/FileList/components/FileAdmissionNoticeBar.tsx(3463-3470)"
     ],
     "$id": 32294,
     "$reviewed": {
@@ -963,8 +963,8 @@
     "fr-FR": "Fermer",
     "ko-KR": "닫기",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/FileAdmissionNoticeBar.tsx(3561-3567)",
-      "src/renderer/components/file-explorer/FileList/components/FileAdmissionNoticeBar.tsx(3587-3593)"
+      "src/renderer/components/file-explorer/FileList/components/FileAdmissionNoticeBar.tsx(3638-3644)",
+      "src/renderer/components/file-explorer/FileList/components/FileAdmissionNoticeBar.tsx(3664-3670)"
     ],
     "$id": 32295,
     "$reviewed": {
@@ -1388,7 +1388,7 @@
     "fr-FR": "Fichier inconnu",
     "ko-KR": "알 수 없는 파일",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/GridCell.tsx(23659-23667)",
+      "src/renderer/components/file-explorer/FileList/components/GridCell.tsx(23664-23672)",
       "src/renderer/components/file-explorer/FileList/components/VirtualMasonryView.tsx(11518-11526)",
       "src/renderer/components/file-explorer/FileList/components/VirtualRowRenderer.tsx(26839-26847)"
     ],
@@ -1803,7 +1803,7 @@
     "fr-FR": "Description de l'IA",
     "ko-KR": "AI 설명",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(34835-34843)"
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(34836-34844)"
     ],
     "$id": 22003,
     "$reviewed": {
@@ -1829,7 +1829,7 @@
     "fr-FR": "L'analyse approfondie de l'IA n'a pas été effectuée, appuyez sur le nom du fichier",
     "ko-KR": "인공 지능에 대한 심층 분석이 수행되지 않은,파일 이름을 누르십시오",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(35215-35237)"
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(35216-35238)"
     ],
     "$id": 20126,
     "$reviewed": {
@@ -1855,7 +1855,7 @@
     "fr-FR": "Soumis",
     "ko-KR": "제출",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(35707-35714)"
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(35708-35715)"
     ],
     "$id": 21282,
     "$reviewed": {
@@ -1881,7 +1881,7 @@
     "fr-FR": "Analyser immédiatement",
     "ko-KR": "즉시 분석",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(35718-35726)",
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(35719-35727)",
       "src/renderer/components/file-explorer/FileList/hooks/useFileListContextMenu.ts(11316-11324)"
     ],
     "$id": 8544,
@@ -1908,7 +1908,7 @@
     "fr-FR": "Aucune information contextuelle supplémentaire",
     "ko-KR": "추가 상황 정보 없음",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(37275-37287)"
+      "src/renderer/components/file-explorer/FileList/components/SearchListCard.tsx(37276-37288)"
     ],
     "$id": 22004,
     "$reviewed": {

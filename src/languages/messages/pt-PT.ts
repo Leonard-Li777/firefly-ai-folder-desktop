@@ -1807,7 +1807,6 @@ export default {
   '9508': 'Opcional',
   '9521': 'Interface não existe',
   '9533': 'Política de Privacidade',
-  '9544': 'Canal oficial do Telegram',
   '9545': 'Ainda não há resultados de reconhecimento de OCR',
   '9607': 'Leve',
   '9608': 'Suporte à operação da CPU',
@@ -4009,7 +4008,6 @@ export default {
     'Cole a árvore de diretórios Markdown gerada pelo grande modelo externo e o lado direito será analisado em tempo real; a primeira linha suporta reconhecimento automático com [nome do diretório virtual: xxxx]',
   '21815':
     'Escreva ou cole livremente a árvore de diretórios no formato Markdown. O lado direito será analisado e visualizado em tempo real. Quando estiver satisfeito, entre no ajuste fino.',
-  '21816': 'Retornar à orientação externa de IA',
   '21817': 'Será usado como o nome da pasta física final',
   '21818': 'Organização de estratégia e árvore de diretórios Markdown',
   '21819':
@@ -4089,7 +4087,6 @@ export default {
   '21886': 'Alavancar o modelo externo de grandes dimensões',
   '21887':
     'Não há necessidade de consumir poder de computação de hardware local, Enviar A Palavra de prompt de recurso de arquivo atual para um planejamento de modelo grande externo e importá-lo com um clique após a geração.',
-  '21888': 'Selecção do modo de retorno',
   '21889': 'Palavra de alerta para o retrato do ficheiro actual',
   '21890': 'Ficheiros a resolver',
   '21892': 'Copiar palavras rápidas com um clique',
@@ -10736,8 +10733,6 @@ export default {
   '31775':
     'Os arquivos {count} selecionados serão movidos para a lixeira. Esta operação é uma limpeza destrutiva de arquivos, verifique e confirme.',
   '31776': 'Confirme a mudança para a lixeira',
-  '31777': 'Modo lado a lado (exibir todos os arquivos hierárquicos)',
-  '31778': 'Telha',
   '31779':
     'Você ainda não selecionou o pacote de instalação, basta clicar no botão abaixo para selecioná-lo novamente.',
   '31780': 'Aguardando seleção do pacote de instalação offline',
@@ -11073,7 +11068,6 @@ export default {
   '32692': 'Você precisa atualizar o aplicativo para continuar usando a tag AI',
   '32693': 'O serviço de reconhecimento visual devolveu um erro; tente novamente mais tarde',
   '32694': 'O reconhecimento visual falhou temporariamente; tente novamente mais tarde',
-  '32695': '...',
   '32696':
     'O pré-processamento deste vídeo demorou demasiado e o reconhecimento visual foi pausado. Pode tentar novamente mais tarde.',
   '32697':
@@ -11740,6 +11734,18 @@ export default {
   '35499': 'A interface de vinculação de dispositivo não está pronta',
   '35500':
     'A geração do código QR do WeChat não foi concluída. Clique em Atualizar para tentar novamente.',
+  '35586': 'Prossiga para sair e cancelar a migração',
+  '35587': 'Continue correndo',
+  '35588': 'Migrando diretório de plugins',
+  '35589':
+    'A migração de diretório está em andamento. Fechar o software abortará a migração e reverterá automaticamente os dados copiados. Tem certeza de que deseja continuar saindo?',
+  '35590': 'Analisador de perspectiva e profundidade do projecto de projecto',
+  '35591':
+    '[Pesquise rascunhos de design sem instalar software de design] Entenda diretamente as camadas, pranchetas e conteúdo de texto em rascunhos de design, como PSD e AI, e pesquise arquivos instantaneamente por nome de camada ou texto dentro do rascunho, sem qualquer sobrecarga adicional do computador.',
+  '35592': '...',
+  '35593': '打开主窗口',
+  '35594': 'Nenhum diretório de trabalho adicionado',
+  '35596': 'Desistir',
   '36052': 'Biblioteca de design UI/UX',
   '36059': '03-Token de Design e Variáveis',
   '36063': '03-Ilustrações e materiais adesivos',
@@ -13283,7 +13289,6 @@ export default {
     'Habilitar significa apenas que é permitido ajudar a descriptografar livros de senhas comuns ou páginas de detalhes neste diretório para descriptografar manualmente, e seus arquivos confidenciais não serão automaticamente crackeados por força bruta.',
   '38498': 'Ditado de voz',
   '38499': 'Identificação de segurança de conteúdo',
-  '38501': 'Analisador de perspectiva e profundidade do projecto de projecto',
   '38502': 'Reconhecimento de caracteres fotográficos',
   '38503': 'Marca do objecto da imagem',
   '38504': 'Assistente de desencriptação de ficheiros encriptados',

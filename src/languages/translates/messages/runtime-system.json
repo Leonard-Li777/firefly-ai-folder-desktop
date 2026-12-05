@@ -270,6 +270,69 @@
       "ru-RU": "1a3b4322"
     }
   },
+  "打开主窗口": {
+    "en-US": "Open main window",
+    "es-ES": "Abrir ventana principal",
+    "ar-EG": "فتح النافذة الرئيسية",
+    "pt-PT": "打开主窗口",
+    "ru-RU": "Открыть главное окно",
+    "ja-JP": "メインウィンドウを開く",
+    "de-DE": "Hauptfenster öffnen",
+    "fr-FR": "Ouvrir la fenêtre principale",
+    "ko-KR": "메인 창 열기",
+    "$files": ["src/electron/runtime-services/system/tray-service.ts(2713-2722)"],
+    "$id": 35593
+  },
+  "未添加工作目录": {
+    "en-US": "No working directory added",
+    "es-ES": "No se agregó ningún directorio de trabajo",
+    "ar-EG": "لم تتم إضافة أي دليل عمل",
+    "pt-PT": "Nenhum diretório de trabalho adicionado",
+    "ru-RU": "Рабочий каталог не добавлен",
+    "ja-JP": "作業ディレクトリが追加されていません",
+    "de-DE": "Kein Arbeitsverzeichnis hinzugefügt",
+    "fr-FR": "Aucun répertoire de travail ajouté",
+    "ko-KR": "작업 디렉터리가 추가되지 않았습니다.",
+    "$files": ["src/electron/runtime-services/system/tray-service.ts(2907-2918)"],
+    "$id": 35594
+  },
+  "设置": {
+    "en-US": "Set up",
+    "es-ES": "Ajustes",
+    "ar-EG": "يثبت",
+    "pt-PT": "Configurar",
+    "ru-RU": "Настройки",
+    "ja-JP": "セットアップ",
+    "de-DE": "Aufstellen",
+    "fr-FR": "Installation",
+    "ko-KR": "설정",
+    "$files": ["src/electron/runtime-services/system/tray-service.ts(3750-3756)"],
+    "$id": 35595,
+    "$reviewed": {
+      "ar-EG": "b2a4e7d0",
+      "de-DE": "dca2b88d",
+      "en-US": "a5041fda",
+      "es-ES": "9751f876",
+      "fr-FR": "c81b79df",
+      "ja-JP": "4cd203c0",
+      "ko-KR": "c14a567e",
+      "pt-PT": "9b22298b",
+      "ru-RU": "7f17c7c6"
+    }
+  },
+  "退出": {
+    "en-US": "Quit",
+    "es-ES": "Abandonar",
+    "ar-EG": "يترك",
+    "pt-PT": "Desistir",
+    "ru-RU": "покидать",
+    "ja-JP": "やめる",
+    "de-DE": "Aufhören",
+    "fr-FR": "Quitter",
+    "ko-KR": "그만두다",
+    "$files": ["src/electron/runtime-services/system/tray-service.ts(4030-4036)"],
+    "$id": 35596
+  },
   "当前软件缺少本地校验组件，无法确认离线包完整性，请重新安装软件后再试": {
     "en-US": "The current software lacks local verification components and cannot confirm the integrity of the offline package. Please reinstall the software and try again.",
     "es-ES": "El software actual carece de componentes de verificación locales y no puede confirmar la integridad del paquete sin conexión. Reinstale el software e inténtelo de nuevo.",

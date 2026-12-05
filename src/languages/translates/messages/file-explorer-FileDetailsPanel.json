@@ -348,10 +348,10 @@
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(16781-16787)",
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(24348-24354)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(35690-35696)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(44787-44793)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(52443-52449)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(58070-58076)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(35773-35779)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(44870-44876)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(52695-52701)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(58322-58328)",
       "src/renderer/components/file-explorer/FileDetailsPanel/index.tsx(14394-14400)"
     ],
     "$id": 8406,
@@ -672,7 +672,7 @@
       "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardSummary.tsx(8259-8267)",
       "src/renderer/components/file-explorer/FileDetailsPanel/cards/DetailsCardSummary.tsx(9476-9484)",
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(1966-1974)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(42849-42857)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(42932-42940)"
     ],
     "$id": 10727,
     "$reviewed": {
@@ -1057,7 +1057,7 @@
     "fr-FR": "Analyser les caractéristiques du répertoire pour guider l'analyse ultérieure des fichiers dans le répertoire",
     "ko-KR": "디렉터리 특성을 분석하여 디렉터리에 있는 파일의 후속 분석을 안내합니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DetailsBottomActions.tsx(2859-2883)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DetailsBottomActions.tsx(2852-2876)"
     ],
     "$id": 8391,
     "$reviewed": {
@@ -1083,7 +1083,7 @@
     "fr-FR": "Portrait de catalogue",
     "ko-KR": "카탈로그 초상화",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DetailsBottomActions.tsx(3222-3230)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DetailsBottomActions.tsx(3215-3223)"
     ],
     "$id": 8393,
     "$reviewed": {
@@ -1109,7 +1109,7 @@
     "fr-FR": "Analyser les fichiers dans tout le répertoire",
     "ko-KR": "전체 디렉터리의 파일 분석",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DetailsBottomActions.tsx(3604-3618)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DetailsBottomActions.tsx(3590-3604)"
     ],
     "$id": 8394,
     "$reviewed": {
@@ -1135,8 +1135,8 @@
     "fr-FR": "Réanalyser",
     "ko-KR": "재분석",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DetailsBottomActions.tsx(3916-3924)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DetailsBottomActions.tsx(4755-4763)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DetailsBottomActions.tsx(3902-3910)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DetailsBottomActions.tsx(4734-4742)"
     ],
     "$id": 8395,
     "$reviewed": {
@@ -1162,7 +1162,7 @@
     "fr-FR": "Analyser les sous-fichiers",
     "ko-KR": "하위 파일 분석",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DetailsBottomActions.tsx(3946-3955)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DetailsBottomActions.tsx(3932-3941)"
     ],
     "$id": 41095,
     "$reviewed": {
@@ -1188,7 +1188,7 @@
     "fr-FR": "Analyser immédiatement",
     "ko-KR": "즉시 분석",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DetailsBottomActions.tsx(4783-4791)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DetailsBottomActions.tsx(4762-4770)"
     ],
     "$id": 8396,
     "$reviewed": {
@@ -1214,7 +1214,7 @@
     "fr-FR": "Effacer les résultats d'analyse",
     "ko-KR": "분석 결과 초기화",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DetailsBottomActions.tsx(5201-5211)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DetailsBottomActions.tsx(5180-5190)"
     ],
     "$id": 8398,
     "$reviewed": {
@@ -1531,7 +1531,7 @@
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(1231-1239)",
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(1296-1304)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(42591-42599)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(42674-42682)"
     ],
     "$id": 8370,
     "$reviewed": {
@@ -1610,7 +1610,7 @@
     "ko-KR": "수정일",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(1404-1412)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(42368-42376)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(42451-42459)"
     ],
     "$id": 10718,
     "$reviewed": {
@@ -1690,7 +1690,7 @@
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(1589-1595)",
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(2272-2278)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(42679-42685)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(42762-42768)"
     ],
     "$id": 9453,
     "$reviewed": {
@@ -1743,7 +1743,7 @@
     "ko-KR": "작가",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(1673-1679)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(42774-42780)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(42857-42863)"
     ],
     "$id": 9450,
     "$reviewed": {
@@ -1876,7 +1876,7 @@
     "ko-KR": "생성일",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(1951-1959)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(42450-42458)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(42533-42541)"
     ],
     "$id": 10726,
     "$reviewed": {
@@ -2761,8 +2761,8 @@
     "ko-KR": "편집하다",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(16791-16797)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(35700-35706)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(52453-52459)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(35783-35789)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(52705-52711)"
     ],
     "$id": 8419,
     "$reviewed": {
@@ -2815,7 +2815,7 @@
     "ko-KR": "분석 모드 전환",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(18146-18156)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(53939-53949)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(54191-54201)"
     ],
     "$id": 20370,
     "$reviewed": {
@@ -2842,8 +2842,8 @@
     "ko-KR": "원천:",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(20006-20012)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(37627-37633)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(56113-56119)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(37710-37716)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(56365-56371)"
     ],
     "$id": 10739,
     "$reviewed": {
@@ -3292,8 +3292,8 @@
     "ko-KR": "절약",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(24935-24942)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(45429-45436)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(58732-58739)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(45512-45519)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(58984-58991)"
     ],
     "$id": 8421,
     "$reviewed": {
@@ -3320,8 +3320,8 @@
     "ko-KR": "저장",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(25052-25058)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(45558-45564)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(58867-58873)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(45641-45647)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(59119-59125)"
     ],
     "$id": 8422,
     "$reviewed": {
@@ -3492,7 +3492,7 @@
     "ko-KR": "카탈로그 이미지를 통해 자동으로 다시 생성 가능",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(30815-30832)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(61194-61211)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(61446-61463)"
     ],
     "$id": 8415,
     "$reviewed": {
@@ -3519,7 +3519,7 @@
     "ko-KR": "AI 제안",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(31104-31112)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(61613-61621)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(61865-61873)"
     ],
     "$id": 10742,
     "$reviewed": {
@@ -3546,7 +3546,7 @@
     "ko-KR": "이 AI 제안을 채택하고 공식 출시하세요.",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(31679-31695)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(62339-62355)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(62591-62607)"
     ],
     "$id": 10743,
     "$reviewed": {
@@ -3573,7 +3573,7 @@
     "ko-KR": "제안을 채택하다",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(31839-31847)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(62517-62525)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(62769-62777)"
     ],
     "$id": 10744,
     "$reviewed": {
@@ -3599,7 +3599,7 @@
     "fr-FR": "Configuration avancée",
     "ko-KR": "고급 구성",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(32868-32876)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(32928-32936)"
     ],
     "$id": 11632,
     "$reviewed": {
@@ -3625,7 +3625,7 @@
     "fr-FR": "Attributs supplémentaires, stratégie d'analyse de l'IA",
     "ko-KR": "추가 속성,인공 지능 분석 전략",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(33002-33017)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(33076-33091)"
     ],
     "$id": 11633,
     "$reviewed": {
@@ -3651,7 +3651,7 @@
     "fr-FR": "Réduire",
     "ko-KR": "접기",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(33202-33208)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(33285-33291)"
     ],
     "$id": 11634,
     "$reviewed": {
@@ -3677,7 +3677,7 @@
     "fr-FR": "Développer",
     "ko-KR": "확장하다",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(33212-33218)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(33295-33301)"
     ],
     "$id": 11635,
     "$reviewed": {
@@ -3703,7 +3703,7 @@
     "fr-FR": "Pièces jointes intelligentes aux noms de fichiers",
     "ko-KR": "스마트 파일 이름 첨부",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(33990-34003)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(34073-34086)"
     ],
     "$id": 10752,
     "$reviewed": {
@@ -3729,7 +3729,7 @@
     "fr-FR": "Une fois l'analyse du fichier terminée, le nom de fichier intelligent final est automatiquement généré selon le modèle, qui est un complément puissant au nom de fichier intelligent généré par l'IA, qui est plus rapide et plus contrôlable. Pour plus d'informations, veuillez vous référer à la fonction de renommage par lots de la page de l'organisation.",
     "ko-KR": "파일 분석이 완료되면 템플릿에 따라 최종 스마트 파일 이름이 자동으로 생성됩니다. 이는 AI가 생성한 스마트 파일 이름을 강력하게 보완하여 더 빠르고 제어하기 쉽습니다. 자세한 내용은 기관 페이지의 일괄 이름 바꾸기 기능을 참고하세요.",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(34634-34738)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(34717-34821)"
     ],
     "$id": 10753,
     "$reviewed": {
@@ -3755,7 +3755,7 @@
     "fr-FR": "Modifier les pièces jointes intelligentes des noms de fichiers",
     "ko-KR": "스마트 파일 이름 첨부 파일 편집",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(35372-35387)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(35455-35470)"
     ],
     "$id": 10754,
     "$reviewed": {
@@ -3781,7 +3781,7 @@
     "fr-FR": "Charger par défaut :",
     "ko-KR": "기본값 로드:",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(38263-38272)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(38346-38355)"
     ],
     "$id": 10755,
     "$reviewed": {
@@ -3807,7 +3807,7 @@
     "fr-FR": "Choisissez un modèle prédéfini à remplir rapidement...",
     "ko-KR": "빠르게 작성하려면 미리 설정된 템플릿을 선택하세요.",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(39282-39299)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(39365-39382)"
     ],
     "$id": 10756,
     "$reviewed": {
@@ -3833,7 +3833,7 @@
     "fr-FR": "Modèle clair (aucun attribut supplémentaire utilisé)",
     "ko-KR": "템플릿 지우기(추가 속성이 사용되지 않음)",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(39403-39421)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(39486-39504)"
     ],
     "$id": 10757,
     "$reviewed": {
@@ -3859,7 +3859,7 @@
     "fr-FR": "Expression de modèle (prend en charge l'édition manuelle gratuite)",
     "ko-KR": "템플릿 표현(무료 수동 편집 지원)",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(40116-40136)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(40199-40219)"
     ],
     "$id": 10758,
     "$reviewed": {
@@ -3885,7 +3885,7 @@
     "fr-FR": "Contenu clair",
     "ko-KR": "콘텐츠 지우기",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(40770-40778)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(40853-40861)"
     ],
     "$id": 10759,
     "$reviewed": {
@@ -3911,7 +3911,7 @@
     "fr-FR": "Par exemple : [{TAG:Type de fichier}]{SMART_NAME}_{MOD:AAAA-MM-JJ}",
     "ko-KR": "예: [{TAG:파일 유형}]{SMART_NAME}_{MOD:YYYY-MM-DD}",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(41225-41309)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(41308-41392)"
     ],
     "$id": 10760,
     "$reviewed": {
@@ -3937,7 +3937,7 @@
     "fr-FR": "Cliquez pour insérer rapidement une étiquette au curseur",
     "ko-KR": "커서에 레이블을 빠르게 삽입하려면 클릭하세요.",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(42050-42066)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(42133-42149)"
     ],
     "$id": 10761,
     "$reviewed": {
@@ -3963,7 +3963,7 @@
     "fr-FR": "Nom intelligent d'origine",
     "ko-KR": "원래 스마트 이름",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(42285-42294)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(42368-42377)"
     ],
     "$id": 10762,
     "$reviewed": {
@@ -3989,7 +3989,7 @@
     "fr-FR": "Numéro de série à deux chiffres",
     "ko-KR": "두 자리 일련번호",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(42526-42534)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(42609-42617)"
     ],
     "$id": 10763,
     "$reviewed": {
@@ -4015,7 +4015,7 @@
     "fr-FR": "Balise de type de fichier",
     "ko-KR": "파일 형식 태그",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(42612-42622)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(42695-42705)"
     ],
     "$id": 10764,
     "$reviewed": {
@@ -4041,7 +4041,7 @@
     "fr-FR": "Balise d'objet",
     "ko-KR": "제목 태그",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(42698-42706)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(42781-42789)"
     ],
     "$id": 10765,
     "$reviewed": {
@@ -4067,7 +4067,7 @@
     "fr-FR": "Prend en charge toute combinaison de suffixes personnalisés, de texte et de balises DSL",
     "ko-KR": "사용자 정의 접미사, 텍스트 및 DSL 태그의 모든 조합을 지원합니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(44305-44332)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(44388-44415)"
     ],
     "$id": 10766,
     "$reviewed": {
@@ -4093,7 +4093,7 @@
     "fr-FR": "Aucun modèle supplémentaire n'est utilisé (seul le nom intelligent d'origine est conservé)",
     "ko-KR": "추가 템플릿은 사용되지 않습니다. (원래 스마트 이름만 유지됩니다.)",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(47329-47351)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(47412-47434)"
     ],
     "$id": 10767,
     "$reviewed": {
@@ -4119,7 +4119,7 @@
     "fr-FR": "Personnaliser",
     "ko-KR": "사용자 정의",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(48030-48037)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(48113-48120)"
     ],
     "$id": 10768,
     "$reviewed": {
@@ -4145,7 +4145,7 @@
     "fr-FR": "Modèle actuel :",
     "ko-KR": "현재 템플릿:",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(48580-48589)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(48663-48672)"
     ],
     "$id": 10769,
     "$reviewed": {
@@ -4171,7 +4171,7 @@
     "fr-FR": "Si des modèles supplémentaires ne sont pas activés, le nom de fichier intelligent généré par AI sera utilisé directement.",
     "ko-KR": "추가 템플릿이 활성화되지 않은 경우 AI가 출력한 스마트 파일 이름이 직접 사용됩니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(49019-49048)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(49102-49131)"
     ],
     "$id": 10770,
     "$reviewed": {
@@ -4197,7 +4197,7 @@
     "fr-FR": "Réappliquez ce modèle de dénomination uniquement aux fichiers analysés directement sous le répertoire actuel",
     "ko-KR": "현재 디렉터리 바로 아래에 있는 구문 분석된 파일에만 이 이름 지정 템플릿을 다시 적용합니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(49792-49819)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(49898-49925)"
     ],
     "$id": 33532
   },
@@ -4212,7 +4212,7 @@
     "fr-FR": "Réappliquez ce modèle nommé pour les fichiers analysés dans le répertoire actuel et les sous-répertoires qui héritent de ce modèle",
     "ko-KR": "이 템플릿을 상속하는 현재 디렉터리 및 하위 디렉터리의 구문 분석된 파일에 대해 이 명명된 템플릿을 다시 적용합니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(49857-49890)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(49963-49996)"
     ],
     "$id": 33533
   },
@@ -4227,7 +4227,7 @@
     "fr-FR": "Candidature...",
     "ko-KR": "신청 중...",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(50331-50341)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(50583-50593)"
     ],
     "$id": 10772,
     "$reviewed": {
@@ -4253,7 +4253,7 @@
     "fr-FR": "Applique des propriétés supplémentaires aux fichiers analysés dans le répertoire actuel",
     "ko-KR": "현재 디렉터리의 구문 분석된 파일에 추가 속성을 적용합니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(50478-50499)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(50730-50751)"
     ],
     "$id": 10773,
     "$reviewed": {
@@ -4279,7 +4279,7 @@
     "fr-FR": "Applique des propriétés supplémentaires aux fichiers de sous-répertoire actuels et hérités",
     "ko-KR": "현재 및 상속된 하위 디렉터리 파일에 추가 속성을 적용합니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(50539-50561)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(50791-50813)"
     ],
     "$id": 33534
   },
@@ -4294,7 +4294,7 @@
     "fr-FR": "Stratégie d'analyse de l'IA",
     "ko-KR": "AI 분석 전략",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(51278-51288)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(51530-51540)"
     ],
     "$id": 8416,
     "$reviewed": {
@@ -4320,7 +4320,7 @@
     "fr-FR": "Niveau de confiance :",
     "ko-KR": "신뢰도:",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(51551-51560)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(51803-51812)",
       "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTabs.tsx(7467-7476)"
     ],
     "$id": 8417,
@@ -4347,7 +4347,7 @@
     "fr-FR": "Modifier la stratégie d'analyse de l'IA",
     "ko-KR": "AI 분석 전략 편집",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(52124-52136)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(52376-52388)"
     ],
     "$id": 8418,
     "$reviewed": {
@@ -4373,7 +4373,7 @@
     "fr-FR": "L'analyse actuelle est en mode standard. La stratégie d'analyse IA prend effet sous [Analyse avancée] ou [Analyse complète], la préconfiguration est supportée.",
     "ko-KR": "현재 표준 분석 모드입니다. AI 분석 전략은 [고급 분석] 또는 [전체 분석]에서 적용되며 사전 구성을 지원합니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(53275-53357)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(53527-53609)"
     ],
     "$id": 20371,
     "$reviewed": {
@@ -4399,7 +4399,7 @@
     "fr-FR": "Veuillez entrer la stratégie d'analyse de l'IA, par exemple en prêtant attention aux balises de fichiers, aux métadonnées, au aperçu du contenu et à d'autres exigences...",
     "ko-KR": "파일 태그, 메타데이터, 콘텐츠 개요 및 기타 요구 사항에 주의하는 등 AI 분석 전략을 입력하세요...",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(56631-56703)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(56883-56955)"
     ],
     "$id": 10740,
     "$reviewed": {
@@ -4425,7 +4425,7 @@
     "fr-FR": "Affecte les résultats de l'analyse des fichiers AI tels que : les balises, les descriptions, etc.",
     "ko-KR": "태그, 설명 등 AI 파일 분석 결과에 영향을 미칩니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(57571-57593)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(57823-57845)"
     ],
     "$id": 8420,
     "$reviewed": {
@@ -4451,7 +4451,7 @@
     "fr-FR": "Aucune stratégie d'analyse formelle n'est configurée (vous pouvez cliquer sur le coin supérieur droit pour modifier la saisie manuelle, ou adopter les suggestions d'IA ci-dessous)",
     "ko-KR": "공식적인 분석 전략이 구성되지 않았습니다. (오른쪽 상단을 클릭하여 수동 입력을 편집하거나 아래 AI 제안을 채택할 수 있습니다.)",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(59758-59834)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(60010-60086)"
     ],
     "$id": 10741,
     "$reviewed": {
@@ -4477,7 +4477,7 @@
     "fr-FR": "Balises recommandées",
     "ko-KR": "추천 태그",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(63318-63326)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(63570-63578)"
     ],
     "$id": 8433,
     "$reviewed": {
@@ -4503,7 +4503,7 @@
     "fr-FR": "Répartition des types de fichiers",
     "ko-KR": "파일 유형 분포",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(64545-64555)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(64797-64807)"
     ],
     "$id": 8434,
     "$reviewed": {
@@ -4529,7 +4529,7 @@
     "fr-FR": "Fichiers spéciaux :",
     "ko-KR": "특수 파일:",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(66091-66100)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(66343-66352)"
     ],
     "$id": 8435,
     "$reviewed": {
@@ -4555,7 +4555,7 @@
     "fr-FR": "Durée d'analyse :",
     "ko-KR": "분석 시간:",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(66772-66781)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(67024-67033)"
     ],
     "$id": 8436,
     "$reviewed": {
@@ -4773,7 +4773,7 @@
     "ko-KR": "비주얼 태그",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/TagList.tsx(1809-1817)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(28011-28019)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(28083-28091)"
     ],
     "$id": 19502,
     "$reviewed": {
@@ -4930,8 +4930,8 @@
     "fr-FR": "Analyse du portrait du catalogue terminée",
     "ko-KR": "카탈로그 세로 분석 완료",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(11350-11362)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(12523-12535)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(11432-11444)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(12605-12617)"
     ],
     "$id": 11455,
     "$reviewed": {
@@ -4957,8 +4957,8 @@
     "fr-FR": "Analyse terminée",
     "ko-KR": "분석 완료",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(11366-11374)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(12539-12547)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(11448-11456)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(12621-12629)"
     ],
     "$id": 8487,
     "$reviewed": {
@@ -4984,8 +4984,8 @@
     "fr-FR": "Échec de l'analyse : {}",
     "ko-KR": "분석 실패: {}",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(11459-11471)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(12607-12619)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(11541-11553)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(12689-12701)"
     ],
     "$id": 8488,
     "$reviewed": {
@@ -5011,12 +5011,12 @@
     "fr-FR": "Erreur inconnue",
     "ko-KR": "알 수 없는 오류",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(11491-11499)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(12643-12651)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(14442-14450)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(16809-16817)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(18083-18091)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(19346-19354)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(11573-11581)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(12725-12733)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(14524-14532)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(16891-16899)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(18165-18173)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(19428-19436)"
     ],
     "$id": 8489,
     "$reviewed": {
@@ -5042,7 +5042,7 @@
     "fr-FR": "Fichier ajouté à la file d'attente d'analyse, en cours d'analyse...",
     "ko-KR": "파일이 분석 대기열에 추가되었으며 분석 중입니다...",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(14258-14279)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(14340-14361)"
     ],
     "$id": 8490,
     "$reviewed": {
@@ -5068,8 +5068,8 @@
     "fr-FR": "Échec de l'analyse, veuillez réessayer",
     "ko-KR": "분석에 실패했습니다. 다시 시도해 주세요.",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(14740-14752)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(18395-18407)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(14822-14834)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(18477-18489)"
     ],
     "$id": 8491,
     "$reviewed": {
@@ -5095,7 +5095,7 @@
     "fr-FR": "{count} éléments ont été ajoutés à la file d'attente d'analyse",
     "ko-KR": "{count} 항목이 분석 대기열에 추가되었습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(15473-15497)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(15555-15579)"
     ],
     "$id": 8492,
     "$reviewed": {
@@ -5121,7 +5121,7 @@
     "fr-FR": "Il n'y a aucun contenu analysable dans ce répertoire",
     "ko-KR": "이 디렉터리에는 분석 가능한 콘텐츠가 없습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(15548-15564)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(15630-15646)"
     ],
     "$id": 8493,
     "$reviewed": {
@@ -5147,7 +5147,7 @@
     "fr-FR": "Échec de l'analyse par lots : {error}",
     "ko-KR": "일괄 분석 실패: {error}",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(15764-15783)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(15846-15865)"
     ],
     "$id": 8494,
     "$reviewed": {
@@ -5173,7 +5173,7 @@
     "fr-FR": "Analyse effacée",
     "ko-KR": "분석이 완료되었습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(16317-16326)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(16399-16408)"
     ],
     "$id": 8495,
     "$reviewed": {
@@ -5199,7 +5199,7 @@
     "fr-FR": "Échec de la réponse du serveur",
     "ko-KR": "서버 응답에 실패했습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(16500-16511)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(16582-16593)"
     ],
     "$id": 8496,
     "$reviewed": {
@@ -5225,8 +5225,8 @@
     "fr-FR": "Échec du vidage de l'analyse : {error}",
     "ko-KR": "분석 비우기 실패: {error}",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(16602-16621)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(16762-16781)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(16684-16703)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(16844-16863)"
     ],
     "$id": 8497,
     "$reviewed": {
@@ -5252,7 +5252,7 @@
     "fr-FR": "Impossible d'obtenir le chemin du répertoire, veuillez rafraîchir et réessayer",
     "ko-KR": "디렉터리 경로를 가져올 수 없습니다. 새로 고침 후 다시 시도하십시오",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(17504-17523)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(17586-17605)"
     ],
     "$id": 8498,
     "$reviewed": {
@@ -5278,7 +5278,7 @@
     "fr-FR": "Réanalyse du répertoire terminée",
     "ko-KR": "디렉터리 재분석 완료",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(17679-17691)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(17761-17773)"
     ],
     "$id": 8499,
     "$reviewed": {
@@ -5304,7 +5304,7 @@
     "fr-FR": "Analyse du répertoire vidée",
     "ko-KR": "디렉토리 분석 비우기 완료됨",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(18822-18833)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(18904-18915)"
     ],
     "$id": 8500,
     "$reviewed": {
@@ -5330,7 +5330,7 @@
     "fr-FR": "Échec du vidage de l'analyse du répertoire: {error}",
     "ko-KR": "디렉토리 분석 비우기 실패: {error}",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(19297-19318)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/hooks/useFileDetails.ts(19379-19400)"
     ],
     "$id": 8501,
     "$reviewed": {
@@ -6267,7 +6267,7 @@
     "fr-FR": "Étape 3 : évaluation de la qualité",
     "ko-KR": "3단계: 품질 평가",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(20932-20946)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(20994-21008)",
       "src/renderer/components/file-explorer/FileDetailsPanel/tabs/analysis-time-utils.ts(29150-29164)"
     ],
     "$id": 20353,
@@ -6294,7 +6294,7 @@
     "fr-FR": "Étape 4 : Analyse dimensionnelle",
     "ko-KR": "4단계: 차원 분석",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(22846-22860)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(22908-22922)",
       "src/renderer/components/file-explorer/FileDetailsPanel/tabs/analysis-time-utils.ts(29240-29254)"
     ],
     "$id": 20354,
@@ -6946,7 +6946,7 @@
     "fr-FR": "Développer les enfants",
     "ko-KR": "하위 확장",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(12030-12038)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(12055-12063)"
     ],
     "$id": 20356,
     "$reviewed": {
@@ -6972,7 +6972,7 @@
     "fr-FR": "Réduire les enfants",
     "ko-KR": "하위 항목 접기",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(12042-12050)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(12067-12075)"
     ],
     "$id": 20357,
     "$reviewed": {
@@ -6998,7 +6998,7 @@
     "fr-FR": "Exécution simultanée (basée sur la consommation de temps maximale)",
     "ko-KR": "동시 실행 (최대 시간 소모 기준)",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(13001-13018)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(13047-13064)"
     ],
     "$id": 20358,
     "$reviewed": {
@@ -7024,7 +7024,7 @@
     "fr-FR": "Concurrent",
     "ko-KR": "경쟁 상대",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(13072-13078)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(13118-13124)"
     ],
     "$id": 20359,
     "$reviewed": {
@@ -7050,9 +7050,9 @@
     "fr-FR": "Exécution en série (somme accumulée)",
     "ko-KR": "직렬 실행(누적 합계)",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(13324-13340)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(21124-21140)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(23038-23054)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(13386-13402)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(21186-21202)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(23100-23116)"
     ],
     "$id": 20360,
     "$reviewed": {
@@ -7078,9 +7078,9 @@
     "fr-FR": "En série",
     "ko-KR": "연속물",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(13395-13401)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(21187-21193)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(23101-23107)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(13457-13463)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(21249-21255)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(23163-23169)"
     ],
     "$id": 20361,
     "$reviewed": {
@@ -7106,7 +7106,7 @@
     "fr-FR": "Goulot",
     "ko-KR": "병목",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(13870-13876)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(13932-13938)"
     ],
     "$id": 20362,
     "$reviewed": {
@@ -7132,7 +7132,7 @@
     "fr-FR": "Afficher chaque sous-élément",
     "ko-KR": "각 하위 항목 표시",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(14872-14881)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(14934-14943)"
     ],
     "$id": 20363,
     "$reviewed": {
@@ -7158,7 +7158,7 @@
     "fr-FR": "Masquer les éléments",
     "ko-KR": "항목 숨기기",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(14885-14894)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(14947-14956)"
     ],
     "$id": 20364,
     "$reviewed": {
@@ -7184,7 +7184,7 @@
     "fr-FR": "Masquer ce groupe",
     "ko-KR": "이 그룹 숨기기",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(15324-15333)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(15386-15395)"
     ],
     "$id": 20365,
     "$reviewed": {
@@ -7210,7 +7210,7 @@
     "fr-FR": "Sous-étapes en série",
     "ko-KR": "일련의 하위 단계",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(17831-17840)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(17893-17902)"
     ],
     "$id": 20366,
     "$reviewed": {
@@ -7236,7 +7236,7 @@
     "fr-FR": "Sous-tâches simultanées",
     "ko-KR": "동시 하위 작업",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(18138-18147)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(18200-18209)"
     ],
     "$id": 20367,
     "$reviewed": {
@@ -7262,7 +7262,7 @@
     "fr-FR": "Longue queue",
     "ko-KR": "긴 꼬리",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(18696-18702)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(18758-18764)"
     ],
     "$id": 20368,
     "$reviewed": {
@@ -7288,9 +7288,9 @@
     "fr-FR": "Réutilisation",
     "ko-KR": "재사용",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(19365-19371)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(21995-22001)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(23912-23918)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(19427-19433)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(22057-22063)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(23974-23980)"
     ],
     "$id": 8485,
     "$reviewed": {
@@ -7316,7 +7316,7 @@
     "fr-FR": "Masquer cet élément",
     "ko-KR": "이 항목 숨기기",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(19830-19838)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(19892-19900)"
     ],
     "$id": 20369,
     "$reviewed": {
@@ -7342,7 +7342,7 @@
     "fr-FR": "Temps d'analyse",
     "ko-KR": "분석 시간",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(24520-24528)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(24592-24600)"
     ],
     "$id": 8476,
     "$reviewed": {
@@ -7368,7 +7368,7 @@
     "fr-FR": "En même temps",
     "ko-KR": "동시에",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(25158-25164)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(25230-25236)"
     ],
     "$id": 9457,
     "$reviewed": {
@@ -7394,7 +7394,7 @@
     "fr-FR": "Commande",
     "ko-KR": "주문하다",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(25372-25378)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(25444-25450)"
     ],
     "$id": 9458,
     "$reviewed": {
@@ -7420,7 +7420,7 @@
     "fr-FR": "Modèle d'inférence",
     "ko-KR": "추론 모델",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(25737-25745)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(25809-25817)"
     ],
     "$id": 8486,
     "$reviewed": {
@@ -7446,7 +7446,7 @@
     "fr-FR": "Le fichier actuel ne contient pas de données de contenu de base",
     "ko-KR": "현재 파일에 기본 콘텐츠 데이터가 없습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(27007-27022)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(27079-27094)"
     ],
     "$id": 20378,
     "$reviewed": {
@@ -7472,7 +7472,7 @@
     "fr-FR": "Basculer la visibilité du groupe de contenu de base",
     "ko-KR": "기본 콘텐츠 그룹 표시 및 숨기기 전환",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(27026-27039)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(27098-27111)"
     ],
     "$id": 20379,
     "$reviewed": {
@@ -7498,7 +7498,7 @@
     "fr-FR": "Contenu de base",
     "ko-KR": "기본 콘텐츠",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(27118-27126)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(27190-27198)"
     ],
     "$id": 20374,
     "$reviewed": {
@@ -7524,7 +7524,7 @@
     "fr-FR": "Le groupe de libellés n'a pas été généré pour le fichier actuel",
     "ko-KR": "현재 파일은 태그 그룹 데이터를 생성하지 않습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(27904-27920)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(27976-27992)"
     ],
     "$id": 20380,
     "$reviewed": {
@@ -7550,7 +7550,7 @@
     "fr-FR": "Basculer la visibilité du groupe de libellés visuels",
     "ko-KR": "시각적 라벨 그룹 표시 및 숨기기 전환",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(27924-27937)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(27996-28009)"
     ],
     "$id": 20381,
     "$reviewed": {
@@ -7576,7 +7576,7 @@
     "fr-FR": "Basculer la visibilité du groupe sémantique et de fusion",
     "ko-KR": "의미 체계 및 융합 그룹 표시 및 숨김 전환",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(28693-28707)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(28765-28779)"
     ],
     "$id": 20382,
     "$reviewed": {
@@ -7602,7 +7602,7 @@
     "fr-FR": "Fusion sémantique",
     "ko-KR": "의미론적 융합",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(28792-28800)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(28864-28872)"
     ],
     "$id": 20383,
     "$reviewed": {
@@ -7628,7 +7628,7 @@
     "fr-FR": "Aucun indicateur de forme de qualité d'image dans le fichier actuel",
     "ko-KR": "현재 파일에 화질 표시가 없습니다",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(29622-29637)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(29694-29709)"
     ],
     "$id": 20384,
     "$reviewed": {
@@ -7654,7 +7654,7 @@
     "fr-FR": "Basculer l'affichage des groupes de forme de qualité d'image",
     "ko-KR": "이미지 품질 모드 그룹 표시 및 숨김 전환",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(29641-29654)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(29713-29726)"
     ],
     "$id": 20385,
     "$reviewed": {
@@ -7680,7 +7680,7 @@
     "fr-FR": "Forme de qualité d'image",
     "ko-KR": "이미지 품질 양식",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(29731-29739)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(29803-29811)"
     ],
     "$id": 20386,
     "$reviewed": {
@@ -7706,7 +7706,7 @@
     "fr-FR": "Aucun sous-élément détaillé dans les groupes actuels",
     "ko-KR": "현재 각 그룹에 대한 하위 항목이 없습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(30553-30568)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(30625-30640)"
     ],
     "$id": 20387,
     "$reviewed": {
@@ -7732,7 +7732,7 @@
     "fr-FR": "Déployer pour afficher les sous-éléments détaillés de chaque groupe",
     "ko-KR": "확장하여 각 그룹의 하위 항목을 표시합니다.",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(30629-30644)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(30701-30716)"
     ],
     "$id": 20388,
     "$reviewed": {
@@ -7758,7 +7758,7 @@
     "fr-FR": "Replier pour masquer les sous-éléments détaillés de chaque groupe",
     "ko-KR": "축소각 그룹의 하위 항목 숨기기",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(30666-30681)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(30738-30753)"
     ],
     "$id": 20389,
     "$reviewed": {
@@ -7784,7 +7784,7 @@
     "fr-FR": "Déployer les détails",
     "ko-KR": "세부정보 펼치기",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(30794-30802)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(30866-30874)"
     ],
     "$id": 20390,
     "$reviewed": {
@@ -7810,7 +7810,7 @@
     "fr-FR": "Replier les détails",
     "ko-KR": "세부정보 접기",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(30806-30814)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(30878-30886)"
     ],
     "$id": 20391,
     "$reviewed": {
@@ -7836,7 +7836,7 @@
     "fr-FR": "Basculer le mode développement pour la vue de débogage (affichage des goulots d'étranglement de la queue longue des modèles et opérateurs de base)",
     "ko-KR": "개발 모드 디버깅 보기로 전환(기본 모델 및 연산자 롱테일 병목 현상 표시)",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(31528-31558)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(31600-31630)"
     ],
     "$id": 20392,
     "$reviewed": {
@@ -7862,7 +7862,7 @@
     "fr-FR": "Mode",
     "ko-KR": "모드",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(31632-31638)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(31704-31710)"
     ],
     "$id": 20393,
     "$reviewed": {
@@ -7888,7 +7888,7 @@
     "fr-FR": "Réinitialiser tous les filtres visibles et masqués",
     "ko-KR": "보이는 필터와 숨겨진 필터를 모두 재설정하세요.",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(31988-32000)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(32060-32072)"
     ],
     "$id": 20375,
     "$reviewed": {
@@ -7914,7 +7914,7 @@
     "fr-FR": "Réinitialiser",
     "ko-KR": "재설정",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(32086-32092)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(32158-32164)"
     ],
     "$id": 20376,
     "$reviewed": {
@@ -7940,7 +7940,7 @@
     "fr-FR": "Temps physique de cette opération",
     "ko-KR": "이번 물리적 소요 시간",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(32600-32610)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(32672-32682)"
     ],
     "$id": 8480,
     "$reviewed": {
@@ -7966,8 +7966,8 @@
     "fr-FR": "Étape",
     "ko-KR": "단계",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(34043-34049)",
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(36458-36464)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(34115-34121)",
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(36530-36536)"
     ],
     "$id": 8481,
     "$reviewed": {
@@ -7993,7 +7993,7 @@
     "fr-FR": "Il n'y a pas encore d'indicateurs d'étape visibles (tous les indicateurs sont filtrés et masqués)",
     "ko-KR": "아직 눈에 보이는 단계 표시가 없습니다(모든 표시가 필터링되어 숨겨짐).",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(34505-34529)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(34577-34601)"
     ],
     "$id": 20377,
     "$reviewed": {
@@ -8019,7 +8019,7 @@
     "fr-FR": "Temps cumulé historique passé",
     "ko-KR": "과거 누적 소요 시간",
     "$files": [
-      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(35048-35058)"
+      "src/renderer/components/file-explorer/FileDetailsPanel/tabs/AnalysisTimeTab.tsx(35120-35130)"
     ],
     "$id": 11362,
     "$reviewed": {

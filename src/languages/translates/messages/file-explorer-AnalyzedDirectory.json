@@ -131,7 +131,7 @@
     "ko-KR": "작업 디렉터리 추가에 실패했습니다.",
     "$files": [
       "src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(18758-18770)",
-      "src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(33407-33419)"
+      "src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(33729-33741)"
     ],
     "$id": 8318,
     "$reviewed": {
@@ -156,7 +156,7 @@
     "de-DE": "Bitte aktivieren Sie im Organisationsmodus die Dateien, die Sie zur Liste der zu organisierenden Dateien hinzufügen möchten, oder markieren Sie diese mit einem Kästchen (das Klicken auf Dateien unterstützt Strg und Umschalt).",
     "fr-FR": "Actuellement en mode organisation, veuillez cocher ou sélectionner les fichiers à ajouter à la liste des fichiers à organiser (cliquer sur les fichiers prend en charge Ctrl et Shift)",
     "ko-KR": "현재 정리 모드에서 정리할 파일 목록에 추가할 파일을 선택하거나 체크하세요. (파일 클릭은 Ctrl 및 Shift 지원)",
-    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(19660-19730)"],
+    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(19699-19769)"],
     "$id": 8319,
     "$reviewed": {
       "ar-EG": "efe80b97",
@@ -180,7 +180,7 @@
     "de-DE": "Sortiermodus verlassen",
     "fr-FR": "Quitter le mode tri",
     "ko-KR": "정렬 모드 종료",
-    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(19977-19987)"],
+    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(20047-20057)"],
     "$id": 8320,
     "$reviewed": {
       "ar-EG": "dc2949ec",
@@ -204,7 +204,10 @@
     "de-DE": "Klassifizierungsdimension",
     "fr-FR": "Dimension de classement",
     "ko-KR": "분류 차원",
-    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(21130-21138)"],
+    "$files": [
+      "src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(21136-21144)",
+      "src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(21342-21350)"
+    ],
     "$id": 8321,
     "$reviewed": {
       "ar-EG": "bae323dd",
@@ -228,7 +231,10 @@
     "de-DE": "Tags stapelweise löschen",
     "fr-FR": "Supprimer les balises par lots",
     "ko-KR": "태그를 일괄 삭제",
-    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(21755-21765)"],
+    "$files": [
+      "src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(21728-21738)",
+      "src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(22077-22087)"
+    ],
     "$id": 10709,
     "$reviewed": {
       "ar-EG": "536e5e80",
@@ -252,7 +258,7 @@
     "de-DE": "Mehrfachauswahl",
     "fr-FR": "Sélection multiple",
     "ko-KR": "다중 선택",
-    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(22358-22364)"],
+    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(22680-22686)"],
     "$id": 8322,
     "$reviewed": {
       "ar-EG": "71163895",
@@ -276,7 +282,7 @@
     "de-DE": "Wird geladen...",
     "fr-FR": "Chargement en cours...",
     "ko-KR": "불러오는 중...",
-    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(24434-24444)"],
+    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(24756-24766)"],
     "$id": 8323,
     "$reviewed": {
       "ar-EG": "95ec5bbc",
@@ -300,7 +306,7 @@
     "de-DE": "Noch keine Daten",
     "fr-FR": "Aucune donnée pour l'instant",
     "ko-KR": "아직 데이터가 없습니다",
-    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(24600-24608)"],
+    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(24922-24930)"],
     "$id": 8324,
     "$reviewed": {
       "ar-EG": "4860f26d",
@@ -324,7 +330,7 @@
     "de-DE": "Keine analysierten Dateien vorhanden",
     "fr-FR": "Aucun fichier analysé",
     "ko-KR": "분석된 파일이 없습니다.",
-    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(26246-26257)"],
+    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(26568-26579)"],
     "$id": 8325,
     "$reviewed": {
       "ar-EG": "a403a335",
@@ -348,7 +354,7 @@
     "de-DE": "Im aktuellen Arbeitsverzeichnis befinden sich keine von AI analysierten Dateien.",
     "fr-FR": "Il n'y a aucun fichier analysé par AI dans le répertoire de travail actuel.",
     "ko-KR": "현재 작업 디렉터리에는 AI가 분석한 파일이 없습니다.",
-    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(26299-26321)"],
+    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(26621-26643)"],
     "$id": 8326,
     "$reviewed": {
       "ar-EG": "af205d42",
@@ -372,7 +378,7 @@
     "de-DE": "Wechseln Sie in das echte Verzeichnis und suchen Sie die Datei, die Sie analysieren möchten",
     "fr-FR": "Basculez vers le répertoire réel et recherchez le fichier que vous souhaitez analyser",
     "ko-KR": "실제 디렉터리로 전환하고 분석하려는 파일을 찾으세요.",
-    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(27052-27072)"],
+    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(27374-27394)"],
     "$id": 8327,
     "$reviewed": {
       "ar-EG": "aa21f742",
@@ -396,7 +402,7 @@
     "de-DE": "Wählen Sie eine Datei oder ein Verzeichnis aus und klicken Sie auf „Jetzt analysieren“, um die Datei zur KI-Analysewarteschlange hinzuzufügen",
     "fr-FR": "Sélectionnez un fichier ou un répertoire et cliquez sur \"Analyser maintenant\" pour ajouter le fichier à la file d'attente d'analyse AI",
     "ko-KR": "파일이나 디렉터리를 선택하고 \"지금 분석\"을 클릭하면 해당 파일이 AI 분석 대기열에 추가됩니다.",
-    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(27716-27755)"],
+    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(28038-28077)"],
     "$id": 8328,
     "$reviewed": {
       "ar-EG": "ea04f75c",
@@ -420,7 +426,7 @@
     "de-DE": "Zum aktuellen Verzeichnis wechseln",
     "fr-FR": "Aller au répertoire actuel",
     "ko-KR": "실제 디렉토리로 이동",
-    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(28370-28380)"],
+    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(28692-28702)"],
     "$id": 8329,
     "$reviewed": {
       "ar-EG": "b99cb089",
@@ -444,7 +450,7 @@
     "de-DE": "Überprüfen Sie mindestens eine Datei",
     "fr-FR": "Vérifiez au moins un fichier",
     "ko-KR": "하나 이상의 파일을 확인하십시오.",
-    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(30127-30139)"],
+    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(30449-30461)"],
     "$id": 8330,
     "$reviewed": {
       "ar-EG": "bab2f78b",
@@ -468,7 +474,7 @@
     "de-DE": "Große Anzahl an Dateien",
     "fr-FR": "Grand nombre de fichiers",
     "ko-KR": "많은 수의 파일",
-    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(35803-35813)"],
+    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(36125-36135)"],
     "$id": 8332,
     "$reviewed": {
       "ar-EG": "eea88f11",
@@ -492,7 +498,7 @@
     "de-DE": "Derzeit gibt es viele analysierte Dateien (insgesamt {count}) und die Sortierung kann lange dauern. Möchten Sie den Auswahlmodus aktivieren, um Dateien manuell zum Sortieren auszuwählen?",
     "fr-FR": "Il y a actuellement beaucoup de fichiers analysés ({count} au total), et le tri peut prendre beaucoup de temps. Souhaitez-vous activer le mode de sélection pour sélectionner manuellement les fichiers à trier ?",
     "ko-KR": "현재 분석된 파일이 많아(총 {count}개) 정렬하는 데 시간이 오래 걸릴 수 있습니다. 정렬할 파일을 수동으로 선택하기 위해 선택 모드를 켜시겠습니까?",
-    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(35957-36027)"],
+    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(36279-36349)"],
     "$id": 8333,
     "$reviewed": {
       "ar-EG": "fc21d717",
@@ -516,7 +522,7 @@
     "de-DE": "Nein, sortieren Sie sie alle direkt",
     "fr-FR": "Non, triez-les tous directement",
     "ko-KR": "아니요, 모두 직접 정렬합니다.",
-    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(36359-36371)"],
+    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(36681-36693)"],
     "$id": 8334,
     "$reviewed": {
       "ar-EG": "2076893c",
@@ -540,7 +546,7 @@
     "de-DE": "Ja, Auswahlmodus aktivieren",
     "fr-FR": "Oui, activer le mode de sélection",
     "ko-KR": "예, 선택 모드를 활성화합니다",
-    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(36579-36591)"],
+    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(36901-36913)"],
     "$id": 8335,
     "$reviewed": {
       "ar-EG": "e6978fa3",
@@ -564,7 +570,7 @@
     "de-DE": "Bestätigung des Stapellöschens von Tags",
     "fr-FR": "Confirmation de la balise de suppression par lots",
     "ko-KR": "일괄 삭제 태그 확인",
-    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(37043-37055)"],
+    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(37365-37377)"],
     "$id": 10710,
     "$reviewed": {
       "ar-EG": "5946465c",
@@ -588,7 +594,7 @@
     "de-DE": "Sind Sie sicher, dass Sie die {count} ausgewählten Tags löschen möchten?",
     "fr-FR": "Êtes-vous sûr de vouloir supprimer les {count} balises sélectionnées ?",
     "ko-KR": "선택한 {count}개의 태그를 삭제하시겠습니까?",
-    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(37291-37317)"],
+    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(37613-37639)"],
     "$id": 10711,
     "$reviewed": {
       "ar-EG": "7426c121",
@@ -612,7 +618,7 @@
     "de-DE": "Dieser Vorgang löscht die ausgewählten Tags dauerhaft und bereinigt alle Dateizuordnungen und ist irreversibel.",
     "fr-FR": "Cette opération supprimera définitivement les balises sélectionnées et nettoiera toutes les associations de fichiers, et est irréversible.",
     "ko-KR": "이 작업은 선택한 태그를 영구적으로 삭제하고 모든 파일 연결을 정리하며 되돌릴 수 없습니다.",
-    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(37457-37491)"],
+    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(37779-37813)"],
     "$id": 10712,
     "$reviewed": {
       "ar-EG": "5b28c180",
@@ -638,7 +644,7 @@
     "ko-KR": "취소",
     "$files": [
       "src/renderer/components/file-explorer/AnalyzedDirectory/components/DirectoryManagementModals.tsx(3593-3599)",
-      "src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(38392-38398)"
+      "src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(38714-38720)"
     ],
     "$id": 8339,
     "$reviewed": {
@@ -663,7 +669,7 @@
     "de-DE": "Löschen...",
     "fr-FR": "Suppression...",
     "ko-KR": "삭제 중...",
-    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(38987-38997)"],
+    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(39309-39319)"],
     "$id": 10713,
     "$reviewed": {
       "ar-EG": "3dca718e",
@@ -687,7 +693,7 @@
     "de-DE": "Löschen bestätigen",
     "fr-FR": "Confirmer la suppression",
     "ko-KR": "삭제 확인",
-    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(39066-39074)"],
+    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(39388-39396)"],
     "$id": 10714,
     "$reviewed": {
       "ar-EG": "107bd070",
