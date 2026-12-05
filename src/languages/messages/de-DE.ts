@@ -9165,13 +9165,8 @@ export default {
   '28302': 'Suchmaschinenkonfiguration',
   '28303': 'Generative Engine',
   '28304': 'Generative Aufforderungswörter',
-  '28306': 'Die generative Engine läuft nicht und der KI-Dienst ist nicht bereit',
   '28307': '[Suchmaschine] Bereit für den Omni-Service',
   '28308': '[Suchmaschine] Der Omni-Dienst wird nicht ausgeführt',
-  '28309':
-    'Derzeit handelt es sich um eine integrierte Retrieval-Engine. Es wird empfohlen, eine generative Engine zu konfigurieren. Nach der Konfiguration können die Analyseergebnisse verbessert werden. Klicken Sie hier, um die Konfiguration aufzurufen.',
-  '28310':
-    'Derzeit handelt es sich um eine integrierte Retrieval-Engine. Es wird empfohlen, eine generative Engine zu konfigurieren. Nach der Konfiguration können die Analyseergebnisse verbessert werden.',
   '28311': 'Grundlegende semantische Suchmaschine',
   '28312': 'Erforderlicher Singleton · Beide Optionen schließen sich gegenseitig aus',
   '28315': 'Optionale Radioauswahl · Sich gegenseitig ausschließende Wirkung',
@@ -11482,7 +11477,6 @@ export default {
   '33510': 'Keine passenden Dateien gefunden, alle {count} Dateien zur Ansicht reserviert',
   '33511': 'Ergebnisse filtern',
   '33512': 'Verbleibende Dateien',
-  '33513': 'Die generative KI-Engine wird nicht gestartet und passiv degradiert!',
   '33514':
     'Optional: Nach der Aktivierung erhalten Sie ein genaueres Inhaltsverständnis und eine intelligentere Organisationserfahrung.',
   '33515': 'Jetzt aktivieren',
@@ -11699,6 +11693,20 @@ export default {
     'Die vollständige Abhängigkeitsliste und die Lizenzerklärung unterliegen dem Quellcode-Warehouse package.json und jeder Projektlizenz.',
   '35079': 'Öffnen Sie diesen Clip in einem externen Player',
   '35080': 'Analyse zu langsam? Motoreinstellungen wechseln',
+  '35089': 'MiniCPM5-15B-A2.5B – Unzensiertes Open-Source-Modell.',
+  '35090': 'MiniCPM5-15B-A2.5B Open-Source-Modell.',
+  '35091': 'Generativer Motor nicht installiert',
+  '35092': 'Zu konfigurierende generative Engine',
+  '35093': 'Generativer Motor nicht gestartet',
+  '35094':
+    'Derzeit ist eine grundlegende intelligente Sortierung integriert, und die Installation einer generativen Engine kann den Erkennungs- und Sortiereffekt weiter verbessern.',
+  '35095':
+    'Optionale Verbesserungen: Nach dem Herunterladen des Modells erhalten Sie ein genaueres Inhaltsverständnis und eine intelligente Organisationserfahrung',
+  '35096':
+    'Wenn derzeit die integrierte Basis-Engine verwendet wird, kann die Aktivierung der generativen Engine den Analyseeffekt weiter verbessern',
+  '35097':
+    'Nach der Installation der generativen Engine erhalten Sie ein genaueres Inhaltsverständnis und eine intelligentere Organisationserfahrung.',
+  '35098': 'Jetzt installieren',
   '36052': 'UI/UX-Designbibliothek',
   '36059': '03-Design-Token und Variablen',
   '36063': '03-Illustrationen und Aufklebermaterialien',

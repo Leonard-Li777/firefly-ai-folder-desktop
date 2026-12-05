@@ -120,7 +120,7 @@
     "ja-JP": "Firefly AI Folderのバージョン、エンジンのステータス、プライバシーへの取り組み、オープンソースの承認および更新情報を表示します。",
     "de-DE": "Sehen Sie sich die Firefly-Smart-Folder-Version, den Engine-Status, die Datenschutzverpflichtung, Open-Source-Bestätigungen und Update-Informationen an",
     "fr-FR": "Afficher la version du Firefly AI Folder, l'état du moteur, l'engagement de confidentialité, les remerciements open source et les informations de mise à jour",
-    "ko-KR": "Firefly 스마트 폴더 버전, 엔진 상태, 개인 정보 보호 약속, 오픈 소스 승인 및 업데이트 정보를 확인하세요.",
+    "ko-KR": "Firefly AI Folder 버전, 엔진 상태, 개인 정보 보호 약속, 오픈 소스 승인 및 업데이트 정보를 확인하세요.",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(5839-5874)"],
     "$id": 35051
   },
@@ -375,7 +375,7 @@
     "ja-JP": "Firefly AI Folderは、seaeye が 2 年間のフルタイム作業をかけて独自に磨き上げました。それは今も進化し続けています。コミュニケーションやフィードバックはいつでも歓迎いたします。",
     "de-DE": "Firefly AI Folder wurde von seaeye in zwei Jahren Vollzeitarbeit unabhängig verfeinert. Es entwickelt sich immer noch weiter. Wir freuen uns jederzeit über Kommunikation und Feedback.",
     "fr-FR": "Firefly AI Folder a été peaufiné indépendamment par Seaeye au cours de deux années de travail à temps plein. Il est encore en évolution. Nous apprécions la communication et les commentaires à tout moment.",
-    "ko-KR": "Firefly 스마트 폴더는 Seaeye가 2년 동안 정규 작업을 통해 독립적으로 다듬었습니다. 그것은 아직도 진화하고 있습니다. 언제든지 소통과 피드백을 환영합니다.",
+    "ko-KR": "Firefly AI Folder는 Seaeye가 2년 동안 정규 작업을 통해 독립적으로 다듬었습니다. 그것은 아직도 진화하고 있습니다. 언제든지 소통과 피드백을 환영합니다.",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(12820-12888)"],
     "$id": 35059
   },
@@ -401,7 +401,7 @@
     "ja-JP": "© 2026 Firefly AI Folder。無断転載を禁じます。",
     "de-DE": "© 2026 Firefly AI Folder. Alle Rechte vorbehalten.",
     "fr-FR": "© 2026 Firefly AI Folder. Tous droits réservés.",
-    "ko-KR": "© 2026 Firefly 스마트 폴더. 모든 권리 보유.",
+    "ko-KR": "© 2026 Firefly AI Folder. 모든 권리 보유.",
     "$files": ["src/renderer/components/settings/about-dialog.tsx(13208-13248)"],
     "$id": 35061
   },

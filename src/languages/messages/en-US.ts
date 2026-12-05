@@ -9038,13 +9038,8 @@ export default {
   '28302': 'Search engine configuration',
   '28303': 'Generative engine',
   '28304': 'Generative prompt words',
-  '28306': 'The generative engine is not running and the AI service is not ready',
   '28307': '[Search Engine] Omni service ready',
   '28308': '[Search Engine] Omni service is not running',
-  '28309':
-    'Currently, it is a built-in retrieval engine. It is recommended to configure a generative engine. After configuration, the analysis results can be enhanced. Click to enter configuration.',
-  '28310':
-    'Currently, it is a built-in retrieval engine. It is recommended to configure a generative engine. After configuration, the analysis results can be enhanced.',
   '28311': 'Basic semantic search engine',
   '28312': 'Required singleton · Either choice is mutually exclusive',
   '28315': 'Optional radio selection · Mutually exclusive effect',
@@ -11279,7 +11274,6 @@ export default {
   '33510': 'No matching files found, all {count} files reserved for viewing',
   '33511': 'Filter results',
   '33512': 'Remaining files',
-  '33513': 'The generative AI engine is not started and is passively degraded!',
   '33514':
     'Optional: After enabling it, you can get a more accurate content understanding and intelligent organization experience.',
   '33515': 'Activate now',
@@ -11483,6 +11477,20 @@ export default {
     'The complete dependency list and license statement are subject to the source code warehouse package.json and each project license.',
   '35079': 'Open this clip in an external player',
   '35080': 'Analysis too slow? Switch engine settings',
+  '35089': 'MiniCPM5-15B-A2.5B-Uncensored open source model.',
+  '35090': 'MiniCPM5-15B-A2.5B open source model.',
+  '35091': 'Generative engine not installed',
+  '35092': 'Generative engine to be configured',
+  '35093': 'Generative engine not started',
+  '35094':
+    'Currently, basic intelligent sorting is built-in, and installing a generative engine can further improve the recognition and sorting effect.',
+  '35095':
+    'Optional enhancements: After downloading the model, you can get a more accurate content understanding and intelligent organization experience',
+  '35096':
+    'Currently using the built-in basic engine, enabling the generative engine can further enhance the analysis effect',
+  '35097':
+    'After installing the generative engine, you can get a more accurate content understanding and intelligent organization experience.',
+  '35098': 'Install now',
   '36052': 'UI/UX design library',
   '36059': '03-Design Token and Variables',
   '36063': '03-Illustrations and sticker materials',

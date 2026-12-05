@@ -4,6 +4,81 @@
   "lastUpdated": "2026-09-26",
   "models": [
     {
+      "id": "AtomicChat/MiniCPM5-15B-A2.5B-Uncensored-GGUF:IQ3_XXS",
+      "name": "MiniCPM5-15B-A2.5B-Uncensored",
+      "company": "AtomicChat",
+      "parameterSize": "15B",
+      "intelligenceLevel": 2,
+      "modelSize": "5.47GB",
+      "totalSize": "5.47GB",
+      "recommended": false,
+      "description": "MiniCPM5-15B-A2.5B-무수정 오픈소스 모델.",
+      "source": "huggingface",
+      "quantization": "IQ3_XXS",
+      "isMultiModal": false,
+      "contextLength": 131072,
+      "capabilities": ["TEXT"],
+      "performance": {
+        "speed": "fast",
+        "quality": "high"
+      },
+      "tags": ["텍스트만"],
+      "recommendedConfig": {
+        "numCtx": 8192,
+        "numPredict": 2048
+      }
+    },
+    {
+      "id": "AtomicChat/MiniCPM5-15B-A2.5B-Uncensored-GGUF:Q4_K_M",
+      "name": "MiniCPM5-15B-A2.5B-Uncensored",
+      "company": "AtomicChat",
+      "parameterSize": "15B",
+      "intelligenceLevel": 2,
+      "modelSize": "8.66GB",
+      "totalSize": "8.66GB",
+      "recommended": false,
+      "description": "MiniCPM5-15B-A2.5B-무수정 오픈소스 모델.",
+      "source": "huggingface",
+      "quantization": "Q4_K_M",
+      "isMultiModal": false,
+      "contextLength": 131072,
+      "capabilities": ["TEXT"],
+      "performance": {
+        "speed": "fast",
+        "quality": "high"
+      },
+      "tags": ["텍스트만"],
+      "recommendedConfig": {
+        "numCtx": 8192,
+        "numPredict": 2048
+      }
+    },
+    {
+      "id": "OpenBMB/MiniCPM5-15B-A2.5B-GGUF:Q4_K_M",
+      "name": "MiniCPM5-15B-A2.5B",
+      "company": "OpenBMB",
+      "parameterSize": "15B",
+      "intelligenceLevel": 2,
+      "modelSize": "8.49GB",
+      "totalSize": "8.49GB",
+      "recommended": false,
+      "description": "MiniCPM5-15B-A2.5B 오픈 소스 모델.",
+      "source": "modelscope",
+      "quantization": "Q4_K_M",
+      "isMultiModal": false,
+      "contextLength": 131072,
+      "capabilities": ["TEXT"],
+      "performance": {
+        "speed": "fast",
+        "quality": "high"
+      },
+      "tags": ["텍스트만"],
+      "recommendedConfig": {
+        "numCtx": 8192,
+        "numPredict": 2048
+      }
+    },
+    {
       "id": "Vortecks/LFM3-1.7B-Heretic-Abliterated-GGUF:Q4_K_M",
       "name": "LFM3 1.7B（제한 해제•경량）",
       "company": "Vortecks",
@@ -17,21 +92,12 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": [
-        "제한 해제",
-        "무검열",
-        "NSFW",
-        "텍스트만",
-        "경량",
-        "CPU 작동 지원"
-      ],
+      "tags": ["제한 해제", "무검열", "NSFW", "텍스트만", "경량", "CPU 작동 지원"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -51,21 +117,12 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": [
-        "제한 해제",
-        "무검열",
-        "NSFW",
-        "텍스트만",
-        "경량",
-        "CPU 작동 지원"
-      ],
+      "tags": ["제한 해제", "무검열", "NSFW", "텍스트만", "경량", "CPU 작동 지원"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -85,19 +142,12 @@
       "quantization": "Q4_1",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
-      "tags": [
-        "경량",
-        "CPU 작동 지원",
-        "초고속",
-        "텍스트만"
-      ],
+      "tags": ["경량", "CPU 작동 지원", "초고속", "텍스트만"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -117,19 +167,12 @@
       "quantization": "Q4_1",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
-      "tags": [
-        "경량",
-        "CPU 작동 지원",
-        "초고속",
-        "텍스트만"
-      ],
+      "tags": ["경량", "CPU 작동 지원", "초고속", "텍스트만"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -151,20 +194,12 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "very_fast",
         "quality": "high"
       },
-      "tags": [
-        "경량",
-        "다중 모드",
-        "무검열",
-        "높은 비용 성능"
-      ],
+      "tags": ["경량", "다중 모드", "무검열", "높은 비용 성능"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -183,19 +218,12 @@
       "quantization": "Q4_K_XL",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
-      "tags": [
-        "경량",
-        "CPU 작동 지원",
-        "초고속",
-        "텍스트만"
-      ],
+      "tags": ["경량", "CPU 작동 지원", "초고속", "텍스트만"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -214,20 +242,12 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "very_fast",
         "quality": "high"
       },
-      "tags": [
-        "경량",
-        "CPU 작동 지원",
-        "텍스트만",
-        "중국어가 더 낫다",
-        "DSpark"
-      ],
+      "tags": ["경량", "CPU 작동 지원", "텍스트만", "중국어가 더 낫다", "DSpark"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -246,20 +266,12 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "very_fast",
         "quality": "high"
       },
-      "tags": [
-        "제한 해제",
-        "무검열",
-        "NSFW",
-        "텍스트만",
-        "중국어가 더 낫다"
-      ],
+      "tags": ["제한 해제", "무검열", "NSFW", "텍스트만", "중국어가 더 낫다"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -278,9 +290,7 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
@@ -312,21 +322,12 @@
       "quantization": "Q4KM",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
-      "tags": [
-        "제한 해제",
-        "무검열",
-        "NSFW",
-        "텍스트만",
-        "경량",
-        "CPU 작동 지원"
-      ],
+      "tags": ["제한 해제", "무검열", "NSFW", "텍스트만", "경량", "CPU 작동 지원"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -348,21 +349,12 @@
       "quantization": "Q4_K_S",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": [
-        "다중 모드",
-        "빠르다",
-        "오디오",
-        "영어가 더 좋아"
-      ],
+      "tags": ["다중 모드", "빠르다", "오디오", "영어가 더 좋아"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 3072
@@ -386,23 +378,12 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 262144,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": [
-        "제한 해제",
-        "무검열",
-        "NSFW",
-        "다중 모드",
-        "OCR",
-        "DSpark",
-        "중국어가 더 낫다"
-      ],
+      "tags": ["제한 해제", "무검열", "NSFW", "다중 모드", "OCR", "DSpark", "중국어가 더 낫다"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -426,23 +407,12 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 262144,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": [
-        "제한 해제",
-        "무검열",
-        "NSFW",
-        "다중 모드",
-        "OCR",
-        "DSpark",
-        "중국어가 더 낫다"
-      ],
+      "tags": ["제한 해제", "무검열", "NSFW", "다중 모드", "OCR", "DSpark", "중국어가 더 낫다"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -464,21 +434,12 @@
       "quantization": "UD-Q4_K_XL",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": [
-        "다중 모드",
-        "빠르다",
-        "오디오",
-        "영어가 더 좋아"
-      ],
+      "tags": ["다중 모드", "빠르다", "오디오", "영어가 더 좋아"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 3072
@@ -500,21 +461,12 @@
       "quantization": "I-Mini",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "무검열",
-        "NSFW",
-        "무검열",
-        "영어가 더 좋아"
-      ],
+      "tags": ["무검열", "NSFW", "무검열", "영어가 더 좋아"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 3072
@@ -536,11 +488,7 @@
       "quantization": "UD-Q4_K_XL",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
@@ -577,11 +525,7 @@
       "quantization": "UD-Q4_K_XL",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE",
-        "AUDIO"
-      ],
+      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
@@ -615,20 +559,12 @@
       "quantization": "UD-Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "slow",
         "quality": "very_high"
       },
-      "tags": [
-        "다중 모드",
-        "큰 매개변수",
-        "높은 정밀도",
-        "가장 강한"
-      ],
+      "tags": ["다중 모드", "큰 매개변수", "높은 정밀도", "가장 강한"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -650,22 +586,12 @@
       "quantization": "Q4_K_P",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "slow",
         "quality": "very_high"
       },
-      "tags": [
-        "무검열",
-        "무검열",
-        "NSFW",
-        "다중 모드",
-        "큰 매개변수",
-        "MTP"
-      ],
+      "tags": ["무검열", "무검열", "NSFW", "다중 모드", "큰 매개변수", "MTP"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -687,19 +613,12 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "다중 모드",
-        "이미지 인식",
-        "영어가 더 좋아"
-      ],
+      "tags": ["다중 모드", "이미지 인식", "영어가 더 좋아"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -721,19 +640,12 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": [
-        "TEXT",
-        "IMAGE"
-      ],
+      "capabilities": ["TEXT", "IMAGE"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "다중 모드",
-        "이미지 인식",
-        "영어가 더 좋아"
-      ],
+      "tags": ["다중 모드", "이미지 인식", "영어가 더 좋아"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -753,19 +665,12 @@
       "isEmbedding": true,
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "임베딩",
-        "높은 정밀도",
-        "텍스트 삽입",
-        "4096차원"
-      ],
+      "tags": ["임베딩", "높은 정밀도", "텍스트 삽입", "4096차원"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 512
@@ -785,19 +690,12 @@
       "isEmbedding": true,
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": [
-        "TEXT"
-      ],
+      "capabilities": ["TEXT"],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": [
-        "임베딩",
-        "높은 정밀도",
-        "텍스트 삽입",
-        "4096차원"
-      ],
+      "tags": ["임베딩", "높은 정밀도", "텍스트 삽입", "4096차원"],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 512

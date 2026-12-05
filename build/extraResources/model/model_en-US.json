@@ -4,6 +4,81 @@
   "lastUpdated": "2026-09-26",
   "models": [
     {
+      "id": "AtomicChat/MiniCPM5-15B-A2.5B-Uncensored-GGUF:IQ3_XXS",
+      "name": "MiniCPM5-15B-A2.5B-Uncensored",
+      "company": "AtomicChat",
+      "parameterSize": "15B",
+      "intelligenceLevel": 2,
+      "modelSize": "5.47GB",
+      "totalSize": "5.47GB",
+      "recommended": false,
+      "description": "MiniCPM5-15B-A2.5B-Uncensored open source model.",
+      "source": "huggingface",
+      "quantization": "IQ3_XXS",
+      "isMultiModal": false,
+      "contextLength": 131072,
+      "capabilities": ["TEXT"],
+      "performance": {
+        "speed": "fast",
+        "quality": "high"
+      },
+      "tags": ["Text only"],
+      "recommendedConfig": {
+        "numCtx": 8192,
+        "numPredict": 2048
+      }
+    },
+    {
+      "id": "AtomicChat/MiniCPM5-15B-A2.5B-Uncensored-GGUF:Q4_K_M",
+      "name": "MiniCPM5-15B-A2.5B-Uncensored",
+      "company": "AtomicChat",
+      "parameterSize": "15B",
+      "intelligenceLevel": 2,
+      "modelSize": "8.66GB",
+      "totalSize": "8.66GB",
+      "recommended": false,
+      "description": "MiniCPM5-15B-A2.5B-Uncensored open source model.",
+      "source": "huggingface",
+      "quantization": "Q4_K_M",
+      "isMultiModal": false,
+      "contextLength": 131072,
+      "capabilities": ["TEXT"],
+      "performance": {
+        "speed": "fast",
+        "quality": "high"
+      },
+      "tags": ["Text only"],
+      "recommendedConfig": {
+        "numCtx": 8192,
+        "numPredict": 2048
+      }
+    },
+    {
+      "id": "OpenBMB/MiniCPM5-15B-A2.5B-GGUF:Q4_K_M",
+      "name": "MiniCPM5-15B-A2.5B",
+      "company": "OpenBMB",
+      "parameterSize": "15B",
+      "intelligenceLevel": 2,
+      "modelSize": "8.49GB",
+      "totalSize": "8.49GB",
+      "recommended": false,
+      "description": "MiniCPM5-15B-A2.5B open source model.",
+      "source": "modelscope",
+      "quantization": "Q4_K_M",
+      "isMultiModal": false,
+      "contextLength": 131072,
+      "capabilities": ["TEXT"],
+      "performance": {
+        "speed": "fast",
+        "quality": "high"
+      },
+      "tags": ["Text only"],
+      "recommendedConfig": {
+        "numCtx": 8192,
+        "numPredict": 2048
+      }
+    },
+    {
       "id": "Vortecks/LFM3-1.7B-Heretic-Abliterated-GGUF:Q4_K_M",
       "name": "LFM3 1.7B（Unrestricted•Lightweight）",
       "company": "Vortecks",

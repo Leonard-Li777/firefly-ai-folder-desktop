@@ -9104,13 +9104,8 @@ export default {
   '28302': 'Configuração do mecanismo de pesquisa',
   '28303': 'Motor generativo',
   '28304': 'Palavras de alerta generativas',
-  '28306': 'O mecanismo generativo não está funcionando e o serviço de IA não está pronto',
   '28307': '[Mecanismo de pesquisa] Serviço Omni pronto',
   '28308': '[Mecanismo de pesquisa] O serviço Omni não está em execução',
-  '28309':
-    'Atualmente, é um mecanismo de recuperação integrado. Recomenda-se configurar um motor generativo. Após a configuração, os resultados da análise podem ser aprimorados. Clique para entrar na configuração.',
-  '28310':
-    'Atualmente, é um mecanismo de recuperação integrado. Recomenda-se configurar um motor generativo. Após a configuração, os resultados da análise podem ser aprimorados.',
   '28311': 'Mecanismo de pesquisa semântica básico',
   '28312': 'Singleton obrigatório · Qualquer uma das opções é mutuamente exclusiva',
   '28315': 'Seleção de rádio opcional · Efeito mutuamente exclusivo',
@@ -11400,7 +11395,6 @@ export default {
     'Nenhum arquivo correspondente encontrado, todos os {count} arquivos reservados para visualização',
   '33511': 'Filtrar resultados',
   '33512': 'Arquivos restantes',
-  '33513': 'O mecanismo de IA generativo não foi iniciado e está degradado passivamente!',
   '33514':
     'Opcional: depois de ativá-lo, você poderá obter uma compreensão mais precisa do conteúdo e uma experiência de organização inteligente.',
   '33515': 'Ative agora',
@@ -11608,6 +11602,20 @@ export default {
     'A lista completa de dependências e a declaração de licença estão sujeitas ao código-fonte do warehouse package.json e a cada licença do projeto.',
   '35079': 'Abra este clipe em um player externo',
   '35080': 'Análise muito lenta? Alterar configurações do motor',
+  '35089': 'MiniCPM5-15B-A2.5B – Modelo de código aberto sem censura.',
+  '35090': 'Modelo de código aberto MiniCPM5-15B-A2.5B.',
+  '35091': 'Motor generativo não instalado',
+  '35092': 'Mecanismo generativo a ser configurado',
+  '35093': 'Motor generativo não iniciado',
+  '35094':
+    'Atualmente, a classificação inteligente básica está integrada e a instalação de um mecanismo generativo pode melhorar ainda mais o efeito de reconhecimento e classificação.',
+  '35095':
+    'Aprimoramentos opcionais: depois de baixar o modelo, você pode obter uma compreensão mais precisa do conteúdo e uma experiência de organização inteligente',
+  '35096':
+    'Atualmente usando o mecanismo básico integrado, ativar o mecanismo generativo pode melhorar ainda mais o efeito da análise',
+  '35097':
+    'Depois de instalar o mecanismo generativo, você pode obter uma compreensão mais precisa do conteúdo e uma experiência de organização inteligente.',
+  '35098': 'Instale agora',
   '36052': 'Biblioteca de design UI/UX',
   '36059': '03-Token de Design e Variáveis',
   '36063': '03-Ilustrações e materiais adesivos',
