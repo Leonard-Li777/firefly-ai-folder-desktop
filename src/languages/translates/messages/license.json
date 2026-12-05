@@ -9,7 +9,7 @@
     "de-DE": "Abgelaufen",
     "fr-FR": "Expiré",
     "ko-KR": "만료됨",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(4411-4418)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(4833-4840)"],
     "$id": 10497,
     "$reviewed": {
       "ar-EG": "709d5f29",
@@ -33,7 +33,7 @@
     "de-DE": "{years}Jahr-{months}Monat-{days}Tag {hours}:{minutes}:{seconds}",
     "fr-FR": "{years} ans-{months} mois-{days} jours {hours}:{minutes}:{seconds}",
     "ko-KR": "{years}년-{months}월-{days}일 {hours}:{minutes}:{seconds}",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(4864-4922)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(5286-5344)"],
     "$id": 8195,
     "$reviewed": {
       "ar-EG": "ff3619ad",
@@ -57,7 +57,7 @@
     "de-DE": "Computer-ID wurde kopiert",
     "fr-FR": "L'ID de l'ordinateur a été copié",
     "ko-KR": "컴퓨터 ID가 복사되었습니다",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(6124-6136)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(6546-6558)"],
     "$id": 31363,
     "$reviewed": {
       "ar-EG": "845cda37",
@@ -81,7 +81,7 @@
     "de-DE": "Bitte geben Sie zuerst den Autorisierungscode ein",
     "fr-FR": "Veuillez d'abord saisir le code d'autorisation",
     "ko-KR": "인증번호를 먼저 입력해주세요",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(6820-6831)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(7242-7253)"],
     "$id": 31364,
     "$reviewed": {
       "ar-EG": "773455c4",
@@ -105,7 +105,7 @@
     "de-DE": "Der Autorisierungscode ist nicht lang genug. Bitte überprüfen Sie, ob die Kopie vollständig ist",
     "fr-FR": "Le code d'autorisation n'est pas assez long, veuillez confirmer si la copie est complète",
     "ko-KR": "인증 코드가 너무 길지 않습니다. 복사가 완료되었는지 확인하세요.",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(6918-6939)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(7340-7361)"],
     "$id": 31365,
     "$reviewed": {
       "ar-EG": "885538db",
@@ -119,6 +119,22 @@
       "ru-RU": "b1500363"
     }
   },
+  "区域确认失败，请稍后重试": {
+    "en-US": "Area confirmation failed, please try again later",
+    "es-ES": "Error al confirmar el área, inténtelo de nuevo más tarde",
+    "ar-EG": "فشل تأكيد المنطقة، يرجى المحاولة مرة أخرى لاحقًا",
+    "pt-PT": "Falha na confirmação da área. Tente novamente mais tarde",
+    "ru-RU": "Не удалось подтвердить регион. Повторите попытку позже.",
+    "ja-JP": "エリア確認に失敗しました。しばらくしてからもう一度お試しください",
+    "de-DE": "Die Bereichsbestätigung ist fehlgeschlagen. Bitte versuchen Sie es später noch einmal",
+    "fr-FR": "Échec de la confirmation de la zone, veuillez réessayer plus tard",
+    "ko-KR": "지역 확인에 실패했습니다. 나중에 다시 시도해 주세요.",
+    "$files": [
+      "src/renderer/components/license/EnterpriseLicenseForm.tsx(7731-7747)",
+      "src/renderer/components/license/LicenseGateway.tsx(2014-2030)"
+    ],
+    "$id": 35355
+  },
   "Pro 版授权激活成功！": {
     "en-US": "Pro version license activation successful!",
     "es-ES": "¡Activación exitosa de la licencia de la versión Pro!",
@@ -129,7 +145,7 @@
     "de-DE": "Lizenzaktivierung der Pro-Version erfolgreich!",
     "fr-FR": "Activation de la licence de la version Pro réussie !",
     "ko-KR": "Pro 버전 라이선스 활성화에 성공했습니다!",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(7474-7490)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(8130-8146)"],
     "$id": 10499,
     "$reviewed": {
       "ar-EG": "b33643fd",
@@ -153,7 +169,7 @@
     "de-DE": "Aktivierung der Enterprise-Versionslizenz erfolgreich!",
     "fr-FR": "Activation de la licence de la version Entreprise réussie !",
     "ko-KR": "Enterprise 버전 라이선스 활성화에 성공했습니다!",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(7494-7508)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(8150-8164)"],
     "$id": 10500,
     "$reviewed": {
       "ar-EG": "f1a2986c",
@@ -178,8 +194,8 @@
     "fr-FR": "Ce code d'autorisation est incorrect, veuillez confirmer que la copie est complète et réessayer ; si vous venez d'acheter, veuillez attendre quelques minutes et réessayer.",
     "ko-KR": "이 승인 코드는 올바르지 않습니다. 복사가 완료되었는지 확인한 후 다시 시도해 주세요. 방금 구매하셨다면 잠시 후에 다시 시도해주세요.",
     "$files": [
-      "src/renderer/components/license/EnterpriseLicenseForm.tsx(7655-7690)",
-      "src/renderer/components/license/EnterpriseLicenseForm.tsx(7734-7769)"
+      "src/renderer/components/license/EnterpriseLicenseForm.tsx(8339-8374)",
+      "src/renderer/components/license/EnterpriseLicenseForm.tsx(8418-8453)"
     ],
     "$id": 31366,
     "$reviewed": {
@@ -204,7 +220,7 @@
     "de-DE": "Willkommen bei der Pro-Version",
     "fr-FR": "Bienvenue dans la version Pro",
     "ko-KR": "Pro 버전에 오신 것을 환영합니다",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(8510-8524)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(9194-9208)"],
     "$id": 10504,
     "$reviewed": {
       "ar-EG": "fc9056c8",
@@ -228,7 +244,7 @@
     "de-DE": "Willkommen bei der Enterprise Edition",
     "fr-FR": "Bienvenue dans l'édition Entreprise",
     "ko-KR": "엔터프라이즈 에디션에 오신 것을 환영합니다",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(8528-8539)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(9212-9223)"],
     "$id": 10505,
     "$reviewed": {
       "ar-EG": "b4c8ec05",
@@ -252,7 +268,7 @@
     "de-DE": "Autorisierungsüberprüfung erfolgreich, alle erweiterten Funktionen wurden freigeschaltet",
     "fr-FR": "Vérification de l'autorisation réussie, toutes les fonctionnalités avancées ont été déverrouillées",
     "ko-KR": "승인 확인에 성공했습니다. 모든 고급 기능이 잠금 해제되었습니다.",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(8637-8657)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(9321-9341)"],
     "$id": 10506,
     "$reviewed": {
       "ar-EG": "a9b6b9bd",
@@ -276,7 +292,7 @@
     "de-DE": "Die Autorisierung ist gültig bis: {date}",
     "fr-FR": "L'autorisation est valable jusqu'au : {date}",
     "ko-KR": "승인은 다음 날짜까지 유효합니다: {date}",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(9213-9230)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(9897-9914)"],
     "$id": 10507,
     "$reviewed": {
       "ar-EG": "bcbf43c6",
@@ -300,7 +316,7 @@
     "de-DE": "Übrige Zeit:{time}",
     "fr-FR": "Temps restant:{time}",
     "ko-KR": "남은 시간:{time}",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(9517-9532)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(10201-10216)"],
     "$id": 10508,
     "$reviewed": {
       "ar-EG": "a130b278",
@@ -324,7 +340,7 @@
     "de-DE": "Zurück",
     "fr-FR": "Retour",
     "ko-KR": "뒤로",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(10238-10244)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(10922-10928)"],
     "$id": 10527,
     "$reviewed": {
       "ar-EG": "328ddce5",
@@ -348,7 +364,7 @@
     "de-DE": "Offline-Autorisierung für Unternehmen",
     "fr-FR": "Autorisation hors ligne d'entreprise",
     "ko-KR": "기업 오프라인 승인",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(10508-10518)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(11192-11202)"],
     "$id": 31367,
     "$reviewed": {
       "ar-EG": "e539b4c7",
@@ -372,7 +388,7 @@
     "de-DE": "Einmal aktiviert, kann es auch ohne Internetverbindung normal genutzt werden",
     "fr-FR": "Une fois activé, il peut être utilisé normalement même sans connexion Internet",
     "ko-KR": "활성화되면 인터넷 연결 없이도 정상적으로 사용할 수 있습니다.",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(10704-10722)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(11388-11406)"],
     "$id": 31368,
     "$reviewed": {
       "ar-EG": "a6195172",
@@ -396,7 +412,7 @@
     "de-DE": "Dienst (Festlandchina)",
     "fr-FR": "Service Chine continentale",
     "ko-KR": "중국 본토 서비스",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(10891-10899)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(11575-11583)"],
     "$id": 31369,
     "$reviewed": {
       "ar-EG": "1f19cc2e",
@@ -420,7 +436,7 @@
     "de-DE": "Global Service",
     "fr-FR": "Global Service",
     "ko-KR": "Global Service",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(10903-10921)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(11587-11605)"],
     "$id": 31370
   },
   "第一步：获取授权": {
@@ -433,7 +449,7 @@
     "de-DE": "Schritt eins: Autorisierung einholen",
     "fr-FR": "Première étape : obtenir l’autorisation",
     "ko-KR": "1단계: 승인 받기",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(11456-11468)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(12140-12152)"],
     "$id": 31371,
     "$reviewed": {
       "ar-EG": "1e5873e4",
@@ -457,7 +473,7 @@
     "de-DE": "Automatisch an diese Maschine gebunden",
     "fr-FR": "Automatiquement lié à cette machine",
     "ko-KR": "이 머신에 자동으로 바인딩됩니다.",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(11612-11623)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(12296-12307)"],
     "$id": 31372,
     "$reviewed": {
       "ar-EG": "f4665dbf",
@@ -481,7 +497,7 @@
     "de-DE": "Geräteinformationen werden vorbereitet...",
     "fr-FR": "Préparation des informations sur l'appareil...",
     "ko-KR": "기기 정보 준비 중...",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(11747-11762)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(12431-12446)"],
     "$id": 31373,
     "$reviewed": {
       "ar-EG": "d56a69c6",
@@ -505,7 +521,7 @@
     "de-DE": "Der Identifikationscode dieses Computers",
     "fr-FR": "Le code d'identification de cet ordinateur",
     "ko-KR": "이 컴퓨터의 식별 코드",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(12285-12297)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(12969-12981)"],
     "$id": 31374,
     "$reviewed": {
       "ar-EG": "4d8d792d",
@@ -529,7 +545,7 @@
     "de-DE": "Wiederholen",
     "fr-FR": "Réessayer",
     "ko-KR": "재시도",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(12686-12692)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(13370-13376)"],
     "$id": 31375,
     "$reviewed": {
       "ar-EG": "2e47b5f2",
@@ -553,7 +569,7 @@
     "de-DE": "Gerätenummer wird gelesen...",
     "fr-FR": "Lecture du numéro de l'appareil...",
     "ko-KR": "장치 번호를 읽는 중...",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(13035-13050)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(13719-13734)"],
     "$id": 31376,
     "$reviewed": {
       "ar-EG": "d5ce8628",
@@ -577,7 +593,7 @@
     "de-DE": "Die Gerätenummer kann vorübergehend nicht gelesen werden.",
     "fr-FR": "Le numéro d'appareil ne peut pas être lu temporairement.",
     "ko-KR": "일시적으로 장치 번호를 읽을 수 없습니다.",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(13105-13120)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(13789-13804)"],
     "$id": 31377,
     "$reviewed": {
       "ar-EG": "fcb93dea",
@@ -602,10 +618,10 @@
     "fr-FR": "Copier",
     "ko-KR": "복사",
     "$files": [
-      "src/renderer/components/license/EnterpriseLicenseForm.tsx(13557-13563)",
-      "src/renderer/components/license/EnterpriseLicenseForm.tsx(14849-14855)",
-      "src/renderer/components/license/EnterpriseLicenseForm.tsx(15402-15408)",
-      "src/renderer/components/license/EnterpriseLicenseForm.tsx(16501-16507)"
+      "src/renderer/components/license/EnterpriseLicenseForm.tsx(14241-14247)",
+      "src/renderer/components/license/EnterpriseLicenseForm.tsx(15533-15539)",
+      "src/renderer/components/license/EnterpriseLicenseForm.tsx(16086-16092)",
+      "src/renderer/components/license/EnterpriseLicenseForm.tsx(17185-17191)"
     ],
     "$id": 10510,
     "$reviewed": {
@@ -630,7 +646,7 @@
     "de-DE": "Besuchen Sie die offizielle Website, um den Preis zu überprüfen",
     "fr-FR": "Allez sur le site officiel pour vérifier le prix",
     "ko-KR": "공식 홈페이지에 가서 가격을 확인해보세요",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(14083-14095)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(14767-14779)"],
     "$id": 31378,
     "$reviewed": {
       "ar-EG": "35768874",
@@ -654,7 +670,7 @@
     "de-DE": "View Pricing on Website",
     "fr-FR": "View Pricing on Website",
     "ko-KR": "View Pricing on Website",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(14099-14126)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(14783-14810)"],
     "$id": 31379
   },
   "客服微信：": {
@@ -667,7 +683,7 @@
     "de-DE": "Kundenservice WeChat:",
     "fr-FR": "Service client WeChat :",
     "ko-KR": "고객 서비스 위챗:",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(14480-14489)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(15164-15173)"],
     "$id": 31380,
     "$reviewed": {
       "ar-EG": "ac2dfff5",
@@ -691,7 +707,7 @@
     "de-DE": "Die WeChat-ID wurde kopiert",
     "fr-FR": "L'identifiant WeChat a été copié",
     "ko-KR": "위챗 아이디가 복사되었습니다",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(14690-14700)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(15374-15384)"],
     "$id": 31381,
     "$reviewed": {
       "ar-EG": "a8c21ddb",
@@ -715,7 +731,7 @@
     "de-DE": "Kundendienst-E-Mail:",
     "fr-FR": "E-mail du service client :",
     "ko-KR": "고객 서비스 이메일:",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(15044-15053)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(15728-15737)"],
     "$id": 31382,
     "$reviewed": {
       "ar-EG": "409e8220",
@@ -740,8 +756,8 @@
     "fr-FR": "L'e-mail a été copié",
     "ko-KR": "이메일이 복사되었습니다",
     "$files": [
-      "src/renderer/components/license/EnterpriseLicenseForm.tsx(15244-15253)",
-      "src/renderer/components/license/EnterpriseLicenseForm.tsx(16337-16346)"
+      "src/renderer/components/license/EnterpriseLicenseForm.tsx(15928-15937)",
+      "src/renderer/components/license/EnterpriseLicenseForm.tsx(17021-17030)"
     ],
     "$id": 31383,
     "$reviewed": {
@@ -766,7 +782,7 @@
     "de-DE": "Official Email:",
     "fr-FR": "Official Email:",
     "ko-KR": "Official Email:",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(15656-15675)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(16340-16359)"],
     "$id": 31384
   },
   "Send": {
@@ -779,7 +795,7 @@
     "de-DE": "Send",
     "fr-FR": "Send",
     "ko-KR": "Send",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(16125-16133)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(16809-16817)"],
     "$id": 31385
   },
   "Telegram:": {
@@ -792,7 +808,7 @@
     "de-DE": "Telegram:",
     "fr-FR": "Telegram:",
     "ko-KR": "Telegram:",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(16725-16738)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(17409-17422)"],
     "$id": 31386
   },
   "Join": {
@@ -805,7 +821,7 @@
     "de-DE": "Join",
     "fr-FR": "Join",
     "ko-KR": "Join",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(17046-17054)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(17730-17738)"],
     "$id": 31387
   },
   "扫码购买": {
@@ -818,7 +834,7 @@
     "de-DE": "Scannen Sie den QR-Code, um zu kaufen",
     "fr-FR": "Scannez le code QR pour acheter",
     "ko-KR": "구매하려면 QR 코드를 스캔하세요.",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(18027-18035)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(18711-18719)"],
     "$id": 31388,
     "$reviewed": {
       "ar-EG": "71ac15cb",
@@ -842,7 +858,7 @@
     "de-DE": "WeChat hinzufügen",
     "fr-FR": "Ajouter WeChat",
     "ko-KR": "위챗 추가",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(18539-18546)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(19223-19230)"],
     "$id": 31389,
     "$reviewed": {
       "ar-EG": "a9fd8117",
@@ -866,7 +882,7 @@
     "de-DE": "Scan to purchase online",
     "fr-FR": "Scan to purchase online",
     "ko-KR": "Scan to purchase online",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(18704-18731)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(19388-19415)"],
     "$id": 31390
   },
   "客服微信二维码": {
@@ -879,7 +895,7 @@
     "de-DE": "Kundendienst WeChat QR-Code",
     "fr-FR": "Code QR WeChat du service client",
     "ko-KR": "고객 서비스 WeChat QR 코드",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(19189-19200)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(19873-19884)"],
     "$id": 31391,
     "$reviewed": {
       "ar-EG": "02ad195e",
@@ -903,7 +919,7 @@
     "de-DE": "Kundendienst-WeChat-ID hinzufügen:",
     "fr-FR": "Ajouter l'identifiant WeChat du service client :",
     "ko-KR": "고객 서비스 WeChat ID 추가:",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(19719-19731)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(20403-20415)"],
     "$id": 31392,
     "$reviewed": {
       "ar-EG": "d62fafd7",
@@ -927,7 +943,7 @@
     "de-DE": "Generieren...",
     "fr-FR": "Générateur...",
     "ko-KR": "생성 중...",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(20365-20375)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(21049-21059)"],
     "$id": 31393,
     "$reviewed": {
       "ar-EG": "112323c7",
@@ -950,7 +966,7 @@
     "de-DE": "QR-Code kaufen",
     "fr-FR": "Acheter le code QR",
     "ko-KR": "QR코드 구매",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(20524-20533)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(21208-21217)"],
     "$id": 31394,
     "$reviewed": {
       "ar-EG": "a0bc385a",
@@ -974,7 +990,7 @@
     "de-DE": "Vorbereitung läuft...",
     "fr-FR": "En préparation...",
     "ko-KR": "준비 중...",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(20973-20983)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(21657-21667)"],
     "$id": 31395,
     "$reviewed": {
       "ar-EG": "603fa255",
@@ -998,7 +1014,7 @@
     "de-DE": "Scannen Sie den QR-Code, um den Kundendienst WeChat hinzuzufügen",
     "fr-FR": "Scannez le code QR pour ajouter le service client WeChat",
     "ko-KR": "고객 서비스 WeChat을 추가하려면 QR 코드를 스캔하세요.",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(21207-21219)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(21891-21903)"],
     "$id": 31396,
     "$reviewed": {
       "ar-EG": "6f4b8db4",
@@ -1022,7 +1038,7 @@
     "de-DE": "Scannen Sie es mit Ihrem Mobiltelefon und aktivieren Sie es direkt",
     "fr-FR": "Scannez-le avec votre téléphone portable et activez-le directement",
     "ko-KR": "휴대폰으로 스캔하여 직접 활성화하세요",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(21239-21253)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(21923-21937)"],
     "$id": 31397,
     "$reviewed": {
       "ar-EG": "735279d6",
@@ -1046,7 +1062,7 @@
     "de-DE": "Schritt 2: Fügen Sie den Autorisierungscode ein",
     "fr-FR": "Étape 2 : Collez le code d'autorisation",
     "ko-KR": "2단계: 인증 코드 붙여넣기",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(21785-21798)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(22469-22482)"],
     "$id": 31398,
     "$reviewed": {
       "ar-EG": "6ade661c",
@@ -1070,7 +1086,7 @@
     "de-DE": "Nachdem Sie den Autorisierungscode erhalten haben, fügen Sie ihn direkt hier ein...",
     "fr-FR": "Après avoir reçu le code d'autorisation, collez-le directement ici...",
     "ko-KR": "인증코드를 받은 후 여기에 직접 붙여넣으세요...",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(21941-21962)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(22625-22646)"],
     "$id": 31399,
     "$reviewed": {
       "ar-EG": "f9aa5520",
@@ -1094,7 +1110,7 @@
     "de-DE": "Aktivieren",
     "fr-FR": "Activer",
     "ko-KR": "활성화",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(22937-22945)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(23701-23709)"],
     "$id": 31400,
     "$reviewed": {
       "ar-EG": "ce57feae",
@@ -1119,8 +1135,8 @@
     "fr-FR": "La vérification de l'autorisation a échoué",
     "ko-KR": "승인 확인 실패",
     "$files": [
-      "src/renderer/components/license/EnterpriseLicenseForm.tsx(23207-23217)",
-      "src/renderer/components/license/LicenseGateway.tsx(4254-4264)"
+      "src/renderer/components/license/EnterpriseLicenseForm.tsx(23971-23981)",
+      "src/renderer/components/license/LicenseGateway.tsx(7181-7191)"
     ],
     "$id": 10518,
     "$reviewed": {
@@ -1145,7 +1161,7 @@
     "de-DE": "Online-Verifizierung erfolgreich!",
     "fr-FR": "Vérification en ligne réussie !",
     "ko-KR": "온라인 인증에 성공했습니다!",
-    "$files": ["src/renderer/components/license/LicenseGateway.tsx(2603-2614)"],
+    "$files": ["src/renderer/components/license/LicenseGateway.tsx(3364-3375)"],
     "$id": 10519,
     "$reviewed": {
       "ar-EG": "7d7a7c89",
@@ -1169,7 +1185,7 @@
     "de-DE": "Netzwerkverbindung fehlgeschlagen, bitte überprüfen Sie die Einstellungen",
     "fr-FR": "La connexion réseau a échoué, veuillez vérifier les paramètres",
     "ko-KR": "네트워크 연결에 실패했습니다. 설정을 확인하세요.",
-    "$files": ["src/renderer/components/license/LicenseGateway.tsx(2687-2703)"],
+    "$files": ["src/renderer/components/license/LicenseGateway.tsx(3448-3464)"],
     "$id": 10520,
     "$reviewed": {
       "ar-EG": "48d5fedf",
@@ -1193,7 +1209,7 @@
     "de-DE": "Bei der Online-Verifizierung ist ein Fehler aufgetreten",
     "fr-FR": "Une erreur s'est produite lors de la vérification en ligne",
     "ko-KR": "온라인 인증 중 오류가 발생했습니다.",
-    "$files": ["src/renderer/components/license/LicenseGateway.tsx(2747-2762)"],
+    "$files": ["src/renderer/components/license/LicenseGateway.tsx(3508-3523)"],
     "$id": 10521,
     "$reviewed": {
       "ar-EG": "d79d72f0",
@@ -1217,7 +1233,7 @@
     "de-DE": "Überprüfung der Softwareautorisierung",
     "fr-FR": "Vérification de l'autorisation du logiciel",
     "ko-KR": "소프트웨어 인증 확인",
-    "$files": ["src/renderer/components/license/LicenseGateway.tsx(3588-3598)"],
+    "$files": ["src/renderer/components/license/LicenseGateway.tsx(4349-4359)"],
     "$id": 10522,
     "$reviewed": {
       "ar-EG": "18e78959",
@@ -1241,7 +1257,7 @@
     "de-DE": "Es wurde eine Systemzeitanomalie festgestellt. Bitte kalibrieren Sie die Zeit vor dem Ausführen.",
     "fr-FR": "Anomalie de l'heure du système détectée, veuillez calibrer l'heure avant de l'exécuter.",
     "ko-KR": "시스템 시간 이상이 감지되었습니다. 실행하기 전에 시간을 보정하십시오.",
-    "$files": ["src/renderer/components/license/LicenseGateway.tsx(3734-3758)"],
+    "$files": ["src/renderer/components/license/LicenseGateway.tsx(4495-4519)"],
     "$id": 10523,
     "$reviewed": {
       "ar-EG": "4b7fb78e",
@@ -1265,7 +1281,7 @@
     "de-DE": "Es befindet sich derzeit in einer Offline-Umgebung. Die persönliche Version kann bis zu 3 Tage offline genutzt werden. Bitte gehen Sie online, um die Autorisierung zu aktualisieren. Die Enterprise-Version kann durch Eingabe eines Offline-Autorisierungscodes genutzt werden.",
     "fr-FR": "Il est actuellement dans un environnement hors ligne. La version personnelle peut être utilisée hors ligne pendant 3 jours maximum. Veuillez vous rendre en ligne pour actualiser l'autorisation ; la version entreprise peut être utilisée en saisissant un code d'autorisation hors ligne.",
     "ko-KR": "현재 오프라인 환경입니다. 개인 버전은 최대 3일 동안 오프라인으로 사용할 수 있습니다. 승인을 새로 고치려면 온라인으로 접속하세요. 기업용 버전은 오프라인 인증코드를 입력하여 사용할 수 있습니다.",
-    "$files": ["src/renderer/components/license/LicenseGateway.tsx(3836-3887)"],
+    "$files": ["src/renderer/components/license/LicenseGateway.tsx(4597-4673)"],
     "$id": 31641,
     "$reviewed": {
       "ar-EG": "48a708e8",
@@ -1279,6 +1295,81 @@
       "ru-RU": "914fbc62"
     }
   },
+  "中国大陆版": {
+    "en-US": "Mainland China version",
+    "es-ES": "Versión de China continental",
+    "ar-EG": "نسخة البر الرئيسى للصين",
+    "pt-PT": "Versão da China Continental",
+    "ru-RU": "Версия для материкового Китая",
+    "ja-JP": "中国本土版",
+    "de-DE": "Version für Festlandchina",
+    "fr-FR": "Version Chine continentale",
+    "ko-KR": "중국 본토 버전",
+    "$files": ["src/renderer/components/license/LicenseGateway.tsx(5559-5568)"],
+    "$id": 35356
+  },
+  "国际版": {
+    "en-US": "International version",
+    "es-ES": "Versión internacional",
+    "ar-EG": "النسخة الدولية",
+    "pt-PT": "Versão internacional",
+    "ru-RU": "Международная версия",
+    "ja-JP": "インターナショナル版",
+    "de-DE": "Internationale Version",
+    "fr-FR": "Version internationale",
+    "ko-KR": "국제 버전",
+    "$files": ["src/renderer/components/license/LicenseGateway.tsx(6060-6067)"],
+    "$id": 35357,
+    "$reviewed": {
+      "ar-EG": "2ec467d7",
+      "de-DE": "6a98d528",
+      "en-US": "2854c8c3",
+      "es-ES": "ed23c557",
+      "fr-FR": "25ef5dbc",
+      "ko-KR": "6ee9c6e5",
+      "pt-PT": "257afca6",
+      "ru-RU": "78c38bb8"
+    }
+  },
+  "激活后将使用该版本的账号体系": {
+    "en-US": "After activation, this version of the account system will be used.",
+    "es-ES": "Después de la activación, se utilizará esta versión del sistema de cuentas.",
+    "ar-EG": "بعد التنشيط، سيتم استخدام هذا الإصدار من نظام الحساب.",
+    "pt-PT": "Após a ativação, esta versão do sistema de contas será utilizada.",
+    "ru-RU": "После активации будет использоваться данная версия системы учетных записей.",
+    "ja-JP": "アクティブ化後は、このバージョンのアカウント システムが使用されます。",
+    "de-DE": "Nach der Aktivierung wird diese Version des Kontosystems verwendet.",
+    "fr-FR": "Après activation, cette version du système de compte sera utilisée.",
+    "ko-KR": "활성화 후에는 이 버전의 계정 시스템이 사용됩니다.",
+    "$files": ["src/renderer/components/license/LicenseGateway.tsx(6287-6305)"],
+    "$id": 35358
+  },
+  "正在为您切换至目标区域版本，应用即将自动重启...": {
+    "en-US": "Switching to the target region version for you, the application will restart automatically...",
+    "es-ES": "Al cambiar a la versión de la región de destino, la aplicación se reiniciará automáticamente...",
+    "ar-EG": "بالتبديل إلى إصدار المنطقة المستهدفة، ستتم إعادة تشغيل التطبيق تلقائيًا...",
+    "pt-PT": "Mudando para a versão da região de destino para você, o aplicativo será reiniciado automaticamente...",
+    "ru-RU": "При переключении на версию целевого региона приложение автоматически перезапустится...",
+    "ja-JP": "ターゲット リージョンのバージョンに切り替えると、アプリケーションが自動的に再起動されます...",
+    "de-DE": "Beim Wechsel zur Zielregionsversion wird die Anwendung automatisch neu gestartet ...",
+    "fr-FR": "En passant à la version de la région cible pour vous, l'application redémarrera automatiquement...",
+    "ko-KR": "대상 지역 버전으로 전환하면 애플리케이션이 자동으로 다시 시작됩니다...",
+    "$files": ["src/renderer/components/license/LicenseGateway.tsx(6781-6810)"],
+    "$id": 35359
+  },
+  "如果长时间未自动重启，请手动关闭并重新打开应用。": {
+    "en-US": "If it doesn't restart automatically for a long time, please close and reopen the app manually.",
+    "es-ES": "Si no se reinicia automáticamente durante mucho tiempo, cierre y vuelva a abrir la aplicación manualmente.",
+    "ar-EG": "إذا لم تتم إعادة تشغيله تلقائيًا لفترة طويلة، فيرجى إغلاق التطبيق وإعادة فتحه يدويًا.",
+    "pt-PT": "Se ele não reiniciar automaticamente por um longo período, feche e reabra o aplicativo manualmente.",
+    "ru-RU": "Если оно не перезагружается автоматически в течение длительного времени, закройте и снова откройте приложение вручную.",
+    "ja-JP": "長時間自動的に再起動しない場合は、アプリを手動で閉じて再度起動してください。",
+    "de-DE": "Sollte es längere Zeit nicht automatisch neu gestartet werden, schließen Sie die App bitte manuell und öffnen Sie sie erneut.",
+    "fr-FR": "Si l'application ne redémarre pas automatiquement pendant une longue période, veuillez fermer et rouvrir l'application manuellement.",
+    "ko-KR": "오랫동안 자동으로 다시 시작되지 않으면 앱을 수동으로 닫았다가 다시 열어주세요.",
+    "$files": ["src/renderer/components/license/LicenseGateway.tsx(6909-6937)"],
+    "$id": 35360
+  },
   "个人，我已打开网络": {
     "en-US": "Personally, I have turned on the Internet",
     "es-ES": "Personalmente, he encendido Internet.",
@@ -1289,7 +1380,7 @@
     "de-DE": "Persönlich habe ich das Internet eingeschaltet",
     "fr-FR": "Personnellement, j'ai activé Internet",
     "ko-KR": "개인적으로 인터넷을 켰는데",
-    "$files": ["src/renderer/components/license/LicenseGateway.tsx(4876-4889)"],
+    "$files": ["src/renderer/components/license/LicenseGateway.tsx(7825-7838)"],
     "$id": 10525,
     "$reviewed": {
       "ar-EG": "9a08a96e",
@@ -1313,7 +1404,7 @@
     "de-DE": "Enterprise, autorisierte Offline-Nutzung",
     "fr-FR": "Entreprise, utilisation autorisée hors ligne",
     "ko-KR": "기업, 오프라인 승인 사용",
-    "$files": ["src/renderer/components/license/LicenseGateway.tsx(5343-5356)"],
+    "$files": ["src/renderer/components/license/LicenseGateway.tsx(8314-8327)"],
     "$id": 10526,
     "$reviewed": {
       "ar-EG": "f5a221c2",
@@ -1327,6 +1418,19 @@
       "ru-RU": "8fc6cb29"
     }
   },
+  "切换到在线账号登录": {
+    "en-US": "Switch to online account login",
+    "es-ES": "Cambiar al inicio de sesión de cuenta en línea",
+    "ar-EG": "التبديل إلى تسجيل الدخول إلى الحساب عبر الإنترنت",
+    "pt-PT": "Mudar para login de conta online",
+    "ru-RU": "Переключиться на вход в онлайн-аккаунт",
+    "ja-JP": "オンラインアカウントログインに切り替える",
+    "de-DE": "Wechseln Sie zur Online-Kontoanmeldung",
+    "fr-FR": "Passer à la connexion au compte en ligne",
+    "ko-KR": "온라인 계정 로그인으로 전환",
+    "$files": ["src/renderer/components/license/LicenseGateway.tsx(8908-8921)"],
+    "$id": 35361
+  },
   "本软件受版权保护，合法授权后方可解锁。": {
     "en-US": "This software is protected by copyright and can only be unlocked after legal authorization.",
     "es-ES": "Este software está protegido por derechos de autor y solo se puede desbloquear con una autorización legal.",
@@ -1337,7 +1441,7 @@
     "de-DE": "Diese Software ist urheberrechtlich geschützt und kann nur nach Erhalt einer gültigen Lizenz freigeschaltet werden.",
     "fr-FR": "Ce logiciel est protégé par le droit d'auteur et doit être débloqué après obtention d'une autorisation légale.",
     "ko-KR": "이 소프트웨어는 저작권의 보호를 받으며, 합법적인 권한 부여 후에만 잠금이 해제됩니다.",
-    "$files": ["src/renderer/components/license/LicenseGateway.tsx(6048-6071)"],
+    "$files": ["src/renderer/components/license/LicenseGateway.tsx(9762-9785)"],
     "$id": 10528,
     "$reviewed": {
       "ar-EG": "564f71c1",

@@ -126,7 +126,7 @@ export const PaymentFlowDialog: React.FC<PaymentFlowDialogProps> = ({
               <div className="text-xs text-muted-foreground mb-1.5 tracking-wide">
                 {t('即将执行')}
               </div>
-              <div className="text-lg font-bold text-foreground mb-3">{t(operationName)}</div>
+              <div className="text-lg font-bold text-foreground mb-3">{operationName}</div>
               <div className="flex items-center gap-1.5 px-4 py-1.5 bg-amber-500/10 dark:bg-amber-500/20 rounded-full">
                 <Firecores className="w-5 h-5 text-amber-500" />
                 <span className="text-xl font-bold text-amber-600 dark:text-amber-400 tabular-nums">

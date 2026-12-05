@@ -15,7 +15,9 @@ export const MAX_COMMON_LAYOUT_COUNT = 3
 export const LAYOUT_PRESETS: Record<LayoutKey, LayoutDefinition> = {
   [LAYOUT_KEYS.LIST_ONLY]: {
     key: LAYOUT_KEYS.LIST_ONLY,
-    name: '仅列表',
+    get name() {
+      return t('仅列表')
+    },
     icon: 'view_list',
     panels: [PANEL_IDS.LIST],
     primaryDirection: 'horizontal',
@@ -25,7 +27,9 @@ export const LAYOUT_PRESETS: Record<LayoutKey, LayoutDefinition> = {
   },
   [LAYOUT_KEYS.LIST_PREVIEW]: {
     key: LAYOUT_KEYS.LIST_PREVIEW,
-    name: '列表+预览',
+    get name() {
+      return t('列表+预览')
+    },
     icon: 'vertical_split',
     panels: [PANEL_IDS.LIST, PANEL_IDS.PREVIEW],
     primaryDirection: 'horizontal',
@@ -35,7 +39,9 @@ export const LAYOUT_PRESETS: Record<LayoutKey, LayoutDefinition> = {
   },
   [LAYOUT_KEYS.LIST_DETAILS]: {
     key: LAYOUT_KEYS.LIST_DETAILS,
-    name: '列表+属性',
+    get name() {
+      return t('列表+属性')
+    },
     icon: 'view_sidebar',
     panels: [PANEL_IDS.LIST, PANEL_IDS.DETAILS],
     primaryDirection: 'horizontal',
@@ -45,7 +51,9 @@ export const LAYOUT_PRESETS: Record<LayoutKey, LayoutDefinition> = {
   },
   [LAYOUT_KEYS.PIN_LIST_TOP]: {
     key: LAYOUT_KEYS.PIN_LIST_TOP,
-    name: '品字布局',
+    get name() {
+      return t('品字布局')
+    },
     icon: 'view_quilt',
     panels: [PANEL_IDS.LIST, PANEL_IDS.PREVIEW, PANEL_IDS.DETAILS],
     primaryDirection: 'vertical',
@@ -55,7 +63,9 @@ export const LAYOUT_PRESETS: Record<LayoutKey, LayoutDefinition> = {
   },
   [LAYOUT_KEYS.ALL_ROW]: {
     key: LAYOUT_KEYS.ALL_ROW,
-    name: '全横排',
+    get name() {
+      return t('全横排')
+    },
     icon: 'view_column',
     panels: [PANEL_IDS.LIST, PANEL_IDS.PREVIEW, PANEL_IDS.DETAILS],
     primaryDirection: 'horizontal',
@@ -65,7 +75,9 @@ export const LAYOUT_PRESETS: Record<LayoutKey, LayoutDefinition> = {
   },
   [LAYOUT_KEYS.TRI]: {
     key: LAYOUT_KEYS.TRI,
-    name: '三宫格',
+    get name() {
+      return t('三宫格')
+    },
     icon: 'space_dashboard',
     panels: [PANEL_IDS.LIST, PANEL_IDS.PREVIEW, PANEL_IDS.DETAILS],
     primaryDirection: 'horizontal',
@@ -75,7 +87,9 @@ export const LAYOUT_PRESETS: Record<LayoutKey, LayoutDefinition> = {
   },
   [LAYOUT_KEYS.ALL_COLUMN]: {
     key: LAYOUT_KEYS.ALL_COLUMN,
-    name: '全竖排',
+    get name() {
+      return t('全竖排')
+    },
     icon: 'table_rows',
     panels: [PANEL_IDS.LIST, PANEL_IDS.PREVIEW, PANEL_IDS.DETAILS],
     primaryDirection: 'vertical',

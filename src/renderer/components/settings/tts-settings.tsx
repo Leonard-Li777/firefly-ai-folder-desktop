@@ -45,7 +45,8 @@ import {
 } from '../../stores/tts-audio-store'
 import { usePluginCenterStore } from '../../stores/plugin-center-store'
 import { cn } from '../../lib/utils'
-import { t } from '@app/languages'
+import { useVoerkaI18n } from '@voerkai18n/react'
+import i18nScope from '@app/languages'
 import {
   PRESET_VOICES,
   RECOMMENDED_VOICE_SIDS,
@@ -56,10 +57,12 @@ import {
   DEFAULT_VOICE_ID,
   DEFAULT_FAVORITE_VOICE_IDS
 } from '../../constants/tts-voices'
+import { getLocalizedVoiceDisplayName, getLocalizedVoiceDesc } from '../../constants/tts-voice-i18n'
 
 const SPEED_CHOICES = [0.5, 0.75, 1.0, 1.25, 1.5, 2.0]
 
 export const TTSSettings: React.FC = () => {
+  const { t } = useVoerkaI18n(i18nScope)
   const config = useSettingsStore(s => s.config)
   const updateConfigValue = useSettingsStore(s => s.updateConfigValue)
   // R-30：整店订阅改稳定细粒度 selector，仅相关播放状态变化才重渲染；
@@ -179,14 +182,17 @@ export const TTSSettings: React.FC = () => {
   }, [supportsCloning, groupFilter])
 
   // 获取语言显示名称（带国旗与地道名称）
-  const getLanguageLabel = useCallback((lang?: string): string => {
-    if (!lang) return t('中文')
-    const matched = AUDITION_LANGUAGE_OPTIONS.find(
-      opt => opt.langKey === lang || opt.code.toLowerCase().startsWith(lang.toLowerCase())
-    )
-    if (matched) return `${matched.flag} ${matched.label}`
-    return lang
-  }, [])
+  const getLanguageLabel = useCallback(
+    (lang?: string): string => {
+      if (!lang) return t('中文')
+      const matched = AUDITION_LANGUAGE_OPTIONS.find(
+        opt => opt.langKey === lang || opt.code.toLowerCase().startsWith(lang.toLowerCase())
+      )
+      if (matched) return `${matched.flag} ${matched.label}`
+      return lang
+    },
+    [t]
+  )
 
   // 试听语言与自定义试听文本
   const [auditionLangCode, setAuditionLangCode] = useState<string>('zh-CN')
@@ -239,7 +245,11 @@ export const TTSSettings: React.FC = () => {
 
       // 关键词过滤
       if (!q) return true
+      const localizedName = getLocalizedVoiceDisplayName(v, t).toLowerCase()
+      const localizedDesc = getLocalizedVoiceDesc(v, t).toLowerCase()
       return (
+        localizedName.includes(q) ||
+        localizedDesc.includes(q) ||
         v.displayName.toLowerCase().includes(q) ||
         v.id.toLowerCase().includes(q) ||
         v.desc.toLowerCase().includes(q) ||
@@ -255,7 +265,7 @@ export const TTSSettings: React.FC = () => {
       const bRec = b.recommended || RECOMMENDED_VOICE_SIDS.has(b.id) ? 1 : 0
       return bCustom + bRec - (aCustom + aRec)
     })
-  }, [allVoices, searchQuery, groupFilter])
+  }, [allVoices, searchQuery, groupFilter, t])
 
   // 4. 音色克隆模态框状态
   const [isCloneDialogOpen, setIsCloneDialogOpen] = useState(false)
@@ -576,7 +586,7 @@ export const TTSSettings: React.FC = () => {
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span className="font-medium text-sm text-foreground truncate">
-                        {voice.displayName}
+                        {getLocalizedVoiceDisplayName(voice, t)}
                       </span>
                       {voice.isCustom ? (
                         <span className="text-[10px] px-1.5 py-0.2 rounded-full font-medium bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/30">
@@ -604,7 +614,9 @@ export const TTSSettings: React.FC = () => {
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-muted-foreground mt-1 line-clamp-1">{voice.desc}</p>
+                    <p className="text-xs text-muted-foreground mt-1 line-clamp-1">
+                      {getLocalizedVoiceDesc(voice, t)}
+                    </p>
                   </div>
 
                   {/* 试听例句按钮 */}
@@ -894,7 +906,9 @@ export const TTSSettings: React.FC = () => {
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-medium text-xs text-foreground">{voice.displayName}</span>
+                    <span className="font-medium text-xs text-foreground">
+                      {getLocalizedVoiceDisplayName(voice, t)}
+                    </span>
                     <span className="font-mono text-[10px] text-muted-foreground">
                       ({voice.id})
                     </span>
@@ -926,7 +940,7 @@ export const TTSSettings: React.FC = () => {
                     </span>
                   </div>
                   <p className="text-[11px] text-muted-foreground mt-0.5 line-clamp-1">
-                    {voice.desc}
+                    {getLocalizedVoiceDesc(voice, t)}
                   </p>
                 </div>
 

@@ -10,6 +10,12 @@ vi.mock('@app/languages', () => ({
   default: {}
 }))
 
+vi.mock('@voerkai18n/react', () => ({
+  useVoerkaI18n: () => ({
+    t: (str: string) => str
+  })
+}))
+
 // Mock Electron API
 vi.mock('electron', () => ({
   BrowserWindow: {

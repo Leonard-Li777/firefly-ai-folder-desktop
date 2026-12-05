@@ -199,7 +199,10 @@ export const PluginListItem: React.FC<PluginListItemProps> = ({
   // 小白硬件门槛解读：能不能运行得起
   const hwReq = useMemo(() => {
     if (module.hardware_requirement) {
-      return module.hardware_requirement
+      return {
+        ...module.hardware_requirement,
+        text: t(module.hardware_requirement.text) // i18n-dynamic-ok: 插件清单外部配置源动态词条
+      }
     }
     switch (module.id) {
       case 'engine_classic_light':
@@ -287,7 +290,7 @@ export const PluginListItem: React.FC<PluginListItemProps> = ({
             {/* 标题、版本、分类、作者 */}
             <div className="flex items-center gap-2 flex-wrap">
               <h3 className="text-sm font-semibold text-foreground tracking-tight">
-                {t(module.name)}
+                {t(module.name) /* i18n-dynamic-ok: 插件清单外部配置源动态词条 */}
               </h3>
               <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-muted/80 text-muted-foreground border border-border/40 shrink-0">
                 v{module.version}
@@ -375,7 +378,7 @@ export const PluginListItem: React.FC<PluginListItemProps> = ({
 
             {/* 描述文案：通俗大白话功能说明，一行显示不完时多行换行完整展示 */}
             <p className="text-xs text-muted-foreground leading-relaxed break-words">
-              {t(module.description)}
+              {t(module.description) /* i18n-dynamic-ok: 插件清单外部配置源动态词条 */}
             </p>
 
             {/* 核心字段：运行门槛（能不能跑得起）+ 安装包总体积 + 已安装视图槽位归属 */}
@@ -407,7 +410,7 @@ export const PluginListItem: React.FC<PluginListItemProps> = ({
                   )}
                 >
                   <Cpu className="w-3 h-3 shrink-0" />
-                  <span>{t(hwReq.text)}</span>
+                  <span>{hwReq.text}</span>
                 </div>
               )}
 

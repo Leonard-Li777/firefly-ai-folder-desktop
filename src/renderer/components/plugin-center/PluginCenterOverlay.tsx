@@ -350,9 +350,9 @@ export const PluginCenterOverlay: React.FC<PluginCenterOverlayProps> = ({ classN
       if (searchKeyword.trim()) {
         const kw = searchKeyword.trim().toLowerCase()
         const nameMatch = m.name.toLowerCase().includes(kw)
-        const translatedNameMatch = t(m.name).toLowerCase().includes(kw)
+        const translatedNameMatch = t(m.name).toLowerCase().includes(kw) // i18n-dynamic-ok: 插件清单外部配置源动态词条
         const descMatch = m.description.toLowerCase().includes(kw)
-        const translatedDescMatch = t(m.description).toLowerCase().includes(kw)
+        const translatedDescMatch = t(m.description).toLowerCase().includes(kw) // i18n-dynamic-ok: 插件清单外部配置源动态词条
         const idMatch = m.id.toLowerCase().includes(kw)
         if (!nameMatch && !translatedNameMatch && !descMatch && !translatedDescMatch && !idMatch) {
           return false
@@ -389,13 +389,18 @@ export const PluginCenterOverlay: React.FC<PluginCenterOverlayProps> = ({ classN
       try {
         await togglePluginActive(target.id, active)
         if (active) {
+          const localizedName = t(target.name) // i18n-dynamic-ok: 插件清单外部配置源动态词条
           toast.success(
             hadSiblingActive
-              ? t('已切换为 {name}，原同分类插件已自动停用', { name: t(target.name) })
-              : t('已启用 {name}', { name: t(target.name) })
+              ? t('已切换为 {name}，原同分类插件已自动停用', { name: localizedName })
+              : t('已启用 {name}', { name: localizedName })
           )
         } else {
-          toast.success(t('已停用 {name}', { name: t(target.name) }))
+          toast.success(
+            t('已停用 {name}', {
+              name: t(target.name) // i18n-dynamic-ok: 插件清单外部配置源动态词条
+            })
+          )
         }
       } catch (err: unknown) {
         toast.error(formatPluginErrorMessage(err))
@@ -583,7 +588,7 @@ export const PluginCenterOverlay: React.FC<PluginCenterOverlayProps> = ({ classN
                 <>
                   <span className="text-muted-foreground font-normal">/</span>
                   <span className="text-primary text-sm font-semibold truncate max-w-[200px] sm:max-w-[320px]">
-                    {t(configuringModule.name)}
+                    {t(configuringModule.name) /* i18n-dynamic-ok: 插件清单外部配置源动态词条 */}
                   </span>
                 </>
               )}

@@ -1,12 +1,4 @@
-import {
-  AlertTriangle,
-  GitFork,
-  HelpCircle,
-  Info,
-  Lock,
-  RotateCcw,
-  Sparkles
-} from 'lucide-react'
+import { AlertTriangle, GitFork, HelpCircle, Info, Lock, RotateCcw, Sparkles } from 'lucide-react'
 import React, { useEffect, useMemo, useState } from 'react'
 
 import { Button } from '../ui/button'
@@ -25,7 +17,6 @@ import { useVoerkaI18n } from '@voerkai18n/react'
  */
 const HelpTooltip: React.FC<{ content: string }> = ({ content }) => {
   const [visible, setVisible] = useState(false)
-  const { t } = useVoerkaI18n(i18nScope)
   return (
     <span
       className="relative inline-flex items-center ml-1 cursor-pointer text-muted-foreground hover:text-foreground"
@@ -35,7 +26,7 @@ const HelpTooltip: React.FC<{ content: string }> = ({ content }) => {
       <HelpCircle className="h-3.5 w-3.5" />
       {visible && (
         <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 p-2 text-xs bg-popover text-popover-foreground border rounded-lg shadow-md z-50 pointer-events-none whitespace-normal normal-case leading-normal font-normal">
-          {t(content)}
+          {content}
         </span>
       )}
     </span>
@@ -80,8 +71,6 @@ export const UnitRecognitionSettings: React.FC = () => {
 
     return () => clearTimeout(handler)
   }, [unitPrompt, getConfigValue, updateConfigValue])
-
-
 
   const defaultPromptPlaceholder = useMemo(
     () =>
@@ -150,7 +139,9 @@ export const UnitRecognitionSettings: React.FC = () => {
       </Card>
 
       {/* 最小单元识别提示词卡片 */}
-      <Card className={`p-5 space-y-3 transition-opacity ${!isAdvancedAiEnabled || !isEnabled ? 'opacity-80 bg-muted/10' : ''}`}>
+      <Card
+        className={`p-5 space-y-3 transition-opacity ${!isAdvancedAiEnabled || !isEnabled ? 'opacity-80 bg-muted/10' : ''}`}
+      >
         <div className="flex items-center justify-between">
           <div className="space-y-0.5">
             <div className="flex items-center gap-2">
@@ -190,7 +181,9 @@ export const UnitRecognitionSettings: React.FC = () => {
           <div className="p-3 rounded-lg border border-amber-500/30 bg-amber-500/[0.08] dark:bg-amber-500/[0.12] flex items-center justify-between gap-3 text-xs">
             <div className="flex items-center gap-2 text-amber-700 dark:text-amber-300 min-w-0">
               <Lock className="h-3.5 w-3.5 shrink-0" />
-              <span className="truncate">{t('自定义最小单元提示词依赖生成式引擎的语言模型理解能力，当前未开启。')}</span>
+              <span className="truncate">
+                {t('自定义最小单元提示词依赖生成式引擎的语言模型理解能力，当前未开启。')}
+              </span>
             </div>
             <Button
               size="sm"
@@ -242,9 +235,7 @@ export const UnitRecognitionSettings: React.FC = () => {
       {/* 底部说明 */}
       <div className="flex items-start gap-2 px-1 text-xs text-muted-foreground">
         <Info className="h-4 w-4 mt-0.5 shrink-0 text-blue-500" />
-        <p>
-          {t('作为最小单元识别的目录将被整体作为一个文件处理，避免产生过多碎片分析结果。')}
-        </p>
+        <p>{t('作为最小单元识别的目录将被整体作为一个文件处理，避免产生过多碎片分析结果。')}</p>
       </div>
     </div>
   )

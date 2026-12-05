@@ -179,11 +179,7 @@ const STREAM_STALL_TIMEOUT_MS = 8_000
 const STREAM_STARTUP_PLAYABLE_TIMEOUT_MS = 12_000
 
 type WatchdogState =
-  | 'BACKGROUND_HIDDEN'
-  | 'PAUSED'
-  | 'SEEKING'
-  | 'BUFFERING_WAITING'
-  | 'PLAYING_HEALTHY'
+  'BACKGROUND_HIDDEN' | 'PAUSED' | 'SEEKING' | 'BUFFERING_WAITING' | 'PLAYING_HEALTHY'
 
 interface FilePreviewProps {
   filePath: string
@@ -637,7 +633,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
       if (rvfcActive) {
         if (performance.now() - lastAdvanceAt >= STREAM_STALL_TIMEOUT_MS) {
           degradeOnce(
-            `[视频预览] rVFC 8s 无新帧呈现，降级 Level 3 (frames=${lastPresentedFrames}, diagTime=${video.currentTime.toFixed(3)})`
+            `[视频预览] rVFC 8s 无新帧呈现，降级 Level 3 (frames=${lastPresentedFrames}, diagTime=${video.currentTime.toFixed(3)})` // i18n-disable-line: 内部诊断日志，仅写入 logger.warn 非用户 UI 文案
           )
         }
       } else {
@@ -646,7 +642,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
           lastAdvanceAt = performance.now()
         } else if (performance.now() - lastAdvanceAt >= STREAM_STALL_TIMEOUT_MS) {
           degradeOnce(
-            `[视频预览] currentTime 8s 无推进(回退模式)，降级 Level 3 (time=${video.currentTime.toFixed(3)})`
+            `[视频预览] currentTime 8s 无推进(回退模式)，降级 Level 3 (time=${video.currentTime.toFixed(3)})` // i18n-disable-line: 内部诊断日志，仅写入 logger.warn 非用户 UI 文案
           )
         }
       }

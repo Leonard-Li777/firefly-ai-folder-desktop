@@ -8,7 +8,8 @@
 
 import React, { useState, useRef, useEffect, useMemo } from 'react'
 import { MaterialIcon, cn } from '../../lib/utils'
-import { t } from '@app/languages'
+import { useVoerkaI18n } from '@voerkai18n/react'
+import i18nScope from '@app/languages'
 import { useTTSAudioStore } from '../../stores/tts-audio-store'
 import { triggerTTSFlyAnimation } from '../../lib/tts-fly-animation'
 import { useSettingsStore } from '../../stores/settings-store'
@@ -22,6 +23,7 @@ import {
   DEFAULT_VOICE_ID,
   DEFAULT_FAVORITE_VOICE_IDS
 } from '../../constants/tts-voices'
+import { getLocalizedVoiceDisplayName } from '../../constants/tts-voice-i18n'
 
 export interface TTSActionGroupProps {
   /** 待朗读文本内容 */
@@ -60,6 +62,7 @@ export const TTSActionGroup: React.FC<TTSActionGroupProps> = ({
   className,
   compact = false
 }) => {
+  const { t } = useVoerkaI18n(i18nScope)
   // 从设置中心统一订阅配置，确保与设置面板收藏列表修改实时同步
   const config = useSettingsStore(s => s.config)
 
@@ -352,7 +355,9 @@ export const TTSActionGroup: React.FC<TTSActionGroupProps> = ({
             title={t('切换朗读发音人')}
             className="flex items-center gap-0.5 px-2 py-1 text-[11px] text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors cursor-pointer"
           >
-            <span className="truncate max-w-[64px]">{activeVoice.displayName}</span>
+            <span className="truncate max-w-[64px]">
+              {getLocalizedVoiceDisplayName(activeVoice, t)}
+            </span>
             <MaterialIcon icon="arrow_drop_down" className="text-[12px] opacity-70" />
           </button>
 
@@ -376,7 +381,9 @@ export const TTSActionGroup: React.FC<TTSActionGroupProps> = ({
                       currentVoiceId === voice.id && 'font-medium text-primary bg-primary/10'
                     )}
                   >
-                    <span className="truncate max-w-[96px]">{voice.displayName}</span>
+                    <span className="truncate max-w-[96px]">
+                      {getLocalizedVoiceDisplayName(voice, t)}
+                    </span>
                     <span className="text-[10px] text-muted-foreground ml-2 shrink-0">
                       {voice.isCustom
                         ? t('自定义')

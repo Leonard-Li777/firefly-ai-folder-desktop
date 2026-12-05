@@ -381,7 +381,7 @@ export function buildDimensionSystem(
         if (!list.some(item => item.rawName === rawName)) {
           list.push({
             rawName,
-            rawDesc: d.description ? t(d.description) : undefined,
+            rawDesc: d.description,
             level: 2
           })
         }
@@ -446,16 +446,18 @@ export function buildDimensionSystem(
     level: number,
     rawParentName?: string
   ): TokenItem => {
-    const localizedName = t(rawName)
+    const localizedName = t(rawName) // i18n-dynamic-ok: 维度表运行时动态词条
     const tokenVal = `{TAG:${localizedName}}`
     const existing = allTokensMap.get(tokenVal)
     if (existing) return existing
 
-    const desc = rawDesc ? t(rawDesc) : t('匹配该文件的「{name}」维度标签', { name: localizedName })
+    const desc = rawDesc
+      ? t(rawDesc) // i18n-dynamic-ok: 维度表运行时动态词条
+      : t('匹配该文件的「{name}」维度标签', { name: localizedName })
     const parentName = rawParentName
-      ? t(rawParentName)
+      ? t(rawParentName) // i18n-dynamic-ok: 维度表运行时动态词条
       : primaryParentMap.has(rawName)
-        ? t(primaryParentMap.get(rawName)!)
+        ? t(primaryParentMap.get(rawName)!) // i18n-dynamic-ok: 维度表运行时动态词条
         : undefined
 
     const tokenDimCode = resolveConceptCode(rawName)
@@ -483,7 +485,7 @@ export function buildDimensionSystem(
     rawParentName?: string,
     branchPath: string = ''
   ): DimensionTreeNode => {
-    const localizedName = t(rawName)
+    const localizedName = t(rawName) // i18n-dynamic-ok: 维度表运行时动态词条
     const token = createToken(rawName, rawDesc, currentLevel, rawParentName)
     const currentPath = `${branchPath}/${rawName}`
 

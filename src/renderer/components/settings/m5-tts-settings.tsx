@@ -19,7 +19,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { useSettingsStore } from '../../stores/settings-store'
 import { useTTSAudioStore } from '../../stores/tts-audio-store'
 import { cn } from '../../lib/utils'
-import { t } from '@app/languages'
+import { useVoerkaI18n } from '@voerkai18n/react'
+import i18nScope from '@app/languages'
 import {
   PRESET_VOICES,
   RECOMMENDED_VOICE_SIDS,
@@ -30,10 +31,12 @@ import {
   DEFAULT_VOICE_ID,
   DEFAULT_FAVORITE_VOICE_IDS
 } from '../../constants/tts-voices'
+import { getLocalizedVoiceDisplayName, getLocalizedVoiceDesc } from '../../constants/tts-voice-i18n'
 
 const SPEED_CHOICES = [0.5, 0.75, 1.0, 1.25, 1.5, 2.0]
 
 export const M5TTSSettings: React.FC = () => {
+  const { t } = useVoerkaI18n(i18nScope)
   const config = useSettingsStore(s => s.config)
   const updateConfigValue = useSettingsStore(s => s.updateConfigValue)
   // R-30：整店订阅改稳定细粒度 selector，仅相关播放状态变化才重渲染；
@@ -111,21 +114,24 @@ export const M5TTSSettings: React.FC = () => {
   const [groupFilter, setGroupFilter] = useState<string>('all')
 
   // 获取语言显示名称
-  const getLanguageLabel = useCallback((lang?: string): string => {
-    if (!lang) return t('中文')
-    const match = AUDITION_LANGUAGE_OPTIONS.find(opt => opt.code === lang)
-    if (match) return match.label
-    if (lang === 'zh') return t('中文')
-    if (lang === 'en') return t('英文')
-    if (lang === 'ja') return t('日语')
-    if (lang === 'ko') return t('韩语')
-    if (lang === 'de') return t('德语')
-    if (lang === 'fr') return t('法语')
-    if (lang === 'es') return t('西班牙语')
-    if (lang === 'ru') return t('俄语')
-    if (lang === 'multi') return t('多语言')
-    return lang.toUpperCase()
-  }, [])
+  const getLanguageLabel = useCallback(
+    (lang?: string): string => {
+      if (!lang) return t('中文')
+      const match = AUDITION_LANGUAGE_OPTIONS.find(opt => opt.code === lang)
+      if (match) return match.label
+      if (lang === 'zh') return t('中文')
+      if (lang === 'en') return t('英文')
+      if (lang === 'ja') return t('日语')
+      if (lang === 'ko') return t('韩语')
+      if (lang === 'de') return t('德语')
+      if (lang === 'fr') return t('法语')
+      if (lang === 'es') return t('西班牙语')
+      if (lang === 'ru') return t('俄语')
+      if (lang === 'multi') return t('多语言')
+      return lang.toUpperCase()
+    },
+    [t]
+  )
 
   // 试听语言与例句文本
   const [auditionLangCode, setAuditionLangCode] = useState<string>('zh')
@@ -171,7 +177,11 @@ export const M5TTSSettings: React.FC = () => {
       }
 
       if (!q) return true
+      const localizedName = getLocalizedVoiceDisplayName(v, t).toLowerCase()
+      const localizedDesc = getLocalizedVoiceDesc(v, t).toLowerCase()
       return (
+        localizedName.includes(q) ||
+        localizedDesc.includes(q) ||
         v.displayName.toLowerCase().includes(q) ||
         v.id.toLowerCase().includes(q) ||
         v.desc.toLowerCase().includes(q) ||
@@ -184,7 +194,7 @@ export const M5TTSSettings: React.FC = () => {
       const bRec = b.recommended || RECOMMENDED_VOICE_SIDS.has(b.id) ? 1 : 0
       return bRec - aRec
     })
-  }, [allVoices, searchQuery, groupFilter])
+  }, [allVoices, searchQuery, groupFilter, t])
 
   // 切换默认语速
   const handleSelectSpeed = useCallback(
@@ -363,7 +373,7 @@ export const M5TTSSettings: React.FC = () => {
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span className="font-medium text-sm text-foreground truncate">
-                        {voice.displayName}
+                        {getLocalizedVoiceDisplayName(voice, t)}
                       </span>
                       <span className="text-[10px] px-1.5 py-0.2 rounded-full border border-border/60 text-muted-foreground">
                         {getLanguageLabel(voice.lang)}
@@ -384,7 +394,9 @@ export const M5TTSSettings: React.FC = () => {
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-muted-foreground mt-1 line-clamp-1">{voice.desc}</p>
+                    <p className="text-xs text-muted-foreground mt-1 line-clamp-1">
+                      {getLocalizedVoiceDesc(voice, t)}
+                    </p>
                   </div>
 
                   {/* 试听例句按钮 */}
@@ -621,7 +633,7 @@ export const M5TTSSettings: React.FC = () => {
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span className="font-medium text-sm text-foreground truncate">
-                        {voice.displayName}
+                        {getLocalizedVoiceDisplayName(voice, t)}
                       </span>
                       <span className="text-[10px] px-1.5 py-0.2 rounded-full border border-border/60 text-muted-foreground">
                         {getLanguageLabel(voice.lang)}
@@ -642,7 +654,9 @@ export const M5TTSSettings: React.FC = () => {
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{voice.desc}</p>
+                    <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
+                      {getLocalizedVoiceDesc(voice, t)}
+                    </p>
                   </div>
 
                   {/* 试听按钮 */}
