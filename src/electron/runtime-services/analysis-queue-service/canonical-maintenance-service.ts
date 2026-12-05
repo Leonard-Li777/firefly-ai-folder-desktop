@@ -145,12 +145,13 @@ export function createDefaultMaintenanceDeps(): CanonicalMaintenanceDeps {
   return {
     resolveDao: () => {
       const db = databaseService.db
-      if (!db) throw new Error('数据库尚未初始化，无法解析 canonical DAO')
+      if (!db) throw new Error('Database not initialized: cannot resolve canonical DAO')
       return new CanonicalDao(db)
     },
     resolveProfile: () => omniService.getEmbeddingProfile(),
     resolveGemmaDim: () => {
-      const configured = ConfigOrchestrator.getInstance().getValue<number>('EMBEDDING_MRL_DIMENSION')
+      const configured =
+        ConfigOrchestrator.getInstance().getValue<number>('EMBEDDING_MRL_DIMENSION')
       return normalizeGemmaDim(configured)
     },
     // CLIP 开关由工单 12/13 落地为正式 ConfigKey；此处先按既有 `as any` 口径读取，
@@ -164,7 +165,7 @@ export function createDefaultMaintenanceDeps(): CanonicalMaintenanceDeps {
     getVectors: (fileFingerprints, dim) => omniClient.getVectors(fileFingerprints, dim),
     loadSourceData: fileFingerprint => {
       const db = databaseService.db
-      if (!db) throw new Error('数据库尚未初始化，无法加载 canonical 源数据')
+      if (!db) throw new Error('Database not initialized: cannot load canonical source data')
       return new CanonicalDao(db).loadCanonicalSourceData(fileFingerprint)
     },
     solidify: fileFingerprint => canonicalTextService.solidify(fileFingerprint),
@@ -240,9 +241,23 @@ export function resolveSwitchSlotSpecs(
   const isGemma = profile === 'gemma_unified'
   if (isGemma) {
     if (gemmaDim !== 512) return []
-    return [{ dim: 512, allowedEncoders: [...ENCODER_FILTER_GEMMA], source: 'image', label: 'switch-gemma-512' }]
+    return [
+      {
+        dim: 512,
+        allowedEncoders: [...ENCODER_FILTER_GEMMA],
+        source: 'image',
+        label: 'switch-gemma-512'
+      }
+    ]
   }
-  return [{ dim: 512, allowedEncoders: [ENCODER_ID.CHINESE_CLIP], source: 'image', label: 'switch-classic-512' }]
+  return [
+    {
+      dim: 512,
+      allowedEncoders: [ENCODER_ID.CHINESE_CLIP],
+      source: 'image',
+      label: 'switch-classic-512'
+    }
+  ]
 }
 
 export class CanonicalMaintenanceService {
@@ -529,7 +544,9 @@ export class CanonicalMaintenanceService {
    *
    * 只重建 canonical 文本向量：视觉槽的异空间占用由 `probeSlot` 的重析处理。
    */
-  async runBackfillBatch(batchSize = CANONICAL_MAINTENANCE_BATCH_SIZE): Promise<BackfillBatchResult> {
+  async runBackfillBatch(
+    batchSize = CANONICAL_MAINTENANCE_BATCH_SIZE
+  ): Promise<BackfillBatchResult> {
     if (this.backfillRunning) {
       return { candidates: 0, solidified: 0, paused: true, nextCursor: this.backfillCursor }
     }
@@ -747,12 +764,14 @@ export function installCanonicalMaintenanceListener(
       // 并把同一 key 上的引擎热重启 handler 一起排队。runMaintenance 自带 try/catch，不会外抛。
       // `.catch` 只兜 catch 块之外的意外（如 getRebuildCounts 抛错）：void 化后无人 await，
       // 漏掉会变成 unhandledRejection。
-      void service.runMaintenance(`${key}:${String(oldVal)}->${String(newVal)}`).catch((err: unknown) => {
-        logger.warn(
-          LogCategory.ANALYSIS_QUEUE,
-          `[CanonicalMaintenance] 维护任务未捕获异常: ${err instanceof Error ? err.message : String(err)}`
-        )
-      })
+      void service
+        .runMaintenance(`${key}:${String(oldVal)}->${String(newVal)}`)
+        .catch((err: unknown) => {
+          logger.warn(
+            LogCategory.ANALYSIS_QUEUE,
+            `[CanonicalMaintenance] 维护任务未捕获异常: ${err instanceof Error ? err.message : String(err)}`
+          )
+        })
     })
     unsubscribers.push(unsubscribe)
   }
