@@ -71,7 +71,7 @@ if (process.platform === 'darwin') {
 }
 
 // 后续逻辑...
-import { app, BrowserWindow, net, dialog, shell, protocol } from 'electron'
+import { app, BrowserWindow, net, dialog, shell, protocol, powerMonitor } from 'electron'
 
 // 注册自定义预览与缩略图协议为特权方案（必须在 app.whenReady() 之前静态注册，全局仅一次）
 protocol.registerSchemesAsPrivileged([
@@ -111,6 +111,17 @@ import {
   isRegionConfirmed,
   requireConfirmedRegion
 } from './worktree-env'
+import {
+  isDatabaseGateReady,
+  bootRegion,
+  acquireSingleInstanceLockWithRetry,
+  shouldPerformRegionRelaunch,
+  executeSingleFlightRelaunch,
+  markSystemShutdown,
+  buildRendererStorageWhitelistCleanupScript,
+  B7_STEP_BUDGETS_MS,
+  B7_WATCHDOG_TIMEOUT_MS
+} from './region-lifecycle'
 import { DesktopDevRuntimeController, extractDevServerPort } from './dev-runtime-cdp'
 
 // 仅在区域已确认时写入 process.env.APP_REGION；生产打包启动先清除 OS 继承值，严禁未确认态写入（Spec §2.1）
@@ -194,7 +205,7 @@ function handleFatalStartupError(message: string, error?: unknown): never {
 // E2E 模式下同一测试套件可能并发启动多个沙箱实例（每个用例独立 runId），
 // 此时必须跳过 requestSingleInstanceLock，严禁互踢（Spec §4.4 Worktree 引导隔离规约）
 const isE2EMode = typeof __FF_E2E__ !== 'undefined' && __FF_E2E__
-const gotSingleInstanceLock = isE2EMode ? true : app.requestSingleInstanceLock()
+const gotSingleInstanceLock = isE2EMode ? true : acquireSingleInstanceLockWithRetry(app)
 if (!gotSingleInstanceLock) {
   console.log(`[App] 检测到已有实例正在运行 (${worktreeInfo.appName})，本实例直接退出。`)
   app.quit()
@@ -762,14 +773,26 @@ ConfigOrchestrator.getInstance().on('unified-change', async (newConfig, prevConf
 
 ConfigOrchestrator.getInstance().onValueChange<boolean>('LANGUAGE_CONFIRMED', async confirmed => {
   if (confirmed && !databaseService.db) {
+    if (!isDatabaseGateReady()) {
+      logger.debug(
+        LogCategory.MAIN,
+        '用户已确认语言但区域尚未确认 (REGION_CONFIRMED = false)，延迟建库等待选区确认...'
+      )
+      return
+    }
     const language = (ConfigOrchestrator.getInstance().getValue<string>('DEFAULT_LANGUAGE') ||
       'zh-CN') as LanguageCode
+    const activeRegion = requireConfirmedRegion()
     logger.debug(
       LogCategory.MAIN,
-      `用户已在欢迎界面确认语言 (${language})，开始建立并初始化数据库...`
+      `用户已在欢迎界面确认语言 (${language}) 且区域已确认 (${activeRegion})，开始建立并初始化数据库...`
     )
     try {
-      await initDatabaseCore(language, true)
+      await bootRegion(activeRegion, {
+        language,
+        cause: 'confirmed_cold_start',
+        force: true
+      })
       // 通知 Omni 热重连新语言的只读 SQLite (ADR-0035 §8.4 双消费者架构)
       omniService.reconnect(databaseService.getDbPath()).catch(err => {
         logger.warn(LogCategory.MAIN, 'Omni 欢迎向导热重连失败:', err)
@@ -787,12 +810,10 @@ ConfigOrchestrator.getInstance().onValueChange<boolean>('LANGUAGE_CONFIRMED', as
 ConfigOrchestrator.getInstance().onValueChange<string>(
   'DEFAULT_LANGUAGE',
   async (newLanguage, oldLanguage) => {
-    const isLanguageConfirmed =
-      ConfigOrchestrator.getInstance().getValue<boolean>('LANGUAGE_CONFIRMED')
-    if (!isLanguageConfirmed) {
+    if (!isDatabaseGateReady()) {
       logger.debug(
         LogCategory.MAIN,
-        `语言暂未确认 (LANGUAGE_CONFIRMED = false)，跳过自动创建/切换数据库 (${newLanguage})`
+        `数据库门控未就绪 (LANGUAGE_CONFIRMED && REGION_CONFIRMED)，跳过自动创建/切换数据库 (${newLanguage})`
       )
       return
     }
@@ -800,10 +821,14 @@ ConfigOrchestrator.getInstance().onValueChange<string>(
     if (newLanguage !== oldLanguage) {
       logger.debug(
         LogCategory.MAIN,
-        `语言由 ${oldLanguage} 切换为 ${newLanguage}，基于统一单主库动态刷新多语言展示与服务...`
+        `语言由 ${oldLanguage} 切换为 ${newLanguage}，基于当前区域主库动态刷新多语言展示与服务...`
       )
       try {
-        await initDatabaseAndDependentServices(newLanguage as any, true)
+        await initDatabaseAndDependentServices(
+          newLanguage as any,
+          true,
+          requireConfirmedRegion()
+        )
         await analysisQueueService.reloadDatabase()
 
         // 核心：多语言切换完成后，按新语言重建动态调试视图（v_* 只读视图，零数据行写入）。
@@ -1064,6 +1089,11 @@ app.on('ready', async () => {
     logger.debug(LogCategory.MAIN, '[App] 身份系统与追踪服务初始化已就绪')
   })()
 
+  // Spec §2.3 B7：系统关机事件优先级高于跨区重启计划
+  powerMonitor.on('shutdown', () => {
+    markSystemShutdown()
+  })
+
   // Spec §2.1：移除 app.whenReady() 无条件 detectAndSetMirror()，统一收口至 LANGUAGE_CONFIRMED 后后台异步探针
 
   // 本地推理引擎已外置为 Tier 2 独立应用（firefly-ai-engine），
@@ -1219,31 +1249,113 @@ app.on('before-quit', event => {
   flushIfNeeded()
   logger.info(LogCategory.MAIN, '应用正在退出，清理资源...')
 
-  // 兜底超时：任一 await（如 omniService.stop）挂起时不能让应用永不退出
+  // Spec §2.3 B7：入口仲裁 isRegionRelaunch（显式用户退出/系统关机优先）
+  const isRegionRelaunch = shouldPerformRegionRelaunch()
+  let restoreAutoInstallOnQuit: (() => void) | null = null
+  if (isRegionRelaunch) {
+    try {
+      const { autoUpdateService } =
+        require('../runtime-services/system/auto-update-service') as typeof import('../runtime-services/system/auto-update-service')
+      restoreAutoInstallOnQuit = autoUpdateService.temporarilyDisableAutoInstallOnAppQuit()
+    } catch {}
+  }
+
+  // 兜底超时：B7 预算放宽至 20_000ms；超时先强杀子进程树再退出或单飞补排 relaunch
   const forceExitTimer = setTimeout(() => {
-    logger.warn(LogCategory.MAIN, '[R2-8] 退出清理超时(10s)，强制退出以免遗留孤儿进程')
+    logger.warn(
+      LogCategory.MAIN,
+      `[R2-8] 退出清理超时(${B7_WATCHDOG_TIMEOUT_MS}ms)，强制清理子进程并退出`
+    )
+    try {
+      processReaper.cleanup()
+    } catch {}
+    if (restoreAutoInstallOnQuit) {
+      try {
+        restoreAutoInstallOnQuit()
+      } catch {}
+      restoreAutoInstallOnQuit = null
+    }
     flushLogsBeforeExit()
-    app.exit(1)
-  }, 10_000)
+    if (isRegionRelaunch) {
+      executeSingleFlightRelaunch()
+    } else {
+      app.exit(1)
+    }
+  }, B7_WATCHDOG_TIMEOUT_MS)
   forceExitTimer.unref?.()
   let cleanupFailed = false
 
+  const runWithStepBudget = async <T>(
+    label: string,
+    budgetMs: number,
+    task: () => Promise<T>
+  ): Promise<T | undefined> => {
+    let timer: NodeJS.Timeout | null = null
+    const taskPromise = task()
+    // 防止超时先返回后底层任务迟到 reject 触发 unhandledRejection
+    taskPromise.catch(() => undefined)
+    try {
+      return await Promise.race([
+        taskPromise,
+        new Promise<undefined>(resolve => {
+          timer = setTimeout(() => {
+            logger.warn(
+              LogCategory.MAIN,
+              `[B7] 退出步骤 ${label} 超出单步预算 (${budgetMs}ms)，继续后续清理`
+            )
+            resolve(undefined)
+          }, budgetMs)
+          timer.unref?.()
+        })
+      ])
+    } finally {
+      if (timer) clearTimeout(timer)
+    }
+  }
+
   void (async () => {
     try {
-      await omniService.stop()
+      // Spec §2.3 B7：跨区重启前按白名单清理渲染层 sessionStorage 及 region:/auth:/sb- 前缀
+      if (isRegionRelaunch) {
+        const cleanupScript = buildRendererStorageWhitelistCleanupScript()
+        await runWithStepBudget(
+          'rendererStorageCleanup',
+          B7_STEP_BUDGETS_MS.rendererStorageCleanup,
+          async () => {
+            await Promise.allSettled(
+              BrowserWindow.getAllWindows()
+                .filter(win => !win.isDestroyed())
+                .map(win =>
+                  win.webContents.executeJavaScript(cleanupScript, true).catch(() => undefined)
+                )
+            )
+          }
+        )
+      }
+      await runWithStepBudget('omniStop', B7_STEP_BUDGETS_MS.omniStop, async () => {
+        await omniService.stop()
+      })
       const { engineBridgeService } = await import('../runtime-services/engine-bridge')
-      await engineBridgeService.stop()
+      await runWithStepBudget('engineBridgeStop', B7_STEP_BUDGETS_MS.engineBridgeStop, () =>
+        engineBridgeService.stop()
+      )
       // 关闭图标提取子进程，避免遗留孤儿子进程
       iconExtractorClient.dispose()
       // 确权关闭本地 HTTP 视频流子进程与回环网关，未确权时标记 cleanupFailed
       const { localVideoStreamService } =
         await import('../runtime-services/system/local-video-stream-service')
-      const videoStreamShutdown = await localVideoStreamService.shutdown()
+      const videoStreamShutdown = await runWithStepBudget(
+        'videoStreamShutdown',
+        B7_STEP_BUDGETS_MS.videoStreamShutdown,
+        () => localVideoStreamService.shutdown()
+      )
       if (videoStreamShutdown !== 'CLEAN') {
         cleanupFailed = true
         logger.error(LogCategory.MAIN, '[视频流] before-quit 清理未确权 (CLEANUP_FAILED)')
       }
-      await fileWatcherService.cleanup()
+      await runWithStepBudget('fileWatcherCleanup', B7_STEP_BUDGETS_MS.fileWatcherCleanup, () =>
+        fileWatcherService.cleanup()
+      )
       await systemHealthService.stop()
       LicenseService.getInstance().stopTimeMonitor()
       const [
@@ -1264,20 +1376,34 @@ app.on('before-quit', event => {
       // 停止事件循环延迟监控并释放直方图/定时器
       stopEventLoopDelayMonitor()
       // 退出关库前优雅关停分析队列、Worker 线程、孤儿 watchdog 并冲刷防抖 FTS 与尾钩子，防止末批漏索引
-      await analysisQueueService.dispose()
+      await runWithStepBudget(
+        'analysisQueueDispose',
+        B7_STEP_BUDGETS_MS.analysisQueueDispose,
+        () => analysisQueueService.dispose()
+      )
       // [R2-8] 释放 Omni 只读连接池后再对主库做安全 checkpoint，再真正关闭连接
       const mainDbPath = (databaseService.db as any)?.name || (databaseService.db as any)?.filename
-      await omniClient.releaseTaxonomyDb(mainDbPath)
-      await databaseService.checkpointBeforeClose()
-      await databaseService.close()
+      await runWithStepBudget('releaseTaxonomyDb', B7_STEP_BUDGETS_MS.releaseTaxonomyDb, () =>
+        omniClient.releaseTaxonomyDb(mainDbPath)
+      )
+      await runWithStepBudget(
+        'checkpointAndCloseDb',
+        B7_STEP_BUDGETS_MS.checkpointAndCloseDb,
+        async () => {
+          await databaseService.checkpointBeforeClose()
+          await databaseService.close()
+        }
+      )
       if (LlamaIndexAIService.hasInstance()) {
         const aiService = LlamaIndexAIService.getInstance()
         if (aiService && aiService.isInitialized()) await aiService.stop()
       }
       // 确保 PostHog 挂起事件在退出前全部发送
-      await postHogMain.shutdown()
-      // 撤销开发模式 desktop-dev-config.json 与工作区 .firefly-dev-runtime 镜像（严禁挂 will-quit，因 app.exit 会跳过）
-      await devRuntimeController.revokeAsync()
+      await runWithStepBudget('posthogAndRevoke', B7_STEP_BUDGETS_MS.posthogAndRevoke, async () => {
+        await postHogMain.shutdown()
+        // 撤销开发模式 desktop-dev-config.json 与工作区 .firefly-dev-runtime 镜像（严禁挂 will-quit，因 app.exit 会跳过）
+        await devRuntimeController.revokeAsync()
+      })
       // 精准清理所有名下登记的子进程
       processReaper.cleanup()
       disposePowerEventHub()
@@ -1311,9 +1437,19 @@ app.on('before-quit', event => {
       logger.error(LogCategory.MAIN, '资源清理失败:', error)
     } finally {
       clearTimeout(forceExitTimer)
+      if (restoreAutoInstallOnQuit) {
+        try {
+          restoreAutoInstallOnQuit()
+        } catch {}
+        restoreAutoInstallOnQuit = null
+      }
       // 清理失败以非零码退出，禁止用 exit(0) 掩盖 R2-8 时序故障
       flushLogsBeforeExit()
-      app.exit(cleanupFailed ? 1 : 0)
+      if (isRegionRelaunch) {
+        executeSingleFlightRelaunch()
+      } else {
+        app.exit(cleanupFailed ? 1 : 0)
+      }
     }
   })()
 })

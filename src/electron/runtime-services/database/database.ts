@@ -12,6 +12,17 @@ export {
 } from './database-service/locale-whitelist'
 import { detectTagLanguage, LogCategory, logger } from '@firefly/shared'
 import type { Database } from 'better-sqlite3'
+import { requireConfirmedRegion, type AppRegion } from '../../main/worktree-env'
+export {
+  DatabaseNotReadyError,
+  ERR_DATABASE_NOT_READY,
+  ERR_DB_PROBE_FAILED,
+  GENESIS_COMPLETE_KEY,
+  probeDatabaseGenesisReadOnly,
+  prepareRegionDatabaseBeforeOpen,
+  quarantineDatabaseFiles,
+  checkPeerRegionDataPresenceAsync
+} from './region-db-probe'
 
 /**
  * 数据库配置接口定义
@@ -1178,6 +1189,9 @@ export const GENESIS_V1_SCHEMA = `
   -- 30. 维度树首屏加载极致提速：精准部分覆盖索引 + 本地持久化 SWR 快照表 + 内核 Trigger 版本号
   -- 详见 L3 Spec: docs/specs/dimension-tree-first-load-perf-and-elevation-spec.md §3.1
   ${GENESIS_DIMENSION_TREE_SNAPSHOT_DDL}
+
+  -- 31. 单事务创世完成元数据标记（Spec §2.3 / ADR-0083：只读探库校验依据）
+  INSERT OR REPLACE INTO system_config (key, value) VALUES ('genesis_complete', '1');
 `
 
 /**
@@ -1236,13 +1250,14 @@ export const migrations: IMigrationConfig[] = [
 ]
 
 /**
- * 获取本地单一主库路径 (firefly-ai-folder.db)
- * V4 创世架构：单一主库，不作任何历史分库迁移
- * @param userDataPath 用户数据目录
- * @param _language 可选语言代码（保留入参签名兼容，主库不依赖语言后缀）
+ * 获取区域隔离本地主库路径（Spec §2.3 / ADR-0083）：
+ * - 中国大陆版：firefly-ai-folder_v4_cn.db
+ * - 国际版：firefly-ai-folder_v4_intl.db
+ * 彻底移除旧文件名迁移与 VACUUM INTO 分支；未显式传 region 且主进程尚未确认区域时抛 ERR_REGION_UNRESOLVED。
  */
-export function resolveAndMigrateDatabasePath(userDataPath: string, _language?: string): string {
-  return path.join(userDataPath, 'firefly-ai-folder.db')
+export function resolveAndMigrateDatabasePath(userDataPath: string, region?: AppRegion): string {
+  const resolvedRegion: AppRegion = region ?? requireConfirmedRegion()
+  return path.join(userDataPath, `firefly-ai-folder_v4_${resolvedRegion}.db`)
 }
 
 /**
@@ -1410,10 +1425,11 @@ export function findTagCodeTwoStage(
 }
 
 /**
- * 获取数据库配置 (第二阶段：全面收敛至本地单一主库 firefly-ai-folder.db)
- * @param language 可选语言代码（向后兼容保留，主库支持多语言动态映射）
+ * 获取数据库配置（按活跃区域隔离主库 firefly-ai-folder_v4_{cn|intl}.db，ADR-0083）
+ * @param language 可选语言代码（主库支持多语言动态映射）
+ * @param region 已确认的活跃区域（缺省时由 requireConfirmedRegion 强校验）
  */
-export function getDatabaseConfig(language?: string): IDatabaseConfig {
+export function getDatabaseConfig(language?: string, region?: AppRegion): IDatabaseConfig {
   // E2E 模式：单一收敛读取 getE2EConfig() 沙箱主库配置（Spec §4.5 规则 1/4 / Main Database Wire-up）
   // 严禁散读环境变量，且在 E2E 模式下若配置异常绝对严禁静默回落生产库（Blocker 2 防虚假兜底铁律）
   if (process.env.FF_E2E_MODE === '1') {
@@ -1460,7 +1476,7 @@ export function getDatabaseConfig(language?: string): IDatabaseConfig {
     userDataPath = process.cwd()
   }
 
-  const dbPath = resolveAndMigrateDatabasePath(userDataPath, language)
+  const dbPath = resolveAndMigrateDatabasePath(userDataPath, region)
 
   return {
     type: 'sqlite',
@@ -1480,8 +1496,8 @@ export function getDatabaseConfig(language?: string): IDatabaseConfig {
 /**
  * 获取备份数据库路径
  */
-export function getBackupPath(timestamp?: string, language?: string): string {
-  const config = getDatabaseConfig(language ?? 'en-US')
+export function getBackupPath(timestamp?: string, language?: string, region?: AppRegion): string {
+  const config = getDatabaseConfig(language ?? 'en-US', region)
   const backupTimestamp = timestamp || new Date().toISOString().replace(/[:.]/g, '-')
   return path.join(config.backup.backupPath, `backup-${backupTimestamp}.db`)
 }

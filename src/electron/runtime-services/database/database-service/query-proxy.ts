@@ -1119,6 +1119,10 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
       this._db = null
       this.initPromise = null
     }
+    try {
+      const { setMountedDbRegion } = await import('../../../main/worktree-env')
+      setMountedDbRegion(null)
+    } catch {}
   }
 
   /**
