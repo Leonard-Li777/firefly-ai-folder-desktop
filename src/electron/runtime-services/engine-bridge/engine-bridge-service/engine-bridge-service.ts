@@ -23,8 +23,10 @@ import {
   readWithWatchdog,
   sleepCancellable,
   isPathEqual,
-  isTestEnvironment
+  isTestEnvironment,
+  ErrorNormalizer
 } from '@firefly/shared'
+import { AIErrorType } from '@firefly/types'
 import { Tier2CircuitBreaker, Tier2CircuitState } from '../tier2-circuit-breaker'
 import { CRASH_HEAL_MAX_ATTEMPTS, decideCrashHeal } from '../crash-heal-policy'
 import { isServiceUsableStatus, shouldTriggerServiceStartAt } from '../service-start-policy'
@@ -95,7 +97,12 @@ import {
   ENGINE_BIN_DIR_NAME,
   DEV_BINARY_WATCH_INTERVAL_MS
 } from './constants'
-import type { Tier2EngineStatus, EngineBridgeSnapshot, EngineBridgeServiceOptions } from './types'
+import type {
+  Tier2EngineStatus,
+  EngineBridgeSnapshot,
+  EngineBridgeServiceOptions,
+  EngineSetupState
+} from './types'
 
 /** 有界指数退避基础延迟序列（1s, 2s, 4s, 8s, 16s；附加 0~500ms 随机微抖动） */
 const STREAM_RECONNECT_BACKOFFS_MS = [1_000, 2_000, 4_000, 8_000, 16_000] as const
@@ -174,6 +181,8 @@ export class EngineBridgeService {
   private lastRawStatus: Tier2EngineStatus | null = null
   private versionCache: string | null = null
   private lastError: string | null = null
+  /** 写入 lastError 时同步缓存的强类型错误码，避免 getSnapshot 热路径重复归一化 */
+  private lastErrorCode: string | null = null
   /** 引擎已安装模型计数缓存（经 /api/models 异步汇总，包含语言模型与 embedding 模型，见 refreshModelCount） */
   private lastModelCount: number | null = null
   /** 支持的可用模型总数缓存（默认 33，合计语言模型与 embedding 模型） */
@@ -1191,14 +1200,14 @@ export class EngineBridgeService {
       null
     const prevLastError = this.lastError
     if (data.status === 'error' || incomingEngineError) {
-      this.lastError = incomingEngineError ?? this.lastError
+      this.setLastError(incomingEngineError ?? this.lastError)
     } else if (
       data.status === 'ready' ||
       data.status === 'processing' ||
       data.status === 'starting'
     ) {
       // 推理服务已进入启动/就绪/处理态：清掉历史启动超时等陈旧错误，避免「已就绪却仍显示超时」
-      this.lastError = null
+      this.setLastError(null)
     }
     const errorChanged = this.lastError !== prevLastError
     // 状态变化（错误变更、模型切换、激活槽位切换、运行状态 ready/processing 切换、从离线恢复）时立即广播，无需等待后续异步操作
@@ -1962,14 +1971,14 @@ export class EngineBridgeService {
           installed?: boolean
           matchType?: 'best' | 'compatible' | 'fallback'
         }>
-        if (Array.isArray(list) && list.length > 0) {
+        if (Array.isArray(list)) {
           const prevHasInstalled = this.hasInstalledEngines
           const hasAnyInstalled = list.some(e => e?.isInstalled === true || e?.installed === true)
           this.hasInstalledEngines = hasAnyInstalled
           // 引擎从未安装（false）变为已安装（true）：清除旧的未安装错误并自动拉起推理服务，
           // 同时覆盖 stopped 与 error 两种前态，并以 explicit=true 穿透 error 保护门禁
           if (prevHasInstalled === false && hasAnyInstalled) {
-            this.lastError = null
+            this.setLastError(null)
             this.lastImplicitStartAt = 0
             this.broadcastStatus()
             const curStatus = this.lastRawStatus?.status
@@ -1983,6 +1992,9 @@ export class EngineBridgeService {
               )
               this.triggerServiceStartIfNeeded(true, this.lastRawStatus)
             }
+          } else if (prevHasInstalled !== hasAnyInstalled) {
+            // 首次从 null -> false/true 或 true -> false 变更时必须立即广播，避免渲染层停留在旧状态
+            this.broadcastStatus()
           }
         }
         const activeBackend = this.lastRawStatus.active_backend || this.lastRawStatus.backend
@@ -2210,7 +2222,7 @@ export class EngineBridgeService {
     if (!exePath) {
       const msg = '未找到萤核AI引擎可执行文件，跳过自动拉起（由基础AI引擎全程保底）'
       logger.warn(LogCategory.SYSTEM, `[EngineBridge] ${msg}`)
-      this.lastError = msg
+      this.setLastError(msg)
       this.broadcastStatus()
       this.isStarting = false
       return false
@@ -2272,7 +2284,7 @@ export class EngineBridgeService {
             if (!check.ok) {
               const detail = check.errors.join('; ')
               engineHotUpdateService.markBaselineDegraded('firefly-ai-engine', detail)
-              this.lastError = `随包引擎运行环境损坏，请修复或重新安装应用 (${detail})`
+              this.setLastError(`随包引擎运行环境损坏，请修复或重新安装应用 (${detail})`)
               this.broadcastStatus()
               this.isStarting = false
               return false
@@ -2312,7 +2324,7 @@ export class EngineBridgeService {
         if (this.process !== child) {
           return
         }
-        this.lastError = `引擎子进程异常: ${err.message}`
+        this.setLastError(`引擎子进程异常: ${err.message}`)
         logger.error(LogCategory.SYSTEM, '[EngineBridge] 引擎子进程异常:', err)
         this.broadcastStatus()
       })
@@ -2376,10 +2388,10 @@ export class EngineBridgeService {
       const alreadyUp = !!this.lastRawStatus
       if (!finalAlive && !alreadyUp) {
         const msg = '萤核AI引擎启动超时，未能在规定时间内完成就绪'
-        this.lastError = msg
+        this.setLastError(msg)
         logger.warn(LogCategory.SYSTEM, `[EngineBridge] ${msg}`)
       } else {
-        this.lastError = null
+        this.setLastError(null)
       }
       this.broadcastStatus()
       if (finalAlive || alreadyUp) {
@@ -2395,7 +2407,7 @@ export class EngineBridgeService {
     } catch (err) {
       this.isStarting = false
       const msg = err instanceof Error ? err.message : String(err)
-      this.lastError = msg
+      this.setLastError(msg)
       logger.error(LogCategory.SYSTEM, '[EngineBridge] 引擎启动失败:', err)
       this.broadcastStatus()
       return false
@@ -2874,7 +2886,7 @@ export class EngineBridgeService {
         if (res.status === 422 || body.code === 'no_engine_installed') {
           this.hasInstalledEngines = false
           const errMsg = body.error || '未安装本地推理引擎，将由基础引擎保底'
-          this.lastError = errMsg
+          this.setLastError(errMsg)
           this.broadcastStatus()
           logger.info(
             LogCategory.SYSTEM,
@@ -2888,7 +2900,7 @@ export class EngineBridgeService {
           }
         }
         const errMsg = body.error || 'AI 引擎服务启动失败，请检查引擎状态后重试'
-        this.lastError = errMsg
+        this.setLastError(errMsg)
         this.broadcastStatus()
         logger.warn(
           LogCategory.SYSTEM,
@@ -2897,12 +2909,12 @@ export class EngineBridgeService {
         return { ok: false, error: errMsg }
       } else {
         this.hasInstalledEngines = true
-        this.lastError = null
+        this.setLastError(null)
       }
       return { ok: true }
     } catch (err) {
       const error = err instanceof Error ? err.message : String(err)
-      this.lastError = '无法连接到本地 AI 引擎服务，请检查引擎是否正常运行'
+      this.setLastError('无法连接到本地 AI 引擎服务，请检查引擎是否正常运行')
       this.broadcastStatus()
       logger.warn(LogCategory.SYSTEM, `[EngineBridge] 启动 AI 服务请求失败: ${error}`)
       return { ok: false, error }
@@ -3446,6 +3458,9 @@ export class EngineBridgeService {
       modelCount: raw ? this.lastModelCount : null,
       totalModelCount: raw ? this.lastTotalModelCount : null,
       lastError: this.lastError,
+      lastErrorCode: this.lastErrorCode,
+      hasInstalledEngines: raw ? this.hasInstalledEngines : null,
+      setupState: this.deriveSetupState(exePath, raw),
       updatedAt: raw ? Date.now() : null,
       raw,
       ...this.buildRuntimeMetricsSnapshotSection(),
@@ -3571,6 +3586,45 @@ export class EngineBridgeService {
     return { childPid, lastInstanceId, proc }
   }
 
+  /**
+   * 写入最近一次错误信息并同步缓存归一化错误码（避免 getSnapshot 热路径重复正则与日志）
+   */
+  private setLastError(err: string | null): void {
+    const normalizedText = typeof err === 'string' && err.trim() ? err.trim() : null
+    if (normalizedText === this.lastError && (normalizedText === null || this.lastErrorCode !== null)) {
+      return
+    }
+    this.lastError = normalizedText
+    if (!normalizedText) {
+      this.lastErrorCode = null
+      return
+    }
+    try {
+      const normalized = ErrorNormalizer.normalize(normalizedText, undefined, 'engine')
+      this.lastErrorCode = normalized.code ? String(normalized.code) : null
+    } catch {
+      this.lastErrorCode = null
+    }
+  }
+
+  /**
+   * 权威派生结构化引擎配置就绪态，消除渲染层跨字段猜测与建连瞬间竞态
+   */
+  private deriveSetupState(
+    exePath: string | null,
+    raw: Tier2EngineStatus | null
+  ): EngineSetupState {
+    if (exePath === null) return 'needs_binary'
+    if (!raw) return 'offline'
+    if (this.hasInstalledEngines === false || this.lastErrorCode === AIErrorType.ENGINE_NOT_FOUND) {
+      return 'needs_backend'
+    }
+    if (this.lastModelCount === 0 || this.lastErrorCode === AIErrorType.MODEL_NOT_FOUND) {
+      return 'needs_model'
+    }
+    return 'ready'
+  }
+
   private resetStateAfterStop(): void {
     this.activePort = TIER2_ENGINE_PORT
     this.spawnedBinarySignature = null
@@ -3579,6 +3633,8 @@ export class EngineBridgeService {
     this.latestMetricsUpdatedAt = null
     this.lastModelCount = null
     this.lastBackendMatchType = null
+    this.hasInstalledEngines = null
+    this.setLastError(null)
     this.lastSyncedThinking = null
     // 清空模型元数据缓存，避免跨会话/测试复用陈旧目录
     this.modelMetaCache = null

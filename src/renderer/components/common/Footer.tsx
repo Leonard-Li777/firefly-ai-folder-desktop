@@ -25,7 +25,8 @@ import { useAnalysisQueueStore } from '@/renderer/stores/analysis-queue-store'
 import { useConfigStore } from '@/renderer/stores/config-store'
 import { useShallow } from 'zustand/react/shallow'
 import { useModelStore } from '@/renderer/stores/model-store'
-import { useEngineStore } from '@/renderer/stores/engine-store'
+import { useEngineStore, type EngineSetupStateUI } from '@/renderer/stores/engine-store'
+import { resolveFooterEnginePresentation } from '@/renderer/lib/footer-engine-state'
 import { useSettingsStore } from '@/renderer/stores/settings-store'
 import { useVirtualDirectoryStore } from '@/renderer/stores/virtual-directory-store'
 import { useAnalyzedDirectoryStore } from '@/renderer/stores/analyzed-directory-store'
@@ -86,6 +87,30 @@ function stage2BarTarget(isSimpleMode: boolean, done?: number, total?: number): 
   }
   const ratio = Math.max(0, Math.min(1, done / total))
   return min + (max - min) * ratio
+}
+
+/**
+ * 过滤底层工程术语与英文堆栈串，杜绝将 GGUF / llama-server / ONNX 等技术黑话透传到 Footer
+ */
+function hasTechnicalJargon(text: string): boolean {
+  return /\b(?:GGUF|llama-server|ONNX\w*|Error|Exception|Errno|ECONN\w*|ETIMEDOUT|panic|stack backtrace)\b/i.test(
+    text
+  )
+}
+
+function pickFriendlyErrorText(
+  normalized: ReturnType<typeof ErrorNormalizer.normalize>,
+  completeInfo: ReturnType<typeof ErrorNormalizer.getCompleteErrorInfo>
+): string | null {
+  const isKnownType = Boolean(normalized.code) && normalized.code !== 'UNKNOWN_ERROR'
+  const rawDetails = typeof normalized.details === 'string' ? normalized.details.trim() : ''
+  const hasReadableChineseMessage =
+    rawDetails.length > 0 && /[\u4e00-\u9fa5]/.test(rawDetails) && !hasTechnicalJargon(rawDetails)
+  const msg =
+    (isKnownType ? completeInfo.userMessage : null) ||
+    (hasReadableChineseMessage ? rawDetails : null) ||
+    completeInfo.userMessage
+  return typeof msg === 'string' && msg.trim() ? msg.trim() : null
 }
 
 /**
@@ -176,11 +201,6 @@ export function Footer() {
     }
   }
 
-  // 引导条触发判据（PRD-0042 Task 6 / PRD-0043）：仅在本地萤核AI引擎模式、已开启高级AI且未连接 Tier 2 引擎时触发
-  // CPU 模式与云端模式下绝不展示萤核引导条
-  const showEngineGuide =
-    currentAiServiceMode === 'local' && isAdvancedAiEnabled && engineOnline === false
-
   // 大模型统一网关快照状态，用于精准驱动轻量CPU引擎状态
   // TM-W2 / J-02：废除原 3s 周期轮询，改为共享 push 订阅（与引擎设置页共用一条
   // 订阅与一个受控退避兜底控制器）；仅启动未就绪 / 断连窗口兜底拉取，就绪后停表。
@@ -201,8 +221,14 @@ export function Footer() {
     }
   }
 
-  const errorMessageDisplay = useMemo(() => {
+  // 统一归一化错误文案与结构化错误码：
+  // 无论 candidate 是含泛化码（SERVER_START_FAILED）的对象还是纯字符串，都先经 ErrorNormalizer 细化，
+  // 确保 effectiveErrorCode 与 errorMessageDisplay 同源，杜绝 offline 态红字穿透或术语泄露。
+  const { errorMessageDisplay, effectiveErrorCode } = useMemo(() => {
     const candidate = error || lastError
+    let normalizedCode: string | null = null
+    let displayMsg: string | null = null
+
     if (candidate) {
       if (typeof candidate === 'object') {
         const normalized = ErrorNormalizer.normalize(
@@ -210,42 +236,50 @@ export function Footer() {
           (candidate.code || (candidate as any).type) as any,
           'Footer'
         )
+        if (normalized.code && normalized.code !== 'UNKNOWN_ERROR') {
+          normalizedCode = String(normalized.code)
+        }
         const completeInfo = ErrorNormalizer.getCompleteErrorInfo(
           normalized.code || (normalized as any).type
         )
-        const msg = normalized.details || completeInfo.userMessage || normalized.message
-        if (typeof msg === 'string' && msg.trim()) return msg.trim()
-        if (msg && typeof msg === 'object') {
-          return (msg as any).message || (msg as any).details || t('AI服务异常')
-        }
+        displayMsg = pickFriendlyErrorText(normalized, completeInfo)
       } else if (typeof candidate === 'string' && candidate.trim()) {
-        return candidate.trim()
+        const normalized = ErrorNormalizer.normalize(candidate.trim(), undefined, 'Footer')
+        if (normalized.code && normalized.code !== 'UNKNOWN_ERROR') {
+          normalizedCode = String(normalized.code)
+        }
+        const completeInfo = ErrorNormalizer.getCompleteErrorInfo(
+          normalized.code || (normalized as any).type
+        )
+        displayMsg = pickFriendlyErrorText(normalized, completeInfo)
       }
     }
-    if (currentAiServiceMode !== 'cloud') {
+
+    if (!displayMsg && currentAiServiceMode !== 'cloud') {
       const engineErr =
         engineSnapshot?.lastError || engineSnapshot?.raw?.last_error || engineSnapshot?.raw?.error
       if (typeof engineErr === 'string' && engineErr.trim()) {
         const normalized = ErrorNormalizer.normalize(engineErr.trim(), undefined, 'engine')
+        if (!normalizedCode && normalized.code && normalized.code !== 'UNKNOWN_ERROR') {
+          normalizedCode = String(normalized.code)
+        }
         const completeInfo = ErrorNormalizer.getCompleteErrorInfo(
           normalized.code || (normalized as any).type
         )
-        const isKnownType = Boolean(normalized.code) && normalized.code !== 'UNKNOWN_ERROR'
-        const rawDetails = typeof normalized.details === 'string' ? normalized.details.trim() : ''
-        // 未归类错误仅放行面向用户的中文说明，避免将底层英文/堆栈技术串透传到 Footer
-        const hasReadableChineseMessage =
-          rawDetails.length > 0 &&
-          /[\u4e00-\u9fa5]/.test(rawDetails) &&
-          !/\b(?:Error|Exception|Errno|ECONN|ETIMEDOUT|panic|stack backtrace)\b/i.test(rawDetails)
-        const msg =
-          (isKnownType ? completeInfo.userMessage : null) ||
-          (hasReadableChineseMessage ? rawDetails : null) ||
-          completeInfo.userMessage ||
-          t('AI服务异常')
-        if (typeof msg === 'string' && msg.trim()) return msg.trim()
+        displayMsg = pickFriendlyErrorText(normalized, completeInfo)
       }
     }
-    return t('AI服务异常')
+
+    const engineCode = engineSnapshot?.lastErrorCode ? String(engineSnapshot.lastErrorCode) : null
+    const finalCode =
+      normalizedCode && !ErrorNormalizer.isGenericErrorCode(normalizedCode)
+        ? normalizedCode
+        : engineCode || normalizedCode
+
+    return {
+      errorMessageDisplay: displayMsg || t('AI服务异常'),
+      effectiveErrorCode: finalCode
+    }
   }, [error, lastError, currentAiServiceMode, engineSnapshot, activeLanguage])
 
   // CPU 模式下的专用错误文案映射
@@ -276,19 +310,12 @@ export function Footer() {
     )
   }, [errorMessageDisplay, error])
 
-  // 是否展示错误次级提示行：
-  // 1. CPU 模式下：仅当轻量CPU真实发生熔断、低内存或载入失败时才显示错误；绝不展示任何云端API密钥错误！
-  // 2. 本地模式下：过滤云端 API 密钥类错误；
-  // 3. 云端模式下：正常展示
-  const showAiError = isCpuMode
-    ? Boolean(
-        llmSnapshot?.unavailableReason === 'CRASH_LOOP' ||
-        llmSnapshot?.unavailableReason === 'LOW_MEMORY' ||
-        llmSnapshot?.unavailableReason === 'ENGINE_CRASHED' ||
-        llmSnapshot?.runtime?.cpu === 'failed'
-      )
-    : (serviceStatus === AIServiceStatus.ERROR || Boolean(error)) &&
-      !(currentAiServiceMode !== 'cloud' && isCloudApiKeyError)
+  const hasCpuError = Boolean(
+    llmSnapshot?.unavailableReason === 'CRASH_LOOP' ||
+      llmSnapshot?.unavailableReason === 'LOW_MEMORY' ||
+      llmSnapshot?.unavailableReason === 'ENGINE_CRASHED' ||
+      llmSnapshot?.runtime?.cpu === 'failed'
+  )
 
   const finalErrorMessage = isCpuMode ? cpuErrorMessage : errorMessageDisplay
 
@@ -994,37 +1021,162 @@ export function Footer() {
 
   const aiServiceInfo = getFooterDisplay(effectiveStatus)
 
-  // 首次使用未安装模型态：本地萤核引擎已连接、已开启高级AI、推理服务未运行且已安装模型数为 0
-  const isEngineInitialSetup =
-    currentAiServiceMode === 'local' &&
-    isAdvancedAiEnabled &&
-    engineOnline === true &&
-    engineSnapshot?.modelCount === 0 &&
-    effectiveStatus === AIServiceStatus.STOPPED
+  // 从桥接快照获取权威配置就绪态（向后兼容未带 setupState 字段的旧快照）
+  const derivedSetupState: EngineSetupStateUI | null = useMemo(() => {
+    if (!engineSnapshot) return null
+    if (engineSnapshot.setupState) return engineSnapshot.setupState
+    if (engineSnapshot.available === false) return 'needs_binary'
+    if (!engineSnapshot.connected) return 'offline'
+    if (engineSnapshot.hasInstalledEngines === false) return 'needs_backend'
+    if (engineSnapshot.modelCount === 0) return 'needs_model'
+    return 'ready'
+  }, [engineSnapshot])
 
-  // 仅在首次使用尚未安装任何模型（isEngineInitialSetup）、无报错且用户未点「知道了」时展示「立即启用 / 知道了」
-  const showEnableEngineCta = isEngineInitialSetup && !engineGuideDismissed && !showAiError
+  const engineReportedError = Boolean(
+    engineSnapshot?.connected && engineSnapshot?.raw?.status === 'error'
+  )
 
-  // PRD-0043：本地模式下，Tier 2 引擎真实未在线时不得展示任何"模型就绪"类状态行
-  // （状态数据来自 model-store，可能与引擎真实运行态脱钩，此处以 engineBridge 探活结果为准）。
-  // 探活完成（engineOnline !== null）且离线时：云端模式不受影响，本地模式降级为未就绪提示。
-  // 高级AI引擎区分（AI_SERVICE_MODE）：
-  // - 未开启高级AI引擎（disabled）：基础AI引擎（Omni）即实际生效引擎，展示 Omni 启动/连接状态
-  // - 已开启高级AI引擎：文案明确标注"高级"二字，提示高级AI引擎未运行
-  // 高级AI引擎开启时（isAdvancedAiEnabled 已在上方计算），文案明确标注"高级"二字
-  const effectiveAiServiceInfo = isEngineInitialSetup
+  // 纯函数统一裁决：首次安装/配置引导、探活防闪烁、初始化缺失错误抑制与次级单槽位互斥
+  const enginePresentation = useMemo(
+    () =>
+      resolveFooterEnginePresentation({
+        currentAiServiceMode,
+        isAdvancedAiEnabled,
+        isCpuMode,
+        effectiveStatus,
+        serviceStatus,
+        effectiveErrorCode,
+        hasStoreError: Boolean(error),
+        engineReportedError,
+        isCloudApiKeyError,
+        hasCpuError,
+        showRecommendation,
+        engineGuideDismissed,
+        setupState: derivedSetupState
+      }),
+    [
+      currentAiServiceMode,
+      isAdvancedAiEnabled,
+      isCpuMode,
+      effectiveStatus,
+      serviceStatus,
+      effectiveErrorCode,
+      error,
+      engineReportedError,
+      isCloudApiKeyError,
+      hasCpuError,
+      showRecommendation,
+      engineGuideDismissed,
+      derivedSetupState
+    ]
+  )
+
+  const { isProbing, guideVariant, showEnableEngineCta, secondaryBanner } = enginePresentation
+
+  const effectiveAiServiceInfo = isProbing
     ? {
-        text: engineGuideDismissed ? t('生成式AI引擎未启动') : t('生成式AI引擎未启动，被动降级！'),
-        icon: 'stop_circle',
-        color: engineGuideDismissed ? 'text-gray-400' : 'text-muted-foreground'
+        text: t('AI 服务未就绪'),
+        icon: 'radio_button_unchecked',
+        color: 'text-gray-400'
       }
-    : engineOnline === false && modelMode === 'local' && !isCpuMode && isAdvancedAiEnabled
+    : guideVariant === 'install_engine'
       ? {
-          text: t('生成式引擎未运行，AI 服务未就绪'),
-          icon: 'radio_button_unchecked',
-          color: 'text-gray-400'
+          text: t('未安装生成式引擎'),
+          icon: 'stop_circle',
+          color: engineGuideDismissed ? 'text-gray-400' : 'text-muted-foreground'
         }
-      : aiServiceInfo
+      : guideVariant === 'setup_model'
+        ? {
+            text: t('生成式引擎待配置'),
+            icon: 'stop_circle',
+            color: engineGuideDismissed ? 'text-gray-400' : 'text-muted-foreground'
+          }
+        : guideVariant === 'engine_offline'
+          ? {
+              text: t('生成式引擎未启动'),
+              icon: 'radio_button_unchecked',
+              color: engineGuideDismissed ? 'text-gray-400' : 'text-muted-foreground'
+            }
+          : aiServiceInfo
+
+  // 次级提示单槽位渲染器：严格按 secondaryBanner 枚举互斥输出，物理杜绝多行堆叠
+  const renderSecondaryBanner = () => {
+    switch (secondaryBanner) {
+      case 'error':
+        return (
+          <div className="mt-0.5 truncate max-w-[480px] block">
+            <PersistentTooltip
+              id={`ai_footer_error_${isCpuMode ? 'cpu' : error?.code || (error as any)?.type || 'general'}`}
+              content={t('AI服务出现异常，点击查看详情与修复方案')}
+              position="top"
+              visible={true}
+            >
+              <button
+                className="text-xs leading-tight text-red-500 font-medium transition-all duration-200 hover:underline cursor-pointer flex items-center gap-1 text-left"
+                onClick={() =>
+                  isCpuMode
+                    ? openSettings(SettingsCategory.AI_ENGINE_CONFIG)
+                    : openErrorDialog()
+                }
+                title={t('点击查看AI服务错误详情')}
+              >
+                <MaterialIcon icon="error_outline" className="text-xs shrink-0 animate-pulse" />
+                <span className="">
+                  {finalErrorMessage}，{t('点击查看原因')}
+                </span>
+              </button>
+            </PersistentTooltip>
+          </div>
+        )
+      case 'recommendation':
+        return (
+          <button
+            className="text-xs leading-tight text-red-500/90 font-medium transition-all duration-200 hover:underline cursor-pointer block truncate max-w-[480px]"
+            onClick={() => openSettings(SettingsCategory.AI_ENGINE_CONFIG)}
+            title={t('检测到您有高性能显卡，请切换更聪明的AI模型，立即设置')}
+          >
+            {t('检测到您有高性能显卡，请切换更聪明的AI模型，立即设置')}
+          </button>
+        )
+      case 'first_run_guide':
+        if (guideVariant === 'install_engine') {
+          return (
+            <button
+              data-testid="engine-initial-setup-bar"
+              className="text-[11px] leading-tight text-muted-foreground/80 hover:text-foreground hover:underline transition-colors cursor-pointer text-left block truncate max-w-[480px]"
+              onClick={() => openSettings(SettingsCategory.AI_ENGINE_CONFIG)}
+              title={t('当前已内置基础智能整理，安装生成式引擎可进一步提升识别与整理效果')}
+            >
+              {t('当前已内置基础智能整理，安装生成式引擎可进一步提升识别与整理效果')}
+            </button>
+          )
+        }
+        if (guideVariant === 'setup_model') {
+          return (
+            <button
+              data-testid="engine-initial-setup-bar"
+              className="text-[11px] leading-tight text-muted-foreground/80 hover:text-foreground hover:underline transition-colors cursor-pointer text-left block truncate max-w-[480px]"
+              onClick={() => openSettings(SettingsCategory.AI_ENGINE_CONFIG)}
+              title={t('可选增强功能：下载模型后可获得更精准的内容理解与智能整理体验')}
+            >
+              {t('可选增强功能：下载模型后可获得更精准的内容理解与智能整理体验')}
+            </button>
+          )
+        }
+        return (
+          <button
+            data-testid="engine-guide-bar"
+            className="text-[11px] leading-tight text-muted-foreground/80 hover:text-foreground hover:underline transition-colors cursor-pointer text-left block truncate max-w-[480px]"
+            onClick={handleEngineGuideClick}
+            title={t('当前使用内置基础引擎，启用生成式引擎可进一步增强分析效果')}
+          >
+            {t('当前使用内置基础引擎，启用生成式引擎可进一步增强分析效果')}
+          </button>
+        )
+      default:
+        return null
+    }
+  }
 
   // 高级AI引擎禁用时：基础AI引擎（Omni）为实际生效引擎，Footer 展示其启动与连接状态
   // Omni 主进程在状态跃迁点（启动就绪/退出/停止）主动推送 omni:status-changed，
@@ -1167,10 +1319,18 @@ export function Footer() {
                       <button
                         data-testid="footer-enable-engine-cta"
                         className="shrink-0 text-xs font-medium text-primary/85 hover:text-primary hover:underline transition-colors cursor-pointer"
-                        onClick={() => openSettings(SettingsCategory.AI_ENGINE_CONFIG)}
-                        title={t('可选项：启用后可获得更精准的内容理解与智能整理体验')}
+                        onClick={() =>
+                          guideVariant === 'engine_offline'
+                            ? void handleEngineGuideClick()
+                            : openSettings(SettingsCategory.AI_ENGINE_CONFIG)
+                        }
+                        title={
+                          guideVariant === 'install_engine'
+                            ? t('安装生成式引擎后可获得更精准的内容理解与智能整理体验')
+                            : t('可选项：启用后可获得更精准的内容理解与智能整理体验')
+                        }
                       >
-                        {t('立即启用')}
+                        {guideVariant === 'install_engine' ? t('立即安装') : t('立即启用')}
                       </button>
                       <button
                         data-testid="footer-dismiss-engine-guide"
@@ -1184,72 +1344,8 @@ export function Footer() {
                   )}
                 </div>
                 {/* min-w-0 保护：次级提示行在西文语种下可能很长，需允许截断而非撑破footer */}
-                <div className="min-w-0">
-                  {showAiError && (
-                    <div className="mt-0.5 truncate max-w-[480px] block">
-                      <PersistentTooltip
-                        id={`ai_footer_error_${isCpuMode ? 'cpu' : error?.code || (error as any)?.type || 'general'}`}
-                        content={t('AI服务出现异常，点击查看详情与修复方案')}
-                        position="top"
-                        visible={true}
-                      >
-                        <button
-                          className="text-xs leading-tight text-red-500 font-medium transition-all duration-200 hover:underline cursor-pointer flex items-center gap-1 text-left"
-                          onClick={() =>
-                            isCpuMode
-                              ? openSettings(SettingsCategory.AI_ENGINE_CONFIG)
-                              : openErrorDialog()
-                          }
-                          title={t('点击查看AI服务错误详情')}
-                        >
-                          <MaterialIcon
-                            icon="error_outline"
-                            className="text-xs shrink-0 animate-pulse"
-                          />
-                          <span className="">
-                            {finalErrorMessage}，{t('点击查看原因')}
-                          </span>
-                        </button>
-                      </PersistentTooltip>
-                    </div>
-                  )}
-                  {showRecommendation && (
-                    <button
-                      className="text-xs leading-tight text-red-500/90 font-medium transition-all duration-200 hover:underline cursor-pointer block truncate max-w-[480px]"
-                      onClick={() => openSettings(SettingsCategory.AI_ENGINE_CONFIG)}
-                      title={t('检测到您有高性能显卡，请切换更聪明的AI模型，立即设置')}
-                    >
-                      {t('检测到您有高性能显卡，请切换更聪明的AI模型，立即设置')}
-                    </button>
-                  )}
-                  {showEngineGuide && (
-                    <button
-                      data-testid="engine-guide-bar"
-                      className="text-xs leading-tight text-primary font-medium transition-all duration-200 hover:underline cursor-pointer flex items-center gap-1 text-left block truncate max-w-[480px]"
-                      onClick={handleEngineGuideClick}
-                      title={t(
-                        '当前为内置检索式引擎，建议配置生成式引擎，配置后可以增强分析结果。点击进入配置。'
-                      )}
-                    >
-                      <MaterialIcon icon="rocket_launch" className="text-xs shrink-0" />
-                      <span>
-                        {t('当前为内置检索式引擎，建议配置生成式引擎，配置后可以增强分析结果')}
-                      </span>
-                    </button>
-                  )}
-                  {isEngineInitialSetup &&
-                    !engineGuideDismissed &&
-                    !showAiError &&
-                    !showEngineGuide && (
-                      <button
-                        data-testid="engine-initial-setup-bar"
-                        className="text-[11px] leading-tight text-muted-foreground/80 hover:text-foreground hover:underline transition-colors cursor-pointer text-left block truncate max-w-[480px]"
-                        onClick={() => openSettings(SettingsCategory.AI_ENGINE_CONFIG)}
-                        title={t('可选项：启用后可获得更精准的内容理解与智能整理体验')}
-                      >
-                        {t('可选项：启用后可获得更精准的内容理解与智能整理体验')}
-                      </button>
-                    )}
+                <div className="min-w-0" data-testid="footer-secondary-banner-slot">
+                  {renderSecondaryBanner()}
                 </div>
               </div>
             </div>

@@ -54,6 +54,16 @@ export interface Tier2EngineStatus {
 }
 
 /**
+ * 主进程派生的结构化引擎配置就绪态（渲染层消费的唯一权威信号）
+ */
+export type EngineSetupState =
+  | 'needs_binary'
+  | 'offline'
+  | 'needs_backend'
+  | 'needs_model'
+  | 'ready'
+
+/**
  * 桥接监控面板使用的外部状态结构
  */
 export interface EngineBridgeSnapshot {
@@ -100,6 +110,12 @@ export interface EngineBridgeSnapshot {
   totalModelCount: number | null
   /** 最近一次异常信息（静默记录） */
   lastError: string | null
+  /** 写入 lastError 时同步缓存的强类型错误码（无错误时为 null） */
+  lastErrorCode?: string | null
+  /** 引擎侧是否已安装至少一个计算引擎包（在线拉取 /api/engine/list 后填充，未拉取或离线时为 null） */
+  hasInstalledEngines?: boolean | null
+  /** 主进程派生的结构化引擎配置就绪态 */
+  setupState?: EngineSetupState
   /** 最近一次状态快照时间戳 */
   updatedAt: number | null
   /** 原始引擎状态（可能为空） */

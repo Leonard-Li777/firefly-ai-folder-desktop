@@ -1198,30 +1198,25 @@ export async function initializeFullServices(): Promise<void> {
         logger.debug(LogCategory.MAIN, '统一AI服务初始化成功')
       } catch (error) {
         const errCode = (error as any)?.code
-        const errStr = error instanceof Error ? error.message : String(error)
+        let targetError = ErrorNormalizer.normalize(
+          error,
+          AIErrorType.SERVER_START_FAILED,
+          'main:initializeFullServices'
+        )
         const isNoEngineOrDegraded =
           errCode === 'no_engine_installed' ||
-          errStr.includes('no_engine_installed') ||
-          errStr.includes('未检测到已安装或硬件兼容的计算引擎') ||
-          errStr.includes('未安装本地推理引擎') ||
-          errStr.includes('未发现任何 llama-server 引擎') ||
-          errStr.includes('没有任何与当前硬件指令集兼容的可用引擎') ||
-          errStr.includes('未找到萤核AI引擎可执行文件')
+          targetError.code === AIErrorType.ENGINE_NOT_FOUND ||
+          targetError.code === AIErrorType.MODEL_NOT_FOUND
 
         if (isNoEngineOrDegraded) {
           logger.info(
             LogCategory.MAIN,
-            '[initialization] 本地 AI 推理引擎未安装或未就绪，系统转由基础 AI 引擎全程保底，不阻塞应用启动与文件分析'
+            `[initialization] 本地生成式引擎或模型尚未安装 (${targetError.code || errCode})，系统转由基础 AI 引擎全程保底，不广播错误弹窗`
           )
         } else {
           logger.error(LogCategory.MAIN, '统一AI服务初始化失败，等待用户手动重试:', error)
           try {
             const service = LlamaIndexAIService.getInstance() as any
-            let targetError = ErrorNormalizer.normalize(
-              error,
-              AIErrorType.SERVER_START_FAILED,
-              'main:initializeFullServices'
-            )
 
             if (service && service.lastInitError) {
               const priorityMap: Record<string, number> = {
