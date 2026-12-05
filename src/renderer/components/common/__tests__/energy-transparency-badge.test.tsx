@@ -95,7 +95,6 @@ describe('Ticket 12: Footer 节能胶囊与 Hover 透视看板组件', () => {
         state: 'hibernated',
         residentBytes: 0,
         lastReleased: {
-          releaseId: 'rel-1',
           bytes: 1800 * 1024 * 1024,
           kind: 'vram',
           modelGeneration: 1,
@@ -120,7 +119,6 @@ describe('Ticket 12: Footer 节能胶囊与 Hover 透视看板组件', () => {
         state: 'hibernated',
         residentBytes: 0,
         lastReleased: {
-          releaseId: 'rel-2',
           bytes: 315 * 1024 * 1024,
           kind: 'ram',
           modelGeneration: 1,

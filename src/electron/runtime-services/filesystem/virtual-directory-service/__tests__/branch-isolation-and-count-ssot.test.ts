@@ -36,10 +36,18 @@ describe('TagTreeQuery - 路径归一化与排他前缀查询测试 (SSOT)', () 
   it('normalizeCodePath 能够正确处理各种首尾斜杠与反斜杠', () => {
     expect(normalizeCodePath('')).toBe('')
     expect(normalizeCodePath('   ')).toBe('')
-    expect(normalizeCodePath('/builtin.file_type/builtin.document/')).toBe('/builtin.file_type/builtin.document')
-    expect(normalizeCodePath('builtin.file_type/builtin.document')).toBe('/builtin.file_type/builtin.document')
-    expect(normalizeCodePath('\\builtin.file_type\\builtin.document\\')).toBe('/builtin.file_type/builtin.document')
-    expect(normalizeCodePath('///builtin.file_type///builtin.document///')).toBe('/builtin.file_type/builtin.document')
+    expect(normalizeCodePath('/builtin.file_type/builtin.document/')).toBe(
+      '/builtin.file_type/builtin.document'
+    )
+    expect(normalizeCodePath('builtin.file_type/builtin.document')).toBe(
+      '/builtin.file_type/builtin.document'
+    )
+    expect(normalizeCodePath('\\builtin.file_type\\builtin.document\\')).toBe(
+      '/builtin.file_type/builtin.document'
+    )
+    expect(normalizeCodePath('///builtin.file_type///builtin.document///')).toBe(
+      '/builtin.file_type/builtin.document'
+    )
   })
 
   it('buildTagFilterSubClause 收紧为严格左前缀匹配，无 LIKE %/tail 通配', () => {
@@ -64,14 +72,18 @@ describe('TagTreeQuery - 路径归一化与排他前缀查询测试 (SSOT)', () 
       "(ftr.path_id IN (SELECT tp.path_id FROM tag_paths tp WHERE (tp.code_path = ? OR tp.code_path LIKE (? || '/%') ESCAPE '\\')))"
     )
     expect(params.length).toBe(2)
-    expect(params[0]).toBe('/builtin.file_type/builtin.document/builtin.language_segmentation/omw.06912865.n')
+    expect(params[0]).toBe(
+      '/builtin.file_type/builtin.document/builtin.language_segmentation/omw.06912865.n'
+    )
     // LIKE 前缀匹配转义下划线防通配
-    expect(params[1]).toBe('/builtin.file\\_type/builtin.document/builtin.language\\_segmentation/omw.06912865.n')
+    expect(params[1]).toBe(
+      '/builtin.file\\_type/builtin.document/builtin.language\\_segmentation/omw.06912865.n'
+    )
   })
 
   it('Fail-Closed 铁律：跨介质多宿主维度（如题材）既无 codePath 又无 hostScopeCode 时强制返回 1 = 0 阻断全库泛查', () => {
     const query = new (TagTreeQuery as any)({} as any)
-    const sciFiTag: SelectedTag = {
+    const sciFiTag = {
       dimensionId: 25,
       dimensionName: '题材',
       dimensionCode: 'builtin.theme',
@@ -79,7 +91,7 @@ describe('TagTreeQuery - 路径归一化与排他前缀查询测试 (SSOT)', () 
       code: 'omw.06368628.n',
       level: 3
       // 故意缺失 codePath 与 hostScopeCode
-    }
+    } as SelectedTag
 
     const params: any[] = []
     const clause = (query as any).buildTagFilterSubClause(sciFiTag, params)
@@ -92,7 +104,7 @@ describe('TagTreeQuery - 路径归一化与排他前缀查询测试 (SSOT)', () 
 
   it('降级宿主约束：多宿主维度缺失 codePath 但携带受控 hostScopeCode 时追加严格宿主共现约束', () => {
     const query = new (TagTreeQuery as any)({} as any)
-    const sciFiTag: SelectedTag = {
+    const sciFiTag = {
       dimensionId: 25,
       dimensionName: '题材',
       dimensionCode: 'builtin.theme',
@@ -100,7 +112,7 @@ describe('TagTreeQuery - 路径归一化与排他前缀查询测试 (SSOT)', () 
       code: 'omw.06368628.n',
       hostScopeCode: 'hownet.000000207706.n', // 电子书受控码
       level: 3
-    }
+    } as SelectedTag
 
     const params: any[] = []
     const clause = (query as any).buildTagFilterSubClause(sciFiTag, params)
@@ -194,7 +206,9 @@ describe('TagTreeQuery - 路径归一化与排他前缀查询测试 (SSOT)', () 
     expect(sciFiInEbook!.fileCount).toBe(0)
     // 关键断言：路径绝不能包含音频受控码
     expect(sciFiInEbook!.codePath).not.toContain('omw.00543233.n')
-    expect(sciFiInEbook!.codePath).toBe('/builtin.file_type/hownet.000000207706.n/omw.03833065.n/builtin.theme/omw.06368628.n')
+    expect(sciFiInEbook!.codePath).toBe(
+      '/builtin.file_type/hownet.000000207706.n/omw.03833065.n/builtin.theme/omw.06368628.n'
+    )
 
     // 2. 开启剪枝 (removeEmptyTags: true)：电子书下的科幻为 0 计数，必须直接被剔除
     const resPrune = await query.getDimensionGroups({ removeEmptyTags: true, language: 'zh-CN' })
@@ -271,7 +285,8 @@ describe('TagTreeQuery - 路径归一化与排他前缀查询测试 (SSOT)', () 
         tagCode: 'omw.06912865.n',
         viaParentCode: 'builtin.language_segmentation',
         fileFingerprint: 'fp_ebook_1',
-        codePath: '/builtin.file_type/hownet.000000207706.n/builtin.language_segmentation/omw.06912865.n'
+        codePath:
+          '/builtin.file_type/hownet.000000207706.n/builtin.language_segmentation/omw.06912865.n'
       }
     ])
 
@@ -295,8 +310,12 @@ describe('TagTreeQuery - 路径归一化与排他前缀查询测试 (SSOT)', () 
     expect(ebookEnglish!.fileCount).toBe(1)
 
     // 关键断言：物化路径严格分立
-    expect(docEnglish!.codePath).toBe('/builtin.file_type/builtin.document/builtin.language_segmentation/omw.06912865.n')
-    expect(ebookEnglish!.codePath).toBe('/builtin.file_type/hownet.000000207706.n/builtin.language_segmentation/omw.06912865.n')
+    expect(docEnglish!.codePath).toBe(
+      '/builtin.file_type/builtin.document/builtin.language_segmentation/omw.06912865.n'
+    )
+    expect(ebookEnglish!.codePath).toBe(
+      '/builtin.file_type/hownet.000000207706.n/builtin.language_segmentation/omw.06912865.n'
+    )
   })
 
   it('AC-6 / P0-3: 某分支剪枝 (removeEmptyTags: true) 不得提前认领 assignedCodes 导致在有效命中分支中消失', async () => {

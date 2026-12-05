@@ -54,6 +54,7 @@ import {
   VoiceMeta,
   AUDITION_LANGUAGE_OPTIONS,
   DEFAULT_AUDITION_TEXT,
+  getAuditionPresetForLanguage,
   DEFAULT_VOICE_ID,
   DEFAULT_FAVORITE_VOICE_IDS
 } from '../../constants/tts-voices'
@@ -194,9 +195,16 @@ export const TTSSettings: React.FC = () => {
     [t]
   )
 
-  // 试听语言与自定义试听文本
-  const [auditionLangCode, setAuditionLangCode] = useState<string>('zh-CN')
-  const [auditionText, setAuditionText] = useState<string>(DEFAULT_AUDITION_TEXT)
+  // 试听语言与自定义试听文本：按当前界面语言自动匹配默认试听语言与例句
+  const initialAuditionPreset = useMemo(
+    () =>
+      getAuditionPresetForLanguage(
+        typeof document !== 'undefined' ? document.documentElement.lang : undefined
+      ),
+    []
+  )
+  const [auditionLangCode, setAuditionLangCode] = useState<string>(initialAuditionPreset.code)
+  const [auditionText, setAuditionText] = useState<string>(initialAuditionPreset.defaultText)
 
   // 当前正在试听的音色 ID
   const [auditionVoiceId, setAuditionVoiceId] = useState<string | null>(null)
@@ -477,7 +485,8 @@ export const TTSSettings: React.FC = () => {
   // 试听播放/暂停/恢复切换（支持 loading、paused、playing 三态）
   const handleToggleAudition = useCallback(
     async (voice: VoiceMeta) => {
-      const textToSpeak = auditionText.trim() || DEFAULT_AUDITION_TEXT
+      const textToSpeak =
+        auditionText.trim() || initialAuditionPreset.defaultText || DEFAULT_AUDITION_TEXT
       const isTarget =
         auditionVoiceId === voice.id &&
         ttsAudioStore.playingTextId === `audition-${voice.id}` &&
@@ -726,7 +735,7 @@ export const TTSSettings: React.FC = () => {
               <Input
                 value={auditionText}
                 onChange={e => setAuditionText(e.target.value)}
-                placeholder={DEFAULT_AUDITION_TEXT}
+                placeholder={initialAuditionPreset.defaultText || DEFAULT_AUDITION_TEXT}
                 className="text-xs pr-8 h-9"
               />
               {auditionText && (

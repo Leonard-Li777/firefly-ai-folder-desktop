@@ -34,7 +34,7 @@ describe('DirectoryContextService: 工作流命名规则 (namingPattern & naming
     db.function('compress_text', val => val)
     db.exec(GENESIS_V1_SCHEMA)
 
-    service = new DirectoryContextService(db)
+    service = new DirectoryContextService(db as any)
 
     // 初始化并注入 databaseService 的 db
     ;(databaseService as any)._db = db

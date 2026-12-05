@@ -281,7 +281,7 @@ describe('Ticket 08: 视觉词表 .txn.json 事务、崩溃恢复与非阻断启
     visualTaggerCoordinator.recordAssetFailureForBreaker(2, 0)
     expect(visualTaggerCoordinator.isVisualBreakerTripped()).toBe(true)
 
-    const svc = new OmniService()
+    const svc = new (OmniService as any)()
     vi.spyOn(svc as any, 'omniFetch').mockResolvedValueOnce({
       ok: true,
       status: 200,
@@ -310,7 +310,8 @@ describe('Ticket 08: 视觉词表 .txn.json 事务、崩溃恢复与非阻断启
     const clipDir = path.join(tmpRoot, 'reconcile-no-cli')
     fs.mkdirSync(clipDir, { recursive: true })
     const core = new (ModularResourceService as any)()
-    vi.spyOn(core, 'withSlotMutex').mockImplementation(async (_id: string, fn: any) => fn())
+    vi.spyOn(core, 'withSlotMutex').mockImplementation((async (_id: string, fn: any) =>
+      fn()) as any)
     vi.spyOn(core, 'getDao').mockReturnValue({
       resources: { findByIdSync: () => ({ target_local_path: clipDir }) }
     })

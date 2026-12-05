@@ -11,8 +11,22 @@ describe('reconcileClusteringWithUserEdits', () => {
       fileCount: 2,
       totalSize: 100,
       files: [
-        { id: 1, name: '报表1.xlsx', size: 50 },
-        { id: 2, name: '报表2.xlsx', size: 50 }
+        {
+          id: 1,
+          fileId: 1,
+          fileFingerprint: 'fp-1',
+          relativePath: '报表1.xlsx',
+          name: '报表1.xlsx',
+          size: 50
+        },
+        {
+          id: 2,
+          fileId: 2,
+          fileFingerprint: 'fp-2',
+          relativePath: '报表2.xlsx',
+          name: '报表2.xlsx',
+          size: 50
+        }
       ],
       subdirectories: []
     },
@@ -21,7 +35,16 @@ describe('reconcileClusteringWithUserEdits', () => {
       parent: null,
       fileCount: 1,
       totalSize: 80,
-      files: [{ id: 3, name: '架构.pdf', size: 80 }],
+      files: [
+        {
+          id: 3,
+          fileId: 3,
+          fileFingerprint: 'fp-3',
+          relativePath: '架构.pdf',
+          name: '架构.pdf',
+          size: 80
+        }
+      ],
       subdirectories: []
     }
   ]
@@ -143,7 +166,15 @@ describe('reconcileClusteringWithUserEdits', () => {
             parent: '项目A',
             fileCount: 1,
             totalSize: 10,
-            files: [{ id: 10, name: 'doc.md' }],
+            files: [
+              {
+                id: 10,
+                fileId: 10,
+                fileFingerprint: 'fp-10',
+                relativePath: 'doc.md',
+                name: 'doc.md'
+              }
+            ],
             subdirectories: []
           }
         ]
@@ -163,7 +194,14 @@ describe('reconcileClusteringWithUserEdits', () => {
   })
 
   it('自定义新增目录挂载为空骨架，文件锁定后自动打上 isPinned: true 标识 (ISS-06, ISS-09)', () => {
-    const movedFile = { id: 100, name: '合同.pdf', size: 200 }
+    const movedFile = {
+      id: 100,
+      fileId: 100,
+      fileFingerprint: 'fp-100',
+      relativePath: '合同.pdf',
+      name: '合同.pdf',
+      size: 200
+    }
     const customizations = {
       addedNodes: [
         {
@@ -174,7 +212,15 @@ describe('reconcileClusteringWithUserEdits', () => {
             parent: null,
             fileCount: 99,
             totalSize: 9999,
-            files: [{ id: 999, name: '旧残留.txt' }], // 模拟脏历史快照
+            files: [
+              {
+                id: 999,
+                fileId: 999,
+                fileFingerprint: 'fp-999',
+                relativePath: '旧残留.txt',
+                name: '旧残留.txt'
+              }
+            ], // 模拟脏历史快照
             subdirectories: []
           }
         }
@@ -190,8 +236,7 @@ describe('reconcileClusteringWithUserEdits', () => {
     // 验证由阶段 4 精准注入锁定文件并打上 isPinned 标识
     expect(legalNode.files?.some(f => f.id === 100)).toBe(true)
     const pinnedFile = legalNode.files?.find(f => f.id === 100)
-    expect(pinnedFile?.isPinned).toBe(true)
+    expect((pinnedFile as any)?.isPinned).toBe(true)
     expect(legalNode.fileCount).toBe(1)
   })
-
 })

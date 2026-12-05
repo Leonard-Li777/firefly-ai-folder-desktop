@@ -114,9 +114,9 @@ describe('ShutdownCoordinator · 工单 03/07 P0-6 失败语义表', () => {
 
   it('omniService.stop() 超时 → 阻断', async () => {
     const caps = makeOkCaps({
-      stopOmni: vi.fn().mockImplementation(
-        () => new Promise<void>(resolve => setTimeout(resolve, 10_000))
-      )
+      stopOmni: vi
+        .fn()
+        .mockImplementation(() => new Promise<void>(resolve => setTimeout(resolve, 10_000)))
     })
 
     const outcome = await runShutdownSequence(caps, 50) // 极短超时触发
@@ -150,9 +150,10 @@ describe('ShutdownCoordinator · 工单 03/07 P0-6 失败语义表', () => {
   it('整体超时兜底 → 返回阻断结果', async () => {
     const outcome = await runShutdownSequenceWithOverallTimeout(
       makeOkCaps(),
-      () => new Promise<ReturnType<typeof runShutdownSequence>>(resolve =>
-        setTimeout(() => resolve({ canProceed: true, results: [], blockedBy: [] }), 10_000)
-      ),
+      () =>
+        new Promise<Awaited<ReturnType<typeof runShutdownSequence>>>(resolve =>
+          setTimeout(() => resolve({ canProceed: true, results: [], blockedBy: [] }), 10_000)
+        ),
       50
     )
     expect(outcome.canProceed).toBe(false)

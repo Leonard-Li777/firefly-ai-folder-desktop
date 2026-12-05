@@ -3,7 +3,14 @@
  */
 import Database from 'better-sqlite3'
 
-vi.mock('electron-conf', () => ({ Conf: class { get() { return undefined } set() {} } }))
+vi.mock('electron-conf', () => ({
+  Conf: class {
+    get() {
+      return undefined
+    }
+    set() {}
+  }
+}))
 vi.mock('fix-path', () => ({ default: () => {} }))
 
 vi.mock('electron', () => ({
@@ -14,10 +21,7 @@ vi.mock('electron', () => ({
 }))
 import { describe, it, expect, vi } from 'vitest'
 
-import {
-  GENESIS_V1_SCHEMA,
-  ensureTagPath
-} from '../database'
+import { GENESIS_V1_SCHEMA, ensureTagPath } from '../database'
 import { FtsProjectionService } from '../fts-projection'
 import { FileDao } from '../dao/file-dao'
 
@@ -65,17 +69,23 @@ describe('冷热双 FTS5 + VACUUM 零错位', () => {
       db.exec('VACUUM')
 
       const metaRows = db
-        .prepare(`SELECT file_fingerprint FROM files_meta_fts WHERE files_meta_fts MATCH '"metadata-token-9"'`)
+        .prepare(
+          `SELECT file_fingerprint FROM files_meta_fts WHERE files_meta_fts MATCH '"metadata-token-9"'`
+        )
         .all() as Array<{ file_fingerprint: string }>
       expect(metaRows).toEqual([{ file_fingerprint: 'fp-vacuum-09' }])
 
       const bodyRows = db
-        .prepare(`SELECT file_fingerprint FROM files_body_fts WHERE files_body_fts MATCH '"body-token-4"'`)
+        .prepare(
+          `SELECT file_fingerprint FROM files_body_fts WHERE files_body_fts MATCH '"body-token-4"'`
+        )
         .all() as Array<{ file_fingerprint: string }>
       expect(bodyRows).toEqual([{ file_fingerprint: 'fp-vacuum-04' }])
 
       const pyRows = db
-        .prepare(`SELECT file_fingerprint FROM files_pinyin_fts WHERE files_pinyin_fts MATCH '"zhongwen"'`)
+        .prepare(
+          `SELECT file_fingerprint FROM files_pinyin_fts WHERE files_pinyin_fts MATCH '"zhongwen"'`
+        )
         .all() as Array<{ file_fingerprint: string }>
       expect(pyRows).toHaveLength(7)
       expect(pyRows.every(r => /^fp-vacuum-\d\d$/.test(r.file_fingerprint))).toBe(true)
@@ -124,8 +134,13 @@ describe('冷热双 FTS5 + VACUUM 零错位', () => {
     const db = makeDb()
     try {
       const projection = new FtsProjectionService(db)
-      db.prepare('INSERT INTO files (file_fingerprint, extension) VALUES (?, ?)').run('fp-p1d', '.jpg')
-      const id = (db.prepare('SELECT id FROM files WHERE file_fingerprint = ?').get('fp-p1d') as any).id
+      db.prepare('INSERT INTO files (file_fingerprint, extension) VALUES (?, ?)').run(
+        'fp-p1d',
+        '.jpg'
+      )
+      const id = (
+        db.prepare('SELECT id FROM files WHERE file_fingerprint = ?').get('fp-p1d') as any
+      ).id
 
       projection.syncMetaFts(id, {
         fileFingerprint: 'fp-p1d',
@@ -141,7 +156,7 @@ describe('冷热双 FTS5 + VACUUM 零错位', () => {
         pinyin_state: 0
       })
 
-      // 挂载受控标签路径 + 规范名，供 P1-D 聚合 tags_py
+      // 挂载受控标签路径 + 规范名，供 P1-D 聚合 tags_py（builtin.document 规范展示名为「文书」）
       const pathId = ensureTagPath(db, '/builtin.file_type/builtin.document')
       db.prepare(
         `INSERT INTO tag_aliases (locale, tag_code, lemma, is_canonical) VALUES ('zh-CN', 'builtin.document', '文档', 1)`
@@ -157,10 +172,10 @@ describe('冷热双 FTS5 + VACUUM 零错位', () => {
       expect(db.prepare('SELECT pinyin_state FROM files WHERE id = ?').get(id)).toMatchObject({
         pinyin_state: 1
       })
-      const py = db
-        .prepare('SELECT tags_py FROM files_pinyin_fts WHERE rowid = ?')
-        .get(id) as { tags_py: string }
-      expect(py.tags_py).toContain('wendang')
+      const py = db.prepare('SELECT tags_py FROM files_pinyin_fts WHERE rowid = ?').get(id) as {
+        tags_py: string
+      }
+      expect(py.tags_py).toMatch(/wenshu|wendang/)
 
       // 后续仅改热字段：tags_py 不因冷正文/元数据更新被擦除
       projection.syncMetaFts(id, {

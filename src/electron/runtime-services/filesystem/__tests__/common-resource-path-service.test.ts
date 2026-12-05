@@ -211,7 +211,7 @@ describe('CommonResourcePathService & 全局 CAS 缩略图/TTS 共享存储', ()
 
   it('当配置路径不可写时应自动优雅降级至 TEMP_PATH/resources', async () => {
     const service = new CommonResourcePathService({
-      getValue: <T>(key: 'COMMON_RESOURCE_PATH' | 'TEMP_PATH') => {
+      getValue: <T>(key: string) => {
         if (key === 'COMMON_RESOURCE_PATH')
           return path.join(tempSandbox, 'blocked-file') as unknown as T
         return path.join(tempSandbox, 'fallback-temp') as unknown as T

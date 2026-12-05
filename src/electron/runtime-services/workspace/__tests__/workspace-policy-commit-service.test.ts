@@ -24,18 +24,19 @@ describe('WorkspacePolicyCommitService (Spec v1.1 §2.2 & Ticket 03)', () => {
   const initialWorkspaceConfig: WorkspaceConfigReady = {
     schemaVersion: 1,
     status: 'ready',
+    configuredAt: 1700000000000,
     policyVersion: 1,
     customExcludeRules: [
       {
         id: 'sys-rule-1',
-        type: 'folder',
+        type: 'folder' as any,
         value: 'node_modules',
         isActive: true,
         isSystem: true
       },
       {
         id: 'user-rule-1',
-        type: 'folder',
+        type: 'folder' as any,
         value: 'my-private-docs',
         isActive: true,
         isSystem: false
@@ -70,7 +71,7 @@ describe('WorkspacePolicyCommitService (Spec v1.1 §2.2 & Ticket 03)', () => {
       maxContentSizeKb: 1024,
       enableOfficeCover: true,
       reuseBasicAnalysisData: true
-    }
+    } as any
   }
 
   beforeEach(() => {
@@ -132,8 +133,8 @@ describe('WorkspacePolicyCommitService (Spec v1.1 §2.2 & Ticket 03)', () => {
       const result = await service.commitPolicy(params)
       expect(result.success).toBe(true)
       expect(result.policyVersion).toBe(2) // 1 ➔ 2
-      expect(result.committedConfig.policyVersion).toBe(2)
-      expect(result.committedConfig.status).toBe('ready')
+      expect(result.committedConfig!.policyVersion).toBe(2)
+      expect(result.committedConfig!.status).toBe('ready')
 
       // 从数据库中真实读取校验
       const row = db
@@ -175,7 +176,7 @@ describe('WorkspacePolicyCommitService (Spec v1.1 §2.2 & Ticket 03)', () => {
             baseAIConfig: {
               ...initialWorkspaceConfig.baseAIConfig,
               concurrency: i + 1
-            }
+            } as any
           }
         }
         promises.push(service.commitPolicy(params))
@@ -210,7 +211,7 @@ describe('WorkspacePolicyCommitService (Spec v1.1 §2.2 & Ticket 03)', () => {
           // 新模板自带的系统排除规则
           {
             id: 'tpl-rule-cache',
-            type: 'folder',
+            type: 'folder' as any,
             value: '.cache',
             isActive: true,
             isSystem: true
@@ -238,8 +239,8 @@ describe('WorkspacePolicyCommitService (Spec v1.1 §2.2 & Ticket 03)', () => {
       const result = await service.commitPolicy(params)
       expect(result.success).toBe(true)
 
-      const mergedExcludes = result.committedConfig.customExcludeRules || []
-      const mergedIncludes = result.committedConfig.customIncludeRules || []
+      const mergedExcludes = result.committedConfig!.customExcludeRules || []
+      const mergedIncludes = result.committedConfig!.customIncludeRules || []
 
       // 1. 旧模板预设规则 (node_modules, isSystem: true) 应被替换清除
       expect(mergedExcludes.some(r => r.value === 'node_modules')).toBe(false)
@@ -262,11 +263,11 @@ describe('WorkspacePolicyCommitService (Spec v1.1 §2.2 & Ticket 03)', () => {
   describe('AC-3.4: SQLite 异常捕获与结构化错误分层', () => {
     it('当磁盘已满 (SQLITE_FULL) 时，映射为 STORAGE 错误码', async () => {
       // 模拟 db.transaction 抛出 SQLITE_FULL
-      vi.spyOn(db, 'transaction').mockImplementation(() => () => {
+      vi.spyOn(db, 'transaction').mockImplementation((() => () => {
         const err: any = new Error('database or disk is full')
         err.code = 'SQLITE_FULL'
         throw err
-      })
+      }) as any)
 
       const result = await service.commitPolicy({
         workspaceId: 1,
@@ -280,11 +281,11 @@ describe('WorkspacePolicyCommitService (Spec v1.1 §2.2 & Ticket 03)', () => {
     })
 
     it('当数据库忙锁 (SQLITE_BUSY) 时，映射为 CONFLICT 错误码', async () => {
-      vi.spyOn(db, 'transaction').mockImplementation(() => () => {
+      vi.spyOn(db, 'transaction').mockImplementation((() => () => {
         const err: any = new Error('database is locked')
         err.code = 'SQLITE_BUSY'
         throw err
-      })
+      }) as any)
 
       const result = await service.commitPolicy({
         workspaceId: 1,
@@ -297,11 +298,11 @@ describe('WorkspacePolicyCommitService (Spec v1.1 §2.2 & Ticket 03)', () => {
     })
 
     it('当数据库只读或无权限 (SQLITE_READONLY / EACCES) 时，映射为 PERMISSION 错误码', async () => {
-      vi.spyOn(db, 'transaction').mockImplementation(() => () => {
+      vi.spyOn(db, 'transaction').mockImplementation((() => () => {
         const err: any = new Error('attempt to write a readonly database')
         err.code = 'SQLITE_READONLY'
         throw err
-      })
+      }) as any)
 
       const result = await service.commitPolicy({
         workspaceId: 1,

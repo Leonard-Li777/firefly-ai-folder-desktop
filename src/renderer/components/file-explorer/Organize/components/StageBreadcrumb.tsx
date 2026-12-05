@@ -184,7 +184,7 @@ export function StageBreadcrumb({
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-1 text-xs shrink min-w-0 py-0.5">
+    <div className="flex items-center gap-1 text-xs shrink min-w-0 overflow-hidden py-0.5">
       {steps.map((step, idx) => {
         const isActive = step.key === stage
         const isLit = isStepLit(step.key)
@@ -202,7 +202,8 @@ export function StageBreadcrumb({
                 }
               }}
               className={cn(
-                'flex items-center gap-1 px-2.5 py-1 rounded-full font-semibold transition-all duration-200 shrink-0 overflow-hidden select-none',
+                'flex items-center gap-1 px-2.5 py-1 rounded-full font-semibold transition-all duration-200 overflow-hidden select-none',
+                isHome || isActive ? 'shrink-0' : 'shrink min-w-0',
                 isClickable ? 'cursor-pointer' : 'cursor-not-allowed opacity-35',
                 isHome
                   ? 'bg-primary text-primary-foreground shadow-md ring-1 ring-primary/40 hover:bg-primary/90 hover:shadow-lg hover:scale-[1.02] active:scale-[0.98]'
@@ -217,7 +218,7 @@ export function StageBreadcrumb({
                 icon={isLit && !isActive && step.key !== 'root-mode-select' ? 'check' : step.icon}
                 className="text-[13px] shrink-0"
               />
-              <span className="i18n-truncate">{step.label}</span>
+              <span className="truncate i18n-truncate">{step.label}</span>
             </span>
             {idx < steps.length - 1 && (
               <MaterialIcon

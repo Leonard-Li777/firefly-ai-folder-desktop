@@ -412,6 +412,48 @@ export class DatabaseHelper {
         tag_name: string | null
       }>
 
+      const targetLocale =
+        ConfigOrchestrator.getInstance().getValue<string>('DEFAULT_LANGUAGE') || 'zh-CN'
+      const isZh = targetLocale.toLowerCase().startsWith('zh')
+
+      // 批量收集所有需要本地化解析的受控/动态码（标签码 + 直属父维度码 + 根维度码），一次批量查询避免循环 N 次查库
+      const codesToResolve = new Set<string>()
+      for (const row of tagRows) {
+        if (row.tag_code) codesToResolve.add(row.tag_code)
+        if (row.via_parent_code) codesToResolve.add(row.via_parent_code)
+        const firstPathCode = row.code_path ? row.code_path.split('/').find(Boolean) : undefined
+        if (firstPathCode) codesToResolve.add(firstPathCode)
+      }
+      const resolvedDisplayMap =
+        codesToResolve.size > 0
+          ? databaseService.resolveTagDisplayNames(Array.from(codesToResolve), targetLocale)
+          : {}
+
+      const resolveCodeDisplay = (code: string | null | undefined): string => {
+        if (!code) return ''
+        if (isZh) {
+          const canonical = getCanonicalConceptName(code)
+          if (canonical) return canonical
+        }
+        const resolved = resolvedDisplayMap[code]
+        if (resolved && resolved !== code) {
+          // 非中文环境下若 resolveTagDisplayNames 未命中语言分表而兜底回中文规范名，再尝试走 i18n 词典翻译
+          if (!isZh) {
+            const canonical = getCanonicalConceptName(code)
+            if (canonical && resolved === canonical) {
+              const translated = t(canonical) // i18n-dynamic-ok: 受控维度运行时兜底翻译
+              if (translated && translated !== canonical) return translated
+            }
+          }
+          return resolved
+        }
+        const canonical = getCanonicalConceptName(code)
+        if (canonical) {
+          return isZh ? canonical : t(canonical) // i18n-dynamic-ok: 受控维度运行时兜底翻译
+        }
+        return ''
+      }
+
       // 按 file_id 分组，构建 dimensionTags
       const tagsByFileId = new Map<
         number,
@@ -430,23 +472,26 @@ export class DatabaseHelper {
         if (!tagsByFileId.has(row.file_id)) {
           tagsByFileId.set(row.file_id, [])
         }
-        const displayName = row.tag_name || this.resolveTagName(row.tag_code)
+        const resolvedTag = resolvedDisplayMap[row.tag_code]
+        const displayName =
+          (!isZh && resolvedTag && resolvedTag !== row.tag_code ? resolvedTag : '') ||
+          row.tag_name ||
+          (resolvedTag && resolvedTag !== row.tag_code ? resolvedTag : '') ||
+          this.resolveTagName(row.tag_code)
         if (displayName) {
           const pathCodes = row.code_path ? row.code_path.split('/').filter(Boolean) : []
           const rootDimCode = pathCodes[0] || row.via_parent_code || row.tag_code || null
           // 标签直属维度必须优先取 via_parent_code，严禁将视觉等细分维度全部错误回溯到首段根维度（文件类型）
           // [ISS-01] 坚决剔除 row.tag_code 与 tagDimName，严禁让标签值自身反客为主充当维度名与维度码
-          const viaParentDimName = row.via_parent_code
-            ? getCanonicalConceptName(row.via_parent_code)
-            : ''
-          const rootDimName = rootDimCode ? getCanonicalConceptName(rootDimCode) : ''
-          const canonicalDimName = viaParentDimName || rootDimName || ''
+          const viaParentDimName = resolveCodeDisplay(row.via_parent_code)
+          const rootDimName = resolveCodeDisplay(rootDimCode)
+          const localizedDimName = viaParentDimName || rootDimName || ''
           tagsByFileId.get(row.file_id)!.push({
             dimensionId: null,
             dimensionCode: row.via_parent_code || rootDimCode || null,
             rootDimensionCode: rootDimCode,
             pathCodes,
-            dimensionName: canonicalDimName,
+            dimensionName: localizedDimName,
             tagValue: displayName,
             tag: displayName,
             tagName: displayName

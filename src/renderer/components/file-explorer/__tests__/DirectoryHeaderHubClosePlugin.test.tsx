@@ -73,7 +73,9 @@ describe('DirectoryHeader (Hub 区域按钮联动关闭插件中心)', () => {
     id: 1,
     name: '测试工作目录',
     path: 'D:/test-workspace',
-    type: 'SPEEDY'
+    type: 'SPEEDY',
+    recursive: true,
+    isActive: true
   }
 
   const mockProps = {
@@ -83,7 +85,9 @@ describe('DirectoryHeader (Hub 区域按钮联动关闭插件中心)', () => {
     isRealDirectory: true,
     onToggleDirectoryDropdown: vi.fn(),
     onSelectWorkspaceDirectory: vi.fn(),
-    onAddWorkspaceDirectory: vi.fn()
+    onAddWorkspaceDirectory: vi.fn(),
+    dropdownRef: { current: null },
+    onSearch: vi.fn()
   }
 
   beforeEach(() => {

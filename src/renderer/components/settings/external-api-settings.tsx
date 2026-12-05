@@ -380,9 +380,9 @@ export const ExternalApiSettingsTab: React.FC = () => {
       return (
         <Badge
           variant="outline"
-          className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 gap-1.5 py-1 px-2.5"
+          className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 gap-1.5 py-1 px-2.5 shrink-0 whitespace-nowrap"
         >
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
           {t('服务运行中')}
         </Badge>
       )
@@ -391,9 +391,9 @@ export const ExternalApiSettingsTab: React.FC = () => {
       return (
         <Badge
           variant="outline"
-          className="bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30 gap-1.5 py-1 px-2.5"
+          className="bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30 gap-1.5 py-1 px-2.5 shrink-0 whitespace-nowrap"
         >
-          <AlertTriangle className="w-3.5 h-3.5 text-rose-500" />
+          <AlertTriangle className="w-3.5 h-3.5 text-rose-500 shrink-0" />
           {t('启动异常')}
         </Badge>
       )
@@ -402,9 +402,9 @@ export const ExternalApiSettingsTab: React.FC = () => {
       return (
         <Badge
           variant="outline"
-          className="bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/30 gap-1.5 py-1 px-2.5"
+          className="bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/30 gap-1.5 py-1 px-2.5 shrink-0 whitespace-nowrap"
         >
-          <RefreshCw className="w-3.5 h-3.5 animate-spin text-sky-500" />
+          <RefreshCw className="w-3.5 h-3.5 animate-spin text-sky-500 shrink-0" />
           {t('正在开启...')}
         </Badge>
       )
@@ -413,9 +413,9 @@ export const ExternalApiSettingsTab: React.FC = () => {
       return (
         <Badge
           variant="outline"
-          className="bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30 gap-1.5 py-1 px-2.5"
+          className="bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30 gap-1.5 py-1 px-2.5 shrink-0 whitespace-nowrap"
         >
-          <RefreshCw className="w-3.5 h-3.5 animate-spin text-amber-500" />
+          <RefreshCw className="w-3.5 h-3.5 animate-spin text-amber-500 shrink-0" />
           {t('正在关闭...')}
         </Badge>
       )
@@ -423,9 +423,9 @@ export const ExternalApiSettingsTab: React.FC = () => {
     return (
       <Badge
         variant="outline"
-        className="bg-muted text-muted-foreground border-border gap-1.5 py-1 px-2.5"
+        className="bg-muted text-muted-foreground border-border gap-1.5 py-1 px-2.5 shrink-0 whitespace-nowrap"
       >
-        <span className="w-2 h-2 rounded-full bg-muted-foreground/60" />
+        <span className="w-2 h-2 rounded-full bg-muted-foreground/60 shrink-0" />
         {t('服务已休眠')}
       </Badge>
     )
@@ -480,24 +480,26 @@ export const ExternalApiSettingsTab: React.FC = () => {
         data-testid="external-api-value-card"
         className="p-6 border border-border/80 shadow-sm bg-card/60 backdrop-blur-sm"
       >
-        <div className="flex items-start justify-between gap-6">
-          <div className="space-y-1.5 flex-1">
-            <div className="flex items-center gap-3 flex-wrap">
-              <div className="p-2 rounded-xl bg-primary/10 text-primary">
-                <Globe className="w-5 h-5" />
-              </div>
-              <h3 className="text-base font-semibold text-foreground tracking-tight">
-                {t('对外开放萤核能力给外部 AI 助手')}
-              </h3>
-              {getPhaseBadge()}
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex items-start gap-3.5 min-w-0 flex-1">
+            <div className="p-2 rounded-xl bg-primary/10 text-primary shrink-0 mt-0.5">
+              <Globe className="w-5 h-5" />
             </div>
-            <p className="text-xs text-muted-foreground leading-relaxed pl-11">
-              {t(
-                '开启后，你常用的外部 AI 助手（如Workbuddy、Deepseek、Cursor、Claude 及各类桌面智能体）就能直接调用萤核的本地文件查找、读文字、转台词、朗读与整理能力，完全在你的电脑本地运行。'
-              )}
-            </p>
+            <div className="space-y-1.5 min-w-0 flex-1">
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <h3 className="text-base font-semibold text-foreground tracking-tight leading-snug">
+                  {t('对外开放萤核能力给外部 AI 助手')}
+                </h3>
+                {getPhaseBadge()}
+              </div>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                {t(
+                  '开启后，你常用的外部 AI 助手（如Workbuddy、Deepseek、Cursor、Claude 及各类桌面智能体）就能直接调用萤核的本地文件查找、读文字、转台词、朗读与整理能力，完全在你的电脑本地运行。'
+                )}
+              </p>
+            </div>
           </div>
-          <div className="pt-1">
+          <div className="pt-1 shrink-0">
             <Switch
               checked={status?.desiredEnabled ?? false}
               disabled={isSubmitting || isStarting || isStopping}
@@ -542,39 +544,41 @@ export const ExternalApiSettingsTab: React.FC = () => {
         data-testid="external-api-step1-prompt"
         className="p-5 border border-primary/30 bg-primary/[0.02] shadow-sm space-y-4"
       >
-        <div className="flex items-center justify-between gap-4 flex-wrap pb-3 border-b border-border/50">
+        <div className="space-y-3 pb-3 border-b border-border/50">
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-              <Sparkles className="w-4 h-4 text-primary" />
+              <Sparkles className="w-4 h-4 text-primary shrink-0" />
               <span>{t('第一步：一键复制提示词，发给你的 AI 助手')}</span>
             </div>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-muted-foreground leading-relaxed">
               {t('① 复制下方提示词 ➔ ② 发送给你常用的 AI 助手 ➔ ③ 助手自动完成连接并开始帮你干活')}
             </p>
           </div>
-          <Button
-            size="sm"
-            variant="default"
-            data-testid="copy-agent-prompt-btn"
-            disabled={!canGeneratePrompt}
-            className="h-8 text-xs px-3 gap-1.5"
-            onClick={() =>
-              copyToClipboard(
-                agentPrompt,
-                'agentPrompt',
-                t('提示词已复制，直接粘贴发送给你的 AI 助手即可')
-              )
-            }
-          >
-            {copiedKey === 'agentPrompt' ? (
-              <Check className="w-3.5 h-3.5 text-emerald-300" />
-            ) : (
-              <Copy className="w-3.5 h-3.5" />
-            )}
-            <span>
-              {copiedKey === 'agentPrompt' ? t('已复制到剪贴板') : t('一键复制接入提示词')}
-            </span>
-          </Button>
+          <div className="flex justify-center">
+            <Button
+              size="sm"
+              variant="default"
+              data-testid="copy-agent-prompt-btn"
+              disabled={!canGeneratePrompt}
+              className="h-8 text-xs px-4 gap-1.5"
+              onClick={() =>
+                copyToClipboard(
+                  agentPrompt,
+                  'agentPrompt',
+                  t('提示词已复制，直接粘贴发送给你的 AI 助手即可')
+                )
+              }
+            >
+              {copiedKey === 'agentPrompt' ? (
+                <Check className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
+              ) : (
+                <Copy className="w-3.5 h-3.5 shrink-0" />
+              )}
+              <span>
+                {copiedKey === 'agentPrompt' ? t('已复制到剪贴板') : t('一键复制接入提示词')}
+              </span>
+            </Button>
+          </div>
         </div>
 
         {/* 提示词预览框（运行态动态生成；非运行态友好灰态占位） */}
@@ -647,27 +651,29 @@ export const ExternalApiSettingsTab: React.FC = () => {
                   <div className={cn('mt-0.5 flex-shrink-0', !isReady && 'grayscale opacity-60')}>
                     {CAPABILITY_ICONS[id]}
                   </div>
-                  <div className="space-y-1 min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-medium text-foreground">{meta.name}</span>
+                  <div className="space-y-1 min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2 min-w-0">
+                      <span className="font-medium text-foreground truncate" title={meta.name}>
+                        {meta.name}
+                      </span>
                       {isReady ? (
                         <Badge
                           variant="outline"
-                          className="text-[10px] py-0 px-1.5 h-4 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
+                          className="text-[10px] py-0 px-1.5 h-4 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 shrink-0 whitespace-nowrap"
                         >
                           {t('已就绪')}
                         </Badge>
                       ) : meta.category === 'plugin_extension' ? (
                         <Badge
                           variant="outline"
-                          className="text-[10px] py-0 px-1.5 h-4 bg-muted text-muted-foreground border-border"
+                          className="text-[10px] py-0 px-1.5 h-4 bg-muted text-muted-foreground border-border shrink-0 whitespace-nowrap"
                         >
                           {t('需安装插件')}
                         </Badge>
                       ) : (
                         <Badge
                           variant="outline"
-                          className="text-[10px] py-0 px-1.5 h-4 bg-muted text-muted-foreground border-border"
+                          className="text-[10px] py-0 px-1.5 h-4 bg-muted text-muted-foreground border-border shrink-0 whitespace-nowrap"
                         >
                           {t('未开启')}
                         </Badge>

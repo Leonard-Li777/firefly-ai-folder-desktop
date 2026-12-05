@@ -694,8 +694,8 @@ export const WorkspaceAdmissionRulesTab = forwardRef<
           <div className="text-[11px] font-bold text-muted-foreground">{t('常用类型快速选用')}</div>
           <div className="space-y-2">
             {presetGroups.map(group => (
-              <div key={group.name} className="flex items-center gap-2 flex-wrap text-xs">
-                <span className="text-[11px] text-muted-foreground w-20 shrink-0">
+              <div key={group.name} className="flex items-start gap-2 flex-wrap text-xs">
+                <span className="text-[11px] text-muted-foreground min-w-20 shrink-0 pt-0.5 i18n-expand-fit">
                   {group.name}:
                 </span>
                 <div className="flex items-center gap-1.5 flex-wrap">
@@ -707,7 +707,7 @@ export const WorkspaceAdmissionRulesTab = forwardRef<
                         type="button"
                         onClick={() => handleTogglePresetExt(ext)}
                         className={cn(
-                          'text-[10px] font-mono px-2 py-0.5 rounded-md border transition-colors',
+                          'min-w-0 text-[10px] font-mono px-2 py-0.5 rounded-md border transition-colors',
                           isAdded
                             ? 'bg-primary text-primary-foreground border-primary font-bold'
                             : 'bg-muted/40 hover:bg-muted text-foreground border-border/60'
@@ -720,7 +720,7 @@ export const WorkspaceAdmissionRulesTab = forwardRef<
                   <button
                     type="button"
                     onClick={() => handleAddPresetGroup(group.extensions)}
-                    className="text-[10px] text-primary hover:underline ml-1"
+                    className="min-w-0 text-[10px] text-primary hover:underline ml-1"
                   >
                     {t('+ 全选')}
                   </button>

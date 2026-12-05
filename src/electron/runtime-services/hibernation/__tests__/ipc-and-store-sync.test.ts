@@ -58,7 +58,7 @@ describe('Ticket 11: IPC 通道集成与渲染层快照响应式订阅', () => {
             modelGeneration: 2,
             state: 'available',
             releasedAt: Date.now()
-          },
+          } as any,
           lastActiveTimestamp: Date.now(),
           crashStreak: 0,
           unloadFailStreak: 0,
@@ -158,7 +158,7 @@ describe('Ticket 11: IPC 通道集成与渲染层快照响应式订阅', () => {
             modelGeneration: 1,
             state: 'reserved', // 预留中
             releasedAt: Date.now()
-          },
+          } as any,
           lastActiveTimestamp: Date.now(),
           crashStreak: 0,
           unloadFailStreak: 0,
@@ -368,7 +368,7 @@ describe('Ticket 11: IPC 通道集成与渲染层快照响应式订阅', () => {
               modelGeneration: 1,
               state: 'available',
               releasedAt: Date.now()
-            },
+            } as any,
             lastActiveTimestamp: Date.now(),
             crashStreak: 0,
             unloadFailStreak: 0,

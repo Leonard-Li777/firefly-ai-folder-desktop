@@ -39,7 +39,8 @@ function makeItem(id: number, filePath: string): AnalysisQueueItem {
     workspaceId: 1,
     status: 'pending',
     progress: 0,
-    addedAt: new Date().toISOString()
+    addedAt: Date.now(),
+    updatedAt: Date.now()
   }
 }
 
@@ -76,7 +77,7 @@ function makeEffectiveConfig(
       videoVisualAnalysisEnabled: true,
       ...capOverrides
     }
-  } as EffectiveWorkspaceAIConfigResult
+  } as unknown as EffectiveWorkspaceAIConfigResult
 }
 
 describe('AnalysisWarmupBarrier & BatchPlanSession (Slice 3B)', () => {
@@ -241,7 +242,7 @@ describe('AnalysisWarmupBarrier & BatchPlanSession (Slice 3B)', () => {
       {
         warmupOmniEngine: vi.fn(
           () =>
-            new Promise((_res, rej) => {
+            new Promise<null>((_res, rej) => {
               setTimeout(() => rej(new Error('503 timeout')), 450)
             })
         ),
@@ -279,7 +280,7 @@ describe('AnalysisWarmupBarrier & BatchPlanSession (Slice 3B)', () => {
       {
         warmupOmniEngine: vi.fn(
           (_plan, sig) =>
-            new Promise((_, rej) => {
+            new Promise<null>((_, rej) => {
               sig.addEventListener('abort', () =>
                 rej(Object.assign(new Error('Aborted'), { name: 'AbortError' }))
               )
@@ -332,7 +333,7 @@ describe('AnalysisWarmupBarrier & BatchPlanSession (Slice 3B)', () => {
       videoCutSensitivity: 'medium' as any,
       videoAnalyzeDurationSec: 60
     } as any)
-    const profileInfo = { profile: 'gemma_unified', mrlDimension: 512 }
+    const profileInfo = { profile: 'gemma_unified', targetDim: 512 }
     const baseSig = buildWarmupConfigSignature(baseCfg, profileInfo)
 
     const variants = [

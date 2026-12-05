@@ -72,10 +72,11 @@ describe('FileExplorerLayout (恒定两级树拓扑架构与资源静默)', () =
       id: 'f-1',
       name: 'sample.mp4',
       path: 'D:/test/sample.mp4',
+      parentPath: 'D:/test',
       extension: 'mp4',
       size: 1024,
       createdAt: new Date(),
-      updatedAt: new Date(),
+      modifiedAt: new Date(),
       isDirectory: false
     }
   ]
@@ -84,7 +85,7 @@ describe('FileExplorerLayout (恒定两级树拓扑架构与资源静默)', () =
     localStorage.clear()
     act(() => {
       useLayoutSwitcherStore.getState().resetAll()
-      usePreviewOverlayStore.getState().resetForTest?.()
+      usePreviewOverlayStore.getState().closePreview()
     })
     vi.clearAllMocks()
   })

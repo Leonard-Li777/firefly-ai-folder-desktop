@@ -72,7 +72,9 @@ export const HierarchicalDimensionCard: React.FC<HierarchicalDimensionCardProps>
             </div>
 
             {/* 根维度名称 */}
-            <span className="text-xs font-bold text-foreground truncate">{root.name}</span>
+            <span className="text-xs font-bold text-foreground truncate" title={root.name}>
+              {root.name}
+            </span>
 
             {/* 直属标签数徽章 */}
             {rootTags.length > 0 && (
@@ -106,11 +108,11 @@ export const HierarchicalDimensionCard: React.FC<HierarchicalDimensionCardProps>
           {/* 快捷全选操作与展开折叠切换 */}
           <div className="flex items-center gap-2 shrink-0" onClick={e => e.stopPropagation()}>
             {rootTags.length > 0 && (
-              <div className="flex items-center gap-1 opacity-80 hover:opacity-100 transition-opacity">
+              <div className="flex flex-nowrap items-center gap-1 opacity-80 hover:opacity-100 transition-opacity shrink-0">
                 {/* D-02：单选/unknown 维度不渲染「全附」按钮，改为不可点纯文本提示 */}
                 {isMutexSingleGroup(root) ? (
                   <span
-                    className="text-[11px] text-muted-foreground/70 px-1.5 py-0.5 select-none"
+                    className="text-[11px] text-muted-foreground/70 px-1.5 py-0.5 select-none whitespace-nowrap shrink-0"
                     title={t('该维度为单选维度，一次只能附加一个标签')}
                   >
                     {t('选一个')}
@@ -119,17 +121,17 @@ export const HierarchicalDimensionCard: React.FC<HierarchicalDimensionCardProps>
                   <button
                     type="button"
                     onClick={() => onBatchSetTags(root, 'add_all')}
-                    className="text-[11px] text-muted-foreground hover:text-emerald-600 dark:hover:text-emerald-400 px-1.5 py-0.5 rounded-md hover:bg-emerald-500/10 transition-colors cursor-pointer i18n-expand-fit"
+                    className="text-[11px] text-muted-foreground hover:text-emerald-600 dark:hover:text-emerald-400 px-1.5 py-0.5 rounded-md hover:bg-emerald-500/10 transition-colors cursor-pointer whitespace-nowrap shrink-0"
                     title={t('全部附加该维度直属标签')}
                   >
                     {t('全附')}
                   </button>
                 )}
-                <span className="text-muted-foreground/30 text-xs">|</span>
+                <span className="text-muted-foreground/30 text-xs shrink-0">|</span>
                 <button
                   type="button"
                   onClick={() => onBatchSetTags(root, 'initial')}
-                  className="text-[11px] text-muted-foreground hover:text-foreground px-1.5 py-0.5 rounded-md hover:bg-muted transition-colors cursor-pointer i18n-expand-fit"
+                  className="text-[11px] text-muted-foreground hover:text-foreground px-1.5 py-0.5 rounded-md hover:bg-muted transition-colors cursor-pointer whitespace-nowrap shrink-0"
                   title={t('恢复该维度默认状态')}
                 >
                   {t('恢复')}
@@ -218,25 +220,28 @@ export const HierarchicalDimensionCard: React.FC<HierarchicalDimensionCardProps>
                         className="p-3 rounded-xl bg-muted/25 border border-border/40 hover:border-border/70 transition-colors space-y-2.5"
                       >
                         {/* 子维度头部 */}
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-1.5 min-w-0">
-                            <span className="text-xs font-semibold text-foreground/90">
+                        <div className="flex flex-nowrap items-center justify-between gap-2 min-w-0">
+                          <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                            <span
+                              className="text-xs font-semibold text-foreground/90 truncate"
+                              title={subGroup.name}
+                            >
                               {subGroup.name}
                             </span>
                             <Badge
                               variant="outline"
-                              className="text-[9px] h-4 px-1 font-normal bg-background/80"
+                              className="text-[9px] h-4 px-1 font-normal bg-background/80 shrink-0 whitespace-nowrap"
                             >
                               {subTags.length}
                             </Badge>
                           </div>
 
                           {subTags.length > 0 && (
-                            <div className="flex items-center gap-1 opacity-80 hover:opacity-100 transition-opacity">
+                            <div className="flex flex-nowrap items-center gap-1 opacity-80 hover:opacity-100 transition-opacity shrink-0">
                               {/* D-02：单选/unknown 维度不渲染「全附」按钮，改为不可点纯文本提示 */}
                               {isMutexSingleGroup(subGroup) ? (
                                 <span
-                                  className="text-[10px] text-muted-foreground/70 px-1 py-0.5 select-none"
+                                  className="text-[10px] text-muted-foreground/70 px-1 py-0.5 select-none whitespace-nowrap shrink-0"
                                   title={t('该维度为单选维度，一次只能附加一个标签')}
                                 >
                                   {t('选一个')}
@@ -245,17 +250,17 @@ export const HierarchicalDimensionCard: React.FC<HierarchicalDimensionCardProps>
                                 <button
                                   type="button"
                                   onClick={() => onBatchSetTags(subGroup, 'add_all')}
-                                  className="text-[10px] text-muted-foreground hover:text-emerald-600 dark:hover:text-emerald-400 px-1 py-0.5 rounded hover:bg-emerald-500/10 transition-colors cursor-pointer"
+                                  className="text-[10px] text-muted-foreground hover:text-emerald-600 dark:hover:text-emerald-400 px-1 py-0.5 rounded hover:bg-emerald-500/10 transition-colors cursor-pointer whitespace-nowrap shrink-0"
                                   title={t('全部附加该子维度标签')}
                                 >
                                   {t('全附')}
                                 </button>
                               )}
-                              <span className="text-muted-foreground/30 text-xs">|</span>
+                              <span className="text-muted-foreground/30 text-xs shrink-0">|</span>
                               <button
                                 type="button"
                                 onClick={() => onBatchSetTags(subGroup, 'initial')}
-                                className="text-[10px] text-muted-foreground hover:text-foreground px-1 py-0.5 rounded hover:bg-muted transition-colors cursor-pointer"
+                                className="text-[10px] text-muted-foreground hover:text-foreground px-1 py-0.5 rounded hover:bg-muted transition-colors cursor-pointer whitespace-nowrap shrink-0"
                                 title={t('恢复该子维度默认状态')}
                               >
                                 {t('恢复')}

@@ -56,12 +56,15 @@ export function ModeSelectView({
         <div className="space-y-6">
           {/* ==================== 分组 1：新建整理方案 (精炼自适应网格) ==================== */}
           <div className="space-y-3">
-            <div className="flex items-center gap-2 px-0.5">
-              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 flex items-center gap-1">
-                <MaterialIcon icon="auto_awesome" className="text-xs" />
+            <div className="flex items-center gap-2 px-0.5 min-w-0">
+              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 flex items-center gap-1 shrink-0 whitespace-nowrap">
+                <MaterialIcon icon="auto_awesome" className="text-xs shrink-0" />
                 {t('新建整理')}
               </span>
-              <h3 className="text-xs font-bold text-foreground/80">
+              <h3
+                className="text-xs font-bold text-foreground/80 truncate min-w-0"
+                title={t('从零开始构建全新的虚拟目录')}
+              >
                 {t('从零开始构建全新的虚拟目录')}
               </h3>
             </div>
@@ -73,13 +76,19 @@ export function ModeSelectView({
                   onClick={() => onSelectMode('workflow-preset')}
                   className="group relative cursor-pointer rounded-xl p-4 border-2 bg-card/90 backdrop-blur-xs border-emerald-500/40 hover:border-emerald-500/80 hover:bg-emerald-500/[0.03] hover:-translate-y-0.5 hover:shadow-lg hover:shadow-emerald-500/10 transition-all duration-200 flex flex-col justify-between select-none overflow-hidden"
                 >
-                  <div className="space-y-2.5">
-                    <div className="flex items-center justify-between">
+                  <div className="space-y-2.5 min-w-0">
+                    <div className="flex items-center justify-between gap-2 min-w-0">
                       <div className="w-9 h-9 rounded-lg flex items-center justify-center border transition-all duration-200 bg-emerald-500/15 border-emerald-500/30 text-emerald-600 dark:text-emerald-400 group-hover:bg-gradient-to-br group-hover:from-emerald-500 group-hover:to-teal-600 group-hover:text-white group-hover:shadow-sm group-hover:scale-105 shrink-0">
                         <MaterialIcon icon="account_tree" className="text-lg" />
                       </div>
-                      <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/15 px-2 py-0.5 rounded-full border border-emerald-500/30 flex items-center gap-1 shadow-2xs shrink-0 max-w-[120px] truncate">
-                        <MaterialIcon icon="link" className="text-[11px] text-emerald-500 shrink-0" />
+                      <span
+                        title={boundWorkflow?.name || t('已绑定工作流')}
+                        className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/15 px-2 py-0.5 rounded-full border border-emerald-500/30 flex items-center gap-1 shadow-2xs min-w-0 max-w-full"
+                      >
+                        <MaterialIcon
+                          icon="link"
+                          className="text-[11px] text-emerald-500 shrink-0"
+                        />
                         <span className="truncate">{boundWorkflow?.name || t('已绑定工作流')}</span>
                       </span>
                     </div>
@@ -89,7 +98,9 @@ export function ModeSelectView({
                         {t('工作流预置目录树')}
                       </h4>
                       <p className="text-xs text-muted-foreground mt-1 line-clamp-2 leading-relaxed">
-                        {t('直接填入当前绑定的工作流预置目录结构，跳过方案推导，直接进入目录结构微调。')}
+                        {t(
+                          '直接填入当前绑定的工作流预置目录结构，跳过方案推导，直接进入目录结构微调。'
+                        )}
                       </p>
                     </div>
                   </div>
@@ -101,14 +112,17 @@ export function ModeSelectView({
                 onClick={() => onSelectMode('identity-blueprint')}
                 className="group relative cursor-pointer rounded-xl p-4 border-2 bg-card/90 backdrop-blur-xs border-amber-500/40 hover:border-amber-500/80 hover:bg-amber-500/[0.03] hover:-translate-y-0.5 hover:shadow-lg hover:shadow-amber-500/10 transition-all duration-200 flex flex-col justify-between select-none overflow-hidden"
               >
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between">
+                <div className="space-y-2.5 min-w-0">
+                  <div className="flex items-center justify-between gap-2 min-w-0">
                     <div className="w-9 h-9 rounded-lg flex items-center justify-center border transition-all duration-200 bg-amber-500/15 border-amber-500/30 text-amber-600 dark:text-amber-400 group-hover:bg-gradient-to-br group-hover:from-amber-500 group-hover:to-orange-600 group-hover:text-white group-hover:shadow-sm group-hover:scale-105 shrink-0">
                       <MaterialIcon icon="psychology" className="text-lg" />
                     </div>
-                    <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 bg-amber-500/15 px-2 py-0.5 rounded-full border border-amber-500/30 flex items-center gap-1 shadow-2xs shrink-0">
-                      <MaterialIcon icon="star" className="text-[11px] text-amber-500" />
-                      {t('推荐')}
+                    <span
+                      title={t('推荐')}
+                      className="text-[10px] font-bold text-amber-600 dark:text-amber-400 bg-amber-500/15 px-2 py-0.5 rounded-full border border-amber-500/30 flex items-center gap-1 shadow-2xs min-w-0 max-w-full"
+                    >
+                      <MaterialIcon icon="star" className="text-[11px] text-amber-500 shrink-0" />
+                      <span className="truncate">{t('推荐')}</span>
                     </span>
                   </div>
 
@@ -128,14 +142,17 @@ export function ModeSelectView({
                 onClick={() => onSelectMode('external-ai')}
                 className="group relative cursor-pointer rounded-xl p-4 border bg-card/80 backdrop-blur-xs border-border/60 hover:border-cyan-500/60 hover:bg-cyan-500/[0.02] hover:-translate-y-0.5 hover:shadow-lg hover:shadow-cyan-500/5 transition-all duration-200 flex flex-col justify-between select-none overflow-hidden"
               >
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between">
+                <div className="space-y-2.5 min-w-0">
+                  <div className="flex items-center justify-between gap-2 min-w-0">
                     <div className="w-9 h-9 rounded-lg flex items-center justify-center border transition-all duration-200 bg-cyan-500/10 border-cyan-500/20 text-cyan-600 dark:text-cyan-400 group-hover:bg-gradient-to-br group-hover:from-cyan-500 group-hover:to-teal-600 group-hover:text-white group-hover:shadow-sm group-hover:scale-105 shrink-0">
                       <MaterialIcon icon="travel_explore" className="text-lg" />
                     </div>
-                    <span className="text-[10px] font-bold text-cyan-600 dark:text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded-full border border-cyan-500/20 flex items-center gap-1 shrink-0">
-                      <MaterialIcon icon="open_in_browser" className="text-[11px]" />
-                      {t('借力外部AI')}
+                    <span
+                      title={t('借力外部AI')}
+                      className="text-[10px] font-bold text-cyan-600 dark:text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded-full border border-cyan-500/20 flex items-center gap-1 min-w-0 max-w-full"
+                    >
+                      <MaterialIcon icon="open_in_browser" className="text-[11px] shrink-0" />
+                      <span className="truncate">{t('借力外部AI')}</span>
                     </span>
                   </div>
 
@@ -155,14 +172,17 @@ export function ModeSelectView({
                 onClick={() => onSelectMode('smart-clustering')}
                 className="group relative cursor-pointer rounded-xl p-4 border bg-card/80 backdrop-blur-xs border-border/60 hover:border-blue-500/60 hover:bg-blue-500/[0.02] hover:-translate-y-0.5 hover:shadow-lg hover:shadow-blue-500/5 transition-all duration-200 flex flex-col justify-between select-none overflow-hidden"
               >
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between">
+                <div className="space-y-2.5 min-w-0">
+                  <div className="flex items-center justify-between gap-2 min-w-0">
                     <div className="w-9 h-9 rounded-lg flex items-center justify-center border transition-all duration-200 bg-blue-500/10 border-blue-500/20 text-blue-600 dark:text-blue-400 group-hover:bg-gradient-to-br group-hover:from-blue-500 group-hover:to-cyan-600 group-hover:text-white group-hover:shadow-sm group-hover:scale-105 shrink-0">
                       <MaterialIcon icon="hub" className="text-lg" />
                     </div>
-                    <span className="text-[10px] font-bold text-blue-600 dark:text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded-full border border-blue-500/20 flex items-center gap-1 shrink-0">
-                      <MaterialIcon icon="speed" className="text-[11px]" />
-                      {t('极速直出')}
+                    <span
+                      title={t('极速直出')}
+                      className="text-[10px] font-bold text-blue-600 dark:text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded-full border border-blue-500/20 flex items-center gap-1 min-w-0 max-w-full"
+                    >
+                      <MaterialIcon icon="speed" className="text-[11px] shrink-0" />
+                      <span className="truncate">{t('极速直出')}</span>
                     </span>
                   </div>
 
@@ -171,7 +191,9 @@ export function ModeSelectView({
                       {t('智能聚类')}
                     </h4>
                     <p className="text-xs text-muted-foreground mt-1 line-clamp-2 leading-relaxed">
-                      {t('端侧原生无监督层次聚类，毫秒级即时出图，支持自然语言提示词引导与内联微调。')}
+                      {t(
+                        '端侧原生无监督层次聚类，毫秒级即时出图，支持自然语言提示词引导与内联微调。'
+                      )}
                     </p>
                   </div>
                 </div>
@@ -181,7 +203,9 @@ export function ModeSelectView({
               <div
                 onClick={() => {
                   if (!isAdvancedAiEnabled) {
-                    toast.info(t('由文件推导目录树需要生成式引擎支持，请前往“设置 -> 生成式引擎”开启'))
+                    toast.info(
+                      t('由文件推导目录树需要生成式引擎支持，请前往“设置 -> 生成式引擎”开启')
+                    )
                     return
                   }
                   onSelectMode('fine-organize')
@@ -193,8 +217,8 @@ export function ModeSelectView({
                     : 'cursor-not-allowed opacity-60 bg-muted/20 border-border/40'
                 )}
               >
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between">
+                <div className="space-y-2.5 min-w-0">
+                  <div className="flex items-center justify-between gap-2 min-w-0">
                     <div
                       className={cn(
                         'w-9 h-9 rounded-lg flex items-center justify-center border transition-all duration-200 shrink-0',
@@ -206,14 +230,20 @@ export function ModeSelectView({
                       <MaterialIcon icon="auto_stories" className="text-lg" />
                     </div>
                     {isAdvancedAiEnabled ? (
-                      <span className="text-[10px] font-bold text-purple-600 dark:text-purple-400 bg-purple-500/10 px-2 py-0.5 rounded-full border border-purple-500/20 flex items-center gap-1 shrink-0">
-                        <MaterialIcon icon="bolt" className="text-[11px]" />
-                        {t('需生成式引擎')}
+                      <span
+                        title={t('需生成式引擎')}
+                        className="text-[10px] font-bold text-purple-600 dark:text-purple-400 bg-purple-500/10 px-2 py-0.5 rounded-full border border-purple-500/20 flex items-center gap-1 min-w-0 max-w-full"
+                      >
+                        <MaterialIcon icon="bolt" className="text-[11px] shrink-0" />
+                        <span className="truncate">{t('需生成式引擎')}</span>
                       </span>
                     ) : (
-                      <span className="text-[10px] font-bold text-muted-foreground bg-muted/60 px-2 py-0.5 rounded-full border border-border/60 flex items-center gap-1 shrink-0">
-                        <MaterialIcon icon="lock" className="text-[11px]" />
-                        {t('需开启生成式引擎')}
+                      <span
+                        title={t('需开启生成式引擎')}
+                        className="text-[10px] font-bold text-muted-foreground bg-muted/60 px-2 py-0.5 rounded-full border border-border/60 flex items-center gap-1 min-w-0 max-w-full"
+                      >
+                        <MaterialIcon icon="lock" className="text-[11px] shrink-0" />
+                        <span className="truncate">{t('需开启生成式引擎')}</span>
                       </span>
                     )}
                   </div>
@@ -230,12 +260,19 @@ export function ModeSelectView({
                       {t('由文件推导目录树')}
                     </h4>
                     <p className="text-xs text-muted-foreground mt-1 line-clamp-2 leading-relaxed">
-                      {t('由大模型端到端深度规划 3 套最终完整的层级目录树方案，无需繁琐步骤直接比选。')}
+                      {t(
+                        '由大模型端到端深度规划 3 套最终完整的层级目录树方案，无需繁琐步骤直接比选。'
+                      )}
                     </p>
                     {isAdvancedAiEnabled && (
-                      <p className="text-[10px] text-purple-600 dark:text-purple-400 mt-1 flex items-center gap-1 font-medium truncate">
+                      <p
+                        title={t('建议使用“高中生”级别以上的模型才能获取较好效果')}
+                        className="text-[10px] text-purple-600 dark:text-purple-400 mt-1 flex items-center gap-1 font-medium min-w-0"
+                      >
                         <MaterialIcon icon="info" className="text-[11px] shrink-0" />
-                        <span className="truncate">{t('建议使用“高中生”级别以上的模型才能获取较好效果')}</span>
+                        <span className="truncate">
+                          {t('建议使用“高中生”级别以上的模型才能获取较好效果')}
+                        </span>
                       </p>
                     )}
                   </div>
@@ -247,14 +284,17 @@ export function ModeSelectView({
                 onClick={() => onSelectMode('custom-tree')}
                 className="group relative cursor-pointer rounded-xl p-4 border bg-card/80 backdrop-blur-xs border-border/60 hover:border-emerald-500/60 hover:bg-emerald-500/[0.02] hover:-translate-y-0.5 hover:shadow-lg hover:shadow-emerald-500/5 transition-all duration-200 flex flex-col justify-between select-none overflow-hidden"
               >
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between">
+                <div className="space-y-2.5 min-w-0">
+                  <div className="flex items-center justify-between gap-2 min-w-0">
                     <div className="w-9 h-9 rounded-lg flex items-center justify-center border transition-all duration-200 bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400 group-hover:bg-gradient-to-br group-hover:from-emerald-500 group-hover:to-teal-600 group-hover:text-white group-hover:shadow-sm group-hover:scale-105 shrink-0">
                       <MaterialIcon icon="account_tree" className="text-lg" />
                     </div>
-                    <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20 flex items-center gap-1 shrink-0">
-                      <MaterialIcon icon="bolt" className="text-[11px]" />
-                      {t('灵活自由')}
+                    <span
+                      title={t('灵活自由')}
+                      className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20 flex items-center gap-1 min-w-0 max-w-full"
+                    >
+                      <MaterialIcon icon="bolt" className="text-[11px] shrink-0" />
+                      <span className="truncate">{t('灵活自由')}</span>
                     </span>
                   </div>
 
@@ -263,7 +303,9 @@ export function ModeSelectView({
                       {t('自定义目录树')}
                     </h4>
                     <p className="text-xs text-muted-foreground mt-1 line-clamp-2 leading-relaxed">
-                      {t('直接手写或粘贴 Markdown 格式目录大纲，右侧实时语法解析，端侧秒级向量归类。')}
+                      {t(
+                        '直接手写或粘贴 Markdown 格式目录大纲，右侧实时语法解析，端侧秒级向量归类。'
+                      )}
                     </p>
                   </div>
                 </div>
@@ -273,13 +315,16 @@ export function ModeSelectView({
 
           {/* ==================== 分组 2：修改已有目录 (编辑/更新组，轻量紧凑) ==================== */}
           <div className="pt-4 border-t border-border/50 space-y-3">
-            <div className="flex items-center justify-between px-0.5">
-              <div className="flex items-center gap-2">
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
-                  <MaterialIcon icon="edit_document" className="text-xs" />
+            <div className="flex items-center justify-between px-0.5 min-w-0">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center gap-1 shrink-0 whitespace-nowrap">
+                  <MaterialIcon icon="edit_document" className="text-xs shrink-0" />
                   {t('修改/更新')}
                 </span>
-                <h3 className="text-xs font-bold text-foreground/80">
+                <h3
+                  className="text-xs font-bold text-foreground/80 truncate min-w-0"
+                  title={t('修改与追加已有草稿和虚拟目录')}
+                >
                   {t('修改与追加已有草稿和虚拟目录')}
                 </h3>
               </div>

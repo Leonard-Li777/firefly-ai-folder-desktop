@@ -1169,7 +1169,9 @@ const config: ForgeConfig = {
               )
             }
           } catch (e) {
-            logToFile(`[packageAfterPrune] Failed to process node_modules/.bin: ${e.message}`)
+            logToFile(
+              `[packageAfterPrune] Failed to process node_modules/.bin: ${e instanceof Error ? e.message : String(e)}`
+            )
           }
         }
 
@@ -1527,7 +1529,7 @@ const config: ForgeConfig = {
     name: APP_NAME,
     // 显式指定 productName，确保 Electron app.getName() 返回带区域后缀的名称，
     // 从而决定正确的 userData 路径（如 firefly-ai-folder_v4_cn）
-    productName: APP_NAME,
+    ...({ productName: APP_NAME } as Record<string, unknown>),
     // 显式指定可执行文件名，防止 Linux 打包时找不到二进制文件
     executableName: EXECUTABLE_NAME,
     // 注册自定义协议（URL Schemes）
@@ -1926,7 +1928,7 @@ const config: ForgeConfig = {
             displayLanguageSelector: false
           }
         })
-      },
+      } as any,
       ['win32']
     ),
 
@@ -1977,7 +1979,7 @@ const config: ForgeConfig = {
                 // 添加 dereference 选项，确保打包时解析符号链接
                 // 这样可以彻底解决打包后 resources/app/node_modules/@firefly 目录下的 broken symlinks 问题
                 dereference: true
-              }
+              } as any
             },
             ['linux']
           )
@@ -1998,14 +2000,14 @@ const config: ForgeConfig = {
                 // 注册 firefly:// 协议 MIME 处理器以支持 Linux 深链回调
                 mimeType: ['x-scheme-handler/firefly'],
                 // 添加 dereference 选项，确保打包时解析符号链接
-                dereference: true,
+                ...({ dereference: true } as Record<string, unknown>),
                 // 禁用二进制文件剥离 (stripping)，避免跨平台二进制文件导致的构建错误
                 // 特别是当 aarch64 的 strip 尝试处理 x64 的 fastfetch 时会报错
                 macros: {
                   __strip: '/bin/true',
                   __os_install_post: '/usr/lib/rpm/brp-compress'
                 }
-              }
+              } as any
             },
             ['linux']
           )
@@ -2190,7 +2192,7 @@ async function getExternalNestedDependencies(nodeModuleNames: string[]): Promise
         .forEach(name => foundModules.add(name))
     } catch (e) {
       logToFile(
-        `[WARNING] flora-colossus: Failed to walk dependencies for ${external}: ${e.message}`
+        `[WARNING] flora-colossus: Failed to walk dependencies for ${external}: ${e instanceof Error ? e.message : String(e)}`
       )
     }
   }

@@ -68,14 +68,15 @@ function makeRuntimeSnapshot(
 ): WorkspaceRuntimeContextSnapshot {
   return {
     contextEpoch: 1,
+    workspaceId: 1,
     generativeAiEnabled: true,
     globalEmbeddingProfile: 'gemma_unified',
     libreOfficeInstalled: true,
     isProTier: false,
     videoInferenceBackend: 'gpu',
     moduleStates: {
-      asr_sensevoice_onnx: { installed: true, active: true },
-      perception_nsfw: { installed: true, active: false }
+      asr_sensevoice_onnx: { availability: 'approved', installed: true, active: true },
+      perception_nsfw: { availability: 'approved', installed: true, active: false }
     },
     ...overrides
   }
@@ -256,8 +257,8 @@ describe('WorkspaceConfigAuditTab 配置审计', () => {
     const snapshot = makeRuntimeSnapshot({
       isProTier: true,
       moduleStates: {
-        asr_sensevoice_onnx: { installed: true, active: true },
-        perception_nsfw: { installed: true, active: true }
+        asr_sensevoice_onnx: { availability: 'approved', installed: true, active: true },
+        perception_nsfw: { availability: 'approved', installed: true, active: true }
       }
     })
     const cleanResolved = computeLocalEffectiveConfig({

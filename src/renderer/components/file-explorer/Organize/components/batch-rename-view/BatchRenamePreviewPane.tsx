@@ -86,15 +86,18 @@ export const BatchRenamePreviewPane: React.FC<BatchRenamePreviewPaneProps> = ({
     <div className="h-full flex flex-col bg-[var(--surface-inspector)] overflow-hidden">
       {/* 右栏顶部看板与搜索 */}
       <div className="p-3 border-b border-[var(--surface-band-border)] space-y-2.5 shrink-0 bg-[var(--surface-panel-header)]">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-              <MaterialIcon icon="preview" className="text-sm text-primary" />
-              {t('更名效果实时对照')}
+        <div className="flex items-center justify-between gap-2 min-w-0">
+          <div className="flex items-center gap-1.5 min-w-0 flex-1">
+            <span
+              className="text-xs font-semibold text-foreground flex items-center gap-1.5 min-w-0"
+              title={t('更名效果实时对照')}
+            >
+              <MaterialIcon icon="preview" className="text-sm text-primary shrink-0" />
+              <span className="truncate">{t('更名效果实时对照')}</span>
             </span>
             {filteredPreviewList.length > MAX_PREVIEW_ITEMS && (
               <span
-                className="text-[10px] text-amber-600 dark:text-amber-400 font-mono bg-amber-500/10 border border-amber-500/20 px-1.5 py-0.2 rounded-full"
+                className="text-[10px] text-amber-600 dark:text-amber-400 font-mono bg-amber-500/10 border border-amber-500/20 px-1.5 py-0.2 rounded-full shrink-0 whitespace-nowrap"
                 title={t('为保证性能，实时对照列表仅展示前 {max} 个文件（共 {total} 个）', {
                   max: MAX_PREVIEW_ITEMS,
                   total: filteredPreviewList.length
@@ -104,18 +107,18 @@ export const BatchRenamePreviewPane: React.FC<BatchRenamePreviewPaneProps> = ({
               </span>
             )}
             {previewStats.total > 0 && (
-              <span className="text-[10px] text-muted-foreground font-mono bg-muted/60 px-1.5 py-0.2 rounded-full">
+              <span className="text-[10px] text-muted-foreground font-mono bg-muted/60 px-1.5 py-0.2 rounded-full shrink-0 whitespace-nowrap">
                 {t('变更率: {rate}%', { rate: previewStats.changeRate })}
               </span>
             )}
           </div>
           {isLoadingPreview ? (
-            <span className="text-[11px] text-muted-foreground flex items-center gap-1">
-              <MaterialIcon icon="sync" className="text-xs animate-spin" />
+            <span className="text-[11px] text-muted-foreground flex items-center gap-1 shrink-0 whitespace-nowrap">
+              <MaterialIcon icon="sync" className="text-xs animate-spin shrink-0" />
               {t('计算中...')}
             </span>
           ) : (
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1 shrink-0">
               <Button
                 variant={rightViewMode === 'card' ? 'secondary' : 'ghost'}
                 size="sm"
@@ -139,13 +142,14 @@ export const BatchRenamePreviewPane: React.FC<BatchRenamePreviewPaneProps> = ({
         </div>
 
         {/* 状态统计 Filter Tabs 与搜索框 */}
-        <div className="flex items-center justify-between gap-2 pt-1">
-          <div className="flex items-center gap-1 bg-muted/30 p-0.5 rounded-md border border-border/40">
+        <div className="flex items-center justify-between gap-2 pt-1 min-w-0">
+          <div className="flex items-center gap-1 bg-muted/30 p-0.5 rounded-md border border-border/40 min-w-0 overflow-hidden">
             <button
               type="button"
+              title={t('全部 ({count})', { count: previewStats.total })}
               onClick={() => onFilterTabChange('all')}
               className={cn(
-                'px-2 py-0.5 rounded text-[11px] font-medium transition-colors cursor-pointer',
+                'px-2 py-0.5 rounded text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap min-w-0 truncate',
                 filterTab === 'all'
                   ? 'bg-background text-foreground shadow-2xs font-semibold'
                   : 'text-muted-foreground hover:text-foreground'
@@ -155,33 +159,35 @@ export const BatchRenamePreviewPane: React.FC<BatchRenamePreviewPaneProps> = ({
             </button>
             <button
               type="button"
+              title={`${t('已变动')} (${previewStats.changed})`}
               onClick={() => onFilterTabChange('changed')}
               className={cn(
-                'px-2 py-0.5 rounded text-[11px] font-medium transition-colors flex items-center gap-1 cursor-pointer',
+                'px-2 py-0.5 rounded text-[11px] font-medium transition-colors flex items-center gap-1 cursor-pointer whitespace-nowrap min-w-0',
                 filterTab === 'changed'
                   ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-semibold'
                   : 'text-muted-foreground hover:text-emerald-600'
               )}
             >
-              <span>{t('已变动')}</span>
-              <span className="font-mono text-[10px]">({previewStats.changed})</span>
+              <span className="truncate">{t('已变动')}</span>
+              <span className="font-mono text-[10px] shrink-0">({previewStats.changed})</span>
             </button>
             <button
               type="button"
+              title={`${t('未改变')} (${previewStats.unchanged})`}
               onClick={() => onFilterTabChange('unchanged')}
               className={cn(
-                'px-2 py-0.5 rounded text-[11px] font-medium transition-colors flex items-center gap-1 cursor-pointer',
+                'px-2 py-0.5 rounded text-[11px] font-medium transition-colors flex items-center gap-1 cursor-pointer whitespace-nowrap min-w-0',
                 filterTab === 'unchanged'
                   ? 'bg-background text-foreground shadow-2xs font-semibold'
                   : 'text-muted-foreground hover:text-foreground'
               )}
             >
-              <span>{t('未改变')}</span>
-              <span className="font-mono text-[10px]">({previewStats.unchanged})</span>
+              <span className="truncate">{t('未改变')}</span>
+              <span className="font-mono text-[10px] shrink-0">({previewStats.unchanged})</span>
             </button>
           </div>
 
-          <div className="relative w-36">
+          <div className="relative w-32 shrink-0">
             <Input
               value={previewSearch}
               onChange={e => onPreviewSearchChange(e.target.value)}

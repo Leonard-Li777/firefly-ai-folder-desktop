@@ -80,10 +80,11 @@ describe('FileExplorerLayout loadingMode (AC-4 / AC-5 / AC-6)', () => {
     id: 'f-1',
     name: 'report-2025.pdf',
     path: 'D:/ws/report-2025.pdf',
+    parentPath: 'D:/ws',
     extension: 'pdf',
     size: 2048,
     createdAt: new Date(),
-    updatedAt: new Date(),
+    modifiedAt: new Date(),
     isDirectory: false
   }
 
@@ -100,7 +101,7 @@ describe('FileExplorerLayout loadingMode (AC-4 / AC-5 / AC-6)', () => {
     cardClickSpy.mockClear()
     act(() => {
       useLayoutSwitcherStore.getState().resetAll()
-      usePreviewOverlayStore.getState().resetForTest?.()
+      usePreviewOverlayStore.getState().closePreview()
     })
   })
 

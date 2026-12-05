@@ -67,8 +67,8 @@ describe('Ticket 08: 大模型热切换事务与取消协作上下文', () => {
           cb()
         }
       }),
-      forceKillOldGeneration: vi.fn(async () => 'killed'),
-      awaitProcessTreeExit: vi.fn(async () => 'exited'),
+      forceKillOldGeneration: vi.fn(async () => 'killed' as const),
+      awaitProcessTreeExit: vi.fn(async () => 'exited' as const),
       onProcessTreeExit: vi.fn((identity: ProcessTreeIdentity, cb: () => void) => {
         const key = `${identity.pid}_${identity.startTimeMs}`
         exitCallbackMap.set(key, cb)

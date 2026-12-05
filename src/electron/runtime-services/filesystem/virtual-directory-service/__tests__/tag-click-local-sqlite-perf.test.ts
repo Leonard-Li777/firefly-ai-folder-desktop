@@ -154,6 +154,7 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
             dimensionId: 1,
             dimensionName: '文件类型',
             tagValue: '图片',
+            level: 1,
             code: 'omw.image',
             codePath: '/builtin.file_type/omw.image'
           }
@@ -194,6 +195,7 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
             dimensionId: 28,
             dimensionName: '内容标签',
             tagValue: '精选',
+            level: 1,
             code: 'user.fav'
           }
         ],
@@ -212,6 +214,7 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
             dimensionId: 1,
             dimensionName: '文件类型',
             tagValue: '图片',
+            level: 1,
             code: 'omw.image',
             codePath: '/builtin.file_type/omw.image'
           }
@@ -237,6 +240,7 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
             dimensionId: 12,
             dimensionName: '题材',
             tagValue: '科幻',
+            level: 1,
             code: 'omw.scifi'
           }
         ],
@@ -310,6 +314,7 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
             dimensionId: 28,
             dimensionName: '内容标签',
             tagValue: 't_0',
+            level: 1,
             code: '_ext.t_0',
             codePath: '/builtin.content_tags/_ext.t_0'
           }
@@ -334,6 +339,7 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
             dimensionId: 28,
             dimensionName: '内容标签',
             tagValue: '内容标签',
+            level: 0,
             code: 'builtin.content_tags',
             codePath: '/builtin.content_tags'
           }
@@ -349,6 +355,7 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
             dimensionId: 28,
             dimensionName: '内容标签',
             tagValue: '内容标签',
+            level: 0,
             code: 'builtin.content_tags',
             codePath: '/builtin.content_tags'
           }
@@ -478,6 +485,7 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
             dimensionId: 28,
             dimensionName: '内容标签',
             tagValue: '视觉合集',
+            level: 1,
             code: 'builtin.content_tags.cluster_l1',
             codePath: '/builtin.content_tags/builtin.content_tags.cluster_l1'
           }
@@ -496,6 +504,7 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
             dimensionId: 28,
             dimensionName: '内容标签',
             tagValue: '自然',
+            level: 1,
             code: 'omw.nature',
             codePath: '/builtin.content_tags/omw.nature'
           }
@@ -521,6 +530,7 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
               tags: [
                 {
                   dimensionId: 28,
+                  dimensionName: '内容标签',
                   tagValue: '旧L1',
                   code: 'builtin.content_tags.cluster_legacy_l1',
                   codePath: '/builtin.content_tags/builtin.content_tags.cluster_legacy_l1',
@@ -531,6 +541,7 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
                 },
                 {
                   dimensionId: 28,
+                  dimensionName: '内容标签',
                   tagValue: '旧L2',
                   code: 'builtin.content_tags.cluster_legacy_l2',
                   codePath:
@@ -542,6 +553,7 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
                 },
                 {
                   dimensionId: 28,
+                  dimensionName: '内容标签',
                   tagValue: 'a',
                   code: '_ext.a',
                   viaParentCode: 'builtin.content_tags.cluster_legacy_l2',
@@ -550,6 +562,7 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
                 },
                 {
                   dimensionId: 28,
+                  dimensionName: '内容标签',
                   tagValue: 'b',
                   code: '_ext.b',
                   viaParentCode: 'builtin.content_tags.cluster_legacy_l2',
@@ -558,6 +571,7 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
                 },
                 {
                   dimensionId: 28,
+                  dimensionName: '内容标签',
                   tagValue: '自然总类',
                   code: 'omw.world',
                   codePath: '/builtin.content_tags/omw.world',
@@ -567,6 +581,7 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
                 },
                 {
                   dimensionId: 28,
+                  dimensionName: '内容标签',
                   tagValue: '自然',
                   code: 'omw.nature',
                   codePath: '/builtin.content_tags/omw.world/omw.nature',
@@ -576,6 +591,7 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
                 },
                 {
                   dimensionId: 28,
+                  dimensionName: '内容标签',
                   tagValue: '夕阳',
                   code: '_ext.sunset',
                   viaParentCode: 'omw.nature',
@@ -599,6 +615,7 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
             dimensionId: 28,
             dimensionName: '内容标签',
             tagValue: '旧L1',
+            level: 1,
             code: 'builtin.content_tags.cluster_legacy_l1',
             codePath: '/builtin.content_tags/builtin.content_tags.cluster_legacy_l1'
           }
@@ -616,6 +633,7 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
             dimensionId: 28,
             dimensionName: '内容标签',
             tagValue: '自然总类',
+            level: 1,
             code: 'omw.world',
             codePath: '/builtin.content_tags/omw.world'
           }
@@ -645,6 +663,7 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
             dimensionId: 28,
             dimensionName: '内容标签',
             tagValue: '用户重命名簇',
+            level: 1,
             code: 'builtin.content_tags.cluster_renamed',
             codePath: '/builtin.content_tags/builtin.content_tags.cluster_renamed'
           }
@@ -662,6 +681,7 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
             dimensionId: 28,
             dimensionName: '内容标签',
             tagValue: '原簇名',
+            level: 1,
             code: 'builtin.content_tags.cluster_old_name',
             codePath: '/builtin.content_tags/builtin.content_tags.cluster_old_name'
           }
@@ -712,6 +732,7 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
             dimensionId: 28,
             dimensionName: '内容标签',
             tagValue: '用户重命名簇',
+            level: 1,
             code: 'builtin.content_tags.cluster_renamed',
             codePath: '/builtin.content_tags/builtin.content_tags.cluster_renamed'
           }
@@ -734,6 +755,7 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
             dimensionId: 28,
             dimensionName: '内容标签',
             tagValue: '超大聚簇',
+            level: 1,
             code: 'builtin.content_tags.cluster_huge',
             codePath: '/builtin.content_tags/builtin.content_tags.cluster_huge'
           }
@@ -861,6 +883,7 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
               dimensionId: 1,
               dimensionName: '文件类型',
               tagValue: 'rare',
+              level: 2,
               code: 'omw.rare_tag',
               codePath: '/builtin.file_type/omw.image/omw.rare_tag'
             }
@@ -883,6 +906,7 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
               dimensionId: 28,
               dimensionName: '内容标签',
               tagValue: 'big',
+              level: 1,
               code: 'omw.big',
               codePath: '/builtin.content_tags/omw.big'
             }
@@ -905,6 +929,7 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
               dimensionId: 28,
               dimensionName: '内容标签',
               tagValue: 'big',
+              level: 1,
               code: 'omw.big',
               codePath: '/builtin.content_tags/omw.big'
             },
@@ -912,6 +937,7 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
               dimensionId: 2,
               dimensionName: '画质',
               tagValue: '4k',
+              level: 2,
               code: 'omw.4k',
               codePath: '/builtin.quality/omw.high/omw.4k'
             }
@@ -936,6 +962,7 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
               dimensionId: 1,
               dimensionName: '文件类型',
               tagValue: 'rare',
+              level: 2,
               code: 'omw.rare_tag',
               codePath: '/builtin.file_type/omw.image/omw.rare_tag'
             },
@@ -943,6 +970,7 @@ describe('Tickets 01-03: 点击标签零 Omni 通讯与本地 SQLite 极速直�
               dimensionId: 2,
               dimensionName: '画质',
               tagValue: '4k',
+              level: 2,
               code: 'omw.4k',
               codePath: '/builtin.quality/omw.high/omw.4k'
             }

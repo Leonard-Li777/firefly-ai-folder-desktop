@@ -146,19 +146,19 @@ describe('AC-5.3: 物理资产绝对安全回归测试 (Physical File Safety Inv
 
     await commitService.commitPolicy({
       workspaceId: 1,
-      templateConfig: toTemplateConfig(t1),
+      templateConfig: toTemplateConfig(t1) as any,
       boundWorkflowId: t1.id
     })
 
     await commitService.commitPolicy({
       workspaceId: 1,
-      templateConfig: toTemplateConfig(t2),
+      templateConfig: toTemplateConfig(t2) as any,
       boundWorkflowId: t2.id
     })
 
     await commitService.commitPolicy({
       workspaceId: 1,
-      templateConfig: toTemplateConfig(t3),
+      templateConfig: toTemplateConfig(t3) as any,
       boundWorkflowId: t3.id
     })
 
@@ -177,7 +177,7 @@ describe('AC-5.3: 物理资产绝对安全回归测试 (Physical File Safety Inv
       const tmpl = all[i]
       const res = await commitService.commitPolicy({
         workspaceId: 1,
-        templateConfig: toTemplateConfig(tmpl),
+        templateConfig: toTemplateConfig(tmpl) as any,
         boundWorkflowId: tmpl.id
       })
       expect(res.success).toBe(true)

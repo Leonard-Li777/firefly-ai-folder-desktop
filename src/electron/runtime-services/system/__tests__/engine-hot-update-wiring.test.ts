@@ -834,7 +834,12 @@ describe('EngineHotUpdateService runtime wiring', () => {
       bundledResourcesDir: bundledResDir
     })
 
-    const res = svc.ensureSlotCompanionsReady('firefly-ai-engine', slotDir, bundledEngDir, 'win32')
+    const res = (svc as any).ensureSlotCompanionsReady(
+      'firefly-ai-engine',
+      slotDir,
+      bundledEngDir,
+      'win32'
+    )
     expect(res.ok).toBe(true)
     for (const dll of OMNI_VCRT_CORE_DLLS) {
       const content = fs.readFileSync(path.join(dlDir, dll)).toString('utf8')

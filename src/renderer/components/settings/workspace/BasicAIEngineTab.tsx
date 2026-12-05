@@ -812,12 +812,12 @@ export const BasicAIEngineTab: React.FC<BasicAIEngineTabProps> = ({
                     : 'border-border bg-card hover:border-primary/40 hover:bg-muted/30'
                 )}
               >
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-sm text-foreground flex items-center gap-1.5">
+                <div className="space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-bold text-sm text-foreground flex items-center gap-1.5 i18n-wrap-text">
                       ⚡ {t('极速归档')}
                     </span>
-                    <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600">
+                    <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 i18n-expand-fit">
                       {t('分析 3~5 秒/片')}
                     </span>
                   </div>
@@ -837,12 +837,12 @@ export const BasicAIEngineTab: React.FC<BasicAIEngineTabProps> = ({
                     : 'border-border bg-card hover:border-primary/40 hover:bg-muted/30'
                 )}
               >
-                <div className="absolute top-0 right-0 text-[10px] font-semibold bg-primary text-primary-foreground px-2 py-0.5 rounded-bl-md shadow-xs">
+                <div className="absolute top-0 right-0 text-[10px] font-semibold bg-primary text-primary-foreground px-2 py-0.5 rounded-bl-md shadow-xs i18n-expand-fit">
                   {t('日常推荐')}
                 </div>
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between pr-12">
-                    <span className="font-bold text-sm text-foreground flex items-center gap-1.5">
+                <div className="space-y-2.5 pt-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-bold text-sm text-foreground flex items-center gap-1.5 i18n-wrap-text">
                       ⚖️ {t('均衡搜索')}
                     </span>
                   </div>
@@ -862,12 +862,12 @@ export const BasicAIEngineTab: React.FC<BasicAIEngineTabProps> = ({
                     : 'border-border bg-card hover:border-amber-400 hover:bg-muted/30'
                 )}
               >
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-sm text-foreground flex items-center gap-1.5">
+                <div className="space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-bold text-sm text-foreground flex items-center gap-1.5 i18n-wrap-text">
                       🔍 {t('深度寻帧')}
                     </span>
-                    <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                    <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 i18n-expand-fit">
                       {t('分析 40~60 秒/片')}
                     </span>
                   </div>

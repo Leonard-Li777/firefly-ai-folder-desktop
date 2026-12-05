@@ -140,7 +140,12 @@ describe('Ticket 02: FileListLayoutMath, ScrollRestoration, Sort & ColumnResizer
           listRef,
           containerRef
         }),
-      { initialProps: { currentPath: 'D:/root', itemCount: 50 } }
+      {
+        initialProps: {
+          currentPath: 'D:/root',
+          itemCount: 50
+        } as { currentPath: string; itemCount: number; navigationTrigger?: 'push' | 'pop' }
+      }
     )
 
     // 1. 同路径增量追加分页文件：scrollTop 不得被重置（漂移 === 0px）

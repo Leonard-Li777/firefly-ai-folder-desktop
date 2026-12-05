@@ -60,7 +60,9 @@ describe('HubPagesLayoutIntegration (页面接线与显式意图守恒)', () => 
     id: 1,
     name: '测试目录',
     path: 'D:/test',
-    type: 'SPEEDY'
+    type: 'SPEEDY',
+    recursive: true,
+    isActive: true
   }
 
   beforeEach(() => {
@@ -113,9 +115,7 @@ describe('HubPagesLayoutIntegration (页面接线与显式意图守恒)', () => 
   it('AC-3: 全局搜索浮层联动 - 开浮层时 Header 按钮组自动切换靶向 SEARCH_OVERLAY', () => {
     // 验证初始状态：浮层关闭，靶向 REAL_DIRECTORY
     act(() => {
-      useLayoutSwitcherStore
-        .getState()
-        .setPageLayout(PAGE_IDS.REAL_DIRECTORY, LAYOUT_KEYS.TRI)
+      useLayoutSwitcherStore.getState().setPageLayout(PAGE_IDS.REAL_DIRECTORY, LAYOUT_KEYS.TRI)
       useLayoutSwitcherStore
         .getState()
         .setPageLayout(PAGE_IDS.SEARCH_OVERLAY, LAYOUT_KEYS.ALL_COLUMN)

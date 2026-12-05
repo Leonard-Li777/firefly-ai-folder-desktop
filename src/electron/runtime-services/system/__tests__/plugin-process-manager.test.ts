@@ -10,10 +10,7 @@ import {
   getPluginProcessManager,
   setPluginProcessManagerForTest
 } from '../plugin-process-manager'
-import type {
-  PluginAvailability,
-  BuiltinModuleRecord
-} from '../../database/dao/modular-resource-dao'
+import type { BuiltinModuleRecord } from '../../database/dao/modular-resource-dao'
 
 describe('Plugin Run Decision (纯函数生命周期决策)', () => {
   it('安全违规模块强阻断：shouldRun 为 false 且包含 securityDelist', () => {
@@ -183,7 +180,7 @@ describe('PluginProcessManager (权威调度中枢与 isUsable 分层)', () => {
       delist_reason: null,
       total_bytes: 1000,
       install_state: 'active'
-    } as BuiltinModuleRecord)
+    } as unknown as BuiltinModuleRecord)
 
     // 2. 注册 builtin 模块（Node 内置服务）
     mockModules.set('builtin_mock_service', {
@@ -201,7 +198,7 @@ describe('PluginProcessManager (权威调度中枢与 isUsable 分层)', () => {
       delist_reason: null,
       total_bytes: 0,
       install_state: 'active'
-    } as BuiltinModuleRecord)
+    } as unknown as BuiltinModuleRecord)
 
     // 3. 注册 utility_process 模块（需要真实子进程）
     mockModules.set('custom_parser', {
@@ -219,7 +216,7 @@ describe('PluginProcessManager (权威调度中枢与 isUsable 分层)', () => {
       delist_reason: null,
       total_bytes: 5000,
       install_state: 'active'
-    } as BuiltinModuleRecord)
+    } as unknown as BuiltinModuleRecord)
 
     // 验证 omni_onnx 与 builtin：内存态虽无 PID，但只要 active 且无 holdReasons 即判定 isUsable = true
     expect(manager.isUsable('perception_nsfw')).toBe(true)
@@ -247,7 +244,7 @@ describe('PluginProcessManager (权威调度中枢与 isUsable 分层)', () => {
       delist_reason: null,
       total_bytes: 1000,
       install_state: 'active'
-    } as BuiltinModuleRecord)
+    } as unknown as BuiltinModuleRecord)
 
     // 手动注入 holdReason
     manager.setHoldReasons('perception_nsfw', ['devModeOff'])
@@ -268,7 +265,7 @@ describe('PluginProcessManager (权威调度中枢与 isUsable 分层)', () => {
       delist_reason: 'security_violation',
       total_bytes: 100,
       install_state: 'installed_inactive'
-    } as BuiltinModuleRecord)
+    } as unknown as BuiltinModuleRecord)
 
     const res = await manager.requestActivate('bad_module', 'user_toggle')
     expect(res.success).toBe(false)
@@ -293,7 +290,7 @@ describe('PluginProcessManager (权威调度中枢与 isUsable 分层)', () => {
       delist_reason: null,
       total_bytes: 100,
       install_state: 'active'
-    } as BuiltinModuleRecord)
+    } as unknown as BuiltinModuleRecord)
 
     // 新模块 incomingModuleId 为 engine_gemma
     await manager.handleSlotSwitchover('base_embedding', 'engine_gemma')

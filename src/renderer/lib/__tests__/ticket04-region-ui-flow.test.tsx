@@ -117,7 +117,7 @@ function installRegionBridge(initialState: AppRegionStateSnapshot) {
 
   const purchaseMock = {
     setPendingIntent: vi.fn().mockResolvedValue({ ok: true }),
-    onResume: vi.fn(() => () => {})
+    onResume: vi.fn((_cb: (intent: { action: string }) => void) => () => {})
   }
 
   const deviceBindMock = {
@@ -207,7 +207,10 @@ describe('Ticket 04: 双区登录 Tab、离线授权后置锁区闭环与动态�
       expect(onSettled).toHaveBeenCalledTimes(1)
 
       // 迟到探针在 3 秒后才返回：必须被彻底丢弃，不能二次触发 onSettled
-      lateResolve?.({ ok: true, result: { online: true, suggestedRegion: 'intl' } })
+      ;(lateResolve as ((val: any) => void) | null)?.({
+        ok: true,
+        result: { online: true, suggestedRegion: 'intl' }
+      })
       await Promise.resolve()
       expect(onSettled).toHaveBeenCalledTimes(1)
     })

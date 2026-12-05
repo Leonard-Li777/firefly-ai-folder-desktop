@@ -24,11 +24,11 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
     <div
       data-testid="empty-state"
       className={cn(
-        'flex-1 flex flex-col items-center justify-center h-full w-full bg-background relative overflow-hidden p-8 select-none',
+        'flex-1 flex flex-col items-center h-full w-full bg-background relative overflow-y-auto overflow-x-hidden p-8 select-none',
         className
       )}
     >
-      <div className="relative z-10 text-center max-w-sm flex flex-col items-center">
+      <div className="relative z-10 text-center max-w-sm flex flex-col items-center my-auto">
         {/* 精美图标区域 */}
         <div className="relative mb-6">
           {/* 主图标容器 */}

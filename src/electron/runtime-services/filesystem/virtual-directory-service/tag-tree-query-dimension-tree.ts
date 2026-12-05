@@ -1991,9 +1991,15 @@ export const tagTreeQueryDimensionTreeMixin = {
           )
         }
       }
+      const isZhLocale = (locale || 'zh-CN').toLowerCase().startsWith('zh')
       const aliasResolver = (code: string, fallbackName?: string): string => {
         const resolved = aliasMap[code]
         if (resolved && resolved !== code) return resolved
+        // 非中文环境下，Omni 受控树已按目标 locale 反查好译名并通过 fallbackName 传入；
+        // 仅在中文环境或无可用 fallbackName 时才回退到中文规范名，严禁在非中文环境下用中文覆盖外文译名。
+        if (!isZhLocale && fallbackName && fallbackName !== code) {
+          return fallbackName
+        }
         if (code.startsWith('builtin.') || code.startsWith('omw.') || code.startsWith('hownet.')) {
           const canonical = getCanonicalConceptName(code)
           if (canonical) return canonical
@@ -2310,12 +2316,21 @@ export const tagTreeQueryDimensionTreeMixin = {
         this.buildOmniEdgesFromTree(treeRes.rootNodes)
       }
 
-      // 构建全量 Omni 受控多级节点（含别名/名称）到顶层 Root Code 的映射，支持深层标签精准归位
+      // 构建全量 Omni 受控多级节点（含别名/名称）到顶层 Root Code 的映射，支持深层标签精准归位；
+      // 同步将 Omni 按当前 locale 译好的受控节点名补入 aliasMap，确保下游 content_tags/孤儿节点在非中文环境下也沿用译名。
       const omniCodeToRootCodeMap = new Map<string, string>()
       if (treeRes?.rootNodes) {
         const mapOmniSubtree = (node: OmniTaxonomyNode, rootCode: string) => {
           if (node.code) omniCodeToRootCodeMap.set(node.code, rootCode)
           if (node.name) omniCodeToRootCodeMap.set(node.name, rootCode)
+          if (
+            node.code &&
+            node.name &&
+            node.name !== node.code &&
+            (!aliasMap[node.code] || aliasMap[node.code] === node.code)
+          ) {
+            aliasMap[node.code] = node.name
+          }
           for (const child of node.children || []) {
             mapOmniSubtree(child, rootCode)
           }

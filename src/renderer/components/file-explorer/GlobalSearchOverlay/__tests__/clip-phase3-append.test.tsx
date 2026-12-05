@@ -36,7 +36,9 @@ vi.mock('@voerkai18n/react', () => ({
 vi.mock('@/renderer/components/file-explorer/FileExplorerLayout', () => ({
   FileExplorerLayout: (props: any) => (
     <div data-testid="file-explorer-layout" data-loading={String(props.isLoading)}>
-      {props.isLoading && props.files.length === 0 && <div data-testid="search-loading">正在搜索...</div>}
+      {props.isLoading && props.files.length === 0 && (
+        <div data-testid="search-loading">正在搜索...</div>
+      )}
       <div data-testid="file-count">{props.files.length}</div>
       {props.files.map((f: any) => (
         <div key={f.path} data-path={f.path} data-testid="file-item">
@@ -86,10 +88,12 @@ global.ResizeObserver = class {
 } as any
 
 const mockWorkspace: WorkspaceDirectory = {
-  id: 'ws-1',
+  id: 1,
   name: 'Work',
   path: 'C:\\Work',
-  type: 'workspace'
+  type: 'SPEEDY',
+  recursive: true,
+  isActive: true
 }
 
 function item(path: string, name: string) {
@@ -98,9 +102,7 @@ function item(path: string, name: string) {
 
 /** 已渲染列表的 path 顺序快照 —— 用来证明「只追加、不重排」 */
 function renderedPaths(): string[] {
-  return screen
-    .queryAllByTestId('file-item')
-    .map(el => el.getAttribute('data-path') || '')
+  return screen.queryAllByTestId('file-item').map(el => el.getAttribute('data-path') || '')
 }
 
 describe('GlobalSearchOverlay phase3（冷态 CLIP 追加）', () => {
@@ -389,7 +391,9 @@ describe('GlobalSearchOverlay phase3（冷态 CLIP 追加）', () => {
     // 模拟 searchWorkspaceFiles Promise 立即 resolve 并返回包含 clipPending 的 0 结果
     const emptyResultsWithClipPending: any = []
     emptyResultsWithClipPending.clipPending = true
-    vi.mocked(window.electronAPI!.searchWorkspaceFiles).mockResolvedValueOnce(emptyResultsWithClipPending)
+    vi.mocked(window.electronAPI!.searchWorkspaceFiles).mockResolvedValueOnce(
+      emptyResultsWithClipPending
+    )
 
     await mountAndStartSearch()
 

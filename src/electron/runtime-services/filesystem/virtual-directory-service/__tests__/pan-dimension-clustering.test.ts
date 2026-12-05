@@ -223,8 +223,8 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
 
     expect(omniService.clusterDocuments).toHaveBeenCalledTimes(1)
     const callArgs = vi.mocked(omniService.clusterDocuments).mock.calls[0][0]
-    expect(callArgs.documents.length).toBe(4)
-    expect(callArgs.documents[0].preferEmbeddingText).toBe(true)
+    expect(callArgs.documents!.length).toBe(4)
+    expect(callArgs.documents![0].preferEmbeddingText).toBe(true)
 
     // 聚类后应包含：2 个聚类父节点 + 4 个已聚类成员标签
     expect(group.tags.length).toBe(6)
@@ -717,7 +717,7 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
       28,
       clusterParent.tagValue,
       undefined,
-      clusterParent.viaParentCode,
+      clusterParent.viaParentCode ?? undefined,
       false,
       clusterParent.codePath
     )
@@ -735,7 +735,7 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
       28,
       memberTag.tagValue,
       undefined,
-      memberTag.viaParentCode,
+      memberTag.viaParentCode ?? undefined,
       false,
       memberTag.codePath
     )
@@ -752,7 +752,9 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
     // 场景 A：携带有效 codePaths 的聚类父节点（单选/多选）
     const tagWithRealPaths = {
       dimensionId: 4,
+      dimensionName: '作者',
       tagValue: '研发团队',
+      level: 1,
       code: `${authorCode}.cluster_dev`,
       codePath: `/${authorCode}/${authorCode}.cluster_dev`,
       codePaths: [`/${authorCode}/author_a`, `/${authorCode}/author_b`]
@@ -763,7 +765,9 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
     // 场景 B：仅携带合成 codePath 的聚类父节点（无真实物理路径）
     const tagWithSyntheticOnly = {
       dimensionId: 4,
+      dimensionName: '作者',
       tagValue: '研发团队',
+      level: 1,
       code: `${authorCode}.cluster_dev`,
       codePath: `/${authorCode}/${authorCode}.cluster_dev`
     }
@@ -998,7 +1002,7 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
     if (fs.existsSync(historyMapPath)) {
       const historyMap = JSON.parse(fs.readFileSync(historyMapPath, 'utf-8'))
       expect(historyMap['dim.4']).toBe('hownet.000000043396.n')
-      expect(historyMap['dim.Author']).toBe('hownet.000000043396.n')
+      expect(historyMap['dim.author']).toBe('hownet.000000043396.n')
       expect(historyMap['dim.作者']).toBe('hownet.000000043396.n')
       for (const [_, targetCode] of Object.entries(historyMap)) {
         expect(targetCode).not.toBe('builtin.author')
@@ -1251,6 +1255,7 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
       dimensionName: '作者',
       tagValue: '莫言文集',
       fileCount: 7,
+      level: 1,
       code: 'author_moyan',
       viaParentCode: '作者' // 指向组名称而非受控码
     }
@@ -1867,7 +1872,7 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
     // 模拟 Omni HAC 分别被两个领域调用并分别返回对应簇
     vi.mocked(omniService.isReady).mockReturnValue(true)
     vi.mocked(omniService.clusterDocuments).mockImplementation(async req => {
-      const fps = req.documents.map(d => d.fingerprint)
+      const fps = req.documents!.map(d => d.fingerprint)
       if (fps.includes('tag_audio_symphony')) {
         return {
           success: true,
@@ -2098,6 +2103,7 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
       dimensionName: '内容标签',
       tagValue: '测试多文件标签A',
       fileCount: 4,
+      level: 1,
       code: 'tag_a'
     }
     const tagB: DimensionTag = {
@@ -2105,6 +2111,7 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
       dimensionName: '内容标签',
       tagValue: '测试平局标签B',
       fileCount: 2,
+      level: 1,
       code: 'tag_b'
     }
     const tagC: DimensionTag = {
@@ -2112,6 +2119,7 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
       dimensionName: '内容标签',
       tagValue: '测试纯代码标签C',
       fileCount: 3,
+      level: 1,
       code: 'tag_c'
     }
 
@@ -2288,7 +2296,7 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
 
     vi.mocked(omniService.isReady).mockReturnValue(true)
     vi.mocked(omniService.clusterDocuments).mockImplementation(async req => {
-      const fps = req.documents.map(d => d.fingerprint)
+      const fps = req.documents!.map(d => d.fingerprint)
       if (fps.includes('tag_jazz_guitar')) {
         return {
           success: true,
@@ -2328,6 +2336,7 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
       dimensionName: '内容标签',
       tagValue: '海量音频标签',
       fileCount: 500,
+      level: 1,
       code: 'tag_huge_audio'
     }
     const tagSmall: DimensionTag = {
@@ -2335,6 +2344,7 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
       dimensionName: '内容标签',
       tagValue: '少量视频标签',
       fileCount: 2,
+      level: 1,
       code: 'tag_small_video'
     }
 
@@ -2438,7 +2448,7 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
 
     vi.mocked(omniService.isReady).mockReturnValue(true)
     vi.mocked(omniService.clusterDocuments).mockImplementation(async req => {
-      const fps = req.documents.map(d => d.fingerprint)
+      const fps = req.documents!.map(d => d.fingerprint)
       if (fps.includes('a1')) {
         return {
           success: true,
@@ -2476,6 +2486,7 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
       dimensionName: '内容标签',
       tagValue: '音频扩展名标签',
       fileCount: 2,
+      level: 1,
       code: 't_aud'
     }
     const tagDoc: DimensionTag = {
@@ -2483,6 +2494,7 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
       dimensionName: '内容标签',
       tagValue: '文档扩展名标签',
       fileCount: 2,
+      level: 1,
       code: 't_doc'
     }
     const tagFilesMap = new Map<string, Set<string>>([
@@ -2501,6 +2513,7 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
       dimensionName: '内容标签',
       tagValue: '平局标签',
       fileCount: 2,
+      level: 1,
       code: 'tag_tie'
     }
     const tagFilesMap = new Map<string, Set<string>>([
@@ -2838,9 +2851,9 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
       Date.now()
     )
 
-    const contentGroup = res.groups.find(g => g.code === 'builtin.content_tags')
+    const contentGroup = res.groups.find((g: any) => g.code === 'builtin.content_tags')
     expect(contentGroup).toBeDefined()
-    const inCluster = contentGroup!.tags.find(t => t.meta?.isClusterNode === true)
+    const inCluster = contentGroup!.tags.find((t: any) => t.meta?.isClusterNode === true)
     expect(inCluster).toBeDefined()
     // 关键生产链路断言：在 Omni 快速通道下，经真实文件指纹去重，in 计数为 2，而非 1+1+1=3
     expect(inCluster!.fileCount).toBe(2)
@@ -3176,6 +3189,7 @@ describe('泛维度轴标签智能聚类层级化 (clusterPanDimensionTags)', ()
           dimensionName: '内容标签',
           tagValue: '作用域视频',
           fileCount: 3,
+          level: 1,
           code: 'tag_scoped'
         }
       ],

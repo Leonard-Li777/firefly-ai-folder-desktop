@@ -73,7 +73,9 @@ describe('DirectoryHeader (LayoutSwitcherButtons & LayoutActionSlot 恒定槽位
     id: 1,
     name: '测试工作目录',
     path: 'D:/test-workspace',
-    type: 'SPEEDY'
+    type: 'SPEEDY',
+    recursive: true,
+    isActive: true
   }
 
   const mockProps = {

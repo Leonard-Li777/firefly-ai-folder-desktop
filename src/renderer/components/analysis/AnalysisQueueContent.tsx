@@ -796,18 +796,32 @@ export function AnalysisQueueContent({
     }
   }
 
+  const analysisModeHint =
+    configuredAnalysisMode === 'simple' || configuredAnalysisMode === 'document'
+      ? t('结果简陋？切为【增强分析】或【全面分析】')
+      : configuredAnalysisMode === 'quick_name'
+        ? t('需要评分描述？切为【全面分析】')
+        : t('分析太慢？切换引擎设置')
+
+  const itemsSummaryText = t('{count1} 项 · {count2} 单元', {
+    count1: items.length,
+    count2: unitCount
+  })
+
   return (
     <div className="flex flex-col h-full w-full bg-background text-foreground overflow-hidden">
-      {/* 顶部控制头 */}
+      {/* 顶部控制头：严格单行不换行，窄宽下文案省略号截断 */}
       <div
-        className="flex items-center justify-between px-4 py-2 border-b border-border select-none shrink-0 bg-card/60 cursor-default min-w-0"
+        className="flex flex-nowrap items-center justify-between gap-2 px-4 py-2 border-b border-border select-none shrink-0 bg-card/60 cursor-default min-w-0 overflow-hidden"
         style={mode === 'window' ? ({ WebkitAppRegion: 'drag' } as React.CSSProperties) : undefined}
         onMouseDown={onHeaderMouseDown}
       >
-        {/* 左侧标题与统计信息 (允许拖拽)，min-w-0 允许在空间不足时收缩 */}
-        <div className="flex flex-wrap items-center gap-2 min-w-0 shrink">
-          <h2 className="text-sm font-semibold flex flex-wrap items-center gap-2 min-w-0 overflow-hidden">
-            <span className="whitespace-nowrap">{t('文件分析队列')}</span>
+        {/* 左侧标题与统计信息 (允许拖拽)，min-w-0 允许在空间不足时单行省略号收缩 */}
+        <div className="flex flex-nowrap items-center gap-2 min-w-0 shrink overflow-hidden">
+          <h2 className="text-sm font-semibold flex flex-nowrap items-center gap-2 min-w-0 overflow-hidden">
+            <span className="i18n-truncate" title={t('文件分析队列')}>
+              {t('文件分析队列')}
+            </span>
             {!isCurrentWsRunning && (
               <span className="text-xs font-normal text-muted-foreground bg-muted px-2 py-0.5 rounded-full i18n-expand-fit">
                 {snapshot.activeRunningWorkspaceId ? t('【排队中】') : t('【已暂停】')}
@@ -820,17 +834,17 @@ export function AnalysisQueueContent({
               </span>
             )}
           </h2>
-          <span className="text-xs text-muted-foreground ml-2 whitespace-nowrap shrink-0 hidden sm:inline">
-            {t('{count1} 项 · {count2} 单元', {
-              count1: items.length,
-              count2: unitCount
-            })}
+          <span
+            className="text-xs text-muted-foreground i18n-truncate shrink hidden sm:block"
+            title={itemsSummaryText}
+          >
+            {itemsSummaryText}
           </span>
         </div>
 
-        {/* shrink-0 防止按钮区域被挤压收缩，flex-wrap 允许在极小宽度下换行而不溢出 */}
+        {/* 右侧操作栏：严格单行不换行，长提示文案优先省略号收缩 */}
         <div
-          className="flex items-center gap-2 shrink-0 flex-wrap justify-end"
+          className="flex flex-nowrap items-center gap-1.5 min-w-0 shrink justify-end overflow-hidden"
           style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
         >
           {/* 操作按钮反向顺序 */}
@@ -838,38 +852,54 @@ export function AnalysisQueueContent({
             <Button
               variant="destructive"
               size="sm"
-              className="h-7 text-xs px-2 font-semibold"
+              className="h-7 text-xs px-2 font-semibold shrink-0 whitespace-nowrap"
               onClick={() => pause()}
             >
-              <Pause className="w-3.5 h-3.5 mr-1" />
+              <Pause className="w-3.5 h-3.5 mr-1 shrink-0" />
               {t('暂停文件分析')}
             </Button>
           ) : (
             <Button
               variant="default"
               size="sm"
-              className="h-7 text-xs px-2 font-semibold"
+              className="h-7 text-xs px-2 font-semibold shrink-0 whitespace-nowrap"
               onClick={() => start()}
             >
-              <Play className="w-3.5 h-3.5 mr-1" />
+              <Play className="w-3.5 h-3.5 mr-1 shrink-0" />
               {t('开始')}
             </Button>
           )}
-          <Button variant="outline" size="sm" className="h-7 text-xs px-2" onClick={retryFailed}>
-            <RotateCcw className="w-3 h-3 mr-1" />
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-7 text-xs px-2 shrink-0 whitespace-nowrap"
+            onClick={retryFailed}
+          >
+            <RotateCcw className="w-3 h-3 mr-1 shrink-0" />
             {t('重试失败')}
           </Button>
-          <Button variant="outline" size="sm" className="h-7 text-xs px-2" onClick={clearAll}>
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-7 text-xs px-2 shrink-0 whitespace-nowrap"
+            onClick={clearAll}
+          >
             {t('清空队列')}
           </Button>
-          <Button variant="outline" size="sm" className="h-7 text-xs px-2" onClick={clearPending}>
-            <Trash2 className="w-3 h-3 mr-1" />
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-7 text-xs px-2 shrink-0 whitespace-nowrap"
+            onClick={clearPending}
+          >
+            <Trash2 className="w-3 h-3 mr-1 shrink-0" />
             {t('清空待处理')}
           </Button>
 
-          {/* 分析模式切换提示 */}
+          {/* 分析模式切换提示：窄宽下省略号截断不换行 */}
           <span
-            className="text-xs text-primary/80 hover:text-primary cursor-pointer transition-colors hidden md:inline-block ml-1"
+            className="text-xs text-primary/80 hover:text-primary cursor-pointer transition-colors hidden md:block ml-1 i18n-truncate"
+            title={analysisModeHint}
             onClick={() =>
               useSettingsStore.getState().openSettings(SettingsCategory.WORKSPACE_CONFIG, {
                 workspaceId: currentWs?.id,
@@ -877,29 +907,25 @@ export function AnalysisQueueContent({
               })
             }
           >
-            {configuredAnalysisMode === 'simple' || configuredAnalysisMode === 'document'
-              ? t('结果简陋？切为【增强分析】或【全面分析】')
-              : configuredAnalysisMode === 'quick_name'
-                ? t('需要评分描述？切为【全面分析】')
-                : t('分析太慢？切换引擎设置')}
+            {analysisModeHint}
           </span>
 
           {/* 模式切换按钮 (窗口模式 <-> 分栏模式) */}
           <Button
             variant="ghost"
             size="sm"
-            className="h-7 text-xs gap-1.5 px-2 text-muted-foreground hover:text-foreground"
+            className="h-7 text-xs gap-1.5 px-2 text-muted-foreground hover:text-foreground shrink-0 whitespace-nowrap"
             onClick={handleModeSwitch}
             title={viewMode === 'split' ? t('切为独立窗口') : t('切为底部分栏')}
           >
             {viewMode === 'split' ? (
               <>
-                <ExternalLink className="w-3.5 h-3.5" />
+                <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                 <span className="hidden sm:inline">{t('独立窗口')}</span>
               </>
             ) : (
               <>
-                <PanelBottom className="w-3.5 h-3.5" />
+                <PanelBottom className="w-3.5 h-3.5 shrink-0" />
                 <span className="hidden sm:inline">{t('底部分栏')}</span>
               </>
             )}
@@ -907,7 +933,7 @@ export function AnalysisQueueContent({
 
           {/* 窗口独立模式控制按钮 */}
           {mode === 'window' && (
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1 shrink-0">
               <button
                 className="p-1 hover:bg-muted rounded text-muted-foreground hover:text-foreground"
                 onClick={() => window.electronAPI?.queueWindowControl?.('minimize')}
@@ -928,7 +954,7 @@ export function AnalysisQueueContent({
           {/* 底部分栏模式的最小化/正常状态切换按钮 */}
           {mode === 'split' && (
             <button
-              className="p-1 hover:bg-muted rounded text-muted-foreground hover:text-foreground"
+              className="p-1 hover:bg-muted rounded text-muted-foreground hover:text-foreground shrink-0"
               onClick={() => setIsSplitMinimized(!isSplitMinimized)}
               title={isSplitMinimized ? t('展开') : t('最小化')}
             >
@@ -942,7 +968,7 @@ export function AnalysisQueueContent({
 
           {/* 关闭/收起按钮 */}
           <button
-            className="p-1 hover:bg-destructive/10 hover:text-destructive rounded text-muted-foreground transition-colors"
+            className="p-1 hover:bg-destructive/10 hover:text-destructive rounded text-muted-foreground transition-colors shrink-0"
             onClick={handleClose}
             title={t('关闭')}
           >
@@ -1060,57 +1086,71 @@ export function AnalysisQueueContent({
                   gridTemplateColumns: colTemplate
                 }}
               >
-                <div className="relative px-2 py-2 text-center group flex items-center justify-center">
-                  <span>#</span>
+                <div className="relative px-2 py-2 text-center group flex items-center justify-center min-w-0">
+                  <span className="i18n-truncate">#</span>
                   <ColumnResizeHandle
                     onResizeStart={() => handleResizeStart('index')}
                     onResize={delta => handleResize('index', delta)}
                   />
                 </div>
-                <div className="relative px-2 py-2 truncate group flex items-center">
-                  <span>{t('文件名')}</span>
+                <div className="relative px-2 py-2 group flex items-center min-w-0">
+                  <span className="i18n-truncate" title={t('文件名')}>
+                    {t('文件名')}
+                  </span>
                   <ColumnResizeHandle
                     onResizeStart={() => handleResizeStart('name')}
                     onResize={delta => handleResize('name', delta)}
                   />
                 </div>
-                <div className="relative px-2 py-2 group flex items-center">
-                  <span>{t('当前阶段')}</span>
+                <div className="relative px-2 py-2 group flex items-center min-w-0">
+                  <span className="i18n-truncate" title={t('当前阶段')}>
+                    {t('当前阶段')}
+                  </span>
                   <ColumnResizeHandle
                     onResizeStart={() => handleResizeStart('status')}
                     onResize={delta => handleResize('status', delta)}
                   />
                 </div>
-                <div className="relative px-2 py-2 group flex items-center justify-center">
-                  <span>{t('状态')}</span>
+                <div className="relative px-2 py-2 group flex items-center justify-center min-w-0">
+                  <span className="i18n-truncate" title={t('状态')}>
+                    {t('状态')}
+                  </span>
                   <ColumnResizeHandle
                     onResizeStart={() => handleResizeStart('history')}
                     onResize={delta => handleResize('history', delta)}
                   />
                 </div>
-                <div className="relative px-2 py-2 truncate group flex items-center">
-                  <span>{t('失败/跳过原因')}</span>
+                <div className="relative px-2 py-2 group flex items-center min-w-0">
+                  <span className="i18n-truncate" title={t('失败/跳过原因')}>
+                    {t('失败/跳过原因')}
+                  </span>
                   <ColumnResizeHandle
                     onResizeStart={() => handleResizeStart('reason')}
                     onResize={delta => handleResize('reason', delta)}
                   />
                 </div>
-                <div className="relative px-2 py-2 text-center group flex items-center justify-center">
-                  <span>{t('缓存/耗时')}</span>
+                <div className="relative px-2 py-2 text-center group flex items-center justify-center min-w-0">
+                  <span className="i18n-truncate" title={t('缓存/耗时')}>
+                    {t('缓存/耗时')}
+                  </span>
                   <ColumnResizeHandle
                     onResizeStart={() => handleResizeStart('stats')}
                     onResize={delta => handleResize('stats', delta)}
                   />
                 </div>
-                <div className="relative px-2 py-2 group flex items-center">
-                  <span>{t('最小单元')}</span>
+                <div className="relative px-2 py-2 group flex items-center min-w-0">
+                  <span className="i18n-truncate" title={t('最小单元')}>
+                    {t('最小单元')}
+                  </span>
                   <ColumnResizeHandle
                     onResizeStart={() => handleResizeStart('unit')}
                     onResize={delta => handleResize('unit', delta)}
                   />
                 </div>
-                <div className="relative px-2 py-2 text-right group flex items-center justify-end pr-3">
-                  <span>{t('操作')}</span>
+                <div className="relative px-2 py-2 text-right group flex items-center justify-end pr-3 min-w-0">
+                  <span className="i18n-truncate" title={t('操作')}>
+                    {t('操作')}
+                  </span>
                 </div>
               </div>
             </div>

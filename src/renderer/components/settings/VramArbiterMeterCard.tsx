@@ -238,15 +238,15 @@ export const VramArbiterMeterCard: React.FC<VramArbiterMeterCardProps> = ({ clas
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
         {/* 栏 1：大语言模型 */}
         <div className="p-3 rounded-xl border border-border/60 bg-muted/15 flex flex-col justify-between space-y-2">
-          <div className="space-y-1">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-foreground/90 flex items-center gap-1.5">
-                <Sparkles className="h-3.5 w-3.5 text-primary shrink-0" />
-                {t('大语言模型')}
+          <div className="space-y-1.5">
+            <div className="flex items-start justify-between gap-2 min-h-[2.25rem]">
+              <span className="text-xs font-semibold text-foreground/90 flex items-start gap-1.5 min-w-0 i18n-wrap-text leading-snug">
+                <Sparkles className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
+                <span>{t('大语言模型')}</span>
               </span>
               <span
                 className={cn(
-                  'h-2 w-2 rounded-full shrink-0',
+                  'h-2 w-2 rounded-full shrink-0 mt-1',
                   isLLMRunning ? 'bg-emerald-500' : 'bg-sky-500'
                 )}
               />
@@ -258,7 +258,7 @@ export const VramArbiterMeterCard: React.FC<VramArbiterMeterCardProps> = ({ clas
           <div className="pt-1">
             <span
               className={cn(
-                'inline-flex items-center text-[11px] font-medium px-2 py-0.5 rounded-md border',
+                'inline-flex items-center text-[11px] font-medium px-2 py-0.5 rounded-md border i18n-expand-fit',
                 isLLMRunning
                   ? 'text-emerald-700 bg-emerald-500/10 border-emerald-500/20 dark:text-emerald-400'
                   : 'text-sky-700 bg-sky-500/10 border-sky-500/20 dark:text-sky-400'
@@ -271,20 +271,20 @@ export const VramArbiterMeterCard: React.FC<VramArbiterMeterCardProps> = ({ clas
 
         {/* 栏 2：向量计算 */}
         <div className="p-3 rounded-xl border border-border/60 bg-muted/15 flex flex-col justify-between space-y-2">
-          <div className="space-y-1">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-foreground/90 flex items-center gap-1.5">
-                <Layers className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                {t('向量计算')}
+          <div className="space-y-1.5">
+            <div className="flex items-start justify-between gap-2 min-h-[2.25rem]">
+              <span className="text-xs font-semibold text-foreground/90 flex items-start gap-1.5 min-w-0 i18n-wrap-text leading-snug">
+                <Layers className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                <span>{t('向量计算')}</span>
               </span>
-              <span className="h-2 w-2 rounded-full bg-emerald-500 shrink-0" />
+              <span className="h-2 w-2 rounded-full bg-emerald-500 shrink-0 mt-1" />
             </div>
             <p className="text-[11px] text-muted-foreground leading-snug">
               {t('语义索引与快速搜索')}
             </p>
           </div>
           <div className="pt-1">
-            <span className="inline-flex items-center text-[11px] font-medium px-2 py-0.5 rounded-md border text-emerald-700 bg-emerald-500/10 border-emerald-500/20 dark:text-emerald-400 leading-snug">
+            <span className="inline-flex items-center text-[11px] font-medium px-2 py-0.5 rounded-md border text-emerald-700 bg-emerald-500/10 border-emerald-500/20 dark:text-emerald-400 leading-snug i18n-wrap-text">
               {t('独立常驻，显存占用稳定，不参与大模型置换')}
             </span>
           </div>
@@ -292,20 +292,20 @@ export const VramArbiterMeterCard: React.FC<VramArbiterMeterCardProps> = ({ clas
 
         {/* 栏 3：本地生图（占位） */}
         <div className="p-3 rounded-xl border border-dashed border-border/60 bg-muted/10 opacity-70 flex flex-col justify-between space-y-2">
-          <div className="space-y-1">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-foreground/75 flex items-center gap-1.5">
-                <ImageIcon className="h-3.5 w-3.5 text-muted-foreground/70 shrink-0" />
-                {t('本地生图')}
+          <div className="space-y-1.5">
+            <div className="flex items-start justify-between gap-2 min-h-[2.25rem]">
+              <span className="text-xs font-semibold text-foreground/75 flex items-start gap-1.5 min-w-0 i18n-wrap-text leading-snug">
+                <ImageIcon className="h-3.5 w-3.5 text-muted-foreground/70 shrink-0 mt-0.5" />
+                <span>{t('本地生图')}</span>
               </span>
-              <span className="h-2 w-2 rounded-full bg-muted-foreground/40 shrink-0" />
+              <span className="h-2 w-2 rounded-full bg-muted-foreground/40 shrink-0 mt-1" />
             </div>
             <p className="text-[11px] text-muted-foreground leading-snug">
               {t('图像生成与画面修复')}
             </p>
           </div>
           <div className="pt-1">
-            <span className="inline-flex items-center text-[11px] font-medium px-2 py-0.5 rounded-md border text-muted-foreground bg-muted/40 border-border/40">
+            <span className="inline-flex items-center text-[11px] font-medium px-2 py-0.5 rounded-md border text-muted-foreground bg-muted/40 border-border/40 i18n-expand-fit">
               {t('即将推出')}
             </span>
           </div>
@@ -313,20 +313,20 @@ export const VramArbiterMeterCard: React.FC<VramArbiterMeterCardProps> = ({ clas
 
         {/* 栏 4：离线语音合成（占位） */}
         <div className="p-3 rounded-xl border border-dashed border-border/60 bg-muted/10 opacity-70 flex flex-col justify-between space-y-2">
-          <div className="space-y-1">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-foreground/75 flex items-center gap-1.5">
-                <Mic className="h-3.5 w-3.5 text-muted-foreground/70 shrink-0" />
-                {t('高质量语音合成')}
+          <div className="space-y-1.5">
+            <div className="flex items-start justify-between gap-2 min-h-[2.25rem]">
+              <span className="text-xs font-semibold text-foreground/75 flex items-start gap-1.5 min-w-0 i18n-wrap-text leading-snug">
+                <Mic className="h-3.5 w-3.5 text-muted-foreground/70 shrink-0 mt-0.5" />
+                <span>{t('高质量语音合成')}</span>
               </span>
-              <span className="h-2 w-2 rounded-full bg-muted-foreground/40 shrink-0" />
+              <span className="h-2 w-2 rounded-full bg-muted-foreground/40 shrink-0 mt-1" />
             </div>
             <p className="text-[11px] text-muted-foreground leading-snug">
               {t('文字朗读与伴音生成')}
             </p>
           </div>
           <div className="pt-1">
-            <span className="inline-flex items-center text-[11px] font-medium px-2 py-0.5 rounded-md border text-muted-foreground bg-muted/40 border-border/40">
+            <span className="inline-flex items-center text-[11px] font-medium px-2 py-0.5 rounded-md border text-muted-foreground bg-muted/40 border-border/40 i18n-expand-fit">
               {t('即将推出')}
             </span>
           </div>

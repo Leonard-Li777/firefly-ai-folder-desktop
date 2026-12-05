@@ -588,7 +588,7 @@ export const DimensionFileListPanel: React.FC<DimensionFileListPanelProps> = ({
                     <span className="bg-primary/10 border border-primary rounded-2xl px-2 py-0.5 flex items-center flex-shrink-0 text-primary font-medium text-xs whitespace-nowrap">
                       {selectedTags[0].tagValue}
                       <button
-                        className="ml-2 hover:bg-primary/20 rounded-full p-0.5 cursor-pointer"
+                        className="ml-2 hover:bg-primary/20 rounded-full p-0.5 cursor-pointer min-w-0 inline-flex items-center justify-center shrink-0"
                         onClick={() =>
                           removeSelectedTag(
                             selectedTags[0].dimensionId,
@@ -640,7 +640,7 @@ export const DimensionFileListPanel: React.FC<DimensionFileListPanelProps> = ({
                             </span>
                             {tag.tagValue}
                             <button
-                              className="ml-1.5 opacity-40 hover:opacity-100 cursor-pointer"
+                              className="ml-1.5 opacity-40 hover:opacity-100 cursor-pointer min-w-0 p-0 inline-flex items-center justify-center shrink-0"
                               onClick={() =>
                                 toggleTagSelection(
                                   tag.dimensionId,

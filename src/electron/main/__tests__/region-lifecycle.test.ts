@@ -116,7 +116,7 @@ function confirmRegion(region: AppRegion): void {
   applyConfirmedRegionState({
     version: 1,
     region,
-    confirmedBy: 'user_select',
+    confirmedBy: 'login',
     confirmedAt: new Date().toISOString(),
     accountLinked: false
   })

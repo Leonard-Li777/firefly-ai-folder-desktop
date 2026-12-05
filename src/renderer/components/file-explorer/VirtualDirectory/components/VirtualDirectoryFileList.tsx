@@ -145,7 +145,7 @@ export const VirtualDirectoryFileList: React.FC<VirtualDirectoryFileListProps> =
               >
                 <MaterialIcon icon="arrow_upward" className="text-xl" />
               </Button>
-              <div className="flex items-center text-sm font-medium text-foreground dark:text-foreground ml-3 min-w-0 overflow-x-auto custom-scrollbar-hide">
+              <div className="flex items-center text-xs font-medium text-foreground dark:text-foreground ml-3 min-w-0 overflow-x-auto custom-scrollbar-hide">
                 <Breadcrumbs
                   currentPath={virtualCurrentPath}
                   basePath={virtualBasePath}
@@ -155,19 +155,6 @@ export const VirtualDirectoryFileList: React.FC<VirtualDirectoryFileListProps> =
             </div>
 
             <div className="flex items-center space-x-2 text-foreground dark:text-foreground ml-auto">
-              {setIsFlatMode && (
-                <Button
-                  data-testid="vdir-flat-mode-toggle"
-                  variant={isFlatMode ? 'secondary' : 'ghost'}
-                  size="sm"
-                  className="h-8 px-2 flex items-center gap-1 text-xs cursor-pointer text-muted-foreground hover:text-foreground"
-                  onClick={() => setIsFlatMode(!isFlatMode)}
-                  title={t('平铺模式 (展示所有层级文件)')}
-                >
-                  <MaterialIcon icon="view_stream" className="text-sm" />
-                  <span>{t('平铺')}</span>
-                </Button>
-              )}
               {/* 视图模式与显示设置 Mini 下拉弹窗 */}
               <MiniViewDisplaySettingsPopover
                 viewMode={layoutContext.viewMode}

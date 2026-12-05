@@ -22,9 +22,9 @@ export const Breadcrumbs = memo(({ currentPath, basePath, onNavigate }: Breadcru
   const parts = relativePath.split(/[/\\]/).filter(Boolean)
 
   return (
-    <div className="flex items-center overflow-x-auto custom-scrollbar-hide">
+    <div className="flex items-center text-xs overflow-x-auto custom-scrollbar-hide">
       <button
-        className="text-muted-foreground hover:text-primary hover:underline transition-colors flex-shrink-0 truncate cursor-pointer"
+        className="text-muted-foreground hover:text-primary hover:underline transition-colors flex-shrink-0 truncate cursor-pointer min-w-0"
         onClick={() => onNavigate(basePath)}
         title={basePath}
       >
@@ -37,10 +37,10 @@ export const Breadcrumbs = memo(({ currentPath, basePath, onNavigate }: Breadcru
           <React.Fragment key={index}>
             <MaterialIcon
               icon="chevron_right"
-              className="text-muted-foreground mx-0.5 text-[16px] flex-shrink-0"
+              className="text-muted-foreground mx-0.5 text-[14px] flex-shrink-0"
             />
             <button
-              className="hover:text-primary hover:underline transition-colors flex-shrink-0 truncate"
+              className="hover:text-primary hover:underline transition-colors flex-shrink-0 truncate min-w-0"
               onClick={() => onNavigate(fullPath)}
               title={part}
             >

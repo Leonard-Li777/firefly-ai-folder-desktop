@@ -1590,36 +1590,42 @@ const DimensionTreeSidebarInner: React.FC<DimensionTreeSidebarProps> = ({
       </div>
 
       {showSelectAll && (
-        <div className="flex flex-wrap items-center justify-between gap-1.5 px-3 py-2 border-b border-[var(--surface-band-border)] bg-[var(--surface-panel-header)] shrink-0">
-          <div className="flex flex-wrap items-center gap-1">
+        <div className="flex flex-nowrap items-center justify-between gap-1.5 px-3 py-2 border-b border-[var(--surface-band-border)] bg-[var(--surface-panel-header)] shrink-0 min-w-0">
+          <div className="flex flex-nowrap items-center gap-1 min-w-0 flex-1">
             <button
+              type="button"
+              title={t('全选')}
               onClick={() => {
                 requestAnimationFrame(() => {
                   handleSelectAll()
                 })
               }}
-              className="text-[10px] font-bold px-2 py-1 rounded-md bg-primary/10 text-primary hover:bg-primary/20 transition-all duration-200 cursor-pointer active:scale-95 flex items-center gap-0.5 i18n-expand-fit"
+              className="text-[10px] font-bold px-2 py-1 rounded-md bg-primary/10 text-primary hover:bg-primary/20 transition-all duration-200 cursor-pointer active:scale-95 flex items-center gap-0.5 min-w-0 overflow-hidden whitespace-nowrap"
             >
               <MaterialIcon icon="select_all" className="text-xs shrink-0" />
-              {t('全选')}
+              <span className="truncate">{t('全选')}</span>
             </button>
             <button
+              type="button"
+              title={t('反选')}
               onClick={() => {
                 requestAnimationFrame(() => {
                   handleInvertSelection()
                 })
               }}
-              className="text-[10px] font-bold px-2 py-1 rounded-md bg-muted-foreground/10 text-muted-foreground hover:bg-muted-foreground/20 transition-all duration-200 cursor-pointer active:scale-95 flex items-center gap-0.5 i18n-expand-fit"
+              className="text-[10px] font-bold px-2 py-1 rounded-md bg-muted-foreground/10 text-muted-foreground hover:bg-muted-foreground/20 transition-all duration-200 cursor-pointer active:scale-95 flex items-center gap-0.5 min-w-0 overflow-hidden whitespace-nowrap"
             >
               <MaterialIcon icon="swap_horiz" className="text-xs shrink-0" />
-              {t('反选')}
+              <span className="truncate">{t('反选')}</span>
             </button>
           </div>
-          <div className="flex items-center border border-border/50 rounded-md overflow-hidden shrink-0">
+          <div className="flex flex-nowrap items-center border border-border/50 rounded-md overflow-hidden shrink min-w-0 max-w-[48%]">
             <button
+              type="button"
+              title={t('并集')}
               onClick={() => handleModeChangeInternal('union')}
               className={cn(
-                'text-[9px] font-bold px-1.5 py-1 transition-all duration-200 cursor-pointer i18n-expand-fit',
+                'text-[9px] font-bold px-1.5 py-1 transition-all duration-200 cursor-pointer min-w-0 truncate whitespace-nowrap',
                 unionMode === 'union'
                   ? 'bg-primary/20 text-primary'
                   : 'bg-transparent text-muted-foreground hover:bg-muted/50'
@@ -1628,9 +1634,11 @@ const DimensionTreeSidebarInner: React.FC<DimensionTreeSidebarProps> = ({
               {t('并集')}
             </button>
             <button
+              type="button"
+              title={t('交集')}
               onClick={() => handleModeChangeInternal('intersection')}
               className={cn(
-                'text-[9px] font-bold px-1.5 py-1 transition-all duration-200 cursor-pointer i18n-expand-fit',
+                'text-[9px] font-bold px-1.5 py-1 transition-all duration-200 cursor-pointer min-w-0 truncate whitespace-nowrap',
                 unionMode === 'intersection'
                   ? 'bg-primary/20 text-primary'
                   : 'bg-transparent text-muted-foreground hover:bg-muted/50'

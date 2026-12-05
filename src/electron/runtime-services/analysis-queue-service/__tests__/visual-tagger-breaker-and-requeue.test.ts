@@ -4,13 +4,13 @@ import { GENESIS_V1_SCHEMA } from '../../database/database'
 import { QueueDao } from '../../database/dao/queue-dao'
 import { VisualTaggerStateDao } from '../../database/dao/visual-tagger-state-dao'
 import { OmniPerceptionHttpError } from '../../system/omni-service/types'
-import { classifyVisualPerceptionError, isTransientInfraError } from '../file-processor/analysis-error-classifier'
+import {
+  classifyVisualPerceptionError,
+  isTransientInfraError
+} from '../file-processor/analysis-error-classifier'
 import { executeSingleVideoSegment } from '../file-processor/video-segment-executor'
 import { VideoSegmentBackfillWorker } from '../video-segment-backfill-worker'
-import {
-  isVisualMediaExtensionOrPath,
-  VisualTaggerCoordinator
-} from '../visual-tagger-coordinator'
+import { isVisualMediaExtensionOrPath, VisualTaggerCoordinator } from '../visual-tagger-coordinator'
 
 function seedTestQueueAndSegments(db: Database.Database): void {
   db.exec(GENESIS_V1_SCHEMA)
@@ -221,6 +221,7 @@ describe('Ticket 09: 409 状态机对账、N=3 视觉熔断、422 隔离与单�
       getWorkspaceIdsWithPendingVideoSegments: () => [],
       getPendingVideoSegmentsForWorkspace: () => [],
       getWorkspacePendingBackfillVideos: () => [],
+      resetFailedVideoSegmentsForWorkspace: () => 0,
       getVideoSegments: () => []
     })
 
@@ -249,7 +250,8 @@ describe('Ticket 09: 409 状态机对账、N=3 视觉熔断、422 隔离与单�
           markVideoSegmentProcessing: () => true,
           markVideoSegmentCompleted: vi.fn(),
           markVideoSegmentFailedOrPending: vi.fn(),
-          recordVideoSegmentVisualFailureTx: args => dao.recordVideoSegmentVisualFailureTx(args),
+          recordVideoSegmentVisualFailureTx: (args: any) =>
+            dao.recordVideoSegmentVisualFailureTx(args),
           rollbackVideoSegmentProcessing: vi.fn(),
           replaceVideoChunksInRange: vi.fn(),
           markVideoChunksVectorSaved: vi.fn(),
@@ -272,10 +274,14 @@ describe('Ticket 09: 409 状态机对账、N=3 视觉熔断、422 隔离与单�
     expect(segRes.outcome).toBe('failed')
     expect(segRes.reason).toBe('INPUT_REJECTED')
     const seg0 = db
-      .prepare(`SELECT status FROM file_video_segments WHERE file_id = 'fp_vid_1' AND segment_index = 0`)
+      .prepare(
+        `SELECT status FROM file_video_segments WHERE file_id = 'fp_vid_1' AND segment_index = 0`
+      )
       .get() as { status: string }
     const seg1 = db
-      .prepare(`SELECT status, failure_code FROM file_video_segments WHERE file_id = 'fp_vid_1' AND segment_index = 1`)
+      .prepare(
+        `SELECT status, failure_code FROM file_video_segments WHERE file_id = 'fp_vid_1' AND segment_index = 1`
+      )
       .get() as { status: string; failure_code: string }
     expect(seg0.status).toBe('completed')
     expect(seg1.status).toBe('failed')
@@ -501,12 +507,14 @@ describe('Ticket 09: 409 状态机对账、N=3 视觉熔断、422 隔离与单�
     })
 
     // 3. HTTP 422 INPUT_REJECTED
-    fakeService.omniFetch = vi.fn().mockResolvedValue(
-      new Response(
-        JSON.stringify({ error: { code: 'INPUT_REJECTED', message: 'corrupt image' } }),
-        { status: 422, headers: { 'Content-Type': 'application/json' } }
+    fakeService.omniFetch = vi
+      .fn()
+      .mockResolvedValue(
+        new Response(
+          JSON.stringify({ error: { code: 'INPUT_REJECTED', message: 'corrupt image' } }),
+          { status: 422, headers: { 'Content-Type': 'application/json' } }
+        )
       )
-    )
     await expect(fakeService.extractVisualTags('/tmp/c.jpg')).rejects.toMatchObject({
       name: 'OmniPerceptionHttpError',
       status: 422,

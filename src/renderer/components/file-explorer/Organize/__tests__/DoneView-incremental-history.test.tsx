@@ -92,7 +92,7 @@ describe('DoneView 增量历史文件防蒸发回归测试 (#139)', () => {
       draftTree: [],
       finalTree: [],
       unmatchedCount: 0,
-      matchThreshold: 0.5,
+      thresholdScore: 0.5,
       maxCandidatesPerFile: 1,
       userPinnedFileMap: new Map(),
       rescuePinnedFileMap: new Map(),
@@ -263,7 +263,7 @@ describe('DoneView 增量历史文件防蒸发回归测试 (#139)', () => {
 
     // 1. 删除含历史文件的「设计素材」目录
     await act(async () => {
-      await result.current.executeDeleteTreeNode('设计素材')
+      await result.current.executeDeleteTreeNode('设计素材', '设计素材')
     })
 
     const stateAfterDelete = useOrganizeStore.getState()

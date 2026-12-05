@@ -59,8 +59,8 @@ describe('Ticket 07: 单飞冷启动加载协程与四态屏障', () => {
     mockEngineBridge = {
       isProcessTreeExited: vi.fn(() => false),
       stopProcessTree: vi.fn(async () => {}),
-      forceKillOldGeneration: vi.fn(async () => 'killed'),
-      awaitProcessTreeExit: vi.fn(async () => 'exited'),
+      forceKillOldGeneration: vi.fn(async () => 'killed' as const),
+      awaitProcessTreeExit: vi.fn(async () => 'exited' as const),
       loadModel: vi.fn(async (_targetId, _modelId, _options) => {
         return {
           identity: {

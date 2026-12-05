@@ -273,7 +273,7 @@ describe('Plugin Shared SSOT Convergence & M5-TTS Spec Tests (TC-SSOT-01~36)', (
 
       PluginPathResolver.initialize(pluginsRoot)
       modularResourceService.setPluginsRootDirForTesting(pluginsRoot)
-      const service = new VoiceArchiveService()
+      const service = new (VoiceArchiveService as any)()
       service.invalidatePresetVoicesCache()
 
       const voices = await service.getPresetVoices('tts_m5_onnx')
@@ -313,7 +313,7 @@ describe('Plugin Shared SSOT Convergence & M5-TTS Spec Tests (TC-SSOT-01~36)', (
 
       PluginPathResolver.initialize(pluginsRoot)
       modularResourceService.setPluginsRootDirForTesting(pluginsRoot)
-      const service = new VoiceArchiveService()
+      const service = new (VoiceArchiveService as any)()
       service.invalidatePresetVoicesCache()
 
       const voices = await service.getPresetVoices('tts_m5_onnx')

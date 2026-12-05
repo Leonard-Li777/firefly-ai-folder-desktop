@@ -102,13 +102,19 @@ export class LocalWorkflowService {
         presetVersion: CURRENT_WORKFLOW_PRESET_VERSION,
         workflowId: resolvedWorkflowId,
         customExcludeRules:
-          (unifiedConfig as any)?.customExcludeRules ||
-          (manifest.filterMode === 'blacklist' ? manifest.filterPatterns || [] : []),
+          Array.isArray((unifiedConfig as any)?.customExcludeRules) &&
+          (unifiedConfig as any).customExcludeRules.length > 0
+            ? (unifiedConfig as any).customExcludeRules
+            : manifest.filterMode === 'blacklist'
+              ? manifest.filterPatterns || []
+              : [],
         customIncludeRules:
-          (unifiedConfig as any)?.customIncludeRules ||
-          (manifest.filterMode === 'whitelist'
-            ? manifest.whitelistPatterns || manifest.filterPatterns || []
-            : []),
+          Array.isArray((unifiedConfig as any)?.customIncludeRules) &&
+          (unifiedConfig as any).customIncludeRules.length > 0
+            ? (unifiedConfig as any).customIncludeRules
+            : manifest.filterMode === 'whitelist'
+              ? manifest.whitelistPatterns || manifest.filterPatterns || []
+              : [],
         baseAIConfig: sanitized.baseAIConfig,
         workflowPluginDefaults,
         advancedAIPrompts: (unifiedConfig as any)?.advancedAIPrompts || undefined,

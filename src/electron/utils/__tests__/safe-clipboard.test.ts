@@ -81,7 +81,7 @@ describe('safeClipboard 跨版本平滑适配层', () => {
 
       await safeClipboard.writeFiles([filePath])
 
-      expect(electron.clipboard.writeBuffer).toHaveBeenCalledWith(
+      expect((electron.clipboard as any).writeBuffer).toHaveBeenCalledWith(
         'text/uri-list',
         Buffer.from(expectedUri)
       )

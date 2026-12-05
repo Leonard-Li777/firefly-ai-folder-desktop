@@ -95,7 +95,7 @@ describe('全站 Surface 语义背景层级守卫', () => {
       ],
       ['components/file-explorer/GlobalSearchOverlay/index.tsx', '--surface-toolbar'],
       ['components/file-explorer/RealDirectory.tsx', '--surface-list'],
-      ['components/settings/WorkspaceSettingsDialog.tsx', '--surface-inspector'],
+      ['components/settings/WorkspaceSettingsDialog.tsx', 'bg-background dark:bg-card'],
       ['components/settings/workspace/ContentExtractionTab.tsx', 'bg-card'],
       ['components/settings/workspace/WorkspacePendingBackfillTab.tsx', '--surface-panel-header'],
       ['components/settings/workspace/WorkspaceConfigAuditTab.tsx', '--surface-panel-header']

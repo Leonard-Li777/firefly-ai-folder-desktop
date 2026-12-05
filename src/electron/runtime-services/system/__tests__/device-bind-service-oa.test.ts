@@ -84,8 +84,7 @@ vi.mock('../../../main/worktree-env', async importOriginal => {
     ...actual,
     resolveAppRegion: () => 'cn',
     resolveAuthTargetRegion: () => 'cn',
-    isRegionConfirmed: () => true,
-    getCurrentAuthAttempt: () => null
+    isRegionConfirmed: () => true
   }
 })
 

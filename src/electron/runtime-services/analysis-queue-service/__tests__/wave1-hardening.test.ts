@@ -24,7 +24,7 @@ vi.mock('electron-conf', () => ({
   }
 }))
 
-const mockPreResolveControlledCandidates = vi.fn(async () => {})
+const mockPreResolveControlledCandidates = vi.fn(async (..._args: any[]) => {})
 
 vi.mock('@pro', () => ({
   preResolveControlledCandidates: (...args: any[]) => mockPreResolveControlledCandidates(...args)

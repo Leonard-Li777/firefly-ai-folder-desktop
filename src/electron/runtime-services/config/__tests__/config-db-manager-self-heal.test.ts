@@ -456,9 +456,8 @@ describe('Ticket 04: ConfigDbManager 空库自愈补译、单飞、代际围栏�
       const mgr = ConfigDbManager.getInstance()
       const pathSpy = vi
         .spyOn(mgr as any, 'getConfigFilePath')
-        .mockImplementation((name: string) =>
-          name === 'local_workflow_zh-CN.json' ? wfPath : path.join(tmpDir, name)
-        )
+        .mockImplementation(((name: string) =>
+          name === 'local_workflow_zh-CN.json' ? wfPath : path.join(tmpDir, name)) as any)
       const upsertSpy = vi.spyOn(LocalWorkflowDao.prototype, 'upsert')
 
       // 首次导入：应执行 upsert 并写入 LOCAL_WORKFLOWS_SEED_STAMP
@@ -529,9 +528,8 @@ describe('Ticket 04: ConfigDbManager 空库自愈补译、单飞、代际围栏�
         ]),
         'utf-8'
       )
-      pathSpy.mockImplementation((name: string) =>
-        name === 'local_workflow_en-US.json' ? enPath : path.join(tmpDir, name)
-      )
+      pathSpy.mockImplementation(((name: string) =>
+        name === 'local_workflow_en-US.json' ? enPath : path.join(tmpDir, name)) as any)
       ;(mgr as any).loadInitialLocalWorkflowsToDb(db, 'en-US')
       expect(upsertSpy).toHaveBeenCalledTimes(2)
 

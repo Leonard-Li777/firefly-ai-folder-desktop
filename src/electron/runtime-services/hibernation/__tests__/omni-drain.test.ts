@@ -49,6 +49,7 @@ describe('Ticket 10: Omni 端侧模型 Session 动态排空与内存释放', () 
     it('成功发出 DELETE 请求并正确解析 releasedBytes', async () => {
       const mockResult: OmniModuleDrainResult = {
         success: true,
+        status: 'unloaded',
         releasedBytes: 250 * 1024 * 1024,
         message: 'session_unloaded'
       }
@@ -185,7 +186,7 @@ describe('Ticket 10: Omni 端侧模型 Session 动态排空与内存释放', () 
       }
 
       mockEngineBridge = {
-        currentIdentity: vi.fn(() => null),
+        currentIdentity: vi.fn(() => undefined),
         stopServiceBounded: vi.fn().mockResolvedValue({ success: true }),
         isModelLoaded: vi.fn().mockResolvedValue(true),
         onEngineExit: vi.fn(() => () => {}),
@@ -199,13 +200,13 @@ describe('Ticket 10: Omni 端侧模型 Session 动态排空与内存释放', () 
           residentBytes: 0,
           serviceReachable: true
         })
-      }
+      } as any
 
       mockPowerMonitor = {
         on: vi.fn(),
         off: vi.fn(),
         emit: vi.fn()
-      }
+      } as any
 
       coordinator = new ModuleHibernationCoordinator({
         runtimeStore: mockStore,
@@ -214,11 +215,11 @@ describe('Ticket 10: Omni 端侧模型 Session 动态排空与内存释放', () 
         powerMonitor: mockPowerMonitor,
         getFreeMemory: () => 16 * 1024 * 1024 * 1024,
         getTotalMemory: () => 32 * 1024 * 1024 * 1024
-      })
+      } as any)
     })
 
     it('排空 Omni 模块时正确调用 drainOmniModule，并记录 lastReleasedBytes', async () => {
-      await coordinator.drainModuleTwoStage('pocket-cpu-int8-onnx', 'test_drain_omni')
+      await (coordinator as any).drainModuleTwoStage('pocket-cpu-int8-onnx', 'test_drain_omni')
 
       expect(mockEngineBridge.drainOmniModule).toHaveBeenCalledWith(
         'pocket-cpu-int8-onnx',

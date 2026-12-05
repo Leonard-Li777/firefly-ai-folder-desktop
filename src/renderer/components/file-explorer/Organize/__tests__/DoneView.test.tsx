@@ -150,6 +150,8 @@ describe('DoneView Component & Filtering logic', () => {
         files: [
           {
             id: 101,
+            fileId: 101,
+            fileFingerprint: 'fp-101',
             name: '待找补.pdf',
             relativePath: '待找补.pdf'
           }

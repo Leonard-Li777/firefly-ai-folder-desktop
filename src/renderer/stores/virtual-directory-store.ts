@@ -169,7 +169,11 @@ function buildTagTopology(groups: DimensionGroup[]): Map<string, TagTopologyNode
       topology.set(tagCode, {
         code: tagCode,
         name: tag.tagValue,
-        parentCode: tag.viaParentCode || (tag as any).parentCode || dimCode,
+        parentCode:
+          tag.viaParentCode ||
+          (tag as any).parentCode ||
+          (Array.isArray(tag.parentCodes) ? tag.parentCodes[0] : undefined) ||
+          dimCode,
         // 子标签自身的 isMultiSelect 控制其子节点；同父互斥由父节点的 isMultiSelect 决定
         isMultiSelect: tag.isMultiSelect === true,
         dimensionCode: dimCode,

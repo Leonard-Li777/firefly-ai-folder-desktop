@@ -97,7 +97,9 @@ describe('Ticket 03: IHibernationTargetAdapter、代际围栏与 TtsStreamSessio
   })
 
   it('状态码映射矩阵：仅可达 Omni 非预期 5xx 累 crashStreak，503 MODULE_NOT_INSTALLED/409/404/unreachable 均豁免', async () => {
-    expect(classifyOmniModuleLoadHttpResponse('tts-m5-onnx', 200, { residentBytes: 12345 })).toEqual({
+    expect(
+      classifyOmniModuleLoadHttpResponse('tts-m5-onnx', 200, { residentBytes: 12345 })
+    ).toEqual({
       outcome: 'ok',
       residentBytes: 12345,
       httpStatus: 200
@@ -126,14 +128,19 @@ describe('Ticket 03: IHibernationTargetAdapter、代际围栏与 TtsStreamSessio
     const bridge: IEngineBridgeService = {
       isProcessTreeExited: vi.fn(() => true),
       stopProcessTree: vi.fn(async () => {}),
-      forceKillOldGeneration: vi.fn(async () => 'no_handle'),
-      awaitProcessTreeExit: vi.fn(async () => 'exited'),
+      forceKillOldGeneration: vi.fn(async () => 'no_handle' as const),
+      awaitProcessTreeExit: vi.fn(async () => 'exited' as const),
       loadOmniModule: vi
         .fn()
         .mockResolvedValueOnce({ outcome: 'not_installed', residentBytes: 0, httpStatus: 503 })
         .mockResolvedValueOnce({ outcome: 'aborted', residentBytes: 0, httpStatus: 409 })
         .mockResolvedValueOnce({ outcome: 'unreachable', residentBytes: 0, httpStatus: 404 })
-        .mockResolvedValueOnce({ outcome: 'failed', residentBytes: 0, httpStatus: 500, error: 'ONNX_BOOM' })
+        .mockResolvedValueOnce({
+          outcome: 'failed',
+          residentBytes: 0,
+          httpStatus: 500,
+          error: 'ONNX_BOOM'
+        })
     }
 
     const coordinator = new ModuleHibernationCoordinator({
@@ -151,20 +158,26 @@ describe('Ticket 03: IHibernationTargetAdapter、代际围栏与 TtsStreamSessio
     // 1) 503 not_installed -> 不计 crashStreak
     await expect(
       coordinator.withHibernationGate({ targetId: 'tts-m5-onnx' }, async () => {})
-    ).rejects.toSatisfy((e: any) => e instanceof HibernationGateAbortedError && e.code === 'MODULE_NOT_INSTALLED')
+    ).rejects.toSatisfy(
+      (e: any) => e instanceof HibernationGateAbortedError && e.code === 'MODULE_NOT_INSTALLED'
+    )
     expect(storeMap.get('tts-m5-onnx')!.crashStreak).toBe(0)
 
     // 2) 409 aborted -> 回归 hibernated，不计 crashStreak
     await expect(
       coordinator.withHibernationGate({ targetId: 'tts-m5-onnx' }, async () => {})
-    ).rejects.toSatisfy((e: any) => e instanceof HibernationGateAbortedError && e.code === 'LOAD_ABORTED')
+    ).rejects.toSatisfy(
+      (e: any) => e instanceof HibernationGateAbortedError && e.code === 'LOAD_ABORTED'
+    )
     expect(storeMap.get('tts-m5-onnx')!.state).toBe('hibernated')
     expect(storeMap.get('tts-m5-onnx')!.crashStreak).toBe(0)
 
     // 3) 404 unreachable -> 不计 crashStreak
     await expect(
       coordinator.withHibernationGate({ targetId: 'tts-m5-onnx' }, async () => {})
-    ).rejects.toSatisfy((e: any) => e instanceof HibernationGateAbortedError && e.code === 'SERVICE_UNAVAILABLE')
+    ).rejects.toSatisfy(
+      (e: any) => e instanceof HibernationGateAbortedError && e.code === 'SERVICE_UNAVAILABLE'
+    )
     expect(storeMap.get('tts-m5-onnx')!.crashStreak).toBe(0)
 
     // 4) 可达 500 -> 计入 crashStreak，且绝不误调用 forceKillOldGeneration / 写 blockedUnloadNoHandle
@@ -186,8 +199,8 @@ describe('Ticket 03: IHibernationTargetAdapter、代际围栏与 TtsStreamSessio
     const bridge: IEngineBridgeService = {
       isProcessTreeExited: vi.fn(() => true),
       stopProcessTree: vi.fn(async () => {}),
-      forceKillOldGeneration: vi.fn(async () => 'killed'),
-      awaitProcessTreeExit: vi.fn(async () => 'exited'),
+      forceKillOldGeneration: vi.fn(async () => 'killed' as const),
+      awaitProcessTreeExit: vi.fn(async () => 'exited' as const),
       loadOmniModule: vi
         .fn()
         .mockResolvedValueOnce({ outcome: 'ok', residentBytes: 315 * 1024 * 1024, httpStatus: 200 })
@@ -201,7 +214,7 @@ describe('Ticket 03: IHibernationTargetAdapter、代际围栏与 TtsStreamSessio
         loaded: false,
         residentBytes: 0,
         serviceReachable: false,
-        probeStatus: 'timeout'
+        probeStatus: 'timeout' as const
       }))
     }
 
@@ -258,10 +271,10 @@ describe('Ticket 03: IHibernationTargetAdapter、代际围栏与 TtsStreamSessio
       engineBridgeService: {
         isProcessTreeExited: vi.fn(() => true),
         stopProcessTree: vi.fn(async () => {}),
-        forceKillOldGeneration: vi.fn(async () => 'killed'),
-        awaitProcessTreeExit: vi.fn(async () => 'exited'),
+        forceKillOldGeneration: vi.fn(async () => 'killed' as const),
+        awaitProcessTreeExit: vi.fn(async () => 'exited' as const),
         loadOmniModule: vi.fn(async () => ({
-          outcome: 'ok',
+          outcome: 'ok' as const,
           residentBytes: 450 * 1024 * 1024
         }))
       }
@@ -307,21 +320,23 @@ describe('Ticket 03: IHibernationTargetAdapter、代际围栏与 TtsStreamSessio
 
     let firstStreamCallbacks: any
     let streamCount = 0
-    vi.spyOn(omniClient, 'startTTSStream').mockImplementation(async (_params, callbacks, signal) => {
-      const idx = ++streamCount
-      signal?.addEventListener('abort', () => {
-        abortedSignals.push(`stream_${idx}:${String(signal.reason)}`)
-      })
-      if (idx === 1) {
-        firstStreamCallbacks = callbacks
+    vi.spyOn(omniClient, 'startTTSStream').mockImplementation(
+      async (_params, callbacks, signal) => {
+        const idx = ++streamCount
+        signal?.addEventListener('abort', () => {
+          abortedSignals.push(`stream_${idx}:${String(signal.reason)}`)
+        })
+        if (idx === 1) {
+          firstStreamCallbacks = callbacks
+        }
+        return {
+          sessionId: `sess_${idx}`,
+          pause: vi.fn(),
+          resume: vi.fn(),
+          abort: vi.fn()
+        }
       }
-      return {
-        sessionId: `sess_${idx}`,
-        pause: vi.fn(),
-        resume: vi.fn(),
-        abort: vi.fn()
-      }
-    })
+    )
 
     const fakeSender = new EventEmitter() as any
     fakeSender.isDestroyed = () => false
@@ -351,10 +366,7 @@ describe('Ticket 03: IHibernationTargetAdapter、代际围栏与 TtsStreamSessio
     // 模拟 180 秒连续心跳续期（每 30 秒推进+发送心跳）：租约绝不过期泄漏
     for (let t = 0; t < 6; t++) {
       await vi.advanceTimersByTimeAsync(30_000)
-      heartbeatListener(
-        { sender: fakeSender },
-        { sessionId: 'sess_1', bufferedSeconds: 2.0 }
-      )
+      heartbeatListener({ sender: fakeSender }, { sessionId: 'sess_1', bufferedSeconds: 2.0 })
       expect(session1.terminated).toBe(false)
       expect(
         moduleHibernationCoordinator.getLeaseRegistry()!.countActiveByTarget('tts-m5-onnx')

@@ -324,12 +324,16 @@ describe('SLICE-08: RuntimeContextStore & 补丁通道显式错误上报', () =>
     expect(useWorkspaceRuntimeContext.getState().snapshot?.contextEpoch).toBe(5)
 
     // 乱序旧 epoch 必须被忽略
-    listener?.(makeSnapshot({ contextEpoch: 3, generativeAiEnabled: false }))
+    ;(listener as ((s: any) => void) | null)?.(
+      makeSnapshot({ contextEpoch: 3, generativeAiEnabled: false })
+    )
     expect(useWorkspaceRuntimeContext.getState().snapshot?.contextEpoch).toBe(5)
     expect(useWorkspaceRuntimeContext.getState().snapshot?.generativeAiEnabled).toBe(true)
 
     // 更高 epoch 生效
-    listener?.(makeSnapshot({ contextEpoch: 6, generativeAiEnabled: false, recoverableCount: 12 }))
+    ;(listener as ((s: any) => void) | null)?.(
+      makeSnapshot({ contextEpoch: 6, generativeAiEnabled: false, recoverableCount: 12 })
+    )
     expect(useWorkspaceRuntimeContext.getState().snapshot?.contextEpoch).toBe(6)
     expect(useWorkspaceRuntimeContext.getState().snapshot?.recoverableCount).toBe(12)
   })
@@ -518,12 +522,13 @@ describe('SLICE-08 Round 1 审查修复回归', () => {
   it('WorkspacePluginsTab：user_custom + degraded 仅显示 1 个恢复默认按钮，且期望值正确显示「开启」', () => {
     const plugins: Record<string, ResolvedPluginTriState> = {
       asr_sensevoice_onnx: {
+        pluginId: 'asr_sensevoice_onnx',
         effectiveValue: false,
         origin: 'user_custom',
         applicability: 'degraded',
         degradationReason: 'global_plugin_not_installed',
         workflowRecommendation: 'workflow_default_off',
-        globalAvailability: 'available'
+        availability: 'approved'
       }
     }
     render(<WorkspacePluginsTab workspaceId={1} plugins={plugins} hasBoundWorkflow={true} />)

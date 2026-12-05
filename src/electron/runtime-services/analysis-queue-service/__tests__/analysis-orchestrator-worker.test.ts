@@ -46,7 +46,7 @@ const {
     markFileAnalyzed: vi.fn<(wsId: number, p: string) => Promise<void>>(async () => {}),
     findRootWorkspaceDirectory: vi.fn(async () => ({ id: 1 }))
   },
-  mockSolidifyCanonicalForTerminal: vi.fn(async () => {}),
+  mockSolidifyCanonicalForTerminal: vi.fn(async (..._args: any[]) => {}),
   mockQueueFtsSync: vi.fn(),
   mockCloudSyncTrigger: vi.fn()
 }))

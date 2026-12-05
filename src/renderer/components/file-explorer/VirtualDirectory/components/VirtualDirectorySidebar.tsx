@@ -152,7 +152,7 @@ export const VirtualDirectorySidebar: React.FC<VirtualDirectorySidebarProps> = R
               setActiveItem(selectedNode)
             }}
             className={cn(
-              'flex-1 text-xs px-2 font-medium transition-colors text-center cursor-pointer relative block h-full leading-[44px] i18n-truncate',
+              'flex-1 min-w-0 text-xs px-2 font-medium transition-colors text-center cursor-pointer relative block h-full leading-[44px] truncate i18n-truncate',
               vdirSidebarTab === 'directory'
                 ? 'text-primary font-semibold border-b-2 border-primary -mb-px'
                 : 'text-muted-foreground hover:text-foreground'
@@ -168,7 +168,7 @@ export const VirtualDirectorySidebar: React.FC<VirtualDirectorySidebarProps> = R
               setActiveItem(null)
             }}
             className={cn(
-              'flex-1 text-xs px-2 font-medium transition-colors text-center cursor-pointer relative block h-full leading-[44px] i18n-truncate',
+              'flex-1 min-w-0 text-xs px-2 font-medium transition-colors text-center cursor-pointer relative block h-full leading-[44px] truncate i18n-truncate',
               vdirSidebarTab === 'dimensions'
                 ? 'text-primary font-semibold border-b-2 border-primary -mb-px'
                 : 'text-muted-foreground hover:text-foreground'

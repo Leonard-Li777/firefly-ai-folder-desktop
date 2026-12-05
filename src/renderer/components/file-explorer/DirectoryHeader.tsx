@@ -887,7 +887,7 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
                               size="sm"
                               variant={configStatus.bound ? 'outline' : 'default'}
                               className={cn(
-                                'h-8 px-2.5 text-xs font-semibold gap-1.5 cursor-pointer',
+                                'h-8 w-full min-w-0 overflow-hidden px-2.5 text-xs font-semibold gap-1.5 cursor-pointer',
                                 configStatus.bound
                                   ? 'border-primary/25 bg-primary/8 text-primary hover:bg-primary/15 hover:text-primary hover:border-primary/40 shadow-none dark:border-primary/25 dark:bg-primary/10'
                                   : 'bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm'
@@ -909,14 +909,14 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
                                   : t('打开向导为这个文件夹挑选合适的整理方案')
                               }
                             >
-                              <MaterialIcon icon="auto_awesome" className="text-sm" />
-                              <span>
+                              <MaterialIcon icon="auto_awesome" className="text-sm shrink-0" />
+                              <span className="truncate">
                                 {configStatus.bound ? t('重新绑定工作流') : t('工作流向导')}
                               </span>
                             </Button>
                             <Button
                               size="sm"
-                              className="h-8 px-2.5 text-xs font-semibold gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm cursor-pointer"
+                              className="h-8 w-full min-w-0 overflow-hidden px-2.5 text-xs font-semibold gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm cursor-pointer"
                               onMouseEnter={prefetchWorkspaceSettingsDialog}
                               onFocus={prefetchWorkspaceSettingsDialog}
                               onClick={() => {
@@ -929,8 +929,8 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
                               }}
                               title={t('修改当前文件夹的分析选项、过滤规则与目录维护')}
                             >
-                              <MaterialIcon icon="tune" className="text-sm" />
-                              <span>{t('工作目录设置')}</span>
+                              <MaterialIcon icon="tune" className="text-sm shrink-0" />
+                              <span className="truncate">{t('工作目录设置')}</span>
                             </Button>
                           </div>
                         )}
