@@ -366,7 +366,7 @@
       "ru-RU": "80508f14"
     }
   },
-  "萤核智能文件夹由海眼（seaeye）历时两年全职独立打磨，仍在持续进化中，欢迎随时交流与反馈。": {
+  "萤核智能文件夹由（seaeye）历时两年全职独立打磨，仍在持续进化中，欢迎随时交流与反馈。": {
     "en-US": "Firefly AI Folder was independently polished by seaeye over two years of full-time work. It is still evolving. We welcome communication and feedback at any time.",
     "es-ES": "Firefly AI Folder fue pulida de forma independiente por seaeye durante dos años de trabajo a tiempo completo. Todavía está evolucionando. Agradecemos la comunicación y los comentarios en cualquier momento.",
     "ar-EG": "تم صقل Firefly AI Folder بشكل مستقل بواسطة seaeye على مدار عامين من العمل بدوام كامل. انها لا تزال تتطور. نحن نرحب بالتواصل وردود الفعل في أي وقت.",
@@ -376,7 +376,7 @@
     "de-DE": "Firefly AI Folder wurde von seaeye in zwei Jahren Vollzeitarbeit unabhängig verfeinert. Es entwickelt sich immer noch weiter. Wir freuen uns jederzeit über Kommunikation und Feedback.",
     "fr-FR": "Firefly AI Folder a été peaufiné indépendamment par Seaeye au cours de deux années de travail à temps plein. Il est encore en évolution. Nous apprécions la communication et les commentaires à tout moment.",
     "ko-KR": "Firefly AI Folder는 Seaeye가 2년 동안 정규 작업을 통해 독립적으로 다듬었습니다. 그것은 아직도 진화하고 있습니다. 언제든지 소통과 피드백을 환영합니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(12820-12888)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(12820-12886)"],
     "$id": 35059
   },
   "桌面端核心业务逻辑基于 CC BY-NC-SA 4.0 协议开源发布": {
@@ -389,7 +389,7 @@
     "de-DE": "Die Kerngeschäftslogik des Desktops wird als Open Source basierend auf der CC BY-NC-SA 4.0-Vereinbarung veröffentlicht.",
     "fr-FR": "La logique métier de base du bureau est publiée en open source sur la base de l'accord CC BY-NC-SA 4.0.",
     "ko-KR": "데스크탑의 핵심 비즈니스 로직은 CC BY-NC-SA 4.0 계약을 기반으로 오픈소스로 공개됩니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(13089-13127)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(13087-13125)"],
     "$id": 35060
   },
   "© 2026 萤核智能文件夹. All rights reserved.": {
@@ -402,7 +402,7 @@
     "de-DE": "© 2026 Firefly AI Folder. Alle Rechte vorbehalten.",
     "fr-FR": "© 2026 Firefly AI Folder. Tous droits réservés.",
     "ko-KR": "© 2026 Firefly AI Folder. 모든 권리 보유.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(13208-13248)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(13206-13246)"],
     "$id": 35061
   },
   "隐私与安全承诺": {
@@ -415,7 +415,7 @@
     "de-DE": "Datenschutz- und Sicherheitsverpflichtung",
     "fr-FR": "Engagement en matière de confidentialité et de sécurité",
     "ko-KR": "개인정보 보호 및 보안에 대한 약속",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(13849-13860)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(13847-13858)"],
     "$id": 35062
   },
   "本地优先分析：私有目录所有分析均在本地完成，不上传任何文件内容与分析记录": {
@@ -428,7 +428,7 @@
     "de-DE": "Lokale Prioritätsanalyse: Alle Analysen privater Verzeichnisse werden lokal durchgeführt und es werden keine Dateiinhalte oder Analysedatensätze hochgeladen.",
     "fr-FR": "Analyse prioritaire locale : toutes les analyses des répertoires privés sont effectuées localement et aucun contenu de fichier ou enregistrement d'analyse n'est téléchargé.",
     "ko-KR": "로컬 우선순위 분석: 개인 디렉토리에 대한 모든 분석은 로컬에서 완료되며 파일 내용이나 분석 기록은 업로드되지 않습니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(14006-14046)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(14004-14044)"],
     "$id": 35063
   },
   "原始文件零破坏：通过虚拟目录树智能归档，绝不擅自移动或篡改磁盘原文件": {
@@ -441,7 +441,7 @@
     "de-DE": "Kein Schaden an Originaldateien: Intelligente Archivierung durch virtuelle Verzeichnisbäume, niemals unbefugtes Verschieben oder Manipulieren von Originaldateien auf der Festplatte",
     "fr-FR": "Aucun dommage aux fichiers d'origine : archivage intelligent via des arborescences de répertoires virtuels, sans jamais déplacer ni altérer les fichiers du disque d'origine sans autorisation",
     "ko-KR": "원본 파일 손상 없음: 가상 디렉터리 트리를 통한 지능적인 보관, 승인 없이 원본 디스크 파일을 이동하거나 변조하지 않음",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(14065-14103)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(14063-14101)"],
     "$id": 35064
   },
   "最小化诊断日志：仅收集必要的脱敏异常信息，用于排查故障与持续优化体验": {
@@ -454,7 +454,7 @@
     "de-DE": "Minimieren Sie Diagnoseprotokolle: Sammeln Sie nur die erforderlichen desensibilisierten Ausnahmeinformationen zur Fehlerbehebung und kontinuierlichen Optimierung des Erlebnisses",
     "fr-FR": "Réduisez les journaux de diagnostic : collectez uniquement les informations d'exception désensibilisées nécessaires au dépannage et à l'optimisation continue de l'expérience.",
     "ko-KR": "진단 로그 최소화: 문제 해결 및 지속적인 경험 최적화를 위해 필요한 둔감한 예외 정보만 수집합니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(14122-14160)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(14120-14158)"],
     "$id": 35065
   },
   "数据绝不外泄：绝不向任何第三方共享用户数据，核心业务逻辑开源可审查": {
@@ -467,7 +467,7 @@
     "de-DE": "Daten werden niemals verloren gehen: Benutzerdaten werden niemals an Dritte weitergegeben, und die Kerngeschäftslogik ist Open Source und kann überprüft werden.",
     "fr-FR": "Les données ne seront jamais divulguées : les données des utilisateurs ne seront jamais partagées avec des tiers et la logique métier de base est open source et peut être révisée.",
     "ko-KR": "데이터는 절대 유출되지 않습니다. 사용자 데이터는 제3자와 절대 공유되지 않으며 핵심 비즈니스 로직은 오픈 소스이며 검토될 수 있습니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(14179-14216)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(14177-14214)"],
     "$id": 35066
   },
   "支持离线运行：企业版支持纯内网完全离线部署，满足高安全合规场景": {
@@ -480,7 +480,7 @@
     "de-DE": "Unterstützung des Offline-Betriebs: Die Unternehmensversion unterstützt die vollständige Offline-Bereitstellung im reinen Intranet, um hohe Sicherheits-Compliance-Szenarien zu erfüllen",
     "fr-FR": "Prise en charge du fonctionnement hors ligne : la version entreprise prend en charge un déploiement hors ligne complet sur un intranet pur pour répondre aux scénarios de conformité de haute sécurité.",
     "ko-KR": "오프라인 작업 지원: 엔터프라이즈 버전은 높은 보안 규정 준수 시나리오를 충족하기 위해 순수 인트라넷에서 완전한 오프라인 배포를 지원합니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(14235-14270)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(14233-14268)"],
     "$id": 35067
   },
   "开源致谢": {
@@ -493,7 +493,7 @@
     "de-DE": "Danksagungen für Open Source",
     "fr-FR": "Remerciements Open Source",
     "ko-KR": "오픈 소스 감사",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(15169-15177)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(15167-15175)"],
     "$id": 35068
   },
   "Open Source Notices": {
@@ -506,7 +506,7 @@
     "de-DE": "Open Source Notices",
     "fr-FR": "Open Source Notices",
     "ko-KR": "Open Source Notices",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(15353-15376)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(15351-15374)"],
     "$id": 35069
   },
   "感谢以下优秀开源项目与社区的持续贡献（节选部分核心依赖）：": {
@@ -519,7 +519,7 @@
     "de-DE": "Vielen Dank an die folgenden herausragenden Open-Source-Projekte und Communities für ihre kontinuierlichen Beiträge (Auszüge einiger Kernabhängigkeiten):",
     "fr-FR": "Merci aux projets et communautés open source exceptionnels suivants pour leurs contributions continues (extraits de certaines dépendances principales) :",
     "ko-KR": "지속적인 기여를 해주신 다음과 같은 뛰어난 오픈 소스 프로젝트와 커뮤니티에 감사드립니다(일부 핵심 종속성 발췌).",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(15509-15542)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(15507-15540)"],
     "$id": 35070
   },
   "完整依赖清单与许可声明以源码仓库 package.json 及各项目许可证为准。": {
@@ -532,7 +532,7 @@
     "de-DE": "Die vollständige Abhängigkeitsliste und die Lizenzerklärung unterliegen dem Quellcode-Warehouse package.json und jeder Projektlizenz.",
     "fr-FR": "La liste complète des dépendances et la déclaration de licence sont soumises au code source Warehouse package.json et à chaque licence de projet.",
     "ko-KR": "전체 종속성 목록과 라이선스 설명에는 소스 코드 웨어하우스 package.json 및 각 프로젝트 라이선스가 적용됩니다.",
-    "$files": ["src/renderer/components/settings/about-dialog.tsx(16384-16428)"],
+    "$files": ["src/renderer/components/settings/about-dialog.tsx(16382-16426)"],
     "$id": 35071
   },
   "关闭": {
@@ -546,7 +546,7 @@
     "fr-FR": "Fermer",
     "ko-KR": "닫기",
     "$files": [
-      "src/renderer/components/settings/about-dialog.tsx(16783-16789)",
+      "src/renderer/components/settings/about-dialog.tsx(16781-16787)",
       "src/renderer/components/settings/workspace/BasicAIEngineTab.parts.tsx(3314-3320)",
       "src/renderer/components/settings/workspace/ContentExtractionTab.tsx(2827-2833)",
       "src/renderer/components/settings/workspace/ContentExtractionTab.tsx(3371-3377)",

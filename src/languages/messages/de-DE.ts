@@ -11707,6 +11707,8 @@ export default {
   '35097':
     'Nach der Installation der generativen Engine erhalten Sie ein genaueres Inhaltsverständnis und eine intelligentere Organisationserfahrung.',
   '35098': 'Jetzt installieren',
+  '35102':
+    'Lokale Daten wurden aufgrund einer Anomalie gesichert und einige Daten müssen möglicherweise neu synchronisiert werden.',
   '36052': 'UI/UX-Designbibliothek',
   '36059': '03-Design-Token und Variablen',
   '36063': '03-Illustrationen und Aufklebermaterialien',

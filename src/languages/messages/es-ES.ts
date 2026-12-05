@@ -11690,6 +11690,8 @@ export default {
   '35097':
     'Después de instalar el motor generativo, podrá obtener una comprensión del contenido más precisa y una experiencia de organización inteligente.',
   '35098': 'Instalar ahora',
+  '35102':
+    'Se ha realizado una copia de seguridad de los datos locales debido a una anomalía y es posible que sea necesario volver a sincronizar algunos datos.',
   '36052': 'Biblioteca de diseño UI/UX',
   '36059': '03-Token de diseño y variables',
   '36063': '03-Ilustraciones y materiales de pegatinas.',
