@@ -384,17 +384,17 @@ export function DoneView({
     // 双滑块样式已收敛至项目级 Slider 原语（ui/slider.tsx 单一事实源）：
     // thumb 显式定义 + 语义变量进度填充轨道 + 焦点环挂 thumb 伪元素
     return (
-      <div className="border-t border-border/80 bg-muted/5 p-4 space-y-4 shrink-0 mt-3 rounded-xl">
+      <div className="border-t border-border/80 bg-muted/5 p-3 space-y-2.5 shrink-0 mt-2 rounded-xl max-h-[42%] overflow-y-auto">
         {/* 双滑块控制面板：及格线阈值 y 与多目录归属上限 n；flex-wrap 使空间不足时自动换行（不依赖视口断点） */}
-        <div className="flex flex-wrap gap-4 pb-3 border-b border-border/60">
+        <div className="flex flex-wrap gap-3 pb-2.5 border-b border-border/60">
           {/* 及格线阈值滑块 y */}
-          <div className="space-y-1.5 flex-1 min-w-[240px]">
-            <div className="flex items-center justify-between text-xs font-semibold text-foreground/90">
-              <span className="flex items-center gap-1.5">
-                <MaterialIcon icon="tune" className="text-sm text-primary" />
-                <span>{t('及格线阈值')}</span>
+          <div className="space-y-1 flex-1 min-w-[180px]">
+            <div className="flex items-center justify-between gap-2 text-xs font-semibold text-foreground/90">
+              <span className="flex items-center gap-1.5 min-w-0" title={t('及格线阈值')}>
+                <MaterialIcon icon="tune" className="text-sm text-primary shrink-0" />
+                <span className="truncate i18n-truncate">{t('及格线阈值')}</span>
               </span>
-              <span className="text-xs font-bold text-primary font-mono bg-primary/10 px-2 py-0.5 rounded-full border border-primary/20">
+              <span className="text-xs font-bold text-primary font-mono bg-primary/10 px-2 py-0.5 rounded-full border border-primary/20 i18n-expand-fit">
                 {Math.round((thresholdScore ?? 0.4) * 100)}%
               </span>
             </div>
@@ -410,19 +410,22 @@ export function DoneView({
               trackFill={{ type: 'progress', color: 'var(--primary)' }}
               accent="primary"
             />
-            <p className="text-[10px] text-muted-foreground leading-tight">
+            <p
+              className="text-[10px] text-muted-foreground leading-tight truncate"
+              title={t('低于目录准入及格线的文件将实时移入【未归类】')}
+            >
               {t('低于目录准入及格线的文件将实时移入【未归类】')}
             </p>
           </div>
 
           {/* 多目录归属上限滑块 n */}
-          <div className="space-y-1.5 flex-1 min-w-[240px]">
-            <div className="flex items-center justify-between text-xs font-semibold text-foreground/90">
-              <span className="flex items-center gap-1.5">
-                <MaterialIcon icon="layers" className="text-sm text-amber-500" />
-                <span>{t('多目录归属上限')}</span>
+          <div className="space-y-1 flex-1 min-w-[180px]">
+            <div className="flex items-center justify-between gap-2 text-xs font-semibold text-foreground/90">
+              <span className="flex items-center gap-1.5 min-w-0" title={t('多目录归属上限')}>
+                <MaterialIcon icon="layers" className="text-sm text-amber-500 shrink-0" />
+                <span className="truncate i18n-truncate">{t('多目录归属上限')}</span>
               </span>
-              <span className="text-xs font-bold text-amber-600 dark:text-amber-400 font-mono bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">
+              <span className="text-xs font-bold text-amber-600 dark:text-amber-400 font-mono bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20 i18n-expand-fit">
                 {maxCandidatesPerFile || 1} {t('个目录')}
               </span>
             </div>
@@ -438,13 +441,16 @@ export function DoneView({
               trackFill={{ type: 'progress', color: '#f59e0b' }}
               accent="amber"
             />
-            <p className="text-[10px] text-muted-foreground leading-tight">
+            <p
+              className="text-[10px] text-muted-foreground leading-tight truncate"
+              title={t('同一文件语义同时契合多目录时允许展示的最大目录数量')}
+            >
               {t('同一文件语义同时契合多目录时允许展示的最大目录数量')}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-6 flex-wrap">
+        <div className="flex items-center gap-x-4 gap-y-1.5 flex-wrap">
           <label className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer transition-colors select-none">
             <Checkbox
               checked={options.flattenToRoot}
@@ -484,41 +490,49 @@ export function DoneView({
     )
   }
 
+  const classifiedSummaryText = isIncremental
+    ? showPreviousClassified
+      ? t('整理完成，全量共 {count} 个文件已归类', {
+          count: totalClassifiedCount
+        })
+      : t('整理完成，新增 {current} 个，共计 {total} 个文件已归类', {
+          total: totalClassifiedCount,
+          current: currentBatchClassifiedCount
+        })
+    : t('整理完成，共 {count} 个文件已归类', { count: classifiedCount })
+
+  const unmatchedSummaryText =
+    unmatchedCount > 0 ? t('其中 {unmatched} 个文件未归类', { unmatched: unmatchedCount }) : ''
+
   return (
     <div className="h-full flex flex-col overflow-hidden">
       <div className="px-4 py-2 border-b bg-emerald-50/30 dark:bg-emerald-900/5 flex-shrink-0">
-        <div className="flex items-center gap-4 flex-wrap">
-          <div className="flex items-center gap-2 text-xs font-medium text-emerald-700 dark:text-emerald-400">
-            <MaterialIcon icon="check_circle" className="text-emerald-500 text-sm" />
-            <span>
-              {isIncremental
-                ? showPreviousClassified
-                  ? t('整理完成，全量共 {count} 个文件已归类', {
-                      count: totalClassifiedCount
-                    })
-                  : t('整理完成，新增 {current} 个，共计 {total} 个文件已归类', {
-                      total: totalClassifiedCount,
-                      current: currentBatchClassifiedCount
-                    })
-                : t('整理完成，共 {count} 个文件已归类', { count: classifiedCount })}
+        <div className="flex items-center justify-between gap-3 flex-nowrap min-w-0 overflow-hidden">
+          <div className="flex items-center gap-2 text-xs font-medium text-emerald-700 dark:text-emerald-400 min-w-0 flex-1 overflow-hidden">
+            <MaterialIcon icon="check_circle" className="text-emerald-500 text-sm shrink-0" />
+            <span className="truncate min-w-0 i18n-truncate" title={classifiedSummaryText}>
+              {classifiedSummaryText}
             </span>
             {unmatchedCount > 0 && (
-              <span className="text-muted-foreground ml-2 border-l pl-2 border-muted-foreground/20">
-                {t('其中 {unmatched} 个文件未归类', { unmatched: unmatchedCount })}
+              <span
+                className="text-muted-foreground ml-1 border-l pl-2 border-muted-foreground/20 truncate min-w-0 i18n-truncate"
+                title={unmatchedSummaryText}
+              >
+                {unmatchedSummaryText}
               </span>
             )}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             {lastRescueUndoSnapshot && onUndoLastRescue && (
               <Button
                 variant="outline"
                 size="sm"
                 onClick={onUndoLastRescue}
                 disabled={isRescuing || isAutoRescuing}
-                className="h-8 text-xs gap-1 border-amber-500/40 text-amber-700 dark:text-amber-400 hover:bg-amber-500/10"
+                className="h-8 text-xs gap-1 whitespace-nowrap i18n-expand-fit border-amber-500/40 text-amber-700 dark:text-amber-400 hover:bg-amber-500/10"
               >
-                <MaterialIcon icon="undo" className="text-sm" />
+                <MaterialIcon icon="undo" className="text-sm shrink-0" />
                 {t('撤销本次找补')}
               </Button>
             )}
@@ -526,9 +540,9 @@ export function DoneView({
               variant="outline"
               size="sm"
               onClick={onReorganize}
-              className="h-8 text-xs gap-1"
+              className="h-8 text-xs gap-1 whitespace-nowrap i18n-expand-fit"
             >
-              <MaterialIcon icon="refresh" className="text-sm" />
+              <MaterialIcon icon="refresh" className="text-sm shrink-0" />
               {t('重新整理')}
             </Button>
           </div>
@@ -549,7 +563,7 @@ export function DoneView({
                 minSize: 300,
                 content: (
                   <div className="h-full flex flex-col overflow-hidden p-4">
-                    <div className="flex-1 overflow-auto">
+                    <div className="flex-1 min-h-[160px] overflow-auto">
                       <VDirTree
                         nodes={renderedClassifiedTree}
                         onDeleteNode={onDeleteNode}
@@ -647,19 +661,30 @@ export function DoneView({
                           </Button>
                         </div>
                       ) : (
-                        <div className="flex flex-wrap items-center gap-2 shrink-0">
+                        <div className="flex items-center gap-2 min-w-0 max-w-full">
                           <Button
                             variant="default"
                             size="sm"
                             onClick={() => onRescue(true)}
                             disabled={isRescuing || isAutoRescuing}
-                            className="h-7 px-3 text-xs gap-1 font-semibold i18n-expand-fit shadow-sm"
+                            title={
+                              isRescuing && !isAutoRescuing
+                                ? t('找补中...')
+                                : unclassifiedFiles.length > 1000
+                                  ? t('AI 优先找补前 1000 个 (共 {count} 个)', {
+                                      count: unclassifiedFiles.length
+                                    })
+                                  : t('高级 AI 深度找补 ({count} 个)', {
+                                      count: unclassifiedFiles.length
+                                    })
+                            }
+                            className="h-7 px-3 text-xs gap-1 font-semibold min-w-0 overflow-hidden shadow-sm"
                           >
                             <MaterialIcon
                               icon={isRescuing && !isAutoRescuing ? 'sync' : 'auto_fix_high'}
-                              className={`text-sm ${isRescuing && !isAutoRescuing ? 'animate-spin' : ''}`}
+                              className={`text-sm shrink-0 ${isRescuing && !isAutoRescuing ? 'animate-spin' : ''}`}
                             />
-                            <span>
+                            <span className="truncate i18n-truncate">
                               {isRescuing && !isAutoRescuing
                                 ? t('找补中...')
                                 : unclassifiedFiles.length > 1000
@@ -676,13 +701,16 @@ export function DoneView({
                             size="sm"
                             onClick={onAutoRescue}
                             disabled={isRescuing || isAutoRescuing}
-                            className="h-7 px-3 text-xs gap-1 font-semibold i18n-expand-fit border-primary/30 text-primary hover:bg-primary/5"
+                            title={isAutoRescuing ? t('自动找补中...') : t('自动找补')}
+                            className="h-7 px-3 text-xs gap-1 font-semibold min-w-0 overflow-hidden border-primary/30 text-primary hover:bg-primary/5"
                           >
                             <MaterialIcon
                               icon={isAutoRescuing ? 'sync' : 'autorenew'}
-                              className={`text-sm ${isAutoRescuing ? 'animate-spin' : ''}`}
+                              className={`text-sm shrink-0 ${isAutoRescuing ? 'animate-spin' : ''}`}
                             />
-                            <span>{isAutoRescuing ? t('自动找补中...') : t('自动找补')}</span>
+                            <span className="truncate i18n-truncate">
+                              {isAutoRescuing ? t('自动找补中...') : t('自动找补')}
+                            </span>
                           </Button>
                         </div>
                       )}

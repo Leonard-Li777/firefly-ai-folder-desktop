@@ -653,11 +653,11 @@ export const createMainWindow = (): BrowserWindow => {
       event.preventDefault()
       const choice = dialog.showMessageBoxSync(mainWindow, {
         type: 'warning',
-        buttons: ['继续退出并取消迁移', '保持运行'],
+        buttons: [t('继续退出并取消迁移'), t('保持运行')],
         defaultId: 1,
         cancelId: 1,
-        title: '正在迁移插件目录',
-        message: '目录迁移正在进行中，关闭软件将中止迁移并自动回滚已复制数据，确定继续退出吗？'
+        title: t('正在迁移插件目录'),
+        message: t('目录迁移正在进行中，关闭软件将中止迁移并自动回滚已复制数据，确定继续退出吗？')
       })
       if (choice === 0) {
         trayService.setQuitting(true)

@@ -991,7 +991,7 @@ export const GlobalSearchOverlay: React.FC<GlobalSearchOverlayProps> = ({ worksp
                   <span className="text-muted-foreground whitespace-nowrap text-xs">
                     {t('全域搜索:')}
                   </span>
-                  <span className="font-semibold text-foreground truncate max-w-[120px] sm:max-w-[200px] md:max-w-[320px]">
+                  <span className="text-xs font-semibold text-foreground truncate max-w-[120px] sm:max-w-[200px] md:max-w-[320px]">
                     "{keyword}"
                   </span>
                   {(searchCommit.phase === 'lexical' || searchCommit.phase === 'vector') && (

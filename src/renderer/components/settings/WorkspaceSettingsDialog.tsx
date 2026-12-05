@@ -554,7 +554,7 @@ export const WorkspaceSettingsDialog: React.FC = () => {
 
   return (
     <Dialog open={isOpen} onOpenChange={open => !open && void handleRequestClose()}>
-      <DialogContent className="max-w-7xl sm:max-w-7xl w-[94vw] h-[90vh] sm:h-[86vh] flex flex-col p-0 bg-background dark:bg-card text-foreground border-4 border-border rounded-2xl shadow-2xl transform-gpu [contain:content]">
+      <DialogContent className="max-w-7xl sm:max-w-7xl w-[94vw] h-[90vh] sm:h-[86vh] flex flex-col gap-0 p-0 bg-background dark:bg-card text-foreground border-4 border-border rounded-2xl shadow-2xl transform-gpu [contain:content]">
         {/* 顶部 Header：向导模式下直接融合替换为「工作目录工作流向导」标题与步骤指示条，节省小屏纵向空间 (pr-12~16 预留右上角关闭按钮) */}
         {activeWorkspace && showWizard ? (
           <DialogHeader className="pl-4 sm:pl-5 pr-12 sm:pr-14 py-2.5 border-b flex-shrink-0 flex flex-row items-center justify-between gap-3 flex-wrap">

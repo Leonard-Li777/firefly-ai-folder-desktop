@@ -197,13 +197,13 @@ export function AnalysisConfirmModal() {
 
   return (
     <Dialog open={showConfirmModal} onOpenChange={setShowConfirmModal}>
-      <DialogContent className="max-w-[760px] max-h-[85vh] flex flex-col p-6 rounded-xl">
-        <DialogHeader className="mb-2 flex-shrink-0">
-          <DialogTitle className="text-lg font-bold text-foreground">
+      <DialogContent className="max-w-[740px] max-h-[85vh] flex flex-col gap-3 p-5 rounded-xl overflow-y-auto">
+        <DialogHeader className="flex-shrink-0 space-y-1">
+          <DialogTitle className="text-base font-bold text-foreground">
             {t('确认分析范围')}
           </DialogTitle>
           <DialogDescription asChild>
-            <div className="text-sm text-muted-foreground mt-1 space-y-1.5 leading-relaxed">
+            <div className="text-xs text-muted-foreground space-y-1 leading-relaxed">
               {/* 总览：让用户清楚三种状态各有多少，不产生「会不会漏掉」的疑虑 */}
               <p>
                 {t('已选择 {total} 个文件。', { total: totalCount })}
@@ -220,7 +220,7 @@ export function AnalysisConfirmModal() {
                 <p key={group.mode} className="flex items-start gap-1.5">
                   <MaterialIcon
                     icon="check_circle"
-                    className="text-sm mt-0.5 shrink-0 text-primary/70"
+                    className="text-xs mt-0.5 shrink-0 text-primary/70"
                   />
                   <span>
                     {KNOWN_ANALYSIS_MODES.has(group.mode)
@@ -238,7 +238,7 @@ export function AnalysisConfirmModal() {
                 <p className="flex items-start gap-1.5">
                   <MaterialIcon
                     icon="pending"
-                    className="text-sm mt-0.5 shrink-0 text-amber-500 dark:text-amber-400"
+                    className="text-xs mt-0.5 shrink-0 text-amber-500 dark:text-amber-400"
                   />
                   <span>
                     {t(
@@ -259,10 +259,10 @@ export function AnalysisConfirmModal() {
         {/* 已完成文件列表 — 复用标准 FileList 呈现（智能文件名 + 原文件名双名称展示）
             仅在存在「可跳过」的文件时渲染；否则整块列表为空，纯属视觉噪音 */}
         {analyzedCount > 0 && (
-          <div className="flex flex-col min-h-0 flex-1 gap-2">
-            <div className="flex items-center justify-between text-xs shrink-0">
+          <div className="flex flex-col gap-1.5 shrink-0">
+            <div className="flex items-center justify-between gap-2 text-xs shrink-0">
               {/* 单一模式且模式已记录时直接写明模式；多模式混合时用中性表述，避免误导 */}
-              <span className="font-medium text-foreground">
+              <span className="font-medium text-foreground truncate">
                 {analyzedModeGroups.length === 1 &&
                 KNOWN_ANALYSIS_MODES.has(analyzedModeGroups[0].mode)
                   ? t('已完成【{mode}】分析的文件，本次将跳过', {
@@ -270,7 +270,7 @@ export function AnalysisConfirmModal() {
                     })
                   : t('已完成分析的文件（均已满足当前模式要求），本次将跳过')}
               </span>
-              <span className="text-muted-foreground">
+              <span className="text-muted-foreground shrink-0">
                 {t('{count} 个', { count: analyzedCount })}
               </span>
             </div>
@@ -279,7 +279,7 @@ export function AnalysisConfirmModal() {
                 FileList 的 ResizeObserver(containerHeight) → VirtualList(height) 会形成无限增高死循环 */}
             <div
               data-testid="confirm-modal-file-list-container"
-              className="h-[300px] min-h-[240px] max-h-[42vh] shrink-0 border border-border/80 rounded-lg overflow-hidden relative bg-muted/20"
+              className="h-[300px] max-h-[34vh] shrink-0 border border-border/80 rounded-lg overflow-hidden relative bg-muted/20"
             >
               <FileList
                 files={mappedFiles}
@@ -300,11 +300,11 @@ export function AnalysisConfirmModal() {
         )}
 
         {/* 两种选择的实际结果说明，消除歧义 */}
-        <div className="mt-3 shrink-0 rounded-lg border border-border/60 bg-muted/30 px-3 py-2 space-y-1">
-          <div className="flex items-start gap-2 text-xs">
+        <div className="shrink-0 rounded-lg border border-border/60 bg-muted/30 px-3 py-2 space-y-1">
+          <div className="flex items-start gap-1.5 text-[11px] leading-relaxed">
             <MaterialIcon
               icon="skip_next"
-              className="text-sm mt-px shrink-0 text-muted-foreground"
+              className="text-xs mt-0.5 shrink-0 text-muted-foreground"
             />
             <span className="text-muted-foreground">
               {analyzedCount > 0
@@ -320,8 +320,11 @@ export function AnalysisConfirmModal() {
                   })}
             </span>
           </div>
-          <div className="flex items-start gap-2 text-xs">
-            <MaterialIcon icon="refresh" className="text-sm mt-px shrink-0 text-muted-foreground" />
+          <div className="flex items-start gap-1.5 text-[11px] leading-relaxed">
+            <MaterialIcon
+              icon="refresh"
+              className="text-xs mt-0.5 shrink-0 text-muted-foreground"
+            />
             <span className="text-muted-foreground">
               {t('重新分析：全部 {total} 个文件强制重新分析（例如更换模型后需要按新模型重跑）。', {
                 total: totalCount
@@ -330,19 +333,21 @@ export function AnalysisConfirmModal() {
           </div>
         </div>
 
-        <DialogFooter className="mt-4 gap-2 flex-col sm:flex-row sm:justify-end">
+        <DialogFooter className="pt-1 gap-2 flex-col sm:flex-row sm:justify-end shrink-0">
           <Button
+            size="sm"
             variant="outline"
             onClick={() => setShowConfirmModal(false)}
-            className="w-full sm:w-auto"
+            className="w-full sm:w-auto text-xs"
           >
             {t('取消')}
           </Button>
           {/* 次要动作：全部重跑（用户主动选择，非默认） */}
           <Button
+            size="sm"
             variant="secondary"
             onClick={handleConfirmReanalyze}
-            className="w-full sm:w-auto border border-border bg-secondary hover:bg-secondary/80 text-secondary-foreground"
+            className="w-full sm:w-auto text-xs border border-border bg-secondary hover:bg-secondary/80 text-secondary-foreground"
           >
             {totalCount > 0
               ? t('全部重新分析 ({count})', { count: totalCount })
@@ -351,11 +356,12 @@ export function AnalysisConfirmModal() {
           {/* 主要动作：跳过已完成，符合「默认不重复消耗算力」的预期。
               无可跳过文件时（所选文件全部需要补全），降级为「继续分析」语义 */}
           <Button
+            size="sm"
             variant="default"
             onClick={handleConfirmSkip}
             disabled={willAnalyzeOnSkip === 0}
             className={cn(
-              'w-full sm:w-auto bg-primary text-primary-foreground hover:bg-primary/90',
+              'w-full sm:w-auto text-xs bg-primary text-primary-foreground hover:bg-primary/90',
               willAnalyzeOnSkip === 0 && 'opacity-50'
             )}
           >

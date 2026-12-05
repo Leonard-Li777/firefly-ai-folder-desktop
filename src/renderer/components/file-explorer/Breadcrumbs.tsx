@@ -11,11 +11,11 @@ export const Breadcrumbs = memo(({ currentPath, basePath, onNavigate }: Breadcru
   const { isSubPath } = window.electronAPI!.utils
 
   if (!currentPath || !basePath || !isSubPath(basePath, currentPath)) {
-    return <span className="truncate">{currentPath}</span>
+    return <span className="text-xs truncate">{currentPath}</span>
   }
 
   if (currentPath === basePath) {
-    return <span className="text-muted-foreground truncate">{basePath}</span>
+    return <span className="text-xs text-muted-foreground truncate">{basePath}</span>
   }
 
   const relativePath = currentPath.substring(basePath.length).replace(/^[/\\]/, '')

@@ -573,7 +573,7 @@ export const DimensionFileListPanel: React.FC<DimensionFileListPanelProps> = ({
         refreshKey={refreshKey}
         renderToolbar={layoutContext => (
           <div className="px-3 py-1.5 border-b border-[var(--surface-band-border)] bg-[var(--surface-toolbar)] surface-elev-1 dark:shadow-none flex items-center flex-nowrap flex-shrink-0 h-[44px] overflow-hidden">
-            <div className="flex items-center space-x-2 text-foreground font-semibold text-sm flex-1 min-w-0 overflow-hidden mr-2">
+            <div className="flex items-center space-x-2 text-foreground font-semibold text-xs flex-1 min-w-0 overflow-hidden mr-2">
               <div
                 className={cn(
                   'flex items-center space-x-2 min-w-0 overflow-x-auto custom-scrollbar-hide pb-0.5'
@@ -682,7 +682,7 @@ export const DimensionFileListPanel: React.FC<DimensionFileListPanelProps> = ({
                       checked={isAllVisibleItemsSelected}
                       onCheckedChange={handleToggleSelectAll}
                     />
-                    <span className="text-sm font-medium select-none">{t('全选')}</span>
+                    <span className="text-xs font-medium select-none">{t('全选')}</span>
                   </label>
                   <Button
                     variant="default"
@@ -704,7 +704,7 @@ export const DimensionFileListPanel: React.FC<DimensionFileListPanelProps> = ({
                   <Button
                     variant="default"
                     size="sm"
-                    className="ml-2 cursor-pointer gap-1 i18n-expand-fit"
+                    className="ml-2 cursor-pointer text-xs h-8 gap-1 font-bold shadow-xs i18n-expand-fit"
                     onClick={onStartOrganize}
                   >
                     <MaterialIcon icon="auto_fix_high" className="text-sm mr-0.5" />
