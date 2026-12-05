@@ -604,6 +604,10 @@ export function registerServiceHealthChecks(): void {
  */
 let deferredStartupPromise: Promise<void> | null = null
 
+export function getDeferredStartupPromise(): Promise<void> | null {
+  return deferredStartupPromise
+}
+
 /**
  * Deferred 启动链壳层（Spec §2.3 / Ticket 02）：
  * 明确 initializeFullServices() 为延后启动链唯一编排器；本函数仅作为壳层按门控委派。

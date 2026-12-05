@@ -15,7 +15,6 @@ import { app, BrowserWindow, net } from 'electron'
 import path from 'node:path'
 import fs from 'node:fs'
 import crypto from 'node:crypto'
-import { nativeFetch } from '../../utils/native-network'
 import { regionDetectionService } from './region-detection-service'
 import { KMLogic, HMAC_SALT } from '@firefly/server'
 import { UserTier, type UserTierData } from '@firefly/types'
@@ -38,8 +37,6 @@ export interface LicenseCheckResult {
   type?: string
   source?: 'offline_file' | 'local_fast' | 'online' | 'test'
 }
-
-const PROCESS_START_TIME = Date.now()
 
 export class LicenseService {
   private static instance: LicenseService
@@ -492,72 +489,19 @@ export class LicenseService {
   }
 
   /**
-   * 检查互联网真实连通性 (避免假阳性)
+   * 检查互联网真实连通性（Spec v2.0 §2.4 / Ticket 03）：
+   * 统一复用全系统唯一并发探针 RegionDetectionService.probe()（1.5s 硬超时、防 Captive Portal 误判、离线 TTL=0）。
    */
   private async checkRealConnectivity(): Promise<boolean> {
-    // 优化：优先使用本进程新鲜的 RegionDetectionService 结果，避免重复探测
-    const regionResult = regionDetectionService.getLastResult()
-    if (regionResult && (!regionResult.timestamp || regionResult.timestamp >= PROCESS_START_TIME)) {
-      const isActuallyOnline = regionResult.google || regionResult.baidu
-      logger.debug(
-        LogCategory.SYSTEM,
-        `[License] 使用 RegionDetectionService 的探测结果: ${isActuallyOnline}`
-      )
-      if (isActuallyOnline) return true
+    const probeResult = await regionDetectionService.probe()
+    logger.debug(
+      LogCategory.SYSTEM,
+      `[License] 复用 RegionDetectionService 并发探针结果: online=${probeResult.online} (cn=${probeResult.cnReachable}, intl=${probeResult.intlReachable})`
+    )
+    if (probeResult.online) {
+      this.updateTimeWithHmac('LAST_SERVER_CONNECT_TIME', Date.now())
+      return true
     }
-
-    const isOnline = net.isOnline()
-    logger.debug(LogCategory.SYSTEM, `[License] 开始检查网络连通性, net.isOnline(): ${isOnline}`)
-
-    const orchestrator = ConfigOrchestrator.getInstance()
-    const mirror = orchestrator.getValue<'cn' | 'global'>('DOWNLOAD_MIRROR') || 'cn'
-
-    const checkUrl = async (url: string, timeoutMs: number) => {
-      const start = Date.now()
-      try {
-        logger.debug(LogCategory.SYSTEM, `[License] 正在尝试连接: ${url} (超时: ${timeoutMs}ms)`)
-        // 使用 Electron 原生 net 模块，与 Chrome 使用相同的网络栈
-        const res = await nativeFetch(url, {
-          method: 'HEAD',
-          timeout: timeoutMs
-        })
-        logger.debug(
-          LogCategory.SYSTEM,
-          `[License] 连接成功: ${url}, 耗时: ${Date.now() - start}ms, 状态码: ${res.status}`
-        )
-        return res.status >= 200 && res.status < 400
-      } catch (e) {
-        logger.warn(
-          LogCategory.SYSTEM,
-          `[License] 连接失败: ${url}, 耗时: ${Date.now() - start}ms, 错误: ${e instanceof Error ? e.message : String(e)}`
-        )
-        return false
-      }
-    }
-
-    // 1. 优先检查 Supabase 连通性 (这是本应用能正常工作的关键路径)
-    const supabaseUrl = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || ''
-    if (supabaseUrl) {
-      const isSupabaseOk = await checkUrl(supabaseUrl, 5000)
-      if (isSupabaseOk) {
-        // Supabase 可达，更新 LAST_SERVER_CONNECT_TIME
-        this.updateTimeWithHmac('LAST_SERVER_CONNECT_TIME', Date.now())
-        return true
-      }
-    }
-
-    // 2. 备选逻辑：如果主服务器宕机，通过地域对应的 HA 地址确认"用户确已联网"
-    // 国际化支持：国内检查百度，国外检查 Google
-    const fallbackUrl = mirror === 'global' ? 'https://www.google.com' : 'https://www.baidu.com'
-    logger.debug(LogCategory.SYSTEM, `[License] 主服务器连接失败，尝试备选地址: ${fallbackUrl}`)
-
-    const isFallbackOk = await checkUrl(fallbackUrl, 5000)
-
-    // 最终判定：如果 net.isOnline 为 false 但请求成功了，也认为是在线的
-    if (isFallbackOk) return true
-
-    // 如果所有请求都失败了，再看 net.isOnline 是否为 true。
-    // 但通常如果请求全挂了，即便 net.isOnline 为 true 也没用。
     return false
   }
 

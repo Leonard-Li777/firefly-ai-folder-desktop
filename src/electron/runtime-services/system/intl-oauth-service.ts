@@ -7,6 +7,16 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { WORKSPACE_CONSTANTS } from '@firefly/server'
 import { logger, LogCategory, getSharedSchemaName } from '@firefly/shared'
 import { getMainWindow } from '../../main/window'
+import {
+  isRegionConfirmed,
+  resolveAppRegion,
+  resolveAuthTargetRegion,
+  beginAuthAttempt,
+  getCurrentAuthAttempt,
+  isCurrentAttempt,
+  getAuthAbortSignal,
+  setPendingDeviceToken
+} from '../../main/worktree-env'
 import { createIsolatedAuthClient, type IsolatedAuthStorage } from './supabase-client-factory'
 import { DeviceBindService, normalizeDevicePlatform } from './device-bind-service'
 import { SystemIdentityService } from './system-identity-service'
@@ -279,7 +289,12 @@ export class IntlOAuthService {
       getPlatform: () => process.platform,
       getHostname: () => os.hostname(),
       getMachineId: () => SystemIdentityService.getInstance().getMachineId(),
-      getSchemaName: () => getSharedSchemaName(),
+      getSchemaName: () =>
+        getSharedSchemaName({
+          region: resolveAuthTargetRegion({
+            isAccountBound: Boolean(DeviceBindService.getInstance().getDeviceToken())
+          })
+        }),
       getSupabaseConfig: () => ({
         url: WORKSPACE_CONSTANTS.SUPABASE_URL,
         anonKey: WORKSPACE_CONSTANTS.SUPABASE_ANON_KEY
@@ -443,6 +458,19 @@ export class IntlOAuthService {
       }
     }
 
+    const targetRegion = resolveAuthTargetRegion({
+      isAccountBound: Boolean(this.deps.deviceBindService.getDeviceToken())
+    })
+    const existingAttempt = getCurrentAuthAttempt()
+    const attemptId =
+      existingAttempt && existingAttempt.targetRegion === targetRegion
+        ? existingAttempt.attemptId
+        : beginAuthAttempt({
+            targetRegion,
+            isAccountBound: Boolean(this.deps.deviceBindService.getDeviceToken())
+          }).attemptId
+    const authSignal = getAuthAbortSignal()
+
     const schema = this.deps.getSchemaName()
     const deviceInfo = {
       platform: normalizeDevicePlatform(this.deps.getPlatform()),
@@ -461,6 +489,14 @@ export class IntlOAuthService {
     try {
       rpcResult = await invokeBindRpc()
     } catch (err: any) {
+      if (authSignal.aborted || !isCurrentAttempt(attemptId)) {
+        return {
+          success: false,
+          requestId,
+          status: 'cancelled',
+          error: 'AUTH_ATTEMPT_STALE'
+        }
+      }
       if (!isTimeoutError(err)) {
         logger.warn(LogCategory.SYSTEM, '[IntlOAuthService] rpc_bind_intl_device 调用异常:', {
           requestId,
@@ -500,6 +536,14 @@ export class IntlOAuthService {
       try {
         rpcResult = await invokeBindRpc()
       } catch (retryErr: any) {
+        if (authSignal.aborted || !isCurrentAttempt(attemptId)) {
+          return {
+            success: false,
+            requestId,
+            status: 'cancelled',
+            error: 'AUTH_ATTEMPT_STALE'
+          }
+        }
         logger.warn(
           LogCategory.SYSTEM,
           '[IntlOAuthService] rpc_bind_intl_device unknown 重试失败:',
@@ -518,6 +562,20 @@ export class IntlOAuthService {
     }
 
     const { data, error } = rpcResult
+    // 竞态守卫（Spec §3.2 / Ticket 03）：切 Tab 或新尝试发起后，旧 attemptId 的成功与失败回调均静默丢弃
+    if (authSignal.aborted || !isCurrentAttempt(attemptId)) {
+      logger.debug(
+        LogCategory.SYSTEM,
+        `[IntlOAuthService] 忽略过期认证尝试回调 (attemptId=${attemptId}, requestId=${requestId})`
+      )
+      return {
+        success: false,
+        requestId,
+        status: 'cancelled',
+        error: 'AUTH_ATTEMPT_STALE'
+      }
+    }
+
     if (error) {
       const errorCode = extractKnownRpcErrorCode(error)
       logger.warn(LogCategory.SYSTEM, '[IntlOAuthService] rpc_bind_intl_device 返回错误:', {
@@ -534,8 +592,25 @@ export class IntlOAuthService {
 
     // 分支 A：绑定成功且已入座（seated = true）
     if (data?.success === true && data?.device_token) {
-      await this.deps.deviceBindService.setDeviceToken(String(data.device_token))
-      await this.deps.deviceBindService.clearUnseatedDeviceToken()
+      const shouldDefer = !isRegionConfirmed() || targetRegion !== resolveAppRegion()
+      if (shouldDefer) {
+        const stagedOk = setPendingDeviceToken(attemptId, String(data.device_token))
+        if (!stagedOk) {
+          return {
+            success: false,
+            requestId,
+            status: 'cancelled',
+            error: 'AUTH_ATTEMPT_STALE'
+          }
+        }
+        logger.info(
+          LogCategory.SYSTEM,
+          `[IntlOAuthService] 区域未确认或跨区认证，凭据已暂存至主进程内存槽 (attemptId=${attemptId}, targetRegion=${targetRegion})`
+        )
+      } else {
+        await this.deps.deviceBindService.setDeviceToken(String(data.device_token))
+        await this.deps.deviceBindService.clearUnseatedDeviceToken()
+      }
       this.focusMainWindow()
       return {
         success: true,
