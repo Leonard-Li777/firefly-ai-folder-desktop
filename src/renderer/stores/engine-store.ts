@@ -11,6 +11,13 @@ import { isEngineServiceReady } from '../lib/engine-status-badge'
  * 显卡名等增项经 raw 透传（引擎 /api/engine/status hardware 字段），
  * 模型计数由桥接层从引擎 /api/models 汇总后经 modelCount 提供。
  */
+export type EngineSetupStateUI =
+  | 'needs_binary'
+  | 'offline'
+  | 'needs_backend'
+  | 'needs_model'
+  | 'ready'
+
 export interface EngineBridgeSnapshotUI {
   connected?: boolean
   circuitState?: string
@@ -32,6 +39,12 @@ export interface EngineBridgeSnapshotUI {
   modelName?: string | null
   vramMb?: number | null
   lastError?: string | null
+  /** 写入 lastError 时同步缓存的强类型错误码（无错误时为 null） */
+  lastErrorCode?: string | null
+  /** 引擎侧是否已安装至少一个计算引擎包（在线拉取 /api/engine/list 后填充，未拉取或离线时为 null） */
+  hasInstalledEngines?: boolean | null
+  /** 主进程派生的结构化引擎配置就绪态 */
+  setupState?: EngineSetupStateUI
   updatedAt?: number | null
   /** 引擎已安装模型数量（未连接或引擎未返回时为 null） */
   modelCount?: number | null
