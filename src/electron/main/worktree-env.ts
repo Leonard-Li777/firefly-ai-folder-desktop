@@ -254,8 +254,7 @@ export function touchActiveWorktree(worktreeName: string, meta?: ActiveWorktreeM
         map = JSON.parse(fs.readFileSync(activeFile, 'utf-8'))
       } catch {}
     }
-    const prev =
-      map[worktreeName] && typeof map[worktreeName] === 'object' ? map[worktreeName] : {}
+    const prev = map[worktreeName] && typeof map[worktreeName] === 'object' ? map[worktreeName] : {}
     map[worktreeName] = {
       ...prev,
       pid: process.pid,
@@ -305,9 +304,7 @@ function getAppMajorVersion(): string {
 
 function createRegionUnresolvedError(detail?: string): Error & { code: string } {
   const err = new Error(
-    detail
-      ? `${ERR_REGION_UNRESOLVED}: ${detail}`
-      : `${ERR_REGION_UNRESOLVED}: 应用区域尚未确认`
+    detail ? `${ERR_REGION_UNRESOLVED}: ${detail}` : `${ERR_REGION_UNRESOLVED}: 应用区域尚未确认`
   ) as Error & { code: string }
   err.code = ERR_REGION_UNRESOLVED
   return err
@@ -705,7 +702,7 @@ export function computeCanSwitchInAuth(params: {
  * 获取主进程完整区域状态快照（SSOT）
  */
 export function resolveAppRegionState(options?: { isAccountBound?: boolean }): AppRegionState {
-  if (!cachedInfo && regionSuggested === null) {
+  if (!cachedInfo && !regionConfirmed && regionSuggested === null) {
     refreshRegionResolution()
   }
   const isAccountBound = Boolean(options?.isAccountBound)
@@ -855,7 +852,9 @@ export function beginAuthAttempt(options?: {
     throw err
   }
   if (regionConfirmInProgress) {
-    const err = new Error('ERR_IN_PROGRESS: 区域确认激活正在进行中，禁止覆写当前认证快照') as Error & {
+    const err = new Error(
+      'ERR_IN_PROGRESS: 区域确认激活正在进行中，禁止覆写当前认证快照'
+    ) as Error & {
       code: string
     }
     err.code = 'ERR_IN_PROGRESS'

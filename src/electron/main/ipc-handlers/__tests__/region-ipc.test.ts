@@ -37,6 +37,15 @@ vi.mock('@firefly/shared', async importOriginal => {
   }
 })
 
+vi.mock('../../../config/config-orchestrator', () => ({
+  ConfigOrchestrator: {
+    getInstance: () => ({
+      getValue: vi.fn(),
+      updateValue: vi.fn().mockResolvedValue(undefined)
+    })
+  }
+}))
+
 vi.mock('../../initialization', () => ({
   initializeFullServices: vi.fn().mockResolvedValue(undefined),
   getDeferredStartupPromise: vi.fn(() => null)
@@ -69,15 +78,23 @@ import {
 
 describe('Ticket 03 · region:* IPC、凭据延迟写序、AuthAttemptSnapshot 并发与后置购买续跳', () => {
   let tmpDir: string
+  let savedAppRegion: string | undefined
 
   beforeEach(() => {
     vi.clearAllMocks()
+    savedAppRegion = process.env.APP_REGION
+    delete process.env.APP_REGION
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'firefly-region-ipc-'))
     _resetCachedInfoForTesting()
     _resetRegionLifecycleForTesting()
   })
 
   afterEach(() => {
+    if (savedAppRegion === undefined) {
+      delete process.env.APP_REGION
+    } else {
+      process.env.APP_REGION = savedAppRegion
+    }
     _resetRegionLifecycleForTesting()
     _resetCachedInfoForTesting()
     try {
@@ -304,7 +321,10 @@ describe('Ticket 03 · region:* IPC、凭据延迟写序、AuthAttemptSnapshot �
 
       // 登记购买意图（覆盖语义 + 10 分钟 TTL）
       controller.setPendingPurchaseIntent({ action: 'buy_firecores', sku: 'pack_1' })
-      const setRes = controller.setPendingPurchaseIntent({ action: 'upgrade_pro', planId: 'pro_yr' })
+      const setRes = controller.setPendingPurchaseIntent({
+        action: 'upgrade_pro',
+        planId: 'pro_yr'
+      })
       expect(setRes.expiresAt).toBe(nowMs + PENDING_PURCHASE_INTENT_TTL_MS)
 
       const actRes = await controller.confirmAndActivate({
