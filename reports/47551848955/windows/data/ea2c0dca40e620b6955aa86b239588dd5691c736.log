@@ -1,0 +1,114 @@
+{"timestamp":"2026-12-05T18:09:46.374Z","level":2,"category":"ANALYSIS_QUEUE","message":"[分析队列] 服务实例已创建"}
+{"timestamp":"2026-12-05T18:09:46.467Z","level":3,"category":"AI_ERROR_HANDLER","message":"AI错误处理服务已启动"}
+{"timestamp":"2026-12-05T18:09:46.468Z","level":2,"category":"AI_CONFIG","message":"云端模型配置服务已初始化"}
+{"timestamp":"2026-12-05T18:09:46.469Z","level":2,"category":"STARTUP","message":"[Worktree] 启动实例: firefly-ai-folder_v4, 数据目录: C:\\U*s\\r*n\\A*a\\R*g\\firefly*"}
+{"timestamp":"2026-12-05T18:09:46.471Z","level":2,"category":"DATABASE","message":"[Migration] 区域尚未确认，跳过旧版用户数据目录迁移"}
+{"timestamp":"2026-12-05T18:09:46.516Z","level":1,"category":"MAIN","message":"[PerfFlags] perf*.json 缺失（首次启动属预期），回退默认开关"}
+{"timestamp":"2026-12-05T18:09:46.609Z","level":3,"category":"IPC","message":"注册云端模型配置IPC处理器..."}
+{"timestamp":"2026-12-05T18:09:46.609Z","level":2,"category":"IPC","message":"云端模型配置IPC处理器注册完成"}
+{"timestamp":"2026-12-05T18:09:46.633Z","level":2,"category":"MAIN","message":"正在注册 FFmpeg IPC 处理器..."}
+{"timestamp":"2026-12-05T18:09:46.633Z","level":2,"category":"MAIN","message":"正在注册视频流 IPC 处理器..."}
+{"timestamp":"2026-12-05T18:09:46.634Z","level":3,"category":"MAIN","message":"[IPC] 注册数据库直连 IPC 处理程序 (开发/测试模式)"}
+{"timestamp":"2026-12-05T18:09:46.638Z","level":2,"category":"MAIN","message":"[PreviewResourceService] ff-preview:// 协议流式处理器注册成功"}
+{"timestamp":"2026-12-05T18:09:46.638Z","level":3,"category":"DATABASE_SERVICE","message":"数据库门控未就绪 (LANGUAGE_CONFIRMED=false, REGION_CONFIRMED=false)，拒绝建库并抛 DatabaseNotReadyError"}
+{"timestamp":"2026-12-05T18:09:46.639Z","level":2,"category":"MAIN","message":"[ThumbProtocolService] ff-thumb:// 缩略图协议处理器注册成功"}
+{"timestamp":"2026-12-05T18:09:46.639Z","level":2,"category":"MAIN","message":"[IPC] 预览资源 IPC 处理程序注册完成"}
+{"timestamp":"2026-12-05T18:09:46.639Z","level":2,"category":"MAIN","message":"[ExternalApiIPC] 对外接口 IPC 通道注册完成"}
+{"timestamp":"2026-12-05T18:09:46.641Z","level":2,"category":"MAIN","message":"正在注册 ModularResource IPC 处理器..."}
+{"timestamp":"2026-12-05T18:09:46.642Z","level":2,"category":"SYSTEM","message":"[HibernationIPC] 正在注册模块休眠 IPC 通道..."}
+{"timestamp":"2026-12-05T18:09:46.642Z","level":2,"category":"MAIN","message":"[IPC] 所有 IPC 处理程序注册完成"}
+{"timestamp":"2026-12-05T18:09:46.643Z","level":2,"category":"MAIN","message":"[DeepLink] 协议 firefly:// 注册成功"}
+{"timestamp":"2026-12-05T18:09:46.643Z","level":2,"category":"MAIN","message":"[App] 启动状态检测: isFirstRun=true, isUpgrade=false (Stored: 4.0.2, Current: 4.0.2)"}
+{"timestamp":"2026-12-05T18:09:46.643Z","level":2,"category":"MAIN","message":"[App] 检测到首次运行或版本升级，提前创建窗口"}
+{"timestamp":"2026-12-05T18:09:46.643Z","level":3,"category":"MAIN","message":"[createMainWindow] 开始创建主浏览器窗口..."}
+{"timestamp":"2026-12-05T18:09:46.649Z","level":3,"category":"MAIN","message":"[createWindow] 主浏览器窗口已创建，并设置为隐藏。"}
+{"timestamp":"2026-12-05T18:09:46.649Z","level":3,"category":"MAIN","message":"[createWindow] 正*x.html..."}
+{"timestamp":"2026-12-05T18:09:46.650Z","level":3,"category":"MAIN","message":"[createWindow] 找*x.html: C:\\T*p\\r*s\\a*r\\out*\\r*r\\i*x.html"}
+{"timestamp":"2026-12-05T18:09:46.653Z","level":3,"category":"MAIN","message":"[createWindow] 生*x.html加载完成。"}
+{"timestamp":"2026-12-05T18:09:46.670Z","level":3,"category":"MAIN","message":"[App] 从安装程序中读取到语言选择: en-US (1033)"}
+{"timestamp":"2026-12-05T18:09:46.682Z","level":1,"category":"MAIN","message":"[ff-thumb] 刷新工作区白名单失败: DatabaseNotReadyError: 数据库尚未就绪 (LANGUAGE_CONFIRMED=false, REGION_CONFIRMED=false)"}
+{"timestamp":"2026-12-05T18:09:46.683Z","level":1,"category":"SYSTEM","message":"[TrayService] 获取工作目录列表失败: DatabaseNotReadyError: 数据库尚未就绪 (LANGUAGE_CONFIRMED=false, REGION_CONFIRMED=false)"}
+{"timestamp":"2026-12-05T18:09:46.683Z","level":2,"category":"SYSTEM","message":"[TrayService] 系统托盘初始化成功"}
+{"timestamp":"2026-12-05T18:09:46.766Z","level":2,"category":"CONFIG","message":"[ConfigOrchestrator] flushAndEmitChanges source=user changedKeys=[\"MACHINE_ID\"]"}
+{"timestamp":"2026-12-05T18:09:46.766Z","level":3,"category":"MAIN","message":"[enrichAIStatus] 配置变更，清除 AI 状态缓存及硬件后端缓存"}
+{"timestamp":"2026-12-05T18:09:46.767Z","level":2,"category":"SYSTEM_HEALTH","message":"Machine ID initialized {\"machineId\":\"12faa924100a4ecc84556397c0b6a4e721a724baaa0060d625b40bfe91650191\"}"}
+{"timestamp":"2026-12-05T18:09:46.767Z","level":2,"category":"SYSTEM","message":"PostHog 主进程服务已初始化, ID: 12faa924100a4ecc84556397c0b6a4e721a724baaa0060d625b40bfe91650191"}
+{"timestamp":"2026-12-05T18:09:46.767Z","level":3,"category":"MAIN","message":"[App] 身份系统与追踪服务早期初始化完成"}
+{"timestamp":"2026-12-05T18:09:46.767Z","level":3,"category":"MAIN","message":"[App] 身份系统与追踪服务初始化已就绪"}
+{"timestamp":"2026-12-05T18:09:46.767Z","level":3,"category":"MAIN","message":"[App] 应用启动，进入配置阶段..."}
+{"timestamp":"2026-12-05T18:09:46.767Z","level":3,"category":"MAIN","message":"[App] 正在准备首次启动安装..."}
+{"timestamp":"2026-12-05T18:09:46.768Z","level":3,"category":"MAIN","message":"正在初始化配置阶段所需的最小服务..."}
+{"timestamp":"2026-12-05T18:09:46.769Z","level":3,"category":"SYSTEM","message":"[License] 首次安装，初始化 LAST_SERVER_CONNECT_TIME 为当前时间"}
+{"timestamp":"2026-12-05T18:09:46.934Z","level":2,"category":"CONFIG","message":"[ConfigOrchestrator] flushAndEmitChanges source=user changedKeys=[\"LAST_SERVER_CONNECT_TIME\",\"LAST_SERVER_CONNECT_TIME_HMAC\"]"}
+{"timestamp":"2026-12-05T18:09:46.935Z","level":3,"category":"STARTUP","message":"正在同步检测系统硬件资源..."}
+{"timestamp":"2026-12-05T18:09:46.935Z","level":2,"category":"SYSTEM_HEALTH","message":"硬件资源检测: 使用 fastfetch 执行实时系统扫描..."}
+{"timestamp":"2026-12-05T18:09:46.987Z","level":1,"category":"SYSTEM_HEALTH","message":"使用 fastfetch 获取实时硬件资源失败，回退到系统原生 API 兜底: Error: fastfetch 二进制文件部署后仍未找到: C:\\U*s\\r*n\\A*a\\R*g\\firefly*\\b*n\\f*h.exe"}
+{"timestamp":"2026-12-05T18:09:46.988Z","level":2,"category":"HARDWARE_DETECTION","message":"[Fastfetch] 硬件与GPU识别结果汇总: {\"cpu\":\"INTEL(R) XEON(R) PLATINUM 8573C\",\"memoryTotalMB\":16379,\"gpuCount\":0,\"gpu..."}
+{"timestamp":"2026-12-05T18:09:47.052Z","level":2,"category":"CONFIG","message":"[ConfigOrchestrator] flushAndEmitChanges source=runtime changedKeys=[\"HARDWARE_CPU_INFO\",\"HARDWARE_MEMORY_INFO\",\"HARDWARE_GPU_INFO\",\"HARDWARE_STORAGE_INFO\"]"}
+{"timestamp":"2026-12-05T18:09:47.053Z","level":2,"category":"SYSTEM_HEALTH","message":"硬件资源检测: 已同步最新硬件信息到统一配置"}
+{"timestamp":"2026-12-05T18:09:47.053Z","level":3,"category":"STARTUP","message":"硬件资源检测完成，正在对比变更... {\"cpu\":\"INTEL(R) XEON(R) PLATINUM 8573C\",\"memory\":16379,\"gpus\":0}"}
+{"timestamp":"2026-12-05T18:09:47.053Z","level":2,"category":"STARTUP","message":"检测到硬件信息变更，更新本地配置并同步云端"}
+{"timestamp":"2026-12-05T18:09:47.071Z","level":2,"category":"CONFIG","message":"[ConfigOrchestrator] flushAndEmitChanges source=user changedKeys=[\"EMBEDDING_MRL_DIMENSION\"]"}
+{"timestamp":"2026-12-05T18:09:47.071Z","level":2,"category":"SYSTEM","message":"[OmniService] 检测到 EMBEDDING_MRL_DIMENSION 变更 (512 -> 768)，正在优雅重启 Omni 服务..."}
+{"timestamp":"2026-12-05T18:09:47.071Z","level":2,"category":"SYSTEM","message":"[OmniService] 正在优雅重启 Omni 服务进程..."}
+{"timestamp":"2026-12-05T18:09:47.072Z","level":2,"category":"SYSTEM","message":"[HibernationDiag] cancelIdleHibernation 被调用: clusterId=tts_media"}
+{"timestamp":"2026-12-05T18:09:47.072Z","level":3,"category":"SYSTEM","message":"[Coordinator] 忽略过期代际复位事件: targetId=个性化声音克隆与朗读, nextGen=1, observed=1"}
+{"timestamp":"2026-12-05T18:09:47.072Z","level":3,"category":"SYSTEM","message":"[Coordinator] 忽略过期代际复位事件: targetId=语音识别与字幕提取, nextGen=1, observed=1"}
+{"timestamp":"2026-12-05T18:09:47.072Z","level":3,"category":"SYSTEM","message":"[Coordinator] 忽略过期代际复位事件: targetId=轻量CPU引擎, nextGen=1, observed=1"}
+{"timestamp":"2026-12-05T18:09:47.087Z","level":2,"category":"CONFIG","message":"[ConfigOrchestrator] flushAndEmitChanges source=user changedKeys=[\"VIDEO_SOFT_TOKEN_BUDGET\"]"}
+{"timestamp":"2026-12-05T18:09:47.087Z","level":3,"category":"STARTUP","message":"[Profile] 首次启动自适应推荐嵌入画像: profile=classic_light, mrl=768, videoTokens=48 (内存: 16.0GB, CPU: 2核)"}
+{"timestamp":"2026-12-05T18:09:47.088Z","level":3,"category":"SUPABASE","message":"CloudAnalysisService: SyncFeatures skipped, IdentityProvider not set yet"}
+{"timestamp":"2026-12-05T18:09:47.088Z","level":2,"category":"AI_SERVICE","message":"[ServiceSwitchManager] 配置协调器已注入"}
+{"timestamp":"2026-12-05T18:09:47.088Z","level":2,"category":"AI_CONFIG","message":"设置AI服务配置变更监听"}
+{"timestamp":"2026-12-05T18:09:47.118Z","level":2,"category":"CONFIG","message":"[ConfigOrchestrator] flushAndEmitChanges source=user changedKeys=[\"LAST_RUN_TIME\",\"LAST_RUN_TIME_HMAC\"]"}
+{"timestamp":"2026-12-05T18:09:47.119Z","level":3,"category":"MAIN","message":"Critical 阶段最小服务初始化完成"}
+{"timestamp":"2026-12-05T18:09:47.126Z","level":2,"category":"CONFIG","message":"[ConfigOrchestrator] flushAndEmitChanges source=user changedKeys=[\"MIGRATION_VERSION\"]"}
+{"timestamp":"2026-12-05T18:09:47.127Z","level":2,"category":"MAIN","message":"[App] 初始安装/升级任务已完成"}
+{"timestamp":"2026-12-05T18:09:47.127Z","level":3,"category":"MAIN","message":"[App] 初始安装已在早期创建窗口，跳过重复创建"}
+{"timestamp":"2026-12-05T18:09:47.162Z","level":3,"category":"SYSTEM","message":"[AutoUpdater] 已切换更新源至 GitHub Releases: Leonard-Li777/firefly-ai-folder-desktop (channel=intl)"}
+{"timestamp":"2026-12-05T18:09:47.175Z","level":3,"category":"SYSTEM","message":"[HibernationDiag] getSnapshot() 被调用，开始对账..."}
+{"timestamp":"2026-12-05T18:09:47.175Z","level":3,"category":"SYSTEM","message":"[HibernationDiag] 对账完成: {\"engine\":{\"hasBridge\":false,\"isOnline\":false},\"queue\":{\"busy\":false,\"hasPending\":false,\"running\":false,\"isAudioVideoProcessing\":false,\"currentFileExt\":\"\"}}"}
+{"timestamp":"2026-12-05T18:09:47.176Z","level":3,"category":"SYSTEM","message":"[HibernationDiag] getSnapshot() 最终输出: isEnergySaving=false, totalSavedRam=0, totalSavedVram=0, modules=轻量CPU引擎:hibernated(0), firefly-ai-engine:hibernated(0), 语音识别与字幕提取:hibernated(0), 极速语音合成与朗读:hibernated(0), 个性化声音克隆与朗读:hibernated(0)"}
+{"timestamp":"2026-12-05T18:09:47.176Z","level":2,"category":"SYSTEM","message":"[HibernationDiag] 成功异步注入 engineBridgeService 单例"}
+{"timestamp":"2026-12-05T18:09:47.183Z","level":3,"category":"OTHER","message":"[ResourceLocator] 🎯 识别到二进制文件: C:\\T*p\\r*s\\b*n\\o*i\\firefly*.exe"}
+{"timestamp":"2026-12-05T18:09:47.209Z","level":3,"category":"MAIN","message":"[createSplash] 显示启动画面 (使用 boot*.jpg)"}
+{"timestamp":"2026-12-05T18:09:48.191Z","level":2,"category":"MODEL_CAPABILITY_DETECTOR","message":"[模型能力检测器] 开始检测服务能力: local:"}
+{"timestamp":"2026-12-05T18:09:48.191Z","level":2,"category":"MODEL_CAPABILITY_DETECTOR","message":"[模型能力检测器] 清理能力缓存"}
+{"timestamp":"2026-12-05T18:09:48.191Z","level":2,"category":"MODEL_CAPABILITY_DETECTOR","message":"[模型能力检测器] 能力检测完成并缓存: local: {\"supportsText\":true,\"supportsImage\":false,\"supportsAudio\":false,\"supportsVideo\"..."}
+{"timestamp":"2026-12-05T18:09:48.196Z","level":3,"category":"SYSTEM","message":"[EngineBridge] 拉取引擎模型元数据失败: TypeError: fetch failed"}
+{"timestamp":"2026-12-05T18:09:48.197Z","level":3,"category":"MAIN","message":"[enrichAIStatus] 引擎模型元数据尚未就绪，暂跳过元数据匹配: unknown"}
+{"timestamp":"2026-12-05T18:09:48.198Z","level":3,"category":"MAIN","message":"[enrichAIStatus] 增强后: mode=local, name=unknown, provider=local, backend=CPU(cpu)"}
+{"timestamp":"2026-12-05T18:09:48.198Z","level":3,"category":"MAIN","message":"[getAIStatus] backend=CPU(cpu), provider=local"}
+{"timestamp":"2026-12-05T18:09:48.292Z","level":3,"category":"SYSTEM","message":"[AutoUpdater] Checking for update"}
+{"timestamp":"2026-12-05T18:09:48.292Z","level":3,"category":"SYSTEM","message":"[AutoUpdater] 正在检索云端更新清单..."}
+{"timestamp":"2026-12-05T18:09:48.294Z","level":3,"category":"SYSTEM","message":"[AutoUpdater] Generated new staging user ID: d57068ba-38b2-5aa7-b9af-8a2affe8e17f"}
+{"timestamp":"2026-12-05T18:09:48.390Z","level":3,"category":"MAIN","message":"[createMainWindow] 渲染进程内容已加载完毕，准备显示窗口。"}
+{"timestamp":"2026-12-05T18:09:48.420Z","level":3,"category":"MAIN","message":"__IS_PROD__: true"}
+{"timestamp":"2026-12-05T18:09:48.420Z","level":3,"category":"MAIN","message":"[createWindow] 应用窗口尺寸配置: 1600x1100"}
+{"timestamp":"2026-12-05T18:09:48.420Z","level":3,"category":"MAIN","message":"[createWindow] 窗口已显示，最终尺寸: 1024x720"}
+{"timestamp":"2026-12-05T18:09:48.526Z","level":1,"category":"INVITATION","message":"[Invitation] TIER_CONSTANTS 未加载，使用默认配额"}
+{"timestamp":"2026-12-05T18:09:48.530Z","level":1,"category":"SYSTEM","message":"[ModularResource] 初始化内置目录种子失败: Error: ModularResourceService: 数据库尚未初始化"}
+{"timestamp":"2026-12-05T18:09:48.530Z","level":1,"category":"MAIN","message":"[ModularResourceIPC] list 时数据库未就绪，返回空列表"}
+{"timestamp":"2026-12-05T18:09:49.102Z","level":3,"category":"SYSTEM","message":"[AutoUpdater] Staging percentage: 1, percentage: 0.9996472299098147, user id: d57068ba-38b2-5aa7-b9af-8a2affe8e17f"}
+{"timestamp":"2026-12-05T18:09:49.102Z","level":3,"category":"SYSTEM","message":"[AutoUpdater] Update for version 4.0.2 is not available (latest version: 4.0.1, downgrade is disallowed)."}
+{"timestamp":"2026-12-05T18:09:49.102Z","level":2,"category":"SYSTEM","message":"[AutoUpdater] 已是最新版本: 4.0.1"}
+{"timestamp":"2026-12-05T18:09:49.155Z","level":2,"category":"SYSTEM","message":"[PostHog Session Bind] run=bf8e0f53-4ce0-47a4-9432-5a8740aa9957 session=01a24765-dfe8-7265-b5fa-9caa4a577e0a"}
+{"timestamp":"2026-12-05T18:09:49.679Z","level":3,"category":"CONFIG","message":"ConfigOrchestrator: 跳过对只读 DB 管理 key 的写入: NEXT_VERSION"}
+{"timestamp":"2026-12-05T18:09:49.680Z","level":3,"category":"CONFIG","message":"ConfigOrchestrator: 跳过对只读 DB 管理 key 的写入: LOCAL_MODEL_CONFIGS"}
+{"timestamp":"2026-12-05T18:09:49.680Z","level":3,"category":"CONFIG","message":"ConfigOrchestrator: 跳过对只读 DB 管理 key 的写入: LOCAL_MODEL_CONFIGS_OLLAMA"}
+{"timestamp":"2026-12-05T18:09:50.913Z","level":2,"category":"SYSTEM","message":"[OmniService] 正在拉起 firefly-omni 守护进程 (Port: 38200): C:\\T*p\\r*s\\b*n\\o*i\\firefly*.exe"}
+{"timestamp":"2026-12-05T18:09:50.919Z","level":3,"category":"SYSTEM","message":"[OmniService] 🧩 统一插件根目录 (FIREFLY_MODULES_ROOT): C:\\U*s\\R*1\\A*a\\L*l\\T*p\\firefly*\\u*a\\m*s"}
+{"timestamp":"2026-12-05T18:09:50.920Z","level":1,"category":"SYSTEM","message":"[OmniService] 读取插件挂载快照失败，使用空挂载清单拉起 Omni: Error: ModularResourceService: 数据库尚未初始化"}
+{"timestamp":"2026-12-05T18:09:50.925Z","level":3,"category":"SYSTEM","message":"[OmniService] 📦 生成单轨挂载清单 (0 项): none"}
+{"timestamp":"2026-12-05T18:09:50.927Z","level":3,"category":"SYSTEM","message":"[OmniService] ✉️ 已原子写入引导配置并启用单接缝启动 (--bootstrap): C:\\U*s\\r*n\\A*a\\R*g\\firefly*\\r*n\\omni*.json (staticResourcesRoot=C:\\T*p\\r*)"}
+{"timestamp":"2026-12-05T18:09:50.943Z","level":2,"category":"SYSTEM","message":"[ProcessReaper] 已登记子进程: firefly-omni (PID: 2060)"}
+{"timestamp":"2026-12-05T18:09:51.122Z","level":1,"category":"FILE_ANALYSIS","message":"[资源监控] CPU使用较高: User 1109ms, System 453ms"}
+{"timestamp":"2026-12-05T18:09:51.690Z","level":2,"category":"CONFIG","message":"[ConfigOrchestrator] flushAndEmitChanges source=user changedKeys=[\"DEFAULT_LANGUAGE\"]"}
+{"timestamp":"2026-12-05T18:09:51.690Z","level":3,"category":"MAIN","message":"数据库门控未就绪 (LANGUAGE_CONFIRMED && REGION_CONFIRMED)，跳过自动创建/切换数据库 (zh-CN)"}
+{"timestamp":"2026-12-05T18:09:51.714Z","level":2,"category":"CONFIG","message":"[ConfigOrchestrator] flushAndEmitChanges source=user changedKeys=[\"LANGUAGE_CONFIRMED\"]"}
+{"timestamp":"2026-12-05T18:09:51.714Z","level":3,"category":"MAIN","message":"用户已确认语言但区域尚未确认 (REGION_CONFIRMED = false)，延迟建库等待选区确认..."}
+{"timestamp":"2026-12-05T18:09:53.216Z","level":3,"category":"SYSTEM","message":"[RegionProbe] 探测 https://s*e.aifolder.i*n.cn/rest/v1/ 失败 (timedOut=true): NativeFetch: Request aborted"}
+{"timestamp":"2026-12-05T18:09:53.216Z","level":2,"category":"SYSTEM","message":"[RegionProbe] 并发探测完成: online=true, cn=true, intl=true, tz=UTC(en-US)->intl, suggested=intl, timeoutOccurred=false"}
+{"timestamp":"2026-12-05T18:09:54.645Z","level":1,"category":"SYSTEM","message":"[LlmGatewayService] 探测 CPU 引擎安装资产异常: Error: ModularResourceService: 数据库尚未初始化"}
+{"timestamp":"2026-12-05T18:09:54.646Z","level":3,"category":"SYSTEM","message":"[LlmGateway] 状态推送: cpu_probe_cache_invalidated"}
+{"timestamp":"2026-12-05T18:09:54.647Z","level":0,"category":"MAIN","message":"[ModularResourceIPC] install(经典轻量语义搜索) 失败: Error: ModularResourceService: 数据库尚未初始化","stack":"Error: ModularResourceService: 数据库尚未初始化\n    at Mt.getDb (C:\\TestApp\\resources\\app.asar\\out_build\\main\\modular-resource-service-DW1c3PsI.js:10686:11)\n    at Mt.getDao (C:\\TestApp\\resources\\app.asar\\out_build\\main\\modular-resource-service-DW1c3PsI.js:10694:63)\n    at C:\\TestApp\\resources\\app.asar\\out_build\\main\\modular-resource-service-DW1c3PsI.js:12760:59\n    at s (C:\\TestApp\\resources\\app.asar\\out_build\\main\\modular-resource-service-DW1c3PsI.js:2059:46)\n    at AsyncLocalStorage.run (node:internal/async_local_storage/async_context_frame:65:14)\n    at j.execute (C:\\TestApp\\resources\\app.asar\\out_build\\main\\modular-resource-service-DW1c3PsI.js:2092:29)\n    at async C:\\TestApp\\resources\\app.asar\\out_build\\main\\modular-resource-service-DW1c3PsI.js:12754:178\n    at async C:\\TestApp\\resources\\app.asar\\out_build\\main\\main.js:37712:16"}
