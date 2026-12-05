@@ -325,17 +325,17 @@ export const UserAvatarMenu: React.FC<UserAvatarMenuProps> = ({ onOpenChange }) 
                   />
 
                   {/* 1. 顶部身份首行：等级徽章 与 退出登录 / 管理订阅入口 */}
-                  <div className="flex items-center justify-between gap-2 relative z-10">
+                  <div className="flex flex-wrap items-center justify-between gap-2 relative z-10">
                     <span
                       className={cn(
-                        'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold tracking-wide shadow-sm select-none shrink-0',
+                        'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold tracking-wide shadow-sm select-none i18n-expand-fit',
                         tierConfig.badgeClass
                       )}
                     >
                       {tierConfig.name}
                     </span>
 
-                    <div className="flex items-center gap-1.5 shrink-0">
+                    <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                       {tier !== UserTier.FREE && (
                         <button
                           type="button"
@@ -347,7 +347,7 @@ export const UserAvatarMenu: React.FC<UserAvatarMenuProps> = ({ onOpenChange }) 
                               setIsAccountManagementOpen(true)
                             })
                           }}
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-accent/80 transition-all px-2 py-1 rounded-lg cursor-pointer no-drag select-none group border border-border/40 hover:border-border/80 bg-background/50 shadow-xs"
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-accent/80 transition-all px-2 py-1 rounded-lg cursor-pointer no-drag select-none group border border-border/40 hover:border-border/80 bg-background/50 shadow-xs i18n-expand-fit"
                           title={t('管理订阅与权益')}
                         >
                           <span>{t('管理订阅')}</span>

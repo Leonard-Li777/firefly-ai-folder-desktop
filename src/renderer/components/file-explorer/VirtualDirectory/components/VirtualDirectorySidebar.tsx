@@ -146,12 +146,13 @@ export const VirtualDirectorySidebar: React.FC<VirtualDirectorySidebarProps> = R
         <div className="flex border-b border-[var(--surface-band-border)] bg-[var(--surface-panel-header)] px-2 flex-shrink-0 h-[44px]">
           <button
             data-testid="vdir-tab-directory"
+            title={t('文件目录')}
             onClick={() => {
               setVdirSidebarTab('directory')
               setActiveItem(selectedNode)
             }}
             className={cn(
-              'flex-1 text-xs px-2 font-medium transition-colors text-center cursor-pointer relative flex items-center justify-center h-full i18n-truncate',
+              'flex-1 text-xs px-2 font-medium transition-colors text-center cursor-pointer relative block h-full leading-[44px] i18n-truncate',
               vdirSidebarTab === 'directory'
                 ? 'text-primary font-semibold border-b-2 border-primary -mb-px'
                 : 'text-muted-foreground hover:text-foreground'
@@ -161,12 +162,13 @@ export const VirtualDirectorySidebar: React.FC<VirtualDirectorySidebarProps> = R
           </button>
           <button
             data-testid="vdir-tab-dimensions"
+            title={t('分类维度')}
             onClick={() => {
               setVdirSidebarTab('dimensions')
               setActiveItem(null)
             }}
             className={cn(
-              'flex-1 text-xs px-2 font-medium transition-colors text-center cursor-pointer relative flex items-center justify-center h-full i18n-truncate',
+              'flex-1 text-xs px-2 font-medium transition-colors text-center cursor-pointer relative block h-full leading-[44px] i18n-truncate',
               vdirSidebarTab === 'dimensions'
                 ? 'text-primary font-semibold border-b-2 border-primary -mb-px'
                 : 'text-muted-foreground hover:text-foreground'
