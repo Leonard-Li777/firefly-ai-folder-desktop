@@ -40,10 +40,16 @@ vi.mock('../../../main/window', () => ({
   getMainWindow: () => null
 }))
 
-vi.mock('../../../main/worktree-env', () => ({
-  resolveAppRegion: () => 'intl',
-  resolveAuthTargetRegion: () => 'intl'
-}))
+vi.mock('../../../main/worktree-env', async importOriginal => {
+  const actual = await importOriginal<any>()
+  return {
+    ...actual,
+    resolveAppRegion: () => 'intl',
+    resolveAuthTargetRegion: () => 'intl',
+    isRegionConfirmed: () => true,
+    getCurrentAuthAttempt: () => null
+  }
+})
 
 vi.mock('../../../config/config-orchestrator', () => ({
   ConfigOrchestrator: {

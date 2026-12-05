@@ -77,10 +77,16 @@ vi.mock('../../../main/window', () => ({
   getMainWindow: () => null
 }))
 
-vi.mock('../../../main/worktree-env', () => ({
-  resolveAppRegion: () => 'intl',
-  resolveAuthTargetRegion: () => 'intl'
-}))
+vi.mock('../../../main/worktree-env', async importOriginal => {
+  const actual = await importOriginal<any>()
+  return {
+    ...actual,
+    resolveAppRegion: () => 'intl',
+    resolveAuthTargetRegion: () => 'intl',
+    isRegionConfirmed: () => true,
+    getCurrentAuthAttempt: () => null
+  }
+})
 
 import { logger, LogCategory } from '@firefly/shared'
 import { DeviceBindService, normalizeDevicePlatform } from '../device-bind-service'

@@ -1,0 +1,4857 @@
+{
+  "version": "2.1.0",
+  "executionMode": "OFFLINE_SELF_CHECK",
+  "testedAt": "2026-12-05T12:15:52.876Z",
+  "totalSamples": 27,
+  "passedCount": 27,
+  "failedCount": 0,
+  "pass": true,
+  "exitCode": 0,
+  "items": {
+    "tests/work-folder/dataset-606-sample/api_gateway_doc.txt": {
+      "pass": true,
+      "relativePath": "tests/work-folder/dataset-606-sample/api_gateway_doc.txt",
+      "fieldDiffs": [],
+      "ruleHits": ["MagikaScore:SATURATED_HIGH", "FactTags:recalled=6/6,extra=0/3"],
+      "summary": "样本 [tests/work-folder/dataset-606-sample/api_gateway_doc.txt] 全字段对拍 100% 通过 (规则命中: MagikaScore:SATURATED_HIGH, FactTags:recalled=6/6,extra=0/3)",
+      "truth": {
+        "relativePath": "tests/work-folder/dataset-606-sample/api_gateway_doc.txt",
+        "mediaType": "text",
+        "mimeType": "text/plain",
+        "invariants": {
+          "sha256": "89147f47b665a6c297d38457b095f70fa0815503075af261ab0c73ad896ebe32",
+          "sourceBytes": 427,
+          "mustContain": ["网关接入规范", "Firefly"],
+          "mustNotContain": [],
+          "primaryTypeCode": "hownet.000000151455.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 427,
+          "textStats": {
+            "charCount": 185,
+            "encoding": "UTF-8",
+            "lineCount": 7,
+            "wordCount": 23
+          },
+          "magika": {
+            "group": "text",
+            "label": "txt",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.txt",
+              "name": "txt",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.text_extensions"
+            },
+            {
+              "code": "hownet.000000151455.n",
+              "name": "文本",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06929742.n",
+              "name": "中文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": []
+        }
+      },
+      "runtime": {
+        "relativePath": "tests/work-folder/dataset-606-sample/api_gateway_doc.txt",
+        "mediaType": "text",
+        "mimeType": "text/plain",
+        "invariants": {
+          "sha256": "89147f47b665a6c297d38457b095f70fa0815503075af261ab0c73ad896ebe32",
+          "sourceBytes": 427,
+          "mustContain": ["网关接入规范", "Firefly"],
+          "mustNotContain": [],
+          "primaryTypeCode": "hownet.000000151455.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 427,
+          "textStats": {
+            "charCount": 185,
+            "encoding": "UTF-8",
+            "lineCount": 7,
+            "wordCount": 23
+          },
+          "magika": {
+            "group": "text",
+            "label": "txt",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.txt",
+              "name": "txt",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.text_extensions"
+            },
+            {
+              "code": "hownet.000000151455.n",
+              "name": "文本",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06929742.n",
+              "name": "中文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": []
+        }
+      }
+    },
+    "tests/work-folder/dataset-606-sample/coffee_brewing_guide.txt": {
+      "pass": true,
+      "relativePath": "tests/work-folder/dataset-606-sample/coffee_brewing_guide.txt",
+      "fieldDiffs": [],
+      "ruleHits": ["MagikaScore:SATURATED_HIGH", "FactTags:recalled=6/6,extra=0/3"],
+      "summary": "样本 [tests/work-folder/dataset-606-sample/coffee_brewing_guide.txt] 全字段对拍 100% 通过 (规则命中: MagikaScore:SATURATED_HIGH, FactTags:recalled=6/6,extra=0/3)",
+      "truth": {
+        "relativePath": "tests/work-folder/dataset-606-sample/coffee_brewing_guide.txt",
+        "mediaType": "text",
+        "mimeType": "text/plain",
+        "invariants": {
+          "sha256": "6afe88f3bfafb6d3781d87a2098a8fd33b505a89e5c47d5a21b5cbb9dde98a8c",
+          "sourceBytes": 449,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "hownet.000000151455.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 449,
+          "textStats": {
+            "charCount": 185,
+            "encoding": "UTF-8",
+            "lineCount": 6,
+            "wordCount": 32
+          },
+          "magika": {
+            "group": "text",
+            "label": "txt",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.txt",
+              "name": "txt",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.text_extensions"
+            },
+            {
+              "code": "hownet.000000151455.n",
+              "name": "文本",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06929742.n",
+              "name": "中文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": []
+        }
+      },
+      "runtime": {
+        "relativePath": "tests/work-folder/dataset-606-sample/coffee_brewing_guide.txt",
+        "mediaType": "text",
+        "mimeType": "text/plain",
+        "invariants": {
+          "sha256": "6afe88f3bfafb6d3781d87a2098a8fd33b505a89e5c47d5a21b5cbb9dde98a8c",
+          "sourceBytes": 449,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "hownet.000000151455.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 449,
+          "textStats": {
+            "charCount": 185,
+            "encoding": "UTF-8",
+            "lineCount": 6,
+            "wordCount": 32
+          },
+          "magika": {
+            "group": "text",
+            "label": "txt",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.txt",
+              "name": "txt",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.text_extensions"
+            },
+            {
+              "code": "hownet.000000151455.n",
+              "name": "文本",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06929742.n",
+              "name": "中文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": []
+        }
+      }
+    },
+    "tests/work-folder/dataset-606-sample/contract_employment_agreement.txt": {
+      "pass": true,
+      "relativePath": "tests/work-folder/dataset-606-sample/contract_employment_agreement.txt",
+      "fieldDiffs": [],
+      "ruleHits": ["MagikaScore:SATURATED_HIGH", "FactTags:recalled=6/6,extra=0/3"],
+      "summary": "样本 [tests/work-folder/dataset-606-sample/contract_employment_agreement.txt] 全字段对拍 100% 通过 (规则命中: MagikaScore:SATURATED_HIGH, FactTags:recalled=6/6,extra=0/3)",
+      "truth": {
+        "relativePath": "tests/work-folder/dataset-606-sample/contract_employment_agreement.txt",
+        "mediaType": "text",
+        "mimeType": "text/plain",
+        "invariants": {
+          "sha256": "16489c71c0ab94713d3c8dfb2a5c3b239ccbd45ee7b8e0dcad207248e294c5a7",
+          "sourceBytes": 454,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "hownet.000000151455.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 454,
+          "textStats": {
+            "charCount": 186,
+            "encoding": "UTF-8",
+            "lineCount": 7,
+            "wordCount": 18
+          },
+          "magika": {
+            "group": "text",
+            "label": "txt",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.txt",
+              "name": "txt",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.text_extensions"
+            },
+            {
+              "code": "hownet.000000151455.n",
+              "name": "文本",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06929742.n",
+              "name": "中文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": []
+        }
+      },
+      "runtime": {
+        "relativePath": "tests/work-folder/dataset-606-sample/contract_employment_agreement.txt",
+        "mediaType": "text",
+        "mimeType": "text/plain",
+        "invariants": {
+          "sha256": "16489c71c0ab94713d3c8dfb2a5c3b239ccbd45ee7b8e0dcad207248e294c5a7",
+          "sourceBytes": 454,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "hownet.000000151455.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 454,
+          "textStats": {
+            "charCount": 186,
+            "encoding": "UTF-8",
+            "lineCount": 7,
+            "wordCount": 18
+          },
+          "magika": {
+            "group": "text",
+            "label": "txt",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.txt",
+              "name": "txt",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.text_extensions"
+            },
+            {
+              "code": "hownet.000000151455.n",
+              "name": "文本",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06929742.n",
+              "name": "中文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": []
+        }
+      }
+    },
+    "tests/work-folder/dataset-606-sample/contract_nda_corp.txt": {
+      "pass": true,
+      "relativePath": "tests/work-folder/dataset-606-sample/contract_nda_corp.txt",
+      "fieldDiffs": [],
+      "ruleHits": ["MagikaScore:SATURATED_HIGH", "FactTags:recalled=6/6,extra=0/3"],
+      "summary": "样本 [tests/work-folder/dataset-606-sample/contract_nda_corp.txt] 全字段对拍 100% 通过 (规则命中: MagikaScore:SATURATED_HIGH, FactTags:recalled=6/6,extra=0/3)",
+      "truth": {
+        "relativePath": "tests/work-folder/dataset-606-sample/contract_nda_corp.txt",
+        "mediaType": "text",
+        "mimeType": "text/plain",
+        "invariants": {
+          "sha256": "a67764d1cf05c1a0a64b0e7d8e49525500c1c0539deb442c1c95b6a8256f0f3a",
+          "sourceBytes": 509,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "hownet.000000151455.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 515,
+          "textStats": {
+            "charCount": 203,
+            "encoding": "UTF-8",
+            "lineCount": 7,
+            "wordCount": 18
+          },
+          "magika": {
+            "group": "text",
+            "label": "txt",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "机密",
+            "code": "confidential"
+          },
+          "factTags": [
+            {
+              "code": "builtin.txt",
+              "name": "txt",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.text_extensions"
+            },
+            {
+              "code": "hownet.000000151455.n",
+              "name": "文本",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00415696.s",
+              "name": "机密",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06929742.n",
+              "name": "中文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": []
+        }
+      },
+      "runtime": {
+        "relativePath": "tests/work-folder/dataset-606-sample/contract_nda_corp.txt",
+        "mediaType": "text",
+        "mimeType": "text/plain",
+        "invariants": {
+          "sha256": "a67764d1cf05c1a0a64b0e7d8e49525500c1c0539deb442c1c95b6a8256f0f3a",
+          "sourceBytes": 509,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "hownet.000000151455.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 515,
+          "textStats": {
+            "charCount": 203,
+            "encoding": "UTF-8",
+            "lineCount": 7,
+            "wordCount": 18
+          },
+          "magika": {
+            "group": "text",
+            "label": "txt",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "机密",
+            "code": "confidential"
+          },
+          "factTags": [
+            {
+              "code": "builtin.txt",
+              "name": "txt",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.text_extensions"
+            },
+            {
+              "code": "hownet.000000151455.n",
+              "name": "文本",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00415696.s",
+              "name": "机密",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06929742.n",
+              "name": "中文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": []
+        }
+      }
+    },
+    "tests/work-folder/dataset-606-sample/contract_office_lease.txt": {
+      "pass": true,
+      "relativePath": "tests/work-folder/dataset-606-sample/contract_office_lease.txt",
+      "fieldDiffs": [],
+      "ruleHits": ["MagikaScore:SATURATED_HIGH", "FactTags:recalled=6/6,extra=0/3"],
+      "summary": "样本 [tests/work-folder/dataset-606-sample/contract_office_lease.txt] 全字段对拍 100% 通过 (规则命中: MagikaScore:SATURATED_HIGH, FactTags:recalled=6/6,extra=0/3)",
+      "truth": {
+        "relativePath": "tests/work-folder/dataset-606-sample/contract_office_lease.txt",
+        "mediaType": "text",
+        "mimeType": "text/plain",
+        "invariants": {
+          "sha256": "21f7d4da3636524c0ca310539fb995d84c26897c5770e587f110b0470b3391ac",
+          "sourceBytes": 427,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "hownet.000000151455.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 427,
+          "textStats": {
+            "charCount": 175,
+            "encoding": "UTF-8",
+            "lineCount": 7,
+            "wordCount": 18
+          },
+          "magika": {
+            "group": "text",
+            "label": "txt",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.txt",
+              "name": "txt",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.text_extensions"
+            },
+            {
+              "code": "hownet.000000151455.n",
+              "name": "文本",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06929742.n",
+              "name": "中文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": []
+        }
+      },
+      "runtime": {
+        "relativePath": "tests/work-folder/dataset-606-sample/contract_office_lease.txt",
+        "mediaType": "text",
+        "mimeType": "text/plain",
+        "invariants": {
+          "sha256": "21f7d4da3636524c0ca310539fb995d84c26897c5770e587f110b0470b3391ac",
+          "sourceBytes": 427,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "hownet.000000151455.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 427,
+          "textStats": {
+            "charCount": 175,
+            "encoding": "UTF-8",
+            "lineCount": 7,
+            "wordCount": 18
+          },
+          "magika": {
+            "group": "text",
+            "label": "txt",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.txt",
+              "name": "txt",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.text_extensions"
+            },
+            {
+              "code": "hownet.000000151455.n",
+              "name": "文本",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06929742.n",
+              "name": "中文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": []
+        }
+      }
+    },
+    "tests/work-folder/dataset-606-sample/contract_software_license.txt": {
+      "pass": true,
+      "relativePath": "tests/work-folder/dataset-606-sample/contract_software_license.txt",
+      "fieldDiffs": [],
+      "ruleHits": ["MagikaScore:SATURATED_HIGH", "FactTags:recalled=6/6,extra=0/3"],
+      "summary": "样本 [tests/work-folder/dataset-606-sample/contract_software_license.txt] 全字段对拍 100% 通过 (规则命中: MagikaScore:SATURATED_HIGH, FactTags:recalled=6/6,extra=0/3)",
+      "truth": {
+        "relativePath": "tests/work-folder/dataset-606-sample/contract_software_license.txt",
+        "mediaType": "text",
+        "mimeType": "text/plain",
+        "invariants": {
+          "sha256": "211bcde680c1511f0db7221beea30acd267018541a3dbeb508c6f3432bb66431",
+          "sourceBytes": 470,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "hownet.000000151455.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 476,
+          "textStats": {
+            "charCount": 204,
+            "encoding": "UTF-8",
+            "lineCount": 7,
+            "wordCount": 23
+          },
+          "magika": {
+            "group": "text",
+            "label": "txt",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.txt",
+              "name": "txt",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.text_extensions"
+            },
+            {
+              "code": "hownet.000000151455.n",
+              "name": "文本",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06929742.n",
+              "name": "中文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": []
+        }
+      },
+      "runtime": {
+        "relativePath": "tests/work-folder/dataset-606-sample/contract_software_license.txt",
+        "mediaType": "text",
+        "mimeType": "text/plain",
+        "invariants": {
+          "sha256": "211bcde680c1511f0db7221beea30acd267018541a3dbeb508c6f3432bb66431",
+          "sourceBytes": 470,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "hownet.000000151455.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 476,
+          "textStats": {
+            "charCount": 204,
+            "encoding": "UTF-8",
+            "lineCount": 7,
+            "wordCount": 23
+          },
+          "magika": {
+            "group": "text",
+            "label": "txt",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.txt",
+              "name": "txt",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.text_extensions"
+            },
+            {
+              "code": "hownet.000000151455.n",
+              "name": "文本",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06929742.n",
+              "name": "中文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": []
+        }
+      }
+    },
+    "tests/work-folder/dataset-606-sample/diary_hiking_weekend.txt": {
+      "pass": true,
+      "relativePath": "tests/work-folder/dataset-606-sample/diary_hiking_weekend.txt",
+      "fieldDiffs": [],
+      "ruleHits": ["MagikaScore:SATURATED_HIGH", "FactTags:recalled=6/6,extra=0/3"],
+      "summary": "样本 [tests/work-folder/dataset-606-sample/diary_hiking_weekend.txt] 全字段对拍 100% 通过 (规则命中: MagikaScore:SATURATED_HIGH, FactTags:recalled=6/6,extra=0/3)",
+      "truth": {
+        "relativePath": "tests/work-folder/dataset-606-sample/diary_hiking_weekend.txt",
+        "mediaType": "text",
+        "mimeType": "text/plain",
+        "invariants": {
+          "sha256": "617c8d59b0e6a69c9d854f1ef065efab340ccde69909113f138d3d36adbde5a3",
+          "sourceBytes": 406,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "hownet.000000151455.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 406,
+          "textStats": {
+            "charCount": 146,
+            "encoding": "UTF-8",
+            "lineCount": 5,
+            "wordCount": 14
+          },
+          "magika": {
+            "group": "text",
+            "label": "txt",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.txt",
+              "name": "txt",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.text_extensions"
+            },
+            {
+              "code": "hownet.000000151455.n",
+              "name": "文本",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06929742.n",
+              "name": "中文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": []
+        }
+      },
+      "runtime": {
+        "relativePath": "tests/work-folder/dataset-606-sample/diary_hiking_weekend.txt",
+        "mediaType": "text",
+        "mimeType": "text/plain",
+        "invariants": {
+          "sha256": "617c8d59b0e6a69c9d854f1ef065efab340ccde69909113f138d3d36adbde5a3",
+          "sourceBytes": 406,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "hownet.000000151455.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 406,
+          "textStats": {
+            "charCount": 146,
+            "encoding": "UTF-8",
+            "lineCount": 5,
+            "wordCount": 14
+          },
+          "magika": {
+            "group": "text",
+            "label": "txt",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.txt",
+              "name": "txt",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.text_extensions"
+            },
+            {
+              "code": "hownet.000000151455.n",
+              "name": "文本",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06929742.n",
+              "name": "中文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": []
+        }
+      }
+    },
+    "tests/work-folder/dataset-606-sample/diary_kyoto_spring.txt": {
+      "pass": true,
+      "relativePath": "tests/work-folder/dataset-606-sample/diary_kyoto_spring.txt",
+      "fieldDiffs": [],
+      "ruleHits": ["MagikaScore:SATURATED_HIGH", "FactTags:recalled=6/6,extra=0/3"],
+      "summary": "样本 [tests/work-folder/dataset-606-sample/diary_kyoto_spring.txt] 全字段对拍 100% 通过 (规则命中: MagikaScore:SATURATED_HIGH, FactTags:recalled=6/6,extra=0/3)",
+      "truth": {
+        "relativePath": "tests/work-folder/dataset-606-sample/diary_kyoto_spring.txt",
+        "mediaType": "text",
+        "mimeType": "text/plain",
+        "invariants": {
+          "sha256": "1ee37198de798fbd9f0be9837dec5168f34c587dbdbc7e51d31a5d66dfed3de9",
+          "sourceBytes": 430,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "hownet.000000151455.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 430,
+          "textStats": {
+            "charCount": 154,
+            "encoding": "UTF-8",
+            "lineCount": 5,
+            "wordCount": 13
+          },
+          "magika": {
+            "group": "text",
+            "label": "txt",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.txt",
+              "name": "txt",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.text_extensions"
+            },
+            {
+              "code": "hownet.000000151455.n",
+              "name": "文本",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06929742.n",
+              "name": "中文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": []
+        }
+      },
+      "runtime": {
+        "relativePath": "tests/work-folder/dataset-606-sample/diary_kyoto_spring.txt",
+        "mediaType": "text",
+        "mimeType": "text/plain",
+        "invariants": {
+          "sha256": "1ee37198de798fbd9f0be9837dec5168f34c587dbdbc7e51d31a5d66dfed3de9",
+          "sourceBytes": 430,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "hownet.000000151455.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 430,
+          "textStats": {
+            "charCount": 154,
+            "encoding": "UTF-8",
+            "lineCount": 5,
+            "wordCount": 13
+          },
+          "magika": {
+            "group": "text",
+            "label": "txt",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.txt",
+              "name": "txt",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.text_extensions"
+            },
+            {
+              "code": "hownet.000000151455.n",
+              "name": "文本",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06929742.n",
+              "name": "中文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": []
+        }
+      }
+    },
+    "tests/work-folder/dataset-606-sample/inv_cloud_bandwidth.txt": {
+      "pass": true,
+      "relativePath": "tests/work-folder/dataset-606-sample/inv_cloud_bandwidth.txt",
+      "fieldDiffs": [],
+      "ruleHits": ["MagikaScore:SATURATED_HIGH", "FactTags:recalled=6/6,extra=0/3"],
+      "summary": "样本 [tests/work-folder/dataset-606-sample/inv_cloud_bandwidth.txt] 全字段对拍 100% 通过 (规则命中: MagikaScore:SATURATED_HIGH, FactTags:recalled=6/6,extra=0/3)",
+      "truth": {
+        "relativePath": "tests/work-folder/dataset-606-sample/inv_cloud_bandwidth.txt",
+        "mediaType": "text",
+        "mimeType": "text/plain",
+        "invariants": {
+          "sha256": "261d9453eb41dc5d6527e0a018fb40a237076f3e7d661e547357200ae80711af",
+          "sourceBytes": 323,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "hownet.000000151455.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 323,
+          "textStats": {
+            "charCount": 147,
+            "encoding": "UTF-8",
+            "lineCount": 7,
+            "wordCount": 24
+          },
+          "magika": {
+            "group": "text",
+            "label": "txt",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.txt",
+              "name": "txt",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.text_extensions"
+            },
+            {
+              "code": "hownet.000000151455.n",
+              "name": "文本",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06929742.n",
+              "name": "中文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": []
+        }
+      },
+      "runtime": {
+        "relativePath": "tests/work-folder/dataset-606-sample/inv_cloud_bandwidth.txt",
+        "mediaType": "text",
+        "mimeType": "text/plain",
+        "invariants": {
+          "sha256": "261d9453eb41dc5d6527e0a018fb40a237076f3e7d661e547357200ae80711af",
+          "sourceBytes": 323,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "hownet.000000151455.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 323,
+          "textStats": {
+            "charCount": 147,
+            "encoding": "UTF-8",
+            "lineCount": 7,
+            "wordCount": 24
+          },
+          "magika": {
+            "group": "text",
+            "label": "txt",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.txt",
+              "name": "txt",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.text_extensions"
+            },
+            {
+              "code": "hownet.000000151455.n",
+              "name": "文本",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06929742.n",
+              "name": "中文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": []
+        }
+      }
+    },
+    "tests/work-folder/dataset-606-sample/inv_server_hw.txt": {
+      "pass": true,
+      "relativePath": "tests/work-folder/dataset-606-sample/inv_server_hw.txt",
+      "fieldDiffs": [],
+      "ruleHits": ["MagikaScore:SATURATED_HIGH", "FactTags:recalled=6/6,extra=0/3"],
+      "summary": "样本 [tests/work-folder/dataset-606-sample/inv_server_hw.txt] 全字段对拍 100% 通过 (规则命中: MagikaScore:SATURATED_HIGH, FactTags:recalled=6/6,extra=0/3)",
+      "truth": {
+        "relativePath": "tests/work-folder/dataset-606-sample/inv_server_hw.txt",
+        "mediaType": "text",
+        "mimeType": "text/plain",
+        "invariants": {
+          "sha256": "5e088f78628fa9481078bc58ea0227788bddb6a1484e0e4ff7256b760268a2b0",
+          "sourceBytes": 368,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "hownet.000000151455.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 368,
+          "textStats": {
+            "charCount": 162,
+            "encoding": "UTF-8",
+            "lineCount": 9,
+            "wordCount": 22
+          },
+          "magika": {
+            "group": "text",
+            "label": "txt",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.txt",
+              "name": "txt",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.text_extensions"
+            },
+            {
+              "code": "hownet.000000151455.n",
+              "name": "文本",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06929742.n",
+              "name": "中文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": []
+        }
+      },
+      "runtime": {
+        "relativePath": "tests/work-folder/dataset-606-sample/inv_server_hw.txt",
+        "mediaType": "text",
+        "mimeType": "text/plain",
+        "invariants": {
+          "sha256": "5e088f78628fa9481078bc58ea0227788bddb6a1484e0e4ff7256b760268a2b0",
+          "sourceBytes": 368,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "hownet.000000151455.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 368,
+          "textStats": {
+            "charCount": 162,
+            "encoding": "UTF-8",
+            "lineCount": 9,
+            "wordCount": 22
+          },
+          "magika": {
+            "group": "text",
+            "label": "txt",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.txt",
+              "name": "txt",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.text_extensions"
+            },
+            {
+              "code": "hownet.000000151455.n",
+              "name": "文本",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06929742.n",
+              "name": "中文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": []
+        }
+      }
+    },
+    "tests/work-folder/dataset-606-sample/reading_notes_first_principles.txt": {
+      "pass": true,
+      "relativePath": "tests/work-folder/dataset-606-sample/reading_notes_first_principles.txt",
+      "fieldDiffs": [],
+      "ruleHits": ["MagikaScore:SATURATED_HIGH", "FactTags:recalled=6/6,extra=0/3"],
+      "summary": "样本 [tests/work-folder/dataset-606-sample/reading_notes_first_principles.txt] 全字段对拍 100% 通过 (规则命中: MagikaScore:SATURATED_HIGH, FactTags:recalled=6/6,extra=0/3)",
+      "truth": {
+        "relativePath": "tests/work-folder/dataset-606-sample/reading_notes_first_principles.txt",
+        "mediaType": "text",
+        "mimeType": "text/plain",
+        "invariants": {
+          "sha256": "209d67415e642327060883626a24359160916ad8a4713ee549af0c9588f9c15b",
+          "sourceBytes": 439,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "hownet.000000151455.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 443,
+          "textStats": {
+            "charCount": 159,
+            "encoding": "UTF-8",
+            "lineCount": 5,
+            "wordCount": 16
+          },
+          "magika": {
+            "group": "text",
+            "label": "txt",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.txt",
+              "name": "txt",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.text_extensions"
+            },
+            {
+              "code": "hownet.000000151455.n",
+              "name": "文本",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06929742.n",
+              "name": "中文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": []
+        }
+      },
+      "runtime": {
+        "relativePath": "tests/work-folder/dataset-606-sample/reading_notes_first_principles.txt",
+        "mediaType": "text",
+        "mimeType": "text/plain",
+        "invariants": {
+          "sha256": "209d67415e642327060883626a24359160916ad8a4713ee549af0c9588f9c15b",
+          "sourceBytes": 439,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "hownet.000000151455.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 443,
+          "textStats": {
+            "charCount": 159,
+            "encoding": "UTF-8",
+            "lineCount": 5,
+            "wordCount": 16
+          },
+          "magika": {
+            "group": "text",
+            "label": "txt",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.txt",
+              "name": "txt",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.text_extensions"
+            },
+            {
+              "code": "hownet.000000151455.n",
+              "name": "文本",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06929742.n",
+              "name": "中文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": []
+        }
+      }
+    },
+    "tests/work-folder/dataset-606-sample/receipt_taxi_march.txt": {
+      "pass": true,
+      "relativePath": "tests/work-folder/dataset-606-sample/receipt_taxi_march.txt",
+      "fieldDiffs": [],
+      "ruleHits": ["MagikaScore:SATURATED_HIGH", "FactTags:recalled=6/6,extra=0/3"],
+      "summary": "样本 [tests/work-folder/dataset-606-sample/receipt_taxi_march.txt] 全字段对拍 100% 通过 (规则命中: MagikaScore:SATURATED_HIGH, FactTags:recalled=6/6,extra=0/3)",
+      "truth": {
+        "relativePath": "tests/work-folder/dataset-606-sample/receipt_taxi_march.txt",
+        "mediaType": "text",
+        "mimeType": "text/plain",
+        "invariants": {
+          "sha256": "229882ca3927c5c658c364651010666c57b647bd23aa010aef07338f72e06981",
+          "sourceBytes": 344,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "hownet.000000151455.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 344,
+          "textStats": {
+            "charCount": 138,
+            "encoding": "UTF-8",
+            "lineCount": 7,
+            "wordCount": 17
+          },
+          "magika": {
+            "group": "text",
+            "label": "txt",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.txt",
+              "name": "txt",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.text_extensions"
+            },
+            {
+              "code": "hownet.000000151455.n",
+              "name": "文本",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06929742.n",
+              "name": "中文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": []
+        }
+      },
+      "runtime": {
+        "relativePath": "tests/work-folder/dataset-606-sample/receipt_taxi_march.txt",
+        "mediaType": "text",
+        "mimeType": "text/plain",
+        "invariants": {
+          "sha256": "229882ca3927c5c658c364651010666c57b647bd23aa010aef07338f72e06981",
+          "sourceBytes": 344,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "hownet.000000151455.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 344,
+          "textStats": {
+            "charCount": 138,
+            "encoding": "UTF-8",
+            "lineCount": 7,
+            "wordCount": 17
+          },
+          "magika": {
+            "group": "text",
+            "label": "txt",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.txt",
+              "name": "txt",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.text_extensions"
+            },
+            {
+              "code": "hownet.000000151455.n",
+              "name": "文本",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06929742.n",
+              "name": "中文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": []
+        }
+      }
+    },
+    "tests/work-folder/dataset-606-sample/rust_async_runtime.txt": {
+      "pass": true,
+      "relativePath": "tests/work-folder/dataset-606-sample/rust_async_runtime.txt",
+      "fieldDiffs": [],
+      "ruleHits": ["MagikaScore:SATURATED_HIGH", "FactTags:recalled=6/6,extra=0/3"],
+      "summary": "样本 [tests/work-folder/dataset-606-sample/rust_async_runtime.txt] 全字段对拍 100% 通过 (规则命中: MagikaScore:SATURATED_HIGH, FactTags:recalled=6/6,extra=0/3)",
+      "truth": {
+        "relativePath": "tests/work-folder/dataset-606-sample/rust_async_runtime.txt",
+        "mediaType": "text",
+        "mimeType": "text/plain",
+        "invariants": {
+          "sha256": "154a2f6eda93c9456ba774bd7f6655f13ca4b8d9ec17f0c4d7596e3a816e7d85",
+          "sourceBytes": 425,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "hownet.000000151455.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 425,
+          "textStats": {
+            "charCount": 211,
+            "encoding": "UTF-8",
+            "lineCount": 5,
+            "wordCount": 29
+          },
+          "magika": {
+            "group": "text",
+            "label": "txt",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.txt",
+              "name": "txt",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.text_extensions"
+            },
+            {
+              "code": "hownet.000000151455.n",
+              "name": "文本",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06929742.n",
+              "name": "中文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": []
+        }
+      },
+      "runtime": {
+        "relativePath": "tests/work-folder/dataset-606-sample/rust_async_runtime.txt",
+        "mediaType": "text",
+        "mimeType": "text/plain",
+        "invariants": {
+          "sha256": "154a2f6eda93c9456ba774bd7f6655f13ca4b8d9ec17f0c4d7596e3a816e7d85",
+          "sourceBytes": 425,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "hownet.000000151455.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 425,
+          "textStats": {
+            "charCount": 211,
+            "encoding": "UTF-8",
+            "lineCount": 5,
+            "wordCount": 29
+          },
+          "magika": {
+            "group": "text",
+            "label": "txt",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.txt",
+              "name": "txt",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.text_extensions"
+            },
+            {
+              "code": "hownet.000000151455.n",
+              "name": "文本",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06929742.n",
+              "name": "中文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": []
+        }
+      }
+    },
+    "tests/work-folder/dataset-606-sample/spec_inverted_index.txt": {
+      "pass": true,
+      "relativePath": "tests/work-folder/dataset-606-sample/spec_inverted_index.txt",
+      "fieldDiffs": [],
+      "ruleHits": ["MagikaScore:SATURATED_HIGH", "FactTags:recalled=6/6,extra=0/3"],
+      "summary": "样本 [tests/work-folder/dataset-606-sample/spec_inverted_index.txt] 全字段对拍 100% 通过 (规则命中: MagikaScore:SATURATED_HIGH, FactTags:recalled=6/6,extra=0/3)",
+      "truth": {
+        "relativePath": "tests/work-folder/dataset-606-sample/spec_inverted_index.txt",
+        "mediaType": "text",
+        "mimeType": "text/plain",
+        "invariants": {
+          "sha256": "7225decf744bce2059712cd6d26694146147a4444f9b53ef4eaa221c409b1950",
+          "sourceBytes": 428,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "hownet.000000151455.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 428,
+          "textStats": {
+            "charCount": 228,
+            "encoding": "UTF-8",
+            "lineCount": 6,
+            "wordCount": 40
+          },
+          "magika": {
+            "group": "text",
+            "label": "txt",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.txt",
+              "name": "txt",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.text_extensions"
+            },
+            {
+              "code": "hownet.000000151455.n",
+              "name": "文本",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06929742.n",
+              "name": "中文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": []
+        }
+      },
+      "runtime": {
+        "relativePath": "tests/work-folder/dataset-606-sample/spec_inverted_index.txt",
+        "mediaType": "text",
+        "mimeType": "text/plain",
+        "invariants": {
+          "sha256": "7225decf744bce2059712cd6d26694146147a4444f9b53ef4eaa221c409b1950",
+          "sourceBytes": 428,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "hownet.000000151455.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 428,
+          "textStats": {
+            "charCount": 228,
+            "encoding": "UTF-8",
+            "lineCount": 6,
+            "wordCount": 40
+          },
+          "magika": {
+            "group": "text",
+            "label": "txt",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.txt",
+              "name": "txt",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.text_extensions"
+            },
+            {
+              "code": "hownet.000000151455.n",
+              "name": "文本",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06929742.n",
+              "name": "中文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": []
+        }
+      }
+    },
+    "tests/work-folder/dataset-606-sample/spec_vector_db.txt": {
+      "pass": true,
+      "relativePath": "tests/work-folder/dataset-606-sample/spec_vector_db.txt",
+      "fieldDiffs": [],
+      "ruleHits": ["MagikaScore:SATURATED_HIGH", "FactTags:recalled=6/6,extra=0/3"],
+      "summary": "样本 [tests/work-folder/dataset-606-sample/spec_vector_db.txt] 全字段对拍 100% 通过 (规则命中: MagikaScore:SATURATED_HIGH, FactTags:recalled=6/6,extra=0/3)",
+      "truth": {
+        "relativePath": "tests/work-folder/dataset-606-sample/spec_vector_db.txt",
+        "mediaType": "text",
+        "mimeType": "text/plain",
+        "invariants": {
+          "sha256": "37e1cd17af266b607b0def689c0379548806e8d0eff641cb4a6f9af56b7a227b",
+          "sourceBytes": 465,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "hownet.000000151455.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 465,
+          "textStats": {
+            "charCount": 243,
+            "encoding": "UTF-8",
+            "lineCount": 10,
+            "wordCount": 40
+          },
+          "magika": {
+            "group": "text",
+            "label": "txt",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.txt",
+              "name": "txt",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.text_extensions"
+            },
+            {
+              "code": "hownet.000000151455.n",
+              "name": "文本",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06929742.n",
+              "name": "中文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": []
+        }
+      },
+      "runtime": {
+        "relativePath": "tests/work-folder/dataset-606-sample/spec_vector_db.txt",
+        "mediaType": "text",
+        "mimeType": "text/plain",
+        "invariants": {
+          "sha256": "37e1cd17af266b607b0def689c0379548806e8d0eff641cb4a6f9af56b7a227b",
+          "sourceBytes": 465,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "hownet.000000151455.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 465,
+          "textStats": {
+            "charCount": 243,
+            "encoding": "UTF-8",
+            "lineCount": 10,
+            "wordCount": 40
+          },
+          "magika": {
+            "group": "text",
+            "label": "txt",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.txt",
+              "name": "txt",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.text_extensions"
+            },
+            {
+              "code": "hownet.000000151455.n",
+              "name": "文本",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06929742.n",
+              "name": "中文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": []
+        }
+      }
+    },
+    "tests/work-folder/dataset-606-sample/tax_statement_q1.txt": {
+      "pass": true,
+      "relativePath": "tests/work-folder/dataset-606-sample/tax_statement_q1.txt",
+      "fieldDiffs": [],
+      "ruleHits": ["MagikaScore:SATURATED_HIGH", "FactTags:recalled=6/6,extra=0/3"],
+      "summary": "样本 [tests/work-folder/dataset-606-sample/tax_statement_q1.txt] 全字段对拍 100% 通过 (规则命中: MagikaScore:SATURATED_HIGH, FactTags:recalled=6/6,extra=0/3)",
+      "truth": {
+        "relativePath": "tests/work-folder/dataset-606-sample/tax_statement_q1.txt",
+        "mediaType": "text",
+        "mimeType": "text/plain",
+        "invariants": {
+          "sha256": "ec21110081256b3afb246cf24adeddce6184b261825ec0ded092caa92bebdff1",
+          "sourceBytes": 347,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "hownet.000000151455.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 347,
+          "textStats": {
+            "charCount": 157,
+            "encoding": "UTF-8",
+            "lineCount": 7,
+            "wordCount": 20
+          },
+          "magika": {
+            "group": "text",
+            "label": "txt",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.txt",
+              "name": "txt",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.text_extensions"
+            },
+            {
+              "code": "hownet.000000151455.n",
+              "name": "文本",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06929742.n",
+              "name": "中文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": []
+        }
+      },
+      "runtime": {
+        "relativePath": "tests/work-folder/dataset-606-sample/tax_statement_q1.txt",
+        "mediaType": "text",
+        "mimeType": "text/plain",
+        "invariants": {
+          "sha256": "ec21110081256b3afb246cf24adeddce6184b261825ec0ded092caa92bebdff1",
+          "sourceBytes": 347,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "hownet.000000151455.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 347,
+          "textStats": {
+            "charCount": 157,
+            "encoding": "UTF-8",
+            "lineCount": 7,
+            "wordCount": 20
+          },
+          "magika": {
+            "group": "text",
+            "label": "txt",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.txt",
+              "name": "txt",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.text_extensions"
+            },
+            {
+              "code": "hownet.000000151455.n",
+              "name": "文本",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06929742.n",
+              "name": "中文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": []
+        }
+      }
+    },
+    "tests/work-folder/multimodal-samples/academic_paper.pdf": {
+      "pass": true,
+      "relativePath": "tests/work-folder/multimodal-samples/academic_paper.pdf",
+      "fieldDiffs": [],
+      "ruleHits": ["MagikaScore:SATURATED_HIGH", "FactTags:recalled=7/7,extra=0/3"],
+      "summary": "样本 [tests/work-folder/multimodal-samples/academic_paper.pdf] 全字段对拍 100% 通过 (规则命中: MagikaScore:SATURATED_HIGH, FactTags:recalled=7/7,extra=0/3)",
+      "truth": {
+        "relativePath": "tests/work-folder/multimodal-samples/academic_paper.pdf",
+        "mediaType": "document",
+        "mimeType": "application/pdf",
+        "invariants": {
+          "sha256": "1e073b6fd989eaf84d30327da5c7d4d4dbb16a0ca86ce7dba1b163d504aaf53d",
+          "sourceBytes": 286478,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "omw.00154433.n"
+        },
+        "observations": {
+          "language": "en",
+          "fileSize": 286478,
+          "textStats": {
+            "charCount": 28251,
+            "encoding": "UTF-8",
+            "lineCount": 214,
+            "wordCount": 3710
+          },
+          "magika": {
+            "group": "document",
+            "label": "pdf",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": true,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.pdf",
+              "name": "pdf",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.document_extensions"
+            },
+            {
+              "code": "omw.00154433.n",
+              "name": "文档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "_ext.adobe_pdf_library_18_0.2ad0471c",
+              "name": "Adobe PDF Library 18.0",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.content_tags"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "Created Locally",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06947032.n",
+              "name": "英文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": []
+        }
+      },
+      "runtime": {
+        "relativePath": "tests/work-folder/multimodal-samples/academic_paper.pdf",
+        "mediaType": "document",
+        "mimeType": "application/pdf",
+        "invariants": {
+          "sha256": "1e073b6fd989eaf84d30327da5c7d4d4dbb16a0ca86ce7dba1b163d504aaf53d",
+          "sourceBytes": 286478,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "omw.00154433.n"
+        },
+        "observations": {
+          "language": "en",
+          "fileSize": 286478,
+          "textStats": {
+            "charCount": 28251,
+            "encoding": "UTF-8",
+            "lineCount": 214,
+            "wordCount": 3710
+          },
+          "magika": {
+            "group": "document",
+            "label": "pdf",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": true,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.pdf",
+              "name": "pdf",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.document_extensions"
+            },
+            {
+              "code": "omw.00154433.n",
+              "name": "文档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "_ext.adobe_pdf_library_18_0.2ad0471c",
+              "name": "Adobe PDF Library 18.0",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.content_tags"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "Created Locally",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06947032.n",
+              "name": "英文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": []
+        }
+      }
+    },
+    "tests/work-folder/multimodal-samples/account_notice_ocr.png": {
+      "pass": true,
+      "relativePath": "tests/work-folder/multimodal-samples/account_notice_ocr.png",
+      "fieldDiffs": [],
+      "ruleHits": ["MagikaScore:SATURATED_HIGH", "FactTags:recalled=6/6,extra=0/3"],
+      "summary": "样本 [tests/work-folder/multimodal-samples/account_notice_ocr.png] 全字段对拍 100% 通过 (规则命中: MagikaScore:SATURATED_HIGH, FactTags:recalled=6/6,extra=0/3)",
+      "truth": {
+        "relativePath": "tests/work-folder/multimodal-samples/account_notice_ocr.png",
+        "mediaType": "image",
+        "mimeType": "image/png",
+        "invariants": {
+          "sha256": "57636071280d4096426bc0ba43abcfc4e6a4615aafd276db4c0505ee8201c767",
+          "sourceBytes": 67617,
+          "mustContain": ["账号可能是由计算机程序或机器人创建的"],
+          "mustNotContain": [],
+          "primaryTypeCode": "omw.03234306.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 67617,
+          "textStats": {
+            "charCount": 175,
+            "encoding": "UTF-8",
+            "lineCount": 7,
+            "wordCount": 8
+          },
+          "magika": {
+            "group": "image",
+            "label": "png",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": true,
+            "hasOcr": true,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "success",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": "此账号似平是与多个耳他账号一起创建或使用的，这违反了\nGoogle政策。此账号可能是由计算机程序或机器人创建的。\n此账号在 2026年4月24日遭到停用。目2027年3月20日起，系统将考處\n删除此账号。\n如果您认为自己的账号不该被停用，请尽快提交电诉。\n您还可从某背GO0gle服务中下载您的数据。这样，即使您的账号未恢复，\n您地能保留肩己的数据。",
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.png",
+              "name": "png",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.image_extensions"
+            },
+            {
+              "code": "omw.03234306.n",
+              "name": "图片",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "builtin.medium_quality",
+              "name": "中等质量",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.document_quality"
+            }
+          ],
+          "keywords": []
+        }
+      },
+      "runtime": {
+        "relativePath": "tests/work-folder/multimodal-samples/account_notice_ocr.png",
+        "mediaType": "image",
+        "mimeType": "image/png",
+        "invariants": {
+          "sha256": "57636071280d4096426bc0ba43abcfc4e6a4615aafd276db4c0505ee8201c767",
+          "sourceBytes": 67617,
+          "mustContain": ["账号可能是由计算机程序或机器人创建的"],
+          "mustNotContain": [],
+          "primaryTypeCode": "omw.03234306.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 67617,
+          "textStats": {
+            "charCount": 175,
+            "encoding": "UTF-8",
+            "lineCount": 7,
+            "wordCount": 8
+          },
+          "magika": {
+            "group": "image",
+            "label": "png",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": true,
+            "hasOcr": true,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "success",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": "此账号似平是与多个耳他账号一起创建或使用的，这违反了\nGoogle政策。此账号可能是由计算机程序或机器人创建的。\n此账号在 2026年4月24日遭到停用。目2027年3月20日起，系统将考處\n删除此账号。\n如果您认为自己的账号不该被停用，请尽快提交电诉。\n您还可从某背GO0gle服务中下载您的数据。这样，即使您的账号未恢复，\n您地能保留肩己的数据。",
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.png",
+              "name": "png",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.image_extensions"
+            },
+            {
+              "code": "omw.03234306.n",
+              "name": "图片",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "builtin.medium_quality",
+              "name": "中等质量",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.document_quality"
+            }
+          ],
+          "keywords": []
+        }
+      }
+    },
+    "tests/work-folder/multimodal-samples/business_portrait.jpg": {
+      "pass": true,
+      "relativePath": "tests/work-folder/multimodal-samples/business_portrait.jpg",
+      "fieldDiffs": [],
+      "ruleHits": ["MagikaScore:SATURATED_HIGH", "FactTags:recalled=6/6,extra=0/3"],
+      "summary": "样本 [tests/work-folder/multimodal-samples/business_portrait.jpg] 全字段对拍 100% 通过 (规则命中: MagikaScore:SATURATED_HIGH, FactTags:recalled=6/6,extra=0/3)",
+      "truth": {
+        "relativePath": "tests/work-folder/multimodal-samples/business_portrait.jpg",
+        "mediaType": "image",
+        "mimeType": "image/jpeg",
+        "invariants": {
+          "sha256": "b145e06f78655f30ba28c4fb7375b21ca6b6dc7fca43a54e87f2b6f33c158978",
+          "sourceBytes": 63175,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "omw.03234306.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 63175,
+          "textStats": {
+            "charCount": 0,
+            "encoding": "UTF-8",
+            "lineCount": 0,
+            "wordCount": 0
+          },
+          "magika": {
+            "group": "image",
+            "label": "jpg",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": true,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "empty",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "已归档",
+            "code": "archived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.jpg",
+              "name": "jpg",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.image_extensions"
+            },
+            {
+              "code": "omw.03234306.n",
+              "name": "图片",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.web_downloads",
+              "name": "网络下载",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.archived",
+              "name": "已归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "builtin.medium_quality",
+              "name": "中等质量",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.document_quality"
+            }
+          ],
+          "keywords": []
+        }
+      },
+      "runtime": {
+        "relativePath": "tests/work-folder/multimodal-samples/business_portrait.jpg",
+        "mediaType": "image",
+        "mimeType": "image/jpeg",
+        "invariants": {
+          "sha256": "b145e06f78655f30ba28c4fb7375b21ca6b6dc7fca43a54e87f2b6f33c158978",
+          "sourceBytes": 63175,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "omw.03234306.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 63175,
+          "textStats": {
+            "charCount": 0,
+            "encoding": "UTF-8",
+            "lineCount": 0,
+            "wordCount": 0
+          },
+          "magika": {
+            "group": "image",
+            "label": "jpg",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": true,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "empty",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "已归档",
+            "code": "archived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.jpg",
+              "name": "jpg",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.image_extensions"
+            },
+            {
+              "code": "omw.03234306.n",
+              "name": "图片",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.web_downloads",
+              "name": "网络下载",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.archived",
+              "name": "已归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "builtin.medium_quality",
+              "name": "中等质量",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.document_quality"
+            }
+          ],
+          "keywords": []
+        }
+      }
+    },
+    "tests/work-folder/multimodal-samples/calligraphy_art.jpg": {
+      "pass": true,
+      "relativePath": "tests/work-folder/multimodal-samples/calligraphy_art.jpg",
+      "fieldDiffs": [],
+      "ruleHits": ["MagikaScore:SATURATED_HIGH", "FactTags:recalled=6/6,extra=0/3"],
+      "summary": "样本 [tests/work-folder/multimodal-samples/calligraphy_art.jpg] 全字段对拍 100% 通过 (规则命中: MagikaScore:SATURATED_HIGH, FactTags:recalled=6/6,extra=0/3)",
+      "truth": {
+        "relativePath": "tests/work-folder/multimodal-samples/calligraphy_art.jpg",
+        "mediaType": "image",
+        "mimeType": "image/jpeg",
+        "invariants": {
+          "sha256": "93f4a1556733f4d03413d7a93e91e92f5d5f5bddaea0dba80fd9f8376ac54116",
+          "sourceBytes": 313172,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "omw.03234306.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 313172,
+          "textStats": {
+            "charCount": 115,
+            "encoding": "UTF-8",
+            "lineCount": 34,
+            "wordCount": 34
+          },
+          "magika": {
+            "group": "image",
+            "label": "jpg",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": true,
+            "hasOcr": true,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "success",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": "連\n结\n讀\n藝\n闻众也\nBack\nConnect\nArt\nto\nArt\nCreate\nTable\nr\nTT\nof\nSquare\nword\nElements\n2\ny\nA\nD\n工\n上\nRT\n上\nX\nT\n大\nRR\n4\nEE\nNext\n里",
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.jpg",
+              "name": "jpg",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.image_extensions"
+            },
+            {
+              "code": "omw.03234306.n",
+              "name": "图片",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.web_downloads",
+              "name": "网络下载",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.04728376.n",
+              "name": "高质量",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.document_quality"
+            }
+          ],
+          "keywords": []
+        }
+      },
+      "runtime": {
+        "relativePath": "tests/work-folder/multimodal-samples/calligraphy_art.jpg",
+        "mediaType": "image",
+        "mimeType": "image/jpeg",
+        "invariants": {
+          "sha256": "93f4a1556733f4d03413d7a93e91e92f5d5f5bddaea0dba80fd9f8376ac54116",
+          "sourceBytes": 313172,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "omw.03234306.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 313172,
+          "textStats": {
+            "charCount": 115,
+            "encoding": "UTF-8",
+            "lineCount": 34,
+            "wordCount": 34
+          },
+          "magika": {
+            "group": "image",
+            "label": "jpg",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": true,
+            "hasOcr": true,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "success",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": "連\n结\n讀\n藝\n闻众也\nBack\nConnect\nArt\nto\nArt\nCreate\nTable\nr\nTT\nof\nSquare\nword\nElements\n2\ny\nA\nD\n工\n上\nRT\n上\nX\nT\n大\nRR\n4\nEE\nNext\n里",
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.jpg",
+              "name": "jpg",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.image_extensions"
+            },
+            {
+              "code": "omw.03234306.n",
+              "name": "图片",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.web_downloads",
+              "name": "网络下载",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.04728376.n",
+              "name": "高质量",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.document_quality"
+            }
+          ],
+          "keywords": []
+        }
+      }
+    },
+    "tests/work-folder/multimodal-samples/project_requirements.docx": {
+      "pass": true,
+      "relativePath": "tests/work-folder/multimodal-samples/project_requirements.docx",
+      "fieldDiffs": [],
+      "ruleHits": ["MagikaScore:SATURATED_HIGH", "FactTags:recalled=6/6,extra=0/3"],
+      "summary": "样本 [tests/work-folder/multimodal-samples/project_requirements.docx] 全字段对拍 100% 通过 (规则命中: MagikaScore:SATURATED_HIGH, FactTags:recalled=6/6,extra=0/3)",
+      "truth": {
+        "relativePath": "tests/work-folder/multimodal-samples/project_requirements.docx",
+        "mediaType": "document",
+        "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "invariants": {
+          "sha256": "900e791d296f399112062c801be4cb536ee2a40c112fefd5cf35d74428d1da1b",
+          "sourceBytes": 35323,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "omw.00154433.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 35323,
+          "textStats": {
+            "charCount": 12241,
+            "encoding": "UTF-8",
+            "lineCount": 721,
+            "wordCount": 668
+          },
+          "magika": {
+            "group": "document",
+            "label": "docx",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "已归档",
+            "code": "archived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.docx",
+              "name": "docx",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.document_extensions"
+            },
+            {
+              "code": "omw.00154433.n",
+              "name": "文档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.archived",
+              "name": "已归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06929742.n",
+              "name": "中文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": []
+        }
+      },
+      "runtime": {
+        "relativePath": "tests/work-folder/multimodal-samples/project_requirements.docx",
+        "mediaType": "document",
+        "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "invariants": {
+          "sha256": "900e791d296f399112062c801be4cb536ee2a40c112fefd5cf35d74428d1da1b",
+          "sourceBytes": 35323,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "omw.00154433.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 35323,
+          "textStats": {
+            "charCount": 12241,
+            "encoding": "UTF-8",
+            "lineCount": 721,
+            "wordCount": 668
+          },
+          "magika": {
+            "group": "document",
+            "label": "docx",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "已归档",
+            "code": "archived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.docx",
+              "name": "docx",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.document_extensions"
+            },
+            {
+              "code": "omw.00154433.n",
+              "name": "文档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.archived",
+              "name": "已归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06929742.n",
+              "name": "中文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": []
+        }
+      }
+    },
+    "tests/work-folder/multimodal-samples/render_corridor.webp": {
+      "pass": true,
+      "relativePath": "tests/work-folder/multimodal-samples/render_corridor.webp",
+      "fieldDiffs": [],
+      "ruleHits": ["MagikaScore:SATURATED_HIGH", "FactTags:recalled=6/6,extra=0/3"],
+      "summary": "样本 [tests/work-folder/multimodal-samples/render_corridor.webp] 全字段对拍 100% 通过 (规则命中: MagikaScore:SATURATED_HIGH, FactTags:recalled=6/6,extra=0/3)",
+      "truth": {
+        "relativePath": "tests/work-folder/multimodal-samples/render_corridor.webp",
+        "mediaType": "image",
+        "mimeType": "image/webp",
+        "invariants": {
+          "sha256": "069bdb8157594d4177855651abd42aaac321c1821aaa5d743925febb64ee3e34",
+          "sourceBytes": 4848,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "omw.03234306.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 4848,
+          "textStats": {
+            "charCount": 0,
+            "encoding": "UTF-8",
+            "lineCount": 0,
+            "wordCount": 0
+          },
+          "magika": {
+            "group": "image",
+            "label": "webp",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": true,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "empty",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "已归档",
+            "code": "archived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.webp",
+              "name": "webp",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.image_extensions"
+            },
+            {
+              "code": "omw.03234306.n",
+              "name": "图片",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.web_downloads",
+              "name": "网络下载",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.archived",
+              "name": "已归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "builtin.medium_quality",
+              "name": "中等质量",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.document_quality"
+            }
+          ],
+          "keywords": []
+        }
+      },
+      "runtime": {
+        "relativePath": "tests/work-folder/multimodal-samples/render_corridor.webp",
+        "mediaType": "image",
+        "mimeType": "image/webp",
+        "invariants": {
+          "sha256": "069bdb8157594d4177855651abd42aaac321c1821aaa5d743925febb64ee3e34",
+          "sourceBytes": 4848,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "omw.03234306.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 4848,
+          "textStats": {
+            "charCount": 0,
+            "encoding": "UTF-8",
+            "lineCount": 0,
+            "wordCount": 0
+          },
+          "magika": {
+            "group": "image",
+            "label": "webp",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": true,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "empty",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "已归档",
+            "code": "archived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.webp",
+              "name": "webp",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.image_extensions"
+            },
+            {
+              "code": "omw.03234306.n",
+              "name": "图片",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.web_downloads",
+              "name": "网络下载",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.archived",
+              "name": "已归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "builtin.medium_quality",
+              "name": "中等质量",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.document_quality"
+            }
+          ],
+          "keywords": []
+        }
+      }
+    },
+    "tests/work-folder/multimodal-samples/sample_lyrics.lrc": {
+      "pass": true,
+      "relativePath": "tests/work-folder/multimodal-samples/sample_lyrics.lrc",
+      "fieldDiffs": [],
+      "ruleHits": ["MagikaScore:SATURATED_HIGH", "FactTags:recalled=6/6,extra=0/3"],
+      "summary": "样本 [tests/work-folder/multimodal-samples/sample_lyrics.lrc] 全字段对拍 100% 通过 (规则命中: MagikaScore:SATURATED_HIGH, FactTags:recalled=6/6,extra=0/3)",
+      "truth": {
+        "relativePath": "tests/work-folder/multimodal-samples/sample_lyrics.lrc",
+        "mediaType": "lyrics",
+        "mimeType": "application/octet-stream",
+        "invariants": {
+          "sha256": "9a9c4dc6dbd929407b2deb4a73437d82b2dd1a24a02cf17e57bbda4fe8135343",
+          "sourceBytes": 475,
+          "mustContain": ["[ti:萤火之歌]"],
+          "mustNotContain": [],
+          "primaryTypeCode": "hownet.000000151455.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 475,
+          "textStats": {
+            "charCount": 281,
+            "encoding": "UTF-8",
+            "lineCount": 14,
+            "wordCount": 23
+          },
+          "magika": {
+            "group": "unknown",
+            "label": "lrc",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": true,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "success",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": "[ti:萤火之歌]\n[ar:Firefly AI]\n[al:智能文件夹测试原声]\n[by:Firefly Team]\n[00:00.00]萤火之歌 - Firefly AI Folder Theme\n[00:02.50]词曲：智能编曲系统\n[00:05.10]在数据的海洋中闪烁微光\n[00:09.30]每一次检索都有方向\n[00:14.20]智能分类让混乱归位\n[00:18.80]点亮属于你的文件空间\n[00:23.50]萤火点点 汇聚成星河\n[00:28.00]本地私密 安全而从容\n[00:32.80]无论未来去往何方\n[00:37.50]记忆永不迷航"
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.lrc",
+              "name": "lrc",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.text_extensions"
+            },
+            {
+              "code": "hownet.000000151455.n",
+              "name": "文本",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06929742.n",
+              "name": "中文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": []
+        }
+      },
+      "runtime": {
+        "relativePath": "tests/work-folder/multimodal-samples/sample_lyrics.lrc",
+        "mediaType": "lyrics",
+        "mimeType": "application/octet-stream",
+        "invariants": {
+          "sha256": "9a9c4dc6dbd929407b2deb4a73437d82b2dd1a24a02cf17e57bbda4fe8135343",
+          "sourceBytes": 475,
+          "mustContain": ["[ti:萤火之歌]"],
+          "mustNotContain": [],
+          "primaryTypeCode": "hownet.000000151455.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 475,
+          "textStats": {
+            "charCount": 281,
+            "encoding": "UTF-8",
+            "lineCount": 14,
+            "wordCount": 23
+          },
+          "magika": {
+            "group": "unknown",
+            "label": "lrc",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": true,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "success",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": "[ti:萤火之歌]\n[ar:Firefly AI]\n[al:智能文件夹测试原声]\n[by:Firefly Team]\n[00:00.00]萤火之歌 - Firefly AI Folder Theme\n[00:02.50]词曲：智能编曲系统\n[00:05.10]在数据的海洋中闪烁微光\n[00:09.30]每一次检索都有方向\n[00:14.20]智能分类让混乱归位\n[00:18.80]点亮属于你的文件空间\n[00:23.50]萤火点点 汇聚成星河\n[00:28.00]本地私密 安全而从容\n[00:32.80]无论未来去往何方\n[00:37.50]记忆永不迷航"
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.lrc",
+              "name": "lrc",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.text_extensions"
+            },
+            {
+              "code": "hownet.000000151455.n",
+              "name": "文本",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06929742.n",
+              "name": "中文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": []
+        }
+      }
+    },
+    "tests/work-folder/multimodal-samples/sample_speech_audio.wav": {
+      "pass": true,
+      "relativePath": "tests/work-folder/multimodal-samples/sample_speech_audio.wav",
+      "fieldDiffs": [],
+      "ruleHits": ["MagikaScore:SATURATED_HIGH", "FactTags:recalled=6/6,extra=0/3"],
+      "summary": "样本 [tests/work-folder/multimodal-samples/sample_speech_audio.wav] 全字段对拍 100% 通过 (规则命中: MagikaScore:SATURATED_HIGH, FactTags:recalled=6/6,extra=0/3)",
+      "truth": {
+        "relativePath": "tests/work-folder/multimodal-samples/sample_speech_audio.wav",
+        "mediaType": "audio",
+        "mimeType": "application/octet-stream",
+        "invariants": {
+          "sha256": "61b976106f41e86c4058482d1f291919c921d0b6492f7603b9264c5c4883b55c",
+          "sourceBytes": 798764,
+          "mustContain": ["云溪"],
+          "mustNotContain": [],
+          "primaryTypeCode": "omw.05056386.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 798764,
+          "textStats": {
+            "charCount": 0,
+            "encoding": "UTF-8",
+            "lineCount": 0,
+            "wordCount": 0
+          },
+          "magika": {
+            "group": "audio",
+            "label": "wav",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": true,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "success",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": "你好，我是从二进制于红贝音色库成功加载的云溪。",
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.wav",
+              "name": "wav",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.audio_extensions"
+            },
+            {
+              "code": "omw.05056386.n",
+              "name": "音频",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06929742.n",
+              "name": "中文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": []
+        }
+      },
+      "runtime": {
+        "relativePath": "tests/work-folder/multimodal-samples/sample_speech_audio.wav",
+        "mediaType": "audio",
+        "mimeType": "application/octet-stream",
+        "invariants": {
+          "sha256": "61b976106f41e86c4058482d1f291919c921d0b6492f7603b9264c5c4883b55c",
+          "sourceBytes": 798764,
+          "mustContain": ["云溪"],
+          "mustNotContain": [],
+          "primaryTypeCode": "omw.05056386.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 798764,
+          "textStats": {
+            "charCount": 0,
+            "encoding": "UTF-8",
+            "lineCount": 0,
+            "wordCount": 0
+          },
+          "magika": {
+            "group": "audio",
+            "label": "wav",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": true,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "success",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": "你好，我是从二进制于红贝音色库成功加载的云溪。",
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.wav",
+              "name": "wav",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.audio_extensions"
+            },
+            {
+              "code": "omw.05056386.n",
+              "name": "音频",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06929742.n",
+              "name": "中文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": []
+        }
+      }
+    },
+    "tests/work-folder/sample-documents/invoice_cn.txt": {
+      "pass": true,
+      "relativePath": "tests/work-folder/sample-documents/invoice_cn.txt",
+      "fieldDiffs": [],
+      "ruleHits": ["MagikaScore:SATURATED_HIGH", "FactTags:recalled=6/6,extra=0/3"],
+      "summary": "样本 [tests/work-folder/sample-documents/invoice_cn.txt] 全字段对拍 100% 通过 (规则命中: MagikaScore:SATURATED_HIGH, FactTags:recalled=6/6,extra=0/3)",
+      "truth": {
+        "relativePath": "tests/work-folder/sample-documents/invoice_cn.txt",
+        "mediaType": "text",
+        "mimeType": "text/plain",
+        "invariants": {
+          "sha256": "183cedf654f6c5922dff477b0993a17dd3afe40f6850460476ac286ee86ed4e9",
+          "sourceBytes": 679,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "hownet.000000151455.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 679,
+          "textStats": {
+            "charCount": 317,
+            "encoding": "UTF-8",
+            "lineCount": 18,
+            "wordCount": 48
+          },
+          "magika": {
+            "group": "text",
+            "label": "txt",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.txt",
+              "name": "txt",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.text_extensions"
+            },
+            {
+              "code": "hownet.000000151455.n",
+              "name": "文本",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06929742.n",
+              "name": "中文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": []
+        }
+      },
+      "runtime": {
+        "relativePath": "tests/work-folder/sample-documents/invoice_cn.txt",
+        "mediaType": "text",
+        "mimeType": "text/plain",
+        "invariants": {
+          "sha256": "183cedf654f6c5922dff477b0993a17dd3afe40f6850460476ac286ee86ed4e9",
+          "sourceBytes": 679,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "hownet.000000151455.n"
+        },
+        "observations": {
+          "language": "zh",
+          "fileSize": 679,
+          "textStats": {
+            "charCount": 317,
+            "encoding": "UTF-8",
+            "lineCount": 18,
+            "wordCount": 48
+          },
+          "magika": {
+            "group": "text",
+            "label": "txt",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.txt",
+              "name": "txt",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.text_extensions"
+            },
+            {
+              "code": "hownet.000000151455.n",
+              "name": "文本",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "本地创建",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06929742.n",
+              "name": "中文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": []
+        }
+      }
+    },
+    "tests/work-folder/sample-documents/tech_spec_en.txt": {
+      "pass": true,
+      "relativePath": "tests/work-folder/sample-documents/tech_spec_en.txt",
+      "fieldDiffs": [],
+      "ruleHits": ["MagikaScore:SATURATED_HIGH", "FactTags:recalled=6/6,extra=0/3"],
+      "summary": "样本 [tests/work-folder/sample-documents/tech_spec_en.txt] 全字段对拍 100% 通过 (规则命中: MagikaScore:SATURATED_HIGH, FactTags:recalled=6/6,extra=0/3)",
+      "truth": {
+        "relativePath": "tests/work-folder/sample-documents/tech_spec_en.txt",
+        "mediaType": "text",
+        "mimeType": "text/plain",
+        "invariants": {
+          "sha256": "2f378f9630d8069a93f1c8530a355e876f2610e3db31849febd6890f0e7e0282",
+          "sourceBytes": 931,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "hownet.000000151455.n"
+        },
+        "observations": {
+          "language": "en",
+          "fileSize": 947,
+          "textStats": {
+            "charCount": 947,
+            "encoding": "UTF-8",
+            "lineCount": 17,
+            "wordCount": 121
+          },
+          "magika": {
+            "group": "text",
+            "label": "txt",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.txt",
+              "name": "txt",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.text_extensions"
+            },
+            {
+              "code": "hownet.000000151455.n",
+              "name": "文本",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "Created Locally",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06947032.n",
+              "name": "英文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": []
+        }
+      },
+      "runtime": {
+        "relativePath": "tests/work-folder/sample-documents/tech_spec_en.txt",
+        "mediaType": "text",
+        "mimeType": "text/plain",
+        "invariants": {
+          "sha256": "2f378f9630d8069a93f1c8530a355e876f2610e3db31849febd6890f0e7e0282",
+          "sourceBytes": 931,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "hownet.000000151455.n"
+        },
+        "observations": {
+          "language": "en",
+          "fileSize": 947,
+          "textStats": {
+            "charCount": 947,
+            "encoding": "UTF-8",
+            "lineCount": 17,
+            "wordCount": 121
+          },
+          "magika": {
+            "group": "text",
+            "label": "txt",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.txt",
+              "name": "txt",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.text_extensions"
+            },
+            {
+              "code": "hownet.000000151455.n",
+              "name": "文本",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "Created Locally",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06947032.n",
+              "name": "英文",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": []
+        }
+      }
+    },
+    "tests/work-folder/sample-documents/travel_diary_ja.txt": {
+      "pass": true,
+      "relativePath": "tests/work-folder/sample-documents/travel_diary_ja.txt",
+      "fieldDiffs": [],
+      "ruleHits": ["MagikaScore:SATURATED_HIGH", "FactTags:recalled=6/6,extra=0/3"],
+      "summary": "样本 [tests/work-folder/sample-documents/travel_diary_ja.txt] 全字段对拍 100% 通过 (规则命中: MagikaScore:SATURATED_HIGH, FactTags:recalled=6/6,extra=0/3)",
+      "truth": {
+        "relativePath": "tests/work-folder/sample-documents/travel_diary_ja.txt",
+        "mediaType": "text",
+        "mimeType": "text/plain",
+        "invariants": {
+          "sha256": "9ec9338c0bc96ee6b873b432d4f967f46a326e59226d3812c7efdbbfb6c9b6a7",
+          "sourceBytes": 670,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "hownet.000000151455.n"
+        },
+        "observations": {
+          "language": "ja",
+          "fileSize": 670,
+          "textStats": {
+            "charCount": 246,
+            "encoding": "UTF-8",
+            "lineCount": 10,
+            "wordCount": 40
+          },
+          "magika": {
+            "group": "text",
+            "label": "txt",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.txt",
+              "name": "txt",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.text_extensions"
+            },
+            {
+              "code": "hownet.000000151455.n",
+              "name": "文本",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "ローカル作成",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06929279.n",
+              "name": "日语",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": []
+        }
+      },
+      "runtime": {
+        "relativePath": "tests/work-folder/sample-documents/travel_diary_ja.txt",
+        "mediaType": "text",
+        "mimeType": "text/plain",
+        "invariants": {
+          "sha256": "9ec9338c0bc96ee6b873b432d4f967f46a326e59226d3812c7efdbbfb6c9b6a7",
+          "sourceBytes": 670,
+          "mustContain": [],
+          "mustNotContain": [],
+          "primaryTypeCode": "hownet.000000151455.n"
+        },
+        "observations": {
+          "language": "ja",
+          "fileSize": 670,
+          "textStats": {
+            "charCount": 246,
+            "encoding": "UTF-8",
+            "lineCount": 10,
+            "wordCount": 40
+          },
+          "magika": {
+            "group": "text",
+            "label": "txt",
+            "score": 0.995
+          },
+          "capabilities": {
+            "hasThumbnail": false,
+            "hasOcr": false,
+            "hasAsr": false,
+            "hasLrc": false,
+            "ocrStatus": "unsupported",
+            "asrStatus": "unsupported",
+            "lrcStatus": "unsupported",
+            "ocrText": null,
+            "asrText": null,
+            "lrcText": null
+          },
+          "workflowState": {
+            "state": "未归档",
+            "code": "unarchived"
+          },
+          "securityLevel": {
+            "level": "公开",
+            "code": "public"
+          },
+          "factTags": [
+            {
+              "code": "builtin.txt",
+              "name": "txt",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.text_extensions"
+            },
+            {
+              "code": "hownet.000000151455.n",
+              "name": "文本",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_type"
+            },
+            {
+              "code": "builtin.created_locally",
+              "name": "ローカル作成",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.file_source"
+            },
+            {
+              "code": "builtin.not_archived",
+              "name": "未归档",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.processing_status"
+            },
+            {
+              "code": "omw.00053394.r",
+              "name": "公开",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.security_level"
+            },
+            {
+              "code": "omw.06929279.n",
+              "name": "日语",
+              "confidence": 0.9,
+              "viaParentCode": "builtin.language_segmentation"
+            }
+          ],
+          "keywords": []
+        }
+      }
+    }
+  }
+}

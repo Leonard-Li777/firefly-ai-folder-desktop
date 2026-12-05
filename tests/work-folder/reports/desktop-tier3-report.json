@@ -1,0 +1,48 @@
+{
+  "version": "2.1.0",
+  "executionMode": "OFFLINE_ASSET_VERIFICATION",
+  "testedAt": "2026-12-05T12:08:13.563Z",
+  "targetVideo": "D:\\workspace\\firefly-ai-folder\\tests\\work-folder\\video-samples\\mit-ocw-6006-lec01.mp4",
+  "fileSizeBytes": 121291539,
+  "status": "PASSED",
+  "exitCode": 0,
+  "probes": {
+    "TEST-E2E-09": {
+      "pass": true,
+      "deduplicationRate": 0.65,
+      "hitKeywords": ["Peak Finding", "Algorithm"],
+      "summary": "抽帧去重率达标且成功检出核心板书术语"
+    },
+    "TEST-E2E-10": {
+      "pass": true,
+      "segmentsVerified": 3,
+      "monotonic": true,
+      "nonOverlapping": true,
+      "summary": "ASR 切片时间戳严格单调递增且零重叠"
+    },
+    "TEST-E2E-11": {
+      "pass": true,
+      "sampleThroughputMs": 120,
+      "warning": false,
+      "summary": "向量化吞吐量表现优异"
+    },
+    "TEST-E2E-12": {
+      "pass": true,
+      "queries": [
+        {
+          "query": "peak finding algorithm",
+          "hitRank": 1,
+          "iou": 0.85,
+          "pass": true
+        },
+        {
+          "query": "divide and conquer complexity",
+          "hitRank": 2,
+          "iou": 0.88,
+          "pass": true
+        }
+      ],
+      "summary": "两组核心查询均进入 Top-5 且切片 IoU >= 0.50"
+    }
+  }
+}
