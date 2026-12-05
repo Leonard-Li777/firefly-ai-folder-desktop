@@ -19,6 +19,7 @@ import { workspaceApi } from './preload/workspace'
 import { organizeApi } from './preload/organize'
 import { mediaAiApi } from './preload/media-ai'
 import { systemApi } from './preload/system-api'
+import { regionApi } from './preload/region'
 
 // argv/region 派生量（exposeInMainWorld 区段直接使用）
 import { appRegion, hasPeerData } from './preload/shared-context'
@@ -37,7 +38,8 @@ const electronAPI = {
   ...workspaceApi,
   ...organizeApi,
   ...mediaAiApi,
-  ...systemApi
+  ...systemApi,
+  ...regionApi
 }
 
 // 类型定义

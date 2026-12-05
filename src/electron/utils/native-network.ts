@@ -67,6 +67,7 @@ export interface NativeFetchOptions {
   timeout?: number
   signal?: AbortSignal
   responseType?: 'json' | 'text' | 'buffer' | 'stream'
+  redirect?: 'follow' | 'manual' | 'error'
 }
 
 /**
@@ -82,7 +83,8 @@ export async function nativeFetch<T = any>(
     body,
     timeout = 30000,
     signal,
-    responseType = 'json'
+    responseType = 'json',
+    redirect = 'follow'
   } = options
 
   // ========== Integration Test Mocking ==========
@@ -135,7 +137,7 @@ export async function nativeFetch<T = any>(
       const request = net.request({
         method,
         url,
-        redirect: 'follow'
+        redirect
       })
 
       // 设置超时
@@ -160,24 +162,34 @@ export async function nativeFetch<T = any>(
         }
       }
 
+      let settled = false
+      const cleanupTimer = () => {
+        if (timeoutTimer) {
+          clearTimeout(timeoutTimer)
+          timeoutTimer = null
+        }
+      }
+
       // 处理取消信号
       if (signal) {
-        if (signal.aborted) {
+        const onAbort = () => {
+          if (settled) return
+          settled = true
+          cleanupTimer()
           request.abort()
           reject(new Error('NativeFetch: Request aborted'))
+        }
+        if (signal.aborted) {
+          onAbort()
           return
         }
         if (typeof signal.addEventListener === 'function') {
-          signal.addEventListener('abort', () => {
-            request.abort()
-            reject(new Error('NativeFetch: Request aborted'))
-          })
+          signal.addEventListener('abort', onAbort, { once: true })
         } else if (signal.onabort) {
           // 兼容不支持 addEventListener 的 AbortSignal 实现
           const originalOnAbort = signal.onabort
           signal.onabort = () => {
-            request.abort()
-            reject(new Error('NativeFetch: Request aborted'))
+            onAbort()
             if (typeof originalOnAbort === 'function') {
               originalOnAbort.call(signal, new ProgressEvent('abort'))
             }
@@ -185,10 +197,34 @@ export async function nativeFetch<T = any>(
         }
       }
 
+      // Electron net.request 在 redirect='manual' 遇 3xx 仅触发 'redirect' 事件而不触发 'response'，
+      // 必须显式截获并主动 resolve 响应头（含 location），防止请求挂死超时。
+      if (redirect === 'manual') {
+        request.on('redirect', (statusCode, _method, redirectUrl, responseHeaders) => {
+          if (settled) return
+          settled = true
+          cleanupTimer()
+          const mergedHeaders: Record<string, string | string[]> = {
+            ...(responseHeaders as Record<string, string | string[]>),
+            location: redirectUrl
+          }
+          request.abort()
+          resolve({
+            ok: false,
+            status: statusCode,
+            statusText: 'Redirect',
+            data: null as any,
+            headers: mergedHeaders
+          })
+        })
+      }
+
       request.on('response', response => {
-        if (timeoutTimer) clearTimeout(timeoutTimer)
+        cleanupTimer()
 
         if (responseType === 'stream') {
+          if (settled) return
+          settled = true
           resolve({
             ok: response.statusCode >= 200 && response.statusCode < 300,
             status: response.statusCode,
@@ -203,6 +239,8 @@ export async function nativeFetch<T = any>(
         // HEAD 请求没有响应体，立即 resolve 避免等待 end 事件超时
         // 参考 RegionDetectionService.testConnectivity() 的实现方式
         if (method === 'HEAD') {
+          if (settled) return
+          settled = true
           const headers = response.headers as Record<string, string | string[]>
           resolve({
             ok: response.statusCode >= 200 && response.statusCode < 300,
@@ -224,6 +262,8 @@ export async function nativeFetch<T = any>(
         })
 
         response.on('end', () => {
+          if (settled) return
+          settled = true
           const buffer = Buffer.concat(chunks)
           let data: any = buffer
 
@@ -248,12 +288,16 @@ export async function nativeFetch<T = any>(
         })
 
         response.on('error', error => {
+          if (settled) return
+          settled = true
           reject(error)
         })
       })
 
       request.on('error', error => {
-        if (timeoutTimer) clearTimeout(timeoutTimer)
+        if (settled) return
+        settled = true
+        cleanupTimer()
         reject(error)
       })
 

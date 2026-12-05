@@ -772,6 +772,14 @@ ConfigOrchestrator.getInstance().on('unified-change', async (newConfig, prevConf
 })
 
 ConfigOrchestrator.getInstance().onValueChange<boolean>('LANGUAGE_CONFIRMED', async confirmed => {
+  if (confirmed) {
+    // Spec §2.1 / Ticket 03：LANGUAGE_CONFIRMED 后在后台异步触发首次并发网络探针（绝不阻塞欢迎向导）
+    void import('../runtime-services/system/region-detection-service')
+      .then(({ regionDetectionService }) => regionDetectionService.probe())
+      .catch(err => {
+        logger.warn(LogCategory.MAIN, '[RegionProbe] LANGUAGE_CONFIRMED 后台首探异常:', err)
+      })
+  }
   if (confirmed && !databaseService.db) {
     if (!isDatabaseGateReady()) {
       logger.debug(

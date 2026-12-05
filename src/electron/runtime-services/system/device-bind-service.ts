@@ -13,7 +13,17 @@ import { createSupabaseClient } from './supabase-client-factory'
 import { ConfigOrchestrator } from '../../config/config-orchestrator'
 import { SupabaseClient } from '@supabase/supabase-js'
 import { getMainWindow } from '../../main/window'
-import { resolveAppRegion } from '../../main/worktree-env'
+import {
+  isRegionConfirmed,
+  resolveAppRegion,
+  resolveAuthTargetRegion,
+  beginAuthAttempt,
+  getCurrentAuthAttempt,
+  isCurrentAttempt,
+  getAuthAbortSignal,
+  setPendingDeviceToken,
+  type AppRegion
+} from '../../main/worktree-env'
 
 /**
  * 统一映射桌面端平台枚举：Windows 下 `win32` 映射为 `windows`，避免撞数据库 `devices.platform` CHECK 约束
@@ -357,6 +367,63 @@ export class DeviceBindService {
   }
 
   /**
+   * 单点解析本次认证目标区域与云端 Schema（Spec §3.3 / Ticket 03）
+   */
+  private getTargetRegion(): AppRegion {
+    return resolveAuthTargetRegion({ isAccountBound: Boolean(this.getDeviceToken()) })
+  }
+
+  private getTargetSchema(): string {
+    return getSharedSchemaName({ region: this.getTargetRegion() })
+  }
+
+  private ensureActiveAttemptId(targetRegion: AppRegion): number {
+    const existing = getCurrentAuthAttempt()
+    if (existing && existing.targetRegion === targetRegion) {
+      return existing.attemptId
+    }
+    return beginAuthAttempt({
+      targetRegion,
+      isAccountBound: Boolean(this.getDeviceToken())
+    }).attemptId
+  }
+
+  /**
+   * 凭据延迟落盘铁律（Spec §2.3 / Ticket 03）：
+   * 当区域未确认或认证目标区域与当前活跃区域不一致时，严禁直调 setDeviceToken() 写盘，
+   * 改为暂存至主进程内存 AuthAttemptSnapshot.pendingDeviceToken（不下发渲染层），
+   * 交由 region:confirmAndActivate 按 persist-first 顺序落盘。
+   */
+  private async commitOrStageSeatedDeviceToken(
+    token: string,
+    targetRegion: AppRegion,
+    attemptId?: number
+  ): Promise<{ staged: boolean; stale: boolean; attemptId?: number }> {
+    if (attemptId !== undefined && !isCurrentAttempt(attemptId)) {
+      logger.debug(
+        LogCategory.SYSTEM,
+        `[DeviceBindService] 忽略过期认证尝试的凭据写入 (attemptId=${attemptId})`
+      )
+      return { staged: false, stale: true, attemptId }
+    }
+    const shouldDefer = !isRegionConfirmed() || targetRegion !== resolveAppRegion()
+    if (shouldDefer) {
+      const activeAttemptId = attemptId ?? this.ensureActiveAttemptId(targetRegion)
+      const ok = setPendingDeviceToken(activeAttemptId, token)
+      if (!ok) {
+        return { staged: false, stale: true, attemptId: activeAttemptId }
+      }
+      logger.info(
+        LogCategory.SYSTEM,
+        `[DeviceBindService] 区域未确认或跨区认证，凭据已暂存至主进程内存槽 (attemptId=${activeAttemptId}, targetRegion=${targetRegion})`
+      )
+      return { staged: true, stale: false, attemptId: activeAttemptId }
+    }
+    await this.setDeviceToken(token)
+    return { staged: false, stale: false, attemptId }
+  }
+
+  /**
    * 仅清理正式 seated 设备凭据（仅供退出登录 / 解绑本机 / 正式会话失效时内部调用）
    */
   private async clearSeatedDeviceToken(): Promise<void> {
@@ -436,10 +503,12 @@ export class DeviceBindService {
       return { unseated: false }
     }
 
+    const region = this.getTargetRegion()
+    const attemptId = this.ensureActiveAttemptId(region)
+    const authSignal = getAuthAbortSignal()
     try {
       const client = this.getClient()
-      const schema = getSharedSchemaName()
-      const region = resolveAppRegion()
+      const schema = getSharedSchemaName({ region })
       const { data, error } = await client.functions.invoke('seat-device', {
         headers: {
           authorization: `Bearer ${token}`
@@ -450,6 +519,10 @@ export class DeviceBindService {
           region
         }
       })
+
+      if (authSignal.aborted || !isCurrentAttempt(attemptId)) {
+        return { unseated: false, error: 'AUTH_ATTEMPT_STALE' }
+      }
 
       if (error) {
         const errPayload = await this.extractFunctionErrorPayload(error)
@@ -476,10 +549,15 @@ export class DeviceBindService {
       }
 
       if (data?.success) {
-        // 若独立 unseated 凭据已被云端标记为入座，原子提升为正式 DEVICE_AUTH_TOKEN 并清理 unseated 槽
+        // 若独立 unseated 凭据已被云端标记为入座，按延迟落盘规则提升为正式凭据或暂存内存槽
         if (isFromUnseatedSlot && data.seated) {
-          await this.setDeviceToken(token)
-          await this.clearUnseatedDeviceToken()
+          const commitRes = await this.commitOrStageSeatedDeviceToken(token, region, attemptId)
+          if (commitRes.stale) {
+            return { unseated: false, error: 'AUTH_ATTEMPT_STALE' }
+          }
+          if (!commitRes.staged) {
+            await this.clearUnseatedDeviceToken()
+          }
         }
         return {
           unseated: !data.seated,
@@ -491,6 +569,9 @@ export class DeviceBindService {
 
       return { unseated: false, error: data?.error }
     } catch (err: any) {
+      if (authSignal.aborted || !isCurrentAttempt(attemptId)) {
+        return { unseated: false, error: 'AUTH_ATTEMPT_STALE' }
+      }
       logger.warn(LogCategory.SYSTEM, '[DeviceBindService] getUnseatedSession 异常:', err)
       return { unseated: false, error: err?.message || 'unknown' }
     }
@@ -507,7 +588,7 @@ export class DeviceBindService {
       }
 
       const client = this.getClient()
-      const schema = getSharedSchemaName()
+      const schema = this.getTargetSchema()
       const { data, error } = await (client as any).schema(schema).rpc('rpc_get_device_snapshot', {
         p_machine_id: machineId
       })
@@ -548,6 +629,9 @@ export class DeviceBindService {
    * 3. 短码与小程序码配套下发，轮询时必须持有原始 poll_secret。
    */
   public async createDeviceBindCode(forceRefresh = false): Promise<DeviceBindCodeResult> {
+    const targetRegion = this.getTargetRegion()
+    const attemptId = this.ensureActiveAttemptId(targetRegion)
+    const authSignal = getAuthAbortSignal()
     try {
       const machineId = SystemIdentityService.getInstance().getMachineId()
       if (!machineId) {
@@ -575,7 +659,7 @@ export class DeviceBindService {
 
       // 1. 调用云端原子 RPC rpc_create_device_bind_code 生成 8 位设备绑定码
       try {
-        const schema = getSharedSchemaName()
+        const schema = getSharedSchemaName({ region: targetRegion })
         const { data: rpcData, error: rpcErr } = await (client as any)
           .schema(schema)
           .rpc('rpc_create_device_bind_code', {
@@ -606,6 +690,10 @@ export class DeviceBindService {
           rpcEx
         )
         bindCodeErrorMsg = (rpcEx as any)?.message || '云端登录码服务异常'
+      }
+
+      if (authSignal.aborted || !isCurrentAttempt(attemptId)) {
+        return { success: false, error: 'AUTH_ATTEMPT_STALE' }
       }
 
       if (!code) {
@@ -645,6 +733,10 @@ export class DeviceBindService {
         logger.warn(LogCategory.SYSTEM, '[DeviceBindService] 调用 wxpay-qrcode bind 异常:', qrEx)
       }
 
+      if (authSignal.aborted || !isCurrentAttempt(attemptId)) {
+        return { success: false, error: 'AUTH_ATTEMPT_STALE' }
+      }
+
       if (!imageDataUrl) {
         return { success: false, error: qrErrorMsg || '微信二维码生成失败，请点击刷新重试' }
       }
@@ -660,6 +752,9 @@ export class DeviceBindService {
         machineIdTail: machineId.slice(-4)
       }
     } catch (err: any) {
+      if (authSignal.aborted || !isCurrentAttempt(attemptId)) {
+        return { success: false, error: 'AUTH_ATTEMPT_STALE' }
+      }
       logger.error(LogCategory.SYSTEM, '[DeviceBindService] 创建绑定码异常:', err)
       return { success: false, error: err?.message || 'unknown' }
     }
@@ -669,15 +764,22 @@ export class DeviceBindService {
    * 轮询设备绑定状态 (对接创世基线四态 rpc_get_device_bind_status)
    */
   public async pollBindResult(code: string, pollSecret: string): Promise<PollBindResultResponse> {
+    const targetRegion = this.getTargetRegion()
+    const attemptId = this.ensureActiveAttemptId(targetRegion)
+    const authSignal = getAuthAbortSignal()
     try {
       const client = this.getClient()
-      const schema = getSharedSchemaName()
+      const schema = getSharedSchemaName({ region: targetRegion })
       const { data, error } = await (client as any)
         .schema(schema)
         .rpc('rpc_get_device_bind_status', {
           p_code: code,
           p_poll_secret: pollSecret
         })
+
+      if (authSignal.aborted || !isCurrentAttempt(attemptId)) {
+        return { success: false, status: 'pending' }
+      }
 
       if (error) {
         logger.warn(LogCategory.SYSTEM, '[DeviceBindService] 轮询设备绑定结果异常:', error)
@@ -723,8 +825,17 @@ export class DeviceBindService {
       if (data?.status === 'bound' || data?.status === 'claimed' || data?.status === 'consumed') {
         const sessionToken = data.device_token || data.session_token
         const sessionId = data.session_id
+        let stagedToken = false
         if (sessionToken) {
-          await this.setDeviceToken(sessionToken)
+          const commitRes = await this.commitOrStageSeatedDeviceToken(
+            sessionToken,
+            targetRegion,
+            attemptId
+          )
+          if (commitRes.stale) {
+            return { success: false, status: 'pending' }
+          }
+          stagedToken = commitRes.staged
         }
 
         // 若已就席入座 (seated === true 或 status === 'bound')
@@ -732,7 +843,8 @@ export class DeviceBindService {
           return {
             success: true,
             status: 'bound',
-            device_token: sessionToken,
+            // 未确认或跨区暂存态下绝不下发 token 明文给渲染层
+            device_token: stagedToken ? undefined : sessionToken,
             session_id: sessionId,
             seated: true,
             user: data.user
@@ -742,11 +854,15 @@ export class DeviceBindService {
         // 若未就席 (seated === false)，后台尝试自动分配席位入座
         if (sessionToken) {
           const seatRes = await this.seatThisDevice(sessionToken, null)
+          if (authSignal.aborted || !isCurrentAttempt(attemptId)) {
+            return { success: false, status: 'pending' }
+          }
+          const hideToken = stagedToken || !isRegionConfirmed() || targetRegion !== resolveAppRegion()
           if (seatRes.success && seatRes.seated) {
             return {
               success: true,
               status: 'bound',
-              device_token: sessionToken,
+              device_token: hideToken ? undefined : sessionToken,
               session_id: sessionId,
               seated: true,
               user: data.user
@@ -758,7 +874,7 @@ export class DeviceBindService {
             return {
               success: true,
               status: 'need_evict',
-              device_token: sessionToken,
+              device_token: hideToken ? undefined : sessionToken,
               session_id: sessionId,
               seated: false,
               user: data.user
@@ -769,7 +885,7 @@ export class DeviceBindService {
           return {
             success: false,
             status: 'error',
-            device_token: sessionToken,
+            device_token: hideToken ? undefined : sessionToken,
             session_id: sessionId,
             seated: false,
             user: data.user,
@@ -789,14 +905,18 @@ export class DeviceBindService {
         }
       }
 
+      const hideFallbackToken = !isRegionConfirmed() || targetRegion !== resolveAppRegion()
       return {
         success: true,
         status: data?.status || 'pending',
-        device_token: data?.session_token,
+        device_token: hideFallbackToken ? undefined : data?.session_token,
         session_id: data?.session_id,
         user: data?.user
       }
     } catch (err: any) {
+      if (authSignal.aborted || !isCurrentAttempt(attemptId)) {
+        return { success: false, status: 'pending' }
+      }
       logger.error(LogCategory.SYSTEM, '[DeviceBindService] pollBindResult 异常:', err)
       return { success: false, error: err?.message || 'unknown' }
     }
@@ -811,6 +931,9 @@ export class DeviceBindService {
     sessionToken?: string,
     evictDeviceId?: string | null
   ): Promise<SeatDeviceResponse> {
+    const targetRegion = this.getTargetRegion()
+    const attemptId = this.ensureActiveAttemptId(targetRegion)
+    const authSignal = getAuthAbortSignal()
     try {
       const unseatedToken = this.getUnseatedDeviceToken()
       const token = sessionToken || unseatedToken || this.getDeviceToken()
@@ -827,10 +950,14 @@ export class DeviceBindService {
           evictDeviceId: evictDeviceId || null,
           deviceLabel: os.hostname(),
           platform: normalizeDevicePlatform(process.platform),
-          schema: getSharedSchemaName(),
-          region: resolveAppRegion()
+          schema: getSharedSchemaName({ region: targetRegion }),
+          region: targetRegion
         }
       })
+
+      if (authSignal.aborted || !isCurrentAttempt(attemptId)) {
+        return { success: false, error: 'AUTH_ATTEMPT_STALE' }
+      }
 
       if (error) {
         const errPayload = await this.extractFunctionErrorPayload(error)
@@ -862,11 +989,16 @@ export class DeviceBindService {
         }
       }
 
-      // 仅当成功入座 (seated === true) 时，原子提升为正式 30 天 DEVICE_AUTH_TOKEN 并清理临时凭据槽
+      // 仅当成功入座 (seated === true) 时，按延迟落盘规则提升为正式凭据或暂存内存槽
       if (data.seated && (sessionToken || unseatedToken)) {
-        await this.setDeviceToken(token)
-        await this.clearBindSessionToken()
-        await this.clearUnseatedDeviceToken()
+        const commitRes = await this.commitOrStageSeatedDeviceToken(token, targetRegion, attemptId)
+        if (commitRes.stale) {
+          return { success: false, error: 'AUTH_ATTEMPT_STALE' }
+        }
+        if (!commitRes.staged) {
+          await this.clearBindSessionToken()
+          await this.clearUnseatedDeviceToken()
+        }
       }
 
       return {
@@ -879,6 +1011,9 @@ export class DeviceBindService {
         message: data.message
       }
     } catch (err: any) {
+      if (authSignal.aborted || !isCurrentAttempt(attemptId)) {
+        return { success: false, error: 'AUTH_ATTEMPT_STALE' }
+      }
       logger.error(LogCategory.SYSTEM, '[DeviceBindService] seatThisDevice 异常:', err)
       return { success: false, error: err?.message || 'unknown' }
     }
@@ -901,8 +1036,8 @@ export class DeviceBindService {
         },
         body: {
           action: 'list',
-          schema: getSharedSchemaName(),
-          region: resolveAppRegion()
+          schema: this.getTargetSchema(),
+          region: this.getTargetRegion()
         }
       })
 
@@ -1017,10 +1152,17 @@ export class DeviceBindService {
     rpcName: string,
     rpcArgs: Record<string, any>
   ): Promise<CompleteEmailBindingResponse> {
+    const targetRegion = this.getTargetRegion()
+    const attemptId = this.ensureActiveAttemptId(targetRegion)
+    const authSignal = getAuthAbortSignal()
     try {
       const client = this.getClient()
-      const schema = getSharedSchemaName()
+      const schema = getSharedSchemaName({ region: targetRegion })
       const { data, error } = await (client as any).schema(schema).rpc(rpcName, rpcArgs)
+
+      if (authSignal.aborted || !isCurrentAttempt(attemptId)) {
+        return { success: false, error: 'AUTH_ATTEMPT_STALE' }
+      }
 
       if (error) {
         logger.warn(LogCategory.SYSTEM, `[DeviceBindService] ${rpcName} 失败:`, error)
@@ -1043,14 +1185,25 @@ export class DeviceBindService {
       }
 
       const sessionToken = data?.device_token || data?.session_token
-      // 契约守卫：仅当 data?.status === 'active' && data?.device_token && (data?.seated === true || data?.need_evict === false) 时才写入 DEVICE_AUTH_TOKEN
+      let stagedToken = false
+      // 契约守卫：仅当 data?.status === 'active' && data?.device_token && (data?.seated === true || data?.need_evict === false) 时才写入或暂存凭据
       if (
         data?.status === 'active' &&
         sessionToken &&
         (data?.seated === true || data?.need_evict === false)
       ) {
-        await this.setDeviceToken(sessionToken)
-        await this.clearBindSessionToken()
+        const commitRes = await this.commitOrStageSeatedDeviceToken(
+          sessionToken,
+          targetRegion,
+          attemptId
+        )
+        if (commitRes.stale) {
+          return { success: false, error: 'AUTH_ATTEMPT_STALE' }
+        }
+        stagedToken = commitRes.staged
+        if (!stagedToken) {
+          await this.clearBindSessionToken()
+        }
       }
 
       const invitationResult =
@@ -1062,13 +1215,14 @@ export class DeviceBindService {
             }
           : undefined)
 
+      const hideToken = stagedToken || !isRegionConfirmed() || targetRegion !== resolveAppRegion()
       if (data?.seated) {
         return {
           success: true,
           status: data.status || 'active',
           seated: true,
           contact_channel: data.contact_channel,
-          device_token: sessionToken,
+          device_token: hideToken ? undefined : sessionToken,
           user: data.user,
           invitation_result: invitationResult
         }
@@ -1076,13 +1230,16 @@ export class DeviceBindService {
 
       if (sessionToken) {
         const seatRes = await this.seatThisDevice(sessionToken, null)
+        if (authSignal.aborted || !isCurrentAttempt(attemptId)) {
+          return { success: false, error: 'AUTH_ATTEMPT_STALE' }
+        }
         if (seatRes.success && seatRes.seated) {
           return {
             success: true,
             status: 'active',
             seated: true,
             contact_channel: data.contact_channel,
-            device_token: sessionToken,
+            device_token: hideToken ? undefined : sessionToken,
             user: data.user,
             invitation_result: invitationResult
           }
@@ -1095,7 +1252,7 @@ export class DeviceBindService {
             need_evict: true,
             seated: false,
             contact_channel: data.contact_channel,
-            device_token: sessionToken,
+            device_token: hideToken ? undefined : sessionToken,
             user: data.user,
             invitation_result: invitationResult
           }
@@ -1106,7 +1263,7 @@ export class DeviceBindService {
           status: 'error',
           seated: false,
           contact_channel: data.contact_channel,
-          device_token: sessionToken,
+          device_token: hideToken ? undefined : sessionToken,
           user: data.user,
           invitation_result: invitationResult,
           error: seatRes.error || 'SEAT_FAILED',
@@ -1120,6 +1277,9 @@ export class DeviceBindService {
         message: '未获取到有效设备会话凭据，请重新扫码重试'
       }
     } catch (err: any) {
+      if (authSignal.aborted || !isCurrentAttempt(attemptId)) {
+        return { success: false, error: 'AUTH_ATTEMPT_STALE' }
+      }
       logger.error(LogCategory.SYSTEM, `[DeviceBindService] ${rpcName} 异常:`, err)
       return {
         success: false,
@@ -1185,8 +1345,8 @@ export class DeviceBindService {
             },
             body: {
               action: 'unbind',
-              schema: getSharedSchemaName(),
-              region: resolveAppRegion()
+              schema: this.getTargetSchema(),
+              region: this.getTargetRegion()
             }
           })
         } catch (cloudErr) {
@@ -1255,8 +1415,8 @@ export class DeviceBindService {
           action: 'unbind',
           deviceId: payload?.deviceId,
           machineId: payload?.machineId,
-          schema: getSharedSchemaName(),
-          region: resolveAppRegion()
+          schema: this.getTargetSchema(),
+          region: this.getTargetRegion()
         }
       })
 

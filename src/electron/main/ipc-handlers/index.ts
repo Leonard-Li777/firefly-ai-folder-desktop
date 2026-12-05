@@ -11,6 +11,7 @@ import { registerEngineBridgeIPCHandlers } from './engine-bridge'
 import { registerUpdateIPCHandlers } from './update'
 import { registerTTSIPCHandlers } from './tts'
 import { registerDeviceBindIPCHandlers } from './device-bind'
+import { registerRegionIPCHandlers } from './region'
 import { registerPreviewIPCHandlers } from './preview'
 import { registerVoiceIPCHandlers } from './voice'
 import { registerExternalApiIPCHandlers } from './external-api'
@@ -32,6 +33,7 @@ export async function setupIPCHandlers(): Promise<void> {
   registerUpdateIPCHandlers()
   registerTTSIPCHandlers()
   registerDeviceBindIPCHandlers()
+  registerRegionIPCHandlers()
   registerPreviewIPCHandlers()
   registerVoiceIPCHandlers()
   registerExternalApiIPCHandlers()
