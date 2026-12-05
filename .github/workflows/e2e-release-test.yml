@@ -31,6 +31,20 @@ on:
           - windows-only
           - linux-only
           - macos-only
+      install_branches:
+        description: 'V4 Welcome Wizard install branches to verify (both / online-only / offline-only)'
+        required: false
+        default: 'both'
+        type: choice
+        options:
+          - both
+          - online-only
+          - offline-only
+      offline_bundle_url:
+        description: 'Optional override URL for V4 offline plugin bundle (.zip/.ffbundle); leave empty to auto-resolve latest from firefly-resources'
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: write
@@ -63,11 +77,14 @@ jobs:
       linux_rpm_arm64_url: ${{ steps.get_release.outputs.linux_rpm_arm64_url }}
       linux_rpm_arm64_name: ${{ steps.get_release.outputs.linux_rpm_arm64_name }}
       app_name: ${{ steps.get_release.outputs.app_name }}
+      offline_bundle_url: ${{ steps.get_release.outputs.offline_bundle_url }}
+      offline_bundle_name: ${{ steps.get_release.outputs.offline_bundle_name }}
     steps:
       - name: Fetch Release Information
         id: get_release
         uses: actions/github-script@v7
         with:
+          github-token: ${{ secrets.PRO_RESOURCES_READ || secrets.PRO_SUBMODULE_TOKEN || secrets.UNISOURCE_RELEASE_TOKEN || secrets.PRIVATE_MONOREPO_PAT || secrets.GITHUB_TOKEN }}
           script: |
             const targetTag = context.payload.inputs?.tag_name || '';
             const region = (context.payload.inputs?.region || 'cn').toLowerCase();
@@ -199,6 +216,47 @@ jobs:
               core.setOutput('linux_rpm_arm64_name', rpmArm64.name);
             }
 
+            // V4 离线插件总包 (.zip / .ffbundle)：优先使用手动输入 URL，否则从 Leonard-Li777/firefly-resources 的 resources Release 自动解析最新版
+            const overrideBundleUrl = (context.payload.inputs?.offline_bundle_url || '').trim();
+            if (overrideBundleUrl) {
+              const bundleName = overrideBundleUrl.split('/').pop()?.split('?')[0] || 'firefly-offline-bundle.zip';
+              core.info(`Using override V4 offline bundle: ${bundleName} (${overrideBundleUrl})`);
+              core.setOutput('offline_bundle_url', overrideBundleUrl);
+              core.setOutput('offline_bundle_name', bundleName);
+            } else {
+              try {
+                const resRelease = await github.rest.repos.getReleaseByTag({
+                  owner: targetOwner,
+                  repo: 'firefly-resources',
+                  tag: 'resources'
+                });
+                const resAssets = resRelease.data.assets || [];
+                const bundleCandidates = resAssets.filter(a => /^firefly-offline-bundle-.*\.(zip|ffbundle)$/i.test(a.name));
+                const parseVer = (name) => {
+                  const m = name.match(/firefly-offline-bundle-(\d+)\.(\d+)\.(\d+)/i);
+                  return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : [0, 0, 0];
+                };
+                bundleCandidates.sort((a, b) => {
+                  const va = parseVer(a.name);
+                  const vb = parseVer(b.name);
+                  for (let i = 0; i < 3; i++) {
+                    if (va[i] !== vb[i]) return vb[i] - va[i];
+                  }
+                  return (b.updated_at || '').localeCompare(a.updated_at || '');
+                });
+                const latestBundle = bundleCandidates[0];
+                if (latestBundle) {
+                  core.info(`Selected V4 Offline Bundle: ${latestBundle.name} (${latestBundle.size} bytes)`);
+                  core.setOutput('offline_bundle_url', latestBundle.browser_download_url);
+                  core.setOutput('offline_bundle_name', latestBundle.name);
+                } else {
+                  core.warning('未在 firefly-resources/resources Release 中找到 firefly-offline-bundle-*.zip 资产');
+                }
+              } catch (bundleErr) {
+                core.warning(`解析 V4 离线插件总包失败: ${bundleErr.message}`);
+              }
+            }
+
   # ==============================================================================
   # 1. Windows E2E Release Test
   # ==============================================================================
@@ -209,6 +267,7 @@ jobs:
       needs.resolve-release.outputs.win_exe_url != '' &&
       (github.event_name == 'release' || github.event.inputs.platform_scope == 'windows-only' || github.event.inputs.platform_scope == 'all-platforms')
     runs-on: windows-latest
+    timeout-minutes: 55
     steps:
       - name: Checkout Source Code
         uses: actions/checkout@v4
@@ -277,12 +336,34 @@ jobs:
           Write-Host "Located executable: $($exeCandidate.FullName)"
           "TEST_APP_EXECUTABLE=$($exeCandidate.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
+      - name: Download V4 Offline Plugin Bundle
+        if: |
+          inputs.install_branches != 'online-only' &&
+          needs.resolve-release.outputs.offline_bundle_url != ''
+        shell: pwsh
+        run: |
+          $bundleDir = Join-Path $env:RUNNER_TEMP "offline-bundle"
+          New-Item -ItemType Directory -Path $bundleDir -Force | Out-Null
+          $bundleName = "${{ needs.resolve-release.outputs.offline_bundle_name }}"
+          if (-not $bundleName) { $bundleName = "firefly-offline-bundle.zip" }
+          $bundlePath = Join-Path $bundleDir $bundleName
+          $bundleUrl = "${{ needs.resolve-release.outputs.offline_bundle_url }}"
+          Write-Host "Downloading V4 Offline Bundle: $bundleUrl -> $bundlePath"
+          curl.exe -L --retry 3 --retry-delay 5 -s -S -f -o $bundlePath $bundleUrl
+          if (-not (Test-Path $bundlePath) -or (Get-Item $bundlePath).Length -lt 1048576) {
+            throw "Downloaded V4 offline bundle is missing or unexpectedly small: $bundlePath"
+          }
+          "E2E_OFFLINE_BUNDLE_PATH=$bundlePath" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host "V4 Offline Bundle ready: $bundlePath ($([math]::Round((Get-Item $bundlePath).Length / 1MB, 1)) MB)"
+
       - name: Run Playwright Golden Path E2E Test
         shell: pwsh
         env:
           IS_E2E_TEST: 'true'
           PLAYWRIGHT_TEST_TYPE: 'e2e'
           IS_INTEGRATION_TEST: 'false'
+          E2E_INSTALL_BRANCHES: ${{ inputs.install_branches || 'both' }}
+          E2E_REGION: ${{ inputs.region || 'cn' }}
         run: |
           npx --prefix pro/tests/e2e/release-pkg playwright test --config=pro/tests/e2e/release-pkg/config/playwright.release.config.ts
 
@@ -420,6 +501,7 @@ jobs:
       needs.resolve-release.outputs.linux_deb_url != '' &&
       (github.event_name == 'release' || github.event.inputs.platform_scope == 'linux-only' || github.event.inputs.platform_scope == 'all-platforms')
     runs-on: ubuntu-latest
+    timeout-minutes: 55
     steps:
       - name: Checkout Source Code
         uses: actions/checkout@v4
@@ -446,8 +528,23 @@ jobs:
         run: npm --prefix pro/tests/e2e/release-pkg install
 
       - name: Run DEB Test inside Multi-Arch Ubuntu Container
+        env:
+          INSTALL_BRANCHES: ${{ inputs.install_branches || 'both' }}
+          E2E_REGION: ${{ inputs.region || 'cn' }}
+          OFFLINE_BUNDLE_URL: ${{ needs.resolve-release.outputs.offline_bundle_url }}
+          OFFLINE_BUNDLE_NAME: ${{ needs.resolve-release.outputs.offline_bundle_name }}
         run: |
           curl -L -s -S -o /tmp/app.deb "${{ needs.resolve-release.outputs.linux_deb_url }}"
+
+          mkdir -p /tmp/offline-bundle
+          CONTAINER_BUNDLE_PATH=""
+          if [ "$INSTALL_BRANCHES" != "online-only" ] && [ -n "$OFFLINE_BUNDLE_URL" ]; then
+            BNAME="${OFFLINE_BUNDLE_NAME:-firefly-offline-bundle.zip}"
+            echo "Downloading V4 Offline Bundle: $OFFLINE_BUNDLE_URL -> /tmp/offline-bundle/$BNAME"
+            curl -L --retry 3 --retry-delay 5 -s -S -f -o "/tmp/offline-bundle/$BNAME" "$OFFLINE_BUNDLE_URL"
+            CONTAINER_BUNDLE_PATH="/tmp/offline-bundle/$BNAME"
+            ls -lh "$CONTAINER_BUNDLE_PATH"
+          fi
 
           # 自动检测 DEB 安装包目标架构 (amd64 / arm64)
           PKG_ARCH=$(dpkg-deb -f /tmp/app.deb Architecture 2>/dev/null || echo "amd64")
@@ -458,8 +555,12 @@ jobs:
           echo "Detected DEB Architecture: $PKG_ARCH -> Using Docker Platform: $DOCKER_PLATFORM"
 
           docker run --rm --platform "$DOCKER_PLATFORM" --ipc=host --shm-size=2g \
+            -e E2E_INSTALL_BRANCHES="$INSTALL_BRANCHES" \
+            -e E2E_OFFLINE_BUNDLE_PATH="$CONTAINER_BUNDLE_PATH" \
+            -e E2E_REGION="$E2E_REGION" \
             -v "$(pwd):/work" \
             -v "/tmp/app.deb:/tmp/app.deb" \
+            -v "/tmp/offline-bundle:/tmp/offline-bundle:ro" \
             -w /work \
             ubuntu:22.04 bash -c '
               export DEBIAN_FRONTEND=noninteractive
@@ -566,6 +667,7 @@ jobs:
       needs.resolve-release.outputs.linux_rpm_url != '' &&
       (github.event_name == 'release' || github.event.inputs.platform_scope == 'linux-only' || github.event.inputs.platform_scope == 'all-platforms')
     runs-on: ubuntu-latest
+    timeout-minutes: 55
     steps:
       - name: Checkout Source Code
         uses: actions/checkout@v4
@@ -592,8 +694,23 @@ jobs:
         run: npm --prefix pro/tests/e2e/release-pkg install
 
       - name: Run RPM Test inside Multi-Arch Fedora Container
+        env:
+          INSTALL_BRANCHES: ${{ inputs.install_branches || 'both' }}
+          E2E_REGION: ${{ inputs.region || 'cn' }}
+          OFFLINE_BUNDLE_URL: ${{ needs.resolve-release.outputs.offline_bundle_url }}
+          OFFLINE_BUNDLE_NAME: ${{ needs.resolve-release.outputs.offline_bundle_name }}
         run: |
           curl -L -s -S -o /tmp/app.rpm "${{ needs.resolve-release.outputs.linux_rpm_url }}"
+
+          mkdir -p /tmp/offline-bundle
+          CONTAINER_BUNDLE_PATH=""
+          if [ "$INSTALL_BRANCHES" != "online-only" ] && [ -n "$OFFLINE_BUNDLE_URL" ]; then
+            BNAME="${OFFLINE_BUNDLE_NAME:-firefly-offline-bundle.zip}"
+            echo "Downloading V4 Offline Bundle: $OFFLINE_BUNDLE_URL -> /tmp/offline-bundle/$BNAME"
+            curl -L --retry 3 --retry-delay 5 -s -S -f -o "/tmp/offline-bundle/$BNAME" "$OFFLINE_BUNDLE_URL"
+            CONTAINER_BUNDLE_PATH="/tmp/offline-bundle/$BNAME"
+            ls -lh "$CONTAINER_BUNDLE_PATH"
+          fi
 
           # 自动检测 RPM 二进制内部真实架构 (x86_64 / aarch64)
           sudo apt-get update && sudo apt-get install -y rpm file
@@ -605,8 +722,12 @@ jobs:
           echo "Detected RPM Architecture: $RPM_ARCH -> Using Docker Platform: $DOCKER_PLATFORM"
 
           docker run --rm --platform "$DOCKER_PLATFORM" --ipc=host --shm-size=2g \
+            -e E2E_INSTALL_BRANCHES="$INSTALL_BRANCHES" \
+            -e E2E_OFFLINE_BUNDLE_PATH="$CONTAINER_BUNDLE_PATH" \
+            -e E2E_REGION="$E2E_REGION" \
             -v "$(pwd):/work" \
             -v "/tmp/app.rpm:/tmp/app.rpm" \
+            -v "/tmp/offline-bundle:/tmp/offline-bundle:ro" \
             -w /work \
             fedora:40 bash -c '
               dnf install -y git nodejs npm gcc-c++ make python3 xorg-x11-server-Xvfb dbus-daemon gtk3 nss alsa-lib mesa-libgbm libsecret libnotify libXScrnSaver procps-ng which
@@ -709,6 +830,7 @@ jobs:
       (github.event_name == 'release' || github.event.inputs.platform_scope == 'macos-only' || github.event.inputs.platform_scope == 'all-platforms')
     # 固定 macOS 15：macOS 26 镜像下 hdiutil 挂载/卸载行为变化，会导致 DMG 校验不稳定
     runs-on: macos-15
+    timeout-minutes: 55
     steps:
       - name: Checkout Source Code
         uses: actions/checkout@v4
@@ -756,11 +878,27 @@ jobs:
           echo "Located macOS Executable: $EXECUTABLE"
           echo "TEST_APP_EXECUTABLE=$EXECUTABLE" >> $GITHUB_ENV
 
+      - name: Download V4 Offline Plugin Bundle (ARM64)
+        if: |
+          inputs.install_branches != 'online-only' &&
+          needs.resolve-release.outputs.offline_bundle_url != ''
+        run: |
+          mkdir -p /tmp/offline-bundle
+          BNAME="${{ needs.resolve-release.outputs.offline_bundle_name }}"
+          [ -z "$BNAME" ] && BNAME="firefly-offline-bundle.zip"
+          BPATH="/tmp/offline-bundle/$BNAME"
+          echo "Downloading V4 Offline Bundle: ${{ needs.resolve-release.outputs.offline_bundle_url }} -> $BPATH"
+          curl -L --retry 3 --retry-delay 5 -s -S -f -o "$BPATH" "${{ needs.resolve-release.outputs.offline_bundle_url }}"
+          ls -lh "$BPATH"
+          echo "E2E_OFFLINE_BUNDLE_PATH=$BPATH" >> $GITHUB_ENV
+
       - name: Run Playwright Golden Path E2E Test
         env:
           IS_E2E_TEST: 'true'
           PLAYWRIGHT_TEST_TYPE: 'e2e'
           IS_INTEGRATION_TEST: 'false'
+          E2E_INSTALL_BRANCHES: ${{ inputs.install_branches || 'both' }}
+          E2E_REGION: ${{ inputs.region || 'cn' }}
         run: |
           npx --prefix pro/tests/e2e/release-pkg playwright test --config=pro/tests/e2e/release-pkg/config/playwright.release.config.ts
 
@@ -821,6 +959,7 @@ jobs:
       (github.event_name == 'release' || github.event.inputs.platform_scope == 'macos-only' || github.event.inputs.platform_scope == 'all-platforms')
     # 使用与构建发布完全对齐的 macOS 15 Intel 镜像环境
     runs-on: macos-15-intel
+    timeout-minutes: 55
     steps:
       - name: Checkout Source Code
         uses: actions/checkout@v4
@@ -868,11 +1007,27 @@ jobs:
           echo "Located macOS Executable: $EXECUTABLE"
           echo "TEST_APP_EXECUTABLE=$EXECUTABLE" >> $GITHUB_ENV
 
+      - name: Download V4 Offline Plugin Bundle (Intel x64)
+        if: |
+          inputs.install_branches != 'online-only' &&
+          needs.resolve-release.outputs.offline_bundle_url != ''
+        run: |
+          mkdir -p /tmp/offline-bundle
+          BNAME="${{ needs.resolve-release.outputs.offline_bundle_name }}"
+          [ -z "$BNAME" ] && BNAME="firefly-offline-bundle.zip"
+          BPATH="/tmp/offline-bundle/$BNAME"
+          echo "Downloading V4 Offline Bundle: ${{ needs.resolve-release.outputs.offline_bundle_url }} -> $BPATH"
+          curl -L --retry 3 --retry-delay 5 -s -S -f -o "$BPATH" "${{ needs.resolve-release.outputs.offline_bundle_url }}"
+          ls -lh "$BPATH"
+          echo "E2E_OFFLINE_BUNDLE_PATH=$BPATH" >> $GITHUB_ENV
+
       - name: Run Playwright Golden Path E2E Test
         env:
           IS_E2E_TEST: 'true'
           PLAYWRIGHT_TEST_TYPE: 'e2e'
           IS_INTEGRATION_TEST: 'false'
+          E2E_INSTALL_BRANCHES: ${{ inputs.install_branches || 'both' }}
+          E2E_REGION: ${{ inputs.region || 'cn' }}
         run: |
           npx --prefix pro/tests/e2e/release-pkg playwright test --config=pro/tests/e2e/release-pkg/config/playwright.release.config.ts
 
@@ -1141,7 +1296,7 @@ jobs:
                     <span class="platform-name">🪟 Windows (x64)</span>
                     <span class="badge badge-WIN_STATUS_LOWER">WIN_STATUS</span>
                   </div>
-                  <div class="desc">NSIS 真实安装、主界面渲染、工作区挂载与黄金主链路用例。</div>
+                  <div class="desc">NSIS 真实安装、V4 欢迎向导双分支（在线安装 + 离线总包导入）、登录页免登与工作区文件分析闭环。</div>
                   <div class="btn-group">
                     WIN_BUTTON
                     WIN_LOG_BUTTON
@@ -1153,7 +1308,7 @@ jobs:
                     <span class="platform-name">🐧 Linux (Ubuntu / DEB)</span>
                     <span class="badge badge-DEB_STATUS_LOWER">DEB_STATUS</span>
                   </div>
-                  <div class="desc">Ubuntu 多架构容器、dpkg 安装与 xvfb 驱动真实桌面环境运行。</div>
+                  <div class="desc">Ubuntu 多架构容器、dpkg 安装、V4 欢迎向导双分支（在线 + 离线总包）与工作区文件分析闭环。</div>
                   <div class="btn-group">
                     DEB_BUTTON
                     DEB_LOG_BUTTON
@@ -1165,7 +1320,7 @@ jobs:
                     <span class="platform-name">🐧 Linux (Fedora / RPM)</span>
                     <span class="badge badge-RPM_STATUS_LOWER">RPM_STATUS</span>
                   </div>
-                  <div class="desc">Fedora 多架构容器、rpm 安装与图形化会话全链路验证。</div>
+                  <div class="desc">Fedora 多架构容器、rpm 安装、V4 欢迎向导双分支（在线 + 离线总包）与工作区文件分析闭环。</div>
                   <div class="btn-group">
                     RPM_BUTTON
                     RPM_LOG_BUTTON
@@ -1177,7 +1332,7 @@ jobs:
                     <span class="platform-name">🍎 macOS (Apple Silicon)</span>
                     <span class="badge badge-MAC_ARM64_STATUS_LOWER">MAC_ARM64_STATUS</span>
                   </div>
-                  <div class="desc">macOS 15 ARM64 宿主机、DMG 挂载与原生硬件加速功能验证。</div>
+                  <div class="desc">macOS 15 ARM64 宿主机、DMG 挂载、V4 欢迎向导双分支（在线 + 离线总包）与文件分析验证。</div>
                   <div class="btn-group">
                     MAC_ARM64_BUTTON
                     MAC_ARM64_LOG_BUTTON
@@ -1189,7 +1344,7 @@ jobs:
                     <span class="platform-name">🍎 macOS (Intel x64)</span>
                     <span class="badge badge-MAC_X64_STATUS_LOWER">MAC_X64_STATUS</span>
                   </div>
-                  <div class="desc">macOS 15 Intel 镜像环境、DMG 挂载与 x64 原生架构启动验证。</div>
+                  <div class="desc">macOS 15 Intel 镜像环境、DMG 挂载、V4 欢迎向导双分支（在线 + 离线总包）与文件分析验证。</div>
                   <div class="btn-group">
                     MAC_X64_BUTTON
                     MAC_X64_LOG_BUTTON

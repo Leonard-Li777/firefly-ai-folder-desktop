@@ -119,7 +119,10 @@ function createDesktopAliasPlugin() {
     ['@firefly/shared/', resolvePackageSrc('shared') + path.sep],
     ['@firefly/types/', resolvePackageSrc('types') + path.sep],
     ['@firefly/core-engine/', resolvePackageSrc('core-engine') + path.sep],
-    ['@firefly/electron-llamaIndex-service/', resolvePackageSrc('electron-llamaIndex-service') + path.sep],
+    [
+      '@firefly/electron-llamaIndex-service/',
+      resolvePackageSrc('electron-llamaIndex-service') + path.sep
+    ],
     ['@firefly/server/', resolvePackageSrc('server') + path.sep],
     ['@firefly/i18n-content/', resolvePackageSrc('i18n-content') + path.sep],
     ['@pro/', proAliasDir + path.sep]
@@ -283,12 +286,18 @@ function runElectronBenchProcess(electronBin, bootstrapOut, extraArgs, timeoutMs
     delete childEnv.FF_SYNC_IO_ENABLED
     childEnv.ENABLE_POSTHOG = 'false'
     childEnv.NODE_ENV = 'development'
+    childEnv.APP_REGION = childEnv.APP_REGION || 'cn'
 
     const sandboxRoot = path.join(
       os.tmpdir(),
       `ff-bench-${Date.now()}-${Math.random().toString(16).slice(2, 10)}`
     )
-    const args = [bootstrapOut, `--repo-root=${REPO_ROOT}`, `--sandbox-root=${sandboxRoot}`, ...extraArgs]
+    const args = [
+      bootstrapOut,
+      `--repo-root=${REPO_ROOT}`,
+      `--sandbox-root=${sandboxRoot}`,
+      ...extraArgs
+    ]
     const useShell = process.platform === 'win32' && /\.(cmd|bat)$/i.test(electronBin)
     const child = spawn(electronBin, args, {
       cwd: DESKTOP_ROOT,
@@ -422,7 +431,9 @@ async function main() {
   )
 
   try {
-    console.error(`[bench] 在真实 Electron 主进程启动基准 (${mode}${dryRun ? ', dry-run' : ''}, delay=${delayMs}ms)...`)
+    console.error(
+      `[bench] 在真实 Electron 主进程启动基准 (${mode}${dryRun ? ', dry-run' : ''}, delay=${delayMs}ms)...`
+    )
     await runElectronBenchProcess(
       electronBin,
       bootstrapOut,

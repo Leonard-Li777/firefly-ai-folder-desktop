@@ -14,6 +14,8 @@ vi.mock('@firefly/shared', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
   // plugin-center-store 冷启动装配需要目录元数据与槽位归一化（测试给空目录即可）
   normalizeCapabilitySlot: (slot: string) => slot,
+  normalizeAppRegion: (region?: string | null) =>
+    region?.toLowerCase() === 'cn' ? 'cn' : region ? 'intl' : null,
   BUILTIN_MODULE_CATALOG_META: {},
   BUILTIN_PLUGIN_CATALOG_META: {}
 }))
