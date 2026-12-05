@@ -146,18 +146,22 @@ describe('Ticket 14 · C5：Issue 04 退出时序 R2-8 显式验证', () => {
     closeSpy.mockRestore()
   })
 
-  it('C5-3. main/index.ts 退出编排接线：window-all-closed 禁提前关库，before-quit 严格先停 Omni → checkpointBeforeClose → close → app.exit', () => {
+  it('C5-3. main/index.ts & quit-coordinator.ts 退出编排接线：window-all-closed 禁提前关库，before-quit 严格先停 Omni → checkpointBeforeClose → close → app.exit', () => {
     const mainIndexPath = path.resolve(__dirname, '../../../main/index.ts')
+    const quitCoordinatorPath = path.resolve(__dirname, '../../../main/quit-coordinator.ts')
     const source = fs.readFileSync(mainIndexPath, 'utf-8')
+    const quitSource = fs.readFileSync(quitCoordinatorPath, 'utf-8')
     const stripLineComments = (block: string) => block.replace(/\/\/.*$/gm, '')
 
     // 提取 window-all-closed 块（剥离行注释后断言无 databaseService.close()）
     const wacMatch = source.match(/app\.on\('window-all-closed'[\s\S]*?\r?\n\}\)/)
     expect(wacMatch).not.toBeNull()
     expect(stripLineComments(wacMatch![0])).not.toContain('databaseService.close()')
+    // 校验 main/index.ts 已正确接线 registerQuitCoordinator
+    expect(source).toContain('registerQuitCoordinator(')
 
-    // 提取完整 before-quit 块（剥离行注释，避免魔法长度截断与注释串误匹配）
-    const bqMatch = source.match(/app\.on\('before-quit'[\s\S]*?\r?\n\}\)/)
+    // 从 quit-coordinator.ts 提取完整 before-quit 块（精确匹配 2 空格缩进的监听器闭合，避免内部回调提前截断）
+    const bqMatch = quitSource.match(/app\.on\('before-quit'[\s\S]*?\r?\n  \}\)/)
     expect(bqMatch).not.toBeNull()
     const bqBlock = stripLineComments(bqMatch![0])
 
@@ -234,7 +238,9 @@ describe('Ticket 14 · C8：video 分段检索 idx_fvc_fp_start 与 file_unit_re
 
     // 关键断言：命中 idx_fvc_fp_start 5 列覆盖索引，严禁回表或全表 SCAN
     expect(detail).toContain('idx_fvc_fp_start')
-    expect(detail).toMatch(/SEARCH\s+file_video_chunks\s+USING\s+COVERING\s+INDEX\s+idx_fvc_fp_start/)
+    expect(detail).toMatch(
+      /SEARCH\s+file_video_chunks\s+USING\s+COVERING\s+INDEX\s+idx_fvc_fp_start/
+    )
     expect(detail).not.toMatch(/SCAN\s+file_video_chunks/)
 
     // 行为断言：仅返回 start_sec < 300 的切片（共 3 条，剔除 360s 与 400s）

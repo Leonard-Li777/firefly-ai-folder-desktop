@@ -133,6 +133,19 @@ export async function nativeFetch<T = any>(
   await initializeSessionProxy()
 
   return new Promise((resolve, reject) => {
+    let settled = false
+    let timeoutTimer: NodeJS.Timeout | null = null
+    let cleanupAbortListener: (() => void) | null = null
+    const cleanupTimer = () => {
+      if (timeoutTimer) {
+        clearTimeout(timeoutTimer)
+        timeoutTimer = null
+      }
+      if (cleanupAbortListener) {
+        cleanupAbortListener()
+        cleanupAbortListener = null
+      }
+    }
     try {
       const request = net.request({
         method,
@@ -141,9 +154,11 @@ export async function nativeFetch<T = any>(
       })
 
       // 设置超时
-      let timeoutTimer: NodeJS.Timeout | null = null
       if (timeout > 0) {
         timeoutTimer = setTimeout(() => {
+          if (settled) return
+          settled = true
+          cleanupTimer()
           request.abort()
           reject(new Error(`NativeFetch: Request timed out after ${timeout}ms`))
         }, timeout)
@@ -159,19 +174,6 @@ export async function nativeFetch<T = any>(
           Object.entries(headers).forEach(([key, value]) => {
             request.setHeader(key, value as string)
           })
-        }
-      }
-
-      let settled = false
-      let cleanupAbortListener: (() => void) | null = null
-      const cleanupTimer = () => {
-        if (timeoutTimer) {
-          clearTimeout(timeoutTimer)
-          timeoutTimer = null
-        }
-        if (cleanupAbortListener) {
-          cleanupAbortListener()
-          cleanupAbortListener = null
         }
       }
 
@@ -203,6 +205,9 @@ export async function nativeFetch<T = any>(
             if (typeof originalOnAbort === 'function') {
               originalOnAbort.call(signal, new ProgressEvent('abort'))
             }
+          }
+          cleanupAbortListener = () => {
+            signal.onabort = originalOnAbort
           }
         }
       }
@@ -322,6 +327,7 @@ export async function nativeFetch<T = any>(
 
       request.end()
     } catch (error) {
+      cleanupTimer()
       reject(error)
     }
   })

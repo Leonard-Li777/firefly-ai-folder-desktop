@@ -446,23 +446,26 @@ describe('Ticket 02 · 数据库门控、bootRegion、安全 IPC 与 B7 优雅�
       expect(store.get('ui:theme')).toBe('dark')
     })
 
-    it('静态验证 main/index.ts 看门狗超时先 processReaper.cleanup() 再补排 executeSingleFlightRelaunch，且 autoInstallOnAppQuit 在 finally 恢复', () => {
+    it('静态验证 main/quit-coordinator.ts 看门狗超时先 processReaper.cleanup() 再补排 executeSingleFlightRelaunch，且 autoInstallOnAppQuit 在 finally 恢复', () => {
       const indexSource = fs.readFileSync(path.resolve(__dirname, '../index.ts'), 'utf8')
+      const quitSource = fs.readFileSync(path.resolve(__dirname, '../quit-coordinator.ts'), 'utf8')
 
-      const watchdogIdx = indexSource.indexOf('const forceExitTimer = setTimeout')
+      expect(indexSource).toContain("powerMonitor.on('shutdown'")
+      expect(indexSource).toContain('registerQuitCoordinator(')
+
+      const watchdogIdx = quitSource.indexOf('const forceExitTimer = setTimeout')
       expect(watchdogIdx).toBeGreaterThan(-1)
-      const watchdogBlock = indexSource.slice(watchdogIdx, watchdogIdx + 900)
+      const watchdogBlock = quitSource.slice(watchdogIdx, watchdogIdx + 950)
       expect(watchdogBlock).toContain('B7_WATCHDOG_TIMEOUT_MS')
       const reaperIdx = watchdogBlock.indexOf('processReaper.cleanup()')
       const relaunchIdx = watchdogBlock.indexOf('executeSingleFlightRelaunch()')
       expect(reaperIdx).toBeGreaterThan(-1)
       expect(relaunchIdx).toBeGreaterThan(reaperIdx)
 
-      expect(indexSource).toContain('temporarilyDisableAutoInstallOnAppQuit()')
-      expect(indexSource).toContain('restoreAutoInstallOnQuit()')
-      expect(indexSource).toContain("powerMonitor.on('shutdown'")
-      expect(indexSource).toContain('buildRendererStorageWhitelistCleanupScript()')
-      expect(indexSource).toContain('B7_STEP_BUDGETS_MS')
+      expect(quitSource).toContain('temporarilyDisableAutoInstallOnAppQuit()')
+      expect(quitSource).toContain('restoreAutoInstallOnQuit()')
+      expect(quitSource).toContain('buildRendererStorageWhitelistCleanupScript()')
+      expect(quitSource).toContain('B7_STEP_BUDGETS_MS')
     })
   })
 })
