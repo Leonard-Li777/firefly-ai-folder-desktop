@@ -1,0 +1,156 @@
+/**
+ * 渲染层启动分流与防门禁死锁纯控制器（Spec v2.0 §2.4 / Ticket 04）
+ *
+ * - 渲染层 2000ms 探针超时兜底：超时即进入离线门禁并永久丢弃迟到探针结果；
+ * - 未确认态防门禁死锁：online=true 抑制 showLicenseOverlay 并豁免 DeviceBindModal 的 AUTHORIZED 守卫；
+ * - 离线授权文件 source === 'offline_file' 显式放行免登录直入主界面。
+ */
+
+import type { AppRegion } from './app-region'
+
+export interface RendererProbeOutcome {
+  online: boolean
+  suggestedRegion?: AppRegion
+  timedOut: boolean
+}
+
+export const RENDERER_PROBE_TIMEOUT_MS = 2_000
+
+/**
+ * 带 2000ms 超时熔断的渲染层探针调用器：
+ * 超时后立刻返回 `{ online: false, timedOut: true }`，并通过内部 settled 守卫丢弃迟到探针结果。
+ */
+export function probeRegionWithTimeout(
+  probeFn: () => Promise<{ ok: boolean; result?: { online: boolean; suggestedRegion?: AppRegion } } | null | undefined>,
+  options?: {
+    timeoutMs?: number
+    onSettled?: (outcome: RendererProbeOutcome) => void
+  }
+): Promise<RendererProbeOutcome> {
+  const timeoutMs = options?.timeoutMs ?? RENDERER_PROBE_TIMEOUT_MS
+  return new Promise<RendererProbeOutcome>(resolve => {
+    let settled = false
+    const finish = (outcome: RendererProbeOutcome) => {
+      if (settled) return
+      settled = true
+      clearTimeout(timer)
+      options?.onSettled?.(outcome)
+      resolve(outcome)
+    }
+
+    const timer = setTimeout(() => {
+      finish({ online: false, timedOut: true })
+    }, timeoutMs)
+
+    void Promise.resolve()
+      .then(() => probeFn())
+      .then(res => {
+        if (settled) return
+        if (res?.ok && res.result) {
+          finish({
+            online: Boolean(res.result.online),
+            suggestedRegion: res.result.suggestedRegion,
+            timedOut: false
+          })
+        } else {
+          finish({ online: false, timedOut: false })
+        }
+      })
+      .catch(() => {
+        finish({ online: false, timedOut: false })
+      })
+  })
+}
+
+export interface GateRoutingInput {
+  hasDeterminedPhase: boolean
+  regionConfirmed: boolean
+  probeOutcome: RendererProbeOutcome | null
+  licenseStatus?: string | null
+  licenseSource?: string | null
+  userForcedOfflineGateway?: boolean
+  userForcedOnlineLogin?: boolean
+}
+
+export interface GateRoutingDecision {
+  showLicenseOverlay: boolean
+  exemptBindAuthorizedGuard: boolean
+  shouldAutoOpenBindModal: boolean
+}
+
+/**
+ * 启动门禁分流纯函数（Spec §2.4 / Ticket 04）：
+ * 1. `licenseSource === 'offline_file'` 显式放行免登录直入主界面；
+ * 2. 未确认态且 `online === true`：抑制 `showLicenseOverlay`，豁免 `<DeviceBindModal>` 的 `AUTHORIZED` 守卫；
+ * 3. 未确认态且 `online === false`（含 2000ms 超时）：直接打开 `<LicenseGateway>`；
+ * 4. 支持在线登录弹窗与离线授权弹窗之间的双向显式切换。
+ */
+export function resolveGateRoutingDecision(input: GateRoutingInput): GateRoutingDecision {
+  if (!input.hasDeterminedPhase) {
+    return {
+      showLicenseOverlay: false,
+      exemptBindAuthorizedGuard: false,
+      shouldAutoOpenBindModal: false
+    }
+  }
+
+  // 用户在弹窗间显式双向切换（优先级最高）
+  if (input.userForcedOfflineGateway) {
+    return {
+      showLicenseOverlay: true,
+      exemptBindAuthorizedGuard: false,
+      shouldAutoOpenBindModal: false
+    }
+  }
+  if (input.userForcedOnlineLogin) {
+    return {
+      showLicenseOverlay: false,
+      exemptBindAuthorizedGuard: true,
+      shouldAutoOpenBindModal: true
+    }
+  }
+
+  // 离线授权文件激活后显式放行免登录直入主界面
+  if (input.licenseSource === 'offline_file' && input.licenseStatus === 'AUTHORIZED') {
+    return {
+      showLicenseOverlay: false,
+      exemptBindAuthorizedGuard: false,
+      shouldAutoOpenBindModal: false
+    }
+  }
+
+  // 未确认区域态防门禁死锁分流
+  if (!input.regionConfirmed) {
+    // 0–2000ms 探针在途期间抑制授权墙抢跑，避免闪烁（Spec §2.4 / §3.4）
+    if (input.probeOutcome == null) {
+      return {
+        showLicenseOverlay: false,
+        exemptBindAuthorizedGuard: false,
+        shouldAutoOpenBindModal: false
+      }
+    }
+    if (input.probeOutcome.online === true) {
+      return {
+        showLicenseOverlay: false,
+        exemptBindAuthorizedGuard: true,
+        shouldAutoOpenBindModal: true
+      }
+    }
+    return {
+      showLicenseOverlay: true,
+      exemptBindAuthorizedGuard: false,
+      shouldAutoOpenBindModal: false
+    }
+  }
+
+  const baseLicenseBlocked =
+    input.licenseStatus != null &&
+    input.licenseStatus !== 'AUTHORIZED' &&
+    input.licenseStatus !== 'LOCAL_GRACE_PENDING'
+
+  return {
+    showLicenseOverlay: baseLicenseBlocked,
+    exemptBindAuthorizedGuard: false,
+    shouldAutoOpenBindModal: false
+  }
+}

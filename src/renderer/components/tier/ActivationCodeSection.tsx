@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { intervalToDuration } from 'date-fns'
 import { formatDateTime } from '@firefly/shared'
 import { Button } from '../ui/button'
@@ -31,16 +31,26 @@ import { useTierStore } from '../../stores/tier-store'
 interface ActivationCodeSectionProps {
   tier: 'pro' | 'enterprise'
   onActivated?: () => void
+  onConfirmRegion?: () => Promise<'ok' | 'switching' | 'error'>
+  disabled?: boolean
 }
 
 export const ActivationCodeSection: React.FC<ActivationCodeSectionProps> = ({
   tier,
-  onActivated
+  onActivated,
+  onConfirmRegion,
+  disabled = false
 }) => {
   if (tier === 'pro') {
     return <ProActivationCode onActivated={onActivated} />
   }
-  return <EnterpriseActivationFlow onActivated={onActivated} />
+  return (
+    <EnterpriseActivationFlow
+      onActivated={onActivated}
+      onConfirmRegion={onConfirmRegion}
+      disabled={disabled}
+    />
+  )
 }
 
 const ProActivationCode: React.FC<{ onActivated?: () => void }> = ({ onActivated }) => {
@@ -123,10 +133,24 @@ const ProActivationCode: React.FC<{ onActivated?: () => void }> = ({ onActivated
   )
 }
 
-const EnterpriseActivationFlow: React.FC<{ onActivated?: () => void }> = ({ onActivated }) => {
+const EnterpriseActivationFlow: React.FC<{
+  onActivated?: () => void
+  onConfirmRegion?: () => Promise<'ok' | 'switching' | 'error'>
+  disabled?: boolean
+}> = ({ onActivated, onConfirmRegion, disabled = false }) => {
   const [identCode, setIdentCode] = useState<string>('')
   const [licenseCode, setLicenseCode] = useState<string>('')
   const [isActivating, setIsActivating] = useState(false)
+  const activatedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (activatedTimerRef.current) {
+        clearTimeout(activatedTimerRef.current)
+        activatedTimerRef.current = null
+      }
+    }
+  }, [])
   const [error, setError] = useState<string | null>(null)
   const [isSuccess, setIsSuccess] = useState(false)
   const [expiryDate, setExpiryDate] = useState<string | null>(null)
@@ -271,7 +295,7 @@ const EnterpriseActivationFlow: React.FC<{ onActivated?: () => void }> = ({ onAc
   }, [])
 
   useEffect(() => {
-    if (isSuccess || isActivating || isCheckingInitialStatus) return
+    if (disabled || isSuccess || isActivating || isCheckingInitialStatus) return
 
     const code = licenseCode.replace(/\s+/g, '')
     if (!code) {
@@ -289,7 +313,7 @@ const EnterpriseActivationFlow: React.FC<{ onActivated?: () => void }> = ({ onAc
     }, 800)
 
     return () => clearTimeout(timer)
-  }, [licenseCode, isSuccess, isActivating, isCheckingInitialStatus])
+  }, [disabled, licenseCode, isSuccess, isActivating, isCheckingInitialStatus])
 
   const fireCelebration = () => {
     const duration = 4 * 1000
@@ -348,6 +372,16 @@ const EnterpriseActivationFlow: React.FC<{ onActivated?: () => void }> = ({ onAc
     try {
       const result = await window.electronAPI!.license.activate(target)
       if (result.success) {
+        if (onConfirmRegion) {
+          const regionOutcome = await onConfirmRegion()
+          if (regionOutcome === 'switching') {
+            return
+          }
+          if (regionOutcome === 'error') {
+            setError(t('区域确认失败，请稍后重试'))
+            return
+          }
+        }
         setIsSuccess(true)
         const statusResult = await window.electronAPI!.license.getStatus()
         if (statusResult.expiry) {
@@ -359,7 +393,7 @@ const EnterpriseActivationFlow: React.FC<{ onActivated?: () => void }> = ({ onAc
         fireCelebration()
         toast.success(t('企业版授权激活成功！'))
 
-        setTimeout(() => {
+        activatedTimerRef.current = setTimeout(() => {
           if (onActivated) onActivated()
         }, 4000)
       } else {
@@ -588,7 +622,7 @@ const EnterpriseActivationFlow: React.FC<{ onActivated?: () => void }> = ({ onAc
                 <Button
                   size="sm"
                   onClick={() => handleActivate(licenseCode)}
-                  disabled={!licenseCode.trim()}
+                  disabled={disabled || !licenseCode.trim()}
                   className="h-8.5 px-4 text-xs font-bold rounded-lg bg-violet-600 hover:bg-violet-700 text-white cursor-pointer shadow-xs disabled:opacity-40 gap-1.5"
                 >
                   <span>{t('立即激活')}</span>

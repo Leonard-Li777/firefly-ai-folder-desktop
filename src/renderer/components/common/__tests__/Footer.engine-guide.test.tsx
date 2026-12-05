@@ -2,8 +2,12 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import React from 'react'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, act } from '@testing-library/react'
 import { AIErrorType, AIServiceStatus } from '@firefly/types'
+import {
+  _resetAppRegionStoreForTesting,
+  type AppRegionStateSnapshot
+} from '../../../lib/app-region'
 
 ;(globalThis as any).__APP_VERSION__ = '1.0.0'
 ;(globalThis as any).__BUILD_LABEL__ = ''
@@ -54,8 +58,12 @@ vi.mock('@/renderer/lib/external-link', () => ({
   openExternalLink: vi.fn()
 }))
 
+const mockGetOfficialSiteOrigin = vi.fn((region?: string) =>
+  region === 'intl' ? 'https://www.aifolder.net' : 'https://aifolder.iocn.cn'
+)
+
 vi.mock('@/renderer/lib/marketing-link', () => ({
-  getOfficialSiteOrigin: () => 'https://example.com'
+  getOfficialSiteOrigin: (region?: string) => mockGetOfficialSiteOrigin(region)
 }))
 
 import { Footer } from '@/renderer/components/common/Footer'
@@ -199,5 +207,60 @@ describe('Footer 首次使用生成式引擎引导与单槽位互斥渲染', () 
     expect(screen.queryByTestId('engine-initial-setup-bar')).toBeNull()
     expect(screen.queryByTestId('footer-enable-engine-cta')).toBeNull()
     expect(container.textContent).toContain('点击查看原因')
+  })
+
+  it('官网下载链接随 useAppRegion() 实时刷新域名（CN -> INTL）', () => {
+    _resetAppRegionStoreForTesting()
+    mockGetOfficialSiteOrigin.mockClear()
+    let listener: ((state: AppRegionStateSnapshot) => void) | null = null
+    ;(window as any).electronAPI = {
+      ...(window as any).electronAPI,
+      region: {
+        getState: vi.fn().mockResolvedValue({
+          ok: true,
+          state: {
+            activeRegion: 'cn',
+            pendingAuthRegion: null,
+            confirmed: true,
+            source: 'user_preference',
+            confirmedBy: 'login',
+            accountLinked: true,
+            canSwitchInAuth: false,
+            mountedDbRegion: 'cn',
+            startupPhase: 'ready',
+            peerDataStatus: 'absent'
+          }
+        }),
+        onStateChanged: vi.fn((cb: (state: AppRegionStateSnapshot) => void) => {
+          listener = cb
+          return () => {
+            listener = null
+          }
+        })
+      }
+    }
+
+    render(<Footer />)
+
+    // 切换为 INTL 后，Footer 订阅的 useAppRegion() 立刻触发重渲染并用 'intl' 重新计算官网下载域名
+    act(() => {
+      listener?.({
+        activeRegion: 'intl',
+        pendingAuthRegion: null,
+        confirmed: true,
+        source: 'user_preference',
+        confirmedBy: 'login',
+        accountLinked: true,
+        canSwitchInAuth: false,
+        mountedDbRegion: 'intl',
+        startupPhase: 'ready',
+        peerDataStatus: 'absent'
+      })
+    })
+
+    // 校验 Footer 真实以 'intl' 调用了 getOfficialSiteOrigin（而非静态兜底或固定 'cn'）
+    expect(mockGetOfficialSiteOrigin).toHaveBeenCalledWith('intl')
+    expect(mockGetOfficialSiteOrigin.mock.results.at(-1)?.value).toBe('https://www.aifolder.net')
+    _resetAppRegionStoreForTesting()
   })
 })

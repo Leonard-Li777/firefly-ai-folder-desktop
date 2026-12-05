@@ -9,9 +9,17 @@ import { toast } from '../common/Toast'
 import { DeviceEvictDialog } from './DeviceEvictDialog'
 import { t } from '@app/languages'
 
+export type RegionConfirmOutcome = 'ok' | 'switching' | 'error'
+
 export interface IntlDeviceBindModalProps {
   open: boolean
   onOpenChange: (open: boolean) => void
+  allowClose?: boolean
+  regionTabHeader?: React.ReactNode
+  footerExtra?: React.ReactNode
+  switchingNotice?: React.ReactNode
+  isRegionSubmitting?: boolean
+  onAuthCompleted?: () => Promise<RegionConfirmOutcome> | RegionConfirmOutcome
 }
 
 type IntlOAuthProvider = 'google' | 'azure' | 'github'
@@ -127,7 +135,16 @@ export function formatIntlErrorMessage(err?: string, fallbackMessage?: string): 
   return fallbackMessage || t('网络开小差了，请稍后重试')
 }
 
-export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({ open, onOpenChange }) => {
+export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({
+  open,
+  onOpenChange,
+  allowClose = false,
+  regionTabHeader,
+  footerExtra,
+  switchingNotice,
+  isRegionSubmitting = false,
+  onAuthCompleted
+}) => {
   const syncFromCloud = useTierStore(s => s.syncFromCloud)
   const appConfig = useConfigStore(s => s.config)
 
@@ -153,6 +170,7 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({ open, 
   const [cooldown, setCooldown] = useState<number>(0)
 
   const cooldownTimerRef = useRef<NodeJS.Timeout | null>(null)
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const clientSeqRef = useRef<number>(0)
   const latestRequestIdRef = useRef<string | null>(null)
   const wasOpenRef = useRef<boolean>(false)
@@ -185,6 +203,15 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({ open, 
       }
     }
   }, [cooldown])
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current) {
+        clearTimeout(closeTimerRef.current)
+        closeTimerRef.current = null
+      }
+    }
+  }, [])
 
   // 国际版初始化：仅查未入座会话，严禁查 hasActiveBindSession 或调用国内 loadBindCode
   useEffect(() => {
@@ -270,6 +297,22 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({ open, 
 
   const completeIntlLogin = useCallback(
     async (user?: IntlAuthResult['user']) => {
+      if (onAuthCompleted) {
+        const outcome = await onAuthCompleted()
+        if (outcome === 'switching') {
+          setForceAccountPicker(false)
+          setPhase('idle')
+          return
+        }
+        if (outcome === 'error') {
+          setStep('select')
+          setPhase('idle')
+          const errMsg = t('区域确认失败，请稍后重试')
+          setError(errMsg)
+          toast.error(errMsg)
+          return
+        }
+      }
       setForceAccountPicker(false)
       setStep('success')
       setPhase('idle')
@@ -280,11 +323,11 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({ open, 
       await syncFromCloud().catch(syncErr => {
         console.warn('[IntlDeviceBindModal] 国际版登录后同步云端权益失败:', syncErr)
       })
-      setTimeout(() => {
+      closeTimerRef.current = setTimeout(() => {
         onOpenChange(false)
       }, 1200)
     },
-    [onOpenChange, syncFromCloud]
+    [onAuthCompleted, onOpenChange, syncFromCloud]
   )
 
   const handleStartIntlOAuth = async (provider: IntlOAuthProvider) => {
@@ -507,7 +550,7 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({ open, 
       onOpenChange={nextOpen => {
         if (!nextOpen) {
           cancelPendingOAuthOnClose()
-          if (step === 'success') {
+          if (step === 'success' || (allowClose && !switchingNotice)) {
             onOpenChange(false)
           }
         }
@@ -515,10 +558,17 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({ open, 
     >
       <DialogContent
         data-testid="device-bind-modal"
-        className="sm:max-w-md p-6 bg-card text-card-foreground border-border/80 shadow-2xl [&>button:last-child]:hidden select-none"
-        onPointerDownOutside={e => e.preventDefault()}
-        onEscapeKeyDown={e => e.preventDefault()}
+        className={`sm:max-w-md p-6 bg-card text-card-foreground border-border/80 shadow-2xl select-none ${
+          allowClose && !switchingNotice ? '' : '[&>button:last-child]:hidden'
+        }`}
+        onPointerDownOutside={e => {
+          if (!allowClose || switchingNotice) e.preventDefault()
+        }}
+        onEscapeKeyDown={e => {
+          if (!allowClose || switchingNotice) e.preventDefault()
+        }}
       >
+        {regionTabHeader}
         <DialogHeader className="text-center sm:text-center space-y-1">
           <div className="mx-auto w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-1">
             <Globe className="w-6 h-6" />
@@ -529,7 +579,7 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({ open, 
           </DialogDescription>
         </DialogHeader>
 
-        {step === 'select' && (
+        {!switchingNotice && step === 'select' && (
           <div className="flex flex-col py-2 space-y-3" data-testid="intl-login-select-panel">
             {error && (
               <div
@@ -548,7 +598,7 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({ open, 
                 data-testid="intl-oauth-google-btn"
                 className="w-full h-10 text-xs font-semibold justify-center"
                 onClick={() => handleStartIntlOAuth('google')}
-                disabled={verifyingOtp}
+                disabled={verifyingOtp || isRegionSubmitting}
               >
                 {t('使用 Google 账号继续')}
               </Button>
@@ -558,7 +608,7 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({ open, 
                 data-testid="intl-oauth-azure-btn"
                 className="w-full h-10 text-xs font-semibold justify-center"
                 onClick={() => handleStartIntlOAuth('azure')}
-                disabled={verifyingOtp}
+                disabled={verifyingOtp || isRegionSubmitting}
               >
                 {t('使用 Microsoft 账号继续')}
               </Button>
@@ -569,7 +619,7 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({ open, 
                   data-testid="intl-oauth-github-btn"
                   className="w-full h-10 text-xs font-semibold justify-center"
                   onClick={() => handleStartIntlOAuth('github')}
-                  disabled={verifyingOtp}
+                  disabled={verifyingOtp || isRegionSubmitting}
                 >
                   {t('使用 GitHub 账号继续')}
                 </Button>
@@ -651,7 +701,9 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({ open, 
                     type="button"
                     data-testid="intl-verify-otp-btn"
                     onClick={handleVerifyIntlOtp}
-                    disabled={verifyingOtp || !email.trim() || otpCode.trim().length < 6}
+                    disabled={
+                      verifyingOtp || isRegionSubmitting || !email.trim() || otpCode.trim().length < 6
+                    }
                     className="w-full h-9 text-xs font-bold"
                   >
                     {verifyingOtp ? (
@@ -669,7 +721,7 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({ open, 
           </div>
         )}
 
-        {step === 'waiting' && (
+        {!switchingNotice && step === 'waiting' && (
           <div
             data-testid="intl-oauth-waiting-panel"
             className="flex flex-col items-center justify-center py-6 space-y-4 text-center"
@@ -718,7 +770,9 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({ open, 
           </div>
         )}
 
-        {step === 'success' && (
+        {switchingNotice}
+
+        {step === 'success' && !switchingNotice && (
           <div
             data-testid="bind-success-badge"
             className="flex flex-col items-center justify-center py-8 space-y-3 animate-in fade-in zoom-in-95"
@@ -730,6 +784,8 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({ open, 
             </span>
           </div>
         )}
+
+        {step !== 'success' && !switchingNotice && footerExtra}
       </DialogContent>
 
       {/* 席位已满换绑弹窗（国际版绝不调用国内 loadBindCode） */}
@@ -745,6 +801,22 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({ open, 
           setError(null)
         }}
         onEvictedSuccess={async () => {
+          if (onAuthCompleted) {
+            const outcome = await onAuthCompleted()
+            if (outcome === 'switching') {
+              setForceAccountPicker(false)
+              setPhase('idle')
+              return
+            }
+            if (outcome === 'error') {
+              setStep('select')
+              setPhase('idle')
+              const errMsg = t('区域确认失败，请稍后重试')
+              setError(errMsg)
+              toast.error(errMsg)
+              return
+            }
+          }
           setForceAccountPicker(false)
           setStep('success')
           setPhase('idle')
@@ -752,7 +824,7 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({ open, 
           await syncFromCloud().catch(syncErr => {
             console.warn('[IntlDeviceBindModal] 设备替换后同步云端权益失败:', syncErr)
           })
-          setTimeout(() => {
+          closeTimerRef.current = setTimeout(() => {
             onOpenChange(false)
           }, 1200)
         }}

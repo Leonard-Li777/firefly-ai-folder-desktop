@@ -1,11 +1,11 @@
-import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '../ui/card'
 import { Button } from '../ui/button'
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert'
-import { Key, ShieldAlert, Wifi, Loader2 } from 'lucide-react'
+import { Key, ShieldAlert, Wifi, Loader2, RefreshCw } from 'lucide-react'
 import { toast } from '../common/Toast'
 import { t } from '@app/languages'
-import { getAppRegion } from '../../lib/app-region'
+import { useAppRegion, type AppRegion } from '../../lib/app-region'
 import { validateIdentCode } from '../../lib/marketing-link'
 import { EnterpriseLicenseForm, type IdentCodeState } from './EnterpriseLicenseForm'
 
@@ -16,21 +16,118 @@ interface LicenseGatewayProps {
   status: 'UNAUTHORIZED' | 'EXPIRED' | 'TIME_TAMPERED' | 'AUTHORIZED'
   error?: string
   canOffline?: boolean
+  onSwitchToOnlineLogin?: () => void
+  suggestedRegion?: AppRegion | null
+  initialView?: LicenseView
 }
 
 export const LicenseGateway: React.FC<LicenseGatewayProps> = ({
   onActivated,
   status,
   error: initialError,
-  canOffline = false
+  canOffline = false,
+  onSwitchToOnlineLogin,
+  suggestedRegion,
+  initialView = 'choice'
 }) => {
-  const [currentView, setCurrentView] = useState<LicenseView>('choice')
+  const [currentView, setCurrentView] = useState<LicenseView>(initialView)
   const [isActivating, setIsActivating] = useState(false)
   const [error, setError] = useState<string | null>(initialError || null)
   const [licenseDraft, setLicenseDraft] = useState<string>('')
   const [identState, setIdentState] = useState<IdentCodeState>({ status: 'loading' })
 
-  const region = getAppRegion()
+  const regionState = useAppRegion()
+  const hasRegionBridge =
+    typeof window !== 'undefined' && Boolean((window as any).electronAPI?.region)
+  const canShowRegionTabs =
+    hasRegionBridge &&
+    regionState.canSwitchInAuth === true &&
+    regionState.source !== 'app_env_file' &&
+    regionState.source !== 'env_override'
+
+  const userPickedRegionRef = useRef<AppRegion | null>(null)
+  const submittingRef = useRef(false)
+  const [selectedRegion, setSelectedRegion] = useState<AppRegion>(() => {
+    if (canShowRegionTabs) {
+      return regionState.pendingAuthRegion ?? suggestedRegion ?? regionState.activeRegion
+    }
+    return regionState.activeRegion
+  })
+  const [isRegionSubmitting, setIsRegionSubmitting] = useState(false)
+  const [isSwitching, setIsSwitching] = useState(false)
+
+  // ADR-0062：用户手动选择区域 Tab 后，禁止探针或状态同步覆盖
+  useEffect(() => {
+    if (!canShowRegionTabs) {
+      userPickedRegionRef.current = null
+      setSelectedRegion(regionState.activeRegion)
+      return
+    }
+    if (userPickedRegionRef.current) {
+      return
+    }
+    setSelectedRegion(regionState.pendingAuthRegion ?? suggestedRegion ?? regionState.activeRegion)
+  }, [canShowRegionTabs, regionState.activeRegion, regionState.pendingAuthRegion, suggestedRegion])
+
+  // 卸载清理 pendingAuthRegion
+  useEffect(() => {
+    if (!hasRegionBridge) return
+    return () => {
+      void window.electronAPI?.region?.setPendingAuthRegion?.(null)
+    }
+  }, [hasRegionBridge])
+
+  const handleSelectRegionTab = useCallback(
+    (nextRegion: AppRegion) => {
+      if (submittingRef.current || isRegionSubmitting || isSwitching) return
+      userPickedRegionRef.current = nextRegion
+      setSelectedRegion(nextRegion)
+      void window.electronAPI?.region?.setPendingAuthRegion?.(nextRegion)
+    },
+    [isRegionSubmitting, isSwitching]
+  )
+
+  const handleConfirmOfflineRegion = useCallback(async (): Promise<
+    'ok' | 'switching' | 'error'
+  > => {
+    const regionApi = window.electronAPI?.region
+    if (!regionApi?.confirmAndActivate) {
+      return 'ok'
+    }
+    if (submittingRef.current || isSwitching) {
+      return isSwitching ? 'switching' : 'error'
+    }
+    submittingRef.current = true
+    setIsRegionSubmitting(true)
+    try {
+      const res = await regionApi.confirmAndActivate({
+        region: selectedRegion,
+        confirmedBy: 'offline_license'
+      })
+      if (!res?.ok) {
+        submittingRef.current = false
+        setIsRegionSubmitting(false)
+        toast.error(t('区域确认失败，请稍后重试'))
+        return 'error'
+      }
+      if (res.status === 'switching') {
+        setIsSwitching(true)
+        await regionApi.acknowledgeRestart?.()
+        return 'switching'
+      }
+      submittingRef.current = false
+      setIsRegionSubmitting(false)
+      return 'ok'
+    } catch (err) {
+      console.warn('[LicenseGateway] 离线授权区域确认失败:', err)
+      submittingRef.current = false
+      setIsRegionSubmitting(false)
+      toast.error(t('区域确认失败，请稍后重试'))
+      return 'error'
+    }
+  }, [isSwitching, selectedRegion])
+
+  const region = selectedRegion
 
   const fetchIdentCode = useCallback(async () => {
     setIdentState({ status: 'loading' })
@@ -103,14 +200,64 @@ export const LicenseGateway: React.FC<LicenseGatewayProps> = ({
                   ? t('检测到系统时间异常，请校准时间后再运行。')
                   : error
                     ? error
-                    : t('当前处于离线环境，个人版最长允许离线使用 3 天，请联网刷新授权；企业版可输入离线授权码使用。')}
+                    : t(
+                        '当前处于离线环境，个人版最长允许离线使用 3 天，请联网刷新授权；企业版可输入离线授权码使用。'
+                      )}
               </CardDescription>
             </div>
           </CardHeader>
         )}
 
         <CardContent className={isChoiceView ? 'space-y-6' : 'p-2 sm:p-3'}>
-          {isChoiceView ? (
+          {canShowRegionTabs && !isSwitching && (
+            <div className="space-y-1.5 mb-3" data-testid="license-region-tabs">
+              <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-muted/60 border border-border/60">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={selectedRegion === 'cn' ? 'default' : 'ghost'}
+                  data-testid="license-region-tab-cn"
+                  disabled={isActivating || isRegionSubmitting || isSwitching}
+                  className="h-8 text-xs font-semibold rounded-lg"
+                  onClick={() => handleSelectRegionTab('cn')}
+                >
+                  {t('中国大陆版')}
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={selectedRegion === 'intl' ? 'default' : 'ghost'}
+                  data-testid="license-region-tab-intl"
+                  disabled={isActivating || isRegionSubmitting || isSwitching}
+                  className="h-8 text-xs font-semibold rounded-lg"
+                  onClick={() => handleSelectRegionTab('intl')}
+                >
+                  {t('国际版')}
+                </Button>
+              </div>
+              <p
+                data-testid="license-region-hint"
+                className="text-xs text-muted-foreground text-center"
+              >
+                {t('激活后将使用该版本的账号体系')}
+              </p>
+            </div>
+          )}
+
+          {isSwitching ? (
+            <div
+              data-testid="license-switching-notice"
+              className="flex flex-col items-center justify-center py-8 space-y-2.5 text-center rounded-xl bg-primary/5 border border-primary/20 px-4"
+            >
+              <RefreshCw className="w-7 h-7 animate-spin text-primary" />
+              <p className="text-sm font-semibold text-foreground">
+                {t('正在为您切换至目标区域版本，应用即将自动重启...')}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {t('如果长时间未自动重启，请手动关闭并重新打开应用。')}
+              </p>
+            </div>
+          ) : isChoiceView ? (
             <>
               {error && (
                 <Alert variant="destructive">
@@ -124,12 +271,12 @@ export const LicenseGateway: React.FC<LicenseGatewayProps> = ({
                   size="lg"
                   className="h-16 text-lg gap-2 cursor-pointer"
                   onClick={handleRetryOnline}
-                  disabled={isActivating}
+                  disabled={isActivating || isRegionSubmitting}
                 >
                   {isActivating ? (
                     <Loader2 className="w-5 h-5 animate-spin" />
                   ) : (
-                    <Wifi className="h-5 w-5" />
+                    <Wifi className="w-5 h-5" />
                   )}
                   {t('个人，我已打开网络')}
                 </Button>
@@ -141,12 +288,27 @@ export const LicenseGateway: React.FC<LicenseGatewayProps> = ({
                     setCurrentView('enterprise')
                     setError(null)
                   }}
-                  disabled={isActivating}
+                  disabled={isActivating || isRegionSubmitting}
                 >
                   <ShieldAlert className="w-5 h-5" />
                   {t('企业，离线授权使用')}
                 </Button>
               </div>
+              {onSwitchToOnlineLogin && (
+                <div className="flex justify-center pt-1">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    data-testid="switch-to-online-login-btn"
+                    disabled={isActivating || isRegionSubmitting}
+                    className="text-xs text-muted-foreground hover:text-foreground"
+                    onClick={onSwitchToOnlineLogin}
+                  >
+                    {t('切换到在线账号登录')}
+                  </Button>
+                </div>
+              )}
             </>
           ) : (
             <EnterpriseLicenseForm
@@ -156,6 +318,8 @@ export const LicenseGateway: React.FC<LicenseGatewayProps> = ({
               licenseDraft={licenseDraft}
               onDraftChange={setLicenseDraft}
               onBack={() => setCurrentView('choice')}
+              onConfirmRegion={handleConfirmOfflineRegion}
+              isRegionSubmitting={isRegionSubmitting || isSwitching}
               onActivated={onActivated}
             />
           )}
