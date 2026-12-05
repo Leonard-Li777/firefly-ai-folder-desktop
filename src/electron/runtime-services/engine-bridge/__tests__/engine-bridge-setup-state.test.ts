@@ -1,5 +1,39 @@
+import * as os from 'node:os'
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { AIErrorType } from '@firefly/types'
+
+vi.mock('electron', () => ({
+  app: {
+    on: vi.fn(),
+    isReady: vi.fn(() => true),
+    whenReady: vi.fn(() => Promise.resolve()),
+    getAppPath: vi.fn(() => process.cwd()),
+    getPath: vi.fn(() => os.tmpdir())
+  },
+  BrowserWindow: {
+    getAllWindows: vi.fn(() => [])
+  },
+  dialog: {
+    showErrorBox: vi.fn(),
+    showMessageBox: vi.fn()
+  },
+  powerMonitor: {
+    on: vi.fn()
+  },
+  shell: {
+    openPath: vi.fn()
+  }
+}))
+
+vi.mock('../../../config/config-orchestrator', () => ({
+  ConfigOrchestrator: {
+    getInstance: vi.fn(() => ({
+      getValue: vi.fn(),
+      onValueChange: vi.fn(() => () => {})
+    }))
+  }
+}))
+
 import { EngineBridgeService } from '../engine-bridge-service/engine-bridge-service'
 
 describe('EngineBridgeService setupState 与 lastErrorCode 快照派生', () => {
@@ -60,6 +94,7 @@ describe('EngineBridgeService setupState 与 lastErrorCode 快照派生', () => 
 
   it('refreshBackendMatchType 收到空列表 [] 时将 hasInstalledEngines 从 null 置为 false 并广播，已就绪时派生 ready', async () => {
     const bridge = createBridge()
+    vi.spyOn(bridge, 'ensureEventStream').mockImplementation(() => {})
     const broadcastSpy = vi.spyOn(bridge, 'broadcastStatus')
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input: any) => {
       const url = String(input)
@@ -70,19 +105,22 @@ describe('EngineBridgeService setupState 与 lastErrorCode 快照派生', () => 
     })
 
     bridge.applyStatus({ status: 'stopped' })
-    broadcastSpy.mockClear()
-    await (bridge as any).refreshBackendMatchType()
-    expect(bridge.hasInstalledEngines).toBe(false)
-    expect(broadcastSpy).toHaveBeenCalled()
+    await vi.waitFor(() => {
+      expect(bridge.hasInstalledEngines).toBe(false)
+      expect(broadcastSpy).toHaveBeenCalled()
+    })
     expect(bridge.getSnapshot().setupState).toBe('needs_backend')
 
     // 当引擎已安装且模型数 > 0 且状态为 ready 时，派生 ready
     fetchSpy.mockImplementation(async (input: any) => {
       const url = String(input)
       if (url.includes('/api/engine/list')) {
-        return new Response(JSON.stringify([{ backend: 'cuda', isInstalled: true, matchType: 'best' }]), {
-          status: 200
-        })
+        return new Response(
+          JSON.stringify([{ backend: 'cuda', isInstalled: true, matchType: 'best' }]),
+          {
+            status: 200
+          }
+        )
       }
       return new Response(JSON.stringify([]), { status: 200 })
     })
