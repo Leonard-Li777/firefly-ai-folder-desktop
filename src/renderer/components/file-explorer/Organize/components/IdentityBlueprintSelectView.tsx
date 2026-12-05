@@ -422,24 +422,32 @@ export const IdentityBlueprintSelectView: React.FC<IdentityBlueprintSelectViewPr
   return (
     <div className="flex-1 flex flex-col h-full w-full overflow-hidden bg-background">
       {/* ─── 顶部意图搜索与导航栏 ─── */}
-      <div className="border-b border-border/60 bg-muted/15 p-4 md:px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shrink-0">
-        <div className="flex items-center gap-3 min-w-0 flex-1">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-base font-bold text-foreground">{t('身份蓝图 · 结构推荐')}</h2>
-              <Badge className="text-[11px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30 i18n-expand-fit">
-                <MaterialIcon icon="star" className="text-xs mr-0.5" />
+      <div className="border-b border-border/60 bg-muted/15 py-3 px-4 md:px-6 flex items-center justify-between gap-4 shrink-0 min-w-0 overflow-hidden">
+        <div className="flex items-center gap-3 min-w-0 flex-1 overflow-hidden">
+          <div className="min-w-0 flex-1 overflow-hidden">
+            <div className="flex items-center gap-2 flex-nowrap min-w-0 overflow-hidden">
+              <h2
+                className="text-base font-bold text-foreground truncate min-w-0 i18n-truncate"
+                title={t('身份蓝图 · 结构推荐')}
+              >
+                {t('身份蓝图 · 结构推荐')}
+              </h2>
+              <Badge className="text-[11px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30 shrink-0 whitespace-nowrap i18n-expand-fit">
+                <MaterialIcon icon="star" className="text-xs mr-0.5 shrink-0" />
                 {t('推荐模式')}
               </Badge>
             </div>
-            <p className="text-xs text-muted-foreground mt-0.5">
+            <p
+              className="text-xs text-muted-foreground mt-0.5 truncate i18n-truncate"
+              title={t('左侧选定您的数字职业或生活身份，右侧即时协同生成最匹配的标准目录结构。')}
+            >
               {t('左侧选定您的数字职业或生活身份，右侧即时协同生成最匹配的标准目录结构。')}
             </p>
           </div>
         </div>
 
         {/* 意图输入框 */}
-        <div className="flex items-center gap-2 w-full md:w-96 shrink-0">
+        <div className="flex items-center gap-2 w-[260px] lg:w-[300px] xl:w-[340px] shrink-0">
           <div className="relative flex-1">
             <MaterialIcon
               icon="search"
@@ -705,23 +713,40 @@ export const IdentityBlueprintSelectView: React.FC<IdentityBlueprintSelectViewPr
 
         {/* 右栏：推荐目录结构卡片 */}
         <div className="flex-1 flex flex-col h-full overflow-y-auto p-4 md:p-6 bg-card/40 space-y-5">
-          <div className="flex items-center justify-between">
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-sm font-bold text-foreground">{t('推荐候选目录结构')}</h3>
+          <div className="flex items-center justify-between min-w-0">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 min-w-0">
+                <h3
+                  className="text-sm font-bold text-foreground whitespace-nowrap truncate min-w-0"
+                  title={t('推荐候选目录结构')}
+                >
+                  {t('推荐候选目录结构')}
+                </h3>
                 {displayStructures.length > 0 && (
-                  <Badge variant="outline" className="text-xs">
+                  <Badge
+                    variant="outline"
+                    className="text-[11px] px-2 py-0.5 shrink-0 whitespace-nowrap i18n-expand-fit"
+                  >
                     {t('{count} 个匹配方案', { count: displayStructures.length })}
                   </Badge>
                 )}
               </div>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                {selectedIdentityNames.length > 0
-                  ? t('已绑定身份: {names}，点击“使用此结构”进入目录微调', {
-                      names: selectedIdentityNames.join(' + ')
-                    })
-                  : t('基于文件内容与身份语义全量匹配推荐，点击“使用此结构”进入目录微调')}
-              </p>
+              {(() => {
+                const subtitleText =
+                  selectedIdentityNames.length > 0
+                    ? t('已绑定身份: {names}，点击“使用此结构”进入目录微调', {
+                        names: selectedIdentityNames.join(' + ')
+                      })
+                    : t('基于文件内容与身份语义全量匹配推荐，点击“使用此结构”进入目录微调')
+                return (
+                  <p
+                    className="text-xs text-muted-foreground mt-0.5 line-clamp-2"
+                    title={subtitleText}
+                  >
+                    {subtitleText}
+                  </p>
+                )
+              })()}
             </div>
           </div>
 

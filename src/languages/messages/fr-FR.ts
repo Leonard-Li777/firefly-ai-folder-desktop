@@ -4303,7 +4303,7 @@ export default {
   '22105': 'Réduire toutes les dimensions de classification',
   '22107': 'Bibliothèque de copies complète ({count} identité)',
   '22108': 'Structure de répertoire des candidats recommandée',
-  '22109': '{count} Schéma de correspondance',
+  '22109': '{count} correspondances',
   '22110':
     "Sur la base de la recommandation de correspondance complète du contenu du fichier et de la sémantique de l'identité, cliquez sur “Utiliser cette structure” pour accéder au répertoire.",
   '22152': 'Fluide et extrêmement rapide',

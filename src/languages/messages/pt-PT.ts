@@ -4245,7 +4245,7 @@ export default {
   '22105': 'Recolher todas as dimensões de classificação',
   '22107': 'Biblioteca de cópia completa ({count} identidade)',
   '22108': 'Estrutura recomendada do Diretório de candidatos',
-  '22109': '{count} Esquema de correspondência',
+  '22109': '{count} correspondências',
   '22110':
     'Com base na recomendação de correspondência completa da semântica de Conteúdo e identidade do arquivo, clique em "usar esta estrutura" para entrar no diretório.',
   '22152': 'Suave e extremamente rápido',

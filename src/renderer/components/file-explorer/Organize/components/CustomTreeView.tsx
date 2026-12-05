@@ -326,7 +326,7 @@ export const CustomTreeView = forwardRef<CustomTreeViewHandle, CustomTreeViewPro
         {/* 头部区域 */}
         <div className="mb-4 shrink-0">
           <div className="min-w-0">
-            <h2 className="text-xl md:text-2xl font-black tracking-tight flex flex-wrap items-center gap-2.5">
+            <h2 className="text-xl md:text-2xl font-black tracking-tight flex items-center gap-2.5 flex-nowrap min-w-0 overflow-hidden">
               <span
                 className={cn(
                   'p-2 rounded-xl shrink-0',
@@ -340,19 +340,34 @@ export const CustomTreeView = forwardRef<CustomTreeViewHandle, CustomTreeViewPro
                   className="text-xl"
                 />
               </span>
-              <span>{isExternalAi ? t('导入外部 AI 生成的目录结构') : t('自定义目录树')}</span>
+              <span
+                className="truncate min-w-0 i18n-truncate"
+                title={isExternalAi ? t('导入外部 AI 生成的目录结构') : t('自定义目录树')}
+              >
+                {isExternalAi ? t('导入外部 AI 生成的目录结构') : t('自定义目录树')}
+              </span>
               <span
                 className={cn(
-                  'text-xs font-bold px-2.5 py-0.5 rounded-full border whitespace-nowrap i18n-expand-fit',
+                  'text-xs font-bold px-2.5 py-0.5 rounded-full border shrink-0 max-w-[40%] truncate i18n-truncate',
                   isExternalAi
                     ? 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border-cyan-500/20'
                     : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
                 )}
+                title={isExternalAi ? t('外部AI生成') : t('所见即所得 · 实时解析')}
               >
                 {isExternalAi ? t('外部AI生成') : t('所见即所得 · 实时解析')}
               </span>
             </h2>
-            <p className="text-xs text-muted-foreground mt-1">
+            <p
+              className="text-xs text-muted-foreground mt-1 truncate i18n-truncate"
+              title={
+                isExternalAi
+                  ? t(
+                      '粘贴外部大模型生成的 Markdown 目录树，右侧将实时解析；首行支持附带【虚拟目录名称：xxxx】自动识别'
+                    )
+                  : t('自由书写或粘贴 Markdown 格式目录树，右侧将实时解析预览，满意后进入微调')
+              }
+            >
               {isExternalAi
                 ? t(
                     '粘贴外部大模型生成的 Markdown 目录树，右侧将实时解析；首行支持附带【虚拟目录名称：xxxx】自动识别'
