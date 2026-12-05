@@ -383,8 +383,8 @@ export const AnalysisTimeTab: React.FC<AnalysisTimeTabProps> = ({
               className="rounded-lg border border-border/30 bg-muted/10 p-2 space-y-1.5 transition-all text-left"
             >
               {/* 分组标题行 */}
-              <div className="flex items-center justify-between gap-1 text-xs">
-                <div className="flex items-center gap-1.5 min-w-0 text-left">
+              <div className="flex flex-wrap items-center justify-between gap-1 text-xs min-w-0">
+                <div className="flex items-center gap-1.5 min-w-0 flex-1 text-left">
                   {canExpand ? (
                     <button
                       type="button"
@@ -407,18 +407,18 @@ export const AnalysisTimeTab: React.FC<AnalysisTimeTabProps> = ({
                     style={{ backgroundColor: group.color }}
                   />
 
-                  <span className="font-semibold text-foreground truncate flex items-center gap-1.5">
+                  <span className="font-semibold text-foreground i18n-truncate flex items-center gap-1.5">
                     {group.label}
                     {group.executionType === 'async' ? (
                       <span
-                        className="text-[10px] text-amber-500 font-normal px-1 bg-amber-500/10 rounded border border-amber-500/20"
+                        className="text-[10px] text-amber-500 font-normal px-1 bg-amber-500/10 rounded border border-amber-500/20 i18n-expand-fit"
                         title={t('并发执行 (按最大耗时计)')}
                       >
                         ⚡ {t('并发')}
                       </span>
                     ) : (
                       <span
-                        className="text-[10px] text-blue-500 font-normal px-1 bg-blue-500/10 rounded border border-blue-500/20"
+                        className="text-[10px] text-blue-500 font-normal px-1 bg-blue-500/10 rounded border border-blue-500/20 i18n-expand-fit"
                         title={t('串行执行 (按累加和计)')}
                       >
                         ⚙️ {t('串行')}
@@ -661,7 +661,7 @@ export const AnalysisTimeTab: React.FC<AnalysisTimeTabProps> = ({
       {/* 1. 顶部分析时间/算力流徽章 与 AI 推理模型信息 */}
       <div className="p-3 rounded-xl border border-border/40 bg-muted/20 space-y-2">
         {/* 第一行：分析时间 + 算力流徽章 */}
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           {lastAnalyzedAt && (
             <div className="flex items-center gap-2 text-xs whitespace-nowrap">
               <span className="text-muted-foreground">{t('分析时间')}</span>

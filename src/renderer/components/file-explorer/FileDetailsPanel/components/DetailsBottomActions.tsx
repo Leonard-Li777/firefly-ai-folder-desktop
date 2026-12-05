@@ -78,7 +78,7 @@ export const DetailsBottomActions: React.FC<DetailsBottomActionsProps> = ({
             <Button
               variant="secondary"
               size="sm"
-              className="h-8 px-2.5 min-w-[88px] max-w-[130px] text-xs truncate flex-1 @[540px]/details:flex-initial"
+              className="h-8 px-2.5 min-w-[88px] text-xs flex-1 @[540px]/details:flex-initial i18n-expand-fit"
               onClick={handleDirectoryReanalyze}
               disabled={reanalyzing}
               title={t('分析目录特征，以指导目录中文件的后续分析')}
@@ -95,7 +95,7 @@ export const DetailsBottomActions: React.FC<DetailsBottomActionsProps> = ({
             <Button
               variant="default"
               size="sm"
-              className="h-8 px-3 min-w-[96px] max-w-[140px] text-xs font-medium truncate flex-1 @[540px]/details:flex-initial"
+              className="h-8 px-3 min-w-[96px] text-xs font-medium flex-1 @[540px]/details:flex-initial i18n-expand-fit"
               onClick={handleBatchAnalyzeSubfiles}
               disabled={reanalyzing}
               title={t('分析整个目录中的文件')}
@@ -115,7 +115,7 @@ export const DetailsBottomActions: React.FC<DetailsBottomActionsProps> = ({
           <Button
             variant="default"
             size="sm"
-            className="h-8 px-3 min-w-[96px] max-w-[140px] text-xs font-medium truncate flex-1 @[540px]/details:flex-initial"
+            className="h-8 px-3 min-w-[96px] text-xs font-medium flex-1 @[540px]/details:flex-initial i18n-expand-fit"
             onClick={handleReanalyze}
             disabled={reanalyzing}
           >

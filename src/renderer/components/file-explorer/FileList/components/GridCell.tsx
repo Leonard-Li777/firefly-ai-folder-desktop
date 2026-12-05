@@ -407,7 +407,7 @@ export const GridCellInner = React.memo((props: GridCellInnerProps) => {
         if (!fileItem) {
           return (
             <div
-              className="text-sm font-medium text-center break-all line-clamp-3 w-full px-1 transition-colors text-gray-700 dark:text-gray-100 group-hover:text-primary"
+              className="text-sm font-medium text-center i18n-wrap-text line-clamp-3 w-full px-1 transition-colors text-gray-700 dark:text-gray-100 group-hover:text-primary"
               title={safeItemName}
             >
               {safeItemName}

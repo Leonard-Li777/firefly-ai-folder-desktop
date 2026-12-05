@@ -110,12 +110,14 @@ export const DimensionGroupCard: React.FC<DimensionGroupCardProps> = React.memo(
     return (
       <div className="space-y-3 p-4 rounded-2xl bg-card/60 border border-border/50 shadow-2xs hover:border-border/80 transition-colors [content-visibility:auto] [contain-intrinsic-size:auto_140px]">
         {/* 维度头部与快捷全选 */}
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="text-xs font-bold text-foreground/90">{group.name}</span>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
+            <span className="text-xs font-bold text-foreground/90 i18n-expand-fit">
+              {group.name}
+            </span>
             <Badge
               variant="outline"
-              className="text-[10px] h-4.5 px-1.5 font-normal bg-background/80"
+              className="text-[10px] h-4.5 px-1.5 font-normal bg-background/80 i18n-expand-fit"
             >
               {t('{count} 个标签', {
                 count: groupTags.length + groupNewTags.length
@@ -124,7 +126,7 @@ export const DimensionGroupCard: React.FC<DimensionGroupCardProps> = React.memo(
             {isPan && (
               <Badge
                 variant="secondary"
-                className="text-[9px] px-1 py-0 h-4 bg-primary/10 text-primary border border-primary/20 font-medium"
+                className="text-[9px] px-1 py-0 h-4 bg-primary/10 text-primary border border-primary/20 font-medium i18n-expand-fit"
               >
                 {t('泛维度')}
               </Badge>
@@ -133,7 +135,7 @@ export const DimensionGroupCard: React.FC<DimensionGroupCardProps> = React.memo(
 
           {/* 维度快捷操作 */}
           {groupTags.length > 0 && (
-            <div className="flex items-center gap-1 opacity-80 hover:opacity-100 transition-opacity">
+            <div className="flex items-center gap-1 opacity-80 hover:opacity-100 transition-opacity shrink-0">
               {/* D-02：单选/unknown 维度不渲染「全附」按钮，改为不可点纯文本提示。
                   不用 disabled 按钮——它仍是可聚焦的死控件，读屏会念成「按不动的按钮」。 */}
               {isMutexSingleGroup(group) ? (
