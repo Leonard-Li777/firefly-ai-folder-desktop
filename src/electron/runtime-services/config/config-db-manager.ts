@@ -682,10 +682,9 @@ export class ConfigDbManager {
 
       // 1. 加载 system-config_[lang].json
       const systemConfigPath = this.getConfigFilePath(`system-config_${language}.json`)
-      if (fs.existsSync(systemConfigPath)) {
-        try {
-          const raw = fs.readFileSync(systemConfigPath, 'utf-8')
-          const parsed = JSON.parse(raw)
+      try {
+        const raw = fs.readFileSync(systemConfigPath, 'utf-8')
+        const parsed = JSON.parse(raw)
 
           // 映射为全大写字段
           const mappings: Record<string, string> = {
@@ -705,19 +704,20 @@ export class ConfigDbManager {
           })()
 
           logger.debug(LogCategory.CONFIG, `ConfigDbManager: 成功增量导入初始 system_config 数据`)
-        } catch (err) {
-          logger.error(
-            LogCategory.CONFIG,
-            `ConfigDbManager: 导入 system-config_${language}.json 失败:`,
-            err
-          )
+        } catch (err: any) {
+          if (err?.code === 'ENOENT') {
+            logger.warn(
+              LogCategory.CONFIG,
+              `ConfigDbManager: 初始 system-config 配置文件不存在: ${systemConfigPath}`
+            )
+          } else {
+            logger.error(
+              LogCategory.CONFIG,
+              `ConfigDbManager: 导入 system-config_${language}.json 失败:`,
+              err
+            )
+          }
         }
-      } else {
-        logger.warn(
-          LogCategory.CONFIG,
-          `ConfigDbManager: 初始 system-config 配置文件不存在: ${systemConfigPath}`
-        )
-      }
 
       // 2. 加载 model_[lang].json、ollama_[lang].json、providers_[lang].json
       const now = new Date().toISOString()

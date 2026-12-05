@@ -101,6 +101,14 @@ export const SYNCHRONOUS_ALLOWLIST: readonly SyncAllowlistEntry[] = [
     reason:
       '退出路径 cleanup() 收尾时必须使用 writeFileAtomicSync 同步原子更新 runtime-pids.json，进程即将退出时异步落盘来不及完成（INV-6 / J-06）',
     removalCondition: '随 cleanup 退出同步豁免一并移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/main/region-lifecycle.ts',
+    function: 'acquireSingleInstanceLockWithRetry',
+    ticket: 'UNIVERSAL-PKG / T03',
+    reason:
+      '跨区冷重启场景下，窗口创建与 app.whenReady() 前必须同步退避重取 Electron 单实例锁，避免旧实例尚在退出窗口期导致新实例误退出（INV-6 / Spec §3.2）',
+    removalCondition: '当 Electron 单实例锁接管改为由独立外部启动器协调且不再依赖主进程启动前同步退避时移除'
   }
 ]
 

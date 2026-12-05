@@ -136,7 +136,13 @@ export async function runStage1IdentityAndCache(params: {
   // ========== 测试模式拦截器 ==========
   // 检查特定的 Mock JSON 文件是否存在作为测试环境的唯一标识
   const mockJsonPath = process.env.TEST_MOCK_JSON_PATH
-  if (mockJsonPath && fs.existsSync(mockJsonPath)) {
+  const hasMockJson = mockJsonPath
+    ? await fs.promises
+        .access(mockJsonPath)
+        .then(() => true)
+        .catch(() => false)
+    : false
+  if (hasMockJson) {
     const handled = await host.applyMockResult(item.id, filePath, currentWorkspaceId)
     if (handled) {
       logger.debug(LogCategory.ANALYSIS_QUEUE, `[测试模式] 拦截器已处理完成: ${item.name}`)
@@ -277,7 +283,7 @@ export async function runStage1IdentityAndCache(params: {
 
   let currentStats: fs.Stats | null = null
   try {
-    currentStats = fs.statSync(filePath)
+    currentStats = await fs.promises.stat(filePath)
   } catch (e) {
     logger.error(LogCategory.ANALYSIS_QUEUE, `[分析队列] 无法读取文件状态: ${filePath}`, e)
     host.updateItemStatus(item.id, 'failed', 0, '文件不可读或已移除')

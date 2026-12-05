@@ -465,7 +465,7 @@ describe('EngineHotUpdateService runtime wiring', () => {
       bundledResourcesDir: bundledRoot,
       platform: 'win32'
     })
-    const healRes = engSvc.ensureSlotCompanionsReady('firefly-ai-engine', engSlot)
+    const healRes = await engSvc.ensureSlotCompanionsReady('firefly-ai-engine', engSlot)
     expect(healRes.ok).toBe(true)
     expect(fs.readFileSync(path.join(engSlot, 'model', 'model_zh.json'), 'utf8')).toContain(
       'custom-keep'
@@ -478,7 +478,7 @@ describe('EngineHotUpdateService runtime wiring', () => {
     fs.mkdirSync(badBaseDir, { recursive: true })
     const badBaseExe = path.join(badBaseDir, 'firefly-omni.exe')
     fs.writeFileSync(badBaseExe, 'base-exe')
-    expect(verifyBaselineCompanions('firefly-omni', badBaseExe, 'win32').ok).toBe(false)
+    expect((await verifyBaselineCompanions('firefly-omni', badBaseExe, 'win32')).ok).toBe(false)
 
     const degradedSvc = new EngineHotUpdateService({
       stateFilePath: path.join(tmpDir, 'hot-degraded', 'state.json'),
@@ -587,7 +587,7 @@ describe('EngineHotUpdateService runtime wiring', () => {
       desktopVersion: '4.1.0'
     })
     expect(corruptSvc.getEngineState('firefly-omni').activeSlot).toBeNull()
-    expect(ensureAppLocalVcrt(tmpDir, path.join(tmpDir, 'nonexistent')).ok).toBe(false)
+    expect((await ensureAppLocalVcrt(tmpDir, path.join(tmpDir, 'nonexistent'))).ok).toBe(false)
   })
 
   it('边界与负缓存回归：分级负缓存、信封变更重置、缺失 build-identity、非运行态切槽、复检失败不删目录与真实打包目录基线自检', async () => {
@@ -601,7 +601,9 @@ describe('EngineHotUpdateService runtime wiring', () => {
     fs.writeFileSync(packedEngExe, 'eng-exe')
     fs.writeFileSync(path.join(extraResRoot, 'bin', 'tool.exe'), 'tool')
     fs.writeFileSync(path.join(sharedModelDir, 'model_zh.json'), '{"models":[]}')
-    expect(verifyBaselineCompanions('firefly-ai-engine', packedEngExe, 'win32').ok).toBe(true)
+    expect((await verifyBaselineCompanions('firefly-ai-engine', packedEngExe, 'win32')).ok).toBe(
+      true
+    )
 
     // 2) build-identity.json 缺失 -> 跳过热更且绝不回退 '0.0.0'
     const noIdSvc = new EngineHotUpdateService({
@@ -801,7 +803,7 @@ describe('EngineHotUpdateService runtime wiring', () => {
     expect(prepareCalls).toBe(3)
   })
 
-  it('firefly-ai-engine 热更槽位内 llama-model-download 携带旧版 <14.40 CRT 时由 ensureAppLocalVcrt 单调替换', () => {
+  it('firefly-ai-engine 热更槽位内 llama-model-download 携带旧版 <14.40 CRT 时由 ensureAppLocalVcrt 单调替换', async () => {
     const bundledResDir = path.join(tmpDir, 'bundled-res-eng-vcrt')
     const bundledOmniDir = path.join(bundledResDir, 'bin', 'omni')
     const bundledEngDir = path.join(bundledResDir, 'bin', 'firefly-ai-engine')
@@ -834,7 +836,7 @@ describe('EngineHotUpdateService runtime wiring', () => {
       bundledResourcesDir: bundledResDir
     })
 
-    const res = (svc as any).ensureSlotCompanionsReady(
+    const res = await (svc as any).ensureSlotCompanionsReady(
       'firefly-ai-engine',
       slotDir,
       bundledEngDir,
@@ -884,7 +886,7 @@ describe('EngineHotUpdateService runtime wiring', () => {
     }
 
     // 1) 只读门禁必须识别旧版 14.29 CRT 并拒绝放行
-    expect(verifyEngineDownloaderVcrtInSlot(slotDir, 'win32').ok).toBe(false)
+    expect((await verifyEngineDownloaderVcrtInSlot(slotDir, 'win32')).ok).toBe(false)
 
     // 2) 启动期 reconcileActiveSlotsOnStartup 不得短路，必须触发 ensureSlotCompanionsReady 自愈
     const statePath = path.join(tmpDir, 'p1p2-reconcile', 'state.json')
@@ -941,7 +943,7 @@ describe('EngineHotUpdateService runtime wiring', () => {
     await svc.reconcileActiveSlotsOnStartup()
 
     // 自愈后只读门禁通过，且 4 件核心 CRT 已从回退源替换为 14.44
-    expect(verifyEngineDownloaderVcrtInSlot(slotDir, 'win32').ok).toBe(true)
+    expect((await verifyEngineDownloaderVcrtInSlot(slotDir, 'win32')).ok).toBe(true)
     for (const dll of OMNI_VCRT_CORE_DLLS) {
       expect(fs.readFileSync(path.join(dlDir, dll)).toString('utf8')).toContain('FALLBACK-1444')
     }

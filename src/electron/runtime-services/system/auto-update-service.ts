@@ -694,13 +694,14 @@ export class AutoUpdateService {
         LogCategory.SYSTEM,
         `[AutoUpdater] 命中本地完整安装包缓存，跳过下载: ${cachedFilePath}`
       )
+      const cachedStat = await fs.promises.stat(cachedFilePath)
       this.updateState({
         status: 'downloaded',
         downloadedFilePath: cachedFilePath,
         progress: {
           percent: 100,
-          transferred: fs.statSync(cachedFilePath).size,
-          total: fs.statSync(cachedFilePath).size,
+          transferred: cachedStat.size,
+          total: cachedStat.size,
           bytesPerSecond: 0
         }
       })
@@ -968,8 +969,8 @@ export class AutoUpdateService {
       const updater = await this.getAutoUpdater()
       const helper = (updater as any).downloadedUpdateHelper
       const cachedFile = helper?.file || helper?.downloadedFileInfo?.filePath
-      if (cachedFile && fs.existsSync(cachedFile)) {
-        const stat = fs.statSync(cachedFile)
+      if (cachedFile) {
+        const stat = await fs.promises.stat(cachedFile)
         const primaryFile = info.files?.[0]
         if (primaryFile && primaryFile.size && stat.size === primaryFile.size) {
           // 校验 SHA-512 (流式计算)

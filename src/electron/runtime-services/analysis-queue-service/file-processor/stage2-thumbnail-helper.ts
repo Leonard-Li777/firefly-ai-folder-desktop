@@ -90,11 +90,11 @@ export async function resolveStage2ThumbTask(params: {
 }
 
 /** 封面降级：当无 markitdownserver / Omni 直出封面时，降级为 anydoc 尺寸最大图片 */
-export function resolveAnydocFallbackCover(params: {
+export async function resolveAnydocFallbackCover(params: {
   assets?: AnydocAsset[]
   filePath: string
   rootWorkspacePath: string
-}): string | undefined {
+}): Promise<string | undefined> {
   const { assets, filePath, rootWorkspacePath } = params
   if (!assets || assets.length === 0) return undefined
   let anydocCover: AnydocAsset | null = null
@@ -110,9 +110,11 @@ export function resolveAnydocFallbackCover(params: {
   let absoluteCoverPath = anydocCover.path
   if (!path.isAbsolute(absoluteCoverPath)) {
     const resolvedPath = path.resolve(path.dirname(filePath), anydocCover.path)
-    absoluteCoverPath = fs.existsSync(resolvedPath)
-      ? resolvedPath
-      : path.resolve(rootWorkspacePath, anydocCover.path)
+    const exists = await fs.promises
+      .access(resolvedPath)
+      .then(() => true)
+      .catch(() => false)
+    absoluteCoverPath = exists ? resolvedPath : path.resolve(rootWorkspacePath, anydocCover.path)
   }
   return path.relative(rootWorkspacePath, absoluteCoverPath)
 }

@@ -138,9 +138,7 @@ export class OmniInstanceLock {
     if (this.acquired) return true
     try {
       const dir = path.dirname(this.lockFilePath)
-      if (!fs.existsSync(dir)) {
-        fs.mkdirSync(dir, { recursive: true })
-      }
+      fs.mkdirSync(dir, { recursive: true })
 
       const currentBootTimeMs = this.getBootTimeMs()
       const nextPayload: OmniLockFilePayload = {
@@ -259,9 +257,7 @@ export class OmniTokenManager {
    */
   public createToken(port: number, bootId: string): OmniTokenPayload {
     const dir = path.dirname(this.tokenFilePath)
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true })
-    }
+    fs.mkdirSync(dir, { recursive: true })
 
     const payload: OmniTokenPayload = {
       pid: process.pid,
@@ -288,12 +284,12 @@ export class OmniTokenManager {
    */
   public readToken(): OmniTokenPayload | null {
     try {
-      if (!fs.existsSync(this.tokenFilePath)) return null
       const content = fs.readFileSync(this.tokenFilePath, 'utf8')
       const parsed = JSON.parse(content) as OmniTokenPayload
       if (!parsed.token || !parsed.port) return null
       return parsed
-    } catch (err) {
+    } catch (err: any) {
+      if (err?.code === 'ENOENT') return null
       logger.error(LogCategory.SYSTEM, '[OmniTokenManager] 读取令牌失败:', err)
       return null
     }
@@ -304,7 +300,6 @@ export class OmniTokenManager {
    */
   public verifyTokenFilePermissions(): boolean {
     try {
-      if (!fs.existsSync(this.tokenFilePath)) return false
       const stat = fs.statSync(this.tokenFilePath)
       if (process.platform !== 'win32') {
         const mode = stat.mode & 0o777
@@ -322,9 +317,7 @@ export class OmniTokenManager {
    */
   public removeToken(): void {
     try {
-      if (fs.existsSync(this.tokenFilePath)) {
-        fs.unlinkSync(this.tokenFilePath)
-      }
+      fs.unlinkSync(this.tokenFilePath)
     } catch {}
   }
 }
@@ -372,7 +365,6 @@ export function isOmniDeployLockPresent(exePath: string | null | undefined): boo
   if (!exePath) return false
   try {
     const lockPath = resolveOmniDeployLockPath(exePath)
-    if (!fs.existsSync(lockPath)) return false
     // 残留锁自愈：锁文件 mtime 超过 30 分钟视为构建进程异常退出留下的死锁，忽略并放行拉起
     const st = fs.statSync(lockPath)
     if (Date.now() - st.mtimeMs > 30 * 60 * 1000) {

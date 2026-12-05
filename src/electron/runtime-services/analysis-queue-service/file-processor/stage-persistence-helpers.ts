@@ -407,8 +407,14 @@ export async function applyMockResultImpl(
   const fileName = path.basename(filePath)
   try {
     if (!mockDataRef.current) {
-      if (!fs.existsSync(mockJsonPath)) return false
-      mockDataRef.current = JSON.parse(fs.readFileSync(mockJsonPath, 'utf-8'))
+      let rawMock: string
+      try {
+        rawMock = await fs.promises.readFile(mockJsonPath, 'utf-8')
+      } catch (err: any) {
+        if (err?.code === 'ENOENT') return false
+        throw err
+      }
+      mockDataRef.current = JSON.parse(rawMock)
     }
 
     const mockWorkspaceFile = mockDataRef.current.workspace_files.find(

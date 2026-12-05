@@ -370,7 +370,6 @@ function readAppEnvRegion(): AppRegion | null {
       (typeof app !== 'undefined' && typeof app?.getAppPath === 'function' ? app.getAppPath() : '')
     if (!resourcesDir) return null
     const configPath = path.join(resourcesDir, '..', 'app_env.json')
-    if (!fs.existsSync(configPath)) return null
     const content = JSON.parse(fs.readFileSync(configPath, 'utf8'))
     const parsed = parseAppRegion(content?.region)
     if (!parsed) {
@@ -378,7 +377,8 @@ function readAppEnvRegion(): AppRegion | null {
       return null
     }
     return parsed
-  } catch (err) {
+  } catch (err: any) {
+    if (err?.code === 'ENOENT') return null
     console.warn('[WorktreeEnv] 读取 app_env.json 失败，已忽略:', err)
     return null
   }
@@ -393,7 +393,7 @@ export function readPersistedRegionPreference(
 ): PersistedRegionPreference | null {
   try {
     const filePath = getRegionPreferenceFilePath(userDataDir)
-    if (!filePath || !fs.existsSync(filePath)) return null
+    if (!filePath) return null
     const raw = JSON.parse(fs.readFileSync(filePath, 'utf8'))
     if (!raw || typeof raw !== 'object') {
       console.warn('[WorktreeEnv] region.json 内容格式非法，已忽略')
@@ -423,7 +423,8 @@ export function readPersistedRegionPreference(
       confirmedBy: raw.confirmedBy,
       ...(typeof raw.accountLinked === 'boolean' ? { accountLinked: raw.accountLinked } : {})
     }
-  } catch (err) {
+  } catch (err: any) {
+    if (err?.code === 'ENOENT') return null
     console.warn('[WorktreeEnv] 解析 region.json 失败，视同未确认态:', err)
     return null
   }
@@ -434,7 +435,7 @@ export function readPersistedRegionPreference(
  */
 export function cleanupOrphanRegionTempFiles(userDataDir?: string): void {
   const dir = resolveUserDataDirForRegionFile(userDataDir)
-  if (!dir || !fs.existsSync(dir)) return
+  if (!dir) return
   try {
     const entries = fs.readdirSync(dir)
     for (const name of entries) {
@@ -446,7 +447,8 @@ export function cleanupOrphanRegionTempFiles(userDataDir?: string): void {
         }
       }
     }
-  } catch (err) {
+  } catch (err: any) {
+    if (err?.code === 'ENOENT') return
     console.warn('[WorktreeEnv] 扫描孤儿区域临时文件失败:', err)
   }
 }
@@ -1001,11 +1003,9 @@ export function initWorktreeEnvironment(): WorktreeEnvInfo {
 
   app.setPath('userData', userDataDir)
 
-  if (!fs.existsSync(userDataDir)) {
-    try {
-      fs.mkdirSync(userDataDir, { recursive: true })
-    } catch {}
-  }
+  try {
+    fs.mkdirSync(userDataDir, { recursive: true })
+  } catch {}
 
   // 启动期清理上次异常退出残留的孤儿 .region.*.tmp 文件
   cleanupOrphanRegionTempFiles(userDataDir)
