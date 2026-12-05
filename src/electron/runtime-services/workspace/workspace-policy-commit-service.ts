@@ -18,8 +18,15 @@ import {
   isWorkspaceConfigReady
 } from '@firefly/types'
 import { invalidateWorkspacePolicyCache, LogCategory, logger } from '@firefly/shared'
-import { DEFAULT_UNBOUND_AI_CONFIG, CURRENT_WORKFLOW_PRESET_VERSION } from '../../config/local-workflow-source'
-import { workspaceAdmissionService, type WorkspacePolicyMutation } from './workspace-admission-service'
+import {
+  DEFAULT_UNBOUND_AI_CONFIG,
+  CURRENT_WORKFLOW_PRESET_VERSION
+} from '../../config/local-workflow-source'
+import {
+  WorkspaceAdmissionService,
+  workspaceAdmissionService,
+  type WorkspacePolicyMutation
+} from './workspace-admission-service'
 
 export interface CommitWorkspacePolicyParams {
   workspaceId: string | number
@@ -241,9 +248,7 @@ export class WorkspacePolicyCommitService {
       let seedWorkflowId: string | null = null
       {
         const row = db
-          .prepare(
-            'SELECT bound_workflow_id FROM workspaces WHERE workspace_id = ?'
-          )
+          .prepare('SELECT bound_workflow_id FROM workspaces WHERE workspace_id = ?')
           .get(workspaceId) as { bound_workflow_id: string | null } | undefined
         if (!row) {
           throw new Error(`工作区 [${workspaceId}] 不存在`)
@@ -263,9 +268,7 @@ export class WorkspacePolicyCommitService {
           } catch {}
 
           if (hasLocalWorkflowsTable) {
-            let exists = db
-              .prepare('SELECT 1 FROM local_workflows WHERE id = ?')
-              .get(candidate)
+            let exists = db.prepare('SELECT 1 FROM local_workflows WHERE id = ?').get(candidate)
 
             if (!exists && candidate === 'builtin.workflow.general-inbox') {
               // 自动补种官方通用文件工作流，消除外键约束冲突
@@ -283,9 +286,7 @@ export class WorkspacePolicyCommitService {
                   )
                 `
                 ).run(UNIVERSAL_WORKFLOW_SEED)
-                exists = db
-                  .prepare('SELECT 1 FROM local_workflows WHERE id = ?')
-                  .get(candidate)
+                exists = db.prepare('SELECT 1 FROM local_workflows WHERE id = ?').get(candidate)
               } catch (seedErr: any) {
                 logger.warn(
                   LogCategory.SYSTEM,
@@ -312,12 +313,54 @@ export class WorkspacePolicyCommitService {
 
       // 3. 组装补丁化 mutation 委托 WorkspaceAdmissionService.applyPolicyMutation 单事务写盘 [SLICE-07]
       const rawTarget = (params.targetConfig || {}) as any
+      let mergedIncludeRules = rawTarget.customIncludeRules
+      let mergedExcludeRules = rawTarget.customExcludeRules
+
+      if (params.isWorkflowSwitch) {
+        const currentCfgRow = db
+          .prepare('SELECT workspace_config FROM workspaces WHERE workspace_id = ?')
+          .get(workspaceId) as { workspace_config?: string } | undefined
+        const currentCfg = currentCfgRow?.workspace_config
+          ? (parseWorkspaceConfig(currentCfgRow.workspace_config) as any)
+          : null
+
+        const mergeRules = (
+          existing: IFilterRule[] | undefined,
+          incoming: IFilterRule[] | undefined
+        ): IFilterRule[] | undefined => {
+          if (!existing && !incoming) return incoming
+          const userRules = (Array.isArray(existing) ? existing : []).filter(r => !r?.isSystem)
+          const templateRules = Array.isArray(incoming) ? incoming : []
+          const seen = new Set(
+            templateRules.map(r => `${r?.type ?? ''}::${String(r?.value ?? '').toLowerCase()}`)
+          )
+          const combined = [...templateRules]
+          for (const ur of userRules) {
+            const key = `${ur?.type ?? ''}::${String(ur?.value ?? '').toLowerCase()}`
+            if (!seen.has(key)) {
+              seen.add(key)
+              combined.push(ur)
+            }
+          }
+          return combined
+        }
+
+        mergedExcludeRules = mergeRules(
+          currentCfg?.customExcludeRules,
+          params.templateConfig?.customExcludeRules ?? rawTarget.customExcludeRules
+        )
+        mergedIncludeRules = mergeRules(
+          currentCfg?.customIncludeRules,
+          params.templateConfig?.customIncludeRules ?? rawTarget.customIncludeRules
+        )
+      }
+
       const mutation: WorkspacePolicyMutation = {
         // 兼容薄代理：向导传入完整 targetConfig，不清空既有 overrides
         preserveOverrides: true,
         defaultLayout: rawTarget.defaultLayout,
-        customIncludeRules: rawTarget.customIncludeRules,
-        customExcludeRules: rawTarget.customExcludeRules,
+        customIncludeRules: mergedIncludeRules,
+        customExcludeRules: mergedExcludeRules,
         extensionWeights: rawTarget.extensionWeights,
         baseAIConfig: rawTarget.baseAIConfig,
         workflowPluginDefaults: rawTarget.workflowPluginDefaults,
@@ -335,10 +378,11 @@ export class WorkspacePolicyCommitService {
         mutation.expectedPolicyVersion = params.expectedPolicyVersion
       }
 
-      const applied = await workspaceAdmissionService.applyPolicyMutation(
-        workspaceId,
-        mutation
-      )
+      const admissionService =
+        this.deps.db || this.deps.getDb
+          ? new WorkspaceAdmissionService({ db })
+          : workspaceAdmissionService
+      const applied = await admissionService.applyPolicyMutation(workspaceId, mutation)
 
       const committedConfig =
         applied.appliedConfig ??

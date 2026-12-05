@@ -572,7 +572,7 @@ export const DimensionFileListPanel: React.FC<DimensionFileListPanelProps> = ({
         isDetailsUnavailable={isDetailsUnavailable}
         refreshKey={refreshKey}
         renderToolbar={layoutContext => (
-          <div className="px-3 py-1.5 border-b border-[var(--surface-band-border)] bg-[var(--surface-toolbar)] surface-elev-1 dark:shadow-none flex items-center flex-wrap gap-y-1.5 flex-shrink-0 min-h-[44px]">
+          <div className="px-3 py-1.5 border-b border-[var(--surface-band-border)] bg-[var(--surface-toolbar)] surface-elev-1 dark:shadow-none flex items-center flex-nowrap flex-shrink-0 h-[44px] overflow-hidden">
             <div className="flex items-center space-x-2 text-foreground font-semibold text-sm flex-1 min-w-0 overflow-hidden mr-2">
               <div
                 className={cn(
@@ -581,9 +581,11 @@ export const DimensionFileListPanel: React.FC<DimensionFileListPanelProps> = ({
               >
                 {!isMultiSelectMode ? (
                   selectedTags.length === 0 ? (
-                    <span className="text-muted-foreground">{t('所有已分析文件')}</span>
+                    <span className="text-muted-foreground truncate whitespace-nowrap">
+                      {t('所有已分析文件')}
+                    </span>
                   ) : (
-                    <span className="bg-primary/10 border border-primary rounded-2xl px-2 py-0.5 flex items-center flex-shrink-0 text-primary font-medium text-xs">
+                    <span className="bg-primary/10 border border-primary rounded-2xl px-2 py-0.5 flex items-center flex-shrink-0 text-primary font-medium text-xs whitespace-nowrap">
                       {selectedTags[0].tagValue}
                       <button
                         className="ml-2 hover:bg-primary/20 rounded-full p-0.5 cursor-pointer"
@@ -601,9 +603,15 @@ export const DimensionFileListPanel: React.FC<DimensionFileListPanelProps> = ({
                     </span>
                   )
                 ) : selectedTags.length === 0 ? (
-                  <span className="text-muted-foreground italic flex items-center text-xs">
-                    <MaterialIcon icon="drag_indicator" className="text-xs mr-1 animate-pulse" />
-                    {t('请在左侧勾选标签...')}
+                  <span
+                    className="text-muted-foreground italic flex items-center text-xs min-w-0 whitespace-nowrap"
+                    title={t('请在左侧勾选标签...')}
+                  >
+                    <MaterialIcon
+                      icon="drag_indicator"
+                      className="text-xs mr-1 shrink-0 animate-pulse"
+                    />
+                    <span className="truncate">{t('请在左侧勾选标签...')}</span>
                   </span>
                 ) : (
                   <div className="flex items-center space-x-1.5 overflow-x-auto no-scrollbar">

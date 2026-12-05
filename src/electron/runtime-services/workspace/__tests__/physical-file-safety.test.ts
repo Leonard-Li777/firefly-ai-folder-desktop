@@ -91,9 +91,16 @@ describe('AC-5.3: 物理资产绝对安全回归测试 (Physical File Safety Inv
         path TEXT NOT NULL UNIQUE,
         name TEXT NOT NULL,
         workspace_config TEXT NOT NULL,
+        meta TEXT NOT NULL DEFAULT '{}',
         bound_workflow_id TEXT,
         created_at INTEGER NOT NULL,
         updated_at INTEGER NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS workspace_files (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        workspace_id INTEGER NOT NULL,
+        path TEXT,
+        name TEXT
       );
     `)
 

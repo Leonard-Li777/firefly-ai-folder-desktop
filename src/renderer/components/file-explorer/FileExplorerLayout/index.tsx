@@ -488,7 +488,7 @@ export const FileExplorerLayout: React.FC<FileExplorerLayoutProps> = ({
                 )}
 
                 {/* 文件列表区域 */}
-                <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden relative">
+                <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden relative">
                   {isLoading && displayFiles.length === 0 && directories.length === 0 ? (
                     <Loading
                       type={

@@ -146,6 +146,12 @@ describe('Universal Workflow & Empty Admission Diagnostics & .chm Category Tests
         created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (bound_workflow_id) REFERENCES local_workflows(id) ON DELETE SET NULL
       );
+      CREATE TABLE IF NOT EXISTS workspace_files (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        workspace_id INTEGER NOT NULL,
+        path TEXT,
+        name TEXT
+      );
     `)
 
     // 插入待配置的工作区
