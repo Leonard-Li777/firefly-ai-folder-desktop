@@ -10,7 +10,7 @@
     "fr-FR": "Le service d'IA n'est pas prêt. Veuillez réessayer plus tard.",
     "ko-KR": "AI 서비스가 준비되지 않았습니다. 나중에 다시 시도해 주세요.",
     "$files": [
-      "src/electron/adapters/ai-adapter-factory.ts(2096-2113)",
+      "src/electron/adapters/ai-adapter-factory.ts(2016-2033)",
       "src/electron/adapters/llama-index-ai-adapter.ts(2420-2437)"
     ],
     "$id": 4270,
