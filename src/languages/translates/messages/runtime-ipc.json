@@ -10,16 +10,16 @@
     "fr-FR": "Erreur inconnue",
     "ko-KR": "알 수 없는 오류",
     "$files": [
-      "src/electron/runtime-services/ipc/cloud-model-config-ipc-handler.ts(1460-1468)",
-      "src/electron/runtime-services/ipc/cloud-model-config-ipc-handler.ts(1979-1987)",
-      "src/electron/runtime-services/ipc/cloud-model-config-ipc-handler.ts(2581-2589)",
-      "src/electron/runtime-services/ipc/cloud-model-config-ipc-handler.ts(3092-3100)",
-      "src/electron/runtime-services/ipc/cloud-model-config-ipc-handler.ts(3603-3611)",
-      "src/electron/runtime-services/ipc/cloud-model-config-ipc-handler.ts(4104-4112)",
-      "src/electron/runtime-services/ipc/cloud-model-config-ipc-handler.ts(4643-4651)",
-      "src/electron/runtime-services/ipc/cloud-model-config-ipc-handler.ts(5343-5351)",
-      "src/electron/runtime-services/ipc/cloud-model-config-ipc-handler.ts(5986-5994)",
-      "src/electron/runtime-services/ipc/cloud-model-config-ipc-handler.ts(948-956)"
+      "src/electron/runtime-services/ipc/cloud-model-config-ipc-handler.ts(1422-1430)",
+      "src/electron/runtime-services/ipc/cloud-model-config-ipc-handler.ts(1928-1936)",
+      "src/electron/runtime-services/ipc/cloud-model-config-ipc-handler.ts(2512-2520)",
+      "src/electron/runtime-services/ipc/cloud-model-config-ipc-handler.ts(3009-3017)",
+      "src/electron/runtime-services/ipc/cloud-model-config-ipc-handler.ts(3507-3515)",
+      "src/electron/runtime-services/ipc/cloud-model-config-ipc-handler.ts(3995-4003)",
+      "src/electron/runtime-services/ipc/cloud-model-config-ipc-handler.ts(4521-4529)",
+      "src/electron/runtime-services/ipc/cloud-model-config-ipc-handler.ts(5201-5209)",
+      "src/electron/runtime-services/ipc/cloud-model-config-ipc-handler.ts(5829-5837)",
+      "src/electron/runtime-services/ipc/cloud-model-config-ipc-handler.ts(923-931)"
     ],
     "$id": 11058,
     "$reviewed": {
@@ -157,5 +157,125 @@
       "pt-PT": "a3c2aac1",
       "ru-RU": "f2f5e59c"
     }
+  },
+  "文件路径为空或非字符串": {
+    "en-US": "File path is empty or non-string",
+    "es-ES": "La ruta del archivo está vacía o no es una cadena",
+    "ar-EG": "مسار الملف فارغ أو غير سلسلة",
+    "pt-PT": "O caminho do arquivo está vazio ou não é string",
+    "ru-RU": "Путь к файлу пуст или не является строкой.",
+    "ja-JP": "ファイルパスが空か文字列ではありません",
+    "de-DE": "Der Dateipfad ist leer oder enthält keinen String",
+    "fr-FR": "Le chemin du fichier est vide ou n'est pas une chaîne",
+    "ko-KR": "파일 경로가 비어 있거나 문자열이 아닙니다.",
+    "$files": ["src/electron/runtime-services/ipc/video-frame-extractor.ts(8020-8035)"],
+    "$id": 35608
+  },
+  "FFmpeg 未就绪": {
+    "en-US": "FFmpeg is not ready",
+    "es-ES": "FFmpeg no está listo",
+    "ar-EG": "FFmpeg غير جاهز",
+    "pt-PT": "FFmpeg não está pronto",
+    "ru-RU": "FFmpeg не готов",
+    "ja-JP": "FFmpeg の準備ができていません",
+    "de-DE": "FFmpeg ist nicht bereit",
+    "fr-FR": "FFmpeg n'est pas prêt",
+    "ko-KR": "FFmpeg가 준비되지 않았습니다.",
+    "$files": ["src/electron/runtime-services/ipc/video-frame-extractor.ts(8219-8233)"],
+    "$id": 35609
+  },
+  "抽帧任务已取消": {
+    "en-US": "The frame extraction task has been cancelled.",
+    "es-ES": "La tarea de extracción de cuadros ha sido cancelada.",
+    "ar-EG": "تم إلغاء مهمة استخراج الإطار.",
+    "pt-PT": "A tarefa de extração de quadros foi cancelada.",
+    "ru-RU": "Задача извлечения кадра была отменена.",
+    "ja-JP": "フレーム抽出タスクはキャンセルされました。",
+    "de-DE": "Die Frame-Extraktionsaufgabe wurde abgebrochen.",
+    "fr-FR": "La tâche d'extraction de trame a été annulée.",
+    "ko-KR": "프레임 추출 작업이 취소되었습니다.",
+    "$files": [
+      "src/electron/runtime-services/ipc/video-frame-extractor.ts(12015-12026)",
+      "src/electron/runtime-services/ipc/video-frame-extractor.ts(9614-9625)"
+    ],
+    "$id": 35610
+  },
+  "文件不含视频流": {
+    "en-US": "File does not contain video stream",
+    "es-ES": "El archivo no contiene transmisión de video.",
+    "ar-EG": "الملف لا يحتوي على دفق الفيديو",
+    "pt-PT": "O arquivo não contém stream de vídeo",
+    "ru-RU": "Файл не содержит видеопоток",
+    "ja-JP": "ファイルにビデオ ストリームが含まれていません",
+    "de-DE": "Die Datei enthält keinen Videostream",
+    "fr-FR": "Le fichier ne contient pas de flux vidéo",
+    "ko-KR": "파일에 비디오 스트림이 포함되어 있지 않습니다.",
+    "$files": ["src/electron/runtime-services/ipc/video-frame-extractor.ts(9803-9814)"],
+    "$id": 35611
+  },
+  "抽帧硬超时": {
+    "en-US": "Frame hard timeout",
+    "es-ES": "Marco de tiempo de espera difícil",
+    "ar-EG": "إطار المهلة الصعبة",
+    "pt-PT": "Tempo limite máximo do quadro",
+    "ru-RU": "Жесткий тайм-аут кадра",
+    "ja-JP": "フレームハードタイムアウト",
+    "de-DE": "Frame-Hard-Timeout",
+    "fr-FR": "Délai d'expiration du cadre",
+    "ko-KR": "프레임 하드 시간 초과",
+    "$files": ["src/electron/runtime-services/ipc/video-frame-extractor.ts(13213-13222)"],
+    "$id": 35612
+  },
+  "抽帧超时": {
+    "en-US": "Frame extraction timeout",
+    "es-ES": "Tiempo de espera de extracción de fotogramas",
+    "ar-EG": "انتهت مهلة استخراج الإطار",
+    "pt-PT": "Tempo limite de extração de quadros",
+    "ru-RU": "Тайм-аут извлечения кадра",
+    "ja-JP": "フレーム抽出タイムアウト",
+    "de-DE": "Zeitüberschreitung bei der Frame-Extraktion",
+    "fr-FR": "Délai d'expiration de l'extraction de trame",
+    "ko-KR": "프레임 추출 시간 초과",
+    "$files": ["src/electron/runtime-services/ipc/video-frame-extractor.ts(14111-14119)"],
+    "$id": 35613
+  },
+  "抽帧失败: {reason}": {
+    "en-US": "Frame extraction failed: {reason}",
+    "es-ES": "Error en la extracción del marco: {reason}",
+    "ar-EG": "فشل استخراج الإطار: {reason}",
+    "pt-PT": "Falha na extração do quadro: {reason}",
+    "ru-RU": "Не удалось извлечь кадр: {reason}",
+    "ja-JP": "フレーム抽出に失敗しました: {reason}",
+    "de-DE": "Frame-Extraktion fehlgeschlagen: {reason}",
+    "fr-FR": "Échec de l'extraction de la trame : {reason}",
+    "ko-KR": "프레임 추출 실패: {reason}",
+    "$files": ["src/electron/runtime-services/ipc/video-frame-extractor.ts(14141-14159)"],
+    "$id": 35614
+  },
+  "抽帧结果为空": {
+    "en-US": "The frame extraction result is empty",
+    "es-ES": "抽帧结果为空",
+    "ar-EG": "نتيجة استخراج الإطار فارغة",
+    "pt-PT": "O resultado da extração do quadro está vazio",
+    "ru-RU": "Результат извлечения кадра пуст",
+    "ja-JP": "フレーム抽出結果は空です",
+    "de-DE": "Das Ergebnis der Frame-Extraktion ist leer",
+    "fr-FR": "Le résultat de l'extraction de la trame est vide",
+    "ko-KR": "프레임 추출 결과가 비어 있습니다.",
+    "$files": ["src/electron/runtime-services/ipc/video-frame-extractor.ts(14684-14694)"],
+    "$id": 35615
+  },
+  "抽帧结果不是有效 WebP": {
+    "en-US": "The frame extraction result is not valid WebP",
+    "es-ES": "El resultado de la extracción del marco no es WebP válido",
+    "ar-EG": "نتيجة استخراج الإطار غير صالحة لـ WebP",
+    "pt-PT": "O resultado da extração do quadro não é WebP válido",
+    "ru-RU": "Результат извлечения кадра недействителен WebP",
+    "ja-JP": "フレーム抽出結果が有効な WebP ではありません",
+    "de-DE": "Das Ergebnis der Frame-Extraktion ist kein gültiges WebP",
+    "fr-FR": "Le résultat de l'extraction du cadre n'est pas valide WebP",
+    "ko-KR": "프레임 추출 결과가 유효한 WebP가 아닙니다.",
+    "$files": ["src/electron/runtime-services/ipc/video-frame-extractor.ts(15356-15373)"],
+    "$id": 35616
   }
 }

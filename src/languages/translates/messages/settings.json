@@ -4518,7 +4518,7 @@
     "de-DE": "Modellliste abrufen",
     "fr-FR": "Récupérer la liste des modèles",
     "ko-KR": "모델 목록 가져오기",
-    "$files": ["src/renderer/components/settings/cloud-error-card.tsx(802-812)"],
+    "$files": ["src/renderer/components/settings/cloud-error-card.tsx(777-787)"],
     "$id": 19462,
     "$reviewed": {
       "ar-EG": "d35eb61e",
@@ -4542,7 +4542,7 @@
     "de-DE": "Anfrage analysieren",
     "fr-FR": "Analyser la demande",
     "ko-KR": "요청 분석",
-    "$files": ["src/renderer/components/settings/cloud-error-card.tsx(849-857)"],
+    "$files": ["src/renderer/components/settings/cloud-error-card.tsx(822-830)"],
     "$id": 19463,
     "$reviewed": {
       "ar-EG": "63395761",
@@ -4566,7 +4566,7 @@
     "de-DE": "Dialogprobe",
     "fr-FR": "Probe de conversation",
     "ko-KR": "대화 탐지",
-    "$files": ["src/renderer/components/settings/cloud-error-card.tsx(887-895)"],
+    "$files": ["src/renderer/components/settings/cloud-error-card.tsx(858-866)"],
     "$id": 19464,
     "$reviewed": {
       "ar-EG": "d39af9c7",
@@ -4590,7 +4590,7 @@
     "de-DE": "Fehlerdetails der Cloud-Engine",
     "fr-FR": "Détails de l'erreur du moteur cloud",
     "ko-KR": "클라우드 엔진 오류 세부 정보",
-    "$files": ["src/renderer/components/settings/cloud-error-card.tsx(1843-1855)"],
+    "$files": ["src/renderer/components/settings/cloud-error-card.tsx(1794-1806)"],
     "$id": 19465,
     "$reviewed": {
       "ar-EG": "32378ff5",
@@ -4615,8 +4615,8 @@
     "fr-FR": "Effacer",
     "ko-KR": "초기화",
     "$files": [
-      "src/renderer/components/settings/cloud-error-card.tsx(2045-2051)",
-      "src/renderer/components/settings/cloud-error-card.tsx(4080-4086)"
+      "src/renderer/components/settings/cloud-error-card.tsx(1990-1996)",
+      "src/renderer/components/settings/cloud-error-card.tsx(3973-3979)"
     ],
     "$id": 19466,
     "$reviewed": {
@@ -4641,7 +4641,7 @@
     "de-DE": "Zeit",
     "fr-FR": "Heure",
     "ko-KR": "시간",
-    "$files": ["src/renderer/components/settings/cloud-error-card.tsx(2377-2383)"],
+    "$files": ["src/renderer/components/settings/cloud-error-card.tsx(2313-2319)"],
     "$id": 19467,
     "$reviewed": {
       "ar-EG": "ba6b401d",
@@ -4665,7 +4665,7 @@
     "de-DE": "Anbieter",
     "fr-FR": "Fournisseur",
     "ko-KR": "서비스 제공자",
-    "$files": ["src/renderer/components/settings/cloud-error-card.tsx(2606-2613)"],
+    "$files": ["src/renderer/components/settings/cloud-error-card.tsx(2536-2543)"],
     "$id": 19468,
     "$reviewed": {
       "ar-EG": "f81e9ebb",
@@ -4689,7 +4689,7 @@
     "de-DE": "Modell",
     "fr-FR": "Modèle",
     "ko-KR": "모델",
-    "$files": ["src/renderer/components/settings/cloud-error-card.tsx(2784-2790)"],
+    "$files": ["src/renderer/components/settings/cloud-error-card.tsx(2710-2716)"],
     "$id": 19469,
     "$reviewed": {
       "ar-EG": "77f730a8",
@@ -4713,7 +4713,7 @@
     "de-DE": "Fehlphasen",
     "fr-FR": "Étape de l'échec",
     "ko-KR": "실패 단계",
-    "$files": ["src/renderer/components/settings/cloud-error-card.tsx(2958-2966)"],
+    "$files": ["src/renderer/components/settings/cloud-error-card.tsx(2880-2888)"],
     "$id": 19470,
     "$reviewed": {
       "ar-EG": "159095fc",
@@ -4737,7 +4737,7 @@
     "de-DE": "Wird getestet...",
     "fr-FR": "Test en cours...",
     "ko-KR": "테스트 중...",
-    "$files": ["src/renderer/components/settings/cloud-error-card.tsx(3802-3812)"],
+    "$files": ["src/renderer/components/settings/cloud-error-card.tsx(3703-3713)"],
     "$id": 19471,
     "$reviewed": {
       "ar-EG": "6e9371f1",
@@ -4761,7 +4761,7 @@
     "de-DE": "Erneut testen",
     "fr-FR": "Retester",
     "ko-KR": "다시 테스트",
-    "$files": ["src/renderer/components/settings/cloud-error-card.tsx(3816-3824)"],
+    "$files": ["src/renderer/components/settings/cloud-error-card.tsx(3717-3725)"],
     "$id": 19472,
     "$reviewed": {
       "ar-EG": "649687a8",

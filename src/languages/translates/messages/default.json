@@ -84,7 +84,7 @@
     "de-DE": "Firefly AI Folder benötigt Zugriff auf Ihren Ordner „Downloads“, um Dateien zu organisieren und zu durchsuchen.",
     "fr-FR": "Firefly AI Folder a besoin d’accéder à votre dossier « Téléchargements » pour organiser et rechercher des fichiers.",
     "ko-KR": "Firefly AI Folder가 파일을 정리하고 검색하려면 \"다운로드\" 폴더에 대한 접근 권한이 필요합니다.",
-    "$files": ["src/electron/constants/mac-permissions.ts(447-480)"],
+    "$files": ["src/electron/constants/mac-permissions.ts(434-467)"],
     "$id": 21849,
     "$reviewed": {
       "ar-EG": "4fe55dd2",
@@ -108,7 +108,7 @@
     "de-DE": "Firefly AI Folder benötigt Zugriff auf Ihren Ordner „Schreibtisch“, um Dateien zu organisieren und zu durchsuchen.",
     "fr-FR": "Firefly AI Folder a besoin d’accéder à votre dossier « Bureau » pour organiser et rechercher des fichiers.",
     "ko-KR": "Firefly AI Folder가 파일을 정리하고 검색하려면 \"바탕 화면\" 폴더에 대한 접근 권한이 필요합니다.",
-    "$files": ["src/electron/constants/mac-permissions.ts(521-554)"],
+    "$files": ["src/electron/constants/mac-permissions.ts(507-540)"],
     "$id": 21850,
     "$reviewed": {
       "ar-EG": "29800a2d",
@@ -132,7 +132,7 @@
     "de-DE": "Firefly AI Folder benötigt Zugriff auf Ihren Ordner „Dokumente“, um Dateien zu organisieren und zu durchsuchen.",
     "fr-FR": "Firefly AI Folder a besoin d’accéder à votre dossier « Documents » pour organiser et rechercher des fichiers.",
     "ko-KR": "Firefly AI Folder가 파일을 정리하고 검색하려면 \"문서\" 폴더에 대한 접근 권한이 필요합니다.",
-    "$files": ["src/electron/constants/mac-permissions.ts(597-630)"],
+    "$files": ["src/electron/constants/mac-permissions.ts(582-615)"],
     "$id": 21851,
     "$reviewed": {
       "ar-EG": "59cd71f1",
@@ -156,7 +156,7 @@
     "de-DE": "Firefly AI Folder benötigt Zugriff auf externe Speichergeräte, um Dateien zu organisieren und zu durchsuchen.",
     "fr-FR": "Firefly AI Folder a besoin d’accéder aux périphériques de stockage externes pour organiser et rechercher des fichiers.",
     "ko-KR": "Firefly AI Folder가 파일을 정리하고 검색하려면 외장 저장 장치에 대한 접근 권한이 필요합니다.",
-    "$files": ["src/electron/constants/mac-permissions.ts(674-704)"],
+    "$files": ["src/electron/constants/mac-permissions.ts(658-688)"],
     "$id": 21852,
     "$reviewed": {
       "ar-EG": "0dbfba14",
@@ -180,7 +180,7 @@
     "de-DE": "Firefly AI Folder benötigt Zugriff auf freigegebene Netzwerkvolumes, um Dateien zu organisieren und zu durchsuchen.",
     "fr-FR": "Firefly AI Folder a besoin d’accéder aux volumes partagés en réseau pour organiser et rechercher des fichiers.",
     "ko-KR": "Firefly AI Folder가 파일을 정리하고 검색하려면 네트워크 공유 볼륨에 대한 접근 권한이 필요합니다.",
-    "$files": ["src/electron/constants/mac-permissions.ts(746-775)"],
+    "$files": ["src/electron/constants/mac-permissions.ts(729-758)"],
     "$id": 21853,
     "$reviewed": {
       "ar-EG": "5d705f21",
@@ -550,7 +550,7 @@
     "de-DE": "Universelles Dokumentenspeicher- und Klassifizierungssystem",
     "fr-FR": "Système universel de stockage et de classification de documents",
     "ko-KR": "범용 문서 저장 및 분류 시스템",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(37803-37818)"],
+    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(37831-37846)"],
     "$id": 31881,
     "$reviewed": {
       "ar-EG": "9a36d7ea",
@@ -574,7 +574,7 @@
     "de-DE": "Es handelt sich um ein umfassendes Organisationssystem, das sich für alltägliche Dokumente, allgemeine Informationen und unbeliebte, nicht klassifizierte Dokumente eignet. Es gibt keine Einschränkungen für die Veröffentlichung aller Formate.",
     "fr-FR": "Il s'agit d'un système d'organisation complet adapté aux documents divers quotidiens, aux informations générales et aux documents non classifiés impopulaires. Il n'y a aucune restriction sur la sortie de tous les formats.",
     "ko-KR": "일상 잡다한 문서, 일반 정보, 인기 없는 미분류 문서에 적합한 종합 정리 시스템입니다. 모든 형식의 출시에는 제한이 없습니다.",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(37912-37954)"],
+    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(37940-37982)"],
     "$id": 31882,
     "$reviewed": {
       "ar-EG": "32ce32aa",
@@ -598,7 +598,7 @@
     "de-DE": "[Erstellungsdatum]_[Unternehmensklassifizierung]_[Dateiname]",
     "fr-FR": "[Date de création]_[Classification d'entreprise]_[Nom du fichier]",
     "ko-KR": "[생성일]_[업종분류]_[파일명]",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38032-38056)"],
+    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38060-38084)"],
     "$id": 31883,
     "$reviewed": {
       "ar-EG": "fe9e0b6f",
@@ -622,7 +622,7 @@
     "de-DE": "01-Posteingang & Sortierung",
     "fr-FR": "01-Réception et tri",
     "ko-KR": "01-수신 및 분류",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38195-38206)"],
+    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38223-38234)"],
     "$id": 31884,
     "$reviewed": {
       "ar-EG": "95c6b7ee",
@@ -646,7 +646,7 @@
     "de-DE": "Ausstehende und vorübergehende Übertragung",
     "fr-FR": "Transfert en attente et temporaire",
     "ko-KR": "보류 중 및 임시 이전",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38238-38250)"],
+    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38266-38278)"],
     "$id": 31885,
     "$reviewed": {
       "ar-EG": "ae2e928b",
@@ -670,7 +670,7 @@
     "de-DE": "Kürzlich verwendet",
     "fr-FR": "Récemment utilisé",
     "ko-KR": "최근에 사용됨",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38263-38271)"],
+    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38291-38299)"],
     "$id": 31886,
     "$reviewed": {
       "ar-EG": "a6000b70",
@@ -694,7 +694,7 @@
     "de-DE": "02-Kategorisierte Ablage",
     "fr-FR": "02-Stockage par catégorie",
     "ko-KR": "02-카테고리별 보관",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38313-38324)"],
+    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38341-38352)"],
     "$id": 31887,
     "$reviewed": {
       "ar-EG": "f176e62e",
@@ -718,7 +718,7 @@
     "de-DE": "Dokumente und Informationen",
     "fr-FR": "Documents et informations",
     "ko-KR": "문서 및 정보",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38369-38378)"],
+    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38397-38406)"],
     "$id": 31888,
     "$reviewed": {
       "ar-EG": "95ffe5f8",
@@ -742,7 +742,7 @@
     "de-DE": "Medien & Bilder",
     "fr-FR": "Médias et images",
     "ko-KR": "미디어 및 사진",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38403-38412)"],
+    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38431-38440)"],
     "$id": 31889,
     "$reviewed": {
       "ar-EG": "24fdf54c",
@@ -766,7 +766,7 @@
     "de-DE": "Anwendungen und Software",
     "fr-FR": "Applications et logiciels",
     "ko-KR": "애플리케이션 및 소프트웨어",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38437-38446)"],
+    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38465-38474)"],
     "$id": 31890,
     "$reviewed": {
       "ar-EG": "e6f4e073",
@@ -790,7 +790,7 @@
     "de-DE": "03-Langzeitarchivierung",
     "fr-FR": "03-Archivage longue durée",
     "ko-KR": "03-장기 아카이빙",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38499-38510)"],
+    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38527-38538)"],
     "$id": 31891,
     "$reviewed": {
       "ar-EG": "36b95269",
@@ -814,7 +814,7 @@
     "de-DE": "Archiv abgeschlossen",
     "fr-FR": "Archive terminée",
     "ko-KR": "아카이브 완료",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38542-38551)"],
+    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38570-38579)"],
     "$id": 31892,
     "$reviewed": {
       "ar-EG": "e9d3fb4e",
@@ -838,7 +838,7 @@
     "de-DE": "Wichtiges Backup",
     "fr-FR": "Sauvegarde importante",
     "ko-KR": "중요한 백업",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38564-38572)"],
+    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38592-38600)"],
     "$id": 31893,
     "$reviewed": {
       "ar-EG": "00772f85",
@@ -1065,7 +1065,7 @@
     "de-DE": "Dieses Verzeichnis wurde als {typeName} erstellt",
     "fr-FR": "Ce répertoire a été créé en tant que {typeName}",
     "ko-KR": "해당 디렉토리가 {typeName}(으)로 생성되었습니다",
-    "$files": ["src/electron/runtime-services/database/dao/workspace-dao.ts(8131-8152)"],
+    "$files": ["src/electron/runtime-services/database/dao/workspace-dao.ts(7916-7937)"],
     "$id": 8124,
     "$reviewed": {
       "ar-EG": "a31cf35a",
