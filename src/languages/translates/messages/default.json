@@ -550,7 +550,10 @@
     "de-DE": "Universelles Dokumentenspeicher- und Klassifizierungssystem",
     "fr-FR": "Système universel de stockage et de classification de documents",
     "ko-KR": "범용 문서 저장 및 분류 시스템",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(37831-37846)"],
+    "$files": [
+      "src/electron/runtime-services/config/config-db-manager.ts(37771-37786)",
+      "src/electron/runtime-services/workspace/workspace-policy-commit-service.ts(2690-2705)"
+    ],
     "$id": 31881,
     "$reviewed": {
       "ar-EG": "9a36d7ea",
@@ -574,7 +577,10 @@
     "de-DE": "Es handelt sich um ein umfassendes Organisationssystem, das sich für alltägliche Dokumente, allgemeine Informationen und unbeliebte, nicht klassifizierte Dokumente eignet. Es gibt keine Einschränkungen für die Veröffentlichung aller Formate.",
     "fr-FR": "Il s'agit d'un système d'organisation complet adapté aux documents divers quotidiens, aux informations générales et aux documents non classifiés impopulaires. Il n'y a aucune restriction sur la sortie de tous les formats.",
     "ko-KR": "일상 잡다한 문서, 일반 정보, 인기 없는 미분류 문서에 적합한 종합 정리 시스템입니다. 모든 형식의 출시에는 제한이 없습니다.",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(37940-37982)"],
+    "$files": [
+      "src/electron/runtime-services/config/config-db-manager.ts(37880-37922)",
+      "src/electron/runtime-services/workspace/workspace-policy-commit-service.ts(2783-2825)"
+    ],
     "$id": 31882,
     "$reviewed": {
       "ar-EG": "32ce32aa",
@@ -598,7 +604,10 @@
     "de-DE": "[Erstellungsdatum]_[Unternehmensklassifizierung]_[Dateiname]",
     "fr-FR": "[Date de création]_[Classification d'entreprise]_[Nom du fichier]",
     "ko-KR": "[생성일]_[업종분류]_[파일명]",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38060-38084)"],
+    "$files": [
+      "src/electron/runtime-services/config/config-db-manager.ts(38000-38024)",
+      "src/electron/runtime-services/workspace/workspace-policy-commit-service.ts(2891-2915)"
+    ],
     "$id": 31883,
     "$reviewed": {
       "ar-EG": "fe9e0b6f",
@@ -612,6 +621,33 @@
       "ru-RU": "7797f469"
     }
   },
+  "属性": {
+    "en-US": "attribute",
+    "es-ES": "Attribute",
+    "ar-EG": "Attribute",
+    "pt-PT": "Attribute",
+    "ru-RU": "Attribute",
+    "ja-JP": "Attribute",
+    "de-DE": "Attribute",
+    "fr-FR": "Attribute",
+    "ko-KR": "Attribute",
+    "$files": [
+      "src/electron/runtime-services/config/config-db-manager.ts(38059-38065)",
+      "src/electron/runtime-services/workspace/workspace-policy-commit-service.ts(2946-2952)"
+    ],
+    "$id": 35970,
+    "$reviewed": {
+      "ar-EG": "a086d942",
+      "de-DE": "a086d942",
+      "en-US": "2c317cd0",
+      "es-ES": "a086d942",
+      "fr-FR": "a086d942",
+      "ja-JP": "a086d942",
+      "ko-KR": "a086d942",
+      "pt-PT": "a086d942",
+      "ru-RU": "a086d942"
+    }
+  },
   "01-收件整理": {
     "en-US": "01-Inbox & Triage",
     "es-ES": "01-Bandeja de entrada",
@@ -622,7 +658,10 @@
     "de-DE": "01-Posteingang & Sortierung",
     "fr-FR": "01-Réception et tri",
     "ko-KR": "01-수신 및 분류",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38223-38234)"],
+    "$files": [
+      "src/electron/runtime-services/config/config-db-manager.ts(38171-38182)",
+      "src/electron/runtime-services/workspace/workspace-policy-commit-service.ts(3046-3057)"
+    ],
     "$id": 31884,
     "$reviewed": {
       "ar-EG": "95c6b7ee",
@@ -646,7 +685,10 @@
     "de-DE": "Ausstehende und vorübergehende Übertragung",
     "fr-FR": "Transfert en attente et temporaire",
     "ko-KR": "보류 중 및 임시 이전",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38266-38278)"],
+    "$files": [
+      "src/electron/runtime-services/config/config-db-manager.ts(38214-38226)",
+      "src/electron/runtime-services/workspace/workspace-policy-commit-service.ts(3085-3097)"
+    ],
     "$id": 31885,
     "$reviewed": {
       "ar-EG": "ae2e928b",
@@ -670,7 +712,10 @@
     "de-DE": "Kürzlich verwendet",
     "fr-FR": "Récemment utilisé",
     "ko-KR": "최근에 사용됨",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38291-38299)"],
+    "$files": [
+      "src/electron/runtime-services/config/config-db-manager.ts(38239-38247)",
+      "src/electron/runtime-services/workspace/workspace-policy-commit-service.ts(3110-3118)"
+    ],
     "$id": 31886,
     "$reviewed": {
       "ar-EG": "a6000b70",
@@ -694,7 +739,10 @@
     "de-DE": "02-Kategorisierte Ablage",
     "fr-FR": "02-Stockage par catégorie",
     "ko-KR": "02-카테고리별 보관",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38341-38352)"],
+    "$files": [
+      "src/electron/runtime-services/config/config-db-manager.ts(38289-38300)",
+      "src/electron/runtime-services/workspace/workspace-policy-commit-service.ts(3148-3159)"
+    ],
     "$id": 31887,
     "$reviewed": {
       "ar-EG": "f176e62e",
@@ -718,7 +766,10 @@
     "de-DE": "Dokumente und Informationen",
     "fr-FR": "Documents et informations",
     "ko-KR": "문서 및 정보",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38397-38406)"],
+    "$files": [
+      "src/electron/runtime-services/config/config-db-manager.ts(38345-38354)",
+      "src/electron/runtime-services/workspace/workspace-policy-commit-service.ts(3187-3196)"
+    ],
     "$id": 31888,
     "$reviewed": {
       "ar-EG": "95ffe5f8",
@@ -742,7 +793,10 @@
     "de-DE": "Medien & Bilder",
     "fr-FR": "Médias et images",
     "ko-KR": "미디어 및 사진",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38431-38440)"],
+    "$files": [
+      "src/electron/runtime-services/config/config-db-manager.ts(38379-38388)",
+      "src/electron/runtime-services/workspace/workspace-policy-commit-service.ts(3209-3218)"
+    ],
     "$id": 31889,
     "$reviewed": {
       "ar-EG": "24fdf54c",
@@ -766,7 +820,10 @@
     "de-DE": "Anwendungen und Software",
     "fr-FR": "Applications et logiciels",
     "ko-KR": "애플리케이션 및 소프트웨어",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38465-38474)"],
+    "$files": [
+      "src/electron/runtime-services/config/config-db-manager.ts(38413-38422)",
+      "src/electron/runtime-services/workspace/workspace-policy-commit-service.ts(3231-3240)"
+    ],
     "$id": 31890,
     "$reviewed": {
       "ar-EG": "e6f4e073",
@@ -790,7 +847,10 @@
     "de-DE": "03-Langzeitarchivierung",
     "fr-FR": "03-Archivage longue durée",
     "ko-KR": "03-장기 아카이빙",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38527-38538)"],
+    "$files": [
+      "src/electron/runtime-services/config/config-db-manager.ts(38475-38486)",
+      "src/electron/runtime-services/workspace/workspace-policy-commit-service.ts(3270-3281)"
+    ],
     "$id": 31891,
     "$reviewed": {
       "ar-EG": "36b95269",
@@ -814,7 +874,10 @@
     "de-DE": "Archiv abgeschlossen",
     "fr-FR": "Archive terminée",
     "ko-KR": "아카이브 완료",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38570-38579)"],
+    "$files": [
+      "src/electron/runtime-services/config/config-db-manager.ts(38518-38527)",
+      "src/electron/runtime-services/workspace/workspace-policy-commit-service.ts(3309-3318)"
+    ],
     "$id": 31892,
     "$reviewed": {
       "ar-EG": "e9d3fb4e",
@@ -838,7 +901,10 @@
     "de-DE": "Wichtiges Backup",
     "fr-FR": "Sauvegarde importante",
     "ko-KR": "중요한 백업",
-    "$files": ["src/electron/runtime-services/config/config-db-manager.ts(38592-38600)"],
+    "$files": [
+      "src/electron/runtime-services/config/config-db-manager.ts(38540-38548)",
+      "src/electron/runtime-services/workspace/workspace-policy-commit-service.ts(3331-3339)"
+    ],
     "$id": 31893,
     "$reviewed": {
       "ar-EG": "00772f85",

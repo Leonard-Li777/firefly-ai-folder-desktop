@@ -2458,7 +2458,6 @@ export default {
   '11238':
     'Se está procesando la eliminación de la información de privacidad EXIF de {count} imágenes; una vez finalizada la primera, se seleccionará automáticamente la siguiente...',
   '11240': 'Motor',
-  '11242': 'Premium',
   '11245': 'No hay archivos en la cola de análisis',
   '11246': 'Pausa en la cola',
   '11247': 'Codificación de texto',
@@ -11464,8 +11463,6 @@ export default {
     'La lista completa de dependencias y la declaración de licencia están sujetas al paquete de almacén del código fuente.json y a cada licencia de proyecto.',
   '35079': 'Abrir este clip en un reproductor externo',
   '35080': '¿El análisis es demasiado lento? Cambiar la configuración del motor',
-  '35089': 'MiniCPM5-15B-A2.5B-Modelo de código abierto sin censura.',
-  '35090': 'Modelo de código abierto MiniCPM5-15B-A2.5B.',
   '35091': 'Motor generativo no instalado',
   '35092': 'Motor generativo a configurar',
   '35093': 'Motor generativo no arrancado',
@@ -11645,7 +11642,6 @@ export default {
   '35653': 'Actas de revisión de requisitos del proyecto.',
   '35654': 'Autor de muestra',
   '35657': 'Instrucciones personalizadas y descripción general del catálogo.',
-  '35658': 'Insensibilizado',
   '35660': 'Copia con un clic',
   '35661': 'Preparando descripción general del catálogo...',
   '35662': 'Generar directamente usando el motor actual',
@@ -12003,6 +11999,21 @@ export default {
     '3. Pegue los resultados de la regla devueltos por el asistente externo en el cuadro de entrada de arriba, obtenga una vista previa y marque Guardar',
   '35937': 'Dé prioridad a la configuración, lo que afectará la calidad del análisis de archivos.',
   '35938': 'La IA lo completa por ti',
+  '35971': 'Perder peso',
+  '35972':
+    'MiniCPM5-15B-A2.5B El modelo de texto más potente, versión cuantitativa debilitada del tercer trimestre.',
+  '35973': 'MiniCPM5-15B-A2.5B con jailbreak, el modelo de texto más potente.',
+  '35974': 'MiniCPM5-15B-A2.5B El modelo de texto más potente.',
+  '35975': 'Bueno en ingles',
+  '35976':
+    'Descripción general del directorio copiada e instrucciones de personalización después de la desensibilización',
+  '35977':
+    'Desensibilización, eliminación de nombres de archivos (reducirá la comprensión de la IA del directorio de trabajo)',
+  '35984': '生成结果与预览',
+  '35985': 'Generando reglas de directorio por motor actual...',
+  '35986': '等待生成目录规则',
+  '35987':
+    'Después de hacer clic en "Comenzar a generar reglas" a la izquierda, el sistema analizará automáticamente el formato de nombres, las plantillas de atributos adicionales y los aspectos destacados del análisis y los mostrará aquí.',
   '36052': 'Biblioteca de diseño UI/UX',
   '36059': '03-Token de diseño y variables',
   '36063': '03-Ilustraciones y materiales de pegatinas.',
