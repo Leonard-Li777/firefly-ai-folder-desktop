@@ -467,6 +467,7 @@ export class AIServiceManager {
     // 导致文件提前进入 Stage 3 空耗 45s 文件处理超时预算（不重复发 ensureReady 对抗换入）
     if (inSwapping) {
       this.lastObservedLocalStatus = currStatus
+      let barrierFailed = false
       if (typeof engineSwappingCoordinator?.executeWithBarrier === 'function') {
         try {
           await raceWithAbort(
@@ -479,31 +480,36 @@ export class AIServiceManager {
               ? swapErr
               : createAbortError()
           }
+          barrierFailed = true
           logger.warn(
             LogCategory.ANALYSIS_QUEUE,
             '[分析队列] 等待模型置换门闩异常，交由后续就绪检查兜底:',
             swapErr
           )
-          // 置换被中止（如引擎崩溃/停止）：不直接放行，继续走下方正常就绪检查
         }
       }
-      if (!engineSwappingCoordinator?.isInSwapping?.()) {
-        const afterSnap = engineBridgeService?.getSnapshot?.()
-        const afterRaw = afterSnap?.raw
-        const afterStatus = afterRaw?.status
-        if (
-          afterSnap?.connected === true &&
-          (afterStatus === 'ready' || afterStatus === 'processing') &&
-          matchesEngineTargetMode(afterRaw, 'language')
-        ) {
-          this.lastObservedLocalStatus = afterStatus
-          this.resetStartupCooldown('local')
-          this.lastHealthCheckOkTime = Date.now()
+      if (signal?.aborted) {
+        throw createAbortError()
+      }
+      if (!barrierFailed) {
+        if (!engineSwappingCoordinator?.isInSwapping?.()) {
+          const afterSnap = engineBridgeService?.getSnapshot?.()
+          const afterRaw = afterSnap?.raw
+          const afterStatus = afterRaw?.status
+          if (
+            afterSnap?.connected === true &&
+            (afterStatus === 'ready' || afterStatus === 'processing') &&
+            matchesEngineTargetMode(afterRaw, 'language')
+          ) {
+            this.lastObservedLocalStatus = afterStatus
+            this.resetStartupCooldown('local')
+            this.lastHealthCheckOkTime = Date.now()
+            return { granted: true }
+          }
+        } else {
+          // 门闩正常返回且协调器仍标记 swapping（如单测桩仅 mock isInSwapping()=true 且无挂起 waitPromise）：不重复拉起
           return { granted: true }
         }
-      } else {
-        // 测试桩仅 mock isInSwapping()=true 且无 waitPromise 场景：保持不重复拉起
-        return { granted: true }
       }
     }
 
