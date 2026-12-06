@@ -278,11 +278,11 @@ export class WorkspaceAdmissionService implements IWorkspaceAdmissionService {
       const db = this.deps.getDb()
       if (db) return db
       throw new Error(
-        '[WorkspaceAdmissionService] 数据库尚未初始化 (databaseService.db 为 null)，请确认 databaseService.initialize() 已完成'
+        '[WorkspaceAdmissionService] DB_NOT_INITIALIZED: databaseService.db is null, ensure databaseService.initialize() has completed'
       )
     }
     throw new Error(
-      '[WorkspaceAdmissionService] 未提供 db 依赖：构造时传入 { db }，或在启动期调用 configureRuntimeDependencies() 注入'
+      '[WorkspaceAdmissionService] DB_NOT_INITIALIZED: missing db dependency, pass { db } or call configureRuntimeDependencies()'
     )
   }
 
@@ -339,8 +339,7 @@ export class WorkspaceAdmissionService implements IWorkspaceAdmissionService {
     if (!workflowId) return null
     try {
       const row = db.prepare('SELECT * FROM local_workflows WHERE id = ?').get(workflowId) as
-        | Partial<LocalWorkflowRecord>
-        | undefined
+        Partial<LocalWorkflowRecord> | undefined
       if (row) return row
     } catch {
       // 表未就绪或查询异常时回退内置源
@@ -534,9 +533,7 @@ export class WorkspaceAdmissionService implements IWorkspaceAdmissionService {
     const isExplicitUnbind = mutation.workflowId === null
     // 绑定切换标记：显式传入非空新工作流 ID（触发旧模板 isSystem: true 规则剥离）
     const isBindSwitch =
-      !isExplicitUnbind &&
-      mutation.workflowId !== undefined &&
-      mutation.workflowId !== null
+      !isExplicitUnbind && mutation.workflowId !== undefined && mutation.workflowId !== null
 
     if (mutation.restoreWorkflowDefault) {
       // 修复 High-01：未绑定工作流时严禁抛 BOUND_WORKFLOW_NOT_FOUND，
@@ -628,7 +625,10 @@ export class WorkspaceAdmissionService implements IWorkspaceAdmissionService {
     const nextWorkflowPluginDefaults =
       mutation.workflowPluginDefaults ??
       (templateOverlay?.workflowPluginDefaults as WorkspacePluginId[] | undefined) ??
-      (isExplicitUnbind ? [] : ((currentReady as WorkspaceConfigReadyV2 | null)?.workflowPluginDefaults as WorkspacePluginId[] | undefined)) ??
+      (isExplicitUnbind
+        ? []
+        : ((currentReady as WorkspaceConfigReadyV2 | null)?.workflowPluginDefaults as
+            WorkspacePluginId[] | undefined)) ??
       []
 
     // 4. 计算扩展名期望占比权重 (Spec §3.1.3 覆盖优先级修复)
@@ -659,7 +659,8 @@ export class WorkspaceAdmissionService implements IWorkspaceAdmissionService {
       mutation.workflowId !== undefined &&
       mutation.workflowId !== (currentReady?.workflowId ?? null)
     let effectiveOverrides = mutation.overrides ?? currentReady?.overrides
-    let effectivePluginOverrides = mutation.pluginOverrides ?? (currentReady as WorkspaceConfigReadyV2 | null)?.pluginOverrides
+    let effectivePluginOverrides =
+      mutation.pluginOverrides ?? (currentReady as WorkspaceConfigReadyV2 | null)?.pluginOverrides
     if (mutation.restoreWorkflowDefault) {
       if (mutation.preserveOverrides === true) {
         logger.warn(
@@ -722,15 +723,16 @@ export class WorkspaceAdmissionService implements IWorkspaceAdmissionService {
         ? 'all-row'
         : mutation.restoreWorkflowDefault || isWorkflowIdChanged
           ? (templateOverlay?.defaultLayout ?? 'all-row')
-          : ((currentReady as WorkspaceConfigReadyV2)?.defaultLayout ?? templateOverlay?.defaultLayout ?? 'all-row'))
+          : ((currentReady as WorkspaceConfigReadyV2)?.defaultLayout ??
+            templateOverlay?.defaultLayout ??
+            'all-row'))
 
     const nextConfig: WorkspaceConfigReadyV2 = {
       schemaVersion: 1,
       status: 'ready',
       policyVersion: currentPolicyVersion, // 初始保持当前版本，若指纹改变由主写入口递增
       presetVersion:
-        templateOverlay?.presetVersion ??
-        (currentReady as WorkspaceConfigReadyV2)?.presetVersion,
+        templateOverlay?.presetVersion ?? (currentReady as WorkspaceConfigReadyV2)?.presetVersion,
       workflowId: nextBoundWorkflowId ?? undefined,
       defaultLayout: nextDefaultLayout,
       intent: mutation.intent ?? currentReady?.intent,
@@ -1227,8 +1229,7 @@ export class WorkspaceAdmissionService implements IWorkspaceAdmissionService {
       pluginOverrides: sanitized.pluginOverrides as Partial<Record<WorkspacePluginId, boolean>>,
       workflowPluginDefaults:
         ((templateOverlay as WorkspaceConfigReadyV2).workflowPluginDefaults as
-          | WorkspacePluginId[]
-          | undefined) ??
+          WorkspacePluginId[] | undefined) ??
         (current as WorkspaceConfigReadyV2).workflowPluginDefaults ??
         [],
       presetVersion: toPresetVersion,
@@ -1251,7 +1252,13 @@ export class WorkspaceAdmissionService implements IWorkspaceAdmissionService {
     logger.info(
       LogCategory.DATABASE_SERVICE,
       '[WorkspaceAdmission] Upgraded workflow preset baseline',
-      { workspaceId, workflowId: boundWorkflowId, fromPresetVersion, toPresetVersion, policyVersion: nextPolicyVersion }
+      {
+        workspaceId,
+        workflowId: boundWorkflowId,
+        fromPresetVersion,
+        toPresetVersion,
+        policyVersion: nextPolicyVersion
+      }
     )
     return upgraded
   }

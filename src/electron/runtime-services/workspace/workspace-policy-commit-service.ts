@@ -165,7 +165,9 @@ export class WorkspacePolicyCommitService {
         return databaseService.db
       }
     } catch {}
-    throw new Error('WorkspacePolicyCommitService: 数据库尚未初始化且未提供 db 依赖')
+    throw new Error(
+      '[WorkspacePolicyCommitService] DB_NOT_INITIALIZED: Database not initialized and no db dependency provided'
+    )
   }
 
   /**
@@ -183,10 +185,10 @@ export class WorkspacePolicyCommitService {
         policyVersion: 0,
         committedConfig: params.targetConfig,
         errorCode: 'UNKNOWN',
-        errorMessage: `无效的 workspaceId: ${params.workspaceId}`,
+        errorMessage: `Invalid workspaceId: ${params.workspaceId}`,
         error: {
           code: 'UNKNOWN',
-          message: `无效的 workspaceId: ${params.workspaceId}`
+          message: `Invalid workspaceId: ${params.workspaceId}`
         }
       }
     }
@@ -251,7 +253,7 @@ export class WorkspacePolicyCommitService {
           .prepare('SELECT bound_workflow_id FROM workspaces WHERE workspace_id = ?')
           .get(workspaceId) as { bound_workflow_id: string | null } | undefined
         if (!row) {
-          throw new Error(`工作区 [${workspaceId}] 不存在`)
+          throw new Error(`Workspace [${workspaceId}] not found`)
         }
         const candidate =
           effectiveWorkflowId !== undefined ? effectiveWorkflowId : (row.bound_workflow_id ?? null)

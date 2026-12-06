@@ -149,7 +149,9 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
     if (this.deps.db) return this.deps.db
     const db = databaseService.db
     if (!db) {
-      throw new Error('[FileSemanticRepresentationService] 数据库尚未初始化')
+      throw new Error(
+        '[FileSemanticRepresentationService] DB_NOT_INITIALIZED: Database not initialized'
+      )
     }
     return db
   }
@@ -530,11 +532,16 @@ export class FileSemanticRepresentationService implements IFileSemanticRepresent
               })
             }
             // V3 §4.3：精准提取主色调与地理位置维度标签（仅首个高置信度叶名）
-            if (name && !isHashLikeCodeSegment(name) && isCandidateWordAdmissible(name).admissible) {
+            if (
+              name &&
+              !isHashLikeCodeSegment(name) &&
+              isCandidateWordAdmissible(name).admissible
+            ) {
               const rootCode = codeSegs[0] || ''
               if (
                 !fpToColor.has(rel.file_fingerprint) &&
-                (rootCode === DIMENSION_CODES.MAIN_COLOR || rel.tag_code === DIMENSION_CODES.MAIN_COLOR)
+                (rootCode === DIMENSION_CODES.MAIN_COLOR ||
+                  rel.tag_code === DIMENSION_CODES.MAIN_COLOR)
               ) {
                 fpToColor.set(rel.file_fingerprint, name)
               }
