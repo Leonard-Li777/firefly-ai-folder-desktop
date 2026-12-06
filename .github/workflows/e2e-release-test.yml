@@ -79,6 +79,7 @@ jobs:
       old_win_exe_url: ${{ steps.get_release.outputs.old_win_exe_url }}
       old_win_exe_name: ${{ steps.get_release.outputs.old_win_exe_name }}
       old_win_blockmap_url: ${{ steps.get_release.outputs.old_win_blockmap_url }}
+      diff_gate_mode: ${{ steps.get_release.outputs.diff_gate_mode }}
       mac_dmg_url: ${{ steps.get_release.outputs.mac_dmg_url }}
       mac_dmg_name: ${{ steps.get_release.outputs.mac_dmg_name }}
       mac_arm64_dmg_url: ${{ steps.get_release.outputs.mac_arm64_dmg_url }}
@@ -207,12 +208,13 @@ jobs:
               core.setOutput('old_tag_name', 'custom');
               core.setOutput('old_win_exe_url', overrideOldWinUrl);
               core.setOutput('old_win_exe_name', overrideOldName);
+              core.setOutput('diff_gate_mode', 'run');
             } else {
               try {
                 const listRes = await github.rest.repos.listReleases({
                   owner: targetOwner,
                   repo: targetRepo,
-                  per_page: 20
+                  per_page: 50
                 });
                 // 最小支持本地回环计量源（FIREFLY_UPDATE_FEED_URL）与 E2E updater 监听绑定的基线版本
                 // 早于 v4.0.2 的旧版二进制（如 v4.0.1）在 IS_E2E_TEST=true 下会忽略本地回环源并跳过事件监听，自动跳过防误报红灯
@@ -225,6 +227,7 @@ jobs:
                   core.info(
                     `Previous official release ${prevOfficial.tag_name} is below minimum loopback-capable baseline v${MIN_DIFF_E2E_OLD_VERSION}; skipping differential-e2e-windows until v${MIN_DIFF_E2E_OLD_VERSION}+ becomes official.`
                   );
+                  core.setOutput('diff_gate_mode', 'skip_below_baseline');
                 } else if (prevOfficial) {
                   const oldExe = prevOfficial.assets.find(isWinFullExe);
                   const oldBlockmap = prevOfficial.assets.find(
@@ -234,14 +237,17 @@ jobs:
                   core.setOutput('old_tag_name', prevOfficial.tag_name);
                   core.setOutput('old_win_exe_url', oldExe.browser_download_url);
                   core.setOutput('old_win_exe_name', oldExe.name);
+                  core.setOutput('diff_gate_mode', 'run');
                   if (oldBlockmap) {
                     core.setOutput('old_win_blockmap_url', oldBlockmap.browser_download_url);
                   }
                 } else {
                   core.info(`No lower official release found prior to ${release.tag_name}; differential-e2e-windows will skip cleanly.`);
+                  core.setOutput('diff_gate_mode', 'skip_no_prev_release');
                 }
               } catch (e) {
-                core.warning(`Failed to auto-resolve previous official release for Diff E2E: ${e.message}`);
+                core.setFailed(`Fail-Closed: 无法解析上一正式版用于差分升级门禁: ${e.message}`);
+                return;
               }
             }
 
@@ -525,11 +531,12 @@ jobs:
   differential-e2e-windows:
     name: Differential Update E2E (Windows)
     needs: resolve-release
-    # 仅当旧版（手动传入或自动解析上一正式版）与新版安装包 URL 均已解析时才运行；缺任一版本则整 Job skip
+    # 仅当 diff_gate_mode == 'run' 且双版本安装包 URL 齐备时运行；API 异常已在 resolve-release Fail-Closed 阻断
     if: |
+      needs.resolve-release.outputs.diff_gate_mode == 'run' &&
       needs.resolve-release.outputs.win_exe_url != '' &&
       needs.resolve-release.outputs.old_win_exe_url != '' &&
-      (github.event_name == 'release' || github.event.inputs.platform_scope == 'windows-only' || github.event.inputs.platform_scope == 'all-platforms')
+      (github.event.inputs.platform_scope == 'windows-only' || github.event.inputs.platform_scope == 'all-platforms')
     runs-on: windows-latest
     timeout-minutes: 25
     steps:
@@ -562,12 +569,12 @@ jobs:
           if (-not $oldName) { $oldName = [System.IO.Path]::GetFileName(($oldUrl -split '\?')[0]) }
           if (-not $oldName) { $oldName = "old-firefly-setup.exe" }
           Write-Host "Downloading OLD installer (${{ needs.resolve-release.outputs.old_tag_name }}): $oldUrl -> D:\diff-old\$oldName"
-          curl.exe -L -s -S -f -o "D:\diff-old\$oldName" "$oldUrl"
+          curl.exe -L --retry 3 --retry-delay 5 --connect-timeout 30 -s -S -f -o "D:\diff-old\$oldName" "$oldUrl"
           if ($LASTEXITCODE -ne 0) { throw "Failed to download OLD installer: $oldUrl" }
           $oldBlockmapUrl = "${{ needs.resolve-release.outputs.old_win_blockmap_url }}"
           if (-not $oldBlockmapUrl) { $oldBlockmapUrl = "$oldUrl.blockmap" }
           Write-Host "Attempting OLD blockmap: $oldBlockmapUrl"
-          curl.exe -L -s -S -f -o "D:\diff-old\$oldName.blockmap" "$oldBlockmapUrl"
+          curl.exe -L --retry 3 --retry-delay 5 --connect-timeout 30 -s -S -f -o "D:\diff-old\$oldName.blockmap" "$oldBlockmapUrl"
           if ($LASTEXITCODE -ne 0) {
             Remove-Item "D:\diff-old\$oldName.blockmap" -ErrorAction SilentlyContinue
             Write-Warning "OLD blockmap not found at $oldBlockmapUrl (installer cache fallback may apply)"
@@ -581,13 +588,13 @@ jobs:
           $newUrl = "${{ needs.resolve-release.outputs.win_exe_url }}"
           $newName = "${{ needs.resolve-release.outputs.win_exe_name }}"
           Write-Host "Downloading NEW installer (${{ needs.resolve-release.outputs.tag_name }}): $newUrl -> D:\diff-new\$newName"
-          curl.exe -L -s -S -f -o "D:\diff-new\$newName" "$newUrl"
+          curl.exe -L --retry 3 --retry-delay 5 --connect-timeout 30 -s -S -f -o "D:\diff-new\$newName" "$newUrl"
           if ($LASTEXITCODE -ne 0) { throw "Failed to download NEW installer: $newUrl" }
 
           $newBlockmapUrl = "${{ needs.resolve-release.outputs.win_blockmap_url }}"
           if (-not $newBlockmapUrl) { $newBlockmapUrl = "$newUrl.blockmap" }
           Write-Host "Downloading NEW blockmap: $newBlockmapUrl"
-          curl.exe -L -s -S -f -o "D:\diff-new\$newName.blockmap" "$newBlockmapUrl"
+          curl.exe -L --retry 3 --retry-delay 5 --connect-timeout 30 -s -S -f -o "D:\diff-new\$newName.blockmap" "$newBlockmapUrl"
           if ($LASTEXITCODE -ne 0) { throw "NEW blockmap missing at $newBlockmapUrl - differential gate cannot run" }
 
           # 优先下载 resolve-release 解析到的精确渠道清单 URL；缺失时回退同目录探测 cn.yml / latest.yml
@@ -1651,7 +1658,7 @@ jobs:
       ]
     if: |
       needs.e2e-windows.result == 'success' &&
-      (needs.differential-e2e-windows.result == 'success' || needs.differential-e2e-windows.result == 'skipped') &&
+      (needs.differential-e2e-windows.result == 'success' || (needs.differential-e2e-windows.result == 'skipped' && needs.resolve-release.outputs.diff_gate_mode != 'run')) &&
       needs.e2e-linux-deb.result == 'success' &&
       needs.e2e-linux-rpm.result == 'success' &&
       needs.e2e-macos-arm64.result == 'success' &&

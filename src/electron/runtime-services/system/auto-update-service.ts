@@ -633,6 +633,9 @@ export class AutoUpdateService {
       // 探针健康预检：仅当首选源「真不可达」且本轮尚未探查时，静默平滑降级。
       // missing（指针不存在/暂无可用版本）不算源故障，避免无谓切源（修复 P0-7 / R2-04）。
       const probeResult = await this.probeEndpoint(this.state.currentTrack)
+      if (probeResult === 'down' && this.resolveLocalFeedOverride()) {
+        throw new Error('本地回环测试更新源不可达（已禁用跨网 Failover 至 GitHub）')
+      }
       if (probeResult === 'down' && !this.hasTriedFailover) {
         const fallbackTrack: UpdateTrack = this.state.currentTrack === 'r2' ? 'github' : 'r2'
         logger.warn(
@@ -1182,8 +1185,8 @@ export class AutoUpdateService {
       }
     }
 
-    // L2 -> L3: 同源全量失败或网络断流，故障转移至异地双轨备用源
-    if (!this.hasTriedFailover) {
+    // L2 -> L3: 同源全量失败或网络断流，故障转移至异地双轨备用源（本地回环测试源模式严禁跨网逃逸）
+    if (!this.hasTriedFailover && !this.resolveLocalFeedOverride()) {
       const fallbackTrack: UpdateTrack = this.state.currentTrack === 'r2' ? 'github' : 'r2'
       logger.debug(
         LogCategory.SYSTEM,
