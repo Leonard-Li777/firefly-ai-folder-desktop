@@ -9,6 +9,7 @@ import { Input } from '../../../ui/input'
 import { Textarea } from '../../../ui/textarea'
 import { Badge } from '../../../ui/badge'
 import { toast } from '../../../common/Toast'
+import { PersistentTooltip } from '../../../common/PersistentTooltip'
 
 export interface DirectoryPolicyEditorSectionProps {
   dirPath: string
@@ -177,21 +178,19 @@ export const DirectoryPolicyEditorSection: React.FC<DirectoryPolicyEditorSection
       data-testid="directory-policy-editor"
       className="bg-muted/20 rounded-xl p-3 border border-border/50 space-y-3.5 text-xs"
     >
-      {/* 头部标题 + AI帮你填写入口及持久提示气泡 */}
-      <div className="flex items-center justify-between gap-2 pt-1">
+      {/* 头部标题 + AI帮你填写入口及系统持久提示气泡 */}
+      <div className="flex items-center justify-between gap-2">
         <span className="font-semibold text-foreground flex items-center gap-1.5">
           <MaterialIcon icon="tune" className="text-sm text-primary" />
           {t('目录分析规则')}
         </span>
-        <div className="relative inline-flex items-center">
-          <div
-            role="tooltip"
-            data-testid="policy-ai-fill-tooltip"
-            className="pointer-events-none absolute right-0 bottom-full mb-2 z-20 whitespace-nowrap rounded-md bg-primary px-2.5 py-1 text-[11px] font-medium text-primary-foreground shadow-md"
-          >
-            {t('请优先配置，影响文件分析质量')}
-            <span className="absolute right-4 top-full -mt-1 h-2 w-2 rotate-45 bg-primary" />
-          </div>
+        <PersistentTooltip
+          id="directory_policy_ai_fill_guide"
+          content={t('请优先配置，影响文件分析质量')}
+          position="top"
+          duration={0}
+          dismissOnTriggerClick={true}
+        >
           <Button
             type="button"
             variant="secondary"
@@ -203,7 +202,7 @@ export const DirectoryPolicyEditorSection: React.FC<DirectoryPolicyEditorSection
             <MaterialIcon icon="auto_awesome" className="text-xs" />
             {t('AI帮你填写')}
           </Button>
-        </div>
+        </PersistentTooltip>
       </div>
 
       {/* 轻量模型大白话提示 */}

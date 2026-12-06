@@ -50,6 +50,28 @@ vi.mock('../../../../common/Toast', () => ({
   }
 }))
 
+vi.mock('../../../../common/PersistentTooltip', () => ({
+  PersistentTooltip: ({
+    id,
+    content,
+    duration,
+    children
+  }: {
+    id: string
+    content: string
+    duration?: number
+    children: React.ReactNode
+  }) => (
+    <div
+      data-testid={`persistent-tooltip-${id}`}
+      data-content={content}
+      data-duration={String(duration)}
+    >
+      {children}
+    </div>
+  )
+}))
+
 vi.mock('../../../../../stores/settings-store', () => ({
   useSettingsStore: (selector: (s: any) => any) =>
     selector({
@@ -295,9 +317,9 @@ describe('Ticket 04: 属性面板四模块、五态 UX 与双通道规则弹窗'
       expect(screen.getByTestId('directory-profile-cold_start')).toBeDefined()
     })
     expect(screen.getByTestId('open-policy-import-btn').textContent).toContain('AI帮你填写')
-    expect(screen.getByTestId('policy-ai-fill-tooltip').textContent).toContain(
-      '请优先配置，影响文件分析质量'
-    )
+    const tip = screen.getByTestId('persistent-tooltip-directory_policy_ai_fill_guide')
+    expect(tip.getAttribute('data-content')).toBe('请优先配置，影响文件分析质量')
+    expect(tip.getAttribute('data-duration')).toBe('0')
     const strategyInput = screen.getByTestId('analysis-strategy-input')
     expect(strategyInput.tagName).toBe('TEXTAREA')
   })
