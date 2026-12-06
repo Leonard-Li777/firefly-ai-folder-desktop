@@ -404,5 +404,90 @@
       "pt-PT": "2433b2a9",
       "ru-RU": "6f9329da"
     }
+  },
+  "组件没有任何用法输出": {
+    "en-US": "Component has no usage output",
+    "es-ES": "El componente no tiene salida de uso",
+    "ar-EG": "لا يحتوي المكون على مخرجات استخدام",
+    "pt-PT": "O componente não tem saída de uso",
+    "ru-RU": "Компонент не имеет вывода об использовании",
+    "ja-JP": "コンポーネントには使用方法の出力がありません",
+    "de-DE": "Die Komponente hat keine Verwendungsausgabe",
+    "fr-FR": "Le composant n'a aucune sortie d'utilisation",
+    "ko-KR": "구성요소에 사용량 출력이 없습니다.",
+    "$files": [
+      "src/electron/runtime-services/system/omni-service/omni-binary-contract.ts(3654-3668)"
+    ],
+    "$id": 35939
+  },
+  "检索式引擎组件缺失": {
+    "en-US": "Search engine component missing",
+    "es-ES": "Falta el componente del motor de búsqueda",
+    "ar-EG": "مكون محرك البحث مفقود",
+    "pt-PT": "Componente do mecanismo de pesquisa ausente",
+    "ru-RU": "Отсутствует компонент поисковой системы",
+    "ja-JP": "検索エンジンのコンポーネントがありません",
+    "de-DE": "Suchmaschinenkomponente fehlt",
+    "fr-FR": "Composant du moteur de recherche manquant",
+    "ko-KR": "검색 엔진 구성 요소가 누락되었습니다.",
+    "$files": [
+      "src/electron/runtime-services/system/omni-service/omni-service-binary-prober.ts(14908-14921)"
+    ],
+    "$id": 35940
+  },
+  "检索式引擎组件缺失，文件分析能力受限": {
+    "en-US": "Search engine components are missing and file analysis capabilities are limited",
+    "es-ES": "Faltan componentes del motor de búsqueda y las capacidades de análisis de archivos son limitadas",
+    "ar-EG": "مكونات محرك البحث مفقودة وإمكانيات تحليل الملفات محدودة",
+    "pt-PT": "Faltam componentes do mecanismo de pesquisa e os recursos de análise de arquivos são limitados",
+    "ru-RU": "Компоненты поисковой системы отсутствуют, а возможности анализа файлов ограничены.",
+    "ja-JP": "検索エンジンのコンポーネントが欠落しており、ファイル分析機能が制限されています",
+    "de-DE": "Suchmaschinenkomponenten fehlen und die Möglichkeiten zur Dateianalyse sind eingeschränkt",
+    "fr-FR": "Les composants du moteur de recherche sont manquants et les capacités d'analyse des fichiers sont limitées",
+    "ko-KR": "검색 엔진 구성 요소가 누락되고 파일 분석 기능이 제한됩니다.",
+    "$files": [
+      "src/electron/runtime-services/system/omni-service/omni-service-binary-prober.ts(14941-14963)"
+    ],
+    "$id": 35941
+  },
+  "打开组件目录": {
+    "en-US": "Open component directory",
+    "es-ES": "Abrir directorio de componentes",
+    "ar-EG": "فتح دليل المكونات",
+    "pt-PT": "Abrir diretório de componentes",
+    "ru-RU": "Открыть каталог компонентов",
+    "ja-JP": "コンポーネントディレクトリを開く",
+    "de-DE": "Komponentenverzeichnis öffnen",
+    "fr-FR": "Ouvrir le répertoire des composants",
+    "ko-KR": "구성요소 디렉토리 열기",
+    "$files": [
+      "src/electron/runtime-services/system/omni-service/omni-service-binary-prober.ts(15000-15010)"
+    ],
+    "$id": 35942
+  },
+  "知道了": {
+    "en-US": "Got it",
+    "es-ES": "Entendido",
+    "ar-EG": "فهمت",
+    "pt-PT": "Entendido",
+    "ru-RU": "Понятно",
+    "ja-JP": "知っていた",
+    "de-DE": "Verstanden",
+    "fr-FR": "Compris",
+    "ko-KR": "확인",
+    "$files": [
+      "src/electron/runtime-services/system/omni-service/omni-service-binary-prober.ts(15013-15020)"
+    ],
+    "$id": 35943,
+    "$reviewed": {
+      "ar-EG": "659d0fe5",
+      "de-DE": "5e8d360b",
+      "en-US": "5b8027fa",
+      "es-ES": "ee24e6fe",
+      "fr-FR": "2cf4d865",
+      "ko-KR": "468266d6",
+      "pt-PT": "ee24e6fe",
+      "ru-RU": "f127f2a1"
+    }
   }
 }

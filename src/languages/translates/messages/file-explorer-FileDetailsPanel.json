@@ -1759,7 +1759,7 @@
     "ja-JP": "現在のモデルは軽量であるため、命名形式が有効にならない可能性がありますが、添付された属性テンプレートは引き続き有効です。",
     "de-DE": "Das aktuelle Modell ist leichtgewichtig und das Benennungsformat wird möglicherweise nicht wirksam, die angehängte Attributvorlage ist jedoch weiterhin gültig.",
     "fr-FR": "Le modèle actuel est léger et le format de dénomination peut ne pas prendre effet, mais le modèle d'attribut attaché est toujours valide.",
-    "ko-KR": "현재 모델은 경량이므로 명명 형식이 적용되지 않을 수 있지만 첨부된 속성 템플릿은 여전히 ​​유효합니다.",
+    "ko-KR": "현재 모델은 경량이므로 명명 형식이 적용되지 않을 수 있지만 첨부된 속성 템플릿은 여전히 유효합니다.",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyEditorSection.tsx(7440-7472)"
     ],
@@ -2260,7 +2260,7 @@
     "en-US": "Desensitization, remove file names (will reduce AI’s understanding of the working directory)",
     "es-ES": "Desensibilización, eliminación de nombres de archivos (reducirá la comprensión de la IA del directorio de trabajo)",
     "ar-EG": "إزالة التحسس، وإزالة أسماء الملفات (سيقلل من فهم الذكاء الاصطناعي لدليل العمل)",
-    "pt-PT": "Dessensibilização, remoção de nomes de arquivos (reduzirá a compreensão da IA ​​sobre o diretório de trabalho)",
+    "pt-PT": "Dessensibilização, remoção de nomes de arquivos (reduzirá a compreensão da IA sobre o diretório de trabalho)",
     "ru-RU": "Десенсибилизация, удаление имен файлов (уменьшит понимание ИИ рабочего каталога)",
     "ja-JP": "感度を下げ、ファイル名を削除します (作業ディレクトリに対する AI の理解力が低下します)",
     "de-DE": "Desensibilisierung, Dateinamen entfernen (verringert das Verständnis der KI für das Arbeitsverzeichnis)",
@@ -2409,15 +2409,15 @@
     "$id": 35666
   },
   "生成结果与预览": {
-    "en-US": "生成结果与预览",
-    "es-ES": "生成结果与预览",
-    "ar-EG": "生成结果与预览",
-    "pt-PT": "生成结果与预览",
-    "ru-RU": "生成结果与预览",
-    "ja-JP": "生成结果与预览",
-    "de-DE": "生成结果与预览",
-    "fr-FR": "生成结果与预览",
-    "ko-KR": "生成结果与预览",
+    "en-US": "Generate results and preview",
+    "es-ES": "Generar resultados y vista previa",
+    "ar-EG": "توليد النتائج والمعاينة",
+    "pt-PT": "Gere resultados e visualize",
+    "ru-RU": "Генерация результатов и предварительный просмотр",
+    "ja-JP": "結果を生成してプレビューする",
+    "de-DE": "Ergebnisse generieren und Vorschau anzeigen",
+    "fr-FR": "Générer des résultats et un aperçu",
+    "ko-KR": "결과 생성 및 미리보기",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(15141-15152)",
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(15375-15386)"
@@ -2470,15 +2470,15 @@
     "$id": 35985
   },
   "等待生成目录规则": {
-    "en-US": "等待生成目录规则",
-    "es-ES": "等待生成目录规则",
-    "ar-EG": "等待生成目录规则",
-    "pt-PT": "等待生成目录规则",
-    "ru-RU": "等待生成目录规则",
-    "ja-JP": "等待生成目录规则",
-    "de-DE": "等待生成目录规则",
-    "fr-FR": "等待生成目录规则",
-    "ko-KR": "等待生成目录规则",
+    "en-US": "Waiting for directory rules to be generated",
+    "es-ES": "Esperando a que se generen reglas de directorio",
+    "ar-EG": "في انتظار إنشاء قواعد الدليل",
+    "pt-PT": "Aguardando a geração de regras de diretório",
+    "ru-RU": "Ожидание создания правил каталога",
+    "ja-JP": "ディレクトリルールが生成されるのを待っています",
+    "de-DE": "Warten auf die Generierung von Verzeichnisregeln",
+    "fr-FR": "En attente de la génération des règles d'annuaire",
+    "ko-KR": "디렉터리 규칙이 생성되기를 기다리는 중",
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryPolicyImportModal.tsx(16742-16754)"
     ],
@@ -2490,7 +2490,7 @@
     "ar-EG": "بعد النقر على \"بدء إنشاء القواعد\" على اليسار، سيقوم النظام تلقائيًا بتحليل تنسيق التسمية وقوالب السمات الإضافية وإبرازات التحليل وعرضها هنا.",
     "pt-PT": "Depois de clicar em \"Iniciar geração de regras\" à esquerda, o sistema analisará automaticamente o formato de nomenclatura, modelos de atributos adicionais e destaques de análise e os exibirá aqui.",
     "ru-RU": "После нажатия кнопки «Начать создание правил» слева система автоматически проанализирует формат именования, дополнительные шаблоны атрибутов и основные моменты анализа и отобразит их здесь.",
-    "ja-JP": "左側の「ルールの生成を開始」をクリックすると、システムは命名形式、追加の属性テンプレート、分​​析ハイライトを自動的に解析し、ここに表示します。",
+    "ja-JP": "左側の「ルールの生成を開始」をクリックすると、システムは命名形式、追加の属性テンプレート、分析ハイライトを自動的に解析し、ここに表示します。",
     "de-DE": "Nachdem Sie links auf „Regelgenerierung starten“ geklickt haben, analysiert das System automatisch das Benennungsformat, zusätzliche Attributvorlagen und Analysehervorhebungen und zeigt sie hier an.",
     "fr-FR": "Après avoir cliqué sur « Démarrer la génération de règles » sur la gauche, le système analysera automatiquement le format de dénomination, les modèles d'attributs supplémentaires et les points forts de l'analyse et les affichera ici.",
     "ko-KR": "왼쪽에서 \"규칙 생성 시작\"을 클릭하면 시스템이 자동으로 명명 형식, 추가 속성 템플릿 및 분석 하이라이트를 구문 분석하여 여기에 표시합니다.",

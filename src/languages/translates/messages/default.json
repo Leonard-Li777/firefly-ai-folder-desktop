@@ -540,6 +540,30 @@
       "ru-RU": "8a80b445"
     }
   },
+  "Firefly 官方": {
+    "en-US": "Firefly Official",
+    "es-ES": "Firefly Oficial",
+    "ar-EG": "Firefly الرسمي",
+    "pt-PT": "Firefly Oficial",
+    "ru-RU": "Firefly Официальный",
+    "ja-JP": "Firefly 公式",
+    "de-DE": "Firefly Offiziell",
+    "fr-FR": "Firefly Officiel",
+    "ko-KR": "Firefly 공식",
+    "$files": ["src/electron/runtime-services/database/database.ts(41792-41806)"],
+    "$id": 22920,
+    "$reviewed": {
+      "ar-EG": "4fdebf47",
+      "de-DE": "5647be9f",
+      "en-US": "5a6b18d0",
+      "es-ES": "f0f47c04",
+      "fr-FR": "acfce483",
+      "ja-JP": "dbd127b0",
+      "ko-KR": "38b0b6fb",
+      "pt-PT": "f0f47c04",
+      "ru-RU": "2fa6a640"
+    }
+  },
   "通用文件收纳与分类体系": {
     "en-US": "Universal document storage and classification system",
     "es-ES": "Sistema universal de almacenamiento y clasificación de documentos.",
@@ -916,30 +940,6 @@
       "ko-KR": "a91235de",
       "pt-PT": "3c3c3420",
       "ru-RU": "26362a58"
-    }
-  },
-  "Firefly 官方": {
-    "en-US": "Firefly Official",
-    "es-ES": "Firefly Oficial",
-    "ar-EG": "Firefly الرسمي",
-    "pt-PT": "Firefly Oficial",
-    "ru-RU": "Firefly Официальный",
-    "ja-JP": "Firefly 公式",
-    "de-DE": "Firefly Offiziell",
-    "fr-FR": "Firefly Officiel",
-    "ko-KR": "Firefly 공식",
-    "$files": ["src/electron/runtime-services/database/database.ts(41792-41806)"],
-    "$id": 22920,
-    "$reviewed": {
-      "ar-EG": "4fdebf47",
-      "de-DE": "5647be9f",
-      "en-US": "5a6b18d0",
-      "es-ES": "f0f47c04",
-      "fr-FR": "acfce483",
-      "ja-JP": "dbd127b0",
-      "ko-KR": "38b0b6fb",
-      "pt-PT": "f0f47c04",
-      "ru-RU": "2fa6a640"
     }
   },
   "正在处理中，请等待当前任务完成": {
@@ -1408,7 +1408,7 @@
     "de-DE": "Die Sicherungsdatei konnte nicht gelöscht werden",
     "fr-FR": "Échec de la suppression du fichier de sauvegarde",
     "ko-KR": "백업 파일을 삭제하지 못했습니다.",
-    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(2466-2478)"],
+    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(2498-2510)"],
     "$id": 7637,
     "$reviewed": {
       "ar-EG": "047d13f1",
@@ -1432,7 +1432,7 @@
     "de-DE": "Datenbanksicherung erstellt: {path}",
     "fr-FR": "Sauvegarde de base de données créée : {path}",
     "ko-KR": "생성된 데이터베이스 백업: {path}",
-    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(2993-3013)"],
+    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(3025-3045)"],
     "$id": 7638,
     "$reviewed": {
       "ar-EG": "69deb6a3",
@@ -1456,7 +1456,7 @@
     "de-DE": "Datenbanksicherung konnte nicht erstellt werden",
     "fr-FR": "Échec de la création d'une sauvegarde de la base de données",
     "ko-KR": "데이터베이스 백업을 생성하지 못했습니다.",
-    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(3133-3146)"],
+    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(3165-3178)"],
     "$id": 7639,
     "$reviewed": {
       "ar-EG": "46dad996",
@@ -1480,7 +1480,7 @@
     "de-DE": "Datenbankmigration erforderlich, Backup erstellen...",
     "fr-FR": "Migration de base de données requise, création de sauvegarde...",
     "ko-KR": "데이터베이스 마이그레이션이 필요합니다. 백업을 만드는 중...",
-    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(3584-3605)"],
+    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(3616-3637)"],
     "$id": 7640,
     "$reviewed": {
       "ar-EG": "1fb6b2e8",
@@ -1504,7 +1504,7 @@
     "de-DE": "Migration erfolgreich, Backup gelöscht",
     "fr-FR": "Migration réussie, sauvegarde supprimée",
     "ko-KR": "마이그레이션이 완료되었습니다. 백업이 삭제되었습니다.",
-    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(3755-3769)"],
+    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(3787-3801)"],
     "$id": 7641,
     "$reviewed": {
       "ar-EG": "5efd7d8f",
@@ -1528,7 +1528,7 @@
     "de-DE": "Die Datenbankmigration ist fehlgeschlagen",
     "fr-FR": "La migration de la base de données a échoué",
     "ko-KR": "데이터베이스 마이그레이션 실패",
-    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(3852-3863)"],
+    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(3884-3895)"],
     "$id": 7642,
     "$reviewed": {
       "ar-EG": "cdb5e14a",
@@ -1552,7 +1552,7 @@
     "de-DE": "Migrationsversion {version} wird ausgeführt: {name}",
     "fr-FR": "Exécution de la version de migration {version} : {name}",
     "ko-KR": "마이그레이션 버전 {version} 실행 중: {name}",
-    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(4442-4472)"],
+    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(4474-4504)"],
     "$id": 7643,
     "$reviewed": {
       "ar-EG": "347adb55",
@@ -1576,7 +1576,7 @@
     "de-DE": "Migrationsversion {version} abgeschlossen",
     "fr-FR": "Version de migration {version} terminée",
     "ko-KR": "마이그레이션 버전 {version}이(가) 완료되었습니다.",
-    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(5088-5109)"],
+    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(5120-5141)"],
     "$id": 7644,
     "$reviewed": {
       "ar-EG": "ac2b7826",
@@ -1600,7 +1600,7 @@
     "de-DE": "Die Datenbankmigration konnte nicht durchgeführt werden",
     "fr-FR": "Échec de la migration de la base de données",
     "ko-KR": "데이터베이스 마이그레이션을 수행하지 못했습니다.",
-    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(5244-5257)"],
+    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(5276-5289)"],
     "$id": 7645,
     "$reviewed": {
       "ar-EG": "5e7bcd9a",
@@ -1614,30 +1614,6 @@
       "ru-RU": "1908b5cb"
     }
   },
-  "数据库升级失败\\n\\n错误原因: {error}\\n\\n您的原始数据已安全备份到:\\n{path}\\n\\n请尝试重新启动，系统将自动从备份恢复并重新升级。": {
-    "en-US": "Database upgrade failed\\n\\nError reason: {error}\\n\\nYour original data has been safely backed up to:\\n{path}\\n\\nPlease try to restart, the system will automatically restore from the backup and re-upgrade.",
-    "es-ES": "Error en la actualización de la base de datos\\n\\nRazón del error: {error}\\n\\nSe realizó una copia de seguridad de sus datos originales en:\\n{path}\\n\\nIntente reiniciar, el sistema se restaurará automáticamente a partir de la copia de seguridad y se volverá a actualizar.",
-    "ar-EG": "فشلت ترقية قاعدة البيانات\\n\\nسبب الخطأ: {error}\\n\\nتم إجراء نسخ احتياطي لبياناتك الأصلية بشكل آمن إلى:\\n{path}\\n\\nالرجاء محاولة إعادة التشغيل، وسيقوم النظام تلقائيًا باستعادة النسخة الاحتياطية وإعادة الترقية.",
-    "pt-PT": "Falha na atualização do banco de dados\\n\\nMotivo do erro: {error}\\n\\nSeus dados originais foram armazenados em backup com segurança em:\\n{path}\\n\\nTente reiniciar, o sistema restaurará automaticamente a partir do backup e atualizará novamente.",
-    "ru-RU": "Не удалось обновить базу данных.\\n\\nПричина ошибки: {error}\\n\\nВаши исходные данные были безопасно скопированы в:\\n{path}\\n\\nПожалуйста, попробуйте перезагрузить систему, система автоматически восстановится из резервной копии и повторно обновится.",
-    "ja-JP": "データベースのアップグレードに失敗しました\\n\\nエラーの理由: {error}\\n\\n元のデータは次の場所に安全にバックアップされました:\\n{path}\\n\\n再起動してください。システムは自動的にバックアップから復元され、再アップグレードされます。",
-    "de-DE": "Datenbank-Upgrade fehlgeschlagen\\n\\nFehlergrund: {error}\\n\\nIhre ursprünglichen Daten wurden sicher gesichert unter:\\n{path}\\n\\nBitte versuchen Sie einen Neustart. Das System wird automatisch aus der Sicherung wiederhergestellt und erneut aktualisiert.",
-    "fr-FR": "Échec de la mise à niveau de la base de données\\n\\nRaison de l'erreur : {error}\\n\\nVos données d'origine ont été sauvegardées en toute sécurité vers :\\n{path}\\n\\nVeuillez essayer de redémarrer, le système restaurera automatiquement à partir de la sauvegarde et effectuera une nouvelle mise à niveau.",
-    "ko-KR": "데이터베이스 업그레이드 실패\\n\\n오류 이유: {error}\\n\\n원래 데이터가 다음 위치에 안전하게 백업되었습니다.\\n{path}\\n\\n다시 시작해 보십시오. 시스템이 자동으로 백업에서 복원되고 다시 업그레이드됩니다.",
-    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(8862-8952)"],
-    "$id": 7646,
-    "$reviewed": {
-      "ar-EG": "3fdc9251",
-      "de-DE": "54820bc3",
-      "en-US": "25147cc5",
-      "es-ES": "4215db61",
-      "fr-FR": "40a2a51a",
-      "ja-JP": "65f4be2c",
-      "ko-KR": "c537dca6",
-      "pt-PT": "347b5319",
-      "ru-RU": "0167be9d"
-    }
-  },
   "数据库升级失败": {
     "en-US": "Database upgrade failed",
     "es-ES": "Error en la actualización de la base de datos",
@@ -1649,8 +1625,9 @@
     "fr-FR": "La mise à niveau de la base de données a échoué",
     "ko-KR": "데이터베이스 업그레이드 실패",
     "$files": [
-      "src/electron/runtime-services/database/database-service/migration.ts(9354-9365)",
-      "src/electron/runtime-services/database/database-service/migration.ts(9385-9396)"
+      "src/electron/runtime-services/database/database-service/migration.ts(9074-9085)",
+      "src/electron/runtime-services/database/database-service/migration.ts(9448-9459)",
+      "src/electron/runtime-services/database/database-service/migration.ts(9479-9490)"
     ],
     "$id": 7647,
     "$reviewed": {
@@ -1675,7 +1652,7 @@
     "de-DE": "Neustart",
     "fr-FR": "Redémarrage",
     "ko-KR": "다시 시작",
-    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(9441-9449)"],
+    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(9535-9543)"],
     "$id": 7648,
     "$reviewed": {
       "ar-EG": "54ae0cbd",
@@ -1700,8 +1677,8 @@
     "fr-FR": "Quitter l'application",
     "ko-KR": "애플리케이션 종료",
     "$files": [
-      "src/electron/runtime-services/database/database-service/migration.ts(10866-10874)",
-      "src/electron/runtime-services/database/database-service/migration.ts(9452-9460)"
+      "src/electron/runtime-services/database/database-service/migration.ts(10928-10936)",
+      "src/electron/runtime-services/database/database-service/migration.ts(9546-9554)"
     ],
     "$id": 7649,
     "$reviewed": {
@@ -1716,30 +1693,6 @@
       "ru-RU": "6e8eb02e"
     }
   },
-  "检测到旧版数据库 (1.x.x)\\n\\n本应用 2.0 版本不再支持直接从旧版本升级数据库。\\n\\n请执行以下操作之一：\\n1. 先安装并运行 1.3.2 版本完成过渡升级，然后再安装 2.0 版本。\\n2. 手动删除旧的数据库文件（firefly-ai-folder.db），重新启动应用以创建全新的 2.2 架构。\\n\\n应用现在将关闭。": {
-    "en-US": "Old version of database (1.x.x) detected\\n\\nThis application version 2.0 no longer supports upgrading the database directly from the old version. \\n\\nPlease perform one of the following operations:\\n1. Install and run version 1.3.2 first to complete the transition upgrade, and then install version 2.0. \\n2. Manually delete the old database file (firefly-ai-folder.db) and restart the application to create a new 2.2 architecture. \\n\\nThe application will now close.",
-    "es-ES": "Se detectó una versión anterior de la base de datos (1.x.x).\\n\\nLa versión 2.0 de esta aplicación ya no admite la actualización de la base de datos directamente desde la versión anterior. \\n\\nRealice una de las siguientes operaciones:\\n1. Primero instale y ejecute la versión 1.3.2 para completar la actualización de transición y luego instale la versión 2.0. \\n2. Elimine manualmente el archivo de base de datos antiguo (firefly-ai-folder.db) y reinicie la aplicación para crear una nueva arquitectura 2.2. \\n\\nLa aplicación se cerrará ahora.",
-    "ar-EG": "تم اكتشاف إصدار قديم من قاعدة البيانات (1.x.x)\\n\\nلم يعد الإصدار 2.0 من التطبيق يدعم ترقية قاعدة البيانات مباشرة من الإصدار القديم. \\n\\nالرجاء إجراء إحدى العمليات التالية:\\n1. قم بتثبيت الإصدار 1.3.2 وتشغيله أولاً لإكمال ترقية النقل، ثم قم بتثبيت الإصدار 2.0. \\n2. احذف ملف قاعدة البيانات القديم يدويًا (firefly-ai-folder.db) وأعد تشغيل التطبيق لإنشاء بنية 2.2 جديدة. \\n\\nسيتم إغلاق التطبيق الآن.",
-    "pt-PT": "Versão antiga do banco de dados (1.x.x) detectada\\n\\nEste aplicativo versão 2.0 não suporta mais a atualização do banco de dados diretamente da versão antiga. \\n\\nPor favor, execute uma das seguintes operações:\\n1. Instale e execute a versão 1.3.2 primeiro para concluir a atualização de transição e, em seguida, instale a versão 2.0. \\n2. Exclua manualmente o arquivo de banco de dados antigo (firefly-ai-folder.db) e reinicie o aplicativo para criar uma nova arquitetura 2.2. \\n\\nO aplicativo será fechado agora.",
-    "ru-RU": "Обнаружена старая версия базы данных (1.x.x).\\n\\nЭта версия приложения 2.0 больше не поддерживает обновление базы данных непосредственно из старой версии. \\n\\nПожалуйста, выполните одну из следующих операций:\\n1. Сначала установите и запустите версию 1.3.2, чтобы завершить переходное обновление, а затем установите версию 2.0. \\n2. Вручную удалите старый файл базы данных (firefly-ai-folder.db) и перезапустите приложение, чтобы создать новую архитектуру 2.2. \\n\\nПриложение закроется.",
-    "ja-JP": "古いバージョンのデータベース (1.x.x) が検出されました\\n\\nこのアプリケーション バージョン 2.0 では、古いバージョンからのデータベースの直接アップグレードはサポートされなくなりました。 \\n\\n次のいずれかの操作を実行してください:\\n1.まずバージョン 1.3.2 をインストールして実行して移行アップグレードを完了し、次にバージョン 2.0 をインストールします。 \\n2.古いデータベース ファイル (firefly-ai-folder.db) を手動で削除し、アプリケーションを再起動して新しい 2.2 アーキテクチャを作成します。 \\n\\nアプリケーションは終了します。",
-    "de-DE": "Alte Version der Datenbank (1.x.x) erkannt\\n\\nDiese Anwendungsversion 2.0 unterstützt kein direktes Upgrade der Datenbank von der alten Version mehr. \\n\\nBitte führen Sie einen der folgenden Vorgänge aus:\\n1. Installieren und führen Sie zuerst Version 1.3.2 aus, um das Übergangs-Upgrade abzuschließen, und installieren Sie dann Version 2.0. \\n2. Löschen Sie die alte Datenbankdatei (firefly-ai-folder.db) manuell und starten Sie die Anwendung neu, um eine neue 2.2-Architektur zu erstellen. \\n\\nDie Anwendung wird jetzt geschlossen.",
-    "fr-FR": "Ancienne version de la base de données (1.x.x) détectée\\n\\nCette application version 2.0 ne prend plus en charge la mise à niveau de la base de données directement à partir de l'ancienne version. \\n\\nVeuillez effectuer l'une des opérations suivantes :\\n1. Installez et exécutez d'abord la version 1.3.2 pour terminer la mise à niveau de transition, puis installez la version 2.0. \\n2. Supprimez manuellement l'ancien fichier de base de données (firefly-ai-folder.db) et redémarrez l'application pour créer une nouvelle architecture 2.2. \\n\\nL'application va maintenant se fermer.",
-    "ko-KR": "이전 버전의 데이터베이스(1.x.x)가 감지되었습니다.\\n\\n이 애플리케이션 버전 2.0은 더 이상 이전 버전에서 직접 데이터베이스를 업그레이드하는 것을 지원하지 않습니다. \\n\\n다음 작업 중 하나를 수행하십시오.\\n1. 먼저 버전 1.3.2를 설치하고 실행하여 전환 업그레이드를 완료한 다음 버전 2.0을 설치하세요. \\n2. 기존 데이터베이스 파일(firefly-ai-folder.db)을 수동으로 삭제하고 애플리케이션을 다시 시작하여 새로운 2.2 아키텍처를 생성합니다. \\n\\n이제 애플리케이션이 닫힙니다.",
-    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(10257-10441)"],
-    "$id": 7650,
-    "$reviewed": {
-      "ar-EG": "b6818cc0",
-      "de-DE": "28d537e1",
-      "en-US": "46d9eba1",
-      "es-ES": "6c19b1a6",
-      "fr-FR": "c9ca3ca3",
-      "ja-JP": "b072ffd3",
-      "ko-KR": "579c27e6",
-      "pt-PT": "b2209349",
-      "ru-RU": "74864fd9"
-    }
-  },
   "数据库版本不兼容": {
     "en-US": "Database version is incompatible",
     "es-ES": "La versión de la base de datos es incompatible",
@@ -1750,7 +1703,10 @@
     "de-DE": "Die Datenbankversion ist nicht kompatibel",
     "fr-FR": "La version de la base de données est incompatible",
     "ko-KR": "데이터베이스 버전이 호환되지 않습니다",
-    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(10777-10789)"],
+    "$files": [
+      "src/electron/runtime-services/database/database-service/migration.ts(10498-10510)",
+      "src/electron/runtime-services/database/database-service/migration.ts(10839-10851)"
+    ],
     "$id": 7651,
     "$reviewed": {
       "ar-EG": "41545129",
@@ -1774,7 +1730,7 @@
     "de-DE": "Die Datenbankversion ist zu alt",
     "fr-FR": "La version de la base de données est trop ancienne",
     "ko-KR": "데이터베이스 버전이 너무 오래되었습니다.",
-    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(10809-10820)"],
+    "$files": ["src/electron/runtime-services/database/database-service/migration.ts(10871-10882)"],
     "$id": 7652,
     "$reviewed": {
       "ar-EG": "3fd824d7",
@@ -1839,6 +1795,49 @@
       "pt-PT": "0b8c10c6",
       "ru-RU": "3ad8ccef"
     }
+  },
+  "正文摘要": {
+    "en-US": "Text abstract",
+    "es-ES": "Resumen de texto",
+    "ar-EG": "مجردة النص",
+    "pt-PT": "Resumo do texto",
+    "ru-RU": "Аннотация текста",
+    "ja-JP": "テキストの要約",
+    "de-DE": "Textzusammenfassung",
+    "fr-FR": "Résumé du texte",
+    "ko-KR": "텍스트 요약",
+    "$files": [
+      "src/electron/runtime-services/llm/task-specs/quality-score.ts(1284-1292)",
+      "src/electron/runtime-services/llm/task-specs/short-name.ts(1459-1467)",
+      "src/electron/runtime-services/llm/task-specs/tag.ts(1402-1410)"
+    ],
+    "$id": 35934
+  },
+  "格式扩展名": {
+    "en-US": "Format extension",
+    "es-ES": "Extensión de formato",
+    "ar-EG": "امتداد التنسيق",
+    "pt-PT": "Extensão de formato",
+    "ru-RU": "расширение формата",
+    "ja-JP": "フォーマット拡張子",
+    "de-DE": "Formaterweiterung",
+    "fr-FR": "Extension de format",
+    "ko-KR": "형식 확장",
+    "$files": ["src/electron/runtime-services/llm/task-specs/short-name.ts(1283-1292)"],
+    "$id": 35935
+  },
+  "语义标签": {
+    "en-US": "Semantic tags",
+    "es-ES": "Etiquetas semánticas",
+    "ar-EG": "العلامات الدلالية",
+    "pt-PT": "Tags semânticas",
+    "ru-RU": "Семантические теги",
+    "ja-JP": "セマンティックタグ",
+    "de-DE": "Semantische Tags",
+    "fr-FR": "Balises sémantiques",
+    "ko-KR": "시맨틱 태그",
+    "$files": ["src/electron/runtime-services/llm/task-specs/short-name.ts(1376-1384)"],
+    "$id": 35936
   },
   "文件路径记录不存在": {
     "en-US": "File path record does not exist",
