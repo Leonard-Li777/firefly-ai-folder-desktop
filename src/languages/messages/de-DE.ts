@@ -1792,7 +1792,6 @@ export default {
   '8867': 'Virtuelles Verzeichnis exportieren (einzeln)',
   '8868': 'Echtes Verzeichnis exportieren (einzeln)',
   '8870': 'Analysedatum',
-  '8871': 'API nicht verfügbar',
   '8873':
     'Die Transaktion ist fehlgeschlagen und die abgezogenen Firecores wurden zurückgegeben. Grund: {reason}',
   '8937': 'Native Vorschau',
@@ -2326,7 +2325,6 @@ export default {
   '10920': 'Kopieren fehlgeschlagen',
   '10922':
     'Erfolgreich eingelöst! Das Kontingent für die Dateianalyse wurde um {amount} Dateien erhöht',
-  '10925': 'Einlösungsanfrage fehlgeschlagen',
   '10926': 'Firecores-Regeln',
   '10928': 'Holen Sie sich Firecores',
   '10930': 'Einnahmen- und Ausgabenfluss',
@@ -10719,9 +10717,6 @@ export default {
   '31708':
     'Sind Sie sicher, dass Sie die Bindung dieser Maschine aufheben möchten? Nach dem Aufheben der Bindung muss das Gerät den QR-Code erneut scannen, um die Berechtigung zur Nutzung aller Rechte zu erhalten.',
   '31709': 'Die Maschine wurde erfolgreich entbunden',
-  '31710': 'Das Aufheben der Bindung ist fehlgeschlagen. Bitte versuchen Sie es erneut',
-  '31711':
-    'Die Netzwerkverbindung ist fehlgeschlagen. Bitte überprüfen Sie das Netzwerk und versuchen Sie es erneut',
   '31712': 'Entbindung...',
   '31713': 'Binden Sie diese Maschine ab',
   '31714': 'Bitte geben Sie einen gültigen 8-stelligen oder 16-stelligen Einladungscode ein',
@@ -10981,51 +10976,12 @@ export default {
   '32085': '4,2 Punkte',
   '32086': 'Prototyp der Konsolenschnittstelle.png',
   '32087': '4,8 Punkte',
-  '32089': 'Das Netzwerk ist außer Betrieb. Bitte klicken Sie, um es erneut zu versuchen.',
-  '32090':
-    'Dieser Einladungscode ist ungültig. Bitte überprüfen Sie ihn und versuchen Sie es erneut',
-  '32091': 'Sie können Ihren eigenen Einladungscode nicht verwenden',
-  '32092':
-    'Sie und dieser Freund haben sich bereits gegenseitig eingeladen und können nicht erneut eingelöst werden.',
-  '32093': 'Dieses Konto hat die Einladungsqualifikation bereits genutzt',
-  '32094':
-    'Das aktuelle Gerät hat die Einladungsbelohnung bereits verwendet oder ist mit dem Gerät der anderen Partei verknüpft. Diese Einlösung wird derzeit nicht unterstützt.',
-  '32095': 'Das Einladungskontingent für diesen Freund ist erschöpft',
-  '32096': 'Der Bestätigungscode ist falsch. Bitte geben Sie ihn erneut ein',
-  '32097': 'Der E-Mail-Bestätigungscode ist abgelaufen. Bitte fordern Sie ihn erneut an',
-  '32098':
-    'Der WeChat-QR-Code-Anmeldestatus ist abgelaufen. Bitte scannen Sie den QR-Code, um sich erneut anzumelden.',
-  '32099':
-    'Der Vorgang ist zu häufig oder die Anzahl der Wiederholungsversuche hat die Obergrenze erreicht. Bitte scannen Sie den Code erneut, um ihn zu erhalten.',
-  '32100': 'Zu viele Bestätigungscodefehler. Bitte versuchen Sie es später erneut.',
-  '32101':
-    'Diese E-Mail-Adresse wurde an ein anderes Konto gebunden. Bitte ändern Sie Ihre E-Mail-Adresse und versuchen Sie es erneut.',
-  '32102':
-    'Die Anzahl der Anmeldegeräte unter dem aktuellen Computerkonto hat die Obergrenze erreicht. Bitte entfernen Sie zuerst ein altes Gerät, das nicht häufig verwendet wird.',
-  '32103': 'Der Anmeldestatus ist abgelaufen. Bitte melden Sie sich erneut an',
-  '32104': 'Der Kontostatus ist ungewöhnlich und diese Einlösung wird derzeit nicht unterstützt.',
-  '32105': 'Das System ist ausgelastet. Bitte versuchen Sie es später erneut',
-  '32106': 'Der Vorgang kommt zu häufig vor. Bitte versuchen Sie es in einer Minute noch einmal.',
-  '32107': 'Die aktuelle Hardware-Identifikation des Computers wurde nicht erkannt',
-  '32108':
-    'Der aktuelle QR-Code wird von anderen Mobiltelefonen bestätigt. Bitte warten Sie oder klicken Sie, um den QR-Code zu aktualisieren',
-  '32109':
-    'Bitte verwenden Sie eine gemeinsame persönliche E-Mail-Adresse. Temporäre oder Wegwerf-E-Mail-Adressen werden derzeit nicht unterstützt.',
-  '32110':
-    'Die Aktivierung des aktuellen Computer-Anmeldeplatzes ist fehlgeschlagen. Klicken Sie bitte, um es erneut zu versuchen oder den QR-Code zu aktualisieren',
-  '32111':
-    'Die Anzahl der SB-Austausche in diesem Monat ist erschöpft. Bitte ersetzen Sie den alten Computer, der mehr als 90 Tage im Leerlauf war, oder wenden Sie sich an den Kundendienst.',
   '32112': 'WeChat-Gerätebindung erfolgreich!',
-  '32113':
-    'Der QR-Code ist abgelaufen. Bitte klicken Sie, um den QR-Code zu aktualisieren, und versuchen Sie es erneut.',
   '32114': 'Bitte geben Sie eine korrekt formatierte E-Mail-Adresse ein',
   '32115':
     'Der Bestätigungscode wurde an Ihre E-Mail-Adresse gesendet. Bitte überprüfen Sie ihn sorgfältig',
-  '32116':
-    'Der WeChat-Code-Scanstatus ist abgelaufen. Bitte scannen Sie den Code, um sich erneut anzumelden',
   '32117':
     'Kontoaktivierung erfolgreich! Die Freundschaftseinladungsbelohnung wurde an Ihr Konto gesendet',
-  '32118': 'Der Einladungscode ist ungültig',
   '32119': 'Die Kontoaktivierung war erfolgreich, aber {msg}',
   '32120': 'Kontoaktivierung und Gerätebindung erfolgreich!',
   '32121':
@@ -11081,21 +11037,11 @@ export default {
   '32163': 'Mitgliedervermögen synchronisieren und in die Software eingeben...',
   '32164': 'Gerätetausch erfolgreich, Anmeldung abgeschlossen!',
   '32165': 'Die Freundschaftseinladungsprämie wurde erfolgreich eingelöst!',
-  '32166': 'Die Einlösung der Einladungsprämie ist nicht wirksam',
   '32167': 'Die Bindungsänderung war erfolgreich, aber {msg}',
-  '32169': 'Anomalie bei der Netzwerkverbindung. Bitte versuchen Sie es erneut',
   '32170': 'Unbekannte Zeit',
   '32171': 'Bitte wählen Sie zunächst einen alten Computer aus, der ersetzt werden muss',
   '32172':
     'Das Gerät wurde durch Unternehmensrichtlinien gesperrt und kann nicht durch Selbstbedienung ersetzt werden',
-  '32173':
-    'Die Bindung des ausgewählten Geräts wurde aufgehoben und die Geräteliste wird für Sie aktualisiert ...',
-  '32174': 'Das Zielgerät wurde gesperrt und die Self-Service-Bindung ist verboten.',
-  '32175':
-    'Die Anzahl der SB-Austausche in diesem Monat ist erschöpft. Es können nur alte Computer ausgetauscht werden, die länger als 90 Tage im Leerlauf waren, oder Sie wenden sich an den Kundendienst.',
-  '32176':
-    'Das System ist ausgelastet und andere Geräte werden gleichzeitig geändert. Bitte versuchen Sie es später noch einmal.',
-  '32178': 'Die Bindung konnte nicht geändert werden. Bitte versuchen Sie es erneut',
   '32181': 'Liste gebundener Geräte wird gelesen...',
   '32182': 'Neu laden',
   '32186': 'Häufig verwendete Computer',
@@ -11366,48 +11312,9 @@ export default {
   '33321':
     'Bitte gehen Sie zur Firefly AI ​​Engine, um die erforderlichen KI-Modelle und Computerkomponenten herunterzuladen. Nachdem die Installation abgeschlossen ist, kehren Sie hierher zurück und es ist automatisch bereit. Der gesamte Prozess wird lokal und offline ausgeführt, um den Datenschutz zu schützen.',
   '33322': 'Eröffnung der Firefly AI-Engine...',
-  '33323': 'Der aktuelle Login ist abgelaufen, bitte loggen Sie sich erneut ein',
-  '33324':
-    'Der aktuelle Kontostatus ist ungewöhnlich. Bitte melden Sie sich erneut an oder wenden Sie sich an den Kundendienst, um Hilfe zu erhalten.',
-  '33325':
-    'Die Bindung des ausgewählten Geräts wurde aufgehoben. Bitte aktualisieren Sie die Geräteliste und versuchen Sie es erneut',
-  '33326': 'Der Anforderungsparameter ist abnormal. Bitte versuchen Sie es später erneut.',
-  '33327': 'Der Dienst ist vorübergehend nicht normal. Bitte versuchen Sie es später erneut.',
-  '33328':
-    'Die Liste der gebundenen Geräte konnte nicht abgerufen werden. Bitte versuchen Sie es erneut',
-  '33329':
-    'Der Geräteplatzverwaltungsdienst ist noch nicht bereit. Bitte versuchen Sie es später erneut.',
   '33330': 'Melden Sie sich mit einem anderen Konto an',
-  '33331': 'Das Netzwerk ist außer Betrieb. Bitte versuchen Sie es später erneut.',
-  '33332':
-    'Bitte verwenden Sie Ihre reguläre private oder geschäftliche E-Mail-Adresse. Temporäre E-Mail-Adressen werden derzeit nicht unterstützt.',
-  '33333':
-    'Diese E-Mail-Adresse ist derzeit nicht verfügbar. Bitte wechseln Sie zu einer anderen E-Mail-Adresse oder Anmeldemethode',
-  '33334': 'Dieses Konto wurde abgemeldet und kann nicht mehr angemeldet werden',
-  '33335': 'Dieses Konto wurde deaktiviert. Bei Fragen wenden Sie sich bitte an den Kundendienst.',
-  '33336':
-    'Diese E-Mail-Adresse wurde von einem anderen Konto verwendet. Bitte verwenden Sie die ursprüngliche Anmeldemethode oder wenden Sie sich an den Kundendienst, um Hilfe zu erhalten.',
-  '33337':
-    'Diese Anmeldemethode steht im Konflikt mit dem vorhandenen Konto. Bitte verwenden Sie die ursprüngliche Anmeldemethode oder wenden Sie sich an den Kundendienst, um Hilfe zu erhalten.',
-  '33338':
-    'Die E-Mail-Adresse des Kontos wurde nicht abgerufen. Bitte verwenden Sie den E-Mail-Bestätigungscode oder ändern Sie andere Anmeldemethoden.',
-  '33339': 'Die Anmeldung ist abgelaufen. Bitte melden Sie sich erneut an',
   '33340': 'Die Anmeldung wird verarbeitet, bitte warten.',
-  '33341': 'Bestätigungscodes werden zu häufig gesendet. Bitte versuchen Sie es später erneut.',
-  '33343':
-    'Anmeldung nicht abgeschlossen, bitte versuchen Sie es erneut oder melden Sie sich auf andere Weise an',
-  '33344':
-    'Das aktuelle Gerät wurde durch ein anderes Konto gesperrt. Bitte wechseln Sie das Gerät oder wenden Sie sich an den Administrator, um Hilfe zu erhalten.',
-  '33345':
-    'Die Browser-Schnellanmeldung ist durch die aktuelle Systemumgebung eingeschränkt. Bitte verwenden Sie stattdessen den E-Mail-Bestätigungscode unten, um sich anzumelden.',
-  '33346': 'Der Bestätigungscode ist falsch oder abgelaufen. Bitte besorgen Sie ihn erneut',
-  '33347':
-    'Die aktuell eingegebene E-Mail-Adresse stimmt nicht mit der E-Mail-Adresse überein, die zum Erhalten des Bestätigungscodes verwendet wurde. Bitte überprüfen Sie es und versuchen Sie es erneut.',
-  '33348':
-    'Die Anzahl der Anmeldegeräte unter dem aktuellen Konto hat die Obergrenze erreicht. Bitte entfernen Sie zuerst ein altes Gerät, das nicht häufig verwendet wird.',
   '33349': 'Anmeldung erfolgreich!',
-  '33350': 'Der Anmeldedienst ist noch nicht bereit. Bitte versuchen Sie es später erneut.',
-  '33351': 'Bitte geben Sie den 6-stelligen Bestätigungscode ein',
   '33352': 'Login-Konto',
   '33353': 'Melden Sie sich an, um Ihre Vorteile auf mehreren Geräten zu synchronisieren',
   '33354': 'Fahren Sie mit einem Google-Konto fort',
@@ -11818,9 +11725,6 @@ export default {
     'Aktivieren Sie die Aktivierung mithilfe des Offline-Autorisierungscodes für Unternehmen',
   '35498':
     'Das alte Plug-in-Verzeichnis wurde bereinigt und {size} Speicherplatz wurde freigegeben',
-  '35499': 'Die Gerätebindungsschnittstelle ist nicht bereit',
-  '35500':
-    'Die Generierung des WeChat QR-Codes ist nicht abgeschlossen. Klicken Sie bitte auf „Aktualisieren“, um es erneut zu versuchen.',
   '35586': 'Fahren Sie mit dem Beenden fort und brechen Sie die Migration ab',
   '35587': 'Lauf weiter',
   '35588': 'Plugin-Verzeichnis wird migriert',
@@ -11844,10 +11748,288 @@ export default {
   '35616': 'Das Ergebnis der Frame-Extraktion ist kein gültiges WebP',
   '35625':
     'Der lokale Speicher wird initialisiert. Bitte warten Sie eine Weile und klicken Sie auf „Wiederholen“.',
-  '35626':
-    'Der Dienst zum Senden des Bestätigungscodes ist vorübergehend ausgelastet. Es wird empfohlen, sich direkt über Google oder GitHub anzumelden.',
   '35639':
     'Die Anmeldung ist erfolgreich, aber das Format des Einladungscodes ist ungültig. Sie können es in den Firefox-Regeln erneut eingeben.',
+  '35719': 'Das Netzwerk ist außer Betrieb. Bitte versuchen Sie es später erneut.',
+  '35720':
+    'Die Anmeldeberechtigung ist unvollständig oder es sind keine Zugriffsrechte verfügbar. Bitte versuchen Sie es erneut',
+  '35721':
+    'Sie können eine Bargeldabhebung erst beantragen, wenn die Abrechnungsprovision {min_amount} Yuan erreicht hat.',
+  '35722': 'Die abzurechnende Provision erreicht nicht die Mindestauszahlungsschwelle',
+  '35723':
+    'Die aktuelle Agentenberechtigung ist nicht aktiviert oder wurde ausgesetzt. Bitte wenden Sie sich zur Bearbeitung an den Administrator.',
+  '35724':
+    'Der Anmeldecode für den Agenten konnte nicht generiert werden. Bitte aktualisieren Sie die Seite und versuchen Sie es erneut',
+  '35725':
+    'Der Login-QR-Code ist abgelaufen. Bitte aktualisieren Sie die Seite und versuchen Sie es erneut',
+  '35726':
+    'Der Login-QR-Code ist ungültig. Bitte aktualisieren Sie die Seite und versuchen Sie es erneut.',
+  '35727':
+    'Der Login-QR-Code wurde verwendet. Bitte aktualisieren Sie die Seite und versuchen Sie es erneut',
+  '35728':
+    'Die aktuelle Agentenberechtigung ist abgelaufen. Bitte wenden Sie sich zur Verlängerung an den Administrator',
+  '35729':
+    'Ich habe diesen Monat eine Auszahlung beantragt, bitte versuchen Sie es nächsten Monat erneut',
+  '35730':
+    'Der Kontozusammenführungsdienst ist noch nicht bereit. Bitte wenden Sie sich zur Bearbeitung an den Kundendienst.',
+  '35731':
+    'Das Gerät wurde beansprucht und es besteht keine Notwendigkeit, den Vorgang zu wiederholen',
+  '35732': 'Dieses Konto hat die Einladungsqualifikation bereits genutzt',
+  '35733':
+    'Der entsprechende Zahlungsdatensatz wurde nicht gefunden. Bitte aktualisieren Sie ihn und versuchen Sie es erneut.',
+  '35734':
+    'Der Anmeldevorgang wurde umgestellt. Bitte führen Sie den Vorgang erneut gemäß der aktuellen Benutzeroberfläche aus.',
+  '35735': 'Die Gerätebindung ist fehlgeschlagen. Bitte versuchen Sie es später noch einmal',
+  '35736':
+    'Der Login-QR-Code wird von anderen WeChat-Konten bestätigt. Bitte aktualisieren Sie den QR-Code und versuchen Sie es erneut.',
+  '35737':
+    'Der Login-QR-Code wurde verwendet. Bitte aktualisieren Sie den Code und scannen Sie ihn erneut.',
+  '35738':
+    'Der Anmeldecode konnte nicht generiert werden. Klicken Sie bitte auf „Aktualisieren“, um es erneut zu versuchen.',
+  '35739': 'Der Login-QR-Code ist abgelaufen. Bitte aktualisieren Sie den QR-Code',
+  '35740':
+    'Der Status des Anmelde-QR-Codes ist abgelaufen. Bitte aktualisieren Sie ihn und versuchen Sie es erneut.',
+  '35741':
+    'Der Login-QR-Code ist ungültig. Bitte aktualisieren Sie den Code und scannen Sie ihn erneut.',
+  '35742':
+    'Der Anmeldestatus zum Scannen des QR-Codes ist abgelaufen. Bitte scannen Sie den QR-Code erneut',
+  '35743':
+    'Die Browser-Schnellanmeldung ist durch die aktuelle Systemumgebung eingeschränkt. Bitte verwenden Sie stattdessen den E-Mail-Bestätigungscode, um sich anzumelden.',
+  '35744': 'Verarbeitung, bitte warten.',
+  '35745': 'Der Anspruchscode wurde verwendet. Bitte aktualisieren Sie ihn auf dem Computer.',
+  '35746':
+    'Der Anspruchscode ist abgelaufen oder ungültig. Bitte aktualisieren Sie es auf dem Computer.',
+  '35747': 'Bitte geben Sie einen gültigen Geräteanspruchscode ein',
+  '35748':
+    'Die Parameter für die Kontozusammenführung sind abnormal. Bitte wenden Sie sich zur Bearbeitung an den Kundendienst.',
+  '35749':
+    'Die Autorisierung wurde auf dem Mobiltelefon bestätigt und der Login wird synchronisiert. Bitte warten Sie einen Moment.',
+  '35750': 'Dieser Vorgang wurde bereits übermittelt. Bitte wiederholen Sie ihn nicht',
+  '35751':
+    'Die aktuelle Version ist zu alt. Bitte aktualisieren Sie auf die neueste Version und versuchen Sie es erneut',
+  '35752':
+    'Das System ist ausgelastet. Klicken Sie bitte auf „Aktualisieren“, um es erneut zu versuchen.',
+  '35753': 'Das System ist ausgelastet. Bitte versuchen Sie es später erneut',
+  '35754': 'Die Dienstkonfiguration ist abnormal. Bitte versuchen Sie es später erneut.',
+  '35755': 'Der Dienst ist noch nicht bereit. Bitte wenden Sie sich an den Kundendienst.',
+  '35756': 'Die Systemkonfiguration ist abnormal. Bitte wenden Sie sich an den Kundendienst.',
+  '35757':
+    'Die Anzahl der Vorgänge hat heute die Obergrenze erreicht. Bitte versuchen Sie es morgen erneut',
+  '35758':
+    'Der aktuelle Computer hat an der Einladungsveranstaltung für neue Benutzer teilgenommen und unterstützt keine wiederholte Einlösung.',
+  '35759':
+    'Das aktuelle Gerät ist mit dem Konto der anderen Partei verknüpft und die Einlösung dieser Einladung wird derzeit nicht unterstützt.',
+  '35760':
+    'Bei diesem Gerät handelt es sich um ein offline gesperrtes Unternehmensgerät, das die Aufhebung der Bindung oder den Austausch per Self-Service nicht unterstützt. Bitte wenden Sie sich zur Bearbeitung an den Administrator.',
+  '35761':
+    'Das aktuelle Gerät wurde durch ein anderes Unternehmenskonto gesperrt. Bitte wechseln Sie das Gerät oder wenden Sie sich an den Administrator, um Hilfe zu erhalten.',
+  '35762': 'Das Gerät ist derzeit nicht an ein Konto gebunden',
+  '35763': 'Der Gerätedatensatz wurde nicht gefunden oder die Bindung des Geräts wurde aufgehoben',
+  '35764':
+    'Das Zielgerät ist keinem gültigen Konto zugeordnet. Bitte wenden Sie sich für Unterstützung an den Kundendienst.',
+  '35765':
+    'Die Liste der an dieses Konto gebundenen Geräte hat sich geändert. Bitte aktualisieren Sie und versuchen Sie es erneut.',
+  '35766': 'Die Bindung des aktuellen Computers wurde aufgehoben. Bitte melden Sie sich erneut an',
+  '35767':
+    'Bitte verwenden Sie Ihre reguläre private oder geschäftliche E-Mail-Adresse. Temporäre E-Mail-Adressen werden derzeit nicht unterstützt.',
+  '35768':
+    'Wenn eine doppelte Zahlung festgestellt wird, erstattet Ihnen das System automatisch den zu viel gezahlten Betrag.',
+  '35769':
+    'Diese E-Mail-Adresse wurde von einem anderen Konto verwendet. Bitte ändern Sie Ihre E-Mail-Adresse oder verwenden Sie die ursprüngliche Anmeldemethode.',
+  '35770':
+    'Die aktuell eingegebene E-Mail-Adresse stimmt nicht mit der E-Mail-Adresse überein, die zum Erhalten des Bestätigungscodes verwendet wurde. Bitte überprüfen Sie es und versuchen Sie es erneut.',
+  '35771': 'Der E-Mail-Bestätigungscode ist abgelaufen. Bitte fordern Sie ihn erneut an',
+  '35772': 'Der Bestätigungscode ist falsch. Sie können es {remaining} mehrmals versuchen.',
+  '35773': 'Der Bestätigungscode ist falsch. Bitte geben Sie ihn erneut ein',
+  '35774':
+    'Der Bestätigungscode wurde zu oft fälschlicherweise verwendet. Bitte besorgen Sie sich den Bestätigungscode erneut.',
+  '35775':
+    'Die E-Mail-Adresse des Kontos wurde nicht abgerufen. Bitte verwenden Sie den E-Mail-Bestätigungscode oder ändern Sie andere Anmeldemethoden.',
+  '35776':
+    'Diese E-Mail-Adresse ist derzeit nicht verfügbar. Bitte wechseln Sie zu einer anderen E-Mail-Adresse oder Anmeldemethode',
+  '35777':
+    'Der Kauf der Enterprise-Offline-Version muss an den Identifikationscode des Zielcomputers gebunden sein. Bitte laden Sie es in der Software herunter und versuchen Sie es erneut.',
+  '35778':
+    'Der Kaufgutschein ist abgelaufen. Bitte kehren Sie zur offiziellen Website oder Software zurück, um ihn erneut zu erhalten.',
+  '35779':
+    'Der Kaufgutschein ist ungültig. Bitte kehren Sie zur offiziellen Website oder Software zurück und öffnen Sie ihn erneut.',
+  '35780':
+    'Die Anzahl der SB-Austausche in diesem Monat ist erschöpft. Bitte ersetzen Sie den alten Computer, der mehr als 90 Tage im Leerlauf war, oder wenden Sie sich an den Kundendienst.',
+  '35781':
+    'Das ausgewählte alte Gerät ist ungültig oder wurde entbunden. Bitte aktualisieren Sie die Liste und versuchen Sie es erneut.',
+  '35782':
+    'Die Überprüfung der Anmeldeberechtigung ist fehlgeschlagen. Bitte versuchen Sie es erneut',
+  '35783': 'Das aktuelle Konto verfügt nicht über die Berechtigung, diesen Vorgang auszuführen',
+  '35784':
+    'Diese Bestellung wurde bereits aufgegeben. Bitte geben Sie keine weitere Bestellung auf',
+  '35785':
+    'Derzeit ist die WeChat-ID an andere unabhängige Konten gebunden. Um ein Überschreiben der Daten zu vermeiden, wenden Sie sich bitte an den Kundendienst, um die Zusammenführung abzuwickeln.',
+  '35786':
+    'Diese Anmeldemethode steht im Konflikt mit dem vorhandenen Konto. Bitte verwenden Sie die ursprüngliche Anmeldemethode oder wenden Sie sich an den Kundendienst, um Hilfe zu erhalten.',
+  '35787':
+    'Die Synchronisierung der Kontoinformationen ist fehlgeschlagen. Bitte versuchen Sie es später noch einmal.',
+  '35788':
+    'Das Guthaben von Yinghuo reicht nicht aus. Bitte füllen Sie es auf und versuchen Sie es erneut.',
+  '35789': 'Der Dienst ist vorübergehend nicht verfügbar. Bitte versuchen Sie es später erneut.',
+  '35790':
+    'Der aktuelle Funktionsabrechnungstyp ist ungültig. Bitte aktualisieren Sie die Software und versuchen Sie es erneut.',
+  '35791':
+    'Die übermittelten Parameter sind ungültig. Bitte überprüfen Sie sie und versuchen Sie es erneut',
+  '35792':
+    'Der Bestätigungsstatus des Scancodes ist abnormal. Bitte aktualisieren Sie den QR-Code und versuchen Sie es erneut',
+  '35793': 'Die Seriennummer des Vorgangs ist abnormal. Bitte versuchen Sie es erneut.',
+  '35795':
+    'Das Format des Geräteidentifikationscodes ist falsch. Bitte gehen Sie zurück zur Software und kopieren Sie ihn erneut.',
+  '35796':
+    'Dieser Einladungscode ist ungültig. Bitte überprüfen Sie ihn und versuchen Sie es erneut',
+  '35797':
+    'Die aktuelle Hardware-ID des Computers ist ungültig. Bitte starten Sie die Software neu und versuchen Sie es erneut.',
+  '35798':
+    'Es wurden keine WeChat-Identitätsinformationen abgerufen. Bitte rufen Sie das Miniprogramm erneut auf und versuchen Sie es erneut.',
+  '35799':
+    'Die aktuelle Verwaltungsoperationskombination wird nicht unterstützt. Bitte überprüfen Sie es und versuchen Sie es erneut',
+  '35800':
+    'Die übermittelten Informationen sind unvollständig oder haben ein falsches Format. Bitte überprüfen Sie sie und versuchen Sie es erneut.',
+  '35801':
+    'Das Format der Synchronisierungsdaten ist falsch. Bitte aktualisieren Sie die Software und versuchen Sie es erneut.',
+  '35802': 'Der ausgewählte Abrechnungszeitraum ist ungültig. Bitte wählen Sie ihn erneut aus',
+  '35803':
+    'Der aktuelle Login-QR-Code ist abgelaufen. Bitte aktualisieren Sie ihn und scannen Sie den Code erneut.',
+  '35804':
+    'Das Format der übermittelten persönlichen Daten ist falsch. Bitte überprüfen Sie es und versuchen Sie es erneut',
+  '35805':
+    'Diese Anmeldemethode wird derzeit nicht unterstützt. Bitte verwenden Sie andere Anmeldemethoden.',
+  '35806':
+    'Der aktuelle Zahlungskanal unterstützt dieses Paket nicht, bitte ändern Sie die Zahlungsmethode',
+  '35807': 'Die Kaufmenge ist falsch, bitte wählen Sie erneut',
+  '35808':
+    'Die Informationen zum Einzugsgebiet sind abnormal. Bitte melden Sie sich erneut an und versuchen Sie es erneut.',
+  '35809':
+    'Der aktuelle Abrechnungsstatus unterstützt keine Zahlungsbestätigung. Bitte überprüfen und genehmigen Sie es zuerst.',
+  '35810':
+    'Die Einstellung des oberen Gerätegrenzwerts überschreitet den zulässigen Bereich. Geben Sie ihn bitte erneut ein',
+  '35811':
+    'Die Sortierparameter sind ungültig. Bitte aktualisieren Sie die Seite und versuchen Sie es erneut.',
+  '35812':
+    'Der Kontostatusparameter ist ungültig. Bitte überprüfen Sie ihn und versuchen Sie es erneut.',
+  '35813': 'Der aktuelle Kontostatus unterstützt keinen Wechsel in den Zielstatus.',
+  '35814':
+    'Das Datenformat des Synchronisierungs-Tags ist abnormal. Bitte versuchen Sie es später erneut.',
+  '35815': 'Das Einladungskontingent für diesen Freund ist erschöpft',
+  '35816':
+    'Der Status des aktuellen Kontos ist ungewöhnlich und diese Einlösung wird derzeit nicht unterstützt.',
+  '35817':
+    'Der Kontostatus des Einladenden ist ungewöhnlich und diese Einlösung wird derzeit nicht unterstützt.',
+  '35818':
+    'Gemäß den relevanten Plattformspezifikationen sollten Benutzer von Apple-Mobiltelefonen den Kauf über die offizielle Website abschließen',
+  '35819':
+    'Es besteht ein Konflikt im Zahlungsstatus dieser Bestellung und das System erstattet das Geld automatisch auf die gleiche Weise.',
+  '35820':
+    'Die Geräteliste konnte nicht abgerufen werden. Bitte versuchen Sie es später noch einmal',
+  '35821': 'Die Anmeldung ist abgelaufen. Bitte versuchen Sie es erneut.',
+  '35822': 'Anmeldezeitüberschreitung, bitte versuchen Sie es erneut.',
+  '35823':
+    'Die Hardware-Identifikation des aktuellen Computers wurde nicht erkannt. Bitte starten Sie die Software neu und versuchen Sie es erneut.',
+  '35824': 'Das angegebene Gerät gehört nicht zum Zielkonto',
+  '35825':
+    'Die aktuelle Anfragemethode wird nicht unterstützt. Bitte aktualisieren Sie sie und versuchen Sie es erneut.',
+  '35826':
+    'Die Abonnementinformationen sind unvollständig. Bitte wenden Sie sich zur Überprüfung an den Kundendienst',
+  '35827':
+    'Es wurden keine gültigen Anmeldeinformationen abgerufen. Bitte aktualisieren Sie die Daten und versuchen Sie es erneut.',
+  '35828':
+    'Die Anzahl der Entbindungen von Self-Service-Geräten in diesem Monat hat die Obergrenze erreicht ({limit}-mal).',
+  '35829':
+    'Die Anzahl der Entbindungen von Selbstbedienungsgeräten in diesem Monat hat die Obergrenze erreicht. Bitte versuchen Sie es nächsten Monat erneut oder wenden Sie sich an den Kundendienst.',
+  '35830':
+    'Sie und dieser Freund haben sich bereits gegenseitig eingeladen und können nicht erneut eingelöst werden.',
+  '35831':
+    'Die Anzahl der Anmeldegeräte unter dem aktuellen Konto hat die Obergrenze erreicht. Bitte wählen Sie ein altes Gerät aus, um es zu ersetzen.',
+  '35832':
+    'Die Anzahl der Anmeldegeräte unter dem aktuellen Konto hat die Obergrenze erreicht. Bitte entfernen Sie zuerst ein altes Gerät, das nicht häufig verwendet wird.',
+  '35833':
+    'Die Netzwerkverbindung ist fehlgeschlagen. Bitte überprüfen Sie die Netzwerkeinstellungen und versuchen Sie es erneut',
+  '35834': 'Es wurden keine Änderungen erkannt, die gespeichert werden müssen',
+  '35835': 'Zurzeit liegen keine Provisionsaufzeichnungen vor, deren Abrechnung noch aussteht',
+  '35836': 'Noch nicht eingeloggt, bitte melden Sie sich zuerst an',
+  '35837':
+    'Für das aktuelle Konto sind noch keine Agenturberechtigungen aktiviert. Bitte kontaktieren Sie den Administrator, um es zu aktivieren, bevor Sie sich erneut anmelden.',
+  '35838':
+    'Der Datensatz existiert nicht oder das aktuelle Konto verfügt nicht über die Berechtigung, darauf zuzugreifen.',
+  '35839':
+    'Die Anmeldung bei einem Drittanbieter ist fehlgeschlagen. Bitte versuchen Sie es erneut oder ändern Sie die Anmeldemethode',
+  '35840':
+    'Die Browseranmeldung konnte nicht gestartet werden. Bitte versuchen Sie es später erneut oder melden Sie sich stattdessen per E-Mail an.',
+  '35841':
+    'Die Bestellung wurde bezahlt. Bitte aktualisieren Sie sie, um den Rechtestatus anzuzeigen',
+  '35842':
+    'Die Bestellung wurde geschlossen oder erstattet. Wenn Sie kaufen möchten, geben Sie bitte eine neue Bestellung auf.',
+  '35843': 'Die Bestellung wurde nicht gefunden oder Sie haben keine Berechtigung, sie anzuzeigen',
+  '35844':
+    'Die Bestellung ist eingegangen. Bitte melden Sie sich am Computer an oder fordern Sie das Gerät an, um die Vorteile zu aktivieren.',
+  '35845':
+    'Bestätigungscodes werden zu häufig gesendet. Bitte warten Sie {cooldown_seconds} Sekunden und versuchen Sie es erneut.',
+  '35846': 'Bestätigungscodes werden zu häufig gesendet. Bitte versuchen Sie es später erneut.',
+  '35847':
+    'Der Dienst zum Senden des Bestätigungscodes ist vorübergehend ausgelastet. Bitte versuchen Sie es später noch einmal oder ändern Sie andere Anmeldemethoden.',
+  '35848': 'Das Passwort ist abgelaufen. Bitte rufen Sie es erneut auf dem Computer ab.',
+  '35849':
+    'Das Passwort ist ungültig oder existiert nicht. Bitte rufen Sie es erneut auf dem Computer ab.',
+  '35850':
+    'Das ausgewählte Produkt wurde aus den Regalen entfernt oder existiert nicht. Bitte aktualisieren Sie die Seite und wählen Sie erneut aus.',
+  '35851': 'Der Vorgang kommt zu häufig vor. Bitte versuchen Sie es in einer Minute noch einmal.',
+  '35852': 'Der Vorgang kommt zu häufig vor. Bitte versuchen Sie es später noch einmal.',
+  '35853':
+    'Die Bestellung wird erstattet und die Vorteile können nicht wiederholt aktiviert werden.',
+  '35854':
+    'Die Aktivierung des aktuellen Computer-Anmeldeplatzes ist fehlgeschlagen. Klicken Sie bitte, um es erneut zu versuchen oder den QR-Code zu aktualisieren',
+  '35855': 'Sie können Ihren eigenen Einladungscode nicht verwenden',
+  '35856':
+    'Die Bestätigungscode-E-Mail konnte nicht gesendet werden. Bitte versuchen Sie es später erneut.',
+  '35857':
+    'Der Bestätigungscode konnte nicht gesendet werden. Bitte versuchen Sie es später erneut.',
+  '35858': 'Der Anmeldestatus ist abgelaufen. Bitte melden Sie sich erneut an',
+  '35859': 'Der Anmeldestatus ist abgelaufen. Bitte melden Sie sich erneut an',
+  '35860': 'Die Anmeldesitzung existiert nicht. Bitte melden Sie sich erneut an',
+  '35861':
+    'Die Anmeldebestätigung ist abgelaufen. Bitte aktualisieren Sie den QR-Code und scannen Sie den Code erneut.',
+  '35862': 'Der entsprechende Abrechnungsdatensatz wurde nicht gefunden',
+  '35863': 'Die Geräteplätze des Zielkontos sind voll und können nicht geändert werden.',
+  '35864': 'Das Zielkonto existiert nicht oder ist derzeit nicht verfügbar',
+  '35865': 'Ungültige Anmeldedaten. Bitte melden Sie sich erneut an und versuchen Sie es erneut',
+  '35866': 'Anmeldedaten fehlen. Bitte melden Sie sich erneut an und versuchen Sie es erneut',
+  '35867': 'Das Gerät konnte nicht entkoppelt werden. Bitte versuchen Sie es später noch einmal.',
+  '35868':
+    'Dieser Vorgang wird noch nicht unterstützt. Bitte aktualisieren Sie auf die neueste Version und versuchen Sie es erneut',
+  '35869':
+    'Der Vorgang kann vorübergehend nicht abgeschlossen werden. Bitte versuchen Sie es später erneut',
+  '35870':
+    'Die aktuelle Funktion steht noch nicht zur Abrechnung zur Verfügung. Bitte aktualisieren Sie die Software und versuchen Sie es erneut.',
+  '35871':
+    'Das Konto wurde beansprucht oder der Status hat sich geändert. Bitte aktualisieren Sie es, um es anzuzeigen',
+  '35872': 'Das Konto wurde abgemeldet und kann nicht fortgeführt werden.',
+  '35873': 'Der aktuelle Kontostatus ist abnormal und der Vorgang kann nicht fortgesetzt werden.',
+  '35874':
+    'Das aktuelle Konto wurde gesperrt. Bitte wenden Sie sich an den Kundendienst, um Hilfe zu erhalten',
+  '35875': 'Die entsprechenden Kontoinformationen wurden nicht gefunden',
+  '35876':
+    'Der aktuelle Kontostatus unterstützt keine Inanspruchnahme und Zusammenführung. Bitte wenden Sie sich zur Bearbeitung an den Kundendienst.',
+  '35877': 'Dieses Konto wurde deaktiviert. Bei Fragen wenden Sie sich bitte an den Kundendienst.',
+  '35878':
+    'Die Bestätigung des Bestätigungscodes ist fehlgeschlagen. Bitte versuchen Sie es erneut',
+  '35879':
+    'Es wurde eine doppelte Buchhaltungsanfrage erkannt. Bitte aktualisieren Sie den Kontostand und versuchen Sie es erneut',
+  '35880': 'Die Kontoänderungsparameter sind abnormal. Bitte versuchen Sie es später erneut.',
+  '35881':
+    'Die Informationen zum Kontovermögen wurden nicht gefunden. Bitte melden Sie sich erneut an und versuchen Sie es erneut',
+  '35882':
+    'Die WeChat-Anmeldung ist fehlgeschlagen. Bitte rufen Sie das Miniprogramm erneut auf und versuchen Sie es erneut',
+  '35883':
+    'Der Login-QR-Code kann vorübergehend nicht generiert werden. Klicken Sie bitte auf „Aktualisieren“, um es erneut zu versuchen.',
+  '35884':
+    'Das WeChat-Zahlungslimit hat diesen Monat die Obergrenze erreicht und wird am 1. des nächsten Monats wiederhergestellt',
+  '35885':
+    'Der Vorgang kann vorübergehend nicht abgeschlossen werden. Bitte versuchen Sie es später erneut ({code})',
   '36052': 'UI/UX-Designbibliothek',
   '36059': '03-Design-Token und Variablen',
   '36063': '03-Illustrationen und Aufklebermaterialien',

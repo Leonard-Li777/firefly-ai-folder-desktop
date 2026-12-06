@@ -1765,7 +1765,6 @@ export default {
   '8867': 'Exportar diretório virtual (único)',
   '8868': 'Exportar diretório real (único)',
   '8870': 'Data de análise',
-  '8871': 'API indisponível',
   '8873': 'A transação falhou e as moedas deduzidas foram devolvidas. Razão: {reason}',
   '8937': 'Visualização nativa',
   '8938': 'Renderização instantânea',
@@ -2292,7 +2291,6 @@ export default {
   '10919': 'Link de convite copiado',
   '10920': 'Falha na cópia',
   '10922': 'Troca bem-sucedida! Foram adicionados {amount} créditos de análise de arquivos',
-  '10925': 'Falha na solicitação de resgate',
   '10926': 'Regras do Firecores',
   '10928': 'Pegue Firecores',
   '10930': 'Fluxo de receitas e despesas',
@@ -10660,8 +10658,6 @@ export default {
   '31708':
     'Tem certeza de que deseja desvincular esta máquina? Após a desvinculação, a máquina precisa digitalizar novamente o código QR para obter autorização para usar todos os direitos.',
   '31709': 'A máquina foi desvinculada com sucesso',
-  '31710': 'Falha ao desvincular, tente novamente',
-  '31711': 'Falha na conexão de rede. Verifique a rede e tente novamente',
   '31712': 'Desvinculando...',
   '31713': 'Desvincule esta máquina',
   '31714': 'Insira um código de convite válido de 8 ou 16 dígitos',
@@ -10913,47 +10909,11 @@ export default {
   '32085': '4,2 pontos',
   '32086': 'Protótipo de interface do console.png',
   '32087': '4,8 pontos',
-  '32089': 'A rede está fora de serviço, clique para tentar novamente.',
-  '32090': 'Este código de convite é inválido. Verifique e tente novamente',
-  '32091': 'Você não pode usar seu próprio código de convite',
-  '32092': 'Você e este amigo já se convidaram e não podem ser resgatados novamente.',
-  '32093': 'Esta conta já usou a qualificação de convite',
-  '32094':
-    'O dispositivo atual já usou o prêmio do convite ou está associado ao dispositivo da outra parte. Este resgate não é suportado atualmente.',
-  '32095': 'A cota de convites para este amigo se esgotou',
-  '32096': 'O código de verificação está incorreto, digite-o novamente',
-  '32097': 'O código de verificação de e-mail expirou, obtenha-o novamente',
-  '32098':
-    'O status de login do código QR do WeChat expirou. Leia o código QR para fazer login novamente.',
-  '32099':
-    'A operação é muito frequente ou o número de novas tentativas atingiu o limite superior. Por favor, digitalize o código novamente para obtê-lo.',
-  '32100': 'Muitos erros no código de verificação. Tente novamente mais tarde.',
-  '32101':
-    'Este endereço de e-mail foi vinculado a outra conta. Altere seu endereço de e-mail e tente novamente.',
-  '32102':
-    'O número de dispositivos de login na conta atual do computador atingiu o limite máximo. Remova primeiro um dispositivo antigo que não seja comumente usado.',
-  '32103': 'O status de login expirou, faça login novamente',
-  '32104': 'O estado da conta é anormal e este resgate não é suportado por enquanto.',
-  '32105': 'O sistema está ocupado, tente novamente mais tarde',
-  '32106': 'A operação é muito frequente. Tente novamente em 1 minuto.',
-  '32107': 'Identificação atual do hardware do computador não detectada',
-  '32108':
-    'O código QR atual está sendo confirmado por outros telefones celulares. Aguarde ou clique para atualizar o código QR',
-  '32109':
-    'Use um endereço de e-mail pessoal comum. Endereços de e-mail temporários ou descartáveis não são suportados no momento.',
-  '32110':
-    'A ativação atual do assento de login do computador falhou. Clique para tentar novamente ou atualize o código QR',
-  '32111':
-    'O número de substituições de autoatendimento deste mês se esgotou. Substitua o computador antigo que ficou inativo por mais de 90 dias ou entre em contato com o atendimento ao cliente.',
   '32112': 'Vinculação de dispositivo WeChat bem-sucedida!',
-  '32113': 'O código QR expirou. Clique para atualizar o código QR e tente novamente.',
   '32114': 'Insira um endereço de e-mail formatado corretamente',
   '32115': 'O código de verificação foi enviado para seu e-mail, verifique-o com atenção',
-  '32116':
-    'O status de verificação do código WeChat expirou. Leia o código para fazer login novamente',
   '32117':
     'Ativação da conta com sucesso! A recompensa do convite de amigo foi enviada para sua conta',
-  '32118': 'O código de convite não é válido',
   '32119': 'A ativação da conta foi bem-sucedida, mas {msg}',
   '32120': 'Ativação da conta e vinculação do dispositivo com sucesso!',
   '32121':
@@ -11006,21 +10966,11 @@ export default {
   '32163': 'Sincronizando ativos de membros e inserindo o software...',
   '32164': 'Substituição do dispositivo bem-sucedida, login concluído!',
   '32165': 'A recompensa do convite de amigo foi resgatada com sucesso!',
-  '32166': 'O resgate da recompensa do convite não entra em vigor',
   '32167': 'A alteração da vinculação foi bem-sucedida, mas {msg}',
-  '32169': 'Anormalidade na conexão de rede. Tente novamente',
   '32170': 'Hora desconhecida',
   '32171': 'Selecione primeiro um computador antigo que precisa ser substituído',
   '32172':
     'O dispositivo foi bloqueado pela política corporativa e não pode ser substituído pelo autoatendimento',
-  '32173':
-    'O dispositivo selecionado foi desvinculado e a lista de dispositivos está sendo atualizada para você...',
-  '32174': 'O dispositivo de destino foi bloqueado e a vinculação de autoatendimento é proibida.',
-  '32175':
-    'O número de substituições de autoatendimento deste mês se esgotou. Somente computadores antigos que ficaram inativos por mais de 90 dias podem ser substituídos ou entrar em contato com o atendimento ao cliente.',
-  '32176':
-    'O sistema está ocupado e outros dispositivos estão sendo alterados ao mesmo tempo. Por favor, tente novamente mais tarde.',
-  '32178': 'Falha ao alterar a vinculação. Tente novamente',
   '32181': 'Lendo lista de dispositivos vinculados...',
   '32182': 'Recarregar',
   '32186': 'Computadores comumente usados',
@@ -11285,47 +11235,9 @@ export default {
   '33321':
     'Acesse Firefly AI ​​​​Engine para baixar os modelos de IA e componentes de computação necessários. Após a conclusão da instalação, volte aqui e ele estará automaticamente pronto. Todo o processo será executado localmente e offline para proteger a privacidade dos dados.',
   '33322': 'Abrindo o mecanismo Firefly AI ​​...',
-  '33323': 'O login atual expirou, faça login novamente',
-  '33324':
-    'O status da conta atual é anormal. Faça login novamente ou entre em contato com o atendimento ao cliente para obter assistência.',
-  '33325':
-    'O dispositivo selecionado foi desvinculado. Atualize a lista de dispositivos e tente novamente',
-  '33326': 'O parâmetro de solicitação está anormal. Tente novamente mais tarde.',
-  '33327': 'O serviço está temporariamente anormal. Tente novamente mais tarde.',
-  '33328': 'Falha ao obter a lista de dispositivos vinculados. Tente novamente',
-  '33329':
-    'O serviço de gerenciamento de licenças do dispositivo ainda não está pronto. Tente novamente mais tarde.',
   '33330': 'Faça login com outra conta',
-  '33331': 'A rede está fora de serviço. Tente novamente mais tarde.',
-  '33332':
-    'Use seu endereço de e-mail pessoal ou comercial normal. Endereços de e-mail temporários não são suportados no momento.',
-  '33333': 'Este e-mail não está disponível no momento, mude para outro e-mail ou método de login',
-  '33334': 'Esta conta foi desconectada e não pode mais ser conectada',
-  '33335':
-    'Esta conta foi desativada. Se você tiver alguma dúvida, entre em contato com o atendimento ao cliente para obter assistência.',
-  '33336':
-    'Este endereço de e-mail foi usado por outra conta. Use o método de login original ou entre em contato com o atendimento ao cliente para obter assistência.',
-  '33337':
-    'Este método de login está em conflito com a conta existente. Use o método de login original ou entre em contato com o atendimento ao cliente para obter assistência.',
-  '33338':
-    'O e-mail da conta não foi obtido. Use o código de verificação de e-mail ou altere outros métodos de login.',
-  '33339': 'O login expirou, faça login novamente',
   '33340': 'O login está sendo processado, aguarde.',
-  '33341':
-    'Os códigos de verificação são enviados com muita frequência. Tente novamente mais tarde.',
-  '33343': 'Login não concluído, tente novamente ou faça login de outra forma',
-  '33344':
-    'O dispositivo atual foi bloqueado por outra conta. Altere o dispositivo ou entre em contato com o administrador para obter assistência.',
-  '33345':
-    'O login rápido do navegador é limitado pelo ambiente atual do sistema. Use o código de verificação de e-mail abaixo para fazer login.',
-  '33346': 'O código de verificação está incorreto ou expirou. Obtenha-o novamente',
-  '33347':
-    'O endereço de e-mail inserido atualmente é inconsistente com o endereço de e-mail usado para obter o código de verificação. Verifique e tente novamente.',
-  '33348':
-    'O número de dispositivos de login na conta corrente atingiu o limite máximo. Remova primeiro um dispositivo antigo que não seja comumente usado.',
   '33349': 'Login bem-sucedido!',
-  '33350': 'O serviço de login ainda não está pronto. Tente novamente mais tarde.',
-  '33351': 'Insira o código de verificação de 6 dígitos',
   '33352': 'Conta de login',
   '33353': 'Faça login para sincronizar seus benefícios em vários dispositivos',
   '33354': 'Continuar com uma Conta do Google',
@@ -11727,9 +11639,6 @@ export default {
   '35369': 'Ainda não logado',
   '35370': 'Ativar usando o código de autorização off-line empresarial',
   '35498': 'O antigo diretório de plug-ins foi limpo e {size} espaço foi liberado',
-  '35499': 'A interface de vinculação de dispositivo não está pronta',
-  '35500':
-    'A geração do código QR do WeChat não foi concluída. Clique em Atualizar para tentar novamente.',
   '35586': 'Prossiga para sair e cancelar a migração',
   '35587': 'Continue correndo',
   '35588': 'Migrando diretório de plugins',
@@ -11753,10 +11662,238 @@ export default {
   '35616': 'O resultado da extração do quadro não é WebP válido',
   '35625':
     'O armazenamento local está sendo inicializado. Aguarde um pouco e clique em Tentar novamente.',
-  '35626':
-    'O serviço de envio do código de verificação está temporariamente ocupado. Recomenda-se fazer login diretamente usando Google ou GitHub.',
   '35639':
     'O login foi bem-sucedido, mas o formato do código de convite é inválido. Você pode inseri-lo novamente nas Regras do Firefox.',
+  '35719': 'A rede está fora de serviço. Tente novamente mais tarde.',
+  '35720':
+    'A autorização de login está incompleta ou nenhum direito de acesso está disponível, tente novamente',
+  '35721':
+    'Você poderá solicitar saque em dinheiro somente depois que a comissão de liquidação atingir {min_amount} yuans.',
+  '35722': 'A comissão a ser liquidada não atinge o limite mínimo de retirada',
+  '35723':
+    'A permissão atual do agente não está ativada ou foi suspensa. Entre em contato com o administrador para processamento.',
+  '35724': 'Falha ao gerar o código de login do agente. Atualize a página e tente novamente',
+  '35725': 'O código QR de login expirou, atualize a página e tente novamente',
+  '35726': 'O código QR de login é inválido. Atualize a página e tente novamente.',
+  '35727': 'O código QR de login foi usado, atualize a página e tente novamente',
+  '35728': 'A permissão atual do agente expirou. Entre em contato com o administrador para renovar',
+  '35729': 'Solicitei a retirada este mês, tente novamente no próximo mês',
+  '35730':
+    'O serviço de fusão de contas ainda não está pronto, entre em contato com o atendimento ao cliente para processamento.',
+  '35731': 'O dispositivo foi reivindicado e não há necessidade de repetir a operação',
+  '35732': 'Esta conta já usou a qualificação de convite',
+  '35733': 'O registro de pagamento correspondente não foi encontrado. Atualize e tente novamente.',
+  '35734': 'O processo de login foi alterado, opere novamente de acordo com a interface atual.',
+  '35735': 'Falha na vinculação do dispositivo. Tente novamente mais tarde',
+  '35736':
+    'O código QR de login está sendo confirmado por outras contas do WeChat. Atualize o código QR e tente novamente.',
+  '35737': 'O código QR de login foi usado. Atualize e leia o código novamente.',
+  '35738': 'Falha ao gerar o código de login. Clique em Atualizar para tentar novamente.',
+  '35739': 'O código QR de login expirou, atualize o código QR',
+  '35740': 'O status do código QR de login expirou. Atualize e tente novamente.',
+  '35741': 'O código QR de login é inválido. Atualize e leia o código novamente.',
+  '35742': 'O status de login para leitura do código QR expirou, leia o código QR novamente',
+  '35743':
+    'O login rápido do navegador é limitado pelo ambiente atual do sistema. Use o código de verificação de e-mail para fazer login.',
+  '35744': 'Processando, aguarde.',
+  '35745': 'O código de reivindicação foi usado, atualize-o no computador.',
+  '35746': 'O código de reivindicação expirou ou é inválido. Atualize-o no computador.',
+  '35747': 'Insira um código de reivindicação de dispositivo válido',
+  '35748':
+    'Os parâmetros de mesclagem de contas estão anormais, entre em contato com o atendimento ao cliente para processamento.',
+  '35749':
+    'A autorização foi confirmada no celular e o login está sendo sincronizado. Por favor, espere um momento.',
+  '35750': 'Esta operação já foi enviada, por favor não a repita',
+  '35751': 'A versão atual é muito antiga, atualize para a versão mais recente e tente novamente',
+  '35752': 'O sistema está ocupado, clique em atualizar para tentar novamente.',
+  '35753': 'O sistema está ocupado, tente novamente mais tarde',
+  '35754': 'A configuração do serviço está anormal. Tente novamente mais tarde.',
+  '35755': 'O serviço ainda não está pronto, entre em contato com o atendimento ao cliente.',
+  '35756': 'A configuração do sistema está anormal, entre em contato com o atendimento ao cliente.',
+  '35757': 'O número de operações hoje atingiu o limite máximo. Tente novamente amanhã',
+  '35758':
+    'O computador atual participou do evento de convite de novo usuário e não oferece suporte a resgates repetidos.',
+  '35759':
+    'O dispositivo atual está associado à conta da outra parte e este resgate de convite não é suportado atualmente.',
+  '35760':
+    'Este dispositivo é um dispositivo corporativo bloqueado off-line e não oferece suporte para desvinculação ou substituição de autoatendimento. Entre em contato com o administrador para processamento.',
+  '35761':
+    'O dispositivo atual foi bloqueado por outra conta corporativa. Altere o dispositivo ou entre em contato com o administrador para obter assistência.',
+  '35762': 'O dispositivo não está atualmente vinculado a uma conta',
+  '35763': 'O registro do dispositivo não foi encontrado ou o dispositivo foi desvinculado',
+  '35764':
+    'O dispositivo de destino não está associado a uma conta válida. Entre em contato com o atendimento ao cliente para obter assistência.',
+  '35765':
+    'A lista de dispositivos vinculados a esta conta foi alterada. Atualize e tente novamente.',
+  '35766': 'O computador atual foi desvinculado, faça login novamente',
+  '35767':
+    'Use seu endereço de e-mail pessoal ou comercial normal. Endereços de e-mail temporários não são suportados no momento.',
+  '35768':
+    'Se for detectado pagamento duplicado, o sistema reembolsará automaticamente o valor excedente para você.',
+  '35769':
+    'Este endereço de e-mail foi usado por outra conta. Altere seu endereço de e-mail ou use o método de login original.',
+  '35770':
+    'O endereço de e-mail inserido atualmente é inconsistente com o endereço de e-mail usado para obter o código de verificação. Verifique e tente novamente.',
+  '35771': 'O código de verificação de e-mail expirou, obtenha-o novamente',
+  '35772': 'O código de verificação está incorreto. Você pode tentar {remaining} mais vezes.',
+  '35773': 'O código de verificação está incorreto, digite-o novamente',
+  '35774':
+    'O código de verificação foi usado incorretamente muitas vezes. Obtenha o código de verificação novamente.',
+  '35775':
+    'O e-mail da conta não foi obtido. Use o código de verificação de e-mail ou altere outros métodos de login.',
+  '35776': 'Este e-mail não está disponível no momento, mude para outro e-mail ou método de login',
+  '35777':
+    'A compra da versão empresarial offline precisa estar vinculada ao código de identificação do computador de destino. Obtenha-o no software e tente novamente.',
+  '35778':
+    'O voucher de compra expirou, retorne ao site ou software oficial para obtê-lo novamente.',
+  '35779': 'O voucher de compra é inválido, retorne ao site ou software oficial e reabra-o.',
+  '35780':
+    'O número de substituições de autoatendimento deste mês se esgotou. Substitua o computador antigo que ficou inativo por mais de 90 dias ou entre em contato com o atendimento ao cliente.',
+  '35781':
+    'O dispositivo antigo selecionado é inválido ou foi desvinculado. Atualize a lista e tente novamente.',
+  '35782': 'Falha na verificação da autorização de login. Tente novamente',
+  '35783': 'A conta corrente não tem permissão para realizar esta operação',
+  '35784': 'Este pedido já foi enviado, por favor não faça outro pedido',
+  '35785':
+    'Atualmente, o WeChat ID está vinculado a outras contas independentes. Para evitar a substituição de dados, entre em contato com o atendimento ao cliente para tratar da fusão.',
+  '35786':
+    'Este método de login está em conflito com a conta existente. Use o método de login original ou entre em contato com o atendimento ao cliente para obter assistência.',
+  '35787': 'Falha na sincronização das informações da conta. Tente novamente mais tarde.',
+  '35788': 'O saldo de Yinghuo é insuficiente, reabasteça-o e tente novamente.',
+  '35789': 'O serviço está temporariamente indisponível, tente novamente mais tarde.',
+  '35790': 'O tipo de cobrança da função atual é inválido. Atualize o software e tente novamente.',
+  '35791': 'Os parâmetros enviados são inválidos. Verifique e tente novamente',
+  '35792':
+    'O status de confirmação do código de leitura é anormal. Atualize o código QR e tente novamente',
+  '35793': 'O número de série da operação está anormal, tente novamente.',
+  '35795':
+    'O formato do código de identificação do dispositivo está incorreto, volte ao software e copie-o novamente.',
+  '35796': 'Este código de convite é inválido. Verifique e tente novamente',
+  '35797':
+    'A identificação atual do hardware do computador é inválida. Reinicie o software e tente novamente.',
+  '35798':
+    'As informações de identidade do WeChat não foram obtidas, entre novamente no miniprograma e tente novamente.',
+  '35799':
+    'A combinação de operações de gerenciamento atual não é suportada. Verifique e tente novamente',
+  '35800':
+    'As informações enviadas estão incompletas ou com formato incorreto. Verifique e tente novamente.',
+  '35801':
+    'O formato dos dados de sincronização está incorreto. Atualize o software e tente novamente.',
+  '35802': 'O ciclo de faturamento selecionado é inválido. Selecione novamente',
+  '35803': 'O código QR de login atual expirou. Atualize e leia o código novamente.',
+  '35804':
+    'O formato das informações pessoais enviadas está incorreto. Verifique e tente novamente',
+  '35805': 'Este método de login não é suportado no momento, use outros métodos de login.',
+  '35806': 'O canal de pagamento atual não suporta este pacote, altere a forma de pagamento',
+  '35807': 'A quantidade de compra está incorreta, escolha novamente',
+  '35808':
+    'As informações da área de serviço estão anormais. Faça login novamente e tente novamente.',
+  '35809':
+    'O status de liquidação atual não suporta confirmação de pagamento. Revise e aprove primeiro.',
+  '35810':
+    'A configuração do limite superior do dispositivo excede o intervalo permitido, digite novamente',
+  '35811': 'Os parâmetros de classificação são inválidos. Atualize a página e tente novamente.',
+  '35812': 'O parâmetro de status da conta é inválido. Verifique e tente novamente.',
+  '35813': 'O status da conta atual não suporta a mudança para o status de destino.',
+  '35814':
+    'O formato dos dados da etiqueta de sincronização está anormal. Tente novamente mais tarde.',
+  '35815': 'A cota de convites para este amigo se esgotou',
+  '35816': 'O estado da conta corrente é anormal e este resgate não é suportado por enquanto.',
+  '35817':
+    'O status da conta do autor do convite é anormal e esse resgate não é compatível no momento.',
+  '35818':
+    'De acordo com as especificações relevantes da plataforma, os usuários de celulares da Apple devem concluir a compra através do site oficial',
+  '35819':
+    'Há um conflito no status de pagamento deste pedido e o sistema reembolsará automaticamente o dinheiro da mesma forma.',
+  '35820': 'Falha ao obter a lista de dispositivos. Tente novamente mais tarde',
+  '35821': 'O login expirou, tente novamente.',
+  '35822': 'Tempo limite de login. Tente novamente.',
+  '35823':
+    'A identificação de hardware do computador atual não foi detectada. Reinicie o software e tente novamente.',
+  '35824': 'O dispositivo especificado não pertence à conta de destino',
+  '35825': 'O método de solicitação atual não é compatível. Atualize e tente novamente.',
+  '35826':
+    'As informações de assinatura estão incompletas, entre em contato com o atendimento ao cliente para verificação',
+  '35827': 'Nenhuma informação de login válida foi obtida. Atualize e tente novamente.',
+  '35828':
+    'O número de desvinculações de dispositivos de autoatendimento neste mês atingiu o limite máximo ({limit} vezes)',
+  '35829':
+    'O número de desvinculações de dispositivos de autoatendimento neste mês atingiu o limite máximo. Tente novamente no próximo mês ou entre em contato com o atendimento ao cliente.',
+  '35830': 'Você e este amigo já se convidaram e não podem ser resgatados novamente.',
+  '35831':
+    'O número de dispositivos de login na conta corrente atingiu o limite máximo. Escolha um dispositivo antigo para substituí-lo.',
+  '35832':
+    'O número de dispositivos de login na conta corrente atingiu o limite máximo. Remova primeiro um dispositivo antigo que não seja comumente usado.',
+  '35833': 'Falha na conexão de rede. Verifique as configurações de rede e tente novamente',
+  '35834': 'Nenhuma alteração detectada que precise ser salva',
+  '35835': 'Atualmente não há registros de comissões pendentes de liquidação',
+  '35836': 'Ainda não está logado, faça login primeiro',
+  '35837':
+    'A conta atual ainda não ativou as permissões da agência. Entre em contato com o administrador para ativá-lo antes de fazer login novamente.',
+  '35838': 'O registro não existe ou a conta corrente não tem permissão para acessá-lo.',
+  '35839': 'Falha no login de terceiros. Tente novamente ou altere o método de login',
+  '35840':
+    'Falha ao iniciar o login do navegador. Tente novamente mais tarde ou faça login usando o e-mail.',
+  '35841': 'O pedido foi pago, atualize para ver o status dos direitos',
+  '35842': 'O pedido foi fechado ou reembolsado. Se você quiser comprar, faça um novo pedido.',
+  '35843': 'O pedido não foi encontrado ou você não tem permissão para visualizá-lo',
+  '35844':
+    'O pedido foi recebido. Faça login no computador ou reivindique o dispositivo para ativar os benefícios.',
+  '35845':
+    'Os códigos de verificação são enviados com muita frequência. Aguarde {cooldown_seconds} segundos e tente novamente.',
+  '35846':
+    'Os códigos de verificação são enviados com muita frequência. Tente novamente mais tarde.',
+  '35847':
+    'O serviço de envio do código de verificação está temporariamente ocupado. Tente novamente mais tarde ou altere outros métodos de login.',
+  '35848': 'A senha expirou, obtenha-a novamente no computador.',
+  '35849': 'A senha é inválida ou não existe, obtenha-a novamente no computador.',
+  '35850':
+    'O produto selecionado foi retirado das prateleiras ou não existe. Atualize a página e selecione novamente.',
+  '35851': 'A operação é muito frequente. Tente novamente em 1 minuto.',
+  '35852': 'A operação é muito frequente. Tente novamente mais tarde.',
+  '35853': 'O pedido está sendo reembolsado e os benefícios não podem ser ativados repetidamente.',
+  '35854':
+    'A ativação atual do assento de login do computador falhou. Clique para tentar novamente ou atualize o código QR',
+  '35855': 'Você não pode usar seu próprio código de convite',
+  '35856': 'O e-mail com o código de verificação não foi enviado. Tente novamente mais tarde.',
+  '35857': 'Não foi possível enviar o código de verificação. Tente novamente mais tarde.',
+  '35858': 'O status de login expirou, faça login novamente',
+  '35859': 'O status de login expirou, faça login novamente',
+  '35860': 'A sessão de login não existe, faça login novamente',
+  '35861': 'A confirmação de login expirou. Atualize o código QR e leia o código novamente.',
+  '35862': 'O registro de liquidação correspondente não foi encontrado',
+  '35863': 'As licenças de dispositivo da conta de destino estão cheias e não podem ser alteradas.',
+  '35864': 'A conta de destino não existe ou está indisponível no momento',
+  '35865': 'Credenciais de login inválidas, faça login novamente e tente novamente',
+  '35866': 'As credenciais de login estão faltando, faça login novamente e tente novamente',
+  '35867': 'Falha ao desvincular o dispositivo. Tente novamente mais tarde.',
+  '35868':
+    'Esta operação ainda não é suportada. Atualize para a versão mais recente e tente novamente',
+  '35869': 'A operação não pode ser concluída temporariamente, tente novamente mais tarde',
+  '35870':
+    'A função atual ainda não está disponível para faturamento. Atualize o software e tente novamente.',
+  '35871': 'A conta foi reivindicada ou o status foi alterado. Atualize para ver',
+  '35872': 'A conta foi desconectada e não pode continuar.',
+  '35873': 'O status da conta corrente é anormal e a operação não pode ser continuada.',
+  '35874':
+    'A conta corrente foi bloqueada, entre em contato com o atendimento ao cliente para obter assistência',
+  '35875': 'As informações da conta correspondente não foram encontradas',
+  '35876':
+    'O status da conta atual não suporta reivindicação e fusão. Entre em contato com o atendimento ao cliente para processamento.',
+  '35877':
+    'Esta conta foi desativada. Se você tiver alguma dúvida, entre em contato com o atendimento ao cliente para obter assistência.',
+  '35878': 'Falha na verificação do código de verificação. Tente novamente',
+  '35879':
+    'Foi detectada uma solicitação de contabilidade duplicada. Atualize o saldo e tente novamente',
+  '35880': 'Os parâmetros de alteração da conta estão anormais. Tente novamente mais tarde.',
+  '35881':
+    'As informações dos ativos da conta não foram encontradas. Faça login novamente e tente novamente',
+  '35882': 'Falha no login do WeChat, entre novamente no miniprograma e tente novamente',
+  '35883':
+    'O código QR de login não pode ser gerado temporariamente. Clique em atualizar para tentar novamente.',
+  '35884':
+    'O limite de pagamento do WeChat atingiu o limite máximo este mês e será restaurado no dia 1º do próximo mês',
+  '35885': 'A operação não pode ser concluída temporariamente. Tente novamente mais tarde ({code})',
   '36052': 'Biblioteca de design UI/UX',
   '36059': '03-Token de Design e Variáveis',
   '36063': '03-Ilustrações e materiais adesivos',

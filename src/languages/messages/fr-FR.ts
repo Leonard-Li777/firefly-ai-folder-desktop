@@ -1785,7 +1785,6 @@ export default {
   '8867': 'Exporter le répertoire virtuel (unique)',
   '8868': 'Exporter le répertoire réel (unique)',
   '8870': "Date d'analyse",
-  '8871': 'API indisponible',
   '8873': 'La transaction a échoué et les pièces déduites ont été restituées. Raison: {reason}',
   '8937': 'Aperçu natif',
   '8938': 'Rendu instantané',
@@ -2319,7 +2318,6 @@ export default {
   '10919': "Lien d'invitation copié",
   '10920': 'Échec de la copie',
   '10922': "Échange réussi ! {amount} crédits d'analyse de fichiers ont été ajoutés",
-  '10925': "L'échange a échoué",
   '10926': 'Règles du Firecores',
   '10928': 'Obtenez des Firecores',
   '10930': 'Flux de revenus et de dépenses',
@@ -10746,8 +10744,6 @@ export default {
   '31708':
     "Êtes-vous sûr de vouloir dissocier cette machine ? Après la dissociation, la machine doit scanner à nouveau le code QR pour obtenir l'autorisation d'utiliser tous les droits.",
   '31709': 'La machine a été déliée avec succès',
-  '31710': 'Échec de la dissociation, veuillez réessayer',
-  '31711': 'La connexion réseau a échoué, veuillez vérifier le réseau et réessayer',
   '31712': 'Délier...',
   '31713': 'Dissocier cette machine',
   '31714': "Veuillez saisir un code d'invitation valide à 8 ou 16 chiffres",
@@ -11008,48 +11004,12 @@ export default {
   '32085': '4,2 points',
   '32086': "Prototype d'interface de console.png",
   '32087': '4,8 points',
-  '32089': 'Le réseau est hors service, veuillez cliquer pour réessayer.',
-  '32090': "Ce code d'invitation n'est pas valide, veuillez vérifier et réessayer",
-  '32091': "Vous ne pouvez pas utiliser votre propre code d'invitation",
-  '32092': 'Vous et cet ami vous êtes déjà invités et ne pourrez plus être échangés.',
-  '32093': "Ce compte a déjà utilisé la qualification d'invitation",
-  '32094':
-    "L'appareil actuel a déjà utilisé la récompense d'invitation ou est associé à l'appareil de l'autre partie. Ce rachat n'est actuellement pas pris en charge.",
-  '32095': "Le quota d'invitations pour cet ami a été épuisé",
-  '32096': 'Le code de vérification est incorrect, veuillez le saisir à nouveau',
-  '32097': "Le code de vérification de l'e-mail a expiré, veuillez le récupérer à nouveau",
-  '32098':
-    'Le statut de connexion au code QR WeChat a expiré, veuillez scanner le code QR pour vous reconnecter.',
-  '32099':
-    "L'opération est trop fréquente ou le nombre de tentatives a atteint la limite supérieure. Veuillez scanner à nouveau le code pour l'obtenir.",
-  '32100': "Il y a trop d'erreurs de code de vérification. Veuillez réessayer plus tard.",
-  '32101':
-    'Cette adresse e-mail a été liée à un autre compte. Veuillez modifier votre adresse e-mail et réessayer.',
-  '32102':
-    "Le nombre de périphériques de connexion sous le compte d'ordinateur actuel a atteint la limite supérieure. Veuillez d'abord supprimer un ancien appareil qui n'est pas couramment utilisé.",
-  '32103': 'Le statut de connexion a expiré, veuillez vous reconnecter',
-  '32104': "Le statut du compte est anormal et ce rachat n'est pas pris en charge pour le moment.",
-  '32105': 'Le système est occupé, veuillez réessayer plus tard',
-  '32106': "L'opération est trop fréquente, veuillez réessayer dans 1 minute.",
-  '32107': 'Identification actuelle du matériel informatique non détectée',
-  '32108':
-    "Le code QR actuel est en cours de confirmation par d'autres téléphones mobiles, veuillez patienter ou cliquer pour actualiser le code QR",
-  '32109':
-    'Veuillez utiliser une adresse e-mail personnelle commune. Les adresses e-mail temporaires ou jetables ne sont pas prises en charge pour le moment.',
-  '32110':
-    "L'activation actuelle du siège de connexion à l'ordinateur a échoué. Veuillez cliquer pour réessayer ou actualiser le code QR.",
-  '32111':
-    "Le nombre de remplacements en libre-service ce mois-ci est épuisé. Veuillez remplacer l'ancien ordinateur inactif depuis plus de 90 jours ou contacter le service client.",
   '32112': "Liaison de l'appareil WeChat réussie !",
-  '32113': 'Le code QR a expiré, veuillez cliquer pour actualiser le code QR et réessayer.',
   '32114': 'Veuillez saisir une adresse e-mail correctement formatée',
   '32115':
     'Le code de vérification a été envoyé à votre adresse e-mail, veuillez le vérifier attentivement',
-  '32116':
-    'Le statut de numérisation du code WeChat a expiré, veuillez scanner le code pour vous reconnecter',
   '32117':
     "Activation du compte réussie ! La récompense de l'invitation d'ami a été envoyée sur votre compte",
-  '32118': "Le code d'invitation n'est pas valide",
   '32119': "L'activation du compte a réussi, mais {msg}",
   '32120': "Activation du compte et liaison de l'appareil réussies !",
   '32121':
@@ -11103,21 +11063,11 @@ export default {
   '32163': 'Synchronisation des actifs des membres et saisie du logiciel...',
   '32164': "Remplacement de l'appareil réussi, connexion terminée !",
   '32165': "La récompense de l'invitation d'ami a été utilisée avec succès !",
-  '32166': "L'échange de récompenses d'invitation ne prend pas effet",
   '32167': 'Le changement de liaison a réussi, mais {msg}',
-  '32169': 'Anomalie de connexion réseau, veuillez réessayer',
   '32170': 'Heure inconnue',
   '32171': "Veuillez d'abord sélectionner un ancien ordinateur qui doit être remplacé",
   '32172':
     "L'appareil a été verrouillé par la politique de l'entreprise et ne peut pas être remplacé par le libre-service",
-  '32173':
-    "L'appareil sélectionné a été dissocié et la liste des appareils est en cours d'actualisation pour vous...",
-  '32174': 'Le périphérique cible a été verrouillé et la liaison en libre-service est interdite.',
-  '32175':
-    'Le nombre de remplacements en libre-service ce mois-ci est épuisé. Seuls les anciens ordinateurs inactifs depuis plus de 90 jours peuvent être remplacés ou contacter le service client.',
-  '32176':
-    "Le système est occupé et d'autres appareils sont modifiés en même temps. Veuillez réessayer plus tard.",
-  '32178': 'Échec de la modification de la liaison, veuillez réessayer',
   '32181': 'Lecture de la liste des appareils liés...',
   '32182': 'Recharger',
   '32186': 'Ordinateurs couramment utilisés',
@@ -11390,47 +11340,9 @@ export default {
   '33321':
     "Veuillez vous rendre sur Firefly AI ​​Engine pour télécharger les modèles d'IA et les composants informatiques requis. Une fois l'installation terminée, revenez ici et elle sera automatiquement prête. L'ensemble du processus s'exécutera localement et hors ligne pour protéger la confidentialité des données.",
   '33322': 'Ouverture du moteur Firefly AI...',
-  '33323': 'La connexion actuelle a expiré, veuillez vous reconnecter',
-  '33324':
-    "L'état actuel du compte est anormal, veuillez vous reconnecter ou contacter le service client pour obtenir de l'aide.",
-  '33325':
-    "L'appareil sélectionné n'a plus été lié. Veuillez actualiser la liste des appareils et réessayer.",
-  '33326': 'Le paramètre de requête est anormal, veuillez réessayer plus tard.',
-  '33327': 'Le service est temporairement anormal, veuillez réessayer plus tard.',
-  '33328': "Impossible d'obtenir la liste des appareils liés, veuillez réessayer",
-  '33329':
-    "Le service de gestion des sièges d'appareil n'est pas encore prêt, veuillez réessayer plus tard.",
   '33330': 'Connectez-vous avec un autre compte',
-  '33331': 'Le réseau est hors service, veuillez réessayer plus tard.',
-  '33332':
-    'Veuillez utiliser votre adresse e-mail personnelle ou professionnelle habituelle. Les adresses e-mail temporaires ne sont pas prises en charge pour le moment.',
-  '33333':
-    'Cet e-mail est actuellement indisponible, veuillez passer à un autre e-mail ou méthode de connexion',
-  '33334': 'Ce compte a été déconnecté et ne peut plus être connecté',
-  '33335':
-    "Ce compte a été désactivé. Si vous avez des questions, veuillez contacter le service client pour obtenir de l'aide.",
-  '33336':
-    "Cette adresse e-mail a été utilisée par un autre compte. Veuillez utiliser la méthode de connexion d'origine ou contacter le service client pour obtenir de l'aide.",
-  '33337':
-    "Cette méthode de connexion est en conflit avec le compte existant. Veuillez utiliser la méthode de connexion d'origine ou contacter le service client pour obtenir de l'aide.",
-  '33338':
-    "L'email du compte n'est pas obtenu. Veuillez utiliser le code de vérification de l'e-mail ou modifier d'autres méthodes de connexion.",
-  '33339': 'La connexion a expiré, veuillez vous reconnecter',
   '33340': 'La connexion est en cours de traitement, veuillez patienter.',
-  '33341': 'Les codes de vérification sont envoyés trop fréquemment, veuillez réessayer plus tard.',
-  '33343': "Connexion non terminée, veuillez réessayer ou vous connecter d'une autre manière",
-  '33344':
-    "L'appareil actuel a été verrouillé par un autre compte. Veuillez changer d'appareil ou contacter l'administrateur pour obtenir de l'aide.",
-  '33345':
-    "La connexion rapide du navigateur est limitée par l'environnement système actuel. Veuillez plutôt utiliser le code de vérification de l'e-mail ci-dessous pour vous connecter.",
-  '33346': "Le code de vérification est incorrect ou expiré, veuillez l'obtenir à nouveau",
-  '33347':
-    "L'adresse e-mail actuellement saisie n'est pas cohérente avec l'adresse e-mail utilisée pour obtenir le code de vérification. Veuillez vérifier et réessayer.",
-  '33348':
-    "Le nombre d'appareils de connexion sous le compte actuel a atteint la limite supérieure. Veuillez d'abord supprimer un ancien appareil qui n'est pas couramment utilisé.",
   '33349': 'Connexion réussie !',
-  '33350': "Le service de connexion n'est pas encore prêt, veuillez réessayer plus tard.",
-  '33351': 'Veuillez saisir le code de vérification à 6 chiffres',
   '33352': 'Compte de connexion',
   '33353': 'Connectez-vous pour synchroniser vos avantages sur plusieurs appareils',
   '33354': 'Continuer avec un compte Google',
@@ -11840,9 +11752,6 @@ export default {
   '35369': 'Pas encore connecté',
   '35370': "Activer à l'aide du code d'autorisation hors ligne de l'entreprise",
   '35498': "L'ancien répertoire du plug-in a été nettoyé et l'espace {size} a été libéré",
-  '35499': "L'interface de liaison de périphérique n'est pas prête",
-  '35500':
-    "La génération du code QR WeChat n'est pas terminée, veuillez cliquer sur Actualiser pour réessayer.",
   '35586': 'Procéder à la sortie et annuler la migration',
   '35587': 'Continuer à courir',
   '35588': 'Migration du répertoire des plugins',
@@ -11866,10 +11775,262 @@ export default {
   '35616': "Le résultat de l'extraction du cadre n'est pas valide WebP",
   '35625':
     "Le stockage local est en cours d'initialisation. Veuillez patienter un moment et cliquez sur Réessayer.",
-  '35626':
-    "Le service d'envoi du code de vérification est temporairement occupé. Il est recommandé de se connecter directement via Google ou GitHub.",
   '35639':
     "La connexion est réussie, mais le format du code d'invitation n'est pas valide. Vous pouvez le saisir à nouveau dans les règles de Firefox.",
+  '35719': 'Le réseau est hors service, veuillez réessayer plus tard.',
+  '35720':
+    "L'autorisation de connexion est incomplète ou aucun droit d'accès n'est disponible, veuillez réessayer",
+  '35721':
+    "Vous ne pouvez demander un retrait d'espèces qu'une fois que la commission de règlement atteint {min_amount} yuans.",
+  '35722': "La commission à régler n'atteint pas le seuil minimum de retrait",
+  '35723':
+    "L'autorisation actuelle de l'agent n'est pas activée ou a été suspendue. Veuillez contacter l'administrateur pour le traitement.",
+  '35724':
+    "Échec de la génération du code de connexion de l'agent, veuillez actualiser la page et réessayer",
+  '35725': 'Le code QR de connexion a expiré, veuillez actualiser la page et réessayer',
+  '35726': "Le code QR de connexion n'est pas valide, veuillez actualiser la page et réessayer.",
+  '35727': 'Le code QR de connexion a été utilisé, veuillez actualiser la page et réessayer',
+  '35728':
+    "L'autorisation actuelle de l'agent a expiré, veuillez contacter l'administrateur pour la renouveler.",
+  '35729': "J'ai demandé le retrait ce mois-ci, veuillez réessayer le mois prochain",
+  '35730':
+    "Le service de fusion de comptes n'est pas encore prêt, veuillez contacter le service client pour le traitement.",
+  '35731': "L'appareil a été réclamé et il n'est pas nécessaire de répéter l'opération",
+  '35732': "Ce compte a déjà utilisé la qualification d'invitation",
+  '35733':
+    "L'enregistrement de paiement correspondant n'a pas été trouvé, veuillez actualiser et réessayer.",
+  '35734':
+    "Le processus de connexion a été modifié, veuillez l'opérer à nouveau selon l'interface actuelle.",
+  '35735': "Échec de la liaison de l'appareil, veuillez réessayer plus tard",
+  '35736':
+    "Le code QR de connexion est en cours de confirmation par d'autres comptes WeChat. Veuillez actualiser le code QR et réessayer.",
+  '35737':
+    'Le code QR de connexion a été utilisé, veuillez actualiser et scanner à nouveau le code.',
+  '35738':
+    'Échec de la génération du code de connexion, veuillez cliquer sur Actualiser pour réessayer.',
+  '35739': 'Le code QR de connexion a expiré, veuillez actualiser le code QR',
+  '35740': 'Le statut du code QR de connexion a expiré, veuillez actualiser et réessayer.',
+  '35741':
+    "Le code QR de connexion n'est pas valide, veuillez actualiser et scanner à nouveau le code.",
+  '35742':
+    'Le statut de connexion pour scanner le code QR a expiré, veuillez scanner à nouveau le code QR',
+  '35743':
+    "La connexion rapide du navigateur est limitée par l'environnement système actuel. Veuillez plutôt utiliser le code de vérification de l'e-mail pour vous connecter.",
+  '35744': 'Traitement en cours, veuillez patienter.',
+  '35745': "Le code de réclamation a été utilisé, veuillez l'actualiser sur l'ordinateur.",
+  '35746':
+    "Le code de réclamation a expiré ou n'est pas valide. Veuillez l'actualiser sur l'ordinateur.",
+  '35747': "Veuillez saisir un code de réclamation d'appareil valide",
+  '35748':
+    'Les paramètres de fusion de comptes sont anormaux, veuillez contacter le service client pour le traitement.',
+  '35749':
+    "L'autorisation a été confirmée sur le téléphone mobile et la connexion est en cours de synchronisation. Veuillez patienter un moment.",
+  '35750': 'Cette opération a déjà été soumise, merci de ne pas la répéter',
+  '35751':
+    'La version actuelle est trop ancienne, veuillez mettre à jour vers la dernière version et réessayer',
+  '35752': 'Le système est occupé, veuillez cliquer sur Actualiser pour réessayer.',
+  '35753': 'Le système est occupé, veuillez réessayer plus tard',
+  '35754': 'La configuration du service est anormale, veuillez réessayer plus tard.',
+  '35755': "Le service n'est pas encore prêt, veuillez contacter le service client.",
+  '35756': 'La configuration du système est anormale, veuillez contacter le service client.',
+  '35757':
+    "Le nombre d'opérations d'aujourd'hui a atteint la limite supérieure. Veuillez réessayer demain.",
+  '35758':
+    "L'ordinateur actuel a participé à l'événement d'invitation de nouvel utilisateur et ne prend pas en charge les rachats répétés.",
+  '35759':
+    "L'appareil actuel est associé au compte de l'autre partie et cet échange d'invitation n'est actuellement pas pris en charge.",
+  '35760':
+    "Cet appareil est un appareil verrouillé hors ligne d'entreprise et ne prend pas en charge la dissociation ou le remplacement en libre-service. Veuillez contacter l'administrateur pour le traitement.",
+  '35761':
+    "L'appareil actuel a été verrouillé par un autre compte d'entreprise. Veuillez changer d'appareil ou contacter l'administrateur pour obtenir de l'aide.",
+  '35762': "L'appareil n'est actuellement pas lié à un compte",
+  '35763': "L'enregistrement de l'appareil n'a pas été trouvé ou l'appareil a été dissocié",
+  '35764':
+    "L'appareil cible n'est pas associé à un compte valide, veuillez contacter le service client pour obtenir de l'aide.",
+  '35765': 'La liste des appareils liés à ce compte a changé. Veuillez actualiser et réessayer.',
+  '35766': "L'ordinateur actuel n'est plus lié, veuillez vous reconnecter",
+  '35767':
+    'Veuillez utiliser votre adresse e-mail personnelle ou professionnelle habituelle. Les adresses e-mail temporaires ne sont pas prises en charge pour le moment.',
+  '35768':
+    'Si un double paiement est détecté, le système vous remboursera automatiquement le montant excédentaire.',
+  '35769':
+    "Cette adresse e-mail a été utilisée par un autre compte. Veuillez modifier votre adresse e-mail ou utiliser la méthode de connexion d'origine.",
+  '35770':
+    "L'adresse e-mail actuellement saisie n'est pas cohérente avec l'adresse e-mail utilisée pour obtenir le code de vérification. Veuillez vérifier et réessayer.",
+  '35771': "Le code de vérification de l'e-mail a expiré, veuillez le récupérer à nouveau",
+  '35772': 'Le code de vérification est incorrect. Vous pouvez essayer {remaining} plusieurs fois.',
+  '35773': 'Le code de vérification est incorrect, veuillez le saisir à nouveau',
+  '35774':
+    'Le code de vérification a été utilisé incorrectement à de trop nombreuses reprises. Veuillez obtenir à nouveau le code de vérification.',
+  '35775':
+    "L'email du compte n'est pas obtenu. Veuillez utiliser le code de vérification de l'e-mail ou modifier d'autres méthodes de connexion.",
+  '35776':
+    'Cet e-mail est actuellement indisponible, veuillez passer à un autre e-mail ou méthode de connexion',
+  '35777':
+    "L'achat de la version entreprise hors ligne doit être lié au code d'identification de l'ordinateur cible. Veuillez l'obtenir dans le logiciel et réessayer.",
+  '35778':
+    "Le bon d'achat a expiré, veuillez revenir sur le site officiel ou sur le logiciel pour l'obtenir à nouveau.",
+  '35779':
+    "Le bon d'achat n'est pas valide, veuillez revenir sur le site officiel ou le logiciel et le rouvrir.",
+  '35780':
+    "Le nombre de remplacements en libre-service ce mois-ci est épuisé. Veuillez remplacer l'ancien ordinateur inactif depuis plus de 90 jours ou contacter le service client.",
+  '35781':
+    "L'ancien appareil sélectionné n'est pas valide ou n'est plus lié. Veuillez actualiser la liste et réessayer.",
+  '35782': "La vérification de l'autorisation de connexion a échoué, veuillez réessayer",
+  '35783': "Le compte courant n'a pas l'autorisation d'effectuer cette opération",
+  '35784': 'Cette commande a déjà été soumise, veuillez ne pas passer une autre commande',
+  '35785':
+    "Actuellement, WeChat ID est lié à d’autres comptes indépendants. Pour éviter l'écrasement des données, veuillez contacter le service client pour gérer la fusion.",
+  '35786':
+    "Cette méthode de connexion est en conflit avec le compte existant. Veuillez utiliser la méthode de connexion d'origine ou contacter le service client pour obtenir de l'aide.",
+  '35787': 'La synchronisation des informations du compte a échoué. Veuillez réessayer plus tard.',
+  '35788': 'Le solde de Yinghuo est insuffisant, veuillez le reconstituer et réessayer.',
+  '35789': 'Le service est temporairement indisponible, veuillez réessayer plus tard.',
+  '35790':
+    "Le type de facturation de fonction actuel n'est pas valide, veuillez mettre à jour le logiciel et réessayer.",
+  '35791': 'Les paramètres soumis ne sont pas valides, veuillez vérifier et réessayer',
+  '35792':
+    "L'état de confirmation du code de numérisation est anormal, veuillez actualiser le code QR et réessayer",
+  '35793': "Le numéro de série de l'opération est anormal, veuillez réessayer.",
+  '35795':
+    "Le format du code d'identification de l'appareil est incorrect, veuillez revenir au logiciel et le copier à nouveau.",
+  '35796': "Ce code d'invitation n'est pas valide, veuillez vérifier et réessayer",
+  '35797':
+    "L'identification actuelle du matériel informatique n'est pas valide, veuillez redémarrer le logiciel et réessayer.",
+  '35798':
+    "Les informations d'identité WeChat n'ont pas été obtenues, veuillez entrer à nouveau dans le mini-programme et réessayer.",
+  '35799':
+    "La combinaison d'opérations de gestion actuelle n'est pas prise en charge, veuillez vérifier et réessayer",
+  '35800':
+    'Les informations soumises sont incomplètes ou ont un format incorrect, veuillez vérifier et réessayer.',
+  '35801':
+    'Le format des données de synchronisation est incorrect, veuillez mettre à jour le logiciel et réessayer.',
+  '35802':
+    "Le cycle de facturation sélectionné n'est pas valide, veuillez le sélectionner à nouveau",
+  '35803':
+    'Le code QR de connexion actuel a expiré, veuillez actualiser et scanner à nouveau le code.',
+  '35804':
+    'Le format des informations personnelles soumises est incorrect, veuillez vérifier et réessayer',
+  '35805':
+    "Cette méthode de connexion n'est pas prise en charge pour le moment, veuillez utiliser d'autres méthodes de connexion.",
+  '35806':
+    'Le canal de paiement actuel ne prend pas en charge ce package, veuillez modifier le mode de paiement',
+  '35807': 'La quantité achetée est incorrecte, veuillez choisir à nouveau',
+  '35808':
+    'Les informations sur la zone de service sont anormales, veuillez vous reconnecter et réessayer.',
+  '35809':
+    "L'état actuel du règlement ne prend pas en charge la confirmation du paiement. Veuillez d'abord l'examiner et l'approuver.",
+  '35810':
+    "Le paramètre de limite supérieure de l'appareil dépasse la plage autorisée, veuillez la saisir à nouveau.",
+  '35811': 'Les paramètres de tri ne sont pas valides, veuillez actualiser la page et réessayer.',
+  '35812': "Le paramètre d'état du compte n'est pas valide, veuillez vérifier et réessayer.",
+  '35813': 'Le statut actuel du compte ne prend pas en charge le passage au statut cible.',
+  '35814':
+    'Le format des données de la balise de synchronisation est anormal, veuillez réessayer plus tard.',
+  '35815': "Le quota d'invitations pour cet ami a été épuisé",
+  '35816':
+    "Le statut du compte courant est anormal et ce rachat n'est pas pris en charge pour le moment.",
+  '35817':
+    "Le statut du compte de l'invitant est anormal et cet échange n'est pas pris en charge pour le moment.",
+  '35818':
+    "Selon les spécifications de la plate-forme concernée, les utilisateurs de téléphones mobiles Apple doivent finaliser l'achat via le site officiel.",
+  '35819':
+    "Il y a un conflit dans le statut de paiement de cette commande et le système remboursera automatiquement l'argent de la même manière.",
+  '35820': "Échec de l'obtention de la liste des appareils, veuillez réessayer plus tard",
+  '35821': 'La connexion a expiré, veuillez réessayer.',
+  '35822': 'Délai de connexion expiré, veuillez réessayer.',
+  '35823':
+    "L'identification matérielle de l'ordinateur actuel n'a pas été détectée. Veuillez redémarrer le logiciel et réessayer.",
+  '35824': "L'appareil spécifié n'appartient pas au compte cible",
+  '35825':
+    "La méthode de requête actuelle n'est pas prise en charge, veuillez actualiser et réessayer.",
+  '35826':
+    "Les informations d'abonnement sont incomplètes, veuillez contacter le service client pour vérification",
+  '35827':
+    "Aucune information de connexion valide n'a été obtenue, veuillez actualiser et réessayer.",
+  '35828':
+    "Le nombre de dissociations d'appareils en libre-service ce mois-ci a atteint la limite supérieure ({limit} fois)",
+  '35829':
+    'Le nombre de déconnexions d’appareils libre-service ce mois-ci a atteint la limite supérieure. Veuillez réessayer le mois prochain ou contacter le service client.',
+  '35830': 'Vous et cet ami vous êtes déjà invités et ne pourrez plus être échangés.',
+  '35831':
+    "Le nombre d'appareils de connexion sous le compte actuel a atteint la limite supérieure. Veuillez choisir un ancien appareil pour le remplacer.",
+  '35832':
+    "Le nombre d'appareils de connexion sous le compte actuel a atteint la limite supérieure. Veuillez d'abord supprimer un ancien appareil qui n'est pas couramment utilisé.",
+  '35833': 'La connexion réseau a échoué, veuillez vérifier les paramètres réseau et réessayer',
+  '35834': 'Aucune modification détectée nécessitant une sauvegarde',
+  '35835': "Il n'y a actuellement aucun enregistrement de commission en attente de règlement",
+  '35836': "Pas encore connecté, veuillez d'abord vous connecter",
+  '35837':
+    "Le compte actuel n'a pas encore activé les autorisations de l'agence. Veuillez contacter l'administrateur pour l'activer avant de vous reconnecter.",
+  '35838': "L'enregistrement n'existe pas ou le compte courant n'est pas autorisé à y accéder.",
+  '35839': 'La connexion tierce a échoué. Veuillez réessayer ou modifier la méthode de connexion.',
+  '35840':
+    'Échec de la connexion au navigateur. Veuillez réessayer plus tard ou connectez-vous plutôt par e-mail.',
+  '35841': "La commande a été payée, veuillez actualiser pour voir l'état des droits",
+  '35842':
+    'La commande a été clôturée ou remboursée. Si vous souhaitez acheter, veuillez passer une nouvelle commande.',
+  '35843': "La commande n'a pas été trouvée ou vous n'êtes pas autorisé à la consulter",
+  '35844':
+    "La commande a été reçue. Veuillez vous connecter sur l'ordinateur ou réclamer l'appareil pour activer les avantages.",
+  '35845':
+    'Les codes de vérification sont envoyés trop fréquemment. Veuillez patienter {cooldown_seconds} secondes et réessayer.',
+  '35846': 'Les codes de vérification sont envoyés trop fréquemment, veuillez réessayer plus tard.',
+  '35847':
+    "Le service d'envoi du code de vérification est temporairement occupé. Veuillez réessayer plus tard ou modifier d'autres méthodes de connexion.",
+  '35848': "Le mot de passe a expiré, veuillez le récupérer à nouveau sur l'ordinateur.",
+  '35849':
+    "Le mot de passe n'est pas valide ou n'existe pas, veuillez le récupérer sur l'ordinateur.",
+  '35850':
+    "Le produit sélectionné a été retiré des rayons ou n'existe pas. Veuillez actualiser la page et sélectionner à nouveau.",
+  '35851': "L'opération est trop fréquente, veuillez réessayer dans 1 minute.",
+  '35852': "L'opération est trop fréquente, veuillez réessayer plus tard.",
+  '35853':
+    'La commande est en cours de remboursement et les avantages ne peuvent pas être activés à plusieurs reprises.',
+  '35854':
+    "L'activation actuelle du siège de connexion à l'ordinateur a échoué. Veuillez cliquer pour réessayer ou actualiser le code QR.",
+  '35855': "Vous ne pouvez pas utiliser votre propre code d'invitation",
+  '35856': "L'e-mail du code de vérification n'a pas pu être envoyé, veuillez réessayer plus tard.",
+  '35857': "Le code de vérification n'a pas pu être envoyé, veuillez réessayer plus tard.",
+  '35858': 'Le statut de connexion a expiré, veuillez vous reconnecter',
+  '35859': 'Le statut de connexion a expiré, veuillez vous reconnecter',
+  '35860': "La session de connexion n'existe pas, veuillez vous reconnecter",
+  '35861':
+    'La confirmation de connexion a expiré, veuillez actualiser le code QR et scanner à nouveau le code.',
+  '35862': "L'enregistrement de règlement correspondant n'a pas été trouvé",
+  '35863': "Les sièges d'appareil du compte cible sont pleins et ne peuvent pas être modifiés.",
+  '35864': "Le compte cible n'existe pas ou est actuellement indisponible",
+  '35865': 'Identifiants de connexion invalides, veuillez vous reconnecter et réessayer',
+  '35866': 'Les identifiants de connexion sont manquants, veuillez vous reconnecter et réessayer',
+  '35867': "Échec de la dissociation de l'appareil. Veuillez réessayer plus tard.",
+  '35868':
+    "Cette opération n'est pas encore prise en charge, veuillez mettre à jour vers la dernière version et réessayer",
+  '35869': "L'opération ne peut pas être terminée temporairement, veuillez réessayer plus tard",
+  '35870':
+    "La fonction actuelle n'est pas encore disponible pour la facturation. Veuillez mettre à jour le logiciel et réessayer.",
+  '35871': 'Le compte a été réclamé ou le statut a changé, veuillez actualiser pour voir',
+  '35872': 'Le compte a été déconnecté et ne peut pas être continué.',
+  '35873': "L'état du compte courant est anormal et l'opération ne peut pas être poursuivie.",
+  '35874':
+    "Le compte courant a été verrouillé, veuillez contacter le service client pour obtenir de l'aide",
+  '35875': "Les informations de compte correspondantes n'ont pas été trouvées",
+  '35876':
+    "L'état actuel du compte ne prend pas en charge la réclamation et la fusion, veuillez contacter le service client pour le traitement.",
+  '35877':
+    "Ce compte a été désactivé. Si vous avez des questions, veuillez contacter le service client pour obtenir de l'aide.",
+  '35878': 'La vérification du code de vérification a échoué, veuillez réessayer',
+  '35879': 'Demande comptable en double détectée, veuillez actualiser le solde et réessayer',
+  '35880': 'Les paramètres de modification du compte sont anormaux, veuillez réessayer plus tard.',
+  '35881':
+    'Les informations sur les actifs du compte sont introuvables. Veuillez vous reconnecter et réessayer.',
+  '35882':
+    'La connexion à WeChat a échoué, veuillez entrer à nouveau dans le mini-programme et réessayer',
+  '35883':
+    'Le code QR de connexion ne peut pas être généré temporairement, veuillez cliquer sur Actualiser pour réessayer.',
+  '35884':
+    'La limite de paiement WeChat a atteint la limite supérieure ce mois-ci et sera rétablie le 1er du mois prochain',
+  '35885':
+    "L'opération ne peut pas être terminée temporairement, veuillez réessayer plus tard ({code})",
   '36052': 'Bibliothèque de conception UI/UX',
   '36059': '03-Jeton de conception et variables',
   '36063': "03-Illustrations et matériel d'autocollants",

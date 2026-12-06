@@ -60,7 +60,8 @@ vi.mock('@app/languages', () => ({
 
 vi.mock('@src/languages', () => ({
   t: (k: string) => k,
-  default: { activeLanguage: 'zh-CN' }
+  default: { activeLanguage: 'zh-CN' },
+  i18nScope: { activeLanguage: 'zh-CN' }
 }))
 
 vi.mock('canvas-confetti', () => ({
@@ -472,7 +473,7 @@ describe('Ticket 04: 双区登录 Tab、离线授权后置锁区闭环与动态�
       fireEvent.click(await screen.findByTestId('intl-oauth-google-btn'))
 
       await waitFor(() => {
-        expect(toastErrSpy).toHaveBeenCalledWith('区域确认失败，请稍后重试')
+        expect(toastErrSpy).toHaveBeenCalledWith('服务暂时不可用，请稍后重试')
       })
       expect(screen.queryByTestId('bind-success-badge')).toBeNull()
       expect(onOpenChange).not.toHaveBeenCalledWith(false)
