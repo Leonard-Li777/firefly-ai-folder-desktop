@@ -240,6 +240,12 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
     const latestNews = (config?.LATEST_NEWS as LatestNewsItem[]) || []
     const [isNewsDropdownOpen, setIsNewsDropdownOpen] = useState(false)
     const headerRef = useRef<HTMLElement | null>(null)
+    const hubRowRef = useRef<HTMLDivElement | null>(null)
+    const hubRef = useRef<HTMLDivElement | null>(null)
+    const stepperWrapperRef = useRef<HTMLDivElement | null>(null)
+    const [stepperAvailableWidth, setStepperAvailableWidth] = useState<number | undefined>(
+      undefined
+    )
 
     const STEPS: Step[] = [
       { key: 'real', label: t('真实目录'), path: '/real-directory', icon: 'folder' },
@@ -311,6 +317,68 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
       updateWrapState()
       return observeElementResize(headerEl, updateWrapState)
     }, [])
+
+    // 计算第二排 Hub 中分配给 Stepper 的真实可用宽度（扣除目录选择器、齿轮、分隔线与搜索框最小宽度），
+    // 使 Stepper 在宽度不足时优先隐藏编号与图标，且窗口拉宽时可无滞后回弹恢复
+    useEffect(() => {
+      const hubRowEl = hubRowRef.current
+      const hubEl = hubRef.current
+      const stepperWrapperEl = stepperWrapperRef.current
+      const searchEl = searchContainerRef.current
+      if (!hubRowEl || !hubEl || !stepperWrapperEl || !searchEl) return
+
+      const updateStepperAvailableWidth = () => {
+        const rowWidth = hubRowEl.clientWidth
+        if (rowWidth <= 0) return
+
+        const rowStyle = window.getComputedStyle(hubRowEl)
+        const rowPadX =
+          (parseFloat(rowStyle.paddingLeft) || 0) + (parseFloat(rowStyle.paddingRight) || 0)
+        const rowGap = parseFloat(rowStyle.columnGap) || parseFloat(rowStyle.gap) || 0
+
+        const hubStyle = window.getComputedStyle(hubEl)
+        const hubGap = parseFloat(hubStyle.columnGap) || parseFloat(hubStyle.gap) || 0
+
+        let nonStepperWidth = 0
+        let siblingCount = 0
+        for (const child of Array.from(hubEl.children)) {
+          if (child === stepperWrapperEl) continue
+          nonStepperWidth += (child as HTMLElement).offsetWidth
+          siblingCount += 1
+        }
+        const hubGapsWidth = siblingCount * hubGap
+
+        const wrapperStyle = window.getComputedStyle(stepperWrapperEl)
+        const wrapperPadX =
+          (parseFloat(wrapperStyle.paddingLeft) || 0) + (parseFloat(wrapperStyle.paddingRight) || 0)
+
+        const searchStyle = window.getComputedStyle(searchEl)
+        const searchMinWidth = parseFloat(searchStyle.minWidth) || 0
+
+        const available = Math.max(
+          0,
+          Math.floor(
+            rowWidth -
+              rowPadX -
+              rowGap -
+              searchMinWidth -
+              nonStepperWidth -
+              hubGapsWidth -
+              wrapperPadX
+          )
+        )
+        setStepperAvailableWidth(prev => (prev !== available ? available : prev))
+      }
+
+      updateStepperAvailableWidth()
+      const unobserveRow = observeElementResize(hubRowEl, updateStepperAvailableWidth)
+      const dirEl = dropdownRef.current
+      const unobserveDir = dirEl ? observeElementResize(dirEl, updateStepperAvailableWidth) : null
+      return () => {
+        unobserveRow()
+        unobserveDir?.()
+      }
+    }, [currentWorkspaceDirectory?.name, activeLanguage, dropdownRef])
 
     // 全局点击外部关闭逻辑（第二层保险：处理点击页面主体、侧边栏等非 Header 区域）
     useEffect(() => {
@@ -557,9 +625,13 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
 
         {/* 第二排：拉通背景、无圆角的统一 Hub 与弹性宽度自适应搜索框 */}
         {/* 拖拽：本排不整体设 no-drag，条带空白处继承 header 的 drag；仅 Hub 与搜索框各自 no-drag */}
-        <div className="flex items-center w-full min-w-0 gap-3 sm:gap-4 md:gap-6 px-3 sm:px-4 py-1.5 border-t border-[var(--surface-band-border)] bg-[var(--surface-hub)] shadow-[inset_0_1px_0_hsl(0_0%_100%/0.55)] dark:shadow-[inset_0_1px_0_hsl(0_0%_100%/0.04)] relative z-[95]">
+        <div
+          ref={hubRowRef}
+          className="flex items-center w-full min-w-0 gap-3 sm:gap-4 md:gap-6 px-3 sm:px-4 py-1.5 border-t border-[var(--surface-band-border)] bg-[var(--surface-hub)] shadow-[inset_0_1px_0_hsl(0_0%_100%/0.55)] dark:shadow-[inset_0_1px_0_hsl(0_0%_100%/0.04)] relative z-[95]"
+        >
           {/* Hub 区域：工作目录选择器 + 步骤指示器（移除独立外层胶囊与圆角，与第二排背景融为一体；空间不足时允许等比压缩） */}
           <div
+            ref={hubRef}
             data-testid="directory-header-hub"
             className="flex items-center shrink min-w-0 gap-1"
             style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
@@ -1071,10 +1143,11 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
             <div className="w-px h-5 bg-border/40 dark:bg-white/[0.07] flex-shrink-0 mx-0.5" />
 
             {/* Workflow Stepper */}
-            <div className="px-0.5 min-w-0 flex-1">
+            <div ref={stepperWrapperRef} className="px-0.5 min-w-0 flex-1">
               <Stepper
                 steps={STEPS}
                 currentPath={currentStepPath}
+                availableWidth={stepperAvailableWidth}
                 onStepClick={path => {
                   if (path === '/analyzed-directory') {
                     if (hasNewFiles) {

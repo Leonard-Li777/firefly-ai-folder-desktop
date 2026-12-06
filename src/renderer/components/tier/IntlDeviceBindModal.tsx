@@ -753,10 +753,10 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({
                         data-testid="intl-otp-input"
                         type="text"
                         inputMode="numeric"
-                        maxLength={6}
+                        maxLength={8}
                         placeholder={t('6 位数字验证码')}
                         value={otpCode}
-                        onChange={e => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                        onChange={e => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 8))}
                         disabled={verifyingOtp}
                         className="text-xs h-9 font-mono tracking-widest flex-1"
                       />
