@@ -1086,7 +1086,7 @@
     "de-DE": "Nachdem Sie den Autorisierungscode erhalten haben, fügen Sie ihn direkt hier ein...",
     "fr-FR": "Après avoir reçu le code d'autorisation, collez-le directement ici...",
     "ko-KR": "인증코드를 받은 후 여기에 직접 붙여넣으세요...",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(22625-22646)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(22673-22694)"],
     "$id": 31399,
     "$reviewed": {
       "ar-EG": "f9aa5520",
@@ -1110,7 +1110,7 @@
     "de-DE": "Aktivieren",
     "fr-FR": "Activer",
     "ko-KR": "활성화",
-    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(23701-23709)"],
+    "$files": ["src/renderer/components/license/EnterpriseLicenseForm.tsx(23749-23757)"],
     "$id": 31400,
     "$reviewed": {
       "ar-EG": "ce57feae",
@@ -1135,7 +1135,7 @@
     "fr-FR": "La vérification de l'autorisation a échoué",
     "ko-KR": "승인 확인 실패",
     "$files": [
-      "src/renderer/components/license/EnterpriseLicenseForm.tsx(23971-23981)",
+      "src/renderer/components/license/EnterpriseLicenseForm.tsx(24019-24029)",
       "src/renderer/components/license/LicenseGateway.tsx(7181-7191)"
     ],
     "$id": 10518,
@@ -1404,7 +1404,7 @@
     "de-DE": "Enterprise, autorisierte Offline-Nutzung",
     "fr-FR": "Entreprise, utilisation autorisée hors ligne",
     "ko-KR": "기업, 오프라인 승인 사용",
-    "$files": ["src/renderer/components/license/LicenseGateway.tsx(8601-8614)"],
+    "$files": ["src/renderer/components/license/LicenseGateway.tsx(8662-8675)"],
     "$id": 10526,
     "$reviewed": {
       "ar-EG": "f5a221c2",
@@ -1428,7 +1428,7 @@
     "de-DE": "Wechseln Sie zur Online-Kontoanmeldung",
     "fr-FR": "Passer à la connexion au compte en ligne",
     "ko-KR": "온라인 계정 로그인으로 전환",
-    "$files": ["src/renderer/components/license/LicenseGateway.tsx(9202-9215)"],
+    "$files": ["src/renderer/components/license/LicenseGateway.tsx(9263-9276)"],
     "$id": 35361
   },
   "本软件受版权保护，合法授权后方可解锁。": {
@@ -1441,7 +1441,7 @@
     "de-DE": "Diese Software ist urheberrechtlich geschützt und kann nur nach Erhalt einer gültigen Lizenz freigeschaltet werden.",
     "fr-FR": "Ce logiciel est protégé par le droit d'auteur et doit être débloqué après obtention d'une autorisation légale.",
     "ko-KR": "이 소프트웨어는 저작권의 보호를 받으며, 합법적인 권한 부여 후에만 잠금이 해제됩니다.",
-    "$files": ["src/renderer/components/license/LicenseGateway.tsx(10056-10079)"],
+    "$files": ["src/renderer/components/license/LicenseGateway.tsx(10117-10140)"],
     "$id": 10528,
     "$reviewed": {
       "ar-EG": "564f71c1",

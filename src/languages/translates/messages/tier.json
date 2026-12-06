@@ -1904,7 +1904,7 @@
     "ko-KR": "중국 본토 버전",
     "$files": [
       "src/renderer/components/tier/ActivationCodeDialog.tsx(4553-4562)",
-      "src/renderer/components/tier/DeviceBindModal.tsx(36206-36215)"
+      "src/renderer/components/tier/DeviceBindModal.tsx(36261-36270)"
     ],
     "$id": 35363
   },
@@ -1920,7 +1920,7 @@
     "ko-KR": "국제 버전",
     "$files": [
       "src/renderer/components/tier/ActivationCodeDialog.tsx(5041-5048)",
-      "src/renderer/components/tier/DeviceBindModal.tsx(36567-36574)"
+      "src/renderer/components/tier/DeviceBindModal.tsx(36622-36629)"
     ],
     "$id": 35364,
     "$reviewed": {
@@ -1959,7 +1959,7 @@
     "ko-KR": "대상 지역 버전으로 전환하면 애플리케이션이 자동으로 다시 시작됩니다...",
     "$files": [
       "src/renderer/components/tier/ActivationCodeDialog.tsx(5768-5797)",
-      "src/renderer/components/tier/DeviceBindModal.tsx(36995-37024)"
+      "src/renderer/components/tier/DeviceBindModal.tsx(37050-37079)"
     ],
     "$id": 35366
   },
@@ -1975,7 +1975,7 @@
     "ko-KR": "오랫동안 자동으로 다시 시작되지 않으면 앱을 수동으로 닫았다가 다시 열어주세요.",
     "$files": [
       "src/renderer/components/tier/ActivationCodeDialog.tsx(5896-5924)",
-      "src/renderer/components/tier/DeviceBindModal.tsx(37099-37127)"
+      "src/renderer/components/tier/DeviceBindModal.tsx(37154-37182)"
     ],
     "$id": 35367
   },
@@ -3896,7 +3896,7 @@
     "de-DE": "Diese Maschine hat bereits an der Freundschaftseinladung teilgenommen, sodass Sie diese nicht erneut ausfüllen müssen.",
     "fr-FR": "Cette machine a déjà participé à l'invitation d'ami, il n'est donc pas nécessaire de la remplir à nouveau.",
     "ko-KR": "이 기계는 이미 친구 초대에 참여했기 때문에 다시 입력할 필요가 없습니다.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(29970-29991)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(30025-30046)"],
     "$id": 32156,
     "$reviewed": {
       "ar-EG": "d547a88a",
@@ -3921,7 +3921,7 @@
     "fr-FR": "Facultatif : saisissez le code d'invitation à 8 ou 16 chiffres ou le lien d'invitation de votre ami.",
     "ko-KR": "선택사항: 친구의 8자리 또는 16자리 초대코드 또는 초대링크를 입력하세요.",
     "$files": [
-      "src/renderer/components/tier/DeviceBindModal.tsx(30015-30045)",
+      "src/renderer/components/tier/DeviceBindModal.tsx(30070-30100)",
       "src/renderer/components/tier/IntlDeviceBindModal.tsx(27478-27508)"
     ],
     "$id": 32157,
@@ -3948,7 +3948,7 @@
     "fr-FR": "Remplissez le code d'invitation d'ami et les deux parties recevront des récompenses Firefly supplémentaires",
     "ko-KR": "친구 초대 코드를 입력하면 양측 모두 추가 Firefly 보상을 받을 수 있습니다.",
     "$files": [
-      "src/renderer/components/tier/DeviceBindModal.tsx(30461-30485)",
+      "src/renderer/components/tier/DeviceBindModal.tsx(30516-30540)",
       "src/renderer/components/tier/IntlDeviceBindModal.tsx(27842-27866)"
     ],
     "$id": 32280,
@@ -3974,7 +3974,7 @@
     "de-DE": "Konto wird aktiviert...",
     "fr-FR": "Activation du compte...",
     "ko-KR": "계정 활성화 중...",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(31373-31386)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(31428-31441)"],
     "$id": 32159,
     "$reviewed": {
       "ar-EG": "d48ae76e",
@@ -3998,7 +3998,7 @@
     "de-DE": "Schließen Sie die Bindung ab und geben Sie die Software ein",
     "fr-FR": "Terminez la liaison et entrez dans le logiciel",
     "ko-KR": "바인딩 완료 및 소프트웨어 입력",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(31445-31458)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(31500-31513)"],
     "$id": 32160,
     "$reviewed": {
       "ar-EG": "289bd039",
@@ -4022,7 +4022,7 @@
     "de-DE": "Gehen Sie zurück und scannen Sie den Code erneut",
     "fr-FR": "Revenez en arrière et scannez à nouveau le code",
     "ko-KR": "돌아가서 코드를 다시 스캔하세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(32026-32036)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(32081-32091)"],
     "$id": 32161,
     "$reviewed": {
       "ar-EG": "b3cdff6d",
@@ -4046,7 +4046,7 @@
     "de-DE": "Bindung und Kontoaktivierung erfolgreich",
     "fr-FR": "Liaison et activation du compte réussies",
     "ko-KR": "바인딩 및 계정 활성화 성공",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(32536-32549)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(32591-32604)"],
     "$id": 32162,
     "$reviewed": {
       "ar-EG": "04fe3e99",
@@ -4070,7 +4070,7 @@
     "de-DE": "Mitgliedervermögen synchronisieren und in die Software eingeben...",
     "fr-FR": "Synchronisation des actifs des membres et saisie du logiciel...",
     "ko-KR": "회원 자산 동기화 및 소프트웨어 진입 중...",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(32635-32655)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(32690-32710)"],
     "$id": 32163,
     "$reviewed": {
       "ar-EG": "fb2a6bf8",
@@ -4095,7 +4095,7 @@
     "fr-FR": "Remplacement de l'appareil réussi, connexion terminée !",
     "ko-KR": "기기 교체 성공, 로그인 완료!",
     "$files": [
-      "src/renderer/components/tier/DeviceBindModal.tsx(33595-33612)",
+      "src/renderer/components/tier/DeviceBindModal.tsx(33650-33667)",
       "src/renderer/components/tier/DeviceEvictDialog.tsx(5318-5335)",
       "src/renderer/components/tier/IntlDeviceBindModal.tsx(31492-31509)"
     ],
@@ -4123,7 +4123,7 @@
     "fr-FR": "La récompense de l'invitation d'ami a été utilisée avec succès !",
     "ko-KR": "친구 초대 보상이 성공적으로 사용되었습니다!",
     "$files": [
-      "src/renderer/components/tier/DeviceBindModal.tsx(34160-34175)",
+      "src/renderer/components/tier/DeviceBindModal.tsx(34215-34230)",
       "src/renderer/components/tier/IntlDeviceBindModal.tsx(8932-8947)"
     ],
     "$id": 32165,
@@ -4149,7 +4149,7 @@
     "de-DE": "Die Bindungsänderung war erfolgreich, aber {msg}",
     "fr-FR": "Le changement de liaison a réussi, mais {msg}",
     "ko-KR": "바인딩 변경이 성공했지만, {msg}",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(34475-34490)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(34530-34545)"],
     "$id": 32167,
     "$reviewed": {
       "ar-EG": "58998219",
@@ -4173,7 +4173,7 @@
     "de-DE": "Noch nicht eingeloggt",
     "fr-FR": "Pas encore connecté",
     "ko-KR": "아직 로그인하지 않았습니다.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(37732-37740)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(37787-37795)"],
     "$id": 35369
   },
   "使用企业离线授权码激活": {
@@ -4186,7 +4186,7 @@
     "de-DE": "Aktivieren Sie die Aktivierung mithilfe des Offline-Autorisierungscodes für Unternehmen",
     "fr-FR": "Activer à l'aide du code d'autorisation hors ligne de l'entreprise",
     "ko-KR": "기업 오프라인 인증 코드를 사용하여 활성화",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(38215-38230)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(38270-38285)"],
     "$id": 35370
   },
   "未知时间": {
