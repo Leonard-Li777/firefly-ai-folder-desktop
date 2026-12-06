@@ -17,8 +17,11 @@ import {
   isSubPath,
   isPathEqual,
   normalizeForCache,
-  getCanonicalConceptName
+  getCanonicalConceptName,
+  resolveEffectiveDirectoryPolicyFromChain,
+  validateNamingTemplateField
 } from '@firefly/shared'
+import { invalidateDirectoryCaches } from './directory-profile-aggregator'
 import { t } from '@app/languages'
 import { magikaService } from '../system/magika-service'
 import { ConfigOrchestrator } from '../../config/config-orchestrator'
@@ -664,7 +667,10 @@ export class DirectoryContextService {
   }
 
   /**
-   * 更新目录上下文的特定字段（智能文件名格式 / AI分析策略 / 重命名模板 / 继承模式）
+   * 原子更新目录上下文的特定字段（智能文件名格式 / AI分析策略 / 重命名模板 / 继承模式）
+   * - 采用 SQLite `CASE WHEN json_valid(context_analysis) THEN context_analysis ELSE '{}' END` + `json_set`/`json_remove`
+   *   实现字段级原子 patch（坏 JSON 时记录 logger.warn 并自愈重建，绝不丢未勾选字段）；
+   * - 保存后立即向下失效自身及子孙目录的 anchorCache。
    */
   async updateDirectoryContextAnalysis(
     directoryPath: string,
@@ -682,103 +688,182 @@ export class DirectoryContextService {
     }
   ): Promise<void> {
     try {
-      let existing: DirectoryContextAnalysis | null = await this.getDirectoryContext(directoryPath)
       const isRoot = !this.findAncestorDirectories(directoryPath).length
+      const defaultMode: ConfigInheritMode = isRoot ? 'broadcast' : 'inherit'
 
-      if (!existing) {
-        existing = {
-          directoryPath,
-          fileTypeDistribution: {},
-          recommendedTags: {},
-          specialFiles: [],
-          description: '',
-          namingPattern: '',
-          analysisStrategy: '',
-          namingTemplate: '',
-          analysisStrategy_suggestion: '',
-          namingPattern_suggestion: '',
-          inheritMode: {
-            analysisStrategy: isRoot ? 'broadcast' : 'inherit',
-            namingPattern: isRoot ? 'broadcast' : 'inherit',
-            namingTemplate: isRoot ? 'broadcast' : 'inherit'
-          },
-          confidence: 1.0,
-          analyzedAt: new Date()
-        }
+      // 检查并核验现有行（若 context_analysis 损坏则留痕 warn 以便原子重建）
+      const existingRow = this.db
+        .prepare(
+          `SELECT id, context_analysis,
+                  CASE WHEN context_analysis IS NOT NULL AND json_valid(context_analysis) = 0 THEN 1 ELSE 0 END AS is_corrupt
+           FROM workspace_directories
+           WHERE path = ? COLLATE NOCASE
+           LIMIT 1`
+        )
+        .get(directoryPath) as
+        { id: number; context_analysis: string | null; is_corrupt: number } | undefined
+
+      if (existingRow?.is_corrupt === 1) {
+        logger.warn(
+          LogCategory.DIRECTORY_CONTEXT,
+          `[目录规则] 检测到损坏的 context_analysis JSON，将在原子 patch 中自愈重建: ${directoryPath}`
+        )
       }
 
-      if (!existing.customConfigSnapshot) {
-        existing.customConfigSnapshot = {}
-      }
-      if (!existing.inheritMode) {
-        existing.inheritMode = {
-          analysisStrategy: isRoot ? 'broadcast' : 'inherit',
-          namingPattern: isRoot ? 'broadcast' : 'inherit',
-          namingTemplate: isRoot ? 'broadcast' : 'inherit'
-        }
+      const existing = await this.getDirectoryContext(directoryPath)
+      const currentInherit = {
+        analysisStrategy: defaultMode,
+        namingPattern: defaultMode,
+        namingTemplate: defaultMode,
+        ...(existing?.inheritMode || {})
       }
 
-      if (updates.analysisStrategy_suggestion !== undefined) {
-        existing.analysisStrategy_suggestion = updates.analysisStrategy_suggestion
-      }
-
-      if (updates.namingPattern_suggestion !== undefined) {
-        existing.namingPattern_suggestion = updates.namingPattern_suggestion
-      }
+      const setPairs: Array<[string, unknown]> = [
+        ['$.directoryPath', directoryPath],
+        ['$.analyzedAt', new Date().toISOString()]
+      ]
+      const removePaths: string[] = []
+      const nextInherit = { ...currentInherit }
 
       if (updates.namingPattern !== undefined) {
         const trimmedPattern = updates.namingPattern.trim()
-        existing.namingPattern = trimmedPattern
-          ? validateAndNormalizeNamingPattern(trimmedPattern)
-          : ''
-        existing.customConfigSnapshot.namingPattern = existing.namingPattern
-        // 用户手动编辑内容时，如果未显式指定继承模式且当前为继承模式，自动设为仅当前生效
+        const normalized = trimmedPattern ? validateAndNormalizeNamingPattern(trimmedPattern) : ''
+        setPairs.push(['$.namingPattern', normalized])
+        setPairs.push(['$.customConfigSnapshot.namingPattern', normalized])
         if (
           !isRoot &&
-          existing.inheritMode.namingPattern === 'inherit' &&
+          nextInherit.namingPattern === 'inherit' &&
           !updates.inheritMode?.namingPattern
         ) {
-          existing.inheritMode.namingPattern = 'current_only'
+          nextInherit.namingPattern = 'current_only'
         }
       }
 
       if (updates.analysisStrategy !== undefined) {
-        existing.analysisStrategy = updates.analysisStrategy
-        existing.customConfigSnapshot.analysisStrategy = updates.analysisStrategy
-        // 用户手动编辑内容时，如果未显式指定继承模式且当前为继承模式，自动设为仅当前生效
+        setPairs.push(['$.analysisStrategy', updates.analysisStrategy])
+        setPairs.push(['$.customConfigSnapshot.analysisStrategy', updates.analysisStrategy])
         if (
           !isRoot &&
-          existing.inheritMode.analysisStrategy === 'inherit' &&
+          nextInherit.analysisStrategy === 'inherit' &&
           !updates.inheritMode?.analysisStrategy
         ) {
-          existing.inheritMode.analysisStrategy = 'current_only'
+          nextInherit.analysisStrategy = 'current_only'
         }
       }
 
       if (updates.namingTemplate !== undefined) {
-        existing.namingTemplate = updates.namingTemplate
-        existing.customConfigSnapshot.namingTemplate = updates.namingTemplate
-        // 用户手动编辑内容时，如果未显式指定继承模式且当前为继承模式，自动设为仅当前生效
+        setPairs.push(['$.namingTemplate', updates.namingTemplate])
+        setPairs.push(['$.customConfigSnapshot.namingTemplate', updates.namingTemplate])
         if (
           !isRoot &&
-          existing.inheritMode.namingTemplate === 'inherit' &&
+          nextInherit.namingTemplate === 'inherit' &&
           !updates.inheritMode?.namingTemplate
         ) {
-          existing.inheritMode.namingTemplate = 'current_only'
+          nextInherit.namingTemplate = 'current_only'
+        }
+      }
+
+      if (updates.analysisStrategy_suggestion !== undefined) {
+        if (updates.analysisStrategy_suggestion === '') {
+          removePaths.push('$.analysisStrategy_suggestion')
+        } else {
+          setPairs.push(['$.analysisStrategy_suggestion', updates.analysisStrategy_suggestion])
+        }
+      }
+
+      if (updates.namingPattern_suggestion !== undefined) {
+        if (updates.namingPattern_suggestion === '') {
+          removePaths.push('$.namingPattern_suggestion')
+        } else {
+          setPairs.push(['$.namingPattern_suggestion', updates.namingPattern_suggestion])
         }
       }
 
       if (updates.inheritMode !== undefined) {
-        existing.inheritMode = {
-          ...existing.inheritMode,
-          ...updates.inheritMode
+        if (updates.inheritMode.analysisStrategy) {
+          nextInherit.analysisStrategy = updates.inheritMode.analysisStrategy
+        }
+        if (updates.inheritMode.namingPattern) {
+          nextInherit.namingPattern = updates.inheritMode.namingPattern
+        }
+        if (updates.inheritMode.namingTemplate) {
+          nextInherit.namingTemplate = updates.inheritMode.namingTemplate
         }
       }
 
-      await this.saveContextAnalysis(directoryPath, existing)
+      setPairs.push(['$.inheritMode.analysisStrategy', nextInherit.analysisStrategy])
+      setPairs.push(['$.inheritMode.namingPattern', nextInherit.namingPattern])
+      setPairs.push(['$.inheritMode.namingTemplate', nextInherit.namingTemplate])
+
+      if (existingRow) {
+        let expr = `CASE WHEN context_analysis IS NOT NULL AND json_valid(context_analysis) THEN context_analysis ELSE '{"namingPattern":"","namingTemplate":"","analysisStrategy":""}' END`
+        const params: unknown[] = []
+
+        if (setPairs.length > 0) {
+          const placeholders = setPairs.map(() => '?, ?').join(', ')
+          expr = `json_set(${expr}, ${placeholders})`
+          for (const [k, v] of setPairs) {
+            params.push(k, v)
+          }
+        }
+        if (removePaths.length > 0) {
+          const placeholders = removePaths.map(() => '?').join(', ')
+          expr = `json_remove(${expr}, ${placeholders})`
+          params.push(...removePaths)
+        }
+
+        this.db
+          .prepare(
+            `UPDATE workspace_directories
+             SET context_analysis = ${expr},
+                 is_analyzed = 1,
+                 last_analyzed_at = CURRENT_TIMESTAMP,
+                 modified_at = CURRENT_TIMESTAMP
+             WHERE id = ?`
+          )
+          .run(...params, existingRow.id)
+      } else {
+        const fresh: DirectoryContextAnalysis = {
+          directoryPath,
+          fileTypeDistribution: {},
+          specialFiles: [],
+          description: '',
+          namingPattern:
+            updates.namingPattern !== undefined
+              ? updates.namingPattern.trim()
+                ? validateAndNormalizeNamingPattern(updates.namingPattern.trim())
+                : ''
+              : '',
+          analysisStrategy: updates.analysisStrategy ?? '',
+          namingTemplate: updates.namingTemplate ?? '',
+          inheritMode: nextInherit,
+          customConfigSnapshot: {
+            ...(updates.namingPattern !== undefined
+              ? {
+                  namingPattern: updates.namingPattern.trim()
+                    ? validateAndNormalizeNamingPattern(updates.namingPattern.trim())
+                    : ''
+                }
+              : {}),
+            ...(updates.analysisStrategy !== undefined
+              ? { analysisStrategy: updates.analysisStrategy }
+              : {}),
+            ...(updates.namingTemplate !== undefined
+              ? { namingTemplate: updates.namingTemplate }
+              : {})
+          },
+          confidence: 1.0,
+          analyzedAt: new Date()
+        }
+        await this.saveContextAnalysis(directoryPath, fresh)
+      }
+
+      // 向下失效自身及所有子孙目录的 anchorCache，保障 broadcast 规则即时生效
+      invalidateDirectoryCaches(directoryPath, 'down', { emitProfileUpdate: false })
+
       logger.debug(
         LogCategory.DIRECTORY_CONTEXT,
-        `目录上下文分析字段已更新: ${directoryPath}`,
+        `目录上下文分析字段已原子更新: ${directoryPath}`,
         updates
       )
     } catch (error) {
@@ -872,8 +957,7 @@ export class DirectoryContextService {
               'SELECT naming_pattern, naming_template FROM local_workflows WHERE id = ? LIMIT 1'
             )
             .get(workflowId) as
-            | { naming_pattern?: string | null; naming_template?: string | null }
-            | undefined
+            { naming_pattern?: string | null; naming_template?: string | null } | undefined
           if (wfRow) {
             if (!namingPattern && wfRow.naming_pattern?.trim()) {
               namingPattern = wfRow.naming_pattern.trim()
@@ -928,198 +1012,21 @@ export class DirectoryContextService {
     try {
       const storedCurrent = await this.getDirectoryContext(directoryPath)
       const wfNaming = await this.resolveBoundWorkflowNamingRules(directoryPath)
-      const ancestors = this.findAncestorDirectories(directoryPath)
-      const isRoot = !ancestors.length
-      const defaultMode: ConfigInheritMode = isRoot ? 'broadcast' : 'inherit'
+      const ancestorPaths = this.findAncestorDirectories(directoryPath)
+      const ancestors = await Promise.all(
+        ancestorPaths.map(async ancestorPath => ({
+          directoryPath: ancestorPath,
+          context: await this.getDirectoryContext(ancestorPath),
+          isRoot: this.findAncestorDirectories(ancestorPath).length === 0
+        }))
+      )
 
-      const current: DirectoryContextAnalysis = storedCurrent || {
+      return resolveEffectiveDirectoryPolicyFromChain({
         directoryPath,
-        fileTypeDistribution: {},
-        recommendedTags: {},
-        specialFiles: [],
-        description: '',
-        namingPattern: '',
-        analysisStrategy: '',
-        namingTemplate: '',
-        analysisStrategy_suggestion: '',
-        namingPattern_suggestion: '',
-        inheritMode: {
-          analysisStrategy: defaultMode,
-          namingPattern: defaultMode,
-          namingTemplate: defaultMode
-        },
-        confidence: 1.0,
-        analyzedAt: new Date()
-      }
-
-      const inheritMode: {
-        analysisStrategy: ConfigInheritMode
-        namingPattern: ConfigInheritMode
-        namingTemplate: ConfigInheritMode
-      } = {
-        analysisStrategy: defaultMode,
-        namingPattern: defaultMode,
-        namingTemplate: defaultMode,
-        ...(current.inheritMode || {})
-      }
-
-      // 判断当前目录在非 inherit 模式下是否曾被用户显式自定义配置（包括显式清空为空串）
-      const hasExplicitCustomPattern = Boolean(
-        (current.customConfigSnapshot && 'namingPattern' in current.customConfigSnapshot) ||
-        (current.namingPattern && current.namingPattern.trim().length > 0)
-      )
-      const hasExplicitCustomTemplate = Boolean(
-        (current.customConfigSnapshot && 'namingTemplate' in current.customConfigSnapshot) ||
-        (current.namingTemplate && current.namingTemplate.trim().length > 0)
-      )
-
-      const effective: DirectoryContextAnalysis = {
-        ...current,
-        inheritMode,
-        inheritedFrom: {}
-      }
-
-      // 切回 inherit 模式时，清空本节点残留的旧值以便完全由祖先继承或工作流兜底决定
-      if (!isRoot) {
-        if (inheritMode.analysisStrategy === 'inherit') {
-          effective.analysisStrategy = ''
-        }
-        if (inheritMode.namingPattern === 'inherit') {
-          effective.namingPattern = ''
-        }
-        if (inheritMode.namingTemplate === 'inherit') {
-          effective.namingTemplate = ''
-        }
-      }
-
-      // 跟踪各字段是否已在祖先链中命中广播源，或被某级祖先的 current_only 显式阻断
-      const resolved = {
-        analysisStrategy: isRoot || inheritMode.analysisStrategy !== 'inherit',
-        namingPattern: isRoot || inheritMode.namingPattern !== 'inherit',
-        namingTemplate: isRoot || inheritMode.namingTemplate !== 'inherit'
-      }
-      const blockedByAncestor = {
-        analysisStrategy: false,
-        namingPattern: false,
-        namingTemplate: false
-      }
-
-      // 自底向上遍历祖先目录：
-      // - 遇 current_only：立即阻断该字段继续上溯（禁止祖父 broadcast 穿透）
-      // - 遇 broadcast：若祖先有有效值（或对 namingTemplate 显式设置了空串）则命中继承并停止
-      // - 遇 inherit：透传，继续上溯更远祖先
-      if (!resolved.analysisStrategy || !resolved.namingPattern || !resolved.namingTemplate) {
-        for (const ancestorPath of ancestors) {
-          if (resolved.analysisStrategy && resolved.namingPattern && resolved.namingTemplate) {
-            break
-          }
-
-          const ancestorContext = await this.getDirectoryContext(ancestorPath)
-          if (!ancestorContext) continue
-
-          const isAncestorRoot = !this.findAncestorDirectories(ancestorPath).length
-          const ancestorDefaultMode: ConfigInheritMode = isAncestorRoot ? 'broadcast' : 'inherit'
-          const ancestorMode: {
-            analysisStrategy: ConfigInheritMode
-            namingPattern: ConfigInheritMode
-            namingTemplate: ConfigInheritMode
-          } = {
-            analysisStrategy: ancestorDefaultMode,
-            namingPattern: ancestorDefaultMode,
-            namingTemplate: ancestorDefaultMode,
-            ...(ancestorContext.inheritMode || {})
-          }
-
-          // 1. AI 分析策略
-          if (!resolved.analysisStrategy) {
-            if (ancestorMode.analysisStrategy === 'current_only') {
-              blockedByAncestor.analysisStrategy = true
-              resolved.analysisStrategy = true
-            } else if (
-              ancestorMode.analysisStrategy === 'broadcast' &&
-              ancestorContext.analysisStrategy?.trim()
-            ) {
-              effective.analysisStrategy = ancestorContext.analysisStrategy
-              effective.inheritedFrom!.analysisStrategy = ancestorPath
-              resolved.analysisStrategy = true
-            }
-          }
-
-          // 2. 智能文件名格式
-          if (!resolved.namingPattern) {
-            if (ancestorMode.namingPattern === 'current_only') {
-              blockedByAncestor.namingPattern = true
-              resolved.namingPattern = true
-            } else if (
-              ancestorMode.namingPattern === 'broadcast' &&
-              ancestorContext.namingPattern?.trim()
-            ) {
-              effective.namingPattern = ancestorContext.namingPattern
-              effective.inheritedFrom!.namingPattern = ancestorPath
-              resolved.namingPattern = true
-            }
-          }
-
-          // 3. 智能文件名附加属性（仅在祖先为 broadcast 且非空，或祖先显式配置了空模板时才命中；严禁把未配置的空串 '' 当成命中截断祖父广播）
-          if (!resolved.namingTemplate) {
-            if (ancestorMode.namingTemplate === 'current_only') {
-              blockedByAncestor.namingTemplate = true
-              resolved.namingTemplate = true
-            } else if (ancestorMode.namingTemplate === 'broadcast') {
-              const ancestorHasExplicitTemplate = Boolean(
-                ancestorContext.namingTemplate?.trim() ||
-                (ancestorContext.customConfigSnapshot &&
-                  'namingTemplate' in ancestorContext.customConfigSnapshot)
-              )
-              if (ancestorHasExplicitTemplate) {
-                effective.namingTemplate = ancestorContext.namingTemplate || ''
-                effective.inheritedFrom!.namingTemplate = ancestorPath
-                resolved.namingTemplate = true
-              }
-            }
-          }
-        }
-      }
-
-      // 工作流规则兜底（严格排除 current_only 与被祖先 current_only 阻断的场景）：
-      // - 子目录：仅 inherit 模式、未命中祖先广播且未被祖先 current_only 阻断时回退工作流
-      // - 根目录：非 current_only（根目录仅 broadcast / current_only 两种语义，历史/默认 inherit 等价 broadcast）且未显式自定义时回退工作流
-      if (wfNaming) {
-        const allowWorkflowPattern = isRoot
-          ? inheritMode.namingPattern !== 'current_only' && !hasExplicitCustomPattern
-          : inheritMode.namingPattern === 'inherit' &&
-            !effective.inheritedFrom?.namingPattern &&
-            !blockedByAncestor.namingPattern
-        if (allowWorkflowPattern && !effective.namingPattern?.trim() && wfNaming.namingPattern) {
-          effective.namingPattern = wfNaming.namingPattern
-        }
-
-        const allowWorkflowTemplate = isRoot
-          ? inheritMode.namingTemplate !== 'current_only' && !hasExplicitCustomTemplate
-          : inheritMode.namingTemplate === 'inherit' &&
-            !effective.inheritedFrom?.namingTemplate &&
-            !blockedByAncestor.namingTemplate
-        if (allowWorkflowTemplate && !effective.namingTemplate?.trim() && wfNaming.namingTemplate) {
-          effective.namingTemplate = wfNaming.namingTemplate
-        }
-      }
-
-      // 若目录本身无落库记录，且祖先继承与工作流兜底均未产生任何有效配置，则返回 null
-      if (!storedCurrent) {
-        const hasAnyEffectiveValue = Boolean(
-          effective.analysisStrategy?.trim() ||
-          effective.namingPattern?.trim() ||
-          effective.namingTemplate?.trim() ||
-          effective.inheritedFrom?.analysisStrategy ||
-          effective.inheritedFrom?.namingPattern ||
-          effective.inheritedFrom?.namingTemplate
-        )
-        if (!hasAnyEffectiveValue) {
-          return null
-        }
-      }
-
-      return effective
+        storedCurrent,
+        ancestors,
+        workflowNamingRules: wfNaming
+      })
     } catch (err) {
       logger.error(LogCategory.DIRECTORY_CONTEXT, `解析目录继承配置失败: ${directoryPath}`, err)
       return this.getDirectoryContext(directoryPath)
@@ -1230,92 +1137,125 @@ export class DirectoryContextService {
   }
 
   /**
-   * 将目录（及其继承生效的）命名模板批量应用到该目录下所有已分析文件的 smart_name
+   * SSOT：查询可被批量命名模板安全更新的文件集合（计数 N 与批量更新共用同一函数）
+   *
+   * 物理保护用户手改终名（Critical 红线）：
+   * - `COALESCE(f.smart_name_source, '') != 'user'`
+   * - `COALESCE(f.smart_name_template_source, '') != 'user'`
+   * - `COALESCE(NULLIF(f.raw_smart_name, ''), NULLIF(f.smart_name, '')) IS NOT NULL`
+   * 同时严格尊重多层级 `current_only` / `broadcast` 继承边界。
+   */
+  async resolveEligibleNamingTemplateTargetRows(directoryPath: string): Promise<{
+    template: string
+    targetRows: any[]
+  }> {
+    const currentContext = await this.getDirectoryContext(directoryPath)
+    const effectiveConfig = await this.getEffectiveDirectoryConfig(directoryPath)
+    const template = effectiveConfig?.namingTemplate?.trim() || ''
+    const pathModule = path
+
+    const isRoot = !this.findAncestorDirectories(directoryPath).length
+    const defaultMode: ConfigInheritMode = isRoot ? 'broadcast' : 'inherit'
+    const inheritMode: ConfigInheritMode =
+      currentContext?.inheritMode?.namingTemplate ||
+      effectiveConfig?.inheritMode?.namingTemplate ||
+      defaultMode
+
+    const rows = this.db
+      .prepare(
+        `
+        SELECT
+          wf.id, wf.file_fingerprint, wf.path, wf.name, f.smart_name, f.extension, f.author, f.language, f.size,
+          wf.created_at, wf.modified_at,
+          fc.quality_score, fc.meta, f.raw_smart_name, f.smart_name_source, f.smart_name_template_source
+        FROM workspace_files wf
+        JOIN files f ON wf.file_fingerprint = f.file_fingerprint
+        LEFT JOIN file_contents fc ON wf.file_fingerprint = fc.file_fingerprint
+        WHERE wf.is_analyzed = 1
+          AND wf.is_ignored = 0
+          AND COALESCE(f.smart_name_source, '') != 'user'
+          AND COALESCE(f.smart_name_template_source, '') != 'user'
+          AND COALESCE(NULLIF(f.raw_smart_name, ''), NULLIF(f.smart_name, '')) IS NOT NULL
+      `
+      )
+      .all() as any[]
+
+    let targetRows: any[] = []
+    if (inheritMode === 'current_only') {
+      targetRows = rows
+        .filter(r => isPathEqual(pathModule.dirname(r.path), directoryPath))
+        .map(r => ({ ...r, resolvedTemplate: template }))
+    } else {
+      const candidates = rows.filter(
+        r => isSubPath(directoryPath, r.path) || r.path === directoryPath
+      )
+
+      const subDirConfigCache = new Map<string, DirectoryContextAnalysis | null>()
+      const currentInheritedFrom = effectiveConfig?.inheritedFrom?.namingTemplate
+
+      for (const row of candidates) {
+        const fileDir = pathModule.dirname(row.path)
+        if (isPathEqual(fileDir, directoryPath)) {
+          targetRows.push({ ...row, resolvedTemplate: template })
+        } else {
+          const cacheKey = normalizeForCache(fileDir)
+          let subConfig = subDirConfigCache.get(cacheKey)
+          if (subConfig === undefined) {
+            subConfig = await this.getEffectiveDirectoryConfig(fileDir)
+            subDirConfigCache.set(cacheKey, subConfig)
+          }
+          const subInheritedFrom = subConfig?.inheritedFrom?.namingTemplate
+          const subInheritMode = subConfig?.inheritMode?.namingTemplate
+          const isInheritedFromCurrent = Boolean(
+            subInheritedFrom && isPathEqual(subInheritedFrom, directoryPath)
+          )
+          const isSameWorkflowFallback = Boolean(
+            subConfig &&
+            subInheritMode === 'inherit' &&
+            !subInheritedFrom &&
+            !currentInheritedFrom &&
+            (subConfig.namingTemplate?.trim() || '') === template
+          )
+          const isSameAncestorSource = Boolean(
+            inheritMode === 'inherit' &&
+            currentInheritedFrom &&
+            subInheritMode === 'inherit' &&
+            subInheritedFrom &&
+            isPathEqual(subInheritedFrom, currentInheritedFrom)
+          )
+          if (isInheritedFromCurrent || isSameAncestorSource || isSameWorkflowFallback) {
+            targetRows.push({ ...row, resolvedTemplate: template })
+          }
+        }
+      }
+    }
+
+    return { template, targetRows }
+  }
+
+  /**
+   * 供 UI「一键应用到已有 N 个文件」操作条查询与实际更新 100% 同源的目标文件数 N
+   */
+  async countEligibleNamingTemplateFiles(directoryPath: string): Promise<number> {
+    const { targetRows } = await this.resolveEligibleNamingTemplateTargetRows(directoryPath)
+    return targetRows.length
+  }
+
+  /**
+   * 将目录（及其继承生效的）命名模板批量应用到该目录下符合保护条件的已分析文件的 smart_name
    */
   async applyNamingTemplateToDirectoryFiles(
     directoryPath: string
   ): Promise<{ updatedCount: number; totalCount: number; success: boolean }> {
     try {
-      const currentContext = await this.getDirectoryContext(directoryPath)
-      const effectiveConfig = await this.getEffectiveDirectoryConfig(directoryPath)
-      const template = effectiveConfig?.namingTemplate?.trim() || ''
       const pathModule = path
+      const { template, targetRows } =
+        await this.resolveEligibleNamingTemplateTargetRows(directoryPath)
 
-      const isRoot = !this.findAncestorDirectories(directoryPath).length
-      const defaultMode: ConfigInheritMode = isRoot ? 'broadcast' : 'inherit'
-      const inheritMode: ConfigInheritMode =
-        currentContext?.inheritMode?.namingTemplate ||
-        effectiveConfig?.inheritMode?.namingTemplate ||
-        defaultMode
-
-      // 查询所有已分析的文件
-      const rows = this.db
-        .prepare(
-          `
-          SELECT 
-            wf.id, wf.file_fingerprint, wf.path, wf.name, f.smart_name, f.extension, f.author, f.language, f.size,
-            wf.created_at, wf.modified_at,
-            fc.quality_score, fc.meta, f.raw_smart_name
-          FROM workspace_files wf
-          JOIN files f ON wf.file_fingerprint = f.file_fingerprint
-          LEFT JOIN file_contents fc ON wf.file_fingerprint = fc.file_fingerprint
-          WHERE wf.is_analyzed = 1
-        `
-        )
-        .all() as any[]
-
-      // 根据当前目录附加属性的继承模式筛选目标文件：
-      // 1. current_only（仅当前生效）：严格仅处理直接位于当前目录下的文件，排除所有子目录下的文件
-      // 2. broadcast（应用到子目录） / inherit（继承父级）：处理当前目录下直属文件，以及子目录中继承了该模板的文件
-      let targetRows: any[] = []
-      if (inheritMode === 'current_only') {
-        targetRows = rows
-          .filter(r => isPathEqual(pathModule.dirname(r.path), directoryPath))
-          .map(r => ({ ...r, resolvedTemplate: template }))
-      } else {
-        const candidates = rows.filter(
-          r => isSubPath(directoryPath, r.path) || r.path === directoryPath
-        )
-
-        const subDirConfigCache = new Map<string, DirectoryContextAnalysis | null>()
-        const currentInheritedFrom = effectiveConfig?.inheritedFrom?.namingTemplate
-
-        for (const row of candidates) {
-          const fileDir = pathModule.dirname(row.path)
-          if (isPathEqual(fileDir, directoryPath)) {
-            targetRows.push({ ...row, resolvedTemplate: template })
-          } else {
-            const cacheKey = normalizeForCache(fileDir)
-            let subConfig = subDirConfigCache.get(cacheKey)
-            if (subConfig === undefined) {
-              subConfig = await this.getEffectiveDirectoryConfig(fileDir)
-              subDirConfigCache.set(cacheKey, subConfig)
-            }
-            // 严格遵守多层级边界：仅处理实际继承自当前目录（或当当前目录本身为 inherit 时共享同一继承源）的子目录，
-            // 严禁穿透中间 current_only 或自定义 broadcast 边界误覆盖子孙目录文件
-            const subInheritedFrom = subConfig?.inheritedFrom?.namingTemplate
-            const subInheritMode = subConfig?.inheritMode?.namingTemplate
-            const isInheritedFromCurrent = Boolean(
-              subInheritedFrom && isPathEqual(subInheritedFrom, directoryPath)
-            )
-            const isSameWorkflowFallback = Boolean(
-              subConfig &&
-              subInheritMode === 'inherit' &&
-              !subInheritedFrom &&
-              !currentInheritedFrom &&
-              (subConfig.namingTemplate?.trim() || '') === template
-            )
-            const isSameAncestorSource = Boolean(
-              inheritMode === 'inherit' &&
-              currentInheritedFrom &&
-              subInheritMode === 'inherit' &&
-              subInheritedFrom &&
-              isPathEqual(subInheritedFrom, currentInheritedFrom)
-            )
-            if (isInheritedFromCurrent || isSameAncestorSource || isSameWorkflowFallback) {
-              targetRows.push({ ...row, resolvedTemplate: template })
-            }
-          }
+      if (template) {
+        const check = validateNamingTemplateField(template)
+        if (!check.valid) {
+          throw new Error(`非法命名模板 (${check.errorCode || 'INVALID_TEMPLATE'})`)
         }
       }
 
@@ -1450,6 +1390,7 @@ export class DirectoryContextService {
         }
       })()
 
+      invalidateDirectoryCaches(directoryPath, 'up')
       logger.debug(
         LogCategory.DIRECTORY_CONTEXT,
         `批量应用命名模板完成: 目录=${directoryPath}, 模板=${template}, 更新数=${updatedCount}/${targetRows.length}`

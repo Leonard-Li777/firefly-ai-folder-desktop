@@ -247,33 +247,33 @@ export class DirectoryProcessor {
         }
         this.updateItemStatus(item.id, 'completed', 100)
       } else {
-        // 如果是非最小单元目录，先进行目录上下文分析
-        // 检测是否因关闭最小单元识别而导致状态变化：如果关闭了且之前有单元记录，需强制刷新分析
-        let forceContextAnalysis = !!item.forceReanalyze
+        // ADR-0086：普通非最小单元目录严禁在入队展开时触发同步 LLM 目录分析（目录级自动 LLM = 0）。
+        // 仅清理历史关闭最小单元识别后的残留 file_units 记录，并确保 workspace_directories 行存在即直接展开子项入队。
         if (!enableUnitRecognition) {
           const prevUnit = databaseService.db
             ?.prepare('SELECT id FROM file_units WHERE path = ?')
             .get(item.path) as any
           if (prevUnit) {
             this.directoryContextCache.delete(normalizeForCache(item.path))
-            forceContextAnalysis = true
             // 删除旧的 file_units 记录，避免 read-directory 再次标记为最小单元
             databaseService.db?.prepare('DELETE FROM file_units WHERE id = ?').run(prevUnit.id)
             logger.info(
               LogCategory.ANALYSIS_QUEUE,
-              `[分析队列] 最小单元已关闭，目录之前是最小单元，清除单元记录并强制刷新上下文分析: ${item.path}`
+              `[分析队列] 最小单元已关闭，已清除历史单元记录: ${item.path}`
             )
           }
         }
 
-        this.updateItemStatus(item.id, 'analyzing', 20)
+        // 确保普通目录自身在 workspace_directories 表中已落行（幂等），随后直接展开子项入队
         try {
-          await this.analyzeDirectoryContext(item.path, forceContextAnalysis)
-        } catch (ctxError) {
+          if (rootWorkspaceDir?.id) {
+            await databaseService.getOrCreateWorkspaceDirectory(item.path, rootWorkspaceDir.id)
+          }
+        } catch (dirRowErr) {
           logger.warn(
             LogCategory.ANALYSIS_QUEUE,
-            `[分析队列] 目录上下文分析失败 (跳过并继续展开): ${item.path}`,
-            ctxError
+            `[分析队列] 确保目录记录存在失败 (跳过并继续展开): ${item.path}`,
+            dirRowErr
           )
         }
 

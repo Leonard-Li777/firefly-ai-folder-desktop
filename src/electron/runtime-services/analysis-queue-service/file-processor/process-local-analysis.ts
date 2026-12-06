@@ -35,6 +35,8 @@ export async function processLocalAnalysis(
   options: {
     language: string
     directoryContext: any
+    directoryContextAnchor?: import('@firefly/types').DirectoryContextAnchor | null
+    supportsComplexContextExamples?: boolean
     magikaCategory: MagikaCategory | null
     isSpeedy: boolean
     initialStage?: number
@@ -233,7 +235,9 @@ export async function processLocalAnalysis(
     // 维度的确定性映射。沿用历史 `|| 3` 兜底：Stage 3 正常/降级均会给出 1~10 分，此处兜底仅防
     // 极端缺值——若传 undefined 会被下游误判为「增强分析」而整体跳过质量分与 GPS 找补。
     processResult.qualityScore ?? 3,
-    options.tagGenerationPrompt
+    options.tagGenerationPrompt,
+    options.directoryContextAnchor,
+    options.supportsComplexContextExamples
   )
 
   if (dimResult) {
