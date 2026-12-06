@@ -58,7 +58,8 @@ export function resolveStepperDisplayMode({
   currentMode,
   hysteresisPx = DISPLAY_MODE_HYSTERESIS_PX
 }: StepperDisplayModeInput): StepperDisplayMode {
-  if (availableWidth <= 0 || fullWidth <= 0 || noBadgeWidth <= 0) {
+  // 仅负值或内容宽度未测量时兜底 full；availableWidth === 0 表示极窄剩余空间为 0，应正常降级为 text-only
+  if (availableWidth < 0 || fullWidth <= 0 || noBadgeWidth <= 0) {
     return 'full'
   }
 
@@ -121,7 +122,10 @@ export const Stepper: React.FC<StepperProps> = ({
 
     const effectiveAvailableWidth =
       availableWidth !== undefined ? availableWidth : containerEl.clientWidth
-    if (effectiveAvailableWidth <= 0) return
+    // 外部显式传入 0 表示剩余空间已归零，需降级为 text-only；仅未传入且自身未排版(<=0)或负值时跳过
+    if (availableWidth === undefined ? effectiveAvailableWidth <= 0 : effectiveAvailableWidth < 0) {
+      return
+    }
 
     const labelEls = containerEl.querySelectorAll<HTMLElement>('[data-stepper-label]')
     if (labelEls.length !== steps.length) return
@@ -171,6 +175,18 @@ export const Stepper: React.FC<StepperProps> = ({
   }, [recalculateDisplayMode, stepsLabelSignature])
 
   useLayoutEffect(() => {
+    const fonts = typeof document !== 'undefined' ? document.fonts : undefined
+    if (!fonts?.ready) return
+    let alive = true
+    fonts.ready.then(() => {
+      if (alive) recalculateDisplayMode()
+    })
+    return () => {
+      alive = false
+    }
+  }, [recalculateDisplayMode])
+
+  useLayoutEffect(() => {
     // 仅当外部未传入 availableWidth 时，监听自身容器尺寸变化
     if (availableWidth !== undefined) return
     const containerEl = containerRef.current
@@ -203,7 +219,7 @@ export const Stepper: React.FC<StepperProps> = ({
           'transition-all duration-200 ease-out',
           // 垂直方向更高，让短内容接近圆形
           'px-2 py-1.5',
-          // 自适应缩放：步骤项本身可 shrink，最小宽度由图标撑开
+          // 自适应缩放：步骤项本身可 shrink，空间不足时优先隐藏编号与图标后再截断文字
           'shrink min-w-0',
           // ── 三种视觉状态 ──
           isActive && [

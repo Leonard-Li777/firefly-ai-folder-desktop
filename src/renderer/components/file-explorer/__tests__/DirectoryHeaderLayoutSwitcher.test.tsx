@@ -239,4 +239,152 @@ describe('DirectoryHeader (LayoutSwitcherButtons & LayoutActionSlot 恒定槽位
     expect(slot).toBeDefined()
     expect(screen.queryByTestId('layout-switcher-group')).toBeNull()
   })
+
+  it('AC-7: Hub 第二排可用宽度计算应扣除右侧 LayoutActionSlot 与搜索框最小宽度，并在缩窄时驱动 Stepper 优先隐藏编号与图标', () => {
+    const resizeCallbacks = new Map<Element, () => void>()
+    const OriginalRO = global.ResizeObserver
+    const originalClientWidth = Object.getOwnPropertyDescriptor(
+      HTMLElement.prototype,
+      'clientWidth'
+    )
+    const originalOffsetWidth = Object.getOwnPropertyDescriptor(
+      HTMLElement.prototype,
+      'offsetWidth'
+    )
+    const originalScrollWidth = Object.getOwnPropertyDescriptor(
+      HTMLElement.prototype,
+      'scrollWidth'
+    )
+    const originalGetComputedStyle = window.getComputedStyle
+
+    let currentRowWidth = 1200
+
+    global.ResizeObserver = class {
+      private cb: ResizeObserverCallback
+      constructor(cb: ResizeObserverCallback) {
+        this.cb = cb
+      }
+      observe(el: Element) {
+        resizeCallbacks.set(el, () => this.cb([{ target: el } as ResizeObserverEntry], this as any))
+      }
+      unobserve(el: Element) {
+        resizeCallbacks.delete(el)
+      }
+      disconnect() {}
+    } as any
+
+    try {
+      Object.defineProperty(HTMLElement.prototype, 'scrollWidth', {
+        configurable: true,
+        get() {
+          if ((this as HTMLElement).hasAttribute('data-stepper-label')) return 44
+          return 0
+        }
+      })
+
+      render(
+        <MemoryRouter initialEntries={['/real-directory']}>
+          <DirectoryHeader {...mockProps} layoutPageId={PAGE_IDS.REAL_DIRECTORY} />
+        </MemoryRouter>
+      )
+
+      const hub = screen.getByTestId('directory-header-hub')
+      const hubRow = hub.parentElement as HTMLElement
+      const slot = screen.getByTestId('layout-action-slot')
+      const searchInput = screen.getByTestId('global-search-input')
+      const searchContainer = searchInput.closest('div.ml-auto') as HTMLElement
+
+      Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
+        configurable: true,
+        get() {
+          if (this === hubRow) return currentRowWidth
+          return 0
+        }
+      })
+      Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
+        configurable: true,
+        get() {
+          if (this === slot) return 110
+          if (this === hub.children[0]) return 120 // 目录选择器
+          if (this === hub.children[1]) return 28 // 齿轮按钮
+          if (this === hub.children[2]) return 1 // 分隔线
+          return 0
+        }
+      })
+
+      vi.spyOn(window, 'getComputedStyle').mockImplementation((el: Element) => {
+        const base = originalGetComputedStyle(el)
+        if (el === hubRow) {
+          return {
+            ...base,
+            paddingLeft: '16px',
+            paddingRight: '16px',
+            columnGap: '24px',
+            gap: '24px'
+          } as CSSStyleDeclaration
+        }
+        if (el === searchContainer) {
+          return { ...base, minWidth: '200px' } as CSSStyleDeclaration
+        }
+        if (el === slot) {
+          return { ...base, marginLeft: '8px', marginRight: '0px' } as CSSStyleDeclaration
+        }
+        if (el === hub) {
+          return { ...base, columnGap: '4px', gap: '4px' } as CSSStyleDeclaration
+        }
+        if (el === hub.children[2]) {
+          return { ...base, marginLeft: '2px', marginRight: '2px' } as CSSStyleDeclaration
+        }
+        return base
+      })
+
+      // 扣除项合计：rowPadX(32) + 2*rowGap(48) + searchMin(200) + slot(110+8) + nonStepper(120+28+1+4) + hubGaps(12) + wrapperPadX(0) = 563px
+      // Stepper: textOnlyWidth=412, noBadgeWidth=512, fullWidth=652
+      const triggerRowResize = () => {
+        act(() => {
+          resizeCallbacks.get(hubRow)?.()
+        })
+      }
+
+      // 1) rowWidth = 1250 -> available = 687 >= 652 -> full
+      currentRowWidth = 1250
+      triggerRowResize()
+      const stepper = screen.getByTestId('directory-stepper')
+      expect(stepper.getAttribute('data-display-mode')).toBe('full')
+
+      // 2) rowWidth = 1120 -> available = 557（若漏算 LayoutActionSlot 118+24=142px 会误判为 699 >= 652 而停留在 full）
+      // 正确扣除后 512 <= 557 < 652 -> 优先隐藏编号（no-badge）
+      currentRowWidth = 1120
+      triggerRowResize()
+      expect(stepper.getAttribute('data-display-mode')).toBe('no-badge')
+      expect(screen.queryByTestId('stepper-step-number-real')).toBeNull()
+      expect(screen.getByTestId('stepper-step-icon-real')).toBeTruthy()
+
+      // 3) rowWidth = 1000 -> available = 437 < 512 -> 继续隐藏图标（text-only）
+      currentRowWidth = 1000
+      triggerRowResize()
+      expect(stepper.getAttribute('data-display-mode')).toBe('text-only')
+      expect(screen.queryByTestId('stepper-step-number-real')).toBeNull()
+      expect(screen.queryByTestId('stepper-step-icon-real')).toBeNull()
+      expect(screen.getByText('真实目录')).toBeTruthy()
+    } finally {
+      global.ResizeObserver = OriginalRO
+      vi.restoreAllMocks()
+      if (originalClientWidth) {
+        Object.defineProperty(HTMLElement.prototype, 'clientWidth', originalClientWidth)
+      } else {
+        delete (HTMLElement.prototype as any).clientWidth
+      }
+      if (originalOffsetWidth) {
+        Object.defineProperty(HTMLElement.prototype, 'offsetWidth', originalOffsetWidth)
+      } else {
+        delete (HTMLElement.prototype as any).offsetWidth
+      }
+      if (originalScrollWidth) {
+        Object.defineProperty(HTMLElement.prototype, 'scrollWidth', originalScrollWidth)
+      } else {
+        delete (HTMLElement.prototype as any).scrollWidth
+      }
+    }
+  })
 })
