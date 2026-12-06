@@ -2326,7 +2326,6 @@ export default {
   '10920': 'Kopieren fehlgeschlagen',
   '10922':
     'Erfolgreich eingelöst! Das Kontingent für die Dateianalyse wurde um {amount} Dateien erhöht',
-  '10923': 'Einlösung fehlgeschlagen: {error}',
   '10925': 'Einlösungsanfrage fehlgeschlagen',
   '10926': 'Firecores-Regeln',
   '10928': 'Holen Sie sich Firecores',
@@ -11847,6 +11846,8 @@ export default {
     'Der lokale Speicher wird initialisiert. Bitte warten Sie eine Weile und klicken Sie auf „Wiederholen“.',
   '35626':
     'Der Dienst zum Senden des Bestätigungscodes ist vorübergehend ausgelastet. Es wird empfohlen, sich direkt über Google oder GitHub anzumelden.',
+  '35639':
+    'Die Anmeldung ist erfolgreich, aber das Format des Einladungscodes ist ungültig. Sie können es in den Firefox-Regeln erneut eingeben.',
   '36052': 'UI/UX-Designbibliothek',
   '36059': '03-Design-Token und Variablen',
   '36063': '03-Illustrationen und Aufklebermaterialien',

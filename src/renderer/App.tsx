@@ -32,6 +32,7 @@ import { useAppRegion } from './lib/app-region'
 import {
   probeRegionWithTimeout,
   resolveGateRoutingDecision,
+  shouldTriggerStartupProbe,
   RENDERER_PROBE_TIMEOUT_MS,
   type RendererProbeOutcome
 } from './lib/region-startup-gate'
@@ -505,19 +506,31 @@ const App: React.FC = () => {
   const [welcomeInitialStep, setWelcomeInitialStep] = useState<1 | 2>(1)
   const startupPhaseRef = useRef<StartupPhase>(startupPhase)
   const hasDeterminedPhaseRef = useRef(false)
+  const [hasDeterminedPhase, setHasDeterminedPhase] = useState(false)
+  const markPhaseDetermined = useCallback(() => {
+    hasDeterminedPhaseRef.current = true
+    setHasDeterminedPhase(true)
+  }, [])
   useEffect(() => {
     startupPhaseRef.current = startupPhase
   }, [startupPhase])
 
-  // Spec §2.4 / Ticket 04：欢迎向导完成且区域未确认时执行一次性带 2000ms 超时兜底的网络探测分流
-  // 放在 startupPhase 声明之后避免 TDZ，并用 hasStartedProbeRef 保证只触发一次，绝不因阶段切换覆盖超时结果
+  // Spec §2.4 / Ticket 04：欢迎向导完成且启动阶段判定落定、区域未确认时执行一次性带 2000ms 超时兜底的网络探测分流
+  // 必须等待 hasDeterminedPhase === true，防止冷启抢跑锁死 hasStartedProbeRef 导致欢迎向导退出后漏探或误入离线页
   useEffect(() => {
     if (regionState.confirmed) {
       setUserForcedOfflineGateway(false)
       setUserForcedOnlineLogin(false)
       return
     }
-    if (startupPhase === 'config' || hasStartedProbeRef.current) {
+    if (
+      !shouldTriggerStartupProbe({
+        hasDeterminedPhase,
+        regionConfirmed: regionState.confirmed,
+        startupPhase,
+        hasStartedProbe: hasStartedProbeRef.current
+      })
+    ) {
       return
     }
     const probeApi = window.electronAPI?.region?.probe
@@ -532,7 +545,7 @@ const App: React.FC = () => {
         setProbeOutcome(outcome)
       }
     })
-  }, [regionState.confirmed, startupPhase])
+  }, [regionState.confirmed, startupPhase, hasDeterminedPhase])
   // R-11：startupMessage 死状态与 renderStartupScreen 已删除（从未渲染，消除启动期整树重渲染）
   const forceConfigFlagConsumedRef = useRef(false)
   // PRD-0044（S5 提前摘除）：模型下载完成"立即激活"确认弹窗链删除，模型激活归萤核AI引擎独占
@@ -551,7 +564,7 @@ const App: React.FC = () => {
   const determineStartupPhase = useCallback(
     async (options?: { ignoreForceFlag?: boolean }) => {
       if (!window.electronAPI) {
-        hasDeterminedPhaseRef.current = true
+        markPhaseDetermined()
         startupPhaseRef.current = 'config'
         setStartupPhase('config')
         return
@@ -563,7 +576,7 @@ const App: React.FC = () => {
         currentPath === '/preview-window' ||
         currentPath === '/queue-window'
       ) {
-        hasDeterminedPhaseRef.current = true
+        markPhaseDetermined()
         startupPhaseRef.current = 'ready'
         setStartupPhase('ready')
         return
@@ -660,8 +673,10 @@ const App: React.FC = () => {
             localStorage.removeItem('languageConfirmed')
           }
           setWelcomeInitialStep(gateDecision.step)
+          hasStartedProbeRef.current = false
+          setProbeOutcome(null)
           startupPhaseRef.current = 'config'
-          hasDeterminedPhaseRef.current = true
+          markPhaseDetermined()
           setStartupPhase('config')
           return
         }
@@ -705,7 +720,7 @@ const App: React.FC = () => {
               LogCategory.RENDERER,
               '-> 检测到欢迎向导完成触发，虽然模型未就绪，但允许进入初始化阶段进行深度检查'
             )
-            hasDeterminedPhaseRef.current = true
+            markPhaseDetermined()
             startupPhaseRef.current = 'initializing'
             setStartupPhase('initializing')
             return
@@ -717,7 +732,7 @@ const App: React.FC = () => {
             LogCategory.RENDERER,
             '-> 模型尚未就绪（本地未下载或云端未配置），但允许继续进入初始化阶段'
           )
-          hasDeterminedPhaseRef.current = true
+          markPhaseDetermined()
           startupPhaseRef.current = 'initializing'
           setStartupPhase('initializing')
           return
@@ -725,18 +740,18 @@ const App: React.FC = () => {
 
         localStorage.setItem('languageConfirmed', 'true')
         logger.info(LogCategory.RENDERER, '-> 直接进入初始化阶段')
-        hasDeterminedPhaseRef.current = true
+        markPhaseDetermined()
         startupPhaseRef.current = 'initializing'
         setStartupPhase('initializing')
       } catch (error) {
         logger.error(LogCategory.RENDERER, '判定启动阶段失败:', error)
         // 报错时默认进入配置阶段（最安全）
-        hasDeterminedPhaseRef.current = true
+        markPhaseDetermined()
         startupPhaseRef.current = 'config'
         setStartupPhase('config')
       }
     },
-    [forceConfigFlagConsumedRef]
+    [forceConfigFlagConsumedRef, markPhaseDetermined]
   )
 
   useEffect(() => {
@@ -1142,8 +1157,13 @@ const App: React.FC = () => {
             initialStep={welcomeInitialStep}
             onComplete={() => {
               localStorage.setItem('languageConfirmed', 'true')
+              // 重置探针状态，确保离开欢迎向导后总是基于当前网络执行一次新鲜 region:probe 分流
+              hasStartedProbeRef.current = false
+              setProbeOutcome(null)
+              setUserForcedOfflineGateway(false)
+              setUserForcedOnlineLogin(false)
               // 立即进入初始化阶段，隐藏欢迎向导；后台异步执行授权/模型检查
-              hasDeterminedPhaseRef.current = true
+              markPhaseDetermined()
               startupPhaseRef.current = 'initializing'
               setStartupPhase('initializing')
               determineStartupPhase({ ignoreForceFlag: true })
@@ -1157,7 +1177,7 @@ const App: React.FC = () => {
 
   // 进入主界面后，按区域启动分流与防门禁死锁规则决定授权弹层与登录弹层（Spec §2.4 / Ticket 04）
   const gateDecision = resolveGateRoutingDecision({
-    hasDeterminedPhase: hasDeterminedPhaseRef.current,
+    hasDeterminedPhase,
     regionConfirmed: regionState.confirmed,
     probeOutcome,
     licenseStatus: licenseInfo?.status,
