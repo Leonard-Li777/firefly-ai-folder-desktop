@@ -10,6 +10,7 @@ import { _resetAppRegionStoreForTesting, type AppRegionStateSnapshot } from '../
 import {
   probeRegionWithTimeout,
   resolveGateRoutingDecision,
+  shouldTriggerStartupProbe,
   RENDERER_PROBE_TIMEOUT_MS
 } from '../region-startup-gate'
 import {
@@ -265,6 +266,56 @@ describe('Ticket 04: 双区登录 Tab、离线授权后置锁区闭环与动态�
         exemptBindAuthorizedGuard: false,
         shouldAutoOpenBindModal: false
       })
+    })
+
+    it('shouldTriggerStartupProbe 阻止启动阶段判定前抢跑，并在欢迎向导完成后允许发起新鲜探测', () => {
+      // 冷启动阶段判定未完成（即便 startupPhase 因 localStorage 初值为 initializing）：绝不抢跑
+      expect(
+        shouldTriggerStartupProbe({
+          hasDeterminedPhase: false,
+          regionConfirmed: false,
+          startupPhase: 'initializing',
+          hasStartedProbe: false
+        })
+      ).toBe(false)
+
+      // 处于欢迎向导（config 阶段）：不触发探测
+      expect(
+        shouldTriggerStartupProbe({
+          hasDeterminedPhase: true,
+          regionConfirmed: false,
+          startupPhase: 'config',
+          hasStartedProbe: false
+        })
+      ).toBe(false)
+
+      // 欢迎向导完成退出（重置 hasStartedProbe=false，进入 initializing 且 hasDeterminedPhase=true）：触发探测
+      expect(
+        shouldTriggerStartupProbe({
+          hasDeterminedPhase: true,
+          regionConfirmed: false,
+          startupPhase: 'initializing',
+          hasStartedProbe: false
+        })
+      ).toBe(true)
+
+      // 已触发或区域已确认：不再重复探测
+      expect(
+        shouldTriggerStartupProbe({
+          hasDeterminedPhase: true,
+          regionConfirmed: false,
+          startupPhase: 'initializing',
+          hasStartedProbe: true
+        })
+      ).toBe(false)
+      expect(
+        shouldTriggerStartupProbe({
+          hasDeterminedPhase: true,
+          regionConfirmed: true,
+          startupPhase: 'initializing',
+          hasStartedProbe: false
+        })
+      ).toBe(false)
     })
 
     it('DeviceBindModal 在线双区 Tab（CN 仅微信 / INTL 仅 OAuth+邮箱）、ADR-0062 手动选区不被覆盖，以及双向切换离线授权', async () => {
