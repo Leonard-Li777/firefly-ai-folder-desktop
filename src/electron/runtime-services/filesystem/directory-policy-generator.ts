@@ -22,6 +22,21 @@ import { localInferenceLease, type LocalInferenceLease } from './local-inference
 export const CHANNEL_B_MAX_TOKENS = 512
 export const CHANNEL_B_DEFAULT_TIMEOUT_MS = 60_000
 
+/**
+ * 通道 B 结构化输出 JSON Schema 硬约束：
+ * 在推理采样层强制要求三字段必填非空，并将 analysisStrategy 硬限制在 <= 200 字符，保护后续文件分析上下文预算。
+ */
+export const DIRECTORY_POLICY_PACK_JSON_SCHEMA = {
+  type: 'object',
+  properties: {
+    namingPattern: { type: 'string', minLength: 1, maxLength: 120 },
+    namingTemplate: { type: 'string', minLength: 1, maxLength: 160 },
+    analysisStrategy: { type: 'string', minLength: 1, maxLength: 200 }
+  },
+  required: ['namingPattern', 'namingTemplate', 'analysisStrategy'],
+  additionalProperties: false
+} as const
+
 export interface ChannelBGenerateOptions {
   lease?: LocalInferenceLease
   timeoutMs?: number
@@ -128,13 +143,14 @@ export async function generateDirectoryPolicyPack(
         }
       }
 
-      // 3. 通过 LlamaIndexAIAdapter.inference 调用当前生效的生成式引擎（限 maxTokens <= 512）
+      // 3. 通过 LlamaIndexAIAdapter.inference 调用当前生效的生成式引擎（限 maxTokens <= 512 + JSON Schema 硬约束）
       const { LlamaIndexAIAdapter } = await import('../../adapters/llama-index-ai-adapter')
       const adapter = new LlamaIndexAIAdapter(globalLlamaIndexService)
       const inferRes = await adapter.inference({
         prompt,
         maxTokens: CHANNEL_B_MAX_TOKENS,
         response_format: { type: 'json_object' },
+        json_schema: DIRECTORY_POLICY_PACK_JSON_SCHEMA,
         signal: abortController.signal,
         skipJsonParse: true
       })
