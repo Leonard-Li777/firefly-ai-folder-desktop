@@ -4,15 +4,15 @@
   "lastUpdated": "2026-09-26",
   "models": [
     {
-      "id": "AtomicChat/MiniCPM5-15B-A2.5B-Uncensored-GGUF:IQ3_XXS",
-      "name": "MiniCPM5-15B-A2.5B-Uncensored",
+      "id": "AtomicChat/MiniCPM5-15B-A2.5B-Uncensored-GGUF-IQ3:IQ3_XXS",
+      "name": "MiniCPM5-15B-A2.5B-IQ3（制限解除•最強•体重を減らす）",
       "company": "AtomicChat",
       "parameterSize": "15B",
-      "intelligenceLevel": 2,
+      "intelligenceLevel": 3,
       "modelSize": "5.47GB",
       "totalSize": "5.47GB",
       "recommended": true,
-      "description": "MiniCPM5-15B-A2.5B - 無検閲のオープンソース モデル。",
+      "description": "MiniCPM5-15B-A2.5B 最強のテキストモデル、Q3量的弱体化バージョン。",
       "source": "huggingface",
       "quantization": "IQ3_XXS",
       "isMultiModal": false,
@@ -25,6 +25,9 @@
         "quality": "high"
       },
       "tags": [
+        "制限解除",
+        "制限解除",
+        "NSFW",
         "テキストのみ"
       ],
       "recommendedConfig": {
@@ -34,14 +37,14 @@
     },
     {
       "id": "AtomicChat/MiniCPM5-15B-A2.5B-Uncensored-GGUF:Q4_K_M",
-      "name": "MiniCPM5-15B-A2.5B-Uncensored",
+      "name": "MiniCPM5-15B-A2.5B（制限解除•最強）",
       "company": "AtomicChat",
       "parameterSize": "15B",
-      "intelligenceLevel": 2,
+      "intelligenceLevel": 4,
       "modelSize": "8.66GB",
       "totalSize": "8.66GB",
       "recommended": true,
-      "description": "MiniCPM5-15B-A2.5B - 無検閲のオープンソース モデル。",
+      "description": "MiniCPM5-15B-A2.5Bジェイルブレイク済み、最強のテキストモデル。",
       "source": "huggingface",
       "quantization": "Q4_K_M",
       "isMultiModal": false,
@@ -54,6 +57,9 @@
         "quality": "high"
       },
       "tags": [
+        "制限解除",
+        "制限解除",
+        "NSFW",
         "テキストのみ"
       ],
       "recommendedConfig": {
@@ -63,14 +69,14 @@
     },
     {
       "id": "OpenBMB/MiniCPM5-15B-A2.5B-GGUF:Q4_K_M",
-      "name": "MiniCPM5-15B-A2.5B",
+      "name": "MiniCPM5-15B-A2.5B（最強）",
       "company": "OpenBMB",
       "parameterSize": "15B",
-      "intelligenceLevel": 2,
+      "intelligenceLevel": 4,
       "modelSize": "8.49GB",
       "totalSize": "8.49GB",
       "recommended": true,
-      "description": "MiniCPM5-15B-A2.5B オープンソース モデル。",
+      "description": "MiniCPM5-15B-A2.5B 最強のテキストモデル。",
       "source": "modelscope",
       "quantization": "Q4_K_M",
       "isMultiModal": false,
@@ -83,6 +89,9 @@
         "quality": "high"
       },
       "tags": [
+        "制限解除",
+        "制限解除",
+        "NSFW",
         "テキストのみ"
       ],
       "recommendedConfig": {
@@ -760,7 +769,7 @@
     },
     {
       "id": "ornith-ai/Ornith-1.5-9B-GGUF:Q4_K_M",
-      "name": "Ornith 1.5 9B（トップグレード）",
+      "name": "Ornith 1.5 9B（英語が得意）",
       "company": "ornith-ai",
       "parameterSize": "9B",
       "intelligenceLevel": 3,
@@ -794,7 +803,7 @@
     },
     {
       "id": "ornith-ai/Ornith-1.5-9B-GGUF:Q4_K_M",
-      "name": "Ornith 1.5 9B（トップグレード）",
+      "name": "Ornith 1.5 9B（英語が得意）",
       "company": "ornith-ai",
       "parameterSize": "9B",
       "intelligenceLevel": 3,
@@ -831,7 +840,7 @@
       "name": "Qwen3-Embedding 8B (高精度埋め込み)",
       "company": "Qwen",
       "parameterSize": "8B",
-      "intelligenceLevel": 4,
+      "intelligenceLevel": 3,
       "totalSize": "5.79GB",
       "recommended": false,
       "description": "Qwen3 8B テキスト埋め込みモデル、4096 次元の密な特徴は、高精度のテキストとラベルのセマンティック マッチングをサポートします。",
@@ -863,7 +872,7 @@
       "name": "Qwen3-Embedding 8B (高精度埋め込み)",
       "company": "Qwen",
       "parameterSize": "8B",
-      "intelligenceLevel": 4,
+      "intelligenceLevel": 3,
       "totalSize": "5.79GB",
       "recommended": false,
       "description": "Qwen3 8B テキスト埋め込みモデル、4096 次元の密な特徴は、高精度のテキストとラベルのセマンティック マッチングをサポートします。",
