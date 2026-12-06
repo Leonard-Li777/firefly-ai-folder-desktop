@@ -427,6 +427,24 @@ describe('文件分析列表进入排序：文件排最前，目录排最后', (
       )
       expect(res4.addedCount).toBe(0)
       expect(res4.updatedCount).toBe(0)
+
+      // 4. 失败项非强制重试时，同步清理 DB analysis_queue.meta 中的残留 force_reanalyze
+      f1After!.status = 'failed'
+      dao.updateAnalysisQueue({ id: f1After!.id, status: 'failed', progress: 100, error: 'err' })
+      memDb
+        .prepare('UPDATE analysis_queue SET meta = ? WHERE id = ?')
+        .run(JSON.stringify({ force_reanalyze: true, other: 1 }), f1After!.id)
+      const res5 = await qm.addItems(
+        [{ path: 'D:\\ws\\f1.txt', name: 'f1.txt', size: 10, type: '.txt' }],
+        false
+      )
+      expect(res5.updatedCount).toBe(1)
+      const metaRow = memDb
+        .prepare('SELECT meta FROM analysis_queue WHERE id = ?')
+        .get(f1After!.id) as { meta?: string }
+      const parsedMeta = JSON.parse(metaRow.meta || '{}')
+      expect(parsedMeta.force_reanalyze).toBeUndefined()
+      expect(parsedMeta.other).toBe(1)
     })
   })
 })

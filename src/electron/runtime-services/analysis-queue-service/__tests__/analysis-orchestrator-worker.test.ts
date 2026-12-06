@@ -529,6 +529,25 @@ describe('AnalysisOrchestratorWorker 全通道统一门控与 FileProcessor 收�
         const completedCall2 = capturedExtras.find(c => c.id === 206 && c.status === 'completed')
         expect(completedCall2?.extra?.analysisStats?.performance?.fresh?.durationMs).toBe(880)
 
+        // 2b. DB 返回数组 JSON "[]" 时同样保留内存兜底
+        mockDatabaseService.db = {
+          prepare: vi.fn(() => ({
+            get: vi.fn(() => ({ analysis_stats: '[]' }))
+          }))
+        }
+        const item2b = createItem(209, { status: 'analyzing', analysisStats: memFallbackStats })
+        itemMap.set(item2b.id, item2b)
+        const res2b = await realFp.completeAsCpuOnly(
+          item2b,
+          'simple_mode',
+          'simple',
+          undefined,
+          'fp-209'
+        )
+        expect(res2b).toBe('completed')
+        const completedCall2b = capturedExtras.find(c => c.id === 209 && c.status === 'completed')
+        expect(completedCall2b?.extra?.analysisStats?.performance?.fresh?.durationMs).toBe(880)
+
         // 3. DB 查询抛错时，不阻断完成并回退内存 item.analysisStats
         mockDatabaseService.db = {
           prepare: vi.fn(() => {
