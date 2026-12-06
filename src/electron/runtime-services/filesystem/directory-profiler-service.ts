@@ -16,6 +16,7 @@ import {
   logger,
   extensionFromFileName,
   getFileCategory,
+  normalizeProfileCategoryKey,
   FileCategory,
   SHORTCUT_LINK_EXTENSIONS
 } from '@firefly/shared'
@@ -315,7 +316,8 @@ export class DirectoryProfiler {
     const timeBudgetMs = overrideOptions?.timeBudgetMs ?? this.timeBudgetMs
     const extensionCounts = new Map<string, number>()
     const rawStemFrequency = new Map<string, number>()
-    const rawNamesByExt = new Map<string, string[]>()
+    // 每种文件类型使用蓄水池抽样，随机保留最多 5 条带扩展名代表性文件名
+    const reservoirByCategory = new Map<string, { items: string[]; seen: number }>()
 
     let docCount = 0
     let imageCount = 0
@@ -450,15 +452,20 @@ export class DirectoryProfiler {
             if (extNoDot) {
               extensionCounts.set(extNoDot, (extensionCounts.get(extNoDot) ?? 0) + 1)
             }
-            const extBucketKey = extNoDot || '_no_ext'
-            const bucket = rawNamesByExt.get(extBucketKey)
-            if (!bucket) {
-              rawNamesByExt.set(extBucketKey, [fileName])
-            } else if (bucket.length < 4 && !bucket.includes(fileName)) {
-              bucket.push(fileName)
-            }
 
             const category = getFileCategory(fileName)
+            const catBucketKey = normalizeProfileCategoryKey(category)
+            const resBucket = reservoirByCategory.get(catBucketKey) || { items: [], seen: 0 }
+            resBucket.seen++
+            if (resBucket.items.length < 5) {
+              if (!resBucket.items.includes(fileName)) resBucket.items.push(fileName)
+            } else {
+              const randIdx = Math.floor(Math.random() * resBucket.seen)
+              if (randIdx < 5 && !resBucket.items.includes(fileName)) {
+                resBucket.items[randIdx] = fileName
+              }
+            }
+            reservoirByCategory.set(catBucketKey, resBucket)
 
             if (INSTALLER_EXTENSIONS.has(extNoDot)) {
               executableCount++
@@ -531,15 +538,10 @@ export class DirectoryProfiler {
       .sort((a, b) => b.count - a.count || a.stem.localeCompare(b.stem))
       .slice(0, 24)
 
-    // 按扩展名分桶轮询精选最多 10 条代表性文件名，让 AI 准确判断目录文件构成
+    // 汇总各文件类型随机抽样的代表性文件名（每类最多 5 条）
     const representativeFileNames: string[] = []
-    const extBuckets = Array.from(rawNamesByExt.values())
-    for (let round = 0; round < 4 && representativeFileNames.length < 10; round++) {
-      for (const bucket of extBuckets) {
-        if (round < bucket.length && representativeFileNames.length < 10) {
-          representativeFileNames.push(bucket[round])
-        }
-      }
+    for (const bucket of reservoirByCategory.values()) {
+      representativeFileNames.push(...bucket.items)
     }
 
     const stats: DirectoryProfileStats = {
