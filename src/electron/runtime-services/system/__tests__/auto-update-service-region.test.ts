@@ -46,6 +46,8 @@ vi.mock('electron-updater', () => ({
   UpdateInfo: class {}
 }))
 
+let mockIsTestEnv = true
+
 vi.mock('@firefly/shared', () => ({
   logger: {
     info: vi.fn(),
@@ -54,7 +56,7 @@ vi.mock('@firefly/shared', () => ({
     debug: vi.fn()
   },
   LogCategory: { SYSTEM: 'SYSTEM' },
-  isTestEnvironment: () => true
+  isTestEnvironment: () => mockIsTestEnv
 }))
 
 vi.mock('../../../main/worktree-env', () => ({
@@ -354,9 +356,10 @@ describe('AutoUpdateService · Ticket 02 scheduleInitialCheck 单飞与 B7 autoI
     expect(quitAndInstallMock).not.toHaveBeenCalled()
   })
 
-  it('测试态下合法本地回环 FIREFLY_UPDATE_FEED_URL 生效，且拒绝非回环远端域名', async () => {
+  it('测试态下合法本地回环 FIREFLY_UPDATE_FEED_URL 生效，且拒绝非回环远端域名及生产态注入', async () => {
     const prevFeedUrl = process.env.FIREFLY_UPDATE_FEED_URL
     try {
+      mockIsTestEnv = true
       process.env.FIREFLY_UPDATE_FEED_URL = 'http://127.0.0.1:19876/'
       expect((autoUpdateService as any).resolveR2BaseUrl()).toBe('http://127.0.0.1:19876')
 
@@ -364,7 +367,15 @@ describe('AutoUpdateService · Ticket 02 scheduleInitialCheck 单飞与 B7 autoI
       expect((autoUpdateService as any).resolveR2BaseUrl()).toBe(
         'https://download.iocn.cn/firefly-ai-folder'
       )
+
+      // 生产态（isTestEnvironment() === false）即使注入本地回环也必须强制回退官方 R2
+      mockIsTestEnv = false
+      process.env.FIREFLY_UPDATE_FEED_URL = 'http://127.0.0.1:19876/'
+      expect((autoUpdateService as any).resolveR2BaseUrl()).toBe(
+        'https://download.iocn.cn/firefly-ai-folder'
+      )
     } finally {
+      mockIsTestEnv = true
       if (prevFeedUrl === undefined) {
         delete process.env.FIREFLY_UPDATE_FEED_URL
       } else {
