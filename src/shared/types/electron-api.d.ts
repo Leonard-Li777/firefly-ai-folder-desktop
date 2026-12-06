@@ -570,6 +570,9 @@ declare global {
       onDirectoryContextUpdated: (
         callback: (payload: { directoryPath: string; contextAnalysis: any }) => void
       ) => () => void
+      onDirectoryProfileUpdated: (
+        callback: (payload: { directoryPath: string }) => void
+      ) => () => void
       onModelStatusChanged: (callback: (payload: ModelStatusChange) => void) => () => void
       // PRD-0044（S5）：onModelNotDownloaded 声明随「内置模型下载链」清退删除
 
@@ -768,6 +771,13 @@ declare global {
       // AI分析结果查询
       getFileAnalysisResult: (filePath: string) => Promise<FileAnalysisResult | null>
       getDirectoryAnalysisResult: (dirPath: string) => Promise<DirectoryAnalysisResult | null>
+      getDirectoryProfileView: (
+        dirPath: string,
+        requestId: string
+      ) => Promise<import('@firefly/types').DirectoryProfileResponse>
+      filterDirectoryFilesByTag: (
+        query: import('@firefly/types').DirectoryTagFilterQuery
+      ) => Promise<import('@firefly/types').DirectoryTagFilterResponse>
 
       // 目录上下文分析
       analyzeDirectoryContext: (dirPath: string) => Promise<DirectoryAnalysisResult>
@@ -790,6 +800,14 @@ declare global {
       applyDirectoryNamingTemplateToFiles: (
         dirPath: string
       ) => Promise<{ updatedCount: number; totalCount: number; success: boolean }>
+      countDirectoryNamingTemplateTargets: (dirPath: string) => Promise<number>
+      generateDirectoryPolicyPack: (
+        dirPath: string,
+        signalId: string
+      ) => Promise<import('@firefly/types').DirectoryPolicyGenerateResponse>
+      cancelDirectoryPolicyGeneration: (
+        signalId: string
+      ) => Promise<{ cancelled: boolean; deferred?: boolean }>
 
       // 文件系统操作
       readDirectory: (path: string) => Promise<ReadDirectoryResult>

@@ -429,7 +429,7 @@ export const GENESIS_V1_SCHEMA = `
   CREATE TABLE IF NOT EXISTS workspace_directories (
     id INTEGER PRIMARY KEY AUTOINCREMENT,         -- 目录实体唯一标识
     workspace_id INTEGER NOT NULL,               -- 所属根工作区ID
-    path TEXT NOT NULL UNIQUE,                    -- 目录完整物理路径
+    path TEXT NOT NULL UNIQUE COLLATE NOCASE,     -- 目录完整物理路径（COLLATE NOCASE 纵深防重复行）
     name TEXT NOT NULL,                          -- 目录显示名称
     context_analysis TEXT,                       -- 目录上下文分析结果 (JSON)
     is_analyzed BOOLEAN NOT NULL DEFAULT 0,      -- 是否已完成目录级分析
@@ -1056,6 +1056,9 @@ export const GENESIS_V1_SCHEMA = `
   CREATE INDEX IF NOT EXISTS idx_workspace_files_ws_fp ON workspace_files(workspace_id, file_fingerprint);
   CREATE INDEX IF NOT EXISTS idx_workspace_files_fp_ws ON workspace_files(file_fingerprint, workspace_id);
   CREATE INDEX IF NOT EXISTS idx_workspace_files_dir_id ON workspace_files(directory_id);
+  -- ADR-0086 目录画像子树聚合与受控标签筛选覆盖索引（覆盖 is_ignored/is_analyzed/mtime_ms/id）
+  CREATE INDEX IF NOT EXISTS idx_workspace_files_dir_state_mtime
+    ON workspace_files(directory_id, is_ignored, is_analyzed, mtime_ms DESC, id ASC);
   CREATE INDEX IF NOT EXISTS idx_workspace_files_fingerprint ON workspace_files(file_fingerprint);
   CREATE INDEX IF NOT EXISTS idx_workspace_files_fingerprint_analyzed ON workspace_files(file_fingerprint, is_analyzed);
   CREATE INDEX IF NOT EXISTS idx_workspace_files_path ON workspace_files(path);

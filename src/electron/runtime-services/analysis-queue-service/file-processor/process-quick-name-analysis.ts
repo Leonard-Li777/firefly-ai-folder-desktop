@@ -23,6 +23,8 @@ export async function processQuickNameAnalysis(
   options: {
     language: string
     directoryContext: any
+    directoryContextAnchor?: import('@firefly/types').DirectoryContextAnchor | null
+    supportsComplexContextExamples?: boolean
     magikaCategory: MagikaCategory | null
     isSpeedy: boolean
     initialStage?: number
@@ -79,7 +81,9 @@ export async function processQuickNameAnalysis(
     magikaCategory,
     isSpeedy,
     undefined,
-    options.tagGenerationPrompt
+    options.tagGenerationPrompt,
+    options.directoryContextAnchor,
+    options.supportsComplexContextExamples
   )
 
   // 标签持久化统一由外层 executeProTagReconciliation / TagReconciliationArbiter 权威仲裁并单事务原子持久化

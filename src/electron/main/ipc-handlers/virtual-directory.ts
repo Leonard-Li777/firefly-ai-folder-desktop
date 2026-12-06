@@ -1401,6 +1401,26 @@ export function registerVirtualDirectoryIPCHandlers() {
     return await activeContextService.getEffectiveDirectoryConfig(dirPath)
   })
 
+  // ADR-0086：纯只读目录画像聚合视图（零写副作用、零自动 LLM）
+  ipcMain.handle(
+    'get-directory-profile-view',
+    async (_event, dirPath: string, requestId: string) => {
+      const { directoryProfileAggregator } =
+        await import('../../runtime-services/filesystem/directory-profile-aggregator')
+      return await directoryProfileAggregator.getDirectoryProfileView(dirPath, requestId)
+    }
+  )
+
+  // ADR-0086：物理目录视图跨子树受控标签三元组筛选（最多展示 500 项）
+  ipcMain.handle(
+    'filter-directory-files-by-tag',
+    async (_event, query: import('@firefly/types').DirectoryTagFilterQuery) => {
+      const { directoryProfileAggregator } =
+        await import('../../runtime-services/filesystem/directory-profile-aggregator')
+      return directoryProfileAggregator.filterDirectoryFilesByTag(query)
+    }
+  )
+
   ipcMain.handle('apply-directory-naming-template-to-files', async (event, dirPath: string) => {
     let activeContextService = directoryContextService
     if (!activeContextService && globalLlamaIndexService) {
@@ -1412,6 +1432,36 @@ export function registerVirtualDirectoryIPCHandlers() {
 
     if (!activeContextService) throw new Error(t('目录上下文服务未初始化'))
     return await activeContextService.applyNamingTemplateToDirectoryFiles(dirPath)
+  })
+
+  // ADR-0086：查询可安全应用命名模板的目标文件数 N（与 applyNamingTemplateToDirectoryFiles 共享同一 SSOT 谓词）
+  ipcMain.handle('count-directory-naming-template-targets', async (_event, dirPath: string) => {
+    let activeContextService = directoryContextService
+    if (!activeContextService && globalLlamaIndexService) {
+      const { DirectoryContextService } =
+        await import('../../runtime-services/filesystem/directory-context-service')
+      activeContextService = new DirectoryContextService(globalLlamaIndexService)
+      setDirectoryContextService(activeContextService)
+    }
+    if (!activeContextService) return 0
+    return await activeContextService.countEligibleNamingTemplateFiles(dirPath)
+  })
+
+  // ADR-0086：通道 B 生成三合一目录规则包（受 LocalInferenceLease 二方仲裁）
+  ipcMain.handle(
+    'generate-directory-policy-pack',
+    async (_event, dirPath: string, signalId: string) => {
+      const { generateDirectoryPolicyPack } =
+        await import('../../runtime-services/filesystem/directory-policy-generator')
+      return await generateDirectoryPolicyPack(dirPath, signalId)
+    }
+  )
+
+  // ADR-0086：取消通道 B 生成任务（含 60s TTL pendingCancelSignals 防乱序泄漏）
+  ipcMain.handle('cancel-directory-policy-generation', async (_event, signalId: string) => {
+    const { cancelDirectoryPolicyGeneration } =
+      await import('../../runtime-services/filesystem/directory-policy-generator')
+    return cancelDirectoryPolicyGeneration(signalId)
   })
 
   // ─── 批量重命名 IPC 处理程序 ─────────────────────────────────────────────
