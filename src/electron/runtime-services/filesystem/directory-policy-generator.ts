@@ -167,7 +167,7 @@ export async function generateDirectoryPolicyPack(
     }
 
     const validation = parseAndValidateDirectoryPolicyPack(rawOutput)
-    if (!validation.success) {
+    if (validation.parseError) {
       return {
         success: false,
         errorCode: 'VALIDATION_FAILED',
@@ -176,14 +176,23 @@ export async function generateDirectoryPolicyPack(
     }
 
     const pack: DirectoryPolicyRulePack = {}
-    if (!validation.fields.namingPattern.isEmpty) {
+    if (validation.fields.namingPattern.valid && !validation.fields.namingPattern.isEmpty) {
       pack.namingPattern = validation.fields.namingPattern.value
     }
-    if (!validation.fields.namingTemplate.isEmpty) {
+    if (validation.fields.namingTemplate.valid && !validation.fields.namingTemplate.isEmpty) {
       pack.namingTemplate = validation.fields.namingTemplate.value
     }
-    if (!validation.fields.analysisStrategy.isEmpty) {
+    if (validation.fields.analysisStrategy.valid && !validation.fields.analysisStrategy.isEmpty) {
       pack.analysisStrategy = validation.fields.analysisStrategy.value
+    }
+
+    // 仅当全部字段均未通过校验（0 个有效字段）时返回 VALIDATION_FAILED；部分字段有效时放行已通过字段
+    if (!pack.namingPattern && !pack.namingTemplate && !pack.analysisStrategy) {
+      return {
+        success: false,
+        errorCode: 'VALIDATION_FAILED',
+        validation
+      }
     }
 
     return {
