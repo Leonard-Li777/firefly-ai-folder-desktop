@@ -885,7 +885,8 @@
     "fr-FR": "Mon fichier n'est pas dans la liste ? Essayez de modifier",
     "ko-KR": "내 파일이 목록에 없나요? 수정해 보세요",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/FileAdmissionNoticeBar.tsx(2667-2685)"
+      "src/renderer/components/file-explorer/FileList/components/FileAdmissionNoticeBar.tsx(2730-2748)",
+      "src/renderer/components/file-explorer/FileList/components/FileAdmissionNoticeBar.tsx(2772-2790)"
     ],
     "$id": 32292,
     "$reviewed": {
@@ -911,7 +912,8 @@
     "fr-FR": "Règles d'accès et d'inclusion aux fichiers",
     "ko-KR": "파일 액세스 및 포함 규칙",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/FileAdmissionNoticeBar.tsx(3073-3086)"
+      "src/renderer/components/file-explorer/FileList/components/FileAdmissionNoticeBar.tsx(2931-2944)",
+      "src/renderer/components/file-explorer/FileList/components/FileAdmissionNoticeBar.tsx(3247-3260)"
     ],
     "$id": 32293,
     "$reviewed": {
@@ -937,7 +939,7 @@
     "fr-FR": "Compris",
     "ko-KR": "확인",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/FileAdmissionNoticeBar.tsx(3463-3470)"
+      "src/renderer/components/file-explorer/FileList/components/FileAdmissionNoticeBar.tsx(3657-3664)"
     ],
     "$id": 32294,
     "$reviewed": {
@@ -963,8 +965,8 @@
     "fr-FR": "Fermer",
     "ko-KR": "닫기",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/FileAdmissionNoticeBar.tsx(3638-3644)",
-      "src/renderer/components/file-explorer/FileList/components/FileAdmissionNoticeBar.tsx(3664-3670)"
+      "src/renderer/components/file-explorer/FileList/components/FileAdmissionNoticeBar.tsx(3841-3847)",
+      "src/renderer/components/file-explorer/FileList/components/FileAdmissionNoticeBar.tsx(3867-3873)"
     ],
     "$id": 32295,
     "$reviewed": {

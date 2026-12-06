@@ -1184,7 +1184,7 @@
       "src/electron/main/ipc-handlers/virtual-directory.ts(44243-44258)",
       "src/electron/main/ipc-handlers/virtual-directory.ts(47562-47577)",
       "src/electron/main/ipc-handlers/virtual-directory.ts(48643-48658)",
-      "src/electron/main/ipc-handlers/virtual-directory.ts(50024-50039)"
+      "src/electron/main/ipc-handlers/virtual-directory.ts(50807-50822)"
     ],
     "$id": 7680,
     "$reviewed": {
