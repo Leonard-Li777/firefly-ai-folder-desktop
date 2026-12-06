@@ -99,10 +99,19 @@ describe('resolveStepperDisplayMode (渐进式降级状态机)', () => {
     ).toBe('full')
   })
 
-  it('未测量（宽度 <= 0）时安全保持 full', () => {
+  it('availableWidth === 0（极窄归零）时应降级为 text-only，仅负值或未测量内容宽度时兜底 full', () => {
     expect(
       resolveStepperDisplayMode({
         availableWidth: 0,
+        fullWidth: 520,
+        noBadgeWidth: 380,
+        currentMode: 'full'
+      })
+    ).toBe('text-only')
+
+    expect(
+      resolveStepperDisplayMode({
+        availableWidth: -1,
         fullWidth: 520,
         noBadgeWidth: 380,
         currentMode: 'full'
@@ -201,5 +210,22 @@ describe('Stepper 组件响应式隐藏编号与图标', () => {
     expect(stepper.getAttribute('data-display-mode')).toBe('full')
     expect(screen.getByTestId('stepper-step-number-real')).toBeTruthy()
     expect(screen.getByTestId('stepper-step-icon-real')).toBeTruthy()
+  })
+
+  it('首次渲染即处于极窄态（availableWidth={0}）时直接降级为 text-only，不卡死在 full', () => {
+    render(
+      <Stepper
+        steps={MOCK_STEPS}
+        currentPath="/real-directory"
+        onStepClick={vi.fn()}
+        availableWidth={0}
+      />
+    )
+
+    const stepper = screen.getByTestId('directory-stepper')
+    expect(stepper.getAttribute('data-display-mode')).toBe('text-only')
+    expect(screen.queryByTestId('stepper-step-number-real')).toBeNull()
+    expect(screen.queryByTestId('stepper-step-icon-real')).toBeNull()
+    expect(screen.getByText('真实目录')).toBeTruthy()
   })
 })

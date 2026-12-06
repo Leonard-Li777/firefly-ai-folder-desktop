@@ -318,14 +318,19 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
       return observeElementResize(headerEl, updateWrapState)
     }, [])
 
-    // 计算第二排 Hub 中分配给 Stepper 的真实可用宽度（扣除目录选择器、齿轮、分隔线与搜索框最小宽度），
-    // 使 Stepper 在宽度不足时优先隐藏编号与图标，且窗口拉宽时可无滞后回弹恢复
+    // 计算第二排 Hub 中分配给 Stepper 的真实可用宽度（扣除目录选择器、齿轮、分隔线、搜索框最小宽度、
+    // 右侧布局切换槽位及全部行/组间距），使 Stepper 在宽度不足时优先隐藏编号与图标，且窗口拉宽时可无滞后回弹恢复
     useEffect(() => {
       const hubRowEl = hubRowRef.current
       const hubEl = hubRef.current
       const stepperWrapperEl = stepperWrapperRef.current
       const searchEl = searchContainerRef.current
       if (!hubRowEl || !hubEl || !stepperWrapperEl || !searchEl) return
+
+      const getHorizontalMargin = (el: HTMLElement) => {
+        const style = window.getComputedStyle(el)
+        return (parseFloat(style.marginLeft) || 0) + (parseFloat(style.marginRight) || 0)
+      }
 
       const updateStepperAvailableWidth = () => {
         const rowWidth = hubRowEl.clientWidth
@@ -336,14 +341,29 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
           (parseFloat(rowStyle.paddingLeft) || 0) + (parseFloat(rowStyle.paddingRight) || 0)
         const rowGap = parseFloat(rowStyle.columnGap) || parseFloat(rowStyle.gap) || 0
 
+        const rowChildren = Array.from(hubRowEl.children) as HTMLElement[]
+        const rowGapsWidth = Math.max(0, rowChildren.length - 1) * rowGap
+
+        // 统计第二排中除 Hub 外的占用宽度：搜索框按 minWidth 计（跳过 ml-auto 剩余吸收量），其余右侧槽位（如 LayoutActionSlot）计实际宽 + 水平外边距
+        let rightSiblingsWidth = 0
+        for (const child of rowChildren) {
+          if (child === hubEl) continue
+          if (child === searchEl) {
+            const searchStyle = window.getComputedStyle(searchEl)
+            rightSiblingsWidth += parseFloat(searchStyle.minWidth) || 0
+          } else {
+            rightSiblingsWidth += child.offsetWidth + getHorizontalMargin(child)
+          }
+        }
+
         const hubStyle = window.getComputedStyle(hubEl)
         const hubGap = parseFloat(hubStyle.columnGap) || parseFloat(hubStyle.gap) || 0
 
         let nonStepperWidth = 0
         let siblingCount = 0
-        for (const child of Array.from(hubEl.children)) {
+        for (const child of Array.from(hubEl.children) as HTMLElement[]) {
           if (child === stepperWrapperEl) continue
-          nonStepperWidth += (child as HTMLElement).offsetWidth
+          nonStepperWidth += child.offsetWidth + getHorizontalMargin(child)
           siblingCount += 1
         }
         const hubGapsWidth = siblingCount * hubGap
@@ -352,16 +372,13 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
         const wrapperPadX =
           (parseFloat(wrapperStyle.paddingLeft) || 0) + (parseFloat(wrapperStyle.paddingRight) || 0)
 
-        const searchStyle = window.getComputedStyle(searchEl)
-        const searchMinWidth = parseFloat(searchStyle.minWidth) || 0
-
         const available = Math.max(
           0,
           Math.floor(
             rowWidth -
               rowPadX -
-              rowGap -
-              searchMinWidth -
+              rowGapsWidth -
+              rightSiblingsWidth -
               nonStepperWidth -
               hubGapsWidth -
               wrapperPadX
@@ -371,14 +388,31 @@ export const DirectoryHeader: React.FC<DirectoryHeaderProps> = React.memo(
       }
 
       updateStepperAvailableWidth()
-      const unobserveRow = observeElementResize(hubRowEl, updateStepperAvailableWidth)
+      const cleanups: Array<() => void> = [
+        observeElementResize(hubRowEl, updateStepperAvailableWidth)
+      ]
       const dirEl = dropdownRef.current
-      const unobserveDir = dirEl ? observeElementResize(dirEl, updateStepperAvailableWidth) : null
-      return () => {
-        unobserveRow()
-        unobserveDir?.()
+      if (dirEl) {
+        cleanups.push(observeElementResize(dirEl, updateStepperAvailableWidth))
       }
-    }, [currentWorkspaceDirectory?.name, activeLanguage, dropdownRef])
+      for (const child of Array.from(hubRowEl.children) as HTMLElement[]) {
+        if (child !== hubEl && child !== searchEl) {
+          cleanups.push(observeElementResize(child, updateStepperAvailableWidth))
+        }
+      }
+      return () => {
+        for (const cleanup of cleanups) {
+          cleanup()
+        }
+      }
+    }, [
+      currentWorkspaceDirectory?.name,
+      activeLanguage,
+      dropdownRef,
+      layoutPageId,
+      isSearchOverlayOpen,
+      currentPath
+    ])
 
     // 全局点击外部关闭逻辑（第二层保险：处理点击页面主体、侧边栏等非 Header 区域）
     useEffect(() => {
