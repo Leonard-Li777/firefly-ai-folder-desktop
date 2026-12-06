@@ -4,7 +4,8 @@ import React, { useState, useEffect } from 'react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '../ui/dialog'
 import { Button } from '../ui/button'
 import { Card, CardContent } from '../ui/card'
-import { t, getLanguage } from '@app/languages'
+import { useVoerkaI18n } from '@voerkai18n/react'
+import { i18nScope, getLanguage } from '@app/languages'
 import {
   Crown,
   Building2,
@@ -27,7 +28,8 @@ import {
 } from 'lucide-react'
 import { useTierStore } from '../../stores/tier-store'
 import { useConfigStore } from '../../stores/config-store'
-import { UserTier, formatDateOnly, encodeMachineIdToBase64 } from '@firefly/shared'
+import { API_ERROR_CODES, UserTier, formatDateOnly, encodeMachineIdToBase64 } from '@firefly/shared'
+import { translateApiError } from '../../constants/api-error-i18n'
 import { openExternalLink } from '../../lib/external-link'
 import { resolveDevCreemUrl, getOfficialSiteOrigin } from '../../lib/marketing-link'
 import { EmailSvg } from '../ui/EmailSvg'
@@ -44,6 +46,7 @@ export const AccountManagementDialog: React.FC<AccountManagementDialogProps> = (
   open,
   onOpenChange
 }) => {
+  const { t } = useVoerkaI18n(i18nScope)
   // R-20：整店订阅改稳定细粒度 selector
   const tier = useTierStore(s => s.tier)
   const subscription = useTierStore(s => s.subscription)
@@ -698,10 +701,16 @@ export const AccountManagementDialog: React.FC<AccountManagementDialogProps> = (
                         setIsDeviceBound(false)
                         onOpenChange(false)
                       } else {
-                        toast.error(res?.message || res?.error || t('解绑失败，请重试'))
+                        toast.error(
+                          translateApiError(
+                            res?.error_code || API_ERROR_CODES.UNBIND_FAILED,
+                            res?.params,
+                            t
+                          )
+                        )
                       }
-                    } catch (err: any) {
-                      toast.error(err?.message || t('网络连接失败，请检查网络后重试'))
+                    } catch {
+                      toast.error(translateApiError(API_ERROR_CODES.NETWORK_ERROR, undefined, t))
                     } finally {
                       setIsUnbindingSelf(false)
                     }

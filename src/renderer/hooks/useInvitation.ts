@@ -1,6 +1,11 @@
-import { t } from '@app/languages'
 import { useEffect, useState, useCallback } from 'react'
-import { LogCategory, logger, INVITATION_FEATURE_FLAGS } from '@firefly/shared'
+import {
+  API_ERROR_CODES,
+  LogCategory,
+  logger,
+  INVITATION_FEATURE_FLAGS,
+  parseApiError
+} from '@firefly/shared'
 import { useTierStore } from '../stores/tier-store'
 
 export const useInvitation = (skipInitialization = false) => {
@@ -104,7 +109,9 @@ export const useInvitation = (skipInitialization = false) => {
   }, [refreshCount, skipInitialization])
 
   const redeemCode = async (code: string) => {
-    if (!window.electronAPI?.invitation?.redeem) return { success: false, error: t('API 不可用') }
+    if (!window.electronAPI?.invitation?.redeem) {
+      return { success: false, error_code: API_ERROR_CODES.INTERNAL_ERROR }
+    }
 
     try {
       setIsLoading(true)
@@ -115,7 +122,12 @@ export const useInvitation = (skipInitialization = false) => {
       }
       return result
     } catch (e: any) {
-      return { success: false, error: e.message }
+      const parsed = parseApiError(null, e)
+      return {
+        success: false,
+        error_code: parsed.error_code,
+        ...(parsed.params ? { params: parsed.params } : {})
+      }
     } finally {
       setIsLoading(false)
     }

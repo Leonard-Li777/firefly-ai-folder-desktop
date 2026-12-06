@@ -114,8 +114,12 @@ export const workspaceApi = {
       provider: 'google' | 'azure' | 'github'
       forceAccountPicker?: boolean
     }): Promise<any> => ipcRenderer.invoke('deviceBind/startIntlOAuth', payload),
-    reopenIntlOAuthBrowser: (): Promise<{ success: boolean; error?: 'LOGIN_SESSION_EXPIRED' }> =>
-      ipcRenderer.invoke('deviceBind/reopenIntlOAuthBrowser'),
+    reopenIntlOAuthBrowser: (): Promise<{
+      success: boolean
+      error_code?: string
+      params?: Record<string, string | number>
+      message?: string
+    }> => ipcRenderer.invoke('deviceBind/reopenIntlOAuthBrowser'),
     cancelIntlOAuth: (): Promise<{ success: boolean }> =>
       ipcRenderer.invoke('deviceBind/cancelIntlOAuth'),
     sendIntlEmailOtp: (payload: {
@@ -123,7 +127,8 @@ export const workspaceApi = {
     }): Promise<{
       success: boolean
       cooldown_seconds?: number
-      error?: string
+      error_code?: string
+      params?: Record<string, string | number>
       message?: string
     }> => ipcRenderer.invoke('deviceBind/sendIntlEmailOtp', payload),
     verifyIntlEmailOtp: (payload: { email: string; code: string }): Promise<any> =>
@@ -135,7 +140,8 @@ export const workspaceApi = {
         requestId?: string
         phase?: 'waiting' | 'committing' | 'unknown'
         status?: 'error'
-        error?: string
+        error_code?: string
+        params?: Record<string, string | number>
         message?: string
       }) => void
     ): (() => void) => {

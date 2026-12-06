@@ -24,16 +24,20 @@ vi.mock('@firefly/server', () => ({
   }
 }))
 
-vi.mock('@firefly/shared', () => ({
-  logger: {
-    info: vi.fn(),
-    warn: vi.fn(),
-    error: vi.fn(),
-    debug: vi.fn()
-  },
-  LogCategory: { SYSTEM: 'SYSTEM' },
-  getSharedSchemaName: () => 'app_v4'
-}))
+vi.mock('@firefly/shared', async importOriginal => {
+  const actual = await importOriginal<any>()
+  return {
+    ...actual,
+    logger: {
+      info: vi.fn(),
+      warn: vi.fn(),
+      error: vi.fn(),
+      debug: vi.fn()
+    },
+    LogCategory: { SYSTEM: 'SYSTEM' },
+    getSharedSchemaName: () => 'app_v4'
+  }
+})
 
 vi.mock('../remote-config-service', () => ({
   RemoteConfigService: {
@@ -100,7 +104,7 @@ describe('DeviceBindService Stage 2 (公众号口令 & 邮箱绑定共用闭环)
 
   it('本地无 BIND_SESSION_TOKEN 时返回 BIND_SESSION_EXPIRED 且不调用 RPC', async () => {
     const res = await service.completeOaContactBinding()
-    expect(res).toEqual({ success: false, error: 'BIND_SESSION_EXPIRED' })
+    expect(res).toEqual({ success: false, error_code: 'BIND_SESSION_EXPIRED' })
     expect(mockRpc).not.toHaveBeenCalled()
   })
 
@@ -148,7 +152,7 @@ describe('DeviceBindService Stage 2 (公众号口令 & 邮箱绑定共用闭环)
     mockFunctionsInvoke.mockResolvedValueOnce({
       data: {
         success: false,
-        error: 'NEED_EVICT',
+        error_code: 'NEED_EVICT',
         need_evict: true,
         seated: false
       },
@@ -240,7 +244,7 @@ describe('DeviceBindService Stage 2 (公众号口令 & 邮箱绑定共用闭环)
     mockRpc.mockResolvedValueOnce({
       data: {
         success: false,
-        error: 'SESSION_EXPIRED',
+        error_code: 'SESSION_EXPIRED',
         message: '绑定会话已过期，请重新微信扫码'
       },
       error: null
@@ -250,7 +254,7 @@ describe('DeviceBindService Stage 2 (公众号口令 & 邮箱绑定共用闭环)
 
     expect(res).toEqual({
       success: false,
-      error: 'SESSION_EXPIRED',
+      error_code: 'SESSION_EXPIRED',
       message: '绑定会话已过期，请重新微信扫码'
     })
     expect(configMap.get('BIND_SESSION_TOKEN')).toBe('')
@@ -265,7 +269,7 @@ describe('DeviceBindService Stage 2 (公众号口令 & 邮箱绑定共用闭环)
         context: {
           json: async () => ({
             success: false,
-            error: 'SESSION_EXPIRED',
+            error_code: 'SESSION_EXPIRED',
             message: '绑定会话已过期，请重新微信扫码'
           })
         }
@@ -276,9 +280,34 @@ describe('DeviceBindService Stage 2 (公众号口令 & 邮箱绑定共用闭环)
 
     expect(res).toEqual({
       success: false,
-      error: 'SESSION_EXPIRED',
+      error_code: 'SESSION_EXPIRED',
       message: '绑定会话已过期，请重新微信扫码'
     })
     expect(configMap.get('BIND_SESSION_TOKEN')).toBe('')
+  })
+
+  it('阶段二激活成功但邀请兑换失败时，透传 invitation_error_code 为 invitation_result.error_code', async () => {
+    configMap.set('BIND_SESSION_TOKEN', 'bind-session-inv-1')
+    mockRpc.mockResolvedValueOnce({
+      data: {
+        success: true,
+        status: 'active',
+        seated: true,
+        contact_channel: 'wechat_oa',
+        device_token: 'device-token-inv-1',
+        invitation_status: 'failed',
+        invitation_error_code: 'INVALID_INVITATION_CODE',
+        invitation_error_message: '邀请码无效'
+      },
+      error: null
+    })
+
+    const res = await service.completeOaContactBinding('BADCODE1')
+    expect(res.success).toBe(true)
+    expect(res.invitation_result).toEqual({
+      success: false,
+      error_code: 'INVALID_INVITATION_CODE',
+      message: '邀请码无效'
+    })
   })
 })

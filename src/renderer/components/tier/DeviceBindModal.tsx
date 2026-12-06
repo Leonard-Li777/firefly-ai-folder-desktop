@@ -19,8 +19,11 @@ import { DeviceEvictDialog } from './DeviceEvictDialog'
 import { IntlDeviceBindModal, type RegionConfirmOutcome } from './IntlDeviceBindModal'
 import { extractInvitationCodeInput } from '../../lib/marketing-link'
 import { getAppRegion, type AppRegion } from '../../lib/app-region'
+import { useVoerkaI18n } from '@voerkai18n/react'
+import { API_ERROR_CODES } from '@firefly/shared'
 import { useRegionAuthSwitcher } from '../../hooks/useRegionAuthSwitcher'
-import { t } from '@app/languages'
+import { i18nScope } from '@app/languages'
+import { translateApiError } from '../../constants/api-error-i18n'
 
 const oaQrImageUrl = new URL('../../assets/official-account-qr.jpg', import.meta.url).href
 const OA_ACCOUNT_NAME = '萤核智能文件夹'
@@ -57,46 +60,9 @@ interface BindCodeData {
 type BindStep = 'qr_loading' | 'qr_polling' | 'contact_input' | 'submitting' | 'success'
 type Stage2ContactTab = 'wechat_oa' | 'email'
 
-function formatErrorMessage(err?: string, fallbackMessage?: string): string {
-  if (!err && !fallbackMessage) return t('网络开小差了，请点击重试')
-  // §3.4 UI 大白话文案映射表（严禁技术术语）
-  if (err === 'INVALID_INVITATION_CODE') return t('这个邀请码无效，请核对后再试')
-  if (err === 'SELF_INVITATION_FORBIDDEN') return t('不能使用自己的邀请码哦')
-  if (err === 'MUTUAL_INVITATION_FORBIDDEN') return t('你和该好友已经互相邀请过，不能重复兑换')
-  if (err === 'ALREADY_INVITED') return t('这个账号已经使用过邀请资格了')
-  if (err === 'DEVICE_GRAPH_OVERLAP_FORBIDDEN' || err === 'DEVICE_ALREADY_CONSUMED') {
-    return t('当前设备已使用过邀请奖励或与对方设备存在关联，暂不支持此次兑换')
-  }
-  if (err === 'INVITATION_CAP_REACHED') return t('该好友的邀请名额已用完')
-  if (err === 'INVALID_CODE') return t('验证码不正确，请重新输入')
-  if (err === 'CODE_EXPIRED') return t('邮箱验证码已过期，请重新获取')
-  if (err === 'SESSION_EXPIRED' || err === 'BIND_SESSION_EXPIRED') {
-    return t('微信扫码登录状态已过期，请重新扫码登录')
-  }
-  if (err === 'REDISPATCH_EXHAUSTED') return t('操作过于频繁或重试次数已达上限，请重新扫码获取')
-  if (err === 'MAX_ATTEMPTS_EXCEEDED') return t('验证码错误次数过多，请稍后再试')
-  if (err === 'EMAIL_ALREADY_BOUND' || err === 'EMAIL_OCCUPIED')
-    return t('该邮箱已绑定其他账号，请更换邮箱后重试')
-  if (err === 'NEED_SEAT') return t('当前电脑账号下的登录设备已达上限，请先移除一台不常用的旧设备')
-  if (err === 'DEVICE_UNBOUND' || err === 'SESSION_INVALID' || err === 'UNAUTHORIZED') {
-    return t('登录状态已失效，请重新登录')
-  }
-  if (err === 'INVITER_INACTIVE' || err === 'INVITEE_INACTIVE')
-    return t('账号状态异常，暂不支持此次兑换')
-  if (err === 'RETRY_LATER' || err === 'CONCURRENT_LOCK_RETRY') return t('系统繁忙，请稍后再试')
-
-  // 其他常见错误的大白话处理
-  if (err === 'RATE_LIMIT_EXCEEDED') return t('操作过于频繁，请 1 分钟后再试')
-  if (err === 'machine_id_missing') return t('未检测到当前电脑硬件标识')
-  if (err === 'CLAIM_PENDING') return t('当前二维码正在被其他手机确认，请稍等或点击刷新二维码')
-  if (err === 'DISPOSABLE_DOMAIN') return t('请使用常见的个人邮箱，暂不支持临时或一次性邮箱')
-  if (err === 'SEAT_FAILED' || err === 'MISSING_SESSION_TOKEN') {
-    return fallbackMessage || t('当前电脑登录席位激活失败，请点击重试或刷新二维码')
-  }
-  if (err === 'EVICT_QUOTA_EXCEEDED') {
-    return fallbackMessage || t('本月自助换绑次数已用完，请替换闲置超过 90 天的旧电脑或联系客服')
-  }
-  return fallbackMessage || err || t('网络开小差了，请点击重试')
+interface ApiErrorState {
+  code: string
+  params?: Record<string, string | number>
 }
 
 const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
@@ -109,14 +75,24 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
   isRegionSubmitting = false,
   onAuthCompleted
 }) => {
+  const { t } = useVoerkaI18n(i18nScope)
   // R-20：整店订阅改稳定细粒度 selector（action 引用稳定）
   const syncFromCloud = useTierStore(s => s.syncFromCloud)
   const [step, setStep] = useState<BindStep>('qr_loading')
   const [bindData, setBindData] = useState<BindCodeData | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<ApiErrorState | null>(null)
+  const [oaPasscodeError, setOaPasscodeError] = useState<boolean>(false)
   const [deviceConsumedInvitation, setDeviceConsumedInvitation] = useState<boolean>(false)
   const [evictOpen, setEvictOpen] = useState<boolean>(false)
   const [pendingSessionToken, setPendingSessionToken] = useState<string>('')
+
+  const errorMessage = oaPasscodeError
+    ? t('口令不正确，请扫码关注公众号「{name}」后输入自动回复中的 4 位数字口令', {
+        name: OA_ACCOUNT_NAME
+      })
+    : error
+      ? translateApiError(error.code, error.params, t)
+      : null
 
   // 阶段二：二选一联系方式与邀请码输入状态（默认展示「关注公众号填口令」）
   const [contactTab, setContactTab] = useState<Stage2ContactTab>('wechat_oa')
@@ -203,11 +179,14 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
       const currentRequestId = ++loadRequestIdRef.current
       setStep('qr_loading')
       setError(null)
+      setOaPasscodeError(false)
       stopPolling()
 
       try {
         if (!window.electronAPI?.deviceBind?.createCode) {
-          throw new Error(t('设备绑定接口未就绪'))
+          setError({ code: API_ERROR_CODES.INTERNAL_ERROR })
+          setStep('qr_polling')
+          return
         }
 
         // 先查询本机是否已参与过好友邀请活动
@@ -224,11 +203,18 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
         }
 
         if (!res.success || !res.code || !res.pollSecret) {
-          throw new Error(formatErrorMessage(res.error))
+          setError({
+            code: res.error_code || API_ERROR_CODES.BIND_QR_CREATE_FAILED,
+            params: res.params
+          })
+          setStep('qr_polling')
+          return
         }
 
         if (!res.imageDataUrl || !res.imageDataUrl.startsWith('data:image/')) {
-          throw new Error(t('微信二维码生成未完成，请点击刷新重试'))
+          setError({ code: API_ERROR_CODES.WX_QRCODE_UNAVAILABLE })
+          setStep('qr_polling')
+          return
         }
 
         setBindData({
@@ -264,9 +250,8 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
                     return
                   }
                   if (outcome === 'error') {
-                    const errMsg = t('区域确认失败，请稍后重试')
-                    setError(errMsg)
-                    toast.error(errMsg)
+                    setError({ code: API_ERROR_CODES.INTERNAL_ERROR })
+                    toast.error(translateApiError(API_ERROR_CODES.INTERNAL_ERROR, undefined, t))
                     return
                   }
                 }
@@ -289,25 +274,31 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
                 stopPolling()
                 setStep('contact_input')
               }
-            } else if (pollRes?.error === 'CODE_EXPIRED' || pollRes?.status === 'expired') {
+            } else if (
+              pollRes?.error_code === API_ERROR_CODES.BIND_QR_EXPIRED ||
+              pollRes?.status === 'expired'
+            ) {
               stopPolling()
-              setError(t('二维码已过期，请点击刷新二维码重试'))
-            } else if (pollRes?.status === 'error' || pollRes?.error) {
+              setError({ code: API_ERROR_CODES.BIND_QR_EXPIRED })
+            } else if (pollRes?.status === 'error' || pollRes?.error_code) {
               stopPolling()
-              setError(formatErrorMessage(pollRes.error, pollRes.message))
+              setError({
+                code: pollRes.error_code || API_ERROR_CODES.UNKNOWN_ERROR,
+                params: pollRes.params
+              })
             }
           } catch (pollErr) {
             console.warn('[DeviceBindModal] 轮询绑定状态网络波动，将自动重试:', pollErr)
           }
         }, 2500)
-      } catch (err: any) {
+      } catch {
         if (currentRequestId === loadRequestIdRef.current && open) {
-          setError(formatErrorMessage(undefined, err?.message))
+          setError({ code: API_ERROR_CODES.NETWORK_ERROR })
           setStep('qr_polling')
         }
       }
     },
-    [onAuthCompleted, open, onOpenChange, stopPolling, syncFromCloud]
+    [onAuthCompleted, open, onOpenChange, stopPolling, syncFromCloud, t]
   )
 
   useEffect(() => {
@@ -321,6 +312,7 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
       stopPolling()
       setBindData(null)
       setError(null)
+      setOaPasscodeError(false)
       setStep('qr_loading')
       setContactTab('wechat_oa')
       setOaPasscode('')
@@ -341,30 +333,33 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
 
     setSendingOtp(true)
     setError(null)
+    setOaPasscodeError(false)
     try {
       const res = await window.electronAPI.deviceBind.sendEmailOtp({ email: cleanEmail })
       if (res?.success) {
         toast.success(t('验证码已发送至您的邮箱，请注意查收'))
         setCooldown(res.cooldown_seconds || 60)
       } else {
+        const errCode = (res?.error_code || '').trim().toUpperCase()
         if (
-          res?.error === 'SESSION_EXPIRED' ||
-          res?.error === 'BIND_SESSION_EXPIRED' ||
-          res?.error === 'UNAUTHORIZED'
+          errCode === API_ERROR_CODES.SESSION_EXPIRED ||
+          errCode === API_ERROR_CODES.BIND_SESSION_EXPIRED ||
+          errCode === API_ERROR_CODES.UNAUTHORIZED
         ) {
-          toast.error(t('微信扫码状态已过期，请重新扫码登录'))
-          setError(t('微信扫码状态已过期，请重新扫码登录'))
+          toast.error(translateApiError(errCode, res?.params, t))
+          setError({ code: errCode, params: res?.params })
           if (window.electronAPI?.deviceBind?.resetToQr) {
             await window.electronAPI.deviceBind.resetToQr()
           }
           loadBindCode(true)
           return
         }
-        toast.error(formatErrorMessage(res?.error, res?.message))
-        setError(formatErrorMessage(res?.error, res?.message))
+        const finalCode = errCode || API_ERROR_CODES.SEND_OTP_FAILED
+        toast.error(translateApiError(finalCode, res?.params, t))
+        setError({ code: finalCode, params: res?.params })
       }
-    } catch (err: any) {
-      toast.error(formatErrorMessage(err?.message))
+    } catch {
+      toast.error(translateApiError(API_ERROR_CODES.NETWORK_ERROR, undefined, t))
     } finally {
       setSendingOtp(false)
     }
@@ -377,14 +372,20 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
           success?: boolean
           status?: string
           device_token?: string
-          error?: string
+          error_code?: string
+          params?: Record<string, string | number>
           message?: string
-          invitation_result?: { success?: boolean; message?: string }
+          invitation_result?: {
+            success?: boolean
+            error_code?: string
+            params?: Record<string, string | number>
+            message?: string
+          }
         }
       | null
       | undefined,
     cleanInvite: string,
-    successPrefix: string
+    _successPrefix: string
   ) => {
     if (res?.success && res.status === 'need_evict') {
       setPendingSessionToken(res.device_token || '')
@@ -400,10 +401,9 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
           return
         }
         if (outcome === 'error') {
-          const errMsg = t('区域确认失败，请稍后重试')
-          setError(errMsg)
+          setError({ code: API_ERROR_CODES.INTERNAL_ERROR })
           setStep('contact_input')
-          toast.error(errMsg)
+          toast.error(translateApiError(API_ERROR_CODES.INTERNAL_ERROR, undefined, t))
           return
         }
       }
@@ -412,9 +412,10 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
         if (res.invitation_result.success) {
           toast.success(t('账号激活成功！好友邀请奖励已发放至您的账户'))
         } else {
-          const invMsg = formatErrorMessage(
-            (res.invitation_result as any)?.code,
-            res.invitation_result.message || t('邀请码未生效')
+          const invMsg = translateApiError(
+            res.invitation_result.error_code || API_ERROR_CODES.UNKNOWN_ERROR,
+            res.invitation_result.params,
+            t
           )
           toast.warning(t('账号激活成功，但{msg}', { msg: invMsg }))
         }
@@ -432,9 +433,13 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
       return
     }
 
-    if (res?.error === 'SESSION_EXPIRED' || res?.error === 'BIND_SESSION_EXPIRED') {
-      toast.error(t('微信扫码状态已过期，请重新扫码登录'))
-      setError(t('微信扫码状态已过期，请重新扫码登录'))
+    const errCode = (res?.error_code || '').trim().toUpperCase()
+    if (
+      errCode === API_ERROR_CODES.SESSION_EXPIRED ||
+      errCode === API_ERROR_CODES.BIND_SESSION_EXPIRED
+    ) {
+      toast.error(translateApiError(errCode, res?.params, t))
+      setError({ code: errCode, params: res?.params })
       if (window.electronAPI?.deviceBind?.resetToQr) {
         await window.electronAPI.deviceBind.resetToQr()
       }
@@ -442,7 +447,10 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
       return
     }
 
-    setError(formatErrorMessage(res?.error, res?.message))
+    setError({
+      code: errCode || API_ERROR_CODES.BIND_FAILED,
+      params: res?.params
+    })
     setStep('contact_input')
   }
 
@@ -450,6 +458,7 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
   const handleResetToQr = async () => {
     stopPolling()
     setError(null)
+    setOaPasscodeError(false)
     setOaPasscode('')
     setOtpCode('')
     if (window.electronAPI?.deviceBind?.resetToQr) {
@@ -464,25 +473,23 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
     const cleanInvite = extractInvitationCodeInput(invitationCode) || ''
 
     if (cleanPasscode !== OA_FOLLOW_PASSCODE) {
-      setError(
-        t('口令不正确，请扫码关注公众号「{name}」后输入自动回复中的 4 位数字口令', {
-          name: OA_ACCOUNT_NAME
-        })
-      )
+      setError(null)
+      setOaPasscodeError(true)
       toast.error(t('口令不正确，请核对公众号自动回复'))
       return
     }
 
     setStep('submitting')
     setError(null)
+    setOaPasscodeError(false)
 
     try {
       const res = await window.electronAPI.deviceBind.completeOaContactBinding({
         invitationCode: cleanInvite || undefined
       })
       await finishStage2Activation(res, cleanInvite, t('公众号验证成功！'))
-    } catch (err: any) {
-      setError(formatErrorMessage(err?.message))
+    } catch {
+      setError({ code: API_ERROR_CODES.NETWORK_ERROR })
       setStep('contact_input')
     }
   }
@@ -504,6 +511,7 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
 
     setStep('submitting')
     setError(null)
+    setOaPasscodeError(false)
 
     try {
       const res = await window.electronAPI.deviceBind.completeEmailBinding({
@@ -512,8 +520,8 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
         invitationCode: cleanInvite || undefined
       })
       await finishStage2Activation(res, cleanInvite, t('邮箱绑定成功！'))
-    } catch (err: any) {
-      setError(formatErrorMessage(err?.message))
+    } catch {
+      setError({ code: API_ERROR_CODES.NETWORK_ERROR })
       setStep('contact_input')
     }
   }
@@ -576,10 +584,10 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
                 </div>
               )}
 
-              {step === 'qr_polling' && error && (
+              {step === 'qr_polling' && errorMessage && (
                 <div className="flex flex-col items-center p-4 text-center gap-2">
                   <AlertCircle className="w-8 h-8 text-destructive" />
-                  <span className="text-xs text-destructive font-medium">{error}</span>
+                  <span className="text-xs text-destructive font-medium">{errorMessage}</span>
                   <Button
                     size="sm"
                     variant="outline"
@@ -591,7 +599,7 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
                 </div>
               )}
 
-              {step === 'qr_polling' && !error && bindData?.imageDataUrl && (
+              {step === 'qr_polling' && !errorMessage && bindData?.imageDataUrl && (
                 <div className="flex flex-col items-center justify-center w-full h-full">
                   <img
                     data-testid="bind-qr-image"
@@ -652,10 +660,10 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
         {/* 阶段二：二选一联系方式激活（默认：关注公众号填口令 / 备选：邮箱验证码）与邀请码填报 */}
         {(step === 'contact_input' || step === 'submitting') && (
           <div className="flex flex-col py-2 space-y-3.5">
-            {error && (
+            {errorMessage && (
               <div className="p-2.5 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />
-                <span>{error}</span>
+                <span>{errorMessage}</span>
               </div>
             )}
 
@@ -912,9 +920,8 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
               return
             }
             if (outcome === 'error') {
-              const errMsg = t('区域确认失败，请稍后重试')
-              setError(errMsg)
-              toast.error(errMsg)
+              setError({ code: API_ERROR_CODES.INTERNAL_ERROR })
+              toast.error(translateApiError(API_ERROR_CODES.INTERNAL_ERROR, undefined, t))
               return
             }
           }
@@ -932,9 +939,10 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
               if (redeemRes?.success) {
                 toast.success(t('好友邀请奖励兑换成功！'))
               } else if (redeemRes && redeemRes.success === false) {
-                const warnMsg = formatErrorMessage(
-                  redeemRes.error || (redeemRes as any).code,
-                  redeemRes.message || t('邀请奖励兑换未生效')
+                const warnMsg = translateApiError(
+                  redeemRes.error_code || API_ERROR_CODES.UNKNOWN_ERROR,
+                  redeemRes.params,
+                  t
                 )
                 toast.warning(t('换绑成功，但{msg}', { msg: warnMsg }))
               }
@@ -955,6 +963,7 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
 }
 
 export const DeviceBindModal: React.FC<DeviceBindModalProps> = props => {
+  const { t } = useVoerkaI18n(i18nScope)
   const {
     hasRegionBridge,
     canShowRegionTabs,

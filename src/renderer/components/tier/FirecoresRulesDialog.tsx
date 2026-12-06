@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '../ui/dialog'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs'
-import { t } from '@app/languages'
+import { useVoerkaI18n } from '@voerkai18n/react'
+import { i18nScope } from '@app/languages'
 import {
   Check,
   Info,
@@ -31,7 +32,12 @@ import { MaterialIcon, cn, formatPrice } from '../../lib/utils'
 import { Input } from '../ui/input'
 import { Button } from '../ui/button'
 import { Badge } from '../ui/badge'
-import { encodeMachineIdToRef, formatDateTime, parseAdminAdjustAxes } from '@firefly/shared'
+import {
+  API_ERROR_CODES,
+  encodeMachineIdToRef,
+  formatDateTime,
+  parseAdminAdjustAxes
+} from '@firefly/shared'
 import { toast } from '../common/Toast'
 import { useTierStore } from '../../stores/tier-store'
 import { useConfigStore } from '../../stores/config-store'
@@ -39,7 +45,7 @@ import { getFirecoreRules } from '../../constants/tier-rules'
 import { UserTier, TierConstants } from '@firefly/types'
 import { EmptyState } from '../common/EmptyState'
 import { UpgradeAccountDialog } from './UpgradeAccountDialog'
-import { formatIntlErrorMessage } from './IntlDeviceBindModal'
+import { translateApiError } from '../../constants/api-error-i18n'
 import {
   openMarketingPricingUrl,
   getInviteLink,
@@ -57,6 +63,7 @@ export const FirecoresRulesDialog: React.FC<FirecoresRulesDialogProps> = ({
   onOpenChange,
   defaultTab
 }) => {
+  const { t } = useVoerkaI18n(i18nScope)
   const [machineId, setMachineId] = useState('')
   const [redeemCode, setRedeemCode] = useState('')
   const [isRedeeming, setIsRedeeming] = useState(false)
@@ -161,14 +168,15 @@ export const FirecoresRulesDialog: React.FC<FirecoresRulesDialogProps> = ({
         toast.success(t('兑换成功！已增加 {amount} 个文件分析额度', { amount: inviteQuotaBonus }))
         setRedeemCode('')
       } else {
-        const errMsg = formatIntlErrorMessage(
-          (result as any).code || result.error,
-          (result as any).message || t('邀请码未生效')
+        const errMsg = translateApiError(
+          (result as any).error_code || API_ERROR_CODES.UNKNOWN_ERROR,
+          (result as any).params,
+          t
         )
         toast.error(errMsg)
       }
     } catch {
-      toast.error(t('兑换请求失败'))
+      toast.error(translateApiError(API_ERROR_CODES.NETWORK_ERROR, undefined, t))
     } finally {
       setIsRedeeming(false)
     }

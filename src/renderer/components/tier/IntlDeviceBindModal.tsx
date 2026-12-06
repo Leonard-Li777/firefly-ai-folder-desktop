@@ -7,8 +7,11 @@ import { useTierStore } from '../../stores/tier-store'
 import { useConfigStore } from '../../stores/config-store'
 import { toast } from '../common/Toast'
 import { DeviceEvictDialog } from './DeviceEvictDialog'
+import { useVoerkaI18n } from '@voerkai18n/react'
+import { API_ERROR_CODES } from '@firefly/shared'
 import { extractInvitationCodeInput } from '../../lib/marketing-link'
-import { t } from '@app/languages'
+import { i18nScope } from '@app/languages'
+import { translateApiError } from '../../constants/api-error-i18n'
 
 export type RegionConfirmOutcome = 'ok' | 'switching' | 'error'
 
@@ -40,7 +43,8 @@ interface IntlAuthResult {
     display_name?: string
     email_canonical?: string
   }
-  error?: string
+  error_code?: string
+  params?: Record<string, string | number>
   message?: string
 }
 
@@ -48,7 +52,8 @@ interface IntlAuthEventPayload {
   requestId?: string
   phase?: 'waiting' | 'committing' | 'unknown'
   status?: 'bound' | 'need_evict' | 'cancelled' | 'superseded' | 'timeout' | 'unknown' | 'error'
-  error?: string
+  error_code?: string
+  params?: Record<string, string | number>
   message?: string
 }
 
@@ -58,96 +63,30 @@ interface IntlDeviceBindBridge {
     provider: IntlOAuthProvider
     forceAccountPicker?: boolean
   }) => Promise<IntlAuthResult>
-  reopenIntlOAuthBrowser?: () => Promise<{ success: boolean; error?: string; message?: string }>
+  reopenIntlOAuthBrowser?: () => Promise<{
+    success: boolean
+    error_code?: string
+    params?: Record<string, string | number>
+    message?: string
+  }>
   cancelIntlOAuth?: () => Promise<{ success: boolean }>
   sendIntlEmailOtp?: (payload: {
     email: string
-  }) => Promise<{ success: boolean; cooldown_seconds?: number; error?: string; message?: string }>
+  }) => Promise<{
+    success: boolean
+    cooldown_seconds?: number
+    error_code?: string
+    params?: Record<string, string | number>
+    message?: string
+  }>
   verifyIntlEmailOtp?: (payload: { email: string; code: string }) => Promise<IntlAuthResult>
   clearDeviceToken?: () => Promise<{ success: boolean }>
   onIntlAuthEvent?: (cb: (event: IntlAuthEventPayload) => void) => () => void
 }
 
-export function formatIntlErrorMessage(err?: string, fallbackMessage?: string): string {
-  const code = (err || '').trim().toUpperCase()
-  if (!code && !fallbackMessage) return t('网络开小差了，请稍后重试')
-  if (code === 'INVALID_EMAIL') return t('请输入格式正确的邮箱地址')
-  if (code === 'DISPOSABLE_EMAIL_REJECTED' || code === 'DISPOSABLE_DOMAIN') {
-    return t('请使用常用个人或工作邮箱，暂不支持临时邮箱')
-  }
-  if (code === 'EMAIL_UNAVAILABLE') return t('该邮箱当前不可用，请更换其他邮箱或登录方式')
-  if (code === 'USER_DELETED') return t('该账号已注销，无法继续登录')
-  if (code === 'USER_SUSPENDED') return t('该账号已被停用，如有疑问请联系客服协助')
-  if (code === 'EMAIL_ALREADY_BOUND' || code === 'EMAIL_OCCUPIED') {
-    return t('该邮箱已被其他账号使用，请使用原登录方式或联系客服协助')
-  }
-  if (code === 'IDENTITY_CONFLICT') {
-    return t('该登录方式与现有账号存在冲突，请使用原登录方式或联系客服协助')
-  }
-  if (code === 'EMAIL_REQUIRED') {
-    return t('未获取到账号邮箱，请使用邮箱验证码或更换其他登录方式')
-  }
-  if (code === 'LOGIN_SESSION_EXPIRED' || code === 'SESSION_EXPIRED') {
-    return t('登录已失效，请重新登录')
-  }
-  if (code === 'BUSY' || code === 'CONCURRENT_LOCK_RETRY') return t('登录处理中，请稍候')
-  if (code === 'OTP_COOLDOWN') return t('验证码发送过于频繁，请稍后再试')
-  if (
-    code === 'RATE_LIMITED' ||
-    code === 'OTP_SERVICE_UNAVAILABLE' ||
-    code === 'RATE_LIMIT_EXCEEDED' ||
-    code === 'SMTP_RATE_LIMITED' ||
-    code === 'SMTP_UNAVAILABLE' ||
-    code === 'RESEND_RATE_LIMITED' ||
-    code === 'EMAIL_SERVICE_BUSY' ||
-    /^(429|5\d\d)$/.test(code)
-  ) {
-    return t('验证码发送服务暂时繁忙，建议直接使用 Google 或 GitHub 登录')
-  }
-  if (
-    code === 'ACCESS_DENIED' ||
-    code === 'OAUTH_CANCELLED' ||
-    code === 'LOGIN_TIMEOUT' ||
-    code === 'TIMEOUT'
-  ) {
-    return t('登录未完成，请重试或换一种方式登录')
-  }
-  if (code === 'DEVICE_LOCKED_BY_OTHER') {
-    return t('当前设备已被其他账号锁定，请更换设备或联系管理员协助')
-  }
-  if (code === 'BROWSER_LOGIN_UNAVAILABLE' || code === 'LOOPBACK_AND_DEEPLINK_UNAVAILABLE') {
-    return t('浏览器快捷登录受当前系统环境限制，请改用下方邮箱验证码登录')
-  }
-  if (
-    code === 'INVALID_CODE' ||
-    code === 'CODE_EXPIRED' ||
-    code === 'INVALID_OTP' ||
-    code === 'OTP_EXPIRED'
-  ) {
-    return t('验证码不正确或已过期，请重新获取')
-  }
-  if (code === 'EMAIL_MISMATCH') {
-    return t('当前输入的邮箱与获取验证码的邮箱不一致，请核对后重试')
-  }
-  if (code === 'MAX_ATTEMPTS_EXCEEDED') return t('验证码错误次数过多，请稍后再试')
-  if (code === 'NEED_SEAT' || code === 'SLOT_LIMIT_REACHED') {
-    return t('当前账号下的登录设备已达上限，请先移除一台不常用的旧设备')
-  }
-  if (code === 'EVICT_QUOTA_EXCEEDED') {
-    return t('本月自助换绑次数已用完，请替换闲置超过 90 天的旧电脑或联系客服')
-  }
-  if (code === 'INVALID_INVITATION_CODE') return t('这个邀请码无效，请核对后再试')
-  if (code === 'SELF_INVITATION_FORBIDDEN') return t('不能使用自己的邀请码哦')
-  if (code === 'MUTUAL_INVITATION_FORBIDDEN') return t('你和该好友已经互相邀请过，不能重复兑换')
-  if (code === 'ALREADY_INVITED') return t('这个账号已经使用过邀请资格了')
-  if (code === 'DEVICE_GRAPH_OVERLAP_FORBIDDEN' || code === 'DEVICE_ALREADY_CONSUMED') {
-    return t('当前设备已使用过邀请奖励或与对方设备存在关联，暂不支持此次兑换')
-  }
-  if (code === 'INVITATION_CAP_REACHED') return t('该好友的邀请名额已用完')
-  if (code === 'INVITER_INACTIVE' || code === 'INVITEE_INACTIVE') {
-    return t('账号状态异常，暂不支持此次兑换')
-  }
-  return fallbackMessage || t('网络开小差了，请稍后重试')
+interface ApiErrorState {
+  code: string
+  params?: Record<string, string | number>
 }
 
 export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({
@@ -160,6 +99,7 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({
   isRegionSubmitting = false,
   onAuthCompleted
 }) => {
+  const { t } = useVoerkaI18n(i18nScope)
   const syncFromCloud = useTierStore(s => s.syncFromCloud)
   const appConfig = useConfigStore(s => s.config)
 
@@ -173,9 +113,11 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({
 
   const [step, setStep] = useState<IntlBindStep>('select')
   const [phase, setPhase] = useState<IntlAuthPhase>('idle')
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<ApiErrorState | null>(null)
   const [evictOpen, setEvictOpen] = useState<boolean>(false)
   const [forceAccountPicker, setForceAccountPicker] = useState<boolean>(false)
+
+  const errorMessage = error ? translateApiError(error.code, error.params, t) : null
 
   // 邮箱验证码与选填好友邀请码状态
   const [email, setEmail] = useState<string>('')
@@ -297,20 +239,20 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({
         setPhase('unknown')
         return
       }
-      const eventErrCode = (event.error || '').trim().toUpperCase()
-      if (eventErrCode === 'LOGIN_SESSION_EXPIRED' || event.status === 'error') {
-        const msg = formatIntlErrorMessage(event.error, event.message)
+      const eventErrCode = (event.error_code || '').trim().toUpperCase()
+      if (eventErrCode === API_ERROR_CODES.LOGIN_SESSION_EXPIRED || event.status === 'error') {
+        const code = eventErrCode || API_ERROR_CODES.LOGIN_SESSION_EXPIRED
         setStep('select')
         setPhase('idle')
-        setError(msg)
-        toast.error(msg)
+        setError({ code, params: event.params })
+        toast.error(translateApiError(code, event.params, t))
       }
     })
 
     return () => {
       unsubscribe?.()
     }
-  }, [open])
+  }, [open, t])
 
   const redeemPendingInvitationCode = useCallback(async () => {
     const rawInvite = invitationCode.trim()
@@ -328,16 +270,17 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({
       if (redeemRes?.success) {
         toast.success(t('好友邀请奖励兑换成功！'))
       } else if (redeemRes && redeemRes.success === false) {
-        const warnMsg = formatIntlErrorMessage(
-          (redeemRes as any).code || redeemRes.error,
-          redeemRes.message || t('邀请码未生效')
+        const warnMsg = translateApiError(
+          redeemRes.error_code || API_ERROR_CODES.UNKNOWN_ERROR,
+          redeemRes.params,
+          t
         )
         toast.warning(warnMsg)
       }
     } catch (redeemErr) {
       console.warn('[IntlDeviceBindModal] 登录后自动兑换邀请码异常:', redeemErr)
     }
-  }, [invitationCode])
+  }, [invitationCode, t])
 
   const completeIntlLogin = useCallback(
     async (user?: IntlAuthResult['user']) => {
@@ -351,9 +294,8 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({
         if (outcome === 'error') {
           setStep('select')
           setPhase('idle')
-          const errMsg = t('区域确认失败，请稍后重试')
-          setError(errMsg)
-          toast.error(errMsg)
+          setError({ code: API_ERROR_CODES.INTERNAL_ERROR })
+          toast.error(translateApiError(API_ERROR_CODES.INTERNAL_ERROR, undefined, t))
           return
         }
       }
@@ -372,13 +314,13 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({
         onOpenChange(false)
       }, 1200)
     },
-    [onAuthCompleted, onOpenChange, redeemPendingInvitationCode, syncFromCloud]
+    [onAuthCompleted, onOpenChange, redeemPendingInvitationCode, syncFromCloud, t]
   )
 
   const handleStartIntlOAuth = async (provider: IntlOAuthProvider) => {
     const bridge = getIntlBridge()
     if (!bridge?.startIntlOAuth) {
-      setError(t('登录服务暂未就绪，请稍后重试'))
+      setError({ code: API_ERROR_CODES.INTERNAL_ERROR })
       return
     }
 
@@ -433,17 +375,16 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({
 
       setStep('select')
       setPhase('idle')
-      const msg = formatIntlErrorMessage(
-        res?.error || (res?.status === 'timeout' ? 'TIMEOUT' : undefined),
-        res?.message
-      )
-      setError(msg)
+      const code =
+        res?.error_code ||
+        (res?.status === 'timeout' ? API_ERROR_CODES.LOGIN_TIMEOUT : API_ERROR_CODES.OAUTH_FAILED)
+      setError({ code, params: res?.params })
     } catch (err) {
       console.warn('[IntlDeviceBindModal] 发起国际版 OAuth 登录异常:', err)
       if (seq !== clientSeqRef.current) return
       setStep('select')
       setPhase('idle')
-      setError(formatIntlErrorMessage(undefined))
+      setError({ code: API_ERROR_CODES.NETWORK_ERROR })
     }
   }
 
@@ -453,14 +394,16 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({
     try {
       const res = await bridge.reopenIntlOAuthBrowser()
       if (res && !res.success) {
-        const msg = formatIntlErrorMessage(res.error || 'LOGIN_SESSION_EXPIRED', res.message)
         setStep('select')
         setPhase('idle')
-        setError(msg)
+        setError({
+          code: res.error_code || API_ERROR_CODES.LOGIN_SESSION_EXPIRED,
+          params: res.params
+        })
       }
     } catch (err) {
       console.warn('[IntlDeviceBindModal] 重新打开国际版登录浏览器异常:', err)
-      setError(formatIntlErrorMessage(undefined))
+      setError({ code: API_ERROR_CODES.NETWORK_ERROR })
     }
   }
 
@@ -483,15 +426,14 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({
   const handleSendIntlOtp = async () => {
     const cleanEmail = email.trim()
     if (!cleanEmail || !cleanEmail.includes('@') || !cleanEmail.includes('.')) {
-      const msg = t('请输入格式正确的邮箱地址')
-      setError(msg)
-      toast.error(msg)
+      setError({ code: API_ERROR_CODES.INVALID_EMAIL })
+      toast.error(translateApiError(API_ERROR_CODES.INVALID_EMAIL, undefined, t))
       return
     }
 
     const bridge = getIntlBridge()
     if (!bridge?.sendIntlEmailOtp) {
-      setError(t('登录服务暂未就绪，请稍后重试'))
+      setError({ code: API_ERROR_CODES.INTERNAL_ERROR })
       return
     }
 
@@ -503,23 +445,26 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({
         toast.success(t('验证码已发送至您的邮箱，请注意查收'))
         setCooldown(res.cooldown_seconds || 60)
       } else {
-        const errCode = (res?.error || '').trim().toUpperCase()
-        if (
-          errCode === 'OTP_COOLDOWN' &&
-          typeof res?.cooldown_seconds === 'number' &&
-          res.cooldown_seconds > 0
-        ) {
-          setCooldown(res.cooldown_seconds)
+        const errCode = (res?.error_code || '').trim().toUpperCase() || API_ERROR_CODES.SEND_OTP_FAILED
+        const cooldownSeconds =
+          typeof res?.cooldown_seconds === 'number'
+            ? res.cooldown_seconds
+            : typeof res?.params?.cooldown_seconds === 'number'
+              ? res.params.cooldown_seconds
+              : undefined
+        if (errCode === API_ERROR_CODES.OTP_COOLDOWN && cooldownSeconds && cooldownSeconds > 0) {
+          setCooldown(cooldownSeconds)
         }
-        const msg = formatIntlErrorMessage(res?.error, res?.message)
-        setError(msg)
-        toast.error(msg)
+        const params =
+          res?.params ??
+          (cooldownSeconds !== undefined ? { cooldown_seconds: cooldownSeconds } : undefined)
+        setError({ code: errCode, params })
+        toast.error(translateApiError(errCode, params, t))
       }
     } catch (err) {
       console.warn('[IntlDeviceBindModal] 发送国际版邮箱验证码异常:', err)
-      const msg = formatIntlErrorMessage(undefined)
-      setError(msg)
-      toast.error(msg)
+      setError({ code: API_ERROR_CODES.NETWORK_ERROR })
+      toast.error(translateApiError(API_ERROR_CODES.NETWORK_ERROR, undefined, t))
     } finally {
       setSendingOtp(false)
     }
@@ -530,21 +475,19 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({
     const cleanOtp = otpCode.trim()
 
     if (!cleanEmail || !cleanEmail.includes('@') || !cleanEmail.includes('.')) {
-      const msg = t('请输入格式正确的邮箱地址')
-      setError(msg)
-      toast.error(msg)
+      setError({ code: API_ERROR_CODES.INVALID_EMAIL })
+      toast.error(translateApiError(API_ERROR_CODES.INVALID_EMAIL, undefined, t))
       return
     }
     if (!cleanOtp || cleanOtp.length < 6) {
-      const msg = t('请输入 6 位数字验证码')
-      setError(msg)
-      toast.error(msg)
+      setError({ code: API_ERROR_CODES.EMAIL_OTP_INVALID })
+      toast.error(translateApiError(API_ERROR_CODES.EMAIL_OTP_INVALID, undefined, t))
       return
     }
 
     const bridge = getIntlBridge()
     if (!bridge?.verifyIntlEmailOtp) {
-      setError(t('登录服务暂未就绪，请稍后重试'))
+      setError({ code: API_ERROR_CODES.INTERNAL_ERROR })
       return
     }
 
@@ -566,21 +509,19 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({
         return
       }
 
-      const errCode = (res?.error || '').trim().toUpperCase()
+      const errCode =
+        (res?.error_code || '').trim().toUpperCase() || API_ERROR_CODES.VERIFY_OTP_FAILED
       if (
-        errCode === 'INVALID_CODE' ||
-        errCode === 'CODE_EXPIRED' ||
-        errCode === 'INVALID_OTP' ||
-        errCode === 'OTP_EXPIRED'
+        errCode === API_ERROR_CODES.EMAIL_OTP_INVALID ||
+        errCode === API_ERROR_CODES.EMAIL_OTP_EXPIRED
       ) {
         setOtpCode('')
       }
-      const msg = formatIntlErrorMessage(res?.error, res?.message)
-      setError(msg)
+      setError({ code: errCode, params: res?.params })
     } catch (err) {
       console.warn('[IntlDeviceBindModal] 校验国际版邮箱验证码异常:', err)
       if (seq !== clientSeqRef.current) return
-      setError(formatIntlErrorMessage(undefined))
+      setError({ code: API_ERROR_CODES.NETWORK_ERROR })
     } finally {
       setVerifyingOtp(false)
       setPhase('idle')
@@ -626,13 +567,13 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({
 
         {!switchingNotice && step === 'select' && (
           <div className="flex flex-col py-2 space-y-3" data-testid="intl-login-select-panel">
-            {error && (
+            {errorMessage && (
               <div
                 data-testid="intl-auth-error"
                 className="p-2.5 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2"
               >
                 <AlertCircle className="w-4 h-4 shrink-0" />
-                <span>{error}</span>
+                <span>{errorMessage}</span>
               </div>
             )}
 
@@ -917,9 +858,8 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({
             if (outcome === 'error') {
               setStep('select')
               setPhase('idle')
-              const errMsg = t('区域确认失败，请稍后重试')
-              setError(errMsg)
-              toast.error(errMsg)
+              setError({ code: API_ERROR_CODES.INTERNAL_ERROR })
+              toast.error(translateApiError(API_ERROR_CODES.INTERNAL_ERROR, undefined, t))
               return
             }
           }

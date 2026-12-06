@@ -4,7 +4,7 @@ import {
   IntlOAuthService,
   type IntlOAuthProvider
 } from '../../runtime-services/system/intl-oauth-service'
-import { logger, LogCategory } from '@firefly/shared'
+import { API_ERROR_CODES, logger, LogCategory } from '@firefly/shared'
 
 export function registerDeviceBindIPCHandlers(): void {
   ipcMain.handle('deviceBind/getStatus', async () => {
@@ -12,7 +12,7 @@ export function registerDeviceBindIPCHandlers(): void {
       return await DeviceBindService.getInstance().getDeviceBindStatus()
     } catch (err: any) {
       logger.error(LogCategory.IPC, '[IPC] deviceBind/getStatus failed:', err)
-      return { success: false, bound: false, error: err?.message || 'unknown' }
+      return { success: false, bound: false, error_code: API_ERROR_CODES.INTERNAL_ERROR }
     }
   })
 
@@ -21,7 +21,7 @@ export function registerDeviceBindIPCHandlers(): void {
       return await DeviceBindService.getInstance().createDeviceBindCode(!!payload?.forceRefresh)
     } catch (err: any) {
       logger.error(LogCategory.IPC, '[IPC] deviceBind/createCode failed:', err)
-      return { success: false, error: err?.message || 'unknown' }
+      return { success: false, error_code: API_ERROR_CODES.INTERNAL_ERROR }
     }
   })
 
@@ -30,7 +30,7 @@ export function registerDeviceBindIPCHandlers(): void {
       return await DeviceBindService.getInstance().pollBindResult(code, pollSecret)
     } catch (err: any) {
       logger.error(LogCategory.IPC, '[IPC] deviceBind/pollResult failed:', err)
-      return { success: false, error: err?.message || 'unknown' }
+      return { success: false, error_code: API_ERROR_CODES.INTERNAL_ERROR }
     }
   })
 
@@ -39,7 +39,7 @@ export function registerDeviceBindIPCHandlers(): void {
       return await DeviceBindService.getInstance().sendEmailOtp(email)
     } catch (err: any) {
       logger.error(LogCategory.IPC, '[IPC] deviceBind/sendEmailOtp failed:', err)
-      return { success: false, error: err?.message || 'unknown' }
+      return { success: false, error_code: API_ERROR_CODES.INTERNAL_ERROR }
     }
   })
 
@@ -54,7 +54,7 @@ export function registerDeviceBindIPCHandlers(): void {
         )
       } catch (err: any) {
         logger.error(LogCategory.IPC, '[IPC] deviceBind/completeEmailBinding failed:', err)
-        return { success: false, error: err?.message || 'unknown' }
+        return { success: false, error_code: API_ERROR_CODES.INTERNAL_ERROR }
       }
     }
   )
@@ -68,7 +68,7 @@ export function registerDeviceBindIPCHandlers(): void {
         )
       } catch (err: any) {
         logger.error(LogCategory.IPC, '[IPC] deviceBind/completeOaContactBinding failed:', err)
-        return { success: false, error: err?.message || 'unknown' }
+        return { success: false, error_code: API_ERROR_CODES.INTERNAL_ERROR }
       }
     }
   )
@@ -88,7 +88,7 @@ export function registerDeviceBindIPCHandlers(): void {
       return { success: true }
     } catch (err: any) {
       logger.error(LogCategory.IPC, '[IPC] deviceBind/resetToQr failed:', err)
-      return { success: false, error: err?.message || 'unknown' }
+      return { success: false, error_code: API_ERROR_CODES.INTERNAL_ERROR }
     }
   })
 
@@ -97,7 +97,7 @@ export function registerDeviceBindIPCHandlers(): void {
       return await DeviceBindService.getInstance().getUnseatedSession()
     } catch (err: any) {
       logger.error(LogCategory.IPC, '[IPC] deviceBind/getUnseatedSession failed:', err)
-      return { unseated: false, error: err?.message || 'unknown' }
+      return { unseated: false, error_code: API_ERROR_CODES.INTERNAL_ERROR }
     }
   })
 
@@ -111,7 +111,7 @@ export function registerDeviceBindIPCHandlers(): void {
         )
       } catch (err: any) {
         logger.error(LogCategory.IPC, '[IPC] deviceBind/seatDevice failed:', err)
-        return { success: false, error: err?.message || 'unknown' }
+        return { success: false, error_code: API_ERROR_CODES.INTERNAL_ERROR }
       }
     }
   )
@@ -123,7 +123,7 @@ export function registerDeviceBindIPCHandlers(): void {
         return await DeviceBindService.getInstance().listSeatedDevices(payload?.sessionToken)
       } catch (err: any) {
         logger.error(LogCategory.IPC, '[IPC] deviceBind/listSeatedDevices failed:', err)
-        return { success: false, error: err?.message || 'unknown' }
+        return { success: false, error_code: API_ERROR_CODES.INTERNAL_ERROR }
       }
     }
   )
@@ -135,7 +135,7 @@ export function registerDeviceBindIPCHandlers(): void {
         return await DeviceBindService.getInstance().unbindDevice(payload)
       } catch (err: any) {
         logger.error(LogCategory.IPC, '[IPC] deviceBind/unbindDevice failed:', err)
-        return { success: false, error: err?.message || 'unknown' }
+        return { success: false, error_code: API_ERROR_CODES.INTERNAL_ERROR }
       }
     }
   )
@@ -145,7 +145,7 @@ export function registerDeviceBindIPCHandlers(): void {
       return await DeviceBindService.getInstance().logout()
     } catch (err: any) {
       logger.error(LogCategory.IPC, '[IPC] deviceBind/logout failed:', err)
-      return { success: false, error: err?.message || 'unknown' }
+      return { success: false, error_code: API_ERROR_CODES.INTERNAL_ERROR }
     }
   })
 
@@ -158,7 +158,7 @@ export function registerDeviceBindIPCHandlers(): void {
         return await IntlOAuthService.getInstance().startIntlOAuth(payload)
       } catch (err: any) {
         logger.error(LogCategory.IPC, '[IPC] deviceBind/startIntlOAuth failed:', err)
-        return { success: false, status: 'error', error: err?.message || 'unknown' }
+        return { success: false, status: 'error', error_code: API_ERROR_CODES.INTERNAL_ERROR }
       }
     }
   )
@@ -168,7 +168,7 @@ export function registerDeviceBindIPCHandlers(): void {
       return await IntlOAuthService.getInstance().reopenIntlOAuthBrowser()
     } catch (err: any) {
       logger.error(LogCategory.IPC, '[IPC] deviceBind/reopenIntlOAuthBrowser failed:', err)
-      return { success: false, error: 'LOGIN_SESSION_EXPIRED' as const }
+      return { success: false, error_code: API_ERROR_CODES.INTERNAL_ERROR }
     }
   })
 
@@ -177,7 +177,7 @@ export function registerDeviceBindIPCHandlers(): void {
       return await IntlOAuthService.getInstance().cancelIntlOAuth()
     } catch (err: any) {
       logger.error(LogCategory.IPC, '[IPC] deviceBind/cancelIntlOAuth failed:', err)
-      return { success: false }
+      return { success: false, error_code: API_ERROR_CODES.INTERNAL_ERROR }
     }
   })
 
@@ -186,7 +186,7 @@ export function registerDeviceBindIPCHandlers(): void {
       return await IntlOAuthService.getInstance().sendIntlEmailOtp(payload)
     } catch (err: any) {
       logger.error(LogCategory.IPC, '[IPC] deviceBind/sendIntlEmailOtp failed:', err)
-      return { success: false, error: err?.message || 'unknown' }
+      return { success: false, error_code: API_ERROR_CODES.INTERNAL_ERROR }
     }
   })
 
@@ -197,7 +197,7 @@ export function registerDeviceBindIPCHandlers(): void {
         return await IntlOAuthService.getInstance().verifyIntlEmailOtp(payload)
       } catch (err: any) {
         logger.error(LogCategory.IPC, '[IPC] deviceBind/verifyIntlEmailOtp failed:', err)
-        return { success: false, status: 'error', error: err?.message || 'unknown' }
+        return { success: false, status: 'error', error_code: API_ERROR_CODES.INTERNAL_ERROR }
       }
     }
   )
@@ -208,7 +208,7 @@ export function registerDeviceBindIPCHandlers(): void {
       return { success: true }
     } catch (err: any) {
       logger.error(LogCategory.IPC, '[IPC] deviceBind/clearDeviceToken failed:', err)
-      return { success: false }
+      return { success: false, error_code: API_ERROR_CODES.INTERNAL_ERROR }
     }
   })
 }
