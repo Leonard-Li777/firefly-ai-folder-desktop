@@ -651,6 +651,7 @@ export function registerVirtualDirectoryIPCHandlers() {
         tagsSection?: string
         fileStructurePreview: string
         organizeMode?: string
+        anonymize?: boolean
       }
     ) => {
       const currentLanguage =
@@ -659,22 +660,33 @@ export function registerVirtualDirectoryIPCHandlers() {
         params.organizeMode === 'fast-organize'
           ? 'external-directory-plan-fast-prompt'
           : 'external-directory-plan-prompt'
-      let prompt = await loadPromptParagraph(paragraphId, currentLanguage, {
+      const isAnonymized = Boolean(params.anonymize)
+      const EMPTY_SENTINEL = '__FIREFLY_EMPTY_PREVIEW__'
+      const templateVars = {
         fileCount: String(params.fileCount || 0),
         totalDirCount: String(params.totalDirCount || 6),
         fileTypeDistribution: params.fileTypeDistribution || '',
         tagsSection: params.tagsSection || '',
-        fileStructurePreview: params.fileStructurePreview || ''
-      })
+        fileStructurePreview: isAnonymized ? EMPTY_SENTINEL : params.fileStructurePreview || ''
+      }
+      let prompt = await loadPromptParagraph(paragraphId, currentLanguage, templateVars)
       // 兜底降级：若特定模式段落未能加载，回退到通用外部规划提示词
       if (!prompt && paragraphId !== 'external-directory-plan-prompt') {
-        prompt = await loadPromptParagraph('external-directory-plan-prompt', currentLanguage, {
-          fileCount: String(params.fileCount || 0),
-          totalDirCount: String(params.totalDirCount || 6),
-          fileTypeDistribution: params.fileTypeDistribution || '',
-          tagsSection: params.tagsSection || '',
-          fileStructurePreview: params.fileStructurePreview || ''
-        })
+        prompt = await loadPromptParagraph(
+          'external-directory-plan-prompt',
+          currentLanguage,
+          templateVars
+        )
+      }
+      // 脱敏模式：移除抽样文件名预览段落（兼容多语种标题及单行/多行编译结果）
+      if (prompt && isAnonymized) {
+        prompt = prompt
+          .replace(
+            /\s*##\s*[^\n#<>]*?\s*<file_structure_preview>[\s\S]*?<\/file_structure_preview>/g,
+            ''
+          )
+          .replace(/<file_structure_preview>[\s\S]*?<\/file_structure_preview>/g, '')
+          .replace(new RegExp(EMPTY_SENTINEL, 'g'), '')
       }
       return prompt
     }
