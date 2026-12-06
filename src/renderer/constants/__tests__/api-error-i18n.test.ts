@@ -55,10 +55,10 @@ describe('translateApiError (api-error-i18n)', () => {
     expect(translateApiError('   ', undefined, zhT)).toBe('网络开小差了，请稍后重试')
   })
 
-  it('未收录的新错误码落入 default 兜底并附带规范化后的 code', () => {
-    expect(translateApiError('future_brand_new_code', undefined, zhT)).toBe(
-      '操作暂时无法完成，请稍后重试（FUTURE_BRAND_NEW_CODE）'
-    )
+  it('未收录的新错误码落入 default 兜底返回纯大白话，绝不向界面裸露工程错误码', () => {
+    const msg = translateApiError('future_brand_new_code', undefined, zhT)
+    expect(msg).toBe('操作暂时无法完成，请稍后重试')
+    expect(msg).not.toContain('FUTURE_BRAND_NEW_CODE')
   })
 
   it('切换 translate 函数后实时刷新为目标语种（静态 switch 每次求值）', () => {
