@@ -211,15 +211,15 @@ jobs:
               core.setOutput('diff_gate_mode', 'run');
             } else {
               try {
-                const listRes = await github.rest.repos.listReleases({
+                const allReleases = await github.paginate(github.rest.repos.listReleases, {
                   owner: targetOwner,
                   repo: targetRepo,
-                  per_page: 50
+                  per_page: 100
                 });
                 // 最小支持本地回环计量源（FIREFLY_UPDATE_FEED_URL）与 E2E updater 监听绑定的基线版本
                 // 早于 v4.0.2 的旧版二进制（如 v4.0.1）在 IS_E2E_TEST=true 下会忽略本地回环源并跳过事件监听，自动跳过防误报红灯
                 const MIN_DIFF_E2E_OLD_VERSION = '4.0.2';
-                const prevOfficial = (listRes.data || [])
+                const prevOfficial = (allReleases || [])
                   .filter(r => !r.draft && !r.prerelease && r.tag_name !== release.tag_name && compareSemverCore(r.tag_name, release.tag_name) < 0)
                   .sort((a, b) => compareSemverCore(b.tag_name, a.tag_name))
                   .find(r => (r.assets || []).some(isWinFullExe));
@@ -1658,7 +1658,7 @@ jobs:
       ]
     if: |
       needs.e2e-windows.result == 'success' &&
-      (needs.differential-e2e-windows.result == 'success' || (needs.differential-e2e-windows.result == 'skipped' && needs.resolve-release.outputs.diff_gate_mode != 'run')) &&
+      (needs.differential-e2e-windows.result == 'success' || (needs.differential-e2e-windows.result == 'skipped' && (needs.resolve-release.outputs.diff_gate_mode == 'skip_below_baseline' || needs.resolve-release.outputs.diff_gate_mode == 'skip_no_prev_release'))) &&
       needs.e2e-linux-deb.result == 'success' &&
       needs.e2e-linux-rpm.result == 'success' &&
       needs.e2e-macos-arm64.result == 'success' &&
