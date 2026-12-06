@@ -333,8 +333,7 @@ export class AISchemeGenerator {
               'SELECT id, file_fingerprint FROM workspace_files WHERE workspace_id = ? AND (name = ? OR path LIKE ?) LIMIT 1'
             )
             .get(workspaceId, file, `%/${file}`) as
-            | { id: number; file_fingerprint: string }
-            | undefined
+            { id: number; file_fingerprint: string } | undefined
           if (foundRow) {
             fileId = foundRow.id
             fileName = file
@@ -400,8 +399,7 @@ export class AISchemeGenerator {
     if ((structure as any).autoRouteEnabled && this.provider.db) {
       try {
         const config = ConfigOrchestrator.getInstance()
-        const configuredProfile =
-          config.getValue<string>('AI_EMBEDDING_PROFILE') || 'classic_light'
+        const configuredProfile = config.getValue<string>('AI_EMBEDDING_PROFILE') || 'classic_light'
         const isGemma = configuredProfile.includes('gemma')
         const embeddingProfile = isGemma ? 'gemma_unified' : 'classic_light'
         const configuredDim = config.getValue<number>('EMBEDDING_MRL_DIMENSION') || 512
@@ -528,6 +526,9 @@ export class AISchemeGenerator {
 
     if (!directoryAnalyzer) return { candidates: [] }
 
+    const config = ConfigOrchestrator.getInstance()
+    const appLanguage = (config.getValue<string>('DEFAULT_LANGUAGE') as any) || 'zh-CN'
+
     // 获取维度标签树信息
     let dimensionTree: any[] = []
     let workspaceDir: any = null
@@ -546,12 +547,15 @@ export class AISchemeGenerator {
       ) {
         const response = await this.provider.getDimensionGroups({
           workspaceDirectoryPath: workspaceDir.path,
-          workspaceId: (workspaceDir as any).workspace_id ?? (workspaceDir as any).id ?? workspaceId
+          workspaceId:
+            (workspaceDir as any).workspace_id ?? (workspaceDir as any).id ?? workspaceId,
+          language: appLanguage
         })
         const groups = response?.groups || []
 
         // 如果限制了文件选择，查询这些文件实际拥有的标签，用于过滤维度标签树
         let selectedFileTagSet: Set<string> | null = null
+        let selectedFileTagCodeSet: Set<string> | null = null
         if (selectIdSet && selectIdSet.size > 0) {
           const fpRows = this.provider.db
             .prepare(
@@ -564,11 +568,12 @@ export class AISchemeGenerator {
             const fps = fpRows.map(r => r.file_fingerprint)
             const tagRows = this.provider.db
               .prepare(
-                'SELECT DISTINCT COALESCE(ft.name, ftr.tag_code) as name FROM file_tag_relations ftr LEFT JOIN file_tags_private ft ON ft.code = ftr.tag_code WHERE ftr.file_fingerprint IN (' +
+                'SELECT DISTINCT ftr.tag_code as code, COALESCE(ft.name, ftr.tag_code) as name FROM file_tag_relations ftr LEFT JOIN file_tags_private ft ON ft.code = ftr.tag_code WHERE ftr.file_fingerprint IN (' +
                   fps.map(() => '?').join(',') +
                   ')'
               )
-              .all(...fps) as Array<{ name: string }>
+              .all(...fps) as Array<{ code: string; name: string }>
+            selectedFileTagCodeSet = new Set(tagRows.map(r => r.code).filter(Boolean))
             selectedFileTagSet = new Set(
               tagRows.map(r => {
                 if (r.name && r.name.includes('.')) {
@@ -586,9 +591,15 @@ export class AISchemeGenerator {
           selectedFileTagSet: selectedFileTagSet?.size
         })
         // 过滤掉文件计数为0的标签，只保留有实际文件的标签；如有限制则只保留已勾选文件拥有的标签
+        const matchesSelectedFileTag = (tag: any) => {
+          if (!selectedFileTagSet && !selectedFileTagCodeSet) return true
+          if (tag.code && selectedFileTagCodeSet?.has(tag.code)) return true
+          if (tag.tagValue && selectedFileTagSet?.has(tag.tagValue)) return true
+          return false
+        }
         const tagFilter = (tag: any) => {
           if ((tag.fileCount || 0) <= 0) return false
-          if (selectedFileTagSet && !selectedFileTagSet.has(tag.tagValue)) return false
+          if (!matchesSelectedFileTag(tag)) return false
           return true
         }
         dimensionTree = groups
@@ -626,19 +637,19 @@ export class AISchemeGenerator {
             continue
           }
           if (g.tags) {
-            for (const t of g.tags) {
-              if (t.tagValue && (t.fileCount || 0) > 0) {
-                if (selectedFileTagSet && !selectedFileTagSet.has(t.tagValue)) continue
+            for (const tagItem of g.tags) {
+              if (tagItem.tagValue && (tagItem.fileCount || 0) > 0) {
+                if (!matchesSelectedFileTag(tagItem)) continue
                 allTags.push({
-                  name: t.tagValue,
-                  fileCount: t.fileCount
+                  name: tagItem.tagValue,
+                  fileCount: tagItem.fileCount
                 })
               }
             }
           }
         }
         const sortedTags = allTags.sort((a, b) => b.fileCount - a.fileCount)
-        skeletonTags = sortedTags.slice(0, skeletonCount).map(t => t.name)
+        skeletonTags = sortedTags.slice(0, skeletonCount).map(item => item.name)
       } else {
         logger.warn(LogCategory.FILE_ORGANIZATION, '获取维度标签失败:', {
           workspaceDir: !!workspaceDir,
@@ -656,7 +667,7 @@ export class AISchemeGenerator {
     const fileTypeEntries = Object.entries(fileTypeDistribution)
     if (fileTypeEntries.length > 0) {
       const rows = fileTypeEntries.map(([ext, count]) => `| ${ext} | ${count} |`)
-      fileTypeStr = '| 文件扩展名 | 文件数量 |\n| --- | --- |\n' + rows.join('\n')
+      fileTypeStr = `| ${t('文件扩展名')} | ${t('文件数')} |\n| --- | --- |\n` + rows.join('\n')
     }
 
     // 构建维度标签树字符串，使用 Markdown 表格
@@ -670,16 +681,15 @@ export class AISchemeGenerator {
         }
       }
       if (rows.length > 0) {
-        dimensionTreeStr = '| 维度 | 标签 | 文件数量 |\n| --- | --- | --- |\n' + rows.join('\n')
+        dimensionTreeStr =
+          `\n| ${t('分类维度')} | ${t('标签')} | ${t('文件数')} |\n| --- | --- | --- |\n` +
+          rows.join('\n')
       }
     }
 
     const numPredict = this.getNumPredict()
     const isLimitPredict = numPredict <= 2048
     const finalCount = isLimitPredict ? 1 : count
-
-    const config = ConfigOrchestrator.getInstance()
-    const appLanguage = (config.getValue<string>('DEFAULT_LANGUAGE') as any) || 'zh-CN'
 
     const candidates = await directoryAnalyzer.analyzeForVirtualDirectoryNameCandidates(
       {

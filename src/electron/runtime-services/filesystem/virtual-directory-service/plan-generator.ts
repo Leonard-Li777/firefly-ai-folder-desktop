@@ -1,7 +1,14 @@
-import { LogCategory, logger, DIMENSION_CODES, CANONICAL_NAMES, getCanonicalConceptName } from '@firefly/shared'
+import {
+  LogCategory,
+  logger,
+  DIMENSION_CODES,
+  CANONICAL_NAMES,
+  getCanonicalConceptName
+} from '@firefly/shared'
 
 const FILE_QUALITY_NAME = CANONICAL_NAMES.FILE_QUALITY
 import path from 'node:path'
+import { t } from '@app/languages'
 import { databaseService } from '../../database/database-service'
 import { virtualDirectoryService } from './VirtualDirectoryService'
 import { ConfigOrchestrator } from '../../../config/config-orchestrator'
@@ -77,6 +84,9 @@ export async function generateNameAndStrategyCandidates(
   if (!directoryAnalyzer) return { candidates: [] }
 
   // 获取维度标签树信息
+  const config = ConfigOrchestrator.getInstance()
+  const appLanguage = (config.getValue<string>('DEFAULT_LANGUAGE') as any) || 'zh-CN'
+
   let dimensionTree: any[] = []
   let workspaceDir: any = null
   let skeletonTags: string[] = []
@@ -90,12 +100,14 @@ export async function generateNameAndStrategyCandidates(
     if (workspaceDir && workspaceDir.path && virtualDirectoryService) {
       const response = await virtualDirectoryService.getDimensionGroups({
         workspaceDirectoryPath: workspaceDir.path,
-        workspaceId: (workspaceDir as any).workspace_id ?? (workspaceDir as any).id ?? workspaceId
+        workspaceId: (workspaceDir as any).workspace_id ?? (workspaceDir as any).id ?? workspaceId,
+        language: appLanguage
       })
       const groups = response?.groups || []
 
       // 如果限制了文件选择，查询这些文件实际拥有的标签，用于过滤维度标签树
       let selectedFileTagSet: Set<string> | null = null
+      let selectedFileTagCodeSet: Set<string> | null = null
       if (selectIdSet && selectIdSet.size > 0) {
         const fpRows = db
           .prepare(
@@ -108,15 +120,16 @@ export async function generateNameAndStrategyCandidates(
           const fps = fpRows.map(r => r.file_fingerprint)
           const tagRows = db
             .prepare(
-              'SELECT DISTINCT COALESCE(ft.name, ftr.tag_code) as name FROM file_tag_relations ftr LEFT JOIN file_tags_private ft ON ft.code = ftr.tag_code WHERE ftr.file_fingerprint IN (' +
+              'SELECT DISTINCT ftr.tag_code as code, COALESCE(ft.name, ftr.tag_code) as name FROM file_tag_relations ftr LEFT JOIN file_tags_private ft ON ft.code = ftr.tag_code WHERE ftr.file_fingerprint IN (' +
                 fps.map(() => '?').join(',') +
                 ')'
             )
-            .all(...fps) as Array<{ name: string }>
+            .all(...fps) as Array<{ code: string; name: string }>
+          selectedFileTagCodeSet = new Set(tagRows.map(r => r.code).filter(Boolean))
           selectedFileTagSet = new Set(
             tagRows.map(r => {
               if (r.name && r.name.includes('.')) {
-                return getCanonicalConceptName(r.name) || (r.name.split('.').pop() || r.name)
+                return getCanonicalConceptName(r.name) || r.name.split('.').pop() || r.name
               }
               return r.name
             })
@@ -130,9 +143,15 @@ export async function generateNameAndStrategyCandidates(
         selectedFileTagSet: selectedFileTagSet?.size
       })
       // 过滤掉文件计数为0的标签，只保留有实际文件的标签；如有限制则只保留已勾选文件拥有的标签
+      const matchesSelectedFileTag = (tag: any) => {
+        if (!selectedFileTagSet && !selectedFileTagCodeSet) return true
+        if (tag.code && selectedFileTagCodeSet?.has(tag.code)) return true
+        if (tag.tagValue && selectedFileTagSet?.has(tag.tagValue)) return true
+        return false
+      }
       const tagFilter = (tag: any) => {
         if ((tag.fileCount || 0) <= 0) return false
-        if (selectedFileTagSet && !selectedFileTagSet.has(tag.tagValue)) return false
+        if (!matchesSelectedFileTag(tag)) return false
         return true
       }
       dimensionTree = groups
@@ -159,7 +178,9 @@ export async function generateNameAndStrategyCandidates(
       const allTags: Array<{ name: string; fileCount: number }> = []
       for (const g of groups) {
         if (
-          (g.code && (g.code === DIMENSION_CODES.DOCUMENT_QUALITY || g.code === DIMENSION_CODES.FILE_QUALITY)) ||
+          (g.code &&
+            (g.code === DIMENSION_CODES.DOCUMENT_QUALITY ||
+              g.code === DIMENSION_CODES.FILE_QUALITY)) ||
           g.name === FILE_QUALITY_NAME ||
           g.name?.toLowerCase() === 'quality' ||
           String(g.id) === 'file_quality' ||
@@ -168,19 +189,19 @@ export async function generateNameAndStrategyCandidates(
           continue
         }
         if (g.tags) {
-          for (const t of g.tags) {
-            if (t.tagValue && (t.fileCount || 0) > 0) {
-              if (selectedFileTagSet && !selectedFileTagSet.has(t.tagValue)) continue
+          for (const tagItem of g.tags) {
+            if (tagItem.tagValue && (tagItem.fileCount || 0) > 0) {
+              if (!matchesSelectedFileTag(tagItem)) continue
               allTags.push({
-                name: t.tagValue,
-                fileCount: t.fileCount
+                name: tagItem.tagValue,
+                fileCount: tagItem.fileCount
               })
             }
           }
         }
       }
       const sortedTags = allTags.sort((a, b) => b.fileCount - a.fileCount)
-      skeletonTags = sortedTags.slice(0, skeletonCount).map(t => t.name)
+      skeletonTags = sortedTags.slice(0, skeletonCount).map(item => item.name)
     } else {
       logger.warn(LogCategory.FILE_ORGANIZATION, '获取维度标签失败:', {
         workspaceDir: !!workspaceDir,
@@ -198,7 +219,7 @@ export async function generateNameAndStrategyCandidates(
   const fileTypeEntries = Object.entries(fileTypeDistribution)
   if (fileTypeEntries.length > 0) {
     const rows = fileTypeEntries.map(([ext, count]) => `| ${ext} | ${count} |`)
-    fileTypeStr = '| 文件扩展名 | 文件数量 |\n| --- | --- |\n' + rows.join('\n')
+    fileTypeStr = `| ${t('文件扩展名')} | ${t('文件数')} |\n| --- | --- |\n` + rows.join('\n')
   }
 
   // 构建维度标签树字符串，使用 Markdown 表格
@@ -212,17 +233,18 @@ export async function generateNameAndStrategyCandidates(
       }
     }
     if (rows.length > 0) {
-      dimensionTreeStr = '| 维度 | 标签 | 文件数量 |\n| --- | --- | --- |\n' + rows.join('\n')
+      dimensionTreeStr =
+        `\n| ${t('分类维度')} | ${t('标签')} | ${t('文件数')} |\n| --- | --- | --- |\n` +
+        rows.join('\n')
     }
   }
 
-  const config = ConfigOrchestrator.getInstance()
   const aiServiceMode = config.getValue<string>('AI_SERVICE_MODE')
   // PRD-0044：SELECTED_MODEL_ID/SOURCE 配置键删除，本地模型身份真相 = 萤核AI引擎桥接快照
   const selectedModelId =
     aiServiceMode === 'cloud'
       ? (config.getValue<string>('AI_CLOUD_SELECTED_MODEL_ID') as string)
-      : (engineBridgeService.getSnapshot().model || '')
+      : engineBridgeService.getSnapshot().model || ''
 
   let numPredict = 8192
   if (selectedModelId) {
@@ -237,7 +259,6 @@ export async function generateNameAndStrategyCandidates(
   }
   const isLimitPredict = numPredict <= 2048
   const finalCount = isLimitPredict ? 1 : count
-  const appLanguage = (config.getValue<string>('DEFAULT_LANGUAGE') as any) || 'zh-CN'
 
   const candidates = await directoryAnalyzer.analyzeForVirtualDirectoryNameCandidates(
     {
@@ -270,7 +291,9 @@ export async function checkIsLimitPredict(): Promise<boolean> {
     if (selectedModelId) {
       const modelConfig =
         unifiedModelManager.getModelById(selectedModelId) ||
-        unifiedModelManager.getAllModels().find(m => m.id === selectedModelId || m.name === selectedModelId)
+        unifiedModelManager
+          .getAllModels()
+          .find(m => m.id === selectedModelId || m.name === selectedModelId)
       if (modelConfig?.recommendedConfig?.numPredict !== undefined) {
         numPredict = modelConfig.recommendedConfig.numPredict
       }
