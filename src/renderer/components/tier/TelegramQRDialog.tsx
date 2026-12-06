@@ -27,17 +27,22 @@ export const TelegramQRDialog: React.FC<TelegramQRDialogProps> = ({ open, onOpen
             alt={`Telegram ${TELEGRAM_HANDLE}`}
             className="w-64 h-72 object-contain rounded-xl shadow-sm"
           />
-          <DialogDescription className="text-center text-xs text-muted-foreground space-y-3">
-            <Button
-              type="button"
-              size="sm"
-              className="rounded-full px-5 gap-1.5 font-semibold cursor-pointer"
-              onClick={() => openExternalLink(TELEGRAM_CHANNEL_URL)}
-            >
-              <span>{TELEGRAM_HANDLE}</span>
-              <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-            </Button>
-            <p className="text-xs text-muted-foreground/80">{t('严禁广告或发邀请码')}</p>
+          <DialogDescription
+            asChild
+            className="text-center text-xs text-muted-foreground space-y-3"
+          >
+            <div>
+              <Button
+                type="button"
+                size="sm"
+                className="rounded-full px-5 gap-1.5 font-semibold cursor-pointer"
+                onClick={() => openExternalLink(TELEGRAM_CHANNEL_URL)}
+              >
+                <span>{TELEGRAM_HANDLE}</span>
+                <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+              </Button>
+              <p className="text-xs text-muted-foreground/80">{t('严禁广告或发邀请码')}</p>
+            </div>
           </DialogDescription>
         </div>
       </DialogContent>
