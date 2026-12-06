@@ -4,15 +4,15 @@
   "lastUpdated": "2026-09-26",
   "models": [
     {
-      "id": "AtomicChat/MiniCPM5-15B-A2.5B-Uncensored-GGUF:IQ3_XXS",
-      "name": "MiniCPM5-15B-A2.5B-Uncensored",
+      "id": "AtomicChat/MiniCPM5-15B-A2.5B-Uncensored-GGUF-IQ3:IQ3_XXS",
+      "name": "MiniCPM5-15B-A2.5B-IQ3（Без цензуры•сильнейший•худеть）",
       "company": "AtomicChat",
       "parameterSize": "15B",
-      "intelligenceLevel": 2,
+      "intelligenceLevel": 3,
       "modelSize": "5.47GB",
       "totalSize": "5.47GB",
       "recommended": true,
-      "description": "MiniCPM5-15B-A2.5B-Модель с открытым исходным кодом без цензуры.",
+      "description": "MiniCPM5-15B-A2.5B Самая сильная текстовая модель, количественная ослабленная версия Q3.",
       "source": "huggingface",
       "quantization": "IQ3_XXS",
       "isMultiModal": false,
@@ -25,6 +25,9 @@
         "quality": "high"
       },
       "tags": [
+        "Без ограничений",
+        "Без цензуры",
+        "NSFW",
         "только текст"
       ],
       "recommendedConfig": {
@@ -34,14 +37,14 @@
     },
     {
       "id": "AtomicChat/MiniCPM5-15B-A2.5B-Uncensored-GGUF:Q4_K_M",
-      "name": "MiniCPM5-15B-A2.5B-Uncensored",
+      "name": "MiniCPM5-15B-A2.5B（Без цензуры•сильнейший）",
       "company": "AtomicChat",
       "parameterSize": "15B",
-      "intelligenceLevel": 2,
+      "intelligenceLevel": 4,
       "modelSize": "8.66GB",
       "totalSize": "8.66GB",
       "recommended": true,
-      "description": "MiniCPM5-15B-A2.5B-Модель с открытым исходным кодом без цензуры.",
+      "description": "MiniCPM5-15B-A2.5B с джейлбрейком, самая сильная текстовая модель.",
       "source": "huggingface",
       "quantization": "Q4_K_M",
       "isMultiModal": false,
@@ -54,6 +57,9 @@
         "quality": "high"
       },
       "tags": [
+        "Без ограничений",
+        "Без цензуры",
+        "NSFW",
         "только текст"
       ],
       "recommendedConfig": {
@@ -63,14 +69,14 @@
     },
     {
       "id": "OpenBMB/MiniCPM5-15B-A2.5B-GGUF:Q4_K_M",
-      "name": "MiniCPM5-15B-A2.5B",
+      "name": "MiniCPM5-15B-A2.5B（сильнейший）",
       "company": "OpenBMB",
       "parameterSize": "15B",
-      "intelligenceLevel": 2,
+      "intelligenceLevel": 4,
       "modelSize": "8.49GB",
       "totalSize": "8.49GB",
       "recommended": true,
-      "description": "MiniCPM5-15B-A2.5B Модель с открытым исходным кодом.",
+      "description": "MiniCPM5-15B-A2.5B Самая сильная текстовая модель.",
       "source": "modelscope",
       "quantization": "Q4_K_M",
       "isMultiModal": false,
@@ -83,6 +89,9 @@
         "quality": "high"
       },
       "tags": [
+        "Без ограничений",
+        "Без цензуры",
+        "NSFW",
         "только текст"
       ],
       "recommendedConfig": {
@@ -760,7 +769,7 @@
     },
     {
       "id": "ornith-ai/Ornith-1.5-9B-GGUF:Q4_K_M",
-      "name": "Ornith 1.5 9B（высший）",
+      "name": "Ornith 1.5 9B（Хорошо в английском）",
       "company": "ornith-ai",
       "parameterSize": "9B",
       "intelligenceLevel": 3,
@@ -794,7 +803,7 @@
     },
     {
       "id": "ornith-ai/Ornith-1.5-9B-GGUF:Q4_K_M",
-      "name": "Ornith 1.5 9B（высший）",
+      "name": "Ornith 1.5 9B（Хорошо в английском）",
       "company": "ornith-ai",
       "parameterSize": "9B",
       "intelligenceLevel": 3,
@@ -831,7 +840,7 @@
       "name": "Qwen3-Embedding 8B (Высокоточное встраивание)",
       "company": "Qwen",
       "parameterSize": "8B",
-      "intelligenceLevel": 4,
+      "intelligenceLevel": 3,
       "totalSize": "5.79GB",
       "recommended": false,
       "description": "Модель встраивания текста Qwen3 8B, 4096-мерные плотные элементы, поддерживает высокоточное семантическое сопоставление текста и меток.",
@@ -863,7 +872,7 @@
       "name": "Qwen3-Embedding 8B (Высокоточное встраивание)",
       "company": "Qwen",
       "parameterSize": "8B",
-      "intelligenceLevel": 4,
+      "intelligenceLevel": 3,
       "totalSize": "5.79GB",
       "recommended": false,
       "description": "Модель встраивания текста Qwen3 8B, 4096-мерные плотные элементы, поддерживает высокоточное семантическое сопоставление текста и меток.",
