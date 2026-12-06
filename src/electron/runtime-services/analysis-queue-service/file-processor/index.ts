@@ -1,5 +1,5 @@
 import { AnalysisQueueItem, UserTier } from '@firefly/types'
-import { PerformanceTimer, safeTruncateUtf8Bytes } from '@firefly/shared'
+import { LogCategory, logger, PerformanceTimer, safeTruncateUtf8Bytes } from '@firefly/shared'
 import type { AnalysisMode } from '../../../config/analysis-mode'
 import { FileProcessorService, DimensionAnalyzer } from '@firefly/core-engine'
 import { loadIgnoreRules } from '../../analysis/analysis-ignore-service'
@@ -21,7 +21,7 @@ import {
   type Stage1Artifact,
   type Stage2Artifact
 } from './stage-shared'
-import { applyMockResultImpl } from './stage-persistence-helpers'
+import { applyMockResultImpl } from './test-mode-interceptor'
 import { runStage1IdentityAndCache } from './stage1-identity-and-cache'
 import { runStage2Perception } from './stage2-perception-runner'
 import { runStage2TagAndPersist, completeAsCpuOnlyImpl } from './stage2-tag-and-persist'
@@ -276,6 +276,18 @@ export class FileProcessor {
   }
 
   async applyMockResult(itemId: number, filePath: string, workspaceId: number): Promise<boolean> {
+    if (
+      !(
+        (!(typeof __IS_PROD__ !== 'undefined' && __IS_PROD__) && process.env.NODE_ENV === 'test') ||
+        (typeof __FF_E2E__ !== 'undefined' && __FF_E2E__)
+      )
+    ) {
+      logger.warn(
+        LogCategory.ANALYSIS_QUEUE,
+        `[file-processor] 生产环境禁止调用 applyMockResult: ${filePath}`
+      )
+      return false
+    }
     return applyMockResultImpl(this.mockDataRef, itemId, filePath, workspaceId, {
       getCachedIgnoreRules: () => this.getCachedIgnoreRules(),
       updateItemStatus: (id, status, progress, error, extra) =>

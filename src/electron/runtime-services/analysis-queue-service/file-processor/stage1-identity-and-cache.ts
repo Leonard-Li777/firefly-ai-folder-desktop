@@ -135,34 +135,39 @@ export async function runStage1IdentityAndCache(params: {
 
   // ========== 测试模式拦截器 ==========
   // 检查特定的 Mock JSON 文件是否存在作为测试环境的唯一标识
-  const mockJsonPath = process.env.TEST_MOCK_JSON_PATH
-  const hasMockJson = mockJsonPath
-    ? await fs.promises
-        .access(mockJsonPath)
-        .then(() => true)
-        .catch(() => false)
-    : false
-  if (hasMockJson) {
-    const handled = await host.applyMockResult(item.id, filePath, currentWorkspaceId)
-    if (handled) {
-      logger.debug(LogCategory.ANALYSIS_QUEUE, `[测试模式] 拦截器已处理完成: ${item.name}`)
-      return {
-        kind: 'terminal',
-        cpuOutcome: phase === 'cpu' ? { outcome: 'terminal', terminalKind: 'skipped' } : undefined
+  if (
+    (!(typeof __IS_PROD__ !== 'undefined' && __IS_PROD__) && process.env.NODE_ENV === 'test') ||
+    (typeof __FF_E2E__ !== 'undefined' && __FF_E2E__)
+  ) {
+    const mockJsonPath = process.env.TEST_MOCK_JSON_PATH?.trim()
+    const hasMockJson = mockJsonPath
+      ? await fs.promises
+          .access(mockJsonPath)
+          .then(() => true)
+          .catch(() => false)
+      : false
+    if (hasMockJson) {
+      const handled = await host.applyMockResult(item.id, filePath, currentWorkspaceId)
+      if (handled) {
+        logger.debug(LogCategory.ANALYSIS_QUEUE, `[测试模式] 拦截器已处理完成: ${item.name}`)
+        return {
+          kind: 'terminal',
+          cpuOutcome: phase === 'cpu' ? { outcome: 'terminal', terminalKind: 'skipped' } : undefined
+        }
       }
-    }
-    logger.warn(LogCategory.ANALYSIS_QUEUE, `[测试模式] 拦截器未能从模拟库找到结果: ${item.name}`)
-    // 普通集成测试模式下未命中 mock 也直接标记为完成，避免因缺少真实 AI 服务导致队列卡死；E2E 测试模式正常走真实 AI
-    const isTest = shouldSkipAIServiceInTest()
-    if (isTest) {
-      logger.debug(
-        LogCategory.ANALYSIS_QUEUE,
-        `[测试模式] 文件不在 mock 库中，标记为已跳过: ${item.name}`
-      )
-      host.updateItemStatus(item.id, 'completed', 100)
-      return {
-        kind: 'terminal',
-        cpuOutcome: phase === 'cpu' ? { outcome: 'terminal', terminalKind: 'skipped' } : undefined
+      logger.warn(LogCategory.ANALYSIS_QUEUE, `[测试模式] 拦截器未能从模拟库找到结果: ${item.name}`)
+      // 普通集成测试模式下未命中 mock 也直接标记为完成，避免因缺少真实 AI 服务导致队列卡死；E2E 测试模式正常走真实 AI
+      const isTest = shouldSkipAIServiceInTest()
+      if (isTest) {
+        logger.debug(
+          LogCategory.ANALYSIS_QUEUE,
+          `[测试模式] 文件不在 mock 库中，标记为已跳过: ${item.name}`
+        )
+        host.updateItemStatus(item.id, 'completed', 100)
+        return {
+          kind: 'terminal',
+          cpuOutcome: phase === 'cpu' ? { outcome: 'terminal', terminalKind: 'skipped' } : undefined
+        }
       }
     }
   }
@@ -195,7 +200,8 @@ export async function runStage1IdentityAndCache(params: {
           `SELECT is_analyzed, file_fingerprint FROM workspace_files WHERE workspace_id = ? AND path = ?`
         )
         .get(currentWorkspaceId, filePath) as
-        { is_analyzed?: number; file_fingerprint?: string } | undefined
+        | { is_analyzed?: number; file_fingerprint?: string }
+        | undefined
       alreadyAnalyzed = wfRow?.is_analyzed === 1
       existingFp = wfRow?.file_fingerprint
     } catch {
