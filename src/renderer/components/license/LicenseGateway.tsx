@@ -12,8 +12,17 @@ import { EnterpriseLicenseForm, type IdentCodeState } from './EnterpriseLicenseF
 
 export type LicenseView = 'choice' | 'enterprise'
 
+export type LicenseActivationOutcome = 'entered' | 'require_login' | void
+
+export interface LicenseActivationInfo {
+  status?: string
+  source?: string
+}
+
 interface LicenseGatewayProps {
-  onActivated: () => void
+  onActivated: (
+    info?: LicenseActivationInfo
+  ) => LicenseActivationOutcome | Promise<LicenseActivationOutcome>
   status: 'UNAUTHORIZED' | 'EXPIRED' | 'TIME_TAMPERED' | 'AUTHORIZED'
   error?: string
   canOffline?: boolean
@@ -97,8 +106,14 @@ export const LicenseGateway: React.FC<LicenseGatewayProps> = ({
     try {
       const result = await window.electronAPI!.license.checkOnline()
       if (result.status === 'AUTHORIZED') {
-        toast.success(t('在线验证成功！'))
-        onActivated()
+        // 仅当调用方确认已登录放行进入应用时提示「在线验证成功」；未登录用户将转入登录弹窗
+        const outcome = await onActivated({
+          status: result.status,
+          source: result.source
+        })
+        if (outcome !== 'require_login') {
+          toast.success(t('在线验证成功！'))
+        }
       } else {
         setError(result.error || t('网络连接失败，请检查设置'))
       }
@@ -252,7 +267,9 @@ export const LicenseGateway: React.FC<LicenseGatewayProps> = ({
               onBack={() => setCurrentView('choice')}
               onConfirmRegion={handleConfirmOfflineRegion}
               isRegionSubmitting={isRegionSubmitting || isSwitching}
-              onActivated={onActivated}
+              onActivated={() => {
+                void onActivated({ status: 'AUTHORIZED', source: 'offline_file' })
+              }}
             />
           )}
         </CardContent>
