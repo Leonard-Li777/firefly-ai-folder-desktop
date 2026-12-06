@@ -88,21 +88,64 @@ export async function generateDirectoryPolicyPack(
         signal: abortController.signal
       })
     } else {
-      // 默认接入全局 LlamaIndexAI 服务（若未就绪返回 ENGINE_UNAVAILABLE）
+      // 1. 检测是否处于不支持生成式引擎的标准模式（simple）
+      try {
+        const { ConfigOrchestrator } = await import('../../config/config-orchestrator')
+        const analysisMode = ConfigOrchestrator.getInstance().getValue<string>('ANALYSIS_MODE')
+        if (analysisMode === 'simple') {
+          return {
+            success: false,
+            errorCode: 'MODE_NOT_SUPPORTED'
+          }
+        }
+      } catch {
+        // 配置读取失败不阻断后续引擎实例检测
+      }
+
+      // 2. 检测全局生成式引擎是否已初始化并就绪
       const { globalLlamaIndexService } = await import('../../main/state')
+      if (!globalLlamaIndexService) {
+        return {
+          success: false,
+          errorCode: 'ENGINE_UNAVAILABLE'
+        }
+      }
       if (
-        !globalLlamaIndexService ||
-        typeof (globalLlamaIndexService as any).generateText !== 'function'
+        typeof (globalLlamaIndexService as any).isInitialized === 'function' &&
+        !(globalLlamaIndexService as any).isInitialized()
       ) {
         return {
           success: false,
           errorCode: 'ENGINE_UNAVAILABLE'
         }
       }
-      rawOutput = await (globalLlamaIndexService as any).generateText(prompt, {
+
+      // 3. 通过 LlamaIndexAIAdapter.inference 调用当前生效的生成式引擎（限 maxTokens <= 512）
+      const { LlamaIndexAIAdapter } = await import('../../adapters/llama-index-ai-adapter')
+      const adapter = new LlamaIndexAIAdapter(globalLlamaIndexService)
+      const inferRes = await adapter.inference({
+        prompt,
         maxTokens: CHANNEL_B_MAX_TOKENS,
-        signal: abortController.signal
+        response_format: { type: 'json_object' },
+        signal: abortController.signal,
+        skipJsonParse: true
       })
+
+      if (!inferRes.success || inferRes.response === undefined || inferRes.response === null) {
+        logger.warn(
+          LogCategory.DIRECTORY_CONTEXT,
+          `[Channel B] 引擎推理返回失败: ${inferRes.error || 'unknown'}`
+        )
+        return {
+          success: false,
+          errorCode: 'GENERATION_FAILED'
+        }
+      }
+
+      rawOutput =
+        typeof inferRes.response === 'string'
+          ? inferRes.response
+          : JSON.stringify(inferRes.response)
     }
 
     if (isPreemptedByQueue()) {
