@@ -206,29 +206,32 @@ function isKeyInSubtree(candidateKey: string, rootKey: string): boolean {
 }
 
 /**
- * 按扩展名分桶轮询挑选代表性文件名（带扩展名、不含路径），避免单一扩展名刷屏
+ * 按文件类型分桶，每种类型随机挑选最多 perCategoryCount 个代表性文件名（带扩展名、不含路径）
  */
-function pickRepresentativeFileNames(rawNames: string[], maxCount = 10): string[] {
-  const byExt = new Map<string, string[]>()
+function pickRepresentativeFileNames(rawNames: string[], perCategoryCount = 5): string[] {
+  const byCategory = new Map<string, Set<string>>()
   for (const raw of rawNames) {
     const name = path.basename(raw.trim())
     if (!name || name.startsWith('.')) continue
-    const ext = path.extname(name).toLowerCase() || '_no_ext'
-    const bucket = byExt.get(ext)
+    const category = normalizeProfileCategoryKey(getFileCategory(name))
+    let bucket = byCategory.get(category)
     if (!bucket) {
-      byExt.set(ext, [name])
-    } else if (bucket.length < 4 && !bucket.includes(name)) {
-      bucket.push(name)
+      bucket = new Set<string>()
+      byCategory.set(category, bucket)
     }
+    bucket.add(name)
   }
   const picked: string[] = []
-  const buckets = Array.from(byExt.values())
-  for (let round = 0; round < 4 && picked.length < maxCount; round++) {
-    for (const bucket of buckets) {
-      if (round < bucket.length && picked.length < maxCount) {
-        picked.push(bucket[round])
-      }
+  for (const set of byCategory.values()) {
+    const arr = Array.from(set)
+    // Fisher-Yates 洗牌后每类取最多 perCategoryCount 个
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1))
+      const tmp = arr[i]
+      arr[i] = arr[j]
+      arr[j] = tmp
     }
+    picked.push(...arr.slice(0, perCategoryCount))
   }
   return picked
 }
@@ -536,7 +539,7 @@ export class DirectoryProfileAggregator {
           }
         }
 
-        // 零排序快速采样最多 40 条文件记录（扫满即停 <0.2ms，不触发跨子树排序），按扩展名均衡挑选最多 10 条代表性文件名
+        // 零排序快速采样最多 120 条文件记录（扫满即停 <0.3ms，不触发跨子树排序），按文件类型每类随机挑选最多 5 条代表性文件名
         const sampleRows = db
           .prepare(
             `${SUBTREE_DIRS_CTE_SQL}
@@ -544,13 +547,13 @@ export class DirectoryProfileAggregator {
              FROM workspace_files wf
              JOIN sub ON wf.directory_id = sub.id
              WHERE wf.is_ignored = 0
-             LIMIT 40`
+             LIMIT 120`
           )
           .all(dirPath, likePattern) as Array<{ fileName?: string }>
 
         const sampleFileNames = pickRepresentativeFileNames(
           sampleRows.map(r => (r.fileName && r.fileName.trim()) || '').filter(Boolean),
-          10
+          5
         )
 
         const sampledStems = Array.from(
@@ -703,7 +706,7 @@ export class DirectoryProfileAggregator {
         .map(s => s.stem)
         .filter(Boolean)
         .slice(0, 12)
-      const sampleFileNames = (stats.representativeFileNames || []).filter(Boolean).slice(0, 10)
+      const sampleFileNames = (stats.representativeFileNames || []).filter(Boolean).slice(0, 45)
 
       const view: DirectoryProfileView = {
         directoryPath: dirPath,
