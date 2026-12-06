@@ -294,6 +294,10 @@ describe('Ticket 04: 属性面板四模块、五态 UX 与双通道规则弹窗'
     await waitFor(() => {
       expect(screen.getByTestId('directory-profile-cold_start')).toBeDefined()
     })
+    expect(screen.getByTestId('open-policy-import-btn').textContent).toContain('AI帮你填写')
+    expect(screen.getByTestId('policy-ai-fill-tooltip').textContent).toContain(
+      '请优先配置，影响文件分析质量'
+    )
     const strategyInput = screen.getByTestId('analysis-strategy-input')
     expect(strategyInput.tagName).toBe('TEXTAREA')
   })
