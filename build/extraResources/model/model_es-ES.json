@@ -4,15 +4,15 @@
   "lastUpdated": "2026-09-26",
   "models": [
     {
-      "id": "AtomicChat/MiniCPM5-15B-A2.5B-Uncensored-GGUF:IQ3_XXS",
-      "name": "MiniCPM5-15B-A2.5B-Uncensored",
+      "id": "AtomicChat/MiniCPM5-15B-A2.5B-Uncensored-GGUF-IQ3:IQ3_XXS",
+      "name": "MiniCPM5-15B-A2.5B-IQ3（Sin censura•Más fuerte•Perder peso）",
       "company": "AtomicChat",
       "parameterSize": "15B",
-      "intelligenceLevel": 2,
+      "intelligenceLevel": 3,
       "modelSize": "5.47GB",
       "totalSize": "5.47GB",
       "recommended": true,
-      "description": "MiniCPM5-15B-A2.5B-Modelo de código abierto sin censura.",
+      "description": "MiniCPM5-15B-A2.5B El modelo de texto más potente, versión cuantitativa debilitada del tercer trimestre.",
       "source": "huggingface",
       "quantization": "IQ3_XXS",
       "isMultiModal": false,
@@ -25,6 +25,9 @@
         "quality": "high"
       },
       "tags": [
+        "Sin restricciones",
+        "Sin censura",
+        "NSFW",
         "Solo texto"
       ],
       "recommendedConfig": {
@@ -34,14 +37,14 @@
     },
     {
       "id": "AtomicChat/MiniCPM5-15B-A2.5B-Uncensored-GGUF:Q4_K_M",
-      "name": "MiniCPM5-15B-A2.5B-Uncensored",
+      "name": "MiniCPM5-15B-A2.5B（Sin censura•Más fuerte）",
       "company": "AtomicChat",
       "parameterSize": "15B",
-      "intelligenceLevel": 2,
+      "intelligenceLevel": 4,
       "modelSize": "8.66GB",
       "totalSize": "8.66GB",
       "recommended": true,
-      "description": "MiniCPM5-15B-A2.5B-Modelo de código abierto sin censura.",
+      "description": "MiniCPM5-15B-A2.5B con jailbreak, el modelo de texto más potente.",
       "source": "huggingface",
       "quantization": "Q4_K_M",
       "isMultiModal": false,
@@ -54,6 +57,9 @@
         "quality": "high"
       },
       "tags": [
+        "Sin restricciones",
+        "Sin censura",
+        "NSFW",
         "Solo texto"
       ],
       "recommendedConfig": {
@@ -63,14 +69,14 @@
     },
     {
       "id": "OpenBMB/MiniCPM5-15B-A2.5B-GGUF:Q4_K_M",
-      "name": "MiniCPM5-15B-A2.5B",
+      "name": "MiniCPM5-15B-A2.5B（Más fuerte）",
       "company": "OpenBMB",
       "parameterSize": "15B",
-      "intelligenceLevel": 2,
+      "intelligenceLevel": 4,
       "modelSize": "8.49GB",
       "totalSize": "8.49GB",
       "recommended": true,
-      "description": "Modelo de código abierto MiniCPM5-15B-A2.5B.",
+      "description": "MiniCPM5-15B-A2.5B El modelo de texto más potente.",
       "source": "modelscope",
       "quantization": "Q4_K_M",
       "isMultiModal": false,
@@ -83,6 +89,9 @@
         "quality": "high"
       },
       "tags": [
+        "Sin restricciones",
+        "Sin censura",
+        "NSFW",
         "Solo texto"
       ],
       "recommendedConfig": {
@@ -760,7 +769,7 @@
     },
     {
       "id": "ornith-ai/Ornith-1.5-9B-GGUF:Q4_K_M",
-      "name": "Ornith 1.5 9B（Premium）",
+      "name": "Ornith 1.5 9B（Bueno en ingles）",
       "company": "ornith-ai",
       "parameterSize": "9B",
       "intelligenceLevel": 3,
@@ -794,7 +803,7 @@
     },
     {
       "id": "ornith-ai/Ornith-1.5-9B-GGUF:Q4_K_M",
-      "name": "Ornith 1.5 9B（Premium）",
+      "name": "Ornith 1.5 9B（Bueno en ingles）",
       "company": "ornith-ai",
       "parameterSize": "9B",
       "intelligenceLevel": 3,
@@ -831,7 +840,7 @@
       "name": "Qwen3-Embedding 8B (Incrustación de alta precisión)",
       "company": "Qwen",
       "parameterSize": "8B",
-      "intelligenceLevel": 4,
+      "intelligenceLevel": 3,
       "totalSize": "5.79GB",
       "recommended": false,
       "description": "Modelo de incrustación de texto Qwen3 8B, características densas de 4096 dimensiones, admite coincidencia semántica de etiquetas y texto de alta precisión.",
@@ -863,7 +872,7 @@
       "name": "Qwen3-Embedding 8B (Incrustación de alta precisión)",
       "company": "Qwen",
       "parameterSize": "8B",
-      "intelligenceLevel": 4,
+      "intelligenceLevel": 3,
       "totalSize": "5.79GB",
       "recommended": false,
       "description": "Modelo de incrustación de texto Qwen3 8B, características densas de 4096 dimensiones, admite coincidencia semántica de etiquetas y texto de alta precisión.",
