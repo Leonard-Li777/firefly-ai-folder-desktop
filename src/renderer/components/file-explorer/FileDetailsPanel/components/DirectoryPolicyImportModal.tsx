@@ -12,6 +12,8 @@ import {
 import i18nScope from '@app/languages'
 import { useVoerkaI18n } from '@voerkai18n/react'
 import { MaterialIcon } from '../../../../lib/utils'
+import { openExternalLink } from '../../../../lib/external-link'
+import { useSettingsStore } from '../../../../stores/settings-store'
 import { toast } from '../../../common/Toast'
 
 export interface DirectoryPolicyImportModalProps {
@@ -63,15 +65,29 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
   onApply
 }) => {
   const { t, activeLanguage } = useVoerkaI18n(i18nScope)
+  const openSettings = useSettingsStore(s => s.openSettings)
   const [activeChannel, setActiveChannel] = useState<'external' | 'engine'>('external')
   const [rawText, setRawText] = useState(initialRawText || '')
   const [copiedPromptPreview, setCopiedPromptPreview] = useState<string | null>(null)
   const [generating, setGenerating] = useState(false)
   const [stopping, setStopping] = useState(false)
   const [elapsedSec, setElapsedSec] = useState(0)
-  const [engineError, setEngineError] = useState<string | null>(null)
+  const [engineError, setEngineError] = useState<{
+    message: string
+    showSettings?: boolean
+  } | null>(null)
   const [saving, setSaving] = useState(false)
   const activeSignalIdRef = useRef<string | null>(null)
+
+  const externalProviders = useMemo(
+    () => [
+      { name: t('豆包'), url: 'https://www.doubao.com/chat/', icon: 'smart_toy' },
+      { name: 'DeepSeek', url: 'https://chat.deepseek.com/', icon: 'psychology' },
+      { name: 'Kimi', url: 'https://kimi.moonshot.cn/', icon: 'auto_awesome' },
+      { name: 'ChatGPT', url: 'https://chatgpt.com/', icon: 'bolt' }
+    ],
+    [t]
+  )
 
   const [selectedFields, setSelectedFields] = useState({
     namingPattern: false,
@@ -160,7 +176,10 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
   const handleRunEngineChannel = async () => {
     const api = window.electronAPI as any
     if (!api?.generateDirectoryPolicyPack) {
-      setEngineError(t('当前引擎暂不可用，建议改用外部助手生成'))
+      setEngineError({
+        message: t('未检测到已就绪的生成式引擎，请先在设置中开启或直接切到外部助手。'),
+        showSettings: true
+      })
       return
     }
     const signalId =
@@ -175,17 +194,37 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
       const res = await api.generateDirectoryPolicyPack(dirPath, signalId)
       if (res?.success && res.pack) {
         setRawText(JSON.stringify(res.pack, null, 2))
+      } else if (res?.errorCode === 'MODE_NOT_SUPPORTED') {
+        setEngineError({
+          message: t('当前未开启生成式引擎（处于标准分析模式），请在设置中开启或切到外部助手。'),
+          showSettings: true
+        })
+      } else if (res?.errorCode === 'ENGINE_UNAVAILABLE') {
+        setEngineError({
+          message: t('未检测到已就绪的生成式引擎，请检查本地引擎或云端模型配置，或切到外部助手。'),
+          showSettings: true
+        })
       } else if (res?.errorCode === 'ENGINE_BUSY') {
-        setEngineError(t('文件分析队列正在使用本机算力，可稍后再试或一键改用外部助手'))
+        setEngineError({
+          message: t('文件分析队列正在使用本机算力，可稍后再试或一键切到外部助手。')
+        })
       } else if (res?.errorCode === 'GENERATION_ABORTED') {
-        setEngineError(t('已取消本次生成'))
+        setEngineError({ message: t('已取消本次生成。') })
       } else if (res?.errorCode === 'GENERATION_TIMEOUT') {
-        setEngineError(t('生成超时，可重试或改用外部助手'))
+        setEngineError({ message: t('引擎生成超时，可重试或切到外部助手。') })
+      } else if (res?.errorCode === 'VALIDATION_FAILED') {
+        setEngineError({ message: t('生成结果未通过格式校验，建议重试或切到外部助手。') })
       } else {
-        setEngineError(t('生成结果未通过校验，建议改用外部助手'))
+        setEngineError({
+          message: t('生成式引擎调用出错，请检查引擎状态或切到外部助手。'),
+          showSettings: true
+        })
       }
     } catch {
-      setEngineError(t('生成失败，请稍后重试'))
+      setEngineError({
+        message: t('生成式引擎调用异常，请检查引擎状态或切到外部助手。'),
+        showSettings: true
+      })
     } finally {
       setGenerating(false)
       setStopping(false)
@@ -280,26 +319,44 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
         </div>
 
         {activeChannel === 'external' ? (
-          <div className="space-y-2">
-            <p className="text-[11px] text-muted-foreground">
-              {t(
-                '复制已脱敏的目录概览发给任意对话助手（不含你的本地完整路径），再将返回的规则文本粘贴到下方即可预览生效。'
-              )}
-            </p>
-            <button
-              type="button"
-              onClick={handleCopyExternalGuide}
-              className="px-3 py-1.5 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 font-medium inline-flex items-center gap-1.5"
-            >
-              <MaterialIcon icon="content_copy" className="text-sm" />
-              {t('复制目录概览与定制说明')}
-            </button>
+          <div className="space-y-2 bg-muted/20 rounded-xl p-2.5 border border-border/50 text-[11px] text-muted-foreground">
+            <div className="flex items-center justify-between gap-2">
+              <span>{t('1. 复制已脱敏的目录概览与定制说明（不含本地路径）')}</span>
+              <button
+                type="button"
+                onClick={handleCopyExternalGuide}
+                className="px-2.5 py-1 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 font-medium inline-flex items-center gap-1 shrink-0"
+              >
+                <MaterialIcon icon="content_copy" className="text-xs" />
+                {t('一键复制')}
+              </button>
+            </div>
+            <div>{t('2. 打开任意外部助手并粘贴发送：')}</div>
+            <div className="grid grid-cols-2 gap-1.5">
+              {externalProviders.map(p => (
+                <button
+                  key={p.name}
+                  type="button"
+                  onClick={() => openExternalLink(p.url)}
+                  title={p.url}
+                  className="flex items-center justify-between px-2 py-1 rounded-lg border border-border/60 bg-background hover:border-primary/40 text-foreground/90"
+                >
+                  <span className="inline-flex items-center gap-1.5">
+                    <MaterialIcon icon={p.icon} className="text-xs text-primary" />
+                    <span>{p.name}</span>
+                  </span>
+                  <MaterialIcon icon="open_in_new" className="text-xs text-muted-foreground" />
+                </button>
+              ))}
+            </div>
+            <div>{t('3. 与外部助手沟通你的命名习惯与整理想法，确认满意的规则')}</div>
+            <div>{t('4. 将外部助手返回的规则结果粘贴到下方，预览效果并勾选保存')}</div>
             {copiedPromptPreview && (
-              <details className="text-[11px] text-muted-foreground">
+              <details>
                 <summary className="cursor-pointer hover:text-foreground">
                   {t('查看已复制的概览内容')}
                 </summary>
-                <pre className="mt-1 p-2 rounded bg-muted/40 whitespace-pre-wrap max-h-28 overflow-y-auto">
+                <pre className="mt-1 p-2 rounded bg-muted/40 whitespace-pre-wrap max-h-24 overflow-y-auto">
                   {copiedPromptPreview}
                 </pre>
               </details>
@@ -331,15 +388,29 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
               )}
             </div>
             {engineError && (
-              <div className="p-2 rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-300 flex items-center justify-between gap-2">
-                <span>{engineError}</span>
-                <button
-                  type="button"
-                  onClick={() => setActiveChannel('external')}
-                  className="underline shrink-0"
-                >
-                  {t('切到外部助手')}
-                </button>
+              <div
+                data-testid="policy-engine-error"
+                className="p-2 rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-300 flex items-center justify-between gap-2"
+              >
+                <span>{engineError.message}</span>
+                <div className="flex items-center gap-2 shrink-0">
+                  {engineError.showSettings && (
+                    <button
+                      type="button"
+                      onClick={() => openSettings?.('ai' as any)}
+                      className="underline"
+                    >
+                      {t('前往引擎设置')}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setActiveChannel('external')}
+                    className="underline font-medium"
+                  >
+                    {t('切到外部助手')}
+                  </button>
+                </div>
               </div>
             )}
           </div>
