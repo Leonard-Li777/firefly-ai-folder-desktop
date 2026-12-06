@@ -280,9 +280,7 @@ export function translateApiError(
       return t('订单已到账，请在电脑端登录或认领设备以激活权益')
     case 'OTP_COOLDOWN':
       if (isValidParam(params?.cooldown_seconds)) {
-        return t('验证码发送过于频繁，请等待 {cooldown_seconds} 秒后再试', {
-          cooldown_seconds: params.cooldown_seconds
-        })
+        return t('验证码发送过于频繁，请等待 {cooldown_seconds} 秒后再试', { cooldown_seconds: params.cooldown_seconds })
       }
       return t('验证码发送过于频繁，请稍后再试')
     case 'OTP_SERVICE_UNAVAILABLE':
