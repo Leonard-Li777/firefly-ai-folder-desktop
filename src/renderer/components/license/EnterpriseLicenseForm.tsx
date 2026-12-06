@@ -606,6 +606,7 @@ export const EnterpriseLicenseForm: React.FC<EnterpriseLicenseFormProps> = ({
         <div className="flex items-center gap-2">
           <Input
             id="license"
+            data-testid="offline-license-input"
             placeholder={t('收到授权码后，直接粘贴在这里...')}
             value={licenseDraft}
             onChange={e => {
@@ -618,7 +619,9 @@ export const EnterpriseLicenseForm: React.FC<EnterpriseLicenseFormProps> = ({
             type="button"
             data-testid="enterprise-license-activate-btn"
             onClick={handleActivate}
-            disabled={isActivating || isRegionSubmitting || licenseDraft.length < LICENSE_MIN_LENGTH}
+            disabled={
+              isActivating || isRegionSubmitting || licenseDraft.length < LICENSE_MIN_LENGTH
+            }
             className="shrink-0 h-9 px-5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-xs rounded-xl shadow-md shadow-emerald-600/20 active:scale-95 transition cursor-pointer"
           >
             {isActivating ? (

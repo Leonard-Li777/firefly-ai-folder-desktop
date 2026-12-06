@@ -214,6 +214,7 @@ export const LicenseGateway: React.FC<LicenseGatewayProps> = ({
                 <Button
                   size="lg"
                   variant="outline"
+                  data-testid="license-enter-enterprise-btn"
                   className="min-h-14 h-auto py-3 px-4 text-sm font-semibold gap-2 cursor-pointer whitespace-normal leading-snug text-center"
                   onClick={() => {
                     setCurrentView('enterprise')

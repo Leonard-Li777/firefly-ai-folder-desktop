@@ -821,6 +821,7 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
               </div>
               <Input
                 type="text"
+                data-testid="cn-invitation-code-input"
                 placeholder={
                   deviceConsumedInvitation
                     ? t('本机已参与过好友邀请，无需重复填写')

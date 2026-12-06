@@ -1745,7 +1745,6 @@ export default {
   '8867': 'Export virtual directory (single)',
   '8868': 'Export real directory (single)',
   '8870': 'Analysis date',
-  '8871': 'API unavailable',
   '8873': 'The transaction failed and the deducted firecores have been returned. Reason: {reason}',
   '8937': 'Native preview',
   '8938': 'Instant rendering',
@@ -2259,7 +2258,6 @@ export default {
   '10919': 'Invitation link copied',
   '10920': 'Copy failed',
   '10922': 'Redemption successful! Added {amount} file analysis credits.',
-  '10925': 'Redemption request failed',
   '10926': 'Firecores Rules',
   '10928': 'Get Firecores',
   '10930': 'Income and expenditure flow',
@@ -10554,8 +10552,6 @@ export default {
   '31708':
     'Are you sure you want to unbind this machine? After unbinding, the machine needs to re-scan the QR code for authorization to use the full rights.',
   '31709': 'The machine has been successfully unbound',
-  '31710': 'Unbinding failed, please try again',
-  '31711': 'Network connection failed, please check the network and try again',
   '31712': 'Unbinding...',
   '31713': 'Unbind this machine',
   '31714': 'Please enter a valid 8-digit or 16-digit invitation code',
@@ -10803,46 +10799,11 @@ export default {
   '32085': '4.2 points',
   '32086': 'Console interface prototype.png',
   '32087': '4.8 points',
-  '32089': 'The network is out of service, please click to try again.',
-  '32090': 'This invitation code is invalid, please check and try again',
-  '32091': 'You cannot use your own invitation code',
-  '32092': 'You and this friend have already invited each other and cannot be redeemed again.',
-  '32093': 'This account has already used the invitation qualification',
-  '32094':
-    "The current device has already used the invitation reward or is associated with the other party's device. This redemption is not currently supported.",
-  '32095': 'The invitation quota for this friend has been exhausted',
-  '32096': 'The verification code is incorrect, please re-enter it',
-  '32097': 'The email verification code has expired, please obtain it again',
-  '32098': 'The WeChat QR code login status has expired, please scan the QR code to log in again.',
-  '32099':
-    'The operation is too frequent or the number of retries has reached the upper limit. Please scan the code again to obtain it.',
-  '32100': 'Too many verification code errors, please try again later.',
-  '32101':
-    'This email address has been bound to another account. Please change your email address and try again.',
-  '32102':
-    'The number of login devices under the current computer account has reached the upper limit. Please remove an old device that is not commonly used first.',
-  '32103': 'Login status has expired, please log in again',
-  '32104':
-    'The account status is abnormal and this redemption is not supported for the time being.',
-  '32105': 'The system is busy, please try again later',
-  '32106': 'The operation is too frequent, please try again in 1 minute.',
-  '32107': 'Current computer hardware identification not detected',
-  '32108':
-    'The current QR code is being confirmed by other mobile phones, please wait or click to refresh the QR code',
-  '32109':
-    'Please use a common personal email address. Temporary or disposable email addresses are not supported at the moment.',
-  '32110':
-    'The current computer login seat activation failed, please click to retry or refresh the QR code',
-  '32111':
-    'The number of self-service replacements this month has been exhausted. Please replace the old computer that has been idle for more than 90 days or contact customer service.',
   '32112': 'WeChat device binding successful!',
-  '32113': 'The QR code has expired, please click to refresh the QR code and try again.',
   '32114': 'Please enter a correctly formatted email address',
   '32115': 'The verification code has been sent to your email, please check it carefully',
-  '32116': 'The WeChat code scanning status has expired, please scan the code to log in again',
   '32117':
     'Account activation successful! The friend invitation reward has been sent to your account',
-  '32118': 'The invitation code is not valid',
   '32119': 'The account activation was successful, but {msg}',
   '32120': 'Account activation and device binding successful!',
   '32121':
@@ -10894,19 +10855,10 @@ export default {
   '32163': 'Synchronizing member assets and entering the software...',
   '32164': 'Device replacement successful, login completed!',
   '32165': 'The friend invitation reward was redeemed successfully!',
-  '32166': 'Invitation reward redemption does not take effect',
   '32167': 'The binding change was successful, but {msg}',
-  '32169': 'Network connection abnormality, please try again',
   '32170': 'Unknown time',
   '32171': 'Please first select an old computer that needs to be replaced',
   '32172': 'The device has been locked by corporate policy and cannot be replaced by self-service',
-  '32173': 'The selected device has been unbound and the device list is being refreshed for you...',
-  '32174': 'The target device has been locked and self-service binding is prohibited.',
-  '32175':
-    'The number of self-service replacements this month has been exhausted. Only old computers that have been idle for more than 90 days can be replaced or contact customer service.',
-  '32176':
-    'The system is busy and other devices are being changed at the same time. Please try again later.',
-  '32178': 'Failed to change the binding, please try again',
   '32181': 'Reading bound device list...',
   '32182': 'Reload',
   '32186': 'Commonly used computers',
@@ -11168,44 +11120,9 @@ export default {
   '33321':
     'Please go to Firefly AI ​​Engine to download the required AI models and computing components. After the installation is completed, return here and it will be automatically ready. The entire process will run locally and offline to protect data privacy.',
   '33322': 'Opening Firefly AI ​​engine...',
-  '33323': 'The current login has expired, please log in again',
-  '33324':
-    'The current account status is abnormal, please log in again or contact customer service for assistance.',
-  '33325': 'The selected device has been unbound, please refresh the device list and try again',
-  '33326': 'The request parameter is abnormal, please try again later.',
-  '33327': 'The service is temporarily abnormal, please try again later.',
-  '33328': 'Failed to obtain the list of bound devices, please try again',
-  '33329': 'The device seat management service is not ready yet, please try again later.',
   '33330': 'Log in with another account',
-  '33331': 'The network is out of service, please try again later.',
-  '33332':
-    'Please use your regular personal or work email address. Temporary email addresses are not supported at the moment.',
-  '33333': 'This email is currently unavailable, please change to another email or login method',
-  '33334': 'This account has been logged out and cannot be logged in anymore',
-  '33335':
-    'This account has been deactivated. If you have any questions, please contact customer service for assistance.',
-  '33336':
-    'This email address has been used by another account. Please use the original login method or contact customer service for assistance.',
-  '33337':
-    'This login method conflicts with the existing account. Please use the original login method or contact customer service for assistance.',
-  '33338':
-    'The account email is not obtained. Please use the email verification code or change other login methods.',
-  '33339': 'Login has expired, please log in again',
   '33340': 'Login is being processed, please wait.',
-  '33341': 'Verification codes are sent too frequently, please try again later.',
-  '33343': 'Login not completed, please try again or log in in another way',
-  '33344':
-    'The current device has been locked by another account. Please change the device or contact the administrator for assistance.',
-  '33345':
-    'Browser quick login is limited by the current system environment. Please use the email verification code below to log in instead.',
-  '33346': 'The verification code is incorrect or expired, please obtain it again',
-  '33347':
-    'The email address currently entered is inconsistent with the email address used to obtain the verification code. Please check and try again.',
-  '33348':
-    'The number of login devices under the current account has reached the upper limit. Please remove an old device that is not commonly used first.',
   '33349': 'Login successful!',
-  '33350': 'The login service is not ready yet, please try again later.',
-  '33351': 'Please enter the 6-digit verification code',
   '33352': 'Login account',
   '33353': 'Sign in to sync your benefits across multiple devices',
   '33354': 'Continue with a Google Account',
@@ -11602,8 +11519,6 @@ export default {
   '35369': 'Not logged in yet',
   '35370': 'Activate using enterprise offline authorization code',
   '35498': 'The old plug-in directory has been cleaned up and {size} space has been released',
-  '35499': 'Device binding interface is not ready',
-  '35500': 'The WeChat QR code generation is not completed, please click Refresh to try again.',
   '35586': 'Proceed to exit and cancel migration',
   '35587': 'Keep running',
   '35588': 'Migrating plugin directory',
@@ -11626,10 +11541,233 @@ export default {
   '35615': 'The frame extraction result is empty',
   '35616': 'The frame extraction result is not valid WebP',
   '35625': 'The local storage is being initialized. Please wait for a while and click Retry.',
-  '35626':
-    'The verification code sending service is temporarily busy. It is recommended to log in directly using Google or GitHub.',
   '35639':
     'The login is successful, but the format of the invitation code is invalid. You can re-enter it in Firefox Rules.',
+  '35719': 'The network is out of service, please try again later.',
+  '35720': 'Login authorization is incomplete or no access rights are available, please try again',
+  '35721':
+    'You can apply for cash withdrawal only after the settlement commission reaches {min_amount} yuan.',
+  '35722': 'The commission to be settled does not reach the minimum withdrawal threshold',
+  '35723':
+    'The current agent permission is not activated or has been suspended. Please contact the administrator for processing.',
+  '35724': 'Failed to generate agent login code, please refresh the page and try again',
+  '35725': 'The login QR code has expired, please refresh the page and try again',
+  '35726': 'The login QR code is invalid, please refresh the page and try again.',
+  '35727': 'The login QR code has been used, please refresh the page and try again',
+  '35728': 'The current agent permission has expired, please contact the administrator to renew',
+  '35729': 'I have applied for withdrawal this month, please try again next month',
+  '35730':
+    'The account merging service is not ready yet, please contact customer service for processing.',
+  '35731': 'The device has been claimed and there is no need to repeat the operation',
+  '35732': 'This account has already used the invitation qualification',
+  '35733': 'The corresponding payment record was not found, please refresh and try again.',
+  '35734':
+    'The login process has been switched, please operate again according to the current interface.',
+  '35735': 'Device binding failed, please try again later',
+  '35736':
+    'The login QR code is being confirmed by other WeChat accounts. Please refresh the QR code and try again.',
+  '35737': 'The login QR code has been used, please refresh and scan the code again.',
+  '35738': 'Failed to generate login code, please click Refresh to try again.',
+  '35739': 'The login QR code has expired, please refresh the QR code',
+  '35740': 'The login QR code status has expired, please refresh and try again.',
+  '35741': 'The login QR code is invalid, please refresh and scan the code again.',
+  '35742': 'The login status of scanning the QR code has expired, please scan the QR code again',
+  '35743':
+    'Browser quick login is limited by the current system environment. Please use email verification code to log in instead.',
+  '35744': 'Processing, please wait.',
+  '35745': 'The claim code has been used, please refresh it on the computer.',
+  '35746': 'The claim code has expired or is invalid. Please refresh it on the computer.',
+  '35747': 'Please enter a valid device claim code',
+  '35748':
+    'The account merging parameters are abnormal, please contact customer service for processing.',
+  '35749':
+    'The authorization has been confirmed on the mobile phone and the login is being synchronized. Please wait a moment.',
+  '35750': 'This operation has already been submitted, please do not repeat it',
+  '35751': 'The current version is too old, please upgrade to the latest version and try again',
+  '35752': 'The system is busy, please click refresh to try again.',
+  '35753': 'The system is busy, please try again later',
+  '35754': 'The service configuration is abnormal, please try again later.',
+  '35755': 'The service is not ready yet, please contact customer service.',
+  '35756': 'System configuration is abnormal, please contact customer service.',
+  '35757': 'The number of operations today has reached the upper limit, please try again tomorrow',
+  '35758':
+    'The current computer has participated in the new user invitation event and does not support repeated redemption.',
+  '35759':
+    "The current device is associated with the other party's account, and this invitation redemption is not currently supported.",
+  '35760':
+    'This device is an enterprise offline locked device and does not support self-service unbinding or replacement. Please contact the administrator for processing.',
+  '35761':
+    'The current device has been locked by another corporate account. Please change the device or contact the administrator for assistance.',
+  '35762': 'The device is not currently bound to an account',
+  '35763': 'The device record was not found or the device has been unbound',
+  '35764':
+    'The target device is not associated with a valid account, please contact customer service for assistance.',
+  '35765': 'The list of devices bound to this account has changed. Please refresh and try again.',
+  '35766': 'The current computer has been unbound, please log in again',
+  '35767':
+    'Please use your regular personal or work email address. Temporary email addresses are not supported at the moment.',
+  '35768':
+    'If duplicate payment is detected, the system will automatically refund the excess amount for you.',
+  '35769':
+    'This email address has been used by another account. Please change your email address or use the original login method.',
+  '35770':
+    'The email address currently entered is inconsistent with the email address used to obtain the verification code. Please check and try again.',
+  '35771': 'The email verification code has expired, please obtain it again',
+  '35772': 'The verification code is incorrect. You can try {remaining} more times.',
+  '35773': 'The verification code is incorrect, please re-enter it',
+  '35774':
+    'The verification code has been incorrectly used too many times. Please obtain the verification code again.',
+  '35775':
+    'The account email is not obtained. Please use the email verification code or change other login methods.',
+  '35776': 'This email is currently unavailable, please change to another email or login method',
+  '35777':
+    'The purchase of the enterprise offline version needs to be bound to the identification code of the target computer. Please obtain it in the software and try again.',
+  '35778':
+    'The purchase voucher has expired, please return to the official website or software to obtain it again.',
+  '35779':
+    'The purchase voucher is invalid, please return to the official website or software and reopen it.',
+  '35780':
+    'The number of self-service replacements this month has been exhausted. Please replace the old computer that has been idle for more than 90 days or contact customer service.',
+  '35781':
+    'The selected old device is invalid or has been unbound. Please refresh the list and try again.',
+  '35782': 'Login authorization verification failed, please try again',
+  '35783': 'The current account does not have permission to perform this operation',
+  '35784': 'This order has already been submitted, please do not place another order',
+  '35785':
+    'Currently, WeChat ID has been bound to other independent accounts. To avoid data overwriting, please contact customer service to handle the merger.',
+  '35786':
+    'This login method conflicts with the existing account. Please use the original login method or contact customer service for assistance.',
+  '35787': 'Account information synchronization failed, please try again later.',
+  '35788': 'The balance of Yinghuo is insufficient, please replenish it and try again.',
+  '35789': 'The service is temporarily unavailable, please try again later.',
+  '35790':
+    'The current function billing type is invalid, please upgrade the software and try again.',
+  '35791': 'The submitted parameters are invalid, please check and try again',
+  '35792': 'Scan code confirmation status is abnormal, please refresh the QR code and try again',
+  '35793': 'The operation serial number is abnormal, please try again.',
+  '35795':
+    'The format of the device identification code is incorrect, please go back to the software and copy it again.',
+  '35796': 'This invitation code is invalid, please check and try again',
+  '35797':
+    'The current computer hardware identification is invalid, please restart the software and try again.',
+  '35798':
+    'WeChat identity information was not obtained, please re-enter the mini program and try again.',
+  '35799':
+    'The current management operation combination is not supported, please check and try again',
+  '35800':
+    'The submitted information is incomplete or has an incorrect format, please check and try again.',
+  '35801':
+    'The synchronization data format is incorrect, please update the software and try again.',
+  '35802': 'The selected billing cycle is invalid, please select again',
+  '35803': 'The current login QR code has expired, please refresh and scan the code again.',
+  '35804': 'The submitted profile format is incorrect, please check and try again',
+  '35805': 'This login method is not supported at the moment, please use other login methods.',
+  '35806':
+    'The current payment channel does not support this package, please change the payment method',
+  '35807': 'The purchase quantity is incorrect, please choose again',
+  '35808': 'The service area information is abnormal, please log in again and try again.',
+  '35809':
+    'The current settlement status does not support payment confirmation. Please review and approve it first.',
+  '35810': 'The device upper limit setting exceeds the allowed range, please re-enter',
+  '35811': 'The sorting parameters are invalid, please refresh the page and try again.',
+  '35812': 'The account status parameter is invalid, please check and try again.',
+  '35813': 'The current account status does not support switching to the target status.',
+  '35814': 'The synchronization tag data format is abnormal, please try again later.',
+  '35815': 'The invitation quota for this friend has been exhausted',
+  '35816':
+    'The current account status is abnormal and this redemption is not supported for the time being.',
+  '35817':
+    "The inviter's account status is abnormal and this redemption is not supported for the time being.",
+  '35818':
+    'According to relevant platform specifications, Apple mobile phone users should complete the purchase through the official website',
+  '35819':
+    'There is a conflict in the payment status of this order, and the system will automatically refund the money in the same way.',
+  '35820': 'Failed to obtain device list, please try again later',
+  '35821': 'Login has expired, please try again.',
+  '35822': 'Login timeout, please try again.',
+  '35823':
+    'The hardware identification of the current computer was not detected. Please restart the software and try again.',
+  '35824': 'The specified device does not belong to the target account',
+  '35825': 'The current request method is not supported, please refresh and try again.',
+  '35826':
+    'Subscription information is incomplete, please contact customer service for verification',
+  '35827': 'No valid login information was obtained, please refresh and try again.',
+  '35828':
+    'The number of self-service device unbindings this month has reached the upper limit ({limit} times)',
+  '35829':
+    'The number of self-service device unbinding times this month has reached the upper limit. Please try again next month or contact customer service.',
+  '35830': 'You and this friend have already invited each other and cannot be redeemed again.',
+  '35831':
+    'The number of login devices under the current account has reached the upper limit. Please choose an old device to replace it.',
+  '35832':
+    'The number of login devices under the current account has reached the upper limit. Please remove an old device that is not commonly used first.',
+  '35833': 'Network connection failed, please check the network settings and try again',
+  '35834': 'No changes detected that need saving',
+  '35835': 'There are currently no commission records pending settlement',
+  '35836': 'Not logged in yet, please log in first',
+  '35837':
+    'The current account has not yet activated agency permissions. Please contact the administrator to activate it before logging in again.',
+  '35838':
+    'The record does not exist or the current account does not have permission to access it.',
+  '35839': 'Third-party login failed, please try again or change the login method',
+  '35840':
+    'Failed to initiate browser login. Please try again later or log in using email instead.',
+  '35841': 'The order has been paid, please refresh to view the rights status',
+  '35842':
+    'The order has been closed or refunded. If you want to purchase, please place a new order.',
+  '35843': 'The order was not found or you do not have permission to view it',
+  '35844':
+    'The order has been received. Please log in on the computer or claim the device to activate the benefits.',
+  '35845':
+    'Verification codes are sent too frequently, please wait {cooldown_seconds} seconds and try again.',
+  '35846': 'Verification codes are sent too frequently, please try again later.',
+  '35847':
+    'The verification code sending service is temporarily busy. Please try again later or change other login methods.',
+  '35848': 'The password has expired, please obtain it again on the computer.',
+  '35849': 'The password is invalid or does not exist, please obtain it again on the computer.',
+  '35850':
+    'The selected product has been removed from the shelves or does not exist. Please refresh the page and select again.',
+  '35851': 'The operation is too frequent, please try again in 1 minute.',
+  '35852': 'The operation is too frequent, please try again later.',
+  '35853': 'The order is being refunded and the benefits cannot be activated repeatedly.',
+  '35854':
+    'The current computer login seat activation failed, please click to retry or refresh the QR code',
+  '35855': 'You cannot use your own invitation code',
+  '35856': 'The verification code email failed to be sent, please try again later.',
+  '35857': 'Verification code failed to be sent, please try again later.',
+  '35858': 'Login status has expired, please log in again',
+  '35859': 'Login status has expired, please log in again',
+  '35860': 'The login session does not exist, please log in again',
+  '35861': 'Login confirmation has timed out, please refresh the QR code and scan the code again.',
+  '35862': 'The corresponding settlement record was not found',
+  '35863': 'The device seats of the target account are full and cannot be changed.',
+  '35864': 'The target account does not exist or is currently unavailable',
+  '35865': 'Invalid login credentials, please log in again and try again',
+  '35866': 'Login credentials are missing, please log in again and try again',
+  '35867': 'Failed to unbind the device, please try again later.',
+  '35868':
+    'This operation is not supported yet, please upgrade to the latest version and try again',
+  '35869': 'The operation cannot be completed temporarily, please try again later',
+  '35870':
+    'The current function is not available for billing yet. Please upgrade the software and try again.',
+  '35871': 'The account has been claimed or the status has changed, please refresh to view',
+  '35872': 'The account has been logged out and cannot be continued.',
+  '35873': 'The current account status is abnormal and the operation cannot be continued.',
+  '35874': 'The current account has been locked, please contact customer service for assistance',
+  '35875': 'The corresponding account information was not found',
+  '35876':
+    'The current account status does not support claiming and merging, please contact customer service for processing.',
+  '35877':
+    'This account has been deactivated. If you have any questions, please contact customer service for assistance.',
+  '35878': 'Verification code verification failed, please try again',
+  '35879': 'Duplicate accounting request detected, please refresh the balance and try again',
+  '35880': 'Account change parameters are abnormal, please try again later.',
+  '35881': 'Account asset information not found, please log in again and try again',
+  '35882': 'WeChat login failed, please re-enter the mini program and try again',
+  '35883': 'The login QR code cannot be generated temporarily, please click refresh to try again.',
+  '35884':
+    'The WeChat payment limit has reached the upper limit this month and will be restored on the 1st of next month',
+  '35885': 'The operation cannot be completed temporarily, please try again later ({code})',
   '36052': 'UI/UX design library',
   '36059': '03-Design Token and Variables',
   '36063': '03-Illustrations and sticker materials',

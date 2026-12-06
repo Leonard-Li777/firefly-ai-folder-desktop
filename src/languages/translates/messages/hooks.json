@@ -142,29 +142,5 @@
       "pt-PT": "b8a00a49",
       "ru-RU": "f7142342"
     }
-  },
-  "API 不可用": {
-    "en-US": "API unavailable",
-    "es-ES": "API no disponible",
-    "ar-EG": "واجهة برمجة التطبيقات غير متوفرة",
-    "pt-PT": "API indisponível",
-    "ru-RU": "API недоступен",
-    "ja-JP": "API は利用できません",
-    "de-DE": "API nicht verfügbar",
-    "fr-FR": "API indisponible",
-    "ko-KR": "API를 사용할 수 없습니다",
-    "$files": ["src/renderer/hooks/useInvitation.ts(3615-3626)"],
-    "$id": 8871,
-    "$reviewed": {
-      "ar-EG": "423c1e7d",
-      "de-DE": "b80cbc68",
-      "en-US": "3eb33a45",
-      "es-ES": "5f353604",
-      "fr-FR": "264809c1",
-      "ja-JP": "4e037b94",
-      "ko-KR": "b43492a6",
-      "pt-PT": "353fa1f2",
-      "ru-RU": "ae0d2ff2"
-    }
   }
 }
