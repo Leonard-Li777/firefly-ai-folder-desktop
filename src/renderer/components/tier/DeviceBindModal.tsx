@@ -301,11 +301,14 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
     [onAuthCompleted, open, onOpenChange, stopPolling, syncFromCloud, t]
   )
 
+  const loadBindCodeRef = useRef(loadBindCode)
+  loadBindCodeRef.current = loadBindCode
+
   useEffect(() => {
     if (open) {
       checkInitialSession().then(resumed => {
         if (!resumed) {
-          loadBindCode()
+          void loadBindCodeRef.current()
         }
       })
     } else {
@@ -321,7 +324,7 @@ const CnDeviceBindModal: React.FC<CnDeviceBindModalProps> = ({
     return () => {
       stopPolling()
     }
-  }, [open, loadBindCode, stopPolling, checkInitialSession])
+  }, [open, stopPolling, checkInitialSession])
 
   // 发送邮箱验证码
   const handleSendOtp = async () => {
