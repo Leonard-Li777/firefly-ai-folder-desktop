@@ -2462,7 +2462,6 @@ export default {
   '11238':
     'Le traitement des informations de confidentialité Exif de {count} images est en cours. Une fois la première image traitée, le système passera automatiquement à la suivante...',
   '11240': 'Moteur',
-  '11242': 'Haut de gamme',
   '11245': "Aucun fichier n'est actuellement présent dans la file d'attente d'analyse",
   '11246': "Mise en attente de la file d'attente",
   '11247': 'Encodage de texte',
@@ -11501,8 +11500,6 @@ export default {
     'La liste complète des dépendances et la déclaration de licence sont soumises au code source Warehouse package.json et à chaque licence de projet.',
   '35079': 'Ouvrir ce clip dans un lecteur externe',
   '35080': 'Analyse trop lente ? Changer les paramètres du moteur',
-  '35089': 'MiniCPM5-15B-A2.5B-Modèle open source non censuré.',
-  '35090': 'Modèle open source MiniCPM5-15B-A2.5B.',
   '35091': 'Moteur générateur non installé',
   '35092': 'Moteur génératif à configurer',
   '35093': 'Moteur générateur non démarré',
@@ -11682,7 +11679,6 @@ export default {
   '35653': "Procès-verbal d'examen des exigences du projet",
   '35654': "Exemple d'auteur",
   '35657': 'Instructions personnalisées et aperçu du catalogue',
-  '35658': 'Désensibilisé',
   '35660': 'Copie en un clic',
   '35661': 'Préparation de la description générale du catalogue...',
   '35662': 'Générer directement en utilisant le moteur actuel',
@@ -12037,6 +12033,20 @@ export default {
   '35937':
     "Merci de donner la priorité à la configuration, ce qui affectera la qualité de l'analyse des fichiers.",
   '35938': "L'IA le remplit pour vous",
+  '35971': 'Perdre du poids',
+  '35972':
+    'MiniCPM5-15B-A2.5B Le modèle de texte le plus puissant, version quantitative affaiblie Q3.',
+  '35973': 'MiniCPM5-15B-A2.5B jailbreaké, le modèle de texte le plus puissant.',
+  '35974': 'MiniCPM5-15B-A2.5B Le modèle de texte le plus puissant.',
+  '35975': 'Bon en anglais',
+  '35976': 'Aperçu du répertoire copié et instructions de personnalisation après désensibilisation',
+  '35977':
+    "Désensibilisation, suppression des noms de fichiers (réduira la compréhension par l'IA du répertoire de travail)",
+  '35984': '生成结果与预览',
+  '35985': "Génération de règles d'annuaire par moteur actuel...",
+  '35986': '等待生成目录规则',
+  '35987':
+    "Après avoir cliqué sur « Démarrer la génération de règles » sur la gauche, le système analysera automatiquement le format de dénomination, les modèles d'attributs supplémentaires et les points forts de l'analyse et les affichera ici.",
   '36052': 'Bibliothèque de conception UI/UX',
   '36059': '03-Jeton de conception et variables',
   '36063': "03-Illustrations et matériel d'autocollants",

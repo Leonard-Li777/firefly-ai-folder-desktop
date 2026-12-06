@@ -3150,8 +3150,8 @@
     "fr-FR": "Type de fichier",
     "ko-KR": "파일 형식",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(1799-1807)",
-      "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(5873-5881)",
+      "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(1845-1853)",
+      "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(6495-6503)",
       "src/renderer/components/file-explorer/Organize/components/batch-rename-tokens.ts(15483-15491)",
       "src/renderer/components/file-explorer/Organize/components/useBatchRenameDerived.ts(1016-1024)",
       "src/renderer/components/file-explorer/Organize/components/useBatchRenameDerived.ts(1081-1089)"
@@ -4358,8 +4358,8 @@
     "fr-FR": "Modèle nommé au hasard appliqué",
     "ko-KR": "무작위로 이름이 지정된 템플릿이 적용됨",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(5372-5385)",
-      "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(5670-5683)"
+      "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(5994-6007)",
+      "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(6292-6305)"
     ],
     "$id": 9982,
     "$reviewed": {
@@ -4385,7 +4385,7 @@
     "fr-FR": "Modèle effacé",
     "ko-KR": "템플릿이 삭제되었습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(5774-5783)"
+      "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(6396-6405)"
     ],
     "$id": 10917,
     "$reviewed": {
@@ -4411,7 +4411,7 @@
     "fr-FR": "Modèle par défaut restauré",
     "ko-KR": "기본 템플릿이 복원되었습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(6013-6024)"
+      "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(6635-6646)"
     ],
     "$id": 10951,
     "$reviewed": {
@@ -4437,7 +4437,7 @@
     "fr-FR": "Modèle copié dans le presse-papiers",
     "ko-KR": "템플릿이 클립보드에 복사되었습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(6169-6182)"
+      "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(6791-6804)"
     ],
     "$id": 10955,
     "$reviewed": {
@@ -4463,7 +4463,7 @@
     "fr-FR": "Modèles de dénomination présentés",
     "ko-KR": "주요 명명 템플릿",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(7932-7942)"
+      "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(8554-8564)"
     ],
     "$id": 11009,
     "$reviewed": {
@@ -4489,7 +4489,7 @@
     "fr-FR": "Rechercher des modèles...",
     "ko-KR": "템플릿 검색...",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(8391-8402)"
+      "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(9013-9024)"
     ],
     "$id": 11023,
     "$reviewed": {
@@ -4515,7 +4515,7 @@
     "fr-FR": "Modèle appliqué : {name}",
     "ko-KR": "적용된 템플릿: {name}",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(9803-9820)"
+      "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(10425-10442)"
     ],
     "$id": 11052,
     "$reviewed": {
@@ -4541,8 +4541,8 @@
     "fr-FR": "Disposition visuelle du modèle",
     "ko-KR": "템플릿 시각적 배열",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(12360-12371)",
-      "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(12545-12556)"
+      "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(12982-12993)",
+      "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(13167-13178)"
     ],
     "$id": 11059,
     "$reviewed": {
@@ -4568,7 +4568,7 @@
     "fr-FR": "S'inspirer au hasard de la bibliothèque de modèles",
     "ko-KR": "템플릿 라이브러리에서 무작위로 영감을 얻습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(13286-13300)"
+      "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(13908-13922)"
     ],
     "$id": 11063,
     "$reviewed": {
@@ -4594,7 +4594,7 @@
     "fr-FR": "Aléatoire",
     "ko-KR": "무작위의",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(13433-13439)"
+      "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(14055-14061)"
     ],
     "$id": 11068,
     "$reviewed": {
@@ -4620,7 +4620,7 @@
     "fr-FR": "Copier l'expression du modèle actuel",
     "ko-KR": "현재 템플릿 표현식 복사",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(13799-13812)"
+      "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(14421-14434)"
     ],
     "$id": 11069,
     "$reviewed": {
@@ -4646,7 +4646,7 @@
     "fr-FR": "Restaurer le modèle par défaut",
     "ko-KR": "기본 템플릿 복원",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(14271-14281)"
+      "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(14893-14903)"
     ],
     "$id": 11071,
     "$reviewed": {
@@ -4672,7 +4672,7 @@
     "fr-FR": "Effacer le modèle actuel",
     "ko-KR": "현재 템플릿 지우기",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(14740-14750)"
+      "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(15362-15372)"
     ],
     "$id": 11072,
     "$reviewed": {
@@ -4698,7 +4698,7 @@
     "fr-FR": "Le modèle est vide, veuillez cliquer sur l'étiquette d'attribut ci-dessous pour démarrer la combinaison intelligente...",
     "ko-KR": "템플릿이 비어 있습니다. 스마트 조합을 시작하려면 아래 속성 라벨을 클릭하세요...",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(15617-15645)"
+      "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(16239-16267)"
     ],
     "$id": 11073,
     "$reviewed": {
@@ -4724,7 +4724,7 @@
     "fr-FR": "Retirer",
     "ko-KR": "제거하다",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(19238-19244)",
+      "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(19860-19866)",
       "src/renderer/components/file-explorer/Organize/components/BatchTagView.tsx(42826-42832)"
     ],
     "$id": 10002,
@@ -4751,7 +4751,7 @@
     "fr-FR": "Modifiez ou saisissez librement des expressions de modèle DSL",
     "ko-KR": "DSL 템플릿 표현식을 자유롭게 편집하거나 입력하세요.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(19972-19993)"
+      "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(20594-20615)"
     ],
     "$id": 11074,
     "$reviewed": {
@@ -4777,7 +4777,7 @@
     "fr-FR": "Les connecteurs ont été générés sur la base de l'intelligence sémantique et s'effondrent automatiquement lorsque des variables sont manquantes",
     "ko-KR": "의미 지능을 기반으로 커넥터가 생성되었으며 변수가 누락되면 자동으로 축소됩니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(20629-20655)"
+      "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(21251-21277)"
     ],
     "$id": 11075,
     "$reviewed": {
@@ -4803,7 +4803,7 @@
     "fr-FR": "Les modificateurs de type tels que [], (), <> sont automatiquement ajoutés lorsqu'ils sont cochés et supprimés lorsqu'ils sont décochés.",
     "ko-KR": "[], (), <> 등의 유형 수식자는 선택 시 자동으로 추가되고 선택 취소 시 제거됩니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(21021-21057)"
+      "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(21643-21679)"
     ],
     "$id": 11076,
     "$reviewed": {
@@ -4829,7 +4829,7 @@
     "fr-FR": "Ajouter un wrapper de type",
     "ko-KR": "유형 래퍼 추가",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(21526-21537)"
+      "src/renderer/components/file-explorer/Organize/components/BatchRenameView.tsx(22148-22159)"
     ],
     "$id": 11077,
     "$reviewed": {

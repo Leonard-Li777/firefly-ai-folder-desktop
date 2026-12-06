@@ -2439,7 +2439,6 @@ export default {
   '11238':
     'A limpeza das informações de privacidade Exif de {count} imagens está a ser processada; assim que a primeira estiver concluída, será automaticamente localizada...',
   '11240': 'Motor',
-  '11242': 'Topo',
   '11245': 'Não existem ficheiros na fila de análise',
   '11246': 'Fila em pausa',
   '11247': 'Codificação de texto',
@@ -11394,8 +11393,6 @@ export default {
     'A lista completa de dependências e a declaração de licença estão sujeitas ao código-fonte do warehouse package.json e a cada licença do projeto.',
   '35079': 'Abra este clipe em um player externo',
   '35080': 'Análise muito lenta? Alterar configurações do motor',
-  '35089': 'MiniCPM5-15B-A2.5B – Modelo de código aberto sem censura.',
-  '35090': 'Modelo de código aberto MiniCPM5-15B-A2.5B.',
   '35091': 'Motor generativo não instalado',
   '35092': 'Mecanismo generativo a ser configurado',
   '35093': 'Motor generativo não iniciado',
@@ -11575,7 +11572,6 @@ export default {
   '35653': 'Atas de revisão de requisitos do projeto',
   '35654': 'Autor da amostra',
   '35657': 'Instruções personalizadas e visão geral do catálogo',
-  '35658': 'Dessensibilizado',
   '35660': 'Cópia com um clique',
   '35661': 'Preparando a descrição da visão geral do catálogo...',
   '35662': 'Gere diretamente usando o mecanismo atual',
@@ -11906,6 +11902,21 @@ export default {
     '3. Cole os resultados da regra retornados pelo assistente externo na caixa de entrada acima, visualize e marque Salvar',
   '35937': 'Dê prioridade à configuração, o que afetará a qualidade da análise do arquivo.',
   '35938': 'AI preenche para você',
+  '35971': 'Perder peso',
+  '35972':
+    'MiniCPM5-15B-A2.5B O modelo de texto mais forte, versão quantitativa enfraquecida do terceiro trimestre.',
+  '35973': 'MiniCPM5-15B-A2.5B jailbroken, o modelo de texto mais forte.',
+  '35974': 'MiniCPM5-15B-A2.5B O modelo de texto mais forte.',
+  '35975': 'Bom em inglês',
+  '35976':
+    'Visão geral do diretório copiado e instruções de personalização após a dessensibilização',
+  '35977':
+    'Dessensibilização, remoção de nomes de arquivos (reduzirá a compreensão da IA ​​sobre o diretório de trabalho)',
+  '35984': '生成结果与预览',
+  '35985': 'Gerando regras de diretório pelo mecanismo atual...',
+  '35986': '等待生成目录规则',
+  '35987':
+    'Depois de clicar em "Iniciar geração de regras" à esquerda, o sistema analisará automaticamente o formato de nomenclatura, modelos de atributos adicionais e destaques de análise e os exibirá aqui.',
   '36052': 'Biblioteca de design UI/UX',
   '36059': '03-Token de Design e Variáveis',
   '36063': '03-Ilustrações e materiais adesivos',
