@@ -1535,7 +1535,7 @@ export default {
   '8450': 'Type MIME',
   '8452': 'Regroupement de fichiers',
   '8453': 'Que ce soit du texte',
-  '8461': 'Reconnaissance optique de caractères',
+  '8461': 'OCR',
   '8476': "Temps d'analyse",
   '8480': 'Temps physique de cette opération',
   '8481': 'Étape',

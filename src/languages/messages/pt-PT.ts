@@ -1518,7 +1518,7 @@ export default {
   '8450': 'Tipo MIME',
   '8452': 'Agrupamento de arquivos',
   '8453': 'Seja texto',
-  '8461': 'Reconhecimento Óptico de Caracteres',
+  '8461': 'OCR',
   '8476': 'Tempo de análise',
   '8480': 'Duração Física Atual',
   '8481': 'Fase',

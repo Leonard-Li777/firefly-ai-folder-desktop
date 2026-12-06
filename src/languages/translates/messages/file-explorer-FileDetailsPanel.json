@@ -24,24 +24,27 @@
     }
   },
   "OCR": {
-    "en-US": "Optical Character Recognition",
-    "es-ES": "Reconocimiento óptico de caracteres",
-    "ar-EG": "الضبط البصري بالأحرف",
-    "pt-PT": "Reconhecimento Óptico de Caracteres",
-    "ru-RU": "ОЦИ",
+    "en-US": "OCR",
+    "es-ES": "OCR",
+    "ar-EG": "OCR",
+    "pt-PT": "OCR",
+    "ru-RU": "OCR",
     "ja-JP": "OCR",
     "de-DE": "OCR",
-    "fr-FR": "Reconnaissance optique de caractères",
+    "fr-FR": "OCR",
     "ko-KR": "OCR",
     "$files": ["src/renderer/components/file-explorer/FileDetailsPanel/index.tsx(7539-7546)"],
     "$id": 8461,
     "$reviewed": {
-      "ar-EG": "13a85eaf",
-      "en-US": "105f1477",
-      "es-ES": "d55099ad",
-      "fr-FR": "557f3a02",
-      "pt-PT": "142a9361",
-      "ru-RU": "c7e8cd92"
+      "ar-EG": "fd470836",
+      "de-DE": "fd470836",
+      "en-US": "fd470836",
+      "es-ES": "fd470836",
+      "fr-FR": "fd470836",
+      "ja-JP": "fd470836",
+      "ko-KR": "fd470836",
+      "pt-PT": "fd470836",
+      "ru-RU": "fd470836"
     }
   },
   "音频文本": {

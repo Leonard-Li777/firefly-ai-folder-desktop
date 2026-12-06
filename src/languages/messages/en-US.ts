@@ -1502,7 +1502,7 @@ export default {
   '8450': 'MIME type',
   '8452': 'File grouping',
   '8453': 'Whether text',
-  '8461': 'Optical Character Recognition',
+  '8461': 'OCR',
   '8476': 'Analysis Time',
   '8480': 'Current Physical Duration',
   '8481': 'Stage',
