@@ -11,6 +11,7 @@
  */
 
 import type { Database } from 'better-sqlite3'
+import { t } from '@app/languages'
 import {
   type WorkspaceConfigReady,
   type IFilterRule,
@@ -89,31 +90,31 @@ function mapSqliteErrorCode(err: any): PolicyCommitErrorCode {
   return 'UNKNOWN'
 }
 
-const UNIVERSAL_WORKFLOW_SEED = {
+const getUniversalWorkflowSeed = () => ({
   id: 'builtin.workflow.general-inbox',
   user_id: null,
   author: 'Firefly Official',
-  name: '通用文件收纳与分类体系',
+  name: t('通用文件收纳与分类体系'),
   version: '1.0.0',
   persona: 'general',
   category: 'office',
-  summary: '适用于日常杂项文件、通用资料与冷门未分类文件的综合整理体系，全格式放行不设限',
+  summary: t('适用于日常杂项文件、通用资料与冷门未分类文件的综合整理体系，全格式放行不设限'),
   source: 'official',
   status: 'published',
-  naming_pattern: '[创建日期]_[业务分类]_[文件名称]',
-  naming_template: '[{TAG:属性}]{SMART_NAME}_{CRE:YYYYMMDD}',
+  naming_pattern: t('[创建日期]_[业务分类]_[文件名称]'),
+  naming_template: `[{TAG:${t('属性')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
   preset_directory_tree: JSON.stringify([
     {
-      name: '01-收件整理',
-      children: [{ name: '待处理与临时中转' }, { name: '近期常用' }]
+      name: t('01-收件整理'),
+      children: [{ name: t('待处理与临时中转') }, { name: t('近期常用') }]
     },
     {
-      name: '02-分类存放',
-      children: [{ name: '文档与资料' }, { name: '媒体与图片' }, { name: '应用与软件' }]
+      name: t('02-分类存放'),
+      children: [{ name: t('文档与资料') }, { name: t('媒体与图片') }, { name: t('应用与软件') }]
     },
     {
-      name: '03-长期归档',
-      children: [{ name: '已完结归档' }, { name: '重要备份' }]
+      name: t('03-长期归档'),
+      children: [{ name: t('已完结归档') }, { name: t('重要备份') }]
     }
   ]),
   preview_tree: null,
@@ -133,7 +134,7 @@ const UNIVERSAL_WORKFLOW_SEED = {
     workflowPluginDefaults: [],
     configuredAt: 1762425600000
   })
-}
+})
 
 export class WorkspacePolicyCommitService {
   private deps: WorkspacePolicyCommitDependencies
@@ -287,7 +288,7 @@ export class WorkspacePolicyCommitService {
                     @preset_directory_tree, @preview_tree, @icon_svg
                   )
                 `
-                ).run(UNIVERSAL_WORKFLOW_SEED)
+                ).run(getUniversalWorkflowSeed())
                 exists = db.prepare('SELECT 1 FROM local_workflows WHERE id = ?').get(candidate)
               } catch (seedErr: any) {
                 logger.warn(

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { MaterialIcon, cn } from '../../../../lib/utils'
 import i18nScope from '@app/languages'
 import { useVoerkaI18n } from '@voerkai18n/react'
@@ -47,15 +47,26 @@ export const BatchRenameView: React.FC<BatchRenameViewProps> = ({
   onExecuteRename,
   isExecuting = false
 }) => {
-  const { t } = useVoerkaI18n(i18nScope)
-  const [template, setTemplate] = useState<string>(
-    `[{TAG:${t('文件类型')}}]{SMART_NAME}_{MOD:YYYY-MM-DD}`
-  )
+  const { t, activeLanguage } = useVoerkaI18n(i18nScope)
+  const buildDefaultTemplate = (withDelimiters: boolean) => {
+    const raw = `[{TAG:${t('文件类型')}}]{SMART_NAME}_{MOD:YYYY-MM-DD}`
+    return withDelimiters ? raw : stripTypeDelimiters(raw)
+  }
+  const lastDefaultTemplateRef = useRef<string>(buildDefaultTemplate(true))
+  const [template, setTemplate] = useState<string>(() => lastDefaultTemplateRef.current)
   const [previewList, setPreviewList] = useState<BatchRenamePreviewItem[]>([])
   const [isLoadingPreview, setIsLoadingPreview] = useState(false)
 
   // 是否添加类型包裹符（[]、()、<>等），默认开启 (true)
   const [useTypeDelimiters, setUseTypeDelimiters] = useState<boolean>(true)
+
+  // 语言切换后，若用户尚未手动改过默认模板，则同步刷新为当前语言的默认模板（避免锁死为初始语言）
+  useEffect(() => {
+    const nextDefault = buildDefaultTemplate(useTypeDelimiters)
+    const prevDefault = lastDefaultTemplateRef.current
+    lastDefaultTemplateRef.current = nextDefault
+    setTemplate(curr => (curr === prevDefault ? nextDefault : curr))
+  }, [activeLanguage, useTypeDelimiters])
 
   // 切换类型包裹符状态
   const handleToggleTypeDelimiters = useCallback((enabled: boolean) => {

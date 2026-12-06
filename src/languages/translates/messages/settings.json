@@ -7261,27 +7261,20 @@
     }
   },
   "我已经在本地电脑上运行了「萤核智能文件夹」桌面端，它为你提供了强大的本地文件理解与处理能力。": {
-    "en-US": "I have run the \"Firefly Core Smart Folder\" desktop terminal on my local computer, which provides you with powerful local file understanding and processing power.",
-    "es-ES": "Ejecuté el terminal de escritorio\" Firefly Core Smart Folder \" en mi computadora local, que le brinda una poderosa capacidad de comprensión y procesamiento de archivos locales.",
+    "en-US": "I have run the \"Firefly AI Folder\" desktop terminal on my local computer, which provides you with powerful local file understanding and processing power.",
+    "es-ES": "Ejecuté el terminal de escritorio\" Firefly AI Folder \" en mi computadora local, que le brinda una poderosa capacidad de comprensión y procesamiento de archivos locales.",
     "ar-EG": "لقد شغّلت تطبيق سطح المكتب «Firefly AI Folder» على جهازي المحلي، وهو يمنحك قدرات قوية لفهم الملفات المحلية ومعالجتها.",
-    "pt-PT": "Eu executei o terminal de desktop \"Firefly Core Smart Folder\" no meu computador local, que fornece um poderoso entendimento e poder de processamento de arquivos locais.",
-    "ru-RU": "Я запустил на своем локальном компьютере настольный терминал \"Firefly Core Smart Folder\", который обеспечивает вам мощное понимание локальных файлов и вычислительную мощность.",
-    "ja-JP": "ローカルコンピューターで「Firefly Core Smart Folder」デスクトップターミナルを実行しました。",
-    "de-DE": "Ich habe das Desktop-Terminal \"Firefly Core Smart Folder\" auf meinem lokalen Computer ausgeführt, das Ihnen ein leistungsstarkes Verständnis und Verarbeitungsleistung für lokale Dateien bietet.",
-    "fr-FR": "J'ai exécuté le terminal de bureau \"Firefly Core Smart Folder\" sur mon ordinateur local, qui vous offre une puissante compréhension des fichiers locaux et une puissance de traitement.",
+    "pt-PT": "Eu executei o terminal de desktop \"Firefly AI Folder\" no meu computador local, que fornece um poderoso entendimento e poder de processamento de arquivos locais.",
+    "ru-RU": "Я запустил на своем локальном компьютере настольный терминал \"Firefly AI Folder\", который обеспечивает вам мощное понимание локальных файлов и вычислительную мощность.",
+    "ja-JP": "ローカルコンピューターで「Firefly AI Folder」デスクトップターミナルを実行しました。",
+    "de-DE": "Ich habe das Desktop-Terminal \"Firefly AI Folder\" auf meinem lokalen Computer ausgeführt, das Ihnen ein leistungsstarkes Verständnis und Verarbeitungsleistung für lokale Dateien bietet.",
+    "fr-FR": "J'ai exécuté le terminal de bureau \"Firefly AI Folder\" sur mon ordinateur local, qui vous offre une puissante compréhension des fichiers locaux et une puissance de traitement.",
     "ko-KR": "로컬 컴퓨터에서 «Firefly AI Folder» 데스크톱 앱을 실행했으며, 강력한 로컬 파일 이해 및 처리 기능을 제공합니다.",
     "$files": ["src/renderer/components/settings/external-api-settings.tsx(5174-5224)"],
     "$id": 39501,
     "$reviewed": {
       "ar-EG": "ec72809e",
-      "de-DE": "109cf6a6",
-      "en-US": "5a872fa2",
-      "es-ES": "3fbe5278",
-      "fr-FR": "0fd9ced8",
-      "ja-JP": "d8861450",
-      "ko-KR": "fc3c384f",
-      "pt-PT": "03229cc7",
-      "ru-RU": "01364fc9"
+      "ko-KR": "fc3c384f"
     }
   },
   "【服务连接信息】": {
@@ -7477,27 +7470,21 @@
     }
   },
   "确认连通后，请回复「已成功连接萤核本地服务」，并简要说明你能如何帮我处理与整理文件。": {
-    "en-US": "After confirming the connection, please reply \"Successfully connected to Firefly Core local service\" and briefly explain how you can help me process and organize the files.",
-    "es-ES": "Después de confirmar la conexión, responda \"Conectado correctamente al servicio Firefly Core local\" y explique brevemente cómo puede ayudarme a procesar y organizar los archivos.",
+    "en-US": "After confirming the connection, please reply \"Successfully connected to Firefly local service\" and briefly explain how you can help me process and organize the files.",
+    "es-ES": "Después de confirmar la conexión, responda \"Conectado correctamente al servicio Firefly local\" y explique brevemente cómo puede ayudarme a procesar y organizar los archivos.",
     "ar-EG": "بعد التأكد من الاتصال، يرجى الرد بـ «تم الاتصال بخدمة Firefly المحلية بنجاح» وشرح كيفية مساعدتي في معالجة الملفات وتنظيمها بإيجاز.",
-    "pt-PT": "Depois de confirmar a conexão, responda \"conectado com sucesso ao Firefly Core local service\" e explique brevemente como você pode me ajudar a processar e organizar os arquivos.",
-    "ru-RU": "После подтверждения подключения, пожалуйста, ответьте \"Успешно подключено к локальной службе Firefly Core\" и кратко объясните, как вы можете помочь мне обработать и упорядочить файлы.",
-    "ja-JP": "接続を確認した後、「Firefly Core local serviceに正常に接続されました」と返信し、ファイルの処理と整理に役立つ方法を簡単に説明してください。",
-    "de-DE": "Nachdem Sie die Verbindung bestätigt haben, antworten Sie bitte \"Erfolgreich mit Firefly Core Local Service verbunden\" und erklären Sie kurz, wie Sie mir bei der Verarbeitung und Organisation der Dateien helfen können.",
+    "pt-PT": "Depois de confirmar a conexão, responda \"conectado com sucesso ao Firefly local service\" e explique brevemente como você pode me ajudar a processar e organizar os arquivos.",
+    "ru-RU": "После подтверждения подключения, пожалуйста, ответьте \"Успешно подключено к локальной службе Firefly\" и кратко объясните, как вы можете помочь мне обработать и упорядочить файлы.",
+    "ja-JP": "接続を確認した後、「Firefly local serviceに正常に接続されました」と返信し、ファイルの処理と整理に役立つ方法を簡単に説明してください。",
+    "de-DE": "Nachdem Sie die Verbindung bestätigt haben, antworten Sie bitte \"Erfolgreich mit Firefly Local Service verbunden\" und erklären Sie kurz, wie Sie mir bei der Verarbeitung und Organisation der Dateien helfen können.",
     "fr-FR": "Après avoir confirmé la connexion, veuillez répondre \"Connecté avec succès au service local principal de Firefly\" et expliquer brièvement comment vous pouvez m'aider à traiter et organiser les fichiers.",
     "ko-KR": "연결을 확인한 후 «Firefly 로컬 서비스에 성공적으로 연결되었습니다»라고 답변하고 파일 처리 및 정리를 어떻게 도울 수 있는지 간단히 설명해 주세요.",
     "$files": ["src/renderer/components/settings/external-api-settings.tsx(5520-5566)"],
     "$id": 39510,
     "$reviewed": {
       "ar-EG": "8aecbffb",
-      "de-DE": "2b495e91",
-      "en-US": "367b28b1",
-      "es-ES": "d3076599",
       "fr-FR": "9fb6a891",
-      "ja-JP": "b3e618c6",
-      "ko-KR": "7ccfe6d5",
-      "pt-PT": "136a60de",
-      "ru-RU": "bb8ce8dd"
+      "ko-KR": "7ccfe6d5"
     }
   },
   "外部 AI 助手连接服务启动失败，请点击重试或展开下方高级诊断": {
@@ -7839,27 +7826,20 @@
     }
   },
   "开启后，你常用的外部 AI 助手（如Workbuddy、Deepseek、Cursor、Claude 及各类桌面智能体）就能直接调用萤核的本地文件查找、读文字、转台词、朗读与整理能力，完全在你的电脑本地运行。": {
-    "en-US": "After it is turned on, your commonly used external AI assistants (such as Workbuddy, Deepseek, Cursor, Claude, and various desktop agents) can directly call Firefly Core's local file lookup, text reading, turn words, read aloud, and organize capabilities, all running locally on your computer.",
-    "es-ES": "Una vez activado, sus asistentes externos de IA de uso común (como Workbuddy, Deepseek, Cursor, Claude y varios agentes de escritorio) pueden llamar directamente a la búsqueda local de archivos, lectura de texto, giro de palabras, lectura en voz alta y capacidades de organización de Firefly Core, todo ejecutándose localmente en su computadora.",
+    "en-US": "After it is turned on, your commonly used external AI assistants (such as Workbuddy, Deepseek, Cursor, Claude, and various desktop agents) can directly call Firefly's local file lookup, text reading, turn words, read aloud, and organize capabilities, all running locally on your computer.",
+    "es-ES": "Una vez activado, sus asistentes externos de IA de uso común (como Workbuddy, Deepseek, Cursor, Claude y varios agentes de escritorio) pueden llamar directamente a la búsqueda local de archivos, lectura de texto, giro de palabras, lectura en voz alta y capacidades de organización de Firefly, todo ejecutándose localmente en su computadora.",
     "ar-EG": "بعد التفعيل، يمكن لمساعدي الذكاء الاصطناعي الخارجيين (مثل Workbuddy وDeepseek وCursor وClaude ووكلاء سطح المكتب) استدعاء قدرات Firefly المحلية للبحث في الملفات وقراءة النصوص وتحويل الصوت إلى نص والقراءة الصوتية والتنظيم — كل ذلك محليًا على جهازك.",
-    "pt-PT": "Depois de ligado, seus assistentes externos de IA comumente usados (como Workbuddy, Deepseek, Cursor, Claude e vários agentes de desktop) podem chamar diretamente a pesquisa de arquivos locais do Firefly Core, leitura de texto, virar palavras, ler em voz alta e organizar recursos, todos executados localmente em seu computador.",
-    "ru-RU": "После его включения ваши обычно используемые внешние помощники с искусственным интеллектом (такие как Workbuddy, Deepseek, Cursor, Claude и различные десктопные агенты) могут напрямую запускать функции локального поиска файлов Firefly Core, чтения текста, перевода слов, чтения вслух и организации, которые выполняются локально на вашем компьютере.",
-    "ja-JP": "オンにすると、一般的に使用される外部AIアシスタント(Workbuddy、Deepseek、Cursor、Claude、およびさまざまなデスクトップエージェントなど)は、Firefly Coreのローカルファイル検索、テキストの読み取り、単語の回転、読み上げ、整理機能を直接呼び出すことができ、すべてコンピューター上でローカルに実行されます。",
-    "de-DE": "Nach dem Einschalten können Ihre häufig verwendeten externen KI-Assistenten (z. B. Workbuddy, Deepseek, Cursor, Claude und verschiedene Desktop-Agenten) die lokale Dateisuche, das Lesen von Texten, das Umwandeln von Wörtern, das Vorlesen und das Organisieren von Funktionen von Firefly Core direkt aufrufen. alles läuft lokal auf Ihrem Computer.",
-    "fr-FR": "Une fois activé, vos assistants IA externes couramment utilisés (tels que Workbuddy, Deepseek, Cursor, Claude et divers agents de bureau) peuvent directement appeler la recherche de fichiers locaux de Firefly Core, lire du texte, transformer des mots, lire à haute voix et organiser les capacités, le tout s'exécutant localement sur votre ordinateur.",
+    "pt-PT": "Depois de ligado, seus assistentes externos de IA comumente usados (como Workbuddy, Deepseek, Cursor, Claude e vários agentes de desktop) podem chamar diretamente a pesquisa de arquivos locais do Firefly, leitura de texto, virar palavras, ler em voz alta e organizar recursos, todos executados localmente em seu computador.",
+    "ru-RU": "После его включения ваши обычно используемые внешние помощники с искусственным интеллектом (такие как Workbuddy, Deepseek, Cursor, Claude и различные десктопные агенты) могут напрямую запускать функции локального поиска файлов Firefly, чтения текста, перевода слов, чтения вслух и организации, которые выполняются локально на вашем компьютере.",
+    "ja-JP": "オンにすると、一般的に使用される外部AIアシスタント(Workbuddy、Deepseek、Cursor、Claude、およびさまざまなデスクトップエージェントなど)は、Fireflyのローカルファイル検索、テキストの読み取り、単語の回転、読み上げ、整理機能を直接呼び出すことができ、すべてコンピューター上でローカルに実行されます。",
+    "de-DE": "Nach dem Einschalten können Ihre häufig verwendeten externen KI-Assistenten (z. B. Workbuddy, Deepseek, Cursor, Claude und verschiedene Desktop-Agenten) die lokale Dateisuche, das Lesen von Texten, das Umwandeln von Wörtern, das Vorlesen und das Organisieren von Funktionen von Firefly direkt aufrufen. alles läuft lokal auf Ihrem Computer.",
+    "fr-FR": "Une fois activé, vos assistants IA externes couramment utilisés (tels que Workbuddy, Deepseek, Cursor, Claude et divers agents de bureau) peuvent directement appeler la recherche de fichiers locaux de Firefly, lire du texte, transformer des mots, lire à haute voix et organiser les capacités, le tout s'exécutant localement sur votre ordinateur.",
     "ko-KR": "활성화하면 자주 사용하는 외부 AI 어시스턴트(Workbuddy, Deepseek, Cursor, Claude 및 각종 데스크톱 에이전트)가 Firefly의 로컬 파일 검색, 텍스트 읽기, 자막 변환, 낭독 및 정리 기능을 컴퓨터 로컬에서 직접 호출할 수 있습니다.",
     "$files": ["src/renderer/components/settings/external-api-settings.tsx(15150-15277)"],
     "$id": 39828,
     "$reviewed": {
       "ar-EG": "11044afa",
-      "de-DE": "b82df9a9",
-      "en-US": "51e1b34b",
-      "es-ES": "f077042f",
-      "fr-FR": "ed3c3b55",
-      "ja-JP": "51692678",
-      "ko-KR": "e8e70594",
-      "pt-PT": "5baa4f0f",
-      "ru-RU": "b34b869d"
+      "ko-KR": "e8e70594"
     }
   },
   "启动失败原因：": {

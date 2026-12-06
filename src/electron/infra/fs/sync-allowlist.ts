@@ -108,7 +108,33 @@ export const SYNCHRONOUS_ALLOWLIST: readonly SyncAllowlistEntry[] = [
     ticket: 'UNIVERSAL-PKG / T03',
     reason:
       '跨区冷重启场景下，窗口创建与 app.whenReady() 前必须同步退避重取 Electron 单实例锁，避免旧实例尚在退出窗口期导致新实例误退出（INV-6 / Spec §3.2）',
-    removalCondition: '当 Electron 单实例锁接管改为由独立外部启动器协调且不再依赖主进程启动前同步退避时移除'
+    removalCondition:
+      '当 Electron 单实例锁接管改为由独立外部启动器协调且不再依赖主进程启动前同步退避时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/modular-resource/modular-resource-onboarding-staging.ts',
+    function: 'persistOnboardingStagingSnapshot',
+    ticket: 'UNIVERSAL-PKG / DB-LESS-STAGING',
+    reason:
+      '无库首装态（REGION_CONFIRMED=false）下仅在欢迎向导模块状态落定与同步交接失败保底时原子写回 <pluginsRootDir>/_onboarding_state.json，防止用户在选区前退出导致首装状态丢失；区域确认建库后永不触发',
+    removalCondition:
+      '当 ModularResourceService.getDb() 全面异步化且首装暂存状态改由异步队列持久化时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/modular-resource/modular-resource-onboarding-staging.ts',
+    function: 'readOnboardingStagingSnapshot',
+    ticket: 'UNIVERSAL-PKG / DB-LESS-STAGING',
+    reason:
+      '同步 getDb() 入口（mrStagingResolveDb / mrStagingSyncPendingToRealDb）需在首次构造内存暂存库或跨进程回灌正式区域主库时同步读取单文件 _onboarding_state.json（仅冷启/建库瞬间执行一次）',
+    removalCondition: '当 ModularResourceService.getDb() 改为全异步初始化管线时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/modular-resource/modular-resource-onboarding-staging.ts',
+    function: 'removeOnboardingStagingSnapshot',
+    ticket: 'UNIVERSAL-PKG / DB-LESS-STAGING',
+    reason:
+      '无库暂存态同步交接至正式区域主库或首装状态清空时，需立即同步删除磁盘 _onboarding_state.json 防止跨进程幽灵复活',
+    removalCondition: '随 persistOnboardingStagingSnapshot 异步化一并移除'
   }
 ]
 

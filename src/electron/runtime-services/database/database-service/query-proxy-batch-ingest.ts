@@ -189,7 +189,7 @@ export async function addFileFromPath(
   skipHash = false
 ): Promise<number | null> {
   try {
-    const stats = fs.statSync(filePath)
+    const stats = await fs.promises.stat(filePath)
     if (!stats.isFile()) {
       return null
     }
@@ -227,10 +227,10 @@ export async function addFileFromPath(
   }
 
   // SC-1：提前取物理 stats，供 workspace_files 维护 file_size/mtime_ms 预计算列（免 LEFT JOIN files）
-  // 安全守卫：skipHash 且文件不存在时 statSync 会抛错，回退 0 值（与 DDL DEFAULT 0 一致）
+  // 安全守卫：skipHash 且文件不存在时 stat 会抛错，回退 0 值（与 DDL DEFAULT 0 一致）
   let stats: fs.Stats | null = null
   try {
-    stats = fs.statSync(filePath)
+    stats = await fs.promises.stat(filePath)
   } catch {
     stats = null
   }
@@ -366,8 +366,7 @@ export async function addFilesFromPathsBatch(
 
       // 2. 检查已有的工作区文件
       const existing = getExistingStmt.get(workspaceId, filePath) as
-        | { file_fingerprint: string | null; is_analyzed: number }
-        | undefined
+        { file_fingerprint: string | null; is_analyzed: number } | undefined
 
       const fileFingerprint = existing?.file_fingerprint || null
 
@@ -519,8 +518,7 @@ export async function upsertPreparedFilesBatch(
     }
 
     const existing = existingStmt.get(workspaceId, input.filePath) as
-      | { id: number; file_fingerprint: string | null; is_analyzed: number }
-      | undefined
+      { id: number; file_fingerprint: string | null; is_analyzed: number } | undefined
 
     // skipHash：复用既有有效指纹，绝不传 null 抹掉
     if (input.skipHash) fingerprint = existing?.file_fingerprint ?? null

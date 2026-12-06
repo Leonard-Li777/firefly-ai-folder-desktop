@@ -255,9 +255,10 @@ export const organizeApi = {
     ipcRenderer.invoke('count-directory-naming-template-targets', dirPath),
   generateDirectoryPolicyPack: (
     dirPath: string,
-    signalId: string
+    signalId: string,
+    language?: string
   ): Promise<import('@firefly/types').DirectoryPolicyGenerateResponse> =>
-    ipcRenderer.invoke('generate-directory-policy-pack', dirPath, signalId),
+    ipcRenderer.invoke('generate-directory-policy-pack', dirPath, signalId, language),
   cancelDirectoryPolicyGeneration: (
     signalId: string
   ): Promise<{ cancelled: boolean; deferred?: boolean }> =>

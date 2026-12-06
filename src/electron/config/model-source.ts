@@ -13,15 +13,15 @@ export const MODEL_CONFIG_SOURCE = () => ({
   lastUpdated: '2026-09-26',
   models: [
     {
-      id: 'AtomicChat/MiniCPM5-15B-A2.5B-Uncensored-GGUF:IQ3_XXS',
-      name: `MiniCPM5-15B-A2.5B-Uncensored`,
+      id: 'AtomicChat/MiniCPM5-15B-A2.5B-Uncensored-GGUF-IQ3:IQ3_XXS',
+      name: `MiniCPM5-15B-A2.5B-IQ3（${t('越狱')}•${t('最强')}•${t('瘦身')}）`,
       company: 'AtomicChat',
       parameterSize: '15B',
-      intelligenceLevel: 2,
+      intelligenceLevel: 3,
       modelSize: '5.47GB',
       totalSize: '5.47GB',
       recommended: true,
-      description: t('MiniCPM5-15B-A2.5B-Uncensored 开源模型。'),
+      description: t('MiniCPM5-15B-A2.5B 最强文本模型,Q3量化弱化版。'),
       source: 'huggingface',
       quantization: 'IQ3_XXS',
       isMultiModal: false,
@@ -31,7 +31,7 @@ export const MODEL_CONFIG_SOURCE = () => ({
         speed: 'fast',
         quality: 'high'
       },
-      tags: [t('仅文本')],
+      tags: [t('去限制'), t('越狱'), 'NSFW', t('仅文本')],
       recommendedConfig: {
         numCtx: 8192,
         numPredict: 2048
@@ -39,14 +39,14 @@ export const MODEL_CONFIG_SOURCE = () => ({
     },
     {
       id: 'AtomicChat/MiniCPM5-15B-A2.5B-Uncensored-GGUF:Q4_K_M',
-      name: `MiniCPM5-15B-A2.5B-Uncensored`,
+      name: `MiniCPM5-15B-A2.5B（${t('越狱')}•${t('最强')}）`,
       company: 'AtomicChat',
       parameterSize: '15B',
-      intelligenceLevel: 2,
+      intelligenceLevel: 4,
       modelSize: '8.66GB',
       totalSize: '8.66GB',
       recommended: true,
-      description: t('MiniCPM5-15B-A2.5B-Uncensored 开源模型。'),
+      description: t('MiniCPM5-15B-A2.5B 越狱，最强文本模型。'),
       source: 'huggingface',
       quantization: 'Q4_K_M',
       isMultiModal: false,
@@ -56,7 +56,7 @@ export const MODEL_CONFIG_SOURCE = () => ({
         speed: 'fast',
         quality: 'high'
       },
-      tags: [t('仅文本')],
+      tags: [t('去限制'), t('越狱'), 'NSFW', t('仅文本')],
       recommendedConfig: {
         numCtx: 8192,
         numPredict: 2048
@@ -64,14 +64,14 @@ export const MODEL_CONFIG_SOURCE = () => ({
     },
     {
       id: 'OpenBMB/MiniCPM5-15B-A2.5B-GGUF:Q4_K_M',
-      name: `MiniCPM5-15B-A2.5B`,
+      name: `MiniCPM5-15B-A2.5B（${t('最强')}）`,
       company: 'OpenBMB',
       parameterSize: '15B',
-      intelligenceLevel: 2,
+      intelligenceLevel: 4,
       modelSize: '8.49GB',
       totalSize: '8.49GB',
       recommended: true,
-      description: t('MiniCPM5-15B-A2.5B 开源模型。'),
+      description: t('MiniCPM5-15B-A2.5B 最强文本模型。'),
       source: 'modelscope',
       quantization: 'Q4_K_M',
       isMultiModal: false,
@@ -81,7 +81,7 @@ export const MODEL_CONFIG_SOURCE = () => ({
         speed: 'fast',
         quality: 'high'
       },
-      tags: [t('仅文本')],
+      tags: [t('去限制'), t('越狱'), 'NSFW', t('仅文本')],
       recommendedConfig: {
         numCtx: 8192,
         numPredict: 2048
@@ -613,7 +613,7 @@ export const MODEL_CONFIG_SOURCE = () => ({
     },
     {
       id: 'ornith-ai/Ornith-1.5-9B-GGUF:Q4_K_M',
-      name: `Ornith 1.5 9B（${t('顶级')}）`,
+      name: `Ornith 1.5 9B（${t('擅长英文')}）`,
       company: 'ornith-ai',
       parameterSize: '9B',
       intelligenceLevel: 3,
@@ -640,7 +640,7 @@ export const MODEL_CONFIG_SOURCE = () => ({
     },
     {
       id: 'ornith-ai/Ornith-1.5-9B-GGUF:Q4_K_M',
-      name: `Ornith 1.5 9B（${t('顶级')}）`,
+      name: `Ornith 1.5 9B（${t('擅长英文')}）`,
       company: 'ornith-ai',
       parameterSize: '9B',
       intelligenceLevel: 3,
@@ -673,7 +673,7 @@ export const MODEL_CONFIG_SOURCE = () => ({
       name: `Qwen3-Embedding 8B (${t('高精度嵌入')})`,
       company: 'Qwen',
       parameterSize: '8B',
-      intelligenceLevel: 4,
+      intelligenceLevel: 3,
       totalSize: '5.79GB',
       recommended: false,
       description: t('Qwen3 8B 文本嵌入模型，4096 维稠密特征，支持高精度文本与标签语义匹配。'),
@@ -700,7 +700,7 @@ export const MODEL_CONFIG_SOURCE = () => ({
       name: `Qwen3-Embedding 8B (${t('高精度嵌入')})`,
       company: 'Qwen',
       parameterSize: '8B',
-      intelligenceLevel: 4,
+      intelligenceLevel: 3,
       totalSize: '5.79GB',
       recommended: false,
       description: t('Qwen3 8B 文本嵌入模型，4096 维稠密特征，支持高精度文本与标签语义匹配。'),

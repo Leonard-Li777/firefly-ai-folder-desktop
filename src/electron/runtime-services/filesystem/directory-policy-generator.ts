@@ -42,7 +42,15 @@ export async function generateDirectoryPolicyPack(
 ): Promise<DirectoryPolicyGenerateResponse> {
   const lease = options?.lease ?? localInferenceLease
   const timeoutMs = options?.timeoutMs ?? CHANNEL_B_DEFAULT_TIMEOUT_MS
-  const language = options?.language || 'zh-CN'
+  let language = options?.language
+  if (!language) {
+    try {
+      const { ConfigOrchestrator } = await import('../../config/config-orchestrator')
+      language = ConfigOrchestrator.getInstance().getValue<string>('DEFAULT_LANGUAGE') || 'zh-CN'
+    } catch {
+      language = 'zh-CN'
+    }
+  }
 
   const acquired = lease.tryAcquireForChannelB(signalId, {
     hardCancelable: options?.hardCancelable ?? false
