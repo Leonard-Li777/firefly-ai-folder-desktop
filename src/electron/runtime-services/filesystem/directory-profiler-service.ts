@@ -232,6 +232,8 @@ export interface DirectoryProfileStats {
   countsByExt?: Record<string, number>
   categoryCounts?: Record<string, number>
   topExtensions: Array<{ ext: string; count: number }>
+  /** 按扩展名均衡抽样的代表性文件名（带扩展名、不含路径） */
+  representativeFileNames?: string[]
   sampledFileNames?: SampledFileStemCount[]
   sampledSubDirNames?: string[]
   durationMs: number
@@ -313,6 +315,7 @@ export class DirectoryProfiler {
     const timeBudgetMs = overrideOptions?.timeBudgetMs ?? this.timeBudgetMs
     const extensionCounts = new Map<string, number>()
     const rawStemFrequency = new Map<string, number>()
+    const rawNamesByExt = new Map<string, string[]>()
 
     let docCount = 0
     let imageCount = 0
@@ -447,6 +450,13 @@ export class DirectoryProfiler {
             if (extNoDot) {
               extensionCounts.set(extNoDot, (extensionCounts.get(extNoDot) ?? 0) + 1)
             }
+            const extBucketKey = extNoDot || '_no_ext'
+            const bucket = rawNamesByExt.get(extBucketKey)
+            if (!bucket) {
+              rawNamesByExt.set(extBucketKey, [fileName])
+            } else if (bucket.length < 4 && !bucket.includes(fileName)) {
+              bucket.push(fileName)
+            }
 
             const category = getFileCategory(fileName)
 
@@ -521,6 +531,17 @@ export class DirectoryProfiler {
       .sort((a, b) => b.count - a.count || a.stem.localeCompare(b.stem))
       .slice(0, 24)
 
+    // 按扩展名分桶轮询精选最多 10 条代表性文件名，让 AI 准确判断目录文件构成
+    const representativeFileNames: string[] = []
+    const extBuckets = Array.from(rawNamesByExt.values())
+    for (let round = 0; round < 4 && representativeFileNames.length < 10; round++) {
+      for (const bucket of extBuckets) {
+        if (round < bucket.length && representativeFileNames.length < 10) {
+          representativeFileNames.push(bucket[round])
+        }
+      }
+    }
+
     const stats: DirectoryProfileStats = {
       totalSampled,
       docCount,
@@ -548,6 +569,7 @@ export class DirectoryProfiler {
       },
       topExtensions,
       sampledFileNames,
+      representativeFileNames,
       sampledSubDirNames,
       durationMs,
       hitTimeBudget

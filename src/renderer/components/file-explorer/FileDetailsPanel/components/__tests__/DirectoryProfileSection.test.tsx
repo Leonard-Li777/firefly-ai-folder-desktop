@@ -265,8 +265,10 @@ describe('Ticket 04: 属性面板四模块、五态 UX 与双通道规则弹窗'
       expect(screen.getByTestId('directory-policy-import-modal')).toBeDefined()
     })
 
-    // 左侧提示词预览框与一键复制按钮；右侧底部操作步骤与 4 个外部助手快捷入口
+    // 左侧提示词预览框、脱敏勾选（默认不勾选）与一键复制按钮；右侧底部操作步骤与 4 个外部助手快捷入口
     expect(screen.getByTestId('policy-prompt-preview')).toBeDefined()
+    const anonymizeCheckbox = screen.getByTestId('policy-anonymize-checkbox') as HTMLInputElement
+    expect(anonymizeCheckbox.checked).toBe(false)
     expect(screen.getByTestId('policy-copy-prompt-btn')).toBeDefined()
     expect(screen.getByTestId('policy-external-steps')).toBeDefined()
     expect(screen.getByText('豆包')).toBeDefined()
