@@ -403,16 +403,16 @@ export const DirectoryPolicyEditorSection: React.FC<DirectoryPolicyEditorSection
           data-testid="analysis-strategy-input"
           value={strategyDraft}
           onChange={e => setStrategyDraft(e.target.value)}
-          rows={3}
-          maxLength={200}
+          rows={4}
+          maxLength={1000}
           placeholder={t(
             '告诉助手分析此类文件时重点关注什么，例如：优先识别项目名、签约方与文档阶段'
           )}
-          className="text-xs leading-relaxed bg-background resize-y min-h-[72px]"
+          className="text-xs leading-relaxed bg-background resize-y min-h-[84px]"
         />
         <div className="flex items-center justify-between">
           <span className="text-[10px] text-muted-foreground/70">
-            {Array.from(strategyDraft).length} / 200
+            {Array.from(strategyDraft).length} / 1000
           </span>
           <Button
             type="button"
