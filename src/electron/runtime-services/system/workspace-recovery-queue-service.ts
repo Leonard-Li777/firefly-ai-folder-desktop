@@ -180,6 +180,8 @@ export function scanRecoverableFilesLight(db: any, workspaceId: number): Recover
     .all(workspaceId) as ScanRow[]
 
   // 一次查出该工作区所有待续跑长视频切片的 file_id 集合（限定 k >= 1 且 seg_0 已完成，Spec §2.2）
+  // 注意：严禁在 SQL 中对 wf.meta 调用 json_extract（脏 JSON 会令整条副查询抛 malformed JSON），
+  // recovery_cleared 过滤统一交由下方循环的 JS isCleared(row.meta)（带 try/catch 容错）执行。
   const pendingVideoIds = new Set<string>(
     (
       db
@@ -190,7 +192,6 @@ export function scanRecoverableFilesLight(db: any, workspaceId: number): Recover
            WHERE wf.workspace_id = ?
              AND fvs.segment_index >= 1
              AND fvs.status = 'pending'
-             AND (wf.meta IS NULL OR json_extract(wf.meta, '$.recovery_cleared') IS NOT 1)
              AND EXISTS (
                SELECT 1 FROM file_video_segments s0
                WHERE s0.file_id = fvs.file_id AND s0.segment_index = 0 AND s0.status = 'completed'
@@ -444,8 +445,7 @@ export function clearRecoverableFiles(
 /** 读取横幅静默时间戳；null = 未静默或已过 24h */
 function readBannerSilencedAt(db: any, workspaceId: number): number | null {
   const row = db.prepare(`SELECT meta FROM workspaces WHERE workspace_id = ?`).get(workspaceId) as
-    | { meta: string }
-    | undefined
+    { meta: string } | undefined
   if (!row?.meta) return null
   try {
     const meta = JSON.parse(row.meta)
