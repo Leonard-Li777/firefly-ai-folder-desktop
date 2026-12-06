@@ -202,6 +202,11 @@ export const aiEngineApi = {
     ipcRenderer.on('directory-context-updated', handler)
     return () => ipcRenderer.removeListener('directory-context-updated', handler)
   },
+  onDirectoryProfileUpdated: (callback: (payload: { directoryPath: string }) => void) => {
+    const handler = (_event: any, payload: any) => callback(payload)
+    ipcRenderer.on('directory-profile-updated', handler)
+    return () => ipcRenderer.removeListener('directory-profile-updated', handler)
+  },
   onModelStatusChanged: (
     callback: (payload: {
       modelName: string | null

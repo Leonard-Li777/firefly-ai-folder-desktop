@@ -55,7 +55,10 @@ export const DEFAULT_SQLITE_PRAGMAS: SqlitePragmaConfig = {
  * 按套装应用 PRAGMA（顺序与主进程 init.ts 一致；foreign_keys 开启失败即抛错，
  * 与主库「外键约束启用失败」强一致，严禁静默降级）。
  */
-export function applySqliteConnectionPragmas(db: Database, pragma?: Partial<SqlitePragmaConfig>): void {
+export function applySqliteConnectionPragmas(
+  db: Database,
+  pragma?: Partial<SqlitePragmaConfig>
+): void {
   const cfg = { ...DEFAULT_SQLITE_PRAGMAS, ...(pragma ?? {}) }
   db.pragma(`journal_mode = ${cfg.journal_mode}`)
   db.pragma(`synchronous = ${cfg.synchronous}`)
@@ -68,6 +71,8 @@ export function applySqliteConnectionPragmas(db: Database, pragma?: Partial<Sqli
     throw new Error(`SQLite 外键约束启用失败: PRAGMA foreign_keys = ${fkStatus}`)
   }
   db.pragma(`busy_timeout = ${cfg.busy_timeout}`)
+  // ADR-0086：显式钉死 LIKE 大小写不敏感，与 workspace_directories(path COLLATE NOCASE) 索引保持一致
+  db.pragma('case_sensitive_like = OFF')
   if (typeof cfg.wal_autocheckpoint === 'number') {
     db.pragma(`wal_autocheckpoint = ${cfg.wal_autocheckpoint}`)
   }

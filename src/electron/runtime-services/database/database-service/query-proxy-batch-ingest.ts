@@ -118,10 +118,28 @@ export async function addDirectory(
   }
 
   const now = new Date().toISOString()
+  let canonicalDirPath = dirPath
+  try {
+    canonicalDirPath = fs.realpathSync.native(dirPath)
+  } catch {
+    // 虚拟测试路径或尚未落盘路径回退原路径
+  }
   const stmt = db.prepare(
-    `INSERT INTO workspace_directories (workspace_id, path, name, created_at, modified_at) VALUES (?, ?, ?, ?, ?)`
+    `INSERT OR IGNORE INTO workspace_directories (workspace_id, path, name, created_at, modified_at) VALUES (?, ?, ?, ?, ?)`
   )
-  const result = stmt.run(workspaceId, dirPath, path.basename(dirPath), now, now)
+  const result = stmt.run(
+    workspaceId,
+    canonicalDirPath,
+    path.basename(canonicalDirPath) || canonicalDirPath,
+    now,
+    now
+  )
+  if (result.changes === 0) {
+    const existingRow = db
+      .prepare('SELECT id FROM workspace_directories WHERE path = ? COLLATE NOCASE')
+      .get(canonicalDirPath) as { id: number } | undefined
+    if (existingRow) return existingRow.id
+  }
   return Number(result.lastInsertRowid)
 }
 

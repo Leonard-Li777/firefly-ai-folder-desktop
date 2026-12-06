@@ -126,23 +126,70 @@ export function getExistingBasicData(
 
 export async function resolveEffectiveDirectoryContextForInference(
   parentDir: string,
-  analyzeDirectoryContext: FileProcessorHost['analyzeDirectoryContext']
-): Promise<any> {
-  const rawContext = await analyzeDirectoryContext(parentDir, false)
+  options?: {
+    filePath?: string
+    magikaCategory?: any
+    supportsComplexContextExamples?: boolean
+    cloudAllowFilenameSharing?: boolean
+    workspaceRootPath?: string | null
+    locale?: string
+    db?: any
+  }
+): Promise<import('@firefly/types').EffectiveDirectoryInferenceContext> {
+  const db = options?.db ?? databaseService.db
+
+  // S2 入口 isUnit 硬守卫：最小单元保持既有独立定性通道不回归，严禁注入普通目录锚点
+  if (db) {
+    try {
+      const unitRow = db
+        .prepare('SELECT id FROM file_units WHERE path = ? COLLATE NOCASE LIMIT 1')
+        .get(parentDir) as { id: number } | undefined
+      if (unitRow) {
+        return {
+          effectiveConfig: null,
+          anchor: null,
+          isUnit: true
+        }
+      }
+    } catch {
+      // 查询失败不阻断正常路径
+    }
+  }
+
+  let effectiveConfig: import('@firefly/types').DirectoryContextAnalysis | null = null
   try {
     const { directoryContextService } = await import('../../../main/state')
-    const effectiveConfig = await directoryContextService?.getEffectiveDirectoryConfig(parentDir)
-    if (effectiveConfig) {
-      return effectiveConfig
-    }
+    effectiveConfig =
+      (await directoryContextService?.getEffectiveDirectoryConfig(parentDir)) ?? null
   } catch (err) {
     logger.warn(
       LogCategory.ANALYSIS_QUEUE,
-      `[目录上下文] 解析有效继承配置失败，回退原始上下文: ${parentDir}`,
+      `[目录上下文] 解析有效继承配置失败（仍产出目录语境锚点）: ${parentDir}`,
       err
     )
   }
-  return rawContext
+
+  // ADR-0086：彻底删除对 host.analyzeDirectoryContext 的同步 LLM 调用；
+  // 对普通目录恒返回 { effectiveConfig, anchor }（无规则时 effectiveConfig 可为 null，anchor 恒产出）。
+  const { directoryContextAnchorService } =
+    await import('../../filesystem/directory-context-anchor-service')
+  const anchor = directoryContextAnchorService.resolveDirectoryContextAnchor({
+    dirPath: parentDir,
+    filePath: options?.filePath || parentDir,
+    db,
+    magikaCategory: options?.magikaCategory,
+    effectiveConfig,
+    supportsComplexContextExamples: options?.supportsComplexContextExamples,
+    cloudAllowFilenameSharing: options?.cloudAllowFilenameSharing,
+    workspaceRootPath: options?.workspaceRootPath,
+    locale: options?.locale
+  })
+
+  return {
+    effectiveConfig,
+    anchor,
+    isUnit: false
+  }
 }
 
 export async function applyEffectiveNamingTemplatePostReconciliation(params: {
@@ -261,6 +308,15 @@ export async function applyEffectiveNamingTemplatePostReconciliation(params: {
       `[智能命名模板] 仲裁后渲染命名模板失败: ${filePath}`,
       templateErr
     )
+  } finally {
+    // ADR-0086：文件分析落库出口向上失效目录画像与锚点缓存（含 1000ms 防抖推送）
+    try {
+      const { invalidateDirectoryCaches } =
+        await import('../../filesystem/directory-profile-aggregator')
+      invalidateDirectoryCaches(path.dirname(filePath), 'up')
+    } catch {
+      // 缓存失效非致命，不阻断主流程
+    }
   }
 }
 

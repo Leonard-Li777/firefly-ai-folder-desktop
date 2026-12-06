@@ -373,22 +373,27 @@ export async function runStage3GpuPhase(
   })
 
   let directoryContext: any = null
+  let directoryContextAnchor: import('@firefly/types').DirectoryContextAnchor | null = null
   // 目录上下文在并行流水线中的唯一获取位置：此时 CPU 阶段（stage1/stage2）已结束，
   // 本处位于 AI 阶段（stage3/4）推理之前，符合「CPU 阶段不依赖目录语义」的架构约定。
   try {
     const parentDir = path.dirname(filePath)
     logger.debug(
       LogCategory.ANALYSIS_QUEUE,
-      `[目录上下文] 文件 ${item.name} 开始 AI 分析，优先获取/解析所在父级目录有效配置: ${parentDir}`
+      `[目录上下文] 文件 ${item.name} 开始 AI 分析，获取直接父目录语境锚点与有效配置: ${parentDir}`
     )
-    directoryContext = await resolveEffectiveDirectoryContextForInference(
-      parentDir,
-      host.analyzeDirectoryContext
-    )
+    const resolvedDirCtx = await resolveEffectiveDirectoryContextForInference(parentDir, {
+      filePath,
+      magikaCategory: existingBasicData.category || null,
+      workspaceRootPath: rootWorkspaceDir?.path,
+      locale: language
+    })
+    directoryContext = resolvedDirCtx.effectiveConfig
+    directoryContextAnchor = resolvedDirCtx.anchor
   } catch (dirCtxError) {
     logger.warn(
       LogCategory.ANALYSIS_QUEUE,
-      `[目录上下文] GPU阶段预获取父级目录上下文失败: ${filePath}`,
+      `[目录上下文] GPU阶段预获取父级目录语境锚点失败: ${filePath}`,
       dirCtxError
     )
   }
@@ -422,6 +427,7 @@ export async function runStage3GpuPhase(
       {
         language,
         directoryContext,
+        directoryContextAnchor,
         magikaCategory: existingBasicData.category || null,
         isSpeedy,
         initialStage,
@@ -447,6 +453,7 @@ export async function runStage3GpuPhase(
       {
         language,
         directoryContext,
+        directoryContextAnchor,
         magikaCategory: existingBasicData.category || null,
         isSpeedy,
         initialStage,

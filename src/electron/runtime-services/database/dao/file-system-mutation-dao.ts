@@ -11,6 +11,7 @@
  *  - 前缀移动按原生 `isSubPath` 判定子路径归属，禁止 `path.sep` 转换后比对。
  */
 import Database from 'better-sqlite3'
+import fs from 'node:fs'
 import path from 'node:path'
 import { LogCategory, logger, isSubPath, stripTrailingSlash, isPathEqual } from '@firefly/shared'
 import { FtsProjectionService } from '../fts-projection'
@@ -34,18 +35,30 @@ export class FileSystemMutationDao {
    * @param workspaceId 工作区 ID（创建目录时归属）
    */
   resolveOrCreateDirectory(newDir: string, workspaceId: number): number | null {
+    let canonicalDir = newDir
+    try {
+      canonicalDir = fs.realpathSync.native(newDir)
+    } catch {
+      // 测试路径或已移除目录安全回退原路径
+    }
     const existing = this.db
-      .prepare('SELECT id FROM workspace_directories WHERE path = ?')
-      .get(newDir) as { id: number } | undefined
+      .prepare('SELECT id FROM workspace_directories WHERE path = ? COLLATE NOCASE')
+      .get(canonicalDir) as { id: number } | undefined
     if (existing) return existing.id
 
     // 目录记录不存在：创建（与 addDirectory 语义一致，幂等复用）
     const info = this.db
       .prepare(
-        `INSERT INTO workspace_directories (workspace_id, path, name)
+        `INSERT OR IGNORE INTO workspace_directories (workspace_id, path, name)
          VALUES (?, ?, ?)`
       )
-      .run(workspaceId, newDir, path.basename(newDir) || newDir)
+      .run(workspaceId, canonicalDir, path.basename(canonicalDir) || canonicalDir)
+    if (info.changes === 0) {
+      const row = this.db
+        .prepare('SELECT id FROM workspace_directories WHERE path = ? COLLATE NOCASE')
+        .get(canonicalDir) as { id: number } | undefined
+      if (row) return row.id
+    }
     return Number(info.lastInsertRowid)
   }
 
