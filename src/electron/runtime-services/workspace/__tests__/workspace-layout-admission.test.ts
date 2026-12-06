@@ -75,7 +75,8 @@ describe('WorkspaceAdmissionService defaultLayout Admission & Strategy Merge Alg
 
     // 播种两个工作流：
     // 1. 摄影流 (继承 PHOTO_GALLERY: 'tri')
-    db.prepare(`
+    db.prepare(
+      `
       INSERT INTO local_workflows (id, name, version, persona, category, source, status, workspace_config)
       VALUES (
         'builtin.workflow.photography-raw',
@@ -87,10 +88,12 @@ describe('WorkspaceAdmissionService defaultLayout Admission & Strategy Merge Alg
         'published',
         '{"schemaVersion":1,"status":"ready","policyVersion":1,"presetVersion":2,"workflowId":"builtin.workflow.photography-raw","defaultLayout":"tri","customExcludeRules":[],"customIncludeRules":[],"baseAIConfig":{}}'
       )
-    `).run()
+    `
+    ).run()
 
     // 2. 宠物成长相册 (显式重载为 'all-row')
-    db.prepare(`
+    db.prepare(
+      `
       INSERT INTO local_workflows (id, name, version, persona, category, source, status, workspace_config)
       VALUES (
         'builtin.workflow.pet-care-diary',
@@ -102,7 +105,8 @@ describe('WorkspaceAdmissionService defaultLayout Admission & Strategy Merge Alg
         'published',
         '{"schemaVersion":1,"status":"ready","policyVersion":1,"presetVersion":2,"workflowId":"builtin.workflow.pet-care-diary","defaultLayout":"all-row","customExcludeRules":[],"customIncludeRules":[],"baseAIConfig":{}}'
       )
-    `).run()
+    `
+    ).run()
 
     // 插入初始工作区 (未绑定状态)
     const initialConfig: WorkspaceConfigReady = {
@@ -115,10 +119,12 @@ describe('WorkspaceAdmissionService defaultLayout Admission & Strategy Merge Alg
       baseAIConfig: {} as any,
       configuredAt: Date.now()
     }
-    db.prepare(`
+    db.prepare(
+      `
       INSERT INTO workspaces (workspace_id, path, name, workspace_config, bound_workflow_id)
       VALUES (1, '/test/path', '测试工作区', ?, NULL)
-    `).run(JSON.stringify(initialConfig))
+    `
+    ).run(JSON.stringify(initialConfig))
 
     service = new WorkspaceAdmissionService({
       db,
@@ -141,7 +147,9 @@ describe('WorkspaceAdmissionService defaultLayout Admission & Strategy Merge Alg
     expect(res.policyVersion).toBeGreaterThan(0)
     expect(res.appliedConfig?.defaultLayout).toBe(LAYOUT_KEYS.TRI)
 
-    const row = db.prepare('SELECT workspace_config, bound_workflow_id FROM workspaces WHERE workspace_id = 1').get() as any
+    const row = db
+      .prepare('SELECT workspace_config, bound_workflow_id FROM workspaces WHERE workspace_id = 1')
+      .get() as any
     expect(row.bound_workflow_id).toBe('builtin.workflow.photography-raw')
     const config = JSON.parse(row.workspace_config) as WorkspaceConfigReady
     expect(config.defaultLayout).toBe(LAYOUT_KEYS.TRI)
@@ -156,7 +164,9 @@ describe('WorkspaceAdmissionService defaultLayout Admission & Strategy Merge Alg
     expect(res.policyVersion).toBeGreaterThan(0)
     expect(res.appliedConfig?.defaultLayout).toBe(LAYOUT_KEYS.ALL_ROW)
 
-    const row = db.prepare('SELECT workspace_config, bound_workflow_id FROM workspaces WHERE workspace_id = 1').get() as any
+    const row = db
+      .prepare('SELECT workspace_config, bound_workflow_id FROM workspaces WHERE workspace_id = 1')
+      .get() as any
     expect(row.bound_workflow_id).toBe('builtin.workflow.pet-care-diary')
     const config = JSON.parse(row.workspace_config) as WorkspaceConfigReady
     expect(config.defaultLayout).toBe(LAYOUT_KEYS.ALL_ROW)
@@ -171,7 +181,9 @@ describe('WorkspaceAdmissionService defaultLayout Admission & Strategy Merge Alg
     expect(res.policyVersion).toBeGreaterThan(0)
     expect(res.appliedConfig?.defaultLayout).toBe(LAYOUT_KEYS.ALL_ROW)
 
-    const row = db.prepare('SELECT workspace_config, bound_workflow_id FROM workspaces WHERE workspace_id = 1').get() as any
+    const row = db
+      .prepare('SELECT workspace_config, bound_workflow_id FROM workspaces WHERE workspace_id = 1')
+      .get() as any
     expect(row.bound_workflow_id).toBeNull()
     const config = JSON.parse(row.workspace_config) as WorkspaceConfigReady
     expect(config.defaultLayout).toBe(LAYOUT_KEYS.ALL_ROW)
@@ -187,7 +199,9 @@ describe('WorkspaceAdmissionService defaultLayout Admission & Strategy Merge Alg
     expect(res.policyVersion).toBeGreaterThan(0)
     expect(res.appliedConfig?.defaultLayout).toBe(LAYOUT_KEYS.PIN_LIST_TOP)
 
-    const row = db.prepare('SELECT workspace_config FROM workspaces WHERE workspace_id = 1').get() as any
+    const row = db
+      .prepare('SELECT workspace_config FROM workspaces WHERE workspace_id = 1')
+      .get() as any
     const config = JSON.parse(row.workspace_config) as WorkspaceConfigReady
     expect(config.defaultLayout).toBe(LAYOUT_KEYS.PIN_LIST_TOP)
   })
@@ -204,8 +218,67 @@ describe('WorkspaceAdmissionService defaultLayout Admission & Strategy Merge Alg
     expect(res.policyVersion).toBeGreaterThan(0)
     expect(res.appliedConfig?.defaultLayout).toBe(LAYOUT_KEYS.TRI)
 
-    const row = db.prepare('SELECT workspace_config FROM workspaces WHERE workspace_id = 1').get() as any
+    const row = db
+      .prepare('SELECT workspace_config FROM workspaces WHERE workspace_id = 1')
+      .get() as any
     const config = JSON.parse(row.workspace_config) as WorkspaceConfigReady
     expect(config.defaultLayout).toBe(LAYOUT_KEYS.TRI)
+  })
+
+  it('存量 presetVersion=2 绑定工作区在首读升级至 v3 时，自动回填工作流默认提示词且保留用户 overrides', () => {
+    // 模拟已刷新的 v3 工作流模板（含默认提示词）
+    db.prepare(
+      `
+      UPDATE local_workflows
+      SET workspace_config = ?
+      WHERE id = 'builtin.workflow.photography-raw'
+    `
+    ).run(
+      JSON.stringify({
+        schemaVersion: 1,
+        status: 'ready',
+        policyVersion: 1,
+        presetVersion: 3,
+        workflowId: 'builtin.workflow.photography-raw',
+        defaultLayout: 'tri',
+        customExcludeRules: [],
+        customIncludeRules: [],
+        baseAIConfig: {
+          qualityScorePrompt: '侧重画面清晰度、构图与光影层次',
+          tagGenerationPrompt: '优先提炼拍摄场景与主体人物'
+        }
+      })
+    )
+
+    // 模拟存量 v2 工作区（baseAIConfig 缺少默认提示词，但用户有其它自定义 override）
+    db.prepare(
+      `
+      UPDATE workspaces
+      SET bound_workflow_id = 'builtin.workflow.photography-raw',
+          workspace_config = ?
+      WHERE workspace_id = 1
+    `
+    ).run(
+      JSON.stringify({
+        schemaVersion: 1,
+        status: 'ready',
+        policyVersion: 2,
+        presetVersion: 2,
+        workflowId: 'builtin.workflow.photography-raw',
+        defaultLayout: 'tri',
+        customExcludeRules: [],
+        customIncludeRules: [],
+        baseAIConfig: { analysisMode: 'full', videoQuotaMax: 16 },
+        overrides: { videoQuotaMax: 40 },
+        configuredAt: Date.now()
+      })
+    )
+
+    const upgraded = service.ensureBaselineVersion(1)
+    expect(upgraded).not.toBeNull()
+    expect((upgraded as any).presetVersion).toBe(3)
+    expect(upgraded?.baseAIConfig.qualityScorePrompt).toBe('侧重画面清晰度、构图与光影层次')
+    expect(upgraded?.baseAIConfig.tagGenerationPrompt).toBe('优先提炼拍摄场景与主体人物')
+    expect(upgraded?.overrides?.videoQuotaMax).toBe(40)
   })
 })

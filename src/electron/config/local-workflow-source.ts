@@ -20776,13 +20776,13 @@ export function validateWorkflowMediaConsistency(
   }
 }
 
-/** 官方工作流预设版本号：v2 = 7 大画像簇个性化基线（§6.1 SLICE-03） */
-export const CURRENT_WORKFLOW_PRESET_VERSION = 2
+/** 官方工作流预设版本号：v2 = 7 大画像簇个性化基线（§6.1 SLICE-03）；v3 = 补齐工作目录级默认提示词基线（§9） */
+export const CURRENT_WORKFLOW_PRESET_VERSION = 3
 
 /**
  * 组装单套工作流就绪配置：
  * 继承链 = getWorkflowAiPresets()[def.aiPresetKey] ➔ def.aiOverrides ➔ applyExtensionWeightsMediaGate
- * ➔ validateWorkflowMediaConsistency ➔ 烘焙携带 presetVersion: 2 的 WorkspaceConfigReady
+ * ➔ validateWorkflowMediaConsistency ➔ 烘焙携带 presetVersion: CURRENT_WORKFLOW_PRESET_VERSION 的 WorkspaceConfigReady
  * namingPattern / namingTemplate 由顶层字段权威承载，derivedSnapshot 已彻底删除。
  */
 const buildWorkspaceConfig = (
