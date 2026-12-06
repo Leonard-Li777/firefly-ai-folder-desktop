@@ -174,7 +174,11 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
     setGenerating(true)
     setStopping(false)
     try {
-      const res = await api.generateDirectoryPolicyPack(dirPath, signalId)
+      const res = await api.generateDirectoryPolicyPack(
+        dirPath,
+        signalId,
+        activeLanguage || 'zh-CN'
+      )
       if (res?.success && res.pack) setRawText(JSON.stringify(res.pack, null, 2))
       else setEngineError(mapPolicyEngineError(t, res?.errorCode))
     } catch {
