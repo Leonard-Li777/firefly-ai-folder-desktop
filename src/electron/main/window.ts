@@ -560,9 +560,12 @@ export const createMainWindow = (): BrowserWindow => {
         const currentDir = await (databaseService as any).getCurrentWorkspaceDirectory()
         if (!currentDir?.path || hasDimensionGroupsBeenTriggered()) return
         const wsId = currentDir.workspace_id ?? currentDir.id
+        const currentLanguage =
+          ConfigOrchestrator.getInstance().getValue<string>('DEFAULT_LANGUAGE') || 'zh-CN'
         await virtualDirectoryService.getDimensionGroups({
           workspaceDirectoryPath: currentDir.path,
           ...(wsId !== undefined ? { workspaceId: wsId } : {}),
+          language: currentLanguage,
           removeEmptyTags: true,
           _isIdleWarmup: true
         } as any)
