@@ -29,6 +29,7 @@ import {
   buildSubtreeLikePattern,
   escapeSqlLikeLiteral,
   getCanonicalConceptName,
+  getFileCategory,
   logger,
   normalizeForCache,
   normalizeProfileCategoryKey
@@ -406,6 +407,7 @@ export class DirectoryProfileAggregator {
       latestMs: number | null
       fileTypeDistribution: Record<string, number>
       topTags: DirectoryProfileTopTag[]
+      sampledStems: string[]
       boundWorkflow: { id: string; name: string } | null
     } | null = null
 
@@ -430,12 +432,17 @@ export class DirectoryProfileAggregator {
           )
           .get(dirPath) as { id: string; name: string } | undefined
 
-        // 单次遍历同时完成 counts + timeRange + totalSizeBytes + fileTypeDistribution，减少 10k 文件子树一半扫描耗时
+        // 单次遍历同时完成 counts + timeRange + totalSizeBytes + fileTypeDistribution
+        // 未分析文件 f.file_group 为 NULL 时，退回按 wf.name 扩展名分组再经 getFileCategory 精确归类，避免全落入 other
         const groupRows = db
           .prepare(
             `${SUBTREE_DIRS_CTE_SQL}
              SELECT
-               COALESCE(f.file_group, 'other') AS fileGroup,
+               CASE
+                 WHEN f.file_group IS NOT NULL AND f.file_group != '' THEN f.file_group
+                 WHEN INSTR(wf.name, '.') > 0 THEN '__ext:' || LOWER(REPLACE(wf.name, RTRIM(wf.name, REPLACE(wf.name, '.', '')), ''))
+                 ELSE 'other'
+               END AS fileGroup,
                COUNT(1) AS totalCount,
                COALESCE(SUM(CASE WHEN wf.is_analyzed = 1 THEN 1 ELSE 0 END), 0) AS analyzedCount,
                COALESCE(SUM(COALESCE(wf.file_size, 0)), 0) AS totalSizeBytes,
@@ -445,7 +452,7 @@ export class DirectoryProfileAggregator {
              JOIN sub ON wf.directory_id = sub.id
              LEFT JOIN files f ON f.file_fingerprint = wf.file_fingerprint
              WHERE wf.is_ignored = 0
-             GROUP BY COALESCE(f.file_group, 'other')`
+             GROUP BY 1`
           )
           .all(dirPath, likePattern) as Array<{
           fileGroup: string
@@ -476,7 +483,11 @@ export class DirectoryProfileAggregator {
             const l = Number(row.latestMs)
             if (latestMs === null || l > latestMs) latestMs = l
           }
-          const normKey = normalizeProfileCategoryKey(row.fileGroup)
+          const rawGroup = row.fileGroup || 'other'
+          const resolvedGroup = rawGroup.startsWith('__ext:')
+            ? getFileCategory(`f.${rawGroup.slice(6)}`)
+            : rawGroup
+          const normKey = normalizeProfileCategoryKey(resolvedGroup)
           fileTypeDistribution[normKey] = (fileTypeDistribution[normKey] ?? 0) + cnt
         }
 
@@ -490,9 +501,36 @@ export class DirectoryProfileAggregator {
             latestMs: null,
             fileTypeDistribution: {},
             topTags: [],
+            sampledStems: [],
             boundWorkflow: boundWorkflowRow ?? null
           }
         }
+
+        // 采样最多 12 条代表性文件名词干（去扩展名、不含路径），供外部 AI 规则定制与模板预览使用
+        const sampleRows = db
+          .prepare(
+            `${SUBTREE_DIRS_CTE_SQL}
+             SELECT wf.name AS fileName, f.smart_name AS smartName
+             FROM workspace_files wf
+             JOIN sub ON wf.directory_id = sub.id
+             LEFT JOIN files f ON f.file_fingerprint = wf.file_fingerprint
+             WHERE wf.is_ignored = 0
+             ORDER BY wf.mtime_ms DESC, wf.id ASC
+             LIMIT 12`
+          )
+          .all(dirPath, likePattern) as Array<{ fileName?: string; smartName?: string | null }>
+
+        const sampledStems = Array.from(
+          new Set(
+            sampleRows
+              .map(r => {
+                const raw =
+                  (r.smartName && r.smartName.trim()) || (r.fileName && r.fileName.trim()) || ''
+                return raw ? path.parse(raw).name.trim() : ''
+              })
+              .filter(Boolean)
+          )
+        ).slice(0, 12)
 
         let topTags: DirectoryProfileTopTag[] = []
         if (analyzedFileCount > 0) {
@@ -549,6 +587,7 @@ export class DirectoryProfileAggregator {
           latestMs,
           fileTypeDistribution,
           topTags,
+          sampledStems,
           boundWorkflow: boundWorkflowRow ?? null
         }
       }
@@ -578,6 +617,7 @@ export class DirectoryProfileAggregator {
           : {}),
         boundWorkflow: dbSnapshot.boundWorkflow,
         topTags: dbSnapshot.topTags,
+        ...(dbSnapshot.sampledStems.length > 0 ? { sampledStems: dbSnapshot.sampledStems } : {}),
         updatedAt: new Date().toISOString()
       }
 
