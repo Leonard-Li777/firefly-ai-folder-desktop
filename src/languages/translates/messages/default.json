@@ -540,30 +540,6 @@
       "ru-RU": "8a80b445"
     }
   },
-  "Firefly 官方": {
-    "en-US": "Firefly Official",
-    "es-ES": "Firefly Oficial",
-    "ar-EG": "Firefly الرسمي",
-    "pt-PT": "Firefly Oficial",
-    "ru-RU": "Firefly Официальный",
-    "ja-JP": "Firefly 公式",
-    "de-DE": "Firefly Offiziell",
-    "fr-FR": "Firefly Officiel",
-    "ko-KR": "Firefly 공식",
-    "$files": ["src/electron/runtime-services/database/database.ts(41792-41806)"],
-    "$id": 22920,
-    "$reviewed": {
-      "ar-EG": "4fdebf47",
-      "de-DE": "5647be9f",
-      "en-US": "5a6b18d0",
-      "es-ES": "f0f47c04",
-      "fr-FR": "acfce483",
-      "ja-JP": "dbd127b0",
-      "ko-KR": "38b0b6fb",
-      "pt-PT": "f0f47c04",
-      "ru-RU": "2fa6a640"
-    }
-  },
   "通用文件收纳与分类体系": {
     "en-US": "Universal document storage and classification system",
     "es-ES": "Sistema universal de almacenamiento y clasificación de documentos.",
@@ -940,6 +916,30 @@
       "ko-KR": "a91235de",
       "pt-PT": "3c3c3420",
       "ru-RU": "26362a58"
+    }
+  },
+  "Firefly 官方": {
+    "en-US": "Firefly Official",
+    "es-ES": "Firefly Oficial",
+    "ar-EG": "Firefly الرسمي",
+    "pt-PT": "Firefly Oficial",
+    "ru-RU": "Firefly Официальный",
+    "ja-JP": "Firefly 公式",
+    "de-DE": "Firefly Offiziell",
+    "fr-FR": "Firefly Officiel",
+    "ko-KR": "Firefly 공식",
+    "$files": ["src/electron/runtime-services/database/database.ts(41792-41806)"],
+    "$id": 22920,
+    "$reviewed": {
+      "ar-EG": "4fdebf47",
+      "de-DE": "5647be9f",
+      "en-US": "5a6b18d0",
+      "es-ES": "f0f47c04",
+      "fr-FR": "acfce483",
+      "ja-JP": "dbd127b0",
+      "ko-KR": "38b0b6fb",
+      "pt-PT": "f0f47c04",
+      "ru-RU": "2fa6a640"
     }
   },
   "正在处理中，请等待当前任务完成": {
