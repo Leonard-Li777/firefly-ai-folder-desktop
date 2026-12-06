@@ -7,7 +7,11 @@ const here = path.dirname(fileURLToPath(import.meta.url))
 const ipcSource =
   fs.readFileSync(path.resolve(here, '..', 'virtual-directory.ts'), 'utf-8') +
   '\n' +
-  fs.readFileSync(path.resolve(here, '..', 'virtual-directory-reorganize-ipc.ts'), 'utf-8')
+  fs.readFileSync(path.resolve(here, '..', 'virtual-directory-reorganize-ipc.ts'), 'utf-8') +
+  '\n' +
+  fs.readFileSync(path.resolve(here, '..', 'virtual-directory-organize-ipc.ts'), 'utf-8') +
+  '\n' +
+  fs.readFileSync(path.resolve(here, '..', 'virtual-directory-context-and-batch-ipc.ts'), 'utf-8')
 
 describe('虚拟目录与批量整理 IPC 容量与用户选择权契约测试', () => {
   it('smart-cluster-hac 动态读取配置中心 ORGANIZE_CAPACITY_LIMIT 并在超限时告警，遵从用户选择继续执行而不硬拦截', () => {

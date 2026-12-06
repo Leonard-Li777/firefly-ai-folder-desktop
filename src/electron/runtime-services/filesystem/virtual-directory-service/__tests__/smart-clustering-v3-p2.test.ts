@@ -347,7 +347,10 @@ describe('Smart Clustering V3 P2 (T9 / AC-9 质心固化与增量自动归档闭
 
       // 校验 Renderer → IPC 透传锚点存在，杜绝 UI 保存链路丢失 intentConfig
       const desktopSrc = path.resolve(__dirname, '../../../../..')
-      const ipcSrc = fs.readFileSync(path.join(desktopSrc, 'electron/main/ipc-handlers/virtual-directory.ts'), 'utf8')
+      const ipcSrc =
+        fs.readFileSync(path.join(desktopSrc, 'electron/main/ipc-handlers/virtual-directory.ts'), 'utf8') +
+        '\n' +
+        fs.readFileSync(path.join(desktopSrc, 'electron/main/ipc-handlers/virtual-directory-organize-ipc.ts'), 'utf8')
       const organizeSrc = fs.readFileSync(path.join(desktopSrc, 'renderer/components/file-explorer/Organize/index.tsx'), 'utf8')
       const viewSrc = fs.readFileSync(
         path.join(desktopSrc, 'renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx'),
