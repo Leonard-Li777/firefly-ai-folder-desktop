@@ -1,0 +1,356 @@
+/**
+ * 混合检索融合排序与结果组装模块（Ranking & Assembly）
+ * apps/desktop/src/electron/runtime-services/filesystem/virtual-directory-service/hybrid-ranking-and-assembly.ts
+ *
+ * 自 HybridSearchArbiter.ts 物理拆出：
+ * - 加权 RRF 排序候选构建（buildRankedCandidates）
+ * - 真实目录 FS 未分析命中去重组装（buildUnanalyzedHits）
+ * - 真实目录 FS 快速文件名检索（queryFastFs）
+ * - 基础过滤条件交集筛选（filterMembersFromBase）
+ * - 文件名映射批量加载（queryNameMap）
+ *
+ * 核心不变量：保持 exactMinScore 分页前精确过滤、未就绪 searchFastFs 0ms 降级 FTS5 不累计熔断。
+ */
+
+import type Database from 'better-sqlite3'
+import {
+  LogCategory,
+  logger,
+  normalizeForCache,
+  analyzeSearchQuery,
+  getSearchStopwordsSet
+} from '@firefly/shared'
+import { omniClient, type OmniSearchFsItem } from '../../../services/omni-client'
+import { omniService } from '../../system/omni-service'
+import {
+  HYBRID_SEARCH_RRF_K,
+  HYBRID_SEARCH_WEIGHTS,
+  MIN_GENERIC_VECTOR_SCORE,
+  MIN_CLIP_VECTOR_SCORE,
+  type ResolvedSearchThresholds,
+  HYBRID_SEARCH_WEIGHTS_WITH_PINYIN
+} from './hybrid-search-constants'
+import { weightedRrfScore, computeNameBoost } from './fusion'
+import type {
+  HybridRankedCandidate,
+  HybridSearchHost,
+  HybridUnanalyzedHit,
+  NameMapEntry,
+  PinyinVerifyHit,
+  VectorMatch
+} from './hybrid-search-host'
+
+export interface BuildRankedCandidatesOptions {
+  keyword: string
+  ftsRankMap: Map<string, number>
+  exactRankMap: Map<string, number>
+  vecRankMap: Map<
+    string,
+    {
+      rank: number
+      score: number
+      matchedChunk?: VectorMatch['matchedChunk']
+      matchedChunks?: VectorMatch['matchedChunks']
+    }
+  >
+  /** 工单 12：CLIP 文本第 5 路候选（fingerprint → rank/score） */
+  clipRankMap?: Map<string, { rank: number; score: number }>
+  /** 拼音正排索引第 6 路候选（fingerprint → bm25 排名） */
+  pinyinRankMap?: Map<string, number>
+  /** 拼音路校验回填结果（fingerprint → 音节边界对齐的中文命中词），供高亮与回显 */
+  pinyinVerifyMap?: Map<string, PinyinVerifyHit>
+  existingNameMap?: Map<string, NameMapEntry>
+  /** 本轮检索解析后的多通道联动门限（省略时回退默认标定常量） */
+  thresholds?: ResolvedSearchThresholds
+}
+
+/**
+ * 内部构建加权 RRF 排序候选
+ */
+export function buildRankedCandidates(
+  host: HybridSearchHost,
+  opts: BuildRankedCandidatesOptions
+): {
+  candidates: HybridRankedCandidate[]
+  nameMap: Map<string, NameMapEntry>
+} {
+  const {
+    keyword,
+    ftsRankMap,
+    exactRankMap,
+    vecRankMap,
+    clipRankMap,
+    pinyinRankMap,
+    pinyinVerifyMap,
+    existingNameMap,
+    thresholds
+  } = opts
+  const effectiveGenericThreshold = thresholds?.genericVector ?? MIN_GENERIC_VECTOR_SCORE
+  const effectiveClipThreshold = thresholds?.clipVector ?? MIN_CLIP_VECTOR_SCORE
+  const fpSet = new Set<string>()
+  for (const fp of ftsRankMap.keys()) fpSet.add(fp)
+  for (const fp of vecRankMap.keys()) fpSet.add(fp)
+  for (const fp of exactRankMap.keys()) fpSet.add(fp)
+  // 工单 12：CLIP 命中的指纹必须并入 fpSet，否则 nameMap 不会为它们补全名称
+  if (clipRankMap) for (const fp of clipRankMap.keys()) fpSet.add(fp)
+  // 拼音第 6 路同理：不回填 nameMap 会导致 Phase 1 回调缺名称
+  if (pinyinRankMap) for (const fp of pinyinRankMap.keys()) fpSet.add(fp)
+
+  let nameMap: Map<string, NameMapEntry>
+  if (existingNameMap) {
+    nameMap = new Map(existingNameMap)
+    const missingFps = Array.from(fpSet).filter(fp => !nameMap.has(fp))
+    if (missingFps.length > 0) {
+      const deltaMap = host.queryNameMap(missingFps)
+      for (const [k, v] of deltaMap) nameMap.set(k, v)
+    }
+  } else {
+    nameMap = host.queryNameMap(Array.from(fpSet))
+  }
+
+  // Spec v1.4 §3.2：高频词仅禁止单独 OR 召回，仍参与文件名精排加分，故此处有意不传 highFreqTerms
+  const analyzedForNameBoost = analyzeSearchQuery(keyword, {
+    extraStopwords: getSearchStopwordsSet()
+  })
+  const candidates: HybridRankedCandidate[] = []
+  for (const fp of fpSet) {
+    const ftsRank = ftsRankMap.get(fp)
+    const vec = vecRankMap.get(fp)
+    const exactRank = exactRankMap.get(fp)
+    const clip = clipRankMap?.get(fp)
+    // §5.3-4：未通过音节边界校验的候选（跨音节假阳性 / 超出 Top-30 回填限额）不得加权、不计 literal——
+    // 假阳性在索引侧必然被 trigram 召回，但校验层按音节边界硬约束判负时其拼音贡献必须剥离
+    const pinyinRank = pinyinVerifyMap?.get(fp) ? pinyinRankMap?.get(fp) : undefined
+    const { name, smartName } = nameMap.get(fp) ?? {}
+    const nameBoost = computeNameBoost(name, smartName, keyword, analyzedForNameBoost)
+    // 防倒挂公理 B-H2：拼音回填词（如「科幻小说」经 fzf 拼音首字母匹配「khxs」）会给
+    // smart_name 路径产生 ~0.95 的 nameBoost，正好 ≥ 0.85 从而绕过下方 isExpandedNonLiteral
+    // 闸口（闸口看的是 nameBoost < 0.85），导致拼音候选拿无阻尼高分反超物理原词。
+    // 物理原词命中（如 khxs.txt）是 authoritative 全串包含；拼音回填是派生（derived）。
+    // 因此闸口改用只对物理 name 计算的 physicsNameBoost——smart_name 承载的拼音回填不再
+    // 把候选抬过闸口，物理原词在任何通道叠加下稳居首位。
+    const physicsNameBoost = computeNameBoost(name, undefined, keyword, analyzedForNameBoost)
+
+    // 防倒挂公理：若由拼音路召回（拼音索引实际命中），但文件物理名称并未匹配原词（nameBoost < 0.85），
+    // 1. 对其向量与 FTS 贡献同步施加安全阻尼 alpha_expand = 0.50；
+    // 2. 施加数学天花板 maxScoreCap = (HYBRID_SEARCH_WEIGHTS.name * 0.82) / (HYBRID_SEARCH_RRF_K + 1)，
+    //    确保原词物理文件名命中（如 khxs.txt，nameBoost >= 0.85）在任何通道叠加下总分绝对第一。
+    // 闸条件以「拼音索引实际命中」为准（R1 盲审 B-H1）：planner 无词库、无法凭输入形态区分拼音串与
+    // 英文词，若按 plan.isPinyin 判定，则 budget/docker 等零命中的纯英文查询也会被阻尼+封顶，
+    // 违反 §5.4「英文查询既有语义检索完全不受影响」——零命中时不存在拼音路候选，阻尼前提不成立。
+    const isExpandedNonLiteral =
+      pinyinRankMap !== undefined && pinyinRankMap.size > 0 && physicsNameBoost < 0.85
+    const vectorDamping = isExpandedNonLiteral ? 0.5 : 1.0
+    const ftsDamping = isExpandedNonLiteral ? 0.5 : 1.0
+    const maxScoreCap = isExpandedNonLiteral
+      ? (HYBRID_SEARCH_WEIGHTS.name * 0.82) / (HYBRID_SEARCH_RRF_K + 1)
+      : undefined
+
+    // 拼音路命中是字面等价命中（索引侧拼音串即原文拼音），计入 literal 依据，
+    // 避免纯拼音召回的候选被「纯向量假阳性」门限误杀
+    const hasLiteral =
+      exactRank !== undefined ||
+      ftsRank !== undefined ||
+      pinyinRank !== undefined ||
+      nameBoost >= 0.85
+    // 工单 12：CLIP 命中只有达到准入分才算「有语义依据」，否则等同未命中，
+    // 避免引擎端阈值被绕过（desktop 侧不做后过滤，只做准入判定）
+    const hasClip = clip !== undefined && clip.score >= effectiveClipThreshold
+    // 纯向量假阳性过滤：如果一个文件完全没有字面匹配（无 FTS、无 exact、无文件名命中）、
+    // 无 CLIP 准入命中，且无有效时序切片命中，向量得分又低于 effectiveGenericThreshold，
+    // 坚决不参与排序，防止假阳性污染
+    if (!hasLiteral && !hasClip && (!vec?.matchedChunks || vec.matchedChunks.length === 0)) {
+      if (!vec?.score || vec.score < effectiveGenericThreshold) {
+        continue
+      }
+    }
+
+    candidates.push({
+      fileFingerprint: fp,
+      ftsRank,
+      vecRank: vec?.rank,
+      exactRank,
+      vecScore: vec?.score,
+      // 工单 12：clipScore 只落到 clipScore，**绝不写入 vecScore**
+      clipRank: hasClip ? clip!.rank : undefined,
+      clipScore: hasClip ? clip!.score : undefined,
+      pinyinRank,
+      // 校验回填命中词：仅音节边界对齐的候选有回填词（假阳性/超限额候选的拼音贡献已在上面剥离）
+      matchedPinyinText: pinyinVerifyMap?.get(fp)?.matchedText,
+      nameBoost,
+      score: weightedRrfScore(
+        {
+          ftsRank,
+          vecRank: vec?.rank,
+          nameBoost,
+          exactRank,
+          vecScore: vec?.score,
+          vectorDamping,
+          ftsDamping,
+          maxScoreCap,
+          clipRank: hasClip ? clip!.rank : undefined,
+          pinyinRank
+        },
+        HYBRID_SEARCH_WEIGHTS_WITH_PINYIN
+      ),
+      hasLiteral,
+      matchedChunk: vec?.matchedChunk,
+      matchedChunks: vec?.matchedChunks
+    })
+  }
+  candidates.sort((a, b) => {
+    const diff = b.score - a.score
+    if (diff !== 0) return diff
+    const exactDiff =
+      (a.exactRank ?? Number.MAX_SAFE_INTEGER) - (b.exactRank ?? Number.MAX_SAFE_INTEGER)
+    if (exactDiff !== 0) return exactDiff
+    const nameDiff = b.nameBoost - a.nameBoost
+    if (nameDiff !== 0) return nameDiff
+    const aMin = Math.min(
+      a.ftsRank ?? Number.MAX_SAFE_INTEGER,
+      a.vecRank ?? Number.MAX_SAFE_INTEGER
+    )
+    const bMin = Math.min(
+      b.ftsRank ?? Number.MAX_SAFE_INTEGER,
+      b.vecRank ?? Number.MAX_SAFE_INTEGER
+    )
+    if (aMin !== bMin) return aMin - bMin
+    return a.fileFingerprint.localeCompare(b.fileFingerprint)
+  })
+  return { candidates, nameMap }
+}
+
+/**
+ * 内部构建 FS 未分析命中去重列表
+ */
+export function buildUnanalyzedHits(opts: {
+  fsResult: OmniSearchFsItem[] | null
+  candidates: HybridRankedCandidate[]
+  nameMap: Map<string, NameMapEntry>
+  poolSize: number
+}): HybridUnanalyzedHit[] {
+  const { fsResult, candidates, nameMap, poolSize } = opts
+  if (!fsResult || !fsResult.length) return []
+  const unanalyzedHits: HybridUnanalyzedHit[] = []
+  const seenFp = new Set(candidates.map(c => c.fileFingerprint))
+  const seenPath = new Set<string>()
+  for (const c of candidates) {
+    const p = nameMap.get(c.fileFingerprint)?.path
+    if (p) seenPath.add(normalizeForCache(p))
+  }
+  for (const hit of fsResult) {
+    if (!hit || !hit.path || !hit.name) continue
+    if (hit.fileFingerprint && seenFp.has(hit.fileFingerprint)) continue
+    const key = normalizeForCache(hit.path)
+    if (seenPath.has(key)) continue
+    seenFp.add(hit.fileFingerprint ?? '')
+    seenPath.add(key)
+    unanalyzedHits.push({
+      path: hit.path,
+      name: hit.name,
+      fileFingerprint: hit.fileFingerprint ?? undefined
+    })
+    if (unanalyzedHits.length >= poolSize) break
+  }
+  return unanalyzedHits
+}
+
+/** 真实目录 FS 快速文件名检索（返回 null 表示失败/熔断/未启用） */
+export async function queryFastFs(
+  host: HybridSearchHost,
+  workspaceDirectoryPath: string,
+  keyword: string,
+  poolSize: number
+): Promise<OmniSearchFsItem[] | null> {
+  if (host.fsBreaker.isOpen) return null
+  if (!host.networkSignals) return []
+  // 引擎未就绪属于常态冷启动/预热，非网络异常，静默预热且不计入熔断器失败，防止误触发 30s 熔断
+  if (omniService.isReady?.() === false) {
+    void omniClient.searchFastFs(workspaceDirectoryPath, keyword, poolSize)
+    return null
+  }
+  try {
+    const resp = await omniClient.searchFastFs(workspaceDirectoryPath, keyword, poolSize)
+    if (!resp || !Array.isArray(resp.items)) {
+      host.fsBreaker.recordFailure()
+      return null
+    }
+    host.fsBreaker.recordSuccess()
+    return resp.items.slice(0, poolSize)
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : String(err)
+    logger.warn(LogCategory.VIRTUAL_DIRECTORY, '[HybridSearchArbiter] FS 快速文件名检索失败: ', msg)
+    return null
+  }
+}
+
+/** 将指纹列表与基础过滤条件取交集返回允许集合 */
+export function filterMembersFromBase(
+  db: Database.Database,
+  fingerprints: string[],
+  whereClauses: string[],
+  queryParams: any[]
+): Set<string> {
+  if (fingerprints.length === 0) return new Set<string>()
+  const placeholders = fingerprints.map(() => '?').join(',')
+  const extraWhere = whereClauses.length > 0 ? `AND ${whereClauses.join(' AND ')}` : ''
+  const sql = `
+    SELECT DISTINCT wf.file_fingerprint AS file_fingerprint
+    FROM workspace_files wf
+    WHERE wf.file_fingerprint IN (${placeholders})
+      ${extraWhere}
+  `
+  try {
+    const rows = db.prepare(sql).all(...fingerprints, ...queryParams) as Array<{
+      file_fingerprint: string
+    }>
+    return new Set(rows.map(r => r.file_fingerprint))
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : String(err)
+    logger.warn(
+      LogCategory.VIRTUAL_DIRECTORY,
+      '[HybridSearchArbiter] 向量候选基础过滤失败，放行全部: ',
+      msg
+    )
+    // 过滤失败时放行全部，主查询的分页 WHERE 仍会兜底过滤
+    return new Set(fingerprints)
+  }
+}
+
+/** 批量加载文件名（name/smart_name/path）用于 NameMatch 提升与 FS 去重 */
+export function queryNameMap(
+  db: Database.Database,
+  fileFingerprints: string[]
+): Map<string, NameMapEntry> {
+  const map = new Map<string, NameMapEntry>()
+  if (fileFingerprints.length === 0) return map
+  const placeholders = fileFingerprints.map(() => '?').join(',')
+  const sql = `
+    SELECT wf.file_fingerprint AS file_fingerprint,
+           wf.name AS name,
+           f.smart_name AS smart_name,
+           wf.path AS path
+    FROM workspace_files wf
+    LEFT JOIN files f ON wf.file_fingerprint = f.file_fingerprint
+    WHERE wf.file_fingerprint IN (${placeholders})
+  `
+  try {
+    const rows = db.prepare(sql).all(...fileFingerprints) as Array<{
+      file_fingerprint: string
+      name: string | null
+      smart_name: string | null
+      path: string | null
+    }>
+    for (const r of rows) {
+      map.set(r.file_fingerprint, {
+        name: r.name ?? undefined,
+        smartName: r.smart_name ?? undefined,
+        path: r.path ?? undefined
+      })
+    }
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : String(err)
+    logger.warn(LogCategory.VIRTUAL_DIRECTORY, '[HybridSearchArbiter] 文件名映射查询失败: ', msg)
+  }
+  return map
+}

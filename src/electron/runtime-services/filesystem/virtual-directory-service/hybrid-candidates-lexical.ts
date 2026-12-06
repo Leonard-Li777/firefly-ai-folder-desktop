@@ -1,0 +1,526 @@
+/**
+ * 混合检索词汇候选召回模块（Lexical Candidates）
+ * apps/desktop/src/electron/runtime-services/filesystem/virtual-directory-service/hybrid-candidates-lexical.ts
+ *
+ * 自 HybridSearchArbiter.ts 物理拆出：
+ * - 精确标识符短语召回（queryExactPhraseCandidates）
+ * - 中文双字受控概念倒排点查快道（queryShortHanInvertedIndexCandidates）
+ * - 原生 FTS5 字面路 + 热字段 LIKE 降级（queryFtsCandidates）
+ * - 受控/私有标签 B-tree 联合路由（queryTagBTreeCandidates）
+ * - 工作区目录路径反查 workspaceId（resolveWorkspaceIdFromPath）
+ *
+ * 核心不变量：禁止静默降级（所有 catch 必 logger.warn）、原生路径分隔符不转换。
+ */
+
+import type Database from 'better-sqlite3'
+import {
+  LogCategory,
+  logger,
+  CONTROLLED_CONCEPTS,
+  analyzeSearchQuery,
+  getSearchStopwordsSet
+} from '@firefly/shared'
+import { ConfigOrchestrator } from '../../../config/config-orchestrator'
+import { normalizeSupportedLocale } from '../../database/database'
+import { getWorkspaceHighFreqTerms } from './search-term-df-cache'
+import {
+  FILES_META_FTS_BM25_WEIGHTS,
+  FILES_BODY_FTS_BM25_WEIGHTS,
+  FILES_PINYIN_FTS_BM25_WEIGHTS,
+  FTS_LAYER_WEIGHTS,
+  SHORT_HAN_INVERTED_MIN_HITS,
+  SHORT_HAN_TOKEN_PATTERN
+} from './hybrid-search-constants'
+import type { HybridSearchHost } from './hybrid-search-host'
+
+/**
+ * 包装精确短语查询字符串，转义内部引号并包裹双引号
+ */
+export function formatExactPhraseQuery(id: string): string {
+  const safe = id.replace(/"/g, '""')
+  return `"${safe}"`
+}
+
+/**
+ * 清洗 FTS5 MATCH 查询语法干扰字符，避免 trigram 索引语法异常
+ * 若输入为已转义且成对包装的精确短语查询（如 "INV-2026-088"），予以安全保留
+ */
+export function sanitizeFtsQuery(query: string): string {
+  const trimmed = query.trim()
+  if (trimmed.startsWith('"') && trimmed.endsWith('"') && trimmed.length > 2) {
+    const inner = trimmed.slice(1, -1)
+    const innerQuotes = inner.match(/"/g)?.length ?? 0
+    if (innerQuotes === 0 || innerQuotes % 2 === 0) {
+      const safeInner = inner.replace(/[*^()]/g, ' ')
+      return `"${safeInner}"`
+    }
+  }
+  const cleaned = query
+    .replace(/["*^()\-]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+  return cleaned || query.trim()
+}
+
+/**
+ * 从目录路径解析工作区 ID（双字短词倒排点查快道的隔离依据，Ticket 09 / Spec §4.8）。
+ * 依次尝试 workspaces 根路径与 workspace_directories 子目录路径精确匹配；
+ * 查询失败时显式上报并返回 undefined（调用方安全跳过快道走 LIKE 兜底，禁止静默降级）。
+ */
+export function resolveWorkspaceIdFromPath(
+  db: Database.Database,
+  workspaceDirectoryPath?: string
+): number | undefined {
+  if (!workspaceDirectoryPath) return undefined
+  try {
+    const rootRow = db
+      .prepare('SELECT workspace_id FROM workspaces WHERE path = ? LIMIT 1')
+      .get(workspaceDirectoryPath) as { workspace_id: number } | undefined
+    if (rootRow?.workspace_id !== undefined) return rootRow.workspace_id
+    const dirRow = db
+      .prepare('SELECT workspace_id FROM workspace_directories WHERE path = ? LIMIT 1')
+      .get(workspaceDirectoryPath) as { workspace_id: number } | undefined
+    return dirRow?.workspace_id
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : String(err)
+    logger.warn(
+      LogCategory.VIRTUAL_DIRECTORY,
+      '[HybridSearchArbiter] 解析工作区 ID 失败，双字短词倒排点查快道安全跳过（走 LIKE 兜底）: ',
+      msg
+    )
+    return undefined
+  }
+}
+
+/** 精确标识符候选（按 FTS5 短语 BM25 + 文件名精确匹配），返回匹配指纹列表 */
+export function queryExactPhraseCandidates(
+  db: Database.Database,
+  identifiers: string[],
+  whereClauses: string[],
+  queryParams: any[],
+  poolSize: number
+): string[] {
+  if (identifiers.length === 0) return []
+  try {
+    const ftsTable = db
+      .prepare(
+        "SELECT COUNT(*) AS c FROM sqlite_master WHERE type='table' AND name IN ('files_meta_fts','files_body_fts')"
+      )
+      .get() as { c: number } | undefined
+    // 探针必须要求两张虚表都存在；{c:0}/{c:1} 仍走 FTS 会抛 no such table。
+    const ftsReady = (ftsTable?.c ?? 0) === 2
+    const results: string[] = []
+    const seen = new Set<string>()
+
+    const extraWhere = whereClauses.length > 0 ? `AND ${whereClauses.join(' AND ')}` : ''
+
+    for (const id of identifiers) {
+      if (ftsReady) {
+        const phraseQuery = sanitizeFtsQuery(formatExactPhraseQuery(id))
+        const rows = db
+          .prepare(
+            `
+            WITH fts_hits(rid, score) AS (
+              SELECT rowid, 1.0 / (1 + ABS(bm25(files_meta_fts, ${FILES_META_FTS_BM25_WEIGHTS.join(', ')})))
+              FROM files_meta_fts WHERE files_meta_fts MATCH ?
+              UNION ALL
+              SELECT rowid, ${FTS_LAYER_WEIGHTS.pinyin} / (1 + ABS(bm25(files_pinyin_fts, ${FILES_PINYIN_FTS_BM25_WEIGHTS.join(', ')})))
+              FROM files_pinyin_fts WHERE files_pinyin_fts MATCH ?
+              UNION ALL
+              SELECT rowid, ${FTS_LAYER_WEIGHTS.body} / (1 + ABS(bm25(files_body_fts, ${FILES_BODY_FTS_BM25_WEIGHTS.join(', ')})))
+              FROM files_body_fts WHERE files_body_fts MATCH ?
+            )
+            SELECT f.file_fingerprint AS file_fingerprint
+            FROM fts_hits h
+            JOIN files f ON f.id = h.rid
+            JOIN workspace_files wf ON wf.file_fingerprint = f.file_fingerprint
+            WHERE 1 = 1 ${extraWhere}
+            GROUP BY f.file_fingerprint
+            ORDER BY MAX(h.score) DESC
+            LIMIT ?
+          `
+          )
+          .all(phraseQuery, phraseQuery, phraseQuery, ...queryParams, poolSize) as Array<{
+          file_fingerprint: string
+        }>
+        for (const r of rows) {
+          if (!seen.has(r.file_fingerprint)) {
+            seen.add(r.file_fingerprint)
+            results.push(r.file_fingerprint)
+          }
+        }
+      }
+
+      const escapedId = `%${id.replace(/([%_\\])/g, '\\$1')}%`
+      const nameRows = db
+        .prepare(
+          `
+          SELECT wf.file_fingerprint AS file_fingerprint
+          FROM workspace_files wf
+          LEFT JOIN files f ON f.file_fingerprint = wf.file_fingerprint
+          WHERE (wf.name LIKE ? ESCAPE '\\' OR f.smart_name LIKE ? ESCAPE '\\')
+            ${extraWhere}
+          LIMIT ?
+        `
+        )
+        .all(escapedId, escapedId, ...queryParams, poolSize) as Array<{
+        file_fingerprint: string
+      }>
+      for (const r of nameRows) {
+        if (!seen.has(r.file_fingerprint)) {
+          seen.add(r.file_fingerprint)
+          results.push(r.file_fingerprint)
+        }
+      }
+    }
+    return results.slice(0, poolSize)
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : String(err)
+    logger.warn(
+      LogCategory.VIRTUAL_DIRECTORY,
+      '[HybridSearchArbiter] 精确标识符候选查询失败: ',
+      msg
+    )
+    return []
+  }
+}
+
+/**
+ * 中文双字受控概念倒排点查快道（Ticket 09 / Spec §4.8，严格遵循 AGENTS.md §2.3 受控概念铁律）：
+ * Step 1: TS 内存 Ingress 归一化 —— 从静态强类型 CONTROLLED_CONCEPTS 字典点查受控 code，
+ *         禁止任何数据库层自然语言模糊比对；
+ * Step 2: 私有标签映射点查 —— `SELECT code FROM file_tags_private WHERE name = ?`；
+ * Step 3: 带工作区隔离的高性能倒排点查 —— 命中物理索引 idx_file_tag_relations_tag(tag_code, file_fingerprint)，
+ *         耗时 <3ms，结果严格限定当前 workspace_id。
+ * 返回 null 表示快道失败（调用方继续 LIKE 兜底），空数组表示确认无受控码可用。
+ */
+export function queryShortHanInvertedIndexCandidates(
+  db: Database.Database,
+  shortHanTokens: string[],
+  workspaceId: number,
+  poolSize: number
+): string[] | null {
+  try {
+    const targetCodes = new Set<string>()
+    for (const token of shortHanTokens) {
+      // Step 1: 受控概念内存字典点查（Ingress 归一化为受控 code，绝不落入 SQL 模糊比对）
+      const conceptCode = CONTROLLED_CONCEPTS[token as keyof typeof CONTROLLED_CONCEPTS]
+      if (conceptCode) targetCodes.add(conceptCode)
+      // Step 2: 私有标签映射点查（用户自定义/动态扩展标签的显示名 → 受控 code）
+      const privRow = db
+        .prepare('SELECT code FROM file_tags_private WHERE name = ? LIMIT 1')
+        .get(token) as { code: string } | undefined
+      if (privRow?.code) targetCodes.add(privRow.code)
+    }
+    if (targetCodes.size === 0) return []
+
+    // Step 3: 带工作区隔离的倒排点查（DISTINCT 去重同指纹多路径引用，严格 workspace_id 边界）
+    const codes = Array.from(targetCodes)
+    const placeholders = codes.map(() => '?').join(',')
+    const rows = db
+      .prepare(
+        `SELECT DISTINCT r.file_fingerprint AS file_fingerprint
+         FROM file_tag_relations r
+         JOIN workspace_files wf ON wf.file_fingerprint = r.file_fingerprint
+         WHERE r.tag_code IN (${placeholders}) AND wf.workspace_id = ?
+         LIMIT ?`
+      )
+      .all(...codes, workspaceId, poolSize) as Array<{ file_fingerprint: string }>
+    return rows.map(r => r.file_fingerprint)
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : String(err)
+    logger.warn(
+      LogCategory.VIRTUAL_DIRECTORY,
+      '[HybridSearchArbiter] 双字短词倒排点查快道失败，降级进入多列 LIKE 召回: ',
+      msg
+    )
+    return null
+  }
+}
+
+/**
+ * Issue 03 Step 3：受控/本地标签名 → tag_path_ancestors → file_tag_relations 的 B-tree 联合路由。
+ * 与三路 FTS 命中取并集，独立成路以便标签名被正文误命中时仍能召回真正挂载该标签的文件。
+ */
+export function queryTagBTreeCandidates(
+  db: Database.Database,
+  tokens: string[],
+  extraWhere: string,
+  queryParams: any[],
+  poolSize: number,
+  resolvedAliasLocale?: string
+): string[] {
+  try {
+    const safeTokens = Array.from(new Set(tokens)).slice(0, 8).filter(Boolean)
+    if (safeTokens.length === 0) return []
+    const aliasLike = safeTokens.map(() => "lemma LIKE ? ESCAPE '\\'").join(' OR ')
+    const privateLike = safeTokens.map(() => "name LIKE ? ESCAPE '\\'").join(' OR ')
+    const patterns = safeTokens.map(token => `%${token.replace(/([%_\\])/g, '\\$1')}%`)
+    let aliasLocale = resolvedAliasLocale || 'zh-CN'
+    if (!resolvedAliasLocale) {
+      try {
+        aliasLocale = normalizeSupportedLocale(
+          ConfigOrchestrator.getInstance().getValue<string>('DEFAULT_LANGUAGE') || 'zh-CN'
+        )
+      } catch (error) {
+        logger.warn(
+          LogCategory.VIRTUAL_DIRECTORY,
+          '[HybridSearch] 读取 DEFAULT_LANGUAGE 失败，回退 zh-CN:',
+          error
+        )
+        aliasLocale = normalizeSupportedLocale('zh-CN')
+      }
+    }
+    const rows = db
+      .prepare(
+        `
+        SELECT DISTINCT f.file_fingerprint AS file_fingerprint
+        FROM files f
+        JOIN workspace_files wf ON wf.file_fingerprint = f.file_fingerprint
+        WHERE f.file_fingerprint IN (
+          SELECT ftr.file_fingerprint
+          FROM file_tag_relations ftr
+          JOIN tag_path_ancestors tpa ON tpa.path_id = ftr.path_id
+          WHERE tpa.ancestor_code IN (
+            SELECT tag_code FROM tag_aliases WHERE locale = ? AND (${aliasLike})
+            UNION
+            SELECT code FROM file_tags_private WHERE (${privateLike})
+          )
+        )
+        ${extraWhere}
+        LIMIT ?
+      `
+      )
+      .all(aliasLocale, ...patterns, ...patterns, ...queryParams, poolSize) as Array<{
+      file_fingerprint: string
+    }>
+    return rows.map(r => r.file_fingerprint)
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : String(err)
+    logger.warn(
+      LogCategory.VIRTUAL_DIRECTORY,
+      '[HybridSearchArbiter] 标签 B-tree 联合路由失败，降级为纯 FTS 命中: ',
+      msg
+    )
+    return []
+  }
+}
+
+/**
+ * FTS5 快速字面候选（按 bm25 权重升序 = 相关度降序），包含短词/多词智能 LIKE 安全降级召回，返回 null 表示该路失败。
+ *
+ * 原生 FTS5 字面路（files_meta_fts 热元数据 / files_body_fts 冷正文，各自归一化后按层权融合）。
+ *
+ * 正排索引架构下不再接收拼音展开词——纯字母/拼音查询由 queryPinyinCandidates
+ * （files_pinyin_fts 第 6 路）承载，本路只处理原生字面检索（设计文档 §5.1 闸 1）。
+ */
+export function queryFtsCandidates(
+  host: HybridSearchHost,
+  keyword: string,
+  whereClauses: string[],
+  queryParams: any[],
+  poolSize: number,
+  shortHanWorkspaceId?: number
+): string[] | null {
+  try {
+    const extraWhere = whereClauses.length > 0 ? `AND ${whereClauses.join(' AND ')}` : ''
+
+    const trimmed = (keyword || '').trim()
+    if (!trimmed) return []
+
+    let rows: Array<{ file_fingerprint: string }> = []
+    const tokens = trimmed.split(/\s+/).filter(Boolean)
+    const hasLongToken = tokens.some(t => t.length >= 3)
+
+    // 1. 若存在 >=3 字符的有效 token，优先尝试 FTS5 trigram MATCH
+    if (hasLongToken) {
+      try {
+        const safeTerms = [trimmed]
+          .map(w => {
+            const cleaned = w.replace(/[*^()"\\-]/g, ' ').trim()
+            return cleaned.length >= 3 ? `"${cleaned}"` : ''
+          })
+          .filter(Boolean)
+        const safeQuery = safeTerms.length > 0 ? safeTerms.join(' OR ') : sanitizeFtsQuery(trimmed)
+        if (safeQuery) {
+          // Issue 03 Step 3：三路分层归一（热元数据 1.0 / 拼音 0.85 / 长正文 0.6），
+          // 每路先 1/(1+|bm25|) 归一再乘层权，按 files.id 去重取最高分；禁止跨表裸比 bm25。
+          rows = host.db
+            .prepare(
+              `
+              WITH fts_hits(rid, score) AS (
+                SELECT rowid, 1.0 / (1 + ABS(bm25(files_meta_fts, ${FILES_META_FTS_BM25_WEIGHTS.join(', ')})))
+                FROM files_meta_fts WHERE files_meta_fts MATCH ?
+                UNION ALL
+                SELECT rowid, ${FTS_LAYER_WEIGHTS.pinyin} / (1 + ABS(bm25(files_pinyin_fts, ${FILES_PINYIN_FTS_BM25_WEIGHTS.join(', ')})))
+                FROM files_pinyin_fts WHERE files_pinyin_fts MATCH ?
+                UNION ALL
+                SELECT rowid, ${FTS_LAYER_WEIGHTS.body} / (1 + ABS(bm25(files_body_fts, ${FILES_BODY_FTS_BM25_WEIGHTS.join(', ')})))
+                FROM files_body_fts WHERE files_body_fts MATCH ?
+              )
+              SELECT f.file_fingerprint AS file_fingerprint
+              FROM fts_hits h
+              JOIN files f ON f.id = h.rid
+              JOIN workspace_files wf ON wf.file_fingerprint = f.file_fingerprint
+              WHERE 1 = 1 ${extraWhere}
+              GROUP BY f.file_fingerprint
+              ORDER BY MAX(h.score) DESC
+              LIMIT ?
+            `
+            )
+            .all(safeQuery, safeQuery, safeQuery, ...queryParams, poolSize) as Array<{
+            file_fingerprint: string
+          }>
+        }
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err)
+        logger.warn(
+          LogCategory.VIRTUAL_DIRECTORY,
+          '[HybridSearchArbiter] 冷热三路 FTS MATCH 异常，降级进入热字段 LIKE 召回: ',
+          msg
+        )
+      }
+    }
+
+    // 2. 统一通过 SearchQueryAnalyzer 清洗停用词、溢出单字并叠加工作区高频词快照抑制
+    // 索引首列约束：tag_aliases 主键以 locale 打头，缺 locale 会退化为全语言扫；仅读取一次透传给下游
+    let aliasLocale = 'zh-CN'
+    try {
+      aliasLocale = normalizeSupportedLocale(
+        ConfigOrchestrator.getInstance().getValue<string>('DEFAULT_LANGUAGE') || 'zh-CN'
+      )
+    } catch (error) {
+      logger.warn(
+        LogCategory.VIRTUAL_DIRECTORY,
+        '[HybridSearch] 读取 DEFAULT_LANGUAGE 失败，回退 zh-CN:',
+        error
+      )
+      aliasLocale = normalizeSupportedLocale('zh-CN')
+    }
+
+    const highFreqTerms = getWorkspaceHighFreqTerms(host.db, shortHanWorkspaceId, aliasLocale)
+    const analyzed = analyzeSearchQuery(trimmed, {
+      extraStopwords: getSearchStopwordsSet(),
+      highFreqTerms
+    })
+    const combinedTokens = analyzed.coreRecallTokens
+
+    // Issue 03 Step 3：标签名 B-tree 联合路由与 FTS 命中取并集。
+    // 旧实现仅在 FTS 零命中时才进标签路由：若标签名恰好在某文件正文出现，
+    // 真正挂载该标签却未出现该词的文件会永远召回不到。
+    // Spec v1.4：全高频多词（isAllHighFreqMultiToken）必须跳过 OR 标签召回与双字倒排 IN 快道，直接落入 AND 多列 LIKE 交集。
+    if (combinedTokens.length > 0 && !analyzed.isAllHighFreqMultiToken) {
+      const tagHits = host.queryTagBTreeCandidates(
+        combinedTokens,
+        extraWhere,
+        queryParams,
+        poolSize,
+        aliasLocale
+      )
+      if (tagHits.length > 0) {
+        const seen = new Set(rows.map(r => r.file_fingerprint))
+        for (const fp of tagHits) {
+          if (!seen.has(fp)) {
+            rows.push({ file_fingerprint: fp })
+            seen.add(fp)
+          }
+        }
+      }
+    }
+
+    // 1.5 中文双字受控概念倒排点查快道 (Ticket 09 / Spec §4.8)：
+    // FTS5 trigram 物理上无法为 2 字符建索引，"合同/发票/图片/视频"等高频双字词在此前
+    // 会直接落入 9 列 LIKE 全表扫描（大库 80~150ms）。快道三阶段点查 <3ms：
+    // 受控概念内存字典 → file_tags_private 映射 → idx_file_tag_relations_tag 物理倒排（带 workspace_id 隔离）。
+    // 命中 >= SHORT_HAN_INVERTED_MIN_HITS 直接采用（高置信度召回）；不足阈值无缝并入 LIKE 降级（低频不漏召回）。
+    let invertedHeadHits: string[] = []
+    if (
+      rows.length === 0 &&
+      shortHanWorkspaceId !== undefined &&
+      !analyzed.isAllHighFreqMultiToken
+    ) {
+      const shortHanTokens = combinedTokens.filter(t => SHORT_HAN_TOKEN_PATTERN.test(t))
+      if (shortHanTokens.length > 0) {
+        const invertedHits = host.queryShortHanInvertedIndexCandidates(
+          shortHanTokens,
+          shortHanWorkspaceId,
+          poolSize
+        )
+        if (invertedHits && invertedHits.length >= SHORT_HAN_INVERTED_MIN_HITS) {
+          return invertedHits
+        }
+        if (invertedHits && invertedHits.length > 0) {
+          invertedHeadHits = invertedHits
+        }
+      }
+    }
+
+    if (rows.length === 0 && combinedTokens.length > 0) {
+      // Issue 03 Step 3：取消 9 列 FTS %LIKE% 全表扫与 BLOB 解压，仅走热字段 + 标签 B-tree 联合路由。
+      // < 3 字符短词同样使用本快道（物理 trigram 无法索引短词）。
+      const safeTokens = combinedTokens.slice(0, 8)
+      const likeConditions: string[] = []
+      const likeParams: any[] = []
+      for (const token of safeTokens) {
+        const p = `%${token.replace(/([%_\\])/g, '\\$1')}%`
+        likeConditions.push(`(
+          f.smart_name LIKE ? ESCAPE '\\'
+          OR f.description LIKE ? ESCAPE '\\'
+          OR wf.name LIKE ? ESCAPE '\\'
+          OR f.file_fingerprint IN (
+            SELECT ftr.file_fingerprint
+            FROM file_tag_relations ftr
+            JOIN tag_path_ancestors tpa ON tpa.path_id = ftr.path_id
+            WHERE tpa.ancestor_code IN (
+              SELECT tag_code FROM tag_aliases WHERE locale = ? AND lemma LIKE ? ESCAPE '\\'
+              UNION
+              SELECT code FROM file_tags_private WHERE name LIKE ? ESCAPE '\\'
+            )
+          )
+        )`)
+        // 占位符：3 个热字段 LIKE → locale → alias LIKE → 私有标签 LIKE
+        likeParams.push(p, p, p, aliasLocale, p, p)
+      }
+      const fallbackSql = `
+        SELECT f.file_fingerprint AS file_fingerprint
+        FROM files f
+        JOIN workspace_files wf ON wf.file_fingerprint = f.file_fingerprint
+        WHERE ${likeConditions.join(' AND ')}
+          ${extraWhere}
+        GROUP BY f.file_fingerprint
+        ORDER BY
+          MIN(CASE
+            WHEN f.smart_name LIKE ? ESCAPE '\\' THEN 0
+            WHEN wf.name LIKE ? ESCAPE '\\' THEN 0
+            ELSE 1
+          END) ASC,
+          wf.id DESC
+        LIMIT ?
+      `
+      const exactNameParam = `%${trimmed.replace(/([%_\\])/g, '\\$1')}%`
+      rows = host.db
+        .prepare(fallbackSql)
+        .all(...likeParams, ...queryParams, exactNameParam, exactNameParam, poolSize) as Array<{
+        file_fingerprint: string
+      }>
+    }
+
+    // 双字短词低频点查结果并入 LIKE 召回头部（保序去重，点查命中优先，绝不漏召回）
+    if (invertedHeadHits.length > 0) {
+      const seen = new Set(invertedHeadHits)
+      for (const row of rows) {
+        if (!seen.has(row.file_fingerprint)) {
+          invertedHeadHits.push(row.file_fingerprint)
+          seen.add(row.file_fingerprint)
+        }
+      }
+      return invertedHeadHits.slice(0, poolSize)
+    }
+
+    return rows.map(r => r.file_fingerprint).slice(0, poolSize)
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : String(err)
+    logger.warn(LogCategory.VIRTUAL_DIRECTORY, '[HybridSearchArbiter] FTS5 检索失败，降级: ', msg)
+    return null
+  }
+}
