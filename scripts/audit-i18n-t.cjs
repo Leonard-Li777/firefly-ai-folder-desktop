@@ -14,6 +14,11 @@
  *    （仅当确属数据库/后端运行时动态词条时，允许在同行显式标注 `// i18n-dynamic-ok` 豁免）
  * 3. [STATIC_TOP_LEVEL_T] 模块顶层静态调用 t()（不在函数/箭头函数/方法/getter 内，切语言后无法动态刷新）
  * 4. [RUST_UI_CHINESE] Rust 后端 UI 契约文件中返回给前端的硬编码中文字符串（自动跳过注释、#[cfg(test)] 测试模块、日志宏 info!/warn!/error!/debug!/trace!/println! 与内部断言/比对）
+ * 5. [LONG_PARAGRAPH_IN_T] 将多行（>=40字）或超长（>=120字）文本直接塞入普通 t()，必须迁入 @firefly/i18n-content
+ * 6. [CONCAT_PARAGRAPH] 使用数组 join('\n')、多行模板嵌入多个 t() 或多行 '+' 链硬拼长段文本/提示词，必须整体迁入 @firefly/i18n-content
+ * 7. [HARDCODED_PROMPT_OR_PARAGRAPH] 未国际化的硬编码长段 AI 提示词或面向用户的多段说明（含 systemPrompt 硬编码字面量）
+ * 8. [MISSING_PARAGRAPH_ID] loadPromptParagraph/getPromptParagraphSync/useI18nParagraph/p() 引用了 @firefly/i18n-content 中不存在的段落 ID
+ *    （如确属内部调试文本或特例，允许在同行显式标注 `// i18n-paragraph-ok` 或 `// i18n-disable-line` 豁免）
  *
  * 运行环境自适应：
  * - 在根目录 Monorepo 运行：自动扫描 apps/desktop/src/renderer、apps/firefly-ai-engine/src 以及引擎 Rust UI 契约文件
@@ -80,6 +85,30 @@ const MONOREPO_ALL_DIRS = [
   'packages/shared/src',
   'packages/types/src',
   'apps/desktop/src'
+]
+
+// 长段文本与 AI 提示词专项门禁目标（覆盖后端提示词、弹窗排障指引与官网长文案）
+const MONOREPO_PARAGRAPH_TARGETS = [
+  'apps/desktop/src/renderer',
+  'apps/desktop/src/electron/runtime-services/llm/task-specs',
+  'apps/desktop/src/electron/runtime-services/filesystem/organize-real-directory-service',
+  'apps/desktop/src/electron/runtime-services/system/omni-service/omni-binary-contract.ts',
+  'apps/desktop/src/electron/runtime-services/system/omni-service/omni-service-binary-prober.ts',
+  'apps/desktop/src/electron/runtime-services/database/database-service/migration.ts',
+  'apps/desktop/pro/packages/core-engine/src/services',
+  'apps/desktop/pro/src/smart-clustering',
+  'apps/marketing-home/src'
+]
+
+const DESKTOP_PARAGRAPH_TARGETS = [
+  'src/renderer',
+  'src/electron/runtime-services/llm/task-specs',
+  'src/electron/runtime-services/filesystem/organize-real-directory-service',
+  'src/electron/runtime-services/system/omni-service/omni-binary-contract.ts',
+  'src/electron/runtime-services/system/omni-service/omni-service-binary-prober.ts',
+  'src/electron/runtime-services/database/database-service/migration.ts',
+  'pro/packages/core-engine/src/services',
+  'pro/src/smart-clustering'
 ]
 
 // 面向前端 UI 契约的 Rust 后端核心文件（API 响应、进程守护错误、自定义模型校验、驱动合规降级、引擎状态）
@@ -159,7 +188,16 @@ function resolveScanTargets() {
     }
   }
 
-  return { tsDirs, rustTargets }
+  let paragraphTargets = []
+  if (customDirs.length > 0) {
+    paragraphTargets = customDirs
+  } else if (isMonorepo) {
+    paragraphTargets = MONOREPO_PARAGRAPH_TARGETS
+  } else if (isDesktopStandalone) {
+    paragraphTargets = DESKTOP_PARAGRAPH_TARGETS
+  }
+
+  return { tsDirs, rustTargets, paragraphTargets }
 }
 
 // 忽略的文件路径关键词（已移除过宽的 /constants/ 整目录忽略）
@@ -482,47 +520,6 @@ function inspectTsFile(filePath) {
         if (!hasLineDisable(lineNum, true)) {
           addFinding('DYNAMIC_T_ARG', lineNum, callSnippet, classifyDynamicTArg(arg0))
         }
-      } else if (!hasLineDisable(lineNum, false)) {
-        // 规则 5：严禁把多行长文本或超长段落直接塞入普通 t()，必须迁入 @firefly/i18n-content
-        const literalText = arg0.text || ''
-        if ((literalText.includes('\n') && literalText.length >= 40) || literalText.length >= 120) {
-          addFinding(
-            'LONG_PARAGRAPH_IN_T',
-            lineNum,
-            callSnippet,
-            '大段多行或超长文本（>=120字或含多行）禁止直接传入 t()，请抽取至 apps/desktop/pro/packages/i18n-content 管理',
-            true
-          )
-        }
-      }
-    }
-
-    // 规则 6：禁止拆句调用多个 t() 后用 join('\n') 硬拼长段文本
-    if (
-      ts.isCallExpression(node) &&
-      ts.isPropertyAccessExpression(node.expression) &&
-      node.expression.name.text === 'join' &&
-      ts.isArrayLiteralExpression(node.expression.expression) &&
-      node.arguments.length > 0 &&
-      ts.isStringLiteral(node.arguments[0]) &&
-      node.arguments[0].text.includes('\n')
-    ) {
-      const elems = node.expression.expression.elements
-      if (elems.length >= 4) {
-        const arrText = node.expression.expression.getText(sf)
-        const tMatches = arrText.match(/\bt\s*\(/g)
-        if (tMatches && tMatches.length >= 3) {
-          const lineNum = sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1
-          if (!hasLineDisable(lineNum, false)) {
-            addFinding(
-              'CONCAT_T_PARAGRAPH',
-              lineNum,
-              arrText.replace(/\s+/g, ' ').slice(0, 120),
-              '禁止拆句调用多个 t() 后使用 join("\\n") 拼接长段文本，请整体迁入 apps/desktop/pro/packages/i18n-content 管理',
-              true
-            )
-          }
-        }
       }
     }
 
@@ -564,6 +561,284 @@ function inspectTsFile(filePath) {
   }
 
   visit(sf, 0)
+  return findings
+}
+
+// ============================================================================
+// 规则 5–8：长段文本与 AI 提示词国际化门禁（@firefly/i18n-content 强制约束）
+// ============================================================================
+
+const LINE_PARAGRAPH_OK_REGEX = /i18n-paragraph-ok/
+const SQL_STATEMENT_REGEX =
+  /^\s*`?\s*(?:SELECT|INSERT|UPDATE|DELETE|CREATE\s+TABLE|PRAGMA|WITH|ALTER\s+TABLE|DROP\s+TABLE)\b/i
+const PROMPT_MARKER_REGEX =
+  /(?:你是一个|你是文件|你是专业|请严格输出\s*JSON|请根据用户提供|请为未归类文件|You are (?:a|an) [^.\n]{4,}|Output JSON:|Return ONLY valid JSON|System prompt:|## 输出格式)/i
+
+function loadValidParagraphIds() {
+  const candidates = [
+    path.join(ROOT_DIR, 'apps/desktop/pro/packages/i18n-content/src/languages/paragraphs/zh-CN/index.ts'),
+    path.join(ROOT_DIR, 'pro/packages/i18n-content/src/languages/paragraphs/zh-CN/index.ts')
+  ]
+  for (const idxPath of candidates) {
+    if (fs.existsSync(idxPath)) {
+      const content = fs.readFileSync(idxPath, 'utf8')
+      const ids = new Set()
+      const re = /'([a-z0-9-]+)'\s*:\s*\(\)\s*=>\s*import/g
+      let m
+      while ((m = re.exec(content)) !== null) {
+        ids.add(m[1])
+      }
+      return ids
+    }
+  }
+  return null
+}
+
+function isInsideLogOrErrorCall(node, sf) {
+  let cur = node.parent
+  while (cur) {
+    if (ts.isCallExpression(cur)) {
+      const exprText = cur.expression.getText(sf)
+      if (/^(?:console|logger|log|this\.logger)\./i.test(exprText)) {
+        return true
+      }
+    }
+    cur = cur.parent
+  }
+  return false
+}
+
+function inspectParagraphFile(filePath, validParagraphIds) {
+  const rawContent = fs.readFileSync(filePath, 'utf8')
+  const rawLines = rawContent.split(/\r?\n/)
+  const sf = ts.createSourceFile(
+    filePath,
+    rawContent,
+    ts.ScriptTarget.Latest,
+    true,
+    getScriptKind(filePath)
+  )
+
+  const relFile = path.relative(ROOT_DIR, filePath)
+  const findings = []
+  const seenKey = new Set()
+
+  function isLineExempt(lineNum) {
+    const rawLine = rawLines[lineNum - 1] || ''
+    return (
+      LINE_DISABLE_REGEX.test(rawLine) ||
+      LINE_PARAGRAPH_OK_REGEX.test(rawLine) ||
+      NON_UI_LINE_PATTERNS.some(p => p.test(rawLine))
+    )
+  }
+
+  function addFinding(rule, lineNum, suspect, reason) {
+    const key = `${rule}:${lineNum}:${suspect}`
+    if (seenKey.has(key)) return
+    seenKey.add(key)
+    findings.push({
+      file: relFile,
+      rule,
+      lineNum,
+      code: (rawLines[lineNum - 1] || '').trim(),
+      suspect,
+      reason,
+      isTemplateBlock: true
+    })
+  }
+
+  function getLineNum(node) {
+    return sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1
+  }
+
+  function visit(node) {
+    // 规则 5：[LONG_PARAGRAPH_IN_T] 多行或超长静态文案塞入普通 t()
+    if (isTCall(node) && node.arguments.length > 0) {
+      const arg0 = node.arguments[0]
+      if (isStaticStringLiteral(arg0)) {
+        const text = arg0.text || ''
+        if ((text.includes('\n') && text.length >= 40) || text.length >= 120) {
+          const lineNum = getLineNum(node)
+          if (!isLineExempt(lineNum)) {
+            addFinding(
+              'LONG_PARAGRAPH_IN_T',
+              lineNum,
+              node.getText(sf).replace(/\s+/g, ' ').slice(0, 120),
+              '大段多行（>=40字）或超长文本（>=120字）禁止直接传入 t()，请抽取至 apps/desktop/pro/packages/i18n-content 按段落 ID 管理'
+            )
+          }
+        }
+      }
+    }
+
+    // 规则 6a：[CONCAT_PARAGRAPH] 数组字面量 [...].join('\n') 拼接长段文本或提示词（含硬编码或拆句 t()）
+    if (
+      ts.isCallExpression(node) &&
+      ts.isPropertyAccessExpression(node.expression) &&
+      node.expression.name.text === 'join' &&
+      ts.isArrayLiteralExpression(node.expression.expression) &&
+      node.arguments.length > 0 &&
+      ts.isStringLiteral(node.arguments[0]) &&
+      node.arguments[0].text.includes('\n')
+    ) {
+      const elems = node.expression.expression.elements
+      if (elems.length >= 3 && !isInsideLogOrErrorCall(node, sf)) {
+        const arrText = node.expression.expression.getText(sf)
+        const tCount = (arrText.match(/\bt\s*\(/g) || []).length
+        const isLongCjkArray = elems.length >= 4 && CHINESE_REGEX.test(arrText) && arrText.length >= 180
+        const isMultiTParagraph = elems.length >= 4 && tCount >= 3
+        const isPromptArray = PROMPT_MARKER_REGEX.test(arrText)
+        if (isMultiTParagraph || isLongCjkArray || isPromptArray) {
+          const lineNum = getLineNum(node)
+          if (!isLineExempt(lineNum)) {
+            addFinding(
+              'CONCAT_PARAGRAPH',
+              lineNum,
+              arrText.replace(/\s+/g, ' ').slice(0, 120),
+              '禁止使用数组 [...].join("\\n") 硬拼长段文本/提示词（无论是否拆句调用 t()），请整体迁入 apps/desktop/pro/packages/i18n-content 管理'
+            )
+          }
+        }
+      }
+    }
+
+    // 规则 6b：[CONCAT_PARAGRAPH] 多行模板字面量嵌入 >= 3 个 t() 硬拼长段文本
+    if (ts.isTemplateExpression(node) && !isInsideLogOrErrorCall(node, sf)) {
+      const raw = node.getText(sf)
+      const lineCount = raw.split('\n').length
+      if (lineCount >= 3 && !SQL_STATEMENT_REGEX.test(raw)) {
+        const tCount = (raw.match(/\$\{\s*t\s*\(/g) || []).length
+        if (tCount >= 3) {
+          const lineNum = getLineNum(node)
+          if (!isLineExempt(lineNum)) {
+            addFinding(
+              'CONCAT_PARAGRAPH',
+              lineNum,
+              raw.replace(/\s+/g, ' ').slice(0, 120),
+              '禁止在多行模板字符串中拆句拼接多个 t() 构造长段文本/提示词，请整体迁入 apps/desktop/pro/packages/i18n-content 管理'
+            )
+          }
+        }
+      }
+    }
+
+    // 规则 6c：[CONCAT_PARAGRAPH] 字符串 '+' 链硬拼多行提示词/长段中文
+    if (
+      ts.isBinaryExpression(node) &&
+      node.operatorToken.kind === ts.SyntaxKind.PlusToken &&
+      !(ts.isBinaryExpression(node.parent) && node.parent.operatorToken.kind === ts.SyntaxKind.PlusToken) &&
+      !isInsideLogOrErrorCall(node, sf)
+    ) {
+      const literals = []
+      const collect = n => {
+        if (ts.isBinaryExpression(n) && n.operatorToken.kind === ts.SyntaxKind.PlusToken) {
+          collect(n.left)
+          collect(n.right)
+        } else if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) {
+          literals.push(n.text)
+        }
+      }
+      collect(node)
+      if (literals.length >= 2) {
+        const joined = literals.join('')
+        if (
+          joined.includes('\n') &&
+          joined.length >= 80 &&
+          (PROMPT_MARKER_REGEX.test(joined) || (CHINESE_REGEX.test(joined) && literals.length >= 3))
+        ) {
+          const lineNum = getLineNum(node)
+          if (!isLineExempt(lineNum)) {
+            addFinding(
+              'CONCAT_PARAGRAPH',
+              lineNum,
+              joined.replace(/\s+/g, ' ').slice(0, 120),
+              '禁止使用多段字符串 "+" 硬拼长段文本/提示词，请迁入 apps/desktop/pro/packages/i18n-content 管理'
+            )
+          }
+        }
+      }
+    }
+
+    // 规则 7a：[HARDCODED_PROMPT_OR_PARAGRAPH] 未国际化的硬编码 AI 提示词字面量（中英文通用）
+    if (
+      (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node) || ts.isTemplateExpression(node)) &&
+      !isInsideLogOrErrorCall(node, sf)
+    ) {
+      const raw =
+        ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)
+          ? node.text
+          : node.getText(sf)
+      if (raw.length >= 60 && !SQL_STATEMENT_REGEX.test(raw) && PROMPT_MARKER_REGEX.test(raw)) {
+        const lineNum = getLineNum(node)
+        if (!isLineExempt(lineNum)) {
+          addFinding(
+            'HARDCODED_PROMPT_OR_PARAGRAPH',
+            lineNum,
+            raw.replace(/\s+/g, ' ').slice(0, 120),
+            '检测到未国际化的硬编码 AI 提示词/长段说明，必须迁入 apps/desktop/pro/packages/i18n-content 并通过 loadPromptParagraph 加载'
+          )
+        }
+      }
+    }
+
+    // 规则 7b：[HARDCODED_PROMPT_OR_PARAGRAPH] 对象属性 systemPrompt: '...' 硬编码非空字面量
+    if (ts.isPropertyAssignment(node) && !isInsideLogOrErrorCall(node, sf)) {
+      const propName =
+        ts.isIdentifier(node.name) || ts.isStringLiteral(node.name) ? node.name.text : ''
+      if (
+        propName === 'systemPrompt' &&
+        (ts.isStringLiteral(node.initializer) || ts.isNoSubstitutionTemplateLiteral(node.initializer))
+      ) {
+        const val = node.initializer.text.trim()
+        if (val.length >= 20) {
+          const lineNum = getLineNum(node)
+          if (!isLineExempt(lineNum)) {
+            addFinding(
+              'HARDCODED_PROMPT_OR_PARAGRAPH',
+              lineNum,
+              val.replace(/\s+/g, ' ').slice(0, 120),
+              '禁止在 systemPrompt 属性中硬编码提示词字面量，请迁入 apps/desktop/pro/packages/i18n-content 并通过 loadPromptParagraph 加载'
+            )
+          }
+        }
+      }
+    }
+
+    // 规则 8：[MISSING_PARAGRAPH_ID] 校验段落 ID 在 @firefly/i18n-content 编译产物中真实存在
+    if (validParagraphIds && ts.isCallExpression(node) && node.arguments.length > 0) {
+      const expr = node.expression
+      const fnName = ts.isIdentifier(expr)
+        ? expr.text
+        : ts.isPropertyAccessExpression(expr)
+          ? expr.name.text
+          : ''
+      if (
+        fnName === 'loadPromptParagraph' ||
+        fnName === 'getPromptParagraphSync' ||
+        fnName === 'useI18nParagraph' ||
+        fnName === 'p'
+      ) {
+        const arg0 = node.arguments[0]
+        if (ts.isStringLiteral(arg0) && /^[a-z0-9-]+$/.test(arg0.text)) {
+          if (!validParagraphIds.has(arg0.text)) {
+            const lineNum = getLineNum(node)
+            if (!isLineExempt(lineNum)) {
+              addFinding(
+                'MISSING_PARAGRAPH_ID',
+                lineNum,
+                `${fnName}('${arg0.text}')`,
+                `段落 ID "${arg0.text}" 在 @firefly/i18n-content/languages/paragraphs/zh-CN/index.ts 中不存在，请先在 i18n-content 中新增并编译`
+              )
+            }
+          }
+        }
+      }
+    }
+
+    ts.forEachChild(node, visit)
+  }
+
+  visit(sf)
   return findings
 }
 
@@ -832,13 +1107,15 @@ function inspectRustFile(filePath) {
 }
 
 function runAudit() {
-  const { tsDirs, rustTargets } = resolveScanTargets()
+  const { tsDirs, rustTargets, paragraphTargets } = resolveScanTargets()
+  const validParagraphIds = loadValidParagraphIds()
 
   console.log(
-    `🔍 开始国际化门禁扫描（TypeScript AST ${ts.version} + Rust UI 契约扫描：裸中文 / t() 静态字面量 / 顶层静态 t() / Rust 硬编码中文）...\n`
+    `🔍 开始国际化门禁扫描（TypeScript AST ${ts.version} + 长段文本/i18n-content 审计 + Rust UI 契约扫描）...\n`
   )
 
   let totalTsFiles = 0
+  let totalParagraphFiles = 0
   let totalRustFiles = 0
   const findings = []
 
@@ -849,6 +1126,20 @@ function runAudit() {
     for (const file of files) {
       findings.push(...inspectTsFile(file))
     }
+  }
+
+  // 规则 5–8：全量长段文本与 AI 提示词审计（含后端提示词、弹窗排障与官网）
+  const paragraphFileSet = new Set()
+  for (const relDir of paragraphTargets) {
+    const fullDir = path.join(ROOT_DIR, relDir)
+    const files = getAllFiles(fullDir, /\.(ts|tsx|js|jsx)$/)
+    for (const file of files) {
+      paragraphFileSet.add(file)
+    }
+  }
+  totalParagraphFiles = paragraphFileSet.size
+  for (const file of paragraphFileSet) {
+    findings.push(...inspectParagraphFile(file, validParagraphIds))
   }
 
   const rustFileSet = new Set()
@@ -865,14 +1156,14 @@ function runAudit() {
   }
 
   console.log(
-    `📊 扫描完成: 共扫描 ${totalTsFiles} 个前端 TS/TSX 文件` +
+    `📊 扫描完成: 共扫描 ${totalTsFiles} 个前端 TS/TSX 文件 + ${totalParagraphFiles} 个长段文本/提示词 TS/TSX 文件` +
       (totalRustFiles > 0 ? ` + ${totalRustFiles} 个 Rust (.rs) UI 契约文件` : '')
   )
   console.log(`--------------------------------------------------`)
 
   if (findings.length === 0) {
     console.log(
-      '✅ 完美！未检测到任何国际化违规（0 裸中文 / 0 非法动态 t() / 0 顶层静态 t() / 0 Rust UI 硬编码中文）。'
+      '✅ 完美！未检测到任何国际化违规（0 裸中文 / 0 非法动态 t() / 0 顶层静态 t() / 0 长段文本未走 i18n-content / 0 Rust UI 硬编码中文）。'
     )
     return
   }
@@ -883,7 +1174,9 @@ function runAudit() {
     STATIC_TOP_LEVEL_T: 0,
     RUST_UI_CHINESE: 0,
     LONG_PARAGRAPH_IN_T: 0,
-    CONCAT_T_PARAGRAPH: 0
+    CONCAT_PARAGRAPH: 0,
+    HARDCODED_PROMPT_OR_PARAGRAPH: 0,
+    MISSING_PARAGRAPH_ID: 0
   }
   const groupedByFile = {}
   for (const f of findings) {
@@ -893,7 +1186,7 @@ function runAudit() {
   }
 
   console.log(
-    `⚠️  发现 ${findings.length} 处国际化违规（裸中文: ${countByRule.MISSING_T} | 非法动态 t(): ${countByRule.DYNAMIC_T_ARG} | 顶层静态 t(): ${countByRule.STATIC_TOP_LEVEL_T} | Rust UI 硬编码中文: ${countByRule.RUST_UI_CHINESE} | 长段落塞入 t(): ${countByRule.LONG_PARAGRAPH_IN_T} | 拆句 t() 拼接长段: ${countByRule.CONCAT_T_PARAGRAPH}）：\n`
+    `⚠️  发现 ${findings.length} 处国际化违规（裸中文: ${countByRule.MISSING_T} | 非法动态 t(): ${countByRule.DYNAMIC_T_ARG} | 顶层静态 t(): ${countByRule.STATIC_TOP_LEVEL_T} | 长段塞入 t(): ${countByRule.LONG_PARAGRAPH_IN_T} | 拼接长段: ${countByRule.CONCAT_PARAGRAPH} | 硬编码提示词/长段: ${countByRule.HARDCODED_PROMPT_OR_PARAGRAPH} | 无效段落 ID: ${countByRule.MISSING_PARAGRAPH_ID} | Rust UI 硬编码中文: ${countByRule.RUST_UI_CHINESE}）：\n`
   )
 
   for (const [file, items] of Object.entries(groupedByFile)) {
