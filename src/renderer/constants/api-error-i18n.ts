@@ -11,6 +11,10 @@ import { t as defaultT } from '@app/languages'
 
 export type ApiErrorTranslateParams = Record<string, string | number>
 
+function isValidParam(v: unknown): v is string | number {
+  return (typeof v === 'string' && v.length > 0) || (typeof v === 'number' && Number.isFinite(v))
+}
+
 export function translateApiError(
   code?: string | null,
   params?: ApiErrorTranslateParams | null,
@@ -24,10 +28,7 @@ export function translateApiError(
     case 'ACCESS_DENIED':
       return t('登录授权未完成或无访问权限，请重试')
     case 'AGENT_COMMISSION_BELOW_MIN':
-      if (
-        (typeof params?.min_amount === 'string' && params.min_amount.length > 0) ||
-        (typeof params?.min_amount === 'number' && Number.isFinite(params.min_amount))
-      ) {
+      if (isValidParam(params?.min_amount)) {
         return t('待结算佣金满 {min_amount} 元才可申请提现', { min_amount: params.min_amount })
       }
       return t('待结算佣金未达到最低提现门槛')
@@ -130,10 +131,7 @@ export function translateApiError(
     case 'EMAIL_OTP_EXPIRED':
       return t('邮箱验证码已过期，请重新获取')
     case 'EMAIL_OTP_INVALID':
-      if (
-        (typeof params?.remaining === 'string' && params.remaining.length > 0) ||
-        (typeof params?.remaining === 'number' && Number.isFinite(params.remaining))
-      ) {
+      if (isValidParam(params?.remaining)) {
         return t('验证码不正确，还可尝试 {remaining} 次', { remaining: params.remaining })
       }
       return t('验证码不正确，请重新输入')
@@ -246,10 +244,7 @@ export function translateApiError(
     case 'MISSING_SESSION_TOKEN':
       return t('未获取到有效登录信息，请刷新后重试')
     case 'MONTHLY_UNBIND_LIMIT_REACHED':
-      if (
-        (typeof params?.limit === 'string' && params.limit.length > 0) ||
-        (typeof params?.limit === 'number' && Number.isFinite(params.limit))
-      ) {
+      if (isValidParam(params?.limit)) {
         return t('本月设备自助解绑次数已达上限（{limit} 次）', { limit: params.limit })
       }
       return t('本月设备自助解绑次数已达上限，请下月再试或联系客服')
@@ -284,10 +279,7 @@ export function translateApiError(
     case 'ORDER_PENDING_CLAIM':
       return t('订单已到账，请在电脑端登录或认领设备以激活权益')
     case 'OTP_COOLDOWN':
-      if (
-        (typeof params?.cooldown_seconds === 'string' && params.cooldown_seconds.length > 0) ||
-        (typeof params?.cooldown_seconds === 'number' && Number.isFinite(params.cooldown_seconds))
-      ) {
+      if (isValidParam(params?.cooldown_seconds)) {
         return t('验证码发送过于频繁，请等待 {cooldown_seconds} 秒后再试', {
           cooldown_seconds: params.cooldown_seconds
         })
