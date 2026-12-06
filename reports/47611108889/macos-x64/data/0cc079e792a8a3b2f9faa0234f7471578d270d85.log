@@ -1,0 +1,105 @@
+{"timestamp":"2026-12-06T05:12:22.875Z","level":2,"category":"ANALYSIS_QUEUE","message":"[分析队列] 服务实例已创建"}
+{"timestamp":"2026-12-06T05:12:23.244Z","level":3,"category":"AI_ERROR_HANDLER","message":"AI错误处理服务已启动"}
+{"timestamp":"2026-12-06T05:12:23.245Z","level":2,"category":"AI_CONFIG","message":"云端模型配置服务已初始化"}
+{"timestamp":"2026-12-06T05:12:23.280Z","level":2,"category":"STARTUP","message":"[Worktree] 启动实例: firefly-ai-folder_v4, 数据目录: /Users/runner/Library/Application Support/firefly-ai-folder_v4"}
+{"timestamp":"2026-12-06T05:12:23.284Z","level":2,"category":"DATABASE","message":"[Migration] 区域尚未确认，跳过旧版用户数据目录迁移"}
+{"timestamp":"2026-12-06T05:12:25.093Z","level":1,"category":"MAIN","message":"[PerfFlags] perf*.json 缺失（首次启动属预期），回退默认开关"}
+{"timestamp":"2026-12-06T05:12:25.958Z","level":3,"category":"IPC","message":"注册云端模型配置IPC处理器..."}
+{"timestamp":"2026-12-06T05:12:25.961Z","level":2,"category":"IPC","message":"云端模型配置IPC处理器注册完成"}
+{"timestamp":"2026-12-06T05:12:26.072Z","level":2,"category":"MAIN","message":"正在注册 FFmpeg IPC 处理器..."}
+{"timestamp":"2026-12-06T05:12:26.090Z","level":2,"category":"MAIN","message":"正在注册视频流 IPC 处理器..."}
+{"timestamp":"2026-12-06T05:12:26.102Z","level":3,"category":"MAIN","message":"[IPC] 注册数据库直连 IPC 处理程序 (开发/测试模式)"}
+{"timestamp":"2026-12-06T05:12:26.128Z","level":2,"category":"MAIN","message":"[PreviewResourceService] ff-preview:// 协议流式处理器注册成功"}
+{"timestamp":"2026-12-06T05:12:26.130Z","level":3,"category":"DATABASE_SERVICE","message":"数据库门控未就绪 (LANGUAGE_CONFIRMED=false, REGION_CONFIRMED=false)，拒绝建库并抛 DatabaseNotReadyError"}
+{"timestamp":"2026-12-06T05:12:26.130Z","level":2,"category":"MAIN","message":"[ThumbProtocolService] ff-thumb:// 缩略图协议处理器注册成功"}
+{"timestamp":"2026-12-06T05:12:26.130Z","level":2,"category":"MAIN","message":"[IPC] 预览资源 IPC 处理程序注册完成"}
+{"timestamp":"2026-12-06T05:12:26.131Z","level":2,"category":"MAIN","message":"[ExternalApiIPC] 对外接口 IPC 通道注册完成"}
+{"timestamp":"2026-12-06T05:12:26.136Z","level":2,"category":"MAIN","message":"正在注册 ModularResource IPC 处理器..."}
+{"timestamp":"2026-12-06T05:12:26.138Z","level":2,"category":"SYSTEM","message":"[HibernationIPC] 正在注册模块休眠 IPC 通道..."}
+{"timestamp":"2026-12-06T05:12:26.292Z","level":2,"category":"SYSTEM","message":"[ModularResourceService] 正式区域主库尚未就绪，已启用无库首装内存暂存库（零 .db 落盘）"}
+{"timestamp":"2026-12-06T05:12:26.293Z","level":2,"category":"SYSTEM","message":"[LlmGateway] CPU安装探测状态: not_installed (槽位: [轻量CPU引擎=not_installed], 资产: missing)"}
+{"timestamp":"2026-12-06T05:12:26.358Z","level":3,"category":"FILE_PROCESSOR","message":"[LibreOffice检测] 开始检测系统LibreOffice安装状态"}
+{"timestamp":"2026-12-06T05:12:26.359Z","level":2,"category":"MAIN","message":"[IPC] 所有 IPC 处理程序注册完成"}
+{"timestamp":"2026-12-06T05:12:26.411Z","level":2,"category":"MAIN","message":"[DeepLink] 协议 firefly:// 注册成功"}
+{"timestamp":"2026-12-06T05:12:26.412Z","level":2,"category":"MAIN","message":"[App] 启动状态检测: isFirstRun=true, isUpgrade=false (Stored: 4.0.2, Current: 4.0.2)"}
+{"timestamp":"2026-12-06T05:12:26.413Z","level":2,"category":"MAIN","message":"[App] 检测到首次运行或版本升级，提前创建窗口"}
+{"timestamp":"2026-12-06T05:12:26.430Z","level":3,"category":"MAIN","message":"[createMainWindow] 开始创建主浏览器窗口..."}
+{"timestamp":"2026-12-06T05:12:26.482Z","level":3,"category":"MAIN","message":"[createWindow] 主浏览器窗口已创建，并设置为隐藏。"}
+{"timestamp":"2026-12-06T05:12:26.483Z","level":3,"category":"MAIN","message":"[createWindow] 正*x.html..."}
+{"timestamp":"2026-12-06T05:12:26.483Z","level":3,"category":"MAIN","message":"[createWindow] 找*x.html: /Applications/firefly-ai-folder_v4.app/Contents/Resources/app.asar/out_build/renderer/i*x.html"}
+{"timestamp":"2026-12-06T05:12:26.487Z","level":3,"category":"MAIN","message":"[createWindow] 生*x.html加载完成。"}
+{"timestamp":"2026-12-06T05:12:26.704Z","level":1,"category":"MAIN","message":"[ff-thumb] 刷新工作区白名单失败: DatabaseNotReadyError: 数据库尚未就绪 (LANGUAGE_CONFIRMED=false, REGION_CONFIRMED=false)"}
+{"timestamp":"2026-12-06T05:12:26.706Z","level":1,"category":"SYSTEM","message":"[TrayService] 获取工作目录列表失败: DatabaseNotReadyError: 数据库尚未就绪 (LANGUAGE_CONFIRMED=false, REGION_CONFIRMED=false)"}
+{"timestamp":"2026-12-06T05:12:26.715Z","level":2,"category":"SYSTEM","message":"[TrayService] 系统托盘初始化成功"}
+{"timestamp":"2026-12-06T05:12:27.609Z","level":2,"category":"CONFIG","message":"[ConfigOrchestrator] flushAndEmitChanges source=user changedKeys=[\"MACHINE_ID\"]"}
+{"timestamp":"2026-12-06T05:12:27.609Z","level":3,"category":"MAIN","message":"[enrichAIStatus] 配置变更，清除 AI 状态缓存及硬件后端缓存"}
+{"timestamp":"2026-12-06T05:12:27.612Z","level":2,"category":"SYSTEM_HEALTH","message":"Machine ID initialized {\"machineId\":\"c79bd0c042ee2d98c8568cf4b2de57bfd11a0eded0a7864c2d3f5d250787af23\"}"}
+{"timestamp":"2026-12-06T05:12:27.612Z","level":2,"category":"SYSTEM","message":"PostHog 主进程服务已初始化, ID: c79bd0c042ee2d98c8568cf4b2de57bfd11a0eded0a7864c2d3f5d250787af23"}
+{"timestamp":"2026-12-06T05:12:27.612Z","level":3,"category":"MAIN","message":"[App] 身份系统与追踪服务早期初始化完成"}
+{"timestamp":"2026-12-06T05:12:27.613Z","level":3,"category":"MAIN","message":"[App] 身份系统与追踪服务初始化已就绪"}
+{"timestamp":"2026-12-06T05:12:27.613Z","level":3,"category":"MAIN","message":"[App] 应用启动，进入配置阶段..."}
+{"timestamp":"2026-12-06T05:12:27.613Z","level":3,"category":"MAIN","message":"[App] 正在准备首次启动安装..."}
+{"timestamp":"2026-12-06T05:12:27.614Z","level":3,"category":"MAIN","message":"正在初始化配置阶段所需的最小服务..."}
+{"timestamp":"2026-12-06T05:12:27.615Z","level":3,"category":"SYSTEM","message":"[License] 首次安装，初始化 LAST_SERVER_CONNECT_TIME 为当前时间"}
+{"timestamp":"2026-12-06T05:12:27.814Z","level":2,"category":"CONFIG","message":"[ConfigOrchestrator] flushAndEmitChanges source=user changedKeys=[\"LAST_SERVER_CONNECT_TIME\",\"LAST_SERVER_CONNECT_TIME_HMAC\"]"}
+{"timestamp":"2026-12-06T05:12:27.816Z","level":3,"category":"STARTUP","message":"正在同步检测系统硬件资源..."}
+{"timestamp":"2026-12-06T05:12:27.817Z","level":2,"category":"SYSTEM_HEALTH","message":"硬件资源检测: 使用 fastfetch 执行实时系统扫描..."}
+{"timestamp":"2026-12-06T05:12:27.832Z","level":3,"category":"OTHER","message":"[ResourceLocator] 🎯 识别到二进制文件: /Applications/firefly-ai-folder_v4.app/Contents/Resources/bin/firefly-ai-engine/build/extraResources/bin/fastfetch/fastfetch"}
+{"timestamp":"2026-12-06T05:12:27.859Z","level":1,"category":"FILE_ANALYSIS","message":"[资源监控] CPU使用较高: User 2486ms, System 979ms"}
+{"timestamp":"2026-12-06T05:12:27.947Z","level":2,"category":"HARDWARE_DETECTION","message":"[完整性校验] ⏭️ fastfetch 之前已通过完整性校验，跳过本次检查"}
+{"timestamp":"2026-12-06T05:12:27.948Z","level":3,"category":"FILE_PROCESSOR","message":"[LibreOffice检测] macOS平台未检测到LibreOffice"}
+{"timestamp":"2026-12-06T05:12:29.451Z","level":3,"category":"MAIN","message":"[createSplash] 显示启动画面 (使用 boot*.jpg)"}
+{"timestamp":"2026-12-06T05:12:30.206Z","level":3,"category":"MAIN","message":"[createMainWindow] 渲染进程内容已加载完毕，准备显示窗口。"}
+{"timestamp":"2026-12-06T05:12:30.225Z","level":3,"category":"MAIN","message":"__IS_PROD__: true"}
+{"timestamp":"2026-12-06T05:12:30.226Z","level":3,"category":"MAIN","message":"[createWindow] 应用窗口尺寸配置: 1600x1100"}
+{"timestamp":"2026-12-06T05:12:30.226Z","level":3,"category":"MAIN","message":"[createWindow] 窗口已显示，最终尺寸: 1600x970"}
+{"timestamp":"2026-12-06T05:12:30.300Z","level":1,"category":"INVITATION","message":"[Invitation] TIER_CONSTANTS 未加载，使用默认配额"}
+{"timestamp":"2026-12-06T05:12:31.857Z","level":2,"category":"HARDWARE_DETECTION","message":"[Fastfetch] 原始检测结果数据: [{\"type\":\"Title\",\"result\":{\"userId\":501,\"userName\":\"runner\",\"fullUserName\":\"runn..."}
+{"timestamp":"2026-12-06T05:12:31.858Z","level":3,"category":"HARDWARE_DETECTION","message":"解析并去重完成的 GPU 列表: [{\"name\":\"Apple Paravirtualized Graphics Device\",\"memory\":0,\"vendor\":\"apple\",\"is..."}
+{"timestamp":"2026-12-06T05:12:31.858Z","level":2,"category":"HARDWARE_DETECTION","message":"[Fastfetch] 硬件与GPU识别结果汇总: {\"cpu\":\"Intel(R) Core(TM) i7-8700B\",\"memoryTotalMB\":14336,\"gpuCount\":1,\"gpus\":[{..."}
+{"timestamp":"2026-12-06T05:12:32.132Z","level":2,"category":"CONFIG","message":"[ConfigOrchestrator] flushAndEmitChanges source=runtime changedKeys=[\"HARDWARE_CPU_INFO\",\"HARDWARE_MEMORY_INFO\",\"HARDWARE_GPU_INFO\",\"HARDWARE_STORAGE_INFO\",\"HARDWARE_FASTFETCH_RAW\"]"}
+{"timestamp":"2026-12-06T05:12:32.134Z","level":2,"category":"SYSTEM_HEALTH","message":"硬件资源检测: 已同步最新硬件信息到统一配置"}
+{"timestamp":"2026-12-06T05:12:32.316Z","level":2,"category":"CONFIG","message":"[ConfigOrchestrator] flushAndEmitChanges source=runtime changedKeys=[\"HARDWARE_MEMORY_INFO\",\"HARDWARE_FASTFETCH_RAW\"]"}
+{"timestamp":"2026-12-06T05:12:32.504Z","level":2,"category":"CONFIG","message":"[ConfigOrchestrator] flushAndEmitChanges source=runtime changedKeys=[\"HARDWARE_MEMORY_INFO\",\"HARDWARE_STORAGE_INFO\",\"HARDWARE_FASTFETCH_RAW\"]"}
+{"timestamp":"2026-12-06T05:12:32.506Z","level":3,"category":"STARTUP","message":"硬件资源检测完成，正在对比变更... {\"cpu\":\"Intel(R) Core(TM) i7-8700B\",\"memory\":14336,\"gpus\":1}"}
+{"timestamp":"2026-12-06T05:12:32.506Z","level":2,"category":"STARTUP","message":"检测到硬件信息变更，更新本地配置并同步云端"}
+{"timestamp":"2026-12-06T05:12:32.589Z","level":2,"category":"CONFIG","message":"[ConfigOrchestrator] flushAndEmitChanges source=user changedKeys=[\"VIDEO_SOFT_TOKEN_BUDGET\"]"}
+{"timestamp":"2026-12-06T05:12:32.591Z","level":3,"category":"STARTUP","message":"[Profile] 首次启动自适应推荐嵌入画像: profile=classic_light, mrl=512, videoTokens=48 (内存: 14.0GB, CPU: 4核)"}
+{"timestamp":"2026-12-06T05:12:32.591Z","level":3,"category":"SUPABASE","message":"CloudAnalysisService: SyncFeatures skipped, IdentityProvider not set yet"}
+{"timestamp":"2026-12-06T05:12:32.591Z","level":2,"category":"AI_SERVICE","message":"[ServiceSwitchManager] 配置协调器已注入"}
+{"timestamp":"2026-12-06T05:12:32.592Z","level":2,"category":"AI_CONFIG","message":"设置AI服务配置变更监听"}
+{"timestamp":"2026-12-06T05:12:32.604Z","level":2,"category":"CONFIG","message":"[ConfigOrchestrator] flushAndEmitChanges source=user changedKeys=[\"LAST_RUN_TIME\",\"LAST_RUN_TIME_HMAC\"]"}
+{"timestamp":"2026-12-06T05:12:32.606Z","level":3,"category":"MAIN","message":"Critical 阶段最小服务初始化完成"}
+{"timestamp":"2026-12-06T05:12:32.611Z","level":2,"category":"CONFIG","message":"[ConfigOrchestrator] flushAndEmitChanges source=user changedKeys=[\"MIGRATION_VERSION\"]"}
+{"timestamp":"2026-12-06T05:12:32.612Z","level":2,"category":"MAIN","message":"[App] 初始安装/升级任务已完成"}
+{"timestamp":"2026-12-06T05:12:32.613Z","level":3,"category":"MAIN","message":"[App] 初始安装已在早期创建窗口，跳过重复创建"}
+{"timestamp":"2026-12-06T05:12:32.686Z","level":3,"category":"SYSTEM","message":"[AutoUpdater] 已切换更新源至 GitHub Releases: Leonard-Li777/firefly-ai-folder-desktop (channel=intl)"}
+{"timestamp":"2026-12-06T05:12:32.813Z","level":3,"category":"CONFIG","message":"ConfigOrchestrator: 跳过对只读 DB 管理 key 的写入: NEXT_VERSION"}
+{"timestamp":"2026-12-06T05:12:32.815Z","level":3,"category":"CONFIG","message":"ConfigOrchestrator: 跳过对只读 DB 管理 key 的写入: LOCAL_MODEL_CONFIGS"}
+{"timestamp":"2026-12-06T05:12:32.815Z","level":3,"category":"CONFIG","message":"ConfigOrchestrator: 跳过对只读 DB 管理 key 的写入: LOCAL_MODEL_CONFIGS_OLLAMA"}
+{"timestamp":"2026-12-06T05:12:32.864Z","level":1,"category":"FILE_ANALYSIS","message":"[资源监控] CPU使用较高: User 885ms, System 325ms"}
+{"timestamp":"2026-12-06T05:12:32.877Z","level":2,"category":"SYSTEM","message":"[PostHog Session Bind] run=e8916677-841e-4d63-af57-3c6a864c51d1 session=01a249be-7ea9-73d0-916a-016d90c6c0bd"}
+{"timestamp":"2026-12-06T05:12:33.730Z","level":3,"category":"SYSTEM","message":"[AutoUpdater] Checking for update"}
+{"timestamp":"2026-12-06T05:12:33.730Z","level":3,"category":"SYSTEM","message":"[AutoUpdater] 正在检索云端更新清单..."}
+{"timestamp":"2026-12-06T05:12:34.635Z","level":3,"category":"SYSTEM","message":"[AutoUpdater] Staging percentage: 1, percentage: 0.2931353741542286, user id: b656c4e7-55f9-577f-9815-bdbd4b0aeb7d"}
+{"timestamp":"2026-12-06T05:12:34.635Z","level":3,"category":"SYSTEM","message":"[AutoUpdater] Update for version 4.0.2 is not available (latest version: 4.0.1, downgrade is disallowed)."}
+{"timestamp":"2026-12-06T05:12:34.636Z","level":2,"category":"SYSTEM","message":"[AutoUpdater] 已是最新版本: 4.0.1"}
+{"timestamp":"2026-12-06T05:12:35.875Z","level":2,"category":"CONFIG","message":"[ConfigOrchestrator] flushAndEmitChanges source=user changedKeys=[\"DEFAULT_LANGUAGE\"]"}
+{"timestamp":"2026-12-06T05:12:35.876Z","level":3,"category":"MAIN","message":"数据库门控未就绪 (LANGUAGE_CONFIRMED && REGION_CONFIRMED)，跳过自动创建/切换数据库 (zh-CN)"}
+{"timestamp":"2026-12-06T05:12:35.895Z","level":2,"category":"CONFIG","message":"[ConfigOrchestrator] flushAndEmitChanges source=user changedKeys=[\"LANGUAGE_CONFIRMED\"]"}
+{"timestamp":"2026-12-06T05:12:35.895Z","level":3,"category":"MAIN","message":"用户已确认语言但区域尚未确认 (REGION_CONFIRMED = false)，延迟建库等待选区确认..."}
+{"timestamp":"2026-12-06T05:12:37.044Z","level":3,"category":"SYSTEM","message":"[RegionProbe] 端点 https://s*e.aifolder.i*n.cn/rest/v1/ 响应未通过真实性校验 (status=401)，疑似 Captive Portal 或异常页"}
+{"timestamp":"2026-12-06T05:12:37.044Z","level":2,"category":"SYSTEM","message":"[RegionProbe] 并发探测完成: online=true, cn=true, intl=true, tz=UTC(en-US)->intl, suggested=intl, timeoutOccurred=false"}
+{"timestamp":"2026-12-06T05:12:39.862Z","level":2,"category":"SYSTEM","message":"[Download] 中止全部在途下载任务 (共 0 个)"}
+{"timestamp":"2026-12-06T05:12:42.871Z","level":1,"category":"FILE_ANALYSIS","message":"[资源监控] CPU使用较高: User 2623ms, System 2478ms"}
+{"timestamp":"2026-12-06T05:12:47.873Z","level":1,"category":"FILE_ANALYSIS","message":"[资源监控] CPU使用较高: User 2371ms, System 4182ms"}
+{"timestamp":"2026-12-06T05:12:52.876Z","level":1,"category":"FILE_ANALYSIS","message":"[资源监控] CPU使用较高: User 1920ms, System 5162ms"}
+{"timestamp":"2026-12-06T05:13:44.143Z","level":1,"category":"FILE_ANALYSIS","message":"[资源监控] CPU使用较高: User 49474ms, System 3239ms"}
+{"timestamp":"2026-12-06T05:13:45.871Z","level":3,"category":"OTHER","message":"[ResourceLocator] 🎯 识别到二进制文件: /Applications/firefly-ai-folder_v4.app/Contents/Resources/bin/omni/firefly-omni"}
+{"timestamp":"2026-12-06T05:15:23.929Z","level":1,"category":"FILE_ANALYSIS","message":"[资源监控] CPU使用较高: User 90659ms, System 5103ms"}
+{"timestamp":"2026-12-06T05:16:04.331Z","level":1,"category":"FILE_ANALYSIS","message":"[资源监控] CPU使用较高: User 37116ms, System 2108ms"}
+{"timestamp":"2026-12-06T05:18:07.374Z","level":1,"category":"FILE_ANALYSIS","message":"[资源监控] CPU使用较高: User 111476ms, System 5549ms"}
+{"timestamp":"2026-12-06T05:18:12.583Z","level":1,"category":"FILE_ANALYSIS","message":"[资源监控] CPU使用较高: User 1035ms, System 1796ms"}
+{"timestamp":"2026-12-06T05:18:28.600Z","level":1,"category":"FILE_ANALYSIS","message":"[资源监控] CPU使用较高: User 15261ms, System 795ms"}
+{"timestamp":"2026-12-06T05:20:04.768Z","level":1,"category":"FILE_ANALYSIS","message":"[资源监控] CPU使用较高: User 86892ms, System 5125ms"}
+{"timestamp":"2026-12-06T05:20:11.759Z","level":1,"category":"FILE_ANALYSIS","message":"[资源监控] CPU使用较高: User 749ms, System 2526ms"}
