@@ -711,22 +711,22 @@ export class LicenseService {
 
         const { userTierService } = await import('../user-tier/user-tier-service')
         if (mappedTier) {
-          const tierConstants = config.getTierConstants()
-          const legacyTierData: UserTierData = {
-            version: 1,
-            tier: mappedTier,
-            firecores: 0,
-            subscription: {
-              tier: mappedTier,
-              plan_id: legacyData.type || mappedTier,
-              status: 'active',
-              expires_at: legacyData.expiry
-            },
-            entitlements: [],
-            counters: {},
-            computed_limits: computeComputedLimits(mappedTier, [], tierConstants)
-          }
           try {
+            const tierConstants = config.getTierConstants()
+            const legacyTierData: UserTierData = {
+              version: 1,
+              tier: mappedTier,
+              firecores: 0,
+              subscription: {
+                tier: mappedTier,
+                plan_id: legacyData.type || mappedTier,
+                status: 'active',
+                expires_at: legacyData.expiry
+              },
+              entitlements: [],
+              counters: {},
+              computed_limits: computeComputedLimits(mappedTier, [], tierConstants)
+            }
             await userTierService.restoreFromLicenseData(legacyTierData, machineId)
           } catch (restoreErr) {
             // 冷启动未确认区域/数据库未建库前，TIER_CONSTANTS 尚未加载属正常态；
