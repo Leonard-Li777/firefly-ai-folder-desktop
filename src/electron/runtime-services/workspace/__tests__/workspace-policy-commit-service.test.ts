@@ -158,7 +158,7 @@ describe('WorkspacePolicyCommitService (Spec v1.1 §2.2 & Ticket 03)', () => {
 
       const result = await service.commitPolicy(params)
       expect(result.success).toBe(false)
-      expect(result.errorMessage).toContain('工作区 [99999] 不存在')
+      expect(result.errorMessage).toContain('Workspace [99999] not found')
     })
   })
 
@@ -326,7 +326,7 @@ describe('WorkspacePolicyCommitService (Spec v1.1 §2.2 & Ticket 03)', () => {
       expect(result.errorCode).toBe('PERMISSION')
       expect(result.error).toBeDefined()
       expect(result.error?.code).toBe('PERMISSION')
-      expect(result.error?.message).toContain('数据库尚未初始化且未提供 db 依赖')
+      expect(result.error?.message).toContain('DB_NOT_INITIALIZED')
     })
 
     it('当 workspaceId 非法时，应返回包含 error 结构体与 UNKNOWN 错误码的结果', async () => {
@@ -340,7 +340,7 @@ describe('WorkspacePolicyCommitService (Spec v1.1 §2.2 & Ticket 03)', () => {
       expect(result.errorCode).toBe('UNKNOWN')
       expect(result.error).toBeDefined()
       expect(result.error?.code).toBe('UNKNOWN')
-      expect(result.error?.message).toContain('无效的 workspaceId')
+      expect(result.error?.message).toContain('Invalid workspaceId')
     })
 
     it('当未提供 workflowId 时，bound_workflow_id 应为 NULL 而非空字符串（杜绝外键破坏）', async () => {

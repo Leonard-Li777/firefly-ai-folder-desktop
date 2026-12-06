@@ -214,11 +214,18 @@ jobs:
                   repo: targetRepo,
                   per_page: 20
                 });
+                // 最小支持本地回环计量源（FIREFLY_UPDATE_FEED_URL）与 E2E updater 监听绑定的基线版本
+                // 早于 v4.0.2 的旧版二进制（如 v4.0.1）在 IS_E2E_TEST=true 下会忽略本地回环源并跳过事件监听，自动跳过防误报红灯
+                const MIN_DIFF_E2E_OLD_VERSION = '4.0.2';
                 const prevOfficial = (listRes.data || [])
                   .filter(r => !r.draft && !r.prerelease && r.tag_name !== release.tag_name && compareSemverCore(r.tag_name, release.tag_name) < 0)
                   .sort((a, b) => compareSemverCore(b.tag_name, a.tag_name))
                   .find(r => (r.assets || []).some(isWinFullExe));
-                if (prevOfficial) {
+                if (prevOfficial && compareSemverCore(prevOfficial.tag_name, MIN_DIFF_E2E_OLD_VERSION) < 0) {
+                  core.info(
+                    `Previous official release ${prevOfficial.tag_name} is below minimum loopback-capable baseline v${MIN_DIFF_E2E_OLD_VERSION}; skipping differential-e2e-windows until v${MIN_DIFF_E2E_OLD_VERSION}+ becomes official.`
+                  );
+                } else if (prevOfficial) {
                   const oldExe = prevOfficial.assets.find(isWinFullExe);
                   const oldBlockmap = prevOfficial.assets.find(
                     a => a.name.toLowerCase() === `${oldExe.name.toLowerCase()}.blockmap`

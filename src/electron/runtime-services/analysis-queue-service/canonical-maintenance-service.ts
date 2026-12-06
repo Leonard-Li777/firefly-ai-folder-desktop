@@ -145,7 +145,7 @@ export function createDefaultMaintenanceDeps(): CanonicalMaintenanceDeps {
   return {
     resolveDao: () => {
       const db = databaseService.db
-      if (!db) throw new Error('Database not initialized: cannot resolve canonical DAO')
+      if (!db) throw new Error('DB_NOT_INITIALIZED: cannot resolve canonical DAO')
       return new CanonicalDao(db)
     },
     resolveProfile: () => omniService.getEmbeddingProfile(),
@@ -165,7 +165,7 @@ export function createDefaultMaintenanceDeps(): CanonicalMaintenanceDeps {
     getVectors: (fileFingerprints, dim) => omniClient.getVectors(fileFingerprints, dim),
     loadSourceData: fileFingerprint => {
       const db = databaseService.db
-      if (!db) throw new Error('Database not initialized: cannot load canonical source data')
+      if (!db) throw new Error('DB_NOT_INITIALIZED: cannot load canonical source data')
       return new CanonicalDao(db).loadCanonicalSourceData(fileFingerprint)
     },
     solidify: fileFingerprint => canonicalTextService.solidify(fileFingerprint),
