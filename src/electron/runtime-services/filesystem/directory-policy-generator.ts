@@ -20,7 +20,7 @@ import { directoryProfileAggregator } from './directory-profile-aggregator'
 import { localInferenceLease, type LocalInferenceLease } from './local-inference-lease'
 
 export const CHANNEL_B_MAX_TOKENS = 512
-export const CHANNEL_B_DEFAULT_TIMEOUT_MS = 25_000
+export const CHANNEL_B_DEFAULT_TIMEOUT_MS = 60_000
 
 export interface ChannelBGenerateOptions {
   lease?: LocalInferenceLease
