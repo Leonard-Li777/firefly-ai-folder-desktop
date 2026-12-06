@@ -8,10 +8,10 @@ import {
   FileCategory,
   isCategory,
   BROWSER_NATIVE_IMAGE_EXTS,
-  shouldSkipAIServiceInTest,
   calculateFileFingerprint,
   normalizeFileExtension
 } from '@firefly/shared'
+import { tryInterceptStage1Mock } from './test-mode-interceptor'
 import { t } from '@app/languages'
 import { ConfigOrchestrator } from '../../../config/config-orchestrator'
 import { lockWorkspaceAnalysisContext } from '../../system/workspace-analysis-context'
@@ -139,37 +139,14 @@ export async function runStage1IdentityAndCache(params: {
     (!(typeof __IS_PROD__ !== 'undefined' && __IS_PROD__) && process.env.NODE_ENV === 'test') ||
     (typeof __FF_E2E__ !== 'undefined' && __FF_E2E__)
   ) {
-    const mockJsonPath = process.env.TEST_MOCK_JSON_PATH?.trim()
-    const hasMockJson = mockJsonPath
-      ? await fs.promises
-          .access(mockJsonPath)
-          .then(() => true)
-          .catch(() => false)
-      : false
-    if (hasMockJson) {
-      const handled = await host.applyMockResult(item.id, filePath, currentWorkspaceId)
-      if (handled) {
-        logger.debug(LogCategory.ANALYSIS_QUEUE, `[测试模式] 拦截器已处理完成: ${item.name}`)
-        return {
-          kind: 'terminal',
-          cpuOutcome: phase === 'cpu' ? { outcome: 'terminal', terminalKind: 'skipped' } : undefined
-        }
-      }
-      logger.warn(LogCategory.ANALYSIS_QUEUE, `[测试模式] 拦截器未能从模拟库找到结果: ${item.name}`)
-      // 普通集成测试模式下未命中 mock 也直接标记为完成，避免因缺少真实 AI 服务导致队列卡死；E2E 测试模式正常走真实 AI
-      const isTest = shouldSkipAIServiceInTest()
-      if (isTest) {
-        logger.debug(
-          LogCategory.ANALYSIS_QUEUE,
-          `[测试模式] 文件不在 mock 库中，标记为已跳过: ${item.name}`
-        )
-        host.updateItemStatus(item.id, 'completed', 100)
-        return {
-          kind: 'terminal',
-          cpuOutcome: phase === 'cpu' ? { outcome: 'terminal', terminalKind: 'skipped' } : undefined
-        }
-      }
-    }
+    const mockOutcome = await tryInterceptStage1Mock(
+      item,
+      filePath,
+      currentWorkspaceId,
+      phase,
+      host
+    )
+    if (mockOutcome) return mockOutcome
   }
 
   const timer = new PerformanceTimer(filePath)
@@ -200,8 +177,7 @@ export async function runStage1IdentityAndCache(params: {
           `SELECT is_analyzed, file_fingerprint FROM workspace_files WHERE workspace_id = ? AND path = ?`
         )
         .get(currentWorkspaceId, filePath) as
-        | { is_analyzed?: number; file_fingerprint?: string }
-        | undefined
+        { is_analyzed?: number; file_fingerprint?: string } | undefined
       alreadyAnalyzed = wfRow?.is_analyzed === 1
       existingFp = wfRow?.file_fingerprint
     } catch {

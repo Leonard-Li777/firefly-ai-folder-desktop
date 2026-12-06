@@ -9,8 +9,10 @@ import {
   isTagAdmissible,
   getFileCategory,
   resolveRuntimeMaterializedPath,
-  ensureTagPath
+  ensureTagPath,
+  shouldSkipAIServiceInTest
 } from '@firefly/shared'
+import type { AnalysisQueueItem } from '@firefly/types'
 import { ConfigDbManager } from '../../config/config-db-manager'
 import { databaseService } from '../../database/database-service'
 import { queueFtsSync } from '../fts-sync-hooks'
@@ -30,6 +32,54 @@ export function isTestMockEnvironment(): boolean {
   )
 }
 
+/**
+ * Stage 1 测试模式拦截器：
+ * 仅在编译期 DCE 门控通过后调用；检查 TEST_MOCK_JSON_PATH 指向的 Mock JSON 是否存在，
+ * 命中时回灌并短路 Stage 1，普通集成测试未命中时标记完成避免队列卡死。
+ */
+export async function tryInterceptStage1Mock(
+  item: AnalysisQueueItem,
+  filePath: string,
+  currentWorkspaceId: number,
+  phase: 'all' | 'cpu' | 'gpu',
+  host: Pick<FileProcessorHost, 'applyMockResult' | 'updateItemStatus'>
+): Promise<{
+  kind: 'terminal'
+  cpuOutcome?: { outcome: 'terminal'; terminalKind: 'skipped' }
+} | null> {
+  if (!isTestMockEnvironment()) return null
+  const mockJsonPath = process.env.TEST_MOCK_JSON_PATH!.trim()
+  const hasMockJson = await fs.promises
+    .access(mockJsonPath)
+    .then(() => true)
+    .catch(() => false)
+  if (!hasMockJson) return null
+
+  const handled = await host.applyMockResult(item.id, filePath, currentWorkspaceId)
+  if (handled) {
+    logger.debug(LogCategory.ANALYSIS_QUEUE, `[测试模式] 拦截器已处理完成: ${item.name}`)
+    return {
+      kind: 'terminal',
+      cpuOutcome: phase === 'cpu' ? { outcome: 'terminal', terminalKind: 'skipped' } : undefined
+    }
+  }
+  logger.warn(LogCategory.ANALYSIS_QUEUE, `[测试模式] 拦截器未能从模拟库找到结果: ${item.name}`)
+  // 普通集成测试模式下未命中 mock 也直接标记为完成，避免因缺少真实 AI 服务导致队列卡死；E2E 测试模式正常走真实 AI
+  const isTest = shouldSkipAIServiceInTest()
+  if (isTest) {
+    logger.debug(
+      LogCategory.ANALYSIS_QUEUE,
+      `[测试模式] 文件不在 mock 库中，标记为已跳过: ${item.name}`
+    )
+    host.updateItemStatus(item.id, 'completed', 100)
+    return {
+      kind: 'terminal',
+      cpuOutcome: phase === 'cpu' ? { outcome: 'terminal', terminalKind: 'skipped' } : undefined
+    }
+  }
+  return null
+}
+
 export async function applyMockResultImpl(
   mockDataRef: { current: any },
   itemId: number,
@@ -37,21 +87,31 @@ export async function applyMockResultImpl(
   workspaceId: number,
   host: Pick<FileProcessorHost, 'getCachedIgnoreRules' | 'updateItemStatus'>
 ): Promise<boolean> {
-  if (!isTestMockEnvironment()) {
+  const isAllowedEnv =
+    (!(typeof __IS_PROD__ !== 'undefined' && __IS_PROD__) && process.env.NODE_ENV === 'test') ||
+    (typeof __FF_E2E__ !== 'undefined' && __FF_E2E__)
+  if (!isAllowedEnv) {
     logger.warn(
       LogCategory.ANALYSIS_QUEUE,
-      `[file-processor] 非测试/非 E2E 环境或未配置 TEST_MOCK_JSON_PATH，拒绝执行 applyMockResult: ${filePath}`
+      `[file-processor] 非测试/非 E2E 环境，拒绝执行 applyMockResult: ${filePath}`
     )
     return false
   }
 
-  const mockJsonPath = process.env.TEST_MOCK_JSON_PATH!.trim()
+  const mockJsonPath = process.env.TEST_MOCK_JSON_PATH?.trim()
+  if (!mockDataRef.current && !mockJsonPath) {
+    logger.warn(
+      LogCategory.ANALYSIS_QUEUE,
+      `[file-processor] 未配置 TEST_MOCK_JSON_PATH 且无预置 mockDataRef，拒绝执行 applyMockResult: ${filePath}`
+    )
+    return false
+  }
   const fileName = path.basename(filePath)
   try {
     if (!mockDataRef.current) {
       let rawMock: string
       try {
-        rawMock = await fs.promises.readFile(mockJsonPath, 'utf-8')
+        rawMock = await fs.promises.readFile(mockJsonPath!, 'utf-8')
       } catch (err: any) {
         if (err?.code === 'ENOENT') return false
         throw err
