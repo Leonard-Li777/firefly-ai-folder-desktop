@@ -187,7 +187,8 @@ export const DirectoryPolicyEditorSection: React.FC<DirectoryPolicyEditorSection
         <PersistentTooltip
           id="directory_policy_ai_fill_guide"
           content={t('请优先配置，影响文件分析质量')}
-          position="top"
+          position="left"
+          className="w-[216px]"
           duration={0}
           dismissOnTriggerClick={true}
         >
