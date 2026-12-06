@@ -11989,8 +11989,6 @@ export default {
     'El código QR de inicio de sesión no se puede generar temporalmente; haga clic en actualizar para intentarlo nuevamente.',
   '35884':
     'El límite de pago de WeChat ha alcanzado el límite superior este mes y se restablecerá el día 1 del próximo mes.',
-  '35885':
-    'La operación no se puede completar temporalmente, inténtelo nuevamente más tarde ({code})',
   '36052': 'Biblioteca de diseño UI/UX',
   '36059': '03-Token de diseño y variables',
   '36063': '03-Ilustraciones y materiales de pegatinas.',

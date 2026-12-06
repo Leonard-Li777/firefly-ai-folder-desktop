@@ -22,7 +22,7 @@
     "de-DE": "Das Netzwerk ist außer Betrieb. Bitte versuchen Sie es später erneut.",
     "fr-FR": "Le réseau est hors service, veuillez réessayer plus tard.",
     "ko-KR": "네트워크 서비스가 중단되었습니다. 나중에 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(707-723)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(866-882)"],
     "$id": 35719
   },
   "登录授权未完成或无访问权限，请重试": {
@@ -35,7 +35,7 @@
     "de-DE": "Die Anmeldeberechtigung ist unvollständig oder es sind keine Zugriffsrechte verfügbar. Bitte versuchen Sie es erneut",
     "fr-FR": "L'autorisation de connexion est incomplète ou aucun droit d'accès n'est disponible, veuillez réessayer",
     "ko-KR": "로그인 인증이 완료되지 않았거나 접근권한이 없습니다. 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(789-810)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(948-969)"],
     "$id": 35720
   },
   "待结算佣金满 {min_amount} 元才可申请提现": {
@@ -48,7 +48,7 @@
     "de-DE": "Sie können eine Bargeldabhebung erst beantragen, wenn die Abrechnungsprovision {min_amount} Yuan erreicht hat.",
     "fr-FR": "Vous ne pouvez demander un retrait d'espèces qu'une fois que la commission de règlement atteint {min_amount} yuans.",
     "ko-KR": "결제 수수료가 {min_amount}위안에 도달한 후에만 현금 인출을 신청할 수 있습니다.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(943-974)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(1071-1102)"],
     "$id": 35721
   },
   "待结算佣金未达到最低提现门槛": {
@@ -61,7 +61,7 @@
     "de-DE": "Die abzurechnende Provision erreicht nicht die Mindestauszahlungsschwelle",
     "fr-FR": "La commission à régler n'atteint pas le seuil minimum de retrait",
     "ko-KR": "정산될 수수료가 최소 출금 기준액에 도달하지 않았습니다.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(1032-1050)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(1160-1178)"],
     "$id": 35722
   },
   "当前代理权限未激活或已暂停，请联系管理员处理": {
@@ -74,7 +74,7 @@
     "de-DE": "Die aktuelle Agentenberechtigung ist nicht aktiviert oder wurde ausgesetzt. Bitte wenden Sie sich zur Bearbeitung an den Administrator.",
     "fr-FR": "L'autorisation actuelle de l'agent n'est pas activée ou a été suspendue. Veuillez contacter l'administrateur pour le traitement.",
     "ko-KR": "현재 상담원 권한이 활성화되지 않았거나 정지되었습니다. 처리를 위해 관리자에게 문의하시기 바랍니다.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(1094-1120)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(1222-1248)"],
     "$id": 35723
   },
   "生成代理登录码失败，请刷新页面重试": {
@@ -87,7 +87,7 @@
     "de-DE": "Der Anmeldecode für den Agenten konnte nicht generiert werden. Bitte aktualisieren Sie die Seite und versuchen Sie es erneut",
     "fr-FR": "Échec de la génération du code de connexion de l'agent, veuillez actualiser la page et réessayer",
     "ko-KR": "상담원 로그인 코드를 생성하지 못했습니다. 페이지를 새로고침한 후 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(1170-1191)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(1298-1319)"],
     "$id": 35724
   },
   "登录二维码已过期，请刷新页面重试": {
@@ -100,7 +100,7 @@
     "de-DE": "Der Login-QR-Code ist abgelaufen. Bitte aktualisieren Sie die Seite und versuchen Sie es erneut",
     "fr-FR": "Le code QR de connexion a expiré, veuillez actualiser la page et réessayer",
     "ko-KR": "로그인 QR 코드가 만료되었습니다. 페이지를 새로 고친 후 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(1235-1255)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(1363-1383)"],
     "$id": 35725
   },
   "登录二维码无效，请刷新页面重试": {
@@ -113,7 +113,7 @@
     "de-DE": "Der Login-QR-Code ist ungültig. Bitte aktualisieren Sie die Seite und versuchen Sie es erneut.",
     "fr-FR": "Le code QR de connexion n'est pas valide, veuillez actualiser la page et réessayer.",
     "ko-KR": "로그인 QR 코드가 잘못되었습니다. 페이지를 새로고침한 후 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(1301-1320)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(1429-1448)"],
     "$id": 35726
   },
   "该登录二维码已被使用，请刷新页面重试": {
@@ -126,7 +126,7 @@
     "de-DE": "Der Login-QR-Code wurde verwendet. Bitte aktualisieren Sie die Seite und versuchen Sie es erneut",
     "fr-FR": "Le code QR de connexion a été utilisé, veuillez actualiser la page et réessayer",
     "ko-KR": "로그인 QR 코드가 사용되었습니다. 페이지를 새로 고친 후 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(1361-1383)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(1489-1511)"],
     "$id": 35727
   },
   "当前代理权限已过期，请联系管理员续期": {
@@ -139,7 +139,7 @@
     "de-DE": "Die aktuelle Agentenberechtigung ist abgelaufen. Bitte wenden Sie sich zur Verlängerung an den Administrator",
     "fr-FR": "L'autorisation actuelle de l'agent a expiré, veuillez contacter l'administrateur pour la renouveler.",
     "ko-KR": "현재 에이전트 권한이 만료되었습니다. 갱신하려면 관리자에게 문의하세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(1431-1453)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(1559-1581)"],
     "$id": 35728
   },
   "本月已申请过提现，请下月再试": {
@@ -152,7 +152,7 @@
     "de-DE": "Ich habe diesen Monat eine Auszahlung beantragt, bitte versuchen Sie es nächsten Monat erneut",
     "fr-FR": "J'ai demandé le retrait ce mois-ci, veuillez réessayer le mois prochain",
     "ko-KR": "이번달 출금신청했는데 다음달에 다시 시도해주세요",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(1509-1527)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(1637-1655)"],
     "$id": 35729
   },
   "账号合并服务暂未就绪，请联系客服处理": {
@@ -165,7 +165,7 @@
     "de-DE": "Der Kontozusammenführungsdienst ist noch nicht bereit. Bitte wenden Sie sich zur Bearbeitung an den Kundendienst.",
     "fr-FR": "Le service de fusion de comptes n'est pas encore prêt, veuillez contacter le service client pour le traitement.",
     "ko-KR": "계정 통합 서비스가 아직 준비되지 않았습니다. 처리를 위해 고객 서비스에 문의하세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(1589-1611)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(1717-1739)"],
     "$id": 35730
   },
   "该设备已完成认领，无需重复操作": {
@@ -178,7 +178,7 @@
     "de-DE": "Das Gerät wurde beansprucht und es besteht keine Notwendigkeit, den Vorgang zu wiederholen",
     "fr-FR": "L'appareil a été réclamé et il n'est pas nécessaire de répéter l'opération",
     "ko-KR": "장치가 청구되었으며 작업을 반복할 필요가 없습니다.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(1654-1673)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(1782-1801)"],
     "$id": 35731
   },
   "这个账号已经使用过邀请资格了": {
@@ -191,7 +191,7 @@
     "de-DE": "Dieses Konto hat die Einladungsqualifikation bereits genutzt",
     "fr-FR": "Ce compte a déjà utilisé la qualification d'invitation",
     "ko-KR": "이 계정은 이미 초대 자격을 사용하고 있습니다.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(1716-1734)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(1844-1862)"],
     "$id": 35732,
     "$reviewed": {
       "ar-EG": "6d502bb8",
@@ -214,7 +214,7 @@
     "de-DE": "Der entsprechende Zahlungsdatensatz wurde nicht gefunden. Bitte aktualisieren Sie ihn und versuchen Sie es erneut.",
     "fr-FR": "L'enregistrement de paiement correspondant n'a pas été trouvé, veuillez actualiser et réessayer.",
     "ko-KR": "해당 결제 기록을 찾을 수 없습니다. 새로고침 후 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(1779-1800)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(1907-1928)"],
     "$id": 35733
   },
   "登录流程已切换，请按当前界面重新操作": {
@@ -227,7 +227,7 @@
     "de-DE": "Der Anmeldevorgang wurde umgestellt. Bitte führen Sie den Vorgang erneut gemäß der aktuellen Benutzeroberfläche aus.",
     "fr-FR": "Le processus de connexion a été modifié, veuillez l'opérer à nouveau selon l'interface actuelle.",
     "ko-KR": "로그인 프로세스가 전환되었습니다. 현재 인터페이스에 따라 다시 조작해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(1846-1868)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(1974-1996)"],
     "$id": 35734
   },
   "设备绑定失败，请稍后重试": {
@@ -240,7 +240,7 @@
     "de-DE": "Die Gerätebindung ist fehlgeschlagen. Bitte versuchen Sie es später noch einmal",
     "fr-FR": "Échec de la liaison de l'appareil, veuillez réessayer plus tard",
     "ko-KR": "장치 바인딩에 실패했습니다. 나중에 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(1907-1923)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(2035-2051)"],
     "$id": 35735
   },
   "该登录二维码正被其他微信确认，请刷新二维码重试": {
@@ -253,7 +253,7 @@
     "de-DE": "Der Login-QR-Code wird von anderen WeChat-Konten bestätigt. Bitte aktualisieren Sie den QR-Code und versuchen Sie es erneut.",
     "fr-FR": "Le code QR de connexion est en cours de confirmation par d'autres comptes WeChat. Veuillez actualiser le code QR et réessayer.",
     "ko-KR": "로그인 QR 코드가 다른 WeChat 계정에서 확인되고 있습니다. QR 코드를 새로 고치고 다시 시도하세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(1972-1999)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(2100-2127)"],
     "$id": 35736
   },
   "该登录二维码已被使用，请刷新后重新扫码": {
@@ -266,7 +266,7 @@
     "de-DE": "Der Login-QR-Code wurde verwendet. Bitte aktualisieren Sie den Code und scannen Sie ihn erneut.",
     "fr-FR": "Le code QR de connexion a été utilisé, veuillez actualiser et scanner à nouveau le code.",
     "ko-KR": "로그인 QR 코드가 사용되었습니다. 코드를 새로 고친 후 다시 스캔하세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(2043-2066)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(2171-2194)"],
     "$id": 35737
   },
   "生成登录码失败，请点击刷新重试": {
@@ -279,7 +279,7 @@
     "de-DE": "Der Anmeldecode konnte nicht generiert werden. Klicken Sie bitte auf „Aktualisieren“, um es erneut zu versuchen.",
     "fr-FR": "Échec de la génération du code de connexion, veuillez cliquer sur Actualiser pour réessayer.",
     "ko-KR": "로그인 코드를 생성하지 못했습니다. 새로고침을 클릭하여 다시 시도하세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(2115-2134)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(2243-2262)"],
     "$id": 35738
   },
   "登录二维码已过期，请刷新二维码": {
@@ -292,7 +292,7 @@
     "de-DE": "Der Login-QR-Code ist abgelaufen. Bitte aktualisieren Sie den QR-Code",
     "fr-FR": "Le code QR de connexion a expiré, veuillez actualiser le code QR",
     "ko-KR": "로그인 QR 코드가 만료되었습니다. QR 코드를 새로 고치십시오.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(2177-2196)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(2305-2324)"],
     "$id": 35739
   },
   "登录二维码状态已失效，请刷新后重试": {
@@ -305,7 +305,7 @@
     "de-DE": "Der Status des Anmelde-QR-Codes ist abgelaufen. Bitte aktualisieren Sie ihn und versuchen Sie es erneut.",
     "fr-FR": "Le statut du code QR de connexion a expiré, veuillez actualiser et réessayer.",
     "ko-KR": "로그인 QR 코드 상태가 만료되었습니다. 새로고침한 후 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(2246-2267)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(2374-2395)"],
     "$id": 35740
   },
   "登录二维码无效，请刷新后重新扫码": {
@@ -318,7 +318,7 @@
     "de-DE": "Der Login-QR-Code ist ungültig. Bitte aktualisieren Sie den Code und scannen Sie ihn erneut.",
     "fr-FR": "Le code QR de connexion n'est pas valide, veuillez actualiser et scanner à nouveau le code.",
     "ko-KR": "로그인 QR 코드가 잘못되었습니다. 새로고침한 후 코드를 다시 스캔하세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(2312-2332)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(2440-2460)"],
     "$id": 35741
   },
   "扫码登录状态已过期，请重新扫码": {
@@ -331,7 +331,7 @@
     "de-DE": "Der Anmeldestatus zum Scannen des QR-Codes ist abgelaufen. Bitte scannen Sie den QR-Code erneut",
     "fr-FR": "Le statut de connexion pour scanner le code QR a expiré, veuillez scanner à nouveau le code QR",
     "ko-KR": "QR코드 스캔 로그인 상태가 만료되었습니다. QR코드를 다시 스캔해주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(2380-2399)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(2508-2527)"],
     "$id": 35742
   },
   "浏览器快捷登录受当前系统环境限制，请改用邮箱验证码登录": {
@@ -344,7 +344,7 @@
     "de-DE": "Die Browser-Schnellanmeldung ist durch die aktuelle Systemumgebung eingeschränkt. Bitte verwenden Sie stattdessen den E-Mail-Bestätigungscode, um sich anzumelden.",
     "fr-FR": "La connexion rapide du navigateur est limitée par l'environnement système actuel. Veuillez plutôt utiliser le code de vérification de l'e-mail pour vous connecter.",
     "ko-KR": "브라우저 빠른 로그인은 현재 시스템 환경에 따라 제한됩니다. 대신 이메일 인증 코드를 사용하여 로그인하세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(2452-2483)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(2580-2611)"],
     "$id": 35743
   },
   "正在处理中，请稍候": {
@@ -357,7 +357,7 @@
     "de-DE": "Verarbeitung, bitte warten.",
     "fr-FR": "Traitement en cours, veuillez patienter.",
     "ko-KR": "처리 중입니다. 잠시 기다려 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(2515-2528)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(2643-2656)"],
     "$id": 35744,
     "$reviewed": {
       "ja-JP": "7e42d186"
@@ -373,7 +373,7 @@
     "de-DE": "Der Anspruchscode wurde verwendet. Bitte aktualisieren Sie ihn auf dem Computer.",
     "fr-FR": "Le code de réclamation a été utilisé, veuillez l'actualiser sur l'ordinateur.",
     "ko-KR": "청구 코드가 사용되었습니다. 컴퓨터에서 새로 고치십시오.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(2575-2597)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(2703-2725)"],
     "$id": 35745
   },
   "认领码已过期或无效，请在电脑端重新刷新": {
@@ -386,7 +386,7 @@
     "de-DE": "Der Anspruchscode ist abgelaufen oder ungültig. Bitte aktualisieren Sie es auf dem Computer.",
     "fr-FR": "Le code de réclamation a expiré ou n'est pas valide. Veuillez l'actualiser sur l'ordinateur.",
     "ko-KR": "청구 코드가 만료되었거나 유효하지 않습니다. 컴퓨터에서 새로고침해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(2643-2666)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(2771-2794)"],
     "$id": 35746
   },
   "请输入有效的设备认领码": {
@@ -399,7 +399,7 @@
     "de-DE": "Bitte geben Sie einen gültigen Geräteanspruchscode ein",
     "fr-FR": "Veuillez saisir un code de réclamation d'appareil valide",
     "ko-KR": "유효한 장치 청구 코드를 입력하세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(2712-2727)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(2840-2855)"],
     "$id": 35747
   },
   "账号合并参数异常，请联系客服处理": {
@@ -412,7 +412,7 @@
     "de-DE": "Die Parameter für die Kontozusammenführung sind abnormal. Bitte wenden Sie sich zur Bearbeitung an den Kundendienst.",
     "fr-FR": "Les paramètres de fusion de comptes sont anormaux, veuillez contacter le service client pour le traitement.",
     "ko-KR": "계정 통합 매개변수가 비정상입니다. 처리를 위해 고객 서비스에 문의하세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(2781-2801)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(2909-2929)"],
     "$id": 35748
   },
   "手机端已确认授权，正在同步登录中，请稍等片刻": {
@@ -425,7 +425,7 @@
     "de-DE": "Die Autorisierung wurde auf dem Mobiltelefon bestätigt und der Login wird synchronisiert. Bitte warten Sie einen Moment.",
     "fr-FR": "L'autorisation a été confirmée sur le téléphone mobile et la connexion est en cours de synchronisation. Veuillez patienter un moment.",
     "ko-KR": "휴대폰에서 인증이 확인되었으며, 로그인이 동기화 중입니다. 잠시만 기다려주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(2842-2868)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(2970-2996)"],
     "$id": 35749
   },
   "该操作已提交过，请勿重复操作": {
@@ -438,7 +438,7 @@
     "de-DE": "Dieser Vorgang wurde bereits übermittelt. Bitte wiederholen Sie ihn nicht",
     "fr-FR": "Cette opération a déjà été soumise, merci de ne pas la répéter",
     "ko-KR": "이 작업은 이미 제출되었습니다. 반복하지 마십시오.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(2915-2933)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(3043-3061)"],
     "$id": 35750
   },
   "当前版本过旧，请升级到最新版本后再试": {
@@ -451,7 +451,7 @@
     "de-DE": "Die aktuelle Version ist zu alt. Bitte aktualisieren Sie auf die neueste Version und versuchen Sie es erneut",
     "fr-FR": "La version actuelle est trop ancienne, veuillez mettre à jour vers la dernière version et réessayer",
     "ko-KR": "현재 버전이 너무 오래되었습니다. 최신 버전으로 업그레이드한 후 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(2984-3006)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(3112-3134)"],
     "$id": 35751
   },
   "系统繁忙，请点击刷新重试": {
@@ -464,7 +464,7 @@
     "de-DE": "Das System ist ausgelastet. Klicken Sie bitte auf „Aktualisieren“, um es erneut zu versuchen.",
     "fr-FR": "Le système est occupé, veuillez cliquer sur Actualiser pour réessayer.",
     "ko-KR": "시스템이 사용 중입니다. 다시 시도하려면 새로고침을 클릭하세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(3048-3064)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(3176-3192)"],
     "$id": 35752
   },
   "系统繁忙，请稍后再试": {
@@ -477,7 +477,7 @@
     "de-DE": "Das System ist ausgelastet. Bitte versuchen Sie es später erneut",
     "fr-FR": "Le système est occupé, veuillez réessayer plus tard",
     "ko-KR": "시스템이 사용 중입니다. 나중에 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(3113-3127)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(3241-3255)"],
     "$id": 35753,
     "$reviewed": {
       "ar-EG": "dd4d1239",
@@ -500,7 +500,7 @@
     "de-DE": "Die Dienstkonfiguration ist abnormal. Bitte versuchen Sie es später erneut.",
     "fr-FR": "La configuration du service est anormale, veuillez réessayer plus tard.",
     "ko-KR": "서비스 구성이 비정상입니다. 나중에 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(3167-3183)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(3295-3311)"],
     "$id": 35754
   },
   "服务暂未就绪，请联系客服处理": {
@@ -513,7 +513,7 @@
     "de-DE": "Der Dienst ist noch nicht bereit. Bitte wenden Sie sich an den Kundendienst.",
     "fr-FR": "Le service n'est pas encore prêt, veuillez contacter le service client.",
     "ko-KR": "아직 서비스가 준비되지 않았습니다. 고객센터로 문의해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(3225-3243)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(3353-3371)"],
     "$id": 35755
   },
   "系统配置异常，请联系客服处理": {
@@ -526,7 +526,7 @@
     "de-DE": "Die Systemkonfiguration ist abnormal. Bitte wenden Sie sich an den Kundendienst.",
     "fr-FR": "La configuration du système est anormale, veuillez contacter le service client.",
     "ko-KR": "시스템 구성에 이상이 있습니다. 고객센터로 문의해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(3289-3307)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(3417-3435)"],
     "$id": 35756
   },
   "今日操作次数已达上限，请明日再试": {
@@ -539,7 +539,7 @@
     "de-DE": "Die Anzahl der Vorgänge hat heute die Obergrenze erreicht. Bitte versuchen Sie es morgen erneut",
     "fr-FR": "Le nombre d'opérations d'aujourd'hui a atteint la limite supérieure. Veuillez réessayer demain.",
     "ko-KR": "오늘의 작업 횟수가 상한에 도달했습니다. 내일 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(3360-3380)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(3488-3508)"],
     "$id": 35757
   },
   "当前电脑已参与过新人邀请活动，暂不支持重复兑换": {
@@ -552,7 +552,7 @@
     "de-DE": "Der aktuelle Computer hat an der Einladungsveranstaltung für neue Benutzer teilgenommen und unterstützt keine wiederholte Einlösung.",
     "fr-FR": "L'ordinateur actuel a participé à l'événement d'invitation de nouvel utilisateur et ne prend pas en charge les rachats répétés.",
     "ko-KR": "현재 컴퓨터는 신규 사용자 초대 이벤트에 참여했으며, 반복 상환을 지원하지 않습니다.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(3431-3458)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(3559-3586)"],
     "$id": 35758
   },
   "当前设备与对方账号存在使用关联，暂不支持此次邀请兑换": {
@@ -565,7 +565,7 @@
     "de-DE": "Das aktuelle Gerät ist mit dem Konto der anderen Partei verknüpft und die Einlösung dieser Einladung wird derzeit nicht unterstützt.",
     "fr-FR": "L'appareil actuel est associé au compte de l'autre partie et cet échange d'invitation n'est actuellement pas pris en charge.",
     "ko-KR": "현재 기기는 상대방의 계정과 연결되어 있으며, 이 초대 상환은 현재 지원되지 않습니다.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(3516-3546)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(3644-3674)"],
     "$id": 35759
   },
   "该设备为企业离线锁定设备，不支持自助解绑或替换，请联系管理员处理": {
@@ -578,7 +578,7 @@
     "de-DE": "Bei diesem Gerät handelt es sich um ein offline gesperrtes Unternehmensgerät, das die Aufhebung der Bindung oder den Austausch per Self-Service nicht unterstützt. Bitte wenden Sie sich zur Bearbeitung an den Administrator.",
     "fr-FR": "Cet appareil est un appareil verrouillé hors ligne d'entreprise et ne prend pas en charge la dissociation ou le remplacement en libre-service. Veuillez contacter l'administrateur pour le traitement.",
     "ko-KR": "이 장치는 기업용 오프라인 잠금 장치이며 셀프 서비스 바인딩 해제 또는 교체를 지원하지 않습니다. 처리를 위해 관리자에게 문의하시기 바랍니다.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(3587-3623)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(3715-3751)"],
     "$id": 35760
   },
   "当前设备已被其他企业账号锁定，请更换设备或联系管理员协助": {
@@ -591,7 +591,7 @@
     "de-DE": "Das aktuelle Gerät wurde durch ein anderes Unternehmenskonto gesperrt. Bitte wechseln Sie das Gerät oder wenden Sie sich an den Administrator, um Hilfe zu erhalten.",
     "fr-FR": "L'appareil actuel a été verrouillé par un autre compte d'entreprise. Veuillez changer d'appareil ou contacter l'administrateur pour obtenir de l'aide.",
     "ko-KR": "현재 기기가 다른 기업 계정에 의해 잠겼습니다. 기기를 변경하거나 관리자에게 도움을 요청하세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(3673-3705)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(3801-3833)"],
     "$id": 35761
   },
   "该设备当前未绑定账号": {
@@ -604,7 +604,7 @@
     "de-DE": "Das Gerät ist derzeit nicht an ein Konto gebunden",
     "fr-FR": "L'appareil n'est actuellement pas lié à un compte",
     "ko-KR": "기기가 현재 계정에 연결되어 있지 않습니다.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(3749-3763)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(3877-3891)"],
     "$id": 35762
   },
   "未找到该设备记录或该设备已解绑": {
@@ -617,7 +617,7 @@
     "de-DE": "Der Gerätedatensatz wurde nicht gefunden oder die Bindung des Geräts wurde aufgehoben",
     "fr-FR": "L'enregistrement de l'appareil n'a pas été trouvé ou l'appareil a été dissocié",
     "ko-KR": "장치 기록을 찾을 수 없거나 장치 바인딩이 해제되었습니다.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(3807-3826)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(3935-3954)"],
     "$id": 35763
   },
   "目标设备未关联有效账号，请联系客服协助": {
@@ -630,7 +630,7 @@
     "de-DE": "Das Zielgerät ist keinem gültigen Konto zugeordnet. Bitte wenden Sie sich für Unterstützung an den Kundendienst.",
     "fr-FR": "L'appareil cible n'est pas associé à un compte valide, veuillez contacter le service client pour obtenir de l'aide.",
     "ko-KR": "대상 장치가 유효한 계정과 연결되어 있지 않습니다. 도움이 필요하면 고객 서비스에 문의하세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(3867-3890)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(3995-4018)"],
     "$id": 35764
   },
   "该账号的绑定设备列表已发生变化，请刷新后重试": {
@@ -643,7 +643,7 @@
     "de-DE": "Die Liste der an dieses Konto gebundenen Geräte hat sich geändert. Bitte aktualisieren Sie und versuchen Sie es erneut.",
     "fr-FR": "La liste des appareils liés à ce compte a changé. Veuillez actualiser et réessayer.",
     "ko-KR": "이 계정에 결합된 기기 목록이 변경되었습니다. 새로고침한 후 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(3936-3962)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(4064-4090)"],
     "$id": 35765
   },
   "当前电脑已解绑，请重新登录": {
@@ -656,7 +656,7 @@
     "de-DE": "Die Bindung des aktuellen Computers wurde aufgehoben. Bitte melden Sie sich erneut an",
     "fr-FR": "L'ordinateur actuel n'est plus lié, veuillez vous reconnecter",
     "ko-KR": "현재 컴퓨터의 바인딩이 해제되었습니다. 다시 로그인해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(4004-4021)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(4132-4149)"],
     "$id": 35766
   },
   "请使用常用个人或工作邮箱，暂不支持临时邮箱": {
@@ -669,7 +669,7 @@
     "de-DE": "Bitte verwenden Sie Ihre reguläre private oder geschäftliche E-Mail-Adresse. Temporäre E-Mail-Adressen werden derzeit nicht unterstützt.",
     "fr-FR": "Veuillez utiliser votre adresse e-mail personnelle ou professionnelle habituelle. Les adresses e-mail temporaires ne sont pas prises en charge pour le moment.",
     "ko-KR": "일반 개인 또는 직장 이메일 주소를 사용하세요. 현재 임시 이메일 주소는 지원되지 않습니다.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(4074-4099)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(4202-4227)"],
     "$id": 35767
   },
   "检测到重复支付，系统将自动为您原路退回多余款项": {
@@ -682,7 +682,7 @@
     "de-DE": "Wenn eine doppelte Zahlung festgestellt wird, erstattet Ihnen das System automatisch den zu viel gezahlten Betrag.",
     "fr-FR": "Si un double paiement est détecté, le système vous remboursera automatiquement le montant excédentaire.",
     "ko-KR": "중복 결제가 감지되면 시스템에서 자동으로 초과 금액을 환불해 드립니다.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(4150-4177)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(4278-4305)"],
     "$id": 35768
   },
   "该邮箱已被其他账号使用，请更换邮箱或使用原登录方式": {
@@ -695,7 +695,7 @@
     "de-DE": "Diese E-Mail-Adresse wurde von einem anderen Konto verwendet. Bitte ändern Sie Ihre E-Mail-Adresse oder verwenden Sie die ursprüngliche Anmeldemethode.",
     "fr-FR": "Cette adresse e-mail a été utilisée par un autre compte. Veuillez modifier votre adresse e-mail ou utiliser la méthode de connexion d'origine.",
     "ko-KR": "이 이메일 주소는 다른 계정에서 사용되었습니다. 이메일 주소를 변경하시거나 기존 로그인 방법을 이용해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(4224-4253)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(4352-4381)"],
     "$id": 35769
   },
   "当前输入的邮箱与获取验证码的邮箱不一致，请核对后重试": {
@@ -708,7 +708,7 @@
     "de-DE": "Die aktuell eingegebene E-Mail-Adresse stimmt nicht mit der E-Mail-Adresse überein, die zum Erhalten des Bestätigungscodes verwendet wurde. Bitte überprüfen Sie es und versuchen Sie es erneut.",
     "fr-FR": "L'adresse e-mail actuellement saisie n'est pas cohérente avec l'adresse e-mail utilisée pour obtenir le code de vérification. Veuillez vérifier et réessayer.",
     "ko-KR": "현재 입력한 이메일 주소가 인증코드를 받을 때 사용한 이메일 주소와 일치하지 않습니다. 확인하신 후 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(4295-4325)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(4423-4453)"],
     "$id": 35770
   },
   "邮箱验证码已过期，请重新获取": {
@@ -721,7 +721,7 @@
     "de-DE": "Der E-Mail-Bestätigungscode ist abgelaufen. Bitte fordern Sie ihn erneut an",
     "fr-FR": "Le code de vérification de l'e-mail a expiré, veuillez le récupérer à nouveau",
     "ko-KR": "이메일 인증번호가 만료되었습니다. 다시 받으시기 바랍니다.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(4370-4388)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(4498-4516)"],
     "$id": 35771,
     "$reviewed": {
       "ar-EG": "a52ee72a",
@@ -744,7 +744,7 @@
     "de-DE": "Der Bestätigungscode ist falsch. Sie können es {remaining} mehrmals versuchen.",
     "fr-FR": "Le code de vérification est incorrect. Vous pouvez essayer {remaining} plusieurs fois.",
     "ko-KR": "인증코드가 올바르지 않습니다. {remaining}번 더 시도할 수 있습니다.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(4510-4539)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(4608-4637)"],
     "$id": 35772
   },
   "验证码不正确，请重新输入": {
@@ -757,7 +757,7 @@
     "de-DE": "Der Bestätigungscode ist falsch. Bitte geben Sie ihn erneut ein",
     "fr-FR": "Le code de vérification est incorrect, veuillez le saisir à nouveau",
     "ko-KR": "인증번호가 올바르지 않습니다. 다시 입력해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(4595-4611)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(4693-4709)"],
     "$id": 35773,
     "$reviewed": {
       "ar-EG": "5c91c015",
@@ -780,7 +780,7 @@
     "de-DE": "Der Bestätigungscode wurde zu oft fälschlicherweise verwendet. Bitte besorgen Sie sich den Bestätigungscode erneut.",
     "fr-FR": "Le code de vérification a été utilisé incorrectement à de trop nombreuses reprises. Veuillez obtenir à nouveau le code de vérification.",
     "ko-KR": "인증 코드가 너무 많이 잘못 사용되었습니다. 인증코드를 다시 받아주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(4661-4683)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(4759-4781)"],
     "$id": 35774
   },
   "未获取到账号邮箱，请使用邮箱验证码或更换其他登录方式": {
@@ -793,7 +793,7 @@
     "de-DE": "Die E-Mail-Adresse des Kontos wurde nicht abgerufen. Bitte verwenden Sie den E-Mail-Bestätigungscode oder ändern Sie andere Anmeldemethoden.",
     "fr-FR": "L'email du compte n'est pas obtenu. Veuillez utiliser le code de vérification de l'e-mail ou modifier d'autres méthodes de connexion.",
     "ko-KR": "계정 이메일을 받지 못했습니다. 이메일 인증번호를 이용하시거나 다른 로그인 방법을 변경해주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(4725-4755)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(4823-4853)"],
     "$id": 35775
   },
   "该邮箱当前不可用，请更换其他邮箱或登录方式": {
@@ -806,7 +806,7 @@
     "de-DE": "Diese E-Mail-Adresse ist derzeit nicht verfügbar. Bitte wechseln Sie zu einer anderen E-Mail-Adresse oder Anmeldemethode",
     "fr-FR": "Cet e-mail est actuellement indisponible, veuillez passer à un autre e-mail ou méthode de connexion",
     "ko-KR": "이 이메일은 현재 사용할 수 없습니다. 다른 이메일이나 로그인 방법으로 변경하세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(4800-4825)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(4898-4923)"],
     "$id": 35776
   },
   "企业离线版购买需要绑定目标电脑的标识码，请在软件内获取后重试": {
@@ -819,7 +819,7 @@
     "de-DE": "Der Kauf der Enterprise-Offline-Version muss an den Identifikationscode des Zielcomputers gebunden sein. Bitte laden Sie es in der Software herunter und versuchen Sie es erneut.",
     "fr-FR": "L'achat de la version entreprise hors ligne doit être lié au code d'identification de l'ordinateur cible. Veuillez l'obtenir dans le logiciel et réessayer.",
     "ko-KR": "기업 오프라인 버전 구매는 대상 컴퓨터의 식별 코드에 바인딩되어야 합니다. 소프트웨어에서 다운로드하여 다시 시도하십시오.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(4879-4913)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(4977-5011)"],
     "$id": 35777
   },
   "购买凭据已过期，请返回官网或软件重新获取": {
@@ -832,7 +832,7 @@
     "de-DE": "Der Kaufgutschein ist abgelaufen. Bitte kehren Sie zur offiziellen Website oder Software zurück, um ihn erneut zu erhalten.",
     "fr-FR": "Le bon d'achat a expiré, veuillez revenir sur le site officiel ou sur le logiciel pour l'obtenir à nouveau.",
     "ko-KR": "구매 바우처가 만료되었습니다. 공식 웹사이트나 소프트웨어로 돌아가서 다시 받으시기 바랍니다.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(4960-4984)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(5058-5082)"],
     "$id": 35778
   },
   "购买凭据无效，请返回官网或软件重新打开": {
@@ -845,7 +845,7 @@
     "de-DE": "Der Kaufgutschein ist ungültig. Bitte kehren Sie zur offiziellen Website oder Software zurück und öffnen Sie ihn erneut.",
     "fr-FR": "Le bon d'achat n'est pas valide, veuillez revenir sur le site officiel ou le logiciel et le rouvrir.",
     "ko-KR": "구매 바우처가 유효하지 않습니다. 공식 웹사이트나 소프트웨어로 돌아가서 다시 열어주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(5031-5054)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(5129-5152)"],
     "$id": 35779
   },
   "本月自助换绑次数已用完，请替换闲置超过 90 天的旧电脑或联系客服": {
@@ -858,7 +858,7 @@
     "de-DE": "Die Anzahl der SB-Austausche in diesem Monat ist erschöpft. Bitte ersetzen Sie den alten Computer, der mehr als 90 Tage im Leerlauf war, oder wenden Sie sich an den Kundendienst.",
     "fr-FR": "Le nombre de remplacements en libre-service ce mois-ci est épuisé. Veuillez remplacer l'ancien ordinateur inactif depuis plus de 90 jours ou contacter le service client.",
     "ko-KR": "이번 달 셀프 서비스 교체 횟수가 소진되었습니다. 90일 이상 사용하지 않은 기존 컴퓨터를 교체하거나 고객 서비스에 문의하세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(5102-5139)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(5200-5237)"],
     "$id": 35780,
     "$reviewed": {
       "ar-EG": "47fdad26",
@@ -881,7 +881,7 @@
     "de-DE": "Das ausgewählte alte Gerät ist ungültig oder wurde entbunden. Bitte aktualisieren Sie die Liste und versuchen Sie es erneut.",
     "fr-FR": "L'ancien appareil sélectionné n'est pas valide ou n'est plus lié. Veuillez actualiser la liste et réessayer.",
     "ko-KR": "선택한 이전 장치가 유효하지 않거나 바인딩이 해제되었습니다. 목록을 새로고침하고 다시 시도하세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(5187-5212)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(5285-5310)"],
     "$id": 35781
   },
   "登录授权校验失败，请重试": {
@@ -894,7 +894,7 @@
     "de-DE": "Die Überprüfung der Anmeldeberechtigung ist fehlgeschlagen. Bitte versuchen Sie es erneut",
     "fr-FR": "La vérification de l'autorisation de connexion a échoué, veuillez réessayer",
     "ko-KR": "로그인 인증 확인에 실패했습니다. 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(5255-5271)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(5353-5369)"],
     "$id": 35782
   },
   "当前账号无权执行此操作": {
@@ -907,7 +907,7 @@
     "de-DE": "Das aktuelle Konto verfügt nicht über die Berechtigung, diesen Vorgang auszuführen",
     "fr-FR": "Le compte courant n'a pas l'autorisation d'effectuer cette opération",
     "ko-KR": "현재 계정에는 이 작업을 수행할 권한이 없습니다.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(5308-5323)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(5406-5421)"],
     "$id": 35783
   },
   "该订单已提交过，请勿重复下单": {
@@ -920,7 +920,7 @@
     "de-DE": "Diese Bestellung wurde bereits aufgegeben. Bitte geben Sie keine weitere Bestellung auf",
     "fr-FR": "Cette commande a déjà été soumise, veuillez ne pas passer une autre commande",
     "ko-KR": "이 주문은 이미 제출되었습니다. 다른 주문을 하지 마십시오.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(5373-5391)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(5471-5489)"],
     "$id": 35784
   },
   "当前微信号已绑定其他独立账号，为避免数据覆盖，请联系客服处理合并": {
@@ -933,7 +933,7 @@
     "de-DE": "Derzeit ist die WeChat-ID an andere unabhängige Konten gebunden. Um ein Überschreiben der Daten zu vermeiden, wenden Sie sich bitte an den Kundendienst, um die Zusammenführung abzuwickeln.",
     "fr-FR": "Actuellement, WeChat ID est lié à d’autres comptes indépendants. Pour éviter l'écrasement des données, veuillez contacter le service client pour gérer la fusion.",
     "ko-KR": "현재 WeChat ID는 다른 독립 계정에 연결되어 있습니다. 데이터 덮어쓰기를 방지하려면 고객 서비스에 문의하여 병합을 처리하세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(5441-5477)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(5539-5575)"],
     "$id": 35785
   },
   "该登录方式与现有账号存在冲突，请使用原登录方式或联系客服协助": {
@@ -946,7 +946,7 @@
     "de-DE": "Diese Anmeldemethode steht im Konflikt mit dem vorhandenen Konto. Bitte verwenden Sie die ursprüngliche Anmeldemethode oder wenden Sie sich an den Kundendienst, um Hilfe zu erhalten.",
     "fr-FR": "Cette méthode de connexion est en conflit avec le compte existant. Veuillez utiliser la méthode de connexion d'origine ou contacter le service client pour obtenir de l'aide.",
     "ko-KR": "이 로그인 방법은 기존 계정과 충돌합니다. 원래 로그인 방법을 사용하거나 고객 서비스에 문의하여 도움을 받으십시오.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(5522-5556)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(5620-5654)"],
     "$id": 35786
   },
   "账号信息同步失败，请稍后重试": {
@@ -959,7 +959,7 @@
     "de-DE": "Die Synchronisierung der Kontoinformationen ist fehlgeschlagen. Bitte versuchen Sie es später noch einmal.",
     "fr-FR": "La synchronisation des informations du compte a échoué. Veuillez réessayer plus tard.",
     "ko-KR": "계정 정보 동기화에 실패했습니다. 나중에 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(5599-5617)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(5697-5715)"],
     "$id": 35787
   },
   "萤火余额不足，请补充后再试": {
@@ -972,7 +972,7 @@
     "de-DE": "Das Guthaben von Yinghuo reicht nicht aus. Bitte füllen Sie es auf und versuchen Sie es erneut.",
     "fr-FR": "Le solde de Yinghuo est insuffisant, veuillez le reconstituer et réessayer.",
     "ko-KR": "Yinghuo 잔액이 부족합니다. 충전한 후 다시 시도하세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(5667-5684)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(5765-5782)"],
     "$id": 35788
   },
   "服务暂时不可用，请稍后重试": {
@@ -986,8 +986,8 @@
     "fr-FR": "Le service est temporairement indisponible, veuillez réessayer plus tard.",
     "ko-KR": "일시적으로 서비스를 이용할 수 없습니다. 나중에 다시 시도해 주세요.",
     "$files": [
-      "src/renderer/constants/api-error-i18n.ts(11545-11562)",
-      "src/renderer/constants/api-error-i18n.ts(5726-5743)"
+      "src/renderer/constants/api-error-i18n.ts(11580-11597)",
+      "src/renderer/constants/api-error-i18n.ts(5824-5841)"
     ],
     "$id": 35789
   },
@@ -1001,7 +1001,7 @@
     "de-DE": "Der aktuelle Funktionsabrechnungstyp ist ungültig. Bitte aktualisieren Sie die Software und versuchen Sie es erneut.",
     "fr-FR": "Le type de facturation de fonction actuel n'est pas valide, veuillez mettre à jour le logiciel et réessayer.",
     "ko-KR": "현재 기능 청구 유형이 잘못되었습니다. 소프트웨어를 업그레이드하고 다시 시도하십시오.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(5790-5813)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(5888-5911)"],
     "$id": 35790
   },
   "提交的参数无效，请检查后重试": {
@@ -1014,7 +1014,7 @@
     "de-DE": "Die übermittelten Parameter sind ungültig. Bitte überprüfen Sie sie und versuchen Sie es erneut",
     "fr-FR": "Les paramètres soumis ne sont pas valides, veuillez vérifier et réessayer",
     "ko-KR": "제출된 매개변수가 잘못되었습니다. 확인하고 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(5857-5875)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(5955-5973)"],
     "$id": 35791
   },
   "扫码确认状态异常，请刷新二维码重试": {
@@ -1027,7 +1027,7 @@
     "de-DE": "Der Bestätigungsstatus des Scancodes ist abnormal. Bitte aktualisieren Sie den QR-Code und versuchen Sie es erneut",
     "fr-FR": "L'état de confirmation du code de numérisation est anormal, veuillez actualiser le code QR et réessayer",
     "ko-KR": "스캔코드 확인 상태가 비정상입니다. QR코드를 새로고침한 후 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(5924-5945)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(6022-6043)"],
     "$id": 35792
   },
   "操作流水号异常，请重试": {
@@ -1040,7 +1040,7 @@
     "de-DE": "Die Seriennummer des Vorgangs ist abnormal. Bitte versuchen Sie es erneut.",
     "fr-FR": "Le numéro de série de l'opération est anormal, veuillez réessayer.",
     "ko-KR": "작업 일련번호가 비정상입니다. 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(5993-6008)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(6091-6106)"],
     "$id": 35793
   },
   "请输入格式正确的邮箱地址": {
@@ -1053,7 +1053,7 @@
     "de-DE": "Bitte geben Sie eine korrekt formatierte E-Mail-Adresse ein",
     "fr-FR": "Veuillez saisir une adresse e-mail correctement formatée",
     "ko-KR": "올바른 형식의 이메일 주소를 입력하세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(6049-6065)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(6147-6163)"],
     "$id": 35794,
     "$reviewed": {
       "ar-EG": "4b3d0920",
@@ -1076,7 +1076,7 @@
     "de-DE": "Das Format des Geräteidentifikationscodes ist falsch. Bitte gehen Sie zurück zur Software und kopieren Sie ihn erneut.",
     "fr-FR": "Le format du code d'identification de l'appareil est incorrect, veuillez revenir au logiciel et le copier à nouveau.",
     "ko-KR": "장치 식별 코드의 형식이 올바르지 않습니다. 소프트웨어로 돌아가서 다시 복사하십시오.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(6111-6134)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(6209-6232)"],
     "$id": 35795
   },
   "这个邀请码无效，请核对后再试": {
@@ -1089,7 +1089,7 @@
     "de-DE": "Dieser Einladungscode ist ungültig. Bitte überprüfen Sie ihn und versuchen Sie es erneut",
     "fr-FR": "Ce code d'invitation n'est pas valide, veuillez vérifier et réessayer",
     "ko-KR": "이 초대 코드는 유효하지 않습니다. 확인하고 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(6185-6203)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(6283-6301)"],
     "$id": 35796,
     "$reviewed": {
       "ar-EG": "50ee0d10",
@@ -1112,7 +1112,7 @@
     "de-DE": "Die aktuelle Hardware-ID des Computers ist ungültig. Bitte starten Sie die Software neu und versuchen Sie es erneut.",
     "fr-FR": "L'identification actuelle du matériel informatique n'est pas valide, veuillez redémarrer le logiciel et réessayer.",
     "ko-KR": "현재 컴퓨터 하드웨어 식별이 유효하지 않습니다. 소프트웨어를 다시 시작한 후 다시 시도하십시오.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(6249-6272)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(6347-6370)"],
     "$id": 35797
   },
   "未获取到微信身份信息，请重新进入小程序再试": {
@@ -1125,7 +1125,7 @@
     "de-DE": "Es wurden keine WeChat-Identitätsinformationen abgerufen. Bitte rufen Sie das Miniprogramm erneut auf und versuchen Sie es erneut.",
     "fr-FR": "Les informations d'identité WeChat n'ont pas été obtenues, veuillez entrer à nouveau dans le mini-programme et réessayer.",
     "ko-KR": "WeChat 신원 정보를 얻지 못했습니다. 미니 프로그램에 다시 진입한 후 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(6314-6339)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(6412-6437)"],
     "$id": 35798
   },
   "当前管理操作组合不受支持，请检查后重试": {
@@ -1138,7 +1138,7 @@
     "de-DE": "Die aktuelle Verwaltungsoperationskombination wird nicht unterstützt. Bitte überprüfen Sie es und versuchen Sie es erneut",
     "fr-FR": "La combinaison d'opérations de gestion actuelle n'est pas prise en charge, veuillez vérifier et réessayer",
     "ko-KR": "현재 관리 작업 조합은 지원되지 않습니다. 확인하고 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(6384-6407)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(6482-6505)"],
     "$id": 35799
   },
   "提交的信息不完整或格式有误，请检查后重试": {
@@ -1151,7 +1151,7 @@
     "de-DE": "Die übermittelten Informationen sind unvollständig oder haben ein falsches Format. Bitte überprüfen Sie sie und versuchen Sie es erneut.",
     "fr-FR": "Les informations soumises sont incomplètes ou ont un format incorrect, veuillez vérifier et réessayer.",
     "ko-KR": "제출된 정보가 불완전하거나 형식이 잘못되었습니다. 확인하고 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(6449-6473)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(6547-6571)"],
     "$id": 35800
   },
   "同步数据格式有误，请更新软件后重试": {
@@ -1164,7 +1164,7 @@
     "de-DE": "Das Format der Synchronisierungsdaten ist falsch. Bitte aktualisieren Sie die Software und versuchen Sie es erneut.",
     "fr-FR": "Le format des données de synchronisation est incorrect, veuillez mettre à jour le logiciel et réessayer.",
     "ko-KR": "동기화 데이터 형식이 올바르지 않습니다. 소프트웨어를 업데이트하고 다시 시도하십시오.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(6516-6537)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(6614-6635)"],
     "$id": 35801
   },
   "所选结算周期无效，请重新选择": {
@@ -1177,7 +1177,7 @@
     "de-DE": "Der ausgewählte Abrechnungszeitraum ist ungültig. Bitte wählen Sie ihn erneut aus",
     "fr-FR": "Le cycle de facturation sélectionné n'est pas valide, veuillez le sélectionner à nouveau",
     "ko-KR": "선택한 결제 주기가 잘못되었습니다. 다시 선택하세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(6579-6597)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(6677-6695)"],
     "$id": 35802
   },
   "当前登录二维码已失效，请刷新后重新扫码": {
@@ -1190,7 +1190,7 @@
     "de-DE": "Der aktuelle Login-QR-Code ist abgelaufen. Bitte aktualisieren Sie ihn und scannen Sie den Code erneut.",
     "fr-FR": "Le code QR de connexion actuel a expiré, veuillez actualiser et scanner à nouveau le code.",
     "ko-KR": "현재 로그인 QR 코드가 만료되었습니다. 코드를 새로 고치고 다시 스캔하세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(6644-6667)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(6742-6765)"],
     "$id": 35803
   },
   "提交的个人资料格式有误，请检查后重试": {
@@ -1203,7 +1203,7 @@
     "de-DE": "Das Format der übermittelten persönlichen Daten ist falsch. Bitte überprüfen Sie es und versuchen Sie es erneut",
     "fr-FR": "Le format des informations personnelles soumises est incorrect, veuillez vérifier et réessayer",
     "ko-KR": "제출하신 개인정보의 형식이 올바르지 않습니다. 확인 후 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(6710-6732)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(6808-6830)"],
     "$id": 35804
   },
   "暂不支持该登录方式，请更换其他方式登录": {
@@ -1216,7 +1216,7 @@
     "de-DE": "Diese Anmeldemethode wird derzeit nicht unterstützt. Bitte verwenden Sie andere Anmeldemethoden.",
     "fr-FR": "Cette méthode de connexion n'est pas prise en charge pour le moment, veuillez utiliser d'autres méthodes de connexion.",
     "ko-KR": "현재 이 로그인 방법은 지원되지 않습니다. 다른 로그인 방법을 사용해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(6776-6799)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(6874-6897)"],
     "$id": 35805
   },
   "当前支付渠道不支持该套餐，请更换支付方式": {
@@ -1229,7 +1229,7 @@
     "de-DE": "Der aktuelle Zahlungskanal unterstützt dieses Paket nicht, bitte ändern Sie die Zahlungsmethode",
     "fr-FR": "Le canal de paiement actuel ne prend pas en charge ce package, veuillez modifier le mode de paiement",
     "ko-KR": "현재 결제 채널은 이 패키지를 지원하지 않습니다. 결제 수단을 변경하세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(6848-6872)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(6946-6970)"],
     "$id": 35806
   },
   "购买数量不正确，请重新选择": {
@@ -1242,7 +1242,7 @@
     "de-DE": "Die Kaufmenge ist falsch, bitte wählen Sie erneut",
     "fr-FR": "La quantité achetée est incorrecte, veuillez choisir à nouveau",
     "ko-KR": "구매수량이 잘못되었습니다. 다시 선택해주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(6916-6933)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(7014-7031)"],
     "$id": 35807
   },
   "服务区域信息异常，请重新登录后重试": {
@@ -1255,7 +1255,7 @@
     "de-DE": "Die Informationen zum Einzugsgebiet sind abnormal. Bitte melden Sie sich erneut an und versuchen Sie es erneut.",
     "fr-FR": "Les informations sur la zone de service sont anormales, veuillez vous reconnecter et réessayer.",
     "ko-KR": "서비스 지역 정보가 비정상입니다. 다시 로그인 후 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(6975-6996)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(7073-7094)"],
     "$id": 35808
   },
   "当前结算单状态不支持打款确认，请先审核通过": {
@@ -1268,7 +1268,7 @@
     "de-DE": "Der aktuelle Abrechnungsstatus unterstützt keine Zahlungsbestätigung. Bitte überprüfen und genehmigen Sie es zuerst.",
     "fr-FR": "L'état actuel du règlement ne prend pas en charge la confirmation du paiement. Veuillez d'abord l'examiner et l'approuver.",
     "ko-KR": "현재 결제상태는 결제확인을 지원하지 않습니다. 먼저 검토하고 승인해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(7049-7074)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(7147-7172)"],
     "$id": 35809
   },
   "设备上限设置超出允许范围，请重新输入": {
@@ -1281,7 +1281,7 @@
     "de-DE": "Die Einstellung des oberen Gerätegrenzwerts überschreitet den zulässigen Bereich. Geben Sie ihn bitte erneut ein",
     "fr-FR": "Le paramètre de limite supérieure de l'appareil dépasse la plage autorisée, veuillez la saisir à nouveau.",
     "ko-KR": "장치 상한 설정이 허용 범위를 초과했습니다. 다시 입력해 주십시오.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(7120-7142)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(7218-7240)"],
     "$id": 35810
   },
   "排序参数无效，请刷新页面重试": {
@@ -1294,7 +1294,7 @@
     "de-DE": "Die Sortierparameter sind ungültig. Bitte aktualisieren Sie die Seite und versuchen Sie es erneut.",
     "fr-FR": "Les paramètres de tri ne sont pas valides, veuillez actualiser la page et réessayer.",
     "ko-KR": "정렬 매개변수가 잘못되었습니다. 페이지를 새로고침하고 다시 시도하세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(7182-7200)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(7280-7298)"],
     "$id": 35811
   },
   "账号状态参数无效，请检查后重试": {
@@ -1307,7 +1307,7 @@
     "de-DE": "Der Kontostatusparameter ist ungültig. Bitte überprüfen Sie ihn und versuchen Sie es erneut.",
     "fr-FR": "Le paramètre d'état du compte n'est pas valide, veuillez vérifier et réessayer.",
     "ko-KR": "계정 상태 매개변수가 잘못되었습니다. 확인하고 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(7242-7261)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(7340-7359)"],
     "$id": 35812
   },
   "当前账号状态不支持切换为目标状态": {
@@ -1320,7 +1320,7 @@
     "de-DE": "Der aktuelle Kontostatus unterstützt keinen Wechsel in den Zielstatus.",
     "fr-FR": "Le statut actuel du compte ne prend pas en charge le passage au statut cible.",
     "ko-KR": "현재 계정 상태는 대상 상태로의 전환을 지원하지 않습니다.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(7314-7334)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(7412-7432)"],
     "$id": 35813
   },
   "同步标签数据格式异常，请稍后重试": {
@@ -1333,7 +1333,7 @@
     "de-DE": "Das Datenformat des Synchronisierungs-Tags ist abnormal. Bitte versuchen Sie es später erneut.",
     "fr-FR": "Le format des données de la balise de synchronisation est anormal, veuillez réessayer plus tard.",
     "ko-KR": "동기화 태그 데이터 형식이 비정상입니다. 나중에 다시 시도하십시오.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(7382-7402)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(7480-7500)"],
     "$id": 35814
   },
   "该好友的邀请名额已用完": {
@@ -1346,7 +1346,7 @@
     "de-DE": "Das Einladungskontingent für diesen Freund ist erschöpft",
     "fr-FR": "Le quota d'invitations pour cet ami a été épuisé",
     "ko-KR": "이 친구의 초대 할당량이 소진되었습니다.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(7452-7467)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(7550-7565)"],
     "$id": 35815,
     "$reviewed": {
       "ar-EG": "98993a37",
@@ -1369,7 +1369,7 @@
     "de-DE": "Der Status des aktuellen Kontos ist ungewöhnlich und diese Einlösung wird derzeit nicht unterstützt.",
     "fr-FR": "Le statut du compte courant est anormal et ce rachat n'est pas pris en charge pour le moment.",
     "ko-KR": "현재 계정 상태가 비정상적이므로 당분간 이 상환이 지원되지 않습니다.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(7511-7532)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(7609-7630)"],
     "$id": 35816
   },
   "邀请人账号状态异常，暂不支持此次兑换": {
@@ -1382,7 +1382,7 @@
     "de-DE": "Der Kontostatus des Einladenden ist ungewöhnlich und diese Einlösung wird derzeit nicht unterstützt.",
     "fr-FR": "Le statut du compte de l'invitant est anormal et cet échange n'est pas pris en charge pour le moment.",
     "ko-KR": "초대자의 계정 상태가 비정상이므로 당분간 해당 상환이 지원되지 않습니다.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(7576-7598)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(7674-7696)"],
     "$id": 35817
   },
   "根据相关平台规范，苹果手机用户请通过官方网站完成购买": {
@@ -1395,7 +1395,7 @@
     "de-DE": "Gemäß den relevanten Plattformspezifikationen sollten Benutzer von Apple-Mobiltelefonen den Kauf über die offizielle Website abschließen",
     "fr-FR": "Selon les spécifications de la plate-forme concernée, les utilisateurs de téléphones mobiles Apple doivent finaliser l'achat via le site officiel.",
     "ko-KR": "관련 플랫폼 사양에 따라 Apple 휴대폰 사용자는 공식 웹사이트를 통해 구매를 완료해야 합니다.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(7650-7680)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(7748-7778)"],
     "$id": 35818
   },
   "该订单支付状态存在冲突，系统将自动原路退款": {
@@ -1408,7 +1408,7 @@
     "de-DE": "Es besteht ein Konflikt im Zahlungsstatus dieser Bestellung und das System erstattet das Geld automatisch auf die gleiche Weise.",
     "fr-FR": "Il y a un conflit dans le statut de paiement de cette commande et le système remboursera automatiquement l'argent de la même manière.",
     "ko-KR": "이 주문의 결제 상태에 충돌이 발생하여 시스템에서 동일한 방식으로 자동으로 금액을 환불합니다.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(7726-7751)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(7824-7849)"],
     "$id": 35819
   },
   "获取设备列表失败，请稍后重试": {
@@ -1421,7 +1421,7 @@
     "de-DE": "Die Geräteliste konnte nicht abgerufen werden. Bitte versuchen Sie es später noch einmal",
     "fr-FR": "Échec de l'obtention de la liste des appareils, veuillez réessayer plus tard",
     "ko-KR": "기기 목록을 가져오지 못했습니다. 나중에 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(7798-7816)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(7896-7914)"],
     "$id": 35820
   },
   "登录已失效，请重新发起登录": {
@@ -1434,7 +1434,7 @@
     "de-DE": "Die Anmeldung ist abgelaufen. Bitte versuchen Sie es erneut.",
     "fr-FR": "La connexion a expiré, veuillez réessayer.",
     "ko-KR": "로그인이 만료되었습니다. 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(7865-7882)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(7963-7980)"],
     "$id": 35821
   },
   "登录等待超时，请重新发起登录": {
@@ -1447,7 +1447,7 @@
     "de-DE": "Anmeldezeitüberschreitung, bitte versuchen Sie es erneut.",
     "fr-FR": "Délai de connexion expiré, veuillez réessayer.",
     "ko-KR": "로그인 시간이 초과되었습니다. 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(7923-7941)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(8021-8039)"],
     "$id": 35822
   },
   "未检测到当前电脑的硬件标识，请重启软件后重试": {
@@ -1460,7 +1460,7 @@
     "de-DE": "Die Hardware-Identifikation des aktuellen Computers wurde nicht erkannt. Bitte starten Sie die Software neu und versuchen Sie es erneut.",
     "fr-FR": "L'identification matérielle de l'ordinateur actuel n'a pas été détectée. Veuillez redémarrer le logiciel et réessayer.",
     "ko-KR": "현재 컴퓨터의 하드웨어 식별이 감지되지 않았습니다. 소프트웨어를 다시 시작한 후 다시 시도하십시오.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(7987-8013)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(8085-8111)"],
     "$id": 35823
   },
   "指定设备不属于该目标账号": {
@@ -1473,7 +1473,7 @@
     "de-DE": "Das angegebene Gerät gehört nicht zum Zielkonto",
     "fr-FR": "L'appareil spécifié n'appartient pas au compte cible",
     "ko-KR": "지정된 장치는 대상 계정에 속하지 않습니다",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(8058-8074)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(8156-8172)"],
     "$id": 35824
   },
   "当前请求方式不支持，请刷新后重试": {
@@ -1486,7 +1486,7 @@
     "de-DE": "Die aktuelle Anfragemethode wird nicht unterstützt. Bitte aktualisieren Sie sie und versuchen Sie es erneut.",
     "fr-FR": "La méthode de requête actuelle n'est pas prise en charge, veuillez actualiser et réessayer.",
     "ko-KR": "현재 요청 방법은 지원되지 않습니다. 새로고침한 후 다시 시도하세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(8120-8140)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(8218-8238)"],
     "$id": 35825
   },
   "订阅信息不完整，请联系客服核查": {
@@ -1499,7 +1499,7 @@
     "de-DE": "Die Abonnementinformationen sind unvollständig. Bitte wenden Sie sich zur Überprüfung an den Kundendienst",
     "fr-FR": "Les informations d'abonnement sont incomplètes, veuillez contacter le service client pour vérification",
     "ko-KR": "구독 정보가 불완전합니다. 확인을 위해 고객 서비스에 문의하세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(8191-8210)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(8289-8308)"],
     "$id": 35826
   },
   "未获取到有效登录信息，请刷新后重试": {
@@ -1512,7 +1512,7 @@
     "de-DE": "Es wurden keine gültigen Anmeldeinformationen abgerufen. Bitte aktualisieren Sie die Daten und versuchen Sie es erneut.",
     "fr-FR": "Aucune information de connexion valide n'a été obtenue, veuillez actualiser et réessayer.",
     "ko-KR": "유효한 로그인 정보를 얻지 못했습니다. 새로고침한 후 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(8259-8280)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(8357-8378)"],
     "$id": 35827
   },
   "本月设备自助解绑次数已达上限（{limit} 次）": {
@@ -1525,7 +1525,7 @@
     "de-DE": "Die Anzahl der Entbindungen von Self-Service-Geräten in diesem Monat hat die Obergrenze erreicht ({limit}-mal).",
     "fr-FR": "Le nombre de dissociations d'appareils en libre-service ce mois-ci a atteint la limite supérieure ({limit} fois)",
     "ko-KR": "이번 달 셀프 서비스 장치 바인딩 해제 횟수가 상한({limit}회)에 도달했습니다.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(8405-8434)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(8477-8506)"],
     "$id": 35828
   },
   "本月设备自助解绑次数已达上限，请下月再试或联系客服": {
@@ -1538,7 +1538,7 @@
     "de-DE": "Die Anzahl der Entbindungen von Selbstbedienungsgeräten in diesem Monat hat die Obergrenze erreicht. Bitte versuchen Sie es nächsten Monat erneut oder wenden Sie sich an den Kundendienst.",
     "fr-FR": "Le nombre de déconnexions d’appareils libre-service ce mois-ci a atteint la limite supérieure. Veuillez réessayer le mois prochain ou contacter le service client.",
     "ko-KR": "이번 달 셀프 서비스 장치 바인딩 해제 횟수가 상한에 도달했습니다. 다음 달에 다시 시도하시거나 고객센터에 문의해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(8482-8511)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(8554-8583)"],
     "$id": 35829
   },
   "你和该好友已经互相邀请过，不能重复兑换": {
@@ -1551,7 +1551,7 @@
     "de-DE": "Sie und dieser Freund haben sich bereits gegenseitig eingeladen und können nicht erneut eingelöst werden.",
     "fr-FR": "Vous et cet ami vous êtes déjà invités et ne pourrez plus être échangés.",
     "ko-KR": "귀하와 이 친구는 이미 서로를 초대했으므로 다시 초대할 수 없습니다.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(8566-8589)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(8638-8661)"],
     "$id": 35830,
     "$reviewed": {
       "ar-EG": "98ebc838",
@@ -1574,7 +1574,7 @@
     "de-DE": "Die Anzahl der Anmeldegeräte unter dem aktuellen Konto hat die Obergrenze erreicht. Bitte wählen Sie ein altes Gerät aus, um es zu ersetzen.",
     "fr-FR": "Le nombre d'appareils de connexion sous le compte actuel a atteint la limite supérieure. Veuillez choisir un ancien appareil pour le remplacer.",
     "ko-KR": "현재 계정의 로그인 장치 수가 상한에 도달했습니다. 교체할 오래된 장치를 선택하세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(8627-8656)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(8699-8728)"],
     "$id": 35831
   },
   "当前账号下的登录设备已达上限，请先移除一台不常用的旧设备": {
@@ -1588,8 +1588,8 @@
     "fr-FR": "Le nombre d'appareils de connexion sous le compte actuel a atteint la limite supérieure. Veuillez d'abord supprimer un ancien appareil qui n'est pas couramment utilisé.",
     "ko-KR": "현재 계정의 로그인 장치 수가 상한에 도달했습니다. 일반적으로 사용하지 않는 오래된 장치를 먼저 제거하십시오.",
     "$files": [
-      "src/renderer/constants/api-error-i18n.ts(10868-10900)",
-      "src/renderer/constants/api-error-i18n.ts(8693-8725)"
+      "src/renderer/constants/api-error-i18n.ts(10903-10935)",
+      "src/renderer/constants/api-error-i18n.ts(8765-8797)"
     ],
     "$id": 35832
   },
@@ -1603,7 +1603,7 @@
     "de-DE": "Die Netzwerkverbindung ist fehlgeschlagen. Bitte überprüfen Sie die Netzwerkeinstellungen und versuchen Sie es erneut",
     "fr-FR": "La connexion réseau a échoué, veuillez vérifier les paramètres réseau et réessayer",
     "ko-KR": "네트워크 연결에 실패했습니다. 네트워크 설정을 확인한 후 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(8766-8787)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(8838-8859)"],
     "$id": 35833
   },
   "未检测到任何需要保存的变更": {
@@ -1616,7 +1616,7 @@
     "de-DE": "Es wurden keine Änderungen erkannt, die gespeichert werden müssen",
     "fr-FR": "Aucune modification détectée nécessitant une sauvegarde",
     "ko-KR": "저장이 필요한 변경사항이 감지되지 않았습니다.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(8825-8842)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(8897-8914)"],
     "$id": 35834
   },
   "当前没有待结算的佣金记录": {
@@ -1629,7 +1629,7 @@
     "de-DE": "Zurzeit liegen keine Provisionsaufzeichnungen vor, deren Abrechnung noch aussteht",
     "fr-FR": "Il n'y a actuellement aucun enregistrement de commission en attente de règlement",
     "ko-KR": "현재 정산 대기 중인 커미션 기록이 없습니다.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(8891-8907)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(8963-8979)"],
     "$id": 35835
   },
   "尚未登录，请先登录账号": {
@@ -1642,7 +1642,7 @@
     "de-DE": "Noch nicht eingeloggt, bitte melden Sie sich zuerst an",
     "fr-FR": "Pas encore connecté, veuillez d'abord vous connecter",
     "ko-KR": "아직 로그인하지 않았습니다. 먼저 로그인하세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(8951-8966)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(9023-9038)"],
     "$id": 35836
   },
   "当前账号尚未开通代理权限，请联系管理员开通后再登录": {
@@ -1655,7 +1655,7 @@
     "de-DE": "Für das aktuelle Konto sind noch keine Agenturberechtigungen aktiviert. Bitte kontaktieren Sie den Administrator, um es zu aktivieren, bevor Sie sich erneut anmelden.",
     "fr-FR": "Le compte actuel n'a pas encore activé les autorisations de l'agence. Veuillez contacter l'administrateur pour l'activer avant de vous reconnecter.",
     "ko-KR": "현재 계정은 아직 대행사 권한을 활성화하지 않았습니다. 다시 로그인하기 전에 관리자에게 문의하여 활성화하세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(9003-9032)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(9075-9104)"],
     "$id": 35837
   },
   "记录不存在或当前账号无权访问": {
@@ -1668,7 +1668,7 @@
     "de-DE": "Der Datensatz existiert nicht oder das aktuelle Konto verfügt nicht über die Berechtigung, darauf zuzugreifen.",
     "fr-FR": "L'enregistrement n'existe pas ou le compte courant n'est pas autorisé à y accéder.",
     "ko-KR": "레코드가 존재하지 않거나 현재 계정에 해당 레코드에 액세스할 수 있는 권한이 없습니다.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(9085-9103)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(9157-9175)"],
     "$id": 35838
   },
   "第三方登录失败，请重试或更换登录方式": {
@@ -1681,7 +1681,7 @@
     "de-DE": "Die Anmeldung bei einem Drittanbieter ist fehlgeschlagen. Bitte versuchen Sie es erneut oder ändern Sie die Anmeldemethode",
     "fr-FR": "La connexion tierce a échoué. Veuillez réessayer ou modifier la méthode de connexion.",
     "ko-KR": "타사 로그인에 실패했습니다. 다시 시도하거나 로그인 방법을 변경하세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(9143-9165)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(9215-9237)"],
     "$id": 35839
   },
   "发起浏览器登录失败，请稍后重试或改用邮箱登录": {
@@ -1694,7 +1694,7 @@
     "de-DE": "Die Browseranmeldung konnte nicht gestartet werden. Bitte versuchen Sie es später erneut oder melden Sie sich stattdessen per E-Mail an.",
     "fr-FR": "Échec de la connexion au navigateur. Veuillez réessayer plus tard ou connectez-vous plutôt par e-mail.",
     "ko-KR": "브라우저 로그인을 시작하지 못했습니다. 나중에 다시 시도하거나 대신 이메일을 사용하여 로그인하세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(9210-9236)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(9282-9308)"],
     "$id": 35840
   },
   "该订单已完成支付，请刷新查看权益状态": {
@@ -1707,7 +1707,7 @@
     "de-DE": "Die Bestellung wurde bezahlt. Bitte aktualisieren Sie sie, um den Rechtestatus anzuzeigen",
     "fr-FR": "La commande a été payée, veuillez actualiser pour voir l'état des droits",
     "ko-KR": "주문이 결제되었습니다. 권리 상태를 보려면 새로고침하세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(9282-9304)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(9354-9376)"],
     "$id": 35841
   },
   "该订单已关闭或已退款，如需购买请重新下单": {
@@ -1720,7 +1720,7 @@
     "de-DE": "Die Bestellung wurde geschlossen oder erstattet. Wenn Sie kaufen möchten, geben Sie bitte eine neue Bestellung auf.",
     "fr-FR": "La commande a été clôturée ou remboursée. Si vous souhaitez acheter, veuillez passer une nouvelle commande.",
     "ko-KR": "주문이 종료되었거나 환불되었습니다. 구매를 원하시면 새로 주문해주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(9344-9368)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(9416-9440)"],
     "$id": 35842
   },
   "未找到该订单或无权查看": {
@@ -1733,7 +1733,7 @@
     "de-DE": "Die Bestellung wurde nicht gefunden oder Sie haben keine Berechtigung, sie anzuzeigen",
     "fr-FR": "La commande n'a pas été trouvée ou vous n'êtes pas autorisé à la consulter",
     "ko-KR": "주문을 찾을 수 없거나 볼 권한이 없습니다.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(9411-9426)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(9483-9498)"],
     "$id": 35843
   },
   "订单已到账，请在电脑端登录或认领设备以激活权益": {
@@ -1746,7 +1746,7 @@
     "de-DE": "Die Bestellung ist eingegangen. Bitte melden Sie sich am Computer an oder fordern Sie das Gerät an, um die Vorteile zu aktivieren.",
     "fr-FR": "La commande a été reçue. Veuillez vous connecter sur l'ordinateur ou réclamer l'appareil pour activer les avantages.",
     "ko-KR": "주문이 접수되었습니다. 혜택을 활성화하려면 컴퓨터에 로그인하거나 장치를 신청하세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(9473-9500)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(9545-9572)"],
     "$id": 35844
   },
   "验证码发送过于频繁，请等待 {cooldown_seconds} 秒后再试": {
@@ -1759,7 +1759,7 @@
     "de-DE": "Bestätigungscodes werden zu häufig gesendet. Bitte warten Sie {cooldown_seconds} Sekunden und versuchen Sie es erneut.",
     "fr-FR": "Les codes de vérification sont envoyés trop fréquemment. Veuillez patienter {cooldown_seconds} secondes et réessayer.",
     "ko-KR": "인증 코드가 너무 자주 전송됩니다. {cooldown_seconds}초 후에 다시 시도하십시오.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(9631-9672)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(9666-9707)"],
     "$id": 35845
   },
   "验证码发送过于频繁，请稍后再试": {
@@ -1772,7 +1772,7 @@
     "de-DE": "Bestätigungscodes werden zu häufig gesendet. Bitte versuchen Sie es später erneut.",
     "fr-FR": "Les codes de vérification sont envoyés trop fréquemment, veuillez réessayer plus tard.",
     "ko-KR": "인증 코드가 너무 자주 전송됩니다. 나중에 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(9742-9761)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(9777-9796)"],
     "$id": 35846
   },
   "验证码发送服务暂时繁忙，请稍后再试或更换其他登录方式": {
@@ -1785,7 +1785,7 @@
     "de-DE": "Der Dienst zum Senden des Bestätigungscodes ist vorübergehend ausgelastet. Bitte versuchen Sie es später noch einmal oder ändern Sie andere Anmeldemethoden.",
     "fr-FR": "Le service d'envoi du code de vérification est temporairement occupé. Veuillez réessayer plus tard ou modifier d'autres méthodes de connexion.",
     "ko-KR": "인증번호 전송 서비스가 일시적으로 사용 중입니다. 나중에 다시 시도하거나 다른 로그인 방법을 변경하세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(9812-9842)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(9847-9877)"],
     "$id": 35847
   },
   "口令已过期，请在电脑端重新获取": {
@@ -1798,7 +1798,7 @@
     "de-DE": "Das Passwort ist abgelaufen. Bitte rufen Sie es erneut auf dem Computer ab.",
     "fr-FR": "Le mot de passe a expiré, veuillez le récupérer à nouveau sur l'ordinateur.",
     "ko-KR": "비밀번호가 만료되었습니다. 컴퓨터에서 다시 비밀번호를 얻으세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(9890-9909)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(9925-9944)"],
     "$id": 35848
   },
   "口令无效或不存在，请在电脑端重新获取": {
@@ -1811,7 +1811,7 @@
     "de-DE": "Das Passwort ist ungültig oder existiert nicht. Bitte rufen Sie es erneut auf dem Computer ab.",
     "fr-FR": "Le mot de passe n'est pas valide ou n'existe pas, veuillez le récupérer sur l'ordinateur.",
     "ko-KR": "비밀번호가 유효하지 않거나 존재하지 않습니다. 컴퓨터에서 다시 비밀번호를 얻으세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(9957-9979)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(9992-10014)"],
     "$id": 35849
   },
   "所选商品已下架或不存在，请刷新页面后重新选择": {
@@ -1824,7 +1824,7 @@
     "de-DE": "Das ausgewählte Produkt wurde aus den Regalen entfernt oder existiert nicht. Bitte aktualisieren Sie die Seite und wählen Sie erneut aus.",
     "fr-FR": "Le produit sélectionné a été retiré des rayons ou n'existe pas. Veuillez actualiser la page et sélectionner à nouveau.",
     "ko-KR": "선택한 상품이 진열대에서 제거되었거나 존재하지 않습니다. 페이지를 새로고침하고 다시 선택하세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(10024-10050)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(10059-10085)"],
     "$id": 35850
   },
   "操作过于频繁，请 1 分钟后再试": {
@@ -1837,7 +1837,7 @@
     "de-DE": "Der Vorgang kommt zu häufig vor. Bitte versuchen Sie es in einer Minute noch einmal.",
     "fr-FR": "L'opération est trop fréquente, veuillez réessayer dans 1 minute.",
     "ko-KR": "작업이 너무 잦습니다. 1분 후에 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(10097-10117)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(10132-10152)"],
     "$id": 35851,
     "$reviewed": {
       "ar-EG": "c704258f",
@@ -1860,7 +1860,7 @@
     "de-DE": "Der Vorgang kommt zu häufig vor. Bitte versuchen Sie es später noch einmal.",
     "fr-FR": "L'opération est trop fréquente, veuillez réessayer plus tard.",
     "ko-KR": "작업이 너무 잦습니다. 나중에 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(10157-10173)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(10192-10208)"],
     "$id": 35852
   },
   "该订单正在退款处理中，无法重复激活权益": {
@@ -1873,7 +1873,7 @@
     "de-DE": "Die Bestellung wird erstattet und die Vorteile können nicht wiederholt aktiviert werden.",
     "fr-FR": "La commande est en cours de remboursement et les avantages ne peuvent pas être activés à plusieurs reprises.",
     "ko-KR": "주문이 환불 중이므로 혜택을 반복적으로 활성화할 수 없습니다.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(10224-10247)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(10259-10282)"],
     "$id": 35853
   },
   "当前电脑登录席位激活失败，请点击重试或刷新二维码": {
@@ -1886,7 +1886,7 @@
     "de-DE": "Die Aktivierung des aktuellen Computer-Anmeldeplatzes ist fehlgeschlagen. Klicken Sie bitte, um es erneut zu versuchen oder den QR-Code zu aktualisieren",
     "fr-FR": "L'activation actuelle du siège de connexion à l'ordinateur a échoué. Veuillez cliquer pour réessayer ou actualiser le code QR.",
     "ko-KR": "현재 컴퓨터 로그인 시트 활성화에 실패했습니다. 다시 시도하거나 QR 코드를 새로 고치려면 클릭하세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(10286-10314)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(10321-10349)"],
     "$id": 35854,
     "$reviewed": {
       "ar-EG": "fdaad04d",
@@ -1909,7 +1909,7 @@
     "de-DE": "Sie können Ihren eigenen Einladungscode nicht verwenden",
     "fr-FR": "Vous ne pouvez pas utiliser votre propre code d'invitation",
     "ko-KR": "본인의 초대코드를 사용할 수 없습니다.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(10367-10382)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(10402-10417)"],
     "$id": 35855,
     "$reviewed": {
       "ar-EG": "22ee2e62",
@@ -1932,7 +1932,7 @@
     "de-DE": "Die Bestätigungscode-E-Mail konnte nicht gesendet werden. Bitte versuchen Sie es später erneut.",
     "fr-FR": "L'e-mail du code de vérification n'a pas pu être envoyé, veuillez réessayer plus tard.",
     "ko-KR": "인증 코드 이메일을 보내지 못했습니다. 나중에 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(10426-10445)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(10461-10480)"],
     "$id": 35856
   },
   "验证码发送失败，请稍后重试": {
@@ -1945,7 +1945,7 @@
     "de-DE": "Der Bestätigungscode konnte nicht gesendet werden. Bitte versuchen Sie es später erneut.",
     "fr-FR": "Le code de vérification n'a pas pu être envoyé, veuillez réessayer plus tard.",
     "ko-KR": "인증 코드를 전송하지 못했습니다. 나중에 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(10488-10505)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(10523-10540)"],
     "$id": 35857
   },
   "登录状态已过期，请重新登录": {
@@ -1958,7 +1958,7 @@
     "de-DE": "Der Anmeldestatus ist abgelaufen. Bitte melden Sie sich erneut an",
     "fr-FR": "Le statut de connexion a expiré, veuillez vous reconnecter",
     "ko-KR": "로그인 상태가 만료되었습니다. 다시 로그인해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(10548-10565)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(10583-10600)"],
     "$id": 35858
   },
   "登录状态已失效，请重新登录": {
@@ -1972,8 +1972,8 @@
     "fr-FR": "Le statut de connexion a expiré, veuillez vous reconnecter",
     "ko-KR": "로그인 상태가 만료되었습니다. 다시 로그인해 주세요.",
     "$files": [
-      "src/renderer/constants/api-error-i18n.ts(10608-10625)",
-      "src/renderer/constants/api-error-i18n.ts(11073-11090)"
+      "src/renderer/constants/api-error-i18n.ts(10643-10660)",
+      "src/renderer/constants/api-error-i18n.ts(11108-11125)"
     ],
     "$id": 35859,
     "$reviewed": {
@@ -1997,7 +1997,7 @@
     "de-DE": "Die Anmeldesitzung existiert nicht. Bitte melden Sie sich erneut an",
     "fr-FR": "La session de connexion n'existe pas, veuillez vous reconnecter",
     "ko-KR": "로그인 세션이 존재하지 않습니다. 다시 로그인하십시오.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(10670-10687)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(10705-10722)"],
     "$id": 35860
   },
   "登录确认已超时，请刷新二维码重新扫码": {
@@ -2010,7 +2010,7 @@
     "de-DE": "Die Anmeldebestätigung ist abgelaufen. Bitte aktualisieren Sie den QR-Code und scannen Sie den Code erneut.",
     "fr-FR": "La confirmation de connexion a expiré, veuillez actualiser le code QR et scanner à nouveau le code.",
     "ko-KR": "로그인 확인 시간이 초과되었습니다. QR 코드를 새로 고치고 코드를 다시 스캔하세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(10737-10759)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(10772-10794)"],
     "$id": 35861
   },
   "未找到对应的结算单记录": {
@@ -2023,7 +2023,7 @@
     "de-DE": "Der entsprechende Abrechnungsdatensatz wurde nicht gefunden",
     "fr-FR": "L'enregistrement de règlement correspondant n'a pas été trouvé",
     "ko-KR": "해당 정산 기록을 찾을 수 없습니다.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(10807-10822)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(10842-10857)"],
     "$id": 35862
   },
   "目标账号的设备席位已满，无法继续换绑": {
@@ -2036,7 +2036,7 @@
     "de-DE": "Die Geräteplätze des Zielkontos sind voll und können nicht geändert werden.",
     "fr-FR": "Les sièges d'appareil du compte cible sont pleins et ne peuvent pas être modifiés.",
     "ko-KR": "대상 계정의 장치 시트가 가득 차서 변경할 수 없습니다.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(10945-10967)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(10980-11002)"],
     "$id": 35863
   },
   "目标账号不存在或当前不可用": {
@@ -2049,7 +2049,7 @@
     "de-DE": "Das Zielkonto existiert nicht oder ist derzeit nicht verfügbar",
     "fr-FR": "Le compte cible n'existe pas ou est actuellement indisponible",
     "ko-KR": "대상 계정이 존재하지 않거나 현재 사용할 수 없습니다.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(11016-11033)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(11051-11068)"],
     "$id": 35864
   },
   "登录凭据无效，请重新登录后再试": {
@@ -2062,7 +2062,7 @@
     "de-DE": "Ungültige Anmeldedaten. Bitte melden Sie sich erneut an und versuchen Sie es erneut",
     "fr-FR": "Identifiants de connexion invalides, veuillez vous reconnecter et réessayer",
     "ko-KR": "로그인 정보가 잘못되었습니다. 다시 로그인한 후 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(11150-11169)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(11185-11204)"],
     "$id": 35865
   },
   "缺少登录凭据，请重新登录后再试": {
@@ -2075,7 +2075,7 @@
     "de-DE": "Anmeldedaten fehlen. Bitte melden Sie sich erneut an und versuchen Sie es erneut",
     "fr-FR": "Les identifiants de connexion sont manquants, veuillez vous reconnecter et réessayer",
     "ko-KR": "로그인 정보가 누락되었습니다. 다시 로그인한 후 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(11229-11248)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(11264-11283)"],
     "$id": 35866
   },
   "设备解绑失败，请稍后重试": {
@@ -2088,7 +2088,7 @@
     "de-DE": "Das Gerät konnte nicht entkoppelt werden. Bitte versuchen Sie es später noch einmal.",
     "fr-FR": "Échec de la dissociation de l'appareil. Veuillez réessayer plus tard.",
     "ko-KR": "기기를 결합 해제하지 못했습니다. 나중에 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(11289-11305)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(11324-11340)"],
     "$id": 35867
   },
   "暂不支持此操作，请升级到最新版本后重试": {
@@ -2101,7 +2101,7 @@
     "de-DE": "Dieser Vorgang wird noch nicht unterstützt. Bitte aktualisieren Sie auf die neueste Version und versuchen Sie es erneut",
     "fr-FR": "Cette opération n'est pas encore prise en charge, veuillez mettre à jour vers la dernière version et réessayer",
     "ko-KR": "이 작업은 아직 지원되지 않습니다. 최신 버전으로 업그레이드한 후 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(11347-11370)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(11382-11405)"],
     "$id": 35868
   },
   "操作暂时无法完成，请稍后重试": {
@@ -2114,7 +2114,10 @@
     "de-DE": "Der Vorgang kann vorübergehend nicht abgeschlossen werden. Bitte versuchen Sie es später erneut",
     "fr-FR": "L'opération ne peut pas être terminée temporairement, veuillez réessayer plus tard",
     "ko-KR": "작업을 일시적으로 완료할 수 없습니다. 나중에 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(11411-11429)"],
+    "$files": [
+      "src/renderer/constants/api-error-i18n.ts(11446-11464)",
+      "src/renderer/constants/api-error-i18n.ts(12631-12649)"
+    ],
     "$id": 35869
   },
   "当前功能暂未开放计费，请升级软件后重试": {
@@ -2127,7 +2130,7 @@
     "de-DE": "Die aktuelle Funktion steht noch nicht zur Abrechnung zur Verfügung. Bitte aktualisieren Sie die Software und versuchen Sie es erneut.",
     "fr-FR": "La fonction actuelle n'est pas encore disponible pour la facturation. Veuillez mettre à jour le logiciel et réessayer.",
     "ko-KR": "현재 기능은 아직 결제에 사용할 수 없습니다. 소프트웨어를 업그레이드하고 다시 시도하십시오.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(11480-11503)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(11515-11538)"],
     "$id": 35870
   },
   "该账号已完成认领或状态已变更，请刷新查看": {
@@ -2140,7 +2143,7 @@
     "de-DE": "Das Konto wurde beansprucht oder der Status hat sich geändert. Bitte aktualisieren Sie es, um es anzuzeigen",
     "fr-FR": "Le compte a été réclamé ou le statut a changé, veuillez actualiser pour voir",
     "ko-KR": "계정이 등록되었거나 상태가 변경되었습니다. 보려면 새로고침하세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(11609-11633)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(11644-11668)"],
     "$id": 35871
   },
   "该账号已注销，无法继续操作": {
@@ -2153,7 +2156,7 @@
     "de-DE": "Das Konto wurde abgemeldet und kann nicht fortgeführt werden.",
     "fr-FR": "Le compte a été déconnecté et ne peut pas être continué.",
     "ko-KR": "계정이 로그아웃되어 계속할 수 없습니다.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(11673-11690)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(11708-11725)"],
     "$id": 35872
   },
   "当前账号状态异常，无法继续操作": {
@@ -2167,8 +2170,8 @@
     "fr-FR": "L'état du compte courant est anormal et l'opération ne peut pas être poursuivie.",
     "ko-KR": "현재 계정 상태가 비정상적이어서 작업을 계속할 수 없습니다.",
     "$files": [
-      "src/renderer/constants/api-error-i18n.ts(11731-11750)",
-      "src/renderer/constants/api-error-i18n.ts(11790-11809)"
+      "src/renderer/constants/api-error-i18n.ts(11766-11785)",
+      "src/renderer/constants/api-error-i18n.ts(11825-11844)"
     ],
     "$id": 35873
   },
@@ -2182,7 +2185,7 @@
     "de-DE": "Das aktuelle Konto wurde gesperrt. Bitte wenden Sie sich an den Kundendienst, um Hilfe zu erhalten",
     "fr-FR": "Le compte courant a été verrouillé, veuillez contacter le service client pour obtenir de l'aide",
     "ko-KR": "현재 계정이 잠겨 있습니다. 도움이 필요하면 고객 서비스에 문의하세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(11848-11868)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(11883-11903)"],
     "$id": 35874
   },
   "未找到对应的账号信息": {
@@ -2195,7 +2198,7 @@
     "de-DE": "Die entsprechenden Kontoinformationen wurden nicht gefunden",
     "fr-FR": "Les informations de compte correspondantes n'ont pas été trouvées",
     "ko-KR": "해당 계정 정보를 찾을 수 없습니다",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(11910-11924)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(11945-11959)"],
     "$id": 35875
   },
   "当前账号状态不支持认领合并，请联系客服处理": {
@@ -2208,7 +2211,7 @@
     "de-DE": "Der aktuelle Kontostatus unterstützt keine Inanspruchnahme und Zusammenführung. Bitte wenden Sie sich zur Bearbeitung an den Kundendienst.",
     "fr-FR": "L'état actuel du compte ne prend pas en charge la réclamation et la fusion, veuillez contacter le service client pour le traitement.",
     "ko-KR": "현재 계정 상태는 청구 및 병합을 지원하지 않습니다. 처리를 위해 고객 서비스에 문의하세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(11977-12002)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(12012-12037)"],
     "$id": 35876
   },
   "该账号已被停用，如有疑问请联系客服协助": {
@@ -2221,7 +2224,7 @@
     "de-DE": "Dieses Konto wurde deaktiviert. Bei Fragen wenden Sie sich bitte an den Kundendienst.",
     "fr-FR": "Ce compte a été désactivé. Si vous avez des questions, veuillez contacter le service client pour obtenir de l'aide.",
     "ko-KR": "이 계정은 비활성화되었습니다. 질문이 있는 경우 고객 서비스에 문의하여 도움을 받으십시오.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(12044-12067)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(12079-12102)"],
     "$id": 35877
   },
   "验证码校验失败，请重试": {
@@ -2234,7 +2237,7 @@
     "de-DE": "Die Bestätigung des Bestätigungscodes ist fehlgeschlagen. Bitte versuchen Sie es erneut",
     "fr-FR": "La vérification du code de vérification a échoué, veuillez réessayer",
     "ko-KR": "인증코드 확인에 실패했습니다. 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(12112-12127)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(12147-12162)"],
     "$id": 35878
   },
   "检测到重复账务请求，请刷新余额后重试": {
@@ -2247,7 +2250,7 @@
     "de-DE": "Es wurde eine doppelte Buchhaltungsanfrage erkannt. Bitte aktualisieren Sie den Kontostand und versuchen Sie es erneut",
     "fr-FR": "Demande comptable en double détectée, veuillez actualiser le solde et réessayer",
     "ko-KR": "중복된 회계 요청이 감지되었습니다. 잔액을 새로고침하고 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(12188-12210)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(12223-12245)"],
     "$id": 35879
   },
   "账务变动参数异常，请稍后重试": {
@@ -2260,7 +2263,7 @@
     "de-DE": "Die Kontoänderungsparameter sind abnormal. Bitte versuchen Sie es später erneut.",
     "fr-FR": "Les paramètres de modification du compte sont anormaux, veuillez réessayer plus tard.",
     "ko-KR": "계정 변경 매개변수가 비정상입니다. 나중에 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(12263-12281)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(12298-12316)"],
     "$id": 35880
   },
   "未找到账号资产信息，请重新登录后重试": {
@@ -2273,7 +2276,7 @@
     "de-DE": "Die Informationen zum Kontovermögen wurden nicht gefunden. Bitte melden Sie sich erneut an und versuchen Sie es erneut",
     "fr-FR": "Les informations sur les actifs du compte sont introuvables. Veuillez vous reconnecter et réessayer.",
     "ko-KR": "계정 자산 정보를 찾을 수 없습니다. 다시 로그인한 후 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(12325-12347)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(12360-12382)"],
     "$id": 35881
   },
   "微信登录失败，请重新进入小程序再试": {
@@ -2286,7 +2289,7 @@
     "de-DE": "Die WeChat-Anmeldung ist fehlgeschlagen. Bitte rufen Sie das Miniprogramm erneut auf und versuchen Sie es erneut",
     "fr-FR": "La connexion à WeChat a échoué, veuillez entrer à nouveau dans le mini-programme et réessayer",
     "ko-KR": "WeChat 로그인에 실패했습니다. 미니 프로그램에 다시 접속한 후 다시 시도해 주세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(12394-12415)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(12429-12450)"],
     "$id": 35882
   },
   "登录二维码暂时无法生成，请点击刷新重试": {
@@ -2299,7 +2302,7 @@
     "de-DE": "Der Login-QR-Code kann vorübergehend nicht generiert werden. Klicken Sie bitte auf „Aktualisieren“, um es erneut zu versuchen.",
     "fr-FR": "Le code QR de connexion ne peut pas être généré temporairement, veuillez cliquer sur Actualiser pour réessayer.",
     "ko-KR": "일시적으로 로그인 QR 코드를 생성할 수 없습니다. 다시 시도하려면 새로고침을 클릭하세요.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(12464-12487)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(12499-12522)"],
     "$id": 35883
   },
   "本月微信支付额度已达上限，下月 1 日恢复": {
@@ -2312,21 +2315,8 @@
     "de-DE": "Das WeChat-Zahlungslimit hat diesen Monat die Obergrenze erreicht und wird am 1. des nächsten Monats wiederhergestellt",
     "fr-FR": "La limite de paiement WeChat a atteint la limite supérieure ce mois-ci et sera rétablie le 1er du mois prochain",
     "ko-KR": "이번 달 위챗 결제 한도가 상한선에 도달해 다음 달 1일에 복원됩니다.",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(12543-12568)"],
+    "$files": ["src/renderer/constants/api-error-i18n.ts(12578-12603)"],
     "$id": 35884
-  },
-  "操作暂时无法完成，请稍后重试（{code}）": {
-    "en-US": "The operation cannot be completed temporarily, please try again later ({code})",
-    "es-ES": "La operación no se puede completar temporalmente, inténtelo nuevamente más tarde ({code})",
-    "ar-EG": "لا يمكن إكمال العملية مؤقتًا، يرجى المحاولة مرة أخرى لاحقًا ({code})",
-    "pt-PT": "A operação não pode ser concluída temporariamente. Tente novamente mais tarde ({code})",
-    "ru-RU": "Операцию невозможно завершить временно, повторите попытку позже ({code})",
-    "ja-JP": "操作を一時的に完了できません。後でもう一度試してください ({code})",
-    "de-DE": "Der Vorgang kann vorübergehend nicht abgeschlossen werden. Bitte versuchen Sie es später erneut ({code})",
-    "fr-FR": "L'opération ne peut pas être terminée temporairement, veuillez réessayer plus tard ({code})",
-    "ko-KR": "작업을 일시적으로 완료할 수 없습니다. 나중에 다시 시도하십시오({code}).",
-    "$files": ["src/renderer/constants/api-error-i18n.ts(12596-12622)"],
-    "$id": 35885
   },
   "邀请好友": {
     "en-US": "Invite Friends",

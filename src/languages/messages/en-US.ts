@@ -11766,7 +11766,6 @@ export default {
   '35883': 'The login QR code cannot be generated temporarily, please click refresh to try again.',
   '35884':
     'The WeChat payment limit has reached the upper limit this month and will be restored on the 1st of next month',
-  '35885': 'The operation cannot be completed temporarily, please try again later ({code})',
   '36052': 'UI/UX design library',
   '36059': '03-Design Token and Variables',
   '36063': '03-Illustrations and sticker materials',

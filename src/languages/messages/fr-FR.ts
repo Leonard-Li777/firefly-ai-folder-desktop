@@ -12029,8 +12029,6 @@ export default {
     'Le code QR de connexion ne peut pas être généré temporairement, veuillez cliquer sur Actualiser pour réessayer.',
   '35884':
     'La limite de paiement WeChat a atteint la limite supérieure ce mois-ci et sera rétablie le 1er du mois prochain',
-  '35885':
-    "L'opération ne peut pas être terminée temporairement, veuillez réessayer plus tard ({code})",
   '36052': 'Bibliothèque de conception UI/UX',
   '36059': '03-Jeton de conception et variables',
   '36063': "03-Illustrations et matériel d'autocollants",

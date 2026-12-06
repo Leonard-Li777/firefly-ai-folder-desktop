@@ -191,7 +191,7 @@
     "fr-FR": "Analyse du contenu du fichier ({processed}/{total})...",
     "ko-KR": "파일 콘텐츠({processed}/{total}) 구문 분석 중...",
     "$files": [
-      "src/electron/runtime-services/filesystem/file-semantic-representation-service.ts(29730-29767)"
+      "src/electron/runtime-services/filesystem/file-semantic-representation-service.ts(29856-29893)"
     ],
     "$id": 33498
   },

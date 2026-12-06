@@ -8728,7 +8728,7 @@
     "ko-KR": "광고 또는 초대 코드 전송은 엄격히 금지됩니다.",
     "$files": [
       "src/renderer/components/tier/TelegramQRDialog.tsx(1709-1722)",
-      "src/renderer/components/tier/WechatQRDialog.tsx(1672-1685)"
+      "src/renderer/components/tier/WechatQRDialog.tsx(1210-1223)"
     ],
     "$id": 11050,
     "$reviewed": {
@@ -9638,7 +9638,7 @@
     "ko-KR": "WeChat 그룹에 가입하려면 QR 코드를 스캔하세요.",
     "$files": [
       "src/renderer/components/tier/UserAvatarMenu.tsx(31046-31056)",
-      "src/renderer/components/tier/WechatQRDialog.tsx(1074-1084)"
+      "src/renderer/components/tier/WechatQRDialog.tsx(652-662)"
     ],
     "$id": 11047,
     "$reviewed": {
@@ -9687,7 +9687,7 @@
     "de-DE": "WeChat QR-Code",
     "fr-FR": "Code QR WeChat",
     "ko-KR": "위챗 QR 코드",
-    "$files": ["src/renderer/components/tier/WechatQRDialog.tsx(1280-1289)"],
+    "$files": ["src/renderer/components/tier/WechatQRDialog.tsx(835-844)"],
     "$id": 7732,
     "$reviewed": {
       "ar-EG": "427f837b",
@@ -9711,7 +9711,7 @@
     "de-DE": "Fügen Sie WeChat hinzu und hinterlassen Sie eine Nachricht: Firefly lädt Sie zur Kommunikation in die WeChat-Gruppe ein",
     "fr-FR": "Ajoutez WeChat et laissez un message : Firefly vous invitera au groupe WeChat pour communiquer",
     "ko-KR": "WeChat을 추가하고 메시지를 남겨주세요: Firefly가 귀하를 WeChat 그룹에 초대하여 소통할 것입니다.",
-    "$files": ["src/renderer/components/tier/WechatQRDialog.tsx(1585-1607)"],
+    "$files": ["src/renderer/components/tier/WechatQRDialog.tsx(1123-1145)"],
     "$id": 11049,
     "$reviewed": {
       "ar-EG": "4c2374de",
