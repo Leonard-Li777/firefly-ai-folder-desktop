@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '../ui/dialog'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs'
 import { useVoerkaI18n } from '@voerkai18n/react'
-import { i18nScope } from '@app/languages'
+import { t, i18nScope } from '@app/languages'
 import {
   Check,
   Info,
