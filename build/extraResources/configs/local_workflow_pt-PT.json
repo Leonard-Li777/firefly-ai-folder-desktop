@@ -16,7 +16,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.design-dev",
       "defaultLayout": "all-row",
       "customExcludeRules": [],
@@ -187,7 +187,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.frontend-dev",
       "defaultLayout": "all-row",
       "customExcludeRules": [],
@@ -389,7 +389,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.backend-arch",
       "defaultLayout": "all-row",
       "customExcludeRules": [],
@@ -589,7 +589,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.para-universal",
       "defaultLayout": "all-row",
       "customExcludeRules": [],
@@ -760,7 +760,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.johnny-decimal",
       "defaultLayout": "all-row",
       "customExcludeRules": [],
@@ -922,7 +922,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.photography-raw",
       "defaultLayout": "tri",
       "customExcludeRules": [],
@@ -1137,7 +1137,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.video-production",
       "defaultLayout": "tri",
       "customExcludeRules": [],
@@ -1354,7 +1354,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.academic-thesis",
       "defaultLayout": "all-row",
       "customExcludeRules": [],
@@ -1547,7 +1547,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.finance-contract",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -1749,7 +1749,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.family-household",
       "defaultLayout": "all-row",
       "customExcludeRules": [],
@@ -1931,7 +1931,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.newmedia-content",
       "defaultLayout": "tri",
       "customExcludeRules": [],
@@ -2124,7 +2124,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.ecommerce-ops",
       "defaultLayout": "all-row",
       "customExcludeRules": [],
@@ -2304,7 +2304,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.game-dev-assets",
       "defaultLayout": "tri",
       "customExcludeRules": [],
@@ -2513,7 +2513,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.cross-border-ops",
       "defaultLayout": "all-row",
       "customExcludeRules": [],
@@ -2671,7 +2671,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.legal-case-dossier",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -3081,7 +3081,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.clinical-medical-records",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -3455,7 +3455,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.teacher-lesson-prep",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -3826,7 +3826,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.consulting-due-diligence",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -4218,7 +4218,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.architectural-cad-design",
       "defaultLayout": "tri",
       "customExcludeRules": [
@@ -4668,7 +4668,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.writing-publishing-pipeline",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -5007,7 +5007,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.wellness-health-portfolio",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -5333,7 +5333,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.pm-product-workflow",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -5689,7 +5689,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.data-science-analytics",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -6219,7 +6219,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.qa-testing-lifecycle",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -6701,7 +6701,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.sales-pipeline-crm",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -7069,7 +7069,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.hr-people-operations",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -7429,7 +7429,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.marketing-campaign-imc",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -7877,7 +7877,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.corporate-legal-compliance",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -8269,7 +8269,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.embedded-iot-firmware",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -8672,7 +8672,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.creative-assets",
       "defaultLayout": "tri",
       "customExcludeRules": [
@@ -9073,7 +9073,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.freelance-business-delivery",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -9403,7 +9403,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.pkm-knowledge-vault",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -9630,7 +9630,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.gaming",
       "defaultLayout": "tri",
       "customExcludeRules": [
@@ -10024,7 +10024,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.novel",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -10291,7 +10291,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.movie-cinema",
       "defaultLayout": "tri",
       "customExcludeRules": [
@@ -10675,7 +10675,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.anime-comic",
       "defaultLayout": "tri",
       "customExcludeRules": [
@@ -10978,7 +10978,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.pc-hardware-gear",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -11265,7 +11265,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.cooking-recipes-vault",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -11505,7 +11505,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.pet-care-diary",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -11726,7 +11726,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.travel-outdoor-journey",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -12076,7 +12076,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.music-audio",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -12458,7 +12458,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.graphic-brand-design",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -12758,7 +12758,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.illustration-cg-art",
       "defaultLayout": "tri",
       "customExcludeRules": [
@@ -13089,7 +13089,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.mobile-app-dev",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -13552,7 +13552,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.cloud-native-sre",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -13937,7 +13937,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.supply-chain-logistics",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -14212,7 +14212,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.study-abroad-application",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -14439,7 +14439,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.desktop-declutter",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -14792,7 +14792,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.downloads-triage",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -15358,7 +15358,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.inbox-staging-universal",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -15623,7 +15623,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.desktop-classic-classification",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -15981,7 +15981,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.qa-testing-asset-vault",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -16351,7 +16351,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.k12-education-vault",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -16657,7 +16657,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.k12-school-term-pipeline",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -16889,7 +16889,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.senior-life-archive",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -17205,7 +17205,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.senior-medical-care-pipeline",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -17429,7 +17429,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.office-docs",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -17690,7 +17690,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.office-document-dispatch-flow",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -17927,7 +17927,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.household-dossier-vault",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -18152,7 +18152,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.media-collector-vault",
       "defaultLayout": "tri",
       "customExcludeRules": [
@@ -18580,7 +18580,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.code-asset-vault",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -19010,7 +19010,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.system-cache-appdata-vault",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -19218,7 +19218,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.chat-software-vault",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -19556,7 +19556,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.cross-device-transfer-vault",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -19868,7 +19868,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.screenshots-screenrecord-vault",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -20054,7 +20054,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.scratchpad-drafts-vault",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -20220,7 +20220,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.external-storage-vault",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -20617,7 +20617,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.scanned-documents-vault",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -20786,7 +20786,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.docs-office-vault",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -20988,7 +20988,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.docs-study-research-vault",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -21274,7 +21274,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.renovation-project",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -21568,7 +21568,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.visual-appreciation-vault",
       "defaultLayout": "tri",
       "customExcludeRules": [
@@ -21838,7 +21838,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.career-jobhunt-portfolio",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -22070,7 +22070,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.online-course-production",
       "defaultLayout": "tri",
       "customExcludeRules": [
@@ -22326,7 +22326,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.livestream-creator-ops",
       "defaultLayout": "tri",
       "customExcludeRules": [
@@ -22566,7 +22566,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.foodblogger-recipe-studio",
       "defaultLayout": "tri",
       "customExcludeRules": [
@@ -22806,7 +22806,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.travelblogger-shoot-studio",
       "defaultLayout": "tri",
       "customExcludeRules": [
@@ -23070,7 +23070,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.study-tour-camp-organizer",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -23302,7 +23302,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.wedding-planning",
       "defaultLayout": "tri",
       "customExcludeRules": [
@@ -23615,7 +23615,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.car-lifecycle",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -23883,7 +23883,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.baby-growth-archive",
       "defaultLayout": "tri",
       "customExcludeRules": [
@@ -24135,7 +24135,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.personal-finance-invest",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -24421,7 +24421,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.insurance-policy-vault",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -24694,7 +24694,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.podcast-production",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -25013,7 +25013,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.3dprint-maker",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -25294,7 +25294,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.collectible-model-archive",
       "defaultLayout": "tri",
       "customExcludeRules": [
@@ -25559,7 +25559,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 2,
+      "presetVersion": 3,
       "workflowId": "builtin.workflow.ai-generated-content",
       "defaultLayout": "tri",
       "customExcludeRules": [
