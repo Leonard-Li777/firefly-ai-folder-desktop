@@ -257,18 +257,21 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
         </DialogHeader>
 
         <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-border/60 flex-1 min-h-0 overflow-hidden text-xs">
-          {/* 左栏：说明预览、复制按钮与外部助手入口 / 引擎直出 */}
-          <div className="p-4 flex flex-col gap-3 overflow-y-auto bg-muted/10">
+          {/* 左栏：说明预览、脱敏开关与复制按钮 / 引擎直出 */}
+          <div className="p-4 flex flex-col gap-3 min-h-0 overflow-hidden bg-muted/10">
             {activeChannel === 'external' ? (
               <>
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5 font-medium text-foreground">
-                    <MaterialIcon icon="description" className="text-sm text-primary" />
-                    <span>{t('定制说明与目录概览')}</span>
+                <div className="flex items-center justify-between gap-2 h-7 shrink-0">
+                  <div
+                    className="flex items-center gap-1.5 font-medium text-foreground min-w-0"
+                    title={t('定制说明与目录概览')}
+                  >
+                    <MaterialIcon icon="description" className="text-sm text-primary shrink-0" />
+                    <span className="truncate">{t('定制说明与目录概览')}</span>
                   </div>
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex items-center gap-2.5 shrink-0">
                     <label
-                      className="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground cursor-pointer select-none"
+                      className="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground cursor-pointer select-none whitespace-nowrap shrink-0"
                       title={t('勾选后隐藏目录名与代表性文件名，仅保留统计概览')}
                     >
                       <input
@@ -276,9 +279,9 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
                         data-testid="policy-anonymize-checkbox"
                         checked={anonymizePrompt}
                         onChange={e => setAnonymizePrompt(e.target.checked)}
-                        className="rounded border-border accent-primary h-3.5 w-3.5 cursor-pointer"
+                        className="rounded border-border accent-primary h-3.5 w-3.5 cursor-pointer shrink-0"
                       />
-                      <span>{t('脱敏')}</span>
+                      <span className="whitespace-nowrap">{t('脱敏')}</span>
                     </label>
                     <Button
                       type="button"
@@ -286,7 +289,7 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
                       variant={copied ? 'secondary' : 'default'}
                       onClick={handleCopyExternalGuide}
                       data-testid="policy-copy-prompt-btn"
-                      className="h-7 px-2.5 text-xs gap-1"
+                      className="h-7 px-2.5 text-xs gap-1 shrink-0 whitespace-nowrap"
                     >
                       <MaterialIcon icon={copied ? 'check' : 'content_copy'} className="text-xs" />
                       {copied ? t('已复制') : t('一键复制')}
@@ -294,12 +297,14 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
                   </div>
                 </div>
 
-                <pre
-                  data-testid="policy-prompt-preview"
-                  className="h-[340px] overflow-y-auto rounded-xl border border-border/60 bg-background/90 p-3 text-[11px] leading-relaxed whitespace-pre-wrap text-foreground/85 font-sans"
-                >
-                  {promptPreview || t('正在准备目录概览说明…')}
-                </pre>
+                <div className="relative flex-1 min-h-[260px]">
+                  <pre
+                    data-testid="policy-prompt-preview"
+                    className="absolute inset-0 overflow-y-auto rounded-xl border border-border/60 bg-background/90 p-3 text-[11px] leading-relaxed whitespace-pre-wrap text-foreground/85 font-sans"
+                  >
+                    {promptPreview || t('正在准备目录概览说明…')}
+                  </pre>
+                </div>
               </>
             ) : (
               <div className="flex flex-col gap-3">
@@ -378,11 +383,14 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
           </div>
 
           {/* 右栏：粘贴规则、实时校验与样本预览 */}
-          <div className="p-4 flex flex-col gap-3 overflow-y-auto">
-            <div className="flex items-center justify-between">
-              <span className="font-medium text-foreground flex items-center gap-1.5">
-                <MaterialIcon icon="fact_check" className="text-sm text-primary" />
-                {t('粘贴结果并预览生效')}
+          <div className="p-4 flex flex-col gap-3 min-h-0 overflow-y-auto">
+            <div className="flex items-center justify-between gap-2 h-7 shrink-0">
+              <span
+                className="font-medium text-foreground flex items-center gap-1.5 min-w-0"
+                title={t('粘贴结果并预览生效')}
+              >
+                <MaterialIcon icon="fact_check" className="text-sm text-primary shrink-0" />
+                <span className="truncate">{t('粘贴结果并预览生效')}</span>
               </span>
               {parseResult && !parseResult.parseError && (
                 <Badge
