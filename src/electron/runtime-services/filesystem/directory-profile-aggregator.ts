@@ -31,8 +31,7 @@ import {
   getCanonicalConceptName,
   logger,
   normalizeForCache,
-  normalizeProfileCategoryKey,
-  normalizeSupportedLocale
+  normalizeProfileCategoryKey
 } from '@firefly/shared'
 import { databaseService } from '../database/database-service'
 import {
@@ -159,7 +158,7 @@ export function resolveControlledTagDisplayName(
   }
 
   try {
-    const safeLocale = normalizeSupportedLocale(activeLocale)
+    const safeLocale = activeLocale.trim() || 'zh-CN'
     const row = db
       .prepare(
         `SELECT lemma FROM tag_aliases
@@ -431,29 +430,55 @@ export class DirectoryProfileAggregator {
           )
           .get(dirPath) as { id: string; name: string } | undefined
 
-        const countsRow = db
+        // 单次遍历同时完成 counts + timeRange + totalSizeBytes + fileTypeDistribution，减少 10k 文件子树一半扫描耗时
+        const groupRows = db
           .prepare(
             `${SUBTREE_DIRS_CTE_SQL}
              SELECT
-               COUNT(1) AS totalFileCount,
-               COALESCE(SUM(CASE WHEN wf.is_analyzed = 1 THEN 1 ELSE 0 END), 0) AS analyzedFileCount,
+               COALESCE(f.file_group, 'other') AS fileGroup,
+               COUNT(1) AS totalCount,
+               COALESCE(SUM(CASE WHEN wf.is_analyzed = 1 THEN 1 ELSE 0 END), 0) AS analyzedCount,
                COALESCE(SUM(COALESCE(wf.file_size, 0)), 0) AS totalSizeBytes,
                MIN(CASE WHEN wf.mtime_ms > 0 THEN wf.mtime_ms END) AS earliestMs,
                MAX(CASE WHEN wf.mtime_ms > 0 THEN wf.mtime_ms END) AS latestMs
              FROM workspace_files wf
              JOIN sub ON wf.directory_id = sub.id
-             WHERE wf.is_ignored = 0`
+             LEFT JOIN files f ON f.file_fingerprint = wf.file_fingerprint
+             WHERE wf.is_ignored = 0
+             GROUP BY COALESCE(f.file_group, 'other')`
           )
-          .get(dirPath, likePattern) as {
-          totalFileCount: number
-          analyzedFileCount: number
+          .all(dirPath, likePattern) as Array<{
+          fileGroup: string
+          totalCount: number
+          analyzedCount: number
           totalSizeBytes: number
           earliestMs: number | null
           latestMs: number | null
-        }
+        }>
 
-        const totalFileCount = Number(countsRow?.totalFileCount ?? 0)
-        const analyzedFileCount = Number(countsRow?.analyzedFileCount ?? 0)
+        let totalFileCount = 0
+        let analyzedFileCount = 0
+        let totalSizeBytes = 0
+        let earliestMs: number | null = null
+        let latestMs: number | null = null
+        const fileTypeDistribution: Record<string, number> = {}
+
+        for (const row of groupRows) {
+          const cnt = Number(row.totalCount ?? 0)
+          totalFileCount += cnt
+          analyzedFileCount += Number(row.analyzedCount ?? 0)
+          totalSizeBytes += Number(row.totalSizeBytes ?? 0)
+          if (row.earliestMs != null) {
+            const e = Number(row.earliestMs)
+            if (earliestMs === null || e < earliestMs) earliestMs = e
+          }
+          if (row.latestMs != null) {
+            const l = Number(row.latestMs)
+            if (latestMs === null || l > latestMs) latestMs = l
+          }
+          const normKey = normalizeProfileCategoryKey(row.fileGroup)
+          fileTypeDistribution[normKey] = (fileTypeDistribution[normKey] ?? 0) + cnt
+        }
 
         if (totalFileCount === 0) {
           return {
@@ -467,25 +492,6 @@ export class DirectoryProfileAggregator {
             topTags: [],
             boundWorkflow: boundWorkflowRow ?? null
           }
-        }
-
-        // 文件类型分布：始终统计全部已入库非忽略文件，避免首文件落库后分布骤降
-        const distRows = db
-          .prepare(
-            `${SUBTREE_DIRS_CTE_SQL}
-             SELECT COALESCE(f.file_group, 'other') AS fileGroup, COUNT(1) AS cnt
-             FROM workspace_files wf
-             JOIN sub ON wf.directory_id = sub.id
-             LEFT JOIN files f ON f.file_fingerprint = wf.file_fingerprint
-             WHERE wf.is_ignored = 0
-             GROUP BY COALESCE(f.file_group, 'other')`
-          )
-          .all(dirPath, likePattern) as Array<{ fileGroup: string; cnt: number }>
-
-        const fileTypeDistribution: Record<string, number> = {}
-        for (const row of distRows) {
-          const normKey = normalizeProfileCategoryKey(row.fileGroup)
-          fileTypeDistribution[normKey] = (fileTypeDistribution[normKey] ?? 0) + Number(row.cnt)
         }
 
         let topTags: DirectoryProfileTopTag[] = []
@@ -538,9 +544,9 @@ export class DirectoryProfileAggregator {
           isUnit,
           totalFileCount,
           analyzedFileCount,
-          totalSizeBytes: Number(countsRow?.totalSizeBytes ?? 0),
-          earliestMs: countsRow?.earliestMs != null ? Number(countsRow.earliestMs) : null,
-          latestMs: countsRow?.latestMs != null ? Number(countsRow.latestMs) : null,
+          totalSizeBytes,
+          earliestMs,
+          latestMs,
           fileTypeDistribution,
           topTags,
           boundWorkflow: boundWorkflowRow ?? null
@@ -812,6 +818,7 @@ export class DirectoryProfileAggregator {
       id: String(row.id),
       name: row.name,
       path: row.path,
+      parentPath: path.dirname(row.path),
       smartName: row.smartName || undefined,
       description: row.description || undefined,
       size: Number(row.fileSize ?? 0),
@@ -821,7 +828,7 @@ export class DirectoryProfileAggregator {
       isAnalyzed: Boolean(row.isAnalyzed),
       fileFingerprint: row.fileFingerprint || undefined,
       fileGroup: row.fileGroup || undefined
-    })) as FileItem[]
+    })) as unknown as FileItem[]
 
     return {
       items,

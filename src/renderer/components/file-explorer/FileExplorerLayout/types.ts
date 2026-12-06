@@ -72,6 +72,8 @@ export interface FileExplorerLayoutProps {
   onFileUpdated?: () => void
   /** 关闭属性面板回调 */
   onCloseDetailsPanel?: () => void
+  /** 点击目录画像受控标签胶囊回调（ADR-0086 双视图筛选闭环） */
+  onSelectTag?: (tag: import('@firefly/types').DirectoryProfileTopTag) => void
   /** 是否显示文件属性/元数据面板 FileDetailsPanel (默认 true) */
   showDetailsPanel?: boolean
   /** 是否显示独立文件预览区块 FilePreviewPanel / SplitPreviewPanel (默认 false) */
