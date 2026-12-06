@@ -32,6 +32,7 @@ import { useAppRegion } from './lib/app-region'
 import {
   probeRegionWithTimeout,
   resolveGateRoutingDecision,
+  shouldRequireDeviceLogin,
   shouldTriggerStartupProbe,
   RENDERER_PROBE_TIMEOUT_MS,
   type RendererProbeOutcome
@@ -238,6 +239,50 @@ const App: React.FC = () => {
     }
   }, [])
 
+  // 失败封闭（fail-closed）检测当前设备是否需要唤起在线登录弹窗：
+  // 企业离线授权放行；其余场景仅当区域已确认且云端明确确认已绑定 + 持有有效设备令牌 + 无挂起会话才放行
+  const evaluateRequiresDeviceLogin = useCallback(
+    async (licenseSource?: string | null): Promise<boolean> => {
+      if (licenseSource === 'offline_file') {
+        return false
+      }
+      if (!regionState.confirmed) {
+        return true
+      }
+      if (!window.electronAPI?.deviceBind?.getStatus) {
+        return true
+      }
+      try {
+        const [res, hasSession, unseatedRes] = await Promise.all([
+          window.electronAPI.deviceBind.getStatus(),
+          window.electronAPI.deviceBind.hasActiveBindSession
+            ? window.electronAPI.deviceBind.hasActiveBindSession()
+            : Promise.resolve(false),
+          window.electronAPI.deviceBind.getUnseatedSession
+            ? window.electronAPI.deviceBind.getUnseatedSession()
+            : Promise.resolve({ unseated: false })
+        ])
+        return shouldRequireDeviceLogin({
+          regionConfirmed: regionState.confirmed,
+          licenseSource,
+          bindSnapshot: {
+            status: res,
+            hasActiveBindSession: Boolean(hasSession),
+            unseated: Boolean(unseatedRes?.unseated)
+          }
+        })
+      } catch (err) {
+        logger.warn(
+          LogCategory.RENDERER,
+          '[App] 检测设备绑定状态异常，按 fail-closed 要求登录:',
+          err
+        )
+        return true
+      }
+    },
+    [regionState.confirmed]
+  )
+
   // 首次启动时检测当前设备是否已绑定账号（离线授权文件显式放行免登录直入主界面）
   useEffect(() => {
     let isMounted = true
@@ -248,33 +293,15 @@ const App: React.FC = () => {
       return
     }
     const checkBind = async () => {
-      try {
-        if (window.electronAPI?.deviceBind?.getStatus) {
-          const [res, hasSession, unseatedRes] = await Promise.all([
-            window.electronAPI.deviceBind.getStatus(),
-            window.electronAPI.deviceBind.hasActiveBindSession
-              ? window.electronAPI.deviceBind.hasActiveBindSession()
-              : Promise.resolve(false),
-            window.electronAPI.deviceBind.getUnseatedSession
-              ? window.electronAPI.deviceBind.getUnseatedSession()
-              : Promise.resolve({ unseated: false })
-          ])
-          // 失败封闭（fail-closed）：只有云端明确确认已绑定且持有有效设备令牌才放行；
-          // 查询失败（网络抖动/云端异常）或云端返回 requires_device_token 一律视为未登录，强制弹出登录，杜绝未登录直接进入主界面
-          if (
-            isMounted &&
-            (!(res?.success && res.bound && !res.requires_device_token) ||
-              hasSession ||
-              unseatedRes?.unseated)
-          ) {
-            setIsDeviceBindOpen(true)
-          }
-        }
-      } catch (err) {
-        logger.warn(LogCategory.RENDERER, '[App] 初始检测设备绑定状态异常:', err)
+      if (!window.electronAPI?.deviceBind?.getStatus) {
+        return
+      }
+      const requiresLogin = await evaluateRequiresDeviceLogin(licenseInfo?.source)
+      if (isMounted && requiresLogin) {
+        setIsDeviceBindOpen(true)
       }
     }
-    checkBind()
+    void checkBind()
 
     const handleDeviceUnbound = () => {
       if (isMounted) {
@@ -287,7 +314,7 @@ const App: React.FC = () => {
       isMounted = false
       window.removeEventListener('firefly:device-unbound', handleDeviceUnbound)
     }
-  }, [licenseInfo?.source, licenseInfo?.status])
+  }, [evaluateRequiresDeviceLogin, licenseInfo?.source, licenseInfo?.status, setIsDeviceBindOpen])
 
   // 离线授权后置交易登录唤起与 purchase:resume 自动续跳
   useEffect(() => {
@@ -1219,17 +1246,54 @@ const App: React.FC = () => {
               setUserForcedOnlineLogin(true)
               setIsDeviceBindOpen(true)
             }}
-            onActivated={async () => {
-              logger.info(LogCategory.RENDERER, '授权成功，正在刷新授权状态...')
-              setUserForcedOfflineGateway(false)
+            onActivated={async activatedInfo => {
+              logger.info(LogCategory.RENDERER, '授权成功，正在刷新授权状态与登录态校验...')
+              let refreshed: any = null
               try {
-                const refreshed = await window.electronAPI?.license?.getStatus?.()
+                refreshed = await window.electronAPI?.license?.getStatus?.()
                 if (refreshed) {
                   setLicenseInfo(refreshed)
+                } else if (activatedInfo?.status) {
+                  setLicenseInfo(prev => ({
+                    ...(prev || {}),
+                    status: activatedInfo.status!,
+                    ...(activatedInfo.source ? { source: activatedInfo.source } : {})
+                  }))
                 }
               } catch (err) {
                 logger.warn(LogCategory.RENDERER, '[App] 授权激活后刷新状态失败:', err)
               }
+
+              const effectiveSource = refreshed?.source ?? activatedInfo?.source
+              const effectiveStatus = refreshed?.status ?? activatedInfo?.status
+
+              // 企业离线授权文件显式放行免登录直入主界面
+              if (effectiveSource === 'offline_file' && effectiveStatus === 'AUTHORIZED') {
+                setUserForcedOfflineGateway(false)
+                setUserForcedOnlineLogin(false)
+                setIsDeviceBindOpen(false)
+                return 'entered'
+              }
+
+              // 个人「我已打开网络」分支：必须在关闭离线门禁前校验是否已登录，
+              // 未登录过一律不得进入主界面，直接切换回在线登录弹窗
+              const requiresLogin = await evaluateRequiresDeviceLogin(effectiveSource)
+              if (requiresLogin) {
+                setProbeOutcome(prev =>
+                  prev?.online
+                    ? prev
+                    : { online: true, suggestedRegion: prev?.suggestedRegion, timedOut: false }
+                )
+                setUserForcedOfflineGateway(false)
+                setUserForcedOnlineLogin(true)
+                setIsDeviceBindOpen(true)
+                return 'require_login'
+              }
+
+              setUserForcedOfflineGateway(false)
+              setUserForcedOnlineLogin(false)
+              setIsDeviceBindOpen(false)
+              return 'entered'
             }}
           />
         )}

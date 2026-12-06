@@ -14,8 +14,13 @@ export const filesApi = {
   license: {
     getStatus: (): Promise<{ status: string; expiry?: string; error?: string; type?: string }> =>
       ipcRenderer.invoke('license/get-status'),
-    checkOnline: (): Promise<{ status: string; expiry?: string; error?: string; type?: string }> =>
-      ipcRenderer.invoke('license/check-online'),
+    checkOnline: (): Promise<{
+      status: string
+      expiry?: string
+      error?: string
+      type?: string
+      source?: string
+    }> => ipcRenderer.invoke('license/check-online'),
     getInvitationCode: (): Promise<string> => ipcRenderer.invoke('license/get-invitation-code'),
     getIdentCode: (): Promise<string> => ipcRenderer.invoke('license/get-ident-code'),
     getBase64Code: (): Promise<string> => ipcRenderer.invoke('license/get-ident-code'),

@@ -10,6 +10,7 @@ import { _resetAppRegionStoreForTesting, type AppRegionStateSnapshot } from '../
 import {
   probeRegionWithTimeout,
   resolveGateRoutingDecision,
+  shouldRequireDeviceLogin,
   shouldTriggerStartupProbe,
   RENDERER_PROBE_TIMEOUT_MS
 } from '../region-startup-gate'
@@ -792,6 +793,128 @@ describe('Ticket 04: 双区登录 Tab、离线授权后置锁区闭环与动态�
         'https://www.aifolder.net/zh-CN/download/offline#offline-bundle',
         expect.any(Object)
       )
+    })
+  })
+
+  describe('离线门禁「个人，我已打开网络」防绕过登录回归验证', () => {
+    it('shouldRequireDeviceLogin 严格执行 fail-closed：仅已登录绑定的个人用户或企业离线授权放行', () => {
+      // 企业离线授权放行
+      expect(
+        shouldRequireDeviceLogin({
+          regionConfirmed: false,
+          licenseSource: 'offline_file'
+        })
+      ).toBe(false)
+
+      // 未确认区域：必须登录
+      expect(
+        shouldRequireDeviceLogin({
+          regionConfirmed: false,
+          licenseSource: 'online',
+          bindSnapshot: { status: { success: true, bound: true, requires_device_token: false } }
+        })
+      ).toBe(true)
+
+      // 已确认区域但未登录（bound=false）：必须登录
+      expect(
+        shouldRequireDeviceLogin({
+          regionConfirmed: true,
+          licenseSource: 'online',
+          bindSnapshot: { status: { success: true, bound: false, requires_device_token: false } }
+        })
+      ).toBe(true)
+
+      // 云端返回 requires_device_token=true（本地无有效凭据）：必须登录
+      expect(
+        shouldRequireDeviceLogin({
+          regionConfirmed: true,
+          licenseSource: 'online',
+          bindSnapshot: { status: { success: true, bound: true, requires_device_token: true } }
+        })
+      ).toBe(true)
+
+      // 查询失败或异常（fail-closed）：必须登录
+      expect(
+        shouldRequireDeviceLogin({
+          regionConfirmed: true,
+          licenseSource: 'online',
+          checkFailed: true
+        })
+      ).toBe(true)
+
+      // 存在未完成绑定/未占席会话：必须登录
+      expect(
+        shouldRequireDeviceLogin({
+          regionConfirmed: true,
+          licenseSource: 'online',
+          bindSnapshot: {
+            status: { success: true, bound: true, requires_device_token: false },
+            hasActiveBindSession: true
+          }
+        })
+      ).toBe(true)
+      expect(
+        shouldRequireDeviceLogin({
+          regionConfirmed: true,
+          licenseSource: 'online',
+          bindSnapshot: {
+            status: { success: true, bound: true, requires_device_token: false },
+            unseated: true
+          }
+        })
+      ).toBe(true)
+
+      // 已确认区域且云端明确已绑定并持有有效设备令牌：允许放行进入主界面
+      expect(
+        shouldRequireDeviceLogin({
+          regionConfirmed: true,
+          licenseSource: 'online',
+          bindSnapshot: {
+            status: { success: true, bound: true, requires_device_token: false },
+            hasActiveBindSession: false,
+            unseated: false
+          }
+        })
+      ).toBe(false)
+    })
+
+    it('LicenseGateway 点击「个人，我已打开网络」回传激活来源，转入登录弹窗时不误报「在线验证成功！」', async () => {
+      installRegionBridge(createRegionState({ activeRegion: 'cn', confirmed: true }))
+      ;(window as any).electronAPI.license.checkOnline = vi
+        .fn()
+        .mockResolvedValue({ status: 'AUTHORIZED', type: 'ONLINE', source: 'online' })
+
+      const toastSpy = vi.spyOn(toast, 'success')
+      const onActivatedRequireLogin = vi.fn().mockResolvedValue('require_login')
+
+      const { unmount } = render(
+        <LicenseGateway status="UNAUTHORIZED" onActivated={onActivatedRequireLogin} />
+      )
+
+      fireEvent.click(screen.getByText('个人，我已打开网络'))
+
+      await waitFor(() => {
+        expect(onActivatedRequireLogin).toHaveBeenCalledWith({
+          status: 'AUTHORIZED',
+          source: 'online'
+        })
+      })
+      expect(toastSpy).not.toHaveBeenCalledWith('在线验证成功！')
+      unmount()
+
+      // 已登录用户放行进入应用时正常提示「在线验证成功！」
+      const onActivatedEntered = vi.fn().mockResolvedValue('entered')
+      render(<LicenseGateway status="UNAUTHORIZED" onActivated={onActivatedEntered} />)
+      fireEvent.click(screen.getByText('个人，我已打开网络'))
+
+      await waitFor(() => {
+        expect(onActivatedEntered).toHaveBeenCalledWith({
+          status: 'AUTHORIZED',
+          source: 'online'
+        })
+        expect(toastSpy).toHaveBeenCalledWith('在线验证成功！')
+      })
+      toastSpy.mockRestore()
     })
   })
 })

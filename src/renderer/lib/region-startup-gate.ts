@@ -176,3 +176,45 @@ export function resolveGateRoutingDecision(input: GateRoutingInput): GateRouting
     shouldAutoOpenBindModal: false
   }
 }
+
+export interface DeviceBindCheckSnapshot {
+  status?: {
+    success?: boolean
+    bound?: boolean
+    requires_device_token?: boolean
+  } | null
+  hasActiveBindSession?: boolean
+  unseated?: boolean
+}
+
+/**
+ * 失败封闭（fail-closed）个人在线登录门禁判定：
+ * - 企业离线授权文件（`licenseSource === 'offline_file'`）显式放行免登录直入主界面；
+ * - 其余场景仅当区域已确认且云端明确返回已绑定 + 持有有效设备令牌 + 无挂起绑定/占席会话时放行；
+ * - 未登录、未确认区域、凭据缺失或查询异常一律返回 `true`，强制进入登录弹窗。
+ */
+export function shouldRequireDeviceLogin(input: {
+  regionConfirmed: boolean
+  licenseSource?: string | null
+  bindSnapshot?: DeviceBindCheckSnapshot | null
+  checkFailed?: boolean
+}): boolean {
+  if (input.licenseSource === 'offline_file') {
+    return false
+  }
+  if (!input.regionConfirmed) {
+    return true
+  }
+  if (input.checkFailed || !input.bindSnapshot) {
+    return true
+  }
+  const res = input.bindSnapshot.status
+  const isAuthenticatedBound = Boolean(res?.success && res.bound && !res.requires_device_token)
+  if (!isAuthenticatedBound) {
+    return true
+  }
+  if (input.bindSnapshot.hasActiveBindSession || input.bindSnapshot.unseated) {
+    return true
+  }
+  return false
+}
