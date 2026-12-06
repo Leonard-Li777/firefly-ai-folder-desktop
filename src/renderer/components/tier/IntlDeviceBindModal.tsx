@@ -329,7 +329,7 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({
         toast.success(t('好友邀请奖励兑换成功！'))
       } else if (redeemRes && redeemRes.success === false) {
         const warnMsg = formatIntlErrorMessage(
-          redeemRes.error || (redeemRes as any).code,
+          (redeemRes as any).code || redeemRes.error,
           redeemRes.message || t('邀请码未生效')
         )
         toast.warning(t('登录成功，但{msg}', { msg: warnMsg }))
