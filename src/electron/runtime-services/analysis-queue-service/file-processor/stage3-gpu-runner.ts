@@ -467,7 +467,8 @@ export async function runStage3GpuPhase(
           videoAsrDurationSec: effectiveParams.videoAsrDurationSec
         },
         qualityScorePrompt: effectiveParams.qualityScorePrompt,
-        tagGenerationPrompt: effectiveParams.tagGenerationPrompt
+        tagGenerationPrompt: effectiveParams.tagGenerationPrompt,
+        signal
       },
       host.updateItemStatus
     ).catch(err => {

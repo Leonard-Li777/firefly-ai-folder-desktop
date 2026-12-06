@@ -314,6 +314,12 @@ export class EngineBridgeService {
         const snap = this.getSnapshot()
         if (!snap.connected) return 'unknown'
         const status = snap.raw?.status
+        if (
+          engineSwappingCoordinator.isInSwapping() ||
+          Boolean(this.latestMetrics?.swapping?.isSwapping)
+        ) {
+          return 'swapping'
+        }
         if (status === 'ready' || status === 'processing') return 'ready'
         if (status === 'starting') return 'starting'
         if (status === 'stopped' || status === 'stopping') return 'stopped'
@@ -3590,7 +3596,10 @@ export class EngineBridgeService {
    */
   private setLastError(err: string | null): void {
     const normalizedText = typeof err === 'string' && err.trim() ? err.trim() : null
-    if (normalizedText === this.lastError && (normalizedText === null || this.lastErrorCode !== null)) {
+    if (
+      normalizedText === this.lastError &&
+      (normalizedText === null || this.lastErrorCode !== null)
+    ) {
       return
     }
     this.lastError = normalizedText

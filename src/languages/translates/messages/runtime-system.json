@@ -136,7 +136,7 @@
     "de-DE": "Lizenzautorisierung konnte nicht gespeichert werden",
     "fr-FR": "Échec de l'enregistrement de l'autorisation de licence",
     "ko-KR": "라이선스 인증 정보 저장에 실패했습니다",
-    "$files": ["src/electron/runtime-services/system/license-service.ts(24282-24292)"],
+    "$files": ["src/electron/runtime-services/system/license-service.ts(24803-24813)"],
     "$id": 11067,
     "$reviewed": {
       "ar-EG": "1959463c",

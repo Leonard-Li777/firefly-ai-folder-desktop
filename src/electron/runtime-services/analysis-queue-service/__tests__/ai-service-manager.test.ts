@@ -330,6 +330,42 @@ describe('AIServiceManager: 能力租约抽象、分通道冷却与批前非阻�
       expect(engineBridgeService.ensureReady).not.toHaveBeenCalled()
     })
 
+    it('模型置换加载中（isInSwapping 且屏障挂起）时必须等待门闩解除后再授予租约，严禁抢跑', async () => {
+      let swapping = true
+      let releaseBarrier!: () => void
+      const barrierPromise = new Promise<void>(resolve => {
+        releaseBarrier = () => {
+          swapping = false
+          resolve()
+        }
+      })
+
+      currentSnap = createBridgeSnapshot({
+        connected: true,
+        raw: { status: 'ready', current_model: 'qwen-7b.gguf', instance_id: 'inst-1', revision: 5 }
+      })
+      vi.spyOn(engineSwappingCoordinator, 'isInSwapping').mockImplementation(() => swapping)
+      vi.spyOn(engineSwappingCoordinator, 'executeWithBarrier').mockImplementation(action =>
+        barrierPromise.then(() => action())
+      )
+
+      let resolved = false
+      const leasePromise = manager.acquireStage3Capability('full').then(res => {
+        resolved = true
+        return res
+      })
+
+      await Promise.resolve()
+      await Promise.resolve()
+      expect(resolved).toBe(false)
+
+      releaseBarrier()
+      const lease = await leasePromise
+      expect(resolved).toBe(true)
+      expect(lease).toEqual({ granted: true })
+      expect(engineBridgeService.ensureReady).not.toHaveBeenCalled()
+    })
+
     it('静态不可用（hasInstalledEngines === false）优先于冷却返回准确根因', async () => {
       emitEnsureFailed('language', { ok: false, code: 'timeout' })
       engineBridgeService.hasInstalledEngines = false
@@ -506,9 +542,9 @@ describe('AIServiceManager: 能力租约抽象、分通道冷却与批前非阻�
     it('已取消的 signal 立即抛出 AbortError', async () => {
       const controller = new AbortController()
       controller.abort()
-      await expect(manager.acquireStage3Capability('full', controller.signal)).rejects.toMatchObject(
-        { name: 'AbortError' }
-      )
+      await expect(
+        manager.acquireStage3Capability('full', controller.signal)
+      ).rejects.toMatchObject({ name: 'AbortError' })
       expect(engineBridgeService.ensureReady).not.toHaveBeenCalled()
     })
   })

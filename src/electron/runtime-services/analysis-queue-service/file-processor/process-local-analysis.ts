@@ -54,6 +54,8 @@ export async function processLocalAnalysis(
     qualityScorePrompt?: string
     /** 当前工作目录生效的标签与智能文件名自定义提示词 */
     tagGenerationPrompt?: string
+    /** 队列取消信号（用于暂停/停止时同步中止在途 AI 推理） */
+    signal?: AbortSignal
   },
   updateItemStatus: (
     itemId: number,
@@ -154,7 +156,8 @@ export async function processLocalAnalysis(
             : undefined,
           aiStageTimeoutMs,
           isSpeedy,
-          options.qualityScorePrompt
+          options.qualityScorePrompt,
+          options.signal
         )
       : {
           content: fileInfo.content,

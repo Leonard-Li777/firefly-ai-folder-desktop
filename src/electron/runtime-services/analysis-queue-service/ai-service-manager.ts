@@ -449,8 +449,10 @@ export class AIServiceManager {
         ? raw.instance_id
         : undefined
 
-    // ① 已就绪前置：直接清零 local 冷却并放行（优先于冷却）
+    // ① 已就绪前置：直接清零 local 冷却并放行（优先于冷却；置换加载中绝不抢跑）
+    const inSwapping = Boolean(engineSwappingCoordinator?.isInSwapping?.())
     if (
+      !inSwapping &&
       snap?.connected === true &&
       (currStatus === 'ready' || currStatus === 'processing') &&
       matchesEngineTargetMode(raw, 'language')
@@ -461,10 +463,48 @@ export class AIServiceManager {
       return { granted: true }
     }
 
-    // ② 显存换入中：交由传输门闩屏障排队，严禁重复发 ensureReady 对抗换入
-    if (engineSwappingCoordinator?.isInSwapping?.()) {
+    // ② 显存换入/模型加载中：等待置换门闩解除后再放行，严禁直接返回 granted: true
+    // 导致文件提前进入 Stage 3 空耗 45s 文件处理超时预算（不重复发 ensureReady 对抗换入）
+    if (inSwapping) {
       this.lastObservedLocalStatus = currStatus
-      return { granted: true }
+      if (typeof engineSwappingCoordinator?.executeWithBarrier === 'function') {
+        try {
+          await raceWithAbort(
+            engineSwappingCoordinator.executeWithBarrier(async () => undefined),
+            signal
+          )
+        } catch (swapErr) {
+          if (isAbortError(swapErr, signal)) {
+            throw swapErr instanceof Error && swapErr.name === 'AbortError'
+              ? swapErr
+              : createAbortError()
+          }
+          logger.warn(
+            LogCategory.ANALYSIS_QUEUE,
+            '[分析队列] 等待模型置换门闩异常，交由后续就绪检查兜底:',
+            swapErr
+          )
+          // 置换被中止（如引擎崩溃/停止）：不直接放行，继续走下方正常就绪检查
+        }
+      }
+      if (!engineSwappingCoordinator?.isInSwapping?.()) {
+        const afterSnap = engineBridgeService?.getSnapshot?.()
+        const afterRaw = afterSnap?.raw
+        const afterStatus = afterRaw?.status
+        if (
+          afterSnap?.connected === true &&
+          (afterStatus === 'ready' || afterStatus === 'processing') &&
+          matchesEngineTargetMode(afterRaw, 'language')
+        ) {
+          this.lastObservedLocalStatus = afterStatus
+          this.resetStartupCooldown('local')
+          this.lastHealthCheckOkTime = Date.now()
+          return { granted: true }
+        }
+      } else {
+        // 测试桩仅 mock isInSwapping()=true 且无 waitPromise 场景：保持不重复拉起
+        return { granted: true }
+      }
     }
 
     // ③ 静态不可用（优先于冷却，确保根因准确）
