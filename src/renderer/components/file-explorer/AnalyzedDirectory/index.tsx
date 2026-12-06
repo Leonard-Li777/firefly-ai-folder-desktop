@@ -739,6 +739,46 @@ export const AnalyzedDirectory: React.FC<AnalyzedDirectoryProps> = () => {
                         showDetailsPanel={showDetailsPanel}
                         showPreviewPanel={isSplitView}
                         onCloseDetailsPanel={() => setShowDetailsPanel(false)}
+                        onSelectProfileTag={tag => {
+                          // 优先按 (code, viaParentCode) 匹配 dimensionGroups 节点补齐 dimensionId，缺 codePath 时以 tag.codePath 补齐
+                          let matchedDimensionId = 0
+                          let matchedCodePath = tag.codePath
+                          const searchNodes = (nodes: any[], dimId: number): boolean => {
+                            for (const node of nodes || []) {
+                              if (
+                                node?.code === tag.tagCode &&
+                                (!tag.viaParentCode || node?.viaParentCode === tag.viaParentCode)
+                              ) {
+                                matchedDimensionId = dimId
+                                matchedCodePath = node.codePath || tag.codePath
+                                return true
+                              }
+                              if (node?.children?.length && searchNodes(node.children, dimId)) {
+                                return true
+                              }
+                            }
+                            return false
+                          }
+                          for (const group of dimensionGroups || []) {
+                            const dimId = Number(
+                              (group as any)?.id ?? (group as any)?.dimensionId ?? 0
+                            )
+                            if (
+                              searchNodes(
+                                (group as any)?.tags || (group as any)?.children || [],
+                                dimId
+                              )
+                            ) {
+                              break
+                            }
+                          }
+                          handleToggleTagFromPanel(
+                            matchedDimensionId,
+                            tag.displayName,
+                            tag.viaParentCode,
+                            matchedCodePath
+                          )
+                        }}
                         onFileDeleted={() => {
                           loadFilteredFiles()
                           loadDimensionGroups()

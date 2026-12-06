@@ -30,27 +30,24 @@ export interface DirectoryPolicyImportModalProps {
 function renderLocalSamplePreview(
   template: string,
   sampleCoreName: string,
+  labels: { author: string; tag: string; meta: string },
   ext = 'pdf'
 ): { name: string; tooLong: boolean } {
   const now = new Date()
-  const yyyy = String(now.getFullYear())
-  const mm = String(now.getMonth() + 1).padStart(2, '0')
-  const dd = String(now.getDate()).padStart(2, '0')
-
+  const ymd = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
   const rendered = template
     .replace(/\{SMART_NAME\}/g, sampleCoreName)
     .replace(/\{ORIG_NAME\}/g, sampleCoreName)
     .replace(/\{EXT\}/g, ext)
-    .replace(/\{MOD:[^}]+\}/g, `${yyyy}-${mm}-${dd}`)
-    .replace(/\{CRE:[^}]+\}/g, `${yyyy}-${mm}-${dd}`)
+    .replace(/\{MOD:[^}]+\}/g, ymd)
+    .replace(/\{CRE:[^}]+\}/g, ymd)
     .replace(/\{SEQ(?::\d+)?\}/g, '001')
     .replace(/\{SIZE\}/g, '1.2MB')
-    .replace(/\{AUTHOR\}/g, '示例作者')
+    .replace(/\{AUTHOR\}/g, labels.author)
     .replace(/\{LANG\}/g, 'zh')
     .replace(/\{QUALITY_SCORE\}/g, '9')
-    .replace(/\{TAG:[^}]+\}/g, '主题')
-    .replace(/\{META:[^}]+\}/g, '属性')
-
+    .replace(/\{TAG:[^}]+\}/g, labels.tag)
+    .replace(/\{META:[^}]+\}/g, labels.meta)
   const finalName = rendered.toLowerCase().endsWith(`.${ext}`) ? rendered : `${rendered}.${ext}`
   return { name: finalName, tooLong: Array.from(finalName).length > 120 }
 }
@@ -122,26 +119,17 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
   }, [parseResult])
 
   const formatFieldError = (code?: DirectoryPolicyFieldErrorCode): string => {
-    switch (code) {
-      case 'INVALID_NAMING_PATTERN':
-        return t('命名格式需包含「内容描述」或结构化属性槽位')
-      case 'PATTERN_TOO_LONG':
-        return t('命名格式长度不能超过 200 字')
-      case 'TEMPLATE_MISSING_CORE':
-        return t('附加属性模板必须包含核心文件名占位符')
-      case 'TEMPLATE_ILLEGAL_LITERAL':
-        return t('附加属性模板包含系统不允许的文件名字符或保留词')
-      case 'INVALID_TEMPLATE_PLACEHOLDER':
-        return t('包含不支持的占位符写法')
-      case 'TEMPLATE_TOO_LONG':
-        return t('附加属性模板过长或占位符过多')
-      case 'STRATEGY_FORBIDDEN_PATTERN':
-        return t('分析重点包含不允许的控制格式，请改用纯自然语言描述')
-      case 'STRATEGY_TOO_LONG':
-        return t('分析重点不能超过 200 字')
-      default:
-        return t('该字段格式不符合要求')
+    const map: Partial<Record<DirectoryPolicyFieldErrorCode, string>> = {
+      INVALID_NAMING_PATTERN: t('命名格式需包含「内容描述」或结构化属性槽位'),
+      PATTERN_TOO_LONG: t('命名格式长度不能超过 200 字'),
+      TEMPLATE_MISSING_CORE: t('附加属性模板必须包含核心文件名占位符'),
+      TEMPLATE_ILLEGAL_LITERAL: t('附加属性模板包含系统不允许的文件名字符或保留词'),
+      INVALID_TEMPLATE_PLACEHOLDER: t('包含不支持的占位符写法'),
+      TEMPLATE_TOO_LONG: t('附加属性模板过长或占位符过多'),
+      STRATEGY_FORBIDDEN_PATTERN: t('分析重点包含不允许的控制格式，请改用纯自然语言描述'),
+      STRATEGY_TOO_LONG: t('分析重点不能超过 200 字')
     }
+    return (code && map[code]) || t('该字段格式不符合要求')
   }
 
   const handleCopyExternalGuide = async () => {
@@ -162,9 +150,7 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
         activeLanguage || 'zh-CN'
       )
       setCopiedPromptPreview(promptText)
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(promptText)
-      }
+      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(promptText)
       toast.success(t('已复制目录概览与定制说明（不含本地绝对路径）'))
     } catch {
       toast.error(t('复制失败，请稍后重试'))
@@ -245,7 +231,12 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
   const effectiveSamples =
     sampleFileNames && sampleFileNames.length > 0
       ? sampleFileNames.slice(0, 3)
-      : ['甲公司年度采购合同', '项目需求评审纪要']
+      : [t('年度采购合同'), t('项目需求评审纪要')]
+  const previewLabels = {
+    author: t('示例作者'),
+    tag: t('主题'),
+    meta: t('属性')
+  }
 
   const canApply =
     Boolean(parseResult && !parseResult.parseError) &&
@@ -423,7 +414,7 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
                     >
                       <div>{t('样本效果预览：')}</div>
                       {effectiveSamples.map((sample, i) => {
-                        const preview = renderLocalSamplePreview(field.value, sample)
+                        const preview = renderLocalSamplePreview(field.value, sample, previewLabels)
                         return (
                           <div key={i} className="font-mono text-foreground/80">
                             {preview.name}

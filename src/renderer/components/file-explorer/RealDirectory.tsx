@@ -175,11 +175,20 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
   }, [])
 
   const currentPath = useFileExplorerStore(s => s.currentPath)
+  const activeTagCodeFilter = useFileExplorerStore(s => s.activeTagCodeFilter)
+  const setActiveTagCodeFilter = useFileExplorerStore(s => s.setActiveTagCodeFilter)
+  const clearActiveTagCodeFilter = useFileExplorerStore(s => s.clearActiveTagCodeFilter)
   const storeFiles = useFileExplorerStore(s => s.files)
   const storeDirectories = useFileExplorerStore(s => s.directories)
   const selectedFiles = useFileExplorerStore(s => s.selectedFiles)
   const setCurrentPath = useFileExplorerStore(s => s.setCurrentPath)
   const expandDirectory = useFileExplorerStore(s => s.expandDirectory)
+
+  const [tagFilteredResult, setTagFilteredResult] = useState<{
+    items: any[]
+    totalMatched: number
+    truncated: boolean
+  } | null>(null)
 
   const currentWorkspaceDirectory = useVirtualDirectoryStore(s => s.currentWorkspaceDirectory)
   const setCurrentWorkspaceDirectory = useVirtualDirectoryStore(s => s.setCurrentWorkspaceDirectory)
@@ -220,6 +229,43 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
   const updateConfigValue = useSettingsStore(s => s.updateConfigValue)
   const setRealDirectoryKeyword = useSearchStore(s => s.setRealDirectoryKeyword)
   const realDirectoryKeyword = useSearchStore(s => s.realDirectoryKeyword)
+
+  // ADR-0086：物理目录筛选激活期间订阅 directory-profile-updated 自动刷新命中列表，并在目录切换后释放过期结果
+  useEffect(() => {
+    if (!activeTagCodeFilter) {
+      setTagFilteredResult(null)
+      return
+    }
+    const isSameDir = window.electronAPI?.utils?.isPathEqual
+      ? window.electronAPI.utils.isPathEqual(activeTagCodeFilter.scopedDirPath, currentPath)
+      : activeTagCodeFilter.scopedDirPath === currentPath
+    if (!isSameDir) {
+      clearActiveTagCodeFilter()
+      setTagFilteredResult(null)
+      return
+    }
+    const refreshFiltered = () => {
+      window.electronAPI
+        ?.filterDirectoryFilesByTag?.({
+          dirPath: activeTagCodeFilter.scopedDirPath,
+          tagCode: activeTagCodeFilter.tagCode,
+          viaParentCode: activeTagCodeFilter.viaParentCode,
+          codePath: activeTagCodeFilter.codePath,
+          keyword: realDirectoryKeyword.trim() || undefined
+        })
+        .then(res => {
+          if (res) setTagFilteredResult(res)
+        })
+        .catch(() => {})
+    }
+    refreshFiltered()
+    const cleanup = (window.electronAPI as any)?.onDirectoryProfileUpdated?.(() => {
+      refreshFiltered()
+    })
+    return () => {
+      cleanup?.()
+    }
+  }, [activeTagCodeFilter, currentPath, realDirectoryKeyword, clearActiveTagCodeFilter])
   const isSearchOverlayOpen = useSearchStore(s => s.isSearchOverlayOpen)
   const clearRealDirectorySearch = useSearchStore(s => s.clearRealDirectorySearch)
 
@@ -1233,6 +1279,63 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
             setMachineId={setMachineId}
           />
           <CleanRecommendationBanner />
+          {/* ADR-0086：物理目录视图受控标签筛选横幅（最多展示 500 项，超限支持一键跳转已分析视图查看全部） */}
+          {activeTagCodeFilter &&
+            (window.electronAPI?.utils?.isPathEqual
+              ? window.electronAPI.utils.isPathEqual(activeTagCodeFilter.scopedDirPath, currentPath)
+              : activeTagCodeFilter.scopedDirPath === currentPath) && (
+              <div
+                data-testid="real-dir-tag-filter-banner"
+                className="px-4 py-1.5 bg-primary/5 border-b border-primary/20 flex items-center justify-between gap-2 text-xs"
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <MaterialIcon icon="filter_alt" className="text-sm text-primary shrink-0" />
+                  <span className="font-medium text-primary truncate">
+                    {t('已按主题筛选：{tag}', { tag: activeTagCodeFilter.displayName })}
+                  </span>
+                  {tagFilteredResult?.truncated && (
+                    <span className="text-muted-foreground shrink-0">
+                      {t('最多展示 500 项（共命中 {total} 项）', {
+                        total: tagFilteredResult.totalMatched
+                      })}
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  {tagFilteredResult?.truncated && (
+                    <button
+                      type="button"
+                      data-testid="jump-to-analyzed-all-btn"
+                      onClick={() => {
+                        navigate('/analyzed-directory', {
+                          state: {
+                            initialTagFilter: {
+                              tagCode: activeTagCodeFilter.tagCode,
+                              viaParentCode: activeTagCodeFilter.viaParentCode,
+                              codePath: activeTagCodeFilter.codePath,
+                              displayName: activeTagCodeFilter.displayName
+                            }
+                          }
+                        })
+                      }}
+                      className="text-primary hover:underline font-medium"
+                    >
+                      {t('在已分析视图中查看全部')}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      clearActiveTagCodeFilter()
+                      setTagFilteredResult(null)
+                    }}
+                    className="text-muted-foreground hover:text-foreground"
+                  >
+                    {t('清除筛选')}
+                  </button>
+                </div>
+              </div>
+            )}
           <div className="flex-1 flex overflow-hidden relative">
             <main
               className="flex-1 min-w-0 bg-[var(--surface-list)] overflow-hidden flex flex-col"
@@ -1241,8 +1344,53 @@ export const RealDirectory: React.FC<RealDirectoryProps> = ({
               onContextMenuCapture={onResultContextMenuCapture}
             >
               <FileExplorerLayout
-                files={filteredData.files}
-                directories={filteredData.directories}
+                files={
+                  activeTagCodeFilter &&
+                  tagFilteredResult &&
+                  (window.electronAPI?.utils?.isPathEqual
+                    ? window.electronAPI.utils.isPathEqual(
+                        activeTagCodeFilter.scopedDirPath,
+                        currentPath
+                      )
+                    : activeTagCodeFilter.scopedDirPath === currentPath)
+                    ? tagFilteredResult.items
+                    : filteredData.files
+                }
+                directories={
+                  activeTagCodeFilter &&
+                  tagFilteredResult &&
+                  (window.electronAPI?.utils?.isPathEqual
+                    ? window.electronAPI.utils.isPathEqual(
+                        activeTagCodeFilter.scopedDirPath,
+                        currentPath
+                      )
+                    : activeTagCodeFilter.scopedDirPath === currentPath)
+                    ? []
+                    : filteredData.directories
+                }
+                onSelectTag={tag => {
+                  const targetDir = currentPath || currentWorkspaceDirectory?.path || ''
+                  if (!targetDir) return
+                  setActiveTagCodeFilter({
+                    scopedDirPath: targetDir,
+                    tagCode: tag.tagCode,
+                    viaParentCode: tag.viaParentCode,
+                    codePath: tag.codePath,
+                    displayName: tag.displayName
+                  })
+                  window.electronAPI
+                    ?.filterDirectoryFilesByTag?.({
+                      dirPath: targetDir,
+                      tagCode: tag.tagCode,
+                      viaParentCode: tag.viaParentCode,
+                      codePath: tag.codePath,
+                      keyword: realDirectoryKeyword.trim() || undefined
+                    })
+                    .then(res => {
+                      if (res) setTagFilteredResult(res)
+                    })
+                    .catch(() => {})
+                }}
                 isLoading={effectiveIsSearchingAllDirs}
                 loadingMode={isRealSearchActive ? 'non-blocking' : 'blocking'}
                 selectedFiles={selectedFiles}

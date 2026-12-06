@@ -267,7 +267,7 @@ export class DirectoryProcessor {
         // 确保普通目录自身在 workspace_directories 表中已落行（幂等），随后直接展开子项入队
         try {
           if (rootWorkspaceDir?.id) {
-            await databaseService.getOrCreateWorkspaceDirectory(item.path, rootWorkspaceDir.id)
+            await databaseService.addDirectory(item.path, rootWorkspaceDir.id)
           }
         } catch (dirRowErr) {
           logger.warn(
