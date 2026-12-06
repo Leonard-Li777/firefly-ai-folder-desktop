@@ -221,6 +221,8 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
   const [fileSize, setFileSize] = useState(0)
   const videoRef = useRef<HTMLVideoElement>(null)
   const audioRef = useRef<HTMLAudioElement>(null)
+  /** 记录用户是否在当前音频预览内手动静音过，避免主动点播时误取消刚设置的静音 */
+  const userMutedCurrentAudioRef = useRef(false)
   const [videoDuration, setVideoDuration] = useState<number>(0)
   /** <video> 无法解码该视频格式（如 AVI/MKV）时置 true，改用静态抽帧缩图预览 */
   const [videoDecodeFailed, setVideoDecodeFailed] = useState(false)
@@ -354,6 +356,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     setImageNaturalSize(null)
     setVideoNaturalSize(null)
     degradeSeekSnapshotRef.current = null
+    userMutedCurrentAudioRef.current = false
   }, [filePath])
 
   // 保持预览媒体的音量与静音状态与全局音视频偏好一致（文件预览的视频/音频共用，TTS/音乐不受影响）
@@ -378,7 +381,26 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
       setMediaVolume(safeVol)
     }
     if (muted !== isMediaMuted) {
+      userMutedCurrentAudioRef.current = muted
       setMediaMuted(muted)
+    }
+  }
+
+  /** 用户主动点击播放音频时，自动取消默认/继承静音态（并兜底恢复非零音量），避免点播纯音频却听不到声音 */
+  const handleAudioPlay = (e: React.SyntheticEvent<HTMLAudioElement>) => {
+    if (userMutedCurrentAudioRef.current) return
+    const audio = e.currentTarget
+    const needRestoreVolume = audio.volume === 0 || mediaVolume === 0
+    if (!audio.muted && !isMediaMuted && !needRestoreVolume) {
+      return
+    }
+    if (needRestoreVolume) {
+      audio.volume = 0.5
+      setMediaVolume(0.5)
+    }
+    audio.muted = false
+    if (isMediaMuted) {
+      setMediaMuted(false)
     }
   }
 
@@ -1451,6 +1473,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                 src={fileUrl}
                 controls
                 muted={isMediaMuted}
+                onPlay={handleAudioPlay}
                 onVolumeChange={handleAudioVolumeChange}
                 className="w-full shrink-0"
               >

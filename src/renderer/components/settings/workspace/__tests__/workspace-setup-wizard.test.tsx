@@ -663,4 +663,87 @@ describe('WorkspaceSetupWizard (Spec v1.1 §2.3, §3.3 & Ticket 04)', () => {
     fireEvent.click(skipBtnStep2)
     expect(onSkip).toHaveBeenCalledTimes(2)
   })
+
+  it('冷盘/并发扫描导致首次探测超时 0 采样时自动静默重试，且重试后仍超时绝不误报空目录', async () => {
+    const probeMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        detectedIntent: 'fast_archive',
+        confidence: 0,
+        stats: {
+          totalSampled: 0,
+          docCount: 0,
+          imageCount: 0,
+          videoCount: 0,
+          otherCount: 0,
+          topExtensions: [],
+          durationMs: 311,
+          hitTimeBudget: true
+        }
+      })
+      .mockResolvedValueOnce({
+        detectedIntent: 'fast_archive',
+        confidence: 0.9,
+        stats: {
+          totalSampled: 120,
+          docCount: 0,
+          imageCount: 0,
+          videoCount: 0,
+          audioCount: 120,
+          otherCount: 0,
+          categoryCounts: { audio: 120 },
+          countsByExt: { flac: 80, mp3: 40 },
+          topExtensions: [
+            { ext: 'flac', count: 80 },
+            { ext: 'mp3', count: 40 }
+          ],
+          durationMs: 42,
+          hitTimeBudget: false
+        }
+      })
+    ;(window as any).electronAPI.utils.probeDirectoryProfile = probeMock
+
+    const { unmount } = render(
+      <WorkspaceSetupWizard workspace={mockWorkspace} onFinish={vi.fn()} />
+    )
+
+    // 首次返回超时 0 采样后应保持加载态而非闪现「空目录」，并在 800ms 后自动重试拿到 120 个文件统计
+    await waitFor(
+      () => {
+        expect(probeMock).toHaveBeenCalledTimes(2)
+        expect(screen.getByText(/抽样 120 个文件/)).toBeDefined()
+      },
+      { timeout: 3000 }
+    )
+    expect(screen.queryByText('空目录 (未检测到文件)')).toBeNull()
+    unmount()
+
+    // 两次均超时 0 采样时，提示「目录读取较慢」而非误报「空目录」
+    const alwaysTimeoutMock = vi.fn().mockResolvedValue({
+      detectedIntent: 'fast_archive',
+      confidence: 0,
+      stats: {
+        totalSampled: 0,
+        docCount: 0,
+        imageCount: 0,
+        videoCount: 0,
+        otherCount: 0,
+        topExtensions: [],
+        durationMs: 2010,
+        hitTimeBudget: true
+      }
+    })
+    ;(window as any).electronAPI.utils.probeDirectoryProfile = alwaysTimeoutMock
+
+    render(<WorkspaceSetupWizard workspace={mockWorkspace} onFinish={vi.fn()} />)
+    await waitFor(
+      () => {
+        expect(alwaysTimeoutMock).toHaveBeenCalledTimes(2)
+        expect(screen.getByText('目录读取较慢，暂未完成统计')).toBeDefined()
+      },
+      { timeout: 3000 }
+    )
+    expect(screen.queryByText('空目录 (未检测到文件)')).toBeNull()
+    expect(screen.queryByText('当前目录为空，放入文件后将自动分类整理')).toBeNull()
+  })
 })

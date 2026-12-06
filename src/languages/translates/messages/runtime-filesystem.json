@@ -139,7 +139,7 @@
     "de-DE": "Datenbankverbindung nicht initialisiert",
     "fr-FR": "La connexion à la base de données n'est pas initialisée",
     "ko-KR": "데이터베이스 연결이 초기화되지 않았습니다",
-    "$files": ["src/electron/runtime-services/filesystem/directory-context-service.ts(2289-2302)"],
+    "$files": ["src/electron/runtime-services/filesystem/directory-context-service.ts(2373-2386)"],
     "$id": 8134,
     "$reviewed": {
       "ar-EG": "0e84f228",
@@ -1586,6 +1586,113 @@
       "ru-RU": "d0d88bed"
     }
   },
+  "文件扩展名": {
+    "en-US": "File Extensions",
+    "es-ES": "Extensión de archivo",
+    "ar-EG": "امتداد الملف",
+    "pt-PT": "Extensão de arquivo",
+    "ru-RU": "расширение файла",
+    "ja-JP": "ファイル拡張子",
+    "de-DE": "Dateierweiterung",
+    "fr-FR": "Extension de fichier",
+    "ko-KR": "파일 확장자",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(24075-24084)",
+      "src/electron/runtime-services/filesystem/virtual-directory-service/plan-generator.ts(8300-8309)"
+    ],
+    "$id": 35983,
+    "$reviewed": {
+      "ar-EG": "d1883376",
+      "de-DE": "b0d7d258",
+      "en-US": "d346424d",
+      "es-ES": "3330eb7b",
+      "fr-FR": "8b5b4bb4",
+      "ko-KR": "f71430e2",
+      "pt-PT": "61a8f518",
+      "ru-RU": "e870a035"
+    }
+  },
+  "文件数": {
+    "en-US": "File Count",
+    "es-ES": "Número de archivos",
+    "ar-EG": "عدد الملفات",
+    "pt-PT": "Número de ficheiros",
+    "ru-RU": "Количество файлов",
+    "ja-JP": "ファイル数",
+    "de-DE": "Anzahl der Dateien",
+    "fr-FR": "Nombre de fichiers",
+    "ko-KR": "파일 수",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(24091-24098)",
+      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(24574-24581)",
+      "src/electron/runtime-services/filesystem/virtual-directory-service/plan-generator.ts(8316-8323)",
+      "src/electron/runtime-services/filesystem/virtual-directory-service/plan-generator.ts(8771-8778)"
+    ],
+    "$id": 35988,
+    "$reviewed": {
+      "ar-EG": "fb6ffdbd",
+      "de-DE": "ed409b88",
+      "en-US": "035bb12c",
+      "es-ES": "2228633a",
+      "fr-FR": "39106b5b",
+      "ko-KR": "03261d26",
+      "pt-PT": "d0bc7e99",
+      "ru-RU": "732867ab"
+    }
+  },
+  "分类维度": {
+    "en-US": "Classification dimension",
+    "es-ES": "Dimensión de clasificación",
+    "ar-EG": "البعد التصنيفي",
+    "pt-PT": "Dimensão de classificação",
+    "ru-RU": "Классификационное измерение",
+    "ja-JP": "分類次元",
+    "de-DE": "Klassifizierungsdimension",
+    "fr-FR": "Dimension de classement",
+    "ko-KR": "분류 차원",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(24546-24554)",
+      "src/electron/runtime-services/filesystem/virtual-directory-service/plan-generator.ts(8743-8751)"
+    ],
+    "$id": 35989,
+    "$reviewed": {
+      "ar-EG": "bae323dd",
+      "de-DE": "ce7f86f7",
+      "en-US": "9747e85d",
+      "es-ES": "223ef5da",
+      "fr-FR": "21b7477b",
+      "ko-KR": "795a1f89",
+      "pt-PT": "9f476760",
+      "ru-RU": "800999a0"
+    }
+  },
+  "标签": {
+    "en-US": "Tags",
+    "es-ES": "Etiquetas",
+    "ar-EG": "العلامات",
+    "pt-PT": "Etiquetas",
+    "ru-RU": "Метки",
+    "ja-JP": "タグ",
+    "de-DE": "Tags",
+    "fr-FR": "Étiquettes",
+    "ko-KR": "태그",
+    "$files": [
+      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(24561-24567)",
+      "src/electron/runtime-services/filesystem/virtual-directory-service/plan-generator.ts(8758-8764)"
+    ],
+    "$id": 35990,
+    "$reviewed": {
+      "ar-EG": "d6ed2a97",
+      "de-DE": "848eed0f",
+      "en-US": "848eed0f",
+      "es-ES": "d830f424",
+      "fr-FR": "e26c690c",
+      "ja-JP": "26fff73d",
+      "ko-KR": "104dbb78",
+      "pt-PT": "d830f424",
+      "ru-RU": "af4ac2ed"
+    }
+  },
   "核心引擎未初始化，请等待初始化完成后再试": {
     "en-US": "Core engine not initialized, please wait for initialization to complete and try again",
     "es-ES": "El motor principal no está inicializado, espere a que la inicialización se complete e inténtelo de nuevo",
@@ -1597,8 +1704,8 @@
     "fr-FR": "Le moteur principal n'a pas été initialisé, veuillez attendre la fin de l'initialisation et réessayer.",
     "ko-KR": "핵심 엔진이 초기화되지 않았습니다. 초기화가 완료된 후 다시 시도해 주세요.",
     "$files": [
-      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(25123-25147)",
-      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(25983-26007)"
+      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(25691-25715)",
+      "src/electron/runtime-services/filesystem/virtual-directory-service/AISchemeGenerator.ts(26551-26575)"
     ],
     "$id": 8077,
     "$reviewed": {

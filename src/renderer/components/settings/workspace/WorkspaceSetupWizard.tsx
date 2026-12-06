@@ -157,6 +157,7 @@ export const WorkspaceSetupWizard: React.FC<WorkspaceSetupWizardProps> = ({
     setUnlockedWorkflowIds([])
 
     let retryTimer: ReturnType<typeof setTimeout> | null = null
+    let probeRetryTimer: ReturnType<typeof setTimeout> | null = null
 
     const runStageB = (req: WorkflowSemanticsScoreRequest, allowRetry: boolean) => {
       const scoreFn = window.electronAPI?.utils?.scoreWorkflowSemantics
@@ -191,19 +192,33 @@ export const WorkspaceSetupWizard: React.FC<WorkspaceSetupWizardProps> = ({
         })
     }
 
-    const probe = async () => {
+    const probe = async (allowTimeoutRetry: boolean) => {
       if (!window.electronAPI?.utils?.probeDirectoryProfile || !workspace.path) return
       setIsProbing(true)
+      let scheduledRetry = false
       try {
         const result = await window.electronAPI.utils.probeDirectoryProfile(workspace.path)
         if (cancelled || epoch !== probeSeqRef.current || boundKeyRef.current !== boundKey) {
           return
         }
         if (result) {
+          const stats = (result as DirectoryProfileResult).stats
+          const sampled = stats?.totalSampled ?? 0
+          // 新建工作目录并发全量扫描或冷盘 I/O 抖动导致首次探测超时且 0 采样时，
+          // 自动静默重试 1 次并保持加载态，杜绝误把非空目录展示为「空目录」
+          if (allowTimeoutRetry && sampled === 0 && stats?.hitTimeBudget) {
+            scheduledRetry = true
+            probeRetryTimer = setTimeout(() => {
+              if (!cancelled && epoch === probeSeqRef.current && boundKeyRef.current === boundKey) {
+                void probe(false)
+              }
+            }, 800)
+            return
+          }
+
           setProfileResult(result as DirectoryProfileResult)
 
           // Stage B: 触发异步端侧语义向量打分 (放宽至 >= 1 单样本冷启动)
-          const sampled = (result as any).stats?.totalSampled ?? 0
           if (
             sampled >= 1 &&
             typeof window.electronAPI?.utils?.scoreWorkflowSemantics === 'function'
@@ -222,16 +237,17 @@ export const WorkspaceSetupWizard: React.FC<WorkspaceSetupWizardProps> = ({
       } catch (err) {
         console.warn('[WorkspaceSetupWizard] 嗅探目录画像失败:', err)
       } finally {
-        if (!cancelled && epoch === probeSeqRef.current) {
+        if (!scheduledRetry && !cancelled && epoch === probeSeqRef.current) {
           setIsProbing(false)
         }
       }
     }
 
-    probe()
+    void probe(true)
     return () => {
       cancelled = true
       if (retryTimer) clearTimeout(retryTimer)
+      if (probeRetryTimer) clearTimeout(probeRetryTimer)
     }
   }, [workspace.id, workspace.path, parsedConfig.status])
 

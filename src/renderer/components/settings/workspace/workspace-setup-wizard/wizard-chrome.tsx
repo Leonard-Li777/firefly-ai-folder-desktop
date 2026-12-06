@@ -153,6 +153,8 @@ export const DirectoryDistributionPanel = ({
   profileResult,
   isProbing
 }: DirectoryDistributionPanelProps) => {
+  const isTimedOutEmpty =
+    profileResult?.stats?.totalSampled === 0 && Boolean(profileResult?.stats?.hitTimeBudget)
   return (
     <>
       {/* 全局常驻顶部：当前目录文件构成特征 (第 1、2 步全局常驻显示) */}
@@ -175,6 +177,10 @@ export const DirectoryDistributionPanel = ({
                 <Loader2 className="w-3 h-3 animate-spin text-primary" />
                 <span>{t('正在深度扫描目录文件特征...')}</span>
               </>
+            ) : isTimedOutEmpty ? (
+              <span className="text-amber-600 dark:text-amber-400 font-normal">
+                {t('目录读取较慢，暂未完成统计')}
+              </span>
             ) : profileResult?.stats?.totalSampled === 0 ? (
               <span className="text-muted-foreground font-normal">
                 {t('空目录 (未检测到文件)')}
@@ -221,6 +227,10 @@ export const DirectoryDistributionPanel = ({
           <div className="text-xs text-muted-foreground flex items-center gap-2 py-0.5">
             <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" />
             <span>{t('正在统计文件构成以推断最佳算力模型...')}</span>
+          </div>
+        ) : isTimedOutEmpty ? (
+          <div className="text-xs text-muted-foreground py-0.5">
+            <span>{t('当前目录文件较多或磁盘较忙，暂未完成统计，可直接选择工作流或稍后重试')}</span>
           </div>
         ) : (
           <div className="text-xs text-muted-foreground py-0.5">

@@ -13,7 +13,7 @@ export const MODEL_CONFIG_SOURCE = () => ({
   lastUpdated: '2026-09-26',
   models: [
     {
-      id: 'AtomicChat/MiniCPM5-15B-A2.5B-Uncensored-GGUF-IQ3:IQ3_XXS',
+      id: 'AtomicChat/MiniCPM5-15B-A2.5B-Uncensored-GGUF:IQ3_XXS',
       name: `MiniCPM5-15B-A2.5B-IQ3（${t('越狱')}•${t('最强')}•${t('瘦身')}）`,
       company: 'AtomicChat',
       parameterSize: '15B',
