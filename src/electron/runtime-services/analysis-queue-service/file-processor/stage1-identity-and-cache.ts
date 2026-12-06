@@ -136,8 +136,9 @@ export async function runStage1IdentityAndCache(params: {
   // ========== 测试模式拦截器 ==========
   // 检查特定的 Mock JSON 文件是否存在作为测试环境的唯一标识
   if (
-    (!(typeof __IS_PROD__ !== 'undefined' && __IS_PROD__) && process.env.NODE_ENV === 'test') ||
-    (typeof __FF_E2E__ !== 'undefined' && __FF_E2E__)
+    ((!(typeof __IS_PROD__ !== 'undefined' && __IS_PROD__) && process.env.NODE_ENV === 'test') ||
+      (typeof __FF_E2E__ !== 'undefined' && __FF_E2E__)) &&
+    process.env.TEST_MOCK_JSON_PATH
   ) {
     const mockOutcome = await tryInterceptStage1Mock(
       item,
