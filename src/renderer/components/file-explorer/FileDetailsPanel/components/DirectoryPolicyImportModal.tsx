@@ -269,33 +269,34 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
                     <MaterialIcon icon="description" className="text-sm text-primary shrink-0" />
                     <span className="truncate">{t('定制说明与目录概览')}</span>
                   </div>
-                  <div className="flex items-center gap-2.5 shrink-0">
-                    <label
-                      className="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground cursor-pointer select-none whitespace-nowrap shrink-0"
-                      title={t('勾选后隐藏目录名与代表性文件名，仅保留统计概览')}
-                    >
-                      <input
-                        type="checkbox"
-                        data-testid="policy-anonymize-checkbox"
-                        checked={anonymizePrompt}
-                        onChange={e => setAnonymizePrompt(e.target.checked)}
-                        className="rounded border-border accent-primary h-3.5 w-3.5 cursor-pointer shrink-0"
-                      />
-                      <span className="whitespace-nowrap">{t('脱敏')}</span>
-                    </label>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant={copied ? 'secondary' : 'default'}
-                      onClick={handleCopyExternalGuide}
-                      data-testid="policy-copy-prompt-btn"
-                      className="h-7 px-2.5 text-xs gap-1 shrink-0 whitespace-nowrap"
-                    >
-                      <MaterialIcon icon={copied ? 'check' : 'content_copy'} className="text-xs" />
-                      {copied ? t('已复制') : t('一键复制')}
-                    </Button>
-                  </div>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={copied ? 'secondary' : 'default'}
+                    onClick={handleCopyExternalGuide}
+                    data-testid="policy-copy-prompt-btn"
+                    className="h-7 px-2.5 text-xs gap-1 shrink-0 whitespace-nowrap"
+                  >
+                    <MaterialIcon icon={copied ? 'check' : 'content_copy'} className="text-xs" />
+                    {copied ? t('已复制') : t('一键复制')}
+                  </Button>
                 </div>
+
+                <label
+                  className="flex items-center gap-1.5 text-[11px] text-muted-foreground hover:text-foreground cursor-pointer select-none min-w-0 shrink-0"
+                  title={t('脱敏，移除文件名（会降低AI对工作目录的理解）')}
+                >
+                  <input
+                    type="checkbox"
+                    data-testid="policy-anonymize-checkbox"
+                    checked={anonymizePrompt}
+                    onChange={e => setAnonymizePrompt(e.target.checked)}
+                    className="rounded border-border accent-primary h-3.5 w-3.5 cursor-pointer shrink-0"
+                  />
+                  <span className="truncate">
+                    {t('脱敏，移除文件名（会降低AI对工作目录的理解）')}
+                  </span>
+                </label>
 
                 <div className="relative flex-1 min-h-[260px]">
                   <pre
