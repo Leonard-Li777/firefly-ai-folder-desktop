@@ -14207,7 +14207,7 @@ export default {
   '40511': 'Ultra largo',
   '40512': 'Pontos de circulação',
   '40513': 'Acompanhamento',
-  '40514': 'Roteiro',
+  '40514': 'Script',
   '40516': 'Light novel',
   '40517': 'Carta de porte',
   '40518': 'Educação continuada',

@@ -7004,7 +7004,7 @@ export default {
   '26123': 'Boda en el césped',
   '26124': 'cazador de ambulancias',
   '26125': 'estar encima',
-  '26126': 'dirigir',
+  '26126': 'Driver',
   '26127': 'Cantante principal',
   '26128': 'dar',
   '26129': 'cabeza',

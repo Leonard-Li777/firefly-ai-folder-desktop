@@ -13084,7 +13084,7 @@
     "ko-KR": "잘못된 작업공간 ID",
     "$files": [
       "src/renderer/components/settings/WorkspaceConfigPanel.tsx(8957-8970)",
-      "src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(22874-22887)"
+      "src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(23597-23610)"
     ],
     "$id": 23072,
     "$reviewed": {
@@ -27865,7 +27865,7 @@
     "de-DE": "Programme und Installationspakete",
     "fr-FR": "Programmes et packages d'installation",
     "ko-KR": "프로그램 및 설치 패키지",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(10479-10489)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(11202-11212)"],
     "$id": 31822,
     "$reviewed": {
       "ar-EG": "b4319729",
@@ -27889,7 +27889,7 @@
     "de-DE": "Komprimiertes Archiv (.zip/.7z)",
     "fr-FR": "Archive compressée (.zip/.7z)",
     "ko-KR": "압축된 아카이브(.zip/.7z)",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(10692-10711)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(11415-11434)"],
     "$id": 31698,
     "$reviewed": {
       "ar-EG": "31c63c12",
@@ -27913,7 +27913,7 @@
     "de-DE": "Verknüpfungen und Links",
     "fr-FR": "Raccourcis et liens",
     "ko-KR": "바로가기 및 링크",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(10915-10926)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(11638-11649)"],
     "$id": 31895,
     "$reviewed": {
       "ar-EG": "8aba5f64",
@@ -27937,7 +27937,7 @@
     "de-DE": "Quellcode und Skripte",
     "fr-FR": "Code source et scripts",
     "ko-KR": "소스 코드 및 스크립트",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(11122-11131)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(11845-11854)"],
     "$id": 31824,
     "$reviewed": {
       "ar-EG": "92ab18ae",
@@ -27961,7 +27961,7 @@
     "de-DE": "Dokumente und Formulare",
     "fr-FR": "Documents et formulaires",
     "ko-KR": "문서 및 양식",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(11328-11337)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(12051-12060)"],
     "$id": 31825,
     "$reviewed": {
       "ar-EG": "c3dc03d0",
@@ -27985,7 +27985,7 @@
     "de-DE": "Bilder & Illustrationen",
     "fr-FR": "Images et illustrations",
     "ko-KR": "사진 및 일러스트레이션",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(11550-11559)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(12273-12282)"],
     "$id": 23420,
     "$reviewed": {
       "ar-EG": "f4c7e65b",
@@ -28009,7 +28009,7 @@
     "de-DE": "Video und Film",
     "fr-FR": "Vidéo et cinéma",
     "ko-KR": "비디오 및 영화",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(11772-11781)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(12495-12504)"],
     "$id": 31700,
     "$reviewed": {
       "ar-EG": "e7ea248e",
@@ -28033,7 +28033,7 @@
     "de-DE": "Musik & Audio",
     "fr-FR": "Musique et audio",
     "ko-KR": "음악 및 오디오",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(11989-11998)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(12712-12721)"],
     "$id": 31701,
     "$reviewed": {
       "ar-EG": "9ffeea60",
@@ -28057,7 +28057,7 @@
     "de-DE": "Andere Formate",
     "fr-FR": "Autres formats",
     "ko-KR": "다른 형식",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(12192-12200)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(12915-12923)"],
     "$id": 23422,
     "$reviewed": {
       "ar-EG": "3a76b9eb",
@@ -28081,7 +28081,7 @@
     "de-DE": "Der Hauptprozess hat keine gültige Workflow-Liste zurückgegeben",
     "fr-FR": "Le processus principal n'a pas renvoyé une liste de workflow valide",
     "ko-KR": "기본 프로세스가 유효한 워크플로 목록을 반환하지 않았습니다.",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(13291-13309)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(14014-14032)"],
     "$id": 28557,
     "$reviewed": {
       "ar-EG": "260d733b",
@@ -28105,7 +28105,7 @@
     "de-DE": "Es wurde kein offizieller Workflow erhalten. Bitte prüfen Sie, ob die Konfigurationsdaten initialisiert wurden.",
     "fr-FR": "Aucun workflow officiel n'a été obtenu. Veuillez vérifier si les données de configuration ont été initialisées.",
     "ko-KR": "공식적인 워크플로우는 확보되지 않았습니다. 구성 데이터가 초기화되었는지 확인하세요.",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(13588-13618)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(14311-14341)"],
     "$id": 28558,
     "$reviewed": {
       "ar-EG": "a48e2d3f",
@@ -28129,7 +28129,7 @@
     "de-DE": "Das aktuelle Arbeitsverzeichnis ist leer oder der Scan ist noch nicht abgeschlossen",
     "fr-FR": "Le répertoire de travail actuel est vide ou l'analyse n'est pas encore terminée",
     "ko-KR": "현재 작업 디렉터리가 비어 있거나 스캔이 아직 완료되지 않았습니다.",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(21034-21053)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(21757-21776)"],
     "$id": 31440,
     "$reviewed": {
       "ar-EG": "1a09c46a",
@@ -28153,7 +28153,7 @@
     "de-DE": "Basierend auf dem aktuellen Verzeichnisscan werden voraussichtlich alle {totalFiles}-Dateien angezeigt (die Formatfilterung ist nicht aktiviert, alle verwalteten Dateien werden normal gerendert).",
     "fr-FR": "Sur la base de l'analyse du répertoire en cours, tous les fichiers {totalFiles} devraient être affichés (le filtrage des formats n'est pas activé, tous les fichiers gérés sont rendus normalement)",
     "ko-KR": "현재 디렉터리 검색을 기반으로 모든 {totalFiles} 파일이 표시될 것으로 예상됩니다(형식 필터링이 활성화되지 않고 모든 관리되는 파일이 정상적으로 렌더링됨)",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(21266-21335)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(21989-22058)"],
     "$id": 31441,
     "$reviewed": {
       "ar-EG": "a20b638a",
@@ -28177,7 +28177,7 @@
     "de-DE": "Basierend auf der aktuellen Verzeichnissuche wird erwartet, dass {matchedCount} / {totalFiles}-Dateien angezeigt werden (die verbleibenden {hiddenCount} nicht solchen Dateien werden in der Software ausgeblendet und die Originaldateien auf der Festplatte werden niemals geändert).",
     "fr-FR": "Sur la base de l'analyse actuelle du répertoire, il est prévu que les fichiers {matchedCount} / {totalFiles} soient affichés (les {hiddenCount} fichiers non similaires restants seront masqués dans le logiciel et les fichiers originaux sur le disque ne seront jamais modifiés)",
     "ko-KR": "현재 디렉터리 검색에 따르면 {matchedCount} / {totalFiles} 파일이 표시될 것으로 예상됩니다(해당 파일이 아닌 나머지 {hiddenCount} 파일은 소프트웨어에서 숨겨지며 디스크의 원본 파일은 절대 수정되지 않습니다).",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(22495-22599)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(23218-23322)"],
     "$id": 31837,
     "$reviewed": {
       "ar-EG": "e7b054f7",
@@ -28201,7 +28201,7 @@
     "de-DE": "Die Workflow-Daten sind noch nicht fertig. Bitte versuchen Sie es später noch einmal",
     "fr-FR": "Les données du workflow ne sont pas encore prêtes, veuillez réessayer plus tard",
     "ko-KR": "워크플로 데이터가 아직 준비되지 않았습니다. 나중에 다시 시도해 주세요.",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(22956-22975)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(23679-23698)"],
     "$id": 28559,
     "$reviewed": {
       "ar-EG": "d61b06fa",
@@ -28225,7 +28225,7 @@
     "de-DE": "Die Übermittlung der Richtlinie ist fehlgeschlagen",
     "fr-FR": "Échec de la soumission de la politique",
     "ko-KR": "정책 제출 실패",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(24463-24474)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(25186-25197)"],
     "$id": 31444,
     "$reviewed": {
       "ar-EG": "cea1e3e3",
@@ -28249,7 +28249,7 @@
     "de-DE": "„{name}“ erfolgreich zusammengestellt, Arbeitsverzeichnis wird eingegeben ...",
     "fr-FR": "\"{name}\" assemblé avec succès, entrant dans le répertoire de travail...",
     "ko-KR": "\"{name}\"을(를) 성공적으로 어셈블했습니다. 작업 디렉터리에 들어갑니다...",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(25250-25279)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(25973-26002)"],
     "$id": 31446,
     "$reviewed": {
       "ar-EG": "b895c457",
@@ -28273,7 +28273,7 @@
     "de-DE": "„{name}“ wurde angewendet und das detaillierte Feinabstimmungsfenster wird für Sie geöffnet …",
     "fr-FR": "\"{name}\" a été appliqué et le panneau de réglage détaillé s'ouvre pour vous...",
     "ko-KR": "\"{name}\"가 적용되었으며, 세부적인 미세 조정 패널이 열립니다...",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(25372-25403)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(26095-26126)"],
     "$id": 31447,
     "$reviewed": {
       "ar-EG": "24795421",
@@ -28297,7 +28297,7 @@
     "de-DE": "Fehlerdiagnoseinformationen in die Zwischenablage kopiert",
     "fr-FR": "Informations de diagnostic d'erreur copiées dans le presse-papiers",
     "ko-KR": "오류 진단 정보가 클립보드에 복사되었습니다.",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(26048-26066)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(26771-26789)"],
     "$id": 31448,
     "$reviewed": {
       "ar-EG": "a92e7780",
@@ -28321,7 +28321,7 @@
     "de-DE": "Offizielle Workflow-Liste wird geladen...",
     "fr-FR": "Chargement de la liste officielle des workflows...",
     "ko-KR": "공식 워크플로우 목록 로드 중...",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(27172-27190)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(27895-27913)"],
     "$id": 28560,
     "$reviewed": {
       "ar-EG": "b2907edb",
@@ -28345,7 +28345,7 @@
     "de-DE": "Die Workflow-Liste ist nicht verfügbar. Bitte starten Sie die Anwendung neu und versuchen Sie es erneut",
     "fr-FR": "La liste des workflows n'est pas disponible, veuillez redémarrer l'application et réessayer",
     "ko-KR": "워크플로 목록을 사용할 수 없습니다. 애플리케이션을 다시 시작한 후 다시 시도해 주세요.",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(27206-27227)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(27929-27950)"],
     "$id": 28561,
     "$reviewed": {
       "ar-EG": "ed46e82f",
@@ -28369,7 +28369,7 @@
     "de-DE": "Überspringen Sie den Assistenten und gehen Sie direkt zu den Einstellungen",
     "fr-FR": "Ignorez l'assistant et accédez directement aux paramètres",
     "ko-KR": "마법사를 건너뛰고 바로 설정으로 이동하세요.",
-    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(27644-27659)"],
+    "$files": ["src/renderer/components/settings/workspace/WorkspaceSetupWizard.tsx(28367-28382)"],
     "$id": 32288,
     "$reviewed": {
       "ar-EG": "825b3e90",
@@ -29202,7 +29202,7 @@
     "ko-KR": "현재 디렉터리가 비어 있습니다. 파일을 배치하면 자동으로 분류 및 정렬됩니다.",
     "$files": [
       "src/renderer/components/settings/workspace/workspace-setup-wizard/helpers.ts(9257-9280)",
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(8685-8708)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(9160-9183)"
     ],
     "$id": 31461,
     "$reviewed": {
@@ -29956,7 +29956,7 @@
     "fr-FR": "Caractéristiques des fichiers du répertoire courant",
     "ko-KR": "현재 디렉터리의 파일 특성",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(6024-6038)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(6143-6157)"
     ],
     "$id": 31457,
     "$reviewed": {
@@ -29982,7 +29982,7 @@
     "fr-FR": "Exemples de fichiers {count}",
     "ko-KR": "샘플 {count} 파일",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(6164-6182)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(6283-6301)"
     ],
     "$id": 31458,
     "$reviewed": {
@@ -30008,7 +30008,7 @@
     "fr-FR": "Caractéristiques des fichiers de répertoire d'analyse approfondie...",
     "ko-KR": "심층 스캐닝 디렉터리 파일 특성...",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(6635-6654)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(6754-6773)"
     ],
     "$id": 23415,
     "$reviewed": {
@@ -30023,6 +30023,21 @@
       "ru-RU": "4f71ea48"
     }
   },
+  "目录读取较慢，暂未完成统计": {
+    "en-US": "Directory reading is slow and statistics have not been completed yet.",
+    "es-ES": "La lectura del directorio es lenta y las estadísticas aún no se han completado.",
+    "ar-EG": "قراءة الدليل بطيئة ولم تكتمل الإحصائيات بعد.",
+    "pt-PT": "A leitura do diretório é lenta e as estatísticas ainda não foram concluídas.",
+    "ru-RU": "Чтение каталога происходит медленно, и статистика еще не завершена.",
+    "ja-JP": "ディレクトリの読み取りが遅く、統計がまだ完了していません。",
+    "de-DE": "Das Lesen des Verzeichnisses ist langsam und die Statistiken sind noch nicht abgeschlossen.",
+    "fr-FR": "La lecture du répertoire est lente et les statistiques ne sont pas encore terminées.",
+    "ko-KR": "디렉토리 읽기 속도가 느리고 통계가 아직 완료되지 않았습니다.",
+    "$files": [
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(6934-6951)"
+    ],
+    "$id": 35999
+  },
   "空目录 (未检测到文件)": {
     "en-US": "Empty directory (no files detected)",
     "es-ES": "Directorio vacío (no se detectan archivos)",
@@ -30034,7 +30049,7 @@
     "fr-FR": "Répertoire vide (aucun fichier détecté)",
     "ko-KR": "빈 디렉터리(검색된 파일 없음)",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(6827-6843)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(7121-7137)"
     ],
     "$id": 31459,
     "$reviewed": {
@@ -30060,7 +30075,7 @@
     "fr-FR": "Reniflage de portraits multidimensionnels terminé",
     "ko-KR": "다차원 초상화 스니핑 완료",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(6972-6985)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(7266-7279)"
     ],
     "$id": 31460,
     "$reviewed": {
@@ -30086,7 +30101,7 @@
     "fr-FR": "La composition des fichiers statistiques est en cours de calcul pour déduire le meilleur modèle de puissance de calcul...",
     "ko-KR": "최적의 컴퓨팅 파워 모델을 추론하기 위해 통계적 파일 구성을 계산하고 있습니다.",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(8536-8560)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(8830-8854)"
     ],
     "$id": 23424,
     "$reviewed": {
@@ -30101,6 +30116,21 @@
       "ru-RU": "935bad5e"
     }
   },
+  "当前目录文件较多或磁盘较忙，暂未完成统计，可直接选择工作流或稍后重试": {
+    "en-US": "There are many files in the current directory or the disk is busy. Statistics have not been completed yet. You can directly select the workflow or try again later.",
+    "es-ES": "Hay muchos archivos en el directorio actual o el disco está ocupado. Las estadísticas aún no se han completado. Puede seleccionar directamente el flujo de trabajo o volver a intentarlo más tarde.",
+    "ar-EG": "يوجد العديد من الملفات في الدليل الحالي أو أن القرص مشغول. الإحصائيات لم تكتمل بعد. يمكنك تحديد سير العمل مباشرةً أو المحاولة مرة أخرى لاحقًا.",
+    "pt-PT": "Existem muitos arquivos no diretório atual ou o disco está ocupado. As estatísticas ainda não foram concluídas. Você pode selecionar diretamente o fluxo de trabalho ou tentar novamente mais tarde.",
+    "ru-RU": "В текущем каталоге много файлов или диск занят. Статистика еще не завершена. Вы можете напрямую выбрать рабочий процесс или повторить попытку позже.",
+    "ja-JP": "現在のディレクトリに多くのファイルがあるか、ディスクがビジー状態です。統計はまだ完了していません。ワークフローを直接選択することも、後で再試行することもできます。",
+    "de-DE": "Im aktuellen Verzeichnis befinden sich viele Dateien oder die Festplatte ist ausgelastet. Die Statistiken sind noch nicht abgeschlossen. Sie können den Workflow direkt auswählen oder es später noch einmal versuchen.",
+    "fr-FR": "Il y a de nombreux fichiers dans le répertoire actuel ou le disque est occupé. Les statistiques ne sont pas encore terminées. Vous pouvez sélectionner directement le workflow ou réessayer plus tard.",
+    "ko-KR": "현재 디렉터리에 파일이 많거나 디스크가 사용 중입니다. 아직 통계가 완료되지 않았습니다. 워크플로를 직접 선택하거나 나중에 다시 시도할 수 있습니다.",
+    "$files": [
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(8997-9035)"
+    ],
+    "$id": 36000
+  },
   "已选定工作流:": {
     "en-US": "Selected workflow:",
     "es-ES": "Flujo de trabajo seleccionado:",
@@ -30112,7 +30142,7 @@
     "fr-FR": "Flux de travail sélectionné :",
     "ko-KR": "선택한 작업 흐름:",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(9678-9689)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(10153-10164)"
     ],
     "$id": 23442,
     "$reviewed": {
@@ -30138,7 +30168,7 @@
     "fr-FR": "Étape précédente : resélectionner un workflow",
     "ko-KR": "이전 단계: 워크플로 다시 선택",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(10198-10211)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(10673-10686)"
     ],
     "$id": 31482,
     "$reviewed": {
@@ -30164,8 +30194,8 @@
     "fr-FR": "Ignorer l'assistant",
     "ko-KR": "마법사 건너뛰기",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(10854-10862)",
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(12220-12228)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(11329-11337)",
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(12695-12703)"
     ],
     "$id": 32291,
     "$reviewed": {
@@ -30191,7 +30221,7 @@
     "fr-FR": "Étape suivante",
     "ko-KR": "다음 단계",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(11551-11558)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(12026-12033)"
     ],
     "$id": 31483,
     "$reviewed": {
@@ -30217,7 +30247,7 @@
     "fr-FR": "Affinement personnalisé de la configuration du répertoire de travail",
     "ko-KR": "작업 디렉터리 구성의 개인화된 미세 조정",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(13034-13049)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(13509-13524)"
     ],
     "$id": 31484,
     "$reviewed": {
@@ -30243,7 +30273,7 @@
     "fr-FR": "Postulez immédiatement et entrez dans le répertoire de travail",
     "ko-KR": "즉시 신청하고 작업 디렉토리에 들어가세요",
     "$files": [
-      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(13749-13764)"
+      "src/renderer/components/settings/workspace/workspace-setup-wizard/wizard-chrome.tsx(14224-14239)"
     ],
     "$id": 31485,
     "$reviewed": {
