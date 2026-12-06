@@ -1,8 +1,23 @@
 name: Layer 2 Real Auth & Invite-Code E2E (Test-Profile)
+run-name: "Layer 2 Real Auth E2E (${{ inputs.tag_name || github.ref_name }})"
+
+concurrency:
+  group: e2e-real-auth-shared-test-db
+  cancel-in-progress: false
 
 on:
   workflow_dispatch:
     inputs:
+      tag_name:
+        description: 'Optional candidate release tag passed by release pipeline'
+        required: false
+        default: ''
+        type: string
+      release_sha:
+        description: 'Optional candidate commit SHA passed by release pipeline'
+        required: false
+        default: ''
+        type: string
       tracks:
         description: 'Layer 2 tracks to execute'
         required: false
@@ -517,3 +532,63 @@ jobs:
           name: layer2-track3-offline-license-report
           path: pro/tests/e2e/release-pkg/reports/html
           retention-days: 7
+
+  # ==============================================================================
+  # 4. Independent Layer 2 Gate Summary Artifact (OOS-02 · v1.6)
+  # ==============================================================================
+  e2e-gate-summary:
+    name: 导出 Layer 2 验收摘要 (e2e-gate-summary.json)
+    needs:
+      [
+        build-test-profile-windows,
+        track1-intl-email-otp,
+        track2-cn-wechat-sim,
+        track3-offline-license
+      ]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: 生成 Layer 2 e2e-gate-summary.json
+        shell: bash
+        env:
+          CANDIDATE_TAG: ${{ inputs.tag_name }}
+          CANDIDATE_SHA: ${{ inputs.release_sha }}
+          WORKFLOW_RUN_ID: ${{ github.run_id }}
+          WORKFLOW_SHA: ${{ github.sha }}
+          GATE_BUILD: ${{ needs.build-test-profile-windows.result }}
+          GATE_TRACK1: ${{ needs.track1-intl-email-otp.result }}
+          GATE_TRACK2: ${{ needs.track2-cn-wechat-sim.result }}
+          GATE_TRACK3: ${{ needs.track3-offline-license.result }}
+        run: |
+          node - << 'EOF'
+          const fs = require('fs');
+          const norm = (v) => (v && String(v).trim() ? String(v).trim() : null);
+          const summary = {
+            schemaVersion: 1,
+            layer: 'layer2-real-auth',
+            candidate: {
+              tag: norm(process.env.CANDIDATE_TAG),
+              sha: norm(process.env.CANDIDATE_SHA)
+            },
+            workflow: {
+              runId: norm(process.env.WORKFLOW_RUN_ID),
+              workflowSha: norm(process.env.WORKFLOW_SHA)
+            },
+            gates: {
+              buildTestProfileWindows: norm(process.env.GATE_BUILD),
+              track1IntlOtp: norm(process.env.GATE_TRACK1),
+              track2CnWechat: norm(process.env.GATE_TRACK2),
+              track3OfflineLicense: norm(process.env.GATE_TRACK3)
+            }
+          };
+          fs.writeFileSync('e2e-gate-summary.json', JSON.stringify(summary, null, 2) + '\n', 'utf8');
+          console.log(JSON.stringify(summary, null, 2));
+          EOF
+
+      - name: 上传 Layer 2 e2e-gate-summary.json
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: layer2-e2e-gate-summary
+          path: e2e-gate-summary.json
+          retention-days: 30

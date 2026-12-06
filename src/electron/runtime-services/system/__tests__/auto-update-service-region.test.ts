@@ -356,24 +356,48 @@ describe('AutoUpdateService · Ticket 02 scheduleInitialCheck 单飞与 B7 autoI
     expect(quitAndInstallMock).not.toHaveBeenCalled()
   })
 
-  it('测试态下合法本地回环 FIREFLY_UPDATE_FEED_URL 生效，且拒绝非回环远端域名及生产态注入', async () => {
+  it('测试态合法 127.0.0.1 回环生效且 autoInstallOnAppQuit=false；非法/非回环 Fail-Closed 报错不走公网；生产态回退官方 R2 且 autoInstallOnAppQuit=true', async () => {
     const prevFeedUrl = process.env.FIREFLY_UPDATE_FEED_URL
     try {
+      // 1. 测试态合法 127.0.0.1 回环源生效，initialize 后 autoInstallOnAppQuit=false
       mockIsTestEnv = true
       process.env.FIREFLY_UPDATE_FEED_URL = 'http://127.0.0.1:19876/'
       expect((autoUpdateService as any).resolveR2BaseUrl()).toBe('http://127.0.0.1:19876')
+      ;(autoUpdateService as any).initPromise = null
+      await (autoUpdateService as any).ensureUpdaterInitialized()
+      const loopbackUpdater = await (autoUpdateService as any).getAutoUpdater()
+      expect(loopbackUpdater.autoInstallOnAppQuit).toBe(false)
 
-      process.env.FIREFLY_UPDATE_FEED_URL = 'https://evil.example.com/feed'
-      expect((autoUpdateService as any).resolveR2BaseUrl()).toBe(
-        'https://download.iocn.cn/firefly-ai-folder'
-      )
+      // 2. 测试态显式配置非回环远端域名、localhost 或非法 URL 时，checkForUpdates 直接 Fail-Closed 进入 error 且不发公网请求（含 r2 / github 双轨）
+      for (const track of ['r2', 'github'] as const) {
+        for (const badUrl of [
+          'https://evil.example.com/feed',
+          'http://localhost:19876/',
+          'not-a-valid-url'
+        ]) {
+          mockHttpsRequest.mockClear()
+          checkForUpdatesMock.mockClear()
+          ;(autoUpdateService as any).hasTriedFailover = false
+          ;(autoUpdateService as any).state.currentTrack = track
+          process.env.FIREFLY_UPDATE_FEED_URL = badUrl
+          const state = await autoUpdateService.checkForUpdates(true)
+          expect(state.status).toBe('error')
+          expect(state.error).toContain('INVALID_TEST_FEED_URL')
+          expect(mockHttpsRequest).not.toHaveBeenCalled()
+          expect(checkForUpdatesMock).not.toHaveBeenCalled()
+        }
+      }
 
-      // 生产态（isTestEnvironment() === false）即使注入本地回环也必须强制回退官方 R2
+      // 3. 生产态（isTestEnvironment() === false）即使注入本地回环也必须强制回退官方 R2，且 autoInstallOnAppQuit=true
       mockIsTestEnv = false
       process.env.FIREFLY_UPDATE_FEED_URL = 'http://127.0.0.1:19876/'
       expect((autoUpdateService as any).resolveR2BaseUrl()).toBe(
         'https://download.iocn.cn/firefly-ai-folder'
       )
+      ;(autoUpdateService as any).initPromise = null
+      await (autoUpdateService as any).ensureUpdaterInitialized()
+      const prodUpdater = await (autoUpdateService as any).getAutoUpdater()
+      expect(prodUpdater.autoInstallOnAppQuit).toBe(true)
     } finally {
       mockIsTestEnv = true
       if (prevFeedUrl === undefined) {

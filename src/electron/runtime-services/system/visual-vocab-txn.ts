@@ -268,7 +268,10 @@ export async function verifyVisualVocabWithOmniCli(
         // 忽略 JSON 解析失败，回落通用错误
       }
     }
-    const isTimeout = Boolean(err?.killed || err?.signal === 'SIGTERM' || err?.code === 'ETIMEDOUT')
+    // 优先判定输出缓冲区溢出归入 corrupt，避免 err.killed 将 maxBuffer 溢出误标为 timeout
+    const isMaxBuffer = err?.code === 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER'
+    const isTimeout =
+      !isMaxBuffer && Boolean(err?.killed || err?.signal === 'SIGTERM' || err?.code === 'ETIMEDOUT')
     const stderrText = String(err?.stderr || '').trim()
     const diagParts = [
       `timeoutMs=${timeoutMs}`,
@@ -332,6 +335,7 @@ export async function verifyStagedVisualVocabDir(params: {
   callerTag: string
   exePath?: string | null
   isPackaged?: boolean
+  timeoutRetryDelayMs?: number
 }): Promise<{ isVisual: boolean; verifyRes?: VerifyVisualVocabResult }> {
   const { dirPath, resourceId, callerTag, exePath } = params
   const isVisualPlugin = isVisualVocabPluginResource(resourceId)
@@ -361,14 +365,35 @@ export async function verifyStagedVisualVocabDir(params: {
 
   let verifyRes: VerifyVisualVocabResult | undefined
   if (exePath && fs.existsSync(exePath)) {
-    verifyRes = await verifyVisualVocabWithOmniCli(dirPath, getVisualVocabEncoderId(resourceId), {
+    const expectedEncoderId = getVisualVocabEncoderId(resourceId)
+    verifyRes = await verifyVisualVocabWithOmniCli(dirPath, expectedEncoderId, {
       executablePath: exePath
     })
+    // AMB-03：timeout 绝不销毁 staging 目录，仅允许最多 1 次固定退避重试；corrupt 严禁重试
+    if (!verifyRes.ok && verifyRes.status === 'timeout') {
+      const retryDelayMs = params.timeoutRetryDelayMs ?? 3_000
+      logger.warn(
+        LogCategory.SYSTEM,
+        `[${callerTag}] 视觉词表 CLI 校验首次超时（保留现场，${retryDelayMs}ms 后执行唯一一次重试）(${resourceId}, dir=${dirPath}): error=${verifyRes.error || ''}`
+      )
+      if (retryDelayMs > 0) {
+        await new Promise(resolve => setTimeout(resolve, retryDelayMs))
+      }
+      verifyRes = await verifyVisualVocabWithOmniCli(dirPath, expectedEncoderId, {
+        executablePath: exePath
+      })
+    }
     if (!verifyRes.ok && verifyRes.code !== 'OMNI_BINARY_UNAVAILABLE') {
       logger.error(
         LogCategory.SYSTEM,
         `[${callerTag}] 视觉词表 CLI 同源校验失败 (${resourceId}, dir=${dirPath}): code=${verifyRes.code || 'UNKNOWN'}, status=${verifyRes.status || ''}, error=${verifyRes.error || ''}`
       )
+      // 重试后仍超时：按基础设施超时错误失败，绝不回落至“离线包已损坏”误导文案（且不新增未提取 t() 词条）
+      if (verifyRes.status === 'timeout' || verifyRes.code === 'VERIFY_CLI_TIMEOUT') {
+        throw new Error(
+          `VERIFY_CLI_TIMEOUT: ${verifyRes.error || 'visual vocab verification timed out after retry'}`
+        )
+      }
       throw new Error(formatVisualVocabUserError(verifyRes))
     }
   }
