@@ -177,23 +177,33 @@ export const DirectoryPolicyEditorSection: React.FC<DirectoryPolicyEditorSection
       data-testid="directory-policy-editor"
       className="bg-muted/20 rounded-xl p-3 border border-border/50 space-y-3.5 text-xs"
     >
-      {/* 头部标题 + AI 定制规则统一入口 */}
-      <div className="flex items-center justify-between gap-2">
+      {/* 头部标题 + AI帮你填写入口及持久提示气泡 */}
+      <div className="flex items-center justify-between gap-2 pt-1">
         <span className="font-semibold text-foreground flex items-center gap-1.5">
           <MaterialIcon icon="tune" className="text-sm text-primary" />
           {t('目录分析规则')}
         </span>
-        <Button
-          type="button"
-          variant="secondary"
-          size="sm"
-          data-testid="open-policy-import-btn"
-          onClick={() => onOpenImportModal()}
-          className="h-6 px-2 text-[11px] gap-1 bg-primary/10 text-primary hover:bg-primary/20 border-0"
-        >
-          <MaterialIcon icon="auto_awesome" className="text-xs" />
-          {t('AI 定制目录规则')}
-        </Button>
+        <div className="relative inline-flex items-center">
+          <div
+            role="tooltip"
+            data-testid="policy-ai-fill-tooltip"
+            className="pointer-events-none absolute right-0 bottom-full mb-2 z-20 whitespace-nowrap rounded-md bg-primary px-2.5 py-1 text-[11px] font-medium text-primary-foreground shadow-md"
+          >
+            {t('请优先配置，影响文件分析质量')}
+            <span className="absolute right-4 top-full -mt-1 h-2 w-2 rotate-45 bg-primary" />
+          </div>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            data-testid="open-policy-import-btn"
+            onClick={() => onOpenImportModal()}
+            className="h-6 px-2 text-[11px] gap-1 bg-primary/10 text-primary hover:bg-primary/20 border-0"
+          >
+            <MaterialIcon icon="auto_awesome" className="text-xs" />
+            {t('AI帮你填写')}
+          </Button>
+        </div>
       </div>
 
       {/* 轻量模型大白话提示 */}

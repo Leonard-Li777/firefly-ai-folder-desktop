@@ -224,7 +224,7 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
             <span className="w-7 h-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
               <MaterialIcon icon="auto_awesome" className="text-base" />
             </span>
-            <DialogTitle className="text-sm font-semibold">{t('AI 定制目录规则')}</DialogTitle>
+            <DialogTitle className="text-sm font-semibold">{t('AI帮你填写')}</DialogTitle>
           </div>
           <div className="inline-flex items-center rounded-lg bg-muted/70 p-0.5 border border-border/50 text-xs">
             {(['external', 'engine'] as const).map(ch => (
