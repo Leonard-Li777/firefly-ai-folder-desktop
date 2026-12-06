@@ -688,7 +688,7 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
           />
         )}
 
-        <div className="flex-1 overflow-hidden mr-1.5" ref={listWrapperRef}>
+        <div className="flex-1 min-h-0 overflow-hidden mr-1.5" ref={listWrapperRef}>
           {ListComponent && listHeight > 0 && searchListItems.length > 0 ? (
             <VirtualList
               height={listHeight}
@@ -839,7 +839,7 @@ export const FileList: React.FC<FileListProps & { onFirstRender?: () => void }> 
         {items.length === 0 ? (
           renderEmptyState(t('正在准备网格...'))
         ) : GridComponent && containerSize.width > 0 && containerSize.height > 0 ? (
-          <div className="flex-1 overflow-hidden p-2">
+          <div className="flex-1 min-h-0 overflow-hidden p-2">
             {isReactWindowV2 ? (
               <GridComponent
                 columnCount={columnCount}

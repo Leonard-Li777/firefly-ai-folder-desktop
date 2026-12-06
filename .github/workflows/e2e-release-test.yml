@@ -45,6 +45,16 @@ on:
         required: false
         default: ''
         type: string
+      old_win_exe_url:
+        description: 'Optional override URL for previous Windows installer v(N) used by differential update E2E; leave empty to auto-resolve previous official release'
+        required: false
+        default: ''
+        type: string
+      old_win_exe_name:
+        description: 'Optional filename for previous Windows installer v(N)'
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: write
@@ -62,6 +72,13 @@ jobs:
       tag_name: ${{ steps.get_release.outputs.tag_name }}
       win_exe_url: ${{ steps.get_release.outputs.win_exe_url }}
       win_exe_name: ${{ steps.get_release.outputs.win_exe_name }}
+      win_blockmap_url: ${{ steps.get_release.outputs.win_blockmap_url }}
+      win_manifest_url: ${{ steps.get_release.outputs.win_manifest_url }}
+      win_manifest_name: ${{ steps.get_release.outputs.win_manifest_name }}
+      old_tag_name: ${{ steps.get_release.outputs.old_tag_name }}
+      old_win_exe_url: ${{ steps.get_release.outputs.old_win_exe_url }}
+      old_win_exe_name: ${{ steps.get_release.outputs.old_win_exe_name }}
+      old_win_blockmap_url: ${{ steps.get_release.outputs.old_win_blockmap_url }}
       mac_dmg_url: ${{ steps.get_release.outputs.mac_dmg_url }}
       mac_dmg_name: ${{ steps.get_release.outputs.mac_dmg_name }}
       mac_arm64_dmg_url: ${{ steps.get_release.outputs.mac_arm64_dmg_url }}
@@ -132,8 +149,17 @@ jobs:
             core.info(`Found ${assets.length} assets in release:`);
             assets.forEach(a => core.info(` - ${a.name} (${a.size} bytes)`));
 
-            // Windows .exe
-            const winExe = assets.find(a => {
+            // Windows .exe（优先排除卸载器、blockmap 与 2MB 轻量化引导器，选中完整母包）
+            const isWinFullExe = (a) => {
+              const n = a.name.toLowerCase();
+              return n.endsWith('.exe') &&
+                !n.includes('uninstall') &&
+                !n.includes('blockmap') &&
+                !n.includes('setup-cn') &&
+                !n.includes('setup-global') &&
+                (n.includes(region) || !n.includes('intl'));
+            };
+            const winExe = assets.find(isWinFullExe) || assets.find(a => {
               const n = a.name.toLowerCase();
               return n.endsWith('.exe') && !n.includes('uninstall') && !n.includes('blockmap') && (n.includes(region) || !n.includes('intl'));
             });
@@ -141,6 +167,75 @@ jobs:
               core.info(`Selected Windows Installer: ${winExe.name}`);
               core.setOutput('win_exe_url', winExe.browser_download_url);
               core.setOutput('win_exe_name', winExe.name);
+              const winBlockmap = assets.find(a => a.name.toLowerCase() === `${winExe.name.toLowerCase()}.blockmap`);
+              if (winBlockmap) {
+                core.setOutput('win_blockmap_url', winBlockmap.browser_download_url);
+              }
+            }
+            const winManifest =
+              assets.find(a => a.name.toLowerCase() === `${region}.yml`) ||
+              assets.find(a => a.name.toLowerCase() === 'cn.yml') ||
+              assets.find(a => a.name.toLowerCase() === 'latest.yml');
+            if (winManifest) {
+              core.info(`Selected Windows Update Manifest: ${winManifest.name}`);
+              core.setOutput('win_manifest_url', winManifest.browser_download_url);
+              core.setOutput('win_manifest_name', winManifest.name);
+            }
+
+            // 自动解析上一正式版 v(N) 供差分更新 E2E（手动传入 old_win_exe_url 时优先覆盖）
+            const parseSemverCore = (tag) => {
+              const m = /^v?(\d+)\.(\d+)\.(\d+)/.exec((tag || '').trim());
+              return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
+            };
+            const compareSemverCore = (a, b) => {
+              const pa = parseSemverCore(a);
+              const pb = parseSemverCore(b);
+              if (!pa || !pb) return 0;
+              for (let i = 0; i < 3; i++) {
+                if (pa[i] !== pb[i]) return pa[i] - pb[i];
+              }
+              return 0;
+            };
+
+            const overrideOldWinUrl = (context.payload.inputs?.old_win_exe_url || '').trim();
+            if (overrideOldWinUrl) {
+              const overrideOldName =
+                (context.payload.inputs?.old_win_exe_name || '').trim() ||
+                overrideOldWinUrl.split('/').pop()?.split('?')[0] ||
+                'old-firefly-setup.exe';
+              core.info(`Using override OLD Windows Installer: ${overrideOldName} (${overrideOldWinUrl})`);
+              core.setOutput('old_tag_name', 'custom');
+              core.setOutput('old_win_exe_url', overrideOldWinUrl);
+              core.setOutput('old_win_exe_name', overrideOldName);
+            } else {
+              try {
+                const listRes = await github.rest.repos.listReleases({
+                  owner: targetOwner,
+                  repo: targetRepo,
+                  per_page: 20
+                });
+                const prevOfficial = (listRes.data || [])
+                  .filter(r => !r.draft && !r.prerelease && r.tag_name !== release.tag_name && compareSemverCore(r.tag_name, release.tag_name) < 0)
+                  .sort((a, b) => compareSemverCore(b.tag_name, a.tag_name))
+                  .find(r => (r.assets || []).some(isWinFullExe));
+                if (prevOfficial) {
+                  const oldExe = prevOfficial.assets.find(isWinFullExe);
+                  const oldBlockmap = prevOfficial.assets.find(
+                    a => a.name.toLowerCase() === `${oldExe.name.toLowerCase()}.blockmap`
+                  );
+                  core.info(`Auto-resolved previous official release for Diff E2E: ${prevOfficial.tag_name} (${oldExe.name})`);
+                  core.setOutput('old_tag_name', prevOfficial.tag_name);
+                  core.setOutput('old_win_exe_url', oldExe.browser_download_url);
+                  core.setOutput('old_win_exe_name', oldExe.name);
+                  if (oldBlockmap) {
+                    core.setOutput('old_win_blockmap_url', oldBlockmap.browser_download_url);
+                  }
+                } else {
+                  core.info(`No lower official release found prior to ${release.tag_name}; differential-e2e-windows will skip cleanly.`);
+                }
+              } catch (e) {
+                core.warning(`Failed to auto-resolve previous official release for Diff E2E: ${e.message}`);
+              }
             }
 
             // macOS .dmg / .pkg / .zip (ARM64: Apple Silicon)
@@ -423,11 +518,11 @@ jobs:
   differential-e2e-windows:
     name: Differential Update E2E (Windows)
     needs: resolve-release
-    # 仅当旧版与新版安装包 URL 均已解析时才运行；缺任一版本则整 Job skip
+    # 仅当旧版（手动传入或自动解析上一正式版）与新版安装包 URL 均已解析时才运行；缺任一版本则整 Job skip
     if: |
-      always() &&
       needs.resolve-release.outputs.win_exe_url != '' &&
-      inputs.old_win_exe_url != ''
+      needs.resolve-release.outputs.old_win_exe_url != '' &&
+      (github.event_name == 'release' || github.event.inputs.platform_scope == 'windows-only' || github.event.inputs.platform_scope == 'all-platforms')
     runs-on: windows-latest
     timeout-minutes: 25
     steps:
@@ -455,14 +550,15 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Path "D:\diff-old" -Force | Out-Null
-          $oldUrl = "${{ inputs.old_win_exe_url }}"
-          $oldName = "${{ inputs.old_win_exe_name }}"
+          $oldUrl = "${{ needs.resolve-release.outputs.old_win_exe_url }}"
+          $oldName = "${{ needs.resolve-release.outputs.old_win_exe_name }}"
           if (-not $oldName) { $oldName = [System.IO.Path]::GetFileName(($oldUrl -split '\?')[0]) }
           if (-not $oldName) { $oldName = "old-firefly-setup.exe" }
-          Write-Host "Downloading OLD installer: $oldUrl -> D:\diff-old\$oldName"
+          Write-Host "Downloading OLD installer (${{ needs.resolve-release.outputs.old_tag_name }}): $oldUrl -> D:\diff-old\$oldName"
           curl.exe -L -s -S -f -o "D:\diff-old\$oldName" "$oldUrl"
           if ($LASTEXITCODE -ne 0) { throw "Failed to download OLD installer: $oldUrl" }
-          $oldBlockmapUrl = "$oldUrl.blockmap"
+          $oldBlockmapUrl = "${{ needs.resolve-release.outputs.old_win_blockmap_url }}"
+          if (-not $oldBlockmapUrl) { $oldBlockmapUrl = "$oldUrl.blockmap" }
           Write-Host "Attempting OLD blockmap: $oldBlockmapUrl"
           curl.exe -L -s -S -f -o "D:\diff-old\$oldName.blockmap" "$oldBlockmapUrl"
           if ($LASTEXITCODE -ne 0) {
@@ -477,24 +573,36 @@ jobs:
           New-Item -ItemType Directory -Path "D:\diff-new" -Force | Out-Null
           $newUrl = "${{ needs.resolve-release.outputs.win_exe_url }}"
           $newName = "${{ needs.resolve-release.outputs.win_exe_name }}"
-          Write-Host "Downloading NEW installer: $newUrl -> D:\diff-new\$newName"
+          Write-Host "Downloading NEW installer (${{ needs.resolve-release.outputs.tag_name }}): $newUrl -> D:\diff-new\$newName"
           curl.exe -L -s -S -f -o "D:\diff-new\$newName" "$newUrl"
           if ($LASTEXITCODE -ne 0) { throw "Failed to download NEW installer: $newUrl" }
 
-          $newBlockmapUrl = "$newUrl.blockmap"
+          $newBlockmapUrl = "${{ needs.resolve-release.outputs.win_blockmap_url }}"
+          if (-not $newBlockmapUrl) { $newBlockmapUrl = "$newUrl.blockmap" }
           Write-Host "Downloading NEW blockmap: $newBlockmapUrl"
           curl.exe -L -s -S -f -o "D:\diff-new\$newName.blockmap" "$newBlockmapUrl"
           if ($LASTEXITCODE -ne 0) { throw "NEW blockmap missing at $newBlockmapUrl - differential gate cannot run" }
 
-          # 同步拉取同目录渠道清单（cn.yml / latest.yml），供计量服务器响应 electron-updater 元数据请求
-          $cleanUrl = ($newUrl -split '\?')[0]
-          $baseUrl = $cleanUrl.Substring(0, $cleanUrl.LastIndexOf('/'))
-          foreach ($yml in @("cn.yml", "latest.yml")) {
-            $ymlUrl = "$baseUrl/$yml"
-            Write-Host "Attempting manifest: $ymlUrl"
-            curl.exe -L -s -S -f -o "D:\diff-new\$yml" "$ymlUrl"
+          # 优先下载 resolve-release 解析到的精确渠道清单 URL；缺失时回退同目录探测 cn.yml / latest.yml
+          $manifestUrl = "${{ needs.resolve-release.outputs.win_manifest_url }}"
+          $manifestName = "${{ needs.resolve-release.outputs.win_manifest_name }}"
+          if ($manifestUrl -and $manifestName) {
+            Write-Host "Downloading NEW manifest: $manifestUrl -> D:\diff-new\$manifestName"
+            curl.exe -L -s -S -f -o "D:\diff-new\$manifestName" "$manifestUrl"
             if ($LASTEXITCODE -ne 0) {
-              Remove-Item "D:\diff-new\$yml" -ErrorAction SilentlyContinue
+              Remove-Item "D:\diff-new\$manifestName" -ErrorAction SilentlyContinue
+            }
+          }
+          if (-not (Get-ChildItem "D:\diff-new\*.yml" -ErrorAction SilentlyContinue)) {
+            $cleanUrl = ($newUrl -split '\?')[0]
+            $baseUrl = $cleanUrl.Substring(0, $cleanUrl.LastIndexOf('/'))
+            foreach ($yml in @("cn.yml", "latest.yml")) {
+              $ymlUrl = "$baseUrl/$yml"
+              Write-Host "Attempting manifest fallback: $ymlUrl"
+              curl.exe -L -s -S -f -o "D:\diff-new\$yml" "$ymlUrl"
+              if ($LASTEXITCODE -ne 0) {
+                Remove-Item "D:\diff-new\$yml" -ErrorAction SilentlyContinue
+              }
             }
           }
 
@@ -1148,7 +1256,15 @@ jobs:
   publish-report:
     name: Publish Test Report & Summary
     needs:
-      [resolve-release, e2e-windows, e2e-linux-deb, e2e-linux-rpm, e2e-macos-arm64, e2e-macos-x64]
+      [
+        resolve-release,
+        e2e-windows,
+        differential-e2e-windows,
+        e2e-linux-deb,
+        e2e-linux-rpm,
+        e2e-macos-arm64,
+        e2e-macos-x64
+      ]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -1500,6 +1616,7 @@ jobs:
           echo "| 平台 / 环境 | 目标测试架构 | 执行状态 | 在线用例报告 (HTML) | 在线应用日志 (app.log) | 本地工件下载 |" >> $GITHUB_STEP_SUMMARY
           echo "| :--- | :--- | :--- | :--- | :--- | :--- |" >> $GITHUB_STEP_SUMMARY
           echo "| **Windows** | x64 (NSIS 安装) | ${{ needs.e2e-windows.result }} | [查看用例]($PAGES_BASE/reports/${{ github.run_id }}/windows/index.html) | [📄 app.log]($PAGES_BASE/reports/${{ github.run_id }}/windows/app.log) | \`playwright-report-windows\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| **Windows 差分升级** | ${{ needs.resolve-release.outputs.old_tag_name || 'N/A' }} ➔ ${{ needs.resolve-release.outputs.tag_name }} | ${{ needs.differential-e2e-windows.result }} | 见本地工件 | 见本地工件 | \`playwright-report-differential-windows\` |" >> $GITHUB_STEP_SUMMARY
           echo "| **Linux (DEB)** | x64/arm64 (DEB / Ubuntu) | ${{ needs.e2e-linux-deb.result }} | [查看用例]($PAGES_BASE/reports/${{ github.run_id }}/linux-deb/index.html) | [📄 app.log]($PAGES_BASE/reports/${{ github.run_id }}/linux-deb/app.log) | \`playwright-report-linux-deb\` |" >> $GITHUB_STEP_SUMMARY
           echo "| **Linux (RPM)** | x64/arm64 (RPM / Fedora) | ${{ needs.e2e-linux-rpm.result }} | [查看用例]($PAGES_BASE/reports/${{ github.run_id }}/linux-rpm/index.html) | [📄 app.log]($PAGES_BASE/reports/${{ github.run_id }}/linux-rpm/app.log) | \`playwright-report-linux-rpm\` |" >> $GITHUB_STEP_SUMMARY
           echo "| **macOS (Apple Silicon)** | ARM64 (DMG 挂载) | ${{ needs.e2e-macos-arm64.result }} | [查看用例]($PAGES_BASE/reports/${{ github.run_id }}/macos-arm64/index.html) | [📄 app.log]($PAGES_BASE/reports/${{ github.run_id }}/macos-arm64/app.log) | \`playwright-report-macos-arm64\` |" >> $GITHUB_STEP_SUMMARY
@@ -1516,9 +1633,18 @@ jobs:
   trigger-marketing-deploy:
     name: 触发官网全渠道发版
     needs:
-      [resolve-release, e2e-windows, e2e-linux-deb, e2e-linux-rpm, e2e-macos-arm64, e2e-macos-x64]
+      [
+        resolve-release,
+        e2e-windows,
+        differential-e2e-windows,
+        e2e-linux-deb,
+        e2e-linux-rpm,
+        e2e-macos-arm64,
+        e2e-macos-x64
+      ]
     if: |
       needs.e2e-windows.result == 'success' &&
+      (needs.differential-e2e-windows.result == 'success' || needs.differential-e2e-windows.result == 'skipped') &&
       needs.e2e-linux-deb.result == 'success' &&
       needs.e2e-linux-rpm.result == 'success' &&
       needs.e2e-macos-arm64.result == 'success' &&

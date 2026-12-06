@@ -92,6 +92,40 @@ export class AutoUpdateService {
   private readonly GITHUB_REPO = 'firefly-ai-folder-desktop'
   private readonly PROBE_TIMEOUT_MS = 5000
 
+  /**
+   * 仅在测试/E2E 环境下允许通过 FIREFLY_UPDATE_FEED_URL 指向本地回环地址（127.0.0.1 / localhost），
+   * 用于差分更新计量服务器端到端验证；生产态或任何非回环 URL 一律拒绝并回退官方 R2_BASE_URL。
+   */
+  private resolveLocalFeedOverride(): string | null {
+    if (!isTestEnvironment()) {
+      return null
+    }
+    const raw = (process.env.FIREFLY_UPDATE_FEED_URL || '').trim()
+    if (!raw) {
+      return null
+    }
+    try {
+      const parsed = new URL(raw)
+      const isLoopback =
+        parsed.protocol === 'http:' &&
+        (parsed.hostname === '127.0.0.1' || parsed.hostname === 'localhost')
+      if (!isLoopback) {
+        logger.warn(
+          LogCategory.SYSTEM,
+          `[AutoUpdater] 拒绝非本地回环的 FIREFLY_UPDATE_FEED_URL: ${raw}`
+        )
+        return null
+      }
+      return raw.replace(/\/+$/, '')
+    } catch {
+      return null
+    }
+  }
+
+  private resolveR2BaseUrl(): string {
+    return this.resolveLocalFeedOverride() ?? this.R2_BASE_URL
+  }
+
   private pollTimer: NodeJS.Timeout | null = null
   private readonly POLL_INTERVAL_MS = 4 * 60 * 60 * 1000 // 4 小时轮询一次
 
@@ -188,12 +222,21 @@ export class AutoUpdateService {
    */
   public initialize(): void {
     if (isTestEnvironment()) {
-      // P1-17：测试环境短路——仍标记已初始化并显式上报，使测试侧能观测到状态机存在
+      // P1-17：测试环境短路——仍标记已初始化并显式上报，使测试侧能观测到状态机存在；
+      // 当显式注入本地回环 FIREFLY_UPDATE_FEED_URL（如差分 E2E）时，仅绑定 updater 事件监听器以支持 IPC 驱动验证。
       this.isInitialized = true
-      logger.info(
-        LogCategory.SYSTEM,
-        '[AutoUpdater] 测试环境短路：已标记 isInitialized=true（跳过真实初始化）'
-      )
+      if (this.resolveLocalFeedOverride()) {
+        this.ensureUpdaterInitialized()
+        logger.info(
+          LogCategory.SYSTEM,
+          '[AutoUpdater] E2E 本地回环更新源模式：已绑定 updater 事件监听器（跳过后台定时轮询）'
+        )
+      } else {
+        logger.info(
+          LogCategory.SYSTEM,
+          '[AutoUpdater] 测试环境短路：已标记 isInitialized=true（跳过真实初始化）'
+        )
+      }
       return
     }
     if (this.isInitialized) {
@@ -336,10 +379,11 @@ export class AutoUpdateService {
         return
       }
       if (track === 'r2') {
+        const baseUrl = this.resolveR2BaseUrl()
         const targetUrl =
           feedBasePath && AutoUpdateService.isSafeFeedBasePath(feedBasePath)
-            ? `${this.R2_BASE_URL}/${feedBasePath}`
-            : this.R2_BASE_URL
+            ? `${baseUrl}/${feedBasePath}`
+            : baseUrl
         updater.setFeedURL({
           provider: 'generic',
           url: targetUrl,
@@ -385,7 +429,7 @@ export class AutoUpdateService {
     // 附加时间戳防缓存参数，规避 CDN/边缘节点忽略 Cache-Control 返回陈旧指针（如 staging.json 滞留旧版本）
     const probeUrl =
       track === 'r2'
-        ? `${this.R2_BASE_URL}/${pointerFile}?t=${Date.now()}`
+        ? `${this.resolveR2BaseUrl()}/${pointerFile}?t=${Date.now()}`
         : `https://github.com/${this.GITHUB_OWNER}/${this.GITHUB_REPO}/releases`
 
     return new Promise<'alive' | 'missing' | 'down'>(resolve => {
@@ -564,7 +608,11 @@ export class AutoUpdateService {
       // 手动触发视为显式重试意愿：复位降级旗标并切回当前区域默认首选源，
       // 避免一次网络抖动/回源超时将客户端永久钉在全量+备用源（修复 P0-5）。
       if (manual) {
-        const preferredTrack: UpdateTrack = resolveAppRegion() === 'intl' ? 'github' : 'r2'
+        const preferredTrack: UpdateTrack = this.resolveLocalFeedOverride()
+          ? 'r2'
+          : resolveAppRegion() === 'intl'
+            ? 'github'
+            : 'r2'
         this.hasTriedFailover = false
         this.isFullDownloadFallback = false
         ;(updater as any).disableDifferentialDownload = !this.allowDifferentialCache
