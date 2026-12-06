@@ -387,34 +387,55 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
             )}
           </div>
 
-          {/* 右栏：粘贴规则、实时校验与样本预览 */}
+          {/* 右栏：外部助手粘贴解析 / 内部引擎直接预览 */}
           <div className="p-4 flex flex-col gap-3 min-h-0 overflow-y-auto">
             <div className="flex items-center justify-between gap-2 h-7 shrink-0">
               <span
                 className="font-medium text-foreground flex items-center gap-1.5 min-w-0"
-                title={t('粘贴结果并预览生效')}
+                title={activeChannel === 'external' ? t('粘贴结果并预览生效') : t('生成结果与预览')}
               >
                 <MaterialIcon icon="fact_check" className="text-sm text-primary shrink-0" />
-                <span className="truncate">{t('粘贴结果并预览生效')}</span>
+                <span className="truncate">
+                  {activeChannel === 'external' ? t('粘贴结果并预览生效') : t('生成结果与预览')}
+                </span>
               </span>
               {parseResult && !parseResult.parseError && (
                 <Badge
                   variant="outline"
-                  className="text-[10px] border-emerald-500/40 text-emerald-600 dark:text-emerald-400"
+                  className="text-[10px] border-emerald-500/40 text-emerald-600 dark:text-emerald-400 shrink-0"
                 >
                   {t('已识别规则')}
                 </Badge>
               )}
             </div>
 
-            <Textarea
-              data-testid="policy-import-textarea"
-              value={rawText}
-              onChange={e => setRawText(e.target.value)}
-              rows={8}
-              placeholder={t('在此粘贴助手返回的规则文本…')}
-              className="min-h-[168px] font-mono text-[11px] resize-none bg-background"
-            />
+            {activeChannel === 'external' ? (
+              <Textarea
+                data-testid="policy-import-textarea"
+                value={rawText}
+                onChange={e => setRawText(e.target.value)}
+                rows={8}
+                placeholder={t('在此粘贴助手返回的规则文本…')}
+                className="min-h-[168px] font-mono text-[11px] resize-none bg-background"
+              />
+            ) : (
+              !parseResult && (
+                <div
+                  data-testid="policy-engine-empty-preview"
+                  className="flex-1 min-h-[220px] rounded-xl border border-dashed border-border/70 bg-muted/15 flex flex-col items-center justify-center gap-2 p-6 text-center text-muted-foreground"
+                >
+                  <MaterialIcon icon="auto_awesome" className="text-2xl text-primary/50" />
+                  <div className="text-xs font-medium text-foreground/80">
+                    {generating ? t('正在由当前引擎生成目录规则…') : t('等待生成目录规则')}
+                  </div>
+                  <div className="text-[11px] leading-relaxed max-w-[260px]">
+                    {t(
+                      '点击左侧「开始生成规则」后，系统将自动解析命名格式、附加属性模板与分析重点并在此展示。'
+                    )}
+                  </div>
+                </div>
+              )
+            )}
 
             {parseResult?.parseError && (
               <div

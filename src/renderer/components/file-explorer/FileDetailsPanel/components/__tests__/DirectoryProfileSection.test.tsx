@@ -280,6 +280,11 @@ describe('Ticket 04: 属性面板四模块、五态 UX 与双通道规则弹窗'
     expect(screen.getByTestId('policy-date-duplication-warning')).toBeDefined()
     expect(screen.getByTestId('policy-template-preview')).toBeDefined()
 
+    // 切到「当前引擎直出」时隐藏原始 JSON 粘贴框，直接展示解析后的字段预览卡片
+    fireEvent.click(screen.getByText('当前引擎直出'))
+    expect(screen.queryByTestId('policy-import-textarea')).toBeNull()
+    expect(screen.getByTestId('policy-template-preview')).toBeDefined()
+
     // 保存所选规则 -> 调用 updateDirectoryContextAnalysis
     fireEvent.click(screen.getByTestId('policy-import-apply-btn'))
     await waitFor(() => {
