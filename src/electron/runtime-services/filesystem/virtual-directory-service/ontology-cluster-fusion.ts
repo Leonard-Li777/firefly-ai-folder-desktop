@@ -1,3 +1,12 @@
+/**
+ * @doc-anchor: docs/specs/ontology-vector-unified-tag-clustering-spec.md#23-slice-3p1--本体与聚类物理合一同域本体原型锚定同名簇无损归并与聚类后统一竞争吸附
+ *
+ * 架构边界说明（TODO #152 评估结论）：
+ * 专有向量聚类核（HAC / 稀疏 k-NN / 四视图距离 / 二轮门禁吸收）已归属 `apps/omni/omni-pro`；
+ * 本模块承载 Desktop SQLite 运行时快照（`pan_cluster_snapshots` / `user_cluster_overrides`）与
+ * `DimensionTag` 维度树装配胶水层，强依赖同目录 `pan-cluster-persistence.ts` 与 `tag-tree-query-path-utils.ts`，
+ * 故与同域持久化服务共置，避免倒置依赖 `pro/` 反向引用 Desktop SQLite 细节。
+ */
 import { logger, LogCategory, type MediaDomain } from '@firefly/shared'
 import type { DimensionGroup, DimensionTag } from '@firefly/types'
 import { normalizeCodePath } from './tag-tree-query-path-utils'
