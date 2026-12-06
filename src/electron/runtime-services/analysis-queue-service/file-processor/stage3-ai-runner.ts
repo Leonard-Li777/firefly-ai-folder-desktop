@@ -156,31 +156,27 @@ export async function runStage3SerialAiPhase(params: {
   const effectiveParams = workspaceCtx.effectiveConfig.effectiveParams
   const capabilities = workspaceCtx.effectiveConfig.capabilities
   let directoryContext: any = null
+  let directoryContextAnchor: import('@firefly/types').DirectoryContextAnchor | null = null
 
-  // ========== 目录上下文获取（CPU 阶段已结束，AI 阶段尚未开始） ==========
-  // 位置约束（架构约定，勿移入 CPU 阶段）：
-  //   - 必须在 stage2 内容提取完成之后：CPU 阶段不依赖任何目录级语义
-  //   - 必须在 AI 阶段（stage3/4）推理之前：维度分析与智能命名需要目录上下文作为输入
-  // 本处覆盖串行流水线（phase === 'all'）路径；并行流水线由 phase === 'gpu' 分支自行获取。
-  // 执行到此必然是 quick_name / full 模式（simple 模式已在上方 return，不执行 AI 阶段）。
+  // ========== 目录上下文与语境锚点获取（CPU 阶段已结束，AI 阶段尚未开始） ==========
+  // ADR-0086：彻底移除前置同步 LLM 目录分析，改以直接父目录同 file_group 语境锚点 + 生效规则现拼
   try {
     const parentDir = path.dirname(filePath)
-    directoryContext = await resolveEffectiveDirectoryContextForInference(
-      parentDir,
-      host.analyzeDirectoryContext
-    )
-    if (directoryContext) {
-      logger.debug(LogCategory.ANALYSIS_QUEUE, `[目录上下文] 预获取目录上下文成功: ${parentDir}`)
-    } else {
-      logger.debug(
-        LogCategory.ANALYSIS_QUEUE,
-        `[目录上下文] 目录上下文暂不可用（将跳过目录维度增强）: ${parentDir}`
-      )
+    const resolvedDirCtx = await resolveEffectiveDirectoryContextForInference(parentDir, {
+      filePath,
+      magikaCategory,
+      workspaceRootPath: rootWorkspaceDir?.path,
+      locale: language
+    })
+    directoryContext = resolvedDirCtx.effectiveConfig
+    directoryContextAnchor = resolvedDirCtx.anchor
+    if (directoryContext || directoryContextAnchor) {
+      logger.debug(LogCategory.ANALYSIS_QUEUE, `[目录上下文] 预获取目录语境锚点成功: ${parentDir}`)
     }
   } catch (dirCtxError) {
     logger.warn(
       LogCategory.ANALYSIS_QUEUE,
-      `[目录上下文] 预获取目录上下文失败（不影响文件分析）: ${filePath}`,
+      `[目录上下文] 预获取目录语境锚点失败（不影响文件分析）: ${filePath}`,
       dirCtxError
     )
   }
@@ -201,6 +197,7 @@ export async function runStage3SerialAiPhase(params: {
       {
         language,
         directoryContext,
+        directoryContextAnchor,
         magikaCategory,
         isSpeedy,
         initialStage,
@@ -227,6 +224,7 @@ export async function runStage3SerialAiPhase(params: {
       {
         language,
         directoryContext,
+        directoryContextAnchor,
         magikaCategory,
         isSpeedy,
         initialStage,

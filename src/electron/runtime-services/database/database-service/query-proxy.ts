@@ -307,10 +307,28 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
     }
 
     const now = new Date().toISOString()
+    let canonicalDirPath = dirPath
+    try {
+      canonicalDirPath = fs.realpathSync.native(dirPath)
+    } catch {
+      // 虚拟测试路径或尚未落盘路径回退原路径
+    }
     const stmt = this._db!.prepare(
-      `INSERT INTO workspace_directories (workspace_id, path, name, created_at, modified_at) VALUES (?, ?, ?, ?, ?)`
+      `INSERT OR IGNORE INTO workspace_directories (workspace_id, path, name, created_at, modified_at) VALUES (?, ?, ?, ?, ?)`
     )
-    const result = stmt.run(workspaceId, dirPath, path.basename(dirPath), now, now)
+    const result = stmt.run(
+      workspaceId,
+      canonicalDirPath,
+      path.basename(canonicalDirPath) || canonicalDirPath,
+      now,
+      now
+    )
+    if (result.changes === 0) {
+      const existingRow = this._db!.prepare(
+        'SELECT id FROM workspace_directories WHERE path = ? COLLATE NOCASE'
+      ).get(canonicalDirPath) as { id: number } | undefined
+      if (existingRow) return existingRow.id
+    }
     return Number(result.lastInsertRowid)
   }
 
@@ -1060,8 +1078,7 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
 
         // 2. 检查已有的工作区文件
         const existing = getExistingStmt.get(workspaceId, filePath) as
-          | { file_fingerprint: string | null; is_analyzed: number }
-          | undefined
+          { file_fingerprint: string | null; is_analyzed: number } | undefined
 
         const fileFingerprint = existing?.file_fingerprint || null
 
@@ -1975,8 +1992,7 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
 
             // 1. 优先从 workspace_files 按 id 查询指纹与路径（前端文件列表的主标识通常为 workspace_files.id）
             const wfRow = selectWfByIdStmt.get(fileId) as
-              | { file_fingerprint: string; path?: string }
-              | undefined
+              { file_fingerprint: string; path?: string } | undefined
 
             if (wfRow?.file_fingerprint) {
               fp = wfRow.file_fingerprint
@@ -1984,15 +2000,13 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
             } else {
               // 2. 尝试作为 file_fingerprint 字符串本身查询（files 表无 path，只能取指纹）
               const fpRow = selectFilesByFpStmt.get(fileId) as
-                | { file_fingerprint: string }
-                | undefined
+                { file_fingerprint: string } | undefined
               if (fpRow?.file_fingerprint) {
                 fp = fpRow.file_fingerprint
               } else {
                 // 3. 尝试作为 workspace_files 路径查询（UI 侧 fileIds 可能退化为 f.path）
                 const pathRow = selectWfByPathStmt.get(fileId) as
-                  | { file_fingerprint: string; path?: string }
-                  | undefined
+                  { file_fingerprint: string; path?: string } | undefined
                 if (pathRow?.file_fingerprint) {
                   fp = pathRow.file_fingerprint
                   filePath = pathRow.path
@@ -2013,8 +2027,7 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
             if (!fileCategory && fp) {
               try {
                 const fRow = selectFilesByFpStmt.get(fp) as
-                  | { extension?: string; file_group?: string }
-                  | undefined
+                  { extension?: string; file_group?: string } | undefined
                 if (fRow) {
                   fileCategory = fRow.file_group
                   fileExtension = fRow.extension
@@ -2950,8 +2963,7 @@ export class DatabaseQueryProxyMixin extends DatabaseInitMixin {
       }
 
       const existing = existingStmt.get(workspaceId, input.filePath) as
-        | { id: number; file_fingerprint: string | null; is_analyzed: number }
-        | undefined
+        { id: number; file_fingerprint: string | null; is_analyzed: number } | undefined
 
       // skipHash：复用既有有效指纹，绝不传 null 抹掉
       if (input.skipHash) fingerprint = existing?.file_fingerprint ?? null

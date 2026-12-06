@@ -200,7 +200,9 @@ export class DatabaseInitMixin extends DatabaseMigrationMixin {
     const previousLanguage = this.currentLanguage
     this.currentLanguage = language
     const isE2E = process.env.FF_E2E_MODE === '1'
-    const targetRegion: AppRegion | undefined = isE2E ? region : (region ?? requireConfirmedRegion())
+    const targetRegion: AppRegion | undefined = isE2E
+      ? region
+      : (region ?? requireConfirmedRegion())
 
     this.initPromise = (async () => {
       try {
@@ -277,6 +279,7 @@ export class DatabaseInitMixin extends DatabaseMigrationMixin {
           throw new Error(`SQLite 外键约束启用失败: PRAGMA foreign_keys = ${fkStatus}`)
         }
         this._db.pragma(`busy_timeout = ${config.pragma.busy_timeout ?? 5000}`)
+        this._db.pragma('case_sensitive_like = OFF')
         // [Issue 04 Step 5 / R2-8] WAL 自动 checkpoint（页阈值）与文件大小上限，防主库 WAL 无界增长。
         if (typeof config.pragma.wal_autocheckpoint === 'number') {
           this._db.pragma(`wal_autocheckpoint = ${config.pragma.wal_autocheckpoint}`)

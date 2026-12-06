@@ -303,8 +303,14 @@ export class DirectoryProfiler {
   /**
    * 异步广度优先遍历嗅探目录扩展名分布 (带硬超时竞速防护)
    */
-  async profileDirectory(targetPath: string): Promise<DirectoryProfileResult> {
+  async profileDirectory(
+    targetPath: string,
+    overrideOptions?: { maxDepth?: number; maxFiles?: number; timeBudgetMs?: number }
+  ): Promise<DirectoryProfileResult> {
     const startTime = Date.now()
+    const maxDepth = overrideOptions?.maxDepth ?? this.maxDepth
+    const maxFiles = overrideOptions?.maxFiles ?? this.maxFiles
+    const timeBudgetMs = overrideOptions?.timeBudgetMs ?? this.timeBudgetMs
     const extensionCounts = new Map<string, number>()
     const rawStemFrequency = new Map<string, number>()
 
@@ -321,7 +327,7 @@ export class DirectoryProfiler {
     let hitTimeBudget = false
     const sampledSubDirNames: string[] = []
     const subtreeSampledCounts = new Map<string, number>()
-    let perSubtreeQuota = this.maxFiles
+    let perSubtreeQuota = maxFiles
 
     // 内部实际执行遍历的异步任务
     const traverseTask = async (): Promise<void> => {
@@ -331,10 +337,10 @@ export class DirectoryProfiler {
       let filesProcessedSinceYield = 0
 
       while (queue.length > 0) {
-        if (totalSampled >= this.maxFiles) {
+        if (totalSampled >= maxFiles) {
           break
         }
-        if (Date.now() - startTime >= this.timeBudgetMs) {
+        if (Date.now() - startTime >= timeBudgetMs) {
           hitTimeBudget = true
           break
         }
@@ -374,16 +380,13 @@ export class DirectoryProfiler {
             }
           }
           if (validTopLevelSubDirs >= 2) {
-            perSubtreeQuota = Math.max(
-              40,
-              Math.floor(this.maxFiles / Math.min(validTopLevelSubDirs, 6))
-            )
+            perSubtreeQuota = Math.max(40, Math.floor(maxFiles / Math.min(validTopLevelSubDirs, 6)))
           }
         }
 
         for (const entry of entries) {
-          if (totalSampled >= this.maxFiles) break
-          if (Date.now() - startTime >= this.timeBudgetMs) {
+          if (totalSampled >= maxFiles) break
+          if (Date.now() - startTime >= timeBudgetMs) {
             hitTimeBudget = true
             break
           }
@@ -395,7 +398,7 @@ export class DirectoryProfiler {
             await new Promise(r => setImmediate(r))
           }
 
-          // 符号链接一律跳过，防止目录循环与网络映射死锁
+          // 符号链接 / Windows Reparse Point 一律跳过，防止目录循环与网络映射死锁
           if (entry.isSymbolicLink()) {
             continue
           }
@@ -407,7 +410,7 @@ export class DirectoryProfiler {
               continue
             }
             // 深度未超限且队列未暴涨则推入 BFS 队列下一层
-            if (current.depth < this.maxDepth && queue.length < 1000) {
+            if (current.depth < maxDepth && queue.length < 1000) {
               queue.push({
                 dirPath: path.join(current.dirPath, entry.name),
                 depth: current.depth + 1,
@@ -486,7 +489,7 @@ export class DirectoryProfiler {
       setTimeout(() => {
         hitTimeBudget = true
         resolve()
-      }, this.timeBudgetMs + 10)
+      }, timeBudgetMs + 10)
     })
 
     try {
@@ -622,10 +625,13 @@ export class DirectoryProfilerService {
   }
 
   /**
-   * 快速嗅探目录画像
+   * 快速嗅探目录画像（支持按调用方覆写时间盒与采样上限）
    */
-  async probeProfile(dirPath: string): Promise<DirectoryProfileResult> {
-    return this.profiler.profileDirectory(dirPath)
+  async probeProfile(
+    dirPath: string,
+    options?: { maxDepth?: number; maxFiles?: number; timeBudgetMs?: number }
+  ): Promise<DirectoryProfileResult> {
+    return this.profiler.profileDirectory(dirPath, options)
   }
 }
 

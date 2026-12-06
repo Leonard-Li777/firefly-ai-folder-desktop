@@ -214,6 +214,15 @@ export const organizeApi = {
     ipcRenderer.invoke('delete-file-tag', filePath, tagId),
   getDirectoryAnalysisResult: (dirPath: string) =>
     ipcRenderer.invoke('get-directory-analysis-result', dirPath),
+  getDirectoryProfileView: (
+    dirPath: string,
+    requestId: string
+  ): Promise<import('@firefly/types').DirectoryProfileResponse> =>
+    ipcRenderer.invoke('get-directory-profile-view', dirPath, requestId),
+  filterDirectoryFilesByTag: (
+    query: import('@firefly/types').DirectoryTagFilterQuery
+  ): Promise<import('@firefly/types').DirectoryTagFilterResponse> =>
+    ipcRenderer.invoke('filter-directory-files-by-tag', query),
 
   // 目录上下文分析
   analyzeDirectoryContext: (dirPath: string, force?: boolean): Promise<any> =>
@@ -242,6 +251,17 @@ export const organizeApi = {
     dirPath: string
   ): Promise<{ updatedCount: number; totalCount: number; success: boolean }> =>
     ipcRenderer.invoke('apply-directory-naming-template-to-files', dirPath),
+  countDirectoryNamingTemplateTargets: (dirPath: string): Promise<number> =>
+    ipcRenderer.invoke('count-directory-naming-template-targets', dirPath),
+  generateDirectoryPolicyPack: (
+    dirPath: string,
+    signalId: string
+  ): Promise<import('@firefly/types').DirectoryPolicyGenerateResponse> =>
+    ipcRenderer.invoke('generate-directory-policy-pack', dirPath, signalId),
+  cancelDirectoryPolicyGeneration: (
+    signalId: string
+  ): Promise<{ cancelled: boolean; deferred?: boolean }> =>
+    ipcRenderer.invoke('cancel-directory-policy-generation', signalId),
 
   // 文件系统操作
   readDirectory: (path: string): Promise<{ files: FileItem[]; directories: DirectoryItem[] }> =>
