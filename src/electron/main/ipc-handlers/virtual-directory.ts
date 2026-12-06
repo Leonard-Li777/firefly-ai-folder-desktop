@@ -1450,10 +1450,14 @@ export function registerVirtualDirectoryIPCHandlers() {
   // ADR-0086：通道 B 生成三合一目录规则包（受 LocalInferenceLease 二方仲裁）
   ipcMain.handle(
     'generate-directory-policy-pack',
-    async (_event, dirPath: string, signalId: string) => {
+    async (_event, dirPath: string, signalId: string, language?: string) => {
       const { generateDirectoryPolicyPack } =
         await import('../../runtime-services/filesystem/directory-policy-generator')
-      return await generateDirectoryPolicyPack(dirPath, signalId)
+      return await generateDirectoryPolicyPack(
+        dirPath,
+        signalId,
+        language ? { language } : undefined
+      )
     }
   )
 

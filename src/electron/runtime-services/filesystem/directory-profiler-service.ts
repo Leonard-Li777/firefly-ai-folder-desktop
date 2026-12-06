@@ -16,6 +16,7 @@ import {
   logger,
   extensionFromFileName,
   getFileCategory,
+  normalizeProfileCategoryKey,
   FileCategory,
   SHORTCUT_LINK_EXTENSIONS
 } from '@firefly/shared'
@@ -232,6 +233,8 @@ export interface DirectoryProfileStats {
   countsByExt?: Record<string, number>
   categoryCounts?: Record<string, number>
   topExtensions: Array<{ ext: string; count: number }>
+  /** 按扩展名均衡抽样的代表性文件名（带扩展名、不含路径） */
+  representativeFileNames?: string[]
   sampledFileNames?: SampledFileStemCount[]
   sampledSubDirNames?: string[]
   durationMs: number
@@ -313,6 +316,8 @@ export class DirectoryProfiler {
     const timeBudgetMs = overrideOptions?.timeBudgetMs ?? this.timeBudgetMs
     const extensionCounts = new Map<string, number>()
     const rawStemFrequency = new Map<string, number>()
+    // 每种文件类型使用蓄水池抽样，随机保留最多 5 条带扩展名代表性文件名
+    const reservoirByCategory = new Map<string, { items: string[]; seen: number }>()
 
     let docCount = 0
     let imageCount = 0
@@ -449,6 +454,18 @@ export class DirectoryProfiler {
             }
 
             const category = getFileCategory(fileName)
+            const catBucketKey = normalizeProfileCategoryKey(category)
+            const resBucket = reservoirByCategory.get(catBucketKey) || { items: [], seen: 0 }
+            resBucket.seen++
+            if (resBucket.items.length < 5) {
+              if (!resBucket.items.includes(fileName)) resBucket.items.push(fileName)
+            } else {
+              const randIdx = Math.floor(Math.random() * resBucket.seen)
+              if (randIdx < 5 && !resBucket.items.includes(fileName)) {
+                resBucket.items[randIdx] = fileName
+              }
+            }
+            reservoirByCategory.set(catBucketKey, resBucket)
 
             if (INSTALLER_EXTENSIONS.has(extNoDot)) {
               executableCount++
@@ -521,6 +538,12 @@ export class DirectoryProfiler {
       .sort((a, b) => b.count - a.count || a.stem.localeCompare(b.stem))
       .slice(0, 24)
 
+    // 汇总各文件类型随机抽样的代表性文件名（每类最多 5 条）
+    const representativeFileNames: string[] = []
+    for (const bucket of reservoirByCategory.values()) {
+      representativeFileNames.push(...bucket.items)
+    }
+
     const stats: DirectoryProfileStats = {
       totalSampled,
       docCount,
@@ -548,6 +571,7 @@ export class DirectoryProfiler {
       },
       topExtensions,
       sampledFileNames,
+      representativeFileNames,
       sampledSubDirNames,
       durationMs,
       hitTimeBudget

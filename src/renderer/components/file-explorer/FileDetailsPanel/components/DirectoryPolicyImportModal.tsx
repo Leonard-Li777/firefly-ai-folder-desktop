@@ -56,6 +56,7 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
   const [activeChannel, setActiveChannel] = useState<'external' | 'engine'>('external')
   const [rawText, setRawText] = useState(initialRawText || '')
   const [promptPreview, setPromptPreview] = useState('')
+  const [anonymizePrompt, setAnonymizePrompt] = useState(false)
   const [copied, setCopied] = useState(false)
   const [generating, setGenerating] = useState(false)
   const [stopping, setStopping] = useState(false)
@@ -85,12 +86,15 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
     else if (initialRawText) setRawText(initialRawText)
   }, [open, initialRawText, initialPack])
 
-  // 打开弹窗即异步构建左侧脱敏提示词预览（不含本地绝对路径）
+  // 打开弹窗或切换脱敏开关即异步构建左侧提示词预览（永不含本地绝对路径）
   useEffect(() => {
     if (!open) return
     let cancelled = false
     const snapshotView = profileView || createFallbackProfileView(dirPath)
-    buildDirectoryPolicyExternalPrompt({ profile: snapshotView }, activeLanguage || 'zh-CN')
+    buildDirectoryPolicyExternalPrompt(
+      { profile: snapshotView, anonymize: anonymizePrompt },
+      activeLanguage || 'zh-CN'
+    )
       .then(text => {
         if (!cancelled) setPromptPreview(text)
       })
@@ -98,7 +102,7 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
     return () => {
       cancelled = true
     }
-  }, [open, dirPath, profileView, activeLanguage])
+  }, [open, dirPath, profileView, activeLanguage, anonymizePrompt])
 
   useEffect(() => {
     if (!generating) {
@@ -134,7 +138,10 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
       let text = promptPreview
       if (!text) {
         text = await buildDirectoryPolicyExternalPrompt(
-          { profile: profileView || createFallbackProfileView(dirPath) },
+          {
+            profile: profileView || createFallbackProfileView(dirPath),
+            anonymize: anonymizePrompt
+          },
           activeLanguage || 'zh-CN'
         )
         setPromptPreview(text)
@@ -142,7 +149,11 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
       if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text)
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
-      toast.success(t('已复制目录概览与定制说明（不含本地绝对路径）'))
+      toast.success(
+        anonymizePrompt
+          ? t('已复制脱敏后的目录概览与定制说明')
+          : t('已复制目录概览与定制说明（不含本地绝对路径）')
+      )
     } catch {
       toast.error(t('复制失败，请稍后重试'))
     }
@@ -163,7 +174,11 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
     setGenerating(true)
     setStopping(false)
     try {
-      const res = await api.generateDirectoryPolicyPack(dirPath, signalId)
+      const res = await api.generateDirectoryPolicyPack(
+        dirPath,
+        signalId,
+        activeLanguage || 'zh-CN'
+      )
       if (res?.success && res.pack) setRawText(JSON.stringify(res.pack, null, 2))
       else setEngineError(mapPolicyEngineError(t, res?.errorCode))
     } catch {
@@ -246,17 +261,17 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
         </DialogHeader>
 
         <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-border/60 flex-1 min-h-0 overflow-hidden text-xs">
-          {/* 左栏：说明预览、复制按钮与外部助手入口 / 引擎直出 */}
-          <div className="p-4 flex flex-col gap-3 overflow-y-auto bg-muted/10">
+          {/* 左栏：说明预览、脱敏开关与复制按钮 / 引擎直出 */}
+          <div className="p-4 flex flex-col gap-3 min-h-0 overflow-hidden bg-muted/10">
             {activeChannel === 'external' ? (
               <>
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5 font-medium text-foreground">
-                    <MaterialIcon icon="description" className="text-sm text-primary" />
-                    <span>{t('定制说明与目录概览')}</span>
-                    <Badge variant="secondary" className="text-[10px] font-normal px-1.5 py-0">
-                      {t('已脱敏')}
-                    </Badge>
+                <div className="flex items-center justify-between gap-2 h-7 shrink-0">
+                  <div
+                    className="flex items-center gap-1.5 font-medium text-foreground min-w-0"
+                    title={t('定制说明与目录概览')}
+                  >
+                    <MaterialIcon icon="description" className="text-sm text-primary shrink-0" />
+                    <span className="truncate">{t('定制说明与目录概览')}</span>
                   </div>
                   <Button
                     type="button"
@@ -264,19 +279,37 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
                     variant={copied ? 'secondary' : 'default'}
                     onClick={handleCopyExternalGuide}
                     data-testid="policy-copy-prompt-btn"
-                    className="h-7 px-2.5 text-xs gap-1"
+                    className="h-7 px-2.5 text-xs gap-1 shrink-0 whitespace-nowrap"
                   >
                     <MaterialIcon icon={copied ? 'check' : 'content_copy'} className="text-xs" />
                     {copied ? t('已复制') : t('一键复制')}
                   </Button>
                 </div>
 
-                <pre
-                  data-testid="policy-prompt-preview"
-                  className="h-[340px] overflow-y-auto rounded-xl border border-border/60 bg-background/90 p-3 text-[11px] leading-relaxed whitespace-pre-wrap text-foreground/85 font-sans"
+                <label
+                  className="flex items-center gap-1.5 text-[11px] text-muted-foreground hover:text-foreground cursor-pointer select-none min-w-0 shrink-0"
+                  title={t('脱敏，移除文件名（会降低AI对工作目录的理解）')}
                 >
-                  {promptPreview || t('正在准备目录概览说明…')}
-                </pre>
+                  <input
+                    type="checkbox"
+                    data-testid="policy-anonymize-checkbox"
+                    checked={anonymizePrompt}
+                    onChange={e => setAnonymizePrompt(e.target.checked)}
+                    className="rounded border-border accent-primary h-3.5 w-3.5 cursor-pointer shrink-0"
+                  />
+                  <span className="truncate">
+                    {t('脱敏，移除文件名（会降低AI对工作目录的理解）')}
+                  </span>
+                </label>
+
+                <div className="relative flex-1 min-h-[260px]">
+                  <pre
+                    data-testid="policy-prompt-preview"
+                    className="absolute inset-0 overflow-y-auto rounded-xl border border-border/60 bg-background/90 p-3 text-[11px] leading-relaxed whitespace-pre-wrap text-foreground/85 font-sans"
+                  >
+                    {promptPreview || t('正在准备目录概览说明…')}
+                  </pre>
+                </div>
               </>
             ) : (
               <div className="flex flex-col gap-3">
@@ -354,31 +387,55 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
             )}
           </div>
 
-          {/* 右栏：粘贴规则、实时校验与样本预览 */}
-          <div className="p-4 flex flex-col gap-3 overflow-y-auto">
-            <div className="flex items-center justify-between">
-              <span className="font-medium text-foreground flex items-center gap-1.5">
-                <MaterialIcon icon="fact_check" className="text-sm text-primary" />
-                {t('粘贴结果并预览生效')}
+          {/* 右栏：外部助手粘贴解析 / 内部引擎直接预览 */}
+          <div className="p-4 flex flex-col gap-3 min-h-0 overflow-y-auto">
+            <div className="flex items-center justify-between gap-2 h-7 shrink-0">
+              <span
+                className="font-medium text-foreground flex items-center gap-1.5 min-w-0"
+                title={activeChannel === 'external' ? t('粘贴结果并预览生效') : t('生成结果与预览')}
+              >
+                <MaterialIcon icon="fact_check" className="text-sm text-primary shrink-0" />
+                <span className="truncate">
+                  {activeChannel === 'external' ? t('粘贴结果并预览生效') : t('生成结果与预览')}
+                </span>
               </span>
               {parseResult && !parseResult.parseError && (
                 <Badge
                   variant="outline"
-                  className="text-[10px] border-emerald-500/40 text-emerald-600 dark:text-emerald-400"
+                  className="text-[10px] border-emerald-500/40 text-emerald-600 dark:text-emerald-400 shrink-0"
                 >
                   {t('已识别规则')}
                 </Badge>
               )}
             </div>
 
-            <Textarea
-              data-testid="policy-import-textarea"
-              value={rawText}
-              onChange={e => setRawText(e.target.value)}
-              rows={8}
-              placeholder={t('在此粘贴助手返回的规则文本…')}
-              className="min-h-[168px] font-mono text-[11px] resize-none bg-background"
-            />
+            {activeChannel === 'external' ? (
+              <Textarea
+                data-testid="policy-import-textarea"
+                value={rawText}
+                onChange={e => setRawText(e.target.value)}
+                rows={8}
+                placeholder={t('在此粘贴助手返回的规则文本…')}
+                className="min-h-[168px] font-mono text-[11px] resize-none bg-background"
+              />
+            ) : (
+              !parseResult && (
+                <div
+                  data-testid="policy-engine-empty-preview"
+                  className="flex-1 min-h-[220px] rounded-xl border border-dashed border-border/70 bg-muted/15 flex flex-col items-center justify-center gap-2 p-6 text-center text-muted-foreground"
+                >
+                  <MaterialIcon icon="auto_awesome" className="text-2xl text-primary/50" />
+                  <div className="text-xs font-medium text-foreground/80">
+                    {generating ? t('正在由当前引擎生成目录规则…') : t('等待生成目录规则')}
+                  </div>
+                  <div className="text-[11px] leading-relaxed max-w-[260px]">
+                    {t(
+                      '点击左侧「开始生成规则」后，系统将自动解析命名格式、附加属性模板与分析重点并在此展示。'
+                    )}
+                  </div>
+                </div>
+              )
+            )}
 
             {parseResult?.parseError && (
               <div
