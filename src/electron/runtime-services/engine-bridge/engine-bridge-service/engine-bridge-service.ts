@@ -314,16 +314,16 @@ export class EngineBridgeService {
         const snap = this.getSnapshot()
         if (!snap.connected) return 'unknown'
         const status = snap.raw?.status
+        if (status === 'error') return 'error'
+        if (status === 'stopped' || status === 'stopping') return 'stopped'
         if (
-          engineSwappingCoordinator.isInSwapping() ||
+          engineSwappingCoordinator?.isInSwapping?.() ||
           Boolean(this.latestMetrics?.swapping?.isSwapping)
         ) {
           return 'swapping'
         }
         if (status === 'ready' || status === 'processing') return 'ready'
         if (status === 'starting') return 'starting'
-        if (status === 'stopped' || status === 'stopping') return 'stopped'
-        if (status === 'error') return 'error'
         return 'unknown'
       },
       isSwapping: () =>
