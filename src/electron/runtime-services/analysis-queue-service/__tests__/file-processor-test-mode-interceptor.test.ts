@@ -12,6 +12,10 @@ vi.mock('electron', () => ({
   BrowserWindow: {
     getAllWindows: vi.fn(() => [])
   },
+  powerMonitor: {
+    on: vi.fn(),
+    removeListener: vi.fn()
+  },
   ipcMain: { handle: vi.fn(), on: vi.fn() }
 }))
 
