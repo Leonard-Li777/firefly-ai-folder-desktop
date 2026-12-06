@@ -1,14 +1,14 @@
 {
   "schemaVersion": 2,
   "version": "4.0.2",
-  "shellBuildSha": "b5e8df0806ef4627c57961b59e63a4db0b65b6bc",
+  "shellBuildSha": "5abbe2c196112bfe4c9517c373f9d4fb50941541",
   "publicResourcesSha": "3c010d64bb5a68ce587ae16f9432bd8454842b35",
   "privateContentSha": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
   "privateResourcesCommitSha": "503c7a7e6182024956989774cfceff970cf352f5",
-  "releaseSnapshotId": "4.0.2-b5e8df08-503c7a7e",
+  "releaseSnapshotId": "4.0.2-5abbe2c1-503c7a7e",
   "bundledEngines": {
     "firefly-omni": "0.1.9",
     "firefly-ai-engine": "1.0.0"
   },
-  "builtAt": "2026-12-06T14:12:03.148Z"
+  "builtAt": "2026-12-06T19:08:42.795Z"
 }
