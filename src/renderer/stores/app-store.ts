@@ -21,6 +21,14 @@ export const useAppStore = create<AppState>(set => ({
   reset: () => set({ count: 0 })
 }))
 
+export interface ActiveTagCodeFilter {
+  scopedDirPath: string
+  tagCode: string
+  viaParentCode: string
+  codePath: string
+  displayName: string
+}
+
 /**
  * 文件浏览器状态接口
  */
@@ -30,6 +38,7 @@ interface FileExplorerState {
   selectedFiles: FileItem[]
   expandedDirectories: Set<string>
   currentPath: string
+  activeTagCodeFilter: ActiveTagCodeFilter | null
   loading: boolean
   error: string | null
   sortBy:
@@ -57,6 +66,8 @@ interface FileExplorerState {
   expandDirectory: (path: string) => void
   collapseDirectory: (path: string) => void
   setCurrentPath: (path: string) => void
+  setActiveTagCodeFilter: (filter: ActiveTagCodeFilter | null) => void
+  clearActiveTagCodeFilter: () => void
 
   // 排序操作
   setSortBy: (
@@ -96,6 +107,7 @@ export const useFileExplorerStore = create<FileExplorerState>((set, get) => ({
   selectedFiles: [],
   expandedDirectories: new Set(['/']),
   currentPath: '',
+  activeTagCodeFilter: null,
   loading: false,
   error: null,
   sortBy: 'name',
@@ -148,7 +160,9 @@ export const useFileExplorerStore = create<FileExplorerState>((set, get) => ({
       return { expandedDirectories: newExpanded }
     }),
 
-  setCurrentPath: currentPath => set({ currentPath }),
+  setCurrentPath: currentPath => set({ currentPath, activeTagCodeFilter: null }),
+  setActiveTagCodeFilter: activeTagCodeFilter => set({ activeTagCodeFilter }),
+  clearActiveTagCodeFilter: () => set({ activeTagCodeFilter: null }),
 
   setLoading: loading => set({ loading }),
   setError: error => set({ error }),
