@@ -228,6 +228,14 @@ export async function runStage1IdentityAndCache(params: {
           `[串行队列] 文件已处于 Stage ${initialStage} >= 2，跳过 CPU 提取，直接进入 GPU AI 阶段: ${item.name}`
         )
         if (phase === 'cpu') {
+          // 关键防护：runCPUProducer 在进入 processFile 前已将状态置为 analyzing(10%, stage 2)，
+          // 快速跳过 CPU 提取返回交接 GPU 时必须把状态复位为 pending(50%, stage 2)，
+          // 否则多条已跳过项会在 UI 上残留显示为「10% Stage 2 内容提取中 (Processing)」的假并行状态。
+          if (item.status !== 'completed') {
+            host.updateItemStatus(item.id, 'pending', 50, undefined, {
+              analysisStage: initialStage
+            })
+          }
           return {
             kind: 'terminal',
             cpuOutcome: { outcome: 'proceed', fingerprint: existingFp ?? '', cpuSkipped: true }

@@ -1904,7 +1904,7 @@
     "ko-KR": "중국 본토 버전",
     "$files": [
       "src/renderer/components/tier/ActivationCodeDialog.tsx(4553-4562)",
-      "src/renderer/components/tier/DeviceBindModal.tsx(36261-36270)"
+      "src/renderer/components/tier/DeviceBindModal.tsx(36352-36361)"
     ],
     "$id": 35363
   },
@@ -1920,7 +1920,7 @@
     "ko-KR": "국제 버전",
     "$files": [
       "src/renderer/components/tier/ActivationCodeDialog.tsx(5041-5048)",
-      "src/renderer/components/tier/DeviceBindModal.tsx(36622-36629)"
+      "src/renderer/components/tier/DeviceBindModal.tsx(36713-36720)"
     ],
     "$id": 35364,
     "$reviewed": {
@@ -1959,7 +1959,7 @@
     "ko-KR": "대상 지역 버전으로 전환하면 애플리케이션이 자동으로 다시 시작됩니다...",
     "$files": [
       "src/renderer/components/tier/ActivationCodeDialog.tsx(5768-5797)",
-      "src/renderer/components/tier/DeviceBindModal.tsx(37050-37079)"
+      "src/renderer/components/tier/DeviceBindModal.tsx(37141-37170)"
     ],
     "$id": 35366
   },
@@ -1975,7 +1975,7 @@
     "ko-KR": "오랫동안 자동으로 다시 시작되지 않으면 앱을 수동으로 닫았다가 다시 열어주세요.",
     "$files": [
       "src/renderer/components/tier/ActivationCodeDialog.tsx(5896-5924)",
-      "src/renderer/components/tier/DeviceBindModal.tsx(37154-37182)"
+      "src/renderer/components/tier/DeviceBindModal.tsx(37245-37273)"
     ],
     "$id": 35367
   },
@@ -2941,7 +2941,7 @@
     "de-DE": "Bitte geben Sie eine korrekt formatierte E-Mail-Adresse ein",
     "fr-FR": "Veuillez saisir une adresse e-mail correctement formatée",
     "ko-KR": "올바른 형식의 이메일 주소를 입력하세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(11206-11222)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(11297-11313)"],
     "$id": 32114,
     "$reviewed": {
       "ar-EG": "4b3d0920",
@@ -2966,7 +2966,7 @@
     "fr-FR": "Le code de vérification a été envoyé à votre adresse e-mail, veuillez le vérifier attentivement",
     "ko-KR": "인증번호가 귀하의 이메일로 전송되었습니다. 잘 확인해주세요.",
     "$files": [
-      "src/renderer/components/tier/DeviceBindModal.tsx(11466-11487)",
+      "src/renderer/components/tier/DeviceBindModal.tsx(11557-11578)",
       "src/renderer/components/tier/IntlDeviceBindModal.tsx(13971-13992)"
     ],
     "$id": 32115,
@@ -2992,7 +2992,7 @@
     "de-DE": "Kontoaktivierung erfolgreich! Die Freundschaftseinladungsbelohnung wurde an Ihr Konto gesendet",
     "fr-FR": "Activation du compte réussie ! La récompense de l'invitation d'ami a été envoyée sur votre compte",
     "ko-KR": "계정 활성화가 완료되었습니다! 친구 초대 보상이 귀하의 계정으로 전송되었습니다",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(13807-13832)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(13898-13923)"],
     "$id": 32117,
     "$reviewed": {
       "ar-EG": "f50680e6",
@@ -3016,7 +3016,7 @@
     "de-DE": "Die Kontoaktivierung war erfolgreich, aber {msg}",
     "fr-FR": "L'activation du compte a réussi, mais {msg}",
     "ko-KR": "계정 활성화에 성공했지만, {msg}",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(14067-14084)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(14158-14175)"],
     "$id": 32119,
     "$reviewed": {
       "ar-EG": "60651573",
@@ -3040,7 +3040,7 @@
     "de-DE": "Kontoaktivierung und Gerätebindung erfolgreich!",
     "fr-FR": "Activation du compte et liaison de l'appareil réussies !",
     "ko-KR": "계정 활성화 및 장치 바인딩이 완료되었습니다!",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(14151-14167)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(14242-14258)"],
     "$id": 32120,
     "$reviewed": {
       "ar-EG": "8b2a5e48",
@@ -3064,7 +3064,7 @@
     "de-DE": "Das Passwort ist falsch. Bitte überprüfen Sie die automatische Antwort des offiziellen Kontos",
     "fr-FR": "Le mot de passe est incorrect, veuillez vérifier la réponse automatique du compte officiel",
     "ko-KR": "비밀번호가 정확하지 않습니다. 공식 계정의 자동 답장을 확인해주세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(15666-15686)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(15757-15777)"],
     "$id": 32122,
     "$reviewed": {
       "ar-EG": "68ee5cdf",
@@ -3088,7 +3088,7 @@
     "de-DE": "Offizielle Kontobestätigung erfolgreich!",
     "fr-FR": "Vérification du compte officiel réussie !",
     "ko-KR": "공식 계정 인증에 성공했습니다!",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(15987-15999)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(16078-16090)"],
     "$id": 32123,
     "$reviewed": {
       "ar-EG": "e9e9523b",
@@ -3112,7 +3112,7 @@
     "de-DE": "Bitte geben Sie die korrekte gemeinsame E-Mail-Adresse ein",
     "fr-FR": "Veuillez saisir l'adresse e-mail commune correcte",
     "ko-KR": "올바른 일반 이메일 주소를 입력하세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(16391-16405)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(16482-16496)"],
     "$id": 32124,
     "$reviewed": {
       "ar-EG": "da95a4ec",
@@ -3136,7 +3136,7 @@
     "de-DE": "Bitte geben Sie den 6-stelligen E-Mail-Bestätigungscode ein",
     "fr-FR": "Veuillez saisir le code de vérification de l'e-mail à 6 chiffres",
     "ko-KR": "이메일 인증번호 6자리를 입력해주세요",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(16489-16505)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(16580-16596)"],
     "$id": 32125,
     "$reviewed": {
       "ar-EG": "2273b043",
@@ -3160,7 +3160,7 @@
     "de-DE": "E-Mail-Bindung erfolgreich!",
     "fr-FR": "Liaison par e-mail réussie !",
     "ko-KR": "이메일 바인딩에 성공했습니다!",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(16853-16864)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(16944-16955)"],
     "$id": 32126,
     "$reviewed": {
       "ar-EG": "0ebb100b",
@@ -3184,7 +3184,7 @@
     "de-DE": "Folgen Sie dem offiziellen Konto oder binden Sie Ihre E-Mail. · Schließen Sie die Kontoaktivierung ab",
     "fr-FR": "Suivez le compte officiel ou liez votre email · Terminez l'activation du compte",
     "ko-KR": "공식 계정을 팔로우하거나 이메일을 연결하세요 · 계정 활성화를 완료하세요",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(18388-18411)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(18479-18502)"],
     "$id": 32127,
     "$reviewed": {
       "ar-EG": "e3683d6c",
@@ -3208,7 +3208,7 @@
     "de-DE": "Folgen Sie dem offiziellen Konto · Schließen Sie die Kontoaktivierung ab",
     "fr-FR": "Suivre le compte officiel · Activation complète du compte",
     "ko-KR": "공식 계정 팔로우 · 계정 활성화 완료",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(18431-18449)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(18522-18540)"],
     "$id": 32128,
     "$reviewed": {
       "ar-EG": "ec1e7e4e",
@@ -3232,7 +3232,7 @@
     "de-DE": "Scannen Sie den WeChat-QR-Code, um sich anzumelden. · An den aktuellen Computer binden",
     "fr-FR": "Scannez le code QR WeChat pour vous connecter · Connectez-vous à l'ordinateur actuel",
     "ko-KR": "WeChat QR 코드를 스캔하여 로그인 · 현재 컴퓨터에 바인딩",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(18467-18486)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(18558-18577)"],
     "$id": 32129,
     "$reviewed": {
       "ar-EG": "4d6e0b54",
@@ -3256,7 +3256,7 @@
     "de-DE": "Wählen Sie eine beliebige Methode zum Aufrufen der Software und verpassen Sie keine weiteren wichtigen Upgrades und Vorteilsbenachrichtigungen",
     "fr-FR": "Choisissez n’importe quelle méthode pour accéder au logiciel et ne manquez aucune mise à niveau importante et notification d’avantages ultérieures",
     "ko-KR": "소프트웨어에 들어갈 방법을 선택하고 이후의 중요한 업그레이드 및 혜택 알림을 놓치지 마세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(18704-18735)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(18795-18826)"],
     "$id": 32130,
     "$reviewed": {
       "ar-EG": "c53118e0",
@@ -3280,7 +3280,7 @@
     "de-DE": "Folgen Sie dem offiziellen öffentlichen Konto, um das 4-stellige Passwort zu erhalten, und verpassen Sie keine wichtigen Upgrades und Wohlfahrtsbenachrichtigungen",
     "fr-FR": "Suivez le compte public officiel pour obtenir le mot de passe à 4 chiffres et ne manquez pas les mises à niveau importantes et les notifications d'assistance sociale",
     "ko-KR": "공식 공개 계정을 팔로우하여 4자리 비밀번호를 획득하고, 중요한 업그레이드 및 복지 알림을 놓치지 마세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(18755-18789)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(18846-18880)"],
     "$id": 32131,
     "$reviewed": {
       "ar-EG": "d7f25312",
@@ -3304,7 +3304,7 @@
     "de-DE": "Verwenden Sie WeChat, um den Miniprogrammcode zu scannen, und dasselbe Konto unterstützt die gemeinsame Nutzung von Vorteilen auf mehreren Geräten.",
     "fr-FR": "Utilisez WeChat pour scanner le code du mini-programme, et le même compte prend en charge le partage des avantages entre plusieurs appareils.",
     "ko-KR": "WeChat을 사용하여 미니 프로그램 코드를 스캔하면 동일한 계정으로 여러 장치 간에 혜택을 공유할 수 있습니다.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(18807-18838)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(18898-18929)"],
     "$id": 32132,
     "$reviewed": {
       "ar-EG": "450a61b5",
@@ -3328,7 +3328,7 @@
     "de-DE": "Generieren eines exklusiven WeChat-QR-Codes...",
     "fr-FR": "Génération d'un code QR exclusif WeChat...",
     "ko-KR": "위챗 전용 QR코드 생성중...",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(19495-19513)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(19586-19604)"],
     "$id": 32133,
     "$reviewed": {
       "ar-EG": "25f59a62",
@@ -3352,7 +3352,7 @@
     "de-DE": "Wiederholen",
     "fr-FR": "Réessayer",
     "ko-KR": "재시도",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(20153-20159)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(20244-20250)"],
     "$id": 32134,
     "$reviewed": {
       "ar-EG": "2e47b5f2",
@@ -3376,7 +3376,7 @@
     "de-DE": "Bindung des WeChat-Scancodes",
     "fr-FR": "Liaison du code de numérisation WeChat",
     "ko-KR": "WeChat 스캔 코드 바인딩",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(20550-20560)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(20641-20651)"],
     "$id": 32135,
     "$reviewed": {
       "ar-EG": "5176c88a",
@@ -3400,7 +3400,7 @@
     "de-DE": "Gerätebestätigungscode:",
     "fr-FR": "Code de vérification de l'appareil :",
     "ko-KR": "기기 인증 코드:",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(21096-21106)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(21187-21197)"],
     "$id": 32136,
     "$reviewed": {
       "ar-EG": "81745ea3",
@@ -3424,7 +3424,7 @@
     "de-DE": "Aktuellen Computer",
     "fr-FR": "Ordinateur actuel",
     "ko-KR": "현재 컴퓨터",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(21692-21700)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(21783-21791)"],
     "$id": 32137,
     "$reviewed": {
       "ar-EG": "25939407",
@@ -3449,7 +3449,7 @@
     "fr-FR": "Numéro de queue : ...",
     "ko-KR": "꼬리번호: ...",
     "$files": [
-      "src/renderer/components/tier/DeviceBindModal.tsx(21781-21792)",
+      "src/renderer/components/tier/DeviceBindModal.tsx(21872-21883)",
       "src/renderer/components/tier/DeviceEvictDialog.tsx(13024-13035)"
     ],
     "$id": 32138,
@@ -3475,7 +3475,7 @@
     "de-DE": "QR-Code aktualisieren",
     "fr-FR": "Actualiser le code QR",
     "ko-KR": "QR 코드 새로 고침",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(22528-22537)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(22619-22628)"],
     "$id": 32139,
     "$reviewed": {
       "ar-EG": "4374c441",
@@ -3499,7 +3499,7 @@
     "de-DE": "Folgen Sie dem offiziellen Konto und geben Sie das Passwort ein",
     "fr-FR": "Suivez le compte officiel et remplissez le mot de passe",
     "ko-KR": "공식 계정을 팔로우하고 비밀번호를 입력하세요",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(23941-23953)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(24032-24044)"],
     "$id": 32140,
     "$reviewed": {
       "ar-EG": "1c9ebac9",
@@ -3524,8 +3524,8 @@
     "fr-FR": "Code de vérification de l'e-mail",
     "ko-KR": "이메일 인증 코드",
     "$files": [
-      "src/renderer/components/tier/DeviceBindModal.tsx(24592-24601)",
-      "src/renderer/components/tier/DeviceBindModal.tsx(27845-27854)",
+      "src/renderer/components/tier/DeviceBindModal.tsx(24683-24692)",
+      "src/renderer/components/tier/DeviceBindModal.tsx(27936-27945)",
       "src/renderer/components/tier/IntlDeviceBindModal.tsx(24651-24660)"
     ],
     "$id": 32141,
@@ -3551,7 +3551,7 @@
     "de-DE": "Das Laden des QR-Codes ist fehlgeschlagen. Bitte suchen und folgen Sie „{name}“ auf WeChat",
     "fr-FR": "Échec du chargement du code QR, veuillez rechercher et suivre \"{name}\" sur WeChat",
     "ko-KR": "QR 코드 로드에 실패했습니다. WeChat에서 \"{name}\"를 검색하고 팔로우하세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(25245-25273)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(25336-25364)"],
     "$id": 32142,
     "$reviewed": {
       "ar-EG": "89fa9e3d",
@@ -3575,7 +3575,7 @@
     "de-DE": "{name} Offizieller Konto-QR-Code",
     "fr-FR": "{name} Code QR du compte officiel",
     "ko-KR": "{name} 공식 계정 QR 코드",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(25457-25473)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(25548-25564)"],
     "$id": 32143,
     "$reviewed": {
       "ar-EG": "e87518d9",
@@ -3599,7 +3599,7 @@
     "de-DE": "Scannen Sie den QR-Code auf WeChat, um „{name}“ zu folgen",
     "fr-FR": "Scannez le code QR sur WeChat pour suivre \"{name}\"",
     "ko-KR": "\"{name}\"를 팔로우하려면 WeChat에서 QR 코드를 스캔하세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(25922-25940)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(26013-26031)"],
     "$id": 32144,
     "$reviewed": {
       "ar-EG": "228f335b",
@@ -3623,7 +3623,7 @@
     "de-DE": "Klicken Sie anschließend auf „Private Nachricht“, um das 4-stellige Passwort in der Willkommensnachricht anzuzeigen (Sie können es auch erhalten, indem Sie im offiziellen Konto auf „Passwort“ antworten).",
     "fr-FR": "Après avoir suivi, cliquez sur : Message privé pour afficher le mot de passe à 4 chiffres dans le message de bienvenue (vous pouvez également l'obtenir en répondant « mot de passe » dans le compte officiel)",
     "ko-KR": "팔로우 후 비공개 메시지를 클릭하면 환영 메시지에 포함된 4자리 비밀번호를 확인할 수 있습니다. (공식 계정에서 \"비밀번호\"라고 답하여 비밀번호를 확인할 수도 있습니다.)",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(26090-26161)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(26181-26252)"],
     "$id": 32145,
     "$reviewed": {
       "ar-EG": "5d3ecf1a",
@@ -3647,7 +3647,7 @@
     "de-DE": "4-stelliges Passwort",
     "fr-FR": "Mot de passe à 4 chiffres",
     "ko-KR": "비밀번호 4자리",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(26402-26413)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(26493-26504)"],
     "$id": 32146,
     "$reviewed": {
       "ar-EG": "9ce8d600",
@@ -3671,7 +3671,7 @@
     "de-DE": "Geben Sie das 4-stellige Passwort für die offizielle Kontoantwort ein",
     "fr-FR": "Entrez le mot de passe à 4 chiffres pour la réponse du compte officiel",
     "ko-KR": "공식계정 답글 비밀번호 4자리를 입력해주세요",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(26659-26679)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(26750-26770)"],
     "$id": 32147,
     "$reviewed": {
       "ar-EG": "beadfef0",
@@ -3695,7 +3695,7 @@
     "de-DE": "Häufig verwendete E-Mails",
     "fr-FR": "E-mails couramment utilisés",
     "ko-KR": "자주 사용되는 이메일",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(27308-27316)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(27399-27407)"],
     "$id": 32148,
     "$reviewed": {
       "ar-EG": "eb738a90",
@@ -3719,7 +3719,7 @@
     "de-DE": "Zum Beispiel IhrName@qq.com / 163.com",
     "fr-FR": "Par exemple votrenom@qq.com / 163.com",
     "ko-KR": "예를 들어 yourname@qq.com / 163.com",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(27418-27450)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(27509-27541)"],
     "$id": 32149,
     "$reviewed": {
       "ar-EG": "dc504ab7",
@@ -3743,7 +3743,7 @@
     "de-DE": "6 Ziffern",
     "fr-FR": "6 chiffres",
     "ko-KR": "6자리",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(28044-28053)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(28135-28144)"],
     "$id": 32150,
     "$reviewed": {
       "ar-EG": "f925ca41",
@@ -3768,7 +3768,7 @@
     "fr-FR": "Renvoyer dans {count} secondes",
     "ko-KR": "{count}초 후에 다시 보내기",
     "$files": [
-      "src/renderer/components/tier/DeviceBindModal.tsx(28850-28866)",
+      "src/renderer/components/tier/DeviceBindModal.tsx(28941-28957)",
       "src/renderer/components/tier/IntlDeviceBindModal.tsx(25894-25910)"
     ],
     "$id": 32151,
@@ -3795,7 +3795,7 @@
     "fr-FR": "Obtenir le code de vérification",
     "ko-KR": "인증 코드 받기",
     "$files": [
-      "src/renderer/components/tier/DeviceBindModal.tsx(28941-28950)",
+      "src/renderer/components/tier/DeviceBindModal.tsx(29032-29041)",
       "src/renderer/components/tier/IntlDeviceBindModal.tsx(25989-25998)"
     ],
     "$id": 32152,
@@ -3822,7 +3822,7 @@
     "fr-FR": "Code d'invitation d'un ami (facultatif)",
     "ko-KR": "친구 초대 코드(선택)",
     "$files": [
-      "src/renderer/components/tier/DeviceBindModal.tsx(29447-29461)",
+      "src/renderer/components/tier/DeviceBindModal.tsx(29538-29552)",
       "src/renderer/components/tier/IntlDeviceBindModal.tsx(27303-27317)"
     ],
     "$id": 32153,
@@ -3848,7 +3848,7 @@
     "de-DE": "Diese Einheit hat bereits teilgenommen",
     "fr-FR": "Cette unité a déjà participé",
     "ko-KR": "이 단위는 이미 참여했습니다.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(29606-29616)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(29697-29707)"],
     "$id": 32154,
     "$reviewed": {
       "ar-EG": "3ec853f7",
@@ -3872,7 +3872,7 @@
     "de-DE": "Füllen Sie das Formular aus, um exklusive Prämien zu erhalten",
     "fr-FR": "Remplissez pour recevoir des récompenses exclusives",
     "ko-KR": "독점 보상을 받으려면 작성하세요",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(29743-29757)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(29834-29848)"],
     "$id": 32155,
     "$reviewed": {
       "ar-EG": "107749bc",
@@ -3896,7 +3896,7 @@
     "de-DE": "Diese Maschine hat bereits an der Freundschaftseinladung teilgenommen, sodass Sie diese nicht erneut ausfüllen müssen.",
     "fr-FR": "Cette machine a déjà participé à l'invitation d'ami, il n'est donc pas nécessaire de la remplir à nouveau.",
     "ko-KR": "이 기계는 이미 친구 초대에 참여했기 때문에 다시 입력할 필요가 없습니다.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(30025-30046)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(30116-30137)"],
     "$id": 32156,
     "$reviewed": {
       "ar-EG": "d547a88a",
@@ -3921,7 +3921,7 @@
     "fr-FR": "Facultatif : saisissez le code d'invitation à 8 ou 16 chiffres ou le lien d'invitation de votre ami.",
     "ko-KR": "선택사항: 친구의 8자리 또는 16자리 초대코드 또는 초대링크를 입력하세요.",
     "$files": [
-      "src/renderer/components/tier/DeviceBindModal.tsx(30070-30100)",
+      "src/renderer/components/tier/DeviceBindModal.tsx(30161-30191)",
       "src/renderer/components/tier/IntlDeviceBindModal.tsx(27478-27508)"
     ],
     "$id": 32157,
@@ -3948,7 +3948,7 @@
     "fr-FR": "Remplissez le code d'invitation d'ami et les deux parties recevront des récompenses Firefly supplémentaires",
     "ko-KR": "친구 초대 코드를 입력하면 양측 모두 추가 Firefly 보상을 받을 수 있습니다.",
     "$files": [
-      "src/renderer/components/tier/DeviceBindModal.tsx(30516-30540)",
+      "src/renderer/components/tier/DeviceBindModal.tsx(30607-30631)",
       "src/renderer/components/tier/IntlDeviceBindModal.tsx(27842-27866)"
     ],
     "$id": 32280,
@@ -3974,7 +3974,7 @@
     "de-DE": "Konto wird aktiviert...",
     "fr-FR": "Activation du compte...",
     "ko-KR": "계정 활성화 중...",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(31428-31441)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(31519-31532)"],
     "$id": 32159,
     "$reviewed": {
       "ar-EG": "d48ae76e",
@@ -3998,7 +3998,7 @@
     "de-DE": "Schließen Sie die Bindung ab und geben Sie die Software ein",
     "fr-FR": "Terminez la liaison et entrez dans le logiciel",
     "ko-KR": "바인딩 완료 및 소프트웨어 입력",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(31500-31513)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(31591-31604)"],
     "$id": 32160,
     "$reviewed": {
       "ar-EG": "289bd039",
@@ -4022,7 +4022,7 @@
     "de-DE": "Gehen Sie zurück und scannen Sie den Code erneut",
     "fr-FR": "Revenez en arrière et scannez à nouveau le code",
     "ko-KR": "돌아가서 코드를 다시 스캔하세요.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(32081-32091)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(32172-32182)"],
     "$id": 32161,
     "$reviewed": {
       "ar-EG": "b3cdff6d",
@@ -4046,7 +4046,7 @@
     "de-DE": "Bindung und Kontoaktivierung erfolgreich",
     "fr-FR": "Liaison et activation du compte réussies",
     "ko-KR": "바인딩 및 계정 활성화 성공",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(32591-32604)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(32682-32695)"],
     "$id": 32162,
     "$reviewed": {
       "ar-EG": "04fe3e99",
@@ -4070,7 +4070,7 @@
     "de-DE": "Mitgliedervermögen synchronisieren und in die Software eingeben...",
     "fr-FR": "Synchronisation des actifs des membres et saisie du logiciel...",
     "ko-KR": "회원 자산 동기화 및 소프트웨어 진입 중...",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(32690-32710)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(32781-32801)"],
     "$id": 32163,
     "$reviewed": {
       "ar-EG": "fb2a6bf8",
@@ -4095,7 +4095,7 @@
     "fr-FR": "Remplacement de l'appareil réussi, connexion terminée !",
     "ko-KR": "기기 교체 성공, 로그인 완료!",
     "$files": [
-      "src/renderer/components/tier/DeviceBindModal.tsx(33650-33667)",
+      "src/renderer/components/tier/DeviceBindModal.tsx(33741-33758)",
       "src/renderer/components/tier/DeviceEvictDialog.tsx(5318-5335)",
       "src/renderer/components/tier/IntlDeviceBindModal.tsx(31492-31509)"
     ],
@@ -4123,7 +4123,7 @@
     "fr-FR": "La récompense de l'invitation d'ami a été utilisée avec succès !",
     "ko-KR": "친구 초대 보상이 성공적으로 사용되었습니다!",
     "$files": [
-      "src/renderer/components/tier/DeviceBindModal.tsx(34215-34230)",
+      "src/renderer/components/tier/DeviceBindModal.tsx(34306-34321)",
       "src/renderer/components/tier/IntlDeviceBindModal.tsx(8932-8947)"
     ],
     "$id": 32165,
@@ -4149,7 +4149,7 @@
     "de-DE": "Die Bindungsänderung war erfolgreich, aber {msg}",
     "fr-FR": "Le changement de liaison a réussi, mais {msg}",
     "ko-KR": "바인딩 변경이 성공했지만, {msg}",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(34530-34545)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(34621-34636)"],
     "$id": 32167,
     "$reviewed": {
       "ar-EG": "58998219",
@@ -4173,7 +4173,7 @@
     "de-DE": "Noch nicht eingeloggt",
     "fr-FR": "Pas encore connecté",
     "ko-KR": "아직 로그인하지 않았습니다.",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(37787-37795)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(37878-37886)"],
     "$id": 35369
   },
   "使用企业离线授权码激活": {
@@ -4186,7 +4186,7 @@
     "de-DE": "Aktivieren Sie die Aktivierung mithilfe des Offline-Autorisierungscodes für Unternehmen",
     "fr-FR": "Activer à l'aide du code d'autorisation hors ligne de l'entreprise",
     "ko-KR": "기업 오프라인 인증 코드를 사용하여 활성화",
-    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(38270-38285)"],
+    "$files": ["src/renderer/components/tier/DeviceBindModal.tsx(38361-38376)"],
     "$id": 35370
   },
   "未知时间": {
