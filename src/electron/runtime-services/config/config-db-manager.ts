@@ -686,38 +686,38 @@ export class ConfigDbManager {
         const raw = fs.readFileSync(systemConfigPath, 'utf-8')
         const parsed = JSON.parse(raw)
 
-          // 映射为全大写字段
-          const mappings: Record<string, string> = {
-            nextVersion: 'NEXT_VERSION',
-            latestNews: 'LATEST_NEWS'
-          }
-
-          db.transaction(() => {
-            Object.entries(parsed).forEach(([key, value]) => {
-              const upperKey = mappings[key] || key.toUpperCase()
-              // 语言切换强制刷新时，LATEST_NEWS 等多语言展示项必须覆写单主库中的旧语种残留，
-              // 避免「中文 → 英文 → 中文」切换后顶部最新消息仍滞留英文。
-              const stmt =
-                forceLocalizedRefresh && upperKey === 'LATEST_NEWS' ? replaceStmt : insertStmt
-              stmt.run(upperKey, JSON.stringify(value), new Date().toISOString())
-            })
-          })()
-
-          logger.debug(LogCategory.CONFIG, `ConfigDbManager: 成功增量导入初始 system_config 数据`)
-        } catch (err: any) {
-          if (err?.code === 'ENOENT') {
-            logger.warn(
-              LogCategory.CONFIG,
-              `ConfigDbManager: 初始 system-config 配置文件不存在: ${systemConfigPath}`
-            )
-          } else {
-            logger.error(
-              LogCategory.CONFIG,
-              `ConfigDbManager: 导入 system-config_${language}.json 失败:`,
-              err
-            )
-          }
+        // 映射为全大写字段
+        const mappings: Record<string, string> = {
+          nextVersion: 'NEXT_VERSION',
+          latestNews: 'LATEST_NEWS'
         }
+
+        db.transaction(() => {
+          Object.entries(parsed).forEach(([key, value]) => {
+            const upperKey = mappings[key] || key.toUpperCase()
+            // 语言切换强制刷新时，LATEST_NEWS 等多语言展示项必须覆写单主库中的旧语种残留，
+            // 避免「中文 → 英文 → 中文」切换后顶部最新消息仍滞留英文。
+            const stmt =
+              forceLocalizedRefresh && upperKey === 'LATEST_NEWS' ? replaceStmt : insertStmt
+            stmt.run(upperKey, JSON.stringify(value), new Date().toISOString())
+          })
+        })()
+
+        logger.debug(LogCategory.CONFIG, `ConfigDbManager: 成功增量导入初始 system_config 数据`)
+      } catch (err: any) {
+        if (err?.code === 'ENOENT') {
+          logger.warn(
+            LogCategory.CONFIG,
+            `ConfigDbManager: 初始 system-config 配置文件不存在: ${systemConfigPath}`
+          )
+        } else {
+          logger.error(
+            LogCategory.CONFIG,
+            `ConfigDbManager: 导入 system-config_${language}.json 失败:`,
+            err
+          )
+        }
+      }
 
       // 2. 加载 model_[lang].json、ollama_[lang].json、providers_[lang].json
       const now = new Date().toISOString()
@@ -1074,7 +1074,7 @@ export class ConfigDbManager {
       source: 'official',
       status: 'published',
       naming_pattern: t('[创建日期]_[业务分类]_[文件名称]'),
-      naming_template: '[{TAG:属性}]{SMART_NAME}_{CRE:YYYYMMDD}',
+      naming_template: `[{TAG:${t('属性')}}]{SMART_NAME}_{CRE:YYYYMMDD}`,
       preset_directory_tree: JSON.stringify([
         {
           name: t('01-收件整理'),
