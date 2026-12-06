@@ -389,7 +389,7 @@ describe('DeviceBindModal (intl 国际版 OAuth 与邮箱验证码登录)', () =
     })
     await waitFor(() => {
       expect(mockToastWarning).toHaveBeenCalledWith(
-        '登录成功，但当前设备已使用过邀请奖励或与对方设备存在关联，暂不支持此次兑换'
+        '当前设备已使用过邀请奖励或与对方设备存在关联，暂不支持此次兑换'
       )
     })
     expect(await screen.findByTestId('bind-success-badge')).toBeDefined()

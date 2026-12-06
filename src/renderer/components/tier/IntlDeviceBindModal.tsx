@@ -332,7 +332,7 @@ export const IntlDeviceBindModal: React.FC<IntlDeviceBindModalProps> = ({
           (redeemRes as any).code || redeemRes.error,
           redeemRes.message || t('邀请码未生效')
         )
-        toast.warning(t('登录成功，但{msg}', { msg: warnMsg }))
+        toast.warning(warnMsg)
       }
     } catch (redeemErr) {
       console.warn('[IntlDeviceBindModal] 登录后自动兑换邀请码异常:', redeemErr)
