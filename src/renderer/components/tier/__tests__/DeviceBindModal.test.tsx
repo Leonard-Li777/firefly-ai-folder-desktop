@@ -7,6 +7,23 @@ import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/re
 const mockSyncFromCloud = vi.fn().mockResolvedValue(undefined)
 const mockSetTierState = vi.fn()
 let mockAppConfig: Record<string, unknown> | null = null
+let mockLang: 'zh-CN' | 'en-US' = 'zh-CN'
+
+function interpolateMockT(template: string, params?: Record<string, string | number>): string {
+  const base = mockLang === 'en-US' ? `[EN] ${template}` : template
+  if (!params) return base
+  return base.replace(/\{([a-zA-Z0-9_]+)\}/g, (_, key: string) =>
+    params[key] !== undefined ? String(params[key]) : `{${key}}`
+  )
+}
+
+vi.mock('@voerkai18n/react', () => ({
+  useVoerkaI18n: () => ({
+    t: (template: string, params?: Record<string, string | number>) =>
+      interpolateMockT(template, params),
+    activeLanguage: mockLang
+  })
+}))
 
 vi.mock('../../../stores/tier-store', () => ({
   useTierStore: Object.assign(
@@ -226,7 +243,7 @@ describe('DeviceBindModal (Stage 2 关注公众号填口令 / 邮箱验证码二
   it('当 completeOaContactBinding 返回 SESSION_EXPIRED 时调用 resetToQr 并回退重新扫码', async () => {
     mockCompleteOaContactBinding.mockResolvedValue({
       success: false,
-      error: 'SESSION_EXPIRED'
+      error_code: 'SESSION_EXPIRED'
     })
 
     render(<DeviceBindModal open={true} onOpenChange={vi.fn()} />)
@@ -236,7 +253,7 @@ describe('DeviceBindModal (Stage 2 关注公众号填口令 / 邮箱验证码二
     fireEvent.click(screen.getByTestId('stage2-submit-btn'))
 
     await waitFor(() => {
-      expect(mockToastError).toHaveBeenCalledWith('微信扫码状态已过期，请重新扫码登录')
+      expect(mockToastError).toHaveBeenCalledWith('登录状态已过期，请重新登录')
       expect(mockResetToQr).toHaveBeenCalled()
       expect(mockCreateCode).toHaveBeenCalledWith({ forceRefresh: true })
     })
@@ -367,8 +384,7 @@ describe('DeviceBindModal (intl 国际版 OAuth 与邮箱验证码登录)', () =
   it('国际版兑换邀请码返回 DEVICE_GRAPH_OVERLAP_FORBIDDEN 时准确提示设备关联原因而非误报邀请码未生效', async () => {
     const mockRedeem = vi.fn().mockResolvedValue({
       success: false,
-      code: 'DEVICE_GRAPH_OVERLAP_FORBIDDEN',
-      error: 'DEVICE_GRAPH_OVERLAP_FORBIDDEN',
+      error_code: 'DEVICE_GRAPH_OVERLAP_FORBIDDEN',
       message: '检测到设备重合，无法建立邀请关联'
     })
     ;(window as any).electronAPI.invitation = { redeem: mockRedeem }
@@ -389,7 +405,7 @@ describe('DeviceBindModal (intl 国际版 OAuth 与邮箱验证码登录)', () =
     })
     await waitFor(() => {
       expect(mockToastWarning).toHaveBeenCalledWith(
-        '当前设备已使用过邀请奖励或与对方设备存在关联，暂不支持此次兑换'
+        '当前设备与对方账号存在使用关联，暂不支持此次邀请兑换'
       )
     })
     expect(await screen.findByTestId('bind-success-badge')).toBeDefined()
@@ -490,12 +506,12 @@ describe('DeviceBindModal (intl 国际版 OAuth 与邮箱验证码登录)', () =
       expect(screen.getByTestId('intl-phase-title').textContent).toBe('网络较慢，正在确认登录结果')
     })
 
-    intlAuthEventListener?.({ status: 'error', error: 'LOGIN_SESSION_EXPIRED' })
+    intlAuthEventListener?.({ status: 'error', error_code: 'LOGIN_SESSION_EXPIRED' })
     await waitFor(() => {
       expect(screen.getByTestId('intl-login-select-panel')).toBeDefined()
-      expect(screen.getByTestId('intl-auth-error').textContent).toBe('登录已失效，请重新登录')
+      expect(screen.getByTestId('intl-auth-error').textContent).toBe('登录已失效，请重新发起登录')
     })
-    expect(mockToastError).toHaveBeenCalledWith('登录已失效，请重新登录')
+    expect(mockToastError).toHaveBeenCalledWith('登录已失效，请重新发起登录')
   })
 
   it('Email OTP 60 秒冷却、验证登录成功及错误文案映射（无微信扫码与技术术语）', async () => {
@@ -525,8 +541,11 @@ describe('DeviceBindModal (intl 国际版 OAuth 与邮箱验证码登录)', () =
     expect(mockSyncFromCloud).toHaveBeenCalledTimes(1)
   })
 
-  it('Email OTP 遇 429 繁忙或临时邮箱返回大白话提示，验证码错误时清空验证码框', async () => {
-    mockSendIntlEmailOtp.mockResolvedValueOnce({ success: false, error: '429' })
+  it('Email OTP 遇 OTP_SERVICE_UNAVAILABLE 返回大白话提示，验证码错误时清空验证码框', async () => {
+    mockSendIntlEmailOtp.mockResolvedValueOnce({
+      success: false,
+      error_code: 'OTP_SERVICE_UNAVAILABLE'
+    })
     render(<DeviceBindModal open={true} onOpenChange={vi.fn()} />)
 
     fireEvent.change(screen.getByTestId('intl-email-input'), {
@@ -536,18 +555,19 @@ describe('DeviceBindModal (intl 国际版 OAuth 与邮箱验证码登录)', () =
 
     await waitFor(() => {
       expect(screen.getByTestId('intl-auth-error').textContent).toBe(
-        '验证码发送服务暂时繁忙，建议直接使用 Google 或 GitHub 登录'
+        '验证码发送服务暂时繁忙，请稍后再试或更换其他登录方式'
       )
     })
 
-    mockVerifyIntlEmailOtp.mockResolvedValueOnce({ success: false, error: 'INVALID_CODE' })
+    mockVerifyIntlEmailOtp.mockResolvedValueOnce({
+      success: false,
+      error_code: 'EMAIL_OTP_INVALID'
+    })
     fireEvent.change(screen.getByTestId('intl-otp-input'), { target: { value: '654321' } })
     fireEvent.click(screen.getByTestId('intl-verify-otp-btn'))
 
     await waitFor(() => {
-      expect(screen.getByTestId('intl-auth-error').textContent).toBe(
-        '验证码不正确或已过期，请重新获取'
-      )
+      expect(screen.getByTestId('intl-auth-error').textContent).toBe('验证码不正确，请重新输入')
       expect((screen.getByTestId('intl-otp-input') as HTMLInputElement).value).toBe('')
     })
   })
@@ -586,40 +606,49 @@ describe('DeviceBindModal (intl 国际版 OAuth 与邮箱验证码登录)', () =
     })
   })
 
-  it('错误码归一化覆盖 RATE_LIMITED、OTP_SERVICE_UNAVAILABLE、小写 access_denied、LOGIN_TIMEOUT 与 DEVICE_LOCKED_BY_OTHER', async () => {
-    render(<DeviceBindModal open={true} onOpenChange={vi.fn()} />)
+  it('错误码归一化覆盖 RATE_LIMITED、OTP_SERVICE_UNAVAILABLE、ACCESS_DENIED、LOGIN_TIMEOUT 与 DEVICE_LOCKED_BY_OTHER，且切语言时实时刷新', async () => {
+    mockLang = 'zh-CN'
+    const { rerender } = render(<DeviceBindModal open={true} onOpenChange={vi.fn()} />)
 
     // RATE_LIMITED
-    mockSendIntlEmailOtp.mockResolvedValueOnce({ success: false, error: 'RATE_LIMITED' })
+    mockSendIntlEmailOtp.mockResolvedValueOnce({ success: false, error_code: 'RATE_LIMITED' })
     fireEvent.change(screen.getByTestId('intl-email-input'), {
       target: { value: 'alice@example.com' }
     })
     fireEvent.click(screen.getByTestId('intl-send-otp-btn'))
     await waitFor(() => {
-      expect(screen.getByTestId('intl-auth-error').textContent).toBe(
-        '验证码发送服务暂时繁忙，建议直接使用 Google 或 GitHub 登录'
-      )
+      expect(screen.getByTestId('intl-auth-error').textContent).toBe('操作过于频繁，请稍后再试')
     })
 
+    // 切换语言后，已展示的结构化错误状态立即以新语言重新求值
+    mockLang = 'en-US'
+    rerender(<DeviceBindModal open={true} onOpenChange={vi.fn()} />)
+    expect(screen.getByTestId('intl-auth-error').textContent).toBe('[EN] 操作过于频繁，请稍后再试')
+    mockLang = 'zh-CN'
+    rerender(<DeviceBindModal open={true} onOpenChange={vi.fn()} />)
+
     // OTP_SERVICE_UNAVAILABLE
-    mockSendIntlEmailOtp.mockResolvedValueOnce({ success: false, error: 'OTP_SERVICE_UNAVAILABLE' })
+    mockSendIntlEmailOtp.mockResolvedValueOnce({
+      success: false,
+      error_code: 'OTP_SERVICE_UNAVAILABLE'
+    })
     fireEvent.click(screen.getByTestId('intl-send-otp-btn'))
     await waitFor(() => {
       expect(screen.getByTestId('intl-auth-error').textContent).toBe(
-        '验证码发送服务暂时繁忙，建议直接使用 Google 或 GitHub 登录'
+        '验证码发送服务暂时繁忙，请稍后再试或更换其他登录方式'
       )
     })
 
-    // 小写 access_denied
+    // ACCESS_DENIED
     mockStartIntlOAuth.mockResolvedValueOnce({
       success: false,
       status: 'error',
-      error: 'access_denied'
+      error_code: 'ACCESS_DENIED'
     })
     fireEvent.click(screen.getByTestId('intl-oauth-google-btn'))
     await waitFor(() => {
       expect(screen.getByTestId('intl-auth-error').textContent).toBe(
-        '登录未完成，请重试或换一种方式登录'
+        '登录授权未完成或无访问权限，请重试'
       )
     })
 
@@ -627,25 +656,23 @@ describe('DeviceBindModal (intl 国际版 OAuth 与邮箱验证码登录)', () =
     mockStartIntlOAuth.mockResolvedValueOnce({
       success: false,
       status: 'error',
-      error: 'LOGIN_TIMEOUT'
+      error_code: 'LOGIN_TIMEOUT'
     })
     fireEvent.click(screen.getByTestId('intl-oauth-google-btn'))
     await waitFor(() => {
-      expect(screen.getByTestId('intl-auth-error').textContent).toBe(
-        '登录未完成，请重试或换一种方式登录'
-      )
+      expect(screen.getByTestId('intl-auth-error').textContent).toBe('登录等待超时，请重新发起登录')
     })
 
     // DEVICE_LOCKED_BY_OTHER
     mockStartIntlOAuth.mockResolvedValueOnce({
       success: false,
       status: 'error',
-      error: 'DEVICE_LOCKED_BY_OTHER'
+      error_code: 'DEVICE_LOCKED_BY_OTHER'
     })
     fireEvent.click(screen.getByTestId('intl-oauth-github-btn'))
     await waitFor(() => {
       expect(screen.getByTestId('intl-auth-error').textContent).toBe(
-        '当前设备已被其他账号锁定，请更换设备或联系管理员协助'
+        '当前设备已被其他企业账号锁定，请更换设备或联系管理员协助'
       )
     })
   })
@@ -653,7 +680,8 @@ describe('DeviceBindModal (intl 国际版 OAuth 与邮箱验证码登录)', () =
   it('Email OTP 遇 OTP_COOLDOWN 展示大白话提示并同步服务端 cooldown_seconds 倒计时', async () => {
     mockSendIntlEmailOtp.mockResolvedValueOnce({
       success: false,
-      error: 'OTP_COOLDOWN',
+      error_code: 'OTP_COOLDOWN',
+      params: { cooldown_seconds: 42 },
       cooldown_seconds: 42
     })
     render(<DeviceBindModal open={true} onOpenChange={vi.fn()} />)
@@ -665,7 +693,7 @@ describe('DeviceBindModal (intl 国际版 OAuth 与邮箱验证码登录)', () =
 
     await waitFor(() => {
       expect(screen.getByTestId('intl-auth-error').textContent).toBe(
-        '验证码发送过于频繁，请稍后再试'
+        '验证码发送过于频繁，请等待 42 秒后再试'
       )
       expect(screen.getByTestId('intl-send-otp-btn').textContent).toContain('42')
     })
@@ -680,7 +708,9 @@ describe('DeviceBindModal (intl 国际版 OAuth 与邮箱验证码登录)', () =
       mockStartIntlOAuth.mockRejectedValueOnce(new Error('ECONNREFUSED 127.0.0.1:54321'))
       fireEvent.click(screen.getByTestId('intl-oauth-google-btn'))
       await waitFor(() => {
-        expect(screen.getByTestId('intl-auth-error').textContent).toBe('网络开小差了，请稍后重试')
+        expect(screen.getByTestId('intl-auth-error').textContent).toBe(
+          '网络连接失败，请检查网络设置后再试'
+        )
       })
       expect(screen.getByTestId('intl-auth-error').textContent).not.toContain('ECONNREFUSED')
 
@@ -690,7 +720,9 @@ describe('DeviceBindModal (intl 国际版 OAuth 与邮箱验证码登录)', () =
       })
       fireEvent.click(screen.getByTestId('intl-send-otp-btn'))
       await waitFor(() => {
-        expect(screen.getByTestId('intl-auth-error').textContent).toBe('网络开小差了，请稍后重试')
+        expect(screen.getByTestId('intl-auth-error').textContent).toBe(
+          '网络连接失败，请检查网络设置后再试'
+        )
       })
       expect(screen.getByTestId('intl-auth-error').textContent).not.toContain('IPC_CHANNEL')
 
@@ -698,7 +730,9 @@ describe('DeviceBindModal (intl 国际版 OAuth 与邮箱验证码登录)', () =
       fireEvent.change(screen.getByTestId('intl-otp-input'), { target: { value: '123456' } })
       fireEvent.click(screen.getByTestId('intl-verify-otp-btn'))
       await waitFor(() => {
-        expect(screen.getByTestId('intl-auth-error').textContent).toBe('网络开小差了，请稍后重试')
+        expect(screen.getByTestId('intl-auth-error').textContent).toBe(
+          '网络连接失败，请检查网络设置后再试'
+        )
       })
       expect(screen.getByTestId('intl-auth-error').textContent).not.toContain('SQLITE_BUSY')
       expect(warnSpy).toHaveBeenCalled()
@@ -734,7 +768,7 @@ describe('DeviceBindModal (intl 国际版 OAuth 与邮箱验证码登录)', () =
       )
     })
 
-    resolveVerify({ success: false, error: 'INVALID_OTP' })
+    resolveVerify({ success: false, error_code: 'EMAIL_OTP_INVALID' })
     await waitFor(() => {
       expect(screen.getByTestId('intl-verify-otp-btn').textContent).toBe('登录')
     })
@@ -763,7 +797,7 @@ describe('DeviceEvictDialog (真实组件换绑与改用其他账号登录)', ()
         }
       ]
     })
-    mockSeatDevice.mockResolvedValue({ success: false, error: 'SESSION_EXPIRED' })
+    mockSeatDevice.mockResolvedValue({ success: false, error_code: 'SESSION_EXPIRED' })
     mockClearDeviceToken.mockResolvedValue({ success: true })
     ;(window as any).electronAPI = {
       deviceBind: {
@@ -809,7 +843,7 @@ describe('DeviceEvictDialog (真实组件换绑与改用其他账号登录)', ()
     fireEvent.click(confirmBtn)
 
     await waitFor(() => {
-      expect(mockToastError).toHaveBeenCalledWith('当前登录已过期，请重新登录')
+      expect(mockToastError).toHaveBeenCalledWith('登录状态已过期，请重新登录')
     })
   })
 })

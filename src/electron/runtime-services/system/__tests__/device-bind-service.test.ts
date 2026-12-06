@@ -27,16 +27,20 @@ vi.mock('@firefly/server', () => ({
   }
 }))
 
-vi.mock('@firefly/shared', () => ({
-  logger: {
-    info: vi.fn(),
-    warn: vi.fn(),
-    error: vi.fn(),
-    debug: vi.fn()
-  },
-  LogCategory: { SYSTEM: 'SYSTEM' },
-  getSharedSchemaName: () => 'aifolder_v4_intl_development'
-}))
+vi.mock('@firefly/shared', async importOriginal => {
+  const actual = await importOriginal<any>()
+  return {
+    ...actual,
+    logger: {
+      info: vi.fn(),
+      warn: vi.fn(),
+      error: vi.fn(),
+      debug: vi.fn()
+    },
+    LogCategory: { SYSTEM: 'SYSTEM' },
+    getSharedSchemaName: () => 'aifolder_v4_intl_development'
+  }
+})
 
 vi.mock('../remote-config-service', () => ({
   RemoteConfigService: {

@@ -5,7 +5,17 @@ import crypto from 'node:crypto'
 import { app, shell } from 'electron'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { WORKSPACE_CONSTANTS } from '@firefly/server'
-import { logger, LogCategory, getSharedSchemaName } from '@firefly/shared'
+import {
+  API_ERROR_CODES,
+  logger,
+  LogCategory,
+  getSharedSchemaName,
+  parseApiError,
+  normalizeApiErrorCode,
+  isKnownApiErrorCode,
+  type ApiErrorCode,
+  type ApiErrorParams
+} from '@firefly/shared'
 import { getMainWindow } from '../../main/window'
 import {
   isRegionConfirmed,
@@ -27,10 +37,8 @@ import {
   extractOAuthCallbackParams,
   sanitizeUrlForLog
 } from './intl-oauth-loopback'
-import type { IntlAuthErrorCode } from '../../../shared/types/intl-auth-errors'
-
 export { INTL_OAUTH_LOOPBACK_PORTS }
-export type { IntlAuthErrorCode }
+export type IntlAuthErrorCode = ApiErrorCode
 
 /**
  * 国际版零成本 OAuth 支持的第三方登录提供方
@@ -49,7 +57,8 @@ export interface IntlAuthEventPayload {
   requestId?: string
   phase?: IntlAuthPhase
   status?: 'error'
-  error?: IntlAuthErrorCode | (string & {})
+  error_code?: ApiErrorCode | (string & {})
+  params?: ApiErrorParams
   message?: string
 }
 
@@ -67,7 +76,8 @@ export interface IntlAuthResult {
     display_name?: string
     email_canonical?: string
   }
-  error?: IntlAuthErrorCode | (string & {})
+  error_code?: ApiErrorCode | (string & {})
+  params?: ApiErrorParams
   message?: string
 }
 
@@ -76,7 +86,7 @@ export interface IntlAuthResult {
  */
 export interface ReopenIntlOAuthBrowserResult {
   success: boolean
-  error?: 'LOGIN_SESSION_EXPIRED'
+  error_code?: ApiErrorCode | (string & {})
 }
 
 /**
@@ -85,7 +95,8 @@ export interface ReopenIntlOAuthBrowserResult {
 export interface SendIntlEmailOtpResult {
   success: boolean
   cooldown_seconds?: number
-  error?: IntlAuthErrorCode | (string & {})
+  error_code?: ApiErrorCode | (string & {})
+  params?: ApiErrorParams
   message?: string
 }
 
@@ -218,28 +229,20 @@ function isTimeoutError(err: any): boolean {
 }
 
 /**
- * 从 rpc_bind_intl_device 返回的 Postgres RAISE EXCEPTION 或错误对象提取业务错误码
+ * 将 RFC 6749 OAuth 回调错误参数（如 'access_denied'）显式归一化为受控 ApiErrorCode
  */
-function extractKnownRpcErrorCode(error: any): string {
-  const rawMsg = String(error?.message || '').trim()
-  const knownCodes = [
-    'EMAIL_ALREADY_BOUND',
-    'IDENTITY_CONFLICT',
-    'USER_DELETED',
-    'USER_SUSPENDED',
-    'EMAIL_REQUIRED',
-    'DISPOSABLE_EMAIL_REJECTED',
-    'DEVICE_LOCKED_BY_OTHER',
-    'EMAIL_UNAVAILABLE',
-    'INVALID_EMAIL',
-    'SLOT_LIMIT_REACHED'
-  ]
-  for (const code of knownCodes) {
-    if (rawMsg === code || rawMsg.includes(code)) {
-      return code
-    }
+function normalizeOAuthCallbackError(rawError?: string): ApiErrorCode {
+  const trimmed = (rawError || '').trim()
+  if (!trimmed) return API_ERROR_CODES.ACCESS_DENIED
+  const lower = trimmed.toLowerCase()
+  if (lower === 'access_denied') {
+    return API_ERROR_CODES.ACCESS_DENIED
   }
-  return rawMsg || 'BIND_FAILED'
+  const normalized = normalizeApiErrorCode(trimmed)
+  if (normalized && isKnownApiErrorCode(normalized)) {
+    return normalized
+  }
+  return API_ERROR_CODES.OAUTH_FAILED
 }
 
 /**
@@ -340,7 +343,8 @@ export class IntlOAuthService {
         if (payload.requestId) sanitized.requestId = payload.requestId
         if (payload.phase) sanitized.phase = payload.phase
         if (payload.status) sanitized.status = payload.status
-        if (payload.error) sanitized.error = payload.error
+        if (payload.error_code) sanitized.error_code = payload.error_code
+        if (payload.params) sanitized.params = payload.params
         if (payload.message) sanitized.message = payload.message
         win.webContents.send('deviceBind:intlAuthEvent', sanitized)
       }
@@ -459,7 +463,7 @@ export class IntlOAuthService {
         success: false,
         requestId,
         status: 'error',
-        error: 'MACHINE_ID_MISSING'
+        error_code: API_ERROR_CODES.MACHINE_ID_MISSING
       }
     }
 
@@ -499,7 +503,7 @@ export class IntlOAuthService {
           success: false,
           requestId,
           status: 'cancelled',
-          error: 'AUTH_ATTEMPT_STALE'
+          error_code: API_ERROR_CODES.AUTH_ATTEMPT_STALE
         }
       }
       if (!isTimeoutError(err)) {
@@ -511,7 +515,7 @@ export class IntlOAuthService {
           success: false,
           requestId,
           status: 'error',
-          error: 'NETWORK_ERROR'
+          error_code: API_ERROR_CODES.NETWORK_ERROR
         }
       }
 
@@ -529,7 +533,7 @@ export class IntlOAuthService {
           success: false,
           requestId,
           status: 'error',
-          error: 'LOGIN_SESSION_EXPIRED'
+          error_code: API_ERROR_CODES.LOGIN_SESSION_EXPIRED
         }
       }
 
@@ -546,7 +550,7 @@ export class IntlOAuthService {
             success: false,
             requestId,
             status: 'cancelled',
-            error: 'AUTH_ATTEMPT_STALE'
+            error_code: API_ERROR_CODES.AUTH_ATTEMPT_STALE
           }
         }
         logger.warn(
@@ -561,7 +565,7 @@ export class IntlOAuthService {
           success: false,
           requestId,
           status: 'error',
-          error: 'LOGIN_SESSION_EXPIRED'
+          error_code: API_ERROR_CODES.LOGIN_SESSION_EXPIRED
         }
       }
     }
@@ -577,21 +581,26 @@ export class IntlOAuthService {
         success: false,
         requestId,
         status: 'cancelled',
-        error: 'AUTH_ATTEMPT_STALE'
+        error_code: API_ERROR_CODES.AUTH_ATTEMPT_STALE
       }
     }
 
     if (error) {
-      const errorCode = extractKnownRpcErrorCode(error)
+      const parsed = parseApiError(null, error)
+      const errorCode =
+        parsed.error_code === API_ERROR_CODES.UNKNOWN_ERROR
+          ? API_ERROR_CODES.BIND_FAILED
+          : parsed.error_code
       logger.warn(LogCategory.SYSTEM, '[IntlOAuthService] rpc_bind_intl_device 返回错误:', {
         requestId,
-        error: errorCode
+        error_code: errorCode
       })
       return {
         success: false,
         requestId,
         status: 'error',
-        error: errorCode
+        error_code: errorCode,
+        ...(parsed.params ? { params: parsed.params } : {})
       }
     }
 
@@ -605,7 +614,7 @@ export class IntlOAuthService {
             success: false,
             requestId,
             status: 'cancelled',
-            error: 'AUTH_ATTEMPT_STALE'
+            error_code: API_ERROR_CODES.AUTH_ATTEMPT_STALE
           }
         }
         logger.info(
@@ -626,7 +635,7 @@ export class IntlOAuthService {
     }
 
     // 分支 B：设备槽位已满（SLOT_LIMIT_REACHED），仅持久化至独立 unseated 槽，绝不覆盖既有 seated 凭据，绝不下发渲染进程
-    if (data?.need_evict === true || data?.error === 'SLOT_LIMIT_REACHED') {
+    if (data?.need_evict === true || data?.error_code === API_ERROR_CODES.SLOT_LIMIT_REACHED) {
       if (data?.device_token) {
         await this.deps.deviceBindService.setUnseatedDeviceToken(String(data.device_token))
       }
@@ -638,11 +647,16 @@ export class IntlOAuthService {
       }
     }
 
+    const parsed = parseApiError(data)
     return {
       success: false,
       requestId,
       status: 'error',
-      error: data?.error || 'BIND_FAILED'
+      error_code:
+        parsed.error_code === API_ERROR_CODES.UNKNOWN_ERROR
+          ? API_ERROR_CODES.BIND_FAILED
+          : parsed.error_code,
+      ...(parsed.params ? { params: parsed.params } : {})
     }
   }
 
@@ -655,13 +669,13 @@ export class IntlOAuthService {
   }): Promise<IntlAuthResult> {
     const provider = payload?.provider
     if (provider !== 'google' && provider !== 'azure' && provider !== 'github') {
-      return { success: false, status: 'error', error: 'INVALID_PROVIDER' }
+      return { success: false, status: 'error', error_code: API_ERROR_CODES.INVALID_PROVIDER }
     }
 
     // committing / unknown 阶段不可中止、禁止 supersede
     if (this.inflight) {
       if (this.inflight.phase === 'committing' || this.inflight.phase === 'unknown') {
-        return { success: false, status: 'error', error: 'BUSY' }
+        return { success: false, status: 'error', error_code: API_ERROR_CODES.BUSY }
       }
       // waiting 阶段经幂等 finishRequest supersede 旧飞行
       this.finishRequest(this.inflight.requestId, { kind: 'superseded' })
@@ -762,15 +776,22 @@ export class IntlOAuthService {
       }
 
       if (oauthErr || !oauthData?.url) {
+        const parsed = parseApiError(null, oauthErr)
+        const errorCode =
+          parsed.error_code === API_ERROR_CODES.UNKNOWN_ERROR
+            ? API_ERROR_CODES.OAUTH_INIT_FAILED
+            : parsed.error_code
         logger.warn(LogCategory.SYSTEM, '[IntlOAuthService] signInWithOAuth 生成授权链接失败:', {
           provider,
-          error: oauthErr?.message || 'missing_url'
+          error_code: errorCode,
+          raw: oauthErr?.message || 'missing_url'
         })
         return {
           success: false,
           requestId,
           status: 'error',
-          error: oauthErr?.message || 'OAUTH_INIT_FAILED'
+          error_code: errorCode,
+          ...(parsed.params ? { params: parsed.params } : {})
         }
       }
 
@@ -798,14 +819,19 @@ export class IntlOAuthService {
         return { success: false, requestId, status: 'cancelled' }
       }
       if (waitingOutcome.kind === 'timeout') {
-        return { success: false, requestId, status: 'timeout', error: 'LOGIN_TIMEOUT' }
+        return {
+          success: false,
+          requestId,
+          status: 'timeout',
+          error_code: API_ERROR_CODES.LOGIN_TIMEOUT
+        }
       }
       if (!waitingOutcome.code) {
         return {
           success: false,
           requestId,
           status: 'error',
-          error: waitingOutcome.error || 'access_denied'
+          error_code: normalizeOAuthCallbackError(waitingOutcome.error)
         }
       }
 
@@ -831,14 +857,18 @@ export class IntlOAuthService {
             success: false,
             requestId,
             status: 'error',
-            error: 'LOGIN_SESSION_EXPIRED'
+            error_code: API_ERROR_CODES.LOGIN_SESSION_EXPIRED
           }
         }
+        const parsed = parseApiError(null, err)
         return {
           success: false,
           requestId,
           status: 'error',
-          error: err?.message || 'EXCHANGE_FAILED'
+          error_code:
+            parsed.error_code === API_ERROR_CODES.UNKNOWN_ERROR
+              ? API_ERROR_CODES.EXCHANGE_FAILED
+              : parsed.error_code
         }
       }
 
@@ -853,7 +883,7 @@ export class IntlOAuthService {
           success: false,
           requestId,
           status: 'error',
-          error: 'LOGIN_SESSION_EXPIRED'
+          error_code: API_ERROR_CODES.LOGIN_SESSION_EXPIRED
         }
       }
 
@@ -865,11 +895,15 @@ export class IntlOAuthService {
         requestId,
         error: err?.message || 'unknown'
       })
+      const parsed = parseApiError(null, err)
       return {
         success: false,
         requestId,
         status: 'error',
-        error: err?.message || 'OAUTH_FAILED'
+        error_code:
+          parsed.error_code === API_ERROR_CODES.UNKNOWN_ERROR
+            ? API_ERROR_CODES.OAUTH_FAILED
+            : parsed.error_code
       }
     } finally {
       currentAccessToken = null
@@ -883,7 +917,7 @@ export class IntlOAuthService {
    */
   public async reopenIntlOAuthBrowser(): Promise<ReopenIntlOAuthBrowserResult> {
     if (!this.inflight || this.inflight.phase !== 'waiting' || !this.inflight.authUrl) {
-      return { success: false, error: 'LOGIN_SESSION_EXPIRED' }
+      return { success: false, error_code: API_ERROR_CODES.LOGIN_SESSION_EXPIRED }
     }
     try {
       await this.deps.openExternal(this.inflight.authUrl)
@@ -892,7 +926,7 @@ export class IntlOAuthService {
       logger.warn(LogCategory.SYSTEM, '[IntlOAuthService] reopenIntlOAuthBrowser 失败:', {
         error: err?.message || 'unknown'
       })
-      return { success: false, error: 'LOGIN_SESSION_EXPIRED' }
+      return { success: false, error_code: API_ERROR_CODES.LOGIN_SESSION_EXPIRED }
     }
   }
 
@@ -955,7 +989,7 @@ export class IntlOAuthService {
       }
       // 未登录且 inflight 为空（如应用重启导致内存 code_verifier 丢失）：置顶窗口并推送脱敏失效事件
       this.focusMainWindow()
-      this.emitAuthEvent({ status: 'error', error: 'LOGIN_SESSION_EXPIRED' })
+      this.emitAuthEvent({ status: 'error', error_code: API_ERROR_CODES.LOGIN_SESSION_EXPIRED })
       return { handled: true, expired: true }
     }
 
@@ -998,21 +1032,23 @@ export class IntlOAuthService {
       .trim()
       .toLowerCase()
     if (!emailCanonical || emailCanonical.length > 320) {
-      return { success: false, error: 'INVALID_EMAIL' }
+      return { success: false, error_code: API_ERROR_CODES.INVALID_EMAIL }
     }
 
     const now = this.deps.now()
     const cooldownUntil = this.otpCooldownByEmail.get(emailCanonical)
     if (cooldownUntil && now < cooldownUntil) {
+      const cooldownSeconds = Math.max(1, Math.ceil((cooldownUntil - now) / 1000))
       return {
         success: false,
-        error: 'OTP_COOLDOWN',
-        cooldown_seconds: Math.max(1, Math.ceil((cooldownUntil - now) / 1000))
+        error_code: API_ERROR_CODES.OTP_COOLDOWN,
+        params: { cooldown_seconds: cooldownSeconds },
+        cooldown_seconds: cooldownSeconds
       }
     }
 
     if (this.otpSendingEmails.has(emailCanonical)) {
-      return { success: false, error: 'BUSY' }
+      return { success: false, error_code: API_ERROR_CODES.BUSY }
     }
 
     this.otpSendingEmails.add(emailCanonical)
@@ -1043,16 +1079,26 @@ export class IntlOAuthService {
         logger.warn(LogCategory.SYSTEM, '[IntlOAuthService] rpc_precheck_intl_email 失败:', {
           error: precheckErr?.message || 'unknown'
         })
+        const parsed = parseApiError(null, precheckErr)
         return {
           success: false,
-          error: extractKnownRpcErrorCode(precheckErr)
+          error_code:
+            parsed.error_code === API_ERROR_CODES.UNKNOWN_ERROR
+              ? API_ERROR_CODES.EMAIL_UNAVAILABLE
+              : parsed.error_code,
+          ...(parsed.params ? { params: parsed.params } : {})
         }
       }
 
       if (!precheckData?.allowed) {
+        const parsed = parseApiError(precheckData)
         return {
           success: false,
-          error: precheckData?.error || 'EMAIL_UNAVAILABLE'
+          error_code:
+            parsed.error_code === API_ERROR_CODES.UNKNOWN_ERROR
+              ? API_ERROR_CODES.EMAIL_UNAVAILABLE
+              : parsed.error_code,
+          ...(parsed.params ? { params: parsed.params } : {})
         }
       }
 
@@ -1064,20 +1110,20 @@ export class IntlOAuthService {
       })
 
       if (otpErr) {
-        const status = Number((otpErr as any)?.status || 0)
+        const parsed = parseApiError(null, otpErr)
+        const errorCode =
+          parsed.error_code === API_ERROR_CODES.UNKNOWN_ERROR
+            ? API_ERROR_CODES.SEND_OTP_FAILED
+            : parsed.error_code
         logger.warn(LogCategory.SYSTEM, '[IntlOAuthService] GoTrue signInWithOtp 发送失败:', {
-          status,
-          error: otpErr?.message || 'unknown'
+          status: Number((otpErr as any)?.status || 0),
+          error_code: errorCode,
+          raw: otpErr?.message || 'unknown'
         })
-        if (status === 429 || status >= 500) {
-          return {
-            success: false,
-            error: status === 429 ? 'RATE_LIMITED' : 'OTP_SERVICE_UNAVAILABLE'
-          }
-        }
         return {
           success: false,
-          error: otpErr?.message || 'SEND_OTP_FAILED'
+          error_code: errorCode,
+          ...(parsed.params ? { params: parsed.params } : {})
         }
       }
 
@@ -1097,9 +1143,19 @@ export class IntlOAuthService {
       logger.warn(LogCategory.SYSTEM, '[IntlOAuthService] sendIntlEmailOtp 异常:', {
         error: err?.message || 'unknown'
       })
+      if (isTimeoutError(err)) {
+        return {
+          success: false,
+          error_code: API_ERROR_CODES.OTP_SERVICE_UNAVAILABLE
+        }
+      }
+      const parsed = parseApiError(null, err)
       return {
         success: false,
-        error: isTimeoutError(err) ? 'OTP_SERVICE_UNAVAILABLE' : err?.message || 'SEND_OTP_FAILED'
+        error_code:
+          parsed.error_code === API_ERROR_CODES.UNKNOWN_ERROR
+            ? API_ERROR_CODES.SEND_OTP_FAILED
+            : parsed.error_code
       }
     } finally {
       this.otpSendingEmails.delete(emailCanonical)
@@ -1148,23 +1204,23 @@ export class IntlOAuthService {
     trimmedCode: string
   ): Promise<IntlAuthResult> {
     if (!emailCanonical || !trimmedCode) {
-      return { success: false, status: 'error', error: 'INVALID_OTP' }
+      return { success: false, status: 'error', error_code: API_ERROR_CODES.EMAIL_OTP_INVALID }
     }
 
     const now = this.deps.now()
     if (!this.otpContext || now > this.otpContext.expiresAt) {
       this.otpContext = null
-      return { success: false, status: 'error', error: 'LOGIN_SESSION_EXPIRED' }
+      return { success: false, status: 'error', error_code: API_ERROR_CODES.LOGIN_SESSION_EXPIRED }
     }
 
     if (this.otpContext.emailCanonical !== emailCanonical) {
-      return { success: false, status: 'error', error: 'EMAIL_MISMATCH' }
+      return { success: false, status: 'error', error_code: API_ERROR_CODES.EMAIL_MISMATCH }
     }
 
     // committing / unknown 阶段不可中止
     if (this.inflight) {
       if (this.inflight.phase === 'committing' || this.inflight.phase === 'unknown') {
-        return { success: false, status: 'error', error: 'BUSY' }
+        return { success: false, status: 'error', error_code: API_ERROR_CODES.BUSY }
       }
       this.finishRequest(this.inflight.requestId, { kind: 'superseded' })
     }
@@ -1217,14 +1273,18 @@ export class IntlOAuthService {
             success: false,
             requestId,
             status: 'error',
-            error: 'LOGIN_SESSION_EXPIRED'
+            error_code: API_ERROR_CODES.LOGIN_SESSION_EXPIRED
           }
         }
+        const parsed = parseApiError(null, err)
         return {
           success: false,
           requestId,
           status: 'error',
-          error: err?.message || 'VERIFY_OTP_FAILED'
+          error_code:
+            parsed.error_code === API_ERROR_CODES.UNKNOWN_ERROR
+              ? API_ERROR_CODES.VERIFY_OTP_FAILED
+              : parsed.error_code
         }
       }
 
@@ -1232,15 +1292,22 @@ export class IntlOAuthService {
       const expiresAtSec = verifyData?.session?.expires_at
       if (verifyErr || !accessToken) {
         // 验证码错误/过期时保留 otpContext，允许用户在 600s 内重新输入
+        const parsed = parseApiError(null, verifyErr)
+        const errorCode =
+          parsed.error_code === API_ERROR_CODES.UNKNOWN_ERROR
+            ? API_ERROR_CODES.EMAIL_OTP_INVALID
+            : parsed.error_code
         logger.warn(LogCategory.SYSTEM, '[IntlOAuthService] verifyOtp 校验失败:', {
           requestId,
-          error: verifyErr?.message || 'invalid_otp'
+          error_code: errorCode,
+          raw: verifyErr?.message || 'invalid_otp'
         })
         return {
           success: false,
           requestId,
           status: 'error',
-          error: 'INVALID_OTP'
+          error_code: errorCode,
+          ...(parsed.params ? { params: parsed.params } : {})
         }
       }
 
@@ -1262,11 +1329,15 @@ export class IntlOAuthService {
         requestId,
         error: err?.message || 'unknown'
       })
+      const parsed = parseApiError(null, err)
       return {
         success: false,
         requestId,
         status: 'error',
-        error: err?.message || 'VERIFY_OTP_FAILED'
+        error_code:
+          parsed.error_code === API_ERROR_CODES.UNKNOWN_ERROR
+            ? API_ERROR_CODES.VERIFY_OTP_FAILED
+            : parsed.error_code
       }
     } finally {
       currentAccessToken = null

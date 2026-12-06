@@ -25,16 +25,20 @@ vi.mock('@firefly/server', () => ({
   }
 }))
 
-vi.mock('@firefly/shared', () => ({
-  logger: {
-    info: vi.fn(),
-    warn: vi.fn(),
-    error: vi.fn(),
-    debug: vi.fn()
-  },
-  LogCategory: { SYSTEM: 'SYSTEM', SUPABASE: 'SUPABASE', MAIN: 'MAIN' },
-  getSharedSchemaName: () => 'aifolder_v4_intl_development'
-}))
+vi.mock('@firefly/shared', async importOriginal => {
+  const actual = await importOriginal<any>()
+  return {
+    ...actual,
+    logger: {
+      info: vi.fn(),
+      warn: vi.fn(),
+      error: vi.fn(),
+      debug: vi.fn()
+    },
+    LogCategory: { SYSTEM: 'SYSTEM', SUPABASE: 'SUPABASE', MAIN: 'MAIN' },
+    getSharedSchemaName: () => 'aifolder_v4_intl_development'
+  }
+})
 
 vi.mock('../../../main/window', () => ({
   getMainWindow: () => null
@@ -461,7 +465,7 @@ describe('IntlOAuthService (Electron ABI 主进程双通道认证引擎)', () =>
     // 空闲态调用返回 LOGIN_SESSION_EXPIRED
     expect(await h.service.reopenIntlOAuthBrowser()).toEqual({
       success: false,
-      error: 'LOGIN_SESSION_EXPIRED'
+      error_code: 'LOGIN_SESSION_EXPIRED'
     })
 
     const loginPromise = h.service.startIntlOAuth({ provider: 'google' })
@@ -576,7 +580,7 @@ describe('IntlOAuthService (Electron ABI 主进程双通道认证引擎)', () =>
     expect(await h.service.startIntlOAuth({ provider: 'azure' })).toMatchObject({
       success: false,
       status: 'error',
-      error: 'BUSY'
+      error_code: 'BUSY'
     })
     expect(await h.service.cancelIntlOAuth()).toEqual({ success: false })
 
@@ -647,7 +651,7 @@ describe('IntlOAuthService (Electron ABI 主进程双通道认证引擎)', () =>
     expect(res).toMatchObject({
       success: false,
       status: 'error',
-      error: 'LOGIN_SESSION_EXPIRED'
+      error_code: 'LOGIN_SESSION_EXPIRED'
     })
     expect(h.emittedEvents.map(e => e.phase)).toEqual(['waiting', 'committing'])
     expect(h.mockRpc).not.toHaveBeenCalled()
@@ -656,14 +660,14 @@ describe('IntlOAuthService (Electron ABI 主进程双通道认证引擎)', () =>
   it('sendIntlEmailOtp 遇 DISPOSABLE_EMAIL_REJECTED 时 GoTrue signInWithOtp 调用次数严格为 0 (AC-2)', async () => {
     const h = createHarness()
     h.mockRpc.mockResolvedValueOnce({
-      data: { allowed: false, error: 'DISPOSABLE_EMAIL_REJECTED' },
+      data: { allowed: false, error_code: 'DISPOSABLE_EMAIL_REJECTED' },
       error: null
     })
 
     const res = await h.service.sendIntlEmailOtp({ email: 'test@10minutemail.com' })
     expect(res).toEqual({
       success: false,
-      error: 'DISPOSABLE_EMAIL_REJECTED'
+      error_code: 'DISPOSABLE_EMAIL_REJECTED'
     })
     expect(h.mockSignInWithOtp).toHaveBeenCalledTimes(0)
   })
@@ -694,14 +698,18 @@ describe('IntlOAuthService (Electron ABI 主进程双通道认证引擎)', () =>
     // 冷却期内重复发送被拦截
     const secondSend = await h.service.sendIntlEmailOtp({ email: 'alice@example.com' })
     expect(secondSend.success).toBe(false)
-    expect(secondSend.error).toBe('OTP_COOLDOWN')
+    expect(secondSend.error_code).toBe('OTP_COOLDOWN')
 
     // 邮箱不一致被拦截
     const mismatchRes = await h.service.verifyIntlEmailOtp({
       email: 'bob@example.com',
       code: '123456'
     })
-    expect(mismatchRes).toMatchObject({ success: false, status: 'error', error: 'EMAIL_MISMATCH' })
+    expect(mismatchRes).toMatchObject({
+      success: false,
+      status: 'error',
+      error_code: 'EMAIL_MISMATCH'
+    })
 
     // 相同 (email, code) 双击复用同一 Promise
     const v1 = h.service.verifyIntlEmailOtp({ email: 'alice@example.com', code: '123456' })
@@ -723,7 +731,7 @@ describe('IntlOAuthService (Electron ABI 主进程双通道认证引擎)', () =>
     expect(res1).toEqual({ handled: true, expired: true })
     expect(h.mockWindow.show).toHaveBeenCalled()
     expect(h.mockWindow.focus).toHaveBeenCalled()
-    expect(h.emittedEvents).toEqual([{ status: 'error', error: 'LOGIN_SESSION_EXPIRED' }])
+    expect(h.emittedEvents).toEqual([{ status: 'error', error_code: 'LOGIN_SESSION_EXPIRED' }])
     expect(JSON.stringify(h.emittedEvents)).not.toContain('orphan-code')
 
     // 已 seated 重放深链 -> 静默忽略
@@ -784,7 +792,7 @@ describe('IntlOAuthService (Electron ABI 主进程双通道认证引擎)', () =>
     )
     expect(dupRes).toEqual({ handled: true, ignored: true })
     expect(h.mockWindow.focus).not.toHaveBeenCalled()
-    expect(h.emittedEvents.some(e => e.error === 'LOGIN_SESSION_EXPIRED')).toBe(false)
+    expect(h.emittedEvents.some(e => e.error_code === 'LOGIN_SESSION_EXPIRED')).toBe(false)
     expect(h.emittedEvents.map(e => e.phase)).toEqual(['waiting', 'committing'])
 
     releaseExchange()
@@ -836,7 +844,7 @@ describe('IntlOAuthService (Electron ABI 主进程双通道认证引擎)', () =>
     const dupRes = h.service.handleDeepLinkCallback('firefly://auth/callback?code=dup-unknown-code')
     expect(dupRes).toEqual({ handled: true, ignored: true })
     expect(h.mockWindow.focus).not.toHaveBeenCalled()
-    expect(h.emittedEvents.some(e => e.error === 'LOGIN_SESSION_EXPIRED')).toBe(false)
+    expect(h.emittedEvents.some(e => e.error_code === 'LOGIN_SESSION_EXPIRED')).toBe(false)
     expect(h.emittedEvents.map(e => e.phase)).toEqual(['waiting', 'committing', 'unknown'])
 
     releaseRetry()
@@ -849,7 +857,7 @@ describe('IntlOAuthService (Electron ABI 主进程双通道认证引擎)', () =>
     h.mockRpc.mockResolvedValueOnce({
       data: {
         success: false,
-        error: 'SLOT_LIMIT_REACHED',
+        error_code: 'SLOT_LIMIT_REACHED',
         need_evict: true,
         seated: false,
         device_token: 'temp-unseated-token-24h',

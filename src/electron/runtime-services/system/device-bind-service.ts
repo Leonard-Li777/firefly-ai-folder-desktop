@@ -6,7 +6,16 @@ import path from 'node:path'
 import crypto from 'crypto'
 import { app, safeStorage } from 'electron'
 import { WORKSPACE_CONSTANTS } from '@firefly/server'
-import { logger, LogCategory, getSharedSchemaName } from '@firefly/shared'
+import {
+  API_ERROR_CODES,
+  logger,
+  LogCategory,
+  getSharedSchemaName,
+  parseApiError,
+  parseFunctionInvokeError,
+  type ApiErrorCode,
+  type ApiErrorParams
+} from '@firefly/shared'
 import { SystemIdentityService } from './system-identity-service'
 import { RemoteConfigService } from './remote-config-service'
 import { createSupabaseClient } from './supabase-client-factory'
@@ -43,14 +52,18 @@ export interface DeviceBindStatus {
   device_tier?: string
   status?: 'active' | 'unclaimed' | 'unbound' | 'bound_token_required'
   device_consumed_invitation?: boolean
-  error?: string
+  error_code?: ApiErrorCode | (string & {})
+  params?: ApiErrorParams
+  message?: string
 }
 
 export interface UnseatedSessionStatus {
   unseated: boolean
   seated?: boolean
   sessionToken?: string
-  error?: string
+  error_code?: ApiErrorCode | (string & {})
+  params?: ApiErrorParams
+  message?: string
 }
 
 export interface DeviceBindCodeResult {
@@ -62,7 +75,9 @@ export interface DeviceBindCodeResult {
   deviceLabel?: string
   platform?: string
   machineIdTail?: string
-  error?: string
+  error_code?: ApiErrorCode | (string & {})
+  params?: ApiErrorParams
+  message?: string
 }
 
 export interface PollBindResultResponse {
@@ -78,7 +93,8 @@ export interface PollBindResultResponse {
     ref_code?: string
     email_canonical?: string
   }
-  error?: string
+  error_code?: ApiErrorCode | (string & {})
+  params?: ApiErrorParams
   message?: string
 }
 
@@ -102,7 +118,8 @@ export interface ListSeatedDevicesResponse {
   active_count?: number
   monthly_unbind_limit?: number
   monthly_unbind_remaining?: number
-  error?: string
+  error_code?: ApiErrorCode | (string & {})
+  params?: ApiErrorParams
   message?: string
 }
 
@@ -114,7 +131,8 @@ export interface SeatDeviceResponse {
   slot_index?: number
   monthly_unbind_limit?: number
   monthly_unbind_remaining?: number
-  error?: string
+  error_code?: ApiErrorCode | (string & {})
+  params?: ApiErrorParams
   message?: string
 }
 
@@ -122,7 +140,8 @@ export interface SendEmailOtpResponse {
   success: boolean
   cooldown_seconds?: number
   expires_in_seconds?: number
-  error?: string
+  error_code?: ApiErrorCode | (string & {})
+  params?: ApiErrorParams
   message?: string
 }
 
@@ -141,10 +160,12 @@ export interface CompleteEmailBindingResponse {
   }
   invitation_result?: {
     success: boolean
-    code?: string
+    error_code?: ApiErrorCode | (string & {})
+    params?: ApiErrorParams
     message?: string
   }
-  error?: string
+  error_code?: ApiErrorCode | (string & {})
+  params?: ApiErrorParams
   message?: string
 }
 
@@ -182,63 +203,22 @@ export class DeviceBindService {
   }
 
   /**
-   * 统一从 FunctionsHttpError.context 中解析 Edge Function 返回的 JSON 载荷
+   * 尝试无损读取 Edge Function 4xx/5xx 响应体中的业务附加字段（如 need_evict / monthly_unbind_*），
+   * 避免消耗 error.context.json() 影响 parseFunctionInvokeError 解析。
    */
-  private async extractFunctionErrorPayload(error: any): Promise<Record<string, any> | null> {
+  private async peekFunctionErrorExtras(error: any): Promise<Record<string, any> | null> {
     try {
       const ctx = error?.context
-      if (ctx && typeof ctx.json === 'function') {
-        const parsed = await ctx.json()
+      if (ctx && typeof ctx.clone === 'function') {
+        const parsed = await ctx.clone().json()
         if (parsed && typeof parsed === 'object') {
           return parsed
         }
       }
-    } catch (parseErr) {
-      logger.warn(
-        LogCategory.SYSTEM,
-        '[DeviceBindService] 解析 Edge Function 错误响应体失败:',
-        parseErr
-      )
+    } catch {
+      // ignore clone/parse errors; parseFunctionInvokeError will handle the primary body
     }
     return null
-  }
-
-  /**
-   * 判断是否属于网络层断网或连通性失败异常 (防底层英文黑话外泄)
-   */
-  private isNetworkError(error: any): boolean {
-    if (!error) return false
-    const name = String(error?.name || '')
-    const msg = String(error?.message || '')
-    return (
-      name === 'FunctionsFetchError' ||
-      name === 'FetchError' ||
-      msg.includes('Failed to send a request') ||
-      msg.includes('fetch failed') ||
-      msg.includes('ENOTFOUND') ||
-      msg.includes('ECONNREFUSED') ||
-      msg.includes('ETIMEDOUT') ||
-      msg.includes('network')
-    )
-  }
-
-  /**
-   * 将底层异常转译为用户大白话提示 (符合 AGENTS.md §2.16 大白话禁术语红线)
-   */
-  private resolveFriendlyErrorMessage(
-    error: any,
-    payloadMessage?: string,
-    defaultFallback = '操作失败，请重试'
-  ): string {
-    if (this.isNetworkError(error)) {
-      return '网络连接失败，请检查网络设置后再试'
-    }
-    const msg = payloadMessage || error?.message
-    if (!msg) return defaultFallback
-    if (this.isNetworkError({ message: msg })) {
-      return '网络连接失败，请检查网络设置后再试'
-    }
-    return msg
   }
 
   /**
@@ -537,31 +517,35 @@ export class DeviceBindService {
       })
 
       if (authSignal.aborted || !isCurrentAttempt(attemptId)) {
-        return { unseated: false, error: 'AUTH_ATTEMPT_STALE' }
+        return { unseated: false, error_code: API_ERROR_CODES.AUTH_ATTEMPT_STALE }
       }
 
       if (error) {
-        const errPayload = await this.extractFunctionErrorPayload(error)
-        const errCode = errPayload?.error
+        const parsed = await parseFunctionInvokeError(data, error)
+        const errCode = parsed.error_code
         if (
-          errCode === 'SESSION_EXPIRED' ||
-          errCode === 'UNAUTHORIZED' ||
-          errCode === 'DEVICE_UNBOUND' ||
-          errCode === 'USER_INVALID'
+          errCode === API_ERROR_CODES.SESSION_EXPIRED ||
+          errCode === API_ERROR_CODES.UNAUTHORIZED ||
+          errCode === API_ERROR_CODES.DEVICE_UNBOUND ||
+          errCode === API_ERROR_CODES.USER_INVALID
         ) {
           if (isFromUnseatedSlot) {
             await this.clearUnseatedDeviceToken()
           } else {
             await this.clearSeatedDeviceToken()
           }
-          return { unseated: false, error: errCode }
+          return { unseated: false, error_code: errCode }
         }
         logger.warn(
           LogCategory.SYSTEM,
           '[DeviceBindService] getUnseatedSession 调用失败:',
-          errPayload || error.message
+          parsed.debug_message || error.message
         )
-        return { unseated: false, error: errCode || error.message }
+        return {
+          unseated: false,
+          error_code: errCode,
+          ...(parsed.params ? { params: parsed.params } : {})
+        }
       }
 
       if (data?.success) {
@@ -569,7 +553,7 @@ export class DeviceBindService {
         if (isFromUnseatedSlot && data.seated) {
           const commitRes = await this.commitOrStageSeatedDeviceToken(token, region, attemptId)
           if (commitRes.stale) {
-            return { unseated: false, error: 'AUTH_ATTEMPT_STALE' }
+            return { unseated: false, error_code: API_ERROR_CODES.AUTH_ATTEMPT_STALE }
           }
           if (!commitRes.staged) {
             await this.clearUnseatedDeviceToken()
@@ -583,13 +567,23 @@ export class DeviceBindService {
         }
       }
 
-      return { unseated: false, error: data?.error }
+      const parsed = parseApiError(data)
+      return {
+        unseated: false,
+        error_code: parsed.error_code,
+        ...(parsed.params ? { params: parsed.params } : {})
+      }
     } catch (err: any) {
       if (authSignal.aborted || !isCurrentAttempt(attemptId)) {
-        return { unseated: false, error: 'AUTH_ATTEMPT_STALE' }
+        return { unseated: false, error_code: API_ERROR_CODES.AUTH_ATTEMPT_STALE }
       }
       logger.warn(LogCategory.SYSTEM, '[DeviceBindService] getUnseatedSession 异常:', err)
-      return { unseated: false, error: err?.message || 'unknown' }
+      const parsed = parseApiError(null, err)
+      return {
+        unseated: false,
+        error_code: parsed.error_code,
+        ...(parsed.params ? { params: parsed.params } : {})
+      }
     }
   }
 
@@ -600,7 +594,7 @@ export class DeviceBindService {
     try {
       const machineId = SystemIdentityService.getInstance().getMachineId()
       if (!machineId) {
-        return { success: false, bound: false, error: 'machine_id_missing' }
+        return { success: false, bound: false, error_code: API_ERROR_CODES.MACHINE_ID_MISSING }
       }
 
       const client = this.getClient()
@@ -611,7 +605,13 @@ export class DeviceBindService {
 
       if (error) {
         logger.warn(LogCategory.SYSTEM, '[DeviceBindService] 查询设备绑定状态失败:', error)
-        return { success: false, bound: false, error: error.message }
+        const parsed = parseApiError(data, error)
+        return {
+          success: false,
+          bound: false,
+          error_code: parsed.error_code,
+          ...(parsed.params ? { params: parsed.params } : {})
+        }
       }
 
       // 失败封闭（fail-closed）：云端虽有该 machine_id 的活跃绑定槽位，但未通过 x-device-token 校验
@@ -633,7 +633,13 @@ export class DeviceBindService {
       }
     } catch (err: any) {
       logger.warn(LogCategory.SYSTEM, '[DeviceBindService] 异常:', err)
-      return { success: false, bound: false, error: err?.message || 'unknown' }
+      const parsed = parseApiError(null, err)
+      return {
+        success: false,
+        bound: false,
+        error_code: parsed.error_code,
+        ...(parsed.params ? { params: parsed.params } : {})
+      }
     }
   }
 
@@ -651,7 +657,7 @@ export class DeviceBindService {
     try {
       const machineId = SystemIdentityService.getInstance().getMachineId()
       if (!machineId) {
-        return { success: false, error: 'machine_id_missing' }
+        return { success: false, error_code: API_ERROR_CODES.MACHINE_ID_MISSING }
       }
 
       const client = this.getClient()
@@ -670,8 +676,8 @@ export class DeviceBindService {
       let code = ''
       let expiresAt = ''
       let imageDataUrl = ''
-      // 真实失败原因：业务限频/占用/机器校验/网络异常等，统一透传给 UI，避免误报为网络问题
-      let bindCodeErrorMsg = ''
+      let bindCodeErrorCode: ApiErrorCode | (string & {}) = API_ERROR_CODES.BIND_QR_CREATE_FAILED
+      let bindCodeErrorParams: ApiErrorParams | undefined
 
       // 1. 调用云端原子 RPC rpc_create_device_bind_code 生成 8 位设备绑定码
       try {
@@ -696,8 +702,12 @@ export class DeviceBindService {
             '[DeviceBindService] rpc_create_device_bind_code 失败:',
             rpcErr || rpcData
           )
-          bindCodeErrorMsg =
-            (rpcErr as any)?.message || rpcData?.message || rpcData?.error || '云端登录码服务异常'
+          const parsed = parseApiError(rpcData, rpcErr)
+          bindCodeErrorCode =
+            parsed.error_code === API_ERROR_CODES.UNKNOWN_ERROR
+              ? API_ERROR_CODES.BIND_QR_CREATE_FAILED
+              : parsed.error_code
+          bindCodeErrorParams = parsed.params
         }
       } catch (rpcEx) {
         logger.warn(
@@ -705,24 +715,29 @@ export class DeviceBindService {
           '[DeviceBindService] 调用 rpc_create_device_bind_code 异常:',
           rpcEx
         )
-        bindCodeErrorMsg = (rpcEx as any)?.message || '云端登录码服务异常'
+        const parsed = parseApiError(null, rpcEx)
+        bindCodeErrorCode =
+          parsed.error_code === API_ERROR_CODES.UNKNOWN_ERROR
+            ? API_ERROR_CODES.BIND_QR_CREATE_FAILED
+            : parsed.error_code
+        bindCodeErrorParams = parsed.params
       }
 
       if (authSignal.aborted || !isCurrentAttempt(attemptId)) {
-        return { success: false, error: 'AUTH_ATTEMPT_STALE' }
+        return { success: false, error_code: API_ERROR_CODES.AUTH_ATTEMPT_STALE }
       }
 
       if (!code) {
         return {
           success: false,
-          error: bindCodeErrorMsg
-            ? `生成微信登录码失败：${bindCodeErrorMsg}`
-            : '生成微信登录码失败，请稍后重试'
+          error_code: bindCodeErrorCode,
+          ...(bindCodeErrorParams ? { params: bindCodeErrorParams } : {})
         }
       }
 
       // 2. 将设备绑定短码提交给 Edge Function wxpay-qrcode (type='bind')，获取微信官方真实小程序码
-      let qrErrorMsg = ''
+      let qrErrorCode: ApiErrorCode | (string & {}) = API_ERROR_CODES.WX_QRCODE_UNAVAILABLE
+      let qrErrorParams: ApiErrorParams | undefined
       try {
         const { data: qrData, error: qrErr } = await client.functions.invoke('wxpay-qrcode', {
           body: { type: 'bind', code }
@@ -730,31 +745,38 @@ export class DeviceBindService {
         if (!qrErr && qrData?.imageDataUrl && qrData.imageDataUrl.startsWith('data:image/')) {
           imageDataUrl = qrData.imageDataUrl
         } else {
-          const errPayload = qrErr ? await this.extractFunctionErrorPayload(qrErr) : null
-          qrErrorMsg =
-            errPayload?.message ||
-            errPayload?.error ||
-            qrData?.message ||
-            qrData?.error ||
-            qrErr?.message ||
-            '微信二维码生成失败，请稍后重试'
+          const parsed = await parseFunctionInvokeError(qrData, qrErr)
+          qrErrorCode =
+            parsed.error_code === API_ERROR_CODES.UNKNOWN_ERROR
+              ? API_ERROR_CODES.WX_QRCODE_UNAVAILABLE
+              : parsed.error_code
+          qrErrorParams = parsed.params
           logger.warn(
             LogCategory.SYSTEM,
             '[DeviceBindService] wxpay-qrcode bind 换码失败:',
-            errPayload || qrErr || qrData
+            parsed.debug_message || qrErr || qrData
           )
         }
       } catch (qrEx: any) {
-        qrErrorMsg = qrEx?.message || '获取微信二维码网络异常，请稍后重试'
+        const parsed = parseApiError(null, qrEx)
+        qrErrorCode =
+          parsed.error_code === API_ERROR_CODES.UNKNOWN_ERROR
+            ? API_ERROR_CODES.WX_QRCODE_UNAVAILABLE
+            : parsed.error_code
+        qrErrorParams = parsed.params
         logger.warn(LogCategory.SYSTEM, '[DeviceBindService] 调用 wxpay-qrcode bind 异常:', qrEx)
       }
 
       if (authSignal.aborted || !isCurrentAttempt(attemptId)) {
-        return { success: false, error: 'AUTH_ATTEMPT_STALE' }
+        return { success: false, error_code: API_ERROR_CODES.AUTH_ATTEMPT_STALE }
       }
 
       if (!imageDataUrl) {
-        return { success: false, error: qrErrorMsg || '微信二维码生成失败，请点击刷新重试' }
+        return {
+          success: false,
+          error_code: qrErrorCode,
+          ...(qrErrorParams ? { params: qrErrorParams } : {})
+        }
       }
 
       return {
@@ -769,10 +791,15 @@ export class DeviceBindService {
       }
     } catch (err: any) {
       if (authSignal.aborted || !isCurrentAttempt(attemptId)) {
-        return { success: false, error: 'AUTH_ATTEMPT_STALE' }
+        return { success: false, error_code: API_ERROR_CODES.AUTH_ATTEMPT_STALE }
       }
       logger.error(LogCategory.SYSTEM, '[DeviceBindService] 创建绑定码异常:', err)
-      return { success: false, error: err?.message || 'unknown' }
+      const parsed = parseApiError(null, err)
+      return {
+        success: false,
+        error_code: parsed.error_code,
+        ...(parsed.params ? { params: parsed.params } : {})
+      }
     }
   }
 
@@ -799,24 +826,33 @@ export class DeviceBindService {
 
       if (error) {
         logger.warn(LogCategory.SYSTEM, '[DeviceBindService] 轮询设备绑定结果异常:', error)
-        return { success: false, error: error.message }
-      }
-
-      if (data?.error === 'CODE_EXPIRED') {
-        return { success: false, status: 'expired', error: 'CODE_EXPIRED' }
-      }
-
-      if (data?.error === 'CLAIM_PENDING') {
+        const parsed = parseApiError(data, error)
         return {
           success: false,
-          status: 'error',
-          error: 'CLAIM_PENDING',
-          message: '当前二维码正在其他手机端确认，请稍等片刻或刷新重试'
+          error_code: parsed.error_code,
+          ...(parsed.params ? { params: parsed.params } : {})
         }
       }
 
-      if (!data?.success && data?.error) {
-        return { success: false, error: data.error }
+      if (data?.error_code === API_ERROR_CODES.BIND_QR_EXPIRED) {
+        return { success: false, status: 'expired', error_code: API_ERROR_CODES.BIND_QR_EXPIRED }
+      }
+
+      if (data?.error_code === API_ERROR_CODES.CLAIM_PENDING) {
+        return {
+          success: false,
+          status: 'error',
+          error_code: API_ERROR_CODES.CLAIM_PENDING
+        }
+      }
+
+      if (!data?.success && data?.error_code) {
+        const parsed = parseApiError(data)
+        return {
+          success: false,
+          error_code: parsed.error_code,
+          ...(parsed.params ? { params: parsed.params } : {})
+        }
       }
 
       // 分支 A: pending 待手机扫码确认
@@ -905,8 +941,8 @@ export class DeviceBindService {
             session_id: sessionId,
             seated: false,
             user: data.user,
-            error: seatRes.error || 'SEAT_FAILED',
-            message: seatRes.message || '设备入席失败，请重试'
+            error_code: seatRes.error_code || API_ERROR_CODES.SEAT_FAILED,
+            ...(seatRes.params ? { params: seatRes.params } : {})
           }
         }
 
@@ -916,8 +952,7 @@ export class DeviceBindService {
           session_id: sessionId,
           seated: false,
           user: data.user,
-          error: 'MISSING_SESSION_TOKEN',
-          message: '未获取到有效设备会话凭据，请刷新二维码重试'
+          error_code: API_ERROR_CODES.MISSING_SESSION_TOKEN
         }
       }
 
@@ -934,7 +969,12 @@ export class DeviceBindService {
         return { success: false, status: 'pending' }
       }
       logger.error(LogCategory.SYSTEM, '[DeviceBindService] pollBindResult 异常:', err)
-      return { success: false, error: err?.message || 'unknown' }
+      const parsed = parseApiError(null, err)
+      return {
+        success: false,
+        error_code: parsed.error_code,
+        ...(parsed.params ? { params: parsed.params } : {})
+      }
     }
   }
 
@@ -954,7 +994,7 @@ export class DeviceBindService {
       const unseatedToken = await this.ensureUnseatedDeviceTokenLoaded()
       const token = sessionToken || unseatedToken || this.getDeviceToken()
       if (!token) {
-        return { success: false, error: 'NO_SESSION_TOKEN', message: '缺少有效会话凭据' }
+        return { success: false, error_code: API_ERROR_CODES.NO_SESSION_TOKEN }
       }
 
       const client = this.getClient()
@@ -972,36 +1012,43 @@ export class DeviceBindService {
       })
 
       if (authSignal.aborted || !isCurrentAttempt(attemptId)) {
-        return { success: false, error: 'AUTH_ATTEMPT_STALE' }
+        return { success: false, error_code: API_ERROR_CODES.AUTH_ATTEMPT_STALE }
       }
 
       if (error) {
-        const errPayload = await this.extractFunctionErrorPayload(error)
+        const extraPayload = await this.peekFunctionErrorExtras(error)
+        const parsed = await parseFunctionInvokeError(data, error)
         logger.warn(
           LogCategory.SYSTEM,
           '[DeviceBindService] seat-device 网关调用失败:',
-          errPayload || error
+          parsed.debug_message || error
         )
-        const friendlyMessage = this.resolveFriendlyErrorMessage(error, errPayload?.message)
         return {
           success: false,
-          error:
-            errPayload?.error || (this.isNetworkError(error) ? 'NETWORK_ERROR' : error.message),
-          need_evict: !!(errPayload?.need_evict || errPayload?.error === 'NEED_EVICT'),
-          monthly_unbind_limit: errPayload?.monthly_unbind_limit,
-          monthly_unbind_remaining: errPayload?.monthly_unbind_remaining,
-          message: friendlyMessage
+          error_code: parsed.error_code,
+          ...(parsed.params ? { params: parsed.params } : {}),
+          need_evict: !!(
+            extraPayload?.need_evict || parsed.error_code === API_ERROR_CODES.NEED_EVICT
+          ),
+          monthly_unbind_limit: extraPayload?.monthly_unbind_limit,
+          monthly_unbind_remaining: extraPayload?.monthly_unbind_remaining,
+          ...(parsed.debug_message ? { message: parsed.debug_message } : {})
         }
       }
 
       if (!data?.success) {
+        const parsed = parseApiError(data)
         return {
           success: false,
-          error: data?.error || 'SEAT_FAILED',
-          need_evict: !!(data?.need_evict || data?.error === 'NEED_EVICT'),
+          error_code:
+            parsed.error_code === API_ERROR_CODES.UNKNOWN_ERROR
+              ? API_ERROR_CODES.SEAT_FAILED
+              : parsed.error_code,
+          ...(parsed.params ? { params: parsed.params } : {}),
+          need_evict: !!(data?.need_evict || parsed.error_code === API_ERROR_CODES.NEED_EVICT),
           monthly_unbind_limit: data?.monthly_unbind_limit,
           monthly_unbind_remaining: data?.monthly_unbind_remaining,
-          message: data?.message
+          ...(parsed.debug_message ? { message: parsed.debug_message } : {})
         }
       }
 
@@ -1009,7 +1056,7 @@ export class DeviceBindService {
       if (data.seated && (sessionToken || unseatedToken)) {
         const commitRes = await this.commitOrStageSeatedDeviceToken(token, targetRegion, attemptId)
         if (commitRes.stale) {
-          return { success: false, error: 'AUTH_ATTEMPT_STALE' }
+          return { success: false, error_code: API_ERROR_CODES.AUTH_ATTEMPT_STALE }
         }
         if (!commitRes.staged) {
           await this.clearBindSessionToken()
@@ -1028,10 +1075,15 @@ export class DeviceBindService {
       }
     } catch (err: any) {
       if (authSignal.aborted || !isCurrentAttempt(attemptId)) {
-        return { success: false, error: 'AUTH_ATTEMPT_STALE' }
+        return { success: false, error_code: API_ERROR_CODES.AUTH_ATTEMPT_STALE }
       }
       logger.error(LogCategory.SYSTEM, '[DeviceBindService] seatThisDevice 异常:', err)
-      return { success: false, error: err?.message || 'unknown' }
+      const parsed = parseApiError(null, err)
+      return {
+        success: false,
+        error_code: parsed.error_code,
+        ...(parsed.params ? { params: parsed.params } : {})
+      }
     }
   }
 
@@ -1043,7 +1095,7 @@ export class DeviceBindService {
       const token =
         sessionToken || (await this.ensureUnseatedDeviceTokenLoaded()) || this.getDeviceToken()
       if (!token) {
-        return { success: false, error: 'NO_SESSION_TOKEN' }
+        return { success: false, error_code: API_ERROR_CODES.NO_SESSION_TOKEN }
       }
 
       const client = this.getClient()
@@ -1059,23 +1111,30 @@ export class DeviceBindService {
       })
 
       if (error) {
-        const errPayload = await this.extractFunctionErrorPayload(error)
+        const parsed = await parseFunctionInvokeError(data, error)
         logger.warn(
           LogCategory.SYSTEM,
           '[DeviceBindService] listSeatedDevices 失败:',
-          errPayload || error
+          parsed.debug_message || error
         )
-        const friendlyMessage = this.resolveFriendlyErrorMessage(error, errPayload?.message)
         return {
           success: false,
-          error:
-            errPayload?.error || (this.isNetworkError(error) ? 'NETWORK_ERROR' : error.message),
-          message: friendlyMessage
+          error_code: parsed.error_code,
+          ...(parsed.params ? { params: parsed.params } : {}),
+          ...(parsed.debug_message ? { message: parsed.debug_message } : {})
         }
       }
 
       if (!data?.success) {
-        return { success: false, error: data?.error || 'LIST_DEVICES_FAILED' }
+        const parsed = parseApiError(data)
+        return {
+          success: false,
+          error_code:
+            parsed.error_code === API_ERROR_CODES.UNKNOWN_ERROR
+              ? API_ERROR_CODES.LIST_DEVICES_FAILED
+              : parsed.error_code,
+          ...(parsed.params ? { params: parsed.params } : {})
+        }
       }
 
       return {
@@ -1088,7 +1147,12 @@ export class DeviceBindService {
       }
     } catch (err: any) {
       logger.error(LogCategory.SYSTEM, '[DeviceBindService] listSeatedDevices 异常:', err)
-      return { success: false, error: err?.message || 'unknown' }
+      const parsed = parseApiError(null, err)
+      return {
+        success: false,
+        error_code: parsed.error_code,
+        ...(parsed.params ? { params: parsed.params } : {})
+      }
     }
   }
 
@@ -1099,7 +1163,7 @@ export class DeviceBindService {
     try {
       const bindSessionToken = this.getBindSessionToken()
       if (!bindSessionToken) {
-        return { success: false, error: 'BIND_SESSION_EXPIRED' }
+        return { success: false, error_code: API_ERROR_CODES.BIND_SESSION_EXPIRED }
       }
 
       const client = this.getClient()
@@ -1113,39 +1177,54 @@ export class DeviceBindService {
       })
 
       if (error) {
-        const errPayload = await this.extractFunctionErrorPayload(error)
+        const extraPayload = await this.peekFunctionErrorExtras(error)
+        const parsed = await parseFunctionInvokeError(data, error)
         logger.warn(
           LogCategory.SYSTEM,
           '[DeviceBindService] send-email-otp 调用失败:',
-          errPayload || error
+          parsed.debug_message || error
         )
-        const errCode = errPayload?.error
+        const errCode = parsed.error_code
         if (
-          errCode === 'SESSION_EXPIRED' ||
-          errCode === 'UNAUTHORIZED' ||
-          errCode === 'BIND_SESSION_EXPIRED'
+          errCode === API_ERROR_CODES.SESSION_EXPIRED ||
+          errCode === API_ERROR_CODES.UNAUTHORIZED ||
+          errCode === API_ERROR_CODES.BIND_SESSION_EXPIRED
         ) {
           await this.clearBindSessionToken()
         }
+        const cooldownSeconds =
+          typeof extraPayload?.cooldown_seconds === 'number'
+            ? extraPayload.cooldown_seconds
+            : typeof parsed.params?.cooldown_seconds === 'number'
+              ? parsed.params.cooldown_seconds
+              : undefined
         return {
           success: false,
-          error: errCode || (this.isNetworkError(error) ? 'NETWORK_ERROR' : error.message),
-          message: errPayload?.message
+          error_code: errCode,
+          ...(parsed.params ? { params: parsed.params } : {}),
+          ...(parsed.debug_message ? { message: parsed.debug_message } : {}),
+          ...(cooldownSeconds !== undefined ? { cooldown_seconds: cooldownSeconds } : {})
         }
       }
 
       if (!data?.success) {
+        const parsed = parseApiError(data)
+        const errCode =
+          parsed.error_code === API_ERROR_CODES.UNKNOWN_ERROR
+            ? API_ERROR_CODES.SEND_OTP_FAILED
+            : parsed.error_code
         if (
-          data?.error === 'SESSION_EXPIRED' ||
-          data?.error === 'UNAUTHORIZED' ||
-          data?.error === 'BIND_SESSION_EXPIRED'
+          errCode === API_ERROR_CODES.SESSION_EXPIRED ||
+          errCode === API_ERROR_CODES.UNAUTHORIZED ||
+          errCode === API_ERROR_CODES.BIND_SESSION_EXPIRED
         ) {
           await this.clearBindSessionToken()
         }
         return {
           success: false,
-          error: data?.error || 'SEND_OTP_FAILED',
-          message: data?.message,
+          error_code: errCode,
+          ...(parsed.params ? { params: parsed.params } : {}),
+          ...(parsed.debug_message ? { message: parsed.debug_message } : {}),
           cooldown_seconds: data?.cooldown_seconds
         }
       }
@@ -1157,7 +1236,12 @@ export class DeviceBindService {
       }
     } catch (err: any) {
       logger.error(LogCategory.SYSTEM, '[DeviceBindService] sendEmailOtp 异常:', err)
-      return { success: false, error: err?.message || 'unknown' }
+      const parsed = parseApiError(null, err)
+      return {
+        success: false,
+        error_code: parsed.error_code,
+        ...(parsed.params ? { params: parsed.params } : {})
+      }
     }
   }
 
@@ -1178,26 +1262,36 @@ export class DeviceBindService {
       const { data, error } = await (client as any).schema(schema).rpc(rpcName, rpcArgs)
 
       if (authSignal.aborted || !isCurrentAttempt(attemptId)) {
-        return { success: false, error: 'AUTH_ATTEMPT_STALE' }
+        return { success: false, error_code: API_ERROR_CODES.AUTH_ATTEMPT_STALE }
       }
 
       if (error) {
         logger.warn(LogCategory.SYSTEM, `[DeviceBindService] ${rpcName} 失败:`, error)
+        const parsed = parseApiError(data, error)
         return {
           success: false,
-          error: this.isNetworkError(error) ? 'NETWORK_ERROR' : error.message,
-          message: this.resolveFriendlyErrorMessage(error)
+          error_code: parsed.error_code,
+          ...(parsed.params ? { params: parsed.params } : {})
         }
       }
 
       if (!data?.success) {
-        if (data?.error === 'SESSION_EXPIRED' || data?.error === 'BIND_SESSION_EXPIRED') {
+        const parsed = parseApiError(data)
+        const errCode =
+          parsed.error_code === API_ERROR_CODES.UNKNOWN_ERROR
+            ? API_ERROR_CODES.BIND_FAILED
+            : parsed.error_code
+        if (
+          errCode === API_ERROR_CODES.SESSION_EXPIRED ||
+          errCode === API_ERROR_CODES.BIND_SESSION_EXPIRED
+        ) {
           await this.clearBindSessionToken()
         }
         return {
           success: false,
-          error: data?.error || 'BINDING_FAILED',
-          message: data?.message
+          error_code: errCode,
+          ...(parsed.params ? { params: parsed.params } : {}),
+          ...(parsed.debug_message ? { message: parsed.debug_message } : {})
         }
       }
 
@@ -1215,7 +1309,7 @@ export class DeviceBindService {
           attemptId
         )
         if (commitRes.stale) {
-          return { success: false, error: 'AUTH_ATTEMPT_STALE' }
+          return { success: false, error_code: API_ERROR_CODES.AUTH_ATTEMPT_STALE }
         }
         stagedToken = commitRes.staged
         if (!stagedToken) {
@@ -1228,7 +1322,17 @@ export class DeviceBindService {
         (data?.invitation_status && data.invitation_status !== 'none'
           ? {
               success: data.invitation_status === 'success',
-              message: data.invitation_error || undefined
+              ...(data.invitation_status !== 'success'
+                ? {
+                    error_code:
+                      (typeof data.invitation_error_code === 'string' &&
+                        data.invitation_error_code.trim()) ||
+                      API_ERROR_CODES.UNKNOWN_ERROR,
+                    ...(data.invitation_error_message
+                      ? { message: String(data.invitation_error_message) }
+                      : {})
+                  }
+                : {})
             }
           : undefined)
 
@@ -1248,7 +1352,7 @@ export class DeviceBindService {
       if (sessionToken) {
         const seatRes = await this.seatThisDevice(sessionToken, null)
         if (authSignal.aborted || !isCurrentAttempt(attemptId)) {
-          return { success: false, error: 'AUTH_ATTEMPT_STALE' }
+          return { success: false, error_code: API_ERROR_CODES.AUTH_ATTEMPT_STALE }
         }
         if (seatRes.success && seatRes.seated) {
           return {
@@ -1283,25 +1387,25 @@ export class DeviceBindService {
           device_token: hideToken ? undefined : sessionToken,
           user: data.user,
           invitation_result: invitationResult,
-          error: seatRes.error || 'SEAT_FAILED',
-          message: seatRes.message || '当前电脑登录席位激活失败，请重试'
+          error_code: seatRes.error_code || API_ERROR_CODES.SEAT_FAILED,
+          ...(seatRes.params ? { params: seatRes.params } : {})
         }
       }
 
       return {
         success: false,
-        error: 'MISSING_SESSION_TOKEN',
-        message: '未获取到有效设备会话凭据，请重新扫码重试'
+        error_code: API_ERROR_CODES.MISSING_SESSION_TOKEN
       }
     } catch (err: any) {
       if (authSignal.aborted || !isCurrentAttempt(attemptId)) {
-        return { success: false, error: 'AUTH_ATTEMPT_STALE' }
+        return { success: false, error_code: API_ERROR_CODES.AUTH_ATTEMPT_STALE }
       }
       logger.error(LogCategory.SYSTEM, `[DeviceBindService] ${rpcName} 异常:`, err)
+      const parsed = parseApiError(null, err)
       return {
         success: false,
-        error: this.isNetworkError(err) ? 'NETWORK_ERROR' : err?.message || 'unknown',
-        message: this.resolveFriendlyErrorMessage(err)
+        error_code: parsed.error_code,
+        ...(parsed.params ? { params: parsed.params } : {})
       }
     }
   }
@@ -1316,7 +1420,7 @@ export class DeviceBindService {
   ): Promise<CompleteEmailBindingResponse> {
     const bindSessionToken = this.getBindSessionToken()
     if (!bindSessionToken) {
-      return { success: false, error: 'BIND_SESSION_EXPIRED' }
+      return { success: false, error_code: API_ERROR_CODES.BIND_SESSION_EXPIRED }
     }
 
     return this.finalizeStage2BindingRpc('rpc_complete_email_binding_and_invitation', {
@@ -1335,7 +1439,7 @@ export class DeviceBindService {
   ): Promise<CompleteEmailBindingResponse> {
     const bindSessionToken = this.getBindSessionToken()
     if (!bindSessionToken) {
-      return { success: false, error: 'BIND_SESSION_EXPIRED' }
+      return { success: false, error_code: API_ERROR_CODES.BIND_SESSION_EXPIRED }
     }
 
     return this.finalizeStage2BindingRpc('rpc_complete_oa_contact_binding', {
@@ -1416,11 +1520,16 @@ export class DeviceBindService {
   public async unbindDevice(payload?: {
     deviceId?: string
     machineId?: string
-  }): Promise<{ success: boolean; error?: string; message?: string }> {
+  }): Promise<{
+    success: boolean
+    error_code?: ApiErrorCode | (string & {})
+    params?: ApiErrorParams
+    message?: string
+  }> {
     try {
       const token = this.getDeviceToken()
       if (!token) {
-        return { success: false, error: 'NO_SESSION_TOKEN', message: '未获取到当前登录会话' }
+        return { success: false, error_code: API_ERROR_CODES.NO_SESSION_TOKEN }
       }
 
       const client = this.getClient()
@@ -1438,30 +1547,30 @@ export class DeviceBindService {
       })
 
       if (error) {
-        const errPayload = await this.extractFunctionErrorPayload(error)
+        const parsed = await parseFunctionInvokeError(data, error)
         logger.warn(
           LogCategory.SYSTEM,
           '[DeviceBindService] unbindDevice 失败:',
-          errPayload || error
-        )
-        const friendlyMessage = this.resolveFriendlyErrorMessage(
-          error,
-          errPayload?.message,
-          '解绑失败，请重试'
+          parsed.debug_message || error
         )
         return {
           success: false,
-          error:
-            errPayload?.error || (this.isNetworkError(error) ? 'NETWORK_ERROR' : error.message),
-          message: friendlyMessage
+          error_code: parsed.error_code,
+          ...(parsed.params ? { params: parsed.params } : {}),
+          ...(parsed.debug_message ? { message: parsed.debug_message } : {})
         }
       }
 
       if (!data?.success) {
+        const parsed = parseApiError(data)
         return {
           success: false,
-          error: data?.error || 'UNBIND_FAILED',
-          message: data?.message || '解绑失败'
+          error_code:
+            parsed.error_code === API_ERROR_CODES.UNKNOWN_ERROR
+              ? API_ERROR_CODES.UNBIND_FAILED
+              : parsed.error_code,
+          ...(parsed.params ? { params: parsed.params } : {}),
+          ...(parsed.debug_message ? { message: parsed.debug_message } : {})
         }
       }
 
@@ -1484,11 +1593,11 @@ export class DeviceBindService {
       }
     } catch (err: any) {
       logger.error(LogCategory.SYSTEM, '[DeviceBindService] unbindDevice 异常:', err)
-      const friendlyMessage = this.resolveFriendlyErrorMessage(err, undefined, '解绑失败，请重试')
+      const parsed = parseApiError(null, err)
       return {
         success: false,
-        error: this.isNetworkError(err) ? 'NETWORK_ERROR' : err?.message || 'unknown',
-        message: friendlyMessage
+        error_code: parsed.error_code,
+        ...(parsed.params ? { params: parsed.params } : {})
       }
     }
   }

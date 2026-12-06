@@ -1,4 +1,11 @@
-import { INFINITY, LogCategory, logger, getSharedSchemaName } from '@firefly/shared'
+import {
+  API_ERROR_CODES,
+  INFINITY,
+  LogCategory,
+  logger,
+  getSharedSchemaName,
+  parseApiError
+} from '@firefly/shared'
 import { ipcMain } from 'electron'
 import { SystemIdentityService } from '../system/system-identity-service'
 import { userTierService } from '../user-tier/user-tier-service'
@@ -152,7 +159,9 @@ class InvitationService {
         const { RemoteConfigService } = await import('../system/remote-config-service')
         const supabase = RemoteConfigService.getInstance().getSupabaseClient()
 
-        if (!supabase) throw new Error('Network service not available')
+        if (!supabase) {
+          return { success: false, error_code: API_ERROR_CODES.NETWORK_ERROR }
+        }
 
         const sharedSchema = this.getSharedSchemaName()
         const { data, error } = await supabase
@@ -161,19 +170,32 @@ class InvitationService {
             p_invitation_code: inviterRef?.trim()
           })
 
-        if (error) throw error
-
-        if (data && data.success === false) {
-          logger.warn(LogCategory.INVITATION, '[Invitation] 兑换邀请码未通过:', {
+        if (error) {
+          const parsed = parseApiError(null, error)
+          logger.warn(LogCategory.INVITATION, '[Invitation] 兑换邀请码 RPC 错误:', {
             schema: sharedSchema,
-            code: data.error,
-            message: data.message
+            error_code: parsed.error_code,
+            message: parsed.debug_message
           })
           return {
             success: false,
-            code: data.error,
-            error: data.error || 'UNKNOWN_ERROR',
-            message: data.message || data.error || 'Unknown error'
+            error_code: parsed.error_code,
+            ...(parsed.params ? { params: parsed.params } : {})
+          }
+        }
+
+        if (data && data.success === false) {
+          const parsed = parseApiError(data)
+          logger.warn(LogCategory.INVITATION, '[Invitation] 兑换邀请码未通过:', {
+            schema: sharedSchema,
+            error_code: parsed.error_code,
+            message: parsed.debug_message
+          })
+          return {
+            success: false,
+            error_code: parsed.error_code,
+            ...(parsed.params ? { params: parsed.params } : {}),
+            ...(parsed.debug_message ? { message: parsed.debug_message } : {})
           }
         }
 
@@ -189,7 +211,12 @@ class InvitationService {
         return data
       } catch (error: any) {
         logger.error(LogCategory.AI_SERVICE, 'Manual redemption failed', error)
-        return { success: false, error: error.message }
+        const parsed = parseApiError(null, error)
+        return {
+          success: false,
+          error_code: parsed.error_code,
+          ...(parsed.params ? { params: parsed.params } : {})
+        }
       }
     })
   }

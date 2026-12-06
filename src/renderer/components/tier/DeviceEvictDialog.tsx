@@ -2,8 +2,11 @@ import React, { useState, useEffect, useCallback } from 'react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '../ui/dialog'
 import { Button } from '../ui/button'
 import { Laptop, ShieldAlert, Clock, RefreshCw, AlertCircle, CheckCircle2 } from 'lucide-react'
+import { useVoerkaI18n } from '@voerkai18n/react'
+import { API_ERROR_CODES } from '@firefly/shared'
 import { toast } from '../common/Toast'
-import { t } from '@app/languages'
+import { i18nScope } from '@app/languages'
+import { translateApiError } from '../../constants/api-error-i18n'
 
 export interface SeatedDevice {
   id: string
@@ -26,46 +29,9 @@ interface DeviceEvictDialogProps {
   onSwitchAccount?: () => void
 }
 
-function formatEvictErrorMessage(
-  err?: string,
-  fallbackKind: 'load' | 'evict' | 'network' = 'evict'
-): string {
-  const code = (err || '').trim().toUpperCase()
-  if (code === 'SESSION_EXPIRED' || code === 'LOGIN_SESSION_EXPIRED' || code === 'UNAUTHORIZED') {
-    return t('当前登录已过期，请重新登录')
-  }
-  if (code === 'USER_INVALID' || code === 'USER_DELETED' || code === 'USER_SUSPENDED') {
-    return t('当前账号状态异常，请重新登录或联系客服协助')
-  }
-  if (code === 'EVICT_QUOTA_EXCEEDED') {
-    return t('本月自助换绑次数已用完，仅支持替换闲置超过 90 天的旧电脑或联系客服')
-  }
-  if (
-    code === 'DEVICE_LOCKED' ||
-    code === 'DEVICE_LOCKED_BY_OTHER' ||
-    code === 'DEVICE_LOCKED_BY_ENTERPRISE'
-  ) {
-    return t('目标设备已被锁定，禁止自助换绑')
-  }
-  if (code === 'EVICT_TARGET_INVALID' || code === 'EVICT_TARGET_ALREADY_UNBOUND') {
-    return t('所选设备已被解除绑定，请刷新设备列表后重试')
-  }
-  if (code === 'CONCURRENT_LOCK_RETRY' || code === 'BUSY') {
-    return t('系统正忙，其他设备正在同时换绑，请稍后重试')
-  }
-  if (code === 'INVALID_SCHEMA' || code === 'INVALID_REQUEST') {
-    return t('请求参数异常，请稍后重试')
-  }
-  if (code === 'CONFIG_ERROR' || code === 'INTERNAL_ERROR') {
-    return t('服务暂时异常，请稍后重试')
-  }
-  if (fallbackKind === 'load') {
-    return t('获取已绑定设备列表失败，请重试')
-  }
-  if (fallbackKind === 'network') {
-    return t('网络连接异常，请重试')
-  }
-  return t('换绑失败，请重试')
+interface ApiErrorState {
+  code: string
+  params?: Record<string, string | number>
 }
 
 export const DeviceEvictDialog: React.FC<DeviceEvictDialogProps> = ({
@@ -75,23 +41,26 @@ export const DeviceEvictDialog: React.FC<DeviceEvictDialogProps> = ({
   onEvictedSuccess,
   onSwitchAccount
 }) => {
+  const { t } = useVoerkaI18n(i18nScope)
   const [loading, setLoading] = useState<boolean>(false)
   const [submitting, setSubmitting] = useState<boolean>(false)
   const [switchingAccount, setSwitchingAccount] = useState<boolean>(false)
   const [devices, setDevices] = useState<SeatedDevice[]>([])
   const [selectedDeviceId, setSelectedDeviceId] = useState<string | null>(null)
-  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [errorState, setErrorState] = useState<ApiErrorState | null>(null)
   const [monthlyUnbindLimit, setMonthlyUnbindLimit] = useState<number | null>(null)
   const [monthlyUnbindRemaining, setMonthlyUnbindRemaining] = useState<number | null>(null)
   const [slotLimit, setSlotLimit] = useState<number>(2)
 
+  const errorMessage = errorState ? translateApiError(errorState.code, errorState.params, t) : null
+
   const loadDevices = useCallback(async () => {
     setLoading(true)
-    setErrorMessage(null)
+    setErrorState(null)
     try {
       if (!window.electronAPI?.deviceBind?.listSeatedDevices) {
         console.warn('[DeviceEvictDialog] listSeatedDevices 接口未就绪')
-        setErrorMessage(t('设备席位管理服务暂未就绪，请稍后重试'))
+        setErrorState({ code: API_ERROR_CODES.INTERNAL_ERROR })
         return
       }
       const res = await window.electronAPI.deviceBind.listSeatedDevices({ sessionToken })
@@ -114,12 +83,15 @@ export const DeviceEvictDialog: React.FC<DeviceEvictDialogProps> = ({
           setSelectedDeviceId(firstReplaceable.id)
         }
       } else {
-        console.warn('[DeviceEvictDialog] 获取已绑定设备列表失败:', res?.error, res?.message)
-        setErrorMessage(formatEvictErrorMessage(res?.error, 'load'))
+        console.warn('[DeviceEvictDialog] 获取已绑定设备列表失败:', res?.error_code, res?.message)
+        setErrorState({
+          code: res?.error_code || API_ERROR_CODES.LIST_DEVICES_FAILED,
+          params: res?.params
+        })
       }
     } catch (err) {
       console.warn('[DeviceEvictDialog] 获取已绑定设备列表异常:', err)
-      setErrorMessage(formatEvictErrorMessage(undefined, 'network'))
+      setErrorState({ code: API_ERROR_CODES.NETWORK_ERROR })
     } finally {
       setLoading(false)
     }
@@ -131,7 +103,7 @@ export const DeviceEvictDialog: React.FC<DeviceEvictDialogProps> = ({
     } else {
       setDevices([])
       setSelectedDeviceId(null)
-      setErrorMessage(null)
+      setErrorState(null)
       setMonthlyUnbindLimit(null)
       setMonthlyUnbindRemaining(null)
       setSlotLimit(2)
@@ -171,11 +143,11 @@ export const DeviceEvictDialog: React.FC<DeviceEvictDialogProps> = ({
     }
 
     setSubmitting(true)
-    setErrorMessage(null)
+    setErrorState(null)
     try {
       if (!window.electronAPI?.deviceBind?.seatDevice) {
         console.warn('[DeviceEvictDialog] seatDevice 接口未就绪')
-        setErrorMessage(t('设备席位管理服务暂未就绪，请稍后重试'))
+        setErrorState({ code: API_ERROR_CODES.INTERNAL_ERROR })
         return
       }
 
@@ -184,45 +156,47 @@ export const DeviceEvictDialog: React.FC<DeviceEvictDialogProps> = ({
         evictDeviceId: selectedDeviceId
       })
 
-      const errCode = (res.error || '').trim().toUpperCase()
+      const errCode = (res?.error_code || '').trim().toUpperCase()
       if (res.success && res.seated) {
         toast.success(t('设备替换成功，已完成登录！'))
         onEvictedSuccess?.()
         onOpenChange(false)
-      } else if (errCode === 'EVICT_TARGET_INVALID' || errCode === 'EVICT_TARGET_ALREADY_UNBOUND') {
-        toast.warning(t('所选设备已被解除绑定，正在为您刷新设备列表...'))
+      } else if (errCode === API_ERROR_CODES.EVICT_TARGET_INVALID) {
+        toast.warning(translateApiError(errCode, res?.params, t))
         await loadDevices()
       } else if (
-        errCode === 'DEVICE_LOCKED' ||
-        errCode === 'DEVICE_LOCKED_BY_OTHER' ||
-        errCode === 'DEVICE_LOCKED_BY_ENTERPRISE'
+        errCode === API_ERROR_CODES.DEVICE_LOCKED ||
+        errCode === API_ERROR_CODES.DEVICE_LOCKED_BY_OTHER
       ) {
-        toast.error(formatEvictErrorMessage(errCode))
+        toast.error(translateApiError(errCode, res?.params, t))
         await loadDevices()
-      } else if (errCode === 'EVICT_QUOTA_EXCEEDED') {
+      } else if (errCode === API_ERROR_CODES.EVICT_QUOTA_EXCEEDED) {
         if (typeof res.monthly_unbind_limit === 'number') {
           setMonthlyUnbindLimit(res.monthly_unbind_limit)
         }
         if (typeof res.monthly_unbind_remaining === 'number') {
           setMonthlyUnbindRemaining(res.monthly_unbind_remaining)
         }
-        setErrorMessage(formatEvictErrorMessage(errCode))
-      } else if (errCode === 'CONCURRENT_LOCK_RETRY') {
-        setErrorMessage(formatEvictErrorMessage(errCode))
+        setErrorState({ code: errCode, params: res?.params })
+      } else if (errCode === API_ERROR_CODES.CONCURRENT_LOCK_RETRY) {
+        setErrorState({ code: errCode, params: res?.params })
       } else if (
-        errCode === 'SESSION_EXPIRED' ||
-        errCode === 'LOGIN_SESSION_EXPIRED' ||
-        errCode === 'UNAUTHORIZED'
+        errCode === API_ERROR_CODES.SESSION_EXPIRED ||
+        errCode === API_ERROR_CODES.LOGIN_SESSION_EXPIRED ||
+        errCode === API_ERROR_CODES.UNAUTHORIZED
       ) {
-        toast.error(formatEvictErrorMessage(errCode))
+        toast.error(translateApiError(errCode, res?.params, t))
         onOpenChange(false)
       } else {
-        console.warn('[DeviceEvictDialog] 换绑失败:', res?.error, res?.message)
-        setErrorMessage(formatEvictErrorMessage(errCode, 'evict'))
+        console.warn('[DeviceEvictDialog] 换绑失败:', res?.error_code, res?.message)
+        setErrorState({
+          code: errCode || API_ERROR_CODES.SEAT_FAILED,
+          params: res?.params
+        })
       }
     } catch (err) {
       console.warn('[DeviceEvictDialog] 换绑异常:', err)
-      setErrorMessage(formatEvictErrorMessage(undefined, 'network'))
+      setErrorState({ code: API_ERROR_CODES.NETWORK_ERROR })
     } finally {
       setSubmitting(false)
     }
