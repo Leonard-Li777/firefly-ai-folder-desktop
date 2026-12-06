@@ -11917,6 +11917,9 @@ export default {
   '35990': 'Etiquetas',
   '35991':
     'Dessensibilização, remoção de nomes de arquivos (reduzirá a compreensão da IA sobre o diretório de trabalho)',
+  '35999': 'A leitura do diretório é lenta e as estatísticas ainda não foram concluídas.',
+  '36000':
+    'Existem muitos arquivos no diretório atual ou o disco está ocupado. As estatísticas ainda não foram concluídas. Você pode selecionar diretamente o fluxo de trabalho ou tentar novamente mais tarde.',
   '36052': 'Biblioteca de design UI/UX',
   '36059': '03-Token de Design e Variáveis',
   '36063': '03-Ilustrações e materiais adesivos',
@@ -14207,7 +14210,7 @@ export default {
   '40511': 'Ultra largo',
   '40512': 'Pontos de circulação',
   '40513': 'Acompanhamento',
-  '40514': 'Script',
+  '40514': 'Roteiro',
   '40516': 'Light novel',
   '40517': 'Carta de porte',
   '40518': 'Educação continuada',
