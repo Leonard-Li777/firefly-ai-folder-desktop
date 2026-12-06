@@ -6,8 +6,8 @@
     "gemma": 512
   },
   "dtype": "float32",
-  "canonical_sha256": "b4dd1b470bdac801965fdc52f637b2be887a4fd7f97495004a40c58273ccb507",
-  "bake_fingerprint": "7ecc7dd05abd5b03391fb19bb1e19fbae79330cb3a84fe21b8b27965444c541d",
+  "canonical_sha256": "e0077f3df3ccd43136e6b69c4212f58b8bfcb4092d65c9cef1a661c8fba6d710",
+  "bake_fingerprint": "7336bc7aafe5394e9a9ecc8c4d21c7633db4ed4a1f9e83662ea8a88c29868cc2",
   "media_type_code_by_extension": {
     "3ga": "omw.05056386.n",
     "3gp": "omw.06277280.n",
@@ -398,6 +398,15 @@
         "40-设计灵感与竞品归档/02-设计灵感收藏",
         "40-设计灵感与竞品归档/03-行业案例参考"
       ],
+      "extension_weights": {
+        "fig": 0.28,
+        "sketch": 0.12,
+        "xd": 0.1,
+        "psd": 0.2,
+        "ai": 0.1,
+        "svg": 0.1,
+        "png": 0.1
+      },
       "concept_codes": [
         "builtin.component_library",
         "builtin.design_assets",
@@ -424,16 +433,7 @@
         "omw.06635509.n",
         "omw.06649426.n",
         "omw.07269916.n"
-      ],
-      "extension_weights": {
-        "fig": 0.28,
-        "sketch": 0.12,
-        "xd": 0.1,
-        "psd": 0.2,
-        "ai": 0.1,
-        "svg": 0.1,
-        "png": 0.1
-      }
+      ]
     },
     {
       "template_id": "tpl_frontend_dev",
@@ -491,6 +491,17 @@
         "05-测试报告与缺陷排查/02-E2E测试报告",
         "05-测试报告与缺陷排查/03-缺陷跟踪清单"
       ],
+      "extension_weights": {
+        "vue": 0.1538,
+        "tsx": 0.1538,
+        "jsx": 0.1538,
+        "svelte": 0.1538,
+        "ts": 0.0769,
+        "js": 0.0769,
+        "css": 0.0769,
+        "html": 0.0769,
+        "json": 0.0772
+      },
       "concept_codes": [
         "builtin.component_library",
         "builtin.release_package",
@@ -524,18 +535,7 @@
         "omw.08524262.n",
         "omw.13781164.n",
         "omw.14464005.n"
-      ],
-      "extension_weights": {
-        "vue": 0.1538,
-        "tsx": 0.1538,
-        "jsx": 0.1538,
-        "svelte": 0.1538,
-        "ts": 0.0769,
-        "js": 0.0769,
-        "css": 0.0769,
-        "html": 0.0769,
-        "json": 0.0772
-      }
+      ]
     },
     {
       "template_id": "tpl_backend_arch",
@@ -591,6 +591,17 @@
         "04-性能监控与排障/链路追踪",
         "04-性能监控与排障/告警规则"
       ],
+      "extension_weights": {
+        "proto": 0.1667,
+        "graphql": 0.1667,
+        "sql": 0.1667,
+        "go": 0.0833,
+        "rs": 0.0833,
+        "java": 0.0833,
+        "py": 0.0833,
+        "yml": 0.0833,
+        "yaml": 0.0834
+      },
       "concept_codes": [
         "builtin.troubleshooting",
         "hownet.000000079346.v",
@@ -621,18 +632,7 @@
         "omw.06756111.n",
         "omw.06788897.n",
         "omw.14530836.n"
-      ],
-      "extension_weights": {
-        "proto": 0.1667,
-        "graphql": 0.1667,
-        "sql": 0.1667,
-        "go": 0.0833,
-        "rs": 0.0833,
-        "java": 0.0833,
-        "py": 0.0833,
-        "yml": 0.0833,
-        "yaml": 0.0834
-      }
+      ]
     },
     {
       "template_id": "tpl_para_universal",
@@ -700,6 +700,14 @@
         "04-Archives (历史封存归档)/2025结项归档",
         "04-Archives (历史封存归档)/归档索引"
       ],
+      "extension_weights": {
+        "docx": 0.1667,
+        "xlsx": 0.1667,
+        "pptx": 0.1667,
+        "pdf": 0.1667,
+        "md": 0.1667,
+        "txt": 0.1665
+      },
       "concept_codes": [
         "builtin.completed",
         "builtin.material_library",
@@ -721,15 +729,7 @@
         "omw.06156752.n",
         "omw.06491786.n",
         "omw.07271167.n"
-      ],
-      "extension_weights": {
-        "docx": 0.1667,
-        "xlsx": 0.1667,
-        "pptx": 0.1667,
-        "pdf": 0.1667,
-        "md": 0.1667,
-        "txt": 0.1665
-      }
+      ]
     },
     {
       "template_id": "tpl_johnny_decimal",
@@ -792,6 +792,14 @@
         "40-49 资产采购与行政/42-采购验收",
         "40-49 资产采购与行政/43-资产处置"
       ],
+      "extension_weights": {
+        "pdf": 0.1667,
+        "xlsx": 0.1667,
+        "docx": 0.1667,
+        "pptx": 0.1667,
+        "txt": 0.1667,
+        "zip": 0.1665
+      },
       "concept_codes": [
         "builtin.ledger",
         "builtin.legal_affairs",
@@ -814,15 +822,7 @@
         "omw.08352613.n",
         "omw.13308999.n",
         "omw.13404248.n"
-      ],
-      "extension_weights": {
-        "pdf": 0.1667,
-        "xlsx": 0.1667,
-        "docx": 0.1667,
-        "pptx": 0.1667,
-        "txt": 0.1667,
-        "zip": 0.1665
-      }
+      ]
     },
     {
       "template_id": "tpl_photography_pipeline",
@@ -879,6 +879,18 @@
         "05-网络展示Web/社交媒体尺寸",
         "05-网络展示Web/网络展示九宫格"
       ],
+      "extension_weights": {
+        "cr3": 0.125,
+        "cr2": 0.125,
+        "arw": 0.125,
+        "nef": 0.125,
+        "raf": 0.125,
+        "rw2": 0.125,
+        "dng": 0.0625,
+        "jpg": 0.0625,
+        "tif": 0.0625,
+        "lrtemplate": 0.0625
+      },
       "concept_codes": [
         "builtin.completed_film",
         "builtin.jiugongge",
@@ -901,19 +913,7 @@
         "omw.06125041.n",
         "omw.08434259.n",
         "omw.13562133.n"
-      ],
-      "extension_weights": {
-        "cr3": 0.125,
-        "cr2": 0.125,
-        "arw": 0.125,
-        "nef": 0.125,
-        "raf": 0.125,
-        "rw2": 0.125,
-        "dng": 0.0625,
-        "jpg": 0.0625,
-        "tif": 0.0625,
-        "lrtemplate": 0.0625
-      }
+      ]
     },
     {
       "template_id": "tpl_video_production",
@@ -973,6 +973,18 @@
         "05-成片渲染Exports/多平台竖版切片",
         "05-成片渲染Exports/成片字幕版本"
       ],
+      "extension_weights": {
+        "prproj": 0.1429,
+        "drp": 0.1429,
+        "aep": 0.1429,
+        "fcpxml": 0.1429,
+        "mp4": 0.0714,
+        "mov": 0.0714,
+        "mkv": 0.0714,
+        "wav": 0.0714,
+        "cube": 0.0714,
+        "srt": 0.0714
+      },
       "concept_codes": [
         "builtin.completed_film",
         "builtin.cts",
@@ -1000,19 +1012,7 @@
         "omw.07011075.n",
         "omw.07038615.n",
         "omw.09428741.n"
-      ],
-      "extension_weights": {
-        "prproj": 0.1429,
-        "drp": 0.1429,
-        "aep": 0.1429,
-        "fcpxml": 0.1429,
-        "mp4": 0.0714,
-        "mov": 0.0714,
-        "mkv": 0.0714,
-        "wav": 0.0714,
-        "cube": 0.0714,
-        "srt": 0.0714
-      }
+      ]
     },
     {
       "template_id": "tpl_academic_thesis",
@@ -1073,6 +1073,16 @@
         "05-审稿意见与最终定稿/盲审版PDF",
         "05-审稿意见与最终定稿/归档说明"
       ],
+      "extension_weights": {
+        "tex": 0.1818,
+        "bib": 0.1818,
+        "cls": 0.1818,
+        "pdf": 0.0909,
+        "docx": 0.0909,
+        "csl": 0.0909,
+        "pptx": 0.0909,
+        "xlsx": 0.091
+      },
       "concept_codes": [
         "builtin.academic_research",
         "builtin.conference_library",
@@ -1102,17 +1112,7 @@
         "omw.06998748.n",
         "omw.08462858.n",
         "omw.08524262.n"
-      ],
-      "extension_weights": {
-        "tex": 0.1818,
-        "bib": 0.1818,
-        "cls": 0.1818,
-        "pdf": 0.0909,
-        "docx": 0.0909,
-        "csl": 0.0909,
-        "pptx": 0.0909,
-        "xlsx": 0.091
-      }
+      ]
     },
     {
       "template_id": "tpl_finance_accounting",
@@ -1170,6 +1170,15 @@
         "05-年度审计报告/审计底稿",
         "05-年度审计报告/审计意见书"
       ],
+      "extension_weights": {
+        "ofd": 0.2222,
+        "qbo": 0.2222,
+        "xlsx": 0.1111,
+        "xls": 0.1111,
+        "csv": 0.1111,
+        "pdf": 0.1111,
+        "docx": 0.1112
+      },
       "concept_codes": [
         "builtin.ledger",
         "builtin.personal_tax",
@@ -1192,16 +1201,7 @@
         "omw.13279262.n",
         "omw.13290002.n",
         "omw.13308999.n"
-      ],
-      "extension_weights": {
-        "ofd": 0.2222,
-        "qbo": 0.2222,
-        "xlsx": 0.1111,
-        "xls": 0.1111,
-        "csv": 0.1111,
-        "pdf": 0.1111,
-        "docx": 0.1112
-      }
+      ]
     },
     {
       "template_id": "tpl_family_household",
@@ -1261,6 +1261,14 @@
         "05-生活电器与售后/保修卡与说明书",
         "05-生活电器与售后/家电购买凭证"
       ],
+      "extension_weights": {
+        "jpg": 0.075,
+        "png": 0.075,
+        "pdf": 0.2125,
+        "xlsx": 0.2125,
+        "docx": 0.2125,
+        "mp4": 0.2125
+      },
       "concept_codes": [
         "builtin.certificate_of_property",
         "builtin.checklist",
@@ -1296,15 +1304,7 @@
         "omw.08524262.n",
         "omw.13243134.n",
         "omw.13358549.n"
-      ],
-      "extension_weights": {
-        "jpg": 0.075,
-        "png": 0.075,
-        "pdf": 0.2125,
-        "xlsx": 0.2125,
-        "docx": 0.2125,
-        "mp4": 0.2125
-      }
+      ]
     },
     {
       "template_id": "tpl_newmedia_content",
@@ -1362,6 +1362,16 @@
         "05-数据复盘与报告/转化漏斗分析",
         "05-数据复盘与报告/竞品对标"
       ],
+      "extension_weights": {
+        "aep": 0.2,
+        "prproj": 0.2,
+        "mp4": 0.1,
+        "png": 0.1,
+        "jpg": 0.1,
+        "mov": 0.1,
+        "docx": 0.1,
+        "psd": 0.1
+      },
       "concept_codes": [
         "builtin.business_order",
         "builtin.planning_library",
@@ -1394,17 +1404,7 @@
         "omw.06635509.n",
         "omw.06756111.n",
         "omw.15277730.n"
-      ],
-      "extension_weights": {
-        "aep": 0.2,
-        "prproj": 0.2,
-        "mp4": 0.1,
-        "png": 0.1,
-        "jpg": 0.1,
-        "mov": 0.1,
-        "docx": 0.1,
-        "psd": 0.1
-      }
+      ]
     },
     {
       "template_id": "tpl_ecommerce_ops",
@@ -1460,6 +1460,15 @@
         "05-大促复盘与售后/客诉分析",
         "05-大促复盘与售后/售后处理单"
       ],
+      "extension_weights": {
+        "xlsx": 0.15,
+        "csv": 0.15,
+        "psd": 0.15,
+        "jpg": 0.125,
+        "png": 0.125,
+        "docx": 0.15,
+        "pdf": 0.15
+      },
       "concept_codes": [
         "builtin.design_draft",
         "builtin.inventory_table",
@@ -1487,16 +1496,7 @@
         "omw.07366627.n",
         "omw.10486349.n",
         "omw.14580897.n"
-      ],
-      "extension_weights": {
-        "xlsx": 0.15,
-        "csv": 0.15,
-        "psd": 0.15,
-        "jpg": 0.125,
-        "png": 0.125,
-        "docx": 0.15,
-        "pdf": 0.15
-      }
+      ]
     },
     {
       "template_id": "tpl_game_dev_assets",
@@ -1552,6 +1552,18 @@
         "05-测试包发布Builds/发行安装包",
         "05-测试包发布Builds/版本说明"
       ],
+      "extension_weights": {
+        "unity": 0.1429,
+        "uproject": 0.1429,
+        "blend": 0.1429,
+        "fbx": 0.1429,
+        "png": 0.0714,
+        "tga": 0.0714,
+        "wav": 0.0714,
+        "ogg": 0.0714,
+        "cs": 0.0714,
+        "cpp": 0.0714
+      },
       "concept_codes": [
         "builtin.ambient",
         "builtin.installation_package",
@@ -1583,19 +1595,7 @@
         "omw.06635509.n",
         "omw.06889138.n",
         "omw.13581465.n"
-      ],
-      "extension_weights": {
-        "unity": 0.1429,
-        "uproject": 0.1429,
-        "blend": 0.1429,
-        "fbx": 0.1429,
-        "png": 0.0714,
-        "tga": 0.0714,
-        "wav": 0.0714,
-        "ogg": 0.0714,
-        "cs": 0.0714,
-        "cpp": 0.0714
-      }
+      ]
     },
     {
       "template_id": "tpl_cross_border_ops",
@@ -1650,6 +1650,14 @@
         "04-订单售后与财务对账/利润核算表",
         "04-订单售后与财务对账/多店铺财务汇总"
       ],
+      "extension_weights": {
+        "xlsx": 0.1875,
+        "csv": 0.1875,
+        "pdf": 0.1875,
+        "docx": 0.1875,
+        "png": 0.125,
+        "jpg": 0.125
+      },
       "concept_codes": [
         "builtin.main_picture",
         "builtin.overseas_warehouse",
@@ -1672,15 +1680,7 @@
         "omw.06282651.n",
         "omw.06474030.n",
         "omw.06635509.n"
-      ],
-      "extension_weights": {
-        "xlsx": 0.1875,
-        "csv": 0.1875,
-        "pdf": 0.1875,
-        "docx": 0.1875,
-        "png": 0.125,
-        "jpg": 0.125
-      }
+      ]
     },
     {
       "template_id": "tpl_legal_case_dossier",
@@ -1734,33 +1734,6 @@
         "04-判决与执行/执行申请与进展",
         "04-判决与执行/结案归档清单"
       ],
-      "concept_codes": [
-        "builtin.bill",
-        "builtin.lawyer_s_letter",
-        "builtin.proxy_word",
-        "builtin.reply",
-        "builtin.ruling",
-        "hownet.000000034666.n",
-        "hownet.000000144019.n",
-        "hownet.000000182925.n",
-        "hownet.000000191951.n",
-        "hownet.000000263784.n",
-        "omw.00248659.v",
-        "omw.00740449.v",
-        "omw.00765396.v",
-        "omw.00856578.v",
-        "omw.00965035.v",
-        "omw.02024874.v",
-        "omw.02293732.v",
-        "omw.02394662.v",
-        "omw.02431971.v",
-        "omw.02471690.v",
-        "omw.03729951.n",
-        "omw.05824739.n",
-        "omw.06551784.n",
-        "omw.06556692.n",
-        "omw.13932421.n"
-      ],
       "extension_weights": {
         "docx": 0.16,
         "doc": 0.05,
@@ -1791,7 +1764,34 @@
         "zip": 0.02,
         "rar": 0.02,
         "7z": 0.01
-      }
+      },
+      "concept_codes": [
+        "builtin.bill",
+        "builtin.lawyer_s_letter",
+        "builtin.proxy_word",
+        "builtin.reply",
+        "builtin.ruling",
+        "hownet.000000034666.n",
+        "hownet.000000144019.n",
+        "hownet.000000182925.n",
+        "hownet.000000191951.n",
+        "hownet.000000263784.n",
+        "omw.00248659.v",
+        "omw.00740449.v",
+        "omw.00765396.v",
+        "omw.00856578.v",
+        "omw.00965035.v",
+        "omw.02024874.v",
+        "omw.02293732.v",
+        "omw.02394662.v",
+        "omw.02431971.v",
+        "omw.02471690.v",
+        "omw.03729951.n",
+        "omw.05824739.n",
+        "omw.06551784.n",
+        "omw.06556692.n",
+        "omw.13932421.n"
+      ]
     },
     {
       "template_id": "tpl_clinical_medical_records",
@@ -1845,6 +1845,33 @@
         "04-统计分析与论文/论文草稿与投稿",
         "04-统计分析与论文/图表与审稿意见"
       ],
+      "extension_weights": {
+        "dcm": 0.18,
+        "nii": 0.02,
+        "pdf": 0.19,
+        "docx": 0.11,
+        "doc": 0.03,
+        "xlsx": 0.07,
+        "xls": 0.02,
+        "csv": 0.04,
+        "pptx": 0.03,
+        "jpg": 0.06,
+        "jpeg": 0.02,
+        "png": 0.03,
+        "tif": 0.03,
+        "tiff": 0.01,
+        "bmp": 0.01,
+        "mp4": 0.02,
+        "avi": 0.01,
+        "sav": 0.02,
+        "dta": 0.01,
+        "sas7bdat": 0.01,
+        "rdata": 0.01,
+        "rds": 0.01,
+        "txt": 0.02,
+        "zip": 0.03,
+        "rtf": 0.01
+      },
       "concept_codes": [
         "builtin.data_sheet",
         "hownet.000000138596.v",
@@ -1872,34 +1899,7 @@
         "omw.06663617.n",
         "omw.06784003.n",
         "omw.10405694.n"
-      ],
-      "extension_weights": {
-        "dcm": 0.18,
-        "nii": 0.02,
-        "pdf": 0.19,
-        "docx": 0.11,
-        "doc": 0.03,
-        "xlsx": 0.07,
-        "xls": 0.02,
-        "csv": 0.04,
-        "pptx": 0.03,
-        "jpg": 0.06,
-        "jpeg": 0.02,
-        "png": 0.03,
-        "tif": 0.03,
-        "tiff": 0.01,
-        "bmp": 0.01,
-        "mp4": 0.02,
-        "avi": 0.01,
-        "sav": 0.02,
-        "dta": 0.01,
-        "sas7bdat": 0.01,
-        "rdata": 0.01,
-        "rds": 0.01,
-        "txt": 0.02,
-        "zip": 0.03,
-        "rtf": 0.01
-      }
+      ]
     },
     {
       "template_id": "tpl_teacher_lesson_prep",
@@ -1952,6 +1952,32 @@
         "04-教研与进修/公开课与课题",
         "04-教研与进修/培训学习笔记"
       ],
+      "extension_weights": {
+        "pptx": 0.16,
+        "ppt": 0.06,
+        "docx": 0.14,
+        "doc": 0.05,
+        "wps": 0.04,
+        "et": 0.01,
+        "pdf": 0.12,
+        "xlsx": 0.07,
+        "xls": 0.02,
+        "mp4": 0.06,
+        "avi": 0.01,
+        "mov": 0.01,
+        "mp3": 0.03,
+        "wav": 0.01,
+        "m4a": 0.01,
+        "jpg": 0.05,
+        "jpeg": 0.02,
+        "png": 0.04,
+        "gif": 0.01,
+        "txt": 0.01,
+        "xmind": 0.02,
+        "zip": 0.02,
+        "rar": 0.02,
+        "epub": 0.01
+      },
       "concept_codes": [
         "builtin.courseware",
         "builtin.instructional_video",
@@ -1981,33 +2007,7 @@
         "omw.07199328.n",
         "omw.10406266.n",
         "omw.10559288.n"
-      ],
-      "extension_weights": {
-        "pptx": 0.16,
-        "ppt": 0.06,
-        "docx": 0.14,
-        "doc": 0.05,
-        "wps": 0.04,
-        "et": 0.01,
-        "pdf": 0.12,
-        "xlsx": 0.07,
-        "xls": 0.02,
-        "mp4": 0.06,
-        "avi": 0.01,
-        "mov": 0.01,
-        "mp3": 0.03,
-        "wav": 0.01,
-        "m4a": 0.01,
-        "jpg": 0.05,
-        "jpeg": 0.02,
-        "png": 0.04,
-        "gif": 0.01,
-        "txt": 0.01,
-        "xmind": 0.02,
-        "zip": 0.02,
-        "rar": 0.02,
-        "epub": 0.01
-      }
+      ]
     },
     {
       "template_id": "tpl_consulting_due_diligence",
@@ -2065,6 +2065,33 @@
         "05-汇报与交付/最终报告与建议",
         "05-汇报与交付/项目复盘"
       ],
+      "extension_weights": {
+        "pptx": 0.16,
+        "ppt": 0.04,
+        "xlsx": 0.15,
+        "xls": 0.03,
+        "xlsm": 0.03,
+        "csv": 0.03,
+        "pdf": 0.16,
+        "docx": 0.08,
+        "doc": 0.02,
+        "md": 0.01,
+        "txt": 0.01,
+        "pbix": 0.02,
+        "twbx": 0.01,
+        "xmind": 0.02,
+        "vsdx": 0.01,
+        "mp3": 0.03,
+        "m4a": 0.02,
+        "wav": 0.01,
+        "jpg": 0.03,
+        "jpeg": 0.01,
+        "png": 0.03,
+        "eml": 0.01,
+        "msg": 0.01,
+        "zip": 0.04,
+        "rar": 0.03
+      },
       "concept_codes": [
         "hownet.000000028349.n",
         "hownet.000000028366.n",
@@ -2093,34 +2120,7 @@
         "omw.09617867.n",
         "omw.13247712.n",
         "omw.13305673.n"
-      ],
-      "extension_weights": {
-        "pptx": 0.16,
-        "ppt": 0.04,
-        "xlsx": 0.15,
-        "xls": 0.03,
-        "xlsm": 0.03,
-        "csv": 0.03,
-        "pdf": 0.16,
-        "docx": 0.08,
-        "doc": 0.02,
-        "md": 0.01,
-        "txt": 0.01,
-        "pbix": 0.02,
-        "twbx": 0.01,
-        "xmind": 0.02,
-        "vsdx": 0.01,
-        "mp3": 0.03,
-        "m4a": 0.02,
-        "wav": 0.01,
-        "jpg": 0.03,
-        "jpeg": 0.01,
-        "png": 0.03,
-        "eml": 0.01,
-        "msg": 0.01,
-        "zip": 0.04,
-        "rar": 0.03
-      }
+      ]
     },
     {
       "template_id": "tpl_architectural_cad_design",
@@ -2174,30 +2174,6 @@
         "04-材料与造价/工程量与预算表",
         "04-材料与造价/供应商报价"
       ],
-      "concept_codes": [
-        "builtin.budget_table",
-        "builtin.engineering_quantity",
-        "builtin.hand_drawn",
-        "builtin.renderings",
-        "hownet.000000151455.n",
-        "hownet.000000176287.v",
-        "hownet.000000191951.n",
-        "hownet.000000194535.n",
-        "hownet.000000272581.n",
-        "omw.00012362.s",
-        "omw.00121926.v",
-        "omw.00392582.n",
-        "omw.00586060.s",
-        "omw.00660809.s",
-        "omw.01002297.v",
-        "omw.02682207.n",
-        "omw.02827950.a",
-        "omw.02979662.n",
-        "omw.03729951.n",
-        "omw.05846932.n",
-        "omw.10486349.n",
-        "omw.14890183.n"
-      ],
       "extension_weights": {
         "dwg": 0.2,
         "dxf": 0.04,
@@ -2230,7 +2206,31 @@
         "zip": 0.02,
         "rar": 0.01,
         "7z": 0.01
-      }
+      },
+      "concept_codes": [
+        "builtin.budget_table",
+        "builtin.engineering_quantity",
+        "builtin.hand_drawn",
+        "builtin.renderings",
+        "hownet.000000151455.n",
+        "hownet.000000176287.v",
+        "hownet.000000191951.n",
+        "hownet.000000194535.n",
+        "hownet.000000272581.n",
+        "omw.00012362.s",
+        "omw.00121926.v",
+        "omw.00392582.n",
+        "omw.00586060.s",
+        "omw.00660809.s",
+        "omw.01002297.v",
+        "omw.02682207.n",
+        "omw.02827950.a",
+        "omw.02979662.n",
+        "omw.03729951.n",
+        "omw.05846932.n",
+        "omw.10486349.n",
+        "omw.14890183.n"
+      ]
     },
     {
       "template_id": "tpl_writing_publishing_pipeline",
@@ -2284,6 +2284,28 @@
         "04-投稿与出版/编辑审校意见",
         "04-投稿与出版/封面与成书文件"
       ],
+      "extension_weights": {
+        "docx": 0.24,
+        "doc": 0.06,
+        "txt": 0.14,
+        "md": 0.1,
+        "rtf": 0.02,
+        "wps": 0.04,
+        "odt": 0.02,
+        "scrivx": 0.02,
+        "pdf": 0.08,
+        "epub": 0.03,
+        "mobi": 0.01,
+        "azw3": 0.01,
+        "jpg": 0.04,
+        "jpeg": 0.02,
+        "png": 0.04,
+        "psd": 0.01,
+        "xmind": 0.02,
+        "mp3": 0.01,
+        "zip": 0.06,
+        "rar": 0.03
+      },
       "concept_codes": [
         "builtin.cover_letter",
         "builtin.revised_draft",
@@ -2306,29 +2328,7 @@
         "omw.06486630.n",
         "omw.06505799.n",
         "omw.06635509.n"
-      ],
-      "extension_weights": {
-        "docx": 0.24,
-        "doc": 0.06,
-        "txt": 0.14,
-        "md": 0.1,
-        "rtf": 0.02,
-        "wps": 0.04,
-        "odt": 0.02,
-        "scrivx": 0.02,
-        "pdf": 0.08,
-        "epub": 0.03,
-        "mobi": 0.01,
-        "azw3": 0.01,
-        "jpg": 0.04,
-        "jpeg": 0.02,
-        "png": 0.04,
-        "psd": 0.01,
-        "xmind": 0.02,
-        "mp3": 0.01,
-        "zip": 0.06,
-        "rar": 0.03
-      }
+      ]
     },
     {
       "template_id": "tpl_wellness_health_portfolio",
@@ -2383,6 +2383,27 @@
         "04-阶段总结与回访/回访记录",
         "04-阶段总结与回访/下一阶段计划"
       ],
+      "extension_weights": {
+        "pdf": 0.22,
+        "docx": 0.12,
+        "doc": 0.03,
+        "xlsx": 0.12,
+        "xls": 0.03,
+        "csv": 0.05,
+        "xml": 0.02,
+        "json": 0.02,
+        "gpx": 0.02,
+        "fit": 0.02,
+        "tcx": 0.01,
+        "jpg": 0.1,
+        "jpeg": 0.04,
+        "png": 0.06,
+        "heic": 0.03,
+        "mp4": 0.03,
+        "mov": 0.01,
+        "txt": 0.02,
+        "zip": 0.05
+      },
       "concept_codes": [
         "hownet.000000042631.n",
         "hownet.000000085012.v",
@@ -2410,28 +2431,7 @@
         "omw.07573696.n",
         "omw.14480065.n",
         "omw.15280695.n"
-      ],
-      "extension_weights": {
-        "pdf": 0.22,
-        "docx": 0.12,
-        "doc": 0.03,
-        "xlsx": 0.12,
-        "xls": 0.03,
-        "csv": 0.05,
-        "xml": 0.02,
-        "json": 0.02,
-        "gpx": 0.02,
-        "fit": 0.02,
-        "tcx": 0.01,
-        "jpg": 0.1,
-        "jpeg": 0.04,
-        "png": 0.06,
-        "heic": 0.03,
-        "mp4": 0.03,
-        "mov": 0.01,
-        "txt": 0.02,
-        "zip": 0.05
-      }
+      ]
     },
     {
       "template_id": "tpl_pm_product_workflow",
@@ -2487,6 +2487,29 @@
         "05-迭代与上线/上线公告",
         "05-迭代与上线/迭代复盘"
       ],
+      "extension_weights": {
+        "rp": 0.1,
+        "xmind": 0.08,
+        "vsdx": 0.04,
+        "drawio": 0.03,
+        "fig": 0.06,
+        "docx": 0.14,
+        "doc": 0.03,
+        "md": 0.06,
+        "txt": 0.01,
+        "pdf": 0.1,
+        "xlsx": 0.07,
+        "xls": 0.02,
+        "csv": 0.02,
+        "pptx": 0.06,
+        "ppt": 0.02,
+        "png": 0.06,
+        "jpg": 0.03,
+        "jpeg": 0.01,
+        "html": 0.02,
+        "mp4": 0.01,
+        "zip": 0.03
+      },
       "concept_codes": [
         "builtin.scheduling",
         "hownet.000000024260.v",
@@ -2519,30 +2542,7 @@
         "omw.07250034.n",
         "omw.10670483.n",
         "omw.14917208.n"
-      ],
-      "extension_weights": {
-        "rp": 0.1,
-        "xmind": 0.08,
-        "vsdx": 0.04,
-        "drawio": 0.03,
-        "fig": 0.06,
-        "docx": 0.14,
-        "doc": 0.03,
-        "md": 0.06,
-        "txt": 0.01,
-        "pdf": 0.1,
-        "xlsx": 0.07,
-        "xls": 0.02,
-        "csv": 0.02,
-        "pptx": 0.06,
-        "ppt": 0.02,
-        "png": 0.06,
-        "jpg": 0.03,
-        "jpeg": 0.01,
-        "html": 0.02,
-        "mp4": 0.01,
-        "zip": 0.03
-      }
+      ]
     },
     {
       "template_id": "tpl_data_science_analytics",
@@ -2598,40 +2598,6 @@
         "05-看板与汇报/分析报告",
         "05-看板与汇报/汇报幻灯片"
       ],
-      "concept_codes": [
-        "builtin.data_sheet",
-        "hownet.000000144688.n",
-        "hownet.000000176287.v",
-        "omw.00154433.n",
-        "omw.00255450.n",
-        "omw.00643473.v",
-        "omw.00867644.v",
-        "omw.00898804.n",
-        "omw.00965035.v",
-        "omw.01002297.v",
-        "omw.01314781.n",
-        "omw.01594811.s",
-        "omw.01852812.s",
-        "omw.02163774.s",
-        "omw.02308389.v",
-        "omw.02315648.s",
-        "omw.02530936.v",
-        "omw.02751271.v",
-        "omw.02839110.n",
-        "omw.02979662.n",
-        "omw.03375956.n",
-        "omw.03453696.n",
-        "omw.05816622.n",
-        "omw.06125041.n",
-        "omw.06418901.n",
-        "omw.06473563.n",
-        "omw.06637824.n",
-        "omw.06756111.n",
-        "omw.08462858.n",
-        "omw.13941337.n",
-        "omw.14917208.n",
-        "omw.15021085.n"
-      ],
       "extension_weights": {
         "ipynb": 0.09,
         "py": 0.09,
@@ -2674,7 +2640,41 @@
         "gz": 0.02,
         "yaml": 0.01,
         "yml": 0.01
-      }
+      },
+      "concept_codes": [
+        "builtin.data_sheet",
+        "hownet.000000144688.n",
+        "hownet.000000176287.v",
+        "omw.00154433.n",
+        "omw.00255450.n",
+        "omw.00643473.v",
+        "omw.00867644.v",
+        "omw.00898804.n",
+        "omw.00965035.v",
+        "omw.01002297.v",
+        "omw.01314781.n",
+        "omw.01594811.s",
+        "omw.01852812.s",
+        "omw.02163774.s",
+        "omw.02308389.v",
+        "omw.02315648.s",
+        "omw.02530936.v",
+        "omw.02751271.v",
+        "omw.02839110.n",
+        "omw.02979662.n",
+        "omw.03375956.n",
+        "omw.03453696.n",
+        "omw.05816622.n",
+        "omw.06125041.n",
+        "omw.06418901.n",
+        "omw.06473563.n",
+        "omw.06637824.n",
+        "omw.06756111.n",
+        "omw.08462858.n",
+        "omw.13941337.n",
+        "omw.14917208.n",
+        "omw.15021085.n"
+      ]
     },
     {
       "template_id": "tpl_qa_testing_lifecycle",
@@ -2729,39 +2729,6 @@
         "05-测试报告与发布/上线检查与复盘",
         "05-测试报告与发布/遗留问题清单"
       ],
-      "concept_codes": [
-        "builtin.capture_packets",
-        "builtin.record_screen",
-        "builtin.weak_network",
-        "hownet.000000024260.v",
-        "hownet.000000091371.v",
-        "hownet.000000135085.v",
-        "hownet.000000144688.n",
-        "hownet.000000191951.n",
-        "omw.00447753.s",
-        "omw.00479932.v",
-        "omw.00507464.a",
-        "omw.00636461.n",
-        "omw.00786458.v",
-        "omw.00928371.n",
-        "omw.00958823.v",
-        "omw.00965035.v",
-        "omw.00998399.v",
-        "omw.01002297.v",
-        "omw.01060234.n",
-        "omw.01090308.a",
-        "omw.01143409.n",
-        "omw.02024508.v",
-        "omw.02058656.s",
-        "omw.05127782.n",
-        "omw.05688397.n",
-        "omw.05840650.n",
-        "omw.06402031.n",
-        "omw.06756111.n",
-        "omw.13941337.n",
-        "omw.14464005.n",
-        "omw.14530836.n"
-      ],
       "extension_weights": {
         "xlsx": 0.12,
         "xls": 0.03,
@@ -2798,7 +2765,40 @@
         "webm": 0.01,
         "mov": 0.01,
         "zip": 0.02
-      }
+      },
+      "concept_codes": [
+        "builtin.capture_packets",
+        "builtin.record_screen",
+        "builtin.weak_network",
+        "hownet.000000024260.v",
+        "hownet.000000091371.v",
+        "hownet.000000135085.v",
+        "hownet.000000144688.n",
+        "hownet.000000191951.n",
+        "omw.00447753.s",
+        "omw.00479932.v",
+        "omw.00507464.a",
+        "omw.00636461.n",
+        "omw.00786458.v",
+        "omw.00928371.n",
+        "omw.00958823.v",
+        "omw.00965035.v",
+        "omw.00998399.v",
+        "omw.01002297.v",
+        "omw.01060234.n",
+        "omw.01090308.a",
+        "omw.01143409.n",
+        "omw.02024508.v",
+        "omw.02058656.s",
+        "omw.05127782.n",
+        "omw.05688397.n",
+        "omw.05840650.n",
+        "omw.06402031.n",
+        "omw.06756111.n",
+        "omw.13941337.n",
+        "omw.14464005.n",
+        "omw.14530836.n"
+      ]
     },
     {
       "template_id": "tpl_sales_pipeline_crm",
@@ -2853,6 +2853,30 @@
         "05-回款与客户维护/对账单",
         "05-回款与客户维护/回访与续约记录"
       ],
+      "extension_weights": {
+        "xlsx": 0.14,
+        "xls": 0.03,
+        "et": 0.02,
+        "csv": 0.03,
+        "docx": 0.12,
+        "doc": 0.03,
+        "wps": 0.03,
+        "pdf": 0.16,
+        "ofd": 0.04,
+        "pptx": 0.1,
+        "ppt": 0.03,
+        "vcf": 0.02,
+        "jpg": 0.05,
+        "jpeg": 0.02,
+        "png": 0.04,
+        "eml": 0.02,
+        "msg": 0.01,
+        "mp3": 0.02,
+        "m4a": 0.01,
+        "txt": 0.01,
+        "zip": 0.04,
+        "rar": 0.03
+      },
       "concept_codes": [
         "builtin.audit_version",
         "builtin.ledger",
@@ -2881,31 +2905,7 @@
         "omw.06756267.n",
         "omw.08058098.n",
         "omw.13941337.n"
-      ],
-      "extension_weights": {
-        "xlsx": 0.14,
-        "xls": 0.03,
-        "et": 0.02,
-        "csv": 0.03,
-        "docx": 0.12,
-        "doc": 0.03,
-        "wps": 0.03,
-        "pdf": 0.16,
-        "ofd": 0.04,
-        "pptx": 0.1,
-        "ppt": 0.03,
-        "vcf": 0.02,
-        "jpg": 0.05,
-        "jpeg": 0.02,
-        "png": 0.04,
-        "eml": 0.02,
-        "msg": 0.01,
-        "mp3": 0.02,
-        "m4a": 0.01,
-        "txt": 0.01,
-        "zip": 0.04,
-        "rar": 0.03
-      }
+      ]
     },
     {
       "template_id": "tpl_hr_people_operations",
@@ -2961,6 +2961,29 @@
         "05-培训与员工活动/培训记录与考核",
         "05-培训与员工活动/团建与关怀活动"
       ],
+      "extension_weights": {
+        "docx": 0.16,
+        "doc": 0.04,
+        "wps": 0.03,
+        "pdf": 0.18,
+        "ofd": 0.04,
+        "xlsx": 0.14,
+        "xls": 0.03,
+        "et": 0.02,
+        "csv": 0.02,
+        "pptx": 0.06,
+        "ppt": 0.02,
+        "jpg": 0.06,
+        "jpeg": 0.02,
+        "png": 0.04,
+        "heic": 0.01,
+        "zip": 0.04,
+        "rar": 0.02,
+        "eml": 0.02,
+        "msg": 0.01,
+        "txt": 0.01,
+        "mp4": 0.03
+      },
       "concept_codes": [
         "builtin.courseware",
         "builtin.resume_library",
@@ -2986,30 +3009,7 @@
         "omw.08624385.n",
         "omw.10053808.n",
         "omw.13941337.n"
-      ],
-      "extension_weights": {
-        "docx": 0.16,
-        "doc": 0.04,
-        "wps": 0.03,
-        "pdf": 0.18,
-        "ofd": 0.04,
-        "xlsx": 0.14,
-        "xls": 0.03,
-        "et": 0.02,
-        "csv": 0.02,
-        "pptx": 0.06,
-        "ppt": 0.02,
-        "jpg": 0.06,
-        "jpeg": 0.02,
-        "png": 0.04,
-        "heic": 0.01,
-        "zip": 0.04,
-        "rar": 0.02,
-        "eml": 0.02,
-        "msg": 0.01,
-        "txt": 0.01,
-        "mp4": 0.03
-      }
+      ]
     },
     {
       "template_id": "tpl_marketing_campaign_imc",
@@ -3066,40 +3066,6 @@
         "05-数据与复盘/转化数据明细",
         "05-数据与复盘/结案复盘报告"
       ],
-      "concept_codes": [
-        "builtin.budget_table",
-        "builtin.division_of_work_table",
-        "builtin.main_vision",
-        "builtin.scheduling",
-        "hownet.000000091371.v",
-        "hownet.000000113484.n",
-        "hownet.000000138526.v",
-        "hownet.000000139592.n",
-        "omw.00382256.v",
-        "omw.00582388.n",
-        "omw.00620208.s",
-        "omw.00641138.v",
-        "omw.00643473.v",
-        "omw.00683771.v",
-        "omw.00867644.v",
-        "omw.00965035.v",
-        "omw.01023925.v",
-        "omw.01137206.n",
-        "omw.02128084.s",
-        "omw.02159197.v",
-        "omw.02702656.a",
-        "omw.03022739.a",
-        "omw.04763650.n",
-        "omw.05766984.n",
-        "omw.05816622.n",
-        "omw.05846932.n",
-        "omw.05980875.n",
-        "omw.06254669.n",
-        "omw.06277280.n",
-        "omw.06756111.n",
-        "omw.08182379.n",
-        "omw.14580897.n"
-      ],
       "extension_weights": {
         "pptx": 0.11,
         "ppt": 0.03,
@@ -3133,7 +3099,41 @@
         "zip": 0.03,
         "rar": 0.02,
         "7z": 0.01
-      }
+      },
+      "concept_codes": [
+        "builtin.budget_table",
+        "builtin.division_of_work_table",
+        "builtin.main_vision",
+        "builtin.scheduling",
+        "hownet.000000091371.v",
+        "hownet.000000113484.n",
+        "hownet.000000138526.v",
+        "hownet.000000139592.n",
+        "omw.00382256.v",
+        "omw.00582388.n",
+        "omw.00620208.s",
+        "omw.00641138.v",
+        "omw.00643473.v",
+        "omw.00683771.v",
+        "omw.00867644.v",
+        "omw.00965035.v",
+        "omw.01023925.v",
+        "omw.01137206.n",
+        "omw.02128084.s",
+        "omw.02159197.v",
+        "omw.02702656.a",
+        "omw.03022739.a",
+        "omw.04763650.n",
+        "omw.05766984.n",
+        "omw.05816622.n",
+        "omw.05846932.n",
+        "omw.05980875.n",
+        "omw.06254669.n",
+        "omw.06277280.n",
+        "omw.06756111.n",
+        "omw.08182379.n",
+        "omw.14580897.n"
+      ]
     },
     {
       "template_id": "tpl_corporate_legal_compliance",
@@ -3189,6 +3189,33 @@
         "05-纠纷与诉讼/判决与和解协议",
         "05-纠纷与诉讼/案件进展记录"
       ],
+      "extension_weights": {
+        "docx": 0.22,
+        "doc": 0.06,
+        "wps": 0.04,
+        "rtf": 0.01,
+        "txt": 0.01,
+        "pdf": 0.23,
+        "ofd": 0.04,
+        "xlsx": 0.06,
+        "xls": 0.02,
+        "et": 0.01,
+        "csv": 0.01,
+        "pptx": 0.02,
+        "jpg": 0.05,
+        "jpeg": 0.02,
+        "png": 0.04,
+        "tif": 0.02,
+        "tiff": 0.01,
+        "heic": 0.01,
+        "mp3": 0.01,
+        "m4a": 0.01,
+        "eml": 0.02,
+        "msg": 0.01,
+        "zip": 0.04,
+        "rar": 0.02,
+        "7z": 0.01
+      },
       "concept_codes": [
         "builtin.compliance",
         "builtin.lawyer_s_letter",
@@ -3225,34 +3252,7 @@
         "omw.08058098.n",
         "omw.10053808.n",
         "omw.13241057.n"
-      ],
-      "extension_weights": {
-        "docx": 0.22,
-        "doc": 0.06,
-        "wps": 0.04,
-        "rtf": 0.01,
-        "txt": 0.01,
-        "pdf": 0.23,
-        "ofd": 0.04,
-        "xlsx": 0.06,
-        "xls": 0.02,
-        "et": 0.01,
-        "csv": 0.01,
-        "pptx": 0.02,
-        "jpg": 0.05,
-        "jpeg": 0.02,
-        "png": 0.04,
-        "tif": 0.02,
-        "tiff": 0.01,
-        "heic": 0.01,
-        "mp3": 0.01,
-        "m4a": 0.01,
-        "eml": 0.02,
-        "msg": 0.01,
-        "zip": 0.04,
-        "rar": 0.02,
-        "7z": 0.01
-      }
+      ]
     },
     {
       "template_id": "tpl_embedded_iot_firmware",
@@ -3271,7 +3271,7 @@
       "description": {
         "zh-CN": "软硬件协同开发工业标准：硬件原理图PCB与BOM、底层BSP驱动与SDK、RTOS固件源码、通信协议抓包与量产固件烧录包",
         "en-US": "Industrial standards for software and hardware collaborative development: hardware schematic PCB and BOM, underlying BSP driver and SDK, RTOS firmware source code, communication protocol packet capture and mass production firmware burning package",
-        "ja-JP": "ソフトウェアとハ​​ードウェアの共同開発のための業界標準: ハードウェア回路図 PCB と BOM、基盤となる BSP ドライバーと SDK、RTOS ファームウェア ソース コード、通信プロトコル パケット キャプチャ、量産ファームウェア書き込みパッケージ",
+        "ja-JP": "ソフトウェアとハードウェアの共同開発のための業界標準: ハードウェア回路図 PCB と BOM、基盤となる BSP ドライバーと SDK、RTOS ファームウェア ソース コード、通信プロトコル パケット キャプチャ、量産ファームウェア書き込みパッケージ",
         "fr-FR": "Normes industrielles pour le développement collaboratif de logiciels et de matériel : circuit imprimé et nomenclature schématiques du matériel, pilote et SDK BSP sous-jacents, code source du micrologiciel RTOS, capture de paquets de protocole de communication et package de gravure de micrologiciel de production de masse.",
         "de-DE": "Industriestandards für die gemeinsame Entwicklung von Software und Hardware: Hardware-Schaltplan, PCB und Stückliste, zugrunde liegender BSP-Treiber und SDK, RTOS-Firmware-Quellcode, Erfassung von Kommunikationsprotokollpaketen und Massenproduktions-Firmware-Brennpaket",
         "es-ES": "Estándares industriales para el desarrollo colaborativo de software y hardware: PCB y BOM esquemáticos de hardware, controlador BSP subyacente y SDK, código fuente de firmware RTOS, captura de paquetes de protocolo de comunicación y paquete de grabación de firmware de producción en masa",
@@ -3302,35 +3302,6 @@
         "04-联调与测试/环境与可靠性测试报告",
         "05-量产与交付/量产固件烧录包",
         "05-量产与交付/烧录说明与产测指导"
-      ],
-      "concept_codes": [
-        "builtin.capture_packets",
-        "builtin.firmware_library",
-        "builtin.joint_investigation",
-        "builtin.schematic_diagram",
-        "hownet.000000191951.n",
-        "hownet.000000194548.n",
-        "omw.00092691.a",
-        "omw.00213343.n",
-        "omw.00223395.r",
-        "omw.00710005.v",
-        "omw.00786458.v",
-        "omw.00867644.v",
-        "omw.00914182.n",
-        "omw.00928077.n",
-        "omw.00998399.v",
-        "omw.01143409.n",
-        "omw.01181559.v",
-        "omw.03180969.n",
-        "omw.03493333.n",
-        "omw.06125041.n",
-        "omw.06355894.n",
-        "omw.06357814.n",
-        "omw.06421685.n",
-        "omw.06665108.n",
-        "omw.06756111.n",
-        "omw.08524262.n",
-        "omw.14580897.n"
       ],
       "extension_weights": {
         "c": 0.12,
@@ -3364,7 +3335,36 @@
         "xlsx": 0.03,
         "md": 0.02,
         "zip": 0.02
-      }
+      },
+      "concept_codes": [
+        "builtin.capture_packets",
+        "builtin.firmware_library",
+        "builtin.joint_investigation",
+        "builtin.schematic_diagram",
+        "hownet.000000191951.n",
+        "hownet.000000194548.n",
+        "omw.00092691.a",
+        "omw.00213343.n",
+        "omw.00223395.r",
+        "omw.00710005.v",
+        "omw.00786458.v",
+        "omw.00867644.v",
+        "omw.00914182.n",
+        "omw.00928077.n",
+        "omw.00998399.v",
+        "omw.01143409.n",
+        "omw.01181559.v",
+        "omw.03180969.n",
+        "omw.03493333.n",
+        "omw.06125041.n",
+        "omw.06355894.n",
+        "omw.06357814.n",
+        "omw.06421685.n",
+        "omw.06665108.n",
+        "omw.06756111.n",
+        "omw.08524262.n",
+        "omw.14580897.n"
+      ]
     },
     {
       "template_id": "tpl_3d_cg_animation",
@@ -3416,33 +3416,6 @@
         "05-渲染与成片/分层渲染序列",
         "05-渲染与成片/合成调色与最终成片"
       ],
-      "concept_codes": [
-        "builtin.completed_film",
-        "builtin.inspiration_map",
-        "builtin.low_poly",
-        "builtin.mood_board",
-        "builtin.texture",
-        "builtin.three_views",
-        "hownet.000000163161.n",
-        "hownet.000000194535.n",
-        "hownet.000000256879.v",
-        "omw.00048138.r",
-        "omw.00121926.v",
-        "omw.00623356.a",
-        "omw.00710922.v",
-        "omw.01002297.v",
-        "omw.01285440.v",
-        "omw.01705257.v",
-        "omw.01804753.v",
-        "omw.02979662.n",
-        "omw.03287178.n",
-        "omw.04746430.n",
-        "omw.06125041.n",
-        "omw.06593803.n",
-        "omw.06616464.n",
-        "omw.13562328.n",
-        "omw.14411884.n"
-      ],
       "extension_weights": {
         "blend": 0.1,
         "c4d": 0.06,
@@ -3476,7 +3449,34 @@
         "mp4": 0.03,
         "mov": 0.01,
         "zip": 0.02
-      }
+      },
+      "concept_codes": [
+        "builtin.completed_film",
+        "builtin.inspiration_map",
+        "builtin.low_poly",
+        "builtin.mood_board",
+        "builtin.texture",
+        "builtin.three_views",
+        "hownet.000000163161.n",
+        "hownet.000000194535.n",
+        "hownet.000000256879.v",
+        "omw.00048138.r",
+        "omw.00121926.v",
+        "omw.00623356.a",
+        "omw.00710922.v",
+        "omw.01002297.v",
+        "omw.01285440.v",
+        "omw.01705257.v",
+        "omw.01804753.v",
+        "omw.02979662.n",
+        "omw.03287178.n",
+        "omw.04746430.n",
+        "omw.06125041.n",
+        "omw.06593803.n",
+        "omw.06616464.n",
+        "omw.13562328.n",
+        "omw.14411884.n"
+      ]
     },
     {
       "template_id": "tpl_freelance_business_delivery",
@@ -3527,6 +3527,30 @@
         "05-作品集与个人品牌/案例展示与作品集",
         "05-作品集与个人品牌/服务介绍与报价手册"
       ],
+      "extension_weights": {
+        "pdf": 0.2,
+        "docx": 0.1,
+        "doc": 0.02,
+        "xlsx": 0.08,
+        "xls": 0.01,
+        "pptx": 0.03,
+        "md": 0.02,
+        "txt": 0.02,
+        "psd": 0.07,
+        "ai": 0.05,
+        "fig": 0.04,
+        "indd": 0.02,
+        "svg": 0.02,
+        "png": 0.08,
+        "jpg": 0.06,
+        "jpeg": 0.02,
+        "zip": 0.07,
+        "rar": 0.02,
+        "7z": 0.01,
+        "mp4": 0.03,
+        "mov": 0.01,
+        "ofd": 0.02
+      },
       "concept_codes": [
         "builtin.acceptance_form",
         "builtin.portfolio",
@@ -3554,31 +3578,7 @@
         "omw.06665108.n",
         "omw.06756267.n",
         "omw.13375891.n"
-      ],
-      "extension_weights": {
-        "pdf": 0.2,
-        "docx": 0.1,
-        "doc": 0.02,
-        "xlsx": 0.08,
-        "xls": 0.01,
-        "pptx": 0.03,
-        "md": 0.02,
-        "txt": 0.02,
-        "psd": 0.07,
-        "ai": 0.05,
-        "fig": 0.04,
-        "indd": 0.02,
-        "svg": 0.02,
-        "png": 0.08,
-        "jpg": 0.06,
-        "jpeg": 0.02,
-        "zip": 0.07,
-        "rar": 0.02,
-        "7z": 0.01,
-        "mp4": 0.03,
-        "mov": 0.01,
-        "ofd": 0.02
-      }
+      ]
     },
     {
       "template_id": "tpl_pkm_knowledge_vault",
@@ -3631,6 +3631,20 @@
         "05-复盘与输出/月度与年度复盘",
         "05-复盘与输出/已发布的文章博客"
       ],
+      "extension_weights": {
+        "md": 0.3,
+        "markdown": 0.02,
+        "txt": 0.12,
+        "pdf": 0.15,
+        "epub": 0.06,
+        "html": 0.06,
+        "mhtml": 0.03,
+        "docx": 0.06,
+        "xmind": 0.04,
+        "canvas": 0.03,
+        "png": 0.08,
+        "jpg": 0.05
+      },
       "concept_codes": [
         "builtin.to_be_organized",
         "hownet.000000019515.n",
@@ -3654,21 +3668,7 @@
         "omw.06502378.n",
         "omw.06504462.n",
         "omw.08524262.n"
-      ],
-      "extension_weights": {
-        "md": 0.3,
-        "markdown": 0.02,
-        "txt": 0.12,
-        "pdf": 0.15,
-        "epub": 0.06,
-        "html": 0.06,
-        "mhtml": 0.03,
-        "docx": 0.06,
-        "xmind": 0.04,
-        "canvas": 0.03,
-        "png": 0.08,
-        "jpg": 0.05
-      }
+      ]
     },
     {
       "template_id": "tpl_gamer_library",
@@ -3719,29 +3719,6 @@
         "05-攻略与设定集/通关攻略与收集地图",
         "05-攻略与设定集/电子设定集与原画"
       ],
-      "concept_codes": [
-        "builtin.game_screenshot",
-        "builtin.image_quality",
-        "builtin.installation_package",
-        "builtin.module",
-        "builtin.set_of_settings",
-        "builtin.texture_pack",
-        "hownet.000000135085.v",
-        "hownet.000000149346.v",
-        "omw.00155487.n",
-        "omw.00240938.n",
-        "omw.00430606.n",
-        "omw.00869931.v",
-        "omw.01002297.v",
-        "omw.01003049.v",
-        "omw.01569566.v",
-        "omw.02771840.n",
-        "omw.03720163.n",
-        "omw.03745285.n",
-        "omw.04073425.n",
-        "omw.04221823.n",
-        "omw.15245829.n"
-      ],
       "extension_weights": {
         "sav": 0.06,
         "srm": 0.02,
@@ -3775,7 +3752,30 @@
         "webm": 0.02,
         "pdf": 0.07,
         "txt": 0.04
-      }
+      },
+      "concept_codes": [
+        "builtin.game_screenshot",
+        "builtin.image_quality",
+        "builtin.installation_package",
+        "builtin.module",
+        "builtin.set_of_settings",
+        "builtin.texture_pack",
+        "hownet.000000135085.v",
+        "hownet.000000149346.v",
+        "omw.00155487.n",
+        "omw.00240938.n",
+        "omw.00430606.n",
+        "omw.00869931.v",
+        "omw.01002297.v",
+        "omw.01003049.v",
+        "omw.01569566.v",
+        "omw.02771840.n",
+        "omw.03720163.n",
+        "omw.03745285.n",
+        "omw.04073425.n",
+        "omw.04221823.n",
+        "omw.15245829.n"
+      ]
     },
     {
       "template_id": "tpl_novel_reading_library",
@@ -3794,7 +3794,7 @@
       "description": {
         "zh-CN": "专为小说读者与书友打造，分类收录网络小说连载、精排EPUB/TXT、出版物经典、轻小说与个人推书书单",
         "en-US": "Specially created for novel readers and book lovers, it includes online novel serials, carefully arranged EPUB/TXT, published classics, light novels and personal recommended book lists.",
-        "ja-JP": "小説読​​者や読書愛好家向けに特別に作成されており、オンライン小説シリーズ、慎重に配置された EPUB/TXT、出版された古典小説、ライトノベル、個人的なおすすめ本のリストが含まれています。",
+        "ja-JP": "小説読者や読書愛好家向けに特別に作成されており、オンライン小説シリーズ、慎重に配置された EPUB/TXT、出版された古典小説、ライトノベル、個人的なおすすめ本のリストが含まれています。",
         "fr-FR": "Spécialement créé pour les lecteurs de romans et les amateurs de livres, il comprend des séries de romans en ligne, des EPUB/TXT soigneusement organisés, des classiques publiés, des romans légers et des listes de livres personnels recommandés.",
         "de-DE": "Es wurde speziell für Romanleser und Buchliebhaber entwickelt und umfasst Online-Romanreihen, sorgfältig zusammengestelltes EPUB/TXT, veröffentlichte Klassiker, leichte Romane und persönliche Buchempfehlungslisten.",
         "es-ES": "Creado especialmente para lectores de novelas y amantes de los libros, incluye series de novelas en línea, EPUB/TXT cuidadosamente organizados, clásicos publicados, novelas ligeras y listas personales de libros recomendados.",
@@ -3825,6 +3825,23 @@
         "05-精校收藏版/已校对精排电子书",
         "06-书单与书评/私人书单与五星书评"
       ],
+      "extension_weights": {
+        "epub": 0.29,
+        "mobi": 0.1,
+        "azw": 0.02,
+        "azw3": 0.08,
+        "kfx": 0.02,
+        "fb2": 0.01,
+        "umd": 0.01,
+        "djvu": 0.02,
+        "pdf": 0.12,
+        "txt": 0.2,
+        "doc": 0.01,
+        "docx": 0.02,
+        "zip": 0.05,
+        "rar": 0.03,
+        "7z": 0.02
+      },
       "concept_codes": [
         "builtin.book_list",
         "builtin.chasing_more",
@@ -3851,24 +3868,7 @@
         "omw.08434259.n",
         "omw.09936215.n",
         "omw.11159595.n"
-      ],
-      "extension_weights": {
-        "epub": 0.29,
-        "mobi": 0.1,
-        "azw": 0.02,
-        "azw3": 0.08,
-        "kfx": 0.02,
-        "fb2": 0.01,
-        "umd": 0.01,
-        "djvu": 0.02,
-        "pdf": 0.12,
-        "txt": 0.2,
-        "doc": 0.01,
-        "docx": 0.02,
-        "zip": 0.05,
-        "rar": 0.03,
-        "7z": 0.02
-      }
+      ]
     },
     {
       "template_id": "tpl_home_theater_audiophile",
@@ -3920,30 +3920,6 @@
         "05-字幕与海报信息/外挂字幕",
         "05-字幕与海报信息/海报与影片简介"
       ],
-      "concept_codes": [
-        "builtin.blu_ray",
-        "builtin.drama_series",
-        "builtin.european_and_american_dramas",
-        "builtin.fan_opera",
-        "builtin.japan_and_south_korea",
-        "builtin.original_disc",
-        "builtin.special_article",
-        "builtin.theater_version",
-        "hownet.000000027991.n",
-        "hownet.000000125483.n",
-        "hownet.000000208054.n",
-        "omw.00279075.v",
-        "omw.00354845.v",
-        "omw.00390842.v",
-        "omw.00430606.n",
-        "omw.00543233.n",
-        "omw.02055900.s",
-        "omw.02696795.a",
-        "omw.06253690.n",
-        "omw.06347588.n",
-        "omw.06613686.n",
-        "omw.06793817.n"
-      ],
       "extension_weights": {
         "mkv": 0.25,
         "mp4": 0.15,
@@ -3975,7 +3951,31 @@
         "nfo": 0.02,
         "jpg": 0.03,
         "png": 0.02
-      }
+      },
+      "concept_codes": [
+        "builtin.blu_ray",
+        "builtin.drama_series",
+        "builtin.european_and_american_dramas",
+        "builtin.fan_opera",
+        "builtin.japan_and_south_korea",
+        "builtin.original_disc",
+        "builtin.special_article",
+        "builtin.theater_version",
+        "hownet.000000027991.n",
+        "hownet.000000125483.n",
+        "hownet.000000208054.n",
+        "omw.00279075.v",
+        "omw.00354845.v",
+        "omw.00390842.v",
+        "omw.00430606.n",
+        "omw.00543233.n",
+        "omw.02055900.s",
+        "omw.02696795.a",
+        "omw.06253690.n",
+        "omw.06347588.n",
+        "omw.06613686.n",
+        "omw.06793817.n"
+      ]
     },
     {
       "template_id": "tpl_acg_anime_manga",
@@ -4024,25 +4024,6 @@
         "05-同人志与展会/同人志收藏",
         "05-同人志与展会/展会购物清单"
       ],
-      "concept_codes": [
-        "builtin.character_song",
-        "builtin.doujinshi",
-        "builtin.full_color",
-        "builtin.to_be_seen",
-        "builtin.webtoon",
-        "hownet.000000090601.n",
-        "hownet.000000120819.n",
-        "hownet.000000191951.n",
-        "hownet.000000208402.n",
-        "omw.00789934.v",
-        "omw.02466134.v",
-        "omw.03082979.n",
-        "omw.03561345.n",
-        "omw.06269785.n",
-        "omw.06616464.n",
-        "omw.06780678.n",
-        "omw.08407619.n"
-      ],
       "extension_weights": {
         "cbz": 0.18,
         "cbr": 0.1,
@@ -4065,7 +4046,26 @@
         "wav": 0.01,
         "m4a": 0.01,
         "txt": 0.02
-      }
+      },
+      "concept_codes": [
+        "builtin.character_song",
+        "builtin.doujinshi",
+        "builtin.full_color",
+        "builtin.to_be_seen",
+        "builtin.webtoon",
+        "hownet.000000090601.n",
+        "hownet.000000120819.n",
+        "hownet.000000191951.n",
+        "hownet.000000208402.n",
+        "omw.00789934.v",
+        "omw.02466134.v",
+        "omw.03082979.n",
+        "omw.03561345.n",
+        "omw.06269785.n",
+        "omw.06616464.n",
+        "omw.06780678.n",
+        "omw.08407619.n"
+      ]
     },
     {
       "template_id": "tpl_pc_hardware_gear",
@@ -4114,6 +4114,27 @@
         "05-说明书与保修/产品说明书",
         "05-说明书与保修/发票与保修凭证"
       ],
+      "extension_weights": {
+        "rom": 0.06,
+        "cap": 0.05,
+        "bin": 0.05,
+        "bio": 0.02,
+        "fd": 0.02,
+        "exe": 0.12,
+        "msi": 0.05,
+        "zip": 0.1,
+        "rar": 0.03,
+        "7z": 0.02,
+        "inf": 0.02,
+        "pdf": 0.12,
+        "jpg": 0.08,
+        "jpeg": 0.02,
+        "png": 0.1,
+        "txt": 0.04,
+        "xlsx": 0.05,
+        "csv": 0.02,
+        "html": 0.03
+      },
       "concept_codes": [
         "builtin.macro_settings",
         "builtin.running_points",
@@ -4136,28 +4157,7 @@
         "omw.06516955.n",
         "omw.06747484.n",
         "omw.13326620.n"
-      ],
-      "extension_weights": {
-        "rom": 0.06,
-        "cap": 0.05,
-        "bin": 0.05,
-        "bio": 0.02,
-        "fd": 0.02,
-        "exe": 0.12,
-        "msi": 0.05,
-        "zip": 0.1,
-        "rar": 0.03,
-        "7z": 0.02,
-        "inf": 0.02,
-        "pdf": 0.12,
-        "jpg": 0.08,
-        "jpeg": 0.02,
-        "png": 0.1,
-        "txt": 0.04,
-        "xlsx": 0.05,
-        "csv": 0.02,
-        "html": 0.03
-      }
+      ]
     },
     {
       "template_id": "tpl_cooking_recipes_vault",
@@ -4207,6 +4207,22 @@
         "05-探店与宴客菜单/探店打卡记录",
         "05-探店与宴客菜单/宴客菜单规划"
       ],
+      "extension_weights": {
+        "pdf": 0.241,
+        "docx": 0.1095,
+        "doc": 0.0328,
+        "txt": 0.0656,
+        "md": 0.0328,
+        "epub": 0.0328,
+        "xlsx": 0.0328,
+        "jpg": 0.1498,
+        "jpeg": 0.0332,
+        "png": 0.0666,
+        "heic": 0.0332,
+        "webp": 0.0167,
+        "mp4": 0.1095,
+        "mov": 0.0437
+      },
       "concept_codes": [
         "builtin.soup_soup",
         "builtin.step_diagram",
@@ -4228,23 +4244,7 @@
         "omw.07635155.n",
         "omw.07679356.n",
         "omw.07929519.n"
-      ],
-      "extension_weights": {
-        "pdf": 0.241,
-        "docx": 0.1095,
-        "doc": 0.0328,
-        "txt": 0.0656,
-        "md": 0.0328,
-        "epub": 0.0328,
-        "xlsx": 0.0328,
-        "jpg": 0.1498,
-        "jpeg": 0.0332,
-        "png": 0.0666,
-        "heic": 0.0332,
-        "webp": 0.0167,
-        "mp4": 0.1095,
-        "mov": 0.0437
-      }
+      ]
     },
     {
       "template_id": "tpl_pet_care_diary",
@@ -4292,6 +4292,20 @@
         "05-用品与出行/用品说明书",
         "05-用品与出行/寄养协议与出行证明"
       ],
+      "extension_weights": {
+        "jpg": 0.1448,
+        "jpeg": 0.031,
+        "png": 0.0517,
+        "heic": 0.0414,
+        "webp": 0.0103,
+        "gif": 0.0207,
+        "mp4": 0.2668,
+        "mov": 0.1333,
+        "pdf": 0.1333,
+        "docx": 0.05,
+        "xlsx": 0.0667,
+        "txt": 0.05
+      },
       "concept_codes": [
         "builtin.cute_photo",
         "builtin.vaccine_book",
@@ -4313,21 +4327,7 @@
         "omw.06647206.n",
         "omw.06665108.n",
         "omw.06747484.n"
-      ],
-      "extension_weights": {
-        "jpg": 0.1448,
-        "jpeg": 0.031,
-        "png": 0.0517,
-        "heic": 0.0414,
-        "webp": 0.0103,
-        "gif": 0.0207,
-        "mp4": 0.2668,
-        "mov": 0.1333,
-        "pdf": 0.1333,
-        "docx": 0.05,
-        "xlsx": 0.0667,
-        "txt": 0.05
-      }
+      ]
     },
     {
       "template_id": "tpl_travel_outdoor_journey",
@@ -4377,31 +4377,6 @@
         "05-票根与游记/门票票根",
         "05-票根与游记/旅行手账与游记"
       ],
-      "concept_codes": [
-        "builtin.jiugongge",
-        "builtin.refined",
-        "hownet.000000191951.n",
-        "hownet.000000193133.n",
-        "hownet.000000213160.n",
-        "hownet.000000266196.n",
-        "hownet.000000282370.n",
-        "omw.00110659.r",
-        "omw.00295701.n",
-        "omw.00666784.s",
-        "omw.00789934.v",
-        "omw.00928371.n",
-        "omw.00966330.v",
-        "omw.02671780.n",
-        "omw.02696165.n",
-        "omw.03668642.n",
-        "omw.06125041.n",
-        "omw.06277280.n",
-        "omw.06471345.n",
-        "omw.06474030.n",
-        "omw.06519253.n",
-        "omw.06520429.n",
-        "omw.07351195.n"
-      ],
       "extension_weights": {
         "jpg": 0.22,
         "jpeg": 0.05,
@@ -4429,7 +4404,32 @@
         "txt": 0.02,
         "prproj": 0.01,
         "drp": 0.01
-      }
+      },
+      "concept_codes": [
+        "builtin.jiugongge",
+        "builtin.refined",
+        "hownet.000000191951.n",
+        "hownet.000000193133.n",
+        "hownet.000000213160.n",
+        "hownet.000000266196.n",
+        "hownet.000000282370.n",
+        "omw.00110659.r",
+        "omw.00295701.n",
+        "omw.00666784.s",
+        "omw.00789934.v",
+        "omw.00928371.n",
+        "omw.00966330.v",
+        "omw.02671780.n",
+        "omw.02696165.n",
+        "omw.03668642.n",
+        "omw.06125041.n",
+        "omw.06277280.n",
+        "omw.06471345.n",
+        "omw.06474030.n",
+        "omw.06519253.n",
+        "omw.06520429.n",
+        "omw.07351195.n"
+      ]
     },
     {
       "template_id": "tpl_audio_sound_engineering",
@@ -4480,34 +4480,6 @@
         "05-版权与授权/音效授权证书",
         "05-版权与授权/分账与合作合同"
       ],
-      "concept_codes": [
-        "builtin.mastering",
-        "builtin.mix",
-        "builtin.split_track",
-        "hownet.000000057090.v",
-        "hownet.000000163035.n",
-        "hownet.000000256992.n",
-        "omw.00048138.r",
-        "omw.00620208.s",
-        "omw.00623356.a",
-        "omw.00675701.a",
-        "omw.00803325.v",
-        "omw.01002297.v",
-        "omw.01195299.v",
-        "omw.02702656.a",
-        "omw.02771840.n",
-        "omw.03287178.n",
-        "omw.03800933.n",
-        "omw.04262678.n",
-        "omw.04987620.n",
-        "omw.05840650.n",
-        "omw.05917869.n",
-        "omw.06125041.n",
-        "omw.06473168.n",
-        "omw.06566077.n",
-        "omw.06591108.n",
-        "omw.08481184.n"
-      ],
       "extension_weights": {
         "als": 0.05,
         "cpr": 0.04,
@@ -4539,7 +4511,35 @@
         "pdf": 0.04,
         "docx": 0.02,
         "zip": 0.03
-      }
+      },
+      "concept_codes": [
+        "builtin.mastering",
+        "builtin.mix",
+        "builtin.split_track",
+        "hownet.000000057090.v",
+        "hownet.000000163035.n",
+        "hownet.000000256992.n",
+        "omw.00048138.r",
+        "omw.00620208.s",
+        "omw.00623356.a",
+        "omw.00675701.a",
+        "omw.00803325.v",
+        "omw.01002297.v",
+        "omw.01195299.v",
+        "omw.02702656.a",
+        "omw.02771840.n",
+        "omw.03287178.n",
+        "omw.03800933.n",
+        "omw.04262678.n",
+        "omw.04987620.n",
+        "omw.05840650.n",
+        "omw.05917869.n",
+        "omw.06125041.n",
+        "omw.06473168.n",
+        "omw.06566077.n",
+        "omw.06591108.n",
+        "omw.08481184.n"
+      ]
     },
     {
       "template_id": "tpl_graphic_brand_design",
@@ -4591,29 +4591,6 @@
         "05-交付与版权/客户确认单",
         "05-交付与版权/版权协议与授权书"
       ],
-      "concept_codes": [
-        "builtin.main_vision",
-        "builtin.promotional_picture",
-        "builtin.roll_up_banner",
-        "builtin.standard_color",
-        "hownet.000000104880.n",
-        "hownet.000000144019.n",
-        "hownet.000000194535.n",
-        "omw.00213343.n",
-        "omw.00483146.a",
-        "omw.00665886.v",
-        "omw.00803325.v",
-        "omw.01002297.v",
-        "omw.01692579.v",
-        "omw.01745052.v",
-        "omw.03309465.n",
-        "omw.06421685.n",
-        "omw.06473168.n",
-        "omw.06635509.n",
-        "omw.06825399.n",
-        "omw.07269916.n",
-        "omw.14580897.n"
-      ],
       "extension_weights": {
         "ai": 0.16,
         "cdr": 0.08,
@@ -4637,7 +4614,30 @@
         "woff": 0.01,
         "woff2": 0.01,
         "zip": 0.02
-      }
+      },
+      "concept_codes": [
+        "builtin.main_vision",
+        "builtin.promotional_picture",
+        "builtin.roll_up_banner",
+        "builtin.standard_color",
+        "hownet.000000104880.n",
+        "hownet.000000144019.n",
+        "hownet.000000194535.n",
+        "omw.00213343.n",
+        "omw.00483146.a",
+        "omw.00665886.v",
+        "omw.00803325.v",
+        "omw.01002297.v",
+        "omw.01692579.v",
+        "omw.01745052.v",
+        "omw.03309465.n",
+        "omw.06421685.n",
+        "omw.06473168.n",
+        "omw.06635509.n",
+        "omw.06825399.n",
+        "omw.07269916.n",
+        "omw.14580897.n"
+      ]
     },
     {
       "template_id": "tpl_illustration_cg_art",
@@ -4688,29 +4688,6 @@
         "05-成稿与交付/高清成图",
         "05-成稿与交付/小样与水印预览"
       ],
-      "concept_codes": [
-        "builtin.appointment",
-        "builtin.brush",
-        "builtin.completed_manuscript",
-        "builtin.line_draft",
-        "builtin.reference_picture",
-        "builtin.refined",
-        "builtin.texture",
-        "builtin.three_views",
-        "hownet.000000194535.n",
-        "omw.00213343.n",
-        "omw.00803325.v",
-        "omw.01002297.v",
-        "omw.01023925.v",
-        "omw.02682207.n",
-        "omw.02702656.a",
-        "omw.04946877.n",
-        "omw.06125041.n",
-        "omw.06390962.n",
-        "omw.06591108.n",
-        "omw.06635509.n",
-        "omw.13562328.n"
-      ],
       "extension_weights": {
         "psd": 0.15,
         "clip": 0.13,
@@ -4737,7 +4714,30 @@
         "pdf": 0.03,
         "docx": 0.01,
         "zip": 0.015
-      }
+      },
+      "concept_codes": [
+        "builtin.appointment",
+        "builtin.brush",
+        "builtin.completed_manuscript",
+        "builtin.line_draft",
+        "builtin.reference_picture",
+        "builtin.refined",
+        "builtin.texture",
+        "builtin.three_views",
+        "hownet.000000194535.n",
+        "omw.00213343.n",
+        "omw.00803325.v",
+        "omw.01002297.v",
+        "omw.01023925.v",
+        "omw.02682207.n",
+        "omw.02702656.a",
+        "omw.04946877.n",
+        "omw.06125041.n",
+        "omw.06390962.n",
+        "omw.06591108.n",
+        "omw.06635509.n",
+        "omw.13562328.n"
+      ]
     },
     {
       "template_id": "tpl_mobile_app_dev",
@@ -4787,34 +4787,6 @@
         "05-打包与上架材料/安装包归档",
         "05-打包与上架材料/商店截图与文案"
       ],
-      "concept_codes": [
-        "builtin.android",
-        "builtin.cross_platform",
-        "builtin.dependent_libraries",
-        "builtin.installation_package",
-        "builtin.ios",
-        "hownet.000000102444.n",
-        "hownet.000000106278.n",
-        "hownet.000000135085.v",
-        "hownet.000000194548.n",
-        "hownet.000000256992.n",
-        "omw.00637115.v",
-        "omw.00789934.v",
-        "omw.00996485.v",
-        "omw.01002297.v",
-        "omw.01137206.n",
-        "omw.01143409.n",
-        "omw.01386200.v",
-        "omw.03234306.n",
-        "omw.03729951.n",
-        "omw.03778600.n",
-        "omw.04202417.n",
-        "omw.05154676.n",
-        "omw.06125041.n",
-        "omw.06355894.n",
-        "omw.06756111.n",
-        "omw.07739125.n"
-      ],
       "extension_weights": {
         "swift": 0.11,
         "m": 0.02,
@@ -4854,7 +4826,35 @@
         "svg": 0.025,
         "md": 0.02,
         "zip": 0.015
-      }
+      },
+      "concept_codes": [
+        "builtin.android",
+        "builtin.cross_platform",
+        "builtin.dependent_libraries",
+        "builtin.installation_package",
+        "builtin.ios",
+        "hownet.000000102444.n",
+        "hownet.000000106278.n",
+        "hownet.000000135085.v",
+        "hownet.000000194548.n",
+        "hownet.000000256992.n",
+        "omw.00637115.v",
+        "omw.00789934.v",
+        "omw.00996485.v",
+        "omw.01002297.v",
+        "omw.01137206.n",
+        "omw.01143409.n",
+        "omw.01386200.v",
+        "omw.03234306.n",
+        "omw.03729951.n",
+        "omw.03778600.n",
+        "omw.04202417.n",
+        "omw.05154676.n",
+        "omw.06125041.n",
+        "omw.06355894.n",
+        "omw.06756111.n",
+        "omw.07739125.n"
+      ]
     },
     {
       "template_id": "tpl_cloud_native_sre",
@@ -4904,27 +4904,6 @@
         "05-巡检与故障复盘/例行巡检报告",
         "05-巡检与故障复盘/故障复盘记录"
       ],
-      "concept_codes": [
-        "hownet.000000079346.v",
-        "hownet.000000091371.v",
-        "hownet.000000112257.v",
-        "hownet.000000191951.n",
-        "omw.00479932.v",
-        "omw.00637115.v",
-        "omw.00965035.v",
-        "omw.00998399.v",
-        "omw.01060234.n",
-        "omw.02077904.s",
-        "omw.02098806.n",
-        "omw.02839110.n",
-        "omw.02839910.n",
-        "omw.04008385.n",
-        "omw.04747115.n",
-        "omw.05154676.n",
-        "omw.06416598.n",
-        "omw.06756111.n",
-        "omw.06788897.n"
-      ],
       "extension_weights": {
         "tf": 0.085,
         "tfvars": 0.03,
@@ -4956,7 +4935,28 @@
         "tgz": 0.01,
         "gz": 0.01,
         "zip": 0.015
-      }
+      },
+      "concept_codes": [
+        "hownet.000000079346.v",
+        "hownet.000000091371.v",
+        "hownet.000000112257.v",
+        "hownet.000000191951.n",
+        "omw.00479932.v",
+        "omw.00637115.v",
+        "omw.00965035.v",
+        "omw.00998399.v",
+        "omw.01060234.n",
+        "omw.02077904.s",
+        "omw.02098806.n",
+        "omw.02839110.n",
+        "omw.02839910.n",
+        "omw.04008385.n",
+        "omw.04747115.n",
+        "omw.05154676.n",
+        "omw.06416598.n",
+        "omw.06756111.n",
+        "omw.06788897.n"
+      ]
     },
     {
       "template_id": "tpl_supply_chain_logistics",
@@ -5006,25 +5006,6 @@
         "05-物流与报关/运单与提单",
         "05-物流与报关/报关单据"
       ],
-      "concept_codes": [
-        "builtin.acceptance_form",
-        "builtin.inventory_table",
-        "builtin.ledger",
-        "builtin.purchase_order",
-        "builtin.waybill",
-        "hownet.000000121346.n",
-        "hownet.000000139443.v",
-        "hownet.000000145596.n",
-        "hownet.000000148999.v",
-        "hownet.000000212181.v",
-        "hownet.000000257141.v",
-        "hownet.000000261209.n",
-        "omw.00998399.v",
-        "omw.01060745.n",
-        "omw.02131279.v",
-        "omw.06516782.n",
-        "omw.10486349.n"
-      ],
       "extension_weights": {
         "xlsx": 0.23,
         "xls": 0.05,
@@ -5044,7 +5025,26 @@
         "tiff": 0.005,
         "zip": 0.03,
         "txt": 0.015
-      }
+      },
+      "concept_codes": [
+        "builtin.acceptance_form",
+        "builtin.inventory_table",
+        "builtin.ledger",
+        "builtin.purchase_order",
+        "builtin.waybill",
+        "hownet.000000121346.n",
+        "hownet.000000139443.v",
+        "hownet.000000145596.n",
+        "hownet.000000148999.v",
+        "hownet.000000212181.v",
+        "hownet.000000257141.v",
+        "hownet.000000261209.n",
+        "omw.00998399.v",
+        "omw.01060745.n",
+        "omw.02131279.v",
+        "omw.06516782.n",
+        "omw.10486349.n"
+      ]
     },
     {
       "template_id": "tpl_study_abroad_application",
@@ -5094,6 +5094,20 @@
         "05-录取与签证/录取通知书",
         "05-录取与签证/签证表格与面签材料"
       ],
+      "extension_weights": {
+        "pdf": 0.38,
+        "docx": 0.24,
+        "doc": 0.04,
+        "xlsx": 0.06,
+        "xls": 0.02,
+        "jpg": 0.08,
+        "jpeg": 0.03,
+        "png": 0.06,
+        "heic": 0.03,
+        "zip": 0.03,
+        "txt": 0.02,
+        "pptx": 0.01
+      },
       "concept_codes": [
         "builtin.school_selection",
         "builtin.wrong_question",
@@ -5119,21 +5133,7 @@
         "omw.06473563.n",
         "omw.07197021.n",
         "omw.10654015.n"
-      ],
-      "extension_weights": {
-        "pdf": 0.38,
-        "docx": 0.24,
-        "doc": 0.04,
-        "xlsx": 0.06,
-        "xls": 0.02,
-        "jpg": 0.08,
-        "jpeg": 0.03,
-        "png": 0.06,
-        "heic": 0.03,
-        "zip": 0.03,
-        "txt": 0.02,
-        "pptx": 0.01
-      }
+      ]
     },
     {
       "template_id": "tpl_desktop_declutter",
@@ -5184,6 +5184,33 @@
         "05-软件安装包与压缩包/压缩包与已解压临时文件",
         "06-旧桌面历史打包存档/往期桌面文件集中封存"
       ],
+      "extension_weights": {
+        "lnk": 0.131,
+        "url": 0.0273,
+        "docx": 0.12,
+        "doc": 0.0273,
+        "xlsx": 0.0764,
+        "xls": 0.0164,
+        "pptx": 0.0491,
+        "ppt": 0.0109,
+        "pdf": 0.1091,
+        "txt": 0.0382,
+        "csv": 0.0109,
+        "png": 0.0693,
+        "jpg": 0.0555,
+        "jpeg": 0.0173,
+        "gif": 0.007,
+        "webp": 0.007,
+        "bmp": 0.0035,
+        "mp4": 0.0273,
+        "mov": 0.0109,
+        "mp3": 0.0109,
+        "exe": 0.0491,
+        "msi": 0.0164,
+        "zip": 0.0655,
+        "rar": 0.0273,
+        "7z": 0.0164
+      },
       "concept_codes": [
         "builtin.compressed_archive",
         "builtin.installation_package",
@@ -5230,34 +5257,7 @@
         "omw.06665108.n",
         "omw.07191279.n",
         "omw.13290002.n"
-      ],
-      "extension_weights": {
-        "lnk": 0.131,
-        "url": 0.0273,
-        "docx": 0.12,
-        "doc": 0.0273,
-        "xlsx": 0.0764,
-        "xls": 0.0164,
-        "pptx": 0.0491,
-        "ppt": 0.0109,
-        "pdf": 0.1091,
-        "txt": 0.0382,
-        "csv": 0.0109,
-        "png": 0.0693,
-        "jpg": 0.0555,
-        "jpeg": 0.0173,
-        "gif": 0.007,
-        "webp": 0.007,
-        "bmp": 0.0035,
-        "mp4": 0.0273,
-        "mov": 0.0109,
-        "mp3": 0.0109,
-        "exe": 0.0491,
-        "msi": 0.0164,
-        "zip": 0.0655,
-        "rar": 0.0273,
-        "7z": 0.0164
-      }
+      ]
     },
     {
       "template_id": "tpl_downloads_triage",
@@ -5306,34 +5306,6 @@
         "04-压缩包与镜像/光盘镜像",
         "05-过期文件待清理/长期未用的旧下载",
         "05-过期文件待清理/重复下载与残留"
-      ],
-      "concept_codes": [
-        "builtin.audio_and_video",
-        "builtin.compressed_archive",
-        "builtin.disc_image",
-        "builtin.installation_package",
-        "hownet.000000060276.v",
-        "hownet.000000090601.n",
-        "hownet.000000173300.v",
-        "hownet.000000207706.n",
-        "omw.00154433.n",
-        "omw.00159284.r",
-        "omw.00244416.v",
-        "omw.00543233.n",
-        "omw.01002297.v",
-        "omw.01181559.v",
-        "omw.01734502.v",
-        "omw.01901082.s",
-        "omw.02233704.v",
-        "omw.02254495.v",
-        "omw.03234306.n",
-        "omw.03745285.n",
-        "omw.05237227.n",
-        "omw.06277280.n",
-        "omw.06470073.n",
-        "omw.06568978.n",
-        "omw.06635509.n",
-        "omw.06747484.n"
       ],
       "extension_weights": {
         "exe": 0.0758,
@@ -5386,7 +5358,35 @@
         "m4a": 0.0065,
         "aac": 0.0043,
         "torrent": 0.0054
-      }
+      },
+      "concept_codes": [
+        "builtin.audio_and_video",
+        "builtin.compressed_archive",
+        "builtin.disc_image",
+        "builtin.installation_package",
+        "hownet.000000060276.v",
+        "hownet.000000090601.n",
+        "hownet.000000173300.v",
+        "hownet.000000207706.n",
+        "omw.00154433.n",
+        "omw.00159284.r",
+        "omw.00244416.v",
+        "omw.00543233.n",
+        "omw.01002297.v",
+        "omw.01181559.v",
+        "omw.01734502.v",
+        "omw.01901082.s",
+        "omw.02233704.v",
+        "omw.02254495.v",
+        "omw.03234306.n",
+        "omw.03745285.n",
+        "omw.05237227.n",
+        "omw.06277280.n",
+        "omw.06470073.n",
+        "omw.06568978.n",
+        "omw.06635509.n",
+        "omw.06747484.n"
+      ]
     },
     {
       "template_id": "tpl_inbox_staging_universal",
@@ -5438,12 +5438,6 @@
         "04-常用参考",
         "05-办完归档"
       ],
-      "concept_codes": [
-        "builtin.awaiting_action",
-        "omw.00002436.r",
-        "omw.00387310.v",
-        "omw.01705257.v"
-      ],
       "extension_weights": {
         "docx": 0.1595,
         "doc": 0.0266,
@@ -5466,7 +5460,13 @@
         "mp4": 0.0266,
         "eml": 0.0319,
         "msg": 0.0213
-      }
+      },
+      "concept_codes": [
+        "builtin.awaiting_action",
+        "omw.00002436.r",
+        "omw.00387310.v",
+        "omw.01705257.v"
+      ]
     },
     {
       "template_id": "tpl_desktop_classic_classification",
@@ -5519,6 +5519,35 @@
         "04-安装包与压缩包/软件安装包",
         "04-安装包与压缩包/压缩文件"
       ],
+      "extension_weights": {
+        "lnk": 0.1687,
+        "url": 0.0315,
+        "exe": 0.0578,
+        "msi": 0.0158,
+        "docx": 0.1105,
+        "doc": 0.021,
+        "xlsx": 0.0683,
+        "xls": 0.0126,
+        "pptx": 0.0473,
+        "ppt": 0.0084,
+        "pdf": 0.1,
+        "txt": 0.0315,
+        "csv": 0.0105,
+        "jpg": 0.0674,
+        "jpeg": 0.0174,
+        "png": 0.0555,
+        "gif": 0.008,
+        "webp": 0.008,
+        "bmp": 0.0032,
+        "mp4": 0.0231,
+        "mov": 0.0084,
+        "mkv": 0.0084,
+        "mp3": 0.0126,
+        "flac": 0.0053,
+        "zip": 0.0578,
+        "rar": 0.0263,
+        "7z": 0.0147
+      },
       "concept_codes": [
         "builtin.audio_and_video",
         "builtin.compressed_archive",
@@ -5551,36 +5580,7 @@
         "omw.03234306.n",
         "omw.05237227.n",
         "omw.06153846.n"
-      ],
-      "extension_weights": {
-        "lnk": 0.1687,
-        "url": 0.0315,
-        "exe": 0.0578,
-        "msi": 0.0158,
-        "docx": 0.1105,
-        "doc": 0.021,
-        "xlsx": 0.0683,
-        "xls": 0.0126,
-        "pptx": 0.0473,
-        "ppt": 0.0084,
-        "pdf": 0.1,
-        "txt": 0.0315,
-        "csv": 0.0105,
-        "jpg": 0.0674,
-        "jpeg": 0.0174,
-        "png": 0.0555,
-        "gif": 0.008,
-        "webp": 0.008,
-        "bmp": 0.0032,
-        "mp4": 0.0231,
-        "mov": 0.0084,
-        "mkv": 0.0084,
-        "mp3": 0.0126,
-        "flac": 0.0053,
-        "zip": 0.0578,
-        "rar": 0.0263,
-        "7z": 0.0147
-      }
+      ]
     },
     {
       "template_id": "tpl_qa_testing_asset_vault",
@@ -5632,37 +5632,6 @@
         "05-发布质量检查/上线检查清单",
         "05-发布质量检查/版本质量统计"
       ],
-      "concept_codes": [
-        "builtin.capture_packets",
-        "builtin.record_screen",
-        "hownet.000000024260.v",
-        "hownet.000000135085.v",
-        "hownet.000000144688.n",
-        "hownet.000000191951.n",
-        "hownet.000000261219.n",
-        "omw.00479932.v",
-        "omw.00636461.n",
-        "omw.00661824.v",
-        "omw.00786458.v",
-        "omw.00928371.n",
-        "omw.00958823.v",
-        "omw.00965035.v",
-        "omw.00998399.v",
-        "omw.01060234.n",
-        "omw.01090308.a",
-        "omw.01594811.s",
-        "omw.02058656.s",
-        "omw.02152504.v",
-        "omw.02752695.v",
-        "omw.05171045.n",
-        "omw.05840650.n",
-        "omw.05846932.n",
-        "omw.06402031.n",
-        "omw.06756111.n",
-        "omw.13941337.n",
-        "omw.14464005.n",
-        "omw.14530836.n"
-      ],
       "extension_weights": {
         "xlsx": 0.15,
         "xls": 0.025,
@@ -5694,7 +5663,38 @@
         "robot": 0.006,
         "side": 0.004,
         "zip": 0.015
-      }
+      },
+      "concept_codes": [
+        "builtin.capture_packets",
+        "builtin.record_screen",
+        "hownet.000000024260.v",
+        "hownet.000000135085.v",
+        "hownet.000000144688.n",
+        "hownet.000000191951.n",
+        "hownet.000000261219.n",
+        "omw.00479932.v",
+        "omw.00636461.n",
+        "omw.00661824.v",
+        "omw.00786458.v",
+        "omw.00928371.n",
+        "omw.00958823.v",
+        "omw.00965035.v",
+        "omw.00998399.v",
+        "omw.01060234.n",
+        "omw.01090308.a",
+        "omw.01594811.s",
+        "omw.02058656.s",
+        "omw.02152504.v",
+        "omw.02752695.v",
+        "omw.05171045.n",
+        "omw.05840650.n",
+        "omw.05846932.n",
+        "omw.06402031.n",
+        "omw.06756111.n",
+        "omw.13941337.n",
+        "omw.14464005.n",
+        "omw.14530836.n"
+      ]
     },
     {
       "template_id": "tpl_k12_education_vault",
@@ -5743,6 +5743,30 @@
         "04-兴趣与成长记录/书法绘画与考级",
         "04-兴趣与成长记录/体育与实践活动"
       ],
+      "extension_weights": {
+        "pdf": 0.21,
+        "docx": 0.11,
+        "doc": 0.03,
+        "pptx": 0.08,
+        "ppt": 0.015,
+        "xlsx": 0.035,
+        "jpg": 0.095,
+        "jpeg": 0.03,
+        "png": 0.055,
+        "heic": 0.015,
+        "mp4": 0.12,
+        "mkv": 0.015,
+        "avi": 0.008,
+        "mov": 0.01,
+        "mp3": 0.07,
+        "m4a": 0.02,
+        "wav": 0.01,
+        "flac": 0.005,
+        "zip": 0.03,
+        "rar": 0.015,
+        "epub": 0.012,
+        "txt": 0.01
+      },
       "concept_codes": [
         "builtin.courseware",
         "builtin.online_class",
@@ -5767,31 +5791,7 @@
         "omw.06403969.n",
         "omw.06409752.n",
         "omw.07199328.n"
-      ],
-      "extension_weights": {
-        "pdf": 0.21,
-        "docx": 0.11,
-        "doc": 0.03,
-        "pptx": 0.08,
-        "ppt": 0.015,
-        "xlsx": 0.035,
-        "jpg": 0.095,
-        "jpeg": 0.03,
-        "png": 0.055,
-        "heic": 0.015,
-        "mp4": 0.12,
-        "mkv": 0.015,
-        "avi": 0.008,
-        "mov": 0.01,
-        "mp3": 0.07,
-        "m4a": 0.02,
-        "wav": 0.01,
-        "flac": 0.005,
-        "zip": 0.03,
-        "rar": 0.015,
-        "epub": 0.012,
-        "txt": 0.01
-      }
+      ]
     },
     {
       "template_id": "tpl_k12_school_term_pipeline",
@@ -5839,6 +5839,22 @@
         "04-寒暑假/假期作业与实践",
         "04-寒暑假/假期阅读与拓展"
       ],
+      "extension_weights": {
+        "pdf": 0.27,
+        "docx": 0.17,
+        "doc": 0.035,
+        "xlsx": 0.11,
+        "xls": 0.02,
+        "pptx": 0.075,
+        "jpg": 0.11,
+        "jpeg": 0.03,
+        "png": 0.055,
+        "heic": 0.02,
+        "mp4": 0.04,
+        "mp3": 0.025,
+        "zip": 0.025,
+        "txt": 0.015
+      },
       "concept_codes": [
         "builtin.course_selection",
         "builtin.schedule",
@@ -5857,23 +5873,7 @@
         "omw.01884126.v",
         "omw.02671880.v",
         "omw.05868272.n"
-      ],
-      "extension_weights": {
-        "pdf": 0.27,
-        "docx": 0.17,
-        "doc": 0.035,
-        "xlsx": 0.11,
-        "xls": 0.02,
-        "pptx": 0.075,
-        "jpg": 0.11,
-        "jpeg": 0.03,
-        "png": 0.055,
-        "heic": 0.02,
-        "mp4": 0.04,
-        "mp3": 0.025,
-        "zip": 0.025,
-        "txt": 0.015
-      }
+      ]
     },
     {
       "template_id": "tpl_senior_life_archive",
@@ -5921,25 +5921,6 @@
         "04-证件与重要备忘/证件复印件",
         "04-证件与重要备忘/重要事项备忘"
       ],
-      "concept_codes": [
-        "builtin.memo",
-        "builtin.old_photos",
-        "hownet.000000019515.n",
-        "hownet.000000049946.n",
-        "hownet.000000052148.v",
-        "omw.00607780.v",
-        "omw.00998399.v",
-        "omw.01059900.n",
-        "omw.01736299.v",
-        "omw.02161982.s",
-        "omw.03217458.n",
-        "omw.05817845.n",
-        "omw.06156752.n",
-        "omw.06268096.n",
-        "omw.07026352.n",
-        "omw.07052700.n",
-        "omw.08102402.n"
-      ],
       "extension_weights": {
         "jpg": 0.1997,
         "jpeg": 0.0399,
@@ -5964,7 +5945,26 @@
         "doc": 0.0191,
         "txt": 0.0204,
         "zip": 0.0318
-      }
+      },
+      "concept_codes": [
+        "builtin.memo",
+        "builtin.old_photos",
+        "hownet.000000019515.n",
+        "hownet.000000049946.n",
+        "hownet.000000052148.v",
+        "omw.00607780.v",
+        "omw.00998399.v",
+        "omw.01059900.n",
+        "omw.01736299.v",
+        "omw.02161982.s",
+        "omw.03217458.n",
+        "omw.05817845.n",
+        "omw.06156752.n",
+        "omw.06268096.n",
+        "omw.07026352.n",
+        "omw.07052700.n",
+        "omw.08102402.n"
+      ]
     },
     {
       "template_id": "tpl_senior_medical_care_pipeline",
@@ -6012,6 +6012,21 @@
         "04-复诊与长期档案/复诊提醒与医嘱",
         "04-复诊与长期档案/年度体检汇总"
       ],
+      "extension_weights": {
+        "pdf": 0.3972,
+        "jpg": 0.1648,
+        "jpeg": 0.0374,
+        "png": 0.0599,
+        "heic": 0.0374,
+        "docx": 0.07,
+        "doc": 0.035,
+        "xlsx": 0.0583,
+        "xls": 0.0233,
+        "ofd": 0.07,
+        "zip": 0.0233,
+        "dcm": 0.0117,
+        "dicom": 0.0117
+      },
       "concept_codes": [
         "builtin.reservation_form",
         "hownet.000000042631.n",
@@ -6031,22 +6046,7 @@
         "omw.13290002.n",
         "omw.13306870.n",
         "omw.13941337.n"
-      ],
-      "extension_weights": {
-        "pdf": 0.3972,
-        "jpg": 0.1648,
-        "jpeg": 0.0374,
-        "png": 0.0599,
-        "heic": 0.0374,
-        "docx": 0.07,
-        "doc": 0.035,
-        "xlsx": 0.0583,
-        "xls": 0.0233,
-        "ofd": 0.07,
-        "zip": 0.0233,
-        "dcm": 0.0117,
-        "dicom": 0.0117
-      }
+      ]
     },
     {
       "template_id": "tpl_office_general_archive",
@@ -6098,6 +6098,25 @@
         "04-合同与用印/常用合同模板",
         "04-合同与用印/用印登记"
       ],
+      "extension_weights": {
+        "docx": 0.2,
+        "doc": 0.08,
+        "wps": 0.06,
+        "rtf": 0.01,
+        "xlsx": 0.12,
+        "xls": 0.05,
+        "et": 0.02,
+        "csv": 0.02,
+        "pptx": 0.06,
+        "ppt": 0.02,
+        "dps": 0.01,
+        "pdf": 0.18,
+        "ofd": 0.04,
+        "txt": 0.02,
+        "jpg": 0.06,
+        "jpeg": 0.02,
+        "png": 0.03
+      },
       "concept_codes": [
         "builtin.ledger",
         "builtin.reimbursement_form",
@@ -6118,26 +6137,7 @@
         "omw.06665108.n",
         "omw.06682290.n",
         "omw.13290002.n"
-      ],
-      "extension_weights": {
-        "docx": 0.2,
-        "doc": 0.08,
-        "wps": 0.06,
-        "rtf": 0.01,
-        "xlsx": 0.12,
-        "xls": 0.05,
-        "et": 0.02,
-        "csv": 0.02,
-        "pptx": 0.06,
-        "ppt": 0.02,
-        "dps": 0.01,
-        "pdf": 0.18,
-        "ofd": 0.04,
-        "txt": 0.02,
-        "jpg": 0.06,
-        "jpeg": 0.02,
-        "png": 0.03
-      }
+      ]
     },
     {
       "template_id": "tpl_office_document_dispatch_flow",
@@ -6190,20 +6190,6 @@
         "04-办结归档/往年归档",
         "04-办结归档/办结清单"
       ],
-      "concept_codes": [
-        "builtin.circular_sheet",
-        "builtin.transfer_order",
-        "hownet.000000191951.n",
-        "omw.00180496.a",
-        "omw.00517010.s",
-        "omw.00876200.v",
-        "omw.01002297.v",
-        "omw.01256417.n",
-        "omw.02443049.v",
-        "omw.02599754.v",
-        "omw.05817845.n",
-        "omw.06470073.n"
-      ],
       "extension_weights": {
         "docx": 0.22,
         "doc": 0.08,
@@ -6219,7 +6205,21 @@
         "png": 0.04,
         "tif": 0.05,
         "tiff": 0.03
-      }
+      },
+      "concept_codes": [
+        "builtin.circular_sheet",
+        "builtin.transfer_order",
+        "hownet.000000191951.n",
+        "omw.00180496.a",
+        "omw.00517010.s",
+        "omw.00876200.v",
+        "omw.01002297.v",
+        "omw.01256417.n",
+        "omw.02443049.v",
+        "omw.02599754.v",
+        "omw.05817845.n",
+        "omw.06470073.n"
+      ]
     },
     {
       "template_id": "tpl_household_dossier_vault",
@@ -6272,6 +6272,20 @@
         "04-缴费与银行单据/银行对账单",
         "04-缴费与银行单据/存款与理财凭证"
       ],
+      "extension_weights": {
+        "pdf": 0.4349,
+        "jpg": 0.0759,
+        "jpeg": 0.0228,
+        "png": 0.038,
+        "heic": 0.0228,
+        "tif": 0.0434,
+        "tiff": 0.0145,
+        "ofd": 0.0869,
+        "docx": 0.1159,
+        "doc": 0.029,
+        "xlsx": 0.0869,
+        "xls": 0.029
+      },
       "concept_codes": [
         "builtin.deposit_slip",
         "hownet.000000038318.n",
@@ -6297,21 +6311,7 @@
         "omw.06546261.n",
         "omw.06548671.n",
         "omw.06551339.n"
-      ],
-      "extension_weights": {
-        "pdf": 0.4349,
-        "jpg": 0.0759,
-        "jpeg": 0.0228,
-        "png": 0.038,
-        "heic": 0.0228,
-        "tif": 0.0434,
-        "tiff": 0.0145,
-        "ofd": 0.0869,
-        "docx": 0.1159,
-        "doc": 0.029,
-        "xlsx": 0.0869,
-        "xls": 0.029
-      }
+      ]
     },
     {
       "template_id": "tpl_media_collector_vault",
@@ -6365,24 +6365,6 @@
         "04-电子书与漫画/漫画",
         "04-电子书与漫画/杂志"
       ],
-      "concept_codes": [
-        "builtin.animated_film",
-        "builtin.audiobook",
-        "builtin.blu_ray",
-        "builtin.domestic_drama",
-        "builtin.drama_series",
-        "builtin.european_and_american_dramas",
-        "builtin.japanese_and_korean_dramas",
-        "builtin.original_disc",
-        "hownet.000000027991.n",
-        "hownet.000000207706.n",
-        "omw.00543233.n",
-        "omw.00546389.n",
-        "omw.02055900.s",
-        "omw.02696795.a",
-        "omw.03704210.n",
-        "omw.06780678.n"
-      ],
       "extension_weights": {
         "mkv": 0.14,
         "mp4": 0.1,
@@ -6416,7 +6398,25 @@
         "ass": 0.03,
         "ssa": 0.01,
         "nfo": 0.01
-      }
+      },
+      "concept_codes": [
+        "builtin.animated_film",
+        "builtin.audiobook",
+        "builtin.blu_ray",
+        "builtin.domestic_drama",
+        "builtin.drama_series",
+        "builtin.european_and_american_dramas",
+        "builtin.japanese_and_korean_dramas",
+        "builtin.original_disc",
+        "hownet.000000027991.n",
+        "hownet.000000207706.n",
+        "omw.00543233.n",
+        "omw.00546389.n",
+        "omw.02055900.s",
+        "omw.02696795.a",
+        "omw.03704210.n",
+        "omw.06780678.n"
+      ]
     },
     {
       "template_id": "tpl_code_asset_vault",
@@ -6472,28 +6472,6 @@
         "04-实用脚本/自动化运维脚本",
         "04-实用脚本/数据转换脚本"
       ],
-      "concept_codes": [
-        "hownet.000000144688.n",
-        "hownet.000000169257.n",
-        "hownet.000000231458.n",
-        "omw.00162549.v",
-        "omw.00173761.n",
-        "omw.00428722.r",
-        "omw.00447753.s",
-        "omw.00479932.v",
-        "omw.00725775.n",
-        "omw.01134861.n",
-        "omw.01143409.n",
-        "omw.02593107.v",
-        "omw.02839910.n",
-        "omw.03778600.n",
-        "omw.04141423.n",
-        "omw.05816622.n",
-        "omw.06586355.n",
-        "omw.06756111.n",
-        "omw.08573472.n",
-        "omw.13781164.n"
-      ],
       "extension_weights": {
         "ts": 0.1,
         "tsx": 0.06,
@@ -6526,7 +6504,29 @@
         "html": 0.02,
         "css": 0.02,
         "scss": 0.01
-      }
+      },
+      "concept_codes": [
+        "hownet.000000144688.n",
+        "hownet.000000169257.n",
+        "hownet.000000231458.n",
+        "omw.00162549.v",
+        "omw.00173761.n",
+        "omw.00428722.r",
+        "omw.00447753.s",
+        "omw.00479932.v",
+        "omw.00725775.n",
+        "omw.01134861.n",
+        "omw.01143409.n",
+        "omw.02593107.v",
+        "omw.02839910.n",
+        "omw.03778600.n",
+        "omw.04141423.n",
+        "omw.05816622.n",
+        "omw.06586355.n",
+        "omw.06756111.n",
+        "omw.08573472.n",
+        "omw.13781164.n"
+      ]
     },
     {
       "template_id": "tpl_system_cache_appdata_vault",
@@ -6571,19 +6571,6 @@
         "04-过期备份残留",
         "05-确认后可删除"
       ],
-      "concept_codes": [
-        "builtin.temporary_files",
-        "hownet.000000173300.v",
-        "omw.00201722.v",
-        "omw.00665886.v",
-        "omw.00998399.v",
-        "omw.01785579.v",
-        "omw.01901082.s",
-        "omw.02444159.v",
-        "omw.02771840.n",
-        "omw.06402031.n",
-        "omw.06566077.n"
-      ],
       "extension_weights": {
         "log": 0.3,
         "dump": 0.06,
@@ -6598,7 +6585,20 @@
         "crdownload": 0.03,
         "chk": 0.02,
         "etl": 0.02
-      }
+      },
+      "concept_codes": [
+        "builtin.temporary_files",
+        "hownet.000000173300.v",
+        "omw.00201722.v",
+        "omw.00665886.v",
+        "omw.00998399.v",
+        "omw.01785579.v",
+        "omw.01901082.s",
+        "omw.02444159.v",
+        "omw.02771840.n",
+        "omw.06402031.n",
+        "omw.06566077.n"
+      ]
     },
     {
       "template_id": "tpl_chat_software_vault",
@@ -6643,16 +6643,6 @@
         "04-压缩包",
         "05-待处理暂存"
       ],
-      "concept_codes": [
-        "builtin.compressed_archive",
-        "omw.00154433.n",
-        "omw.01134861.n",
-        "omw.01444230.a",
-        "omw.03234306.n",
-        "omw.06277280.n",
-        "omw.06473563.n",
-        "omw.06516955.n"
-      ],
       "extension_weights": {
         "pdf": 0.1364,
         "docx": 0.1362,
@@ -6680,7 +6670,17 @@
         "rar": 0.0341,
         "7z": 0.0114,
         "apk": 0.0227
-      }
+      },
+      "concept_codes": [
+        "builtin.compressed_archive",
+        "omw.00154433.n",
+        "omw.01134861.n",
+        "omw.01444230.a",
+        "omw.03234306.n",
+        "omw.06277280.n",
+        "omw.06473563.n",
+        "omw.06516955.n"
+      ]
     },
     {
       "template_id": "tpl_cross_device_transfer_vault",
@@ -6725,16 +6725,6 @@
         "04-电脑发往手机",
         "05-临时中转暂存"
       ],
-      "concept_codes": [
-        "omw.00088303.r",
-        "omw.00789934.v",
-        "omw.01915365.v",
-        "omw.02152504.v",
-        "omw.03082979.n",
-        "omw.03668642.n",
-        "omw.04262678.n",
-        "omw.06277280.n"
-      ],
       "extension_weights": {
         "jpg": 0.0608,
         "jpeg": 0.0152,
@@ -6762,7 +6752,17 @@
         "rar": 0.029,
         "7z": 0.0145,
         "apk": 0.0434
-      }
+      },
+      "concept_codes": [
+        "omw.00088303.r",
+        "omw.00789934.v",
+        "omw.01915365.v",
+        "omw.02152504.v",
+        "omw.03082979.n",
+        "omw.03668642.n",
+        "omw.04262678.n",
+        "omw.06277280.n"
+      ]
     },
     {
       "template_id": "tpl_screenshots_screenrecord_vault",
@@ -6807,6 +6807,13 @@
         "04-报错与问题记录",
         "05-看完可删的临时截图"
       ],
+      "extension_weights": {
+        "png": 0.48,
+        "jpg": 0.36,
+        "gif": 0.08,
+        "mp4": 0.05,
+        "mov": 0.03
+      },
       "concept_codes": [
         "builtin.record_screen",
         "hownet.000000135085.v",
@@ -6818,14 +6825,7 @@
         "omw.01038666.v",
         "omw.05688397.n",
         "omw.06358900.n"
-      ],
-      "extension_weights": {
-        "png": 0.48,
-        "jpg": 0.36,
-        "gif": 0.08,
-        "mp4": 0.05,
-        "mov": 0.03
-      }
+      ]
     },
     {
       "template_id": "tpl_scratchpad_drafts_vault",
@@ -6869,15 +6869,6 @@
         "03-摘抄与素材",
         "04-写完待归档"
       ],
-      "concept_codes": [
-        "hownet.000000044507.n",
-        "hownet.000000053000.v",
-        "omw.00007884.r",
-        "omw.00677021.v",
-        "omw.06390962.n",
-        "omw.06502378.n",
-        "omw.06635509.n"
-      ],
       "extension_weights": {
         "txt": 0.2731,
         "md": 0.1637,
@@ -6889,7 +6880,16 @@
         "png": 0.0832,
         "jpg": 0.0555,
         "jpeg": 0.0208
-      }
+      },
+      "concept_codes": [
+        "hownet.000000044507.n",
+        "hownet.000000053000.v",
+        "omw.00007884.r",
+        "omw.00677021.v",
+        "omw.06390962.n",
+        "omw.06502378.n",
+        "omw.06635509.n"
+      ]
     },
     {
       "template_id": "tpl_external_storage_vault",
@@ -6934,19 +6934,6 @@
         "04-系统安装盘",
         "05-旧文件暂存"
       ],
-      "concept_codes": [
-        "hownet.000000060276.v",
-        "omw.00154433.n",
-        "omw.00173761.n",
-        "omw.01002297.v",
-        "omw.01525776.a",
-        "omw.01569566.v",
-        "omw.03668642.n",
-        "omw.05237227.n",
-        "omw.06277280.n",
-        "omw.06470073.n",
-        "omw.06566077.n"
-      ],
       "extension_weights": {
         "pdf": 0.0879,
         "docx": 0.0874,
@@ -6984,7 +6971,20 @@
         "epub": 0.0109,
         "mobi": 0.0109,
         "apk": 0.0109
-      }
+      },
+      "concept_codes": [
+        "hownet.000000060276.v",
+        "omw.00154433.n",
+        "omw.00173761.n",
+        "omw.01002297.v",
+        "omw.01525776.a",
+        "omw.01569566.v",
+        "omw.03668642.n",
+        "omw.05237227.n",
+        "omw.06277280.n",
+        "omw.06470073.n",
+        "omw.06566077.n"
+      ]
     },
     {
       "template_id": "tpl_scanned_documents_vault",
@@ -7029,17 +7029,6 @@
         "04-书信与资料翻拍",
         "05-待识别文字的文件"
       ],
-      "concept_codes": [
-        "builtin.bill",
-        "omw.01002297.v",
-        "omw.02152504.v",
-        "omw.02702656.a",
-        "omw.03217458.n",
-        "omw.06351613.n",
-        "omw.06516955.n",
-        "omw.06624161.n",
-        "omw.06665108.n"
-      ],
       "extension_weights": {
         "pdf": 0.5551,
         "jpg": 0.0679,
@@ -7050,7 +7039,18 @@
         "bmp": 0.0068,
         "heic": 0.0271,
         "ofd": 0.111
-      }
+      },
+      "concept_codes": [
+        "builtin.bill",
+        "omw.01002297.v",
+        "omw.02152504.v",
+        "omw.02702656.a",
+        "omw.03217458.n",
+        "omw.06351613.n",
+        "omw.06516955.n",
+        "omw.06624161.n",
+        "omw.06665108.n"
+      ]
     },
     {
       "template_id": "tpl_docs_office_vault",
@@ -7095,16 +7095,6 @@
         "04-制度与参考资料",
         "05-草稿与待办"
       ],
-      "concept_codes": [
-        "hownet.000000176287.v",
-        "omw.02702656.a",
-        "omw.05816622.n",
-        "omw.05846932.n",
-        "omw.06390962.n",
-        "omw.06473563.n",
-        "omw.06665108.n",
-        "omw.07258664.n"
-      ],
       "extension_weights": {
         "docx": 0.24,
         "doc": 0.08,
@@ -7120,7 +7110,17 @@
         "txt": 0.03,
         "rtf": 0.02,
         "ofd": 0.04
-      }
+      },
+      "concept_codes": [
+        "hownet.000000176287.v",
+        "omw.02702656.a",
+        "omw.05816622.n",
+        "omw.05846932.n",
+        "omw.06390962.n",
+        "omw.06473563.n",
+        "omw.06665108.n",
+        "omw.07258664.n"
+      ]
     },
     {
       "template_id": "tpl_docs_study_research_vault",
@@ -7165,20 +7165,6 @@
         "04-题目与练习",
         "05-课题与研究报告"
       ],
-      "concept_codes": [
-        "hownet.000000150401.n",
-        "hownet.000000207706.n",
-        "omw.00604576.v",
-        "omw.00606093.v",
-        "omw.00636921.n",
-        "omw.00890441.n",
-        "omw.00965035.v",
-        "omw.02662538.a",
-        "omw.05996646.n",
-        "omw.06269956.n",
-        "omw.06504462.n",
-        "omw.06784003.n"
-      ],
       "extension_weights": {
         "pdf": 0.34,
         "docx": 0.08,
@@ -7202,7 +7188,21 @@
         "ipynb": 0.04,
         "py": 0.03,
         "r": 0.01
-      }
+      },
+      "concept_codes": [
+        "hownet.000000150401.n",
+        "hownet.000000207706.n",
+        "omw.00604576.v",
+        "omw.00606093.v",
+        "omw.00636921.n",
+        "omw.00890441.n",
+        "omw.00965035.v",
+        "omw.02662538.a",
+        "omw.05996646.n",
+        "omw.06269956.n",
+        "omw.06504462.n",
+        "omw.06784003.n"
+      ]
     },
     {
       "template_id": "tpl_renovation_project",
@@ -7265,6 +7265,23 @@
         "06-入住与保修/家电家具发票",
         "06-入住与保修/物业与钥匙交接"
       ],
+      "extension_weights": {
+        "dwg": 0.12,
+        "dxf": 0.03,
+        "3ds": 0.02,
+        "skp": 0.02,
+        "pdf": 0.14,
+        "xlsx": 0.13,
+        "docx": 0.09,
+        "jpg": 0.17,
+        "jpeg": 0.03,
+        "png": 0.09,
+        "heic": 0.03,
+        "mp4": 0.06,
+        "mov": 0.03,
+        "txt": 0.02,
+        "zip": 0.02
+      },
       "concept_codes": [
         "builtin.acceptance_form",
         "builtin.add_items",
@@ -7305,24 +7322,7 @@
         "omw.06756267.n",
         "omw.13246475.n",
         "omw.14890183.n"
-      ],
-      "extension_weights": {
-        "dwg": 0.12,
-        "dxf": 0.03,
-        "3ds": 0.02,
-        "skp": 0.02,
-        "pdf": 0.14,
-        "xlsx": 0.13,
-        "docx": 0.09,
-        "jpg": 0.17,
-        "jpeg": 0.03,
-        "png": 0.09,
-        "heic": 0.03,
-        "mp4": 0.06,
-        "mov": 0.03,
-        "txt": 0.02,
-        "zip": 0.02
-      }
+      ]
     },
     {
       "template_id": "tpl_visual_appreciation_vault",
@@ -7378,6 +7378,20 @@
         "05-灵感素材与拼贴/排版与构图参考",
         "05-灵感素材与拼贴/moodboard情绪板"
       ],
+      "extension_weights": {
+        "png": 0.34,
+        "jpg": 0.3,
+        "jpeg": 0.12,
+        "webp": 0.09,
+        "gif": 0.04,
+        "bmp": 0.02,
+        "jfif": 0.02,
+        "avif": 0.02,
+        "tif": 0.02,
+        "tiff": 0.01,
+        "heic": 0.01,
+        "svg": 0.01
+      },
       "concept_codes": [
         "builtin.ai_generated",
         "builtin.concept_diagram",
@@ -7407,21 +7421,7 @@
         "omw.06635509.n",
         "omw.09936215.n",
         "omw.13536794.n"
-      ],
-      "extension_weights": {
-        "png": 0.34,
-        "jpg": 0.3,
-        "jpeg": 0.12,
-        "webp": 0.09,
-        "gif": 0.04,
-        "bmp": 0.02,
-        "jfif": 0.02,
-        "avif": 0.02,
-        "tif": 0.02,
-        "tiff": 0.01,
-        "heic": 0.01,
-        "svg": 0.01
-      }
+      ]
     },
     {
       "template_id": "tpl_career_jobhunt_portfolio",
@@ -7480,6 +7480,17 @@
         "06-背调与入职材料/学历证明",
         "06-背调与入职材料/入职材料"
       ],
+      "extension_weights": {
+        "pdf": 0.4,
+        "docx": 0.22,
+        "xlsx": 0.1,
+        "png": 0.1,
+        "jpg": 0.06,
+        "pptx": 0.06,
+        "key": 0.02,
+        "txt": 0.02,
+        "zip": 0.02
+      },
       "concept_codes": [
         "builtin.back_tone",
         "builtin.portfolio",
@@ -7511,18 +7522,7 @@
         "omw.08132637.n",
         "omw.08624385.n",
         "omw.14411884.n"
-      ],
-      "extension_weights": {
-        "pdf": 0.4,
-        "docx": 0.22,
-        "xlsx": 0.1,
-        "png": 0.1,
-        "jpg": 0.06,
-        "pptx": 0.06,
-        "key": 0.02,
-        "txt": 0.02,
-        "zip": 0.02
-      }
+      ]
     },
     {
       "template_id": "tpl_online_course_production",
@@ -7581,6 +7581,20 @@
         "06-交付与分发版本/平台分发版",
         "06-交付与分发版本/宣传片"
       ],
+      "extension_weights": {
+        "mp4": 0.3,
+        "mov": 0.1,
+        "mkv": 0.04,
+        "pdf": 0.14,
+        "pptx": 0.14,
+        "docx": 0.08,
+        "png": 0.08,
+        "jpg": 0.04,
+        "srt": 0.03,
+        "wav": 0.02,
+        "mp3": 0.02,
+        "zip": 0.01
+      },
       "concept_codes": [
         "builtin.completed_film",
         "builtin.courseware",
@@ -7605,21 +7619,7 @@
         "omw.06468951.n",
         "omw.06635509.n",
         "omw.06756111.n"
-      ],
-      "extension_weights": {
-        "mp4": 0.3,
-        "mov": 0.1,
-        "mkv": 0.04,
-        "pdf": 0.14,
-        "pptx": 0.14,
-        "docx": 0.08,
-        "png": 0.08,
-        "jpg": 0.04,
-        "srt": 0.03,
-        "wav": 0.02,
-        "mp3": 0.02,
-        "zip": 0.01
-      }
+      ]
     },
     {
       "template_id": "tpl_livestream_creator_ops",
@@ -7679,6 +7679,18 @@
         "06-复盘报告/转化复盘",
         "06-复盘报告/改进计划"
       ],
+      "extension_weights": {
+        "mp4": 0.34,
+        "flv": 0.12,
+        "mov": 0.06,
+        "png": 0.12,
+        "jpg": 0.06,
+        "xlsx": 0.1,
+        "csv": 0.06,
+        "docx": 0.06,
+        "psd": 0.04,
+        "txt": 0.04
+      },
       "concept_codes": [
         "builtin.bring_goods",
         "builtin.famous_scene",
@@ -7706,19 +7718,7 @@
         "omw.09428741.n",
         "omw.14422179.n",
         "omw.15277730.n"
-      ],
-      "extension_weights": {
-        "mp4": 0.34,
-        "flv": 0.12,
-        "mov": 0.06,
-        "png": 0.12,
-        "jpg": 0.06,
-        "xlsx": 0.1,
-        "csv": 0.06,
-        "docx": 0.06,
-        "psd": 0.04,
-        "txt": 0.04
-      }
+      ]
     },
     {
       "template_id": "tpl_foodblogger_recipe_studio",
@@ -7777,6 +7777,18 @@
         "06-平台分发与数据/数据复盘",
         "06-平台分发与数据/商单合作"
       ],
+      "extension_weights": {
+        "jpg": 0.32,
+        "jpeg": 0.12,
+        "png": 0.2,
+        "heic": 0.06,
+        "mp4": 0.1,
+        "mov": 0.05,
+        "docx": 0.05,
+        "pdf": 0.04,
+        "xlsx": 0.04,
+        "txt": 0.02
+      },
       "concept_codes": [
         "builtin.business_order",
         "builtin.completed_manuscript",
@@ -7809,19 +7821,7 @@
         "omw.13281130.n",
         "omw.13809920.n",
         "omw.13815342.n"
-      ],
-      "extension_weights": {
-        "jpg": 0.32,
-        "jpeg": 0.12,
-        "png": 0.2,
-        "heic": 0.06,
-        "mp4": 0.1,
-        "mov": 0.05,
-        "docx": 0.05,
-        "pdf": 0.04,
-        "xlsx": 0.04,
-        "txt": 0.02
-      }
+      ]
     },
     {
       "template_id": "tpl_travelblogger_shoot_studio",
@@ -7881,6 +7881,21 @@
         "06-平台分发与商单/数据复盘",
         "06-平台分发与商单/品牌商单"
       ],
+      "extension_weights": {
+        "jpg": 0.26,
+        "jpeg": 0.08,
+        "png": 0.12,
+        "heic": 0.05,
+        "cr2": 0.06,
+        "arw": 0.05,
+        "nef": 0.04,
+        "dng": 0.04,
+        "mp4": 0.12,
+        "mov": 0.08,
+        "psd": 0.04,
+        "docx": 0.03,
+        "xlsx": 0.03
+      },
       "concept_codes": [
         "builtin.business_order",
         "builtin.completed_film",
@@ -7904,22 +7919,7 @@
         "omw.06277280.n",
         "omw.06635509.n",
         "omw.07351195.n"
-      ],
-      "extension_weights": {
-        "jpg": 0.26,
-        "jpeg": 0.08,
-        "png": 0.12,
-        "heic": 0.05,
-        "cr2": 0.06,
-        "arw": 0.05,
-        "nef": 0.04,
-        "dng": 0.04,
-        "mp4": 0.12,
-        "mov": 0.08,
-        "psd": 0.04,
-        "docx": 0.03,
-        "xlsx": 0.03
-      }
+      ]
     },
     {
       "template_id": "tpl_study_tour_camp_organizer",
@@ -7941,7 +7941,7 @@
         "ja-JP": "旅程計画、安全計画、イベントの再開のための研究キャンプの組織ファイルへの親の通知",
         "fr-FR": "Plan d'itinéraire, plan de sécurité, notification des parents au dossier d'organisation du camp de recherche pour la reprise de l'événement",
         "de-DE": "Reiseplan, Sicherheitsplan, Benachrichtigung der Eltern an die Organisationsdatei des Forschungslagers für die Wiederaufnahme der Veranstaltung",
-        "es-ES": "Plan de itinerario, plan de seguridad, notificación a los padres al archivo de la organización del campamento de investigación para la reanudación del evento. ",
+        "es-ES": "Plan de itinerario, plan de seguridad, notificación a los padres al archivo de la organización del campamento de investigación para la reanudación del evento.",
         "ko-KR": "일정 계획,안전 계획,이벤트 재개를위한 연구 캠프의 조직 파일에 대한 부모 알림",
         "pt-PT": "Plano de itinerário, plano de segurança, notificação dos pais ao arquivo de organização do campo de pesquisa para a retomada do evento",
         "ru-RU": "План маршрута, план обеспечения безопасности, уведомление родителей в оргкомитете исследовательского лагеря о возобновлении мероприятия.",
@@ -7978,6 +7978,17 @@
         "06-结营与复盘/复盘报告",
         "06-结营与复盘/家长反馈"
       ],
+      "extension_weights": {
+        "pdf": 0.22,
+        "docx": 0.18,
+        "xlsx": 0.12,
+        "jpg": 0.18,
+        "jpeg": 0.06,
+        "png": 0.08,
+        "mp4": 0.08,
+        "mov": 0.04,
+        "pptx": 0.04
+      },
       "concept_codes": [
         "builtin.camp_closure",
         "hownet.000000091371.v",
@@ -8007,18 +8018,7 @@
         "omw.07351195.n",
         "omw.08513718.n",
         "omw.10406266.n"
-      ],
-      "extension_weights": {
-        "pdf": 0.22,
-        "docx": 0.18,
-        "xlsx": 0.12,
-        "jpg": 0.18,
-        "jpeg": 0.06,
-        "png": 0.08,
-        "mp4": 0.08,
-        "mov": 0.04,
-        "pptx": 0.04
-      }
+      ]
     },
     {
       "template_id": "tpl_wedding_planning",
@@ -8077,6 +8077,25 @@
         "06-蜜月与收尾/婚礼结算",
         "06-蜜月与收尾/致谢与回礼"
       ],
+      "extension_weights": {
+        "jpg": 0.2,
+        "jpeg": 0.04,
+        "png": 0.08,
+        "heic": 0.03,
+        "raw": 0.02,
+        "cr2": 0.02,
+        "nef": 0.02,
+        "mp4": 0.14,
+        "mov": 0.03,
+        "psd": 0.05,
+        "ai": 0.04,
+        "indd": 0.02,
+        "pdf": 0.12,
+        "xlsx": 0.1,
+        "docx": 0.04,
+        "zip": 0.03,
+        "rar": 0.02
+      },
       "concept_codes": [
         "builtin.budget_table",
         "builtin.completed_film",
@@ -8113,26 +8132,7 @@
         "omw.13536794.n",
         "omw.14580897.n",
         "omw.15293788.n"
-      ],
-      "extension_weights": {
-        "jpg": 0.2,
-        "jpeg": 0.04,
-        "png": 0.08,
-        "heic": 0.03,
-        "raw": 0.02,
-        "cr2": 0.02,
-        "nef": 0.02,
-        "mp4": 0.14,
-        "mov": 0.03,
-        "psd": 0.05,
-        "ai": 0.04,
-        "indd": 0.02,
-        "pdf": 0.12,
-        "xlsx": 0.1,
-        "docx": 0.04,
-        "zip": 0.03,
-        "rar": 0.02
-      }
+      ]
     },
     {
       "template_id": "tpl_car_lifecycle",
@@ -8192,6 +8192,20 @@
         "05-改装与加装/改装发票",
         "05-改装与加装/改装备案"
       ],
+      "extension_weights": {
+        "pdf": 0.32,
+        "jpg": 0.16,
+        "jpeg": 0.03,
+        "png": 0.07,
+        "heic": 0.02,
+        "docx": 0.1,
+        "xlsx": 0.12,
+        "mp4": 0.06,
+        "mov": 0.02,
+        "zip": 0.02,
+        "eml": 0.04,
+        "csv": 0.04
+      },
       "concept_codes": [
         "builtin.additional_installation",
         "builtin.vehicle_and_vessel_tax",
@@ -8220,21 +8234,7 @@
         "omw.07301336.n",
         "omw.10709131.n",
         "omw.10721321.n"
-      ],
-      "extension_weights": {
-        "pdf": 0.32,
-        "jpg": 0.16,
-        "jpeg": 0.03,
-        "png": 0.07,
-        "heic": 0.02,
-        "docx": 0.1,
-        "xlsx": 0.12,
-        "mp4": 0.06,
-        "mov": 0.02,
-        "zip": 0.02,
-        "eml": 0.04,
-        "csv": 0.04
-      }
+      ]
     },
     {
       "template_id": "tpl_baby_growth_archive",
@@ -8290,6 +8290,19 @@
         "05-成长纪念册/成长语录",
         "05-成长纪念册/亲子合影"
       ],
+      "extension_weights": {
+        "jpg": 0.3,
+        "jpeg": 0.05,
+        "png": 0.07,
+        "heic": 0.04,
+        "mp4": 0.16,
+        "mov": 0.05,
+        "pdf": 0.17,
+        "docx": 0.05,
+        "xlsx": 0.06,
+        "txt": 0.02,
+        "zip": 0.03
+      },
       "concept_codes": [
         "builtin.vaccine_book",
         "hownet.000000042631.n",
@@ -8312,20 +8325,7 @@
         "omw.06277280.n",
         "omw.06515297.n",
         "omw.06635509.n"
-      ],
-      "extension_weights": {
-        "jpg": 0.3,
-        "jpeg": 0.05,
-        "png": 0.07,
-        "heic": 0.04,
-        "mp4": 0.16,
-        "mov": 0.05,
-        "pdf": 0.17,
-        "docx": 0.05,
-        "xlsx": 0.06,
-        "txt": 0.02,
-        "zip": 0.03
-      }
+      ]
     },
     {
       "template_id": "tpl_personal_finance_invest",
@@ -8382,6 +8382,22 @@
         "05-家庭预算/年度预算",
         "05-家庭预算/记账凭证"
       ],
+      "extension_weights": {
+        "xlsx": 0.24,
+        "xls": 0.04,
+        "pdf": 0.26,
+        "csv": 0.12,
+        "docx": 0.06,
+        "png": 0.08,
+        "jpg": 0.04,
+        "jpeg": 0.01,
+        "txt": 0.02,
+        "zip": 0.02,
+        "eml": 0.05,
+        "qif": 0.02,
+        "ofx": 0.02,
+        "json": 0.02
+      },
       "concept_codes": [
         "builtin.budget_table",
         "builtin.consumer_loan",
@@ -8404,23 +8420,7 @@
         "omw.13376012.n",
         "omw.13396054.n",
         "omw.13417071.n"
-      ],
-      "extension_weights": {
-        "xlsx": 0.24,
-        "xls": 0.04,
-        "pdf": 0.26,
-        "csv": 0.12,
-        "docx": 0.06,
-        "png": 0.08,
-        "jpg": 0.04,
-        "jpeg": 0.01,
-        "txt": 0.02,
-        "zip": 0.02,
-        "eml": 0.05,
-        "qif": 0.02,
-        "ofx": 0.02,
-        "json": 0.02
-      }
+      ]
     },
     {
       "template_id": "tpl_insurance_policy_vault",
@@ -8475,6 +8475,20 @@
         "04-理赔材料/病历资料",
         "04-理赔材料/理赔进度"
       ],
+      "extension_weights": {
+        "pdf": 0.42,
+        "jpg": 0.12,
+        "jpeg": 0.04,
+        "png": 0.06,
+        "heic": 0.02,
+        "docx": 0.1,
+        "xlsx": 0.1,
+        "txt": 0.02,
+        "eml": 0.06,
+        "zip": 0.02,
+        "msg": 0.02,
+        "rtf": 0.02
+      },
       "concept_codes": [
         "builtin.accident_insurance",
         "builtin.critical_illness",
@@ -8495,21 +8509,7 @@
         "omw.04669247.n",
         "omw.06515297.n",
         "omw.13347237.n"
-      ],
-      "extension_weights": {
-        "pdf": 0.42,
-        "jpg": 0.12,
-        "jpeg": 0.04,
-        "png": 0.06,
-        "heic": 0.02,
-        "docx": 0.1,
-        "xlsx": 0.1,
-        "txt": 0.02,
-        "eml": 0.06,
-        "zip": 0.02,
-        "msg": 0.02,
-        "rtf": 0.02
-      }
+      ]
     },
     {
       "template_id": "tpl_podcast_production",
@@ -8569,6 +8569,27 @@
         "06-分发成片/平台元数据",
         "06-分发成片/发布记录"
       ],
+      "extension_weights": {
+        "wav": 0.11,
+        "mp3": 0.25,
+        "m4a": 0.05,
+        "aac": 0.02,
+        "ogg": 0.02,
+        "flac": 0.03,
+        "aup3": 0.06,
+        "sesx": 0.04,
+        "srt": 0.05,
+        "vtt": 0.02,
+        "txt": 0.04,
+        "docx": 0.03,
+        "mp4": 0.07,
+        "mov": 0.03,
+        "png": 0.06,
+        "jpg": 0.03,
+        "psd": 0.03,
+        "pdf": 0.04,
+        "zip": 0.02
+      },
       "concept_codes": [
         "builtin.ambient",
         "builtin.completed_film",
@@ -8595,28 +8616,7 @@
         "omw.06125041.n",
         "omw.06347588.n",
         "omw.06635509.n"
-      ],
-      "extension_weights": {
-        "wav": 0.11,
-        "mp3": 0.25,
-        "m4a": 0.05,
-        "aac": 0.02,
-        "ogg": 0.02,
-        "flac": 0.03,
-        "aup3": 0.06,
-        "sesx": 0.04,
-        "srt": 0.05,
-        "vtt": 0.02,
-        "txt": 0.04,
-        "docx": 0.03,
-        "mp4": 0.07,
-        "mov": 0.03,
-        "png": 0.06,
-        "jpg": 0.03,
-        "psd": 0.03,
-        "pdf": 0.04,
-        "zip": 0.02
-      }
+      ]
     },
     {
       "template_id": "tpl_3dprint_maker",
@@ -8673,6 +8673,24 @@
         "05-工具与耗材/耗材库存",
         "05-工具与耗材/采购记录"
       ],
+      "extension_weights": {
+        "3mf": 0.16,
+        "gcode": 0.12,
+        "stl": 0.06,
+        "obj": 0.04,
+        "step": 0.04,
+        "fcstd": 0.05,
+        "png": 0.11,
+        "jpg": 0.08,
+        "jpeg": 0.02,
+        "mp4": 0.06,
+        "ino": 0.03,
+        "pdf": 0.06,
+        "xlsx": 0.06,
+        "txt": 0.03,
+        "json": 0.03,
+        "zip": 0.05
+      },
       "concept_codes": [
         "builtin.consumables",
         "builtin.finished_product_photos",
@@ -8697,25 +8715,7 @@
         "omw.06647206.n",
         "omw.06756111.n",
         "omw.09428741.n"
-      ],
-      "extension_weights": {
-        "3mf": 0.16,
-        "gcode": 0.12,
-        "stl": 0.06,
-        "obj": 0.04,
-        "step": 0.04,
-        "fcstd": 0.05,
-        "png": 0.11,
-        "jpg": 0.08,
-        "jpeg": 0.02,
-        "mp4": 0.06,
-        "ino": 0.03,
-        "pdf": 0.06,
-        "xlsx": 0.06,
-        "txt": 0.03,
-        "json": 0.03,
-        "zip": 0.05
-      }
+      ]
     },
     {
       "template_id": "tpl_collectible_model_archive",
@@ -8771,6 +8771,22 @@
         "05-交换出售/交换记录",
         "05-交换出售/市场行情"
       ],
+      "extension_weights": {
+        "jpg": 0.24,
+        "jpeg": 0.06,
+        "png": 0.12,
+        "heic": 0.03,
+        "webp": 0.02,
+        "pdf": 0.14,
+        "xlsx": 0.1,
+        "docx": 0.04,
+        "csv": 0.05,
+        "mp4": 0.06,
+        "mov": 0.02,
+        "txt": 0.02,
+        "zip": 0.05,
+        "rar": 0.05
+      },
       "concept_codes": [
         "builtin.comparison_photos",
         "builtin.finished_product_photos",
@@ -8791,23 +8807,7 @@
         "omw.06471345.n",
         "omw.06516955.n",
         "omw.13305673.n"
-      ],
-      "extension_weights": {
-        "jpg": 0.24,
-        "jpeg": 0.06,
-        "png": 0.12,
-        "heic": 0.03,
-        "webp": 0.02,
-        "pdf": 0.14,
-        "xlsx": 0.1,
-        "docx": 0.04,
-        "csv": 0.05,
-        "mp4": 0.06,
-        "mov": 0.02,
-        "txt": 0.02,
-        "zip": 0.05,
-        "rar": 0.05
-      }
+      ]
     },
     {
       "template_id": "tpl_ai_generated_content",
@@ -8864,25 +8864,6 @@
         "05-精选作品集/作品标注",
         "05-精选作品集/复现参数"
       ],
-      "concept_codes": [
-        "builtin.completed_film",
-        "builtin.portfolio",
-        "builtin.prompt_word",
-        "builtin.redraw",
-        "builtin.tu_sheng_tu",
-        "builtin.vincentian_picture",
-        "hownet.000000219530.n",
-        "omw.00409483.n",
-        "omw.00958823.v",
-        "omw.01143409.n",
-        "omw.01867295.a",
-        "omw.02911346.a",
-        "omw.02979662.n",
-        "omw.03453985.n",
-        "omw.04728604.n",
-        "omw.06277280.n",
-        "omw.13809207.n"
-      ],
       "extension_weights": {
         "png": 0.2,
         "jpg": 0.08,
@@ -8903,7 +8884,26 @@
         "pdf": 0.04,
         "docx": 0.02,
         "zip": 0.05
-      }
+      },
+      "concept_codes": [
+        "builtin.completed_film",
+        "builtin.portfolio",
+        "builtin.prompt_word",
+        "builtin.redraw",
+        "builtin.tu_sheng_tu",
+        "builtin.vincentian_picture",
+        "hownet.000000219530.n",
+        "omw.00409483.n",
+        "omw.00958823.v",
+        "omw.01143409.n",
+        "omw.01867295.a",
+        "omw.02911346.a",
+        "omw.02979662.n",
+        "omw.03453985.n",
+        "omw.04728604.n",
+        "omw.06277280.n",
+        "omw.13809207.n"
+      ]
     }
   ]
 }
