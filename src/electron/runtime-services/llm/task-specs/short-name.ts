@@ -9,8 +9,10 @@ import type { TaskSpec, FinishReason } from './types'
 import {
   extractBalancedJsonObject,
   sanitizeFileNameStrict,
-  GenerativeEngineMode
+  GenerativeEngineMode,
+  loadPromptParagraph
 } from '@firefly/shared'
+import { i18nScope, t } from '@app/languages'
 
 export interface ShortNameInput {
   originalName: string
@@ -28,24 +30,26 @@ export const shortNameTaskSpec: TaskSpec<ShortNameInput, ShortNameOutput> = {
   taskId: 'short-name',
   allowedModes: ['cpu', 'local', 'cloud'],
 
-  systemPrompt(mode: GenerativeEngineMode): string {
-    if (mode === 'cpu') {
-      // 0.3B compact 极简引导
-      return 'You are a file naming expert. Extract a concise, clean filename. Output JSON: {"name": "..."}'
-    }
-    return (
-      '你是一个专业的文件智能命名提炼助手。根据用户提供的原文件名、扩展名、正文摘要与标签，提炼出一个简洁、规范、可读性高的智能文件名。\n' +
-      '请严格输出 JSON 格式：\n' +
-      '{\n  "name": "规范文件名",\n  "reason": "命名理由"\n}'
-    )
+  async systemPrompt(mode: GenerativeEngineMode): Promise<string> {
+    const lang = i18nScope.activeLanguage || 'zh-CN'
+    const id = mode === 'cpu' ? 'task-spec-short-name-system-cpu' : 'task-spec-short-name-system'
+    return (await loadPromptParagraph(id, lang)) || ''
   },
 
-  userPrompt(_mode: GenerativeEngineMode, input: ShortNameInput): string {
-    const parts = [`原文件名: ${input.originalName}`]
-    if (input.extension) parts.push(`格式扩展名: ${input.extension}`)
-    if (input.tags && input.tags.length > 0) parts.push(`语义标签: ${input.tags.join(', ')}`)
-    if (input.contentSnippet) parts.push(`正文摘要: ${input.contentSnippet.slice(0, 300)}`)
-    return parts.join('\n')
+  async userPrompt(_mode: GenerativeEngineMode, input: ShortNameInput): Promise<string> {
+    const lang = i18nScope.activeLanguage || 'zh-CN'
+    const extra: string[] = []
+    if (input.extension) extra.push(`${t('格式扩展名')}: ${input.extension}`)
+    if (input.tags && input.tags.length > 0) extra.push(`${t('语义标签')}: ${input.tags.join(', ')}`)
+    if (input.contentSnippet) extra.push(`${t('正文摘要')}: ${input.contentSnippet.slice(0, 300)}`)
+    return (
+      (
+        await loadPromptParagraph('task-spec-short-name-user', lang, {
+          originalName: input.originalName,
+          extraLines: extra.join('\n')
+        })
+      )?.trim() || ''
+    )
   },
 
   async postValidate(rawOutput: string, finishReason: FinishReason): Promise<ShortNameOutput> {

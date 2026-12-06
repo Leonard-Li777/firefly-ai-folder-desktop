@@ -17,6 +17,14 @@
  */
 
 import * as childProcess from 'node:child_process'
+import {
+  decodeHtmlEntities,
+  getPromptParagraphSync,
+  interpolate,
+  loadPromptParagraph
+} from '@firefly/shared'
+import defaultContractMismatchZh from '@firefly/i18n-content/languages/paragraphs/zh-CN/omni-binary-contract-mismatch-detail'
+import { i18nScope, t } from '@app/languages'
 
 /** 宿主拉起 `serve` 时依赖的 CLI 引导选项（缺即判定构件过旧/错版，严禁放行） */
 export const REQUIRED_SERVE_OPTIONS = ['--bootstrap'] as const
@@ -102,29 +110,49 @@ export function collectMissingServeOptions(
 }
 
 /** 组装面向用户与日志的确定性诊断（大白话优先，技术细节随后） */
+function extractUsageLine(helpText: string): string {
+  return (
+    helpText
+      .split(/\r?\n/)
+      .map(line => line.trim())
+      .find(line => line.startsWith('Usage:')) ?? `Usage: (${t('组件没有任何用法输出')})`
+  )
+}
+
+export async function buildServeContractMismatchDetailAsync(params: {
+  exePath: string
+  missingOptions: readonly string[]
+  helpText: string
+  language?: string
+}): Promise<string> {
+  const lang = params.language || i18nScope.activeLanguage || 'zh-CN'
+  const usageLine = extractUsageLine(params.helpText)
+  return (
+    (await loadPromptParagraph('omni-binary-contract-mismatch-detail', lang, {
+      exePath: params.exePath,
+      missingOptions: params.missingOptions.join('、'),
+      usageLine
+    })) || `${params.exePath} (${params.missingOptions.join(', ')})`
+  )
+}
+
 export function buildServeContractMismatchDetail(params: {
   exePath: string
   missingOptions: readonly string[]
   helpText: string
+  language?: string
 }): string {
-  const usageLine =
-    params.helpText
-      .split(/\r?\n/)
-      .map(line => line.trim())
-      .find(line => line.startsWith('Usage:')) ?? 'Usage: （组件没有任何用法输出）'
-  return [
-    '检索式引擎组件版本过旧，引擎未启动（已阻止无效重启）',
-    '',
-    `组件路径：${params.exePath}`,
-    `缺失的启动参数：${params.missingOptions.join('、')}`,
-    `组件实际支持的用法：${usageLine}`,
-    '',
-    '处理方式：',
-    '1. 开发环境：运行 pnpm omni:deploy（重新编译并把新二进制同步到集成目录）；',
-    '2. 安装版：重新安装或修复安装本应用，使随包组件与程序版本一致。',
-    '',
-    '本应用不会自动下载该组件；组件更新完成后约 1 分钟内自动恢复。'
-  ].join('\n')
+  const lang = params.language || i18nScope.activeLanguage || 'zh-CN'
+  const usageLine = extractUsageLine(params.helpText)
+  const vars = {
+    exePath: params.exePath,
+    missingOptions: params.missingOptions.join('、'),
+    usageLine
+  }
+  return (
+    getPromptParagraphSync('omni-binary-contract-mismatch-detail', lang, vars) ||
+    interpolate(decodeHtmlEntities(defaultContractMismatchZh), vars)
+  )
 }
 
 interface ServeHelpExecResult {

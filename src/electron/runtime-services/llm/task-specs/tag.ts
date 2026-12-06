@@ -12,8 +12,10 @@ import {
   isCandidateWordAdmissible,
   isControlledConcept,
   concept,
-  GenerativeEngineMode
+  GenerativeEngineMode,
+  loadPromptParagraph
 } from '@firefly/shared'
+import { i18nScope, t } from '@app/languages'
 
 export interface TagTaskInput {
   fileName: string
@@ -37,21 +39,25 @@ export const tagTaskSpec: TaskSpec<TagTaskInput, TagTaskOutput> = {
   taskId: 'tag',
   allowedModes: ['cpu', 'local', 'cloud'],
 
-  systemPrompt(mode: GenerativeEngineMode): string {
-    if (mode === 'cpu') {
-      return 'Extract key topic tags from document. Output JSON: {"tags": ["tag1", "tag2"]}'
-    }
-    return (
-      '你是一个严谨的语义实体与概念打标助手。从提供的文档或文件名中提取 1~5 个核心主题/实体标签。\n' +
-      '请严格输出 JSON 格式：\n' +
-      '{\n  "tags": ["标签1", "标签2"]\n}'
-    )
+  async systemPrompt(mode: GenerativeEngineMode): Promise<string> {
+    const lang = i18nScope.activeLanguage || 'zh-CN'
+    const id = mode === 'cpu' ? 'task-spec-tag-system-cpu' : 'task-spec-tag-system'
+    return (await loadPromptParagraph(id, lang)) || ''
   },
 
-  userPrompt(_mode: GenerativeEngineMode, input: TagTaskInput): string {
-    const parts = [`文件名: ${input.fileName}`]
-    if (input.contentSnippet) parts.push(`正文摘要: ${input.contentSnippet.slice(0, 400)}`)
-    return parts.join('\n')
+  async userPrompt(_mode: GenerativeEngineMode, input: TagTaskInput): Promise<string> {
+    const lang = i18nScope.activeLanguage || 'zh-CN'
+    const contentSnippetLine = input.contentSnippet
+      ? `${t('正文摘要')}: ${input.contentSnippet.slice(0, 400)}`
+      : ''
+    return (
+      (
+        await loadPromptParagraph('task-spec-tag-user', lang, {
+          fileName: input.fileName,
+          contentSnippetLine
+        })
+      )?.trim() || ''
+    )
   },
 
   async postValidate(rawOutput: string, finishReason: FinishReason): Promise<TagTaskOutput> {

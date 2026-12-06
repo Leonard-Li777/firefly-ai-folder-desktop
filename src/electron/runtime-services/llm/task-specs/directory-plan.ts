@@ -7,7 +7,8 @@
  */
 
 import type { TaskSpec, FinishReason } from './types'
-import { extractBalancedJsonObject, GenerativeEngineMode } from '@firefly/shared'
+import { extractBalancedJsonObject, GenerativeEngineMode, loadPromptParagraph } from '@firefly/shared'
+import { i18nScope } from '@app/languages'
 
 export interface DirectoryPlanInput {
   targetFolder: string
@@ -25,16 +26,19 @@ export const directoryPlanTaskSpec: TaskSpec<DirectoryPlanInput, DirectoryPlanOu
   // 高阶多步骤规划任务：仅允许 local 深度独显版与 cloud 顶级版，cpu 极速版直接拦截
   allowedModes: ['local', 'cloud'],
 
-  systemPrompt(_mode: GenerativeEngineMode): string {
-    return (
-      '你是一个专业的智能目录重构与文件整理规划专家。根据用户提供的散乱文件列表，生成合理的分类归档子目录规划。\n' +
-      '请严格输出 JSON 格式：\n' +
-      '{\n  "plan": { "子目录名称": ["file1", "file2"] },\n  "summary": "重构理由"\n}'
-    )
+  async systemPrompt(_mode: GenerativeEngineMode): Promise<string> {
+    const lang = i18nScope.activeLanguage || 'zh-CN'
+    return (await loadPromptParagraph('task-spec-directory-plan-system', lang)) || ''
   },
 
-  userPrompt(_mode: GenerativeEngineMode, input: DirectoryPlanInput): string {
-    return `目标根目录: ${input.targetFolder}\n待整理文件清单:\n${input.fileList.slice(0, 100).join('\n')}`
+  async userPrompt(_mode: GenerativeEngineMode, input: DirectoryPlanInput): Promise<string> {
+    const lang = i18nScope.activeLanguage || 'zh-CN'
+    return (
+      (await loadPromptParagraph('task-spec-directory-plan-user', lang, {
+        targetFolder: input.targetFolder,
+        fileList: input.fileList.slice(0, 100).join('\n')
+      })) || ''
+    )
   },
 
   async postValidate(rawOutput: string, finishReason: FinishReason): Promise<DirectoryPlanOutput> {

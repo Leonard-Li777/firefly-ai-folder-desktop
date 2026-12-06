@@ -39,7 +39,15 @@ import { Switch } from '../ui/switch'
 import { Button } from '../ui/button'
 import { Badge } from '../ui/badge'
 import { cn } from '../../lib/utils'
-import { t } from '@app/languages'
+import { i18nScope, t } from '@app/languages'
+import {
+  decodeHtmlEntities,
+  getPromptParagraphSync,
+  interpolate,
+  loadPromptParagraph
+} from '@firefly/shared'
+import defaultUniversalAgentPromptZh from '@firefly/i18n-content/languages/paragraphs/zh-CN/external-api-universal-agent-prompt'
+import { useI18nParagraph } from '../../hooks/useI18nParagraph'
 import { toast } from '../common/Toast'
 import { openExternalLink } from '../../lib/external-link'
 import { usePluginCenterStore } from '../../stores/plugin-center-store'
@@ -146,14 +154,10 @@ export const getCapabilityDisplayMeta = (id: ExternalApiCapabilityId): Capabilit
   }
 }
 
-/**
- * 动态组装单一万能自包含 Agent 提示词（覆盖全部 8 大能力分支，引导 Agent 调 /api/capabilities 热发现）
- */
-export function buildUniversalAgentPrompt(
-  baseUrl: string,
-  discoveryPath: string,
-  activeCapabilities: readonly ExternalApiCapabilityId[]
-): string {
+// 预热万能 Agent 提示词段落缓存
+void loadPromptParagraph('external-api-universal-agent-prompt', i18nScope.activeLanguage || 'zh-CN')
+
+function buildCapabilityLines(activeCapabilities: readonly ExternalApiCapabilityId[]): string {
   const capLines: string[] = []
 
   if (activeCapabilities.includes('search')) {
@@ -188,24 +192,28 @@ export function buildUniversalAgentPrompt(
   if (activeCapabilities.includes('virtual-folder-draft')) {
     capLines.push(t('- 智能分类与整理建议: 推送文件夹整理方案，由我在桌面端人工确认生效'))
   }
+  return capLines.join('\n')
+}
 
-  return `${t('你现在是我的本地个人知识库与文件智能助手。')}
-${t('我已经在本地电脑上运行了「萤核智能文件夹」桌面端，它为你提供了强大的本地文件理解与处理能力。')}
-
-${t('【服务连接信息】')}
-- ${t('本地接口基址:')} ${baseUrl}
-- ${t('服务发现文件:')} ${discoveryPath}
-
-${t('【当前已为你解锁的本地能力】')}
-${capLines.join('\n')}
-
-${t('【安全屏障】')}
-${t('本服务仅供你只读查询分析与提交整理草案，你绝无直接修改或删除我物理文件的权限。')}
-
-${t('【快速握手与自动发现】')}
-${t('请首先请求以下接口完成连通测试，并获取全部实时可用的接口路径与参数说明：')}
-GET ${baseUrl}/api/capabilities
-${t('确认连通后，请回复「已成功连接萤核本地服务」，并简要说明你能如何帮我处理与整理文件。')}`
+/**
+ * 动态组装单一万能自包含 Agent 提示词（统一走 @firefly/i18n-content 段落）
+ */
+export function buildUniversalAgentPrompt(
+  baseUrl: string,
+  discoveryPath: string,
+  activeCapabilities: readonly ExternalApiCapabilityId[],
+  lang?: string
+): string {
+  const targetLang = lang || i18nScope.activeLanguage || 'zh-CN'
+  const vars = {
+    baseUrl,
+    discoveryPath,
+    capabilityLines: buildCapabilityLines(activeCapabilities)
+  }
+  const cached = getPromptParagraphSync('external-api-universal-agent-prompt', targetLang, vars)
+  if (cached !== null) return cached
+  void loadPromptParagraph('external-api-universal-agent-prompt', targetLang)
+  return interpolate(decodeHtmlEntities(defaultUniversalAgentPromptZh), vars)
 }
 
 export const ExternalApiSettingsTab: React.FC = () => {
@@ -370,9 +378,12 @@ export const ExternalApiSettingsTab: React.FC = () => {
 
   const canGeneratePrompt = isRunning && Boolean(status?.baseUrl)
   const discoveryFilePath = status?.discoveryPath || 'ai-skill-config.json'
-  const agentPrompt = canGeneratePrompt
-    ? buildUniversalAgentPrompt(status!.baseUrl!, discoveryFilePath, activeCapabilities)
-    : ''
+  const loadedAgentPrompt = useI18nParagraph('external-api-universal-agent-prompt', {
+    baseUrl: status?.baseUrl || '',
+    discoveryPath: discoveryFilePath,
+    capabilityLines: buildCapabilityLines(activeCapabilities)
+  })
+  const agentPrompt = canGeneratePrompt ? loadedAgentPrompt : ''
 
   // 状态颜色与文案徽标
   const getPhaseBadge = () => {

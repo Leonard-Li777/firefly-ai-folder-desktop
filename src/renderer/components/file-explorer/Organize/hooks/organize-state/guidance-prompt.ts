@@ -1,31 +1,30 @@
-import { t } from '@app/languages'
+import { decodeHtmlEntities, getPromptParagraphSync, loadPromptParagraph } from '@firefly/shared'
+import defaultDesignerStrategyZh from '@firefly/i18n-content/languages/paragraphs/zh-CN/organize-designer-strategy'
+import i18nScope from '@app/languages'
+
+// 模块加载时预热默认设计师整理策略段落，保障同步调用即时命中缓存
+void loadPromptParagraph('organize-designer-strategy', i18nScope.activeLanguage || 'zh-CN')
 
 /**
- * 构建默认 AI 指导提示词：逐行使用单行静态字面量调用 t()，确保 VoerkaI18n AST 抽取与语言切换生效。
+ * 异步加载默认设计师视角 AI 指导提示词（统一走 @firefly/i18n-content）。
  */
-export const getDefaultGuidancePrompt = (): string =>
-  [
-    t('以设计师视角，按以下目录结构整理素材文件：'),
-    '',
-    `- ${t('设计素材库')}`,
-    `  - ${t('UI设计')}`,
-    `    - ${t('组件库')}`,
-    `    - ${t('页面模板')}`,
-    `    - ${t('图标素材')}`,
-    `  - ${t('插画素材')}`,
-    `    - ${t('扁平插画')}`,
-    `    - ${t('3D插画')}`,
-    `    - ${t('手绘风格')}`,
-    `  - ${t('字体资源')}`,
-    `    - ${t('中文字体')}`,
-    `    - ${t('英文字体')}`,
-    `    - ${t('特殊字体')}`,
-    `  - ${t('图片素材')}`,
-    `    - ${t('背景图片')}`,
-    `    - ${t('照片素材')}`,
-    `    - ${t('纹理贴图')}`,
-    `  - ${t('动效资源')}`,
-    `    - ${t('Lottie动画')}`,
-    `    - ${t('GIF动图')}`,
-    `    - ${t('视频素材')}`
-  ].join('\n')
+export async function loadDefaultGuidancePrompt(lang?: string): Promise<string> {
+  const targetLang = lang || i18nScope.activeLanguage || 'zh-CN'
+  return (
+    (await loadPromptParagraph('organize-designer-strategy', targetLang)) ||
+    decodeHtmlEntities(defaultDesignerStrategyZh)
+  )
+}
+
+/**
+ * 同步读取默认设计师视角 AI 指导提示词（命中预热缓存时直接返回，未命中时回退 @firefly/i18n-content 静态默认段落并触发后台预热）。
+ */
+export const getDefaultGuidancePrompt = (): string => {
+  const targetLang = i18nScope.activeLanguage || 'zh-CN'
+  const cached = getPromptParagraphSync('organize-designer-strategy', targetLang)
+  if (cached !== null) {
+    return cached
+  }
+  void loadPromptParagraph('organize-designer-strategy', targetLang)
+  return decodeHtmlEntities(defaultDesignerStrategyZh)
+}
