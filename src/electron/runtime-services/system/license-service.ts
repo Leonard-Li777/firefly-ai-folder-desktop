@@ -726,7 +726,17 @@ export class LicenseService {
             counters: {},
             computed_limits: computeComputedLimits(mappedTier, [], tierConstants)
           }
-          await userTierService.restoreFromLicenseData(legacyTierData, machineId)
+          try {
+            await userTierService.restoreFromLicenseData(legacyTierData, machineId)
+          } catch (restoreErr) {
+            // 冷启动未确认区域/数据库未建库前，TIER_CONSTANTS 尚未加载属正常态；
+            // license.dat / OFFLINE_LICENSE / CACHE_KEY_DATA 已原子落盘，待区域确认后由初始化链自动恢复等级
+            logger.warn(
+              LogCategory.SYSTEM,
+              '[License] 离线激活期间 UserTier 尚未就绪，已延后至区域确认后恢复:',
+              restoreErr instanceof Error ? restoreErr.message : String(restoreErr)
+            )
+          }
         } else {
           // 非标准 legacy type：重置密钥缓存并触发同步以更新等级
           // @ts-ignore
@@ -741,6 +751,7 @@ export class LicenseService {
 
       return { success: true }
     } catch (e) {
+      logger.error(LogCategory.SYSTEM, '[License] 离线授权激活写盘异常:', e)
       return { success: false, error: t('写入授权失败') }
     }
   }
