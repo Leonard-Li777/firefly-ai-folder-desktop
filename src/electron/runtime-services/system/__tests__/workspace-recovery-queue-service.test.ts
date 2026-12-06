@@ -274,4 +274,83 @@ describe('WorkspaceRecoveryQueueService Bug Diagnosis', () => {
     expect(lightItems.map(it => it.workspaceFileId)).toEqual([704])
     expect(lightItems[0].missingReasons).toEqual(['missing_document_content'])
   })
+
+  it('AC-4b (#154): pendingVideoIds 副查询不使用 SQL json_extract，wf.meta 脏 JSON 不抛错且已清除视频仍被 JS isCleared 过滤', () => {
+    const now = Date.now()
+    // 1. 脏 JSON meta（含 recovery_cleared 字样以同时穿透 JS isCleared 的 JSON.parse catch 容错）
+    //    + 待续跑长视频（已有 asr，仅 pending_video 缺口）：不得抛 malformed JSON，应命中 pending_video
+    db.prepare(
+      'INSERT INTO files (file_fingerprint, smart_name, size, extension) VALUES (?, ?, ?, ?)'
+    ).run('fp_video_dirty_meta', 'long_dirty.mp4', 80_000_000, '.mp4')
+    db.prepare(
+      'INSERT INTO workspace_files (id, file_fingerprint, workspace_id, directory_id, path, name, file_size, meta) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+    ).run(
+      711,
+      'fp_video_dirty_meta',
+      1,
+      10,
+      'D:/ws/long_dirty.mp4',
+      'long_dirty.mp4',
+      80_000_000,
+      '{recovery_cleared: broken'
+    )
+    db.prepare('INSERT INTO file_contents (file_fingerprint, asr) VALUES (?, ?)').run(
+      'fp_video_dirty_meta',
+      'existing transcript'
+    )
+    db.prepare(
+      `INSERT INTO file_video_segments (id, file_id, segment_index, start_pts_sec, end_pts_sec, status, params_hash, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    ).run('seg_dirty_0', 'fp_video_dirty_meta', 0, 0, 300, 'completed', 'hash1', now, now)
+    db.prepare(
+      `INSERT INTO file_video_segments (id, file_id, segment_index, start_pts_sec, end_pts_sec, status, params_hash, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    ).run('seg_dirty_1', 'fp_video_dirty_meta', 1, 300, 600, 'pending', 'hash1', now, now)
+
+    // 2. recovery_cleared = true 的待续跑长视频：仍须由 JS isCleared(row.meta) 过滤
+    db.prepare(
+      'INSERT INTO files (file_fingerprint, smart_name, size, extension) VALUES (?, ?, ?, ?)'
+    ).run('fp_video_cleared', 'long_cleared.mp4', 80_000_000, '.mp4')
+    db.prepare(
+      'INSERT INTO workspace_files (id, file_fingerprint, workspace_id, directory_id, path, name, file_size, meta) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+    ).run(
+      712,
+      'fp_video_cleared',
+      1,
+      10,
+      'D:/ws/long_cleared.mp4',
+      'long_cleared.mp4',
+      80_000_000,
+      JSON.stringify({ recovery_cleared: true })
+    )
+    db.prepare('INSERT INTO file_contents (file_fingerprint, asr) VALUES (?, ?)').run(
+      'fp_video_cleared',
+      'existing transcript'
+    )
+    db.prepare(
+      `INSERT INTO file_video_segments (id, file_id, segment_index, start_pts_sec, end_pts_sec, status, params_hash, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    ).run('seg_cleared_0', 'fp_video_cleared', 0, 0, 300, 'completed', 'hash1', now, now)
+    db.prepare(
+      `INSERT INTO file_video_segments (id, file_id, segment_index, start_pts_sec, end_pts_sec, status, params_hash, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    ).run('seg_cleared_1', 'fp_video_cleared', 1, 300, 600, 'pending', 'hash1', now, now)
+
+    const prepareSpy = vi.spyOn(db, 'prepare')
+    let lightItems: ReturnType<typeof scanRecoverableFilesLight>
+    let executedSqls: string[]
+    try {
+      lightItems = scanRecoverableFilesLight(db, 1)
+      executedSqls = prepareSpy.mock.calls.map(c => String(c[0] ?? ''))
+    } finally {
+      prepareSpy.mockRestore()
+    }
+
+    const videoSql = executedSqls.find(s => s.includes('file_video_segments'))
+    expect(videoSql).toBeDefined()
+    expect(videoSql).not.toContain('json_extract(')
+    expect(lightItems.map(it => it.workspaceFileId)).toEqual([711])
+    expect(lightItems[0].isPendingVideo).toBe(true)
+    expect(lightItems[0].missingReasons).toEqual(['pending_video'])
+  })
 })
