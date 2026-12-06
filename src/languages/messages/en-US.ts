@@ -11421,6 +11421,8 @@ export default {
   '35615': 'The frame extraction result is empty',
   '35616': 'The frame extraction result is not valid WebP',
   '35625': 'The local storage is being initialized. Please wait for a while and click Retry.',
+  '35633':
+    'The naming format does not comply with the specification. Please check for illegal characters, bracket closures or head and tail delimiters.',
   '35639':
     'The login is successful, but the format of the invitation code is invalid. You can re-enter it in Firefox Rules.',
   '35643':
@@ -11482,7 +11484,6 @@ export default {
   '35692': 'Apply immediately to existing files',
   '35693': 'Not applied yet',
   '35694': 'Analysis focus',
-  '35696': 'The naming format must include "content description" or structured attribute slots',
   '35697': 'Naming format length cannot exceed 200 characters',
   '35698': 'Attached attribute templates must contain core filename placeholders',
   '35699':
