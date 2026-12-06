@@ -95,7 +95,7 @@ export function formatPolicyFieldError(
     case 'STRATEGY_FORBIDDEN_PATTERN':
       return t('分析重点包含不允许的控制格式，请改用纯自然语言描述')
     case 'STRATEGY_TOO_LONG':
-      return t('分析重点不能超过 200 字')
+      return t('分析重点不能超过 1000 字符')
     default:
       return t('该字段格式不符合要求')
   }
