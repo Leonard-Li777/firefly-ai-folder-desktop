@@ -24,7 +24,10 @@ export function translateApiError(
     case 'ACCESS_DENIED':
       return t('登录授权未完成或无访问权限，请重试')
     case 'AGENT_COMMISSION_BELOW_MIN':
-      if (params?.min_amount !== undefined && params?.min_amount !== null) {
+      if (
+        (typeof params?.min_amount === 'string' && params.min_amount.length > 0) ||
+        (typeof params?.min_amount === 'number' && Number.isFinite(params.min_amount))
+      ) {
         return t('待结算佣金满 {min_amount} 元才可申请提现', { min_amount: params.min_amount })
       }
       return t('待结算佣金未达到最低提现门槛')
@@ -127,7 +130,10 @@ export function translateApiError(
     case 'EMAIL_OTP_EXPIRED':
       return t('邮箱验证码已过期，请重新获取')
     case 'EMAIL_OTP_INVALID':
-      if (params?.remaining !== undefined && params?.remaining !== null) {
+      if (
+        (typeof params?.remaining === 'string' && params.remaining.length > 0) ||
+        (typeof params?.remaining === 'number' && Number.isFinite(params.remaining))
+      ) {
         return t('验证码不正确，还可尝试 {remaining} 次', { remaining: params.remaining })
       }
       return t('验证码不正确，请重新输入')
@@ -240,7 +246,10 @@ export function translateApiError(
     case 'MISSING_SESSION_TOKEN':
       return t('未获取到有效登录信息，请刷新后重试')
     case 'MONTHLY_UNBIND_LIMIT_REACHED':
-      if (params?.limit !== undefined && params?.limit !== null) {
+      if (
+        (typeof params?.limit === 'string' && params.limit.length > 0) ||
+        (typeof params?.limit === 'number' && Number.isFinite(params.limit))
+      ) {
         return t('本月设备自助解绑次数已达上限（{limit} 次）', { limit: params.limit })
       }
       return t('本月设备自助解绑次数已达上限，请下月再试或联系客服')
@@ -275,8 +284,13 @@ export function translateApiError(
     case 'ORDER_PENDING_CLAIM':
       return t('订单已到账，请在电脑端登录或认领设备以激活权益')
     case 'OTP_COOLDOWN':
-      if (params?.cooldown_seconds !== undefined && params?.cooldown_seconds !== null) {
-        return t('验证码发送过于频繁，请等待 {cooldown_seconds} 秒后再试', { cooldown_seconds: params.cooldown_seconds })
+      if (
+        (typeof params?.cooldown_seconds === 'string' && params.cooldown_seconds.length > 0) ||
+        (typeof params?.cooldown_seconds === 'number' && Number.isFinite(params.cooldown_seconds))
+      ) {
+        return t('验证码发送过于频繁，请等待 {cooldown_seconds} 秒后再试', {
+          cooldown_seconds: params.cooldown_seconds
+        })
       }
       return t('验证码发送过于频繁，请稍后再试')
     case 'OTP_SERVICE_UNAVAILABLE':
@@ -364,6 +378,6 @@ export function translateApiError(
     case 'WXPAY_MONTHLY_QUOTA_EXCEEDED':
       return t('本月微信支付额度已达上限，下月 1 日恢复')
     default:
-      return t('操作暂时无法完成，请稍后重试（{code}）', { code: normalized })
+      return t('操作暂时无法完成，请稍后重试')
   }
 }
