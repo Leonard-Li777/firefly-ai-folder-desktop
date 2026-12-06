@@ -8,7 +8,9 @@ import type {
 import { buildDirectoryProfileSummarySpec } from '@firefly/shared'
 import i18nScope from '@app/languages'
 import { useVoerkaI18n } from '@voerkai18n/react'
-import { MaterialIcon } from '../../../../lib/utils'
+import { MaterialIcon, cn } from '../../../../lib/utils'
+import { Badge } from '../../../ui/badge'
+import { Button } from '../../../ui/button'
 import { useSettingsStore } from '../../../../stores/settings-store'
 
 export interface DirectoryProfileOverviewCardProps {
@@ -120,20 +122,18 @@ export const DirectoryProfileOverviewCard: React.FC<DirectoryProfileOverviewCard
       .sort((a, b) => b[1] - a[1])
   }, [view?.fileTypeDistribution])
 
-  // 1. Loading 态
   if (loading && !view && !errorCode) {
     return (
       <div
         data-testid="directory-profile-loading"
-        className="bg-muted/30 rounded-xl p-3 border border-border/50 text-xs text-muted-foreground flex items-center gap-2"
+        className="bg-muted/20 rounded-xl p-3 border border-border/50 text-xs text-muted-foreground flex items-center gap-2"
       >
-        <MaterialIcon icon="hourglass_empty" className="text-sm animate-spin" />
+        <MaterialIcon icon="hourglass_empty" className="text-sm animate-spin text-primary/70" />
         <span>{t('正在加载目录画像…')}</span>
       </div>
     )
   }
 
-  // 2. Error 态
   if (errorCode) {
     const errorMsg =
       errorCode === 'ACCESS_DENIED'
@@ -145,21 +145,23 @@ export const DirectoryProfileOverviewCard: React.FC<DirectoryProfileOverviewCard
     return (
       <div
         data-testid="directory-profile-error"
-        className="bg-destructive/5 rounded-xl p-3 border border-destructive/30 text-xs space-y-2"
+        className="bg-destructive/5 rounded-xl p-3 border border-destructive/25 text-xs space-y-2"
       >
         <div className="flex items-center gap-1.5 text-destructive font-medium">
           <MaterialIcon icon="error_outline" className="text-sm" />
           <span>{errorMsg}</span>
         </div>
         {onRetry && (
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={onRetry}
-            className="text-[11px] text-primary hover:underline inline-flex items-center gap-1"
+            className="h-6 px-2 text-[11px] text-primary gap-1"
           >
             <MaterialIcon icon="refresh" className="text-xs" />
             {t('重新检测')}
-          </button>
+          </Button>
         )}
       </div>
     )
@@ -169,12 +171,11 @@ export const DirectoryProfileOverviewCard: React.FC<DirectoryProfileOverviewCard
 
   const effectivePhase = isUnit ? 'unit_readonly' : view.phase
 
-  // 3. Empty 态
   if (effectivePhase === 'empty') {
     return (
       <div
         data-testid="directory-profile-empty"
-        className="bg-muted/30 rounded-xl p-3 border border-border/50 text-xs space-y-2"
+        className="bg-muted/20 rounded-xl p-3 border border-border/50 text-xs space-y-2"
       >
         <div className="flex items-center gap-1.5 text-muted-foreground">
           <MaterialIcon icon="folder_open" className="text-sm" />
@@ -199,33 +200,34 @@ export const DirectoryProfileOverviewCard: React.FC<DirectoryProfileOverviewCard
   return (
     <div
       data-testid={`directory-profile-${effectivePhase}`}
-      className="bg-muted/30 rounded-xl p-3 border border-border/50 space-y-2.5 text-xs"
+      className="bg-muted/20 rounded-xl p-3 border border-border/50 space-y-2.5 text-xs"
     >
-      {/* 头部标题与状态徽标 */}
       <div className="flex items-center justify-between gap-2">
         <span className="font-semibold text-foreground flex items-center gap-1.5">
           <MaterialIcon icon="folder_special" className="text-sm text-primary" />
           {t('目录画像')}
         </span>
         {effectivePhase === 'unit_readonly' ? (
-          <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
+          <Badge variant="secondary" className="text-[10px] font-normal px-1.5 py-0">
             {t('独立单元（只读概览）')}
-          </span>
+          </Badge>
         ) : view.isSampled ? (
-          <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400">
+          <Badge
+            variant="outline"
+            className="text-[10px] font-normal px-1.5 py-0 border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400"
+          >
             {t('快速抽样')}
-          </span>
+          </Badge>
         ) : (
-          <span className="text-[10px] text-muted-foreground">
+          <Badge variant="secondary" className="text-[10px] font-normal px-1.5 py-0">
             {t('{analyzed} / {total} 已分析', {
               analyzed: view.analyzedFileCount,
               total: view.totalFileCount
             })}
-          </span>
+          </Badge>
         )}
       </div>
 
-      {/* 确定性多语言综述（非 unit_readonly） */}
       {effectivePhase !== 'unit_readonly' && summaryText && (
         <p
           data-testid="directory-profile-summary"
@@ -235,37 +237,36 @@ export const DirectoryProfileOverviewCard: React.FC<DirectoryProfileOverviewCard
         </p>
       )}
 
-      {/* probeIncomplete 显式重试入口 */}
       {view.probeIncomplete && onRetry && (
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="sm"
           onClick={onRetry}
-          className="text-[11px] text-primary hover:underline inline-flex items-center gap-1"
+          className="h-6 px-2 text-[11px] text-primary gap-1"
         >
           <MaterialIcon icon="refresh" className="text-xs" />
           {t('重试抽样')}
-        </button>
+        </Button>
       )}
 
-      {/* 文件类型分布 */}
       {distEntries.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
           {distEntries.map(([key, count]) => (
             <span
               key={key}
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-background/80 border border-border/60 text-[11px] text-foreground/90"
+              className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-background/80 border border-border/50 text-[11px] text-foreground/90"
             >
               <span>{resolveCategoryLabel(key)}</span>
-              <span className="text-muted-foreground font-mono">{count}</span>
+              <span className="text-muted-foreground font-mono text-[10px]">{count}</span>
             </span>
           ))}
         </div>
       )}
 
-      {/* 高频受控标签胶囊（点击触发双视图筛选闭环） */}
       {showTopTags && (
-        <div className="space-y-1.5 pt-1 border-t border-border/40">
-          <div className="text-[11px] text-muted-foreground">{t('高频主题标签')}</div>
+        <div className="space-y-1.5 pt-2 border-t border-border/40">
+          <div className="text-[11px] text-muted-foreground font-medium">{t('高频主题标签')}</div>
           <div className="flex flex-wrap gap-1.5">
             {view.topTags.map((tag, idx) => (
               <button
@@ -273,10 +274,13 @@ export const DirectoryProfileOverviewCard: React.FC<DirectoryProfileOverviewCard
                 type="button"
                 data-testid={`profile-top-tag-${tag.tagCode}`}
                 onClick={() => onSelectTag?.(tag)}
-                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] border border-primary/25 bg-primary/5 hover:bg-primary/15 text-primary transition-colors ${getTagColor ? getTagColor(idx) : ''}`}
+                className={cn(
+                  'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] border border-primary/25 bg-primary/5 hover:bg-primary/15 text-primary transition-colors cursor-pointer',
+                  getTagColor ? getTagColor(idx) : ''
+                )}
               >
                 <span>{tag.displayName}</span>
-                <span className="opacity-70">{tag.fileCount}</span>
+                <span className="opacity-70 font-mono text-[10px]">{tag.fileCount}</span>
               </button>
             ))}
           </div>

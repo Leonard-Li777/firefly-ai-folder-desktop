@@ -243,6 +243,15 @@ describe('Ticket 04: 属性面板四模块、五态 UX 与双通道规则弹窗'
       expect(screen.getByTestId('directory-policy-import-modal')).toBeDefined()
     })
 
+    // 左侧提示词预览框与一键复制按钮；右侧底部操作步骤与 4 个外部助手快捷入口
+    expect(screen.getByTestId('policy-prompt-preview')).toBeDefined()
+    expect(screen.getByTestId('policy-copy-prompt-btn')).toBeDefined()
+    expect(screen.getByTestId('policy-external-steps')).toBeDefined()
+    expect(screen.getByText('豆包')).toBeDefined()
+    expect(screen.getByText('DeepSeek')).toBeDefined()
+    expect(screen.getByText('Kimi')).toBeDefined()
+    expect(screen.getByText('ChatGPT')).toBeDefined()
+
     // 非阻断日期重复告警 + 真实样本预览
     expect(screen.getByTestId('policy-date-duplication-warning')).toBeDefined()
     expect(screen.getByTestId('policy-template-preview')).toBeDefined()
@@ -256,5 +265,36 @@ describe('Ticket 04: 属性面板四模块、五态 UX 与双通道规则弹窗'
         analysisStrategy: '关注签约方'
       })
     })
+  })
+
+  it('分析重点使用多行 Textarea 编辑控件', async () => {
+    mockGetDirectoryProfileView.mockImplementation(async (dirPath: string, requestId: string) => ({
+      requestId,
+      profileEpoch: 1,
+      directoryPath: dirPath,
+      view: {
+        directoryPath: dirPath,
+        phase: 'cold_start',
+        dataSource: 'probe',
+        isSampled: true,
+        totalFileCount: 1,
+        analyzedFileCount: 0,
+        fileTypeDistribution: { document: 1 },
+        topTags: [],
+        updatedAt: '2026-12-05T00:00:00Z'
+      }
+    }))
+
+    render(
+      <MemoryRouter>
+        <DirectoryProfileSection dirPath={'D:\\docs'} />
+      </MemoryRouter>
+    )
+
+    await waitFor(() => {
+      expect(screen.getByTestId('directory-profile-cold_start')).toBeDefined()
+    })
+    const strategyInput = screen.getByTestId('analysis-strategy-input')
+    expect(strategyInput.tagName).toBe('TEXTAREA')
   })
 })
