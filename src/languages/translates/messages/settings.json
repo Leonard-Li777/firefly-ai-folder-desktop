@@ -6670,7 +6670,7 @@
     "de-DE": "Intelligentes Suchen von Dateien",
     "fr-FR": "Recherche intelligente de fichiers",
     "ko-KR": "스마트 파일 찾기",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(2507-2517)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(2830-2840)"],
     "$id": 39476,
     "$reviewed": {
       "ar-EG": "cf7d4635",
@@ -6694,7 +6694,7 @@
     "de-DE": "Sie können nicht nur nach dem Dateinamen suchen, sondern Sie können die gewünschte Datei auch in einer Sekunde mit vagen Erinnerungen oder Dialogen finden.",
     "fr-FR": "Non seulement vous pouvez rechercher le nom du fichier, mais vous pouvez également trouver le fichier que vous voulez en une seconde avec une mémoire vague ou un dialogue.",
     "ko-KR": "뿐만 아니라 당신은 파일 이름을 검색 할 수 있습니다,하지만 당신은 또한 당신이 막연한 메모리 나 대화와 1 초에 원하는 파일을 찾을 수 있습니다.",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(2534-2564)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(2857-2887)"],
     "$id": 39477,
     "$reviewed": {
       "ar-EG": "d81bb61b",
@@ -6718,7 +6718,7 @@
     "de-DE": "Intelligente Klassifizierungs- und Sortiervorschläge",
     "fr-FR": "Suggestions intelligentes de classification et de tri",
     "ko-KR": "지능형 분류 및 정렬 제안",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(2662-2675)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(2985-2998)"],
     "$id": 39478,
     "$reviewed": {
       "ar-EG": "55f5e45a",
@@ -6742,7 +6742,7 @@
     "de-DE": "Der Assistent stellt den Entwurf des Sortierungsplans bereit, der erst wirksam wird, nachdem Sie zur Bestätigung geklickt haben, und verschiebt die Dokumente niemals.",
     "fr-FR": "L'assistant fournit le projet de plan de classement, qui ne prendra effet qu'une fois que vous aurez cliqué pour confirmer, et ne déplacera jamais les documents.",
     "ko-KR": "도우미는 데이터 정렬 계획 초안을 제공하며,이 계획은 확인을 클릭한 후에만 적용되며 문서를 이동하지 않습니다.",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(2692-2724)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(3015-3047)"],
     "$id": 39479,
     "$reviewed": {
       "ar-EG": "714a887a",
@@ -6766,7 +6766,7 @@
     "de-DE": "Positionierung von Bildschirm und Objektiv",
     "fr-FR": "Positionnement de l'écran vidéo et de l'objectif",
     "ko-KR": "비디오 화면 및 렌즈 위치 지정",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(2810-2823)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(3133-3146)"],
     "$id": 39480,
     "$reviewed": {
       "ar-EG": "ddbc7bb1",
@@ -6790,7 +6790,7 @@
     "de-DE": "Lokalisieren Sie genau die bestimmte Anzahl von Sekunden, in denen ein bestimmtes Bild, eine wunderbare Aufnahme oder ein Charakter im Video angezeigt wird",
     "fr-FR": "Localisez avec précision le nombre spécifique de secondes pendant lesquelles une certaine image, une magnifique photo ou un personnage apparaît dans la vidéo",
     "ko-KR": "특정 사진,멋진 샷 또는 캐릭터가 비디오에 나타날 때 특정 시간(초)을 정확하게 찾습니다",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(2840-2871)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(3163-3194)"],
     "$id": 39481,
     "$reviewed": {
       "ar-EG": "341d415c",
@@ -6814,7 +6814,7 @@
     "de-DE": "Hintergrundanalyse Fortschrittswahrnehmung",
     "fr-FR": "Perception des progrès de l'analyse de fond",
     "ko-KR": "배경 분석 진행 인식",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(2957-2969)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(3280-3292)"],
     "$id": 39482,
     "$reviewed": {
       "ar-EG": "e8e3151d",
@@ -6838,7 +6838,7 @@
     "de-DE": "Informieren Sie den Assistenten über den Fortschritt der Hintergrundanalyse des aktuellen Computers, ohne die normale Arbeit zu stören",
     "fr-FR": "Informez l'assistant de la progression de l'analyse en arrière-plan de l'ordinateur actuel sans perturber le travail normal",
     "ko-KR": "보조 정상적인 작업을 방해하지 않고 현재 컴퓨터의 배경 분석의 진행 상황을 알려",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(2986-3014)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(3309-3337)"],
     "$id": 39483,
     "$reviewed": {
       "ar-EG": "d49421f9",
@@ -6862,7 +6862,7 @@
     "de-DE": "Bild- und Dokumenttextextraktion",
     "fr-FR": "Extraction de texte d'image et de document",
     "ko-KR": "이미지 및 문서 텍스트 추출",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(3095-3108)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(3418-3431)"],
     "$id": 39484,
     "$reviewed": {
       "ar-EG": "085db0db",
@@ -6886,7 +6886,7 @@
     "de-DE": "Verstehen Sie den Text in Bildern, Screenshots und Dokumenten und extrahieren Sie ihn in Inhalte, die kopiert und bearbeitet werden können",
     "fr-FR": "Comprenez le texte des images, des captures d'écran et des documents, et extrayez-le en contenu pouvant être copié et modifié",
     "ko-KR": "그림,스크린샷 및 문서의 텍스트를 이해하고 복사 및 편집할 수 있는 콘텐츠로 추출합니다",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(3125-3155)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(3448-3478)"],
     "$id": 39485,
     "$reviewed": {
       "ar-EG": "17255148",
@@ -6910,7 +6910,7 @@
     "de-DE": "Sprach-zu-Text- und Zeilenextraktion",
     "fr-FR": "Extraction de la parole en texte et de la ligne",
     "ko-KR": "음성-텍스트 및 줄 추출",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(3291-3305)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(3614-3628)"],
     "$id": 39486,
     "$reviewed": {
       "ar-EG": "07b19ef1",
@@ -6934,7 +6934,7 @@
     "de-DE": "Verstehen Sie den Inhalt der Sprache in der Video- und Audioaufnahme und generieren Sie automatisch Satz für Satz Textzeilen",
     "fr-FR": "Comprenez le contenu du discours dans l'enregistrement vidéo et audio et générez automatiquement des lignes de texte phrase par phrase",
     "ko-KR": "비디오 및 오디오 녹음에서 연설의 내용을 이해하고,자동으로 문장 별 텍스트 라인을 생성",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(3322-3352)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(3645-3675)"],
     "$id": 39487,
     "$reviewed": {
       "ar-EG": "9ad4f77f",
@@ -6958,7 +6958,7 @@
     "de-DE": "Vorlesen mit echter Stimme",
     "fr-FR": "Vraie voix lisant à haute voix",
     "ko-KR": "소리내어 읽는 실제 음성",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(3480-3490)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(3803-3813)"],
     "$id": 39488,
     "$reviewed": {
       "ar-EG": "8841403f",
@@ -6982,7 +6982,7 @@
     "de-DE": "Lesen Sie Dokumente und Zusammenfassungen mit natürlicher und sanfter Stimme vor, lassen Sie den KI-Assistenten sprechen",
     "fr-FR": "Lisez des documents et des résumés à haute voix d'une voix naturelle et douce, laissez l'assistant IA parler",
     "ko-KR": "자연스럽고 부드러운 목소리로 큰 소리로 문서 및 요약을 읽고 인공 지능 조수가 말하게하십시오",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(3507-3538)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(3830-3861)"],
     "$id": 39489,
     "$reviewed": {
       "ar-EG": "bdf010b8",
@@ -7006,7 +7006,7 @@
     "de-DE": "Datenschutz und Kontrolle sensibler Inhalte",
     "fr-FR": "Confidentialité et contrôle du contenu sensible",
     "ko-KR": "개인 정보 보호 및 민감한 콘텐츠 제어",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(3672-3685)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(3995-4008)"],
     "$id": 39490,
     "$reviewed": {
       "ar-EG": "d9d61bf9",
@@ -7030,7 +7030,7 @@
     "de-DE": "Unterstützung der mehrdimensionalen Identifizierung von gewalttätigem Terrorismus, politischer Beteiligung, Verstößen, Pornografie, Missbrauch, Blutvergießen usw. von Bildern, Dokumenten und Klartext, um versehentliche Verbreitung oder Compliance-Risiken zu verhindern",
     "fr-FR": "Soutenir l'identification multidimensionnelle du terrorisme violent, de l'implication politique, des violations, de la pornographie, des abus, des effusions de sang, etc. d'images, de documents et de texte brut pour éviter une distribution accidentelle ou des risques de conformité",
     "ko-KR": "폭력 테러,정치 참여,위반,포르노,학대,유혈 사태 등의 다차원 식별을 지원합니다. 우발적 인 배포 또는 규정 준수 위험을 방지하기 위해 사진,문서 및 일반 텍스트",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(3702-3761)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(4025-4084)"],
     "$id": 39491,
     "$reviewed": {
       "ar-EG": "d13f1303",
@@ -7054,7 +7054,7 @@
     "de-DE": "-Intelligente Dateisuche: Schnelles Auffinden von Dateien mit unscharfem Speicher, Inhalt und Dialog",
     "fr-FR": "- Recherche intelligente de fichiers: localisez rapidement les fichiers avec une mémoire, un contenu et un dialogue flous",
     "ko-KR": "-지능형 파일 검색:퍼지 메모리,콘텐츠 및 대화로 파일을 빠르게 찾습니다.",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(4200-4232)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(4507-4539)"],
     "$id": 39492,
     "$reviewed": {
       "ar-EG": "4655cb11",
@@ -7078,7 +7078,7 @@
     "de-DE": "-Videobildschirm- und Objektivpositionierung: Lokalisieren Sie genau die Anzahl der Sekunden, in denen wundervolle Aufnahmen und Charaktere im Video erscheinen",
     "fr-FR": "- Positionnement de l'écran vidéo et de l'objectif: localisez avec précision le nombre de secondes pendant lesquelles de superbes photos et personnages apparaissent dans la vidéo",
     "ko-KR": "-비디오 화면 및 렌즈 위치 지정:비디오에 멋진 샷과 캐릭터가 나타나는 시간(초)을 정확하게 찾습니다.",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(4306-4342)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(4613-4649)"],
     "$id": 39493,
     "$reviewed": {
       "ar-EG": "503e57b2",
@@ -7102,7 +7102,7 @@
     "de-DE": "-Fortschrittswahrnehmung der Hintergrundanalyse: Abfrage des Fortschritts der Hintergrunddateianalyse des aktuellen Computers",
     "fr-FR": "- Perception de la progression de l'analyse en arrière-plan: interrogez la progression de l'analyse du fichier d'arrière-plan de l'ordinateur actuel",
     "ko-KR": "-배경 분석 진행 인식:현재 컴퓨터의 배경 파일 분석 진행 상황을 조회",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(4416-4447)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(4723-4754)"],
     "$id": 39494,
     "$reviewed": {
       "ar-EG": "ce60e690",
@@ -7126,7 +7126,7 @@
     "de-DE": "-Bild- und Dokumenttextextraktion: Unterstützt den lokalen Dateipfad oder die Base64-Bildeingabe, identifiziert und extrahiert Textinhalte",
     "fr-FR": "- Extraction de texte d'image et de document: prend en charge le chemin du fichier local ou l'entrée d'image Base64, identifie et extrait le contenu du texte",
     "ko-KR": "-이미지 및 문서 텍스트 추출:로컬 파일 경로 또는 기본 64 이미지 입력 지원,텍스트 내용 식별 및 추출",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(4516-4564)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(4823-4871)"],
     "$id": 39495,
     "$reviewed": {
       "ar-EG": "322d45d3",
@@ -7150,7 +7150,7 @@
     "de-DE": "-Sprach-zu-Text- und Zeilenextraktion: Unterstützt lokalen Audio- und Videopfad oder Base64-Audioeingang, extrahiert Untertitel und Zeitstempel",
     "fr-FR": "-Extraction voix-texte et ligne: prend en charge le chemin audio et vidéo local ou l'entrée audio Base64, extrait les sous-titres et les horodatages",
     "ko-KR": "-음성-텍스트 및 라인 추출:로컬 오디오 및 비디오 경로 또는베이스 64 오디오 입력 지원,자막 및 타임 스탬프 추출",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(4640-4689)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(4947-4996)"],
     "$id": 39496,
     "$reviewed": {
       "ar-EG": "778a25b4",
@@ -7174,7 +7174,7 @@
     "de-DE": "-Vorlesen mit echter Stimme: Unterstützt die Eingabe von direktem Text oder lokaler Textdatei, synthetisiert natürliche und sanfte Stimme (kann zu Datei oder Base64 zurückkehren)",
     "fr-FR": "- Lecture vocale réelle à haute voix: prend en charge la saisie directe de texte ou de fichier texte local, synthétise une voix naturelle et fluide (peut revenir au fichier ou à la Base64)",
     "ko-KR": "-실제 음성 소리내어 읽기:직접 텍스트 또는 로컬 텍스트 파일 입력 지원,자연스럽고 부드러운 음성 합성(파일 또는베이스 64 로 돌아갈 수 있음)",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(4770-4824)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(5077-5131)"],
     "$id": 39497,
     "$reviewed": {
       "ar-EG": "d295a8f5",
@@ -7198,7 +7198,7 @@
     "de-DE": "-Datenschutz und Kontrolle sensibler Inhalte: Unterstützt die mehrdimensionale Identifizierung von Bildern (Dateipfad oder Base64), Dokumenten und Klartext für Terrorismus, politische Beteiligung, Verstöße, Pornografie, Missbrauch, Blut usw.",
     "fr-FR": "- Confidentialité et contrôle du contenu sensible: prend en charge l'identification multidimensionnelle des images (chemin du fichier ou Base64), des documents et du texte brut pour le terrorisme, l'implication politique, les violations, la pornographie, les abus, le sang, etc.",
     "ko-KR": "-개인 정보 보호 및 민감한 콘텐츠 제어:테러,정치 참여,위반,포르노,학대,고어 등에 대한 사진(파일 경로 또는베이스 64),문서 및 일반 텍스트의 다차원 식별을 지원합니다.",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(4911-4987)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(5218-5294)"],
     "$id": 39498,
     "$reviewed": {
       "ar-EG": "e82d6f13",
@@ -7222,7 +7222,7 @@
     "de-DE": "-Intelligente Klassifizierungs- und Sortiervorschläge: Schieben Sie den Ordnersortierplan, der von mir manuell auf dem Desktop bestätigt wird, in Kraft",
     "fr-FR": "- Suggestions de classification et de tri intelligentes: appuyez sur le plan de tri des dossiers, qui sera confirmé manuellement par moi sur le bureau pour prendre effet",
     "ko-KR": "-지능형 분류 및 정렬 제안:수동으로 적용하려면 바탕 화면에 나에 의해 확인됩니다 폴더 정렬 계획을 밀어",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(5085-5124)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(5392-5431)"],
     "$id": 39499,
     "$reviewed": {
       "ar-EG": "2c102ea2",
@@ -7236,257 +7236,6 @@
       "ru-RU": "627bdf8b"
     }
   },
-  "你现在是我的本地个人知识库与文件智能助手。": {
-    "en-US": "You are now my local personal knowledge base and file smart assistant.",
-    "es-ES": "Ahora eres mi base de conocimientos personal local y asistente inteligente de archivos.",
-    "ar-EG": "أنت الآن قاعدة معارفي الشخصية المحلية ومساعد الملف الذكي.",
-    "pt-PT": "Agora você é minha base de conhecimento pessoal local e assistente inteligente de arquivos.",
-    "ru-RU": "Теперь вы - моя локальная персональная база знаний и умный помощник по работе с файлами.",
-    "ja-JP": "あなたは今、私の地元の個人的な知識ベースとファイルスマートアシスタントです。",
-    "de-DE": "Sie sind jetzt meine lokale persönliche Wissensdatenbank und mein intelligenter Dateiassistent.",
-    "fr-FR": "Vous êtes maintenant ma base de connaissances personnelle locale et mon assistant intelligent de fichiers.",
-    "ko-KR": "이제 내 로컬 개인 지식 기반 및 파일 스마트 도우미입니다.",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(5144-5169)"],
-    "$id": 39500,
-    "$reviewed": {
-      "ar-EG": "88cfa488",
-      "de-DE": "7176c072",
-      "en-US": "29f7c808",
-      "es-ES": "c6fa33c5",
-      "fr-FR": "d9f4f3ae",
-      "ja-JP": "f8b282ef",
-      "ko-KR": "410dbd50",
-      "pt-PT": "1e7216a3",
-      "ru-RU": "9e4ba537"
-    }
-  },
-  "我已经在本地电脑上运行了「萤核智能文件夹」桌面端，它为你提供了强大的本地文件理解与处理能力。": {
-    "en-US": "I have run the \"Firefly AI Folder\" desktop terminal on my local computer, which provides you with powerful local file understanding and processing power.",
-    "es-ES": "Ejecuté el terminal de escritorio\" Firefly AI Folder \" en mi computadora local, que le brinda una poderosa capacidad de comprensión y procesamiento de archivos locales.",
-    "ar-EG": "لقد شغّلت تطبيق سطح المكتب «Firefly AI Folder» على جهازي المحلي، وهو يمنحك قدرات قوية لفهم الملفات المحلية ومعالجتها.",
-    "pt-PT": "Eu executei o terminal de desktop \"Firefly AI Folder\" no meu computador local, que fornece um poderoso entendimento e poder de processamento de arquivos locais.",
-    "ru-RU": "Я запустил на своем локальном компьютере настольный терминал \"Firefly AI Folder\", который обеспечивает вам мощное понимание локальных файлов и вычислительную мощность.",
-    "ja-JP": "ローカルコンピューターで「Firefly AI Folder」デスクトップターミナルを実行しました。",
-    "de-DE": "Ich habe das Desktop-Terminal \"Firefly AI Folder\" auf meinem lokalen Computer ausgeführt, das Ihnen ein leistungsstarkes Verständnis und Verarbeitungsleistung für lokale Dateien bietet.",
-    "fr-FR": "J'ai exécuté le terminal de bureau \"Firefly AI Folder\" sur mon ordinateur local, qui vous offre une puissante compréhension des fichiers locaux et une puissance de traitement.",
-    "ko-KR": "로컬 컴퓨터에서 «Firefly AI Folder» 데스크톱 앱을 실행했으며, 강력한 로컬 파일 이해 및 처리 기능을 제공합니다.",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(5174-5224)"],
-    "$id": 39501,
-    "$reviewed": {
-      "ar-EG": "ec72809e",
-      "ko-KR": "fc3c384f"
-    }
-  },
-  "【服务连接信息】": {
-    "en-US": "【Service connection information】",
-    "es-ES": "【Información de conexión de servicio】",
-    "ar-EG": "- معلومات اتصال الخدمة-",
-    "pt-PT": "Informações sobre a ligação do serviço",
-    "ru-RU": "【Информация о подключении к сервису】",
-    "ja-JP": "【サービス接続情報】",
-    "de-DE": "【Informationen zur Dienstverbindung】",
-    "fr-FR": "【Informations de connexion au service】",
-    "ko-KR": "【서비스를 연결 정보를】",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(5230-5242)"],
-    "$id": 39502,
-    "$reviewed": {
-      "ar-EG": "0ed955db",
-      "de-DE": "06c4a9d5",
-      "en-US": "e2008e4d",
-      "es-ES": "abec9fe8",
-      "fr-FR": "25c7647d",
-      "ja-JP": "2123d6b4",
-      "ko-KR": "e58ebb05",
-      "pt-PT": "f075dfe7",
-      "ru-RU": "12a3c4f6"
-    }
-  },
-  "本地接口基址:": {
-    "en-US": "Local interface base address:",
-    "es-ES": "Dirección base de la interfaz local:",
-    "ar-EG": "عنوان قاعدة الواجهة المحلية:",
-    "pt-PT": "Endereço base da interface Local:",
-    "ru-RU": "Базовый адрес локального интерфейса:",
-    "ja-JP": "ローカルインターフェイスベースアドレス:",
-    "de-DE": "Basisadresse der lokalen Schnittstelle:",
-    "fr-FR": "Adresse de base de l'interface locale:",
-    "ko-KR": "로컬 인터페이스 기본 주소:",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(5249-5260)"],
-    "$id": 39503,
-    "$reviewed": {
-      "ar-EG": "71f5ceff",
-      "de-DE": "243d690d",
-      "en-US": "12f4dd5a",
-      "es-ES": "90184fcd",
-      "fr-FR": "0374428d",
-      "ja-JP": "df102baa",
-      "ko-KR": "28356640",
-      "pt-PT": "193e2a54",
-      "ru-RU": "5551cadd"
-    }
-  },
-  "服务发现文件:": {
-    "en-US": "Service discovery file:",
-    "es-ES": "Archivo de descubrimiento de servicios:",
-    "ar-EG": "ملف اكتشاف الخدمة:",
-    "pt-PT": "Ficheiro de descoberta de serviço:",
-    "ru-RU": "Файл обнаружения службы:",
-    "ja-JP": "サービス検出ファイル:",
-    "de-DE": "Diensterkennungsdatei:",
-    "fr-FR": "Fichier de découverte de service:",
-    "ko-KR": "서비스 검색 파일:",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(5278-5289)"],
-    "$id": 39504,
-    "$reviewed": {
-      "ar-EG": "fd483ddb",
-      "de-DE": "636489b1",
-      "en-US": "cea5bee5",
-      "es-ES": "35cbe0fe",
-      "fr-FR": "f8d34884",
-      "ja-JP": "001658a2",
-      "ko-KR": "f3339f38",
-      "pt-PT": "5bd7c0bd",
-      "ru-RU": "bf630e9d"
-    }
-  },
-  "【当前已为你解锁的本地能力】": {
-    "en-US": "【Local abilities that have been unlocked for you】",
-    "es-ES": "【Habilidades locales que se han desbloqueado para ti】",
-    "ar-EG": "Abilities القدرات المحلية التي تم فتحها لك for",
-    "pt-PT": "Habilidades locais que foram desbloqueadas para você",
-    "ru-RU": "【Локальные способности, которые были открыты для вас】",
-    "ja-JP": "【あなたのためにロック解除されたローカル能力】",
-    "de-DE": "【Lokale Fähigkeiten, die für Sie freigeschaltet wurden】",
-    "fr-FR": "【Capacités locales qui ont été débloquées pour vous】",
-    "ko-KR": "당신을 위해 잠금 해제 된 지역 능력.",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(5312-5330)"],
-    "$id": 39505,
-    "$reviewed": {
-      "ar-EG": "dd873889",
-      "de-DE": "bab157fb",
-      "en-US": "b3c3d352",
-      "es-ES": "dae44b9c",
-      "fr-FR": "80a3a8ba",
-      "ja-JP": "cd3a40cb",
-      "ko-KR": "91729ad0",
-      "pt-PT": "f44365ea",
-      "ru-RU": "6386b727"
-    }
-  },
-  "【安全屏障】": {
-    "en-US": "【Safety barrier】",
-    "es-ES": "【Barrera de seguridad】",
-    "ar-EG": "【حاجز السلامة】",
-    "pt-PT": "【Barreira de segurança】",
-    "ru-RU": "【Защитный барьер】",
-    "ja-JP": "【の安全障壁の】",
-    "de-DE": "【Sicherheitsbarriere】",
-    "fr-FR": "【Barrière de sécurité】",
-    "ko-KR": "【안전 장벽】",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(5359-5369)"],
-    "$id": 39506,
-    "$reviewed": {
-      "ar-EG": "687b7428",
-      "de-DE": "cb89b0b0",
-      "en-US": "1c436d40",
-      "es-ES": "c1efcef5",
-      "fr-FR": "2eeff1ff",
-      "ja-JP": "e980188f",
-      "ko-KR": "355699e7",
-      "pt-PT": "d1affb76",
-      "ru-RU": "56ef6676"
-    }
-  },
-  "本服务仅供你只读查询分析与提交整理草案，你绝无直接修改或删除我物理文件的权限。": {
-    "en-US": "This service is only for you to read-only query, analyze and submit draft collation. You have no right to directly modify or delete my physical files.",
-    "es-ES": "Este servicio es solo para que usted consulte, analice y envíe un borrador de cotejo de solo lectura. No tiene derecho a modificar o eliminar directamente mis archivos físicos.",
-    "ar-EG": "هذه الخدمة مخصصة لك فقط للاستعلام للقراءة فقط, تحليل وتقديم مسودة الترتيب. ليس لديك الحق في تعديل أو حذف ملفاتي الفعلية مباشرة.",
-    "pt-PT": "Este serviço destina-se apenas a consultar, analisar e submeter o agrupamento de projectos de leitura. Não tem o direito de modificar ou eliminar directamente os meus ficheiros físicos.",
-    "ru-RU": "Эта услуга предназначена только для того, чтобы вы могли запрашивать, анализировать и отправлять черновые варианты только для чтения. Вы не имеете права напрямую изменять или удалять мои физические файлы.",
-    "ja-JP": "このサービスは、読み取り専用のクエリ、分析、およびドラフト照合を送信するためのものです。 あなたは私の物理的なファイルを直接変更または削除する権利はありません。",
-    "de-DE": "Dieser Service dient nur zum schreibgeschützten Abfragen, Analysieren und Senden von Sortierentwürfen. Sie haben kein Recht, meine physischen Dateien direkt zu ändern oder zu löschen.",
-    "fr-FR": "Ce service vous permet uniquement d'interroger, d'analyser et de soumettre un brouillon de collation en lecture seule. Vous n'avez pas le droit de modifier ou de supprimer directement mes fichiers physiques.",
-    "ko-KR": "이 서비스는 읽기 전용 쿼리,분석 및 초안 데이터 정렬을 제출하기위한 것입니다. 당신은 직접 내 실제 파일을 수정하거나 삭제할 권리가 없습니다.",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(5374-5417)"],
-    "$id": 39507,
-    "$reviewed": {
-      "ar-EG": "48ede64e",
-      "de-DE": "76277d48",
-      "en-US": "fde0c04f",
-      "es-ES": "67fdff1f",
-      "fr-FR": "e16e0406",
-      "ja-JP": "d1fbd586",
-      "ko-KR": "a3648dd7",
-      "pt-PT": "521de1fb",
-      "ru-RU": "0e04a244"
-    }
-  },
-  "【快速握手与自动发现】": {
-    "en-US": "【Quick handshake and automatic discovery】",
-    "es-ES": "【Apretón de manos rápido y descubrimiento automático】",
-    "ar-EG": "Ake مصافحة سريعة والاكتشاف التلقائي】",
-    "pt-PT": "Aperto de mão rápido e descoberta automática",
-    "ru-RU": "【Быстрое рукопожатие и автоматическое обнаружение】",
-    "ja-JP": "【クイックハンドシェイクと自動発見】",
-    "de-DE": "【Schneller Händedruck und automatische Erkennung】",
-    "fr-FR": "【Poignée de main rapide et découverte automatique】",
-    "ko-KR": "【빠른 핸드셰이크 및 자동 검색】",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(5423-5438)"],
-    "$id": 39508,
-    "$reviewed": {
-      "ar-EG": "1db8f69a",
-      "de-DE": "2f0902fb",
-      "en-US": "2752f834",
-      "es-ES": "65f72666",
-      "fr-FR": "d628a50a",
-      "ja-JP": "125516d0",
-      "ko-KR": "e3c73426",
-      "pt-PT": "f26083de",
-      "ru-RU": "a5161a58"
-    }
-  },
-  "请首先请求以下接口完成连通测试，并获取全部实时可用的接口路径与参数说明：": {
-    "en-US": "Please first request the following interfaces to complete the connectivity test, and obtain all the real-time available interface paths and parameter descriptions：",
-    "es-ES": "Solicite primero las siguientes interfaces para completar la prueba de conectividad y obtenga todas las rutas de interfaz disponibles en tiempo real y descripciones de parámetros：",
-    "ar-EG": "يرجى أولا طلب الواجهات التالية لإكمال اختبار الاتصال ، والحصول على جميع مسارات الواجهة المتاحة في الوقت الفعلي وأوصاف المعلمات：",
-    "pt-PT": "Solicite primeiro as seguintes interfaces para concluir o teste de conectividade e obtenha todos os caminhos de interface e descrições de parâmetros disponíveis em tempo real：",
-    "ru-RU": "Пожалуйста, сначала запросите следующие интерфейсы, чтобы завершить проверку подключения и получить все доступные интерфейсные пути и описания параметров в режиме реального времени：",
-    "ja-JP": "まず、接続テストを完了するために次のインターフェイスを要求し、すべてのリアルタイムで使用可能なインターフェイスパスとパラメータの説明を取得してください。：",
-    "de-DE": "Bitte fordern Sie zuerst die folgenden Schnittstellen an, um den Konnektivitätstest abzuschließen und alle in Echtzeit verfügbaren Schnittstellenpfade und Parameterbeschreibungen zu erhalten：",
-    "fr-FR": "Veuillez d'abord demander les interfaces suivantes pour terminer le test de connectivité et obtenir tous les chemins d'interface et descriptions de paramètres disponibles en temps réel：",
-    "ko-KR": "먼저 다음 인터페이스를 요청하여 연결 테스트를 완료하고 모든 실시간 사용 가능한 인터페이스 경로 및 매개 변수 설명을 얻으십시오：",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(5443-5483)"],
-    "$id": 39509,
-    "$reviewed": {
-      "ar-EG": "68b55079",
-      "de-DE": "ec4489bb",
-      "en-US": "bb2187d7",
-      "es-ES": "d49a30b0",
-      "fr-FR": "b968a792",
-      "ja-JP": "1297f763",
-      "ko-KR": "5d8a2308",
-      "pt-PT": "016eb61b",
-      "ru-RU": "e1c0b501"
-    }
-  },
-  "确认连通后，请回复「已成功连接萤核本地服务」，并简要说明你能如何帮我处理与整理文件。": {
-    "en-US": "After confirming the connection, please reply \"Successfully connected to Firefly local service\" and briefly explain how you can help me process and organize the files.",
-    "es-ES": "Después de confirmar la conexión, responda \"Conectado correctamente al servicio Firefly local\" y explique brevemente cómo puede ayudarme a procesar y organizar los archivos.",
-    "ar-EG": "بعد التأكد من الاتصال، يرجى الرد بـ «تم الاتصال بخدمة Firefly المحلية بنجاح» وشرح كيفية مساعدتي في معالجة الملفات وتنظيمها بإيجاز.",
-    "pt-PT": "Depois de confirmar a conexão, responda \"conectado com sucesso ao Firefly local service\" e explique brevemente como você pode me ajudar a processar e organizar os arquivos.",
-    "ru-RU": "После подтверждения подключения, пожалуйста, ответьте \"Успешно подключено к локальной службе Firefly\" и кратко объясните, как вы можете помочь мне обработать и упорядочить файлы.",
-    "ja-JP": "接続を確認した後、「Firefly local serviceに正常に接続されました」と返信し、ファイルの処理と整理に役立つ方法を簡単に説明してください。",
-    "de-DE": "Nachdem Sie die Verbindung bestätigt haben, antworten Sie bitte \"Erfolgreich mit Firefly Local Service verbunden\" und erklären Sie kurz, wie Sie mir bei der Verarbeitung und Organisation der Dateien helfen können.",
-    "fr-FR": "Après avoir confirmé la connexion, veuillez répondre \"Connecté avec succès au service local principal de Firefly\" et expliquer brièvement comment vous pouvez m'aider à traiter et organiser les fichiers.",
-    "ko-KR": "연결을 확인한 후 «Firefly 로컬 서비스에 성공적으로 연결되었습니다»라고 답변하고 파일 처리 및 정리를 어떻게 도울 수 있는지 간단히 설명해 주세요.",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(5520-5566)"],
-    "$id": 39510,
-    "$reviewed": {
-      "ar-EG": "8aecbffb",
-      "fr-FR": "9fb6a891",
-      "ko-KR": "7ccfe6d5"
-    }
-  },
   "外部 AI 助手连接服务启动失败，请点击重试或展开下方高级诊断": {
     "en-US": "The external AI assistant connection service failed to start, please click retry or expand the advanced diagnostics below",
     "es-ES": "El servicio de conexión del asistente de IA externo no se pudo iniciar, haga clic en reintentar o expanda los diagnósticos avanzados a continuación",
@@ -7498,8 +7247,8 @@
     "fr-FR": "Le service de connexion de l'assistant IA externe n'a pas pu démarrer, veuillez cliquer sur réessayer ou développer les diagnostics avancés ci-dessous",
     "ko-KR": "외부 인공지능 도우미 연결 서비스가 시작되지 않았으므로 재시도를 클릭하거나 아래의 고급 진단을 확장하십시오",
     "$files": [
-      "src/renderer/components/settings/external-api-settings.tsx(6698-6733)",
-      "src/renderer/components/settings/external-api-settings.tsx(7098-7133)"
+      "src/renderer/components/settings/external-api-settings.tsx(7304-7339)",
+      "src/renderer/components/settings/external-api-settings.tsx(7704-7739)"
     ],
     "$id": 39511,
     "$reviewed": {
@@ -7524,7 +7273,7 @@
     "de-DE": "Selbsttest fehlgeschlagen",
     "fr-FR": "Échec de l'autotest",
     "ko-KR": "자체 테스트 실패",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(9305-9313)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(9911-9919)"],
     "$id": 38341,
     "$reviewed": {
       "ar-EG": "50b1fdc3",
@@ -7548,7 +7297,7 @@
     "de-DE": "Die Möglichkeit, Bilder und Dokumenttext zu extrahieren, wurde aktiviert",
     "fr-FR": "La possibilité d'extraire des images et du texte de document a été activée",
     "ko-KR": "그림 및 문서 텍스트를 추출하는 기능이 켜져 있습니다",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(9884-9902)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(10490-10508)"],
     "$id": 39512,
     "$reviewed": {
       "ar-EG": "3aff0637",
@@ -7572,7 +7321,7 @@
     "de-DE": "Fehler beim Öffnen, bitte versuchen Sie es später erneut",
     "fr-FR": "Impossible d'ouvrir, veuillez réessayer plus tard",
     "ko-KR": "열 수 없습니다,나중에 다시 시도하십시오",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(9983-9997)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(10589-10603)"],
     "$id": 39513,
     "$reviewed": {
       "ar-EG": "ec7185c3",
@@ -7596,7 +7345,7 @@
     "de-DE": "Der Dienst läuft",
     "fr-FR": "Le service est en cours d'exécution",
     "ko-KR": "서비스가 실행 중입니다.",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(11213-11222)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(11973-11982)"],
     "$id": 28387,
     "$reviewed": {
       "ar-EG": "a6bef6e6",
@@ -7620,7 +7369,7 @@
     "de-DE": "Startausnahme",
     "fr-FR": "Exception de démarrage",
     "ko-KR": "시작 예외",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(11568-11576)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(12328-12336)"],
     "$id": 39514,
     "$reviewed": {
       "ar-EG": "cb9de4a1",
@@ -7643,7 +7392,7 @@
     "de-DE": "Es schaltet sich ein...",
     "fr-FR": "Il s'allume...",
     "ko-KR": "그것은 켜지고 있습니다...",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(11926-11937)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(12686-12697)"],
     "$id": 39515,
     "$reviewed": {
       "ar-EG": "34e18a1c",
@@ -7667,7 +7416,7 @@
     "de-DE": "Es schließt sich...",
     "fr-FR": "Il ferme...",
     "ko-KR": "닫히고 있어요..",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(12297-12308)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(13057-13068)"],
     "$id": 39516,
     "$reviewed": {
       "ar-EG": "1856f845",
@@ -7691,7 +7440,7 @@
     "de-DE": "Der Dienst ist ruhend",
     "fr-FR": "Le service est en sommeil",
     "ko-KR": "이 서비스는 휴면 상태입니다",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(12605-12614)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(13365-13374)"],
     "$id": 39517,
     "$reviewed": {
       "ar-EG": "e229d3ac",
@@ -7715,7 +7464,7 @@
     "de-DE": "Derzeit ist kein externer Assistent verbunden",
     "fr-FR": "Aucun assistant externe n'est actuellement connecté",
     "ko-KR": "현재 외부 도우미가 연결되어 있지 않습니다",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(12990-13003)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(13750-13763)"],
     "$id": 39518,
     "$reviewed": {
       "ar-EG": "2b9f707b",
@@ -7739,7 +7488,7 @@
     "de-DE": "Bereit zur Bereitschaft (Warten auf die erste Verbindung des KI-Assistenten)",
     "fr-FR": "Prêt à se tenir prêt (en attendant que l'assistant IA se connecte pour la première fois)",
     "ko-KR": "대기 준비(인공 지능 조수가 처음으로 연결할 때까지 대기)",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(13284-13306)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(14044-14066)"],
     "$id": 39519,
     "$reviewed": {
       "ar-EG": "aac0e0ec",
@@ -7763,7 +7512,7 @@
     "de-DE": "Der Assistent kommuniziert aktiv ({0} vor Sekunden)",
     "fr-FR": "L'assistant communique activement (il y a{0} secondes)",
     "ko-KR": "보조자가 적극적으로 의사 소통 중입니다({0}초 전).",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(13661-13680)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(14421-14440)"],
     "$id": 39520,
     "$reviewed": {
       "ar-EG": "04c9024d",
@@ -7787,7 +7536,7 @@
     "de-DE": "Standby im Leerlauf (ungefähr {0} Minuten vor der letzten Kommunikation)",
     "fr-FR": "Veille inactive (environ {0} minutes avant la dernière communication)",
     "ko-KR": "유휴 대기(마지막 통신 약{0}분 전)",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(14005-14028)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(14765-14788)"],
     "$id": 39521,
     "$reviewed": {
       "ar-EG": "8da90d3c",
@@ -7811,7 +7560,7 @@
     "de-DE": "Öffnung der nuklearen Fähigkeiten von Firefly für externe KI-Assistenten",
     "fr-FR": "Ouverture des capacités nucléaires de Firefly à des assistants IA externes",
     "ko-KR": "외부 AI 어시스턴트에 Firefly 기능 개방",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(14956-14977)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(15716-15737)"],
     "$id": 39522,
     "$reviewed": {
       "ar-EG": "b36ac70d",
@@ -7835,7 +7584,7 @@
     "de-DE": "Nach dem Einschalten können Ihre häufig verwendeten externen KI-Assistenten (z. B. Workbuddy, Deepseek, Cursor, Claude und verschiedene Desktop-Agenten) die lokale Dateisuche, das Lesen von Texten, das Umwandeln von Wörtern, das Vorlesen und das Organisieren von Funktionen von Firefly direkt aufrufen. alles läuft lokal auf Ihrem Computer.",
     "fr-FR": "Une fois activé, vos assistants IA externes couramment utilisés (tels que Workbuddy, Deepseek, Cursor, Claude et divers agents de bureau) peuvent directement appeler la recherche de fichiers locaux de Firefly, lire du texte, transformer des mots, lire à haute voix et organiser les capacités, le tout s'exécutant localement sur votre ordinateur.",
     "ko-KR": "활성화하면 자주 사용하는 외부 AI 어시스턴트(Workbuddy, Deepseek, Cursor, Claude 및 각종 데스크톱 에이전트)가 Firefly의 로컬 파일 검색, 텍스트 읽기, 자막 변환, 낭독 및 정리 기능을 컴퓨터 로컬에서 직접 호출할 수 있습니다.",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(15150-15277)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(15910-16037)"],
     "$id": 39828,
     "$reviewed": {
       "ar-EG": "11044afa",
@@ -7852,7 +7601,7 @@
     "de-DE": "Ursache für Startfehler：",
     "fr-FR": "Cause de l'échec du démarrage：",
     "ko-KR": "시작 실패의 원인：",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(16015-16026)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(16775-16786)"],
     "$id": 39524,
     "$reviewed": {
       "ar-EG": "6e306289",
@@ -7876,7 +7625,7 @@
     "de-DE": "Die lokal verfügbaren Kanäle wurden von anderen Programmen gefüllt",
     "fr-FR": "Les chaînes disponibles localement ont été remplies par d'autres programmes",
     "ko-KR": "지역적으로 이용 가능한 채널은 다른 프로그램으로 채워졌습니다.",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(16147-16165)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(16907-16925)"],
     "$id": 39525,
     "$reviewed": {
       "ar-EG": "b9cf8719",
@@ -7900,7 +7649,7 @@
     "de-DE": "Das Schreiben der Konfigurationsdatei für die lokale Verbindung ist blockiert",
     "fr-FR": "L'écriture du fichier de configuration de la connexion locale est bloquée",
     "ko-KR": "로컬 연결 구성 파일 쓰기가 차단됨",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(16268-16284)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(17028-17044)"],
     "$id": 39526,
     "$reviewed": {
       "ar-EG": "15fbcf1c",
@@ -7924,7 +7673,7 @@
     "de-DE": "Der Start des lokalen Dienstes ist blockiert",
     "fr-FR": "Le démarrage du service local est bloqué",
     "ko-KR": "로컬 서비스 시작이 차단됨",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(16310-16322)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(17070-17082)"],
     "$id": 39527,
     "$reviewed": {
       "ar-EG": "b6664130",
@@ -7948,7 +7697,7 @@
     "de-DE": "Wiederholen Sie den Öffnungsversuch",
     "fr-FR": "Réessayer pour ouvrir",
     "ko-KR": "열려면 다시 시도",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(16854-16862)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(17614-17622)"],
     "$id": 39528,
     "$reviewed": {
       "ar-EG": "29577145",
@@ -7972,7 +7721,7 @@
     "de-DE": "Schritt 1: Kopieren Sie das Aufforderungswort mit einem Klick und senden Sie es an Ihren KI-Assistenten",
     "fr-FR": "Étape 1: Copiez le mot d'invite en un clic et envoyez-le à votre assistant IA",
     "ko-KR": "1 단계:한 번의 클릭으로 프롬프트 단어를 복사하여 인공 지능 조수로 보내",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(17413-17439)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(18173-18199)"],
     "$id": 39529,
     "$reviewed": {
       "ar-EG": "2e74fda8",
@@ -7996,7 +7745,7 @@
     "de-DE": "① Kopieren Sie das Eingabeaufforderungswort unten ➔ ② Senden Sie es an Ihren häufig verwendeten KI-Assistenten ➔ ③ Der Assistent stellt automatisch die Verbindung her und beginnt, Ihnen bei der Arbeit zu helfen",
     "fr-FR": "① Copiez les mots d'invite ci-dessous ② ② Envoyez-le à votre assistant IA couramment utilisé ② The L'assistant termine automatiquement la connexion et commence à vous aider à travailler",
     "ko-KR": "①아래 프롬프트 단어 복사②②일반적으로 사용되는 인공 지능 보조자에게 보내기②도우미가 자동으로 연결을 완료하고 작업을 돕기 시작합니다.",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(17557-17608)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(18317-18368)"],
     "$id": 39530,
     "$reviewed": {
       "ar-EG": "91d5c0cc",
@@ -8020,7 +7769,7 @@
     "de-DE": "Das Aufforderungswort wurde kopiert, fügen Sie es einfach direkt ein und senden Sie es an Ihren KI-Assistenten",
     "fr-FR": "Le mot d'invite a été copié, collez-le simplement directement et envoyez-le à votre assistant IA",
     "ko-KR": "프롬프트 단어가 복사되었습니다,그냥 직접 붙여 넣기 및 인공 지능 조수로 보낼 수 있습니다",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(18058-18086)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(18818-18846)"],
     "$id": 39531,
     "$reviewed": {
       "ar-EG": "aee1f803",
@@ -8044,7 +7793,7 @@
     "de-DE": "In die Zwischenablage kopiert",
     "fr-FR": "Copié dans le presse-papiers",
     "ko-KR": "클립보드에 복사됨",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(18422-18433)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(19182-19193)"],
     "$id": 28426,
     "$reviewed": {
       "ar-EG": "1cfaf643",
@@ -8068,7 +7817,7 @@
     "de-DE": "Ein-Klick-Kopierzugriffsaufforderung Word",
     "fr-FR": "Invite d'accès à la copie en un clic word",
     "ko-KR": "원 클릭 복사 액세스 프롬프트 단어",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(18437-18450)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(19197-19210)"],
     "$id": 39532,
     "$reviewed": {
       "ar-EG": "ba932894",
@@ -8092,7 +7841,7 @@
     "de-DE": "Bitte schalten Sie zuerst den Hauptschalter oben ein, und das System generiert automatisch eine dedizierte Eingabeaufforderung für den AI-Assistenten für Sie.",
     "fr-FR": "Veuillez d'abord activer l'interrupteur principal ci-dessus et le système générera automatiquement une invite d'accès dédiée à l'assistant IA pour vous.",
     "ko-KR": "먼저 위의 메인 스위치를 켜십시오,시스템은 자동으로 당신을 위해 전용 인공 지능 보조 액세스 프롬프트를 생성합니다.",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(19149-19187)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(19909-19947)"],
     "$id": 39533,
     "$reviewed": {
       "ar-EG": "d20718eb",
@@ -8116,7 +7865,7 @@
     "de-DE": "Sicherheitsverpflichtung: reiner lokaler Betrieb · nur schreibgeschützt und das Recht, Vorschläge zu organisieren · Ändern oder löschen Sie niemals die physischen Dateien Ihres Computers ohne Genehmigung",
     "fr-FR": "Engagement de sécurité: fonctionnement purement local * uniquement en lecture seule et le droit d'organiser les suggestions · ne modifiez ou ne supprimez jamais les fichiers physiques de votre ordinateur sans autorisation",
     "ko-KR": "보안 약속:순수한 로컬 작업*읽기 전용 및 제안 구성 권한 만·승인없이 컴퓨터의 실제 파일을 수정하거나 삭제하지 마십시오.",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(19649-19698)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(20409-20458)"],
     "$id": 39534,
     "$reviewed": {
       "ar-EG": "7d12432b",
@@ -8140,7 +7889,7 @@
     "de-DE": "Schritt 2: Anzeigen und Entsperren der lokalen Funktionen, die freigegeben werden können",
     "fr-FR": "Étape 2: Affichez et déverrouillez les fonctionnalités locales qui peuvent être partagées",
     "ko-KR": "2 단계:공유 할 수있는 로컬 기능보기 및 잠금 해제",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(20211-20232)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(20971-20992)"],
     "$id": 39535,
     "$reviewed": {
       "ar-EG": "d9f7b26a",
@@ -8164,7 +7913,7 @@
     "de-DE": "Freigeschaltete {0} / {1} Fähigkeiten",
     "fr-FR": "Capacités {0} / {1} déverrouillées",
     "ko-KR": "잠금 해제{0}/{1}능력",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(20334-20355)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(21094-21115)"],
     "$id": 39536,
     "$reviewed": {
       "ar-EG": "db24011f",
@@ -8188,7 +7937,7 @@
     "de-DE": "Die Fähigkeiten, die unten bereitstehen, werden automatisch für Ihren KI-Assistenten geöffnet; Nachdem das Plug-In neu installiert oder die Funktion aktiviert wurde, erkennt der Assistent automatisch neue Fähigkeiten, ohne sie neu konfigurieren zu müssen.",
     "fr-FR": "Les capacités qui sont prêtes ci-dessous seront automatiquement ouvertes à votre assistant IA; une fois le plug-in nouvellement installé ou la fonction activée, l'assistant découvrira automatiquement de nouvelles capacités sans avoir à reconfigurer.",
     "ko-KR": "플러그인이 새로 설치되거나 기능이 켜지면 보조자는 다시 구성하지 않고도 새로운 능력을 자동으로 발견하게 됩니다.",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(20506-20577)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(21266-21337)"],
     "$id": 39537,
     "$reviewed": {
       "ar-EG": "273113b7",
@@ -8216,7 +7965,7 @@
       "src/renderer/components/settings/WorkspaceConfigPanel.tsx(11260-11267)",
       "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(20292-20299)",
       "src/renderer/components/settings/WorkspaceSettingsDialog.tsx(23536-23543)",
-      "src/renderer/components/settings/external-api-settings.tsx(22157-22164)",
+      "src/renderer/components/settings/external-api-settings.tsx(22917-22924)",
       "src/renderer/components/settings/workspace/WorkspaceMaintenanceTab.tsx(14594-14601)"
     ],
     "$id": 23076,
@@ -8242,7 +7991,7 @@
     "de-DE": "Plug-Ins müssen installiert werden",
     "fr-FR": "Besoin d'installer des plug-ins",
     "ko-KR": "플러그인 설치 필요",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(22533-22542)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(23293-23302)"],
     "$id": 39538,
     "$reviewed": {
       "ar-EG": "df94debe",
@@ -8266,7 +8015,7 @@
     "de-DE": "Nicht eingeschaltet",
     "fr-FR": "Pas allumé",
     "ko-KR": "켜지지 않음",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(22872-22879)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(23632-23639)"],
     "$id": 39539,
     "$reviewed": {
       "ar-EG": "674f463c",
@@ -8290,7 +8039,7 @@
     "de-DE": "Gehen Sie installieren",
     "fr-FR": "Allez installer",
     "ko-KR": "설치 이동",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(23655-23662)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(24415-24422)"],
     "$id": 39540,
     "$reviewed": {
       "ar-EG": "ce6b7b79",
@@ -8314,7 +8063,7 @@
     "de-DE": "Mit einem Klick öffnen",
     "fr-FR": "Ouverture en un clic",
     "ko-KR": "원 클릭 열기",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(24211-24219)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(24971-24979)"],
     "$id": 39541,
     "$reviewed": {
       "ar-EG": "fb31ade0",
@@ -8338,7 +8087,7 @@
     "de-DE": "Schritt 3: Erweiterte Verbindungsparameter und Konnektivitätsselbsttest",
     "fr-FR": "Étape 3: Paramètres de connexion avancés et autotest de connectivité",
     "ko-KR": "3 단계:고급 연결 매개 변수 및 연결 자체 테스트",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(24998-25018)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(25758-25778)"],
     "$id": 39542,
     "$reviewed": {
       "ar-EG": "257a67a0",
@@ -8362,7 +8111,7 @@
     "de-DE": "Testen Sie die lokale Verbindung",
     "fr-FR": "Tester la connexion locale",
     "ko-KR": "로컬 연결 테스트",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(26017-26027)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(26777-26787)"],
     "$id": 28404,
     "$reviewed": {
       "ar-EG": "0c40473e",
@@ -8386,7 +8135,7 @@
     "de-DE": "Die lokale Verbindung ist normal!Reaktionszeit: {0} Millisekunden",
     "fr-FR": "La connexion locale est normale!Temps de réponse: {0} millisecondes",
     "ko-KR": "로컬 연결은 정상입니다!응답 시간:{0}밀리 초",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(27918-27940)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(28678-28700)"],
     "$id": 39543,
     "$reviewed": {
       "ar-EG": "d28610b3",
@@ -8410,7 +8159,7 @@
     "de-DE": "Lokaler Verbindungstest fehlgeschlagen: {0}",
     "fr-FR": "Échec du test de connexion locale: {0}",
     "ko-KR": "로컬 연결 테스트 실패:{0}",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(27995-28011)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(28755-28771)"],
     "$id": 39544,
     "$reviewed": {
       "ar-EG": "67198a7b",
@@ -8434,7 +8183,7 @@
     "de-DE": "Verbindung nicht hergestellt",
     "fr-FR": "Connexion non établie",
     "ko-KR": "연결이 설정되지 않았습니다.",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(28043-28052)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(28803-28812)"],
     "$id": 28407,
     "$reviewed": {
       "ar-EG": "78deacc5",
@@ -8458,7 +8207,7 @@
     "de-DE": "Lokale Serviceadresse",
     "fr-FR": "Adresse de service locale",
     "ko-KR": "로컬 서비스 주소",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(28471-28481)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(29231-29241)"],
     "$id": 39545,
     "$reviewed": {
       "ar-EG": "809ff0eb",
@@ -8482,7 +8231,7 @@
     "de-DE": "Kommunikationsanschluss und Laufzeit",
     "fr-FR": "Port de communication et durée de fonctionnement",
     "ko-KR": "통신 포트 및 실행 시간",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(29495-29508)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(30255-30268)"],
     "$id": 39546,
     "$reviewed": {
       "ar-EG": "1d9a2bb3",
@@ -8506,7 +8255,7 @@
     "de-DE": "Nicht zugewiesen",
     "fr-FR": "Non attribué",
     "ko-KR": "할당되지 않음",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(29720-29727)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(30480-30487)"],
     "$id": 28410,
     "$reviewed": {
       "ar-EG": "39931aa3",
@@ -8530,7 +8279,7 @@
     "de-DE": "Ermitteln Sie automatisch den Pfad der Konfigurationsdatei",
     "fr-FR": "Découvrir automatiquement le chemin du fichier de configuration",
     "ko-KR": "구성 파일 경로 자동 검색",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(30547-30561)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(31307-31321)"],
     "$id": 39547,
     "$reviewed": {
       "ar-EG": "f9b2e33d",
@@ -8554,7 +8303,7 @@
     "de-DE": "Nicht lokalisiert",
     "fr-FR": "Non localisé",
     "ko-KR": "찾을 수 없음",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(30714-30721)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(31474-31481)"],
     "$id": 28412,
     "$reviewed": {
       "ar-EG": "99cfcee9",
@@ -8578,7 +8327,7 @@
     "de-DE": "Kopiert",
     "fr-FR": "Copié",
     "ko-KR": "복사됨",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(31376-31383)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(32136-32143)"],
     "$id": 28413,
     "$reviewed": {
       "ar-EG": "3208784f",
@@ -8602,7 +8351,7 @@
     "de-DE": "Pfad kopieren",
     "fr-FR": "Copier le chemin",
     "ko-KR": "경로 복사",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(31387-31395)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(32147-32155)"],
     "$id": 28414,
     "$reviewed": {
       "ar-EG": "7167c3e0",
@@ -8626,7 +8375,7 @@
     "de-DE": "Kumulierte Anzahl von Kooperationen",
     "fr-FR": "Nombre cumulé de collaborations",
     "ko-KR": "누적 협력 수",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(31729-31739)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(32489-32499)"],
     "$id": 39548,
     "$reviewed": {
       "ar-EG": "4b221536",
@@ -8650,7 +8399,7 @@
     "de-DE": "Kürzlich verbundener Assistent",
     "fr-FR": "Assistant récemment connecté",
     "ko-KR": "최근에 연결된 도우미",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(32090-32100)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(32850-32860)"],
     "$id": 39549,
     "$reviewed": {
       "ar-EG": "2c3faabb",
@@ -8675,10 +8424,10 @@
     "fr-FR": "Aucun",
     "ko-KR": "없음",
     "$files": [
-      "src/renderer/components/settings/external-api-settings.tsx(32351-32356)",
-      "src/renderer/components/settings/external-api-settings.tsx(32828-32833)",
-      "src/renderer/components/settings/external-api-settings.tsx(33195-33200)",
-      "src/renderer/components/settings/external-api-settings.tsx(33620-33625)"
+      "src/renderer/components/settings/external-api-settings.tsx(33111-33116)",
+      "src/renderer/components/settings/external-api-settings.tsx(33588-33593)",
+      "src/renderer/components/settings/external-api-settings.tsx(33955-33960)",
+      "src/renderer/components/settings/external-api-settings.tsx(34380-34385)"
     ],
     "$id": 28418,
     "$reviewed": {
@@ -8703,7 +8452,7 @@
     "de-DE": "Kürzlich aufgerufene Funktion",
     "fr-FR": "Fonction récemment appelée",
     "ko-KR": "최근에 호출 된 함수",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(32563-32573)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(33323-33333)"],
     "$id": 39550,
     "$reviewed": {
       "ar-EG": "d20cbb21",
@@ -8727,7 +8476,7 @@
     "de-DE": "Status der letzten Antwort",
     "fr-FR": "Statut de la réponse récente",
     "ko-KR": "최근 응답 상태",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(33040-33050)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(33800-33810)"],
     "$id": 39551,
     "$reviewed": {
       "ar-EG": "d88017f1",
@@ -8751,7 +8500,7 @@
     "de-DE": "Letzter Verbindungsdatensatz",
     "fr-FR": "Dernier enregistrement de connexion",
     "ko-KR": "마지막 연결 레코드",
-    "$files": ["src/renderer/components/settings/external-api-settings.tsx(33567-33577)"],
+    "$files": ["src/renderer/components/settings/external-api-settings.tsx(34327-34337)"],
     "$id": 39552,
     "$reviewed": {
       "ar-EG": "fac278f9",

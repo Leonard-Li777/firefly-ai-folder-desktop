@@ -1465,7 +1465,7 @@
     "fr-FR": "Récupération d'exemple",
     "ko-KR": "복원 예제",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(14375-14383)",
+      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(14449-14457)",
       "src/renderer/components/file-explorer/Organize/index.tsx(49387-49395)"
     ],
     "$id": 8584,
@@ -6347,474 +6347,6 @@
       "ru-RU": "4ae50d30"
     }
   },
-  "以办公文员视角，按以下目录结构整理文档：": {
-    "en-US": "From the perspective of an office clerk, organize documents according to the following directory structure:",
-    "es-ES": "Desde la perspectiva de un empleado de oficina, organice los documentos según la siguiente estructura de directorio:",
-    "ar-EG": "من وجهة نظر موظف المكتب، قم بتنظيم المستندات وفقًا لبنية الدليل التالية:",
-    "pt-PT": "Do ponto de vista de um funcionário de escritório, organize os documentos de acordo com a seguinte estrutura de diretório:",
-    "ru-RU": "С точки зрения офисного клерка организуйте документы в соответствии со следующей структурой каталогов:",
-    "ja-JP": "事務員の観点から、次のディレクトリ構造に従ってドキュメントを整理します。",
-    "de-DE": "Organisieren Sie Dokumente aus Sicht eines Bürokaufmanns nach der folgenden Verzeichnisstruktur:",
-    "fr-FR": "Du point de vue d'un employé de bureau, organisez les documents selon la structure de répertoires suivante :",
-    "ko-KR": "사무원의 관점에서 다음 디렉토리 구조에 따라 문서를 구성합니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(1042-1066)"
-    ],
-    "$id": 38559,
-    "$reviewed": {
-      "ar-EG": "f333bedb",
-      "de-DE": "9f37e1e9",
-      "en-US": "44f60c94",
-      "es-ES": "48385bdb",
-      "fr-FR": "61661857",
-      "ja-JP": "a3a07947",
-      "ko-KR": "c9a34315",
-      "pt-PT": "114b94be",
-      "ru-RU": "a44e0ac5"
-    }
-  },
-  "办公文档": {
-    "en-US": "Office document",
-    "es-ES": "Documento de oficina",
-    "ar-EG": "مستندات المكتب",
-    "pt-PT": "Documentos do Office",
-    "ru-RU": "Офисный документ",
-    "ja-JP": "オフィス文書",
-    "de-DE": "Büro-Dokument",
-    "fr-FR": "Document de bureau",
-    "ko-KR": "오피스 문서",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(1086-1094)"
-    ],
-    "$id": 38560,
-    "$reviewed": {
-      "ar-EG": "b944a1e9",
-      "de-DE": "dd065d82",
-      "en-US": "4dcd8a82",
-      "es-ES": "97a746a6",
-      "fr-FR": "aba7051c",
-      "ja-JP": "32572469",
-      "ko-KR": "6d1262f6",
-      "pt-PT": "18844815",
-      "ru-RU": "b08859a5"
-    }
-  },
-  "行政人事": {
-    "en-US": "Administrative personnel",
-    "es-ES": "Personal administrativo",
-    "ar-EG": "الموظفين الإداريين",
-    "pt-PT": "Pessoal administrativo",
-    "ru-RU": "Административный персонал",
-    "ja-JP": "行政職員",
-    "de-DE": "Verwaltungspersonal",
-    "fr-FR": "Personnel administratif",
-    "ko-KR": "행정직원",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(1110-1118)"
-    ],
-    "$id": 38561,
-    "$reviewed": {
-      "ar-EG": "eaf52bc5",
-      "de-DE": "9fc0326e",
-      "en-US": "f71f5a7f",
-      "es-ES": "5ded7301",
-      "fr-FR": "754cd30a",
-      "ja-JP": "f33bda8b",
-      "ko-KR": "97fe46b6",
-      "pt-PT": "f75df2ca",
-      "ru-RU": "71a1e6e8"
-    }
-  },
-  "考勤记录": {
-    "en-US": "Attendance records",
-    "es-ES": "Registros de asistencia",
-    "ar-EG": "سجلات الحضور",
-    "pt-PT": "Registros de presença",
-    "ru-RU": "Отчеты о посещаемости",
-    "ja-JP": "出席記録",
-    "de-DE": "Anwesenheitslisten",
-    "fr-FR": "Registres de présence",
-    "ko-KR": "출석기록",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(1136-1144)"
-    ],
-    "$id": 38562,
-    "$reviewed": {
-      "ar-EG": "a4ecb078",
-      "de-DE": "42fd54a9",
-      "en-US": "6face610",
-      "es-ES": "31c45bbf",
-      "fr-FR": "0559d971",
-      "ja-JP": "d2152a20",
-      "ko-KR": "00013b95",
-      "pt-PT": "6cb2f551",
-      "ru-RU": "a87ba154"
-    }
-  },
-  "请假审批": {
-    "en-US": "Leave approval",
-    "es-ES": "Dejar aprobación",
-    "ar-EG": "ترك الموافقة",
-    "pt-PT": "Deixar aprovação",
-    "ru-RU": "Оставить одобрение",
-    "ja-JP": "休暇の承認",
-    "de-DE": "Genehmigung hinterlassen",
-    "fr-FR": "Laisser l'approbation",
-    "ko-KR": "승인을 떠나세요",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(1162-1170)"
-    ],
-    "$id": 38563,
-    "$reviewed": {
-      "ar-EG": "9ccbe9ec",
-      "de-DE": "a476c992",
-      "en-US": "8f14675b",
-      "es-ES": "a97e3f77",
-      "fr-FR": "dfcc1471",
-      "ja-JP": "8cf8993d",
-      "ko-KR": "4ee31c7a",
-      "pt-PT": "5b84e289",
-      "ru-RU": "42a404d1"
-    }
-  },
-  "员工档案": {
-    "en-US": "Employee files",
-    "es-ES": "Archivos de empleados",
-    "ar-EG": "ملفات الموظفين",
-    "pt-PT": "Arquivos de funcionários",
-    "ru-RU": "файлы сотрудников",
-    "ja-JP": "従業員ファイル",
-    "de-DE": "Mitarbeiterakten",
-    "fr-FR": "Dossiers des employés",
-    "ko-KR": "직원 파일",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(1188-1196)"
-    ],
-    "$id": 38564,
-    "$reviewed": {
-      "ar-EG": "054953a4",
-      "de-DE": "aeb27333",
-      "en-US": "342a2bfe",
-      "es-ES": "674367b5",
-      "fr-FR": "837c4bb7",
-      "ja-JP": "093e0f8e",
-      "ko-KR": "31413e41",
-      "pt-PT": "01564990",
-      "ru-RU": "e874c4ee"
-    }
-  },
-  "财务报表": {
-    "en-US": "Financial statements",
-    "es-ES": "Estados financieros",
-    "ar-EG": "البيانات المالية",
-    "pt-PT": "Demonstrações financeiras",
-    "ru-RU": "Финансовые отчеты",
-    "ja-JP": "財務諸表",
-    "de-DE": "Jahresabschlüsse",
-    "fr-FR": "États financiers",
-    "ko-KR": "재무제표",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(1212-1220)"
-    ],
-    "$id": 38565,
-    "$reviewed": {
-      "ar-EG": "66b01278",
-      "de-DE": "c874c6e9",
-      "en-US": "0ab66bd4",
-      "es-ES": "b6e0ff08",
-      "fr-FR": "688bd4ed",
-      "ja-JP": "94ac66ff",
-      "ko-KR": "128c11ea",
-      "pt-PT": "453a4fd8",
-      "ru-RU": "5176cfa8"
-    }
-  },
-  "月度报表": {
-    "en-US": "Monthly report",
-    "es-ES": "Informe mensual",
-    "ar-EG": "التقرير الشهري",
-    "pt-PT": "Relatório mensal",
-    "ru-RU": "ежемесячный отчет",
-    "ja-JP": "月報",
-    "de-DE": "Monatsbericht",
-    "fr-FR": "Rapport mensuel",
-    "ko-KR": "월간 보고서",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(1238-1246)"
-    ],
-    "$id": 38566,
-    "$reviewed": {
-      "ar-EG": "a459c202",
-      "de-DE": "26c44292",
-      "en-US": "cd3d97d4",
-      "es-ES": "e5463ecc",
-      "fr-FR": "3123f7de",
-      "ja-JP": "695ce5c5",
-      "ko-KR": "5780aa1d",
-      "pt-PT": "8e697ce2",
-      "ru-RU": "8fbcdcd5"
-    }
-  },
-  "预算审批": {
-    "en-US": "Budget approval",
-    "es-ES": "Aprobación del presupuesto",
-    "ar-EG": "الموافقة على الميزانية",
-    "pt-PT": "Aprovação do orçamento",
-    "ru-RU": "утверждение бюджета",
-    "ja-JP": "予算の承認",
-    "de-DE": "Budgetgenehmigung",
-    "fr-FR": "Approbation du budget",
-    "ko-KR": "예산 승인",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(1264-1272)"
-    ],
-    "$id": 38567,
-    "$reviewed": {
-      "ar-EG": "ca026fdc",
-      "de-DE": "1399bb94",
-      "en-US": "a6c51e80",
-      "es-ES": "11db7d23",
-      "fr-FR": "55fcff6f",
-      "ja-JP": "9c6e181b",
-      "ko-KR": "411e11ca",
-      "pt-PT": "3ce65289",
-      "ru-RU": "e1453dba"
-    }
-  },
-  "发票管理": {
-    "en-US": "Invoice management",
-    "es-ES": "Gestión de facturas",
-    "ar-EG": "إدارة الفاتورة",
-    "pt-PT": "Gestão de faturas",
-    "ru-RU": "Управление счетами",
-    "ja-JP": "請求書管理",
-    "de-DE": "Rechnungsverwaltung",
-    "fr-FR": "Gestion des factures",
-    "ko-KR": "송장 관리",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(1290-1298)"
-    ],
-    "$id": 38568,
-    "$reviewed": {
-      "ar-EG": "e65253d3",
-      "de-DE": "92c719fd",
-      "en-US": "13860312",
-      "es-ES": "8814a303",
-      "fr-FR": "e423e44d",
-      "ja-JP": "159d3219",
-      "ko-KR": "66f4c362",
-      "pt-PT": "106071aa",
-      "ru-RU": "86507a70"
-    }
-  },
-  "合同协议": {
-    "en-US": "Contractual Agreement",
-    "es-ES": "Acuerdo contractual",
-    "ar-EG": "الاتفاقية التعاقدية",
-    "pt-PT": "Acordo Contratual",
-    "ru-RU": "Договорное соглашение",
-    "ja-JP": "契約上の合意",
-    "de-DE": "Vertragsvereinbarung",
-    "fr-FR": "Accord contractuel",
-    "ko-KR": "계약 합의",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(1314-1322)"
-    ],
-    "$id": 38569,
-    "$reviewed": {
-      "ar-EG": "e092fe65",
-      "de-DE": "8c75d02e",
-      "en-US": "49e77cdb",
-      "es-ES": "064c8eda",
-      "fr-FR": "fb1ed49f",
-      "ja-JP": "561e3e96",
-      "ko-KR": "5c398b1d",
-      "pt-PT": "46748486",
-      "ru-RU": "d6dab239"
-    }
-  },
-  "采购合同": {
-    "en-US": "Purchase contract",
-    "es-ES": "Contrato de compra",
-    "ar-EG": "عقد الشراء",
-    "pt-PT": "Contrato de compra",
-    "ru-RU": "договор купли-продажи",
-    "ja-JP": "売買契約書",
-    "de-DE": "Kaufvertrag",
-    "fr-FR": "Contrat d'achat",
-    "ko-KR": "구매 계약",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(1340-1348)"
-    ],
-    "$id": 38570,
-    "$reviewed": {
-      "ar-EG": "2a095525",
-      "de-DE": "87dda01d",
-      "en-US": "1780fc0b",
-      "es-ES": "4bedb7de",
-      "fr-FR": "140fd5aa",
-      "ja-JP": "8d02d6c8",
-      "ko-KR": "32107231",
-      "pt-PT": "4bedb7de",
-      "ru-RU": "9ea2b43a"
-    }
-  },
-  "服务协议": {
-    "en-US": "Service Agreement",
-    "es-ES": "Acuerdo de servicio",
-    "ar-EG": "اتفاقية الخدمة",
-    "pt-PT": "Contrato de serviço",
-    "ru-RU": "Соглашение об оказании услуг",
-    "ja-JP": "サービス契約",
-    "de-DE": "Servicevereinbarung",
-    "fr-FR": "Contrat de service",
-    "ko-KR": "서비스 계약",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(1366-1374)"
-    ],
-    "$id": 38571,
-    "$reviewed": {
-      "ar-EG": "c6299318",
-      "de-DE": "64412986",
-      "en-US": "4ba03903",
-      "es-ES": "38cf8a63",
-      "fr-FR": "e146d1c5",
-      "ja-JP": "1427f3a1",
-      "ko-KR": "c280c259",
-      "pt-PT": "8054efc1",
-      "ru-RU": "f3958618"
-    }
-  },
-  "保密协议": {
-    "en-US": "Confidentiality agreement",
-    "es-ES": "Acuerdo de confidencialidad",
-    "ar-EG": "اتفاقية السرية",
-    "pt-PT": "Acordo de confidencialidade",
-    "ru-RU": "соглашение о конфиденциальности",
-    "ja-JP": "秘密保持契約",
-    "de-DE": "Vertraulichkeitsvereinbarung",
-    "fr-FR": "Accord de confidentialité",
-    "ko-KR": "기밀 유지 계약",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(1392-1400)"
-    ],
-    "$id": 38572,
-    "$reviewed": {
-      "ar-EG": "4a25d8b1",
-      "de-DE": "d62327f7",
-      "en-US": "8e639961",
-      "es-ES": "cce7f312",
-      "fr-FR": "d45b8c3b",
-      "ja-JP": "951085ce",
-      "ko-KR": "1e153fcd",
-      "pt-PT": "a1ad9dc8",
-      "ru-RU": "88638024"
-    }
-  },
-  "会议纪要": {
-    "en-US": "Minutes of the meeting",
-    "es-ES": "Acta de la reunión",
-    "ar-EG": "محضر الاجتماع",
-    "pt-PT": "Acta da reunião",
-    "ru-RU": "Протокол заседания",
-    "ja-JP": "会議議事録",
-    "de-DE": "Protokoll der Sitzung",
-    "fr-FR": "Procès-verbal de la réunion",
-    "ko-KR": "회의록",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(1416-1424)"
-    ],
-    "$id": 38573,
-    "$reviewed": {
-      "ar-EG": "83734b91",
-      "de-DE": "7494af81",
-      "en-US": "b0b02926",
-      "es-ES": "11f27178",
-      "fr-FR": "11389e04",
-      "ja-JP": "9f75ba84",
-      "ko-KR": "2d3206c0",
-      "pt-PT": "d96ca1b7",
-      "ru-RU": "13ec21ed"
-    }
-  },
-  "周会记录": {
-    "en-US": "Weekly meeting minutes",
-    "es-ES": "Actas de reuniones semanales",
-    "ar-EG": "محضر الاجتماع الأسبوعي",
-    "pt-PT": "Atas de reuniões semanais",
-    "ru-RU": "Еженедельные протоколы совещаний",
-    "ja-JP": "週次会議の議事録",
-    "de-DE": "Wöchentliche Sitzungsprotokolle",
-    "fr-FR": "Compte rendu des réunions hebdomadaires",
-    "ko-KR": "주간 회의록",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(1442-1450)"
-    ],
-    "$id": 38574,
-    "$reviewed": {
-      "ar-EG": "3cd011a1",
-      "de-DE": "4f4ec1b7",
-      "en-US": "80c3d588",
-      "es-ES": "0f5feedd",
-      "fr-FR": "b9c3c238",
-      "ja-JP": "3661ff2c",
-      "ko-KR": "666bd88e",
-      "pt-PT": "5e02ca39",
-      "ru-RU": "38083591"
-    }
-  },
-  "项目评审": {
-    "en-US": "Project review",
-    "es-ES": "Revisión del proyecto",
-    "ar-EG": "مراجعة المشروع",
-    "pt-PT": "Revisão do projeto",
-    "ru-RU": "обзор проекта",
-    "ja-JP": "プロジェクトのレビュー",
-    "de-DE": "Projektrezension",
-    "fr-FR": "Examen du projet",
-    "ko-KR": "프로젝트 검토",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(1468-1476)"
-    ],
-    "$id": 38575,
-    "$reviewed": {
-      "ar-EG": "1bf9e9c3",
-      "de-DE": "d996c81b",
-      "en-US": "96032beb",
-      "es-ES": "d54352cd",
-      "fr-FR": "8d8dc7f1",
-      "ja-JP": "c29599f2",
-      "ko-KR": "b32c3e79",
-      "pt-PT": "b7f7cce0",
-      "ru-RU": "65650fe5"
-    }
-  },
-  "年度总结": {
-    "en-US": "Annual summary",
-    "es-ES": "Resumen anual",
-    "ar-EG": "الملخص السنوي",
-    "pt-PT": "Resumo anual",
-    "ru-RU": "Годовое резюме",
-    "ja-JP": "年次概要",
-    "de-DE": "Jährliche Zusammenfassung",
-    "fr-FR": "Sommaire annuel",
-    "ko-KR": "연간 요약",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(1494-1502)"
-    ],
-    "$id": 38576,
-    "$reviewed": {
-      "ar-EG": "0806dbfc",
-      "de-DE": "d30eaf09",
-      "en-US": "4db29e56",
-      "es-ES": "7ce514ba",
-      "fr-FR": "fbe874e5",
-      "ja-JP": "37607af5",
-      "ko-KR": "7464710e",
-      "pt-PT": "0954bddd",
-      "ru-RU": "61c65a24"
-    }
-  },
   "整理方案": {
     "en-US": "Finishing plan",
     "es-ES": "Plan de acabado",
@@ -6826,7 +6358,7 @@
     "fr-FR": "Plan de finition",
     "ko-KR": "마무리 계획",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(4853-4861)"
+      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(4523-4531)"
     ],
     "$id": 21930,
     "$reviewed": {
@@ -6852,8 +6384,8 @@
     "fr-FR": "Plan de finition sur mesure",
     "ko-KR": "주문 끝마무리 계획",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(4873-4884)",
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(8999-9010)"
+      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(4543-4554)",
+      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(9073-9084)"
     ],
     "$id": 21931,
     "$reviewed": {
@@ -6879,8 +6411,8 @@
     "fr-FR": "Importer une structure de répertoires externe générée par l'IA",
     "ko-KR": "외부 AI 생성 디렉터리 구조 가져오기",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(10543-10562)",
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(10627-10646)"
+      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(10617-10636)",
+      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(10701-10720)"
     ],
     "$id": 21811,
     "$reviewed": {
@@ -6906,8 +6438,8 @@
     "fr-FR": "Arborescence de répertoires personnalisée",
     "ko-KR": "사용자 정의 디렉토리 트리",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(10566-10576)",
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(10650-10660)",
+      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(10640-10650)",
+      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(10724-10734)",
       "src/renderer/components/file-explorer/Organize/components/ModeSelectView.tsx(17449-17459)",
       "src/renderer/components/file-explorer/Organize/components/StageBreadcrumb.tsx(3621-3631)",
       "src/renderer/components/file-explorer/Organize/components/StageBreadcrumb.tsx(3789-3799)"
@@ -6936,8 +6468,8 @@
     "fr-FR": "Génération d'IA externe",
     "ko-KR": "외부 인공지능 생성",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(11135-11145)",
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(11216-11226)"
+      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(11209-11219)",
+      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(11290-11300)"
     ],
     "$id": 21933,
     "$reviewed": {
@@ -6962,8 +6494,8 @@
     "fr-FR": "Ce que vous voyez est ce que vous obtenez · Analyse en temps réel",
     "ko-KR": "보이는 대로 얻는다 · 실시간 분석",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(11149-11165)",
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(11230-11246)"
+      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(11223-11239)",
+      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(11304-11320)"
     ],
     "$id": 21813,
     "$reviewed": {
@@ -6989,8 +6521,8 @@
     "fr-FR": "Collez l'arborescence de répertoires Markdown générée par le grand modèle externe, et le côté droit sera analysé en temps réel ; la première ligne prend en charge la reconnaissance automatique avec [nom du répertoire virtuel : xxxx]",
     "ko-KR": "외부 대형 모델에서 생성된 Markdown 디렉터리 트리를 붙여넣으면 오른쪽이 실시간으로 구문 분석됩니다. 첫 번째 줄은 [가상 디렉터리 이름: xxxx]를 사용한 자동 인식을 지원합니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(11459-11541)",
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(11706-11786)"
+      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(11533-11615)",
+      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(11780-11860)"
     ],
     "$id": 21814,
     "$reviewed": {
@@ -7016,8 +6548,8 @@
     "fr-FR": "Écrivez ou collez librement l’arborescence des répertoires au format Markdown. Le côté droit sera analysé et prévisualisé en temps réel. Une fois satisfait, passez au réglage fin.",
     "ko-KR": "디렉토리 트리를 마크다운 형식으로 자유롭게 쓰거나 붙여넣으세요. 오른쪽은 실시간으로 구문 분석되고 미리보기됩니다. 만족스러우면 미세 조정을 입력합니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(11584-11628)",
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(11825-11869)"
+      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(11658-11702)",
+      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(11899-11943)"
     ],
     "$id": 21815,
     "$reviewed": {
@@ -7043,7 +6575,7 @@
     "fr-FR": "Nom du répertoire virtuel",
     "ko-KR": "가상 디렉터리 이름",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(12621-12630)"
+      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(12695-12704)"
     ],
     "$id": 8655,
     "$reviewed": {
@@ -7069,7 +6601,7 @@
     "fr-FR": "Sera utilisé comme nom du dossier physique final",
     "ko-KR": "최종 물리적 폴더의 이름으로 사용됩니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(12862-12879)"
+      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(12936-12953)"
     ],
     "$id": 21817,
     "$reviewed": {
@@ -7095,7 +6627,7 @@
     "fr-FR": "Exemple: Perspective de commis de bureau, intégration administrative, projets de R & D",
     "ko-KR": "예:사무원 관점,행정 통합,연구 개발 프로젝트",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(13085-13107)"
+      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(13159-13181)"
     ],
     "$id": 22074,
     "$reviewed": {
@@ -7121,7 +6653,7 @@
     "fr-FR": "Stratégie d'organisation et arborescence de répertoires Markdown",
     "ko-KR": "구성 전략 및 Markdown 디렉터리 트리",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(13827-13849)"
+      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(13901-13923)"
     ],
     "$id": 21818,
     "$reviewed": {
@@ -7147,7 +6679,7 @@
     "fr-FR": "Effacer",
     "ko-KR": "지우기",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(14844-14850)",
+      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(14918-14924)",
       "src/renderer/components/file-explorer/Organize/components/smart-clustering-view/SmartClusteringControlPanel.tsx(2621-2627)"
     ],
     "$id": 21532,
@@ -7163,58 +6695,6 @@
       "ru-RU": "98b2073e"
     }
   },
-  "请直接粘贴外部AI生成的目录树，首行可写：虚拟目录名称：xxxx\\n- 文件夹1\\n  - 子文件夹A\\n- 文件夹2": {
-    "en-US": "Please directly paste the directory tree generated by external AI. The first line can be written: Virtual directory name: xxxx\\n- Folder 1\\n - Subfolder A\\n- Folder 2",
-    "es-ES": "Pegue directamente el árbol de directorios generado por IA externa. La primera línea se puede escribir: Nombre del directorio virtual: xxxx\\n- Carpeta 1\\n - Subcarpeta A\\n- Carpeta 2",
-    "ar-EG": "يرجى لصق شجرة الدليل التي تم إنشاؤها بواسطة الذكاء الاصطناعي الخارجي مباشرةً. يمكن كتابة السطر الأول: اسم الدليل الظاهري: xxxx\\n- المجلد 1\\n - المجلد الفرعي A\\n- المجلد 2",
-    "pt-PT": "Cole diretamente a árvore de diretórios gerada pela IA externa. A primeira linha pode ser escrita: Nome do diretório virtual: xxxx\\n- Pasta 1\\n - Subpasta A\\n- Pasta 2",
-    "ru-RU": "Пожалуйста, вставьте дерево каталогов, созданное внешним искусственным интеллектом. В первой строке можно написать: Имя виртуального каталога: xxxx\\n- Папка 1\\n - Подпапка A\\n- Папка 2",
-    "ja-JP": "外部AIが生成したディレクトリツリーを直接貼り付けてください。最初の行は次のように記述できます: 仮想ディレクトリ名: xxxx\\n- フォルダー 1\\n - サブフォルダー A\\n- フォルダー 2",
-    "de-DE": "Bitte fügen Sie den von der externen KI generierten Verzeichnisbaum direkt ein. Die erste Zeile kann geschrieben werden: Name des virtuellen Verzeichnisses: xxxx\\n- Ordner 1\\n - Unterordner A\\n- Ordner 2",
-    "fr-FR": "Veuillez coller directement l'arborescence des répertoires générée par l'IA externe. La première ligne peut s'écrire : Nom du répertoire virtuel : xxxx\\n- Dossier 1\\n - Sous-dossier A\\n- Dossier 2",
-    "ko-KR": "외부 AI가 생성한 디렉토리 트리를 직접 붙여넣어주세요. 첫 번째 줄은 다음과 같이 쓸 수 있습니다. 가상 디렉터리 이름: xxxx\\n- 폴더 1\\n - 하위 폴더 A\\n- 폴더 2",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(15312-15404)"
-    ],
-    "$id": 21819,
-    "$reviewed": {
-      "ar-EG": "ae531992",
-      "de-DE": "9a834a39",
-      "en-US": "d83a5a31",
-      "es-ES": "1d424123",
-      "fr-FR": "f971a568",
-      "ja-JP": "e779cdcb",
-      "ko-KR": "5bc9d1af",
-      "pt-PT": "e1ecba48",
-      "ru-RU": "d0dbf9f6"
-    }
-  },
-  "请直接输入或粘贴目录树结构（支持标准 Markdown 列表 - 或 * 与缩进）：\\n- 顶级目录1\\n  - 子目录A\\n- 顶级目录2": {
-    "en-US": "Please enter or paste the directory tree structure directly (supports standard Markdown list - or * and indentation): \\n- Top-level directory 1\\n - Sub-directory A\\n- Top-level directory 2",
-    "es-ES": "Ingrese o pegue la estructura del árbol del directorio directamente (admite la lista Markdown estándar, o * y sangría): \\n- Directorio de nivel superior 1\\n - Subdirectorio A\\n- Directorio de nivel superior 2",
-    "ar-EG": "الرجاء إدخال أو لصق بنية شجرة الدليل مباشرة (يدعم قائمة Markdown القياسية - أو * والمسافة البادئة): \\n- دليل المستوى الأعلى 1\\n - الدليل الفرعي A\\n- دليل المستوى الأعلى 2",
-    "pt-PT": "Insira ou cole a estrutura da árvore de diretórios diretamente (suporta lista Markdown padrão - ou * e recuo): \\n- Diretório de nível superior 1\\n - Subdiretório A\\n- Diretório de nível superior 2",
-    "ru-RU": "Пожалуйста, введите или вставьте древовидную структуру каталогов напрямую (поддерживается стандартный список Markdown - или * и отступы): \\n- Каталог верхнего уровня 1\\n - Подкаталог A\\n- Каталог верхнего уровня 2",
-    "ja-JP": "ディレクトリ ツリー構造を直接入力するか貼り付けてください (標準のマークダウン リスト、または * とインデントをサポート): \\n- 最上位ディレクトリ 1\\n - サブディレクトリ A\\n- 最上位ディレクトリ 2",
-    "de-DE": "Bitte geben Sie die Verzeichnisbaumstruktur direkt ein oder fügen Sie sie ein (unterstützt Standard-Markdown-Liste – oder * und Einrückung): \\n- Verzeichnis der obersten Ebene 1\\n - Unterverzeichnis A\\n- Verzeichnis der obersten Ebene 2",
-    "fr-FR": "Veuillez saisir ou coller directement l'arborescence des répertoires (prend en charge la liste Markdown standard - ou * et l'indentation) : \\n- Répertoire de niveau supérieur 1\\n - Sous-répertoire A\\n- Répertoire de niveau supérieur 2",
-    "ko-KR": "디렉터리 트리 구조를 직접 입력하거나 붙여넣으세요(표준 Markdown 목록 또는 * 및 들여쓰기 지원). \\n- 최상위 디렉터리 1\\n - 하위 디렉터리 A\\n- 최상위 디렉터리 2",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(15459-15562)"
-    ],
-    "$id": 21820,
-    "$reviewed": {
-      "ar-EG": "ed069a0d",
-      "de-DE": "50f16606",
-      "en-US": "4107b340",
-      "es-ES": "2eacc601",
-      "fr-FR": "24faf080",
-      "ja-JP": "0f9e678a",
-      "ko-KR": "f2308c5b",
-      "pt-PT": "99032e77",
-      "ru-RU": "2871aaf0"
-    }
-  },
   "支持 Markdown 列表（- 目录名）、制表符/空格层级缩进，以及树形符号（├ └ │）": {
     "en-US": "Supports Markdown lists (- directory names), tab/space level indentation, and tree symbols (├ └ │)",
     "es-ES": "Admite listas Markdown (- nombres de directorio), sangría a nivel de tabulación/espacio y símbolos de árbol (├ └ │)",
@@ -7226,7 +6706,7 @@
     "fr-FR": "Prend en charge les listes Markdown (- noms de répertoires), l'indentation au niveau des tabulations/espaces et les symboles d'arborescence (├ └ │)",
     "ko-KR": "마크다운 목록(- 디렉터리 이름), 탭/공간 수준 들여쓰기 및 트리 기호(├ └ │) 지원",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(15957-16007)"
+      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(15726-15776)"
     ],
     "$id": 21821,
     "$reviewed": {
@@ -7252,7 +6732,7 @@
     "fr-FR": "Aperçu de l'arborescence des répertoires en direct",
     "ko-KR": "라이브 디렉토리 트리 미리보기",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(16658-16669)"
+      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(16427-16438)"
     ],
     "$id": 21822,
     "$reviewed": {
@@ -7278,7 +6758,7 @@
     "fr-FR": "Total de {count} répertoires",
     "ko-KR": "총 {count} 디렉터리",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(16912-16929)"
+      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(16681-16698)"
     ],
     "$id": 21823,
     "$reviewed": {
@@ -7304,7 +6784,7 @@
     "fr-FR": "L'analyse est prête et vous pouvez procéder à des réglages fins à tout moment.",
     "ko-KR": "분석이 준비되었으며 언제든지 미세 조정을 시작할 수 있습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(17146-17162)"
+      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(16915-16931)"
     ],
     "$id": 21824,
     "$reviewed": {
@@ -7330,7 +6810,7 @@
     "fr-FR": "En attente de la saisie d'un format de répertoire valide",
     "ko-KR": "유효한 디렉터리 형식이 입력될 때까지 기다리는 중",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(17166-17180)"
+      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(16935-16949)"
     ],
     "$id": 21825,
     "$reviewed": {
@@ -7356,7 +6836,7 @@
     "fr-FR": "Aucune structure de répertoire analysée n'est actuellement générée.",
     "ko-KR": "현재 생성된 구문 분석된 디렉터리 구조가 없습니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(18185-18200)"
+      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(17954-17969)"
     ],
     "$id": 21826,
     "$reviewed": {
@@ -7382,7 +6862,7 @@
     "fr-FR": "Veuillez saisir l'arborescence des répertoires au format de liste Markdown (par exemple - répertoire de premier niveau) à gauche, et le contour de l'arborescence sera rendu en temps réel à droite.",
     "ko-KR": "왼쪽에 마크다운 목록 형식(예: 1단계 디렉터리)으로 디렉터리 트리 구조를 입력하면 오른쪽에 트리 개요가 실시간으로 렌더링됩니다.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(18347-18425)"
+      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(18116-18194)"
     ],
     "$id": 21827,
     "$reviewed": {
@@ -7408,7 +6888,7 @@
     "fr-FR": "Analyse syntaxique en temps réel terminée",
     "ko-KR": "실시간 구문 분석 완료",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(19044-19057)"
+      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(18813-18826)"
     ],
     "$id": 21828,
     "$reviewed": {
@@ -7434,7 +6914,7 @@
     "fr-FR": "Veuillez saisir au moins un répertoire valide pour continuer",
     "ko-KR": "계속하려면 유효한 디렉터리를 하나 이상 입력하세요.",
     "$files": [
-      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(19061-19079)"
+      "src/renderer/components/file-explorer/Organize/components/CustomTreeView.tsx(18830-18848)"
     ],
     "$id": 21829,
     "$reviewed": {
@@ -20096,578 +19576,6 @@
       "ko-KR": "05b4f620",
       "pt-PT": "497fd5ec",
       "ru-RU": "b0865d78"
-    }
-  },
-  "以设计师视角，按以下目录结构整理素材文件：": {
-    "en-US": "From a designer's perspective, organize material files according to the following directory structure:",
-    "es-ES": "Desde la perspectiva de un diseñador, organice los archivos de materiales según la siguiente estructura de directorios:",
-    "ar-EG": "من وجهة نظر المصمم، قم بتنظيم ملفات المواد وفقًا لبنية الدليل التالية:",
-    "pt-PT": "Do ponto de vista do designer, organize os arquivos de materiais de acordo com a seguinte estrutura de diretórios:",
-    "ru-RU": "С точки зрения дизайнера организуйте файлы материалов в соответствии со следующей структурой каталогов:",
-    "ja-JP": "デザイナーの観点から見ると、次のディレクトリ構造に従ってマテリアル ファイルを整理します。",
-    "de-DE": "Organisieren Sie Materialdateien aus der Sicht eines Designers gemäß der folgenden Verzeichnisstruktur:",
-    "fr-FR": "Du point de vue du concepteur, organisez les fichiers de matériaux selon la structure de répertoires suivante :",
-    "ko-KR": "디자이너의 관점에서 다음 디렉터리 구조에 따라 재료 파일을 구성합니다.",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(169-194)"
-    ],
-    "$id": 38583,
-    "$reviewed": {
-      "ar-EG": "c1369235",
-      "de-DE": "ed42b909",
-      "en-US": "d67f6802",
-      "es-ES": "0c416788",
-      "fr-FR": "77cb40b3",
-      "ja-JP": "7da68220",
-      "ko-KR": "3590435c",
-      "pt-PT": "a96a50e1",
-      "ru-RU": "9836a350"
-    }
-  },
-  "设计素材库": {
-    "en-US": "Design material library",
-    "es-ES": "Biblioteca de materiales de diseño",
-    "ar-EG": "مكتبة مواد التصميم",
-    "pt-PT": "Biblioteca de materiais de design",
-    "ru-RU": "Библиотека материалов для дизайна",
-    "ja-JP": "デザイン素材ライブラリ",
-    "de-DE": "Design-Materialbibliothek",
-    "fr-FR": "Bibliothèque de matériaux de conception",
-    "ko-KR": "디자인 소재 라이브러리",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(214-223)"
-    ],
-    "$id": 38584,
-    "$reviewed": {
-      "ar-EG": "5decf10c",
-      "de-DE": "abfe8680",
-      "en-US": "fd586bb9",
-      "es-ES": "ebcbca85",
-      "fr-FR": "12af3b13",
-      "ja-JP": "cc2f5bd7",
-      "ko-KR": "4c7f7432",
-      "pt-PT": "b64259e6",
-      "ru-RU": "6120b93c"
-    }
-  },
-  "UI设计": {
-    "en-US": "UI design",
-    "es-ES": "Diseño de interfaz de usuario",
-    "ar-EG": "تصميم واجهة المستخدم",
-    "pt-PT": "Design de interface do usuário",
-    "ru-RU": "Дизайн пользовательского интерфейса",
-    "ja-JP": "UIデザイン",
-    "de-DE": "UI-Design",
-    "fr-FR": "Conception de l'interface utilisateur",
-    "ko-KR": "UI 디자인",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(239-247)"
-    ],
-    "$id": 38585,
-    "$reviewed": {
-      "ar-EG": "0f59ccfc",
-      "de-DE": "0a6220e4",
-      "en-US": "c3758585",
-      "es-ES": "60a4c891",
-      "fr-FR": "595c8696",
-      "ja-JP": "49d4f9be",
-      "ko-KR": "ac145fa3",
-      "pt-PT": "11ed1d36",
-      "ru-RU": "b5601a8e"
-    }
-  },
-  "组件库": {
-    "en-US": "Component library",
-    "es-ES": "Biblioteca de componentes",
-    "ar-EG": "مكتبة المكونات",
-    "pt-PT": "Biblioteca de componentes",
-    "ru-RU": "Библиотека компонентов",
-    "ja-JP": "コンポーネントライブラリ",
-    "de-DE": "Komponentenbibliothek",
-    "fr-FR": "Bibliothèque de composants",
-    "ko-KR": "구성 요소 라이브러리",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(265-272)"
-    ],
-    "$id": 38586,
-    "$reviewed": {
-      "ar-EG": "a0a598aa",
-      "de-DE": "36c6f63e",
-      "en-US": "39d36a74",
-      "es-ES": "d5cce400",
-      "fr-FR": "d894830f",
-      "ja-JP": "f89c119c",
-      "ko-KR": "058380d6",
-      "pt-PT": "d5cce400",
-      "ru-RU": "453e376c"
-    }
-  },
-  "页面模板": {
-    "en-US": "Page template",
-    "es-ES": "Plantilla de página",
-    "ar-EG": "قالب الصفحة",
-    "pt-PT": "Modelo de página",
-    "ru-RU": "Шаблон страницы",
-    "ja-JP": "ページテンプレート",
-    "de-DE": "Seitenvorlage",
-    "fr-FR": "Modèle de page",
-    "ko-KR": "페이지 템플릿",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(290-298)"
-    ],
-    "$id": 38587,
-    "$reviewed": {
-      "ar-EG": "d4c741ce",
-      "de-DE": "63780bbd",
-      "en-US": "e29d4a20",
-      "es-ES": "e2e11bf8",
-      "fr-FR": "0b91a0a6",
-      "ja-JP": "cc9b829e",
-      "ko-KR": "19555ffb",
-      "pt-PT": "46e157a2",
-      "ru-RU": "bb1e6489"
-    }
-  },
-  "图标素材": {
-    "en-US": "Icon material",
-    "es-ES": "Material de icono",
-    "ar-EG": "مادة الأيقونة",
-    "pt-PT": "Material do ícone",
-    "ru-RU": "Материал значка",
-    "ja-JP": "アイコン素材",
-    "de-DE": "Symbolmaterial",
-    "fr-FR": "Matériel d'icône",
-    "ko-KR": "아이콘 소재",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(316-324)"
-    ],
-    "$id": 38588,
-    "$reviewed": {
-      "ar-EG": "fcbc170b",
-      "de-DE": "107794a1",
-      "en-US": "5b82e80c",
-      "es-ES": "b24fb33f",
-      "fr-FR": "3fde0c23",
-      "ja-JP": "d1fab909",
-      "ko-KR": "11251885",
-      "pt-PT": "7a21a6a9",
-      "ru-RU": "e4e1fc70"
-    }
-  },
-  "插画素材": {
-    "en-US": "Illustration material",
-    "es-ES": "Material de ilustración",
-    "ar-EG": "المواد التوضيحية",
-    "pt-PT": "Material de ilustração",
-    "ru-RU": "иллюстративный материал",
-    "ja-JP": "イラスト素材",
-    "de-DE": "Illustrationsmaterial",
-    "fr-FR": "Matériel d'illustration",
-    "ko-KR": "일러스트 소재",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(340-348)"
-    ],
-    "$id": 38589,
-    "$reviewed": {
-      "ar-EG": "da389de0",
-      "de-DE": "580ba251",
-      "en-US": "e1dbcd4a",
-      "es-ES": "82b6e1e3",
-      "fr-FR": "49820fec",
-      "ja-JP": "78f309d4",
-      "ko-KR": "2cf6d59d",
-      "pt-PT": "e726d927",
-      "ru-RU": "108ef1f2"
-    }
-  },
-  "扁平插画": {
-    "en-US": "Flat illustration",
-    "es-ES": "Ilustración plana",
-    "ar-EG": "رسم توضيحي مسطح",
-    "pt-PT": "Ilustração plana",
-    "ru-RU": "плоская иллюстрация",
-    "ja-JP": "フラットイラスト",
-    "de-DE": "Flache Illustration",
-    "fr-FR": "Illustration plate",
-    "ko-KR": "평면 그림",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(366-374)"
-    ],
-    "$id": 38590,
-    "$reviewed": {
-      "ar-EG": "a753fce4",
-      "de-DE": "15566f25",
-      "en-US": "38136bd4",
-      "es-ES": "9e978d9b",
-      "fr-FR": "86f07c31",
-      "ja-JP": "b8f2e974",
-      "ko-KR": "40a1a914",
-      "pt-PT": "af310146",
-      "ru-RU": "f6d8afce"
-    }
-  },
-  "3D插画": {
-    "en-US": "3D illustration",
-    "es-ES": "Ilustración 3D",
-    "ar-EG": "رسم توضيحي ثلاثي الأبعاد",
-    "pt-PT": "Ilustração 3D",
-    "ru-RU": "3D иллюстрация",
-    "ja-JP": "3Dイラスト",
-    "de-DE": "3D-Illustration",
-    "fr-FR": "Illustration 3D",
-    "ko-KR": "3D 일러스트레이션",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(392-400)"
-    ],
-    "$id": 38615,
-    "$reviewed": {
-      "ar-EG": "e35dffec",
-      "de-DE": "40c07ae9",
-      "en-US": "7766e817",
-      "es-ES": "e2961655",
-      "fr-FR": "e7e9d273",
-      "ja-JP": "fde1e12a",
-      "ko-KR": "46919e3e",
-      "pt-PT": "82e2f325",
-      "ru-RU": "c52c368b"
-    }
-  },
-  "手绘风格": {
-    "en-US": "Hand drawn style",
-    "es-ES": "Estilo dibujado a mano",
-    "ar-EG": "أسلوب مرسومة باليد",
-    "pt-PT": "Estilo desenhado à mão",
-    "ru-RU": "рисованный стиль",
-    "ja-JP": "手描きスタイル",
-    "de-DE": "Handgezeichneter Stil",
-    "fr-FR": "Style dessiné à la main",
-    "ko-KR": "손으로 그린 스타일",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(418-426)"
-    ],
-    "$id": 38616,
-    "$reviewed": {
-      "ar-EG": "24530f97",
-      "de-DE": "3ba3f2f3",
-      "en-US": "c2657f54",
-      "es-ES": "6ac81461",
-      "fr-FR": "7ee0916e",
-      "ja-JP": "a3e3abf7",
-      "ko-KR": "5dd551af",
-      "pt-PT": "930057aa",
-      "ru-RU": "ec44eb74"
-    }
-  },
-  "字体资源": {
-    "en-US": "Font resources",
-    "es-ES": "Recursos de fuentes",
-    "ar-EG": "موارد الخطوط",
-    "pt-PT": "Recursos de fontes",
-    "ru-RU": "Ресурсы шрифтов",
-    "ja-JP": "フォントリソース",
-    "de-DE": "Schriftartressourcen",
-    "fr-FR": "Ressources de polices",
-    "ko-KR": "글꼴 리소스",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(442-450)"
-    ],
-    "$id": 38617,
-    "$reviewed": {
-      "ar-EG": "9628e4a8",
-      "de-DE": "81f044ab",
-      "en-US": "fefcb903",
-      "es-ES": "79721317",
-      "fr-FR": "4f9d7cde",
-      "ja-JP": "80fb3730",
-      "ko-KR": "c2482241",
-      "pt-PT": "975bee2c",
-      "ru-RU": "7dbe5cd4"
-    }
-  },
-  "中文字体": {
-    "en-US": "Chinese font",
-    "es-ES": "Fuente china",
-    "ar-EG": "الخط الصيني",
-    "pt-PT": "Fonte chinesa",
-    "ru-RU": "Китайский шрифт",
-    "ja-JP": "中国語フォント",
-    "de-DE": "Chinesische Schriftart",
-    "fr-FR": "Police chinoise",
-    "ko-KR": "중국어 글꼴",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(468-476)"
-    ],
-    "$id": 38618,
-    "$reviewed": {
-      "ar-EG": "76a08519",
-      "de-DE": "523c30d4",
-      "en-US": "cba1609c",
-      "es-ES": "89aec708",
-      "fr-FR": "4505c9bb",
-      "ja-JP": "33b7420d",
-      "ko-KR": "a8cc25bc",
-      "pt-PT": "363de762",
-      "ru-RU": "7d9365dd"
-    }
-  },
-  "英文字体": {
-    "en-US": "English font",
-    "es-ES": "Fuente inglesa",
-    "ar-EG": "الخط الإنجليزي",
-    "pt-PT": "Fonte em inglês",
-    "ru-RU": "Английский шрифт",
-    "ja-JP": "英語フォント",
-    "de-DE": "Englische Schriftart",
-    "fr-FR": "Police anglaise",
-    "ko-KR": "영문폰트",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(494-502)"
-    ],
-    "$id": 38619,
-    "$reviewed": {
-      "ar-EG": "091d9755",
-      "de-DE": "140d9f72",
-      "en-US": "0e1398a9",
-      "es-ES": "80086b8e",
-      "fr-FR": "6cb70c7a",
-      "ja-JP": "beb14e75",
-      "ko-KR": "f9b2c4d8",
-      "pt-PT": "fdef69c9",
-      "ru-RU": "fd723fc6"
-    }
-  },
-  "特殊字体": {
-    "en-US": "Special font",
-    "es-ES": "Fuente especial",
-    "ar-EG": "الخط الخاص",
-    "pt-PT": "Fonte especial",
-    "ru-RU": "специальный шрифт",
-    "ja-JP": "特殊なフォント",
-    "de-DE": "Spezielle Schriftart",
-    "fr-FR": "Police spéciale",
-    "ko-KR": "특수 글꼴",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(520-528)"
-    ],
-    "$id": 38620,
-    "$reviewed": {
-      "ar-EG": "f7421526",
-      "de-DE": "845f5e28",
-      "en-US": "c39dffdd",
-      "es-ES": "ca97740a",
-      "fr-FR": "3e41bd23",
-      "ja-JP": "c3b2cccb",
-      "ko-KR": "8323b2ae",
-      "pt-PT": "9a51ca5a",
-      "ru-RU": "2d5b666b"
-    }
-  },
-  "图片素材": {
-    "en-US": "Picture material",
-    "es-ES": "Material de imagen",
-    "ar-EG": "مادة الصورة",
-    "pt-PT": "Material fotográfico",
-    "ru-RU": "Фотоматериал",
-    "ja-JP": "写真素材",
-    "de-DE": "Bildmaterial",
-    "fr-FR": "Matériel photo",
-    "ko-KR": "그림자료",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(544-552)"
-    ],
-    "$id": 38621,
-    "$reviewed": {
-      "ar-EG": "70685205",
-      "de-DE": "73622b41",
-      "en-US": "279dfa7f",
-      "es-ES": "72edce8f",
-      "fr-FR": "b46ad657",
-      "ja-JP": "3485e93c",
-      "ko-KR": "8840fa19",
-      "pt-PT": "66b79756",
-      "ru-RU": "430554d3"
-    }
-  },
-  "背景图片": {
-    "en-US": "Background image",
-    "es-ES": "Imagen de fondo",
-    "ar-EG": "صورة الخلفية",
-    "pt-PT": "Imagem de fundo",
-    "ru-RU": "фоновое изображение",
-    "ja-JP": "背景画像",
-    "de-DE": "Hintergrundbild",
-    "fr-FR": "Image de fond",
-    "ko-KR": "배경 이미지",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(570-578)"
-    ],
-    "$id": 38622,
-    "$reviewed": {
-      "ar-EG": "4e081930",
-      "de-DE": "d4d0733d",
-      "en-US": "5eb0ff1a",
-      "es-ES": "9c56e841",
-      "fr-FR": "8abc53e3",
-      "ja-JP": "36ca2522",
-      "ko-KR": "68732310",
-      "pt-PT": "167b6f8f",
-      "ru-RU": "65b1d95f"
-    }
-  },
-  "照片素材": {
-    "en-US": "Photo material",
-    "es-ES": "Material fotográfico",
-    "ar-EG": "مادة الصورة",
-    "pt-PT": "Material fotográfico",
-    "ru-RU": "фотоматериал",
-    "ja-JP": "写真素材",
-    "de-DE": "Fotomaterial",
-    "fr-FR": "Matériel photographique",
-    "ko-KR": "사진 자료",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(596-604)"
-    ],
-    "$id": 38623,
-    "$reviewed": {
-      "ar-EG": "70685205",
-      "de-DE": "5f75ee73",
-      "en-US": "f37d844e",
-      "es-ES": "66b79756",
-      "fr-FR": "76d38970",
-      "ja-JP": "3485e93c",
-      "ko-KR": "7f163295",
-      "pt-PT": "66b79756",
-      "ru-RU": "9936a969"
-    }
-  },
-  "纹理贴图": {
-    "en-US": "Texture map",
-    "es-ES": "Mapa de textura",
-    "ar-EG": "خريطة الملمس",
-    "pt-PT": "Mapa de textura",
-    "ru-RU": "текстурная карта",
-    "ja-JP": "テクスチャマップ",
-    "de-DE": "Texturkarte",
-    "fr-FR": "Carte de texture",
-    "ko-KR": "텍스처 맵",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(622-630)"
-    ],
-    "$id": 38624,
-    "$reviewed": {
-      "ar-EG": "cb1de0b1",
-      "de-DE": "94a25c87",
-      "en-US": "631b8fdc",
-      "es-ES": "8ead98af",
-      "fr-FR": "ae939cc1",
-      "ja-JP": "adaf8c7c",
-      "ko-KR": "b7b60b8f",
-      "pt-PT": "8ead98af",
-      "ru-RU": "0d40b370"
-    }
-  },
-  "动效资源": {
-    "en-US": "Animation resources",
-    "es-ES": "Recursos de animación",
-    "ar-EG": "موارد الرسوم المتحركة",
-    "pt-PT": "Recursos de animação",
-    "ru-RU": "Анимационные ресурсы",
-    "ja-JP": "アニメーションリソース",
-    "de-DE": "Animationsressourcen",
-    "fr-FR": "Ressources d'animation",
-    "ko-KR": "애니메이션 리소스",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(646-654)"
-    ],
-    "$id": 38625,
-    "$reviewed": {
-      "ar-EG": "a29e6af6",
-      "de-DE": "61a1fc92",
-      "en-US": "ad916628",
-      "es-ES": "6461b748",
-      "fr-FR": "1d3ba063",
-      "ja-JP": "b3efd5e5",
-      "ko-KR": "fa8d0783",
-      "pt-PT": "c5e92649",
-      "ru-RU": "3bbd3ef2"
-    }
-  },
-  "Lottie动画": {
-    "en-US": "LottieAnimation",
-    "es-ES": "LottieAnimación",
-    "ar-EG": "LottieAnimation",
-    "pt-PT": "LottieAnimação",
-    "ru-RU": "ЛоттиАнимация",
-    "ja-JP": "Lottieアニメーション",
-    "de-DE": "LottieAnimation",
-    "fr-FR": "LottieAnimation",
-    "ko-KR": "Lottie애니메이션",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(672-684)"
-    ],
-    "$id": 38626,
-    "$reviewed": {
-      "ar-EG": "9c92c430",
-      "de-DE": "9c92c430",
-      "en-US": "9c92c430",
-      "es-ES": "f75cb840",
-      "fr-FR": "9c92c430",
-      "ja-JP": "342cb06f",
-      "ko-KR": "08f5fc68",
-      "pt-PT": "d6fad65f",
-      "ru-RU": "edc7d3a4"
-    }
-  },
-  "GIF动图": {
-    "en-US": "GIF animation",
-    "es-ES": "Animación GIF",
-    "ar-EG": "الرسوم المتحركة جيف",
-    "pt-PT": "Animação GIF",
-    "ru-RU": "GIF-анимация",
-    "ja-JP": "GIFアニメーション",
-    "de-DE": "GIF-Animation",
-    "fr-FR": "Animations GIF",
-    "ko-KR": "GIF 애니메이션",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(702-711)"
-    ],
-    "$id": 38627,
-    "$reviewed": {
-      "ar-EG": "9f5d58af",
-      "de-DE": "9cd2c8da",
-      "en-US": "d4a2166b",
-      "es-ES": "e3bf00dc",
-      "fr-FR": "bcf30191",
-      "ja-JP": "34718294",
-      "ko-KR": "53191c74",
-      "pt-PT": "eec8bf64",
-      "ru-RU": "d9539bcb"
-    }
-  },
-  "视频素材": {
-    "en-US": "Video material",
-    "es-ES": "Material de vídeo",
-    "ar-EG": "مواد الفيديو",
-    "pt-PT": "Material de vídeo",
-    "ru-RU": "Видео материал",
-    "ja-JP": "ビデオ素材",
-    "de-DE": "Videomaterial",
-    "fr-FR": "Matériel vidéo",
-    "ko-KR": "영상자료",
-    "$files": [
-      "src/renderer/components/file-explorer/Organize/hooks/organize-state/guidance-prompt.ts(729-737)"
-    ],
-    "$id": 38628,
-    "$reviewed": {
-      "ar-EG": "b768538a",
-      "de-DE": "1cc20bd5",
-      "en-US": "4f0c62e3",
-      "es-ES": "b13e2346",
-      "fr-FR": "17b6f049",
-      "ja-JP": "8798e07f",
-      "ko-KR": "9f8cf75f",
-      "pt-PT": "b13e2346",
-      "ru-RU": "e34c92b0"
     }
   },
   "模型正在切换中，请等待": {

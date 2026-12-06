@@ -81,7 +81,7 @@ export function formatPolicyFieldError(
 ): string {
   switch (code) {
     case 'INVALID_NAMING_PATTERN':
-      return t('命名格式需包含「内容描述」或结构化属性槽位')
+      return t('命名格式不符合规范，请检查非法字符、括号闭合或首尾分隔符')
     case 'PATTERN_TOO_LONG':
       return t('命名格式长度不能超过 200 字')
     case 'TEMPLATE_MISSING_CORE':

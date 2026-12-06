@@ -28,7 +28,46 @@ export const DirectoryPolicyEditorSection: React.FC<DirectoryPolicyEditorSection
   onSaved,
   onOpenImportModal
 }) => {
-  const { t } = useVoerkaI18n(i18nScope)
+  const { t, activeLanguage } = useVoerkaI18n(i18nScope)
+  // 将数据库中可能以中文落盘的内置 {TAG:...}/{META:...} 维度名按当前界面语言实时本地化显示
+  const localizeTemplateSlots = (raw: string): string => {
+    if (!raw) return raw
+    const tagMap: Record<string, string> = {
+      文件类型: t('文件类型'),
+      文件用途: t('文件用途'),
+      内容标签: t('内容标签'),
+      属性: t('属性'),
+      处理状态: t('处理状态'),
+      财务类型: t('财务类型'),
+      文档细分: t('文档细分'),
+      学科领域: t('学科领域'),
+      合同票据细分: t('合同票据细分'),
+      源代码细分: t('源代码细分'),
+      画质等级: t('画质等级'),
+      景别: t('景别'),
+      题材: t('题材'),
+      作者: t('作者'),
+      作品来源: t('作品来源'),
+      地理位置: t('地理位置'),
+      音乐类型: t('音乐类型'),
+      运行平台: t('运行平台'),
+      安全等级: t('安全等级')
+    }
+    const metaMap: Record<string, string> = {
+      版本: t('版本'),
+      分辨率: t('分辨率'),
+      时长: t('时长'),
+      页数: t('页数'),
+      编码: t('编码')
+    }
+    return raw
+      .replace(/\{TAG:([^}]+)\}/g, (full, key: string) =>
+        tagMap[key] ? `{TAG:${tagMap[key]}}` : full
+      )
+      .replace(/\{META:([^}]+)\}/g, (full, key: string) =>
+        metaMap[key] ? `{META:${metaMap[key]}}` : full
+      )
+  }
   const [effectiveConfig, setEffectiveConfig] = useState<DirectoryContextAnalysis | null>(
     contextAnalysis ?? null
   )
@@ -52,7 +91,7 @@ export const DirectoryPolicyEditorSection: React.FC<DirectoryPolicyEditorSection
             const next = eff || contextAnalysis || null
             setEffectiveConfig(next)
             setPatternDraft(next?.namingPattern || '')
-            setTemplateDraft(next?.namingTemplate || '')
+            setTemplateDraft(localizeTemplateSlots(next?.namingTemplate || ''))
             setStrategyDraft(next?.analysisStrategy || '')
             return
           }
@@ -63,7 +102,7 @@ export const DirectoryPolicyEditorSection: React.FC<DirectoryPolicyEditorSection
       if (!cancelled) {
         setEffectiveConfig(contextAnalysis ?? null)
         setPatternDraft(contextAnalysis?.namingPattern || '')
-        setTemplateDraft(contextAnalysis?.namingTemplate || '')
+        setTemplateDraft(localizeTemplateSlots(contextAnalysis?.namingTemplate || ''))
         setStrategyDraft(contextAnalysis?.analysisStrategy || '')
       }
     }
@@ -71,7 +110,7 @@ export const DirectoryPolicyEditorSection: React.FC<DirectoryPolicyEditorSection
     return () => {
       cancelled = true
     }
-  }, [dirPath, contextAnalysis])
+  }, [dirPath, contextAnalysis, activeLanguage])
 
   const refreshEligibleCount = async () => {
     try {
