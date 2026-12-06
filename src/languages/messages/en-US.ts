@@ -2259,7 +2259,6 @@ export default {
   '10919': 'Invitation link copied',
   '10920': 'Copy failed',
   '10922': 'Redemption successful! Added {amount} file analysis credits.',
-  '10923': 'Redemption failed: {error}',
   '10925': 'Redemption request failed',
   '10926': 'Firecores Rules',
   '10928': 'Get Firecores',
@@ -11629,6 +11628,8 @@ export default {
   '35625': 'The local storage is being initialized. Please wait for a while and click Retry.',
   '35626':
     'The verification code sending service is temporarily busy. It is recommended to log in directly using Google or GitHub.',
+  '35639':
+    'The login is successful, but the format of the invitation code is invalid. You can re-enter it in Firefox Rules.',
   '36052': 'UI/UX design library',
   '36059': '03-Design Token and Variables',
   '36063': '03-Illustrations and sticker materials',

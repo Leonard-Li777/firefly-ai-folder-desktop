@@ -2311,7 +2311,6 @@ export default {
   '10920': 'Error al copiar',
   '10922':
     '¡Canje realizado con éxito! Se han añadido {amount} unidades de capacidad de análisis de archivos',
-  '10923': 'Error en el canje: {error}',
   '10925': 'La solicitud de canje ha fallado',
   '10926': 'Reglas de Firecores',
   '10928': 'Consigue Firecores',
@@ -11829,6 +11828,8 @@ export default {
     'El almacenamiento local se está inicializando. Espere un momento y haga clic en Reintentar.',
   '35626':
     'El servicio de envío de códigos de verificación está temporalmente ocupado. Se recomienda iniciar sesión directamente utilizando Google o GitHub.',
+  '35639':
+    'El inicio de sesión se realizó correctamente, pero el formato del código de invitación no es válido. Puede volver a ingresarlo en las Reglas de Firefox.',
   '36052': 'Biblioteca de diseño UI/UX',
   '36059': '03-Token de diseño y variables',
   '36063': '03-Ilustraciones y materiales de pegatinas.',

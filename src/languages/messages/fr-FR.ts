@@ -2319,7 +2319,6 @@ export default {
   '10919': "Lien d'invitation copié",
   '10920': 'Échec de la copie',
   '10922': "Échange réussi ! {amount} crédits d'analyse de fichiers ont été ajoutés",
-  '10923': "Échec de l'échange : {error}",
   '10925': "L'échange a échoué",
   '10926': 'Règles du Firecores',
   '10928': 'Obtenez des Firecores',
@@ -11869,6 +11868,8 @@ export default {
     "Le stockage local est en cours d'initialisation. Veuillez patienter un moment et cliquez sur Réessayer.",
   '35626':
     "Le service d'envoi du code de vérification est temporairement occupé. Il est recommandé de se connecter directement via Google ou GitHub.",
+  '35639':
+    "La connexion est réussie, mais le format du code d'invitation n'est pas valide. Vous pouvez le saisir à nouveau dans les règles de Firefox.",
   '36052': 'Bibliothèque de conception UI/UX',
   '36059': '03-Jeton de conception et variables',
   '36063': "03-Illustrations et matériel d'autocollants",

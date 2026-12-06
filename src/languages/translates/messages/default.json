@@ -9,7 +9,7 @@
     "de-DE": "Der erneute Start ist fehlgeschlagen. Bitte versuchen Sie es später noch einmal",
     "fr-FR": "Échec de la nouvelle tentative de démarrage, veuillez réessayer plus tard",
     "ko-KR": "다시 시작하지 못했습니다. 나중에 다시 시도해 주세요.",
-    "$files": ["src/renderer/App.tsx(13473-13489)", "src/renderer/App.tsx(13604-13620)"],
+    "$files": ["src/renderer/App.tsx(13502-13518)", "src/renderer/App.tsx(13633-13649)"],
     "$id": 35247
   },
   "购买道具需要先登录账号": {
@@ -22,7 +22,7 @@
     "de-DE": "Um Requisiten zu kaufen, müssen Sie sich zunächst bei Ihrem Konto anmelden",
     "fr-FR": "Pour acheter des accessoires, vous devez d'abord vous connecter à votre compte",
     "ko-KR": "소품을 구매하려면 먼저 계정에 로그인해야 합니다.",
-    "$files": ["src/renderer/App.tsx(14073-14088)"],
+    "$files": ["src/renderer/App.tsx(14102-14117)"],
     "$id": 35248
   },
   "部分基础服务启动受阻，您可以点击重试以恢复完整功能。": {
@@ -35,7 +35,7 @@
     "de-DE": "Der Start einiger Basisdienste ist blockiert. Sie können auf „Wiederholen“ klicken, um die volle Funktionalität wiederherzustellen.",
     "fr-FR": "Certains services de base ne peuvent pas démarrer. Vous pouvez cliquer sur Réessayer pour restaurer toutes les fonctionnalités.",
     "ko-KR": "일부 기본 서비스 시작이 차단되었습니다. 재시도를 클릭하면 전체 기능을 복원할 수 있습니다.",
-    "$files": ["src/renderer/App.tsx(42565-42595)"],
+    "$files": ["src/renderer/App.tsx(43168-43198)"],
     "$id": 35249
   },
   "正在重试...": {
@@ -48,7 +48,7 @@
     "de-DE": "Versuche es noch einmal...",
     "fr-FR": "J'essaye à nouveau...",
     "ko-KR": "다시 시도 중...",
-    "$files": ["src/renderer/App.tsx(43013-43024)"],
+    "$files": ["src/renderer/App.tsx(43616-43627)"],
     "$id": 35250,
     "$reviewed": {
       "ar-EG": "451eecba",
@@ -71,7 +71,7 @@
     "de-DE": "Versuchen Sie es jetzt noch einmal",
     "fr-FR": "Réessayez maintenant",
     "ko-KR": "지금 다시 시도해 보세요",
-    "$files": ["src/renderer/App.tsx(43028-43036)"],
+    "$files": ["src/renderer/App.tsx(43631-43639)"],
     "$id": 35251
   },
   "萤核智能文件夹需要访问您的“下载”文件夹以整理和检索文件。": {
