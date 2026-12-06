@@ -93,8 +93,8 @@ export class AutoUpdateService {
   private readonly PROBE_TIMEOUT_MS = 5000
 
   /**
-   * 仅在测试/E2E 环境下允许通过 FIREFLY_UPDATE_FEED_URL 指向本地回环地址（127.0.0.1 / localhost），
-   * 用于差分更新计量服务器端到端验证；生产态或任何非回环 URL 一律拒绝并回退官方 R2_BASE_URL。
+   * 仅在测试/E2E 环境下允许通过 FIREFLY_UPDATE_FEED_URL 指向本地回环地址（严格限定 http://127.0.0.1），
+   * 用于差分更新计量服务器端到端验证；生产态一律静默忽略并回退官方 R2_BASE_URL。
    */
   private resolveLocalFeedOverride(): string | null {
     if (!isTestEnvironment()) {
@@ -106,13 +106,11 @@ export class AutoUpdateService {
     }
     try {
       const parsed = new URL(raw)
-      const isLoopback =
-        parsed.protocol === 'http:' &&
-        (parsed.hostname === '127.0.0.1' || parsed.hostname === 'localhost')
+      const isLoopback = parsed.protocol === 'http:' && parsed.hostname === '127.0.0.1'
       if (!isLoopback) {
         logger.warn(
           LogCategory.SYSTEM,
-          `[AutoUpdater] 拒绝非本地回环的 FIREFLY_UPDATE_FEED_URL: ${raw}`
+          `[AutoUpdater] 拒绝非 127.0.0.1 本地回环的 FIREFLY_UPDATE_FEED_URL: ${raw}`
         )
         return null
       }
@@ -120,6 +118,24 @@ export class AutoUpdateService {
     } catch {
       return null
     }
+  }
+
+  /**
+   * 测试态 Fail-Closed 校验：若测试环境显式设置了 FIREFLY_UPDATE_FEED_URL 但不合法/非 127.0.0.1，
+   * 返回诊断错误码并阻断更新检查，杜绝测试进程静默回退公网官方 R2。
+   */
+  private getInvalidTestFeedOverrideError(): string | null {
+    if (!isTestEnvironment()) {
+      return null
+    }
+    const raw = (process.env.FIREFLY_UPDATE_FEED_URL || '').trim()
+    if (!raw) {
+      return null
+    }
+    if (this.resolveLocalFeedOverride()) {
+      return null
+    }
+    return `INVALID_TEST_FEED_URL: 测试态 FIREFLY_UPDATE_FEED_URL 非法或非 http://127.0.0.1 回环地址 (${raw})`
   }
 
   private resolveR2BaseUrl(): string {
@@ -304,9 +320,10 @@ export class AutoUpdateService {
 
   private async initializeUpdaterAsync(): Promise<void> {
     const updater = await this.getAutoUpdater()
-    // 配置 electron-updater 基础选项
+    const loopbackActive = Boolean(this.resolveLocalFeedOverride())
+    // 配置 electron-updater 基础选项（单点赋值：生产态保持 true，回环测试态强制 false 防止退出时触发覆盖安装）
     updater.autoDownload = false // 静默发现后由状态机控制下载
-    updater.autoInstallOnAppQuit = true // 默认允许用户退出应用时自动应用更新
+    updater.autoInstallOnAppQuit = !loopbackActive
     updater.disableWebInstaller = true
     ;(updater as any).disableDifferentialDownload = !this.allowDifferentialCache
     updater.allowPrerelease = false // 路线 B 硬门禁：严禁正式/测试客户端跨通道消费 -dev 预发布包
@@ -590,6 +607,18 @@ export class AutoUpdateService {
    * 执行一次完整的更新检查流程（供 checkForUpdates 串接，见 A6 并发复用锁）
    */
   private async runCheckForUpdates(manual: boolean): Promise<UpdateState> {
+    const invalidFeedError = this.getInvalidTestFeedOverrideError()
+    if (invalidFeedError) {
+      logger.error(LogCategory.SYSTEM, `[AutoUpdater] ${invalidFeedError}`)
+      this.isChecking = false
+      this.updateState({
+        status: 'error',
+        isMandatory: false,
+        error: invalidFeedError
+      })
+      return this.getState()
+    }
+
     this.isChecking = true
     this.updateState({
       status: 'checking',
@@ -1185,8 +1214,12 @@ export class AutoUpdateService {
       }
     }
 
-    // L2 -> L3: 同源全量失败或网络断流，故障转移至异地双轨备用源（本地回环测试源模式严禁跨网逃逸）
-    if (!this.hasTriedFailover && !this.resolveLocalFeedOverride()) {
+    // L2 -> L3: 同源全量失败或网络断流，故障转移至异地双轨备用源（本地回环或非法测试源模式严禁跨网逃逸）
+    if (
+      !this.hasTriedFailover &&
+      !this.resolveLocalFeedOverride() &&
+      !this.getInvalidTestFeedOverrideError()
+    ) {
       const fallbackTrack: UpdateTrack = this.state.currentTrack === 'r2' ? 'github' : 'r2'
       logger.debug(
         LogCategory.SYSTEM,

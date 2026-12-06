@@ -1,10 +1,20 @@
 name: Release Package E2E Functional Test Pipeline
+run-name: "Release Package E2E (${{ inputs.tag_name || 'latest' }} / ${{ inputs.platform_scope || 'all-platforms' }})"
+
+concurrency:
+  group: e2e-release-test-${{ inputs.tag_name || github.ref }}
+  cancel-in-progress: false
 
 on:
   workflow_dispatch:
     inputs:
       tag_name:
         description: 'Target Release Tag (leave empty for latest release)'
+        required: false
+        default: ''
+        type: string
+      release_sha:
+        description: 'Optional candidate commit SHA passed by release pipeline for summary binding'
         required: false
         default: ''
         type: string
@@ -219,18 +229,28 @@ jobs:
                 // 最小支持本地回环计量源（FIREFLY_UPDATE_FEED_URL）与 E2E updater 监听绑定的基线版本
                 // 早于 v4.0.2 的旧版二进制（如 v4.0.1）在 IS_E2E_TEST=true 下会忽略本地回环源并跳过事件监听，自动跳过防误报红灯
                 const MIN_DIFF_E2E_OLD_VERSION = '4.0.2';
+                // 两步法（V-03）：先按数值 semver 降序取最近正式版（不按资产过滤），杜绝 v4.0.2+ 资产残缺时静默回溯到 v4.0.1
                 const prevOfficial = (allReleases || [])
                   .filter(r => !r.draft && !r.prerelease && r.tag_name !== release.tag_name && compareSemverCore(r.tag_name, release.tag_name) < 0)
-                  .sort((a, b) => compareSemverCore(b.tag_name, a.tag_name))
-                  .find(r => (r.assets || []).some(isWinFullExe));
-                if (prevOfficial && compareSemverCore(prevOfficial.tag_name, MIN_DIFF_E2E_OLD_VERSION) < 0) {
+                  .sort((a, b) => compareSemverCore(b.tag_name, a.tag_name))[0];
+                if (!prevOfficial) {
+                  core.info(`No lower official release found prior to ${release.tag_name}; differential-e2e-windows will skip cleanly.`);
+                  core.setOutput('diff_gate_mode', 'skip_no_prev_release');
+                } else if (compareSemverCore(prevOfficial.tag_name, MIN_DIFF_E2E_OLD_VERSION) < 0) {
                   core.info(
                     `Previous official release ${prevOfficial.tag_name} is below minimum loopback-capable baseline v${MIN_DIFF_E2E_OLD_VERSION}; skipping differential-e2e-windows until v${MIN_DIFF_E2E_OLD_VERSION}+ becomes official.`
                   );
+                  core.setOutput('old_tag_name', prevOfficial.tag_name);
                   core.setOutput('diff_gate_mode', 'skip_below_baseline');
-                } else if (prevOfficial) {
-                  const oldExe = prevOfficial.assets.find(isWinFullExe);
-                  const oldBlockmap = prevOfficial.assets.find(
+                } else {
+                  const oldExe = (prevOfficial.assets || []).find(isWinFullExe);
+                  if (!oldExe) {
+                    core.setFailed(
+                      `Fail-Closed: 最近正式版 ${prevOfficial.tag_name} (>= v${MIN_DIFF_E2E_OLD_VERSION}) 缺失完整 Windows .exe 母包，拒绝静默回溯更旧版本`
+                    );
+                    return;
+                  }
+                  const oldBlockmap = (prevOfficial.assets || []).find(
                     a => a.name.toLowerCase() === `${oldExe.name.toLowerCase()}.blockmap`
                   );
                   core.info(`Auto-resolved previous official release for Diff E2E: ${prevOfficial.tag_name} (${oldExe.name})`);
@@ -241,9 +261,6 @@ jobs:
                   if (oldBlockmap) {
                     core.setOutput('old_win_blockmap_url', oldBlockmap.browser_download_url);
                   }
-                } else {
-                  core.info(`No lower official release found prior to ${release.tag_name}; differential-e2e-windows will skip cleanly.`);
-                  core.setOutput('diff_gate_mode', 'skip_no_prev_release');
                 }
               } catch (e) {
                 core.setFailed(`Fail-Closed: 无法解析上一正式版用于差分升级门禁: ${e.message}`);
@@ -371,6 +388,8 @@ jobs:
   e2e-windows:
     name: E2E Test Windows (x64)
     needs: resolve-release
+    env:
+      E2E_AUTH_MODE: gate-only
     if: |
       needs.resolve-release.outputs.win_exe_url != '' &&
       (github.event_name == 'release' || github.event.inputs.platform_scope == 'windows-only' || github.event.inputs.platform_scope == 'all-platforms')
@@ -531,6 +550,10 @@ jobs:
   differential-e2e-windows:
     name: Differential Update E2E (Windows)
     needs: resolve-release
+    outputs:
+      range_requests: ${{ steps.collect_diff_metrics.outputs.range_requests }}
+      served_bytes: ${{ steps.collect_diff_metrics.outputs.served_bytes }}
+      not_found_count: ${{ steps.collect_diff_metrics.outputs.not_found_count }}
     # 仅当 diff_gate_mode == 'run' 且双版本安装包 URL 齐备时运行；API 异常已在 resolve-release Fail-Closed 阻断
     if: |
       needs.resolve-release.outputs.diff_gate_mode == 'run' &&
@@ -667,6 +690,23 @@ jobs:
         run: |
           npx --prefix pro/tests/e2e/release-pkg playwright test differential-update.spec.ts --config=pro/tests/e2e/release-pkg/config/playwright.release.config.ts
 
+      - name: Export Differential Metering Outputs
+        id: collect_diff_metrics
+        if: always()
+        shell: pwsh
+        run: |
+          $statsPath = "pro/tests/e2e/release-pkg/reports/diff-e2e-diagnostics/meter-stats.json"
+          if (Test-Path $statsPath) {
+            $parsed = Get-Content $statsPath -Raw | ConvertFrom-Json
+            $s = $parsed.stats
+            $rr = if ($null -ne $s.rangeRequests) { $s.rangeRequests } else { "" }
+            $sb = if ($null -ne $s.exeRangeBytesServed) { $s.exeRangeBytesServed } elseif ($null -ne $s.totalBytesServed) { $s.totalBytesServed } else { "" }
+            $nf = if ($null -ne $s.notFoundPaths) { @($s.notFoundPaths).Count } else { "" }
+            "range_requests=$rr" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+            "served_bytes=$sb" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+            "not_found_count=$nf" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          }
+
       - name: Upload Differential E2E Report
         if: always()
         uses: actions/upload-artifact@v4
@@ -681,6 +721,8 @@ jobs:
   e2e-linux-deb:
     name: E2E Test Linux (DEB / Ubuntu)
     needs: resolve-release
+    env:
+      E2E_AUTH_MODE: gate-only
     if: |
       needs.resolve-release.outputs.linux_deb_url != '' &&
       (github.event_name == 'release' || github.event.inputs.platform_scope == 'linux-only' || github.event.inputs.platform_scope == 'all-platforms')
@@ -739,6 +781,7 @@ jobs:
           echo "Detected DEB Architecture: $PKG_ARCH -> Using Docker Platform: $DOCKER_PLATFORM"
 
           docker run --rm --platform "$DOCKER_PLATFORM" --ipc=host --shm-size=2g \
+            -e E2E_AUTH_MODE="${E2E_AUTH_MODE:-gate-only}" \
             -e E2E_INSTALL_BRANCHES="$INSTALL_BRANCHES" \
             -e E2E_OFFLINE_BUNDLE_PATH="$CONTAINER_BUNDLE_PATH" \
             -e E2E_REGION="$E2E_REGION" \
@@ -847,6 +890,8 @@ jobs:
   e2e-linux-rpm:
     name: E2E Test Linux (RPM / Fedora)
     needs: resolve-release
+    env:
+      E2E_AUTH_MODE: gate-only
     if: |
       needs.resolve-release.outputs.linux_rpm_url != '' &&
       (github.event_name == 'release' || github.event.inputs.platform_scope == 'linux-only' || github.event.inputs.platform_scope == 'all-platforms')
@@ -906,6 +951,7 @@ jobs:
           echo "Detected RPM Architecture: $RPM_ARCH -> Using Docker Platform: $DOCKER_PLATFORM"
 
           docker run --rm --platform "$DOCKER_PLATFORM" --ipc=host --shm-size=2g \
+            -e E2E_AUTH_MODE="${E2E_AUTH_MODE:-gate-only}" \
             -e E2E_INSTALL_BRANCHES="$INSTALL_BRANCHES" \
             -e E2E_OFFLINE_BUNDLE_PATH="$CONTAINER_BUNDLE_PATH" \
             -e E2E_REGION="$E2E_REGION" \
@@ -1009,6 +1055,8 @@ jobs:
   e2e-macos-arm64:
     name: E2E Test macOS (ARM64)
     needs: resolve-release
+    env:
+      E2E_AUTH_MODE: gate-only
     if: |
       needs.resolve-release.outputs.mac_arm64_dmg_url != '' &&
       (github.event_name == 'release' || github.event.inputs.platform_scope == 'macos-only' || github.event.inputs.platform_scope == 'all-platforms')
@@ -1138,6 +1186,8 @@ jobs:
   e2e-macos-x64:
     name: E2E Test macOS (Intel x64)
     needs: resolve-release
+    env:
+      E2E_AUTH_MODE: gate-only
     if: |
       needs.resolve-release.outputs.mac_x64_dmg_url != '' &&
       (github.event_name == 'release' || github.event.inputs.platform_scope == 'macos-only' || github.event.inputs.platform_scope == 'all-platforms')
@@ -1642,6 +1692,92 @@ jobs:
           echo "- **离线下载**：亦可在页面底部的 **Artifacts (工件列表)** 区域下载 ZIP 压缩包在本地离线查看。" >> $GITHUB_STEP_SUMMARY
 
   # ==============================================================================
+  # 5.5 Independent Layer 1 Gate Summary Artifact (OOS-02 · v1.6)
+  # ==============================================================================
+  e2e-gate-summary:
+    name: 导出 Layer 1 验收摘要 (e2e-gate-summary.json)
+    needs:
+      [
+        resolve-release,
+        e2e-windows,
+        differential-e2e-windows,
+        e2e-linux-deb,
+        e2e-linux-rpm,
+        e2e-macos-arm64,
+        e2e-macos-x64
+      ]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: 生成 Layer 1 e2e-gate-summary.json
+        shell: bash
+        env:
+          CANDIDATE_TAG: ${{ inputs.tag_name || needs.resolve-release.outputs.tag_name }}
+          CANDIDATE_SHA: ${{ inputs.release_sha }}
+          WORKFLOW_RUN_ID: ${{ github.run_id }}
+          WORKFLOW_SHA: ${{ github.sha }}
+          GATE_RESOLVE_RELEASE: ${{ needs.resolve-release.result }}
+          GATE_WINDOWS: ${{ needs.e2e-windows.result }}
+          GATE_DIFF_WINDOWS: ${{ needs.differential-e2e-windows.result }}
+          GATE_LINUX_DEB: ${{ needs.e2e-linux-deb.result }}
+          GATE_LINUX_RPM: ${{ needs.e2e-linux-rpm.result }}
+          GATE_MACOS_ARM64: ${{ needs.e2e-macos-arm64.result }}
+          GATE_MACOS_X64: ${{ needs.e2e-macos-x64.result }}
+          DIFF_MODE: ${{ needs.resolve-release.outputs.diff_gate_mode }}
+          DIFF_OLD_VERSION: ${{ needs.resolve-release.outputs.old_tag_name }}
+          DIFF_RANGE_REQUESTS: ${{ needs.differential-e2e-windows.outputs.range_requests }}
+          DIFF_SERVED_BYTES: ${{ needs.differential-e2e-windows.outputs.served_bytes }}
+          DIFF_NOT_FOUND_COUNT: ${{ needs.differential-e2e-windows.outputs.not_found_count }}
+        run: |
+          node - << 'EOF'
+          const fs = require('fs');
+          const norm = (v) => (v && String(v).trim() ? String(v).trim() : null);
+          const normNum = (v) => {
+            if (v === undefined || v === null || String(v).trim() === '') return null;
+            const n = Number(v);
+            return Number.isFinite(n) ? n : null;
+          };
+          const summary = {
+            schemaVersion: 1,
+            layer: 'layer1-release-pkg',
+            candidate: {
+              tag: norm(process.env.CANDIDATE_TAG),
+              sha: norm(process.env.CANDIDATE_SHA)
+            },
+            workflow: {
+              runId: norm(process.env.WORKFLOW_RUN_ID),
+              workflowSha: norm(process.env.WORKFLOW_SHA)
+            },
+            gates: {
+              resolveRelease: norm(process.env.GATE_RESOLVE_RELEASE),
+              windows: norm(process.env.GATE_WINDOWS),
+              differentialWindows: norm(process.env.GATE_DIFF_WINDOWS),
+              linuxDeb: norm(process.env.GATE_LINUX_DEB),
+              linuxRpm: norm(process.env.GATE_LINUX_RPM),
+              macosArm64: norm(process.env.GATE_MACOS_ARM64),
+              macosX64: norm(process.env.GATE_MACOS_X64)
+            },
+            diff: {
+              mode: norm(process.env.DIFF_MODE),
+              oldVersion: norm(process.env.DIFF_OLD_VERSION),
+              rangeRequests: normNum(process.env.DIFF_RANGE_REQUESTS),
+              servedBytes: normNum(process.env.DIFF_SERVED_BYTES),
+              notFoundCount: normNum(process.env.DIFF_NOT_FOUND_COUNT)
+            }
+          };
+          fs.writeFileSync('e2e-gate-summary.json', JSON.stringify(summary, null, 2) + '\n', 'utf8');
+          console.log(JSON.stringify(summary, null, 2));
+          EOF
+
+      - name: 上传 Layer 1 e2e-gate-summary.json
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: layer1-e2e-gate-summary
+          path: e2e-gate-summary.json
+          retention-days: 30
+
+  # ==============================================================================
   # 6. Trigger Marketing Website Deployment (EdgeOne CN + Cloudflare INTL)
   # ==============================================================================
   trigger-marketing-deploy:
@@ -1657,6 +1793,10 @@ jobs:
         e2e-macos-x64
       ]
     if: |
+      always() &&
+      !cancelled() &&
+      inputs.skip_marketing_deploy == false &&
+      needs.resolve-release.result == 'success' &&
       needs.e2e-windows.result == 'success' &&
       (needs.differential-e2e-windows.result == 'success' || (needs.differential-e2e-windows.result == 'skipped' && (needs.resolve-release.outputs.diff_gate_mode == 'skip_below_baseline' || needs.resolve-release.outputs.diff_gate_mode == 'skip_no_prev_release'))) &&
       needs.e2e-linux-deb.result == 'success' &&
@@ -1666,7 +1806,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: 触发根仓库官网发版工作流 (deploy-marketing.yml)
-        if: inputs.skip_marketing_deploy != true
         uses: actions/github-script@v7
         env:
           TARGET_TAG: ${{ needs.resolve-release.outputs.tag_name }}
