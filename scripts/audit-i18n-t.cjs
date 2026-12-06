@@ -482,6 +482,47 @@ function inspectTsFile(filePath) {
         if (!hasLineDisable(lineNum, true)) {
           addFinding('DYNAMIC_T_ARG', lineNum, callSnippet, classifyDynamicTArg(arg0))
         }
+      } else if (!hasLineDisable(lineNum, false)) {
+        // 规则 5：严禁把多行长文本或超长段落直接塞入普通 t()，必须迁入 @firefly/i18n-content
+        const literalText = arg0.text || ''
+        if ((literalText.includes('\n') && literalText.length >= 40) || literalText.length >= 120) {
+          addFinding(
+            'LONG_PARAGRAPH_IN_T',
+            lineNum,
+            callSnippet,
+            '大段多行或超长文本（>=120字或含多行）禁止直接传入 t()，请抽取至 apps/desktop/pro/packages/i18n-content 管理',
+            true
+          )
+        }
+      }
+    }
+
+    // 规则 6：禁止拆句调用多个 t() 后用 join('\n') 硬拼长段文本
+    if (
+      ts.isCallExpression(node) &&
+      ts.isPropertyAccessExpression(node.expression) &&
+      node.expression.name.text === 'join' &&
+      ts.isArrayLiteralExpression(node.expression.expression) &&
+      node.arguments.length > 0 &&
+      ts.isStringLiteral(node.arguments[0]) &&
+      node.arguments[0].text.includes('\n')
+    ) {
+      const elems = node.expression.expression.elements
+      if (elems.length >= 4) {
+        const arrText = node.expression.expression.getText(sf)
+        const tMatches = arrText.match(/\bt\s*\(/g)
+        if (tMatches && tMatches.length >= 3) {
+          const lineNum = sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1
+          if (!hasLineDisable(lineNum, false)) {
+            addFinding(
+              'CONCAT_T_PARAGRAPH',
+              lineNum,
+              arrText.replace(/\s+/g, ' ').slice(0, 120),
+              '禁止拆句调用多个 t() 后使用 join("\\n") 拼接长段文本，请整体迁入 apps/desktop/pro/packages/i18n-content 管理',
+              true
+            )
+          }
+        }
       }
     }
 
@@ -840,7 +881,9 @@ function runAudit() {
     MISSING_T: 0,
     DYNAMIC_T_ARG: 0,
     STATIC_TOP_LEVEL_T: 0,
-    RUST_UI_CHINESE: 0
+    RUST_UI_CHINESE: 0,
+    LONG_PARAGRAPH_IN_T: 0,
+    CONCAT_T_PARAGRAPH: 0
   }
   const groupedByFile = {}
   for (const f of findings) {
@@ -850,7 +893,7 @@ function runAudit() {
   }
 
   console.log(
-    `⚠️  发现 ${findings.length} 处国际化违规（裸中文: ${countByRule.MISSING_T} | 非法动态 t(): ${countByRule.DYNAMIC_T_ARG} | 顶层静态 t(): ${countByRule.STATIC_TOP_LEVEL_T} | Rust UI 硬编码中文: ${countByRule.RUST_UI_CHINESE}）：\n`
+    `⚠️  发现 ${findings.length} 处国际化违规（裸中文: ${countByRule.MISSING_T} | 非法动态 t(): ${countByRule.DYNAMIC_T_ARG} | 顶层静态 t(): ${countByRule.STATIC_TOP_LEVEL_T} | Rust UI 硬编码中文: ${countByRule.RUST_UI_CHINESE} | 长段落塞入 t(): ${countByRule.LONG_PARAGRAPH_IN_T} | 拆句 t() 拼接长段: ${countByRule.CONCAT_T_PARAGRAPH}）：\n`
   )
 
   for (const [file, items] of Object.entries(groupedByFile)) {

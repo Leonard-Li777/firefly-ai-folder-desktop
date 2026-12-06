@@ -41,10 +41,10 @@ import {
 import { omniClient } from '../../../services/omni-client'
 
 import Database from 'better-sqlite3'
-import { calculateFileFingerprint, normalizeFileExtension } from '@firefly/shared'
+import { calculateFileFingerprint, normalizeFileExtension, loadPromptParagraph } from '@firefly/shared'
 import * as fs from 'fs'
 import * as path from 'path'
-import { t } from '@app/languages'
+import { i18nScope, t } from '@app/languages'
 
 import { WorkspaceDao, FileDao, TagUnitDao, QueueDao, LocalWorkflowDao } from '.././dao'
 import type { AnalysisTaskType } from '.././dao'
@@ -285,10 +285,11 @@ export class DatabaseMigrationMixin extends DatabaseSharedBase {
       const errorMessage = error instanceof Error ? error.message : String(error)
       const backupPath = this.getBackupPath()
 
-      const detail = t(
-        '数据库升级失败\n\n错误原因: {error}\n\n您的原始数据已安全备份到:\n{path}\n\n请尝试重新启动，系统将自动从备份恢复并重新升级。',
-        { error: errorMessage, path: backupPath }
-      )
+      const detail =
+        (await loadPromptParagraph('db-migration-failed-detail', i18nScope.activeLanguage || 'zh-CN', {
+          error: errorMessage,
+          path: backupPath
+        })) || `${t('数据库升级失败')}: ${errorMessage}`
 
       let attempts = 0
       while (BrowserWindow.getAllWindows().length === 0 && attempts < 50) {
@@ -334,9 +335,11 @@ export class DatabaseMigrationMixin extends DatabaseSharedBase {
 
     try {
       const { dialog, BrowserWindow, app } = await import('electron')
-      const message = t(
-        '检测到旧版数据库 (1.x.x)\n\n本应用 2.0 版本不再支持直接从旧版本升级数据库。\n\n请执行以下操作之一：\n1. 先安装并运行 1.3.2 版本完成过渡升级，然后再安装 2.0 版本。\n2. 手动删除旧的数据库文件（firefly-ai-folder.db），重新启动应用以创建全新的 2.2 架构。\n\n应用现在将关闭。'
-      )
+      const message =
+        (await loadPromptParagraph(
+          'db-legacy-version-incompatible-detail',
+          i18nScope.activeLanguage || 'zh-CN'
+        )) || t('数据库版本不兼容')
 
       let attempts = 0
       while (BrowserWindow.getAllWindows().length === 0 && attempts < 50) {

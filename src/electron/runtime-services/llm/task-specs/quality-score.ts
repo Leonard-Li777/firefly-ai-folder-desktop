@@ -6,7 +6,8 @@
  */
 
 import type { TaskSpec, FinishReason } from './types'
-import { extractBalancedJsonObject, GenerativeEngineMode } from '@firefly/shared'
+import { extractBalancedJsonObject, GenerativeEngineMode, loadPromptParagraph } from '@firefly/shared'
+import { i18nScope, t } from '@app/languages'
 
 export interface QualityScoreInput {
   fileName: string
@@ -23,21 +24,26 @@ export const qualityScoreTaskSpec: TaskSpec<QualityScoreInput, QualityScoreOutpu
   taskId: 'quality-score',
   allowedModes: ['cpu', 'local', 'cloud'],
 
-  systemPrompt(mode: GenerativeEngineMode): string {
-    if (mode === 'cpu') {
-      return 'Rate file quality from 1 to 5. Output JSON: {"score": 5}'
-    }
-    return (
-      '你是一个严谨的文件内容质量评估专家。综合评估文件的完整度、规范性与清晰度，给出 1 到 5 分的评分（整数）。\n' +
-      '请严格输出 JSON 格式：\n' +
-      '{\n  "score": 5,\n  "reason": "评分理由"\n}'
-    )
+  async systemPrompt(mode: GenerativeEngineMode): Promise<string> {
+    const lang = i18nScope.activeLanguage || 'zh-CN'
+    const id =
+      mode === 'cpu' ? 'task-spec-quality-score-system-cpu' : 'task-spec-quality-score-system'
+    return (await loadPromptParagraph(id, lang)) || ''
   },
 
-  userPrompt(_mode: GenerativeEngineMode, input: QualityScoreInput): string {
-    const parts = [`文件名: ${input.fileName}`]
-    if (input.contentSnippet) parts.push(`正文摘要: ${input.contentSnippet.slice(0, 300)}`)
-    return parts.join('\n')
+  async userPrompt(_mode: GenerativeEngineMode, input: QualityScoreInput): Promise<string> {
+    const lang = i18nScope.activeLanguage || 'zh-CN'
+    const contentSnippetLine = input.contentSnippet
+      ? `${t('正文摘要')}: ${input.contentSnippet.slice(0, 300)}`
+      : ''
+    return (
+      (
+        await loadPromptParagraph('task-spec-quality-score-user', lang, {
+          fileName: input.fileName,
+          contentSnippetLine
+        })
+      )?.trim() || ''
+    )
   },
 
   async postValidate(rawOutput: string, finishReason: FinishReason): Promise<QualityScoreOutput> {

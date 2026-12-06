@@ -12,6 +12,7 @@ import { Button } from '../../../ui/button'
 import { Input } from '../../../ui/input'
 import { Textarea } from '../../../ui/textarea'
 import { t } from '@app/languages'
+import { useI18nParagraph } from '../../../../hooks/useI18nParagraph'
 import { extractVirtualDirName, parseStrategyToTree, sanitizeDirectoryName } from '../utils/helpers'
 
 export interface CustomTreeViewHandle {
@@ -29,30 +30,6 @@ interface CustomTreeViewProps {
   /** 上报「下一步」按钮可用态，驱动面包屑栏按钮禁用 */
   onCanSubmitChange?: (canSubmit: boolean) => void
 }
-
-/** 构造办公文员视角默认整理策略（按行静态 t() 包裹，确保构建期可提取且语言切换可实时生效） */
-const getDefaultOfficeStrategy = (): string =>
-  [
-    t('以办公文员视角，按以下目录结构整理文档：'),
-    '',
-    `- ${t('办公文档')}`,
-    `  - ${t('行政人事')}`,
-    `    - ${t('考勤记录')}`,
-    `    - ${t('请假审批')}`,
-    `    - ${t('员工档案')}`,
-    `  - ${t('财务报表')}`,
-    `    - ${t('月度报表')}`,
-    `    - ${t('预算审批')}`,
-    `    - ${t('发票管理')}`,
-    `  - ${t('合同协议')}`,
-    `    - ${t('采购合同')}`,
-    `    - ${t('服务协议')}`,
-    `    - ${t('保密协议')}`,
-    `  - ${t('会议纪要')}`,
-    `    - ${t('周会记录')}`,
-    `    - ${t('项目评审')}`,
-    `    - ${t('年度总结')}`
-  ].join('\n')
 
 /** 递归统计目录树中总目录数量 */
 function countDirectories(nodes: VirtualDirectoryNode[]): number {
@@ -160,7 +137,9 @@ export const CustomTreeView = forwardRef<CustomTreeViewHandle, CustomTreeViewPro
     },
     ref
   ) => {
-    const defaultStrategy = getDefaultOfficeStrategy()
+    const defaultStrategy = useI18nParagraph('organize-office-strategy')
+    const externalAiPlaceholder = useI18nParagraph('custom-tree-external-ai-placeholder')
+    const manualPlaceholder = useI18nParagraph('custom-tree-manual-placeholder')
     const defaultFallbackName = workspaceDirectoryPath
       ? `${
           workspaceDirectoryPath
@@ -187,6 +166,16 @@ export const CustomTreeView = forwardRef<CustomTreeViewHandle, CustomTreeViewPro
       }
       return defaultStrategy
     })
+
+    // 若默认办公策略段落异步加载完成且当前尚未填写策略，自动回填
+    useEffect(() => {
+      if (!isExternalAi && !initialStrategy && !strategy && defaultStrategy) {
+        const cached = workspaceDirectoryPath ? getDraftStrategy(workspaceDirectoryPath) : ''
+        if (!cached) {
+          setStrategy(defaultStrategy)
+        }
+      }
+    }, [defaultStrategy, isExternalAi, initialStrategy, strategy, workspaceDirectoryPath])
     const [isDirty, setIsDirty] = useState(() => {
       if (initialStrategy) return true
       if (!isExternalAi && workspaceDirectoryPath) {
@@ -437,15 +426,7 @@ export const CustomTreeView = forwardRef<CustomTreeViewHandle, CustomTreeViewPro
                   <Textarea
                     value={strategy}
                     onChange={e => handleStrategyChange(e.target.value)}
-                    placeholder={
-                      isExternalAi
-                        ? t(
-                            '请直接粘贴外部AI生成的目录树，首行可写：虚拟目录名称：xxxx\n- 文件夹1\n  - 子文件夹A\n- 文件夹2'
-                          )
-                        : t(
-                            '请直接输入或粘贴目录树结构（支持标准 Markdown 列表 - 或 * 与缩进）：\n- 顶级目录1\n  - 子目录A\n- 顶级目录2'
-                          )
-                    }
+                    placeholder={isExternalAi ? externalAiPlaceholder : manualPlaceholder}
                     className="flex-1 w-full p-3 font-mono text-xs leading-relaxed text-foreground bg-transparent resize-none border-0 focus-visible:ring-0 focus-visible:border-0 custom-scrollbar"
                   />
                 </div>

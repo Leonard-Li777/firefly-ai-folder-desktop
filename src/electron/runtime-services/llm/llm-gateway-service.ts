@@ -1038,8 +1038,8 @@ export class LlmGatewayService implements ILlmGatewayService {
     options?: ChatOptions,
     signal?: AbortSignal
   ): Promise<O> {
-    const systemPrompt = taskSpec.systemPrompt('cpu', input)
-    const userPrompt = taskSpec.userPrompt('cpu', input)
+    const systemPrompt = await taskSpec.systemPrompt('cpu', input)
+    const userPrompt = await taskSpec.userPrompt('cpu', input)
     const baseUrl = this.getOmniBaseUrl()
 
     const reqBody: Record<string, unknown> = {
@@ -1457,8 +1457,8 @@ export class LlmGatewayService implements ILlmGatewayService {
     options?: ChatOptions,
     signal?: AbortSignal
   ): Promise<O> {
-    const systemPrompt = taskSpec.systemPrompt('local', input)
-    const userPrompt = taskSpec.userPrompt('local', input)
+    const systemPrompt = await taskSpec.systemPrompt('local', input)
+    const userPrompt = await taskSpec.userPrompt('local', input)
     const data = await this.postLocalChatCompletion(
       {
         messages: [

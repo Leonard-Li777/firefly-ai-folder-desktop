@@ -37,8 +37,10 @@ import {
   readWithWatchdog,
   sleepCancellable,
   SseWatchdogTimeoutError,
-  isTestEnvironment
+  isTestEnvironment,
+  loadPromptParagraph
 } from '@firefly/shared'
+import { i18nScope, t } from '@app/languages'
 import { MagikaFileCategory } from '@firefly/types'
 import { resolveAnalysisTimeoutBudget } from '../analysis-timeout-policy'
 import {
@@ -120,6 +122,7 @@ import {
 import {
   ServeContractCache,
   buildServeContractMismatchDetail,
+  buildServeContractMismatchDetailAsync,
   probeServeContract
 } from './omni-binary-contract'
 import {
@@ -354,7 +357,7 @@ export async function omniProberResolveContractCompatibleExecutable(host: any): 
     }
     if (result.status === 'incompatible') {
       if (!firstMismatchDetail) {
-        firstMismatchDetail = buildServeContractMismatchDetail({
+        firstMismatchDetail = await buildServeContractMismatchDetailAsync({
           exePath: candidate,
           missingOptions: result.missingOptions,
           helpText: result.helpText
@@ -477,43 +480,29 @@ export function omniProberNotifyBinaryMissing(host: any): void {
     }
   }
 
-  const detail = [
-    '检索式引擎组件缺失，文件分析能力受限',
-    '',
-    '缺失的文件：',
-    exePath,
-    '',
-    '建议按以下顺序处理：',
-    '1. 打开杀毒软件的「隔离区 / 恢复区」，找到 firefly-omni.exe 并恢复；',
-    '2. 将上面的组件目录加入杀毒软件白名单（信任区）；',
-    '3. 若文件已无法恢复，请重新安装或修复安装本应用。',
-    '',
-    '本应用不会自动下载该组件。修复后无需重启，约 1 分钟内会自动恢复。'
-  ].join('\n')
-
   host.binaryMissingNotified = true
-  try {
-    const shown = dialog?.showMessageBox({
-      type: 'warning',
-      title: '检索式引擎组件缺失',
-      message: '检索式引擎组件缺失，文件分析能力受限',
-      detail,
-      buttons: ['打开组件目录', '知道了'],
-      defaultId: 0,
-      cancelId: 1,
-      noLink: true
+  const lang = i18nScope.activeLanguage || 'zh-CN'
+  void loadPromptParagraph('omni-binary-missing-detail', lang, { exePath })
+    .then(loadedDetail => {
+      const detail = loadedDetail || exePath
+      return dialog?.showMessageBox({
+        type: 'warning',
+        title: t('检索式引擎组件缺失'),
+        message: t('检索式引擎组件缺失，文件分析能力受限'),
+        detail,
+        buttons: [t('打开组件目录'), t('知道了')],
+        defaultId: 0,
+        cancelId: 1,
+        noLink: true
+      })
     })
-    void shown
-      ?.then?.((result: any) => {
-        if (result?.response !== 0) return
-        const target = dirState === 'exists' && omniDir ? omniDir : baseDir
-        if (!target) return
-        void shell?.openPath?.(target)
-      })
-      ?.catch?.(() => {
-        host.binaryMissingNotified = false
-      })
-  } catch (err: any) {
-    host.binaryMissingNotified = false
-  }
+    .then((result: any) => {
+      if (result?.response !== 0) return
+      const target = dirState === 'exists' && omniDir ? omniDir : baseDir
+      if (!target) return
+      void shell?.openPath?.(target)
+    })
+    .catch(() => {
+      host.binaryMissingNotified = false
+    })
 }

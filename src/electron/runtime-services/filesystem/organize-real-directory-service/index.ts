@@ -6,11 +6,11 @@ import {
   OrganizeStatistics
 } from '@firefly/types/organize-types'
 import { FileInfoForAI, SavedVirtualDirectory } from '@firefly/types'
-import { LogCategory, logger } from '@firefly/shared'
+import { LogCategory, logger, loadPromptParagraph } from '@firefly/shared'
 import { getPlatform } from '@firefly/shared/utils/path'
 import { platformAdapter } from '@firefly/electron-llamaIndex-service'
 
-import { t } from '@app/languages'
+import { i18nScope, t } from '@app/languages'
 import Database from 'better-sqlite3'
 import { promises as fsp } from 'node:fs'
 import path from 'node:path'
@@ -301,9 +301,13 @@ export class OrganizeRealDirectoryService {
     _workspaceDirectoryPath: string,
     userInstruction: string = ''
   ): Promise<{ systemPrompt: string; userPrompt: string }> {
+    const lang = i18nScope.activeLanguage || 'zh-CN'
+    const systemPrompt = (await loadPromptParagraph('real-dir-organize-system', lang)) || ''
+    const defaultUserPrompt =
+      (await loadPromptParagraph('real-dir-organize-default-user-prompt', lang)) || ''
     return {
-      systemPrompt: 'You are an AI file organizer.',
-      userPrompt: userInstruction || '请根据文件信息进行目录归类整理'
+      systemPrompt,
+      userPrompt: userInstruction || defaultUserPrompt
     }
   }
 
