@@ -1001,14 +1001,17 @@
     "en-US": "Currently, a lightweight local engine is used. It is recommended that a single prompt word should be shortened to less than 100 words, and only the most core naming or scoring preferences should be written to avoid deviations caused by overly long rules.",
     "es-ES": "Actualmente se utiliza un motor local ligero. Se recomienda acortar una sola palabra pauta a menos de 100 palabras, y solo se deben escribir las preferencias de nomenclatura o puntuación más básicas para evitar desviaciones causadas por reglas demasiado largas.",
     "ar-EG": "حاليا، يتم استخدام محرك محلي خفيف الوزن. من المستحسن أن يتم اختصار الكلمة السريعة الواحدة إلى أقل من 100 كلمة، ويجب كتابة تفضيلات التسمية أو التسجيل الأساسية فقط لتجنب الانحرافات الناجمة عن القواعد الطويلة للغاية.",
-    "pt-PT": "Atualmente, um mecanismo local leve é ​​usado. Recomenda-se que uma única palavra de prompt seja encurtada para menos de 100 palavras, e apenas as preferências mais básicas de nomenclatura ou pontuação sejam escritas para evitar desvios causados ​​por regras excessivamente longas.",
+    "pt-PT": "Atualmente, um mecanismo local leve é usado. Recomenda-se que uma única palavra de prompt seja encurtada para menos de 100 palavras, e apenas as preferências mais básicas de nomenclatura ou pontuação sejam escritas para evitar desvios causados por regras excessivamente longas.",
     "ru-RU": "В настоящее время используется облегченный местный двигатель. Рекомендуется сокращать одно слово подсказки до менее чем 100 слов и записывать только самые основные параметры именования или оценки, чтобы избежать отклонений, вызванных слишком длинными правилами.",
     "ja-JP": "現在、軽量のローカル エンジンが使用されています。 1 つのプロンプト単語は 100 単語未満に短縮し、長すぎるルールによって生じる逸脱を避けるために、最も核となる名前付けまたはスコア設定のみを記述することをお勧めします。",
     "de-DE": "Derzeit wird eine leichte lokale Engine verwendet. Es wird empfohlen, ein einzelnes Eingabeaufforderungswort auf weniger als 100 Wörter zu kürzen und nur die wichtigsten Benennungs- oder Bewertungspräferenzen zu schreiben, um Abweichungen durch zu lange Regeln zu vermeiden.",
     "fr-FR": "Actuellement, un moteur local léger est utilisé. Il est recommandé qu'un seul mot d'invite soit raccourci à moins de 100 mots, et que seules les préférences de dénomination ou de notation les plus essentielles soient écrites pour éviter les écarts causés par des règles trop longues.",
     "ko-KR": "현재는 경량 로컬 엔진이 사용됩니다. 단일 프롬프트 단어는 100 단어 미만으로 줄여야 하며, 지나치게 긴 규칙으로 인해 발생하는 편차를 피하기 위해 가장 핵심적인 이름 지정 또는 채점 기본 설정만 작성하는 것이 좋습니다.",
     "$files": ["src/renderer/components/settings/advanced-ai-prompts-settings.tsx(17016-17094)"],
-    "$id": 34989
+    "$id": 34989,
+    "$reviewed": {
+      "pt-PT": "fd98e404"
+    }
   },
   "当前配置仅针对所选工作目录独立生效；绑定工作流时自动继承工作流默认提示词，修改后可随时一键恢复默认。": {
     "en-US": "The current configuration only takes effect independently for the selected working directory; the default prompt word of the workflow is automatically inherited when binding the workflow, and can be restored to the default with one click at any time after modification.",
@@ -2844,30 +2847,45 @@
     "$id": 33320
   },
   "请前往萤核AI引擎下载所需的 AI 模型与计算组件。安装完成后返回此处即可自动就绪，全程本地离线运行，保护数据隐私。": {
-    "en-US": "Please go to Firefly AI ​​Engine to download the required AI models and computing components. After the installation is completed, return here and it will be automatically ready. The entire process will run locally and offline to protect data privacy.",
-    "es-ES": "Vaya a Firefly AI ​​Engine para descargar los modelos de IA y los componentes informáticos necesarios. Una vez completada la instalación, regrese aquí y estará listo automáticamente. Todo el proceso se ejecutará localmente y sin conexión para proteger la privacidad de los datos.",
-    "ar-EG": "يرجى الانتقال إلى Firefly AI ​​Engine لتنزيل نماذج الذكاء الاصطناعي ومكونات الحوسبة المطلوبة. بعد اكتمال التثبيت، ارجع إلى هنا وسيكون جاهزًا تلقائيًا. سيتم تشغيل العملية بأكملها محليًا وبدون اتصال بالإنترنت لحماية خصوصية البيانات.",
-    "pt-PT": "Acesse Firefly AI ​​​​Engine para baixar os modelos de IA e componentes de computação necessários. Após a conclusão da instalação, volte aqui e ele estará automaticamente pronto. Todo o processo será executado localmente e offline para proteger a privacidade dos dados.",
-    "ru-RU": "Пожалуйста, перейдите на Firefly AI ​​Engine, чтобы загрузить необходимые модели искусственного интеллекта и вычислительные компоненты. После завершения установки вернитесь сюда и она будет автоматически готова. Весь процесс будет выполняться локально и автономно для защиты конфиденциальности данных.",
+    "en-US": "Please go to Firefly AI Engine to download the required AI models and computing components. After the installation is completed, return here and it will be automatically ready. The entire process will run locally and offline to protect data privacy.",
+    "es-ES": "Vaya a Firefly AI Engine para descargar los modelos de IA y los componentes informáticos necesarios. Una vez completada la instalación, regrese aquí y estará listo automáticamente. Todo el proceso se ejecutará localmente y sin conexión para proteger la privacidad de los datos.",
+    "ar-EG": "يرجى الانتقال إلى Firefly AI Engine لتنزيل نماذج الذكاء الاصطناعي ومكونات الحوسبة المطلوبة. بعد اكتمال التثبيت، ارجع إلى هنا وسيكون جاهزًا تلقائيًا. سيتم تشغيل العملية بأكملها محليًا وبدون اتصال بالإنترنت لحماية خصوصية البيانات.",
+    "pt-PT": "Acesse Firefly AI Engine para baixar os modelos de IA e componentes de computação necessários. Após a conclusão da instalação, volte aqui e ele estará automaticamente pronto. Todo o processo será executado localmente e offline para proteger a privacidade dos dados.",
+    "ru-RU": "Пожалуйста, перейдите на Firefly AI Engine, чтобы загрузить необходимые модели искусственного интеллекта и вычислительные компоненты. После завершения установки вернитесь сюда и она будет автоматически готова. Весь процесс будет выполняться локально и автономно для защиты конфиденциальности данных.",
     "ja-JP": "Firefly AI Engine にアクセスして、必要な AI モデルとコンピューティング コンポーネントをダウンロードしてください。インストールが完了したら、ここに戻ると自動的に準備が整います。データのプライバシーを保護するために、プロセス全体がローカルおよびオフラインで実行されます。",
-    "de-DE": "Bitte gehen Sie zur Firefly AI ​​Engine, um die erforderlichen KI-Modelle und Computerkomponenten herunterzuladen. Nachdem die Installation abgeschlossen ist, kehren Sie hierher zurück und es ist automatisch bereit. Der gesamte Prozess wird lokal und offline ausgeführt, um den Datenschutz zu schützen.",
-    "fr-FR": "Veuillez vous rendre sur Firefly AI ​​Engine pour télécharger les modèles d'IA et les composants informatiques requis. Une fois l'installation terminée, revenez ici et elle sera automatiquement prête. L'ensemble du processus s'exécutera localement et hors ligne pour protéger la confidentialité des données.",
-    "ko-KR": "필요한 AI 모델과 컴퓨팅 구성요소를 다운로드하려면 Firefly AI ​​Engine으로 이동하세요. 설치가 완료된 후 여기로 돌아오면 자동으로 준비됩니다. 데이터 개인 정보 보호를 위해 전체 프로세스는 로컬 및 오프라인으로 실행됩니다.",
+    "de-DE": "Bitte gehen Sie zur Firefly AI Engine, um die erforderlichen KI-Modelle und Computerkomponenten herunterzuladen. Nachdem die Installation abgeschlossen ist, kehren Sie hierher zurück und es ist automatisch bereit. Der gesamte Prozess wird lokal und offline ausgeführt, um den Datenschutz zu schützen.",
+    "fr-FR": "Veuillez vous rendre sur Firefly AI Engine pour télécharger les modèles d'IA et les composants informatiques requis. Une fois l'installation terminée, revenez ici et elle sera automatiquement prête. L'ensemble du processus s'exécutera localement et hors ligne pour protéger la confidentialité des données.",
+    "ko-KR": "필요한 AI 모델과 컴퓨팅 구성요소를 다운로드하려면 Firefly AI Engine으로 이동하세요. 설치가 완료된 후 여기로 돌아오면 자동으로 준비됩니다. 데이터 개인 정보 보호를 위해 전체 프로세스는 로컬 및 오프라인으로 실행됩니다.",
     "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(44839-44930)"],
-    "$id": 33321
+    "$id": 33321,
+    "$reviewed": {
+      "ar-EG": "24fe43c9",
+      "de-DE": "b77fee79",
+      "en-US": "666986ab",
+      "es-ES": "32a63fca",
+      "fr-FR": "17cfeaee",
+      "ko-KR": "ce9816f4",
+      "pt-PT": "06772257",
+      "ru-RU": "2a25f985"
+    }
   },
   "正在打开萤核AI引擎...": {
-    "en-US": "Opening Firefly AI ​​engine...",
+    "en-US": "Opening Firefly AI engine...",
     "es-ES": "Abriendo el motor Firefly AI...",
-    "ar-EG": "فتح محرك Firefly AI ​​...",
-    "pt-PT": "Abrindo o mecanismo Firefly AI ​​...",
+    "ar-EG": "فتح محرك Firefly AI ...",
+    "pt-PT": "Abrindo o mecanismo Firefly AI ...",
     "ru-RU": "Открытие движка Firefly AI...",
     "ja-JP": "Firefly AIエンジンを開く...",
     "de-DE": "Eröffnung der Firefly AI-Engine...",
     "fr-FR": "Ouverture du moteur Firefly AI...",
     "ko-KR": "잉허 AI 엔진 오픈…",
     "$files": ["src/renderer/components/settings/ai-engine-config-settings.tsx(45813-45830)"],
-    "$id": 33322
+    "$id": 33322,
+    "$reviewed": {
+      "ar-EG": "45cbf6fa",
+      "en-US": "04fb037a",
+      "pt-PT": "cb85a1a6"
+    }
   },
   "已安装模型": {
     "en-US": "Installed Models",
@@ -14708,7 +14726,7 @@
     "ar-EG": "استدعاءات التوليف الذكي لدرجات الجودة والوسوم",
     "pt-PT": "Prompt de geração inteligente de pontuação de qualidade e etiquetas",
     "ru-RU": "Промпты для генерации интеллектуальных оценок качества и меток",
-    "ja-JP": "品質スコアとタグがインテリジェントにプロンプ​​トワードを生成します",
+    "ja-JP": "品質スコアとタグがインテリジェントにプロンプトワードを生成します",
     "de-DE": "Eingabeaufforderungen für intelligente Generierung von Qualitätsbewertungen und Labels",
     "fr-FR": "Prompts pour le score de qualité et la génération intelligente d'étiquettes",
     "ko-KR": "품질 점수 및 태그 스마트 생성 프롬프트",
@@ -14720,6 +14738,7 @@
       "en-US": "c57a1c48",
       "es-ES": "526a979a",
       "fr-FR": "db67996a",
+      "ja-JP": "8747b30a",
       "ko-KR": "fa3793af",
       "pt-PT": "8e7d0560",
       "ru-RU": "41ec7110"

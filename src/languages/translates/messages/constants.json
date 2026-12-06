@@ -353,12 +353,15 @@
     "ar-EG": "جاري المعالجة، يرجى الانتظار.",
     "pt-PT": "Processando, aguarde.",
     "ru-RU": "Обработка, пожалуйста, подождите.",
-    "ja-JP": "処理中です。お待​​ちください。",
+    "ja-JP": "処理中です。お待ちください。",
     "de-DE": "Verarbeitung, bitte warten.",
     "fr-FR": "Traitement en cours, veuillez patienter.",
     "ko-KR": "처리 중입니다. 잠시 기다려 주세요.",
     "$files": ["src/renderer/constants/api-error-i18n.ts(2515-2528)"],
-    "$id": 35744
+    "$id": 35744,
+    "$reviewed": {
+      "ja-JP": "7e42d186"
+    }
   },
   "该认领码已被使用，请在电脑端重新刷新": {
     "en-US": "The claim code has been used, please refresh it on the computer.",

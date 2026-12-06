@@ -11118,8 +11118,8 @@ export default {
     'Click "Start a journey of intelligent file management" in the lower right corner to experience local intelligent file search and organization immediately.',
   '33320': 'For first time use, please install the model and running components first',
   '33321':
-    'Please go to Firefly AI ​​Engine to download the required AI models and computing components. After the installation is completed, return here and it will be automatically ready. The entire process will run locally and offline to protect data privacy.',
-  '33322': 'Opening Firefly AI ​​engine...',
+    'Please go to Firefly AI Engine to download the required AI models and computing components. After the installation is completed, return here and it will be automatically ready. The entire process will run locally and offline to protect data privacy.',
+  '33322': 'Opening Firefly AI engine...',
   '33330': 'Log in with another account',
   '33340': 'Login is being processed, please wait.',
   '33349': 'Login successful!',
@@ -11232,8 +11232,7 @@ export default {
   '33561': 'New files are automatically classified according to this structure',
   '33562': 'Rearrange by preference',
   '33563': 'Undo optimization',
-  '33564':
-    'Please enable the AI ​​text model in the settings before optimizing the directory name.',
+  '33564': 'Please enable the AI text model in the settings before optimizing the directory name.',
   '33565': 'Use AI to optimize directory names without changing file ownership',
   '33566': 'Optimizing...',
   '33567': 'Optimize directory names',

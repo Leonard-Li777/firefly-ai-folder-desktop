@@ -11297,7 +11297,7 @@ export default {
     'Haga clic en "Iniciar un viaje de administración inteligente de archivos" en la esquina inferior derecha para experimentar la búsqueda y organización inteligente de archivos locales de inmediato.',
   '33320': 'Para el uso por primera vez, instale primero el modelo y los componentes en ejecución.',
   '33321':
-    'Vaya a Firefly AI ​​Engine para descargar los modelos de IA y los componentes informáticos necesarios. Una vez completada la instalación, regrese aquí y estará listo automáticamente. Todo el proceso se ejecutará localmente y sin conexión para proteger la privacidad de los datos.',
+    'Vaya a Firefly AI Engine para descargar los modelos de IA y los componentes informáticos necesarios. Una vez completada la instalación, regrese aquí y estará listo automáticamente. Todo el proceso se ejecutará localmente y sin conexión para proteger la privacidad de los datos.',
   '33322': 'Abriendo el motor Firefly AI...',
   '33330': 'Iniciar sesión con otra cuenta',
   '33340': 'El inicio de sesión se está procesando, espere.',

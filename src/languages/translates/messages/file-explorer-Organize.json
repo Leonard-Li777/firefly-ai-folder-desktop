@@ -8230,11 +8230,14 @@
     "ja-JP": "現在の仮想ディレクトリの組織ポリシーの説明を変更する",
     "de-DE": "Ändern Sie die Organisationsrichtlinienbeschreibung des aktuellen virtuellen Verzeichnisses",
     "fr-FR": "Modifier la description de la stratégie d'organisation du répertoire virtuel actuel",
-    "ko-KR": "현재 가상 디렉터리의 조직 ​​정책 설명 수정",
+    "ko-KR": "현재 가상 디렉터리의 조직 정책 설명 수정",
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/EditStrategyDialog.tsx(1145-1164)"
     ],
-    "$id": 33652
+    "$id": 33652,
+    "$reviewed": {
+      "ko-KR": "fe9ad718"
+    }
   },
   "整理策略": {
     "en-US": "Organizing strategy",
@@ -13568,7 +13571,7 @@
     "$id": 33563
   },
   "请先在设置中启用 AI 文本模型后再优化目录名": {
-    "en-US": "Please enable the AI ​​text model in the settings before optimizing the directory name.",
+    "en-US": "Please enable the AI text model in the settings before optimizing the directory name.",
     "es-ES": "Habilite el modelo de texto AI en la configuración antes de optimizar el nombre del directorio.",
     "ar-EG": "يرجى تمكين نموذج النص AI في الإعدادات قبل تحسين اسم الدليل.",
     "pt-PT": "Ative o modelo de texto AI nas configurações antes de otimizar o nome do diretório.",
@@ -13580,7 +13583,10 @@
     "$files": [
       "src/renderer/components/file-explorer/Organize/components/SmartClusteringView.tsx(52858-52885)"
     ],
-    "$id": 33564
+    "$id": 33564,
+    "$reviewed": {
+      "en-US": "2caab883"
+    }
   },
   "使用 AI 优化目录名称，不改变文件归属": {
     "en-US": "Use AI to optimize directory names without changing file ownership",

@@ -11310,7 +11310,7 @@ export default {
   '33320':
     'Bei der ersten Verwendung installieren Sie bitte zuerst das Modell und die laufenden Komponenten',
   '33321':
-    'Bitte gehen Sie zur Firefly AI ​​Engine, um die erforderlichen KI-Modelle und Computerkomponenten herunterzuladen. Nachdem die Installation abgeschlossen ist, kehren Sie hierher zurück und es ist automatisch bereit. Der gesamte Prozess wird lokal und offline ausgeführt, um den Datenschutz zu schützen.',
+    'Bitte gehen Sie zur Firefly AI Engine, um die erforderlichen KI-Modelle und Computerkomponenten herunterzuladen. Nachdem die Installation abgeschlossen ist, kehren Sie hierher zurück und es ist automatisch bereit. Der gesamte Prozess wird lokal und offline ausgeführt, um den Datenschutz zu schützen.',
   '33322': 'Eröffnung der Firefly AI-Engine...',
   '33330': 'Melden Sie sich mit einem anderen Konto an',
   '33340': 'Die Anmeldung wird verarbeitet, bitte warten.',
