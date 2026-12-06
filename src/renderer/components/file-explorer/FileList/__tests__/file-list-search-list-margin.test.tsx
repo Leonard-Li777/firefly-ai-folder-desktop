@@ -61,8 +61,10 @@ describe('FileList search-list 模式滚动条内缩防抢 hover', () => {
     expect(computeSearchListWidth(800)).toBe(794)
     expect(computeSearchListWidth(4)).toBe(4)
 
-    // 2. listWrapperRef 必须携带 mr-1.5
-    expect(sourceCode).toContain('className="flex-1 overflow-hidden mr-1.5" ref={listWrapperRef}')
+    // 2. listWrapperRef 必须携带 min-h-0 与 mr-1.5
+    expect(sourceCode).toContain(
+      'className="flex-1 min-h-0 overflow-hidden mr-1.5" ref={listWrapperRef}'
+    )
 
     // 3. ListComponent 必须传入 effectiveSearchListWidth
     expect(sourceCode).toContain("width={effectiveSearchListWidth || '100%'}")

@@ -353,4 +353,23 @@ describe('AutoUpdateService · Ticket 02 scheduleInitialCheck 单飞与 B7 autoI
     await autoUpdateService.quitAndInstall()
     expect(quitAndInstallMock).not.toHaveBeenCalled()
   })
+
+  it('测试态下合法本地回环 FIREFLY_UPDATE_FEED_URL 生效，且拒绝非回环远端域名', async () => {
+    const prevFeedUrl = process.env.FIREFLY_UPDATE_FEED_URL
+    try {
+      process.env.FIREFLY_UPDATE_FEED_URL = 'http://127.0.0.1:19876/'
+      expect((autoUpdateService as any).resolveR2BaseUrl()).toBe('http://127.0.0.1:19876')
+
+      process.env.FIREFLY_UPDATE_FEED_URL = 'https://evil.example.com/feed'
+      expect((autoUpdateService as any).resolveR2BaseUrl()).toBe(
+        'https://download.iocn.cn/firefly-ai-folder'
+      )
+    } finally {
+      if (prevFeedUrl === undefined) {
+        delete process.env.FIREFLY_UPDATE_FEED_URL
+      } else {
+        process.env.FIREFLY_UPDATE_FEED_URL = prevFeedUrl
+      }
+    }
+  })
 })
