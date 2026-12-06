@@ -28,7 +28,7 @@ jobs:
   # ==============================================================================
   build-test-profile-windows:
     name: Build Test-Profile Package (Windows x64)
-    runs-on: windows-latest
+    runs-on: windows-2022
     environment: e2e-test
     timeout-minutes: 55
     outputs:
