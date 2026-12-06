@@ -205,6 +205,34 @@ function isKeyInSubtree(candidateKey: string, rootKey: string): boolean {
   return candidateKey.startsWith(`${rootKey}\\`) || candidateKey.startsWith(`${rootKey}/`)
 }
 
+/**
+ * 按扩展名分桶轮询挑选代表性文件名（带扩展名、不含路径），避免单一扩展名刷屏
+ */
+function pickRepresentativeFileNames(rawNames: string[], maxCount = 10): string[] {
+  const byExt = new Map<string, string[]>()
+  for (const raw of rawNames) {
+    const name = path.basename(raw.trim())
+    if (!name || name.startsWith('.')) continue
+    const ext = path.extname(name).toLowerCase() || '_no_ext'
+    const bucket = byExt.get(ext)
+    if (!bucket) {
+      byExt.set(ext, [name])
+    } else if (bucket.length < 4 && !bucket.includes(name)) {
+      bucket.push(name)
+    }
+  }
+  const picked: string[] = []
+  const buckets = Array.from(byExt.values())
+  for (let round = 0; round < 4 && picked.length < maxCount; round++) {
+    for (const bucket of buckets) {
+      if (round < bucket.length && picked.length < maxCount) {
+        picked.push(bucket[round])
+      }
+    }
+  }
+  return picked
+}
+
 export class DirectoryProfileAggregator {
   private static instance: DirectoryProfileAggregator
 
@@ -408,6 +436,7 @@ export class DirectoryProfileAggregator {
       fileTypeDistribution: Record<string, number>
       topTags: DirectoryProfileTopTag[]
       sampledStems: string[]
+      sampleFileNames: string[]
       boundWorkflow: { id: string; name: string } | null
     } | null = null
 
@@ -502,30 +531,33 @@ export class DirectoryProfileAggregator {
             fileTypeDistribution: {},
             topTags: [],
             sampledStems: [],
+            sampleFileNames: [],
             boundWorkflow: boundWorkflowRow ?? null
           }
         }
 
-        // 采样最多 12 条代表性文件名词干（去扩展名、不含路径），供外部 AI 规则定制与模板预览使用
+        // 零排序快速采样最多 40 条文件记录（扫满即停 <0.2ms，不触发跨子树排序），按扩展名均衡挑选最多 10 条代表性文件名
         const sampleRows = db
           .prepare(
             `${SUBTREE_DIRS_CTE_SQL}
-             SELECT wf.name AS fileName, f.smart_name AS smartName
+             SELECT wf.name AS fileName
              FROM workspace_files wf
              JOIN sub ON wf.directory_id = sub.id
-             LEFT JOIN files f ON f.file_fingerprint = wf.file_fingerprint
              WHERE wf.is_ignored = 0
-             ORDER BY wf.mtime_ms DESC, wf.id ASC
-             LIMIT 12`
+             LIMIT 40`
           )
-          .all(dirPath, likePattern) as Array<{ fileName?: string; smartName?: string | null }>
+          .all(dirPath, likePattern) as Array<{ fileName?: string }>
+
+        const sampleFileNames = pickRepresentativeFileNames(
+          sampleRows.map(r => (r.fileName && r.fileName.trim()) || '').filter(Boolean),
+          10
+        )
 
         const sampledStems = Array.from(
           new Set(
             sampleRows
               .map(r => {
-                const raw =
-                  (r.smartName && r.smartName.trim()) || (r.fileName && r.fileName.trim()) || ''
+                const raw = (r.fileName && r.fileName.trim()) || ''
                 return raw ? path.parse(raw).name.trim() : ''
               })
               .filter(Boolean)
@@ -588,6 +620,7 @@ export class DirectoryProfileAggregator {
           fileTypeDistribution,
           topTags,
           sampledStems,
+          sampleFileNames,
           boundWorkflow: boundWorkflowRow ?? null
         }
       }
@@ -618,6 +651,9 @@ export class DirectoryProfileAggregator {
         boundWorkflow: dbSnapshot.boundWorkflow,
         topTags: dbSnapshot.topTags,
         ...(dbSnapshot.sampledStems.length > 0 ? { sampledStems: dbSnapshot.sampledStems } : {}),
+        ...(dbSnapshot.sampleFileNames.length > 0
+          ? { sampleFileNames: dbSnapshot.sampleFileNames }
+          : {}),
         updatedAt: new Date().toISOString()
       }
 
@@ -667,6 +703,7 @@ export class DirectoryProfileAggregator {
         .map(s => s.stem)
         .filter(Boolean)
         .slice(0, 12)
+      const sampleFileNames = (stats.representativeFileNames || []).filter(Boolean).slice(0, 10)
 
       const view: DirectoryProfileView = {
         directoryPath: dirPath,
@@ -680,6 +717,7 @@ export class DirectoryProfileAggregator {
         boundWorkflow: dbSnapshot?.boundWorkflow ?? null,
         topTags: [],
         ...(sampledStems.length > 0 ? { sampledStems } : {}),
+        ...(sampleFileNames.length > 0 ? { sampleFileNames } : {}),
         updatedAt: new Date().toISOString()
       }
 

@@ -56,6 +56,7 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
   const [activeChannel, setActiveChannel] = useState<'external' | 'engine'>('external')
   const [rawText, setRawText] = useState(initialRawText || '')
   const [promptPreview, setPromptPreview] = useState('')
+  const [anonymizePrompt, setAnonymizePrompt] = useState(false)
   const [copied, setCopied] = useState(false)
   const [generating, setGenerating] = useState(false)
   const [stopping, setStopping] = useState(false)
@@ -85,12 +86,15 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
     else if (initialRawText) setRawText(initialRawText)
   }, [open, initialRawText, initialPack])
 
-  // 打开弹窗即异步构建左侧脱敏提示词预览（不含本地绝对路径）
+  // 打开弹窗或切换脱敏开关即异步构建左侧提示词预览（永不含本地绝对路径）
   useEffect(() => {
     if (!open) return
     let cancelled = false
     const snapshotView = profileView || createFallbackProfileView(dirPath)
-    buildDirectoryPolicyExternalPrompt({ profile: snapshotView }, activeLanguage || 'zh-CN')
+    buildDirectoryPolicyExternalPrompt(
+      { profile: snapshotView, anonymize: anonymizePrompt },
+      activeLanguage || 'zh-CN'
+    )
       .then(text => {
         if (!cancelled) setPromptPreview(text)
       })
@@ -98,7 +102,7 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
     return () => {
       cancelled = true
     }
-  }, [open, dirPath, profileView, activeLanguage])
+  }, [open, dirPath, profileView, activeLanguage, anonymizePrompt])
 
   useEffect(() => {
     if (!generating) {
@@ -134,7 +138,10 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
       let text = promptPreview
       if (!text) {
         text = await buildDirectoryPolicyExternalPrompt(
-          { profile: profileView || createFallbackProfileView(dirPath) },
+          {
+            profile: profileView || createFallbackProfileView(dirPath),
+            anonymize: anonymizePrompt
+          },
           activeLanguage || 'zh-CN'
         )
         setPromptPreview(text)
@@ -142,7 +149,11 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
       if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text)
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
-      toast.success(t('已复制目录概览与定制说明（不含本地绝对路径）'))
+      toast.success(
+        anonymizePrompt
+          ? t('已复制脱敏后的目录概览与定制说明')
+          : t('已复制目录概览与定制说明（不含本地绝对路径）')
+      )
     } catch {
       toast.error(t('复制失败，请稍后重试'))
     }
@@ -254,21 +265,33 @@ export const DirectoryPolicyImportModal: React.FC<DirectoryPolicyImportModalProp
                   <div className="flex items-center gap-1.5 font-medium text-foreground">
                     <MaterialIcon icon="description" className="text-sm text-primary" />
                     <span>{t('定制说明与目录概览')}</span>
-                    <Badge variant="secondary" className="text-[10px] font-normal px-1.5 py-0">
-                      {t('已脱敏')}
-                    </Badge>
                   </div>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant={copied ? 'secondary' : 'default'}
-                    onClick={handleCopyExternalGuide}
-                    data-testid="policy-copy-prompt-btn"
-                    className="h-7 px-2.5 text-xs gap-1"
-                  >
-                    <MaterialIcon icon={copied ? 'check' : 'content_copy'} className="text-xs" />
-                    {copied ? t('已复制') : t('一键复制')}
-                  </Button>
+                  <div className="flex items-center gap-2.5">
+                    <label
+                      className="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground cursor-pointer select-none"
+                      title={t('勾选后隐藏目录名与代表性文件名，仅保留统计概览')}
+                    >
+                      <input
+                        type="checkbox"
+                        data-testid="policy-anonymize-checkbox"
+                        checked={anonymizePrompt}
+                        onChange={e => setAnonymizePrompt(e.target.checked)}
+                        className="rounded border-border accent-primary h-3.5 w-3.5 cursor-pointer"
+                      />
+                      <span>{t('脱敏')}</span>
+                    </label>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant={copied ? 'secondary' : 'default'}
+                      onClick={handleCopyExternalGuide}
+                      data-testid="policy-copy-prompt-btn"
+                      className="h-7 px-2.5 text-xs gap-1"
+                    >
+                      <MaterialIcon icon={copied ? 'check' : 'content_copy'} className="text-xs" />
+                      {copied ? t('已复制') : t('一键复制')}
+                    </Button>
+                  </div>
                 </div>
 
                 <pre
