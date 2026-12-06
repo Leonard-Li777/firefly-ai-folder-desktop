@@ -30,6 +30,7 @@ import {
 import { t } from '@app/languages'
 
 const execFileAsync = promisify(execFile)
+const DEFAULT_VERIFY_VISUAL_VOCAB_TIMEOUT_MS = 60_000
 
 export const VISUAL_TXN_FILE_PREFIX = 'visual-txn-'
 export const VISUAL_TXN_FILE_SUFFIX = '.json'
@@ -248,9 +249,11 @@ export async function verifyVisualVocabWithOmniCli(
     args.push('--encoder-id', String(expectedEncoderId))
   }
 
+  const timeoutMs = options?.timeoutMs ?? DEFAULT_VERIFY_VISUAL_VOCAB_TIMEOUT_MS
+
   try {
     const { stdout } = await execFileAsync(exePath, args, {
-      timeout: options?.timeoutMs ?? 15_000,
+      timeout: timeoutMs,
       windowsHide: true,
       maxBuffer: 4 * 1024 * 1024
     })
@@ -265,12 +268,24 @@ export async function verifyVisualVocabWithOmniCli(
         // 忽略 JSON 解析失败，回落通用错误
       }
     }
+    const isTimeout = Boolean(err?.killed || err?.signal === 'SIGTERM' || err?.code === 'ETIMEDOUT')
+    const stderrText = String(err?.stderr || '').trim()
+    const diagParts = [
+      `timeoutMs=${timeoutMs}`,
+      `killed=${Boolean(err?.killed)}`,
+      `signal=${err?.signal ?? 'none'}`,
+      `exitCode=${err?.code ?? 'none'}`
+    ]
+    if (stderrText) {
+      diagParts.push(`stderr=${stderrText.slice(0, 500)}`)
+    }
+    const baseMsg = err?.message || String(err)
     return {
       ok: false,
       dir: dirPath,
-      status: 'corrupt',
-      code: 'VERIFY_CLI_FAILED',
-      error: err?.message || String(err)
+      status: isTimeout ? 'timeout' : 'corrupt',
+      code: isTimeout ? 'VERIFY_CLI_TIMEOUT' : 'VERIFY_CLI_FAILED',
+      error: `${baseMsg.trim()} [${diagParts.join(', ')}]`
     }
   }
 }

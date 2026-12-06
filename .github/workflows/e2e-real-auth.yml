@@ -1,0 +1,519 @@
+name: Layer 2 Real Auth & Invite-Code E2E (Test-Profile)
+
+on:
+  workflow_dispatch:
+    inputs:
+      tracks:
+        description: 'Layer 2 tracks to execute'
+        required: false
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - track1-intl-otp
+          - track2-cn-wechat
+          - track3-offline-license
+      offline_bundle_url:
+        description: 'Optional override URL for V4 offline plugin bundle (.zip/.ffbundle); leave empty to auto-resolve latest from firefly-resources'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  # ==============================================================================
+  # 0. Build Test-Profile Windows Package (Strictly isolated in e2e-test env)
+  # ==============================================================================
+  build-test-profile-windows:
+    name: Build Test-Profile Package (Windows x64)
+    runs-on: windows-latest
+    environment: e2e-test
+    timeout-minutes: 55
+    outputs:
+      installer_name: ${{ steps.locate_installer.outputs.installer_name }}
+      offline_bundle_url: ${{ steps.resolve_bundle.outputs.offline_bundle_url }}
+      offline_bundle_name: ${{ steps.resolve_bundle.outputs.offline_bundle_name }}
+    steps:
+      - name: Preflight Test-Profile Secrets & Prod Ref Guard
+        shell: pwsh
+        env:
+          E2E_TEST_INTL_SUPABASE_URL: ${{ secrets.E2E_TEST_INTL_SUPABASE_URL }}
+          E2E_TEST_SUPABASE_ANON_KEY: ${{ secrets.E2E_TEST_SUPABASE_ANON_KEY }}
+          E2E_TEST_LICENSE_PUBLIC_KEY: ${{ secrets.E2E_TEST_LICENSE_PUBLIC_KEY }}
+          E2E_ALLOWED_TEST_PROJECT_REFS: ${{ vars.E2E_ALLOWED_TEST_PROJECT_REFS }}
+          E2E_BLOCKED_PROD_PROJECT_REFS: ${{ vars.E2E_BLOCKED_PROD_PROJECT_REFS }}
+        run: |
+          $missing = @()
+          if (-not $env:E2E_TEST_INTL_SUPABASE_URL) { $missing += 'secrets.E2E_TEST_INTL_SUPABASE_URL' }
+          if (-not $env:E2E_TEST_SUPABASE_ANON_KEY) { $missing += 'secrets.E2E_TEST_SUPABASE_ANON_KEY' }
+          if (-not $env:E2E_TEST_LICENSE_PUBLIC_KEY) { $missing += 'secrets.E2E_TEST_LICENSE_PUBLIC_KEY' }
+          if (-not $env:E2E_ALLOWED_TEST_PROJECT_REFS) { $missing += 'vars.E2E_ALLOWED_TEST_PROJECT_REFS' }
+          if ($missing.Count -gt 0) {
+            throw "Missing required e2e-test environment config: $($missing -join ', ')"
+          }
+          $uri = [System.Uri]$env:E2E_TEST_INTL_SUPABASE_URL
+          $hostLower = $uri.Host.ToLower()
+          $refLower = ($hostLower -split '\.')[0]
+          $blocked = @($env:E2E_BLOCKED_PROD_PROJECT_REFS -split ',' | ForEach-Object { $_.Trim().ToLower() } | Where-Object { $_ })
+          if ($hostLower -match 'prod|production' -or $blocked -contains $hostLower -or $blocked -contains $refLower) {
+            throw "BLOCKED: E2E_TEST_INTL_SUPABASE_URL ($hostLower) matched production guard!"
+          }
+          $allowed = @($env:E2E_ALLOWED_TEST_PROJECT_REFS -split ',' | ForEach-Object { $_.Trim().ToLower() } | Where-Object { $_ })
+          if (-not ($allowed -contains $hostLower -or $allowed -contains $refLower)) {
+            throw "BLOCKED: E2E_TEST_INTL_SUPABASE_URL ($refLower / $hostLower) is not in E2E_ALLOWED_TEST_PROJECT_REFS!"
+          }
+          Write-Host "✅ Preflight passed for isolated Test Supabase project ref: $refLower"
+
+      - name: Checkout Open-Source Desktop Code
+        uses: actions/checkout@v4
+
+      - name: Resolve pro gitlink SHA
+        id: resolve_pro
+        shell: bash
+        run: |
+          ENTRY=$(git ls-tree HEAD pro)
+          [ -n "$ENTRY" ] || { echo "::error::Missing pro gitlink"; exit 1; }
+          PRO_SHA=$(echo "$ENTRY" | awk '{print $3}')
+          echo "pro_sha=$PRO_SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout Private Pro Module (Pinned to Gitlink SHA)
+        uses: actions/checkout@v4
+        with:
+          repository: Leonard-Li777/firefly-ai-folder-desktop-pro
+          token: ${{ secrets.PRO_SUBMODULE_TOKEN }}
+          path: pro
+          ref: ${{ steps.resolve_pro.outputs.pro_sha }}
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.3.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24.15.0'
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pnpm install --no-frozen-lockfile
+        env:
+          ELECTRON_MIRROR: https://github.com/electron/electron/releases/download/
+          ELECTRON_BUILDER_BINARIES_MIRROR: https://github.com/electron-userland/electron-builder-binaries/releases/download/
+
+      - name: Approve all builds
+        run: pnpm approve-builds --all
+
+      - name: Set up Visual Studio shell
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Configure node-gyp MSVS version
+        shell: pwsh
+        run: |
+          $vswhere = Get-Command vswhere.exe -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source
+          if (-not $vswhere) {
+            $possiblePaths = @(
+              "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe",
+              "${env:ProgramFiles}\Microsoft Visual Studio\Installer\vswhere.exe"
+            )
+            $vswhere = $possiblePaths | Where-Object { Test-Path $_ } | Select-Object -First 1
+          }
+          if (-not $vswhere) { throw "vswhere.exe not found" }
+          $vsVer = & $vswhere -latest -property catalog_productLineVersion
+          echo "GYP_MSVS_VERSION=$vsVer" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Rebuild native dependencies
+        run: pnpm run rebuild:all
+        env:
+          VCINSTALLDIR: ''
+
+      - name: Build extract-file-icon native module (Windows)
+        shell: bash
+        run: pnpm run rebuild:extract-file-icon
+        env:
+          VCINSTALLDIR: ''
+
+      - name: Install Sharp cross-platform dependencies
+        run: pnpm run install-sharp-cross-platform
+
+      - name: Generate Isolated Test-Profile .env (Zero Prod Secrets)
+        shell: bash
+        env:
+          TEST_SUPABASE_URL: ${{ secrets.E2E_TEST_INTL_SUPABASE_URL }}
+          TEST_SUPABASE_ANON_KEY: ${{ secrets.E2E_TEST_SUPABASE_ANON_KEY }}
+          TEST_LICENSE_PUBLIC_KEY: ${{ secrets.E2E_TEST_LICENSE_PUBLIC_KEY }}
+        run: |
+          node -e "
+            const fs = require('node:fs');
+            const pubKeyEscaped = (process.env.TEST_LICENSE_PUBLIC_KEY || '').trim().replace(/\r?\n/g, '\\\\n');
+            const lines = [
+              'APP_ENV=development',
+              'SUPABASE_URL=' + process.env.TEST_SUPABASE_URL.trim(),
+              'VITE_SUPABASE_URL=' + process.env.TEST_SUPABASE_URL.trim(),
+              'SUPABASE_ANON_KEY=' + process.env.TEST_SUPABASE_ANON_KEY.trim(),
+              'VITE_SUPABASE_ANON_KEY=' + process.env.TEST_SUPABASE_ANON_KEY.trim(),
+              'LICENSE_PUBLIC_KEY=' + pubKeyEscaped,
+              'APP_SECRET_KEY=e2e-test-profile-ephemeral-secret-key',
+              'ENABLE_POSTHOG=false'
+            ];
+            const content = lines.join('\n') + '\n';
+            fs.writeFileSync('.env', content, 'utf8');
+            fs.writeFileSync('.env.production', content, 'utf8');
+            console.log('✅ Wrote isolated Test-Profile .env and .env.production (APP_ENV=development)');
+          "
+
+      - name: Cache/Restore preset resources
+        uses: actions/cache@v4
+        with:
+          path: build/presetResources
+          key: desktop-presets-windows-v4-${{ hashFiles('build/extraResources/configs/preset-resources.lock.json') }}
+          restore-keys: |
+            desktop-presets-windows-v4-
+
+      - name: Checkout firefly-resources (for product-assembler)
+        shell: bash
+        env:
+          PRO_RESOURCES_READ: ${{ secrets.PRO_RESOURCES_READ }}
+        run: |
+          if [ ! -d "../firefly-resources/.git" ]; then
+            rm -rf ../firefly-resources
+            git clone --depth 1 --branch release https://github.com/Leonard-Li777/firefly-resources.git ../firefly-resources
+          fi
+          if [ ! -d "../firefly-resources-private/.git" ]; then
+            rm -rf ../firefly-resources-private
+            git clone --depth 1 --branch release "https://x-access-token:${PRO_RESOURCES_READ}@github.com/Leonard-Li777/firefly-resources-private.git" ../firefly-resources-private
+          fi
+
+      - name: Fetch workspace-built resources (semantic.pack & tags_text_embeddings.bin)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.PRO_RESOURCES_READ || secrets.PRO_SUBMODULE_TOKEN || secrets.GH_PAT }}
+        run: |
+          mkdir -p build/extraResources/semantic build/extraResources/models
+          gh release download proprietary \
+            --repo "Leonard-Li777/firefly-resources-private" \
+            --pattern "semantic.pack" \
+            --dir build/extraResources/semantic \
+            --clobber
+          gh release download proprietary \
+            --repo "Leonard-Li777/firefly-resources-private" \
+            --pattern "tags_text_embeddings.bin" \
+            --dir build/extraResources/models \
+            --clobber
+
+      - name: Setup Resources (Basic)
+        shell: bash
+        run: |
+          pnpm run setup-resources
+          test -f build/extraResources/configs/build-identity.json
+        env:
+          PRO_RESOURCES_READ: ${{ secrets.PRO_RESOURCES_READ }}
+          GH_TOKEN: ${{ secrets.PRO_RESOURCES_READ || secrets.PRO_SUBMODULE_TOKEN || secrets.GITHUB_TOKEN }}
+
+      - name: Copy App Icons
+        shell: bash
+        run: |
+          mkdir -p build assets
+          ASSETS_SRC="build/extraResources/assets"
+          [ ! -d "$ASSETS_SRC" ] && ASSETS_SRC="assets"
+          [ -f "$ASSETS_SRC/icon.ico" ] && cp "$ASSETS_SRC/icon.ico" build/icon.ico && cp "$ASSETS_SRC/icon.ico" assets/icon.ico || true
+          [ -f "$ASSETS_SRC/icon.png" ] && cp "$ASSETS_SRC/icon.png" build/icon.png && cp "$ASSETS_SRC/icon.png" assets/icon.png || true
+          [ -f "$ASSETS_SRC/boot.jpg" ] && cp "$ASSETS_SRC/boot.jpg" build/boot.jpg || true
+          [ -f build/boot.jpg ] && cp build/boot.jpg build/boot.gif || true
+
+      - name: Build Windows Test-Profile Installer
+        shell: bash
+        run: pnpm run make
+        env:
+          AI_ENGINE: llama.cpp
+          BUILD_REGION: CN
+          APP_ENV: development
+          FF_ENABLE_BLA_HARDEN: '0'
+
+      - name: Locate Built Windows Installer
+        id: locate_installer
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem -Path "out/make" -Filter "*.exe" -Recurse -ErrorAction SilentlyContinue |
+            Where-Object { $_.Name -notmatch "Uninstall" -and $_.Name -notmatch "setup-cn|setup-global" } |
+            Select-Object -First 1
+          if (-not $installer) {
+            throw "Failed to locate built Test-Profile Windows installer under out/make"
+          }
+          New-Item -ItemType Directory -Path "dist-test-profile" -Force | Out-Null
+          Copy-Item $installer.FullName -Destination (Join-Path "dist-test-profile" $installer.Name) -Force
+          "installer_name=$($installer.Name)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host "✅ Prepared Test-Profile installer: $($installer.Name)"
+
+      - name: Resolve Latest V4 Offline Plugin Bundle (for Track 3)
+        id: resolve_bundle
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.PRO_RESOURCES_READ || secrets.PRO_SUBMODULE_TOKEN || secrets.GITHUB_TOKEN }}
+          script: |
+            const overrideUrl = (context.payload.inputs?.offline_bundle_url || '').trim();
+            if (overrideUrl) {
+              const name = overrideUrl.split('/').pop()?.split('?')[0] || 'firefly-offline-bundle.zip';
+              core.setOutput('offline_bundle_url', overrideUrl);
+              core.setOutput('offline_bundle_name', name);
+              return;
+            }
+            const res = await github.rest.repos.getReleaseByTag({
+              owner: 'Leonard-Li777',
+              repo: 'firefly-resources',
+              tag: 'resources'
+            });
+            const candidates = (res.data.assets || []).filter(a => {
+              const n = a.name.toLowerCase();
+              return n.startsWith('firefly-offline-bundle-') && (n.endsWith('.zip') || n.endsWith('.ffbundle'));
+            });
+            candidates.sort((a, b) => (b.updated_at || '').localeCompare(a.updated_at || ''));
+            if (candidates[0]) {
+              core.setOutput('offline_bundle_url', candidates[0].browser_download_url);
+              core.setOutput('offline_bundle_name', candidates[0].name);
+            }
+
+      - name: Upload Ephemeral Test-Profile Installer (1-day retention, never released)
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-profile-windows-installer
+          path: dist-test-profile/*.exe
+          retention-days: 1
+
+  # ==============================================================================
+  # 1. Track 1: INTL Email OTP + Real Invitation Code Redemption + Step 05
+  # ==============================================================================
+  track1-intl-email-otp:
+    name: Track 1 — INTL Email OTP + Invite Code
+    needs: build-test-profile-windows
+    if: inputs.tracks == 'all' || inputs.tracks == 'track1-intl-otp'
+    runs-on: windows-latest
+    environment: e2e-test
+    timeout-minutes: 35
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Checkout Private Pro Module (E2E Suites)
+        uses: actions/checkout@v4
+        with:
+          repository: Leonard-Li777/firefly-ai-folder-desktop-pro
+          token: ${{ secrets.PRO_SUBMODULE_TOKEN }}
+          path: pro
+          ref: master
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24.15.0'
+
+      - name: Install E2E Test Dependencies
+        run: npm --prefix pro/tests/e2e/release-pkg install
+
+      - name: Download Test-Profile Installer
+        uses: actions/download-artifact@v4
+        with:
+          name: test-profile-windows-installer
+          path: ./test-installer
+
+      - name: Silent Install and Locate Binary
+        shell: pwsh
+        run: |
+          $installer = Join-Path ".\test-installer" "${{ needs.build-test-profile-windows.outputs.installer_name }}"
+          $installDir = "C:\TestAppL2T1"
+          Start-Process -FilePath $installer -ArgumentList "/S", "/D=$installDir" -Wait
+          Start-Sleep -Seconds 6
+          $exe = Get-ChildItem -Path @($installDir, (Join-Path $env:LOCALAPPDATA "Programs")) -Filter "*.exe" -Recurse -ErrorAction SilentlyContinue |
+            Where-Object { $_.Name -notmatch "Uninstall|setup" -and $_.Name -match "firefly" } |
+            Select-Object -First 1
+          if (-not $exe) { throw "Failed to locate installed Test-Profile binary" }
+          "TEST_APP_EXECUTABLE=$($exe.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Run Layer 2 Track 1 (INTL Email OTP + Invite Code)
+        shell: pwsh
+        env:
+          IS_E2E_TEST: 'true'
+          PLAYWRIGHT_TEST_TYPE: 'e2e'
+          IS_INTEGRATION_TEST: 'false'
+          APP_ENV: 'development'
+          E2E_AUTH_MODE: 'intl-email-otp'
+          E2E_REGION: 'intl'
+          E2E_OTP_SOURCE: ${{ vars.E2E_OTP_SOURCE || 'mailpit' }}
+          E2E_TEST_INTL_EMAIL_DOMAIN: ${{ vars.E2E_TEST_INTL_EMAIL_DOMAIN || 'test.firefly.local' }}
+          E2E_ALLOWED_TEST_PROJECT_REFS: ${{ vars.E2E_ALLOWED_TEST_PROJECT_REFS }}
+          E2E_BLOCKED_PROD_PROJECT_REFS: ${{ vars.E2E_BLOCKED_PROD_PROJECT_REFS }}
+          E2E_TEST_INTL_SUPABASE_URL: ${{ secrets.E2E_TEST_INTL_SUPABASE_URL }}
+          E2E_TEST_INTL_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.E2E_TEST_INTL_SUPABASE_SERVICE_ROLE_KEY }}
+          E2E_TEST_MAILPIT_URL: ${{ secrets.E2E_TEST_MAILPIT_URL }}
+          E2E_TEST_MAILPIT_AUTH: ${{ secrets.E2E_TEST_MAILPIT_AUTH }}
+        run: |
+          npx --prefix pro/tests/e2e/release-pkg playwright test pro/tests/e2e/release-pkg/suites/auth-invite-e2e.spec.ts --config=pro/tests/e2e/release-pkg/config/playwright.release.config.ts
+
+      - name: Upload Track 1 Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: layer2-track1-intl-otp-report
+          path: pro/tests/e2e/release-pkg/reports/html
+          retention-days: 7
+
+  # ==============================================================================
+  # 2. Track 2: CN WeChat Dual-RPC Claim + Stage 2 Passcode + Invite Code
+  # ==============================================================================
+  track2-cn-wechat-sim:
+    name: Track 2 — CN WeChat Dual-RPC + Invite Code
+    needs: build-test-profile-windows
+    if: inputs.tracks == 'all' || inputs.tracks == 'track2-cn-wechat'
+    runs-on: windows-latest
+    environment: e2e-test
+    timeout-minutes: 35
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Checkout Private Pro Module (E2E Suites)
+        uses: actions/checkout@v4
+        with:
+          repository: Leonard-Li777/firefly-ai-folder-desktop-pro
+          token: ${{ secrets.PRO_SUBMODULE_TOKEN }}
+          path: pro
+          ref: master
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24.15.0'
+
+      - name: Install E2E Test Dependencies
+        run: npm --prefix pro/tests/e2e/release-pkg install
+
+      - name: Download Test-Profile Installer
+        uses: actions/download-artifact@v4
+        with:
+          name: test-profile-windows-installer
+          path: ./test-installer
+
+      - name: Silent Install and Locate Binary
+        shell: pwsh
+        run: |
+          $installer = Join-Path ".\test-installer" "${{ needs.build-test-profile-windows.outputs.installer_name }}"
+          $installDir = "C:\TestAppL2T2"
+          Start-Process -FilePath $installer -ArgumentList "/S", "/D=$installDir" -Wait
+          Start-Sleep -Seconds 6
+          $exe = Get-ChildItem -Path @($installDir, (Join-Path $env:LOCALAPPDATA "Programs")) -Filter "*.exe" -Recurse -ErrorAction SilentlyContinue |
+            Where-Object { $_.Name -notmatch "Uninstall|setup" -and $_.Name -match "firefly" } |
+            Select-Object -First 1
+          if (-not $exe) { throw "Failed to locate installed Test-Profile binary" }
+          "TEST_APP_EXECUTABLE=$($exe.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Run Layer 2 Track 2 (CN WeChat Dual-RPC + Invite Code)
+        shell: pwsh
+        env:
+          IS_E2E_TEST: 'true'
+          PLAYWRIGHT_TEST_TYPE: 'e2e'
+          IS_INTEGRATION_TEST: 'false'
+          APP_ENV: 'development'
+          E2E_AUTH_MODE: 'cn-wechat-sim'
+          E2E_REGION: 'cn'
+          E2E_ALLOWED_TEST_PROJECT_REFS: ${{ vars.E2E_ALLOWED_TEST_PROJECT_REFS }}
+          E2E_BLOCKED_PROD_PROJECT_REFS: ${{ vars.E2E_BLOCKED_PROD_PROJECT_REFS }}
+          E2E_TEST_CN_SUPABASE_URL: ${{ secrets.E2E_TEST_CN_SUPABASE_URL }}
+          E2E_TEST_CN_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.E2E_TEST_CN_SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          npx --prefix pro/tests/e2e/release-pkg playwright test pro/tests/e2e/release-pkg/suites/auth-invite-e2e.spec.ts --config=pro/tests/e2e/release-pkg/config/playwright.release.config.ts
+
+      - name: Upload Track 2 Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: layer2-track2-cn-wechat-report
+          path: pro/tests/e2e/release-pkg/reports/html
+          retention-days: 7
+
+  # ==============================================================================
+  # 3. Track 3: Offline Enterprise Ed25519 License Activation + Step 05
+  # ==============================================================================
+  track3-offline-license:
+    name: Track 3 — Offline Enterprise Ed25519 License
+    needs: build-test-profile-windows
+    if: inputs.tracks == 'all' || inputs.tracks == 'track3-offline-license'
+    runs-on: windows-latest
+    environment: e2e-test
+    timeout-minutes: 35
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Checkout Private Pro Module (E2E Suites)
+        uses: actions/checkout@v4
+        with:
+          repository: Leonard-Li777/firefly-ai-folder-desktop-pro
+          token: ${{ secrets.PRO_SUBMODULE_TOKEN }}
+          path: pro
+          ref: master
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24.15.0'
+
+      - name: Install E2E Test Dependencies
+        run: npm --prefix pro/tests/e2e/release-pkg install
+
+      - name: Download Test-Profile Installer
+        uses: actions/download-artifact@v4
+        with:
+          name: test-profile-windows-installer
+          path: ./test-installer
+
+      - name: Silent Install and Locate Binary
+        shell: pwsh
+        run: |
+          $installer = Join-Path ".\test-installer" "${{ needs.build-test-profile-windows.outputs.installer_name }}"
+          $installDir = "C:\TestAppL2T3"
+          Start-Process -FilePath $installer -ArgumentList "/S", "/D=$installDir" -Wait
+          Start-Sleep -Seconds 6
+          $exe = Get-ChildItem -Path @($installDir, (Join-Path $env:LOCALAPPDATA "Programs")) -Filter "*.exe" -Recurse -ErrorAction SilentlyContinue |
+            Where-Object { $_.Name -notmatch "Uninstall|setup" -and $_.Name -match "firefly" } |
+            Select-Object -First 1
+          if (-not $exe) { throw "Failed to locate installed Test-Profile binary" }
+          "TEST_APP_EXECUTABLE=$($exe.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Download V4 Offline Plugin Bundle
+        if: needs.build-test-profile-windows.outputs.offline_bundle_url != ''
+        shell: pwsh
+        run: |
+          $bundleDir = Join-Path $env:RUNNER_TEMP "offline-bundle"
+          New-Item -ItemType Directory -Path $bundleDir -Force | Out-Null
+          $bundleName = "${{ needs.build-test-profile-windows.outputs.offline_bundle_name }}"
+          if (-not $bundleName) { $bundleName = "firefly-offline-bundle.zip" }
+          $bundlePath = Join-Path $bundleDir $bundleName
+          curl.exe -L --retry 3 --retry-delay 5 -s -S -f -o $bundlePath "${{ needs.build-test-profile-windows.outputs.offline_bundle_url }}"
+          "E2E_OFFLINE_BUNDLE_PATH=$bundlePath" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Run Layer 2 Track 3 (Offline Enterprise Ed25519 License)
+        shell: pwsh
+        env:
+          IS_E2E_TEST: 'true'
+          PLAYWRIGHT_TEST_TYPE: 'e2e'
+          IS_INTEGRATION_TEST: 'false'
+          APP_ENV: 'development'
+          E2E_AUTH_MODE: 'offline-license'
+          E2E_REGION: 'intl'
+          E2E_TEST_OFFLINE_LICENSE_PRIVATE_KEY: ${{ secrets.E2E_TEST_OFFLINE_LICENSE_PRIVATE_KEY }}
+        run: |
+          npx --prefix pro/tests/e2e/release-pkg playwright test pro/tests/e2e/release-pkg/suites/auth-invite-e2e.spec.ts --config=pro/tests/e2e/release-pkg/config/playwright.release.config.ts
+
+      - name: Upload Track 3 Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: layer2-track3-offline-license-report
+          path: pro/tests/e2e/release-pkg/reports/html
+          retention-days: 7
