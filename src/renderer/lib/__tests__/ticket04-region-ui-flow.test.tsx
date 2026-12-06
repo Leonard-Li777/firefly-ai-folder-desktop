@@ -556,8 +556,8 @@ describe('Ticket 04: 双区登录 Tab、离线授权后置锁区闭环与动态�
       expect(onSwitchToOnline).toHaveBeenCalledTimes(1)
 
       // 进入企业离线授权表单并激活，触发 confirmAndActivate + switching + acknowledgeRestart
-      fireEvent.click(screen.getByText('企业，离线授权使用'))
-      const licenseInput = await screen.findByPlaceholderText('收到授权码后，直接粘贴在这里...')
+      fireEvent.click(screen.getByTestId('license-enter-enterprise-btn'))
+      const licenseInput = await screen.findByTestId('offline-license-input')
       fireEvent.change(licenseInput, { target: { value: 'A'.repeat(64) } })
       fireEvent.click(screen.getByTestId('enterprise-license-activate-btn'))
 
