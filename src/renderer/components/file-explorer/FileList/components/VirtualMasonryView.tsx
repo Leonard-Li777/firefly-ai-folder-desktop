@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { DirectoryItem } from '@firefly/types'
 import { t } from '@app/languages'
 import {
@@ -151,8 +151,8 @@ export const VirtualMasonryView: React.FC<VirtualMasonryViewProps> = React.memo(
     const flushRafRef = useRef<number | null>(null)
     const observedNodesRef = useRef<Map<number, HTMLDivElement>>(new Map())
 
-    // baseLayout 切换时立即取消挂起 rAF 并清空旧测量队列，杜绝跨目录/跨列宽高度污染
-    useEffect(() => {
+    // baseLayout 切换时于提交阶段同步取消挂起 rAF 并清空旧测量队列，杜绝跨目录/跨列宽高度污染
+    useLayoutEffect(() => {
       if (flushRafRef.current !== null) {
         cancelAnimationFrame(flushRafRef.current)
         flushRafRef.current = null
@@ -220,6 +220,12 @@ export const VirtualMasonryView: React.FC<VirtualMasonryViewProps> = React.memo(
               : entry.contentRect.height
           const nextHeight = Math.ceil(borderHeight)
           if (nextHeight > 0) {
+            if (
+              pendingBaseRef.current !== null &&
+              pendingBaseRef.current !== latestBaseLayoutRef.current
+            ) {
+              pendingMeasurementsRef.current.clear()
+            }
             pendingMeasurementsRef.current.set(idx, nextHeight)
             pendingBaseRef.current = latestBaseLayoutRef.current
             hasUpdate = true
