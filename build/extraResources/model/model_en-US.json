@@ -17,12 +17,16 @@
       "quantization": "IQ3_XXS",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": ["TEXT"],
+      "capabilities": [
+        "TEXT"
+      ],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": ["Text only"],
+      "tags": [
+        "Text only"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -42,12 +46,16 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": ["TEXT"],
+      "capabilities": [
+        "TEXT"
+      ],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": ["Text only"],
+      "tags": [
+        "Text only"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -67,12 +75,16 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": ["TEXT"],
+      "capabilities": [
+        "TEXT"
+      ],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": ["Text only"],
+      "tags": [
+        "Text only"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -92,7 +104,9 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": ["TEXT"],
+      "capabilities": [
+        "TEXT"
+      ],
       "performance": {
         "speed": "fast",
         "quality": "high"
@@ -124,7 +138,9 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": ["TEXT"],
+      "capabilities": [
+        "TEXT"
+      ],
       "performance": {
         "speed": "fast",
         "quality": "high"
@@ -156,12 +172,19 @@
       "quantization": "Q4_1",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": ["TEXT"],
+      "capabilities": [
+        "TEXT"
+      ],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
-      "tags": ["Lightweight", "Support CPU operation", "Ultra Fast", "Text only"],
+      "tags": [
+        "Lightweight",
+        "Support CPU operation",
+        "Ultra Fast",
+        "Text only"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -181,12 +204,19 @@
       "quantization": "Q4_1",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": ["TEXT"],
+      "capabilities": [
+        "TEXT"
+      ],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
-      "tags": ["Lightweight", "Support CPU operation", "Ultra Fast", "Text only"],
+      "tags": [
+        "Lightweight",
+        "Support CPU operation",
+        "Ultra Fast",
+        "Text only"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -208,12 +238,20 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": ["TEXT", "IMAGE"],
+      "capabilities": [
+        "TEXT",
+        "IMAGE"
+      ],
       "performance": {
         "speed": "very_fast",
         "quality": "high"
       },
-      "tags": ["Lightweight", "Multimodal", "Uncensored", "High cost performance"],
+      "tags": [
+        "Lightweight",
+        "Multimodal",
+        "Uncensored",
+        "High cost performance"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -232,12 +270,19 @@
       "quantization": "Q4_K_XL",
       "isMultiModal": false,
       "contextLength": 131072,
-      "capabilities": ["TEXT"],
+      "capabilities": [
+        "TEXT"
+      ],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
       },
-      "tags": ["Lightweight", "Support CPU operation", "Ultra Fast", "Text only"],
+      "tags": [
+        "Lightweight",
+        "Support CPU operation",
+        "Ultra Fast",
+        "Text only"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -256,12 +301,20 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": ["TEXT"],
+      "capabilities": [
+        "TEXT"
+      ],
       "performance": {
         "speed": "very_fast",
         "quality": "high"
       },
-      "tags": ["Lightweight", "Support CPU operation", "Text only", "Chinese is better", "DSpark"],
+      "tags": [
+        "Lightweight",
+        "Support CPU operation",
+        "Text only",
+        "Chinese is better",
+        "DSpark"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -280,12 +333,20 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": ["TEXT"],
+      "capabilities": [
+        "TEXT"
+      ],
       "performance": {
         "speed": "very_fast",
         "quality": "high"
       },
-      "tags": ["Unrestricted", "Uncensored", "NSFW", "Text only", "Chinese is better"],
+      "tags": [
+        "Unrestricted",
+        "Uncensored",
+        "NSFW",
+        "Text only",
+        "Chinese is better"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 2048
@@ -304,7 +365,9 @@
       "quantization": "Q4_K_M",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": ["TEXT"],
+      "capabilities": [
+        "TEXT"
+      ],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
@@ -336,7 +399,9 @@
       "quantization": "Q4KM",
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": ["TEXT"],
+      "capabilities": [
+        "TEXT"
+      ],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
@@ -370,12 +435,21 @@
       "quantization": "Q4_K_S",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
+      "capabilities": [
+        "TEXT",
+        "IMAGE",
+        "AUDIO"
+      ],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": ["Multimodal", "fast", "Audio", "English is better"],
+      "tags": [
+        "Multimodal",
+        "fast",
+        "Audio",
+        "English is better"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 3072
@@ -399,7 +473,10 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 262144,
-      "capabilities": ["TEXT", "IMAGE"],
+      "capabilities": [
+        "TEXT",
+        "IMAGE"
+      ],
       "performance": {
         "speed": "fast",
         "quality": "high"
@@ -436,7 +513,10 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 262144,
-      "capabilities": ["TEXT", "IMAGE"],
+      "capabilities": [
+        "TEXT",
+        "IMAGE"
+      ],
       "performance": {
         "speed": "fast",
         "quality": "high"
@@ -471,12 +551,21 @@
       "quantization": "UD-Q4_K_XL",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
+      "capabilities": [
+        "TEXT",
+        "IMAGE",
+        "AUDIO"
+      ],
       "performance": {
         "speed": "fast",
         "quality": "high"
       },
-      "tags": ["Multimodal", "fast", "Audio", "English is better"],
+      "tags": [
+        "Multimodal",
+        "fast",
+        "Audio",
+        "English is better"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 3072
@@ -498,12 +587,21 @@
       "quantization": "I-Mini",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
+      "capabilities": [
+        "TEXT",
+        "IMAGE",
+        "AUDIO"
+      ],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": ["Uncensored", "NSFW", "Uncensored", "English is better"],
+      "tags": [
+        "Uncensored",
+        "NSFW",
+        "Uncensored",
+        "English is better"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 3072
@@ -525,7 +623,11 @@
       "quantization": "UD-Q4_K_XL",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
+      "capabilities": [
+        "TEXT",
+        "IMAGE",
+        "AUDIO"
+      ],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
@@ -562,7 +664,11 @@
       "quantization": "UD-Q4_K_XL",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": ["TEXT", "IMAGE", "AUDIO"],
+      "capabilities": [
+        "TEXT",
+        "IMAGE",
+        "AUDIO"
+      ],
       "performance": {
         "speed": "extreme",
         "quality": "medium"
@@ -596,12 +702,20 @@
       "quantization": "UD-Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": ["TEXT", "IMAGE"],
+      "capabilities": [
+        "TEXT",
+        "IMAGE"
+      ],
       "performance": {
         "speed": "slow",
         "quality": "very_high"
       },
-      "tags": ["Multimodal", "Large parameters", "High precision", "Strongest"],
+      "tags": [
+        "Multimodal",
+        "Large parameters",
+        "High precision",
+        "Strongest"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -623,12 +737,22 @@
       "quantization": "Q4_K_P",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": ["TEXT", "IMAGE"],
+      "capabilities": [
+        "TEXT",
+        "IMAGE"
+      ],
       "performance": {
         "speed": "slow",
         "quality": "very_high"
       },
-      "tags": ["Uncensored", "Uncensored", "NSFW", "Multimodal", "Large parameters", "MTP"],
+      "tags": [
+        "Uncensored",
+        "Uncensored",
+        "NSFW",
+        "Multimodal",
+        "Large parameters",
+        "MTP"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -650,12 +774,19 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": ["TEXT", "IMAGE"],
+      "capabilities": [
+        "TEXT",
+        "IMAGE"
+      ],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": ["Multimodal", "Image recognition", "English is better"],
+      "tags": [
+        "Multimodal",
+        "Image recognition",
+        "English is better"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -677,12 +808,19 @@
       "quantization": "Q4_K_M",
       "isMultiModal": true,
       "contextLength": 131072,
-      "capabilities": ["TEXT", "IMAGE"],
+      "capabilities": [
+        "TEXT",
+        "IMAGE"
+      ],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": ["Multimodal", "Image recognition", "English is better"],
+      "tags": [
+        "Multimodal",
+        "Image recognition",
+        "English is better"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 4096
@@ -702,12 +840,19 @@
       "isEmbedding": true,
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": ["TEXT"],
+      "capabilities": [
+        "TEXT"
+      ],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": ["Embeddings", "High precision", "Text embedding", "4096 dimensions"],
+      "tags": [
+        "Embeddings",
+        "High precision",
+        "Text embedding",
+        "4096 dimensions"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 512
@@ -727,12 +872,19 @@
       "isEmbedding": true,
       "isMultiModal": false,
       "contextLength": 32768,
-      "capabilities": ["TEXT"],
+      "capabilities": [
+        "TEXT"
+      ],
       "performance": {
         "speed": "medium",
         "quality": "very_high"
       },
-      "tags": ["Embeddings", "High precision", "Text embedding", "4096 dimensions"],
+      "tags": [
+        "Embeddings",
+        "High precision",
+        "Text embedding",
+        "4096 dimensions"
+      ],
       "recommendedConfig": {
         "numCtx": 8192,
         "numPredict": 512

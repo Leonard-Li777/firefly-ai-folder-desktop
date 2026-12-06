@@ -18,7 +18,11 @@
         "parameterSize": "89B",
         "isMultiModal": true,
         "contextLength": "128k",
-        "capabilities": ["TEXT", "IMAGE", "AUDIO"]
+        "capabilities": [
+          "TEXT",
+          "IMAGE",
+          "AUDIO"
+        ]
       },
       {
         "id": "gpt-4o-realtime-preview",
@@ -29,7 +33,12 @@
         "parameterSize": "89B",
         "isMultiModal": true,
         "contextLength": "128k",
-        "capabilities": ["TEXT", "IMAGE", "AUDIO", "VIDEO"]
+        "capabilities": [
+          "TEXT",
+          "IMAGE",
+          "AUDIO",
+          "VIDEO"
+        ]
       },
       {
         "id": "gpt-4-turbo",
@@ -40,7 +49,9 @@
         "parameterSize": "89B",
         "isMultiModal": false,
         "contextLength": "128k",
-        "capabilities": ["TEXT"]
+        "capabilities": [
+          "TEXT"
+        ]
       }
     ]
   },
@@ -63,7 +74,10 @@
         "parameterSize": "200B",
         "isMultiModal": true,
         "contextLength": "200k",
-        "capabilities": ["TEXT", "IMAGE"]
+        "capabilities": [
+          "TEXT",
+          "IMAGE"
+        ]
       },
       {
         "id": "claude-haiku-4-5",
@@ -74,7 +88,10 @@
         "parameterSize": "34B",
         "isMultiModal": true,
         "contextLength": "200k",
-        "capabilities": ["TEXT", "IMAGE"]
+        "capabilities": [
+          "TEXT",
+          "IMAGE"
+        ]
       },
       {
         "id": "claude-opus-4-5",
@@ -85,7 +102,10 @@
         "parameterSize": "200B",
         "isMultiModal": true,
         "contextLength": "200k",
-        "capabilities": ["TEXT", "IMAGE"]
+        "capabilities": [
+          "TEXT",
+          "IMAGE"
+        ]
       }
     ]
   },
@@ -109,7 +129,12 @@
         "parameterSize": "100B+",
         "isMultiModal": true,
         "contextLength": "1M",
-        "capabilities": ["TEXT", "IMAGE", "AUDIO", "VIDEO"]
+        "capabilities": [
+          "TEXT",
+          "IMAGE",
+          "AUDIO",
+          "VIDEO"
+        ]
       },
       {
         "id": "gemini-2.5-pro",
@@ -120,7 +145,12 @@
         "parameterSize": "100B+",
         "isMultiModal": true,
         "contextLength": "2M",
-        "capabilities": ["TEXT", "IMAGE", "AUDIO", "VIDEO"],
+        "capabilities": [
+          "TEXT",
+          "IMAGE",
+          "AUDIO",
+          "VIDEO"
+        ],
         "maxOutput": "65K",
         "rateLimit": "5 RPM, 100 RPD"
       },
@@ -133,7 +163,12 @@
         "parameterSize": "100B+",
         "isMultiModal": true,
         "contextLength": "1M",
-        "capabilities": ["TEXT", "IMAGE", "AUDIO", "VIDEO"],
+        "capabilities": [
+          "TEXT",
+          "IMAGE",
+          "AUDIO",
+          "VIDEO"
+        ],
         "maxOutput": "65K",
         "rateLimit": "10 RPM, 250 RPD"
       },
@@ -144,7 +179,12 @@
         "contextLength": "1M",
         "maxOutput": "65K",
         "rateLimit": "15 RPM, 1,000 RPD",
-        "capabilities": ["TEXT", "IMAGE", "AUDIO", "VIDEO"],
+        "capabilities": [
+          "TEXT",
+          "IMAGE",
+          "AUDIO",
+          "VIDEO"
+        ],
         "isMultiModal": true
       },
       {
@@ -154,7 +194,12 @@
         "contextLength": "1M",
         "maxOutput": "65K",
         "rateLimit": "Preview limits",
-        "capabilities": ["TEXT", "IMAGE", "AUDIO", "VIDEO"],
+        "capabilities": [
+          "TEXT",
+          "IMAGE",
+          "AUDIO",
+          "VIDEO"
+        ],
         "isMultiModal": true
       }
     ]
@@ -179,7 +224,10 @@
         "parameterSize": "175B",
         "isMultiModal": true,
         "contextLength": "128k",
-        "capabilities": ["TEXT", "IMAGE"]
+        "capabilities": [
+          "TEXT",
+          "IMAGE"
+        ]
       },
       {
         "id": "grok-3",
@@ -190,7 +238,10 @@
         "parameterSize": "175B",
         "isMultiModal": true,
         "contextLength": "128k",
-        "capabilities": ["TEXT", "IMAGE"]
+        "capabilities": [
+          "TEXT",
+          "IMAGE"
+        ]
       },
       {
         "id": "grok-4.3",
@@ -199,7 +250,9 @@
         "contextLength": "1M",
         "maxOutput": "~32K",
         "rateLimit": "Credit-based",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -209,7 +262,9 @@
         "contextLength": "2M",
         "maxOutput": "~32K",
         "rateLimit": "Credit-based",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -219,7 +274,9 @@
         "contextLength": "131K",
         "maxOutput": "8K",
         "rateLimit": "Credit-based",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       }
     ]
@@ -242,7 +299,9 @@
         "contextLength": "163K",
         "maxOutput": "~163K",
         "rateLimit": "20 RPM, 50 RPD",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -252,7 +311,9 @@
         "contextLength": "163K",
         "maxOutput": "163K",
         "rateLimit": "20 RPM, 50 RPD",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -262,7 +323,9 @@
         "contextLength": "128K",
         "maxOutput": "~32K",
         "rateLimit": "20 RPM, 50 RPD",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -272,7 +335,9 @@
         "contextLength": "262K",
         "maxOutput": "~32K",
         "rateLimit": "20 RPM, 50 RPD",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -282,7 +347,9 @@
         "contextLength": "10M",
         "maxOutput": "16K",
         "rateLimit": "20 RPM, 50 RPD",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -292,7 +359,9 @@
         "contextLength": "1M",
         "maxOutput": "16K",
         "rateLimit": "20 RPM, 50 RPD",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -302,7 +371,9 @@
         "contextLength": "65K",
         "maxOutput": "~16K",
         "rateLimit": "20 RPM, 50 RPD",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -312,7 +383,9 @@
         "contextLength": "256K",
         "maxOutput": "~8K",
         "rateLimit": "20 RPM, 50 RPD",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -322,7 +395,9 @@
         "contextLength": "1M",
         "maxOutput": "~32K",
         "rateLimit": "20 RPM, 50 RPD",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -332,7 +407,9 @@
         "contextLength": "131K",
         "maxOutput": "131K",
         "rateLimit": "20 RPM, 50 RPD",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -342,7 +419,9 @@
         "contextLength": "196K",
         "maxOutput": "8K",
         "rateLimit": "20 RPM, 50 RPD",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -352,7 +431,9 @@
         "contextLength": "256K",
         "maxOutput": "~32K",
         "rateLimit": "20 RPM, 50 RPD",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -362,7 +443,10 @@
         "contextLength": "Varies",
         "maxOutput": "Varies",
         "rateLimit": "20 RPM, 50 RPD",
-        "capabilities": ["TEXT", "IMAGE"],
+        "capabilities": [
+          "TEXT",
+          "IMAGE"
+        ],
         "isMultiModal": true
       }
     ]
@@ -386,7 +470,9 @@
         "parameterSize": "110B",
         "isMultiModal": false,
         "contextLength": "32k",
-        "capabilities": ["TEXT"]
+        "capabilities": [
+          "TEXT"
+        ]
       },
       {
         "id": "qwen-omni",
@@ -397,7 +483,12 @@
         "parameterSize": "110B",
         "isMultiModal": true,
         "contextLength": "32k",
-        "capabilities": ["TEXT", "IMAGE", "AUDIO", "VIDEO"]
+        "capabilities": [
+          "TEXT",
+          "IMAGE",
+          "AUDIO",
+          "VIDEO"
+        ]
       },
       {
         "id": "qwen-vl",
@@ -408,7 +499,10 @@
         "parameterSize": "110B",
         "isMultiModal": true,
         "contextLength": "32k",
-        "capabilities": ["TEXT", "IMAGE"]
+        "capabilities": [
+          "TEXT",
+          "IMAGE"
+        ]
       }
     ]
   },
@@ -431,7 +525,10 @@
         "parameterSize": "389B",
         "isMultiModal": true,
         "contextLength": "16k",
-        "capabilities": ["TEXT", "IMAGE"]
+        "capabilities": [
+          "TEXT",
+          "IMAGE"
+        ]
       },
       {
         "id": "deepseek-r1-250528",
@@ -442,7 +539,9 @@
         "parameterSize": "389B",
         "isMultiModal": false,
         "contextLength": "16k",
-        "capabilities": ["TEXT"]
+        "capabilities": [
+          "TEXT"
+        ]
       }
     ]
   },
@@ -465,7 +564,9 @@
         "parameterSize": "389B",
         "isMultiModal": false,
         "contextLength": "16k",
-        "capabilities": ["TEXT"]
+        "capabilities": [
+          "TEXT"
+        ]
       },
       {
         "id": "hunyuan-vl",
@@ -476,7 +577,10 @@
         "parameterSize": "389B",
         "isMultiModal": true,
         "contextLength": "16k",
-        "capabilities": ["TEXT", "IMAGE"]
+        "capabilities": [
+          "TEXT",
+          "IMAGE"
+        ]
       },
       {
         "id": "hunyuan-turbo",
@@ -487,7 +591,9 @@
         "parameterSize": "389B",
         "isMultiModal": true,
         "contextLength": "16k",
-        "capabilities": ["IMAGE"]
+        "capabilities": [
+          "IMAGE"
+        ]
       }
     ]
   },
@@ -512,7 +618,10 @@
         "parameterSize": "8B",
         "isMultiModal": true,
         "contextLength": "32k",
-        "capabilities": ["TEXT", "IMAGE"]
+        "capabilities": [
+          "TEXT",
+          "IMAGE"
+        ]
       },
       {
         "id": "Qwen/Qwen3-8B",
@@ -521,7 +630,9 @@
         "contextLength": "131K",
         "maxOutput": "131K",
         "rateLimit": "30 RPM, 60K TPM",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -531,7 +642,9 @@
         "contextLength": "131K",
         "maxOutput": "Configurable",
         "rateLimit": "30 RPM, 60K TPM",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -541,7 +654,9 @@
         "contextLength": "—",
         "maxOutput": "8K",
         "rateLimit": "30 RPM, 60K TPM",
-        "capabilities": ["IMAGE"],
+        "capabilities": [
+          "IMAGE"
+        ],
         "isMultiModal": true
       }
     ]
@@ -566,7 +681,10 @@
         "parameterSize": "72B",
         "isMultiModal": true,
         "contextLength": "32k",
-        "capabilities": ["TEXT", "IMAGE"]
+        "capabilities": [
+          "TEXT",
+          "IMAGE"
+        ]
       },
       {
         "id": "deepseek-ai/DeepSeek-R1",
@@ -577,7 +695,9 @@
         "parameterSize": "175B",
         "isMultiModal": false,
         "contextLength": "32k",
-        "capabilities": ["TEXT"]
+        "capabilities": [
+          "TEXT"
+        ]
       }
     ]
   },
@@ -601,7 +721,9 @@
         "parameterSize": "175B",
         "isMultiModal": false,
         "contextLength": "128K",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "maxOutput": "8K",
         "rateLimit": "Dynamic"
       },
@@ -614,7 +736,9 @@
         "parameterSize": "175B",
         "isMultiModal": false,
         "contextLength": "128K",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "maxOutput": "8K",
         "rateLimit": "Dynamic"
       }
@@ -639,7 +763,12 @@
         "parameterSize": "100B+",
         "isMultiModal": true,
         "contextLength": "32k",
-        "capabilities": ["TEXT", "IMAGE", "AUDIO", "VIDEO"]
+        "capabilities": [
+          "TEXT",
+          "IMAGE",
+          "AUDIO",
+          "VIDEO"
+        ]
       },
       {
         "id": "moonshot-v1-auto",
@@ -650,7 +779,10 @@
         "parameterSize": "100B+",
         "isMultiModal": true,
         "contextLength": "32k",
-        "capabilities": ["TEXT", "IMAGE"]
+        "capabilities": [
+          "TEXT",
+          "IMAGE"
+        ]
       }
     ]
   },
@@ -673,7 +805,9 @@
         "parameterSize": "175B",
         "isMultiModal": false,
         "contextLength": "128k",
-        "capabilities": ["TEXT"]
+        "capabilities": [
+          "TEXT"
+        ]
       },
       {
         "id": "glm-4.6v",
@@ -684,7 +818,11 @@
         "parameterSize": "175B",
         "isMultiModal": true,
         "contextLength": "128k",
-        "capabilities": ["TEXT", "IMAGE", "VIDEO"]
+        "capabilities": [
+          "TEXT",
+          "IMAGE",
+          "VIDEO"
+        ]
       }
     ]
   },
@@ -720,7 +858,10 @@
         "parameterSize": "480B",
         "isMultiModal": true,
         "contextLength": "32k",
-        "capabilities": ["TEXT", "IMAGE"]
+        "capabilities": [
+          "TEXT",
+          "IMAGE"
+        ]
       },
       {
         "id": "nvidia/nemotron-nano-12b-v2-vl",
@@ -731,7 +872,10 @@
         "parameterSize": "12B",
         "isMultiModal": true,
         "contextLength": "32k",
-        "capabilities": ["TEXT", "IMAGE"]
+        "capabilities": [
+          "TEXT",
+          "IMAGE"
+        ]
       },
       {
         "id": "microsoft/phi-4-multimodal-instruct",
@@ -742,7 +886,10 @@
         "parameterSize": "14B",
         "isMultiModal": true,
         "contextLength": "32k",
-        "capabilities": ["TEXT", "IMAGE"]
+        "capabilities": [
+          "TEXT",
+          "IMAGE"
+        ]
       },
       {
         "id": "google/gemma-3-27b-it",
@@ -753,7 +900,10 @@
         "parameterSize": "27B",
         "isMultiModal": true,
         "contextLength": "32k",
-        "capabilities": ["TEXT", "IMAGE"]
+        "capabilities": [
+          "TEXT",
+          "IMAGE"
+        ]
       },
       {
         "id": "deepseek-ai/deepseek-r1",
@@ -762,7 +912,9 @@
         "contextLength": "128K",
         "maxOutput": "~163K",
         "rateLimit": "~40 RPM",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -772,7 +924,9 @@
         "contextLength": "128K",
         "maxOutput": "4K",
         "rateLimit": "~40 RPM",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -782,7 +936,9 @@
         "contextLength": "262K",
         "maxOutput": "262K",
         "rateLimit": "~40 RPM",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -792,7 +948,9 @@
         "contextLength": "128K",
         "maxOutput": "32K",
         "rateLimit": "~40 RPM",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -802,7 +960,9 @@
         "contextLength": "128K",
         "maxOutput": "4K",
         "rateLimit": "~40 RPM",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -812,7 +972,9 @@
         "contextLength": "128K",
         "maxOutput": "8K",
         "rateLimit": "~40 RPM",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -822,7 +984,9 @@
         "contextLength": "128K",
         "maxOutput": "8K",
         "rateLimit": "~40 RPM",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -832,7 +996,9 @@
         "contextLength": "128K",
         "maxOutput": "4K",
         "rateLimit": "~40 RPM",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -842,7 +1008,11 @@
         "contextLength": "128K",
         "maxOutput": "8K",
         "rateLimit": "~40 RPM",
-        "capabilities": ["TEXT", "IMAGE", "VIDEO"],
+        "capabilities": [
+          "TEXT",
+          "IMAGE",
+          "VIDEO"
+        ],
         "isMultiModal": true
       },
       {
@@ -852,7 +1022,9 @@
         "contextLength": "128K",
         "maxOutput": "8K",
         "rateLimit": "~40 RPM",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -862,7 +1034,11 @@
         "contextLength": "Varies",
         "maxOutput": "Varies",
         "rateLimit": "~40 RPM",
-        "capabilities": ["TEXT", "IMAGE", "VIDEO"],
+        "capabilities": [
+          "TEXT",
+          "IMAGE",
+          "VIDEO"
+        ],
         "isMultiModal": true
       }
     ]
@@ -887,7 +1063,9 @@
         "parameterSize": "6.7B",
         "isMultiModal": false,
         "contextLength": "32k",
-        "capabilities": ["TEXT"]
+        "capabilities": [
+          "TEXT"
+        ]
       },
       {
         "id": "sensenova-u1-fast",
@@ -898,7 +1076,9 @@
         "parameterSize": "Inconnu",
         "isMultiModal": false,
         "contextLength": "32k",
-        "capabilities": ["TEXT"]
+        "capabilities": [
+          "TEXT"
+        ]
       },
       {
         "id": "deepseek-v4-flash",
@@ -909,7 +1089,9 @@
         "parameterSize": "Inconnu",
         "isMultiModal": false,
         "contextLength": "32k",
-        "capabilities": ["TEXT"]
+        "capabilities": [
+          "TEXT"
+        ]
       }
     ]
   },
@@ -931,7 +1113,9 @@
         "contextLength": "256K",
         "maxOutput": "4K",
         "rateLimit": "200 RPM, 10 RPS",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -941,7 +1125,9 @@
         "contextLength": "256K",
         "maxOutput": "4K",
         "rateLimit": "200 RPM, 10 RPS",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       }
     ]
@@ -964,7 +1150,9 @@
         "contextLength": "128K",
         "maxOutput": "32K",
         "rateLimit": "Tiered by region",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -974,7 +1162,9 @@
         "contextLength": "1M",
         "maxOutput": "32K",
         "rateLimit": "Tiered by region",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -984,7 +1174,10 @@
         "contextLength": "128K",
         "maxOutput": "8K",
         "rateLimit": "Tiered by region",
-        "capabilities": ["TEXT", "IMAGE"],
+        "capabilities": [
+          "TEXT",
+          "IMAGE"
+        ],
         "isMultiModal": true
       },
       {
@@ -994,7 +1187,9 @@
         "contextLength": "256K",
         "maxOutput": "8K",
         "rateLimit": "Tiered by region",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1004,7 +1199,9 @@
         "contextLength": "131K",
         "maxOutput": "32K",
         "rateLimit": "Tiered by region",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       }
     ]
@@ -1027,7 +1224,9 @@
         "contextLength": "256K",
         "maxOutput": "4K",
         "rateLimit": "20 RPM",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1037,7 +1236,9 @@
         "contextLength": "128K",
         "maxOutput": "4K",
         "rateLimit": "20 RPM",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1047,7 +1248,9 @@
         "contextLength": "128K",
         "maxOutput": "4K",
         "rateLimit": "20 RPM",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1057,7 +1260,9 @@
         "contextLength": "128K",
         "maxOutput": "4K",
         "rateLimit": "20 RPM",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1067,7 +1272,10 @@
         "contextLength": "—",
         "maxOutput": "—",
         "rateLimit": "2,000 inputs/min",
-        "capabilities": ["TEXT", "IMAGE"],
+        "capabilities": [
+          "TEXT",
+          "IMAGE"
+        ],
         "isMultiModal": true
       },
       {
@@ -1077,7 +1285,9 @@
         "contextLength": "—",
         "maxOutput": "—",
         "rateLimit": "10 RPM",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       }
     ]
@@ -1100,7 +1310,10 @@
         "contextLength": "256K",
         "maxOutput": "256K",
         "rateLimit": "~1 RPS, 500K TPM",
-        "capabilities": ["TEXT", "IMAGE"],
+        "capabilities": [
+          "TEXT",
+          "IMAGE"
+        ],
         "isMultiModal": true
       },
       {
@@ -1110,7 +1323,9 @@
         "contextLength": "128K",
         "maxOutput": "128K",
         "rateLimit": "~1 RPS, 500K TPM",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1120,7 +1335,9 @@
         "contextLength": "256K",
         "maxOutput": "256K",
         "rateLimit": "~1 RPS, 500K TPM",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1130,7 +1347,9 @@
         "contextLength": "128K",
         "maxOutput": "128K",
         "rateLimit": "~1 RPS, 500K TPM",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1140,7 +1359,9 @@
         "contextLength": "256K",
         "maxOutput": "256K",
         "rateLimit": "~1 RPS, 500K TPM",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1150,7 +1371,10 @@
         "contextLength": "128K",
         "maxOutput": "128K",
         "rateLimit": "~1 RPS, 500K TPM",
-        "capabilities": ["TEXT", "IMAGE"],
+        "capabilities": [
+          "TEXT",
+          "IMAGE"
+        ],
         "isMultiModal": true
       }
     ]
@@ -1173,7 +1397,9 @@
         "contextLength": "200K",
         "maxOutput": "128K",
         "rateLimit": "1 concurrent request",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1183,7 +1409,9 @@
         "contextLength": "128K",
         "maxOutput": "~8K",
         "rateLimit": "1 concurrent request",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1193,7 +1421,10 @@
         "contextLength": "128K",
         "maxOutput": "~4K",
         "rateLimit": "1 concurrent request",
-        "capabilities": ["TEXT", "IMAGE"],
+        "capabilities": [
+          "TEXT",
+          "IMAGE"
+        ],
         "isMultiModal": true
       }
     ]
@@ -1216,7 +1447,9 @@
         "contextLength": "128K (8K on free)",
         "maxOutput": "8K",
         "rateLimit": "30 RPM, 14,400 RPD, 1M TPD",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1226,7 +1459,9 @@
         "contextLength": "128K (8K on free)",
         "maxOutput": "8K",
         "rateLimit": "30 RPM, 14,400 RPD, 1M TPD",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1236,7 +1471,9 @@
         "contextLength": "131K (8K on free)",
         "maxOutput": "8K",
         "rateLimit": "30 RPM, 14,400 RPD, 1M TPD",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1246,7 +1483,9 @@
         "contextLength": "131K (8K on free)",
         "maxOutput": "8K",
         "rateLimit": "30 RPM, 14,400 RPD, 1M TPD",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1256,7 +1495,10 @@
         "contextLength": "128K (8K on free)",
         "maxOutput": "8K",
         "rateLimit": "30 RPM, 14,400 RPD, 1M TPD",
-        "capabilities": ["TEXT", "IMAGE"],
+        "capabilities": [
+          "TEXT",
+          "IMAGE"
+        ],
         "isMultiModal": true
       },
       {
@@ -1266,7 +1508,9 @@
         "contextLength": "128K (8K on free)",
         "maxOutput": "8K",
         "rateLimit": "10 RPM, 100 RPD, 1M TPD",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       }
     ]
@@ -1289,7 +1533,9 @@
         "contextLength": "131K",
         "maxOutput": "Shared w/ context",
         "rateLimit": "10K neurons/day (shared)",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1299,7 +1545,9 @@
         "contextLength": "131K",
         "maxOutput": "Shared w/ context",
         "rateLimit": "10K neurons/day (shared)",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1309,7 +1557,10 @@
         "contextLength": "131K",
         "maxOutput": "Shared w/ context",
         "rateLimit": "10K neurons/day (shared)",
-        "capabilities": ["TEXT", "IMAGE"],
+        "capabilities": [
+          "TEXT",
+          "IMAGE"
+        ],
         "isMultiModal": true
       },
       {
@@ -1319,7 +1570,9 @@
         "contextLength": "Up to 10M",
         "maxOutput": "Shared w/ context",
         "rateLimit": "10K neurons/day (shared)",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1329,7 +1582,9 @@
         "contextLength": "128K",
         "maxOutput": "Shared w/ context",
         "rateLimit": "10K neurons/day (shared)",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1339,7 +1594,9 @@
         "contextLength": "256K",
         "maxOutput": "Shared w/ context",
         "rateLimit": "10K neurons/day (shared)",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1349,7 +1606,10 @@
         "contextLength": "256K",
         "maxOutput": "Shared w/ context",
         "rateLimit": "10K neurons/day (shared)",
-        "capabilities": ["TEXT", "IMAGE"],
+        "capabilities": [
+          "TEXT",
+          "IMAGE"
+        ],
         "isMultiModal": true
       },
       {
@@ -1359,7 +1619,9 @@
         "contextLength": "32K",
         "maxOutput": "Shared w/ context",
         "rateLimit": "10K neurons/day (shared)",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1369,7 +1631,11 @@
         "contextLength": "Varies",
         "maxOutput": "Varies",
         "rateLimit": "10K neurons/day (shared)",
-        "capabilities": ["TEXT", "IMAGE", "AUDIO"],
+        "capabilities": [
+          "TEXT",
+          "IMAGE",
+          "AUDIO"
+        ],
         "isMultiModal": true
       }
     ]
@@ -1392,7 +1658,9 @@
         "contextLength": "200K",
         "maxOutput": "32K",
         "rateLimit": "10 RPM, 50 RPD",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1402,7 +1670,9 @@
         "contextLength": "1M",
         "maxOutput": "32K",
         "rateLimit": "10 RPM, 50 RPD",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1412,7 +1682,9 @@
         "contextLength": "1M",
         "maxOutput": "32K",
         "rateLimit": "15 RPM, 150 RPD",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1422,7 +1694,10 @@
         "contextLength": "128K",
         "maxOutput": "16K",
         "rateLimit": "10 RPM, 50 RPD",
-        "capabilities": ["TEXT", "IMAGE"],
+        "capabilities": [
+          "TEXT",
+          "IMAGE"
+        ],
         "isMultiModal": true
       },
       {
@@ -1432,7 +1707,9 @@
         "contextLength": "200K",
         "maxOutput": "100K",
         "rateLimit": "10 RPM, 50 RPD",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1442,7 +1719,10 @@
         "contextLength": "512K",
         "maxOutput": "~4K",
         "rateLimit": "15 RPM, 150 RPD",
-        "capabilities": ["TEXT", "IMAGE"],
+        "capabilities": [
+          "TEXT",
+          "IMAGE"
+        ],
         "isMultiModal": true
       },
       {
@@ -1452,7 +1732,10 @@
         "contextLength": "256K",
         "maxOutput": "~4K",
         "rateLimit": "10 RPM, 50 RPD",
-        "capabilities": ["TEXT", "IMAGE"],
+        "capabilities": [
+          "TEXT",
+          "IMAGE"
+        ],
         "isMultiModal": true
       },
       {
@@ -1462,7 +1745,9 @@
         "contextLength": "131K",
         "maxOutput": "~4K",
         "rateLimit": "15 RPM, 150 RPD",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1472,7 +1757,9 @@
         "contextLength": "64K",
         "maxOutput": "8K",
         "rateLimit": "15 RPM, 150 RPD",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1482,7 +1769,10 @@
         "contextLength": "128K",
         "maxOutput": "~4K",
         "rateLimit": "15 RPM, 150 RPD",
-        "capabilities": ["TEXT", "IMAGE"],
+        "capabilities": [
+          "TEXT",
+          "IMAGE"
+        ],
         "isMultiModal": true
       },
       {
@@ -1492,7 +1782,10 @@
         "contextLength": "Varies",
         "maxOutput": "Varies",
         "rateLimit": "Varies by tier",
-        "capabilities": ["TEXT", "IMAGE"],
+        "capabilities": [
+          "TEXT",
+          "IMAGE"
+        ],
         "isMultiModal": true
       }
     ]
@@ -1515,7 +1808,9 @@
         "contextLength": "131K",
         "maxOutput": "32K",
         "rateLimit": "30 RPM, 14,400 RPD",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1525,7 +1820,9 @@
         "contextLength": "131K",
         "maxOutput": "131K",
         "rateLimit": "30 RPM, 14,400 RPD",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1535,7 +1832,10 @@
         "contextLength": "131K",
         "maxOutput": "8K",
         "rateLimit": "30 RPM, 14,400 RPD",
-        "capabilities": ["TEXT", "IMAGE"],
+        "capabilities": [
+          "TEXT",
+          "IMAGE"
+        ],
         "isMultiModal": true
       },
       {
@@ -1545,7 +1845,10 @@
         "contextLength": "131K",
         "maxOutput": "8K",
         "rateLimit": "15 RPM, 500 RPD",
-        "capabilities": ["TEXT", "IMAGE"],
+        "capabilities": [
+          "TEXT",
+          "IMAGE"
+        ],
         "isMultiModal": true
       },
       {
@@ -1555,7 +1858,9 @@
         "contextLength": "131K",
         "maxOutput": "131K",
         "rateLimit": "30 RPM, 14,400 RPD",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1565,7 +1870,9 @@
         "contextLength": "131K",
         "maxOutput": "32K",
         "rateLimit": "30 RPM, 14,400 RPD",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1575,7 +1882,9 @@
         "contextLength": "262K",
         "maxOutput": "262K",
         "rateLimit": "30 RPM, 14,400 RPD",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1585,7 +1894,9 @@
         "contextLength": "131K",
         "maxOutput": "8K",
         "rateLimit": "30 RPM, 14,400 RPD",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1595,7 +1906,10 @@
         "contextLength": "—",
         "maxOutput": "—",
         "rateLimit": "20 RPM, 2,000 RPD",
-        "capabilities": ["TEXT", "AUDIO"],
+        "capabilities": [
+          "TEXT",
+          "AUDIO"
+        ],
         "isMultiModal": true
       },
       {
@@ -1605,7 +1919,10 @@
         "contextLength": "—",
         "maxOutput": "—",
         "rateLimit": "20 RPM, 2,000 RPD",
-        "capabilities": ["TEXT", "AUDIO"],
+        "capabilities": [
+          "TEXT",
+          "AUDIO"
+        ],
         "isMultiModal": true
       }
     ]
@@ -1628,7 +1945,9 @@
         "contextLength": "128K",
         "maxOutput": "~4K",
         "rateLimit": "Credit-metered",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1638,7 +1957,9 @@
         "contextLength": "32K",
         "maxOutput": "~4K",
         "rateLimit": "Credit-metered",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1648,7 +1969,9 @@
         "contextLength": "32K",
         "maxOutput": "~4K",
         "rateLimit": "Credit-metered",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1658,7 +1981,9 @@
         "contextLength": "128K",
         "maxOutput": "~4K",
         "rateLimit": "Credit-metered",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1668,7 +1993,9 @@
         "contextLength": "131K",
         "maxOutput": "~4K",
         "rateLimit": "Credit-metered",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1678,7 +2005,11 @@
         "contextLength": "Varies",
         "maxOutput": "Varies",
         "rateLimit": "100K credits/month free",
-        "capabilities": ["TEXT", "IMAGE", "AUDIO"],
+        "capabilities": [
+          "TEXT",
+          "IMAGE",
+          "AUDIO"
+        ],
         "isMultiModal": true
       }
     ]
@@ -1701,7 +2032,9 @@
         "contextLength": "256K",
         "maxOutput": "—",
         "rateLimit": "~200 req/hr",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1711,7 +2044,9 @@
         "contextLength": "196K",
         "maxOutput": "8K",
         "rateLimit": "~200 req/hr",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1721,7 +2056,9 @@
         "contextLength": "—",
         "maxOutput": "—",
         "rateLimit": "~200 req/hr",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1731,7 +2068,9 @@
         "contextLength": "262K",
         "maxOutput": "32K",
         "rateLimit": "~200 req/hr",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1741,7 +2080,9 @@
         "contextLength": "—",
         "maxOutput": "—",
         "rateLimit": "~200 req/hr",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1751,7 +2092,9 @@
         "contextLength": "Varies",
         "maxOutput": "Varies",
         "rateLimit": "~200 req/hr",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       }
     ]
@@ -1774,7 +2117,9 @@
         "contextLength": "—",
         "maxOutput": "—",
         "rateLimit": "30 RPM (120 with token)",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1784,7 +2129,9 @@
         "contextLength": "—",
         "maxOutput": "—",
         "rateLimit": "30 RPM (120 with token)",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1794,7 +2141,10 @@
         "contextLength": "—",
         "maxOutput": "—",
         "rateLimit": "30 RPM (120 with token)",
-        "capabilities": ["TEXT", "IMAGE"],
+        "capabilities": [
+          "TEXT",
+          "IMAGE"
+        ],
         "isMultiModal": true
       },
       {
@@ -1804,7 +2154,10 @@
         "contextLength": "—",
         "maxOutput": "—",
         "rateLimit": "30 RPM (120 with token)",
-        "capabilities": ["TEXT", "IMAGE"],
+        "capabilities": [
+          "TEXT",
+          "IMAGE"
+        ],
         "isMultiModal": true
       },
       {
@@ -1814,7 +2167,9 @@
         "contextLength": "32K",
         "maxOutput": "—",
         "rateLimit": "30 RPM (120 with token)",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1824,7 +2179,9 @@
         "contextLength": "—",
         "maxOutput": "—",
         "rateLimit": "30 RPM (120 with token)",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1834,7 +2191,9 @@
         "contextLength": "Varies",
         "maxOutput": "Varies",
         "rateLimit": "30 RPM (120 with token)",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       }
     ]
@@ -1857,7 +2216,10 @@
         "contextLength": "—",
         "maxOutput": "—",
         "rateLimit": "2,000 RPD total; <=500 RPD/model (dynamic)",
-        "capabilities": ["TEXT", "IMAGE"],
+        "capabilities": [
+          "TEXT",
+          "IMAGE"
+        ],
         "isMultiModal": true
       },
       {
@@ -1867,7 +2229,9 @@
         "contextLength": "—",
         "maxOutput": "—",
         "rateLimit": "2,000 RPD total; <=500 RPD/model (dynamic)",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1877,7 +2241,9 @@
         "contextLength": "—",
         "maxOutput": "—",
         "rateLimit": "2,000 RPD total; model/AIGC-specific caps",
-        "capabilities": ["IMAGE"],
+        "capabilities": [
+          "IMAGE"
+        ],
         "isMultiModal": true
       },
       {
@@ -1887,7 +2253,9 @@
         "contextLength": "Varies",
         "maxOutput": "Varies",
         "rateLimit": "Dynamic quotas + dynamic concurrency",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       }
     ]
@@ -1910,7 +2278,9 @@
         "contextLength": "128K",
         "maxOutput": "~8K",
         "rateLimit": "Tier-based",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1920,7 +2290,9 @@
         "contextLength": "128K",
         "maxOutput": "~8K",
         "rateLimit": "Tier-based",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1930,7 +2302,9 @@
         "contextLength": "128K",
         "maxOutput": "~32K",
         "rateLimit": "Tier-based",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1940,7 +2314,9 @@
         "contextLength": "128K",
         "maxOutput": "~32K",
         "rateLimit": "Tier-based",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1950,7 +2326,9 @@
         "contextLength": "128K",
         "maxOutput": "~32K",
         "rateLimit": "Tier-based",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1960,7 +2338,10 @@
         "contextLength": "Varies",
         "maxOutput": "Varies",
         "rateLimit": "Tier-based",
-        "capabilities": ["TEXT", "IMAGE"],
+        "capabilities": [
+          "TEXT",
+          "IMAGE"
+        ],
         "isMultiModal": true
       }
     ]
@@ -1983,7 +2364,9 @@
         "contextLength": "128K",
         "maxOutput": "~8K",
         "rateLimit": "Fair-use",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -1993,7 +2376,9 @@
         "contextLength": "256K",
         "maxOutput": "~32K",
         "rateLimit": "Fair-use",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -2003,7 +2388,9 @@
         "contextLength": "128K",
         "maxOutput": "~32K",
         "rateLimit": "Fair-use",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -2013,7 +2400,9 @@
         "contextLength": "128K",
         "maxOutput": "~32K",
         "rateLimit": "Fair-use",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -2023,7 +2412,9 @@
         "contextLength": "128K",
         "maxOutput": "~32K",
         "rateLimit": "Fair-use",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       }
     ]
@@ -2046,7 +2437,9 @@
         "contextLength": "128K",
         "maxOutput": "Model-dependent",
         "rateLimit": "Session/weekly limits (unpublished)",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -2056,7 +2449,9 @@
         "contextLength": "128K",
         "maxOutput": "Model-dependent",
         "rateLimit": "Session/weekly limits (unpublished)",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -2066,7 +2461,9 @@
         "contextLength": "128K",
         "maxOutput": "Model-dependent",
         "rateLimit": "Session/weekly limits (unpublished)",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -2076,7 +2473,9 @@
         "contextLength": "262K",
         "maxOutput": "Model-dependent",
         "rateLimit": "Session/weekly limits (unpublished)",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -2086,7 +2485,9 @@
         "contextLength": "128K",
         "maxOutput": "Model-dependent",
         "rateLimit": "Session/weekly limits (unpublished)",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -2096,7 +2497,9 @@
         "contextLength": "128K",
         "maxOutput": "Model-dependent",
         "rateLimit": "Session/weekly limits (unpublished)",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -2106,7 +2509,9 @@
         "contextLength": "Varies",
         "maxOutput": "Varies",
         "rateLimit": "Session/weekly limits (unpublished)",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       }
     ]
@@ -2129,7 +2534,9 @@
         "contextLength": "131K",
         "maxOutput": "~4K",
         "rateLimit": "2 RPM (anonymous)",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -2139,7 +2546,9 @@
         "contextLength": "131K",
         "maxOutput": "~4K",
         "rateLimit": "2 RPM (anonymous)",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -2149,7 +2558,9 @@
         "contextLength": "131K",
         "maxOutput": "~32K",
         "rateLimit": "2 RPM (anonymous)",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -2159,7 +2570,9 @@
         "contextLength": "131K",
         "maxOutput": "~32K",
         "rateLimit": "2 RPM (anonymous)",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -2169,7 +2582,9 @@
         "contextLength": "262K",
         "maxOutput": "~32K",
         "rateLimit": "2 RPM (anonymous)",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -2179,7 +2594,10 @@
         "contextLength": "128K",
         "maxOutput": "~8K",
         "rateLimit": "2 RPM (anonymous)",
-        "capabilities": ["TEXT", "IMAGE"],
+        "capabilities": [
+          "TEXT",
+          "IMAGE"
+        ],
         "isMultiModal": true
       },
       {
@@ -2189,7 +2607,9 @@
         "contextLength": "32K",
         "maxOutput": "~4K",
         "rateLimit": "2 RPM (anonymous)",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -2199,7 +2619,9 @@
         "contextLength": "128K",
         "maxOutput": "~4K",
         "rateLimit": "2 RPM (anonymous)",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -2209,7 +2631,9 @@
         "contextLength": "32K",
         "maxOutput": "~4K",
         "rateLimit": "2 RPM (anonymous)",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -2219,7 +2643,9 @@
         "contextLength": "32K",
         "maxOutput": "~4K",
         "rateLimit": "2 RPM (anonymous)",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -2229,7 +2655,10 @@
         "contextLength": "Varies",
         "maxOutput": "Varies",
         "rateLimit": "2 RPM (anonymous)",
-        "capabilities": ["TEXT", "IMAGE"],
+        "capabilities": [
+          "TEXT",
+          "IMAGE"
+        ],
         "isMultiModal": true
       }
     ]
@@ -2252,7 +2681,9 @@
         "contextLength": "131K",
         "maxOutput": "~32K",
         "rateLimit": "Daily token allowance",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -2262,7 +2693,9 @@
         "contextLength": "131K",
         "maxOutput": "~32K",
         "rateLimit": "Daily token allowance",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       },
       {
@@ -2272,7 +2705,9 @@
         "contextLength": "131K",
         "maxOutput": "~32K",
         "rateLimit": "Daily token allowance",
-        "capabilities": ["TEXT"],
+        "capabilities": [
+          "TEXT"
+        ],
         "isMultiModal": false
       }
     ]
@@ -2299,7 +2734,10 @@
         "contextLength": "256K",
         "maxOutput": "64K",
         "rateLimit": "20 RPM (Fichier gratuit)",
-        "capabilities": ["TEXT", "IMAGE"]
+        "capabilities": [
+          "TEXT",
+          "IMAGE"
+        ]
       }
     ]
   }
