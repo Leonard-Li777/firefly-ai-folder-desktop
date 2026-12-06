@@ -139,7 +139,7 @@
     "de-DE": "Datenbankverbindung nicht initialisiert",
     "fr-FR": "La connexion à la base de données n'est pas initialisée",
     "ko-KR": "데이터베이스 연결이 초기화되지 않았습니다",
-    "$files": ["src/electron/runtime-services/filesystem/directory-context-service.ts(2139-2152)"],
+    "$files": ["src/electron/runtime-services/filesystem/directory-context-service.ts(2289-2302)"],
     "$id": 8134,
     "$reviewed": {
       "ar-EG": "0e84f228",

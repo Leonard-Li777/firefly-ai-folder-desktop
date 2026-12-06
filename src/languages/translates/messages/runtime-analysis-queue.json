@@ -301,7 +301,7 @@
     "ko-KR": "할당량 소진: 프라이빗 디렉토리 파일 {count} 개를 분석했으며, 현재 할당량은 {quota} 개 파일입니다. 친구 초대로 더 많은 한도를 해제할 수 있습니다.",
     "$files": [
       "src/electron/runtime-services/analysis-queue-service/directory-processor.ts(3808-3888)",
-      "src/electron/runtime-services/analysis-queue-service/file-processor/stage1-identity-and-cache.ts(11189-11265)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/stage1-identity-and-cache.ts(10455-10531)"
     ],
     "$id": 11053,
     "$reviewed": {
@@ -327,7 +327,7 @@
     "fr-FR": "Il est recommandé de passer à un modèle d'IA avec de faibles besoins en mémoire",
     "ko-KR": "메모리 요구 사항이 낮은 AI 모델로 전환하는 것이 좋습니다.",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/directory-processor.ts(10796-10814)",
+      "src/electron/runtime-services/analysis-queue-service/directory-processor.ts(10807-10825)",
       "src/electron/runtime-services/analysis-queue-service/file-processor/stage-error-handler.ts(1930-1948)"
     ],
     "$id": 2977,
@@ -488,8 +488,8 @@
     "fr-FR": "Le service IA n'est pas prêt",
     "ko-KR": "AI 서비스가 준비되지 않았습니다",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/file-processor/process-local-analysis.ts(7082-7094)",
-      "src/electron/runtime-services/analysis-queue-service/file-processor/process-quick-name-analysis.ts(1509-1521)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/process-local-analysis.ts(7211-7223)",
+      "src/electron/runtime-services/analysis-queue-service/file-processor/process-quick-name-analysis.ts(1638-1650)"
     ],
     "$id": 8131,
     "$reviewed": {
@@ -515,7 +515,7 @@
     "fr-FR": "Résumé",
     "ko-KR": "요약",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/file-processor/process-local-analysis.ts(7652-7658)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/process-local-analysis.ts(7781-7787)"
     ],
     "$id": 20481,
     "$reviewed": {
@@ -541,7 +541,7 @@
     "fr-FR": "Corps",
     "ko-KR": "본문",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/file-processor/process-local-analysis.ts(7766-7772)"
+      "src/electron/runtime-services/analysis-queue-service/file-processor/process-local-analysis.ts(7895-7901)"
     ],
     "$id": 20482,
     "$reviewed": {

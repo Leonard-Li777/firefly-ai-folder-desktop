@@ -1055,6 +1055,30 @@
     "$files": ["src/shared/pro-stub/smart-clustering/smart-clustering-orchestrator.ts(1280-1288)"],
     "$id": 33491
   },
+  "该目录已创建为{typeName}": {
+    "en-US": "This directory has been created as {typeName}",
+    "es-ES": "El directorio se ha creado como {typeName}",
+    "ar-EG": "تم إنشاء هذا المجلد كـ{typeName}",
+    "pt-PT": "O diretório foi criado como {typeName}",
+    "ru-RU": "Каталог создан как {typeName}",
+    "ja-JP": "このディレクトリは{typeName}として作成されました",
+    "de-DE": "Dieses Verzeichnis wurde als {typeName} erstellt",
+    "fr-FR": "Ce répertoire a été créé en tant que {typeName}",
+    "ko-KR": "해당 디렉토리가 {typeName}(으)로 생성되었습니다",
+    "$files": ["src/electron/runtime-services/database/dao/workspace-dao.ts(8131-8152)"],
+    "$id": 8124,
+    "$reviewed": {
+      "ar-EG": "a31cf35a",
+      "de-DE": "b827c6fc",
+      "en-US": "b0078c4a",
+      "es-ES": "c3437698",
+      "fr-FR": "57e7ec31",
+      "ja-JP": "7ba8c2d3",
+      "ko-KR": "6f658e5b",
+      "pt-PT": "65286856",
+      "ru-RU": "8232be64"
+    }
+  },
   "无法自动初始化数据库：尚未指定语言": {
     "en-US": "Unable to auto-initialize database: No language has been specified",
     "es-ES": "No se puede inicializar automáticamente la base de datos: no se ha especificado ningún idioma",
@@ -1748,30 +1772,6 @@
       "ko-KR": "c11a4437",
       "pt-PT": "0b8c10c6",
       "ru-RU": "3ad8ccef"
-    }
-  },
-  "该目录已创建为{typeName}": {
-    "en-US": "This directory has been created as {typeName}",
-    "es-ES": "El directorio se ha creado como {typeName}",
-    "ar-EG": "تم إنشاء هذا المجلد كـ{typeName}",
-    "pt-PT": "O diretório foi criado como {typeName}",
-    "ru-RU": "Каталог создан как {typeName}",
-    "ja-JP": "このディレクトリは{typeName}として作成されました",
-    "de-DE": "Dieses Verzeichnis wurde als {typeName} erstellt",
-    "fr-FR": "Ce répertoire a été créé en tant que {typeName}",
-    "ko-KR": "해당 디렉토리가 {typeName}(으)로 생성되었습니다",
-    "$files": ["src/electron/runtime-services/database/dao/workspace-dao.ts(8131-8152)"],
-    "$id": 8124,
-    "$reviewed": {
-      "ar-EG": "a31cf35a",
-      "de-DE": "b827c6fc",
-      "en-US": "b0078c4a",
-      "es-ES": "c3437698",
-      "fr-FR": "57e7ec31",
-      "ja-JP": "7ba8c2d3",
-      "ko-KR": "6f658e5b",
-      "pt-PT": "65286856",
-      "ru-RU": "8232be64"
     }
   },
   "文件路径记录不存在": {

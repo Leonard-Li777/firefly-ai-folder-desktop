@@ -131,7 +131,7 @@
     "ko-KR": "작업 디렉터리 추가에 실패했습니다.",
     "$files": [
       "src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(18758-18770)",
-      "src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(33729-33741)"
+      "src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(35772-35784)"
     ],
     "$id": 8318,
     "$reviewed": {
@@ -474,7 +474,7 @@
     "de-DE": "Große Anzahl an Dateien",
     "fr-FR": "Grand nombre de fichiers",
     "ko-KR": "많은 수의 파일",
-    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(36125-36135)"],
+    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(38168-38178)"],
     "$id": 8332,
     "$reviewed": {
       "ar-EG": "eea88f11",
@@ -498,7 +498,7 @@
     "de-DE": "Derzeit gibt es viele analysierte Dateien (insgesamt {count}) und die Sortierung kann lange dauern. Möchten Sie den Auswahlmodus aktivieren, um Dateien manuell zum Sortieren auszuwählen?",
     "fr-FR": "Il y a actuellement beaucoup de fichiers analysés ({count} au total), et le tri peut prendre beaucoup de temps. Souhaitez-vous activer le mode de sélection pour sélectionner manuellement les fichiers à trier ?",
     "ko-KR": "현재 분석된 파일이 많아(총 {count}개) 정렬하는 데 시간이 오래 걸릴 수 있습니다. 정렬할 파일을 수동으로 선택하기 위해 선택 모드를 켜시겠습니까?",
-    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(36279-36349)"],
+    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(38322-38392)"],
     "$id": 8333,
     "$reviewed": {
       "ar-EG": "fc21d717",
@@ -522,7 +522,7 @@
     "de-DE": "Nein, sortieren Sie sie alle direkt",
     "fr-FR": "Non, triez-les tous directement",
     "ko-KR": "아니요, 모두 직접 정렬합니다.",
-    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(36681-36693)"],
+    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(38724-38736)"],
     "$id": 8334,
     "$reviewed": {
       "ar-EG": "2076893c",
@@ -546,7 +546,7 @@
     "de-DE": "Ja, Auswahlmodus aktivieren",
     "fr-FR": "Oui, activer le mode de sélection",
     "ko-KR": "예, 선택 모드를 활성화합니다",
-    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(36901-36913)"],
+    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(38944-38956)"],
     "$id": 8335,
     "$reviewed": {
       "ar-EG": "e6978fa3",
@@ -570,7 +570,7 @@
     "de-DE": "Bestätigung des Stapellöschens von Tags",
     "fr-FR": "Confirmation de la balise de suppression par lots",
     "ko-KR": "일괄 삭제 태그 확인",
-    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(37365-37377)"],
+    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(39408-39420)"],
     "$id": 10710,
     "$reviewed": {
       "ar-EG": "5946465c",
@@ -594,7 +594,7 @@
     "de-DE": "Sind Sie sicher, dass Sie die {count} ausgewählten Tags löschen möchten?",
     "fr-FR": "Êtes-vous sûr de vouloir supprimer les {count} balises sélectionnées ?",
     "ko-KR": "선택한 {count}개의 태그를 삭제하시겠습니까?",
-    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(37613-37639)"],
+    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(39656-39682)"],
     "$id": 10711,
     "$reviewed": {
       "ar-EG": "7426c121",
@@ -618,7 +618,7 @@
     "de-DE": "Dieser Vorgang löscht die ausgewählten Tags dauerhaft und bereinigt alle Dateizuordnungen und ist irreversibel.",
     "fr-FR": "Cette opération supprimera définitivement les balises sélectionnées et nettoiera toutes les associations de fichiers, et est irréversible.",
     "ko-KR": "이 작업은 선택한 태그를 영구적으로 삭제하고 모든 파일 연결을 정리하며 되돌릴 수 없습니다.",
-    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(37779-37813)"],
+    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(39822-39856)"],
     "$id": 10712,
     "$reviewed": {
       "ar-EG": "5b28c180",
@@ -644,7 +644,7 @@
     "ko-KR": "취소",
     "$files": [
       "src/renderer/components/file-explorer/AnalyzedDirectory/components/DirectoryManagementModals.tsx(3593-3599)",
-      "src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(38714-38720)"
+      "src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(40757-40763)"
     ],
     "$id": 8339,
     "$reviewed": {
@@ -669,7 +669,7 @@
     "de-DE": "Löschen...",
     "fr-FR": "Suppression...",
     "ko-KR": "삭제 중...",
-    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(39309-39319)"],
+    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(41352-41362)"],
     "$id": 10713,
     "$reviewed": {
       "ar-EG": "3dca718e",
@@ -693,7 +693,7 @@
     "de-DE": "Löschen bestätigen",
     "fr-FR": "Confirmer la suppression",
     "ko-KR": "삭제 확인",
-    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(39388-39396)"],
+    "$files": ["src/renderer/components/file-explorer/AnalyzedDirectory/index.tsx(41431-41439)"],
     "$id": 10714,
     "$reviewed": {
       "ar-EG": "107bd070",
