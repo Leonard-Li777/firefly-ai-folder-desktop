@@ -418,8 +418,8 @@ jobs:
   # 1.5 差分增量更新 E2E (P1-20 门禁) - 验证升级传输字节 < 50MB
   # ==============================================================================
   # 前置：需真实 v(N) 旧版与 v(N+1) 新版双版本产物。旧版 URL 未供给时本 Job 自动 skip，
-  #       绝不伪通过污染门禁。完整差分触发链路见
-  #       pro/tests/e2e/release-pkg/suites/differential-update.spec.ts 内 TODO(CI-real-artifacts)。
+  #       绝不伪通过污染门禁。完整差分触发与计量门禁见
+  #       pro/tests/e2e/release-pkg/suites/differential-update.spec.ts。
   differential-e2e-windows:
     name: Differential Update E2E (Windows)
     needs: resolve-release
@@ -429,6 +429,7 @@ jobs:
       needs.resolve-release.outputs.win_exe_url != '' &&
       inputs.old_win_exe_url != ''
     runs-on: windows-latest
+    timeout-minutes: 25
     steps:
       - name: Checkout Source Code
         uses: actions/checkout@v4
@@ -449,47 +450,108 @@ jobs:
       - name: Install E2E Test Dependencies
         run: npm --prefix pro/tests/e2e/release-pkg install
 
-      # 下载 v(N) 旧版安装包（直装基线）
+      # 下载 v(N) 旧版安装包与 .blockmap（直装基线 + 差分比对基线）
       - name: Download Old Version Installer (v(N))
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Path "D:\diff-old" -Force
+          New-Item -ItemType Directory -Path "D:\diff-old" -Force | Out-Null
+          $oldUrl = "${{ inputs.old_win_exe_url }}"
           $oldName = "${{ inputs.old_win_exe_name }}"
+          if (-not $oldName) { $oldName = [System.IO.Path]::GetFileName(($oldUrl -split '\?')[0]) }
           if (-not $oldName) { $oldName = "old-firefly-setup.exe" }
-          Write-Host "Downloading OLD installer: ${{ inputs.old_win_exe_url }} -> D:\diff-old\$oldName"
-          curl.exe -L -s -S -o "D:\diff-old\$oldName" "${{ inputs.old_win_exe_url }}"
+          Write-Host "Downloading OLD installer: $oldUrl -> D:\diff-old\$oldName"
+          curl.exe -L -s -S -f -o "D:\diff-old\$oldName" "$oldUrl"
+          if ($LASTEXITCODE -ne 0) { throw "Failed to download OLD installer: $oldUrl" }
+          $oldBlockmapUrl = "$oldUrl.blockmap"
+          Write-Host "Attempting OLD blockmap: $oldBlockmapUrl"
+          curl.exe -L -s -S -f -o "D:\diff-old\$oldName.blockmap" "$oldBlockmapUrl"
+          if ($LASTEXITCODE -ne 0) {
+            Remove-Item "D:\diff-old\$oldName.blockmap" -ErrorAction SilentlyContinue
+            Write-Warning "OLD blockmap not found at $oldBlockmapUrl (installer cache fallback may apply)"
+          }
 
-      # 下载 v(N+1) 新版全套发布产物（含 .exe / .blockmap / cn.yml）供计量服务器提供差分块
+      # 下载 v(N+1) 新版全套发布产物（含 .exe / .blockmap / cn.yml / latest.yml）供计量服务器提供差分块
       - name: Download New Version Release Artifacts (v(N+1))
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Path "D:\diff-new" -Force
+          New-Item -ItemType Directory -Path "D:\diff-new" -Force | Out-Null
+          $newUrl = "${{ needs.resolve-release.outputs.win_exe_url }}"
           $newName = "${{ needs.resolve-release.outputs.win_exe_name }}"
-          Write-Host "Downloading NEW installer: ${{ needs.resolve-release.outputs.win_exe_url }} -> D:\diff-new\$newName"
-          curl.exe -L -s -S -o "D:\diff-new\$newName" "${{ needs.resolve-release.outputs.win_exe_url }}"
-          # 同步下载差分基线配套文件（.blockmap / cn.yml）；文件名与产物对齐
-          $base = [System.IO.Path]::GetFileNameWithoutExtension($newName)
-          foreach ($ext in @(".blockmap", ".exe.blockmap")) {
-            $u = "${{ needs.resolve-release.outputs.win_exe_url }}$ext"
-            Write-Host "Attempting blockmap: $u"
-            curl.exe -L -s -S -f -o "D:\diff-new\$newName$ext" "$u" || Write-Host "blockmap not at $u (may differ)"
+          Write-Host "Downloading NEW installer: $newUrl -> D:\diff-new\$newName"
+          curl.exe -L -s -S -f -o "D:\diff-new\$newName" "$newUrl"
+          if ($LASTEXITCODE -ne 0) { throw "Failed to download NEW installer: $newUrl" }
+
+          $newBlockmapUrl = "$newUrl.blockmap"
+          Write-Host "Downloading NEW blockmap: $newBlockmapUrl"
+          curl.exe -L -s -S -f -o "D:\diff-new\$newName.blockmap" "$newBlockmapUrl"
+          if ($LASTEXITCODE -ne 0) { throw "NEW blockmap missing at $newBlockmapUrl - differential gate cannot run" }
+
+          # 同步拉取同目录渠道清单（cn.yml / latest.yml），供计量服务器响应 electron-updater 元数据请求
+          $cleanUrl = ($newUrl -split '\?')[0]
+          $baseUrl = $cleanUrl.Substring(0, $cleanUrl.LastIndexOf('/'))
+          foreach ($yml in @("cn.yml", "latest.yml")) {
+            $ymlUrl = "$baseUrl/$yml"
+            Write-Host "Attempting manifest: $ymlUrl"
+            curl.exe -L -s -S -f -o "D:\diff-new\$yml" "$ymlUrl"
+            if ($LASTEXITCODE -ne 0) {
+              Remove-Item "D:\diff-new\$yml" -ErrorAction SilentlyContinue
+            }
           }
 
-      # TODO(CI-real-artifacts): 差分触发链路需 CI 团队在真实双版本产物环境实测补全：
-      #   1. 静默直装 v(N) 旧版到隔离目录；
-      #   2. 启动本地计量服务器 rootDir=D:\diff-new（node helpers/metering-server）；
-      #   3. 以 v(N) 为基线启动客户端，updater feed 指向 http://127.0.0.1:<port>/；
-      #   4. 运行 differential-update.spec.ts，断言 Range 命中 >0 且传输字节 <50MB。
-      #   当前占位步骤仅校验双版本产物齐备，真实差分实测由 CI 团队接线后启用门禁。
-      - name: Verify Differential Artifacts Present
+      - name: Silent Install Old Version (v(N)) and Verify Artifacts
         shell: pwsh
         run: |
-          $old = Get-ChildItem "D:\diff-old\*.exe" | Select-Object -First 1
-          $new = Get-ChildItem "D:\diff-new\*.exe" | Select-Object -First 1
-          if (-not $old) { Write-Warning "OLD installer missing - differential gate cannot run"; exit 1 }
-          if (-not $new) { Write-Warning "NEW installer missing - differential gate cannot run"; exit 1 }
-          Write-Host "Differential artifacts verified: OLD=$($old.Name) NEW=$($new.Name)"
-          Write-Host "Differential E2E spec: pro/tests/e2e/release-pkg/suites/differential-update.spec.ts"
+          $oldExe = Get-ChildItem "D:\diff-old\*.exe" | Select-Object -First 1
+          $newExe = Get-ChildItem "D:\diff-new\*.exe" | Select-Object -First 1
+          $newYml = Get-ChildItem "D:\diff-new\*.yml" | Select-Object -First 1
+          if (-not $oldExe) { throw "OLD installer missing - differential gate cannot run" }
+          if (-not $newExe) { throw "NEW installer missing - differential gate cannot run" }
+          if (-not $newYml) { throw "NEW manifest (cn.yml / latest.yml) missing - differential gate cannot run" }
+
+          $installDir = "C:\TestAppDiff"
+          Write-Host "Executing silent installation of OLD version ($($oldExe.Name)) to $installDir..."
+          Start-Process -FilePath $oldExe.FullName -ArgumentList "/S", "/D=$installDir" -Wait
+          Start-Sleep -Seconds 6
+
+          $searchRoots = @(
+            $installDir,
+            (Join-Path $env:LOCALAPPDATA "Programs"),
+            $env:ProgramFiles,
+            ${env:ProgramFiles(x86)}
+          )
+          $exeCandidate = $null
+          foreach ($root in $searchRoots) {
+            if ($root -and (Test-Path $root)) {
+              $found = Get-ChildItem -Path $root -Filter "*.exe" -Recurse -ErrorAction SilentlyContinue |
+                Where-Object { $_.Name -notmatch "Uninstall" -and $_.Name -notmatch "setup" -and $_.Name -match "firefly" } |
+                Select-Object -First 1
+              if ($found) {
+                $exeCandidate = $found
+                break
+              }
+            }
+          }
+          if (-not $exeCandidate) {
+            throw "Failed to locate installed OLD Firefly executable after silent install!"
+          }
+
+          Write-Host "Differential artifacts verified: OLD_BIN=$($exeCandidate.FullName) NEW=$($newExe.Name) MANIFEST=$($newYml.Name)"
+          "DIFF_OLD_PACKAGE_DIR=$($exeCandidate.DirectoryName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "DIFF_OLD_ARTIFACTS_DIR=D:\diff-old" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "DIFF_NEW_INSTALLER_DIR=D:\diff-new" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Run Differential Update E2E Gate (P1-20)
+        shell: pwsh
+        run: |
+          npx --prefix pro/tests/e2e/release-pkg playwright test differential-update.spec.ts --config=pro/tests/e2e/release-pkg/config/playwright.release.config.ts
+
+      - name: Upload Differential E2E Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-differential-windows
+          path: pro/tests/e2e/release-pkg/reports/
+          if-no-files-found: ignore
 
   # ==============================================================================
   # 2. Linux DEB E2E Release Test (Multi-Arch Container with QEMU)
