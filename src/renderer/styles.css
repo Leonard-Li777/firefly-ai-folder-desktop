@@ -243,60 +243,73 @@ html:lang(fr) :where(body) {
    - 排除 h-7 高度按钮（shadcn size="sm" 覆写场景，同为紧凑工具栏按钮）。
    - 排除带有 truncate / i18n-truncate 的单行省略按钮，避免 html:lang(en) (0,1,1) 优先级覆盖 .i18n-truncate 的 min-width: 0 导致窄容器溢出裁切。
 */
-html:lang(en)
-  :where(
-    button:not([role='checkbox']):not([role='switch']):not([class*='w-8']):not([class*='w-9']):not(
-        [class*='w-10']
-      ):not([class*='size-']):not([class*='p-0']):not([class*='px-0']):not([class*='p-1']):not(
-        [class*='p-2']
-      ):not([class*='min-w-0']):not([class*='rounded-full']):not(:has(.sr-only)):not(
-        [class*='material-icons']
-      ):not([class*='text-xs']):not([class*='text-[9px]']):not([class*='text-[10px]']):not(
-        [class*='text-[11px]']
-      ):not([class*='h-7']):not([class*='truncate']):not([class*='i18n-expand-fit'])
-  ),
-html:lang(de)
-  :where(
-    button:not([role='checkbox']):not([role='switch']):not([class*='w-8']):not([class*='w-9']):not(
-        [class*='w-10']
-      ):not([class*='size-']):not([class*='p-0']):not([class*='px-0']):not([class*='p-1']):not(
-        [class*='p-2']
-      ):not([class*='min-w-0']):not([class*='rounded-full']):not(:has(.sr-only)):not(
-        [class*='material-icons']
-      ):not([class*='text-xs']):not([class*='text-[9px]']):not([class*='text-[10px]']):not(
-        [class*='text-[11px]']
-      ):not([class*='h-7']):not([class*='truncate']):not([class*='i18n-expand-fit'])
-  ),
-html:lang(es)
-  :where(
-    button:not([role='checkbox']):not([role='switch']):not([class*='w-8']):not([class*='w-9']):not(
-        [class*='w-10']
-      ):not([class*='size-']):not([class*='p-0']):not([class*='px-0']):not([class*='p-1']):not(
-        [class*='p-2']
-      ):not([class*='min-w-0']):not([class*='rounded-full']):not(:has(.sr-only)):not(
-        [class*='material-icons']
-      ):not([class*='text-xs']):not([class*='text-[9px]']):not([class*='text-[10px]']):not(
-        [class*='text-[11px]']
-      ):not([class*='h-7']):not([class*='truncate']):not([class*='i18n-expand-fit'])
-  ),
-html:lang(fr)
-  :where(
-    button:not([role='checkbox']):not([role='switch']):not([class*='w-8']):not([class*='w-9']):not(
-        [class*='w-10']
-      ):not([class*='size-']):not([class*='p-0']):not([class*='px-0']):not([class*='p-1']):not(
-        [class*='p-2']
-      ):not([class*='min-w-0']):not([class*='rounded-full']):not(:has(.sr-only)):not(
-        [class*='material-icons']
-      ):not([class*='text-xs']):not([class*='text-[9px]']):not([class*='text-[10px]']):not(
-        [class*='text-[11px]']
-      ):not([class*='h-7']):not([class*='truncate']):not([class*='i18n-expand-fit'])
-  ),
-html:lang(en) :where(.btn:not([class*='min-w-0']):not([class*='text-xs']):not([class*='truncate'])),
-html:lang(de) :where(.btn:not([class*='min-w-0']):not([class*='text-xs']):not([class*='truncate'])),
-html:lang(es) :where(.btn:not([class*='min-w-0']):not([class*='text-xs']):not([class*='truncate'])),
-html:lang(fr)
-  :where(.btn:not([class*='min-w-0']):not([class*='text-xs']):not([class*='truncate'])) {
-  min-width: 120px; /* 仅作为防挤压 fallback，不影响图标、滑动开关和复选框按钮 */
+@layer base {
+  html:lang(en)
+    :where(
+      button:not([role='checkbox']):not([role='switch']):not([class*='w-8']):not(
+          [class*='w-9']
+        ):not([class*='w-10']):not([class*='size-']):not([class*='p-0']):not([class*='px-0']):not(
+          [class*='p-1']
+        ):not([class*='p-2']):not([class*='min-w-0']):not([class*='rounded-full']):not(
+          :has(.sr-only)
+        ):not([class*='material-icons']):not([class*='text-xs']):not([class*='text-[9px]']):not(
+          [class*='text-[10px]']
+        ):not([class*='text-[11px]']):not([class*='h-7']):not([class*='truncate']):not(
+          [class*='i18n-expand-fit']
+        )
+    ),
+  html:lang(de)
+    :where(
+      button:not([role='checkbox']):not([role='switch']):not([class*='w-8']):not(
+          [class*='w-9']
+        ):not([class*='w-10']):not([class*='size-']):not([class*='p-0']):not([class*='px-0']):not(
+          [class*='p-1']
+        ):not([class*='p-2']):not([class*='min-w-0']):not([class*='rounded-full']):not(
+          :has(.sr-only)
+        ):not([class*='material-icons']):not([class*='text-xs']):not([class*='text-[9px]']):not(
+          [class*='text-[10px]']
+        ):not([class*='text-[11px]']):not([class*='h-7']):not([class*='truncate']):not(
+          [class*='i18n-expand-fit']
+        )
+    ),
+  html:lang(es)
+    :where(
+      button:not([role='checkbox']):not([role='switch']):not([class*='w-8']):not(
+          [class*='w-9']
+        ):not([class*='w-10']):not([class*='size-']):not([class*='p-0']):not([class*='px-0']):not(
+          [class*='p-1']
+        ):not([class*='p-2']):not([class*='min-w-0']):not([class*='rounded-full']):not(
+          :has(.sr-only)
+        ):not([class*='material-icons']):not([class*='text-xs']):not([class*='text-[9px]']):not(
+          [class*='text-[10px]']
+        ):not([class*='text-[11px]']):not([class*='h-7']):not([class*='truncate']):not(
+          [class*='i18n-expand-fit']
+        )
+    ),
+  html:lang(fr)
+    :where(
+      button:not([role='checkbox']):not([role='switch']):not([class*='w-8']):not(
+          [class*='w-9']
+        ):not([class*='w-10']):not([class*='size-']):not([class*='p-0']):not([class*='px-0']):not(
+          [class*='p-1']
+        ):not([class*='p-2']):not([class*='min-w-0']):not([class*='rounded-full']):not(
+          :has(.sr-only)
+        ):not([class*='material-icons']):not([class*='text-xs']):not([class*='text-[9px]']):not(
+          [class*='text-[10px]']
+        ):not([class*='text-[11px]']):not([class*='h-7']):not([class*='truncate']):not(
+          [class*='i18n-expand-fit']
+        )
+    ),
+  html:lang(en)
+    :where(.btn:not([class*='min-w-0']):not([class*='text-xs']):not([class*='truncate'])),
+  html:lang(de)
+    :where(.btn:not([class*='min-w-0']):not([class*='text-xs']):not([class*='truncate'])),
+  html:lang(es)
+    :where(.btn:not([class*='min-w-0']):not([class*='text-xs']):not([class*='truncate'])),
+  html:lang(fr)
+    :where(.btn:not([class*='min-w-0']):not([class*='text-xs']):not([class*='truncate'])) {
+    min-width: 120px; /* 仅作为防挤压 fallback，归入 @layer base 确保 Tailwind @layer utilities 的 min-w-* 可覆盖 */
+  }
 }
 
 /* 彻底杜绝 Electron 窗口拖拽 (drag) 拦截菜单、弹窗与交互按钮的点击事件 */
