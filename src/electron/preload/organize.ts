@@ -159,6 +159,7 @@ export const organizeApi = {
       tagsSection?: string
       fileStructurePreview: string
       organizeMode?: string
+      anonymize?: boolean
     }): Promise<string | null> =>
       ipcRenderer.invoke('virtual-directory/generate-external-directory-plan-prompt', params),
     estimateReorganizeBatches: (virtualDirectoryId: number, options: any) =>

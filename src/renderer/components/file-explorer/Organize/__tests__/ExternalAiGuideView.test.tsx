@@ -147,6 +147,43 @@ describe('ExternalAiGuideView 外部 AI 引导视图组件', () => {
     expect(openExternalLink).toHaveBeenCalledWith('https://chatgpt.com/')
   })
 
+  it('脱敏勾选默认关闭且包含抽样文件名，勾选后应移除文件名并传递 anonymize: true', async () => {
+    render(
+      <ExternalAiGuideView
+        files={sampleFiles}
+        highFrequencyTags={['文档', '办公']}
+        onBack={mockOnBack}
+      />
+    )
+
+    await waitFor(() => {
+      expect(mockGeneratePrompt).toHaveBeenCalledTimes(1)
+    })
+
+    const checkbox = screen.getByTestId('external-ai-anonymize-checkbox') as HTMLInputElement
+    expect(checkbox.checked).toBe(false)
+    expect(mockGeneratePrompt).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        anonymize: false,
+        fileStructurePreview: expect.stringContaining('项目汇报.docx')
+      })
+    )
+
+    fireEvent.click(checkbox)
+
+    await waitFor(() => {
+      expect(mockGeneratePrompt).toHaveBeenCalledTimes(2)
+    })
+
+    expect(checkbox.checked).toBe(true)
+    expect(mockGeneratePrompt).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        anonymize: true,
+        fileStructurePreview: ''
+      })
+    )
+  })
+
   it('点击返回应当触发 onBack 返回模式选择', async () => {
     render(
       <ExternalAiGuideView

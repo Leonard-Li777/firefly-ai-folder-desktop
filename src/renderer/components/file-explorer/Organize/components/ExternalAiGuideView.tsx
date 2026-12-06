@@ -52,6 +52,7 @@ export const ExternalAiGuideView: React.FC<ExternalAiGuideViewProps> = ({
   const [promptText, setPromptText] = useState('')
   const [isLoadingPrompt, setIsLoadingPrompt] = useState(true)
   const [copied, setCopied] = useState(false)
+  const [anonymizePrompt, setAnonymizePrompt] = useState(false)
 
   const generatePrompt = useCallback(async () => {
     setIsLoadingPrompt(true)
@@ -60,16 +61,20 @@ export const ExternalAiGuideView: React.FC<ExternalAiGuideViewProps> = ({
       const extCounts: Record<string, number> = {}
 
       files.forEach(f => {
-        const name = (f as any).smartName || (f as any).name || (f as any).originalPath || ''
+        const rawName = (f as any).smartName || (f as any).name || (f as any).originalPath || ''
+        const name = rawName.split(/[\\/]/).pop() || rawName
         const ext = name.includes('.') ? '.' + name.split('.').pop()?.toLowerCase() : 'unknown'
         extCounts[ext] = (extCounts[ext] || 0) + 1
       })
 
-      const shuffled = [...files].sort(() => 0.5 - Math.random())
-      shuffled.slice(0, 30).forEach(f => {
-        const n = (f as any).smartName || (f as any).name || (f as any).originalPath || ''
-        if (n) sampleNames.push(n)
-      })
+      if (!anonymizePrompt) {
+        const shuffled = [...files].sort(() => 0.5 - Math.random())
+        shuffled.slice(0, 30).forEach(f => {
+          const rawName = (f as any).smartName || (f as any).name || (f as any).originalPath || ''
+          const n = rawName.split(/[\\/]/).pop() || rawName
+          if (n) sampleNames.push(n)
+        })
+      }
 
       const extSummary = Object.entries(extCounts)
         .map(([ext, count]) => `${ext} (${count})`)
@@ -92,7 +97,8 @@ export const ExternalAiGuideView: React.FC<ExternalAiGuideViewProps> = ({
           totalDirCount,
           fileTypeDistribution: extSummary,
           tagsSection: tagsList ? `\n${t('- 高频特征标签：')}${tagsList}` : '',
-          fileStructurePreview: sampleNames.join('\n')
+          fileStructurePreview: anonymizePrompt ? '' : sampleNames.join('\n'),
+          anonymize: anonymizePrompt
         })) || ''
 
       setPromptText(text)
@@ -102,7 +108,7 @@ export const ExternalAiGuideView: React.FC<ExternalAiGuideViewProps> = ({
     } finally {
       setIsLoadingPrompt(false)
     }
-  }, [files, highFrequencyTags])
+  }, [files, highFrequencyTags, anonymizePrompt])
 
   useEffect(() => {
     generatePrompt()
@@ -180,6 +186,20 @@ export const ExternalAiGuideView: React.FC<ExternalAiGuideViewProps> = ({
               <span>{copied ? t('已复制') : t('一键复制提示词')}</span>
             </Button>
           </div>
+
+          <label
+            className="flex items-center gap-1.5 text-[11px] text-muted-foreground hover:text-foreground cursor-pointer select-none min-w-0 mb-2.5 shrink-0"
+            title={t('脱敏，移除文件名（会降低AI对工作目录的理解）')}
+          >
+            <input
+              type="checkbox"
+              data-testid="external-ai-anonymize-checkbox"
+              checked={anonymizePrompt}
+              onChange={e => setAnonymizePrompt(e.target.checked)}
+              className="rounded border-border accent-primary h-3.5 w-3.5 cursor-pointer shrink-0"
+            />
+            <span className="truncate">{t('脱敏，移除文件名（会降低AI对工作目录的理解）')}</span>
+          </label>
 
           <div className="flex-1 min-h-0 relative rounded-xl border border-border/40 bg-muted/20 overflow-hidden flex flex-col">
             {isLoadingPrompt ? (
