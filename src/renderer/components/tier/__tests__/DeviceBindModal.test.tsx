@@ -17,13 +17,16 @@ function interpolateMockT(template: string, params?: Record<string, string | num
   )
 }
 
-vi.mock('@voerkai18n/react', () => ({
-  useVoerkaI18n: () => ({
-    t: (template: string, params?: Record<string, string | number>) =>
-      interpolateMockT(template, params),
-    activeLanguage: mockLang
-  })
-}))
+vi.mock('@voerkai18n/react', async importOriginal => {
+  const actual = await importOriginal<typeof import('@voerkai18n/react')>()
+  return {
+    ...actual,
+    useVoerkaI18n: () => ({
+      t: interpolateMockT,
+      activeLanguage: mockLang
+    })
+  }
+})
 
 vi.mock('../../../stores/tier-store', () => ({
   useTierStore: Object.assign(
