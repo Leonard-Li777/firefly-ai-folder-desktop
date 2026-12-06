@@ -32,6 +32,7 @@ import { LlamaIndexAIAdapter } from '../../adapters/llama-index-ai-adapter'
 import { ILlamaIndexAIService } from '@firefly/types'
 import { databaseService } from '../database/database-service'
 import { NamingDSLEngine } from './naming-dsl-engine'
+import { getDirectoryContextMockResultFromDB } from './directory-context-test-mock'
 
 /**
  * 目录上下文分析服务类
@@ -71,57 +72,6 @@ export class DirectoryContextService {
   }
 
   /**
-   * 从模拟数据库中获取目录分析结果（用于集成测试）
-   */
-  private async getMockResultFromDB(directoryPath: string): Promise<any | null> {
-    const mockDbPath = process.env.TEST_MOCK_DB_PATH
-    if (!mockDbPath || !require('node:fs').existsSync(mockDbPath)) return null
-
-    logger.debug(
-      LogCategory.DIRECTORY_CONTEXT,
-      `[测试模式] 正在从模拟数据库尝试获取目录分析结果: ${directoryPath}`
-    )
-
-    try {
-      const Database = require('better-sqlite3')
-      const db = new Database(mockDbPath, { readonly: true })
-
-      const dirName = path.basename(directoryPath)
-      let row = db
-        .prepare('SELECT * FROM workspace_directories WHERE path = ?')
-        .get(directoryPath) as any
-
-      if (!row) {
-        // 尝试通过最后一段路径匹配
-        row = db
-          .prepare(
-            'SELECT * FROM workspace_directories WHERE path LIKE ? AND is_analyzed = 1 LIMIT 1'
-          )
-          .get(`%${path.sep}${dirName}`) as any
-      }
-
-      if (row && row.context_analysis) {
-        const analysis = JSON.parse(row.context_analysis)
-        db.close()
-        logger.debug(
-          LogCategory.DIRECTORY_CONTEXT,
-          `[测试模式] 成功从模拟数据库获取目录分析结果: ${directoryPath}`
-        )
-        return analysis
-      }
-
-      db.close()
-      return null
-    } catch (error) {
-      logger.warn(
-        LogCategory.DIRECTORY_CONTEXT,
-        `[测试模式] 从模拟数据库获取目录结果失败: ${error instanceof Error ? error.message : String(error)}`
-      )
-      return null
-    }
-  }
-
-  /**
    * 分析目录上下文
    */
   async analyzeDirectoryContext(
@@ -130,9 +80,13 @@ export class DirectoryContextService {
     force = false
   ): Promise<DirectoryContextAnalysis> {
     try {
-      // 优先检查模拟结果（测试模式）
-      if (process.env.APP_ENV === 'test') {
-        const mockResult = await this.getMockResultFromDB(directoryPath)
+      // 优先检查模拟结果（测试模式；生产非 E2E 构建编译期 DCE 彻底剥离）
+      if (
+        (!(typeof __IS_PROD__ !== 'undefined' && __IS_PROD__) &&
+          (process.env.APP_ENV === 'test' || process.env.NODE_ENV === 'test')) ||
+        (typeof __FF_E2E__ !== 'undefined' && __FF_E2E__)
+      ) {
+        const mockResult = await getDirectoryContextMockResultFromDB(directoryPath)
         if (mockResult) {
           // 确保返回的是完整的 DirectoryContextAnalysis 结构
           const contextAnalysis: DirectoryContextAnalysis = {
