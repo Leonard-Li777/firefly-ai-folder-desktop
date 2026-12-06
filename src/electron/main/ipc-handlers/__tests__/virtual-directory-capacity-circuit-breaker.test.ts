@@ -15,6 +15,12 @@ describe('虚拟目录与批量整理 IPC 容量与用户选择权契约测试',
       /ipcMain\.handle\(\s*['"]organize-real-directory\/smart-cluster-hac['"]/
     )
     expect(ipcSource).toContain("getValue<number>('ORGANIZE_CAPACITY_LIMIT')")
+    const ssotFallbackMatches =
+      ipcSource.match(
+        /getValue<number>\(\s*['"]ORGANIZE_CAPACITY_LIMIT['"]\s*\)\s*\?\?\s*DEFAULT_ORGANIZE_CAPACITY_LIMIT/g
+      ) ?? []
+    expect(ssotFallbackMatches.length).toBeGreaterThanOrEqual(2)
+    expect(ipcSource).not.toMatch(/ORGANIZE_CAPACITY_LIMIT['"]\)\s*\?\?\s*\d/)
     expect(ipcSource).toContain('fileCount !== undefined && fileCount > capacityLimit')
     expect(ipcSource).not.toContain("errorCode: 'ORGANIZE_CAPACITY_EXCEEDED'")
   })
