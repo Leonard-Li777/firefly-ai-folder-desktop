@@ -90,6 +90,7 @@ export const FileExplorerLayout: React.FC<FileExplorerLayoutProps> = ({
   onFileDeleted,
   onFileUpdated,
   onCloseDetailsPanel,
+  onSelectTag,
   showDetailsPanel = true,
   showPreviewPanel = false,
   defaultViewMode = 'grid',
@@ -661,6 +662,7 @@ export const FileExplorerLayout: React.FC<FileExplorerLayoutProps> = ({
                           }}
                           onFileDeleted={onFileDeleted}
                           onFileUpdated={onFileUpdated}
+                          onSelectTag={onSelectTag}
                           showPreview={true}
                           previewCollapsed={projection.collapsed.preview}
                         />

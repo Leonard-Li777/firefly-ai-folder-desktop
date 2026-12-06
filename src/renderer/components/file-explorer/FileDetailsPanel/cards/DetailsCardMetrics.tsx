@@ -1,4 +1,5 @@
 import React from 'react'
+import type { DirectoryProfileTopTag } from '@firefly/types'
 import i18nScope, { t } from '@app/languages'
 import { useVoerkaI18n } from '@voerkai18n/react'
 import { MaterialIcon } from '../../../../lib/utils'
@@ -18,7 +19,9 @@ interface DetailsCardMetricsProps {
   getTagColor: (index: number) => string
   refreshAnalysis: (options?: { bypassCache?: boolean }) => void
   workspaceDirectoryPath?: string
+  currentDirectoryPath?: string
   isDirAnalysis: (res: any) => boolean
+  onSelectTag?: (tag: DirectoryProfileTopTag) => void
 }
 
 export const DetailsCardMetrics: React.FC<DetailsCardMetricsProps> = ({
@@ -34,10 +37,14 @@ export const DetailsCardMetrics: React.FC<DetailsCardMetricsProps> = ({
   getTagColor,
   refreshAnalysis,
   workspaceDirectoryPath,
-  isDirAnalysis
+  currentDirectoryPath,
+  isDirAnalysis,
+  onSelectTag
 }) => {
   const { t } = useVoerkaI18n(i18nScope)
   const isDirMode = isDirectory || showDirectory
+  const effectiveDirPath =
+    (isDirectory && item?.path) || analysisResult?.path || currentDirectoryPath || ''
 
   // 瀑布流自适应高度：不设最小高度，卡片紧贴内容，避免底部留白
   return (
@@ -50,55 +57,22 @@ export const DetailsCardMetrics: React.FC<DetailsCardMetricsProps> = ({
       </div>
 
       <div className="flex-1 flex flex-col justify-start">
-        {/* 目录态画像 */}
-        {isDirMode && analysisResult && isDirAnalysis(analysisResult) && (
+        {/* ADR-0086：解除 analysisResult 渲染门禁，isDirMode && effectiveDirPath 直接挂载 DirectoryProfileSection（移除重复静态兜底卡） */}
+        {isDirMode && effectiveDirPath && (
           <div className="mb-4">
             <DirectoryProfileSection
-              analysisResult={analysisResult}
+              dirPath={effectiveDirPath}
+              analysisResult={
+                analysisResult && isDirAnalysis(analysisResult) ? analysisResult : undefined
+              }
               isDirAnalysis={isDirAnalysis}
               getTagColor={getTagColor}
               formatDate={formatDate}
               onRefresh={() => refreshAnalysis({ bypassCache: true })}
               isUnit={!!item?.isUnit}
               workspaceDirectoryPath={workspaceDirectoryPath || item?.workspaceDirectoryPath}
+              onSelectTag={onSelectTag}
             />
-          </div>
-        )}
-
-        {/* 目录基础元数据 */}
-        {isDirMode && !analysisResult && item && (
-          <div className="mb-4">
-            <h3 className="text-xs font-semibold mb-2 text-foreground">{t('目录属性')}</h3>
-            <div className="bg-muted/30 rounded-xl p-3 space-y-2 text-xs border border-border/50">
-              <div className="flex justify-between items-center">
-                <span className="text-muted-foreground">{t('目录名')}</span>
-                <span className="font-semibold break-all ml-2 text-right">{item.name}</span>
-              </div>
-              {item.path && (
-                <div className="flex flex-col gap-1">
-                  <span className="text-muted-foreground">{t('路径')}</span>
-                  <span className="text-[11px] break-all text-muted-foreground/80 font-mono bg-muted/50 p-1.5 rounded w-full border border-border/30">
-                    {item.path}
-                  </span>
-                </div>
-              )}
-              {item.fileCount !== undefined && (
-                <div className="flex justify-between items-center">
-                  <span className="text-muted-foreground">{t('文件数量')}</span>
-                  <span className="font-semibold">
-                    {item.fileCount} {t('个')}
-                  </span>
-                </div>
-              )}
-              {item.size !== undefined && item.size > 0 && (
-                <div className="flex justify-between items-center">
-                  <span className="text-muted-foreground">{t('大小')}</span>
-                  <span className="font-semibold">
-                    {((item.size || 0) / 1024 / 1024).toFixed(2)} MB
-                  </span>
-                </div>
-              )}
-            </div>
           </div>
         )}
 

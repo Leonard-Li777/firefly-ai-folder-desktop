@@ -6,24 +6,38 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 
 const mockUpdateDirectoryContextAnalysis = vi.fn().mockResolvedValue(undefined)
+const mockGetDirectoryProfileView = vi.fn()
+const mockGetEffectiveDirectoryConfig = vi.fn().mockResolvedValue(null)
+const mockCountTargets = vi.fn().mockResolvedValue(3)
 
 ;(window as any).electronAPI = {
   utils: {
     isPathEqual: (a: string, b: string) => a === b,
     normalizePath: (p: string) => p
   },
-  updateDirectoryContextAnalysis: mockUpdateDirectoryContextAnalysis
+  updateDirectoryContextAnalysis: mockUpdateDirectoryContextAnalysis,
+  getDirectoryProfileView: mockGetDirectoryProfileView,
+  getEffectiveDirectoryConfig: mockGetEffectiveDirectoryConfig,
+  countDirectoryNamingTemplateTargets: mockCountTargets,
+  onDirectoryProfileUpdated: vi.fn(() => () => {}),
+  onDirectoryContextUpdated: vi.fn(() => () => {})
 }
 
 vi.mock('@app/languages', () => ({
-  t: (str: string) => str,
+  t: (str: string, params?: Record<string, any>) => {
+    if (!params) return str
+    return Object.entries(params).reduce((acc, [k, v]) => acc.replace(`{${k}}`, String(v)), str)
+  },
   getLanguage: () => 'zh-CN',
   default: {}
 }))
 
 vi.mock('@voerkai18n/react', () => ({
   useVoerkaI18n: () => ({
-    t: (str: string) => str,
+    t: (str: string, params?: Record<string, any>) => {
+      if (!params) return str
+      return Object.entries(params).reduce((acc, [k, v]) => acc.replace(`{${k}}`, String(v)), str)
+    },
     activeLanguage: 'zh-CN'
   })
 }))
@@ -36,14 +50,6 @@ vi.mock('../../../../common/Toast', () => ({
   }
 }))
 
-vi.mock('../../../../common/PersistentTooltip', () => ({
-  PersistentTooltip: ({ children }: { children: React.ReactNode }) => <>{children}</>
-}))
-
-vi.mock('../../../../../lib/external-link', () => ({
-  openExternalLink: vi.fn()
-}))
-
 vi.mock('../../../../../stores/settings-store', () => ({
   useSettingsStore: (selector: (s: any) => any) =>
     selector({
@@ -53,88 +59,202 @@ vi.mock('../../../../../stores/settings-store', () => ({
 }))
 
 import { DirectoryProfileSection } from '../DirectoryProfileSection'
+import { DetailsCardMetrics } from '../../cards/DetailsCardMetrics'
 
-describe('DirectoryProfileSection 智能文件名格式外部 AI 引导交互', () => {
-  const baseAnalysisResult = {
-    path: 'D:\\test\\docs',
-    contextAnalysis: {
-      namingPattern: '[领域]内容描述',
-      namingPattern_suggestion: '',
-      analysisStrategy: '',
-      namingTemplate: '',
-      inheritMode: {
-        namingPattern: 'current_only',
-        analysisStrategy: 'inherit',
-        namingTemplate: 'inherit'
-      }
-    }
-  }
-
+describe('Ticket 04: 属性面板四模块、五态 UX 与双通道规则弹窗', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mockGetEffectiveDirectoryConfig.mockResolvedValue(null)
   })
 
-  it('正常非编辑态不显示「让外部 AI 帮生成格式」引导卡片，点击编辑按钮后才显示，取消后重新隐藏', () => {
-    render(
-      <MemoryRouter>
-        <DirectoryProfileSection
-          analysisResult={baseAnalysisResult}
-          isDirAnalysis={() => true}
-          getTagColor={() => ''}
-          formatDate={() => '2026-12-02'}
-        />
-      </MemoryRouter>
-    )
+  it('DetailsCardMetrics 在 isDirMode && !analysisResult 下直接挂载 1 张目录画像卡，无重复静态目录属性卡', async () => {
+    mockGetDirectoryProfileView.mockImplementation(async (dirPath: string, requestId: string) => ({
+      requestId,
+      profileEpoch: 1,
+      directoryPath: dirPath,
+      view: {
+        directoryPath: dirPath,
+        phase: 'cold_start',
+        dataSource: 'probe',
+        isSampled: true,
+        probeIncomplete: true,
+        totalFileCount: 0,
+        analyzedFileCount: 0,
+        fileTypeDistribution: {},
+        topTags: [],
+        updatedAt: '2026-12-05T00:00:00Z'
+      }
+    }))
 
-    // 默认非编辑态：不显示外部 AI 帮生成格式卡片
-    expect(screen.queryByText('让外部 AI 帮生成格式')).toBeNull()
-    expect(screen.queryByText('复制格式提示词')).toBeNull()
-
-    // 点击「编辑」按钮进入编辑态：显示外部 AI 帮生成格式卡片
-    const editBtn = screen.getByTitle('编辑智能文件名格式')
-    fireEvent.click(editBtn)
-
-    expect(screen.getByText('让外部 AI 帮生成格式')).toBeDefined()
-    expect(screen.getByText('复制格式提示词')).toBeDefined()
-
-    // 再次点击按钮（此时为「取消」）退出编辑态：卡片重新隐藏
-    fireEvent.click(editBtn)
-
-    expect(screen.queryByText('让外部 AI 帮生成格式')).toBeNull()
-    expect(screen.queryByText('复制格式提示词')).toBeNull()
-  })
-
-  it('编辑态点击保存成功后退出编辑态并隐藏「让外部 AI 帮生成格式」引导卡片', async () => {
-    const onRefresh = vi.fn()
+    mockGetEffectiveDirectoryConfig.mockResolvedValue({
+      directoryPath: 'D:\\ws\\sub',
+      fileTypeDistribution: {},
+      namingPattern: '[项目]内容描述',
+      inheritMode: { namingPattern: 'inherit' },
+      inheritedFrom: { namingPattern: 'D:\\ws' }
+    })
 
     render(
       <MemoryRouter>
-        <DirectoryProfileSection
-          analysisResult={baseAnalysisResult}
-          isDirAnalysis={() => true}
+        <DetailsCardMetrics
+          item={{ path: 'D:\\ws\\sub', name: 'sub', isDirectory: true }}
+          analysisResult={null}
+          isDirectory={true}
+          showDirectory={true}
+          availableTabs={[]}
+          activeTab=""
+          setActiveTab={() => {}}
+          formatDate={() => '2026-12-05'}
           getTagColor={() => ''}
-          formatDate={() => '2026-12-02'}
-          onRefresh={onRefresh}
+          refreshAnalysis={() => {}}
+          workspaceDirectoryPath="D:\\ws"
+          isDirAnalysis={() => false}
         />
       </MemoryRouter>
     )
-
-    fireEvent.click(screen.getByTitle('编辑智能文件名格式'))
-    expect(screen.getByText('让外部 AI 帮生成格式')).toBeDefined()
-
-    const input = screen.getByPlaceholderText('[领域]内容描述')
-    fireEvent.change(input, { target: { value: '[领域]内容描述_角色名' } })
-    fireEvent.click(screen.getByText('保存'))
 
     await waitFor(() => {
-      expect(mockUpdateDirectoryContextAnalysis).toHaveBeenCalledWith('D:\\test\\docs', {
-        namingPattern: '[领域]内容描述_角色名'
+      expect(screen.getByTestId('directory-profile-cold_start')).toBeDefined()
+    })
+    // 无重复静态「目录属性」兜底卡
+    expect(screen.queryByText('目录属性')).toBeNull()
+    // 展示 probeIncomplete 提示与祖先继承态回显
+    expect(screen.getByText(/目录较大，暂未完成抽样/)).toBeDefined()
+    expect(screen.getByText('[项目]内容描述')).toBeDefined()
+  })
+
+  it('evolved 态展示确定性综述与可点击受控标签胶囊，点击触发 onSelectTag 携 codePath', async () => {
+    const onSelectTag = vi.fn()
+    mockGetDirectoryProfileView.mockImplementation(async (dirPath: string, requestId: string) => ({
+      requestId,
+      profileEpoch: 2,
+      directoryPath: dirPath,
+      view: {
+        directoryPath: dirPath,
+        phase: 'evolved',
+        dataSource: 'db',
+        isSampled: false,
+        totalFileCount: 10,
+        analyzedFileCount: 8,
+        fileTypeDistribution: { document: 8, image: 2 },
+        topTags: [
+          {
+            tagCode: 'omw.contract',
+            viaParentCode: 'builtin.content_tags',
+            codePath: '/builtin.content_tags/omw.contract',
+            displayName: '合同',
+            fileCount: 6,
+            coverageRatio: 0.75
+          },
+          {
+            tagCode: 'omw.invoice',
+            viaParentCode: 'builtin.content_tags',
+            codePath: '/builtin.content_tags/omw.invoice',
+            displayName: '发票',
+            fileCount: 4,
+            coverageRatio: 0.5
+          }
+        ],
+        updatedAt: '2026-12-05T00:00:00Z'
+      }
+    }))
+
+    render(
+      <MemoryRouter>
+        <DirectoryProfileSection dirPath="D:\\docs" onSelectTag={onSelectTag} />
+      </MemoryRouter>
+    )
+
+    await waitFor(() => {
+      expect(screen.getByTestId('profile-top-tag-omw.contract')).toBeDefined()
+    })
+
+    fireEvent.click(screen.getByTestId('profile-top-tag-omw.contract'))
+    expect(onSelectTag).toHaveBeenCalledTimes(1)
+    expect(onSelectTag.mock.calls[0][0].codePath).toBe('/builtin.content_tags/omw.contract')
+  })
+
+  it('isUnit 最小单元仅展示只读概览，不渲染普通目录规则编辑器', async () => {
+    mockGetDirectoryProfileView.mockImplementation(async (dirPath: string, requestId: string) => ({
+      requestId,
+      profileEpoch: 1,
+      directoryPath: dirPath,
+      view: {
+        directoryPath: dirPath,
+        phase: 'unit_readonly',
+        dataSource: 'db',
+        isSampled: false,
+        totalFileCount: 5,
+        analyzedFileCount: 5,
+        fileTypeDistribution: { code: 5 },
+        topTags: [],
+        updatedAt: '2026-12-05T00:00:00Z'
+      }
+    }))
+
+    render(
+      <MemoryRouter>
+        <DirectoryProfileSection dirPath="D:\\repo" isUnit={true} />
+      </MemoryRouter>
+    )
+
+    await waitFor(() => {
+      expect(screen.getByTestId('directory-profile-unit_readonly')).toBeDefined()
+    })
+    expect(screen.queryByTestId('directory-policy-editor')).toBeNull()
+  })
+
+  it('DirectoryPolicyImportModal：支持围栏粘贴唤起、实时样本预览、日期重复告警与字段级 patch 保存', async () => {
+    mockGetDirectoryProfileView.mockResolvedValue({
+      requestId: 'dp-1',
+      profileEpoch: 1,
+      directoryPath: 'D:\\docs',
+      view: {
+        directoryPath: 'D:\\docs',
+        phase: 'cold_start',
+        dataSource: 'probe',
+        isSampled: true,
+        totalFileCount: 3,
+        analyzedFileCount: 0,
+        fileTypeDistribution: { document: 3 },
+        topTags: [],
+        sampledStems: ['甲公司年度采购合同'],
+        updatedAt: '2026-12-05T00:00:00Z'
+      }
+    })
+
+    render(
+      <MemoryRouter>
+        <DirectoryProfileSection dirPath={'D:\\docs'} />
+      </MemoryRouter>
+    )
+
+    // 打开编辑态并在输入框粘贴围栏规则 JSON 自动唤起弹窗
+    fireEvent.click(screen.getByTitle('编辑智能文件名格式'))
+    const input = screen.getByTestId('naming-pattern-input')
+    const fencedJson =
+      '```json\n{"namingPattern":"[年份]项目_内容描述","namingTemplate":"{MOD:YYYY-MM}_{SMART_NAME}","analysisStrategy":"关注签约方"}\n```'
+
+    fireEvent.paste(input, {
+      clipboardData: { getData: () => fencedJson }
+    })
+
+    await waitFor(() => {
+      expect(screen.getByTestId('directory-policy-import-modal')).toBeDefined()
+    })
+
+    // 非阻断日期重复告警 + 真实样本预览
+    expect(screen.getByTestId('policy-date-duplication-warning')).toBeDefined()
+    expect(screen.getByTestId('policy-template-preview')).toBeDefined()
+
+    // 保存所选规则 -> 调用 updateDirectoryContextAnalysis
+    fireEvent.click(screen.getByTestId('policy-import-apply-btn'))
+    await waitFor(() => {
+      expect(mockUpdateDirectoryContextAnalysis).toHaveBeenCalledWith('D:\\docs', {
+        namingPattern: '[年份]项目_内容描述',
+        namingTemplate: '{MOD:YYYY-MM}_{SMART_NAME}',
+        analysisStrategy: '关注签约方'
       })
     })
-
-    await waitFor(() => {
-      expect(screen.queryByText('让外部 AI 帮生成格式')).toBeNull()
-    })
-    expect(onRefresh).toHaveBeenCalledTimes(1)
   })
 })

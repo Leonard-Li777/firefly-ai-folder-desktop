@@ -63,6 +63,7 @@ interface DimensionFileListPanelProps {
   showDetailsPanel?: boolean
   showPreviewPanel?: boolean
   onCloseDetailsPanel?: () => void
+  onSelectProfileTag?: (tag: import('@firefly/types').DirectoryProfileTopTag) => void
   onFileDeleted?: () => void
   onFileUpdated?: () => void
   workspaceDirectoryType?: 'SPEEDY' | 'PRIVATE'
@@ -124,6 +125,7 @@ export const DimensionFileListPanel: React.FC<DimensionFileListPanelProps> = ({
   showDetailsPanel = true,
   showPreviewPanel = false,
   onCloseDetailsPanel,
+  onSelectProfileTag,
   onFileDeleted,
   onFileUpdated,
   workspaceDirectoryType,
@@ -563,6 +565,7 @@ export const DimensionFileListPanel: React.FC<DimensionFileListPanelProps> = ({
         showDetailsPanel={showDetailsPanel}
         showPreviewPanel={showPreviewPanel}
         onCloseDetailsPanel={onCloseDetailsPanel}
+        onSelectTag={onSelectProfileTag}
         onFileDeleted={onFileDeleted}
         onFileUpdated={onFileUpdated}
         workspaceDirectoryPath={workspaceDirectoryPath}

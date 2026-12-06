@@ -40,6 +40,7 @@ export interface FileDetailsPanelProps {
   isRealDirectory?: boolean
   showPreview?: boolean
   previewCollapsed?: boolean
+  onSelectTag?: (tag: import('@firefly/types').DirectoryProfileTopTag) => void
 }
 
 const FileDetailsPanelComponent: React.FC<FileDetailsPanelProps> = ({
@@ -52,7 +53,8 @@ const FileDetailsPanelComponent: React.FC<FileDetailsPanelProps> = ({
   workspaceDirectoryType,
   currentDirectoryPath,
   isRealDirectory = true,
-  previewCollapsed
+  previewCollapsed,
+  onSelectTag
 }) => {
   const { t, activeLanguage } = useVoerkaI18n(i18nScope)
   const {
@@ -305,7 +307,9 @@ const FileDetailsPanelComponent: React.FC<FileDetailsPanelProps> = ({
             getTagColor={getTagColor}
             refreshAnalysis={refreshAnalysis}
             workspaceDirectoryPath={workspaceDirectoryPath}
+            currentDirectoryPath={currentDirectoryPath}
             isDirAnalysis={isDirAnalysis}
+            onSelectTag={onSelectTag}
           />
         )
       default:
