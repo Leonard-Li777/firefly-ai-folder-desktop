@@ -7004,7 +7004,7 @@ export default {
   '26123': 'Boda en el césped',
   '26124': 'cazador de ambulancias',
   '26125': 'estar encima',
-  '26126': 'Driver',
+  '26126': 'dirigir',
   '26127': 'Cantante principal',
   '26128': 'dar',
   '26129': 'cabeza',
@@ -12014,6 +12014,9 @@ export default {
   '35990': 'Etiquetas',
   '35991':
     'Desensibilización, eliminación de nombres de archivos (reducirá la comprensión de la IA del directorio de trabajo)',
+  '35999': 'La lectura del directorio es lenta y las estadísticas aún no se han completado.',
+  '36000':
+    'Hay muchos archivos en el directorio actual o el disco está ocupado. Las estadísticas aún no se han completado. Puede seleccionar directamente el flujo de trabajo o volver a intentarlo más tarde.',
   '36052': 'Biblioteca de diseño UI/UX',
   '36059': '03-Token de diseño y variables',
   '36063': '03-Ilustraciones y materiales de pegatinas.',

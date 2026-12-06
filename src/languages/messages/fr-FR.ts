@@ -8635,7 +8635,7 @@ export default {
   '27767': 'Dîner de thanksgiving',
   '27768': 'théâtre',
   '27769': 'Acteur de théâtre',
-  '27770': 'Guérison',
+  '27770': 'guérir',
   '27771': 'mercure',
   '27772': 'Thermos',
   '27773': 'thermos',
@@ -8686,7 +8686,7 @@ export default {
   '27818': 'Boîte à Outils',
   '27819': 'brosse à dents',
   '27820': 'dentifrice',
-  '27821': 'Healing-dent',
+  '27821': 'cure-dent',
   '27822': 'Jardin bien entretenu',
   '27823': 'ingrédient',
   '27825': 'Omelette',
@@ -12047,6 +12047,9 @@ export default {
   '35990': 'Étiquettes',
   '35991':
     "Désensibilisation, suppression des noms de fichiers (réduira la compréhension par l'IA du répertoire de travail)",
+  '35999': 'La lecture du répertoire est lente et les statistiques ne sont pas encore terminées.',
+  '36000':
+    'Il y a de nombreux fichiers dans le répertoire actuel ou le disque est occupé. Les statistiques ne sont pas encore terminées. Vous pouvez sélectionner directement le workflow ou réessayer plus tard.',
   '36052': 'Bibliothèque de conception UI/UX',
   '36059': '03-Jeton de conception et variables',
   '36063': "03-Illustrations et matériel d'autocollants",

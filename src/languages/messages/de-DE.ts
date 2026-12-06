@@ -12049,6 +12049,10 @@ export default {
   '35990': 'Tags',
   '35991':
     'Desensibilisierung, Dateinamen entfernen (verringert das Verständnis der KI für das Arbeitsverzeichnis)',
+  '35999':
+    'Das Lesen des Verzeichnisses ist langsam und die Statistiken sind noch nicht abgeschlossen.',
+  '36000':
+    'Im aktuellen Verzeichnis befinden sich viele Dateien oder die Festplatte ist ausgelastet. Die Statistiken sind noch nicht abgeschlossen. Sie können den Workflow direkt auswählen oder es später noch einmal versuchen.',
   '36052': 'UI/UX-Designbibliothek',
   '36059': '03-Design-Token und Variablen',
   '36063': '03-Illustrationen und Aufklebermaterialien',

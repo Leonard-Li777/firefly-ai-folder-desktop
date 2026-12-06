@@ -11786,6 +11786,9 @@ export default {
   '35990': 'Tags',
   '35991':
     'Desensitization, remove file names (will reduce AI’s understanding of the working directory)',
+  '35999': 'Directory reading is slow and statistics have not been completed yet.',
+  '36000':
+    'There are many files in the current directory or the disk is busy. Statistics have not been completed yet. You can directly select the workflow or try again later.',
   '36052': 'UI/UX design library',
   '36059': '03-Design Token and Variables',
   '36063': '03-Illustrations and sticker materials',
