@@ -364,6 +364,37 @@ describe('DeviceBindModal (intl 国际版 OAuth 与邮箱验证码登录)', () =
     expect(mockRedeem).not.toHaveBeenCalled()
   })
 
+  it('国际版兑换邀请码返回 DEVICE_GRAPH_OVERLAP_FORBIDDEN 时准确提示设备关联原因而非误报邀请码未生效', async () => {
+    const mockRedeem = vi.fn().mockResolvedValue({
+      success: false,
+      code: 'DEVICE_GRAPH_OVERLAP_FORBIDDEN',
+      error: 'DEVICE_GRAPH_OVERLAP_FORBIDDEN',
+      message: '检测到设备重合，无法建立邀请关联'
+    })
+    ;(window as any).electronAPI.invitation = { redeem: mockRedeem }
+    mockStartIntlOAuth.mockResolvedValueOnce({
+      success: true,
+      status: 'bound',
+      user: { id: 'intl-u-overlap' }
+    })
+
+    render(<DeviceBindModal open={true} onOpenChange={vi.fn()} />)
+    fireEvent.change(screen.getByTestId('intl-invitation-code-input'), {
+      target: { value: 'RXU33UBX' }
+    })
+    fireEvent.click(screen.getByTestId('intl-oauth-google-btn'))
+
+    await waitFor(() => {
+      expect(mockRedeem).toHaveBeenCalledWith('RXU33UBX')
+    })
+    await waitFor(() => {
+      expect(mockToastWarning).toHaveBeenCalledWith(
+        '登录成功，但当前设备已使用过邀请奖励或与对方设备存在关联，暂不支持此次兑换'
+      )
+    })
+    expect(await screen.findByTestId('bind-success-badge')).toBeDefined()
+  })
+
   it('RemoteConfig INTL_EMAIL_OTP_ENABLED 为 false 时隐藏邮箱验证码表单，缺失时默认开启', () => {
     mockAppConfig = { INTL_EMAIL_OTP_ENABLED: false }
     const { rerender } = render(<DeviceBindModal open={true} onOpenChange={vi.fn()} />)

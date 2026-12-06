@@ -164,7 +164,17 @@ class InvitationService {
         if (error) throw error
 
         if (data && data.success === false) {
-          return { success: false, error: data.message || data.error || 'Unknown error' }
+          logger.warn(LogCategory.INVITATION, '[Invitation] 兑换邀请码未通过:', {
+            schema: sharedSchema,
+            code: data.error,
+            message: data.message
+          })
+          return {
+            success: false,
+            code: data.error,
+            error: data.error || 'UNKNOWN_ERROR',
+            message: data.message || data.error || 'Unknown error'
+          }
         }
 
         // 手动兑换成功后，云端已处理奖励，客户端立即同步缓存

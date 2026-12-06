@@ -160,7 +160,11 @@ export const FirecoresRulesDialog: React.FC<FirecoresRulesDialogProps> = ({
         toast.success(t('兑换成功！已增加 {amount} 个文件分析额度', { amount: inviteQuotaBonus }))
         setRedeemCode('')
       } else {
-        toast.error(t('兑换失败: {error}', { error: result.error || t('未知错误') }))
+        toast.error(
+          t('兑换失败: {error}', {
+            error: (result as any).message || result.error || t('未知错误')
+          })
+        )
       }
     } catch {
       toast.error(t('兑换请求失败'))
