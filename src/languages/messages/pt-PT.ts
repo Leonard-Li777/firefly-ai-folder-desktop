@@ -11893,7 +11893,6 @@ export default {
     'O código QR de login não pode ser gerado temporariamente. Clique em atualizar para tentar novamente.',
   '35884':
     'O limite de pagamento do WeChat atingiu o limite máximo este mês e será restaurado no dia 1º do próximo mês',
-  '35885': 'A operação não pode ser concluída temporariamente. Tente novamente mais tarde ({code})',
   '36052': 'Biblioteca de design UI/UX',
   '36059': '03-Token de Design e Variáveis',
   '36063': '03-Ilustrações e materiais adesivos',

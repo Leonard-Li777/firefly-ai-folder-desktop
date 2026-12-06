@@ -4289,6 +4289,102 @@
       "ru-RU": "d4611f98"
     }
   },
+  "无法打开链接": {
+    "en-US": "Unable to open link",
+    "es-ES": "No se puede abrir el enlace",
+    "ar-EG": "غير قادر على فتح الرابط",
+    "pt-PT": "Não foi possível abrir o link",
+    "ru-RU": "Невозможно открыть ссылку",
+    "ja-JP": "リンクを開けません",
+    "de-DE": "Link kann nicht geöffnet werden",
+    "fr-FR": "Impossible d'ouvrir le lien",
+    "ko-KR": "링크를 열 수 없습니다",
+    "$files": ["src/renderer/components/file-explorer/header/NewsTicker.tsx(2723-2733)"],
+    "$id": 32789,
+    "$reviewed": {
+      "ar-EG": "10ae3810",
+      "de-DE": "14a1432e",
+      "en-US": "4d9a2e1c",
+      "es-ES": "211f3a8d",
+      "fr-FR": "76e9511d",
+      "ja-JP": "d8e500a1",
+      "ko-KR": "ac8d1fa6",
+      "pt-PT": "fb5eafe7",
+      "ru-RU": "0852e4d7"
+    }
+  },
+  "最新动态": {
+    "en-US": "Latest news",
+    "es-ES": "Últimas noticias",
+    "ar-EG": "آخر الأخبار",
+    "pt-PT": "Últimas notícias",
+    "ru-RU": "Последние новости",
+    "ja-JP": "最新ニュース",
+    "de-DE": "Neueste Nachrichten",
+    "fr-FR": "Dernières nouvelles",
+    "ko-KR": "최신 뉴스",
+    "$files": ["src/renderer/components/file-explorer/header/NewsTicker.tsx(4548-4556)"],
+    "$id": 32790,
+    "$reviewed": {
+      "ar-EG": "17c515bc",
+      "de-DE": "a280005f",
+      "en-US": "d1339861",
+      "es-ES": "f5bda4ee",
+      "fr-FR": "f5a7cb56",
+      "ja-JP": "18b3fc19",
+      "ko-KR": "9e68992d",
+      "pt-PT": "f2e12cef",
+      "ru-RU": "725944d5"
+    }
+  },
+  "AI 摘要功能已上线!": {
+    "en-US": "AI summary function is now online!",
+    "es-ES": "¡La función de resumen de IA ya está en línea!",
+    "ar-EG": "وظيفة ملخص الذكاء الاصطناعي متاحة الآن على الإنترنت!",
+    "pt-PT": "A função de resumo de IA agora está online!",
+    "ru-RU": "Функция сводки AI теперь онлайн!",
+    "ja-JP": "AI要約機能はオンラインです！",
+    "de-DE": "Die KI-Zusammenfassungsfunktion ist jetzt online!",
+    "fr-FR": "La fonction de résumé de l'IA est maintenant en ligne !",
+    "ko-KR": "AI 요약 기능이 온라인에 공개되었습니다!",
+    "$files": ["src/renderer/components/file-explorer/header/NewsTicker.tsx(6833-6848)"],
+    "$id": 32791,
+    "$reviewed": {
+      "ar-EG": "f9ab666c",
+      "de-DE": "7d9958e7",
+      "en-US": "72376af4",
+      "es-ES": "fb9066d9",
+      "fr-FR": "32849ae4",
+      "ja-JP": "53c114be",
+      "ko-KR": "1f77045b",
+      "pt-PT": "83807fcb",
+      "ru-RU": "ca6e7e05"
+    }
+  },
+  "系统图标与元数据": {
+    "en-US": "System icons and metadata",
+    "es-ES": "Iconos y metadatos del sistema",
+    "ar-EG": "أيقونات النظام وبيانات التعريف",
+    "pt-PT": "Ícones e metadados do sistema",
+    "ru-RU": "Системные значки и метаданные",
+    "ja-JP": "システムアイコンとメタデータ",
+    "de-DE": "Systemsymbole und Metadaten",
+    "fr-FR": "Icônes système et métadonnées",
+    "ko-KR": "시스템 아이콘 및 메타데이터",
+    "$files": ["src/renderer/components/file-explorer/hooks/usePreviewSession.ts(1403-1415)"],
+    "$id": 38323,
+    "$reviewed": {
+      "ar-EG": "1e58e501",
+      "de-DE": "5adf410d",
+      "en-US": "de199ed5",
+      "es-ES": "783f5734",
+      "fr-FR": "b841bdf8",
+      "ja-JP": "e2515977",
+      "ko-KR": "f85043b7",
+      "pt-PT": "e2a5db57",
+      "ru-RU": "5dc820e3"
+    }
+  },
   "仅列表": {
     "en-US": "List only",
     "es-ES": "Solo lista",
@@ -4660,102 +4756,6 @@
       "ko-KR": "e0b4deab",
       "pt-PT": "28f04150",
       "ru-RU": "4dbee8d8"
-    }
-  },
-  "无法打开链接": {
-    "en-US": "Unable to open link",
-    "es-ES": "No se puede abrir el enlace",
-    "ar-EG": "غير قادر على فتح الرابط",
-    "pt-PT": "Não foi possível abrir o link",
-    "ru-RU": "Невозможно открыть ссылку",
-    "ja-JP": "リンクを開けません",
-    "de-DE": "Link kann nicht geöffnet werden",
-    "fr-FR": "Impossible d'ouvrir le lien",
-    "ko-KR": "링크를 열 수 없습니다",
-    "$files": ["src/renderer/components/file-explorer/header/NewsTicker.tsx(2723-2733)"],
-    "$id": 32789,
-    "$reviewed": {
-      "ar-EG": "10ae3810",
-      "de-DE": "14a1432e",
-      "en-US": "4d9a2e1c",
-      "es-ES": "211f3a8d",
-      "fr-FR": "76e9511d",
-      "ja-JP": "d8e500a1",
-      "ko-KR": "ac8d1fa6",
-      "pt-PT": "fb5eafe7",
-      "ru-RU": "0852e4d7"
-    }
-  },
-  "最新动态": {
-    "en-US": "Latest news",
-    "es-ES": "Últimas noticias",
-    "ar-EG": "آخر الأخبار",
-    "pt-PT": "Últimas notícias",
-    "ru-RU": "Последние новости",
-    "ja-JP": "最新ニュース",
-    "de-DE": "Neueste Nachrichten",
-    "fr-FR": "Dernières nouvelles",
-    "ko-KR": "최신 뉴스",
-    "$files": ["src/renderer/components/file-explorer/header/NewsTicker.tsx(4548-4556)"],
-    "$id": 32790,
-    "$reviewed": {
-      "ar-EG": "17c515bc",
-      "de-DE": "a280005f",
-      "en-US": "d1339861",
-      "es-ES": "f5bda4ee",
-      "fr-FR": "f5a7cb56",
-      "ja-JP": "18b3fc19",
-      "ko-KR": "9e68992d",
-      "pt-PT": "f2e12cef",
-      "ru-RU": "725944d5"
-    }
-  },
-  "AI 摘要功能已上线!": {
-    "en-US": "AI summary function is now online!",
-    "es-ES": "¡La función de resumen de IA ya está en línea!",
-    "ar-EG": "وظيفة ملخص الذكاء الاصطناعي متاحة الآن على الإنترنت!",
-    "pt-PT": "A função de resumo de IA agora está online!",
-    "ru-RU": "Функция сводки AI теперь онлайн!",
-    "ja-JP": "AI要約機能はオンラインです！",
-    "de-DE": "Die KI-Zusammenfassungsfunktion ist jetzt online!",
-    "fr-FR": "La fonction de résumé de l'IA est maintenant en ligne !",
-    "ko-KR": "AI 요약 기능이 온라인에 공개되었습니다!",
-    "$files": ["src/renderer/components/file-explorer/header/NewsTicker.tsx(6833-6848)"],
-    "$id": 32791,
-    "$reviewed": {
-      "ar-EG": "f9ab666c",
-      "de-DE": "7d9958e7",
-      "en-US": "72376af4",
-      "es-ES": "fb9066d9",
-      "fr-FR": "32849ae4",
-      "ja-JP": "53c114be",
-      "ko-KR": "1f77045b",
-      "pt-PT": "83807fcb",
-      "ru-RU": "ca6e7e05"
-    }
-  },
-  "系统图标与元数据": {
-    "en-US": "System icons and metadata",
-    "es-ES": "Iconos y metadatos del sistema",
-    "ar-EG": "أيقونات النظام وبيانات التعريف",
-    "pt-PT": "Ícones e metadados do sistema",
-    "ru-RU": "Системные значки и метаданные",
-    "ja-JP": "システムアイコンとメタデータ",
-    "de-DE": "Systemsymbole und Metadaten",
-    "fr-FR": "Icônes système et métadonnées",
-    "ko-KR": "시스템 아이콘 및 메타데이터",
-    "$files": ["src/renderer/components/file-explorer/hooks/usePreviewSession.ts(1403-1415)"],
-    "$id": 38323,
-    "$reviewed": {
-      "ar-EG": "1e58e501",
-      "de-DE": "5adf410d",
-      "en-US": "de199ed5",
-      "es-ES": "783f5734",
-      "fr-FR": "b841bdf8",
-      "ja-JP": "e2515977",
-      "ko-KR": "f85043b7",
-      "pt-PT": "e2a5db57",
-      "ru-RU": "5dc820e3"
     }
   }
 }

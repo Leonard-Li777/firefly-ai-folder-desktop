@@ -34,18 +34,7 @@
     "fr-FR": "OCR",
     "ko-KR": "OCR",
     "$files": ["src/renderer/components/file-explorer/FileDetailsPanel/index.tsx(7539-7546)"],
-    "$id": 8461,
-    "$reviewed": {
-      "ar-EG": "fd470836",
-      "de-DE": "fd470836",
-      "en-US": "fd470836",
-      "es-ES": "fd470836",
-      "fr-FR": "fd470836",
-      "ja-JP": "fd470836",
-      "ko-KR": "fd470836",
-      "pt-PT": "fd470836",
-      "ru-RU": "fd470836"
-    }
+    "$id": 8461
   },
   "音频文本": {
     "en-US": "Audio text",

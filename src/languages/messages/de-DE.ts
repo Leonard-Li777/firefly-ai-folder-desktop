@@ -12028,8 +12028,6 @@ export default {
     'Der Login-QR-Code kann vorübergehend nicht generiert werden. Klicken Sie bitte auf „Aktualisieren“, um es erneut zu versuchen.',
   '35884':
     'Das WeChat-Zahlungslimit hat diesen Monat die Obergrenze erreicht und wird am 1. des nächsten Monats wiederhergestellt',
-  '35885':
-    'Der Vorgang kann vorübergehend nicht abgeschlossen werden. Bitte versuchen Sie es später erneut ({code})',
   '36052': 'UI/UX-Designbibliothek',
   '36059': '03-Design-Token und Variablen',
   '36063': '03-Illustrationen und Aufklebermaterialien',

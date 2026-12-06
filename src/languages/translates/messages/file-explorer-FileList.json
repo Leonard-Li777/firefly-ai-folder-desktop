@@ -241,7 +241,7 @@
     "ko-KR": "검색...",
     "$files": [
       "src/renderer/components/file-explorer/FileList/index.tsx(21376-21387)",
-      "src/renderer/components/file-explorer/FileList/index.tsx(23770-23781)"
+      "src/renderer/components/file-explorer/FileList/index.tsx(23778-23789)"
     ],
     "$id": 20123,
     "$reviewed": {
@@ -292,7 +292,7 @@
     "ko-KR": "파일 이름, 태그 및 깊은 다중 모드 의미 콘텐츠 검색 중...",
     "$files": [
       "src/renderer/components/file-explorer/FileList/index.tsx(21486-21513)",
-      "src/renderer/components/file-explorer/FileList/index.tsx(23813-23840)"
+      "src/renderer/components/file-explorer/FileList/index.tsx(23821-23848)"
     ],
     "$id": 22205,
     "$reviewed": {
@@ -341,7 +341,7 @@
     "de-DE": "Keine passende Datei gefunden",
     "fr-FR": "Aucun fichier correspondant trouvé",
     "ko-KR": "일치하는 파일을 찾을 수 없습니다",
-    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(24003-24016)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(24011-24024)"],
     "$id": 20124,
     "$reviewed": {
       "ar-EG": "5b7140e5",
@@ -365,7 +365,7 @@
     "de-DE": "Es wurden keine passenden Dokumente gefunden. Versuchen Sie bitte, die Schlüsselwörter zu ändern",
     "fr-FR": "Aucun document correspondant n'a été récupéré, veuillez essayer de modifier les mots-clés",
     "ko-KR": "일치하는 문서가 검색되지 않았습니다. 키워드를 변경해 보세요.",
-    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(24046-24070)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(24054-24078)"],
     "$id": 22207,
     "$reviewed": {
       "ar-EG": "39b3672c",
@@ -389,7 +389,7 @@
     "de-DE": "Suchliste wird vorbereitet...",
     "fr-FR": "Préparation de la liste de recherche...",
     "ko-KR": "검색 목록 준비 중...",
-    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(24149-24164)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/index.tsx(24157-24172)"],
     "$id": 22208,
     "$reviewed": {
       "ar-EG": "1adab4ec",
@@ -414,8 +414,8 @@
     "fr-FR": "Préparation de la grille...",
     "ko-KR": "그리드 준비 중...",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/index.tsx(28020-28033)",
-      "src/renderer/components/file-explorer/FileList/index.tsx(29307-29320)"
+      "src/renderer/components/file-explorer/FileList/index.tsx(28028-28041)",
+      "src/renderer/components/file-explorer/FileList/index.tsx(29323-29336)"
     ],
     "$id": 8512,
     "$reviewed": {
@@ -441,8 +441,8 @@
     "fr-FR": "Préparation de la liste...",
     "ko-KR": "목록 준비 중...",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/index.tsx(31912-31925)",
-      "src/renderer/components/file-explorer/FileList/index.tsx(32433-32446)"
+      "src/renderer/components/file-explorer/FileList/index.tsx(31928-31941)",
+      "src/renderer/components/file-explorer/FileList/index.tsx(32449-32462)"
     ],
     "$id": 8510,
     "$reviewed": {
@@ -1312,7 +1312,7 @@
     "de-DE": "Die ursprüngliche Datei ging auf der Festplatte verloren oder wurde verschoben",
     "fr-FR": "Le fichier original a été perdu ou déplacé sur le disque",
     "ko-KR": "원본 파일이 디스크에서 손실되거나 이동되었습니다",
-    "$files": ["src/renderer/components/file-explorer/FileList/components/GridCell.tsx(6666-6684)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/components/GridCell.tsx(6649-6667)"],
     "$id": 8525,
     "$reviewed": {
       "ar-EG": "2dc18e8e",
@@ -1337,7 +1337,7 @@
     "fr-FR": "Perdu",
     "ko-KR": "손실됨",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/GridCell.tsx(8123-8130)",
+      "src/renderer/components/file-explorer/FileList/components/GridCell.tsx(8106-8113)",
       "src/renderer/components/file-explorer/FileList/components/VirtualRowRenderer.tsx(13138-13145)"
     ],
     "$id": 8527,
@@ -1363,7 +1363,7 @@
     "de-DE": "Vektorähnlichkeit",
     "fr-FR": "Similarité vectorielle",
     "ko-KR": "벡터 유사성",
-    "$files": ["src/renderer/components/file-explorer/FileList/components/GridCell.tsx(8634-8643)"],
+    "$files": ["src/renderer/components/file-explorer/FileList/components/GridCell.tsx(8617-8626)"],
     "$id": 21047,
     "$reviewed": {
       "ar-EG": "50b5c5fd",
@@ -1388,8 +1388,8 @@
     "fr-FR": "Fichier inconnu",
     "ko-KR": "알 수 없는 파일",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/GridCell.tsx(23664-23672)",
-      "src/renderer/components/file-explorer/FileList/components/VirtualMasonryView.tsx(11518-11526)",
+      "src/renderer/components/file-explorer/FileList/components/GridCell.tsx(23647-23655)",
+      "src/renderer/components/file-explorer/FileList/components/VirtualMasonryView.tsx(11764-11772)",
       "src/renderer/components/file-explorer/FileList/components/VirtualRowRenderer.tsx(26839-26847)"
     ],
     "$id": 8511,
@@ -1934,7 +1934,7 @@
     "fr-FR": "Préparation à l'écoulement en cascade...",
     "ko-KR": "폭포수 흐름 준비 중...",
     "$files": [
-      "src/renderer/components/file-explorer/FileList/components/VirtualMasonryView.tsx(10415-10429)"
+      "src/renderer/components/file-explorer/FileList/components/VirtualMasonryView.tsx(10661-10675)"
     ],
     "$id": 31899,
     "$reviewed": {

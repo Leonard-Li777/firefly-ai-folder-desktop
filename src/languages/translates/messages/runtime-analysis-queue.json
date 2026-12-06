@@ -354,7 +354,7 @@
     "fr-FR": "La base de données n'est pas connectée et les éléments en attente ne peuvent pas être effacés.",
     "ko-KR": "데이터베이스 연결이 없어 처리 대기 항목을 비울 수 없습니다",
     "$files": [
-      "src/electron/runtime-services/analysis-queue-service/queue-manager.ts(26913-26933)"
+      "src/electron/runtime-services/analysis-queue-service/queue-manager.ts(26890-26910)"
     ],
     "$id": 8129,
     "$reviewed": {
