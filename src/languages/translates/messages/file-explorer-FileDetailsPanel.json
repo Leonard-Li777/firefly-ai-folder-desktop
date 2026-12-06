@@ -4190,7 +4190,7 @@
     "en-US": "Reapply this naming template only to parsed files directly under the current directory",
     "es-ES": "Vuelva a aplicar esta plantilla de nomenclatura solo a los archivos analizados directamente en el directorio actual",
     "ar-EG": "أعد تطبيق قالب التسمية هذا فقط على الملفات التي تم تحليلها مباشرة ضمن الدليل الحالي",
-    "pt-PT": "Aplique novamente este modelo de nomenclatura somente aos arquivos analisados ​​diretamente no diretório atual",
+    "pt-PT": "Aplique novamente este modelo de nomenclatura somente aos arquivos analisados diretamente no diretório atual",
     "ru-RU": "Повторно примените этот шаблон именования только к проанализированным файлам непосредственно в текущем каталоге.",
     "ja-JP": "この名前付けテンプレートを、現在のディレクトリ直下の解析済みファイルにのみ再適用します。",
     "de-DE": "Wenden Sie diese Benennungsvorlage nur auf analysierte Dateien direkt im aktuellen Verzeichnis erneut an",
@@ -4199,13 +4199,16 @@
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(49898-49925)"
     ],
-    "$id": 33532
+    "$id": 33532,
+    "$reviewed": {
+      "pt-PT": "2e882a03"
+    }
   },
   "为当前目录及继承该模板的子目录已分析文件重新应用该命名模板": {
     "en-US": "Reapply this named template for parsed files in the current directory and subdirectories that inherit this template",
     "es-ES": "Vuelva a aplicar esta plantilla con nombre para los archivos analizados en el directorio actual y los subdirectorios que heredan esta plantilla.",
     "ar-EG": "أعد تطبيق هذا القالب المسمى على الملفات التي تم تحليلها في الدليل الحالي والأدلة الفرعية التي ترث هذا القالب",
-    "pt-PT": "Aplique novamente este modelo nomeado para arquivos analisados ​​no diretório atual e subdiretórios que herdam este modelo",
+    "pt-PT": "Aplique novamente este modelo nomeado para arquivos analisados no diretório atual e subdiretórios que herdam este modelo",
     "ru-RU": "Повторно примените этот именованный шаблон для анализируемых файлов в текущем каталоге и подкаталогах, наследующих этот шаблон.",
     "ja-JP": "このテンプレートを継承する現在のディレクトリおよびサブディレクトリ内の解析済みファイルに、この名前付きテンプレートを再適用します。",
     "de-DE": "Wenden Sie diese benannte Vorlage erneut auf analysierte Dateien im aktuellen Verzeichnis und in Unterverzeichnissen an, die diese Vorlage erben",
@@ -4214,7 +4217,10 @@
     "$files": [
       "src/renderer/components/file-explorer/FileDetailsPanel/components/DirectoryProfileSection.tsx(49963-49996)"
     ],
-    "$id": 33533
+    "$id": 33533,
+    "$reviewed": {
+      "pt-PT": "8793f0dc"
+    }
   },
   "应用中...": {
     "en-US": "Applying...",

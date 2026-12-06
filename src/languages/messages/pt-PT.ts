@@ -11233,8 +11233,8 @@ export default {
     'Clique em "Iniciar uma jornada de gerenciamento inteligente de arquivos" no canto inferior direito para experimentar imediatamente a pesquisa e organização local inteligente de arquivos.',
   '33320': 'Para uso pela primeira vez, instale primeiro o modelo e os componentes em execução',
   '33321':
-    'Acesse Firefly AI ​​​​Engine para baixar os modelos de IA e componentes de computação necessários. Após a conclusão da instalação, volte aqui e ele estará automaticamente pronto. Todo o processo será executado localmente e offline para proteger a privacidade dos dados.',
-  '33322': 'Abrindo o mecanismo Firefly AI ​​...',
+    'Acesse Firefly AI Engine para baixar os modelos de IA e componentes de computação necessários. Após a conclusão da instalação, volte aqui e ele estará automaticamente pronto. Todo o processo será executado localmente e offline para proteger a privacidade dos dados.',
+  '33322': 'Abrindo o mecanismo Firefly AI ...',
   '33330': 'Faça login com outra conta',
   '33340': 'O login está sendo processado, aguarde.',
   '33349': 'Login bem-sucedido!',
@@ -11316,9 +11316,9 @@ export default {
     'Os requisitos de formato foram copiados para a área de transferência, cole diretamente o formato gerado pela IA externa',
   '33531': 'Copie o prompt de formato e envie para Doubao ou ChatGPT',
   '33532':
-    'Aplique novamente este modelo de nomenclatura somente aos arquivos analisados ​​diretamente no diretório atual',
+    'Aplique novamente este modelo de nomenclatura somente aos arquivos analisados diretamente no diretório atual',
   '33533':
-    'Aplique novamente este modelo nomeado para arquivos analisados ​​no diretório atual e subdiretórios que herdam este modelo',
+    'Aplique novamente este modelo nomeado para arquivos analisados no diretório atual e subdiretórios que herdam este modelo',
   '33534': 'Aplica propriedades adicionais aos arquivos de subdiretórios atuais e herdados',
   '33535': '{count} itens selecionados',
   '33536': 'Limpar seleção',
@@ -11451,7 +11451,7 @@ export default {
   '34988':
     'Selecione primeiro um diretório de trabalho e, em seguida, configure uma palavra de prompt personalizada com eficácia independente para ele.',
   '34989':
-    'Atualmente, um mecanismo local leve é ​​usado. Recomenda-se que uma única palavra de prompt seja encurtada para menos de 100 palavras, e apenas as preferências mais básicas de nomenclatura ou pontuação sejam escritas para evitar desvios causados ​​por regras excessivamente longas.',
+    'Atualmente, um mecanismo local leve é usado. Recomenda-se que uma única palavra de prompt seja encurtada para menos de 100 palavras, e apenas as preferências mais básicas de nomenclatura ou pontuação sejam escritas para evitar desvios causados por regras excessivamente longas.',
   '34990':
     'A configuração atual só entra em vigor de forma independente para o diretório de trabalho selecionado; a palavra de prompt padrão do fluxo de trabalho é herdada automaticamente ao vincular o fluxo de trabalho e pode ser restaurada ao padrão com um clique a qualquer momento após a modificação.',
   '34991':

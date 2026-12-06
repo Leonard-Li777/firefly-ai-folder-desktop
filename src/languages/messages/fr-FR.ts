@@ -11338,7 +11338,7 @@ export default {
   '33320':
     "Pour la première utilisation, veuillez d'abord installer le modèle et les composants en cours d'exécution.",
   '33321':
-    "Veuillez vous rendre sur Firefly AI ​​Engine pour télécharger les modèles d'IA et les composants informatiques requis. Une fois l'installation terminée, revenez ici et elle sera automatiquement prête. L'ensemble du processus s'exécutera localement et hors ligne pour protéger la confidentialité des données.",
+    "Veuillez vous rendre sur Firefly AI Engine pour télécharger les modèles d'IA et les composants informatiques requis. Une fois l'installation terminée, revenez ici et elle sera automatiquement prête. L'ensemble du processus s'exécutera localement et hors ligne pour protéger la confidentialité des données.",
   '33322': 'Ouverture du moteur Firefly AI...',
   '33330': 'Connectez-vous avec un autre compte',
   '33340': 'La connexion est en cours de traitement, veuillez patienter.',

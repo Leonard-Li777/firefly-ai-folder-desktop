@@ -8250,12 +8250,15 @@
     "ar-EG": "تتم معالجة تسجيل الدخول، يرجى الانتظار.",
     "pt-PT": "O login está sendo processado, aguarde.",
     "ru-RU": "Вход обрабатывается, пожалуйста, подождите.",
-    "ja-JP": "ログインを処理中です。お待​​ちください。",
+    "ja-JP": "ログインを処理中です。お待ちください。",
     "de-DE": "Die Anmeldung wird verarbeitet, bitte warten.",
     "fr-FR": "La connexion est en cours de traitement, veuillez patienter.",
     "ko-KR": "로그인을 처리 중입니다. 잠시 기다려 주세요.",
     "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(28514-28527)"],
-    "$id": 33340
+    "$id": 33340,
+    "$reviewed": {
+      "ja-JP": "1db346c0"
+    }
   },
   "正在等待浏览器完成登录...": {
     "en-US": "Waiting for browser to complete login...",
@@ -8276,12 +8279,15 @@
     "ar-EG": "برجاء الانتظار، سيتم تأكيد حالة تسجيل الدخول الخاصة بك تلقائيًا...",
     "pt-PT": "Aguarde, seu status de login está sendo confirmado automaticamente...",
     "ru-RU": "Пожалуйста, подождите, ваш статус входа подтверждается автоматически...",
-    "ja-JP": "ログイン状態を自動的に確認中です。お待​​ちください...",
+    "ja-JP": "ログイン状態を自動的に確認中です。お待ちください...",
     "de-DE": "Bitte warten Sie, Ihr Anmeldestatus wird automatisch bestätigt...",
     "fr-FR": "Veuillez patienter, votre statut de connexion est automatiquement confirmé...",
     "ko-KR": "잠시 기다려 주십시오. 로그인 상태가 자동으로 확인 중입니다...",
     "$files": ["src/renderer/components/tier/IntlDeviceBindModal.tsx(28710-28733)"],
-    "$id": 33366
+    "$id": 33366,
+    "$reviewed": {
+      "ja-JP": "84ce11a3"
+    }
   },
   "已收到浏览器授权，正在完成账号登录...": {
     "en-US": "Browser authorization has been received and account login is being completed...",
