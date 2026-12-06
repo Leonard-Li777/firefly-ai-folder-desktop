@@ -31,6 +31,8 @@ import { openExternalLink } from '../../lib/external-link'
 import type { AppRegion } from '../../lib/app-region'
 import { useTierStore } from '../../stores/tier-store'
 
+const staticWechatQrSrc = new URL('../../../../assets/wechat-qr.jpg', import.meta.url).href
+
 export type IdentCodeState =
   | { status: 'loading' }
   | { status: 'ready'; identCode: string }
@@ -89,29 +91,11 @@ export const EnterpriseLicenseForm: React.FC<EnterpriseLicenseFormProps> = ({
   const [payQrDataUrl, setPayQrDataUrl] = useState<string | null>(null)
   const [isQrRendering, setIsQrRendering] = useState<boolean>(false)
 
-  // 内置静态微信二维码资源路径
-  const [staticWechatQrSrc, setStaticWechatQrSrc] = useState<string>('')
+  // 内置静态微信二维码加载失败降级标记
   const [staticQrLoadFailed, setStaticQrLoadFailed] = useState(false)
 
   const isIdentReady = identState.status === 'ready'
   const currentIdentCode = isIdentReady ? identState.identCode : ''
-
-  // 加载包体内置的静态微信二维码图片
-  useEffect(() => {
-    const loadStaticQR = async () => {
-      try {
-        if (window.electronAPI?.utils?.getResourcesPath) {
-          const resourcesPath = await window.electronAPI.utils.getResourcesPath()
-          const imagePath = `${resourcesPath}\\assets\\wechat-qr.jpg`
-          setStaticWechatQrSrc(`file:///${imagePath.replace(/\\/g, '/')}`)
-        }
-      } catch (err) {
-        console.warn('[EnterpriseLicenseForm] 读取内置微信二维码资源异常:', err)
-        setStaticQrLoadFailed(true)
-      }
-    }
-    void loadStaticQR()
-  }, [])
 
   // 离线动态生成购买二维码（带参专属落地页，开发模式自动路由至本地 marketing-home 端口）
   useEffect(() => {
