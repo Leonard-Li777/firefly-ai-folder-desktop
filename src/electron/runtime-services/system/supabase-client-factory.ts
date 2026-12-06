@@ -101,6 +101,8 @@ export interface IsolatedAuthClientOptions {
   getTimeoutMs?: () => number
   /** 动态获取短效用户 JWT（persistSession: false 时用于非 /auth/v1 RPC 注入 Bearer JWT） */
   getAccessToken?: () => string | null
+  /** OAuth 默认走 'pkce'；Email OTP 发信与核验必须走 'implicit'（防止 GoTrue 给 OTP 加 pkce_ 前缀导致 verifyOtp 恒报过期） */
+  flowType?: 'pkce' | 'implicit'
   /** 测试接缝：替换底层 nativeFetch 实现 */
   fetchImpl?: typeof nativeFetch
 }
@@ -176,7 +178,7 @@ export function createIsolatedAuthClient(
 
   return createClient(url, anonKey, {
     auth: {
-      flowType: 'pkce',
+      flowType: options?.flowType ?? 'pkce',
       storage: pkceStorage,
       persistSession: false,
       autoRefreshToken: false,

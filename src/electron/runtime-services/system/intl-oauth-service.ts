@@ -121,7 +121,8 @@ export interface IntlOAuthServiceDeps {
     anonKey: string,
     pkceStorage: IsolatedAuthStorage,
     timeoutMs: number,
-    getAccessToken?: () => string | null
+    getAccessToken?: () => string | null,
+    flowType?: 'pkce' | 'implicit'
   ) => SupabaseClient
   openExternal: (url: string) => Promise<void>
   getMainWindow: () => ReturnType<typeof getMainWindow>
@@ -271,8 +272,12 @@ export class IntlOAuthService {
 
   private constructor(deps?: Partial<IntlOAuthServiceDeps>) {
     this.deps = {
-      createAuthClient: (url, anonKey, pkceStorage, timeoutMs, getAccessToken) =>
-        createIsolatedAuthClient(url, anonKey, pkceStorage, { timeoutMs, getAccessToken }),
+      createAuthClient: (url, anonKey, pkceStorage, timeoutMs, getAccessToken, flowType) =>
+        createIsolatedAuthClient(url, anonKey, pkceStorage, {
+          timeoutMs,
+          getAccessToken,
+          flowType
+        }),
       openExternal: async (url: string) => {
         await shell.openExternal(url)
       },
@@ -1016,11 +1021,15 @@ export class IntlOAuthService {
 
     try {
       const { url, anonKey } = this.deps.getSupabaseConfig()
+      // Email OTP 必须使用 implicit：flowType='pkce' 会让 signInWithOtp 附带 code_challenge，
+      // 导致 GoTrue 给验证码写入 pkce_ 前缀，随后 verifyOtp({ email, token, type: 'email' }) 恒报过期/无效。
       authClient = this.deps.createAuthClient(
         url,
         anonKey,
         pkceStorage,
-        this.deps.committingTimeoutMs
+        this.deps.committingTimeoutMs,
+        undefined,
+        'implicit'
       )
 
       const schema = this.deps.getSchemaName()
@@ -1182,7 +1191,8 @@ export class IntlOAuthService {
         anonKey,
         pkceStorage,
         this.deps.committingTimeoutMs,
-        () => currentAccessToken
+        () => currentAccessToken,
+        'implicit'
       )
 
       let verifyData: any
