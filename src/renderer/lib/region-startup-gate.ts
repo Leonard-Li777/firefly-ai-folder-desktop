@@ -21,7 +21,9 @@ export const RENDERER_PROBE_TIMEOUT_MS = 2_000
  * 超时后立刻返回 `{ online: false, timedOut: true }`，并通过内部 settled 守卫丢弃迟到探针结果。
  */
 export function probeRegionWithTimeout(
-  probeFn: () => Promise<{ ok: boolean; result?: { online: boolean; suggestedRegion?: AppRegion } } | null | undefined>,
+  probeFn: () => Promise<
+    { ok: boolean; result?: { online: boolean; suggestedRegion?: AppRegion } } | null | undefined
+  >,
   options?: {
     timeoutMs?: number
     onSettled?: (outcome: RendererProbeOutcome) => void
@@ -60,6 +62,26 @@ export function probeRegionWithTimeout(
         finish({ online: false, timedOut: false })
       })
   })
+}
+
+export interface StartupProbeTriggerInput {
+  hasDeterminedPhase: boolean
+  regionConfirmed: boolean
+  startupPhase: string
+  hasStartedProbe: boolean
+}
+
+/**
+ * 判定当前是否应当发起一次性 `region:probe` 启动探测：
+ * - 必须等待 `hasDeterminedPhase === true` 且已离开欢迎向导（`startupPhase !== 'config'`），
+ *   避免冷启动尚未完成阶段判定前抢跑锁死 `hasStartedProbeRef` 导致欢迎向导退出后漏探或读到陈旧结果。
+ */
+export function shouldTriggerStartupProbe(input: StartupProbeTriggerInput): boolean {
+  if (input.regionConfirmed) return false
+  if (!input.hasDeterminedPhase) return false
+  if (input.startupPhase === 'config') return false
+  if (input.hasStartedProbe) return false
+  return true
 }
 
 export interface GateRoutingInput {

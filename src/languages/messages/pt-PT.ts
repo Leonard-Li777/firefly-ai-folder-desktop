@@ -2292,7 +2292,6 @@ export default {
   '10919': 'Link de convite copiado',
   '10920': 'Falha na cópia',
   '10922': 'Troca bem-sucedida! Foram adicionados {amount} créditos de análise de arquivos',
-  '10923': 'Falha na troca: {error}',
   '10925': 'Falha na solicitação de resgate',
   '10926': 'Regras do Firecores',
   '10928': 'Pegue Firecores',
@@ -11756,6 +11755,8 @@ export default {
     'O armazenamento local está sendo inicializado. Aguarde um pouco e clique em Tentar novamente.',
   '35626':
     'O serviço de envio do código de verificação está temporariamente ocupado. Recomenda-se fazer login diretamente usando Google ou GitHub.',
+  '35639':
+    'O login foi bem-sucedido, mas o formato do código de convite é inválido. Você pode inseri-lo novamente nas Regras do Firefox.',
   '36052': 'Biblioteca de design UI/UX',
   '36059': '03-Token de Design e Variáveis',
   '36063': '03-Ilustrações e materiais adesivos',
