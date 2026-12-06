@@ -628,7 +628,7 @@ export class QueueManager {
               }
               if (isExplicitForce) {
                 existingMeta.force_reanalyze = true
-              } else if (shouldUpgradeMode) {
+              } else {
                 delete existingMeta.force_reanalyze
               }
               databaseService.updateAnalysisQueue({

@@ -349,12 +349,12 @@ const QueueRowRenderer = React.memo(
               ✓
             </span>
           ) : item.status === 'completed' &&
-            (typeof item.analysisStats?.performance?.fresh?.durationMs === 'number' ||
-              typeof item.analysisStats?.durationMs === 'number') ? (
+            (Number.isFinite(item.analysisStats?.performance?.fresh?.durationMs) ||
+              Number.isFinite(item.analysisStats?.durationMs)) ? (
             <span className="text-muted-foreground font-medium">
               {formatDuration(
-                typeof item.analysisStats?.performance?.fresh?.durationMs === 'number'
-                  ? item.analysisStats.performance.fresh.durationMs
+                Number.isFinite(item.analysisStats?.performance?.fresh?.durationMs)
+                  ? item.analysisStats!.performance!.fresh!.durationMs
                   : item.analysisStats?.durationMs
               )}
             </span>
