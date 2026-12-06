@@ -194,30 +194,6 @@
       "ru-RU": "89c52a1f"
     }
   },
-  "接口不存在": {
-    "en-US": "Interface does not exist",
-    "es-ES": "La interfaz no existe",
-    "ar-EG": "الواجهة غير موجودة",
-    "pt-PT": "Interface não existe",
-    "ru-RU": "интерфейс не существует",
-    "ja-JP": "インターフェースが存在しません",
-    "de-DE": "Schnittstelle existiert nicht",
-    "fr-FR": "L'interface n'existe pas",
-    "ko-KR": "인터페이스가 존재하지 않습니다",
-    "$files": ["src/electron/runtime-services/ai-skill-api-service.ts(11947-11956)"],
-    "$id": 9521,
-    "$reviewed": {
-      "ar-EG": "0c681013",
-      "de-DE": "58a28da4",
-      "en-US": "1d7f2ffb",
-      "es-ES": "15230164",
-      "fr-FR": "cd3b6e97",
-      "ja-JP": "76775903",
-      "ko-KR": "a3b7524b",
-      "pt-PT": "6ffda962",
-      "ru-RU": "d1f3a144"
-    }
-  },
   "文件未找到": {
     "en-US": "File not found",
     "es-ES": "Archivo no encontrado",
@@ -228,7 +204,7 @@
     "de-DE": "Datei nicht gefunden",
     "fr-FR": "Fichier introuvable",
     "ko-KR": "파일을 찾을 수 없습니다",
-    "$files": ["src/electron/runtime-services/ai-skill-api-service.ts(30911-30920)"],
+    "$files": ["src/electron/runtime-services/ai-skill-api-file-routes.ts(6013-6022)"],
     "$id": 7629,
     "$reviewed": {
       "ar-EG": "99de41f3",
@@ -252,7 +228,7 @@
     "de-DE": "Fehlendes Pflichtfeld: filePath",
     "fr-FR": "Champ obligatoire manquant : filePath",
     "ko-KR": "필수 필드 누락: filePath",
-    "$files": ["src/electron/runtime-services/ai-skill-api-service.ts(32029-32049)"],
+    "$files": ["src/electron/runtime-services/ai-skill-api-file-routes.ts(6965-6985)"],
     "$id": 26598,
     "$reviewed": {
       "ar-EG": "3c7947f2",
@@ -276,7 +252,7 @@
     "de-DE": "Der Suchbegriff darf nicht leer sein",
     "fr-FR": "Le mot-clé de recherche ne peut pas être vide",
     "ko-KR": "검색 키워드는 비워둘 수 없습니다.",
-    "$files": ["src/electron/runtime-services/ai-skill-api-service.ts(33048-33061)"],
+    "$files": ["src/electron/runtime-services/ai-skill-api-file-routes.ts(7846-7859)"],
     "$id": 26647,
     "$reviewed": {
       "ar-EG": "f92920b0",
@@ -300,7 +276,7 @@
     "de-DE": "Ungültiger Suchmodus, nur Final oder Stream wird unterstützt",
     "fr-FR": "Mode de recherche invalide, seul final ou stream est pris en charge",
     "ko-KR": "검색 모드가 잘못되었습니다. 최종 또는 스트림만 지원됩니다.",
-    "$files": ["src/electron/runtime-services/ai-skill-api-service.ts(33250-33280)"],
+    "$files": ["src/electron/runtime-services/ai-skill-api-file-routes.ts(8028-8058)"],
     "$id": 26666,
     "$reviewed": {
       "ar-EG": "fca34b8d",
@@ -324,7 +300,7 @@
     "de-DE": "Ungültiger Suchbereich, nur real, virtuell oder alle werden unterstützt",
     "fr-FR": "Champ de recherche non valide, uniquement réel, virtuel ou tous pris en charge",
     "ko-KR": "검색 범위가 잘못되었습니다. 실제, 가상 또는 모두 지원됩니다.",
-    "$files": ["src/electron/runtime-services/ai-skill-api-service.ts(33491-33525)"],
+    "$files": ["src/electron/runtime-services/ai-skill-api-file-routes.ts(8249-8283)"],
     "$id": 26667,
     "$reviewed": {
       "ar-EG": "9fee2b99",
@@ -348,7 +324,7 @@
     "de-DE": "Arbeitsbereich existiert nicht",
     "fr-FR": "L'espace de travail n'existe pas",
     "ko-KR": "작업공간이 존재하지 않습니다.",
-    "$files": ["src/electron/runtime-services/ai-skill-api-service.ts(36483-36493)"],
+    "$files": ["src/electron/runtime-services/ai-skill-api-file-routes.ts(10953-10963)"],
     "$id": 26675,
     "$reviewed": {
       "ar-EG": "aced0635",
@@ -362,6 +338,30 @@
       "ru-RU": "8956e756"
     }
   },
+  "接口不存在": {
+    "en-US": "Interface does not exist",
+    "es-ES": "La interfaz no existe",
+    "ar-EG": "الواجهة غير موجودة",
+    "pt-PT": "Interface não existe",
+    "ru-RU": "интерфейс не существует",
+    "ja-JP": "インターフェースが存在しません",
+    "de-DE": "Schnittstelle existiert nicht",
+    "fr-FR": "L'interface n'existe pas",
+    "ko-KR": "인터페이스가 존재하지 않습니다",
+    "$files": ["src/electron/runtime-services/ai-skill-api-service.ts(9169-9178)"],
+    "$id": 9521,
+    "$reviewed": {
+      "ar-EG": "0c681013",
+      "de-DE": "58a28da4",
+      "en-US": "1d7f2ffb",
+      "es-ES": "15230164",
+      "fr-FR": "cd3b6e97",
+      "ja-JP": "76775903",
+      "ko-KR": "a3b7524b",
+      "pt-PT": "6ffda962",
+      "ru-RU": "d1f3a144"
+    }
+  },
   "内部服务异常": {
     "en-US": "Internal service error",
     "es-ES": "Error interno del servicio",
@@ -372,7 +372,7 @@
     "de-DE": "Interner Dienstfehler",
     "fr-FR": "Anomalie du service interne",
     "ko-KR": "내부 서비스 오류",
-    "$files": ["src/electron/runtime-services/ai-skill-api-service.ts(48719-48729)"],
+    "$files": ["src/electron/runtime-services/ai-skill-api-service.ts(22399-22409)"],
     "$id": 39240,
     "$reviewed": {
       "ar-EG": "cb2f241c",
@@ -397,9 +397,9 @@
     "fr-FR": "La sérialisation de la réponse a échoué",
     "ko-KR": "응답 직렬화 실패",
     "$files": [
-      "src/electron/runtime-services/ai-skill-api-service.ts(73761-73772)",
-      "src/electron/runtime-services/ai-skill-api-service.ts(74475-74486)",
-      "src/electron/runtime-services/ai-skill-api-service.ts(75278-75289)"
+      "src/electron/runtime-services/ai-skill-api-service.ts(23548-23559)",
+      "src/electron/runtime-services/ai-skill-api-service.ts(24262-24273)",
+      "src/electron/runtime-services/ai-skill-api-service.ts(25065-25076)"
     ],
     "$id": 7631,
     "$reviewed": {
@@ -551,7 +551,7 @@
     "fr-FR": "Système universel de stockage et de classification de documents",
     "ko-KR": "범용 문서 저장 및 분류 시스템",
     "$files": [
-      "src/electron/runtime-services/config/config-db-manager.ts(37771-37786)",
+      "src/electron/runtime-services/config/config-db-dimensions-and-workflows.ts(17728-17743)",
       "src/electron/runtime-services/workspace/workspace-policy-commit-service.ts(2690-2705)"
     ],
     "$id": 31881,
@@ -578,7 +578,7 @@
     "fr-FR": "Il s'agit d'un système d'organisation complet adapté aux documents divers quotidiens, aux informations générales et aux documents non classifiés impopulaires. Il n'y a aucune restriction sur la sortie de tous les formats.",
     "ko-KR": "일상 잡다한 문서, 일반 정보, 인기 없는 미분류 문서에 적합한 종합 정리 시스템입니다. 모든 형식의 출시에는 제한이 없습니다.",
     "$files": [
-      "src/electron/runtime-services/config/config-db-manager.ts(37880-37922)",
+      "src/electron/runtime-services/config/config-db-dimensions-and-workflows.ts(17829-17871)",
       "src/electron/runtime-services/workspace/workspace-policy-commit-service.ts(2783-2825)"
     ],
     "$id": 31882,
@@ -605,7 +605,7 @@
     "fr-FR": "[Date de création]_[Classification d'entreprise]_[Nom du fichier]",
     "ko-KR": "[생성일]_[업종분류]_[파일명]",
     "$files": [
-      "src/electron/runtime-services/config/config-db-manager.ts(38000-38024)",
+      "src/electron/runtime-services/config/config-db-dimensions-and-workflows.ts(17943-17967)",
       "src/electron/runtime-services/workspace/workspace-policy-commit-service.ts(2891-2915)"
     ],
     "$id": 31883,
@@ -632,7 +632,7 @@
     "fr-FR": "Attribute",
     "ko-KR": "Attribute",
     "$files": [
-      "src/electron/runtime-services/config/config-db-manager.ts(38059-38065)",
+      "src/electron/runtime-services/config/config-db-dimensions-and-workflows.ts(18000-18006)",
       "src/electron/runtime-services/workspace/workspace-policy-commit-service.ts(2946-2952)"
     ],
     "$id": 35970,
@@ -659,7 +659,7 @@
     "fr-FR": "01-Réception et tri",
     "ko-KR": "01-수신 및 분류",
     "$files": [
-      "src/electron/runtime-services/config/config-db-manager.ts(38171-38182)",
+      "src/electron/runtime-services/config/config-db-dimensions-and-workflows.ts(18106-18117)",
       "src/electron/runtime-services/workspace/workspace-policy-commit-service.ts(3046-3057)"
     ],
     "$id": 31884,
@@ -686,7 +686,7 @@
     "fr-FR": "Transfert en attente et temporaire",
     "ko-KR": "보류 중 및 임시 이전",
     "$files": [
-      "src/electron/runtime-services/config/config-db-manager.ts(38214-38226)",
+      "src/electron/runtime-services/config/config-db-dimensions-and-workflows.ts(18147-18159)",
       "src/electron/runtime-services/workspace/workspace-policy-commit-service.ts(3085-3097)"
     ],
     "$id": 31885,
@@ -713,7 +713,7 @@
     "fr-FR": "Récemment utilisé",
     "ko-KR": "최근에 사용됨",
     "$files": [
-      "src/electron/runtime-services/config/config-db-manager.ts(38239-38247)",
+      "src/electron/runtime-services/config/config-db-dimensions-and-workflows.ts(18172-18180)",
       "src/electron/runtime-services/workspace/workspace-policy-commit-service.ts(3110-3118)"
     ],
     "$id": 31886,
@@ -740,7 +740,7 @@
     "fr-FR": "02-Stockage par catégorie",
     "ko-KR": "02-카테고리별 보관",
     "$files": [
-      "src/electron/runtime-services/config/config-db-manager.ts(38289-38300)",
+      "src/electron/runtime-services/config/config-db-dimensions-and-workflows.ts(18216-18227)",
       "src/electron/runtime-services/workspace/workspace-policy-commit-service.ts(3148-3159)"
     ],
     "$id": 31887,
@@ -767,7 +767,7 @@
     "fr-FR": "Documents et informations",
     "ko-KR": "문서 및 정보",
     "$files": [
-      "src/electron/runtime-services/config/config-db-manager.ts(38345-38354)",
+      "src/electron/runtime-services/config/config-db-dimensions-and-workflows.ts(18268-18277)",
       "src/electron/runtime-services/workspace/workspace-policy-commit-service.ts(3187-3196)"
     ],
     "$id": 31888,
@@ -794,7 +794,7 @@
     "fr-FR": "Médias et images",
     "ko-KR": "미디어 및 사진",
     "$files": [
-      "src/electron/runtime-services/config/config-db-manager.ts(38379-38388)",
+      "src/electron/runtime-services/config/config-db-dimensions-and-workflows.ts(18300-18309)",
       "src/electron/runtime-services/workspace/workspace-policy-commit-service.ts(3209-3218)"
     ],
     "$id": 31889,
@@ -821,7 +821,7 @@
     "fr-FR": "Applications et logiciels",
     "ko-KR": "애플리케이션 및 소프트웨어",
     "$files": [
-      "src/electron/runtime-services/config/config-db-manager.ts(38413-38422)",
+      "src/electron/runtime-services/config/config-db-dimensions-and-workflows.ts(18332-18341)",
       "src/electron/runtime-services/workspace/workspace-policy-commit-service.ts(3231-3240)"
     ],
     "$id": 31890,
@@ -848,7 +848,7 @@
     "fr-FR": "03-Archivage longue durée",
     "ko-KR": "03-장기 아카이빙",
     "$files": [
-      "src/electron/runtime-services/config/config-db-manager.ts(38475-38486)",
+      "src/electron/runtime-services/config/config-db-dimensions-and-workflows.ts(18386-18397)",
       "src/electron/runtime-services/workspace/workspace-policy-commit-service.ts(3270-3281)"
     ],
     "$id": 31891,
@@ -875,7 +875,7 @@
     "fr-FR": "Archive terminée",
     "ko-KR": "아카이브 완료",
     "$files": [
-      "src/electron/runtime-services/config/config-db-manager.ts(38518-38527)",
+      "src/electron/runtime-services/config/config-db-dimensions-and-workflows.ts(18427-18436)",
       "src/electron/runtime-services/workspace/workspace-policy-commit-service.ts(3309-3318)"
     ],
     "$id": 31892,
@@ -902,7 +902,7 @@
     "fr-FR": "Sauvegarde importante",
     "ko-KR": "중요한 백업",
     "$files": [
-      "src/electron/runtime-services/config/config-db-manager.ts(38540-38548)",
+      "src/electron/runtime-services/config/config-db-dimensions-and-workflows.ts(18449-18457)",
       "src/electron/runtime-services/workspace/workspace-policy-commit-service.ts(3331-3339)"
     ],
     "$id": 31893,

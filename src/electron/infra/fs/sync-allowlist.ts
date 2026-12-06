@@ -135,6 +135,86 @@ export const SYNCHRONOUS_ALLOWLIST: readonly SyncAllowlistEntry[] = [
     reason:
       '无库暂存态同步交接至正式区域主库或首装状态清空时，需立即同步删除磁盘 _onboarding_state.json 防止跨进程幽灵复活',
     removalCondition: '随 persistOnboardingStagingSnapshot 异步化一并移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/ai-skill-api-capabilities.ts',
+    function: 'syncCleanupOnExit',
+    ticket: 'WAVE2-DECOMP / #46',
+    reason:
+      '从 ai-skill-api-service.ts 物理平移的进程退出期同步发现文件撤销（零新增同步 I/O）；应用退出事件循环即将销毁时异步来不及完成',
+    removalCondition: '仅当发现文件改为外部守护进程托管生命周期时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/analysis-queue-service/analysis-queue-host.ts',
+    function: 'disposeAnalysisQueueResources',
+    ticket: 'WAVE2-DECOMP / #26',
+    reason:
+      '从 analysis-queue-service.ts 物理平移的停机释放前 FTS 同步尾刷（零新增同步 I/O），确保退出前队列脏标记落盘',
+    removalCondition: '当 FTS 同步全面下沉独立写进程并由写进程退出钩子托管时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/config/config-db-dimensions-and-workflows.ts',
+    function: 'resolveBuiltinIdentityPath',
+    ticket: 'WAVE2-DECOMP / #11',
+    reason:
+      '从 config-db-manager.ts 物理平移的存量启动期内置本体路径探测（21→21 计数守恒，零新增同步 I/O），被同步入口 loadDimensionsFromAuthority 调用',
+    removalCondition: '当 ConfigDbManager 维度加载链整体改为异步初始化并移除同步读路径时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/config/config-db-dimensions-and-workflows.ts',
+    function: 'resolvePresetPolicyPath',
+    ticket: 'WAVE2-DECOMP / #11',
+    reason:
+      '从 config-db-manager.ts 物理平移的存量启动期预置策略路径探测（零新增同步 I/O），被同步入口 loadDimensionsFromAuthority 调用',
+    removalCondition: '随 resolveBuiltinIdentityPath 异步化一并移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/config/config-db-dimensions-and-workflows.ts',
+    function: 'loadInitialSystemConfigToDb',
+    ticket: 'WAVE2-DECOMP / #11',
+    reason:
+      '从 config-db-manager.ts 物理平移的存量首启配置灌库逻辑（零新增同步 I/O），仅在首次建库或配置表为空时执行一次',
+    removalCondition: '当 ConfigDbManager.initialize 灌库阶段全部改为异步 fs.promises 读取时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/config/config-db-dimensions-and-workflows.ts',
+    function: 'loadInitialFileConstantsToDb',
+    ticket: 'WAVE2-DECOMP / #11',
+    reason:
+      '从 config-db-manager.ts 物理平移的存量首启文件常量灌库逻辑（零新增同步 I/O），仅在首次建库时执行一次',
+    removalCondition: '随 loadInitialSystemConfigToDb 异步化一并移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/config/config-db-dimensions-and-workflows.ts',
+    function: 'loadInitialLocalWorkflowsToDb',
+    ticket: 'WAVE2-DECOMP / #11',
+    reason:
+      '从 config-db-manager.ts 物理平移的存量首启本地工作流灌库逻辑（零新增同步 I/O），仅在首次建库或版本升级时执行',
+    removalCondition: '随 loadInitialSystemConfigToDb 异步化一并移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/config/config-db-dimensions-and-workflows.ts',
+    function: 'loadDimensionsFromAuthority',
+    ticket: 'WAVE2-DECOMP / #11',
+    reason:
+      '从 config-db-manager.ts 物理平移的存量权威维度字典读取逻辑（零新增同步 I/O），当前受同步 getFileDimensions() 契约约束',
+    removalCondition: '当 getFileDimensions 全面改为启动期异步预热快照且移除同步回退时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/system/omni-service/omni-binary-contract.ts',
+    function: 'buildServeContractMismatchDetail',
+    ticket: 'OMNI-BINARY-CONTRACT',
+    reason:
+      '调用纯内存多语言段落检索 getPromptParagraphSync（无磁盘同步 I/O，仅因 *Sync 命名命中 AST 棘轮正则）构造二进制契约不匹配提示文案',
+    removalCondition:
+      '当 check-sync-io-ratchet.mjs 将 getPromptParagraphSync 纳入非 I/O 域函数白名单或改为异步文案格式化时移除'
+  },
+  {
+    file: 'apps/desktop/src/electron/runtime-services/filesystem/directory-context-test-mock.ts',
+    function: 'getDirectoryContextMockResultFromDB',
+    ticket: 'TEST-MOCK-ISOLATION',
+    reason: '仅在测试/E2E 环境下检查 mock 夹具文件是否存在，生产主路径永不触发',
+    removalCondition: '当 directory-context 测试桩全面迁出运行时目录并接入异步夹具加载时移除'
   }
 ]
 

@@ -314,6 +314,10 @@ export class DirectoryProfiler {
     const maxDepth = overrideOptions?.maxDepth ?? this.maxDepth
     const maxFiles = overrideOptions?.maxFiles ?? this.maxFiles
     const timeBudgetMs = overrideOptions?.timeBudgetMs ?? this.timeBudgetMs
+    // 冷盘/新建目录并发全量同步时，根层首次 readdir 可能超过 300ms；若尚未采到任何样本，
+    // 允许最长等待 2000ms 完成根层读取（已有样本后仍按 timeBudgetMs 及时收口，不拖慢热盘）
+    const coldStartBudgetMs =
+      overrideOptions?.timeBudgetMs !== undefined ? timeBudgetMs : Math.max(timeBudgetMs, 2000)
     const extensionCounts = new Map<string, number>()
     const rawStemFrequency = new Map<string, number>()
     // 每种文件类型使用蓄水池抽样，随机保留最多 5 条带扩展名代表性文件名
@@ -391,7 +395,10 @@ export class DirectoryProfiler {
 
         for (const entry of entries) {
           if (totalSampled >= maxFiles) break
-          if (Date.now() - startTime >= timeBudgetMs) {
+          // 根层 entries 已读入内存，若因冷盘/并发扫描导致 readdir 耗时略超 timeBudgetMs，
+          // 必须先完成本层内存采样（零额外磁盘 I/O），避免耗时等完 readdir 却 0 采样误判空目录
+          const allowRootMemoryDrain = current.depth === 0 && totalSampled < maxFiles
+          if (!allowRootMemoryDrain && Date.now() - startTime >= timeBudgetMs) {
             hitTimeBudget = true
             break
           }
@@ -500,12 +507,23 @@ export class DirectoryProfiler {
       }
     }
 
-    // 建立硬超时 Timer 竞速，防止网络盘驱动层 I/O 挂死
+    // 建立两段式硬超时 Timer 竞速：
+    // 1. 达到 timeBudgetMs + 10ms 时，若已有样本则立即收口，保持热盘大目录极速响应；
+    // 2. 若此时 totalSampled 仍为 0（冷盘/并发扫描阻塞根层 readdir），宽限至 coldStartBudgetMs + 10ms 防误判空目录，同时防止网络盘挂死。
+    let primaryTimer: ReturnType<typeof setTimeout> | null = null
+    let coldStartTimer: ReturnType<typeof setTimeout> | null = null
     const timeoutPromise = new Promise<void>(resolve => {
-      // 留出 10ms 调度缓冲
-      setTimeout(() => {
-        hitTimeBudget = true
-        resolve()
+      primaryTimer = setTimeout(() => {
+        if (totalSampled > 0 || coldStartBudgetMs <= timeBudgetMs) {
+          hitTimeBudget = true
+          resolve()
+          return
+        }
+        const remainingMs = Math.max(10, coldStartBudgetMs - timeBudgetMs)
+        coldStartTimer = setTimeout(() => {
+          hitTimeBudget = true
+          resolve()
+        }, remainingMs)
       }, timeBudgetMs + 10)
     })
 
@@ -517,6 +535,9 @@ export class DirectoryProfiler {
         `[DirectoryProfiler] 嗅探目录发生非致命异常: ${targetPath}`,
         error
       )
+    } finally {
+      if (primaryTimer) clearTimeout(primaryTimer)
+      if (coldStartTimer) clearTimeout(coldStartTimer)
     }
 
     const durationMs = Date.now() - startTime
