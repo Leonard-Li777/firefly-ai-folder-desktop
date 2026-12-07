@@ -104,7 +104,7 @@ export const UnitRecognitionSettings: React.FC<UnitRecognitionSettingsProps> = (
     if (hasBoundWorkflow && parsedConfig?.status === 'ready') {
       return Boolean(
         parsedConfig.baseAIConfig.enableUnitRecognition ??
-          DEFAULT_UNBOUND_AI_CONFIG.enableUnitRecognition
+        DEFAULT_UNBOUND_AI_CONFIG.enableUnitRecognition
       )
     }
     return globalEnabled
@@ -123,7 +123,10 @@ export const UnitRecognitionSettings: React.FC<UnitRecognitionSettingsProps> = (
 
   const persistedEnabled = useMemo(() => {
     if (!isWorkspaceMode) return globalEnabled
-    if (parsedConfig?.status === 'ready' && parsedConfig.overrides?.enableUnitRecognition !== undefined) {
+    if (
+      parsedConfig?.status === 'ready' &&
+      parsedConfig.overrides?.enableUnitRecognition !== undefined
+    ) {
       return Boolean(parsedConfig.overrides.enableUnitRecognition)
     }
     return baselineEnabled
@@ -131,7 +134,10 @@ export const UnitRecognitionSettings: React.FC<UnitRecognitionSettingsProps> = (
 
   const persistedPrompt = useMemo(() => {
     if (!isWorkspaceMode) return globalPrompt
-    if (parsedConfig?.status === 'ready' && parsedConfig.overrides?.unitRecognitionPrompt !== undefined) {
+    if (
+      parsedConfig?.status === 'ready' &&
+      parsedConfig.overrides?.unitRecognitionPrompt !== undefined
+    ) {
       return parsedConfig.overrides.unitRecognitionPrompt
     }
     return baselinePrompt
@@ -174,6 +180,7 @@ export const UnitRecognitionSettings: React.FC<UnitRecognitionSettingsProps> = (
           captureEvent('切换最小单元识别', { enabled: checked, scope: 'global' })
         } catch (err) {
           console.warn('[UnitRecognitionSettings] 保存全局最小单元开关失败:', err)
+          setIsEnabled(lastSyncedEnabledRef.current)
           toast.error(t('保存最小单元识别开关失败'))
         }
         return
@@ -394,8 +401,7 @@ export const UnitRecognitionSettings: React.FC<UnitRecognitionSettingsProps> = (
   )
 
   const isSwitchCustom =
-    isWorkspaceMode &&
-    (enableField?.origin === 'user_custom' || isEnabled !== baselineEnabled)
+    isWorkspaceMode && (enableField?.origin === 'user_custom' || isEnabled !== baselineEnabled)
   const isPromptCustom =
     isWorkspaceMode &&
     (promptField?.origin === 'user_custom' || unitPrompt.trim() !== baselinePrompt.trim())

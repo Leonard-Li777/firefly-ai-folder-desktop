@@ -118,9 +118,26 @@ export class WorkspaceRuntimeContextService {
   }
 
   getRuntimeContext(): WorkspaceRuntimeContext {
+    let globalEnableUnitRecognition = Boolean(this.snapshot.globalEnableUnitRecognition)
+    let globalUnitRecognitionPrompt = this.snapshot.globalUnitRecognitionPrompt ?? ''
+    try {
+      const cfg = ConfigOrchestrator.getInstance()
+      const liveEnabled = cfg.getValue<boolean>('ENABLE_UNIT_RECOGNITION')
+      if (typeof liveEnabled === 'boolean') {
+        globalEnableUnitRecognition = liveEnabled
+      }
+      const livePrompt = cfg.getValue<string>('UNIT_RECOGNITION_PROMPT')
+      if (typeof livePrompt === 'string') {
+        globalUnitRecognitionPrompt = livePrompt.trim()
+      }
+    } catch {
+      // ConfigOrchestrator 尚未就绪或单测环境未初始化时回退快照缓存
+    }
     return {
       ...this.snapshot,
-      globalPluginStates: { ...this.snapshot.globalPluginStates }
+      globalPluginStates: { ...this.snapshot.globalPluginStates },
+      globalEnableUnitRecognition,
+      globalUnitRecognitionPrompt
     }
   }
 
