@@ -96,9 +96,17 @@ async function main() {
 
   const targetSha = rootReleaseSha || runGit(['rev-parse', 'HEAD'], rootCheckoutDir)
 
-  // 3. 锚定断言：github.sha === targetSha 中 apps/desktop 的 gitlink（仅在传入 root_release_sha 且处于非 dry_run 时强阻断）
-  const desktopGitlinkLine = runGit(['ls-tree', targetSha, 'apps/desktop'], rootCheckoutDir)
-  const desktopGitlinkSha = desktopGitlinkLine.split(/\s+/)[2] || ''
+  // 3. 锚定断言：github.sha === targetSha 中 apps/desktop 的 gitlink（并提取 omni / engine gitlink 供 Stage 1 锚定）
+  const readGitlinkSha = subPath => {
+    try {
+      return runGit(['ls-tree', targetSha, subPath], rootCheckoutDir).split(/\s+/)[2] || ''
+    } catch {
+      return ''
+    }
+  }
+  const desktopGitlinkSha = readGitlinkSha('apps/desktop')
+  const omniGitlinkSha = readGitlinkSha('apps/omni')
+  const engineGitlinkSha = readGitlinkSha('apps/firefly-ai-engine')
   if (rootReleaseSha && githubSha && desktopGitlinkSha && githubSha !== desktopGitlinkSha) {
     const msg = `❌ Stage 0 锚定失败: github.sha (${githubSha}) !== root_release_sha 的 apps/desktop gitlink (${desktopGitlinkSha})`
     if (!dryRun) {
@@ -196,6 +204,8 @@ async function main() {
   appendOutput({
     target_sha: targetSha,
     prev_release_sha: prevReleaseSha,
+    omni_gitlink_sha: omniGitlinkSha,
+    engine_gitlink_sha: engineGitlinkSha,
     d_omni: detection.d_omni,
     d_engine: detection.d_engine,
     d_resource: detection.d_resource,
