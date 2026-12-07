@@ -39,6 +39,8 @@ import {
   readReadyMarker,
   writeReadyMarker,
   invalidateReadyMarkers,
+  DESKTOP_PLUGIN_CONTRACT_RANGE,
+  evaluatePluginCompatibility,
   type BuiltinSharedResourceId
 } from '@firefly/shared'
 import {
@@ -725,6 +727,43 @@ export function mrCatalogSyncCatalogSync(
           }
         } else if (entry.catalog_meta_json && typeof entry.catalog_meta_json === 'object') {
           incomingMeta = { ...(entry.catalog_meta_json as Record<string, unknown>) }
+        }
+
+        // v2.5 §3.5 远端目录拉取单向兼容前闸门（Fail-Closed Forward，严禁向前兼容）
+        const entryAny = entry as unknown as Record<string, unknown>
+        const minDesktop =
+          (incomingMeta.min_desktop_version as string | undefined) ??
+          (entryAny.min_desktop_version as string | undefined)
+        const contractVer =
+          (incomingMeta.plugin_contract_version as number | undefined) ??
+          (entryAny.plugin_contract_version as number | undefined)
+        const manifestVer =
+          (incomingMeta.manifest_version as number | undefined) ??
+          (entryAny.manifest_version as number | undefined)
+        if (minDesktop !== undefined || contractVer !== undefined || (manifestVer ?? 1) >= 2) {
+          const runtimeDesktopVer =
+            electronApp?.getVersion?.() || process.env.FIREFLY_DESKTOP_VERSION || '4.0.2'
+          const compat = evaluatePluginCompatibility(
+            runtimeDesktopVer,
+            DESKTOP_PLUGIN_CONTRACT_RANGE,
+            {
+              manifest_version: manifestVer ?? 2,
+              min_desktop_version: minDesktop,
+              plugin_contract_version: contractVer
+            },
+            'runtime'
+          )
+          if (!compat.compatible) {
+            logger.warn(
+              LogCategory.SYSTEM,
+              `[${compat.code}] 目录同步拦截不兼容插件 ${entry.id}: ${compat.reason}`
+            )
+            failedRows.push({
+              id: entry.id,
+              error: `${compat.code}: 请更新软件到最新版本后再使用此功能`
+            })
+            continue
+          }
         }
 
         const mergedMeta: Record<string, unknown> = {

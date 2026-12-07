@@ -19,7 +19,14 @@
 import { promises as fsp } from 'fs'
 import * as path from 'path'
 import type { Database } from 'better-sqlite3'
-import { logger, LogCategory, deriveTargetLocalPath, PluginPathResolver } from '@firefly/shared'
+import {
+  logger,
+  LogCategory,
+  deriveTargetLocalPath,
+  PluginPathResolver,
+  DESKTOP_PLUGIN_CONTRACT_RANGE,
+  evaluatePluginCompatibility
+} from '@firefly/shared'
 import { existsAsync } from '../../infra/fs/async-fs'
 import type { OfflinePackageDao, OfflinePackageJobRecord } from './offline-package-dao'
 import { BundlePromoter, type IncomingModuleMeta } from './bundle-promoter'
@@ -29,6 +36,8 @@ import { ROOT_ED25519_PK, verifyManifestSignature } from './offline-bundle-expor
 export interface ReconcileOptions {
   baseDir: string
   pluginsRootDir?: string
+  /** 可选：显式覆盖当前桌面端版本号（供降级回退单测使用） */
+  desktopVersion?: string
   db: Database
   dao: OfflinePackageDao
   /** 自定义公钥 (测试用) */
@@ -296,6 +305,28 @@ export class StartupReconciler {
             }
 
             const parsed = JSON.parse(raw.toString('utf-8'))
+            const parsedMod = (parsed.module || parsed) as Record<string, unknown>
+            const runtimeDesktopVer =
+              options.desktopVersion || process.env.FIREFLY_DESKTOP_VERSION || '4.0.2'
+            const compat = evaluatePluginCompatibility(
+              runtimeDesktopVer,
+              DESKTOP_PLUGIN_CONTRACT_RANGE,
+              {
+                manifest_version: parsed.manifest_version ?? parsed.version_schema ?? 1,
+                min_desktop_version: parsedMod.min_desktop_version ?? parsed.min_desktop_version,
+                plugin_contract_version:
+                  parsedMod.plugin_contract_version ?? parsed.plugin_contract_version
+              },
+              'runtime'
+            )
+            if (!compat.compatible) {
+              logger.warn(
+                LogCategory.SYSTEM,
+                `[StartupReconciler] 模块 ${modId} 被单向兼容闸门拦截 (${compat.code})，跳过挂载并回退内置兜底: ${compat.reason}`
+              )
+              allValid = false
+              break
+            }
             verifiedModules.push({
               moduleId: modId,
               manifestObj: parsed

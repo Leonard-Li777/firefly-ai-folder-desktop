@@ -58,6 +58,8 @@ import {
   type HotEngineEnvelope,
   type HotEngineId,
   type HotEnginePlatformKey,
+  DESKTOP_ENGINE_CONTRACT_RANGE,
+  evaluateEngineCompatibility,
   type HotSwapResult,
   type HotUpdateRootState,
   type SlotRecord
@@ -564,10 +566,15 @@ export class EngineHotUpdateService {
   private readonly negativeCache = new Map<HotEngineId, NegativeCacheEntry>()
   private readonly fetchEnvelopeFn: (engineId: HotEngineId) => Promise<HotEngineEnvelope>
   private readonly downloadArchiveFn: (assetName: string, destPath: string) => Promise<void>
-  private readonly extractArchiveFn: (archivePath: string, targetDir: string) => void | Promise<void>
+  private readonly extractArchiveFn: (
+    archivePath: string,
+    targetDir: string
+  ) => void | Promise<void>
   private readonly renameFn: (src: string, dst: string) => void | Promise<void>
   private readonly avBackoffMs: readonly number[]
-  private readonly baselineExeResolver: (engineId: HotEngineId) => string | null | Promise<string | null>
+  private readonly baselineExeResolver: (
+    engineId: HotEngineId
+  ) => string | null | Promise<string | null>
   private readonly platformOverride: 'win32' | 'darwin' | 'linux'
   private readonly initialDesktopVersion: string
   private readonly skipStartupReconcileGate: boolean
@@ -605,7 +612,8 @@ export class EngineHotUpdateService {
     this.slotsRootDir =
       opts?.slotsRootDir ||
       (this.stateFilePath ? path.join(path.dirname(this.stateFilePath), 'slots') : '')
-    this.bundledResourcesDir = opts?.bundledResourcesDir ?? this.resolveDefaultBundledResourcesDirPath()
+    this.bundledResourcesDir =
+      opts?.bundledResourcesDir ?? this.resolveDefaultBundledResourcesDirPath()
     this.buildIdentityPath = opts?.buildIdentityPath ?? null
     this.fetchEnvelopeFn = opts?.fetchEnvelope || (id => this.defaultFetchEnvelope(id))
     this.downloadArchiveFn =
@@ -1709,6 +1717,40 @@ export class EngineHotUpdateService {
 
     const engineState = this.state.engines[engineId]
     const desktopVersion = this.resolveDesktopVersion()
+
+    // v2.5 §3.5 引擎热更信封对称兼容闸门（独立契约号空间，Fail-Closed Forward）
+    const envPayloadAny = (envelope?.payload ?? {}) as Record<string, unknown>
+    const engineCompat = evaluateEngineCompatibility(
+      desktopVersion,
+      DESKTOP_ENGINE_CONTRACT_RANGE,
+      {
+        version: envVersion,
+        min_desktop_version: envPayloadAny.min_desktop_version as string | undefined,
+        engine_contract_version: envPayloadAny.engine_contract_version as number | undefined
+      }
+    )
+    if (!engineCompat.compatible) {
+      engineState.needsShellUpgrade = true
+      await this.persistState()
+      this.recordNegativeCache(
+        engineId,
+        envVersion,
+        assetSha,
+        'contractFailure',
+        engineCompat.code,
+        nowMs
+      )
+      logger.warn(
+        LogCategory.SYSTEM,
+        `[EngineHotUpdate] ${engineId}@${envVersion} 被单向兼容闸门拦截 (${engineCompat.code}): ${engineCompat.reason}`
+      )
+      return {
+        engineId,
+        action: 'needs_shell_upgrade',
+        reason: engineCompat.code
+      }
+    }
+
     const evalRes = evaluateHotEngineEnvelope({
       envelope,
       engineState,
