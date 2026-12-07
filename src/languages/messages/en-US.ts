@@ -10460,8 +10460,6 @@ export default {
   '31727': 'Support audio and video',
   '31730': 'Does not support audio and video',
   '31734': 'The selected folder does not meet the requirements, please select again',
-  '31735':
-    'This folder cannot be set as the installation directory for the time being. Please use the default directory; you can change it in the settings after entering the main interface.',
   '31736': 'Select the plug-in installation directory',
   '31737':
     'Select a long-term storage folder for the AI brain model and functional expansion components. You can also change it in the settings later.',
@@ -11789,6 +11787,12 @@ export default {
   '35999': 'Directory reading is slow and statistics have not been completed yet.',
   '36000':
     'There are many files in the current directory or the disk is busy. Statistics have not been completed yet. You can directly select the workflow or try again later.',
+  '36005':
+    'The current directory change is being processed or waiting for restart to take effect, and it cannot be switched directly for the time being; please keep the current directory, and you can change it in the settings after entering the main interface.',
+  '36006':
+    'There are already installed plug-ins or models in the current directory and cannot be switched directly during boot; please use the current directory first and then migrate to a new folder in the settings after entering the main interface.',
+  '36007':
+    'It is detected that there are already installed plug-ins or models in the current directory. The directory cannot be changed directly during the wizard. If you need to change, please enter the main interface and migrate in the settings.',
   '36052': 'UI/UX design library',
   '36059': '03-Design Token and Variables',
   '36063': '03-Illustrations and sticker materials',

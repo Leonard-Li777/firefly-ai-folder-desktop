@@ -131,7 +131,7 @@
     "ko-KR": "지역 확인에 실패했습니다. 나중에 다시 시도해 주세요.",
     "$files": [
       "src/renderer/components/license/EnterpriseLicenseForm.tsx(7192-7208)",
-      "src/renderer/components/license/LicenseGateway.tsx(2014-2030)"
+      "src/renderer/components/license/LicenseGateway.tsx(2261-2277)"
     ],
     "$id": 35355
   },
@@ -1136,7 +1136,7 @@
     "ko-KR": "승인 확인 실패",
     "$files": [
       "src/renderer/components/license/EnterpriseLicenseForm.tsx(23508-23518)",
-      "src/renderer/components/license/LicenseGateway.tsx(7181-7191)"
+      "src/renderer/components/license/LicenseGateway.tsx(7633-7643)"
     ],
     "$id": 10518,
     "$reviewed": {
@@ -1161,7 +1161,7 @@
     "de-DE": "Online-Verifizierung erfolgreich!",
     "fr-FR": "Vérification en ligne réussie !",
     "ko-KR": "온라인 인증에 성공했습니다!",
-    "$files": ["src/renderer/components/license/LicenseGateway.tsx(3364-3375)"],
+    "$files": ["src/renderer/components/license/LicenseGateway.tsx(3828-3839)"],
     "$id": 10519,
     "$reviewed": {
       "ar-EG": "7d7a7c89",
@@ -1185,7 +1185,7 @@
     "de-DE": "Netzwerkverbindung fehlgeschlagen, bitte überprüfen Sie die Einstellungen",
     "fr-FR": "La connexion réseau a échoué, veuillez vérifier les paramètres",
     "ko-KR": "네트워크 연결에 실패했습니다. 설정을 확인하세요.",
-    "$files": ["src/renderer/components/license/LicenseGateway.tsx(3448-3464)"],
+    "$files": ["src/renderer/components/license/LicenseGateway.tsx(3900-3916)"],
     "$id": 10520,
     "$reviewed": {
       "ar-EG": "48d5fedf",
@@ -1209,7 +1209,7 @@
     "de-DE": "Bei der Online-Verifizierung ist ein Fehler aufgetreten",
     "fr-FR": "Une erreur s'est produite lors de la vérification en ligne",
     "ko-KR": "온라인 인증 중 오류가 발생했습니다.",
-    "$files": ["src/renderer/components/license/LicenseGateway.tsx(3508-3523)"],
+    "$files": ["src/renderer/components/license/LicenseGateway.tsx(3960-3975)"],
     "$id": 10521,
     "$reviewed": {
       "ar-EG": "d79d72f0",
@@ -1233,7 +1233,7 @@
     "de-DE": "Überprüfung der Softwareautorisierung",
     "fr-FR": "Vérification de l'autorisation du logiciel",
     "ko-KR": "소프트웨어 인증 확인",
-    "$files": ["src/renderer/components/license/LicenseGateway.tsx(4349-4359)"],
+    "$files": ["src/renderer/components/license/LicenseGateway.tsx(4801-4811)"],
     "$id": 10522,
     "$reviewed": {
       "ar-EG": "18e78959",
@@ -1257,7 +1257,7 @@
     "de-DE": "Es wurde eine Systemzeitanomalie festgestellt. Bitte kalibrieren Sie die Zeit vor dem Ausführen.",
     "fr-FR": "Anomalie de l'heure du système détectée, veuillez calibrer l'heure avant de l'exécuter.",
     "ko-KR": "시스템 시간 이상이 감지되었습니다. 실행하기 전에 시간을 보정하십시오.",
-    "$files": ["src/renderer/components/license/LicenseGateway.tsx(4495-4519)"],
+    "$files": ["src/renderer/components/license/LicenseGateway.tsx(4947-4971)"],
     "$id": 10523,
     "$reviewed": {
       "ar-EG": "4b7fb78e",
@@ -1281,7 +1281,7 @@
     "de-DE": "Es befindet sich derzeit in einer Offline-Umgebung. Die persönliche Version kann bis zu 3 Tage offline genutzt werden. Bitte gehen Sie online, um die Autorisierung zu aktualisieren. Die Enterprise-Version kann durch Eingabe eines Offline-Autorisierungscodes genutzt werden.",
     "fr-FR": "Il est actuellement dans un environnement hors ligne. La version personnelle peut être utilisée hors ligne pendant 3 jours maximum. Veuillez vous rendre en ligne pour actualiser l'autorisation ; la version entreprise peut être utilisée en saisissant un code d'autorisation hors ligne.",
     "ko-KR": "현재 오프라인 환경입니다. 개인 버전은 최대 3일 동안 오프라인으로 사용할 수 있습니다. 승인을 새로 고치려면 온라인으로 접속하세요. 기업용 버전은 오프라인 인증코드를 입력하여 사용할 수 있습니다.",
-    "$files": ["src/renderer/components/license/LicenseGateway.tsx(4597-4673)"],
+    "$files": ["src/renderer/components/license/LicenseGateway.tsx(5049-5125)"],
     "$id": 31641,
     "$reviewed": {
       "ar-EG": "48a708e8",
@@ -1305,7 +1305,7 @@
     "de-DE": "Version für Festlandchina",
     "fr-FR": "Version Chine continentale",
     "ko-KR": "중국 본토 버전",
-    "$files": ["src/renderer/components/license/LicenseGateway.tsx(5559-5568)"],
+    "$files": ["src/renderer/components/license/LicenseGateway.tsx(6011-6020)"],
     "$id": 35356
   },
   "国际版": {
@@ -1318,7 +1318,7 @@
     "de-DE": "Internationale Version",
     "fr-FR": "Version internationale",
     "ko-KR": "국제 버전",
-    "$files": ["src/renderer/components/license/LicenseGateway.tsx(6060-6067)"],
+    "$files": ["src/renderer/components/license/LicenseGateway.tsx(6512-6519)"],
     "$id": 35357,
     "$reviewed": {
       "ar-EG": "2ec467d7",
@@ -1341,7 +1341,7 @@
     "de-DE": "Nach der Aktivierung wird diese Version des Kontosystems verwendet.",
     "fr-FR": "Après activation, cette version du système de compte sera utilisée.",
     "ko-KR": "활성화 후에는 이 버전의 계정 시스템이 사용됩니다.",
-    "$files": ["src/renderer/components/license/LicenseGateway.tsx(6287-6305)"],
+    "$files": ["src/renderer/components/license/LicenseGateway.tsx(6739-6757)"],
     "$id": 35358
   },
   "正在为您切换至目标区域版本，应用即将自动重启...": {
@@ -1354,7 +1354,7 @@
     "de-DE": "Beim Wechsel zur Zielregionsversion wird die Anwendung automatisch neu gestartet ...",
     "fr-FR": "En passant à la version de la région cible pour vous, l'application redémarrera automatiquement...",
     "ko-KR": "대상 지역 버전으로 전환하면 애플리케이션이 자동으로 다시 시작됩니다...",
-    "$files": ["src/renderer/components/license/LicenseGateway.tsx(6781-6810)"],
+    "$files": ["src/renderer/components/license/LicenseGateway.tsx(7233-7262)"],
     "$id": 35359
   },
   "如果长时间未自动重启，请手动关闭并重新打开应用。": {
@@ -1367,7 +1367,7 @@
     "de-DE": "Sollte es längere Zeit nicht automatisch neu gestartet werden, schließen Sie die App bitte manuell und öffnen Sie sie erneut.",
     "fr-FR": "Si l'application ne redémarre pas automatiquement pendant une longue période, veuillez fermer et rouvrir l'application manuellement.",
     "ko-KR": "오랫동안 자동으로 다시 시작되지 않으면 앱을 수동으로 닫았다가 다시 열어주세요.",
-    "$files": ["src/renderer/components/license/LicenseGateway.tsx(6909-6937)"],
+    "$files": ["src/renderer/components/license/LicenseGateway.tsx(7361-7389)"],
     "$id": 35360
   },
   "个人，我已打开网络": {
@@ -1380,7 +1380,7 @@
     "de-DE": "Persönlich habe ich das Internet eingeschaltet",
     "fr-FR": "Personnellement, j'ai activé Internet",
     "ko-KR": "개인적으로 인터넷을 켰는데",
-    "$files": ["src/renderer/components/license/LicenseGateway.tsx(7977-7990)"],
+    "$files": ["src/renderer/components/license/LicenseGateway.tsx(8429-8442)"],
     "$id": 10525,
     "$reviewed": {
       "ar-EG": "9a08a96e",
@@ -1404,7 +1404,7 @@
     "de-DE": "Enterprise, autorisierte Offline-Nutzung",
     "fr-FR": "Entreprise, utilisation autorisée hors ligne",
     "ko-KR": "기업, 오프라인 승인 사용",
-    "$files": ["src/renderer/components/license/LicenseGateway.tsx(8662-8675)"],
+    "$files": ["src/renderer/components/license/LicenseGateway.tsx(9114-9127)"],
     "$id": 10526,
     "$reviewed": {
       "ar-EG": "f5a221c2",
@@ -1428,7 +1428,7 @@
     "de-DE": "Wechseln Sie zur Online-Kontoanmeldung",
     "fr-FR": "Passer à la connexion au compte en ligne",
     "ko-KR": "온라인 계정 로그인으로 전환",
-    "$files": ["src/renderer/components/license/LicenseGateway.tsx(9263-9276)"],
+    "$files": ["src/renderer/components/license/LicenseGateway.tsx(9715-9728)"],
     "$id": 35361
   },
   "本软件受版权保护，合法授权后方可解锁。": {
@@ -1441,7 +1441,7 @@
     "de-DE": "Diese Software ist urheberrechtlich geschützt und kann nur nach Erhalt einer gültigen Lizenz freigeschaltet werden.",
     "fr-FR": "Ce logiciel est protégé par le droit d'auteur et doit être débloqué après obtention d'une autorisation légale.",
     "ko-KR": "이 소프트웨어는 저작권의 보호를 받으며, 합법적인 권한 부여 후에만 잠금이 해제됩니다.",
-    "$files": ["src/renderer/components/license/LicenseGateway.tsx(10117-10140)"],
+    "$files": ["src/renderer/components/license/LicenseGateway.tsx(10664-10687)"],
     "$id": 10528,
     "$reviewed": {
       "ar-EG": "564f71c1",
