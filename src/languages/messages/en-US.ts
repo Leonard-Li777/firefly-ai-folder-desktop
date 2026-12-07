@@ -1567,10 +1567,10 @@ export default {
   '8612': '{unmatched} of these files are uncategorized',
   '8613': 'Show files that were previously classified',
   '8614': 'Uncategorized files ({count})',
-  '8615': 'Tried to find a replacement',
-  '8616': 'Looking for supplement...',
-  '8618': 'Automatically find the filler...',
-  '8619': 'Automatic replacement',
+  '8615': 'Rescue Attempted',
+  '8616': 'Rescuing...',
+  '8618': 'Auto-rescuing...',
+  '8619': 'Auto Rescue',
   '8620': 'Executing AI search and classification...',
   '8621': 'Batch {current}/{total}',
   '8622': 'Modify organization strategy',
@@ -11040,7 +11040,7 @@ export default {
   '33492':
     'Please enable the intelligent sorting service in the settings first, and then use the in-depth search function.',
   '33493':
-    'It is currently in lightweight fast mode and does not support deep compensation. Please switch to standard smart mode or cloud smart mode in the settings and try again.',
+    'It is currently in lightweight fast mode and does not support deep rescue. Please switch to standard smart mode or cloud smart mode in the settings and try again.',
   '33494':
     'The basic intelligent engine components are missing and may be blocked by security software or the installation package is incomplete. Please reinstall the software and try again.',
   '33495':
@@ -11082,7 +11082,7 @@ export default {
   '33543': 'Restore default column width',
   '33544': 'The original file has been lost on the disk and cannot be dragged out',
   '33545': 'Intelligent cluster generation',
-  '33546': 'Cancel this request for compensation',
+  '33546': 'Undo This Rescue',
   '33547':
     'It is currently in lightweight fast mode and does not support deep remediation. It will be available after switching to standard smart mode or cloud smart mode.',
   '33548':
