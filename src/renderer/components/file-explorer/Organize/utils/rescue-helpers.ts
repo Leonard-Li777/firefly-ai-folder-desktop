@@ -147,7 +147,7 @@ export function normalizeAndValidateDirPath(
 
   if (segments.length === 0 || segments.length > maxDepth) return null
   for (const seg of segments) {
-    if (isUnclassifiedNodeName(seg) || !isValidAIDirectoryName(seg)) {
+    if (isUnclassifiedNodeName(seg) || !isValidAIDirectoryName(seg, { allowSpaces: true })) {
       return null
     }
   }
@@ -202,33 +202,41 @@ export function applyRescueDelta(
 
   let currentBusinessDirCount = countBusinessDirectories(nextTree)
 
+  const matchesSegment = (nodeName: string, seg: string): boolean => {
+    const trimmedNode = (nodeName || '').trim()
+    const trimmedSeg = (seg || '').trim()
+    if (!trimmedNode || !trimmedSeg) return false
+    if (trimmedNode.toLowerCase() === trimmedSeg.toLowerCase()) return true
+    return sanitizeDirectoryName(trimmedNode).toLowerCase() === sanitizeDirectoryName(trimmedSeg).toLowerCase()
+  }
+
   const findNodeBySegments = (
     roots: VirtualDirectoryNode[],
     segments: string[]
-  ): VirtualDirectoryNode | null => {
+  ): { node: VirtualDirectoryNode; canonicalPath: string } | null => {
     let level = roots
     let current: VirtualDirectoryNode | null = null
+    const matchedNames: string[] = []
     for (const seg of segments) {
-      const found = level.find(
-        n => !isUnclassifiedNodeName(n.name) && sanitizeDirectoryName(n.name) === seg
-      )
+      const found = level.find(n => !isUnclassifiedNodeName(n.name) && matchesSegment(n.name, seg))
       if (!found) return null
       current = found
+      matchedNames.push(found.name)
       level = found.subdirectories || []
     }
-    return current
+    return current ? { node: current, canonicalPath: matchedNames.join('/') } : null
   }
 
   const findOrCreateNodeBySegments = (
     roots: VirtualDirectoryNode[],
     segments: string[]
-  ): { node: VirtualDirectoryNode | null; created: boolean } => {
+  ): { node: VirtualDirectoryNode | null; created: boolean; canonicalPath: string } => {
     // 先计算需要新增的节点数量，避免超 100 目录硬上限
     let checkLevel = roots
     let missingCount = 0
     for (const seg of segments) {
       const found = checkLevel.find(
-        n => !isUnclassifiedNodeName(n.name) && sanitizeDirectoryName(n.name) === seg
+        n => !isUnclassifiedNodeName(n.name) && matchesSegment(n.name, seg)
       )
       if (found) {
         checkLevel = found.subdirectories || []
@@ -239,16 +247,15 @@ export function applyRescueDelta(
     }
 
     if (missingCount > 0 && currentBusinessDirCount + missingCount > maxDirs) {
-      return { node: null, created: false }
+      return { node: null, created: false, canonicalPath: '' }
     }
 
     let level = roots
     let parent: VirtualDirectoryNode | null = null
     let createdAny = false
+    const matchedNames: string[] = []
     for (const seg of segments) {
-      let found = level.find(
-        n => !isUnclassifiedNodeName(n.name) && sanitizeDirectoryName(n.name) === seg
-      )
+      let found = level.find(n => !isUnclassifiedNodeName(n.name) && matchesSegment(n.name, seg))
       if (!found) {
         found = {
           name: seg,
@@ -272,11 +279,12 @@ export function applyRescueDelta(
         currentBusinessDirCount++
         createdAny = true
       }
+      matchedNames.push(found.name)
       parent = found
       level = found.subdirectories
     }
 
-    return { node: parent, created: createdAny }
+    return { node: parent, created: createdAny, canonicalPath: matchedNames.join('/') }
   }
 
   const movedFileIds = new Set<string>()
@@ -288,21 +296,39 @@ export function applyRescueDelta(
     // 若该文件在找补耗时期间已被用户手动拖走，跳过自动迁出
     if (!fileObj) continue
 
-    const segments = normalizeAndValidateDirPath(delta.dirPath, maxDepth)
-    if (!segments) continue
-    const canonicalPath = segments.join('/')
+    const rawSegments = String(delta.dirPath || '')
+      .replace(/\\/g, '/')
+      .split('/')
+      .map(s => s.trim())
+      .filter(Boolean)
+    if (
+      rawSegments.length === 0 ||
+      rawSegments.length > maxDepth ||
+      rawSegments.some(seg => isUnclassifiedNodeName(seg))
+    ) {
+      continue
+    }
 
     let targetNode: VirtualDirectoryNode | null = null
-    if (!delta.isNew) {
-      targetNode = findNodeBySegments(nextTree, segments)
-      if (!targetNode) continue
-    } else {
+    let canonicalPath = rawSegments.join('/')
+
+    // 优先直连已有目录节点（保留原始空格与 & 等合法字符，不被新建目录规则误杀）
+    const existingHit = findNodeBySegments(nextTree, rawSegments)
+    if (existingHit) {
+      targetNode = existingHit.node
+      canonicalPath = existingHit.canonicalPath
+    } else if (delta.isNew) {
+      const segments = normalizeAndValidateDirPath(delta.dirPath, maxDepth)
+      if (!segments) continue
       const res = findOrCreateNodeBySegments(nextTree, segments)
       targetNode = res.node
       if (!targetNode) continue
+      canonicalPath = res.canonicalPath || segments.join('/')
       if (res.created) {
         createdDirPaths.push(canonicalPath)
       }
+    } else {
+      continue
     }
 
     const existsInTarget = (targetNode.files || []).some(
