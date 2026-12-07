@@ -547,4 +547,90 @@ describe('useOrganizeRescue 深度找补：保留既有文件与每批次动态�
     expect(mockReorganize).toHaveBeenCalledTimes(1)
     expect(result.current.isAutoRescuing).toBe(false)
   })
+
+  it('Delta-First 找补批次返回空 reason 时，应实时写入 rescuePinnedFileMap 以便 UI 展示「AI 找补」徽标', async () => {
+    let resolveReorganize: ((v: any) => void) | null = null
+    mockReorganize.mockImplementation(
+      () =>
+        new Promise(resolve => {
+          resolveReorganize = resolve
+        })
+    )
+
+    useOrganizeStore.setState({
+      stage: 'done',
+      finalTree: [
+        {
+          name: '技术资料',
+          parent: null,
+          totalSize: 0,
+          files: [{ ...existingFile }],
+          subdirectories: [],
+          fileCount: 1
+        },
+        {
+          name: SENTINEL_NAMES.UNCLASSIFIED,
+          parent: null,
+          totalSize: 0,
+          files: [{ ...rescueFile1 }],
+          subdirectories: [],
+          fileCount: 1
+        }
+      ],
+      draftTree: [
+        {
+          name: '技术资料',
+          parent: null,
+          totalSize: 0,
+          files: [],
+          subdirectories: [],
+          fileCount: 0
+        }
+      ],
+      rescuePinnedFileMap: new Map(),
+      rescueReasonMap: {}
+    })
+
+    const { result } = renderHook(() => useOrganizeState(), { wrapper })
+
+    let rescuePromise: Promise<any>
+    act(() => {
+      rescuePromise = result.current.handleRescue(true)
+    })
+
+    // 模拟流式批次 delta 中小模型返回 reason: ""
+    act(() => {
+      mockIpcRenderer.emit(
+        'virtual-directory/reorganize-progress',
+        {},
+        {
+          stage: 'ai-calling',
+          currentStep: 1,
+          totalSteps: 1,
+          isRescue: true,
+          rescueDelta: [
+            {
+              fileId: '2',
+              dirPath: '技术资料',
+              isNew: false,
+              reason: ''
+            }
+          ]
+        }
+      )
+    })
+
+    // 流式阶段即已写入 rescuePinnedFileMap，不依赖非空 reason
+    expect(useOrganizeStore.getState().rescuePinnedFileMap.get('2')).toEqual(['技术资料'])
+
+    await act(async () => {
+      resolveReorganize!({
+        success: true,
+        rescueDelta: []
+      })
+      await rescuePromise!
+    })
+
+    expect(useOrganizeStore.getState().rescuePinnedFileMap.get('2')).toEqual(['技术资料'])
+  })
 })

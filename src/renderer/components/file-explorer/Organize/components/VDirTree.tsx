@@ -23,7 +23,8 @@ export function VDirTree({
   organizeMode,
   highFrequencyTags,
   currentVDirId,
-  rescueReasonMap
+  rescueReasonMap,
+  rescuePinnedFileMap
 }: {
   nodes: VirtualDirectoryNode[]
   expandMode?: TreeExpandMode
@@ -38,6 +39,7 @@ export function VDirTree({
   highFrequencyTags?: Set<string>
   currentVDirId?: number
   rescueReasonMap?: Record<string, string>
+  rescuePinnedFileMap?: Map<string, string[]>
 }) {
   // ─── 行内编辑状态 ─────────────────────────────────────────────────────────────
   const [editingNodeKey, setEditingNodeKey] = useState<string | null>(null)
@@ -434,16 +436,19 @@ export function VDirTree({
                 : node._rawSmartName || node._rawName || ''
               const rescueFileId = String(node.fileId ?? node.id ?? '')
               const rescueReason = rescueFileId ? rescueReasonMap?.[rescueFileId] : undefined
+              const isRescued = Boolean(
+                rescueReason || (rescueFileId && rescuePinnedFileMap?.has(rescueFileId))
+              )
               return (
                 <div
                   className="flex items-center gap-1.5 min-w-0 flex-1"
                   title={rescueReason || t('支持将其他文件拖放到此文件旁边，共同归入该目录')}
                 >
                   <span className="truncate">{displayName}</span>
-                  {rescueReason && (
+                  {isRescued && (
                     <span
                       className="text-xs px-1.5 py-0.2 rounded bg-primary/10 text-primary border border-primary/20 shrink-0 select-none"
-                      title={rescueReason}
+                      title={rescueReason || t('AI 找补')}
                     >
                       {t('AI 找补')}
                     </span>
