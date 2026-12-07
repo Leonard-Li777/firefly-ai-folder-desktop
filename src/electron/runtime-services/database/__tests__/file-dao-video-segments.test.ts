@@ -47,7 +47,7 @@ describe('FileDao Video Segments 读时派生与原子状态机测试 (FIN-01 / 
 
       CREATE TABLE IF NOT EXISTS file_video_segments (
         id TEXT PRIMARY KEY,
-        file_id TEXT NOT NULL,
+        file_fingerprint TEXT NOT NULL,
         segment_index INTEGER NOT NULL,
         start_pts_sec REAL NOT NULL,
         end_pts_sec REAL NOT NULL,
@@ -60,11 +60,11 @@ describe('FileDao Video Segments 读时派生与原子状态机测试 (FIN-01 / 
         error_message TEXT,
         created_at INTEGER NOT NULL,
         updated_at INTEGER NOT NULL,
-        UNIQUE(file_id, segment_index),
-        FOREIGN KEY (file_id) REFERENCES files(file_fingerprint) ON DELETE CASCADE
+        UNIQUE(file_fingerprint, segment_index),
+        FOREIGN KEY (file_fingerprint) REFERENCES files(file_fingerprint) ON DELETE CASCADE
       );
 
-      CREATE INDEX IF NOT EXISTS idx_fvs_file_status ON file_video_segments(file_id, status);
+      CREATE INDEX IF NOT EXISTS idx_fvs_file_status ON file_video_segments(file_fingerprint, status);
       CREATE INDEX IF NOT EXISTS idx_fvs_status_start ON file_video_segments(status, start_pts_sec);
     `)
 

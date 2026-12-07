@@ -165,7 +165,7 @@ export class VisualTaggerStateDao {
                failure_generation = ?,
                attempt_count = attempt_count + 1,
                updated_at = ?
-           WHERE file_id = ? AND segment_index = ?`
+           WHERE file_fingerprint = ? AND segment_index = ?`
         )
         .run(
           params.errorMessage,
@@ -347,7 +347,7 @@ export class VisualTaggerStateDao {
 
       const segRows = this.db
         .prepare(
-          `SELECT file_id, segment_index FROM file_video_segments
+          `SELECT file_fingerprint, segment_index FROM file_video_segments
            WHERE status = 'failed'
              AND failure_encoder_id = ?
              AND failure_generation IS NOT NULL
@@ -357,7 +357,7 @@ export class VisualTaggerStateDao {
            LIMIT ?`
         )
         .all(params.activeEncoderId, params.currentGeneration, ...allowedCodes, limit) as Array<{
-        file_id: string
+        file_fingerprint: string
         segment_index: number
       }>
 
@@ -372,10 +372,10 @@ export class VisualTaggerStateDao {
                failure_encoder_id = NULL,
                failure_generation = NULL,
                updated_at = ?
-           WHERE file_id = ? AND segment_index = ?`
+           WHERE file_fingerprint = ? AND segment_index = ?`
         )
         for (const s of segRows) {
-          requeuedSegmentCount += Number(updateSegStmt.run(now, s.file_id, s.segment_index).changes ?? 0)
+          requeuedSegmentCount += Number(updateSegStmt.run(now, s.file_fingerprint, s.segment_index).changes ?? 0)
         }
       }
 

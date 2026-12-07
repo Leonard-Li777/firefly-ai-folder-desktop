@@ -299,11 +299,11 @@ describe('WorkspaceRecoveryQueueService Bug Diagnosis', () => {
       'existing transcript'
     )
     db.prepare(
-      `INSERT INTO file_video_segments (id, file_id, segment_index, start_pts_sec, end_pts_sec, status, params_hash, created_at, updated_at)
+      `INSERT INTO file_video_segments (id, file_fingerprint, segment_index, start_pts_sec, end_pts_sec, status, params_hash, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
     ).run('seg_dirty_0', 'fp_video_dirty_meta', 0, 0, 300, 'completed', 'hash1', now, now)
     db.prepare(
-      `INSERT INTO file_video_segments (id, file_id, segment_index, start_pts_sec, end_pts_sec, status, params_hash, created_at, updated_at)
+      `INSERT INTO file_video_segments (id, file_fingerprint, segment_index, start_pts_sec, end_pts_sec, status, params_hash, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
     ).run('seg_dirty_1', 'fp_video_dirty_meta', 1, 300, 600, 'pending', 'hash1', now, now)
 
@@ -328,11 +328,11 @@ describe('WorkspaceRecoveryQueueService Bug Diagnosis', () => {
       'existing transcript'
     )
     db.prepare(
-      `INSERT INTO file_video_segments (id, file_id, segment_index, start_pts_sec, end_pts_sec, status, params_hash, created_at, updated_at)
+      `INSERT INTO file_video_segments (id, file_fingerprint, segment_index, start_pts_sec, end_pts_sec, status, params_hash, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
     ).run('seg_cleared_0', 'fp_video_cleared', 0, 0, 300, 'completed', 'hash1', now, now)
     db.prepare(
-      `INSERT INTO file_video_segments (id, file_id, segment_index, start_pts_sec, end_pts_sec, status, params_hash, created_at, updated_at)
+      `INSERT INTO file_video_segments (id, file_fingerprint, segment_index, start_pts_sec, end_pts_sec, status, params_hash, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
     ).run('seg_cleared_1', 'fp_video_cleared', 1, 300, 600, 'pending', 'hash1', now, now)
 

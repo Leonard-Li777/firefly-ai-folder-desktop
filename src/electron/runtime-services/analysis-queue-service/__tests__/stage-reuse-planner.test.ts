@@ -212,7 +212,7 @@ describe('StageReusePlanner & Monotonic Retag Epoch (Spec §2.2 / §3.2)', () =>
     const paramsHash = computeVideoVisualParamsHash(30, 140, 'medium')
     const nowIso = new Date().toISOString()
     db.prepare(
-      `INSERT INTO file_video_segments (id, file_id, segment_index, start_pts_sec, end_pts_sec, frame_count, visual_embedded_count, status, params_hash, error_message, created_at, updated_at)
+      `INSERT INTO file_video_segments (id, file_fingerprint, segment_index, start_pts_sec, end_pts_sec, frame_count, visual_embedded_count, status, params_hash, error_message, created_at, updated_at)
        VALUES ('fp-vid_seg_0', 'fp-vid', 0, 0, 300, 10, 10, 'completed', ?, 'analysis_degraded: timeout', ?, ?)`
     ).run(paramsHash, nowIso, nowIso)
 

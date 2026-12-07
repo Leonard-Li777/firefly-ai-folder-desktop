@@ -179,26 +179,26 @@ export function scanRecoverableFilesLight(db: any, workspaceId: number): Recover
     )
     .all(workspaceId) as ScanRow[]
 
-  // 一次查出该工作区所有待续跑长视频切片的 file_id 集合（限定 k >= 1 且 seg_0 已完成，Spec §2.2）
+  // 一次查出该工作区所有待续跑长视频切片的 file_fingerprint 集合（限定 k >= 1 且 seg_0 已完成，Spec §2.2）
   // 注意：严禁在 SQL 中对 wf.meta 调用 json_extract（脏 JSON 会令整条副查询抛 malformed JSON），
   // recovery_cleared 过滤统一交由下方循环的 JS isCleared(row.meta)（带 try/catch 容错）执行。
   const pendingVideoIds = new Set<string>(
     (
       db
         .prepare(
-          `SELECT DISTINCT fvs.file_id
+          `SELECT DISTINCT fvs.file_fingerprint
            FROM file_video_segments fvs
-           INNER JOIN workspace_files wf ON wf.file_fingerprint = fvs.file_id
+           INNER JOIN workspace_files wf ON wf.file_fingerprint = fvs.file_fingerprint
            WHERE wf.workspace_id = ?
              AND fvs.segment_index >= 1
              AND fvs.status = 'pending'
              AND EXISTS (
                SELECT 1 FROM file_video_segments s0
-               WHERE s0.file_id = fvs.file_id AND s0.segment_index = 0 AND s0.status = 'completed'
+               WHERE s0.file_fingerprint = fvs.file_fingerprint AND s0.segment_index = 0 AND s0.status = 'completed'
              )`
         )
-        .all(workspaceId) as Array<{ file_id: string }>
-    ).map(r => r.file_id)
+        .all(workspaceId) as Array<{ file_fingerprint: string }>
+    ).map(r => r.file_fingerprint)
   )
 
   const items: RecoverableFileItem[] = []
@@ -329,13 +329,13 @@ export async function listRecoverableFilesPrecise(
         const pendingSeg = db
           .prepare(
             `SELECT 1 FROM file_video_segments s
-             WHERE s.file_id = ?
+             WHERE s.file_fingerprint = ?
                AND s.segment_index >= 1
                AND s.status = 'pending'
                AND s.start_pts_sec < ?
                AND EXISTS (
                  SELECT 1 FROM file_video_segments s0
-                 WHERE s0.file_id = s.file_id AND s0.segment_index = 0 AND s0.status = 'completed'
+                 WHERE s0.file_fingerprint = s.file_fingerprint AND s0.segment_index = 0 AND s0.status = 'completed'
                )
              LIMIT 1`
           )

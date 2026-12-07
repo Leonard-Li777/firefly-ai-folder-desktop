@@ -55,7 +55,7 @@ function seedVideoFile(
 
   const insertSeg = db.prepare(
     `INSERT INTO file_video_segments (
-       id, file_id, segment_index, start_pts_sec, end_pts_sec, status, params_hash, created_at, updated_at
+       id, file_fingerprint, segment_index, start_pts_sec, end_pts_sec, status, params_hash, created_at, updated_at
      ) VALUES (?, ?, ?, ?, ?, ?, 'test_hash', 1000, 1000)`
   )
   for (const s of opts.segments) {
