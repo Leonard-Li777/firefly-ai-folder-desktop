@@ -2,11 +2,7 @@
   {
     "id": "builtin.workflow.design-dev",
     "templateId": "tpl_ui_ux_standard",
-    "targetIdentityIds": [
-      "id.researcher.ux",
-      "id.designer.ui",
-      "id.designer.graphic"
-    ],
+    "targetIdentityIds": ["id.researcher.ux", "id.designer.ui", "id.designer.graphic"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Bibliothèque de conception UI/UX",
@@ -20,7 +16,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.design-dev",
       "defaultLayout": "all-row",
       "customExcludeRules": [],
@@ -92,11 +88,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Mettre l'accent sur l'exhaustivité de la structure du texte, la densité de l'information et la clarté des conclusions principales",
-        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version"
+        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "perception_nsfw"
-      ],
+      "workflowPluginDefaults": ["perception_nsfw"],
       "extensionWeights": {
         ".fig": 0.28,
         ".sketch": 0.12,
@@ -193,7 +189,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.frontend-dev",
       "defaultLayout": "all-row",
       "customExcludeRules": [],
@@ -279,7 +275,9 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Focus sur la lisibilité, la clarté structurelle et la valeur de référence des documents techniques et des instructions de configuration",
-        "tagGenerationPrompt": "Hiérarchiser le projet, la pile technologique, l'utilisation du module et le type d'environnement"
+        "tagGenerationPrompt": "Hiérarchiser le projet, la pile technologique, l'utilisation du module et le type d'environnement",
+        "enableUnitRecognition": true,
+        "unitRecognitionPrompt": ""
       },
       "workflowPluginDefaults": [],
       "extensionWeights": {
@@ -395,7 +393,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.backend-arch",
       "defaultLayout": "all-row",
       "customExcludeRules": [],
@@ -481,7 +479,9 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Focus sur la lisibilité, la clarté structurelle et la valeur de référence des documents techniques et des instructions de configuration",
-        "tagGenerationPrompt": "Hiérarchiser le projet, la pile technologique, l'utilisation du module et le type d'environnement"
+        "tagGenerationPrompt": "Hiérarchiser le projet, la pile technologique, l'utilisation du module et le type d'environnement",
+        "enableUnitRecognition": true,
+        "unitRecognitionPrompt": ""
       },
       "workflowPluginDefaults": [],
       "extensionWeights": {
@@ -595,7 +595,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.para-universal",
       "defaultLayout": "all-row",
       "customExcludeRules": [],
@@ -660,7 +660,9 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Mettre l'accent sur l'exhaustivité de la structure du texte, la densité de l'information et la clarté des conclusions principales",
-        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version"
+        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
       "workflowPluginDefaults": [],
       "extensionWeights": {
@@ -766,7 +768,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.johnny-decimal",
       "defaultLayout": "all-row",
       "customExcludeRules": [],
@@ -831,11 +833,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Mettre l'accent sur l'exhaustivité de la structure du texte, la densité de l'information et la clarté des conclusions principales",
-        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version"
+        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "archive_vfs_parser"
-      ],
+      "workflowPluginDefaults": ["archive_vfs_parser"],
       "extensionWeights": {
         ".pdf": 0.1667,
         ".xlsx": 0.1667,
@@ -930,7 +932,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.photography-raw",
       "defaultLayout": "tri",
       "customExcludeRules": [],
@@ -1023,7 +1025,9 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté de l'image, la composition et les niveaux de lumière et d'ombre, et ignorez les images de mauvaise qualité telles que les captures d'écran.",
-        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image"
+        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image",
+        "enableUnitRecognition": true,
+        "unitRecognitionPrompt": ""
       },
       "workflowPluginDefaults": [
         "perception_nsfw",
@@ -1145,7 +1149,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.video-production",
       "defaultLayout": "tri",
       "customExcludeRules": [],
@@ -1238,7 +1242,9 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la stabilité, la clarté et l’intégrité narrative de l’image. Les scores seront réduits pour les clips avec des écrans noirs ou de fortes secousses.",
-        "tagGenerationPrompt": "Donnez la priorité au raffinement des scènes de tournage, des positions de la caméra, des mouvements des personnages, des émotions à l’écran et de l’utilisation du matériel."
+        "tagGenerationPrompt": "Donnez la priorité au raffinement des scènes de tournage, des positions de la caméra, des mouvements des personnages, des émotions à l’écran et de l’utilisation du matériel.",
+        "enableUnitRecognition": true,
+        "unitRecognitionPrompt": ""
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -1362,7 +1368,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.academic-thesis",
       "defaultLayout": "all-row",
       "customExcludeRules": [],
@@ -1441,7 +1447,9 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Mettre l'accent sur l'exhaustivité de la structure du texte, la densité de l'information et la clarté des conclusions principales",
-        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version"
+        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
       "workflowPluginDefaults": [],
       "extensionWeights": {
@@ -1555,7 +1563,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.finance-contract",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -1642,11 +1650,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté des documents, les sceaux/signatures clés et l'exhaustivité des champs de facture, et réduisez les points pour les pages floues et incomplètes.",
-        "tagGenerationPrompt": "Prioriser l'extraction du type de document, de la partie signataire, de la date et de l'année, du nom du projet ou du dossier."
+        "tagGenerationPrompt": "Prioriser l'extraction du type de document, de la partie signataire, de la date et de l'année, du nom du projet ou du dossier.",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "password_vault_cracker"
-      ],
+      "workflowPluginDefaults": ["password_vault_cracker"],
       "extensionWeights": {
         ".ofd": 0.2222,
         ".qbo": 0.2222,
@@ -1759,7 +1767,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.family-household",
       "defaultLayout": "all-row",
       "customExcludeRules": [],
@@ -1824,7 +1832,9 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "",
-        "tagGenerationPrompt": ""
+        "tagGenerationPrompt": "",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -1941,7 +1951,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.newmedia-content",
       "defaultLayout": "tri",
       "customExcludeRules": [],
@@ -2020,7 +2030,9 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la stabilité, la clarté et l’intégrité narrative de l’image. Les scores seront réduits pour les clips avec des écrans noirs ou de fortes secousses.",
-        "tagGenerationPrompt": "Donnez la priorité au raffinement des scènes de tournage, des positions de la caméra, des mouvements des personnages, des émotions à l’écran et de l’utilisation du matériel."
+        "tagGenerationPrompt": "Donnez la priorité au raffinement des scènes de tournage, des positions de la caméra, des mouvements des personnages, des émotions à l’écran et de l’utilisation du matériel.",
+        "enableUnitRecognition": true,
+        "unitRecognitionPrompt": ""
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -2120,10 +2132,7 @@
   {
     "id": "builtin.workflow.ecommerce-ops",
     "templateId": "tpl_ecommerce_ops",
-    "targetIdentityIds": [
-      "id.ops.ecommerce",
-      "id.ops.cross_border"
-    ],
+    "targetIdentityIds": ["id.ops.ecommerce", "id.ops.cross_border"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Exploitation de magasins à plateforme complète de commerce électronique, sélection et archivage de produits",
@@ -2137,7 +2146,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.ecommerce-ops",
       "defaultLayout": "all-row",
       "customExcludeRules": [],
@@ -2209,11 +2218,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Mettre l'accent sur l'exhaustivité de la structure du texte, la densité de l'information et la clarté des conclusions principales",
-        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version"
+        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "object_detection_pro"
-      ],
+      "workflowPluginDefaults": ["object_detection_pro"],
       "extensionWeights": {
         ".xlsx": 0.15,
         ".csv": 0.15,
@@ -2305,10 +2314,7 @@
   {
     "id": "builtin.workflow.game-dev-assets",
     "templateId": "tpl_game_dev_assets",
-    "targetIdentityIds": [
-      "id.hobby.gamer",
-      "id.designer.3d"
-    ],
+    "targetIdentityIds": ["id.hobby.gamer", "id.designer.3d"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Structure indépendante de développement de jeux et d’organisation des ressources matérielles",
@@ -2322,7 +2328,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.game-dev-assets",
       "defaultLayout": "tri",
       "customExcludeRules": [],
@@ -2415,12 +2421,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté de l'image, la composition et les niveaux de lumière et d'ombre, et ignorez les images de mauvaise qualité telles que les captures d'écran.",
-        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image"
+        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image",
+        "enableUnitRecognition": true,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "asr_sensevoice_onnx",
-        "object_detection_pro"
-      ],
+      "workflowPluginDefaults": ["asr_sensevoice_onnx", "object_detection_pro"],
       "extensionWeights": {
         ".unity": 0.1429,
         ".uproject": 0.1429,
@@ -2534,7 +2539,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.cross-border-ops",
       "defaultLayout": "all-row",
       "customExcludeRules": [],
@@ -2599,11 +2604,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Mettre l'accent sur l'exhaustivité de la structure du texte, la densité de l'information et la clarté des conclusions principales",
-        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version"
+        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "object_detection_pro"
-      ],
+      "workflowPluginDefaults": ["object_detection_pro"],
       "extensionWeights": {
         ".xlsx": 0.1875,
         ".csv": 0.1875,
@@ -2680,11 +2685,7 @@
   {
     "id": "builtin.workflow.legal-case-dossier",
     "templateId": "tpl_legal_case_dossier",
-    "targetIdentityIds": [
-      "id.legal.compliance",
-      "id.legal.attorney",
-      "id.legal.ip_agent"
-    ],
+    "targetIdentityIds": ["id.legal.compliance", "id.legal.attorney", "id.legal.ip_agent"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Bibliothèque de Dossiers de Litiges d'Avocats",
@@ -2698,7 +2699,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.legal-case-dossier",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -2988,7 +2989,9 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté des documents, les sceaux/signatures clés et l'exhaustivité des champs de facture, et réduisez les points pour les pages floues et incomplètes.",
-        "tagGenerationPrompt": "Prioriser l'extraction du type de document, de la partie signataire, de la date et de l'année, du nom du projet ou du dossier."
+        "tagGenerationPrompt": "Prioriser l'extraction du type de document, de la partie signataire, de la date et de l'année, du nom du projet ou du dossier.",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -3094,11 +3097,7 @@
   {
     "id": "builtin.workflow.clinical-medical-records",
     "templateId": "tpl_clinical_medical_records",
-    "targetIdentityIds": [
-      "id.health.doctor",
-      "id.health.nurse",
-      "id.health.psychologist"
-    ],
+    "targetIdentityIds": ["id.health.doctor", "id.health.nurse", "id.health.psychologist"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Suivi des dossiers médicaux et archives de la recherche scientifique",
@@ -3112,7 +3111,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.clinical-medical-records",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -3374,12 +3373,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté des documents, les sceaux/signatures clés et l'exhaustivité des champs de facture, et réduisez les points pour les pages floues et incomplètes.",
-        "tagGenerationPrompt": "Prioriser l'extraction du type de document, de la partie signataire, de la date et de l'année, du nom du projet ou du dossier."
+        "tagGenerationPrompt": "Prioriser l'extraction du type de document, de la partie signataire, de la date et de l'année, du nom du projet ou du dossier.",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "asr_sensevoice_onnx",
-        "archive_vfs_parser"
-      ],
+      "workflowPluginDefaults": ["asr_sensevoice_onnx", "archive_vfs_parser"],
       "extensionWeights": {
         ".dcm": 0.18,
         ".nii": 0.02,
@@ -3475,10 +3473,7 @@
   {
     "id": "builtin.workflow.teacher-lesson-prep",
     "templateId": "tpl_teacher_lesson_prep",
-    "targetIdentityIds": [
-      "id.edu.k12_teacher",
-      "id.edu.trainer"
-    ],
+    "targetIdentityIds": ["id.edu.k12_teacher", "id.edu.trainer"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Préparation des enseignants et gestion de classe",
@@ -3492,7 +3487,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.teacher-lesson-prep",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -3747,12 +3742,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Mettre l'accent sur l'exhaustivité de la structure du texte, la densité de l'information et la clarté des conclusions principales",
-        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version"
+        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "asr_sensevoice_onnx",
-        "archive_vfs_parser"
-      ],
+      "workflowPluginDefaults": ["asr_sensevoice_onnx", "archive_vfs_parser"],
       "extensionWeights": {
         ".pptx": 0.16,
         ".ppt": 0.06,
@@ -3866,7 +3860,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.consulting-due-diligence",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -4128,7 +4122,9 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Mettre l'accent sur l'exhaustivité de la structure du texte, la densité de l'information et la clarté des conclusions principales",
-        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version"
+        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -4244,11 +4240,7 @@
   {
     "id": "builtin.workflow.architectural-cad-design",
     "templateId": "tpl_architectural_cad_design",
-    "targetIdentityIds": [
-      "id.designer.industrial",
-      "id.eng.architect",
-      "id.eng.civil_engineer"
-    ],
+    "targetIdentityIds": ["id.designer.industrial", "id.eng.architect", "id.eng.civil_engineer"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Bibliothèque de plans architecturaux et de dessins de construction CAO",
@@ -4262,7 +4254,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.architectural-cad-design",
       "defaultLayout": "tri",
       "customExcludeRules": [
@@ -4594,12 +4586,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté de l'image, la composition et les niveaux de lumière et d'ombre, et ignorez les images de mauvaise qualité telles que les captures d'écran.",
-        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image"
+        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image",
+        "enableUnitRecognition": true,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "asr_sensevoice_onnx",
-        "archive_vfs_parser"
-      ],
+      "workflowPluginDefaults": ["asr_sensevoice_onnx", "archive_vfs_parser"],
       "extensionWeights": {
         ".dwg": 0.2,
         ".dxf": 0.04,
@@ -4701,11 +4692,7 @@
   {
     "id": "builtin.workflow.writing-publishing-pipeline",
     "templateId": "tpl_writing_publishing_pipeline",
-    "targetIdentityIds": [
-      "id.ops.newmedia",
-      "id.creator.freelance",
-      "id.creator.writer"
-    ],
+    "targetIdentityIds": ["id.ops.newmedia", "id.creator.freelance", "id.creator.writer"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Archives de Création et de Publication de Romans",
@@ -4719,7 +4706,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.writing-publishing-pipeline",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -4946,13 +4933,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Mettre l'accent sur l'exhaustivité de la structure du texte, la densité de l'information et la clarté des conclusions principales",
-        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version"
+        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "asr_sensevoice_onnx",
-        "perception_nsfw",
-        "archive_vfs_parser"
-      ],
+      "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw", "archive_vfs_parser"],
       "extensionWeights": {
         ".docx": 0.24,
         ".doc": 0.06,
@@ -5062,7 +5047,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.wellness-health-portfolio",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -5282,12 +5267,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté des documents, les sceaux/signatures clés et l'exhaustivité des champs de facture, et réduisez les points pour les pages floues et incomplètes.",
-        "tagGenerationPrompt": "Prioriser l'extraction du type de document, de la partie signataire, de la date et de l'année, du nom du projet ou du dossier."
+        "tagGenerationPrompt": "Prioriser l'extraction du type de document, de la partie signataire, de la date et de l'année, du nom du projet ou du dossier.",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "asr_sensevoice_onnx",
-        "archive_vfs_parser"
-      ],
+      "workflowPluginDefaults": ["asr_sensevoice_onnx", "archive_vfs_parser"],
       "extensionWeights": {
         ".pdf": 0.22,
         ".docx": 0.12,
@@ -5377,10 +5361,7 @@
   {
     "id": "builtin.workflow.pm-product-workflow",
     "templateId": "tpl_pm_product_workflow",
-    "targetIdentityIds": [
-      "id.pm.product",
-      "id.researcher.ux"
-    ],
+    "targetIdentityIds": ["id.pm.product", "id.researcher.ux"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Exigences du chef de produit et bibliothèque de documents PRD",
@@ -5394,7 +5375,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.pm-product-workflow",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -5628,12 +5609,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Mettre l'accent sur l'exhaustivité de la structure du texte, la densité de l'information et la clarté des conclusions principales",
-        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version"
+        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "asr_sensevoice_onnx",
-        "archive_vfs_parser"
-      ],
+      "workflowPluginDefaults": ["asr_sensevoice_onnx", "archive_vfs_parser"],
       "extensionWeights": {
         ".rp": 0.1,
         ".xmind": 0.08,
@@ -5739,10 +5719,7 @@
   {
     "id": "builtin.workflow.data-science-analytics",
     "templateId": "tpl_data_science_analytics",
-    "targetIdentityIds": [
-      "id.data.analyst",
-      "id.dev.ai_ml"
-    ],
+    "targetIdentityIds": ["id.data.analyst", "id.dev.ai_ml"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Bibliothèque de projets d'analyse et de modélisation de données",
@@ -5756,7 +5733,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.data-science-analytics",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -6144,11 +6121,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Focus sur la lisibilité, la clarté structurelle et la valeur de référence des documents techniques et des instructions de configuration",
-        "tagGenerationPrompt": "Hiérarchiser le projet, la pile technologique, l'utilisation du module et le type d'environnement"
+        "tagGenerationPrompt": "Hiérarchiser le projet, la pile technologique, l'utilisation du module et le type d'environnement",
+        "enableUnitRecognition": true,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "archive_vfs_parser"
-      ],
+      "workflowPluginDefaults": ["archive_vfs_parser"],
       "extensionWeights": {
         ".ipynb": 0.09,
         ".py": 0.09,
@@ -6274,9 +6251,7 @@
   {
     "id": "builtin.workflow.qa-testing-lifecycle",
     "templateId": "tpl_qa_testing_lifecycle",
-    "targetIdentityIds": [
-      "id.qa.tester"
-    ],
+    "targetIdentityIds": ["id.qa.tester"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Tests Logiciels et Archivage des Défauts",
@@ -6290,7 +6265,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.qa-testing-lifecycle",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -6636,12 +6611,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Mettre l'accent sur l'exhaustivité de la structure du texte, la densité de l'information et la clarté des conclusions principales",
-        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version"
+        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "asr_sensevoice_onnx",
-        "archive_vfs_parser"
-      ],
+      "workflowPluginDefaults": ["asr_sensevoice_onnx", "archive_vfs_parser"],
       "extensionWeights": {
         ".xlsx": 0.12,
         ".xls": 0.03,
@@ -6761,9 +6735,7 @@
   {
     "id": "builtin.workflow.sales-pipeline-crm",
     "templateId": "tpl_sales_pipeline_crm",
-    "targetIdentityIds": [
-      "id.sales.bd"
-    ],
+    "targetIdentityIds": ["id.sales.bd"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Dossier de suivi des clients commerciaux et des opportunités commerciales",
@@ -6777,7 +6749,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.sales-pipeline-crm",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -7018,7 +6990,9 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté des documents, les sceaux/signatures clés et l'exhaustivité des champs de facture, et réduisez les points pour les pages floues et incomplètes.",
-        "tagGenerationPrompt": "Prioriser l'extraction du type de document, de la partie signataire, de la date et de l'année, du nom du projet ou du dossier."
+        "tagGenerationPrompt": "Prioriser l'extraction du type de document, de la partie signataire, de la date et de l'année, du nom du projet ou du dossier.",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -7131,10 +7105,7 @@
   {
     "id": "builtin.workflow.hr-people-operations",
     "templateId": "tpl_hr_people_operations",
-    "targetIdentityIds": [
-      "id.hr.admin",
-      "id.hr.recruiter"
-    ],
+    "targetIdentityIds": ["id.hr.admin", "id.hr.recruiter"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Gestion du personnel et Dossiers des employés",
@@ -7148,7 +7119,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.hr-people-operations",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -7382,7 +7353,9 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté des documents, les sceaux/signatures clés et l'exhaustivité des champs de facture, et réduisez les points pour les pages floues et incomplètes.",
-        "tagGenerationPrompt": "Prioriser l'extraction du type de document, de la partie signataire, de la date et de l'année, du nom du projet ou du dossier."
+        "tagGenerationPrompt": "Prioriser l'extraction du type de document, de la partie signataire, de la date et de l'année, du nom du projet ou du dossier.",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -7494,11 +7467,7 @@
   {
     "id": "builtin.workflow.marketing-campaign-imc",
     "templateId": "tpl_marketing_campaign_imc",
-    "targetIdentityIds": [
-      "id.marketing.planner",
-      "id.ops.private_domain",
-      "id.ops.sem_seo"
-    ],
+    "targetIdentityIds": ["id.marketing.planner", "id.ops.private_domain", "id.ops.sem_seo"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Marketing de marque et planification d'événements",
@@ -7512,7 +7481,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.marketing-campaign-imc",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -7823,7 +7792,9 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Mettre l'accent sur l'exhaustivité de la structure du texte, la densité de l'information et la clarté des conclusions principales",
-        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version"
+        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -7946,10 +7917,7 @@
   {
     "id": "builtin.workflow.corporate-legal-compliance",
     "templateId": "tpl_corporate_legal_compliance",
-    "targetIdentityIds": [
-      "id.legal.compliance",
-      "id.legal.ip_agent"
-    ],
+    "targetIdentityIds": ["id.legal.compliance", "id.legal.ip_agent"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Archives des Affaires Juridiques d'Entreprise et de la Propriété Intellectuelle",
@@ -7963,7 +7931,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.corporate-legal-compliance",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -8225,7 +8193,9 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté des documents, les sceaux/signatures clés et l'exhaustivité des champs de facture, et réduisez les points pour les pages floues et incomplètes.",
-        "tagGenerationPrompt": "Prioriser l'extraction du type de document, de la partie signataire, de la date et de l'année, du nom du projet ou du dossier."
+        "tagGenerationPrompt": "Prioriser l'extraction du type de document, de la partie signataire, de la date et de l'année, du nom du projet ou du dossier.",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -8341,9 +8311,7 @@
   {
     "id": "builtin.workflow.embedded-iot-firmware",
     "templateId": "tpl_embedded_iot_firmware",
-    "targetIdentityIds": [
-      "id.dev.embedded"
-    ],
+    "targetIdentityIds": ["id.dev.embedded"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Bibliothèque de développement embarqué et IOT",
@@ -8357,7 +8325,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.embedded-iot-firmware",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -8640,11 +8608,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Focus sur la lisibilité, la clarté structurelle et la valeur de référence des documents techniques et des instructions de configuration",
-        "tagGenerationPrompt": "Hiérarchiser le projet, la pile technologique, l'utilisation du module et le type d'environnement"
+        "tagGenerationPrompt": "Hiérarchiser le projet, la pile technologique, l'utilisation du module et le type d'environnement",
+        "enableUnitRecognition": true,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "archive_vfs_parser"
-      ],
+      "workflowPluginDefaults": ["archive_vfs_parser"],
       "extensionWeights": {
         ".c": 0.12,
         ".h": 0.1,
@@ -8748,10 +8716,7 @@
   {
     "id": "builtin.workflow.creative-assets",
     "templateId": "tpl_3d_cg_animation",
-    "targetIdentityIds": [
-      "id.designer.3d",
-      "id.designer.industrial"
-    ],
+    "targetIdentityIds": ["id.designer.3d", "id.designer.industrial"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Bibliothèque de rendu de modélisation et d'animation 3D",
@@ -8765,7 +8730,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.creative-assets",
       "defaultLayout": "tri",
       "customExcludeRules": [
@@ -9041,7 +9006,9 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté de l'image, la composition et les niveaux de lumière et d'ombre, et ignorez les images de mauvaise qualité telles que les captures d'écran.",
-        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image"
+        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image",
+        "enableUnitRecognition": true,
+        "unitRecognitionPrompt": ""
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -9152,10 +9119,7 @@
   {
     "id": "builtin.workflow.freelance-business-delivery",
     "templateId": "tpl_freelance_business_delivery",
-    "targetIdentityIds": [
-      "id.creator.freelance",
-      "id.edu.trainer"
-    ],
+    "targetIdentityIds": ["id.creator.freelance", "id.edu.trainer"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Entrepôt indépendant de réception et de livraison de commandes",
@@ -9169,7 +9133,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.freelance-business-delivery",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -9382,7 +9346,9 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Mettre l'accent sur l'exhaustivité de la structure du texte, la densité de l'information et la clarté des conclusions principales",
-        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version"
+        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -9499,7 +9465,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.pkm-knowledge-vault",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -9628,7 +9594,9 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Mettre l'accent sur l'exhaustivité de la structure du texte, la densité de l'information et la clarté des conclusions principales",
-        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version"
+        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
       "workflowPluginDefaults": [],
       "extensionWeights": {
@@ -9712,10 +9680,7 @@
   {
     "id": "builtin.workflow.gaming",
     "templateId": "tpl_gamer_library",
-    "targetIdentityIds": [
-      "id.hobby.gamer",
-      "id.life.acg_fan"
-    ],
+    "targetIdentityIds": ["id.hobby.gamer", "id.life.acg_fan"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Base de Données de Joueurs",
@@ -9729,7 +9694,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.gaming",
       "defaultLayout": "tri",
       "customExcludeRules": [
@@ -10005,13 +9970,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté de l'image, la composition et les niveaux de lumière et d'ombre, et ignorez les images de mauvaise qualité telles que les captures d'écran.",
-        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image"
+        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image",
+        "enableUnitRecognition": true,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "asr_sensevoice_onnx",
-        "perception_nsfw",
-        "archive_vfs_parser"
-      ],
+      "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw", "archive_vfs_parser"],
       "extensionWeights": {
         ".sav": 0.06,
         ".srm": 0.02,
@@ -10113,9 +10076,7 @@
   {
     "id": "builtin.workflow.novel",
     "templateId": "tpl_novel_reading_library",
-    "targetIdentityIds": [
-      "id.life.novel_reader"
-    ],
+    "targetIdentityIds": ["id.life.novel_reader"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Bibliothèque de romans et de livres électroniques",
@@ -10129,7 +10090,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.novel",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -10286,12 +10247,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Mettre l'accent sur l'exhaustivité de la structure du texte, la densité de l'information et la clarté des conclusions principales",
-        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version"
+        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "perception_nsfw",
-        "archive_vfs_parser"
-      ],
+      "workflowPluginDefaults": ["perception_nsfw", "archive_vfs_parser"],
       "extensionWeights": {
         ".epub": 0.29,
         ".mobi": 0.1,
@@ -10399,7 +10359,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.movie-cinema",
       "defaultLayout": "tri",
       "customExcludeRules": [
@@ -10661,7 +10621,9 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la stabilité, la clarté et l’intégrité narrative de l’image. Les scores seront réduits pour les clips avec des écrans noirs ou de fortes secousses.",
-        "tagGenerationPrompt": "Donnez la priorité au raffinement des scènes de tournage, des positions de la caméra, des mouvements des personnages, des émotions à l’écran et de l’utilisation du matériel."
+        "tagGenerationPrompt": "Donnez la priorité au raffinement des scènes de tournage, des positions de la caméra, des mouvements des personnages, des émotions à l’écran et de l’utilisation du matériel.",
+        "enableUnitRecognition": true,
+        "unitRecognitionPrompt": ""
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -10769,9 +10731,7 @@
   {
     "id": "builtin.workflow.anime-comic",
     "templateId": "tpl_acg_anime_manga",
-    "targetIdentityIds": [
-      "id.life.acg_fan"
-    ],
+    "targetIdentityIds": ["id.life.acg_fan"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Bibliothèque de Collections d'Anime et de Doujins",
@@ -10785,7 +10745,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.anime-comic",
       "defaultLayout": "tri",
       "customExcludeRules": [
@@ -10984,13 +10944,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté de l'image, la composition et les niveaux de lumière et d'ombre, et ignorez les images de mauvaise qualité telles que les captures d'écran.",
-        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image"
+        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image",
+        "enableUnitRecognition": true,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "asr_sensevoice_onnx",
-        "perception_nsfw",
-        "archive_vfs_parser"
-      ],
+      "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw", "archive_vfs_parser"],
       "extensionWeights": {
         ".cbz": 0.18,
         ".cbr": 0.1,
@@ -11078,9 +11036,7 @@
   {
     "id": "builtin.workflow.pc-hardware-gear",
     "templateId": "tpl_pc_hardware_gear",
-    "targetIdentityIds": [
-      "id.life.tech_geek"
-    ],
+    "targetIdentityIds": ["id.life.tech_geek"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Installation informatique et base de données matérielle",
@@ -11094,7 +11050,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.pc-hardware-gear",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -11279,11 +11235,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "",
-        "tagGenerationPrompt": ""
+        "tagGenerationPrompt": "",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "archive_vfs_parser"
-      ],
+      "workflowPluginDefaults": ["archive_vfs_parser"],
       "extensionWeights": {
         ".rom": 0.06,
         ".cap": 0.05,
@@ -11369,10 +11325,7 @@
   {
     "id": "builtin.workflow.cooking-recipes-vault",
     "templateId": "tpl_cooking_recipes_vault",
-    "targetIdentityIds": [
-      "id.life.cooking_foodie",
-      "id.health.nutritionist"
-    ],
+    "targetIdentityIds": ["id.life.cooking_foodie", "id.health.nutritionist"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Recettes maison et bibliothèque de recettes de pâtisserie",
@@ -11386,7 +11339,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.cooking-recipes-vault",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -11529,12 +11482,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Mettre l'accent sur l'exhaustivité de la structure du texte, la densité de l'information et la clarté des conclusions principales",
-        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version"
+        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "asr_sensevoice_onnx",
-        "object_detection_pro"
-      ],
+      "workflowPluginDefaults": ["asr_sensevoice_onnx", "object_detection_pro"],
       "extensionWeights": {
         ".pdf": 0.241,
         ".docx": 0.1095,
@@ -11615,9 +11567,7 @@
   {
     "id": "builtin.workflow.pet-care-diary",
     "templateId": "tpl_pet_care_diary",
-    "targetIdentityIds": [
-      "id.life.pet_owner"
-    ],
+    "targetIdentityIds": ["id.life.pet_owner"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Archives de la Santé des Animaux de Compagnie et Albums de Croissance",
@@ -11631,7 +11581,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.pet-care-diary",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -11760,12 +11710,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté de l'image, la composition et les niveaux de lumière et d'ombre, et ignorez les images de mauvaise qualité telles que les captures d'écran.",
-        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image"
+        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image",
+        "enableUnitRecognition": true,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "asr_sensevoice_onnx",
-        "object_detection_pro"
-      ],
+      "workflowPluginDefaults": ["asr_sensevoice_onnx", "object_detection_pro"],
       "extensionWeights": {
         ".jpg": 0.1448,
         ".jpeg": 0.031,
@@ -11841,9 +11790,7 @@
   {
     "id": "builtin.workflow.travel-outdoor-journey",
     "templateId": "tpl_travel_outdoor_journey",
-    "targetIdentityIds": [
-      "id.life.traveler"
-    ],
+    "targetIdentityIds": ["id.life.traveler"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Planification de Voyage et Bibliothèque de Dossiers en plein air",
@@ -11857,7 +11804,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.travel-outdoor-journey",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -12091,7 +12038,9 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté de l'image, la composition et les niveaux de lumière et d'ombre, et ignorez les images de mauvaise qualité telles que les captures d'écran.",
-        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image"
+        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image",
+        "enableUnitRecognition": true,
+        "unitRecognitionPrompt": ""
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -12193,10 +12142,7 @@
   {
     "id": "builtin.workflow.music-audio",
     "templateId": "tpl_audio_sound_engineering",
-    "targetIdentityIds": [
-      "id.creator.sound_designer",
-      "id.scene.voice_recordings_audio"
-    ],
+    "targetIdentityIds": ["id.creator.sound_designer", "id.scene.voice_recordings_audio"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Bibliothèque d'Ingénierie de Production et d'Enregistrement de Musique",
@@ -12210,7 +12156,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.music-audio",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -12472,12 +12418,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté vocale, la densité de contenu efficace et les performances à faible bruit de fond",
-        "tagGenerationPrompt": "Donnez la priorité à l’affinement des sujets de discussion, des scénarios de discours, des titres des cours/réunions et des principales conclusions."
+        "tagGenerationPrompt": "Donnez la priorité à l’affinement des sujets de discussion, des scénarios de discours, des titres des cours/réunions et des principales conclusions.",
+        "enableUnitRecognition": true,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "asr_sensevoice_onnx",
-        "archive_vfs_parser"
-      ],
+      "workflowPluginDefaults": ["asr_sensevoice_onnx", "archive_vfs_parser"],
       "extensionWeights": {
         ".als": 0.05,
         ".cpr": 0.04,
@@ -12595,7 +12540,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.graphic-brand-design",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -12787,12 +12732,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Mettre l'accent sur l'exhaustivité de la structure du texte, la densité de l'information et la clarté des conclusions principales",
-        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version"
+        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "archive_vfs_parser",
-        "object_detection_pro"
-      ],
+      "workflowPluginDefaults": ["archive_vfs_parser", "object_detection_pro"],
       "extensionWeights": {
         ".ai": 0.16,
         ".cdr": 0.08,
@@ -12884,10 +12828,7 @@
   {
     "id": "builtin.workflow.illustration-cg-art",
     "templateId": "tpl_illustration_cg_art",
-    "targetIdentityIds": [
-      "id.designer.illustrator",
-      "id.scene.design_graphics_assets"
-    ],
+    "targetIdentityIds": ["id.designer.illustrator", "id.scene.design_graphics_assets"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Galerie d'illustrations et de peintures originales",
@@ -12901,7 +12842,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.illustration-cg-art",
       "defaultLayout": "tri",
       "customExcludeRules": [
@@ -13121,12 +13062,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté de l'image, la composition et les niveaux de lumière et d'ombre, et ignorez les images de mauvaise qualité telles que les captures d'écran.",
-        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image"
+        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image",
+        "enableUnitRecognition": true,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "perception_nsfw",
-        "archive_vfs_parser"
-      ],
+      "workflowPluginDefaults": ["perception_nsfw", "archive_vfs_parser"],
       "extensionWeights": {
         ".psd": 0.15,
         ".clip": 0.13,
@@ -13221,9 +13161,7 @@
   {
     "id": "builtin.workflow.mobile-app-dev",
     "templateId": "tpl_mobile_app_dev",
-    "targetIdentityIds": [
-      "id.dev.mobile"
-    ],
+    "targetIdentityIds": ["id.dev.mobile"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Bibliothèque d'ingénierie de développement et de référencement d'applications mobiles",
@@ -13237,7 +13175,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.mobile-app-dev",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -13576,11 +13514,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Focus sur la lisibilité, la clarté structurelle et la valeur de référence des documents techniques et des instructions de configuration",
-        "tagGenerationPrompt": "Hiérarchiser le projet, la pile technologique, l'utilisation du module et le type d'environnement"
+        "tagGenerationPrompt": "Hiérarchiser le projet, la pile technologique, l'utilisation du module et le type d'environnement",
+        "enableUnitRecognition": true,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "archive_vfs_parser"
-      ],
+      "workflowPluginDefaults": ["archive_vfs_parser"],
       "extensionWeights": {
         ".swift": 0.11,
         ".m": 0.02,
@@ -13688,9 +13626,7 @@
   {
     "id": "builtin.workflow.cloud-native-sre",
     "templateId": "tpl_cloud_native_sre",
-    "targetIdentityIds": [
-      "id.ops.sre"
-    ],
+    "targetIdentityIds": ["id.ops.sre"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Bibliothèque d'exploitation et de maintenance du serveur et de récupération des pannes",
@@ -13704,7 +13640,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.cloud-native-sre",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -13973,11 +13909,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Focus sur la lisibilité, la clarté structurelle et la valeur de référence des documents techniques et des instructions de configuration",
-        "tagGenerationPrompt": "Hiérarchiser le projet, la pile technologique, l'utilisation du module et le type d'environnement"
+        "tagGenerationPrompt": "Hiérarchiser le projet, la pile technologique, l'utilisation du module et le type d'environnement",
+        "enableUnitRecognition": true,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "archive_vfs_parser"
-      ],
+      "workflowPluginDefaults": ["archive_vfs_parser"],
       "extensionWeights": {
         ".tf": 0.085,
         ".tfvars": 0.03,
@@ -14077,9 +14013,7 @@
   {
     "id": "builtin.workflow.supply-chain-logistics",
     "templateId": "tpl_supply_chain_logistics",
-    "targetIdentityIds": [
-      "id.mgmt.supply_chain"
-    ],
+    "targetIdentityIds": ["id.mgmt.supply_chain"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Entrepôt de documents de gestion des achats et des entrepôts",
@@ -14093,7 +14027,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.supply-chain-logistics",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -14264,11 +14198,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté des documents, les sceaux/signatures clés et l'exhaustivité des champs de facture, et réduisez les points pour les pages floues et incomplètes.",
-        "tagGenerationPrompt": "Prioriser l'extraction du type de document, de la partie signataire, de la date et de l'année, du nom du projet ou du dossier."
+        "tagGenerationPrompt": "Prioriser l'extraction du type de document, de la partie signataire, de la date et de l'année, du nom du projet ou du dossier.",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "archive_vfs_parser"
-      ],
+      "workflowPluginDefaults": ["archive_vfs_parser"],
       "extensionWeights": {
         ".xlsx": 0.23,
         ".xls": 0.05,
@@ -14356,9 +14290,7 @@
   {
     "id": "builtin.workflow.study-abroad-application",
     "templateId": "tpl_study_abroad_application",
-    "targetIdentityIds": [
-      "id.student.study_abroad"
-    ],
+    "targetIdentityIds": ["id.student.study_abroad"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Bibliothèque de Documents de Demande et de Visa d'Études à l'étranger",
@@ -14372,7 +14304,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.study-abroad-application",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -14501,12 +14433,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté des documents, les sceaux/signatures clés et l'exhaustivité des champs de facture, et réduisez les points pour les pages floues et incomplètes.",
-        "tagGenerationPrompt": "Prioriser l'extraction du type de document, de la partie signataire, de la date et de l'année, du nom du projet ou du dossier."
+        "tagGenerationPrompt": "Prioriser l'extraction du type de document, de la partie signataire, de la date et de l'année, du nom du projet ou du dossier.",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "archive_vfs_parser",
-        "password_vault_cracker"
-      ],
+      "workflowPluginDefaults": ["archive_vfs_parser", "password_vault_cracker"],
       "extensionWeights": {
         ".pdf": 0.38,
         ".docx": 0.24,
@@ -14588,9 +14519,7 @@
   {
     "id": "builtin.workflow.desktop-declutter",
     "templateId": "tpl_desktop_declutter",
-    "targetIdentityIds": [
-      "id.scene.desktop_declutter"
-    ],
+    "targetIdentityIds": ["id.scene.desktop_declutter"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Organisez rapidement les fichiers du bureau",
@@ -14604,7 +14533,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.desktop-declutter",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -14838,13 +14767,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "",
-        "tagGenerationPrompt": ""
+        "tagGenerationPrompt": "",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "asr_sensevoice_onnx",
-        "perception_nsfw",
-        "archive_vfs_parser"
-      ],
+      "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw", "archive_vfs_parser"],
       "extensionWeights": {
         ".lnk": 0.131,
         ".url": 0.0273,
@@ -14947,9 +14874,7 @@
   {
     "id": "builtin.workflow.downloads-triage",
     "templateId": "tpl_downloads_triage",
-    "targetIdentityIds": [
-      "id.scene.downloads_triage"
-    ],
+    "targetIdentityIds": ["id.scene.downloads_triage"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Classification automatique des dossiers de téléchargement",
@@ -14963,7 +14888,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.downloads-triage",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -15379,7 +15304,9 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "",
-        "tagGenerationPrompt": ""
+        "tagGenerationPrompt": "",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -15529,7 +15456,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.inbox-staging-universal",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -15721,13 +15648,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "",
-        "tagGenerationPrompt": ""
+        "tagGenerationPrompt": "",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "asr_sensevoice_onnx",
-        "perception_nsfw",
-        "archive_vfs_parser"
-      ],
+      "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw", "archive_vfs_parser"],
       "extensionWeights": {
         ".docx": 0.1595,
         ".doc": 0.0266,
@@ -15784,9 +15709,7 @@
     "id": "builtin.workflow.desktop-classic-classification",
     "templateId": "tpl_desktop_classic_classification",
     "templateType": "classification",
-    "targetIdentityIds": [
-      "id.scene.desktop_declutter"
-    ],
+    "targetIdentityIds": ["id.scene.desktop_declutter"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Logiciel de bureau et classification des fichiers",
@@ -15800,7 +15723,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.desktop-classic-classification",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -16041,13 +15964,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "",
-        "tagGenerationPrompt": ""
+        "tagGenerationPrompt": "",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "asr_sensevoice_onnx",
-        "perception_nsfw",
-        "archive_vfs_parser"
-      ],
+      "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw", "archive_vfs_parser"],
       "extensionWeights": {
         ".lnk": 0.1687,
         ".url": 0.0315,
@@ -16148,9 +16069,7 @@
   {
     "id": "builtin.workflow.qa-testing-asset-vault",
     "templateId": "tpl_qa_testing_asset_vault",
-    "targetIdentityIds": [
-      "id.qa.tester"
-    ],
+    "targetIdentityIds": ["id.qa.tester"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Cas de test logiciel et bibliothèque de rapports",
@@ -16164,7 +16083,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.qa-testing-asset-vault",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -16412,12 +16331,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Mettre l'accent sur l'exhaustivité de la structure du texte, la densité de l'information et la clarté des conclusions principales",
-        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version"
+        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "asr_sensevoice_onnx",
-        "archive_vfs_parser"
-      ],
+      "workflowPluginDefaults": ["asr_sensevoice_onnx", "archive_vfs_parser"],
       "extensionWeights": {
         ".xlsx": 0.15,
         ".xls": 0.025,
@@ -16523,9 +16441,7 @@
   {
     "id": "builtin.workflow.k12-education-vault",
     "templateId": "tpl_k12_education_vault",
-    "targetIdentityIds": [
-      "id.life.k12_student_parent"
-    ],
+    "targetIdentityIds": ["id.life.k12_student_parent"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Bibliothèque de documents d'apprentissage et de dossiers de croissance des écoles primaires et secondaires",
@@ -16539,7 +16455,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.k12-education-vault",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -16745,12 +16661,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Mettre l'accent sur l'exhaustivité de la structure du texte, la densité de l'information et la clarté des conclusions principales",
-        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version"
+        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "asr_sensevoice_onnx",
-        "archive_vfs_parser"
-      ],
+      "workflowPluginDefaults": ["asr_sensevoice_onnx", "archive_vfs_parser"],
       "extensionWeights": {
         ".pdf": 0.21,
         ".docx": 0.11,
@@ -16834,9 +16749,7 @@
   {
     "id": "builtin.workflow.k12-school-term-pipeline",
     "templateId": "tpl_k12_school_term_pipeline",
-    "targetIdentityIds": [
-      "id.life.k12_student_parent"
-    ],
+    "targetIdentityIds": ["id.life.k12_student_parent"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Plan d'étude semestriel et collation de préparation aux examens",
@@ -16850,7 +16763,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.k12-school-term-pipeline",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -16993,12 +16906,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Mettre l'accent sur l'exhaustivité de la structure du texte, la densité de l'information et la clarté des conclusions principales",
-        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version"
+        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "asr_sensevoice_onnx",
-        "archive_vfs_parser"
-      ],
+      "workflowPluginDefaults": ["asr_sensevoice_onnx", "archive_vfs_parser"],
       "extensionWeights": {
         ".pdf": 0.27,
         ".docx": 0.17,
@@ -17071,9 +16983,7 @@
   {
     "id": "builtin.workflow.senior-life-archive",
     "templateId": "tpl_senior_life_archive",
-    "targetIdentityIds": [
-      "id.life.senior_citizen"
-    ],
+    "targetIdentityIds": ["id.life.senior_citizen"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Archives de la Vie des Aînés et Mémoires de Famille",
@@ -17087,7 +16997,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.senior-life-archive",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -17300,7 +17210,9 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté de l'image, la composition et les niveaux de lumière et d'ombre, et ignorez les images de mauvaise qualité telles que les captures d'écran.",
-        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image"
+        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image",
+        "enableUnitRecognition": true,
+        "unitRecognitionPrompt": ""
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -17389,9 +17301,7 @@
   {
     "id": "builtin.workflow.senior-medical-care-pipeline",
     "templateId": "tpl_senior_medical_care_pipeline",
-    "targetIdentityIds": [
-      "id.life.senior_citizen"
-    ],
+    "targetIdentityIds": ["id.life.senior_citizen"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Bibliothèque de dossiers sur les traitements médicaux et les examens physiques des aînés",
@@ -17405,7 +17315,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.senior-medical-care-pipeline",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -17541,11 +17451,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté des documents, les sceaux/signatures clés et l'exhaustivité des champs de facture, et réduisez les points pour les pages floues et incomplètes.",
-        "tagGenerationPrompt": "Prioriser l'extraction du type de document, de la partie signataire, de la date et de l'année, du nom du projet ou du dossier."
+        "tagGenerationPrompt": "Prioriser l'extraction du type de document, de la partie signataire, de la date et de l'année, du nom du projet ou du dossier.",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "archive_vfs_parser"
-      ],
+      "workflowPluginDefaults": ["archive_vfs_parser"],
       "extensionWeights": {
         ".pdf": 0.3972,
         ".jpg": 0.1648,
@@ -17617,9 +17527,7 @@
   {
     "id": "builtin.workflow.office-docs",
     "templateId": "tpl_office_general_archive",
-    "targetIdentityIds": [
-      "id.office.general_clerk"
-    ],
+    "targetIdentityIds": ["id.office.general_clerk"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Base de données du bureau administratif",
@@ -17633,7 +17541,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.office-docs",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -17790,7 +17698,9 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Mettre l'accent sur l'exhaustivité de la structure du texte, la densité de l'information et la clarté des conclusions principales",
-        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version"
+        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
       "workflowPluginDefaults": [],
       "extensionWeights": {
@@ -17880,10 +17790,7 @@
   {
     "id": "builtin.workflow.office-document-dispatch-flow",
     "templateId": "tpl_office_document_dispatch_flow",
-    "targetIdentityIds": [
-      "id.office.general_clerk",
-      "id.scene.personal_office_docs"
-    ],
+    "targetIdentityIds": ["id.office.general_clerk", "id.scene.personal_office_docs"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Réception et contrôle des documents officiels",
@@ -17897,7 +17804,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.office-document-dispatch-flow",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -18033,7 +17940,9 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté des documents, les sceaux/signatures clés et l'exhaustivité des champs de facture, et réduisez les points pour les pages floues et incomplètes.",
-        "tagGenerationPrompt": "Prioriser l'extraction du type de document, de la partie signataire, de la date et de l'année, du nom du projet ou du dossier."
+        "tagGenerationPrompt": "Prioriser l'extraction du type de document, de la partie signataire, de la date et de l'année, du nom du projet ou du dossier.",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
       "workflowPluginDefaults": [],
       "extensionWeights": {
@@ -18120,10 +18029,7 @@
   {
     "id": "builtin.workflow.household-dossier-vault",
     "templateId": "tpl_household_dossier_vault",
-    "targetIdentityIds": [
-      "id.life.household_assets",
-      "id.scene.finance_tax_docs"
-    ],
+    "targetIdentityIds": ["id.life.household_assets", "id.scene.finance_tax_docs"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Coffre-fort pour les documents familiaux importants",
@@ -18137,7 +18043,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.household-dossier-vault",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -18259,11 +18165,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté des documents, les sceaux/signatures clés et l'exhaustivité des champs de facture, et réduisez les points pour les pages floues et incomplètes.",
-        "tagGenerationPrompt": "Prioriser l'extraction du type de document, de la partie signataire, de la date et de l'année, du nom du projet ou du dossier."
+        "tagGenerationPrompt": "Prioriser l'extraction du type de document, de la partie signataire, de la date et de l'année, du nom du projet ou du dossier.",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "password_vault_cracker"
-      ],
+      "workflowPluginDefaults": ["password_vault_cracker"],
       "extensionWeights": {
         ".pdf": 0.4349,
         ".jpg": 0.0759,
@@ -18364,7 +18270,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.media-collector-vault",
       "defaultLayout": "tri",
       "customExcludeRules": [
@@ -18661,7 +18567,9 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la stabilité, la clarté et l’intégrité narrative de l’image. Les scores seront réduits pour les clips avec des écrans noirs ou de fortes secousses.",
-        "tagGenerationPrompt": "Donnez la priorité au raffinement des scènes de tournage, des positions de la caméra, des mouvements des personnages, des émotions à l’écran et de l’utilisation du matériel."
+        "tagGenerationPrompt": "Donnez la priorité au raffinement des scènes de tournage, des positions de la caméra, des mouvements des personnages, des émotions à l’écran et de l’utilisation du matériel.",
+        "enableUnitRecognition": true,
+        "unitRecognitionPrompt": ""
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -18792,7 +18700,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.code-asset-vault",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -19103,7 +19011,9 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Focus sur la lisibilité, la clarté structurelle et la valeur de référence des documents techniques et des instructions de configuration",
-        "tagGenerationPrompt": "Hiérarchiser le projet, la pile technologique, l'utilisation du module et le type d'environnement"
+        "tagGenerationPrompt": "Hiérarchiser le projet, la pile technologique, l'utilisation du module et le type d'environnement",
+        "enableUnitRecognition": true,
+        "unitRecognitionPrompt": ""
       },
       "workflowPluginDefaults": [],
       "extensionWeights": {
@@ -19208,9 +19118,7 @@
     "id": "builtin.workflow.system-cache-appdata-vault",
     "templateId": "tpl_system_cache_appdata_vault",
     "templateType": "classification",
-    "targetIdentityIds": [
-      "id.scene.system_cache_appdata"
-    ],
+    "targetIdentityIds": ["id.scene.system_cache_appdata"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Classement des journaux logiciels et des caches temporaires",
@@ -19224,7 +19132,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.system-cache-appdata-vault",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -19367,7 +19275,9 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Focus sur la lisibilité, la clarté structurelle et la valeur de référence des documents techniques et des instructions de configuration",
-        "tagGenerationPrompt": "Hiérarchiser le projet, la pile technologique, l'utilisation du module et le type d'environnement"
+        "tagGenerationPrompt": "Hiérarchiser le projet, la pile technologique, l'utilisation du module et le type d'environnement",
+        "enableUnitRecognition": true,
+        "unitRecognitionPrompt": ""
       },
       "workflowPluginDefaults": [],
       "extensionWeights": {
@@ -19418,9 +19328,7 @@
     "id": "builtin.workflow.chat-software-vault",
     "templateId": "tpl_chat_software_vault",
     "templateType": "classification",
-    "targetIdentityIds": [
-      "id.scene.chat_software_files"
-    ],
+    "targetIdentityIds": ["id.scene.chat_software_files"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Bibliothèque de fichiers de réception de chat",
@@ -19434,7 +19342,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.chat-software-vault",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -19689,7 +19597,9 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "",
-        "tagGenerationPrompt": ""
+        "tagGenerationPrompt": "",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -19758,9 +19668,7 @@
     "id": "builtin.workflow.cross-device-transfer-vault",
     "templateId": "tpl_cross_device_transfer_vault",
     "templateType": "classification",
-    "targetIdentityIds": [
-      "id.scene.cross_device_transfer"
-    ],
+    "targetIdentityIds": ["id.scene.cross_device_transfer"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Station de transit de transfert de téléphone portable et d'ordinateur",
@@ -19774,7 +19682,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.cross-device-transfer-vault",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -20008,13 +19916,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "",
-        "tagGenerationPrompt": ""
+        "tagGenerationPrompt": "",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "asr_sensevoice_onnx",
-        "perception_nsfw",
-        "archive_vfs_parser"
-      ],
+      "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw", "archive_vfs_parser"],
       "extensionWeights": {
         ".jpg": 0.0608,
         ".jpeg": 0.0152,
@@ -20076,9 +19982,7 @@
     "id": "builtin.workflow.screenshots-screenrecord-vault",
     "templateId": "tpl_screenshots_screenrecord_vault",
     "templateType": "classification",
-    "targetIdentityIds": [
-      "id.scene.screenshots_recordings"
-    ],
+    "targetIdentityIds": ["id.scene.screenshots_recordings"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Bibliothèque de captures d'écran et d'enregistrement d'écran",
@@ -20092,7 +19996,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.screenshots-screenrecord-vault",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -20221,12 +20125,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté des documents, les sceaux/signatures clés et l'exhaustivité des champs de facture, et réduisez les points pour les pages floues et incomplètes.",
-        "tagGenerationPrompt": "Prioriser l'extraction du type de document, de la partie signataire, de la date et de l'année, du nom du projet ou du dossier."
+        "tagGenerationPrompt": "Prioriser l'extraction du type de document, de la partie signataire, de la date et de l'année, du nom du projet ou du dossier.",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "asr_sensevoice_onnx",
-        "perception_nsfw"
-      ],
+      "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw"],
       "extensionWeights": {
         ".png": 0.48,
         ".jpg": 0.36,
@@ -20267,9 +20170,7 @@
     "id": "builtin.workflow.scratchpad-drafts-vault",
     "templateId": "tpl_scratchpad_drafts_vault",
     "templateType": "classification",
-    "targetIdentityIds": [
-      "id.scene.scratchpad_drafts"
-    ],
+    "targetIdentityIds": ["id.scene.scratchpad_drafts"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Boîte de rangement pour brouillons et notes",
@@ -20283,7 +20184,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.scratchpad-drafts-vault",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -20391,7 +20292,9 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Mettre l'accent sur l'exhaustivité de la structure du texte, la densité de l'information et la clarté des conclusions principales",
-        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version"
+        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
       "workflowPluginDefaults": [],
       "extensionWeights": {
@@ -20435,9 +20338,7 @@
     "id": "builtin.workflow.external-storage-vault",
     "templateId": "tpl_external_storage_vault",
     "templateType": "classification",
-    "targetIdentityIds": [
-      "id.scene.external_media_triage"
-    ],
+    "targetIdentityIds": ["id.scene.external_media_triage"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Organiser le disque U et le disque dur mobile",
@@ -20451,7 +20352,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.external-storage-vault",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -20755,7 +20656,9 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "",
-        "tagGenerationPrompt": ""
+        "tagGenerationPrompt": "",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
       "workflowPluginDefaults": [
         "asr_sensevoice_onnx",
@@ -20834,9 +20737,7 @@
     "id": "builtin.workflow.scanned-documents-vault",
     "templateId": "tpl_scanned_documents_vault",
     "templateType": "classification",
-    "targetIdentityIds": [
-      "id.scene.scanned_documents"
-    ],
+    "targetIdentityIds": ["id.scene.scanned_documents"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Analyser et refaire la bibliothèque de fichiers",
@@ -20850,7 +20751,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.scanned-documents-vault",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -20958,7 +20859,9 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté des documents, les sceaux/signatures clés et l'exhaustivité des champs de facture, et réduisez les points pour les pages floues et incomplètes.",
-        "tagGenerationPrompt": "Prioriser l'extraction du type de document, de la partie signataire, de la date et de l'année, du nom du projet ou du dossier."
+        "tagGenerationPrompt": "Prioriser l'extraction du type de document, de la partie signataire, de la date et de l'année, du nom du projet ou du dossier.",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
       "workflowPluginDefaults": [],
       "extensionWeights": {
@@ -21005,9 +20908,7 @@
     "id": "builtin.workflow.docs-office-vault",
     "templateId": "tpl_docs_office_vault",
     "templateType": "classification",
-    "targetIdentityIds": [
-      "id.scene.personal_office_docs"
-    ],
+    "targetIdentityIds": ["id.scene.personal_office_docs"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Bibliothèque de documents de travail personnels",
@@ -21021,7 +20922,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.docs-office-vault",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -21157,7 +21058,9 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Mettre l'accent sur l'exhaustivité de la structure du texte, la densité de l'information et la clarté des conclusions principales",
-        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version"
+        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
       "workflowPluginDefaults": [],
       "extensionWeights": {
@@ -21209,9 +21112,7 @@
     "id": "builtin.workflow.docs-study-research-vault",
     "templateId": "tpl_docs_study_research_vault",
     "templateType": "classification",
-    "targetIdentityIds": [
-      "id.scene.study_research_docs"
-    ],
+    "targetIdentityIds": ["id.scene.study_research_docs"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Base de Données sur l'Apprentissage et la Recherche",
@@ -21225,7 +21126,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.docs-study-research-vault",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -21438,7 +21339,9 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Mettre l'accent sur l'exhaustivité de la structure du texte, la densité de l'information et la clarté des conclusions principales",
-        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version"
+        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
       "workflowPluginDefaults": [],
       "extensionWeights": {
@@ -21497,11 +21400,7 @@
   {
     "id": "builtin.workflow.renovation-project",
     "templateId": "tpl_renovation_project",
-    "targetIdentityIds": [
-      "id.eng.architect",
-      "id.life.homemaker",
-      "id.life.household_assets"
-    ],
+    "targetIdentityIds": ["id.eng.architect", "id.life.homemaker", "id.life.household_assets"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Gestion complète du processus des projets de décoration d'intérieur",
@@ -21515,7 +21414,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.renovation-project",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -21665,7 +21564,9 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté des documents, les sceaux/signatures clés et l'exhaustivité des champs de facture, et réduisez les points pour les pages floues et incomplètes.",
-        "tagGenerationPrompt": "Prioriser l'extraction du type de document, de la partie signataire, de la date et de l'année, du nom du projet ou du dossier."
+        "tagGenerationPrompt": "Prioriser l'extraction du type de document, de la partie signataire, de la date et de l'année, du nom du projet ou du dossier.",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
       "workflowPluginDefaults": [
         "perception_nsfw",
@@ -21795,10 +21696,7 @@
   {
     "id": "builtin.workflow.visual-appreciation-vault",
     "templateId": "tpl_visual_appreciation_vault",
-    "targetIdentityIds": [
-      "id.media.collector_hoarder",
-      "id.scene.personal_photos_album"
-    ],
+    "targetIdentityIds": ["id.media.collector_hoarder", "id.scene.personal_photos_album"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Bibliothèque de collection d'appréciation et d'inspiration d'images",
@@ -21812,7 +21710,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.visual-appreciation-vault",
       "defaultLayout": "tri",
       "customExcludeRules": [
@@ -21969,12 +21867,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté de l'image, la composition et les niveaux de lumière et d'ombre, et ignorez les images de mauvaise qualité telles que les captures d'écran.",
-        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image"
+        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image",
+        "enableUnitRecognition": true,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "perception_nsfw",
-        "object_detection_pro"
-      ],
+      "workflowPluginDefaults": ["perception_nsfw", "object_detection_pro"],
       "extensionWeights": {
         ".png": 0.34,
         ".jpg": 0.3,
@@ -22071,10 +21968,7 @@
   {
     "id": "builtin.workflow.career-jobhunt-portfolio",
     "templateId": "tpl_career_jobhunt_portfolio",
-    "targetIdentityIds": [
-      "id.office.general_clerk",
-      "id.student.grad"
-    ],
+    "targetIdentityIds": ["id.office.general_clerk", "id.student.grad"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Profils de recherche d’emploi et de développement de carrière",
@@ -22088,7 +21982,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.career-jobhunt-portfolio",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -22196,11 +22090,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Mettre l'accent sur l'exhaustivité de la structure du texte, la densité de l'information et la clarté des conclusions principales",
-        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version"
+        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "perception_nsfw"
-      ],
+      "workflowPluginDefaults": ["perception_nsfw"],
       "extensionWeights": {
         ".pdf": 0.4,
         ".docx": 0.22,
@@ -22308,10 +22202,7 @@
   {
     "id": "builtin.workflow.online-course-production",
     "templateId": "tpl_online_course_production",
-    "targetIdentityIds": [
-      "id.edu.trainer",
-      "id.student.self_learner"
-    ],
+    "targetIdentityIds": ["id.edu.trainer", "id.student.self_learner"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Cours en ligne et production de cours en ligne",
@@ -22325,7 +22216,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.online-course-production",
       "defaultLayout": "tri",
       "customExcludeRules": [
@@ -22454,12 +22345,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la stabilité, la clarté et l’intégrité narrative de l’image. Les scores seront réduits pour les clips avec des écrans noirs ou de fortes secousses.",
-        "tagGenerationPrompt": "Donnez la priorité au raffinement des scènes de tournage, des positions de la caméra, des mouvements des personnages, des émotions à l’écran et de l’utilisation du matériel."
+        "tagGenerationPrompt": "Donnez la priorité au raffinement des scènes de tournage, des positions de la caméra, des mouvements des personnages, des émotions à l’écran et de l’utilisation du matériel.",
+        "enableUnitRecognition": true,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "asr_sensevoice_onnx",
-        "perception_nsfw"
-      ],
+      "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw"],
       "extensionWeights": {
         ".mp4": 0.3,
         ".mov": 0.1,
@@ -22570,11 +22460,7 @@
   {
     "id": "builtin.workflow.livestream-creator-ops",
     "templateId": "tpl_livestream_creator_ops",
-    "targetIdentityIds": [
-      "id.ops.newmedia",
-      "id.ops.private_domain",
-      "id.ops.ecommerce"
-    ],
+    "targetIdentityIds": ["id.ops.newmedia", "id.ops.private_domain", "id.ops.ecommerce"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Diffusion en direct et opération d'ancrage",
@@ -22588,7 +22474,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.livestream-creator-ops",
       "defaultLayout": "tri",
       "customExcludeRules": [
@@ -22703,12 +22589,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la stabilité, la clarté et l’intégrité narrative de l’image. Les scores seront réduits pour les clips avec des écrans noirs ou de fortes secousses.",
-        "tagGenerationPrompt": "Donnez la priorité au raffinement des scènes de tournage, des positions de la caméra, des mouvements des personnages, des émotions à l’écran et de l’utilisation du matériel."
+        "tagGenerationPrompt": "Donnez la priorité au raffinement des scènes de tournage, des positions de la caméra, des mouvements des personnages, des émotions à l’écran et de l’utilisation du matériel.",
+        "enableUnitRecognition": true,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "asr_sensevoice_onnx",
-        "perception_nsfw"
-      ],
+      "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw"],
       "extensionWeights": {
         ".mp4": 0.34,
         ".flv": 0.12,
@@ -22817,10 +22702,7 @@
   {
     "id": "builtin.workflow.foodblogger-recipe-studio",
     "templateId": "tpl_foodblogger_recipe_studio",
-    "targetIdentityIds": [
-      "id.life.cooking_foodie",
-      "id.hobby.vlogger"
-    ],
+    "targetIdentityIds": ["id.life.cooking_foodie", "id.hobby.vlogger"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Blogueurs culinaires et développement de recettes",
@@ -22834,7 +22716,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.foodblogger-recipe-studio",
       "defaultLayout": "tri",
       "customExcludeRules": [
@@ -22949,13 +22831,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté de l'image, la composition et les niveaux de lumière et d'ombre, et ignorez les images de mauvaise qualité telles que les captures d'écran.",
-        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image"
+        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image",
+        "enableUnitRecognition": true,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "perception_nsfw",
-        "object_detection_pro",
-        "asr_sensevoice_onnx"
-      ],
+      "workflowPluginDefaults": ["perception_nsfw", "object_detection_pro", "asr_sensevoice_onnx"],
       "extensionWeights": {
         ".jpg": 0.32,
         ".jpeg": 0.12,
@@ -23064,11 +22944,7 @@
   {
     "id": "builtin.workflow.travelblogger-shoot-studio",
     "templateId": "tpl_travelblogger_shoot_studio",
-    "targetIdentityIds": [
-      "id.hobby.photographer",
-      "id.hobby.vlogger",
-      "id.life.traveler"
-    ],
+    "targetIdentityIds": ["id.hobby.photographer", "id.hobby.vlogger", "id.life.traveler"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Blogueurs de voyage et studios de photographie de voyage",
@@ -23082,7 +22958,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.travelblogger-shoot-studio",
       "defaultLayout": "tri",
       "customExcludeRules": [
@@ -23218,13 +23094,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté de l'image, la composition et les niveaux de lumière et d'ombre, et ignorez les images de mauvaise qualité telles que les captures d'écran.",
-        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image"
+        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image",
+        "enableUnitRecognition": true,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "perception_nsfw",
-        "object_detection_pro",
-        "asr_sensevoice_onnx"
-      ],
+      "workflowPluginDefaults": ["perception_nsfw", "object_detection_pro", "asr_sensevoice_onnx"],
       "extensionWeights": {
         ".jpg": 0.26,
         ".jpeg": 0.08,
@@ -23336,10 +23210,7 @@
   {
     "id": "builtin.workflow.study-tour-camp-organizer",
     "templateId": "tpl_study_tour_camp_organizer",
-    "targetIdentityIds": [
-      "id.edu.k12_teacher",
-      "id.edu.trainer"
-    ],
+    "targetIdentityIds": ["id.edu.k12_teacher", "id.edu.trainer"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Camp de recherche et organisation d'activités parents-enfants",
@@ -23353,7 +23224,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.study-tour-camp-organizer",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -23461,13 +23332,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Mettre l'accent sur l'exhaustivité de la structure du texte, la densité de l'information et la clarté des conclusions principales",
-        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version"
+        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "perception_nsfw",
-        "object_detection_pro",
-        "asr_sensevoice_onnx"
-      ],
+      "workflowPluginDefaults": ["perception_nsfw", "object_detection_pro", "asr_sensevoice_onnx"],
       "extensionWeights": {
         ".pdf": 0.22,
         ".docx": 0.18,
@@ -23575,9 +23444,7 @@
   {
     "id": "builtin.workflow.wedding-planning",
     "templateId": "tpl_wedding_planning",
-    "targetIdentityIds": [
-      "id.life.homemaker"
-    ],
+    "targetIdentityIds": ["id.life.homemaker"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Dossier complet de planification de mariage",
@@ -23591,7 +23458,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.wedding-planning",
       "defaultLayout": "tri",
       "customExcludeRules": [
@@ -23769,13 +23636,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté de l'image, la composition et les niveaux de lumière et d'ombre, et ignorez les images de mauvaise qualité telles que les captures d'écran.",
-        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image"
+        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image",
+        "enableUnitRecognition": true,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "perception_nsfw",
-        "object_detection_pro",
-        "asr_sensevoice_onnx"
-      ],
+      "workflowPluginDefaults": ["perception_nsfw", "object_detection_pro", "asr_sensevoice_onnx"],
       "extensionWeights": {
         ".jpg": 0.2,
         ".jpeg": 0.04,
@@ -23894,10 +23759,7 @@
   {
     "id": "builtin.workflow.car-lifecycle",
     "templateId": "tpl_car_lifecycle",
-    "targetIdentityIds": [
-      "id.life.household_assets",
-      "id.life.homemaker"
-    ],
+    "targetIdentityIds": ["id.life.household_assets", "id.life.homemaker"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Dossier du cycle de vie complet du véhicule",
@@ -23911,7 +23773,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.car-lifecycle",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -24054,13 +23916,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Mettre l'accent sur l'exhaustivité de la structure du texte, la densité de l'information et la clarté des conclusions principales",
-        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version"
+        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "perception_nsfw",
-        "object_detection_pro",
-        "asr_sensevoice_onnx"
-      ],
+      "workflowPluginDefaults": ["perception_nsfw", "object_detection_pro", "asr_sensevoice_onnx"],
       "extensionWeights": {
         ".pdf": 0.32,
         ".jpg": 0.16,
@@ -24169,10 +24029,7 @@
   {
     "id": "builtin.workflow.baby-growth-archive",
     "templateId": "tpl_baby_growth_archive",
-    "targetIdentityIds": [
-      "id.life.k12_student_parent",
-      "id.life.homemaker"
-    ],
+    "targetIdentityIds": ["id.life.k12_student_parent", "id.life.homemaker"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Dossier de croissance et d'éducation de l'enfant",
@@ -24186,7 +24043,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.baby-growth-archive",
       "defaultLayout": "tri",
       "customExcludeRules": [
@@ -24322,13 +24179,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté de l'image, la composition et les niveaux de lumière et d'ombre, et ignorez les images de mauvaise qualité telles que les captures d'écran.",
-        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image"
+        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image",
+        "enableUnitRecognition": true,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "perception_nsfw",
-        "object_detection_pro",
-        "asr_sensevoice_onnx"
-      ],
+      "workflowPluginDefaults": ["perception_nsfw", "object_detection_pro", "asr_sensevoice_onnx"],
       "extensionWeights": {
         ".jpg": 0.3,
         ".jpeg": 0.05,
@@ -24442,7 +24297,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.personal-finance-invest",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -24613,12 +24468,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Mettre l'accent sur l'exhaustivité de la structure du texte, la densité de l'information et la clarté des conclusions principales",
-        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version"
+        "tagGenerationPrompt": "Prioriser le sujet du document, le module projet/métier, le type de document et l'étape de version",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "perception_nsfw",
-        "object_detection_pro"
-      ],
+      "workflowPluginDefaults": ["perception_nsfw", "object_detection_pro"],
       "extensionWeights": {
         ".xlsx": 0.24,
         ".xls": 0.04,
@@ -24717,10 +24571,7 @@
   {
     "id": "builtin.workflow.insurance-policy-vault",
     "templateId": "tpl_insurance_policy_vault",
-    "targetIdentityIds": [
-      "id.life.household_assets",
-      "id.life.homemaker"
-    ],
+    "targetIdentityIds": ["id.life.household_assets", "id.life.homemaker"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Centre des polices d'assurance habitation",
@@ -24734,7 +24585,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.insurance-policy-vault",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -24898,11 +24749,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté des documents, les sceaux/signatures clés et l'exhaustivité des champs de facture, et réduisez les points pour les pages floues et incomplètes.",
-        "tagGenerationPrompt": "Prioriser l'extraction du type de document, de la partie signataire, de la date et de l'année, du nom du projet ou du dossier."
+        "tagGenerationPrompt": "Prioriser l'extraction du type de document, de la partie signataire, de la date et de l'année, du nom du projet ou du dossier.",
+        "enableUnitRecognition": false,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "perception_nsfw"
-      ],
+      "workflowPluginDefaults": ["perception_nsfw"],
       "extensionWeights": {
         ".pdf": 0.42,
         ".jpg": 0.12,
@@ -25009,7 +24860,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.podcast-production",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -25194,12 +25045,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté vocale, la densité de contenu efficace et les performances à faible bruit de fond",
-        "tagGenerationPrompt": "Donnez la priorité à l’affinement des sujets de discussion, des scénarios de discours, des titres des cours/réunions et des principales conclusions."
+        "tagGenerationPrompt": "Donnez la priorité à l’affinement des sujets de discussion, des scénarios de discours, des titres des cours/réunions et des principales conclusions.",
+        "enableUnitRecognition": true,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "asr_sensevoice_onnx",
-        "perception_nsfw"
-      ],
+      "workflowPluginDefaults": ["asr_sensevoice_onnx", "perception_nsfw"],
       "extensionWeights": {
         ".wav": 0.11,
         ".mp3": 0.25,
@@ -25317,11 +25167,7 @@
   {
     "id": "builtin.workflow.3dprint-maker",
     "templateId": "tpl_3dprint_maker",
-    "targetIdentityIds": [
-      "id.dev.embedded",
-      "id.designer.3d",
-      "id.life.tech_geek"
-    ],
+    "targetIdentityIds": ["id.dev.embedded", "id.designer.3d", "id.life.tech_geek"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Atelier d'impression 3D et de fabrication créative",
@@ -25335,7 +25181,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.3dprint-maker",
       "defaultLayout": "all-row",
       "customExcludeRules": [
@@ -25499,13 +25345,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Focus sur la lisibilité, la clarté structurelle et la valeur de référence des documents techniques et des instructions de configuration",
-        "tagGenerationPrompt": "Hiérarchiser le projet, la pile technologique, l'utilisation du module et le type d'environnement"
+        "tagGenerationPrompt": "Hiérarchiser le projet, la pile technologique, l'utilisation du module et le type d'environnement",
+        "enableUnitRecognition": true,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "perception_nsfw",
-        "object_detection_pro",
-        "asr_sensevoice_onnx"
-      ],
+      "workflowPluginDefaults": ["perception_nsfw", "object_detection_pro", "asr_sensevoice_onnx"],
       "extensionWeights": {
         ".3mf": 0.16,
         ".gcode": 0.12,
@@ -25606,10 +25450,7 @@
   {
     "id": "builtin.workflow.collectible-model-archive",
     "templateId": "tpl_collectible_model_archive",
-    "targetIdentityIds": [
-      "id.media.collector_hoarder",
-      "id.life.digital_hoarder"
-    ],
+    "targetIdentityIds": ["id.media.collector_hoarder", "id.life.digital_hoarder"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Dossier des figurines et des objets de collection",
@@ -25623,7 +25464,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.collectible-model-archive",
       "defaultLayout": "tri",
       "customExcludeRules": [
@@ -25773,13 +25614,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté de l'image, la composition et les niveaux de lumière et d'ombre, et ignorez les images de mauvaise qualité telles que les captures d'écran.",
-        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image"
+        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image",
+        "enableUnitRecognition": true,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "perception_nsfw",
-        "object_detection_pro",
-        "asr_sensevoice_onnx"
-      ],
+      "workflowPluginDefaults": ["perception_nsfw", "object_detection_pro", "asr_sensevoice_onnx"],
       "extensionWeights": {
         ".jpg": 0.24,
         ".jpeg": 0.06,
@@ -25878,11 +25717,7 @@
   {
     "id": "builtin.workflow.ai-generated-content",
     "templateId": "tpl_ai_generated_content",
-    "targetIdentityIds": [
-      "id.designer.graphic",
-      "id.hobby.vlogger",
-      "id.dev.ai_ml"
-    ],
+    "targetIdentityIds": ["id.designer.graphic", "id.hobby.vlogger", "id.dev.ai_ml"],
     "user_id": null,
     "author": "Firefly Official",
     "name": "Contenu généré par l'IA et thésaurus rapide",
@@ -25896,7 +25731,7 @@
       "schemaVersion": 1,
       "status": "ready",
       "policyVersion": 1,
-      "presetVersion": 3,
+      "presetVersion": 4,
       "workflowId": "builtin.workflow.ai-generated-content",
       "defaultLayout": "tri",
       "customExcludeRules": [
@@ -26081,13 +25916,11 @@
         "reuseBasicAnalysisData": true,
         "clipTextEnabled": true,
         "qualityScorePrompt": "Concentrez-vous sur la clarté de l'image, la composition et les niveaux de lumière et d'ombre, et ignorez les images de mauvaise qualité telles que les captures d'écran.",
-        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image"
+        "tagGenerationPrompt": "Donner la priorité au raffinement des scènes de tournage, des personnages/objets principaux, de l'ambiance lumineuse et des balises de style d'image",
+        "enableUnitRecognition": true,
+        "unitRecognitionPrompt": ""
       },
-      "workflowPluginDefaults": [
-        "perception_nsfw",
-        "object_detection_pro",
-        "asr_sensevoice_onnx"
-      ],
+      "workflowPluginDefaults": ["perception_nsfw", "object_detection_pro", "asr_sensevoice_onnx"],
       "extensionWeights": {
         ".png": 0.2,
         ".jpg": 0.08,
