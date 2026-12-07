@@ -106,11 +106,7 @@ import { logger, LogCategory, ErrorNormalizer, PluginPathResolver } from '@firef
 import { loggingService } from '../runtime-services/system/logging-service'
 // 逆地理编码适配器注册：将 omniService 能力注入 core-engine（模块求值即注册，须早于任何维度分析）
 import '../runtime-services/system/geo-adapter'
-import {
-  touchActiveWorktree,
-  isRegionConfirmed,
-  requireConfirmedRegion
-} from './worktree-env'
+import { touchActiveWorktree, isRegionConfirmed, requireConfirmedRegion } from './worktree-env'
 import {
   isDatabaseGateReady,
   bootRegion,
@@ -828,11 +824,7 @@ ConfigOrchestrator.getInstance().onValueChange<string>(
         `语言由 ${oldLanguage} 切换为 ${newLanguage}，基于当前区域主库动态刷新多语言展示与服务...`
       )
       try {
-        await initDatabaseAndDependentServices(
-          newLanguage as any,
-          true,
-          requireConfirmedRegion()
-        )
+        await initDatabaseAndDependentServices(newLanguage as any, true, requireConfirmedRegion())
         await analysisQueueService.reloadDatabase()
 
         // 核心：多语言切换完成后，按新语言重建动态调试视图（v_* 只读视图，零数据行写入）。
@@ -1044,6 +1036,12 @@ app.on('ready', async () => {
     `[App] 启动状态检测: isFirstRun=${isFirstRun}, isUpgrade=${isUpgrade} (Stored: ${storedVersion}, Current: ${currentVersion})`
   )
 
+  // 无库首装态（!isDatabaseGateReady()）在提前创建窗口前立即放行 dbReady 门闸（first-settle-wins 幂等），
+  // 确保欢迎向导调用 modular-resource:list 等 IPC 时零阻塞、无死锁边界。
+  if (!isDatabaseGateReady()) {
+    settleGateOk('dbReady')
+  }
+
   // 2. 如果需要初始安装/升级，则提前创建窗口
   // PRD-0044：渲染进程的 InitialSetupOverlay 安装遮罩已清退，主进程不再等待
   // system:setup-overlay-ready 就绪信号（该信号已无发送方），避免首启无谓等待 5s 超时
@@ -1165,6 +1163,9 @@ app.on('ready', async () => {
     // Spec §2.1：区域网络探针已从 app.whenReady() 剥离，启动阶段不再阻塞等待 regionDetectPromise
     mark('region:done')
   } catch (error) {
+    try {
+      settleGateFailed('dbReady', error)
+    } catch {}
     handleFatalStartupError(t('应用核心服务初始化失败，请检查本地数据目录后重启应用。'), error)
   }
 
