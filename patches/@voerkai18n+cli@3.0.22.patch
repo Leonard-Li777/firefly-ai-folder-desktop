@@ -942,8 +942,9 @@ new file mode 100644
 index 0000000..1111111
 --- /dev/null
 +++ b/src/commands/extract/paragraphs.js
-@@ -0,0 +1,112 @@
+@@ -0,0 +1,127 @@
 +const { t } = require("../../i18n");
++const crypto = require("node:crypto");
 +const fs = require("node:fs");
 +const path = require("node:path");
 +const { readFile, writeFile } = require("flex-tools/fs/nodefs");
@@ -956,6 +957,19 @@ index 0000000..1111111
 +
 +function normalizeLf(str) {
 +    return String(str || "").replace(/\r\n/g, "\n");
++}
++
++function computeParagraphHash(str) {
++    const norm = normalizeLf(str).trim();
++    return crypto.createHash("sha1").update(norm, "utf8").digest("hex").slice(0, 8);
++}
++
++function hasValidReviewedAttr(paragraphNode) {
++    const rev = paragraphNode && paragraphNode.getAttribute("reviewed");
++    if (!rev) return false;
++    const text = normalizeLf(paragraphNode.innerHTML).trim();
++    if (!text) return false;
++    return rev === computeParagraphHash(text);
 +}
 +
 +async function overwriteParagraph(paragraph) {
@@ -1004,12 +1018,13 @@ index 0000000..1111111
 +    languages.forEach(lng => {
 +        const paragraphNode = oldParagraphObj.querySelector(`div[language="${lng.name}"]`);
 +        if (paragraphNode) {
-+            // done 代表已经翻译过了；同时按空白归一化比对，避免 Prettier 格式化折行导致无意义覆写
++            // done 或合法 reviewed 指纹代表已完成翻译/审核；按空白归一化比对防 Prettier 折行误覆写
 +            const isDone = paragraphNode.getAttribute("done");
-+            if (isDone) return;
++            if (isDone || hasValidReviewedAttr(paragraphNode)) return;
 +            if (normalizeWs(paragraphNode.innerHTML) === normalizeWs(paragraph.message)) return;
 +            if (paragraphNode.innerHTML != paragraph.message) return;
 +            paragraphNode.innerHTML = paragraph.message;
++            paragraphNode.removeAttribute("reviewed");
 +            modified = true;
 +        } else {
 +            oldParagraphObj.appendChild(`\n<div language="${lng.name}">${paragraph.message}</div>`);
@@ -2663,7 +2678,8 @@ new file mode 100644
 index 0000000..1111111
 --- /dev/null
 +++ b/src/commands/translate/paragraphs.js
-@@ -0,0 +1,102 @@
+@@ -0,0 +1,119 @@
++const crypto = require("node:crypto");
 +const fs = require("node:fs");
 +const path = require("node:path");
 +const glob = require("fast-glob");
@@ -2675,6 +2691,19 @@ index 0000000..1111111
 +
 +function normalizeLf(str) {
 +    return String(str || "").replace(/\r\n/g, "\n");
++}
++
++function computeParagraphHash(str) {
++    const norm = normalizeLf(str).trim();
++    return crypto.createHash("sha1").update(norm, "utf8").digest("hex").slice(0, 8);
++}
++
++function hasValidReviewedAttr(paragraphNode) {
++    const rev = paragraphNode && paragraphNode.getAttribute("reviewed");
++    if (!rev) return false;
++    const text = normalizeLf(paragraphNode.innerHTML).trim();
++    if (!text) return false;
++    return rev === computeParagraphHash(text);
 +}
 +
 +function escapeRegExp(str) {
@@ -2714,7 +2743,10 @@ index 0000000..1111111
 +            task = tasks.add(t("翻译 {} -> {}"), [defaultLanguage, lng.name]);
 +            this.task = task;
 +            const langParagraphEle = paragraphDoc.querySelector(`div[language="${lng.name}"]`);
-+            if (langParagraphEle && langParagraphEle.getAttribute("done")) {
++            if (
++                langParagraphEle &&
++                (langParagraphEle.getAttribute("done") || hasValidReviewedAttr(langParagraphEle))
++            ) {
 +                task.skip();
 +                continue;
 +            }
