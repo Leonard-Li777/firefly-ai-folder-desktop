@@ -158,11 +158,17 @@ jobs:
       - name: Fetch Release Information
         id: get_release
         uses: actions/github-script@v7
+        env:
+          INPUT_TAG_NAME: ${{ inputs.tag_name }}
+          INPUT_REGION: ${{ inputs.region }}
+          INPUT_OLD_WIN_EXE_URL: ${{ inputs.old_win_exe_url }}
+          INPUT_OLD_WIN_EXE_NAME: ${{ inputs.old_win_exe_name }}
+          INPUT_OFFLINE_BUNDLE_URL: ${{ inputs.offline_bundle_url }}
         with:
           github-token: ${{ secrets.PRO_RESOURCES_READ || secrets.PRO_SUBMODULE_TOKEN || secrets.UNISOURCE_RELEASE_TOKEN || secrets.PRIVATE_MONOREPO_PAT || secrets.GITHUB_TOKEN }}
           script: |
-            const targetTag = context.payload.inputs?.tag_name || '';
-            const region = (context.payload.inputs?.region || 'cn').toLowerCase();
+            const targetTag = (process.env.INPUT_TAG_NAME || context.payload.inputs?.tag_name || '').trim();
+            const region = (process.env.INPUT_REGION || context.payload.inputs?.region || 'cn').trim().toLowerCase();
             const appName = `firefly-ai-folder-${region}`;
             const targetOwner = 'Leonard-Li777';
             const targetRepo = 'firefly-ai-folder-desktop';
@@ -255,10 +261,10 @@ jobs:
               return 0;
             };
 
-            const overrideOldWinUrl = (context.payload.inputs?.old_win_exe_url || '').trim();
+            const overrideOldWinUrl = (process.env.INPUT_OLD_WIN_EXE_URL || context.payload.inputs?.old_win_exe_url || '').trim();
             if (overrideOldWinUrl) {
               const overrideOldName =
-                (context.payload.inputs?.old_win_exe_name || '').trim() ||
+                (process.env.INPUT_OLD_WIN_EXE_NAME || context.payload.inputs?.old_win_exe_name || '').trim() ||
                 overrideOldWinUrl.split('/').pop()?.split('?')[0] ||
                 'old-firefly-setup.exe';
               core.info(`Using override OLD Windows Installer: ${overrideOldName} (${overrideOldWinUrl})`);
@@ -389,7 +395,7 @@ jobs:
             }
 
             // V4 离线插件总包 (.zip / .ffbundle)：优先使用手动输入 URL，否则从 Leonard-Li777/firefly-resources 的 resources Release 自动解析最新版
-            const overrideBundleUrl = (context.payload.inputs?.offline_bundle_url || '').trim();
+            const overrideBundleUrl = (process.env.INPUT_OFFLINE_BUNDLE_URL || context.payload.inputs?.offline_bundle_url || '').trim();
             if (overrideBundleUrl) {
               const bundleName = overrideBundleUrl.split('/').pop()?.split('?')[0] || 'firefly-offline-bundle.zip';
               core.info(`Using override V4 offline bundle: ${bundleName} (${overrideBundleUrl})`);
