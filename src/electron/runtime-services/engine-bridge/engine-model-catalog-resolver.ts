@@ -118,16 +118,16 @@ export class EngineModelCatalogResolver {
       }
     }
 
-    // 3. 兜底语义映射（绝不能将冰冷的文件名原样暴露为模型名称）
+    // 3. 兜底语义映射（绝不能将冰冷的文件名原样暴露为模型名称；兜底名保持语言中立不含硬编码中文后缀）
     const cleanStem = identifier.replace(/.*[\\/]/, '').replace(/\.[^.]+$/, '')
     if (/minicpm5[-_]1b/i.test(cleanStem)) {
-      return 'MiniCPM5 1B（较好•越狱）'
+      return 'MiniCPM5 1B'
     }
     if (/minicpm5[-_]2b/i.test(cleanStem)) {
-      return 'MiniCPM5 2B（高质量•高速）'
+      return 'MiniCPM5 2B'
     }
     if (/qwen3\.?5[-_]0\.8b/i.test(cleanStem)) {
-      return 'Qwen 3.5 0.8B (中文更佳)'
+      return 'Qwen 3.5 0.8B'
     }
 
     return cleanStem
@@ -187,13 +187,27 @@ export class EngineModelCatalogResolver {
     const extractQuantTag = (rawId: string): string | null => {
       const withoutDrive = rawId.replace(/^[a-z]:/i, '')
       const colonIdx = withoutDrive.indexOf(':')
-      if (colonIdx < 0) return null
-      const tag = withoutDrive
-        .slice(colonIdx + 1)
-        .trim()
+      if (colonIdx >= 0) {
+        const tag = withoutDrive
+          .slice(colonIdx + 1)
+          .trim()
+          .toLowerCase()
+        if (!tag || tag.endsWith('.gguf') || /[/\\]/.test(tag)) return null
+        return tag.replace(/^ud[-_]/, '').replace(/_/g, '-')
+      }
+      // 物理文件路径（含 Windows 反斜杠与分片后缀 -00001-of-00002.gguf）从文件名末尾精准提取量化标记，防同仓库多量化错配
+      const stem = withoutDrive
+        .replace(/^.*[/\\]/, '')
+        .replace(/\.gguf$/i, '')
+        .replace(/[-_.]\d{5}-of-\d{5}$/i, '')
+      const m = stem.match(
+        /(?:^|[-_.])((?:ud[-_])?(?:iq\d+[_-](?:xxs|xs|s|m|l|nl)|q\d+[_-](?:0|1|k(?:[_-](?:xxs|xs|s|m|l|xl))?)|bf16|f16|f32))$/i
+      )
+      if (!m) return null
+      return m[1]
         .toLowerCase()
-      if (!tag || tag.endsWith('.gguf') || tag.includes('/')) return null
-      return tag.replace(/^ud[-_]/, '').replace(/_/g, '-')
+        .replace(/^ud[-_]/, '')
+        .replace(/_/g, '-')
     }
     const slotQuant = extractQuantTag(slotId)
 
@@ -295,10 +309,19 @@ export class EngineModelCatalogResolver {
 
     // P1：运行模型（仅实际运行态；停止态跳过，严禁使用残留 current_model）
     if (isRunningOrStarting && running) {
-      const friendly = toFriendly(running)
+      // 优先用当前语言的内置预设目录反查模型名，避免被引擎侧固定中文 current_model_name 覆盖；
+      // 未命中内置预设目录（如用户自定义模型）时回退引擎上报的 runningName。
+      const builtinLayers: CatalogModelEntry[][] =
+        options?.builtinCatalog && options.builtinCatalog.length > 0 ? [options.builtinCatalog] : []
+      const builtinHit =
+        builtinLayers.length > 0
+          ? EngineModelCatalogResolver.matchSlotToCatalog(running, 'language', builtinLayers) ||
+            EngineModelCatalogResolver.matchSlotToCatalog(running, 'embedding', builtinLayers)
+          : null
+      const friendly = builtinHit?.name || toFriendly(running)
       if (friendly || runningName) {
         primaryModel = running
-        primaryModelName = runningName || friendly
+        primaryModelName = builtinHit?.name || runningName || friendly
       }
     }
 

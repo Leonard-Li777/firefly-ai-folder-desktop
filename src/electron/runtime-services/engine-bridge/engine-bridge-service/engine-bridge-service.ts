@@ -210,6 +210,8 @@ export class EngineBridgeService {
   /** 内置模型元数据缓存（包含所有语言模型与 embedding 模型；权威来源 = engine /api/models/meta） */
   private builtinModelCatalog: Array<{ id: string; name: string; isEmbedding?: boolean }> | null =
     null
+  private builtinModelCatalogLang: string | null = null
+  private catalogRefreshSeq = 0
   /** 引擎 /api/models 模型列表缓存（随 refreshModelCount 更新，作为 matchSlotToCatalog 第二层匹配源） */
   private downloadedModelCatalog: Array<{
     id: string
@@ -547,13 +549,22 @@ export class EngineBridgeService {
     return isLocalDevRuntime()
   }
 
+  /** 获取当前应用展示语言（默认 zh-CN） */
+  private getActiveLanguage(): string {
+    try {
+      return ConfigOrchestrator.getInstance().getValue<string>('DEFAULT_LANGUAGE') || 'zh-CN'
+    } catch {
+      return 'zh-CN'
+    }
+  }
+
   /**
    * 从引擎 /api/models/meta 拉取推荐模型元数据（model_*.json 权威落点在 engine build/extraResources/model）。
    * desktop 一律经引擎查询模型信息，不再读取 desktop 侧 model_*.json。
-   * @param lang 语言代码（默认 zh-CN；引擎侧缺省会回退 zh-CN）
+   * @param lang 语言代码（默认取当前应用语言；引擎侧缺省会回退 zh-CN）
    * @param force 强制刷新缓存
    */
-  public async fetchModelMeta(lang = 'zh-CN', force = false): Promise<any[]> {
+  public async fetchModelMeta(lang = this.getActiveLanguage(), force = false): Promise<any[]> {
     const now = Date.now()
     // 仅命中非空缓存：空结果视为未命中，允许下次重试（探活早期误匹配或引擎未就绪时会写入空值）
     if (
@@ -576,12 +587,15 @@ export class EngineBridgeService {
         const models = Array.isArray(payload?.models) ? payload.models : []
         if (models.length > 0) {
           this.modelMetaCache = { lang, models, fetchedAt: now }
-          // 同步刷新目录缓存（id/name/isEmbedding）
-          this.builtinModelCatalog = models.map((m: any) => ({
-            id: String(m.id || ''),
-            name: String(m.name || ''),
-            isEmbedding: Boolean(m.isEmbedding)
-          }))
+          // 仅当响应语种与当前活跃语种一致时才写入全局目录缓存，防止慢请求乱序覆盖新语种
+          if (lang === this.getActiveLanguage()) {
+            this.builtinModelCatalog = models.map((m: any) => ({
+              id: String(m.id || ''),
+              name: String(m.name || ''),
+              isEmbedding: Boolean(m.isEmbedding)
+            }))
+            this.builtinModelCatalogLang = lang
+          }
         }
         return models
       }
@@ -597,32 +611,84 @@ export class EngineBridgeService {
   }
 
   /**
-   * 获取引擎模型元数据目录（id/name/isEmbedding），供友好名映射与总模型数计算。
-   * 优先使用内存缓存；未命中时返回空数组（由调用方决定是否触发 fetchModelMeta）。
+   * 语言切换后刷新多语言模型目录并主动广播最新引擎状态快照，确保已打开的设置页即时刷新模型名称。
    */
-  private loadBuiltinModelCatalog(): Array<{ id: string; name: string; isEmbedding?: boolean }> {
-    if (this.builtinModelCatalog && this.builtinModelCatalog.length > 0) {
+  public async refreshLocalizedModelCatalog(lang?: string): Promise<void> {
+    const targetLang = lang || this.getActiveLanguage()
+    const seq = ++this.catalogRefreshSeq
+    this.builtinModelCatalog = null
+    this.builtinModelCatalogLang = null
+    if (this.lastRawStatus) {
+      await this.fetchModelMeta(targetLang, true).catch(() => [])
+    }
+    // 并发切换防乱序：仅最新代际且未偏离当前活跃语言时才落盘并广播
+    if (seq !== this.catalogRefreshSeq) {
+      return
+    }
+    this.loadBuiltinModelCatalog(targetLang)
+    this.broadcastStatus()
+  }
+
+  /**
+   * 获取引擎模型元数据目录（id/name/isEmbedding），供友好名映射与总模型数计算。
+   * 按当前语言命中缓存；切换语言时自动重载对应 `model_<lang>.json`（非中文先回退 `model_en-US.json` 再兜底 `model_zh-CN.json`）。
+   */
+  private loadBuiltinModelCatalog(
+    langOverride?: string
+  ): Array<{ id: string; name: string; isEmbedding?: boolean }> {
+    const lang = langOverride || this.getActiveLanguage()
+    if (
+      this.builtinModelCatalog &&
+      this.builtinModelCatalog.length > 0 &&
+      this.builtinModelCatalogLang === lang
+    ) {
       return this.builtinModelCatalog
     }
-    try {
-      const configPath = ResourceLocator.resolveModelConfig('model_zh-CN.json')
-      const raw = JSON.parse(fs.readFileSync(configPath, 'utf8'))
-      const models = Array.isArray(raw?.models) ? raw.models : []
-      if (models.length > 0) {
-        this.builtinModelCatalog = models.map((m: any) => ({
-          id: String(m.id || ''),
-          name: String(m.name || ''),
-          isEmbedding: Boolean(m.isEmbedding)
-        }))
-        return this.builtinModelCatalog || []
+    if (
+      this.modelMetaCache &&
+      this.modelMetaCache.lang === lang &&
+      this.modelMetaCache.models.length > 0
+    ) {
+      this.builtinModelCatalog = this.modelMetaCache.models.map((m: any) => ({
+        id: String(m.id || ''),
+        name: String(m.name || ''),
+        isEmbedding: Boolean(m.isEmbedding)
+      }))
+      this.builtinModelCatalogLang = lang
+      return this.builtinModelCatalog
+    }
+    const candidates: string[] =
+      lang === 'zh-CN' || lang === 'zh'
+        ? ['model_zh-CN.json']
+        : lang === 'en-US' || lang === 'en'
+          ? ['model_en-US.json', 'model_zh-CN.json']
+          : [`model_${lang}.json`, 'model_en-US.json', 'model_zh-CN.json']
+    for (const fileName of candidates) {
+      try {
+        const configPath = ResourceLocator.resolveModelConfig(fileName)
+        const raw = JSON.parse(fs.readFileSync(configPath, 'utf8'))
+        const models = Array.isArray(raw?.models) ? raw.models : []
+        if (models.length > 0) {
+          const catalog = models.map((m: any) => ({
+            id: String(m.id || ''),
+            name: String(m.name || ''),
+            isEmbedding: Boolean(m.isEmbedding)
+          }))
+          this.builtinModelCatalog = catalog
+          // 仅精确命中目标语种或非中文命中 en-US 时标记缓存语种，避免中文兜底伪装成外语命中
+          const isZhFallbackForNonZh =
+            fileName === 'model_zh-CN.json' && lang !== 'zh-CN' && lang !== 'zh'
+          this.builtinModelCatalogLang = isZhFallbackForNonZh ? 'zh-CN' : lang
+          return catalog
+        }
+      } catch (err: any) {
+        if (err?.code === 'ENOENT') continue
+        logger.debug(
+          LogCategory.SYSTEM,
+          `[EngineBridge] 从本地 ${fileName} 加载 catalog 失败:`,
+          err
+        )
       }
-    } catch (err: any) {
-      if (err?.code === 'ENOENT') return []
-      logger.debug(
-        LogCategory.SYSTEM,
-        '[EngineBridge] 从本地 model_zh-CN.json 加载 catalog 失败:',
-        err
-      )
     }
     return []
   }
@@ -3647,6 +3713,7 @@ export class EngineBridgeService {
     // 清空模型元数据缓存，避免跨会话/测试复用陈旧目录
     this.modelMetaCache = null
     this.builtinModelCatalog = null
+    this.builtinModelCatalogLang = null
     this.downloadedModelCatalog = []
     this.lastModelNameMap.clear()
     this.firstDownloadedModel = null
@@ -3688,7 +3755,7 @@ export class EngineBridgeService {
         return Boolean(res)
       },
       probe: async () => {
-        const models = await this.fetchModelMeta('zh-CN', true)
+        const models = await this.fetchModelMeta(this.getActiveLanguage(), true)
         return Array.isArray(models) && models.length > 0
       },
       isRunning: () =>
