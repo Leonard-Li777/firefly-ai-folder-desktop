@@ -573,6 +573,7 @@ export function DoneView({
                         highFrequencyTags={highFrequencyTags}
                         currentVDirId={currentVDir?.id}
                         rescueReasonMap={rescueReasonMap}
+                        rescuePinnedFileMap={rescuePinnedFileMap}
                         extraHeaderAction={
                           isIncremental ? (
                             <label className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer transition-colors select-none">
@@ -873,6 +874,7 @@ export function DoneView({
                 highFrequencyTags={highFrequencyTags}
                 currentVDirId={currentVDir?.id}
                 rescueReasonMap={rescueReasonMap}
+                rescuePinnedFileMap={rescuePinnedFileMap}
                 extraHeaderAction={
                   isIncremental ? (
                     <label className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer transition-colors select-none">

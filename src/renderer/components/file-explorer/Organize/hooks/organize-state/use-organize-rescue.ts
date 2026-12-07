@@ -228,6 +228,7 @@ export function useOrganizeRescue({ currentVDir, incrementalVdId }: UseOrganizeR
         if (appliedFileMap.size > 0) {
           currentStore.setFinalTree(nextTree)
           currentStore.setUnmatchedCount(countUnclassified(nextTree))
+          const batchReasons: Record<string, string> = {}
           for (const [fid, dirPath] of appliedFileMap.entries()) {
             roundAppliedFiles.set(fid, dirPath)
           }
@@ -235,9 +236,23 @@ export function useOrganizeRescue({ currentVDir, incrementalVdId }: UseOrganizeR
             roundCreatedDirs.add(dp)
           }
           for (const d of deltas) {
-            if (appliedFileMap.has(String(d.fileId)) && d.reason) {
-              roundReasons[String(d.fileId)] = d.reason
+            const fid = String(d.fileId)
+            const trimmedReason = typeof d.reason === 'string' ? d.reason.trim() : ''
+            if (appliedFileMap.has(fid) && trimmedReason) {
+              roundReasons[fid] = trimmedReason
+              batchReasons[fid] = trimmedReason
             }
+          }
+          // 实时写入保护层，确保分批流式渲染期间即可展示「AI 找补」徽标（即使模型返回空 reason）
+          currentStore.setRescuePinnedFileMap(prev => {
+            const next = new Map(prev)
+            for (const [fid, dirPath] of appliedFileMap.entries()) {
+              next.set(fid, [dirPath])
+            }
+            return next
+          })
+          if (Object.keys(batchReasons).length > 0) {
+            currentStore.setRescueReasonMap(prev => ({ ...prev, ...batchReasons }))
           }
         }
       }
